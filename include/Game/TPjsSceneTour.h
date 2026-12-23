@@ -82,7 +82,7 @@ class TPjsSceneTour {
 };
 CHECK_SIZEOF(TPjsSceneTour, 0x14);
 
-/* A named TPjsSceneTour in a UnkSceneTourList_8003CEF8 (placeholder name). */
+/* An entry of a TPjsSceneTourList: a tour and its name (placeholder name). */
 struct UnkSceneTourEntry_8003D080 {
     /* 0x00 */ boost::shared_ptr<TPjsSceneTour> tour;
     /* 0x08 */ std::string name;
@@ -91,13 +91,14 @@ struct UnkSceneTourEntry_8003D080 {
 };
 CHECK_SIZEOF(UnkSceneTourEntry_8003D080, 0x18);
 
-/* A list of named scene tours (placeholder name: the original class is unknown). */
-class UnkSceneTourList_8003CEF8 {
+/* A list of named scene tours. The North American Xbox release names the class, GetTour and Add in
+ * the messages of the functions at 0x15CB0 and 0x181C0. */
+class TPjsSceneTourList {
   public:
     /* Calls fn_8003D514. */
-    UnkSceneTourList_8003CEF8();
+    TPjsSceneTourList();
     /* Calls fn_8003D4D4. */
-    ~UnkSceneTourList_8003CEF8();
+    ~TPjsSceneTourList();
 
     /* Finds the entry with that name, or returns end(). */
     std::vector<UnkSceneTourEntry_8003D080>::iterator fn_8003C79C(const char *name);
@@ -110,7 +111,7 @@ class UnkSceneTourList_8003CEF8 {
     /* Calls fn_8003D9B0 on every tour. */
     void fn_8003CE5C();
     /* Returns the tour with that name, or null. */
-    TPjsSceneTour *fn_8003CEAC(const char *name);
+    TPjsSceneTour *GetTour(const char *name);
     /* Returns false when scenes is the null scene list. Otherwise creates a tour for each of the
      * count names with the scene of that name and adds it under the name; returns false when a
      * scene is missing (that tour is not added and not deleted) or an addition fails. scenes is
@@ -120,7 +121,7 @@ class UnkSceneTourList_8003CEF8 {
                      int count);
     /* Adds tour, which the list then owns, under name with the enabled flag clear; returns false
      * (and adds nothing) when tour is null. */
-    bool fn_8003D080(TPjsSceneTour *tour, const char *name);
+    bool Add(TPjsSceneTour *tour, const char *name);
     /* Removes the tour with that name; returns false when there is none (inferred; not in the
      * game, see TPjsCsd.cpp). */
     bool Remove(const char *name);
@@ -133,6 +134,6 @@ class UnkSceneTourList_8003CEF8 {
 
     /* 0x00 */ std::vector<UnkSceneTourEntry_8003D080> m_entries;
 };
-CHECK_SIZEOF(UnkSceneTourList_8003CEF8, 0xC);
+CHECK_SIZEOF(TPjsSceneTourList, 0xC);
 
 #endif

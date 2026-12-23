@@ -65,8 +65,7 @@ CHECK_SIZEOF(TCsdSystem, 0x4);
 extern Chao::CSD::RCPtr<Chao::CSD::CTexList> lbl_805EE110;
 
 /* A scene list pointer that holds no scene list (placeholder name): the TCsdSystem constructor
- * assigns it, and UnkSceneTourList_8003CEF8::fn_8003CEF8 compares the scene list it is given with
- * it. */
+ * assigns it, and TPjsSceneTourList::fn_8003CEF8 compares the scene list it is given with it. */
 extern Chao::CSD::RCPtr<Chao::CSD::CSceneList> lbl_805EE114;
 
 /* A scene pointer that holds no scene (placeholder name): the TCsdSystem constructor assigns it a

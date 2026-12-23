@@ -83,7 +83,7 @@ class Phase::phaseImpl {
     /* 0x04 */ int m_nextState; /* the state fn_802BE0CC enters (name inferred) */
     /* 0x08 */ int m_step;
     /* 0x0C */ Chao::CSD::CProject *m_project;
-    /* 0x10 */ UnkSceneTourList_8003CEF8 m_tours;
+    /* 0x10 */ TPjsSceneTourList m_tours;
     /* 0x1C */ bool m_busy;       /* the last result of m_tours.fn_8003CDF4 (name inferred) */
     /* 0x1D */ bool m_restart;    /* fn_802BE0CC's restart argument (name inferred) */
     /* 0x1E */ bool m_hardMode;   /* the one player menu offers "1P_Hard" (name inferred) */
@@ -210,7 +210,7 @@ void Phase::phaseImpl::fn_802BDE90() {
     switch (m_step) {
     case 0:
         m_tours.fn_8003CE5C();
-        m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003DA58("TitleOpen", 1);
+        m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("TitleOpen", 1);
         m_tours.fn_8003C8D8(s_sceneNames[0], true);
         m_tours.fn_8003C8D8(s_sceneNames[1], false);
         m_step = 1;
@@ -227,8 +227,8 @@ void Phase::phaseImpl::fn_802BDE90() {
                 lbl_8057D6A0.field_0x80 = 0;
             }
             if (fn_802B7D5C(0, 4)) {
-                m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003DA58("TitleClose", 1);
-                m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003D870();
+                m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("TitleClose", 1);
+                m_tours.GetTour(s_sceneNames[0])->fn_8003D870();
                 m_nextState = 3;
                 m_restart = true;
                 m_step = 2;
@@ -271,7 +271,7 @@ void Phase::phaseImpl::fn_802BDB18() {
     switch (m_step) {
     case 0:
         m_tours.fn_8003CE5C();
-        m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DA58("MenuOpen", 1);
+        m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("MenuOpen", 1);
         m_tours.fn_8003C8D8(s_sceneNames[0], false);
         m_tours.fn_8003C8D8(s_sceneNames[1], true);
         m_step = 1;
@@ -315,7 +315,7 @@ void Phase::phaseImpl::fn_802BDB18() {
             }
         }
         if (s_settings.IsChanged()) {
-            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DA58(s_menuItems[current.menu], 1);
+            m_tours.GetTour(s_sceneNames[1])->fn_8003DA58(s_menuItems[current.menu], 1);
             m_tours.fn_8003C8D8(s_sceneNames[0], false);
             m_tours.fn_8003C8D8(s_sceneNames[1], true);
             s_settings.Commit();
@@ -358,7 +358,7 @@ void Phase::phaseImpl::fn_802BD808() {
     switch (m_step) {
     case 0:
         m_tours.fn_8003CE5C();
-        m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DA58("1POpen", 1);
+        m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("1POpen", 1);
         m_tours.fn_8003C8D8(s_sceneNames[0], false);
         m_tours.fn_8003C8D8(s_sceneNames[1], true);
         Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
@@ -372,7 +372,7 @@ void Phase::phaseImpl::fn_802BD808() {
                                   CreateStatic<UnkSoundManager_80053164> >::Instance(),
                         0xE003, 0, NULL);
         } else if (fn_802B7D5C(2, 4)) {
-            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DA58("1PClose", 1);
+            m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("1PClose", 1);
             m_nextState = 3;
             m_restart = false;
             m_step = 2;
@@ -395,7 +395,7 @@ void Phase::phaseImpl::fn_802BD808() {
             }
         }
         if (s_settings.IsChanged()) {
-            m_tours.fn_8003CEAC(s_sceneNames[1])
+            m_tours.GetTour(s_sceneNames[1])
                 ->fn_8003DA58(s_onePlayerItems[current.subMenu[kOnePlayer]], 1);
             m_tours.fn_8003C8D8(s_sceneNames[0], false);
             m_tours.fn_8003C8D8(s_sceneNames[1], true);
@@ -438,7 +438,7 @@ void Phase::phaseImpl::fn_802BD510() {
     switch (m_step) {
     case 0:
         m_tours.fn_8003CE5C();
-        m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DA58("HardOpen", 1);
+        m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("HardOpen", 1);
         m_tours.fn_8003C8D8(s_sceneNames[0], false);
         m_tours.fn_8003C8D8(s_sceneNames[1], true);
         Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
@@ -458,7 +458,7 @@ void Phase::phaseImpl::fn_802BD510() {
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
                 ->SetCopiedState(fn_802B7CE0());
         } else if (fn_802B7D5C(2, 4)) {
-            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DA58("HardClose", 1);
+            m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("HardClose", 1);
             m_nextState = 4;
             m_restart = false;
             m_step = 2;
@@ -481,8 +481,7 @@ void Phase::phaseImpl::fn_802BD510() {
             }
         }
         if (s_settings.IsChanged()) {
-            m_tours.fn_8003CEAC(s_sceneNames[1])
-                ->fn_8003DA58(s_hardItems[current.subMenu[kHard]], 1);
+            m_tours.GetTour(s_sceneNames[1])->fn_8003DA58(s_hardItems[current.subMenu[kHard]], 1);
             m_tours.fn_8003C8D8(s_sceneNames[0], false);
             m_tours.fn_8003C8D8(s_sceneNames[1], true);
             s_settings.Commit();
@@ -583,9 +582,9 @@ void Phase::phaseImpl::fn_802BCF14() {
     fn_802BCD00();
     if (fn_802B7CC0()) {
         RCPtr<CNode> node;
-        node = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("select_button");
+        node = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("select_button");
         node->SetPattern(3);
-        node = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("back_button");
+        node = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("back_button");
         node->SetPattern(3);
     }
 }
@@ -598,8 +597,7 @@ void Phase::phaseImpl::fn_802BCF14() {
 void Phase::phaseImpl::fn_802BCD00() {
     m_stageStarted = false;
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-    RCPtr<CNode> hardMode =
-        m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("hardmode");
+    RCPtr<CNode> hardMode = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("hardmode");
     if (save->field_0x0.field_0x30.field_0x1699) {
         m_hardMode = true;
         hardMode->SetHidden(0);
@@ -610,7 +608,7 @@ void Phase::phaseImpl::fn_802BCD00() {
             s_settings.Get().subMenu[kOnePlayer] = 0;
         }
     }
-    RCPtr<CNode> resume = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("resume");
+    RCPtr<CNode> resume = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("resume");
     if (save->field_0x0.field_0x30.progress.field_0x6C == 0) {
         resume->SetHidden(1);
         s_settings.Get().subMenu[kHard] = 0;

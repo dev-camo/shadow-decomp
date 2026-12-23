@@ -465,7 +465,7 @@ class Phase::phaseImpl {
     /* 0x00 */ s32 m_state; /* 0 load, 1 running, 2 ended */
     /* 0x04 */ s32 m_step;  /* see fn_80341908; set by fn_80341B64 */
     /* 0x08 */ Chao::CSD::CProject *m_project;
-    /* 0x0C */ UnkSceneTourList_8003CEF8 m_tours;
+    /* 0x0C */ TPjsSceneTourList m_tours;
     /* 0x18 */ bool m_busy; /* fn_8003CDF4: a scene motion is running */
     /* 0x1C */ Node *m_head;
     /* 0x20 */ Node *m_tail;
@@ -539,14 +539,14 @@ void Phase::phaseImpl::fn_80341B64() {
 void Phase::phaseImpl::fn_80341908() {
     switch (m_step) {
     case 0:
-        m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003DA58("Open", 1);
+        m_tours.GetTour(s_sceneNames[2])->fn_8003DA58("Open", 1);
         m_tours.fn_8003C8D8(s_sceneNames[2], true);
-        m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003DA58("Open", 1);
+        m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Open", 1);
         m_tours.fn_8003C8D8(s_sceneNames[0], true);
         m_scene = 0;
         m_pattern = m_nextPattern = 22;
         {
-            RCPtr<CNode> node = m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003CBEC()->GetNode("bg");
+            RCPtr<CNode> node = m_tours.GetTour(s_sceneNames[0])->fn_8003CBEC()->GetNode("bg");
             node->SetPattern(m_pattern);
         }
         m_step = 1;
@@ -565,7 +565,7 @@ void Phase::phaseImpl::fn_80341908() {
         }
         if (m_tail->voice == 0 && m_tail->alpha <= 0.0f) {
             m_step = 3;
-            m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003DA58("Close", 1);
+            m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Close", 1);
             fn_80173878(1.0f, 1, 1);
         }
         break;
@@ -628,24 +628,24 @@ void Phase::phaseImpl::fn_803413D0() {
         RCPtr<CNode> node;
         switch (m_scene) {
         case -1:
-            m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003DA58("Open", 1);
+            m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Open", 1);
             m_tours.fn_8003C8D8(s_sceneNames[0], true);
-            node = m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003CBEC()->GetNode("bg");
+            node = m_tours.GetTour(s_sceneNames[0])->fn_8003CBEC()->GetNode("bg");
             m_scene = 0;
             break;
         case 0:
-            m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003DA58("Close", 1);
+            m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Close", 1);
             m_tours.fn_8003C8D8(s_sceneNames[0], true);
-            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DA58("Open", 1);
+            m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("Open", 1);
             m_tours.fn_8003C8D8(s_sceneNames[1], true);
-            node = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("bg");
+            node = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("bg");
             m_scene = 1;
             break;
         case 1:
-            m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003DA58("Open", 1);
+            m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Open", 1);
             m_tours.fn_8003C8D8(s_sceneNames[0], true);
-            node = m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003CBEC()->GetNode("bg");
-            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DA58("Close", 1);
+            node = m_tours.GetTour(s_sceneNames[0])->fn_8003CBEC()->GetNode("bg");
+            m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("Close", 1);
             m_tours.fn_8003C8D8(s_sceneNames[1], true);
             m_scene = 0;
             break;

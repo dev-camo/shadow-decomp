@@ -47,7 +47,7 @@ class Phase::phaseImpl {
     bool fn_80343FC4();
 
     /* 0x00 */ bool m_busy; /* the last result of m_tours.fn_8003CDF4 */
-    /* 0x04 */ UnkSceneTourList_8003CEF8 m_tours;
+    /* 0x04 */ TPjsSceneTourList m_tours;
     /* 0x10 */ CProject m_project;
     /* 0x5C */ bool m_loaded;
     /* 0x60 */ int m_frame; /* steps spent in state 2 */
@@ -122,7 +122,7 @@ void Phase::phaseImpl::fn_80344140() {
  * tour lookup returns null when the scene is missing, and its result is used without a check. */
 void Phase::phaseImpl::fn_803440B0() {
     if (fn_80343FC4()) {
-        m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003DA58("Open", 1);
+        m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Open", 1);
         m_tours.fn_8003C8D8(s_sceneNames[0], true);
         m_state = 2;
         Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()

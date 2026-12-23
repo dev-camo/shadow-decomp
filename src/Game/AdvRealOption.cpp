@@ -221,7 +221,7 @@ class Phase::phaseImpl {
     /* 0x04 */ u8 field_0x4[0x8 - 0x4];
     /* 0x08 */ int m_step;
     /* 0x0C */ Chao::CSD::CProject *m_project;
-    /* 0x10 */ UnkSceneTourList_8003CEF8 m_tours;
+    /* 0x10 */ TPjsSceneTourList m_tours;
     /* 0x1C */ bool m_busy; /* the last result of m_tours.fn_8003CDF4 */
     /* 0x1D */ u8 field_0x1D;
     /* 0x1E */ bool m_ready; /* the menu scene is ready this step */
@@ -296,8 +296,8 @@ void Phase::phaseImpl::fn_802B9BB4(int state, bool restart) {
 void Phase::phaseImpl::fn_802B9B10() {
     if (fn_802B8478()) {
         fn_802B7F30();
-        m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003DA58("BGOpen", 1);
-        m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DA58("MenuOpen", 1);
+        m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("BGOpen", 1);
+        m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("MenuOpen", 1);
         fn_802B9BB4(1, true);
     } else {
         fn_802B9BB4(6, true);
@@ -307,7 +307,7 @@ void Phase::phaseImpl::fn_802B9B10() {
 /* Browses the grid with sets 3 to 6, edits the row with set 1 and closes with set 2; when the
  * selection or the state has changed, moves the menu to the selected row and commits. */
 void Phase::phaseImpl::fn_802B9638() {
-    if (m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DBB0() &&
+    if (m_tours.GetTour(s_sceneNames[1])->fn_8003DBB0() &&
         fn_802E5810(
             Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance())) {
         m_ready = true;
@@ -367,8 +367,8 @@ void Phase::phaseImpl::fn_802B9638() {
 
         if (s_settings.IsChanged()) {
             RowId row = s_grid[s_settings.Get().gridRow][s_settings.Get().gridCol];
-            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003D9B0();
-            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DA58(s_rows[row].node, 1);
+            m_tours.GetTour(s_sceneNames[1])->fn_8003D9B0();
+            m_tours.GetTour(s_sceneNames[1])->fn_8003DA58(s_rows[row].node, 1);
             s_settings.Commit();
         }
     }
@@ -379,7 +379,7 @@ void Phase::phaseImpl::fn_802B9638() {
  * apply a change), set 2 cancels. */
 void Phase::phaseImpl::fn_802B9230() {
     int row = s_settings.Get().GetSelectedRow();
-    if (!m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DBB0()) {
+    if (!m_tours.GetTour(s_sceneNames[1])->fn_8003DBB0()) {
         return;
     }
     m_ready = true;
@@ -550,8 +550,8 @@ namespace Option {
 void Phase::phaseImpl::fn_802B8C94() {
     switch (m_step) {
     case 0:
-        m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003DA58("BGClose", 1);
-        m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DA58("MenuClose", 1);
+        m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("BGClose", 1);
+        m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("MenuClose", 1);
         m_step = 1;
         break;
     case 1:
@@ -598,7 +598,7 @@ bool Phase::phaseImpl::UnkSlot2() {
     case 1: {
         RowId row = s_grid[s_settings.Get().gridRow][s_settings.Get().gridCol];
         RCPtr<CNode> box =
-            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode(s_rows[row].box);
+            m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode(s_rows[row].box);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEC5C(
             1.0f, 0);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BED7C(
@@ -610,7 +610,7 @@ bool Phase::phaseImpl::UnkSlot2() {
     case 3: {
         RowId row = s_grid[s_settings.Get().gridRow][s_settings.Get().gridCol];
         RCPtr<CNode> box =
-            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode(s_rows[row].box);
+            m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode(s_rows[row].box);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEC5C(
             1.0f, 0);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BED7C(
@@ -640,7 +640,7 @@ void Phase::phaseImpl::fn_802B87A8(RowId row, bool editing) {
             if (i > s_settings.Get().first[row] + 6) {
                 break;
             }
-            RCPtr<CNode> node = m_tours.fn_8003CEAC(s_sceneNames[2])
+            RCPtr<CNode> node = m_tours.GetTour(s_sceneNames[2])
                                     ->fn_8003CBEC()
                                     ->GetNode(s_textNodes[i - s_settings.Get().first[row]]);
             if (i == s_settings.Get().value[row]) {
@@ -768,20 +768,19 @@ void Phase::phaseImpl::fn_802B81CC() {
 void Phase::phaseImpl::fn_802B7F30() {
     m_tours.fn_8003CE5C();
     if (m_noAudio) {
-        RCPtr<CNode> node =
-            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("icn_audio");
+        RCPtr<CNode> node = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("icn_audio");
         node->SetHidden(1);
     }
     if (m_noSubtitle) {
         RCPtr<CNode> node =
-            m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("icn_subtitle");
+            m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("icn_subtitle");
         node->SetHidden(1);
     }
     if (fn_802B7CC0()) {
         RCPtr<CNode> node;
-        node = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("select_btn");
+        node = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("select_btn");
         node->SetPattern(3);
-        node = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("exit_btn");
+        node = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("exit_btn");
         node->SetPattern(3);
     }
     m_repeatDelay = 0;
