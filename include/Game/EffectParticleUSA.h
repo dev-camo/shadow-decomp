@@ -32,7 +32,7 @@ CHECK_SIZEOF(EffectParticleUSA, 0x14C);
  * arrays with operator delete[]. */
 class EffectParticle3DUSA : public ::Effect::RW3::EffectParticle3DRW3 {
   public:
-    EffectParticle3DUSA(const ::Effect::System::UnkEffectElementData5 *definition,
+    EffectParticle3DUSA(::Effect::System::UnkEffectElementData5 *definition,
                         ::Effect::System::EffectLaunchInfo *info,
                         ::Effect::System::EffectManager *manager);
     virtual ~EffectParticle3DUSA();

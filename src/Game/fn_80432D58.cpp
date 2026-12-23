@@ -224,7 +224,7 @@ void EffectParticleRW3::Render() {
     }
 }
 
-EffectParticle3DRW3::EffectParticle3DRW3(const System::UnkEffectElementData5 *definition,
+EffectParticle3DRW3::EffectParticle3DRW3(System::UnkEffectElementData5 *definition,
                                          System::EffectLaunchInfo *info,
                                          System::EffectManager *manager)
     : System::EffectParticle(definition, info, manager), m_particles(0), m_clump(0), m_texture(0),

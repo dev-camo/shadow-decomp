@@ -10,7 +10,7 @@
 namespace Effect {
 namespace System {
 
-EffectElement::EffectElement(const UnkEffectElementData *definition, EffectLaunchInfo *info,
+EffectElement::EffectElement(UnkEffectElementData *definition, EffectLaunchInfo *info,
                              EffectManager *manager)
     : field_0x4(0), field_0x5(0), m_size(sizeof(EffectElement)), m_elapsed(0.0f), m_timeScale(1.0f),
       m_timeScaleSource(0), m_flags(ELEMENT_ACTIVE), m_manager(manager), field_0x30(0),

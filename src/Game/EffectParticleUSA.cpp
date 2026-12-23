@@ -98,7 +98,7 @@ void EffectParticleUSA::Update(float dt) {
  * m_clump from the resource file under the definition's model name and ".dff". Then allocates one
  * material parameter record and one "applied" flag per particle; neither allocation is checked
  * before Update uses them, except that the flags are cleared only when allocated. */
-EffectParticle3DUSA::EffectParticle3DUSA(const ::Effect::System::UnkEffectElementData5 *definition,
+EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::UnkEffectElementData5 *definition,
                                          ::Effect::System::EffectLaunchInfo *info,
                                          ::Effect::System::EffectManager *manager)
     : ::Effect::RW3::EffectParticle3DRW3(definition, info, manager), field_0x180(0),
