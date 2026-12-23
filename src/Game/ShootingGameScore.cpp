@@ -156,7 +156,7 @@ void Score::UpdateBody(float dt) {
 
             if (m_count < 0) {
                 for (int i = 0; i < kScorePartCount; i++) {
-                    m_scoreParts[i]->color = lbl_805F137C;
+                    m_scoreParts[i]->SetColor(lbl_805F137C);
                 }
             } else {
                 int lit = m_count;
@@ -165,10 +165,10 @@ void Score::UpdateBody(float dt) {
                 }
 
                 for (int i = 0; i < lit; i++) {
-                    m_scoreParts[i]->color = lbl_805F1370;
+                    m_scoreParts[i]->SetColor(lbl_805F1370);
                 }
                 for (int i = lit; i < kScorePartCount; i++) {
-                    m_scoreParts[i]->color = lbl_805F1360;
+                    m_scoreParts[i]->SetColor(lbl_805F1360);
                 }
             }
         }

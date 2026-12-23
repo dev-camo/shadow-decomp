@@ -72,10 +72,10 @@ static RpMaterial *fn_801643C8(RpMaterial *material, void *data) {
     UnkModelAtomicState *state = static_cast<UnkModelAtomicState *>(data);
     if (state != 0) {
         RwRGBA color;
-        color.alpha = state->color.field_0x0;
-        color.red = state->color.field_0x1;
-        color.green = state->color.field_0x2;
-        color.blue = state->color.field_0x3;
+        color.alpha = state->color[0];
+        color.red = state->color[1];
+        color.green = state->color[2];
+        color.blue = state->color[3];
         material->color = color;
     }
     return material;
@@ -180,7 +180,7 @@ static RpAtomic *fn_801640A4(RpAtomic *atomic, void *data) {
         if (entry != 0) {
             UnkModelAtomicState *state = params->state;
             state->entry = entry;
-            state->color = entry->color;
+            state->SetColor(entry->color);
         }
         params->state->flags.Set(0);
     }
@@ -470,7 +470,6 @@ UnkModelPartData::UnkModelPartData()
     : field_0x0(0), field_0x4(0), field_0x8(0), field_0x10(0), field_0x14(0), field_0x18(0),
       field_0x1C(0), field_0x20(0) {}
 
-/* Not matching. The original has UnkModelAtomicState's constructor expanded here (see there). */
 bool GadgetModelInfo::fn_80162AD0(int index, bool arg1) {
     if (index > field_0x30->m_entryCount - 1) {
         return false;
