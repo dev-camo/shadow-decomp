@@ -1919,11 +1919,7 @@ config.libs = [
             Object(Matching, "Game/EscapePlaneRail.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkNinja.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkNinjaAI.cpp", cflags=cflags_game_cpp),
-            # Every function matches, and the image is identical in all three versions with this file
-            # linked from source. It is not linked yet: seven weak vtables that the linker takes from
-            # other files lie behind the one of BkChaosTask (USA (GUPE8P) 0x8055679C, 0x4BC bytes).
-            # They have no symbol in the linked image, so "dtk dol diff" fails at their entry.
-            Object(NonMatching, "Game/BkChaos.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BkChaos.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkChaosAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802B3FE8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GiMissionTarget.cpp", cflags=cflags_guarded),

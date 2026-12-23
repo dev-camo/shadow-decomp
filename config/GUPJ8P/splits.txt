@@ -5206,6 +5206,7 @@ Game/BkNinjaAI.cpp:
 
 Game/BkChaos.cpp:
 	.text       start:0x802AF718 end:0x802B3428
+	.ctors      start:0x804AA5B0 end:0x804AA5B4
 	.rodata     start:0x804FDBB0 end:0x804FE128
 	.data       start:0x805563A0 end:0x80557890
 	.sdata      start:0x805EC1A0 end:0x805EC2C8
