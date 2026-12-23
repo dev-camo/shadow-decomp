@@ -68,7 +68,7 @@ Game/CameraManager.cpp:
 	.data       start:0x8051CBD0 end:0x8051CC38
 	.bss        start:0x8056F4D0 end:0x8056F548
 	.sdata      start:0x805E3AC8 end:0x805E3B00
-	.sbss       start:0x805EE5B0 end:0x805EE5BC
+	.sbss       start:0x805EE5B0 end:0x805EE5D0
 
 Game/CameraMode.cpp:
 	.text       start:0x8000E88C end:0x8000EAE8
