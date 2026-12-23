@@ -25,7 +25,7 @@ namespace Weapon {
 WeaponVacuumBase::WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, int weaponType)
     : WeaponBase(owner, weaponType, 4) {
     field_0x38.Clear();
-    field_0x3C = 0;
+    m_vacuumingObjectCount = 0;
     field_0x48 = 0;
     field_0x4C = 0;
     field_0x50 = 0;
@@ -46,11 +46,11 @@ void WeaponVacuumBase::Update(float dt) {
 }
 
 void WeaponVacuumBase::fn_80239E94(int delta) {
-    field_0x3C += delta;
+    m_vacuumingObjectCount += delta;
 }
 
 int WeaponVacuumBase::fn_80239E8C() {
-    return field_0x3C;
+    return m_vacuumingObjectCount;
 }
 
 bool WeaponVacuumBase::fn_80239E5C() {

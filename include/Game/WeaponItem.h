@@ -71,8 +71,8 @@ extern "C" {
  * arg1 to its fn_8005BBEC and returns it, or an empty pointer when the type is not available. */
 boost::shared_ptr<Weapon::Item> fn_8005B9D4(int type, int arg1);
 /* Reads the type's entry of the 0x48-entry description table without a range check (type must be
- * 0 to 0x47), then passes matrix to the function at 0xC of the description when the description
- * and that function are set (behaviour from its body). The reference is inferred: the BatteryArmy
+ * 0 to 0x47), then passes matrix to shootEffect of the description when the description and that
+ * function are set (behaviour from its body). The reference is inferred: the BatteryArmy
  * vehicle passes the matrix that fn_800635A4 returns straight to it (USA (GUPE8P)
  * 0x800E9034-0x800E9040). Storing that result in a named matrix variable first adds a copy
  * (Matrix34::Copy) and 0x30 bytes of stack frame that the original does not have (measured with
@@ -132,8 +132,9 @@ struct UnkWeaponDescription_8005B9D4 {
     /* 0x04 */ Weapon::WeaponBase *(*field_0x4)(const boost::weak_ptr<CharInfo> &owner);
     /* 0x08 */ Weapon::Item *(*createItem)(void); /* fn_8005B9D4 creates the type's item with it */
     /* fn_8005B84C passes its second argument to it; the callers pass a matrix (inferred from the
-     * matrix rotation one of them applies to it first). */
-    /* 0x0C */ void (*field_0xC)(const Matrix34 *matrix);
+     * matrix rotation one of them applies to it first). The North American Xbox release says there
+     * that a weapon has no ShootEffect, in Japanese (0x2615F0). */
+    /* 0x0C */ void (*shootEffect)(const Matrix34 *matrix);
     /* Two lengths that fn_8005B898 returns as a Vector2. */
     /* 0x10 */ float field_0x10;
     /* 0x14 */ float field_0x14;

@@ -193,8 +193,8 @@ extern "C" Vector2 fn_8005B898(int type) {
 
 extern "C" void fn_8005B84C(int type, const Matrix34 &matrix) {
     const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[type].desc;
-    if (desc != 0 && desc->field_0xC != 0) {
-        desc->field_0xC(&matrix);
+    if (desc != 0 && desc->shootEffect != 0) {
+        desc->shootEffect(&matrix);
     }
 }
 
