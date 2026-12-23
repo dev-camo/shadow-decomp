@@ -1,16 +1,9 @@
 /* GiMissionTarget (class name from RTTI): the mission target marker, with its implementation class
  * GiMissionTargetImpl (name from the RTTI name of its draw callback's binder). File name inferred
  * from the class. Function, member, static and local names are inferred. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first).
- * Not matching, in all three regions (USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P)), only in
- * .rodata: the original has 0x10 zero bytes, which no kept code reads, between the camera
- * conversion's zero template and the axes of FrameRotationAxes.h (0x804FDD84, USA). CircusPole,
- * ElecCoreWall and DebugDisp also have zero bytes before the same axes (0x1C there); what puts
- * them there is unknown, so they are not reproduced. OnDraw's six loads of the up and scale
- * templates (from 0x802B47E4, USA) therefore read offsets 0x10 lower than the original's. The
- * functions are the same otherwise, and so is the rest of the object. */
+ * address order (deferred inlining emits functions last-defined first). */
 #include "Game/GiMissionTarget.h"
-/* ToRwV3d.h comes first: its zero template starts the original .rodata, before the axes of
+/* ToRwV3d.h comes first: its zero templates start the original .rodata, before the axes of
  * FrameRotationAxes.h (USA (GUPE8P) 0x804FDD78 and 0x804FDD94). */
 #include "Game/ToRwV3d.h"
 #include "Game/FrameRotationAxes.h"

@@ -5,19 +5,17 @@
 /* Matching workaround: the unit's .rodata starts with the type names that TNumEdit.h and
  * CharaColliBaseCharInfo.h produce through their stand-in inline functions (see TNumEdit.h). The
  * headers come first, in the order of what they put in the unit's .rodata: the TNumEdit names,
- * the axes (USA (GUPE8P) 0x804CE3C4), the template that ToRwV3d copies (ToRwV3d.h, at 0x804CE3E8,
- * where the original has it), then the CharaColliBase names, as in HintRing.cpp. The 0x10 zero
- * bytes after the template are not reproduced: they come from a header object not identified
- * (HintRing has the same 0x1C zero bytes after its axes). Revisit when the original inline
- * functions, their real callers or the header with the conversion are recovered. */
-/* Not matching, in the data: besides the .rodata offsets above, the original's .rodata, .data and
- * .sdata end with the type names, type records and tables of
- * Sonicteam::Gindows::Utility::VariableEditor::VariableBasic<float>, Sonicteam::Gindows::Object,
- * Sonicteam::Gindows::Utility::VariableEditor::Variable and boost::bad_function_call (USA (GUPE8P)
- * .rodata 0x804CE708-0x804CE840, .data 0x8053BE84-0x8053BF10, .sdata 0x805E85F0-0x805E8610), whose
- * code is not in the game: this file does not produce them. The tables of the shared-pointer
- * counters and exceptions before them hold zeros in the game where this build has the entries,
- * as for other files' copies the linker did not keep. */
+ * the axes (USA (GUPE8P) 0x804CE3C4), the zero templates of ToRwV3d.h (0x804CE3E8), then the
+ * CharaColliBase names, as in HintRing.cpp. Revisit when the original inline functions, their real
+ * callers or the header with the conversion are recovered. */
+/* Not matching, in the data: the original's .rodata, .data and .sdata end with the type names, type
+ * records and tables of Sonicteam::Gindows::Utility::VariableEditor::VariableBasic<float>,
+ * Sonicteam::Gindows::Object, Sonicteam::Gindows::Utility::VariableEditor::Variable and
+ * boost::bad_function_call (USA (GUPE8P) .rodata 0x804CE738-0x804CE840, .data
+ * 0x8053BE84-0x8053BF10, .sdata 0x805E85F0-0x805E8610), whose code is not in the game: this file
+ * does not produce them. The tables of the shared-pointer counters and exceptions before them hold
+ * zeros in the game where this build has the entries, as for other files' copies the linker did not
+ * keep. */
 #include "Game/TNumEdit.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/ToRwV3d.h"
@@ -321,10 +319,7 @@ void TVehicleCarMove::fn_801BE8B0(float dt) {
 /* Sets the frames of the car's models from the movement state (behaviour inferred): the body
  * models, the models of the row in use and the four wheels. Then it stores the position and
  * rotation that the car gives as its own (field_0x284, the position from part 8's frame) and the
- * position that the camera follows (field_0x2A8).
- * Not matching, for the .rodata offset of the zero vector that lift is copied from (3 of the 482
- * instruction words differ in USA (GUPE8P)): the last 0x10 of the 0x1C zero bytes after the axes
- * are not reproduced (see the include comment at the top of the file). */
+ * position that the camera follows (field_0x2A8). */
 void TVehicleCarMove::fn_801BDFA8() {
     UnkCarMoveBody_801BF70C *body = &m_bodies[0];
     int i;

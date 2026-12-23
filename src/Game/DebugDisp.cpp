@@ -2,27 +2,9 @@
  * that create and queue the debug shapes. File name inferred from the class. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). The axes of
  * FrameRotationAxes.h are in the original .rodata (0x805058FC, USA (GUPE8P)), so the file
- * includes it although nothing here rotates a frame.
- * Not matching:
- * - the original .rodata starts with 0x1C zero bytes (0x805058E0) that no code reads in any region:
- *   LoadModels uses the section start only as the base of its string offsets. They are not
- *   reproduced, as in DebugDispCapsule.cpp (no kept code shows what they belong to). The rest of
- *   the section is the same, so LoadModels' six string loads (0x802E0F60, USA) read offsets 0x1C
- *   lower than the original's, with the same registers and strings; they are the only differing
- *   words of the functions the original object has, and this .rodata is 0x102 bytes against 0x120
- *   (two are padding). Its last string, "Memory allocation failure" (0x805059E4), belongs to the
- *   void-pointer list's insert (see <list>), whose copy the executable takes from another object.
- *   The executable links the original object.
- * In the rest of the compiled object:
- * - .text also has weak copies of the void-pointer list members that push_front, pop_front, front
- *   and the list destructor call (begin, end, push_back, front, erase and others); the original
- *   object calls the kept copies in other objects;
- * - .data and .sdata are 0x2C and 0x1C bytes against the original's 0x30 and 0x20 (the original's
- *   last four bytes of each are zero padding in all three regions);
- * - .sdata2 is 0x1C writable bytes against 0x10 read-only ones: the two doubles of <cmath>'s
- *   sqrtf come first, so "Task" and 0.0f are at 0x10 and 0x18 instead of 0 and 8;
- * - .sbss2 has 4 bytes that the original does not have.
- * Revisit when a kept reader of the zero bytes is found. */
+ * includes it although nothing here rotates a frame. It comes behind UnkWorld_80021B08.h, which
+ * includes ToRwV3d.h through RangeBase.h: that header's zero templates (0x805058E0) stand in front
+ * of the axes. */
 #include "Game/DebugDisp.h"
 #include "Game/DebugDispBase.h"
 #include "Game/DebugDispBox.h"
@@ -30,11 +12,11 @@
 #include "Game/DebugDispCylinder.h"
 #include "Game/DebugDispLine.h"
 #include "Game/DebugDispSphere.h"
-#include "Game/FrameRotationAxes.h"
 #include "Game/UnkFile_8004CFB0.h"
 #include "Game/Render.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "Game/UnkWorld_80021B08.h"
+#include "Game/FrameRotationAxes.h"
 #include <list>
 #include <rw/rpworld.h>
 

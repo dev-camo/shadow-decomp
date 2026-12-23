@@ -8,8 +8,10 @@
 /* Matching workaround: the unit's .data holds the base lists of the type records of TNumEdit's and
  * CharaColliBase's derived classes, which TNumEdit.h and CharaColliBaseCharInfo.h emit through
  * their stand-in inline functions (see TNumEdit.h). The three headers come first, in the order of
- * what they put in the unit's .rodata: the TNumEdit names, the axes, then the CharaColliBase
- * names. Revisit when the original inline functions or their real callers are recovered. */
+ * what they put in the unit's .rodata: the TNumEdit names, the axes, then the zero templates of
+ * ToRwV3d.h (USA (GUPE8P) 0x804BB9B0), which CharaColliBaseCharInfo.h includes through
+ * RangeBase.h, and the CharaColliBase names. Revisit when the original inline functions or their
+ * real callers are recovered. */
 #include "Game/TNumEdit.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/CharaColliBaseCharInfo.h"

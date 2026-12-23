@@ -687,12 +687,7 @@ config.libs = [
             Object(Matching, "Game/RangePlane.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RangeSphere.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RangeTriangle.cpp", cflags=cflags_game_cpp),
-            # NonMatching: the 0x1C zero bytes after the frame rotation axes in .rodata (USA
-            # 0x804AB11C) are not reproduced (their source is unknown, as in Game/HintRing.cpp),
-            # which moves UploadFrame's four .rodata offsets. The weak sqrtf constants of <cmath>
-            # start .sdata2 here (the linker keeps an earlier copy), and .data, .sdata and .bss end
-            # 4 bytes before the next file's start (alignment padding).
-            Object(NonMatching, "Game/TMovieManager.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TMovieManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CharaColliBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800379DC.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_80038120.cpp", cflags=cflags_guarded),
@@ -1020,7 +1015,7 @@ config.libs = [
             Object(Matching, "Game/fn_8016A108.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/TFogSet.cpp", cflags=cflags_guarded),
             # 236 of 237 functions match, all in the original's order; the comment on
-            # GadgetModelInfo::fn_80162AD0 describes what differs there and in .rodata.
+            # GadgetModelInfo::fn_80162AD0 describes what differs there.
             Object(NonMatching, "Game/GadgetModelInfo.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BreakableOrnament.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800E59F8.cpp", cflags=cflags_game_cpp),
@@ -1133,7 +1128,7 @@ config.libs = [
             Object(Matching, "Game/AdjustLinerLocal.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdjustOnlyAov.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdjustCosRot.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/PJSCameraFactory.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PJSCameraFactory.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801D3838.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ActStageController.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AudioLoopManagerTask.cpp", cflags=cflags_game_cpp),
@@ -1830,18 +1825,7 @@ config.libs = [
             Object(Matching, "Game/Fruit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GoalRing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HealingUnit.cpp", cflags=cflags_game_cpp),
-            # Compared with the split original object (USA, Japan and PAL alike), with the symbols
-            # the link discards set aside (weak copies and locals), 59 of the 60 functions have
-            # identical words and relocations (targets resolved to their symbols). The constructor
-            # differs in 3 of its 181 words, all immediates that are offsets into .rodata (below).
-            # The 60 functions are in the original's relative order. Data, by contents with the
-            # discarded copies set aside: .data, .sdata and .sdata2 match; the original's .rodata
-            # has 0x1C zero bytes after the three axes (the strings after them sit 0x1C lower here).
-            # Section flags: the original's .sdata2 is read-only (A), this object's is writable
-            # (WA), in all three regions. Linked in place of the original (USA), this object keeps
-            # 0x340 bytes of .rodata against the original's 0x35C (without its padding); the other
-            # sections keep the original sizes.
-            Object(NonMatching, "Game/HintRing.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/HintRing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ItemBox.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Ring.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Rocket.cpp", cflags=cflags_game_cpp),
@@ -1948,13 +1932,7 @@ config.libs = [
             Object(Matching, "Game/CandleStick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ChaoHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CircusBall.cpp", cflags=cflags_game_cpp),
-            # In USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P), the 29 functions are in
-            # order. The original .rodata starts with 0x1C zero bytes before the three axes.
-            # Their origin is unknown. The compiled section starts with the axes, so three
-            # string offsets in fn_801307D8 and six in the constructor are 0x1C lower.
-            # The other 27 bodies have identical instruction words. Normal builds link the
-            # original object.
-            Object(NonMatching, "Game/CircusPole.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CircusPole.cpp", cflags=cflags_game_cpp),
             # Two gaps in Coaster's .data cover four weak vtables kept in earlier files.
             # The linker leaves 72 zero bytes in their place.
             Object(Matching, "Game/Coaster.cpp", cflags=cflags_game_cpp),
@@ -2024,10 +2002,7 @@ config.libs = [
             Object(Matching, "Game/fn_80286D4C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunBigfoot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkGiant.cpp", cflags=cflags_game_cpp),
-            # One function differs: fn_80289818 addresses its three resource names 0x10 bytes lower.
-            # The original's .rodata starts with 0x1C zero bytes, and ToRwV3d.h's template accounts
-            # for the first 0xC of them only.
-            Object(NonMatching, "Game/EggPierrot.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EggPierrot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyVacuumBullet.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyVacuumObject.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowWeapon.cpp", cflags=cflags_game_cpp),
@@ -2065,7 +2040,7 @@ config.libs = [
             Object(NonMatching, "Game/BkChaos.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkChaosAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802B3FE8.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/GiMissionTarget.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/GiMissionTarget.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/AdvBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkObject_802B585C.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/AdvFolder.cpp", cflags=cflags_game_cpp),
@@ -2085,7 +2060,7 @@ config.libs = [
             Object(Matching, "Game/BossForceClear.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkPackList_801702E4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkRasterCache_802E0514.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/DebugDisp.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/DebugDisp.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/DebugDispCapsule.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DebugDispBox.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DebugDispLine.cpp", cflags=cflags_game_cpp),
@@ -2098,9 +2073,8 @@ config.libs = [
             Object(Matching, "Game/SaveCycleCheck.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/SaveCycleLoad.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/SaveCycleSave.cpp", cflags=cflags_guarded),
-            # NonMatching: 0x1C zero bytes after FrameRotationAxes.h in .rodata are not reproduced
-            # (moving fn_802E4C58/fn_802E4F60 displacements by -0x1C), fn_802E5220 differs in 6
-            # words in its two pad-bit tests, and weak boost/Singleton/<cmath> copies are emitted.
+            # NonMatching: fn_802E5220 differs in 6 words in its two pad-bit tests, two names stand
+            # in another order in .rodata, and weak boost/Singleton/<cmath> copies are emitted.
             Object(NonMatching, "Game/UnkManager_80117514.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/BDHologram.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BDTrue.cpp", cflags=cflags_game_cpp),
