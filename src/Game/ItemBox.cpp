@@ -100,7 +100,7 @@ static void fn_8010DE60(boost::shared_ptr<CharInfo> hit, void *context) {
 
         if (hit->fn_80078B44() && !fn_800B7AD0(hit)) {
             Vector3 zero(0.0f, 0.0f, 0.0f);
-            hit->fn_801DC980(new Player::HomingJumpCommand(zero, 4));
+            hit->ReceiveCommand(new Player::HomingJumpCommand(zero, 4));
         }
 
         give->done = true;

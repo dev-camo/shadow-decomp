@@ -189,7 +189,7 @@ void LockonTarget::fn_80060E58(const boost::weak_ptr<CharInfo> &attacker) {
     if (!field_0x0.expired()) {
         boost::shared_ptr<CharInfo> info = field_0x0.lock()->m_info.lock();
         if (info.get() != 0) {
-            info->fn_801DC980(new AnnounceAttackCommand(attacker, 3, 4));
+            info->ReceiveCommand(new AnnounceAttackCommand(attacker, 3, 4));
         }
     }
 }

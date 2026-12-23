@@ -54,9 +54,9 @@ static void fn_80110320(boost::shared_ptr<CharInfo> hit, void *arg) {
         return;
     }
 
-    hit->fn_801DC980(new SpringCommand());
-    hit->fn_801DC980(new Player::IgnoreInputCommand(1, context->m_params->noControlTime));
-    hit->fn_801DC980(new ClrVelocityCommand(4));
+    hit->ReceiveCommand(new SpringCommand());
+    hit->ReceiveCommand(new Player::IgnoreInputCommand(1, context->m_params->noControlTime));
+    hit->ReceiveCommand(new ClrVelocityCommand(4));
 
     Vector3 direction;
     float nearestDistanceSquared = 100000000.0f;
@@ -85,7 +85,7 @@ static void fn_80110320(boost::shared_ptr<CharInfo> hit, void *arg) {
         speed += step * (context->m_params->level - index);
     }
 
-    hit->fn_801DC980(new SetPositionCommand(context->m_launchPoints[nearest], 4));
+    hit->ReceiveCommand(new SetPositionCommand(context->m_launchPoints[nearest], 4));
 
     Matrix34 matrix;
 
@@ -98,8 +98,8 @@ static void fn_80110320(boost::shared_ptr<CharInfo> hit, void *arg) {
     direction = matrix * direction;
     direction *= speed;
 
-    hit->fn_801DC980(new SetVelocityCommand(&direction, 4));
-    hit->fn_801DC980(new Player::LaunchCommand(1, 4));
+    hit->ReceiveCommand(new SetVelocityCommand(&direction, 4));
+    hit->ReceiveCommand(new Player::LaunchCommand(1, 4));
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 5);
 

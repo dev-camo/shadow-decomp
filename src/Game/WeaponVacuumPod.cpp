@@ -155,21 +155,22 @@ void VacuumPod::Update(float dt) {
                                 mat->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
                     float dist = parallel.Length();
                     if (dist < 4.0f) {
-                        charInfo->fn_801DC980(new DamageCommand(1.0f, -toMuzzle.Normalized(), 4));
+                        charInfo->ReceiveCommand(
+                            new DamageCommand(1.0f, -toMuzzle.Normalized(), 4));
                     } else {
                         float factor = 1.0f - dist / s_vacuumRadius;
                         factor = Clamp(factor, 0.0f, 1.0f);
                         factor = 500.0f * factor + 800.0f;
-                        charInfo->fn_801DC980(
+                        charInfo->ReceiveCommand(
                             new AccelerateCommand(toMuzzle.Normalized() * factor, 4));
                     }
                 } else {
                     boost::shared_ptr<WeaponVacuumBase> self =
                         boost::static_pointer_cast<WeaponVacuumBase>(field_0x4.lock());
                     int flag = field_0x38.Test(2) ? 0 : 1;
-                    charInfo->fn_801DC980(new VacuumCommand(boost::weak_ptr<Target>(target),
-                                                            boost::weak_ptr<WeaponVacuumBase>(self),
-                                                            flag));
+                    charInfo->ReceiveCommand(
+                        new VacuumCommand(boost::weak_ptr<Target>(target),
+                                          boost::weak_ptr<WeaponVacuumBase>(self), flag));
                     m_cooldown = 0.0625f;
                 }
             }

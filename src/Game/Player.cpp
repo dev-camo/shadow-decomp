@@ -51,7 +51,7 @@ void Player::fn_80073600() {
     if (!field_0x290.expired()) {
         boost::shared_ptr<PickupCharInfo> target = field_0x290.lock();
         if (target) {
-            target->fn_801DC980(new CastCommand(field_0x260, field_0xE8));
+            target->ReceiveCommand(new CastCommand(field_0x260, field_0xE8));
             fn_800735FC();
         }
     }

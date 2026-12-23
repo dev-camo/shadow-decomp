@@ -74,9 +74,9 @@ Parachute::Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider, const
     m_model->fn_80160B18(2);
 
     if (boost::shared_ptr<CharInfo> info = m_rider.lock()) {
-        info->fn_801DC980(new Player::TouchHangCommand(boost::weak_ptr<CharInfo>(m_charInfo),
-                                                       &m_charInfo->m_position,
-                                                       &m_charInfo->m_rotation, 3, 4));
+        info->ReceiveCommand(new Player::TouchHangCommand(boost::weak_ptr<CharInfo>(m_charInfo),
+                                                          &m_charInfo->m_position,
+                                                          &m_charInfo->m_rotation, 3, 4));
     }
 
     UpdateModelMatrix();
@@ -101,9 +101,9 @@ void Parachute::Update(float dt) {
 
     if (!m_stateFlags.Test(FLAG_RELEASED)) {
         if (boost::shared_ptr<CharInfo> rider = m_rider.lock()) {
-            rider->fn_801DC980(new Player::TouchHangCommand(boost::weak_ptr<CharInfo>(m_charInfo),
-                                                            &m_charInfo->m_position,
-                                                            &m_charInfo->m_rotation, 3, 4));
+            rider->ReceiveCommand(new Player::TouchHangCommand(
+                boost::weak_ptr<CharInfo>(m_charInfo), &m_charInfo->m_position,
+                &m_charInfo->m_rotation, 3, 4));
         }
     }
 
@@ -117,7 +117,7 @@ void Parachute::Update(float dt) {
 
     case STATE_RELEASE:
         if (boost::shared_ptr<CharInfo> rider = m_rider.lock()) {
-            rider->fn_801DC980(new Player::CancelBehaviorCommand(4));
+            rider->ReceiveCommand(new Player::CancelBehaviorCommand(4));
         }
         m_state = STATE_FINISHED;
         break;

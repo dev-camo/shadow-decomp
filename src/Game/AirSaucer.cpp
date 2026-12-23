@@ -174,7 +174,7 @@ void AirSaucer::OnCommand(CharCommand *command) {
 
                 /* Character type 0x37 (meaning unknown) is handed the saucer to use. */
                 if (character->field_0x50 == 0x37) {
-                    character->fn_801DC980(new UseCommand(GetSelf()));
+                    character->ReceiveCommand(new UseCommand(GetSelf()));
                     command->m_flags |= CharCommand::FLAG_RECEIVED;
                     break;
                 }
@@ -590,7 +590,7 @@ void AirSaucer::fn_801B073C(float dt, const Vector3 *input) {
         if (rider->field_0x5C == 1) {
             Vector3 lookAt = m_position + input->Normalized() * MetersToUnits(30.0f);
 
-            rider->fn_801DC980(new SetLookAtPositionCommand(lookAt, 0.05f));
+            rider->ReceiveCommand(new SetLookAtPositionCommand(lookAt, 0.05f));
         }
     }
 }

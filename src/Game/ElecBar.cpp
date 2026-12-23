@@ -159,7 +159,7 @@ struct UnkHitContext_80150BA8 {
 };
 CHECK_SIZEOF(UnkHitContext_80150BA8, 0x10);
 
-/* The bars' hit callback: passes the fn_801DC980 of a player that is not in the state
+/* The bars' hit callback: passes the ReceiveCommand of a player that is not in the state
  * fn_800B7828 tests a new Player::TouchLineCommand with the bar's character info and line (a
  * request; the pointer is null when the allocation fails, and it is passed all the same), unless
  * the player's segment (the vectors at 0xC of fn_80078CEC's results for 0 and 1, or the first
@@ -196,7 +196,7 @@ static void fn_80152164(boost::shared_ptr<CharInfo> hit, void *arg) {
                 }
             }
 
-            hit->fn_801DC980(new Player::TouchLineCommand(
+            hit->ReceiveCommand(new Player::TouchLineCommand(
                 boost::weak_ptr<CharInfo>(context->m_charInfo), context->m_line, 4));
         }
     }
@@ -304,7 +304,7 @@ void ElecBarSub::Update(float dt) {
             boost::shared_ptr<CharInfo> rider = m_rider.lock();
 
             if (rider.get() != 0) {
-                rider->fn_801DC980(new Player::StartActionCommand(4));
+                rider->ReceiveCommand(new Player::StartActionCommand(4));
             }
 
             UnkModelAtomicState *first = m_model->fn_801621F0("mat1");

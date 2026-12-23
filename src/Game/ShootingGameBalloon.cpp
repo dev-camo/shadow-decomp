@@ -99,7 +99,7 @@ void Balloon::Update(float dt) {
         if (!m_param.m_generator.expired()) {
             boost::shared_ptr<GadgetCharInfo> generator = m_param.m_generator.lock();
 
-            generator->fn_801DC980(new DeadCommand(4));
+            generator->ReceiveCommand(new DeadCommand(4));
         }
 
         Vector3 position = m_charInfo->m_position;

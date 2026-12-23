@@ -368,7 +368,7 @@ void VehicleModel::Impl::SendMotionCommand() {
                 if (command.field_0x8 >= 0) {
                     command.field_0x8 += m_resourceOffset;
                 }
-                info->fn_801DC980(new Player::SetExternalMotionCommand(command, m_blend, 4));
+                info->ReceiveCommand(new Player::SetExternalMotionCommand(command, m_blend, 4));
             }
         } else {
             m_commandMotion = -1;

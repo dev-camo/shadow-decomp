@@ -150,11 +150,11 @@ class Diablon : public CharInfo {
     /* Constructs CharInfo with 0xAC, stores 3 in its word at 0x5C, creates the command unit and
      * clears m_controller, field_0x68, m_effect and m_params. */
     Diablon();
-    /* Its vtable (0x80558C54) replaces the destructor (0x802D97EC) and fn_801DC980
+    /* Its vtable (0x80558C54) replaces the destructor (0x802D97EC) and ReceiveCommand
      * (0x802D976C) and keeps CharInfo's other slots. */
     virtual ~Diablon();
-    /* Passes command to m_commandUnit (fn_801D9C0C) when there is one, else deletes it. */
-    virtual void fn_801DC980(CharCommand *command);
+    /* Passes command to m_commandUnit (SendCommand) when there is one, else deletes it. */
+    virtual void ReceiveCommand(CharCommand *command);
 
     /* Sets field_0xCC to m_params->field_0x00 and field_0xD0 to 0, then creates the Controller task
      * under the task that TaskManager::GetTaskRoot returns for index 7, the Executer task
@@ -198,7 +198,7 @@ class Diablon : public CharInfo {
     /* Constructed by the constructor (0x802D98C4). Parts::Body passes its address with
      * m_controller to fn_80336888 when it receives damage. */
     /* 0x98 */ Unk801A35ACParameters field_0x98;
-    /* The command unit that the constructor creates and fn_801DC980 passes commands to (name
+    /* The command unit that the constructor creates and ReceiveCommand passes commands to (name
      * inferred). */
     /* 0xC4 */ boost::shared_ptr<CharCommandUnit> m_commandUnit;
     /* Signed counter checked <= 0 by Desire::Event::Update and divided by m_params->field_0x00 in

@@ -309,11 +309,11 @@ void Coaster::UpdateBody(float dt) {
             launch = RotateY(launch, angle);
             launch *= m_params.launchSpeed;
 
-            character->fn_801DC980(new Player::IgnoreInputCommand(0, m_params.noControlTime));
-            character->fn_801DC980(new ClrVelocityCommand(4));
-            character->fn_801DC980(new SetPositionCommand(m_position, 4));
-            character->fn_801DC980(new SetVelocityCommand(&launch, 4));
-            character->fn_801DC980(new Player::LaunchCommand(0, 4));
+            character->ReceiveCommand(new Player::IgnoreInputCommand(0, m_params.noControlTime));
+            character->ReceiveCommand(new ClrVelocityCommand(4));
+            character->ReceiveCommand(new SetPositionCommand(m_position, 4));
+            character->ReceiveCommand(new SetVelocityCommand(&launch, 4));
+            character->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
             if (m_target.get() != 0) {
                 m_target->fn_80166F88();
@@ -619,8 +619,8 @@ void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
 
 void Coaster::SendCommand(boost::shared_ptr<CharInfo> hit) {
     fn_800494F8(&m_angles, &m_matrix2);
-    hit->fn_801DC980(new Player::TouchHangCommand(boost::weak_ptr<CharInfo>(m_charInfo),
-                                                  &m_position, &m_angles, 3, 4));
+    hit->ReceiveCommand(new Player::TouchHangCommand(boost::weak_ptr<CharInfo>(m_charInfo),
+                                                     &m_position, &m_angles, 3, 4));
 }
 
 void Coaster::OnCollision(ColliDetectArgs &args) {

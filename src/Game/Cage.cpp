@@ -38,7 +38,7 @@ struct UnkHitContext_800F22BC {
 CHECK_SIZEOF(UnkHitContext_800F22BC, 0xC);
 
 /* The callback that fn_8015B70C calls for the character infos of the collision results: passes the
- * character info's fn_801DC980 a new BindCommand (m_command 0) or ReleaseCommand (m_command 1)
+ * character info's ReceiveCommand a new BindCommand (m_command 0) or ReleaseCommand (m_command 1)
  * holding the cage's character info (a null command when the allocation fails; the call still
  * happens); any other value, or a null context, sends nothing. */
 static void fn_800F3070(boost::shared_ptr<CharInfo> hit, void *arg) {
@@ -49,9 +49,9 @@ static void fn_800F3070(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 
     if (context->m_command == 0) {
-        hit->fn_801DC980(new BindCommand(boost::weak_ptr<CharInfo>(context->m_charInfo)));
+        hit->ReceiveCommand(new BindCommand(boost::weak_ptr<CharInfo>(context->m_charInfo)));
     } else if (context->m_command == 1) {
-        hit->fn_801DC980(new ReleaseCommand(boost::weak_ptr<CharInfo>(context->m_charInfo)));
+        hit->ReceiveCommand(new ReleaseCommand(boost::weak_ptr<CharInfo>(context->m_charInfo)));
     }
 }
 

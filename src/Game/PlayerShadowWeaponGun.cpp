@@ -162,7 +162,7 @@ void ControlGun::AnnounceAttack() {
         if (!target.expired()) {
             boost::weak_ptr<CharInfo> info = target.lock()->m_info;
             if (!info.expired()) {
-                info.lock()->fn_801DC980(new AnnounceAttackCommand(m_owner->m_owner, 4, 4));
+                info.lock()->ReceiveCommand(new AnnounceAttackCommand(m_owner->m_owner, 4, 4));
             }
         }
     }

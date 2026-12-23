@@ -81,10 +81,10 @@ static void fn_8012C544(boost::shared_ptr<CharInfo> hit, void *arg) {
     if (hit.get() != 0) {
         Vector3 position = hit->m_position;
         position.y = s_catchHeight + context->m_height;
-        hit->fn_801DC980(new SetPositionCommand(position, 4));
-        hit->fn_801DC980(new DamageCommand(1.0f, 4));
-        hit->fn_801DC980(new Player::StartExternalControlCommand(0, 4));
-        hit->fn_801DC980(new ClrVelocityCommand(4));
+        hit->ReceiveCommand(new SetPositionCommand(position, 4));
+        hit->ReceiveCommand(new DamageCommand(1.0f, 4));
+        hit->ReceiveCommand(new Player::StartExternalControlCommand(0, 4));
+        hit->ReceiveCommand(new ClrVelocityCommand(4));
 
         context->m_target = hit;
         context->m_caught = true;
@@ -193,7 +193,7 @@ void Weight::UpdateBody(float dt) {
 
             if (m_holdFlags.Test(0)) {
                 if (boost::shared_ptr<CharInfo> target = m_target.lock()) {
-                    target->fn_801DC980(new Player::EndExternalControlCommand(4));
+                    target->ReceiveCommand(new Player::EndExternalControlCommand(4));
                 }
                 m_holdFlags.Reset(0);
             }

@@ -117,7 +117,7 @@ static void fn_801F888C(boost::shared_ptr<CharInfo> hit, void *arg) {
             Player::ElectricCircuitCommand *command =
                 new Player::ElectricCircuitCommand(handle, 4, false);
 
-            hit->fn_801DC980(command);
+            hit->ReceiveCommand(command);
 
             if (fn_8016904C(UnkManager_800CB69C::Instance(), context->m_owner->field_0x38) != 1) {
                 fn_801690D0(UnkManager_800CB69C::Instance(), context->m_owner->field_0x38, 1);

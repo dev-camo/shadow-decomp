@@ -748,7 +748,7 @@ void BkSoldierBase::fn_8019B43C(float dt) {
         if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock()) {
             Vector3 toTarget = Enemy::field_0x6C - *fn_8017C690(this);
             vehicle->m_rotation.y = fn_8017C684(this)->y;
-            vehicle->fn_801DC980(new AccelerateInputCommand(toTarget.Normalized(), 4));
+            vehicle->ReceiveCommand(new AccelerateInputCommand(toTarget.Normalized(), 4));
             vehicle->GetPosition(fn_8017C690(this), fn_8017C684(this));
             return;
         }

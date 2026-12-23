@@ -89,7 +89,7 @@ void WallHang::fn_80072420(CharCommand *command) {
             if (record != 0) {
                 boost::shared_ptr<CharInfo> wallChar(record->field_0x4.lock());
                 if (wallChar) {
-                    wallChar->fn_801DC980(
+                    wallChar->ReceiveCommand(
                         new WallJumpCommand(m_player->field_0x260, m_player->m_position));
                 }
             }

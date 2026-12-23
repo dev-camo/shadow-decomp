@@ -46,7 +46,7 @@ static UnkScoreRow_8020642C *s_scoreRows; /* USA 0x805EFC34 */
 
 extern "C" {
 /* Allocates a ScoreCommand with the five words in payload (passes null if allocation fails) and
- * dispatches it to charInfo->fn_801DC980. Requires charInfo to hold a non-null CharInfo pointer.
+ * dispatches it to charInfo->ReceiveCommand. Requires charInfo to hold a non-null CharInfo pointer.
  * Always returns 1. */
 int fn_802063BC(const boost::shared_ptr<CharInfo> &charInfo,
                 const UnkScorePayload_802063BC &payload);
@@ -91,7 +91,7 @@ int fn_802063BC(const boost::shared_ptr<CharInfo> &charInfo,
                 const UnkScorePayload_802063BC &payload) {
     ScoreCommand *cmd = new ScoreCommand(payload.field_0x0, payload.field_0x4, payload.field_0x8,
                                          payload.field_0xC, payload.field_0x10);
-    charInfo->fn_801DC980(cmd);
+    charInfo->ReceiveCommand(cmd);
     return 1;
 }
 

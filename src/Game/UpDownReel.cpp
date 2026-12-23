@@ -180,8 +180,8 @@ void UpDownReel::UpdateBody(float dt) {
         } else if (boost::shared_ptr<CharInfo> rider = m_rider.lock()) {
             m_hangAngles = m_handleRotation;
             m_hangAngles.y += s_halfTurn + m_charInfo->m_rotation.y;
-            rider->fn_801DC980(new Player::TouchHangCommand(boost::weak_ptr<CharInfo>(m_charInfo),
-                                                            &m_hangPosition, &m_hangAngles, 3, 4));
+            rider->ReceiveCommand(new Player::TouchHangCommand(
+                boost::weak_ptr<CharInfo>(m_charInfo), &m_hangPosition, &m_hangAngles, 3, 4));
         }
     } else {
         m_handleRotation.y = fn_8012773C(0.0f, m_handleRotation.y, s_returnStep);
@@ -198,7 +198,7 @@ void UpDownReel::OnCollision(ColliDetectArgs &args) {
 
         if (context.m_found) {
             if (boost::shared_ptr<CharInfo> hit = context.m_hit.lock()) {
-                hit->fn_801DC980(new Player::TouchHangCommand(
+                hit->ReceiveCommand(new Player::TouchHangCommand(
                     boost::weak_ptr<CharInfo>(m_charInfo), &m_hangPosition, &m_hangAngles, 3, 4));
             }
 
@@ -366,7 +366,7 @@ void UpDownReel::OnCommand(CharCommand &command) {
 
 void UpDownReel::Launch() {
     if (boost::shared_ptr<CharInfo> rider = m_rider.lock()) {
-        rider->fn_801DC980(new ClrVelocityCommand(4));
+        rider->ReceiveCommand(new ClrVelocityCommand(4));
 
         Matrix34 matrix;
 
@@ -379,8 +379,8 @@ void UpDownReel::Launch() {
         velocity = matrix * velocity;
         velocity *= m_params.power;
 
-        rider->fn_801DC980(new SetVelocityCommand(&velocity, 4));
-        rider->fn_801DC980(new Player::LaunchCommand(0, 4));
+        rider->ReceiveCommand(new SetVelocityCommand(&velocity, 4));
+        rider->ReceiveCommand(new Player::LaunchCommand(0, 4));
     }
 }
 

@@ -177,7 +177,7 @@ void Grind::Update(float dt) {
         /* fall through */
     case 1:
         if (fn_800ABB48(&m_rail) == 3) {
-            m_player->fn_801DC980(new DamageCommand(1.0f, 4));
+            m_player->ReceiveCommand(new DamageCommand(1.0f, 4));
         }
         spark = true;
         if (m_flags.Test(1)) {

@@ -63,9 +63,9 @@ Diablon::Diablon() : CharInfo(0xAC) {
 
 Diablon::~Diablon() {}
 
-void Diablon::fn_801DC980(CharCommand *command) {
+void Diablon::ReceiveCommand(CharCommand *command) {
     if (m_commandUnit.get() != 0) {
-        fn_801D9C0C(m_commandUnit, command);
+        SendCommand(m_commandUnit, command);
     } else {
         delete command;
     }

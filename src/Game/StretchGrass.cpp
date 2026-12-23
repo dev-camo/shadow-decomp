@@ -117,19 +117,19 @@ static void fn_8014D324(boost::shared_ptr<CharInfo> hit, void *arg) {
         context->m_state->m_speed = 0.063f;
         context->m_state->field_0x28 = 0;
         s_activeState = context->m_state;
-        hit->fn_801DC980(new Player::StartExternalControlCommand(
+        hit->ReceiveCommand(new Player::StartExternalControlCommand(
             boost::weak_ptr<CharInfo>(context->m_charInfo), context->m_launchPosition,
             context->m_launchAngles, 1, 4));
-        hit->fn_801DC980(new Player::SetMotionCommand(3, 0.0f, 4));
+        hit->ReceiveCommand(new Player::SetMotionCommand(3, 0.0f, 4));
     } else if (context->m_state->m_mode == StretchGrass::StretchGrassState::MODE_STRETCHING ||
                context->m_state->m_mode == StretchGrass::StretchGrassState::MODE_HOLDING) {
         /* Stretching or holding: the grass already carries a character. The original tests these
          * two modes before MODE_SPRINGING_BACK although nothing happens for them. */
     } else if (context->m_state->m_mode == StretchGrass::StretchGrassState::MODE_SPRINGING_BACK &&
                !context->m_state->field_0x28) {
-        hit->fn_801DC980(new Player::IgnoreInputCommand(0, context->m_params->sec));
-        hit->fn_801DC980(new ClrVelocityCommand(4));
-        hit->fn_801DC980(new SetPositionCommand(grassInfo->m_position, 4));
+        hit->ReceiveCommand(new Player::IgnoreInputCommand(0, context->m_params->sec));
+        hit->ReceiveCommand(new ClrVelocityCommand(4));
+        hit->ReceiveCommand(new SetPositionCommand(grassInfo->m_position, 4));
 
         float level = context->m_params->level;
         int index = (int)level;
@@ -158,8 +158,8 @@ static void fn_8014D324(boost::shared_ptr<CharInfo> hit, void *arg) {
         direction = matrix * direction;
         direction *= speed;
 
-        hit->fn_801DC980(new SetVelocityCommand(&direction, 4));
-        hit->fn_801DC980(new Player::LaunchCommand(0, 4));
+        hit->ReceiveCommand(new SetVelocityCommand(&direction, 4));
+        hit->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
         fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 5);
 

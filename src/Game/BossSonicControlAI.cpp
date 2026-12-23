@@ -169,7 +169,7 @@ void ControlAI::fn_80294AD8(float) {
         toTarget.y = 0.0f;
         toTarget.Normalize();
         if (Dot(forward, toTarget) < 0.94f) {
-            m_npc->fn_801DC980(new AccelerateInputCommand(toTarget * 0.1f, 4));
+            m_npc->ReceiveCommand(new AccelerateInputCommand(toTarget * 0.1f, 4));
         }
     }
 }
@@ -185,7 +185,7 @@ void ControlAI::fn_802949EC() {
     if (distance < m_work->field_0x2C->field_0xD0) {
         m_work->field_0x4.SetField0x4(1);
     }
-    m_npc->fn_801DC980(new AccelerateInputCommand(direction, 4));
+    m_npc->ReceiveCommand(new AccelerateInputCommand(direction, 4));
 }
 
 } // namespace

@@ -55,7 +55,7 @@ struct UnkHitContext_80103098 {
 CHECK_SIZEOF(UnkHitContext_80103098, 0x18);
 
 /* The hit callback while the fan runs: returns at once when the fan's character info has
- * expired; otherwise passes the character info's fn_801DC980 a new AccelerateCommand (null when
+ * expired; otherwise passes the character info's ReceiveCommand a new AccelerateCommand (null when
  * the allocation fails) along the fan's axis scaled by the parameter "power", for an upward fan
  * also by (top - height) / top, where height is the character's height above the fan (at least 0)
  * and top is twice "Z" plus 5 times the cosine of the float at 0x98 of lbl_8057D6A0, then sets
@@ -88,21 +88,21 @@ static void fn_80103D44(boost::shared_ptr<CharInfo> hit, void *arg) {
         acceleration *= (top - above) / top;
     }
 
-    hit->fn_801DC980(new AccelerateCommand(acceleration, 4));
+    hit->ReceiveCommand(new AccelerateCommand(acceleration, 4));
     context->m_hit = true;
     context->m_target = hit;
 }
 
-/* The hit callback that starts a character's stream: for a character info whose word at 0x50 is
- * 1, passes its fn_801DC980 a new ClrVelocityCommand, then a new Player::StreamCommand (each null
- * when its allocation fails), then sets m_hit and m_target whether or not the allocations
- * succeeded (behaviour inferred). */
+/* The hit callback that starts a character's stream: for a character info whose word at 0x50 is 1,
+ * passes its ReceiveCommand a new ClrVelocityCommand, then a new Player::StreamCommand (each null
+ * when its allocation fails), then sets m_hit and m_target whether or not the allocations succeeded
+ * (behaviour inferred). */
 static void fn_80103C4C(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkHitContext_80103098 *context = static_cast<UnkHitContext_80103098 *>(arg);
 
     if (context != 0 && hit->field_0x50 == 1) {
-        hit->fn_801DC980(new ClrVelocityCommand(4));
-        hit->fn_801DC980(new Player::StreamCommand(true, 4));
+        hit->ReceiveCommand(new ClrVelocityCommand(4));
+        hit->ReceiveCommand(new Player::StreamCommand(true, 4));
         context->m_hit = true;
         context->m_target = hit;
     }
@@ -140,7 +140,7 @@ Fan::~Fan() {
     boost::shared_ptr<CharInfo> target(m_target.lock());
 
     if (target.get() != 0 && fn_800B7938(target)) {
-        target->fn_801DC980(new Player::StreamCommand(false, 4));
+        target->ReceiveCommand(new Player::StreamCommand(false, 4));
     }
 }
 
@@ -175,7 +175,7 @@ void Fan::UpdateBody(float dt) {
                             dynamic_cast<Player::PlayerBase *>(target.get());
 
                         if (player != 0) {
-                            player->fn_801DC980(
+                            player->ReceiveCommand(
                                 new AccelerateCommand(player->field_0xE8 * -30.0f, 4));
                         }
                     }
@@ -191,7 +191,7 @@ void Fan::UpdateBody(float dt) {
             }
 
             if (release) {
-                target->fn_801DC980(new Player::StreamCommand(false, 4));
+                target->ReceiveCommand(new Player::StreamCommand(false, 4));
                 m_target.reset();
             }
         }

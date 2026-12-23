@@ -48,8 +48,8 @@ static void fn_80142C88(boost::shared_ptr<CharInfo> user, UnkLaunchContext_80142
         return;
     }
 
-    user->fn_801DC980(new Player::IgnoreInputCommand(0, context->m_params->noControlTime));
-    user->fn_801DC980(new ClrVelocityCommand(4));
+    user->ReceiveCommand(new Player::IgnoreInputCommand(0, context->m_params->noControlTime));
+    user->ReceiveCommand(new ClrVelocityCommand(4));
 
     float level = context->m_params->level;
     int index = (int)level;
@@ -79,11 +79,11 @@ static void fn_80142C88(boost::shared_ptr<CharInfo> user, UnkLaunchContext_80142
     direction = matrix * direction;
     direction *= speed;
 
-    user->fn_801DC980(new SetVelocityCommand(&direction, 4));
+    user->ReceiveCommand(new SetVelocityCommand(&direction, 4));
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(user), 5);
 
-    user->fn_801DC980(new Player::LaunchCommand(0, 4));
+    user->ReceiveCommand(new Player::LaunchCommand(0, 4));
 }
 
 namespace Catapult {

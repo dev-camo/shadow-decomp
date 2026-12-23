@@ -117,8 +117,8 @@ void PlayerBase::fn_80079AB0() {
     field_0x254 = new UnkPlayerOptions_800AAF64(field_0x260.lock());
 }
 
-void PlayerBase::fn_801DC980(CharCommand *command) {
-    fn_801D9C0C(field_0x21C, command);
+void PlayerBase::ReceiveCommand(CharCommand *command) {
+    SendCommand(field_0x21C, command);
 }
 
 void PlayerBase::fn_801DC97C(CharCommand *command) {
@@ -197,7 +197,7 @@ void PlayerBase::fn_800794C8() {
 
 void PlayerBase::fn_80079404() {
     if (field_0xA8.Test(0x14) || field_0xA8.Test(0x15)) {
-        fn_801DC980(new StartActionCommand(0));
+        ReceiveCommand(new StartActionCommand(0));
     }
 }
 

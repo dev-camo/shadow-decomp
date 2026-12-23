@@ -33,9 +33,9 @@ class MagnetEffect : public Task {
      * Requires m_player and m_player->field_0x60 to be non-null; when m_cooldown <= 0.0f, also
      * requires fn_80060058() and its CreateSearchList() result to be non-null, requires registered
      * targets to be live when CreateSearchList() builds the list and entries inspected by
-     * KeepInRange/KeepFlags/FindNearest to stay live through filtering, and assumes any
-     * non-expired Target returned by FindTarget() locks to a non-null pointer. Passes the new
-     * VacuumCommand (or null if CharCommand::operator new fails) directly to info->fn_801DC980. */
+     * KeepInRange/KeepFlags/FindNearest to stay live through filtering, and assumes any non-expired
+     * Target returned by FindTarget() locks to a non-null pointer. Passes the new VacuumCommand (or
+     * null if CharCommand::operator new fails) directly to info->ReceiveCommand. */
     virtual void Update(float /*dt*/);
 
   private:
@@ -70,7 +70,7 @@ void MagnetEffect::Update(float /*dt*/) {
             boost::shared_ptr<CharInfo> info = target->m_info.lock();
             if (info.get() != 0) {
                 boost::weak_ptr<CharInfo> playerWeak(m_player);
-                info->fn_801DC980(new VacuumCommand(target, playerWeak));
+                info->ReceiveCommand(new VacuumCommand(target, playerWeak));
             }
             m_cooldown = 0.0625f;
         }

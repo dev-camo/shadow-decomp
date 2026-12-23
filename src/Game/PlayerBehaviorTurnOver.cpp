@@ -123,14 +123,14 @@ void TurnOver::fn_80090698(MotionEventArgs &event) {
 void TurnOver::fn_800905D0() {
     boost::shared_ptr<CharInfo> info = m_targetInfo.lock();
     if (info.get() != 0) {
-        info->fn_801DC980(new ReadyCommand(m_player->field_0x260));
+        info->ReceiveCommand(new ReadyCommand(m_player->field_0x260));
     }
 }
 
 void TurnOver::fn_800904FC() {
     boost::shared_ptr<CharInfo> info = m_targetInfo.lock();
     if (info.get() != 0) {
-        info->fn_801DC980(new UseCommand(m_player->field_0x260));
+        info->ReceiveCommand(new UseCommand(m_player->field_0x260));
     }
     m_flags.Set(1);
 }
@@ -138,7 +138,7 @@ void TurnOver::fn_800904FC() {
 void TurnOver::fn_800903D8() {
     boost::shared_ptr<CharInfo> info = m_targetInfo.lock();
     if (info.get() != 0) {
-        info->fn_801DC980(new CancelCommand(m_player->field_0x260));
+        info->ReceiveCommand(new CancelCommand(m_player->field_0x260));
     }
 }
 

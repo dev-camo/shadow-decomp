@@ -324,7 +324,7 @@ void PickupWeaponCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
             }
             boost::shared_ptr<CharInfo> target = m_weapon.lock();
             if (target) {
-                target->fn_801DC980(new UseCommand(player->field_0x260));
+                target->ReceiveCommand(new UseCommand(player->field_0x260));
             }
         }
         m_flags |= FLAG_RECEIVED;

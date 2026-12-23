@@ -189,19 +189,20 @@ void VacuumEgg::Update(float dt) {
                                 mat->TransformDirection(Vector3(0.0f, 0.0f, 1.0f)));
                     float dist = parallel.Length();
                     if (dist < 7.0f) {
-                        charInfo->fn_801DC980(new DamageCommand(1.0f, -toMuzzle.Normalized(), 4));
+                        charInfo->ReceiveCommand(
+                            new DamageCommand(1.0f, -toMuzzle.Normalized(), 4));
                     } else {
                         float factor = 1.0f - dist / s_vacuumRadius;
                         factor = Clamp(factor, 0.0f, 1.0f);
                         factor = 500.0f * factor + 800.0f;
-                        charInfo->fn_801DC980(
+                        charInfo->ReceiveCommand(
                             new AccelerateCommand(toMuzzle.Normalized() * factor, 4));
                     }
                 } else {
                     boost::shared_ptr<Weapon::WeaponVacuumBase> self =
                         boost::static_pointer_cast<Weapon::WeaponVacuumBase>(field_0x4.lock());
                     int flag = field_0x38.Test(2) ? 0 : 1;
-                    charInfo->fn_801DC980(
+                    charInfo->ReceiveCommand(
                         new VacuumCommand(boost::weak_ptr<Target>(target),
                                           boost::weak_ptr<Weapon::WeaponVacuumBase>(self), flag));
                     m_cooldown = 0.0625f;
@@ -261,7 +262,7 @@ void VacuumEgg::fn_80239C8C(int count) {
         boost::shared_ptr<CharInfo> owner = GetOwner().lock();
         if (owner) {
             for (int i = 0; i < itemCount; ++i) {
-                owner->fn_801DC980(new Player::GetItemCommand(6, 1, 1, 4));
+                owner->ReceiveCommand(new Player::GetItemCommand(6, 1, 1, 4));
             }
             AudioManager::Instance()->Play(0xE02C, &m_muzzlePos, 0, SE_OPTION_POSITION);
             fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xB6, owner);

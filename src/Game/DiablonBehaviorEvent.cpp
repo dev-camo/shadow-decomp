@@ -221,7 +221,7 @@ void Event::fn_802D4768() {
         m_diablon->field_0x88.Set(0);
         boost::shared_ptr<CharInfo> character = m_diablon->field_0x78.lock();
         if (character.get() != 0) {
-            character->fn_801DC980(new ToUnderCommand());
+            character->ReceiveCommand(new ToUnderCommand());
         }
         break;
     }

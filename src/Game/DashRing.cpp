@@ -53,9 +53,9 @@ static void fn_80100CBC(boost::shared_ptr<CharInfo> hit, void *arg) {
         return;
     }
 
-    hit->fn_801DC980(new Player::IgnoreInputCommand(0, context->m_params->noControlTime));
-    hit->fn_801DC980(new ClrVelocityCommand(4));
-    hit->fn_801DC980(new SetPositionCommand(ringInfo->m_position, 4));
+    hit->ReceiveCommand(new Player::IgnoreInputCommand(0, context->m_params->noControlTime));
+    hit->ReceiveCommand(new ClrVelocityCommand(4));
+    hit->ReceiveCommand(new SetPositionCommand(ringInfo->m_position, 4));
 
     float level = context->m_params->level;
     int index = (int)level;
@@ -85,9 +85,9 @@ static void fn_80100CBC(boost::shared_ptr<CharInfo> hit, void *arg) {
     Vector3 up(0.0f, 1.0f, 0.0f);
     UnkRotation3 angles = fn_8040F5F4(&velocity, &up, 2);
 
-    hit->fn_801DC980(new SetAngleCommand(angles, 2, 4));
-    hit->fn_801DC980(new SetVelocityCommand(&velocity, 4));
-    hit->fn_801DC980(new Player::LaunchCommand(0, 4));
+    hit->ReceiveCommand(new SetAngleCommand(angles, 2, 4));
+    hit->ReceiveCommand(new SetVelocityCommand(&velocity, 4));
+    hit->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 1);
 

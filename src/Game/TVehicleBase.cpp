@@ -64,7 +64,7 @@ class VehicleBaseImpl {
     boost::shared_ptr<CharaColliBase> fn_801B6F30();
     void fn_801B6F54(boost::shared_ptr<CharaColliBase> probe);
     boost::shared_ptr<CharaColliBase> fn_801B6F78();
-    /* Passes the command to fn_801D9C0C with the command unit (0x801B6F9C). */
+    /* Passes the command to SendCommand with the command unit (0x801B6F9C). */
     void fn_801B6F9C(CharCommand *command);
     /* Stores the vehicle (name inferred).
      * Matching workaround: an inline member. fn_801B6958 calls the scoped pointer's operator-> out
@@ -101,7 +101,7 @@ VehicleBaseImpl::VehicleBaseImpl(int kind) : m_kind(kind), field_0x4(0.0f), fiel
 VehicleBaseImpl::~VehicleBaseImpl() {}
 
 void VehicleBaseImpl::fn_801B6F9C(CharCommand *command) {
-    fn_801D9C0C(m_unit, command);
+    SendCommand(m_unit, command);
 }
 
 boost::shared_ptr<CharaColliBase> VehicleBaseImpl::fn_801B6F78() {
@@ -164,7 +164,7 @@ TVehicleBase::TVehicleBase(int kind) : CharInfo(0x33), field_0x98(new VehicleBas
 
 TVehicleBase::~TVehicleBase() {}
 
-void TVehicleBase::fn_801DC980(CharCommand *command) {
+void TVehicleBase::ReceiveCommand(CharCommand *command) {
     field_0x98->fn_801B6F9C(command);
 }
 
@@ -456,9 +456,9 @@ void TVehicleBase::fn_801B6030(const Vector3 *direction) {
 
     if (character) {
         if (direction != 0) {
-            character->fn_801DC980(new Player::StartJumpCommand(*direction, 4));
+            character->ReceiveCommand(new Player::StartJumpCommand(*direction, 4));
         } else {
-            character->fn_801DC980(new Player::StartJumpCommand(4));
+            character->ReceiveCommand(new Player::StartJumpCommand(4));
         }
     }
 }
@@ -467,7 +467,7 @@ void TVehicleBase::fn_801B5FA4() {
     boost::shared_ptr<CharInfo> character = field_0x80.lock();
 
     if (character) {
-        character->fn_801DC980(new DeadCommand(4));
+        character->ReceiveCommand(new DeadCommand(4));
     }
 }
 

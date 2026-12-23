@@ -159,7 +159,7 @@ void SetRailSwitch::OnAttack(AttackCallbackParam &param) {
         UnkCharInfoNode_801DCB14 *node = fn_801DCB14(CharInfoTableSingleton::Instance(), 0x80);
         if (node != 0) {
             if (boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock()) {
-                charInfo->fn_801DC980(new SwitchCommand(m_params.route));
+                charInfo->ReceiveCommand(new SwitchCommand(m_params.route));
             }
         }
 

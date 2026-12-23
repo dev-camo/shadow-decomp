@@ -23,9 +23,9 @@ Bukuu::Bukuu(const boost::shared_ptr<PlayerBase> &player) : ControlBase(player, 
 Bukuu::~Bukuu() {}
 
 void Bukuu::fn_8009E1A4(int, const InitializeArgs &) {
-    m_player->fn_801DC980(new ClrVelocityCommand(2));
-    m_player->fn_801DC980(new StartExternalControlCommand(0, 2));
-    m_player->fn_801DC980(new SetMotionCommand(0x23, 0.0f, 2));
+    m_player->ReceiveCommand(new ClrVelocityCommand(2));
+    m_player->ReceiveCommand(new StartExternalControlCommand(0, 2));
+    m_player->ReceiveCommand(new SetMotionCommand(0x23, 0.0f, 2));
 
     boost::shared_ptr<Player> player = boost::dynamic_pointer_cast<Player>(m_player);
     if (player.get() != 0) {
@@ -38,7 +38,7 @@ void Bukuu::fn_8009E1A4(int, const InitializeArgs &) {
 }
 
 void Bukuu::fn_8009E17C(int) {
-    m_player->fn_801DC980(new EndExternalControlCommand(2));
+    m_player->ReceiveCommand(new EndExternalControlCommand(2));
 
     boost::shared_ptr<Player> player = boost::dynamic_pointer_cast<Player>(m_player);
     if (player.get() != 0) {
@@ -77,7 +77,7 @@ void Bukuu::Update(float dt) {
     move.y -= MetersToUnits((object->field_0x18 & 0x10) ? 1.0f : 0.0f);
     move = fn_80093DD0(m_player, move);
     move *= 60.0f * dt;
-    m_player->fn_801DC980(new SetPositionCommand(m_player->m_position + move, 2));
+    m_player->ReceiveCommand(new SetPositionCommand(m_player->m_position + move, 2));
 }
 
 ControlBase *Bukuu::Create(const boost::shared_ptr<PlayerBase> &player) {

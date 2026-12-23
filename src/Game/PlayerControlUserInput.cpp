@@ -78,10 +78,10 @@ void UserInput::Update(float dt) {
     if (lbl_8057D6A0.field_0xA8.IsStopped() ||
         m_player->field_0xA8.Test(PlayerStatus::IgnoreInput)) {
         if (m_player->field_0xA8.Test(0x19)) {
-            m_player->fn_801DC980(new EndUseWeaponCommand(2));
+            m_player->ReceiveCommand(new EndUseWeaponCommand(2));
         }
         if (m_player->field_0xA8.Test(PlayerStatus::Drive) && m_player->field_0xA0.Test(8)) {
-            m_player->fn_801DC980(new ControlVehicleCommand(7, 2));
+            m_player->ReceiveCommand(new ControlVehicleCommand(7, 2));
         }
         fn_8009FA44();
         return;
@@ -89,10 +89,10 @@ void UserInput::Update(float dt) {
 
     if (fn_800A18B0(input)) {
         if (!m_player->field_0xA8.Test(0x3C)) {
-            m_player->fn_801DC980(new StartParallelMoveCommand(1));
+            m_player->ReceiveCommand(new StartParallelMoveCommand(1));
         }
     } else if (m_player->field_0xA8.Test(0x3C)) {
-        m_player->fn_801DC980(new EndParallelMoveCommand(1));
+        m_player->ReceiveCommand(new EndParallelMoveCommand(1));
     }
 
     if (lbl_8057D6A0.field_0xCC.field_0x59 == 0) {
@@ -118,19 +118,19 @@ void UserInput::Update(float dt) {
     }
 
     if ((input->field_0x24 & 0x20) != 0) {
-        m_player->fn_801DC980(new EndAttackCommand(2));
+        m_player->ReceiveCommand(new EndAttackCommand(2));
     }
     if ((input->field_0x20 & 0x40) != 0) {
-        m_player->fn_801DC980(new StartActionCommand(2));
+        m_player->ReceiveCommand(new StartActionCommand(2));
     }
     if ((input->field_0x24 & 0x40) != 0) {
-        m_player->fn_801DC980(new EndActionCommand(2));
+        m_player->ReceiveCommand(new EndActionCommand(2));
     }
 
     Vector3 moveDir = fn_800A13C4(input);
     if (!m_player->field_0xA8.Test(PlayerStatus::IgnoreAccel) &&
         !(moveDir.x * moveDir.x + moveDir.y * moveDir.y + moveDir.z * moveDir.z < 0.0001f)) {
-        m_player->fn_801DC980(new AccelerateInputCommand(moveDir, 1));
+        m_player->ReceiveCommand(new AccelerateInputCommand(moveDir, 1));
     }
 
     CommandPair cmdX = {0, 0};
@@ -145,7 +145,7 @@ void UserInput::Update(float dt) {
     bool consumed = false;
     if (cmdB.press != 0) {
         if ((input->field_0x20 & 0x40) != 0) {
-            targetB->fn_801DC980(cmdB.press);
+            targetB->ReceiveCommand(cmdB.press);
             if (targetB != m_player) {
                 consumed = true;
 #if !defined(VERSION_GUPE8P)
@@ -162,14 +162,14 @@ void UserInput::Update(float dt) {
     }
     if (cmdB.release != 0) {
         if ((input->field_0x24 & 0x40) != 0) {
-            targetB->fn_801DC980(cmdB.release);
+            targetB->ReceiveCommand(cmdB.release);
         } else {
             delete cmdB.release;
         }
     }
     if (cmdA.press != 0) {
         if ((input->field_0x20 & 0x10) != 0 && !consumed) {
-            targetA->fn_801DC980(cmdA.press);
+            targetA->ReceiveCommand(cmdA.press);
             if (targetA != m_player) {
                 consumed = true;
             }
@@ -179,35 +179,35 @@ void UserInput::Update(float dt) {
     }
     if (cmdA.release != 0) {
         if ((input->field_0x24 & 0x10) != 0) {
-            targetA->fn_801DC980(cmdA.release);
+            targetA->ReceiveCommand(cmdA.release);
         } else {
             delete cmdA.release;
         }
     }
     if (cmdX.press != 0) {
         if ((input->field_0x20 & 0x20) != 0 && !consumed) {
-            m_player->fn_801DC980(cmdX.press);
+            m_player->ReceiveCommand(cmdX.press);
         } else {
             delete cmdX.press;
         }
     }
     if (cmdX.release != 0) {
         if ((input->field_0x24 & 0x20) != 0) {
-            m_player->fn_801DC980(cmdX.release);
+            m_player->ReceiveCommand(cmdX.release);
         } else {
             delete cmdX.release;
         }
     }
     if (cmdY.press != 0) {
         if ((input->field_0x20 & 0x80) != 0 && !consumed) {
-            m_player->fn_801DC980(cmdY.press);
+            m_player->ReceiveCommand(cmdY.press);
         } else {
             delete cmdY.press;
         }
     }
     if (cmdY.release != 0) {
         if ((input->field_0x24 & 0x80) != 0) {
-            m_player->fn_801DC980(cmdY.release);
+            m_player->ReceiveCommand(cmdY.release);
         } else {
             delete cmdY.release;
         }
@@ -414,7 +414,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
         case 0:
             break;
         case 0x1B:
-            nearChar->fn_801DC980(new UseCommand(m_player->field_0x260));
+            nearChar->ReceiveCommand(new UseCommand(m_player->field_0x260));
             m_player->fn_800792D4(0.25f);
             if (cmdX->press != 0) {
                 delete cmdX->press;
@@ -445,7 +445,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
             if (!m_player->field_0xA8.Test(0x33) && m_player->field_0x238 != 0) {
                 if (static_cast<int>(nearChar->field_0x34) == m_player->field_0x238->UnkSlot5() &&
                     m_player->field_0x238->UnkSlot15()) {
-                    nearChar->fn_801DC980(new UseCommand(m_player->field_0x260));
+                    nearChar->ReceiveCommand(new UseCommand(m_player->field_0x260));
                 } else if (m_player->field_0xA8.Test(0x1F)) {
                     if (!m_player->field_0xA8.Test(0x1E)) {
                         if (cmdB->press != 0) {
@@ -454,7 +454,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
                         cmdB->press = new PickupWeaponCommand(nearChar, 2);
                     }
                 } else if (0.0f == m_player->field_0x98) {
-                    m_player->fn_801DC980(new PickupWeaponCommand(nearChar, 2));
+                    m_player->ReceiveCommand(new PickupWeaponCommand(nearChar, 2));
                     m_player->field_0x98 = 0.001f;
                     return;
                 }

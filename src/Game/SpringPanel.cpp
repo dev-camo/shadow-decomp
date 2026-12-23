@@ -59,7 +59,7 @@ static UnkDebugColor_802E0E84 s_cycleColor2(0xFF, 0x99, 0x33, 0x00);
 /* The callback that fn_8015AA84 calls for each character info it takes from the hits. When the
  * panel's character info has expired it returns at once; otherwise it sends the character the
  * commands that take its control, place it, turn it and launch it, then sets m_hit. Each command
- * is allocated and passed to the character's fn_801DC980; a failed allocation passes a null
+ * is allocated and passed to the character's ReceiveCommand; a failed allocation passes a null
  * pointer, and m_hit is set all the same. The level is not range-checked: its integer part
  * (truncated toward zero) indexes the table, and the speed is interpolated towards the next entry
  * only when that index is less than 15 (a signed compare, so a negative index is interpolated
@@ -73,15 +73,15 @@ static void fn_8015A260(boost::shared_ptr<CharInfo> hit, void *arg) {
         return;
     }
 
-    hit->fn_801DC980(new Player::IgnoreInputCommand(1, context->m_params->noControlTime));
-    hit->fn_801DC980(new ClrVelocityCommand(4));
-    hit->fn_801DC980(new SetPositionCommand(*context->m_position, 4));
+    hit->ReceiveCommand(new Player::IgnoreInputCommand(1, context->m_params->noControlTime));
+    hit->ReceiveCommand(new ClrVelocityCommand(4));
+    hit->ReceiveCommand(new SetPositionCommand(*context->m_position, 4));
 
     /* The character keeps its x and z rotations and takes the panel's y rotation. */
     UnkRotation3 angles = hit->m_rotation;
 
     angles.y = panelInfo->m_rotation.y;
-    hit->fn_801DC980(new SetAngleCommand(angles, 2, 4));
+    hit->ReceiveCommand(new SetAngleCommand(angles, 2, 4));
 
     float level = context->m_params->level;
     int index = (int)level;
@@ -109,8 +109,8 @@ static void fn_8015A260(boost::shared_ptr<CharInfo> hit, void *arg) {
     direction = matrix * direction;
     direction *= speed;
 
-    hit->fn_801DC980(new SetVelocityCommand(&direction, 4));
-    hit->fn_801DC980(new Player::LaunchCommand(0, 4));
+    hit->ReceiveCommand(new SetVelocityCommand(&direction, 4));
+    hit->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
     /* Passes sound 0x7238 and the position the character was placed at to AudioManager::Play, and
      * kind 5 to fn_8034DF48, discarding its result (behaviour inferred). */

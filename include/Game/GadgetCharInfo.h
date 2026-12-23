@@ -16,11 +16,11 @@ class GadgetCharInfo : public CharInfo {
      * 0x30 and 4 at 0x5C (0x8015D1C8). */
     GadgetCharInfo(int arg0);
     virtual ~GadgetCharInfo();
-    /* The override at 0x8015D0E0: passes the command on (fn_801D9C0C) when there is a command unit,
+    /* The override at 0x8015D0E0: passes the command on (SendCommand) when there is a command unit,
      * otherwise deletes it (behaviour inferred from its body). */
-    virtual void fn_801DC980(CharCommand *command);
+    virtual void ReceiveCommand(CharCommand *command);
 
-    /* Creates m_commandUnit when there is none; fn_801DC980 needs it to pass a command on. The
+    /* Creates m_commandUnit when there is none; ReceiveCommand needs it to pass a command on. The
      * North American Xbox release names the function in its check (0x177890). */
     void PrepareReceiveCommand();
 
@@ -48,7 +48,7 @@ extern "C" boost::shared_ptr<GadgetCharInfo> fn_8015CE20(int arg0);
  * and 4, or a null command when the allocation fails (the call is made either way), and returns
  * 1 (behaviour inferred; the meaning of the arguments is unknown). The EnergyCore gadget passes
  * an item id, the integer value of lbl_805F4BF0 and 0. The command (id 0x11B, constructor at
- * 0x8015F760) goes to the character info's fn_801DC980 and keeps arg0 and arg1 as words and arg2
+ * 0x8015F760) goes to the character info's ReceiveCommand and keeps arg0 and arg1 as words and arg2
  * as a byte; the shooting game table passes 0, an amount that depends on the entry's count and
  * can be negative (meaning unknown), and 0. */
 extern "C" int fn_8015F6EC(boost::shared_ptr<CharInfo> target, int arg0, int arg1, int arg2);

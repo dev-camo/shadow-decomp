@@ -400,14 +400,14 @@ void LightColliMasterTask::Update(float) {
         if (lights.count(target) == 0 || defaultLight == lights[target]) {
             if (manager->GetCurrentLight(target) != defaultLight) {
                 if (!target.expired()) {
-                    target.lock()->fn_801DC980(new SetLightCommand(defaultLight));
+                    target.lock()->ReceiveCommand(new SetLightCommand(defaultLight));
                 }
 
                 manager->SetCurrentLight(target, defaultLight);
             }
         } else if (manager->GetCurrentLight(target) != lights[target]) {
             if (!target.expired()) {
-                target.lock()->fn_801DC980(new SetLightCommand(lights[target]));
+                target.lock()->ReceiveCommand(new SetLightCommand(lights[target]));
             }
 
             manager->SetCurrentLight(target, lights[target]);

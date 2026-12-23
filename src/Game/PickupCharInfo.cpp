@@ -13,8 +13,8 @@ PickupCharInfo::SetGrabPositionCallback::~SetGrabPositionCallback() {}
 
 PickupCharInfo::~PickupCharInfo() {}
 
-void PickupCharInfo::fn_801DC980(CharCommand *command) {
-    fn_801D9C0C(m_commandUnit, command);
+void PickupCharInfo::ReceiveCommand(CharCommand *command) {
+    SendCommand(m_commandUnit, command);
 }
 
 bool PickupCharInfo::SetGrabPositionCallback::fn_801E423C() const {

@@ -32,6 +32,6 @@ void CharInfo::fn_801DC984(const char *name) {
     reinterpret_cast<char *>(&field_0x4C)[0] = '\0';
 }
 
-void CharInfo::fn_801DC980(CharCommand *command) {}
+void CharInfo::ReceiveCommand(CharCommand *command) {}
 
 void CharInfo::fn_801DC97C(CharCommand *command) {}

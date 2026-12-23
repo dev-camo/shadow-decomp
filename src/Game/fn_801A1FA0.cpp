@@ -169,7 +169,7 @@ void Unk801A2AF4::fn_801A2574(unsigned int flags, int category) {
         boost::weak_ptr<CharInfo> target = fn_8007488C(manager, fn_800747E0(manager));
         boost::shared_ptr<CharInfo> info = target.lock();
         if (info.get() != 0) {
-            info->fn_801DC980(
+            info->ReceiveCommand(
                 new Player::Npc::EnemyDeadByPlayerCommand(category, m_byPlayer[category]));
         }
     }

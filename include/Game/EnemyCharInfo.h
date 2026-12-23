@@ -21,7 +21,7 @@ class EnemyCharInfo : public CharInfo {
     virtual ~EnemyCharInfo();
     /* The overrides in EnemyCharInfo's vtable (0x8019FF24 and 0x8019FD5C), named after the slots
      * they replace. */
-    virtual void fn_801DC980(CharCommand *command);
+    virtual void ReceiveCommand(CharCommand *command);
     virtual bool fn_80073634();
 
     /* Creates a CharCommandUnit in field_0x64 and assigns handler to its handler (0x8019FD64;
@@ -32,7 +32,7 @@ class EnemyCharInfo : public CharInfo {
     float fn_8019FFE0();
     /* Passes command to the handler of the command unit at 0x64 through fn_8019FEF8, which calls
      * the handler only when it is set (0x8019FED0; behaviour from its body, name a placeholder).
-     * fn_801DC980 calls it for a command of type 0x1A. */
+     * ReceiveCommand calls it for a command of type 0x1A. */
     void fn_8019FED0(CharCommand *command);
 
     /* The two functions below turn the character towards the position target, by at most turnSpeed

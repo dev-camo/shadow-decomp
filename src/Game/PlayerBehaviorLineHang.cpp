@@ -99,7 +99,7 @@ void LineHang::fn_802EB4B8(int previousId, const InitializeArgs &args) {
     m_gravity = m_player->field_0xF4;
     if (!m_charInfo.expired()) {
         boost::shared_ptr<CharInfo> target = m_charInfo.lock();
-        target->fn_801DC980(new RideCommand(m_player, &m_player->m_position));
+        target->ReceiveCommand(new RideCommand(m_player, &m_player->m_position));
     }
     m_blendTimer = 0.1f;
     fn_8008A838();
@@ -117,7 +117,7 @@ void LineHang::fn_802EB454(int) {
     m_player->field_0xA8.Reset(0x39);
     if (!m_charInfo.expired()) {
         boost::shared_ptr<CharInfo> target = m_charInfo.lock();
-        target->fn_801DC980(new LeaveCommand(m_player, m_player->m_position));
+        target->ReceiveCommand(new LeaveCommand(m_player, m_player->m_position));
     }
     m_player->field_0x9C = 0.5f;
 }
@@ -129,7 +129,7 @@ void LineHang::fn_80072420(CharCommand *command) {
             boost::shared_ptr<CharInfo> target = m_charInfo.lock();
             if (target.get() != 0) {
                 AccelerateInputCommand *accelCmd = static_cast<AccelerateInputCommand *>(command);
-                target->fn_801DC980(new AccelerateInputCommand(accelCmd->m_vector, 4));
+                target->ReceiveCommand(new AccelerateInputCommand(accelCmd->m_vector, 4));
             }
         }
         break;

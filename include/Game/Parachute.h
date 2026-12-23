@@ -29,7 +29,7 @@ namespace Parachute {
  *   STATE_RELEASE, which sends the rider a Player::CancelBehaviorCommand and is followed by
  *   STATE_FINISHED, where the task finishes (Task flag 0x01).
  * - Every command it sends is allocated with CharCommand's operator new and passed to
- *   fn_801DC980 even when the allocation returns null (USA (GUPE8P) 0x80292EE0, 0x80292FC0,
+ *   ReceiveCommand even when the allocation returns null (USA (GUPE8P) 0x80292EE0, 0x80292FC0,
  *   0x802935F8).
  * The constructor does not store a task name. Method, member and constant names are inferred, and
  * so are the parameters' pointer, reference and const spellings. */

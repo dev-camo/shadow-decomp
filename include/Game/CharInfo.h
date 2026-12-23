@@ -34,14 +34,17 @@ class CharInfo {
     CharInfo(int arg0);
     virtual ~CharInfo();
     /* The remaining virtual functions are named after their implementations in CharInfo's vtable
-     * (0x8053D540), in slot order; their purpose is unknown. fn_8007A4CC stores its argument at
-     * 0x54 (callers pass -1 or forward a value; type inferred). fn_801DC980 and
-     * fn_801DC97C take a command: ElecCircuitEntrance passes one to the first, and the overrides
-     * of the second read the command type at 0x4 and the flags at 0x7. */
+     * (0x8053D540), in slot order, except ReceiveCommand. The purpose of the others is unknown.
+     * fn_8007A4CC stores its argument at 0x54 (callers pass -1 or forward a value; type inferred).
+     *
+     * ReceiveCommand is what every sender calls with a new command; the overrides pass it on to a
+     * command unit or delete it. Its name is inferred from GadgetCharInfo::PrepareReceiveCommand,
+     * which creates the unit. fn_801DC97C takes a command as well; its overrides read the command
+     * type at 0x4 and the flags at 0x7. */
     virtual void fn_8007A4CC(int arg0) {
         field_0x54 = arg0;
     }
-    virtual void fn_801DC980(CharCommand *command);
+    virtual void ReceiveCommand(CharCommand *command);
     virtual void fn_801DC97C(CharCommand *command);
     /* CharInfo's implementations return 0; the overrides return 0, 1 or another character info's
      * result. The callers of all but fn_80078B3C (none found) test only the low byte of the

@@ -44,7 +44,7 @@ ElecFan::~ElecFan() {
     boost::shared_ptr<CharInfo> target = m_target.lock();
 
     if (target.get() != 0 && fn_800B7938(target)) {
-        target->fn_801DC980(new Player::StreamCommand(false, 4));
+        target->ReceiveCommand(new Player::StreamCommand(false, 4));
     }
 }
 
@@ -74,13 +74,13 @@ void ElecFan::UpdateBody(float dt) {
 
         if (horizontalDistanceSquared > m_params.radius * m_params.radius ||
             ((offset.y < 0.0f || m_params.height < offset.y) && fn_800B7AD0(target))) {
-            target->fn_801DC980(new Player::StreamCommand(false, 4));
+            target->ReceiveCommand(new Player::StreamCommand(false, 4));
             m_target.reset();
         } else if (m_params.height < offset.y) {
             Player::PlayerBase *player = dynamic_cast<Player::PlayerBase *>(target.get());
 
             if (player != 0) {
-                target->fn_801DC980(new AccelerateCommand(player->field_0xE8 * -30.0f, 4));
+                target->ReceiveCommand(new AccelerateCommand(player->field_0xE8 * -30.0f, 4));
             }
         }
     }
@@ -133,8 +133,8 @@ void ElecFan::BlowCharacter() {
 
                 if (dx * dx + dz * dz <= m_params.radius * m_params.radius) {
                     if (!fn_800B7938(target)) {
-                        target->fn_801DC980(new ClrVelocityCommand(4));
-                        target->fn_801DC980(new Player::StreamCommand(true, 4));
+                        target->ReceiveCommand(new ClrVelocityCommand(4));
+                        target->ReceiveCommand(new Player::StreamCommand(true, 4));
                     }
 
                     Vector3 acceleration(0.0f, 1.0f, 0.0f);
@@ -147,7 +147,7 @@ void ElecFan::BlowCharacter() {
                     float top =
                         5.0f * std::cos(lbl_8057D6A0.field_0x88.field_0x10) + m_params.height;
                     acceleration *= (top - above) / top;
-                    target->fn_801DC980(new AccelerateCommand(acceleration, 4));
+                    target->ReceiveCommand(new AccelerateCommand(acceleration, 4));
 
                     m_target = target;
                     m_state.Set(0);

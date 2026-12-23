@@ -43,7 +43,7 @@ void ExternalControl::fn_802EB4B8(int, const InitializeArgs &args) {
     }
     if ((m_controlFlags & 0x2) != 0 && !m_controller.expired()) {
         boost::shared_ptr<CharInfo> controller(m_controller.lock());
-        controller->fn_801DC980(new RideCommand(m_player->field_0x260, &m_player->m_position));
+        controller->ReceiveCommand(new RideCommand(m_player->field_0x260, &m_player->m_position));
     }
 }
 
@@ -52,7 +52,7 @@ void ExternalControl::fn_802EB454(int) {
     m_player->field_0xA0.Reset(1);
     if ((m_controlFlags & 0x2) != 0 && !m_controller.expired()) {
         boost::shared_ptr<CharInfo> controller(m_controller.lock());
-        controller->fn_801DC980(new LeaveCommand(m_player->field_0x260, m_player->m_position));
+        controller->ReceiveCommand(new LeaveCommand(m_player->field_0x260, m_player->m_position));
     }
 }
 

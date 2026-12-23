@@ -719,7 +719,7 @@ void DevilDoomCtrlUnit_PsychoObject::fn_8023357C(AttackCallbackParam &param) {
         boost::shared_ptr<CharInfo> character =
             fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
         if (character) {
-            character->fn_801DC980(
+            character->ReceiveCommand(
                 new Player::GetItemCommand(0, s_kinds[m_link.m_kind].m_item, 1, 4));
         }
         m_link.m_state = 6;

@@ -55,7 +55,7 @@ class PickupCharInfo : public CharInfo {
     /* Defined elsewhere (0x801E429C). */
     virtual ~PickupCharInfo();
     /* The override at 0x801E424C. */
-    virtual void fn_801DC980(CharCommand *command);
+    virtual void ReceiveCommand(CharCommand *command);
 
     /* Passes the target's address (the pointer at 0x6C) and position to fn_800CCE38 (behaviour
      * inferred from its body; the pointer spelling is inferred). Requires m_target to be

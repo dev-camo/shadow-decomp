@@ -78,9 +78,9 @@ static void fn_80130364(boost::shared_ptr<CharInfo> hit, void *arg) {
         return;
     }
 
-    hit->fn_801DC980(new Player::IgnoreInputCommand(0, context->m_params->noControlTime));
-    hit->fn_801DC980(new ClrVelocityCommand(4));
-    hit->fn_801DC980(new SetPositionCommand(*context->m_position, 4));
+    hit->ReceiveCommand(new Player::IgnoreInputCommand(0, context->m_params->noControlTime));
+    hit->ReceiveCommand(new ClrVelocityCommand(4));
+    hit->ReceiveCommand(new SetPositionCommand(*context->m_position, 4));
 
     float level = context->m_params->level;
     int index = (int)level;
@@ -107,8 +107,8 @@ static void fn_80130364(boost::shared_ptr<CharInfo> hit, void *arg) {
     direction = matrix * direction;
     direction *= speed;
 
-    hit->fn_801DC980(new SetVelocityCommand(&direction, 4));
-    hit->fn_801DC980(new Player::LaunchCommand(0, 4));
+    hit->ReceiveCommand(new SetVelocityCommand(&direction, 4));
+    hit->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 5);
 
