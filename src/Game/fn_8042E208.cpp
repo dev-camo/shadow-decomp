@@ -1,4 +1,6 @@
 /* RW3 raster filtering and parameter state; original filename and class name unknown. */
+/* Matching workaround: <cmath> is included as in fn_8042D204.cpp. */
+#include <cmath>
 #include "Game/EffectManagerRW3.h"
 #include "Game/EffectSystemRW3.h"
 #include "Game/UnkEffectRW3Parameters.h"

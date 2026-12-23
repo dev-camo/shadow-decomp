@@ -1,4 +1,6 @@
 /* RW3 lens-flare and parameter-state methods; original filename unknown. */
+/* Matching workaround: <cmath> is included as in fn_8042D204.cpp. */
+#include <cmath>
 #include "Game/fn_80430A54.h"
 #include "Game/EffectLensFlareRW3.h"
 #include "Game/EffectSystemRW3.h"
@@ -150,13 +152,6 @@ void UnkEffectManagerRW3Data50::fn_80431D18(RwTexDictionary *dictionary,
     }
 }
 
-/* Matching workaround: the original addresses this builder's literals independently.
- * Pooling gives 2488 bytes, saves r20-r31 and uses exception descriptor 0x618A0000.
- * Disabling it gives 2564 bytes, saves r22-r31 in a 304-byte frame and uses 0x518A0000;
- * the original has 2568 bytes, saves r21-r31 in a 320-byte frame and uses 0x598A0000.
- * One original address-add instruction is still absent. Revisit when the original
- * compiler options are found or the remaining saved-register difference is explained. */
-#pragma pool_data off
 void UnkEffectManagerRW3Data50::fn_80431310() {
     field_0x8C = 1;
     field_0x8D = 1;
@@ -295,8 +290,6 @@ void UnkEffectManagerRW3Data50::fn_80431310() {
     m_quad[3].x = width;
     m_quad[3].y = height;
 }
-
-#pragma pool_data reset
 
 void UnkEffectManagerRW3Data50::fn_80430DE8(unsigned char flag) {
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());

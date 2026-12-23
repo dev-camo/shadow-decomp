@@ -1,4 +1,6 @@
 /* RW3 raster-state methods; original type and filename are unknown. */
+/* Matching workaround: <cmath> is included as in fn_8042D204.cpp. */
+#include <cmath>
 #include "Game/fn_80437118.h"
 #include "Game/EffectSystemRW3.h"
 

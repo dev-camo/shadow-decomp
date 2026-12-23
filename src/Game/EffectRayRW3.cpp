@@ -4,6 +4,12 @@
 #include "Game/EffectCommandExec.h"
 #include "Game/EffectSystemRW3.h"
 #include "rw/rwcore.h"
+/* Matching workaround: nothing here uses <cmath>, which the original probably included through one
+ * of the library's headers. GC/2.7 shares one base address for a section's data only when the
+ * section's first object is not weak. The header's inline sqrtf has two weak constants, which come
+ * first in .rodata, so Render sets up an address for each of its six loads of a constant. Revisit
+ * if the original header is known. */
+#include <cmath>
 
 namespace Effect {
 namespace RW3 {

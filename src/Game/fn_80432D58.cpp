@@ -7,6 +7,9 @@
 #include "Game/UnkEffectFileData.h"
 #include "Game/SharedConstants.h"
 #include "rw/rpptank.h"
+/* Matching workaround: <cmath> is included as in EffectRayRW3.cpp. The constructor of
+ * EffectParticle3DRW3 addresses each of its .rodata constants separately. */
+#include <cmath>
 
 namespace Effect {
 namespace RW3 {
