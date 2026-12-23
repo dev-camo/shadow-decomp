@@ -156,7 +156,7 @@ GiHPGaugeEnemyImpl::~GiHPGaugeEnemyImpl() {
 bool GiHPGaugeEnemyImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
     UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
 
-    m_screenPosition = fn_8000F654(m_position, lbl_805F0170);
+    m_screenPosition = fn_8000F654(m_position, singleton->fn_800623A8());
 
     if (m_screenPosition.z < singleton->field_0x0->nearPlane) {
         return false;
@@ -171,16 +171,16 @@ bool GiHPGaugeEnemyImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
         return false;
     }
 
-    UnkRect_80272E94 *first = fn_80272E94(screen);
+    UnkRect_80272E94<int> *first = fn_80272E94(screen);
 
-    if (m_screenPosition.x > fn_80063018(first) || m_screenPosition.x < fn_8000F850(first) ||
-        m_screenPosition.y > fn_80063008(first) || m_screenPosition.y < fn_8000F858(first)) {
+    if (m_screenPosition.x > first->GetRight() || m_screenPosition.x < first->GetX() ||
+        m_screenPosition.y > first->GetBottom() || m_screenPosition.y < first->GetY()) {
         return false;
     }
 
     m_scaleX = m_scaleY = m_scaleDistance / m_screenPosition.z;
 
-    UnkRect_80272E94 *second = fn_80272E7C(screen);
+    UnkRect_80272E94<int> *second = fn_80272E7C(screen);
 
     m_scaleX = m_scaleX * first->size.w / second->size.w;
     m_scaleY = m_scaleY * first->size.h / second->size.h;

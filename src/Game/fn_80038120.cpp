@@ -5,7 +5,7 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/UnkAtomicData_80037E0C.h"
 #include "Game/UnkRenderManager_800289B0.h"
-#include "Game/UnkScreen_80272E94.h"
+#include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/fn_80027D5C.h"
 #include "Game/fn_80037A80.h"
 #include "Game/fn_8003815C.h"
@@ -498,7 +498,8 @@ static RpMaterial *fn_80038780(RpMaterial *material, void *data) {
     color.red = (RwUInt8)(RwInt32)(color.red * factors[2] + 0.5f);
     color.green = (RwUInt8)(RwInt32)(color.green * factors[3] + 0.5f);
     color.blue = (RwUInt8)(RwInt32)(color.blue * factors[4] + 0.5f);
-    color.alpha = (RwUInt8)(RwInt32)(color.alpha * factors[lbl_805F0170] + 0.5f);
+    color.alpha =
+        (RwUInt8)(RwInt32)(color.alpha * factors[UnkSingleton_8000DCC0::fn_800623A8()] + 0.5f);
     material->color = color;
     return material;
 }

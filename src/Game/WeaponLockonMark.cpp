@@ -18,18 +18,6 @@
 #include "rw/rwcore.h"
 #include <cstdint>
 
-extern "C" {
-
-int fn_80063018(const UnkRect_80272E94 *rect) {
-    return rect->pos.x + rect->size.w;
-}
-
-int fn_80063008(const UnkRect_80272E94 *rect) {
-    return rect->pos.y + rect->size.h;
-}
-
-} // extern "C"
-
 namespace Weapon {
 
 /* Implementation of Weapon::LockonMark (name from the draw callback binder RTTI).
@@ -211,14 +199,6 @@ void LockonMarkImpl::BuildQuad(RwIm2DVertex *vertices, const Vector3 &pos, float
 
 } // namespace Weapon
 
-int UnkSingleton_8000DCC0::fn_800623A8() {
-    return lbl_805F0170;
-}
-
-int UnkSingleton_8000DCC0::fn_800623A0() {
-    return lbl_805F0174;
-}
-
 namespace Weapon {
 
 void LockonMarkImpl::OnDraw(RednerDrawArgs &) {
@@ -229,13 +209,13 @@ void LockonMarkImpl::OnDraw(RednerDrawArgs &) {
     screenPos.x = projected.x;
     screenPos.y = projected.y;
     screenPos.z = nearZ;
-    UnkRect_80272E94 *rect = fn_80272E94(UnkSingleton_8000DCC0::Instance()->fn_800623A0());
-    screenPos.x -= static_cast<float>(fn_8000F850(rect));
-    screenPos.y -= static_cast<float>(fn_8000F858(rect));
+    UnkRect_80272E94<int> *rect = fn_80272E94(UnkSingleton_8000DCC0::Instance()->fn_800623A0());
+    screenPos.x -= static_cast<float>(rect->GetX());
+    screenPos.y -= static_cast<float>(rect->GetY());
     float halfSize = 32.0f;
     float minBound = -halfSize;
-    float maxY = halfSize + static_cast<float>(fn_80063008(rect) - fn_8000F858(rect));
-    float maxX = halfSize + static_cast<float>(fn_80063018(rect) - fn_8000F850(rect));
+    float maxY = halfSize + static_cast<float>(rect->GetBottom() - rect->GetY());
+    float maxX = halfSize + static_cast<float>(rect->GetRight() - rect->GetX());
     if (projected.z < 0.0f || screenPos.x > maxX || screenPos.x < minBound || screenPos.y > maxY ||
         screenPos.y < minBound) {
         return;

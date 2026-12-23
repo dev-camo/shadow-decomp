@@ -11,8 +11,8 @@
 
 /* A point and a size that only the static constructor touches in the game (placeholder names).
  * They would make the rectangle from (0, 340) to (640, 460). */
-static UnkPoint_80272EDC lbl_805EE158 = MakePoint(0, 340);
-static UnkSize_80272EDC lbl_805EE160 = MakeSize(640, 120);
+static UnkPoint_80272EDC<int> lbl_805EE158 = UnkPoint_80272EDC<int>(0, 340);
+static UnkSize_80272EDC<int> lbl_805EE160 = UnkSize_80272EDC<int>(640, 120);
 
 /* Matching workaround: stand-in for a function the linker stripped from the game (inferred; its
  * body is not the original's). The copy of UnkRect_80272E94's constructor that the link keeps
@@ -22,7 +22,7 @@ static UnkSize_80272EDC lbl_805EE160 = MakeSize(640, 120);
  * calls it). The two statics above have no other user. Revisit when the stripped code is
  * known. */
 static void UnkHandleTable_StrippedRect(void) {
-    UnkRect_80272E94 rect(lbl_805EE158, lbl_805EE160);
+    UnkRect_80272E94<int> rect(lbl_805EE158, lbl_805EE160);
 }
 
 void UnkHandleSlot_80045ED8::Assign(HandleUser *user) {

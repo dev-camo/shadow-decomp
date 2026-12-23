@@ -19,10 +19,10 @@
 
 /* Screen sizes and the camera's view window (placeholder names; the static constructor at USA
  * (GUPE8P) 0x80272BB4 sets them). */
-UnkSize_80272EDC lbl_805F0150(640, 480);
+UnkSize_80272EDC<int> lbl_805F0150(640, 480);
 Vector2 lbl_805F0158(0.5f * lbl_805EA980, 0.5f);
-UnkSize_80272EDC g_screenSize_805F0160(lbl_805F0150);
-UnkSize_80272EDC lbl_805F0168(lbl_805F0150);
+UnkSize_80272EDC<int> g_screenSize_805F0160(lbl_805F0150);
+UnkSize_80272EDC<int> lbl_805F0168(lbl_805F0150);
 
 /* The player index of the current screen and the current screen index, which fn_80271D28
  * sets (placeholder names). */

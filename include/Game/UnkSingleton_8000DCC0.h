@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "Game/CameraScreen.h"
 #include "Game/Singleton.h"
+#include "Game/UnkScreen_80272E94.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -30,16 +31,20 @@ class UnkSingleton_8000DCC0 : public Sonicteam::System::Singleton<UnkSingleton_8
      * leaves field_0x0 null (behaviour from its body). */
     void fn_802717C0();
 
-    /* Returns the int at 0x805F0174 in the USA release without reading the object: the index that
-     * fn_80271D28 stores there together with the first word of that record of the table at
-     * 0x80584104 (lbl_805F0170). GiHPGaugeEnemyImpl passes it as the index of that table's record
-     * (the current screen's, meaning inferred). Its three call sites call it through the one
-     * instance, so it is declared as a member (inferred). */
-    int fn_800623A0();
-    /* Returns lbl_805F0170, the entry index fn_8000F654 projects with, without reading the object
-     * (USA (GUPE8P) 0x800623A8; declared as a member like fn_800623A0 because every caller passes
-     * the instance in r3). */
-    int fn_800623A8();
+    /* Return the current screen's index (lbl_805F0174) and the first word of its record in the
+     * screen table (lbl_805F0170), the index of the camera unit that fn_8000F654 projects with.
+     *
+     * Static (inferred): both ignore the object. For Instance()->fn_800623A0(), where the object
+     * expression has a call of its own, the compiler evaluates it and calls the copy (USA (GUPE8P)
+     * 0x800623A0 and 0x800623A8). It expands a call through a pointer variable, as in
+     * GiHPGaugeEnemyImpl::PlaceScene, and a non-static member everywhere. The PS2 release
+     * (SLUS-21261) expands every call. */
+    static int fn_800623A0() {
+        return lbl_805F0174;
+    }
+    static int fn_800623A8() {
+        return lbl_805F0170;
+    }
     /* CameraMatrixChangeFor2D::Update calls fn_80271A68 when m_set2D is set (the task named
      * "CameraMatrix->Set2D") and fn_8027195C otherwise (names not established). fn_80271A68 selects
      * screen 0, saves the camera frame's matrix and view window in field_0x38 and field_0x30 and

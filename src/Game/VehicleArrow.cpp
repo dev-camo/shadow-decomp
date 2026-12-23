@@ -102,10 +102,10 @@ bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene) {
         return false;
     }
 
-    UnkRect_80272E94 *rect = fn_80272E94(0);
+    UnkRect_80272E94<int> *rect = fn_80272E94(0);
 
-    if (projected.x > fn_80063018(rect) || projected.x < fn_8000F850(rect) ||
-        projected.y > fn_80063008(rect) || projected.y < fn_8000F858(rect)) {
+    if (projected.x > rect->GetRight() || projected.x < rect->GetX() ||
+        projected.y > rect->GetBottom() || projected.y < rect->GetY()) {
         return false;
     }
 
@@ -117,7 +117,7 @@ bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene) {
 
 bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
     UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
-    Vector3 projected(fn_8000F654(m_position, lbl_805F0170));
+    Vector3 projected(fn_8000F654(m_position, singleton->fn_800623A8()));
 
     if (projected.z < singleton->field_0x0->nearPlane) {
         return false;
@@ -132,10 +132,10 @@ bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
         return false;
     }
 
-    UnkRect_80272E94 *rect = fn_80272E94(screen);
+    UnkRect_80272E94<int> *rect = fn_80272E94(screen);
 
-    if (projected.x > fn_80063018(rect) || projected.x < fn_8000F850(rect) ||
-        projected.y > fn_80063008(rect) || projected.y < fn_8000F858(rect)) {
+    if (projected.x > rect->GetRight() || projected.x < rect->GetX() ||
+        projected.y > rect->GetBottom() || projected.y < rect->GetY()) {
         return false;
     }
 

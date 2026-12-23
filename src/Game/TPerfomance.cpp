@@ -10,8 +10,8 @@ float g_unclampedFrameTime;
 
 /* The release builds initialize these display settings but never read them.
  * Their names are inferred from their types and initial values. */
-static UnkPoint_80272EDC s_position = MakePoint(0x16E, 0);
-static UnkSize_80272EDC s_size = MakeSize(0x10C, 0x30);
+static UnkPoint_80272EDC<int> s_position = UnkPoint_80272EDC<int>(0x16E, 0);
+static UnkSize_80272EDC<int> s_size = UnkSize_80272EDC<int>(0x10C, 0x30);
 static UnkDebugColor_802E0E84 s_colors[2] = {
     UnkDebugColor_802E0E84(0xFF, 0xFF, 0x00),
     UnkDebugColor_802E0E84(0xFF, 0x00, 0xFF),

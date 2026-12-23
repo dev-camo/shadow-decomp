@@ -10,7 +10,7 @@
 #include <list>
 #include <vector>
 
-struct UnkPoint_80272EDC;
+template <class T> struct UnkPoint_80272EDC;
 
 namespace SonicteamUSA {
 namespace System {
@@ -259,7 +259,7 @@ Matrix34 *fn_8000F808(UnkManager_80009548 *manager, int index);
  * can fall outside the rectangle (truncation can bring a point just outside back to the edge);
  * the scaled offsets are converted to int, so they and their sums with the rectangle's origin
  * must fit in an int. */
-UnkPoint_80272EDC fn_8000F4A0(const Vector2 &position, int screen);
+UnkPoint_80272EDC<int> fn_8000F4A0(const Vector2 &position, int screen);
 }
 
 /* The matrix of the entry with the given index (name inferred; an inline function: other code
