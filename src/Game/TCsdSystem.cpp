@@ -53,9 +53,9 @@ void TCsdSystem::Free(void *ptr) {
     fn_80049B34(ptr);
 }
 
-/* fn_800423B8 and fn_8004237C write name and an extension into a static buffer (0x40 and 0x50
- * bytes) with sprintf and return it. Unchecked contract: name is non-null and short enough for
- * the buffer with its extension and terminator, and the result is used before the next call. */
+/* fn_800423B8 and fn_8004237C write name and an extension into a static buffer with sprintf and
+ * return it. Unchecked contract: name is non-null and short enough for the buffer with its
+ * extension and terminator, and the result is used before the next call. */
 const char *TCsdSystem::fn_800423B8(const char *name, int arg2) {
     static char s_fileName[0x40];
 
@@ -64,7 +64,7 @@ const char *TCsdSystem::fn_800423B8(const char *name, int arg2) {
 }
 
 const char *TCsdSystem::fn_8004237C(const char *name, int arg2) {
-    static char s_fileName[0x50];
+    static char s_fileName[0x40];
 
     sprintf(s_fileName, "%s.GNCP", name);
     return s_fileName;
