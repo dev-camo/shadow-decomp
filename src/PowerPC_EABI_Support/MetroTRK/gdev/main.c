@@ -1,7 +1,5 @@
 /* MetroTRK communication through the GDEV debugger hardware: the same interface as ddh/main.c,
- * on top of the debugger driver (DBInitComm, DBRead, DBWrite) instead of the AMC EXI2 calls.
- *
- * Not yet matching: gdev_cc_read differs in one register of its loop compare (see configure.py). */
+ * on top of the debugger driver (DBInitComm, DBRead, DBWrite) instead of the AMC EXI2 calls. */
 #include "MetroTRK/trk.h"
 #include <dolphin/db/DBInterface.h>
 #include "MetroTRK/custconn/CircleBuffer.h"
@@ -49,9 +47,9 @@ int gdev_cc_close(void) {
  * never reached with this driver. */
 int gdev_cc_read(u8 *dest, int size) {
     u8 buff[GDEV_BUF_SIZE];
-    u32 originalDataSize;
+    int originalDataSize;
     u32 result;
-    u32 expectedDataSize;
+    int expectedDataSize;
     int poll;
 
     result = 0;
@@ -61,8 +59,7 @@ int gdev_cc_read(u8 *dest, int size) {
 
     MWTRACE(1, "Expected packet size : 0x%08x (%ld)\n", size, size);
 
-    originalDataSize = size;
-    expectedDataSize = originalDataSize;
+    originalDataSize = expectedDataSize = size;
     while (CBGetBytesAvailableForRead(&gRecvCB) < expectedDataSize) {
         result = 0;
 

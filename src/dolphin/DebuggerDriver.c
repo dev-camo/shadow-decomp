@@ -142,7 +142,7 @@ BOOL DBWrite(void *src, u32 size) {
     return 0;
 }
 
-BOOL DBRead(u32 *buffer, s32 count) {
+BOOL DBRead(u32 *buffer, u32 count) {
     u32 interrupts = OSDisableInterrupts();
     u32 v = SendMailData & 0x10000 ? 0x1000 : 0;
 
