@@ -113,10 +113,19 @@ CHECK_OFFSETOF(JointPathData, field_0x14, 0x14);
 
 /* One 0x20-byte path point (placeholder name). */
 struct UnkPathPoint_8001974C {
+    /* The bits of field_0x1C: the next point is lower on x, y or z. The original has named
+     * constants for them: fn_8001DB08 loads the three values from .sdata2 (0x805F18F4-0x805F1900 in
+     * the USA release), as this compiler does for a static const integer on the right of |=, while
+     * the value of an enumerator or a literal becomes part of the instruction. The names are
+     * inferred, and so is the class: constants of the file give the same code. */
+    static const u32 kLowerX = 1;
+    static const u32 kLowerY = 2;
+    static const u32 kLowerZ = 4;
+
     /* 0x00 */ RwV3d position;        /* converted with fn_800169F8 (inferred) */
     /* 0x0C */ UnkRotation3 rotation; /* angles, copied member by member in PathCtrl::fn_80018434 */
     /* 0x18 */ float segmentLength;   /* from this point to the next (inferred from fn_80016FB8) */
-    /* 0x1C */ u32 field_0x1C; /* bits 0 to 2: the next point is lower on x, y, z (fn_8001A0EC) */
+    /* 0x1C */ u32 field_0x1C;        /* the kLower bits (set by fn_8001DB08) */
 };
 CHECK_SIZEOF(UnkPathPoint_8001974C, 0x20);
 
@@ -140,7 +149,7 @@ struct UnkPathPoints_80016AAC {
  * fn_8001977C and the delete in Player::PathImpl::fn_800ACB90 all reach 0x80019910.
  * It passes 0 for the base destruction at 0x80016E80, followed by 0x80016ECC and
  * 0x80016F18. This is one layer above the three destructors of the recovered list. The class is
- * the game's: fn_8001AE40 is a member of it. */
+ * the game's: fn_8001AE40 and fn_8001C5D8 are members of it. */
 class UnkJointPathList_80019910 : public std::list<JointPathData> {
   public:
     /* Appends a joint record for path with the two flags (behaviour from its body; placeholder
@@ -153,6 +162,11 @@ class UnkJointPathList_80019910 : public std::list<JointPathData> {
         joint.field_0x15 = field_0x15;
         push_back(joint);
     }
+    /* Returns the first joint on the side flag (field_0x15) whose path has a flag of mask; without
+     * one, the last such joint whose path has flag 4, else the side's first joint; null when the
+     * side has none (behaviour from its body; placeholder name). In the North American Xbox release
+     * it is a member function (0x47280, ret 8). */
+    JointPathData *fn_8001C5D8(u32 mask, bool flag);
 };
 CHECK_SIZEOF(UnkJointPathList_80019910, 0xC);
 
@@ -211,7 +225,7 @@ CHECK_SIZEOF(PathData, 0x54);
 
 /* SonicteamUSA::System::BranchCallBackParam (class name from RTTI in PlayerPath.cpp). */
 struct BranchCallBackParam {
-    /* 0x0 */ std::list<JointPathData> *joints;
+    /* 0x0 */ UnkJointPathList_80019910 *joints;
     /* 0x4 */ int field_0x4; /* PathCtrl::field_0x50 (PathCtrl::fn_800176FC) */
 };
 CHECK_SIZEOF(BranchCallBackParam, 0x8);
@@ -364,7 +378,7 @@ class PathCtrl {
      * null when the end is not reached or a joint has no further path. A list with several joints
      * stops the walk; out, when not null, then receives that end point's position. A single joint
      * continues the walk on its path (behaviour from its body; the name is a placeholder). */
-    std::list<JointPathData> *fn_80016478(int direction, Vector3 *out, float distance);
+    UnkJointPathList_80019910 *fn_80016478(int direction, Vector3 *out, float distance);
     /* Runs the joint search (fn_80016478) and returns a new list, owned by the caller, of the
      * joints it found followed by the joints at the far end of the first one's path that lead back
      * to this path; null when there is no path data or no joint list. When the first joint's path
@@ -427,8 +441,8 @@ CHECK_SIZEOF(UnkPathFilterRecord_8001CDA0, 0x8);
  * from Singleton, as Effect::PJS::EffectManagerPJS does, is inferred from the data. The first
  * static instance pointer (0x805EE008) belongs to Game/PathCtrl.cpp, which only includes this
  * header; the accessor (0x8001B494), the creating function (0x8001B4C8) and the object
- * (0x80570B90) belong to the file after it. The functions are in the file at 0x8001C4F8, and their
- * callers pass the instance as the first argument. */
+ * (0x80570B90) belong to the file after it. The functions are in Game/UnkPathManager_8001B494.cpp,
+ * and their callers pass the instance as the first argument. */
 class UnkPathManager_8001B494
     : public Sonicteam::System::Singleton<
           UnkPathManager_8001B494, Sonicteam::System::CreateStatic<UnkPathManager_8001B494> > {
@@ -485,24 +499,17 @@ class UnkPathManager_8001B494
      * (discarding the result) and unconditionally deletes path's PathData (behaviour from its
      * body). */
     void fn_8001E2DC(SonicteamUSA::System::PathCtrl *path);
-    /* Deletes every link record and empties the list (behaviour from its body). */
+    /* Deletes every link record, empties the list and clears field_0xC (behaviour from its
+     * body). */
     void fn_8001E358();
 
     /* Each record removes itself when it is destroyed. */
     /* 0x0 */ LinkList m_links;
+    /* 0xC */ u32 field_0xC; /* only fn_8001E358 writes it, and nothing reads it (type unknown) */
 };
-CHECK_SIZEOF(UnkPathManager_8001B494, 0xC);
+CHECK_SIZEOF(UnkPathManager_8001B494, 0x10);
 
 extern "C" {
-/* Copies vector into dst and returns dst (behaviour from its body).
- * Matching workaround: by-value `Vector3 fn_8001DFCC(const RwV3d *)` makes MWCC emit a
- * temporary, an out-of-line copy-constructor call, and +0x10 stack in fn_8001DB08 (USA 0x8001DB08,
- * 94.50% vs 99.92%). A converting constructor `Vector3(const RwV3d &)` would read `low` from
- * `0x4c(r1)` rather than `0/4/8(r3)` (USA 0x8001DE94-0x8001DEA0), would introduce an `RwV3d`
- * dependency into `Vector3.h`, and `fn_8001DFCC` sits out-of-line at USA 0x8001DFCC.
- * Revisit if `Vector3` is found to define an `RwV3d` assignment/conversion operator. */
-Vector3 *fn_8001DFCC(Vector3 *dst, const RwV3d *vector);
-
 /* True when the weak counter at 0x4 of path still counts a reference (behaviour inferred: it is
  * the negation of weak_ptr::expired at USA (GUPE8P) 0x80016980). */
 bool fn_800ABDCC(SonicteamUSA::System::PathCtrl *path);
@@ -512,11 +519,6 @@ bool fn_800ABDCC(SonicteamUSA::System::PathCtrl *path);
 extern Plane lbl_80570B50;
 
 /* Additional PathCtrl / branch helpers used by Game/PlayerPath.cpp. */
-/* Returns the first joint on the side flag (field_0x15) whose path has a flag of mask; without
- * one, the last such joint whose path has flag 4, else the side's first joint; null when the side
- * has none (behaviour from its body). */
-SonicteamUSA::System::JointPathData *
-fn_8001C5D8(std::list<SonicteamUSA::System::JointPathData> *joints, u32 mask, bool flag);
 /* Puts path on the joint's path, at its first point when the joint's field_0x14 is set (outDir 0)
  * and at its last point otherwise (outDir 1); path is left unchanged when the joint's path has
  * expired (behaviour from its body; placeholder name). */

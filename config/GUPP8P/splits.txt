@@ -159,8 +159,22 @@ Game/fn_80018F1C.cpp:
 	.sbss       start:0x805EF0B0 end:0x805EF0C8
 	.sdata2     start:0x805F2978 end:0x805F2988
 
-Game/fn_8001C4F8.cpp:
-	.text       start:0x8001C4F8 end:0x8001E858
+Game/UnkObject_8001C5C8.cpp:
+	.text       start:0x8001C4F8 end:0x8001C5D8
+	.bss        start:0x80571C60 end:0x80571CC0
+	.sbss       start:0x805EF0C8 end:0x805EF0D8
+
+Game/UnkJointPathList_80019910.cpp:
+	.text       start:0x8001C5D8 end:0x8001C6B0
+
+Game/UnkPathManager_8001B494.cpp:
+	.text       start:0x8001C6B0 end:0x8001E858
+	.rodata     start:0x804AB780 end:0x804AB880
+	.data       start:0x8051D868 end:0x8051D890
+	.sdata      start:0x805E45F8 end:0x805E4610
+	.sbss       start:0x805EF0D8 end:0x805EF0E0
+	.sdata2     start:0x805F2988 end:0x805F29A8
+	.sbss2      start:0x805FC540 end:0x805FC550
 
 Game/fn_8001E858.cpp:
 	.text       start:0x8001E858 end:0x800221A8

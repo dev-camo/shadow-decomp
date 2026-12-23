@@ -54,9 +54,9 @@ class PathImpl {
     void fn_800AC854(Vector3 *position, Vector3 *forward, Vector3 *up);
     void fn_800AC724(const Vector3 &pos, const UnkRotation3 &rot);
     SonicteamUSA::System::JointPathData *
-    fn_800AC4F4(std::list<SonicteamUSA::System::JointPathData> *joints);
+    fn_800AC4F4(SonicteamUSA::System::UnkJointPathList_80019910 *joints);
     SonicteamUSA::System::JointPathData *
-    fn_800AC47C(std::list<SonicteamUSA::System::JointPathData> *joints, bool flag);
+    fn_800AC47C(SonicteamUSA::System::UnkJointPathList_80019910 *joints, bool flag);
     SonicteamUSA::System::JointPathData *
     fn_800AC3EC(SonicteamUSA::System::BranchCallBackParam &param);
     int fn_800ABECC(const SearchParams &params);
@@ -211,7 +211,7 @@ void PathImpl::fn_800AC724(const Vector3 &pos, const UnkRotation3 &rot) {
 }
 
 SonicteamUSA::System::JointPathData *
-PathImpl::fn_800AC4F4(std::list<SonicteamUSA::System::JointPathData> *joints) {
+PathImpl::fn_800AC4F4(SonicteamUSA::System::UnkJointPathList_80019910 *joints) {
     SonicteamUSA::System::JointPathData *best = 0;
     float bestDot = -100.0f;
     Vector3 inputDir = m_player->field_0xB8;
@@ -246,7 +246,7 @@ PathImpl::fn_800AC4F4(std::list<SonicteamUSA::System::JointPathData> *joints) {
 }
 
 SonicteamUSA::System::JointPathData *
-PathImpl::fn_800AC47C(std::list<SonicteamUSA::System::JointPathData> *joints, bool flag) {
+PathImpl::fn_800AC47C(SonicteamUSA::System::UnkJointPathList_80019910 *joints, bool flag) {
     u32 mask;
     switch (UnkManager_8006D6A8::Instance()->m_selected) {
     case MISSION_DARK:
@@ -259,7 +259,7 @@ PathImpl::fn_800AC47C(std::list<SonicteamUSA::System::JointPathData> *joints, bo
         mask = 0;
         break;
     }
-    return fn_8001C5D8(joints, mask, flag);
+    return joints->fn_8001C5D8(mask, flag);
 }
 
 SonicteamUSA::System::JointPathData *

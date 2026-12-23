@@ -399,7 +399,7 @@ UnkJointPathList_80019910 *PathCtrl::fn_80016BB4(float distance, int direction, 
     if (data == 0) {
         return 0;
     }
-    std::list<JointPathData> *joints = fn_80016478(direction, out, distance);
+    UnkJointPathList_80019910 *joints = fn_80016478(direction, out, distance);
     if (joints == 0) {
         return 0;
     }
@@ -413,7 +413,7 @@ UnkJointPathList_80019910 *PathCtrl::fn_80016BB4(float distance, int direction, 
         return 0;
     }
     PathData *next = first->m_data.lock().get();
-    std::list<JointPathData> *nextJoints;
+    UnkJointPathList_80019910 *nextJoints;
     if (first->field_0x14) {
         nextJoints = &next->field_0x34;
     } else {
@@ -427,7 +427,7 @@ UnkJointPathList_80019910 *PathCtrl::fn_80016BB4(float distance, int direction, 
     return result;
 }
 
-std::list<JointPathData> *PathCtrl::fn_80016478(int direction, Vector3 *out, float distance) {
+UnkJointPathList_80019910 *PathCtrl::fn_80016478(int direction, Vector3 *out, float distance) {
     PathData *data = fn_80016B48();
     if (data == 0) {
         return 0;
@@ -449,7 +449,7 @@ std::list<JointPathData> *PathCtrl::fn_80016478(int direction, Vector3 *out, flo
     }
     float limit = fn_8000A980(distance);
     while (toEnd <= limit) {
-        std::list<JointPathData> *joints;
+        UnkJointPathList_80019910 *joints;
         if (towardsStart) {
             joints = &data->field_0x34;
         } else {

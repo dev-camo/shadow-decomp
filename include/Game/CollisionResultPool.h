@@ -1,6 +1,7 @@
 #ifndef GAME_COLLISIONRESULTPOOL_H
 #define GAME_COLLISIONRESULTPOOL_H
 
+#include "Game/UnkProbeHitPool.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkFileManager_800371D8.h"
 
@@ -53,22 +54,6 @@ class UnkResultListPool_80026964 {
     /* 0xC */ int m_used;
 };
 CHECK_SIZEOF(UnkResultListPool_80026964, 0x10);
-
-inline void *UnkProbeHit_8001E9BC::operator new(unsigned long size) {
-    UnkProbeHit_8001E9BC *block = 0;
-    UnkProbeHitPool::Instance()->Take(&block);
-    if (block != 0) {
-        block->m_poolHeap = false;
-    } else {
-        block = static_cast<UnkProbeHit_8001E9BC *>(fn_80049B90(size, 2));
-        if (block != 0) {
-            block->m_poolHeap = true;
-        }
-    }
-    block->m_poolNext = 0;
-    block->m_poolPrev = 0;
-    return block;
-}
 
 namespace SonicteamUSA {
 namespace System {

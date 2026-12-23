@@ -224,7 +224,7 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path, con
                         UnkPathPoint_8001974C *end = &points->points[i + 1];
                         if (limit != -1.0f) {
                             u32 lower = start->field_0x1C;
-                            if (lower & 1) {
+                            if (lower & UnkPathPoint_8001974C::kLowerX) {
                                 if (!(end->position.x - radius <= pos->x &&
                                       pos->x <= start->position.x + radius)) {
                                     continue;
@@ -233,7 +233,7 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path, con
                                          pos->x <= end->position.x + radius)) {
                                 continue;
                             }
-                            if (lower & 2) {
+                            if (lower & UnkPathPoint_8001974C::kLowerY) {
                                 if (!(end->position.y - radius <= pos->y &&
                                       pos->y <= start->position.y + radius)) {
                                     continue;
@@ -242,7 +242,7 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A0EC(PathCtrl *path, con
                                          pos->y <= end->position.y + radius)) {
                                 continue;
                             }
-                            if (lower & 4) {
+                            if (lower & UnkPathPoint_8001974C::kLowerZ) {
                                 if (!(end->position.z - radius <= pos->z &&
                                       pos->z <= start->position.z + radius)) {
                                     continue;
