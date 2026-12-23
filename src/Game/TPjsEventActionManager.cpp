@@ -261,7 +261,9 @@ void TPjsEventActionManager::Update() {
         }
         fn_80328618();
         fn_80173878(1.0f, 0, 1);
-        if (s_scenes[(m_slot + 1) % 2] == 0 || s_scenes[fn_80172F80()]->field_0x60 == 7) {
+        if (s_scenes[(m_slot + 1) % 2] == 0 ||
+            s_scenes[fn_80172F80()]->m_loadState ==
+                TPjsEventActionScene::LOAD_STATE_LOAD_SCENE_FINISH) {
             if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
                 Finish();
                 return;
@@ -290,7 +292,7 @@ void TPjsEventActionManager::Update() {
         break;
     case 1: {
         TPjsEventActionScene *scene = s_scenes[m_slot];
-        if (scene->field_0x60 == 7) {
+        if (scene->m_loadState == TPjsEventActionScene::LOAD_STATE_LOAD_SCENE_FINISH) {
             scene->field_0x68 = false;
             field_0x40--;
             if (field_0x40 == 0) {
@@ -298,7 +300,7 @@ void TPjsEventActionManager::Update() {
                 s_frame = 0.0f;
                 field_0x40 = 2;
             }
-        } else if (scene->field_0x60 == 8) {
+        } else if (scene->m_loadState == TPjsEventActionScene::LOAD_STATE_ERROR) {
             scene->Finish();
             s_scenes[m_slot] = 0;
             field_0x28 = 8;
@@ -363,7 +365,8 @@ void TPjsEventActionManager::Update() {
         }
         if (s_scenes[m_slot]->fn_80171124()) {
             TPjsEventActionScene *next = s_scenes[(m_slot + 1) % 2];
-            if (next != 0 && next->field_0x60 != 7) {
+            if (next != 0 &&
+                next->m_loadState != TPjsEventActionScene::LOAD_STATE_LOAD_SCENE_FINISH) {
                 break;
             }
             Singleton<UnkFrameEffectPool_803284B4,
@@ -379,7 +382,8 @@ void TPjsEventActionManager::Update() {
                 s_scenes[m_slot]->fn_801712F4(true);
                 s_scenes[m_slot]->field_0x68 = false;
                 field_0x30 = s_scenes[m_slot]->field_0x30;
-                if (s_scenes[m_slot]->field_0x60 == 7) {
+                if (s_scenes[m_slot]->m_loadState ==
+                    TPjsEventActionScene::LOAD_STATE_LOAD_SCENE_FINISH) {
                     field_0x28 = 4;
                 } else {
                     field_0x28 = 7;
@@ -425,7 +429,7 @@ void TPjsEventActionManager::Update() {
         }
         break;
     case 7:
-        if (s_scenes[m_slot]->field_0x60 == 7) {
+        if (s_scenes[m_slot]->m_loadState == TPjsEventActionScene::LOAD_STATE_LOAD_SCENE_FINISH) {
             field_0x34 = true;
             field_0x28 = 4;
             fn_80173878(1.0f, 0, 1);

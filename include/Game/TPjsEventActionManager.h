@@ -251,8 +251,37 @@ CHECK_SIZEOF(UnkSceneTableB_80170C58, 0x60C);
  * plays one scene of an event. Its constructor is at USA 0x80171A68. */
 class TPjsEventActionScene : public TPjsEventActionData, public Task {
   public:
-    /* Scene number scene of the running event (0 is scene A) under parent; loading starts at
-     * state 1. */
+    /* How far the scene has loaded. The names come from the texts of s_loadStateNames. From
+     * LOAD_STATE_LOADING_ONE on each text stands one entry before the state that it describes,
+     * because LOAD_STATE_START, which has no text (name inferred), was added later: in the E3 2005
+     * prototype (G9SJ8P) the constructor sets 0 (0x801BA4E4), requests the archive and sets 1
+     * (0x801BA590), and the numbers there, up to 7 for an error (0x801B9F04), fit the texts. ONE is
+     * the scene's archive (.one), TXD its textures and SCENE all its other parts. */
+    enum LoadState {
+        /* Nothing sets it. In the prototype it is the state before the archive is requested. */
+        LOAD_STATE_NONE = 0,
+        /* The archive has still to be requested (fn_801717BC). */
+        LOAD_STATE_START = 1,
+        LOAD_STATE_LOADING_ONE = 2,
+        /* fn_801715C8 requests the textures next. */
+        LOAD_STATE_LOAD_ONE_FINISH = 3,
+        LOAD_STATE_LOADING_TXD = 4,
+        /* fn_80171378 requests the other parts next. */
+        LOAD_STATE_LOAD_TXD_FINISH = 5,
+        LOAD_STATE_LOADING_SCENE = 6,
+        LOAD_STATE_LOAD_SCENE_FINISH = 7,
+        /* The archive had not loaded when its entries were to be requested (fn_801715C8,
+         * fn_80171378). */
+        LOAD_STATE_ERROR = 8
+    };
+    /* The texts of the load states (name inferred). The North American Xbox release has the table
+     * at 0x51B04C, with nine entries and a null as the last one, and reads it by the load state for
+     * the list of scene files that TPjsEventActionManager::Update prints there (0x2288C4,
+     * 0x228937). This release prints no list: the linker dropped the table, and the longer texts
+     * are left in the file's .rodata (USA (GUPE8P) 0x804C36B4). */
+    static const char *s_loadStateNames[LOAD_STATE_ERROR + 1];
+
+    /* Scene number scene of the running event (0 is scene A) under parent. */
     TPjsEventActionScene(Task *parent, int scene);
     /* Releases the parts, the scene's loading and the effect nodes. */
     virtual ~TPjsEventActionScene();
@@ -265,26 +294,27 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     bool fn_80170EC4(const char *name);
     bool fn_80170F2C(const char *name);
     bool fn_80170F94(const char *name);
-    /* Advances the scene's loading by its load state: 1 opens the archive (fn_801717BC), 3 and 5
-     * request its entries, 6 waits for every part and then sets 7 (ready) and the end time
-     * (behaviour from its body). */
+    /* Takes the next step of the scene's loading when the one before it has ended. Once every part
+     * has loaded, stores the end time of the camera motion in field_0x30. */
     void fn_80170FF8();
     /* Task::Update override (slot 3 of the vtable): per-frame update by dt seconds. While loading
      * it runs fn_80170FF8; once ready (and unless field_0x68 is set) it advances the event time and
      * updates every part of the scene. */
     virtual void Update(float dt);
-    /* At state 1, allocates a buffer for the scene's archive and starts reading it (fn_801716E0
-     * is called when the read ends); returns false while the allocation fails (up to 30 tries,
-     * then it allocates from the other heap). */
+    /* In LOAD_STATE_START, starts reading the scene's archive (fn_801716E0 is called when the read
+     * ends). When the event has a next scene, the archive gets a buffer that is large enough for
+     * either. Returns false while its allocation with kind 2 fails; from the 30th failure on it
+     * also tries kind 1 (fn_80049B90). */
     bool fn_801717BC();
-    /* At state 3, requests the archive's .TXD entries (fn_80171580) and .ADB entries
-     * (fn_80171544) and sets state 4, or 5 without a .TXD entry; otherwise sets state 8 and
+    /* In LOAD_STATE_LOAD_ONE_FINISH, requests the archive's .TXD entries (fn_80171580) and .ADB
+     * entries (fn_80171544). In another state, or without the archive, sets LOAD_STATE_ERROR and
      * returns false. */
     bool fn_801715C8();
     /* Hides the scene and releases its effect node, texture dictionary and archive. */
     void fn_801716EC();
-    /* Once the archive is open (state 5), requests every entry from index 2 on from the part
-     * that loads its kind and sets state 6; otherwise sets state 8 and returns false. */
+    /* In LOAD_STATE_LOAD_TXD_FINISH, requests every entry from index 2 on, except the .TXD entries,
+     * from the part that loads its kind. In another state, or without the archive, sets
+     * LOAD_STATE_ERROR and returns false. */
     bool fn_80171378();
     /* Shows or hides the scene's actor tables when visible changes; the third table only follows
      * while field_0x3C is not negative (USA 0x801712F4). */
@@ -310,8 +340,7 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x3C */ float field_0x3C;
     /* The archive path, event\eventNNNN_sceneX.one (fn_801717BC). */
     /* 0x40 */ char field_0x40[0x20];
-    /* Load state; Update waits for 7 (ready) and drops the scene at 8 (meanings inferred). */
-    /* 0x60 */ s32 field_0x60;
+    /* 0x60 */ LoadState m_loadState;
     /* The event archive while it is open; released once it has no pending reads. */
     /* 0x64 */ UnkFile_8004CFB0 *field_0x64;
     /* While it is set, Update does not advance the scene once it has loaded. The manager's
