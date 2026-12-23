@@ -6,9 +6,6 @@
 namespace Chao {
 namespace CSD {
 
-/* The release policy the texture lists give their holders (inferred). */
-static RCPtr<CTexList>::DeleteRelease s_deleteRelease;
-
 /* Called for every texture of a dictionary: the first pass counts them, the second stores their
  * rasters through the cursor its data argument points at. */
 static RwTexture *CountTexture(RwTexture *texture, void *count) {
@@ -128,14 +125,6 @@ void CTexListRW::fn_803636C8(int texture, int filter, const std::int32_t *values
         break;
     }
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFilter);
-}
-
-RCPtr<CTexList> CTexListRW::Create() {
-    return RCPtr<CTexList>(new CTexListRW, s_deleteRelease);
-}
-
-u32 CTexListRW::GetType() {
-    return '.RWT';
 }
 
 } // namespace CSD

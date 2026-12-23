@@ -7,9 +7,6 @@
 namespace Chao {
 namespace CSD {
 
-/* The release policy this unit gives its holders (inferred). */
-static RCPtr<CTexList>::DeleteRelease s_deleteRelease;
-
 CTexListRW2::~CTexListRW2() {
     m_dict = NULL;
     if (m_textures != NULL) {
@@ -29,14 +26,6 @@ int CTexListRW2::Load(const void *data, u32 size) {
         return 0;
     }
     return 1;
-}
-
-RCPtr<CTexList> CTexListRW2::Create() {
-    return RCPtr<CTexList>(new CTexListRW2, s_deleteRelease);
-}
-
-u32 CTexListRW2::GetType() {
-    return '.RW2';
 }
 
 } // namespace CSD
