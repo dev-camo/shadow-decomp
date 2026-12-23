@@ -1045,9 +1045,7 @@ config.libs = [
             Object(Matching, "rw/fn_80440410.c", cflags=[*cflags_game, "-inline noauto"]),
             Object(Matching, "rw/fn_80442B98.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80443044.c", cflags=cflags_game),
-            # 11 of 12 functions match. In the render callback fn_80443A74, 167 of 347
-            # words differ in integer register allocation across the four vertex streams.
-            Object(NonMatching, "rw/fn_80443A74.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_80443A74.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804447B0.c", cflags=cflags_game),
             # 10 of 11 functions match. In fn_80444E7C, 134 of 686 words differ in
             # register allocation, the order of the first load and move, and stack slots
