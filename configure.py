@@ -1656,12 +1656,7 @@ config.libs = [
             Object(Matching, "Game/DiablonDesireMove.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonPartsBeam.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonPartsBomb.cpp", cflags=cflags_game_cpp),
-            # The part destructor has one extra pointer reload (164 versus 160 bytes).
-            # Combining the two task clears in an inline member removes it, but no other
-            # original site or out-of-line copy establishes that member.
-            # Data agrees by contents/references; .sdata2 lacks three trailing zero
-            # bytes and has a writable flag.
-            Object(NonMatching, "Game/DiablonPartsCameraControl.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/DiablonPartsCameraControl.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_8031E960.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BKTank.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BKTankColi.cpp", cflags=cflags_game_cpp),

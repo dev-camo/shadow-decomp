@@ -16,6 +16,19 @@ class UpdateTask : public Task {
     virtual ~UpdateTask();
     virtual void Update(float dt);
 
+    /* Lets go of the camera and the owner, which are about to be destroyed.
+     * Matching workaround: an inferred inline function (name inferred), of which no copy is known.
+     * CameraControl's destructor loads its pointer to the task once for these two stores and again
+     * for Finish: at USA (GUPE8P) 0x803228FC and 0x80322914, in the PS2 release (SLUS-21261) at
+     * 0x62D2B8 and 0x62D2CC, and in the North American Xbox release at 0x10B870 and 0x10B885. With
+     * the stores written out there, 21 of its 40 words differ when each goes through m_task, and 19
+     * when a local pointer serves the stores and Finish. Revisit when a release with a copy turns
+     * up. */
+    void Detach() {
+        m_camera = 0;
+        m_owner = 0;
+    }
+
     /* The owner slot is cleared when the task is destroyed; camera is borrowed. */
     /* 0x28 */ UpdateTask **m_owner;
     /* 0x2C */ Boss::Camera::Lamborghini *m_camera;
@@ -98,8 +111,7 @@ CameraControl::~CameraControl() {
         delete m_camera;
     }
     if (m_task != 0) {
-        m_task->m_camera = 0;
-        m_task->m_owner = 0;
+        m_task->Detach();
         m_task->Finish();
     }
 }
