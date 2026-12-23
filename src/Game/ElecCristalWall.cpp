@@ -128,9 +128,9 @@ void ElecCristalWall::UpdateBody(float dt) {
 
             UnkModelAtomicState *flash = m_model->fn_801621F0("mat");
             if (flash != 0) {
-                flash->color.field_0x1 = 0xC8;
-                flash->color.field_0x2 = 0xFF;
-                flash->color.field_0x3 = 0xFF;
+                flash->SetColor1(0xC8);
+                flash->SetColor2(0xFF);
+                flash->SetColor3(0xFF);
             }
             m_flashTime = 0.25f;
         }
@@ -243,9 +243,9 @@ void ElecCristalWall::OnAttack(AttackCallbackParam &param) {
     if (m_flashTime == 0.0f && m_state == STATE_APPEARED) {
         UnkModelAtomicState *flash = m_model->fn_801621F0("mat");
         if (flash != 0) {
-            flash->color.field_0x1 = 0xC8;
-            flash->color.field_0x2 = 0xC8;
-            flash->color.field_0x3 = 0;
+            flash->SetColor1(0xC8);
+            flash->SetColor2(0xC8);
+            flash->SetColor3(0);
         }
         m_flashTime = 0.125f;
 
