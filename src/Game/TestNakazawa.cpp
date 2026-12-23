@@ -42,7 +42,7 @@ TestNakazawa::TestNakazawa(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Task(
     m_owner = owner;
     fn_800C9CD0(m_owner, this);
     m_charInfo = new CharInfo(5);
-    m_charInfo->field_0x5C = 4;
+    m_charInfo->SetField0x5C(4);
 }
 
 TestNakazawa::~TestNakazawa() {
