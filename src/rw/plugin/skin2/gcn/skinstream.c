@@ -23,7 +23,7 @@ RwInt32 fn_8044E7D0(const RpGeometry *geometry) {
         if (geometry->flags & rpGEOMETRYNORMALS) {
             vbHeader->vertexDescriptors[1].data = skin->normals;
         }
-        geometry->repEntry->destroyNotify = fn_8046288C;
+        geometry->repEntry->destroyNotify = _rxGCResEntryWaitDone;
         skin->positions = NULL;
         skin->normals = NULL;
     }
@@ -176,7 +176,7 @@ RwInt32 fn_8044EE3C(const RpAtomic *atomic) {
         if (atomic->geometry->flags & rpGEOMETRYNORMALS) {
             vbHeader->vertexDescriptors[1].data = atomicData->normals;
         }
-        atomic->repEntry->destroyNotify = fn_8046288C;
+        atomic->repEntry->destroyNotify = _rxGCResEntryWaitDone;
         atomicData->positions = NULL;
         atomicData->normals = NULL;
     }

@@ -17,7 +17,7 @@ class BulletPosition;
  * removes and destroys the clump on destruction.
  *
  * Unchecked contract: UnkResourceManager_800122D4::Instance() must be non-null during
- * construction; when GetData returns a non-null clump, fn_80457090 must return a non-null clump
+ * construction; when GetData returns a non-null clump, RpClumpClone must return a non-null clump
  * whose world index is in range for the land manager's 15-entry world table. */
 class UnkBulletModel_8005930C {
   public:

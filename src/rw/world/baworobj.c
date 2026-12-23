@@ -58,12 +58,12 @@ typedef struct WorldObjGlobals {
 CHECK_SIZEOF(WorldObjGlobals, 0xC);
 
 #define WORLDOBJGLOBAL(var)                                                                        \
-    (RWPLUGINOFFSET(WorldObjGlobals, RwEngineInstance, lbl_805F1518.globalsOffset)->var)
+    (RWPLUGINOFFSET(WorldObjGlobals, RwEngineInstance, worldObjModule.globalsOffset)->var)
 
-#define CAMERAEXT(camera) RWPLUGINOFFSET(CameraExt, camera, lbl_805F1508)
-#define ATOMICEXT(atomic) RWPLUGINOFFSET(AtomicExt, atomic, lbl_805F150C)
-#define CLUMPEXT(clump) RWPLUGINOFFSET(ClumpExt, clump, lbl_805F1510)
-#define LIGHTEXT(light) RWPLUGINOFFSET(LightExt, light, lbl_805F1514)
+#define CAMERAEXT(camera) RWPLUGINOFFSET(CameraExt, camera, cameraExtOffset)
+#define ATOMICEXT(atomic) RWPLUGINOFFSET(AtomicExt, atomic, atomicExtOffset)
+#define CLUMPEXT(clump) RWPLUGINOFFSET(ClumpExt, clump, clumpExtOffset)
+#define LIGHTEXT(light) RWPLUGINOFFSET(LightExt, light, lightExtOffset)
 
 /* The tie of a link in a light's sector list */
 #define LIGHTTIEFROMLINK(link)                                                                     \
@@ -85,33 +85,34 @@ CHECK_SIZEOF(WorldObjGlobals, 0xC);
         RwFreeListFree(WORLDOBJGLOBAL(lightTieFreeList), (tie));                                   \
     } while (0)
 
-static RwFreeList lbl_805E1640; /* the tie free list */
-static RwFreeList lbl_805E1664; /* the light tie free list */
+static RwFreeList _rpTieFreeList;
+static RwFreeList _rpLightTieFreeList;
 
-static RwInt32 lbl_805EDDC8 = 256; /* tie free list entries per block */
-static RwInt32 lbl_805EDDCC = 1;   /* tie free list blocks to preallocate */
-static RwInt32 lbl_805EDDD0 = 32;  /* light tie free list entries per block */
-static RwInt32 lbl_805EDDD4 = 1;   /* light tie free list blocks to preallocate */
+static RwInt32 _rpTieFreeListBlockSize = 256;     /* tie free list entries per block */
+static RwInt32 _rpTieFreeListPreallocBlocks = 1;  /* tie free list blocks to preallocate */
+static RwInt32 _rpLightTieFreeListBlockSize = 32; /* light tie free list entries per block */
+/* light tie free list blocks to preallocate */
+static RwInt32 _rpLightTieFreeListPreallocBlocks = 1;
 
 /* declared in reverse address order (the compiler places them in .sbss last first) */
-static RwModuleInfo lbl_805F1518;
-static RwInt32 lbl_805F1514; /* light plugin offset */
-static RwInt32 lbl_805F1510; /* clump plugin offset */
-static RwInt32 lbl_805F150C; /* atomic plugin offset */
-static RwInt32 lbl_805F1508; /* camera plugin offset */
+static RwModuleInfo worldObjModule;
+static RwInt32 lightExtOffset;  /* light plugin offset */
+static RwInt32 clumpExtOffset;  /* clump plugin offset */
+static RwInt32 atomicExtOffset; /* atomic plugin offset */
+static RwInt32 cameraExtOffset; /* camera plugin offset */
 
 /* engine plugin constructor: the tie free lists */
-static void *fn_80460974(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F1518.globalsOffset = offset;
-    WORLDOBJGLOBAL(tieFreeList) =
-        RwFreeListCreateAndPreallocateSpace(sizeof(RpTie), lbl_805EDDC8, 4, lbl_805EDDCC,
-                                            &lbl_805E1640, rwMEMHINTDUR_GLOBAL | rwID_WORLDMODULE);
+static void *WorldObjectOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    worldObjModule.globalsOffset = offset;
+    WORLDOBJGLOBAL(tieFreeList) = RwFreeListCreateAndPreallocateSpace(
+        sizeof(RpTie), _rpTieFreeListBlockSize, 4, _rpTieFreeListPreallocBlocks, &_rpTieFreeList,
+        rwMEMHINTDUR_GLOBAL | rwID_WORLDMODULE);
     if (WORLDOBJGLOBAL(tieFreeList) == NULL) {
         return NULL;
     }
-    WORLDOBJGLOBAL(lightTieFreeList) =
-        RwFreeListCreateAndPreallocateSpace(sizeof(RpLightTie), lbl_805EDDD0, 4, lbl_805EDDD4,
-                                            &lbl_805E1664, rwMEMHINTDUR_GLOBAL | rwID_WORLDMODULE);
+    WORLDOBJGLOBAL(lightTieFreeList) = RwFreeListCreateAndPreallocateSpace(
+        sizeof(RpLightTie), _rpLightTieFreeListBlockSize, 4, _rpLightTieFreeListPreallocBlocks,
+        &_rpLightTieFreeList, rwMEMHINTDUR_GLOBAL | rwID_WORLDMODULE);
     if (WORLDOBJGLOBAL(lightTieFreeList) == NULL) {
         RwFreeListDestroy(WORLDOBJGLOBAL(tieFreeList));
         WORLDOBJGLOBAL(tieFreeList) = NULL;
@@ -119,12 +120,12 @@ static void *fn_80460974(void *instance, RwInt32 offset, RwInt32 size) {
     }
     RwEngineInstance->renderFrame = 1;
     WORLDOBJGLOBAL(field_0x8) = 0;
-    lbl_805F1518.numInstances++;
+    worldObjModule.numInstances++;
     return instance;
 }
 
 /* engine plugin destructor */
-static void *fn_80460A88(void *instance, RwInt32 offset, RwInt32 size) {
+static void *WorldObjectClose(void *instance, RwInt32 offset, RwInt32 size) {
     if (WORLDOBJGLOBAL(lightTieFreeList) != NULL) {
         RwFreeListDestroy(WORLDOBJGLOBAL(lightTieFreeList));
         WORLDOBJGLOBAL(lightTieFreeList) = NULL;
@@ -133,12 +134,12 @@ static void *fn_80460A88(void *instance, RwInt32 offset, RwInt32 size) {
         RwFreeListDestroy(WORLDOBJGLOBAL(tieFreeList));
         WORLDOBJGLOBAL(tieFreeList) = NULL;
     }
-    lbl_805F1518.numInstances--;
+    worldObjModule.numInstances--;
     return instance;
 }
 
 /* A camera's begin update: makes its world current and starts a render frame */
-static RwCamera *fn_80460B1C(RwCamera *camera) {
+static RwCamera *WorldCameraBeginUpdate(RwCamera *camera) {
     CameraExt *ext = CAMERAEXT(camera);
 
     RwEngineInstance->curWorld = ext->world;
@@ -147,17 +148,17 @@ static RwCamera *fn_80460B1C(RwCamera *camera) {
 }
 
 /* A camera's end update */
-static RwCamera *fn_80460B68(RwCamera *camera) {
+static RwCamera *WorldCameraEndUpdate(RwCamera *camera) {
     CameraExt *ext = CAMERAEXT(camera);
 
     RwEngineInstance->curWorld = NULL;
     return ext->oldEndUpdate(camera);
 }
 
-static RpWorld *fn_80461658(RpWorld *world, RwCamera *camera);
+static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera);
 
 /* A camera's frame sync: finds the sectors in its view frustum */
-static RwCamera *fn_80460BA4(RwCamera *camera) {
+static RwCamera *WorldCameraSync(RwCamera *camera) {
     CameraExt *ext = CAMERAEXT(camera);
 
     if (ext->oldSync(camera) != NULL) {
@@ -167,7 +168,7 @@ static RwCamera *fn_80460BA4(RwCamera *camera) {
             RwBool (*sortSectors)(void *out, void *inOut, RwInt32 numIn) =
                 RwEngineInstance->stdFunc[rwSTANDARDHINTRENDERF2B];
 
-            fn_80461658(world, camera);
+            WorldSyncCamera(world, camera);
             sortSectors(NULL, NULL, world->renderOrder == rpWORLDRENDERFRONT2BACK);
         }
         return camera;
@@ -176,7 +177,7 @@ static RwCamera *fn_80460BA4(RwCamera *camera) {
 }
 
 /* camera plugin constructor: hooks the camera's updates and sync */
-static void *fn_80460C48(void *object, RwInt32 offset, RwInt32 size) {
+static void *WorldInitCameraExt(void *object, RwInt32 offset, RwInt32 size) {
     RwCamera *camera = object;
     CameraExt *ext = CAMERAEXT(camera);
 
@@ -186,15 +187,16 @@ static void *fn_80460C48(void *object, RwInt32 offset, RwInt32 size) {
     ext->oldBeginUpdate = camera->beginUpdate;
     ext->oldEndUpdate = camera->endUpdate;
     ext->oldSync = camera->sync;
-    camera->sync = (RwObjectHasFrameSyncFunction)fn_80460BA4;
-    camera->beginUpdate = fn_80460B1C;
-    camera->endUpdate = fn_80460B68;
+    camera->sync = (RwObjectHasFrameSyncFunction)WorldCameraSync;
+    camera->beginUpdate = WorldCameraBeginUpdate;
+    camera->endUpdate = WorldCameraEndUpdate;
     ext->world = NULL;
     return object;
 }
 
 /* camera plugin copy: the copy joins the original's world */
-static void *fn_80460CA4(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *WorldCopyCameraExt(void *dstObject, const void *srcObject, RwInt32 offset,
+                                RwInt32 size) {
     CameraExt *ext = CAMERAEXT(dstObject);
     const CameraExt *srcExt = CAMERAEXT(srcObject);
 
@@ -202,13 +204,13 @@ static void *fn_80460CA4(void *dstObject, const void *srcObject, RwInt32 offset,
     ext->space = 0;
     ext->numFrustumSectors = 0;
     if (srcExt->world != NULL) {
-        fn_80462130(srcExt->world, dstObject);
+        RpWorldAddCamera(srcExt->world, dstObject);
     }
     return dstObject;
 }
 
 /* camera plugin destructor: restores the camera's updates and sync */
-static void *fn_80460D00(void *object, RwInt32 offset, RwInt32 size) {
+static void *WorldDeInitCameraExt(void *object, RwInt32 offset, RwInt32 size) {
     RwCamera *camera = object;
     CameraExt *ext = CAMERAEXT(camera);
 
@@ -224,12 +226,12 @@ static void *fn_80460D00(void *object, RwInt32 offset, RwInt32 size) {
     return object;
 }
 
-RwBool fn_80460D80(RpLightTie *tie) {
+RwBool _rpLightTieDestroy(RpLightTie *tie) {
     LIGHTTIEDESTROY(tie);
     return TRUE;
 }
 
-RwBool fn_80460DF0(RpTie *tie) {
+RwBool _rpTieDestroy(RpTie *tie) {
     if (tie->apAtom != NULL && tie->worldSector != NULL) {
         TIEDESTROY(tie);
     }
@@ -237,11 +239,11 @@ RwBool fn_80460DF0(RpTie *tie) {
 }
 
 /* Ties an atomic to each world sector its bounding sphere's box meets */
-static void fn_80460E74(RpWorld *world, RpAtomic *atomic) {
+static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic) {
     RpSector *sectorStack[rpWORLDMAXBSPDEPTH];
     RpSector *sector;
     RwInt32 depth = 0;
-    const RwSphere *sphere = fn_804566D0(atomic);
+    const RwSphere *sphere = RpAtomicGetWorldBoundingSphere(atomic);
     RwV3d inf;
     RwV3d sup;
 
@@ -301,7 +303,7 @@ static inline void AtomicUntie(RpAtomic *atomic) {
 }
 
 /* An atomic's frame sync: reties it to the sectors it meets */
-static RpAtomic *fn_80461030(RpAtomic *atomic) {
+static RpAtomic *WorldAtomicSync(RpAtomic *atomic) {
     AtomicExt *ext = ATOMICEXT(atomic);
 
     if (ext->oldSync(atomic) != NULL) {
@@ -309,7 +311,7 @@ static RpAtomic *fn_80461030(RpAtomic *atomic) {
 
         if (world != NULL) {
             AtomicUntie(atomic);
-            fn_80460E74(world, atomic);
+            WorldAttachAtomicSphere(world, atomic);
         }
         return atomic;
     }
@@ -317,24 +319,25 @@ static RpAtomic *fn_80461030(RpAtomic *atomic) {
 }
 
 /* atomic plugin constructor: hooks the atomic's sync */
-static void *fn_8046112C(void *object, RwInt32 offset, RwInt32 size) {
+static void *WorldInitAtomicExt(void *object, RwInt32 offset, RwInt32 size) {
     RpAtomic *atomic = object;
     AtomicExt *ext = ATOMICEXT(atomic);
 
     ext->world = NULL;
     atomic->renderFrame = RwEngineInstance->renderFrame - 1;
     ext->oldSync = atomic->sync;
-    atomic->sync = (RwObjectHasFrameSyncFunction)fn_80461030;
+    atomic->sync = (RwObjectHasFrameSyncFunction)WorldAtomicSync;
     return object;
 }
 
 /* atomic plugin copy: nothing to copy */
-static void *fn_80461164(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *WorldCopyAtomicExt(void *dstObject, const void *srcObject, RwInt32 offset,
+                                RwInt32 size) {
     return dstObject;
 }
 
 /* atomic plugin destructor: unties the atomic and restores its sync */
-static void *fn_80461168(void *object, RwInt32 offset, RwInt32 size) {
+static void *WorldDeInitAtomicExt(void *object, RwInt32 offset, RwInt32 size) {
     RpAtomic *atomic = object;
     AtomicExt *ext = ATOMICEXT(atomic);
 
@@ -344,7 +347,7 @@ static void *fn_80461168(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* clump plugin constructor */
-static void *fn_80461238(void *object, RwInt32 offset, RwInt32 size) {
+static void *WorldInitClumpExt(void *object, RwInt32 offset, RwInt32 size) {
     ClumpExt *ext = CLUMPEXT(object);
 
     ext->world = NULL;
@@ -353,15 +356,16 @@ static void *fn_80461238(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* clump plugin copy: the copy joins the original's world */
-static void *fn_80461260(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *WorldCopyClumpExt(void *dstObject, const void *srcObject, RwInt32 offset,
+                               RwInt32 size) {
     if (CLUMPEXT(srcObject)->world != NULL) {
-        fn_804622FC(CLUMPEXT(srcObject)->world, dstObject);
+        RpWorldAddClump(CLUMPEXT(srcObject)->world, dstObject);
     }
     return dstObject;
 }
 
 /* clump plugin destructor: nothing to release */
-static void *fn_804612A4(void *object, RwInt32 offset, RwInt32 size) {
+static void *WorldDeInitClumpExt(void *object, RwInt32 offset, RwInt32 size) {
     return object;
 }
 
@@ -379,7 +383,7 @@ static inline void LightUntie(RpLight *light) {
 }
 
 /* A light's frame sync: reties a positioned light to the sectors its sphere's box meets */
-static RpLight *fn_804612A8(RpLight *light) {
+static RpLight *WorldLightSync(RpLight *light) {
     LightExt *ext = LIGHTEXT(light);
 
     if (ext->oldSync(light) != NULL) {
@@ -448,26 +452,27 @@ static RpLight *fn_804612A8(RpLight *light) {
 }
 
 /* light plugin constructor: hooks the light's sync */
-static void *fn_80461548(void *object, RwInt32 offset, RwInt32 size) {
+static void *WorldInitLightExt(void *object, RwInt32 offset, RwInt32 size) {
     RpLight *light = object;
     LightExt *ext = LIGHTEXT(light);
 
     ext->world = NULL;
     ext->oldSync = light->sync;
-    light->sync = (RwObjectHasFrameSyncFunction)fn_804612A8;
+    light->sync = (RwObjectHasFrameSyncFunction)WorldLightSync;
     return object;
 }
 
 /* light plugin copy: the copy joins the original's world */
-static void *fn_80461570(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *WorldCopyLightExt(void *dstObject, const void *srcObject, RwInt32 offset,
+                               RwInt32 size) {
     if (LIGHTEXT(srcObject)->world != NULL) {
-        fn_80462578(LIGHTEXT(srcObject)->world, dstObject);
+        RpWorldAddLight(LIGHTEXT(srcObject)->world, dstObject);
     }
     return dstObject;
 }
 
 /* light plugin destructor: unties the light */
-static void *fn_804615B4(void *object, RwInt32 offset, RwInt32 size) {
+static void *WorldDeInitLightExt(void *object, RwInt32 offset, RwInt32 size) {
     RpLight *light = object;
 
     LightUntie(light);
@@ -496,7 +501,7 @@ static inline RwBool FrustumSectorsAddSpace(CameraExt *ext, RwInt32 amount) {
 
 /* Collects the world sectors in a camera's view frustum, nearer or farther first by the world's
  * render order */
-static RpWorld *fn_80461658(RpWorld *world, RwCamera *camera) {
+static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera) {
     RpSector *sectorStack[rpWORLDMAXBSPDEPTH];
     RpSector *sector;
     RwV3d position;
@@ -583,177 +588,187 @@ static RpWorld *fn_80461658(RpWorld *world, RwCamera *camera) {
 }
 
 /* Clump object callbacks that add an object to a world, or remove it from one */
-static RpAtomic *fn_804619C8(RpAtomic *atomic, void *data) {
-    fn_804621C0(data, atomic);
+static RpAtomic *WorldAddClumpAtomic(RpAtomic *atomic, void *data) {
+    RpWorldAddAtomic(data, atomic);
     return atomic;
 }
 
-static RpAtomic *fn_80461A00(RpAtomic *atomic, void *data) {
+static RpAtomic *WorldRemoveClumpAtomic(RpAtomic *atomic, void *data) {
     AtomicExt *ext = ATOMICEXT(atomic);
 
     if (ext != NULL && data == ext->world) {
-        fn_8046221C(data, atomic);
+        RpWorldRemoveAtomic(data, atomic);
     }
     return atomic;
 }
 
-static RpLight *fn_80461A50(RpLight *light, void *data) {
-    fn_80462578(data, light);
+static RpLight *WorldAddClumpLight(RpLight *light, void *data) {
+    RpWorldAddLight(data, light);
     return light;
 }
 
-static RpLight *fn_80461A88(RpLight *light, void *data) {
+static RpLight *WorldRemoveClumpLight(RpLight *light, void *data) {
     LightExt *ext = LIGHTEXT(light);
 
     if (ext != NULL && data == ext->world) {
-        fn_80462618(data, light);
+        RpWorldRemoveLight(data, light);
     }
     return light;
 }
 
-static RwCamera *fn_80461AD8(RwCamera *camera, void *data) {
-    fn_80462130(data, camera);
+static RwCamera *WorldAddClumpCamera(RwCamera *camera, void *data) {
+    RpWorldAddCamera(data, camera);
     return camera;
 }
 
-static RwCamera *fn_80461B10(RwCamera *camera, void *data) {
+static RwCamera *WorldRemoveClumpCamera(RwCamera *camera, void *data) {
     CameraExt *ext = CAMERAEXT(camera);
 
     if (ext != NULL && data == ext->world) {
-        fn_80462184(data, camera);
+        RpWorldRemoveCamera(data, camera);
     }
     return camera;
 }
 
 /* binary mesh stream plugin of geometries */
-static RwStream *fn_80461B60(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                             RwInt32 size) {
+static RwStream *writeGeometryMesh(RwStream *stream, RwInt32 length, const void *object,
+                                   RwInt32 offset, RwInt32 size) {
     const RpGeometry *geometry = object;
 
-    return fn_8045C56C(geometry->mesh, geometry, stream, &geometry->matList);
+    return _rpMeshWrite(geometry->mesh, geometry, stream, &geometry->matList);
 }
 
-static RwStream *fn_80461B94(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                             RwInt32 size) {
+static RwStream *readGeometryMesh(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                                  RwInt32 size) {
     RpGeometry *geometry = object;
 
-    geometry->mesh = fn_8045C770(stream, geometry, &geometry->matList);
+    geometry->mesh = _rpMeshRead(stream, geometry, &geometry->matList);
     if (geometry->mesh != NULL) {
         return stream;
     }
     return NULL;
 }
 
-static RwInt32 fn_80461BF0(const void *object, RwInt32 offset, RwInt32 size) {
+static RwInt32 sizeGeometryMesh(const void *object, RwInt32 offset, RwInt32 size) {
     const RpGeometry *geometry = object;
 
-    return fn_8045C9C8(geometry->mesh, geometry);
+    return _rpMeshSize(geometry->mesh, geometry);
 }
 
 /* native data stream plugin of geometries */
-static RwStream *fn_80461C18(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                             RwInt32 size) {
-    return fn_80465138(stream, object);
+static RwStream *writeGeometryNative(RwStream *stream, RwInt32 length, const void *object,
+                                     RwInt32 offset, RwInt32 size) {
+    return _rpGeometryNativeWrite(stream, object);
 }
 
-static RwStream *fn_80461C3C(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                             RwInt32 size) {
-    if (fn_80465180(stream, object) != NULL) {
+static RwStream *readGeometryNative(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                                    RwInt32 size) {
+    if (_rpGeometryNativeRead(stream, object) != NULL) {
         return stream;
     }
     return NULL;
 }
 
-static RwInt32 fn_80461C80(const void *object, RwInt32 offset, RwInt32 size) {
-    return fn_8046510C(object);
+static RwInt32 sizeGeometryNative(const void *object, RwInt32 offset, RwInt32 size) {
+    return _rpGeometryNativeSize(object);
 }
 
 /* native data stream plugin of world sectors */
-static RwStream *fn_80461CA0(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                             RwInt32 size) {
-    return fn_80465200(stream, object);
+static RwStream *writeWorldSectorNative(RwStream *stream, RwInt32 length, const void *object,
+                                        RwInt32 offset, RwInt32 size) {
+    return _rpWorldSectorNativeWrite(stream, object);
 }
 
-static RwStream *fn_80461CC4(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                             RwInt32 size) {
-    if (fn_80465260(stream, object) != NULL) {
+static RwStream *readWorldSectorNative(RwStream *stream, RwInt32 length, void *object,
+                                       RwInt32 offset, RwInt32 size) {
+    if (_rpWorldSectorNativeRead(stream, object) != NULL) {
         return stream;
     }
     return NULL;
 }
 
-static RwInt32 fn_80461D08(const void *object, RwInt32 offset, RwInt32 size) {
-    return fn_804651AC(object);
+static RwInt32 sizeWorldSectorNative(const void *object, RwInt32 offset, RwInt32 size) {
+    return _rpWorldSectorNativeSize(object);
 }
 
 /* binary mesh stream plugin of world sectors */
-static RwStream *fn_80461D28(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                             RwInt32 size) {
+static RwStream *writeSectorMesh(RwStream *stream, RwInt32 length, const void *object,
+                                 RwInt32 offset, RwInt32 size) {
     const RpWorldSector *sector = object;
-    RpWorld *world = fn_8045FEA0(sector);
+    RpWorld *world = RpWorldSectorGetWorld(sector);
 
-    return fn_8045C56C(sector->mesh, world, stream, &world->matList);
+    return _rpMeshWrite(sector->mesh, world, stream, &world->matList);
 }
 
-static RwStream *fn_80461D7C(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                             RwInt32 size) {
+static RwStream *readSectorMesh(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                                RwInt32 size) {
     RpWorldSector *sector = object;
-    RpWorld *world = fn_8045FEA0(sector);
+    RpWorld *world = RpWorldSectorGetWorld(sector);
 
-    sector->mesh = fn_8045C770(stream, world, &world->matList);
+    sector->mesh = _rpMeshRead(stream, world, &world->matList);
     if (sector->mesh != NULL) {
         return stream;
     }
     return NULL;
 }
 
-static RwInt32 fn_80461DE8(const void *object, RwInt32 offset, RwInt32 size) {
+static RwInt32 sizeSectorMesh(const void *object, RwInt32 offset, RwInt32 size) {
     const RpWorldSector *sector = object;
 
-    return fn_8045C9C8(sector->mesh, fn_8045FEA0(sector));
+    return _rpMeshSize(sector->mesh, RpWorldSectorGetWorld(sector));
 }
 
 /* Attaches the world object plugins to the engine and objects: TRUE on success */
-RwBool fn_80461E20(void) {
+RwBool _rpWorldObjRegisterExtensions(void) {
     RwInt32 result = RwEngineRegisterPlugin(sizeof(WorldObjGlobals), rwID_WORLDOBJMODULE,
-                                            fn_80460974, fn_80460A88);
+                                            WorldObjectOpen, WorldObjectClose);
 
-    lbl_805F1508 = RwCameraRegisterPlugin(sizeof(CameraExt), rwID_WORLDOBJMODULE, fn_80460C48,
-                                          fn_80460D00, fn_80460CA4);
-    result |= lbl_805F1508;
-    lbl_805F150C =
-        fn_80458B6C(sizeof(AtomicExt), rwID_WORLDOBJMODULE, fn_8046112C, fn_80461168, fn_80461164);
-    result |= lbl_805F150C;
-    lbl_805F1510 =
-        fn_80458BAC(sizeof(ClumpExt), rwID_WORLDOBJMODULE, fn_80461238, fn_804612A4, fn_80461260);
-    result |= lbl_805F1510;
-    lbl_805F1514 =
-        fn_8045AAA0(sizeof(LightExt), rwID_WORLDOBJMODULE, fn_80461548, fn_804615B4, fn_80461570);
-    result |= lbl_805F1514;
-    result |= fn_8045994C(0, rwID_BINMESHPLUGIN, NULL, NULL, NULL);
-    result |= fn_8045F2F8(0, rwID_BINMESHPLUGIN, NULL, NULL, NULL);
-    result |= fn_8045998C(rwID_BINMESHPLUGIN, fn_80461B94, fn_80461B60, fn_80461BF0);
-    result |= fn_8045F338(rwID_BINMESHPLUGIN, fn_80461D7C, fn_80461D28, fn_80461DE8);
-    result |= fn_8045994C(0, rwID_NATIVEDATAPLUGIN, NULL, NULL, NULL);
-    result |= fn_8045F2F8(0, rwID_NATIVEDATAPLUGIN, NULL, NULL, NULL);
-    result |= fn_8045998C(rwID_NATIVEDATAPLUGIN, fn_80461C3C, fn_80461C18, fn_80461C80);
-    result |= fn_8045F338(rwID_NATIVEDATAPLUGIN, fn_80461CC4, fn_80461CA0, fn_80461D08);
-    result |= fn_80458B6C(0, rwID_RIGHTTORENDER, NULL, NULL, NULL);
-    result |= fn_80458BEC(rwID_RIGHTTORENDER, fn_80455D4C, fn_80455DC8, fn_80455E44);
-    result |= fn_80460790(0, rwID_RIGHTTORENDER, NULL, NULL, NULL);
-    result |= fn_804607D0(rwID_RIGHTTORENDER, fn_80454AA4, fn_80454B20, fn_80454B9C);
-    result |= fn_8045F2F8(0, rwID_RIGHTTORENDER, NULL, NULL, NULL);
-    result |= fn_8045F338(rwID_RIGHTTORENDER, fn_80454BC4, fn_80454C40, fn_80454CBC);
-    result |= fn_8045B2CC(0, rwID_RIGHTTORENDER, NULL, NULL, NULL);
-    result |= fn_8045B30C(rwID_RIGHTTORENDER, fn_8045AF28, fn_8045AFA4, fn_8045B020);
+    cameraExtOffset =
+        RwCameraRegisterPlugin(sizeof(CameraExt), rwID_WORLDOBJMODULE, WorldInitCameraExt,
+                               WorldDeInitCameraExt, WorldCopyCameraExt);
+    result |= cameraExtOffset;
+    atomicExtOffset =
+        RpAtomicRegisterPlugin(sizeof(AtomicExt), rwID_WORLDOBJMODULE, WorldInitAtomicExt,
+                               WorldDeInitAtomicExt, WorldCopyAtomicExt);
+    result |= atomicExtOffset;
+    clumpExtOffset = RpClumpRegisterPlugin(sizeof(ClumpExt), rwID_WORLDOBJMODULE, WorldInitClumpExt,
+                                           WorldDeInitClumpExt, WorldCopyClumpExt);
+    result |= clumpExtOffset;
+    lightExtOffset = RpLightRegisterPlugin(sizeof(LightExt), rwID_WORLDOBJMODULE, WorldInitLightExt,
+                                           WorldDeInitLightExt, WorldCopyLightExt);
+    result |= lightExtOffset;
+    result |= RpGeometryRegisterPlugin(0, rwID_BINMESHPLUGIN, NULL, NULL, NULL);
+    result |= RpWorldSectorRegisterPlugin(0, rwID_BINMESHPLUGIN, NULL, NULL, NULL);
+    result |= RpGeometryRegisterPluginStream(rwID_BINMESHPLUGIN, readGeometryMesh,
+                                             writeGeometryMesh, sizeGeometryMesh);
+    result |= RpWorldSectorRegisterPluginStream(rwID_BINMESHPLUGIN, readSectorMesh, writeSectorMesh,
+                                                sizeSectorMesh);
+    result |= RpGeometryRegisterPlugin(0, rwID_NATIVEDATAPLUGIN, NULL, NULL, NULL);
+    result |= RpWorldSectorRegisterPlugin(0, rwID_NATIVEDATAPLUGIN, NULL, NULL, NULL);
+    result |= RpGeometryRegisterPluginStream(rwID_NATIVEDATAPLUGIN, readGeometryNative,
+                                             writeGeometryNative, sizeGeometryNative);
+    result |= RpWorldSectorRegisterPluginStream(rwID_NATIVEDATAPLUGIN, readWorldSectorNative,
+                                                writeWorldSectorNative, sizeWorldSectorNative);
+    result |= RpAtomicRegisterPlugin(0, rwID_RIGHTTORENDER, NULL, NULL, NULL);
+    result |= RpAtomicRegisterPluginStream(rwID_RIGHTTORENDER, _rpReadAtomicRights,
+                                           _rpWriteAtomicRights, _rpSizeAtomicRights);
+    result |= RpWorldRegisterPlugin(0, rwID_RIGHTTORENDER, NULL, NULL, NULL);
+    result |= RpWorldRegisterPluginStream(rwID_RIGHTTORENDER, _rpReadWorldRights,
+                                          _rpWriteWorldRights, _rpSizeWorldRights);
+    result |= RpWorldSectorRegisterPlugin(0, rwID_RIGHTTORENDER, NULL, NULL, NULL);
+    result |= RpWorldSectorRegisterPluginStream(rwID_RIGHTTORENDER, _rpReadSectRights,
+                                                _rpWriteSectRights, _rpSizeSectRights);
+    result |= RpMaterialRegisterPlugin(0, rwID_RIGHTTORENDER, NULL, NULL, NULL);
+    result |= RpMaterialRegisterPluginStream(rwID_RIGHTTORENDER, _rpReadMaterialRights,
+                                             _rpWriteMaterialRights, _rpSizeMaterialRights);
     if (result < 0) {
         return FALSE;
     }
-    return fn_80462884() != FALSE;
+    return _rpWorldPipeAttach() != FALSE;
 }
 
 /* Adds a camera to a world */
-RpWorld *fn_80462130(RpWorld *world, RwCamera *camera) {
+RpWorld *RpWorldAddCamera(RpWorld *world, RwCamera *camera) {
     RwFrame *frame = camera->object.parent;
     CameraExt *ext = CAMERAEXT(camera);
 
@@ -765,7 +780,7 @@ RpWorld *fn_80462130(RpWorld *world, RwCamera *camera) {
 }
 
 /* Removes a camera from its world */
-RpWorld *fn_80462184(RpWorld *world, RwCamera *camera) {
+RpWorld *RpWorldRemoveCamera(RpWorld *world, RwCamera *camera) {
     CameraExt *ext = CAMERAEXT(camera);
 
     if (ext->world != NULL) {
@@ -777,12 +792,12 @@ RpWorld *fn_80462184(RpWorld *world, RwCamera *camera) {
 }
 
 /* The world a camera is in */
-RpWorld *fn_804621B0(const RwCamera *camera) {
+RpWorld *RwCameraGetWorld(const RwCamera *camera) {
     return CAMERAEXT(camera)->world;
 }
 
 /* Adds an atomic to a world */
-RpWorld *fn_804621C0(RpWorld *world, RpAtomic *atomic) {
+RpWorld *RpWorldAddAtomic(RpWorld *world, RpAtomic *atomic) {
     RwFrame *frame = atomic->object.parent;
     AtomicExt *ext = ATOMICEXT(atomic);
 
@@ -794,7 +809,7 @@ RpWorld *fn_804621C0(RpWorld *world, RpAtomic *atomic) {
 }
 
 /* Removes an atomic from its world */
-RpWorld *fn_8046221C(RpWorld *world, RpAtomic *atomic) {
+RpWorld *RpWorldRemoveAtomic(RpWorld *world, RpAtomic *atomic) {
     AtomicExt *ext = ATOMICEXT(atomic);
 
     if (atomic->repEntry != NULL) {
@@ -806,21 +821,21 @@ RpWorld *fn_8046221C(RpWorld *world, RpAtomic *atomic) {
 }
 
 /* The world an atomic is in */
-RpWorld *fn_804622F0(RpAtomic *atomic) {
+RpWorld *RpAtomicGetWorld(RpAtomic *atomic) {
     return ATOMICEXT(atomic)->world;
 }
 
 /* Adds a clump and its atomics, lights and cameras to a world */
-RpWorld *fn_804622FC(RpWorld *world, RpClump *clump) {
+RpWorld *RpWorldAddClump(RpWorld *world, RpClump *clump) {
     ClumpExt *ext = CLUMPEXT(clump);
     RwFrame *frame = clump->object.parent;
 
     rwLinkListAddLLLink(&world->clumpList, &clump->inWorldLink);
     world->numClumpsInWorld++;
     ext->world = world;
-    fn_80456C54(clump, fn_804619C8, world);
-    fn_80456D54(clump, fn_80461A50, world);
-    fn_80456CD0(clump, fn_80461AD8, world);
+    RpClumpForAllAtomics(clump, WorldAddClumpAtomic, world);
+    RpClumpForAllLights(clump, WorldAddClumpLight, world);
+    RpClumpForAllCameras(clump, WorldAddClumpCamera, world);
     if (frame != NULL) {
         RwMatrixOptimize(&frame->modelling, NULL);
         RwFrameUpdateObjects(frame);
@@ -830,7 +845,7 @@ RpWorld *fn_804622FC(RpWorld *world, RpClump *clump) {
 }
 
 /* Removes a clump and its atomics, lights and cameras from its world */
-RpWorld *fn_804623EC(RpWorld *world, RpClump *clump) {
+RpWorld *RpWorldRemoveClump(RpWorld *world, RpClump *clump) {
     ClumpExt *ext = CLUMPEXT(clump);
 
     if (ext->world != NULL) {
@@ -839,9 +854,9 @@ RpWorld *fn_804623EC(RpWorld *world, RpClump *clump) {
             ext->world->currentClumpLink = clump->inWorldLink.next;
         }
         rwLinkListRemoveLLLink(&clump->inWorldLink);
-        fn_80456C54(clump, fn_80461A00, world);
-        fn_80456D54(clump, fn_80461A88, world);
-        fn_80456CD0(clump, fn_80461B10, world);
+        RpClumpForAllAtomics(clump, WorldRemoveClumpAtomic, world);
+        RpClumpForAllLights(clump, WorldRemoveClumpLight, world);
+        RpClumpForAllCameras(clump, WorldRemoveClumpCamera, world);
         ext->world = NULL;
         return world;
     }
@@ -850,7 +865,8 @@ RpWorld *fn_804623EC(RpWorld *world, RpClump *clump) {
 }
 
 /* Calls back for each world sector in a camera's view frustum until the callback returns NULL */
-RwCamera *fn_804624E8(RwCamera *camera, RpWorldSectorCallBack callBack, void *data) {
+RwCamera *RwCameraForAllSectorsInFrustum(RwCamera *camera, RpWorldSectorCallBack callBack,
+                                         void *data) {
     CameraExt *ext = CAMERAEXT(camera);
     RpWorldSector **sectors = ext->frustumSectors;
     RwInt32 numSectors = ext->numFrustumSectors;
@@ -866,12 +882,12 @@ RwCamera *fn_804624E8(RwCamera *camera, RpWorldSectorCallBack callBack, void *da
 }
 
 /* The world a clump is in */
-RpWorld *fn_8046256C(const RpClump *clump) {
+RpWorld *RpClumpGetWorld(const RpClump *clump) {
     return CLUMPEXT(clump)->world;
 }
 
 /* Adds a light to a world: directional lights to one list, positioned ones to the other */
-RpWorld *fn_80462578(RpWorld *world, RpLight *light) {
+RpWorld *RpWorldAddLight(RpWorld *world, RpLight *light) {
     LIGHTEXT(light)->world = world;
     if (light->object.subType < rpLIGHTPOSITIONINGSTART) {
         rwLinkListAddLLLink(&world->directionalLightList, &light->inWorld);
@@ -885,7 +901,7 @@ RpWorld *fn_80462578(RpWorld *world, RpLight *light) {
 }
 
 /* Removes a light from its world */
-RpWorld *fn_80462618(RpWorld *world, RpLight *light) {
+RpWorld *RpWorldRemoveLight(RpWorld *world, RpLight *light) {
     LIGHTEXT(light)->world = NULL;
     LightUntie(light);
     rwLinkListRemoveLLLink(&light->inWorld);
@@ -893,6 +909,6 @@ RpWorld *fn_80462618(RpWorld *world, RpLight *light) {
 }
 
 /* The world a light is in */
-RpWorld *fn_804626EC(const RpLight *light) {
+RpWorld *RpLightGetWorld(const RpLight *light) {
     return LIGHTEXT(light)->world;
 }

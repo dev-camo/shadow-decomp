@@ -63,7 +63,7 @@ CHECK_SIZEOF(MeshOpFreeLists, 0x8);
 
 typedef RpMeshHeader *(*RpTriStripMeshCallBack)(RpBuildMesh *buildMesh, void *data);
 
-RpMeshHeader *fn_8045EF3C(RpBuildMesh *buildMesh, void *data);
+RpMeshHeader *RpBuildMeshGenerateDefaultTriStrip(RpBuildMesh *buildMesh, void *data);
 
 /* The file's static variables */
 typedef struct RpMeshopStatic {
@@ -73,10 +73,10 @@ typedef struct RpMeshopStatic {
 } RpMeshopStatic;
 CHECK_SIZEOF(RpMeshopStatic, 0x18);
 
-static RpMeshopStatic lbl_8056D868 = {{0, 0, 0, 0, 0}, fn_8045EF3C, NULL};
+static RpMeshopStatic MeshopStatic = {{0, 0, 0, 0, 0}, RpBuildMeshGenerateDefaultTriStrip, NULL};
 
 /* The sort order bit of transparent triangles: they sort after the opaque ones */
-static const RwUInt32 lbl_805FB170 = 16;
+static const RwUInt32 transBIT = 16;
 
 /* Whether a raster's pixel format has alpha */
 #define RASTERHASALPHA(raster)                                                                     \
@@ -85,7 +85,7 @@ static const RwUInt32 lbl_805FB170 = 16;
      (RwRasterGetFormat(raster) & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT8888)
 
 /* qsort comparison of two build mesh triangle pointers: by material, transparency last */
-static int fn_8045CA38(const void *pA, const void *pB) {
+static int SortPolygons(const void *pA, const void *pB) {
     const RpBuildMeshTriangle *const *mtpA = pA;
     const RpBuildMeshTriangle *const *mtpB = pB;
     RpMaterial *materialA = (*mtpA)->material;
@@ -105,11 +105,11 @@ static int fn_8045CA38(const void *pA, const void *pB) {
         if (textureA != NULL) {
             rasterA = textureA->raster;
             if (RASTERHASALPHA(rasterA)) {
-                orderA |= lbl_805FB170;
+                orderA |= transBIT;
             }
         }
         if (materialA->color.alpha != 0xFF) {
-            orderA |= lbl_805FB170;
+            orderA |= transBIT;
         }
     }
     if (materialB != NULL) {
@@ -117,11 +117,11 @@ static int fn_8045CA38(const void *pA, const void *pB) {
         if (textureB != NULL) {
             rasterB = textureB->raster;
             if (RASTERHASALPHA(rasterB)) {
-                orderB |= lbl_805FB170;
+                orderB |= transBIT;
             }
         }
         if (materialB->color.alpha != 0xFF) {
-            orderB |= lbl_805FB170;
+            orderB |= transBIT;
         }
     }
 
@@ -141,8 +141,8 @@ static int fn_8045CA38(const void *pA, const void *pB) {
 #define VERTEXUSE(used, vertex) ((used)[(vertex) >> 5] |= 1 << ((vertex) & 0x1F))
 
 /* Reorders a triangle list mesh in passes, each taking only triangles whose vertices no earlier
- * triangle of the pass uses (inferred) */
-static RpMesh *fn_8045CBD4(RpMesh *mesh, RpMeshHeader *meshHeader, void *data) {
+ * triangle of the pass uses */
+static RpMesh *SortPolygonsInTriListMesh(RpMesh *mesh, RpMeshHeader *meshHeader, void *data) {
     RwUInt32 *vertexTagBuffer;
     RwUInt32 maxVertex = 0; /* the OR of all indices: an upper bound of the highest one */
     RwUInt32 i;
@@ -198,9 +198,9 @@ static RpMesh *fn_8045CBD4(RpMesh *mesh, RpMeshHeader *meshHeader, void *data) {
 }
 
 /* Finds the edge that another triangle added from v2 to v1, or adds the one from v1 to v2 for the
- * triangle tri. The compiler expanded this function in fn_8045CED8. A debug build of another
- * GameCube game with this version of the library has it as a function of its own, with this name
- * and these parameters. */
+ * triangle tri. The compiler expanded this function in TriStripBinEntryArrayCreate. A debug build
+ * of another GameCube game with this version of the library has it as a function of its own, with
+ * this name and these parameters. */
 static inline Edge *TriStripAddEdge(RwFreeList *edgeFreeList, Edge **edgelist, RxVertexIndex v1,
                                     RxVertexIndex v2, RwUInt32 tri, TriBinEntry **binEntryArray) {
     Edge *temp = *edgelist;
@@ -225,10 +225,10 @@ static inline Edge *TriStripAddEdge(RwFreeList *edgeFreeList, Edge **edgelist, R
     return newEdge;
 }
 
-/* Frees the bin entries of fn_8045CED8 and their edges; the result is always NULL. The compiler
- * expanded this function in fn_8045D898. The North American Xbox release has it as a function of
- * its own (0x002D4EF0). A debug build of another GameCube game with this version of the library has
- * it as a function of its own, too, with this name and these parameters. */
+/* Frees the bin entries of TriStripBinEntryArrayCreate and their edges; the result is always NULL.
+ * The compiler expanded this function in TriStripStripTris. The North American Xbox release has it
+ * as a function of its own (0x002D4EF0). A debug build of another GameCube game with this version
+ * of the library has it as a function of its own, too, with this name and these parameters. */
 static inline TriBinEntry **TriStripBinEntryArrayDestroy(RwUInt32 numTris,
                                                          MeshOpFreeLists *meshOpFreeLists,
                                                          Edge *edge, TriBinEntry **binEntryArray) {
@@ -253,8 +253,8 @@ static inline TriBinEntry **TriStripBinEntryArrayDestroy(RwUInt32 numTris,
 }
 
 /* Creates the bin entries of numTris triangles and the edges between them */
-static TriBinEntry **fn_8045CED8(RwUInt32 numTris, MeshOpFreeLists *meshOpFreeLists,
-                                 Edge **edgelist, RpBuildMeshTriangle *triList) {
+static TriBinEntry **TriStripBinEntryArrayCreate(RwUInt32 numTris, MeshOpFreeLists *meshOpFreeLists,
+                                                 Edge **edgelist, RpBuildMeshTriangle *triList) {
     TriBinEntry **binEntryArray;
     RwUInt32 i;
 
@@ -290,8 +290,8 @@ static TriBinEntry **fn_8045CED8(RwUInt32 numTris, MeshOpFreeLists *meshOpFreeLi
     (((edge)->v1 == (a) && (edge)->v2 == (b)) || ((edge)->v1 == (b) && (edge)->v2 == (a)))
 
 /* The edge of a triangle that joins two vertices, or NULL. The compiler expanded this function in
- * fn_8045D3A8. A debug build of another GameCube game with this version of the library has it as a
- * function of its own, with this name and these parameters. */
+ * TriStripFollow. A debug build of another GameCube game with this version of the library has it as
+ * a function of its own, with this name and these parameters. */
 static inline Edge *TriStripGetTriEdge(TriBinEntry *binEntry, RxVertexIndex v1, RxVertexIndex v2) {
     if (TRISTRIPEDGEJOINS(binEntry->edge[0], v1, v2)) {
         return binEntry->edge[0];
@@ -337,7 +337,8 @@ static inline Edge *TriStripGetTriEdge(TriBinEntry *binEntry, RxVertexIndex v1, 
 /* Marks a triangle as stripped. A testing attempt only sets used2; a committing one sets used,
  * takes the triangle out of its list and moves each neighbour still free to the list with one
  * neighbour fewer. */
-static void fn_8045D20C(TriBinEntry *tri, TriBinList *binListArray, RwInt32 currentAttempt) {
+static void TriStripMarkTriUsed(TriBinEntry *tri, TriBinList *binListArray,
+                                RwInt32 currentAttempt) {
     RwUInt8 i;
     TriBinEntry *newTri;
 
@@ -372,8 +373,8 @@ static void fn_8045D20C(TriBinEntry *tri, TriBinList *binListArray, RwInt32 curr
      ((edge)->tri2 != NULL && !(edge)->tri2->used2))
 
 /* Extends a strip across nextEdge: the number of triangles it adds */
-static RwUInt32 fn_8045D3A8(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binListArray,
-                            RpBuildMeshTriangle *triList, RwInt32 currentAttempt) {
+static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binListArray,
+                               RpBuildMeshTriangle *triList, RwInt32 currentAttempt) {
     RwUInt32 addedTris = 0;
     Edge *prevEdge;
     Edge *otherEdge = NULL;
@@ -407,7 +408,7 @@ static RwUInt32 fn_8045D3A8(TriStripListEntry *strip, Edge *nextEdge, TriBinList
             return addedTris;
         }
         addedTris++;
-        fn_8045D20C(bestTri, binListArray, currentAttempt);
+        TriStripMarkTriUsed(bestTri, binListArray, currentAttempt);
 
         if (nextEdge == bestTri->edge[0]) {
             nextEdgeIndex = 0;
@@ -475,8 +476,8 @@ static RwUInt32 fn_8045D3A8(TriStripListEntry *strip, Edge *nextEdge, TriBinList
 /* Builds the strips of numTris triangles. With preprocess, each starting triangle is stripped on
  * trial from all three edges and then from the best of them; otherwise from the most promising edge
  * at once. */
-static RwBool fn_8045D898(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
-                          RwBool preprocess) {
+static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris,
+                                TriStripList *stripList, RwBool preprocess) {
     Edge *edgelist = NULL;
     TriStripListEntry *newStrip;
     TriStripListEntry *buildStrip;
@@ -505,7 +506,7 @@ static RwBool fn_8045D898(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStr
     binListArray[3].head = NULL;
     meshOpFreeLists.binEntryFreeList = NULL;
     meshOpFreeLists.edgeFreeList = NULL;
-    binEntryArray = fn_8045CED8(numTris, &meshOpFreeLists, &edgelist, triList);
+    binEntryArray = TriStripBinEntryArrayCreate(numTris, &meshOpFreeLists, &edgelist, triList);
     for (i = 0; i < numTris; i++) {
         TRISTRIPLINK(binListArray, binEntryArray[i]);
     }
@@ -624,10 +625,10 @@ static RwBool fn_8045D898(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStr
                 buildStrip->strip[1] = source->vertIndex[(offset + 1) % 3];
                 buildStrip->strip[2] = source->vertIndex[(offset + 2) % 3];
                 buildStrip->stripLen = 3;
-                fn_8045D20C(binListArray[j].head, binListArray, currentAttempt);
+                TriStripMarkTriUsed(binListArray[j].head, binListArray, currentAttempt);
                 trisUsed++;
                 trisUsed +=
-                    fn_8045D3A8(buildStrip, nextEdge, binListArray, triList, currentAttempt);
+                    TriStripFollow(buildStrip, nextEdge, binListArray, triList, currentAttempt);
 
                 if (currentAttempt < rpTRISTRIPCOMMIT) {
                     testResult = TRISTRIPNUMUNTESTED(firstEdge) > 0;
@@ -639,8 +640,8 @@ static RwBool fn_8045D898(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStr
                     revBuildStrip->strip[0] = buildStrip->strip[1];
                     revBuildStrip->strip[1] = buildStrip->strip[0];
                     revBuildStrip->stripLen = 2;
-                    trisUsed += fn_8045D3A8(revBuildStrip, firstEdge, binListArray, triList,
-                                            currentAttempt);
+                    trisUsed += TriStripFollow(revBuildStrip, firstEdge, binListArray, triList,
+                                               currentAttempt);
                     if (revBuildStrip->stripLen % 2) {
                         revBuildStrip->strip[revBuildStrip->stripLen] =
                             revBuildStrip->strip[revBuildStrip->stripLen - 2];
@@ -707,7 +708,7 @@ static RwBool fn_8045D898(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStr
 
 /* Joins a list of strips into one, linking each to the next with repeated vertices. With
  * maintainWinding, a join keeps the winding of the strip it adds. */
-static RwBool fn_8045E51C(TriStripList *stripList, RwBool maintainWinding) {
+static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding) {
     RwUInt32 i;
     RwUInt32 j;
     TriStripListEntry *newStrip;
@@ -817,7 +818,8 @@ static RwBool fn_8045E51C(TriStripList *stripList, RwBool maintainWinding) {
 }
 
 /* Builds triangle strips from a build mesh: one mesh per material, joined into a strip each */
-static RpMeshHeader *fn_8045E904(RpBuildMesh *mesh, RwBool preprocess, RwBool maintainWinding) {
+static RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess,
+                                          RwBool maintainWinding) {
     RpMeshHeader *result;
     RpBuildMeshTriangle **triPointers;
     RpMesh *meshEl;
@@ -846,7 +848,7 @@ static RpMeshHeader *fn_8045E904(RpBuildMesh *mesh, RwBool preprocess, RwBool ma
     for (i = 0; i < mesh->numTriangles; i++) {
         triPointers[i] = &mesh->meshTriangles[i];
     }
-    qsort(triPointers, mesh->numTriangles, sizeof(RpBuildMeshTriangle *), fn_8045CA38);
+    qsort(triPointers, mesh->numTriangles, sizeof(RpBuildMeshTriangle *), SortPolygons);
 
     /* Count the materials: the sorted triangles group into one run per material */
     numMats = 1;
@@ -894,8 +896,8 @@ static RpMeshHeader *fn_8045E904(RpBuildMesh *mesh, RwBool preprocess, RwBool ma
             triList[j] = *tempTriPtr[0];
             tempTriPtr++;
         }
-        fn_8045D898(triList, outMeshInfo[i].numIndices, &stripList, preprocess);
-        fn_8045E51C(&stripList, maintainWinding);
+        TriStripStripTris(triList, outMeshInfo[i].numIndices, &stripList, preprocess);
+        TriStripJoin(&stripList, maintainWinding);
 
         stripPtr = stripList.head;
         while (stripPtr != NULL) {
@@ -930,7 +932,7 @@ static RpMeshHeader *fn_8045E904(RpBuildMesh *mesh, RwBool preprocess, RwBool ma
         meshSize += sizeof(RpMesh) + indexSize;
         totalIndices += outMeshes[i]->numIndices;
     }
-    result = fn_8045BF30(meshSize);
+    result = _rpMeshHeaderCreate(meshSize);
     result->flags = rpMESHHEADERTRISTRIP;
     result->numMeshes = numOutMeshes;
     result->serialNum = RPMESHGLOBAL(nextSerialNum);
@@ -958,12 +960,12 @@ static RpMeshHeader *fn_8045E904(RpBuildMesh *mesh, RwBool preprocess, RwBool ma
 }
 
 /* The default triangle strip generator */
-RpMeshHeader *fn_8045EF3C(RpBuildMesh *buildMesh, void *data) {
-    return fn_8045E904(buildMesh, FALSE, TRUE);
+RpMeshHeader *RpBuildMeshGenerateDefaultTriStrip(RpBuildMesh *buildMesh, void *data) {
+    return TriStripMeshGenerate(buildMesh, FALSE, TRUE);
 }
 
 /* Builds triangle lists from a build mesh: one mesh per material */
-RpMeshHeader *fn_8045EF64(RpBuildMesh *buildMesh, void *data) {
+RpMeshHeader *_rpTriListMeshGenerate(RpBuildMesh *buildMesh, void *data) {
     RpBuildMeshTriangle **triPointers;
     RpMeshHeader *result;
     RwUInt32 i;
@@ -979,7 +981,7 @@ RpMeshHeader *fn_8045EF64(RpBuildMesh *buildMesh, void *data) {
         for (i = 0; i < buildMesh->numTriangles; i++) {
             triPointers[i] = &buildMesh->meshTriangles[i];
         }
-        qsort(triPointers, buildMesh->numTriangles, sizeof(RpBuildMeshTriangle *), fn_8045CA38);
+        qsort(triPointers, buildMesh->numTriangles, sizeof(RpBuildMeshTriangle *), SortPolygons);
 
         numMats = 1;
         if (buildMesh->numTriangles >= 2) {
@@ -994,7 +996,7 @@ RpMeshHeader *fn_8045EF64(RpBuildMesh *buildMesh, void *data) {
 
         meshSize = sizeof(RpMeshHeader) + numMats * sizeof(RpMesh) +
                    buildMesh->numTriangles * (3 * sizeof(RxVertexIndex));
-        result = fn_8045BF30(meshSize);
+        result = _rpMeshHeaderCreate(meshSize);
         if (result == NULL) {
             RwFree(triPointers);
             RPWORLDERROR((E_RW_NOMEM, meshSize));
@@ -1029,7 +1031,7 @@ RpMeshHeader *fn_8045EF64(RpBuildMesh *buildMesh, void *data) {
             meshEl->numIndices += 3;
         } while (i < buildMesh->numTriangles);
 
-        fn_8045C4E4(result, fn_8045CBD4, NULL);
+        _rpMeshHeaderForAllMeshes(result, SortPolygonsInTriListMesh, NULL);
         RwFree(triPointers);
         return result;
     }
@@ -1039,26 +1041,26 @@ RpMeshHeader *fn_8045EF64(RpBuildMesh *buildMesh, void *data) {
 
 /* The mesh header of a build mesh, as triangle strips or a triangle list; it destroys the build
  * mesh */
-RpMeshHeader *fn_8045F1FC(RpBuildMesh *mesh, RwUInt32 flags) {
+RpMeshHeader *_rpMeshOptimise(RpBuildMesh *mesh, RwUInt32 flags) {
     RpTriStripMeshCallBack func;
     void *data;
     RpMeshHeader *newMesh;
 
     if (mesh != NULL) {
         if (mesh->numTriangles == 0) {
-            fn_8045C26C(mesh);
-            return &lbl_8056D868.nullMeshHeader;
+            _rpBuildMeshDestroy(mesh);
+            return &MeshopStatic.nullMeshHeader;
         }
         if (flags & rpGEOMETRYTRISTRIP) {
-            func = lbl_8056D868.meshTristripMethod;
-            data = lbl_8056D868.data;
+            func = MeshopStatic.meshTristripMethod;
+            data = MeshopStatic.data;
         } else {
-            func = fn_8045EF64;
+            func = _rpTriListMeshGenerate;
             data = NULL;
         }
         newMesh = func(mesh, data);
         if (newMesh != NULL) {
-            fn_8045C26C(mesh);
+            _rpBuildMeshDestroy(mesh);
             return newMesh;
         }
     }

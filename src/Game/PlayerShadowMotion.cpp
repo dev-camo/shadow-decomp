@@ -416,14 +416,14 @@ void ShadowMotion::fn_800B4754() {
 }
 
 /* Failure paths (from the code; what the data guarantees is unresolved). The clone's result is
- * used without a check, although fn_80457090 has three paths that return null: a null clone would
- * be passed to fn_80169364, fn_8046256C, fn_804622FC (and fn_804623EC when fn_8046256C returns
- * another world) and fn_80038198. The only caller, fn_800B4B44, waits only until
- * UnkResourceManager_800122D4::GetLoadState reports 3 (loaded, inferred) for the owner's resource
- * key. When fn_8041B908 returns null (after reporting "Cannot find bone data.", "Illegal bonetype."
- * or, through fn_8041B980, "Cannot get PlayWork."), no wrapper is made for a clone that is already
- * in its world, and this object keeps no other pointer to it, so fn_800B442C neither removes it
- * from the world nor destroys it. */
+ * used without a check, although RpClumpClone has three paths that return null: a null clone would
+ * be passed to fn_80169364, RpClumpGetWorld, RpWorldAddClump (and RpWorldRemoveClump when
+ * RpClumpGetWorld returns another world) and fn_80038198. The only caller, fn_800B4B44, waits only
+ * until UnkResourceManager_800122D4::GetLoadState reports 3 (loaded, inferred) for the owner's
+ * resource key. When fn_8041B908 returns null (after reporting "Cannot find bone data.", "Illegal
+ * bonetype." or, through fn_8041B980, "Cannot get PlayWork."), no wrapper is made for a clone that
+ * is already in its world, and this object keeps no other pointer to it, so fn_800B442C neither
+ * removes it from the world nor destroys it. */
 void ShadowMotion::fn_800B44B4() {
     UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
     fn_80078C4C(m_owner.get());
@@ -434,7 +434,7 @@ void ShadowMotion::fn_800B44B4() {
     RpClump *clump = static_cast<RpClump *>(
         manager->GetData(field_0x7EC.field_0x0.field_0x0, field_0x7EC.field_0x0.field_0x4));
     if (clump != 0) {
-        clump = fn_80457090(clump);
+        clump = RpClumpClone(clump);
         UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
         int index = fn_80169350(fn_80169364(clump));
         SetClumpWorld(worlds->GetWorld(index), clump);
@@ -474,11 +474,11 @@ void ShadowMotion::fn_800B442C() {
         fn_8041B884(field_0x3E8);
     }
     if (clump != 0) {
-        RpWorld *world = fn_8046256C(clump);
+        RpWorld *world = RpClumpGetWorld(clump);
         if (world != 0) {
-            fn_804623EC(world, clump);
+            RpWorldRemoveClump(world, clump);
         }
-        fn_80457468(clump);
+        RpClumpDestroy(clump);
     }
     field_0x45C = 0;
     field_0x3E8 = 0;

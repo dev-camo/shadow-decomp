@@ -344,7 +344,7 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
     RpClump *source = static_cast<RpClump *>(
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, model));
     if (source != 0) {
-        m_clumps[0] = fn_80457090(source);
+        m_clumps[0] = RpClumpClone(source);
     }
     if (m_clumps[0] != 0) {
         int index = fn_80169350(fn_80169364(m_clumps[0]));
@@ -385,7 +385,7 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
         source = static_cast<RpClump *>(
             UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, secondModel));
         if (source != 0) {
-            m_clumps[1] = fn_80457090(source);
+            m_clumps[1] = RpClumpClone(source);
         }
         if (m_clumps[1] != 0) {
             int index = fn_80169350(fn_80169364(m_clumps[1]));
@@ -416,11 +416,11 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
 BossCtrlUnit_StageObject::~BossCtrlUnit_StageObject() {
     for (int i = 0; i < 2; i++) {
         if (m_clumps[i] != 0) {
-            RpWorld *world = fn_8046256C(m_clumps[i]);
+            RpWorld *world = RpClumpGetWorld(m_clumps[i]);
             if (world != 0) {
-                fn_804623EC(world, m_clumps[i]);
+                RpWorldRemoveClump(world, m_clumps[i]);
             }
-            fn_80457468(m_clumps[i]);
+            RpClumpDestroy(m_clumps[i]);
             m_clumps[i] = 0;
         }
     }
@@ -481,14 +481,14 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
         if (m_clumps[i] != 0) {
             int index = fn_80169350(fn_80169364(m_clumps[i]));
             RpWorld *own = UnkManager_8003A840::Instance()->GetWorld(index);
-            RpWorld *current = fn_8046256C(m_clumps[i]);
+            RpWorld *current = RpClumpGetWorld(m_clumps[i]);
             if (alpha < 1.0f) {
                 if (index < 8 && own == current) {
-                    fn_804623EC(current, m_clumps[i]);
+                    RpWorldRemoveClump(current, m_clumps[i]);
                     SetClumpWorld(UnkManager_8003A840::Instance()->GetWorld(9), m_clumps[i]);
                 }
             } else if (own != current) {
-                fn_804623EC(current, m_clumps[i]);
+                RpWorldRemoveClump(current, m_clumps[i]);
                 SetClumpWorld(own, m_clumps[i]);
             }
         }

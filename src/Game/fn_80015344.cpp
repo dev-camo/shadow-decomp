@@ -44,7 +44,7 @@ Unk80015A7C::Unk80015A7C(RpClump *clump, _stMtnPlayWork *control) {
     }
     RpHAnimHierarchy *hierarchy = GetClumpHierarchy(field_0x0);
     if (hierarchy != 0) {
-        fn_80456C54(field_0x0, fn_80015698, hierarchy);
+        RpClumpForAllAtomics(field_0x0, fn_80015698, hierarchy);
         hierarchy->flags |= rpHANIMHIERARCHYNOMATRICES;
         fn_804474D8(hierarchy);
     }
@@ -93,7 +93,7 @@ void Unk80015A7C::fn_800158C4() {
         }
     }
     RpHAnimHierarchy *hierarchy = GetClumpHierarchy(field_0x0);
-    fn_80456C54(field_0x0, fn_80015354, hierarchy);
+    RpClumpForAllAtomics(field_0x0, fn_80015354, hierarchy);
 }
 
 static inline RwMatrix ToRwMatrix(const Matrix34 &src) {

@@ -48,7 +48,7 @@ extern "C" {
  * in LandManager.cpp also pass their file name and line, which this function ignores; the bool
  * return type is inferred. txd must not be null (the callers check). */
 bool fn_80043A40(RwTexDictionary *txd, const char *file, int line);
-/* Destroys world with fn_8045FFA0 at once and returns true, ignoring file and line, as
+/* Destroys world with RpWorldDestroy at once and returns true, ignoring file and line, as
  * fn_80043A40 does. world must not be null (the callers check). */
 bool fn_80043A64(RpWorld *world, const char *file, int line);
 }

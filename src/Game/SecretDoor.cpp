@@ -52,10 +52,10 @@ static UnkModelPart_8015FA78 *RemoveLockPart(UnkModelPart_8015FA78 *part, void *
 
     if (context->count > 0) {
         if (part->field_0x8 != 0) {
-            RpWorld *world = fn_8046256C(part->clump);
+            RpWorld *world = RpClumpGetWorld(part->clump);
 
             if (world != 0) {
-                fn_804623EC(world, part->clump);
+                RpWorldRemoveClump(world, part->clump);
 
                 if (context->showEffect) {
                     RwFrame *frame = static_cast<RwFrame *>(part->clump->object.parent);

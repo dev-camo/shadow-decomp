@@ -273,7 +273,7 @@ static RwBool fn_8044C414(void *object, RwInt32 offset, RwInt32 size) {
     RpAtomic *atomic = object;
 
     if (MatfxPluginIsAttached() &&
-        *RWPLUGINOFFSET(RwUInt8, atomic, fn_80458C90(rpID_MATFXPLUGIN)) != 0) {
+        *RWPLUGINOFFSET(RwUInt8, atomic, RpAtomicGetPluginOffset(rpID_MATFXPLUGIN)) != 0) {
         type = SKINPIPELINEMATFX;
     }
     SkinAtomicSetup(atomic, type);
@@ -468,14 +468,14 @@ static RwInt32 fn_8044CB70(const void *object, RwInt32 offset, RwInt32 size) {
 RwBool fn_8044CB90(void) {
     lbl_8056D708.engineOffset =
         RwEngineRegisterPlugin(0, rpID_SKINPLUGIN, fn_8044C174, fn_8044C280);
-    lbl_8056D708.atomicOffset =
-        fn_80458B6C(sizeof(SkinAtomicData), rpID_SKINPLUGIN, fn_8044C390, fn_8044C3D8, fn_8044C3FC);
-    fn_80458BEC(rpID_SKINPLUGIN, fn_8044C8C0, fn_8044CB6C, fn_8044CB70);
-    fn_80458C28(rpID_SKINPLUGIN, fn_8044C414);
-    fn_80458C5C(rpID_SKINPLUGIN, fn_8044C4D4);
-    lbl_8056D708.geometryOffset =
-        fn_8045994C(sizeof(RpSkin *), rpID_SKINPLUGIN, fn_8044C30C, fn_8044C324, fn_8044C38C);
-    fn_8045998C(rpID_SKINPLUGIN, fn_8044C754, fn_8044C5FC, fn_8044C56C);
+    lbl_8056D708.atomicOffset = RpAtomicRegisterPlugin(sizeof(SkinAtomicData), rpID_SKINPLUGIN,
+                                                       fn_8044C390, fn_8044C3D8, fn_8044C3FC);
+    RpAtomicRegisterPluginStream(rpID_SKINPLUGIN, fn_8044C8C0, fn_8044CB6C, fn_8044CB70);
+    RpAtomicSetStreamAlwaysCallBack(rpID_SKINPLUGIN, fn_8044C414);
+    RpAtomicSetStreamRightsCallBack(rpID_SKINPLUGIN, fn_8044C4D4);
+    lbl_8056D708.geometryOffset = RpGeometryRegisterPlugin(sizeof(RpSkin *), rpID_SKINPLUGIN,
+                                                           fn_8044C30C, fn_8044C324, fn_8044C38C);
+    RpGeometryRegisterPluginStream(rpID_SKINPLUGIN, fn_8044C754, fn_8044C5FC, fn_8044C56C);
     return TRUE;
 }
 

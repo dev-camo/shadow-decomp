@@ -7,7 +7,7 @@
 #define ARRAYBYTES(bytes) (((bytes) + 31) & ~31)
 
 /* The size of the instanced data header with a vertex descriptor per builder attribute */
-RwUInt32 fn_8046EE8C(RpGameCubeVertexDescBuilder *builder) {
+RwUInt32 _rwGCNVertexBufferHeaderGetSize(RpGameCubeVertexDescBuilder *builder) {
     return sizeof(RpGameCubeInstanceData) +
            (builder->numAttributes - 1) * sizeof(RpGameCubeVertexDescriptor);
 }
@@ -20,12 +20,13 @@ RwUInt32 fn_8046EE8C(RpGameCubeVertexDescBuilder *builder) {
                                                                                                    \
         if (GAMECUBEATTRIBUTEINDEXED(type)) {                                                      \
             (size) += ARRAYBYTES(source->numElements[attribute] *                                  \
-                                 fn_80466A54(builder, attribute - GX_VA_TEX0));                    \
+                                 rwGCNTexGetSize(builder, attribute - GX_VA_TEX0));                \
         }                                                                                          \
     } while (0)
 
 /* The bytes of the arrays of the indexed attributes, each rounded up to 32 bytes */
-RwUInt32 fn_8046EEA0(RpGameCubeVertexDescBuilder *builder, RpGameCubeVertexSource *source) {
+RwUInt32 _rwGCNVertexBufferGetSize(RpGameCubeVertexDescBuilder *builder,
+                                   RpGameCubeVertexSource *source) {
     RwUInt32 attribute;
     RwUInt32 size = 0;
 
@@ -35,7 +36,7 @@ RwUInt32 fn_8046EEA0(RpGameCubeVertexDescBuilder *builder, RpGameCubeVertexSourc
             RwUInt32 type = (builder->vcd[0] >> 9) & 3;
 
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
-                size += ARRAYBYTES(source->numElements[attribute] * fn_8046693C(builder));
+                size += ARRAYBYTES(source->numElements[attribute] * rwGCNPosGetSize(builder));
             }
             break;
         }
@@ -45,9 +46,10 @@ RwUInt32 fn_8046EEA0(RpGameCubeVertexDescBuilder *builder, RpGameCubeVertexSourc
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
                 if (((builder->vat[0] >> 9) & 1) == GX_NRM_NBT) {
                     /* normals, binormals and tangents */
-                    size += ARRAYBYTES(source->numElements[GX_VA_NRM] * fn_804669A0(builder) * 3);
+                    size +=
+                        ARRAYBYTES(source->numElements[GX_VA_NRM] * rwGCNNrmGetSize(builder) * 3);
                 } else {
-                    size += ARRAYBYTES(source->numElements[GX_VA_NRM] * fn_804669A0(builder));
+                    size += ARRAYBYTES(source->numElements[GX_VA_NRM] * rwGCNNrmGetSize(builder));
                 }
             }
             break;
@@ -58,7 +60,7 @@ RwUInt32 fn_8046EEA0(RpGameCubeVertexDescBuilder *builder, RpGameCubeVertexSourc
 
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
                 size += ARRAYBYTES(source->numElements[attribute] *
-                                   fn_804669EC(builder, attribute - GX_VA_CLR0));
+                                   rwGCNClrGetSize(builder, attribute - GX_VA_CLR0));
             }
             break;
         }
@@ -106,7 +108,7 @@ RwUInt32 fn_8046EEA0(RpGameCubeVertexDescBuilder *builder, RpGameCubeVertexSourc
         RwUInt32 type = (builder->vcd[1] >> (2 * (n))) & 3;                                        \
                                                                                                    \
         if (GAMECUBEATTRIBUTEINDEXED(type)) {                                                      \
-            RwUInt32 elementSize = fn_80466A54(builder, attribute - GX_VA_TEX0);                   \
+            RwUInt32 elementSize = rwGCNTexGetSize(builder, attribute - GX_VA_TEX0);               \
                                                                                                    \
             SETDESCRIPTOR(elementSize, type);                                                      \
             numDescriptors++;                                                                      \
@@ -116,8 +118,9 @@ RwUInt32 fn_8046EEA0(RpGameCubeVertexDescBuilder *builder, RpGameCubeVertexSourc
 
 /* Lays out the arrays of the indexed attributes in the vertex data, each rounded up to 32 bytes,
  * and sets a vertex descriptor for each */
-void fn_8046F208(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *instance,
-                 RpGameCubeVertexSource *source, void *vertexData) {
+void _rwGCNVertexBufferInitialize(RpGameCubeVertexDescBuilder *builder,
+                                  RpGameCubeInstanceData *instance, RpGameCubeVertexSource *source,
+                                  void *vertexData) {
     RwInt32 numDescriptors = 0;
     RwUInt32 offset = 0;
     RwUInt32 attribute;
@@ -130,7 +133,7 @@ void fn_8046F208(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *i
             RwUInt32 type = (builder->vcd[0] >> 9) & 3;
 
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
-                RwUInt32 elementSize = fn_8046693C(builder);
+                RwUInt32 elementSize = rwGCNPosGetSize(builder);
 
                 SETDESCRIPTOR(elementSize, type);
                 numDescriptors++;
@@ -144,12 +147,12 @@ void fn_8046F208(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *i
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
                 if (((builder->vat[0] >> 9) & 1) == GX_NRM_NBT) {
                     /* normals, binormals and tangents */
-                    RwUInt32 elementSize = fn_804669A0(builder) * 3;
+                    RwUInt32 elementSize = rwGCNNrmGetSize(builder) * 3;
 
                     SETDESCRIPTOR(elementSize, type);
                     offset += ARRAYBYTES(elementSize * source->numElements[GX_VA_NRM]);
                 } else {
-                    RwUInt32 elementSize = fn_804669A0(builder);
+                    RwUInt32 elementSize = rwGCNNrmGetSize(builder);
 
                     SETDESCRIPTOR(elementSize, type);
                     offset += ARRAYBYTES(elementSize * source->numElements[GX_VA_NRM]);
@@ -163,7 +166,7 @@ void fn_8046F208(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *i
             RwUInt32 type = (builder->vcd[0] >> ((attribute - GX_VA_CLR0) * 2 + 13)) & 3;
 
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
-                RwUInt32 elementSize = fn_804669EC(builder, attribute - GX_VA_CLR0);
+                RwUInt32 elementSize = rwGCNClrGetSize(builder, attribute - GX_VA_CLR0);
 
                 SETDESCRIPTOR(elementSize, type);
                 numDescriptors++;

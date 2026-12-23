@@ -13,9 +13,9 @@ extern const int lbl_805F1A88;
  * have the flag lbl_805F1A88 (behaviour from their bodies). */
 extern "C" void fn_80038FC0(RpClump *clump);
 extern "C" void fn_80038F94(RpClump *clump);
-/* Returns the atomic of clump that follows atomic in the order fn_80456C54 visits them, the first
- * one when atomic is null, and null when atomic is the last one or not in clump or when clump is
- * null (behaviour from its body). */
+/* Returns the atomic of clump that follows atomic in the order RpClumpForAllAtomics visits them,
+ * the first one when atomic is null, and null when atomic is the last one or not in clump or when
+ * clump is null (behaviour from its body). */
 extern "C" RpAtomic *fn_80038FEC(RpClump *clump, RpAtomic *atomic);
 /* Makes the geometry of each atomic of clump modulate the material colours; the geometries are not
  * checked (behaviour from its body). */
@@ -35,8 +35,8 @@ extern "C" void fn_80038C84(RpClump *clump);
  * (RwFrameForAllChildren with 0x80038DD8). Returns null when no node has the id. The clump must
  * have a frame (not checked; behaviour from its body). */
 extern "C" RwFrame *fn_80038D24(RpClump *clump, int id);
-/* Passes color with a callback (0x800393E4) to fn_80456C54 for the clump (behaviour from its
- * body; the meaning of the colour is not known). */
+/* Passes color with a callback (0x800393E4) to RpClumpForAllAtomics for the clump (behaviour from
+ * its body; the meaning of the colour is not known). */
 extern "C" void fn_80039114(RpClump *clump, const RwRGBAReal *color);
 /* For each material of each atomic of clump that has UV animations: sets their time to time when
  * it is not negative, advances them by delta and applies them when the material's MatFX effect is

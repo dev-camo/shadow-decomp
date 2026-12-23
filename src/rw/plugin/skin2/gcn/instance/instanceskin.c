@@ -26,7 +26,7 @@ static RwBool fn_8044EEAC(RpGeometry *geometry, RpGameCubeBuiltStream **vertexDa
 
     /* the format is looked up here, but not used */
     if (vtxFmt == NULL) {
-        vtxFmt = fn_80462E1C();
+        vtxFmt = _rpGameCubeVtxFmtGetDefault();
     }
 
     morphTarget = geometry->morphTarget;
@@ -120,11 +120,12 @@ static RwBool fn_8044EEAC(RpGeometry *geometry, RpGameCubeBuiltStream **vertexDa
         vtxData[numEntries - 1].dependencies[2] = -1;
     }
 
-    vertexDataMaps = fn_80466194(vtxData, numEntries, geometry->numVertices);
+    vertexDataMaps = VertexDataCreateMaps(vtxData, numEntries, geometry->numVertices);
     if (vertexDataMaps == NULL) {
         return FALSE;
     }
-    *vertexDataRemapped = fn_80465ED4(vertexDataMaps, vtxData, numEntries, geometry->numVertices);
+    *vertexDataRemapped =
+        VertexDataCreateRemapped(vertexDataMaps, vtxData, numEntries, geometry->numVertices);
     if (*vertexDataRemapped == NULL) {
         RwFree(vertexDataMaps);
         return FALSE;
@@ -159,8 +160,8 @@ static RwBool fn_8044EEAC(RpGeometry *geometry, RpGameCubeBuiltStream **vertexDa
     for (i = 0; i < numMeshes; i++) {
         RpMesh *mesh = GEOMETRYMESH(geometry, i);
 
-        (*indexDataRemapped)[i] = fn_80465CDC(vertexDataMaps, &indexData[i * (numEntries - 2)],
-                                              numEntries - 2, mesh->numIndices);
+        (*indexDataRemapped)[i] = IndexDataCreateRemapped(
+            vertexDataMaps, &indexData[i * (numEntries - 2)], numEntries - 2, mesh->numIndices);
         if ((*indexDataRemapped)[i] == NULL) {
             /* (sic) frees only the earlier index lists, and not the first of them */
             while (--i > 0) {
@@ -193,46 +194,54 @@ static RpGameCubeVertexDescBuilder *fn_8044F4D0(RpGeometry *geometry,
 
     vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
     if (vtxFmt == NULL) {
-        vtxFmt = fn_80462E1C();
+        vtxFmt = _rpGameCubeVtxFmtGetDefault();
     }
 
-    fn_8046FC1C(&lbl_805E1560);
-    fn_8046FC48(&lbl_805E1560, 0);
+    _rwVertexDescriptorInit(&lbl_805E1560);
+    _rwGCNVertexDescSetVAT(&lbl_805E1560, 0);
     if (skin->maxNumWeightsForVertex == 1) {
-        fn_8046FF34(&lbl_805E1560, GX_VA_PNMTXIDX, GX_DIRECT);
+        _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_PNMTXIDX, GX_DIRECT);
     }
-    fn_8046FC50(&lbl_805E1560, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType, vtxFmt->posFrac);
+    _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType,
+                                   vtxFmt->posFrac);
     numAttr = 0;
-    fn_8046FF34(&lbl_805E1560, GX_VA_POS, SKININDEXTYPE(vertexDataRemapped[numAttr].count));
+    _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_POS,
+                                   SKININDEXTYPE(vertexDataRemapped[numAttr].count));
     numAttr++;
 
     if (geometry->flags & rpGEOMETRYNORMALS) {
         if (vtxFmt->normalNbt != 0) {
-            fn_8046FC50(&lbl_805E1560, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType, 0);
-            fn_8046FF34(&lbl_805E1560, GX_VA_NBT, SKININDEXTYPE(vertexDataRemapped[numAttr].count));
+            _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType,
+                                           0);
+            _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_NBT,
+                                           SKININDEXTYPE(vertexDataRemapped[numAttr].count));
         } else {
-            fn_8046FC50(&lbl_805E1560, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType, 0);
-            fn_8046FF34(&lbl_805E1560, GX_VA_NRM, SKININDEXTYPE(vertexDataRemapped[numAttr].count));
+            _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType,
+                                           0);
+            _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_NRM,
+                                           SKININDEXTYPE(vertexDataRemapped[numAttr].count));
         }
         numAttr++;
     }
     if (geometry->flags & rpGEOMETRYPRELIT) {
-        fn_8046FC50(&lbl_805E1560, GX_VA_CLR0,
-                    vtxFmt->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB, vtxFmt->colorType, 0);
-        fn_8046FF34(&lbl_805E1560, GX_VA_CLR0, SKININDEXTYPE(vertexDataRemapped[numAttr].count));
+        _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_CLR0,
+                                       vtxFmt->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB,
+                                       vtxFmt->colorType, 0);
+        _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_CLR0,
+                                       SKININDEXTYPE(vertexDataRemapped[numAttr].count));
         numAttr++;
     }
     if (geometry->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         for (j = 0; j < geometry->numTexCoordSets; j++) {
-            fn_8046FC50(&lbl_805E1560, GX_VA_TEX0 + j, GX_TEX_ST, vtxFmt->texCoordType[j],
-                        vtxFmt->texCoordFrac[j]);
-            fn_8046FF34(&lbl_805E1560, GX_VA_TEX0 + j,
-                        SKININDEXTYPE(vertexDataRemapped[numAttr].count));
+            _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_TEX0 + j, GX_TEX_ST,
+                                           vtxFmt->texCoordType[j], vtxFmt->texCoordFrac[j]);
+            _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_TEX0 + j,
+                                           SKININDEXTYPE(vertexDataRemapped[numAttr].count));
             numAttr++;
         }
     }
 
-    fn_8047046C(&lbl_805E1560, numAttr);
+    _rwGCNVertexDescSetNumIndexedAttr(&lbl_805E1560, numAttr);
     return &lbl_805E1560;
 }
 
@@ -250,7 +259,7 @@ static inline void VertexDataSetupOptimized(RpGameCubeVertexSource *vtxBufferDat
     RwUInt32 i;
 
     if (vtxFmt == NULL) {
-        vtxFmt = fn_80462E1C();
+        vtxFmt = _rpGameCubeVtxFmtGetDefault();
     }
     numElements = 0;
     vtxBufferData->numElements[GX_VA_POS] = vtxDataRemapped[numElements].count;
@@ -287,7 +296,7 @@ static inline void IndexDataSetupOptimized(RpGameCubeIndexSource *indexBufferDat
     RwUInt32 i;
 
     if (vtxFmt == NULL) {
-        vtxFmt = fn_80462E1C();
+        vtxFmt = _rpGameCubeVtxFmtGetDefault();
     }
     if (matrixIndices != NULL) {
         indexBufferData->indices[GX_VA_PNMTXIDX] = matrixIndices;
@@ -385,7 +394,7 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **resEntry
 
     /* the vertex data header, the display list records, then the display lists, which are aligned
      * to 32 bytes */
-    vBufferHeaderSize = fn_8046EE8C(vtxDesc);
+    vBufferHeaderSize = _rwGCNVertexBufferHeaderGetSize(vtxDesc);
     displayListSize = geometry->mesh->numMeshes * sizeof(RpGameCubeDisplayList);
     size = vBufferHeaderSize + 31 + displayListSize;
     if (geometry->flags & rpGEOMETRYTRISTRIP) {
@@ -400,16 +409,17 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **resEntry
             RwUInt32 numStrips;
             RwUInt32 numIndices;
 
-            fn_8046D8C8(indexDataRemapped[i][0].indices, GEOMETRYMESH(geometry, i)->numIndices,
-                        &numStrips, &numIndices, TRUE);
-            size += fn_8046B094(vtxDesc, numStrips, numIndices);
+            _rwGCNTriStripGetStats(indexDataRemapped[i][0].indices,
+                                   GEOMETRYMESH(geometry, i)->numIndices, &numStrips, &numIndices,
+                                   TRUE);
+            size += _rwGCNDisplayListGetSize(vtxDesc, numStrips, numIndices);
         } else {
             RwUInt32 numIndices = GEOMETRYMESH(geometry, i)->numIndices;
 
-            size += fn_8046B094(vtxDesc, 1, numIndices);
+            size += _rwGCNDisplayListGetSize(vtxDesc, 1, numIndices);
         }
     }
-    vBufferSize = fn_8046EEA0(vtxDesc, &vtxBufData);
+    vBufferSize = _rwGCNVertexBufferGetSize(vtxDesc, &vtxBufData);
     size += vBufferSize;
 
     resEntry = RwMalloc(size + sizeof(RwResEntry), rwMEMHINT_SKIN);
@@ -418,7 +428,7 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **resEntry
     resEntry->owner = owner;
     resEntry->size = size;
     resEntry->ownerRef = resEntryOwner;
-    resEntry->destroyNotify = fn_8046288C;
+    resEntry->destroyNotify = _rxGCResEntryWaitDone;
     *resEntryOwner = resEntry;
 
     memory = resEntry + 1;
@@ -462,14 +472,15 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **resEntry
         RwUInt16 *matrixIndices = NULL;
 
         if (geometry->flags & rpGEOMETRYTRISTRIP) {
-            fn_8046D8C8(indexDataRemapped[i][0].indices, GEOMETRYMESH(geometry, i)->numIndices,
-                        &numStrips, &numIndices, TRUE);
+            _rwGCNTriStripGetStats(indexDataRemapped[i][0].indices,
+                                   GEOMETRYMESH(geometry, i)->numIndices, &numStrips, &numIndices,
+                                   TRUE);
         } else {
             numIndices = GEOMETRYMESH(geometry, i)->numIndices;
             numStrips = 1;
         }
-        displayListSize = fn_8046B094(vtxDesc, numStrips, numIndices);
-        fn_8046B0E0(&displayLists[i], i, displayListSize, memory);
+        displayListSize = _rwGCNDisplayListGetSize(vtxDesc, numStrips, numIndices);
+        _rwGCNDisplayListInitialize(&displayLists[i], i, displayListSize, memory);
 
         if (skin->maxNumWeightsForVertex > 1) {
             IndexDataSetupOptimized(&displayListData, indexDataRemapped[i], geometry, NULL);
@@ -496,19 +507,19 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **resEntry
             IndexDataSetupOptimized(&displayListData, indexDataRemapped[i], geometry,
                                     matrixIndices);
         }
-        displayListstride = fn_8046ACBC(vtxDesc);
-        fn_8046E594(vtxDesc, &displayLists[i], &displayListData,
-                    GEOMETRYMESH(geometry, i)->numIndices,
-                    (geometry->flags & rpGEOMETRYTRISTRIP) ? TRUE : FALSE, displayListstride, TRUE,
-                    primTypeVAT, NULL);
+        displayListstride = _rwGCNDisplayListGetStride(vtxDesc);
+        _rwGCNDisplayListFill(vtxDesc, &displayLists[i], &displayListData,
+                              GEOMETRYMESH(geometry, i)->numIndices,
+                              (geometry->flags & rpGEOMETRYTRISTRIP) ? TRUE : FALSE,
+                              displayListstride, TRUE, primTypeVAT, NULL);
         if (matrixIndices != NULL) {
             RwFree(matrixIndices);
         }
         memory = (RwUInt8 *)memory + displayListSize;
     }
 
-    fn_8046F208(vtxDesc, vbHeader, &vtxBufData, memory);
-    fn_8046F6CC(vtxDesc, vbHeader, &vtxBufData, FALSE, NULL);
+    _rwGCNVertexBufferInitialize(vtxDesc, vbHeader, &vtxBufData, memory);
+    _rwGCNVertexBufferFill(vtxDesc, vbHeader, &vtxBufData, FALSE, NULL);
     if (skin->maxNumWeightsForVertex > 1) {
         RwInt32 numElements;
         RwInt32 numTexCoords;
@@ -552,42 +563,46 @@ static RpGameCubeVertexDescBuilder *fn_80450448(RpGeometry *geometry) {
     RwInt32 j;
 
     if (vtxFmt == NULL) {
-        vtxFmt = fn_80462E1C();
+        vtxFmt = _rpGameCubeVtxFmtGetDefault();
     }
 
-    fn_8046FC1C(&lbl_805E1560);
-    fn_8046FC48(&lbl_805E1560, 0);
-    fn_8046FF34(&lbl_805E1560, GX_VA_PNMTXIDX, GX_DIRECT);
-    fn_8046FC50(&lbl_805E1560, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType, vtxFmt->posFrac);
-    fn_8046FF34(&lbl_805E1560, GX_VA_POS, SKININDEXTYPE(numVerts));
+    _rwVertexDescriptorInit(&lbl_805E1560);
+    _rwGCNVertexDescSetVAT(&lbl_805E1560, 0);
+    _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_PNMTXIDX, GX_DIRECT);
+    _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType,
+                                   vtxFmt->posFrac);
+    _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_POS, SKININDEXTYPE(numVerts));
     numAttr = 1;
 
     if (geometry->flags & rpGEOMETRYNORMALS) {
         if (vtxFmt->normalNbt != 0) {
-            fn_8046FC50(&lbl_805E1560, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType, 0);
-            fn_8046FF34(&lbl_805E1560, GX_VA_NBT, SKININDEXTYPE(numVerts));
+            _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType,
+                                           0);
+            _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_NBT, SKININDEXTYPE(numVerts));
         } else {
-            fn_8046FC50(&lbl_805E1560, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType, 0);
-            fn_8046FF34(&lbl_805E1560, GX_VA_NRM, SKININDEXTYPE(numVerts));
+            _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType,
+                                           0);
+            _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_NRM, SKININDEXTYPE(numVerts));
         }
         numAttr = 2;
     }
     if (geometry->flags & rpGEOMETRYPRELIT) {
-        fn_8046FC50(&lbl_805E1560, GX_VA_CLR0,
-                    vtxFmt->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB, vtxFmt->colorType, 0);
-        fn_8046FF34(&lbl_805E1560, GX_VA_CLR0, SKININDEXTYPE(numVerts));
+        _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_CLR0,
+                                       vtxFmt->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB,
+                                       vtxFmt->colorType, 0);
+        _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_CLR0, SKININDEXTYPE(numVerts));
         numAttr++;
     }
     if (geometry->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         for (j = 0; j < geometry->numTexCoordSets; j++) {
-            fn_8046FC50(&lbl_805E1560, GX_VA_TEX0 + j, GX_TEX_ST, vtxFmt->texCoordType[j],
-                        vtxFmt->texCoordFrac[j]);
-            fn_8046FF34(&lbl_805E1560, GX_VA_TEX0 + j, SKININDEXTYPE(numVerts));
+            _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_TEX0 + j, GX_TEX_ST,
+                                           vtxFmt->texCoordType[j], vtxFmt->texCoordFrac[j]);
+            _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_TEX0 + j, SKININDEXTYPE(numVerts));
             numAttr++;
         }
     }
 
-    fn_8047046C(&lbl_805E1560, numAttr);
+    _rwGCNVertexDescSetNumIndexedAttr(&lbl_805E1560, numAttr);
     return &lbl_805E1560;
 }
 
@@ -602,7 +617,7 @@ static inline void VertexDataFastSetup(RpGameCubeVertexSource *vtxBufferData,
     RwInt32 i;
 
     if (vtxFmt == NULL) {
-        vtxFmt = fn_80462E1C();
+        vtxFmt = _rpGameCubeVtxFmtGetDefault();
     }
 
     numElements = 0;
@@ -638,7 +653,7 @@ static inline void IndexDataSetupFast(RpGameCubeIndexSource *indexBufferData,
     RwInt32 i;
 
     if (vtxFmt == NULL) {
-        vtxFmt = fn_80462E1C();
+        vtxFmt = _rpGameCubeVtxFmtGetDefault();
     }
 
     indexBufferData->indices[GX_VA_PNMTXIDX] = matrixIndices;
@@ -724,7 +739,7 @@ RwResEntry *fn_80450938(RpGeometry *geometry, void *owner, RwResEntry **resEntry
 
     /* the vertex data header, the display list records, then the display lists, which are aligned
      * to 32 bytes */
-    vBufferHeaderSize = fn_8046EE8C(vtxDesc);
+    vBufferHeaderSize = _rwGCNVertexBufferHeaderGetSize(vtxDesc);
     displayListSize = geometry->mesh->numMeshes * sizeof(RpGameCubeDisplayList);
     size = vBufferHeaderSize + 31 + displayListSize;
     if (geometry->flags & rpGEOMETRYTRISTRIP) {
@@ -735,9 +750,9 @@ RwResEntry *fn_80450938(RpGeometry *geometry, void *owner, RwResEntry **resEntry
     for (i = 0; i < geometry->mesh->numMeshes; i++) {
         RwUInt32 numIndices = GEOMETRYMESH(geometry, i)->numIndices;
 
-        size += fn_8046B094(vtxDesc, 1, numIndices);
+        size += _rwGCNDisplayListGetSize(vtxDesc, 1, numIndices);
     }
-    vBufferSize = fn_8046EEA0(vtxDesc, &vtxBufData);
+    vBufferSize = _rwGCNVertexBufferGetSize(vtxDesc, &vtxBufData);
     size += vBufferSize;
 
     if (geometry->flags & rpGEOMETRYNATIVEINSTANCE) {
@@ -747,10 +762,10 @@ RwResEntry *fn_80450938(RpGeometry *geometry, void *owner, RwResEntry **resEntry
         resEntry->owner = owner;
         resEntry->size = size;
         resEntry->ownerRef = resEntryOwner;
-        resEntry->destroyNotify = fn_8046288C;
+        resEntry->destroyNotify = _rxGCResEntryWaitDone;
         *resEntryOwner = resEntry;
     } else {
-        resEntry = RwResourcesAllocateResEntry(owner, resEntryOwner, size, fn_8046288C);
+        resEntry = RwResourcesAllocateResEntry(owner, resEntryOwner, size, _rxGCResEntryWaitDone);
     }
 
     memory = resEntry + 1;
@@ -790,20 +805,20 @@ RwResEntry *fn_80450938(RpGeometry *geometry, void *owner, RwResEntry **resEntry
         RwUInt16 *matrixIndices;
         RpMesh *mesh = GEOMETRYMESH(geometry, i);
 
-        displayListSize = fn_8046B094(vtxDesc, 1, mesh->numIndices);
-        fn_8046B0E0(&displayLists[i], i, displayListSize, memory);
+        displayListSize = _rwGCNDisplayListGetSize(vtxDesc, 1, mesh->numIndices);
+        _rwGCNDisplayListInitialize(&displayLists[i], i, displayListSize, memory);
         matrixIndices = fn_8045066C(skin, mesh, i);
         IndexDataSetupFast(&displayListData, mesh->indices, matrixIndices, geometry);
         /* the original reads geometry->mesh again for this call (USA (GUPE8P) 0x80450CC4) */
-        fn_8046E594(vtxDesc, &displayLists[i], &displayListData,
-                    GEOMETRYMESH(geometry, i)->numIndices, FALSE, fn_8046ACBC(vtxDesc), TRUE,
-                    primTypeVAT, NULL);
+        _rwGCNDisplayListFill(vtxDesc, &displayLists[i], &displayListData,
+                              GEOMETRYMESH(geometry, i)->numIndices, FALSE,
+                              _rwGCNDisplayListGetStride(vtxDesc), TRUE, primTypeVAT, NULL);
         RwFree(matrixIndices);
         memory = (RwUInt8 *)memory + displayListSize;
     }
 
-    fn_8046F208(vtxDesc, vbHeader, &vtxBufData, memory);
-    fn_8046F6CC(vtxDesc, vbHeader, &vtxBufData, FALSE, NULL);
+    _rwGCNVertexBufferInitialize(vtxDesc, vbHeader, &vtxBufData, memory);
+    _rwGCNVertexBufferFill(vtxDesc, vbHeader, &vtxBufData, FALSE, NULL);
     DCFlushRange(vbHeader, size);
     GXInvalidateVtxCache();
     return resEntry;

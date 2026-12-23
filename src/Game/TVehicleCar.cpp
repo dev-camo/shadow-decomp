@@ -274,7 +274,7 @@ void TVehicleCar::fn_801B8F04(int index) {
             RpClump *clump = static_cast<RpClump *>(
                 resources->GetData(RESOURCE_VEHICLE, data.m_body[index].m_model));
             if (clump != 0) {
-                m_models.m_body[index].m_clump = fn_80457090(clump);
+                m_models.m_body[index].m_clump = RpClumpClone(clump);
                 m_models.m_body[index].m_world =
                     UnkManager_8003A840::Instance()->GetWorld(data.m_body[index].m_world);
                 SetClumpWorld(m_models.m_body[index].m_world, m_models.m_body[index].m_clump);
@@ -315,7 +315,7 @@ void TVehicleCar::fn_801B8CEC(int row, int index) {
             RpClump *clump = static_cast<RpClump *>(
                 resources->GetData(RESOURCE_VEHICLE, data.m_parts[row][index].m_model));
             if (clump != 0) {
-                m_models.m_parts[row][index].m_clump = fn_80457090(clump);
+                m_models.m_parts[row][index].m_clump = RpClumpClone(clump);
                 m_models.m_parts[row][index].m_world =
                     UnkManager_8003A840::Instance()->GetWorld(data.m_parts[row][index].m_world);
                 SetClumpWorld(m_models.m_parts[row][index].m_world,
@@ -366,11 +366,11 @@ void TVehicleCar::fn_801B8BB4() {
         }
         m_models.m_body[index].m_world = 0;
 
-        RpWorld *world = fn_8046256C(m_models.m_body[index].m_clump);
+        RpWorld *world = RpClumpGetWorld(m_models.m_body[index].m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_models.m_body[index].m_clump);
+            RpWorldRemoveClump(world, m_models.m_body[index].m_clump);
         }
-        fn_80457468(m_models.m_body[index].m_clump);
+        RpClumpDestroy(m_models.m_body[index].m_clump);
         m_models.m_body[index].m_clump = 0;
     }
 }
@@ -391,11 +391,11 @@ void TVehicleCar::fn_801B8AFC(int row) {
         }
         m_models.m_parts[row][index].m_world = 0;
 
-        RpWorld *world = fn_8046256C(m_models.m_parts[row][index].m_clump);
+        RpWorld *world = RpClumpGetWorld(m_models.m_parts[row][index].m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_models.m_parts[row][index].m_clump);
+            RpWorldRemoveClump(world, m_models.m_parts[row][index].m_clump);
         }
-        fn_80457468(m_models.m_parts[row][index].m_clump);
+        RpClumpDestroy(m_models.m_parts[row][index].m_clump);
         m_models.m_parts[row][index].m_clump = 0;
     }
 }

@@ -149,9 +149,9 @@ extern "C" UnkHandle_80039ED4 fn_8004FB78(UnkManager_80013BC4 *manager, RpWorld 
         return UnkHandle_80039ED4();
     }
     if (node != NULL) {
-        fn_8046066C(world, fn_8004FC34, node);
+        RpWorldForAllMaterials(world, fn_8004FC34, node);
     } else {
-        fn_8046066C(world, fn_8004FC34, manager->m_first);
+        RpWorldForAllMaterials(world, fn_8004FC34, manager->m_first);
     }
     return fn_8004F930(manager, name, parent);
 }
@@ -193,9 +193,9 @@ extern "C" UnkHandle_80039ED4 fn_8004F9E8(UnkManager_80013BC4 *manager, RpClump 
     }
     s_pendingDescCount = 0;
     if (node != NULL) {
-        fn_80456C54(clump, fn_8004FAA4, node);
+        RpClumpForAllAtomics(clump, fn_8004FAA4, node);
     } else {
-        fn_80456C54(clump, fn_8004FAA4, manager->m_first);
+        RpClumpForAllAtomics(clump, fn_8004FAA4, manager->m_first);
     }
     return fn_8004F930(manager, name, parent);
 }

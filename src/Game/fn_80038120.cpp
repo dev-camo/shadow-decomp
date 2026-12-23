@@ -74,7 +74,7 @@ static RpMaterial *fn_80039438(RpMaterial *material, void *data) {
  * The geometry is not checked. */
 static RpAtomic *fn_800393E4(RpAtomic *atomic, void *data) {
     RpGeometry *geometry = atomic->geometry;
-    fn_804590E8(geometry, fn_80039438, data);
+    RpGeometryForAllMaterials(geometry, fn_80039438, data);
     geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
     return atomic;
 }
@@ -215,11 +215,11 @@ static RwFrame *fn_80039140(RwFrame *frame, void *data) {
 }
 
 extern "C" void fn_80039114(RpClump *clump, const RwRGBAReal *color) {
-    fn_80456C54(clump, fn_800393E4, const_cast<RwRGBAReal *>(color));
+    RpClumpForAllAtomics(clump, fn_800393E4, const_cast<RwRGBAReal *>(color));
 }
 
 extern "C" void fn_800390E8(RpClump *clump) {
-    fn_80456C54(clump, fn_800393D0, NULL);
+    RpClumpForAllAtomics(clump, fn_800393D0, NULL);
 }
 
 /* Multiplies the environment map coefficient of the material by s_envMapScale and clamps it to
@@ -242,7 +242,7 @@ static RpMaterial *fn_80039078(RpMaterial *material, void *data) {
 static RpAtomic *fn_80039030(RpAtomic *atomic, void *data) {
     RpGeometry *geometry = atomic->geometry;
     if (geometry != NULL) {
-        fn_804590E8(geometry, fn_80039078, NULL);
+        RpGeometryForAllMaterials(geometry, fn_80039078, NULL);
     }
     return atomic;
 }
@@ -251,27 +251,27 @@ extern "C" RpAtomic *fn_80038FEC(RpClump *clump, RpAtomic *atomic) {
     RpAtomic *next = NULL;
     s_currentAtomic = atomic;
     if (clump != NULL) {
-        fn_80456C54(clump, fn_80039398, &next);
+        RpClumpForAllAtomics(clump, fn_80039398, &next);
     }
     return next;
 }
 
 extern "C" void fn_80038FC0(RpClump *clump) {
-    fn_80456C54(clump, fn_80039380, NULL);
+    RpClumpForAllAtomics(clump, fn_80039380, NULL);
 }
 
 extern "C" void fn_80038F94(RpClump *clump) {
-    fn_80456C54(clump, fn_80039270, NULL);
+    RpClumpForAllAtomics(clump, fn_80039270, NULL);
 }
 
 extern "C" void fn_80038F60(RpClump *clump, RwFrame *frame, RwInt32 boneIndex) {
     s_boneIndex = boneIndex;
-    fn_80456C54(clump, fn_80039288, frame);
+    RpClumpForAllAtomics(clump, fn_80039288, frame);
 }
 
 extern "C" void fn_80038F2C(RpClump *clump, RwFrame *frame, RwInt32 boneIndex) {
     s_boneIndex = boneIndex;
-    fn_80456C54(clump, fn_80039178, frame);
+    RpClumpForAllAtomics(clump, fn_80039178, frame);
 }
 
 /* What fn_80038E84 looks for and finds (placeholder name). */
@@ -408,7 +408,7 @@ static RpAtomic *fn_80038B44(RpAtomic *atomic, void *data) {
 }
 
 extern "C" void fn_80038B18(RpClump *clump) {
-    fn_80456C54(clump, fn_80038B44, NULL);
+    RpClumpForAllAtomics(clump, fn_80038B44, NULL);
 }
 
 /* The render callback that fn_80038A24 installs: selects and applies the render manager entry
@@ -441,7 +441,7 @@ static RpAtomic *fn_80038A24(RpAtomic *atomic, void *data) {
 }
 
 extern "C" void fn_800389F8(RpClump *clump, int value) {
-    fn_80456C54(clump, fn_80038A24, reinterpret_cast<void *>(std::intptr_t(value)));
+    RpClumpForAllAtomics(clump, fn_80038A24, reinterpret_cast<void *>(std::intptr_t(value)));
 }
 
 /* Saves the material colour in the next free slot of s_savedColors (the last one when all are
@@ -512,13 +512,13 @@ static RpAtomic *fn_800386C4(RpAtomic *atomic) {
         geometry = atomic->geometry;
         if (geometry != NULL) {
             s_savedColorCount = 0;
-            fn_804590E8(geometry, fn_80038780, parameters);
+            RpGeometryForAllMaterials(geometry, fn_80038780, parameters);
         }
     }
     link->renderCallBack(atomic);
     if (geometry != NULL) {
         s_savedColorCount = 0;
-        fn_804590E8(geometry, fn_80038950, NULL);
+        RpGeometryForAllMaterials(geometry, fn_80038950, NULL);
     }
     return atomic;
 }
@@ -569,13 +569,13 @@ static RpAtomic *fn_800384F4(RpAtomic *atomic) {
         geometry = atomic->geometry;
         if (geometry != NULL) {
             s_savedColorCount = 0;
-            fn_804590E8(geometry, fn_80038620, parameters);
+            RpGeometryForAllMaterials(geometry, fn_80038620, parameters);
         }
     }
     link->renderCallBack(atomic);
     if (geometry != NULL) {
         s_savedColorCount = 0;
-        fn_804590E8(geometry, fn_800385B8, NULL);
+        RpGeometryForAllMaterials(geometry, fn_800385B8, NULL);
     }
     return atomic;
 }
@@ -608,14 +608,14 @@ static RpAtomic *fn_800383B4(RpAtomic *atomic) {
         geometry = atomic->geometry;
         if (geometry != NULL) {
             s_savedColorCount = 0;
-            fn_804590E8(geometry, fn_80038780, parameters);
-            fn_804590E8(geometry, fn_80038484, parameters);
+            RpGeometryForAllMaterials(geometry, fn_80038780, parameters);
+            RpGeometryForAllMaterials(geometry, fn_80038484, parameters);
         }
     }
     link->renderCallBack(atomic);
     if (geometry != NULL) {
         s_savedColorCount = 0;
-        fn_804590E8(geometry, fn_80038950, NULL);
+        RpGeometryForAllMaterials(geometry, fn_80038950, NULL);
     }
     return atomic;
 }
@@ -632,22 +632,23 @@ static RpAtomic *fn_800382DC(RpAtomic *atomic) {
         geometry = atomic->geometry;
         if (geometry != NULL) {
             s_savedColorCount = 0;
-            fn_804590E8(geometry, fn_80038620, parameters);
+            RpGeometryForAllMaterials(geometry, fn_80038620, parameters);
         }
-        //! @bug The geometry is passed on even when the atomic has none, and fn_804590E8 reads
-        //! its material list at once. Builds without SHADOW_MATCHING skip the call then.
+        //! @bug The geometry is passed on even when the atomic has none, and
+        //! RpGeometryForAllMaterials reads its material list at once. Builds without
+        //! SHADOW_MATCHING skip the call then.
 #ifdef SHADOW_MATCHING
-        fn_804590E8(geometry, fn_80038484, parameters);
+        RpGeometryForAllMaterials(geometry, fn_80038484, parameters);
 #else
         if (geometry != NULL) {
-            fn_804590E8(geometry, fn_80038484, parameters);
+            RpGeometryForAllMaterials(geometry, fn_80038484, parameters);
         }
 #endif
     }
     link->renderCallBack(atomic);
     if (geometry != NULL) {
         s_savedColorCount = 0;
-        fn_804590E8(geometry, fn_800385B8, NULL);
+        RpGeometryForAllMaterials(geometry, fn_800385B8, NULL);
     }
     return atomic;
 }
@@ -687,19 +688,19 @@ static RpAtomic *fn_800381C4(RpAtomic *atomic, void *data) {
 }
 
 extern "C" void fn_80038198(RpClump *clump, Unk801A35ACParameters *parameters) {
-    fn_80456C54(clump, fn_800381C4, parameters);
+    RpClumpForAllAtomics(clump, fn_800381C4, parameters);
 }
 
 extern "C" void fn_8003815C(RpClump *clump) {
     s_envMapScale = 0.45f;
     if (clump != NULL) {
-        fn_80456C54(clump, fn_80039030, NULL);
+        RpClumpForAllAtomics(clump, fn_80039030, NULL);
     }
 }
 
 extern "C" void fn_80038120(RpWorld *world) {
     s_envMapScale = 0.45f;
     if (world != NULL) {
-        fn_8046066C(world, fn_80039078, NULL);
+        RpWorldForAllMaterials(world, fn_80039078, NULL);
     }
 }

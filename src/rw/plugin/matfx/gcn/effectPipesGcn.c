@@ -611,23 +611,23 @@ RpAtomic *fn_804A5058(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData) {
         RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geom);
 
         if (vtxFmt == NULL) {
-            fn_80463104(geom, lbl_805F16B8);
+            RpGameCubeGeometrySetVtxFmt(geom, lbl_805F16B8);
             vtxFmt = lbl_805F16B8;
         }
-        instOpt = fn_80462C28();
+        instOpt = RxGameCubePreInstanceGetOptimize();
         if (instOpt == 1) {
-            fn_80462C20(0);
+            RxGameCubePreInstanceSetOptimize(0);
         }
-        atomic = fn_804639AC(atomic, pipeData);
+        atomic = _rxGCAtomicDefaultInstanceCallback(atomic, pipeData);
         if (instOpt == 1) {
-            fn_80462C20(1);
+            RxGameCubePreInstanceSetOptimize(1);
         }
         if (atomic != NULL) {
             fn_804A8120(pipeData, vtxFmt, geom->numVertices);
         }
         return atomic;
     }
-    return fn_804639AC(atomic, pipeData);
+    return _rxGCAtomicDefaultInstanceCallback(atomic, pipeData);
 }
 
 /* Reinstances an atomic, rebuilding its binormals and tangents when its vertices, normals or
@@ -645,7 +645,7 @@ RpAtomic *fn_804A5124(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData) {
                          (atomic->interpolator.flags & rpINTERPOLATORDIRTYINSTANCE);
         regenNBTs = locked || morph;
     }
-    if (fn_80463840(atomic, pipeData) == NULL) {
+    if (_rxGCAtomicDefaultReinstanceCallback(atomic, pipeData) == NULL) {
         return NULL;
     }
     if (regenNBTs) {
@@ -659,7 +659,7 @@ RpAtomic *fn_804A5124(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData) {
 RpWorldSector *fn_804A5204(RpWorldSector *sector, RpGameCubeRenderMesh *pipeData) {
     RpGameCubeVertexFormat *vtxFmt;
 
-    if (fn_80463F10(sector, pipeData) == NULL) {
+    if (_rxGCSectorDefaultInstanceCallback(sector, pipeData) == NULL) {
         return NULL;
     }
     vtxFmt = GAMECUBEWORLDVERTEXFORMAT(RwEngineInstance->curWorld);
@@ -707,7 +707,7 @@ void *fn_804A5280(void *object, RpGameCubeRenderMesh *pipeData) {
         }
     }
 
-    fn_80462C30(vtxFmt, pipeData);
+    _rwDlVtxFmtSetup(vtxFmt, pipeData);
     if (pipeData->geometryFlags & rpGEOMETRYNORMALS) {
         _rwDlTransformSetup(ltm, TRUE);
     } else {
@@ -726,18 +726,20 @@ void *fn_804A5280(void *object, RpGameCubeRenderMesh *pipeData) {
 }
 
 RwBool fn_804A5494(void) {
-    lbl_805F16B8 = fn_8046301C();
-    fn_80462F88(lbl_805F16B8, rpF32, TRUE);
-    lbl_805F16BC = fn_8046335C(rpID_MATFXPLUGIN, rpMATFXATOMICPIPELINE, fn_804A5058, fn_804A5124,
-                               fn_80463428, (RpGameCubeRenderCallBack)fn_804A5280);
-    lbl_805F16C0 = fn_80463D28(rpID_MATFXPLUGIN, rpMATFXWORLDSECTORPIPELINE, fn_804A5204, NULL,
-                               fn_80463DF4, (RpGameCubeSectorCallBack)fn_804A5280);
+    lbl_805F16B8 = RpGameCubeVtxFmtCreate();
+    RpGameCubeVtxFmtSetNormal(lbl_805F16B8, rpF32, TRUE);
+    lbl_805F16BC = _rpDlAtomicPipelineCreate(rpID_MATFXPLUGIN, rpMATFXATOMICPIPELINE, fn_804A5058,
+                                             fn_804A5124, _rxGCAtomicDefaultLightingCallback,
+                                             (RpGameCubeRenderCallBack)fn_804A5280);
+    lbl_805F16C0 = _rpDlSectorPipelineCreate(rpID_MATFXPLUGIN, rpMATFXWORLDSECTORPIPELINE,
+                                             fn_804A5204, NULL, _rxGCSectorDefaultLightingCallback,
+                                             (RpGameCubeSectorCallBack)fn_804A5280);
     return TRUE;
 }
 
 RwBool fn_804A5524(void) {
     if (lbl_805F16B8 != NULL) {
-        fn_804630C0(lbl_805F16B8);
+        RpGameCubeVtxFmtDestroy(lbl_805F16B8);
         lbl_805F16B8 = NULL;
     }
     if (lbl_805F16BC != NULL) {

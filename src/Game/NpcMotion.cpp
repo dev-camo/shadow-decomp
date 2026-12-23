@@ -154,8 +154,8 @@ void NpcMotion::fn_801FD130(const Vector3 &vec) {
  * wrapper, or null when work or the resource is null. owner must be non-null and
  * UnkResourceManager_800122D4::Instance must return a live manager. On the attach path the clone
  * goes to the wrapper's constructor (which dereferences it), the world functions and fn_80038198
- * without a check, although fn_80457090 can return null; and fn_80169350 must give a world index of
- * 0 to 14, because GetWorld indexes its 15-entry world table without a bounds check, and the
+ * without a check, although RpClumpClone can return null; and fn_80169350 must give a world index
+ * of 0 to 14, because GetWorld indexes its 15-entry world table without a bounds check, and the
  * indexed world must be live when SetClumpWorld adds the clone to it. */
 Unk80015A7C *NpcMotion::fn_801FD030(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
                                     int resourceKey, int index) {
@@ -163,7 +163,7 @@ Unk80015A7C *NpcMotion::fn_801FD030(boost::shared_ptr<PlayerBase> owner, _stMtnP
         UnkResourceManager_800122D4::Instance()->GetData(resourceKey, index));
     Unk80015A7C *model = 0;
     if (work != 0 && clump != 0) {
-        clump = fn_80457090(clump);
+        clump = RpClumpClone(clump);
         model = new Unk80015A7C(clump, work);
         UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
         int worldIndex = fn_80169350(fn_80169364(clump));
@@ -180,12 +180,12 @@ Unk80015A7C *NpcMotion::fn_801FD030(boost::shared_ptr<PlayerBase> owner, _stMtnP
 void NpcMotion::fn_801FCFD4(Unk80015A7C *model) {
     if (model != 0) {
         RpClump *clump = model->field_0x0;
-        RpWorld *world = fn_8046256C(clump);
+        RpWorld *world = RpClumpGetWorld(clump);
         if (world != 0) {
-            fn_804623EC(world, clump);
+            RpWorldRemoveClump(world, clump);
         }
         delete model;
-        fn_80457468(clump);
+        RpClumpDestroy(clump);
     }
 }
 

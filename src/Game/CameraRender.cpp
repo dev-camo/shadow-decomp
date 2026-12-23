@@ -40,7 +40,7 @@ void CameraRender::Update(float dt) {
     RpWorld *world = UnkRenderManagerSingleton_800289B0::Instance()->m_world;
 
     if (world != 0) {
-        fn_80462130(world, UnkSingleton_8000DCC0::Instance()->field_0x0);
+        RpWorldAddCamera(world, UnkSingleton_8000DCC0::Instance()->field_0x0);
     }
     RwCameraBeginUpdate(UnkSingleton_8000DCC0::Instance()->field_0x0);
     fn_801D01B4();
@@ -65,7 +65,7 @@ void CameraRenderClose::Update(float dt) {
 
     RpWorld *world = UnkRenderManagerSingleton_800289B0::Instance()->m_world;
     if (world != 0) {
-        fn_80462184(world, UnkSingleton_8000DCC0::Instance()->field_0x0);
+        RpWorldRemoveCamera(world, UnkSingleton_8000DCC0::Instance()->field_0x0);
     }
 }
 

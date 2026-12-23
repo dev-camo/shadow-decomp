@@ -437,7 +437,7 @@ void UnkModel_8022F058::Impl::CreateParts(int resourceKey, const UnkModelDesc_80
         Part &part = m_parts[i];
         RpClump *source = static_cast<RpClump *>(resources->GetData(resourceKey, group.field_0x04));
         if (source != 0) {
-            part.clump = fn_80457090(source);
+            part.clump = RpClumpClone(source);
             fn_80038C84(part.clump);
             int worldIndex = fn_80169350(fn_80169364(part.clump));
             SetClumpWorld(worlds->GetWorld(worldIndex), part.clump);
@@ -465,11 +465,11 @@ void UnkModel_8022F058::Impl::DestroyParts() {
         part.anim = 0;
         part.control = 0;
         if (part.clump != 0) {
-            RpWorld *world = fn_8046256C(part.clump);
+            RpWorld *world = RpClumpGetWorld(part.clump);
             if (world != 0) {
-                fn_804623EC(world, part.clump);
+                RpWorldRemoveClump(world, part.clump);
             }
-            fn_80457468(part.clump);
+            RpClumpDestroy(part.clump);
         }
     }
 }

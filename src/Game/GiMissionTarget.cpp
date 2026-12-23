@@ -102,7 +102,7 @@ GiMissionTargetImpl::GiMissionTargetImpl(int mission, int upsideDown) {
     }
 
     if (source != 0) {
-        m_model = fn_80457090(source);
+        m_model = RpClumpClone(source);
         if (m_model != 0) {
             m_frame = static_cast<RwFrame *>(m_model->object.parent);
             fn_80038B18(m_model);
@@ -118,11 +118,11 @@ GiMissionTargetImpl::GiMissionTargetImpl(int mission, int upsideDown) {
 
 GiMissionTargetImpl::~GiMissionTargetImpl() {
     if (m_model != 0) {
-        RpWorld *world = fn_8046256C(m_model);
+        RpWorld *world = RpClumpGetWorld(m_model);
         if (world != 0) {
-            fn_804623EC(world, m_model);
+            RpWorldRemoveClump(world, m_model);
         }
-        fn_80457468(m_model);
+        RpClumpDestroy(m_model);
         m_frame = 0;
         m_model = 0;
         if (m_parameters != 0) {
@@ -174,7 +174,7 @@ void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
         }
         RwMatrixScale(matrix, &scale, rwCOMBINEPRECONCAT);
         RwFrameUpdateObjects(m_frame);
-        fn_80456BC4(m_model);
+        RpClumpRender(m_model);
     }
 }
 
@@ -235,7 +235,7 @@ extern "C" void fn_802B4194(int mission) {
 
     if (stream != 0) {
         if (RwStreamFindChunk(stream, rwID_CLUMP, 0, 0)) {
-            s_models[index] = fn_80457698(stream);
+            s_models[index] = RpClumpStreamRead(stream);
         }
         RwStreamClose(stream, 0);
     }
@@ -244,11 +244,11 @@ extern "C" void fn_802B4194(int mission) {
 extern "C" void fn_802B4124(void) {
     for (int i = 0; i < 2; ++i) {
         if (s_models[i] != 0) {
-            RpWorld *world = fn_8046256C(s_models[i]);
+            RpWorld *world = RpClumpGetWorld(s_models[i]);
             if (world != 0) {
-                fn_804623EC(world, s_models[i]);
+                RpWorldRemoveClump(world, s_models[i]);
             }
-            fn_80457468(s_models[i]);
+            RpClumpDestroy(s_models[i]);
             s_models[i] = 0;
         }
     }

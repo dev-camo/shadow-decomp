@@ -195,7 +195,7 @@ template <> inline void TOneFileAsync<RwTexDictionary>::ReadStream(RwTexDictiona
 template <> inline void TOneFileAsync<RpClump>::ReadStream(RwTexDictionary *texDict) {
     if (RwStreamFindChunk(m_stream, 0x10, NULL, NULL)) {
         RwTexDictionarySetCurrent(texDict);
-        m_result = fn_80457698(m_stream);
+        m_result = RpClumpStreamRead(m_stream);
     }
 }
 
@@ -208,7 +208,7 @@ template <> inline void TOneFileAsync<RtDict>::ReadStream(RwTexDictionary *) {
 template <> inline void TOneFileAsync<RpWorld>::ReadStream(RwTexDictionary *texDict) {
     if (RwStreamFindChunk(m_stream, 0xB, NULL, NULL)) {
         RwTexDictionarySetCurrent(texDict);
-        m_result = fn_804556F4(m_stream);
+        m_result = RpWorldStreamRead(m_stream);
     }
 }
 

@@ -4,9 +4,9 @@
 #include <dolphin/gx.h>
 #include <math.h>
 
-RwInt32 lbl_805EDDD8 = 1; /* the instancing optimisation mode (inferred) */
+RwInt32 _RwDlPreInstanceOptimize = 1; /* the instancing optimisation mode */
 
-void fn_8046288C(RwResEntry *resEntry) {
+void _rxGCResEntryWaitDone(RwResEntry *resEntry) {
     RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(resEntry + 1);
 
     RPGAMECUBEWAITDRAWSYNC(vbHeader->syncToken);
@@ -15,7 +15,7 @@ void fn_8046288C(RwResEntry *resEntry) {
 /* Renders an atomic's or world sector's meshes from their display lists. A world sector whose
  * positions are fixed point is drawn relative to its box's corner, truncated toward zero to a
  * multiple of the fixed point step (x - fmod(x, step)). */
-void *fn_80462914(void *object, RpGameCubeRenderMesh *pipeData) {
+void *_rxGCDefaultRenderCallback(void *object, RpGameCubeRenderMesh *pipeData) {
     RwUInt32 numMeshes;
     RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
     RpGameCubeVertexDescriptor *vAttr = vbHeader->vertexDescriptors;
@@ -52,14 +52,15 @@ void *fn_80462914(void *object, RpGameCubeRenderMesh *pipeData) {
         }
     }
 
-    fn_80462C30(vtxFmt, pipeData);
+    _rwDlVtxFmtSetup(vtxFmt, pipeData);
     if (pipeData->geometryFlags & rpGEOMETRYNORMALS) {
         _rwDlTransformSetup(ltm, TRUE);
     } else {
         _rwDlTransformSetup(ltm, FALSE);
     }
-    matFunc = fn_804655D4(pipeData->geometryFlags, pipeData->lightMask, pipeData->hasAmbient,
-                          vbHeader->flags & rpGAMECUBEINSTANCEPRELITALPHA);
+    matFunc =
+        _rwDlObjectRenderSetup(pipeData->geometryFlags, pipeData->lightMask, pipeData->hasAmbient,
+                               vbHeader->flags & rpGAMECUBEINSTANCEPRELITALPHA);
     numMeshes = pipeData->meshHeader->numMeshes;
     mesh = (RpMesh *)(pipeData->meshHeader + 1);
 
@@ -100,34 +101,38 @@ void *fn_80462914(void *object, RpGameCubeRenderMesh *pipeData) {
     return object;
 }
 
-void fn_80462BF0(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback) {
+void _rxGameCubeAllInOneSetInstanceCallBack(RxPipelineNode *node,
+                                            RxGameCubeAllInOneCallBack callback) {
     RxGameCubeAllInOneData *nodeData = (RxGameCubeAllInOneData *)node->privateData;
 
     nodeData->instanceCallBack = callback;
 }
 
-void fn_80462BFC(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback) {
+void _rxGameCubeAllInOneSetReinstanceCallBack(RxPipelineNode *node,
+                                              RxGameCubeAllInOneCallBack callback) {
     RxGameCubeAllInOneData *nodeData = (RxGameCubeAllInOneData *)node->privateData;
 
     nodeData->reinstanceCallBack = callback;
 }
 
-void fn_80462C08(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback) {
+void _rxGameCubeAllInOneSetLightingCallBack(RxPipelineNode *node,
+                                            RxGameCubeAllInOneCallBack callback) {
     RxGameCubeAllInOneData *nodeData = (RxGameCubeAllInOneData *)node->privateData;
 
     nodeData->lightingCallBack = callback;
 }
 
-void fn_80462C14(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback) {
+void RxGameCubeAllInOneSetRenderCallBack(RxPipelineNode *node,
+                                         RxGameCubeAllInOneCallBack callback) {
     RxGameCubeAllInOneData *nodeData = (RxGameCubeAllInOneData *)node->privateData;
 
     nodeData->renderCallBack = callback;
 }
 
-void fn_80462C20(RwInt32 optimize) {
-    lbl_805EDDD8 = optimize;
+void RxGameCubePreInstanceSetOptimize(RwInt32 optimize) {
+    _RwDlPreInstanceOptimize = optimize;
 }
 
-RwInt32 fn_80462C28(void) {
-    return lbl_805EDDD8;
+RwInt32 RxGameCubePreInstanceGetOptimize(void) {
+    return _RwDlPreInstanceOptimize;
 }

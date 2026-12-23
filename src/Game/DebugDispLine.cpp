@@ -46,7 +46,7 @@ void DebugDispLine::Render(const Line &segment, const UnkDebugColor_802E0E84 &co
 
     RwRGBA rgba = ToRwRGBA(color);
     fn_80037B84(clump, &rgba);
-    fn_80456BC4(clump);
+    RpClumpRender(clump);
 }
 
 } // namespace System

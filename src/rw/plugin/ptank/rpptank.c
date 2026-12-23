@@ -26,7 +26,7 @@ static void *fn_804475A8(void *object, RwInt32 offset, RwInt32 size) {
     RpAtomic *atomic = object;
 
     if (PTANKEXT(atomic) != NULL) {
-        fn_8045B270(atomic->geometry->matList.materials[0], NULL);
+        RpMaterialSetTexture(atomic->geometry->matList.materials[0], NULL);
         if (PTANKEXT(atomic)->rawdata != NULL) {
             RwFree(PTANKEXT(atomic)->rawdata);
         }
@@ -41,8 +41,8 @@ RwBool fn_80447640(void) {
     lbl_805F144C =
         RwEngineRegisterPlugin(sizeof(void *), rpID_PTANKPLUGIN, fn_804485BC, fn_80448610);
     if (lbl_805F144C >= 0) {
-        lbl_805F1448 = fn_80458B6C(sizeof(RpPTankAtomicExtPrv *), rpID_PTANKPLUGIN, fn_80447598,
-                                   fn_804475A8, NULL);
+        lbl_805F1448 = RpAtomicRegisterPlugin(sizeof(RpPTankAtomicExtPrv *), rpID_PTANKPLUGIN,
+                                              fn_80447598, fn_804475A8, NULL);
         return lbl_805F1448 >= 0;
     }
     return FALSE;
@@ -387,7 +387,7 @@ RpAtomic *fn_804480C8(RwInt32 maxPCount, RwUInt32 dataFlags, RwUInt32 platFlags,
     RpAtomic *atomic;
     RpPTankAtomicExtPrv *ptank;
 
-    atomic = fn_80456DD8();
+    atomic = RpAtomicCreate();
     if (atomic != NULL) {
         ptank = RwMalloc(sizeof(RpPTankAtomicExtPrv), rwMEMHINT_PTANK);
         if (ptank != NULL) {
@@ -421,7 +421,7 @@ RpAtomic *fn_804480C8(RwInt32 maxPCount, RwUInt32 dataFlags, RwUInt32 platFlags,
                     RwRGBA color = {0, 0, 0, 255};
                     RwTexCoords uv[4] = {{0.0f, 0.0f}, {0.0f, 1.0f}, {1.0f, 1.0f}, {1.0f, 0.0f}};
 
-                    fn_8045B270(atomic->geometry->matList.materials[0], NULL);
+                    RpMaterialSetTexture(atomic->geometry->matList.materials[0], NULL);
 
                     ptank->cSize = size;
                     ptank->cRotate = 0.0f;
@@ -445,13 +445,13 @@ RpAtomic *fn_804480C8(RwInt32 maxPCount, RwUInt32 dataFlags, RwUInt32 platFlags,
             }
         }
     }
-    fn_80456FD8(atomic);
+    RpAtomicDestroy(atomic);
     return NULL;
 }
 
 /* Destroys a tank atomic */
 RwBool fn_804483E8(RpAtomic *atomic) {
-    return fn_80456FD8(atomic);
+    return RpAtomicDestroy(atomic);
 }
 
 /* Locks one stream of a tank; locking for writing marks it for instancing */

@@ -5,25 +5,25 @@
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
 
-static asm void fn_804649C0(register void *dst, register const RwV3d *start,
-                            register const RwV3d *end, register const RwReal *t,
-                            register RwInt32 numVertices, register RwUInt32 srcSize,
-                            register RwUInt32 dstSize, register RwInt32 padding);
+static asm void _rwDlV3dInterp(register void *dst, register const RwV3d *start,
+                               register const RwV3d *end, register const RwReal *t,
+                               register RwInt32 numVertices, register RwUInt32 srcSize,
+                               register RwUInt32 dstSize, register RwInt32 padding);
 
 /* Sets the GQR6 store setting for positions in a vertex format (their quantization type, and their
  * fraction bits in bits 8-13), or for floats without a format, and stores the component size in
  * *outSize.
- * The compiler expanded this function and the next one in fn_80464814. The debug build has both as
- * functions of their own, with these names, parameters and variables. */
+ * The compiler expanded this function and the next one in _rxGCInstanceMorphUpdate. The debug build
+ * has both as functions of their own, with these names, parameters and variables. */
 static inline void _rwDlV3dInterpPosGQRSetup(RpGameCubeVertexFormat *fmt, RwUInt32 *outSize) {
     /* GX component type to paired-single quantization type, and the component sizes */
-    static RwUInt8 lbl_805EDDE0[5] = {4, 6, 5, 7, 0};
-    static RwUInt8 lbl_805EDDE8[5] = {1, 1, 2, 2, 4};
+    static RwUInt8 vtxFmtTypeConvTable[5] = {4, 6, 5, 7, 0};
+    static RwUInt8 vtxFmtSizeConvTable[5] = {1, 1, 2, 2, 4};
     register RwUInt32 gqr = 0; /* an asm operand needs a register */
 
     if (fmt != NULL) {
-        gqr = lbl_805EDDE0[fmt->posType] | (fmt->posFrac << 8);
-        *outSize = lbl_805EDDE8[fmt->posType];
+        gqr = vtxFmtTypeConvTable[fmt->posType] | (fmt->posFrac << 8);
+        *outSize = vtxFmtSizeConvTable[fmt->posType];
     } else {
         *outSize = 4;
     }
@@ -55,8 +55,8 @@ static inline void _rwDlV3dInterpNormGQRSetup(RpGameCubeVertexFormat *fmt, RwUIn
 
 /* Writes an atomic's positions, and its normals, interpolated between its interpolator's start
  * and end morph targets into its instanced data, in the vertex format's component types */
-void fn_80464814(RpGeometry *geometry, RpGameCubeInstanceData *instance,
-                 RpInterpolator *interpolator) {
+void _rxGCInstanceMorphUpdate(RpGeometry *geometry, RpGameCubeInstanceData *instance,
+                              RpInterpolator *interpolator) {
     RwUInt32 size;
     void *data = instance->vertexDescriptors[0].data;
     RpMorphTarget *start = &geometry->morphTarget[interpolator->startMorphTarget];
@@ -64,7 +64,7 @@ void fn_80464814(RpGeometry *geometry, RpGameCubeInstanceData *instance,
     RwReal t = interpolator->recipTime * interpolator->position;
 
     _rwDlV3dInterpPosGQRSetup(GAMECUBEVERTEXFORMAT(geometry), &size);
-    fn_804649C0(data, start->verts, end->verts, &t, geometry->numVertices, 4, size, 0);
+    _rwDlV3dInterp(data, start->verts, end->verts, &t, geometry->numVertices, 4, size, 0);
     DCFlushRange(instance->vertexDescriptors[0].data, geometry->numVertices * (size * 3));
 
     if (geometry->flags & rpGEOMETRYNORMALS) {
@@ -72,8 +72,8 @@ void fn_80464814(RpGeometry *geometry, RpGameCubeInstanceData *instance,
         RwInt32 padding;
 
         _rwDlV3dInterpNormGQRSetup(GAMECUBEVERTEXFORMAT(geometry), &size, &padding);
-        fn_804649C0(normals, start->normals, end->normals, &t, geometry->numVertices, 4, size,
-                    padding);
+        _rwDlV3dInterp(normals, start->normals, end->normals, &t, geometry->numVertices, 4, size,
+                       padding);
         DCFlushRange(instance->vertexDescriptors[1].data,
                      geometry->numVertices * (padding + size * 3));
     }
@@ -87,10 +87,10 @@ void fn_80464814(RpGeometry *geometry, RpGameCubeInstanceData *instance,
  *
  * Hand-written paired-single code, as in the original: the quantizing psq stores have no C form,
  * so this is an asm function rather than a transcription of C. */
-static asm void fn_804649C0(register void *dst, register const RwV3d *start,
-                            register const RwV3d *end, register const RwReal *t,
-                            register RwInt32 numVertices, register RwUInt32 srcSize,
-                            register RwUInt32 dstSize, register RwInt32 padding) {
+static asm void _rwDlV3dInterp(register void *dst, register const RwV3d *start,
+                               register const RwV3d *end, register const RwReal *t,
+                               register RwInt32 numVertices, register RwUInt32 srcSize,
+                               register RwUInt32 dstSize, register RwInt32 padding) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     andi. r11, numVertices, 0x1

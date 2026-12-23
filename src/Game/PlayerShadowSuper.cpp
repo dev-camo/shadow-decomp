@@ -71,9 +71,9 @@ inline RwMatrix ToRwMatrix(const Matrix34 &matrix) {
 /* Takes clump out of its world, if it is in one. */
 inline void RemoveClumpFromWorld(RpClump *clump) {
     if (clump != 0) {
-        RpWorld *world = fn_8046256C(clump);
+        RpWorld *world = RpClumpGetWorld(clump);
         if (world != 0) {
-            fn_804623EC(world, clump);
+            RpWorldRemoveClump(world, clump);
         }
     }
 }
@@ -220,7 +220,7 @@ void UnkSuperObject_8027EFC4::Load() {
         for (int i = 0; i < 4; i++) {
             RpClump *clump = static_cast<RpClump *>(manager->GetData(key, s_motionModelIds[i]));
             if (clump != 0 && controls[i] != 0) {
-                clump = fn_80457090(clump);
+                clump = RpClumpClone(clump);
                 m_motionModels[i] = new Unk80015A7C(clump, controls[i]);
                 fn_80038198(clump, &m_parameters);
             }
@@ -230,7 +230,7 @@ void UnkSuperObject_8027EFC4::Load() {
         m_models[1] = static_cast<RpClump *>(manager->GetData(key, 8));
         for (int i = 0; i < 2; i++) {
             if (m_models[i] != 0) {
-                m_models[i] = fn_80457090(m_models[i]);
+                m_models[i] = RpClumpClone(m_models[i]);
                 fn_80038198(m_models[i], &m_parameters);
             }
         }
@@ -239,7 +239,7 @@ void UnkSuperObject_8027EFC4::Load() {
                 m_switchModels[i] =
                     static_cast<RpClump *>(manager->GetData(key, s_switchModelIds[i]));
                 if (m_switchModels[i] != 0) {
-                    m_switchModels[i] = fn_80457090(m_switchModels[i]);
+                    m_switchModels[i] = RpClumpClone(m_switchModels[i]);
                     fn_80038198(m_switchModels[i], &m_parameters);
                     fn_80038FC0(m_switchModels[i]);
                 }
@@ -256,18 +256,18 @@ void UnkSuperObject_8027EFC4::Release() {
             RpClump *clump = m_motionModels[i]->fn_8027E4D8();
             delete m_motionModels[i];
             m_motionModels[i] = 0;
-            fn_80457468(clump);
+            RpClumpDestroy(clump);
         }
     }
     for (int i = 0; i < 2; i++) {
         if (m_models[i] != 0) {
-            fn_80457468(m_models[i]);
+            RpClumpDestroy(m_models[i]);
             m_models[i] = 0;
         }
     }
     for (int i = 0; i < 5; i++) {
         if (m_switchModels[i] != 0) {
-            fn_80457468(m_switchModels[i]);
+            RpClumpDestroy(m_switchModels[i]);
             m_switchModels[i] = 0;
         }
     }

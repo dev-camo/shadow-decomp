@@ -110,30 +110,30 @@ RwBool fn_80448850(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 maxPCount
     RpMeshHeader *meshHeader;
     RpMesh *mesh;
 
-    format = fn_8046301C();
+    format = RpGameCubeVtxFmtCreate();
     geometryFlags = rpGEOMETRYPOSITIONS;
-    fn_80462F7C(format, rpF32, 0);
+    RpGameCubeVtxFmtSetPosition(format, rpF32, 0);
     if ((dataFlags & rpPTANKDFLAGNORMAL) == rpPTANKDFLAGNORMAL) {
         geometryFlags |= rpGEOMETRYNORMALS | rpGEOMETRYLIGHT;
-        fn_80462F88(format, rpF32, 0);
+        RpGameCubeVtxFmtSetNormal(format, rpF32, 0);
     }
     if (dataFlags & (rpPTANKDFLAGCOLOR | rpPTANKDFLAGVTXCOLOR | rpPTANKDFLAGCNSVTXCOLOR)) {
         geometryFlags |= rpGEOMETRYPRELIT;
-        fn_80462FA4(format, rpRGBA8);
+        RpGameCubeVtxFmtSetPreLight(format, rpRGBA8);
     }
     if (dataFlags & (rpPTANKDFLAGVTX2TEXCOORDS | rpPTANKDFLAGVTX4TEXCOORDS |
                      rpPTANKDFLAGCNSVTX2TEXCOORDS | rpPTANKDFLAGCNSVTX4TEXCOORDS)) {
         geometryFlags |= rpGEOMETRYTEXTURED;
-        fn_80462F94(format, rwTEXTURECOORDINATEINDEX0, rpF32, 0);
+        RpGameCubeVtxFmtSetTexCoord(format, rwTEXTURECOORDINATEINDEX0, rpF32, 0);
     }
 
-    geometry = fn_80458D24(1.0f);
+    geometry = RpGeometryCreateSpace(1.0f);
     geometry->flags = geometryFlags;
     geometry->numVertices = 1;
-    fn_80463104(geometry, format);
-    fn_804630C0(format);
+    RpGameCubeGeometrySetVtxFmt(geometry, format);
+    RpGameCubeVtxFmtDestroy(format);
 
-    material = fn_8045B13C();
+    material = RpMaterialCreate();
     surfaceProps.ambient = 0.3f;
     surfaceProps.specular = 1.0f;
     surfaceProps.diffuse = 1.0f;
@@ -141,9 +141,9 @@ RwBool fn_80448850(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 maxPCount
     /* (sic) triangle is an uninitialised scratch value: the call is made for its side effect of
      * adding the material to the geometry's material list, and the material index it writes into
      * the triangle is not used */
-    fn_8045905C(geometry, &triangle, material);
+    RpGeometryTriangleSetMaterial(geometry, &triangle, material);
 
-    meshHeader = fn_8045BF30(sizeof(RpMeshHeader) + sizeof(RpMesh));
+    meshHeader = _rpMeshHeaderCreate(sizeof(RpMeshHeader) + sizeof(RpMesh));
     memset(meshHeader, 0, sizeof(RpMeshHeader) + sizeof(RpMesh));
     meshHeader->flags = (meshHeader->flags & ~rpMESHHEADERPRIMMASK) |
                         RPMESHGLOBAL(primTypeToMeshFlags)[rwPRIMTYPEPOINTLIST];
@@ -152,14 +152,14 @@ RwBool fn_80448850(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 maxPCount
     mesh->indices = (RxVertexIndex *)mesh;
     mesh->material = material;
     meshHeader->numMeshes = 1;
-    meshHeader->serialNum = fn_8045CA20();
+    meshHeader->serialNum = _rpMeshGetNextSerialNumber();
     meshHeader->firstMeshOffset = 0;
     meshHeader->totalIndicesInMesh = 0;
     geometry->mesh = meshHeader;
 
-    atomic = fn_80456F0C(atomic, geometry, 0);
-    fn_8045985C(geometry);
-    fn_8045B1F4(material);
+    atomic = RpAtomicSetGeometry(atomic, geometry, 0);
+    RpGeometryDestroy(geometry);
+    RpMaterialDestroy(material);
     fn_80448658(atomic);
     atomic->pipeline = lbl_805F1450;
     return TRUE;

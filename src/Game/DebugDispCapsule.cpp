@@ -73,7 +73,7 @@ void DebugDispCapsule::Render(const Vector3 &center, float halfLength, float rad
     RwFrameScale(part, &capScale, rwCOMBINEPRECONCAT);
     RwFrameScale(part->next, &bodyScale, rwCOMBINEREPLACE);
 
-    fn_80456BC4(clump);
+    RpClumpRender(clump);
 }
 
 } // namespace System

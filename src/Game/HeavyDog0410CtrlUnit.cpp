@@ -84,12 +84,12 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
     RpClump *source =
         static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 8));
     if (source != 0) {
-        m_clumps[0] = fn_80457090(source);
+        m_clumps[0] = RpClumpClone(source);
     }
     source =
         static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 9));
     if (source != 0) {
-        m_clumps[1] = fn_80457090(source);
+        m_clumps[1] = RpClumpClone(source);
     }
 
     for (int i = 0; i < 2; i++) {
@@ -134,11 +134,11 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
 HeavyDog0410CtrlUnit_Mine::~HeavyDog0410CtrlUnit_Mine() {
     for (int i = 0; i < 2; i++) {
         if (m_clumps[i] != 0) {
-            RpWorld *world = fn_8046256C(m_clumps[i]);
+            RpWorld *world = RpClumpGetWorld(m_clumps[i]);
             if (world != 0) {
-                fn_804623EC(world, m_clumps[i]);
+                RpWorldRemoveClump(world, m_clumps[i]);
             }
-            fn_80457468(m_clumps[i]);
+            RpClumpDestroy(m_clumps[i]);
             m_clumps[i] = 0;
             m_frames[i] = 0;
         }

@@ -125,12 +125,13 @@ static RwInt32 fn_80037E90(const void *object, RwInt32 offset, RwInt32 size) {
 }
 
 extern "C" int fn_80037E0C(void) {
-    s_atomicDataOffset =
-        fn_80458B6C(sizeof(UnkAtomicData_80037E0C), 0x1FF, fn_8003809C, fn_80038098, fn_80038020);
+    s_atomicDataOffset = RpAtomicRegisterPlugin(sizeof(UnkAtomicData_80037E0C), 0x1FF, fn_8003809C,
+                                                fn_80038098, fn_80038020);
     if (s_atomicDataOffset < 0) {
         return FALSE;
     }
-    RwInt32 streamOffset = fn_80458BEC(0x1FF, fn_80037F4C, fn_80037E98, fn_80037E90);
+    RwInt32 streamOffset =
+        RpAtomicRegisterPluginStream(0x1FF, fn_80037F4C, fn_80037E98, fn_80037E90);
     if (streamOffset != s_atomicDataOffset) {
         return FALSE;
     }
@@ -193,8 +194,8 @@ static RpAtomic *fn_80037C4C(RpAtomic *atomic) {
     RpGeometry *geometry = atomic->geometry;
     if (geometry != NULL) {
         geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
-        fn_804590E8(geometry, fn_80037CE0,
-                    s_atomicDataOffset > 0 ? &ATOMICDATA(atomic)->color : NULL);
+        RpGeometryForAllMaterials(geometry, fn_80037CE0,
+                                  s_atomicDataOffset > 0 ? &ATOMICDATA(atomic)->color : NULL);
     }
     fn_80037D04(atomic)->renderCallBack(atomic);
     return atomic;
@@ -220,7 +221,7 @@ static RpAtomic *fn_80037BB0(RpAtomic *atomic, void *data) {
 }
 
 extern "C" void fn_80037B84(RpClump *clump, const RwRGBA *color) {
-    fn_80456C54(clump, fn_80037BB0, const_cast<RwRGBA *>(color));
+    RpClumpForAllAtomics(clump, fn_80037BB0, const_cast<RwRGBA *>(color));
 }
 
 /* Sets the delta morph animation of the atomic to data. */
@@ -253,13 +254,13 @@ static RpAtomic *fn_80037AB4(RpAtomic *atomic, void *data) {
 
 extern "C" void fn_80037A80(RpClump *clump, void *resource) {
     if (clump != NULL) {
-        fn_80456C54(clump, fn_80037B54, resource);
+        RpClumpForAllAtomics(clump, fn_80037B54, resource);
     }
 }
 
 extern "C" void fn_80037A48(RpClump *clump, float dt) {
     if (clump != NULL) {
-        fn_80456C54(clump, fn_80037B20, &dt);
+        RpClumpForAllAtomics(clump, fn_80037B20, &dt);
     }
 }
 
@@ -270,7 +271,7 @@ extern "C" void fn_800379E8(RpClump *clump, float value) {
         value = 1.0f;
     }
     if (clump != NULL) {
-        fn_80456C54(clump, fn_80037AB4, &value);
+        RpClumpForAllAtomics(clump, fn_80037AB4, &value);
     }
 }
 

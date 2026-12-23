@@ -22,7 +22,7 @@ void Unk801A35ACItem::fn_801A4298(int resourceKey, int index) {
         RpClump *source = static_cast<RpClump *>(
             UnkResourceManager_800122D4::Instance()->GetData(resourceKey, index));
         if (source != 0) {
-            m_clump = fn_80457090(source);
+            m_clump = RpClumpClone(source);
             if (m_clump != 0) {
                 m_frame = static_cast<RwFrame *>(m_clump->object.parent);
                 int selector = fn_80169350(fn_80169364(m_clump));
@@ -98,11 +98,11 @@ void Unk801A35ACItem::fn_801A4144() {
         RwFrameRemoveChild(m_frame);
     }
     if (m_clump != 0) {
-        RpWorld *world = fn_8046256C(m_clump);
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_clump);
+            RpWorldRemoveClump(world, m_clump);
         }
-        fn_80457468(m_clump);
+        RpClumpDestroy(m_clump);
         m_clump = 0;
         m_frame = 0;
     }
@@ -115,9 +115,9 @@ void Unk801A35ACItem::fn_801A3FB0(float value) {
         if (field_0xC < 1.0f) {
             if (field_0x14 == 6) {
                 field_0x14 = 10;
-                RpWorld *current = fn_8046256C(m_clump);
+                RpWorld *current = RpClumpGetWorld(m_clump);
                 if (current != 0) {
-                    fn_804623EC(current, m_clump);
+                    RpWorldRemoveClump(current, m_clump);
                 }
                 RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(field_0x14);
                 SetClumpWorld(world, m_clump);
@@ -131,9 +131,9 @@ void Unk801A35ACItem::fn_801A3FB0(float value) {
             }
         } else if (field_0x14 != field_0x10) {
             field_0x14 = field_0x10;
-            RpWorld *current = fn_8046256C(m_clump);
+            RpWorld *current = RpClumpGetWorld(m_clump);
             if (current != 0) {
-                fn_804623EC(current, m_clump);
+                RpWorldRemoveClump(current, m_clump);
             }
             RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(field_0x14);
             SetClumpWorld(world, m_clump);

@@ -16,7 +16,7 @@
         }                                                                                          \
     } while (0)
 
-RwUInt32 fn_8046ACBC(const RpGameCubeVertexDescBuilder *builder) {
+RwUInt32 _rwGCNDisplayListGetStride(const RpGameCubeVertexDescBuilder *builder) {
     RwInt32 i;
     RwUInt32 type;
     RwUInt32 stride = 0;
@@ -41,7 +41,7 @@ RwUInt32 fn_8046ACBC(const RpGameCubeVertexDescBuilder *builder) {
             break;
         case GX_VA_POS:
             type = (builder->vcd[0] >> 9) & 3;
-            ATTRIBUTEBYTES(stride, type, fn_8046693C(builder));
+            ATTRIBUTEBYTES(stride, type, rwGCNPosGetSize(builder));
             break;
         case GX_VA_NRM:
             cnt = (builder->vat[0] >> 9) & 1;
@@ -52,52 +52,52 @@ RwUInt32 fn_8046ACBC(const RpGameCubeVertexDescBuilder *builder) {
                     cnt = 1;
                 }
                 if (type == GX_DIRECT) {
-                    stride += cnt * fn_804669A0(builder);
+                    stride += cnt * rwGCNNrmGetSize(builder);
                 } else if (type == GX_INDEX8) {
                     stride += cnt;
                 } else if (type == GX_INDEX16) {
                     stride += cnt * 2;
                 }
             } else {
-                ATTRIBUTEBYTES(stride, type, fn_804669A0(builder));
+                ATTRIBUTEBYTES(stride, type, rwGCNNrmGetSize(builder));
             }
             break;
         case GX_VA_CLR0:
         case GX_VA_CLR1:
             type = (builder->vcd[0] >> ((i - GX_VA_CLR0) * 2 + 13)) & 3;
-            ATTRIBUTEBYTES(stride, type, fn_804669EC(builder, i - GX_VA_CLR0));
+            ATTRIBUTEBYTES(stride, type, rwGCNClrGetSize(builder, i - GX_VA_CLR0));
             break;
         case GX_VA_TEX0:
             type = (builder->vcd[1] >> (2 * 0)) & 3;
-            ATTRIBUTEBYTES(stride, type, fn_80466A54(builder, 0));
+            ATTRIBUTEBYTES(stride, type, rwGCNTexGetSize(builder, 0));
             break;
         case GX_VA_TEX1:
             type = (builder->vcd[1] >> (2 * 1)) & 3;
-            ATTRIBUTEBYTES(stride, type, fn_80466A54(builder, 1));
+            ATTRIBUTEBYTES(stride, type, rwGCNTexGetSize(builder, 1));
             break;
         case GX_VA_TEX2:
             type = (builder->vcd[1] >> (2 * 2)) & 3;
-            ATTRIBUTEBYTES(stride, type, fn_80466A54(builder, 2));
+            ATTRIBUTEBYTES(stride, type, rwGCNTexGetSize(builder, 2));
             break;
         case GX_VA_TEX3:
             type = (builder->vcd[1] >> (2 * 3)) & 3;
-            ATTRIBUTEBYTES(stride, type, fn_80466A54(builder, 3));
+            ATTRIBUTEBYTES(stride, type, rwGCNTexGetSize(builder, 3));
             break;
         case GX_VA_TEX4:
             type = (builder->vcd[1] >> (2 * 4)) & 3;
-            ATTRIBUTEBYTES(stride, type, fn_80466A54(builder, 4));
+            ATTRIBUTEBYTES(stride, type, rwGCNTexGetSize(builder, 4));
             break;
         case GX_VA_TEX5:
             type = (builder->vcd[1] >> (2 * 5)) & 3;
-            ATTRIBUTEBYTES(stride, type, fn_80466A54(builder, 5));
+            ATTRIBUTEBYTES(stride, type, rwGCNTexGetSize(builder, 5));
             break;
         case GX_VA_TEX6:
             type = (builder->vcd[1] >> (2 * 6)) & 3;
-            ATTRIBUTEBYTES(stride, type, fn_80466A54(builder, 6));
+            ATTRIBUTEBYTES(stride, type, rwGCNTexGetSize(builder, 6));
             break;
         case GX_VA_TEX7:
             type = (builder->vcd[1] >> (2 * 7)) & 3;
-            ATTRIBUTEBYTES(stride, type, fn_80466A54(builder, 7));
+            ATTRIBUTEBYTES(stride, type, rwGCNTexGetSize(builder, 7));
             break;
         }
     }
@@ -106,9 +106,9 @@ RwUInt32 fn_8046ACBC(const RpGameCubeVertexDescBuilder *builder) {
 
 /* The size of a display list, rounded up to 32 bytes: each strip has a 3-byte header and each index
  * a vertex. A list of separate triangles counts as one strip. */
-RwUInt32 fn_8046B094(const RpGameCubeVertexDescBuilder *builder, RwUInt32 numStrips,
-                     RwUInt32 numIndices) {
-    RwUInt32 stride = fn_8046ACBC(builder);
+RwUInt32 _rwGCNDisplayListGetSize(const RpGameCubeVertexDescBuilder *builder, RwUInt32 numStrips,
+                                  RwUInt32 numIndices) {
+    RwUInt32 stride = _rwGCNDisplayListGetStride(builder);
     RwUInt32 size = numStrips * 3 + numIndices * stride;
 
     size = (size + 31) & ~31;
@@ -116,7 +116,8 @@ RwUInt32 fn_8046B094(const RpGameCubeVertexDescBuilder *builder, RwUInt32 numStr
 }
 
 /* Prepares a mesh's display list record over cleared data; the mesh index is not used */
-void fn_8046B0E0(RpGameCubeDisplayList *displayList, RwInt32 meshIndex, RwUInt32 size, void *data) {
+void _rwGCNDisplayListInitialize(RpGameCubeDisplayList *displayList, RwInt32 meshIndex,
+                                 RwUInt32 size, void *data) {
     displayList->data = data;
     displayList->size = size;
     memset(data, 0, size);

@@ -343,11 +343,11 @@ bool ResourceOneFile::UnloadFiles() {
             fn_804129D4(field_0x14[i].motionId);
             break;
         case UnkResourceOneFileRecord::TYPE_DFF: {
-            RpWorld *world = fn_8046256C(static_cast<RpClump *>(field_0x14[i].data));
+            RpWorld *world = RpClumpGetWorld(static_cast<RpClump *>(field_0x14[i].data));
             if (world != NULL) {
-                fn_804623EC(world, static_cast<RpClump *>(field_0x14[i].data));
+                RpWorldRemoveClump(world, static_cast<RpClump *>(field_0x14[i].data));
             }
-            fn_80457468(static_cast<RpClump *>(field_0x14[i].data));
+            RpClumpDestroy(static_cast<RpClump *>(field_0x14[i].data));
             break;
         }
         case UnkResourceOneFileRecord::TYPE_TXD:

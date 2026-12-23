@@ -58,11 +58,11 @@ CHECK_SIZEOF(WorldSectorChunk, 0x2C);
 /* the world stream module's registration, then the rights read from the last world and world
  * sector streams: the plugin that owns the pipeline and its data, declared in reverse address order
  * (the compiler places them in .sbss last first) */
-static RwModuleInfo lbl_805F14B0;
-static RwUInt32 lbl_805F14AC; /* world pipeline plugin */
-static RwUInt32 lbl_805F14A8; /* world pipeline plugin data */
-static RwUInt32 lbl_805F14A4; /* world sector pipeline plugin */
-static RwUInt32 lbl_805F14A0; /* world sector pipeline plugin data */
+static RwModuleInfo binWorldModule;
+static RwUInt32 lastSeenWorldRightsPluginId; /* world pipeline plugin */
+static RwUInt32 lastSeenWorldExtraData;      /* world pipeline plugin data */
+static RwUInt32 lastSeenSectRightsPluginId;  /* world sector pipeline plugin */
+static RwUInt32 lastSeenSectExtraData;       /* world sector pipeline plugin data */
 
 /* Takes the next size bytes of a world's allocation */
 static inline RwUInt8 *WorldMemoryTake(RwUInt8 **memory, RwUInt32 size) {
@@ -73,21 +73,22 @@ static inline RwUInt8 *WorldMemoryTake(RwUInt8 **memory, RwUInt32 size) {
 }
 
 /* world rights stream read */
-RwStream *fn_80454AA4(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                      RwInt32 size) {
-    if (RwStreamReadInt32(stream, (RwInt32 *)&lbl_805F14AC, sizeof(RwInt32)) == NULL) {
+RwStream *_rpReadWorldRights(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                             RwInt32 size) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&lastSeenWorldRightsPluginId, sizeof(RwInt32)) ==
+        NULL) {
         return NULL;
     }
     if (length == 8 &&
-        RwStreamReadInt32(stream, (RwInt32 *)&lbl_805F14A8, sizeof(RwInt32)) == NULL) {
+        RwStreamReadInt32(stream, (RwInt32 *)&lastSeenWorldExtraData, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
     return stream;
 }
 
 /* world rights stream write */
-RwStream *fn_80454B20(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size) {
+RwStream *_rpWriteWorldRights(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                              RwInt32 size) {
     const RpWorld *world = object;
 
     if (RwStreamWriteInt32(stream, (RwInt32 *)&world->pipeline->pluginId, sizeof(RwInt32)) ==
@@ -102,7 +103,7 @@ RwStream *fn_80454B20(RwStream *stream, RwInt32 length, const void *object, RwIn
 }
 
 /* world rights stream size: only for a pipeline that a plugin owns */
-RwInt32 fn_80454B9C(const void *object, RwInt32 offset, RwInt32 size) {
+RwInt32 _rpSizeWorldRights(const void *object, RwInt32 offset, RwInt32 size) {
     const RpWorld *world = object;
 
     if (world->pipeline != NULL && world->pipeline->pluginId != 0) {
@@ -112,21 +113,22 @@ RwInt32 fn_80454B9C(const void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* world sector rights stream read */
-RwStream *fn_80454BC4(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                      RwInt32 size) {
-    if (RwStreamReadInt32(stream, (RwInt32 *)&lbl_805F14A4, sizeof(RwInt32)) == NULL) {
+RwStream *_rpReadSectRights(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                            RwInt32 size) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&lastSeenSectRightsPluginId, sizeof(RwInt32)) ==
+        NULL) {
         return NULL;
     }
     if (length == 8 &&
-        RwStreamReadInt32(stream, (RwInt32 *)&lbl_805F14A0, sizeof(RwInt32)) == NULL) {
+        RwStreamReadInt32(stream, (RwInt32 *)&lastSeenSectExtraData, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
     return stream;
 }
 
 /* world sector rights stream write */
-RwStream *fn_80454C40(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size) {
+RwStream *_rpWriteSectRights(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                             RwInt32 size) {
     const RpWorldSector *sector = object;
 
     if (RwStreamWriteInt32(stream, (RwInt32 *)&sector->pipeline->pluginId, sizeof(RwInt32)) ==
@@ -141,7 +143,7 @@ RwStream *fn_80454C40(RwStream *stream, RwInt32 length, const void *object, RwIn
 }
 
 /* world sector rights stream size */
-RwInt32 fn_80454CBC(const void *object, RwInt32 offset, RwInt32 size) {
+RwInt32 _rpSizeSectRights(const void *object, RwInt32 offset, RwInt32 size) {
     const RpWorldSector *sector = object;
 
     if (sector->pipeline != NULL && sector->pipeline->pluginId != 0) {
@@ -153,8 +155,8 @@ RwInt32 fn_80454CBC(const void *object, RwInt32 offset, RwInt32 size) {
 /* Reads a world sector: its header, then (unless the world is native) its vertices, normals,
  * prelit colours, texture coordinates and triangles, then its plugin data. The sector and its
  * arrays are taken from *memory. */
-static RpWorldSector *fn_80454CE4(RwStream *stream, RwUInt8 **memory, RpWorld *world,
-                                  RwInt32 format) {
+static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **memory, RpWorld *world,
+                                            RwInt32 format) {
     RwUInt32 version;
     WorldSectorChunk header;
     RpWorldSector *sector;
@@ -173,9 +175,9 @@ static RpWorldSector *fn_80454CE4(RwStream *stream, RwUInt8 **memory, RpWorld *w
     }
     RwMemNative32(&header, sizeof(header));
 
-    sector = (RpWorldSector *)WorldMemoryTake(memory, lbl_8056D880.sizeOfStruct);
+    sector = (RpWorldSector *)WorldMemoryTake(memory, sectorTKList.sizeOfStruct);
     if (sector == NULL) {
-        RPWORLDERROR((E_RW_NOMEM, lbl_8056D880.sizeOfStruct));
+        RPWORLDERROR((E_RW_NOMEM, sectorTKList.sizeOfStruct));
         return NULL;
     }
 
@@ -284,22 +286,23 @@ static RpWorldSector *fn_80454CE4(RwStream *stream, RwUInt8 **memory, RpWorld *w
     }
 
     if (status) {
-        _rwPluginRegistryInitObject(&lbl_8056D880, sector);
-        lbl_805F14A4 = 0;
-        lbl_805F14A0 = 0;
-        if (status && _rwPluginRegistryReadDataChunks(&lbl_8056D880, stream, sector) == NULL) {
+        _rwPluginRegistryInitObject(&sectorTKList, sector);
+        lastSeenSectRightsPluginId = 0;
+        lastSeenSectExtraData = 0;
+        if (status && _rwPluginRegistryReadDataChunks(&sectorTKList, stream, sector) == NULL) {
             status = FALSE;
         }
-        if (status && lbl_805F14A4 != 0) {
-            _rwPluginRegistryInvokeRights(&lbl_8056D880, lbl_805F14A4, sector, lbl_805F14A0);
+        if (status && lastSeenSectRightsPluginId != 0) {
+            _rwPluginRegistryInvokeRights(&sectorTKList, lastSeenSectRightsPluginId, sector,
+                                          lastSeenSectExtraData);
         }
     }
 
     if (!status) {
         if (world->object.privateFlags & rpWORLDSINGLEMALLOC) {
-            fn_8045F6E0((RpSector *)sector);
+            _rpWorldSectorDeinstanceAll((RpSector *)sector);
         } else {
-            fn_8045F7D0((RpSector *)sector);
+            _rpWorldSectorDestroyRecurse((RpSector *)sector);
         }
         return NULL;
     }
@@ -307,8 +310,8 @@ static RpWorldSector *fn_80454CE4(RwStream *stream, RwUInt8 **memory, RpWorld *w
 }
 
 /* Reads a plane sector and the subtrees on each side of it */
-static RpPlaneSector *fn_804552AC(RwStream *stream, RwUInt8 **memory, RpWorld *world,
-                                  RwInt32 format) {
+static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, RpWorld *world,
+                                            RwInt32 format) {
     RwUInt32 length;
     RwUInt32 version;
     RpSector *subTree;
@@ -354,7 +357,7 @@ static RpPlaneSector *fn_804552AC(RwStream *stream, RwUInt8 **memory, RpWorld *w
             status = FALSE;
         }
         if (status) {
-            subTree = (RpSector *)fn_80454CE4(stream, memory, world, format);
+            subTree = (RpSector *)WorldSectorStreamRead(stream, memory, world, format);
             plane->leftSubTree = subTree;
             if (subTree == NULL) {
                 status = FALSE;
@@ -369,7 +372,7 @@ static RpPlaneSector *fn_804552AC(RwStream *stream, RwUInt8 **memory, RpWorld *w
             status = FALSE;
         }
         if (status) {
-            subTree = (RpSector *)fn_804552AC(stream, memory, world, format);
+            subTree = (RpSector *)PlaneSectorStreamRead(stream, memory, world, format);
             plane->leftSubTree = subTree;
             if (subTree == NULL) {
                 status = FALSE;
@@ -387,7 +390,7 @@ static RpPlaneSector *fn_804552AC(RwStream *stream, RwUInt8 **memory, RpWorld *w
                 status = FALSE;
             }
             if (status) {
-                subTree = (RpSector *)fn_80454CE4(stream, memory, world, format);
+                subTree = (RpSector *)WorldSectorStreamRead(stream, memory, world, format);
                 plane->rightSubTree = subTree;
                 if (subTree == NULL) {
                     status = FALSE;
@@ -402,7 +405,7 @@ static RpPlaneSector *fn_804552AC(RwStream *stream, RwUInt8 **memory, RpWorld *w
                 status = FALSE;
             }
             if (status) {
-                subTree = (RpSector *)fn_804552AC(stream, memory, world, format);
+                subTree = (RpSector *)PlaneSectorStreamRead(stream, memory, world, format);
                 plane->rightSubTree = subTree;
                 if (subTree == NULL) {
                     status = FALSE;
@@ -414,9 +417,9 @@ static RpPlaneSector *fn_804552AC(RwStream *stream, RwUInt8 **memory, RpWorld *w
     if (!status) {
         if (plane->leftSubTree != NULL) {
             if (world->object.privateFlags & rpWORLDSINGLEMALLOC) {
-                fn_8045F6E0(plane->leftSubTree);
+                _rpWorldSectorDeinstanceAll(plane->leftSubTree);
             } else {
-                fn_8045F7D0(plane->leftSubTree);
+                _rpWorldSectorDestroyRecurse(plane->leftSubTree);
             }
             plane->leftSubTree = NULL;
         }
@@ -426,7 +429,7 @@ static RpPlaneSector *fn_804552AC(RwStream *stream, RwUInt8 **memory, RpWorld *w
 }
 
 /* Reads a world: the header sizes one allocation for the world, its sectors and their arrays */
-RpWorld *fn_804556F4(RwStream *stream) {
+RpWorld *RpWorldStreamRead(RwStream *stream) {
     RwUInt8 *memory;
     RwUInt32 length;
     RwUInt32 version;
@@ -459,9 +462,9 @@ RpWorld *fn_804556F4(RwStream *stream) {
     }
     RwMemNative32(&header, sizeof(header));
 
-    size = lbl_8056D898.sizeOfStruct;
+    size = worldTKList.sizeOfStruct;
     size += header.numPlaneSectors * sizeof(RpPlaneSector);
-    size += header.numWorldSectors * lbl_8056D880.sizeOfStruct;
+    size += header.numWorldSectors * sectorTKList.sizeOfStruct;
     format = header.format;
     texCoordSetBits = header.format & 0xFF0000;
     if (texCoordSetBits != 0) {
@@ -491,11 +494,11 @@ RpWorld *fn_804556F4(RwStream *stream) {
         return NULL;
     }
     memset(world, 0, size);
-    memory = (RwUInt8 *)world + lbl_8056D898.sizeOfStruct;
+    memory = (RwUInt8 *)world + worldTKList.sizeOfStruct;
 
     RWOBJECTINITIALIZE(&world->object, rpWORLD, 0);
     world->object.privateFlags = rpWORLDSINGLEMALLOC;
-    fn_8045FCFC(world, size);
+    _rpWorldRegisterWorld(world, size);
 
     world->flags = format;
     world->renderOrder = rpWORLDRENDERBACK2FRONT;
@@ -510,49 +513,49 @@ RpWorld *fn_804556F4(RwStream *stream) {
     rwLinkListInitialize(&world->directionalLightList);
 
     if (!RwStreamFindChunk(stream, rwID_MATLIST, NULL, &chunkVersion)) {
-        fn_8045FFA0(world);
+        RpWorldDestroy(world);
         return NULL;
     }
     if (chunkVersion < rwLIBRARYBASEVERSION || chunkVersion > RW_STREAM_VERSION) {
         RPWORLDERROR((E_RW_BADVERSION));
-        fn_8045FFA0(world);
+        RpWorldDestroy(world);
         return NULL;
     }
-    if (fn_8045B924(stream, &world->matList) == NULL) {
-        fn_8045FFA0(world);
+    if (_rpMaterialListStreamRead(stream, &world->matList) == NULL) {
+        RpWorldDestroy(world);
         return NULL;
     }
 
     if (header.rootIsWorldSector) {
         if (!RwStreamFindChunk(stream, rwID_ATOMICSECT, NULL, &chunkVersion)) {
-            fn_8045FFA0(world);
+            RpWorldDestroy(world);
             return NULL;
         }
         if (chunkVersion < rwLIBRARYBASEVERSION || chunkVersion > RW_STREAM_VERSION) {
             RPWORLDERROR((E_RW_BADVERSION));
-            fn_8045FFA0(world);
+            RpWorldDestroy(world);
             return NULL;
         }
-        rootSector = (RpSector *)fn_80454CE4(stream, &memory, world, format);
+        rootSector = (RpSector *)WorldSectorStreamRead(stream, &memory, world, format);
         world->rootSector = rootSector;
         if (rootSector == NULL) {
-            fn_8045FFA0(world);
+            RpWorldDestroy(world);
             return NULL;
         }
     } else {
         if (!RwStreamFindChunk(stream, rwID_PLANESECT, NULL, &chunkVersion)) {
-            fn_8045FFA0(world);
+            RpWorldDestroy(world);
             return NULL;
         }
         if (chunkVersion < rwLIBRARYBASEVERSION || chunkVersion > RW_STREAM_VERSION) {
             RPWORLDERROR((E_RW_BADVERSION));
-            fn_8045FFA0(world);
+            RpWorldDestroy(world);
             return NULL;
         }
-        rootSector = (RpSector *)fn_804552AC(stream, &memory, world, format);
+        rootSector = (RpSector *)PlaneSectorStreamRead(stream, &memory, world, format);
         world->rootSector = rootSector;
         if (rootSector == NULL) {
-            fn_8045FFA0(world);
+            RpWorldDestroy(world);
             return NULL;
         }
     }
@@ -560,42 +563,43 @@ RpWorld *fn_804556F4(RwStream *stream) {
     world->numClumpsInWorld = 0;
     world->currentClumpLink = &world->clumpList.link;
     world->boundingBox = header.boundingBox;
-    fn_8045FBA4(world);
-    fn_80460120(world, NULL);
+    _rpWorldSetupSectorBoundingBoxes(world);
+    RpWorldSetSectorRenderCallBack(world, NULL);
 
     /* set each textured material's texture again */
     for (i = 0; i < world->matList.numMaterials; i++) {
         material = world->matList.materials[i];
         if (material->texture != NULL) {
-            fn_8045B270(material, material->texture);
+            RpMaterialSetTexture(material, material->texture);
         }
     }
 
-    _rwPluginRegistryInitObject(&lbl_8056D898, world);
-    lbl_805F14AC = 0;
-    lbl_805F14A8 = 0;
-    if (_rwPluginRegistryReadDataChunks(&lbl_8056D898, stream, world) == NULL) {
-        fn_8045FFA0(world);
+    _rwPluginRegistryInitObject(&worldTKList, world);
+    lastSeenWorldRightsPluginId = 0;
+    lastSeenWorldExtraData = 0;
+    if (_rwPluginRegistryReadDataChunks(&worldTKList, stream, world) == NULL) {
+        RpWorldDestroy(world);
         return NULL;
     }
-    if (lbl_805F14AC != 0) {
-        _rwPluginRegistryInvokeRights(&lbl_8056D898, lbl_805F14AC, world, lbl_805F14A8);
+    if (lastSeenWorldRightsPluginId != 0) {
+        _rwPluginRegistryInvokeRights(&worldTKList, lastSeenWorldRightsPluginId, world,
+                                      lastSeenWorldExtraData);
     }
-    if (fn_8045FDB0(world) == NULL) {
-        fn_8045FFA0(world);
+    if (RpWorldUnlock(world) == NULL) {
+        RpWorldDestroy(world);
         return NULL;
     }
     return world;
 }
 
 /* engine plugin destructor */
-void *fn_80455CE4(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F14B0.numInstances--;
+void *_rpBinaryWorldClose(void *instance, RwInt32 offset, RwInt32 size) {
+    binWorldModule.numInstances--;
     return instance;
 }
 
 /* engine plugin constructor */
-void *fn_80455CF8(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F14B0.numInstances++;
+void *_rpBinaryWorldOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    binWorldModule.numInstances++;
     return instance;
 }

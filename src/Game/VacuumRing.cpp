@@ -97,7 +97,7 @@ void Ring::OnDraw(RednerDrawArgs &args) {
 
         fn_800E9CEC(frame, rwCOMBINEREPLACE, angle);
         RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
-        fn_80456BC4(m_clump);
+        RpClumpRender(m_clump);
     }
 
     UnkRenderManagerSingleton_800289B0::Instance()->RestoreDefaultEntry();

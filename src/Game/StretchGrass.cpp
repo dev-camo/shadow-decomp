@@ -360,7 +360,7 @@ void SetStretchGrass::OnDraw(RednerDrawArgs &args) {
         if (m_drawState == s_activeState && m_drawStretch != 0.0f) {
             float weight = m_drawStretch;
 
-            fn_80456C54(m_clump, fn_8014D7F8, &weight);
+            RpClumpForAllAtomics(m_clump, fn_8014D7F8, &weight);
 
             RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
 
@@ -368,7 +368,7 @@ void SetStretchGrass::OnDraw(RednerDrawArgs &args) {
             fn_800E9C64(frame, rwCOMBINEPOSTCONCAT, m_drawState->m_rotation.x);
             fn_800E9CEC(frame, rwCOMBINEPOSTCONCAT, m_drawState->m_rotation.y);
             RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
-            fn_80456BC4(m_clump);
+            RpClumpRender(m_clump);
         } else {
             RwFrame *frame = static_cast<RwFrame *>(m_clumpOne->object.parent);
 
@@ -376,7 +376,7 @@ void SetStretchGrass::OnDraw(RednerDrawArgs &args) {
             fn_800E9C64(frame, rwCOMBINEPOSTCONCAT, m_drawState->m_rotation.x);
             fn_800E9CEC(frame, rwCOMBINEPOSTCONCAT, m_drawState->m_rotation.y);
             RwFrameTranslate(frame, &sphere.center, rwCOMBINEPOSTCONCAT);
-            fn_80456BC4(m_clumpOne);
+            RpClumpRender(m_clumpOne);
         }
     }
 }

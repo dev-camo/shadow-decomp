@@ -68,7 +68,7 @@ static RpAtomic *fn_800F3014(RpAtomic *atomic, void *data) {
 /* Passes each atomic of the part's clump to fn_800F3014 with data; returns part, so the walk goes
  * on. */
 static UnkModelPart_8015FA78 *fn_800F2FD4(UnkModelPart_8015FA78 *part, void *data) {
-    fn_80456C54(part->clump, fn_800F3014, data);
+    RpClumpForAllAtomics(part->clump, fn_800F3014, data);
     return part;
 }
 

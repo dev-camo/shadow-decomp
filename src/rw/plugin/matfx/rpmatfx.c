@@ -706,30 +706,32 @@ RwBool fn_804A1E74(void) {
         return FALSE;
     }
 
-    lbl_805F16A8 = fn_8045B2CC(sizeof(rpMatFXMaterialData *), rpID_MATFXPLUGIN, fn_804A0884,
-                               fn_804A0894, fn_804A09D0);
+    lbl_805F16A8 = RpMaterialRegisterPlugin(sizeof(rpMatFXMaterialData *), rpID_MATFXPLUGIN,
+                                            fn_804A0884, fn_804A0894, fn_804A09D0);
     if (lbl_805F16A8 < 0) {
         return FALSE;
     }
-    if (fn_8045B30C(rpID_MATFXPLUGIN, fn_804A114C, fn_804A0DEC, fn_804A16D4) < 0) {
+    if (RpMaterialRegisterPluginStream(rpID_MATFXPLUGIN, fn_804A114C, fn_804A0DEC, fn_804A16D4) <
+        0) {
         return FALSE;
     }
 
-    lbl_805F16AC =
-        fn_80458B6C(sizeof(RwBool), rpID_MATFXPLUGIN, fn_804A1818, fn_804A1828, fn_804A1838);
+    lbl_805F16AC = RpAtomicRegisterPlugin(sizeof(RwBool), rpID_MATFXPLUGIN, fn_804A1818,
+                                          fn_804A1828, fn_804A1838);
     if (lbl_805F16AC < 0) {
         return FALSE;
     }
-    if (fn_80458BEC(rpID_MATFXPLUGIN, fn_804A1888, fn_804A1854, fn_804A18F0) < 0) {
+    if (RpAtomicRegisterPluginStream(rpID_MATFXPLUGIN, fn_804A1888, fn_804A1854, fn_804A18F0) < 0) {
         return FALSE;
     }
 
-    lbl_805F16B0 =
-        fn_8045F2F8(sizeof(RwBool), rpID_MATFXPLUGIN, fn_804A1910, fn_804A1920, fn_804A1930);
+    lbl_805F16B0 = RpWorldSectorRegisterPlugin(sizeof(RwBool), rpID_MATFXPLUGIN, fn_804A1910,
+                                               fn_804A1920, fn_804A1930);
     if (lbl_805F16B0 < 0) {
         return FALSE;
     }
-    if (fn_8045F338(rpID_MATFXPLUGIN, fn_804A1980, fn_804A194C, fn_804A19E8) < 0) {
+    if (RpWorldSectorRegisterPluginStream(rpID_MATFXPLUGIN, fn_804A1980, fn_804A194C, fn_804A19E8) <
+        0) {
         return FALSE;
     }
 

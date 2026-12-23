@@ -595,7 +595,7 @@ FireBallParam_8014EDBC &FireBallParam_8014EDBC::operator=(const FireBallParam_80
 FireBall::FireBall(Task *parent, const FireBallParam_8014EDBC &param) : Task(parent) {
     m_name = s_name;
     m_param = param;
-    m_clump = fn_80457090(static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+    m_clump = RpClumpClone(static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
         RESOURCE_STAGE_GADGET, "JG0000FVINEBALL.DFF")));
     m_charInfo = fn_8015CB88(0x46, 4, "FireBall");
     m_charInfo->m_position = m_param.m_position;
@@ -619,10 +619,10 @@ FireBall::FireBall(Task *parent, const FireBallParam_8014EDBC &param) : Task(par
 FireBall::~FireBall() {
     m_target.reset();
     if (m_clump != 0) {
-        if (RpWorld *world = fn_8046256C(m_clump)) {
-            fn_804623EC(world, m_clump);
+        if (RpWorld *world = RpClumpGetWorld(m_clump)) {
+            RpWorldRemoveClump(world, m_clump);
         }
-        fn_80457468(m_clump);
+        RpClumpDestroy(m_clump);
         m_clump = 0;
     }
 }

@@ -35,7 +35,7 @@ static RpMaterial *fn_80039C1C(RpMaterial *material, void *data) {
 static RpAtomic *fn_80039BD0(RpAtomic *atomic, void *data) {
     RpGeometry *geometry = atomic->geometry;
     if (geometry != NULL) {
-        fn_804590E8(geometry, fn_80039C1C, data);
+        RpGeometryForAllMaterials(geometry, fn_80039C1C, data);
     }
     return atomic;
 }
@@ -45,6 +45,6 @@ extern "C" void fn_80039B94(RpClump *clump, float delta, float time) {
     step.delta = delta;
     step.time = time;
     if (clump != NULL) {
-        fn_80456C54(clump, fn_80039BD0, &step);
+        RpClumpForAllAtomics(clump, fn_80039BD0, &step);
     }
 }

@@ -46,7 +46,7 @@ static RpAtomic *fn_80443A74(RpAtomic *atomic) {
                 targetPreLitLum = target->preLitLum;
                 targetTexCoords = target->texCoords;
 
-                fn_8045916C(geometry, target->field_0xC);
+                RpGeometryLock(geometry, target->field_0xC);
 
                 if (target->flags & rpDMORPHTARGETPOSITIONS) {
                     for (run = 0, vertex = 0, index = 0; run < target->rle.numCodeElements; run++) {
@@ -129,7 +129,7 @@ static RpAtomic *fn_80443A74(RpAtomic *atomic) {
                     }
                 }
 
-                fn_804591C4(geometry);
+                RpGeometryUnlock(geometry);
             }
             dmorphGeometry->values[i] = dmorphAtomic->values[i];
         }
@@ -222,13 +222,13 @@ RwBool fn_804441E4(void *object, RwInt32 offset, RwInt32 size, RwUInt32 extraDat
 
 /* Attaches the plugin to atomics */
 RwBool fn_8044420C(void) {
-    lbl_805F1430 = fn_80458B6C(sizeof(RpDMorphAtomic), rpID_DMORPHPLUGIN, fn_80443FE0, fn_80443FFC,
-                               fn_80444088);
+    lbl_805F1430 = RpAtomicRegisterPlugin(sizeof(RpDMorphAtomic), rpID_DMORPHPLUGIN, fn_80443FE0,
+                                          fn_80443FFC, fn_80444088);
     if (lbl_805F1430 < 0) {
         return FALSE;
     }
-    fn_80458C28(rpID_DMORPHPLUGIN, fn_804441A0);
-    fn_80458C5C(rpID_DMORPHPLUGIN, fn_804441E4);
+    RpAtomicSetStreamAlwaysCallBack(rpID_DMORPHPLUGIN, fn_804441A0);
+    RpAtomicSetStreamRightsCallBack(rpID_DMORPHPLUGIN, fn_804441E4);
     return TRUE;
 }
 

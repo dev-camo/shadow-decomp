@@ -14,7 +14,7 @@
 #define VERTEXNORMALCOMPONENT(component) ((1.0f / 128.0f) * (component))
 
 /* The byte size of a vertex position in a vertex descriptor builder's format */
-RwUInt32 fn_8046693C(const RpGameCubeVertexDescBuilder *builder) {
+RwUInt32 rwGCNPosGetSize(const RpGameCubeVertexDescBuilder *builder) {
     RwUInt32 vatA = builder->vat[0];
     RwUInt32 count = vatA & 1;
 
@@ -38,7 +38,7 @@ RwUInt32 fn_8046693C(const RpGameCubeVertexDescBuilder *builder) {
 }
 
 /* The byte size of a vertex normal in the format */
-RwUInt32 fn_804669A0(const RpGameCubeVertexDescBuilder *builder) {
+RwUInt32 rwGCNNrmGetSize(const RpGameCubeVertexDescBuilder *builder) {
     switch ((RwInt32)((builder->vat[0] >> 10) & 7)) {
     case GX_S8:
         return 3;
@@ -52,7 +52,7 @@ RwUInt32 fn_804669A0(const RpGameCubeVertexDescBuilder *builder) {
 }
 
 /* The byte size of a vertex colour of the colour channel in the format */
-RwUInt32 fn_804669EC(const RpGameCubeVertexDescBuilder *builder, RwUInt8 channel) {
+RwUInt32 rwGCNClrGetSize(const RpGameCubeVertexDescBuilder *builder, RwUInt8 channel) {
     switch ((RwInt32)((builder->vat[0] >> (14 + channel * 4)) & 7)) {
     case GX_RGB565:
     case GX_RGBA4:
@@ -69,7 +69,7 @@ RwUInt32 fn_804669EC(const RpGameCubeVertexDescBuilder *builder, RwUInt8 channel
 }
 
 /* The byte size of a vertex texture coordinate of the set in the format */
-RwUInt32 fn_80466A54(const RpGameCubeVertexDescBuilder *builder, RwUInt8 set) {
+RwUInt32 rwGCNTexGetSize(const RpGameCubeVertexDescBuilder *builder, RwUInt8 set) {
     RwUInt32 count;
     RwInt32 type;
 
@@ -131,8 +131,8 @@ RwUInt32 fn_80466A54(const RpGameCubeVertexDescBuilder *builder, RwUInt8 set) {
 
 /* Writes positions relative to the origin truncated toward zero to a multiple of the fixed point
  * step, scaled to the type's fixed point; floats are written unchanged */
-RwUInt32 fn_80466B58(void *data, RwV3d *positions, RwInt32 type, RwInt32 numVertices,
-                     RwUInt32 stride, const RwV3d *origin, RwReal scale) {
+RwUInt32 _rwGCNVtxFmtInstPos3D(void *data, RwV3d *positions, RwInt32 type, RwInt32 numVertices,
+                               RwUInt32 stride, const RwV3d *origin, RwReal scale) {
     RwUInt32 size = 0;
     void *destination;
     RwReal originX;
@@ -226,8 +226,8 @@ RwUInt32 fn_80466B58(void *data, RwV3d *positions, RwInt32 type, RwInt32 numVert
 }
 
 /* Writes normals in a signed fixed point type, or as floats */
-RwUInt32 fn_80467BC8(void *data, RwV3d *normals, RwInt32 type, RwInt32 numVertices,
-                     RwUInt32 stride) {
+RwUInt32 _rwGCNVtxFmtInstNrm(void *data, RwV3d *normals, RwInt32 type, RwInt32 numVertices,
+                             RwUInt32 stride) {
     RwUInt32 size = 0;
     void *destination;
     RwInt32 i;
@@ -284,8 +284,8 @@ RwUInt32 fn_80467BC8(void *data, RwV3d *normals, RwInt32 type, RwInt32 numVertic
 }
 
 /* Writes compressed normals in a signed fixed point type, or as floats */
-RwUInt32 fn_804683AC(void *data, RpVertexNormal *normals, RwInt32 type, RwInt32 numVertices,
-                     RwUInt32 stride) {
+RwUInt32 _rwGCNVtxFmtInstNrmCmp(void *data, RpVertexNormal *normals, RwInt32 type,
+                                RwInt32 numVertices, RwUInt32 stride) {
     RwUInt32 size = 0;
     void *destination;
     RwInt32 i;
@@ -358,8 +358,8 @@ RwUInt32 fn_804683AC(void *data, RpVertexNormal *normals, RwInt32 type, RwInt32 
 
 /* Writes normals for a format with binormals and tangents; the sizes returned count all three
  * vectors only for floats */
-RwUInt32 fn_80468ADC(void *data, RwV3d *normals, RwInt32 type, RwInt32 numVertices,
-                     RwUInt32 stride) {
+RwUInt32 _rwGCNVtxFmtInstNBT(void *data, RwV3d *normals, RwInt32 type, RwInt32 numVertices,
+                             RwUInt32 stride) {
     RwUInt32 size = 0;
     void *destination;
     RwInt32 i;
@@ -416,8 +416,8 @@ RwUInt32 fn_80468ADC(void *data, RwV3d *normals, RwInt32 type, RwInt32 numVertic
 }
 
 /* Writes compressed normals for a format with binormals and tangents */
-RwUInt32 fn_804692C0(void *data, RpVertexNormal *normals, RwInt32 type, RwInt32 numVertices,
-                     RwUInt32 stride) {
+RwUInt32 _rwGCNVtxFmtInstNBTCmp(void *data, RpVertexNormal *normals, RwInt32 type,
+                                RwInt32 numVertices, RwUInt32 stride) {
     RwUInt32 size = 0;
     void *destination;
     RwInt32 i;
@@ -489,8 +489,8 @@ RwUInt32 fn_804692C0(void *data, RpVertexNormal *normals, RwInt32 type, RwInt32 
 }
 
 /* Writes prelit colours in a GX colour type */
-RwUInt32 fn_804699F0(void *data, RwRGBA *colors, RwInt32 type, RwInt32 numVertices,
-                     RwUInt32 stride) {
+RwUInt32 _rwGCNVtxFmtInstClr(void *data, RwRGBA *colors, RwInt32 type, RwInt32 numVertices,
+                             RwUInt32 stride) {
     RwUInt32 size = 0;
 
     switch (type) {
@@ -587,8 +587,8 @@ RwUInt32 fn_804699F0(void *data, RwRGBA *colors, RwInt32 type, RwInt32 numVertic
 }
 
 /* Writes texture coordinates scaled to the type's fixed point; floats are written unchanged */
-RwUInt32 fn_8046A270(void *data, RwTexCoords *texCoords, RwInt32 type, RwInt32 numVertices,
-                     RwUInt32 stride, RwReal scale) {
+RwUInt32 _rwGCNVtxFmtInstTex(void *data, RwTexCoords *texCoords, RwInt32 type, RwInt32 numVertices,
+                             RwUInt32 stride, RwReal scale) {
     RwUInt32 size = 0;
 
     switch (type) {

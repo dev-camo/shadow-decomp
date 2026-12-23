@@ -300,9 +300,9 @@ void UnkEffectManagerRW3Data3C::fn_8042FD14() {
     }
     RwRGBA clear = {0, 0, 0, 0};
     RwCameraClear(m_camera, &clear, rwCAMERACLEARIMAGE);
-    RpWorld *world = fn_804621B0(m_camera);
+    RpWorld *world = RwCameraGetWorld(m_camera);
     if (world != 0) {
-        fn_80462184(world, m_camera);
+        RpWorldRemoveCamera(world, m_camera);
     }
 }
 

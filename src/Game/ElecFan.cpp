@@ -256,7 +256,7 @@ void ElecFanDraw::OnDraw(RednerDrawArgs &args) {
         fn_800E9CEC(frame, rwCOMBINEREPLACE, m_angle);
         RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
-        fn_80456BC4(m_clump);
+        RpClumpRender(m_clump);
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
     }
 }

@@ -3,57 +3,60 @@
 #include "rw/rpworld.h"
 
 /* Attaches the world device plugins: TRUE on success */
-RwBool fn_8046318C(void) {
-    if (!fn_80462ED4()) {
+RwBool _rxWorldDevicePluginAttach(void) {
+    if (!_rpDlVtxFmtPluginAttach()) {
         return FALSE;
     }
-    if (!fn_804647C8()) {
+    if (!_rpDlLightPluginAttach()) {
         return FALSE;
     }
     return TRUE;
 }
 
 /* the platform pipeline open and close steps */
-RwBool fn_804631CC(void) {
+RwBool _rpCreatePlatformMaterialPipelines(void) {
     return TRUE;
 }
 
-void fn_804631D4(void) {}
+void _rpDestroyPlatformMaterialPipelines(void) {}
 
-RwBool fn_804631D8(void) {
-    RxPipeline *pipe = fn_80463D28(rwID_WORLDPLUGIN, 0, fn_80463F10, NULL, fn_80463DF4,
-                                   (RpGameCubeSectorCallBack)fn_80462914);
+RwBool _rpCreatePlatformWorldSectorPipelines(void) {
+    RxPipeline *pipe = _rpDlSectorPipelineCreate(
+        rwID_WORLDPLUGIN, 0, _rxGCSectorDefaultInstanceCallback, NULL,
+        _rxGCSectorDefaultLightingCallback, (RpGameCubeSectorCallBack)_rxGCDefaultRenderCallback);
 
     if (pipe != NULL) {
         RXPIPELINEGLOBAL(platformWorldSectorPipeline) = pipe;
-        fn_804626F8(pipe);
+        RpWorldSetDefaultSectorPipeline(pipe);
         return TRUE;
     }
     return FALSE;
 }
 
-void fn_80463244(void) {
-    fn_804626F8(NULL);
+void _rpDestroyPlatformWorldSectorPipelines(void) {
+    RpWorldSetDefaultSectorPipeline(NULL);
     if (RXPIPELINEGLOBAL(platformWorldSectorPipeline) != NULL) {
         _rxPipelineDestroy(RXPIPELINEGLOBAL(platformWorldSectorPipeline));
         RXPIPELINEGLOBAL(platformWorldSectorPipeline) = NULL;
     }
 }
 
-RwBool fn_80463298(void) {
-    RxPipeline *pipe = fn_8046335C(rwID_WORLDPLUGIN, 0, (RpGameCubeInstanceCallBack)fn_804639AC,
-                                   fn_80463840, fn_80463428, (RpGameCubeRenderCallBack)fn_80462914);
+RwBool _rpCreatePlatformAtomicPipelines(void) {
+    RxPipeline *pipe = _rpDlAtomicPipelineCreate(
+        rwID_WORLDPLUGIN, 0, (RpGameCubeInstanceCallBack)_rxGCAtomicDefaultInstanceCallback,
+        _rxGCAtomicDefaultReinstanceCallback, _rxGCAtomicDefaultLightingCallback,
+        (RpGameCubeRenderCallBack)_rxGCDefaultRenderCallback);
 
     if (pipe != NULL) {
         RXPIPELINEGLOBAL(platformAtomicPipeline) = pipe;
-        fn_80462734(pipe);
+        RpAtomicSetDefaultPipeline(pipe);
         return TRUE;
     }
     return FALSE;
 }
 
-void fn_80463308(void) {
-    fn_80462734(NULL);
+void _rpDestroyPlatformAtomicPipelines(void) {
+    RpAtomicSetDefaultPipeline(NULL);
     if (RXPIPELINEGLOBAL(platformAtomicPipeline) != NULL) {
         _rxPipelineDestroy(RXPIPELINEGLOBAL(platformAtomicPipeline));
         RXPIPELINEGLOBAL(platformAtomicPipeline) = NULL;

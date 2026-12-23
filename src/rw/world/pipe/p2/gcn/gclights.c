@@ -29,14 +29,14 @@ typedef struct LightModule {
 CHECK_SIZEOF(LightModule, 0x8);
 
 #define LIGHTATTENUATION(light)                                                                    \
-    RWPLUGINOFFSET(LightAttenuation, light, lbl_805F1530.attenuationOffset)
+    RWPLUGINOFFSET(LightAttenuation, light, _RwDlLightExtOffset.attenuationOffset)
 
 /* The light of a link in the world's directional light list */
 #define LIGHTFROMWORLDLINK(link) ((RpLight *)((RwUInt8 *)(link) - offsetof(RpLight, inWorld)))
 
-static GXLightObj lbl_805E16A0[rwGAMECUBEMAXLIGHTS];
+static GXLightObj _RwGCLightObjs[rwGAMECUBEMAXLIGHTS];
 
-LightModule lbl_805F1530;
+LightModule _RwDlLightExtOffset;
 
 /* Sets a hardware light's colour from a light's */
 static inline void LightInitColor(GXLightObj *lightObj, const RpLight *light) {
@@ -59,16 +59,16 @@ static inline void LightLoadDirectional(const RpLight *light, RwInt32 index) {
     RwV3dTransformVector(&direction, &ltm->at, &_RwDlInvCamLTM);
     attenuation = LIGHTATTENUATION(light);
     if (!attenuation->enabled) {
-        GXInitLightAttn(&lbl_805E16A0[index], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+        GXInitLightAttn(&_RwGCLightObjs[index], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
     } else {
-        GXInitLightAttn(&lbl_805E16A0[index], attenuation->a0, attenuation->a1, attenuation->a2,
+        GXInitLightAttn(&_RwGCLightObjs[index], attenuation->a0, attenuation->a1, attenuation->a2,
                         attenuation->k0, attenuation->k1, attenuation->k2);
     }
 
     /* a directional light is a point light far away against its direction: 2^20 units away, with
      * the x and z components of the light's direction negated and y kept, as for the positions and
      * directions of the other lights (the axis convention is not established) */
-    lightObj = &lbl_805E16A0[index];
+    lightObj = &_RwGCLightObjs[index];
     GXInitLightPos(lightObj, -1048576.0f * -direction.x, -1048576.0f * direction.y,
                    -1048576.0f * -direction.z);
     LightInitColor(lightObj, light);
@@ -78,7 +78,7 @@ static inline void LightLoadDirectional(const RpLight *light, RwInt32 index) {
 /* Loads the world's directional lights with the given flags into the next hardware lights, and
  * adds its ambient lights to the ambient colour. Light directions and positions are transformed by
  * the current camera's view transform. */
-void fn_804641CC(RwUInt32 lightFlags, RpGameCubeRenderMesh *renderMesh) {
+void _rwGCLightsGlobalEnable(RwUInt32 lightFlags, RpGameCubeRenderMesh *renderMesh) {
     /* RpLight flags are 8 bits wide */
     RwUInt8 flagMask = lightFlags;
     RpWorld *world = RwEngineInstance->curWorld;
@@ -105,7 +105,7 @@ void fn_804641CC(RwUInt32 lightFlags, RpGameCubeRenderMesh *renderMesh) {
 }
 
 /* Loads a point or spot light into the next hardware light, while one is free */
-void fn_804643E8(RpLight *light, RpGameCubeRenderMesh *renderMesh) {
+void _rwGCLightsLocalEnable(RpLight *light, RpGameCubeRenderMesh *renderMesh) {
     if (renderMesh->numLights < rwGAMECUBEMAXLIGHTS) {
         GXColor color;
         RwMatrix *ltm;
@@ -121,11 +121,12 @@ void fn_804643E8(RpLight *light, RpGameCubeRenderMesh *renderMesh) {
         color.g = 255.0f * light->color.green;
         color.b = 255.0f * light->color.blue;
         color.a = 0;
-        GXInitLightColor(&lbl_805E16A0[renderMesh->numLights], color);
+        GXInitLightColor(&_RwGCLightObjs[renderMesh->numLights], color);
 
         ltm = RwFrameGetLTM(light->object.parent);
         RwV3dTransformPoint(&position, &ltm->pos, &_RwDlInvCamLTM);
-        GXInitLightPos(&lbl_805E16A0[renderMesh->numLights], -position.x, position.y, -position.z);
+        GXInitLightPos(&_RwGCLightObjs[renderMesh->numLights], -position.x, position.y,
+                       -position.z);
 
         attenuation = LIGHTATTENUATION(light);
         switch (light->object.subType) {
@@ -134,71 +135,73 @@ void fn_804643E8(RpLight *light, RpGameCubeRenderMesh *renderMesh) {
             break;
         case rpLIGHTPOINT:
             if (!attenuation->enabled) {
-                GXInitLightAttnA(&lbl_805E16A0[renderMesh->numLights], 1.0f, 0.0f, 0.0f);
-                GXInitLightDistAttn(&lbl_805E16A0[renderMesh->numLights], 0.5f * light->radius,
+                GXInitLightAttnA(&_RwGCLightObjs[renderMesh->numLights], 1.0f, 0.0f, 0.0f);
+                GXInitLightDistAttn(&_RwGCLightObjs[renderMesh->numLights], 0.5f * light->radius,
                                     0.5f, GX_DA_MEDIUM);
             } else {
-                GXInitLightAttn(&lbl_805E16A0[renderMesh->numLights], attenuation->a0,
+                GXInitLightAttn(&_RwGCLightObjs[renderMesh->numLights], attenuation->a0,
                                 attenuation->a1, attenuation->a2, attenuation->k0, attenuation->k1,
                                 attenuation->k2);
             }
             break;
         case rpLIGHTSPOT:
             RwV3dTransformVector(&direction, &ltm->at, &_RwDlInvCamLTM);
-            GXInitLightDir(&lbl_805E16A0[renderMesh->numLights], -direction.x, direction.y,
+            GXInitLightDir(&_RwGCLightObjs[renderMesh->numLights], -direction.x, direction.y,
                            -direction.z);
             if (!attenuation->enabled) {
                 /* 57.29578 is degrees per radian: the cone angle is in radians */
-                GXInitLightSpot(&lbl_805E16A0[renderMesh->numLights],
-                                57.29578f * fn_8045A818(light), GX_SP_FLAT);
-                GXInitLightDistAttn(&lbl_805E16A0[renderMesh->numLights], 0.5f * light->radius,
+                GXInitLightSpot(&_RwGCLightObjs[renderMesh->numLights],
+                                57.29578f * RpLightGetConeAngle(light), GX_SP_FLAT);
+                GXInitLightDistAttn(&_RwGCLightObjs[renderMesh->numLights], 0.5f * light->radius,
                                     0.5f, GX_DA_MEDIUM);
             } else {
-                GXInitLightAttn(&lbl_805E16A0[renderMesh->numLights], attenuation->a0,
+                GXInitLightAttn(&_RwGCLightObjs[renderMesh->numLights], attenuation->a0,
                                 attenuation->a1, attenuation->a2, attenuation->k0, attenuation->k1,
                                 attenuation->k2);
             }
             break;
         case rpLIGHTSPOTSOFT:
             RwV3dTransformVector(&direction, &ltm->at, &_RwDlInvCamLTM);
-            GXInitLightDir(&lbl_805E16A0[renderMesh->numLights], -direction.x, direction.y,
+            GXInitLightDir(&_RwGCLightObjs[renderMesh->numLights], -direction.x, direction.y,
                            -direction.z);
             if (!attenuation->enabled) {
-                GXInitLightSpot(&lbl_805E16A0[renderMesh->numLights],
-                                57.29578f * fn_8045A818(light), GX_SP_COS);
-                GXInitLightDistAttn(&lbl_805E16A0[renderMesh->numLights], 0.5f * light->radius,
+                GXInitLightSpot(&_RwGCLightObjs[renderMesh->numLights],
+                                57.29578f * RpLightGetConeAngle(light), GX_SP_COS);
+                GXInitLightDistAttn(&_RwGCLightObjs[renderMesh->numLights], 0.5f * light->radius,
                                     0.5f, GX_DA_MEDIUM);
             } else {
-                GXInitLightAttn(&lbl_805E16A0[renderMesh->numLights], attenuation->a0,
+                GXInitLightAttn(&_RwGCLightObjs[renderMesh->numLights], attenuation->a0,
                                 attenuation->a1, attenuation->a2, attenuation->k0, attenuation->k1,
                                 attenuation->k2);
             }
             break;
         }
 
-        GXLoadLightObjImm(&lbl_805E16A0[renderMesh->numLights], 1 << renderMesh->numLights);
+        GXLoadLightObjImm(&_RwGCLightObjs[renderMesh->numLights], 1 << renderMesh->numLights);
         renderMesh->lightMask |= 1 << renderMesh->numLights;
         renderMesh->numLights++;
     }
 }
 
 /* light plugin constructor, destructor and copy */
-static void *fn_804647B0(void *object, RwInt32 offset, RwInt32 size) {
+static void *rwDlLightExtCnst(void *object, RwInt32 offset, RwInt32 size) {
     LIGHTATTENUATION(object)->enabled = FALSE;
     return object;
 }
 
-static void *fn_804647C0(void *object, RwInt32 offset, RwInt32 size) {
+static void *rwDlLightExtDest(void *object, RwInt32 offset, RwInt32 size) {
     return object;
 }
 
-static void *fn_804647C4(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *rwDlLightExtCopy(void *dstObject, const void *srcObject, RwInt32 offset,
+                              RwInt32 size) {
     return dstObject;
 }
 
 /* Attaches the light plugin: TRUE on success */
-RwBool fn_804647C8(void) {
-    lbl_805F1530.attenuationOffset = fn_8045AAA0(sizeof(LightAttenuation), rwID_LIGHTMODULE,
-                                                 fn_804647B0, fn_804647C0, fn_804647C4);
-    return lbl_805F1530.attenuationOffset >= 0;
+RwBool _rpDlLightPluginAttach(void) {
+    _RwDlLightExtOffset.attenuationOffset =
+        RpLightRegisterPlugin(sizeof(LightAttenuation), rwID_LIGHTMODULE, rwDlLightExtCnst,
+                              rwDlLightExtDest, rwDlLightExtCopy);
+    return _RwDlLightExtOffset.attenuationOffset >= 0;
 }

@@ -187,24 +187,24 @@ void ElecCoreWall::OnDraw(RednerDrawArgs &args) {
                     frame = static_cast<RwFrame *>(m_clump12->object.parent);
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, s_angleStep * (16.0f + i));
                     RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
-                    fn_80456BC4(m_clump12);
+                    RpClumpRender(m_clump12);
                 } else {
                     frame = static_cast<RwFrame *>(m_clump12->object.parent);
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, s_angleStep * (16.0f + i));
                     RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
-                    fn_80456BC4(m_clump12);
+                    RpClumpRender(m_clump12);
                     frame = static_cast<RwFrame *>(m_clump12->object.parent);
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, s_angleStep * (16.0f - i));
                     RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
-                    fn_80456BC4(m_clump12);
+                    RpClumpRender(m_clump12);
                     frame = static_cast<RwFrame *>(m_clump22->object.parent);
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, (i - 1) * s_angleStep);
                     RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
-                    fn_80456BC4(m_clump22);
+                    RpClumpRender(m_clump22);
                     frame = static_cast<RwFrame *>(m_clump22->object.parent);
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, -i * s_angleStep);
                     RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
-                    fn_80456BC4(m_clump22);
+                    RpClumpRender(m_clump22);
                     if (i == 15.0f && m_state == STATE_FORWARD) {
                         m_state = STATE_DONE;
                     }
@@ -213,32 +213,32 @@ void ElecCoreWall::OnDraw(RednerDrawArgs &args) {
                 float time = m_timer;
 
                 if (i == 0) {
-                    fn_80456C54(m_clump11, fn_80264DF8, &time);
+                    RpClumpForAllAtomics(m_clump11, fn_80264DF8, &time);
                     frame = static_cast<RwFrame *>(m_clump11->object.parent);
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, s_angleStep * (16.0f + i));
                     RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
-                    fn_80456BC4(m_clump11);
+                    RpClumpRender(m_clump11);
                 } else {
-                    fn_80456C54(m_clump11, fn_80264DF8, &time);
+                    RpClumpForAllAtomics(m_clump11, fn_80264DF8, &time);
                     frame = static_cast<RwFrame *>(m_clump11->object.parent);
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, s_angleStep * (16.0f + i));
                     RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
-                    fn_80456BC4(m_clump11);
-                    fn_80456C54(m_clump11, fn_80264DF8, &time);
+                    RpClumpRender(m_clump11);
+                    RpClumpForAllAtomics(m_clump11, fn_80264DF8, &time);
                     frame = static_cast<RwFrame *>(m_clump11->object.parent);
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, s_angleStep * (16.0f - i));
                     RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
-                    fn_80456BC4(m_clump11);
-                    fn_80456C54(m_clump21, fn_80264DF8, &time);
+                    RpClumpRender(m_clump11);
+                    RpClumpForAllAtomics(m_clump21, fn_80264DF8, &time);
                     frame = static_cast<RwFrame *>(m_clump21->object.parent);
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, (i - 1) * s_angleStep);
                     RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
-                    fn_80456BC4(m_clump21);
-                    fn_80456C54(m_clump21, fn_80264DF8, &time);
+                    RpClumpRender(m_clump21);
+                    RpClumpForAllAtomics(m_clump21, fn_80264DF8, &time);
                     frame = static_cast<RwFrame *>(m_clump21->object.parent);
                     fn_800E9CEC(frame, rwCOMBINEREPLACE, -i * s_angleStep);
                     RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
-                    fn_80456BC4(m_clump21);
+                    RpClumpRender(m_clump21);
                 }
             }
         }

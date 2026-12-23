@@ -3,7 +3,7 @@
 #include "rw/rpworld.h"
 
 /* Sets the default world sector pipeline, or the platform's for NULL */
-RxPipeline *fn_804626F8(RxPipeline *pipeline) {
+RxPipeline *RpWorldSetDefaultSectorPipeline(RxPipeline *pipeline) {
     if (pipeline == NULL) {
         /* the platform's pipeline, else none (the original tests it with no other fallback) */
         RxPipeline *platform = RXPIPELINEGLOBAL(platformWorldSectorPipeline);
@@ -19,7 +19,7 @@ RxPipeline *fn_804626F8(RxPipeline *pipeline) {
 }
 
 /* Sets the default atomic pipeline, or the platform's for NULL */
-RxPipeline *fn_80462734(RxPipeline *pipeline) {
+RxPipeline *RpAtomicSetDefaultPipeline(RxPipeline *pipeline) {
     if (pipeline == NULL) {
         /* the platform's pipeline, else none (the original tests it with no other fallback) */
         RxPipeline *platform = RXPIPELINEGLOBAL(platformAtomicPipeline);
@@ -35,14 +35,14 @@ RxPipeline *fn_80462734(RxPipeline *pipeline) {
 }
 
 /* Closes the pipelines */
-void fn_80462770(void) {
-    fn_80463244();
-    fn_80463308();
-    fn_804631D4();
+void _rpWorldPipelineClose(void) {
+    _rpDestroyPlatformWorldSectorPipelines();
+    _rpDestroyPlatformAtomicPipelines();
+    _rpDestroyPlatformMaterialPipelines();
 }
 
 /* Opens the pipelines: TRUE on success */
-RwBool fn_80462798(void) {
+RwBool _rpWorldPipelineOpen(void) {
     RwBool status;
 
     RXPIPELINEGLOBAL(currentAtomicPipeline) = NULL;
@@ -55,21 +55,21 @@ RwBool fn_80462798(void) {
     RXPIPELINEGLOBAL(platformWorldSectorPipeline) = NULL;
     RXPIPELINEGLOBAL(platformMaterialPipeline) = NULL;
 
-    status = fn_804631CC();
+    status = _rpCreatePlatformMaterialPipelines();
     if (status) {
-        status = fn_80463298();
+        status = _rpCreatePlatformAtomicPipelines();
     }
     if (status) {
-        status = fn_804631D8();
+        status = _rpCreatePlatformWorldSectorPipelines();
     }
     if (status) {
         return TRUE;
     }
-    fn_80462770();
+    _rpWorldPipelineClose();
     return FALSE;
 }
 
 /* The pipeline plugin attachment: nothing to attach */
-RwBool fn_80462884(void) {
+RwBool _rpWorldPipeAttach(void) {
     return TRUE;
 }

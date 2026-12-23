@@ -1081,7 +1081,7 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
         if (source == 0) {
             continue;
         }
-        m_clumps[i] = fn_80457090(source);
+        m_clumps[i] = RpClumpClone(source);
         RpWorld *world =
             UnkManager_8003A840::Instance()->GetWorld(fn_80169350(fn_80169364(m_clumps[i])));
         SetClumpWorld(world, m_clumps[i]);
@@ -1106,11 +1106,11 @@ DevilDoomCtrlUnit_Cloud::~DevilDoomCtrlUnit_Cloud() {
             m_motions[i] = 0;
         }
         if (m_clumps[i] != 0) {
-            RpWorld *world = fn_8046256C(m_clumps[i]);
+            RpWorld *world = RpClumpGetWorld(m_clumps[i]);
             if (world != 0) {
-                fn_804623EC(world, m_clumps[i]);
+                RpWorldRemoveClump(world, m_clumps[i]);
             }
-            fn_80457468(m_clumps[i]);
+            RpClumpDestroy(m_clumps[i]);
             m_clumps[i] = 0;
         }
     }
@@ -1200,7 +1200,7 @@ DevilDoomCtrlUnit_DoomsEye::DevilDoomCtrlUnit_DoomsEye(DevilDoomVarParam *param,
     RpClump *source = (RpClump *)UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 4);
     m_clump = 0;
     if (source != 0) {
-        m_clump = fn_80457090(source);
+        m_clump = RpClumpClone(source);
     }
     m_motion = 0;
     if (m_clump != 0) {
@@ -1241,11 +1241,11 @@ DevilDoomCtrlUnit_DoomsEye::~DevilDoomCtrlUnit_DoomsEye() {
         m_motion = 0;
     }
     if (m_clump != 0) {
-        RpWorld *world = fn_8046256C(m_clump);
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            fn_804623EC(world, m_clump);
+            RpWorldRemoveClump(world, m_clump);
         }
-        fn_80457468(m_clump);
+        RpClumpDestroy(m_clump);
         m_clump = 0;
     }
 }
@@ -1254,7 +1254,7 @@ DevilDoomCtrlUnit_DoomsEye::~DevilDoomCtrlUnit_DoomsEye() {
  * catches its motion up to the boss motion when it is past the start frame and plays sound 0x8143.
  * Then advances the motion; returns true when it has ended (behaviour inferred). */
 bool DevilDoomCtrlUnit_DoomsEye::Update(float arg) {
-    if (fn_8046256C(m_clump) == 0) {
+    if (RpClumpGetWorld(m_clump) == 0) {
         MotionRange range;
         fn_80415D40(m_devilDoomParam->field_0x3C, 0, &range);
         if (range.currentFrame < m_startFrame) {

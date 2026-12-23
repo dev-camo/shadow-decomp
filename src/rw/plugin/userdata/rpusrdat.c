@@ -504,23 +504,25 @@ RwBool fn_80452CDC(void) {
         return FALSE;
     }
 
-    lbl_805F1458 = fn_8045994C(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, fn_80452730,
-                               fn_80452744, fn_80452860);
+    lbl_805F1458 = RpGeometryRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN,
+                                            fn_80452730, fn_80452744, fn_80452860);
     if (lbl_805F1458 < 0) {
         return FALSE;
     }
-    lbl_805F145C = fn_8045998C(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
+    lbl_805F145C =
+        RpGeometryRegisterPluginStream(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
     if (lbl_805F145C < 0) {
         return FALSE;
     }
 
     /* the original checks the geometry offsets again here, not the world sector ones */
-    lbl_805F1460 = fn_8045F2F8(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, fn_80452730,
-                               fn_80452744, fn_80452860);
+    lbl_805F1460 = RpWorldSectorRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN,
+                                               fn_80452730, fn_80452744, fn_80452860);
     if (lbl_805F1458 < 0) {
         return FALSE;
     }
-    lbl_805F1464 = fn_8045F338(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
+    lbl_805F1464 = RpWorldSectorRegisterPluginStream(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C,
+                                                     fn_80452A40);
     if (lbl_805F145C < 0) {
         return FALSE;
     }
@@ -547,22 +549,24 @@ RwBool fn_80452CDC(void) {
         return FALSE;
     }
 
-    lbl_805F1478 = fn_8045AAA0(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, fn_80452730,
-                               fn_80452744, fn_80452860);
+    lbl_805F1478 = RpLightRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, fn_80452730,
+                                         fn_80452744, fn_80452860);
     if (lbl_805F1478 < 0) {
         return FALSE;
     }
-    lbl_805F147C = fn_8045AAE0(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
+    lbl_805F147C =
+        RpLightRegisterPluginStream(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
     if (lbl_805F147C < 0) {
         return FALSE;
     }
 
-    lbl_805F1480 = fn_8045B2CC(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, fn_80452730,
-                               fn_80452744, fn_80452860);
+    lbl_805F1480 = RpMaterialRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN,
+                                            fn_80452730, fn_80452744, fn_80452860);
     if (lbl_805F1480 < 0) {
         return FALSE;
     }
-    lbl_805F1484 = fn_8045B30C(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
+    lbl_805F1484 =
+        RpMaterialRegisterPluginStream(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
     if (lbl_805F1484 < 0) {
         return FALSE;
     }

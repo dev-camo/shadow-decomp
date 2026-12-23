@@ -243,12 +243,13 @@ static RwInt32 fn_804436B0(const void *object, RwInt32 offset, RwInt32 size) {
 
 /* Attaches the plugin to geometries */
 RwBool fn_804437B0(void) {
-    lbl_805F1428 = fn_8045994C(sizeof(RpDMorphGeometry *), rpID_DMORPHPLUGIN, fn_80443044,
-                               fn_80443054, fn_804430AC);
+    lbl_805F1428 = RpGeometryRegisterPlugin(sizeof(RpDMorphGeometry *), rpID_DMORPHPLUGIN,
+                                            fn_80443044, fn_80443054, fn_804430AC);
     if (lbl_805F1428 < 0) {
         return FALSE;
     }
-    return fn_8045998C(rpID_DMORPHPLUGIN, fn_804430B0, fn_80443474, fn_804436B0) >= 0;
+    return RpGeometryRegisterPluginStream(rpID_DMORPHPLUGIN, fn_804430B0, fn_80443474,
+                                          fn_804436B0) >= 0;
 }
 
 /* Gives a geometry numDMorphTargets empty delta morph targets */

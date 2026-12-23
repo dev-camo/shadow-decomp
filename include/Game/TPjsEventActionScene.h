@@ -259,7 +259,7 @@ void fn_80171B54(void *data, void *user);
 void fn_80171580(void *data, void *user);
 void fn_80171544(void *data, void *user);
 
-/* fn_80456C54 callbacks over a clump's atomics (see the scene code). */
+/* RpClumpForAllAtomics callbacks over a clump's atomics (see the scene code). */
 RpAtomic *fn_8016F6D8(RpAtomic *atomic, void *data);
 RpAtomic *fn_8016F70C(RpAtomic *atomic, void *data);
 

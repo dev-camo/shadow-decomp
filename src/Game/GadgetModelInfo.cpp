@@ -106,21 +106,21 @@ static RpAtomic *fn_801641EC(RpAtomic *atomic) {
             if (params->state->flags.Test(2)) {
                 if (params->state->flags.Test(0)) {
                     if (atomic->geometry != 0) {
-                        fn_804590E8(atomic->geometry, fn_801643C8, params->state);
+                        RpGeometryForAllMaterials(atomic->geometry, fn_801643C8, params->state);
                     }
                 } else if (params->state->flags.Test(1)) {
                     u8 alpha = params->state->field_0xC[0];
                     RpGeometry *geometry = atomic->geometry;
                     if (geometry != 0) {
                         geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
-                        fn_804590E8(geometry, fn_801643B4, &alpha);
+                        RpGeometryForAllMaterials(geometry, fn_801643B4, &alpha);
                     }
                 } else if (atomic->geometry != 0) {
                     atomic->geometry->flags &= ~rpGEOMETRYMODULATEMATERIALCOLOR;
                 }
             } else if (params->state->flags.Test(0)) {
                 if (atomic->geometry != 0) {
-                    fn_804590E8(atomic->geometry, fn_801643C8, params->state);
+                    RpGeometryForAllMaterials(atomic->geometry, fn_801643C8, params->state);
                 }
             }
         }
@@ -287,9 +287,9 @@ GadgetModelInfo::~GadgetModelInfo() {
 void GadgetModelInfo::fn_801635D8() {
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          it++) {
-        RpWorld *world = fn_8046256C(it->field_0x0);
+        RpWorld *world = RpClumpGetWorld(it->field_0x0);
         if (world != 0) {
-            fn_804623EC(world, it->field_0x0);
+            RpWorldRemoveClump(world, it->field_0x0);
         }
     }
 }
@@ -513,7 +513,7 @@ bool GadgetModelInfo::fn_80162AD0(int index, bool arg1) {
             part.field_0xC = fn_8004F9E8(UnkManagerSingleton_80013BC4::Instance(), part.field_0x0,
                                          node, part.field_0x10->motionName, true, 0);
         }
-        part.field_0x0 = fn_80457090(part.field_0x0);
+        part.field_0x0 = RpClumpClone(part.field_0x0);
         part.field_0x4 = static_cast<RwFrame *>(part.field_0x0->object.parent);
         part.field_0x18 = 0;
         part.field_0x14 = new RwMatrix;
@@ -526,8 +526,8 @@ bool GadgetModelInfo::fn_80162AD0(int index, bool arg1) {
         UnkModelAtomicParams params;
         params.entry = part.field_0x10;
         params.renderEntry = s_partRenderEntries[part.field_0x10->kind];
-        fn_80456C54(part.field_0x0, fn_80164168, &params);
-        fn_80456C54(part.field_0x0, fn_80164128, part.field_0x1C);
+        RpClumpForAllAtomics(part.field_0x0, fn_80164168, &params);
+        RpClumpForAllAtomics(part.field_0x0, fn_80164128, part.field_0x1C);
 
         const UnkCrashEntry_802086C0 *entry = part.field_0x10;
         RwMatrixRotate(part.field_0x14, &s_zAxis, entry->angleZ, rwCOMBINEREPLACE);
@@ -593,12 +593,12 @@ void GadgetModelInfo::fn_80162804() {
             UnkRegistry_8010A458::Instance()->fn_801EB550(std::string(it->field_0x8));
         }
         if (it->field_0x0 != 0) {
-            fn_80456C54(it->field_0x0, fn_80164064, 0);
-            RpWorld *world = fn_8046256C(it->field_0x0);
+            RpClumpForAllAtomics(it->field_0x0, fn_80164064, 0);
+            RpWorld *world = RpClumpGetWorld(it->field_0x0);
             if (world != 0) {
-                fn_804623EC(world, it->field_0x0);
+                RpWorldRemoveClump(world, it->field_0x0);
             }
-            fn_80457468(it->field_0x0);
+            RpClumpDestroy(it->field_0x0);
         }
         it->fn_80162944();
     }
@@ -676,7 +676,8 @@ bool GadgetModelInfo::fn_8016248C(int index) {
             }
             if (entry->field_0x8 == 1) {
                 fn_800390E8(it->field_0x0);
-                fn_80456C54(it->field_0x0, fn_801640A4, const_cast<UnkModelAtomicEntry *>(entry));
+                RpClumpForAllAtomics(it->field_0x0, fn_801640A4,
+                                     const_cast<UnkModelAtomicEntry *>(entry));
                 return true;
             }
         }
@@ -708,7 +709,7 @@ bool GadgetModelInfo::fn_8016239C(const char *name) {
 void GadgetModelInfo::fn_8016232C() {
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          ++it) {
-        fn_80456C54(it->field_0x0, fn_80164014, 0);
+        RpClumpForAllAtomics(it->field_0x0, fn_80164014, 0);
     }
 }
 

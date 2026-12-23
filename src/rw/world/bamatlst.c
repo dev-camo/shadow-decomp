@@ -6,7 +6,7 @@
 #define rpMATERIALLISTGRANULARITY 20
 
 /* Empties a list, releasing its materials */
-RpMaterialList *fn_8045B6F0(RpMaterialList *matList) {
+RpMaterialList *_rpMaterialListDeinitialize(RpMaterialList *matList) {
     RpMaterial **materialArray = matList->materials;
 
     if (materialArray != NULL) {
@@ -14,7 +14,7 @@ RpMaterialList *fn_8045B6F0(RpMaterialList *matList) {
         RwInt32 nI;
 
         for (nI = 0; nI < materialCount; nI++) {
-            fn_8045B1F4(materialArray[nI]);
+            RpMaterialDestroy(materialArray[nI]);
             materialArray[nI] = NULL;
         }
         RwFree(materialArray);
@@ -25,17 +25,17 @@ RpMaterialList *fn_8045B6F0(RpMaterialList *matList) {
     return matList;
 }
 
-RpMaterialList *fn_8045B788(RpMaterialList *matList) {
+RpMaterialList *_rpMaterialListInitialize(RpMaterialList *matList) {
     matList->space = 0;
     matList->materials = NULL;
     matList->numMaterials = 0;
     return matList;
 }
 
-/* Allocates a list's slots. The compiler expanded this function in fn_8045B7AC, and with it in
- * fn_8045B924. A debug build of another GameCube game with this version of the library has it as a
- * function of its own, with this name and this parameter; it is not static there. This game has no
- * copy of it. */
+/* Allocates a list's slots. The compiler expanded this function in _rpMaterialListAppendMaterial,
+ * and with it in _rpMaterialListStreamRead. A debug build of another GameCube game with this
+ * version of the library has it as a function of its own, with this name and this parameter; it is
+ * not static there. This game has no copy of it. */
 static inline RpMaterial **_rpMaterialListAlloc(RwUInt32 count) {
     RpMaterial **result;
     RwUInt32 memSize;
@@ -45,13 +45,14 @@ static inline RpMaterial **_rpMaterialListAlloc(RwUInt32 count) {
     return result;
 }
 
-RpMaterial *fn_8045B79C(const RpMaterialList *matList, RwInt32 matIndex) {
+RpMaterial *_rpMaterialListGetMaterial(const RpMaterialList *matList, RwInt32 matIndex) {
     return matList->materials[matIndex];
 }
 
-/* Makes room for at least size materials. The compiler expanded this function in fn_8045B924. A
- * debug build of another GameCube game with this version of the library has it as a function of its
- * own, with this name and these parameters; it is not static there. This game has no copy of it. */
+/* Makes room for at least size materials. The compiler expanded this function in
+ * _rpMaterialListStreamRead. A debug build of another GameCube game with this version of the
+ * library has it as a function of its own, with this name and these parameters; it is not static
+ * there. This game has no copy of it. */
 static inline RpMaterialList *_rpMaterialListSetSize(RpMaterialList *matList, RwInt32 size) {
     if (matList->space < size) {
         RpMaterial **materials;
@@ -75,7 +76,7 @@ static inline RpMaterialList *_rpMaterialListSetSize(RpMaterialList *matList, Rw
 }
 
 /* Appends a material, taking a reference to it: its index, or -1 */
-RwInt32 fn_8045B7AC(RpMaterialList *matList, RpMaterial *material) {
+RwInt32 _rpMaterialListAppendMaterial(RpMaterialList *matList, RpMaterial *material) {
     if (matList->space > matList->numMaterials) {
         matList->materials[matList->numMaterials] = material;
         material->refCount++;
@@ -106,7 +107,8 @@ RwInt32 fn_8045B7AC(RpMaterialList *matList, RpMaterial *material) {
 }
 
 /* The index of a material in a list, or -1 */
-RwInt32 fn_8045B8EC(const RpMaterialList *matList, const RpMaterial *material) {
+RwInt32 _rpMaterialListFindMaterialIndex(const RpMaterialList *matList,
+                                         const RpMaterial *material) {
     RwInt32 numMats = matList->numMaterials;
 
     while (numMats-- > 0) {
@@ -135,7 +137,7 @@ static RwBool ReadMaterialWords(RwStream *stream, RwInt32 *words, RwUInt32 bytes
 #endif
 
 /* Reads a list: each entry is a new material in the stream, or the index of an earlier one */
-RpMaterialList *fn_8045B924(RwStream *stream, RpMaterialList *matList) {
+RpMaterialList *_rpMaterialListStreamRead(RwStream *stream, RpMaterialList *matList) {
     RwInt32 i;
     RwInt32 len;
     RwInt32 *matindex;
@@ -156,7 +158,7 @@ RpMaterialList *fn_8045B924(RwStream *stream, RpMaterialList *matList) {
         if (!status) {
             return NULL;
         }
-        fn_8045B788(matList);
+        _rpMaterialListInitialize(matList);
         if (len == 0) {
             return matList;
         }
@@ -167,7 +169,7 @@ RpMaterialList *fn_8045B924(RwStream *stream, RpMaterialList *matList) {
         }
 #endif
         if (_rpMaterialListSetSize(matList, len) == NULL) {
-            fn_8045B6F0(matList);
+            _rpMaterialListDeinitialize(matList);
             return NULL;
         }
 
@@ -177,14 +179,14 @@ RpMaterialList *fn_8045B924(RwStream *stream, RpMaterialList *matList) {
 #else
         //! @bug The original passes a failed allocation to the stream reader.
         if (matindex == NULL) {
-            fn_8045B6F0(matList);
+            _rpMaterialListDeinitialize(matList);
             return NULL;
         }
         status = ReadMaterialWords(stream, matindex, len * sizeof(RwInt32));
 #endif
         if (!status) {
             RwFree(matindex);
-            fn_8045B6F0(matList);
+            _rpMaterialListDeinitialize(matList);
             return NULL;
         }
 
@@ -193,20 +195,20 @@ RpMaterialList *fn_8045B924(RwStream *stream, RpMaterialList *matList) {
                 /* a new material */
                 if (!RwStreamFindChunk(stream, rwID_MATERIAL, NULL, &version)) {
                     RwFree(matindex);
-                    fn_8045B6F0(matList);
+                    _rpMaterialListDeinitialize(matList);
                     return NULL;
                 }
                 if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
-                    material = fn_8045B348(stream);
+                    material = RpMaterialStreamRead(stream);
                     if (material == NULL) {
                         RwFree(matindex);
-                        fn_8045B6F0(matList);
+                        _rpMaterialListDeinitialize(matList);
                         return NULL;
                     }
                 } else {
                     RPWORLDERROR((E_RW_BADVERSION));
                     RwFree(matindex);
-                    fn_8045B6F0(matList);
+                    _rpMaterialListDeinitialize(matList);
                     return NULL;
                 }
             } else {
@@ -214,16 +216,16 @@ RpMaterialList *fn_8045B924(RwStream *stream, RpMaterialList *matList) {
                 //! @bug The original can read an unfilled slot or go past the allocated list.
                 if (matindex[i] >= i) {
                     RwFree(matindex);
-                    fn_8045B6F0(matList);
+                    _rpMaterialListDeinitialize(matList);
                     return NULL;
                 }
 #endif
                 /* an earlier material */
-                material = fn_8045B79C(matList, matindex[i]);
+                material = _rpMaterialListGetMaterial(matList, matindex[i]);
                 material->refCount++;
             }
-            fn_8045B7AC(matList, material);
-            fn_8045B1F4(material);
+            _rpMaterialListAppendMaterial(matList, material);
+            RpMaterialDestroy(material);
         }
         RwFree(matindex);
         return matList;

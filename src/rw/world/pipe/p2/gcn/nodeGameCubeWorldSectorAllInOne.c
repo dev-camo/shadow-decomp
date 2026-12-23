@@ -3,11 +3,11 @@
 #include "rw/rpworld.h"
 
 /* Creates a world sector all-in-one pipeline: one node that calls the given callbacks */
-RxPipeline *fn_80463D28(RwUInt32 pluginID, RwUInt32 pluginData,
-                        RpGameCubeSectorCallBack instanceCallBack,
-                        RpGameCubeSectorCallBack reinstanceCallBack,
-                        RpGameCubeSectorCallBack lightingCallBack,
-                        RpGameCubeSectorCallBack renderCallBack) {
+RxPipeline *_rpDlSectorPipelineCreate(RwUInt32 pluginID, RwUInt32 pluginData,
+                                      RpGameCubeSectorCallBack instanceCallBack,
+                                      RpGameCubeSectorCallBack reinstanceCallBack,
+                                      RpGameCubeSectorCallBack lightingCallBack,
+                                      RpGameCubeSectorCallBack renderCallBack) {
     RxPipeline *pipeline = RxPipelineCreate();
     RxPipeline *lockedPipeline;
     RxNodeDefinition *nodeDef;
@@ -16,22 +16,23 @@ RxPipeline *fn_80463D28(RwUInt32 pluginID, RwUInt32 pluginData,
     pipeline->pluginId = pluginID;
     pipeline->pluginData = pluginData;
     lockedPipeline = RxPipelineLock(pipeline);
-    nodeDef = fn_804641C0();
+    nodeDef = RxNodeDefinitionGetGameCubeWorldSectorAllInOne();
     lockedPipeline = RxLockedPipeAddFragment(lockedPipeline, NULL, nodeDef, NULL);
     RxLockedPipeUnlock(lockedPipeline);
 
     node = RxPipelineFindNodeByName(pipeline, nodeDef->name, NULL, NULL);
-    fn_80462BF0(node, (RxGameCubeAllInOneCallBack)instanceCallBack);
-    fn_80462BFC(node, (RxGameCubeAllInOneCallBack)reinstanceCallBack);
-    fn_80462C08(node, (RxGameCubeAllInOneCallBack)lightingCallBack);
-    fn_80462C14(node, (RxGameCubeAllInOneCallBack)renderCallBack);
+    _rxGameCubeAllInOneSetInstanceCallBack(node, (RxGameCubeAllInOneCallBack)instanceCallBack);
+    _rxGameCubeAllInOneSetReinstanceCallBack(node, (RxGameCubeAllInOneCallBack)reinstanceCallBack);
+    _rxGameCubeAllInOneSetLightingCallBack(node, (RxGameCubeAllInOneCallBack)lightingCallBack);
+    RxGameCubeAllInOneSetRenderCallBack(node, (RxGameCubeAllInOneCallBack)renderCallBack);
     return pipeline;
 }
 
 /* Lights a world sector when the world is lit: by the world's directional and ambient lights
  * that light the world, then by each local light in the sector that lights the world. The ambient
  * colour is clamped to 1. */
-RpWorldSector *fn_80463DF4(RpWorldSector *sector, RpGameCubeRenderMesh *renderMesh) {
+RpWorldSector *_rxGCSectorDefaultLightingCallback(RpWorldSector *sector,
+                                                  RpGameCubeRenderMesh *renderMesh) {
     renderMesh->lightMask = 0;
     renderMesh->ambientColor.red = 0.0f;
     renderMesh->ambientColor.green = 0.0f;
@@ -44,7 +45,7 @@ RpWorldSector *fn_80463DF4(RpWorldSector *sector, RpGameCubeRenderMesh *renderMe
         RwLLLink *link;
         RwLLLink *end;
 
-        fn_804641CC(rpLIGHTLIGHTWORLD, renderMesh);
+        _rwGCLightsGlobalEnable(rpLIGHTLIGHTWORLD, renderMesh);
         RwEngineInstance->lightFrame++;
 
         end = &sector->lightsInWorldSector.link;
@@ -53,7 +54,7 @@ RpWorldSector *fn_80463DF4(RpWorldSector *sector, RpGameCubeRenderMesh *renderMe
             RpLight *light = ((RpLightTie *)link)->light;
 
             if (light != NULL && (light->object.flags & rpLIGHTLIGHTWORLD)) {
-                fn_804643E8(light, renderMesh);
+                _rwGCLightsLocalEnable(light, renderMesh);
             }
             link = link->next;
         }
@@ -75,28 +76,30 @@ RpWorldSector *fn_80463DF4(RpWorldSector *sector, RpGameCubeRenderMesh *renderMe
 
 /* Creates the instanced data of a world sector, owned by the sector. The sector is passed on as
  * the generic object the all-in-one callbacks receive. */
-RpWorldSector *fn_80463F10(RpWorldSector *sector, RpGameCubeRenderMesh *renderMesh) {
+RpWorldSector *_rxGCSectorDefaultInstanceCallback(RpWorldSector *sector,
+                                                  RpGameCubeRenderMesh *renderMesh) {
     void *object = sector;
     RpWorld *world = RwEngineInstance->curWorld;
 
     if (world->flags & rpWORLDNATIVEINSTANCE) {
-        if (lbl_805EDDD8 == 1) {
-            renderMesh->repEntry =
-                fn_8046CB94(world, object, object, &((RpWorldSector *)object)->repEntry);
+        if (_RwDlPreInstanceOptimize == 1) {
+            renderMesh->repEntry = _rwDlWorldSectorInstanceOptimized(
+                world, object, object, &((RpWorldSector *)object)->repEntry);
         } else {
-            renderMesh->repEntry =
-                fn_8046D4C8(world, object, object, &((RpWorldSector *)object)->repEntry);
+            renderMesh->repEntry = _rwDlWorldSectorInstanceFast(
+                world, object, object, &((RpWorldSector *)object)->repEntry);
         }
     } else {
-        renderMesh->repEntry =
-            fn_8046D4C8(world, object, object, &((RpWorldSector *)object)->repEntry);
+        renderMesh->repEntry = _rwDlWorldSectorInstanceFast(world, object, object,
+                                                            &((RpWorldSector *)object)->repEntry);
     }
     return sector;
 }
 
 /* The world sector all-in-one node body: instances the sector, or reuses its existing instanced
  * data, then lights and renders it */
-static RwBool fn_80463FA4(RxPipelineNode *self, const RxPipelineNodeParam *params) {
+static RwBool _rxGCWorldSectorAllInOneNode(RxPipelineNode *self,
+                                           const RxPipelineNodeParam *params) {
     RpWorldSector *sector = params->dataParam;
     RxGameCubeAllInOneData *nodeData = self->privateData;
     RpWorld *world;
@@ -149,28 +152,29 @@ static RwBool fn_80463FA4(RxPipelineNode *self, const RxPipelineNodeParam *param
 
 /* Installs the default callbacks in a new world sector all-in-one node; world sectors are not
  * reinstanced */
-static RwBool fn_80464188(RxPipelineNode *self) {
+static RwBool _rxGCWorldSectorAllInOnePipelineInit(RxPipelineNode *self) {
     RxGameCubeAllInOneData *nodeData = self->privateData;
 
-    nodeData->instanceCallBack = (RxGameCubeAllInOneCallBack)fn_80463F10;
+    nodeData->instanceCallBack = (RxGameCubeAllInOneCallBack)_rxGCSectorDefaultInstanceCallback;
     nodeData->reinstanceCallBack = NULL;
-    nodeData->lightingCallBack = (RxGameCubeAllInOneCallBack)fn_80463DF4;
-    nodeData->renderCallBack = fn_80462914;
+    nodeData->lightingCallBack = (RxGameCubeAllInOneCallBack)_rxGCSectorDefaultLightingCallback;
+    nodeData->renderCallBack = _rxGCDefaultRenderCallback;
     return TRUE;
 }
 
 /* the node name, misspelt as in the original */
 RwChar lbl_8056D910[] = "GamerCubeWorldSectorAllInOne.csl";
 
-static RxNodeDefinition lbl_8056D934 = {
+static RxNodeDefinition nodeGameCubeWorldSectorAllInOneCSL = {
     lbl_8056D910,
-    {fn_80463FA4, NULL, NULL, fn_80464188, NULL, NULL, NULL},
+    {_rxGCWorldSectorAllInOneNode, NULL, NULL, _rxGCWorldSectorAllInOnePipelineInit, NULL, NULL,
+     NULL},
     {0, NULL, NULL, 0, NULL},
     sizeof(RxGameCubeAllInOneData),
     rxNODEDEFCONST,
     0,
 };
 
-RxNodeDefinition *fn_804641C0(void) {
-    return &lbl_8056D934;
+RxNodeDefinition *RxNodeDefinitionGetGameCubeWorldSectorAllInOne(void) {
+    return &nodeGameCubeWorldSectorAllInOneCSL;
 }

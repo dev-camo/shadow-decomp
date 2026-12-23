@@ -19,14 +19,14 @@
 #define INDEXTYPE(count) ((count) >= 255 ? GX_INDEX16 : GX_INDEX8)
 
 /* the vertex descriptor of the world sector that is being instanced */
-static RpGameCubeVertexDescBuilder lbl_805E18C0;
+static RpGameCubeVertexDescBuilder VtxDesc;
 
 /* Builds the distinct values of a world sector's vertex streams and each mesh's indices into
  * them. The sector's normals are compared as words, so their padding is cleared first. Returns
  * TRUE on success. */
-static RwBool fn_8046C4D0(RpWorld *world, RpWorldSector *sector,
-                          RpGameCubeBuiltStream **vertexDataRemapped,
-                          rwGCNIndexDataRemapped ***indexDataRemapped) {
+static RwBool ReconditionVertexIndexData(RpWorld *world, RpWorldSector *sector,
+                                         RpGameCubeBuiltStream **vertexDataRemapped,
+                                         rwGCNIndexDataRemapped ***indexDataRemapped) {
     RpGameCubeStreamSource vtxData[16];
     RpGameCubeStreamRemap *vertexDataMaps;
     rwGCNIndexData *indexData;
@@ -36,7 +36,7 @@ static RwBool fn_8046C4D0(RpWorld *world, RpWorldSector *sector,
     RpGameCubeVertexFormat *vtxFmt = GAMECUBEWORLDVERTEXFORMAT(world);
 
     if (vtxFmt == NULL) {
-        vtxFmt = fn_80462E1C();
+        vtxFmt = _rpGameCubeVtxFmtGetDefault();
     }
 
     numEntries = 0;
@@ -70,11 +70,12 @@ static RwBool fn_8046C4D0(RpWorld *world, RpWorldSector *sector,
         }
     }
 
-    vertexDataMaps = fn_80466194(vtxData, numEntries, sector->numVertices);
+    vertexDataMaps = VertexDataCreateMaps(vtxData, numEntries, sector->numVertices);
     if (vertexDataMaps == NULL) {
         return FALSE;
     }
-    *vertexDataRemapped = fn_80465ED4(vertexDataMaps, vtxData, numEntries, sector->numVertices);
+    *vertexDataRemapped =
+        VertexDataCreateRemapped(vertexDataMaps, vtxData, numEntries, sector->numVertices);
     if (*vertexDataRemapped == NULL) {
         RwFree(vertexDataMaps);
         return FALSE;
@@ -108,8 +109,8 @@ static RwBool fn_8046C4D0(RpWorld *world, RpWorldSector *sector,
     for (i = 0; i < numMeshes; i++) {
         RpMesh *mesh = &MESHES(sector->mesh)[i];
 
-        (*indexDataRemapped)[i] =
-            fn_80465CDC(vertexDataMaps, &indexData[i * numEntries], numEntries, mesh->numIndices);
+        (*indexDataRemapped)[i] = IndexDataCreateRemapped(
+            vertexDataMaps, &indexData[i * numEntries], numEntries, mesh->numIndices);
         if ((*indexDataRemapped)[i] == NULL) {
             /* (sic) frees only the earlier index lists, and not the first of them */
             while (--i > 0) {
@@ -125,56 +126,63 @@ static RwBool fn_8046C4D0(RpWorld *world, RpWorldSector *sector,
 }
 
 /* Describes a world sector's vertices to GX, each attribute indexed into its distinct values */
-static RpGameCubeVertexDescBuilder *fn_8046C94C(RpWorld *world,
-                                                RpGameCubeBuiltStream *vertexDataRemapped) {
+static RpGameCubeVertexDescBuilder *
+VtxDescInitOptimized(RpWorld *world, RpGameCubeBuiltStream *vertexDataRemapped) {
     RwUInt32 numAttr;
     RpGameCubeVertexFormat *vtxFmt = GAMECUBEWORLDVERTEXFORMAT(world);
     RwInt32 j;
 
     if (vtxFmt == NULL) {
-        vtxFmt = fn_80462E1C();
+        vtxFmt = _rpGameCubeVtxFmtGetDefault();
     }
 
-    fn_8046FC1C(&lbl_805E18C0);
-    fn_8046FC48(&lbl_805E18C0, 0);
-    fn_8046FC50(&lbl_805E18C0, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType, vtxFmt->posFrac);
+    _rwVertexDescriptorInit(&VtxDesc);
+    _rwGCNVertexDescSetVAT(&VtxDesc, 0);
+    _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType,
+                                   vtxFmt->posFrac);
     numAttr = 0;
-    fn_8046FF34(&lbl_805E18C0, GX_VA_POS, INDEXTYPE(vertexDataRemapped[numAttr].count));
+    _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_POS,
+                                   INDEXTYPE(vertexDataRemapped[numAttr].count));
     numAttr++;
 
     if (world->flags & rpWORLDNORMALS) {
         if (vtxFmt->normalNbt != 0) {
-            fn_8046FC50(&lbl_805E18C0, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType, 0);
-            fn_8046FF34(&lbl_805E18C0, GX_VA_NBT, INDEXTYPE(vertexDataRemapped[numAttr].count));
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_NBT,
+                                           INDEXTYPE(vertexDataRemapped[numAttr].count));
         } else {
-            fn_8046FC50(&lbl_805E18C0, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType, 0);
-            fn_8046FF34(&lbl_805E18C0, GX_VA_NRM, INDEXTYPE(vertexDataRemapped[numAttr].count));
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_NRM,
+                                           INDEXTYPE(vertexDataRemapped[numAttr].count));
         }
         numAttr++;
     }
     if (world->flags & rpWORLDPRELIT) {
-        fn_8046FC50(&lbl_805E18C0, GX_VA_CLR0,
-                    vtxFmt->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB, vtxFmt->colorType, 0);
-        fn_8046FF34(&lbl_805E18C0, GX_VA_CLR0, INDEXTYPE(vertexDataRemapped[numAttr].count));
+        _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_CLR0,
+                                       vtxFmt->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB,
+                                       vtxFmt->colorType, 0);
+        _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_CLR0,
+                                       INDEXTYPE(vertexDataRemapped[numAttr].count));
         numAttr++;
     }
     if (world->flags & (rpWORLDTEXTURED | rpWORLDTEXTURED2)) {
         for (j = 0; j < world->numTexCoordSets; j++) {
-            fn_8046FC50(&lbl_805E18C0, GX_VA_TEX0 + j, GX_TEX_ST, vtxFmt->texCoordType[j],
-                        vtxFmt->texCoordFrac[j]);
-            fn_8046FF34(&lbl_805E18C0, GX_VA_TEX0 + j,
-                        INDEXTYPE(vertexDataRemapped[numAttr].count));
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_TEX0 + j, GX_TEX_ST,
+                                           vtxFmt->texCoordType[j], vtxFmt->texCoordFrac[j]);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_TEX0 + j,
+                                           INDEXTYPE(vertexDataRemapped[numAttr].count));
             numAttr++;
         }
     }
 
-    fn_8047046C(&lbl_805E18C0, numAttr);
-    return &lbl_805E18C0;
+    _rwGCNVertexDescSetNumIndexedAttr(&VtxDesc, numAttr);
+    return &VtxDesc;
 }
 
 /* Sets where the vertex buffer's elements come from: the remapped data of each stream. This
  * function and the three like it look the vertex format up without using it (calls at USA (GUPE8P)
- * 0x8046CBEC, 0x8046D058, 0x8046D504 and 0x8046D7C0), and so does fn_8046C4D0 (0x8046C504). */
+ * 0x8046CBEC, 0x8046D058, 0x8046D504 and 0x8046D7C0), and so does ReconditionVertexIndexData
+ * (0x8046C504). */
 static inline void VertexDataSetupOptimized(RpGameCubeVertexSource *vtxBufferData,
                                             RpGameCubeBuiltStream *vtxDataRemapped,
                                             RpWorld *world) {
@@ -185,7 +193,7 @@ static inline void VertexDataSetupOptimized(RpGameCubeVertexSource *vtxBufferDat
     RwUInt32 i;
 
     if (vtxFmt == NULL) {
-        vtxFmt = fn_80462E1C();
+        vtxFmt = _rpGameCubeVtxFmtGetDefault();
     }
 
     numElements = 0;
@@ -222,7 +230,7 @@ static inline void IndexDataSetupOptimized(RpGameCubeIndexSource *indexBufferDat
     RwUInt32 i;
 
     if (vtxFmt == NULL) {
-        vtxFmt = fn_80462E1C();
+        vtxFmt = _rpGameCubeVtxFmtGetDefault();
     }
 
     numElements = 0;
@@ -246,8 +254,8 @@ static inline void IndexDataSetupOptimized(RpGameCubeIndexSource *indexBufferDat
 
 /* Instances a world sector with each stream's distinct values, and with its positions relative to
  * its box's corner */
-RwResEntry *fn_8046CB94(RpWorld *world, RpWorldSector *sector, void *owner,
-                        RwResEntry **resEntryOwner) {
+RwResEntry *_rwDlWorldSectorInstanceOptimized(RpWorld *world, RpWorldSector *sector, void *owner,
+                                              RwResEntry **resEntryOwner) {
     RwUInt32 i;
     RwUInt32 size;
     RwUInt32 vBufferHeaderSize;
@@ -263,12 +271,12 @@ RwResEntry *fn_8046CB94(RpWorld *world, RpWorldSector *sector, void *owner,
     RpGameCubeVertexSource vtxBufData;
     RwUInt8 primTypeVAT;
 
-    fn_8046C4D0(world, sector, &vertexDataRemapped, &indexDataRemapped);
-    vtxDesc = fn_8046C94C(world, vertexDataRemapped);
+    ReconditionVertexIndexData(world, sector, &vertexDataRemapped, &indexDataRemapped);
+    vtxDesc = VtxDescInitOptimized(world, vertexDataRemapped);
     VertexDataSetupOptimized(&vtxBufData, vertexDataRemapped, world);
 
     /* the vertex buffer's header, the display list records, then the display lists */
-    vBufferHeaderSize = fn_8046EE8C(vtxDesc);
+    vBufferHeaderSize = _rwGCNVertexBufferHeaderGetSize(vtxDesc);
     displayListSize = sector->mesh->numMeshes * sizeof(RpGameCubeDisplayList);
     size = vBufferHeaderSize + displayListSize;
     /* room to align the display list data to 32 bytes */
@@ -283,16 +291,17 @@ RwResEntry *fn_8046CB94(RpWorld *world, RpWorldSector *sector, void *owner,
             RwUInt32 numStrips;
             RwUInt32 numIndices;
 
-            fn_8046D8C8(indexDataRemapped[i][0].indices, MESHES(sector->mesh)[i].numIndices,
-                        &numStrips, &numIndices, TRUE);
-            size += fn_8046B094(vtxDesc, numStrips, numIndices);
+            _rwGCNTriStripGetStats(indexDataRemapped[i][0].indices,
+                                   MESHES(sector->mesh)[i].numIndices, &numStrips, &numIndices,
+                                   TRUE);
+            size += _rwGCNDisplayListGetSize(vtxDesc, numStrips, numIndices);
         } else {
             RwUInt32 numIndices = MESHES(sector->mesh)[i].numIndices;
 
-            size += fn_8046B094(vtxDesc, 1, numIndices);
+            size += _rwGCNDisplayListGetSize(vtxDesc, 1, numIndices);
         }
     }
-    vBufferSize = fn_8046EEA0(vtxDesc, &vtxBufData);
+    vBufferSize = _rwGCNVertexBufferGetSize(vtxDesc, &vtxBufData);
     size += vBufferSize;
 
     resEntry = RwMalloc(size + sizeof(RwResEntry), rwMEMHINT_INSTANCE);
@@ -301,7 +310,7 @@ RwResEntry *fn_8046CB94(RpWorld *world, RpWorldSector *sector, void *owner,
     resEntry->owner = sector;
     resEntry->size = size;
     resEntry->ownerRef = &sector->repEntry;
-    resEntry->destroyNotify = fn_8046288C;
+    resEntry->destroyNotify = _rxGCResEntryWaitDone;
     sector->repEntry = resEntry;
 
     memory = resEntry + 1;
@@ -344,25 +353,27 @@ RwResEntry *fn_8046CB94(RpWorld *world, RpWorldSector *sector, void *owner,
         RpGameCubeIndexSource displayListData;
 
         if (world->flags & rpWORLDTRISTRIP) {
-            fn_8046D8C8(indexDataRemapped[i][0].indices, MESHES(sector->mesh)[i].numIndices,
-                        &numStrips, &numIndices, TRUE);
+            _rwGCNTriStripGetStats(indexDataRemapped[i][0].indices,
+                                   MESHES(sector->mesh)[i].numIndices, &numStrips, &numIndices,
+                                   TRUE);
         } else {
             numIndices = MESHES(sector->mesh)[i].numIndices;
             numStrips = 1;
         }
-        displayListSize = fn_8046B094(vtxDesc, numStrips, numIndices);
-        fn_8046B0E0(&displayLists[i], i, displayListSize, memory);
+        displayListSize = _rwGCNDisplayListGetSize(vtxDesc, numStrips, numIndices);
+        _rwGCNDisplayListInitialize(&displayLists[i], i, displayListSize, memory);
 
         IndexDataSetupOptimized(&displayListData, indexDataRemapped[i], world);
-        displayListstride = fn_8046ACBC(vtxDesc);
-        fn_8046E594(vtxDesc, &displayLists[i], &displayListData, MESHES(sector->mesh)[i].numIndices,
-                    (world->flags & rpWORLDTRISTRIP) ? TRUE : FALSE, displayListstride, TRUE,
-                    primTypeVAT, &sector->tightBoundingBox.inf);
+        displayListstride = _rwGCNDisplayListGetStride(vtxDesc);
+        _rwGCNDisplayListFill(vtxDesc, &displayLists[i], &displayListData,
+                              MESHES(sector->mesh)[i].numIndices,
+                              (world->flags & rpWORLDTRISTRIP) ? TRUE : FALSE, displayListstride,
+                              TRUE, primTypeVAT, &sector->tightBoundingBox.inf);
         memory = (RwUInt8 *)memory + displayListSize;
     }
 
-    fn_8046F208(vtxDesc, vbHeader, &vtxBufData, memory);
-    fn_8046F6CC(vtxDesc, vbHeader, &vtxBufData, TRUE, &sector->tightBoundingBox.inf);
+    _rwGCNVertexBufferInitialize(vtxDesc, vbHeader, &vtxBufData, memory);
+    _rwGCNVertexBufferFill(vtxDesc, vbHeader, &vtxBufData, TRUE, &sector->tightBoundingBox.inf);
     DCFlushRange(vbHeader, size);
     GXInvalidateVtxCache();
 
@@ -375,50 +386,52 @@ RwResEntry *fn_8046CB94(RpWorld *world, RpWorldSector *sector, void *owner,
 }
 
 /* Describes a world sector's vertices to GX with every attribute indexed by vertex */
-static RpGameCubeVertexDescBuilder *fn_8046D2B8(RpWorld *world, RpWorldSector *sector) {
+static RpGameCubeVertexDescBuilder *VtxDescInitFast(RpWorld *world, RpWorldSector *sector) {
     RwUInt32 numAttr;
     RwUInt32 numVerts = sector->numVertices;
     RpGameCubeVertexFormat *vtxFmt = GAMECUBEWORLDVERTEXFORMAT(world);
     RwInt32 j;
 
     if (vtxFmt == NULL) {
-        vtxFmt = fn_80462E1C();
+        vtxFmt = _rpGameCubeVtxFmtGetDefault();
     }
 
-    fn_8046FC1C(&lbl_805E18C0);
-    fn_8046FC48(&lbl_805E18C0, 0);
-    fn_8046FC50(&lbl_805E18C0, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType, vtxFmt->posFrac);
+    _rwVertexDescriptorInit(&VtxDesc);
+    _rwGCNVertexDescSetVAT(&VtxDesc, 0);
+    _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType,
+                                   vtxFmt->posFrac);
     numAttr = 0;
-    fn_8046FF34(&lbl_805E18C0, GX_VA_POS, INDEXTYPE(numVerts));
+    _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_POS, INDEXTYPE(numVerts));
     numAttr++;
 
     if (world->flags & rpWORLDNORMALS) {
         if (vtxFmt->normalNbt != 0) {
-            fn_8046FC50(&lbl_805E18C0, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType, 0);
-            fn_8046FF34(&lbl_805E18C0, GX_VA_NBT, INDEXTYPE(numVerts));
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_NBT, INDEXTYPE(numVerts));
         } else {
-            fn_8046FC50(&lbl_805E18C0, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType, 0);
-            fn_8046FF34(&lbl_805E18C0, GX_VA_NRM, INDEXTYPE(numVerts));
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_NRM, INDEXTYPE(numVerts));
         }
         numAttr++;
     }
     if (world->flags & rpWORLDPRELIT) {
-        fn_8046FC50(&lbl_805E18C0, GX_VA_CLR0,
-                    vtxFmt->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB, vtxFmt->colorType, 0);
-        fn_8046FF34(&lbl_805E18C0, GX_VA_CLR0, INDEXTYPE(numVerts));
+        _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_CLR0,
+                                       vtxFmt->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB,
+                                       vtxFmt->colorType, 0);
+        _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_CLR0, INDEXTYPE(numVerts));
         numAttr++;
     }
     if (world->flags & (rpWORLDTEXTURED | rpWORLDTEXTURED2)) {
         for (j = 0; j < world->numTexCoordSets; j++) {
-            fn_8046FC50(&lbl_805E18C0, GX_VA_TEX0 + j, GX_TEX_ST, vtxFmt->texCoordType[j],
-                        vtxFmt->texCoordFrac[j]);
-            fn_8046FF34(&lbl_805E18C0, GX_VA_TEX0 + j, INDEXTYPE(numVerts));
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_TEX0 + j, GX_TEX_ST,
+                                           vtxFmt->texCoordType[j], vtxFmt->texCoordFrac[j]);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_TEX0 + j, INDEXTYPE(numVerts));
             numAttr++;
         }
     }
 
-    fn_8047046C(&lbl_805E18C0, numAttr);
-    return &lbl_805E18C0;
+    _rwGCNVertexDescSetNumIndexedAttr(&VtxDesc, numAttr);
+    return &VtxDesc;
 }
 
 /* Sets where the vertex buffer's elements come from: the sector's own arrays. The debug build has
@@ -431,7 +444,7 @@ static inline void VertexDataFastSetup(RpGameCubeVertexSource *vtxBufferData, Rp
     RwInt32 i;
 
     if (vtxFmt == NULL) {
-        vtxFmt = fn_80462E1C();
+        vtxFmt = _rpGameCubeVtxFmtGetDefault();
     }
 
     numElements = 0;
@@ -464,7 +477,7 @@ static inline void IndexDataSetupFast(RpGameCubeIndexSource *indexBufferData,
     RwInt32 i;
 
     if (vtxFmt == NULL) {
-        vtxFmt = fn_80462E1C();
+        vtxFmt = _rpGameCubeVtxFmtGetDefault();
     }
 
     indexBufferData->indices[GX_VA_POS] = indices;
@@ -483,8 +496,8 @@ static inline void IndexDataSetupFast(RpGameCubeIndexSource *indexBufferData,
 
 /* Instances a world sector with every stream indexed by vertex, and with its positions relative to
  * its box's corner. A world instanced for the platform gives the sector a separate allocation. */
-RwResEntry *fn_8046D4C8(RpWorld *world, RpWorldSector *sector, void *owner,
-                        RwResEntry **resEntryOwner) {
+RwResEntry *_rwDlWorldSectorInstanceFast(RpWorld *world, RpWorldSector *sector, void *owner,
+                                         RwResEntry **resEntryOwner) {
     RwUInt32 i;
     RwUInt32 size;
     RwUInt32 vBufferHeaderSize;
@@ -499,11 +512,11 @@ RwResEntry *fn_8046D4C8(RpWorld *world, RpWorldSector *sector, void *owner,
     RwUInt8 primTypeVAT;
     RwUInt32 numIndices;
 
-    vtxDesc = fn_8046D2B8(world, sector);
+    vtxDesc = VtxDescInitFast(world, sector);
     VertexDataFastSetup(&vtxBufData, world, sector);
 
     /* the vertex buffer's header, the display list records, then the display lists */
-    vBufferHeaderSize = fn_8046EE8C(vtxDesc);
+    vBufferHeaderSize = _rwGCNVertexBufferHeaderGetSize(vtxDesc);
     displayListSize = sector->mesh->numMeshes * sizeof(RpGameCubeDisplayList);
     size = vBufferHeaderSize + displayListSize;
     /* room to align the display list data to 32 bytes */
@@ -515,9 +528,9 @@ RwResEntry *fn_8046D4C8(RpWorld *world, RpWorldSector *sector, void *owner,
     }
     for (i = 0; i < sector->mesh->numMeshes; i++) {
         numIndices = MESHES(sector->mesh)[i].numIndices;
-        size += fn_8046B094(vtxDesc, 1, numIndices);
+        size += _rwGCNDisplayListGetSize(vtxDesc, 1, numIndices);
     }
-    vBufferSize = fn_8046EEA0(vtxDesc, &vtxBufData);
+    vBufferSize = _rwGCNVertexBufferGetSize(vtxDesc, &vtxBufData);
     size += vBufferSize;
 
     if (world->flags & rpWORLDNATIVEINSTANCE) {
@@ -527,10 +540,10 @@ RwResEntry *fn_8046D4C8(RpWorld *world, RpWorldSector *sector, void *owner,
         resEntry->owner = sector;
         resEntry->size = size;
         resEntry->ownerRef = &sector->repEntry;
-        resEntry->destroyNotify = fn_8046288C;
+        resEntry->destroyNotify = _rxGCResEntryWaitDone;
         sector->repEntry = resEntry;
     } else {
-        resEntry = RwResourcesAllocateResEntry(owner, resEntryOwner, size, fn_8046288C);
+        resEntry = RwResourcesAllocateResEntry(owner, resEntryOwner, size, _rxGCResEntryWaitDone);
     }
 
     memory = resEntry + 1;
@@ -570,17 +583,18 @@ RwResEntry *fn_8046D4C8(RpWorld *world, RpWorldSector *sector, void *owner,
         RpGameCubeIndexSource displayListData;
 
         numIndices = MESHES(sector->mesh)[i].numIndices;
-        displayListSize = fn_8046B094(vtxDesc, 1, numIndices);
-        fn_8046B0E0(&displayLists[i], i, displayListSize, memory);
+        displayListSize = _rwGCNDisplayListGetSize(vtxDesc, 1, numIndices);
+        _rwGCNDisplayListInitialize(&displayLists[i], i, displayListSize, memory);
 
         IndexDataSetupFast(&displayListData, MESHES(sector->mesh)[i].indices, world);
-        fn_8046E594(vtxDesc, &displayLists[i], &displayListData, MESHES(sector->mesh)[i].numIndices,
-                    FALSE, fn_8046ACBC(vtxDesc), TRUE, primTypeVAT, &sector->tightBoundingBox.inf);
+        _rwGCNDisplayListFill(
+            vtxDesc, &displayLists[i], &displayListData, MESHES(sector->mesh)[i].numIndices, FALSE,
+            _rwGCNDisplayListGetStride(vtxDesc), TRUE, primTypeVAT, &sector->tightBoundingBox.inf);
         memory = (RwUInt8 *)memory + displayListSize;
     }
 
-    fn_8046F208(vtxDesc, vbHeader, &vtxBufData, memory);
-    fn_8046F6CC(vtxDesc, vbHeader, &vtxBufData, TRUE, &sector->tightBoundingBox.inf);
+    _rwGCNVertexBufferInitialize(vtxDesc, vbHeader, &vtxBufData, memory);
+    _rwGCNVertexBufferFill(vtxDesc, vbHeader, &vtxBufData, TRUE, &sector->tightBoundingBox.inf);
     DCFlushRange(vbHeader, size);
     GXInvalidateVtxCache();
     return resEntry;
