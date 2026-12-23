@@ -46,8 +46,90 @@ typedef struct FrameQueueEntry {
 } FrameQueueEntry;
 CHECK_SIZEOF(FrameQueueEntry, 0x8);
 
-/* The .sbss variables are defined in reverse address order: the compiler lays them out last
- * first */
+/* Whether the frame buffer is cleared as it is copied to an external frame buffer */
+static RwInt32 _RwDlCopyClear = 0;
+
+/* The pixel format the frame buffer is set up with, and the one it has */
+RwInt32 _RwDlPixelFormat = 0;
+RwInt32 _RwDlCurPixelFormat = 0;
+
+/* The TV format, or TVFORMATCUSTOM for a render mode given by the application */
+RwInt32 _RwGameCubeVideoMode = 0;
+
+/* The video modes of NTSC, PAL and MPAL, and of the render mode in use */
+static RwVideoMode _RwDlVideoModes[4] = {
+    {640, 480, 24, rwVIDEOMODEEXCLUSIVE, 0, 0},
+    {640, 528, 24, rwVIDEOMODEEXCLUSIVE, 0, 0},
+    {640, 480, 24, rwVIDEOMODEEXCLUSIVE, 0, 0},
+    {0, 0, 0, rwVIDEOMODEEXCLUSIVE, 0, 0},
+};
+
+/* Non-zero while frames are drawn in two halves at double height */
+RwInt32 _RwDlFSAA = 0;
+
+/* Which half of a double height frame is drawn next: the first while set */
+RwInt32 _RwDlFSAATop = 1;
+
+/* The memory of the FIFO and the external frame buffers */
+static void *_RwDl_FIFO_XFB = NULL;
+
+/* The size of the GX FIFO */
+static RwInt32 _RwDlFifoSize = 0x40000;
+
+/* The two external frame buffers, which the shown one and the copy target alternate between */
+static void *_RwGCXFB1 = NULL;
+static void *_RwGCXFB2 = NULL;
+
+/* The external frame buffer the next frame is copied to.
+ *
+ * Matching workaround: volatile, although only task level code uses it. The original loads it at
+ * each read in source order; without the qualifier _rwDlRasterShowRaster keeps its eight loads and
+ * two stores of it but schedules the loads later, and 56 of its 269 words differ (registers and
+ * scheduling). Revisit when a source form that keeps those loads in place without the qualifier is
+ * found. */
+static void *volatile _RwGCXFBCopy = NULL;
+
+/* The external frame buffer being shown. Volatile: the pre-retrace callback
+ * _rwDlVIPreRetraceCallback and the breakpoint callback _rwDlBreakPtCallback read it. */
+static void *volatile _RwGCXFBDisp = NULL;
+
+/* The frame queue: the frame the GPU is drawing, the next free entry, and the token entries the
+ * frames' draw sync tokens are written to and read from. Volatile: they are shared with the
+ * interrupt callbacks, and every reader rereads them with no store in between */
+static volatile RwInt32 _RwDlFrameCurrent = 0;
+static volatile RwInt32 _RwDlFrameNew = 0;
+static volatile RwInt32 _RwDlFrameTokenNew = 0;
+static volatile RwInt32 _RwDlFrameTokenCurrent = 0;
+
+/* Whether the display is still black from starting the device */
+static RwInt32 _RwDlFirstFrame = 1;
+
+/* Whether the GX FIFO breakpoint is enabled */
+static RwInt32 _RwDlBreakPointEnabled = 0;
+
+/* Whether the GPU has drawn a frame that can be shown. Volatile: the device stop request polls it
+ * in a loop that rereads it */
+static volatile RwInt32 _RwDlFrameReadyOnToken = 0;
+
+/* Whether the GPU reached the shown frame's breakpoint before it was shown */
+static RwInt32 _RwDlFrameWait = 0;
+
+/* Whether a frame was shown on this retrace */
+static RwInt32 _RwDlFrameGo = 0;
+
+/* Counts the halves of a frame drawn in two halves */
+static RwInt32 swap = 0;
+
+/* Whether GX has been initialized */
+static RwInt32 gxInit = 0;
+
+/* The number of entries of the frame queue */
+static RwInt32 _RwDlLatency = 3;
+
+/* Retraces since a frame was last shown, and the retraces a frame is shown for at least */
+static RwUInt8 _RwDlRetraceCount = 1;
+static RwUInt8 _RwDlRetraceMinCount = 1;
+
 /* The camera being updated, and the memory functions the device was registered with */
 GameCubeDeviceState dgGGlobals;
 
@@ -67,82 +149,6 @@ static RwUInt16 _RwDlFrameSwap[4];
 /* The threads waiting for the frame queue */
 static OSThreadQueue _RwDlWaitingDoneRender;
 
-/* Whether GX has been initialized */
-static RwInt32 gxInit;
-
-/* Counts the halves of a frame drawn in two halves */
-static RwInt32 swap;
-
-/* Whether a frame was shown on this retrace */
-static RwInt32 _RwDlFrameGo;
-
-/* Whether the GPU reached the shown frame's breakpoint before it was shown */
-static RwInt32 _RwDlFrameWait;
-
-/* Whether the GPU has drawn a frame that can be shown. Volatile: the device stop request polls it
- * in a loop that rereads it */
-static volatile RwInt32 _RwDlFrameReadyOnToken;
-
-/* Whether the GX FIFO breakpoint is enabled */
-static RwInt32 _RwDlBreakPointEnabled;
-
-/* The frame queue: the frame the GPU is drawing, the next free entry, and the token entries the
- * frames' draw sync tokens are written to and read from. Volatile: they are shared with the
- * interrupt callbacks, and every reader rereads them with no store in between */
-static volatile RwInt32 _RwDlFrameTokenCurrent;
-static volatile RwInt32 _RwDlFrameTokenNew;
-static volatile RwInt32 _RwDlFrameNew;
-static volatile RwInt32 _RwDlFrameCurrent;
-
-/* The external frame buffer being shown. Volatile: the pre-retrace callback
- * _rwDlVIPreRetraceCallback and the breakpoint callback _rwDlBreakPtCallback read it. */
-static void *volatile _RwGCXFBDisp;
-
-/* The external frame buffer the next frame is copied to.
- *
- * Matching workaround: volatile, although only task level code uses it. The original loads it at
- * each read in source order; without the qualifier _rwDlRasterShowRaster keeps its eight loads and
- * two stores of it but schedules the loads later, and 56 of its 269 words differ (registers and
- * scheduling). Revisit when a source form that keeps those loads in place without the qualifier is
- * found. */
-static void *volatile _RwGCXFBCopy;
-
-/* The two external frame buffers, which the shown one and the copy target alternate between */
-static void *_RwGCXFB2;
-static void *_RwGCXFB1;
-
-/* The memory of the FIFO and the external frame buffers */
-static void *_RwDl_FIFO_XFB;
-
-/* Non-zero while frames are drawn in two halves at double height */
-RwInt32 _RwDlFSAA;
-
-/* The TV format, or TVFORMATCUSTOM for a render mode given by the application */
-RwInt32 _RwGameCubeVideoMode;
-
-/* The pixel format the frame buffer is set up with, and the one it has */
-RwInt32 _RwDlCurPixelFormat;
-RwInt32 _RwDlPixelFormat;
-
-/* Whether the frame buffer is cleared as it is copied to an external frame buffer */
-static RwInt32 _RwDlCopyClear;
-
-/* Which half of a double height frame is drawn next: the first while set */
-RwInt32 _RwDlFSAATop = 1;
-
-/* The size of the GX FIFO */
-static RwInt32 _RwDlFifoSize = 0x40000;
-
-/* Whether the display is still black from starting the device */
-static RwInt32 _RwDlFirstFrame = 1;
-
-/* The number of entries of the frame queue */
-static RwInt32 _RwDlLatency = 3;
-
-/* Retraces since a frame was last shown, and the retraces a frame is shown for at least */
-static RwUInt8 _RwDlRetraceCount = 1;
-static RwUInt8 _RwDlRetraceMinCount = 1;
-
 /* The frame queue */
 static FrameQueueEntry _RwGCFrameQueue[3];
 
@@ -151,14 +157,6 @@ static GXRenderModeObj _RwGameCubeRenderModeObj;
 
 /* The view matrix of the camera being updated */
 RwMatrix _RwDlInvCamLTM;
-
-/* The video modes of NTSC, PAL and MPAL, and of the render mode in use */
-static RwVideoMode _RwDlVideoModes[4] = {
-    {640, 480, 24, rwVIDEOMODEEXCLUSIVE, 0, 0},
-    {640, 528, 24, rwVIDEOMODEEXCLUSIVE, 0, 0},
-    {640, 480, 24, rwVIDEOMODEEXCLUSIVE, 0, 0},
-    {0, 0, 0, rwVIDEOMODEEXCLUSIVE, 0, 0},
-};
 
 /* Shows the next queued frame's position to the GPU: moves the FIFO breakpoint to the frame after
  * it (or disables it when the queue is empty), wakes threads waiting for the queue, and marks a
