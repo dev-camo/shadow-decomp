@@ -146,7 +146,7 @@ class FootingMovable : public Gadget {
     /* When there is no target object but a model, attempts to create the target object
      * (fn_80166AF4 returns an empty pointer when its allocation fails) and passes a weak pointer to
      * it, possibly empty, to the model's parts (fn_8015FA78 with fn_80169D00); then calls the
-     * target object's fn_80167010(-1) when there is one. */
+     * target object's PlayRefExternal(-1) when there is one. */
     void SetupTarget();
     /* The character info's command handler: a SetTransparentCommand (id 0x17) with m_enable set
      * passes m_alpha to fn_8015FDD8 and, for up to 16 ranges of the selected model entry's probe

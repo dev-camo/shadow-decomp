@@ -103,7 +103,7 @@ class BASwitch : public Gadget {
     void Toggle();
     /* Loads the three models, gives the base model's attack object the callback OnAttack when
      * its weak pointer can be locked, creates a target object for each model that exists and
-     * calls fn_80167010(-1) on each target that exists (name inferred). */
+     * calls PlayRefExternal(-1) on each target that exists (name inferred). */
     void SetupModels();
     /* With 1 (switched off) shows the blue part and hides the red one, with 2 (switched on) the
      * other way round, and passes the change to the targets of those parts (fn_80166B70 on the

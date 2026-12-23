@@ -108,7 +108,7 @@ void TurnOverTask::UpdateBody(float dt) {
         }
 
         if (m_target.get() != 0) {
-            m_target->fn_80167010(4);
+            m_target->PlayRefExternal(4);
         }
 
         m_state = STATE_IDLE;
@@ -127,7 +127,7 @@ void TurnOverTask::UpdateBody(float dt) {
             m_state = STATE_IDLE;
 
             if (m_target.get() != 0) {
-                m_target->fn_80167448(1);
+                m_target->Play(1);
             }
 
             fn_80169B80(5, &m_charInfo->m_position);
@@ -156,7 +156,7 @@ void TurnOverTask::UpdateBody(float dt) {
 
             /* fn_80415A18 copies the data of the motion's events 0x5001 and 0x5000 into these
              * buffers; their first words are a sound id and the selector passed to the target's
-             * fn_80167448. The two-word size is inferred from the 8-byte stack slots that the
+             * Play. The two-word size is inferred from the 8-byte stack slots that the
              * original gives each buffer. */
             u32 sound[2];
 
@@ -169,7 +169,7 @@ void TurnOverTask::UpdateBody(float dt) {
 
             if (fn_80415A18(motion.get(), 0, 0x5000, selector, 0) != 0) {
                 if (m_target.get() != 0) {
-                    m_target->fn_80167448(selector[0]);
+                    m_target->Play(selector[0]);
                 }
             }
         }
@@ -311,7 +311,7 @@ void TurnOverTask::OnCommand(CharCommand &command) {
             UpdatePositions();
 
             if (m_target.get() != 0) {
-                m_target->fn_80167448(1);
+                m_target->Play(1);
             }
         }
         break;
@@ -325,7 +325,7 @@ void TurnOverTask::OnCommand(CharCommand &command) {
             m_motion = m_model->fn_801602B4(m_modelIndex);
 
             if (m_target.get() != 0) {
-                m_target->fn_80167448(2);
+                m_target->Play(2);
             }
 
             if (m_handle.get() != 0) {

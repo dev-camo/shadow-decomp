@@ -93,7 +93,7 @@ void SetBaseDoor::UpdateBody(float dt) {
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
         }
         if (m_target.get() != 0) {
-            m_target->fn_80167010(-1);
+            m_target->PlayRefExternal(-1);
         }
         if (m_motionModel.get() != 0) {
             m_motionTarget = fn_80166AF4();
@@ -113,7 +113,7 @@ void SetBaseDoor::UpdateBody(float dt) {
                 m_motionModel->fn_80160A84(m_modelIndex + MOTION_MODEL_OFFSET, 1);
             }
             if (m_motionTarget.get() != 0) {
-                m_motionTarget->fn_80167448(-1);
+                m_motionTarget->Play(-1);
             }
             if (m_target.get() != 0) {
                 m_target->fn_80166C70();
@@ -130,7 +130,7 @@ void SetBaseDoor::UpdateBody(float dt) {
                 m_motionModel->fn_80160A84(m_modelIndex + MOTION_MODEL_OFFSET, 1);
             }
             if (m_motionTarget.get() != 0) {
-                m_motionTarget->fn_80167448(-1);
+                m_motionTarget->Play(-1);
             }
             if (m_target.get() != 0) {
                 m_target->fn_80166C70();

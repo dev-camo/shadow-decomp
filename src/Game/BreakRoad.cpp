@@ -75,7 +75,7 @@ void BreakRoad::UpdateBody(float dt) {
         UnkWeakHolder_800CC6C8 weakTarget;
         weakTarget.ptr = m_target;
         m_model->fn_8015FA78(fn_80169D00, &weakTarget);
-        m_target->fn_80167448(-1);
+        m_target->Play(-1);
         m_state = 2;
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7154, 0, 0);
         break;

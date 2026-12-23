@@ -116,7 +116,7 @@ Helicopter::Helicopter(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 
         weakTarget.ptr = m_effectTarget;
         m_model->fn_8015FA78(fn_80169D00, &weakTarget);
-        m_effectTarget->fn_80167010(-1);
+        m_effectTarget->PlayRefExternal(-1);
     }
 
     m_sound = fn_801D3DC8(0x713B, &m_charInfo->m_position, this);

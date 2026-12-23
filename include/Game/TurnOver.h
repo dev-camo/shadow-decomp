@@ -53,14 +53,14 @@ class TurnOverTask : public Gadget {
      * dt, runs the state, then calls UpdatePositions. The timer tests are m_timer <= 0.0f (false
      * for NaN).
      * - STATE_RESET: when there is a model, creates the target (fn_80166AF4) and hands it to the
-     *   model's parts (fn_80169D00); passes 4 to the target's fn_80167010 when there is a target;
-     *   enters STATE_IDLE.
+     *   model's parts (fn_80169D00); passes 4 to the target's PlayRefExternal when there is a
+     *   target; enters STATE_IDLE.
      * - STATE_IDLE: nothing (it waits for command 14).
      * - STATE_LIFTING: while bit 1 of m_soundFlags is clear, counts m_timer down by dt and, once
      *   it is <= 0, requests the lift-up sound (PlaySound(0)) and sets the bit, also when that
      *   request finds no sound record and makes no sound call.
      * - STATE_CANCELLING: once the model's fn_80160040 reports true for the entry, enters
-     *   STATE_IDLE, passes 1 to the target's fn_80167448 when there is a target, passes 5 and the
+     *   STATE_IDLE, passes 1 to the target's Play when there is a target, passes 5 and the
      *   character info's position to fn_80169B80 and requests the cancel sound (PlaySound(1),
      *   whose lookup can fail as well).
      * - STATE_TURNING: when m_motion has expired, enters STATE_WAITING, passes -1 to the probe's
@@ -70,7 +70,7 @@ class TurnOverTask : public Gadget {
      *   fn_80169AEC call); in either case of that test it then passes the sound id of the
      *   motion's event 0x5001 and the character info's position to fn_801D54F4 (which returns
      *   without playing for the id 0xFFFF) and passes the value of event 0x5000 to the
-     *   target's fn_80167448 (when there is a target), for each event that fn_80415A18 reports.
+     *   target's Play (when there is a target), for each event that fn_80415A18 reports.
      * - STATE_WAITING: counts m_timer down (from the 2 seconds that the UseCommand set); once it
      *   is <= 0, sets it to 1.5, passes -1.0 to the model's fn_8016268C and enters
      *   STATE_FINISHING.
@@ -107,9 +107,9 @@ class TurnOverTask : public Gadget {
     /* The character info's command handler (name inferred; see the class comment). Each accepted
      * command 14, 13 or 15 calls UpdatePositions after it requests the motion.
      * - Command 14, only in STATE_IDLE: sets m_timer to 0.2, clears bit 1 of m_soundFlags and
-     *   passes 1 to the target's fn_80167448 when there is a target.
+     *   passes 1 to the target's Play when there is a target.
      * - UseCommand (id 13), only in STATE_LIFTING: sets m_timer to 2, keeps the motion control of
-     *   the entry (fn_801602B4) in m_motion, passes 2 to the target's fn_80167448 when there is a
+     *   the entry (fn_801602B4) in m_motion, passes 2 to the target's Play when there is a
      *   target and -1 to the probe's UnkSlot1 when there is a handle target.
      * - Command 15, only in STATE_LIFTING: clears m_user.
      * - ScoreCommand (id 28), in any state: while m_user still locks, passes it a new

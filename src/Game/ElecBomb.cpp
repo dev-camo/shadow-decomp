@@ -1,6 +1,6 @@
 /* ElecBomb (class name from RTTI; the gadget's descriptor is "ELEC_BOMB"): a bomb of the electric
  * circuit area that shows ELECBOMB.BIN. When a character comes near, it plays a sound and switches
- * parts of the model; on the next frame it explodes: it passes -1 to its target's fn_80167448,
+ * parts of the model; on the next frame it explodes: it passes -1 to its target's Play,
  * calls fn_8016B224(1, 0) on the mission that fn_800740E4 returns for 0 when it locks to a non-null
  * pointer, releases its object, stores state 2 in the owner's ElecBombData, calls fn_800C985C,
  * shakes the camera and calls fn_8034DE74 (behaviour inferred). File name inferred from the class.
@@ -92,7 +92,7 @@ void ElecBomb::UpdateBody(float dt) {
         }
         break;
     case 1: {
-        m_target->fn_80167448(-1);
+        m_target->Play(-1);
         {
             boost::shared_ptr<Mission::Mission> mission =
                 fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_DARK).lock();

@@ -387,7 +387,7 @@ void PowerDeviceNaked::ApplyDamageLevel() {
 
     if (m_target.get() != 0) {
         m_target->fn_80166F88();
-        m_target->fn_80167010(s_levelTargetIds[level]);
+        m_target->PlayRefExternal(s_levelTargetIds[level]);
     }
 }
 

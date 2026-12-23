@@ -93,7 +93,7 @@ CityBombSmall::CityBombSmall(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         weakTarget.ptr = m_target;
         m_model->fn_8015FA78(fn_80169D00, &weakTarget);
     }
-    m_target->fn_80167010(1);
+    m_target->PlayRefExternal(1);
 }
 
 CityBombSmall::~CityBombSmall() {}
@@ -151,7 +151,7 @@ void CityBombSmall::UpdateBody(float dt) {
         }
 
         if (m_stateFlags.Test(FLAG_TRIGGERED)) {
-            m_target->fn_80167180(2);
+            m_target->PlayExternal(2);
             fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7131,
                         &m_charInfo->m_position, 0, 1);
             m_state = STATE_COUNTDOWN;

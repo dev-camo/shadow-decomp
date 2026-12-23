@@ -168,7 +168,7 @@ void SetEggBalloon::Update(float dt) {
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
         }
         if (field_0x1C.get() != 0) {
-            field_0x1C->fn_80167010(0x29A);
+            field_0x1C->PlayRefExternal(0x29A);
         }
         m_state = STATE_STAGE0;
         break;
@@ -286,20 +286,20 @@ void SetEggBalloon::UnkSlot7() {}
 void SetEggBalloon::UnkSlot8() {
     if (m_health < 100.0f) {
         if (field_0x14.get() != 0) {
-            field_0x14->fn_80167010(0x4B);
+            field_0x14->PlayRefExternal(0x4B);
         }
     } else if (m_health < 200.0f) {
         if (field_0x14.get() != 0) {
-            field_0x14->fn_80167010(0x32);
+            field_0x14->PlayRefExternal(0x32);
         }
     } else if (m_health < 300.0f) {
         if (field_0x14.get() != 0) {
-            field_0x14->fn_80167010(0x19);
+            field_0x14->PlayRefExternal(0x19);
         }
     }
 
     if (field_0x1C.get() != 0) {
-        field_0x1C->fn_80167010(0x29A);
+        field_0x1C->PlayRefExternal(0x29A);
     }
 }
 
@@ -366,11 +366,11 @@ void SetEggBalloon::SetStage(int stage) {
         }
 
         if (field_0x14.get() != 0) {
-            field_0x14->fn_80167448(0x19);
-            field_0x14->fn_80167010(0x19);
+            field_0x14->Play(0x19);
+            field_0x14->PlayRefExternal(0x19);
         }
         if (field_0x1C.get() != 0) {
-            field_0x1C->fn_80167010(0x29A);
+            field_0x1C->PlayRefExternal(0x29A);
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7550, &m_charInfo->m_position,
                     0, 1);
@@ -378,9 +378,9 @@ void SetEggBalloon::SetStage(int stage) {
 
     case 1:
         if (field_0x14.get() != 0) {
-            field_0x14->fn_80167448(0x19);
-            field_0x14->fn_80167448(0x32);
-            field_0x14->fn_80167010(0x32);
+            field_0x14->Play(0x19);
+            field_0x14->Play(0x32);
+            field_0x14->PlayRefExternal(0x32);
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7550, &m_charInfo->m_position,
                     0, 1);
@@ -388,10 +388,10 @@ void SetEggBalloon::SetStage(int stage) {
 
     case 2:
         if (field_0x14.get() != 0) {
-            field_0x14->fn_80167448(0x19);
-            field_0x14->fn_80167448(0x32);
-            field_0x14->fn_80167448(0x4B);
-            field_0x14->fn_80167010(0x4B);
+            field_0x14->Play(0x19);
+            field_0x14->Play(0x32);
+            field_0x14->Play(0x4B);
+            field_0x14->PlayRefExternal(0x4B);
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7550, &m_charInfo->m_position,
                     0, 1);
@@ -399,7 +399,7 @@ void SetEggBalloon::SetStage(int stage) {
 
     case 3:
         if (field_0x14.get() != 0) {
-            field_0x14->fn_80167448(0x64);
+            field_0x14->Play(0x64);
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7550, &m_charInfo->m_position,
                     0, 1);

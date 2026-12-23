@@ -38,12 +38,12 @@ namespace BreakWall {
 const char *BreakWall::s_name = "BreakWall";
 
 /* The cracked model's part callback: creates a part target for the part's clump and calls its
- * fn_80167448 with -1 (name inferred). */
+ * Play with -1 (name inferred). */
 static UnkModelPart_8015FA78 *CrackedPartCallback(UnkModelPart_8015FA78 *part, void *userData) {
     if (part->clump != 0) {
         boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> target = fn_8016690C(part->clump);
 
-        target->fn_80167448(-1);
+        target->Play(-1);
     }
     return part;
 }
@@ -108,7 +108,7 @@ void BreakWall::UpdateBody(float dt) {
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
         }
         if (m_target.get() != 0) {
-            m_target->fn_80167010(-1);
+            m_target->PlayRefExternal(-1);
         }
         m_state = 1;
         break;

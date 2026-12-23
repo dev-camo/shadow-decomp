@@ -81,7 +81,7 @@ class SetEscapePlane : public PathObject {
      * its callback. Then it finds the frames, creates field_0x24 (fn_802B4254(MISSION_DARK, 1)) and
      * passes it 1 (fn_802B4510), places the models, resets the timers, the state, field_0x3C and
      * the flags, and, when there is a first model, creates field_0x1C and passes it to the model's
-     * parts (fn_80169D00); when field_0x1C is not null it passes it -1 (fn_80167010). */
+     * parts (fn_80169D00); when field_0x1C is not null it passes it -1 (PlayRefExternal). */
     virtual void Initialize();
     virtual void UnkSlot3();
     /* When there is a second model, passes it a matrix built from the identity, translated by
@@ -97,7 +97,7 @@ class SetEscapePlane : public PathObject {
     /* A weak pointer to the character info. */
     virtual boost::weak_ptr<CharInfo> GetCharInfo();
     virtual void UnkSlot7();
-    /* When field_0x1C is not null, passes it 0x4B, 0x32 or 0x19 (fn_80167010) when m_health is
+    /* When field_0x1C is not null, passes it 0x4B, 0x32 or 0x19 (PlayRefExternal) when m_health is
      * below 200, 400 or 600, and nothing from 600 up. */
     virtual void UnkSlot8();
 
@@ -112,9 +112,9 @@ class SetEscapePlane : public PathObject {
     /* Stage 0 releases field_0x1C, the frames and the targets, calls the first model's
      * fn_80162804 and fn_80162A68(1, 0) (the pointer is not tested), finds the frames again,
      * places the models and, when there is a first model, creates field_0x1C again. Each stage
-     * then passes its values to field_0x1C (fn_80166E20, fn_80167010, fn_80167448) when it is not
+     * then passes its values to field_0x1C (fn_80166E20, PlayRefExternal, Play) when it is not
      * null and plays the sound 0x7832 at the character info's position. Stages 0-2 also pass 2, 4
-     * or 6 to field_0x1C's fn_80167448 when field_0x1C is not null and field_0x3C is 1, 3 or 5.
+     * or 6 to field_0x1C's Play when field_0x1C is not null and field_0x3C is 1, 3 or 5.
      * Every call, whatever the stage, sets FLAG_STAGE_SOUND. */
     void SetStage(int stage);
     /* Keeps the frames with the ids of s_frameIds of the first model (not tested for null) as

@@ -310,7 +310,7 @@ void CityLaser::SetState(int state) {
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
-            m_target->fn_80167010(-1);
+            m_target->PlayRefExternal(-1);
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7131, &m_charInfo->m_position,
                     0, 1);
@@ -337,7 +337,7 @@ void CityLaser::SetState(int state) {
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
-            m_target->fn_80167010(-1);
+            m_target->PlayRefExternal(-1);
         }
         UnkManager_80009548::Instance()->StartShake(0.3f, 1.24f, 10.0f, 0);
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7133, &m_charInfo->m_position,

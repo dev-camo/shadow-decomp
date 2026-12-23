@@ -158,8 +158,8 @@ EggCannonBullet::EggCannonBullet(Task *parent, const Vector3 &start, const Vecto
         UnkWeakHolder_800CC6C8 weakTarget;
         weakTarget.ptr = m_modelTarget;
         m_model->fn_8015FA78(fn_80169D00, &weakTarget);
-        m_modelTarget->fn_80167448(-1);
-        m_modelTarget->fn_80167010(-1);
+        m_modelTarget->Play(-1);
+        m_modelTarget->PlayRefExternal(-1);
     }
 }
 
@@ -444,7 +444,7 @@ void EggCannon::fn_800CE858() {
 void EggCannon::fn_800CE6BC() {
     if (!m_fleet->field_0x38.Test(1)) {
         if (m_fleet->field_0x1C) {
-            m_fleet->field_0x1C->fn_80167010(m_fleet->field_0x0->field_0x10[m_index]);
+            m_fleet->field_0x1C->PlayRefExternal(m_fleet->field_0x0->field_0x10[m_index]);
         }
         fn_8034DF48(8, -2);
     }
@@ -524,7 +524,7 @@ EggFleet::EggFleet(FleetHolder *holder, UnkGadgetOwner_800C9CD0 *owner)
         weakTarget.ptr = field_0x1C;
         field_0x14->fn_8015FA78(fn_80169D00, &weakTarget);
         if (field_0x0->field_0x14) {
-            field_0x1C->fn_80167010(field_0x0->field_0x18);
+            field_0x1C->PlayRefExternal(field_0x0->field_0x18);
         }
     }
 
@@ -572,8 +572,8 @@ void EggFleet::fn_800CCF30(float dt) {
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = field_0x1C;
             field_0x14->fn_8015FA78(fn_80169D00, &weakTarget);
-            field_0x1C->fn_80167448(-1);
-            field_0x1C->fn_80167010(-1);
+            field_0x1C->Play(-1);
+            field_0x1C->PlayRefExternal(-1);
             field_0x38.Reset(2);
         }
         break;
@@ -794,7 +794,7 @@ void EggFleet::fn_800CC4C4() {
             weakTarget.ptr = field_0x1C;
             field_0x14->fn_8015FA78(fn_80169D00, &weakTarget);
         }
-        field_0x1C->fn_80167448(9);
+        field_0x1C->Play(9);
     }
     field_0x24.reset();
 }

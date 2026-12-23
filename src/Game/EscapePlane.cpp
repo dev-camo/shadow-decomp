@@ -94,7 +94,7 @@ void SetEscapePlane::Initialize() {
         m_model->fn_8015FA78(fn_80169D00, &weakTarget);
     }
     if (field_0x1C.get() != 0) {
-        field_0x1C->fn_80167010(-1);
+        field_0x1C->PlayRefExternal(-1);
     }
 }
 
@@ -231,15 +231,15 @@ void SetEscapePlane::UnkSlot7() {}
 void SetEscapePlane::UnkSlot8() {
     if (m_health < 200.0f) {
         if (field_0x1C.get() != 0) {
-            field_0x1C->fn_80167010(0x4B);
+            field_0x1C->PlayRefExternal(0x4B);
         }
     } else if (m_health < 400.0f) {
         if (field_0x1C.get() != 0) {
-            field_0x1C->fn_80167010(0x32);
+            field_0x1C->PlayRefExternal(0x32);
         }
     } else if (m_health < 600.0f) {
         if (field_0x1C.get() != 0) {
-            field_0x1C->fn_80167010(0x19);
+            field_0x1C->PlayRefExternal(0x19);
         }
     }
 }
@@ -293,7 +293,7 @@ void SetEscapePlane::SetStage(int stage) {
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
         }
         if (field_0x1C.get() != 0) {
-            field_0x1C->fn_80167010(0x19);
+            field_0x1C->PlayRefExternal(0x19);
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7832, &m_charInfo->m_position,
                     0, 1);
@@ -302,7 +302,7 @@ void SetEscapePlane::SetStage(int stage) {
     case 1:
         if (field_0x1C.get() != 0) {
             field_0x1C->fn_80166E20(0x19);
-            field_0x1C->fn_80167010(0x32);
+            field_0x1C->PlayRefExternal(0x32);
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7832, &m_charInfo->m_position,
                     0, 1);
@@ -311,7 +311,7 @@ void SetEscapePlane::SetStage(int stage) {
     case 2:
         if (field_0x1C.get() != 0) {
             field_0x1C->fn_80166E20(0x32);
-            field_0x1C->fn_80167010(0x4B);
+            field_0x1C->PlayRefExternal(0x4B);
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7832, &m_charInfo->m_position,
                     0, 1);
@@ -320,7 +320,7 @@ void SetEscapePlane::SetStage(int stage) {
     case 3:
         if (field_0x1C.get() != 0) {
             field_0x1C->fn_80166E20(0x4B);
-            field_0x1C->fn_80167448(0x64);
+            field_0x1C->Play(0x64);
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7832, &m_charInfo->m_position,
                     0, 1);
@@ -334,13 +334,13 @@ void SetEscapePlane::SetStage(int stage) {
         if (field_0x1C.get() != 0) {
             switch (field_0x3C) {
             case 1:
-                field_0x1C->fn_80167448(2);
+                field_0x1C->Play(2);
                 break;
             case 3:
-                field_0x1C->fn_80167448(4);
+                field_0x1C->Play(4);
                 break;
             case 5:
-                field_0x1C->fn_80167448(6);
+                field_0x1C->Play(6);
                 break;
             }
         }

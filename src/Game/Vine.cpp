@@ -584,7 +584,7 @@ FireBall::FireBall(Task *parent, const FireBallParam_8014EDBC &param) : Task(par
     m_charInfo = fn_8015CB88(0x46, 4, "FireBall");
     m_charInfo->m_position = m_param.m_position;
     m_target = fn_8016690C(m_clump);
-    m_target->fn_80167010(-1);
+    m_target->PlayRefExternal(-1);
 
     void *collision = UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET,
                                                                        "JG0000FVINEBALL.CCL");

@@ -111,7 +111,7 @@ void Rocket::Update(float dt) {
                 UnkWeakHolder_800CC6C8 weakTarget;
                 weakTarget.ptr = m_target;
                 m_model->fn_8015FA78(fn_80169D00, &weakTarget);
-                m_target->fn_80167010(-1);
+                m_target->PlayRefExternal(-1);
             }
 
             if (!field_0x68.expired()) {

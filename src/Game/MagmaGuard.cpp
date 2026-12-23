@@ -88,9 +88,9 @@ void SetMagmaGuard::UpdateBody(float dt) {
             fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
             m_model->fn_80160A84(0, 1);
             if (m_target.get() != 0) {
-                m_target->fn_80167010(1);
-                m_target->fn_80167010(2);
-                m_target->fn_80167010(3);
+                m_target->PlayRefExternal(1);
+                m_target->PlayRefExternal(2);
+                m_target->PlayRefExternal(3);
             }
             m_state = 3;
             m_flags.Set(3);
@@ -193,17 +193,17 @@ void SetMagmaGuard::OnAttack(AttackCallbackParam &param) {
         /* The products are computed in single precision: the first is stored as 0x412CCCCC, one
          * unit below the nearest float to 10.8. */
         if (!m_flags.Test(0) && m_health <= s_fullHealth * 0.9f) {
-            m_target->fn_80167010(1);
+            m_target->PlayRefExternal(1);
             m_flags.Set(0);
         }
         if (!m_flags.Test(1) && m_health <= s_fullHealth * 0.5f) {
             m_target->fn_80166E20(1);
-            m_target->fn_80167010(2);
+            m_target->PlayRefExternal(2);
             m_flags.Set(1);
         }
         if (!m_flags.Test(2) && m_health <= 0.0f) {
             m_target->fn_80166E20(2);
-            m_target->fn_80167010(3);
+            m_target->PlayRefExternal(3);
             m_flags.Set(2);
         }
     }

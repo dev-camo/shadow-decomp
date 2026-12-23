@@ -134,7 +134,7 @@ class BAGunShip : public Gadget {
     /* Bit 0: set by ReadOwner when "attack" is nonzero, cleared otherwise. Bit 1: where the shot
      * check runs (states 3 and 4 with bit 0 set), set when m_shotTimer <= 0 is false,
      * m_shotTimer <= 1 and the bit is clear (then m_target, when there is one, gets
-     * fn_801672E4(1)); cleared after every Shoot call, also when Shoot finds no muzzle frame and
+     * PlayRef(1)); cleared after every Shoot call, also when Shoot finds no muzzle frame and
      * does not shoot. Bit 2: set by ReadOwner when "second" <= 0, cleared otherwise (also for a
      * NaN). Bit 3: set in state 1 on every update in which fn_801626F4 is true and m_timer <= 0
      * after the subtraction (with sound 0x792E), cleared when the closing motion ends (state 7);

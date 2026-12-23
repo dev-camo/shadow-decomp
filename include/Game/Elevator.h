@@ -73,7 +73,7 @@ class Elevator : public Gadget {
      * and runs the state (see the class comment). When there is a model and no target object yet,
      * STATE_START also tries to create the target object (fn_80166AF4 gives a null pointer when its
      * allocation fails) and passes fn_80169D00 and a weak pointer to it to the model's
-     * fn_8015FA78; then it calls the target's fn_80167010(-1) when there is a target object.
+     * fn_8015FA78; then it calls the target's PlayRefExternal(-1) when there is a target object.
      * STATE_TO_DESTINATION changes the character info's y by dt * 30 * "speed", subtracting it
      * when "distance" < 0 and adding it otherwise; STATE_TO_START changes it the other way. When y
      * goes past the target y (strictly: < it while subtracting, > it while adding; the target is

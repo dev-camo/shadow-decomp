@@ -62,7 +62,7 @@ GravityChangeZone::GravityChangeZone(Task *parent, UnkGadgetOwner_800C9CD0 *owne
     UnkWeakHolder_800CC6C8 weakTarget;
     weakTarget.ptr = m_target;
     m_zoneModel->fn_8015FA78(fn_80169D00, &weakTarget);
-    m_target->fn_80167180(-1);
+    m_target->PlayExternal(-1);
 }
 
 GravityChangeZone::~GravityChangeZone() {

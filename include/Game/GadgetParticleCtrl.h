@@ -21,9 +21,10 @@ class EffectElement;
 namespace GadgetParticle {
 
 /* One particle emitter of a gadget model: an atomic whose geometry carries the ATTR_PTCL user data
- * (the record's name is a placeholder; the field names follow the user data names). */
+ * (the record's name is a placeholder). The North American Xbox release prints the first four
+ * members as "Category:%d ID:%d Flag:%d Num:%d" (0x17FA40). */
 struct UnkParticleEntry {
-    UnkParticleEntry() : category(-1), id(-1), flag(-1), attrId(0), frame(0) {}
+    UnkParticleEntry() : category(-1), id(-1), flag(-1), num(0), frame(0) {}
     ~UnkParticleEntry() {}
 
     /* Deactivates the effect element, when it is still alive, and drops it (behaviour from its
@@ -36,7 +37,7 @@ struct UnkParticleEntry {
     /* 0x00 */ int category; /* ATTR_PTCL.PTCLCATEGORY: 0 or 1 selects the effect factory */
     /* 0x04 */ int id;       /* ATTR_PTCL.PTCLID */
     /* 0x08 */ int flag;     /* ATTR_PTCL.PTCLFLAG; bit 1 set: keep the atomic visible */
-    /* 0x0C */ int attrId;   /* ATTR_ID.ATTR_ID: the group the selectors compare */
+    /* 0x0C */ int num;      /* ATTR_ID.ATTR_ID: the number that the functions below compare */
     /* 0x10 */ RwFrame *frame;
     /* 0x14 */ Matrix34 matrix; /* the frame's matrix, transposed to rows */
     /* 0x44 */ boost::weak_ptr<Effect::System::EffectElement> element;
@@ -54,9 +55,11 @@ class GadgetParticleCtrl {
     /* Deactivates every entry's effect (fn_80166D90) and clears the entries. */
     virtual ~GadgetParticleCtrl();
 
-    /* The selectors below act on every entry when attrId is -1, otherwise on the entries whose
-     * ATTR_ID equals attrId. The method names are placeholders; the behaviour is from the bodies,
-     * the purposes from the gadgets that call them where stated. */
+    /* The functions below act on every entry when num is -1, otherwise on the entries with that
+     * number. The North American Xbox release names Play, PlayRef, PlayExternal and PlayRefExternal
+     * in messages of the functions at 0x17FA40, 0x17FCD0, 0x17FF30 and 0x1801A0; the other names
+     * are placeholders. The behaviour is from the bodies, the purposes from the gadgets that call
+     * them where stated. / */
 
     /* Clears (fn_80166B70) or sets (fn_80166C70) ELEMENT_FLAG_8 on every entry's live effect. The
      * BASwitch gadget calls fn_80166B70 for the part it shows and fn_80166C70 for the part it
@@ -66,11 +69,11 @@ class GadgetParticleCtrl {
     /* Deactivates every entry's effect and clears the entries. The DOOR gadget calls it when a key
      * door unlocks. */
     void fn_80166D14();
-    /* Deactivates the effects of the entries in group attrId (no -1 wildcard). */
-    void fn_80166E20(int attrId);
-    /* Stops the effects of the entries in group attrId (no -1 wildcard). The CityBombBig gadget
-     * calls it with 1 when it starts its countdown. */
-    void fn_80166E84(int attrId);
+    /* Deactivates the effects of the entries with the number num (no -1 wildcard). */
+    void fn_80166E20(int num);
+    /* Stops the effects of the entries with the number num (no -1 wildcard). The CityBombBig
+     * gadget calls it with 1 when it starts its countdown. */
+    void fn_80166E84(int num);
     /* Stops every entry's effect. */
     void fn_80166F88();
     /* Collects entries from the atomics of clump, as the constructor does; clump must not be
@@ -79,16 +82,16 @@ class GadgetParticleCtrl {
     /* For the selected entries with PTCLFLAG bit 0 set and no live effect: creates the effect by
      * category (0: fn_80168C48, 1: fn_8015D7DC; other categories create none) at the origin facing
      * -z, gives it the entry's stored matrix and sets PTCLFLAG bit 2, which fn_8016761C follows. */
-    void fn_80167010(int attrId);
-    /* As fn_80167010, without setting bit 2. GravityChangeZone calls it with -1 once the model is
-     * set up. */
-    void fn_80167180(int attrId);
-    /* As fn_80167010, for the selected entries whatever their bit 0. */
-    void fn_801672E4(int attrId);
-    /* For the selected entries with PTCLFLAG bit 0 clear: creates an effect as fn_80167010 does but
-     * keeps no reference to it, and gives it the frame's current matrix (the entry's frame is used
-     * unchecked). FallBuildingHolder calls it with -1. */
-    void fn_80167448(int attrId);
+    void PlayRefExternal(int num);
+    /* As PlayRefExternal, without setting bit 2. GravityChangeZone calls it with -1 once the model
+     * is set up. */
+    void PlayExternal(int num);
+    /* As PlayRefExternal, for the selected entries whatever their bit 0. */
+    void PlayRef(int num);
+    /* For the selected entries with PTCLFLAG bit 0 clear: creates an effect as PlayRefExternal does
+     * but keeps no reference to it, and gives it the frame's current matrix (the entry's frame is
+     * used unchecked). FallBuildingHolder calls it with -1. */
+    void Play(int num);
     /* Gives each live effect of an entry with PTCLFLAG bit 2 set its frame's current matrix. dt is
      * unused. */
     void fn_8016761C(float dt);

@@ -24,7 +24,7 @@ BAShield::BAShield(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_model->fn_80161FC8(m_modelType, m_charInfo);
     CreateTarget();
     if (m_target.get() != 0) {
-        m_target->fn_80167010(1);
+        m_target->PlayRefExternal(1);
     }
     UpdateModelMatrix();
 }
@@ -97,7 +97,7 @@ void BAShield::ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
             m_model->fn_80161FC8(m_modelType, m_charInfo);
             CreateTarget();
             if (m_target.get() != 0) {
-                m_target->fn_80167010(1);
+                m_target->PlayRefExternal(1);
             }
         }
         m_model->fn_8016108C();
@@ -131,7 +131,7 @@ void BAShield::TurnOff() {
     if (m_target.get() != 0) {
         m_target.reset();
         CreateTarget();
-        m_target->fn_80167448(0);
+        m_target->Play(0);
     }
     if (m_model.get() != 0) {
         m_model->fn_80161230(m_modelType, -1);
@@ -144,7 +144,7 @@ void BAShield::TurnOn() {
     if (m_target.get() != 0) {
         m_target.reset();
         CreateTarget();
-        m_target->fn_80167010(1);
+        m_target->PlayRefExternal(1);
     }
     if (m_model.get() != 0) {
         m_model->fn_8016111C(m_modelType, -1);

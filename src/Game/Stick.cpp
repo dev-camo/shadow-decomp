@@ -105,7 +105,7 @@ void Stick::UpdateBody(float dt) {
         }
 
         if (m_target.get() != 0) {
-            m_target->fn_80167180(-1);
+            m_target->PlayExternal(-1);
         }
 
         UnkResourceRecord_80208848 *record = fn_80208888(m_resource, m_crashInfo->fn_802087D8());

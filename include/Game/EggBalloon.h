@@ -104,8 +104,8 @@ class SetEggBalloon : public PathObject {
     /* A weak pointer to the character info. */
     virtual boost::weak_ptr<CharInfo> GetCharInfo();
     virtual void UnkSlot7();
-    /* When field_0x14 is not null, passes it 0x4B, 0x32 or 0x19 (fn_80167010) when m_health is
-     * below 100, 200 or 300, and nothing from 300 up; passes 0x29A to field_0x1C's fn_80167010
+    /* When field_0x14 is not null, passes it 0x4B, 0x32 or 0x19 (PlayRefExternal) when m_health is
+     * below 100, 200 or 300, and nothing from 300 up; passes 0x29A to field_0x1C's PlayRefExternal
      * when that pointer is not null. */
     virtual void UnkSlot8();
     /* Command 0x303 (GadgetCommand::AttackStartCommand) selects the firing of the command's kind
@@ -157,11 +157,11 @@ class SetEggBalloon : public PathObject {
      * parts of the given set as m_shotFrames and the frames 1-6 as m_sightFrames, and replaces
      * each target with a new one (fn_801E72DC(0x2800)). The model pointer is not tested. */
     void FindFrames(int set);
-    /* Stage 0 releases the frames, the targets and both GadgetParticle::GadgetParticleCtrl objects, switches the
-     * model (not tested for null) to its second set, finds the frames of set 1 and, when there is
-     * a model, creates field_0x14 and field_0x1C again. Each stage then passes its values to
-     * field_0x14 (fn_80167448, fn_80167010) when it is not null, and stages 0-3 play the sound
-     * 0x7550 at the character info's position; other values do nothing. */
+    /* Stage 0 releases the frames, the targets and both GadgetParticle::GadgetParticleCtrl objects,
+     * switches the model (not tested for null) to its second set, finds the frames of set 1 and,
+     * when there is a model, creates field_0x14 and field_0x1C again. Each stage then passes its
+     * values to field_0x14 (Play, PlayRefExternal) when it is not null, and stages 0-3 play the
+     * sound 0x7550 at the character info's position; other values do nothing. */
     void SetStage(int stage);
     /* Keeps the frames 0xC9 of the aim parts of the given set as m_aimFrames and copies each
      * one's modelling matrix to m_aimMatrices; the found frames are not tested. */
