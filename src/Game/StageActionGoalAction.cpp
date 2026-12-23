@@ -169,7 +169,7 @@ void GoalAction::fn_8017458C() {
     case 1: {
         TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
         if (ev != 0) {
-            if (ev->field_0x28 == 5) {
+            if (ev->m_state == TPjsEventActionManager::STATE_PLAY) {
                 ev->fn_80172F48(true);
                 m_state = 2;
                 m_waitFrames = 0;
@@ -321,7 +321,7 @@ void GoalAction::fn_8017458C() {
         break;
     case 8: {
         TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
-        if (ev != 0 && ev->field_0x28 == 5) {
+        if (ev != 0 && ev->m_state == TPjsEventActionManager::STATE_PLAY) {
             fn_80173834(0.0f, 1);
             m_state = 9;
         }
