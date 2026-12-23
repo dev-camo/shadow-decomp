@@ -6763,7 +6763,7 @@ Game/AdjustCosRot.cpp:
 	.sdata2     start:0x805FA5E0 end:0x805FA5F0
 
 Game/Thread.cpp:
-	.text       start:0x803591BC end:0x803593C8
+	.text       start:0x803591B4 end:0x803593C8
 	.rodata     start:0x80512D00 end:0x80512D20
 	.data       start:0x8055F7C0 end:0x8055F7D8
 	.sdata      start:0x805EDAD8 end:0x805EDAE0
