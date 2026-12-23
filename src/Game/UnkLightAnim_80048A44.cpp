@@ -31,13 +31,6 @@ void UnkLightMotionValue_80048D3C::SetFromLight(const UnkLightParams_80047848 *p
     }
 }
 
-/* NonMatching: where the constructor indexes the manager with m_index, the original reads
- * m_index before it calls Instance() and keeps it in a saved register across the call: the load
- * at USA (GUPE8P) 0x80048C1C for m_entries, the load of the m_index < 0 test at 0x80048C44 for
- * m_lights, and the load at 0x80048CC0 for field_0x394. This source calls Instance() first and
- * then reads m_index. Inline accessors of the manager that take the index as an argument would
- * give the original's order, but the game has no out-of-line copy of any such accessor, so the
- * source indexes the members directly. */
 UnkLightAnim_80048A44::UnkLightAnim_80048A44(const UnkCameraMotion_80012510 *motion, Kind kind,
                                              s8 index, const UnkLightMotionValue_80048D3C *values)
     : m_kind(kind), m_motion(motion), m_time(0.0f), field_0x1C(NULL), m_index(index) {
@@ -64,10 +57,10 @@ UnkLightAnim_80048A44::UnkLightAnim_80048A44(const UnkCameraMotion_80012510 *mot
             return;
         }
         /* Light 1 is the scene's directional light. */
-        if (UnkRenderManagerSingleton_800289B0::Instance()->m_lights[1] == NULL) {
+        if (UnkRenderManagerSingleton_800289B0::Instance()->GetLight(1) == NULL) {
             return;
         }
-        m_value->SetFromEntry(&UnkRenderManagerSingleton_800289B0::Instance()->m_entries[m_index]);
+        m_value->SetFromEntry(UnkRenderManagerSingleton_800289B0::Instance()->GetEntry(m_index));
     } else {
         s8 lightTypes[3] = {UNK_LIGHT_DIRECTIONAL, UNK_LIGHT_DIRECTIONAL, UNK_LIGHT_POINT};
 
@@ -79,11 +72,11 @@ UnkLightAnim_80048A44::UnkLightAnim_80048A44(const UnkCameraMotion_80012510 *mot
                 return;
             }
         } else {
-            if (UnkRenderManagerSingleton_800289B0::Instance()->m_lights[m_index] == NULL) {
+            if (UnkRenderManagerSingleton_800289B0::Instance()->GetLight(m_index) == NULL) {
                 return;
             }
             UnkLightParams_80047848 *params =
-                &UnkRenderManagerSingleton_800289B0::Instance()->field_0x394[m_index];
+                UnkRenderManagerSingleton_800289B0::Instance()->GetLightParams(m_index);
             if (lightTypes[m_kind] != params->type) {
                 return;
             }
