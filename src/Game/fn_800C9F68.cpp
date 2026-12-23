@@ -188,7 +188,7 @@ void fn_800CAA3C(UnkObject_800CB08C *object, int id) {
     object->m_lists[id] = 0;
     for (int i = 0; i < UnkObject_800CB08C::OWNER_COUNT; i++) {
         UnkGadgetOwner_800C9CD0 *owner = &object->m_owners[i];
-        if ((owner->m_record->flags & 1) && id == owner->m_record->field_0x22) {
+        if (owner->m_record->IsActive() && id == owner->m_record->field_0x22) {
             if (object->m_lists[id] == 0) {
                 object->m_lists[id] = owner;
                 owner->m_prev = owner;
@@ -243,7 +243,7 @@ void fn_800CA820(UnkObject_800CB08C *object, const Vector3 *position) {
             object->m_skippedCount++;
             continue;
         }
-        if (!(record->flags & 1)) {
+        if (!record->IsActive()) {
             if (!(record->field_0x1C & 1)) {
                 continue;
             }
@@ -291,7 +291,7 @@ void fn_800CA644(UnkObject_800CB08C *object, const Vector3 *position0, const Vec
             object->m_skippedCount++;
             continue;
         }
-        if (!(record->flags & 1)) {
+        if (!record->IsActive()) {
             if (!(record->field_0x1C & 1)) {
                 continue;
             }

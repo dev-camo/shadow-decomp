@@ -17,6 +17,17 @@ struct UnkOwnerRecord_800C9D24 {
     /* Zeroes every member (0x800CB1B0). */
     UnkOwnerRecord_800C9D24();
 
+    /* Whether the record is active: fn_800CAA3C lists only the owners of active records.
+     *
+     * Matching workaround: the function and its name are inferred, because no release has a copy.
+     * In USA (GUPE8P) fn_800CAA3C stays a call in fn_800CA644, fn_800CA820 and fn_800CAAC4
+     * (0x800CA73C, 0x800CA914 and 0x800CAAE4, for example), so it contains a call that could be
+     * expanded as well. An ordinary function is ruled out: the PS2 release (SLUS-21261) keeps the
+     * calls of those and has none there (0x2D9E40). Revisit when a release with a copy turns up. */
+    bool IsActive() const {
+        return flags & 1;
+    }
+
     /* 0x00 */ Vector3 position;
     /* 0x0C */ UnkRotation3 rotation; /* degrees; fn_800C9ED4 converts them to radians */
     /* 0x18 */ u32 flags;
