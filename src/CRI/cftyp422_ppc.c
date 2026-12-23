@@ -29,23 +29,32 @@ Uint32 gqr_save;
 /* Clamps a luma ramp value to 0..255. */
 #define CFT_CLIP255(x) ((x) < 0.0f ? 0.0f : ((x) > 255.0f ? 255.0f : (x)))
 
-/* Fills the static tables of the paired-single converters with the coefficients 1.164 (luma),
- * 1.596 and -0.813 (Cr), -0.392 and 2.017 (Cb). */
+/* Fills the static tables of the paired-single converters: 1.164 * (i - 16) for luma; 1.596 and
+ * -0.813 (Cr), -0.392 and 2.017 (Cb) times (i - 128). */
 void CFT_Ycc420plnToArgb8888Init(void) {
     Sint32 i;
+    Sint32 luma;
+    Sint32 chroma;
+    Float32 v; /* with the products written into the stores the compiler unrolls the loop */
     Float32 *py = y;
     Float32 *pcb_g = cb_g;
     Float32 *pcb_b = cb_b;
     Float32 *pcr_r = cr_r;
     Float32 *pcr_g = cr_g;
 
-    /* The original loop is not unrolled; written with i < 256 it is unrolled eightfold. */
-    for (i = 0; i != 256; i++) {
-        *py++ = 1.164f * (Float32)(i - 16);
-        *pcb_g++ = -0.392f * (Float32)(i - 128);
-        *pcb_b++ = 2.017f * (Float32)(i - 128);
-        *pcr_r++ = 1.596f * (Float32)(i - 128);
-        *pcr_g++ = -0.813f * (Float32)(i - 128);
+    for (i = 0; i < 256; i++) {
+        luma = i - 16;
+        chroma = i - 128;
+        v = 1.164f * (Float32)luma;
+        *py++ = v;
+        v = -0.392f * (Float32)chroma;
+        *pcb_g++ = v;
+        v = 2.017f * (Float32)chroma;
+        *pcb_b++ = v;
+        v = 1.596f * (Float32)chroma;
+        *pcr_r++ = v;
+        v = -0.813f * (Float32)chroma;
+        *pcr_g++ = v;
     }
 }
 
