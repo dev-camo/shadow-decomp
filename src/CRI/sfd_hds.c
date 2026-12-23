@@ -1,5 +1,12 @@
 /* CRI Sofdec: file header (SFD header packet) analysis and storage (sfd_hds.c). The 0x800-byte raw
- * header handed in by the input driver is parsed through the SFH analyser into SFHDS_FHD. */
+ * header handed in by the input driver is parsed through the SFH analyser into SFHDS_FHD.
+ *
+ * The static functions exist only as inline expansions here. The PlayStation 2 release (SLUS-21261)
+ * has the same Sofdec version compiled without automatic inlining and keeps sfhds_AnlyUsedStmid and
+ * sfhds_ReadLong as functions of their own; "PS2" at the end of a comment gives the address there.
+ * Their names and that of SFHDS_Finish are from an unstripped PS2 binary of Sonic Heroes. That game
+ * has an older version of this file with its functions in the same order. sfhds_GetVerNum and
+ * sfhds_SetHdrPkt have no counterpart there; their names are inferred. */
 #include "CRI/sfd.h"
 #include "CRI/sfh.h"
 
@@ -10,12 +17,12 @@ typedef void (*SFHDS_HDRCB)(void *obj, Uint8 *data, Sint32 size);
 
 static Uint8 sfhds_sfhlib_work[SFHDS_SFH_WORK_SIZE];
 
-/* Matching workaround: a macro instead of a static helper. The seek work's copy of the file header
- * (0 unless the seek work is attached and no concatenation is going on); the original has no
- * out-of-line copy and a static helper would be kept out of line by the dont_inline regions
- * below. Written as the nested conditional because `a || b ? 0 : x` changes the code
- * (SFHDS_ReprocessHdr 188 bytes instead of 172). Revisit when the original unit's inline settings
- * are known. */
+/* Matching workaround: a macro instead of a static helper (sfhds_GetHd in the PlayStation 2
+ * release, 0x1A9338). The seek work's copy of the file header (0 unless the seek work is attached
+ * and no concatenation is going on); the original has no out-of-line copy and a static helper
+ * would be kept out of line by the dont_inline regions below. Written as the nested conditional
+ * because `a || b ? 0 : x` changes the code (SFHDS_ReprocessHdr 188 bytes instead of 172). Revisit
+ * when the original unit's inline settings are known. */
 #define SFHDS_GET_SEE_FHD(sfd)                                                                     \
     ((sfd)->see.wk == 0 ? 0 : SFMPS_GetConcatCnt(sfd) > 0 ? 0 : &(sfd)->see.wk->fhd)
 
@@ -47,8 +54,8 @@ Sint32 SFHDS_GetMuxVerNum(SFD sfd) {
     return 0;
 }
 
-/* first stream id in [first, last] present in the header, 0 when none */
-static Sint32 sfhds_SearchStmId(SFH sfh, Sint32 first, Sint32 last, Sint32 *exist) {
+/* first stream id in [first, last] present in the header, 0 when none (PS2 0x1A9690) */
+static Sint32 sfhds_AnlyUsedStmid(SFH sfh, Sint32 first, Sint32 last, Sint32 *exist) {
     Sint32 id;
 
     for (id = first; id <= last; id++) {
@@ -157,8 +164,8 @@ void sfhds_DoProcessHdr(SFH sfh, SFHDS_FHD *fhd) {
         id = 0;
     }
     fhd->stmid_prv2 = id;
-    fhd->stmid_aud = sfhds_SearchStmId(sfh, 0xC0, 0xDF, &ex_aud);
-    fhd->stmid_vid = sfhds_SearchStmId(sfh, 0xE0, 0xEF, &ex_vid);
+    fhd->stmid_aud = sfhds_AnlyUsedStmid(sfh, 0xC0, 0xDF, &ex_aud);
+    fhd->stmid_vid = sfhds_AnlyUsedStmid(sfh, 0xE0, 0xEF, &ex_vid);
 
     id = fhd->stmid_aud;
     if (id != 0) {
@@ -334,8 +341,9 @@ Bool SFHDS_IsSfdHeader(void *data, Sint32 size) {
 
 #define SFHDS_STARTCODE_PRV2 0x1BF
 
-/* Read four bytes in stream order. Accumulate in an unsigned word so the high bit can be set. */
-static Sint32 sfhds_GetStartCode(const Uint8 *p) {
+/* Read four bytes in stream order. Accumulate in an unsigned word so the high bit can be set.
+ * (PS2 0x1A9070) */
+static Sint32 sfhds_ReadLong(const Uint8 *p) {
     Uint32 code;
 
     code = *p++;
@@ -369,10 +377,10 @@ Bool SFHDS_SetHdr(SFD sfd, Sint32 type, Uint8 *data, Sint32 size, Sint32 *result
     /* Try the short packet header first, then the one with two extra length bytes. */
     data -= 6;
     size += 6;
-    if (sfhds_GetStartCode(data) != SFHDS_STARTCODE_PRV2) {
+    if (sfhds_ReadLong(data) != SFHDS_STARTCODE_PRV2) {
         data -= 2;
         size += 2;
-        if (sfhds_GetStartCode(data) != SFHDS_STARTCODE_PRV2) {
+        if (sfhds_ReadLong(data) != SFHDS_STARTCODE_PRV2) {
             return 0;
         }
     }
@@ -395,8 +403,8 @@ void SFHDS_InitFhd(SFHDS_FHD *fhd) {
     fhd->rawsiz = 0;
 }
 
-/* This game only: the header analyser part of the library finish (inferred) */
-void fn_803F12EC(void) {
+/* Library finish: finishes the SFH analyser. */
+void SFHDS_Finish(void) {
     SFH_Finish();
 }
 

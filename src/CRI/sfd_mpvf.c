@@ -1,4 +1,8 @@
-/* Sofdec video driver: decoded frame pool management (standby / reference / free frames). */
+/* Sofdec video driver: decoded frame pool management (standby / reference / free frames).
+ *
+ * The name of sfmpvf_IsChkFirst is from an unstripped PS2 binary of Sonic Heroes. The function
+ * exists only as inline expansions here; the PlayStation 2 release of this game (SLUS-21261) has it
+ * out of line (0x1B1DD8). */
 #include "CRI/sfd.h"
 
 #define SFMPVF_MPV(sfd) ((SFMPV_WORK *)(sfd)->tr[SFMPV_TR].hn)
@@ -14,8 +18,9 @@ Sint32 fn_803F894C(SFD sfd) {
     return id;
 }
 
-/* frame `a` is displayed before frame `b` (a 0 `b` always loses) */
-static Bool sfmpvf_IsPrior(SFMPV_FRM *a, SFMPV_FRM *b) {
+/* frame `a` is displayed before frame `b` (a 0 `b` always loses). The PlayStation 2 release only
+ * compares the display times of the frames. */
+static Bool sfmpvf_IsChkFirst(SFMPV_FRM *a, SFMPV_FRM *b) {
     if (b == 0) {
         return TRUE;
     }
@@ -60,10 +65,10 @@ static void sfmpvf_SearchStbyFrm(SFD sfd, SFMPV_FRM **frm1, SFMPV_FRM **frm2) {
     for (i = 0; i < nfrm; i++, frm++) {
         if ((frm->stat == SFMPV_FRM_STBY || frm->stat == SFMPV_FRM_REF) && frm->x58 == -1) {
             n++;
-            if (sfmpvf_IsPrior(frm, *frm1)) {
+            if (sfmpvf_IsChkFirst(frm, *frm1)) {
                 *frm2 = *frm1;
                 *frm1 = frm;
-            } else if (sfmpvf_IsPrior(frm, *frm2)) {
+            } else if (sfmpvf_IsChkFirst(frm, *frm2)) {
                 *frm2 = frm;
             }
         }
@@ -139,7 +144,7 @@ SFMPV_FRM *SFMPVF_HoldFrm(SFD sfd) {
     for (i = 0; i < nfrm; i++, frm++) {
         if ((frm->stat == SFMPV_FRM_STBY || frm->stat == SFMPV_FRM_REF) && frm->x58 == -1) {
             n++;
-            if (sfmpvf_IsPrior(frm, hold)) {
+            if (sfmpvf_IsChkFirst(frm, hold)) {
                 hold = frm;
             }
         }

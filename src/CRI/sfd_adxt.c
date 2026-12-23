@@ -4,7 +4,14 @@
  * drives the player clock (sfadxt_GetTime).
  *
  * Names and structure follow the RE4 GameCube decompilation of the same file. The static inline
- * helpers are all expanded into their callers in this executable. */
+ * helpers are all expanded into their callers in this executable. The PlayStation 2 release
+ * (SLUS-21261) has the same Sofdec version compiled without automatic inlining and keeps them as
+ * functions of their own; "PS2" at the end of a comment gives the address there. Their names are
+ * from an unstripped PS2 binary of Sonic Heroes. That game has an older version of this file with
+ * these functions in the same order.
+ *
+ * Six helpers have no such counterpart; their names are inferred: sfadxt_PauseOff, sfadxt_PauseOn,
+ * sfadxt_ReleaseAdxt, sfadxt_UpdateTime, sfadxt_CreateSub and sfadxt_UpdateFlowCnt. */
 #include <math.h>
 #include <stddef.h>
 #include <string.h>
@@ -73,8 +80,8 @@ Sint32 SFADXT_SetOutVol(SFD sfd, Sint32 vol);
 Sint32 SFADXT_GetOutPan(SFD sfd, Sint32 ch);
 Sint32 SFADXT_SetOutPan(SFD sfd, Sint32 ch, Sint32 pan);
 
-/* audio header analysis slot of the seek work (0 without seek support) */
-static inline SFSEE_AHDR *sfadxt_GetAhdr(SFD sfd) {
+/* audio header analysis slot of the seek work (0 without seek support) (PS2 0x1A5F60) */
+static inline SFSEE_AHDR *sfadxt_GetHd(SFD sfd) {
     SFADXT_WORK *wk;
 
     wk = SFADXT_WK(sfd);
@@ -88,11 +95,11 @@ static inline SFSEE_AHDR *sfadxt_GetAhdr(SFD sfd) {
 }
 
 /* Channel count and rate of the selected audio stream from the seek work's header analysis (-1 when
- * there is none). */
-static inline Sint32 sfadxt_GetAudioInf(SFD sfd, Sint32 *nch, Sint32 *sfreq) {
+ * there is none). (PS2 0x1A5040) */
+static inline Sint32 sfadxt_GetNchSfreq(SFD sfd, Sint32 *nch, Sint32 *sfreq) {
     SFSEE_AHDR *ahdr;
 
-    ahdr = sfadxt_GetAhdr(sfd);
+    ahdr = sfadxt_GetHd(sfd);
     if (ahdr == 0) {
         return -1;
     }
@@ -101,8 +108,8 @@ static inline Sint32 sfadxt_GetAudioInf(SFD sfd, Sint32 *nch, Sint32 *sfreq) {
     return 0;
 }
 
-/* the ADXT has decoded its header (stat is neither STOP nor DECINFO) */
-static inline Bool sfadxt_IsDecoded(ADXT adxt) {
+/* the ADXT has decoded its header (stat is neither STOP nor DECINFO) (PS2 0x1A5518) */
+static inline Bool sfadxt_IsEndDecinfo(ADXT adxt) {
     Sint32 stat;
 
     stat = ADXT_GetStat(adxt);
@@ -112,8 +119,8 @@ static inline Bool sfadxt_IsDecoded(ADXT adxt) {
     return TRUE;
 }
 
-/* The ADXT is in its PLAYING state. */
-static inline Bool sfadxt_IsPlaying(ADXT adxt) {
+/* The ADXT is in its PLAYING state. (PS2 0x1A5138) */
+static inline Bool sfadxt_IsPrepEnd(ADXT adxt) {
     if (ADXT_GetStat(adxt) == ADXT_ISTAT_PLAYING) {
         return TRUE;
     }
@@ -155,7 +162,7 @@ Sint32 SFADXT_Seek(SFD sfd) {
     SFSEE_AHDR *ahdr;
 
     wk = SFADXT_WK(sfd);
-    ahdr = sfadxt_GetAhdr(sfd);
+    ahdr = sfadxt_GetHd(sfd);
     if (ahdr == 0) {
         return 0;
     }
@@ -215,7 +222,7 @@ Sint32 SFADXT_Pause(SFD sfd, Sint32 sw) {
         SFTST_Pause(SFADXT_TST(sfd), 1);
         break;
     case 2:
-        if (sfadxt_IsDecoded(adxt)) {
+        if (sfadxt_IsEndDecinfo(adxt)) {
             sfreq = ADXT_GetSfreq(adxt);
             SFTIM_GetTimeOneFrmVideo(sfd, &ncount, &tscale);
             nsmpl = UTY_MulDiv(sfreq, ncount, tscale);
@@ -267,8 +274,8 @@ static inline Sint32 sfadxt_ReleaseAdxt(SFD sfd, ADXT adxt) {
         return 0;
     }
     /* Matching workaround: the work's adxt is read again for ADXT_Stop. Passing the parameter
-     * `adxt` changes SFADXT_Destroy by 51 words (220 bytes instead of 228). Revisit when the
-     * original source of the reset path is known. */
+     * `adxt` changes SFADXT_Destroy by 51 words (220 bytes instead of 228). The PlayStation 2
+     * release calls SFADXT_Stop here (in SFADXT_Destroy, 0x1A5AE0), which reads it itself. */
     ADXT_Stop(SFADXT_WK(sfd)->adxt);
     SFLIB_libwork.x200 = adxt;
     return 0;
@@ -389,8 +396,8 @@ Sint32 sfadxt_InitInf(SFD sfd, SFADXT_WORK *wk) {
 }
 
 /* Creates the ADXT handle (channel count and work from the driver parameters) or reuses the one
- * kept across a reset; auto recovery off, DSP rate correction on. */
-static inline ADXT sfadxt_CreateAdxt(SFADXT_WORK *wk) {
+ * kept across a reset; auto recovery off, DSP rate correction on. (PS2 0x1A58B8) */
+static inline ADXT sfadxt_CreateEx(SFADXT_WORK *wk) {
     ADXT adxt;
 
     if (SFPLY_GetResetFlg() != 1) {
@@ -407,8 +414,9 @@ static inline ADXT sfadxt_CreateAdxt(SFADXT_WORK *wk) {
 }
 
 /* Matching workaround: kept as a separate inline function. Written in SFADXT_Create itself, that
- * function differs by 20 words (same size). Revisit when the original split of the creation code
- * is known. */
+ * function differs by 20 words (same size). The PlayStation 2 release has this code in
+ * SFADXT_Create and its last two statements in a function of their own (sfadxt_SetTimeFn,
+ * 0x1A5938). Revisit with that division. */
 static inline Sint32 sfadxt_CreateSub(SFD sfd) {
     SFADXT_WORK *wk;
     ADXT adxt;
@@ -422,7 +430,7 @@ static inline Sint32 sfadxt_CreateSub(SFD sfd) {
     if (ret != 0) {
         return ret;
     }
-    adxt = sfadxt_CreateAdxt(wk);
+    adxt = sfadxt_CreateEx(wk);
     if (adxt == 0) {
         return SFLIB_SetErr(0, 0xFF000C04);
     }
@@ -481,7 +489,7 @@ void sfadxt_ExcludeSilence(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte) {
     }
     *nbyte = ofst;
     sfd->plyinf.a_byte += ofst;
-    if (sfadxt_GetAudioInf(sfd, &nch, &sfreq) != 0) {
+    if (sfadxt_GetNchSfreq(sfd, &nch, &sfreq) != 0) {
         return;
     }
     wk->smplofst += ofst / (nch * SFADXT_FRMSIZ) * SFADXT_FRMSMPL;
@@ -499,10 +507,9 @@ void sfadxt_ExcludeSilence(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte) {
  * This avoids comparing a buffer pointer against a null pointer with <. Testing for NULL
  * separately adds two instructions.
  *
- * Matching workaround: return the frame start, including data on a failed search. Returning
- * the byte count as before changes 38 of 93 words in sfadxt_ExcludeHdr. Revisit if the
- * original search interface is recovered. */
-static inline Uint8 *sfadxt_SearchFrmTop(SFD sfd, Uint8 *data, Sint32 len) {
+ * Returns the frame start, data itself after a failed search, like the function of the
+ * PlayStation 2 release. (PS2 0x1A4E08) */
+static inline Uint8 *sfadxt_SearchAlign(SFD sfd, Uint8 *data, Sint32 len) {
     Uint8 *top;
     Uint8 *frame;
     Uint8 *end;
@@ -561,15 +568,15 @@ void sfadxt_ExcludeHdr(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte) {
     } else if (SFHDS_GetMuxVerNum(sfd) >= 108) {
         skip = 0;
     } else {
-        skip = sfadxt_SearchFrmTop(sfd, data, len) - data;
+        skip = sfadxt_SearchAlign(sfd, data, len) - data;
     }
     wk->func = sfadxt_AdjustSync;
     *nbyte = skip;
     sfd->plyinf.a_byte += skip;
 }
 
-/* bytes up to the first end code within lim */
-static inline Sint32 sfadxt_SearchEndcode(Uint8 *data, Sint32 lim, Sint32 *endflg) {
+/* bytes up to the first end code within lim (PS2 0x1A4CA0) */
+static inline Sint32 sfadxt_AdjDiscard(Uint8 *data, Sint32 lim, Sint32 *endflg) {
     Uint8 *p;
     Sint32 ofs;
     Sint32 ecsiz;
@@ -610,7 +617,7 @@ void sfadxt_AdjustSync(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte) {
     *nbyte = 0;
     tim = SFD_TIM(sfd);
     wk = SFADXT_WK(sfd);
-    if (sfadxt_GetAudioInf(sfd, &nch, &sfreq) != 0) {
+    if (sfadxt_GetNchSfreq(sfd, &nch, &sfreq) != 0) {
         wk->func = sfadxt_CopyData;
         return;
     }
@@ -644,7 +651,7 @@ void sfadxt_AdjustSync(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte) {
             if (n < skipbyte) {
                 lim = n;
             }
-            ofs = sfadxt_SearchEndcode(data, lim, &endflg);
+            ofs = sfadxt_AdjDiscard(data, lim, &endflg);
             wk->smplofst += ofs / frmbyte * SFADXT_FRMSMPL;
             skip = ofs;
             skipbyte -= lim;
@@ -702,7 +709,7 @@ void sfadxt_CopyData(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte) {
     *nbyte = n;
 }
 
-/* flow counters of the audio input ring and of the decoder stream joint */
+/* flow counters of the audio input ring and of the decoder stream joint (PS2 0x1A5368) */
 static inline void sfadxt_UpdateFlowCnt(SFD sfd) {
     SFADXT_WORK *wk;
     SJ sj;
@@ -723,13 +730,14 @@ static inline void sfadxt_UpdateFlowCnt(SFD sfd) {
 }
 
 /* Commit the bytes consumed by the transfer state and update both sets of flow counters
- * only on success.
+ * only on success. (PS2 0x1A5348)
  *
- * Matching workaround: this helper and its name are inferred. Moving the block back into
- * sfadxt_Transfer changes 62 of 266 words in sfadxt_ExecServerSub. The original copies a
- * nonzero read result into the error variable and tests it again. A single early return
- * shortens the server by four instructions. Revisit if the original driver source is found. */
-static inline Sint32 sfadxt_CommitRead(SFD sfd, Sint32 nbyte) {
+ * Matching workaround: in the PlayStation 2 release this function only commits the bytes, and
+ * sfadxt_SupplyData updates the counters. Moving the whole block into sfadxt_SupplyData changes
+ * 62 of 266 words in sfadxt_ExecServerSub. The original copies a nonzero read result into the
+ * error variable and tests it again. A single early return shortens the server by four
+ * instructions. Revisit if the original driver source is found. */
+static inline Sint32 sfadxt_RingAddRead(SFD sfd, Sint32 nbyte) {
     Sint32 ret;
     Sint32 err;
 
@@ -745,8 +753,8 @@ static inline Sint32 sfadxt_CommitRead(SFD sfd, Sint32 nbyte) {
     return err;
 }
 
-/* read the demuxed audio ring and run the transfer state function on it */
-static inline Sint32 sfadxt_Transfer(SFD sfd, Sint32 *len) {
+/* read the demuxed audio ring and run the transfer state function on it (PS2 0x1A4838) */
+static inline Sint32 sfadxt_SupplyData(SFD sfd, Sint32 *len) {
     SFADXT_WORK *wk;
     Sint32 nbyte;
     SFBUF_RINF inf;
@@ -764,11 +772,11 @@ static inline Sint32 sfadxt_Transfer(SFD sfd, Sint32 *len) {
     }
     *len = n;
     wk->func(sfd, data, n, &nbyte);
-    return sfadxt_CommitRead(sfd, nbyte);
+    return sfadxt_RingAddRead(sfd, nbyte);
 }
 
-/* the total sample count into the control queue once it is empty */
-static inline void sfadxt_WriteTotSmpl(SFD sfd) {
+/* the total sample count into the control queue once it is empty (PS2 0x1A46E8) */
+static inline void sfadxt_HeadDecCallBack(SFD sfd) {
     ADXT adxt;
     Sint32 nsmpl;
     Sint32 sfreq;
@@ -783,8 +791,8 @@ static inline void sfadxt_WriteTotSmpl(SFD sfd) {
     }
 }
 
-/* the output buffer is ready once the input buffer is prepared and the ADXT plays */
-static inline void sfadxt_PrepOut(SFD sfd) {
+/* the output buffer is ready once the input buffer is prepared and the ADXT plays (PS2 0x1A5090) */
+static inline void sfadxt_ChkPrepFlg(SFD sfd) {
     Sint32 bufin;
     Sint32 bufout;
 
@@ -792,7 +800,7 @@ static inline void sfadxt_PrepOut(SFD sfd) {
     bufin = sfd->tr[SFADXT_TR].bufin;
     if (SFBUF_GetPrepFlg(sfd, bufout) != 1) {
         if (SFBUF_GetPrepFlg(sfd, bufin) == 1) {
-            if (sfadxt_IsPlaying(SFADXT_WK(sfd)->adxt)) {
+            if (sfadxt_IsPrepEnd(SFADXT_WK(sfd)->adxt)) {
                 SFBUF_SetPrepFlg(sfd, bufout, 1);
             }
         }
@@ -801,8 +809,9 @@ static inline void sfadxt_PrepOut(SFD sfd) {
 
 /* After a transfer: maps ADXT errors to 0xFF000C07..09 (when cond 0x1A reports them), turns the
  * stabiliser adjustment off once playing ends, terminates the output buffer at ADXT play end, and
- * when the input buffer terminated with nothing left tells the ADXT no more data comes. */
-static inline void sfadxt_CheckStat(SFD sfd, Sint32 len) {
+ * when the input buffer terminated with nothing left tells the ADXT no more data comes.
+ * (PS2 0x1A5160) */
+static inline void sfadxt_ChkTermFlg(SFD sfd, Sint32 len) {
     SFADXT_WORK *wk;
     ADXT adxt;
     Sint32 adxterr;
@@ -847,15 +856,15 @@ static inline void sfadxt_CheckStat(SFD sfd, Sint32 len) {
     }
 }
 
-/* the audio header analysis once the decoder has data */
-static inline void sfadxt_AnalyAhdr(SFD sfd) {
+/* the audio header analysis once the decoder has data (PS2 0x1A5460) */
+static inline void sfadxt_SetAdxtHd(SFD sfd) {
     SFSEE_AHDR *ahdr;
     ADXT adxt;
 
-    ahdr = sfadxt_GetAhdr(sfd);
+    ahdr = sfadxt_GetHd(sfd);
     if (ahdr != 0 && ahdr->analyzed == 0) {
         adxt = SFADXT_WK(sfd)->adxt;
-        if (sfadxt_IsDecoded(adxt)) {
+        if (sfadxt_IsEndDecinfo(adxt)) {
             ahdr->sfreq = ADXT_GetSfreq(adxt);
             ahdr->nsmpl = ADXT_GetNumSmpl(adxt);
             ahdr->nch = ADXT_GetNumChan(adxt);
@@ -866,8 +875,8 @@ static inline void sfadxt_AnalyAhdr(SFD sfd) {
     }
 }
 
-/* the server frequency follows the condition */
-static inline void sfadxt_UpdateSvrFreq(SFD sfd) {
+/* the server frequency follows the condition (PS2 0x1A5540) */
+static inline void sfadxt_SetSvrFreq(SFD sfd) {
     SFADXT_WORK *wk;
     ADXT adxt;
     Sint32 freq;
@@ -893,17 +902,17 @@ static Sint32 sfadxt_ExecServerSub(SFD sfd) {
         return 0;
     }
     len = 0;
-    err = sfadxt_Transfer(sfd, &len);
-    sfadxt_PrepOut(sfd);
-    sfadxt_CheckStat(sfd, len);
-    sfadxt_AnalyAhdr(sfd);
-    sfadxt_UpdateSvrFreq(sfd);
-    sfadxt_WriteTotSmpl(sfd);
+    err = sfadxt_SupplyData(sfd, &len);
+    sfadxt_ChkPrepFlg(sfd);
+    sfadxt_ChkTermFlg(sfd, len);
+    sfadxt_SetAdxtHd(sfd);
+    sfadxt_SetSvrFreq(sfd);
+    sfadxt_HeadDecCallBack(sfd);
     return err;
 }
 
 /* Driver server: move demuxed ADX bytes from the audio input ring into the ADXT's joint
- * (sfadxt_Transfer through the state function: copy / skip silence / skip header), prepare the
+ * (sfadxt_SupplyData through the state function: copy / skip silence / skip header), prepare the
  * output, check the ADXT state, analyse the audio header, follow the server-rate condition (0x1B)
  * and post the total sample count for concatenation. */
 Sint32 SFADXT_ExecServer(SFD sfd) {

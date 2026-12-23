@@ -1,6 +1,10 @@
 /* CRI Sofdec user output driver (sfd_uo.c, SFD_tr_uo, driver slot SFUO_TR): hands private-stream
  * packets (the Sofdec additional-info / tag data) to stream joints the application registers with
- * SFD_SetUsrSj; the MW player registers its additional-info ring as channel 2. */
+ * SFD_SetUsrSj; the MW player registers its additional-info ring as channel 2.
+ *
+ * The name of sfuo_InitInf is from an unstripped PS2 binary of Sonic Heroes. The function exists
+ * only as an inline expansion here; the PlayStation 2 release of this game (SLUS-21261) has it out
+ * of line (0x1BA9B8). */
 #include "CRI/sfd.h"
 
 /* No seek (0). */
@@ -48,8 +52,9 @@ Sint32 SFUO_Destroy(void) {
     return 0;
 }
 
-/* Clears the three user output channels and hands them to the buffer. */
-static void sfuo_InitCh(SFD sfd, SFUO *uo, Sint32 uobuf) {
+/* Clears the three user output channels and hands them to the buffer. The PlayStation 2 release
+ * clears the channel count here, too. */
+static void sfuo_InitInf(SFD sfd, SFUO *uo, Sint32 uobuf) {
     Sint32 i;
 
     for (i = 0; i < 3; i++) {
@@ -71,7 +76,7 @@ Sint32 SFUO_Create(SFD sfd) {
     sfd->tr[SFUO_TR].hn = &sfd->uo_tbl;
     uobuf = sfd->tr[SFUO_TR].bufin;
     sfd->uo_tbl.nch = 0;
-    sfuo_InitCh(sfd, &sfd->uo_tbl, uobuf);
+    sfuo_InitInf(sfd, &sfd->uo_tbl, uobuf);
     return 0;
 }
 

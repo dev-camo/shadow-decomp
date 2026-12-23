@@ -3,7 +3,16 @@
  * payloads into the video (buf 1), audio (buf 2) and private/user-output (buf 7) buffers or user
  * element stream joints.
  *
- * Bodies from the RE4 GameCube decompilation; this game's buffer view starts at 0x1310. */
+ * Bodies from the RE4 GameCube decompilation; this game's buffer view starts at 0x1310.
+ *
+ * Most static functions exist only as inline expansions here. The PlayStation 2 release
+ * (SLUS-21261) has the same Sofdec version compiled without automatic inlining and keeps them as
+ * functions of their own; "PS2" at the end of a comment gives the address there. Their names are
+ * from an unstripped PS2 binary of Sonic Heroes. That game has an older version of this file with
+ * these functions in the same order.
+ *
+ * Seven have no such counterpart; their names are inferred: sfmps_ClrOutSj, sfmps_CopyUoch,
+ * sfmps_IsVideoHead, sfmps_TermIfInTerm, sfmps_IsInTerm, sfmps_CheckEndCode and sfmps_Decode. */
 #include "CRI/cri_xpt.h"
 #include "CRI/sfd.h"
 #include "CRI/mps.h"
@@ -85,8 +94,8 @@ Sint32 SFMPS_GetConcatCnt(SFD sfd) {
 }
 
 /* the seek work's system stream analysis, when a seek work is attached and no concatenation
- * happened */
-static SFSEE_SHDR *sfmps_GetSeeShdr(SFD sfd) {
+ * happened (PS2 0x1AC028) */
+static SFSEE_SHDR *sfmps_GetHd(SFD sfd) {
     SFSEE_WORK *wk = sfd->see.wk;
 
     if (wk == 0) {
@@ -102,7 +111,7 @@ static SFSEE_SHDR *sfmps_GetSeeShdr(SFD sfd) {
  * stream ids / SCR base / minimum PTS from the seek work; no-op without a seek work. */
 static Sint32 SFMPS_Seek(SFD sfd) {
     Sint32 ret1, ret2;
-    SFSEE_SHDR *shdr = sfmps_GetSeeShdr(sfd);
+    SFSEE_SHDR *shdr = sfmps_GetHd(sfd);
     SFSEE_SYSHD *sh;
     MPS mps;
     SFMPS_WORK *wk;
@@ -230,8 +239,9 @@ Sint32 SFMPS_Create(SFD sfd) {
     return 0;
 }
 
-/* stream counts from the three system headers */
-static void sfmps_UpdateNumStm(SFMPS_WORK *wk, MPS_SYSHD *hd) {
+/* Stream counts from the three system headers. (PS2 0x1AB930, which gets the handle, reads the
+ * headers into a buffer of its own and also returns both counts through pointers) */
+static void sfmps_GetStmNum(SFMPS_WORK *wk, MPS_SYSHD *hd) {
     MPS mps = wk->mps;
     Sint32 naud = 0, nvid = 0;
     Sint32 i;
@@ -245,12 +255,12 @@ static void sfmps_UpdateNumStm(SFMPS_WORK *wk, MPS_SYSHD *hd) {
     wk->nvid = nvid;
 }
 
-/* Fills the seek-work header. */
-static inline void sfmps_ProcPrepSee(SFD sfd) {
+/* Fills the seek-work header. (PS2 0x1ABA78) */
+static inline void sfmps_SetMpsHd(SFD sfd) {
     SFMPS_WORK *w;
     SFSEE_SHDR *shdr;
 
-    shdr = sfmps_GetSeeShdr(sfd);
+    shdr = sfmps_GetHd(sfd);
     if (shdr != 0) {
         w = SFMPS_WK(sfd);
         if (w->pts_min2 != INT64_MAX_VAL) {
@@ -284,7 +294,7 @@ static void sfmps_ProcPrep(SFD sfd) {
     Sint32 size;
     Sint32 need;
 
-    sfmps_UpdateNumStm(SFMPS_WK(sfd), &hd);
+    sfmps_GetStmNum(SFMPS_WK(sfd), &hd);
     prep1 = SFBUF_GetPrepFlg(sfd, sfd->tr[SFMPS_TR].bufout2);
     prep2 = SFBUF_GetPrepFlg(sfd, sfd->tr[SFMPS_TR].bufout);
     prep3 = SFBUF_GetPrepFlg(sfd, sfd->tr[SFMPS_TR].bufout3);
@@ -339,7 +349,7 @@ static void sfmps_ProcPrep(SFD sfd) {
         wk->nvid == 0 && SFTRN_GetPrepFlg(sfd, SFAOAP_TR) != 0) {
         SFSET_SetCond(sfd, SFD_COND_VIDEO_ON, 0);
     }
-    sfmps_ProcPrepSee(sfd);
+    sfmps_SetMpsHd(sfd);
 }
 
 /* copies a packet payload into ring buffer `buf`, registering its PTS */
@@ -405,7 +415,7 @@ Sint32 sfmps_CopyPadding(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 
     return 1;
 }
 
-/* copies `len` bytes into a user stream joint; the whole payload has to fit */
+/* copies `len` bytes into a user stream joint; the whole payload has to fit (PS2 0x1AB080) */
 static Sint32 sfmps_CopySj(SJ sj, Uint8 *data, Sint32 len) {
     SJCK ck2;
     SJCK ck1;
@@ -459,8 +469,9 @@ static Sint32 sfmps_CopyUoch(SFD sfd, Sint32 chno, Uint8 *data, Sint32 len) {
     return ret;
 }
 
-/* Copies a private payload to user-output channel `chno` if the handle has a user output buffer. */
-static Sint32 sfmps_CopyUo(SFD sfd, Sint32 chno, Uint8 *data, Sint32 len) {
+/* Copies a private payload to user-output channel `chno` if the handle has a user output buffer.
+ * (PS2 0x1AAFA8) */
+static Sint32 sfmps_CopyUsrSj(SFD sfd, Sint32 chno, Uint8 *data, Sint32 len) {
     if (sfd->tr[SFMPS_TR].bufout3 == 8) {
         return 1;
     }
@@ -478,11 +489,11 @@ Sint32 sfmps_CopyPrvate(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 p
         if (result != 0) {
             data -= 0x12;
             len += 0x12;
-            sfmps_CopyUo(sfd, 0, data, len);
+            sfmps_CopyUsrSj(sfd, 0, data, len);
         }
         return 1;
     }
-    ret = sfmps_CopyUo(sfd, stmid, data, len);
+    ret = sfmps_CopyUsrSj(sfd, stmid, data, len);
     return ret;
 }
 
@@ -532,7 +543,7 @@ Sint32 sfmps_CopyVideo(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 pt
             break;
         case 2:
             w = SFMPS_WK(sfd);
-            sfmps_UpdateNumStm(w, &hd);
+            sfmps_GetStmNum(w, &hd);
             if (w->nvid >= 2) {
                 sel = 2;
             } else {
@@ -625,19 +636,21 @@ const SFMPS_COPYFN sfmps_CopyPketFn[4] = {
     sfmps_CopyPadding,
 };
 
-/* all three output buffers terminate when the input buffer has */
-static void sfmps_TermOut(SFD sfd) {
+/* All three output buffers terminate when the input buffer has. (PS2 0x1AB330, which gets a second
+ * argument and passes it on to 0x1B3030 after setting the three flags) */
+static void sfmps_SetTermDst(SFD sfd) {
     SFBUF_SetTermFlg(sfd, sfd->tr[SFMPS_TR].bufout2, 1);
     SFBUF_SetTermFlg(sfd, sfd->tr[SFMPS_TR].bufout, 1);
     SFBUF_SetTermFlg(sfd, sfd->tr[SFMPS_TR].bufout3, 1);
 }
 
-/* If the system input ring terminated, terminates the three output buffers; *term reports it. */
+/* If the system input ring terminated, terminates the three output buffers; *term reports it.
+ * (PS2 0x1AB5C0) */
 static void sfmps_TermIfInTerm(SFD sfd, Sint32 *term) {
     Sint32 t;
 
     if (SFBUF_GetTermFlg(sfd, sfd->tr[SFMPS_TR].bufin) == 1) {
-        sfmps_TermOut(sfd);
+        sfmps_SetTermDst(sfd);
         t = 1;
     } else {
         t = 0;
@@ -718,7 +731,7 @@ static Sint32 sfmps_IsInTerm(SFD sfd) {
     return term;
 }
 
-/* all bytes of a possible padding unit are zero */
+/* all bytes of a possible padding unit are zero (PS2 0x1AA888) */
 static Bool sfmps_IsZero(const Sint8 *p, Sint32 n) {
     Sint32 i;
 
@@ -730,11 +743,10 @@ static Bool sfmps_IsZero(const Sint8 *p, Sint32 n) {
     return TRUE;
 }
 
-/* Matching workaround: isolate the ring-end check (name and boundary inferred). A memory
- * buffer with either extension field set keeps the tail for the next read. Written inside
- * the scan, the decoder loses a pointer copy and has 412 words instead of 413, with 166
- * paired words different. Revisit if the original ring helper is identified. */
-static inline Bool sfmps_CanSkipTail(SFD sfd, const Uint8 *p, Sint32 len) {
+/* Whether the data ends at the end of the ring's memory. A memory buffer with either extension
+ * field set keeps the tail for the next read. The function of the PlayStation 2 release gets the
+ * end address in place of p and len. (PS2 0x1AA8C8) */
+static inline Bool sfmps_IsEndOfRingBuf(SFD sfd, const Uint8 *p, Sint32 len) {
     SFBUF_HN *hn;
     Bool ok;
 
@@ -751,9 +763,9 @@ static inline Bool sfmps_CanSkipTail(SFD sfd, const Uint8 *p, Sint32 len) {
 
 /* Skip a zero-filled read unit only with three more bytes available. Otherwise scan for
  * a pack, packet or program end. A system header alone does not stop this scan. The input
- * unit is positive and unit + 3 must fit in Sint32. The name comes from Sonic Adventure 2.
- * The boundary is inferred here because this version also scans for the next delimiter. */
-static inline void sfmps_SkipZeroPack(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nskip) {
+ * unit is positive and unit + 3 must fit in Sint32. Sonic Adventure 2 has an older version
+ * without the scan, called sfmps_SkipZeroPack. (PS2 0x1AA7A8) */
+static inline void sfmps_SkipNext(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nskip) {
     Sint32 skipped;
     Sint32 unit;
 
@@ -773,7 +785,7 @@ static inline void sfmps_SkipZeroPack(SFD sfd, Uint8 *data, Sint32 len, Sint32 *
         data++;
         len--;
     }
-    if (len > 0 && len < 4 && sfmps_CanSkipTail(sfd, data, len)) {
+    if (len > 0 && len < 4 && sfmps_IsEndOfRingBuf(sfd, data, len)) {
         skipped += len;
     }
     *nskip = skipped;
@@ -782,7 +794,9 @@ static inline void sfmps_SkipZeroPack(SFD sfd, Uint8 *data, Sint32 len, Sint32 *
 /* Matching workaround: check for an end code in a separate helper (name and boundary
  * inferred). The first one records the position just past it. A partial or unrecognised
  * code leaves the flag alone. Restoring the previous in-place check changes ten words of
- * the decoder. Revisit when the original end-code handling is known. */
+ * the decoder. In the PlayStation 2 release this code is the start of sfmps_ChkSupply
+ * (0x1AB428), which goes on with the tests that follow the call here. Revisit with that
+ * function. */
 static inline Sint32 sfmps_CheckEndCode(SFD sfd, SFMPS_WORK *wk, Uint8 *data, Sint32 len) {
     Sint32 delim;
     Sint32 bufin = sfd->tr[SFMPS_TR].bufin;
@@ -805,7 +819,7 @@ static inline Sint32 sfmps_CheckEndCode(SFD sfd, SFMPS_WORK *wk, Uint8 *data, Si
 
 /* Save a raw system header for seeking. Prefer the video row when both bounds are set.
  * SFMPS_Seek feeds the video and audio rows back to the parser in that order. The name
- * and grouping follow Sonic Adventure 2, with this version's 0xB0-byte rows. */
+ * and grouping follow Sonic Adventure 2, with this version's 0xB0-byte rows. (PS2 0x1ABB30) */
 static inline void sfmps_SetMpsRaw(SFD sfd, MPS mps, Uint8 *data, Sint32 len) {
     SFSEE_SHDR *shdr;
     SFSEE_SYSHD *saved;
@@ -813,7 +827,7 @@ static inline void sfmps_SetMpsRaw(SFD sfd, MPS mps, Uint8 *data, Sint32 len) {
     Uint8 *destination;
     Sint32 copySize;
 
-    shdr = sfmps_GetSeeShdr(sfd);
+    shdr = sfmps_GetHd(sfd);
     if (shdr == 0 || shdr->analyzed != 0) {
         return;
     }
@@ -860,7 +874,7 @@ Sint32 sfmps_DecodeOneUnit(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte, Sint
         go = TRUE;
     }
     if (go) {
-        sfmps_TermOut(sfd);
+        sfmps_SetTermDst(sfd);
         go = FALSE;
     } else if (total < 4 && sfmps_IsInTerm(sfd)) {
         go = FALSE;
@@ -901,7 +915,7 @@ Sint32 sfmps_DecodeOneUnit(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte, Sint
         wk->skip = 4;
     } else if (delim == 0) {
         *nskip = 0;
-        sfmps_SkipZeroPack(sfd, data, len, nskip);
+        sfmps_SkipNext(sfd, data, len, nskip);
         *nbyte = *nskip;
         if (*nskip > 0 && wk->skip >= 0) {
             if (wk->skip >= sfd->prm.unit) {
@@ -937,8 +951,8 @@ Sint32 sfmps_DecodeOneUnit(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte, Sint
     return ret;
 }
 
-/* the readable region of the input ring buffer */
-static Sint32 sfmps_GetRead(SFD sfd, Uint8 **data, Sint32 *len, Sint32 *total) {
+/* the readable region of the input ring buffer (PS2 0x1AA3B0) */
+static Sint32 sfmps_RingGetRead(SFD sfd, Uint8 **data, Sint32 *len, Sint32 *total) {
     SFBUF_RINF inf;
     Sint32 ret;
 
@@ -959,8 +973,8 @@ static Sint32 sfmps_Decode(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte, Sint
     return sfmps_DecodeOneUnit(sfd, data, len, nbyte, nskip, total);
 }
 
-/* Consumes `nbyte` bytes of the system input ring. */
-static Sint32 sfmps_AddRead(SFD sfd, Sint32 nbyte) {
+/* Consumes `nbyte` bytes of the system input ring. (PS2 0x1AA470) */
+static Sint32 sfmps_RingAddRead(SFD sfd, Sint32 nbyte) {
     Sint32 r;
     Sint32 ret;
 
@@ -972,8 +986,9 @@ static Sint32 sfmps_AddRead(SFD sfd, Sint32 nbyte) {
     return ret;
 }
 
-/* Server loop; `len` is the caller's local, passed by address. */
-static Sint32 sfmps_ExecServerLoop(SFD sfd, Sint32 *len) {
+/* Server loop; `len` is the caller's local, passed by address. In the PlayStation 2 release the
+ * caller calls sfmps_ProcPrep, after this function. (PS2 0x1AA2B8) */
+static Sint32 sfmps_DecodeSomeUnit(SFD sfd, Sint32 *len) {
     Sint32 wcnt, rcnt;
     Sint32 nbyte, nskip;
     Sint32 limit;
@@ -988,7 +1003,7 @@ static Sint32 sfmps_ExecServerLoop(SFD sfd, Sint32 *len) {
     tot = 0;
     limit = 0x7FFFFFFF;
     while (tot < limit) {
-        ret = sfmps_GetRead(sfd, &data, len, &total);
+        ret = sfmps_RingGetRead(sfd, &data, len, &total);
         if (ret != 0) {
             break;
         }
@@ -999,7 +1014,7 @@ static Sint32 sfmps_ExecServerLoop(SFD sfd, Sint32 *len) {
         if (nbyte == 0) {
             break;
         }
-        ret = sfmps_AddRead(sfd, nbyte);
+        ret = sfmps_RingAddRead(sfd, nbyte);
         if (ret != 0) {
             break;
         }
@@ -1035,7 +1050,7 @@ Sint32 sfmps_ExecServerSub(SFD sfd) {
     mps = SFMPS_MPS(sfd);
     MPS_SetSystemFn(mps, (void *)SFSET_GetCond(sfd, SFD_COND_SYSFN),
                     (void *)SFSET_GetCond(sfd, SFD_COND_SYSOBJ));
-    return sfmps_ExecServerLoop(sfd, &len);
+    return sfmps_DecodeSomeUnit(sfd, &len);
 }
 
 /* Matching workaround: #pragma dont_inline around SFMPS_ExecServer. The original calls

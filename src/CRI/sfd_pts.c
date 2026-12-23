@@ -1,7 +1,11 @@
 /* CRI Sofdec PTS queues (sfd_pts.c): the demuxer records the presentation time stamp of each video
  * packet together with its ring-buffer position; the video driver reads the entry whose position
  * matches the picture it decodes to timestamp the frame (SFPTS_ReadPtsQue). Storage comes from
- * SFD_SetVideoPts. */
+ * SFD_SetVideoPts.
+ *
+ * The names of sfpts_SearchPtsQue and sfpts_ReadPtsQueSub are from an unstripped PS2 binary of
+ * Sonic Heroes. The two functions exist only as inline expansions here; the PlayStation 2 release
+ * of this game (SLUS-21261) has them out of line (0x1B6000 and 0x1B5F68). */
 #include <string.h>
 
 #include "CRI/cri_xpt.h"
@@ -22,7 +26,7 @@ Sint32 SFPTS_IsPtsQueFull(SFD sfd, Sint32 strm) {
 
 /* Return the number of entries before the first one covering pos, or -1 on a miss.
  * Packet ranges exclude their end and can wrap once across the end of the byte ring.
- * The packet and ring end positions must fit in Uint32. Helper name inferred. */
+ * The packet and ring end positions must fit in Uint32. */
 static inline Sint32 sfpts_SearchPtsQue(SFPTS_QUE *que, Uint32 pos, Uint32 ofst, Uint32 size) {
     const SFPTS_ENT *entry;
     Sint32 idx;
@@ -52,7 +56,7 @@ static inline Sint32 sfpts_SearchPtsQue(SFPTS_QUE *que, Uint32 pos, Uint32 ofst,
 }
 
 /* Drop only entries before the match. Leave the matching entry available for another
- * picture in the same packet. Helper name inferred. */
+ * picture in the same packet. */
 static inline void sfpts_ReadPtsQueSub(SFPTS_QUE *que, Uint32 pos, SFPTS_ENT *out, Uint32 ofst,
                                        Uint32 size) {
     Sint32 offset;
