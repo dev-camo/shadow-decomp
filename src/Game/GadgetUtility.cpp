@@ -52,6 +52,14 @@ class WatcherImpl {
   public:
     struct Entry {
         Entry() : timer(0.0f), charId(2) {}
+        /* Makes the entry free again. Matching workaround: an inferred inline member (name
+         * inferred). Update stays a call in fn_801697F0 (USA (GUPE8P) 0x80169800), which the
+         * compiler does only to a function that contains a call that could be expanded as well.
+         * Revisit when a release with a copy turns up. */
+        void Reset() {
+            timer = 0.0f;
+            charId = 2;
+        }
 
         /* 0x0 */ float timer;
         /* 0x4 */ s32 charId;
@@ -201,8 +209,7 @@ namespace GadgetUtility {
 
 WatcherImpl::WatcherImpl() {
     for (int i = 0; i < 2; ++i) {
-        m_entries[i].timer = 0.0f;
-        m_entries[i].charId = 2;
+        m_entries[i].Reset();
     }
     m_cooldown = 1.0f;
 }
@@ -212,8 +219,7 @@ void WatcherImpl::Update(float dt) {
         if (m_entries[i].timer > 0.0f) {
             m_entries[i].timer -= dt;
             if (m_entries[i].timer <= 0.0f) {
-                m_entries[i].timer = 0.0f;
-                m_entries[i].charId = 2;
+                m_entries[i].Reset();
             }
         }
     }
@@ -241,12 +247,7 @@ bool WatcherImpl::Check(const boost::weak_ptr<CharInfo> &target) {
 
 Watcher::Watcher() : m_impl(new WatcherImpl()) {}
 
-/* Matching workaround: #pragma auto_inline on on Watcher::~Watcher keeps
- * boost::checked_delete<Watcher> out of line under -inline noauto. Revisit when this file leaves
- * cflags_game_noauto. */
-#pragma auto_inline on
 Watcher::~Watcher() {}
-#pragma auto_inline reset
 
 } // namespace GadgetUtility
 
