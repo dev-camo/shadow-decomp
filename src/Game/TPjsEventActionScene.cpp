@@ -52,24 +52,24 @@ TPjsEventActionScene::TPjsEventActionScene(Task *parent, int scene)
       field_0x69(false), field_0x6C(0), field_0x70(0), field_0x74(0), field_0x1C58(0) {
     m_name = s_name;
     field_0x68 = true;
-    field_0x234.field_0xE08 = this;
-    field_0x1040.field_0x608 = this;
-    //! @bug The owner of the third actor table (field_0x164C.field_0x608) is never set, and the
+    m_player.field_0xE08 = this;
+    m_object.field_0x608 = this;
+    //! @bug The owner of the third actor table (m_asobi.field_0x608) is never set, and the
     //! table's constructor leaves it unset. fn_80171378 loads "ASOBI" entries into that table,
     //! whose fn_801720D8 passes the owner to each new actor, and fn_8017066C reads
     //! owner->field_0x1C58 once the actor's model has loaded. Builds without SHADOW_MATCHING set
     //! it like the other two tables.
 #ifndef SHADOW_MATCHING
-    field_0x164C.field_0x608 = this;
+    m_asobi.field_0x608 = this;
 #endif
 }
 
 TPjsEventActionScene::~TPjsEventActionScene() {
-    field_0x180.fn_80171ECC();
-    fn_8022890C(&field_0x1E0);
-    field_0x234.fn_80172C98();
-    field_0x1040.fn_80172468();
-    field_0x164C.fn_80172468();
+    m_camera.fn_80171ECC();
+    fn_8022890C(&m_light);
+    m_player.fn_80172C98();
+    m_object.fn_80172468();
+    m_asobi.fn_80172468();
     fn_801716EC();
     fn_8005001C();
 }
@@ -195,35 +195,35 @@ bool TPjsEventActionScene::fn_80171378() {
             continue;
         }
         if (fn_80170F2C(fn_8004CA28(field_0x64, i)->name)) {
-            field_0x180.fn_80171DEC(field_0x64, i);
+            m_camera.fn_80171DEC(field_0x64, i);
         } else if (fn_80170E5C(fn_8004CA28(field_0x64, i)->name)) {
-            field_0x78.Load(field_0x64, i);
+            m_center.Load(field_0x64, i);
         } else if (fn_80170EC4(fn_8004CA28(field_0x64, i)->name)) {
-            fn_8022887C(&field_0x1E0, field_0x64, i);
+            fn_8022887C(&m_light, field_0x64, i);
         } else if (fn_80172EB8(fn_8004CA28(field_0x64, i)->name)) {
-            field_0x234.fn_801729F0(field_0x64, i);
+            m_player.fn_801729F0(field_0x64, i);
         } else {
             bool asobi = strstr(fn_8004CA28(field_0x64, i)->name, s_asobiTag) != 0;
             if (asobi) {
-                field_0x164C.fn_80172248(field_0x64, i);
+                m_asobi.fn_80172248(field_0x64, i);
             } else {
-                field_0x1040.fn_80172248(field_0x64, i);
+                m_object.fn_80172248(field_0x64, i);
             }
         }
     }
-    field_0x234.fn_80172930();
+    m_player.fn_80172930();
     m_loadState = LOAD_STATE_LOADING_SCENE;
     return true;
 }
 
 void TPjsEventActionScene::fn_801712F4(bool visible) {
     if (visible != field_0x69) {
-        field_0x1040.fn_80172064(visible);
-        field_0x234.fn_8017262C(visible);
+        m_object.fn_80172064(visible);
+        m_player.fn_8017262C(visible);
         if (field_0x3C >= 0.0f) {
-            field_0x164C.fn_80172064(visible);
+            m_asobi.fn_80172064(visible);
         } else {
-            field_0x164C.fn_80172064(false);
+            m_asobi.fn_80172064(false);
         }
         field_0x69 = visible;
     }
@@ -241,8 +241,8 @@ void TPjsEventActionScene::Update(float dt) {
             s_frame = 60.0f * dt + previous;
         }
         /* Hold the frame before the end of the scene's camera motion. */
-        if (s_holdsLastFrame && s_frame >= field_0x180.fn_80171B38()) {
-            s_frame = field_0x180.fn_80171B38() - 1.0f;
+        if (s_holdsLastFrame && s_frame >= m_camera.fn_80171B38()) {
+            s_frame = m_camera.fn_80171B38() - 1.0f;
         }
         field_0x34 = s_frame - field_0x2C;
         if (field_0x34 < 0.0f) {
@@ -254,12 +254,12 @@ void TPjsEventActionScene::Update(float dt) {
             field_0x3C = field_0x34;
         }
         SetTextureChangeTime(s_frame);
-        field_0x180.fn_80171DB8(s_frame + dt);
-        if (field_0x78.Update(s_frame)) {
-            fn_80228844(&field_0x1E0, s_frame);
-            field_0x234.fn_80172560(s_frame);
-            field_0x1040.fn_80171FE0(s_frame);
-            field_0x164C.fn_80171FE0(field_0x34 - field_0x3C);
+        m_camera.fn_80171DB8(s_frame + dt);
+        if (m_center.Update(s_frame)) {
+            fn_80228844(&m_light, s_frame);
+            m_player.fn_80172560(s_frame);
+            m_object.fn_80171FE0(s_frame);
+            m_asobi.fn_80171FE0(field_0x34 - field_0x3C);
             UnkManagerSingleton_80170D8C::Instance()->fn_80173CD4(field_0x28, s_frame, previous);
             Singleton<UnkFrameEffectPool_803284B4,
                       CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
@@ -276,7 +276,7 @@ bool TPjsEventActionScene::fn_80171124() {
         if (field_0x68) {
             return false;
         }
-        if (field_0x180.field_0xC) {
+        if (m_camera.field_0xC) {
             return true;
         }
     }
@@ -299,11 +299,11 @@ void TPjsEventActionScene::fn_80170FF8() {
     case LOAD_STATE_LOADING_SCENE:
         /* Wait until the .CEN file, both part tables, the track, the .SNN file, the actor table
          * and the script have loaded. */
-        if (field_0x78.m_state == 1 || field_0x1040.fn_80172400() || field_0x180.fn_80171DDC() ||
-            fn_80228874(&field_0x1E0) || field_0x234.fn_80172C30() ||
+        if (m_center.m_state == 1 || m_object.fn_80172400() || m_camera.fn_80171DDC() ||
+            fn_80228874(&m_light) || m_player.fn_80172C30() ||
             UnkManagerSingleton_80170D8C::Instance()->m_state ==
                 UnkManager_80170D8C::STATE_LOADING ||
-            field_0x164C.fn_80172400()) {
+            m_asobi.fn_80172400()) {
             break;
         }
         if (field_0x64 != 0) {
@@ -315,7 +315,7 @@ void TPjsEventActionScene::fn_80170FF8() {
             s_isLoading = false;
         }
         m_loadState = LOAD_STATE_LOAD_SCENE_FINISH;
-        field_0x30 = field_0x180.fn_80171B38();
+        field_0x30 = m_camera.fn_80171B38();
         break;
     case LOAD_STATE_NONE:
     case LOAD_STATE_LOADING_ONE:
@@ -374,8 +374,8 @@ UnkManager_80170D8C *UnkDeadStripped_80170D8C() {
 
 void TPjsEventActionScene::fn_80170C58(int frameId, bool start, u32 effectId) {
     for (u32 i = 0; i < 64; i++) {
-        if (field_0x234.field_0x0[i].field_0x34 != 0) {
-            UnkFrameRef_8016F67C found = field_0x234.field_0x0[i].field_0x34->fn_8016F67C(frameId);
+        if (m_player.field_0x0[i].field_0x34 != 0) {
+            UnkFrameRef_8016F67C found = m_player.field_0x0[i].field_0x34->fn_8016F67C(frameId);
             if (found.frame != 0 && start) {
                 Matrix34 matrix(fn_800635A4(&found.frame->modelling));
                 fn_801D2B74(0, &matrix, effectId, 0);
@@ -383,8 +383,8 @@ void TPjsEventActionScene::fn_80170C58(int frameId, bool start, u32 effectId) {
         }
     }
     for (u32 i = 0; i < 32; i++) {
-        if (field_0x1040.field_0x0[i].field_0x2C != 0) {
-            UnkFrameRef_8016F67C found = field_0x1040.field_0x0[i].field_0x2C->fn_8016F67C(frameId);
+        if (m_object.field_0x0[i].field_0x2C != 0) {
+            UnkFrameRef_8016F67C found = m_object.field_0x0[i].field_0x2C->fn_8016F67C(frameId);
             if (found.frame != 0 && start) {
                 Matrix34 matrix(fn_800635A4(&found.frame->modelling));
                 fn_801D2B74(0, &matrix, effectId, 0);

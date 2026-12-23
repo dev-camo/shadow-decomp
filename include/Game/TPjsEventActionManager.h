@@ -249,10 +249,10 @@ struct UnkSceneTableA_80170C58 {
     void fn_80172C98();
     void fn_80172560(float time);
     void fn_8017262C(bool visible);
-    /* Gives archive entry index to the actor its name belongs to: .DFF as its model, with the
-     * world index and opacity of its event model (fn_80170730), .MTN as a motion of the CLONE part
-     * for the slot after "_CT" (fn_80170540), .BON (fn_801703EC), .DMA (fn_8017061C). Returns
-     * false for other kinds. */
+    /* Gives archive entry index to the actor its name belongs to: .DFF as its model, with the world
+     * index and opacity of its event model (fn_80170730), .MTN as the motion of the clone after
+     * "CLONE" for the cut after "_CT" (fn_80170540), .BON (fn_801703EC), .DMA (fn_8017061C).
+     * Returns false for other kinds. */
     bool fn_801729F0(TOneFile *archive, int index);
     /* Returns the record of the actor that fileName belongs to, creating the actor in the first
      * free record when none has its name; null when the table is full. */
@@ -306,7 +306,7 @@ struct UnkSceneTableB_80170C58 {
     void fn_80171FE0(float time);
     void fn_80172064(bool visible);
     /* Gives archive entry index to the actor its name belongs to: .DFF as its model (fn_80170730),
-     * .MTN as a motion for the slot after "_CT" (fn_80170540), .BON (fn_801703EC). Returns false
+     * .MTN as a motion for the cut after "_CT" (fn_80170540), .BON (fn_801703EC). Returns false
      * for other kinds. */
     bool fn_80172248(TOneFile *archive, int index);
     /* Returns the record of the actor that fileName belongs to, creating the actor in the first
@@ -424,13 +424,16 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x70 */ s32 field_0x70;
     /* The scene's texture dictionary (fn_80171580). */
     /* 0x74 */ RwTexDictionary *field_0x74;
-    /* 0x78 */ UnkCenFile_80329514 field_0x78;
-    /* 0x180 */ UnkSceneTrack_80171B38 field_0x180;
-    /* 0x1E0 */ UnkSnnLoader_8022873C field_0x1E0;
+    /* What the entries of the archive belong to. The North American Xbox release prints it for each
+     * one that it requests: "%s ... center loading", "camera", "light", "player", "object" and
+     * "asobi" (0x22ACB0, USA (GUPE8P) 0x80171378). */
+    /* 0x78 */ UnkCenFile_80329514 m_center;
+    /* 0x180 */ UnkSceneTrack_80171B38 m_camera;
+    /* 0x1E0 */ UnkSnnLoader_8022873C m_light;
     /* The actor tables (fn_80170C58 reads the actors of the first two). */
-    /* 0x234 */ UnkSceneTableA_80170C58 field_0x234;
-    /* 0x1040 */ UnkSceneTableB_80170C58 field_0x1040;
-    /* 0x164C */ UnkSceneTableB_80170C58 field_0x164C;
+    /* 0x234 */ UnkSceneTableA_80170C58 m_player;
+    /* 0x1040 */ UnkSceneTableB_80170C58 m_object;
+    /* 0x164C */ UnkSceneTableB_80170C58 m_asobi;
     /* The node the scene's actors attach their main clumps' effects to (fn_8017066C); may be
      * null. */
     /* 0x1C58 */ UnkManagerNode_80013BC4 *field_0x1C58;
