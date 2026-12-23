@@ -147,15 +147,30 @@ struct RwTexDictionary;
 class UnkFile_8004CFB0;
 class UnkActor_80170A9C;
 
+/* The event model that an actor belongs to, an index into lbl_804C39E0 (names inferred). The PS2
+ * release (SLUS-21261) reads and returns it as a signed byte (0x3008B4, 0x300F04), its compiler's
+ * type for an enumeration with a negative enumerator. */
+enum UnkEventModelId_80172E24 { EVENT_MODEL_NONE = -1, EVENT_MODEL_COUNT = 0x38 };
+
+/* The part of a face that an actor is, an index into lbl_8052BA58 (names inferred from the tags
+ * there). The PS2 release reads and returns it as an unsigned byte (0x3008C4, 0x300DE4). */
+enum UnkFacePart_80172D90 {
+    FACE_PART_NONE,
+    FACE_PART_CHEEK,
+    FACE_PART_EYEL,
+    FACE_PART_HEAD,
+    FACE_PART_COUNT
+};
+
 /* Records of a scene's two kinds of actor tables (placeholder names). */
 struct UnkSceneActorA_80170C58 {
     /* The actor's name; empty for a free record (fn_801726A0). */
     /* 0x00 */ char field_0x0[0x2C];
-    /* The index of the actor's model in lbl_804C39E0, or -1. */
-    /* 0x2C */ s32 field_0x2C;
-    /* The face part tag of lbl_8052BA58 the name contains (1 to 3), or 0; parts update after
-     * the other actors (fn_80172560). */
-    /* 0x30 */ s32 field_0x30;
+    /* The first model of lbl_804C39E0 whose name the actor's name contains. */
+    /* 0x2C */ UnkEventModelId_80172E24 field_0x2C;
+    /* The face part whose tag the actor's name contains; parts update after the other actors
+     * (fn_80172560). */
+    /* 0x30 */ UnkFacePart_80172D90 field_0x30;
     /* The record's actor, or null. */
     /* 0x34 */ UnkActor_80170A9C *field_0x34;
 };
@@ -237,9 +252,9 @@ struct UnkSceneTableA_80170C58 {
     /* Returns the record of the actor that fileName belongs to, creating the actor in the first
      * free record when none has its name; null when the table is full. */
     UnkSceneActorA_80170C58 *fn_801726A0(const char *fileName);
-    /* The index (1 to 3) of the face part tag of lbl_8052BA58 that name contains (also without
-     * its pack prefix), or 0. */
-    int fn_80172D90(const char *name);
+    /* The first face part whose tag name contains (also without its pack prefix), or
+     * FACE_PART_NONE. */
+    UnkFacePart_80172D90 fn_80172D90(const char *name);
     /* The two-digit number after "CLONE" in name up to its first '.', or 0 without the tag. */
     int fn_80172868(const char *name);
     /* The actor of a record other than record with record's event model that is not a face part,
@@ -249,7 +264,8 @@ struct UnkSceneTableA_80170C58 {
             for (int i = 0; i < 64; i++) {
                 const UnkSceneActorA_80170C58 *other = &field_0x0[i];
                 if (other->field_0x0[0] != 0 && other != record &&
-                    record->field_0x2C == other->field_0x2C && other->field_0x30 == 0) {
+                    record->field_0x2C == other->field_0x2C &&
+                    other->field_0x30 == FACE_PART_NONE) {
                     return other->field_0x34;
                 }
             }

@@ -201,14 +201,14 @@ struct UnkEventModel_804C39E0 {
     /* 0x8 */ float opacity;
 };
 CHECK_SIZEOF(UnkEventModel_804C39E0, 0xC);
-extern const UnkEventModel_804C39E0 lbl_804C39E0[0x38];
+extern const UnkEventModel_804C39E0 lbl_804C39E0[EVENT_MODEL_COUNT];
 
 /* The face part tags of actor names: none, "CHEEK", "EYEL" and "HEAD". */
-extern const char *lbl_8052BA58[4];
+extern const char *lbl_8052BA58[FACE_PART_COUNT];
 
-/* The index of the first model of lbl_804C39E0 whose name name contains (also without its pack
- * prefix), or -1. */
-int fn_80172E24(const char *name);
+/* The first model of lbl_804C39E0 whose name name contains (also without its pack prefix), or
+ * EVENT_MODEL_NONE. */
+UnkEventModelId_80172E24 fn_80172E24(const char *name);
 /* Whether name belongs to a model of lbl_804C39E0. */
 bool fn_80172EB8(const char *name);
 /* Finds the world a model named name belongs in (see the scene code). */

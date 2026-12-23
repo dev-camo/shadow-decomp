@@ -20,7 +20,7 @@ using Sonicteam::System::Singleton;
 
 /* Longer names come before their prefixes (SOLDIERS before SOLDIER) because the lookup takes
  * the first name a file name contains. */
-const UnkEventModel_804C39E0 lbl_804C39E0[0x38] = {
+const UnkEventModel_804C39E0 lbl_804C39E0[EVENT_MODEL_COUNT] = {
     {"BKBOSS!2C", 6, 1.0f},     {"BKBOSS!4C", 6, 1.0f},     {"BKGIANT", 6, 1.0f},
     {"BKSOLDIER", 6, 1.0f},     {"BKWINGL", 6, 1.0f},       {"BKWINGS", 6, 1.0f},
     {"SHADOW!ROBOT", 6, 1.0f},  {"SOLDIERS!GRIP", 6, 1.0f}, {"SOLDIERS", 6, 1.0f},
@@ -42,49 +42,49 @@ const UnkEventModel_804C39E0 lbl_804C39E0[0x38] = {
     {"TAILS", 6, 1.0f},         {"VECTOR", 6, 1.0f},
 };
 
-const char *lbl_8052BA58[4] = {"", "CHEEK", "EYEL", "HEAD"};
+const char *lbl_8052BA58[FACE_PART_COUNT] = {"", "CHEEK", "EYEL", "HEAD"};
 
 const char *lbl_805E6830[2] = {"CLONE", NULL};
 
 float lbl_805E6838[2] = {58.0f, 44.0f};
 
 bool fn_80172EB8(const char *name) {
-    if (fn_80172E24(name) != -1) {
+    if (fn_80172E24(name) != EVENT_MODEL_NONE) {
         return true;
     }
     return false;
 }
 
-int fn_80172E24(const char *name) {
+UnkEventModelId_80172E24 fn_80172E24(const char *name) {
     int i;
     const char *shortName =
         Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
             name);
-    for (i = 0; i < 0x38; i++) {
+    for (i = 0; i < EVENT_MODEL_COUNT; i++) {
         if (strstr(name, lbl_804C39E0[i].name) != NULL) {
-            return i;
+            return static_cast<UnkEventModelId_80172E24>(i);
         }
         if (strstr(shortName, lbl_804C39E0[i].name) != NULL) {
-            return i;
+            return static_cast<UnkEventModelId_80172E24>(i);
         }
     }
-    return -1;
+    return EVENT_MODEL_NONE;
 }
 
-int UnkSceneTableA_80170C58::fn_80172D90(const char *name) {
+UnkFacePart_80172D90 UnkSceneTableA_80170C58::fn_80172D90(const char *name) {
     int i;
     const char *shortName =
         Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
             name);
-    for (i = 1; i < 4; i++) {
+    for (i = FACE_PART_CHEEK; i < FACE_PART_COUNT; i++) {
         if (strstr(name, lbl_8052BA58[i]) != NULL) {
-            return i;
+            return static_cast<UnkFacePart_80172D90>(i);
         }
         if (strstr(shortName, lbl_8052BA58[i]) != NULL) {
-            return i;
+            return static_cast<UnkFacePart_80172D90>(i);
         }
     }
-    return 0;
+    return FACE_PART_NONE;
 }
 
 UnkSceneTableA_80170C58::UnkSceneTableA_80170C58() {
@@ -241,16 +241,16 @@ void UnkSceneTableA_80170C58::fn_8017262C(bool visible) {
 void UnkSceneTableA_80170C58::fn_80172560(float time) {
     field_0xE00 = field_0xE04;
     field_0xE04 = time;
-    /* Records with a zero field_0x30 update first. */
+    /* The face parts update last. */
     for (int i = 0; i < 64; i++) {
         if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x34 != 0 &&
-            field_0x0[i].field_0x30 == 0) {
+            field_0x0[i].field_0x30 == FACE_PART_NONE) {
             field_0x0[i].field_0x34->fn_8016FAAC(field_0xE00, field_0xE04);
         }
     }
     for (int i = 0; i < 64; i++) {
         if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x34 != 0 &&
-            field_0x0[i].field_0x30 != 0) {
+            field_0x0[i].field_0x30 != FACE_PART_NONE) {
             field_0x0[i].field_0x34->fn_8016FAAC(field_0xE00, field_0xE04);
         }
     }
