@@ -1,9 +1,8 @@
 /* Weapon::WeaponLockonBase and Weapon::LockonTarget (class names from RTTI; file name inferred
  * from the primary class). Helper class and method names without RTTI (LockonBaseImpl,
  * LockonTargetList, LockonSearchArgs, UnkLockonCallback and their members) are inferred
- * placeholders. Smart-pointer calls use .get()-> where the original loads the raw pointer in place
- * and -> where the original calls the kept out-of-line operator-> copy. Definitions are in reverse
- * address order for MWCC's -inline deferred emission. */
+ * placeholders. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
 
 #include "Game/WeaponLockonBase.h"
 
@@ -36,6 +35,15 @@ class LockonTargetList {
     int Count();
     void UpdateMarks(const Vector3 &offset);
     void UnkDeadStripped_8006072C();
+    /* Stores the weapon that owns the list. Matching workaround: an inferred inline member (name
+     * inferred), of which no copy is known. LockonBaseImpl::SetOwner, four instructions long, stays
+     * a call in WeaponLockonBase's constructor (USA (GUPE8P) 0x8005FC48), which the compiler does
+     * only to a function that contains a call that could be expanded as well. The North American
+     * Xbox release has both expanded there (0x268F0C). Revisit when a release with a
+     * copy turns up. */
+    void SetOwner(WeaponLockonBase *owner) {
+        m_owner = owner;
+    }
 
     /* 0x00 */ std::vector<boost::shared_ptr<LockonTarget> > m_targets;
     /* 0x0C */ WeaponLockonBase *m_owner;
@@ -134,25 +142,15 @@ CHECK_SIZEOF(Weapon::LockonBaseImpl, 0x58);
 
 LockonTarget::LockonTarget() : field_0x0(), field_0x8(0) {}
 
-/* Matching workaround: #pragma auto_inline on keeps boost::checked_delete<LockonTarget> out of
- * line under -inline noauto so checked_deleter<LockonTarget>::operator() calls it (USA (GUPE8P)
- * 0x80060BB4 -> 0x80060BD8). */
-#pragma auto_inline on
 LockonTarget::~LockonTarget() {
     fn_80060FB4();
     fn_80060F20();
 }
-#pragma auto_inline reset
 
 bool LockonTarget::fn_80061110() {
     return fn_801E7094(field_0x0);
 }
 
-/* Matching workaround: #pragma auto_inline on lets LockonTargetList::UpdateMarks expand
- * fn_800610B4 in place (keeping shared_ptr<LockonTarget>::operator-> out of line at USA (GUPE8P)
- * 0x80060810) while still emitting the global out-of-line definition at 0x800610B4 for external
- * callers. */
-#pragma auto_inline on
 void LockonTarget::fn_800610B4(const Vector3 &offset) {
     if (field_0x8 != 0) {
         if (!fn_8004EAC0(field_0x8)) {
@@ -162,7 +160,6 @@ void LockonTarget::fn_800610B4(const Vector3 &offset) {
         }
     }
 }
-#pragma auto_inline reset
 
 void LockonTarget::fn_80061054(const boost::weak_ptr<Target> &object) {
     field_0x0 = object;
@@ -176,14 +173,9 @@ void LockonTarget::fn_80060FB4() {
     field_0x0.reset();
 }
 
-/* Matching workaround: #pragma auto_inline on lets LockonTargetList::Add expand fn_80060F70 in
- * place (keeping shared_ptr<LockonTarget>::operator-> out of line at USA (GUPE8P) 0x80060810)
- * while still emitting the global out-of-line definition at 0x80060F70 for external callers. */
-#pragma auto_inline on
 void LockonTarget::fn_80060F70() {
     new LockonMark(&field_0x8, field_0x0);
 }
-#pragma auto_inline reset
 
 void LockonTarget::fn_80060F20() {
     if (field_0x8 != 0) {
@@ -222,7 +214,7 @@ void LockonTargetList::Add(const boost::weak_ptr<Target> &target) {
     /* Matching workaround: copy-initialisation reproduces the temporary shared_ptr copy and
      * destroy at USA (GUPE8P) 0x800609D8..0x800609F4; direct-initialisation omits it. */
     boost::shared_ptr<LockonTarget> entry = boost::shared_ptr<LockonTarget>(new LockonTarget());
-    entry.get()->fn_80061054(target);
+    entry->fn_80061054(target);
     entry->fn_80060F70();
     m_targets.push_back(entry);
 }
@@ -230,14 +222,14 @@ void LockonTargetList::Add(const boost::weak_ptr<Target> &target) {
 void LockonTargetList::ExcludeFrom(boost::shared_ptr<TargetSearchList> list) {
     for (std::vector<boost::shared_ptr<LockonTarget> >::iterator it = m_targets.begin();
          it != m_targets.end(); ++it) {
-        list.get()->ExcludeTarget((*it).get()->field_0x0);
+        list->ExcludeTarget((*it)->field_0x0);
     }
 }
 
 void LockonTargetList::PruneExpired() {
     std::vector<boost::shared_ptr<LockonTarget> >::iterator it = m_targets.begin();
     while (it != m_targets.end()) {
-        boost::shared_ptr<Target> target = (*it).get()->field_0x0.lock();
+        boost::shared_ptr<Target> target = (*it)->field_0x0.lock();
         if (target.get() == 0 || !target->TestFlags(1)) {
             it = m_targets.erase(it);
         } else {
@@ -294,15 +286,11 @@ LockonBaseImpl::LockonBaseImpl(int maxTargets)
     m_debugColor = UnkDebugColor_802E0E84(0xC8, 0xFF, 0, 0);
 }
 
-/* Matching workaround: #pragma auto_inline on emits the out-of-line boost::checked_delete call
- * from boost::scoped_ptr<LockonBaseImpl>::~scoped_ptr under -inline noauto. */
-#pragma auto_inline on
 LockonBaseImpl::~LockonBaseImpl() {}
-#pragma auto_inline reset
 
 void LockonBaseImpl::SetOwner(WeaponLockonBase *owner) {
     m_owner = owner;
-    m_targets.m_owner = m_owner;
+    m_targets.SetOwner(m_owner);
 }
 
 void LockonBaseImpl::Update(float dt) {
@@ -393,12 +381,12 @@ void LockonBaseImpl::DefaultSearch() {
     boost::shared_ptr<TargetSearchList> searchList;
     searchList.reset(UnkTargetManagerSingleton_80060058::Instance()->CreateSearchList());
     Vector3 dir = (m_ray.end - m_ray.start).Normalized();
-    searchList.get()->KeepFlags(0x1800);
+    searchList->KeepFlags(0x1800);
     /* cos(20 degrees): keep targets within a 20-degree cone about the search ray. */
-    searchList.get()->KeepInCone(m_ray.start, dir, 0.93969f);
-    searchList.get()->KeepInRange(m_ray.start, m_range);
+    searchList->KeepInCone(m_ray.start, dir, 0.93969f);
+    searchList->KeepInRange(m_ray.start, m_range);
     m_targets.ExcludeFrom(searchList);
-    boost::weak_ptr<Target> nearest = searchList.get()->FindNearest(m_ray.start);
+    boost::weak_ptr<Target> nearest = searchList->FindNearest(m_ray.start);
     boost::shared_ptr<Target> locked = nearest.lock();
     if (locked.get() != 0) {
         m_targets.Add(nearest);
@@ -411,17 +399,17 @@ void LockonBaseImpl::DefaultSearch() {
 WeaponLockonBase::WeaponLockonBase(const boost::weak_ptr<CharInfo> &owner, int lockonType,
                                    int weaponType)
     : WeaponBase(owner, weaponType, 3), m_impl(new LockonBaseImpl(lockonType)) {
-    m_impl.get()->SetOwner(this);
+    m_impl->SetOwner(this);
 }
 
 WeaponLockonBase::~WeaponLockonBase() {}
 
 void WeaponLockonBase::fn_8005FAF0(float dt) {
-    m_impl.get()->Update(dt);
+    m_impl->Update(dt);
 }
 
 void WeaponLockonBase::fn_8005FACC(float dt) {
-    m_impl.get()->TickLockon(dt);
+    m_impl->TickLockon(dt);
 }
 
 float WeaponLockonBase::fn_8005FA98() {
@@ -437,7 +425,7 @@ void WeaponLockonBase::fn_8005FA38() {
 }
 
 void WeaponLockonBase::fn_8005FA14() {
-    m_impl.get()->Reset();
+    m_impl->Reset();
 }
 
 int WeaponLockonBase::fn_8005F9EC() {
@@ -445,7 +433,7 @@ int WeaponLockonBase::fn_8005F9EC() {
 }
 
 int WeaponLockonBase::fn_8005F9C8() {
-    return m_impl.get()->GetTargetCount();
+    return m_impl->GetTargetCount();
 }
 
 int WeaponLockonBase::fn_8005F9A0() {
@@ -468,11 +456,11 @@ void WeaponLockonBase::fn_8005F878(int count) {
 }
 
 void WeaponLockonBase::fn_8005F854(Matrix34 *matrix, float range) {
-    m_impl.get()->SetSearchRay(matrix, range);
+    m_impl->SetSearchRay(matrix, range);
 }
 
 void WeaponLockonBase::fn_8005F830(const UnkDebugColor_802E0E84 &color) {
-    m_impl.get()->SetDebugColor(color);
+    m_impl->SetDebugColor(color);
 }
 
 } // namespace Weapon
