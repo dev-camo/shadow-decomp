@@ -77,7 +77,7 @@ void Arms::Update(float dt) {
     }
 }
 
-bool Arms::IsFarFromPlayers(float squaredDistance) {
+bool Arms::IsFarFromCameras(float squaredDistance) {
     return fn_80169BE4(&m_charInfo->m_position, squaredDistance);
 }
 
@@ -157,7 +157,7 @@ void WeaponTask::Update(float dt) {
     }
 
     if (m_arms.get() != 0) {
-        if (m_arms->IsFarFromPlayers(1000000.0f)) {
+        if (m_arms->IsFarFromCameras(1000000.0f)) {
             m_state.Set(2);
         } else if (m_arms->IsTaken()) {
             m_state.Set(2);

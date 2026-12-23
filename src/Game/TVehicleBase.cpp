@@ -471,20 +471,20 @@ void TVehicleBase::fn_801B5FA4() {
     }
 }
 
-/* Compares squared distances (DistanceSquared) with radius squared. The camera manager must have a
- * unit for the first player, and one for the second when the flag is set. */
+/* Compares squared distances (DistanceSquared) with radius squared. The camera manager must have
+ * unit 0, and also unit 1 when the flag is set. */
 bool TVehicleBase::fn_801B5EE4(float radius) {
-    Vector3 player;
+    Vector3 camera;
 
-    player = UnkManager_80009548::Instance()->GetStart(0);
+    camera = UnkManager_80009548::Instance()->GetStart(0);
     radius *= radius;
-    if (DistanceSquared(player, m_position) < radius) {
+    if (DistanceSquared(camera, m_position) < radius) {
         return false;
     }
 
     if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
-        player = UnkManager_80009548::Instance()->GetStart(1);
-        if (DistanceSquared(player, m_position) < radius) {
+        camera = UnkManager_80009548::Instance()->GetStart(1);
+        if (DistanceSquared(camera, m_position) < radius) {
             return false;
         }
     }

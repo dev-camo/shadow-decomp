@@ -63,10 +63,9 @@ class ItemBox {
      * icon, so the item advances at most once per update; states 3 and 4 set bit 1 of m_flags. */
     void Update(float dt);
     /* Returns fn_80169BE4 of the character info's position (name inferred): false when the
-     * squared distance to the vector that fn_80010244 returns for index 0, or also for index 1
-     * while the byte at 0xB2 of lbl_8057D6A0 is set, is below squaredDistance. Whether those
-     * vectors are player positions is not established. */
-    bool IsFarFromPlayers(float squaredDistance);
+     * squared distance to the camera, or also to the second one while the byte at 0xB2 of
+     * lbl_8057D6A0 is set, is below squaredDistance. */
+    bool IsFarFromCameras(float squaredDistance);
     /* Moves the character info and updates the model, the icon and the Target (name inferred).
      * rotation is not const (inferred from the load order): the original loads each of its
      * components only after storing the previous one, as this compiler does when the stores may
@@ -93,7 +92,7 @@ class ItemBox {
     void LoadIcon();
     /* The draw layer's callback (name inferred): when both icon models are loaded and a sphere of
      * radius 10 at the icon's position is in the current camera's view, turns the icon by the
-     * angles of fn_80109B80, moves it to the icon's position and draws it. */
+     * angles of camera unit 0's view, moves it to the icon's position and draws it. */
     void OnDraw(RednerDrawArgs &args);
     /* The character info's command handler (name inferred): command 0x1A clears bit 0 of m_flags
      * and, when it is set, bit 0 of the Target's flags; command 0x1B sets bit 0 of m_flags and,
@@ -156,8 +155,8 @@ CHECK_SIZEOF(SetItem::VacuumItemBox, 0x14);
 
 /* SetItem::ItemBoxTask (class name from RTTI, with Task as its only base): the task that keeps an
  * item box that fn_8010B824 places. Each update, when it has a box, it finishes if the box's
- * IsFarFromPlayers(1000000.0f) is true (nothing that fn_80169BE4 checks is closer than 1000 units),
- * otherwise if the box is taken, and otherwise updates the box; without a box it does nothing.
+ * IsFarFromCameras(1000000.0f) is true (no camera is closer than 1000 units), otherwise if the box
+ * is taken, and otherwise updates the box; without a box it does nothing.
  * Member names are inferred from the code. */
 class ItemBoxTask : public Task {
   public:

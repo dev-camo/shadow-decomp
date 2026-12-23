@@ -12,7 +12,7 @@ class EnergyCore;
 
 /* EnergyCore::EnergyCoreTask (class name from RTTI): an energy core created at run time by the
  * caller at 0x8033E95C through Create. It ends itself once its core has been touched, or once
- * nothing fn_80169BE4 checks is closer to m_position than the constructor's range (it receives
+ * no camera is closer to m_position than the constructor's range (fn_80169BE4 with
  * m_rangeSquared; behaviour inferred). Member and method names are inferred. */
 class EnergyCoreTask : public Task {
   public:
