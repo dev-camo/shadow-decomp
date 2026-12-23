@@ -6,14 +6,14 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class UnkObject_800CB08C;
+class SetDataControl;
 
 /* The manager of the gadgets' owners (placeholder name after its accessor, USA (GUPE8P)
  * 0x800C9B84; the class has no RTTI). fn_800CB508, fn_800CB534 and fn_800CB560 pass their calls on
  * to field_0x0 when it is set. The constructor and destructor are at 0x800CBA08 and 0x800CB9A0. */
 class UnkOwnerManager_800C9B84 : public Sonicteam::System::Singleton<UnkOwnerManager_800C9B84> {
   public:
-    /* 0x0 */ UnkObject_800CB08C *field_0x0;
+    /* 0x0 */ SetDataControl *field_0x0;
     /* 0x4 */ u8 field_0x4;
 
   private:
