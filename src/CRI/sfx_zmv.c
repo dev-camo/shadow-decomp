@@ -7,6 +7,12 @@
  * Live bodies from the RE4 GameCube decompilation of the same file. The frame-format converters
  * of the file are not referenced in this game and were removed by the linker; only their messages
  * and constants remain in .rodata, and the stand-in below reproduces those in order.
+ *
+ * sfxzmv_MakeZ32TblFromOrgZ32, sfxzmv_MakeZ16TblFromOrgZ32 and sfxzmv_SearchFreeHn exist only as
+ * inline expansions here. The PlayStation 2 release (SLUS-21261) has the same SFX version compiled
+ * without automatic inlining and keeps them as functions of their own; "PS2" at the end of a
+ * comment gives the address there. Their names are from an unstripped PS2 binary of Sonic Heroes.
+ * That game has an older version of this file with these functions in the same order.
  */
 #include <stdio.h>
 #include <string.h>
@@ -72,8 +78,9 @@ static void sfxzmv_RodataOrder(const Char8 **msg, Float32 *val) {
 }
 
 /* The 32-bit conversion table from the original Z values: the linear mapping keeps the upper
- * bits, the perspective mapping goes between the clip planes. Inlined into sfxzmv_MakeCnvZTbl. */
-static void sfxzmv_MakeZ32Tbl(SFXZ_OBJ *sfxz, Uint32 *orgtbl, Uint32 *tbl) {
+ * bits, the perspective mapping goes between the clip planes. Inlined into sfxzmv_MakeCnvZTbl.
+ * (PS2 0x1BE7E0) */
+static void sfxzmv_MakeZ32TblFromOrgZ32(SFXZ_OBJ *sfxz, Uint32 *orgtbl, Uint32 *tbl) {
     Float64 zmin = sfxz->zmin;
     Float64 zmax = sfxz->zmax;
 
@@ -108,8 +115,10 @@ static void sfxzmv_MakeZ32Tbl(SFXZ_OBJ *sfxz, Uint32 *orgtbl, Uint32 *tbl) {
     }
 }
 
-/* The 16-bit conversion table. Inlined into sfxzmv_MakeCnvZTbl. */
-static void sfxzmv_MakeZ16Tbl(SFXZ_OBJ *sfxz, Uint32 *orgtbl, Uint16 *tbl) {
+/* The 16-bit conversion table. Inlined into sfxzmv_MakeCnvZTbl. (PS2 0x1BE750, which has only the
+ * linear mapping and otherwise reports "E405241: sfxzmv_MakeZ16TblFromOrgZ32() is not support
+ * yet.") */
+static void sfxzmv_MakeZ16TblFromOrgZ32(SFXZ_OBJ *sfxz, Uint32 *orgtbl, Uint16 *tbl) {
     Float64 zmin = sfxz->zmin;
     Float64 zmax = sfxz->zmax;
 
@@ -156,9 +165,9 @@ void sfxzmv_MakeCnvZTbl(SFXZ_OBJ *sfxz, Uint32 zorg_min, Uint32 zorg_max, void *
     }
     if (sfxz->cnvfunc == NULL) {
         if (sfxz->zbit == 16) {
-            sfxzmv_MakeZ16Tbl(sfxz, orgtbl, (Uint16 *)tbl);
+            sfxzmv_MakeZ16TblFromOrgZ32(sfxz, orgtbl, (Uint16 *)tbl);
         } else {
-            sfxzmv_MakeZ32Tbl(sfxz, orgtbl, (Uint32 *)tbl);
+            sfxzmv_MakeZ32TblFromOrgZ32(sfxz, orgtbl, (Uint32 *)tbl);
         }
     } else {
         sfxz->cnvfunc(orgtbl, tbl, sfxz->zmin, sfxz->zmax);
@@ -332,8 +341,8 @@ void SFXZ_Destroy(SFXZ_OBJ *sfxz) {
     sfxz_work.cnt--;
 }
 
-/* First unused Z object, or NULL. Inlined into SFXZ_Create. */
-static SFXZ_OBJ *sfxz_search_free(void) {
+/* First unused Z object, or NULL. Inlined into SFXZ_Create. (PS2 0x1BE148) */
+static SFXZ_OBJ *sfxzmv_SearchFreeHn(void) {
     SFXZ_OBJ *sfxz;
     Sint32 i;
 
@@ -351,7 +360,7 @@ static SFXZ_OBJ *sfxz_search_free(void) {
 SFXZ_OBJ *SFXZ_Create(void) {
     SFXZ_OBJ *sfxz;
 
-    sfxz = sfxz_search_free();
+    sfxz = sfxzmv_SearchFreeHn();
     if (sfxz == NULL) {
         return sfxz;
     }

@@ -5,6 +5,12 @@
  * Bodies from the RE4 GameCube decompilation of the same file. This version also numbers the
  * pictures of a GOP (picture attribute x68), ends the header pass at a sequence end code and
  * decodes slices until the last macroblock of the picture.
+ *
+ * mpvhdec_GetCodec, mpvhdec_DecEscSj and mpvhdec_DecUdscSj exist only as inline expansions here.
+ * The PlayStation 2 release (SLUS-21261) has the same MPV version compiled without automatic
+ * inlining and keeps them as functions of their own; "PS2" at the end of a comment gives the
+ * address there. Their names are from an unstripped PS2 binary of Sonic Heroes. That game has an
+ * older version of this file with these functions in the same order.
  */
 #include <stdlib.h>
 #include <string.h>
@@ -563,8 +569,9 @@ Sint32 MPV_DecodePicAtr(MPV mpv, SJCK *ck, Sint32 *used) {
     return ret;
 }
 
-/* MPEG-1 (1) or MPEG-2 (2), decided once from the start code after the first sequence header. */
-static inline Sint32 mpvhdec_GetM2vMode(MPV mpv, Sint8 *data, Sint32 len) {
+/* MPEG-1 (1) or MPEG-2 (2), decided once from the start code after the first sequence header.
+ * (PS2 0x1972D8) */
+static inline Sint32 mpvhdec_GetCodec(MPV mpv, Sint8 *data, Sint32 len) {
     Sint8 *p;
     Sint32 delim;
 
@@ -599,8 +606,9 @@ static inline Sint32 mpvhdec_GetM2vMode(MPV mpv, Sint8 *data, Sint32 len) {
 /* byte position after the start code at the reader position */
 #define MPVHDEC_AFTER_SC(q) (q) = (Uint8 *)(ptr + 1) + ((bitpos + 7) >> 3)
 
-/* Skips an extension start code and its data up to the next start code. */
-static inline void mpvhdec_SkipExt(MPV mpv, SJ sj) {
+/* Skips an extension start code and its data up to the next start code. The function of the
+ * PlayStation 2 release returns 0. (PS2 0x1982A8) */
+static inline void mpvhdec_DecEscSj(MPV mpv, SJ sj) {
     Sint32 bitpos;
     Uint32 *ptr;
     Uint8 *q;
@@ -615,8 +623,9 @@ static inline void mpvhdec_SkipExt(MPV mpv, SJ sj) {
     mpvhdec_GoNextDelim(sj);
 }
 
-/* Analyses a user data block (mpvhdec_AnalyUd) and skips it. */
-static inline void mpvhdec_SkipUd(MPV mpv, SJ sj) {
+/* Analyses a user data block (mpvhdec_AnalyUd) and skips it. The function of the PlayStation 2
+ * release returns the status of mpvhdec_AnalyUd. (PS2 0x198368) */
+static inline void mpvhdec_DecUdscSj(MPV mpv, SJ sj) {
     Sint32 bitpos;
     Uint32 *ptr;
     Uint8 *q;
@@ -654,7 +663,7 @@ Sint32 MPV_DecodePicAtrSj(void *hn, SJ sj) {
     SJ_UngetChunk(sj, SJ_CK_DATA, &ck);
     data = (Sint8 *)ck.data;
     len = ck.len;
-    if (mpvhdec_GetM2vMode(mpv, data, len) == 2) {
+    if (mpvhdec_GetCodec(mpv, data, len) == 2) {
         return MPVM2V_DecodePicAtr(mpv, sj);
     }
     for (;;) {
@@ -687,10 +696,10 @@ Sint32 MPV_DecodePicAtrSj(void *hn, SJ sj) {
             mpvhdec_DecPscSj(mpv, sj);
             break;
         case MPV_DLM_EXT:
-            mpvhdec_SkipExt(mpv, sj);
+            mpvhdec_DecEscSj(mpv, sj);
             break;
         case MPV_DLM_UD:
-            mpvhdec_SkipUd(mpv, sj);
+            mpvhdec_DecUdscSj(mpv, sj);
             break;
         }
     }

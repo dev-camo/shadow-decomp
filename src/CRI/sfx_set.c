@@ -2,6 +2,11 @@
  * (division mode, tag information, colour adjustment, output buffer size, component layout).
  *
  * The file name is the one that holds the handle settings in the RE4 GameCube decompilation.
+ *
+ * The names of SFX_GetSplitField and SFX_GetProgOut are from an unstripped PS2 binary of Sonic
+ * Heroes, which gives them for the functions that MWSFD_GetSplitField and MWSFD_GetProgOut call. In
+ * the PlayStation 2 release of this game (SLUS-21261) these two call 0x1BDE50 and 0x1BDE60, which
+ * return the same members as here.
  */
 #include <stddef.h>
 
@@ -40,11 +45,11 @@ Sint32 SFX_GetBottomUp(SFX_OBJ *sfx) {
     return sfx->bottom_up;
 }
 
-Sint32 SFX_GetField0x5C(SFX_OBJ *sfx) {
+Sint32 SFX_GetProgOut(SFX_OBJ *sfx) {
     return sfx->field_0x5C;
 }
 
-Sint32 SFX_GetDivMode(SFX_OBJ *sfx) {
+Sint32 SFX_GetSplitField(SFX_OBJ *sfx) {
     return sfx->div_mode;
 }
 

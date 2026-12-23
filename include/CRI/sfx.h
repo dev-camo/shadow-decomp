@@ -199,23 +199,27 @@ typedef struct {
 } SFX_LIBWORK;
 CHECK_SIZEOF(SFX_LIBWORK, 0x4E8);
 
-/* sfx_lib.c */
+/* sfx_lib.c. SFX_Finish, SFXSUD_Finish, SFXA_Finish and SFXZ_Finish are named as in the Mortal
+ * Kombat: Deception decompilation (see docs/PROVENANCE.md), whose build has each directly before
+ * the Init function of its module, as here. An unstripped PS2 binary of Sonic Heroes has the four
+ * under these names, too. */
 Sint32 SFX_GetForceSplit(void); /* name inferred: returns sfxcnv_forcesplit */
 Sint32 SFX_GetCcirFx(void);
 void SFXLIB_Error(SFX_OBJ *sfx, SFX_SRCFRM *frm, const Char8 *msg);
 void SFX_Destroy(SFX_OBJ *sfx);
 SFX_OBJ *SFX_Create(void *work, Sint32 wsize);
 void SFX_SetErrFn(SFX_ERRFN fn, void *obj);
-void SFX_Finish(void); /* name inferred: the counterpart of SFX_Init */
+void SFX_Finish(void);
 void SFX_Init(void);
 
-/* sfx_set.c. SFX_GetTagInf, SFX_SetTagInf, SFX_SetColAdj, SFX_SetOutBufSize and
- * SFX_SetCompoMode are named as in the RE4 GameCube map, where the functions have the same sizes;
- * the names of sfxcnv_CropFrm and the three getters are inferred. */
+/* sfx_set.c. SFX_GetTagInf, SFX_SetTagInf, SFX_SetColAdj, SFX_SetOutBufSize and SFX_SetCompoMode
+ * are named as in the RE4 GameCube map, where the functions have the same sizes, SFX_GetSplitField
+ * and SFX_GetProgOut as in an unstripped PS2 binary of Sonic Heroes (see sfx_set.c); the names of
+ * sfxcnv_CropFrm and SFX_GetBottomUp are inferred. */
 void sfxcnv_CropFrm(SFX_SRCFRM *frm, Sint32 x, Sint32 y);
 Sint32 SFX_GetBottomUp(SFX_OBJ *sfx);
-Sint32 SFX_GetField0x5C(SFX_OBJ *sfx);
-Sint32 SFX_GetDivMode(SFX_OBJ *sfx);
+Sint32 SFX_GetProgOut(SFX_OBJ *sfx);
+Sint32 SFX_GetSplitField(SFX_OBJ *sfx);
 void SFX_GetTagInf(SFX_OBJ *sfx, Uint8 **tag_ptr, Sint32 *tag_len);
 void SFX_SetTagInf(SFX_OBJ *sfx, Uint8 *tag_ptr, Sint32 tag_len);
 void SFX_SetColAdj(SFX_OBJ *sfx, Sint32 coladj);
@@ -242,7 +246,7 @@ void SFX_SetCnvFn(SFX_OBJ *sfx, SFX_CNVFN fn);
 Sint32 SFXINF_GetStmInf(SFX_SRCFRM *frm, const Char8 *tag);
 
 /* sfx_sud.c */
-void SFXSUD_Finish(void); /* name inferred: the counterpart of SFXSUD_Init */
+void SFXSUD_Finish(void);
 void SFXSUD_Init(void);
 
 /* frmno of the table builders below: the same argument for all four, which the caller passes from
@@ -256,7 +260,7 @@ void SFXA_MakeAlp3110Tbl(SFXA_OBJ *sfxa, Sint32 frmno, void *tbl);
 void SFXA_MakeAlpLumiTbl(SFXA_OBJ *sfxa, Sint32 frmno, void *tbl);
 void SFXA_Destroy(SFXA_OBJ *sfxa);
 SFXA_OBJ *SFXA_Create(void);
-void SFXA_Finish(void); /* name inferred: the counterpart of SFXA_Init */
+void SFXA_Finish(void);
 void SFXA_Init(void);
 
 /* sfx_zmv.c */
@@ -264,7 +268,7 @@ void SFXZ_SetTagInf(SFXZ_OBJ *sfxz, Uint8 *tag_ptr, Sint32 tag_len);
 void SFXZ_MakeCnvZTbl(SFXZ_OBJ *sfxz, Sint32 frmno, void *tbl);
 void SFXZ_Destroy(SFXZ_OBJ *sfxz);
 SFXZ_OBJ *SFXZ_Create(void);
-void SFXZ_Finish(void); /* name inferred: the counterpart of SFXZ_Init */
+void SFXZ_Finish(void);
 void SFXZ_Init(void);
 
 #ifdef __cplusplus
