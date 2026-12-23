@@ -18,35 +18,34 @@ using namespace SonicteamUSA::System::Camera;
 static void fn_8026F878(CameraRequest *request);
 static void fn_8026F8DC(CameraMode *mode);
 
-boost::shared_ptr<CameraMode> CameraManagerUnit::fn_802709D8() {
+boost::shared_ptr<CameraMode> CameraManagerUnit::GetMode() {
     boost::shared_ptr<CameraMode> mode;
-    if (fn_80270920()) {
+    if (HasRequest()) {
         mode = m_requests.front().lock()->m_mode;
     }
     return mode;
 }
 
-boost::shared_ptr<CameraRequest> CameraManagerUnit::fn_80270950() {
+boost::shared_ptr<CameraRequest> CameraManagerUnit::GetRequest() {
     boost::shared_ptr<CameraRequest> request;
-    if (fn_80270920()) {
+    if (HasRequest()) {
         request = m_requests.front().lock();
     }
     return request;
 }
 
-bool CameraManagerUnit::fn_80270920() {
+bool CameraManagerUnit::HasRequest() {
     return !m_requests.empty();
 }
 
 /* Updates the unit by dt (behaviour from its body). While tasks are paused (lbl_805EE1DC), a
- * current request whose id (field_0x8) is in 0..0x400 stops the update. Otherwise the current
- * request's mode is updated, then every other live request flagged 2; the unit's points become the
- * adjuster's result (or the mode's points without an adjuster), shaken while a shake is active,
- * and the two matrices are rebuilt from them. Without a live current request only the record at
- * 0xF8 is refreshed. The listed requests and their modes, and the target information, must be
- * live. */
-void CameraManagerUnit::fn_80270618(float dt) {
-    if (!fn_80270920()) {
+ * current request whose field_0x8 is from 0 to 0x400 stops the update. Otherwise the current
+ * request's mode is updated, then every other live request flagged 2; the unit's view becomes the
+ * adjuster's result (or the mode's view without an adjuster), shaken while a shake is active, and
+ * the two matrices are rebuilt from it. When the current request has expired only the record at
+ * 0xF8 is refreshed. The current request's mode and the target information must be live. */
+void CameraManagerUnit::Update(float dt) {
+    if (!HasRequest()) {
         return;
     }
 
@@ -75,38 +74,38 @@ void CameraManagerUnit::fn_80270618(float dt) {
         }
 
         if (m_shake) {
-            m_shake->fn_8000EFC0(&points, dt);
-            if (m_shake->fn_8000EF58()) {
-                fn_8000D578(&m_shake);
+            m_shake->Apply(&points, dt);
+            if (m_shake->IsFinished()) {
+                CameraShake::Destroy(m_shake);
             }
         }
 
-        field_0x8 = points;
+        m_view = points;
         if (field_0xD0 == 0) {
             field_0x9C = points;
         }
-        field_0x6C = field_0x8.GetMatrix();
-        field_0x3C = field_0x8.GetViewMatrix();
+        m_matrix = m_view.GetMatrix();
+        m_viewMatrix = m_view.GetViewMatrix();
     }
 
-    field_0xF8.field_0x34 = field_0x8.m_start - field_0xF8.field_0x0.m_start;
+    field_0xF8.field_0x34 = m_view.m_start - field_0xF8.field_0x0.m_start;
     if (fn_8000A950(dt)) {
         field_0xF8.field_0x34 = lbl_805E07A0;
     } else {
-        field_0xF8.field_0x34 = field_0x8.m_start - field_0xF8.field_0x0.m_start;
+        field_0xF8.field_0x34 = m_view.m_start - field_0xF8.field_0x0.m_start;
         field_0xF8.field_0x34 = field_0xF8.field_0x34 * (1.0f / dt);
     }
-    field_0xF8.field_0x40 = field_0xF4->field_0x0;
-    field_0xF8.field_0x0 = field_0x8;
+    field_0xF8.field_0x40 = m_targetInfo->field_0x0;
+    field_0xF8.field_0x0 = m_view;
 }
 
-void CameraManagerUnit::fn_802704F4(boost::shared_ptr<CameraMode> mode) {
+void CameraManagerUnit::AddMode(boost::shared_ptr<CameraMode> mode) {
     m_modes.push_back(boost::weak_ptr<CameraMode>(mode));
 }
 
 /* Removes the first expired mode from the unit's modes (called by the modes' deleter, so the mode
  * being deleted is the expired one; behaviour from its body). */
-void CameraManagerUnit::fn_8027041C() {
+void CameraManagerUnit::RemoveExpiredMode() {
     for (std::list<boost::weak_ptr<CameraMode> >::iterator it = m_modes.begin();
          it != m_modes.end(); it++) {
         if (it->expired()) {
@@ -118,10 +117,10 @@ void CameraManagerUnit::fn_8027041C() {
 
 /* Inserts request before the first request for which fn_8000EC28 holds. A request that becomes the
  * first one ends the previous first request (unless that one is flagged 2), is started and has its
- * adjuster set to the unit's points; any other request flagged 2 is started as well (behaviour
+ * adjuster set to the unit's view; any other request flagged 2 is started as well (behaviour
  * from its body; the meaning of the flag is inferred). request must be live and hold a live mode,
  * and every listed request must still be live. */
-void CameraManagerUnit::fn_802701A4(boost::shared_ptr<CameraRequest> request) {
+void CameraManagerUnit::AddRequest(boost::shared_ptr<CameraRequest> request) {
     std::list<boost::weak_ptr<CameraRequest> >::iterator it;
     for (it = m_requests.begin(); it != m_requests.end(); it++) {
         if (fn_8000EC28(request.get(), it->lock().get())) {
@@ -138,7 +137,7 @@ void CameraManagerUnit::fn_802701A4(boost::shared_ptr<CameraRequest> request) {
         }
         request->m_mode->fn_8000E8D8(request.get());
         if (request->m_adjust != NULL) {
-            request->m_adjust->fn_8000AF74(&field_0x8, request->m_mode.get());
+            request->m_adjust->fn_8000AF74(&m_view, request->m_mode.get());
         }
     } else if (request->field_0x14 & 2) {
         request->m_mode->fn_8000E8D8(request.get());
@@ -148,10 +147,10 @@ void CameraManagerUnit::fn_802701A4(boost::shared_ptr<CameraRequest> request) {
 
 /* Removes request, whose last shared pointer is being released, from the unit's requests. When it
  * was the first (current) request, the mode is told it ended and the next request, if any, is
- * started and adjusted to the unit's points; any other started request (flag 2) also tells its
+ * started and adjusted to the unit's view; any other started request (flag 2) also tells its
  * mode (behaviour from its body; the meaning of the flag is inferred). request must be live and
  * hold a live mode. */
-void CameraManagerUnit::fn_8026FEC8(CameraRequest *request) {
+void CameraManagerUnit::RemoveRequest(CameraRequest *request) {
     std::list<boost::weak_ptr<CameraRequest> >::iterator it;
     for (it = m_requests.begin(); it != m_requests.end(); it++) {
         if (it->expired()) {
@@ -169,7 +168,7 @@ void CameraManagerUnit::fn_8026FEC8(CameraRequest *request) {
                 nextRequest->m_mode->fn_8000E8D8(nextRequest.get());
             }
             if (nextRequest->m_adjust != NULL) {
-                nextRequest->m_adjust->fn_8000AF74(&field_0x8, nextRequest->m_mode.get());
+                nextRequest->m_adjust->fn_8000AF74(&m_view, nextRequest->m_mode.get());
             }
         }
     } else if (it != m_requests.end() && (request->field_0x14 & 2)) {
@@ -179,43 +178,40 @@ void CameraManagerUnit::fn_8026FEC8(CameraRequest *request) {
 }
 
 CameraManagerUnit::CameraManagerUnit(int index)
-    : field_0x0(0), field_0x4(index), field_0x3C(lbl_805E0720), field_0x6C(lbl_805E0720),
-      field_0xD0(0), field_0xF4(NULL) {
+    : m_enabled(false), m_index(index), m_viewMatrix(lbl_805E0720), m_matrix(lbl_805E0720),
+      field_0xD0(0), m_targetInfo(NULL) {
     m_modes.clear();
     m_requests.clear();
-    field_0xF4 = UnkManager_80009548::Instance()->field_0x0->UnkSlot0();
+    m_targetInfo = UnkManager_80009548::Instance()->m_factory->UnkSlot0();
 }
 
 CameraManagerUnit::~CameraManagerUnit() {
-    if (field_0xF4 != NULL) {
-        delete field_0xF4;
-        field_0xF4 = NULL;
+    if (m_targetInfo != NULL) {
+        delete m_targetInfo;
+        m_targetInfo = NULL;
     }
 }
 
-/* Deletes a mode whose last shared pointer was released, after telling the camera manager unit of
- * its entry index (behaviour from its body). mode must be live (its 0xA0 word is read before the
- * delete) and its unit must exist. */
+/* Deletes a mode whose last shared pointer was released, after telling its camera unit (behaviour
+ * from its body). mode must be live (its 0xA0 word is read before the delete) and its unit must
+ * exist. */
 static void fn_8026F8DC(CameraMode *mode) {
-    UnkManager_80009548 *manager = UnkManager_80009548::Instance();
-    fn_8000D0F0(manager, mode->field_0xA0)->fn_8027041C();
+    UnkManager_80009548::Instance()->GetUnit(mode->field_0xA0)->RemoveExpiredMode();
     delete mode;
 }
 
-/* Deletes a request whose last shared pointer was released, after removing it from the camera
- * manager unit of its mode (behaviour from its body). request and its mode must be live. */
+/* Deletes a request whose last shared pointer was released, after removing it from the camera unit
+ * of its mode (behaviour from its body). request and its mode must be live. */
 static void fn_8026F878(CameraRequest *request) {
-    UnkManager_80009548 *manager = UnkManager_80009548::Instance();
-    fn_8000D0F0(manager, request->m_mode->field_0xA0)->fn_8026FEC8(request);
+    UnkManager_80009548::Instance()->GetUnit(request->m_mode->field_0xA0)->RemoveRequest(request);
     delete request;
 }
 
 boost::shared_ptr<CameraMode> fn_8026F6A4(int arg0, const UnkCameraModeParams_8000EBB0 *params,
                                           int arg2) {
-    UnkManager_80009548 *manager = UnkManager_80009548::Instance();
-    boost::shared_ptr<CameraMode> mode(manager->field_0x0->fn_8000BB00(arg0, params, arg2),
-                                       fn_8026F8DC);
-    fn_8000D0F0(UnkManager_80009548::Instance(), arg2)->fn_802704F4(mode);
+    boost::shared_ptr<CameraMode> mode(
+        UnkManager_80009548::Instance()->m_factory->fn_8000BB00(arg0, params, arg2), fn_8026F8DC);
+    UnkManager_80009548::Instance()->GetUnit(arg2)->AddMode(mode);
     return mode;
 }
 
@@ -227,8 +223,7 @@ boost::shared_ptr<CameraRequest> fn_8026F464(boost::shared_ptr<CameraMode> mode,
                                              const UnkCameraParams_8000B31C *arg3, int arg4) {
     boost::shared_ptr<CameraRequest> request(new CameraRequest(mode, arg1, arg2, arg3, arg4),
                                              fn_8026F878);
-    UnkManager_80009548 *manager = UnkManager_80009548::Instance();
-    fn_8000D0F0(manager, mode->field_0xA0)->fn_802701A4(request);
+    UnkManager_80009548::Instance()->GetUnit(mode->field_0xA0)->AddRequest(request);
     return request;
 }
 

@@ -27,16 +27,16 @@ CameraModeFixEye2::CameraModeFixEye2(const UnkCameraModeParams_8000EBB0 *params,
 
 CameraModeFixEye2::~CameraModeFixEye2() {}
 
-/* Sets the start point to the point of the segment closest to the vector at 0x0 of the object
- * that fn_801C0B98 returns for the index at 0xA0, and the end point to that vector; sets the up
- * direction to that object's vector at 0x30 and stores the point's fraction along the segment,
+/* Sets the start point to the point of the segment closest to the vector at 0x0 of the target
+ * information of the unit with the index at 0xA0, and the end point to that vector; sets the up
+ * direction to the information's vector at 0x30 and stores the point's fraction along the segment,
  * clamped to [0, 1]. When the segment's squared length is below 0.0001, fn_8040FC78 sets the
  * fraction to 1 (USA 0x8040FCEC-0x8040FCF4) and returns the first end plus the whole segment, so
  * the start point is the second end (the one the constructor takes from the parameter block's
  * vector at 0x34) up to rounding, even when the first end is closer. */
 void CameraModeFixEye2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
-    PJSCamera::PJSCameraTargetInfo *target =
-        fn_801C0B98(UnkManager_80009548::Instance(), field_0xA0);
+    const SonicteamUSA::System::Camera::CameraTargetInfo *target =
+        UnkManager_80009548::Instance()->GetTargetInfo(field_0xA0);
     Line segment(field_0xAC->field_0x0, field_0xAC->field_0xC);
     float fraction;
     Vector3 start;

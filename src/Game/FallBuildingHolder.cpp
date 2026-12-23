@@ -65,7 +65,8 @@ struct FallBuildingConfig {
     /* Played when the fall motion ends while flag 1 is set (only state 1 sets it, for a building
      * that had fallen already), or -1. */
     /* 0x20 */ s32 endSound;
-    /* 0x24 */ float field_0x24; /* the three floats passed to fn_8000D664 when the fall starts */
+    /* The duration, amplitude and frequency of the camera shake that starts with the fall. */
+    /* 0x24 */ float field_0x24;
     /* 0x28 */ float field_0x28;
     /* 0x2C */ float field_0x2C;
     /* 0x30 */ s32 effectPart; /* the model entry whose name is the effect file, or -1 */
@@ -286,8 +287,8 @@ void FallBuilding::Update(float dt) {
                 fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_config->fallSound,
                             &m_charInfo->m_position, 0, 1);
             }
-            fn_8000D664(UnkManager_80009548::Instance(), 0, m_config->field_0x24,
-                        m_config->field_0x28, m_config->field_0x2C);
+            UnkManager_80009548::Instance()->StartShake(m_config->field_0x24, m_config->field_0x28,
+                                                        m_config->field_0x2C, 0);
 
             m_state = 2;
             m_data->m_fallen = 1;

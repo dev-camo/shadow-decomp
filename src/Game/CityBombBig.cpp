@@ -150,7 +150,7 @@ void CityBombBig::UpdateBody(float dt) {
             }
 
             fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
-            fn_8000D664(UnkManager_80009548::Instance(), 0, 2.2f, 3.0f, 15.0f);
+            UnkManager_80009548::Instance()->StartShake(2.2f, 3.0f, 15.0f, 0);
             m_object2.reset();
             fn_800C9B04(m_owner);
             Finish();

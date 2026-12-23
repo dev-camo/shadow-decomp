@@ -12,33 +12,21 @@
 
 extern "C" {
 
-Matrix34 *fn_8000F808(UnkManager_80009548 *manager, int index) {
-    SonicteamUSA::System::Camera::CameraManagerUnit *entry = fn_8000D0F0(manager, index).get();
-
-    return &entry->field_0x3C;
-}
-
-Vector2 *fn_8000F7BC(UnkManager_80009548 *manager, int index) {
-    Vector2 *viewAngles = &fn_8000D0F0(manager, index).get()->field_0x8.m_viewAngles;
-
-    return viewAngles;
-}
-
 Vector3 fn_8000F654(const Vector3 &position, int index) {
     UnkManager_80009548 *manager = UnkManager_80009548::Instance();
     UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
-    Matrix34 *matrix = fn_8000F808(manager, index);
-    Vector2 *viewAngles = fn_8000F7BC(manager, index);
+    const Matrix34 &matrix = manager->GetViewMatrix(index);
+    const Vector2 &viewAngles = manager->GetViewAngles(index);
     int screen = fn_80271D8C(singleton, index);
 
     Vector2 screenScale;
     fn_80272DB0(&screenScale, screen);
 
-    Vector3 projected = *matrix * position;
+    Vector3 projected = matrix * position;
 
     Vector2 normalized;
-    normalized.x = projected.x / -(projected.z * std::tan(0.5f * viewAngles->x)) / screenScale.x;
-    normalized.y = projected.y / (projected.z * std::tan(0.5f * viewAngles->y)) / screenScale.y;
+    normalized.x = projected.x / -(projected.z * std::tan(0.5f * viewAngles.x)) / screenScale.x;
+    normalized.y = projected.y / (projected.z * std::tan(0.5f * viewAngles.y)) / screenScale.y;
 
     UnkPoint_80272EDC<int> point = fn_8000F4A0(normalized, screen);
     projected.x = point.x;

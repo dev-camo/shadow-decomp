@@ -41,16 +41,12 @@ void fn_80094070(void) {}
 Vector3 fn_80093FC0(const boost::shared_ptr<Player::PlayerBase> &player) {
     if (player->field_0x54 != -1) {
         UnkManager_80009548 *mgr = UnkManager_80009548::Instance();
-        Vector3 dir = fn_80093F74(mgr, player->field_0x54);
+        Vector3 dir = mgr->GetDirection(player->field_0x54);
         dir.Normalize();
         Vector3 right = Cross(player->field_0x1C8, dir);
         return Cross(right, player->field_0x1C8).Normalized();
     }
     return fn_800796DC(player.get());
-}
-
-Vector3 fn_80093F74(UnkManager_80009548 *manager, int index) {
-    return fn_8000D0F0(manager, index)->field_0x9C.GetDirection();
 }
 
 Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &vector) {
@@ -62,7 +58,7 @@ Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player, const V
     if (player->field_0x5C == 2) {
         camIdx = 0;
     }
-    Vector3 dir = fn_80093F74(mgr, camIdx);
+    Vector3 dir = mgr->GetDirection(camIdx);
     dir.Normalize();
     if (fn_8000A950(dir.LengthSquared())) {
         dir = Vector3(0.0f, 0.0f, -1.0f);

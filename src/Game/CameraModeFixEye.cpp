@@ -19,16 +19,11 @@ CameraModeFixEye::CameraModeFixEye(const UnkCameraModeParams_8000EBB0 *params, i
 
 CameraModeFixEye::~CameraModeFixEye() {}
 
-PJSCamera::PJSCameraTargetInfo *fn_801C0B98(UnkManager_80009548 *manager, int index) {
-    /* The PJS camera factory creates the units' target information as PJSCameraTargetInfo. */
-    return static_cast<PJSCamera::PJSCameraTargetInfo *>(fn_8000D0F0(manager, index)->field_0xF4);
-}
-
-/* Sets the end point to the vector at 0x0 of the object that fn_801C0B98 returns for the index at
- * 0xA0, and the up direction to that object's vector at 0x30. */
+/* Sets the end point to the vector at 0x0 of the target information of the unit with the index at
+ * 0xA0, and the up direction to its vector at 0x30. */
 void CameraModeFixEye::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
-    PJSCamera::PJSCameraTargetInfo *target =
-        fn_801C0B98(UnkManager_80009548::Instance(), field_0xA0);
+    const SonicteamUSA::System::Camera::CameraTargetInfo *target =
+        UnkManager_80009548::Instance()->GetTargetInfo(field_0xA0);
 
     m_points.SetEnd(target->field_0x0);
     m_points.SetUp(target->field_0x30);

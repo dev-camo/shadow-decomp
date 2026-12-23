@@ -118,7 +118,7 @@ void PowerDeviceCage::UpdateBody(float dt) {
             ExitState(m_state);
             m_state = 1;
             EnterState(m_state);
-            fn_8000D664(UnkManager_80009548::Instance(), 0, 4.0f, 1.0f, 20.0f);
+            UnkManager_80009548::Instance()->StartShake(4.0f, 1.0f, 20.0f, 0);
             /* As in the constructor, no dynamic_cast. */
             static_cast<PowerDeviceCageSetState *>(m_owner->m_adapterState)->m_triggered = true;
             fn_800C985C(m_owner);

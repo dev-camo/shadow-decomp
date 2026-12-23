@@ -1322,8 +1322,9 @@ EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int
         effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
     }
 
-    fn_8000D664(UnkManager_80009548::Instance(), 0, m_eggMecaParam->m_params.field_0x70,
-                m_eggMecaParam->m_params.field_0x74, m_eggMecaParam->m_params.field_0x78);
+    UnkManager_80009548::Instance()->StartShake(m_eggMecaParam->m_params.field_0x70,
+                                                m_eggMecaParam->m_params.field_0x74,
+                                                m_eggMecaParam->m_params.field_0x78, 0);
     m_probe = WorldSingleton::Instance()->fn_800C7EA8(position, m_eggMecaParam->m_params.field_0x5C,
                                                       0x40000, 6, 0, lbl_805EE698, lbl_805E07A0);
     m_probe->SetField0x2C(1);

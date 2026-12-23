@@ -1,12 +1,11 @@
 /* BDHologram::BDHologram (class name from RTTI): a gadget, in the namespace BDHologram, that shows
- * the BDHOLOGRAM.BIN model at the owner's position. While the point that fn_80010244 returns is
- * farther from the gadget than the parameter "distance" (compared on the ground plane), it
- * requests a sound at the gadget each frame (fn_801D53C4 reuses the sound it finds for this
- * gadget, if any); once the point is within that distance, it drops its target object (m_target),
- * plays the voice that the parameter "voice id" selects and another sound, and goes quiet
- * (behaviour inferred). File name inferred from the class. Method names marked "(name inferred)"
- * are not original. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+ * the BDHOLOGRAM.BIN model at the owner's position. While the camera is farther from the gadget
+ * than the parameter "distance" (compared on the ground plane), it requests a sound at the gadget
+ * each frame (fn_801D53C4 reuses the sound it finds for this gadget, if any); once the camera is
+ * within that distance, it drops its target object (m_target), plays the voice that the parameter
+ * "voice id" selects and another sound, and goes quiet (behaviour inferred). File name inferred
+ * from the class. Method names marked "(name inferred)" are not original. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
@@ -28,7 +27,7 @@ static const char *s_modelFile = "BDHOLOGRAM.BIN";
 struct BDHologramParams {
     BDHologramParams(float distance_, s32 voiceId_) : distance(distance_), voiceId(voiceId_) {}
 
-    /* 0x0 */ float distance; /* how close the point must come to trigger the gadget */
+    /* 0x0 */ float distance; /* how close the camera must come to trigger the gadget */
     /* 0x4 */ s32 voiceId;
 };
 CHECK_SIZEOF(BDHologramParams, 0x8);
@@ -97,7 +96,7 @@ void BDHologram::UpdateBody(float dt) {
         m_target->fn_8016761C(dt);
     }
 
-    /* States: 0 after construction or a reset, 1 while waiting for the point to come within the
+    /* States: 0 after construction or a reset, 1 while waiting for the camera to come within the
      * distance, 2 once triggered (inferred). */
     switch (m_state) {
     case 0:
@@ -106,8 +105,8 @@ void BDHologram::UpdateBody(float dt) {
     case 1: {
         float triggerDistanceSquared = m_params.distance * m_params.distance;
 
-        Vector3 *pointPosition = fn_80010244(UnkManager_80009548::Instance(), 0);
-        Vector3 point = *pointPosition;
+        const Vector3 &camera = UnkManager_80009548::Instance()->GetStart(0);
+        Vector3 point = camera;
         Vector3 self = m_charInfo->m_position;
         self.y = 0.0f;
         point.y = 0.0f;

@@ -2,7 +2,6 @@
  * file's words and pointers once loaded, reading its camera motions and lights at a time, and
  * converting their keys. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-#include "Game/UnkManager_80009548.h"
 #include "Game/CameraModeUser.h"
 #include "Game/CameraByteSwap.h"
 #include <cstring>
@@ -376,12 +375,4 @@ extern "C" bool fn_80010290(UnkCameraFileHeader_80010290 *file) {
     memcpy(file->magic, "RSIF", sizeof(file->magic));
 #endif
     return true;
-}
-
-Vector3 *fn_80010244(UnkManager_80009548 *manager, int index) {
-    return &fn_8000D0F0(manager, index).get()->field_0x8.m_start;
-}
-
-Vector3 *fn_800101F8(UnkManager_80009548 *manager, int index) {
-    return &fn_8000D0F0(manager, index).get()->field_0x8.m_end;
 }

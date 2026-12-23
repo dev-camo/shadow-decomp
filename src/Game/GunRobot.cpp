@@ -294,7 +294,8 @@ bool GunRobot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     }
     switch (event->field_0x0) {
     case 14:
-        fn_8000D8EC(UnkManager_80009548::Instance(), 0.5f, 0, 0);
+        UnkManager_80009548::Instance()->StartShake(
+            0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
         fn_8034DE08(8, fn_8017C690(this), -2);
         fn_8019AA40(this, 0x601C, true);
         return true;

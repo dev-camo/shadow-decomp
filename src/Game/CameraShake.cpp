@@ -13,7 +13,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 
-/* The amplitude and frequency of each shake type (names inferred from fn_8000EFC0). */
+/* The amplitude and frequency of each CameraShakeType. */
 static const float s_typeParams[3][2] = {
     {0.6f, 7.0f},
     {1.5f, 7.0f},
@@ -22,12 +22,12 @@ static const float s_typeParams[3][2] = {
 
 CameraShake::CameraShake(float duration, float amplitude, float frequency)
     : m_duration(duration), m_amplitude(amplitude), m_frequency(frequency), m_time(0.0f),
-      m_stepMode(0), m_quarter(0) {}
+      m_stepMode(STEP_SMOOTH), m_quarter(FIRST_QUARTER) {}
 
 CameraShake::~CameraShake() {}
 
-void CameraShake::fn_8000EFC0(UnkCameraModePoints_8000AA70 *points, float dt) {
-    if (fn_8000EF58()) {
+void CameraShake::Apply(UnkCameraModePoints_8000AA70 *view, float dt) {
+    if (IsFinished()) {
         return;
     }
 
@@ -35,39 +35,39 @@ void CameraShake::fn_8000EFC0(UnkCameraModePoints_8000AA70 *points, float dt) {
     float quarterPeriod = 0.25f * (1.0f / m_frequency);
     float halfPeriod = 0.5f * (1.0f / m_frequency);
     if (dt > halfPeriod) {
-        m_stepMode = 2;
+        m_stepMode = STEP_EXTREMES;
     } else if (dt > quarterPeriod) {
-        m_stepMode = 1;
+        m_stepMode = STEP_QUARTERS;
     } else {
-        m_stepMode = 0;
+        m_stepMode = STEP_SMOOTH;
     }
 
-    const Vector3 &up = points->m_up;
+    const Vector3 &up = view->m_up;
     Vector3 offset(lbl_805E07A0);
     switch (m_stepMode) {
-    case 2:
+    case STEP_EXTREMES:
         /* More than half a period per frame: alternate between the two extremes. */
-        if (m_quarter == 1) {
-            m_quarter = 3;
+        if (m_quarter == SECOND_QUARTER) {
+            m_quarter = FOURTH_QUARTER;
             offset = up * m_amplitude * -1.0f;
         } else {
-            m_quarter = 1;
+            m_quarter = SECOND_QUARTER;
             offset = up * m_amplitude;
         }
         break;
-    case 1:
+    case STEP_QUARTERS:
         /* More than a quarter of a period per frame: step through the quarters. */
-        m_quarter++;
-        if (m_quarter >= 4) {
-            m_quarter = 0;
+        m_quarter = static_cast<Quarter>(m_quarter + 1);
+        if (m_quarter >= QUARTER_COUNT) {
+            m_quarter = FIRST_QUARTER;
         }
-        if (m_quarter == 1) {
+        if (m_quarter == SECOND_QUARTER) {
             offset = up * m_amplitude;
-        } else if (m_quarter == 3) {
+        } else if (m_quarter == FOURTH_QUARTER) {
             offset = up * m_amplitude * -1.0f;
         }
         break;
-    case 0: {
+    case STEP_SMOOTH: {
         /* Position within the current period, 0 to 1. */
         float wholeTime = floor(m_time);
         float timeFraction = m_time - wholeTime;
@@ -78,23 +78,23 @@ void CameraShake::fn_8000EFC0(UnkCameraModePoints_8000AA70 *points, float dt) {
 
         /* A triangle wave: 0 to 1 to 0 to -1 to 0 over the period. */
         if (phase < 0.25f) {
-            m_quarter = 0;
+            m_quarter = FIRST_QUARTER;
             phase *= 4.0f;
         } else if (phase < 0.5f) {
             phase -= 0.25f;
-            m_quarter = 1;
+            m_quarter = SECOND_QUARTER;
             phase *= 4.0f;
             phase = 1.0f - phase;
         } else if (phase < 0.75f) {
             phase -= 0.5f;
-            m_quarter = 2;
+            m_quarter = THIRD_QUARTER;
             phase *= 4.0f;
             phase = -phase;
         } else {
             /* Original form: a double literal, unlike the float ones above (the subtraction is
              * done in double and rounded back). */
             phase -= 0.75;
-            m_quarter = 3;
+            m_quarter = FOURTH_QUARTER;
             phase *= 4.0f;
             phase = -(1.0f - phase);
         }
@@ -102,10 +102,10 @@ void CameraShake::fn_8000EFC0(UnkCameraModePoints_8000AA70 *points, float dt) {
         break;
     }
     }
-    points->Move(offset);
+    view->Move(offset);
 }
 
-bool CameraShake::fn_8000EF58() {
+bool CameraShake::IsFinished() {
     if (fn_8000A950(m_frequency)) {
         return true;
     }
@@ -115,7 +115,7 @@ bool CameraShake::fn_8000EF58() {
     return m_time > m_duration;
 }
 
-boost::shared_ptr<CameraShake> CameraShake::fn_8000EDD0(float duration, int type) {
+boost::shared_ptr<CameraShake> CameraShake::Create(float duration, CameraShakeType type) {
     return boost::shared_ptr<CameraShake>(
         new CameraShake(duration, s_typeParams[type][0], s_typeParams[type][1]));
 }

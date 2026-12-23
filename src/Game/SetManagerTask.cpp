@@ -101,12 +101,12 @@ void fn_800CB594(UnkOwnerManager_800C9B84 *manager, float dt) {
     if (manager->field_0x4 != 0 && manager->field_0x0 != 0 && fn_80177CF8() &&
         UnkResourceManager_800122D4::Instance()->m_loadingCount == 0) {
         if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
-            Vector3 *position0 = fn_80010244(UnkManager_80009548::Instance(), 0);
-            Vector3 *position1 = fn_80010244(UnkManager_80009548::Instance(), 1);
-            fn_800CA644(manager->field_0x0, position0, position1);
+            const Vector3 &position0 = UnkManager_80009548::Instance()->GetStart(0);
+            const Vector3 &position1 = UnkManager_80009548::Instance()->GetStart(1);
+            fn_800CA644(manager->field_0x0, &position0, &position1);
         } else {
-            Vector3 *position = fn_80010244(UnkManager_80009548::Instance(), 0);
-            fn_800CA820(manager->field_0x0, position);
+            const Vector3 &position = UnkManager_80009548::Instance()->GetStart(0);
+            fn_800CA820(manager->field_0x0, &position);
         }
     }
 }

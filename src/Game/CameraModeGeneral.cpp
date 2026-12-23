@@ -186,7 +186,8 @@ UnkGeneralState_801C4594::UnkGeneralState_801C4594(const UnkCameraModeParams_800
       field_0x114(0.0f), field_0x118(s_unk805EF898), field_0x120(s_unk805EF898),
       field_0x128(lbl_805F1358), field_0x130(0.0f), field_0x134(0.0f), field_0x138(lbl_805F1358),
       field_0x140(lbl_805E07A0), field_0x14C(0.0f) {
-    field_0x18 = fn_801C0B98(UnkManager_80009548::Instance(), field_0x14);
+    field_0x18 = static_cast<PJSCameraTargetInfo *>(
+        UnkManager_80009548::Instance()->GetTargetInfo(field_0x14));
 }
 
 void UnkGeneralState_801C4594::fn_801C4344(SonicteamUSA::System::Camera::CameraRequest *entry) {
@@ -201,10 +202,10 @@ void UnkGeneralState_801C4594::fn_801C4344(SonicteamUSA::System::Camera::CameraR
     fn_801C40EC();
     field_0xE0.Set(0);
     if (!(entry->field_0x14 & 1) || !fn_801C33CC()) {
-        const UnkCameraModePoints_8000AA70 *view =
-            fn_80009370(UnkManager_80009548::Instance(), field_0x14);
+        const UnkCameraModePoints_8000AA70 &view =
+            UnkManager_80009548::Instance()->GetView(field_0x14);
 
-        field_0x74.SetPoints(view->m_start, view->m_end);
+        field_0x74.SetPoints(view.m_start, view.m_end);
         fn_801C4B18(&field_0xF4, &field_0xF8, &field_0x74.m_start, &field_0xE8,
                     &field_0x18->field_0x30);
         if (field_0xF4 < *field_0x4) {
@@ -220,8 +221,8 @@ void UnkGeneralState_801C4594::fn_801C4344(SonicteamUSA::System::Camera::CameraR
             fn_801C3534(direction, field_0xE8, s_unk805EF8B0);
         } else if (field_0xF8 > field_0xFC && field_0xF8 < s_unk805EF8C4 &&
                    field_0x18->field_0xC.Length() < s_unk805EF8E4 &&
-                   fn_801C455C(field_0x74.m_roll, view->m_roll) &&
-                   fn_8000AD08(&field_0x74.m_up, &view->m_up) &&
+                   fn_801C455C(field_0x74.m_roll, view.m_roll) &&
+                   fn_8000AD08(&field_0x74.m_up, &view.m_up) &&
                    fn_801C4758(&field_0x74, &field_0xE8, &field_0x120,
                                fn_80271D8C(UnkSingleton_8000DCC0::Instance(), field_0x14))) {
             entry->fn_8000EC44(0, 0);

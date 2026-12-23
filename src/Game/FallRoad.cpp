@@ -1,7 +1,7 @@
 /* FallRoad (class name from RTTI; the gadget's descriptor is "FALL_LARGE"): a road section that
  * starts the parameter Height above its owner's position, waits until the state of its tag in
  * UnkManager_800CB69C reads 1, starts a motion of its model and, once that motion's work flag 3 is
- * set, falls until it reaches the owner's height. On landing it calls fn_8000D664, plays sound
+ * set, falls until it reaches the owner's height. On landing it shakes the camera, plays sound
  * 0x7155, creates an object of kind 7 with fn_8034DD24 and then bounces about its resting height
  * (behaviour inferred). File name inferred from the class. Method names marked "(name inferred)" in
  * the header are not original. Definitions are in reverse address order (deferred inlining emits
@@ -101,7 +101,7 @@ void FallRoad::UpdateBody(float dt) {
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
             m_target->fn_80167448(-1);
 
-            fn_8000D664(UnkManager_80009548::Instance(), 0, 0.35f, 2.2f, 10.0f);
+            UnkManager_80009548::Instance()->StartShake(0.35f, 2.2f, 10.0f, 0);
             fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7155,
                         &m_charInfo->m_position, 0, 1);
             fn_8034DD24(7, 2.0f, &m_charInfo->m_position, -2);

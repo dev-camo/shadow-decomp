@@ -42,17 +42,11 @@ void PostManageTask::Update(float dt) {
     fn_80297798();
 }
 
-/* Passes info to the target info of the camera manager's entry index (UnkSlot1 copies it).
- * Unchecked contract: the entry exists and its target info at 0xF4 is live. */
-void fn_802979D0(UnkManager_80009548 *manager, int index, const PJSCameraTargetInfo *info) {
-    fn_8000D0F0(manager, index)->field_0xF4->UnkSlot1(info);
-}
-
 /* For players 0 and 1 that are live, fills a camera target info from the player, or from the
- * vehicle the player drives (position and the vector at 0x18), and passes it to the camera
- * manager's entry with the index in the player's word at 0x54. The two-component vector at 0x4C
- * comes from fn_8006F8D0's object unless lbl_8057D6A0.field_0xA8.field_0x20 or bit 0x2A of the
- * player's bit set is set.
+ * vehicle the player drives (position and the vector at 0x18), and passes it to the camera unit
+ * with the index in the player's word at 0x54. The two-component vector at 0x4C comes from
+ * fn_8006F8D0's object unless lbl_8057D6A0.field_0xA8.field_0x20 or bit 0x2A of the player's bit
+ * set is set.
  * Unchecked contract: a live character info is a PlayerBase, and a driven vehicle is live. */
 void fn_80297798() {
     UnkManager_80074194 *players = UnkManager_80074194::Instance();
@@ -85,11 +79,13 @@ void fn_80297798() {
                 info.field_0x4C = fn_8006F8D0(player.operator->())->field_0x8;
             }
             /* Matching workaround: the manager is named before the call because the original
-             * loads the player's word at 0x54 after Instance returns; with Instance() written in
-             * the argument list the player pointer is kept in r23 across the call, and the
-             * member-call form gives the same. Revisit if the original call form is found. */
+             * loads the player's word at 0x54 after Instance returns; with the call written
+             * directly on Instance() the player pointer is kept in r23 instead (6 words). The PS2
+             * release (SLUS-21261) reads the word through an inline getter (its copy at 0x399A50),
+             * but with one the function is four bytes too long here. Revisit if the original form
+             * of the call is found. */
             UnkManager_80009548 *cameras = UnkManager_80009548::Instance();
-            fn_802979D0(cameras, player->field_0x54, &info);
+            cameras->SetTargetInfo(player->field_0x54, info);
         }
     }
 }

@@ -5,6 +5,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
 #include "Game/ExternalCameraRequest.h"
+#include "Game/PJSCameraTargetInfo.h"
 #include "Game/SetCameraDataManager.h"
 #include "Game/UnkManager_80009548.h"
 #include "boost/shared_ptr.hpp"

@@ -94,14 +94,14 @@ void CameraModeTestPlayerNoRot::UnkSlot1(SonicteamUSA::System::Camera::CameraReq
 }
 
 /* When the character info that fn_800A8B74 returns for lbl_805EE588 locks to a non-null pointer,
- * copies the points and the roll that fn_80009370 returns for entry 0 of the camera manager into
- * the mode's and keeps the new start point minus the character info's position in field_0xAC. */
+ * copies the points and the roll of camera unit 0's view into the mode's and keeps the new start
+ * point minus the character info's position in field_0xAC. */
 void CameraModeTestPlayerNoRot::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
     boost::shared_ptr<CharInfo> character =
         fn_800A8B74(UnkManager_80074194::Instance(), lbl_805EE588).lock();
 
     if (character) {
-        m_points.SetPoints(*fn_80009370(UnkManager_80009548::Instance(), 0));
+        m_points.SetPoints(UnkManager_80009548::Instance()->GetView(0));
         field_0xAC = m_points.m_start - character->m_position;
     }
 }

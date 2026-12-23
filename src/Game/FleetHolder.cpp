@@ -694,7 +694,7 @@ void EggFleet::fn_800CC814() {
     }
     field_0x48.clear();
 
-    fn_8000D664(UnkManager_80009548::Instance(), 0, 2.0f, 1.0f, 20.0f);
+    UnkManager_80009548::Instance()->StartShake(2.0f, 1.0f, 20.0f, 0);
     fn_8034DE74(7, -2, 2.0f);
     fn_800C9B04(field_0x8);
 

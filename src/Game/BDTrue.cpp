@@ -1,8 +1,8 @@
 /* BDTrue::BDTrue (class name from RTTI): a gadget, in the namespace BDTrue, that shows the
- * BDTRUE.BIN model at the owner's position, turned about the y axis by an angle that it reads
- * every frame from fn_80109B80. File name inferred from the class. Method names marked "(name
- * inferred)" are not original. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+ * BDTRUE.BIN model at the owner's position, turned every frame about the y axis by the y angle of
+ * the camera's view. File name inferred from the class. Method names marked "(name inferred)" are
+ * not original. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
@@ -29,8 +29,8 @@ class BDTrue : public Gadget {
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
     void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);
-    /* Places the model at the character info's translation, turned by the y angle of the vector
-     * that fn_80109B80 returns (name inferred). */
+    /* Places the model at the character info's translation, turned by the y angle of the camera's
+     * view (name inferred). */
     void UpdateModelMatrix();
 
     static const char *s_name;
@@ -107,7 +107,7 @@ void BDTrue::CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner) {
 
 void BDTrue::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        UnkRotation3 angles = fn_80109B80(UnkManager_80009548::Instance(), 0);
+        UnkRotation3 angles = UnkManager_80009548::Instance()->GetAngles(0);
         Matrix34 matrix;
 
         matrix = lbl_805E0720;

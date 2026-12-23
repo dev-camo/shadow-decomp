@@ -2,10 +2,10 @@
  * circuit area that shows ELECBOMB.BIN. When a character comes near, it plays a sound and switches
  * parts of the model; on the next frame it explodes: it passes -1 to its target's fn_80167448,
  * calls fn_8016B224(1, 0) on the mission that fn_800740E4 returns for 0 when it locks to a non-null
- * pointer, releases its object, stores state 2 in the owner's ElecBombData and calls fn_800C985C,
- * fn_8000D664 and fn_8034DE74 (behaviour inferred). File name inferred from the class. Method names
- * marked "(name inferred)" are not original. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first). */
+ * pointer, releases its object, stores state 2 in the owner's ElecBombData, calls fn_800C985C,
+ * shakes the camera and calls fn_8034DE74 (behaviour inferred). File name inferred from the class.
+ * Method names marked "(name inferred)" are not original. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/ElecBomb.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
@@ -108,7 +108,7 @@ void ElecBomb::UpdateBody(float dt) {
 
         data->m_state = 2;
         fn_800C985C(m_owner);
-        fn_8000D664(UnkManager_80009548::Instance(), 0, 0.35f, 2.2f, 10.0f);
+        UnkManager_80009548::Instance()->StartShake(0.35f, 2.2f, 10.0f, 0);
         fn_8034DE74(8, -2, 2.0f);
         break;
     }

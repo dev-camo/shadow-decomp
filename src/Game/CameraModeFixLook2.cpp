@@ -44,21 +44,21 @@ CameraModeFixLook2::~CameraModeFixLook2() {}
 
 /* fn_8040FC78 gives the fraction along the segment from the vector at 0x0 of the mode's copy of
  * the parameter block to the state's field_0x10 of the point closest to the vector at 0x0 of the
- * object that fn_801C0B98 returns for the index at 0xA0 (1 when the segment's squared length is
+ * target information of the unit with the index at 0xA0 (1 when the segment's squared length is
  * below 0.0001). A fraction below 0 becomes 0, otherwise one above 1 becomes 1 (a NaN fraction
  * passes both comparisons and stays NaN). With the fraction, the end point is interpolated from
- * the copy's vector at 0xC to the state's field_0x1C and set with the current start point, the
- * height from field_0x4 to field_0xC and the distance from field_0x0 to field_0x8. The target
- * point is the object's vector at 0x0 plus its vector at 0x30 times the height; the start point
- * is the target point plus the distance times the unit direction from the end point to the target
- * point. When the target point is less than 1e-6 from the end point, Vector3::Normalize sets the
- * direction to the zero vector and the start point is the target point (for a finite distance).
- * Then sets the up direction to the object's vector at 0x30, runs the collision process, when the
- * shared pointer to it is not null, with the target point and the object's vector at 0x0, and
- * stores the fraction in the state's field_0x28. */
+ * the copy's vector at 0xC to the state's field_0x1C, the height from field_0x4 to field_0xC and
+ * the distance from field_0x0 to field_0x8. The target point is the information's vector at 0x0
+ * plus its vector at 0x30 times the height; the start point is the target point plus the distance
+ * times the unit direction from the end point to the target point. When the target point is less
+ * than 1e-6 from the end point, Vector3::Normalize sets the direction to the zero vector and the
+ * start point is the target point (for a finite distance). Then sets the up direction to the
+ * information's vector at 0x30, runs the collision process, when the shared pointer to it is not
+ * null, with the target point and the information's vector at 0x0, and stores the fraction in the
+ * state's field_0x28. */
 void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
-    PJSCamera::PJSCameraTargetInfo *target =
-        fn_801C0B98(UnkManager_80009548::Instance(), field_0xA0);
+    const SonicteamUSA::System::Camera::CameraTargetInfo *target =
+        UnkManager_80009548::Instance()->GetTargetInfo(field_0xA0);
     const Vector3 &segmentStart = fn_8000B398(&m_params);
     const Vector3 &endFrom = fn_8000B37C(&m_params);
     const Vector3 &segmentEnd = field_0xB4->field_0x10;
