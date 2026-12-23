@@ -6,7 +6,6 @@
 #include "Game/TGiRingChallenge.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
-#include "Game/GiCsdHelpers.h"
 #include "Game/TGameInfomation.h"
 #include "Game/TGiNumberDisplay.h"
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -151,13 +150,13 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
 
         scene = m_project->GetScene("Ring1P");
         if (scene.Get() != 0 && (entry = fn_80178B5C(UnkManager_80079808::Instance(), 0)) != 0 &&
-            IsScenePaused(scene.operator->())) {
+            scene->IsPaused()) {
             sprintf(text, "%03d", fn_8016F280(&entry->field_0x28));
             m_numbers[0]->fn_800BC7BC(text, 1, 84.0f, 68.0f);
         }
         scene = m_project->GetScene("Ring2P");
         if (scene.Get() != 0 && (entry = fn_80178B5C(UnkManager_80079808::Instance(), 1)) != 0 &&
-            IsScenePaused(scene.operator->())) {
+            scene->IsPaused()) {
             sprintf(text, "%03d", fn_8016F280(&entry->field_0x28));
             m_numbers[1]->fn_800BC7BC(text, 1, 560.0f, 68.0f);
         }
@@ -170,14 +169,13 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
         m_project->Draw();
 
         scene = m_project->GetScene("Ring");
-        if (scene.Get() != 0 && IsScenePaused(scene.operator->()) &&
-            scene.Get()->GetSpeed() > 0.0f) {
+        if (scene.Get() != 0 && scene->IsPaused() && scene.Get()->GetSpeed() > 0.0f) {
             sprintf(text, "%03d", fn_8016F280(&entry->field_0x28));
             m_numbers[0]->fn_800BC7BC(text, 1, 78.0f, 395.0f);
         }
 
         scene = m_project->GetScene("Zanki");
-        if (scene.Get() != 0 && IsScenePaused(scene.operator->())) {
+        if (scene.Get() != 0 && scene->IsPaused()) {
             if (scene.Get()->GetSpeed() > 0.0f) {
                 sprintf(text, "%d", fn_8016EF84(&entry->field_0x20));
                 m_numbers[1]->fn_800BC7BC(text, 1, 78.0f, 332.0f);

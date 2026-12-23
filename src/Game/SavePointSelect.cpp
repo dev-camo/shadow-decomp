@@ -12,7 +12,6 @@
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
 #include "Game/Gadget.h"
-#include "Game/GiCsdHelpers.h"
 #include "Game/Render.h"
 #include "Game/Singleton.h"
 #include "Game/TCsdSystem.h"
@@ -394,7 +393,7 @@ void SavePointSelectImpl::UpdateClosing(float dt) {
     }
     if (m_box != 0) {
         RCPtr<CScene> scene = m_box->GetScene(s_boxScene);
-        if (IsScenePaused(scene.operator->())) {
+        if (scene->IsPaused()) {
             if (m_flags.Test(2)) {
                 m_flags.Set(0);
             } else if (m_flags.Test(3)) {

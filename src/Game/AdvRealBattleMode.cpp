@@ -17,7 +17,6 @@
 #include "Game/UnkObject_802B585C.h"
 #include "Game/UnkObject_802B7534.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/GiCsdHelpers.h"
 #include "Game/fn_802062FC.h"
 #include "Game/fn_802B7CC0.h"
 #include "Game/fn_802C8308.h"
@@ -293,12 +292,12 @@ bool Phase::phaseImpl::fn_802C2238() {
         m_step = 1;
         break;
     case 1:
-        if (!m_project->GetScene("Kazari").Get()->m_paused) {
+        if (!m_project->GetScene("Kazari").Get()->IsPaused()) {
             break;
         }
         if (!m_selectShown) {
             scene = m_project->GetScene("Cursor1P");
-            if (IsScenePaused(scene.operator->())) {
+            if (scene->IsPaused()) {
                 scene.Get()->SetMotion("Select");
                 scene.Get()->SetFrame(scene.Get()->GetMotionStart("Select"));
                 scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
@@ -370,7 +369,7 @@ bool Phase::phaseImpl::fn_802C2238() {
     case 3:
         if (!m_selectShown) {
             scene = m_project->GetScene("Cursor2P");
-            if (IsScenePaused(scene.operator->())) {
+            if (scene->IsPaused()) {
                 scene.Get()->SetMotion("Select");
                 scene.Get()->SetFrame(scene.Get()->GetMotionStart("Select"));
                 scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
@@ -508,7 +507,7 @@ bool Phase::phaseImpl::fn_802C1BA0() {
     case 1:
         if (!m_selectShown) {
             scene = m_project->GetScene("Arena");
-            if (!IsScenePaused(scene.operator->())) {
+            if (!scene->IsPaused()) {
                 break;
             }
             scene.Get()->SetMotion("Select");

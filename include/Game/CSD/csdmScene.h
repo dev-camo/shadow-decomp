@@ -271,9 +271,17 @@ class CScene : public CResourceBase<Scene>,
     void SetSpeed(f32 speed);
 
     /* The motion plays while the scene is not paused (names inferred from the update, which
-     * advances the frame only then). */
+     * advances the frame only then). IsPaused is inferred as an inline member: where a condition is
+     * just its call on a pointer variable or member, the RCPtr's operator-> stays a call (the copy
+     * at USA 0x801FE710), as GC/2.7 leaves the calls in the object expression of an inline call. It
+     * returns the flag as it is: two callers (0x802C2238 and 0x803508EC) keep it in a register
+     * while they destroy the temporary pointer from GetScene, and a bool result would add a
+     * conversion there. */
     void Resume();
     void Pause();
+    s32 IsPaused() const {
+        return m_paused;
+    }
 
     /* The project the scene belongs to, or null (names inferred). */
     CProject *GetProject() const {
