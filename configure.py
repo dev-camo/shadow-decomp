@@ -1237,10 +1237,7 @@ config.libs = [
             # limit, are found.
             Object(Matching, "rw/fn_804A2C90.c", cflags=[*cflags_game_guarded, "-pragma \"inline_max_size(400)\""]),
             Object(Matching, "rw/fn_804A55CC.c", cflags=cflags_game),
-            # 5 of 6 functions match. fn_804A6A08 21 words, registers only: in the loops over the
-            # textures, the texture coordinate generators and the TEV stages the original gives
-            # the index the higher of two registers and the array cursor the lower one.
-            Object(NonMatching, "rw/fn_804A6128.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_804A6128.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804A6C74.c", cflags=cflags_game),
             # Five of six functions match. fn_804A6F8C is 0x119C bytes instead of 0x1194:
             # two extra register copies in the GQR setup, different table load order and

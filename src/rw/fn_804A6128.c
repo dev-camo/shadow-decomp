@@ -299,6 +299,32 @@ RpMTEffect *fn_804A62E4(RpMTEffect *effect, RwUInt32 numTextures, const RwUInt8 
     return effect;
 }
 
+/* Undoes what an effect set and later rendering does not set itself.
+ * The compiler expanded this function in fn_804A6A08. A debug build of another GameCube game with
+ * this version of the library has it as a function of its own, with this name, parameter and
+ * variables. */
+static inline void _rpGameCubeMTEffectClean(RpMTEffect *effect) {
+    MTEffectGameCube *config = fn_804A60D0(effect);
+    RwInt32 i;
+
+    for (i = 0; i < config->numTexGens; i++) {
+        if (config->texGens[i].flags & rpMTGCNTEXGENSCALEMANUALLY) {
+            GXSetTexCoordScaleManually(i, GX_FALSE, 0, 0);
+        }
+    }
+    if (config->numIndStages != 0) {
+        GXSetNumIndStages(0);
+        for (i = 0; i < config->numIndStages; i++) {
+            GXSetIndTexCoordScale(i, GX_ITS_1, GX_ITS_1);
+        }
+        for (i = 0; i < config->numTevStages; i++) {
+            if (config->tevStages[i].indirect != 0) {
+                GXSetTevDirect(i);
+            }
+        }
+    }
+}
+
 void fn_804A6A08(RpGameCubeDisplayList *displayList, RpMaterial *material, RpAtomic *atomic,
                  RpGameCubeRenderMesh *renderMesh, RwMatrix *ltm) {
     RpMultiTexture *multiTexture = fn_804A90C8(material, rwID_GAMECUBE);
@@ -317,29 +343,9 @@ void fn_804A6A08(RpGameCubeDisplayList *displayList, RpMaterial *material, RpAto
     }
 
     if (multiTexture->effect != NULL) {
-        MTEffectGameCube *data;
-
         fn_804A62E4(multiTexture->effect, multiTexture->numTextures, multiTexture->coords, ltm);
         GXCallDisplayList(displayList->data, displayList->size);
-
-        /* undo what the effect set that later rendering does not set itself */
-        data = fn_804A60D0(multiTexture->effect);
-        for (i = 0; i < data->numTexGens; i++) {
-            if (data->texGens[i].flags & rpMTGCNTEXGENSCALEMANUALLY) {
-                GXSetTexCoordScaleManually(i, GX_FALSE, 0, 0);
-            }
-        }
-        if (data->numIndStages != 0) {
-            GXSetNumIndStages(0);
-            for (i = 0; i < data->numIndStages; i++) {
-                GXSetIndTexCoordScale(i, GX_ITS_1, GX_ITS_1);
-            }
-            for (i = 0; i < data->numTevStages; i++) {
-                if (data->tevStages[i].indirect != 0) {
-                    GXSetTevDirect(i);
-                }
-            }
-        }
+        _rpGameCubeMTEffectClean(multiTexture->effect);
     } else {
         GXCallDisplayList(displayList->data, displayList->size);
     }
