@@ -2,8 +2,9 @@
  * is copied (1p), horizontally (H2) / vertically (V2) / four-point (4p) half-pel averaged into the
  * word-packed destination (four 8x8 blocks: rows 0-7 into blocks 0/1 at d[0]/d[1] and d[16]/d[17],
  * rows 8-15 into blocks 2/3 after the +0x40 step); the source alignment selects the load strategy.
- * Bodies from the RE4 GameCube decompilation. The row words/bytes are read into variables before
- * the stores (each byte is loaded once) and the 16-row loops keep the `i == 7` block step. */
+ * Bodies from the RE4 GameCube decompilation, except the order of the loads and sums in the
+ * four-point loop. The row words/bytes are read into variables before the stores (each byte is
+ * loaded once) and the 16-row loops keep the `i == 7` block step. */
 #include "CRI/cri_xpt.h"
 #include "CRI/mpv.h"
 
@@ -21,9 +22,8 @@
 /* 16x16 luma block, half-pel in both directions: rounded 2x2 averages into the four 8x8 output
  * blocks. */
 void MPVMC16_OneRef4p_TuneC(MPVMC *mc) {
-    /* Three rotating pixel pairs (pixel k lives in pair k % 3) and the sums p0..p7 reused for both
-     * halves. NonMatching: 106 of 139 words differ (same size, same opcodes; register allocation
-     * and instruction order differ). */
+    /* Three rotating pixel pairs (pixel k lives in pair k % 3): pixel k + 2 is loaded before the
+     * sum of pixels k and k + 1. The sums p0..p7 are reused for both halves. */
     Uint8 a0, b0, a1, b1, a2, b2;
     Uint32 p0, p1, p2, p3, p4, p5, p6, p7;
     Sint32 i;
@@ -42,53 +42,53 @@ void MPVMC16_OneRef4p_TuneC(MPVMC *mc) {
         b0 = s1[0];
         a1 = s0[1];
         b1 = s1[1];
-        p0 = a0 + a1 + b0 + b1 + 2;
         a2 = s0[2];
         b2 = s1[2];
-        p1 = a1 + a2 + b1 + b2 + 2;
+        p0 = a0 + a1 + b0 + b1 + 2;
         a0 = s0[3];
         b0 = s1[3];
-        p2 = a2 + a0 + b2 + b0 + 2;
+        p1 = a1 + a2 + b1 + b2 + 2;
         a1 = s0[4];
         b1 = s1[4];
-        p3 = a0 + a1 + b0 + b1 + 2;
+        p2 = a2 + a0 + b2 + b0 + 2;
         a2 = s0[5];
         b2 = s1[5];
-        p4 = a1 + a2 + b1 + b2 + 2;
+        p3 = a0 + a1 + b0 + b1 + 2;
         a0 = s0[6];
         b0 = s1[6];
-        p5 = a2 + a0 + b2 + b0 + 2;
+        p4 = a1 + a2 + b1 + b2 + 2;
         a1 = s0[7];
         b1 = s1[7];
-        p6 = a0 + a1 + b0 + b1 + 2;
+        p5 = a2 + a0 + b2 + b0 + 2;
         a2 = s0[8];
         b2 = s1[8];
-        p7 = a1 + a2 + b1 + b2 + 2;
+        p6 = a0 + a1 + b0 + b1 + 2;
         a0 = s0[9];
         b0 = s1[9];
+        p7 = a1 + a2 + b1 + b2 + 2;
         d[0] = MPVMC16_AVG4(p0, p1, p2, p3);
         d[1] = MPVMC16_AVG4(p4, p5, p6, p7);
-        p0 = a2 + a0 + b2 + b0 + 2;
         a1 = s0[10];
         b1 = s1[10];
-        p1 = a0 + a1 + b0 + b1 + 2;
+        p0 = a2 + a0 + b2 + b0 + 2;
         a2 = s0[11];
         b2 = s1[11];
-        p2 = a1 + a2 + b1 + b2 + 2;
+        p1 = a0 + a1 + b0 + b1 + 2;
         a0 = s0[12];
         b0 = s1[12];
-        p3 = a2 + a0 + b2 + b0 + 2;
+        p2 = a1 + a2 + b1 + b2 + 2;
         a1 = s0[13];
         b1 = s1[13];
-        p4 = a0 + a1 + b0 + b1 + 2;
+        p3 = a2 + a0 + b2 + b0 + 2;
         a2 = s0[14];
         b2 = s1[14];
-        p5 = a1 + a2 + b1 + b2 + 2;
+        p4 = a0 + a1 + b0 + b1 + 2;
         a0 = s0[15];
         b0 = s1[15];
-        p6 = a2 + a0 + b2 + b0 + 2;
+        p5 = a1 + a2 + b1 + b2 + 2;
         a1 = s0[16];
         b1 = s1[16];
+        p6 = a2 + a0 + b2 + b0 + 2;
         p7 = a0 + a1 + b0 + b1 + 2;
         d[16] = MPVMC16_AVG4(p0, p1, p2, p3);
         d[17] = MPVMC16_AVG4(p4, p5, p6, p7);
