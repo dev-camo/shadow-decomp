@@ -1388,17 +1388,7 @@ config.libs = [
             Object(Matching, "Game/fn_801B42E0.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_80333098.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80334480.cpp", cflags=cflags_game_cpp),
-            # NonMatching: of the eight original functions (with the weak_ptr assignment at USA
-            # 0x80334D44 and the static initializer at 0x80334D9C), six match. fn_803349A0 differs
-            # in 16 of 52 words: the opposite-cell test computes the boss's column and 4 - column in
-            # another order, with other registers. fn_80334A70 differs in 41 of 102 paired words and
-            # the original has five more: it calls shared_ptr<CharInfo>::operator-> out of line for
-            # the field_0x60 test, where this source inlines it, and numbers the loop registers
-            # differently. A diagnostic link drops 36 weak and 3 local functions and their support
-            # data, along with the statics of three singletons. The retained constants match. The
-            # original .sbss and .sdata2 end with four extra bytes of padding each. MWCC marks
-            # .sdata2 writable.
-            Object(NonMatching, "Game/fn_80334918.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/fn_80334918.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VehicleCharaColliMove.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_803357B0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MaterialBlink.cpp", cflags=cflags_game_cpp),
