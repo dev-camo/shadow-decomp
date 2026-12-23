@@ -1,8 +1,6 @@
 /* The grid cell tracker of EggLastMech::EggLastMech (Unk80334C78) and a helper of the boss's
  * states (placeholder file name; no RTTI record). Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first).
- *
- * Not yet matching: fn_803349A0 and fn_80334A70 differ (see configure.py). */
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/CharInfo.h"
 #include "Game/EggLastMech.h"
 #include "Game/MetersToUnits.h"
@@ -34,41 +32,20 @@ void Unk80334C78::fn_80334A70() {
         boost::shared_ptr<CharInfo> chara = m_chars[i].lock();
 
         if (chara.get() == 0) {
-            if (m_cell[i] != -1) {
-                m_prevCell[i] = m_cell[i];
-                m_cell[i] = -1;
-                m_cellTime[i] = 0.0f;
-            }
+            SetCell(i, -1);
             return;
         }
 
-        int row;
-        if (chara->m_position.z < -s_cellHalfWidth) {
-            row = 10;
-        } else if (chara->m_position.z < s_cellHalfWidth) {
-            row = 20;
-        } else {
-            row = 30;
-        }
+        int row = chara->m_position.z < -s_cellHalfWidth  ? 10
+                  : chara->m_position.z < s_cellHalfWidth ? 20
+                                                          : 30;
+        int column = chara->m_position.x < -s_cellHalfWidth  ? 1
+                     : chara->m_position.x < s_cellHalfWidth ? 2
+                                                             : 3;
+        SetCell(i, row + column);
 
-        int column;
-        if (chara->m_position.x < -s_cellHalfWidth) {
-            column = 1;
-        } else if (chara->m_position.x < s_cellHalfWidth) {
-            column = 2;
-        } else {
-            column = 3;
-        }
-
-        int cell = row + column;
-        if (m_cell[i] != cell) {
-            m_prevCell[i] = m_cell[i];
-            m_cell[i] = cell;
-            m_cellTime[i] = 0.0f;
-        }
-
-        if (chara->field_0x60 != 0) {
-            m_cellTime[i] += *chara->field_0x60;
+        if (chara->GetField0x60()) {
+            m_cellTime[i] += *chara->GetField0x60();
         } else {
             m_cellTime[i] += lbl_8057D6A0.field_0xC.field_0xC;
         }
@@ -76,24 +53,39 @@ void Unk80334C78::fn_80334A70() {
 }
 
 int Unk80334C78::fn_803349A0() {
-    int player = m_cell[0];
-    int boss = m_cell[1];
-
-    if (player == boss) {
+    if (GetPlayerCell() == GetBossCell()) {
         return 0;
     }
+
+    /* The cells are read again from here on, as in the PS2 release (SLUS-21261, 0x63FBB8 and
+     * 0x63FBC8). */
+    int player = GetPlayerCell();
     if (player == 22) {
         return 2;
     }
 
-    int bossRow = boss / 10;
-    int bossColumn = boss % 10;
-    if (player == (4 - bossRow) * 10 + (4 - bossColumn)) {
+    int boss = GetBossCell();
+
+    /* The cell on the other side of the centre. The boss's row and column are divided here and
+     * again below, as in the North American Xbox release (0x112348 and 0x112380).
+     * Matching workaround: the two variables take a second value, which keeps 4 - row in a register
+     * of its own (r7 at USA (GUPE8P) 0x803349E4). Where each variable has one value, 14 to 24 of
+     * the function's 52 words differ: with own names for the opposite row and column, the
+     * expression in the condition, a variable for the opposite cell, the quotients kept for the
+     * tests below, and inline functions for the opposite cell, for the cell of a row and a column
+     * or for the row and the column of a cell. Revisit if a form of that kind gives this code. */
+    int row = boss / 10;
+    int column = boss % 10;
+    row = 4 - row;
+    column = 4 - column;
+    if (player == row * 10 + column) {
         return 4;
     }
 
     int playerRow = player / 10;
     int playerColumn = player % 10;
+    int bossRow = boss / 10;
+    int bossColumn = boss % 10;
     if (fn_8033496C() && playerRow != bossRow && playerColumn != bossColumn) {
         return 3;
     }
@@ -105,7 +97,7 @@ int Unk80334C78::fn_803349A0() {
 }
 
 bool Unk80334C78::fn_8033496C() {
-    int cell = m_cell[1];
+    int cell = GetBossCell();
     if (cell == 11 || cell == 13 || cell == 31 || cell == 33) {
         return true;
     }

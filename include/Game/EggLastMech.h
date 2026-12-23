@@ -401,6 +401,27 @@ class Unk80334C78 {
     int GetPlayerCell() const {
         return m_cell[0];
     }
+    /* The boss's cell. Matching workaround: an inferred inline member (name inferred), of which no
+     * copy is known. fn_8033496C, which reads only this cell, stays a call in fn_803349A0 (USA
+     * (GUPE8P) 0x80334A14), which the compiler does only to a function that contains a call that
+     * could be expanded as well. Revisit when a release with a copy turns up. */
+    int GetBossCell() const {
+        return m_cell[1];
+    }
+    /* Changes the cell of character index: keeps the old one and restarts the time spent in the new
+     * one (inline function and name inferred).
+     * Matching workaround: no release has a copy of this function. fn_80334A70 has these statements
+     * in two places, and behind the second it computes the address of the time again (USA (GUPE8P)
+     * 0x80334BA8), which this compiler does when their index has another integer type than the
+     * loop's. The parameter's s32 gives that; with the loop's int in the statements 41 words
+     * differ. Revisit if a copy or another reason for the second type is found. */
+    void SetCell(s32 index, int cell) {
+        if (m_cell[index] != cell) {
+            m_prevCell[index] = m_cell[index];
+            m_cell[index] = cell;
+            m_cellTime[index] = 0.0f;
+        }
+    }
 
     /* 0x00 */ EggLastMech *m_mech;
     /* The player ([0]) and the boss ([1]). */
