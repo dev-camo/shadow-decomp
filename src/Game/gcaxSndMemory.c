@@ -1,64 +1,65 @@
-/* gcaxSndMemory.c (from its panics): sound heap, ARAM banks and ARAM requests of Sega's GameCube
- * AX sound library, in reverse address order (deferred inlining). Panics stay on lines 174, 194. */
+/* gcaxSndMemory.c (from its panics, which stay on lines 174 and 194): ARAM banks, sound heap and
+ * ARAM requests, in reverse address order. gcaxSnd.h describes the exported functions. */
 #include "Game/gcaxSnd.h"
-#include <string.h>
 
-/* Reserves size bytes (rounded up to 32) of the remaining ARAM for bank: 0, or -1 with a report. */
-int gcaxNewAramBank(int bank, u32 size) {
-    u32 aligned = (size + 31) & ~31;
+static void gcaxSndResetHeap(void);
+static u32 gcaxSndGetFreeSize(void);
+static GcaxMemBlock *gcaxSndFindPrevBlock(GcaxMemBlock *block);
+
+int gcaxNewAramBank(int bank, int size) {
     int result = -1;
 
-    if (bank >= 0 && bank < GCAX_BANKS && lbl_805F1404->aramRest >= (s32)aligned) {
+    size = (size + 31) & ~31;
+    if (bank >= 0 && bank < GCAX_BANKS && lbl_805F1404->aramRest >= size) {
         result = 0;
         lbl_805F1404->aramBank[bank].addr = lbl_805F1404->aramNext;
-        lbl_805F1404->aramBank[bank].size = aligned;
-        lbl_805F1404->aramNext += aligned;
-        lbl_805F1404->aramRest -= aligned;
+        lbl_805F1404->aramBank[bank].size = size;
+        lbl_805F1404->aramNext += size;
+        lbl_805F1404->aramRest -= size;
     }
     if (result != 0) {
-        OSReport("AX SDLIB: gcaxNewAramBank(%d,%d) failed (should not happen\n", bank, aligned);
+        OSReport("AX SDLIB: gcaxNewAramBank(%d,%d) failed (should not happen\n", bank, size);
     }
     return result;
 }
 
-/* Loads a bank file: MPBW data to the bank's ARAM, MPBP data to the sound heap; request or < 0. */
 int fn_8043B05C(int bank, u8 *file, GcaxCallback callback, void *arg, int async) {
-    GcaxFileHeader *param;
-    GcaxFileHeader *wave = (GcaxFileHeader *)(file + 0x10); /* after the file header */
-    int request;
+    int request = 0;
+    GcaxFileHeader *header = (GcaxFileHeader *)(file + 0x10); /* after the file header */
 
-    if (wave->magic != GCAX_MAGIC || wave->kind != GCAX_KIND_MPBW) {
+    if (header->magic != GCAX_MAGIC || header->kind != GCAX_KIND_MPBW) {
         return -1;
     }
-    if (lbl_805F1404->aramBank[bank].size < wave->size) {
+    if (lbl_805F1404->aramBank[bank].size < header->size) {
         return -2;
     }
     if (callback == (GcaxCallback)-1) { /* no callback */
         async = 0;
         callback = 0;
     }
-    request = fn_8043AA7C((u32)(wave + 1), lbl_805F1404->aramBank[bank].addr, wave->size, callback,
-                          arg, async);
-
-    param = (GcaxFileHeader *)((u8 *)wave + wave->size + sizeof(GcaxFileHeader));
-    if (param->magic != GCAX_MAGIC || param->kind != GCAX_KIND_MPBP) {
+    request = fn_8043AA7C((u32)(header + 1), lbl_805F1404->aramBank[bank].addr, header->size,
+                          callback, arg, async);
+    header = (GcaxFileHeader *)((u8 *)header + header->size + sizeof(GcaxFileHeader));
+    if (header->magic != GCAX_MAGIC || header->kind != GCAX_KIND_MPBP) {
         return -3;
     }
     if (lbl_805F1404->bankData[bank].addr != 0) {
         fn_8043ACE8((void *)lbl_805F1404->bankData[bank].addr);
     }
-    lbl_805F1404->bankData[bank].addr = (u32)gcaxSndMalloc(param->size);
+    lbl_805F1404->bankData[bank].addr = (u32)gcaxSndMalloc(header->size);
     if (lbl_805F1404->bankData[bank].addr == 0) {
         return -4;
     }
-    lbl_805F1404->bankData[bank].size = param->size;
-    memcpy((void *)lbl_805F1404->bankData[bank].addr, param + 1, param->size);
+    lbl_805F1404->bankData[bank].size = header->size;
+    memcpy((void *)lbl_805F1404->bankData[bank].addr, header + 1, header->size);
     return request;
 }
 
-/* Copies a sound bank file (MSB section) into the sound heap, then optionally calls callback. */
-int fn_8043AF64(int bank, GcaxFileHeader *file, GcaxCallback callback, void *arg, int notify) {
-    if (file->magic != GCAX_MAGIC || file->kind != GCAX_KIND_MSB) {
+int fn_8043AF64(int bank, u8 *file, GcaxCallback callback, void *arg, int notify) {
+    int result = 0;
+    GcaxFileHeader *header = (GcaxFileHeader *)file;
+
+    if (header->magic != GCAX_MAGIC || header->kind != GCAX_KIND_MSB) {
         return -1;
     }
     if (callback == (GcaxCallback)-1) {
@@ -68,42 +69,40 @@ int fn_8043AF64(int bank, GcaxFileHeader *file, GcaxCallback callback, void *arg
     if (lbl_805F1404->soundData[bank].addr != 0) {
         fn_8043ACE8((void *)lbl_805F1404->soundData[bank].addr);
     }
-    lbl_805F1404->soundData[bank].addr = (u32)gcaxSndMalloc(file->size);
+    lbl_805F1404->soundData[bank].addr = (u32)gcaxSndMalloc(header->size);
     if (lbl_805F1404->soundData[bank].addr == 0) {
         return -2;
     }
-    lbl_805F1404->soundData[bank].size = file->size;
-    memcpy((void *)lbl_805F1404->soundData[bank].addr, file + 1, file->size);
+    lbl_805F1404->soundData[bank].size = header->size;
+    memcpy((void *)lbl_805F1404->soundData[bank].addr, header + 1, header->size);
     if (notify) {
         callback(arg);
     }
-    return 0;
+    return result;
 }
 
-/* Sets up the sound heap in [base, base + size), aligned to 32 bytes. */
 void fn_8043AEBC(u8 *base, u32 size) {
     BOOL enabled = OSDisableInterrupts();
 
     lbl_805F1404->heapHead = (GcaxMemBlock *)(((u32)base + 31) & ~31);
     size -= (32 - ((u32)base & 31)) & 31;
-    lbl_805F1404->heapSize = size & ~3;
+    size &= ~3;
+    lbl_805F1404->heapSize = size;
     gcaxSndResetHeap();
     OSRestoreInterrupts(enabled);
 }
 
-static inline u32 gcaxSndGetFreeSize(void); /* free heap bytes (name inferred) */
-
-/* First-fit allocation of size bytes (rounded up to 32) from the sound heap; NULL on failure. */
 void *gcaxSndMalloc(u32 size) {
     GcaxMemBlock *block = lbl_805F1404->heapHead;
-    BOOL enabled = OSDisableInterrupts();
     GcaxMemBlock *next;
-    u32 aligned = (size + 31) & ~31;
+    GcaxMemBlock *rest;
     u32 avail;
+    BOOL enabled = OSDisableInterrupts();
+    u32 aligned = (size + 31) & ~31;
 
-    for (; (next = block->next) != NULL; block = next) {
+    for (; block->next != NULL; block = block->next) {
         if (block->magic == GCAX_MEM_FREE) {
-            avail = (u32)next - (u32)block - sizeof(GcaxMemBlock);
+            avail = (u32)block->next - (u32)block - sizeof(GcaxMemBlock);
             if (avail >= aligned) {
                 goto found;
             }
@@ -116,8 +115,8 @@ void *gcaxSndMalloc(u32 size) {
 
 found:
     if (avail > aligned + sizeof(GcaxMemBlock)) { /* split when the rest can hold a block */
-        GcaxMemBlock *rest = (GcaxMemBlock *)((u8 *)(block + 1) + aligned);
-
+        next = block->next;
+        rest = (GcaxMemBlock *)((u8 *)(block + 1) + aligned);
         rest->magic = GCAX_MEM_FREE;
         rest->field_0x2 = 0;
         rest->next = next;
@@ -128,25 +127,26 @@ found:
     return block + 1;
 }
 
-/* Frees a block from gcaxSndMalloc, merging it with free neighbours. */
 void fn_8043ACE8(void *ptr) {
     BOOL enabled = OSDisableInterrupts();
     GcaxMemBlock *block = (GcaxMemBlock *)ptr - 1;
-    GcaxMemBlock *prev;
+    GcaxMemBlock *other;
 
     block->magic = GCAX_MEM_FREE;
-    if (block->next != NULL && block->next->magic == GCAX_MEM_FREE) {
-        block->next = block->next->next;
+    if (block->next != NULL) {
+        other = block->next;
+        if (other->magic == GCAX_MEM_FREE) {
+            block->next = other->next;
+        }
     }
-
-    prev = gcaxSndFindPrevBlock(block);
-    if (prev != NULL && prev->magic == GCAX_MEM_FREE) {
-        prev->next = block->next;
+    other = gcaxSndFindPrevBlock(block);
+    if (other != NULL && other->magic == GCAX_MEM_FREE) {
+        other->next = block->next;
     }
     OSRestoreInterrupts(enabled);
 }
 
-static inline u32 gcaxSndGetFreeSize(void) {
+static u32 gcaxSndGetFreeSize(void) {
     u32 freeTotal = 0;
     BOOL enabled = OSDisableInterrupts();
     GcaxMemBlock *block;
@@ -181,9 +181,9 @@ found:
     }
 }
 
-/* Claims an ARAM request slot and posts the copy (name inferred); returns the busy slot. */
-static inline int gcaxSndPostRequest(u32 source, u32 dest, u32 length, GcaxCallback callback,
-                                     void *arg) {
+/* Claims a request slot and posts the copy of length bytes from main memory to ARAM. Returns the
+ * slot, which is busy until the transfer is done. */
+static int gcaxSndPostRequest(u32 source, u32 dest, u32 length, GcaxCallback callback, void *arg) {
     int i;
 
     for (i = 0; i < GCAX_ARQ_REQUESTS; i++) {
@@ -202,26 +202,59 @@ found:
     return i;
 }
 
-/* Copies main memory to ARAM and waits until the transfer is done. */
 void fn_8043AB6C(u32 source, u32 dest, u32 length, GcaxCallback callback, void *arg) {
     int i = gcaxSndPostRequest(source, dest, length, callback, arg);
+    volatile u8 *busy = &lbl_805F1404->requestBusy[i]; /* cleared by fn_8043AC4C */
 
-    while (lbl_805F1404->requestBusy[i] != 0) {
+    while (*busy != 0) {
     }
 }
 
-/* Copies main memory to ARAM; waits for the transfer unless async. Returns the request slot. */
 int fn_8043AA7C(u32 source, u32 dest, u32 length, GcaxCallback callback, void *arg, int async) {
     int i = gcaxSndPostRequest(source, dest, length, callback, arg);
-    /* Matching workaround: the address of the busy flag is taken before the async test (the flag
-     * itself is already volatile in the work area). Indexing requestBusy[i] inside the test
-     * instead moves the load of lbl_805F1404 and the branch of fn_8043AA7C. Revisit when the
-     * original's form of the wait is known. */
-    volatile u8 *busy = &lbl_805F1404->requestBusy[i];
+    volatile u8 *busy = &lbl_805F1404->requestBusy[i]; /* cleared by fn_8043AC4C */
 
     if (!async) {
         while (*busy != 0) {
         }
     }
     return i;
+}
+
+/* gcaxSndResetHeap, gcaxSndFindPrevBlock, gcaxSndGetFreeSize and gcaxSndPostRequest have no copy in
+ * retail; their names are inferred. The RC1 prototype (disc ID GUPP8P) has them at 0x8043780C,
+ * 0x80437644, 0x80437504 and 0x80437348.
+ *
+ * Matching workaround: the first two stand here at the end of the file. The prototype has them
+ * directly above their only callers, fn_8043AEBC and fn_8043ACE8, but there they would move the
+ * panics off lines 174 and 194. Revisit if the original's line layout is recovered. */
+
+/* Makes the whole heap one free block, ending in a used sentinel block. */
+static void gcaxSndResetHeap(void) {
+    BOOL enabled = OSDisableInterrupts();
+    GcaxMemBlock *head = lbl_805F1404->heapHead;
+    GcaxMemBlock *tail = (GcaxMemBlock *)((u8 *)lbl_805F1404->heapHead + lbl_805F1404->heapSize -
+                                          sizeof(GcaxMemBlock));
+
+    head->magic = GCAX_MEM_FREE;
+    head->field_0x2 = 0;
+    head->next = tail;
+    tail->magic = GCAX_MEM_USED;
+    tail->field_0x2 = 0;
+    tail->next = NULL;
+    OSRestoreInterrupts(enabled);
+}
+
+/* The heap block before block, or NULL when block is the first one or not in the heap. */
+static GcaxMemBlock *gcaxSndFindPrevBlock(GcaxMemBlock *block) {
+    GcaxMemBlock *prev = NULL;
+    GcaxMemBlock *cur;
+
+    for (cur = lbl_805F1404->heapHead; cur->next != NULL; cur = cur->next) {
+        if (cur == block) {
+            return prev;
+        }
+        prev = cur;
+    }
+    return NULL;
 }
