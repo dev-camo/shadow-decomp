@@ -60,7 +60,7 @@ Monster::Monster(Task *parent, SetAdapter *owner)
 
     m_charInfo = boost::shared_ptr<MonsterCharInfo>(new MonsterCharInfo(this));
     m_charInfo->SetField0x5C(4);
-    m_charInfo->field_0x30 = 1;
+    m_charInfo->m_rotateOrder = 1;
 
     /* Matching workaround: the local keeps the path load before the character info load.
      * Passing m_path.get() directly reverses the loads. Saving both the character info

@@ -62,13 +62,13 @@ ElecCube::ElecCube(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     switch (fn_8040EA90(3)) {
     case 0:
-        m_charInfo->field_0x30 = 0;
+        m_charInfo->m_rotateOrder = 0;
         break;
     case 1:
-        m_charInfo->field_0x30 = 1;
+        m_charInfo->m_rotateOrder = 1;
         break;
     case 2:
-        m_charInfo->field_0x30 = 2;
+        m_charInfo->m_rotateOrder = 2;
         break;
     }
 
@@ -118,7 +118,7 @@ void ElecCube::UpdateModelMatrix() {
 
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
-        fn_8001E070(&matrix, &m_charInfo->m_rotation, m_charInfo->field_0x30);
+        fn_8001E070(&matrix, &m_charInfo->m_rotation, m_charInfo->m_rotateOrder);
         matrix.Scale(m_scale, m_scale, m_scale);
         m_model->fn_801633DC(&matrix);
     }

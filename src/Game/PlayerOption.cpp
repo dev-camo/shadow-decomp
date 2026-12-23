@@ -141,7 +141,7 @@ void UnkPlayerOptions_800AAF64::fn_800AAE14() {
         option->m_rotation = m_player->m_rotation;
         option->field_0x18 = m_player->field_0x18;
         option->field_0x24 = m_player->field_0x24;
-        option->field_0x30 = m_player->field_0x30;
+        option->m_rotateOrder = m_player->m_rotateOrder;
         option->SetField0x60(m_player->GetField0x60());
     }
 }

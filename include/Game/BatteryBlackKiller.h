@@ -113,7 +113,7 @@ class BatteryBlackKiller : public TVehicleBase {
     void StartCrashEffect();
     /* Passes a new Player::StartJumpCommand (null when the allocation fails) to the fn_801DC980 of
      * the character info at 0x80 when that still exists. Its direction is the vector (0, 1, 1)
-     * turned about y by m_angles.y and then by m_rotation (in the rotation order at 0x30),
+     * turned about y by m_angles.y and then by m_rotation (in the order m_rotateOrder),
      * normalised (Vector3::Normalized) (name inferred). */
     void SendStartJump();
     /* When m_frames[2] is set, passes the translation and the transformed z axis of its world

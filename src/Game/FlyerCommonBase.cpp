@@ -52,7 +52,7 @@ bool FlyerCommonBase::fn_80193720() {
 }
 
 s32 *fn_80193714(Enemy *enemy) {
-    return &enemy->m_charInfo->field_0x30;
+    return &enemy->m_charInfo->m_rotateOrder;
 }
 
 void FlyerCommonBase::fn_80193460(float dt) {

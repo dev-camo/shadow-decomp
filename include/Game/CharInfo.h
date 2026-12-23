@@ -22,7 +22,10 @@ class CharInfo {
      * adds it to the position. */
     /* 0x18 */ Vector3 field_0x18;
     /* 0x24 */ Vector3 field_0x24;
-    /* 0x30 */ s32 field_0x30; /* the rotation order passed to fn_8001E070 (inferred) */
+    /* The order of the three rotations, 0 to 2 (see fn_8001E070). The North American Xbox release
+     * checks the one that a collision setting has for the object: "illegal rotate order"
+     * (0x17D540). */
+    /* 0x30 */ s32 m_rotateOrder;
     /* 0x34 */ u32 field_0x34;
 
     /* Stores arg0 at 0x50 (behaviour inferred). Callers pass various small constants, for example
@@ -154,11 +157,11 @@ extern "C" {
  * ignore it). */
 int fn_8020642C(const boost::shared_ptr<CharInfo> &charInfo, int arg1);
 /* Builds the character info's world matrix: the identity, then its position and its three
- * rotations, in the order that the rotation order at 0x30 selects; does nothing when matrix is null
+ * rotations, in the order that m_rotateOrder selects; does nothing when matrix is null
  * (behaviour inferred from its body). */
 void fn_8015CEA0(const CharInfo *info, Matrix34 *matrix);
-/* Returns value (its body is a single blr). Weapon::ChaosSpear::ChaosSpear passes the rotation
- * order at 0x30 through it to fn_8040FFBC. */
+/* Returns value (its body is a single blr). Weapon::ChaosSpear::ChaosSpear passes
+ * m_rotateOrder through it to fn_8040FFBC. */
 int fn_801DBD00(int value);
 /* True when the character info's field_0x5C is 1 and its field_0x50 is 1, 2 or 3 (defined in
  * Meteor.cpp; behaviour from its body). */

@@ -281,9 +281,9 @@ float UnkDeadStripped_800CF83C() {
 EggCannon::EggCannon(u32 index, EggFleet *fleet)
     : m_index(index), m_fleet(fleet), m_yaw(0.0f), m_pitch(0.0f) {
     m_baseInfo = fn_8015CD90(49, 4);
-    m_baseInfo->field_0x30 = 1;
+    m_baseInfo->m_rotateOrder = 1;
     m_barrelInfo = fn_8015CD90(49, 4);
-    m_barrelInfo->field_0x30 = 1;
+    m_barrelInfo->m_rotateOrder = 1;
 
     m_baseModel = fn_8015F800(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
     m_baseModel->CreateModel("CannonBase", 0);
@@ -488,7 +488,7 @@ EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
     : field_0x4(holder), field_0x8(owner), field_0x34(0), field_0x3C(0.0f), field_0x44(0.0f) {
     field_0x0 = &lbl_80522CC8[field_0x4->m_params.kind];
     field_0xC = fn_8015CD90(48, 4);
-    field_0xC->field_0x30 = 1;
+    field_0xC->m_rotateOrder = 1;
     fn_800CCE5C(owner);
     if (owner->m_adapterState == 0) {
         EggFleetData *data = new EggFleetData;

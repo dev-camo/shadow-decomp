@@ -149,7 +149,7 @@ class GadgetModelInfo {
      * EnableCollisionSettingSub (behaviour and result type inferred). */
     bool fn_80161FC8(int arg0, const boost::weak_ptr<CharInfo> &info);
     /* Attaches a probe built from entry index of the resource's probe table for the character info
-     * that info refers to, and sets that info's word at 0x30 from the entry; returns false when
+     * that info refers to, and sets that info's m_rotateOrder from the entry; returns false when
      * the index is out of range or the collision file is not loaded (behaviour from its body). */
     bool EnableCollisionSettingSub(int index, boost::weak_ptr<CharInfo> info);
     /* As EnableCollisionSettingSub without the range check, for a probe that follows motion

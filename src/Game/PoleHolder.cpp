@@ -43,7 +43,7 @@ static const float s_collisionHeight = MetersToUnits(3.0f);
 FallingStone::FallingStone(SetAdapter *owner, StonePole *pole, u32 index)
     : m_index(index), m_pole(pole), m_owner(owner), m_rolledDistance(0.0f) {
     m_charInfo = fn_8015CD90(0x2E, 4);
-    m_charInfo->field_0x30 = 1;
+    m_charInfo->m_rotateOrder = 1;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "STONEPOLE.BIN");
 }
 
@@ -303,7 +303,7 @@ StonePole::StonePole(PoleHolder *holder, SetAdapter *owner)
     m_removalQueue.reserve(5);
 
     m_charInfo = fn_8015CD90(0x2D, 4);
-    m_charInfo->field_0x30 = 1;
+    m_charInfo->m_rotateOrder = 1;
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "STONEPOLE.BIN");
     m_model->CreateModel(m_holder->GetParams()->type, 0);

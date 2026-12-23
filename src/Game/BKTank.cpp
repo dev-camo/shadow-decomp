@@ -64,7 +64,7 @@ SetBKTank::~SetBKTank() {}
 void SetBKTank::Initialize() {
     m_charInfo = fn_8015CB88(0x91, 4, "SetBKTank");
     fn_801DCD8C(CharInfoTableSingleton::Instance(), m_charInfo);
-    m_charInfo->field_0x30 = 1;
+    m_charInfo->m_rotateOrder = 1;
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_fileName);
     m_model->CreateModel(0, 0);

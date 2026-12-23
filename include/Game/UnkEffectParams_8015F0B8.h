@@ -18,7 +18,7 @@ struct RpClump;
 /* A 0x5C-byte parameter block, constructed in many places in the game (placeholder name; the
  * original class is unknown). For a kind below 0x20 the constructor first copies a 0x5C-byte entry
  * of a table; then it stores TaskManager::Instance()->GetTaskRoot(11) at 0x00 and copies
- * the position, the rotation and the word at 0x30 of the character info (behaviour inferred).
+ * the position, the rotation and the rotate order of the character info (behaviour inferred).
  * fn_8015D93C passes it to the GadgetCrash3D::TObjEffCrash3DR it creates (that constructor in
  * GadgetCrash3D.cpp shows how the members are used). The members are the ones that the implicit
  * copy assignment (0x8015F140, USA (GUPE8P)) copies: it skips the bytes at 0x4B and 0x55-0x57,
@@ -50,7 +50,7 @@ struct UnkEffectParams_8015F0B8 {
     /* 0x4C */ u32 field_0x4C;
     /* 0x50 */ u32 field_0x50;
     /* 0x54 */ u8 field_0x54;
-    /* 0x58 */ s32 field_0x58; /* the constructors copy the character info's word at 0x30 */
+    /* 0x58 */ s32 field_0x58; /* the constructors copy the character info's m_rotateOrder */
 };
 CHECK_SIZEOF(UnkEffectParams_8015F0B8, 0x5C);
 

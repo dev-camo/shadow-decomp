@@ -181,7 +181,7 @@ void Katana::RequestBullet() {
 
     Matrix34 matrix(Matrix34::Translation(owner->m_position));
 
-    matrix = fn_8040FFBC(matrix, &owner->m_rotation, fn_801DBD00(owner->field_0x30));
+    matrix = fn_8040FFBC(matrix, &owner->m_rotation, fn_801DBD00(owner->m_rotateOrder));
     matrix.RotateY(DegreesToRadians(180.0f));
 
     fn_80051C34(m_kind, fn_80069540(this, &matrix));

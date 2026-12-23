@@ -738,7 +738,7 @@ void ThrowBombImpl::CreateCharInfo() {
     m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0, 30.0f);
     m_charInfo->fn_801DC984("ThrowBomb");
     m_charInfo->SetField0x5C(4);
-    m_charInfo->field_0x30 = 2;
+    m_charInfo->m_rotateOrder = 2;
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
         boost::bind(&ThrowBombImpl::OnSetGrabPosition, this, _1));
     u32 flags = m_charInfo->m_target->m_flags;

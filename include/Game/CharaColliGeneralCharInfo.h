@@ -14,7 +14,7 @@ namespace CharaColli {
 /* CharaColliGeneralCharInfo (class name from RTTI, with CharaColliGeneral, CharaColliBaseCharInfo
  * and CharaColliBase as bases): a CharaColliGeneral that follows its owner, as
  * CharaColliBodyCharInfo does for CharaColliBody. The constructor (0x800C3E04) takes the position,
- * the rotation and the word at 0x30 from the owner, and UnkSlot32 copies the ones that changed;
+ * the rotation and the rotate order from the owner, and UnkSlot32 copies the ones that changed;
  * SetPosition and SetRotation do nothing. A creator allocates 0x6C bytes for it (0x800C82FC) and
  * constructs it directly. */
 class CharaColliGeneralCharInfo : public CharaColliGeneral {

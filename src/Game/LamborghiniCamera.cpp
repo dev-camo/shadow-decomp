@@ -278,7 +278,7 @@ void LamborghiniImpl::UpdatePoints(float dt) {
                 /* Matching workaround: reading the rotation order here keeps its load before
                  * the three argument stores. Reading it in the call puts it after them.
                  * Revisit if the original rotation accessor is recovered. */
-                const s32 rotationOrder = charInfo->field_0x30;
+                const s32 rotationOrder = charInfo->m_rotateOrder;
                 forward =
                     fn_80410098(Vector3(0.0f, 0.0f, -1.0f), &charInfo->m_rotation, rotationOrder);
                 if (Cross(newFlat, forward).y >= 0.0f) {

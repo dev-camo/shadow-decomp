@@ -428,6 +428,6 @@ void fn_80333098(UnkPose_80094F50 *out, const Vehicle::UnkCharaColliMoveRecord_8
         boost::shared_ptr<CharInfo> info = record->field_0x4.lock();
         out->field_0x0 = info->m_position;
         out->field_0xC = info->m_rotation;
-        out->field_0x18 = info->field_0x30;
+        out->field_0x18 = info->m_rotateOrder;
     }
 }

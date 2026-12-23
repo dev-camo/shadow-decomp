@@ -27,13 +27,13 @@ ElecSmallCube::ElecSmallCube(Task *parent, SetAdapter *owner) : Gadget(parent, o
     CopyFromOwner(m_owner);
     switch (fn_8040EA90(3)) {
     case 0:
-        m_charInfo->field_0x30 = 0;
+        m_charInfo->m_rotateOrder = 0;
         break;
     case 1:
-        m_charInfo->field_0x30 = 1;
+        m_charInfo->m_rotateOrder = 1;
         break;
     case 2:
-        m_charInfo->field_0x30 = 2;
+        m_charInfo->m_rotateOrder = 2;
         break;
     }
 
@@ -89,7 +89,7 @@ void ElecSmallCube::UpdateModelMatrix() {
         Matrix34 matrix;
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
-        fn_8001E070(&matrix, &m_charInfo->m_rotation, m_charInfo->field_0x30);
+        fn_8001E070(&matrix, &m_charInfo->m_rotation, m_charInfo->m_rotateOrder);
         m_model->fn_801633DC(&matrix);
     }
 }

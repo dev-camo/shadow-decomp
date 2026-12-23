@@ -164,8 +164,8 @@ inline float fn_8017C3B0(Enemy *enemy) {
 }
 UnkRotation3 *fn_8017C684(Enemy *enemy);
 Vector3 *fn_8017C690(Enemy *enemy);
-/* Returns the address of the word at 0x30 of m_charInfo's object (0x80193714, behaviour from its
- * body), the rotation order that FlyerCommonBase::fn_80193460 passes to fn_8040F16C. */
+/* Returns the address of m_charInfo's m_rotateOrder (0x80193714, behaviour from its body), which
+ * FlyerCommonBase::fn_80193460 passes to fn_8040F16C. */
 s32 *fn_80193714(Enemy *enemy);
 /* Returns a copy of field_0x38 (behaviour from its body). */
 inline boost::weak_ptr<EnemyCharInfo> fn_8017D014(Enemy *enemy) {

@@ -11,7 +11,7 @@ CharaColliGeneralCharInfo::CharaColliGeneralCharInfo(boost::weak_ptr<CharInfo> o
                                                      const UnkRangeDesc_80037668 *descs, u16 arg0,
                                                      u16 arg1)
     : CharaColliGeneral(descs, owner.lock()->m_position, owner.lock()->m_rotation,
-                        owner.lock()->field_0x30, arg0, arg1, owner) {}
+                        owner.lock()->m_rotateOrder, arg0, arg1, owner) {}
 
 /* The same update as CharaColliBodyCharInfo's UnkSlot32, whose comments cover the owner's
  * lifetime and the source forms. */
@@ -35,8 +35,8 @@ void CharaColliGeneralCharInfo::UnkSlot32() {
         field_0x28 = 1;
     }
 
-    if (charInfo->field_0x30 != field_0x58) {
-        field_0x58 = charInfo->field_0x30;
+    if (charInfo->m_rotateOrder != field_0x58) {
+        field_0x58 = charInfo->m_rotateOrder;
         field_0x28 = 1;
     }
 }

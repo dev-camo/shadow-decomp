@@ -159,7 +159,7 @@ TVehicleBase::TVehicleBase(int type) : CharInfo(0x33), field_0x98(new VehicleBas
     field_0x74 = 0;
     field_0x78 = 0;
     field_0x7C = 0;
-    field_0x30 = 2;
+    m_rotateOrder = 2;
 }
 
 TVehicleBase::~TVehicleBase() {}
