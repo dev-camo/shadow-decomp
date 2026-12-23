@@ -314,9 +314,9 @@ s32 TBlockManage::fn_8003A380(s16 **blocks, const Vector3 *position) const {
 }
 
 /* Returns the blocks the position is inside (all stages' slot 0 manager), or an empty pointer
- * when there is no manager or no block. Unchecked: m_blocks holds 24 ids, but fn_8003A380 can
- * return up to BLOCK_MAX, and memcpy copies all of them. When no block is found the new
- * forBlockCheck is not deleted (it leaks). */
+ * when there is no manager or no block. Unchecked: m_blocks holds MAX_COLLISIONCHECK_BLOCK ids, but
+ * fn_8003A380 can return up to BLOCK_MAX, and memcpy copies all of them. When no block is found the
+ * new forBlockCheck is not deleted (it leaks). */
 boost::shared_ptr<TBlockManage::forBlockCheck> fn_8003A154(const Vector3 *position) {
     TBlockManage *manager = lbl_8051CE88[0];
     boost::shared_ptr<TBlockManage::forBlockCheck> empty;

@@ -46,6 +46,9 @@ class TBlockManage : public Task, public HandleUser {
   public:
     /* The number of blocks a table can have: fn_8003AB68 limits m_count to it. */
     enum { BLOCK_MAX = 0xA8 };
+    /* The number of blocks that a forBlockCheck has room for. The North American Xbox release says
+     * that this number has to be made bigger when a position is in too many blocks (0x12CD0). */
+    enum { MAX_COLLISIONCHECK_BLOCK = 24 };
 
     /* What fn_8003AA30 asks about a block (names inferred). An enumeration: the PS2 release
      * (SLUS-21261) reads the argument as one byte (0x45E070). */
@@ -63,7 +66,7 @@ class TBlockManage : public Task, public HandleUser {
     class forBlockCheck {
       public:
         /* 0x00 */ s32 m_count;
-        /* 0x04 */ s16 m_blocks[24];
+        /* 0x04 */ s16 m_blocks[MAX_COLLISIONCHECK_BLOCK];
     };
 
     TBlockManage(Task *parent, int slot, const char *path, const Vector3 *position);
