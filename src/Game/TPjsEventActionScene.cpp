@@ -7,9 +7,7 @@
  * them, in front of the texts. Not matching, only in fn_801717BC: the original also has 0x1C zero
  * bytes in front of the axes and 0xC behind them (USA 0x804C3668 and 0x804C36A8), which no code
  * reads and whose source is unknown. Without them the texts stand 0x28 bytes lower, which changes
- * the five instructions that address one. Revisit when the source of the zero bytes is known.
- * Besides, the strings "ASOBI", ".TXD" and ".ADB" of .sdata2 do not stand in the original's places
- * yet. */
+ * the five instructions that address one. Revisit when the source of the zero bytes is known. */
 #include "Game/FrameRotationAxes.h"
 #include "Game/TPjsEventActionScene.h"
 #include "Game/FrameEffectPool.h"
@@ -30,6 +28,16 @@
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
+
+/* What the loader looks for in a file name: the tag of the third actor table's files and the
+ * extensions of the texture dictionary and the effect data (names inferred). They are constants of
+ * the file, like the extensions of the camera track, the .SNN file and the .CEN file in theirs, and
+ * not literals in the functions: the original has them ahead of the type name "Task" and of the
+ * functions' floats (USA (GUPE8P) 0x805F4C28 to 0x805F4C38), and the PS2 release (SLUS-21261) ahead
+ * of the class's name (0x7EE740 to 0x7EE750), in the same order. */
+static const char s_asobiTag[] = "ASOBI";
+static const char s_txdExtension[] = ".TXD";
+static const char s_adbExtension[] = ".ADB";
 
 const char *TPjsEventActionScene::s_loadStateNames[LOAD_STATE_ERROR + 1] = {
     "None",          "Loading One",       "Load One Finish",       "Loading Txd", "Load Txd Finish",
@@ -195,7 +203,7 @@ bool TPjsEventActionScene::fn_80171378() {
         } else if (fn_80172EB8(fn_8004CA28(field_0x64, i)->name)) {
             field_0x234.fn_801729F0(field_0x64, i);
         } else {
-            bool asobi = strstr(fn_8004CA28(field_0x64, i)->name, "ASOBI") != 0;
+            bool asobi = strstr(fn_8004CA28(field_0x64, i)->name, s_asobiTag) != 0;
             if (asobi) {
                 field_0x164C.fn_80172248(field_0x64, i);
             } else {
@@ -318,7 +326,7 @@ void TPjsEventActionScene::fn_80170FF8() {
 }
 
 bool TPjsEventActionScene::fn_80170F94(const char *name) {
-    if (HasExtension(name, ".TXD")) {
+    if (HasExtension(name, s_txdExtension)) {
         return true;
     }
     return false;
@@ -346,7 +354,7 @@ bool TPjsEventActionScene::fn_80170E5C(const char *name) {
 }
 
 bool TPjsEventActionScene::fn_80170DF8(const char *name) {
-    if (HasExtension(name, ".ADB")) {
+    if (HasExtension(name, s_adbExtension)) {
         return true;
     }
     return false;
