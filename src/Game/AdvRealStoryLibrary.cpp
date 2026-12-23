@@ -573,7 +573,7 @@ void Phase::phaseImpl::fn_802BB45C() {
 
 /* Returns whether the save data has a story in progress (its first word is non-zero). */
 bool Phase::phaseImpl::fn_802BB430() {
-    return UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x0 != 0;
+    return UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x0 != 0;
 }
 
 /* Returns whether any library entry is unlocked. */
@@ -777,8 +777,8 @@ void Phase::phaseImpl::fn_802BAA2C() {
     int index = 0;
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     RCPtr<CNode> node;
-    while (index <= save->field_0x0.field_0x30.field_0x0) {
-        number = save->field_0x0.field_0x30.field_0x4[index];
+    while (index <= save->field_0x0.field_0x30.progress.field_0x0) {
+        number = save->field_0x0.field_0x30.progress.field_0x4[index];
         char name[8];
         sprintf(name, "%04d", UnkObject_800B74B4::Instance()->GetRecord(number)->field_0x0);
         node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->fn_803666B4(name);

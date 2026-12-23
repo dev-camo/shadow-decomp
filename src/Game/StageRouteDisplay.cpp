@@ -93,8 +93,8 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_projec
     s32 curStageId;
     s32 prevStageId = 0;
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-    while (i <= save->field_0x0.field_0x30.field_0x0) {
-        s32 recIdx = save->field_0x0.field_0x30.field_0x4[i];
+    while (i <= save->field_0x0.field_0x30.progress.field_0x0) {
+        s32 recIdx = save->field_0x0.field_0x30.progress.field_0x4[i];
         curStageId = UnkObject_800B74B4::Instance()->GetRecord(recIdx)->field_0x0;
         scene = m_project->GetScene("Pics");
         std::sprintf(name, "pic%04d", curStageId);
@@ -103,7 +103,7 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_projec
             i++;
             continue;
         }
-        if (i < save->field_0x0.field_0x30.field_0x0) {
+        if (i < save->field_0x0.field_0x30.progress.field_0x0) {
             node.Get()->SetHidden(0);
         } else {
             RCPtr<CNode> cursor(scene.Get()->fn_803666B4("cursor"));

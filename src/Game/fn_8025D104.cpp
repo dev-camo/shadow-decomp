@@ -288,11 +288,11 @@ void fn_8025D504(UnkManager_801D3140 *manager, s32 prevStage, s32 nextStage) {
                 break;
             }
             if (s_stageMovies[index].condition == 1 &&
-                UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x68 == 3) {
+                UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x68 == 3) {
                 break;
             }
             if (s_stageMovies[index].condition == 2 &&
-                UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x68 == 5) {
+                UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x68 == 5) {
                 break;
             }
         }

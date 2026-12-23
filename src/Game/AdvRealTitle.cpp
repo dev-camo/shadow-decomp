@@ -674,7 +674,7 @@ void Phase::phaseImpl::fn_802BCD00() {
     }
     RCPtr<CNode> resume =
         m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->fn_803666B4("resume");
-    if (save->field_0x0.field_0x30.field_0x6C == 0) {
+    if (save->field_0x0.field_0x30.progress.field_0x6C == 0) {
         resume->SetHidden(1);
         s_settings.m_current.subMenu[kHard] = 0;
         m_hardResume = false;

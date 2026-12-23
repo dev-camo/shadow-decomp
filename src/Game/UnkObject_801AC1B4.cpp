@@ -74,7 +74,7 @@ bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
     }
 
     int i;
-    UnkObject_801E5614 *route = &save->field_0x0.field_0x30;
+    UnkProgress_801E5040 *route = &save->field_0x0.field_0x30.progress;
     for (i = 0; i < route->field_0x0; ++i) {
         field_0x14[route->field_0x4[i]] |= 2;
 

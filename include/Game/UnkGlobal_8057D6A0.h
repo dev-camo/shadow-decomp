@@ -266,7 +266,7 @@ struct UnkRecord_802062FC {
     /* 0x05 */ u8 field_0x5;
     /* 0x06 */ u8 field_0x6[0x08 - 0x06];
     /* Twenty flag inputs visited by StageAction::GoalAction::fn_80204D00 (indices 0..19) and
-     * passed to UnkObject_801E5614::field_0x74 (sixteen flag bits); bits 0..15 update the
+     * passed to UnkProgress_801E5040::field_0x74 (sixteen flag bits); bits 0..15 update the
      * stored u16, while indices 16..19 shift past bit 15 and narrow back to the same u16 value. */
     /* 0x08 */ s32 field_0x8[0x14];
     /* Cleared to 0 by StageAction::PlayAction::PlayAction (meaning unknown). */

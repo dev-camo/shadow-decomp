@@ -41,27 +41,27 @@ Phase::Impl::Impl() : m_saveTask(0) {
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     switch (lbl_80584720.field_0x20) {
     case 0: {
-        save->field_0x0.field_0x30.field_0x6C = 0;
-        save->field_0x0.field_0x30.field_0x70 = 0;
+        save->field_0x0.field_0x30.progress.field_0x6C = 0;
+        save->field_0x0.field_0x30.progress.field_0x70 = 0;
         UnkObject_800BB74C *resetSave = UnkObject_800BB74C::Instance();
-        resetSave->field_0x0.field_0x30.field_0x70 = 3;
+        resetSave->field_0x0.field_0x30.progress.field_0x70 = 3;
         break;
     }
     case 1:
-        if (static_cast<u32>(save->field_0x0.field_0x30.field_0x6C) >= 23) {
-            save->field_0x0.field_0x30.field_0x6C = 0;
-            save->field_0x0.field_0x30.field_0x70 = 0;
+        if (static_cast<u32>(save->field_0x0.field_0x30.progress.field_0x6C) >= 23) {
+            save->field_0x0.field_0x30.progress.field_0x6C = 0;
+            save->field_0x0.field_0x30.progress.field_0x70 = 0;
         }
         break;
     }
 
     lbl_8057D6A0.field_0xCC.field_0x59 = 1;
     Fill<u8>(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
-    m_stage = boost::shared_ptr<StageBase::Base>(
-        new StageManager(UnkObject_800B74B4::Instance()
-                             ->GetRecord(lbl_8055F600[save->field_0x0.field_0x30.field_0x6C])
-                             ->field_0x0,
-                         false));
+    m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
+        UnkObject_800B74B4::Instance()
+            ->GetRecord(lbl_8055F600[save->field_0x0.field_0x30.progress.field_0x6C])
+            ->field_0x0,
+        false));
     m_state = 0;
 }
 
@@ -96,19 +96,19 @@ void Phase::Impl::UpdatePlaying() {
     case 5:
     case 6: {
         UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-        if (static_cast<u32>(save->field_0x0.field_0x30.field_0x6C) < 23) {
+        if (static_cast<u32>(save->field_0x0.field_0x30.progress.field_0x6C) < 23) {
             m_stage.reset();
             Fill<u8>(lbl_8057D6A0.field_0x148.field_0x0, 1, 3);
             m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
                 UnkObject_800B74B4::Instance()
-                    ->GetRecord(lbl_8055F600[save->field_0x0.field_0x30.field_0x6C])
+                    ->GetRecord(lbl_8055F600[save->field_0x0.field_0x30.progress.field_0x6C])
                     ->field_0x0,
                 false));
         } else {
             m_stage.reset();
             m_stage = boost::shared_ptr<StageBase::Base>(new StageStaffroll(4, 1));
             m_state = 1;
-            save->field_0x0.field_0x30.field_0x6C = 0;
+            save->field_0x0.field_0x30.progress.field_0x6C = 0;
         }
         break;
     }

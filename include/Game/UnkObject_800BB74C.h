@@ -9,7 +9,7 @@
 #include "layout_check.h"
 
 /* One of the three 0x18-byte parts at 0x4 of a UnkRecord_801E5684 (placeholder name). The
- * compiler-generated constructor (0x801E56CC in the USA release) only constructs the time, and the
+ * compiler-generated constructor (0x801E56CC in USA (GUPE8P)) only constructs the time, and the
  * generated copy assignment (0x801E5540) copies the members one by one. folderStoryRoute draws a
  * route line in its lit colour when field_0x0 of the line's part is non-zero, and dims a stage
  * whose three parts all have it clear (meaning unknown). */
@@ -40,43 +40,61 @@ struct UnkRecord_801E5684 {
 };
 CHECK_SIZEOF(UnkRecord_801E5684, 0x60);
 
-/* The 0x1744-byte object at 0x30 of a UnkObject_801E55E0 (placeholder name after its
- * constructor at 0x801E5614 in the USA release; the original class is unknown).
- * The generated copy assignment (0x801E53C4) copies field_0x0 alone, field_0x4 as one block and
- * the other members one by one. */
-struct UnkObject_801E5614 {
-    /* Constructs the members; the body is empty (0x801E5614). */
-    UnkObject_801E5614();
-
+/* The player's progress, which GoalAction::fn_80204D00 updates at the goal of a stage: field_0x6C
+ * and field_0x70 belong to the hard mode (StageSequence::PlayHard), the other members to the story
+ * (StageSequence::PlayStory). Placeholder name after fn_801E5040, which looks up the row of the
+ * story's stages in a table of 326; the meaning is inferred from these uses.
+ *
+ * That it is a record of its own is inferred from two facts. fn_801E5040, fn_80204D00,
+ * StoryCheck::fn_801ABDB8 and the constructor of PlayStory's phase keep its address in a register
+ * and use only these members through it; fn_80204D00 reaches the members behind it from the save
+ * object. And UnkObject_801E55E0's constructor calls UnkObject_801E5614's, so that one contains a
+ * call that GC/2.7 could expand as well, here another record's generated constructor.
+ *
+ * The generated copy assignment, which is expanded in UnkObject_801E5614's (0x801E53C4), copies
+ * field_0x0 alone, field_0x4 as one block and the other members one by one. */
+struct UnkProgress_801E5040 {
     /* The index of the last used word of field_0x4: folderStoryRoute reads the words 0 to this
-     * index (meaning unknown). fn_802D1118 (0x802D1174 in the USA release) and fn_802D20C0
+     * index (meaning unknown). fn_802D1118 (0x802D1174 in USA (GUPE8P)) and fn_802D20C0
      * (0x802D2144) store 0 in one branch each; fn_80204D00 stores a record number at this index,
      * adds 1 (0x80204D94) and stores another at the new index, with no upper bound check. The index
      * must be at most 0x17: folderStoryRoute indexes field_0x4 with 0 to it unchecked (0x800BB5E0
      * and 0x800BB8B4). */
-    /* 0x0000 */ s32 field_0x0;
+    /* 0x00 */ s32 field_0x0;
     /* Record numbers (the index of a UnkRecord_801E5684 and of a UnkRecord_80176C3C).
      * folderStoryRoute marks the stages whose number is among them. Its line code skips the
      * numbers above 0x1B and colours the line node between the stages of each two consecutive
      * remaining ones 0xFFFFFFC0 when the scene has that node (meaning unknown).
-     * UnkObject_800BB74C::fn_801E51E4 stores 5 in the first word of an object that it clears. */
-    /* 0x0004 */ s32 field_0x4[0x18];
+     * UnkObject_800BB74C::fn_801E51E4 stores 5 in the first word of an object that it clears.
+     * The original has an enum here, whose enumerators are unknown: the PS2 release (SLUS-21261)
+     * copies each number as a byte (0x2D1B74). */
+    /* 0x04 */ s32 field_0x4[0x18];
     /* fn_80204D00 stores the word at 0x20 of entry 0 of UnkManager_80079808 here (0x80204E40), in
      * the branch where it also extends field_0x4: the word at 0xCC of lbl_8057D6A0 is 1 and bit
      * 0x10 of the word at 0x8 of the current stage record is clear (meaning unknown). */
-    /* 0x0064 */ s32 field_0x64;
+    /* 0x64 */ s32 field_0x64;
     /* In the same branch, fn_80204D00 stores the word at 0x10 of UnkManager_80074470 here when the
-     * byte at 0xB1 of lbl_8057D6A0 is clear (0x80204DE0; meaning unknown). fn_801E5040 compares it
-     * with 3 and 5 for record number 0x27. */
-    /* 0x0068 */ s32 field_0x68;
+     * byte at 0xB1 of lbl_8057D6A0 is clear (0x80204DE0). GoalAction::fn_802050A0 takes 3, 4 and 5
+     * as the dark, normal and hero mission, and fn_801E5040 compares it with 3 and 5 for record
+     * number 0x27. The original has an enum here too (a byte at 0x2D1BA4 in the PS2 release); its
+     * other values are unknown. */
+    /* 0x68 */ s32 field_0x68;
     /* fn_80204D00 adds 1 to it when the byte at 0x125 of lbl_8057D6A0 is set (0x80204E60; meaning
      * unknown). */
-    /* 0x006C */ s32 field_0x6C;
+    /* 0x6C */ s32 field_0x6C;
     /* fn_80204D00 (0x80204E74) and TPauseManager's fn_801E3120 (answer 2 of fn_802E58B4) and
      * fn_801E333C (pause text entry 2) store the word at 0x20 of entry 0 of UnkManager_80079808
      * here when the byte at 0x125 of lbl_8057D6A0 is set (meaning unknown). */
-    /* 0x0070 */ s32 field_0x70;
-    /* 0x0074 */ UnkBitFlagWord<u16> field_0x74;
+    /* 0x70 */ s32 field_0x70;
+    /* 0x74 */ UnkBitFlagWord<u16> field_0x74;
+};
+CHECK_SIZEOF(UnkProgress_801E5040, 0x78);
+
+/* The 0x1744-byte object at 0x30 of a UnkObject_801E55E0 (placeholder name after its generated
+ * constructor at 0x801E5614 in USA (GUPE8P); the original class is unknown). The generated copy
+ * assignment is at 0x801E53C4. */
+struct UnkObject_801E5614 {
+    /* 0x0000 */ UnkProgress_801E5040 progress; /* name inferred */
     /* 0x0078 */ UnkRecord_801E5684 field_0x78[0x3B];
     /* 0x1698 */ u8 field_0x1698;
     /* 0x1699 */ u8 field_0x1699;
@@ -119,13 +137,10 @@ struct UnkRecord_801E51E4 {
 };
 CHECK_SIZEOF(UnkRecord_801E51E4, 0x18);
 
-/* One of the two 0x1F5C-byte halves of UnkObject_800BB74C (placeholder name after its
- * constructor at 0x801E55E0 in the USA release; the original class is unknown). The generated
+/* One of the two 0x1F5C-byte halves of UnkObject_800BB74C (placeholder name after its generated
+ * constructor at 0x801E55E0 in USA (GUPE8P); the original class is unknown). The generated
  * copy assignment is at 0x801E52F0. */
 struct UnkObject_801E55E0 {
-    /* Constructs field_0x30; the body is empty (0x801E55E0). */
-    UnkObject_801E55E0();
-
     /* 0x0000 */ UnkPair_801E52F0 field_0x0;
     /* 0x0008 */ UnkPair_801E52F0 field_0x8;
     /* 0x0010 */ UnkPair_801E52F0 field_0x10;
@@ -144,8 +159,8 @@ CHECK_SIZEOF(UnkObject_801E55E0, 0x1F5C);
  * RTTI). */
 class UnkObject_800BB74C : public Sonicteam::System::Singleton<UnkObject_800BB74C> {
   public:
-    /* Constructs both halves and calls fn_801E51E4 with a null source (0x801E559C in the USA
-     * release). */
+    /* Constructs both halves and calls fn_801E51E4 with a null source (0x801E559C in USA
+     * (GUPE8P)). */
     UnkObject_800BB74C();
 
     /* Copies 0x1F5C bytes from source to field_0x0, or, when source is null, clears field_0x0 and
@@ -178,7 +193,7 @@ int fn_801E5038(UnkObject_800BB74C *object);
  * the seven tables at USA 0x8053D9B0, a record number that is among the object's used record
  * numbers; -1 when there is none. Record number 0x27 only counts for entry value 4 when
  * field_0x68 is 3 and for entry value 5 when field_0x68 is 5. Requires a live object whose
- * used-record index (field_0x30.field_0x0) is at most 0x17, as for that member. */
+ * used-record index (progress.field_0x0) is at most 0x17, as for that member. */
 int fn_801E5040(UnkObject_800BB74C *object);
 /* The record number at index index of record number table table (USA 0x8053D9B0). Neither is range
  * checked: valid tables are 0 to 6 and valid indices 0 to 9. */

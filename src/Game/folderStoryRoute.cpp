@@ -120,13 +120,13 @@ void folderStoryRoute::fn_800BB7A4() {
             if (icon->bit == -1) {
                 int index;
 
-                for (index = 0; index <= object->field_0x0.field_0x30.field_0x0; index++) {
-                    if (object->field_0x0.field_0x30.field_0x4[index] == icon->record) {
+                for (index = 0; index <= object->field_0x0.field_0x30.progress.field_0x0; index++) {
+                    if (object->field_0x0.field_0x30.progress.field_0x4[index] == icon->record) {
                         break;
                     }
                 }
 
-                if (index <= object->field_0x0.field_0x30.field_0x0) {
+                if (index <= object->field_0x0.field_0x30.progress.field_0x0) {
                     node->SetPattern(1);
                 } else {
                     node->SetPattern(0);
@@ -203,8 +203,8 @@ void folderStoryRoute::fn_800BB3B4() {
     int number;
     int previous = -1;
 
-    while (index <= object->field_0x0.field_0x30.field_0x0) {
-        number = object->field_0x0.field_0x30.field_0x4[index];
+    while (index <= object->field_0x0.field_0x30.progress.field_0x0) {
+        number = object->field_0x0.field_0x30.progress.field_0x4[index];
 
         if (number > 0x1B) {
             index++;

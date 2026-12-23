@@ -53,18 +53,18 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
     switch (lbl_80584720.field_0x04) {
     case 0: {
         m_nextStageId = 100;
-        save->field_0x0.field_0x30.field_0x0 = 0;
-        save->field_0x0.field_0x30.field_0x4[0] = 5;
+        save->field_0x0.field_0x30.progress.field_0x0 = 0;
+        save->field_0x0.field_0x30.progress.field_0x4[0] = 5;
         m_prevStageId = -1;
         UnkObject_800BB74C *resetSave = UnkObject_800BB74C::Instance();
-        resetSave->field_0x0.field_0x30.field_0x64 = 5;
+        resetSave->field_0x0.field_0x30.progress.field_0x64 = 5;
         for (int i = 0; i < 0x14; i++) {
             lbl_8057D6A0.field_0xCC.field_0x8[i] = 0;
         }
         break;
     }
     case 1: {
-        UnkObject_801E5614 *story = &save->field_0x0.field_0x30;
+        UnkProgress_801E5040 *story = &save->field_0x0.field_0x30.progress;
         m_nextStageId = UnkObject_800B74B4::Instance()
                             ->GetRecord(story->field_0x4[story->field_0x0])
                             ->field_0x0;
@@ -80,7 +80,7 @@ Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
         m_nextStageId = 700;
         m_prevStageId = -1;
         UnkObject_800BB74C *resetSave = UnkObject_800BB74C::Instance();
-        resetSave->field_0x0.field_0x30.field_0x64 = 5;
+        resetSave->field_0x0.field_0x30.progress.field_0x64 = 5;
         for (int i = 0; i < 0x14; i++) {
             lbl_8057D6A0.field_0xCC.field_0x8[i] = 1;
         }
@@ -226,7 +226,7 @@ bool Phase::Impl::AdvanceStage(int status) {
     case 6:
         if (lbl_80584720.field_0x04 != 2) {
             int sub;
-            switch (save->field_0x0.field_0x30.field_0x68) {
+            switch (save->field_0x0.field_0x30.progress.field_0x68) {
             case 3:
                 sub = 0;
                 break;
@@ -323,7 +323,7 @@ bool Phase::Impl::StartSave() {
                 routeId = 0;
             }
             save->field_0x0.field_0x30.field_0x16A0.Set(routeId);
-            save->field_0x0.field_0x30.field_0x0 = 0;
+            save->field_0x0.field_0x30.progress.field_0x0 = 0;
             s8 routeStages[8];
             fn_801E515C(UnkObject_800BB74C::Instance(), routeStages, routeId);
             save->field_0x0.field_0x30.field_0x16E0.Set(routeStages[6]);
