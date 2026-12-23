@@ -317,7 +317,7 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
         }
         WeaponModel *model = m_weapon->field_0x1C;
         if (model && m_owner->field_0x230) {
-            fn_8006310C(model, m_owner->field_0x230->fn_800AA584());
+            model->fn_8006310C(m_owner->field_0x230->fn_800AA584());
         }
         m_owner->field_0x230->fn_8006C090(fn_8005B984(m_weapon->field_0x14));
         m_owner->field_0x230->fn_8006C09C(1, boost::bind(&ShadowWeapon::fn_8023A000, this, _1));

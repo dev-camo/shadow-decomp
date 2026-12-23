@@ -84,12 +84,12 @@ HealCannon::~HealCannon() {}
 
 void HealCannon::PlayShotEffects() {
     /* Matching workaround: the frame's matrix is a named local. The original copies the pointer
-     * that fn_80063234 returns to r0 before it sets up the fn_8040FB08 call (0x802759F0, USA
-     * (GUPE8P)), as MWCC does for a named variable; passing the call's result directly, also
-     * through an inline helper, moves it straight to r4 and gives 92 bytes against 96
-     * (measured). Whether the original names the pointer is not known. Revisit when
-     * another form with the same code is found. */
-    Matrix34 *matrix = fn_80063234(field_0x1C, 0);
+     * that WeaponModel::GetFrameMatrix returns to r0 before it sets up the fn_8040FB08 call
+     * (0x802759F0, USA (GUPE8P)), as MWCC does for a named variable; passing the call's result
+     * directly, also through an inline helper, moves it straight to r4 and gives 92 bytes against
+     * 96 (measured). Whether the original names the pointer is not known. Revisit when another form
+     * with the same code is found. */
+    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
 
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE02D, &position, 0, 1);

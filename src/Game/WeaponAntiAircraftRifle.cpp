@@ -98,26 +98,26 @@ AntiAircraftRifle::~AntiAircraftRifle() {
 
 void AntiAircraftRifle::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponGunBase::fn_8005CFF0(position, rotation);
-    fn_800632E8(field_0x1C, position, rotation);
+    field_0x1C->fn_800632E8(position, rotation);
 }
 
 void AntiAircraftRifle::Update(float dt) {
     WeaponGunBase::Update(dt);
-    fn_800632A0(field_0x1C, dt);
+    field_0x1C->fn_800632A0(dt);
 }
 
 float AntiAircraftRifle::Shoot(const Vector3 &arg) {
-    fn_80051C34(field_0x14, fn_80069424(this, fn_80063234(field_0x1C, 0), arg));
-    PlayShotEffects(fn_80063234(field_0x1C, 0), lbl_805EF980);
-    fn_8005E418(fn_80063234(field_0x1C, 1), 0xDE, m_owner);
+    fn_80051C34(field_0x14, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
+    PlayShotEffects(field_0x1C->GetFrameMatrix(0), lbl_805EF980);
+    fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xDE, m_owner);
     fn_8005EB94(1);
     return 1.0f / 6.0f;
 }
 
 float AntiAircraftRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(field_0x14, fn_80069298(this, fn_80063234(field_0x1C, 0), arg, target));
-    PlayShotEffects(fn_80063234(field_0x1C, 0), lbl_805EF980);
-    fn_8005E418(fn_80063234(field_0x1C, 1), 0xDE, m_owner);
+    fn_80051C34(field_0x14, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
+    PlayShotEffects(field_0x1C->GetFrameMatrix(0), lbl_805EF980);
+    fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xDE, m_owner);
     fn_8005EB94(1);
     return 1.0f / 6.0f;
 }

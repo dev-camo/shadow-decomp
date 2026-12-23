@@ -53,11 +53,11 @@ class BlackSword : public WeaponStickBase {
     static void Finalize();
     static void Initialize();
 
-    /* Sets the stick's line from model frames 0 and 1 (fn_80063234 falls back to frame 0 when
-     * frame 1 is out of range; requires a live field_0x1C model with usable frame-0 storage). When
-     * m_trail is non-null, updates m_points[0..6] from field_0x40, field_0x4C, and GetScale()
-     * while fn_8004EAC0(m_trail) is true (requiring fn_8005CFF0 to have populated field_0x40
-     * beforehand), and otherwise clears m_trail without releasing it. The trail borrows
+    /* Sets the stick's line from model frames 0 and 1 (WeaponModel::GetFrameMatrix falls back to
+     * frame 0 when frame 1 is out of range; requires a live field_0x1C model with usable frame-0
+     * storage). When m_trail is non-null, updates m_points[0..6] from field_0x40, field_0x4C, and
+     * GetScale() while fn_8004EAC0(m_trail) is true (requiring fn_8005CFF0 to have populated
+     * field_0x40 beforehand), and otherwise clears m_trail without releasing it. The trail borrows
      * m_points[0..6] until ReleaseTrail detaches them or the trail task can no longer update. */
     void UpdateLine();
 
@@ -126,20 +126,20 @@ BlackSword::~BlackSword() {
 
 void BlackSword::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponStickBase::fn_8005CFF0(position, rotation);
-    fn_800632E8(field_0x1C, position, rotation);
+    field_0x1C->fn_800632E8(position, rotation);
     field_0x40 = *position;
     field_0x4C = *rotation;
 }
 
 void BlackSword::Update(float dt) {
     WeaponStickBase::Update(dt);
-    fn_800632A0(field_0x1C, dt);
+    field_0x1C->fn_800632A0(dt);
     UpdateLine();
 }
 
 void BlackSword::fn_8005CF64() {
     if (field_0x1C != 0) {
-        fn_80063130(field_0x1C);
+        field_0x1C->fn_80063130();
     }
     if (m_trail != 0) {
         m_trail->fn_802DE9BC();
@@ -149,7 +149,7 @@ void BlackSword::fn_8005CF64() {
 
 void BlackSword::fn_8005CF38() {
     if (field_0x1C != 0) {
-        fn_80063154(field_0x1C);
+        field_0x1C->fn_80063154();
     }
     if (m_trail != 0) {
         m_trail->fn_802DE9CC();
@@ -172,8 +172,8 @@ void BlackSword::EndAttack() {
 }
 
 void BlackSword::UpdateLine() {
-    Vector3 start = fn_8040FB08(fn_80063234(field_0x1C, 0));
-    Vector3 end = fn_8040FB08(fn_80063234(field_0x1C, 1));
+    Vector3 start = fn_8040FB08(field_0x1C->GetFrameMatrix(0));
+    Vector3 end = fn_8040FB08(field_0x1C->GetFrameMatrix(1));
 
     SetLine(start, end);
 

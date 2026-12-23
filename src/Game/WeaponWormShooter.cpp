@@ -64,7 +64,7 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
     virtual void fn_80276BB4();
     /* Fires the worm at frame (frameIndex + 1) of the model, counts it as fired, plays the shot
      * sound and advances the lock-on shot state; returns the time to the next shot. Requires a
-     * live field_0x1C model with a usable frame 0: fn_80063234 calls
+     * live field_0x1C model with a usable frame 0: WeaponModel::GetFrameMatrix calls
      * UnkModel_8006465C::GetFrameMatrix, whose signed test (USA (GUPE8P) 0x80064150) sends an
      * index at or above the frame count to frame 0, while a negative index is not caught.
      * frameIndex + 1 becomes field_0x40, the next update's first loop bound, so it must not
@@ -208,7 +208,7 @@ WormShooterBase::WormShooterBase(const boost::weak_ptr<CharInfo> &owner, int wea
     m_worms.reset(new WeaponModel *[lockonCount]);
     for (int i = 0; i < lockonCount; i++) {
         WeaponModel *worm = new WeaponModel(owner, wormModel);
-        fn_80063154(worm);
+        worm->fn_80063154();
         m_worms[i] = worm;
     }
     field_0x40 = 0;
@@ -225,13 +225,13 @@ WormShooterBase::~WormShooterBase() {
 
 void WormShooterBase::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponLockonBase::fn_8005CFF0(position, rotation);
-    fn_800632E8(field_0x1C, position, rotation);
+    field_0x1C->fn_800632E8(position, rotation);
 }
 
 void WormShooterBase::Update(float dt) {
     WeaponLockonBase::fn_8005FAF0(dt);
-    fn_800632A0(field_0x1C, dt);
-    fn_8005F854(fn_80063234(field_0x1C, 0), fn_80051AC8(field_0x14));
+    field_0x1C->fn_800632A0(dt);
+    fn_8005F854(field_0x1C->GetFrameMatrix(0), fn_80051AC8(field_0x14));
     fn_8005FACC(dt);
 
     int ready = fn_8005F9C8();
@@ -240,22 +240,22 @@ void WormShooterBase::Update(float dt) {
     }
     int i;
     for (i = 0; i < field_0x40; i++) {
-        fn_80063154(m_worms[i]);
+        m_worms[i]->fn_80063154();
     }
     for (; i < ready; i++) {
-        Matrix34 *matrix = fn_80063234(field_0x1C, i + 1);
-        fn_800632C4(m_worms[i], matrix);
-        fn_80063130(m_worms[i]);
+        Matrix34 *matrix = field_0x1C->GetFrameMatrix(i + 1);
+        m_worms[i]->fn_800632C4(matrix);
+        m_worms[i]->fn_80063130();
     }
     int count = fn_8005F9EC();
     for (; i < count; i++) {
-        fn_80063154(m_worms[i]);
+        m_worms[i]->fn_80063154();
     }
 }
 
 float WormShooterBase::fn_80276BE4(const boost::shared_ptr<Weapon::LockonTarget> &target,
                                    int frameIndex) {
-    Matrix34 *matrix = fn_80063234(field_0x1C, frameIndex + 1);
+    Matrix34 *matrix = field_0x1C->GetFrameMatrix(frameIndex + 1);
     field_0x40 = frameIndex + 1;
     fn_80051C34(field_0x14, fn_800690E4(this, matrix, target));
     PlayShotSound(field_0x14, matrix, GetOwner());

@@ -78,7 +78,7 @@ void UnkTailImpl_8032D0FC::Update(float dt) {
 void UnkTailImpl_8032D0FC::LoadModel(const Unk801A35ACParameters *parameters) {
     m_model = new WeaponModel(fn_80078C4C(m_owner.get()), &s_tailModel);
     if (m_model != 0) {
-        fn_8006310C(m_model, parameters);
+        m_model->fn_8006310C(parameters);
     }
 }
 
@@ -92,8 +92,8 @@ void UnkTailImpl_8032D0FC::UpdateModel(float dt) {
         } else {
             matrix = *m_nodeMatrix;
         }
-        fn_800632C4(m_model, &matrix);
-        fn_800632A0(m_model, dt);
+        m_model->fn_800632C4(&matrix);
+        m_model->fn_800632A0(dt);
     }
 }
 
@@ -113,20 +113,20 @@ void Tail::fn_8032CDD8(std::vector<void *> &) {}
 
 void Tail::fn_8032CD90(int arg) {
     if (m_impl->m_model != 0) {
-        fn_80063258(m_impl->m_model, arg);
-        fn_8006327C(m_impl->m_model);
+        m_impl->m_model->fn_80063258(arg);
+        m_impl->m_model->fn_8006327C();
     }
 }
 
 void Tail::fn_8032CD60() {
     if (m_impl->m_model != 0) {
-        fn_80063130(m_impl->m_model);
+        m_impl->m_model->fn_80063130();
     }
 }
 
 void Tail::fn_8032CD30() {
     if (m_impl->m_model != 0) {
-        fn_80063154(m_impl->m_model);
+        m_impl->m_model->fn_80063154();
     }
 }
 

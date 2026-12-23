@@ -85,8 +85,8 @@ void UnkFeatherImpl_8032D4C0::UpdateModel(float dt) {
         } else {
             matrix = *m_nodeMatrix;
         }
-        fn_800632C4(m_model, &matrix);
-        fn_800632A0(m_model, dt);
+        m_model->fn_800632C4(&matrix);
+        m_model->fn_800632A0(dt);
     }
 }
 
@@ -105,13 +105,13 @@ void Feather::fn_8032D1BC(std::vector<void *> &) {}
 
 void Feather::fn_8032D18C() {
     if (m_impl->m_model != 0) {
-        fn_80063130(m_impl->m_model);
+        m_impl->m_model->fn_80063130();
     }
 }
 
 void Feather::fn_8032D15C() {
     if (m_impl->m_model != 0) {
-        fn_80063154(m_impl->m_model);
+        m_impl->m_model->fn_80063154();
     }
 }
 

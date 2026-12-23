@@ -131,18 +131,18 @@ Torch::~Torch() {
 
 void Torch::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponBase::fn_8005CFF0(position, rotation);
-    fn_800632E8(field_0x1C, position, rotation);
+    field_0x1C->fn_800632E8(position, rotation);
 }
 
 void Torch::Update(float dt) {
     WeaponStickBase::Update(dt);
-    fn_800632A0(field_0x1C, dt);
+    field_0x1C->fn_800632A0(dt);
     UpdateLine();
 }
 
 void Torch::fn_8005CF64() {
     if (field_0x1C != 0) {
-        fn_80063130(field_0x1C);
+        field_0x1C->fn_80063130();
     }
     if (m_trail != 0) {
         m_trail->fn_802DE9BC();
@@ -155,7 +155,7 @@ void Torch::fn_8005CF64() {
 
 void Torch::fn_8005CF38() {
     if (field_0x1C != 0) {
-        fn_80063154(field_0x1C);
+        field_0x1C->fn_80063154();
     }
     if (m_trail != 0) {
         m_trail->fn_802DE9CC();
@@ -186,8 +186,8 @@ void Torch::EndAttack() {
 /* Sets the stick's line from model frames 0 and 1, moves the trail (forgetting it once
  * fn_8004EAC0 reports it gone), and moves the flame and its collision to the tip (frame 1). */
 void Torch::UpdateLine() {
-    Vector3 start = fn_8040FB08(fn_80063234(field_0x1C, 0));
-    Vector3 end = fn_8040FB08(fn_80063234(field_0x1C, 1));
+    Vector3 start = fn_8040FB08(field_0x1C->GetFrameMatrix(0));
+    Vector3 end = fn_8040FB08(field_0x1C->GetFrameMatrix(1));
 
     SetLine(start, end);
 
@@ -319,7 +319,7 @@ void TorchItem::Update(float dt) {
 /* Moves the flame to model frame 2 (when the model exists). */
 void TorchItem::UpdateEffect() {
     if (m_model != 0) {
-        m_flamePosition = fn_8040FB08(fn_80063234(m_model, 2));
+        m_flamePosition = fn_8040FB08(m_model->GetFrameMatrix(2));
     }
     if (!m_flame.expired()) {
         fn_80425E4C(m_flame.lock().get(), m_flamePosition);

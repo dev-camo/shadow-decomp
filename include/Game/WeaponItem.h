@@ -48,8 +48,9 @@ class Item {
     void fn_8005F274(const Vector3 *position, const UnkRotation3 *rotation);
     /* Transforms inPosition/inRotation by frame 1 relative to frame 0 of m_model into
      * outPosition/outRotation when m_model is non-null (requiring usable frame-0 storage;
-     * fn_80063234 falls back to frame 0 when index 1 is out of range), or copies inPosition and
-     * inRotation directly when m_model is null. Requires non-null pointers (USA 0x8005F0F4). */
+     * WeaponModel::GetFrameMatrix falls back to frame 0 when index 1 is out of range), or copies
+     * inPosition and inRotation directly when m_model is null. Requires non-null pointers (USA
+     * 0x8005F0F4). */
     void fn_8005F0F4(Vector3 *outPosition, UnkRotation3 *outRotation, const Vector3 *inPosition,
                      const UnkRotation3 *inRotation);
 

@@ -34,11 +34,11 @@ WeaponVacuumBase::WeaponVacuumBase(const boost::weak_ptr<CharInfo> &owner, int w
 
 void WeaponVacuumBase::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponBase::fn_8005CFF0(position, rotation);
-    fn_800632E8(field_0x1C, position, rotation);
+    field_0x1C->fn_800632E8(position, rotation);
 }
 
 void WeaponVacuumBase::Update(float dt) {
-    fn_800632A0(field_0x1C, dt);
+    field_0x1C->fn_800632A0(dt);
     field_0x48 = field_0x4C;
     field_0x4C = 0;
     field_0x50 = field_0x54;
@@ -107,7 +107,7 @@ void WeaponVacuumBase::fn_80239C28(const boost::weak_ptr<VacuumObject> &object) 
 void WeaponVacuumBase::fn_80239A34(const Vector3 *position) {
     if (!field_0x40.expired()) {
         boost::shared_ptr<VacuumObject> object = field_0x40.lock();
-        Matrix34 matrix(*fn_80063234(field_0x1C, 0));
+        Matrix34 matrix(*field_0x1C->GetFrameMatrix(0));
         Vector3 target = matrix.TransformDirection(Vector3(0.0f, 0.0f, s_pullDistance));
 
         target += *position;
@@ -116,7 +116,7 @@ void WeaponVacuumBase::fn_80239A34(const Vector3 *position) {
 }
 
 boost::weak_ptr<Target> WeaponVacuumBase::fn_80239604(float radius) {
-    Matrix34 *matrix = fn_80063234(field_0x1C, 0);
+    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
     Vector3 direction = matrix->TransformDirection(Vector3(0.0f, 0.0f, 1.0f));
 

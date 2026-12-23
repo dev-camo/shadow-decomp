@@ -1,4 +1,4 @@
-/* Weapon::Item (class name from RTTI, with no bases): stage pickup item wrapping an
+/* Weapon::Item (class name from RTTI, with no bases): stage pickup item wrapping a
  * WeaponModel. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/WeaponItem.h"
@@ -22,8 +22,8 @@ Item::~Item() {
 
 void Item::fn_8005F274(const Vector3 *position, const UnkRotation3 *rotation) {
     if (m_model != 0) {
-        fn_800632E8(m_model, position, rotation);
-        fn_800632A0(m_model, 0.0f);
+        m_model->fn_800632E8(position, rotation);
+        m_model->fn_800632A0(0.0f);
     }
 }
 
@@ -33,7 +33,7 @@ void Item::fn_8005F0F4(Vector3 *outPosition, UnkRotation3 *outRotation, const Ve
         Matrix34 matrix;
         matrix = Matrix34::Translation(*inPosition);
         matrix = fn_8040FFBC(matrix, inRotation, 2);
-        matrix *= *fn_80063234(m_model, 1) * fn_80063234(m_model, 0)->Inverse();
+        matrix *= *m_model->GetFrameMatrix(1) * m_model->GetFrameMatrix(0)->Inverse();
         Vector3 forward;
         forward = matrix.TransformDirection(Vector3(0.0f, 0.0f, -1.0f));
         Vector3 up;
@@ -48,13 +48,13 @@ void Item::fn_8005F0F4(Vector3 *outPosition, UnkRotation3 *outRotation, const Ve
 
 void Item::Update(float dt) {
     if (m_model != 0) {
-        fn_800632A0(m_model, dt);
+        m_model->fn_800632A0(dt);
     }
 }
 
 void Item::fn_8005F09C() {
     if (m_model != 0) {
-        fn_800631D0(m_model);
+        m_model->fn_800631D0();
     }
 }
 

@@ -80,28 +80,28 @@ Splitter::~Splitter() {
  * WeaponBase::fn_8005CFF0 and fn_800632E8). */
 void Splitter::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     Weapon::WeaponBase::fn_8005CFF0(position, rotation);
-    fn_800632E8(field_0x1C, position, rotation);
+    field_0x1C->fn_800632E8(position, rotation);
 }
 
 void Splitter::Update(float dt) {
     Weapon::WeaponGunBase::Update(dt);
-    fn_800632A0(field_0x1C, dt);
+    field_0x1C->fn_800632A0(dt);
 }
 
 /* Shoot, ShootAt, Fire, and PlayShotEffects require a non-null field_0x1C with usable frame 0
- * storage (fn_80063234(field_0x1C, 0)), a live sound manager from
+ * storage (field_0x1C->GetFrameMatrix(0)), a live sound manager from
  * UnkSoundManagerSingleton_80053164::Instance() (passed directly to fn_801D53C4), and valid
  * borrowed time-scale float storage from fn_8005E418(m_owner) for as long as the created effect
  * updates (a live m_owner requires readable storage at field_0x60 + 1; an expired m_owner falls
  * back to global storage at lbl_8057D6A0.field_0xC.field_0x10). */
 float Splitter::Shoot(const Vector3 &arg) {
-    UnkParams_80051D10 params = fn_80069424(this, fn_80063234(field_0x1C, 0), arg);
+    UnkParams_80051D10 params = fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg);
     params.field_0x38 = field_0x3C;
     return Fire(params);
 }
 
 float Splitter::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    UnkParams_80051D10 params = fn_80069298(this, fn_80063234(field_0x1C, 0), arg, target);
+    UnkParams_80051D10 params = fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target);
     params.field_0x38 = field_0x3C;
     return Fire(params);
 }
@@ -117,10 +117,10 @@ void Splitter::PlayShotEffects() {
     /* Matching workaround: named matrix local matches the original's mr r0, r3 / mr r4, r0 before
      * fn_8040FB08 (same pattern as WeaponSpecialOmochaoGun.cpp). Revisit when another form with
      * the same code is found. */
-    Matrix34 *matrix = fn_80063234(field_0x1C, 0);
+    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x2029, &position, 0, 1, 0, 0);
-    fn_8005E418(fn_80063234(field_0x1C, 0), 0x1AD, m_owner);
+    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x1AD, m_owner);
 }
 
 } // namespace

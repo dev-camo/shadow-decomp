@@ -31,7 +31,7 @@ class TankCannon : public WeaponCannonBase {
     /* Triggers model action 1 via fn_80063258, plays sound 0x2017 at frame 0 (requiring a live
      * sound manager from UnkSoundManagerSingleton_80053164::Instance()), and spawns effect 0x115 at
      * frame 0 through fn_8005E418. Requires a live field_0x1C model with usable frame-0 storage
-     * (fn_80063234(field_0x1C, 0) is dereferenced by fn_8040FB08). When m_owner is live,
+     * (field_0x1C->GetFrameMatrix(0) is dereferenced by fn_8040FB08). When m_owner is live,
      * fn_8005E418 derives the effect's time-scale float pointer from offset 0x4 of the object at
      * CharInfo::field_0x60 and releases the owner lock before returning; that float storage must
      * remain valid while the effect is updated (an expired owner falls back to global storage). */
@@ -74,15 +74,15 @@ inline TankCannon::TankCannon(const boost::weak_ptr<CharInfo> &owner)
     : WeaponCannonBase(owner, kTankCannonType, &s_weaponModel) {}
 
 void TankCannon::PlayShotEffects() {
-    fn_80063258(field_0x1C, 1);
-    /* Matching workaround: the frame's matrix is a named local so MWCC copies fn_80063234's
-     * return value through r0 before setting up fn_8040FB08. Revisit when another form with the
-     * same code is found. */
-    Matrix34 *matrix = fn_80063234(field_0x1C, 0);
+    field_0x1C->fn_80063258(1);
+    /* Matching workaround: the frame's matrix is a named local so MWCC copies
+     * WeaponModel::GetFrameMatrix's return value through r0 before setting up fn_8040FB08. Revisit
+     * when another form with the same code is found. */
+    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
 
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x2017, &position, 0, 1, 0, 0);
-    fn_8005E418(fn_80063234(field_0x1C, 0), 0x115, m_owner);
+    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x115, m_owner);
 }
 
 void TankCannon::Initialize() {

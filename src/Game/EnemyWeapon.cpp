@@ -34,7 +34,7 @@ void EnemyWeapon::fn_801AB754(int weaponType) {
     }
     m_weapon = fn_8005BBF4(m_owner, weaponType);
     if (m_weapon && m_weapon->field_0x1C != 0) {
-        fn_8006310C(m_weapon->field_0x1C, &m_parameters);
+        m_weapon->field_0x1C->fn_8006310C(&m_parameters);
     }
 }
 
