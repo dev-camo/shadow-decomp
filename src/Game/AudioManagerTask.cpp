@@ -353,7 +353,12 @@ UnkSound_801D9888 *fn_801D5A64(UnkSoundManager_80053164 *manager, u16 id, const 
 
 /* Matching workaround: declare n with the search variables and initialize it just before
  * each loop. Initializing it at declaration moves the two loop bounds ahead of the
- * candidate indices. Revisit when the original slot search is known. */
+ * candidate indices. Revisit when the original slot search is known.
+ * The first search (USA (GUPE8P) 0x801D56DC to 0x801D5768) reads the slot through a pointer to
+ * const, and updates gets its value inside the comparison. Without the const 231 of the function's
+ * 251 words differ, with a statement of its own for updates 4, and with the count read twice 7. Two
+ * const getters of the slot would give the same code, but the PS2 release (SLUS-21261) has no call
+ * in this search (0x303054 to 0x3030DC), while it calls the flags' Test further on (0x3032BC). */
 s8 fn_801D5678(UnkSoundManager_80053164 *manager, UnkSoundEntry_801D852C *entry, u8 priority) {
     if (entry == 0) {
         return -1;
@@ -364,7 +369,7 @@ s8 fn_801D5678(UnkSoundManager_80053164 *manager, UnkSoundEntry_801D852C *entry,
     if (entry->field_0xE & 0x2) {
         s8 i = manager->field_0xD;
         s8 n;
-        UnkSound_801D9888 *sound = &manager->field_0x4[i];
+        const UnkSound_801D9888 *sound = &manager->field_0x4[i];
         s8 equal = -1;
         s8 lower = -1;
         u16 count;
@@ -374,18 +379,19 @@ s8 fn_801D5678(UnkSoundManager_80053164 *manager, UnkSoundEntry_801D852C *entry,
                 slot = i;
                 break;
             }
-            const u8 level = sound->field_0x3;
+            u8 level = sound->field_0x3;
             if (level < priority) {
                 lower = i;
             } else if (priority == level) {
+                u16 updates;
                 if (equal < 0) {
                     /* Original behaviour: the first slot of equal priority is stored as lower,
                      * so equal stays -1. */
                     count = sound->field_0x10;
                     lower = i;
-                } else if (count < sound->field_0x10) {
+                } else if (count < (updates = sound->field_0x10)) {
                     equal = i;
-                    count = sound->field_0x10;
+                    count = updates;
                 }
             }
             i++;
