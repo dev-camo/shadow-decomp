@@ -243,7 +243,7 @@ class LandALoadMananger : public Task {
         STATE_DONE
     };
 
-    /* Registers the task with UnkManager_80014B90 under the name "LandALoadManager". */
+    /* Registers the task with InitManager under the name "LandALoadManager". */
     LandALoadMananger(Task *parent, const char *name, int block, UnkBlockPart_8003A540 *part);
     virtual ~LandALoadMananger();
     virtual void Update(float dt);

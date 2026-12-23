@@ -2,7 +2,7 @@
  * the thread hands the finished read to a TFileControlAsycManager task. The functions are defined
  * in reverse address order because the compiler emits them in reverse definition order. */
 #include "Game/TBGReadManager.h"
-#include "Game/UnkManager_80014B90.h"
+#include "Game/InitManager.h"
 #include "rw/rtfsyst.h"
 #include <cstdio>
 #include <cstring>
@@ -166,9 +166,9 @@ void TBGReadManager::Update(float dt) {
 void TBGReadManager::SetLoading(bool loading) {
     if (m_loading != loading) {
         if (loading) {
-            fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 1, "File Loading");
+            fn_8025D1C4(InitManagerSingleton::Instance(), this, 1, "File Loading");
         } else {
-            fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
+            fn_8025D144(InitManagerSingleton::Instance(), this);
         }
         m_loading = loading;
     }

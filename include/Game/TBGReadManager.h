@@ -38,7 +38,7 @@ class TBGReadManager : public Task {
 
     /* Pauses (true) or resumes (false) the background reading and prints which. */
     static void SetPaused(bool paused);
-    /* Registers this task with UnkManager_80014B90 as "File Loading" while loading is true and
+    /* Registers this task with InitManager as "File Loading" while loading is true and
      * removes it otherwise; it does nothing when the state does not change. */
     void SetLoading(bool loading);
     /* Appends a copy of request to queue (requires 0 <= queue < 3) and returns true. When the

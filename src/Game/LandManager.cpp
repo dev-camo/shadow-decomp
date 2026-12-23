@@ -15,7 +15,7 @@
 #include "Game/TOneFile.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/TTextureChangeManager.h"
-#include "Game/UnkManager_80014B90.h"
+#include "Game/InitManager.h"
 #include "Game/UnkObject_80014534.h"
 #include "Game/CLIGHT.h"
 #include "Game/UnkSingleton_8000DCC0.h"
@@ -354,7 +354,7 @@ LandALoadMananger::LandALoadMananger(Task *parent, const char *name, int block,
     m_entry = 2;
     m_texIndex = 0;
     m_block = block;
-    fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 0, "LandALoadManager");
+    fn_8025D1C4(InitManagerSingleton::Instance(), this, 0, "LandALoadManager");
 }
 
 LandALoadMananger::~LandALoadMananger() {
@@ -364,7 +364,7 @@ LandALoadMananger::~LandALoadMananger() {
     if (m_texFile != NULL) {
         delete m_texFile;
     }
-    fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
+    fn_8025D144(InitManagerSingleton::Instance(), this);
 }
 
 /* The callbacks move the task on too: OnTexDictLoaded caches the dictionary and goes to

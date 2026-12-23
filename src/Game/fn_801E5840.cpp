@@ -60,7 +60,7 @@
 #include "Game/UnkLock_800379E4.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/TTextureChangeManager.h"
-#include "Game/UnkManager_80014B90.h"
+#include "Game/InitManager.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
@@ -166,7 +166,7 @@ extern "C" void fn_801E59C4(void) {
     UnkFileManager_800371D8::Instance();
     UnkHandleListPoolSingleton_80045AD0::Instance();
     UnkHandleTableSingleton_80045A00::Instance();
-    UnkManagerSingleton_80014B90::Instance();
+    InitManagerSingleton::Instance();
     UnkManager_8003A840::Instance();
     TOneFileAsyncManagerSingleton::Instance();
     UnkObject_801E6488::Instance();

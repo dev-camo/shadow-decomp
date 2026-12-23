@@ -5,7 +5,7 @@
 #include "Game/TPauseManager.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/TOneFile.h"
-#include "Game/UnkManager_80014B90.h"
+#include "Game/InitManager.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/AudioManager.h"
@@ -32,7 +32,7 @@ EndAction::~EndAction() {
 
 void EndAction::fn_8017458C() {
     if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
-        if (fn_8025D104(UnkManagerSingleton_80014B90::Instance(), 2) ||
+        if (fn_8025D104(InitManagerSingleton::Instance(), 2) ||
             !TOneFileAsyncManagerSingleton::Instance()->IsEmpty() || lbl_805EE194 != 0) {
             if (!m_flag) {
                 m_flag = 1;

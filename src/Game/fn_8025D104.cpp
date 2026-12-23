@@ -1,5 +1,5 @@
 #include "Game/StageSequenceManager.h"
-#include "Game/UnkManager_80014B90.h"
+#include "Game/InitManager.h"
 #include "Game/UnkManager_801D3140.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkObject_800B74B4.h"
@@ -384,12 +384,12 @@ int fn_8025D280(s32 eventId) {
     return -1;
 }
 
-UnkManager_80014B90::UnkManager_80014B90() {
+InitManager::InitManager() {
     m_next = 0;
     memset(m_records, 0, sizeof(m_records));
 }
 
-bool fn_8025D1C4(UnkManager_80014B90 *manager, void *owner, int arg2, const char *name) {
+bool fn_8025D1C4(InitManager *manager, void *owner, int arg2, const char *name) {
 #if !defined(VERSION_GUPE8P)
     fn_80050C40();
 #endif
@@ -418,7 +418,7 @@ bool fn_8025D1C4(UnkManager_80014B90 *manager, void *owner, int arg2, const char
     return false;
 }
 
-bool fn_8025D144(UnkManager_80014B90 *manager, void *owner) {
+bool fn_8025D144(InitManager *manager, void *owner) {
 #if !defined(VERSION_GUPE8P)
     fn_80050C40();
 #endif
@@ -453,7 +453,7 @@ bool fn_8025D144(UnkManager_80014B90 *manager, void *owner) {
     return false;
 }
 
-bool fn_8025D104(UnkManager_80014B90 *manager, int arg1) {
+bool fn_8025D104(InitManager *manager, int arg1) {
     for (int i = 0; i < 128; i++) {
         if (manager->m_records[i].m_used && arg1 == manager->m_records[i].field_0x8) {
             return true;

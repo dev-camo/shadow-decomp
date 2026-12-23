@@ -19,9 +19,9 @@ struct UnkListEntry_8004D3FC {
 };
 CHECK_SIZEOF(UnkListEntry_8004D3FC, 0x4);
 
-/* Tracks active TOneFileAsync<T> tasks. The first task registers the manager with
- * UnkManager_80014B90 and the last removal unregisters it. The registration string gives
- * the class name. The method names are inferred. */
+/* Tracks active TOneFileAsync<T> tasks. The first task registers the manager with InitManager and
+ * the last removal unregisters it. The registration string gives the class name. The method names
+ * are inferred. */
 class TOneFileAsyncManager {
   public:
     TOneFileAsyncManager();

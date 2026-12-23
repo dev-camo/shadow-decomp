@@ -5,7 +5,7 @@
 #include "Game/Task.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/Render.h"
-#include "Game/UnkManager_80014B90.h"
+#include "Game/InitManager.h"
 #include "Game/TCsdSystem.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -23,14 +23,14 @@ class NpcNameDisplay : public Task, public TPjsCsd {
     /* Constructs the task under parent, stores the instance, starts loading the project of
      * character (StartLoad), creates a draw layer on
      * UnkLayerManager_80046178::Instance()->GetLevel(14) with a raw `this` draw callback and
-     * registers the task with the 0x80014B90 manager as "NpcName". Requires
+     * registers the task with InitManager as "NpcName". Requires
      * UnkLayerManager_80046178::Instance(), TCsdSystem::Instance() and
      * UnkFileManager_800371D8::Instance() to be live, the layer that fn_8004E24C returns to be
      * non-null (the callback is stored through it without a check), and character to be 1 to 12
      * (fn_80204240). The draw callback reads m_state, which is set before the layer is created. */
     NpcNameDisplay(Task *parent, int character);
-    /* Forgets the instance when it is this one and unregisters the task from the 0x80014B90
-     * manager, then releases this task's reference to the layer. The layer's callback holds the
+    /* Forgets the instance when it is this one and unregisters the task from 
+     * InitManager, then releases this task's reference to the layer. The layer's callback holds the
      * raw `this`, so nothing may draw the layer once the task is destroyed; nothing cancels a load
      * still queued either (see StartLoad). */
     virtual ~NpcNameDisplay();
@@ -119,14 +119,14 @@ NpcNameDisplay::NpcNameDisplay(Task *parent, int character) : Task(parent) {
     StartLoad(character);
     m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(14));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&NpcNameDisplay::OnDraw, this, _1));
-    fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 1, "NpcName");
+    fn_8025D1C4(InitManagerSingleton::Instance(), this, 1, "NpcName");
 }
 
 NpcNameDisplay::~NpcNameDisplay() {
     if (s_instance == this) {
         s_instance = 0;
     }
-    fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
+    fn_8025D144(InitManagerSingleton::Instance(), this);
 }
 
 void NpcNameDisplay::Update(f32) {

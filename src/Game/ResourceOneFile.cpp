@@ -12,9 +12,9 @@
 #include "Game/TOneFile.h"
 #include "Game/UnkFileManager_800371D8.h"
 /* The order of these three headers sets the order of the singletons' instance pointers in .sbss
- * (0x80013BC4's, 0x80014B90's, then 0x80014534's, as in the original). */
+ * (TTextureChangeManager's, InitManager's, then 0x80014534's, as in the original). */
 #include "Game/UnkObject_80014534.h"
-#include "Game/UnkManager_80014B90.h"
+#include "Game/InitManager.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkTable_8040E61C.h"
@@ -80,8 +80,7 @@ void ResourceOneFile::Read() {
                 const char *name = field_0x8.c_str();
                 if (fn_8004CC6C(file, name, fn_80014DAC, &field_0x20, 0, 0)) {
                     field_0x4 = 1;
-                    fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 0,
-                                "ResourceOneFile");
+                    fn_8025D1C4(InitManagerSingleton::Instance(), this, 0, "ResourceOneFile");
                 } else {
                     field_0x4 = 4;
                 }
@@ -98,7 +97,7 @@ void ResourceOneFile::Read() {
             field_0x20.file = NULL;
             field_0x20.state = NULL;
             field_0x4 = 3;
-            fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
+            fn_8025D144(InitManagerSingleton::Instance(), this);
         }
         break;
     case 3:

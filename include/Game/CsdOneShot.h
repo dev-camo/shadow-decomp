@@ -17,7 +17,7 @@ extern "C" {
  *
  * Returning non-null only means the file check and allocation succeeded; it does not establish
  * that LoadAsync accepted the async load request (StartLoad ignores the queue return value,
- * leaving the task in state 2 and still registering it with the 0x80014B90 manager). The shared
+ * leaving the task in state 2 and still registering it with InitManager). The shared
  * file-scope UnkFileRequest_80045044 must remain undisturbed while LoadAsync copies it into its
  * queue, the completion callback must dispatch only after StartLoad finishes and while the task
  * is live, and the draw callback must neither run before construction finishes nor after teardown
