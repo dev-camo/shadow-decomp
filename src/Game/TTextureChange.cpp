@@ -23,7 +23,7 @@ TTextureChange::TTextureChange(Task *parent, UnkTextureAnimDesc_8004F22C *descs,
                                const char *name)
     : Task(parent) {
     m_taskName = std::string("Texture Change : ") + name + std::string(" : ") +
-                 descs->holder->data->baseName;
+                 descs->holder->data->originalTextureName;
     m_name = m_taskName.c_str();
     fn_80045A64(*this);
     Setup(descs, count);
@@ -62,17 +62,18 @@ bool TTextureChange::AddEntry(UnkTextureAnimDesc_8004F22C *desc) {
     entry->material = desc->material;
     RwTexDictionary *dict = RwTexDictionaryGetCurrent();
     if (dict != NULL) {
-        RwTexture *baseTex = RwTexDictionaryFindNamedTexture(dict, desc->holder->data->baseName);
+        RwTexture *baseTex =
+            RwTexDictionaryFindNamedTexture(dict, desc->holder->data->originalTextureName);
         if (baseTex != NULL) {
             entry->data = desc->holder->data;
             entry->baseTexture = baseTex;
             entry->textures = static_cast<RwTexture **>(
-                fn_80049B90(entry->data->frameCount * sizeof(RwTexture *), 2));
-            for (int i = 0; i < entry->data->frameCount; i++) {
+                fn_80049B90(entry->data->numOfItem * sizeof(RwTexture *), 2));
+            for (int i = 0; i < entry->data->numOfItem; i++) {
                 char texName[0x40];
                 const UnkTextureAnimFrame_8004F0A4 *frames =
                     reinterpret_cast<UnkTextureAnimFrame_8004F0A4 *>(entry->data + 1);
-                sprintf(texName, "%s.%d", entry->data->prefix, frames[i].textureIndex);
+                sprintf(texName, "%s.%d", entry->data->baseName, frames[i].textureIndex);
                 entry->textures[i] = RwTexDictionaryFindNamedTexture(dict, texName);
             }
             m_entryCount++;
@@ -104,7 +105,7 @@ int TTextureChange::CalcFrameIndex(UnkTextureAnimEntry_8004F0A4 *entry) {
     }
     int cycles = static_cast<int>(t / static_cast<float>(data->totalTime));
     t -= static_cast<float>(data->totalTime * cycles);
-    for (i = 0; i < data->frameCount; i++) {
+    for (i = 0; i < data->numOfItem; i++) {
         if (t < static_cast<float>(frames[i].time)) {
             break;
         }
