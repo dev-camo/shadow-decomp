@@ -46,9 +46,8 @@ class FlyerCommonBase : public EnemyFlyerCommon {
      * the inline copies in Game/BkWingLarge.cpp. */
     virtual ~FlyerCommonBase() {}
     virtual void fn_801A7FA0();
-    // The four in-class slots have copies in FlyerCommonAI (USA 0x80183A58, 0x80183AC4,
-    // 0x80183ACC and 0x80183EB4). The empty fn_80183AD4 follows the copies used by
-    // fn_80183A5C, ahead of MoveOnPath::Enter.
+    // The five in-class slots have copies in FlyerCommonAI (USA 0x80183A58, 0x80183AC4,
+    // 0x80183ACC, 0x80183AD4 and 0x80183EB4), behind the functions there that call them.
     virtual bool fn_80183ACC() {
         return false;
     }
@@ -58,7 +57,7 @@ class FlyerCommonBase : public EnemyFlyerCommon {
     virtual float fn_80183EB4() {
         return 20.0f;
     }
-    virtual void fn_80183AD4();
+    virtual void fn_80183AD4() {}
     virtual void fn_80183A58() {}
 
     /* Applies placement parameters (behaviour, class and parameter type inferred from
@@ -80,9 +79,26 @@ class FlyerCommonBase : public EnemyFlyerCommon {
      * field_0x2EC, both included (0x80193720; behaviour from its body, name a placeholder). */
     bool fn_80193720();
     /* Returns field_0x2F0 when fn_80183ACC and fn_80183AC4 both return true, otherwise 0.0f
-     * (behaviour from its body, name a placeholder; USA 0x80183A5C, defined in the FlyerCommonAI
-     * file). */
-    float fn_80183A5C();
+     * (behaviour from its body, name a placeholder). Defined in the class: the DOL keeps the
+     * FlyerCommonAI file's copy (0x80183A5C, USA) among the copies behind its one caller, the path
+     * state's Update. */
+    float fn_80183A5C() {
+        if (fn_80183ACC() && fn_80183AC4()) {
+            return field_0x2F0;
+        }
+        return 0.0f;
+    }
+    /* The width of the floating state's swing.
+     *
+     * Matching workaround: the function and its name are inferred, and no release has a copy. The
+     * floating state stores the stepped offset and compares it with the width in one condition.
+     * There the original does not read the AI's pointer again after the store (USA (GUPE8P)
+     * 0x80183CC0 and 0x80183CEC), which the compiler does with field_0x2DC itself in its place. A
+     * local copy of that pointer matches as well, but the North American Xbox release reads it
+     * again (0x12F08E and 0x12F0B5). Revisit if a copy turns up. */
+    float GetFloatWidth() const {
+        return field_0x2DC;
+    }
 
     // Constructed and destroyed by the constructor (0x80190888) and destructor (0x801905B4).
     /* 0x268 */ Unk801A6844 field_0x268;

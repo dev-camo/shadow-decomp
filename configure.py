@@ -1590,41 +1590,7 @@ config.libs = [
             Object(Matching, "Game/BkWingSmallAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkWormAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkSoldierAI.cpp", cflags=cflags_game_cpp),
-            # Normal builds link the original object. Compared with it, setting aside the
-            # definitions only this build has (weak copies of the destructors of FlyerCommonAI,
-            # EnemyBaseAI, TEnemyAIState and the two states, TEnemyAIState's vtable and slot 0x1C
-            # function, two Vector3 constructors, std::sin, Enemy.h's fn_80181F0C,
-            # EnemyStatFunc::fn_8017B61C, EnemySetFunc::fn_80180BE4, EnemyDispFunc::fn_801834D4 and
-            # sqrtf's two constants, the weak copy of EnemyBaseAI's fn_8017C680, the weak guard and
-            # flags of EnemyStatFunc's fn_8017B83C, and the guard and instance statics and
-            # destructor records of the fourteen header-declared states, to which nothing in the
-            # object refers): 18 of the 20 functions have identical instructions and two differ;
-            # .rodata, .data and .sdata have the original's bytes and relocations, with relocation
-            # targets compared by symbol, and .sdata2 too, apart from its flags (writable here,
-            # read-only in the original) and the excluded slot function's 5-byte "none" literal at
-            # its end, where the original has 4 bytes of padding.
-            # MoveOnPath's Enter (0x80183AD8) is 0xA8 bytes against 0xA0 (11): the original stores
-            # 1.0f at field_0x2F8 and field_0x2FC of field_0x74 through one load of that pointer,
-            # where this build loads m_ai and field_0x74 again for the second store. WaitFloating's
-            # Update (0x80183B7C) is 0x330 bytes in both (13 differing words). Both compare
-            # the updated phase without reloading it. The original reloads m_ai only for the
-            # direction store. This build reloads it for the bound and reuses it for the store.
-            # Because the excluded sqrtf constants come first in
-            # .sdata2 (0x10 bytes) and the excluded TEnemyAIState vtable (0x20 bytes) precedes the
-            # two states' type records and vtables in .data, every relocation to a .sdata2 literal
-            # addresses it 0x10 bytes higher than in the original and every relocation to those type
-            # records and vtables 0x20 bytes higher. Outside the two differing functions these are:
-            # fn_80183A5C (0x80183A5C), fn_80183EB4 (0x80183EB4), WaitFloating's Enter (0x80183EBC)
-            # and FlyerCommonAI's constructor (0x80183FC4) address their literals at .sdata2+0x18,
-            # +0x38, +0x18 and +0x18 (original +0x8, +0x28, +0x8 and +0x8); MoveOnPath's Update
-            # (0x80183910) addresses its literals at .sdata2+0x1C, +0x18, +0x24 and +0x20 (original
-            # +0xC, +0x8, +0x14 and +0x10); the type information of Enemy in .sdata addresses its
-            # name at .sdata2+0x10 (original +0x0); the two states' constructors (0x801840A0,
-            # 0x80184110) address their vtables at .data+0x384 and .data+0x3B0 (original .data+0x364
-            # and .data+0x390); and their type information in .sdata addresses their type records at
-            # .data+0x378 and .data+0x3A4 (original .data+0x358 and .data+0x384). The same holds in
-            # Japan and PAL.
-            Object(NonMatching, "Game/FlyerCommonAI.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/FlyerCommonAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunBeetleAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunBigfootAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunRobotAI.cpp", cflags=cflags_game_cpp),
