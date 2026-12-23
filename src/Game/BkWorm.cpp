@@ -64,6 +64,8 @@ const UnkEnemyParaGroup_800C961C lbl_804C97E4[6] = {
 };
 const UnkEnemyParaData_8017B8E4 lbl_805F53F0 = {lbl_804C97E4, 6};
 
+const char *BkWormBase::s_name = "BkWormBase";
+
 /* The model part and the model resource index of each weapon type. */
 const Unk801A35ACEntry lbl_804C9820[3] = {
     {3, -1},

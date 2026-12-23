@@ -104,6 +104,12 @@ class BkWormBase : public EnemyWalkerCommon {
      * (USA 0x801832F8). */
     float fn_801832F8();
 
+    /* The class's own name, which no function uses, so the linker dropped the pointer. Its string
+     * stands between the parameter groups and the model tables (USA (GUPE8P) 0x804C9814), ahead of
+     * the file's type names, and BkWormBase's type information shares it. The North American Xbox
+     * release keeps the pointer (0x4FD898), which nothing reads there either. */
+    static const char *s_name;
+
     /* 0x270 */ UnkBkWormSetData_801931A8 m_setData;
     /* Effect 0x6D on frame 0xBBF: slot 0x10 starts it when the enemy's status slot 0x40 returns
      * false and the previous one has expired, and requests its stop when that slot returns true. */
