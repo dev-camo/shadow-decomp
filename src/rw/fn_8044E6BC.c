@@ -563,18 +563,18 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **ownerRef
     RpGameCubeVertexSource vertexSource;
     RpGameCubeBuiltStream *builtStreams;
     RxVertexIndex ***meshIndexLists;
-    RwInt32 numStrips;
+    RwUInt32 numStrips;
     RwUInt32 numStripIndices;
     RpGameCubeVertexDescBuilder *builder;
     RwResEntry *repEntry;
     RpGameCubeInstanceData *instance;
     RpSkin *skin;
-    RwUInt8 *displayList;
+    RpGameCubeDisplayList *displayLists;
     RwUInt8 *displayListData;
     RwUInt32 vertexDataSize;
     RwUInt32 size;
     RwUInt32 displayListsSize;
-    RwInt32 primitive;
+    RwUInt8 primTypeVAT;
     RwUInt32 i;
     RwInt32 j;
 
@@ -615,12 +615,16 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **ownerRef
     displayListsSize = geometry->mesh->numMeshes * sizeof(RpGameCubeDisplayList);
     size = vertexDataSize + displayListsSize;
     size += 31; /* slack to align the display lists to 32 bytes */
-    primitive = (geometry->flags & rpGEOMETRYTRISTRIP) ? GX_TRIANGLESTRIP : GX_TRIANGLES;
+    if (geometry->flags & rpGEOMETRYTRISTRIP) {
+        primTypeVAT = GX_TRIANGLESTRIP;
+    } else {
+        primTypeVAT = GX_TRIANGLES;
+    }
     /* the original reloads geometry->mesh after the calls in this loop and in the second one below,
      * so each mesh is read through the geometry at every use */
     for (i = 0; i < geometry->mesh->numMeshes; i++) {
         if (geometry->flags & rpGEOMETRYTRISTRIP) {
-            RwInt32 meshStrips;
+            RwUInt32 meshStrips;
             RwUInt32 meshStripIndices;
 
             fn_8046D8C8(meshIndexLists[i][0], GEOMETRYMESH(geometry, i)->numIndices, &meshStrips,
@@ -665,8 +669,8 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **ownerRef
         }
     }
 
-    displayList = (RwUInt8 *)instance + vertexDataSize;
-    displayListData = (RwUInt8 *)(((RwUInt32)displayList + displayListsSize + 31) & ~31);
+    displayLists = (RpGameCubeDisplayList *)((RwUInt8 *)instance + vertexDataSize);
+    displayListData = (RwUInt8 *)(((RwUInt32)displayLists + displayListsSize + 31) & ~31);
     skin = fn_8044CCAC(geometry);
     for (i = 0; i < geometry->mesh->numMeshes; i++) {
         RwUInt16 *slots = NULL;
@@ -680,7 +684,7 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **ownerRef
             numStrips = 1;
         }
         displayListSize = fn_8046B094(builder, numStrips, numStripIndices);
-        fn_8046B0E0(displayList, i, displayListSize, displayListData);
+        fn_8046B0E0(displayLists, i, displayListSize, displayListData);
 
         if (skin->maxNumWeightsForVertex > 1) {
             SkinSetMeshIndices(&indexSource, geometry, meshIndexLists[i], NULL);
@@ -690,13 +694,13 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **ownerRef
                                 GEOMETRYMESH(geometry, i)->numIndices, i);
             SkinSetMeshIndices(&indexSource, geometry, meshIndexLists[i], slots);
         }
-        fn_8046E594(builder, displayList, &indexSource, GEOMETRYMESH(geometry, i)->numIndices,
-                    geometry->flags & rpGEOMETRYTRISTRIP, fn_8046ACBC(builder), 1, primitive, 0);
+        fn_8046E594(builder, displayLists, &indexSource, GEOMETRYMESH(geometry, i)->numIndices,
+                    geometry->flags & rpGEOMETRYTRISTRIP, fn_8046ACBC(builder), 1, primTypeVAT, 0);
         if (slots != NULL) {
             RwFree(slots);
         }
         displayListData += displayListSize;
-        displayList += sizeof(RpGameCubeDisplayList);
+        displayLists++;
     }
 
     fn_8046F208(builder, instance, &vertexSource, displayListData);
@@ -823,12 +827,12 @@ RwResEntry *fn_80450938(RpGeometry *geometry, void *owner, RwResEntry **ownerRef
     RpMorphTarget *morphTarget;
     RwResEntry *repEntry;
     RpGameCubeInstanceData *instance;
-    RwUInt8 *displayList;
+    RpGameCubeDisplayList *displayLists;
     RwUInt8 *displayListData;
     RwUInt32 vertexDataSize;
     RwUInt32 size;
     RwUInt32 displayListsSize;
-    RwInt32 primitive;
+    RwUInt8 primTypeVAT;
     RwUInt32 i;
     RwInt32 j;
 
@@ -859,7 +863,11 @@ RwResEntry *fn_80450938(RpGeometry *geometry, void *owner, RwResEntry **ownerRef
     displayListsSize = geometry->mesh->numMeshes * sizeof(RpGameCubeDisplayList);
     size = vertexDataSize + displayListsSize;
     size += 31; /* slack to align the display lists to 32 bytes */
-    primitive = (geometry->flags & rpGEOMETRYTRISTRIP) ? GX_TRIANGLESTRIP : GX_TRIANGLES;
+    if (geometry->flags & rpGEOMETRYTRISTRIP) {
+        primTypeVAT = GX_TRIANGLESTRIP;
+    } else {
+        primTypeVAT = GX_TRIANGLES;
+    }
     for (i = 0; i < geometry->mesh->numMeshes; i++) {
         size += fn_8046B094(builder, 1, GEOMETRYMESH(geometry, i)->numIndices);
     }
@@ -902,15 +910,15 @@ RwResEntry *fn_80450938(RpGeometry *geometry, void *owner, RwResEntry **ownerRef
         }
     }
 
-    displayList = (RwUInt8 *)instance + vertexDataSize;
-    displayListData = (RwUInt8 *)(((RwUInt32)displayList + displayListsSize + 31) & ~31);
+    displayLists = (RpGameCubeDisplayList *)((RwUInt8 *)instance + vertexDataSize);
+    displayListData = (RwUInt8 *)(((RwUInt32)displayLists + displayListsSize + 31) & ~31);
     for (i = 0; i < geometry->mesh->numMeshes; i++) {
         RpMesh *mesh = GEOMETRYMESH(geometry, i);
         RwUInt32 displayListSize = fn_8046B094(builder, 1, mesh->numIndices);
         RwUInt16 *slots;
         RxVertexIndex *indices;
 
-        fn_8046B0E0(displayList, i, displayListSize, displayListData);
+        fn_8046B0E0(displayLists, i, displayListSize, displayListData);
         slots = fn_8045066C(skin, mesh, i);
         indices = mesh->indices;
         if (GAMECUBEVERTEXFORMAT(geometry) == NULL) {
@@ -929,11 +937,11 @@ RwResEntry *fn_80450938(RpGeometry *geometry, void *owner, RwResEntry **ownerRef
                 indexSource.indices[GX_VA_TEX0 + j] = indices;
             }
         }
-        fn_8046E594(builder, displayList, &indexSource, mesh->numIndices, 0, fn_8046ACBC(builder),
-                    1, primitive, 0);
+        fn_8046E594(builder, displayLists, &indexSource, mesh->numIndices, 0, fn_8046ACBC(builder),
+                    1, primTypeVAT, 0);
         RwFree(slots);
         displayListData += displayListSize;
-        displayList += sizeof(RpGameCubeDisplayList);
+        displayLists++;
     }
 
     fn_8046F208(builder, instance, &vertexSource, displayListData);
