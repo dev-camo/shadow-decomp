@@ -12,10 +12,29 @@
  * release, GUPE8P; the original name of the file is unknown).
  *
  * The control's record is _stMtnPlayWork (the original name, see below; the code calls it the
- * control). _stMtnCallbackParam and the stMtn function names are original too; every other name
- * here is inferred from the code. A control owns an array of players, each of which plays one
- * motion, and the tree of nodes that the motions move. Players are addressed by an id: a table maps
- * an id to the index of its player, or to -1 when the id names no player. */
+ * control). _stMtnCallbackParam, the stMtn function names and the ST_MTN enumerators are original
+ * too; every other name here is inferred from the code. A control owns an array of players, each of
+ * which plays one motion, and the tree of nodes that the motions move. Players are addressed by an
+ * id: a table maps an id to the index of its player, or to -1 when the id names no player. */
+
+/* The flags of stMtnControlWorkFlag, and what it does with one. The motion viewer of the E3 2005
+ * prototype (G9SJ8P) prints each of its calls with these enumerators (0x800F9764 to 0x800FAB84
+ * there). It has none for the flags 3 to 6, 8 to 10 and 15. */
+enum {
+    ST_MTN_FLG_NOTMOVE = 0,
+    ST_MTN_FLG_LOOP = 1,
+    ST_MTN_FLG_PLACE = 2,
+    ST_MTN_FLG_MIRROR = 7,
+    ST_MTN_FLG_Y_MOVE = 11,
+    ST_MTN_FLG_CALCMAT_SKIP = 12,
+    ST_MTN_FLG_REFLECT_LASTMOVED = 13,
+    ST_MTN_FLG_PUSH_ALL = 14
+};
+enum {
+    ST_MTN_FLAG_CTRL_SET = 0,
+    ST_MTN_FLAG_CTRL_READ = 1, /* changes nothing (name inferred) */
+    ST_MTN_FLAG_CTRL_CLR = 2
+};
 
 /* Bits of MotionPlayer.stateFlags. The stMtnRequest frame and speed setters and the motion
  * requests set a bit for the value they store in the player (MOTION_PLAYER_REQUESTED first, then
