@@ -350,12 +350,8 @@ void TVehicleCar::fn_801B8C68(int row) {
     }
 }
 
-void TVehicleCar::fn_801B8BB4() {
-    for (int index = 0; index < 3; index++) {
-        if (m_models.m_body[index].m_clump == 0) {
-            continue;
-        }
-
+inline void TVehicleCar::ReleaseBodyModel(int index) {
+    if (m_models.m_body[index].m_clump != 0) {
         if (m_models.m_body[index].m_animator != 0) {
             delete m_models.m_body[index].m_animator;
             m_models.m_body[index].m_animator = 0;
@@ -375,12 +371,14 @@ void TVehicleCar::fn_801B8BB4() {
     }
 }
 
-void TVehicleCar::fn_801B8AFC(int row) {
+void TVehicleCar::fn_801B8BB4() {
     for (int index = 0; index < 3; index++) {
-        if (m_models.m_parts[row][index].m_clump == 0) {
-            continue;
-        }
+        ReleaseBodyModel(index);
+    }
+}
 
+inline void TVehicleCar::ReleasePartModel(int row, int index) {
+    if (m_models.m_parts[row][index].m_clump != 0) {
         if (m_models.m_parts[row][index].m_animator != 0) {
             delete m_models.m_parts[row][index].m_animator;
             m_models.m_parts[row][index].m_animator = 0;
@@ -397,6 +395,12 @@ void TVehicleCar::fn_801B8AFC(int row) {
         }
         RpClumpDestroy(m_models.m_parts[row][index].m_clump);
         m_models.m_parts[row][index].m_clump = 0;
+    }
+}
+
+void TVehicleCar::fn_801B8AFC(int row) {
+    for (int index = 0; index < 3; index++) {
+        ReleasePartModel(row, index);
     }
 }
 
