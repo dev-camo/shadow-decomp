@@ -1630,11 +1630,15 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
                  MotionNodeEntry **nextEntries, MotionTransform **nextTransform,
                  MotionTrackNode **tracks, PackNode *definition) {
     MotionNode *node = *nextNode;
+    int i;
+
     node->definition = definition;
     node->flags = 0;
     node->blends = blends;
     node->entries = *nextEntries;
-    node->steps = (MotionNodeStep *)(node + 1);
+    /* The steps follow the node; work moves past everything that is stored for them. */
+    void *work = node + 1;
+    node->steps = (MotionNodeStep *)work;
     int playerCount = control->playerList.count;
     *nextEntries += playerCount;
     MotionTransformState *state;
@@ -1662,63 +1666,63 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
         node->flags |= MOTION_NODE_TRACK_400;
         step->data.playerList = &control->playerList;
         step->data.state = state;
-        MotionStepTrack *output = step->data.tracks;
-        for (int i = 0; i < playerCount; i++) {
-            MotionVectorTrackStorage *storage = (MotionVectorTrackStorage *)(tracks[i]);
-            tracks[i] = storage->node.next;
-            MotionVectorTrack *track = &storage->data;
-            output->data.vector = track;
+        work = step->data.tracks;
+        for (i = 0; i < playerCount; i++) {
+            MotionStepTrack *stepTrack = (MotionStepTrack *)work;
+            MotionVectorTrack *track = &((MotionVectorTrackStorage *)tracks[i])->data;
+            tracks[i] = tracks[i]->next;
+            stepTrack->data.vector = track;
             track->value.x = 1.0f;
             track->value.y = 1.0f;
             track->value.z = 1.0f;
-            output->state = &blends[i];
-            output++;
+            stepTrack->state = &blends[i];
+            work = stepTrack + 1;
         }
         step->apply = fn_8041FAD8;
-        step->next = (MotionNodeStep *)(output);
+        step->next = (MotionNodeStep *)work;
         step = step->next;
     }
 
-    MotionStepTrack *output;
     if (definition->values[1] & MOTION_NODE_SCALED_TRACK) {
         node->flags |= MOTION_NODE_SCALED_TRACK;
         step->data.playerList = &control->playerList;
         step->data.state = state;
-        output = step->data.tracks;
-        for (int i = 0; i < playerCount; i++) {
-            MotionScaledTrackStorage *storage = (MotionScaledTrackStorage *)(tracks[i]);
-            tracks[i] = storage->node.next;
-            output->data.scaled = &storage->data;
-            memcpy(&storage->data.value, definition->rows[0], sizeof(Vector3));
-            output->state = &blends[i];
-            output++;
+        work = step->data.tracks;
+        for (i = 0; i < playerCount; i++) {
+            MotionStepTrack *stepTrack = (MotionStepTrack *)work;
+            MotionScaledVectorTrack *track = &((MotionScaledTrackStorage *)tracks[i])->data;
+            tracks[i] = tracks[i]->next;
+            stepTrack->data.scaled = track;
+            memcpy(&track->value, definition->rows[0], sizeof(Vector3));
+            stepTrack->state = &blends[i];
+            work = stepTrack + 1;
         }
         if (definition->values[0] == 4) {
-            MotionStepExtra *extra = (MotionStepExtra *)(output);
+            MotionStepExtra *extra = (MotionStepExtra *)work;
             if (definition->first.node->values[0] == 4) {
                 extra->transform = *nextTransform;
                 extra->first = definition->first.node->rows[0];
                 extra->second = definition->first.node->first.node->rows[0];
-                output = (MotionStepTrack *)(extra + 1);
+                work = extra + 1;
             } else {
                 extra->transform = 0;
                 extra->first = definition->first.node->rows[0];
                 extra->second = 0;
-                output = (MotionStepTrack *)(extra + 1);
+                work = extra + 1;
             }
         }
         if (definition->values[0] != 4) {
             step->apply = fn_8041FCC0;
         }
     } else {
-        MotionStaticStep *staticStep = (MotionStaticStep *)(step);
+        MotionStaticStep *staticStep = (MotionStaticStep *)step;
         staticStep->data.value = (const Vector3 *)definition->rows[0];
-        output = (MotionStepTrack *)(staticStep + 1);
+        work = staticStep + 1;
         if (definition->values[0] != 4) {
-            staticStep->apply = fn_8041FED0;
+            step->apply = fn_8041FED0;
         }
     }
-    step->next = (MotionNodeStep *)(output);
+    step->next = (MotionNodeStep *)work;
     step = step->next;
 
     if ((definition->values[1] & MOTION_NODE_TRACK_40) ||
@@ -1731,55 +1735,57 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
         }
         step->data.playerList = &control->playerList;
         step->data.state = state;
-        output = step->data.tracks;
-        for (int i = 0; i < playerCount; i++) {
-            MotionReflectedTrackStorage *storage = (MotionReflectedTrackStorage *)(tracks[i]);
-            tracks[i] = storage->node.next;
-            output->data.reflected = &storage->data;
-            memcpy(&storage->data, definition->rows[1], sizeof(definition->rows[1]));
-            output->state = &blends[i];
-            output++;
+        work = step->data.tracks;
+        for (i = 0; i < playerCount; i++) {
+            MotionStepTrack *stepTrack = (MotionStepTrack *)work;
+            MotionReflectedVectorTrack *track = &((MotionReflectedTrackStorage *)tracks[i])->data;
+            tracks[i] = tracks[i]->next;
+            stepTrack->data.reflected = track;
+            memcpy(track, definition->rows[1], sizeof(definition->rows[1]));
+            stepTrack->state = &blends[i];
+            work = stepTrack + 1;
         }
         step->apply = fn_8041FB4C;
     } else {
-        MotionStaticStep *staticStep = (MotionStaticStep *)(step);
+        MotionStaticStep *staticStep = (MotionStaticStep *)step;
         staticStep->data.value = (const Vector3 *)definition->rows[1];
-        output = (MotionStepTrack *)(staticStep + 1);
+        work = staticStep + 1;
         switch (definition->values[4]) {
         case 0:
         default:
-            staticStep->apply = fn_8041FD70;
+            step->apply = fn_8041FD70;
             break;
         case 6:
-            staticStep->apply = fn_8041FD6C;
+            step->apply = fn_8041FD6C;
             break;
         }
     }
-    step->next = (MotionNodeStep *)(output);
+    step->next = (MotionNodeStep *)work;
     step = step->next;
 
     if (definition->values[1] & MOTION_NODE_TRACK_380) {
         node->flags |= MOTION_NODE_TRACK_380;
         step->data.playerList = &control->playerList;
         step->data.state = state;
-        output = step->data.tracks;
-        for (int i = 0; i < playerCount; i++) {
-            MotionVectorTrackStorage *storage = (MotionVectorTrackStorage *)(tracks[i]);
-            tracks[i] = storage->node.next;
-            output->data.vector = &storage->data;
-            memcpy(&storage->data.value, definition->rows[2], sizeof(Vector3));
-            output->state = &blends[i];
-            output++;
+        work = step->data.tracks;
+        for (i = 0; i < playerCount; i++) {
+            MotionStepTrack *stepTrack = (MotionStepTrack *)work;
+            MotionVectorTrack *track = &((MotionVectorTrackStorage *)tracks[i])->data;
+            tracks[i] = tracks[i]->next;
+            stepTrack->data.vector = track;
+            memcpy(&track->value, definition->rows[2], sizeof(Vector3));
+            stepTrack->state = &blends[i];
+            work = stepTrack + 1;
         }
         step->apply = fn_8041FAD8;
     } else {
-        MotionStaticStep *staticStep = (MotionStaticStep *)(step);
+        MotionStaticStep *staticStep = (MotionStaticStep *)step;
         staticStep->data.value = (const Vector3 *)definition->rows[2];
-        output = (MotionStepTrack *)(staticStep + 1);
-        staticStep->apply = fn_8041FD0C;
+        work = staticStep + 1;
+        step->apply = fn_8041FD0C;
     }
     step->next = 0;
-    *nextNode = (MotionNode *)(output);
+    *nextNode = (MotionNode *)work;
     if (definition->first.node != 0) {
         node->first = *nextNode;
         fn_8041BE30(control, nextNode, blends, nextEntries, nextTransform, tracks,
@@ -1792,22 +1798,54 @@ void fn_8041BE30(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *bl
     }
 }
 
+/* Creates the tracks of a player for the tree below a node (name inferred; the Xbox release keeps
+ * the function at 0x36A440). */
+static inline void CreateTracks(MotionTrackNode *tracks, PackNode *root) {
+    MotionTrackNode *last = 0;
+    MotionTrackNode *first = tracks;
+
+    if (tracks != 0) {
+        fn_8041C854(&tracks, &last, root);
+        tracks = first;
+        fn_8041C2E0(root, root, &tracks, first);
+    }
+}
+
+/* Creates the nodes of a control for the tree below a node (name inferred; the Xbox release keeps
+ * the function at 0x36B370). */
+static inline void CreateNodes(_stMtnPlayWork *control, MotionBlend *blends,
+                               MotionNodeEntry *entries, PackNode *root) {
+    MotionTransform *nextTransform = control->transforms;
+    MotionNode *nextNode = control->rootNode;
+    MotionTrackNode *tracks[4];
+
+    for (int i = 0; i < control->playerList.count; i++) {
+        tracks[i] = control->players[i].tracks;
+    }
+    fn_8041BE30(control, &nextNode, blends, &entries, &nextTransform, tracks, root);
+}
+
 _stMtnPlayWork *fn_8041B980(PackEntryInfo *info, int playerCount) {
-    PackNode *root = (PackNode *)(info + 1);
     int trackBytes = 0;
     int nodeBytes = 0;
     int transformCount = 0;
+    PackNode *root = (PackNode *)(info + 1);
+    int i;
+
     if (playerCount < 1) {
         playerCount = 1;
     } else if (playerCount > 4) {
         playerCount = 4;
     }
     fn_8041CA78(&trackBytes, &nodeBytes, &transformCount, playerCount, root);
-    unsigned long bytes = sizeof(_stMtnPlayWork) + transformCount * sizeof(MotionTransform) +
-                          playerCount * sizeof(MotionPlayer) + playerCount * trackBytes +
-                          playerCount * 2 * sizeof(int) + playerCount * sizeof(int) +
-                          playerCount * 2 * sizeof(int) + playerCount * sizeof(MotionBlend) +
-                          playerCount * info->nodeCount * sizeof(MotionNodeEntry) + nodeBytes;
+    /* The original counts a MotionTransform as two matrices and a vector (0x8041B9F4 and
+     * 0x8041B9F8). */
+    unsigned int bytes = sizeof(_stMtnPlayWork) + transformCount * sizeof(Matrix34) * 2 +
+                         transformCount * sizeof(MotionWorkVector) +
+                         playerCount * sizeof(MotionPlayer) + trackBytes * playerCount +
+                         playerCount * sizeof(int) * 2 + playerCount * sizeof(int) +
+                         playerCount * sizeof(int) * 2 + playerCount * sizeof(MotionBlend) +
+                         info->nodeCount * sizeof(MotionNodeEntry) * playerCount + nodeBytes;
     _stMtnPlayWork *control = (_stMtnPlayWork *)fn_80411134(1, bytes);
     if (control == 0) {
         printf("Cannot get PlayWork.\n");
@@ -1816,31 +1854,34 @@ _stMtnPlayWork *fn_8041B980(PackEntryInfo *info, int playerCount) {
     control->info = info;
     control->transformCount = transformCount;
     control->transforms = (MotionTransform *)(control + 1);
-    control->players = (MotionPlayer *)(control->transforms + transformCount);
-    unsigned char *next = (unsigned char *)(control->players + playerCount);
-    for (int i = 0; i < playerCount; i++) {
-        if (trackBytes == 0) {
-            control->players[i].tracks = 0;
+    control->players = (MotionPlayer *)(control->transforms + control->transformCount);
+    void *work = control->players + playerCount;
+    for (i = 0; i < playerCount; i++) {
+        if (trackBytes != 0) {
+            control->players[i].tracks = (MotionTrackNode *)work;
+            work = (char *)work + trackBytes;
         } else {
-            control->players[i].tracks = (MotionTrackNode *)(next);
-            next += trackBytes;
+            control->players[i].tracks = 0;
         }
     }
     control->playerList.count = playerCount;
-    control->playerList.listedIndices = (int *)(next);
-    control->playerList.playerIndexOfId = control->playerList.listedIndices + playerCount * 2;
-    control->playerList.unknown0C = control->playerList.playerIndexOfId + playerCount;
-    MotionBlend *blends = (MotionBlend *)(control->playerList.unknown0C + playerCount * 2);
-    for (int i = 0; i < playerCount * 2; i++) {
+    control->playerList.listedIndices = (int *)work;
+    work = (char *)work + playerCount * sizeof(int) * 2;
+    control->playerList.playerIndexOfId = (int *)work;
+    work = (char *)work + playerCount * sizeof(int);
+    control->playerList.unknown0C = (int *)work;
+    work = (char *)work + playerCount * sizeof(int) * 2;
+    for (i = 0; i < playerCount * 2; i++) {
         control->playerList.listedIndices[i] = -1;
         control->playerList.unknown0C[i] = -1;
     }
-    for (int i = 0; i < playerCount; i++) {
+    for (i = 0; i < playerCount; i++) {
         control->playerList.playerIndexOfId[i] = -1;
     }
     control->playerList.listedIndices[0] = 0;
     control->playerList.playerIndexOfId[0] = 0;
-    for (int i = 0; i < playerCount; i++) {
+    MotionBlend *blends = (MotionBlend *)work;
+    for (i = 0; i < playerCount; i++) {
         control->players[i].blend = &blends[i];
         control->players[i].range.speed = 1.0f;
         control->players[i].requestedRange.speed = 1.0f;
@@ -1848,29 +1889,18 @@ _stMtnPlayWork *fn_8041B980(PackEntryInfo *info, int playerCount) {
         control->players[i].requestedRange.startFrame = -1.0f;
         control->players[i].requestedRange.endFrame = -1.0f;
     }
-    MotionNodeEntry *entries = (MotionNodeEntry *)(blends + playerCount);
-    control->rootNode = (MotionNode *)(entries + playerCount * info->nodeCount);
-    for (int i = 0; i < playerCount; i++) {
-        MotionTrackNode *first = control->players[i].tracks;
-        MotionTrackNode *track = first;
-        MotionTrackNode *last = 0;
-        if (first != 0) {
-            fn_8041C854(&track, &last, root);
-            track = first;
-            fn_8041C2E0(root, root, &track, first);
-        }
+    work = (char *)work + playerCount * sizeof(MotionBlend);
+    MotionNodeEntry *entries = (MotionNodeEntry *)work;
+    work = (char *)work + info->nodeCount * sizeof(MotionNodeEntry) * playerCount;
+    control->rootNode = (MotionNode *)work;
+    for (i = 0; i < playerCount; i++) {
+        CreateTracks(control->players[i].tracks, root);
     }
-    MotionTransform *nextTransform = control->transforms;
-    MotionNode *nextNode = control->rootNode;
-    MotionTrackNode *tracks[4];
-    for (int i = 0; i < control->playerList.count; i++) {
-        tracks[i] = control->players[i].tracks;
-    }
-    fn_8041BE30(control, &nextNode, blends, &entries, &nextTransform, tracks, root);
+    CreateNodes(control, blends, entries, root);
     lbl_805F13A8->Push();
     lbl_805F13A8->GetTop()->SetIdentity();
     MotionTransform *transform = control->transforms;
-    for (int i = 0; i < control->transformCount; i++) {
+    for (i = 0; i < control->transformCount; i++) {
         transform->matrix = *lbl_805F13A8->GetTop();
         transform->state.matrix = *lbl_805F13A8->GetTop();
         transform++;
@@ -1879,13 +1909,13 @@ _stMtnPlayWork *fn_8041B980(PackEntryInfo *info, int playerCount) {
     control->unknownC0 = *lbl_805F13A8->GetTop();
     control->unknown30 = *lbl_805F13A8->GetTop();
     control->unknown60 = *lbl_805F13A8->GetTop();
-    for (int i = 0; i < playerCount; i++) {
+    for (i = 0; i < playerCount; i++) {
         control->players[i].unknown30 = *lbl_805F13A8->GetTop();
         control->players[i].unknown00 = *lbl_805F13A8->GetTop();
         control->players[i].unknown60 = *lbl_805F13A8->GetTop();
     }
     lbl_805F13A8->Pop();
-    for (int i = 0; i < playerCount; i++) {
+    for (i = 0; i < playerCount; i++) {
         fn_8041CC18(control->rootNode, i);
     }
     return control;
