@@ -2,9 +2,11 @@
 #define GAME_ENEMY_H
 
 #include "Game/EnemyCharInfo.h"
+#include "Game/Singleton.h"
 #include "Game/UnkEnemyKind.h"
 #include "Game/UnkResourceKey.h"
 #include "Game/Unk8018A374.h"
+#include "Game/fn_801A1FA0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -62,12 +64,17 @@ class Enemy : public EnemyParamObjBase,
               public EnemySetObjBase {
   public:
     Enemy(UnkEnemyKind kind);
-    /* Defined inline in Game/Enemy.cpp (matching USA (GUPE8P) 0x8018E9B0); marking the
-     * declaration inline makes Enemy::fn_8019AD0C the key function so __vt__5Enemy is emitted in
-     * Game/Enemy.cpp without pulling Singleton.h/fn_801A1FA0.h into other Enemy.h consumers.
-     * Distinct from ordinary header-defined inlines: other units calling ~Enemy() rely on MWCC
-     * emitting and the linker resolving the linked weak copy. */
-    inline virtual ~Enemy();
+    /* Sets the enemy's entry in the enemy manager's map to 0 and lowers the manager's count
+     * (fn_801A2968 with the id in field_0x28). Defined in the class: the DOL's one copy (USA
+     * (GUPE8P) 0x8018E9B0) stands in BkSoldier.cpp, the first file in link order whose destructors
+     * reach it without a function of another file, and the .bss of EggPawnAI.cpp, GunRobotAI.cpp
+     * and BkWingLarge.cpp has room for the static object of the manager's accessor, which the code
+     * of these files does not call. */
+    virtual ~Enemy() {
+        Sonicteam::System::Singleton<Unk801A2AF4,
+                                     Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
+            ->fn_801A2968(field_0x28);
+    }
     virtual bool fn_8019AD0C();
     virtual bool fn_8019ABF4();
 

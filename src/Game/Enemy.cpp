@@ -58,7 +58,6 @@ static const char *s_enemyNames[16] = {
     "EGG_PAWN",     "EGG_PIERROT",  "EGG_SHADOWANDROID", 0,
 };
 
-#include "Game/EnemyDestructor.h"
 #include "Game/UnkManager_80074194.h"
 #include <cmath>
 
