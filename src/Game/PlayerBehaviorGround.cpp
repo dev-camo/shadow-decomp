@@ -418,7 +418,7 @@ int Ground::fn_80082DF0(const Vector3 &inputDir) {
     if (fn_8007646C(&m_loopPath)) {
         return 0;
     }
-    if (m_player->field_0xA8.Test(0x2E)) {
+    if (m_player->field_0xA8.Test(PlayerStatus::IgnoreAccel)) {
         return 0;
     }
     if (!m_player->field_0xA8.Test(0x1B)) {

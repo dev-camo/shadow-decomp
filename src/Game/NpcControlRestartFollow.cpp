@@ -138,7 +138,7 @@ bool NpcRestartFollow::fn_8006D3B4(const boost::shared_ptr<PlayerBase> &target, 
     if (target->field_0xA8.Test(0x31)) {
         return false;
     }
-    if (target->field_0xA8.Test(0x10)) {
+    if (target->field_0xA8.Test(Player::PlayerStatus::Drive)) {
         return false;
     }
     for (int i = 0; i < 4; i++) {

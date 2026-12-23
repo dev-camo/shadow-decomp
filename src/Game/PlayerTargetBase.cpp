@@ -28,7 +28,7 @@ void PlayerTargetBase::UnkSlot1() {
     if (m_target != 0) {
         if (!m_owner->field_0xA8.Test(0x45)) {
             Vector3 pos;
-            if (m_owner->field_0xA8.Test(0x10)) {
+            if (m_owner->field_0xA8.Test(PlayerStatus::Drive)) {
                 boost::shared_ptr<Vehicle::TVehicleBase> vehicle(m_owner->field_0x258.lock());
                 vehicle->GetPosition(&pos, 0);
             } else {

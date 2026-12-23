@@ -45,13 +45,13 @@ ControlVacuum::~ControlVacuum() {
 
 /* Steps the vacuum sequence (behaviour from the bytes; the weapon calls are placeholders):
  * state 0 waits until the weapon holds no objects; state 1 waits for flag 0 of the owner (the
- * trigger); state 100 starts sucking once the player's motion allows it and returns to state 0
- * when the trigger is released; state 101 stops once an object is caught; state 102 stops when
- * the trigger is released; state 103 shoots a caught object, passing the player's field_0x18 (its
- * velocity, inferred); state 200 waits 0.3 seconds. Every frame the weapon learns bit 0x3F of the
- * player's bit set and bit 0x41 follows whether an object is caught; ammunition spent is taken
- * from the owner, an empty owner stops the weapon, and an idle owner left without ammunition gets
- * its slot 11 call. */
+ * trigger); state 100 starts sucking once the player's motion allows it and returns to state 0 when
+ * the trigger is released; state 101 stops once an object is caught; state 102 stops when the
+ * trigger is released; state 103 shoots a caught object, passing the player's field_0x18 (its
+ * velocity, inferred); state 200 waits 0.3 seconds. Every frame the weapon learns the player's
+ * PlayerStatus::UnlimitedBullet and bit 0x41 follows whether an object is caught; ammunition spent
+ * is taken from the owner, an empty owner stops the weapon, and an idle owner left without
+ * ammunition gets its slot 11 call. */
 void ControlVacuum::Update(float dt) {
     m_time += dt;
 
@@ -108,7 +108,7 @@ void ControlVacuum::Update(float dt) {
         break;
     }
 
-    m_weapon->fn_80239D8C(m_owner->m_owner->field_0xA8.Test(0x3F));
+    m_weapon->fn_80239D8C(m_owner->m_owner->field_0xA8.Test(Player::PlayerStatus::UnlimitedBullet));
     if (m_weapon->fn_80239DD4()) {
         m_owner->m_owner->field_0xA8.Set(0x41);
     } else {

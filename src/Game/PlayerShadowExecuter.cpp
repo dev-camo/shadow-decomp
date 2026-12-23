@@ -40,19 +40,19 @@ void ShadowExecuter::Update(float) {
 
 /* Handles a command in steps, and before each step after the first returns when the command is
  * marked as received:
- * - for every command except ids 1 and 0x17 it first calls fn_80078D10 for the player, and
- *   for id 0x106 it calls the player's effect task's fn_800A29E4 and marks it when bit 0x15
- *   of the player's bit set at 0xA8 is set;
+ * - for every command except ids 1 and 0x17 it first calls fn_80078D10 for the player, and for id
+ *   0x106 it calls the player's effect task's fn_800A29E4 and marks it when bit 0x15 of the
+ *   player's bit set at 0xA8 is set;
  * - the current behaviour's fn_80072420, when there is a current behaviour;
  * - Player::Executer's fn_800A78FC;
  * - ids 7, 8, 0x108 and 0x115 to 0x117 below, which all mark it;
  * - the command's fn_801D9CFC with the player's weak pointer at 0x260.
- * Unless bit 0x17 or 0x18 of the bit set is set or the current behaviour's id is 0x1E (the
- * behaviour is not tested for null), id 7 (DamageCommand) passes fn_800A7F14 the id 0x1F when
- * the player's slot 18 (fn_80079770) returns true, and otherwise InitializeArgsDamage (id 0x1E)
- * with the command's vector at 0x18. Ids 8 and 0x108 pass the ids 0x1F and 6. Ids 0x115, 0x116 and
- * 0x117 call slots 8, 9 and 10 of the player's weapon (0x238) when bit 0x1F of the bit set is
- * set. */
+ * Unless PlayerStatus::Invincible or bit 0x18 of the bit set is set or the current behaviour's id
+ * is 0x1E (the behaviour is not tested for null), id 7 (DamageCommand) passes fn_800A7F14 the id
+ * 0x1F when the player's slot 18 (fn_80079770) returns true, and otherwise InitializeArgsDamage (id
+ * 0x1E) with the command's vector at 0x18. Ids 8 and 0x108 pass the ids 0x1F and 6. Ids 0x115,
+ * 0x116 and 0x117 call slots 8, 9 and 10 of the player's weapon (0x238) when bit 0x1F of the bit
+ * set is set. */
 void ShadowExecuter::fn_800AF53C(CharCommand &command) {
     if (command.m_type != 1 && command.m_type != 0x17) {
         m_player->fn_80078D10();
@@ -84,8 +84,8 @@ void ShadowExecuter::fn_800AF53C(CharCommand &command) {
 
     switch (command.m_type) {
     case 7:
-        if (!m_player->field_0xA8.Test(0x17) && !m_player->field_0xA8.Test(0x18) &&
-            m_behavior->m_id != 0x1E) {
+        if (!m_player->field_0xA8.Test(PlayerStatus::Invincible) &&
+            !m_player->field_0xA8.Test(0x18) && m_behavior->m_id != 0x1E) {
             if (m_player->fn_80079770()) {
                 fn_800A7F14(Behavior::InitializeArgs(0x1F));
             } else {
@@ -143,7 +143,7 @@ void ShadowExecuter::fn_800AF480() {
 }
 
 void ShadowExecuter::fn_800AF3D0() {
-    if (!m_player->field_0xA8.Test(0x10) && !m_player->field_0xA8.Test(0x23) &&
+    if (!m_player->field_0xA8.Test(PlayerStatus::Drive) && !m_player->field_0xA8.Test(0x23) &&
         !m_player->field_0xA8.Test(0x22)) {
         UnkManager_80079808 *manager = UnkManager_80079808::Instance();
         if (manager->field_0x70C.field_0x0[1][0] >= manager->field_0x70C.field_0x0[1][1]) {

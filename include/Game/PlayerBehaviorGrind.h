@@ -91,9 +91,9 @@ class Grind : public Behavior {
     /* Updates player position and orientation during a rail switch (m_state == 3). */
     void fn_800813D8(float dt);
     /* Updates m_speed: applies drag when m_player->field_0xA8 bit 0x1F is set and
-     * m_player->field_0x238->UnkSlot17() is true; then, while player flag 0x2E is clear, applies
-     * slope acceleration, decays speeds above 360.0f toward 360.0f by 100.0f * dt (not clamped
-     * below 360.0f), and enforces a 10.0f lower floor. */
+     * m_player->field_0x238->UnkSlot17() is true; then, while PlayerStatus::IgnoreAccel is clear,
+     * applies slope acceleration, decays speeds above 360.0f toward 360.0f by 100.0f * dt (not
+     * clamped below 360.0f), and enforces a 10.0f lower floor. */
     void fn_8008121C(float dt);
     /* Attempts a rail switch via fn_80081788; on success enters m_state = 3 and returns true. */
     bool fn_80081080();

@@ -84,7 +84,7 @@ void DriveVehicle::fn_802EB4B8(int, const InitializeArgs &args) {
     }
     m_vehicle = vehArgs.m_vehicle;
     m_player->field_0x258 = m_vehicle;
-    m_player->field_0xA8.Set(0x10);
+    m_player->field_0xA8.Set(PlayerStatus::Drive);
     m_player->field_0xA8.Reset(2);
     m_player->field_0xA8.Set(0x31);
     m_player->field_0xA8.Set(0x38);
@@ -114,7 +114,7 @@ void DriveVehicle::fn_802EB4B8(int, const InitializeArgs &args) {
 }
 
 void DriveVehicle::fn_802EB454(int) {
-    m_player->field_0xA8.Reset(0x10);
+    m_player->field_0xA8.Reset(PlayerStatus::Drive);
     m_player->field_0xA8.Reset(0x31);
     m_player->field_0xA8.Reset(0x38);
     m_player->field_0xA8.Reset(0x43);
@@ -180,7 +180,7 @@ void DriveVehicle::Update(float dt) {
         if (m_flags.Test(2)) {
             m_player->field_0x230->fn_800AA7C0(vehicle->fn_801B6224());
         }
-        vehicle->fn_801B66AC(m_player->field_0xA8.Test(0x2A));
+        vehicle->fn_801B66AC(m_player->field_0xA8.Test(PlayerStatus::IgnoreInput));
     }
     if (!fn_8000A950(dt)) {
         m_player->field_0x18 = (m_player->m_position - m_player->field_0xD0) * (1.0f / dt);

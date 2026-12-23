@@ -386,7 +386,7 @@ void Grind::fn_8008121C(float dt) {
         }
         m_speed *= 1.0f - drag;
     }
-    if (!m_player->field_0xA8.Test(0x2E)) {
+    if (!m_player->field_0xA8.Test(PlayerStatus::IgnoreAccel)) {
         float slope = Dot(m_player->field_0xF4, m_forward);
         if (slope >= 0.0f) {
             m_speed -= dt * (100.0f * slope);

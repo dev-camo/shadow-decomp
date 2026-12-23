@@ -636,7 +636,7 @@ extern "C" bool fn_80096E20(Vector3 *outPos, const boost::shared_ptr<Player::Pla
     if (!player->field_0x22C->fn_800A7EEC(1)) {
         return false;
     }
-    if (player->field_0xA8.Test(0x2E)) {
+    if (player->field_0xA8.Test(Player::PlayerStatus::IgnoreAccel)) {
         return false;
     }
     if (player->field_0xA4.Test(4)) {

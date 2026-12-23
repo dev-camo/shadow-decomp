@@ -45,6 +45,20 @@ class UnkCharaColliMoveRecord_803334A4;
 typedef UnkBitFlagArray<96> UnkPlayerFlags_8007A4D4;
 
 namespace Player {
+/* Bits of PlayerBase::field_0xA8. The North American Xbox release has the name PlayerStatus::Drive
+ * in a text that complains about a player who drives without a vehicle (0xA3A90, in
+ * PlayerTargetBase's UnkSlot1). The names of the other bits are inferred from its texts about their
+ * counts (see PlayerBase::m_ignoreInputCount). */
+namespace PlayerStatus {
+enum Bit {
+    Drive = 0x10,
+    Invincible = 0x17,
+    IgnoreInput = 0x2A,
+    IgnoreAccel = 0x2E,
+    UnlimitedBullet = 0x3F
+};
+} // namespace PlayerStatus
+
 class PlayerBase;
 class CharaColliMove;
 class Controller;
@@ -308,15 +322,16 @@ class PlayerBase : public PlayerObject {
     /* Raises field_0x27C to duration when duration >= field_0x27C, and sets bit 0x18 of field_0xA8
      * when field_0x27C > 0.0f. */
     void fn_80079028(float duration);
-    /* fn_8007922C increments the words at 0x88 and 0x90 and sets bits 0x2A and 0x2E of the bit set
-     * at 0xA8; fn_800791BC decrements both words and clears bit 0x2A or 0x2E when its word reaches
-     * 0; fn_80079074 does that for the word at 0x90 and bit 0x2E alone. */
+    /* fn_8007922C increments m_ignoreInputCount and m_ignoreAccelCount and sets their status bits,
+     * PlayerStatus::IgnoreInput and PlayerStatus::IgnoreAccel; fn_800791BC decrements both counts
+     * and clears the bit of a count that reaches 0; fn_80079074 does that for m_ignoreAccelCount
+     * alone. */
     void fn_80079074();
     void fn_800791BC();
     void fn_8007922C();
-    /* Increments the word at 0x90 and sets bit 0x2E of the bit set at 0xA8. fn_800790EC does so
-     * only when bit 0x30 is clear, and sets that bit; fn_8007914C does the same with bit 0x2F,
-     * after it has raised field_0x94 to duration when field_0x94 < duration. */
+    /* Increments m_ignoreAccelCount and sets PlayerStatus::IgnoreAccel. fn_800790EC does so only
+     * when the status bit 0x30 is clear, and sets that bit; fn_8007914C does the same with bit
+     * 0x2F, after it has raised field_0x94 to duration when field_0x94 < duration. */
     void fn_800790B4();
     void fn_800790EC();
     void fn_8007914C(float duration);
@@ -325,9 +340,9 @@ class PlayerBase : public PlayerObject {
     /* Raises field_0x8C to duration when field_0x8C < duration, and if bit 0x2B of field_0xA8 is
      * clear sets it and calls fn_8007922C. */
     void fn_800792D4(float duration);
-    /* Add 1 to (add true) or subtract 1 from the counter at 0x84 (fn_80079334) or 0x80
-     * (fn_8007939C), then set bit 0x3F (fn_80079334) or 0x17 (fn_8007939C) of the bit set at 0xA8
-     * while the counter is positive and reset it otherwise. */
+    /* Add 1 to (add true) or subtract 1 from m_unlimitedBulletCount (fn_80079334) or
+     * m_invincibleCount (fn_8007939C), then set PlayerStatus::UnlimitedBullet or
+     * PlayerStatus::Invincible while the count is positive and reset it otherwise. */
     void fn_80079334(bool add);
     void fn_8007939C(bool add);
     /* When bit 0x14 or 0x15 is set, passes fn_80079484's command, or null on allocation failure,
@@ -385,12 +400,16 @@ class PlayerBase : public PlayerObject {
     /* 0x068 */ UnkCollisionEventCallback_8007A3D4 field_0x68;
     /* The motion task dispatches its decoded events through this callback. */
     /* 0x074 */ UnkMotionEventCallback_8007A390 field_0x74;
-    /* 0x080 */ int field_0x80;
-    /* 0x084 */ int field_0x84;
-    /* How many reasons there are to ignore the player's input (bit 0x2A of the bit set at 0xA8) and
-     * acceleration (0x90, bit 0x2E). The North American Xbox release names both: before it
-     * decrements them it passes the texts "IgnoreInputCount is 0" and "IgnoreAccelCount is 0" to a
-     * check. */
+    /* How often the status bits Invincible and UnlimitedBullet were set. Before the North American
+     * Xbox release decrements the counts, it checks that they are positive; the texts of the checks
+     * say in Japanese that the number of times invincibility or unlimited bullets were set is wrong
+     * (0x6A640 and 0x6A6A0). The names are inferred from them. */
+    /* 0x080 */ int m_invincibleCount;
+    /* 0x084 */ int m_unlimitedBulletCount;
+    /* How many reasons there are to ignore the player's input (PlayerStatus::IgnoreInput) and
+     * acceleration (0x90, PlayerStatus::IgnoreAccel). The North American Xbox release names both:
+     * before it decrements them it passes the texts "IgnoreInputCount is 0" and "IgnoreAccelCount
+     * is 0" to a check. */
     /* 0x088 */ int m_ignoreInputCount;
     /* Four times that the controller's state counts down at every update while they are greater
      * than 0.0f, stopping at 0 (fn_8009EF64 in Game/PlayerController.cpp, by the float that the
