@@ -47,7 +47,7 @@ bool UnkObject_803345C4::Impl::AttachNearest(const Vector3 *position, const Vect
 
 bool UnkObject_803345C4::Impl::Advance(float distance) {
     bool onPath = false;
-    if (fn_800ABDCC(&m_path)) {
+    if (m_path.IsValid()) {
         UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
         UnkRotation3 rot;
         onPath = !pathManager->fn_8001C91C(&m_path, m_reversed, &m_position, distance, &rot, 1);
@@ -57,7 +57,7 @@ bool UnkObject_803345C4::Impl::Advance(float distance) {
 }
 
 void UnkObject_803345C4::Impl::GetPose(Vector3 *position, Vector3 *forward, Vector3 *up) {
-    if (fn_800ABDCC(&m_path)) {
+    if (m_path.IsValid()) {
         if (position != 0) {
             *position = m_position;
         }

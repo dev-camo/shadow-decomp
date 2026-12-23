@@ -23,7 +23,7 @@ namespace Vehicle {
 
 /* The speeds of a gun lift kind, as pointers to four float constants (placeholder name; member
  * names inferred from GunLift::Update). Update changes the speed only while bit 0 of field_0x70 is
- * set and fn_800ABDCC reports m_path valid. Then, while bit 2 of the lift flags is set, the speed
+ * set and m_path.IsValid() returns true. Then, while bit 2 of the lift flags is set, the speed
  * rises by acceleration per second up to maxSpeed; otherwise a speed above cruiseSpeed falls by
  * acceleration per second down to cruiseSpeed, and any other speed rises by cruiseAcceleration per
  * second up to cruiseSpeed. */

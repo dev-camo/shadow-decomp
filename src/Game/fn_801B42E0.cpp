@@ -44,7 +44,7 @@ bool UnkPathFollower_801B42E0::Impl::Advance(float distance) {
     UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     UnkRotation3 rot;
     bool finished = false;
-    if (fn_800ABDCC(&m_path)) {
+    if (m_path.IsValid()) {
         finished = !pathManager->fn_8001C91C(&m_path, 0, &m_position, distance, &rot, 1);
         if (!finished && m_path.fn_80018030()) {
             finished = true;
@@ -56,8 +56,7 @@ bool UnkPathFollower_801B42E0::Impl::Advance(float distance) {
 
 void UnkPathFollower_801B42E0::Impl::GetPose(Vector3 *position, Vector3 *forward,
                                              Vector3 *up) const {
-    /* fn_800ABDCC only reads PathCtrl's weak counter without mutating it. */
-    if (fn_800ABDCC(const_cast<SonicteamUSA::System::PathCtrl *>(&m_path))) {
+    if (m_path.IsValid()) {
         if (position != 0) {
             *position = m_position;
         }
@@ -71,7 +70,7 @@ void UnkPathFollower_801B42E0::Impl::GetPose(Vector3 *position, Vector3 *forward
 }
 
 bool UnkPathFollower_801B42E0::Impl::IsAttached() const {
-    return fn_800ABDCC(const_cast<SonicteamUSA::System::PathCtrl *>(&m_path));
+    return m_path.IsValid();
 }
 
 UnkPathFollower_801B42E0::UnkPathFollower_801B42E0() : m_impl(new Impl()) {}

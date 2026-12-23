@@ -94,7 +94,7 @@ void PathImpl::fn_800ACFF8(const SonicteamUSA::System::PathCtrl *path, int dir) 
 }
 
 void PathImpl::fn_800ACF34() {
-    if (fn_800ABDCC(&m_path)) {
+    if (m_path.IsValid()) {
         m_path.SetBranchCallback(boost::bind(&PathImpl::fn_800AC3EC, this, _1));
     }
 }
@@ -153,7 +153,7 @@ int PathImpl::fn_800ACADC() {
 
 bool PathImpl::fn_800ACA50() {
     SearchParams params = fn_800ABDF8(m_player);
-    if (fn_800ABDCC(&m_path)) {
+    if (m_path.IsValid()) {
         int dir;
         if (m_path.fn_80018150(&params.pos, &params.dir, &dir, params.radius)) {
             fn_800AC8D4(0.0f);
@@ -165,7 +165,7 @@ bool PathImpl::fn_800ACA50() {
 
 void PathImpl::fn_800AC980() {
     SearchParams params = fn_800ABDF8(m_player);
-    if (fn_800ABDCC(&m_path)) {
+    if (m_path.IsValid()) {
         if (m_path.fn_80018150(&params.pos, &params.dir, &m_direction, params.radius)) {
             fn_800AC8D4(0.0f);
         }
@@ -177,7 +177,7 @@ bool PathImpl::fn_800AC8D4(float distance) {
     bool moved = false;
     Vector3 pos;
     UnkRotation3 rot;
-    if (fn_800ABDCC(&m_path)) {
+    if (m_path.IsValid()) {
         moved = !pathManager->fn_8001C91C(&m_path, m_direction, &pos, distance, &rot, field_0x30);
         fn_800AC724(pos, rot);
     }
@@ -185,7 +185,7 @@ bool PathImpl::fn_800AC8D4(float distance) {
 }
 
 void PathImpl::fn_800AC854(Vector3 *position, Vector3 *forward, Vector3 *up) {
-    if (fn_800ABDCC(&m_path)) {
+    if (m_path.IsValid()) {
         if (position != 0) {
             *position = m_position;
         }
@@ -324,8 +324,15 @@ PathImpl::SearchParams PathImpl::fn_800ABDF8(const boost::shared_ptr<PlayerBase>
 
 } // namespace Player
 
-extern "C" bool fn_800ABDCC(SonicteamUSA::System::PathCtrl *path) {
-    return !path->m_data.expired();
+/* Matching workaround: order-only stand-in for a function that the linker removed from the shipped
+ * binary (its name and body are unknown). The compiler writes its copy of an inline function behind
+ * the first function that uses it. The copy of PathCtrl::IsValid stands here (USA (GUPE8P)
+ * 0x800ABDCC), between two functions that do not use it, so another function that uses it was
+ * defined here. In the RC1 prototype (disc ID GUPP8P), whose fn_800ACF34, fn_800ACA50, fn_800AC980
+ * and fn_800AC8D4 do not test the path yet, the copy stands behind fn_800AC854 (0x800AB60C).
+ * Revisit if the original function is found. */
+bool UnkDeadStripped_800ABDCC(const SonicteamUSA::System::PathCtrl &path) {
+    return path.IsValid();
 }
 
 static void EnsureImpl(UnkHandle_800ABCE8 *handle,
