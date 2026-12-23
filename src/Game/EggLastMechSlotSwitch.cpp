@@ -61,9 +61,9 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
     field_0x0 = 0;
 
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    unsigned int packId = resources->GetPackId(RESOURCE_BOSS, 0x10);
+    unsigned int boneId = resources->GetBoneId(RESOURCE_BOSS, 0x10);
     unsigned int motionId = resources->GetMotionId(RESOURCE_BOSS, 0x19);
-    field_0x18 = fn_802CDB08(RESOURCE_BOSS, Unk801A35ACDescriptor(s_parts, 1), packId, motionId);
+    field_0x18 = fn_802CDB08(RESOURCE_BOSS, Unk801A35ACDescriptor(s_parts, 1), boneId, motionId);
     field_0x18->fn_802CD638(1.0f);
     field_0x40 = static_cast<RpClump *>(resources->GetData(RESOURCE_BOSS, s_modelFiles[m_index]));
 

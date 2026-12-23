@@ -310,10 +310,10 @@ void BkNinja::fn_801A7FA0() {
 void BkNinja::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = m_resourceKey;
-    unsigned int resourceId = resources->GetPackId(key, 4);
-    u32 resourceValue = resources->GetMotionId(key, 6);
+    unsigned int boneId = resources->GetBoneId(key, 4);
+    u32 motionId = resources->GetMotionId(key, 6);
     EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(s_ninjaModelParts, 1), resourceId, resourceValue);
+        fn_802CDB08(key, Unk801A35ACDescriptor(s_ninjaModelParts, 1), boneId, motionId);
     _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
     if (motion != 0) {
         fn_80415808(motion, 21, AimNinjaArm, this);

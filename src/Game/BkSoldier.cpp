@@ -424,10 +424,10 @@ void BkSoldierBase::fn_801A7FA0() {
 void BkSoldierBase::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = m_resourceKey;
-    unsigned int resourceId = resources->GetPackId(key, 6);
-    u32 resourceValue = resources->GetMotionId(key, 8);
+    unsigned int boneId = resources->GetBoneId(key, 6);
+    u32 motionId = resources->GetMotionId(key, 8);
     EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(lbl_805F5250, 1), resourceId, resourceValue);
+        fn_802CDB08(key, Unk801A35ACDescriptor(lbl_805F5250, 1), boneId, motionId);
     _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
     if (motion != 0) {
         fn_80415808(motion, 21, fn_8018F630, this);

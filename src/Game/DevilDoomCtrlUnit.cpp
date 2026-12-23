@@ -678,9 +678,9 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
     field_0x4 = 2;
 
     m_motions[0] =
-        fn_8041B908(UnkResourceManager_800122D4::Instance()->GetPackId(RESOURCE_BOSS, 7), 2);
+        fn_8041B908(UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 7), 2);
     m_motions[1] =
-        fn_8041B908(UnkResourceManager_800122D4::Instance()->GetPackId(RESOURCE_BOSS, 8), 2);
+        fn_8041B908(UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 8), 2);
     Vector3 position;
     Vector3 rotation;
     rotation.x = rotation.y = rotation.z = position.x = position.y = position.z = 0.0f;
@@ -1033,7 +1033,7 @@ DevilDoomCtrlUnit_BallControl::DevilDoomCtrlUnit_BallControl(DevilDoomVarParam *
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 2;
 
-    m_motion = fn_8041B908(UnkResourceManager_800122D4::Instance()->GetPackId(RESOURCE_BOSS, 6), 1);
+    m_motion = fn_8041B908(UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 6), 1);
     Vector3 position;
     Vector3 rotation;
     rotation.x = rotation.y = rotation.z = position.x = position.y = position.z = 0.0f;
@@ -1087,7 +1087,7 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
         SetClumpWorld(world, m_clumps[i]);
 
         m_motions[i] = fn_8041B908(
-            UnkResourceManager_800122D4::Instance()->GetPackId(RESOURCE_BOSS, 0xA + i), 1);
+            UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 0xA + i), 1);
         if (m_motions[i] != 0) {
             m_motionObjects[i] = new Unk80015A7C(m_clumps[i], m_motions[i]);
             fn_80417568(m_motions[i], 30 + i + m_devilDoomParam->field_0x44);
@@ -1205,7 +1205,7 @@ DevilDoomCtrlUnit_DoomsEye::DevilDoomCtrlUnit_DoomsEye(DevilDoomVarParam *param,
     m_motion = 0;
     if (m_clump != 0) {
         m_motion =
-            fn_8041B908(UnkResourceManager_800122D4::Instance()->GetPackId(RESOURCE_BOSS, 9), 1);
+            fn_8041B908(UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 9), 1);
     }
     m_motionObject = 0;
     if (m_motion != 0) {

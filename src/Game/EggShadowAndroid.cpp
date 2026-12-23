@@ -238,11 +238,11 @@ void EggShadowAndroid::fn_801A7FA0() {
 
 void EggShadowAndroid::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-    unsigned int packId = resources->GetPackId(m_enemy->GetResourceKey(), 5);
+    unsigned int boneId = resources->GetBoneId(m_enemy->GetResourceKey(), 5);
     int shadowKey = UnkManager_80078C88Singleton::Instance()->GetResourceKey(12);
     unsigned int motionId = resources->GetMotionId(shadowKey, "SHADOW.MTP");
     EnemyDispCommon::field_0x14 = fn_802CDB08(
-        m_enemy->GetResourceKey(), Unk801A35ACDescriptor(s_androidModelParts, 1), packId, motionId);
+        m_enemy->GetResourceKey(), Unk801A35ACDescriptor(s_androidModelParts, 1), boneId, motionId);
 }
 
 void EggShadowAndroid::fn_8019B3A0() {

@@ -495,7 +495,7 @@ void VehicleModel::Impl::CreateMotions(int resourceKey, Part *part,
             part->motions[i].next = entry.field_0x8;
         }
         if (group->field_0x08 >= 0) {
-            part->control = fn_8041B908(resources->GetPackId(resourceKey, group->field_0x08), 1);
+            part->control = fn_8041B908(resources->GetBoneId(resourceKey, group->field_0x08), 1);
             part->anim = new Unk80015A7C(part->clump, part->control);
         }
         m_motion = -1;

@@ -127,11 +127,10 @@ void BkWormBase::fn_801A8020(AttackCallbackParam *param) {
 void BkWormBase::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = m_resourceKey;
-    unsigned int resourceId = resources->GetPackId(key, lbl_804C982C[m_setData.weaponType]);
-    u32 resourceValue = resources->GetMotionId(key, 10);
-    EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(&lbl_804C9820[m_setData.weaponType], 1), resourceId,
-                    resourceValue);
+    unsigned int boneId = resources->GetBoneId(key, lbl_804C982C[m_setData.weaponType]);
+    u32 motionId = resources->GetMotionId(key, 10);
+    EnemyDispCommon::field_0x14 = fn_802CDB08(
+        key, Unk801A35ACDescriptor(&lbl_804C9820[m_setData.weaponType], 1), boneId, motionId);
 }
 
 void BkWormBase::fn_801A84DC() {

@@ -56,7 +56,7 @@ class Unk801A4430 {
     void fn_801A4898(unsigned short motionId, MotionBlendType type, float blendFrames);
     void fn_801A4934();
     void fn_801A4AF0();
-    void fn_801A4B30(unsigned int resourceId, unsigned int firstMotionId, int arg);
+    void fn_801A4B30(unsigned int boneId, unsigned int firstMotionId, int arg);
     /* Returns m_control. Matching workaround: an inferred inline member (name inferred), of which
      * no copy is known. EnemyRender::fn_802CD420 calls the two functions that yield the object (USA
      * (GUPE8P) 0x802CD42C and 0x802CD430; 0x5B4148 and 0x5B4150 in the PS2 release, SLUS-21261),
@@ -67,7 +67,7 @@ class Unk801A4430 {
     }
 
     /* 0x00 */ _stMtnPlayWork *m_control;
-    /* 0x04 */ unsigned int m_resourceId;
+    /* 0x04 */ unsigned int m_boneId;
     /* 0x08 */ unsigned int m_firstMotionId;
     /* 0x0C */ bool m_enabled;
     /* 0x10 */ MatrixMap m_matrices;

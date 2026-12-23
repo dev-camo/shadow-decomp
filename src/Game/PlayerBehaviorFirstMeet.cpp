@@ -94,7 +94,7 @@ void FirstMeet::fn_801FC614() {
     if (motion < 0) {
         return;
     }
-    m_motion = static_cast<UnkCameraMotion_80012510 *>(resources->GetChunk(key, motion));
+    m_motion = static_cast<UnkCameraMotion_80012510 *>(resources->GetCameraMotion(key, motion));
     m_cameraMode = fn_80009704(0, 0);
     if (m_cameraMode.get() != 0) {
         m_cameraMode->field_0xAC =

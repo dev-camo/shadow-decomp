@@ -16,7 +16,7 @@ class EnemyRender;
 /* Creates a model wrapper from two resource entries and a parts descriptor (behaviour inferred from
  * BkWingSmallBase's use; the descriptor is passed on to Unk801A35AC::fn_801A3CE4). */
 extern "C" boost::shared_ptr<EnemyRender> fn_802CDB08(int key, const Unk801A35ACDescriptor &parts,
-                                                      unsigned int resourceId,
+                                                      unsigned int boneId,
                                                       unsigned int firstMotionId);
 /* Creates a model wrapper from one resource key and a parts descriptor (behaviour from its body:
  * it constructs the wrapper and, when that worked, passes key and parts on to fn_802CD848, which

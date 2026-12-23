@@ -73,7 +73,7 @@ struct UnkResourceOneFileReqRecord {
         node = NULL;
         table = NULL;
         type = TYPE_NONE;
-        packId = 0;
+        boneId = 0;
         motionId = 0;
         size = 0;
     }
@@ -83,17 +83,17 @@ struct UnkResourceOneFileReqRecord {
     /* 0x24 */ UnkManagerNode_80013BC4 *node;
     /* 0x28 */ UnkTable_8040E61C *table;
     /* 0x2C */ u32 type;
-    /* 0x30 */ unsigned int packId;
+    /* 0x30 */ unsigned int boneId;
     /* 0x34 */ unsigned int motionId;
     /* 0x38 */ u32 size;
 };
 CHECK_SIZEOF(UnkResourceOneFileReqRecord, 0x3C);
 
 /* ResourceOneFileReq (class name from RTTI, with Resource as its only base): a one-file resource
- * built with a request list. Constructor requires requests != NULL; indexed slots (UnkSlot4/6/8/13)
- * index field_0x14[index - 2] unchecked when field_0x14 != NULL (same contract as ResourceOneFile).
- * Non-virtual method names (LoadFiles, LoadBinRequests, UnloadFiles, AddBinDependencies,
- * AddIndexRequest) are inferred from their bodies. */
+ * built with a request list. Constructor requires requests != NULL; the lookups by index (GetData,
+ * GetBoneId, GetMotionId and UnkSlot13) use field_0x14[index - 2] unchecked when field_0x14 != NULL
+ * (same contract as ResourceOneFile). Non-virtual method names (LoadFiles, LoadBinRequests,
+ * UnloadFiles, AddBinDependencies, AddIndexRequest) are inferred from their bodies. */
 class ResourceOneFileReq : public Resource {
   public:
     ResourceOneFileReq(const char *name, UnkResourceRequestList_80575EE4 *requests);
@@ -101,12 +101,12 @@ class ResourceOneFileReq : public Resource {
     virtual void Read();
     virtual void UnkSlot2();
     virtual int UnkSlot3();
-    virtual void *UnkSlot4(int index);
-    virtual void *UnkSlot5(const char *name);
-    virtual unsigned int UnkSlot6(int index);
-    virtual unsigned int UnkSlot7(const char *name);
-    virtual unsigned int UnkSlot8(int index);
-    virtual unsigned int UnkSlot9(const char *name);
+    virtual void *GetData(int index);
+    virtual void *GetData(const char *name);
+    virtual unsigned int GetBoneId(int index);
+    virtual unsigned int GetBoneId(const char *name);
+    virtual unsigned int GetMotionId(int index);
+    virtual unsigned int GetMotionId(const char *name);
     virtual void *GetCameraMotion(int index);
     virtual void *GetCameraMotion(const char *name);
     virtual int UnkSlot12(const char *name);

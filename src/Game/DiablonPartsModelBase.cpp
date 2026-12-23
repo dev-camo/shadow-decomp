@@ -274,7 +274,7 @@ void UnkDiablonModel_802DB4D0::CreateMotion(const UnkDiablonModelDesc_80501B38 *
     m_motionCount = desc->motionCount;
     m_motions = desc->motions;
     if (desc->field_0x4 >= 0) {
-        m_player = fn_8041B908(resources->GetPackId(m_diablon->field_0x84, desc->field_0x4), 2);
+        m_player = fn_8041B908(resources->GetBoneId(m_diablon->field_0x84, desc->field_0x4), 2);
         m_anim = new Unk80015A7C(m_clump, m_player);
     }
 }

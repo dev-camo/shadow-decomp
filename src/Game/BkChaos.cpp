@@ -542,10 +542,10 @@ const Unk801A35ACEntry lbl_804FD6FC[3] = {
 void BkChaos::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = m_resourceKey;
-    unsigned int resourceId = resources->GetPackId(key, 11);
-    u32 resourceValue = resources->GetMotionId(key, 14);
+    unsigned int boneId = resources->GetBoneId(key, 11);
+    u32 motionId = resources->GetMotionId(key, 14);
     EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(lbl_804FD6FC, 3), resourceId, resourceValue);
+        fn_802CDB08(key, Unk801A35ACDescriptor(lbl_804FD6FC, 3), boneId, motionId);
     _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
     if (motion != 0) {
         fn_80415808(motion, 0x1773, fn_802B112C, &field_0x2A4);

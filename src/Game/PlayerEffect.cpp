@@ -429,8 +429,8 @@ CameraDemo::CameraDemo(Task *parent, const boost::shared_ptr<PlayerBase> &player
     m_motion = 0;
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     m_motion = static_cast<UnkCameraMotion_80012510 *>(
-        resources->GetChunk(UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC),
-                            s_cameraDemoMotions[m_type]));
+        resources->GetCameraMotion(UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC),
+                                   s_cameraDemoMotions[m_type]));
     fn_800A6D4C();
     m_player->SetIgnoreCameraTranparent(m_player->field_0x54, 1);
 }

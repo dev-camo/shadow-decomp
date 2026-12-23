@@ -146,7 +146,7 @@ inline void EffectDrawGlobalLensFlareTask::Update(float dt) {
             return;
         }
         /* Original precondition: assumes m_resource is non-null once the resource status is 3. */
-        m_txd = static_cast<RwTexDictionary *>(m_resource->UnkSlot5("LENSFLARE.TXD"));
+        m_txd = static_cast<RwTexDictionary *>(m_resource->GetData("LENSFLARE.TXD"));
         EffectManagerPJS::Instance()->fn_80432148(m_txd, s_lensFlareItems, 7);
         m_anotherTask = new EffectDrawGlobalLensFlareAnotherTask();
     }

@@ -44,8 +44,8 @@ namespace Behavior {
  * gives a camera motion; when that call creates the name display (no display exists yet), the id
  * must also be 1 to 12, the entries of the display's project table that hold a path. fn_801FBF00
  * calls fn_80073814, which reads the NPC's pointer at 0x290 without a check. The motion that
- * UnkResourceManager_800122D4::GetChunk returns is not owned: it must stay live while Update and
- * the callbacks read it. fn_801FC614 requests the camera even when fn_80009704 returns an empty
+ * UnkResourceManager_800122D4::GetCameraMotion returns is not owned: it must stay live while Update
+ * and the callbacks read it. fn_801FC614 requests the camera even when fn_80009704 returns an empty
  * mode (it only skips installing the callbacks), and fn_801CED24 reads the mode's word at 0xA0
  * without a check, so the mode must be non-null; the request is registered only when fn_801CED24
  * finds the stage camera manager for that word, and fn_801CEAD4 removes it only when it is still

@@ -226,10 +226,9 @@ void GunRobot::fn_801919C0() {
     };
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = m_resourceKey;
-    unsigned int resourceId = resources->GetPackId(key, 10);
-    u32 resourceValue = resources->GetMotionId(key, 12);
-    EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, s_parts[m_setData.bodyType], resourceId, resourceValue);
+    unsigned int boneId = resources->GetBoneId(key, 10);
+    u32 motionId = resources->GetMotionId(key, 12);
+    EnemyDispCommon::field_0x14 = fn_802CDB08(key, s_parts[m_setData.bodyType], boneId, motionId);
     _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
     if (motion != 0) {
         fn_80415808(motion, 25, fn_801963D0, this);

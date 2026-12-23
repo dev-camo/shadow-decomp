@@ -60,7 +60,7 @@ EffectParticleUSA::EffectParticleUSA(::Effect::System::UnkEffectElementData2 *de
             std::strcat(fileName, ".txd");
             fn_803B1F68(fileName);
             RwTexDictionary *dictionary =
-                static_cast<RwTexDictionary *>(infoUSA->field_0x8->UnkSlot5(fileName));
+                static_cast<RwTexDictionary *>(infoUSA->field_0x8->GetData(fileName));
             if (dictionary != 0) {
                 RwTexture *texture =
                     RwTexDictionaryFindNamedTexture(dictionary, definition->field_0x58->name);
@@ -139,7 +139,7 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::UnkEffectElementData5
             std::strcat(fileName, ".txd");
             fn_803B1F68(fileName);
             RwTexDictionary *dictionary =
-                static_cast<RwTexDictionary *>(infoUSA->field_0x8->UnkSlot5(fileName));
+                static_cast<RwTexDictionary *>(infoUSA->field_0x8->GetData(fileName));
             if (dictionary != 0) {
                 m_texture =
                     RwTexDictionaryFindNamedTexture(dictionary, definition->field_0x58->name);
@@ -153,7 +153,7 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::UnkEffectElementData5
             std::strcpy(fileName, definition->field_0x5C);
             std::strcat(fileName, ".dff");
             fn_803B1F68(fileName);
-            m_clump = static_cast<RpClump *>(infoUSA->field_0x8->UnkSlot5(fileName));
+            m_clump = static_cast<RpClump *>(infoUSA->field_0x8->GetData(fileName));
         }
     }
     field_0x180 = new Unk801A35ACParameters[m_maxCount];

@@ -278,7 +278,7 @@ int ResourceOneFileReq::UnkSlot3() {
     return field_0x4;
 }
 
-void *ResourceOneFileReq::UnkSlot4(int index) {
+void *ResourceOneFileReq::GetData(int index) {
     if (field_0x14 != NULL) {
         if (field_0x14[index - 2].type == UnkResourceOneFileReqRecord::TYPE_BIN) {
             return field_0x14[index - 2].table->fn_8040E4BC("SCENE");
@@ -294,10 +294,10 @@ void *ResourceOneFileReq::UnkSlot4(int index) {
     return NULL;
 }
 
-void *ResourceOneFileReq::UnkSlot5(const char *name) {
+void *ResourceOneFileReq::GetData(const char *name) {
     for (int i = 0; i < field_0x18; i++) {
         if (strcmp(field_0x14[i].name, name) == 0) {
-            return UnkSlot4(i + 2);
+            return GetData(i + 2);
         }
     }
     return NULL;
@@ -312,24 +312,24 @@ int ResourceOneFileReq::UnkSlot12(const char *name) {
     return -1;
 }
 
-unsigned int ResourceOneFileReq::UnkSlot6(int index) {
+unsigned int ResourceOneFileReq::GetBoneId(int index) {
     if (field_0x14 != NULL &&
         field_0x14[index - 2].type == UnkResourceOneFileReqRecord::TYPE_BON_BOP) {
-        return field_0x14[index - 2].packId;
+        return field_0x14[index - 2].boneId;
     }
     return 0;
 }
 
-unsigned int ResourceOneFileReq::UnkSlot7(const char *name) {
+unsigned int ResourceOneFileReq::GetBoneId(const char *name) {
     for (int i = field_0x18 - 1; i >= 0; i--) {
         if (strcmp(field_0x14[i].name, name) == 0) {
-            return field_0x14[i].packId;
+            return field_0x14[i].boneId;
         }
     }
     return 0;
 }
 
-unsigned int ResourceOneFileReq::UnkSlot8(int index) {
+unsigned int ResourceOneFileReq::GetMotionId(int index) {
     if (field_0x14 != NULL &&
         field_0x14[index - 2].type == UnkResourceOneFileReqRecord::TYPE_MTN_MTP) {
         return field_0x14[index - 2].motionId;
@@ -337,7 +337,7 @@ unsigned int ResourceOneFileReq::UnkSlot8(int index) {
     return 0;
 }
 
-unsigned int ResourceOneFileReq::UnkSlot9(const char *name) {
+unsigned int ResourceOneFileReq::GetMotionId(const char *name) {
     for (int i = field_0x18 - 1; i >= 0; i--) {
         if (strcmp(field_0x14[i].name, name) == 0) {
             return field_0x14[i].motionId;
@@ -430,13 +430,13 @@ bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
         } else if (HasExtension(entry->name, ".BON")) {
             field_0x14[i].data = fn_8004C358(file, index, NULL, NULL);
             field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_BON_BOP;
-            field_0x14[i].packId =
+            field_0x14[i].boneId =
                 fn_804109C4(static_cast<PackEntry *>(field_0x14[i].data), fn_8006B618);
             field_0x14[i].size = entry->field_0x2C;
         } else if (HasExtension(entry->name, ".BOP")) {
             field_0x14[i].data = fn_8004C358(file, index, NULL, NULL);
             field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_BON_BOP;
-            field_0x14[i].packId = fn_804108F0(field_0x14[i].data, fn_8006B618);
+            field_0x14[i].boneId = fn_804108F0(field_0x14[i].data, fn_8006B618);
             field_0x14[i].size = entry->field_0x2C;
         } else if (HasExtension(entry->name, ".MTN")) {
             field_0x14[i].data = fn_8004C358(file, index, NULL, NULL);
@@ -539,7 +539,7 @@ bool ResourceOneFileReq::UnloadFiles() {
     for (int i = field_0x18 - 1; i >= 0; i--) {
         switch (field_0x14[i].type) {
         case UnkResourceOneFileReqRecord::TYPE_BON_BOP:
-            fn_804107EC(field_0x14[i].packId);
+            fn_804107EC(field_0x14[i].boneId);
             break;
         case UnkResourceOneFileReqRecord::TYPE_MTN_MTP:
             fn_804129D4(field_0x14[i].motionId);

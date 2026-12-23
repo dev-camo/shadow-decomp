@@ -76,8 +76,8 @@ class EnemyRender {
     void fn_802CD824(float dt);
     /* Initializes the model without motion control. */
     void fn_802CD848(int key, const Unk801A35ACDescriptor &parts);
-    /* Initializes the model and, when resourceId is non-zero, its motion control. */
-    void fn_802CD870(int key, const Unk801A35ACDescriptor &parts, unsigned int resourceId,
+    /* Initializes the model and, when boneId is non-zero, its motion control. */
+    void fn_802CD870(int key, const Unk801A35ACDescriptor &parts, unsigned int boneId,
                      unsigned int firstMotionId);
 
     /* 0x00 */ boost::shared_ptr<Impl> field_0x0;
@@ -91,7 +91,7 @@ CHECK_SIZEOF(EnemyRender, 0x8);
 extern "C" {
 boost::shared_ptr<EnemyRender> fn_802CD8E4(int key, const Unk801A35ACDescriptor &parts);
 boost::shared_ptr<EnemyRender> fn_802CDB08(int key, const Unk801A35ACDescriptor &parts,
-                                           unsigned int resourceId, unsigned int firstMotionId);
+                                           unsigned int boneId, unsigned int firstMotionId);
 }
 
 #endif

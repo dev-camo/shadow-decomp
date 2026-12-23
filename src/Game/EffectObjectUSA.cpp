@@ -39,7 +39,7 @@ EffectObjectUSA::EffectObjectUSA(::Effect::System::UnkEffectElementData4 *defini
             std::strcpy(fileName, modelName);
             std::strcat(fileName, ".dff");
             fn_803B1F68(fileName);
-            m_clump = RpClumpClone(static_cast<RpClump *>(infoUSA->field_0x8->UnkSlot5(fileName)));
+            m_clump = RpClumpClone(static_cast<RpClump *>(infoUSA->field_0x8->GetData(fileName)));
         }
         if (m_clump == 0) {
             m_flags &= ~::Effect::System::ELEMENT_ACTIVE;

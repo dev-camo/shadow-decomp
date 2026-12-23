@@ -218,10 +218,10 @@ void GunBeetleBase::fn_801A84DC() {
 void GunBeetleBase::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = m_resourceKey;
-    unsigned int resourceId = resources->GetPackId(key, 9);
-    u32 resourceValue = resources->GetMotionId(key, 12);
+    unsigned int boneId = resources->GetBoneId(key, 9);
+    u32 motionId = resources->GetMotionId(key, 12);
     EnemyDispCommon::field_0x14 = fn_802CDB08(
-        key, Unk801A35ACDescriptor(lbl_804C9CE8[m_setData.bodyType], 2), resourceId, resourceValue);
+        key, Unk801A35ACDescriptor(lbl_804C9CE8[m_setData.bodyType], 2), boneId, motionId);
 }
 
 /* Creates the weapon record as the reset does, for every WeaponType except 4. For the spark type

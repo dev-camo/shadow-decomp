@@ -70,9 +70,9 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
             field_0x18->field_0x24 = 12;
             fn_80038198(m_clump, field_0x18);
         }
-        unsigned int packId = UnkResourceManager_800122D4::Instance()->GetPackId(
+        unsigned int boneId = UnkResourceManager_800122D4::Instance()->GetBoneId(
             RESOURCE_BOSS, m_blackDoomParam->field_0x4->field_0x4);
-        field_0x1C = fn_8041B908(packId, 1);
+        field_0x1C = fn_8041B908(boneId, 1);
     }
     field_0x20 = 0;
     if (field_0x1C != 0) {

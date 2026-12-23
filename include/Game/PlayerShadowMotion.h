@@ -22,7 +22,7 @@ class MotionEye;
 class MotionSub;
 
 /* A key and an index for the resource lookups UnkResourceManager_800122D4::GetData,
- * UnkResourceManager_800122D4::GetMotionId and UnkResourceManager_800122D4::GetPackId (placeholder
+ * UnkResourceManager_800122D4::GetMotionId and UnkResourceManager_800122D4::GetBoneId (placeholder
  * names). Its default constructor (USA (GUPE8P) 0x800ADF18) sets both fields to -1, and its
  * two-argument constructor (0x800ADE6C) stores (a, b). */
 struct UnkResourceKey_800B0D3C {
@@ -35,10 +35,11 @@ struct UnkResourceKey_800B0D3C {
 CHECK_SIZEOF(UnkResourceKey_800B0D3C, 0x8);
 
 /* The resource keys of Shadow's motion tasks (placeholder name): Player::PlayerShadow builds them
- * and passes them to the factory of ShadowMotion, which copies them and passes them on to MotionHand
- * and MotionEye. The grouping into members follows the loops of the copy constructor at USA
- * (GUPE8P) 0x800B0D3C and MotionEye's indexed lookup over field_0x58[2] (0x800B5E4C); ShadowMotion
- * reads the model (field_0x0), the first motion (field_0x68) and the motion pack (field_0x70). */
+ * and passes them to the factory of ShadowMotion, which copies them and passes them on to
+ * MotionHand and MotionEye. The grouping into members follows the loops of the copy constructor at
+ * USA (GUPE8P) 0x800B0D3C and MotionEye's indexed lookup over field_0x58[2] (0x800B5E4C);
+ * ShadowMotion reads the model (field_0x0), the first motion (field_0x68) and the bones
+ * (field_0x70). */
 struct UnkMotionResources_800B0D3C {
     /* 0x00 */ UnkResourceKey_800B0D3C field_0x0;
     /* 0x08 */ UnkResourceKey_800B0D3C field_0x8[5];

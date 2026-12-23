@@ -21,7 +21,7 @@ struct UnkManagerNode_80013BC4;
 struct UnkResourceOneFileRecord {
     enum {
         TYPE_NONE = 0,
-        TYPE_BON_BOP = 1, /* a pack: packId */
+        TYPE_BON_BOP = 1, /* boneId */
         TYPE_MTN_MTP = 2, /* motionId */
         TYPE_DFF = 3,     /* data is an RpClump */
         TYPE_TXD = 4,     /* data is an RwTexDictionary */
@@ -40,7 +40,7 @@ struct UnkResourceOneFileRecord {
         node = NULL;
         table = NULL;
         type = TYPE_NONE;
-        packId = 0;
+        boneId = 0;
         motionId = 0;
         size = 0;
     }
@@ -50,7 +50,7 @@ struct UnkResourceOneFileRecord {
     /* 0x24 */ UnkManagerNode_80013BC4 *node;
     /* 0x28 */ UnkTable_8040E61C *table;
     /* 0x2C */ u32 type;
-    /* 0x30 */ unsigned int packId;
+    /* 0x30 */ unsigned int boneId; /* BoneId in the message of GetBoneId */
     /* 0x34 */ unsigned int motionId;
     /* 0x38 */ u32 size; /* the entry's word at 0x2C */
 };
@@ -71,12 +71,12 @@ class ResourceOneFile : public Resource {
     virtual void Read();
     virtual void UnkSlot2();
     virtual int UnkSlot3();
-    virtual void *UnkSlot4(int index);
-    virtual void *UnkSlot5(const char *name);
-    virtual unsigned int UnkSlot6(int index);
-    virtual unsigned int UnkSlot7(const char *name);
-    virtual unsigned int UnkSlot8(int index);
-    virtual unsigned int UnkSlot9(const char *name);
+    virtual void *GetData(int index);
+    virtual void *GetData(const char *name);
+    virtual unsigned int GetBoneId(int index);
+    virtual unsigned int GetBoneId(const char *name);
+    virtual unsigned int GetMotionId(int index);
+    virtual unsigned int GetMotionId(const char *name);
     virtual void *GetCameraMotion(int index);
     virtual void *GetCameraMotion(const char *name);
     virtual int UnkSlot12(const char *name);
@@ -105,7 +105,7 @@ extern "C" {
 /* The archive read callback of ResourceOneFile: user is its UnkArchiveRead_80014DAC, whose
  * state the function sets to 2; nothing when user is null (behaviour from its body). */
 void fn_80014DAC(void *user);
-/* The release callbacks that ResourceOneFile passes for its packs and motions: both free data
+/* The release callbacks that ResourceOneFile passes for its bones and motions: both free data
  * (fn_80049B34). */
 void fn_80014DC4(void *data);
 void fn_80014DE4(void *data);
