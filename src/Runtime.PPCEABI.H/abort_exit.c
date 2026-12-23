@@ -1,6 +1,5 @@
 /* MSL runtime exit and abort (abort_exit.c). The two functions are in exit, abort order in the
- * executable. The exit-handler state they share belongs to this file in MSL, but its storage is
- * not split out yet, so it is declared here. */
+ * executable. */
 #include "abort_exit.h"
 #include "critical_regions.h"
 #include "NMWException.h"
@@ -8,11 +7,13 @@
 
 typedef void (*ExitCallback)(void);
 
-extern int __aborting;
-extern int __atexit_curr_func;
-extern ExitCallback __atexit_funcs[];
-extern ExitCallback __console_exit;
 extern ExitCallback _dtors[];
+
+int __aborting = 0;
+static int __atexit_curr_func = 0;
+static ExitCallback __atexit_funcs[64];
+ExitCallback __stdio_exit = 0;
+ExitCallback __console_exit = 0;
 
 /* Defined by the Dolphin SDK's __ppc_eabi_init.c, which has no public header. */
 extern void _ExitProcess(void);
