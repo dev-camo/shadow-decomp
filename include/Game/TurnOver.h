@@ -63,13 +63,13 @@ class TurnOverTask : public Gadget {
      *   character info's position to fn_80169B80 and requests the cancel sound (PlaySound(1),
      *   whose lookup can fail as well).
      * - STATE_TURNING: when m_motion has expired, enters STATE_WAITING, passes -1 to the probe's
-     *   UnkSlot2 when there is a handle target and passes 8, 2.0 and the character info's
-     *   position to fn_80169AEC. Otherwise, when stMtnControlWorkFlag(motion, 0, 3, 1) is
-     *   nonzero, it enters STATE_WAITING and calls UnkSlot2(-1) the same way (without the
-     *   fn_80169AEC call); in either case of that test it then passes the sound id of the
-     *   motion's event 0x5001 and the character info's position to fn_801D54F4 (which returns
-     *   without playing for the id 0xFFFF) and passes the value of event 0x5000 to the
-     *   target's Play (when there is a target), for each event that fn_80415A18 reports.
+     *   UnkSlot2 when there is a handle target and passes 8, 2.0 and the character info's position
+     *   to fn_80169AEC. Otherwise, when stMtnControlWorkFlag(motion, 0, 3, ST_MTN_FLAG_CTRL_READ)
+     *   is nonzero, it enters STATE_WAITING and calls UnkSlot2(-1) the same way (without the
+     *   fn_80169AEC call); in either case of that test it then passes the sound id of the motion's
+     *   event 0x5001 and the character info's position to fn_801D54F4 (which returns without
+     *   playing for the id 0xFFFF) and passes the value of event 0x5000 to the target's Play (when
+     *   there is a target), for each event that fn_80415A18 reports.
      * - STATE_WAITING: counts m_timer down (from the 2 seconds that the UseCommand set); once it
      *   is <= 0, sets it to 1.5, passes -1.0 to the model's fn_8016268C and enters
      *   STATE_FINISHING.

@@ -307,7 +307,7 @@ void Chao::Update(float dt) {
 
     case 2:
         if (stMtnControlWorkFlag(m_model->fn_801602B4(m_entry->motions[2].id).lock().get(), 0, 3,
-                                 1)) {
+                                 ST_MTN_FLAG_CTRL_READ)) {
             m_state = 3;
             SetMotion(&m_entry->motions[3], true);
         }
@@ -443,7 +443,7 @@ void Chao::SetMotion(const ChaoMotion *motion, bool blend) {
     boost::shared_ptr<_stMtnPlayWork> control = m_model->fn_801602B4(motion->id).lock();
 
     if (blend && control.get() != 0) {
-        stMtnPrepareBlendWithTarget(control.get(), MOTION_BLEND_TIMED, -1, -1);
+        stMtnPrepareBlendWithTarget(control.get(), ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestBlendFrame(control.get(), 0, 15.0f);
     }
 

@@ -329,7 +329,7 @@ void GunLift::Update(float dt) {
             boost::shared_ptr<_stMtnPlayWork> motion = m_gunModel->fn_801602B4(2).lock();
 
             if (motion) {
-                if (stMtnControlWorkFlag(motion.get(), 0, 3, 1)) {
+                if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                     m_liftFlags.Reset(4);
                 } else {
                     _stMtnPlayWork *control = motion.get();

@@ -118,7 +118,7 @@ bool HandPart::Update(int side, const UnkMotionRecord_800AAB74 *record, const fl
         stMtnRequestFrameSpeed(m_playWork, 0, timeScale[1]);
         fn_80415EA4(m_playWork);
         m_anim->fn_800159AC();
-        if (stMtnControlWorkFlag(m_playWork, 0, 3, 1) != 0) {
+        if (stMtnControlWorkFlag(m_playWork, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             return true;
         }
     }
@@ -193,14 +193,14 @@ class UnkMotionHandImpl_800B0C3C {
 
         fn_80417568(m_pairs[0][0].m_playWork, leftId);
         fn_80417568(m_pairs[0][1].m_playWork, rightId);
-        stMtnControlWorkFlag(m_pairs[0][0].m_playWork, 0, 11, 0);
-        stMtnControlWorkFlag(m_pairs[0][1].m_playWork, 0, 11, 0);
+        stMtnControlWorkFlag(m_pairs[0][0].m_playWork, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
+        stMtnControlWorkFlag(m_pairs[0][1].m_playWork, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
 
         for (int i = 0; i < 2; i++) {
             HandPart &part = m_pairs[0][i];
             if (part.m_playWork != 0) {
-                stMtnControlWorkFlag(part.m_playWork, 0, 0, 0);
-                stMtnControlWorkFlag(part.m_playWork, 0, 1, 0);
+                stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_NOTMOVE, ST_MTN_FLAG_CTRL_SET);
+                stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_SET);
             }
         }
     }
@@ -347,16 +347,16 @@ void UnkMotionHandImpl_800B0C3C::ApplyPendingMotion() {
         HandPart &part = m_pairs[0][i];
         if (part.m_playWork != 0) {
             if (m_blendFrames > 1.0f) {
-                stMtnPrepareBlendWithTarget(part.m_playWork, MOTION_BLEND_TIMED, -1, -1);
+                stMtnPrepareBlendWithTarget(part.m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
                 stMtnRequestBlendFrame(part.m_playWork, 0, m_blendFrames);
             }
 
             fn_80417568(part.m_playWork,
                         GetMotionId(s_handMotionTable[m_requestedMotion].motionIds[i]));
-            stMtnControlWorkFlag(part.m_playWork, 0, 0, 0);
-            stMtnControlWorkFlag(part.m_playWork, 0, 11, 0);
+            stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_NOTMOVE, ST_MTN_FLAG_CTRL_SET);
+            stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
             if (m_requestedMotion == s_handMotionTable[m_requestedMotion].nextState) {
-                stMtnControlWorkFlag(part.m_playWork, 0, 1, 0);
+                stMtnControlWorkFlag(part.m_playWork, 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_SET);
             }
         }
     }

@@ -45,10 +45,10 @@ class MotionSequenceModule {
      * negative, that of the first entry of the table's group field_0x24 (behaviour inferred). */
     void fn_800C9178(_stMtnPlayWork *motion, int motionBase, float dt);
     /* When motion is not null, records in field_0x1B whether stMtnControlWorkFlag(motion, 0, flag,
-     * 1) reports flag 3 set and flag 5 clear. When it does, a looping entry counts the loop in
-     * field_0x30; otherwise m_finished is set when the entry is the group's last, and the entry is
-     * marked (field_0x1C) for fn_800C9178 to advance; it does not advance the entry itself
-     * (behaviour inferred). */
+     * ST_MTN_FLAG_CTRL_READ) reports flag 3 set and flag 5 clear. When it does, a looping entry
+     * counts the loop in field_0x30; otherwise m_finished is set when the entry is the group's
+     * last, and the entry is marked (field_0x1C) for fn_800C9178 to advance; it does not advance
+     * the entry itself (behaviour inferred). */
     void fn_800C9554(_stMtnPlayWork *motion);
     /* When group and its entries pointer are not null, makes group the current group and returns
      * true; a zero count is not rejected. Otherwise returns false. Either way it restarts the

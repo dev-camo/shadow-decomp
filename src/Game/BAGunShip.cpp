@@ -182,7 +182,7 @@ void BAGunShip::UpdateBody(float dt) {
 
         if (!m_motion.expired()) {
             if (boost::shared_ptr<_stMtnPlayWork> motion = m_motion.lock()) {
-                if (stMtnControlWorkFlag(motion.get(), 0, 3, 1)) {
+                if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                     if (m_gunFlags.Test(2)) {
                         m_state = 4;
                     } else {
@@ -250,7 +250,7 @@ void BAGunShip::UpdateBody(float dt) {
     case 5:
         if (!m_motion.expired()) {
             if (boost::shared_ptr<_stMtnPlayWork> motion = m_motion.lock()) {
-                if (stMtnControlWorkFlag(motion.get(), 0, 3, 1)) {
+                if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                     m_state = 7;
                     m_gunFlags.Reset(3);
                 }

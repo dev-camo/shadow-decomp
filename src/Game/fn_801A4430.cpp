@@ -50,9 +50,9 @@ void Unk801A4430::fn_801A4934() {
     }
 }
 
-void Unk801A4430::fn_801A4898(unsigned short motionId, MotionBlendKind kind, float blendFrames) {
+void Unk801A4430::fn_801A4898(unsigned short motionId, MotionBlendType type, float blendFrames) {
     if (blendFrames > 0.0f) {
-        stMtnPrepareBlendWithTarget(m_control, kind, -1, -1);
+        stMtnPrepareBlendWithTarget(m_control, type, -1, -1);
         stMtnRequestBlendFrame(m_control, 0, blendFrames);
     } else {
         stMtnAbortBlend(m_control, 0);

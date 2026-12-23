@@ -243,7 +243,7 @@ void VehicleModel::Impl::Update(float dt) {
             if (part.anim != 0) {
                 part.anim->fn_800159AC();
             }
-            if (stMtnControlWorkFlag(part.control, 0, 3, 1) != 0) {
+            if (stMtnControlWorkFlag(part.control, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
                 SetMotion(part.nextMotion, 0.0f);
             }
             HandleEvents(part.control);
@@ -275,11 +275,11 @@ void VehicleModel::Impl::SetMotion(int motion, float blend) {
             Part &part = m_parts[i];
             if (part.control != 0) {
                 if (m_blend > 0.0f) {
-                    stMtnPrepareBlendWithTarget(part.control, MOTION_BLEND_TIMED, -1, -1);
+                    stMtnPrepareBlendWithTarget(part.control, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
                     stMtnRequestBlendFrame(part.control, 0, m_blend);
                 }
                 fn_80417568(part.control, part.motions[m_motion].id);
-                stMtnControlWorkFlag(part.control, 0, 0xB, 0);
+                stMtnControlWorkFlag(part.control, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
                 part.nextMotion = part.motions[m_motion].next;
             }
         }
@@ -334,7 +334,8 @@ void VehicleModel::Impl::fn_8022FBA4() {
 
 /* Reads part 0 unchecked: the descriptor must have at least one group. */
 bool VehicleModel::Impl::IsMotionFinished() {
-    if (m_parts[0].control != 0 && stMtnControlWorkFlag(m_parts[0].control, 0, 3, 1) != 0) {
+    if (m_parts[0].control != 0 &&
+        stMtnControlWorkFlag(m_parts[0].control, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         return true;
     }
     return false;

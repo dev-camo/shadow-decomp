@@ -53,7 +53,7 @@ class Unk801A4430 {
     Matrix34 *fn_801A46E4(unsigned int nodeId);
     bool fn_801A4810();
     void fn_801A4848(float speed);
-    void fn_801A4898(unsigned short motionId, MotionBlendKind kind, float blendFrames);
+    void fn_801A4898(unsigned short motionId, MotionBlendType type, float blendFrames);
     void fn_801A4934();
     void fn_801A4AF0();
     void fn_801A4B30(unsigned int resourceId, unsigned int firstMotionId, int arg);

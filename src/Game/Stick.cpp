@@ -165,8 +165,9 @@ void Stick::UpdateBody(float dt) {
         boost::shared_ptr<_stMtnPlayWork> motion =
             m_model->fn_801601A0(m_crashInfo->fn_802087A0()).lock();
 
-        if (motion.get() != 0 && stMtnControlWorkFlag(motion.get(), 0, 1, 1) == 0 &&
-            stMtnControlWorkFlag(motion.get(), 0, 3, 1) != 0) {
+        if (motion.get() != 0 &&
+            stMtnControlWorkFlag(motion.get(), 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_READ) == 0 &&
+            stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             m_model->fn_80160400(m_crashInfo->fn_802087A0());
             m_state = STATE_DROP_WAIT;
         }

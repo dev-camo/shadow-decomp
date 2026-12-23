@@ -118,7 +118,8 @@ void ArkLaser::UpdateBody(float dt) {
         }
         break;
     case 2:
-        if (stMtnControlWorkFlag(m_model->fn_801602B4(0).lock().get(), 0, 3, 1)) {
+        if (stMtnControlWorkFlag(m_model->fn_801602B4(0).lock().get(), 0, 3,
+                                 ST_MTN_FLAG_CTRL_READ)) {
             SetState(3);
         }
         break;
@@ -129,7 +130,8 @@ void ArkLaser::UpdateBody(float dt) {
         }
         break;
     case 4:
-        if (stMtnControlWorkFlag(m_model->fn_801602B4(0).lock().get(), 0, 3, 1)) {
+        if (stMtnControlWorkFlag(m_model->fn_801602B4(0).lock().get(), 0, 3,
+                                 ST_MTN_FLAG_CTRL_READ)) {
             SetState(5);
         }
         break;

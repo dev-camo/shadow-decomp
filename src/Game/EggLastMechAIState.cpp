@@ -122,7 +122,7 @@ static void fn_80312174(EggLastMech *mech, int index) {
     mech->field_0x10C = index;
     mech->field_0x110.Set(index);
     const EventInfo *event = &s_events[index];
-    mech->fn_802FB5F4()->fn_801A4898(event->motion, MOTION_BLEND_TIMED, 0.0f);
+    mech->fn_802FB5F4()->fn_801A4898(event->motion, ST_MTN_BLEND_TYPE_TRANS, 0.0f);
     s_savedPosition = mech->m_position;
     s_savedRotation = mech->m_rotation;
     if (event->keepPosition) {
@@ -271,7 +271,7 @@ Idle *Idle::Instance() {
 }
 
 void Idle::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->fn_802FB5F4()->fn_801A4898(12, MOTION_BLEND_TIMED, 30.0f);
+    mech->fn_802FB5F4()->fn_801A4898(12, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
     const float *time = reinterpret_cast<const float *>(arg);
     if (time != 0) {
         mech->GetTimer()->Set(*time);
@@ -294,14 +294,14 @@ static void fn_80311900(EggLastMech *mech) {
     if (mech->GetField0xF8()->fn_8033496C()) {
         if (mech->fn_802FB5F4()->fn_801A4494() == 10 && mech->field_0x18.Length() > 300.0f) {
             if (mech->GetField0xF0()->field_0x5C == 1) {
-                mech->fn_802FB5F4()->fn_801A4898(15, MOTION_BLEND_TIMED, 10.0f);
+                mech->fn_802FB5F4()->fn_801A4898(15, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
             } else {
-                mech->fn_802FB5F4()->fn_801A4898(14, MOTION_BLEND_TIMED, 10.0f);
+                mech->fn_802FB5F4()->fn_801A4898(14, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
             }
         }
     } else {
         if (mech->fn_802FB5F4()->fn_801A4494() == 14 || mech->fn_802FB5F4()->fn_801A4494() == 15) {
-            mech->fn_802FB5F4()->fn_801A4898(10, MOTION_BLEND_TIMED, 10.0f);
+            mech->fn_802FB5F4()->fn_801A4898(10, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
         }
     }
 }
@@ -324,9 +324,9 @@ void Flee::Enter(EggLastMech *mech, std::intptr_t arg) {
         mech->field_0x124 = false;
     }
     if (mech->field_0x124) {
-        mech->fn_802FB5F4()->fn_801A4898(11, MOTION_BLEND_TIMED, 10.0f);
+        mech->fn_802FB5F4()->fn_801A4898(11, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
     } else {
-        mech->fn_802FB5F4()->fn_801A4898(10, MOTION_BLEND_TIMED, 10.0f);
+        mech->fn_802FB5F4()->fn_801A4898(10, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
     }
     mech->fn_802FB644(0);
     mech->fn_802FB644(3);
@@ -359,7 +359,7 @@ void Flee::Execute(EggLastMech *mech) {
     if (mech->GetTimer()->GetRatio() < 0.7f && mech->GetField0xF8()->fn_803349A0() >= 2 &&
         mech->field_0x124) {
         mech->field_0x124 = false;
-        mech->fn_802FB5F4()->fn_801A4898(10, MOTION_BLEND_TIMED, 10.0f);
+        mech->fn_802FB5F4()->fn_801A4898(10, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
     }
     fn_80311900(mech);
 
@@ -400,7 +400,7 @@ Pursuit *Pursuit::Instance() {
 }
 
 void Pursuit::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->fn_802FB5F4()->fn_801A4898(10, MOTION_BLEND_TIMED, 30.0f);
+    mech->fn_802FB5F4()->fn_801A4898(10, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
     mech->field_0x124 = false;
     mech->GetTimer()->Set(10.0f);
     mech->GetField0xF0()->fn_8032D674(mech->fn_802FB504());
@@ -457,9 +457,9 @@ Brake *Brake::Instance() {
 void Brake::Enter(EggLastMech *mech, std::intptr_t arg) {
     m_next = reinterpret_cast<EggLastMechAIStateBase *>(arg);
     if (mech->field_0x124) {
-        mech->fn_802FB5F4()->fn_801A4898(21, MOTION_BLEND_TIMED, 10.0f);
+        mech->fn_802FB5F4()->fn_801A4898(21, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
     } else {
-        mech->fn_802FB5F4()->fn_801A4898(20, MOTION_BLEND_TIMED, 10.0f);
+        mech->fn_802FB5F4()->fn_801A4898(20, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
     }
     mech->fn_802FB644(4);
     mech->GetField0xFC()->fn_80336B58(0x7F30);
@@ -481,7 +481,7 @@ FeverMissile *FeverMissile::Instance() {
 }
 
 void FeverMissile::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->fn_802FB5F4()->fn_801A4898(12, MOTION_BLEND_TIMED, 10.0f);
+    mech->fn_802FB5F4()->fn_801A4898(12, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
     mech->m_phase = 0;
 }
 
@@ -489,7 +489,7 @@ void FeverMissile::Execute(EggLastMech *mech) {
     switch (mech->m_phase) {
     case 0:
         if (mech->fn_802FAC7C()) {
-            mech->fn_802FB5F4()->fn_801A4898(6, MOTION_BLEND_TIMED, 10.0f);
+            mech->fn_802FB5F4()->fn_801A4898(6, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
             mech->GetField0xFC()->fn_80336B58(0x7F3C);
             mech->m_phase = 1;
         }
@@ -518,7 +518,7 @@ FeverBomb *FeverBomb::Instance() {
 }
 
 void FeverBomb::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->fn_802FB5F4()->fn_801A4898(12, MOTION_BLEND_TIMED, 10.0f);
+    mech->fn_802FB5F4()->fn_801A4898(12, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
     mech->m_phase = 0;
 }
 
@@ -526,7 +526,7 @@ void FeverBomb::Execute(EggLastMech *mech) {
     switch (mech->m_phase) {
     case 0:
         if (mech->fn_802FAC7C()) {
-            mech->fn_802FB5F4()->fn_801A4898(4, MOTION_BLEND_TIMED, 10.0f);
+            mech->fn_802FB5F4()->fn_801A4898(4, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
             mech->m_phase = 1;
         }
         break;
@@ -550,7 +550,7 @@ FeverBombFailed *FeverBombFailed::Instance() {
 }
 
 void FeverBombFailed::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->fn_802FB5F4()->fn_801A4898(17, MOTION_BLEND_TIMED, 10.0f);
+    mech->fn_802FB5F4()->fn_801A4898(17, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
     mech->GetTimer()->Set(5.0f / 6.0f);
     mech->m_phase = 0;
 }
@@ -567,7 +567,7 @@ void FeverBombFailed::Execute(EggLastMech *mech) {
     case 1:
         if (mech->fn_802FB5F4()->fn_801A4810()) {
             mech->fn_802FACE8(0);
-            mech->fn_802FB5F4()->fn_801A4898(18, MOTION_BLEND_TIMED, 10.0f);
+            mech->fn_802FB5F4()->fn_801A4898(18, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
             mech->GetTimer()->Set(2.0f);
             mech->m_phase = 2;
         }
@@ -575,7 +575,7 @@ void FeverBombFailed::Execute(EggLastMech *mech) {
     case 2:
         if (mech->GetTimer()->IsExpired()) {
             mech->fn_802FB618(1);
-            mech->fn_802FB5F4()->fn_801A4898(19, MOTION_BLEND_TIMED, 10.0f);
+            mech->fn_802FB5F4()->fn_801A4898(19, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
             mech->m_phase = 3;
         }
         break;
@@ -597,7 +597,7 @@ FeverPawn *FeverPawn::Instance() {
 }
 
 void FeverPawn::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->fn_802FB5F4()->fn_801A4898(8, MOTION_BLEND_TIMED, 30.0f);
+    mech->fn_802FB5F4()->fn_801A4898(8, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
     mech->GetField0xFC()->fn_80336B58(0x7F3F);
 }
 
@@ -621,7 +621,7 @@ FeverShadow *FeverShadow::Instance() {
 
 void FeverShadow::Enter(EggLastMech *mech, std::intptr_t arg) {
     mech->GetField0xFC()->fn_80336B58(0x7F47);
-    mech->fn_802FB5F4()->fn_801A4898(8, MOTION_BLEND_TIMED, 30.0f);
+    mech->fn_802FB5F4()->fn_801A4898(8, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
 }
 
 void FeverShadow::Execute(EggLastMech *mech) {
@@ -639,7 +639,7 @@ FeverRing *FeverRing::Instance() {
 }
 
 void FeverRing::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->fn_802FB5F4()->fn_801A4898(8, MOTION_BLEND_TIMED, 30.0f);
+    mech->fn_802FB5F4()->fn_801A4898(8, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
 }
 
 void FeverRing::Execute(EggLastMech *mech) {
@@ -671,7 +671,7 @@ BreakTime *BreakTime::Instance() {
 }
 
 void BreakTime::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->fn_802FB5F4()->fn_801A4898(12, MOTION_BLEND_TIMED, 30.0f);
+    mech->fn_802FB5F4()->fn_801A4898(12, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
     mech->GetTimer()->Set(1.0f);
 }
 

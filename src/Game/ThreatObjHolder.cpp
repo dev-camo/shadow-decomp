@@ -39,9 +39,9 @@ class ThreatObjHolder;
 
 /* One model that a ThreatObj can use (name inferred). The first word is the second argument of the
  * model's fn_80160A84 when the object becomes active; the second word is that argument once
- * stMtnControlWorkFlag(motion, 0, 3, 1) is set (inferred: the motion has finished), or -1 to call
- * fn_80160480 instead. The file is the break model file (from its name) whose resource is passed
- * to fn_8015D93C when the object breaks. */
+ * stMtnControlWorkFlag(motion, 0, 3, ST_MTN_FLAG_CTRL_READ) is set (inferred: the motion has
+ * finished), or -1 to call fn_80160480 instead. The file is the break model file (from its name)
+ * whose resource is passed to fn_8015D93C when the object breaks. */
 struct ThreatObjModel {
     /* 0x0 */ int field_0x0;
     /* 0x4 */ int field_0x4;
@@ -220,7 +220,7 @@ void ThreatObj::Update(float dt) {
             m_model->fn_801602B4(m_holder->GetParams()->modelType).lock();
 
         if (motion.get() != 0) {
-            if (stMtnControlWorkFlag(motion.get(), 0, 3, 1)) {
+            if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 if (m_modelEntry->field_0x4 != -1) {
                     m_model->fn_80160A84(m_holder->GetParams()->modelType, m_modelEntry->field_0x4);
                 } else {

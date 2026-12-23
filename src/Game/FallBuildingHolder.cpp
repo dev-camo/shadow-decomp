@@ -330,7 +330,7 @@ void FallBuilding::Update(float dt) {
         boost::shared_ptr<_stMtnPlayWork> motion = m_model->fn_801602B4(m_config->field_0x8).lock();
 
         if (motion.get() != 0) {
-            if (stMtnControlWorkFlag(motion.get(), 0, 3, 1)) {
+            if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 m_model->fn_80160480(m_config->field_0x8);
                 if (m_flags.Test(1) && m_config->endSound != -1) {
                     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_config->endSound,

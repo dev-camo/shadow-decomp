@@ -333,7 +333,7 @@ void EggLastMech::fn_802FC574() {
     if (m_model) {
         m_model->fn_802CD638(1.0f);
         m_model->fn_802CD728(m_position, m_rotation);
-        m_model->fn_802CD588()->fn_801A4898(12, MOTION_BLEND_TIMED, 0.0f);
+        m_model->fn_802CD588()->fn_801A4898(12, ST_MTN_BLEND_TYPE_TRANS, 0.0f);
         m_model->fn_802CD824(0.0f);
         m_model->fn_802CD7E8();
         m_model->fn_802CD270(boost::function1<void, EnemyMotionEventArg &>(

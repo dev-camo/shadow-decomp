@@ -127,7 +127,8 @@ void Monster::UpdateBody(float dt) {
         if (m_started) {
             /* Flag 3 of the motion's player 0 (MOTION_PLAYER_FLAG_400000, read only); taken
              * here as the end of the start motion (inferred). */
-            if (stMtnControlWorkFlag(m_model->fn_801602B4(0).lock().get(), 0, 3, 1)) {
+            if (stMtnControlWorkFlag(m_model->fn_801602B4(0).lock().get(), 0, 3,
+                                     ST_MTN_FLAG_CTRL_READ)) {
                 m_probe->UnkSlot1(-1);
 
                 boost::shared_ptr<CharaColliAttack> attack =

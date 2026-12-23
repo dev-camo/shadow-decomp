@@ -29,20 +29,23 @@ bool DevilDoomModeCtrlUnit_DEATH::Update(float arg) {
     u16 motionId = m_devilDoomParam->field_0x44 + 14;
     u16 current = fn_80415CDC(m_devilDoomParam->field_0x3C, 0);
     if (current == motionId) {
-        if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, 1) != 0) {
+        if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 15);
             if (m_devilDoomParam->field_0x191[1]) {
-                stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 7, 0);
+                stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
+                                     ST_MTN_FLAG_CTRL_SET);
             }
         }
     } else {
         motionId = m_devilDoomParam->field_0x44 + 15;
         current = fn_80415CDC(m_devilDoomParam->field_0x3C, 0);
         if (current == motionId) {
-            if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, 1) != 0) {
+            if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
+                0) {
                 fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 16);
                 if (m_devilDoomParam->field_0x191[1]) {
-                    stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 7, 0);
+                    stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
+                                         ST_MTN_FLAG_CTRL_SET);
                 }
             }
         } else {
@@ -91,7 +94,7 @@ bool DevilDoomModeCtrlUnit_BELOW_HALF::Update(float arg) {
         field_0x10++;
         m_devilDoomParam->field_0x634 = 0;
     }
-    if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, 1) != 0) {
+    if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
     }
     return false;
@@ -107,7 +110,7 @@ DevilDoomModeCtrlUnit_START::~DevilDoomModeCtrlUnit_START() {
 }
 
 bool DevilDoomModeCtrlUnit_START::Update(float arg) {
-    if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, 1) != 0) {
+    if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
     }
     return false;
@@ -153,7 +156,7 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_THROW::Update(float arg) {
             return false;
         }
     }
-    if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, 1) != 0) {
+    if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
     }
     return false;
@@ -172,10 +175,11 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
             UnkManager_80109D64::Instance()->EntryMessage(426, 0, 0, 0);
             fn_8034DE74(8, -2, 3.0f);
         }
-        if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, 1) != 0) {
+        if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 6);
             if (m_devilDoomParam->field_0x18F) {
-                stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 7, 0);
+                stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
+                                     ST_MTN_FLAG_CTRL_SET);
             }
             m_timer = 0.0f;
         }
@@ -191,7 +195,8 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
             motionId = m_devilDoomParam->field_0x44 + 7;
             current = fn_80415CDC(m_devilDoomParam->field_0x3C, 0);
             if (current == motionId) {
-                if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, 1) != 0) {
+                if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3,
+                                         ST_MTN_FLAG_CTRL_READ) != 0) {
                     m_devilDoomParam->field_0x14 = 8; /* mode 8: ATK_PSYCHO_THROW */
                 }
             }
@@ -210,10 +215,11 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
     u16 motionId = m_devilDoomParam->field_0x44 + 1;
     u16 current = fn_80415CDC(m_devilDoomParam->field_0x3C, 0);
     if (current == motionId) {
-        if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, 1) != 0) {
+        if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 2);
             if (m_devilDoomParam->field_0x18F) {
-                stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 7, 0);
+                stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
+                                     ST_MTN_FLAG_CTRL_SET);
             }
             m_timer = 0.0f;
             m_devilDoomParam->field_0x18C = 1;
@@ -247,19 +253,21 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
         if (current == motionId) {
             m_timer += arg;
             if (m_timer > 800.0f / m_devilDoomParam->m_params.field_0xEC) {
-                stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, MOTION_BLEND_TIMED, -1,
-                                            -1);
+                stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS,
+                                            -1, -1);
                 fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 3);
                 stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
                 if (m_devilDoomParam->field_0x18F) {
-                    stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 7, 0);
+                    stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, ST_MTN_FLG_MIRROR,
+                                         ST_MTN_FLAG_CTRL_SET);
                 }
             }
         } else {
             motionId = m_devilDoomParam->field_0x44 + 3;
             current = fn_80415CDC(m_devilDoomParam->field_0x3C, 0);
             if (current == motionId) {
-                if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, 1) != 0) {
+                if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3,
+                                         ST_MTN_FLAG_CTRL_READ) != 0) {
                     m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
                 }
             }
@@ -338,7 +346,7 @@ bool DevilDoomModeCtrlUnit_INVERSE::Update(float arg) {
         }
         m_devilDoomParam->field_0x634 = 0;
     }
-    if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, 1) != 0) {
+    if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
     }
     return false;
@@ -386,7 +394,7 @@ bool DevilDoomModeCtrlUnit_GET_ATK::Update(float arg) {
         field_0x10++;
         m_devilDoomParam->field_0x634 = 0;
     }
-    if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, 1) != 0) {
+    if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
         m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
     }
     return false;

@@ -237,12 +237,12 @@ void UnkActor_80170A9C::fn_8017014C() {
         UnkMotionSystem_800151EC::Instance()->fn_800150FC(1);
         if (field_0x20.field_0x0 == 0 && field_0x20.field_0x18 == 2) {
             field_0x20.field_0x0 = fn_8041B908(field_0x20.field_0x14, 1);
-            stMtnControlWorkFlag(field_0x20.field_0x0, 0, 15, 0);
+            stMtnControlWorkFlag(field_0x20.field_0x0, 0, 15, ST_MTN_FLAG_CTRL_SET);
         }
         for (int i = 1; i < 20; i++) {
             if (field_0xB4[i].field_0x3C == 0 && field_0xB4[i].field_0x74[0] == 2) {
                 field_0xB4[i].field_0x3C = fn_8041B908(field_0x20.field_0x14, 1);
-                stMtnControlWorkFlag(field_0xB4[i].field_0x3C, 0, 15, 0);
+                stMtnControlWorkFlag(field_0xB4[i].field_0x3C, 0, 15, ST_MTN_FLAG_CTRL_SET);
             }
         }
         UnkMotionSystem_800151EC::Instance()->fn_800150FC(2);

@@ -146,7 +146,7 @@ void TurnOverTask::UpdateBody(float dt) {
         } else {
             boost::shared_ptr<_stMtnPlayWork> motion = m_motion.lock();
 
-            if (stMtnControlWorkFlag(motion.get(), 0, 3, 1) != 0) {
+            if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
                 m_state = STATE_WAITING;
 
                 if (m_handle.get() != 0) {

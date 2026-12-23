@@ -96,7 +96,7 @@ void BreakRoad::UpdateBody(float dt) {
             /* The locked pointer is released before the call, as in the original. */
             _stMtnPlayWork *work = motion.lock().get();
 
-            if (stMtnControlWorkFlag(work, 0, 3, 1)) {
+            if (stMtnControlWorkFlag(work, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 fn_8015A794(this);
                 Finish();
                 return;

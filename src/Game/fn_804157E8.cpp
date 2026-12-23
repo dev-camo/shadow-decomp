@@ -2537,7 +2537,7 @@ int fn_8041AD94(MotionRange *range, MotionRange *request, float firstFrame, floa
 }
 
 void fn_8041AB3C(_stMtnPlayWork *control, int index) {
-    MotionBlendKind kind = MOTION_BLEND_NONE;
+    MotionBlendType type = ST_MTN_BLEND_TYPE_NONE;
     MotionPlayer *player = &control->players[index];
     if (control->playerList.count == 1) {
         return;
@@ -2547,11 +2547,11 @@ void fn_8041AB3C(_stMtnPlayWork *control, int index) {
         return;
     }
     if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
-        kind = player->blend->kindFirst;
+        type = player->blend->typeFirst;
     } else if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-        kind = player->blend->kindSecond;
+        type = player->blend->typeSecond;
     }
-    if (kind == MOTION_BLEND_SYNCHRONIZED &&
+    if (type == ST_MTN_BLEND_TYPE_SYNC &&
         ((player->stateFlags & MOTION_PLAYER_REQUEST_SPEED) ||
          (player->stateFlags & MOTION_PLAYER_REQUEST_CURRENT_FRAME))) {
         MotionPlayer *other = &control->players[otherIndex];
@@ -2721,7 +2721,7 @@ void fn_8041A440(_stMtnPlayWork *control) {
             break;
         }
         if (!(control->players[index].flags & MOTION_PLAYER_ACTIVE) ||
-            control->players[index].blend->kindSecond == MOTION_BLEND_TIMED) {
+            control->players[index].blend->typeSecond == ST_MTN_BLEND_TYPE_TRANS) {
             break;
         }
     }
@@ -2854,8 +2854,8 @@ void fn_80419F5C(_stMtnPlayWork *control) {
                     if (j > i) {
                         if (!(control->players[listedIndex].flags & MOTION_PLAYER_ACTIVE)) {
                             position = j;
-                        } else if (control->players[listedIndex].blend->kindSecond ==
-                                   MOTION_BLEND_TIMED) {
+                        } else if (control->players[listedIndex].blend->typeSecond ==
+                                   ST_MTN_BLEND_TYPE_TRANS) {
                             position = j;
                         }
                     }
@@ -2865,12 +2865,12 @@ void fn_80419F5C(_stMtnPlayWork *control) {
                         control->playerList.unknown0C[listedIndex + control->playerList.count] = -1;
                         control->players[listedIndex].blend->flags &= ~MOTION_BLEND_FLAG_2;
                         if (!(control->players[listedIndex].stateFlags &
-                              MOTION_PLAYER_STATE_4000)) {
-                            control->players[listedIndex].flags &= ~0x1;
+                              MOTION_PLAYER_NOTMOVE_CHANGED)) {
+                            control->players[listedIndex].flags &= ~MOTION_PLAYER_NOTMOVE;
                         }
                         if (!(control->players[listedIndex].stateFlags &
-                              MOTION_PLAYER_STATE_1000)) {
-                            control->players[listedIndex].flags &= ~MOTION_PLAYER_NUDGE_AT_LIMIT;
+                              MOTION_PLAYER_LOOP_CHANGED)) {
+                            control->players[listedIndex].flags &= ~MOTION_PLAYER_LOOP;
                         }
                         control->players[listedIndex].flags &= ~MOTION_PLAYER_ACTIVE;
                         if (control->players[listedIndex].flags & MOTION_PLAYER_FLAG_10) {
@@ -2891,11 +2891,11 @@ void fn_80419F5C(_stMtnPlayWork *control) {
         } else if (player->stateFlags & MOTION_PLAYER_REQUESTED) {
             if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
                 int blend = 1;
-                switch (player->blend->kindFirst) {
-                case MOTION_BLEND_SYNCHRONIZED:
-                case MOTION_BLEND_RATIO:
+                switch (player->blend->typeFirst) {
+                case ST_MTN_BLEND_TYPE_SYNC:
+                case ST_MTN_BLEND_TYPE_PARA:
                     break;
-                case MOTION_BLEND_TIMED:
+                case ST_MTN_BLEND_TYPE_TRANS:
                 default:
                     if (player->blend->frames < MOTION_LIMIT_EPSILON) {
                         blend = 0;
@@ -2906,13 +2906,13 @@ void fn_80419F5C(_stMtnPlayWork *control) {
                     player->requestedMotionId = 1;
                 }
                 if (blend) {
-                    player->blend->kindSecond = player->blend->kindFirst;
+                    player->blend->typeSecond = player->blend->typeFirst;
                     player->blend->ratioSecond = player->blend->ratioFirst;
-                    switch (player->blend->kindSecond) {
-                    case MOTION_BLEND_SYNCHRONIZED:
-                    case MOTION_BLEND_RATIO:
+                    switch (player->blend->typeSecond) {
+                    case ST_MTN_BLEND_TYPE_SYNC:
+                    case ST_MTN_BLEND_TYPE_PARA:
                         break;
-                    case MOTION_BLEND_TIMED:
+                    case ST_MTN_BLEND_TYPE_TRANS:
                     default:
                         player->blend->unknown20 = 0.0f;
                         break;
@@ -2937,13 +2937,12 @@ void fn_80419F5C(_stMtnPlayWork *control) {
                         } else {
                             control->players[listedIndex].blend->flags &= ~MOTION_BLEND_FLAG_2;
                             if (!(control->players[listedIndex].stateFlags &
-                                  MOTION_PLAYER_STATE_4000)) {
-                                control->players[listedIndex].flags &= ~0x1;
+                                  MOTION_PLAYER_NOTMOVE_CHANGED)) {
+                                control->players[listedIndex].flags &= ~MOTION_PLAYER_NOTMOVE;
                             }
                             if (!(control->players[listedIndex].stateFlags &
-                                  MOTION_PLAYER_STATE_1000)) {
-                                control->players[listedIndex].flags &=
-                                    ~MOTION_PLAYER_NUDGE_AT_LIMIT;
+                                  MOTION_PLAYER_LOOP_CHANGED)) {
+                                control->players[listedIndex].flags &= ~MOTION_PLAYER_LOOP;
                             }
                             control->players[listedIndex].flags &= ~MOTION_PLAYER_ACTIVE;
                             if (control->players[listedIndex].flags & MOTION_PLAYER_FLAG_10) {
@@ -3034,24 +3033,24 @@ void fn_80419D5C(_stMtnPlayWork *control, int playerIndex) {
         player->motionId = 0;
     } else {
         player->motionId = player->requestedMotionId;
-        if (player->stateFlags & MOTION_PLAYER_STATE_800) {
+        if (player->stateFlags & MOTION_PLAYER_REQUEST_MIRROR) {
             if (fn_80411DEC(player->motionId, 2, 0, 0, 0)) {
-                player->flags &= ~MOTION_PLAYER_FLAG_8;
+                player->flags &= ~MOTION_PLAYER_MIRROR;
             } else {
-                player->flags |= MOTION_PLAYER_FLAG_8;
+                player->flags |= MOTION_PLAYER_MIRROR;
             }
         } else {
             if (fn_80411DEC(player->motionId, 2, 0, 0, 0)) {
-                player->flags |= MOTION_PLAYER_FLAG_8;
+                player->flags |= MOTION_PLAYER_MIRROR;
             } else {
-                player->flags &= ~MOTION_PLAYER_FLAG_8;
+                player->flags &= ~MOTION_PLAYER_MIRROR;
             }
         }
-        if (!(player->stateFlags & MOTION_PLAYER_STATE_1000)) {
+        if (!(player->stateFlags & MOTION_PLAYER_LOOP_CHANGED)) {
             if (fn_80411DEC(player->motionId, 1, 0, 0, 0)) {
-                player->flags |= MOTION_PLAYER_NUDGE_AT_LIMIT;
+                player->flags |= MOTION_PLAYER_LOOP;
             } else {
-                player->flags &= ~MOTION_PLAYER_NUDGE_AT_LIMIT;
+                player->flags &= ~MOTION_PLAYER_LOOP;
             }
         }
     }
@@ -3108,7 +3107,7 @@ void fn_80419BA8(Vector3 *result, MotionPlayer *player, MotionRange *range, int 
         if (track->scale > 0.0f) {
             result->x *= track->scale;
         }
-        if (player->flags & MOTION_PLAYER_FLAG_8) {
+        if (player->flags & MOTION_PLAYER_MIRROR) {
             result->x = -result->x;
         }
     }
@@ -3135,10 +3134,10 @@ void fn_80419BA8(Vector3 *result, MotionPlayer *player, MotionRange *range, int 
 void fn_804198E4(_stMtnPlayWork *control, int playerIndex) {
     MotionPlayer *player = &control->players[playerIndex];
 
-    switch (player->blend->kindSecond) {
-    case MOTION_BLEND_TIMED:
+    switch (player->blend->typeSecond) {
+    case ST_MTN_BLEND_TYPE_TRANS:
         break;
-    case MOTION_BLEND_SYNCHRONIZED: {
+    case ST_MTN_BLEND_TYPE_SYNC: {
         int otherIndex = control->playerList.unknown0C[playerIndex];
         if (otherIndex != -1) {
             MotionPlayer *other = &control->players[otherIndex];
@@ -3153,7 +3152,8 @@ void fn_804198E4(_stMtnPlayWork *control, int playerIndex) {
                 if (other->flags & MOTION_PLAYER_FLAG_80000) {
                     fn_80419BA8(&other->unknownD0.value, other, otherRange, 0);
                     fn_80419BA8(&player->unknownD0.value, player, &range, 0);
-                    if ((other->flags & 0x1) || (other->stateFlags & MOTION_PLAYER_STATE_400)) {
+                    if ((other->flags & MOTION_PLAYER_NOTMOVE) ||
+                        (other->stateFlags & MOTION_PLAYER_PLACE)) {
                         player->unknownB0.value = other->unknownB0.value;
                     } else {
                         lbl_805F13A8->Push();
@@ -3188,7 +3188,7 @@ void fn_804198E4(_stMtnPlayWork *control, int playerIndex) {
         }
         break;
     }
-    case MOTION_BLEND_RATIO:
+    case ST_MTN_BLEND_TYPE_PARA:
         break;
     }
 }
@@ -3355,7 +3355,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
         resetCurves = 0;
         MotionRange *range = &player->range;
         if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-            switch (player->blend->kindSecond) {
+            switch (player->blend->typeSecond) {
             default:
                 if (player->blend->ratioSecond < 0.0f) {
                     player->blend->ratioSecond = 0.0f;
@@ -3364,7 +3364,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                     player->blend->ratioSecond = 1.0f;
                 }
                 break;
-            case MOTION_BLEND_TIMED:
+            case ST_MTN_BLEND_TYPE_TRANS:
                 player->blend->unknown20 += player->blend->speed * s_speedFactor;
                 player->blend->ratioSecond = player->blend->unknown20 / player->blend->frames;
                 if (player->blend->ratioSecond > 0.9999f) {
@@ -3379,9 +3379,8 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                                 position = j;
                             } else {
                                 control->players[listedIndex].blend->flags &= ~MOTION_BLEND_FLAG_2;
-                                control->players[listedIndex].flags &= ~0x1;
-                                control->players[listedIndex].flags &=
-                                    ~MOTION_PLAYER_NUDGE_AT_LIMIT;
+                                control->players[listedIndex].flags &= ~MOTION_PLAYER_NOTMOVE;
+                                control->players[listedIndex].flags &= ~MOTION_PLAYER_LOOP;
                                 control->players[listedIndex].flags &= ~MOTION_PLAYER_ACTIVE;
                                 if (control->players[listedIndex].flags & MOTION_PLAYER_FLAG_10) {
                                     fn_8041CC18(control->rootNode, listedIndex);
@@ -3419,7 +3418,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                     }
                 }
                 break;
-            case MOTION_BLEND_SYNCHRONIZED: {
+            case ST_MTN_BLEND_TYPE_SYNC: {
                 if (player->blend->ratioSecond < 0.0f) {
                     player->blend->ratioSecond = 0.0f;
                 }
@@ -3435,20 +3434,20 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                     break;
                 }
                 MotionRange *otherRange = &other->range;
-                if (other->flags & 0x1) {
-                    player->flags |= 0x1;
+                if (other->flags & MOTION_PLAYER_NOTMOVE) {
+                    player->flags |= MOTION_PLAYER_NOTMOVE;
                 } else {
-                    player->flags &= ~0x1;
+                    player->flags &= ~MOTION_PLAYER_NOTMOVE;
                 }
-                if (other->flags & MOTION_PLAYER_NUDGE_AT_LIMIT) {
-                    player->flags |= MOTION_PLAYER_NUDGE_AT_LIMIT;
+                if (other->flags & MOTION_PLAYER_LOOP) {
+                    player->flags |= MOTION_PLAYER_LOOP;
                 } else {
-                    player->flags &= ~MOTION_PLAYER_NUDGE_AT_LIMIT;
+                    player->flags &= ~MOTION_PLAYER_LOOP;
                 }
-                if (other->stateFlags & MOTION_PLAYER_STATE_400) {
-                    player->stateFlags |= MOTION_PLAYER_STATE_400;
+                if (other->stateFlags & MOTION_PLAYER_PLACE) {
+                    player->stateFlags |= MOTION_PLAYER_PLACE;
                 } else {
-                    player->stateFlags &= ~MOTION_PLAYER_STATE_400;
+                    player->stateFlags &= ~MOTION_PLAYER_PLACE;
                 }
                 float frame =
                     range->startFrame + (range->endFrame - range->startFrame) *
@@ -3482,7 +3481,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
         }
         if (!(player->flags & MOTION_PLAYER_ZERO_SPEED)) {
             range->currentFrame += range->speed * s_speedFactor;
-            if (player->flags & MOTION_PLAYER_NUDGE_AT_LIMIT) {
+            if (player->flags & MOTION_PLAYER_LOOP) {
                 if (fn_8000A980(range->endFrame - range->startFrame) < MOTION_LIMIT_EPSILON) {
                     range->currentFrame = range->endFrame;
                 } else if (range->speed > 0.0f) {
@@ -3495,7 +3494,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                             copy.currentFrame = copy.startFrame;
                             fn_80419BA8(&start, player, &copy, 1);
                             offset = end - start;
-                            if (!(control->flags & 0x1)) {
+                            if (!(control->flags & MOTION_CONTROL_Y_MOVE)) {
                                 offset.y = 0.0f;
                             }
                             lbl_805F13A8->Push();
@@ -3525,7 +3524,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                             copy.currentFrame = copy.endFrame;
                             fn_80419BA8(&end, player, &copy, 1);
                             offset = start - end;
-                            if (!(control->flags & 0x1)) {
+                            if (!(control->flags & MOTION_CONTROL_Y_MOVE)) {
                                 offset.y = 0.0f;
                             }
                             lbl_805F13A8->Push();
@@ -3604,7 +3603,7 @@ void fn_804188A0(_stMtnPlayWork *control) {
                     track->first(track + 1);
                 }
             }
-            if (player->flags & MOTION_PLAYER_FLAG_8) {
+            if (player->flags & MOTION_PLAYER_MIRROR) {
                 for (track = player->tracks; track != 0; track = track->next) {
                     if (track->second != 0) {
                         track->second(track + 1);
@@ -3656,7 +3655,7 @@ void fn_804186A0(_stMtnPlayWork *control, MotionNode *node) {
     if (node->transform != 0) {
         node->transform->matrix = *lbl_805F13A8->GetTop();
     }
-    if (control->flags & 0x2) {
+    if (control->flags & MOTION_CONTROL_CALCMAT_SKIP) {
         if (node->second != 0) {
             lbl_805F13A8->Pop();
         }
@@ -3706,11 +3705,12 @@ void fn_80418044(_stMtnPlayWork *control) {
                 }
                 MotionScaledVectorTrack *track = (MotionScaledVectorTrack *)(player->tracks + 1);
                 player->unknownE0.value = track->value;
-                if ((player->flags & 0x1) || (player->stateFlags & MOTION_PLAYER_STATE_400)) {
+                if ((player->flags & MOTION_PLAYER_NOTMOVE) ||
+                    (player->stateFlags & MOTION_PLAYER_PLACE)) {
                     lbl_805F13A8->Push();
                     if (player->flags & MOTION_PLAYER_FLAG_80000) {
                         offset.x = -player->unknownE0.value.x;
-                        if (control->flags & 0x1) {
+                        if (control->flags & MOTION_CONTROL_Y_MOVE) {
                             offset.y = -player->unknownE0.value.y;
                         } else {
                             offset.y = 0.0f;
@@ -3723,7 +3723,7 @@ void fn_80418044(_stMtnPlayWork *control) {
                         fn_804114D0(&player->unknownB0.value, 0);
                     } else {
                         offset.x = player->unknownD0.value.x - player->unknownE0.value.x;
-                        if (control->flags & 0x1) {
+                        if (control->flags & MOTION_CONTROL_Y_MOVE) {
                             offset.y = player->unknownD0.value.y - player->unknownE0.value.y;
                         } else {
                             offset.y = 0.0f;
@@ -3837,7 +3837,7 @@ void fn_804175C8(_stMtnPlayWork *control) {
         control->vectors[4].value.x = control->transforms->matrix.values[0][3];
         control->vectors[4].value.y = control->transforms->matrix.values[1][3];
         control->vectors[4].value.z = control->transforms->matrix.values[2][3];
-        if (control->flags & 0x1) {
+        if (control->flags & MOTION_CONTROL_Y_MOVE) {
             control->vectors[5].value.x = control->vectors[4].value.x - control->vectors[0].value.x;
             control->vectors[5].value.y = control->vectors[4].value.y - control->vectors[0].value.y;
             control->vectors[5].value.z = control->vectors[4].value.z - control->vectors[0].value.z;
@@ -3878,7 +3878,7 @@ void fn_804175C8(_stMtnPlayWork *control) {
         }
         if (control->rootNode->definition->values[0] == 1 &&
             (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
-            if (control->flags & 0x1) {
+            if (control->flags & MOTION_CONTROL_Y_MOVE) {
                 player->unknownF0.value.x = player->unknownE0.value.x - player->unknownD0.value.x;
                 player->unknownF0.value.y = player->unknownE0.value.y - player->unknownD0.value.y;
                 player->unknownF0.value.z = player->unknownE0.value.z - player->unknownD0.value.z;
@@ -3901,20 +3901,21 @@ void fn_804175C8(_stMtnPlayWork *control) {
                     fn_804113E8(&control->unknown30, &control->unknown60);
                 }
             }
-            /* The case without statements is in the original too: the PS2 release compares the kind
+            /* The case without statements is in the original too: the PS2 release compares the type
              * with 2 (0x1868E8), and the GameCube releases have a branch of its own for it
              * (0x80417924 in the USA release). */
-            switch (player->blend->kindSecond) {
-            case MOTION_BLEND_RATIO:
+            switch (player->blend->typeSecond) {
+            case ST_MTN_BLEND_TYPE_PARA:
             default:
                 break;
-            case MOTION_BLEND_TIMED:
-                if ((control->flags & 0x4) && control->rootNode->definition->values[0] == 1 &&
+            case ST_MTN_BLEND_TYPE_TRANS:
+                if ((control->flags & MOTION_CONTROL_REFLECT_LASTMOVED) &&
+                    control->rootNode->definition->values[0] == 1 &&
                     (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
                     combineOffsets = 1;
                 }
                 break;
-            case MOTION_BLEND_SYNCHRONIZED: {
+            case ST_MTN_BLEND_TYPE_SYNC: {
                 int targetIndex = control->playerList.unknown0C[listedIndex];
                 if (targetIndex == -1) {
                     break;
@@ -4200,10 +4201,10 @@ void fn_804172D8(_stMtnPlayWork *control, const Matrix34 *matrix) {
 }
 
 /* Reads, sets or clears one of sixteen flags of a control (11 to 15) or of the player of an id (0
- * to 10) and returns whether the flag was set before: action 0 sets it, 2 clears it and any other
- * value only reads it. Flags 3 to 6 and 8 to 10 can only be read. Two flags set and clear another
- * bit than the one they read, as the original does: 14 reads control bit 0x4000 but changes
- * 0x1000000, and 7 reads MOTION_PLAYER_FLAG_8 but changes MOTION_PLAYER_STATE_800. */
+ * to 10) and returns whether the flag was set before. Flags 3 to 6 and 8 to 10 can only be read.
+ * Two flags set and clear another bit than the one they read, as the original does:
+ * ST_MTN_FLG_PUSH_ALL reads the control's bit 0x4000 but changes MOTION_CONTROL_PUSH_ALL, and
+ * ST_MTN_FLG_MIRROR reads MOTION_PLAYER_MIRROR but changes MOTION_PLAYER_REQUEST_MIRROR. */
 int stMtnControlWorkFlag(_stMtnPlayWork *control, int id, int flag, int action) {
     int result = 0;
     MotionPlayer *player;
@@ -4212,57 +4213,57 @@ int stMtnControlWorkFlag(_stMtnPlayWork *control, int id, int flag, int action) 
         return 0;
     }
     switch (flag) {
-    case 11:
-        result = (control->flags & 0x1) != 0;
+    case ST_MTN_FLG_Y_MOVE:
+        result = (control->flags & MOTION_CONTROL_Y_MOVE) != 0;
         switch (action) {
-        case 0:
-            control->flags |= 0x1;
+        case ST_MTN_FLAG_CTRL_SET:
+            control->flags |= MOTION_CONTROL_Y_MOVE;
             break;
-        case 2:
-            control->flags &= ~0x1;
+        case ST_MTN_FLAG_CTRL_CLR:
+            control->flags &= ~MOTION_CONTROL_Y_MOVE;
             break;
         }
         return result;
-    case 12:
-        result = (control->flags & 0x2) != 0;
+    case ST_MTN_FLG_CALCMAT_SKIP:
+        result = (control->flags & MOTION_CONTROL_CALCMAT_SKIP) != 0;
         switch (action) {
-        case 0:
-            control->flags |= 0x2;
+        case ST_MTN_FLAG_CTRL_SET:
+            control->flags |= MOTION_CONTROL_CALCMAT_SKIP;
             break;
-        case 2:
-            control->flags &= ~0x2;
+        case ST_MTN_FLAG_CTRL_CLR:
+            control->flags &= ~MOTION_CONTROL_CALCMAT_SKIP;
             break;
         }
         return result;
-    case 13:
-        result = (control->flags & 0x4) != 0;
+    case ST_MTN_FLG_REFLECT_LASTMOVED:
+        result = (control->flags & MOTION_CONTROL_REFLECT_LASTMOVED) != 0;
         switch (action) {
-        case 0:
-            control->flags |= 0x4;
+        case ST_MTN_FLAG_CTRL_SET:
+            control->flags |= MOTION_CONTROL_REFLECT_LASTMOVED;
             break;
-        case 2:
-            control->flags &= ~0x4;
+        case ST_MTN_FLAG_CTRL_CLR:
+            control->flags &= ~MOTION_CONTROL_REFLECT_LASTMOVED;
             break;
         }
         return result;
-    case 14:
+    case ST_MTN_FLG_PUSH_ALL:
         result = (control->flags & 0x4000) != 0;
         switch (action) {
-        case 0:
-            control->flags |= 0x1000000;
+        case ST_MTN_FLAG_CTRL_SET:
+            control->flags |= MOTION_CONTROL_PUSH_ALL;
             break;
-        case 2:
-            control->flags &= ~0x1000000;
+        case ST_MTN_FLAG_CTRL_CLR:
+            control->flags &= ~MOTION_CONTROL_PUSH_ALL;
             break;
         }
         return result;
     case 15:
         result = (control->flags & MOTION_CONTROL_WHOLE_FRAMES) != 0;
         switch (action) {
-        case 0:
+        case ST_MTN_FLAG_CTRL_SET:
             control->flags |= MOTION_CONTROL_WHOLE_FRAMES;
             break;
-        case 2:
+        case ST_MTN_FLAG_CTRL_CLR:
             control->flags &= ~MOTION_CONTROL_WHOLE_FRAMES;
             break;
         }
@@ -4274,40 +4275,40 @@ int stMtnControlWorkFlag(_stMtnPlayWork *control, int id, int flag, int action) 
         return 0;
     }
     switch (flag) {
-    case 0:
-        result = (player->flags & 0x1) != 0;
+    case ST_MTN_FLG_NOTMOVE:
+        result = (player->flags & MOTION_PLAYER_NOTMOVE) != 0;
         switch (action) {
-        case 0:
-            player->flags |= 0x1;
-            player->stateFlags |= MOTION_PLAYER_STATE_4000;
+        case ST_MTN_FLAG_CTRL_SET:
+            player->flags |= MOTION_PLAYER_NOTMOVE;
+            player->stateFlags |= MOTION_PLAYER_NOTMOVE_CHANGED;
             break;
-        case 2:
-            player->flags &= ~0x1;
-            player->stateFlags |= MOTION_PLAYER_STATE_4000;
+        case ST_MTN_FLAG_CTRL_CLR:
+            player->flags &= ~MOTION_PLAYER_NOTMOVE;
+            player->stateFlags |= MOTION_PLAYER_NOTMOVE_CHANGED;
             break;
         }
         break;
-    case 1:
-        result = (player->flags & MOTION_PLAYER_NUDGE_AT_LIMIT) != 0;
+    case ST_MTN_FLG_LOOP:
+        result = (player->flags & MOTION_PLAYER_LOOP) != 0;
         switch (action) {
-        case 0:
-            player->flags |= MOTION_PLAYER_NUDGE_AT_LIMIT;
-            player->stateFlags |= MOTION_PLAYER_STATE_1000;
+        case ST_MTN_FLAG_CTRL_SET:
+            player->flags |= MOTION_PLAYER_LOOP;
+            player->stateFlags |= MOTION_PLAYER_LOOP_CHANGED;
             break;
-        case 2:
-            player->flags &= ~MOTION_PLAYER_NUDGE_AT_LIMIT;
-            player->stateFlags |= MOTION_PLAYER_STATE_1000;
+        case ST_MTN_FLAG_CTRL_CLR:
+            player->flags &= ~MOTION_PLAYER_LOOP;
+            player->stateFlags |= MOTION_PLAYER_LOOP_CHANGED;
             break;
         }
         break;
-    case 2:
-        result = (player->stateFlags & MOTION_PLAYER_STATE_400) != 0;
+    case ST_MTN_FLG_PLACE:
+        result = (player->stateFlags & MOTION_PLAYER_PLACE) != 0;
         switch (action) {
-        case 0:
-            player->stateFlags |= MOTION_PLAYER_STATE_400;
+        case ST_MTN_FLAG_CTRL_SET:
+            player->stateFlags |= MOTION_PLAYER_PLACE;
             break;
-        case 2:
-            player->stateFlags &= ~MOTION_PLAYER_STATE_400;
+        case ST_MTN_FLAG_CTRL_CLR:
+            player->stateFlags &= ~MOTION_PLAYER_PLACE;
             break;
         }
         break;
@@ -4323,14 +4324,14 @@ int stMtnControlWorkFlag(_stMtnPlayWork *control, int id, int flag, int action) 
     case 6:
         result = (player->flags & MOTION_PLAYER_FLAG_800000) != 0;
         break;
-    case 7:
-        result = (player->flags & MOTION_PLAYER_FLAG_8) != 0;
+    case ST_MTN_FLG_MIRROR:
+        result = (player->flags & MOTION_PLAYER_MIRROR) != 0;
         switch (action) {
-        case 0:
-            player->stateFlags |= MOTION_PLAYER_STATE_800;
+        case ST_MTN_FLAG_CTRL_SET:
+            player->stateFlags |= MOTION_PLAYER_REQUEST_MIRROR;
             break;
-        case 2:
-            player->stateFlags &= ~MOTION_PLAYER_STATE_800;
+        case ST_MTN_FLAG_CTRL_CLR:
+            player->stateFlags &= ~MOTION_PLAYER_REQUEST_MIRROR;
             break;
         }
         break;
@@ -4411,19 +4412,20 @@ void stMtnRequestFrameSpeed(_stMtnPlayWork *control, int id, float speed) {
  * one that is not listed, or else a listed one that has MOTION_BLEND_FLAG_2 in its blend and does
  * not have MOTION_PLAYER_BLEND_FIRST. When there is none, the first group of listed players gets
  * that flag and loses its ids, and its first player is taken; none is taken when the target is in
- * that group. With bit 0x1000000 of the control's flags a timed blend always takes a listed player
+ * that group. With MOTION_CONTROL_PUSH_ALL a blend of the type TRANS always takes a listed player
  * in this way, and the group then ends only before a player with MOTION_PLAYER_BLEND_FIRST.
  *
- * A timed blend is listed at the end. The other kinds blend into the player of the id target (its
- * index goes to unknown0C), and the player is listed behind the one of the id last: the target
- * itself, or a player that is blended into it already. Returns whether a player was taken. */
-int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendKind kind, int target,
+ * A blend of the type TRANS is listed at the end. The other types blend into the player of the id
+ * target (its index goes to unknown0C), and the player is listed behind the one of the id last: the
+ * target itself, or a player that is blended into it already. Returns whether a player was
+ * taken. */
+int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendType type, int target,
                                 int last) {
     int found = 0;
     int needsPlayer = 0;
     int reusePlayer = 0;
     int index;
-    MotionBlendKind playerKind = MOTION_BLEND_NONE;
+    MotionBlendType playerType = ST_MTN_BLEND_TYPE_NONE;
     int i;
     int position;
     int listedIndex;
@@ -4468,11 +4470,11 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendKind kind, i
         }
     }
 
-    switch (kind) {
+    switch (type) {
     default:
         return 0;
-    case MOTION_BLEND_SYNCHRONIZED:
-    case MOTION_BLEND_RATIO:
+    case ST_MTN_BLEND_TYPE_SYNC:
+    case ST_MTN_BLEND_TYPE_PARA:
         target = control->playerList.playerIndexOfId[target];
         if (target == -1) {
             return 0;
@@ -4514,7 +4516,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendKind kind, i
                     /* The original tests the flag again, here and in three places below: the Xbox
                      * release has both tests (0x36CF5B and 0x36CF70). */
                     if ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
-                        player->blend->kindSecond == MOTION_BLEND_TIMED) {
+                        player->blend->typeSecond == ST_MTN_BLEND_TYPE_TRANS) {
                         break;
                     }
                 }
@@ -4527,7 +4529,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendKind kind, i
                 if (!(player->blend->flags & MOTION_BLEND_FLAG_1)) {
                     found = 1;
                 } else if ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
-                           player->blend->kindSecond == MOTION_BLEND_TIMED) {
+                           player->blend->typeSecond == ST_MTN_BLEND_TYPE_TRANS) {
                     found = 1;
                 }
                 if (found && i == position) {
@@ -4537,8 +4539,8 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendKind kind, i
             }
         }
         break;
-    case MOTION_BLEND_TIMED:
-        if (control->flags & 0x1000000) {
+    case ST_MTN_BLEND_TYPE_TRANS:
+        if (control->flags & MOTION_CONTROL_PUSH_ALL) {
             needsPlayer = 1;
         } else if (index == -1) {
             needsPlayer = 1;
@@ -4557,12 +4559,12 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendKind kind, i
                 if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
                     break;
                 }
-                if (!(control->flags & 0x1000000)) {
+                if (!(control->flags & MOTION_CONTROL_PUSH_ALL)) {
                     if (!(player->blend->flags & MOTION_BLEND_FLAG_1)) {
                         break;
                     }
                     if ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
-                        player->blend->kindSecond == MOTION_BLEND_TIMED) {
+                        player->blend->typeSecond == ST_MTN_BLEND_TYPE_TRANS) {
                         break;
                     }
                 }
@@ -4573,20 +4575,20 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendKind kind, i
             if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
                 break;
             }
-            if (control->flags & 0x1000000) {
+            if (control->flags & MOTION_CONTROL_PUSH_ALL) {
                 found = 1;
             } else if (!(player->blend->flags & MOTION_BLEND_FLAG_1)) {
                 found = 1;
             } else if ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
-                       player->blend->kindSecond == MOTION_BLEND_TIMED) {
+                       player->blend->typeSecond == ST_MTN_BLEND_TYPE_TRANS) {
                 found = 1;
             }
             if (found) {
                 player->blend->flags |= MOTION_BLEND_FLAG_2;
-                player->flags &= ~0x1;
-                player->flags &= ~MOTION_PLAYER_NUDGE_AT_LIMIT;
-                player->stateFlags &= ~MOTION_PLAYER_STATE_4000;
-                player->stateFlags &= ~MOTION_PLAYER_STATE_1000;
+                player->flags &= ~MOTION_PLAYER_NOTMOVE;
+                player->flags &= ~MOTION_PLAYER_LOOP;
+                player->stateFlags &= ~MOTION_PLAYER_NOTMOVE_CHANGED;
+                player->stateFlags &= ~MOTION_PLAYER_LOOP_CHANGED;
                 for (position = 0; position < control->playerList.count; position++) {
                     if (control->playerList.playerIndexOfId[position] == -1) {
                         break;
@@ -4624,21 +4626,21 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendKind kind, i
         return 0;
     }
 
-    switch (kind) {
+    switch (type) {
     default:
         return 0;
-    case MOTION_BLEND_SYNCHRONIZED:
-    case MOTION_BLEND_RATIO:
-        if (kind == MOTION_BLEND_SYNCHRONIZED && target != last) {
+    case ST_MTN_BLEND_TYPE_SYNC:
+    case ST_MTN_BLEND_TYPE_PARA:
+        if (type == ST_MTN_BLEND_TYPE_SYNC && target != last) {
             return 0;
         }
         player = &control->players[target];
         if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
-            playerKind = player->blend->kindFirst;
+            playerType = player->blend->typeFirst;
         } else if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-            playerKind = player->blend->kindSecond;
+            playerType = player->blend->typeSecond;
         }
-        if (playerKind == MOTION_BLEND_SYNCHRONIZED) {
+        if (playerType == ST_MTN_BLEND_TYPE_SYNC) {
             return 0;
         }
         for (i = 0, reached = 0; i < control->playerList.count * 2; i++) {
@@ -4650,19 +4652,19 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendKind kind, i
             if (player->blend->flags & MOTION_BLEND_FLAG_2) {
                 continue;
             }
-            playerKind = MOTION_BLEND_NONE;
+            playerType = ST_MTN_BLEND_TYPE_NONE;
             if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
                 if (control->playerList.unknown0C[listedIndex + control->playerList.count] ==
                     target) {
-                    playerKind = player->blend->kindFirst;
+                    playerType = player->blend->typeFirst;
                 }
             } else if (player->blend->flags & MOTION_BLEND_FLAG_1) {
                 if (control->playerList.unknown0C[listedIndex] == target) {
-                    playerKind = player->blend->kindSecond;
+                    playerType = player->blend->typeSecond;
                 }
             }
-            if (playerKind == MOTION_BLEND_SYNCHRONIZED) {
-                if (kind == MOTION_BLEND_SYNCHRONIZED) {
+            if (playerType == ST_MTN_BLEND_TYPE_SYNC) {
+                if (type == ST_MTN_BLEND_TYPE_SYNC) {
                     return 0;
                 }
                 if (reached) {
@@ -4695,7 +4697,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendKind kind, i
             control->playerList.unknown0C[index] = target;
         }
         break;
-    case MOTION_BLEND_TIMED:
+    case ST_MTN_BLEND_TYPE_TRANS:
         for (i = 0; i < control->playerList.count * 2; i++) {
             if (control->playerList.listedIndices[i] == -1) {
                 control->playerList.listedIndices[i] = index;
@@ -4719,7 +4721,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendKind kind, i
         }
     }
     player = &control->players[index];
-    player->blend->kindFirst = kind;
+    player->blend->typeFirst = type;
     player->blend->frames = 0.0f;
     player->blend->speed = 1.0f;
     player->stateFlags |= MOTION_PLAYER_REQUESTED;
@@ -4734,7 +4736,7 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
     int listedIndex;
     int i, j;
     int position;
-    MotionBlendKind kind = MOTION_BLEND_NONE;
+    MotionBlendType type = ST_MTN_BLEND_TYPE_NONE;
 
     if (control == 0) {
         return 0;
@@ -4745,9 +4747,9 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
     }
     player = &control->players[index];
     if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
-        kind = player->blend->kindFirst;
+        type = player->blend->typeFirst;
     } else if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-        kind = player->blend->kindSecond;
+        type = player->blend->typeSecond;
     }
     for (i = 0, position = -1; i < control->playerList.count * 2; i++) {
         listedIndex = control->playerList.listedIndices[i];
@@ -4762,21 +4764,21 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
         return 0;
     }
 
-    switch (kind) {
+    switch (type) {
     default:
         return 0;
-    case MOTION_BLEND_SYNCHRONIZED:
-    case MOTION_BLEND_RATIO:
+    case ST_MTN_BLEND_TYPE_SYNC:
+    case ST_MTN_BLEND_TYPE_PARA:
         if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
             player->stateFlags &= ~MOTION_PLAYER_REQUEST_MOTION;
             player->stateFlags &= ~MOTION_PLAYER_BLEND_FIRST;
             control->playerList.unknown0C[index + control->playerList.count] = -1;
         } else if (player->blend->flags & MOTION_BLEND_FLAG_1) {
             player->flags &= ~MOTION_PLAYER_ACTIVE;
-            player->flags &= ~0x1;
-            player->flags &= ~MOTION_PLAYER_NUDGE_AT_LIMIT;
-            player->stateFlags &= ~MOTION_PLAYER_STATE_4000;
-            player->stateFlags &= ~MOTION_PLAYER_STATE_1000;
+            player->flags &= ~MOTION_PLAYER_NOTMOVE;
+            player->flags &= ~MOTION_PLAYER_LOOP;
+            player->stateFlags &= ~MOTION_PLAYER_NOTMOVE_CHANGED;
+            player->stateFlags &= ~MOTION_PLAYER_LOOP_CHANGED;
             if (player->flags & MOTION_PLAYER_FLAG_10) {
                 fn_8041CC18(control->rootNode, index);
                 player->flags &= ~MOTION_PLAYER_FLAG_10;
@@ -4813,7 +4815,7 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
             }
         }
         break;
-    case MOTION_BLEND_TIMED:
+    case ST_MTN_BLEND_TYPE_TRANS:
         for (i = 0; i < control->playerList.count * 2; i++) {
             listedIndex = control->playerList.listedIndices[i];
             if (listedIndex == -1) {
@@ -4830,10 +4832,10 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
             } else {
                 if (!(player->blend->flags & MOTION_BLEND_FLAG_2)) {
                     player->flags &= ~MOTION_PLAYER_ACTIVE;
-                    player->flags &= ~0x1;
-                    player->flags &= ~MOTION_PLAYER_NUDGE_AT_LIMIT;
-                    player->stateFlags &= ~MOTION_PLAYER_STATE_4000;
-                    player->stateFlags &= ~MOTION_PLAYER_STATE_1000;
+                    player->flags &= ~MOTION_PLAYER_NOTMOVE;
+                    player->flags &= ~MOTION_PLAYER_LOOP;
+                    player->stateFlags &= ~MOTION_PLAYER_NOTMOVE_CHANGED;
+                    player->stateFlags &= ~MOTION_PLAYER_LOOP_CHANGED;
                     if (player->flags & MOTION_PLAYER_FLAG_10) {
                         fn_8041CC18(control->rootNode, listedIndex);
                         player->flags &= ~MOTION_PLAYER_FLAG_10;
@@ -4899,7 +4901,7 @@ void stMtnRequestBlendSpeed(_stMtnPlayWork *control, int id, float speed) {
 }
 
 /* Sets the ratio of the blend of a player, limited to 0..1 (names inferred): the first ratio when
- * the first blend is in use and is MOTION_BLEND_SYNCHRONIZED or MOTION_BLEND_RATIO, otherwise the
+ * the first blend is in use and is ST_MTN_BLEND_TYPE_SYNC or ST_MTN_BLEND_TYPE_PARA, otherwise the
  * second one when the second blend is one of these. */
 void stMtnRequestBlendRatio(_stMtnPlayWork *control, int id, float ratio) {
     MotionPlayer *player;
@@ -4913,8 +4915,8 @@ void stMtnRequestBlendRatio(_stMtnPlayWork *control, int id, float ratio) {
     }
 
     if ((player->stateFlags & MOTION_PLAYER_BLEND_FIRST) &&
-        (player->blend->kindFirst == MOTION_BLEND_SYNCHRONIZED ||
-         player->blend->kindFirst == MOTION_BLEND_RATIO)) {
+        (player->blend->typeFirst == ST_MTN_BLEND_TYPE_SYNC ||
+         player->blend->typeFirst == ST_MTN_BLEND_TYPE_PARA)) {
         player->blend->ratioFirst = ratio;
         if (player->blend->ratioFirst < 0.0f) {
             player->blend->ratioFirst = 0.0f;
@@ -4922,8 +4924,8 @@ void stMtnRequestBlendRatio(_stMtnPlayWork *control, int id, float ratio) {
         if (player->blend->ratioFirst > 1.0f) {
             player->blend->ratioFirst = 1.0f;
         }
-    } else if (player->blend->kindSecond == MOTION_BLEND_SYNCHRONIZED ||
-               player->blend->kindSecond == MOTION_BLEND_RATIO) {
+    } else if (player->blend->typeSecond == ST_MTN_BLEND_TYPE_SYNC ||
+               player->blend->typeSecond == ST_MTN_BLEND_TYPE_PARA) {
         player->blend->ratioSecond = ratio;
         if (player->blend->ratioSecond < 0.0f) {
             player->blend->ratioSecond = 0.0f;
@@ -5094,7 +5096,7 @@ int fn_80415A18(_stMtnPlayWork *control, int id, unsigned short eventId, void *d
         }
         range.speed = 0.0f;
     } else if (player->flags & MOTION_PLAYER_FLAG_400000) {
-        if (player->flags & MOTION_PLAYER_NUDGE_AT_LIMIT) {
+        if (player->flags & MOTION_PLAYER_LOOP) {
             if (range.speed >= 0.0f) {
                 if (fn_8000A980(player->unknown12C - range.endFrame) < MOTION_LIMIT_EPSILON) {
                     range.speed += MOTION_LIMIT_EPSILON;
@@ -5151,7 +5153,7 @@ int fn_80415854(_stMtnPlayWork *control, int id, unsigned short *eventId, void *
         }
         range.speed = 0.0f;
     } else if (player->flags & MOTION_PLAYER_FLAG_400000) {
-        if (player->flags & MOTION_PLAYER_NUDGE_AT_LIMIT) {
+        if (player->flags & MOTION_PLAYER_LOOP) {
             if (range.speed >= 0.0f) {
                 if (fn_8000A980(player->unknown12C - range.endFrame) < MOTION_LIMIT_EPSILON) {
                     range.speed += MOTION_LIMIT_EPSILON;
