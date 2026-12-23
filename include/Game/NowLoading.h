@@ -36,8 +36,8 @@ class CNowLoadingThread : public Task {
     /* 0x2C */ int m_stage;
     /* Set to 1 by the constructor; nothing in this file reads it (meaning unknown). */
     /* 0x30 */ int field_0x30;
-    /* Set to 0 by the constructor; for a stage of 0 or more, the destructor starts the
-     * UnkObject_80208D4C title when it is 0 and resets it otherwise (meaning unknown). */
+    /* Set to 0 by the constructor; for a stage of 0 or more, the destructor closes the
+     * UnkObject_80208D4C title when it is 0 and destroys it otherwise (meaning unknown). */
     /* 0x34 */ int field_0x34;
     /* fn_80051328 at the last draw, in microseconds (name inferred). */
     /* 0x38 */ u64 m_lastDrawTime;

@@ -103,10 +103,10 @@ void NowLoading::Update(float dt) {
     } else if (m_stage != m_shownStage && m_stage >= 0) {
         if (m_thread != NULL) {
             if (m_shownStage >= 0) {
-                UnkObject_80208D4C::Instance()->Reset();
+                UnkObject_80208D4C::Instance()->Destroy();
             }
             if (m_stage >= 0) {
-                UnkObject_80208D4C::Instance()->Load(m_stage);
+                UnkObject_80208D4C::Instance()->Open(m_stage);
             }
             m_thread->m_stage = m_stage;
         }
@@ -123,7 +123,7 @@ CNowLoadingThread::CNowLoadingThread(RwRaster *raster, int stage)
     m_camera->frameBuffer = raster;
     m_lastDrawTime = fn_80051328();
     if (stage >= 0) {
-        UnkObject_80208D4C::Instance()->Load(m_stage);
+        UnkObject_80208D4C::Instance()->Open(m_stage);
     }
     field_0x30 = 1;
 }
@@ -134,9 +134,9 @@ CNowLoadingThread::~CNowLoadingThread() {
     }
     if (m_stage >= 0) {
         if (field_0x34 == 0) {
-            UnkObject_80208D4C::Instance()->Start();
+            UnkObject_80208D4C::Instance()->Close();
         } else {
-            UnkObject_80208D4C::Instance()->Reset();
+            UnkObject_80208D4C::Instance()->Destroy();
         }
     }
     if (m_camera != NULL) {

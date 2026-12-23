@@ -24,7 +24,7 @@ class StageTitleTask : public Task {
 };
 CHECK_SIZEOF(StageTitleTask, 0x28);
 
-bool UnkObject_80208D4C::Load(int stage) {
+bool UnkObject_80208D4C::Open(int stage) {
     /* Room for the 30-character directory and base name, any int stage, a three-character
      * language suffix and ".txd"; the language index must be 0-5 (the table has six entries). */
     char textures[0x80];
@@ -68,7 +68,7 @@ bool UnkObject_80208D4C::Update() {
         /* fall through */
     case 3:
         if (!m_csd.field_0x50) {
-            Reset();
+            Destroy();
         } else {
             m_csd.fn_8003FE2C();
             m_csd.fn_8003FDF4();
@@ -80,7 +80,7 @@ bool UnkObject_80208D4C::Update() {
     return true;
 }
 
-void UnkObject_80208D4C::Start() {
+void UnkObject_80208D4C::Close() {
     if (m_state != 0) {
         m_state = 2;
         if (m_task == 0) {
@@ -89,7 +89,7 @@ void UnkObject_80208D4C::Start() {
     }
 }
 
-void UnkObject_80208D4C::Reset() {
+void UnkObject_80208D4C::Destroy() {
     m_csd.fn_8003E490();
     m_state = 0;
     if (m_task != 0) {
