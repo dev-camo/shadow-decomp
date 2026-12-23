@@ -2743,11 +2743,7 @@ config.libs = [
             Object(Matching, "Game/EffectObjectRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/fn_80432D58.cpp", cflags=cflags_effect),
             Object(Matching, "Game/fn_804340CC.cpp", cflags=cflags_effect),
-            # Render retains 656 paired instruction-word differences and one source tail
-            # word (source 3660 bytes, native 3656). The Data48 vertex builder retains 419
-            # paired differences and two native tail words (source 1956 bytes, native 1964).
-            # Both retain instruction-layout and register differences.
-            Object(NonMatching, "Game/fn_804342CC.cpp", cflags=[*cflags_effect, "-inline noauto"]),
+            Object(Matching, "Game/fn_804342CC.cpp", cflags=cflags_effect),
             Object(Matching, "Game/fn_80437118.cpp", cflags=[*cflags_effect, "-inline noauto"]),
             Object(Matching, "Game/fn_80437C40.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectGlobalParamRW3.cpp", cflags=cflags_effect),

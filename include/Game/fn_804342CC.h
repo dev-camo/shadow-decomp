@@ -26,6 +26,9 @@ struct UnkEffectManagerRW3Data48 {
     void fn_80436128(float deltaTime);
     void fn_804364A0();
     void fn_804367E0();
+    /* Expanded in the destructor and twice in fn_804367E0. The RC1 prototype (disc ID GUPP8P) has
+     * the same code as a function at 0x80432D7C (name inferred). */
+    void ReleaseGrid();
     UnkEffectRW3Param3 fn_80436A28();
     void fn_80436AFC(const UnkEffectRW3Param3 &parameters);
     void fn_80436C48(const UnkEffectRW3Param3 *parameters);
@@ -45,8 +48,11 @@ struct UnkEffectManagerRW3Data48 {
     /* 0xC0 */ float field_0xC0;
     /* 0xC4 */ int field_0xC4;
     /* 0xC8 */ int field_0xC8;
-    /* 0xCC */ int field_0xCC;
-    /* 0xD0 */ int field_0xD0;
+    /* The size fn_804364A0 last laid out the grid for. long, not int: fn_8043597C compares it with
+     * RwRect's int width and then loads that width again to store it here (0x80435C4C). The
+     * compiler would share one load between two ints. */
+    /* 0xCC */ long field_0xCC;
+    /* 0xD0 */ long field_0xD0;
 };
 CHECK_SIZEOF(UnkEffectManagerRW3Data48, 0xD4);
 

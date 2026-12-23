@@ -51,8 +51,9 @@ UnkEffectManagerRW3Data44::UnkEffectManagerRW3Data44(EffectManagerRW3 *manager,
         return;
     }
     RwRect rect = {0, 0, camera->frameBuffer->width, camera->frameBuffer->height};
-    if (manager->field_0x34 != 0) {
-        m_raster = manager->field_0x34;
+    RwRaster *raster = manager->GetRaster();
+    if (raster != 0) {
+        m_raster = raster;
         m_ownedRaster = 0;
     } else {
         m_raster = m_ownedRaster = fn_80489E74(0, 0, 0, rwRASTERTYPECAMERATEXTURE);

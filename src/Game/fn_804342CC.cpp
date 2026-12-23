@@ -1,5 +1,5 @@
 /* RW3 Shimmer and parameter-state methods; original filename unknown. */
-/* Matching workaround: <cmath> is included as in fn_8042D204.cpp. */
+/* Matching workaround: <cmath> stands before the headers as in fn_8042D204.cpp. */
 #include <cmath>
 #include "Game/fn_804342CC.h"
 #include "Game/EffectShimmerRW3.h"
@@ -9,25 +9,6 @@
 
 namespace Effect {
 namespace RW3 {
-
-UnkEffectRW3Param3::UnkEffectRW3Param3(unsigned char field0, unsigned char field1, int field8,
-                                       float fieldC, float field10, float field14, float field18,
-                                       float field1C, int field20, float field24, float field28,
-                                       float field2C, float field30, float field34)
-    : field_0x0(field0), field_0x1(field1) {
-    field_0x8.field_0x0 = field8;
-    field_0x8.field_0x4 = fieldC;
-    field_0x8.field_0x8 = field10;
-    field_0x8.field_0xC = field14;
-    field_0x8.field_0x10 = field18;
-    field_0x8.field_0x14 = field1C;
-    field_0x20.field_0x0 = field20;
-    field_0x20.field_0x4 = field24;
-    field_0x20.field_0x8 = field28;
-    field_0x20.field_0xC = field2C;
-    field_0x20.field_0x10 = field30;
-    field_0x20.field_0x14 = field34;
-}
 
 void EffectManagerRW3::fn_80437088(const UnkEffectRW3Param3 *parameters) {
     field_0x48 = new UnkEffectManagerRW3Data48(this, parameters);
@@ -79,8 +60,9 @@ UnkEffectManagerRW3Data48::UnkEffectManagerRW3Data48(EffectManagerRW3 *manager,
         return;
     }
     RwRect rect = {0, 0, camera->frameBuffer->width, camera->frameBuffer->height};
-    if (manager->field_0x34 != 0) {
-        m_raster = manager->field_0x34;
+    RwRaster *raster = manager->GetRaster();
+    if (raster != 0) {
+        m_raster = raster;
         m_ownedRaster = 0;
     } else {
         m_raster = m_ownedRaster =
@@ -111,22 +93,7 @@ UnkEffectManagerRW3Data48::UnkEffectManagerRW3Data48(EffectManagerRW3 *manager,
 }
 
 UnkEffectManagerRW3Data48::~UnkEffectManagerRW3Data48() {
-    if (m_grid != 0) {
-        delete[] m_grid;
-        m_grid = 0;
-    }
-    if (m_dynamicVertices != 0) {
-        delete[] m_dynamicVertices;
-        m_dynamicVertices = 0;
-    }
-    if (m_columnOffsets != 0) {
-        delete[] m_columnOffsets;
-        m_columnOffsets = 0;
-    }
-    if (m_rowOffsets != 0) {
-        delete[] m_rowOffsets;
-        m_rowOffsets = 0;
-    }
+    ReleaseGrid();
     if (m_ownedRaster != 0) {
         if (m_ownedRaster->parent != m_ownedRaster) {
             fn_80489BDC(m_ownedRaster->parent);
@@ -170,7 +137,7 @@ UnkEffectRW3Param3 UnkEffectManagerRW3Data48::fn_80436A28() {
     return m_parameters;
 }
 
-void UnkEffectManagerRW3Data48::fn_804367E0() {
+void UnkEffectManagerRW3Data48::ReleaseGrid() {
     if (m_grid != NULL) {
         delete[] m_grid;
         m_grid = NULL;
@@ -187,6 +154,10 @@ void UnkEffectManagerRW3Data48::fn_804367E0() {
         delete[] m_rowOffsets;
         m_rowOffsets = NULL;
     }
+}
+
+void UnkEffectManagerRW3Data48::fn_804367E0() {
+    ReleaseGrid();
     m_gridCount = (m_parameters.field_0x8.field_0x0 + 1) * (m_parameters.field_0x20.field_0x0 + 1);
     m_grid = new UnkEffectManagerRW3GridPoint[m_gridCount];
     m_vertexCount =
@@ -196,22 +167,7 @@ void UnkEffectManagerRW3Data48::fn_804367E0() {
     m_rowOffsets = new float[m_parameters.field_0x20.field_0x0 + 1];
     if (m_grid == NULL || m_dynamicVertices == NULL || m_columnOffsets == NULL ||
         m_rowOffsets == NULL) {
-        if (m_grid != NULL) {
-            delete[] m_grid;
-            m_grid = NULL;
-        }
-        if (m_dynamicVertices != NULL) {
-            delete[] m_dynamicVertices;
-            m_dynamicVertices = NULL;
-        }
-        if (m_columnOffsets != NULL) {
-            delete[] m_columnOffsets;
-            m_columnOffsets = NULL;
-        }
-        if (m_rowOffsets != NULL) {
-            delete[] m_rowOffsets;
-            m_rowOffsets = NULL;
-        }
+        ReleaseGrid();
     }
     // The original continues after allocation failure and does not check the cast.
     RwIm2DVertex *vertex = m_dynamicVertices;
@@ -339,8 +295,10 @@ void UnkEffectManagerRW3Data48::fn_80436128(float deltaTime) {
 }
 
 void UnkEffectManagerRW3Data48::fn_8043597C() {
-    if (m_parameters.field_0x0 == 0 || m_grid == 0 || m_dynamicVertices == 0 ||
-        m_columnOffsets == 0 || m_rowOffsets == 0) {
+    if (m_parameters.field_0x0 == 0) {
+        return;
+    }
+    if (m_grid == 0 || m_dynamicVertices == 0 || m_columnOffsets == 0 || m_rowOffsets == 0) {
         return;
     }
     if (m_raster == 0) {
@@ -364,13 +322,17 @@ void UnkEffectManagerRW3Data48::fn_8043597C() {
     rect.w = cameraRaster->width;
     rect.h = cameraRaster->height;
     fn_80489DC4(m_raster, m_raster->parent, &rect);
+    RwRaster *parent = cameraRaster->parent;
+    RwUInt32 parentWidth = parent->width;
+    RwUInt32 parentHeight = parent->height;
     float u[2] = {0.0f, 0.0f};
+    u[0] = (xOffset + 0.5f) / parentWidth;
+    u[1] = (xOffset + rect.w + 0.5f) / parentWidth;
     float v[2] = {0.0f, 0.0f};
-    u[0] = (0.5f + xOffset) / static_cast<unsigned int>(cameraRaster->parent->width);
-    u[1] = (0.5f + (xOffset + rect.w)) / static_cast<unsigned int>(cameraRaster->parent->width);
-    v[0] = (0.5f + yOffset) / static_cast<unsigned int>(cameraRaster->parent->height);
-    v[1] = (0.5f + (yOffset + rect.h)) / static_cast<unsigned int>(cameraRaster->parent->height);
-    for (int i = 0; i < 4; ++i) {
+    v[0] = (yOffset + 0.5f) / parentHeight;
+    v[1] = (yOffset + rect.h + 0.5f) / parentHeight;
+    int i;
+    for (i = 0; i < 4; ++i) {
         m_quad[i].x = (i / 2) * rect.w;
         m_quad[i].y = (i % 2) * rect.h;
         m_quad[i].u = u[i / 2];
@@ -382,19 +344,22 @@ void UnkEffectManagerRW3Data48::fn_8043597C() {
         fn_804364A0();
         fn_80436128(0.0f);
     }
-    int columns = m_parameters.field_0x8.field_0x0 + 1;
     RwIm2DVertex *vertex = m_dynamicVertices;
     unsigned char alpha = m_parameters.field_0x1;
-    for (int row = 0; row < m_parameters.field_0x20.field_0x0; ++row) {
-        for (int column = 0; column < columns; ++column) {
-            int x;
-            if (row % 2 != 0) {
-                x = m_parameters.field_0x8.field_0x0 - column;
+    int j;
+    int x;
+    int k;
+    UnkEffectManagerRW3GridPoint *point;
+    int columns = m_parameters.field_0x8.field_0x0 + 1;
+    for (i = 0; i < m_parameters.field_0x20.field_0x0; ++i) {
+        for (j = 0; j < columns; ++j) {
+            if (i % 2 != 0) {
+                x = m_parameters.field_0x8.field_0x0 - j;
             } else {
-                x = column;
+                x = j;
             }
-            for (int i = 0; i < 2; ++i) {
-                UnkEffectManagerRW3GridPoint *point = &m_grid[x + columns * (row + i)];
+            for (k = 0; k < 2; ++k) {
+                point = &m_grid[(i + k) * columns + x];
                 vertex->u = (u[1] - u[0]) * (point->x / field_0xCC) + u[0];
                 vertex->v = (v[1] - v[0]) * (point->y / field_0xD0) + v[0];
                 vertex->emissiveColor.red = 0xFF;
@@ -606,8 +571,13 @@ void EffectShimmerRW3::Update(float deltaTime) {
 }
 
 void EffectShimmerRW3::Render() {
-    if ((m_flags & System::ELEMENT_ACTIVE) == 0 || (m_flags & System::ELEMENT_FLAG_8) != 0 ||
-        m_grid == 0 || m_vertices == 0) {
+    if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
+        return;
+    }
+    if ((m_flags & System::ELEMENT_FLAG_8) != 0) {
+        return;
+    }
+    if (m_grid == 0 || m_vertices == 0) {
         return;
     }
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
@@ -620,7 +590,7 @@ void EffectShimmerRW3::Render() {
     }
     RwRaster *cameraRaster = camera->frameBuffer;
     EffectManagerRW3 *manager = dynamic_cast<EffectManagerRW3 *>(m_manager);
-    RwRaster *raster = manager->field_0x34;
+    RwRaster *raster = manager->GetRaster();
     if (raster == 0) {
         return;
     }
@@ -633,128 +603,131 @@ void EffectShimmerRW3::Render() {
     position.y = m_previousTranslation.y;
     position.z = m_previousTranslation.z;
     fn_80482458(&position, &position, &camera->viewMatrix);
-    float nearPlane = camera->nearPlane;
     float farPlane = camera->farPlane;
+    float nearPlane = camera->nearPlane;
     if (position.z < nearPlane) {
         return;
     }
     if (position.z > farPlane) {
         return;
     }
-    RwInt16 offsetX;
-    RwInt16 offsetY;
-    fn_80489B2C(cameraRaster, &offsetX, &offsetY);
+    RwInt16 xOffset;
+    RwInt16 yOffset;
+    fn_80489B2C(cameraRaster, &xOffset, &yOffset);
     RwRect rect;
-    rect.x = offsetX;
-    rect.y = offsetY;
+    rect.x = xOffset;
+    rect.y = yOffset;
     rect.w = cameraRaster->width;
     rect.h = cameraRaster->height;
     fn_80489DC4(raster, raster->parent, &rect);
-    RwV2d uvX = {0.0f, 0.0f};
-    RwV2d uvY = {0.0f, 0.0f};
-    RwV2d screenPosition = {0.0f, 0.0f};
-    uvX.x = (offsetX + 0.5f) / static_cast<unsigned int>(parent->width);
-    uvX.y = (offsetX + rect.w + 0.5f) / static_cast<unsigned int>(parent->width);
-    uvY.x = (offsetY + 0.5f) / static_cast<unsigned int>(parent->height);
-    uvY.y = (offsetY + rect.h + 0.5f) / static_cast<unsigned int>(parent->height);
     float width = static_cast<float>(rect.w);
     float height = static_cast<float>(rect.h);
-    float reciprocalZ = 1.0f / position.z;
-    screenPosition.x = reciprocalZ * (position.x * rect.w);
-    screenPosition.y = reciprocalZ * (position.y * rect.h);
-    float nearZ = RwIm2DGetNearScreenZ();
+    RwUInt32 parentWidth = parent->width;
+    RwUInt32 parentHeight = parent->height;
+    float u[2] = {0.0f, 0.0f};
+    u[0] = (xOffset + 0.5f) / parentWidth;
+    u[1] = (xOffset + rect.w + 0.5f) / parentWidth;
+    float v[2] = {0.0f, 0.0f};
+    v[0] = (yOffset + 0.5f) / parentHeight;
+    v[1] = (yOffset + rect.h + 0.5f) / parentHeight;
+    float scale = 1.0f / position.z;
     float farZ = lbl_805F15B4->dOpenDevice.zBufferFar;
-    float depth = (farPlane / position.z) *
-                      ((position.z - nearPlane) * ((farZ - nearZ) / (farPlane - nearPlane))) +
+    float nearZ = RwIm2DGetNearScreenZ();
+    float depth = (farZ - nearZ) / (farPlane - nearPlane) * (position.z - nearPlane) *
+                      (farPlane / position.z) +
                   nearZ;
-    int largest = rect.h;
-    if (rect.w > largest) {
-        largest = rect.w;
-    }
-    float scale = reciprocalZ * largest;
-    float spanU = uvX.y - uvX.x;
-    float spanV = uvY.y - uvY.x;
-    for (int i = 0; i < 4; ++i) {
-        int corner;
+    RwV2d center = {0.0f, 0.0f};
+    center.x = position.x * rect.w * scale;
+    center.y = position.y * rect.h * scale;
+    scale = (rect.w > rect.h ? rect.w : rect.h) * scale;
+    int i;
+    int j;
+    int k;
+    int column;
+    int index;
+    int vertexIndex;
+    RwV2d point;
+    RwV2d falloff;
+    RwV2d wave;
+    RwV2d frequency;
+    RwV2d phase;
+    for (i = 0; i < 4; ++i) {
         switch (i) {
         case 0:
-            corner = 0;
+            index = 0;
             break;
         case 1:
-            corner = field_0x108[1] * (field_0x108[0] + 1);
+            index = field_0x108[1] * (field_0x108[0] + 1);
             break;
         case 2:
-            corner = field_0x108[0];
+            index = field_0x108[0];
             break;
         case 3:
-            corner = m_gridCount - 1;
+            index = m_gridCount - 1;
             break;
         }
-        float x = scale * m_grid[corner].x + screenPosition.x;
-        float y = scale * m_grid[corner].y + screenPosition.y;
-        if (x < 0.0f) {
-            x = 0.0f;
+        point.x = m_grid[index].x * scale + center.x;
+        point.y = m_grid[index].y * scale + center.y;
+        if (point.x < 0.0f) {
+            point.x = 0.0f;
         }
-        if (x > width) {
-            x = width;
+        if (point.x > width) {
+            point.x = width;
         }
-        if (y < 0.0f) {
-            y = 0.0f;
+        if (point.y < 0.0f) {
+            point.y = 0.0f;
         }
-        if (y > height) {
-            y = height;
+        if (point.y > height) {
+            point.y = height;
         }
-        m_quad[i].x = x;
-        m_quad[i].y = y;
-        m_quad[i].u = spanU * (x / rect.w) + uvX.x;
-        m_quad[i].v = spanV * (y / rect.h) + uvY.x;
+        m_quad[i].x = point.x;
+        m_quad[i].y = point.y;
+        m_quad[i].u = (u[1] - u[0]) * (point.x / rect.w) + u[0];
+        m_quad[i].v = (v[1] - v[0]) * (point.y / rect.h) + v[0];
     }
     System::UnkEffectElementData10 *definition =
         static_cast<System::UnkEffectElementData10 *>(m_definition);
     unsigned char alpha = definition->field_0x30;
     float twoPi = 2.0f * lbl_805FAD38;
     switch (m_parameters->type) {
-    case 0: {
-        float outsideU = uvX.x + uvX.y;
-        float outsideV = uvY.x + uvY.y;
-        for (int row = 0; row < field_0x108[1]; ++row) {
-            for (int column = 0; column < field_0x108[0] + 1; ++column) {
-                int gridColumn = column;
-                if (row % 2 != 0) {
-                    gridColumn = field_0x108[0] - column;
-                }
-                float waveX = m_offsetsX[gridColumn] * scale;
-                for (int side = 0; side < 2; ++side) {
-                    if (row != 0 && column == 0 && side == 0) {
+    case 0:
+        for (i = 0; i < field_0x108[1]; ++i) {
+            for (j = 0; j < field_0x108[0] + 1; ++j) {
+                column = i % 2 != 0 ? field_0x108[0] - j : j;
+                wave.y = m_offsetsX[column];
+                for (k = 0; k < 2; ++k) {
+                    if (i != 0 && j == 0 && k == 0) {
                         continue;
                     }
-                    int gridIndex = gridColumn + (field_0x108[0] + 1) * (row + side);
-                    int vertexIndex = column * 2 + row * ((field_0x108[0] + 1) * 2) + side - row;
-                    float nx = m_grid[gridIndex].x / (0.5f * field_0x110[0]);
-                    float ny = m_grid[gridIndex].y / (0.5f * field_0x110[1]);
-                    float falloff = (1.0f - nx * nx) * (1.0f - ny * ny);
-                    float waveY = m_offsetsY[row + side];
-                    float x = scale * m_grid[gridIndex].x + screenPosition.x;
-                    if (x < 0.0f) {
-                        m_vertices[vertexIndex].u = uvX.x;
+                    index = (i + k) * (field_0x108[0] + 1) + column;
+                    vertexIndex = (field_0x108[0] + 1) * 2 * i + j * 2 + k - i;
+                    falloff.x = m_grid[index].x / (field_0x110[0] * 0.5f);
+                    falloff.x = 1.0f - falloff.x * falloff.x;
+                    falloff.y = m_grid[index].y / (field_0x110[1] * 0.5f);
+                    falloff.y = 1.0f - falloff.y * falloff.y;
+                    falloff.x = falloff.x * falloff.y;
+                    wave.x = m_offsetsY[i + k];
+                    point.x = m_grid[index].x * scale + center.x;
+                    if (point.x < 0.0f) {
+                        m_vertices[vertexIndex].u = u[0];
                         m_vertices[vertexIndex].x = 0.0f;
-                    } else if (x > rect.w) {
-                        m_vertices[vertexIndex].u = outsideU;
+                    } else if (point.x > rect.w) {
+                        m_vertices[vertexIndex].u = u[0] + u[1];
                         m_vertices[vertexIndex].x = width;
                     } else {
-                        m_vertices[vertexIndex].u = spanU * (x / rect.w) + uvX.x;
-                        m_vertices[vertexIndex].x = falloff * (waveY * scale) + x;
+                        m_vertices[vertexIndex].u = (u[1] - u[0]) * (point.x / rect.w) + u[0];
+                        m_vertices[vertexIndex].x = wave.x * scale * falloff.x + point.x;
                     }
-                    float y = scale * m_grid[gridIndex].y + screenPosition.y;
-                    if (y < 0.0f) {
-                        m_vertices[vertexIndex].v = uvY.x;
+                    point.y = m_grid[index].y * scale + center.y;
+                    if (point.y < 0.0f) {
+                        m_vertices[vertexIndex].v = v[0];
                         m_vertices[vertexIndex].y = 0.0f;
-                    } else if (y > rect.h) {
-                        m_vertices[vertexIndex].v = outsideV;
+                    } else if (point.y > rect.h) {
+                        m_vertices[vertexIndex].v = v[0] + v[1];
                         m_vertices[vertexIndex].y = height;
                     } else {
-                        m_vertices[vertexIndex].v = spanV * (y / rect.h) + uvY.x;
-                        m_vertices[vertexIndex].y = falloff * waveX + y;
+                        m_vertices[vertexIndex].v = (v[1] - v[0]) * (point.y / rect.h) + v[0];
+                        m_vertices[vertexIndex].y = wave.y * scale * falloff.x + point.y;
                     }
                     m_vertices[vertexIndex].z = depth;
                     m_vertices[vertexIndex].emissiveColor.red = 0xFF;
@@ -765,84 +738,71 @@ void EffectShimmerRW3::Render() {
             }
         }
         break;
-    }
     case 1: {
-        float phase = twoPi * m_phaseX / m_cycle.x;
-        float frequency = twoPi / m_waveLength.x;
+        bool finished = true;
         float repetitions = static_cast<float>(field_0x13C);
-        bool allExpired = true;
-        float outsideU = uvX.x + uvX.y;
-        float outsideV = uvY.x + uvY.y;
-        for (int row = 0; row < field_0x108[1]; ++row) {
-            for (int column = 0; column < field_0x108[0] + 1; ++column) {
-                int gridColumn = column;
-                if (row % 2 != 0) {
-                    gridColumn = field_0x108[0] - column;
-                }
-                for (int side = 0; side < 2; ++side) {
-                    if (row != 0 && column == 0 && side == 0) {
+        frequency.x = twoPi / m_waveLength.x;
+        phase.x = twoPi * m_phaseX / m_cycle.x;
+        for (i = 0; i < field_0x108[1]; ++i) {
+            for (j = 0; j < field_0x108[0] + 1; ++j) {
+                column = i % 2 != 0 ? field_0x108[0] - j : j;
+                for (k = 0; k < 2; ++k) {
+                    if (i != 0 && j == 0 && k == 0) {
                         continue;
                     }
-                    int gridIndex = gridColumn + (field_0x108[0] + 1) * (row + side);
-                    int vertexIndex = column * 2 + row * ((field_0x108[0] + 1) * 2) + side - row;
-                    float px = m_grid[gridIndex].x;
-                    float py = m_grid[gridIndex].y;
-                    float squareX = px * px;
-                    float squareY = py * py;
-                    float radius = std::sqrt(squareX + squareY);
-                    float displacement;
+                    index = (i + k) * (field_0x108[0] + 1) + column;
+                    vertexIndex = (field_0x108[0] + 1) * 2 * i + j * 2 + k - i;
+                    float radius = std::sqrt(m_grid[index].x * m_grid[index].x +
+                                             m_grid[index].y * m_grid[index].y);
                     if (field_0x13C == 0) {
-                        displacement = m_amplitude.x * std::sin(radius * frequency + phase);
-                        allExpired = false;
+                        wave.x = std::sin(radius * frequency.x + phase.x) * m_amplitude.x;
+                        finished = false;
                     } else {
-                        float progress =
-                            (m_phaseX - radius * m_cycle.x / m_waveLength.x) / m_cycle.x;
-                        if (progress > repetitions) {
-                            displacement = 0.0f;
-                        } else if (progress < 0.0f) {
-                            displacement = 0.0f;
-                            allExpired = false;
+                        wave.x = (m_phaseX - radius * m_cycle.x / m_waveLength.x) / m_cycle.x;
+                        if (wave.x > repetitions) {
+                            wave.x = 0.0f;
+                        } else if (wave.x < 0.0f) {
+                            wave.x = 0.0f;
+                            finished = false;
                         } else {
-                            displacement = m_amplitude.x * std::sin(twoPi * progress);
-                            allExpired = false;
+                            wave.x = std::sin(twoPi * wave.x) * m_amplitude.x;
+                            finished = false;
                         }
                     }
-                    float radialScale;
                     if (radius > 0.0001f) {
-                        radialScale = displacement / radius;
+                        wave.x = wave.x / radius;
                     } else {
-                        radialScale = 0.0f;
+                        wave.x = 0.0f;
                     }
-                    float nx = m_grid[gridIndex].x / (0.5f * field_0x110[0]);
-                    float ny = m_grid[gridIndex].y / (0.5f * field_0x110[1]);
-                    float yFalloff = 1.0f - ny * ny;
-                    float falloff = (1.0f - nx * nx) * yFalloff;
-                    float x = scale * m_grid[gridIndex].x + screenPosition.x;
-                    if (x < 0.0f) {
-                        m_vertices[vertexIndex].u = uvX.x;
+                    falloff.x = m_grid[index].x / (field_0x110[0] * 0.5f);
+                    falloff.x = 1.0f - falloff.x * falloff.x;
+                    falloff.y = m_grid[index].y / (field_0x110[1] * 0.5f);
+                    falloff.y = 1.0f - falloff.y * falloff.y;
+                    falloff.x = falloff.x * falloff.y;
+                    point.x = m_grid[index].x * scale + center.x;
+                    if (point.x < 0.0f) {
+                        m_vertices[vertexIndex].u = u[0];
                         m_vertices[vertexIndex].x = 0.0f;
-                    } else if (x > rect.w) {
-                        m_vertices[vertexIndex].u = outsideU;
+                    } else if (point.x > rect.w) {
+                        m_vertices[vertexIndex].u = u[0] + u[1];
                         m_vertices[vertexIndex].x = width;
                     } else {
-                        m_vertices[vertexIndex].u = spanU * (x / rect.w) + uvX.x;
+                        m_vertices[vertexIndex].u = (u[1] - u[0]) * (point.x / rect.w) + u[0];
                         // The radial path applies the vertical falloff twice.
                         m_vertices[vertexIndex].x =
-                            falloff * (yFalloff * (scale * (radialScale * m_grid[gridIndex].x))) +
-                            x;
+                            m_grid[index].x * wave.x * scale * falloff.y * falloff.x + point.x;
                     }
-                    float y = scale * m_grid[gridIndex].y + screenPosition.y;
-                    if (y < 0.0f) {
-                        m_vertices[vertexIndex].v = uvY.x;
+                    point.y = m_grid[index].y * scale + center.y;
+                    if (point.y < 0.0f) {
+                        m_vertices[vertexIndex].v = v[0];
                         m_vertices[vertexIndex].y = 0.0f;
-                    } else if (y > rect.h) {
-                        m_vertices[vertexIndex].v = outsideV;
+                    } else if (point.y > rect.h) {
+                        m_vertices[vertexIndex].v = v[0] + v[1];
                         m_vertices[vertexIndex].y = height;
                     } else {
-                        m_vertices[vertexIndex].v = spanV * (y / rect.h) + uvY.x;
+                        m_vertices[vertexIndex].v = (v[1] - v[0]) * (point.y / rect.h) + v[0];
                         m_vertices[vertexIndex].y =
-                            falloff * (yFalloff * (scale * (radialScale * m_grid[gridIndex].y))) +
-                            y;
+                            m_grid[index].y * wave.x * scale * falloff.y * falloff.x + point.y;
                     }
                     m_vertices[vertexIndex].z = depth;
                     m_vertices[vertexIndex].emissiveColor.red = 0xFF;
@@ -852,7 +812,7 @@ void EffectShimmerRW3::Render() {
                 }
             }
         }
-        if (allExpired) {
+        if (finished) {
             m_flags &= ~System::ELEMENT_ACTIVE;
             return;
         }
