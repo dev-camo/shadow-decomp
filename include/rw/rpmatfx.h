@@ -184,14 +184,14 @@ CHECK_SIZEOF(RpMTEffect, 0x30);
 /* A dictionary of multi-texture effects */
 typedef struct RpMTEffectDict {
     /* 0x00 */ RwLinkList effectList;
-    /* 0x08 */ RwLLLink dictLink; /* in the list of all dictionaries */
+    /* 0x08 */ RwLLLink dictListLink; /* in the list of all dictionaries */
 } RpMTEffectDict;
 CHECK_SIZEOF(RpMTEffectDict, 0x10);
 
 #define MTEFFECTFROMDICTLINK(link)                                                                 \
-    ((RpMTEffect *)((RwUInt8 *)(link) - offsetof(RpMTEffect, dictLink)))
+    ((const RpMTEffect *)((const RwUInt8 *)(link) - offsetof(RpMTEffect, dictLink)))
 #define MTEFFECTDICTFROMLINK(link)                                                                 \
-    ((RpMTEffectDict *)((RwUInt8 *)(link) - offsetof(RpMTEffectDict, dictLink)))
+    ((const RpMTEffectDict *)((const RwUInt8 *)(link) - offsetof(RpMTEffectDict, dictListLink)))
 
 /* a platform's multi-texture effect callbacks */
 typedef void (*rpMTEffectDestroyCallBack)(RpMTEffect *effect);
@@ -200,16 +200,6 @@ typedef RpMTEffect *(*rpMTEffectStreamReadCallBack)(RwStream *stream, RwPlatform
 typedef const RpMTEffect *(*rpMTEffectStreamWriteCallBack)(const RpMTEffect *effect,
                                                            RwStream *stream);
 typedef RwInt32 (*rpMTEffectStreamGetSizeCallBack)(const RpMTEffect *effect);
-
-/* The multi-texture effect callbacks registered for a platform */
-typedef struct rpMTEffectPlatform {
-    /* 0x00 */ RwPlatformID platformID;
-    /* 0x04 */ rpMTEffectDestroyCallBack destroy; /* NULL frees the effect */
-    /* 0x08 */ rpMTEffectStreamReadCallBack streamRead;
-    /* 0x0C */ rpMTEffectStreamWriteCallBack streamWrite;
-    /* 0x10 */ rpMTEffectStreamGetSizeCallBack streamGetSize;
-} rpMTEffectPlatform;
-CHECK_SIZEOF(rpMTEffectPlatform, 0x14);
 
 /* The multi-texturing globals in the engine */
 typedef struct rpMultiTextureGlobals {
