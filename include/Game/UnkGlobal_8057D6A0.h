@@ -43,10 +43,10 @@ struct UnkLanguage_801DF6A0 {
     /* The text language: TGameDefaultParam's LANGUAGE key and fn_801E0194 set it, and the file
      * names of texts take their suffix by it (name inferred from those uses). */
     /* 0x0 */ UnkLanguage language;
-    /* fn_801D80AC loads the voice archive only when this differs from the value it last recorded
-     * (this word after a successful load; 6 initially, after a failed load and after fn_801D83AC
-     * or fn_801D830C). The SPEECH key of TGameDefaultParam sets it to 0 for JAPANESE and 1 for
-     * ENGLISH (meaning inferred). */
+    /* IsndADX::CreateTask loads the voice archive only when this differs from the value it last
+     * recorded (this word after a successful load; 6 initially, after a failed load and after
+     * fn_801D83AC or fn_801D830C). The SPEECH key of TGameDefaultParam sets it to 0 for JAPANESE
+     * and 1 for ENGLISH (meaning inferred). */
     /* 0x4 */ s32 field_0x4;
 };
 CHECK_SIZEOF(UnkLanguage_801DF6A0, 0x8);

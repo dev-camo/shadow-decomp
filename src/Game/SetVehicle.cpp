@@ -116,7 +116,7 @@ static const char *fn_8011E0A0(UnkParamCursor_800CBC20 *cursor) {
     static const char *s_notAvailable = "Not Available";
 
     if (cursor->m_index == 0) {
-        const char *name = fn_801B4B34(cursor->m_value);
+        const char *name = Vehicle::GetName(cursor->m_value);
 
         if (strcmp(name, "") == 0) {
             return s_notAvailable;

@@ -104,6 +104,9 @@ class Coaster : public Gadget {
     virtual void ResetFromOwner(SetAdapter *owner);
     virtual bool IsFinished();
 
+    /* The first hook of the set-object type. The North American Xbox release names it in its check
+     * (0x1E78D0). */
+    static void Initialize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -219,7 +222,7 @@ Coaster::~Coaster() {
 }
 
 /* Loads the model and selects the matching stage row. With no match the selection is unchanged. */
-extern "C" void fn_80132BC8(void) {
+void Coaster::Initialize() {
     fn_8006B474("COASTER.BIN", 1);
 
     s32 stage = lbl_8057D6A0.field_0xA8.field_0x4;
@@ -740,5 +743,6 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 GadgetTypeInfo lbl_805289AC = {
-    "Coaster", fn_80132BC8, fn_80132BBC, Coaster::Create, 0, 0, 0xC88, 1, 0, 10, s_paramInfo,
+    "Coaster", Coaster::Initialize, fn_80132BBC, Coaster::Create, 0, 0, 0xC88, 1, 0,
+    10,        s_paramInfo,
 };

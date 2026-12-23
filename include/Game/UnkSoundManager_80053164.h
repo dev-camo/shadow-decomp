@@ -129,7 +129,7 @@ void fn_801D5E98(UnkSoundManager_80053164 *manager, s8 arg1, s8 arg2, u8 arg3, s
  * fn_801D4C38 fn_801D7544, fn_801D50D4 fn_801D756C, fn_801D50F4 fn_801D75B0, fn_801D515C
  * fn_801D77AC, fn_801D517C fn_801D7830, fn_801D51CC fn_801D7ED8 (returning its result),
  * fn_801D51EC fn_801D7BE0, fn_801D520C fn_801D7CB8, fn_801D522C fn_801D7EAC, fn_801D654C
- * fn_801D7FF0 and fn_801D656C fn_801D80AC. */
+ * fn_801D7FF0 and fn_801D656C IsndADX::CreateTask. */
 void fn_801D4C18(UnkSoundManager_80053164 *manager);
 void fn_801D4C38(UnkSoundManager_80053164 *manager, int volume);
 void fn_801D50D4(UnkSoundManager_80053164 *manager);

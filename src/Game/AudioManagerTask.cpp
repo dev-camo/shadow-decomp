@@ -124,7 +124,7 @@ void fn_801D658C(UnkSoundManager_80053164 *manager) {
 }
 
 void fn_801D656C(UnkSoundManager_80053164 *) {
-    fn_801D80AC();
+    IsndADX::CreateTask();
 }
 
 void fn_801D654C(UnkSoundManager_80053164 *) {
