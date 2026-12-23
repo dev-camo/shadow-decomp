@@ -42,7 +42,7 @@ void fn_8027B338(const boost::weak_ptr<CharInfo> &owner,
                  float scale, float range);
 /* The same with an acceleration of (0, 0, 0) and a range of 600 units; afterwards it passes the
  * container (null when the allocation failed) and 0x254 to ThrowObject::StartEffect.
- * VacuumContainer::Container's fn_80238184 calls it with the character info that pulls the
+ * VacuumContainer::Container's Shoot calls it with the character info that pulls the
  * container in, the model, the container's parameters, the object's position and angles, its
  * argument, an id and two floats. */
 void fn_8027B3E8(const boost::weak_ptr<CharInfo> &owner,

@@ -46,11 +46,12 @@ class VacuumObject {
      * to fn_80238654 and, when the object's effect has not expired, passes the effect and the
      * position (fn_802382B0) to fn_80425E4C. */
     virtual void Update(float dt);
-    /* VacuumObject's two following implementations are empty. VacuumContainer::Container's
-     * override of the first passes its argument on as a pointer to a vector (see fn_8027B3E8), so
-     * the parameter type is inferred from that; SetItem::VacuumItemBox's override of the second
-     * uses no argument, so its arguments are unknown. */
-    virtual void fn_80238184(const Vector3 *target);
+    /* VacuumObject's two following implementations are empty. In the North American Xbox release
+     * the first one (0x669F0) says that Shoot has to be implemented. VacuumContainer::Container's
+     * override of it passes its argument on as a pointer to a vector (see fn_8027B3E8), so the
+     * parameter type is inferred from that; SetItem::VacuumItemBox's override of the second uses no
+     * argument, so its arguments are unknown. */
+    virtual void Shoot(const Vector3 *target);
     virtual void fn_80238180();
     /* Returns fn_80238600 of the object at 0x4: true while the weak pointer at the object's 0x4
      * has not expired, otherwise whether the weak_ptr<CharInfo> at its 0xC has not expired. The
@@ -140,7 +141,7 @@ extern const float lbl_805F72B0;
  * uses it as the spin rate of its model (m_spin advances by dt times it times a factor in [0, 1];
  * use inferred) and passes it to fn_8027B3E8. It is a const float set by a static initialiser, the
  * same kind of object as s_scale and s_yaw in the container's file. The const also shows in the
- * code: Container's fn_80238184 loads it ahead of the store of its stack argument, which this
+ * code: Container's Shoot loads it ahead of the store of its stack argument, which this
  * compiler does for a const object only. */
 extern const float lbl_805EFEE8;
 

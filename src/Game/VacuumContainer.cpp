@@ -66,7 +66,7 @@ void Container::Update(float dt) {
     }
 }
 
-void Container::fn_80238184(const Vector3 *target) {
+void Container::Shoot(const Vector3 *target) {
     fn_802380B8()->Set(1);
 
     Matrix34 matrix;

@@ -192,7 +192,7 @@ void VacuumObject::Update(float dt) {
     }
 }
 
-void VacuumObject::fn_80238184(const Vector3 *target) {}
+void VacuumObject::Shoot(const Vector3 *target) {}
 
 void VacuumObject::fn_80238180() {}
 

@@ -26,7 +26,7 @@ class WeaponVacuumBase : public WeaponBase {
     virtual void fn_80239CAC();
     virtual void fn_80239C9C(int arg);
     virtual void fn_80239C8C(int arg);
-    /* When the object at field_0x40 is live, passes it (fn_80238184) the point s_pullDistance
+    /* When the object at field_0x40 is live, passes it (Shoot) the point s_pullDistance
      * ahead of the model's matrix plus position (behaviour from its body). The overrides pass
      * position on unchanged, so the parameter is inferred from this body alone. */
     virtual void fn_80239A34(const Vector3 *position);
