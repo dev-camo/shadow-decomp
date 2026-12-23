@@ -1131,12 +1131,6 @@ EffectImpl::EffectImpl(const boost::shared_ptr<PlayerBase> &player)
     : m_player(player), m_belt(0), m_jet1(0), m_jet0(0), m_grind(0), m_awake(0), m_super(0),
       m_electricCount(0), m_electric(0), m_slow(0), m_footmark(0), m_range(0), m_barrier(0) {}
 
-/* Matching workaround: auto_inline around this destructor. The original keeps checked_delete<T>
- * out of line and emits this destructor at its definition; with the stock GC/2.7 compiler and
- * -inline noauto that needs auto_inline here. A tooling constraint, not a claim about the original
- * source; revisit if a destructor called from checked_delete turns out to be inlined in the
- * original. */
-#pragma auto_inline on
 EffectImpl::~EffectImpl() {
     if (m_jet1 != 0) {
         m_jet1->Finish();
@@ -1154,7 +1148,6 @@ EffectImpl::~EffectImpl() {
         m_slow->End();
     }
 }
-#pragma auto_inline reset
 
 void EffectImpl::fn_800A37CC(Effect *effect) {
     new Footmark(effect, m_player, &m_footmark);

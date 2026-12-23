@@ -871,7 +871,7 @@ config.libs = [
             # the function.
             Object(NonMatching, "Game/fn_80297AB0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80297FF4.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/TMemoryCardCtrl.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/TMemoryCardCtrl.cpp", cflags=cflags_game_cpp),
             # Inferred boundary. The three save-data helpers use no task statics. In all regions
             # the key starts an eight-byte aligned .sdata2 block after the five padding bytes
             # following the task's "%s" string.
@@ -1181,9 +1181,9 @@ config.libs = [
             Object(Matching, "Game/CameraModeFixEye2.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeFree.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeFixLook.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/CameraModeFixLook2.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/CameraModeFixLook2.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeFixLookChar.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/CameraModeGeneral.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/CameraModeGeneral.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeLookFront.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeSetCamEdit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeSetEditor.cpp", cflags=cflags_game_cpp),
@@ -1298,7 +1298,7 @@ config.libs = [
             Object(Matching, "Game/AdjustCosRot.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/PJSCameraFactory.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801D3838.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/ActStageController.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/ActStageController.cpp", cflags=cflags_game_cpp),
             # The 53 functions of the split have identical bodies; 14 of them are placed
             # differently. The original has the list's clear, end, __tail and begin copies between
             # the task constructor and fn_801D4110 (USA 0x801D4048-0x801D4110); here clear follows
@@ -1391,10 +1391,11 @@ config.libs = [
             # 57 of 58 functions match in USA, Japan and PAL. In fn_801D5678 the first search keeps
             # priority in r3 instead of r4. Seven words differ in register choice, including the
             # count comparison. A link with this object differs only at those seven words. The link
-            # discards the object's five weak bit flag functions and the accessors and statics of
-            # the sound manager and UnkObject_800BB74C. The raw object lacks trailing zeros in
-            # .rodata (3 bytes), .data (4), .sdata (4) and .sdata2 (1). Its .sdata2 is writable.
-            Object(NonMatching, "Game/AudioManagerTask.cpp", cflags=cflags_game_noauto),
+            # discards the object's five weak bit flag functions and the accessors, the creating
+            # function and the statics of the sound manager and UnkObject_800BB74C. The raw object
+            # lacks trailing zeros in .rodata (3 bytes), .data (4), .sdata (4) and .sdata2 (1). Its
+            # .sdata2 is writable.
+            Object(NonMatching, "Game/AudioManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801DDDD4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DeltaMorphAnimManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PickupCharInfo.cpp", cflags=cflags_game_cpp),
@@ -1411,8 +1412,8 @@ config.libs = [
             # original the three weak vtables in .data are zero-filled (no relocations), and .rodata
             # and .data end with padding. With relocated fields masked, the retained bytes of
             # .rodata, .data, .sdata and .sdata2 are the original's.
-            Object(NonMatching, "Game/fn_801DED34.cpp", cflags=cflags_game_noauto),
-            Object(Matching, "Game/TObjBGM.cpp", cflags=cflags_game_noauto),
+            Object(NonMatching, "Game/fn_801DED34.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TObjBGM.cpp", cflags=cflags_game_cpp),
             # Game/fn_801D844C.cpp, Game/fn_801D88EC.cpp and Game/fn_801D9964.cpp are three files,
             # as their .sdata2 pools show (USA addresses): "" at 0x805F5E00 is followed by 7 zero
             # bytes before the 4-byte constant at 0x805F5E08 (one file would place it at
@@ -1608,7 +1609,7 @@ config.libs = [
             Object(Matching, "Game/VehicleArrow.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlastBreak.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BlockChange.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BASwitch.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/BASwitch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GrindGadget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802285A0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectLocusUSA.cpp", cflags=cflags_game_cpp),
@@ -1712,10 +1713,10 @@ config.libs = [
             Object(Matching, "Game/TimerCountMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TimerGoalMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TimerMission.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BirdModelBase.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/BirdModelBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkModel_8022F058.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirBoltModel.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BirdBase.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/BirdBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirBolt.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequenceBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageSequenceManager.cpp", cflags=cflags_game_cpp),
@@ -2114,7 +2115,7 @@ config.libs = [
             Object(Matching, "Game/fn_800CBB10.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800A25E0-0x800A72E4
             # (174 functions) with its .rodata, .data, .bss, .sdata, .sbss, .sdata2 and .sbss2.
-            Object(Matching, "Game/PlayerEffect.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/PlayerEffect.cpp", cflags=cflags_game_cpp),
             # Player::Executer, Player::WaitTalkingCommand and their template copies
             # span 0x800A72E4-0x800A82C8 in USA (GUPE8P).
             Object(Matching, "Game/PlayerExecuter.cpp", cflags=cflags_game_cpp),
@@ -2187,7 +2188,7 @@ config.libs = [
             # bytes and has a writable flag.
             Object(NonMatching, "Game/DiablonPartsCameraControl.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_8031E960.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BKTank.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/BKTank.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BKTankColi.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BKTankController.cpp", cflags=cflags_game_cpp),
             # Portable builds cap the random indices and initialize each object's alpha.
@@ -2540,7 +2541,7 @@ config.libs = [
             # regions; the original's .rodata and .sdata2 end in 1 and 4 alignment padding bytes
             # that the candidate lacks, the candidate's .data is 0x6C bytes larger (the discarded
             # vtable) and its .sdata2 is writable.
-            Object(NonMatching, "Game/AudioGCN.cpp", cflags=cflags_game_noauto),
+            Object(NonMatching, "Game/AudioGCN.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/StageManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkManager_80079808.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/BossCharaColli.cpp", cflags=cflags_game_cpp),
@@ -2548,7 +2549,7 @@ config.libs = [
             Object(Matching, "Game/BossCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/Parachute.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80254E90.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/EscapePlane.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/EscapePlane.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EscapePlaneRail.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/BkNinja.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/BkNinjaAI.cpp", cflags=cflags_game_cpp),
@@ -2570,15 +2571,15 @@ config.libs = [
             # and destructor records (.bss and .sbss); Japan and PAL add those of the
             # UnkObject_802BE4C0 singleton their apply step uses. The retained .rodata and .sdata2
             # end before the original's trailing alignment padding (6 bytes and 1 byte).
-            Object(NonMatching, "Game/AdvRealOption.cpp", cflags=cflags_game_noauto),
+            Object(NonMatching, "Game/AdvRealOption.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealStoryLibrary.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/AdvRealTitle.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/AdvRealTitle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkObject_802BE4C0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NowLoading.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/AdvRealBattleMode.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/AdvRealBattleMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkObject_802BF214.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/AdvRealSelectMode.cpp", cflags=cflags_game_noauto),
-            Object(Matching, "Game/ElecCircuitExit.cpp", cflags=cflags_game_noauto),
+            Object(NonMatching, "Game/AdvRealSelectMode.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ElecCircuitExit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802C8308.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TestNakazawa.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/BossForceClear.cpp", cflags=cflags_game_cpp),

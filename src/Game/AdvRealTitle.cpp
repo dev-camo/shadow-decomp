@@ -114,10 +114,6 @@ Phase::phaseImpl::phaseImpl() : m_state(0), m_loaded(false), field_0x30(NULL), f
     Singleton<UnkManager_80044254, CreateStatic<UnkManager_80044254> >::Instance()->SetAlpha(1.0f);
 }
 
-/* Matching workaround: #pragma auto_inline on/reset around phaseImpl::~phaseImpl() keeps
- * boost::checked_delete<phaseImpl> out of line under -inline noauto (USA (GUPE8P) 0x802BCC10,
- * which calls this destructor) as in Game/AdvRealOption.cpp. Revisit with that file. */
-#pragma auto_inline on
 Phase::phaseImpl::~phaseImpl() {
     if (field_0x30 != NULL) {
         delete field_0x30;
@@ -128,7 +124,6 @@ Phase::phaseImpl::~phaseImpl() {
             ->fn_802C839C(0);
     }
 }
-#pragma auto_inline reset
 
 /* Runs the step of the state, then updates the scenes and the effect; returns true. State 0
  * returns before the update. Unchecked contract: m_effect must exist. When the project fails to
