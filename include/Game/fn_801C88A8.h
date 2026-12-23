@@ -117,6 +117,15 @@ class UnkCameraSources_801C9200 {
      * the compiler places that load after them. */
     void SetData(const UnkSetCameraData_801C7D58 *data, int index);
 
+    /* The entry of the set-data source.
+     * Matching workaround: the accessor and its name are inferred; no release has a copy. The stage
+     * camera manager's UpdateSlot keeps the entry in r30 (USA (GUPE8P) 0x801CACC4), and with a
+     * direct read of m_data the compiler keeps it in r29. Revisit if a copy is found or a direct
+     * read gives r30. */
+    const UnkSetCameraData_801C7D58 *GetData() const {
+        return m_data;
+    }
+
     /* 0x00 */ int m_state;
     /* 0x04 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> m_defaultMode;
     /* 0x0C */ int field_0xC;

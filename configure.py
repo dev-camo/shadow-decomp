@@ -1125,30 +1125,7 @@ config.libs = [
             Object(Matching, "Game/SetCameraDataManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkCameraShape_801C886C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801C88A8.cpp", cflags=cflags_game_cpp),
-            # NonMatching: with the 101 functions linked at their original addresses, and the extra
-            # copies described below set aside with the data only they use, 37 of the 3070 .text
-            # words differ in each region (26 in the instruction, 11 only in a relocated field), and
-            # 3 of the 10 .sdata2 words. The 26 are register colouring (BuildTriggers 17, SetState
-            # 6, UpdateSlot 3). The 11 are loads of 2.0, 0.0001 and 0.0 whose offsets differ: the
-            # compiled literal pool places 0.0 after 2.0 and 0.0001, the original before them. As
-            # emitted (the same in all three regions), the object also defines 69 functions outside
-            # that set (.text 0x4084 vs 0x2FF8). These are 66 weak copies, among them the accessors
-            # of five singletons, and three local ones: a shared_ptr<CharInfo> constructor from a
-            # weak_ptr and two copy helpers of <vector>. The 101 functions call 33 of those copies,
-            # which the original resolves outside the file. Data that only these copies use comes on
-            # top (the original's sizes in brackets): .rodata 0xDE (0x50; strings of the boost and
-            # exception classes and of <vector>), .data 0x60 (0x20; three vtables and a base-class
-            # list), .sdata 0x2C (0x18; three RTTI records), .bss 0xA0 (none) and .sbss 0x20 (0x8).
-            # The singletons contribute their statics and registration records. The one-byte object
-            # copied by list::insert is at .sbss+0x8 here and at 0 in the original. .sdata2 is 0x24
-            # and writable here, 0x28 and read-only in the original. The original's .rodata, .data,
-            # .sdata and .sdata2 end in 2, 4, 4 and 4 bytes of padding. The other data the 101
-            # functions use have the original's bytes and relocations at the original's offsets,
-            # apart from the three reordered literals and "Memory allocation failure" (0x84 here,
-            # after the extra strings; 0x34 in the original); as emitted, the two words that address
-            # that string and the one that addresses the .sbss object point at the moved offsets.
-            # Normal links use the original object.
-            Object(NonMatching, "Game/StageCameraManager.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/StageCameraManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801CF520.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraTask.cpp", cflags=cflags_game_cpp),
