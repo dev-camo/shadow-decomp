@@ -4,7 +4,6 @@
 #include "Game/CSD/csdm.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
-#include "Game/GiCsdHelpers.h"
 #include "Game/NowLoading.h"
 #include "Game/TGameInfomation.h"
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -157,11 +156,11 @@ int StageRouteDisplay::UnkSlot1() {
         if (m_elapsedTime > 2.0f) {
             scene.Get()->fn_803666B4("cursor").Get()->SetHidden(0);
         }
-        if (IsScenePaused(scene.operator->())) {
+        if (scene->IsPaused()) {
             scene = m_project->GetScene("IconsBG");
-            if (IsScenePaused(scene.operator->())) {
+            if (scene->IsPaused()) {
                 scene = m_project->GetScene("Arrows");
-                if (IsScenePaused(scene.operator->())) {
+                if (scene->IsPaused()) {
                     fn_80173878(1.0f, 0, 1);
                     m_state = 2;
                 }

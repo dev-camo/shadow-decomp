@@ -4,7 +4,6 @@
 #include "Game/GiGameOver.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
-#include "Game/GiCsdHelpers.h"
 #include "Game/TGameInfomation.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/Render.h"
@@ -125,7 +124,7 @@ void GiGameOver::Update(float dt) {
     RCPtr<CScene> scene = m_project->GetScene("GameOver");
     switch (m_state) {
     case 0:
-        if (IsScenePaused(scene.operator->())) {
+        if (scene->IsPaused()) {
             scene.Get()->SetMotion("ContinueOpen");
             scene.Get()->SetFrame(scene.Get()->GetMotionStart("ContinueOpen"));
             scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
@@ -134,7 +133,7 @@ void GiGameOver::Update(float dt) {
         }
         break;
     case 1:
-        if (IsScenePaused(scene.operator->())) {
+        if (scene->IsPaused()) {
             scene.Get()->SetMotion("Select");
             scene.Get()->SetFrame(scene.Get()->GetMotionStart("Select"));
             scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
@@ -176,7 +175,7 @@ void GiGameOver::Update(float dt) {
         }
         break;
     case 4:
-        if (IsScenePaused(scene.operator->())) {
+        if (scene->IsPaused()) {
             Finish();
         }
         break;

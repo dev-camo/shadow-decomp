@@ -3,7 +3,6 @@
 #include "Game/StageActionShowAction.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
-#include "Game/GiCsdHelpers.h"
 #include "Game/TGameInfomation.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkCharacterId.h"
@@ -169,7 +168,7 @@ void ShowAction::fn_8017458C() {
                 scene.Get()->Resume();
             }
             m_sceneStarted = true;
-        } else if (IsScenePaused(scene.operator->())) {
+        } else if (scene->IsPaused()) {
             m_state = 4;
         }
         break;

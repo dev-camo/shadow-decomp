@@ -10,7 +10,6 @@
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
 #include "Game/EggLastMechTask.h"
-#include "Game/GiCsdHelpers.h"
 #include "Game/Render.h"
 #include "Game/TCsdSystem.h"
 #include "boost/bind.hpp"
@@ -191,7 +190,7 @@ void EggLastMechSlotDisp2D::Impl::fn_8032DBC4(float step) {
     case 0:
         break;
     case 1:
-        if (IsScenePaused(m_displaySml.operator->())) {
+        if (m_displaySml->IsPaused()) {
             field_0x24 = 2.0f;
             m_state = 2;
         }
@@ -199,7 +198,7 @@ void EggLastMechSlotDisp2D::Impl::fn_8032DBC4(float step) {
     case 2:
         break;
     case 3:
-        if (IsScenePaused(m_displaySml.operator->())) {
+        if (m_displaySml->IsPaused()) {
             m_displaySml->SetFrame(0.0f);
             m_state = 0;
         }

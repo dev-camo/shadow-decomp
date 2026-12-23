@@ -149,7 +149,7 @@ void Result2PAction::fn_8017458C() {
         }
         break;
     case 1:
-        if (m_project->GetScene("TimeUp").Get()->m_paused) {
+        if (m_project->GetScene("TimeUp").Get()->IsPaused()) {
             if (m_result == 0) {
                 m_state = 2;
             } else {
@@ -179,7 +179,7 @@ void Result2PAction::fn_8017458C() {
         }
         break;
     case 3:
-        if (m_project->GetScene("Result").Get()->m_paused) {
+        if (m_project->GetScene("Result").Get()->IsPaused()) {
             static const RwRGBA kBlack = {0, 0, 0, 0};
             fn_80204874(&kBlack);
             fn_80173878(1.0f, 0, 1);

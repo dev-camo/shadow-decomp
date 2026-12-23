@@ -6,7 +6,6 @@
 #include "Game/TGiCommandWindow.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
-#include "Game/GiCsdHelpers.h"
 #include "Game/TGameInfomation.h"
 #include "Game/TGiNumberDisplay.h"
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -225,21 +224,18 @@ void TGiCommandWindowImpl::OnDraw(RednerDrawArgs &args) {
 
         if (lbl_8057D6A0.field_0xA8.field_0xA) {
             scene = m_projects[1]->GetScene("Weapon");
-            if (scene.Get() != 0 && IsScenePaused(scene.operator->()) &&
-                scene.Get()->GetSpeed() > 0.0f) {
+            if (scene.Get() != 0 && scene->IsPaused() && scene.Get()->GetSpeed() > 0.0f) {
                 sprintf(text, "%03d", fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x1C);
                 m_numbers[0]->fn_800BC7BC(text, 1, 120.0f, 397.0f);
             }
             scene = m_projects[0]->GetScene("Weapon");
-            if (scene.Get() != 0 && IsScenePaused(scene.operator->()) &&
-                scene.Get()->GetSpeed() > 0.0f) {
+            if (scene.Get() != 0 && scene->IsPaused() && scene.Get()->GetSpeed() > 0.0f) {
                 sprintf(text, "%03d", fn_80178B5C(UnkManager_80079808::Instance(), 1)->field_0x1C);
                 m_numbers[1]->fn_800BC7BC(text, 1, 520.0f, 397.0f);
             }
         } else {
             scene = m_projects[0]->GetScene("Weapon");
-            if (scene.Get() != 0 && IsScenePaused(scene.operator->()) &&
-                scene.Get()->GetSpeed() > 0.0f) {
+            if (scene.Get() != 0 && scene->IsPaused() && scene.Get()->GetSpeed() > 0.0f) {
                 sprintf(text, "%03d", fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x1C);
                 m_numbers[0]->fn_800BC7BC(text, 1, 520.0f, 397.0f);
             }
@@ -352,14 +348,14 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *en
     PlayerWindow next;
 
     scene = project->GetScene("Window");
-    if (scene.Get() == 0 || !IsScenePaused(scene.operator->())) {
+    if (scene.Get() == 0 || !scene->IsPaused()) {
         window->field_0x14 = 0.0f;
         return;
     }
 
     next.patterns[0] = GetWeaponPatterns(entry);
     scene = project->GetScene("Weapon");
-    if (scene.Get() != 0 && IsScenePaused(scene.operator->()) &&
+    if (scene.Get() != 0 && scene->IsPaused() &&
         next.patterns[0].icon != window->patterns[0].icon) {
         if (window->patterns[0].icon == ICON_NONE) {
             scene.Get()->SetSpeed(1.0f);
@@ -379,7 +375,7 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *en
     next.patterns[1] = GetVehiclePatterns(entry);
     scene = project->GetScene("Car_BCom");
     bool showMeter = false;
-    if (scene.Get() != 0 && IsScenePaused(scene.operator->())) {
+    if (scene.Get() != 0 && scene->IsPaused()) {
         if (next.patterns[1].icon != window->patterns[1].icon ||
             next.patterns[1].button != window->patterns[1].button) {
             if (next.patterns[1].icon != ICON_NONE && window->patterns[1].icon == ICON_NONE) {
