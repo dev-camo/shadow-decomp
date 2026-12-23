@@ -108,16 +108,16 @@ void TBlockManage::fn_8003AAB0(int block, int request) {
     field_0x2E8[block] = request;
 }
 
-bool TBlockManage::fn_8003AA30(int block, int mode) {
-    switch (mode) {
-    case 0:
+bool TBlockManage::fn_8003AA30(s32 block, InsideQuery query) {
+    switch (query) {
+    case INSIDE_ANY_ROW:
         for (int row = 0; row < 2; row++) {
             if (field_0x48[row][block] != 0) {
                 return true;
             }
         }
         break;
-    case 1:
+    case INSIDE_CURRENT_ROW:
         if (field_0x48[m_current][block] != 0) {
             return true;
         }
@@ -172,25 +172,14 @@ void TBlockManage::fn_8003A8AC() {
 
 /* Requests the parts of the blocks the position is inside in either row and frees the loaded
  * parts of the others; field_0x828 lists the loaded blocks (ended by -1), field_0x978 says a
- * current block is still loading and field_0x979 that all current blocks are loaded. Not
- * matching (row loop only, 4 instructions): the original sets the found flag in r0 on each exit
- * of the row loop (1 on a hit, 0 after both rows) and then tests it, as an expanded inline call
- * returning a bool would; this source clears `needed` before the loop instead. No second copy
- * of such a helper exists in any region, so none is assumed. */
+ * current block is still loading and field_0x979 that all current blocks are loaded. */
 void TBlockManage::fn_8003A6B4() {
     s16 i;
     bool any = false;
     int count = 0;
     field_0x978 = 0;
     for (i = 0; i < BLOCK_MAX; i++) {
-        bool needed = false;
-        for (int row = 0; row < 2; row++) {
-            if (field_0x48[row][i] != 0) {
-                needed = true;
-                break;
-            }
-        }
-        if (needed) {
+        if (fn_8003AA30(i, INSIDE_ANY_ROW)) {
             if (field_0x588[i] == NULL) {
                 field_0x588[i] = UnkManager_8003A840::Instance()->CreatePart(m_data, i);
             } else if (field_0x588[i]->m_state == 5) {
@@ -200,7 +189,7 @@ void TBlockManage::fn_8003A6B4() {
             UnkManager_8003A840::Instance()->FreePart(field_0x588[i]);
             field_0x588[i] = NULL;
         }
-        if (field_0x48[m_current][i] != 0) {
+        if (fn_8003AA30(i, INSIDE_CURRENT_ROW)) {
             any = true;
             if (field_0x588[i] != NULL && field_0x588[i]->m_state != 5) {
                 field_0x978 = 1;
@@ -213,7 +202,8 @@ void TBlockManage::fn_8003A6B4() {
     }
 }
 
-bool TBlockManage::fn_8003A550(const Vector3 *min, const Vector3 *max, const Vector3 *position) {
+bool TBlockManage::fn_8003A550(const Vector3 *min, const Vector3 *max,
+                               const Vector3 *position) const {
     if (position == NULL) {
         const Vector3 &camera = UnkManager_80009548::Instance()->GetStart(0);
         if (camera.x < min->x) {
@@ -267,7 +257,7 @@ void TBlockManage::fn_8003A52C() {
 }
 
 bool TBlockManage::fn_8003A4FC(int block) {
-    UnkBlockPart_8003A540 *part = field_0x588[block];
+    UnkBlockPart_8003A540 *part = fn_8003A540(block);
     if (part != NULL && part->m_state == 5) {
         return true;
     }
@@ -275,7 +265,7 @@ bool TBlockManage::fn_8003A4FC(int block) {
 }
 
 bool TBlockManage::fn_8003A4C0(int block) {
-    UnkBlockPart_8003A540 *part = field_0x588[block];
+    UnkBlockPart_8003A540 *part = fn_8003A540(block);
     if (part != NULL) {
         switch (part->m_state) {
         case 1:
@@ -290,16 +280,14 @@ bool TBlockManage::fn_8003A4C0(int block) {
 
 /* Allocates (fn_80049B90) the list of the distinct blocks whose bounds contain the position and
  * returns how many there are; with none, *blocks is NULL and it returns 0. The caller frees the
- * list (fn_80049B34). Not matching: the same instructions, but the non-volatile registers of
- * count, records, data, i and block are numbered differently and the prologue loads m_data
- * before the memset arguments instead of after them. */
-s32 TBlockManage::fn_8003A380(s16 **blocks, const Vector3 *position) {
+ * list (fn_80049B34). */
+s32 TBlockManage::fn_8003A380(s16 **blocks, const Vector3 *position) const {
+    s16 i;
     UnkBlockRecord_8003AB68 *records = m_data->m_records;
     s16 count = 0;
     u8 inside[BLOCK_MAX];
     memset(inside, 0, sizeof(inside));
-    UnkBlockFile_8003AB68 *data = m_data;
-    for (s16 i = 0; i < data->m_count; i++) {
+    for (i = 0; i < m_data->m_count; i++) {
         UnkBlockRecord_8003AB68 &record = records[i];
         int block = record.m_block;
         if (fn_8003A550(&record.m_min, &record.m_max, position) && !inside[block]) {
@@ -314,9 +302,9 @@ s32 TBlockManage::fn_8003A380(s16 **blocks, const Vector3 *position) {
         return 0;
     }
     s16 n = 0;
-    for (s16 i = 0; i < BLOCK_MAX; i++) {
-        if (inside[i]) {
-            (*blocks)[n++] = i;
+    for (s16 block = 0; block < BLOCK_MAX; block++) {
+        if (inside[block]) {
+            (*blocks)[n++] = block;
             if (n == count) {
                 return count;
             }

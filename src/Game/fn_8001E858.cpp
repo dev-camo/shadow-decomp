@@ -141,7 +141,7 @@ CollisionResultList *UnkWorld_80020D40::fn_80021CA4(const UnkSphere_80021C04 *sp
         TBlockManage *block = static_cast<TBlockManage *>(fn_80045A98(handle));
         if (block != 0) {
             for (int i = 0; i < 0xA8; i++) {
-                if (block->fn_8003AA30(i, 0)) {
+                if (block->fn_8003AA30(i, TBlockManage::INSIDE_ANY_ROW)) {
                     UnkBlockPart_8003A540 *part = block->fn_8003A540(i);
                     if (part != 0 && part->world != 0) {
                         hits = fn_800215C0(part->world, sphere, predicate, context, hits,
@@ -173,7 +173,7 @@ CollisionResultList *UnkWorld_80020D40::fn_80021934(const UnkSphere_80021C04 *sp
         TBlockManage *block = static_cast<TBlockManage *>(fn_80045A98(handle));
         if (block != 0) {
             for (int i = 0; i < 0xA8; i++) {
-                if (block->fn_8003AA30(i, 0)) {
+                if (block->fn_8003AA30(i, TBlockManage::INSIDE_ANY_ROW)) {
                     UnkBlockPart_8003A540 *part = block->fn_8003A540(i);
                     if (part != 0 && part->world != 0) {
                         hits = fn_80021480(part->world, sphere, motion, previous, predicate,

@@ -47,6 +47,15 @@ class TBlockManage : public Task, public HandleUser {
     /* The number of blocks a table can have: fn_8003AB68 limits m_count to it. */
     enum { BLOCK_MAX = 0xA8 };
 
+    /* What fn_8003AA30 asks about a block (names inferred). An enumeration: the PS2 release
+     * (SLUS-21261) reads the argument as one byte (0x45E070). */
+    enum InsideQuery {
+        /* Whether either of the two rows of field_0x48 marks the block as inside. */
+        INSIDE_ANY_ROW,
+        /* Whether the current row does. */
+        INSIDE_CURRENT_ROW
+    };
+
     /* The list that fn_8003A154 builds for a position (class name from the type names in this
      * unit's boost::checked_deleter and sp_counted_base_impl data): the indices of the blocks
      * whose bounds contain the position. fn_8003A154 allocates 0x34 bytes for it; the member
@@ -74,9 +83,10 @@ class TBlockManage : public Task, public HandleUser {
     /* Requests a block for the next fn_8003A8AC: 1 counts it as inside, 2 as outside, anything
      * else leaves it to the box test. BlockChange passes its "BLOCK" values. */
     void fn_8003AAB0(int block, int request);
-    /* Mode 0: whether the block is inside in either of the two field_0x48 rows; mode 1: in the
-     * current row; other modes return false. */
-    bool fn_8003AA30(int block, int mode);
+    /* Answers query for block; false for a value that is not an InsideQuery. block is s32, unlike
+     * the int of the functions around it: for an int fn_8003A6B4, which expands this function,
+     * would convert the index once more than the original does. */
+    bool fn_8003AA30(s32 block, InsideQuery query);
     /* Rebuilds the inside flags from the requests and the box test against m_position; when they
      * differ from the current row (or field_0x38 is set) writes them to the other row and makes
      * it current. Clears the requests. Does nothing without a table. */
@@ -87,7 +97,7 @@ class TBlockManage : public Task, public HandleUser {
     void fn_8003A6B4();
     /* Whether position, or the camera (the start point of unit 0's view) when position is null, is
      * inside the box from min (included) to max (excluded). */
-    bool fn_8003A550(const Vector3 *min, const Vector3 *max, const Vector3 *position);
+    bool fn_8003A550(const Vector3 *min, const Vector3 *max, const Vector3 *position) const;
     UnkBlockPart_8003A540 *fn_8003A540(int block);
     /* Sets the position that fn_8003A8AC tests; null makes it use the camera's. */
     void fn_8003ACA8(const Vector3 *position);
@@ -99,8 +109,10 @@ class TBlockManage : public Task, public HandleUser {
     bool fn_8003A4C0(int block);
     /* Stores in *blocks a new array (fn_80049B90) of the indices of the blocks whose boxes contain
      * position, in increasing order, and returns their number; stores null and returns 0 when
-     * there are none. Requires a table. */
-    s32 fn_8003A380(s16 **blocks, const Vector3 *position);
+     * there are none. Requires a table. Const, and with it fn_8003A550: the original reads m_data
+     * once in front of the loop that calls fn_8003A550 (USA (GUPE8P) 0x8003A3B8), which the
+     * compiler does only when it reads the member through a pointer to const. */
+    s32 fn_8003A380(s16 **blocks, const Vector3 *position) const;
 
     static const char *s_name;
 
