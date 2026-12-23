@@ -21,9 +21,9 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
      * effects and registers the task as "EventManager". */
     TPjsEventActionManager(Task *parent, int eventId);
     static const char *s_name;
-    /* Steps the event: the skip check, scene loading and switching, the song and the end. */
-    void Update();
     virtual ~TPjsEventActionManager();
+    /* Steps the event: the skip check, scene loading and switching, the song and the end. The body
+     * does not use dt. */
     virtual void Update(float dt);
 
     /* Stores the player, 0 or 1, that the event presents. Matching workaround: an inferred inline

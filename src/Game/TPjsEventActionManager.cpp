@@ -246,7 +246,7 @@ inline bool IsBattleEvent(int eventId) {
 /* Not matching: the original places the song names 0x80 bytes further into the unit's .rodata,
  * so four addresses built from the .rodata base differ (0x2C, 0x3C, 0x4C and 0x60 here against
  * 0xAC, 0xBC, 0xCC and 0xE0), and r4 and r5 are swapped in three places. */
-void TPjsEventActionManager::Update() {
+void TPjsEventActionManager::Update(float) {
     if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR &&
         (UnkObjectSingleton_80051734::Instance()->GetElement(4).field_0x8 & 0x400) == 0x400 &&
         !UnkObject_801723E0::Instance()->field_0x8 && lbl_8057D6A0.field_0xCC.field_0x5) {
