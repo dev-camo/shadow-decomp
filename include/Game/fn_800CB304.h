@@ -6,14 +6,13 @@
 
 /* The files that describe a stage's set objects: the set files (stg%04d/stg%04d_*.dat) and
  * setid.bin. Both are little-endian. The functions below swap their headers and the entries of
- * setid.bin; fn_800CADBC swaps a set file's records and parameter words itself. */
+ * setid.bin; SetDataControl::Load swaps a set file's records and parameter words itself. */
 
 /* The header of a set file (placeholder name). recordCount records (UnkOwnerRecord_800C9D24)
- * follow it directly, then parameterSize bytes of parameter words; fn_800CADBC copies both to the
- * arrays of UnkObject_800CB08C, which hold at most OWNER_COUNT records. fn_800CB368 swaps the
- * header with the format "ccccii". The records are copied as raw bytes, so their layout (including
- * the 32-bit parameters pointer, which the loader replaces) assumes the target's 32-bit
- * pointers. */
+ * follow it directly, then parameterSize bytes of parameter words; SetDataControl::Load copies both
+ * into the object's arrays, which hold at most OWNER_COUNT records. fn_800CB368 swaps the header
+ * with the format "ccccii". The records are copied as raw bytes, so their layout (including the
+ * 32-bit parameters pointer, which the loader replaces) assumes the target's 32-bit pointers. */
 struct UnkSetFileHeader_800CB368 {
     /* g_setFileMagic */
     /* 0x0 */ char magic[4];

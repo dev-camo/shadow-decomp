@@ -1433,7 +1433,7 @@ Game/fn_800C9690.cpp:
 	.sbss       start:0x805EECD0 end:0x805EECE8
 	.sdata2     start:0x805F36C8 end:0x805F36E0
 
-Game/fn_800C9F68.cpp:
+Game/SetDataControl.cpp:
 	.text       start:0x800CA314 end:0x800CB5F0
 	.rodata     start:0x804B6D30 end:0x804B6D40
 	.sbss       start:0x805EECE8 end:0x805EECF0

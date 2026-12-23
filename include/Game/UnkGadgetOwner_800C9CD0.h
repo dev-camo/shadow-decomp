@@ -10,9 +10,9 @@ class CharInfo;
 class SetAdapterState;
 class Task;
 
-/* The owner's record (placeholder name); member names inferred from the accessors. The code at
- * 0x800CB08C in USA (GUPE8P) allocates 0x800 of these 0x2C-byte records and constructs them with
- * 0x800CB1B0. */
+/* The owner's record (placeholder name); member names inferred from the accessors. SetDataControl's
+ * constructor (USA (GUPE8P) 0x800CB08C) allocates 0x800 of these 0x2C-byte records and constructs
+ * them with 0x800CB1B0. */
 struct UnkOwnerRecord_800C9D24 {
     /* Zeroes every member (0x800CB1B0). */
     UnkOwnerRecord_800C9D24();
@@ -44,7 +44,7 @@ struct UnkOwnerRecord_800C9D24 {
 CHECK_SIZEOF(UnkOwnerRecord_800C9D24, 0x2C);
 
 /* The owner object that gadgets are registered with (placeholder name from the function that
- * registers a task with it). The code at 0x800CB08C in USA (GUPE8P) allocates 0x800 of these
+ * registers a task with it). SetDataControl's constructor (0x800CB08C) allocates 0x800 of these
  * 0x20-byte owners, constructed by 0x800CB1F0 and destroyed by 0x800CB03C, and gives each one
  * of its records. */
 class UnkGadgetOwner_800C9CD0 {
@@ -55,10 +55,10 @@ class UnkGadgetOwner_800C9CD0 {
     ~UnkGadgetOwner_800C9CD0();
 
     /* 0x00 */ UnkOwnerRecord_800C9D24 *m_record;
-    /* Links in the per-id lists at 0x1C of the manager's field_0x0 object, indexed by the record's
-     * field_0x22: 0x800CAA3C builds an id's list from the owners whose record has bit 0x1 of its
-     * flags set, and 0x800CA9C8 unlinks an owner (USA). The first owner's m_prev holds the last
-     * one, and m_prev is null while the owner is in no list (names inferred). */
+    /* Links in the per-id lists (SetDataControl::m_lists), indexed by the record's field_0x22:
+     * fn_800CAA3C builds an id's list from the owners whose record has bit 0x1 of its flags set,
+     * and fn_800CA9C8 unlinks an owner. The first owner's m_prev holds the last one, and m_prev is
+     * null while the owner is in no list (names inferred). */
     /* 0x04 */ UnkGadgetOwner_800C9CD0 *m_prev;
     /* 0x08 */ UnkGadgetOwner_800C9CD0 *m_next;
     /* The task registered with fn_800C9CD0 (name inferred). */
@@ -74,8 +74,8 @@ class UnkGadgetOwner_800C9CD0 {
 
   private:
     /* Safeguards: fn_800C9894, fn_800C99EC and fn_800C9BE8 delete m_adapterState, and m_prev and
-     * m_next link the owner into the lists of the manager's field_0x0 object, so a memberwise copy
-     * would share the adapter state and the list position. */
+     * m_next link the owner into SetDataControl::m_lists, so a memberwise copy would share the
+     * adapter state and the list position. */
     UnkGadgetOwner_800C9CD0(const UnkGadgetOwner_800C9CD0 &);
     UnkGadgetOwner_800C9CD0 &operator=(const UnkGadgetOwner_800C9CD0 &);
 };

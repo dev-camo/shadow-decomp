@@ -12,8 +12,8 @@ class UnkOwnerManager_800C9B84;
  * fn_800CB47C to owner-adapter callbacks. The vtable pointer sits at 0x4 after field_0x0. */
 class SetAdapterEventArgs {
   public:
-    /* The id of the owners to visit, or -1 for all of them: fn_800C9F68 tests the word's sign and
-     * compares its low byte with the byte at 0x22 of each owner's record. */
+    /* The id of the owners to visit, or -1 for all of them: SetDataControl::fn_800C9F68 tests the
+     * word's sign and compares its low byte with the byte at 0x22 of each owner's record. */
     /* 0x0 */ s32 field_0x0;
 
     SetAdapterEventArgs() : field_0x0(0) {}
@@ -42,8 +42,8 @@ typedef UnkGadgetOwner_800C9CD0 *(*UnkSetAdapterCallback_800CB47C)(UnkGadgetOwne
                                                                    SetAdapterEventArgs *args);
 
 extern "C" {
-/* Passes manager->field_0x0 (when non-null), callback and args to fn_800C9F68 (behaviour from
- * its body; unchecked non-null manager). */
+/* Passes callback and args to SetDataControl::fn_800C9F68 of manager->field_0x0 when that is not
+ * null (behaviour from its body; unchecked non-null manager). */
 void fn_800CB47C(UnkOwnerManager_800C9B84 *manager, UnkSetAdapterCallback_800CB47C callback,
                  SetAdapterEventArgs *args);
 
