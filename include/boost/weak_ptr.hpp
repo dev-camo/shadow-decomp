@@ -6,116 +6,20 @@
 //
 //  Copyright (c) 2001, 2002, 2003 Peter Dimov
 //
-//  detail/shared_count.hpp
-//
-//  Copyright (c) 2001, 2002, 2003 Peter Dimov and Multi Media Ltd.
-//
 //  Distributed under the Boost Software License, Version 1.0. (See
 //  accompanying file LICENSE_1_0.txt or copy at
 //  http://www.boost.org/LICENSE_1_0.txt)
 //
 //  See http://www.boost.org/libs/smart_ptr/weak_ptr.htm for documentation.
 //
-//  Adapted from Boost 1.32 (the include guard follows this project's naming): boost/weak_ptr.hpp
-//  and the weak_count class of boost/detail/shared_count.hpp (the shared_count constructor from a
-//  weak_count is defined here, after weak_count, instead of in the same file as shared_count).
-//  The configuration is resolved as in boost/shared_ptr.hpp, which has the details.
+//  Adapted from Boost 1.32 (the include guard follows this project's naming). The configuration is
+//  resolved as in boost/shared_ptr.hpp, which has the details.
 //
 
 #include "boost/shared_ptr.hpp"
 #include <utility> // std::swap (this project's MSL headers declare it here, not in <algorithm>)
-#include "layout_check.h"
 
 namespace boost {
-
-namespace detail {
-
-class weak_count {
-  private:
-    /* 0x0 */ sp_counted_base *pi_;
-
-    friend class shared_count;
-
-  public:
-    weak_count()
-        : pi_(0) // nothrow
-    {}
-
-    weak_count(shared_count const &r)
-        : pi_(r.pi_) // nothrow
-    {
-        if (pi_ != 0)
-            pi_->weak_add_ref();
-    }
-
-    weak_count(weak_count const &r)
-        : pi_(r.pi_) // nothrow
-    {
-        if (pi_ != 0)
-            pi_->weak_add_ref();
-    }
-
-    ~weak_count() // nothrow
-    {
-        if (pi_ != 0)
-            pi_->weak_release();
-    }
-
-    weak_count &operator=(shared_count const &r) // nothrow
-    {
-        sp_counted_base *tmp = r.pi_;
-        if (tmp != 0)
-            tmp->weak_add_ref();
-        if (pi_ != 0)
-            pi_->weak_release();
-        pi_ = tmp;
-
-        return *this;
-    }
-
-    weak_count &operator=(weak_count const &r) // nothrow
-    {
-        sp_counted_base *tmp = r.pi_;
-        if (tmp != 0)
-            tmp->weak_add_ref();
-        if (pi_ != 0)
-            pi_->weak_release();
-        pi_ = tmp;
-
-        return *this;
-    }
-
-    void swap(weak_count &r) // nothrow
-    {
-        sp_counted_base *tmp = r.pi_;
-        r.pi_ = pi_;
-        pi_ = tmp;
-    }
-
-    long use_count() const // nothrow
-    {
-        return pi_ != 0 ? pi_->use_count() : 0;
-    }
-
-    friend inline bool operator==(weak_count const &a, weak_count const &b) {
-        return a.pi_ == b.pi_;
-    }
-
-    friend inline bool operator<(weak_count const &a, weak_count const &b) {
-        return std::less<sp_counted_base *>()(a.pi_, b.pi_);
-    }
-};
-CHECK_SIZEOF(boost::detail::weak_count, 0x4);
-
-inline shared_count::shared_count(weak_count const &r) : pi_(r.pi_) {
-    if (pi_ != 0) {
-        pi_->add_ref_lock();
-    } else {
-        boost::throw_exception(boost::bad_weak_ptr());
-    }
-}
-
-} // namespace detail
 
 template <class T> class weak_ptr {
   private:
