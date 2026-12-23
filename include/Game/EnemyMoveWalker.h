@@ -9,10 +9,10 @@
  * false) and adds no members; its own virtual-base link follows EnemyMoveCommon at 0x64. */
 class EnemyMoveWalker : public EnemyMoveCommon, public virtual EnemyReferer {
   public:
-    /* The original is at 0x8018F178. */
-    EnemyMoveWalker();
-    /* Defined in the class: the DOL keeps the EggPawn file's copy (0x8017B570, USA), among that
-     * file's copies for EggPawn's vtable. */
+    /* Defined in the class: the DOL keeps the BkSoldier file's copy (USA (GUPE8P) 0x8018F178). */
+    EnemyMoveWalker() {}
+    /* Defined in the class: the DOL keeps the EggPawn file's copy (0x8017B570), among that file's
+     * copies for EggPawn's vtable. */
     virtual bool fn_8019B450() {
         return false;
     }

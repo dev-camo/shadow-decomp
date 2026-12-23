@@ -120,12 +120,14 @@ CHECK_SIZEOF(EnemyCharaColliModule, 0x18);
  * MotionSequenceModule's virtual functions. The copies of its constructor and destructor
  * (0x8018F3AC, 0x8018EAA4) follow EnemyStatusCommon's (0x8018F294, 0x8018EA30). The destructor
  * is defined in the class: the vtable is in EnemyStatusCommon's file, where fn_800C954C is
- * defined, and the destructor's copy is not. Whether the constructor is defined in the class is
- * not determined. */
+ * defined, and the destructor's copy is not. The constructor is defined in the class too: its
+ * copy is in BkSoldier's file, behind its only caller. */
 class EnemyMotionSequenceModule : public MotionSequenceModule, public EnemyReferer {
   public:
     /* Clears the EnemyReferer pointer and field_0x40 (0x8018F3AC, USA). */
-    EnemyMotionSequenceModule();
+    EnemyMotionSequenceModule() {
+        field_0x40 = false;
+    }
     virtual ~EnemyMotionSequenceModule() {}
     /* Slot 0x0C (0x801A9314, USA). Reads the flags byte at 0x7 of the current entry. With flag 0x2
      * set, returns true when slot 0x54 of the enemy's status interface returns false; otherwise,
@@ -155,8 +157,30 @@ CHECK_SIZEOF(EnemyMotionSequenceModule, 0x44);
  * and five slots; the parameter lists of 0xC0-0xCC are not recovered. */
 class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
   public:
-    /* The original (0x8018F294) constructs and initialises the members. */
-    EnemyStatusCommon();
+    /* Constructs and initialises the members. Defined in the class: the DOL keeps the BkSoldier
+     * file's copy (0x8018F294, USA), and BkChaos.cpp and EggPierrot.cpp compile one too. The linker
+     * leaves the space of the vtables that it drops from the .data of those two files, and two of
+     * them come with this constructor and the movement component's: EnemyStatFunc's (0xB8 bytes)
+     * and EnemyMoveFlyer's or EnemyMoveWalker's (0x38). */
+    EnemyStatusCommon() {
+        field_0x8.m_enemy = m_enemy;
+        m_motionSequence.m_enemy = m_enemy;
+        field_0x6C = 0;
+        field_0x6D = 1;
+        field_0x70 = -1;
+        field_0x74 = 0;
+        field_0x75 = 0;
+        field_0x76 = 0;
+        field_0x77 = 1;
+        field_0x78 = 0.0f;
+        field_0x7C = 0.0f;
+        field_0x88.Reset(false);
+        field_0x8A.Reset(false);
+        field_0x8C.Reset(false);
+        field_0x8E.Reset(false);
+        field_0x90.Reset(false);
+        field_0x94 = 0.0f;
+    }
 
     // Matching workaround: slots 0xB8 and 0xBC are declared before the EnemyStatFunc overrides.
     // MWCC creates a derived class's adjustment thunks in this class's declaration order: this

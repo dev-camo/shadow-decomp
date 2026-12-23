@@ -38,15 +38,6 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* Five bytes of .sdata (0x805E76E8-0x805E76EC, USA) that EnemyStatusCommon's constructor copies
- * into both bytes of each of its five flag pairs (field_0x88-field_0x91). They are zero and no
- * code here writes them; names are placeholders. */
-static bool s_statusFlag0 = false;
-static bool s_statusFlag1 = false;
-static bool s_statusFlag2 = false;
-static bool s_statusFlag3 = false;
-static bool s_statusFlag4 = false;
-
 const char *BkSoldier::s_name = "BkSoldier";
 
 /* The parameter-motion tables passed to fn_8019B4BC by the constructor. */
@@ -152,32 +143,6 @@ Matrix34 fn_8018F870(const UnkRotation3 *rotation, int order) {
     return matrix;
 }
 
-inline EnemyMotionSequenceModule::EnemyMotionSequenceModule() {
-    field_0x40 = false;
-}
-
-inline EnemyStatusCommon::EnemyStatusCommon() {
-    field_0x8.m_enemy = m_enemy;
-    m_motionSequence.m_enemy = m_enemy;
-    field_0x6C = 0;
-    field_0x6D = 1;
-    field_0x70 = -1;
-    field_0x74 = 0;
-    field_0x75 = 0;
-    field_0x76 = 0;
-    field_0x77 = 1;
-    field_0x78 = 0.0f;
-    field_0x7C = 0.0f;
-    field_0x88.m_current = field_0x88.m_previous = s_statusFlag0;
-    field_0x8A.m_current = field_0x8A.m_previous = s_statusFlag1;
-    field_0x8C.m_current = field_0x8C.m_previous = s_statusFlag2;
-    field_0x8E.m_current = field_0x8E.m_previous = s_statusFlag3;
-    field_0x90.m_current = field_0x90.m_previous = s_statusFlag4;
-    field_0x94 = 0.0f;
-}
-
-inline EnemyMoveWalker::EnemyMoveWalker() {}
-
 inline Enemy::Enemy(UnkEnemyKind kind)
     : EnemyParamObjBase(&lbl_805EF6E8), EnemyStatusObjBase(&lbl_805EF6EC),
       EnemyDispObjBase(&lbl_80580F78), EnemyMoveObjBase(&lbl_805EF6F0),
@@ -209,8 +174,8 @@ float fn_8018F860(Enemy *enemy) {
 }
 
 /* Motion node callback for node 21 (the head, name inferred): while field_0x359 is set and
- * fn_8018D120 holds, turns the node towards Enemy::field_0x6C by at most 30 degrees about y and 10
- * degrees about x, easing the stored angles with 0.1 of the frame time. */
+ * fn_8018D120 holds, turns the node towards Enemy::field_0x6C by at most 30 degrees about x and 10
+ * degrees about y, easing the stored angles with 0.1 of the frame time. */
 static void fn_8018F630(_stMtnCallbackParam *data) {
     BkSoldierBase *soldier = static_cast<BkSoldierBase *>(data->argument);
     Matrix34 node;
