@@ -2,12 +2,9 @@
  * prediction with the coefficients c1/c2 (12-bit fixed point); the scale header is descrambled with
  * the running key *scl (key = key * smul + sadd). Stereo frames are interleaved (L, R).
  *
- * Names and structure follow the RE4 GameCube decompilation of the same file.
- *
- * Not yet matching: ADX_DecodeSte4AsSte (115 of 152 words differ) and ADX_DecodeSte4AsMono (137 of
- * 188) differ in register assignment and instruction scheduling; in the first the original needs
- * one callee-saved register fewer: it widens c1 and c2 in place and keeps the scale arguments in
- * volatile registers. */
+ * Names follow the RE4 GameCube decompilation of the same file. The stereo decoders put each
+ * predicted sample into a scratch variable and shift it into the channel's history (l1, l2 and
+ * rr1, rr2), as the code of the PS2 and Xbox releases shows. */
 #include "CRI/adx_dcd.h"
 
 /* Clamps a prediction result to the 16-bit range. The original tests the whole range first and then
@@ -45,6 +42,9 @@ Sint32 ADX_DecodeSte4(Sint8 *src, Sint32 nfrm, Sint16 *outl, Sint16 *histl, Sint
 Sint32 ADX_DecodeSte4AsSte(Sint8 *src, Sint32 nfrm, Sint16 *outl, Sint16 *histl, Sint16 *outr,
                            Sint16 *histr, Sint16 c1, Sint16 c2, Sint16 *scl, Sint16 smul,
                            Sint16 sadd) {
+    /* Matching workaround: a copy of src. With src itself sadd is in r23 instead of r0 (0x803C4B04)
+     * and most other registers move by one. Revisit if another build shows the original locals. */
+    Sint8 *p = src;
     Sint32 l2;
     Sint32 rr2;
     Sint32 rr1;
@@ -66,7 +66,7 @@ Sint32 ADX_DecodeSte4AsSte(Sint8 *src, Sint32 nfrm, Sint16 *outl, Sint16 *histl,
     rr1 = histr[0];
     rr2 = histr[1];
     for (i = 0; i < nblk; i++) {
-        s = *(Sint16 *)src;
+        s = *(Sint16 *)p;
         if (s & 0x8000) {
             return i * 2;
         }
@@ -75,7 +75,7 @@ Sint32 ADX_DecodeSte4AsSte(Sint8 *src, Sint32 nfrm, Sint16 *outl, Sint16 *histl,
         key = sadd + key * smul;
         *scl = key;
         *scl &= 0x7FFF;
-        s = *(Sint16 *)(src + 0x12);
+        s = *(Sint16 *)(p + 0x12);
         if (s & 0x8000) {
             return i * 2;
         }
@@ -84,30 +84,35 @@ Sint32 ADX_DecodeSte4AsSte(Sint8 *src, Sint32 nfrm, Sint16 *outl, Sint16 *histl,
         key = sadd + key * smul;
         *scl = key;
         *scl &= 0x7FFF;
-        src += 2;
+        p += 2;
         for (j = 0; j < 16; j++) {
-            d = src[0];
-            dr = src[0x12];
-            src++;
-            l2 = (d >> 4) * sc_l + ((c1 * l1 + c2 * l2) >> 12);
-            ADX_CLAMP(l2);
+            d = p[0];
+            dr = p[0x12];
+            p++;
+            t = (d >> 4) * sc_l + ((c1 * l1 + c2 * l2) >> 12);
+            ADX_CLAMP(t);
+            l2 = l1;
+            l1 = t;
             t = (dr >> 4) * sc_r + ((c1 * rr1 + c2 * rr2) >> 12);
             ADX_CLAMP(t);
+            rr2 = rr1;
+            rr1 = t;
             d = AdxQtbl[d & 0xF];
-            outl[0] = l2;
             dr = AdxQtbl[dr & 0xF];
-            outr[0] = t;
-            l1 = d * sc_l + ((c1 * l2 + c2 * l1) >> 12);
-            ADX_CLAMP(l1);
-            rr1 = dr * sc_r + ((c1 * t + c2 * rr1) >> 12);
-            ADX_CLAMP(rr1);
-            outl[1] = l1;
-            rr2 = t;
-            outl += 2;
-            outr[1] = rr1;
-            outr += 2;
+            *outl++ = l1;
+            *outr++ = rr1;
+            t = d * sc_l + ((c1 * l1 + c2 * l2) >> 12);
+            ADX_CLAMP(t);
+            l2 = l1;
+            l1 = t;
+            t = dr * sc_r + ((c1 * rr1 + c2 * rr2) >> 12);
+            ADX_CLAMP(t);
+            rr2 = rr1;
+            rr1 = t;
+            *outl++ = l1;
+            *outr++ = rr1;
         }
-        src += 0x12;
+        p += 0x12;
     }
     histl[0] = l1;
     histl[1] = l2;
@@ -121,6 +126,9 @@ Sint32 ADX_DecodeSte4AsSte(Sint8 *src, Sint32 nfrm, Sint16 *outl, Sint16 *histl,
 Sint32 ADX_DecodeSte4AsMono(Sint8 *src, Sint32 nfrm, Sint16 *outl, Sint16 *histl, Sint16 *outr,
                             Sint16 *histr, Sint16 c1, Sint16 c2, Sint16 *scl, Sint16 smul,
                             Sint16 sadd) {
+    /* Matching workaround: a copy of src, as in ADX_DecodeSte4AsSte (sadd is in r0 at 0x803C4D6C,
+     * with src itself in r24). Revisit if another build shows the original locals. */
+    Sint8 *p = src;
     Sint32 l2;
     Sint32 rr2;
     Sint32 rr1;
@@ -142,7 +150,7 @@ Sint32 ADX_DecodeSte4AsMono(Sint8 *src, Sint32 nfrm, Sint16 *outl, Sint16 *histl
     rr1 = histr[0];
     rr2 = histr[1];
     for (i = 0; i < nblk; i++) {
-        s = *(Sint16 *)src;
+        s = *(Sint16 *)p;
         if (s & 0x8000) {
             return i * 2;
         }
@@ -151,7 +159,7 @@ Sint32 ADX_DecodeSte4AsMono(Sint8 *src, Sint32 nfrm, Sint16 *outl, Sint16 *histl
         key = sadd + key * smul;
         *scl = key;
         *scl &= 0x7FFF;
-        s = *(Sint16 *)(src + 0x12);
+        s = *(Sint16 *)(p + 0x12);
         if (s & 0x8000) {
             return i * 2;
         }
@@ -160,34 +168,37 @@ Sint32 ADX_DecodeSte4AsMono(Sint8 *src, Sint32 nfrm, Sint16 *outl, Sint16 *histl
         key = sadd + key * smul;
         *scl = key;
         *scl &= 0x7FFF;
-        src += 2;
+        p += 2;
         for (j = 0; j < 16; j++) {
-            d = src[0];
-            dr = src[0x12];
-            src++;
-            l2 = (d >> 4) * sc_l + ((c1 * l1 + c2 * l2) >> 12);
-            ADX_CLAMP(l2);
+            d = p[0];
+            dr = p[0x12];
+            p++;
+            t = (d >> 4) * sc_l + ((c1 * l1 + c2 * l2) >> 12);
+            ADX_CLAMP(t);
+            l2 = l1;
+            l1 = t;
             t = (dr >> 4) * sc_r + ((c1 * rr1 + c2 * rr2) >> 12);
             ADX_CLAMP(t);
-            rr2 = t;
-            t = (l2 + t) * 7 / 10;
-            ADX_CLAMP(t);
-            d = AdxQtbl[d & 0xF];
-            outr[0] = t;
-            dr = AdxQtbl[dr & 0xF];
-            outl[0] = t;
-            l1 = d * sc_l + ((c1 * l2 + c2 * l1) >> 12);
-            ADX_CLAMP(l1);
-            rr1 = dr * sc_r + ((c1 * rr2 + c2 * rr1) >> 12);
-            ADX_CLAMP(rr1);
+            rr2 = rr1;
+            rr1 = t;
             t = (l1 + rr1) * 7 / 10;
             ADX_CLAMP(t);
-            outr[1] = t;
-            outr += 2;
-            outl[1] = t;
-            outl += 2;
+            d = AdxQtbl[d & 0xF];
+            dr = AdxQtbl[dr & 0xF];
+            *outl++ = *outr++ = t;
+            t = d * sc_l + ((c1 * l1 + c2 * l2) >> 12);
+            ADX_CLAMP(t);
+            l2 = l1;
+            l1 = t;
+            t = dr * sc_r + ((c1 * rr1 + c2 * rr2) >> 12);
+            ADX_CLAMP(t);
+            rr2 = rr1;
+            rr1 = t;
+            t = (l1 + rr1) * 7 / 10;
+            ADX_CLAMP(t);
+            *outl++ = *outr++ = t;
         }
-        src += 0x12;
+        p += 0x12;
     }
     histl[0] = l1;
     histl[1] = l2;
