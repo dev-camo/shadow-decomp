@@ -10,7 +10,7 @@
 
 static const int kCharacterEntryCount = 20;
 
-static s32 s_characterToEntry[kCharacterEntryCount] = {
+static s32 s_characterToKind[kCharacterEntryCount] = {
     20, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 12, 15, 16, 17, 18, 19,
 };
 
@@ -103,15 +103,15 @@ UnkManager_80078C88::UnkManager_80078C88() : m_impl(new UnkManagerImpl_8027AC84(
 
 UnkManager_80078C88::~UnkManager_80078C88() {}
 
-/* Preconditions: m_impl must be non-null and index must be in 0..19. */
-int UnkManager_80078C88::GetResourceKey(int index) {
-    return m_impl->m_entries[index].GetResourceKey();
+/* Preconditions: m_impl must be non-null and kind must be in 0..19. */
+int UnkManager_80078C88::GetResourceKey(int kind) {
+    return m_impl->m_entries[kind].GetResourceKey();
 }
 
-/* Preconditions: m_impl must be non-null and index must be in 0..19. */
-bool UnkManager_80078C88::IsLoaded(int index) {
+/* Preconditions: m_impl must be non-null and kind must be in 0..19. */
+bool UnkManager_80078C88::IsLoaded(int kind) {
     UnkResourceManager_800122D4 *mgr = UnkResourceManager_800122D4::Instance();
-    int key = GetResourceKey(index);
+    int key = GetResourceKey(kind);
     switch (mgr->GetLoadState(key)) {
     case 3:
         return true;
@@ -121,24 +121,24 @@ bool UnkManager_80078C88::IsLoaded(int index) {
     return false;
 }
 
-/* Preconditions: m_impl must be non-null and index must be in 0..19. */
-void UnkManager_80078C88::AddRef(int index) {
-    m_impl->m_entries[index].AddRef();
+/* Preconditions: m_impl must be non-null and kind must be in 0..19. */
+void UnkManager_80078C88::AddRef(int kind) {
+    m_impl->m_entries[kind].AddRef();
 }
 
-/* Preconditions: m_impl must be non-null and index must be in 0..19. */
-void UnkManager_80078C88::Release(int index) {
-    m_impl->m_entries[index].Release();
+/* Preconditions: m_impl must be non-null and kind must be in 0..19. */
+void UnkManager_80078C88::Release(int kind) {
+    m_impl->m_entries[kind].Release();
 }
 
-/* Preconditions: m_impl must be non-null and index must be in 0..19. */
-void UnkManager_80078C88::Load(int index) {
-    m_impl->m_entries[index].Load();
+/* Preconditions: m_impl must be non-null and kind must be in 0..19. */
+void UnkManager_80078C88::Load(int kind) {
+    m_impl->m_entries[kind].Load();
 }
 
-/* Preconditions: m_impl must be non-null and index must be in 0..19. */
-void UnkManager_80078C88::Unload(int index) {
-    m_impl->m_entries[index].Unload();
+/* Preconditions: m_impl must be non-null and kind must be in 0..19. */
+void UnkManager_80078C88::Unload(int kind) {
+    m_impl->m_entries[kind].Unload();
 }
 
 /* Precondition: m_impl must be non-null. */
@@ -150,23 +150,23 @@ void UnkManager_80078C88::UnloadAll() {
 
 /* Precondition: character must be one of the enumerators. */
 int UnkManager_80078C88::fn_8027A994(UnkCharacterId character) {
-    return s_characterToEntry[character];
+    return s_characterToKind[character];
 }
 
-static void LoadNpcEntry(int index) {
-    UnkManager_80078C88Singleton::Instance()->Load(index);
+static void LoadNpcEntry(int kind) {
+    UnkManager_80078C88Singleton::Instance()->Load(kind);
 }
 
-static void UnloadNpcEntry(int index) {
-    UnkManager_80078C88Singleton::Instance()->Unload(index);
+static void UnloadNpcEntry(int kind) {
+    UnkManager_80078C88Singleton::Instance()->Unload(kind);
 }
 
-template <int Index> static void LoadNpcHook(void) {
-    LoadNpcEntry(Index);
+template <int Kind> static void LoadNpcHook(void) {
+    LoadNpcEntry(Kind);
 }
 
-template <int Index> static void UnloadNpcHook(void) {
-    UnloadNpcEntry(Index);
+template <int Kind> static void UnloadNpcHook(void) {
+    UnloadNpcEntry(Kind);
 }
 
 GadgetTypeInfo lbl_8054D978 = {

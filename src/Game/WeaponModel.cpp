@@ -31,7 +31,7 @@ Unk801A35ACParameters s_defaultMaterialParams;
 /* The implementation that a WeaponModel owns (the class name is a placeholder; USA (GUPE8P)
  * 0x80063508-0x800646E4). Holds the cloned part clumps, optional per-part motion controls and
  * bindings, and tracked child frame matrices. Callers must pass non-null pointers (model, desc,
- * args, matrix, position, rotation), in-range partIndex/motionIndex values, and when m_owner is
+ * args, matrix, position, rotation), in-range modelIndex/motionIndex values, and when m_owner is
  * unexpired a CharInfo with non-null field_0x60 (none of these are checked by the original). */
 class UnkModel_8006465C {
   public:
@@ -470,8 +470,8 @@ Matrix34 *WeaponModel::GetFrameMatrix(int index) {
     return field_0x0->GetFrameMatrix(index);
 }
 
-void WeaponModel::fn_800631FC(int partIndex, const Vector3 *scale) {
-    field_0x0->m_parts[partIndex].m_scale = *scale;
+void WeaponModel::fn_800631FC(int modelIndex, const Vector3 *scale) {
+    field_0x0->m_parts[modelIndex].m_scale = *scale;
 }
 
 void WeaponModel::fn_800631D0() {
