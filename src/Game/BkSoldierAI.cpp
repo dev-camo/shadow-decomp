@@ -12,6 +12,41 @@
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
 
+/* No retail release enters this state, so the linker removes the class there. The E3 2005
+ * prototype (G9SJ8P) has it as the first state of this file (type information at 0x805B6910, vtable
+ * at 0x8045577C): its fn_8019D428 enters it for the value 5, where the retail one enters AppearHome
+ * for 4 and 5. The functions are the prototype's, except that there fn_8017B61C has one argument
+ * and fn_801812C8 is not virtual; true is what the other states pass. The retail source still had
+ * the class: the copies of two inline functions that Update and Enter call stand between Caution's
+ * Enter and fn_801801AC, EnemyStatFunc::fn_8017B720 (USA (GUPE8P) 0x801801A4) and, in the PS2
+ * release (SLUS-21261) only, EnemyParaFunc::fn_8017E14C (0x374E80). */
+class EnemyAIState_BkSoldierAI_WarpAppear : public TEnemyAIState {
+  public:
+    EnemyAIState_BkSoldierAI_WarpAppear();
+    virtual ~EnemyAIState_BkSoldierAI_WarpAppear() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static EnemyAIState_BkSoldierAI_WarpAppear *Instance() {
+        static EnemyAIState_BkSoldierAI_WarpAppear instance;
+        return &instance;
+    }
+
+    /* 0x4 */ BkSoldierAI *m_ai;
+};
+CHECK_SIZEOF(EnemyAIState_BkSoldierAI_WarpAppear, 0x8);
+
+EnemyAIState_BkSoldierAI_WarpAppear::EnemyAIState_BkSoldierAI_WarpAppear() : m_ai(0) {}
+
+void EnemyAIState_BkSoldierAI_WarpAppear::SetOwner(EnemyBaseAI *ai) {
+    BkSoldierAI *owner = dynamic_cast<BkSoldierAI *>(ai);
+    if (owner != 0) {
+        m_ai = owner;
+    }
+}
+
 class EnemyAIState_BkSoldierAI_Caution : public TEnemyAIState {
   public:
     EnemyAIState_BkSoldierAI_Caution();
@@ -244,6 +279,20 @@ void BkSoldierAI::fn_801801AC() {
     }
 }
 
+void EnemyAIState_BkSoldierAI_WarpAppear::Enter() {
+    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
+}
+
+void EnemyAIState_BkSoldierAI_WarpAppear::Update() {
+    if (m_ai->field_0x7C && m_ai->m_enemy->m_status->fn_8017B720()) {
+        m_ai->field_0x80->fn_801812C8();
+        m_ai->fn_8019D428();
+    }
+    m_ai->field_0x7C = true;
+}
+
+void EnemyAIState_BkSoldierAI_WarpAppear::Exit() {}
+
 void EnemyAIState_BkSoldierAI_Caution::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8018019C(), true);
 }
@@ -432,3 +481,16 @@ void EnemyAIState_BkSoldierAI_AppearHome::Update() {
 }
 
 void EnemyAIState_BkSoldierAI_AppearHome::Exit() {}
+
+/* Matching workaround: stands in for a function that the linker removed. The copy of
+ * EnemyParaFunc::fn_8017EE98 (slot 0x4C, USA (GUPE8P) 0x8017EE98) stands ahead of AppearHome's
+ * Exit, which does not call it, and its first remaining caller, AppearHome's Enter, comes later.
+ * The compiler puts the copy of an inline virtual function behind the first function that calls it,
+ * and it generates a file's last function first, so a function defined here called it. The PS2
+ * release (SLUS-21261) has the copy at the same place (0x373A20) and one of
+ * EnemyStatFunc::fn_8017B61C (slot 0x20, 0x373A10) in front of it, the two calls that AppearHome's
+ * Enter makes as well. The E3 2005 prototype (G9SJ8P) has the copy, too (0x801DA14C), and lacks the
+ * function. What else it did is not known. Revisit if a build that keeps it turns up. */
+void UnkDeadStripped_8017EE98(Enemy *enemy) {
+    enemy->m_status->fn_8017B61C(enemy->m_parameter->fn_8017EE98(), true);
+}

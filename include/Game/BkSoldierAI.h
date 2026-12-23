@@ -25,7 +25,8 @@ class BkSoldierAI : public SoldierCommonAI {
     BkSoldierAI();
 
   public:
-    // Set when fn_8019D428 first enters the AppearHome state (field_0x80->field_0x274 4 or 5).
+    // Set when fn_8019D428 first enters the AppearHome state (field_0x80->field_0x274 4 or 5), and
+    // by the Update of the WarpAppear state, which no code enters.
     /* 0x7C */ bool field_0x7C;
     // Set by the NearAttack state's Update when it repeats the attack; cleared by the next Update
     // and by Exit.
