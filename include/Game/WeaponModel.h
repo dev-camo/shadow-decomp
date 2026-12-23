@@ -90,9 +90,10 @@ class WeaponModel {
     /* Sets bit 1 of the owned object's flag word (USA (GUPE8P) 0x800631D0;
      * Weapon::Item::fn_8005F09C calls it). */
     void fn_800631D0();
-    /* Stores *scale into m_parts[partIndex].m_scale of the owned object (USA (GUPE8P) 0x800631FC;
-     * scale and partIndex are unchecked). */
-    void fn_800631FC(int partIndex, const Vector3 *scale);
+    /* Stores *scale into m_parts[modelIndex].m_scale of the owned object (USA (GUPE8P) 0x800631FC;
+     * scale and modelIndex are unchecked). The North American Xbox release prints "the model index
+     * is odd", in Japanese, when the index is not below the number of parts (0x26A1D0). */
+    void fn_800631FC(int modelIndex, const Vector3 *scale);
     /* fn_8006414C: returns the matrix of the model's frame index. The North American Xbox release's
      * function names itself in its check of the index (0x26A190). The frames are 0x34-byte records
      * with the matrix at 0x4, in the array at 0xC of the owned object. fn_8006414C compares the
