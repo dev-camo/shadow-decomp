@@ -230,13 +230,6 @@ void EggPawnBase::fn_8019B3A0() {
     m_control->fn_8017C680();
 }
 
-void EnemyWalkerCommon::fn_8019B3A8(float dt) {
-    EnemyDispCommon::fn_8019B3A8(dt);
-    if (!fn_8017B728() && field_0x268) {
-        field_0x268->fn_80344528(dt);
-    }
-}
-
 void EggPawnBase::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (field_0x2E0 != 0) {
@@ -251,13 +244,6 @@ void EggPawnBase::fn_8019B3A8(float dt) {
         fn_8017CBAC();
     }
     field_0x2F1 = false;
-}
-
-void EnemyWalkerCommon::fn_8017CA2C() {
-    if (field_0x268) {
-        field_0x268->fn_80344504(fn_8017C690(this), m_enemy->m_movement->fn_8017CAC8(), 0,
-                                 m_enemy->m_movement->fn_8017CAC0());
-    }
 }
 
 bool EggPawnBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {

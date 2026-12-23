@@ -206,30 +206,6 @@ inline Enemy::Enemy(UnkEnemyKind kind)
     field_0xFC = 0;
 }
 
-inline EnemyRefBase::EnemyRefBase(UnkEnemyKind kind) : Enemy(kind) {
-    m_enemy = this;
-}
-
-inline EnemyRefBase::~EnemyRefBase() {}
-
-inline TEnemyCommonBase::TEnemyCommonBase(UnkEnemyKind kind) : EnemyRefBase(kind) {
-    m_enemy = this;
-    m_parameter = this;
-    m_status = this;
-}
-
-inline TEnemyCommonBase::~TEnemyCommonBase() {}
-
-inline EnemyWalkerCommon::EnemyWalkerCommon(UnkEnemyKind kind) : TEnemyCommonBase(kind) {
-    m_enemy = this;
-    m_display = this;
-    m_movement = this;
-    m_set = this;
-    field_0x268 = boost::shared_ptr<CollisionEffect>(new CollisionEffect);
-}
-
-inline EnemyWalkerCommon::~EnemyWalkerCommon() {}
-
 float fn_8018F860(Enemy *enemy) {
     return enemy->m_charInfo.get()->field_0x60[1];
 }
