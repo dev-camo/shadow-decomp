@@ -416,16 +416,51 @@ void fn_8041F6F0(void *data) {
     }
 }
 
+/* Interpolates two vectors: t = 0 gives b and t = 1 gives a (name inferred; the Xbox release keeps
+ * the function at 0x371C00). */
+static inline void InterpolateVector(Vector3 *result, const Vector3 *a, const Vector3 *b, float t) {
+    result->x = t * a->x + (1.0f - t) * b->x;
+    result->y = t * a->y + (1.0f - t) * b->y;
+    result->z = t * a->z + (1.0f - t) * b->z;
+}
+
+/* The callbacks from here to fn_8041D580, which fn_804194B8 installs for steps with tracks, combine
+ * the values that the listed players have for the step and apply the result to the matrix on the
+ * stack (behaviour inferred). fn_8041D580 and fn_8041D89C do so with a scale, fn_8041DBD4 with a
+ * rotation and fn_8041E124 with a translation. A node with 1 in values[0] and a bit of
+ * MOTION_NODE_SCALED_TRACK in values[1] gets the other four: fn_8041E618 and fn_8041E9C4 also scale
+ * the matrices of the players in s_matrices; fn_8041F290 and fn_8041ED8C first move or turn those
+ * matrices, combine their translations or rotations, and put the result in place of that part of
+ * the matrix on the stack.
+ *
+ * The value of a player goes into the value of the player that its unknown0C names, or into the
+ * result when that is -1. With MOTION_BLEND_FLAG_1 it is blended with what is there, by its ratio
+ * in s_ratios; the first listed player is blended with the value in the state of the step, or in
+ * the last entry of s_matrices, instead. Without the flag it replaces what is there. A player waits
+ * (s_isWaiting) while a later one in the list still has to go into it; behind a waiting player,
+ * those with -1 in unknown0C wait as well. The passes repeat until none has to wait. s_isDone marks
+ * the players that are done, s_hasBlended those with a value in the work array (s_blendedVectors or
+ * s_blendedMatrices). */
 void fn_8041F290(void *data) {
-    MotionDynamicStepData *step = (MotionDynamicStepData *)data;
-    MotionPlayerList *players = step->playerList;
-    Vector3 initialTranslation;
-    Vector3 previousTranslation;
-    Vector3 currentTranslation;
-    Vector3 result;
+    int i;
+    int index;
+    int pending;
+    MotionPlayerList *players = *(MotionPlayerList **)data;
+    data = (MotionPlayerList **)data + 1;
+    MotionTransformState *state = *(MotionTransformState **)data;
+    data = (MotionTransformState **)data + 1;
     Matrix34 matrix;
-    for (int i = 0; i < players->count; i++) {
-        int index = players->listedIndices[i];
+    Vector3 result;
+    Vector3 current;
+    Vector3 parent;
+
+#ifndef SHADOW_MATCHING
+    /* See fn_8041DBD4. */
+    fn_804114D0(&result, 0);
+#endif
+
+    for (i = 0; i < players->count; i++) {
+        index = players->listedIndices[i];
         if (index == -1) {
             break;
         }
@@ -433,94 +468,95 @@ void fn_8041F290(void *data) {
         lbl_805E14E0[index] = 0;
     }
     lbl_805F13A8->Push();
-    for (int i = 0; i < players->count; i++) {
-        int index = players->listedIndices[i];
+    for (i = 0; i < players->count; i++) {
+        index = players->listedIndices[i];
         if (index == -1) {
             break;
         }
-        const Vector3 *translation = &step->tracks[index].data.scaled->value;
-        if ((step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) && i == 0) {
-            initialTranslation.x = step->state->matrix.values[0][3];
-            initialTranslation.y = step->state->matrix.values[1][3];
-            initialTranslation.z = step->state->matrix.values[2][3];
+        Vector3 *offset = MOTION_STEP_TRACK(Vector3, data, index);
+        MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+        if ((blend->flags & MOTION_BLEND_FLAG_1) && i == 0) {
+            Vector3 translation;
+            translation.x = state->matrix.values[0][3];
+            translation.y = state->matrix.values[1][3];
+            translation.z = state->matrix.values[2][3];
             *lbl_805F13A8->GetTop() = lbl_805E12E0[4];
-            lbl_805F13A8->GetTop()->Translate(initialTranslation);
+            lbl_805F13A8->GetTop()->Translate(translation);
             lbl_805E12E0[4] = *lbl_805F13A8->GetTop();
         }
         *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
-        lbl_805F13A8->GetTop()->Translate(*translation);
+        lbl_805F13A8->GetTop()->Translate(*offset);
         lbl_805E12E0[i] = *lbl_805F13A8->GetTop();
     }
-    int pending;
     do {
-        pending = 0;
-        for (int i = 0; i < players->count; i++) {
-            int index = players->listedIndices[i];
+        for (i = 0, pending = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
             if (pending && players->unknown0C[index] == -1) {
                 lbl_805E14C0[index] = 1;
-            } else {
-                lbl_805E14C0[index] = 0;
-                for (int j = i + 1; j < players->count; j++) {
-                    int otherIndex = players->listedIndices[j];
-                    if (otherIndex == -1) {
-                        break;
-                    }
-                    if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
-                        pending = 1;
-                        lbl_805E14C0[index] = 1;
-                        break;
-                    }
+                continue;
+            }
+            lbl_805E14C0[index] = 0;
+            for (int j = i + 1; j < players->count; j++) {
+                int otherIndex = players->listedIndices[j];
+                if (otherIndex == -1) {
+                    break;
+                }
+                if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                    lbl_805E14C0[index] = 1;
+                    pending = 1;
+                    break;
                 }
             }
         }
-        for (int i = 0; i < players->count; i++) {
-            int index = players->listedIndices[i];
+        for (i = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] == 0) {
-                currentTranslation.x = lbl_805E12E0[i].values[0][3];
-                currentTranslation.y = lbl_805E12E0[i].values[1][3];
-                currentTranslation.z = lbl_805E12E0[i].values[2][3];
-                const Vector3 *source = &currentTranslation;
-                if (lbl_805E14C0[index] != 0) {
-                    if (lbl_805E14E0[index] == 0) {
-                        lbl_805E1490[index] = *source;
-                        lbl_805E14E0[index] = 1;
-                    }
-                } else {
-                    lbl_805E14D0[index] = 1;
-                    int otherIndex = players->unknown0C[index];
-                    Vector3 *destination;
-                    if (otherIndex == -1) {
-                        destination = &result;
-                    } else {
-                        destination = &lbl_805E1490[otherIndex];
-                        lbl_805E14E0[otherIndex] = 1;
-                    }
-                    if (lbl_805E14E0[index] != 0) {
-                        source = &lbl_805E1490[index];
-                    }
-                    if (step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) {
-                        const Vector3 *previous = destination;
-                        if (i == 0) {
-                            previousTranslation.x = lbl_805E12E0[4].values[0][3];
-                            previousTranslation.y = lbl_805E12E0[4].values[1][3];
-                            previousTranslation.z = lbl_805E12E0[4].values[2][3];
-                            previous = &previousTranslation;
-                        }
-                        float ratio = lbl_805E14F0[index];
-                        float inverse = 1.0f - ratio;
-                        destination->x = ratio * source->x + inverse * previous->x;
-                        destination->y = ratio * source->y + inverse * previous->y;
-                        destination->z = ratio * source->z + inverse * previous->z;
-                    } else {
-                        *destination = *source;
-                    }
+            if (lbl_805E14D0[index] != 0) {
+                continue;
+            }
+            current.x = lbl_805E12E0[i].values[0][3];
+            current.y = lbl_805E12E0[i].values[1][3];
+            current.z = lbl_805E12E0[i].values[2][3];
+            Vector3 *source = &current;
+            if (lbl_805E14C0[index] != 0) {
+                if (lbl_805E14E0[index] == 0) {
+                    lbl_805E1490[index] = *source;
+                    lbl_805E14E0[index] = 1;
                 }
+                continue;
+            }
+            lbl_805E14D0[index] = 1;
+            Vector3 *value;
+            Vector3 *destination;
+            Vector3 *previous;
+            int otherIndex = players->unknown0C[index];
+            if (otherIndex == -1) {
+                destination = previous = &result;
+            } else {
+                destination = previous = &lbl_805E1490[otherIndex];
+                lbl_805E14E0[otherIndex] = 1;
+            }
+            if (lbl_805E14E0[index] != 0) {
+                value = &lbl_805E1490[index];
+            } else {
+                value = source;
+            }
+            MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+            if (blend->flags & MOTION_BLEND_FLAG_1) {
+                if (i == 0) {
+                    parent.x = lbl_805E12E0[4].values[0][3];
+                    parent.y = lbl_805E12E0[4].values[1][3];
+                    parent.z = lbl_805E12E0[4].values[2][3];
+                    previous = &parent;
+                }
+                InterpolateVector(destination, value, previous, lbl_805E14F0[index]);
+            } else {
+                *destination = *value;
             }
         }
     } while (pending);
@@ -533,12 +569,23 @@ void fn_8041F290(void *data) {
 }
 
 void fn_8041ED8C(void *data) {
-    MotionDynamicStepData *step = (MotionDynamicStepData *)data;
-    MotionPlayerList *players = step->playerList;
+    int i;
+    int index;
+    int pending;
+    MotionPlayerList *players = *(MotionPlayerList **)data;
+    data = (MotionPlayerList **)data + 1;
+    MotionTransformState *state = *(MotionTransformState **)data;
+    data = (MotionTransformState **)data + 1;
+    Matrix34 matrix;
     Matrix34 result;
-    Matrix34 rotationMatrix;
-    for (int i = 0; i < players->count; i++) {
-        int index = players->listedIndices[i];
+
+#ifndef SHADOW_MATCHING
+    /* See fn_8041DBD4. */
+    result = *lbl_805F13A8->GetTop();
+#endif
+
+    for (i = 0; i < players->count; i++) {
+        index = players->listedIndices[i];
         if (index == -1) {
             break;
         }
@@ -546,101 +593,98 @@ void fn_8041ED8C(void *data) {
         lbl_805E14E0[index] = 0;
     }
     lbl_805F13A8->Push();
-    for (int i = 0; i < players->count; i++) {
-        int index = players->listedIndices[i];
+    for (i = 0; i < players->count; i++) {
+        index = players->listedIndices[i];
         if (index == -1) {
             break;
         }
-        const Vector3 *rotation = &step->tracks[index].data.reflected->value;
-        if ((step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) && i == 0) {
-            rotationMatrix = step->state->matrix;
-            rotationMatrix.values[2][3] = 0.0f;
-            rotationMatrix.values[1][3] = 0.0f;
-            rotationMatrix.values[0][3] = 0.0f;
+        Vector3 *rotation = MOTION_STEP_TRACK(Vector3, data, index);
+        MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+        if ((blend->flags & MOTION_BLEND_FLAG_1) && i == 0) {
+            matrix = state->matrix;
+            matrix.values[0][3] = matrix.values[1][3] = matrix.values[2][3] = 0.0f;
             *lbl_805F13A8->GetTop() = lbl_805E12E0[4];
-            lbl_805F13A8->GetTop()->Multiply(rotationMatrix);
+            lbl_805F13A8->GetTop()->Multiply(matrix);
             lbl_805E12E0[4] = *lbl_805F13A8->GetTop();
         }
         *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
-        int unitsZ = (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->z / MOTION_RADIANS_PER_TURN);
-        int unitsX = (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->x / MOTION_RADIANS_PER_TURN);
-        int unitsY = (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->y / MOTION_RADIANS_PER_TURN);
-        if (unitsZ != 0) {
-            lbl_805F13A8->GetTop()->RotateZ(MOTION_RADIANS_PER_TURN * (unitsZ & 0xFFFF) /
-                                            MOTION_ANGLE_UNITS_PER_TURN);
+        MotionAngles units;
+        units.x = MOTION_RADIANS_TO_UNITS(rotation->x);
+        units.y = MOTION_RADIANS_TO_UNITS(rotation->y);
+        units.z = MOTION_RADIANS_TO_UNITS(rotation->z);
+        if (units.z != 0) {
+            lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
         }
-        if (unitsY != 0) {
-            lbl_805F13A8->GetTop()->RotateY(MOTION_RADIANS_PER_TURN * (unitsY & 0xFFFF) /
-                                            MOTION_ANGLE_UNITS_PER_TURN);
+        if (units.y != 0) {
+            lbl_805F13A8->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
         }
-        if (unitsX != 0) {
-            lbl_805F13A8->GetTop()->RotateX(MOTION_RADIANS_PER_TURN * (unitsX & 0xFFFF) /
-                                            MOTION_ANGLE_UNITS_PER_TURN);
+        if (units.x != 0) {
+            lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
         }
         lbl_805E12E0[i] = *lbl_805F13A8->GetTop();
     }
-    int pending;
     do {
-        pending = 0;
-        for (int i = 0; i < players->count; i++) {
-            int index = players->listedIndices[i];
+        for (i = 0, pending = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
             if (pending && players->unknown0C[index] == -1) {
                 lbl_805E14C0[index] = 1;
-            } else {
-                lbl_805E14C0[index] = 0;
-                for (int j = i + 1; j < players->count; j++) {
-                    int otherIndex = players->listedIndices[j];
-                    if (otherIndex == -1) {
-                        break;
-                    }
-                    if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
-                        pending = 1;
-                        lbl_805E14C0[index] = 1;
-                        break;
-                    }
+                continue;
+            }
+            lbl_805E14C0[index] = 0;
+            for (int j = i + 1; j < players->count; j++) {
+                int otherIndex = players->listedIndices[j];
+                if (otherIndex == -1) {
+                    break;
+                }
+                if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                    lbl_805E14C0[index] = 1;
+                    pending = 1;
+                    break;
                 }
             }
         }
-        for (int i = 0; i < players->count; i++) {
-            int index = players->listedIndices[i];
+        for (i = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] == 0) {
-                if (lbl_805E14C0[index] != 0) {
-                    if (lbl_805E14E0[index] == 0) {
-                        lbl_805E13D0[index] = lbl_805E12E0[i];
-                        lbl_805E14E0[index] = 1;
-                    }
-                } else {
-                    lbl_805E14D0[index] = 1;
-                    int otherIndex = players->unknown0C[index];
-                    Matrix34 *destination;
-                    if (otherIndex == -1) {
-                        destination = &result;
-                    } else {
-                        destination = &lbl_805E13D0[otherIndex];
-                        lbl_805E14E0[otherIndex] = 1;
-                    }
-                    const Matrix34 *source;
-                    if (lbl_805E14E0[index] != 0) {
-                        source = &lbl_805E13D0[index];
-                    } else {
-                        source = &lbl_805E12E0[i];
-                    }
-                    if (step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) {
-                        const Matrix34 *previous = destination;
-                        if (i == 0) {
-                            previous = &lbl_805E12E0[4];
-                        }
-                        fn_8042062C(destination, source, previous, lbl_805E14F0[index]);
-                    } else {
-                        *destination = *source;
-                    }
+            if (lbl_805E14D0[index] != 0) {
+                continue;
+            }
+            if (lbl_805E14C0[index] != 0) {
+                if (lbl_805E14E0[index] == 0) {
+                    lbl_805E13D0[index] = lbl_805E12E0[i];
+                    lbl_805E14E0[index] = 1;
                 }
+                continue;
+            }
+            lbl_805E14D0[index] = 1;
+            Matrix34 *value;
+            Matrix34 *destination;
+            Matrix34 *previous;
+            int otherIndex = players->unknown0C[index];
+            if (otherIndex == -1) {
+                destination = previous = &result;
+            } else {
+                destination = previous = &lbl_805E13D0[otherIndex];
+                lbl_805E14E0[otherIndex] = 1;
+            }
+            if (lbl_805E14E0[index] != 0) {
+                value = &lbl_805E13D0[index];
+            } else {
+                value = &lbl_805E12E0[i];
+            }
+            MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+            if (blend->flags & MOTION_BLEND_FLAG_1) {
+                if (i == 0) {
+                    previous = &lbl_805E12E0[4];
+                }
+                fn_8042062C(destination, value, previous, lbl_805E14F0[index]);
+            } else {
+                *destination = *value;
             }
         }
     } while (pending);
@@ -649,89 +693,96 @@ void fn_8041ED8C(void *data) {
 }
 
 void fn_8041E9C4(void *data) {
-    MotionDynamicStepData *step = (MotionDynamicStepData *)data;
-    MotionPlayerList *players = step->playerList;
-    Vector3 result(1.0f, 1.0f, 1.0f);
-    for (int i = 0; i < players->count; i++) {
-        int index = players->listedIndices[i];
+    int i;
+    int index;
+    int pending;
+    MotionPlayerList *players = *(MotionPlayerList **)data;
+    data = (MotionPlayerList **)data + 1;
+    MotionTransformState *state = *(MotionTransformState **)data;
+    data = (MotionTransformState **)data + 1;
+    Vector3 result;
+
+    result.x = result.y = result.z = 1.0f;
+    for (i = 0; i < players->count; i++) {
+        index = players->listedIndices[i];
         if (index == -1) {
             break;
         }
         lbl_805E14D0[index] = 0;
         lbl_805E14E0[index] = 0;
     }
-    int pending;
     do {
-        pending = 0;
-        for (int i = 0; i < players->count; i++) {
-            int index = players->listedIndices[i];
+        for (i = 0, pending = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
             if (pending && players->unknown0C[index] == -1) {
                 lbl_805E14C0[index] = 1;
-            } else {
-                lbl_805E14C0[index] = 0;
-                for (int j = i + 1; j < players->count; j++) {
-                    int otherIndex = players->listedIndices[j];
-                    if (otherIndex == -1) {
-                        break;
-                    }
-                    if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
-                        pending = 1;
-                        lbl_805E14C0[index] = 1;
-                        break;
-                    }
+                continue;
+            }
+            lbl_805E14C0[index] = 0;
+            for (int j = i + 1; j < players->count; j++) {
+                int otherIndex = players->listedIndices[j];
+                if (otherIndex == -1) {
+                    break;
+                }
+                if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                    lbl_805E14C0[index] = 1;
+                    pending = 1;
+                    break;
                 }
             }
         }
-        for (int i = 0; i < players->count; i++) {
-            int index = players->listedIndices[i];
+        for (i = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] == 0) {
-                const Vector3 *source = &step->tracks[index].data.vector->value;
-                if (lbl_805E14C0[index] != 0) {
-                    if (lbl_805E14E0[index] == 0) {
-                        lbl_805E1490[index] = *source;
-                        lbl_805E14E0[index] = 1;
-                    }
-                } else {
-                    lbl_805E14D0[index] = 1;
-                    int otherIndex = players->unknown0C[index];
-                    Vector3 *destination;
-                    if (otherIndex == -1) {
-                        destination = &result;
-                    } else {
-                        destination = &lbl_805E1490[otherIndex];
-                        lbl_805E14E0[otherIndex] = 1;
-                    }
-                    if (lbl_805E14E0[index] != 0) {
-                        source = &lbl_805E1490[index];
-                    }
-                    if (step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) {
-                        const Vector3 *previous = destination;
-                        if (i == 0) {
-                            fn_80411328(&result, &step->state->matrix);
-                            previous = &result;
-                        }
-                        float ratio = lbl_805E14F0[index];
-                        float inverse = 1.0f - ratio;
-                        destination->x = ratio * source->x + inverse * previous->x;
-                        destination->y = ratio * source->y + inverse * previous->y;
-                        destination->z = ratio * source->z + inverse * previous->z;
-                    } else {
-                        *destination = *source;
-                    }
+            if (lbl_805E14D0[index] != 0) {
+                continue;
+            }
+            Vector3 *source = MOTION_STEP_TRACK(Vector3, data, index);
+            if (lbl_805E14C0[index] != 0) {
+                if (lbl_805E14E0[index] == 0) {
+                    lbl_805E1490[index] = *source;
+                    lbl_805E14E0[index] = 1;
                 }
+                continue;
+            }
+            lbl_805E14D0[index] = 1;
+            Vector3 *value;
+            Vector3 *destination;
+            Vector3 *previous;
+            int otherIndex = players->unknown0C[index];
+            if (otherIndex == -1) {
+                destination = previous = &result;
+            } else {
+                destination = previous = &lbl_805E1490[otherIndex];
+                lbl_805E14E0[otherIndex] = 1;
+            }
+            if (lbl_805E14E0[index] != 0) {
+                value = &lbl_805E1490[index];
+            } else {
+                value = source;
+            }
+            MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+            if (blend->flags & MOTION_BLEND_FLAG_1) {
+                if (i == 0) {
+                    fn_80411328(&result, &state->matrix);
+                    previous = &result;
+                }
+                InterpolateVector(destination, value, previous, lbl_805E14F0[index]);
+            } else {
+                *destination = *value;
             }
         }
     } while (pending);
     if (result.x != 1.0f || result.y != 1.0f || result.z != 1.0f) {
         lbl_805F13A8->Push();
-        for (int i = 0; i < players->count; i++) {
-            if (players->listedIndices[i] == -1) {
+        for (i = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
+            if (index == -1) {
                 break;
             }
             *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
@@ -744,88 +795,95 @@ void fn_8041E9C4(void *data) {
 }
 
 void fn_8041E618(void *data) {
-    MotionDynamicStepData *step = (MotionDynamicStepData *)data;
-    MotionPlayerList *players = step->playerList;
-    Vector3 result(1.0f, 1.0f, 1.0f);
-    for (int i = 0; i < players->count; i++) {
-        int index = players->listedIndices[i];
+    int i;
+    int index;
+    int pending;
+    MotionPlayerList *players = *(MotionPlayerList **)data;
+    data = (MotionPlayerList **)data + 1;
+    MotionTransformState *state = *(MotionTransformState **)data;
+    data = (MotionTransformState **)data + 1;
+    Vector3 result;
+
+    result.x = result.y = result.z = 1.0f;
+    for (i = 0; i < players->count; i++) {
+        index = players->listedIndices[i];
         if (index == -1) {
             break;
         }
         lbl_805E14D0[index] = 0;
         lbl_805E14E0[index] = 0;
     }
-    int pending;
     do {
-        pending = 0;
-        for (int i = 0; i < players->count; i++) {
-            int index = players->listedIndices[i];
+        for (i = 0, pending = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
             if (pending && players->unknown0C[index] == -1) {
                 lbl_805E14C0[index] = 1;
-            } else {
-                lbl_805E14C0[index] = 0;
-                for (int j = i + 1; j < players->count; j++) {
-                    int otherIndex = players->listedIndices[j];
-                    if (otherIndex == -1) {
-                        break;
-                    }
-                    if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
-                        pending = 1;
-                        lbl_805E14C0[index] = 1;
-                        break;
-                    }
+                continue;
+            }
+            lbl_805E14C0[index] = 0;
+            for (int j = i + 1; j < players->count; j++) {
+                int otherIndex = players->listedIndices[j];
+                if (otherIndex == -1) {
+                    break;
+                }
+                if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                    lbl_805E14C0[index] = 1;
+                    pending = 1;
+                    break;
                 }
             }
         }
-        for (int i = 0; i < players->count; i++) {
-            int index = players->listedIndices[i];
+        for (i = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] == 0) {
-                const Vector3 *source = &step->tracks[index].data.vector->value;
-                if (lbl_805E14C0[index] != 0) {
-                    if (lbl_805E14E0[index] == 0) {
-                        lbl_805E1490[index] = *source;
-                        lbl_805E14E0[index] = 1;
-                    }
-                } else {
-                    lbl_805E14D0[index] = 1;
-                    int otherIndex = players->unknown0C[index];
-                    Vector3 *destination;
-                    if (otherIndex == -1) {
-                        destination = &result;
-                    } else {
-                        destination = &lbl_805E1490[otherIndex];
-                        lbl_805E14E0[otherIndex] = 1;
-                    }
-                    if (lbl_805E14E0[index] != 0) {
-                        source = &lbl_805E1490[index];
-                    }
-                    if (step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) {
-                        const Vector3 *previous = destination;
-                        if (i == 0) {
-                            previous = &step->state->unknown30.value;
-                        }
-                        float ratio = lbl_805E14F0[index];
-                        float inverse = 1.0f - ratio;
-                        destination->x = ratio * source->x + inverse * previous->x;
-                        destination->y = ratio * source->y + inverse * previous->y;
-                        destination->z = ratio * source->z + inverse * previous->z;
-                    } else {
-                        *destination = *source;
-                    }
+            if (lbl_805E14D0[index] != 0) {
+                continue;
+            }
+            Vector3 *source = MOTION_STEP_TRACK(Vector3, data, index);
+            if (lbl_805E14C0[index] != 0) {
+                if (lbl_805E14E0[index] == 0) {
+                    lbl_805E1490[index] = *source;
+                    lbl_805E14E0[index] = 1;
                 }
+                continue;
+            }
+            lbl_805E14D0[index] = 1;
+            Vector3 *value;
+            Vector3 *destination;
+            Vector3 *previous;
+            int otherIndex = players->unknown0C[index];
+            if (otherIndex == -1) {
+                destination = previous = &result;
+            } else {
+                destination = previous = &lbl_805E1490[otherIndex];
+                lbl_805E14E0[otherIndex] = 1;
+            }
+            if (lbl_805E14E0[index] != 0) {
+                value = &lbl_805E1490[index];
+            } else {
+                value = source;
+            }
+            MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+            if (blend->flags & MOTION_BLEND_FLAG_1) {
+                if (i == 0) {
+                    previous = &state->unknown30.value;
+                }
+                InterpolateVector(destination, value, previous, lbl_805E14F0[index]);
+            } else {
+                *destination = *value;
             }
         }
     } while (pending);
     if (result.x != 1.0f || result.y != 1.0f || result.z != 1.0f) {
         lbl_805F13A8->Push();
-        for (int i = 0; i < players->count; i++) {
-            if (players->listedIndices[i] == -1) {
+        for (i = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
+            if (index == -1) {
                 break;
             }
             *lbl_805F13A8->GetTop() = lbl_805E12E0[i];
@@ -873,85 +931,95 @@ void fn_8041E420(void *data) {
 }
 
 void fn_8041E124(void *data) {
-    MotionDynamicStepData *step = (MotionDynamicStepData *)data;
-    MotionPlayerList *players = step->playerList;
+    int i;
+    int index;
+    int pending;
+    MotionPlayerList *players = *(MotionPlayerList **)data;
+    data = (MotionPlayerList **)data + 1;
+    MotionTransformState *state = *(MotionTransformState **)data;
+    data = (MotionTransformState **)data + 1;
     Vector3 result;
     Vector3 translation;
-    for (int i = 0; i < players->count; i++) {
-        int index = players->listedIndices[i];
+
+#ifndef SHADOW_MATCHING
+    /* See fn_8041DBD4. */
+    result.x = result.y = result.z = 0.0f;
+#endif
+
+    for (i = 0; i < players->count; i++) {
+        index = players->listedIndices[i];
         if (index == -1) {
             break;
         }
         lbl_805E14D0[index] = 0;
         lbl_805E14E0[index] = 0;
     }
-    int pending;
     do {
-        pending = 0;
-        for (int i = 0; i < players->count; i++) {
-            int index = players->listedIndices[i];
+        for (i = 0, pending = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
             if (pending && players->unknown0C[index] == -1) {
                 lbl_805E14C0[index] = 1;
-            } else {
-                lbl_805E14C0[index] = 0;
-                for (int j = i + 1; j < players->count; j++) {
-                    int otherIndex = players->listedIndices[j];
-                    if (otherIndex == -1) {
-                        break;
-                    }
-                    if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
-                        pending = 1;
-                        lbl_805E14C0[index] = 1;
-                        break;
-                    }
+                continue;
+            }
+            lbl_805E14C0[index] = 0;
+            for (int j = i + 1; j < players->count; j++) {
+                int otherIndex = players->listedIndices[j];
+                if (otherIndex == -1) {
+                    break;
+                }
+                if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                    lbl_805E14C0[index] = 1;
+                    pending = 1;
+                    break;
                 }
             }
         }
-        for (int i = 0; i < players->count; i++) {
-            int index = players->listedIndices[i];
+        for (i = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] == 0) {
-                const Vector3 *source = &step->tracks[index].data.scaled->value;
-                if (lbl_805E14C0[index] != 0) {
-                    if (lbl_805E14E0[index] == 0) {
-                        lbl_805E1490[index] = *source;
-                        lbl_805E14E0[index] = 1;
-                    }
-                } else {
-                    lbl_805E14D0[index] = 1;
-                    int otherIndex = players->unknown0C[index];
-                    Vector3 *destination;
-                    if (otherIndex == -1) {
-                        destination = &result;
-                    } else {
-                        destination = &lbl_805E1490[otherIndex];
-                        lbl_805E14E0[otherIndex] = 1;
-                    }
-                    if (lbl_805E14E0[index] != 0) {
-                        source = &lbl_805E1490[index];
-                    }
-                    if (step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) {
-                        const Vector3 *previous = destination;
-                        if (i == 0) {
-                            translation.x = step->state->matrix.values[0][3];
-                            translation.y = step->state->matrix.values[1][3];
-                            translation.z = step->state->matrix.values[2][3];
-                            previous = &translation;
-                        }
-                        float ratio = lbl_805E14F0[index];
-                        float inverse = 1.0f - ratio;
-                        destination->x = ratio * source->x + inverse * previous->x;
-                        destination->y = ratio * source->y + inverse * previous->y;
-                        destination->z = ratio * source->z + inverse * previous->z;
-                    } else {
-                        *destination = *source;
-                    }
+            if (lbl_805E14D0[index] != 0) {
+                continue;
+            }
+            Vector3 *source = MOTION_STEP_TRACK(Vector3, data, index);
+            if (lbl_805E14C0[index] != 0) {
+                if (lbl_805E14E0[index] == 0) {
+                    lbl_805E1490[index] = *source;
+                    lbl_805E14E0[index] = 1;
                 }
+                continue;
+            }
+            lbl_805E14D0[index] = 1;
+            Vector3 *value;
+            Vector3 *destination;
+            Vector3 *previous;
+            int otherIndex = players->unknown0C[index];
+            if (otherIndex == -1) {
+                destination = previous = &result;
+            } else {
+                destination = previous = &lbl_805E1490[otherIndex];
+                lbl_805E14E0[otherIndex] = 1;
+            }
+            if (lbl_805E14E0[index] != 0) {
+                value = &lbl_805E1490[index];
+            } else {
+                value = source;
+            }
+            MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+            if (blend->flags & MOTION_BLEND_FLAG_1) {
+                if (i == 0) {
+                    translation.x = state->matrix.values[0][3];
+                    translation.y = state->matrix.values[1][3];
+                    translation.z = state->matrix.values[2][3];
+                    previous = &translation;
+                }
+                InterpolateVector(destination, value, previous, lbl_805E14F0[index]);
+            } else {
+                *destination = *value;
             }
         }
     } while (pending);
@@ -959,12 +1027,26 @@ void fn_8041E124(void *data) {
 }
 
 void fn_8041DBD4(void *data) {
-    MotionDynamicStepData *step = (MotionDynamicStepData *)data;
-    MotionPlayerList *players = step->playerList;
-    Matrix34 result;
+    int i;
+    int index;
+    int pending;
+    MotionPlayerList *players = *(MotionPlayerList **)data;
+    data = (MotionPlayerList **)data + 1;
+    MotionTransformState *state = *(MotionTransformState **)data;
+    data = (MotionTransformState **)data + 1;
     Matrix34 current;
-    for (int i = 0; i < players->count; i++) {
-        int index = players->listedIndices[i];
+    Matrix34 result;
+
+    //! @bug The original uses result unset when every listed player has a player in unknown0C (or
+    //! none is listed), and when the first one has and a later one is blended into result. Portable
+    //! builds start with the value that leaves the matrix on the stack unchanged. The same holds
+    //! for fn_8041E124, fn_8041ED8C and fn_8041F290.
+#ifndef SHADOW_MATCHING
+    result.SetIdentity();
+#endif
+
+    for (i = 0; i < players->count; i++) {
+        index = players->listedIndices[i];
         if (index == -1) {
             break;
         }
@@ -972,107 +1054,94 @@ void fn_8041DBD4(void *data) {
         lbl_805E14E0[index] = 0;
     }
     lbl_805F13A8->Push();
-    int pending;
     do {
-        pending = 0;
-        for (int i = 0; i < players->count; i++) {
-            int index = players->listedIndices[i];
+        for (i = 0, pending = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
             if (pending && players->unknown0C[index] == -1) {
                 lbl_805E14C0[index] = 1;
-            } else {
-                lbl_805E14C0[index] = 0;
-                for (int j = i + 1; j < players->count; j++) {
-                    int otherIndex = players->listedIndices[j];
-                    if (otherIndex == -1) {
-                        break;
-                    }
-                    if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
-                        pending = 1;
-                        lbl_805E14C0[index] = 1;
-                        break;
-                    }
+                continue;
+            }
+            lbl_805E14C0[index] = 0;
+            for (int j = i + 1; j < players->count; j++) {
+                int otherIndex = players->listedIndices[j];
+                if (otherIndex == -1) {
+                    break;
+                }
+                if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                    lbl_805E14C0[index] = 1;
+                    pending = 1;
+                    break;
                 }
             }
         }
-        for (int i = 0; i < players->count; i++) {
-            int index = players->listedIndices[i];
+        for (i = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] == 0) {
-                const Vector3 *rotation = &step->tracks[index].data.reflected->value;
-                int unitsX =
-                    (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->x / MOTION_RADIANS_PER_TURN);
-                int unitsY =
-                    (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->y / MOTION_RADIANS_PER_TURN);
-                int unitsZ =
-                    (int)(MOTION_ANGLE_UNITS_PER_TURN * rotation->z / MOTION_RADIANS_PER_TURN);
-                if (lbl_805E14C0[index] != 0) {
-                    if (lbl_805E14E0[index] == 0) {
-                        lbl_805F13A8->GetTop()->SetIdentity();
-                        if (unitsZ != 0) {
-                            lbl_805F13A8->GetTop()->RotateZ(MOTION_RADIANS_PER_TURN *
-                                                            (unitsZ & 0xFFFF) /
-                                                            MOTION_ANGLE_UNITS_PER_TURN);
-                        }
-                        if (unitsY != 0) {
-                            lbl_805F13A8->GetTop()->RotateY(MOTION_RADIANS_PER_TURN *
-                                                            (unitsY & 0xFFFF) /
-                                                            MOTION_ANGLE_UNITS_PER_TURN);
-                        }
-                        if (unitsX != 0) {
-                            lbl_805F13A8->GetTop()->RotateX(MOTION_RADIANS_PER_TURN *
-                                                            (unitsX & 0xFFFF) /
-                                                            MOTION_ANGLE_UNITS_PER_TURN);
-                        }
-                        lbl_805E13D0[index] = *lbl_805F13A8->GetTop();
-                        lbl_805E14E0[index] = 1;
+            if (lbl_805E14D0[index] != 0) {
+                continue;
+            }
+            Vector3 *rotation = MOTION_STEP_TRACK(Vector3, data, index);
+            MotionAngles units;
+            units.x = MOTION_RADIANS_TO_UNITS(rotation->x);
+            units.y = MOTION_RADIANS_TO_UNITS(rotation->y);
+            units.z = MOTION_RADIANS_TO_UNITS(rotation->z);
+            if (lbl_805E14C0[index] != 0) {
+                if (lbl_805E14E0[index] == 0) {
+                    lbl_805F13A8->GetTop()->SetIdentity();
+                    if (units.z != 0) {
+                        lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
                     }
-                } else {
-                    lbl_805E14D0[index] = 1;
-                    int otherIndex = players->unknown0C[index];
-                    Matrix34 *destination;
-                    if (otherIndex == -1) {
-                        destination = &result;
-                    } else {
-                        destination = &lbl_805E13D0[otherIndex];
-                        lbl_805E14E0[otherIndex] = 1;
+                    if (units.y != 0) {
+                        lbl_805F13A8->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
                     }
-                    const Matrix34 *source;
-                    if (lbl_805E14E0[index] != 0) {
-                        source = &lbl_805E13D0[index];
-                    } else {
-                        lbl_805F13A8->GetTop()->SetIdentity();
-                        if (unitsZ != 0) {
-                            lbl_805F13A8->GetTop()->RotateZ(MOTION_RADIANS_PER_TURN *
-                                                            (unitsZ & 0xFFFF) /
-                                                            MOTION_ANGLE_UNITS_PER_TURN);
-                        }
-                        if (unitsY != 0) {
-                            lbl_805F13A8->GetTop()->RotateY(MOTION_RADIANS_PER_TURN *
-                                                            (unitsY & 0xFFFF) /
-                                                            MOTION_ANGLE_UNITS_PER_TURN);
-                        }
-                        if (unitsX != 0) {
-                            lbl_805F13A8->GetTop()->RotateX(MOTION_RADIANS_PER_TURN *
-                                                            (unitsX & 0xFFFF) /
-                                                            MOTION_ANGLE_UNITS_PER_TURN);
-                        }
-                        current = *lbl_805F13A8->GetTop();
-                        source = &current;
+                    if (units.x != 0) {
+                        lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
                     }
-                    if (step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) {
-                        if (i == 0) {
-                            fn_8041116C(destination, &step->state->matrix);
-                        }
-                        fn_8042062C(destination, source, destination, lbl_805E14F0[index]);
-                    } else {
-                        *destination = *source;
-                    }
+                    lbl_805E13D0[index] = *lbl_805F13A8->GetTop();
+                    lbl_805E14E0[index] = 1;
                 }
+                continue;
+            }
+            lbl_805E14D0[index] = 1;
+            Matrix34 *value;
+            Matrix34 *destination;
+            Matrix34 *previous;
+            int otherIndex = players->unknown0C[index];
+            if (otherIndex == -1) {
+                destination = previous = &result;
+            } else {
+                destination = previous = &lbl_805E13D0[otherIndex];
+                lbl_805E14E0[otherIndex] = 1;
+            }
+            if (lbl_805E14E0[index] != 0) {
+                value = &lbl_805E13D0[index];
+            } else {
+                lbl_805F13A8->GetTop()->SetIdentity();
+                if (units.z != 0) {
+                    lbl_805F13A8->GetTop()->RotateZ(MOTION_UNITS_TO_RADIANS(units.z));
+                }
+                if (units.y != 0) {
+                    lbl_805F13A8->GetTop()->RotateY(MOTION_UNITS_TO_RADIANS(units.y));
+                }
+                if (units.x != 0) {
+                    lbl_805F13A8->GetTop()->RotateX(MOTION_UNITS_TO_RADIANS(units.x));
+                }
+                current = *lbl_805F13A8->GetTop();
+                value = &current;
+            }
+            MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+            if (blend->flags & MOTION_BLEND_FLAG_1) {
+                if (i == 0) {
+                    fn_8041116C(previous, &state->matrix);
+                }
+                fn_8042062C(destination, value, previous, lbl_805E14F0[index]);
+            } else {
+                *destination = *value;
             }
         }
     } while (pending);
@@ -1081,82 +1150,88 @@ void fn_8041DBD4(void *data) {
 }
 
 void fn_8041D89C(void *data) {
-    MotionDynamicStepData *step = (MotionDynamicStepData *)data;
-    MotionPlayerList *players = step->playerList;
-    Vector3 result(1.0f, 1.0f, 1.0f);
-    for (int i = 0; i < players->count; i++) {
-        int index = players->listedIndices[i];
+    int i;
+    int index;
+    int pending;
+    MotionPlayerList *players = *(MotionPlayerList **)data;
+    data = (MotionPlayerList **)data + 1;
+    MotionTransformState *state = *(MotionTransformState **)data;
+    data = (MotionTransformState **)data + 1;
+    Vector3 result;
+
+    result.x = result.y = result.z = 1.0f;
+    for (i = 0; i < players->count; i++) {
+        index = players->listedIndices[i];
         if (index == -1) {
             break;
         }
         lbl_805E14D0[index] = 0;
         lbl_805E14E0[index] = 0;
     }
-    int pending;
     do {
-        pending = 0;
-        for (int i = 0; i < players->count; i++) {
-            int index = players->listedIndices[i];
+        for (i = 0, pending = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
             if (pending && players->unknown0C[index] == -1) {
                 lbl_805E14C0[index] = 1;
-            } else {
-                lbl_805E14C0[index] = 0;
-                for (int j = i + 1; j < players->count; j++) {
-                    int otherIndex = players->listedIndices[j];
-                    if (otherIndex == -1) {
-                        break;
-                    }
-                    if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
-                        pending = 1;
-                        lbl_805E14C0[index] = 1;
-                        break;
-                    }
+                continue;
+            }
+            lbl_805E14C0[index] = 0;
+            for (int j = i + 1; j < players->count; j++) {
+                int otherIndex = players->listedIndices[j];
+                if (otherIndex == -1) {
+                    break;
+                }
+                if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                    lbl_805E14C0[index] = 1;
+                    pending = 1;
+                    break;
                 }
             }
         }
-        for (int i = 0; i < players->count; i++) {
-            int index = players->listedIndices[i];
+        for (i = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] == 0) {
-                const Vector3 *source = &step->tracks[index].data.vector->value;
-                if (lbl_805E14C0[index] != 0) {
-                    if (lbl_805E14E0[index] == 0) {
-                        lbl_805E1490[index] = *source;
-                        lbl_805E14E0[index] = 1;
-                    }
-                } else {
-                    lbl_805E14D0[index] = 1;
-                    int otherIndex = players->unknown0C[index];
-                    Vector3 *destination;
-                    if (otherIndex == -1) {
-                        destination = &result;
-                    } else {
-                        destination = &lbl_805E1490[otherIndex];
-                        lbl_805E14E0[otherIndex] = 1;
-                    }
-                    if (lbl_805E14E0[index] != 0) {
-                        source = &lbl_805E1490[index];
-                    }
-                    if (step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) {
-                        const Vector3 *previous = destination;
-                        if (i == 0) {
-                            fn_80411328(&result, &step->state->matrix);
-                            previous = &result;
-                        }
-                        float ratio = lbl_805E14F0[index];
-                        float inverse = 1.0f - ratio;
-                        destination->x = ratio * source->x + inverse * previous->x;
-                        destination->y = ratio * source->y + inverse * previous->y;
-                        destination->z = ratio * source->z + inverse * previous->z;
-                    } else {
-                        *destination = *source;
-                    }
+            if (lbl_805E14D0[index] != 0) {
+                continue;
+            }
+            Vector3 *source = MOTION_STEP_TRACK(Vector3, data, index);
+            if (lbl_805E14C0[index] != 0) {
+                if (lbl_805E14E0[index] == 0) {
+                    lbl_805E1490[index] = *source;
+                    lbl_805E14E0[index] = 1;
                 }
+                continue;
+            }
+            lbl_805E14D0[index] = 1;
+            Vector3 *value;
+            Vector3 *destination;
+            Vector3 *previous;
+            int otherIndex = players->unknown0C[index];
+            if (otherIndex == -1) {
+                destination = previous = &result;
+            } else {
+                destination = previous = &lbl_805E1490[otherIndex];
+                lbl_805E14E0[otherIndex] = 1;
+            }
+            if (lbl_805E14E0[index] != 0) {
+                value = &lbl_805E1490[index];
+            } else {
+                value = source;
+            }
+            MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+            if (blend->flags & MOTION_BLEND_FLAG_1) {
+                if (i == 0) {
+                    fn_80411328(&result, &state->matrix);
+                    previous = &result;
+                }
+                InterpolateVector(destination, value, previous, lbl_805E14F0[index]);
+            } else {
+                *destination = *value;
             }
         }
     } while (pending);
@@ -1165,82 +1240,99 @@ void fn_8041D89C(void *data) {
     }
 }
 
+/* fn_8041D580 and the other callbacks that fn_804194B8 installs for steps with tracks combine the
+ * values that the listed players have for the step and apply the result to the matrix on the stack
+ * (behaviour inferred): fn_8041D580 and fn_8041D89C a scale, fn_8041DBD4 a rotation, fn_8041E124 a
+ * translation. fn_8041E618, fn_8041E9C4, fn_8041ED8C and fn_8041F290 do the same for a node whose
+ * values[0] is 1 and also change the matrices of the players in lbl_805E12E0.
+ *
+ * A player whose unknown0C names another player is blended into the value of that player, with its
+ * ratio in lbl_805E14F0. A player waits (lbl_805E14C0) while a later one in the list still has to
+ * be blended into it; behind a waiting player those with -1 in unknown0C wait as well. The passes
+ * repeat until none has to wait. lbl_805E14D0 marks the players that are done, lbl_805E14E0 those
+ * with a value in the work array (lbl_805E1490 or lbl_805E13D0). */
 void fn_8041D580(void *data) {
-    MotionDynamicStepData *step = (MotionDynamicStepData *)data;
-    MotionPlayerList *players = step->playerList;
-    Vector3 result(1.0f, 1.0f, 1.0f);
-    for (int i = 0; i < players->count; i++) {
-        int index = players->listedIndices[i];
+    int i;
+    int index;
+    int pending;
+    MotionPlayerList *players = *(MotionPlayerList **)data;
+    data = (MotionPlayerList **)data + 1;
+    MotionTransformState *state = *(MotionTransformState **)data;
+    data = (MotionTransformState **)data + 1;
+    Vector3 result;
+
+    result.x = result.y = result.z = 1.0f;
+    for (i = 0; i < players->count; i++) {
+        index = players->listedIndices[i];
         if (index == -1) {
             break;
         }
         lbl_805E14D0[index] = 0;
         lbl_805E14E0[index] = 0;
     }
-    int pending;
     do {
-        pending = 0;
-        for (int i = 0; i < players->count; i++) {
-            int index = players->listedIndices[i];
+        for (i = 0, pending = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
             if (pending && players->unknown0C[index] == -1) {
                 lbl_805E14C0[index] = 1;
-            } else {
-                lbl_805E14C0[index] = 0;
-                for (int j = i + 1; j < players->count; j++) {
-                    int otherIndex = players->listedIndices[j];
-                    if (otherIndex == -1) {
-                        break;
-                    }
-                    if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
-                        pending = 1;
-                        lbl_805E14C0[index] = 1;
-                        break;
-                    }
+                continue;
+            }
+            lbl_805E14C0[index] = 0;
+            for (int j = i + 1; j < players->count; j++) {
+                int otherIndex = players->listedIndices[j];
+                if (otherIndex == -1) {
+                    break;
+                }
+                if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                    lbl_805E14C0[index] = 1;
+                    pending = 1;
+                    break;
                 }
             }
         }
-        for (int i = 0; i < players->count; i++) {
-            int index = players->listedIndices[i];
+        for (i = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] == 0) {
-                const Vector3 *source = &step->tracks[index].data.vector->value;
-                if (lbl_805E14C0[index] != 0) {
-                    if (lbl_805E14E0[index] == 0) {
-                        lbl_805E1490[index] = *source;
-                        lbl_805E14E0[index] = 1;
-                    }
-                } else {
-                    lbl_805E14D0[index] = 1;
-                    int otherIndex = players->unknown0C[index];
-                    Vector3 *destination;
-                    if (otherIndex == -1) {
-                        destination = &result;
-                    } else {
-                        destination = &lbl_805E1490[otherIndex];
-                        lbl_805E14E0[otherIndex] = 1;
-                    }
-                    if (lbl_805E14E0[index] != 0) {
-                        source = &lbl_805E1490[index];
-                    }
-                    if (step->tracks[index].state->flags & MOTION_BLEND_FLAG_1) {
-                        const Vector3 *previous = destination;
-                        if (i == 0) {
-                            previous = &step->state->unknown30.value;
-                        }
-                        float ratio = lbl_805E14F0[index];
-                        float inverse = 1.0f - ratio;
-                        destination->x = ratio * source->x + inverse * previous->x;
-                        destination->y = ratio * source->y + inverse * previous->y;
-                        destination->z = ratio * source->z + inverse * previous->z;
-                    } else {
-                        *destination = *source;
-                    }
+            if (lbl_805E14D0[index] != 0) {
+                continue;
+            }
+            Vector3 *source = MOTION_STEP_TRACK(Vector3, data, index);
+            if (lbl_805E14C0[index] != 0) {
+                if (lbl_805E14E0[index] == 0) {
+                    lbl_805E1490[index] = *source;
+                    lbl_805E14E0[index] = 1;
                 }
+                continue;
+            }
+            lbl_805E14D0[index] = 1;
+            Vector3 *value;
+            Vector3 *destination;
+            Vector3 *previous;
+            int otherIndex = players->unknown0C[index];
+            if (otherIndex == -1) {
+                destination = previous = &result;
+            } else {
+                destination = previous = &lbl_805E1490[otherIndex];
+                lbl_805E14E0[otherIndex] = 1;
+            }
+            if (lbl_805E14E0[index] != 0) {
+                value = &lbl_805E1490[index];
+            } else {
+                value = source;
+            }
+            MotionBlend *blend = MOTION_STEP_BLEND(data, index);
+            if (blend->flags & MOTION_BLEND_FLAG_1) {
+                if (i == 0) {
+                    previous = &state->unknown30.value;
+                }
+                InterpolateVector(destination, value, previous, lbl_805E14F0[index]);
+            } else {
+                *destination = *value;
             }
         }
     } while (pending);
@@ -2548,20 +2640,23 @@ void fn_8041A83C(_stMtnPlayWork *control, MotionNode *node) {
 
 void fn_8041A440(_stMtnPlayWork *control) {
     int playerCount = control->playerList.count;
-    int count;
-    for (count = 1; count < playerCount * 2; count++) {
-        int index = control->playerList.listedIndices[count];
+    int i;
+    int index;
+    int pending;
+
+    for (i = 1; i < control->playerList.count * 2; i++) {
+        index = control->playerList.listedIndices[i];
         if (index == -1) {
             break;
         }
-        MotionPlayer *player = &control->players[index];
-        if (!(player->flags & MOTION_PLAYER_ACTIVE) || player->blend->kindSecond == 0) {
+        if (!(control->players[index].flags & MOTION_PLAYER_ACTIVE) ||
+            control->players[index].blend->kindSecond == 0) {
             break;
         }
     }
-    control->playerList.count = count;
-    for (int i = 0; i < control->playerList.count; i++) {
-        int index = control->playerList.listedIndices[i];
+    control->playerList.count = i;
+    for (i = 0; i < control->playerList.count; i++) {
+        index = control->playerList.listedIndices[i];
         if (index == -1) {
             break;
         }
@@ -2571,83 +2666,84 @@ void fn_8041A440(_stMtnPlayWork *control) {
         }
         lbl_805E12E0[i] = player->unknown00;
     }
-    for (int i = 0; i < control->playerList.count; i++) {
-        int index = control->playerList.listedIndices[i];
+    for (i = 0; i < control->playerList.count; i++) {
+        index = control->playerList.listedIndices[i];
         if (index == -1) {
             break;
         }
         lbl_805E14D0[index] = 0;
         lbl_805E14E0[index] = 0;
     }
-    int pending;
     do {
-        pending = 0;
-        for (int i = 0; i < control->playerList.count; i++) {
-            int index = control->playerList.listedIndices[i];
+        for (i = 0, pending = 0; i < control->playerList.count; i++) {
+            index = control->playerList.listedIndices[i];
             if (index == -1) {
                 break;
             }
             if (pending && control->playerList.unknown0C[index] == -1) {
                 lbl_805E14C0[index] = 1;
-            } else {
-                lbl_805E14C0[index] = 0;
-                for (int j = i + 1; j < control->playerList.count; j++) {
-                    int otherIndex = control->playerList.listedIndices[j];
-                    if (otherIndex == -1) {
-                        break;
-                    }
-                    if (lbl_805E14D0[otherIndex] == 0 &&
-                        index == control->playerList.unknown0C[otherIndex]) {
-                        pending = 1;
-                        lbl_805E14C0[index] = 1;
-                        break;
-                    }
+                continue;
+            }
+            lbl_805E14C0[index] = 0;
+            for (int j = i + 1; j < control->playerList.count; j++) {
+                int otherIndex = control->playerList.listedIndices[j];
+                if (otherIndex == -1) {
+                    break;
+                }
+                if (lbl_805E14D0[otherIndex] == 0 &&
+                    control->playerList.unknown0C[otherIndex] == index) {
+                    lbl_805E14C0[index] = 1;
+                    pending = 1;
+                    break;
                 }
             }
         }
-        for (int i = 0; i < control->playerList.count; i++) {
-            int index = control->playerList.listedIndices[i];
+        for (i = 0; i < control->playerList.count; i++) {
+            index = control->playerList.listedIndices[i];
             if (index == -1) {
                 break;
             }
-            if (lbl_805E14D0[index] == 0) {
-                MotionPlayer *player = &control->players[index];
-                if (lbl_805E14C0[index] != 0) {
-                    if (lbl_805E14E0[index] == 0) {
-                        lbl_805E13D0[index] = player->unknown00;
-                        lbl_805E14E0[index] = 1;
-                    }
-                } else {
-                    lbl_805E14D0[index] = 1;
-                    int otherIndex = control->playerList.unknown0C[index];
-                    Matrix34 *destination;
-                    if (otherIndex == -1) {
-                        destination = &control->unknown30;
-                    } else {
-                        destination = &lbl_805E13D0[otherIndex];
-                        lbl_805E14E0[otherIndex] = 1;
-                    }
-                    Matrix34 *matrix = &player->unknown00;
-                    if (lbl_805E14E0[index] != 0) {
-                        matrix = &lbl_805E13D0[index];
-                    }
-                    if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-                        Matrix34 *other = destination;
-                        if (i == 0) {
-                            other = &control->unknown30;
-                        }
-                        fn_80420590(destination, matrix, other, lbl_805E14F0[index]);
-                    } else {
-                        *destination = *matrix;
-                    }
+            if (lbl_805E14D0[index] != 0) {
+                continue;
+            }
+            MotionPlayer *player = &control->players[index];
+            if (lbl_805E14C0[index] != 0) {
+                if (lbl_805E14E0[index] == 0) {
+                    lbl_805E13D0[index] = player->unknown00;
+                    lbl_805E14E0[index] = 1;
                 }
+                continue;
+            }
+            lbl_805E14D0[index] = 1;
+            Matrix34 *value;
+            Matrix34 *destination;
+            Matrix34 *previous;
+            int otherIndex = control->playerList.unknown0C[index];
+            if (otherIndex == -1) {
+                destination = previous = &control->unknown30;
+            } else {
+                destination = previous = &lbl_805E13D0[otherIndex];
+                lbl_805E14E0[otherIndex] = 1;
+            }
+            if (lbl_805E14E0[index] != 0) {
+                value = &lbl_805E13D0[index];
+            } else {
+                value = &player->unknown00;
+            }
+            if (player->blend->flags & MOTION_BLEND_FLAG_1) {
+                if (i == 0) {
+                    previous = &control->unknown30;
+                }
+                fn_80420590(destination, value, previous, lbl_805E14F0[index]);
+            } else {
+                *destination = *value;
             }
         }
     } while (pending);
 
     control->flags |= 0x10000;
-    for (int i = 0; i < control->playerList.count; i++) {
-        int index = control->playerList.listedIndices[i];
+    for (i = 0; i < control->playerList.count; i++) {
+        index = control->playerList.listedIndices[i];
         if (index == -1) {
             break;
         }
@@ -3630,6 +3726,10 @@ void fn_80418044(_stMtnPlayWork *control) {
 
 void fn_804175C8(_stMtnPlayWork *control) {
     int combineOffsets = 0;
+    int i;
+    int listedIndex;
+    MotionPlayer *player;
+
     if (control->rootNode->definition->values[0] == 1 &&
         (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
         control->vectors[4].value.x = control->transforms->matrix.values[0][3];
@@ -3656,210 +3756,232 @@ void fn_804175C8(_stMtnPlayWork *control) {
     lbl_805F13A8->GetTop()->Translate(control->vectors[0].value);
     lbl_805F13A8->GetTop()->Multiply(control->matrix);
     lbl_805F13A8->GetTop()->Invert();
-    for (int i = 0; i < control->playerList.count; i++) {
-        int index = control->playerList.listedIndices[i];
-        if (index == -1) {
+    for (i = 0; i < control->playerList.count; i++) {
+        listedIndex = control->playerList.listedIndices[i];
+        if (listedIndex == -1) {
             break;
         }
-        MotionPlayer *player = &control->players[index];
-        if (i == 0 || (player->flags & MOTION_PLAYER_ACTIVE)) {
-            lbl_805F13A8->Push();
-            lbl_805F13A8->GetTop()->Multiply(player->unknown00);
-            player->unknown00 = *lbl_805F13A8->GetTop();
-            lbl_805F13A8->Pop();
-            if (player->flags & MOTION_PLAYER_FLAG_1000000) {
-                player->unknown30 = player->unknown00;
+        player = &control->players[listedIndex];
+        if (i != 0 && !(player->flags & MOTION_PLAYER_ACTIVE)) {
+            continue;
+        }
+        lbl_805F13A8->Push();
+        lbl_805F13A8->GetTop()->Multiply(player->unknown00);
+        player->unknown00 = *lbl_805F13A8->GetTop();
+        lbl_805F13A8->Pop();
+        if (player->flags & MOTION_PLAYER_FLAG_1000000) {
+            player->unknown30 = player->unknown00;
+        } else {
+            fn_804113E8(&player->unknown00, &player->unknown30);
+        }
+        if (control->rootNode->definition->values[0] == 1 &&
+            (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
+            if (control->flags & 0x1) {
+                player->unknownF0.value.x = player->unknownE0.value.x - player->unknownD0.value.x;
+                player->unknownF0.value.y = player->unknownE0.value.y - player->unknownD0.value.y;
+                player->unknownF0.value.z = player->unknownE0.value.z - player->unknownD0.value.z;
             } else {
-                fn_804113E8(&player->unknown00, &player->unknown30);
+                player->unknownF0.value.x = player->unknownE0.value.x - player->unknownD0.value.x;
+                player->unknownF0.value.y = 0.0f;
+                player->unknownF0.value.z = player->unknownE0.value.z - player->unknownD0.value.z;
             }
-            if (control->rootNode->definition->values[0] == 1 &&
-                (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
-                if (control->flags & 0x1) {
-                    player->unknownF0.value.x =
-                        player->unknownE0.value.x - player->unknownD0.value.x;
-                    player->unknownF0.value.y =
-                        player->unknownE0.value.y - player->unknownD0.value.y;
-                    player->unknownF0.value.z =
-                        player->unknownE0.value.z - player->unknownD0.value.z;
+            player->unknownD0.value = player->unknownE0.value;
+        }
+        if (player->blend->flags & MOTION_BLEND_FLAG_1) {
+            if (i == 0) {
+                lbl_805F13A8->Push();
+                lbl_805F13A8->GetTop()->Multiply(control->unknown30);
+                control->unknown30 = *lbl_805F13A8->GetTop();
+                lbl_805F13A8->Pop();
+                if (control->flags & 0x10000) {
+                    control->unknown60 = control->unknown30;
                 } else {
-                    player->unknownF0.value.x =
-                        player->unknownE0.value.x - player->unknownD0.value.x;
-                    player->unknownF0.value.y = 0.0f;
-                    player->unknownF0.value.z =
-                        player->unknownE0.value.z - player->unknownD0.value.z;
+                    fn_804113E8(&control->unknown30, &control->unknown60);
                 }
-                player->unknownD0.value = player->unknownE0.value;
             }
-            if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-                if (i == 0) {
-                    lbl_805F13A8->Push();
-                    lbl_805F13A8->GetTop()->Multiply(control->unknown30);
-                    control->unknown30 = *lbl_805F13A8->GetTop();
-                    lbl_805F13A8->Pop();
-                    if (control->flags & 0x10000) {
-                        control->unknown60 = control->unknown30;
-                    } else {
-                        fn_804113E8(&control->unknown30, &control->unknown60);
-                    }
-                }
-                if (player->blend->kindSecond == 1) {
-                    int otherIndex = control->playerList.unknown0C[index];
-                    if (otherIndex != -1) {
-                        MotionPlayer *other = &control->players[otherIndex];
-                        if (other->flags & MOTION_PLAYER_ACTIVE) {
-                            float ratio = player->blend->ratioSecond;
-                            MotionNodeEntry *entry = &control->rootNode->entries[index];
-                            if (entry->unknown00 != 0) {
-                                ratio = ratio * entry->unknown08 + entry->unknown0C;
-                            }
-                            Vector3 a;
-                            Vector3 b;
-                            Vector3 offset;
-                            a = other->unknownF0.value;
-                            b = player->unknownF0.value;
-                            lbl_805F13A8->Push();
-                            *lbl_805F13A8->GetTop() = other->unknown00;
-                            offset.x = ratio * (b.x - a.x);
-                            offset.y = ratio * (b.y - a.y);
-                            offset.z = ratio * (b.z - a.z);
-                            lbl_805F13A8->GetTop()->Translate(offset);
-                            other->unknown00 = *lbl_805F13A8->GetTop();
-                            *lbl_805F13A8->GetTop() = player->unknown00;
-                            offset.x = (1.0f - ratio) * (a.x - b.x);
-                            offset.y = (1.0f - ratio) * (a.y - b.y);
-                            offset.z = (1.0f - ratio) * (a.z - b.z);
-                            lbl_805F13A8->GetTop()->Translate(offset);
-                            player->unknown00 = *lbl_805F13A8->GetTop();
-                            lbl_805F13A8->Pop();
-                            player->range.speed =
-                                (other->range.speed *
-                                 (player->range.endFrame - player->range.startFrame)) /
-                                (other->range.endFrame - other->range.startFrame);
-                        }
-                    }
-                } else if (player->blend->kindSecond == 0 && (control->flags & 0x4) &&
-                           control->rootNode->definition->values[0] == 1 &&
-                           (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
+            /* Matching workaround: the empty case for kind 2. The original has an unreachable
+             * branch past the switch in front of the code of kind 0 (0x80417924), which the
+             * compiler leaves only for a case of its own. Revisit if another form gives that
+             * branch. */
+            switch (player->blend->kindSecond) {
+            case 2:
+            default:
+                break;
+            case 0:
+                if ((control->flags & 0x4) && control->rootNode->definition->values[0] == 1 &&
+                    (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
                     combineOffsets = 1;
                 }
+                break;
+            case 1: {
+                int targetIndex = control->playerList.unknown0C[listedIndex];
+                if (targetIndex == -1) {
+                    break;
+                }
+                MotionPlayer *target = &control->players[targetIndex];
+                if (!(target->flags & MOTION_PLAYER_ACTIVE)) {
+                    break;
+                }
+                Vector3 a;
+                Vector3 b;
+                Vector3 offset;
+                MotionNodeEntry *entry = &control->rootNode->entries[listedIndex];
+                float ratio = player->blend->ratioSecond;
+                if (entry->unknown00 != 0) {
+                    ratio = ratio * entry->unknown08 + entry->unknown0C;
+                }
+                a = target->unknownF0.value;
+                b = player->unknownF0.value;
+                lbl_805F13A8->Push();
+                *lbl_805F13A8->GetTop() = target->unknown00;
+                offset.x = ratio * (b.x - a.x);
+                offset.y = ratio * (b.y - a.y);
+                offset.z = ratio * (b.z - a.z);
+                lbl_805F13A8->GetTop()->Translate(offset);
+                target->unknown00 = *lbl_805F13A8->GetTop();
+                *lbl_805F13A8->GetTop() = player->unknown00;
+                ratio = 1.0f - ratio;
+                offset.x = ratio * (a.x - b.x);
+                offset.y = ratio * (a.y - b.y);
+                offset.z = ratio * (a.z - b.z);
+                lbl_805F13A8->GetTop()->Translate(offset);
+                player->unknown00 = *lbl_805F13A8->GetTop();
+                lbl_805F13A8->Pop();
+                player->range.speed =
+                    (target->range.speed * (player->range.endFrame - player->range.startFrame)) /
+                    (target->range.endFrame - target->range.startFrame);
+                break;
+            }
             }
         }
     }
     if (combineOffsets) {
-        Vector3 movement;
+        int index;
+        int otherIndex;
+        int pending;
         Vector3 offset;
+        Vector3 movement;
         Vector3 reference;
+
         movement = control->vectors[5].value;
         fn_8041157C(&movement, 0, &movement);
+        //! @bug The original does not set reference before the last loop, which reads it unset when
+        //! the first active player there has a player in unknown0C. Portable builds then leave the
+        //! matrix of that player unchanged.
+#ifndef SHADOW_MATCHING
+        reference = movement;
+#endif
         lbl_805F13A8->Push();
-        for (int i = 0; i < control->playerList.count; i++) {
-            int index = control->playerList.listedIndices[i];
+        MotionPlayerList *players = &control->playerList;
+        for (i = 0; i < players->count; i++) {
+            index = players->listedIndices[i];
             if (index == -1) {
                 break;
             }
             lbl_805E14D0[index] = 0;
             lbl_805E14E0[index] = 0;
         }
-        int pending;
         do {
-            pending = 0;
-            for (int i = 0; i < control->playerList.count; i++) {
-                int index = control->playerList.listedIndices[i];
+            for (i = 0, pending = 0; i < players->count; i++) {
+                index = players->listedIndices[i];
                 if (index == -1) {
                     break;
                 }
-                if (pending && control->playerList.unknown0C[index] == -1) {
+                if (pending && players->unknown0C[index] == -1) {
                     lbl_805E14C0[index] = 1;
-                } else {
-                    lbl_805E14C0[index] = 0;
-                    for (int j = i + 1; j < control->playerList.count; j++) {
-                        int otherIndex = control->playerList.listedIndices[j];
-                        if (otherIndex == -1) {
-                            break;
-                        }
-                        if (lbl_805E14D0[otherIndex] == 0 &&
-                            index == control->playerList.unknown0C[otherIndex]) {
-                            pending = 1;
-                            lbl_805E14C0[index] = 1;
-                            break;
-                        }
+                    continue;
+                }
+                lbl_805E14C0[index] = 0;
+                for (int j = i + 1; j < players->count; j++) {
+                    otherIndex = players->listedIndices[j];
+                    if (otherIndex == -1) {
+                        break;
+                    }
+                    if (lbl_805E14D0[otherIndex] == 0 && players->unknown0C[otherIndex] == index) {
+                        lbl_805E14C0[index] = 1;
+                        pending = 1;
+                        break;
                     }
                 }
             }
-            for (int i = 0; i < control->playerList.count; i++) {
-                int index = control->playerList.listedIndices[i];
+            for (i = 0; i < players->count; i++) {
+                index = players->listedIndices[i];
                 if (index == -1) {
                     break;
                 }
-                if (lbl_805E14D0[index] == 0) {
-                    MotionPlayer *player = &control->players[index];
-                    offset = player->unknownF0.value;
-                    *lbl_805F13A8->GetTop() = player->unknown00;
-                    fn_8041157C(&offset, 0, &offset);
-                    if (lbl_805E14C0[index] != 0) {
-                        if (lbl_805E14E0[index] == 0) {
-                            lbl_805E1490[index] = offset;
-                            lbl_805E14E0[index] = 1;
-                        }
-                    } else {
-                        lbl_805E14D0[index] = 1;
-                        int otherIndex = control->playerList.unknown0C[index];
-                        Vector3 *destination = &lbl_805E1490[index];
-                        if (otherIndex != -1) {
-                            destination = &lbl_805E1490[otherIndex];
-                            lbl_805E14E0[otherIndex] = 1;
-                        }
-                        const Vector3 *value = &offset;
-                        if (lbl_805E14E0[index] != 0) {
-                            value = &lbl_805E1490[index];
-                        }
-                        if ((player->blend->flags & MOTION_BLEND_FLAG_1) && otherIndex != -1) {
-                            float ratio = player->blend->ratioSecond;
-                            MotionNodeEntry *entry = &control->rootNode->entries[index];
-                            if (entry->unknown00 != 0) {
-                                ratio = ratio * entry->unknown08 + entry->unknown0C;
-                            }
-                            float complement = 1.0f - ratio;
-                            destination->x = ratio * value->x + complement * destination->x;
-                            destination->y = ratio * value->y + complement * destination->y;
-                            destination->z = ratio * value->z + complement * destination->z;
-                        } else {
-                            *destination = *value;
-                        }
+                if (lbl_805E14D0[index] != 0) {
+                    continue;
+                }
+                player = &control->players[index];
+                offset = player->unknownF0.value;
+                *lbl_805F13A8->GetTop() = player->unknown00;
+                fn_8041157C(&offset, 0, &offset);
+                if (lbl_805E14C0[index] != 0) {
+                    if (lbl_805E14E0[index] == 0) {
+                        lbl_805E1490[index] = offset;
+                        lbl_805E14E0[index] = 1;
                     }
+                    continue;
+                }
+                lbl_805E14D0[index] = 1;
+                Vector3 *value;
+                Vector3 *destination;
+                Vector3 *previous;
+                otherIndex = players->unknown0C[index];
+                if (otherIndex == -1) {
+                    destination = previous = &lbl_805E1490[index];
+                } else {
+                    destination = previous = &lbl_805E1490[otherIndex];
+                    lbl_805E14E0[otherIndex] = 1;
+                }
+                if (lbl_805E14E0[index] != 0) {
+                    value = &lbl_805E1490[index];
+                } else {
+                    value = &offset;
+                }
+                if ((player->blend->flags & MOTION_BLEND_FLAG_1) && otherIndex != -1) {
+                    MotionNodeEntry *entry = &control->rootNode->entries[index];
+                    float ratio = player->blend->ratioSecond;
+                    if (entry->unknown00 != 0) {
+                        ratio = ratio * entry->unknown08 + entry->unknown0C;
+                    }
+                    InterpolateVector(destination, value, previous, ratio);
+                } else {
+                    *destination = *value;
                 }
             }
         } while (pending);
-        for (int i = 0; i < control->playerList.count; i++) {
-            int index = control->playerList.listedIndices[i];
-            if (index == -1) {
+        for (i = 0; i < control->playerList.count; i++) {
+            listedIndex = control->playerList.listedIndices[i];
+            if (listedIndex == -1) {
                 break;
             }
-            MotionPlayer *player = &control->players[index];
-            if (player->flags & MOTION_PLAYER_ACTIVE) {
-                if (i == 0) {
-                    lbl_805F13A8->GetTop()->SetIdentity();
-                    lbl_805F13A8->GetTop()->Translate(movement);
-                    lbl_805F13A8->GetTop()->Multiply(control->unknown30);
-                    control->unknown30 = *lbl_805F13A8->GetTop();
-                }
-                if (control->playerList.unknown0C[index] == -1) {
-                    reference = lbl_805E1490[index];
-                }
-                offset.x = movement.x - reference.x;
-                offset.y = movement.y - reference.y;
-                offset.z = movement.z - reference.z;
-                lbl_805F13A8->GetTop()->SetIdentity();
-                lbl_805F13A8->GetTop()->Translate(offset);
-                lbl_805F13A8->GetTop()->Multiply(player->unknown00);
-                player->unknown00 = *lbl_805F13A8->GetTop();
+            player = &control->players[listedIndex];
+            if (!(player->flags & MOTION_PLAYER_ACTIVE)) {
+                continue;
             }
+            if (i == 0) {
+                lbl_805F13A8->GetTop()->SetIdentity();
+                lbl_805F13A8->GetTop()->Translate(movement);
+                lbl_805F13A8->GetTop()->Multiply(control->unknown30);
+                control->unknown30 = *lbl_805F13A8->GetTop();
+            }
+            if (control->playerList.unknown0C[listedIndex] == -1) {
+                reference = lbl_805E1490[listedIndex];
+            }
+            offset.x = movement.x - reference.x;
+            offset.y = movement.y - reference.y;
+            offset.z = movement.z - reference.z;
+            lbl_805F13A8->GetTop()->SetIdentity();
+            lbl_805F13A8->GetTop()->Translate(offset);
+            lbl_805F13A8->GetTop()->Multiply(player->unknown00);
+            player->unknown00 = *lbl_805F13A8->GetTop();
         }
         lbl_805F13A8->Pop();
     }
     lbl_805F13A8->Pop();
-    for (int i = 0; i < control->playerList.count; i++) {
-        MotionPlayer *player = &control->players[i];
+    for (i = 0; i < control->playerList.count; i++) {
+        player = &control->players[i];
         player->requestedMotionId = 0;
         player->requestedRange.startFrame = -1.0f;
         player->requestedRange.endFrame = -1.0f;
