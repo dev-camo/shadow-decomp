@@ -68,7 +68,7 @@ class Phase::phaseImpl {
     /* 0x0C */ UnkMenuSettings_802B9EBC<UnkBattleValues_802C4154> m_settings;
     /* 0x2C */ Chao::CSD::CProject *m_project;
     /* 0x30 */ u8 field_0x30[0x34 - 0x30];
-    /* The phase UnkObject_802B7534 switches to when the menu is left (name inferred). */
+    /* The advertise mode that UnkObject_802B7534 switches to when the menu is left. */
     /* 0x34 */ int field_0x34;
     /* The last player whose box is marked as taken (meaning inferred from fn_802C1028). */
     /* 0x38 */ int field_0x38;
@@ -327,7 +327,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             m_step = 2;
         } else if (fn_802B7D5C(2, 4)) {
             AudioManager::Instance()->Play(0xE004, 0, NULL);
-            field_0x34 = 1;
+            field_0x34 = UnkObject_802B7534::MODE_TITLE;
             fn_802C3F3C(3, true);
         } else if (fn_802C1A14(&m_settings.Get().cursor[0], 4)) {
             AudioManager::Instance()->Play(0xE002, 0, NULL);
@@ -516,7 +516,7 @@ bool Phase::phaseImpl::fn_802C1BA0() {
                 fn_802C0F94();
             }
             m_settings.m_returnState = m_state;
-            field_0x34 = 0;
+            field_0x34 = UnkObject_802B7534::MODE_NONE;
             fn_802C3F3C(3, true);
         } else if (fn_802B7D5C(2, 4) || fn_802B7D5C(2, 5)) {
             AudioManager::Instance()->Play(0xE004, 0, NULL);
@@ -547,7 +547,7 @@ bool Phase::phaseImpl::fn_802C1BA0() {
     return true;
 }
 
-/* State 3: fades out, then switches the phase holder to field_0x34. */
+/* State 3: fades out, then switches to the advertise mode field_0x34. */
 bool Phase::phaseImpl::fn_802C1B24() {
     switch (m_step) {
     case 0:

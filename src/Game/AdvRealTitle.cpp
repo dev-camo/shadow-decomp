@@ -248,22 +248,22 @@ void Phase::phaseImpl::fn_802BDE90() {
     }
 }
 
-/* Fades out, then stops the music and goes to phase 0 (state 7). */
+/* Fades out, then stops the music and requests MODE_NONE (state 7). */
 void Phase::phaseImpl::fn_802BDE40() {
     fn_80173878(1.0f, 0, 1);
     if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
         Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
             ->fn_802C839C(0);
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            0);
+            UnkObject_802B7534::MODE_NONE);
     }
 }
 
 /* Runs the main menu (state 3): opens it (step 0). Once fn_802E5810 allows it, browses the items
  * with sets 3 and 4, chooses with set 1 and goes back to the title (state 2) with set 2; choosing
  * "Menu_2P" when fn_802BCC8C is false shows the message 0x4A instead (step 1). Step 2 goes to the
- * one player menu (state 4), to phase 7 or to phase 2; step 3 waits for the message to be answered
- * with 2. */
+ * one player menu (state 4), to MODE_BATTLE_MODE or to MODE_OPTION; step 3 waits for the message to
+ * be answered with 2. */
 void Phase::phaseImpl::fn_802BDB18() {
     UnkTitleValues_802BE300 &current = s_settings.Get();
     switch (m_step) {
@@ -317,12 +317,12 @@ void Phase::phaseImpl::fn_802BDB18() {
         case 1:
             s_settings.m_returnState = m_state;
             Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                ->fn_802B7528(7);
+                ->fn_802B7528(UnkObject_802B7534::MODE_BATTLE_MODE);
             break;
         case 2:
             s_settings.m_returnState = m_state;
             Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                ->fn_802B7528(2);
+                ->fn_802B7528(UnkObject_802B7534::MODE_OPTION);
             break;
         }
         break;
@@ -337,9 +337,9 @@ void Phase::phaseImpl::fn_802BDB18() {
 }
 
 /* Runs the one player menu (state 4): opens it (step 0); browses the items with sets 3 and 4
- * ("1P_Hard" only when m_hardMode is set), chooses with set 1 and closes to the main menu with
- * set 2 (step 1); step 4 goes to phase 3 or 6, or to the hard mode menu (state 5); step 2 enters
- * m_nextState once the scenes are idle. */
+ * ("1P_Hard" only when m_hardMode is set), chooses with set 1 and closes to the main menu with set
+ * 2 (step 1); step 4 goes to MODE_STORY_MODE or MODE_SELECT_MODE, or to the hard mode menu (state
+ * 5); step 2 enters m_nextState once the scenes are idle. */
 void Phase::phaseImpl::fn_802BD808() {
     UnkTitleValues_802BE300 &current = s_settings.Get();
     int hardItems = m_hardMode ? 1 : 0; /* the number of items after "1P_Selct" */
@@ -386,12 +386,12 @@ void Phase::phaseImpl::fn_802BD808() {
         switch (current.subMenu[kOnePlayer]) {
         case 0:
             Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                ->fn_802B7528(3);
+                ->fn_802B7528(UnkObject_802B7534::MODE_STORY_MODE);
             s_settings.m_returnState = m_state;
             break;
         case 1:
             Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                ->fn_802B7528(6);
+                ->fn_802B7528(UnkObject_802B7534::MODE_SELECT_MODE);
             s_settings.m_returnState = m_state;
             break;
         case 2:
@@ -467,13 +467,14 @@ void Phase::phaseImpl::fn_802BD510() {
     }
 }
 
-/* Goes to phase 10 (state 6). */
+/* Requests MODE_LOGO (state 6). */
 void Phase::phaseImpl::fn_802BD4E8() {
-    Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(10);
+    Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
+        UnkObject_802B7534::MODE_LOGO);
 }
 
 /* State 8: at steps 0 and 1, goes to step 2 when fn_802BCC8C allows it, otherwise shows the
- * message 0x4A; at step 2, goes to phase 7. */
+ * message 0x4A; at step 2, requests MODE_BATTLE_MODE. */
 void Phase::phaseImpl::fn_802BD464() {
     switch (m_step) {
     case 0:
@@ -489,7 +490,7 @@ void Phase::phaseImpl::fn_802BD464() {
         break;
     case 2:
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            7);
+            UnkObject_802B7534::MODE_BATTLE_MODE);
         break;
     }
 }

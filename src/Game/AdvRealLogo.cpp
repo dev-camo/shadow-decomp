@@ -60,10 +60,10 @@ Phase::phaseImpl::phaseImpl() : m_loaded(false), m_frame(0), m_state(1) {
     fn_80173834(0.0f, 0);
 }
 
-/* State 2 shows the logo until its motion has stopped (then state 3 signals 8 through
+/* State 2 shows the logo until its motion has stopped (then state 3 requests MODE_MOVIE through
  * UnkObject_802B7534::fn_802B7528 on every later step). After 60 steps it starts "Op.sfd" paused
- * when no movie plays. Unless field_0x7F of lbl_8057D6A0 is set, button set 0 on pad 4 signals 1
- * and stops the movie. */
+ * when no movie plays. Unless field_0x7F of lbl_8057D6A0 is set, button set 0 on pad 4 requests
+ * MODE_TITLE and stops the movie. */
 bool Phase::phaseImpl::UnkSlot1() {
     switch (m_state) {
     case 0:
@@ -81,7 +81,7 @@ bool Phase::phaseImpl::UnkSlot1() {
         }
         if (lbl_8057D6A0.field_0x7F == 0 && fn_802B7D5C(0, 4)) {
             Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                ->fn_802B7528(1);
+                ->fn_802B7528(UnkObject_802B7534::MODE_TITLE);
             if (lbl_805EE0B0 != NULL) {
                 lbl_805EE0B0->Finish();
             }
@@ -89,7 +89,7 @@ bool Phase::phaseImpl::UnkSlot1() {
         break;
     case 3:
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            8);
+            UnkObject_802B7534::MODE_MOVIE);
         break;
     case 4:
         break;

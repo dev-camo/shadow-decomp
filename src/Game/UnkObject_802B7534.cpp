@@ -14,11 +14,11 @@
 #include "Game/AdvRealTitle.h"
 
 UnkObject_802B7534::UnkObject_802B7534() {
-    field_0x0 = 1;
+    field_0x0 = MODE_TITLE;
 }
 
-bool UnkObject_802B7534::fn_802B7528(int phase) {
-    field_0x0 = phase;
+bool UnkObject_802B7534::fn_802B7528(int mode) {
+    field_0x0 = mode;
     return true;
 }
 
@@ -45,34 +45,34 @@ void UnkObject_802B7534::fn_802B6470() {
     field_0x8.reset();
 
     switch (field_0x4) {
-    case 1:
+    case MODE_TITLE:
         field_0x8 = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::Title::Phase());
         break;
-    case 2:
+    case MODE_OPTION:
         field_0x8 = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::Option::Phase());
         break;
-    case 3:
+    case MODE_STORY_MODE:
         field_0x8 = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::StoryLibrary::Phase(0));
         break;
-    case 4:
+    case MODE_LIBRARY:
         field_0x8 = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::StoryLibrary::Phase(1));
         break;
-    case 5:
+    case MODE_SYNOPSIS:
         field_0x8 = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::Synopsis::Phase());
         break;
-    case 6:
+    case MODE_SELECT_MODE:
         field_0x8 = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::SelectMode::Phase());
         break;
-    case 7:
+    case MODE_BATTLE_MODE:
         field_0x8 = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::BattleMode::Phase());
         break;
-    case 8:
+    case MODE_MOVIE:
         field_0x8 = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::Movie::Phase());
         break;
-    case 9:
+    case MODE_MEMORY_CHECK:
         field_0x8 = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::MemoryCheck::Phase());
         break;
-    case 10:
+    case MODE_LOGO:
         field_0x8 = boost::shared_ptr<AdvReal::AdvBase>(new AdvReal::Logo::Phase());
         break;
     }

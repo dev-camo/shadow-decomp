@@ -41,7 +41,7 @@ Phase::phaseImpl::phaseImpl() : m_state(0) {
 bool Phase::phaseImpl::UnkSlot1() {
     if (m_state == 2) {
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            1);
+            UnkObject_802B7534::MODE_TITLE);
     }
     return true;
 }

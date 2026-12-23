@@ -521,7 +521,7 @@ namespace AdvReal {
 namespace Option {
 
 /* Closes the menu (state 5): plays the closing motions, saves when field_0x1 of the rumble option
- * is set, fades out and tells the phase holder to go to phase 1. */
+ * is set, fades out and requests MODE_TITLE. */
 void Phase::phaseImpl::fn_802B8C94() {
     switch (m_step) {
     case 0:
@@ -550,7 +550,7 @@ void Phase::phaseImpl::fn_802B8C94() {
         break;
     case 3:
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            1);
+            UnkObject_802B7534::MODE_TITLE);
         break;
     }
 }

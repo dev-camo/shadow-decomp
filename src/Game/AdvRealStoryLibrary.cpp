@@ -377,7 +377,7 @@ void Phase::phaseImpl::fn_802BBD48() {
     fn_802BA838();
 }
 
-/* Fades out, then stops the music and goes to phase 0 (state 3). */
+/* Fades out, then stops the music and requests MODE_NONE (state 3). */
 void Phase::phaseImpl::fn_802BBCB8() {
     switch (m_step) {
     case 0:
@@ -389,13 +389,13 @@ void Phase::phaseImpl::fn_802BBCB8() {
             Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
                 ->fn_802C839C(0);
             Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                ->fn_802B7528(0);
+                ->fn_802B7528(UnkObject_802B7534::MODE_NONE);
         }
         break;
     }
 }
 
-/* Closes the window and the story route, then goes to phase 1 (state 4). */
+/* Closes the window and the story route, then requests MODE_TITLE (state 4). */
 void Phase::phaseImpl::fn_802BBBB8() {
     switch (m_step) {
     case 0:
@@ -408,13 +408,13 @@ void Phase::phaseImpl::fn_802BBBB8() {
     case 2:
         if (!m_busy) {
             Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                ->fn_802B7528(1);
+                ->fn_802B7528(UnkObject_802B7534::MODE_TITLE);
         }
         break;
     }
 }
 
-/* Fades out, then releases the cached projects and goes to phase 5 (state 5). */
+/* Fades out, then releases the cached projects and requests MODE_SYNOPSIS (state 5). */
 void Phase::phaseImpl::fn_802BBB2C() {
     switch (m_step) {
     case 0:
@@ -426,7 +426,7 @@ void Phase::phaseImpl::fn_802BBB2C() {
             Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()
                 ->fn_802B57FC();
             Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                ->fn_802B7528(5);
+                ->fn_802B7528(UnkObject_802B7534::MODE_SYNOPSIS);
         }
         break;
     }

@@ -48,28 +48,28 @@ void AdvFolder::fn_802B62AC() {
     switch (StageSequence::Manager::GetCurrentMode()) {
     case StageSequence::Manager::MODE_NONE:
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            9);
+            UnkObject_802B7534::MODE_MEMORY_CHECK);
         break;
     case StageSequence::Manager::MODE_2P_ONCE:
     case StageSequence::Manager::MODE_2P_THREE:
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            7);
+            UnkObject_802B7534::MODE_BATTLE_MODE);
         break;
     case StageSequence::Manager::MODE_STORY:
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            3);
+            UnkObject_802B7534::MODE_STORY_MODE);
         break;
     case StageSequence::Manager::MODE_ONCE:
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            6);
+            UnkObject_802B7534::MODE_SELECT_MODE);
         break;
     case StageSequence::Manager::MODE_FLASHBACK:
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            4);
+            UnkObject_802B7534::MODE_LIBRARY);
         break;
     default:
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            1);
+            UnkObject_802B7534::MODE_TITLE);
         break;
     }
 }
