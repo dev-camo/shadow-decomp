@@ -151,7 +151,7 @@ class UnkResource_80012700 {
 CHECK_SIZEOF(UnkResource_80012700, 0x38);
 
 extern "C" {
-/* fn_80208848, fn_80208888 and fn_80208900 are defined in Game/CrashInfoCtrl.cpp; each returns
+/* fn_80208848, fn_80208888 and fn_80208900 are defined in Game/fn_80208848.cpp; each returns
  * null when resource is null or the table's count is zero or negative (the loops compare it as
  * signed). The tables are read without a check: a positive count needs its table pointer valid
  * for that many entries. A returned entry borrows the resource's storage.

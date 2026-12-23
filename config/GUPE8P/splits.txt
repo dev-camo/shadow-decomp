@@ -9586,12 +9586,15 @@ Game/HintCollision.cpp:
 	.sdata2     start:0x805F6968 end:0x805F6A18
 
 Game/CrashInfoCtrl.cpp:
-	.text       start:0x802085FC end:0x80208CD0
+	.text       start:0x802085FC end:0x80208848
+	.sdata2     start:0x805F6A18 end:0x805F6A20
+
+Game/fn_80208848.cpp:
+	.text       start:0x80208848 end:0x80208CD0
 	.rodata     start:0x804EDA40 end:0x804EDB18
 	.data       start:0x80544148 end:0x80544170
 	.sdata      start:0x805E9300 end:0x805E9318
 	.sbss       start:0x805EFC68 end:0x805EFC70
-	.sdata2     start:0x805F6A18 end:0x805F6A20
 
 Game/StageTitleTask.cpp:
 	.text       start:0x80208CD0 end:0x80209024
