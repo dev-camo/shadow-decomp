@@ -52,9 +52,8 @@ class StoryCheck {
     StoryCheck &operator=(const StoryCheck &);
 
     /* 0x00 */ UnkObject_800BB74C *field_0x0;
-    /* A tree of 0x10 bytes whose nodes hold a string and three words. That it is a std::map from
-     * the string to the three words, with the default comparison, is inferred from the node's
-     * layout and copy; no code that orders the keys is recovered. */
+    /* Each node of the map holds the string and the three words. The search orders the strings with
+     * std::less<std::string> (USA (GUPE8P) 0x801AC308). */
     /* 0x04 */ std::map<std::string, UnkValue_801AC810> field_0x4;
     /* fn_801AC1A4 returns the word at an index (0x3B words fill the object; the count is inferred
      * from the size). */
