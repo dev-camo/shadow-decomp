@@ -88,13 +88,18 @@ UnkRect_80272E94<int> *fn_80272E7C(int screen) {
     return &s_screens[screen].rect2;
 }
 
-static inline RwRect ToRwRect(const UnkRect_80272E94<int> &rect) {
-    RwRect r;
-    r.x = rect.pos.x;
-    r.y = rect.pos.y;
-    r.w = rect.size.w;
-    r.h = rect.size.h;
-    return r;
+/* Stores the rectangle in RenderWare's type. Matching workaround: an inferred inline function (name
+ * and signature inferred). CameraScreen's constructor copies the table's whole rectangle before it
+ * stores the four values (USA (GUPE8P) 0x80272D2C and 0x80272D3C; the PS2 release (SLUS-21261) does
+ * so with a structure copy, 0x54CE64), as for a parameter passed by value. It also calls
+ * fn_80272E94, which this compiler expands except in the arguments of an inline function whose
+ * call is a statement of its own. Written in the constructor itself, or with the parameter by
+ * reference, the statements do not match. Revisit if the original function is found. */
+static inline void ToRwRect(RwRect *out, UnkRect_80272E94<int> rect) {
+    out->x = rect.pos.x;
+    out->y = rect.pos.y;
+    out->w = rect.size.w;
+    out->h = rect.size.h;
 }
 
 void fn_80272DB0(Vector2 *out, int screen) {
@@ -114,7 +119,8 @@ CameraScreen::CameraScreen(int screen) : m_screen(screen), m_frameBuffer(0), m_z
     if (m_screen != 0) {
         m_frameBuffer = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERA);
         m_zBuffer = RwRasterCreate(0, 0, 0, rwRASTERTYPEZBUFFER);
-        RwRect rwRect = ToRwRect(*fn_80272E94(m_screen));
+        RwRect rwRect;
+        ToRwRect(&rwRect, *fn_80272E94(m_screen));
         RwRasterSubRaster(m_frameBuffer, UnkSingleton_8000DCC0::Instance()->field_0x8, &rwRect);
         RwRasterSubRaster(m_zBuffer, UnkSingleton_8000DCC0::Instance()->field_0xC, &rwRect);
     } else {
