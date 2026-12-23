@@ -15,7 +15,7 @@
 
 /* Each table pairs a first list of 11 entries, which fn_80305CE4 plays with an id offset, with a
  * second list of 32 entries, which fn_80305CA8 plays and fn_80305C50 requests as looped sounds.
- * The fields are those of UnkSoundEntry_805020F8: used, field_0x4, field_0x8, the variant count
+ * The fields are those of UnkSoundEntry_805020F8: used, isOneShot, field_0x8, the variant count
  * field_0xC, the sound id and field_0x14. */
 const UnkSoundEntry_805020F8 s_vectorList0[11] = {
     /*  0 */ {1, 1, 0, 0, 0x402C, -1},

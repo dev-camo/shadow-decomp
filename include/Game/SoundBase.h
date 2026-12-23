@@ -13,11 +13,14 @@ class PlayerBase;
 
 /* One entry of a sound table list (placeholder name; 0x18 bytes, the stride with which the lists
  * are indexed). Player::SoundBase reads the fields at 0x0 and 0xC-0x14 (0x802DBBE0, 0x802DBC8C);
- * neither those functions nor Player::Npc::Sound read 0x4 or 0x8. */
+ * neither those functions nor Player::Npc::Sound read isOneShot or 0x8. */
 struct UnkSoundEntry_805020F8 {
     /* An entry is used only when this byte is not zero (0 or 1 in the tables). */
     /* 0x00 */ u8 field_0x0;
-    /* 0x04 */ u32 field_0x4;
+    /* 0 for a looping sound, 1 for the others (name inferred). The North American Xbox release
+     * checks it: "id[%d] is not LoopSE" when fn_802DBC8C gets another sound (0xA2860), "Sound is
+     * LoopSE" when fn_802DBBE0 gets a looping one (0xA2A40). */
+    /* 0x04 */ u32 isOneShot;
     /* 0x08 */ u32 field_0x8;
     /* When positive, a value taken from the counter Player::SoundBase::field_0x30 is added to the
      * sound id: the counter modulo this value at 0x802DBBE0, the counter ANDed with it at
