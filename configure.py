@@ -933,8 +933,8 @@ config.libs = [
             Object(Matching, "Game/UnkManager_80013BC4.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/fn_80165770.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetParticleCtrl.cpp", cflags=cflags_game_cpp),
-            # 28 of 33 functions match: fn_8017066C, fn_8016F88C and the actor's destructor differ in
-            # code, fn_8016FEC4 and fn_8016FAAC in registers.
+            # 29 of 33 functions match: fn_8017066C, fn_8016F88C and the actor's destructor differ in
+            # code, fn_8016FAAC in registers.
             Object(NonMatching, "Game/fn_8016F67C.cpp", cflags=cflags_game_cpp),
             # 16 of 20 functions match: fn_80170C58 and fn_801717BC differ in code, fn_801715C8 and
             # fn_80171378 in registers.
@@ -1913,13 +1913,13 @@ config.libs = [
             Object(NonMatching, "Game/GunRobotAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunSoldierAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SoldierCommonAI.cpp", cflags=cflags_game_cpp),
-            # Four functions differ: the larva constructor (USA (GUPE8P) 0x8018BB68) places two
-            # temporaries at other stack offsets, the generator update (0x801897BC) and the push-out
-            # (0x8018A92C) swap registers, and the movement (0x8018B12C) addresses the rotation axes
-            # 0x1C bytes lower. The original's .rodata starts with a 0x1C-byte zero block of unknown
-            # source and orders the RTTI names before the parameter names, and its .data and .sdata2
-            # put the larva's constants (member function pointers, "BkLarva") ahead of the
-            # generator's.
+            # Two functions differ, both in how they address data. The larva constructor (USA
+            # (GUPE8P) 0x8018BB68) reads its member function pointers at other offsets of .data and
+            # reaches its vtable (0x805308E0) from the section start, with one instruction less. The
+            # movement (0x8018B12C) addresses the rotation axes 0x1C bytes lower. The original's
+            # .rodata starts with a 0x1C-byte zero block of unknown source and orders the RTTI names
+            # before the parameter names, and its .data and .sdata2 put the larva's constants
+            # (member function pointers, "BkLarva") ahead of the generator's.
             Object(NonMatching, "Game/BkLarva.cpp", cflags=cflags_game_noauto),
             Object(NonMatching, "Game/BkSoldier.cpp", cflags=cflags_game_cpp),
             # One function differs: the static initialiser (USA (GUPE8P) 0x80191030) addresses its

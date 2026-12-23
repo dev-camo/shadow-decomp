@@ -209,6 +209,8 @@ void BkLarvaGenerator::fn_80189610(CharCommand &command) {
 }
 
 void BkLarvaGenerator::UpdateBody(float dt) {
+    int index;
+
     fn_80189A4C();
     switch (field_0x84) {
     case STATE_WAIT_RESOURCES:
@@ -238,15 +240,14 @@ void BkLarvaGenerator::UpdateBody(float dt) {
         }
         field_0x84 = STATE_SPAWN;
     }
-    case STATE_SPAWN: {
-        int index = field_0x140;
+    case STATE_SPAWN:
+        index = field_0x140;
         field_0x140++;
         new BkLarva(this, index);
         if (field_0x140 >= m_setData.num) {
             field_0x84 = STATE_WATCH;
         }
         break;
-    }
     case STATE_WATCH: {
         if ((lbl_8057D6A0.field_0x88.field_0x8 & 7) == 0) {
             boost::weak_ptr<CharInfo> player =
