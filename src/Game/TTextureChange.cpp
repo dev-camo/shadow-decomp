@@ -42,54 +42,45 @@ void TTextureChange::Update(float dt) {
     }
 }
 
-/* Residual (NonMatching, 4/80 words in Setup): after fn_80049B90 the original emits
- * `li r22, 0; stw r3, 0xc(r30); mr r23, r22; li r24, 0`, reusing j's zero initializer (r22) for
- * the j*8 frame offset (r23) while keeping `li r24, 0` for j*4 and scheduling `li r22, 0` ahead
- * of `stw r3, 0xc(r30)`. Here MWCC emits `stw r3, 0xc(r30); li r22, 0; li r24, 0; li r23, 0`. All
- * other 14/15 functions match 100%, and data sections differ only by dead weak-copy material. */
 bool TTextureChange::Setup(UnkTextureAnimDesc_8004F22C *descs, int count) {
     m_entryCount = 0;
     m_time = 0.0f;
     memset(m_entries, 0, sizeof(m_entries));
-
-    RwTexDictionary *dict;
-    UnkTextureAnimEntry_8004F0A4 *entry;
-    int i;
-    int j;
-
-    for (i = 0; i < count; i++) {
-        UnkTextureAnimDesc_8004F22C *desc = &descs[i];
-        entry = &m_entries[m_entryCount];
-        entry->material = desc->material;
-        dict = RwTexDictionaryGetCurrent();
-        if (dict != NULL) {
-            RwTexture *baseTex =
-                RwTexDictionaryFindNamedTexture(dict, desc->holder->data->baseName);
-            if (baseTex != NULL) {
-                entry->data = desc->holder->data;
-                entry->baseTexture = baseTex;
-                entry->textures = static_cast<RwTexture **>(
-                    fn_80049B90(entry->data->frameCount * sizeof(RwTexture *), 2));
-                for (j = 0; j < entry->data->frameCount; j++) {
-                    char texName[0x40];
-                    const UnkTextureAnimFrame_8004F0A4 *frames =
-                        reinterpret_cast<UnkTextureAnimFrame_8004F0A4 *>(entry->data + 1);
-                    sprintf(texName, "%s.%d", entry->data->prefix, frames[j].textureIndex);
-                    entry->textures[j] = RwTexDictionaryFindNamedTexture(dict, texName);
-                }
-                m_entryCount++;
-            }
-        }
+    for (int i = 0; i < count; i++) {
+        AddEntry(&descs[i]);
     }
     return true;
 }
 
 void TTextureChange::ReleaseEntries() {
     for (int i = 0; i < m_entryCount; i++) {
-        if (m_entries[i].textures != NULL) {
-            fn_80049B34(m_entries[i].textures);
+        m_entries[i].Release();
+    }
+}
+
+bool TTextureChange::AddEntry(UnkTextureAnimDesc_8004F22C *desc) {
+    UnkTextureAnimEntry_8004F0A4 *entry = &m_entries[m_entryCount];
+    entry->material = desc->material;
+    RwTexDictionary *dict = RwTexDictionaryGetCurrent();
+    if (dict != NULL) {
+        RwTexture *baseTex = RwTexDictionaryFindNamedTexture(dict, desc->holder->data->baseName);
+        if (baseTex != NULL) {
+            entry->data = desc->holder->data;
+            entry->baseTexture = baseTex;
+            entry->textures = static_cast<RwTexture **>(
+                fn_80049B90(entry->data->frameCount * sizeof(RwTexture *), 2));
+            for (int i = 0; i < entry->data->frameCount; i++) {
+                char texName[0x40];
+                const UnkTextureAnimFrame_8004F0A4 *frames =
+                    reinterpret_cast<UnkTextureAnimFrame_8004F0A4 *>(entry->data + 1);
+                sprintf(texName, "%s.%d", entry->data->prefix, frames[i].textureIndex);
+                entry->textures[i] = RwTexDictionaryFindNamedTexture(dict, texName);
+            }
+            m_entryCount++;
+            return true;
         }
     }
+    return false;
 }
 
 void TTextureChange::ApplyEntry(int index) {
@@ -107,8 +98,8 @@ int TTextureChange::CalcFrameIndex(UnkTextureAnimEntry_8004F0A4 *entry) {
     UnkTextureAnimFrame_8004F0A4 *frames =
         reinterpret_cast<UnkTextureAnimFrame_8004F0A4 *>(data + 1);
     float t;
-    if (lbl_805E39A0 >= 0.0f) {
-        t = lbl_805E39A0;
+    if (GetTextureChangeTime() >= 0.0f) {
+        t = GetTextureChangeTime();
     } else {
         t = m_time;
     }
