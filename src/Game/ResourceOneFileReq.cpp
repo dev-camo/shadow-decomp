@@ -1,19 +1,6 @@
 /* ResourceOneFileReq (class name from RTTI; file name inferred from the class; USA (GUPE8P)
  * 0x80069AA0..0x8006C090). Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first).
- *
- * NonMatching: 71/72 functions have identical instructions in exact original order across all three
- * regions (pinned objdiff-cli 3.8.3 reports 71/72 at 100.00%, 9,468/9,712 code bytes). The
- * remaining function is register-only:
- * - UnkSlot1 (USA 0x8006B090, 244 bytes, 98.93%): r30/r31 swap between the archive pointer and the
- *   array-allocation entry count.
- * Raw section sizes as emitted (original in brackets; all three regions): .text 0x4A4C (0x25F0; 189
- * vs 72 functions, adding 117 weak copies from Chao::CSD::CProject, std::string,
- * UnkManagerSingleton_80013BC4 and Resource that the link discards), .ctors 0x4 (0x4), .rodata
- * 0x2E4 (0x88; extra weak RTTI/template strings), .data 0x16C (0x80; extra weak vtables), .bss
- * 0x70 (0x18; extra weak singleton/destructor records), .sdata 0x50 (0x10; extra weak RTTI
- * records), .sbss 0x11 (0; extra weak singleton guards/pointers), .sdata2 0x9A writable (0xA0
- * read-only; same string literals). */
+ * functions last-defined first). */
 #include "Game/ResourceOneFileReq.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/Singleton.h"

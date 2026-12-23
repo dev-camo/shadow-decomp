@@ -122,7 +122,9 @@ class ResourceOneFileReq : public Resource {
     /* 0x04 */ int field_0x4;
     /* 0x08 */ std::string field_0x8;
     /* 0x14 */ UnkResourceOneFileReqRecord *field_0x14;
-    /* 0x18 */ int field_0x18;
+    /* s32, not int: with an int, UnkSlot1 (USA (GUPE8P) 0x8006B090) exchanges the registers of this
+     * count and of the archive. */
+    /* 0x18 */ s32 field_0x18;
     /* 0x1C */ UnkResourceRequestList_80575EE4 field_0x1C;
 
   private:
