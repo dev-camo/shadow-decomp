@@ -1,10 +1,10 @@
 /* Player::Shadow::ShadowWeapon (file name inferred from the RTTI strings of its neighbours,
  * @unnamed@PlayerShadowWeaponGun_cpp@ and the like).
  *
- * The held weapon's type and kind are read three ways, each as the original does: through
- * GetField0x14/GetField0x18 where the original calls the smart pointer's operator-> out of line
- * and reads the word in place, through GetType where it calls that out-of-line accessor, and as
- * plain members where it reads them without a call. */
+ * The held weapon's type and kind are read through the accessors GetType and GetField0x18 where the
+ * original calls operator-> or GetType's copy out of line, and in fn_800ADDD8, whose registers need
+ * the enum that GetType returns. Elsewhere the original reads them without a call; there this file
+ * uses GetType or the plain member. */
 #include "Game/PlayerShadowWeapon.h"
 #include "Game/PlayerShadow.h"
 #include "Game/Player.h"
@@ -45,16 +45,6 @@ ShadowWeapon::~ShadowWeapon() {
     ReleaseWeapon();
 }
 
-} // namespace Shadow
-} // namespace Player
-
-int Weapon::WeaponBase::GetType() const {
-    return field_0x14;
-}
-
-namespace Player {
-namespace Shadow {
-
 void ShadowWeapon::Update(float) {
     float dt = *m_owner->field_0x60;
 
@@ -94,7 +84,7 @@ void ShadowWeapon::UnkSlot2(int type, int ammo) {
     }
 
     if (m_weapon) {
-        if (type == m_weapon->field_0x14) {
+        if (type == m_weapon->GetType()) {
             if (ammo < 0) {
                 ammo = fn_8005B9AC(type);
             }
@@ -106,15 +96,10 @@ void ShadowWeapon::UnkSlot2(int type, int ammo) {
     fn_8023A248(type, ammo);
 }
 
-/* Not matching: in all three regions the original keeps the type of the new weapon in r0 and that
- * of the held one in r4 (USA (GUPE8P) 0x8023B23C-0x8023B25C); this source swaps the two, which
- * is the unit's only difference (6 bytes in four words). Spellings of the comparison, const and
- * unsigned types for type, and a by-value parameter do not change it; revisit with the callers'
- * parameter form. */
 void ShadowWeapon::fn_800ADDD8(const boost::shared_ptr<Weapon::WeaponBase> &weapon, int ammo) {
-    int type = weapon->field_0x14;
+    int type = weapon->GetType();
     if (m_weapon) {
-        if (type == m_weapon->field_0x14) {
+        if (type == m_weapon->GetType()) {
             if (ammo < 0) {
                 ammo = fn_8005B9AC(type);
             }
@@ -130,11 +115,11 @@ boost::shared_ptr<Weapon::WeaponBase> ShadowWeapon::fn_800813B8() {
     return m_weapon;
 }
 
-int ShadowWeapon::UnkSlot5() {
+Weapon::WeaponType ShadowWeapon::UnkSlot5() {
     if (m_weapon) {
-        return m_weapon->GetField0x14();
+        return m_weapon->GetType();
     }
-    return 0;
+    return Weapon::WEAPON_TYPE_NONE;
 }
 
 int ShadowWeapon::UnkSlot6() {
@@ -228,7 +213,7 @@ void ShadowWeapon::DropWeapon() {
         Vector3 origin(m_owner->m_position);
         Vector3 toWeapon(position - origin);
         origin += Dot(toWeapon, forward) * forward;
-        fn_80221B08(origin, position, rotation, velocity, m_weapon->GetField0x14(), GetAmmo());
+        fn_80221B08(origin, position, rotation, velocity, m_weapon->GetType(), GetAmmo());
 
         if (GetAmmo() == 0 && fn_8040EE90() <= 0.2f) {
             fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x3025, 0, 0);

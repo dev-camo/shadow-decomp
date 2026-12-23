@@ -257,7 +257,7 @@ extern "C" int fn_80237EDC(VacuumCommand *command) {
 extern "C" int fn_80237E34(VacuumCommand *command) {
     if (!command->m_weapon.expired()) {
         boost::shared_ptr<Weapon::WeaponVacuumBase> weapon = command->m_weapon.lock();
-        switch (weapon->GetField0x14()) {
+        switch (weapon->GetType()) {
         case 0x3D:
         case 0x3E:
             return 1;

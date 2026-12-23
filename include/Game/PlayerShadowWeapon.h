@@ -44,7 +44,7 @@ class ShadowWeapon : public WeaponBase {
     virtual void UnkSlot2(int arg0, int arg1);
     virtual void fn_800ADDD8(const boost::shared_ptr<Weapon::WeaponBase> &arg0, int arg1);
     virtual boost::shared_ptr<Weapon::WeaponBase> fn_800813B8();
-    virtual int UnkSlot5();
+    virtual Weapon::WeaponType UnkSlot5();
     virtual int UnkSlot6();
     virtual float UnkSlot7();
     virtual void UnkSlot8();

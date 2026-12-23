@@ -54,7 +54,7 @@ class UnkEntry_80178B5C {
     /* The class kind of the weapon that the player holds (Weapon::WeaponBase::GetField0x18), or 0.
      * TGiCommandWindowImpl picks the weapon icon from it while fn_8016EED0 returns 1. */
     /* 0x10 */ s32 field_0x10;
-    /* The type of that weapon (Weapon::WeaponBase::GetField0x14), or 0; fn_8016EEE0 sets it. */
+    /* The type of that weapon (Weapon::WeaponBase::GetType), or 0; fn_8016EEE0 sets it. */
     /* 0x14 */ s32 field_0x14;
     /* The type of the vehicle that the player drives or can get on
      * (Vehicle::TVehicleBase::fn_801B6938). TGiCommandWindowImpl picks the vehicle icon from it

@@ -2,6 +2,7 @@
 #define GAME_WEAPONBASE_H
 
 #include "Game/CharInfo.h"
+#include "Game/WeaponType.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -63,20 +64,9 @@ class WeaponBase {
         return m_owner;
     }
 
-    /* Returns field_0x14, the weapon type (name inferred). Defined out of line in
-     * Game/PlayerShadowWeapon.cpp (USA (GUPE8P) 0x8023B548): as an inline member it would be
-     * expanded in the VacuumEgg weapon's switch (fn_80239C8C), which calls this copy. Revisit with
-     * GetField0x14, which reads the same word inline. */
-    int GetType() const;
-
-    /* Returns field_0x14, the weapon type (name inferred).
-     * Matching workaround: as GetField0x18, this inline member stands for an unknown original
-     * accessor. Player::Shadow::Sound's fn_80305CE4 switches on the word through a
-     * shared_ptr<Weapon::WeaponStickBase>: the original calls the smart pointer's operator-> out
-     * of line and reads the word in place (the bl at USA (GUPE8P) 0x802DBAD4 to the copy at
-     * 0x802DBB80, which the file keeps). Switching on the member itself expands operator-> in
-     * place. No out-of-line copy of the accessor is known. Revisit with GetField0x18. */
-    int GetField0x14() const {
+    /* The weapon type (name inferred). The out-of-line copy the linker kept is at USA (GUPE8P)
+     * 0x8023B548, behind ShadowWeapon::Update, which calls it. */
+    WeaponType GetType() const {
         return field_0x14;
     }
 
@@ -99,7 +89,7 @@ class WeaponBase {
      * functions (0x8005BEDC, 0x8005BCA4, 0x8005BD24). */
     /* 0x04 */ boost::weak_ptr<WeaponBase> field_0x4;
     /* 0x0C */ boost::weak_ptr<CharInfo> m_owner;   /* name inferred */
-    /* 0x14 */ int field_0x14;                      /* the constructor's arg1 */
+    /* 0x14 */ WeaponType field_0x14;               /* the constructor's arg1 */
     /* 0x18 */ int field_0x18;                      /* the constructor's arg2 */
     /* 0x1C */ UnkWeaponModel_800631FC *field_0x1C; /* cleared by the constructor */
     /* 0x20 */ Vector3 m_position; /* the weapon's sounds play here (name inferred) */

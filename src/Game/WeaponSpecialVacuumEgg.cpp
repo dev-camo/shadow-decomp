@@ -33,23 +33,32 @@ const int kVacuumEgg02Type = 62;
 
 static const float s_vacuumRadius = MetersToUnits(20.0f);
 
-/* The count that fills the egg.
- * Matching workaround: an inferred function (name inferred), of which no copy is known.
- * CalcFillStep (USA (GUPE8P) 0x80277FF4) stays a call in its own file (0x802773B0 and 0x802775FC),
- * which the compiler does only to a function that contains a call that could be expanded as well.
- * Revisit when a release with a copy turns up. */
-static int GetCapacity(int weaponType) {
+/* The count that fills the egg and the number of items it then gives.
+ * Matching workaround: an inferred function (name inferred), of which no copy is known. Two places
+ * show it. CalcFillStep (USA (GUPE8P) 0x80277FF4) stays a call in its own file (0x802773B0 and
+ * 0x802775FC), which the compiler does only to a function that contains a call that could be
+ * expanded as well. And fn_80239C8C calls the inline getter GetType (0x802776A4), which the
+ * compiler expands unless the call is an argument of an expanded function; with the switch written
+ * out there, 93 of its 107 words differ. Revisit when a release with a copy turns up. */
+static void GetCapacity(int weaponType, int *capacity, int *itemCount) {
     switch (weaponType) {
     case kVacuumEgg01Type:
-        return 20;
+        *capacity = 20;
+        *itemCount = 1;
+        break;
     case kVacuumEgg02Type:
     default:
-        return 30;
+        *capacity = 30;
+        *itemCount = 3;
+        break;
     }
 }
 
 static int CalcFillStep(int weaponType, int count) {
-    int capacity = GetCapacity(weaponType);
+    int capacity;
+    int itemCount;
+    GetCapacity(weaponType, &capacity, &itemCount);
+
     int rem = count % capacity;
     if (rem > 0) {
         return capacity - rem;
@@ -244,17 +253,7 @@ void VacuumEgg::fn_80239C8C(int count) {
 
     int capacity;
     int itemCount;
-    switch (GetType()) {
-    case kVacuumEgg01Type:
-        capacity = 20;
-        itemCount = 1;
-        break;
-    case kVacuumEgg02Type:
-    default:
-        capacity = 30;
-        itemCount = 3;
-        break;
-    }
+    GetCapacity(GetType(), &capacity, &itemCount);
 
     m_count += count;
     if (m_count >= capacity) {

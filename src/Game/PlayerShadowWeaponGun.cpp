@@ -61,7 +61,7 @@ ControlGun::ControlGun(Player::Shadow::ShadowWeapon *owner,
     if (m_weapon->field_0x18 == 6) {
         boost::shared_ptr<Weapon::WeaponLaserBase> laser =
             boost::static_pointer_cast<Weapon::WeaponLaserBase>(m_weapon);
-        switch (laser->GetField0x14()) {
+        switch (laser->GetType()) {
         case 25:
         case 26:
             laser->SetMotionCallback(MotionCallback(boost::bind(&ControlGun::Reflect, this, _1)));
