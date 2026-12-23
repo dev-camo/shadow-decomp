@@ -1,0 +1,83 @@
+# Provenance
+
+This decompilation builds on work that other decompilation and reverse-engineering projects have published. This page says which part of the source goes back to which project: code that was taken over or adapted, names, and code that was only compared.
+
+Every reconstructed file is still verified against this game's own executable.
+
+- [Dolphin SDK](#dolphin-sdk)
+- [CodeWarrior runtime and MSL](#codewarrior-runtime-and-msl)
+- [CRI middleware](#cri-middleware)
+- [RenderWare](#renderware)
+- [Boost](#boost)
+- [CSD interface library](#csd-interface-library)
+- [Tools](#tools)
+
+## Dolphin SDK
+
+`src/dolphin/`, `include/dolphin` and `include/libc`.
+
+| Project | Used for |
+| --- | --- |
+| [Resident Evil 4](https://github.com/adonis-singh/re4) (GameCube) | The SDK headers and sources, and names of SDK functions |
+| [Dolphin SDK 2004 decompilation](https://github.com/doldecomp/dolsdk2004) | Origin of the sources and headers that were taken from the Resident Evil 4 project, including the `SDK_REVISION` handling of the Nov 2004 GX/OS builds. Used directly for `CARDOpen.c`, `CARDNet.c`, `__start.c`, `__ppc_eabi_init.c`, `dsp_debug.c` and `odenotstub.c` |
+| [Mario Party 4 PC port (partyboard)](https://github.com/mariopartyrd/partyboard) | The OdemuExi2 source `DebuggerDriver.c`, taken from the Resident Evil 4 project |
+
+## CodeWarrior runtime and MSL
+
+`src/PowerPC_EABI_Support/` and `src/Runtime.PPCEABI.H/`.
+
+| Project | Used for |
+| --- | --- |
+| [The Legend of Zelda: Twilight Princess](https://github.com/zeldaret/tp) | Sources and headers of the runtime and of MSL C: fdlibm math, mem, mem_funcs, direct_io, signal, string, strtoul, strtold, wchar_io, arith, buffer_io, char_io, ctype, extras (file layout), file_io, FILE_POS, critical_regions, errno, ansi_files, uart_console_io_gcn, __va_arg, ptmf and NMWException. Also the build flags of the GC/2.7 runtime, the pool structures and `__pool_free` of the MSL `alloc.c`, and the fragment registration of Gecko_ExceptionPPC in `src/Runtime.PPCEABI.H/` |
+| [The Legend of Zelda: The Wind Waker](https://github.com/zeldaret/tww) and [Twilight Princess](https://github.com/zeldaret/tp) | References for the runtime and the Dolphin OS: `GCN_mem_alloc.c`, abort, signal and the names of the heap functions. The Wind Waker also for the file layout of `CPlusLibPPC.cp` |
+| [Pikmin 2](https://github.com/projectPiki/pikmin2) | Function names and sizes of the MSL allocator (`alloc.c`), the body of `__strtold` in `strtold.c`, the functions of `ansi_fp.c`, `printf.c`, `scanf.c` and `mbstring.c`, the sources and headers of MetroTRK, the data of `float.c` and `locale.c`, and the original sizes of the MSL `string.c` functions that the linker removed |
+| [Super Mario Strikers](https://github.com/yannicksuter/smstrikers-decomp) | Reference for the shared node operations and the lookup with a key template in the MSL tree, the base of `<map>` |
+| [Metroid Prime](https://github.com/PrimeDecomp/prime) and [Mario Kart: Double Dash!!](https://github.com/doldecomp/mkdd) | Comparison references for the MSL allocator |
+| [Sun fdlibm](https://www.netlib.org/fdlibm/k_tan.c) | The double-precision tangent kernel in MSL C (`k_tan.c`), adapted for the original's reciprocal of tiny arguments and its constant layout |
+
+## CRI middleware
+
+`src/CRI/` and its headers.
+
+| Project | Used for |
+| --- | --- |
+| [Resident Evil 4](https://github.com/adonis-singh/re4) (GameCube) | Basis for most of `src/CRI/`: ADX (ADXF, ADXB format decoders, ADXSJD, ADXT init, header decoding, ADXPD, ADXRNA, ADXAMP, errors), LSC, SJ, SVM, CVFS and the MFCI/GCCI device interfaces, the Sofdec MPV/MPS/SFD and UTY helper units and the MWSTM stream glue, including the four named conversion messages in `mwsfdsfx.c`. Also the CRI interface and Sofdec layout headers and names of CRI functions |
+| [Mortal Kombat: Deception](https://github.com/ShulkMaster/mk-deception) (GameCube) | Reference for `svm.c`, `lsc.c` and `adx_fini.c`: function order and names such as `SVM_ExecSvrMain`/`Fs`/`Vsync`/`MwIdle`, `SVM_SetCbBdr`, `LSC_SetLpFlg` and `LSC_Start`. The inlined cosine helper `dctac_Cos` in `dct_ac.c`. The Sofdec `sfset_SetCondAll` helper, which groups the handle loop and the library default update in `sfd_set.c`. The device lookup and optional prefix in `cri_cvfs.c`. The timestamp queue in `sfd_pts.c`, which separates the packet search from the read-index update and uses a shared wrap macro |
+| [Sonic Heroes](https://github.com/Jovinull/sonicheroes) | Comparison reference for `cri_cvfs.c` and `adx_fini.c`. The handlers of the ADXT preparation and playback states in `adx_tsvr.c`. |
+| [Sonic Adventure 2](https://github.com/reshaped/sonic-adventure-2) | The symbol table of its event module confirms the Sofdec helper name `sfset_SetCondAll` and names `sfmps_SkipZeroPack` and `sfmps_SetMpsRaw`; the latter groups the saved video and audio system headers in `sfd_mps.c`. Reference for `ADXB_EndDecode` and its block and padding calculations, and for the byte cursor and the two packet header lengths that `SFHDS_SetHdr` uses in `sfd_hds.c` |
+| [Street Fighter III: 3rd Strike](https://github.com/crowded-street/3s-decomp) | A newer `lsc.c`: source order, numbering of the error codes and names such as `LSC_ResetEntry` and the LSC stream queries. Function bodies and ADXF/ADXSTM function names in `adx_fs.c`. Function names, order and error codes in `adx_lsc.c`. `ADXT_StartFname` and `ADXT_StartAfs` in `adx_tlk2.c`, and ADXT names such as `ADXT_StopWithoutLsc` and `ADXT_GetTimeReal`. The Pro Logic II loop in front of `ADXB_EndDecode` in `adx_bsc.c`. The separate preparation and playback states of the server in `adx_tsvr.c` |
+| [Teenage Mutant Ninja Turtles 2: Battle Nexus](https://github.com/xntrz/tmnt2) (PC reimplementation) | Structure of `adx_fs.c`: public `ADXF_*` entries wrapping `adxf_*` workers, and names such as `adxf_OpenRange` |
+| [The World Ends With You](https://github.com/Yotona/twewy) | Function order of `adx_crs.c` and the names `ADXCRS_Enter` and `ADXCRS_Leave`. Structure of `adx_stmc.c` (public `ADXSTM_*` entries over `adxstm_*` workers). The `ADXB_EndDecode` helper that the ADX decoder uses after a block finishes. The device lookup and optional prefix in `cri_cvfs.c` |
+| [Dragon Ball Z: Budokai Tenkaichi 3](https://github.com/z3xox/Tenkaichi3Decomp) | Notes on the names of the workers and wrappers in `adx_fs.c` |
+| [Xenoblade Chronicles](https://github.com/xbret/xenoblade) | The names `SJCRS_Init` and `SJCRS_Finish` in `sj_crs.c` |
+
+## RenderWare
+
+`src/rw/` and `include/rw/`.
+
+| Project | Used for |
+| --- | --- |
+| [Heavy Iron DWARF Dumps](https://github.com/seilc/hidwarfs) (the Ratatouille GameCube prototype of January 18, 2006) | Names, parameters and types of functions that the compiler expanded in this game, reconstructed from the prototype's debug data |
+| [fdlibm](https://www.netlib.org/fdlibm/) via [newlib](https://github.com/mirror/newlib-cygwin/blob/master/newlib/libm/math/ef_acos.c) | The single-precision acos (`ef_acos.c`, float conversion by Ian Lance Taylor, Cygnus Support), adapted for the keyframe interpolation in `src/rw/fn_80445CF4.c`. Its notices are kept with the code |
+
+## Boost
+
+`include/boost/`.
+
+| Project | Used for |
+| --- | --- |
+| [Boost 1.32](https://www.boost.org/) (Boost Software License 1.0) | `config` (exception configuration), `assert`, `checked_delete`, `scoped_ptr`, `scoped_array`, `shared_ptr` with its `shared_count`, `weak_ptr`, `enable_shared_from_this`, `throw_exception`, `get_pointer`, `mem_fn`, `bind`, `visit_each`, `function` and `utility/addressof` are adapted from the Boost sources and checked against the game's code. Each file keeps its Boost copyright notice, and [`LICENSE_1_0.txt`](/include/boost/LICENSE_1_0.txt) is the license text |
+
+## CSD interface library
+
+`src/Game/CSD/` and `include/Game/CSD/`.
+
+| Project | Used for |
+| --- | --- |
+| [BlueBlur](https://github.com/blueskythlikesclouds/BlueBlur) (Sonic Generations), [SWA](https://github.com/hedge-dev/SWA) (Sonic Unleashed), [Marathon Recompiled](https://github.com/sonicnext-dev/MarathonRecomp) and [Marathon Library](https://github.com/ReimousTH/Sonic-The-Hedgehog-2006-Marathon-Library) (Sonic the Hedgehog, 2006), [OpenLW](https://github.com/Radfordhound/OpenLW) (list of file names) | Names only: the classes `SubjectBase`, `CObserverBase`, `CSceneObserver`, `CNodeObserver`, `CSceneMotionRepeat`, `CMotionPattern`, `CMotionPalette` and `CFontCollection`, the data types `Scene`, `Node` and `MotionPattern`, and the original names of the library's files |
+
+## Tools
+
+| Project | Used for |
+| --- | --- |
+| [decomp-toolkit](https://github.com/encounter/decomp-toolkit), [dtk-template](https://github.com/encounter/dtk-template) and [objdiff](https://github.com/encounter/objdiff) | Project tooling, build template and object diffing |
