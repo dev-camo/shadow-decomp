@@ -473,16 +473,7 @@ void fn_8043E088(GcaxPlayer *player);
 GcaxPlayer *fn_8043E0E8(void);
 void fn_8043E228(GcaxPlayer *player, int channel);
 
-/* setup, frame update and API entry points (Game/fn_8043E2B4.c). The checked entry points take
- * opaque player and load request handles.
- *
- * fn_8043EF48, fn_8043F240, fn_8043F284 and fn_8043FB24 do not read the parameters named arg and
- * fn_8043EF48 does not read its handle either; the parameters are known from Game/AudioGCN.cpp,
- * which passes them (their types are inferred from the values it passes).
- *
- * The plain char parameters and fn_8043EE74's s32 steps also follow Game/AudioGCN.cpp's calls,
- * which sign-extend the s8 and s16 values they pass: the compiler does that for a conversion to
- * another type and not for a value passed as its own type. */
+/* setup and frame update (Game/fn_8043E2B4.c) */
 void fn_8043E2B4(s32 bus, s32 effect);
 void fn_8043E394(void);
 void fn_8043E430(s32 surround);
@@ -492,6 +483,17 @@ void fn_8043E624(void);
 s32 fn_8043E6F4(void *buffer, s32 maxVoices, u32 size, u32 aramSize);
 void fn_8043E950(void);
 void fn_8043E9C4(void *buffer, u32 size);
+
+/* API entry points (Game/fn_8043EBFC.c). The checked entry points take opaque player and load
+ * request handles.
+ *
+ * fn_8043EF48, fn_8043F240, fn_8043F284 and fn_8043FB24 do not read the parameters named arg and
+ * fn_8043EF48 does not read its handle either; the parameters are known from Game/AudioGCN.cpp,
+ * which passes them (their types are inferred from the values it passes).
+ *
+ * The plain char parameters and fn_8043EE74's s32 steps also follow Game/AudioGCN.cpp's calls,
+ * which sign-extend the s8 and s16 values they pass: the compiler does that for a conversion to
+ * another type and not for a value passed as its own type. */
 s32 fn_8043EBFC(void);
 s32 fn_8043EC3C(void *handle);
 s32 fn_8043ECDC(void *handle);

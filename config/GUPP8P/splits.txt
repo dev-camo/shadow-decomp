@@ -8729,10 +8729,14 @@ Game/fn_8043D7B4.c:
 	.sdata2     start:0x805FBFA0 end:0x805FBFB8
 
 Game/fn_8043E2B4.c:
-	.text       start:0x8043F304 end:0x80440BA8
+	.text       start:0x8043F304 end:0x8043FC4C
 	.rodata     start:0x8051CD58 end:0x8051CDC0
 	.sbss       start:0x805F24A8 end:0x805F24B8
-	.sdata2     start:0x805FBFB8 end:0x805FBFE0
+	.sdata2     start:0x805FBFB8 end:0x805FBFD0
+
+Game/fn_8043EBFC.c:
+	.text       start:0x8043FC4C end:0x80440BA8
+	.sdata2     start:0x805FBFD0 end:0x805FBFE0
 
 Game/fn_8043FB58.c:
 	.text       start:0x80440BA8 end:0x80441460
