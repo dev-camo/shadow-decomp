@@ -34,7 +34,7 @@ void CameraModeFixLook::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, 
 
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
         UnkManager_80009548::Instance()->GetTargetInfo(field_0xA0);
-    Vector3 point(target->field_0x0 + target->field_0x30 * field_0xB0);
+    Vector3 point(target->m_cameraTargetPos + target->field_0x30 * field_0xB0);
     Vector3 offset(point - m_points.m_end);
 
     offset.Normalize();
@@ -43,7 +43,7 @@ void CameraModeFixLook::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, 
     m_points.SetUp(target->field_0x30);
 
     if (m_process) {
-        m_process->UnkSlot1(this, &point, &target->field_0x0);
+        m_process->UnkSlot1(this, &point, &target->m_cameraTargetPos);
     }
 }
 

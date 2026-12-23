@@ -95,7 +95,7 @@ void CameraManagerUnit::Update(float dt) {
         field_0xF8.field_0x34 = m_view.m_start - field_0xF8.field_0x0.m_start;
         field_0xF8.field_0x34 = field_0xF8.field_0x34 * (1.0f / dt);
     }
-    field_0xF8.field_0x40 = m_targetInfo->field_0x0;
+    field_0xF8.field_0x40 = m_targetInfo->m_cameraTargetPos;
     field_0xF8.field_0x0 = m_view;
 }
 

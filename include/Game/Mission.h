@@ -22,9 +22,9 @@ namespace Mission {
  * overrides noted. */
 class Mission {
   public:
-    /* Stores id at 0x4 and index as the mission's type and constructs the message manager at 0x18
-     * (fn_8016B328; the parameter names and types are inferred: the factory passes both through,
-     * and the mission manager passes the index of the slot). */
+    /* Stores id in m_missionId and index as the mission's type and constructs the message manager
+     * at 0x18 (fn_8016B328; the parameter names and types are inferred: the factory passes both
+     * through, and the mission manager passes the index of the slot). */
     Mission(int id, int index);
     virtual ~Mission();
     /* Returns the mission's kind (an UnkMissionKind): MISSION_KIND_BASIC here, and each class that
@@ -82,16 +82,19 @@ class Mission {
     /* Unless the word at 0xC is 1, stores 2 there and calls fn_8016AF4C (behaviour inferred from
      * its body). */
     void fn_8016B270();
-    /* Returns at once when the running stage action is StageAction::Dead. Otherwise passes
-     * MissionManager and MISSION_NORMAL to fn_8016DE3C when the mission is the selected one, clears
-     * the byte at 0x14 and passes 2 to the message manager's fn_802EBE68. When the manager's byte
-     * at 0x29 is clear it also formats "CsdFiles/MissionFailed%s" with the suffix that lbl_8051D528
-     * holds for lbl_8057D6A0's word at 0x58, passes that name to fn_8035367C with "mf" and "Hero"
-     * for a hero mission or "mf" and "Dark" for a dark one, and plays sound 0x1028. Last it passes
-     * the manager to fn_8016D9D8. */
+    /* The mission has failed: the E3 2005 prototype (G9SJ8P) prints "Mission Failed...
+     * MissionId:[%d]" here (0x801B54F4). Returns at once when the running stage action is
+     * StageAction::Dead. Otherwise passes MissionManager and MISSION_NORMAL to fn_8016DE3C when the
+     * mission is the selected one, clears the byte at 0x14 and passes 2 to the message manager's
+     * fn_802EBE68. When the manager's byte at 0x29 is clear it also formats
+     * "CsdFiles/MissionFailed%s" with the suffix that lbl_8051D528 holds for lbl_8057D6A0's word at
+     * 0x58, passes that name to fn_8035367C with "mf" and "Hero" for a hero mission or "mf" and
+     * "Dark" for a dark one, and plays sound 0x1028. Last it passes the manager to fn_8016D9D8. */
     void fn_8016AF4C();
-    /* Unless the running stage action is StageAction::Dead, passes 1 to the message manager's
-     * fn_802EBE68, then StageAction::Goal and false to fn_80175EEC of UnkManager_80074470. */
+    /* The mission is complete: the E3 2005 prototype prints "Mission Complete!!! MissionId:[%d]"
+     * here (0x801B5540). Unless the running stage action is StageAction::Dead, passes 1 to the
+     * message manager's fn_802EBE68, then StageAction::Goal and false to fn_80175EEC of
+     * UnkManager_80074470. */
     void fn_8016B058();
     /* Clear the words at 0xC and 0x10 and the bytes at 0x14 and 0x15 and rebuild the messages
      * (fn_8016B0AC), copy 0x10 and 0x15 back to 0xC and 0x14 and restore the messages
@@ -121,25 +124,26 @@ class Mission {
         field_0x14 = value;
     }
 
-    /* Matching workaround: folderTargetWindow's fn_800BC0C0 reads these two fields through
-     * inline accessors called on the smart pointer (GetField0x14 as an if condition, GetField0x4
-     * as a switch operand). The original calls the smart pointer's operator-> out of line before
-     * each read (the bl instructions at 0x800BC148 and 0x800BC15C in the USA release, 0x800BC4F4
-     * and 0x800BC508 in the Japanese one and 0x800BC530 and 0x800BC544 in the PAL one, to the
-     * copy at 0x80073EA0, 0x80073F8C and 0x80073FC8); a plain field access expands operator-> in
-     * place. The original accessors are unknown. Revisit when they are identified.
+    /* Matching workaround: folderTargetWindow's fn_800BC0C0 reads these two fields through inline
+     * accessors called on the smart pointer (GetField0x14 as an if condition, GetMissionId as a
+     * switch operand). The original calls the smart pointer's operator-> out of line before each
+     * read (the bl instructions at 0x800BC148 and 0x800BC15C in the USA release, 0x800BC4F4 and
+     * 0x800BC508 in the Japanese one and 0x800BC530 and 0x800BC544 in the PAL one, to the copy at
+     * 0x80073EA0, 0x80073F8C and 0x80073FC8); a plain field access expands operator-> in place. The
+     * original accessors are unknown. Revisit when they are identified.
      *
      * The byte at 0x14 (name inferred; its meaning is unknown). */
     u8 GetField0x14() {
         return field_0x14;
     }
 
-    /* The word at 0x4, the constructor's id (name inferred). */
-    int GetField0x4() {
-        return field_0x4;
+    /* Name inferred from the member. */
+    int GetMissionId() {
+        return m_missionId;
     }
 
-    /* 0x04 */ int field_0x4;
+    /* The constructor's id. fn_8016B058 and fn_8016AF4C print it in the E3 2005 prototype. */
+    /* 0x04 */ int m_missionId;
     /* 0x08 */ UnkMissionType m_type; /* name inferred */
     /* 0x0C: 0 at construction and after fn_8016B0AC; fn_8016B2A4 sets 1, fn_8016B270 sets 2 when it
      * is not 1, and fn_8016B110 restores it from 0x10. */

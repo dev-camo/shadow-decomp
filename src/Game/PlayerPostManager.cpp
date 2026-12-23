@@ -59,11 +59,11 @@ void fn_80297798() {
 
             PJSCameraTargetInfo info;
             if (player->field_0x258.expired()) {
-                info.field_0x0 = player->m_position;
+                info.m_cameraTargetPos = player->m_position;
                 info.field_0xC = player->field_0x18;
             } else {
                 boost::shared_ptr<Vehicle::TVehicleBase> vehicle = player->field_0x258.lock();
-                info.field_0x0 = vehicle->m_position;
+                info.m_cameraTargetPos = vehicle->m_position;
                 info.field_0xC = vehicle->field_0x18;
             }
             info.field_0x18 = player->fn_80079698();

@@ -41,14 +41,14 @@ void CameraModeFixEye2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, 
     float fraction;
     Vector3 start;
 
-    start = fn_8040FC78(&fraction, &segment, &target->field_0x0);
+    start = fn_8040FC78(&fraction, &segment, &target->m_cameraTargetPos);
     if (fraction < 0.0f) {
         fraction = 0.0f;
     } else if (fraction > 1.0f) {
         fraction = 1.0f;
     }
 
-    m_points.SetPoints(start, target->field_0x0);
+    m_points.SetPoints(start, target->m_cameraTargetPos);
     m_points.SetUp(target->field_0x30);
     field_0xAC->field_0x18 = fraction;
 }

@@ -65,7 +65,7 @@ void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *,
     Line segment(segmentStart, segmentEnd);
     float fraction;
 
-    fn_8040FC78(&fraction, &segment, &target->field_0x0);
+    fn_8040FC78(&fraction, &segment, &target->m_cameraTargetPos);
     if (fraction < 0.0f) {
         fraction = 0.0f;
     } else if (fraction > 1.0f) {
@@ -80,7 +80,7 @@ void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *,
         field_0xB4->field_0x4 + (field_0xB4->field_0xC - field_0xB4->field_0x4) * fraction;
     float distance =
         field_0xB4->field_0x0 + (field_0xB4->field_0x8 - field_0xB4->field_0x0) * fraction;
-    Vector3 point(target->field_0x0 + target->field_0x30 * height);
+    Vector3 point(target->m_cameraTargetPos + target->field_0x30 * height);
     Vector3 offset(point - end);
 
     offset.Normalize();
@@ -89,7 +89,7 @@ void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *,
     m_points.SetUp(target->field_0x30);
 
     if (m_process) {
-        m_process->UnkSlot1(this, &point, &target->field_0x0);
+        m_process->UnkSlot1(this, &point, &target->m_cameraTargetPos);
     }
 
     field_0xB4->field_0x28 = fraction;

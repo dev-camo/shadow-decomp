@@ -52,9 +52,9 @@ void AdjustLinerLocal::UnkSlot2(CameraMode *mode, float) {
     if (character) {
         const SonicteamUSA::System::Camera::CameraTargetInfo *target =
             UnkManager_80009548::Instance()->GetTargetInfo(mode->field_0xA0);
-        Vector3 offset(modeStart - target->field_0x0);
+        Vector3 offset(modeStart - target->m_cameraTargetPos);
 
-        start = field_0xB0 * (1.0f - field_0x9C) + offset * field_0x9C + target->field_0x0;
+        start = field_0xB0 * (1.0f - field_0x9C) + offset * field_0x9C + target->m_cameraTargetPos;
         Vector3 span(modeEnd - modeStart);
         float spanLength = span.Length();
         float length = field_0xC8 * (1.0f - field_0x9C) + spanLength * field_0x9C;

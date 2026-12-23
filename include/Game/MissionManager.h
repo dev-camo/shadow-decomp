@@ -59,7 +59,7 @@ class MissionManager : public Sonicteam::System::Singleton<MissionManager> {
     /* Saves each non-null mission via fn_8016B170, saves the timer at &lbl_8057D6A0.field_0x88
      * when field_0x28 is set, and copies m_selected to m_savedSelected. */
     void fn_8016DFF8();
-    /* For each non-null mission whose field_0x4 == 0x1C, sets its field_0x14 and field_0x15 to 1
+    /* For each non-null mission whose m_missionId == 0x1C, sets its field_0x14 and field_0x15 to 1
      * and selects that slot in m_selected, m_savedSelected, and fn_8016DE3C. */
     void fn_8016E070();
     /* Initializes the mission slots for stageIndex (caller must ensure stageIndex is a valid index

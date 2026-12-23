@@ -93,9 +93,10 @@ void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
     if (character) {
         const SonicteamUSA::System::Camera::CameraTargetInfo *target =
             UnkManager_80009548::Instance()->GetTargetInfo(mode->field_0xA0);
-        Vector3 offset(modeStart - target->field_0x0);
+        Vector3 offset(modeStart - target->m_cameraTargetPos);
 
-        start = RotateLerp(field_0xB0, offset, field_0x9C, field_0x64.GetUp()) + target->field_0x0;
+        start = RotateLerp(field_0xB0, offset, field_0x9C, field_0x64.GetUp()) +
+                target->m_cameraTargetPos;
         Vector3 span(mode->m_points.m_end - modeStart);
         float spanLength = span.Length();
         float length = field_0xC8 + (spanLength - field_0xC8) * field_0x9C;
