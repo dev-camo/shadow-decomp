@@ -181,10 +181,6 @@ void SpinDash::fn_8008F044(float dt) {
     }
 }
 
-/* Not matching (98.9%, USA): at the end of the first branch the original makes one more call to
- * the player pointer's operator-> (0x8006DC38) whose result it does not use (the call is at
- * 0x8008EED0, USA), likely an empty inline member called through m_player; which one is not
- * known yet. */
 void SpinDash::fn_8008ED8C(float dt) {
     if (m_player->field_0xA8.Test(0x1B)) {
         UnkRotation3 rot = m_player->m_rotation;
@@ -195,6 +191,14 @@ void SpinDash::fn_8008ED8C(float dt) {
         m_player->field_0x18 = RotateZ(m_player->field_0x18, m_player->m_rotation.z);
         m_player->field_0x18 = RotateX(m_player->field_0x18, m_player->m_rotation.x);
         m_player->field_0x18 = RotateY(m_player->field_0x18, m_player->m_rotation.y);
+        /* Matching workaround: nothing reads this copy, and the statement is inferred. The original
+         * ends the branch with a call of the player pointer's operator-> whose result it does not
+         * use: USA (GUPE8P) 0x8008EED0, and 0x395AC8 in the PS2 release (SLUS-21261) and 0x8008E54C
+         * in the RC1 prototype (disc ID GUPP8P). A copy of the rotation leaves this call when its
+         * loads are dropped, as in StoneStatue::UpdateBody (0x800DCBF4), where only y is read. A
+         * call of an inline member of the player would leave the same. Revisit if the original's
+         * statement is found. */
+        rot = m_player->m_rotation;
     } else {
         fn_80093BA0(m_player, m_player->field_0x18, 2.0f * dt);
     }
