@@ -54,9 +54,23 @@ class UnkSingleton_8000DCC0 : public Sonicteam::System::Singleton<UnkSingleton_8
     void fn_8027195C();
     void fn_80271A68();
 
-    /* A RenderWare camera: TFogSet passes it to the camera's near and far plane setters
-     * (RwCameraSetNearClipPlane and RwCameraSetFarClipPlane) and stores its fog distance at
-     * 0x88. */
+    /* Set the distance of the camera's near or far clip plane in world units. Matching workaround:
+     * inferred inline functions (names inferred, no copies known). In fn_8017409C of
+     * UnkManager_80170D8C the original loads the distance before it calls Instance (USA (GUPE8P)
+     * 0x801740C8, 0x801740CC), which this compiler does for the argument of an inline call; with a
+     * direct call of RwCameraSetFarClipPlane the load comes after it. The PS2 release (SLUS-21261)
+     * calls the copy of Instance (0x308B80) in all seven of these statements, but expands Instance
+     * where the same functions read the planes (0x3084C8, 0x380F28). Revisit when a copy of one is
+     * found. */
+    void SetNearPlane(float distance) {
+        RwCameraSetNearClipPlane(field_0x0, distance);
+    }
+    void SetFarPlane(float distance) {
+        RwCameraSetFarClipPlane(field_0x0, distance);
+    }
+
+    /* The RenderWare camera, created by fn_802717C0. SetNearPlane and SetFarPlane set its clip
+     * planes, and TFogSet sets its fog distance (0x88). */
     /* 0x00 */ RwCamera *field_0x0;
     /* Main/parent frame and Z rasters used by CameraScreen (offsets 0x04..0x0C). */
     /* 0x04 */ RwRaster *field_0x4;

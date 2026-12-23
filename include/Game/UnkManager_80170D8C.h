@@ -7,21 +7,23 @@
 #include "layout_check.h"
 
 /* An entry of the event script (placeholder name): 0x80 bytes, of which fn_80173ED0 swaps the
- * words at 0x0 to 0x10 and 0x34 to 0x40 and leaves the 0x20 bytes at 0x14 as they are. */
+ * words at 0x0 to 0x10 and 0x34 to 0x40 and leaves the 0x20 bytes at 0x14 as they are. The type
+ * int is inferred: fn_80173CD4 tests the words at 0xC and 0x10 and passes them on with one load
+ * each (USA (GUPE8P) 0x80173D70, 0x80173D94), where this compiler loads an s32 twice. */
 struct UnkScriptEntry_80173ED0 {
-    /* 0x00 */ s32 field_0x0;
-    /* 0x04 */ s32 field_0x4;
-    /* 0x08 */ s32 field_0x8;
-    /* 0x0C */ s32 field_0xC;
-    /* 0x10 */ s32 field_0x10;
+    /* 0x00 */ int field_0x0;
+    /* 0x04 */ int field_0x4;
+    /* 0x08 */ int field_0x8;
+    /* 0x0C */ int field_0xC;
+    /* 0x10 */ int field_0x10;
     /* The name of a song to play (see fn_80173CD4). */
     /* 0x14 */ char field_0x14[0x20];
-    /* 0x34 */ s32 field_0x34;
-    /* 0x38 */ s32 field_0x38;
-    /* 0x3C */ s32 field_0x3C;
-    /* 0x40 */ s32 field_0x40;
-    /* The far plane to set when greater than 1. */
-    /* 0x44 */ s32 field_0x44;
+    /* 0x34 */ int field_0x34;
+    /* 0x38 */ int field_0x38;
+    /* 0x3C */ int field_0x3C;
+    /* 0x40 */ int field_0x40;
+    /* The distance of the camera's far clip plane in world units, set when greater than 1. */
+    /* 0x44 */ int field_0x44;
     /* 0x48 */ u8 field_0x48[0x80 - 0x48];
 };
 CHECK_SIZEOF(UnkScriptEntry_80173ED0, 0x80);
@@ -48,32 +50,42 @@ CHECK_SIZEOF(UnkPoints_80170D8C, 0x208);
  * class is unknown). */
 class UnkManager_80170D8C {
   public:
+    /* The state of the script (names inferred). */
+    enum State {
+        STATE_NONE = 0,
+        /* Its request is queued (fn_8017411C). */
+        STATE_LOADING = 1,
+        /* It is at field_0x8 (fn_80173FA8). */
+        STATE_LOADED = 2
+    };
+
     UnkManager_80170D8C();
     /* Releases the script (fn_8017409C). */
     ~UnkManager_80170D8C();
-    /* Clears field_0x4 and the fog flag, restores the camera's far plane and frees the loaded
+    /* Clears the state and the fog flag, restores the camera's far plane and frees the loaded
      * script; returns whether there was one (behaviour from the body). */
     bool fn_8017409C();
     /* Queues the current event's script (event/event%04d.scr) for loading with fn_80173FA8 as the
      * callback, raising the camera's far plane to 30000 and setting the fog flag meanwhile;
-     * returns whether the request was queued, which it also stores in field_0x4 (behaviour from
-     * the body). */
+     * returns whether the request was queued (behaviour from the body). */
     bool fn_8017411C();
     /* Runs the first script entry whose frame lies in (previous, current]: shows its hint,
      * plays its sound effect, voice and song, starts its scene effect and fade, and sets its far
      * plane. Returns false only while the script is not loaded (behaviour from the body).
-     * sceneNumber is not read: the scene update passes its scene number (0x80171290 in the USA
-     * release, GUPE8P), which is how the parameter is known. */
-    bool fn_80173CD4(int sceneNumber, float current, float previous);
-    /* Shows hint message id when the hint manager accepts messages; returns 0. */
-    int fn_80173C70(int id);
+     * sceneNumber is not read: the scene update passes its scene number (0x801712AC in the USA
+     * release, GUPE8P), which is how the parameter is known. const is inferred: the first load
+     * through this stands above the register save (0x80173CE0), where this compiler puts it only
+     * with a const this. */
+    bool fn_80173CD4(int sceneNumber, float current, float previous) const;
+    /* Shows hint message id when the hint manager accepts messages; returns 0. const as in
+     * fn_80173CD4, which calls it. */
+    int fn_80173C70(int id) const;
 
     /* 0x00 */ u8 field_0x0[0x4];
-    /* Whether the script request was queued: fn_8017411C stores 1 or 0, fn_8017409C clears it. */
-    /* 0x04 */ s32 field_0x4;
+    /* 0x04 */ State m_state;
     /* The loaded script, freed with fn_80049B34. */
     /* 0x08 */ UnkPoints_80170D8C *field_0x8;
-    /* The camera's far plane before fn_8017411C raised it. */
+    /* The distance of the camera's far clip plane before fn_8017411C raised it. */
     /* 0x0C */ float field_0xC;
     /* The script's path, which the file request points to. */
     /* 0x10 */ char field_0x10[0x24];

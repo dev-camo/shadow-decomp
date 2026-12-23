@@ -62,8 +62,8 @@ void TPjsEventActionManager::fn_801738C4() {
  * fn_80173FA8, which this file's flags (-inline noauto) give only with auto-inlining switched on
  * for these two functions. Revisit when this file leaves cflags_game_noauto. */
 #pragma auto_inline on
-/* Swaps the script loaded from the big-endian file into the byte order the code reads (the
- * GameCube's own, so this reverses what a little-endian tool wrote; behaviour from the body). */
+/* Swaps the words of the loaded script, which the file has in little-endian order (behaviour from
+ * the body). */
 extern "C" void fn_80173ED0(UnkPoints_80170D8C *script) {
     if (script == 0) {
         return;
@@ -83,20 +83,22 @@ extern "C" void fn_80173ED0(UnkPoints_80170D8C *script) {
         fn_80043D0C(&entry->field_0x38, 4);
         fn_80043D0C(&entry->field_0x3C, 4);
         fn_80043D0C(&entry->field_0x40, 4);
+        //! @bug The far plane at 0x44 is not swapped: the 15000 of event 8004 is read as a negative
+        //! number and ignored, and the 50000 of event 8001 as 1354956800.
         entry++;
     }
 }
 
-/* The script request's callback: marks the loader loaded (2), keeps the data and swaps it. */
+/* The callback of the script's request: keeps the script and swaps it. */
 extern "C" void fn_80173FA8(UnkFileRequest_80045044 *request) {
     UnkManager_80170D8C *loader = static_cast<UnkManager_80170D8C *>(request->userData);
-    loader->field_0x4 = 2;
+    loader->m_state = UnkManager_80170D8C::STATE_LOADED;
     loader->field_0x8 = static_cast<UnkPoints_80170D8C *>(request->data);
     fn_80173ED0(loader->field_0x8);
 }
 #pragma auto_inline reset
 
-int UnkManager_80170D8C::fn_80173C70(int id) {
+int UnkManager_80170D8C::fn_80173C70(int id) const {
     if (UnkManager_80109D64::Instance()->field_0x24 != 0) {
         fn_801FAAA4(UnkManager_80109D64::Instance());
         fn_801FAF00(UnkManager_80109D64::Instance(), id, 0, 1, 0);
@@ -105,34 +107,33 @@ int UnkManager_80170D8C::fn_80173C70(int id) {
     return 0;
 }
 
-bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float previous) {
-    if (field_0x4 != 2) {
+bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float previous) const {
+    if (m_state != STATE_LOADED) {
         return false;
     }
     UnkScriptEntry_80173ED0 *entries = field_0x8->field_0x188;
     for (int i = 0; i < field_0x8->field_0x4; i++) {
-        UnkScriptEntry_80173ED0 *entry = &entries[i];
-        if (entry->field_0x4 > previous && entry->field_0x4 <= current) {
-            if (entry->field_0x8 >= 0) {
-                fn_80173C70(entry->field_0x8);
+        if (entries[i].field_0x4 > previous && entries[i].field_0x4 <= current) {
+            if (entries[i].field_0x8 >= 0) {
+                fn_80173C70(entries[i].field_0x8);
             }
-            int sound = entries[i].field_0xC;
-            if (sound >= 0) {
-                fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), sound, -1, -1);
+            if (entries[i].field_0xC >= 0) {
+                fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), entries[i].field_0xC, -1,
+                            -1);
             }
-            int voice = entries[i].field_0x10;
-            if (voice >= 0) {
-                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), voice, 0, 0);
+            if (entries[i].field_0x10 >= 0) {
+                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), entries[i].field_0x10, 0,
+                            0);
             }
             if (entries[i].field_0x14[0] != 0) {
-                fn_801D5138(UnkSoundManagerSingleton_80053164::Instance(), entry->field_0x14);
+                fn_801D5138(UnkSoundManagerSingleton_80053164::Instance(), entries[i].field_0x14);
             }
-            if (entry->field_0x34 > 0) {
+            if (entries[i].field_0x34 > 0) {
                 if (UnkObject_801723E0::Instance()->GetManager() != 0) {
                     TPjsEventActionScene *scene =
                         UnkObject_801723E0::Instance()->GetManager()->GetScene();
                     if (scene != 0) {
-                        scene->fn_80170C58(entry->field_0x34, entries[i].field_0x38 != 0,
+                        scene->fn_80170C58(entries[i].field_0x34, entries[i].field_0x38 != 0,
                                            entries[i].field_0x3C);
                     }
                 }
@@ -140,9 +141,8 @@ bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float prev
             if (entries[i].field_0x40 > 0) {
                 fn_80328DDC(entries[i].field_0x40);
             }
-            int farPlane = entries[i].field_0x44;
-            if (farPlane > 1) {
-                RwCameraSetFarClipPlane(UnkSingleton_8000DCC0::Instance()->field_0x0, farPlane);
+            if (entries[i].field_0x44 > 1) {
+                UnkSingleton_8000DCC0::Instance()->SetFarPlane(entries[i].field_0x44);
             }
             return true;
         }
@@ -164,21 +164,19 @@ bool UnkManager_80170D8C::fn_8017411C() {
     request.callback = fn_80173FA8;
     UnkFogData_8016A4C8::Instance()->field_0x8 = true;
     field_0xC = UnkSingleton_8000DCC0::Instance()->field_0x0->farPlane;
-    RwCameraSetFarClipPlane(UnkSingleton_8000DCC0::Instance()->field_0x0, 30000.0f);
+    UnkSingleton_8000DCC0::Instance()->SetFarPlane(30000.0f);
     if (UnkFileManager_800371D8::Instance()->LoadAsync(&request, 1)) {
-        field_0x4 = 1;
+        m_state = STATE_LOADING;
         return true;
     }
-    field_0x4 = 0;
+    m_state = STATE_NONE;
     return false;
 }
 
-/* Not matching: the original reads field_0xC before calling UnkSingleton_8000DCC0::Instance and
- * keeps it in a saved register across the call; ours reads it after the call. */
 bool UnkManager_80170D8C::fn_8017409C() {
-    field_0x4 = 0;
+    m_state = STATE_NONE;
     UnkFogData_8016A4C8::Instance()->field_0x8 = false;
-    RwCameraSetFarClipPlane(UnkSingleton_8000DCC0::Instance()->field_0x0, field_0xC);
+    UnkSingleton_8000DCC0::Instance()->SetFarPlane(field_0xC);
     if (field_0x8 != 0) {
         fn_80049B34(field_0x8);
         field_0x8 = 0;

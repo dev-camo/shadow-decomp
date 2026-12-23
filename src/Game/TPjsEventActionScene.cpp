@@ -293,7 +293,8 @@ void TPjsEventActionScene::fn_80170FF8() {
          * and the script have loaded. */
         if (field_0x78.m_state == 1 || field_0x1040.fn_80172400() || field_0x180.fn_80171DDC() ||
             fn_80228874(&field_0x1E0) || field_0x234.fn_80172C30() ||
-            UnkManagerSingleton_80170D8C::Instance()->field_0x4 == 1 ||
+            UnkManagerSingleton_80170D8C::Instance()->m_state ==
+                UnkManager_80170D8C::STATE_LOADING ||
             field_0x164C.fn_80172400()) {
             break;
         }
