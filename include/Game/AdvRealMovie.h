@@ -23,8 +23,8 @@ class Phase : public AdvBase {
      * UnkSlot2() require m_impl to be non-null. */
     Phase();
     virtual ~Phase();
-    /* Signals completion to UnkObject_802B7534 via fn_802B7528(1) on every call while phaseImpl
-     * is in state 2, leaving the state unchanged (requires m_impl non-null). Always returns true. */
+    /* Requests MODE_TITLE through UnkObject_802B7534::fn_802B7528 on every call while phaseImpl is
+     * in state 2, leaving the state unchanged (requires m_impl non-null). Always returns true. */
     virtual bool UnkSlot1();
     /* Advances opening-movie ("Op.sfd") playback (always returns 1; requires m_impl non-null):
      * - state 0: if lbl_805EE0B0 is already live, enters state 1, records "Op.sfd" in save data,

@@ -951,17 +951,17 @@ void Phase::phaseImpl::fn_802C485C() {
 void Phase::phaseImpl::fn_802C4828() {
     if (!m_busy) {
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            1);
+            UnkObject_802B7534::MODE_TITLE);
     }
 }
 
-/* State 3: once the fade is done, stops the music and returns to phase 0. */
+/* State 3: once the fade is done, stops the music and requests MODE_NONE. */
 void Phase::phaseImpl::fn_802C47E8() {
     if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
         Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
             ->fn_802C839C(0);
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            0);
+            UnkObject_802B7534::MODE_NONE);
     }
 }
 

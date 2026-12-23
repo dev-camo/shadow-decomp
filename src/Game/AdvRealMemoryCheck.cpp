@@ -90,13 +90,13 @@ bool Phase::phaseImpl::UnkSlot1() {
                                       CreateStatic<UnkManager_80117514> >::Instance()) &&
                 fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
                 Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                    ->fn_802B7528(10);
+                    ->fn_802B7528(UnkObject_802B7534::MODE_LOGO);
             }
             break;
         }
     } else {
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            10);
+            UnkObject_802B7534::MODE_LOGO);
     }
     return true;
 }

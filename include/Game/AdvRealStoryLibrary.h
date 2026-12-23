@@ -16,8 +16,8 @@ class Phase : public AdvBase {
     class phaseImpl;
 
     /* Allocates the 0x11C-byte phaseImpl (constructor USA 0x802BA050).
-     * UnkObject_802B7534::fn_802B6470 passes 0 for phase 3 (open on the story menu) and 1 for
-     * phase 4 (open on the library). */
+     * UnkObject_802B7534::fn_802B6470 passes 0 for MODE_STORY_MODE (open on the story menu) and 1
+     * for MODE_LIBRARY (open on the library). */
     Phase(int arg);
     virtual ~Phase();
     /* Forward to phaseImpl (bodies at USA 0x802BC91C and 0x802BBA0C; requires m_impl
