@@ -515,13 +515,13 @@ void Vine::SetupSequences() {
     m_motions[0] = m_models[0]->fn_801601A0(s_vine);
     m_motionBases[0] = m_models[0]->fn_80160124(s_vine);
     m_sequences[0] = new MotionSequenceModule;
-    m_sequences[0]->m_data = &s_vineSequences;
+    m_sequences[0]->SetData(&s_vineSequences);
     m_sequences[0]->fn_800C9484(0);
 
     m_motions[1] = m_models[1]->fn_801601A0(s_seed);
     m_motionBases[1] = m_models[1]->fn_80160124(s_seed);
     m_sequences[1] = new MotionSequenceModule;
-    m_sequences[1]->m_data = &s_seedSequences;
+    m_sequences[1]->SetData(&s_seedSequences);
     m_sequences[1]->fn_800C9484(0);
 }
 

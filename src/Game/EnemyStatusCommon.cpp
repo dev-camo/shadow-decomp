@@ -30,403 +30,15 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-void EnemyStatusCommon::fn_801A7F64(bool enable) {
-    if (m_targets) {
-        if (enable) {
-            m_targets->fn_803199D0();
-        } else {
-            m_targets->fn_80319964();
-        }
-    }
+EnemyCharaColliModule::EnemyCharaColliModule() : m_enemy(0) {}
+
+EnemyCharaColliModule::~EnemyCharaColliModule() {
+    fn_801AA344();
 }
 
-void EnemyStatusCommon::fn_801A7FA0() {
-    /* USA (GUPE8P) only does this while the enemy is inside its boundary; Japan (GUPJ8P) and PAL
-     * (GUPP8P) always do. */
-#if defined(VERSION_GUPE8P)
-    if (m_enemy->IsInBoundary(*fn_8017C690(m_enemy))) {
-        fn_8017B710(1);
-        fn_8017B718(0);
-    }
-#else
-    fn_8017B710(1);
-    fn_8017B718(0);
-#endif
-}
-
-void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
-    param->field_0x54 = 1;
-    boost::shared_ptr<CharInfo> attacker = param->field_0x0.lock()->m_owner.lock();
-
-    float before = field_0x7C;
-    if (!field_0x76 && fn_801A8388(param->field_0x50)) {
-        field_0x76 = 1;
-        if (attacker) {
-            fn_801A85B4(attacker);
-            if (fn_8021C958(attacker)) {
-                field_0x80.Set(0xC);
-            }
-        }
-        field_0x75 = 1;
-    }
-    float threshold = fn_8017B8D4();
-    if (before > threshold && field_0x7C <= threshold) {
-        field_0x75 = 1;
-    }
-
-    if (field_0x74) {
-        m_enemy->m_display->fn_8019B414(param->field_0x18, param->field_0x34);
-    }
-    if (fn_8000A980(fn_8019B184(m_enemy, &param->field_0x34)) < 0.75f * lbl_805FAD38) {
-        field_0x84 = 0;
-        if (fn_801A84AC()) {
-            fn_8017C684(m_enemy)->y = fn_8019B1D8(m_enemy, param->field_0x34);
-        }
-    } else {
-        field_0x84 = 1;
-        if (fn_801A84AC()) {
-            fn_8017C684(m_enemy)->y = fn_8019B1D8(m_enemy, -param->field_0x34);
-        }
-    }
-}
-
-void EnemyStatusCommon::fn_801A8258(EnemyColliDetectArgs &args) {
-    if (field_0x77) {
-        CollisionResultList *hits = args.m_hits;
-        for (UnkProbeIterator_80027374 iterator = hits->Begin(); iterator != hits->End();
-             ++iterator) {
-            UnkProbeHit_8001E9BC *hit = iterator.node->GetHit();
-            if (hit != 0 && iterator.node->GetRangeFlags() != 0 &&
-                !(iterator.node->GetRangeFlags() & 0x40000) &&
-                !(iterator.node->GetRangeFlags() & 0x100000)) {
-                Vector3 push(hit->GetFaceNormal());
-                push *= -hit->m_info.GetSeparation();
-                push.y = 0.0f;
-                *fn_80181F0C(m_enemy) += push;
-            }
-        }
-    }
-}
-
-void EnemyStatusCommon::fn_801A833C(float) {
-    if (m_targets) {
-        m_targets->UpdatePositions();
-    }
-    field_0x74 = 0;
-    field_0x75 = 0;
-    field_0x84 = -1;
-}
-
-bool EnemyStatusCommon::fn_801A8388(float damage) {
-    if (damage > 0.0f) {
-        field_0x74 = 1;
-        field_0x94 += 1.0f;
-        if ((field_0x7C -= damage) <= 0.0f) {
-            field_0x7C = 0.0f;
-            return true;
-        }
-    }
-    return false;
-}
-
-void EnemyStatusCommon::fn_801A83D8(float dt) {
-    Unk801A4430 *model = m_enemy->m_display->fn_8017CC74();
-    m_motionSequence.fn_800C9178(model->m_control, model->m_firstMotionId, dt);
-}
-
-void EnemyStatusCommon::fn_801A8440(float) {
-    m_motionSequence.fn_800C9554(m_enemy->m_display->fn_8017CC74()->m_control);
-}
-
-bool EnemyStatusCommon::fn_801A8494() {
-    return field_0x94 > 0.0f;
-}
-
-bool EnemyStatusCommon::fn_801A84AC() {
-    if (field_0x75 || field_0x76) {
-        return true;
-    }
-    return false;
-}
-
-void EnemyStatusCommon::fn_801A84D4() {}
-
-void EnemyStatusCommon::fn_801A84D8() {}
-
-void EnemyStatusCommon::fn_801A84DC() {
-    field_0x8.fn_801A9578(0x100000);
-}
-
-void EnemyStatusCommon::fn_801A8504(const boost::shared_ptr<CharInfo> &charInfo) {
-    switch (m_enemy->m_parameter->fn_8019B464()) {
-    case 0:
-        fn_8020642C(charInfo, 0x57);
-        break;
-    case 1:
-        if (fn_801A2030()) {
-            fn_8020642C(charInfo, 0x6E);
-        } else {
-            fn_8020642C(charInfo, 0x68);
-        }
-        break;
-    case 2:
-        fn_8020642C(charInfo, 0x62);
-        break;
-    }
-}
-
-/* Not matching: the original saves r31 before it reads the pointer, and moves slot 0xB8's result
- * into r4 through r0 where this build moves it directly (11 of the 20 paired words differ, and the
- * original has one extra word). */
-void EnemyStatusCommon::fn_801A85B4(const boost::shared_ptr<CharInfo> &charInfo) {
-    if (charInfo) {
-        fn_8020642C(charInfo, fn_80191A58());
-    }
-}
-
-void EnemyStatusCommon::fn_801A8608(int kind) {
-    unsigned int flags = kind;
-    if (flags == 1 && field_0x80.Test(0xC)) {
-        flags |= 4;
-    }
-    UnkGadgetOwner_800C9CD0 *owner = m_enemy->m_set->fn_8017D788();
-    int category = m_enemy->m_parameter->fn_8019B464();
-    Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A2150(owner, category,
-                                                                                flags);
-}
-
-void EnemyStatusCommon::fn_801A86A8(float dt) {
-    *fn_801A89F0(m_enemy) = *fn_8017C690(m_enemy);
-    fn_80181F0C(m_enemy)->Clear();
-
-    if ((field_0x94 -= dt) < 0.0f) {
-        field_0x94 = 0.0f;
-    }
-
-    field_0x8.fn_801A9910();
-
-    field_0x8E.Set(!m_enemy->m_movement->fn_8019588C());
-    field_0x8A.Set(field_0x74);
-
-    if (field_0x75) {
-        fn_801A84D4();
-        m_enemy->m_movement->fn_8019B460();
-        field_0x8C.Set(true);
-    } else {
-        field_0x8C.Set(false);
-    }
-
-    if (m_enemy->m_movement->fn_80187CBC() && m_enemy->m_status->fn_8017B720()) {
-        field_0x7C = 0.0f;
-    }
-    if (field_0x7C > 0.0f) {
-        field_0x90.Set(true);
-    } else {
-        field_0x90.Set(false);
-    }
-
-    if (fn_8017B750() && !fn_8017B778()) {
-        if (!fn_8017B8CC()) {
-            fn_801A8608(1);
-        }
-        fn_801A84DC();
-        if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
-            fn_801A89CC(false, true);
-        } else {
-            m_enemy->m_set->fn_8019B358();
-            fn_801A89CC(false, false);
-        }
-/* Japan (GUPJ8P) and PAL (GUPP8P) create the target list in fn_801A8CE8 and check it here. */
-#if defined(VERSION_GUPE8P)
-        m_targets->fn_80319964();
-#else
-        if (m_targets) {
-            m_targets->fn_80319964();
-        }
-#endif
-    } else if (!fn_8017B750() && fn_8017B778()) {
-        fn_801A8608(2);
-        field_0x76 = 0;
-        field_0x80.Reset(0xC);
-        fn_801A84D8();
-        fn_801A89CC(true, true);
-#if defined(VERSION_GUPE8P)
-        m_targets->fn_803199D0();
-#else
-        if (m_targets) {
-            m_targets->fn_803199D0();
-        }
-#endif
-    }
-}
-
-void EnemyStatusCommon::fn_801A89CC(bool arg0, bool arg1) {
-    field_0x8.fn_801A9844(arg0, arg1);
-}
-
-void EnemyStatusCommon::fn_801A8CE8() {
-#if !defined(VERSION_GUPE8P)
-    m_targets = EnemyTarget::Create(m_enemy, m_enemy->m_parameter->fn_8019B4F8());
-#endif
-    field_0x8.fn_801A9C70();
-    field_0x8.m_detectCallback = boost::function1<void, EnemyColliDetectArgs &>(
-        boost::bind(&EnemyStatusCommon::fn_801A8258, this, _1));
-}
-
-void EnemyStatusCommon::fn_801A9138() {
-    m_motionSequence.fn_801A9214();
-    field_0x78 = field_0x7C = m_enemy->m_parameter->fn_8019B4E8();
-    /* USA (GUPE8P) creates the target list here; Japan (GUPJ8P) and PAL (GUPP8P) create it in
-     * fn_801A8CE8. */
-#if defined(VERSION_GUPE8P)
-    m_targets = EnemyTarget::Create(m_enemy, m_enemy->m_parameter->fn_8019B4F8());
-#endif
-}
-
-void EnemyMotionSequenceModule::fn_801A9214() {
-    m_data = m_enemy->m_parameter->fn_8019B4C0();
-    field_0x24 = m_enemy->m_parameter->fn_8017E14C();
-    fn_800C9528();
-}
-
-bool EnemyMotionSequenceModule::fn_800C9528() {
-    field_0x40 = false;
-    return fn_800C9484(m_enemy->m_parameter->fn_8017E14C());
-}
-
-/* Not matching: the original keeps this in r3 and reads field_0x30 into r31 before the random
- * call, where this build copies this into r30 and reads the field after the call. The original
- * also loads the flags byte with an indexed load (index * 8 + 7) where this build adds the
- * offset to the entry's address (33 of the 39 paired words differ, and this build has one extra
- * word). */
-bool EnemyMotionSequenceModule::fn_800C954C() {
-    bool result = false;
-    signed char flags = m_group->entries[m_entryIndex].field_0x7;
-    if (flags & 0x2) {
-        if (!m_enemy->m_status->fn_8017B748()) {
-            result = true;
-        }
-    } else if (flags & 0x4) {
-        if (field_0x30 > (int)(fn_8040EA90(4) + 2)) {
-            result = true;
-        }
-    }
-    return result;
-}
-
-void EnemyCharaColliModule::fn_801A93B0(AttackCallbackParam &param) {
-    param.field_0x54 = 5;
-    m_enemy->m_status->fn_801A8020(&param);
-}
-
-void EnemyCharaColliModule::fn_801A93EC(AttackCallbackParam &param) {
-    boost::shared_ptr<CharInfo> attacker = param.field_0x0.lock()->m_owner.lock();
-    param.field_0x34 = param.field_0x18 - attacker->m_position;
-
-    if (m_enemy->m_status->fn_801A8494()) {
-        boost::shared_ptr<CharInfo> other = param.field_0x8.lock()->m_owner.lock();
-        if (other && other->field_0x5C == 1) {
-            param.field_0x30 = 1;
-        }
-    }
-}
-
-void EnemyCharaColliModule::fn_801A9508(int selector) {
+void EnemyCharaColliModule::fn_801AA344() {
     if (m_collision) {
-        m_collision->UnkSlot2(selector);
-    }
-}
-
-void EnemyCharaColliModule::fn_801A9540(int selector) {
-    if (m_collision) {
-        m_collision->UnkSlot1(selector);
-    }
-}
-
-void EnemyCharaColliModule::fn_801A9578(unsigned int flags) {
-    if (m_collision) {
-        m_collision->UnkSlot20(flags, -1);
-    }
-}
-
-void EnemyCharaColliModule::fn_801A95B4(float size) {
-    if (m_collision) {
-        m_collision->SetSize(size, -2, 0.0f, 0.0f);
-    }
-}
-
-void EnemyCharaColliModule::fn_801A95F8(unsigned char arg0, unsigned char arg1) {
-    if (m_collision) {
-        CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
-
-        if (info != 0) {
-            boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
-            boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
-
-            if (attack) {
-                attack->field_0x54 = arg0;
-                attack->field_0x55 = arg1;
-            }
-        }
-    }
-}
-
-void EnemyCharaColliModule::fn_801A96C4(unsigned int value) {
-    if (m_collision) {
-        CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
-
-        if (info != 0) {
-            boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
-            boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
-
-            if (attack) {
-                attack->field_0x3C = value;
-            }
-        }
-    }
-}
-
-void EnemyCharaColliModule::fn_801A9784(unsigned int value) {
-    if (m_collision) {
-        CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
-
-        if (info != 0) {
-            boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
-            boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
-
-            if (attack) {
-                attack->field_0x38 = value;
-            }
-        }
-    }
-}
-
-void EnemyCharaColliModule::fn_801A9844(bool arg0, bool arg1) {
-    if (m_collision) {
-        CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
-
-        if (info != 0) {
-            boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
-            boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
-
-            if (attack) {
-                attack->field_0x54 = arg0;
-                attack->field_0x55 = arg1;
-            }
-        }
-    }
-}
-
-void EnemyCharaColliModule::fn_801A9910() {
-    SonicteamUSA::System::CharaColli::CharaColliBase *collision = m_collision.get();
-    if (collision) {
-        SonicteamUSA::System::Collision::CollisionResultList *hits = &collision->hits;
-        if (hits && hits->Size() > 0) {
-            EnemyColliDetectArgs args;
-            args.m_hits = hits;
-            args.m_collision = collision;
-            m_detectCallback.Call(args);
-        }
+        WorldSingleton::Instance()->fn_800C78B0(&m_collision);
     }
 }
 
@@ -485,14 +97,396 @@ void EnemyCharaColliModule::fn_801A9C70() {
     }
 }
 
-void EnemyCharaColliModule::fn_801AA344() {
-    if (m_collision) {
-        WorldSingleton::Instance()->fn_800C78B0(&m_collision);
+void EnemyCharaColliModule::fn_801A9910() {
+    SonicteamUSA::System::CharaColli::CharaColliBase *collision = m_collision.get();
+    if (collision) {
+        SonicteamUSA::System::Collision::CollisionResultList *hits = &collision->hits;
+        if (hits && hits->Size() > 0) {
+            EnemyColliDetectArgs args;
+            args.m_hits = hits;
+            args.m_collision = collision;
+            m_detectCallback.Call(args);
+        }
     }
 }
 
-EnemyCharaColliModule::~EnemyCharaColliModule() {
-    fn_801AA344();
+void EnemyCharaColliModule::fn_801A9844(bool arg0, bool arg1) {
+    if (m_collision) {
+        CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
+
+        if (info != 0) {
+            boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
+            boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
+
+            if (attack) {
+                attack->field_0x54 = arg0;
+                attack->field_0x55 = arg1;
+            }
+        }
+    }
 }
 
-EnemyCharaColliModule::EnemyCharaColliModule() : m_enemy(0) {}
+void EnemyCharaColliModule::fn_801A9784(unsigned int value) {
+    if (m_collision) {
+        CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
+
+        if (info != 0) {
+            boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
+            boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
+
+            if (attack) {
+                attack->field_0x38 = value;
+            }
+        }
+    }
+}
+
+void EnemyCharaColliModule::fn_801A96C4(unsigned int value) {
+    if (m_collision) {
+        CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
+
+        if (info != 0) {
+            boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
+            boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
+
+            if (attack) {
+                attack->field_0x3C = value;
+            }
+        }
+    }
+}
+
+void EnemyCharaColliModule::fn_801A95F8(unsigned char arg0, unsigned char arg1) {
+    if (m_collision) {
+        CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
+
+        if (info != 0) {
+            boost::weak_ptr<CharaColliAttack> attackRef(info->GetAttack());
+            boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
+
+            if (attack) {
+                attack->field_0x54 = arg0;
+                attack->field_0x55 = arg1;
+            }
+        }
+    }
+}
+
+void EnemyCharaColliModule::fn_801A95B4(float size) {
+    if (m_collision) {
+        m_collision->SetSize(size, -2, 0.0f, 0.0f);
+    }
+}
+
+void EnemyCharaColliModule::fn_801A9578(unsigned int flags) {
+    if (m_collision) {
+        m_collision->UnkSlot20(flags, -1);
+    }
+}
+
+void EnemyCharaColliModule::fn_801A9540(int selector) {
+    if (m_collision) {
+        m_collision->UnkSlot1(selector);
+    }
+}
+
+void EnemyCharaColliModule::fn_801A9508(int selector) {
+    if (m_collision) {
+        m_collision->UnkSlot2(selector);
+    }
+}
+
+void EnemyCharaColliModule::fn_801A93EC(AttackCallbackParam &param) {
+    boost::shared_ptr<CharInfo> attacker = param.field_0x0.lock()->m_owner.lock();
+    param.field_0x34 = param.field_0x18 - attacker->m_position;
+
+    if (m_enemy->m_status->fn_801A8494()) {
+        boost::shared_ptr<CharInfo> other = param.field_0x8.lock()->m_owner.lock();
+        if (other && other->field_0x5C == 1) {
+            param.field_0x30 = 1;
+        }
+    }
+}
+
+void EnemyCharaColliModule::fn_801A93B0(AttackCallbackParam &param) {
+    param.field_0x54 = 5;
+    m_enemy->m_status->fn_801A8020(&param);
+}
+
+bool EnemyMotionSequenceModule::fn_800C954C() {
+    /* Declared in front of result because the original keeps it in r31 and result in r30 (USA
+     * (GUPE8P) 0x801A937C). */
+    int loopCount;
+    bool result = false;
+    const UnkEnemyParaEntry_800C9178 *entry = &m_group->entries[m_entryIndex];
+    int flags = entry->field_0x7;
+    if (flags & 0x2) {
+        if (!m_enemy->m_status->fn_8017B748()) {
+            result = true;
+        }
+    } else if (flags & 0x4) {
+        loopCount = field_0x30;
+        if (loopCount > (int)(fn_8040EA90(4) + 2)) {
+            result = true;
+        }
+    }
+    return result;
+}
+
+bool EnemyMotionSequenceModule::fn_800C9528() {
+    field_0x40 = false;
+    return fn_800C9484(m_enemy->m_parameter->fn_8017E14C());
+}
+
+inline void EnemyMotionSequenceModule::fn_801A9214() {
+    SetData(m_enemy->m_parameter->fn_8019B4C0());
+    SetField0x24(m_enemy->m_parameter->fn_8017E14C());
+    fn_800C9528();
+}
+
+void EnemyStatusCommon::fn_801A9138() {
+    m_motionSequence.fn_801A9214();
+    field_0x78 = field_0x7C = m_enemy->m_parameter->fn_8019B4E8();
+    /* USA (GUPE8P) creates the target list here; Japan (GUPJ8P) and PAL (GUPP8P) create it in
+     * fn_801A8CE8. */
+#if defined(VERSION_GUPE8P)
+    m_targets = EnemyTarget::Create(m_enemy, m_enemy->m_parameter->fn_8019B4F8());
+#endif
+}
+
+void EnemyStatusCommon::fn_801A8CE8() {
+#if !defined(VERSION_GUPE8P)
+    m_targets = EnemyTarget::Create(m_enemy, m_enemy->m_parameter->fn_8019B4F8());
+#endif
+    field_0x8.fn_801A9C70();
+    field_0x8.m_detectCallback = boost::function1<void, EnemyColliDetectArgs &>(
+        boost::bind(&EnemyStatusCommon::fn_801A8258, this, _1));
+}
+
+void EnemyStatusCommon::fn_801A86A8(float dt) {
+    *fn_801A89F0(m_enemy) = *fn_8017C690(m_enemy);
+    fn_80181F0C(m_enemy)->Clear();
+
+    if ((field_0x94 -= dt) < 0.0f) {
+        field_0x94 = 0.0f;
+    }
+
+    field_0x8.fn_801A9910();
+
+    field_0x8E.Set(!m_enemy->m_movement->fn_8019588C());
+    field_0x8A.Set(field_0x74);
+
+    if (field_0x75) {
+        fn_801A84D4();
+        m_enemy->m_movement->fn_8019B460();
+        field_0x8C.Set(true);
+    } else {
+        field_0x8C.Set(false);
+    }
+
+    if (m_enemy->m_movement->fn_80187CBC() && m_enemy->m_status->fn_8017B720()) {
+        field_0x7C = 0.0f;
+    }
+    if (field_0x7C > 0.0f) {
+        field_0x90.Set(false);
+    } else {
+        field_0x90.Set(true);
+    }
+
+    if (fn_8017B750() && !fn_8017B778()) {
+        if (!fn_8017B8CC()) {
+            fn_801A8608(1);
+        }
+        fn_801A84DC();
+        if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
+            fn_801A89CC(false, true);
+        } else {
+            m_enemy->m_set->fn_8019B358();
+            fn_801A89CC(false, false);
+        }
+/* Japan (GUPJ8P) and PAL (GUPP8P) create the target list in fn_801A8CE8 and check it here. */
+#if defined(VERSION_GUPE8P)
+        m_targets->fn_80319964();
+#else
+        if (m_targets) {
+            m_targets->fn_80319964();
+        }
+#endif
+    } else if (!fn_8017B750() && fn_8017B778()) {
+        fn_801A8608(2);
+        field_0x76 = 0;
+        field_0x80.Reset(0xC);
+        fn_801A84D8();
+        fn_801A89CC(true, true);
+#if defined(VERSION_GUPE8P)
+        m_targets->fn_803199D0();
+#else
+        if (m_targets) {
+            m_targets->fn_803199D0();
+        }
+#endif
+    }
+}
+
+void EnemyStatusCommon::fn_801A8608(int kind) {
+    unsigned int flags = kind;
+    if (flags == 1 && field_0x80.Test(0xC)) {
+        flags |= 4;
+    }
+    UnkGadgetOwner_800C9CD0 *owner = m_enemy->m_set->fn_8017D788();
+    int category = m_enemy->m_parameter->fn_8019B464();
+    Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A2150(owner, category,
+                                                                                flags);
+}
+
+void EnemyStatusCommon::fn_801A85B4(boost::shared_ptr<CharInfo> &charInfo) {
+    if (charInfo) {
+        int kind = fn_80191A58();
+        fn_8020642C(charInfo, kind);
+    }
+}
+
+void EnemyStatusCommon::fn_801A8504(const boost::shared_ptr<CharInfo> &charInfo) {
+    switch (m_enemy->m_parameter->fn_8019B464()) {
+    case 0:
+        fn_8020642C(charInfo, 0x57);
+        break;
+    case 1:
+        if (fn_801A2030()) {
+            fn_8020642C(charInfo, 0x6E);
+        } else {
+            fn_8020642C(charInfo, 0x68);
+        }
+        break;
+    case 2:
+        fn_8020642C(charInfo, 0x62);
+        break;
+    }
+}
+
+void EnemyStatusCommon::fn_801A84DC() {
+    field_0x8.fn_801A9578(0x100000);
+}
+
+void EnemyStatusCommon::fn_801A84D8() {}
+
+void EnemyStatusCommon::fn_801A84D4() {}
+
+bool EnemyStatusCommon::fn_801A84AC() {
+    if (field_0x75 || field_0x76) {
+        return true;
+    }
+    return false;
+}
+
+bool EnemyStatusCommon::fn_801A8494() {
+    return field_0x94 > 0.0f;
+}
+
+void EnemyStatusCommon::fn_801A8440(float) {
+    m_motionSequence.fn_800C9554(m_enemy->m_display->fn_8017CC74()->m_control);
+}
+
+void EnemyStatusCommon::fn_801A83D8(float dt) {
+    Unk801A4430 *model = m_enemy->m_display->fn_8017CC74();
+    m_motionSequence.fn_800C9178(model->m_control, model->m_firstMotionId, dt);
+}
+
+bool EnemyStatusCommon::fn_801A8388(float damage) {
+    if (damage > 0.0f) {
+        field_0x74 = 1;
+        field_0x94 += 1.0f;
+        if ((field_0x7C -= damage) <= 0.0f) {
+            field_0x7C = 0.0f;
+            return true;
+        }
+    }
+    return false;
+}
+
+void EnemyStatusCommon::fn_801A833C(float) {
+    if (m_targets) {
+        m_targets->UpdatePositions();
+    }
+    field_0x74 = 0;
+    field_0x75 = 0;
+    field_0x84 = -1;
+}
+
+void EnemyStatusCommon::fn_801A8258(EnemyColliDetectArgs &args) {
+    if (field_0x77) {
+        CollisionResultList *hits = args.m_hits;
+        for (UnkProbeIterator_80027374 iterator = hits->Begin(); iterator != hits->End();
+             ++iterator) {
+            UnkProbeHit_8001E9BC *hit = iterator.node->GetHit();
+            if (hit != 0 && iterator.node->GetRangeFlags() != 0 &&
+                !(iterator.node->GetRangeFlags() & 0x40000) &&
+                !(iterator.node->GetRangeFlags() & 0x100000)) {
+                Vector3 push(hit->GetFaceNormal());
+                push *= -hit->m_info.GetSeparation();
+                push.y = 0.0f;
+                *fn_80181F0C(m_enemy) += push;
+            }
+        }
+    }
+}
+
+void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
+    param->field_0x54 = 1;
+    boost::shared_ptr<CharInfo> attacker = param->field_0x0.lock()->m_owner.lock();
+
+    float before = field_0x7C;
+    if (!field_0x76 && fn_801A8388(param->field_0x50)) {
+        field_0x76 = 1;
+        if (attacker) {
+            fn_801A85B4(attacker);
+            if (fn_8021C958(attacker)) {
+                field_0x80.Set(0xC);
+            }
+        }
+        field_0x75 = 1;
+    }
+    float threshold = fn_8017B8D4();
+    if (before > threshold && field_0x7C <= threshold) {
+        field_0x75 = 1;
+    }
+
+    if (field_0x74) {
+        m_enemy->m_display->fn_8019B414(param->field_0x18, param->field_0x34);
+    }
+    if (fn_8000A980(fn_8019B184(m_enemy, &param->field_0x34)) < 0.75f * lbl_805FAD38) {
+        field_0x84 = 0;
+        if (fn_801A84AC()) {
+            fn_8017C684(m_enemy)->y = fn_8019B1D8(m_enemy, param->field_0x34);
+        }
+    } else {
+        field_0x84 = 1;
+        if (fn_801A84AC()) {
+            fn_8017C684(m_enemy)->y = fn_8019B1D8(m_enemy, -param->field_0x34);
+        }
+    }
+}
+
+void EnemyStatusCommon::fn_801A7FA0() {
+    /* USA (GUPE8P) only does this while the enemy is inside its boundary; Japan (GUPJ8P) and PAL
+     * (GUPP8P) always do. */
+#if defined(VERSION_GUPE8P)
+    if (m_enemy->IsInBoundary(*fn_8017C690(m_enemy))) {
+        fn_8017B710(1);
+        fn_8017B718(0);
+    }
+#else
+    fn_8017B710(1);
+    fn_8017B718(0);
+#endif
+}
+
+void EnemyStatusCommon::fn_801A7F64(bool enable) {
+    if (m_targets) {
+        if (enable) {
+            m_targets->fn_803199D0();
+        } else {
+            m_targets->fn_80319964();
+        }
+    }
+}

@@ -9,7 +9,7 @@ struct UnkEnemyParaEntry_800C9178 {
     /* 0x02 */ short field_0x2;
     /* 0x04 */ short field_0x4;
     /* 0x06 */ signed char field_0x6;
-    /* 0x07 */ unsigned char field_0x7;
+    /* 0x07 */ signed char field_0x7;
 };
 CHECK_SIZEOF(UnkEnemyParaEntry_800C9178, 0x8);
 
