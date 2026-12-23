@@ -61,7 +61,7 @@ struct UnkRecord_802039C8 {
      * (USA (GUPE8P) 0x8016A2D8), which the compiler does with a short function only when it
      * contains a call that could be expanded as well. Four functions load the number before they
      * call Instance, as the compiler does with a getter's result: ResetCheckpoints (0x8016F518) and
-     * the stage manager's fn_801773E4 (0x80177410), fn_80177E04 (0x80177E20) and fn_80178020
+     * the stage manager's fn_801773E4 (0x80177410), stageFinalize (0x80177E20) and stageInitialize
      * (0x80178278). Where it is loaded after that call, as at 0x800B7464 and 0x8017707C, the
      * functions read field_0x0 themselves. Revisit when a release with a copy turns up. */
     s32 GetStageId() const {
@@ -74,8 +74,8 @@ struct UnkRecord_802039C8 {
      * 0x802FAA68), which the compiler does only to a function that contains a call that could be
      * expanded as well. Its only caller is in the same file: in the North American Xbox release
      * (0x14D120) it takes its argument in eax, which only a static function does. The stage
-     * manager's fn_80178020 loads the index before it calls Instance (0x801781EC), as it does with
-     * the number. Revisit when a release with a copy turns up. */
+     * manager's stageInitialize loads the index before it calls Instance (0x801781EC), as it does
+     * with the number. Revisit when a release with a copy turns up. */
     s32 GetStageIndex() const {
         return field_0x4;
     }

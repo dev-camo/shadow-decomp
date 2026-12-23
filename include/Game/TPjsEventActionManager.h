@@ -458,10 +458,10 @@ class UnkObject_801723E0 : public Sonicteam::System::Singleton<UnkObject_801723E
     /* Creates the manager for event eventId under the folder task, if there is one, and records the
      * event's movie as watched (USA 0x8017430C). */
     void fn_8017430C(int eventId);
-    /* Does nothing; StageManager::fn_80177E04 calls it (USA 0x801743B8). */
+    /* Does nothing; StageManager::stageFinalize calls it (USA 0x801743B8). */
     void fn_801743B8();
     /* Creates the folder task on task layer 3 and resets the other two members;
-     * StageManager::fn_80178020 calls it (USA 0x801743BC; see Game/TPjsEventFolder.h). */
+     * StageManager::stageInitialize calls it (USA 0x801743BC; see Game/TPjsEventFolder.h). */
     void fn_801743BC();
 
     /* fn_8017430C stores the manager it creates here. */

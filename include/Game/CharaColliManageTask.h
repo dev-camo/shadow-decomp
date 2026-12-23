@@ -9,8 +9,8 @@ namespace System {
 namespace CharaColli {
 
 /* CharaColliManageTask (class name from RTTI, with Task as its only base): the task that updates
- * the collision world each frame (fn_800C6C80). fn_80178020 creates it under task level 9 when a
- * stage starts, and its constructor fills the world's group table (fn_801DDDD4). */
+ * the collision world each frame (fn_800C6C80). stageInitialize creates it under task level 9 when
+ * a stage starts, and its constructor fills the world's group table (fn_801DDDD4). */
 class CharaColliManageTask : public Task {
   public:
     CharaColliManageTask(Task *parent);
@@ -24,7 +24,7 @@ class CharaColliManageTask : public Task {
 } // namespace System
 } // namespace SonicteamUSA
 
-/* fn_80178020 allocates 40 bytes: the class adds no members to Task. */
+/* stageInitialize allocates 40 bytes: the class adds no members to Task. */
 CHECK_SIZEOF(SonicteamUSA::System::CharaColli::CharaColliManageTask, 0x28);
 
 #endif

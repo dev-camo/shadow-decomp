@@ -42,16 +42,18 @@ class StageManager : public StageBase::Base {
      * (USA 0x80178784). The running step requests action 16 once the action allows it. */
     virtual void UnkSlot2();
 
-    /* The steps and helpers of UnkSlot1 (placeholder names; members because the original passes
-     * the manager in r3 to each, including those whose bodies do not use it). */
+    /* The steps and helpers of UnkSlot1. The North American Xbox release names stageInitialize and
+     * stageFinalize in the messages of the functions at 0x170850 and 0x170F30; the others have
+     * placeholder names. They are members because the original passes the manager in r3 to each,
+     * including those whose bodies do not use it. */
     void fn_801773AC();
     void fn_801773E4();
     void fn_80177494();
     bool fn_801774B4(bool background);
     bool fn_80177D88();
-    bool fn_80177E04();
+    bool stageFinalize();
     bool fn_80177FC8();
-    bool fn_80178020();
+    bool stageInitialize();
 
     /* The step UnkSlot1 is at: 0 and 1 start the stage, 2 runs it, 3 ends it (inferred). */
     /* 0x08 */ s32 field_0x08;
@@ -60,7 +62,7 @@ class StageManager : public StageBase::Base {
     /* StageAction's wait step sets it once the players are frozen (meaning inferred). */
     /* 0x14 */ u8 field_0x14;
     /* 0x15 */ u8 field_0x15[0x18 - 0x15];
-    /* The stage's fog task, created by fn_80178020. */
+    /* The stage's fog task, created by stageInitialize. */
     /* 0x18 */ boost::shared_ptr<TFogSet> field_0x18;
     /* The stage's message data (fn_8017792C loads it). */
     /* 0x20 */ boost::shared_ptr<TMessageDisp> field_0x20;
