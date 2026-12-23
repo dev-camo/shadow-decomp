@@ -4,8 +4,8 @@
 /* Sets a stroke vertex's colour and texture coordinates from a brush edge.
  *
  * Matching workaround: the uniform colour is read into byte locals before it is stored. Storing
- * each component straight from the brush makes fn_80476CF8 differ in 22 words. Revisit when the
- * original form of the colour copy is found. */
+ * each component straight from the brush makes DefaultPathStroke2d differ in 22 words. Revisit when
+ * the original form of the colour copy is found. */
 #define STROKEVERTEX(vertex, edge, dedge, dist, col)                                               \
     do {                                                                                           \
         if (brush->flag & FIELDRGBA) {                                                             \
@@ -37,16 +37,16 @@
 /* Draws the triangle strip so far */
 #define FLUSHSTROKE()                                                                              \
     do {                                                                                           \
-        if (RwIm3DTransform(lbl_805E1950.vertexBuffer, numVertices, ltm,                           \
-                            lbl_805E1950.field_0x31C | (brush->texture != NULL)) != NULL) {        \
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRISTRIP, lbl_805E1950.indices, numVertices);   \
+        if (RwIm3DTransform(Rt2dGlobals.vertexBuffer, numVertices, ltm,                            \
+                            Rt2dGlobals.field_0x31C | (brush->texture != NULL)) != NULL) {         \
+            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRISTRIP, Rt2dGlobals.indices, numVertices);    \
             RwIm3DEnd();                                                                           \
         }                                                                                          \
     } while (0)
 
 /* Strokes each subpath with the brush as a triangle strip along it, the brush's half width out
  * from the path's inset on each side, coloured and textured along the path length */
-static Rt2dPath *fn_80476CF8(Rt2dPath *path, Rt2dBrush *brush) {
+static Rt2dPath *DefaultPathStroke2d(Rt2dPath *path, Rt2dBrush *brush) {
     if (path != NULL) {
         RwInt32 numPoints;
         rt2dPathNode *node;
@@ -65,15 +65,15 @@ static Rt2dPath *fn_80476CF8(Rt2dPath *path, Rt2dBrush *brush) {
         RwV2d position;
         RwRGBAReal col;
 
-        ltm = fn_804749CC();
+        ltm = _rt2dCTMGet();
         halfwidth = brush->halfwidth;
-        layerDepth = lbl_805E1950.layerDepth;
+        layerDepth = Rt2dGlobals.layerDepth;
         inset = path->field_0x10;
         flat = path;
 
         if (!path->flat) {
-            flat = fn_8047548C();
-            fn_804758C8(flat, path);
+            flat = _rt2dScratchPath();
+            _rt2dSubPathFlatten(flat, path);
         }
         if (flat->numPoints == rt2dPATHLOCKED) {
             node = _rwSListGetArray(flat->points);
@@ -102,14 +102,14 @@ static Rt2dPath *fn_80476CF8(Rt2dPath *path, Rt2dBrush *brush) {
 
         outer = halfwidth + inset;
         inner = halfwidth - inset;
-        vertex = lbl_805E1950.vertexBuffer;
+        vertex = Rt2dGlobals.vertexBuffer;
         numVertices = 0;
         invLength = 1.0f / node[numPoints - 1].dist;
         for (i = 0; i < numPoints; i++, node++) {
             /* each point adds two vertices, one on each side of the stroke */
             if (numVertices >= rt2dVERTEXBUFFERSIZE - 2) {
                 FLUSHSTROKE();
-                vertex = lbl_805E1950.vertexBuffer;
+                vertex = Rt2dGlobals.vertexBuffer;
                 numVertices = 0;
                 /* the next strip starts again from the previous point */
                 i--;
@@ -137,11 +137,11 @@ static Rt2dPath *fn_80476CF8(Rt2dPath *path, Rt2dBrush *brush) {
         if (numVertices > 0) {
             FLUSHSTROKE();
         }
-        fn_80476CF8(path->next, brush);
+        DefaultPathStroke2d(path->next, brush);
     }
     return path;
 }
 
-Rt2dPath *fn_804771C0(Rt2dPath *path, Rt2dBrush *brush) {
-    return fn_80476CF8(path, brush);
+Rt2dPath *Rt2dPathStroke(Rt2dPath *path, Rt2dBrush *brush) {
+    return DefaultPathStroke2d(path, brush);
 }

@@ -3,13 +3,13 @@
 #include "rw/rtfsyst.h"
 #include <string.h>
 
-RwInt32 fn_80479598(RtFileSystem *fileSystem, RwInt32 maxNbOpenFiles, const RwChar *name,
-                    const RwChar *deviceName) {
+RwInt32 _rtFSInit(RtFileSystem *fileSystem, RwInt32 maxNbOpenFiles, const RwChar *name,
+                  const RwChar *deviceName) {
     RwInt32 i;
     RwInt32 result;
 
-    if (fn_80479B48()) {
-        if (fn_80479D08(name)) {
+    if (_rtFSManagerIsNewFSRegistrable()) {
+        if (_rtFSManagerIsFSNameInUse(name)) {
             return RTFS_ERROR_FSNAMEINUSE;
         }
         rwstrcpy(fileSystem->name, name);
@@ -25,7 +25,7 @@ RwInt32 fn_80479598(RtFileSystem *fileSystem, RwInt32 maxNbOpenFiles, const RwCh
         return RTFS_ERROR_TOOMANYFS;
     }
     fileSystem->deviceName = NULL;
-    result = fn_804798FC(fileSystem, deviceName);
+    result = RtFileSystemSetDeviceName(fileSystem, deviceName);
     if (result != RTFS_ERROR_NOERROR) {
         return result;
     }
@@ -35,7 +35,7 @@ RwInt32 fn_80479598(RtFileSystem *fileSystem, RwInt32 maxNbOpenFiles, const RwCh
     return RTFS_ERROR_NOERROR;
 }
 
-const RwChar *fn_80479698(const RwChar *path) {
+const RwChar *_rtGetFileNameFromDeviceName(const RwChar *path) {
     const RwChar *character;
     RwInt32 i = 0;
 
@@ -54,8 +54,8 @@ const RwChar *fn_80479698(const RwChar *path) {
 
 /* Copies a prefix and then a path into a buffer, with the path's slashes and backslashes replaced
  * by a separator; returns NULL if they do not fit */
-RwChar *fn_8047971C(RwChar *buffer, RwInt32 bufferSize, const RwChar *prefix, const RwChar *path,
-                    RwChar separator) {
+RwChar *_rtFSBuildFileName(RwChar *buffer, RwInt32 bufferSize, const RwChar *prefix,
+                           const RwChar *path, RwChar separator) {
     RwInt32 prefixLength = strlen(prefix);
     RwInt32 pathLength = strlen(path);
     const RwChar *in;
@@ -83,8 +83,8 @@ RwChar *fn_8047971C(RwChar *buffer, RwInt32 bufferSize, const RwChar *prefix, co
     return buffer;
 }
 
-RwBool fn_804797F0(RtFileSystem *fileSystem, const RwChar *name) {
-    RtFile *file = fn_80479DCC(fileSystem, name, RTFILE_MODE_READ, NULL, NULL);
+RwBool _rtFSFileExists(RtFileSystem *fileSystem, const RwChar *name) {
+    RtFile *file = _rtFSManagerFOpenOnFS(fileSystem, name, RTFILE_MODE_READ, NULL, NULL);
 
     if (file != NULL) {
         fileSystem->fileClose(file);
@@ -93,14 +93,14 @@ RwBool fn_804797F0(RtFileSystem *fileSystem, const RwChar *name) {
     return FALSE;
 }
 
-RwBool fn_80479848(RtFile *file) {
+RwBool _rtFSIsEOF(RtFile *file) {
     if (file->position.supportValue == -1) {
         return TRUE;
     }
     return file->position.supportValue >= file->length.supportValue;
 }
 
-void fn_80479894(RtFileSystem *fileSystem, RwInt32 notification) {
+void _rtFileSystemTriggerCallBack(RtFileSystem *fileSystem, RwInt32 notification) {
     switch (notification) {
     case RTFS_NOTIFY_REGISTER:
         if (fileSystem->registerNotify != NULL) {
@@ -115,8 +115,8 @@ void fn_80479894(RtFileSystem *fileSystem, RwInt32 notification) {
     }
 }
 
-RwInt32 fn_804798FC(RtFileSystem *fileSystem, const RwChar *deviceName) {
-    if (fn_80479FD0(deviceName) == NULL) {
+RwInt32 RtFileSystemSetDeviceName(RtFileSystem *fileSystem, const RwChar *deviceName) {
+    if (_rtGetFileSystemFromDeviceName(deviceName) == NULL) {
         if (fileSystem->deviceName != NULL) {
             RwFree(fileSystem->deviceName);
         }

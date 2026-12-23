@@ -70,7 +70,7 @@ static inline rpMatFXMaterialData *MatFXMaterialDataCreate(RpMaterial *material)
     return data;
 }
 
-/* Releases the textures of a material's effects and clears them (name inferred) */
+/* Releases the textures of a material's effects and clears them */
 static inline void MatFXMaterialDataClean(rpMatFXMaterialData *data) {
     MatFXEffectData *effect;
     RwUInt8 i;

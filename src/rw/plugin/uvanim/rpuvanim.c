@@ -27,10 +27,10 @@ RtDictSchema lbl_8056D748 = {
     (RtDictEntryAddRefCallBack)RpUVAnimAddRef,
     (RtDictEntryDestroyCallBack)RpUVAnimDestroy,
     (RtDictEntryGetNameCallBack)RpUVAnimGetName,
-    (RtDictEntryStreamGetSizeCallBack)fn_80477978,
-    (RtDictEntryStreamReadCallBack)fn_804775CC,
+    (RtDictEntryStreamGetSizeCallBack)RtAnimAnimationStreamGetSize,
+    (RtDictEntryStreamReadCallBack)RtAnimAnimationStreamRead,
     NULL,
-    (RtDictEntryStreamWriteCallBack)fn_80477860,
+    (RtDictEntryStreamWriteCallBack)RtAnimAnimationStreamWrite,
 };
 
 RtAnimInterpolatorInfo lbl_8056D77C = {
@@ -65,9 +65,9 @@ static void *UVAnimOpen(void *instance, RwInt32 offset, RwInt32 size) {
     if (lbl_805F1498 == NULL) {
         instance = NULL;
     }
-    fn_80479040(&lbl_8056D748);
-    fn_80477344(&lbl_8056D77C);
-    fn_80477344(&lbl_8056D7AC);
+    RtDictSchemaInit(&lbl_8056D748);
+    RtAnimRegisterInterpolationScheme(&lbl_8056D77C);
+    RtAnimRegisterInterpolationScheme(&lbl_8056D7AC);
     lbl_805EDD88.numInstances++;
     return instance;
 }
@@ -75,7 +75,7 @@ static void *UVAnimOpen(void *instance, RwInt32 offset, RwInt32 size) {
 /* engine plugin destructor */
 static void *UVAnimClose(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805EDD88.numInstances--;
-    fn_8047909C(&lbl_8056D748);
+    RtDictSchemaDestruct(&lbl_8056D748);
     if (lbl_805F1498 != NULL) {
         RwFreeListDestroy(lbl_805F1498);
         lbl_805F1498 = NULL;
@@ -118,7 +118,7 @@ static void *UVAnimDestructor(void *object, RwInt32 offset, RwInt32 size) {
         interp = extension->interp[i];
         if (interp != NULL) {
             RpUVAnimDestroy(interp->pCurrentAnim);
-            fn_80477A8C(interp);
+            RtAnimInterpolatorDestroy(interp);
         }
     }
     return object;
@@ -142,10 +142,10 @@ static void *UVAnimCopy(void *dst, const void *src, RwInt32 offset, RwInt32 size
         srcInterp = srcExtension->interp[i];
         if (srcInterp != NULL) {
             animation = srcInterp->pCurrentAnim;
-            dstExtension->interp[i] =
-                fn_804779DC(fn_804779A8(animation), animation->interpInfo->interpKeyFrameSize);
+            dstExtension->interp[i] = RtAnimInterpolatorCreate(
+                RtAnimAnimationGetNumNodes(animation), animation->interpInfo->interpKeyFrameSize);
             if (dstExtension->interp[i] != NULL) {
-                fn_80477BF0(dstExtension->interp[i], srcInterp);
+                RtAnimInterpolatorCopy(dstExtension->interp[i], srcInterp);
                 RpUVAnimAddRef(animation);
             } else {
                 copied = FALSE;
@@ -160,7 +160,7 @@ static void *UVAnimCopy(void *dst, const void *src, RwInt32 offset, RwInt32 size
         for (j = 0; j < i; j++) {
             if (dstExtension->interp[j] != NULL) {
                 RpUVAnimDestroy(dstExtension->interp[j]->pCurrentAnim);
-                fn_80477A8C(dstExtension->interp[j]);
+                RtAnimInterpolatorDestroy(dstExtension->interp[j]);
             }
         }
         return NULL;
@@ -292,9 +292,9 @@ static RwStream *UVAnimRead(RwStream *stream, RwInt32 length, void *object, RwIn
         if (RwStreamRead(stream, name, rpUVANIMNAMELENGTH) == 0) {
             result = NULL;
         } else {
-            dict = fn_804790C4(&lbl_8056D748);
+            dict = RtDictSchemaGetCurrentDict(&lbl_8056D748);
             if (dict != NULL) {
-                animation = fn_804790D4(dict, name);
+                animation = RtDictFindNamedEntry(dict, name);
                 if (animation != NULL) {
                     RpUVAnimAddRef(animation);
                 } else {
@@ -310,9 +310,11 @@ static RwStream *UVAnimRead(RwStream *stream, RwInt32 length, void *object, RwIn
         }
 
         if (animation != NULL) {
-            interp = fn_804779DC(fn_804779A8(animation), animation->interpInfo->interpKeyFrameSize);
+            interp = RtAnimInterpolatorCreate(RtAnimAnimationGetNumNodes(animation),
+                                              animation->interpInfo->interpKeyFrameSize);
             extension->interp[i] = interp;
-            if (interp == NULL || !fn_80477AB8(extension->interp[i], animation)) {
+            if (interp == NULL ||
+                !RtAnimInterpolatorSetCurrentAnim(extension->interp[i], animation)) {
                 RpUVAnimDestroy(animation);
                 return NULL;
             }
@@ -390,10 +392,10 @@ RtAnimAnimation *RpUVAnimCreate(const RwChar *name, RwUInt32 numNodes, RwUInt32 
 
     switch (keyFrameType) {
     case rpUVANIMLINEAR:
-        animation = fn_80477468(lbl_8056D77C.typeID, numFrames, 0, duration);
+        animation = RtAnimAnimationCreate(lbl_8056D77C.typeID, numFrames, 0, duration);
         break;
     case rpUVANIMPARAM:
-        animation = fn_80477468(lbl_8056D7AC.typeID, numFrames, 0, duration);
+        animation = RtAnimAnimationCreate(lbl_8056D7AC.typeID, numFrames, 0, duration);
         break;
     }
     if (animation != NULL) {
@@ -424,7 +426,7 @@ RwBool RpUVAnimDestroy(RtAnimAnimation *animation) {
         lastReference = TRUE;
     }
     if (lastReference) {
-        fn_8047759C(animation);
+        RtAnimAnimationDestroy(animation);
     }
     return TRUE;
 }
@@ -508,7 +510,7 @@ RpMaterial *fn_804548EC(RpMaterial *material, RwReal time) {
 
     for (i = 0; i < rpUVANIMMAXSLOTS; i++) {
         if (extension->interp[i] != NULL) {
-            fn_804782E8(extension->interp[i], time);
+            RtAnimInterpolatorSetCurrentTime(extension->interp[i], time);
         }
     }
     return material;
@@ -521,7 +523,7 @@ RpMaterial *RpMaterialUVAnimAddAnimTime(RpMaterial *material, RwReal deltaTime) 
 
     for (i = 0; i < rpUVANIMMAXSLOTS; i++) {
         if (extension->interp[i] != NULL) {
-            fn_80477ED4(extension->interp[i], deltaTime);
+            RtAnimInterpolatorAddAnimTime(extension->interp[i], deltaTime);
         }
     }
     return material;

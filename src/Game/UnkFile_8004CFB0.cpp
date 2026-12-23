@@ -201,7 +201,7 @@ template <> inline void TOneFileAsync<RpClump>::ReadStream(RwTexDictionary *texD
 
 template <> inline void TOneFileAsync<RtDict>::ReadStream(RwTexDictionary *) {
     if (RwStreamFindChunk(m_stream, 0x2B, NULL, NULL)) {
-        m_result = fn_80479284(&lbl_8056D748, m_stream);
+        m_result = RtDictSchemaStreamReadDict(&lbl_8056D748, m_stream);
     }
 }
 

@@ -237,19 +237,19 @@ inline void UnkManager_80044254::LoadLogo() {
     RwTexture *texture;
     RwMemory memory;
 
-    fileSystem = fn_8047A170();
+    fileSystem = RtFSManagerGetDefaultFileSystem();
     asyncMode = fn_804799C0(fileSystem);
 
     fn_804799B8(fileSystem, FALSE);
     path = fn_80051810("FadeLogo.txd");
-    file = static_cast<RtFile *>(fn_8047A178(path, s_readMode));
+    file = static_cast<RtFile *>(RwFopen(path, s_readMode));
     if (file != NULL) {
         size = static_cast<RwUInt32>(file->length.supportValue);
         buffer = static_cast<RwUInt8 *>(RwMalloc(size, 0));
         memory.start = buffer;
         memory.length = size;
-        fn_8047A3E0(buffer, size, 1, file);
-        fn_8047A388(file);
+        RwFread(buffer, size, 1, file);
+        RwFclose(file);
 
         stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &memory);
         if (RwStreamFindChunk(stream, rwID_TEXDICTIONARY, NULL, NULL)) {

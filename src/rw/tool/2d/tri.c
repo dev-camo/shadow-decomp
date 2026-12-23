@@ -1,24 +1,28 @@
 /* RenderWare 2D plugin free list management. */
 #include "rw/rt2d.h"
 
-static RwFreeList lbl_805E26F8;   /* the free list of 8-byte objects */
-static RwFreeList lbl_805E271C;   /* the free list of 0x14-byte objects */
-static RwInt32 lbl_805EDE60 = 32; /* entries per block of the 0x14-byte objects */
-static RwInt32 lbl_805EDE64 = 1;  /* blocks to preallocate of the 0x14-byte objects */
-static RwInt32 lbl_805EDE68 = 32; /* entries per block of the 8-byte objects */
-static RwInt32 lbl_805EDE6C = 1;  /* blocks to preallocate of the 8-byte objects */
+static RwFreeList _rt2dTriVertFreeList;            /* the free list of 8-byte objects */
+static RwFreeList _rt2dTriPolyFreeList;            /* the free list of 0x14-byte objects */
+static RwInt32 _rt2dTriPolyFreeListBlockSize = 32; /* entries per block of the 0x14-byte objects */
+/* blocks to preallocate of the 0x14-byte objects */
+static RwInt32 _rt2dTriPolyFreeListPreallocBlocks = 1;
+static RwInt32 _rt2dTriVertFreeListBlockSize = 32; /* entries per block of the 8-byte objects */
+/* blocks to preallocate of the 8-byte objects */
+static RwInt32 _rt2dTriVertFreeListPreallocBlocks = 1;
 
-void fn_8047726C(void) {
-    RwFreeListDestroy(lbl_805E1950.field_0x174);
-    RwFreeListDestroy(lbl_805E1950.field_0x178);
-    lbl_805E1950.field_0x174 = NULL;
-    lbl_805E1950.field_0x178 = NULL;
+void _rt2dTriangulateClose(void) {
+    RwFreeListDestroy(Rt2dGlobals.field_0x174);
+    RwFreeListDestroy(Rt2dGlobals.field_0x178);
+    Rt2dGlobals.field_0x174 = NULL;
+    Rt2dGlobals.field_0x178 = NULL;
 }
 
-RwBool fn_804772C4(void) {
-    lbl_805E1950.field_0x174 = RwFreeListCreateAndPreallocateSpace(
-        8, lbl_805EDE68, 4, lbl_805EDE6C, &lbl_805E26F8, rwMEMHINTDUR_GLOBAL | rwID_2DPLUGIN);
-    lbl_805E1950.field_0x178 = RwFreeListCreateAndPreallocateSpace(
-        0x14, lbl_805EDE60, 4, lbl_805EDE64, &lbl_805E271C, rwMEMHINTDUR_GLOBAL | rwID_2DPLUGIN);
+RwBool _rt2dTriangulateOpen(void) {
+    Rt2dGlobals.field_0x174 = RwFreeListCreateAndPreallocateSpace(
+        8, _rt2dTriVertFreeListBlockSize, 4, _rt2dTriVertFreeListPreallocBlocks,
+        &_rt2dTriVertFreeList, rwMEMHINTDUR_GLOBAL | rwID_2DPLUGIN);
+    Rt2dGlobals.field_0x178 = RwFreeListCreateAndPreallocateSpace(
+        0x14, _rt2dTriPolyFreeListBlockSize, 4, _rt2dTriPolyFreeListPreallocBlocks,
+        &_rt2dTriPolyFreeList, rwMEMHINTDUR_GLOBAL | rwID_2DPLUGIN);
     return TRUE;
 }

@@ -29,9 +29,9 @@ CHECK_SIZEOF(rt2dShadeParameters, 0x18);
 /* The brush flags */
 #define FIELDRGBA 0x1 /* the colours are not uniform */
 /* Written independently by two setters, so it does not track one property: the texture
- * coordinate setter (fn_80470998) sets it when either edge's coordinates differ along the edge and
- * clears it otherwise, whatever the texture; the texture setter (fn_80470A4C) sets it for a
- * texture and clears it for none, whatever the coordinates */
+ * coordinate setter (Rt2dBrushSetUV) sets it when either edge's coordinates differ along the edge
+ * and clears it otherwise, whatever the texture; the texture setter (Rt2dBrushSetTexture) sets it
+ * for a texture and clears it for none, whatever the coordinates */
 #define FIELDUV 0x2
 
 /* A brush (0x78 bytes): the colours and texture coordinates at the top edge and at the bottom
@@ -97,8 +97,8 @@ CHECK_SIZEOF(struct Rt2dPath, 0x1C);
 typedef struct Rt2dFont Rt2dFont;
 
 /* Shows a string in a font at a height, from an anchor, with a brush. The texture font callback
- * (fn_80470C54) advances the anchor's x past the string; the outline font callback (fn_80470AC4)
- * leaves the anchor unchanged. */
+ * (rt2dFontShowBitmap) advances the anchor's x past the string; the outline font callback
+ * (rt2dFontShowOutline) leaves the anchor unchanged. */
 typedef Rt2dFont *(*Rt2dFontShowCallBack)(Rt2dFont *font, const RwChar *string, RwReal height,
                                           RwV2d *anchor, Rt2dBrush *brush);
 
@@ -215,60 +215,60 @@ typedef struct Rt2dGlobalVars {
 } Rt2dGlobalVars;
 CHECK_SIZEOF(Rt2dGlobalVars, 0xD58);
 
-extern Rt2dGlobalVars lbl_805E1950;
+extern Rt2dGlobalVars Rt2dGlobals;
 
-/* brushes (inferred) */
-void fn_80470474(void);               /* close */
-RwBool fn_804704D4(void);             /* open */
-Rt2dBrush *fn_8047054C(void);         /* create */
-RwBool fn_80470620(Rt2dBrush *brush); /* destroy (releases a reference) */
-Rt2dBrush *fn_80470694(Rt2dBrush *brush, RwRGBA *col0, RwRGBA *col1, RwRGBA *col2,
-                       RwRGBA *col3); /* set the colours */
-Rt2dBrush *fn_80470998(Rt2dBrush *brush, RwV2d *uv0, RwV2d *uv1, RwV2d *uv2,
-                       RwV2d *uv3);                           /* set the texture coordinates */
-Rt2dBrush *fn_80470A4C(Rt2dBrush *brush, RwTexture *texture); /* set the texture */
+/* brushes */
+void _rt2dBrushClose(void);
+RwBool _rt2dBrushOpen(void);
+Rt2dBrush *Rt2dBrushCreate(void);
+RwBool Rt2dBrushDestroy(Rt2dBrush *brush); /* destroy (releases a reference) */
+Rt2dBrush *Rt2dBrushSetRGBA(Rt2dBrush *brush, RwRGBA *col0, RwRGBA *col1, RwRGBA *col2,
+                            RwRGBA *col3); /* set the colours */
+Rt2dBrush *Rt2dBrushSetUV(Rt2dBrush *brush, RwV2d *uv0, RwV2d *uv1, RwV2d *uv2,
+                          RwV2d *uv3); /* set the texture coordinates */
+Rt2dBrush *Rt2dBrushSetTexture(Rt2dBrush *brush, RwTexture *texture);
 
-/* opening and closing (inferred) */
-void fn_80474258(RwCamera *camera); /* open */
-void fn_804743AC(void);             /* close */
-RwBool fn_80474498(void);           /* opens the transformations */
-void fn_804743F0(void);             /* closes the transformations */
-RwBool fn_80474228(RwReal depth);   /* sets the layer depth */
-RwReal fn_80474168(void);           /* the squared pixel size */
-RwBool fn_80473ECC(void);           /* resets the transformation */
-RwBool fn_804772C4(void);
-RwBool fn_8047721C(void);
-void fn_804771E0(void);
-void fn_8047726C(void);
+/* opening and closing */
+void Rt2dOpen(RwCamera *camera);
+void Rt2dClose(void);
+RwBool _rt2dGstateOpen(void);           /* opens the transformations */
+void _rt2dGstateClose(void);            /* closes the transformations */
+RwBool Rt2dDeviceSetFlat(RwReal depth); /* sets the layer depth */
+RwReal _rt2dGetTolerance(void);         /* the squared pixel size */
+RwBool Rt2dCTMSetIdentity(void);        /* resets the transformation */
+RwBool _rt2dTriangulateOpen(void);
+RwBool _rt2dObjectOpen(void);
+void _rt2dObjectClose(void);
+void _rt2dTriangulateClose(void);
 
-/* the current transformation (inferred) */
-RwBool fn_804747A0(void);               /* push */
-RwBool fn_804748C8(void);               /* pop */
-RwBool fn_804748FC(RwReal x, RwReal y); /* scale */
-RwBool fn_80474964(RwReal x, RwReal y); /* translate */
-RwMatrix *fn_804749CC(void);            /* the matrix */
+/* the current transformation */
+RwBool Rt2dCTMPush(void);
+RwBool Rt2dCTMPop(void);
+RwBool Rt2dCTMScale(RwReal x, RwReal y);
+RwBool Rt2dCTMTranslate(RwReal x, RwReal y);
+RwMatrix *_rt2dCTMGet(void); /* the matrix */
 
-/* the device's steps in the current transformation (inferred) */
-RwBool fn_80473FD0(RwV2d *xStep, RwV2d *yStep, RwV2d *origin);
+/* the device's steps in the current transformation */
+RwBool Rt2dDeviceGetStep(RwV2d *xStep, RwV2d *yStep, RwV2d *origin);
 
-/* paths (inferred) */
-Rt2dPath *fn_80476490(void);                                 /* create */
-RwBool fn_80475E2C(Rt2dPath *path);                          /* destroy */
-Rt2dPath *fn_80476510(Rt2dPath *path);                       /* lock */
-Rt2dPath *fn_80476830(Rt2dPath *path);                       /* unlock */
-Rt2dPath *fn_80474C7C(Rt2dPath *path, RwReal x, RwReal y);   /* moveto */
-Rt2dPath *fn_8047548C(void);                                 /* the emptied scratch path */
-Rt2dPath *fn_804758C8(Rt2dPath *flat, const Rt2dPath *path); /* adds a flattened subpath */
-void fn_80476A0C(void);                                      /* closes the paths */
-RwBool fn_80476A58(void);                                    /* opens the paths */
-Rt2dPath *fn_80474EA0(Rt2dPath *path, RwReal x, RwReal y);   /* lineto */
-Rt2dPath *fn_80474FF8(Rt2dPath *path, RwReal x1, RwReal y1, RwReal x2, RwReal y2, RwReal x3,
-                      RwReal y3);      /* curveto */
-Rt2dPath *fn_80475260(Rt2dPath *path); /* closepath */
+/* paths */
+Rt2dPath *Rt2dPathCreate(void);
+RwBool Rt2dPathDestroy(Rt2dPath *path);
+Rt2dPath *Rt2dPathLock(Rt2dPath *path);
+Rt2dPath *Rt2dPathUnlock(Rt2dPath *path);
+Rt2dPath *Rt2dPathMoveto(Rt2dPath *path, RwReal x, RwReal y);
+Rt2dPath *_rt2dScratchPath(void);                                    /* the emptied scratch path */
+Rt2dPath *_rt2dSubPathFlatten(Rt2dPath *flat, const Rt2dPath *path); /* adds a flattened subpath */
+void _rt2dPathClose(void);
+RwBool _rt2dPathOpen(void);
+Rt2dPath *Rt2dPathLineto(Rt2dPath *path, RwReal x, RwReal y);
+Rt2dPath *Rt2dPathCurveto(Rt2dPath *path, RwReal x1, RwReal y1, RwReal x2, RwReal y2, RwReal x3,
+                          RwReal y3);
+Rt2dPath *Rt2dPathClose(Rt2dPath *path); /* closepath */
 /* drops the subpaths that hold a single point, freeing them, and returns the rest, which may be
- * NULL (inferred) */
-Rt2dPath *fn_80475B4C(Rt2dPath *path);
-Rt2dPath *fn_80476C4C(RwStream *stream); /* stream read */
+ * NULL */
+Rt2dPath *_rt2dPathOptimize(Rt2dPath *path);
+Rt2dPath *Rt2dPathStreamRead(RwStream *stream);
 
 /* A path in a stream (0x10 bytes): its kind, points, flags and inset (inferred) */
 typedef struct rt2dStreamPath {
@@ -279,20 +279,20 @@ typedef struct rt2dStreamPath {
 } rt2dStreamPath;
 CHECK_SIZEOF(rt2dStreamPath, 0x10);
 
-Rt2dPath *fn_804771C0(Rt2dPath *path, Rt2dBrush *brush); /* stroke */
+Rt2dPath *Rt2dPathStroke(Rt2dPath *path, Rt2dBrush *brush);
 
 /* fonts (inferred) */
-Rt2dFont *fn_80472C14(RwStream *stream);         /* stream read */
-void fn_80473118(void);                          /* close */
-RwBool fn_80473260(void);                        /* open */
-const RwChar *fn_80473460(const RwChar *path);   /* sets the path */
-RwBool fn_80473528(Rt2dFontReadCallBack readCB); /* sets the read callback */
-RwReal fn_8047353C(Rt2dFont *font);              /* the height on the device */
-RwReal fn_80473584(Rt2dFont *font, const RwChar *string, RwReal height); /* string width */
-RwBool fn_804736CC(Rt2dFont *font);                                      /* destroy */
-Rt2dFont *fn_80473CE0(const RwChar *name);                               /* read */
-Rt2dFont *fn_80473D10(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d *anchor,
-                      Rt2dBrush *brush);             /* show */
+Rt2dFont *fn_80472C14(RwStream *stream); /* stream read */
+void _rt2dFontClose(void);
+RwBool _rt2dFontOpen(void);
+const RwChar *Rt2dFontSetPath(const RwChar *path);
+RwBool Rt2dFontSetReadCallBack(Rt2dFontReadCallBack readCB);
+RwReal Rt2dFontGetHeight(Rt2dFont *font); /* the height on the device */
+RwReal Rt2dFontGetStringWidth(Rt2dFont *font, const RwChar *string, RwReal height);
+RwBool Rt2dFontDestroy(Rt2dFont *font);
+Rt2dFont *Rt2dFontRead(const RwChar *name);
+Rt2dFont *Rt2dFontShow(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d *anchor,
+                       Rt2dBrush *brush);
 RwInt32 fn_80473D38(Rt2dFont *font, RwInt32 *codes); /* the codes of its characters */
 void fn_80473E8C(RwTexDictionary *dict);             /* sets the texture dictionary */
 

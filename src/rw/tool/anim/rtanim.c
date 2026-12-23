@@ -25,21 +25,21 @@
         RwErrorSet(&error_);                                                                       \
     } while (0)
 
-RtAnimInterpolatorInfo lbl_805E2740[rtANIMMAXINTERPOLATORS];
-RwInt32 g_rtAnimInterpolatorCount;
+RtAnimInterpolatorInfo RtAnimInterpolatorInfoBlock[rtANIMMAXINTERPOLATORS];
+RwInt32 RtAnimInterpolatorInfoBlockNumEntries;
 
-RwBool fn_80477344(RtAnimInterpolatorInfo *interpolatorInfo) {
-    if (g_rtAnimInterpolatorCount < rtANIMMAXINTERPOLATORS) {
+RwBool RtAnimRegisterInterpolationScheme(RtAnimInterpolatorInfo *interpolatorInfo) {
+    if (RtAnimInterpolatorInfoBlockNumEntries < rtANIMMAXINTERPOLATORS) {
         RwInt32 i;
 
-        for (i = 0; i < g_rtAnimInterpolatorCount; i++) {
-            if (interpolatorInfo->typeID == lbl_805E2740[i].typeID) {
+        for (i = 0; i < RtAnimInterpolatorInfoBlockNumEntries; i++) {
+            if (interpolatorInfo->typeID == RtAnimInterpolatorInfoBlock[i].typeID) {
                 RWERROR((E_RT_ANIM_INTERP_IDINUSE));
                 return FALSE;
             }
         }
-        lbl_805E2740[g_rtAnimInterpolatorCount] = *interpolatorInfo;
-        g_rtAnimInterpolatorCount++;
+        RtAnimInterpolatorInfoBlock[RtAnimInterpolatorInfoBlockNumEntries] = *interpolatorInfo;
+        RtAnimInterpolatorInfoBlockNumEntries++;
         return TRUE;
     }
     RWERROR((E_RT_ANIM_INTERP_BLOCKFULL));
@@ -50,16 +50,17 @@ RwBool fn_80477344(RtAnimInterpolatorInfo *interpolatorInfo) {
 static inline RtAnimInterpolatorInfo *AnimGetInterpolatorInfo(RwInt32 typeID) {
     RwInt32 i;
 
-    for (i = 0; i < g_rtAnimInterpolatorCount; i++) {
-        if (typeID == lbl_805E2740[i].typeID) {
-            return &lbl_805E2740[i];
+    for (i = 0; i < RtAnimInterpolatorInfoBlockNumEntries; i++) {
+        if (typeID == RtAnimInterpolatorInfoBlock[i].typeID) {
+            return &RtAnimInterpolatorInfoBlock[i];
         }
     }
     RWERROR((E_RT_ANIM_INTERP_NOTFOUND));
     return NULL;
 }
 
-RtAnimAnimation *fn_80477468(RwInt32 typeID, RwInt32 numFrames, RwInt32 flags, RwReal duration) {
+RtAnimAnimation *RtAnimAnimationCreate(RwInt32 typeID, RwInt32 numFrames, RwInt32 flags,
+                                       RwReal duration) {
     RtAnimInterpolatorInfo *interpInfo = AnimGetInterpolatorInfo(typeID);
     RtAnimAnimation *animation;
 
@@ -83,12 +84,12 @@ RtAnimAnimation *fn_80477468(RwInt32 typeID, RwInt32 numFrames, RwInt32 flags, R
     return animation;
 }
 
-RwBool fn_8047759C(RtAnimAnimation *animation) {
+RwBool RtAnimAnimationDestroy(RtAnimAnimation *animation) {
     RwFree(animation);
     return TRUE;
 }
 
-RtAnimAnimation *fn_804775CC(RwStream *stream) {
+RtAnimAnimation *RtAnimAnimationStreamRead(RwStream *stream) {
     RwInt32 version;
     RwInt32 typeID;
     RwInt32 numFrames;
@@ -119,7 +120,7 @@ RtAnimAnimation *fn_804775CC(RwStream *stream) {
     if (RwStreamReadReal(stream, &duration, sizeof(RwReal)) == NULL) {
         return NULL;
     }
-    animation = fn_80477468(typeID, numFrames, flags, duration);
+    animation = RtAnimAnimationCreate(typeID, numFrames, flags, duration);
     if (animation == NULL) {
         return NULL;
     }
@@ -127,11 +128,12 @@ RtAnimAnimation *fn_804775CC(RwStream *stream) {
     return animation;
 }
 
-RwBool fn_80477860(const RtAnimAnimation *animation, RwStream *stream) {
+RwBool RtAnimAnimationStreamWrite(const RtAnimAnimation *animation, RwStream *stream) {
     RwInt32 version = rtANIMSTREAMCURRENTVERSION;
 
-    _rwStreamWriteVersionedChunkHeader(stream, rwID_ANIMANIMATION, fn_80477978(animation),
-                                       RW_STREAM_VERSION, RW_STREAM_BUILD);
+    _rwStreamWriteVersionedChunkHeader(stream, rwID_ANIMANIMATION,
+                                       RtAnimAnimationStreamGetSize(animation), RW_STREAM_VERSION,
+                                       RW_STREAM_BUILD);
     if (RwStreamWriteInt32(stream, &version, sizeof(RwInt32)) == NULL) {
         return FALSE;
     }
@@ -153,13 +155,13 @@ RwBool fn_80477860(const RtAnimAnimation *animation, RwStream *stream) {
 
 /* The stream size of an animation: its header (version, type, frame count, flags and duration)
  * and the scheme's keyframe data */
-RwUInt32 fn_80477978(const RtAnimAnimation *animation) {
+RwUInt32 RtAnimAnimationStreamGetSize(const RtAnimAnimation *animation) {
     return animation->interpInfo->keyFrameStreamGetSizeCB(animation) + sizeof(RwInt32) * 4 +
            sizeof(RwReal);
 }
 
 /* The nodes of an animation: its first keyframes, up to the first that follows one of them */
-RwInt32 fn_804779A8(const RtAnimAnimation *animation) {
+RwInt32 RtAnimAnimationGetNumNodes(const RtAnimAnimation *animation) {
     RwInt32 numNodes = 0;
     RtAnimKeyFrameHeader *frame = animation->pFrames;
     RwInt32 frameSize = animation->interpInfo->animKeyFrameSize;
@@ -171,7 +173,7 @@ RwInt32 fn_804779A8(const RtAnimAnimation *animation) {
     return numNodes;
 }
 
-RtAnimInterpolator *fn_804779DC(RwInt32 numNodes, RwInt32 maxInterpKeyFrameSize) {
+RtAnimInterpolator *RtAnimInterpolatorCreate(RwInt32 numNodes, RwInt32 maxInterpKeyFrameSize) {
     RtAnimInterpolator *anim =
         RwMalloc(sizeof(RtAnimInterpolator) + numNodes * maxInterpKeyFrameSize,
                  rwMEMHINTDUR_EVENT | rwID_ANIMANIMATION);
@@ -198,7 +200,7 @@ RtAnimInterpolator *fn_804779DC(RwInt32 numNodes, RwInt32 maxInterpKeyFrameSize)
     return anim;
 }
 
-void fn_80477A8C(RtAnimInterpolator *anim) {
+void RtAnimInterpolatorDestroy(RtAnimInterpolator *anim) {
     RwFree(anim);
 }
 
@@ -208,7 +210,7 @@ void fn_80477A8C(RtAnimInterpolator *anim) {
                               (index) * (anim)->currentAnimKeyFrameSize))
 
 /* Starts an animation: each node between its first two keyframes */
-RwBool fn_80477AB8(RtAnimInterpolator *anim, RtAnimAnimation *animation) {
+RwBool RtAnimInterpolatorSetCurrentAnim(RtAnimInterpolator *anim, RtAnimAnimation *animation) {
     RwInt32 i;
     RtAnimKeyFrameHeader *keyFrame1;
     RtAnimKeyFrameHeader *keyFrame2;
@@ -244,7 +246,7 @@ RwBool fn_80477AB8(RtAnimInterpolator *anim, RtAnimAnimation *animation) {
     return TRUE;
 }
 
-RwBool fn_80477BF0(RtAnimInterpolator *outAnim, RtAnimInterpolator *inAnim) {
+RwBool RtAnimInterpolatorCopy(RtAnimInterpolator *outAnim, RtAnimInterpolator *inAnim) {
     memcpy(rtANIMGETINTERPFRAME(outAnim, 0), rtANIMGETINTERPFRAME(inAnim, 0),
            outAnim->currentInterpKeyFrameSize * outAnim->numNodes);
     return TRUE;
@@ -258,7 +260,7 @@ RwBool fn_80477BF0(RtAnimInterpolator *outAnim, RtAnimInterpolator *inAnim) {
         }                                                                                          \
     } while (0)
 
-RwBool fn_80477C2C(RtAnimInterpolator *anim, RwReal deltaTime) {
+RwBool RtAnimInterpolatorSubAnimTime(RtAnimInterpolator *anim, RwReal deltaTime) {
     RtAnimAnimation *animation;
     RwBool looped = FALSE;
     RwBool passed = anim->currentTime > anim->animCallBackTime &&
@@ -274,8 +276,8 @@ RwBool fn_80477C2C(RtAnimInterpolator *anim, RwReal deltaTime) {
             anim->currentTime += duration;
         }
         time = anim->currentTime;
-        fn_80477AB8(anim, animation);
-        fn_80477ED4(anim, time);
+        RtAnimInterpolatorSetCurrentAnim(anim, animation);
+        RtAnimInterpolatorAddAnimTime(anim, time);
         passed |= anim->currentTime < anim->animCallBackTime;
         looped = TRUE;
     } else {
@@ -303,7 +305,7 @@ RwBool fn_80477C2C(RtAnimInterpolator *anim, RwReal deltaTime) {
     return TRUE;
 }
 
-RwBool fn_80477ED4(RtAnimInterpolator *anim, RwReal deltaTime) {
+RwBool RtAnimInterpolatorAddAnimTime(RtAnimInterpolator *anim, RwReal deltaTime) {
     if (deltaTime > 0.0f) {
         RtAnimAnimation *animation = anim->pCurrentAnim;
         RwInt32 numNodes = anim->numNodes;
@@ -330,13 +332,13 @@ RwBool fn_80477ED4(RtAnimInterpolator *anim, RwReal deltaTime) {
                 looped = TRUE;
             }
             time = anim->currentTime;
-            fn_80477AB8(anim, animation);
+            RtAnimInterpolatorSetCurrentAnim(anim, animation);
             anim->currentTime = time;
         }
         if (anim->pNextFrame == NULL) {
             RwReal time = anim->currentTime;
 
-            fn_80477AB8(anim, animation);
+            RtAnimInterpolatorSetCurrentAnim(anim, animation);
             anim->currentTime = time;
         }
 
@@ -378,13 +380,13 @@ RwBool fn_80477ED4(RtAnimInterpolator *anim, RwReal deltaTime) {
     return TRUE;
 }
 
-RwBool fn_804782E8(RtAnimInterpolator *anim, RwReal time) {
+RwBool RtAnimInterpolatorSetCurrentTime(RtAnimInterpolator *anim, RwReal time) {
     RwReal deltaTime = time - anim->currentTime;
 
     if (deltaTime < 0.0f) {
-        fn_80477C2C(anim, -deltaTime);
+        RtAnimInterpolatorSubAnimTime(anim, -deltaTime);
     } else {
-        fn_80477ED4(anim, deltaTime);
+        RtAnimInterpolatorAddAnimTime(anim, deltaTime);
     }
     return TRUE;
 }

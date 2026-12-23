@@ -50,8 +50,8 @@
         (out).z = (a).z * (factor);                                                                \
     } while (0)
 
-RwBool fn_8047B720(const RwSphere *sphere, const RwV3d *v0, const RwV3d *v1, const RwV3d *v2,
-                   RwV3d *normal, RwReal *distance) {
+RwBool RtIntersectionSphereTriangle(const RwSphere *sphere, const RwV3d *v0, const RwV3d *v1,
+                                    const RwV3d *v2, RwV3d *normal, RwReal *distance) {
     /* These are the variables of the debug build. It has none for the squared distances of the
      * vertices; that vN holds them, before it holds the closest points, is inferred. The registers
      * of the edge tests (USA (GUPE8P) 0x8047BC80 to 0x8047BD74) are those of a vector and a factor
@@ -248,7 +248,8 @@ RwBool fn_8047B720(const RwSphere *sphere, const RwV3d *v0, const RwV3d *v1, con
         }                                                                                          \
     } while (0)
 
-RwBool fn_8047BDD0(const RwBBox *box, const RwV3d *v0, const RwV3d *v1, const RwV3d *v2) {
+RwBool RtIntersectionBBoxTriangle(const RwBBox *box, const RwV3d *v0, const RwV3d *v1,
+                                  const RwV3d *v2) {
     RwInt32 codeY;
     RwInt32 codeX;
     RwInt32 codeZ;

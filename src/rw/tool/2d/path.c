@@ -4,10 +4,10 @@
 #include "rw/rt2d.h"
 #include <string.h>
 
-static RwFreeList lbl_805E26A8; /* the path free list */
+static RwFreeList _rt2dPathFreeList;
 
-static RwInt32 lbl_805EDE50 = 32; /* path free list entries per block */
-static RwInt32 lbl_805EDE54 = 1;  /* path free list blocks to preallocate */
+static RwInt32 _rt2dPathFreeListBlockSize = 32;     /* path free list entries per block */
+static RwInt32 _rt2dPathFreeListPreallocBlocks = 1; /* path free list blocks to preallocate */
 
 /* The stream path flags */
 #define rt2dSTREAMPATHCLOSED 0x1
@@ -15,7 +15,7 @@ static RwInt32 lbl_805EDE54 = 1;  /* path free list blocks to preallocate */
 #define rt2dSTREAMPATHNEXT 0x4
 
 /* Destroys one subpath and returns the next */
-static Rt2dPath *fn_80474BEC(Rt2dPath *path) {
+static Rt2dPath *SubPathDestroy2d(Rt2dPath *path) {
     Rt2dPath *next = path->next;
 
     if (path->points != NULL) {
@@ -26,7 +26,7 @@ static Rt2dPath *fn_80474BEC(Rt2dPath *path) {
         }
     }
     path->points = NULL;
-    RwFreeListFree(lbl_805E1950.pathFreeList, path);
+    RwFreeListFree(Rt2dGlobals.pathFreeList, path);
     return next;
 }
 
@@ -69,7 +69,7 @@ static Rt2dPath *fn_80474BEC(Rt2dPath *path) {
     } while (0)
 
 /* Starts a subpath at a point; a subpath that has points continues in a new one */
-Rt2dPath *fn_80474C7C(Rt2dPath *path, RwReal x, RwReal y) {
+Rt2dPath *Rt2dPathMoveto(Rt2dPath *path, RwReal x, RwReal y) {
     if (_rwSListGetNumEntries(path->curr->points) == 0) {
         rt2dPathNode *node =
             _rwSListGetNewEntry(path->curr->points, rwMEMHINTDUR_EVENT | rwID_2DPLUGIN);
@@ -81,15 +81,15 @@ Rt2dPath *fn_80474C7C(Rt2dPath *path, RwReal x, RwReal y) {
         node->normal.y = 0.0f;
         node->dist = 0.0f;
     } else {
-        path->curr->next = fn_80476490();
-        fn_80476510(path->curr->next);
+        path->curr->next = Rt2dPathCreate();
+        Rt2dPathLock(path->curr->next);
         path->curr = path->curr->next;
-        fn_80474C7C(path, x, y);
+        Rt2dPathMoveto(path, x, y);
     }
     return path;
 }
 
-Rt2dPath *fn_80474EA0(Rt2dPath *path, RwReal x, RwReal y) {
+Rt2dPath *Rt2dPathLineto(Rt2dPath *path, RwReal x, RwReal y) {
     PATHADDLINE(path->curr, x, y);
     return path;
 }
@@ -117,8 +117,8 @@ Rt2dPath *fn_80474EA0(Rt2dPath *path, RwReal x, RwReal y) {
     } while (0)
 
 /* Adds a cubic curve through two control points */
-Rt2dPath *fn_80474FF8(Rt2dPath *path, RwReal x1, RwReal y1, RwReal x2, RwReal y2, RwReal x3,
-                      RwReal y3) {
+Rt2dPath *Rt2dPathCurveto(Rt2dPath *path, RwReal x1, RwReal y1, RwReal x2, RwReal y2, RwReal x3,
+                          RwReal y3) {
     RwInt32 numPoints = _rwSListGetNumEntries(path->curr->points);
     rt2dPathNode *node =
         _rwSListGetNewEntries(path->curr->points, 3, rwMEMHINTDUR_EVENT | rwID_2DPLUGIN);
@@ -144,7 +144,7 @@ Rt2dPath *fn_80474FF8(Rt2dPath *path, RwReal x1, RwReal y1, RwReal x2, RwReal y2
 }
 
 /* Closes the current subpath back to its first point */
-Rt2dPath *fn_80475260(Rt2dPath *path) {
+Rt2dPath *Rt2dPathClose(Rt2dPath *path) {
     Rt2dPath *curr = path->curr;
     RwInt32 numPoints = _rwSListGetNumEntries(curr->points);
     rt2dPathNode *first = _rwSListGetArray(curr->points);
@@ -171,16 +171,16 @@ Rt2dPath *fn_80475260(Rt2dPath *path) {
     return path;
 }
 
-Rt2dPath *fn_8047548C(void) {
-    Rt2dPath *path = lbl_805E1950.scratchPath;
+Rt2dPath *_rt2dScratchPath(void) {
+    Rt2dPath *path = Rt2dGlobals.scratchPath;
 
-    fn_80475E2C(path->next);
+    Rt2dPathDestroy(path->next);
     path->next = NULL;
     _rwSListEmpty(path->points);
     path->closed = FALSE;
     path->flat = TRUE;
     path->curr = path;
-    return lbl_805E1950.scratchPath;
+    return Rt2dGlobals.scratchPath;
 }
 
 /* Splits a cubic curve at its middle into two (name inferred; a function of its own in the PS2
@@ -224,7 +224,7 @@ static inline void CurveSplit(const RwV2d *bezier, RwV2d *left, RwV2d *right) {
 
 /* Adds a cubic curve as lines, halving it until both control points are within a pixel of the
  * chord or the depth is used up */
-static void fn_804754F4(Rt2dPath *path, const RwV2d *bezier, RwInt32 depth) {
+static void Flatten2d(Rt2dPath *path, const RwV2d *bezier, RwInt32 depth) {
     RwBool flat = --depth < 0;
 
     if (flat) {
@@ -243,13 +243,13 @@ static void fn_804754F4(Rt2dPath *path, const RwV2d *bezier, RwInt32 depth) {
         control.y = bezier[1].y - bezier[0].y;
         controlSq = control.x * control.x + control.y * control.y;
         dot = control.x * chord.x + control.y * chord.y;
-        flat = chordSq * (controlSq - lbl_805E1950.pixelSizeSq) < dot * dot;
+        flat = chordSq * (controlSq - Rt2dGlobals.pixelSizeSq) < dot * dot;
         if (flat) {
             control.x = bezier[2].x - bezier[0].x;
             control.y = bezier[2].y - bezier[0].y;
             controlSq = control.x * control.x + control.y * control.y;
             dot = control.x * chord.x + control.y * chord.y;
-            flat = chordSq * (controlSq - lbl_805E1950.pixelSizeSq) < dot * dot;
+            flat = chordSq * (controlSq - Rt2dGlobals.pixelSizeSq) < dot * dot;
         }
         if (flat) {
             PATHADDLINE(path, bezier[3].x, bezier[3].y);
@@ -258,19 +258,19 @@ static void fn_804754F4(Rt2dPath *path, const RwV2d *bezier, RwInt32 depth) {
             RwV2d right[4];
 
             CurveSplit(bezier, left, right);
-            fn_804754F4(path, left, depth);
-            fn_804754F4(path, right, depth);
+            Flatten2d(path, left, depth);
+            Flatten2d(path, right, depth);
         }
     }
 }
 
 /* Adds a subpath's points to a path, with its curves as lines */
-Rt2dPath *fn_804758C8(Rt2dPath *flat, const Rt2dPath *path) {
+Rt2dPath *_rt2dSubPathFlatten(Rt2dPath *flat, const Rt2dPath *path) {
     RwInt32 numPoints;
     const rt2dPathNode *node;
     RwInt32 i;
 
-    lbl_805E1950.pixelSizeSq = fn_80474168();
+    Rt2dGlobals.pixelSizeSq = _rt2dGetTolerance();
     if (path->numPoints == rt2dPATHLOCKED) {
         node = _rwSListGetArray(path->points);
     } else {
@@ -286,7 +286,7 @@ Rt2dPath *fn_804758C8(Rt2dPath *flat, const Rt2dPath *path) {
             bezier[1] = node[0].pos;
             bezier[2] = node[1].pos;
             bezier[3] = node[2].pos;
-            fn_804754F4(flat, bezier, lbl_805E1950.field_0x330);
+            Flatten2d(flat, bezier, Rt2dGlobals.field_0x330);
             i += 2;
             node += 2;
         } else if (node->type == rt2dLINETO) {
@@ -297,37 +297,37 @@ Rt2dPath *fn_804758C8(Rt2dPath *flat, const Rt2dPath *path) {
         }
     }
     if (path->closed) {
-        fn_80475260(flat);
+        Rt2dPathClose(flat);
     }
     return flat;
 }
 
 /* Drops the subpaths that hold a single point, freeing them, and returns the rest */
-Rt2dPath *fn_80475B4C(Rt2dPath *path) {
+Rt2dPath *_rt2dPathOptimize(Rt2dPath *path) {
     if (path != NULL) {
         RwInt32 numPoints;
 
-        path->next = fn_80475B4C(path->next);
+        path->next = _rt2dPathOptimize(path->next);
         numPoints = _rwSListGetNumEntries(path->points);
         if (numPoints == 1) {
-            path = fn_80474BEC(path);
+            path = SubPathDestroy2d(path);
         }
     }
     return path;
 }
 
 /* Destroys a subpath and every subpath after it; returns whether one was given */
-RwBool fn_80475E2C(Rt2dPath *path) {
+RwBool Rt2dPathDestroy(Rt2dPath *path) {
     RwBool result = path != NULL;
 
     if (result) {
-        fn_80475E2C(fn_80474BEC(path));
+        Rt2dPathDestroy(SubPathDestroy2d(path));
     }
     return result;
 }
 
 /* Frees a path's points and destroys the subpaths after it, leaving the path empty */
-static void fn_804760C8(Rt2dPath *path) {
+static void rt2dPathDestruct(Rt2dPath *path) {
     if (path->numPoints == rt2dPATHLOCKED) {
         _rwSListDestroy(path->points);
     } else if (path->points != NULL) {
@@ -336,14 +336,14 @@ static void fn_804760C8(Rt2dPath *path) {
     path->points = NULL;
     path->numPoints = 0;
     if (path->next != NULL) {
-        fn_804760C8(path->next);
-        fn_80475E2C(path->next);
+        rt2dPathDestruct(path->next);
+        Rt2dPathDestroy(path->next);
         path->next = NULL;
     }
 }
 
-Rt2dPath *fn_80476490(void) {
-    Rt2dPath *path = RwFreeListAlloc(lbl_805E1950.pathFreeList, rwMEMHINTDUR_EVENT | rwID_2DPATH);
+Rt2dPath *Rt2dPathCreate(void) {
+    Rt2dPath *path = RwFreeListAlloc(Rt2dGlobals.pathFreeList, rwMEMHINTDUR_EVENT | rwID_2DPATH);
 
     if (path != NULL) {
         path->points = NULL;
@@ -353,13 +353,13 @@ Rt2dPath *fn_80476490(void) {
         path->next = NULL;
         path->curr = path;
         path->field_0x10 = 0.0f;
-        fn_80476510(path);
+        Rt2dPathLock(path);
     }
     return path;
 }
 
 /* Turns the points of each subpath into lists for adding to */
-Rt2dPath *fn_80476510(Rt2dPath *path) {
+Rt2dPath *Rt2dPathLock(Rt2dPath *path) {
     Rt2dPath *result = path;
 
     if (path != NULL && path->numPoints != rt2dPATHLOCKED) {
@@ -374,10 +374,10 @@ Rt2dPath *fn_80476510(Rt2dPath *path) {
             } else {
                 points = path->points;
             }
-            /* Written as an if statement like points above, this assignment makes fn_80476510
+            /* Written as an if statement like points above, this assignment makes Rt2dPathLock
              * differ from the original in 30 words; points as a conditional expression too, in 16.
-             * fn_804758C8 selects the same two values and compiles to the same code with either
-             * form of either, so it is written like this function. */
+             * _rt2dSubPathFlatten selects the same two values and compiles to the same code with
+             * either form of either, so it is written like this function. */
             numPoints = path->numPoints == rt2dPATHLOCKED ? _rwSListGetNumEntries(path->points)
                                                           : path->numPoints;
             if (numPoints != 0) {
@@ -391,7 +391,7 @@ Rt2dPath *fn_80476510(Rt2dPath *path) {
             }
             path->numPoints = rt2dPATHLOCKED;
             path->points = list;
-            fn_80476510(path->next);
+            Rt2dPathLock(path->next);
         } else {
             result = NULL;
         }
@@ -400,39 +400,40 @@ Rt2dPath *fn_80476510(Rt2dPath *path) {
 }
 
 /* Turns the points of each subpath back into arrays */
-Rt2dPath *fn_80476830(Rt2dPath *path) {
+Rt2dPath *Rt2dPathUnlock(Rt2dPath *path) {
     if (path != NULL && path->numPoints == rt2dPATHLOCKED) {
         RwInt32 numPoints = _rwSListGetNumEntries(path->points);
 
         path->points = _rwSListToArray(path->points);
         path->numPoints = numPoints;
-        fn_80476830(path->next);
+        Rt2dPathUnlock(path->next);
     }
     return path;
 }
 
-void fn_80476A0C(void) {
-    fn_80475E2C(lbl_805E1950.scratchPath);
-    RwFreeListDestroy(lbl_805E1950.pathFreeList);
-    lbl_805E1950.pathFreeList = NULL;
+void _rt2dPathClose(void) {
+    Rt2dPathDestroy(Rt2dGlobals.scratchPath);
+    RwFreeListDestroy(Rt2dGlobals.pathFreeList);
+    Rt2dGlobals.pathFreeList = NULL;
 }
 
-RwBool fn_80476A58(void) {
-    lbl_805E1950.pathFreeList =
-        RwFreeListCreateAndPreallocateSpace(sizeof(Rt2dPath), lbl_805EDE50, 4, lbl_805EDE54,
-                                            &lbl_805E26A8, rwMEMHINTDUR_GLOBAL | rwID_2DPATH);
-    lbl_805E1950.scratchPath = fn_80476490();
-    fn_80476510(lbl_805E1950.scratchPath);
+RwBool _rt2dPathOpen(void) {
+    Rt2dGlobals.pathFreeList = RwFreeListCreateAndPreallocateSpace(
+        sizeof(Rt2dPath), _rt2dPathFreeListBlockSize, 4, _rt2dPathFreeListPreallocBlocks,
+        &_rt2dPathFreeList, rwMEMHINTDUR_GLOBAL | rwID_2DPATH);
+    Rt2dGlobals.scratchPath = Rt2dPathCreate();
+    Rt2dPathLock(Rt2dGlobals.scratchPath);
     return TRUE;
 }
 
 /* Reads a subpath's points after its stream header, then the subpaths that follow it */
-static Rt2dPath *fn_80476ABC(Rt2dPath *path, rt2dStreamPath *header, RwStream *stream) {
+static Rt2dPath *rt2dPathStreamRead_V0x01(Rt2dPath *path, rt2dStreamPath *header,
+                                          RwStream *stream) {
     rt2dPathNode *points;
     RwInt32 i;
     Rt2dPath *subpath;
 
-    fn_804760C8(path);
+    rt2dPathDestruct(path);
     path->curr = path;
     path->numPoints = header->numPoints;
     path->closed = header->flags & rt2dSTREAMPATHCLOSED;
@@ -459,7 +460,7 @@ static Rt2dPath *fn_80476ABC(Rt2dPath *path, rt2dStreamPath *header, RwStream *s
     path->points = points;
     if (header->flags & rt2dSTREAMPATHNEXT) {
         if (RwStreamFindChunk(stream, rwID_2DPATH, NULL, NULL)) {
-            path->next = fn_80476C4C(stream);
+            path->next = Rt2dPathStreamRead(stream);
         } else {
             return NULL;
         }
@@ -472,12 +473,12 @@ static Rt2dPath *fn_80476ABC(Rt2dPath *path, rt2dStreamPath *header, RwStream *s
 
 /* Reads a path and the subpaths that follow it from a stream,
  * discarding the new path if reading fails */
-Rt2dPath *fn_80476C4C(RwStream *stream) {
+Rt2dPath *Rt2dPathStreamRead(RwStream *stream) {
     Rt2dPath *result;
     Rt2dPath *path;
     rt2dStreamPath header;
 
-    path = fn_80476490();
+    path = Rt2dPathCreate();
     result = path;
     if (RwStreamRead(stream, &header, sizeof(header)) != sizeof(header)) {
         result = NULL;
@@ -485,12 +486,12 @@ Rt2dPath *fn_80476C4C(RwStream *stream) {
         RwMemNative32(&header, sizeof(header));
         switch (header.type) {
         case 1:
-            result = fn_80476ABC(path, &header, stream);
+            result = rt2dPathStreamRead_V0x01(path, &header, stream);
             break;
         }
     }
     if (result == NULL) {
-        fn_80475E2C(path);
+        Rt2dPathDestroy(path);
     }
     return result;
 }

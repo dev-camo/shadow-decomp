@@ -24,9 +24,8 @@ class UnkMotionEyeImpl_800B623C;
  * implementation and eyelid subobject allocations must succeed (the constructor calls
  * LoadResources -> Show, which dereferences the eyelid subobject without a null check, and all
  * forwarding methods dereference m_impl and its eyelid subobject without null checks), and for any
- * non-null eyelid source clump in resources.field_0x30[0..4], RpClumpClone (clump clone) must
- * succeed because the eyelid subobject constructor queries the clone's world index without a null
- * check. */
+ * non-null eyelid source clump in resources.field_0x30[0..4], RpClumpClone must succeed because the
+ * eyelid subobject constructor queries the clone's world index without a null check. */
 class MotionEye : public Task {
   public:
     MotionEye(Task *parent, const boost::shared_ptr<PlayerBase> &owner,

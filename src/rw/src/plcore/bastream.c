@@ -48,10 +48,10 @@ RwUInt32 RwStreamRead(RwStream *stream, void *buffer, RwUInt32 length) {
     case rwSTREAMFILE:
     case rwSTREAMFILENAME: {
         void *fp = stream->Type.fpFile;
-        RwUInt32 bytesRead = fn_8047A3E0(buffer, 1, length, fp);
+        RwUInt32 bytesRead = RwFread(buffer, 1, length, fp);
 
         if (bytesRead != length) {
-            if (fn_8047A650(fp)) {
+            if (RwFeof(fp)) {
                 RWERRORCORE((E_RW_ENDOFSTREAM));
             } else {
                 RWERRORCORE((E_RW_READ));
@@ -83,7 +83,7 @@ RwStream *RwStreamWrite(RwStream *stream, const void *buffer, RwUInt32 length) {
     switch (stream->type) {
     case rwSTREAMFILE:
     case rwSTREAMFILENAME: {
-        RwUInt32 bytesWritten = fn_8047A428(buffer, 1, length, stream->Type.fpFile);
+        RwUInt32 bytesWritten = RwFwrite(buffer, 1, length, stream->Type.fpFile);
 
         if (bytesWritten != length) {
             RWERRORCORE((E_RW_WRITE));
@@ -142,8 +142,8 @@ RwStream *RwStreamSkip(RwStream *stream, RwUInt32 offset) {
     case rwSTREAMFILENAME: {
         void *fp = stream->Type.fpFile;
 
-        if (fn_8047A470(fp, offset, 1)) {
-            if (fn_8047A650(fp)) {
+        if (RwFseek(fp, offset, 1)) {
+            if (RwFeof(fp)) {
                 RWERRORCORE((E_RW_ENDOFSTREAM));
             }
             return NULL;
@@ -179,7 +179,7 @@ RwBool RwStreamClose(RwStream *stream, void *data) {
         result = TRUE;
         break;
     case rwSTREAMFILENAME:
-        result = !fn_8047A388(stream->Type.fpFile);
+        result = !RwFclose(stream->Type.fpFile);
         break;
     case rwSTREAMMEMORY:
         if (stream->accessType != rwSTREAMREAD && data != NULL) {
@@ -253,7 +253,7 @@ static inline RwStream *StreamInitialize(RwStream *stream, RwInt32 type, RwInt32
 
     switch (type) {
     case rwSTREAMFILE:
-        if (fn_8047A7C0((void *)data) == -1) {
+        if (RwFtell((void *)data) == -1) {
             result = NULL;
         } else {
             stream->Type.fpFile = (void *)data;
@@ -265,13 +265,13 @@ static inline RwStream *StreamInitialize(RwStream *stream, RwInt32 type, RwInt32
 
         switch (accessType) {
         case rwSTREAMREAD:
-            fp = fn_8047A178(data, "rb");
+            fp = RwFopen(data, "rb");
             break;
         case rwSTREAMWRITE:
-            fp = fn_8047A178(data, "wb");
+            fp = RwFopen(data, "wb");
             break;
         case rwSTREAMAPPEND:
-            fp = fn_8047A178(data, "ab");
+            fp = RwFopen(data, "ab");
             break;
         default:
             RWERRORCORE((E_RW_BADACCESSTYPE));

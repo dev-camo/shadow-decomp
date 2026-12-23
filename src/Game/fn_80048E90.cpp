@@ -31,7 +31,7 @@
 RtCharset *lbl_805EE170;
 
 /* The colours of the charset's characters and of their background (names inferred from
- * fn_80478DE0's parameters). */
+ * RtCharsetCreate's parameters). */
 static const RwRGBA s_charsetForeground = {200, 200, 200, 255};
 static const RwRGBA s_charsetBackground = {64, 64, 64, 0};
 
@@ -81,7 +81,7 @@ static RwBool InitializeRenderWare(void *displayID) {
         return FALSE;
     }
 
-    lbl_805EE170 = fn_80478DE0(&s_charsetForeground, &s_charsetBackground);
+    lbl_805EE170 = RtCharsetCreate(&s_charsetForeground, &s_charsetBackground);
     if (lbl_805EE170 == NULL) {
         fn_80051A10("Cannot create raster charset.");
         return FALSE;

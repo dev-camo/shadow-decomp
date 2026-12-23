@@ -14,9 +14,12 @@
 /* RenderWare Graphics 3.7 (stream chunk version 0x37002), linked into the game. Only what the
  * recovered RenderWare code uses is declared. Type and member names follow RenderWare's
  * conventions where the layout and the code correspond and are inferred from the code that uses
- * them otherwise. Most functions keep their placeholder names (the few named ones say so where
- * they are declared); their roles are inferred from their behavior and from the RenderWare stream
- * format. */
+ * them otherwise. The functions and the global data have their original names where public sources
+ * give them: the debug information of another GameCube game with this version of the library
+ * (github.com/seilc/hidwarfs, the Ratatouille prototype of January 18, 2006), the symbol maps of
+ * such games (seilc/rat, seilc/incredibles, seilc/rotu and bfbbdecomp/tssm) and, for what these
+ * lack, symbol lists of other games. README.md credits all of them. The rest keeps placeholder
+ * names. */
 
 #ifdef __cplusplus
 extern "C" {
@@ -497,7 +500,7 @@ extern RwGlobals *RwEngineInstance;
     (RwEngineInstance->dOpenDevice.fpRenderStateGet((state), (value)))
 #define RwIm2DGetNearScreenZ() (RwEngineInstance->dOpenDevice.zBufferNear)
 /* This platform's 2D vertex has no member for the reciprocal of the camera space depth, so the
- * value is dropped. Inferred from fn_8047832C, whose PlayStation 2 version computes it
+ * value is dropped. Inferred from CharsetProcessString, whose PlayStation 2 version computes it
  * (0x0021D30C) and stores it in each vertex (0x0021D53C). */
 #define RwIm2DVertexSetRecipCameraZ(vert, recipz)
 #define RwIm2DRenderPrimitive(primType, vertices, numVertices)                                     \
@@ -1502,12 +1505,13 @@ RwReal RwV3dNormalize(RwV3d *out, const RwV3d *in); /* normalizes, returning the
 RwReal RwV3dLength(const RwV3d *in);                /* the length of a vector */
 
 /* whether a triangle meets a box */
-RwBool fn_8047BDD0(const RwBBox *box, const RwV3d *v0, const RwV3d *v1, const RwV3d *v2);
+RwBool RtIntersectionBBoxTriangle(const RwBBox *box, const RwV3d *v0, const RwV3d *v1,
+                                  const RwV3d *v2);
 
 /* whether a triangle meets a sphere, with the triangle's normal and the distance of the sphere's
  * center from its plane */
-RwBool fn_8047B720(const RwSphere *sphere, const RwV3d *v0, const RwV3d *v1, const RwV3d *v2,
-                   RwV3d *normal, RwReal *distance);
+RwBool RtIntersectionSphereTriangle(const RwSphere *sphere, const RwV3d *v0, const RwV3d *v1,
+                                    const RwV3d *v2, RwV3d *normal, RwReal *distance);
 
 /* Classifies a sphere against a camera's frustum: outside (0), crossing (1), inside (2). */
 RwInt32 RwCameraFrustumTestSphere(const RwCamera *camera, const RwSphere *sphere);
@@ -1806,15 +1810,15 @@ RwRaster *RwRasterSetFromImage(RwRaster *raster, RwImage *image);
 const RwChar *RwImageSetPath(const RwChar *path);
 
 /* files (inferred) */
-void *fn_8047A178(const RwChar *name, const RwChar *access);                         /* open */
-RwInt32 fn_8047A388(void *fptr);                                                     /* close */
-RwUInt32 fn_8047A3E0(void *buffer, RwUInt32 size, RwUInt32 count, void *fptr);       /* read */
-RwUInt32 fn_8047A428(const void *buffer, RwUInt32 size, RwUInt32 count, void *fptr); /* write */
-RwInt32 fn_8047A470(void *fptr, RwInt32 offset, RwInt32 origin);                     /* seek */
+void *RwFopen(const RwChar *name, const RwChar *access); /* open */
+RwInt32 RwFclose(void *fptr);
+RwUInt32 RwFread(void *buffer, RwUInt32 size, RwUInt32 count, void *fptr);
+RwUInt32 RwFwrite(const void *buffer, RwUInt32 size, RwUInt32 count, void *fptr);
+RwInt32 RwFseek(void *fptr, RwInt32 offset, RwInt32 origin);
 RwChar *fn_8047A518(RwChar *buffer, RwInt32 maxLen, void *fptr); /* reads a line */
-RwBool fn_8047A67C(const RwChar *name);                          /* whether it exists */
-RwBool fn_8047A650(void *fptr);                                  /* whether at the end */
-RwInt32 fn_8047A7C0(void *fptr);                                 /* the position */
+RwBool RwFexist(const RwChar *name);
+RwBool RwFeof(void *fptr);   /* whether at the end */
+RwInt32 RwFtell(void *fptr); /* the position */
 
 /* A list of fixed-size entries in one growable array (0x10 bytes) */
 typedef struct RwSList {
@@ -1960,7 +1964,7 @@ RwBool _rwDlRasterUnlock(void *out, void *inOut, RwInt32 numIn);
 RwBool _rwDlRasterLockPalette(void *out, void *inOut, RwInt32 numIn);
 RwBool _rwDlRasterUnlockPalette(void *out, void *inOut, RwInt32 numIn);
 RwBool _rwDlRasterClear(void *out, void *inOut, RwInt32 numIn);
-RwBool _rwDlRasterClearRect(void *out, void *inOut, RwInt32 numIn); /* raster clear rectangle */
+RwBool _rwDlRasterClearRect(void *out, void *inOut, RwInt32 numIn);
 RwBool _rwDlRasterRender(void *out, void *inOut, RwInt32 numIn);
 RwBool _rwDlRasterRenderScaled(void *out, void *inOut, RwInt32 numIn);
 RwBool _rwDlRasterRenderFast(void *out, void *inOut, RwInt32 numIn);

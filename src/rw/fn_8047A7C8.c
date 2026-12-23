@@ -54,9 +54,9 @@ RwInt32 fn_8047A824(RtFileSystem *fileSystem, RtFile *file, const RwChar *name, 
     if (mode & (RTFILE_MODE_WRITE | RTFILE_MODE_FLAG4 | RTFILE_MODE_FLAG8)) {
         return RTFS_ERROR_BADMODE;
     }
-    devicePath = fn_80479698(name);
-    if (fn_8047971C(path, rtGCNFSMAXPATH, fileSystem->getPathPrefix(fileSystem), devicePath, '/') ==
-        NULL) {
+    devicePath = _rtGetFileNameFromDeviceName(name);
+    if (_rtFSBuildFileName(path, rtGCNFSMAXPATH, fileSystem->getPathPrefix(fileSystem), devicePath,
+                           '/') == NULL) {
         return RTFS_ERROR_PATHTOOLONG;
     }
     if (!DVDOpen(path, &gcnFile->fileInfo)) {
@@ -456,7 +456,7 @@ RwInt32 fn_8047B3AC(RtFile *file) {
 }
 
 RwBool fn_8047B3EC(RtFileSystem *fileSystem, const RwChar *name) {
-    return fn_804797F0(fileSystem, name);
+    return _rtFSFileExists(fileSystem, name);
 }
 
 RtFileSystem *fn_8047B40C(RwInt32 maxNbOpenFiles, RwUInt8 *cacheBuffers, RwInt32 cacheSize,
@@ -465,7 +465,7 @@ RtFileSystem *fn_8047B40C(RwInt32 maxNbOpenFiles, RwUInt8 *cacheBuffers, RwInt32
     RwInt32 i;
     RtGCNFile *files;
 
-    if (fn_80479C74(name) != NULL) {
+    if (RtFSManagerGetFileSystemFromName(name) != NULL) {
         return NULL;
     }
     fileSystem = RwMalloc(sizeof(RtFileSystem), rwMEMHINTDUR_GLOBAL | rwID_FILESYSTEM);
@@ -479,7 +479,7 @@ RtFileSystem *fn_8047B40C(RwInt32 maxNbOpenFiles, RwUInt8 *cacheBuffers, RwInt32
     fileSystem->fileSetPosition = fn_8047B060;
     fileSystem->fileUpdate = fn_8047B154;
     fileSystem->fileAbort = fn_8047B384;
-    fileSystem->fileIsEOF = fn_80479848;
+    fileSystem->fileIsEOF = _rtFSIsEOF;
     fileSystem->fileGetStatus = fn_8047B3AC;
     fileSystem->fileExists = fn_8047B3EC;
     fileSystem->files =
@@ -492,7 +492,7 @@ RtFileSystem *fn_8047B40C(RwInt32 maxNbOpenFiles, RwUInt8 *cacheBuffers, RwInt32
         files[i].cacheValid = FALSE;
         files[i].cacheOffset = 0;
     }
-    if (fn_80479598(fileSystem, maxNbOpenFiles, name, deviceName) != RTFS_ERROR_NOERROR) {
+    if (_rtFSInit(fileSystem, maxNbOpenFiles, name, deviceName) != RTFS_ERROR_NOERROR) {
         RwFree(fileSystem->files);
         RwFree(fileSystem);
         return NULL;

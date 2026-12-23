@@ -112,14 +112,14 @@ int UnkObject_802BF214::fn_802BEC5C(float alpha, int colour) {
     if (field_0x0.get() != NULL && field_0x0->m_brush != NULL) {
         if (alpha >= 1.0f) {
             RwRGBA *rgba = &s_colours[colour];
-            fn_80470694(field_0x0->m_brush, rgba, rgba, rgba, rgba);
+            Rt2dBrushSetRGBA(field_0x0->m_brush, rgba, rgba, rgba, rgba);
         } else {
             RwRGBA rgba;
             rgba.red = alpha * s_colours[colour].red;
             rgba.green = alpha * s_colours[colour].green;
             rgba.blue = alpha * s_colours[colour].blue;
             rgba.alpha = 255;
-            fn_80470694(field_0x0->m_brush, &rgba, &rgba, &rgba, &rgba);
+            Rt2dBrushSetRGBA(field_0x0->m_brush, &rgba, &rgba, &rgba, &rgba);
         }
         return 1;
     }

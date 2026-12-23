@@ -3,32 +3,32 @@
 #include "rw/rt2d.h"
 #include <string.h>
 
-static RwFreeList lbl_805E18E0; /* the brush free list */
+static RwFreeList _rt2dBrushFreeList;
 
-static RwInt32 lbl_805EDDF0 = 8; /* brush free list entries per block */
-static RwInt32 lbl_805EDDF4 = 1; /* brush free list blocks to preallocate */
+static RwInt32 _rt2dBrushFreeListBlockSize = 8;      /* brush free list entries per block */
+static RwInt32 _rt2dBrushFreeListPreallocBlocks = 1; /* brush free list blocks to preallocate */
 
-void fn_80470474(void) {
-    RwFreeListDestroy(lbl_805E1950.brushFreeList);
-    lbl_805E1950.brushFreeList = NULL;
-    RwFree(lbl_805E1950.vertexBuffer);
-    lbl_805E1950.vertexBuffer = NULL;
+void _rt2dBrushClose(void) {
+    RwFreeListDestroy(Rt2dGlobals.brushFreeList);
+    Rt2dGlobals.brushFreeList = NULL;
+    RwFree(Rt2dGlobals.vertexBuffer);
+    Rt2dGlobals.vertexBuffer = NULL;
 }
 
-RwBool fn_804704D4(void) {
-    lbl_805E1950.vertexBuffer =
+RwBool _rt2dBrushOpen(void) {
+    Rt2dGlobals.vertexBuffer =
         RwMalloc(rt2dVERTEXBUFFERSIZE * sizeof(RwIm3DVertex), rwMEMHINTDUR_GLOBAL | rwID_2DPLUGIN);
-    lbl_805E1950.brushFreeList =
-        RwFreeListCreateAndPreallocateSpace(sizeof(Rt2dBrush), lbl_805EDDF0, 16, lbl_805EDDF4,
-                                            &lbl_805E18E0, rwMEMHINTDUR_GLOBAL | rwID_2DBRUSH);
+    Rt2dGlobals.brushFreeList = RwFreeListCreateAndPreallocateSpace(
+        sizeof(Rt2dBrush), _rt2dBrushFreeListBlockSize, 16, _rt2dBrushFreeListPreallocBlocks,
+        &_rt2dBrushFreeList, rwMEMHINTDUR_GLOBAL | rwID_2DBRUSH);
     return TRUE;
 }
 
 /* Creates a white, untextured brush of half width 0.5 */
-Rt2dBrush *fn_8047054C(void) {
+Rt2dBrush *Rt2dBrushCreate(void) {
     Rt2dBrush *brush;
 
-    brush = RwFreeListAlloc(lbl_805E1950.brushFreeList, rwMEMHINTDUR_EVENT | rwID_2DBRUSH);
+    brush = RwFreeListAlloc(Rt2dGlobals.brushFreeList, rwMEMHINTDUR_EVENT | rwID_2DBRUSH);
     if (brush != NULL) {
         RwRGBA white;
         RwV2d zero;
@@ -39,13 +39,13 @@ Rt2dBrush *fn_8047054C(void) {
         white.green = 255;
         white.blue = 255;
         white.alpha = 255;
-        fn_80470694(brush, &white, &white, &white, &white);
+        Rt2dBrushSetRGBA(brush, &white, &white, &white, &white);
 
         zero.x = 0.0f;
         zero.y = 0.0f;
-        fn_80470998(brush, &zero, &zero, &zero, &zero);
+        Rt2dBrushSetUV(brush, &zero, &zero, &zero, &zero);
 
-        fn_80470A4C(brush, NULL);
+        Rt2dBrushSetTexture(brush, NULL);
         brush->halfwidth = 0.5f;
         brush->refCount = 1;
         return brush;
@@ -54,12 +54,12 @@ Rt2dBrush *fn_8047054C(void) {
 }
 
 /* Releases a reference to a brush and frees it with its texture reference after the last */
-RwBool fn_80470620(Rt2dBrush *brush) {
+RwBool Rt2dBrushDestroy(Rt2dBrush *brush) {
     if (--brush->refCount <= 0) {
         if (brush->texture != NULL) {
             RwTextureDestroy(brush->texture);
         }
-        RwFreeListFree(lbl_805E1950.brushFreeList, brush);
+        RwFreeListFree(Rt2dGlobals.brushFreeList, brush);
         return TRUE;
     }
     return FALSE;
@@ -84,7 +84,8 @@ RwBool fn_80470620(Rt2dBrush *brush) {
 
 /* Sets the colours at the brush's corners: col3 and col2 at the top edge and col0 and col1 at the
  * bottom edge */
-Rt2dBrush *fn_80470694(Rt2dBrush *brush, RwRGBA *col0, RwRGBA *col1, RwRGBA *col2, RwRGBA *col3) {
+Rt2dBrush *Rt2dBrushSetRGBA(Rt2dBrush *brush, RwRGBA *col0, RwRGBA *col1, RwRGBA *col2,
+                            RwRGBA *col3) {
     RGBAREALFROMRGBA(&brush->top.col, col3);
     RGBAREALFROMRGBA(&brush->dtop.col, col2);
     RGBAREALSUB(&brush->dtop.col, &brush->dtop.col, &brush->top.col);
@@ -109,7 +110,7 @@ Rt2dBrush *fn_80470694(Rt2dBrush *brush, RwRGBA *col0, RwRGBA *col1, RwRGBA *col
 }
 
 /* Sets the texture coordinates at the brush's corners, in the same order as the colours */
-Rt2dBrush *fn_80470998(Rt2dBrush *brush, RwV2d *uv0, RwV2d *uv1, RwV2d *uv2, RwV2d *uv3) {
+Rt2dBrush *Rt2dBrushSetUV(Rt2dBrush *brush, RwV2d *uv0, RwV2d *uv1, RwV2d *uv2, RwV2d *uv3) {
     brush->top.uv = *uv3;
     brush->dtop.uv.x = uv2->x - uv3->x;
     brush->dtop.uv.y = uv2->y - uv3->y;
@@ -128,7 +129,7 @@ Rt2dBrush *fn_80470998(Rt2dBrush *brush, RwV2d *uv0, RwV2d *uv1, RwV2d *uv2, RwV
 }
 
 /* Sets the brush's texture, taking a reference to it */
-Rt2dBrush *fn_80470A4C(Rt2dBrush *brush, RwTexture *texture) {
+Rt2dBrush *Rt2dBrushSetTexture(Rt2dBrush *brush, RwTexture *texture) {
     if (texture != NULL) {
         brush->flag |= FIELDUV;
         texture->refCount++;

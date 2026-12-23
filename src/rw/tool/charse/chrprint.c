@@ -3,21 +3,22 @@
 #include "rw/rtcharset.h"
 #include <string.h>
 
-RtCharsetBuffer lbl_8056DD68 = {0};
+RtCharsetBuffer _rtgBuffer = {0};
 
 /* the character that is not drawn: a space, until a string is printed without hiding spaces */
-static RwChar lbl_805EDE70 = ' ';
+static RwChar space = ' ';
 
 /* Fills a quad of four vertices and six indices for each drawn character of a string, its
  * characters side by side from a screen position and clipped to the camera's raster; returns
  * the number of quads */
-static RwInt32 fn_8047832C(const RwChar *string, RwUInt32 count, RtCharset *charSet, RwInt32 x,
-                           RwInt32 y, RwIm2DVertex *vertices, RwImVertexIndex *indices,
-                           RwImVertexIndex baseIndex, RwBool hideSpaces) {
+static RwInt32 CharsetProcessString(const RwChar *string, RwUInt32 count, RtCharset *charSet,
+                                    RwInt32 x, RwInt32 y, RwIm2DVertex *vertices,
+                                    RwImVertexIndex *indices, RwImVertexIndex baseIndex,
+                                    RwBool hideSpaces) {
     RtCharsetDesc desc;
     /* One variable with two uses, as in the original, which stores the camera raster height back
-     * into the stack slot that fn_80478AE8 wrote the font raster size to: first that size
-     * (discarded), then the camera raster height */
+     * into the stack slot that _rtCharsetAtariFontGet wrote the font raster size to: first that
+     * size (discarded), then the camera raster height */
     RwInt32 screenHeight;
     RwCamera *camera;
     RwRaster *cameraRaster;
@@ -31,7 +32,7 @@ static RwInt32 fn_8047832C(const RwChar *string, RwUInt32 count, RtCharset *char
     RwInt32 numQuads;
     RwUInt32 i;
 
-    fn_80478AE8(&desc, &screenHeight);
+    _rtCharsetAtariFontGet(&desc, &screenHeight);
     recipHeight = 1.0f / (RwReal)charSet->height;
     recipWidth = 1.0f / (RwReal)charSet->width;
     halfTexelV = recipHeight / 2.0f;
@@ -46,7 +47,7 @@ static RwInt32 fn_8047832C(const RwChar *string, RwUInt32 count, RtCharset *char
     recipZ = 1.0f / camera->nearPlane;
     nearZ = RwIm2DGetNearScreenZ();
     if (!hideSpaces) {
-        lbl_805EDE70 = '\0';
+        space = '\0';
     }
 
     numQuads = 0;
@@ -55,7 +56,7 @@ static RwInt32 fn_8047832C(const RwChar *string, RwUInt32 count, RtCharset *char
          * bottom edge, not a size. */
         RwRect screen;
 
-        if (string[i] == lbl_805EDE70) {
+        if (string[i] == space) {
             continue;
         }
         screen.x = x + desc.width * i;
@@ -169,7 +170,7 @@ RtCharset *fn_80478700(RtCharset *charSet, const RwChar *string, RwInt32 x, RwIn
         return NULL;
     }
 
-    numQuads = fn_8047832C(string, length, charSet, x, y, vertices, indices, 0, FALSE);
+    numQuads = CharsetProcessString(string, length, charSet, x, y, vertices, indices, 0, FALSE);
     if (numQuads <= 0) {
         RwFree(indices);
         RwFree(vertices);

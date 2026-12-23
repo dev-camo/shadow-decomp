@@ -239,7 +239,7 @@ bool fn_801E2234(void) {
     Sonicteam::System::Singleton<
         Effect::PJS::EffectManagerPJS,
         Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance();
-    fn_80474258(UnkSingleton_8000DCC0::Instance()->field_0x0);
+    Rt2dOpen(UnkSingleton_8000DCC0::Instance()->field_0x0);
     fn_801E59C4();
     CARDInit();
 #if !defined(VERSION_GUPE8P)
@@ -253,7 +253,7 @@ bool fn_801E2234(void) {
 
 /* Shuts the game's systems down and returns true. */
 bool fn_801E21E4(void) {
-    fn_804743AC();
+    Rt2dClose();
     fn_8003723C();
     fn_80044148();
     fn_801D654C(UnkSoundManagerSingleton_80053164::Instance());

@@ -445,7 +445,7 @@ extern "C" void fn_802E4F60(UnkObject_802E5B74 *state) {
     if (message.get() != NULL) {
         Rt2dBrush *brush = message->m_brush;
         const UnkSaveMessageEntry *entry = &s_entries[state->field_0xC];
-        fn_80470694(brush, &s_textColor, &s_textColor, &s_textColor, &s_textColor);
+        Rt2dBrushSetRGBA(brush, &s_textColor, &s_textColor, &s_textColor, &s_textColor);
         message->field_0x70 = 2;
         message->field_0x64 = 0.05f;
         fn_80049BC0(message.get(), entry->field_0x0, 1, 0, NULL, s_basePos[0] + s_textOffset[0],
@@ -497,17 +497,17 @@ extern "C" void fn_802E4F60(UnkObject_802E5B74 *state) {
 
             for (s32 i = 0; i < entry->field_0x4; ++i) {
                 if (i != state->field_0x10) {
-                    fn_80470694(brush, &s_unselectedColor, &s_unselectedColor, &s_unselectedColor,
-                                &s_unselectedColor);
+                    Rt2dBrushSetRGBA(brush, &s_unselectedColor, &s_unselectedColor,
+                                     &s_unselectedColor, &s_unselectedColor);
                 } else {
-                    fn_80470694(brush, &s_selectedColor, &s_selectedColor, &s_selectedColor,
-                                &s_selectedColor);
+                    Rt2dBrushSetRGBA(brush, &s_selectedColor, &s_selectedColor, &s_selectedColor,
+                                     &s_selectedColor);
                 }
                 fn_80049BC0(message.get(), entry->field_0x10[i], 1, 0, NULL, x, y, 0);
                 x += dx;
                 y += dy;
             }
-            fn_80470694(brush, &s_textColor, &s_textColor, &s_textColor, &s_textColor);
+            Rt2dBrushSetRGBA(brush, &s_textColor, &s_textColor, &s_textColor, &s_textColor);
         }
     }
 }

@@ -15,7 +15,7 @@
         RwErrorSet(&error_);                                                                       \
     } while (0)
 
-RtDictSchema *fn_80479040(RtDictSchema *schema) {
+RtDictSchema *RtDictSchemaInit(RtDictSchema *schema) {
     schema->dictionaries =
         _rwSListCreate(sizeof(RtDict *), rwMEMHINTDUR_GLOBAL | schema->dictChunkType);
     if (schema->dictionaries == NULL) {
@@ -25,21 +25,21 @@ RtDictSchema *fn_80479040(RtDictSchema *schema) {
     return schema;
 }
 
-RwBool fn_8047909C(RtDictSchema *schema) {
+RwBool RtDictSchemaDestruct(RtDictSchema *schema) {
     _rwSListDestroy(schema->dictionaries);
     return TRUE;
 }
 
-RtDict *fn_804790C4(RtDictSchema *schema) {
+RtDict *RtDictSchemaGetCurrentDict(RtDictSchema *schema) {
     return schema->current;
 }
 
-RtDictSchema *fn_804790CC(RtDictSchema *schema, RtDict *dict) {
+RtDictSchema *RtDictSchemaSetCurrentDict(RtDictSchema *schema, RtDict *dict) {
     schema->current = dict;
     return schema;
 }
 
-void *fn_804790D4(RtDict *dict, const RwChar *name) {
+void *RtDictFindNamedEntry(RtDict *dict, const RwChar *name) {
     void **slot;
     void *entry;
     RtDictEntryGetNameCallBack getName = dict->schema->getNameCB;
@@ -119,7 +119,7 @@ static inline RtDict *DictAddEntry(RtDict *dict, void *entry) {
 }
 
 /* Destroys a dictionary, releasing its entries */
-RwBool fn_80479174(RtDict *dict) {
+RwBool RtDictDestroy(RtDict *dict) {
     void **end;
     void **entry;
 
@@ -138,7 +138,7 @@ RwBool fn_80479174(RtDict *dict) {
 }
 
 /* Reads a dictionary and its entries from a stream, after its chunk header */
-RtDict *fn_80479284(RtDictSchema *schema, RwStream *stream) {
+RtDict *RtDictSchemaStreamReadDict(RtDictSchema *schema, RwStream *stream) {
     RwUInt32 length;
     RwUInt32 version;
     RwUInt32 numEntries;
@@ -164,7 +164,7 @@ RtDict *fn_80479284(RtDictSchema *schema, RwStream *stream) {
 
         if (!RwStreamFindChunk(stream, schema->entryChunkType, &length, &version) ||
             (entry = schema->streamReadCB(stream)) == NULL) {
-            fn_80479174(dict);
+            RtDictDestroy(dict);
             return NULL;
         }
         DictAddEntry(dict, entry);

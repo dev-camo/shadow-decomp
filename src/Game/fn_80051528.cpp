@@ -102,7 +102,7 @@ int fn_80051598(void *displayID) {
         RwEngineTerm();
         return 0;
     }
-    if (fn_80479A50(-1)) {
+    if (RtFSManagerOpen(-1)) {
         if (!fn_8005114C()) {
             RwEngineStop();
             RwEngineClose();
@@ -131,7 +131,7 @@ int fn_80051598(void *displayID) {
 #endif
     fn_80051850(0xA, 0);
     fn_80051144();
-    if (!fn_80478F74()) {
+    if (!RtCharsetOpen()) {
         RwEngineStop();
         RwEngineClose();
         RwEngineTerm();
@@ -141,7 +141,7 @@ int fn_80051598(void *displayID) {
 }
 
 void fn_800517A0(void) {
-    fn_80478F00();
+    RtCharsetClose();
     RwTexDictionaryForAllTexDictionaries(fn_800517E0, 0);
     fn_80479A80();
     RwEngineStop();

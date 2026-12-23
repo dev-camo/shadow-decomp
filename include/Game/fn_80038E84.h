@@ -23,12 +23,12 @@ extern "C" void fn_800390E8(RpClump *clump);
 /* Returns the first frame below frame, depth first and not counting frame itself, whose animation
  * node ID (RpHAnimFrameGetID) is id, or null when none has it (behaviour from its body). */
 extern "C" RwFrame *fn_80038E84(RwFrame *frame, int id);
-/* Passes to RpHAnimHierarchyAttach (attach to the frames) the animation hierarchy found below the
- * root of the clump's frame: every child of the root that has a hierarchy stores it, and the
- * children of one without are searched in turn, so with several hierarchies the last one found is
- * used and null is passed when there is none. The root's own hierarchy is not looked at. The clump
- * must have a frame, and a hierarchy below the root with a valid parent frame, because
- * RpHAnimHierarchyAttach reads it at once (neither is checked; behaviour from its body). */
+/* Passes to RpHAnimHierarchyAttach the animation hierarchy found below the root of the clump's
+ * frame: every child of the root that has a hierarchy stores it, and the children of one without
+ * are searched in turn, so with several hierarchies the last one found is used and null is passed
+ * when there is none. The root's own hierarchy is not looked at. The clump must have a frame, and a
+ * hierarchy below the root with a valid parent frame, because RpHAnimHierarchyAttach reads it at
+ * once (neither is checked; behaviour from its body). */
 extern "C" void fn_80038C84(RpClump *clump);
 /* Returns the frame of the hierarchy node with the given id: it searches the node table of the
  * hierarchy of the clump's root frame and, when that finds none, the frames below the root
