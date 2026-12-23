@@ -252,13 +252,14 @@ Game/EffectSystemUSA.cpp:
 	.rodata     start:0x804ABE00 end:0x804ABE70
 	.data       start:0x8051DB10 end:0x8051DB58
 	.sdata      start:0x805E4728 end:0x805E4740
+	.sbss       start:0x805EF130 end:0x805EF138
 
 Game/EffectManagerUSA.cpp:
 	.text       start:0x800288D8 end:0x80028C94
 	.rodata     start:0x804ABE70 end:0x804ABEE0
 	.data       start:0x8051DB58 end:0x8051DB98
 	.sdata      start:0x805E4740 end:0x805E4758
-	.sbss       start:0x805EF130 end:0x805EF140
+	.sbss       start:0x805EF138 end:0x805EF140
 	.sdata2     start:0x805F2A50 end:0x805F2A60
 	.bss        start:0x80571DB0 end:0x80572238
 

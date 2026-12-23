@@ -3,6 +3,13 @@
  * last-defined first). */
 #include "Game/EffectSystemUSA.h"
 #include "Game/Heap.h"
+/* Matching workaround: nothing in this file uses the next header. The first copy of its class's
+ * instance pointer (USA (GUPE8P) 0x805EE090) stands behind the .sbss of Game/CollisionResult.cpp
+ * (0x805EE088) and in front of that of Game/EffectManagerUSA.cpp (0x805EE098), so a file between
+ * the two includes the header: one of two collision files (0x800266D4-0x800273E4) or, more likely,
+ * one of the seven effect files (0x800273E4-0x800288D8). That it is this one is inferred. Revisit
+ * if something shows which file it is. */
+#include "Game/UnkRenderManager_800289B0.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/fn_8040_random.h"
 #include <cstring>

@@ -61,7 +61,7 @@ CHECK_SIZEOF(UnkLightEntry_80047F34, 0x34);
  * instructions (call Instance(), load m_selectedEntry, call ApplyEntry), which suggests the inline
  * below. Game/UnkRenderManager_800289B0.cpp calls its out-of-line copy (USA (GUPE8P) 0x800477BC):
  * there ApplyEntry is defined in the same file, which keeps the compiler from expanding it. */
-class UnkRenderManager_800289B0 {
+class UnkRenderManager_800289B0 : public Sonicteam::System::Singleton<UnkRenderManager_800289B0> {
   public:
     /* The number of lights, of lighting entries and of entries that a light file can replace. */
     enum { LIGHT_COUNT = 8, ENTRY_COUNT = 17, FILE_ENTRY_COUNT = 16 };
@@ -173,7 +173,9 @@ CHECK_SIZEOF(UnkRenderManager_800289B0, 0x460);
 
 /* The accessor and its creating function are expanded into one out-of-line copy (USA (GUPE8P)
  * 0x800289B0), as for the other classes with out-of-line constructors in Game/Singleton.h; that
- * the manager uses these templates is inferred from that code. */
+ * the manager uses these templates is inferred from that code. It derives from Singleton because
+ * a file that does not call the accessor has the first copy of the instance pointer (0x805EE090,
+ * see Game/EffectSystemUSA.cpp). */
 typedef Sonicteam::System::Singleton<UnkRenderManager_800289B0,
                                      Sonicteam::System::CreateStatic<UnkRenderManager_800289B0> >
     UnkRenderManagerSingleton_800289B0;
