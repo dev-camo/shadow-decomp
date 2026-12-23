@@ -84,6 +84,18 @@ void UnkSoundList_801D3CC8::fn_801D4110(UnkSoundHandle_801D3DC8 &handle) {
     }
 }
 
+/* Matching workaround: stands in for a function that the linker removed. The copies of the list's
+ * clear(), end() and begin() (USA (GUPE8P) 0x801D4048-0x801D4110) stand ahead of fn_801D4110, the
+ * first remaining function that calls any of them. The compiler puts an inline function's copy
+ * behind the first function that calls it, and it generates a file's last function first, so there
+ * was a function here that called clear(), which calls the other two. The PS2 release (SLUS-21261),
+ * where clear() is expanded, has the copy of end() at the same place (0x3CF840) and those that a
+ * loop over the list needs only behind fn_801D4110. What else the function did is not known.
+ * Revisit if a build that keeps it turns up. */
+void UnkDeadStripped_801D4048(UnkSoundList_801D3CC8 *list) {
+    list->field_0x4.clear();
+}
+
 const char *AudioLoopManagerTask::s_name = "AudioLoopManagerTask";
 
 AudioLoopManagerTask::AudioLoopManagerTask(Task *parent) : Task(parent) {
