@@ -93,8 +93,10 @@ class TGiNumberDisplay {
      * the shared pointer's operator-> out of line (USA (GUPE8P) 0x80201308), as happens at the
      * inline depth of 1 where the member called through it is inline; two plain stores expand the
      * operator in place. TGiScoreDisplayImpl's fn_8020114C passes one value for both, and
-     * fn_80202BA0 (the next file) stores two different values, hence two parameters. Whether the
-     * original had such a member is unknown; revisit if another build shows it. */
+     * ResultTask's DrawItems (0x80202BA0) stores two different values, hence two parameters.
+     * folderTargetWindow's fn_800BC004 and fn_800BC040 agree: they stay calls in their own file,
+     * which this compiler does only if they contain a call that could be expanded as well. Revisit
+     * if another build has a copy of the member. */
     void SetScale(float scaleX, float scaleY) {
         m_style.scaleX = scaleX;
         m_style.scaleY = scaleY;
