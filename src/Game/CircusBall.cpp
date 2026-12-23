@@ -23,7 +23,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -125,7 +125,7 @@ class CircusBall : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Reads position, rotation, parameters and key id from the owner (name inferred). */
@@ -300,7 +300,7 @@ extern "C" void fn_8012F6F8(void) {
 extern "C" void fn_8012F6F4(void) {}
 
 void CircusBall::CircusBall::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new CircusBall(parent, owner);
 }

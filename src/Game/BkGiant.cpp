@@ -22,7 +22,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -391,7 +391,7 @@ extern "C" void fn_80288590() {
 }
 
 void BkGiant::BkGiantTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BkGiantTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
+    new BkGiantTask(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 
 bool BkGiant::BkGiant::fn_801A84AC() {

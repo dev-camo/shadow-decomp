@@ -15,7 +15,7 @@
 #include "Game/fn_801BFC28.h"
 #include "Game/fn_80221BA8.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -29,7 +29,7 @@ static const float s_gravity = MetersToUnits(-6.0f);
 
 class Impl : public Task {
   public:
-    /* Requires a live task manager from UnkTaskManager_8001C4F8::Instance() when called through the
+    /* Requires a live task manager from TaskManager::Instance() when called through the
      * creation functions below. When fn_8005B9D4 creates no item for itemType and arg4, the task
      * finishes at once. */
     Impl(Task *parent, const Vector3 &position, const UnkRotation3 &rotation,
@@ -187,14 +187,14 @@ void ClipToSurface(Vector3 *position, Vector3 *velocity, const Vector3 &origin) 
 /* See fn_80221BA8.h. */
 void fn_80221BA8(const Vector3 &position, const UnkRotation3 &rotation, const Vector3 &arg2,
                  int itemType, int arg4) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     new Impl(parent, position, rotation, arg2, itemType, arg4);
 }
 
 /* See fn_80221BA8.h. */
 void fn_80221B08(const Vector3 &origin, const Vector3 &position, const UnkRotation3 &rotation,
                  const Vector3 &velocity, int itemType, int arg4) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     Vector3 start(position);
     Vector3 speed(velocity);
     ClipToSurface(&start, &speed, origin);

@@ -40,7 +40,7 @@ class Phase : public StageSequenceBase {
      *   notifies UnkManager_80117514 via fn_802E5958, and enters state 3; if m_saveTask
      *   allocation failed (null), enters state 3 once fn_802E5810 reports completion.
      * - state 3 (finished): returns false (states 0..2 return true).
-     * Requires m_impl to be non-null, m_stage to be non-null in states 0 and 1, the task layer
+     * Requires m_impl to be non-null, m_stage to be non-null in states 0 and 1, the task root
      * table from UnkLayerManager_80046178::Instance() to be live on staffroll completion,
      * UnkManager_80117514's inner object to be non-null during states 1 and 2, and any non-null
      * m_saveTask plus its inner object to stay live until state 2 completes and marks it

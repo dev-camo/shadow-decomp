@@ -21,7 +21,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -236,7 +236,7 @@ void EggLastMechFeverRingGenerator::ThrowRing() {
     }
 
     param.clump = clump;
-    new EggLastMechFeverRing(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), param);
+    new EggLastMechFeverRing(TaskManager::Instance()->GetTaskRoot(11), param);
 }
 
 void EggLastMechFeverRingGenerator::Update(float dt) {
@@ -295,5 +295,5 @@ void EggLastMechFeverRingGenerator::Update(float dt) {
 using EggLastMechFeverRing::EggLastMechFeverRingGenerator;
 
 extern "C" void fn_803577D4(const UnkParams_803577D4 *params) {
-    new EggLastMechFeverRingGenerator(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), *params);
+    new EggLastMechFeverRingGenerator(TaskManager::Instance()->GetTaskRoot(11), *params);
 }

@@ -25,7 +25,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -96,7 +96,7 @@ extern "C" void fn_80262DF0(void) {
 extern "C" void fn_80262DEC(void) {}
 
 void FootingBreak::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new FootingBreak(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new FootingBreak(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void FootingBreak::UpdateBody(float dt) {

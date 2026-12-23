@@ -87,7 +87,7 @@ const char *fn_801B4B34(int type);
 bool fn_801B4B5C(int type);
 /* When the type's flag byte is set and it has a record with a factory, creates a vehicle of the
  * type with the factory, then allocates a Vehicle::CharaColliMove and a VehicleTask for it, both
- * with the task that UnkTaskManager_8001C4F8::GetLayer returns for index 12 as their parent, and
+ * with the task that TaskManager::GetTaskRoot returns for index 12 as their parent, and
  * returns the task. Each object is constructed only when its allocation succeeds: a failed
  * CharaColliMove allocation skips that object and still allocates the VehicleTask, and a failed
  * VehicleTask allocation returns null. Returns null when the flag is clear or the type has no

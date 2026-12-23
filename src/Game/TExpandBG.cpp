@@ -2,7 +2,7 @@
  * defined in reverse address order because the compiler emits them in reverse definition order. */
 #include "Game/TExpandBG.h"
 #include "Game/UnkManager_80014B90.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include <cstdint>
 #include <dolphin/os/OSThread.h>
 
@@ -135,8 +135,7 @@ TExpandBG::~TExpandBG() {
 }
 
 void TExpandBG::PostNotice() {
-    new TExpandNotice(this, UnkTaskManager_8001C4F8::Instance()->GetLayer(0), m_callback, m_size,
-                      m_arg);
+    new TExpandNotice(this, TaskManager::Instance()->GetTaskRoot(0), m_callback, m_size, m_arg);
 }
 
 bool TExpandBG::Step() {

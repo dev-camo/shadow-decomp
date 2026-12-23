@@ -21,7 +21,7 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkSoundManagerUser.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 using Sonicteam::System::Geometry::Line;
 
@@ -74,7 +74,7 @@ extern "C" void fn_802C8820(void) {}
 extern "C" void fn_802C881C(void) {}
 
 void DebugMissionClearCollision::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new DebugMissionClearCollision(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new DebugMissionClearCollision(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

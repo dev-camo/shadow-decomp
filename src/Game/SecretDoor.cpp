@@ -11,7 +11,7 @@
 #include "Game/fn_8011BE9C.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 
@@ -260,7 +260,7 @@ extern "C" void fn_8011B62C(void) {
 extern "C" void fn_8011B628(void) {}
 
 void SecretDoor::SecretDoor::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SecretDoor(parent, owner);
 }

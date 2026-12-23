@@ -85,7 +85,7 @@ class CityGadget : public Gadget {
      * and fn_8016108C; it does not apply the scale again. */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11. */
+    /* Creates the gadget under task root 11. */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position and rotation and, when the owner's parameter size is 0x10

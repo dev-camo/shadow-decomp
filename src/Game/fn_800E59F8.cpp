@@ -9,7 +9,7 @@
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_804157E8_motion_control.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 
 const char *ArtWork::Ornament::s_name = "Ornament";
@@ -172,7 +172,7 @@ extern "C" void fn_800E5AEC() {
 }
 extern "C" void fn_800E5AE8() {}
 extern "C" void fn_800E5A88(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     new ArtWork::Ornament(parent, owner, "ARTISTWORK.BIN");
 }
 extern "C" void fn_800E5A5C() {
@@ -180,7 +180,7 @@ extern "C" void fn_800E5A5C() {
 }
 extern "C" void fn_800E5A58() {}
 extern "C" void fn_800E59F8(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     new ArtWork::Ornament(parent, owner, "ARTWORKZONE.BIN");
 }
 

@@ -164,7 +164,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
 
     /* The descriptor's factory: builds a HealingUnit in a shared pointer, calls its Initialize and
      * ResetFromOwner with owner and creates a GadgetPickup::SetPickupBaseTask for it under task
-     * layer 11 (only when the allocation succeeds; the result is not kept). */
+     * root 11 (only when the allocation succeeds; the result is not kept). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* While FLAG_ACCELERATE is set, adds field_0x90 * field_0x8C to m_charInfo's acceleration
@@ -215,13 +215,13 @@ CHECK_SIZEOF(HealingUnit, 0xE8);
 } // namespace HealingUnit
 
 extern "C" {
-/* Creates a HealingUnit::HealingBlast under task layer 11 (only when the allocation succeeds) with
+/* Creates a HealingUnit::HealingBlast under task root 11 (only when the allocation succeeds) with
  * owner, position, type and the amount 1. The unit and fn_8033EE64 pass type 0, fn_80053010 passes
  * 0 and 1. */
 void fn_80107060(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type);
 /* As fn_801072C4 (Game/fn_801072C4.h) for a unit without an owner: builds a HealingUnit in a shared
  * pointer, calls its Initialize with null and its ResetTransform with position and rotation,
- * creates a GadgetPickup::PickupBaseTask for it under task layer 11 (only when the allocation
+ * creates a GadgetPickup::PickupBaseTask for it under task root 11 (only when the allocation
  * succeeds) and calls SetRadius(radius) on the result without testing it for null. fn_8033E828 is
  * the caller. */
 void fn_801070CC(const Vector3 *position, const UnkRotation3 *rotation, float radius);

@@ -28,7 +28,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_800B8000.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "layout_check.h"
@@ -348,7 +348,7 @@ void ManagerTask::Update(float dt) {
 
 void ManagerTask::Create(const Vector3 &position, const boost::shared_ptr<Player::Player> &user,
                          int comId) {
-    new ManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), position, user, comId);
+    new ManagerTask(TaskManager::Instance()->GetTaskRoot(11), position, user, comId);
 }
 
 void ManagerTask::Create(const Vector3 &position, const boost::shared_ptr<Player::Player> &user) {
@@ -366,7 +366,7 @@ extern "C" void fn_801294AC(void) {
 }
 
 void WarpHole::SetWarpHole::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new SetWarpHole(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new SetWarpHole(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_805280DC = {

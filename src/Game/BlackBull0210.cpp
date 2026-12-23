@@ -17,7 +17,7 @@
 #include "Game/UnkSoundManagerUser.h"
 #include "Game/UnkSphere_80035CEC.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 
 extern "C" void fn_802333DC(void) {
@@ -32,7 +32,7 @@ extern "C" void fn_802333AC(void) {
 }
 
 void BlackBull0210::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BlackBull0210(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner, false);
+    new BlackBull0210(TaskManager::Instance()->GetTaskRoot(14), owner, false);
 }
 
 extern "C" void fn_80232CA8(void) {}

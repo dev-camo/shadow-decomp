@@ -19,7 +19,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 #include <cstdint>
 
@@ -202,7 +202,7 @@ extern "C" void fn_80263F0C(void) {
 extern "C" void fn_80263F08(void) {}
 
 void ElecBomb::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecBomb(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecBomb(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_8054BFBC = {

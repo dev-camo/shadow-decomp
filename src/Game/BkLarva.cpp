@@ -47,7 +47,7 @@
 #include "Game/fn_8020D1E8.h"
 #include "Game/fn_8040_random.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include <cmath>
 #include <cstring>
@@ -696,7 +696,7 @@ extern "C" void fn_80189504() {
 }
 
 void BkLarvaGenerator::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BkLarvaGenerator(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
+    new BkLarvaGenerator(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 
 GadgetTypeInfo lbl_8053081C = {

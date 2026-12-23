@@ -16,7 +16,7 @@
 #include "Game/Task.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -214,11 +214,11 @@ void Bomb::fn_801DD158(AttackCallbackParam &param) {
 } // namespace
 
 void fn_801DD0BC(const Vector3 *position, int type, int mask, float value) {
-    new Bomb(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), boost::weak_ptr<CharInfo>(),
-             position, type, mask, value);
+    new Bomb(TaskManager::Instance()->GetTaskRoot(11), boost::weak_ptr<CharInfo>(), position, type,
+             mask, value);
 }
 
 void fn_801DD040(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type,
                  int mask, float value) {
-    new Bomb(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner, position, type, mask, value);
+    new Bomb(TaskManager::Instance()->GetTaskRoot(11), owner, position, type, mask, value);
 }

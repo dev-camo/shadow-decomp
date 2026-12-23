@@ -10,7 +10,7 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkTable_8040E61C.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include <cstdio>
 
 /* The hint file's entries, the table built from it and the loaded file (names inferred). */
@@ -130,7 +130,7 @@ extern "C" void fn_802F2DEC(void) {
 }
 
 void HintController::HintController::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new HintController(parent, owner);
 }

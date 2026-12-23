@@ -23,7 +23,7 @@
 #include "Game/NpcManage.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -96,7 +96,7 @@ void ContinueAction::fn_8017458C() {
     case 2:
         if (m_timer-- < 0) {
             fn_800CB654(UnkOwnerManager_800C9B84::Instance());
-            new TStageInitalizeTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(3), 2);
+            new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(3), 2);
             UnkManager_80074470::Instance()->fn_80175EEC(2, true);
             Sonicteam::System::Singleton<Unk801A2AF4,
                                          Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()

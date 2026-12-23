@@ -106,7 +106,7 @@ CHECK_SIZEOF(UnkShootingGameTable_8013D818, 0x1C00);
 
 namespace ShootingGame {
 
-/* ShootingGame::ManagerTask (class name from RTTI): a task under task layer 0 that clears the
+/* ShootingGame::ManagerTask (class name from RTTI): a task under task root 0 that clears the
  * shooting game table each frame under the condition described at Update. The PARK_BALLOON
  * gadget type's load and unload hooks call Init and Release; the table and the task live in the
  * two static members. Method names marked "(name inferred)" are not original. */
@@ -120,7 +120,7 @@ class ManagerTask : public Task {
      * action's second virtual function returns false (behaviour inferred). */
     virtual void Update(float dt);
 
-    /* Creates the task under task layer 0 (name inferred). */
+    /* Creates the task under task root 0 (name inferred). */
     static ManagerTask *Create();
     /* Allocates the table and creates the task (name inferred). */
     static void Init();

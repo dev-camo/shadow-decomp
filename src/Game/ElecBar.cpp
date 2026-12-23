@@ -24,7 +24,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8006_resource_list.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -121,7 +121,7 @@ extern "C" void fn_80152434(void) {
 extern "C" void fn_80152430(void) {}
 
 void ElecBar::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecBar(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecBar(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static const char *s_typeLabels[2] = {"type< Vertical   >", "type< Horizontal >"};

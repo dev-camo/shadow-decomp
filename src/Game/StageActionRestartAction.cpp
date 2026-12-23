@@ -24,7 +24,7 @@
 #include "Game/NpcManage.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -88,7 +88,7 @@ void RestartAction::fn_8017458C() {
         break;
     case 2:
         if (m_timer-- < 0) {
-            new TStageInitalizeTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(3), 2);
+            new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(3), 2);
             UnkManager_80074470::Instance()->fn_80175EEC(2, true);
             fn_800CB798(UnkOwnerManager_800C9B84::Instance());
             MissionManager::Instance()->fn_8016DEF4();

@@ -16,12 +16,12 @@
 #include "Game/TPjsEventFolder.h"
 #include "Game/UnkManager_801D3140.h"
 #include "Game/UnkObject_800BB74C.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include <cstdarg>
 #include <cstdio>
 
 void UnkObject_801723E0::fn_801743BC() {
-    field_0x4 = new TPjsEventFolder(UnkTaskManager_8001C4F8::Instance()->GetLayer(3));
+    field_0x4 = new TPjsEventFolder(TaskManager::Instance()->GetTaskRoot(3));
     field_0x0 = 0;
     field_0x8 = true;
 }

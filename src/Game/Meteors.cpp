@@ -32,7 +32,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -352,8 +352,7 @@ extern "C" void fn_8021E19C(void) {
 extern "C" void fn_8021E198(void) {}
 
 void MeteorsHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    MeteorsHolder *holder =
-        new MeteorsHolder(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    MeteorsHolder *holder = new MeteorsHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
 
     holder->CreateMeteors(owner);
     fn_800C9AD4(owner);

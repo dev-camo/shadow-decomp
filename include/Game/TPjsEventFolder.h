@@ -5,7 +5,7 @@
 #include "layout_check.h"
 
 /* TPjsEventFolder (class name from RTTI): a task without members of its own that overrides only
- * the destructor. fn_801743BC creates one under task layer 3 and keeps it at 0x4 of its object. */
+ * the destructor. fn_801743BC creates one under task root 3 and keeps it at 0x4 of its object. */
 class TPjsEventFolder : public Task {
   public:
     TPjsEventFolder(Task *parent);

@@ -6,7 +6,7 @@
 #include "Game/GadgetPickup.h"
 #include "Game/MetersToUnits.h"
 #include "Game/fn_80169BE4.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 namespace GadgetPickup {
 
@@ -69,7 +69,7 @@ SetPickupBaseTask::SetPickupBaseTask(Task *parent, UnkGadgetOwner_800C9CD0 *owne
 
 SetPickupBaseTask::~SetPickupBaseTask() {
     if (m_task != 0) {
-        Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(15);
+        Task *parent = TaskManager::Instance()->GetTaskRoot(15);
         fn_8004EB80(m_task, parent);
         m_task->Finish();
     }
@@ -79,7 +79,7 @@ void SetPickupBaseTask::UpdateBody(float dt) {
     if (m_task != 0) {
         m_task->Update(dt);
         if (m_task->fn_801687A4()) {
-            Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+            Task *parent = TaskManager::Instance()->GetTaskRoot(11);
             fn_8004EB80(m_task, parent);
             m_task = 0;
             fn_8015A794(this);

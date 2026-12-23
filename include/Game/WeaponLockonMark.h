@@ -18,7 +18,7 @@ class LockonMarkImpl;
  * on creation and destruction. */
 class LockonMark : public Task {
   public:
-    /* Creates a LockonMark task under task-manager layer 15, allocates its LockonMarkImpl for
+    /* Creates a LockonMark task under task root 15, allocates its LockonMarkImpl for
      * target, and stores this into *ownerSlot when ownerSlot is non-null. */
     LockonMark(LockonMark **ownerSlot, const boost::weak_ptr<Target> &target);
     virtual ~LockonMark();

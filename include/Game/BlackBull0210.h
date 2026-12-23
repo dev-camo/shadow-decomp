@@ -17,7 +17,7 @@ class BlackBull0210 : public BossRootTask {
     virtual ~BlackBull0210();
     virtual void Init();
 
-    /* Creates the boss under task layer 14 (name inferred). */
+    /* Creates the boss under task root 14 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* 0x38 */ BlackBull0210VarParam m_varParam;

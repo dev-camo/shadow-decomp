@@ -14,7 +14,7 @@
 #include "Game/DebugDispSphere.h"
 #include "Game/TOneFile.h"
 #include "Game/Render.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/FrameRotationAxes.h"
 #include <list>
@@ -122,7 +122,7 @@ namespace SonicteamUSA {
 namespace System {
 
 /* Neither UnkLayerManager_80046178's instance nor the created layers are checked for null. */
-DebugDisp::DebugDisp() : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(0)) {
+DebugDisp::DebugDisp() : Task(TaskManager::Instance()->GetTaskRoot(0)) {
     m_name = s_taskName;
     LoadModels();
     m_opaqueLayer =

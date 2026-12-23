@@ -32,7 +32,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -133,7 +133,7 @@ extern "C" void fn_802F8594(void) {
 extern "C" void fn_802F8590(void) {}
 
 void Helicopter::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Helicopter(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new Helicopter(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void Helicopter::UpdateBody(float dt) {

@@ -14,7 +14,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015D68.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -66,7 +66,7 @@ KageTask *s_task;
 
 KageEntry::KageEntry(const Matrix34 &matrix_) : matrix(matrix_) {}
 
-KageTask::KageTask() : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(6)) {
+KageTask::KageTask() : Task(TaskManager::Instance()->GetTaskRoot(6)) {
     m_name = "Kage";
     m_clump = 0;
     m_state = 0;

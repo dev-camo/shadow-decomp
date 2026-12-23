@@ -20,7 +20,7 @@
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
 
@@ -149,10 +149,10 @@ static void fn_80273628(CommandCollision::Args &args) {
     }
 }
 
-/* The descriptor's create function: creates a CommandCollision under task layer 11 and installs
+/* The descriptor's create function: creates a CommandCollision under task root 11 and installs
  * the callback above. */
 extern "C" void fn_80273454(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     CommandCollision::CommandCollision *collision =
         new CommandCollision::CommandCollision(parent, owner, 7);
 

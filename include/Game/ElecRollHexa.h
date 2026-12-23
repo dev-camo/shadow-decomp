@@ -13,7 +13,7 @@ class ElecRollHexa : public Gadget {
     virtual ~ElecRollHexa();
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
-    /* Allocates the gadget under task layer 11 (name inferred). */
+    /* Allocates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
     void fn_802673E8(UnkGadgetOwner_800C9CD0 *owner);
     void fn_80267334();

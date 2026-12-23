@@ -9,7 +9,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/fn_8006_resource_list.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "layout_check.h"
 
 class BackDrop : public Gadget {
@@ -19,7 +19,7 @@ class BackDrop : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
@@ -58,7 +58,7 @@ extern "C" void fn_8026B59C(void) {
 extern "C" void fn_8026B598(void) {}
 
 void BackDrop::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BackDrop(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new BackDrop(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_8054C790 = {

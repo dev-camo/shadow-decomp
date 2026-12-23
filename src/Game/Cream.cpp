@@ -26,7 +26,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -68,7 +68,7 @@ class Cream : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Reads the position, the rotation and the tag from the owner and places the character info
@@ -151,7 +151,7 @@ extern "C" void fn_80134840(void) {
 extern "C" void fn_8013483C(void) {}
 
 void Cream::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Cream(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new Cream(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void Cream::UpdateBody(float dt) {

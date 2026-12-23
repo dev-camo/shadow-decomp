@@ -9,7 +9,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "Game/VehicleTask.h"
 
 using Vehicle::VehicleTask;
@@ -107,7 +107,7 @@ extern "C" void fn_8011E178(void) {}
 extern "C" void fn_8011E174(void) {}
 
 void SetVehicle::SetVehicleTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new SetVehicleTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new SetVehicleTask(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 /* The label callback of the "Vehicle" parameter: the name of the vehicle type the value selects,

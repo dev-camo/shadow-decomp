@@ -17,7 +17,7 @@
 #include "Game/PlayerWatch.h"
 #include "Game/Task.h"
 #include "Game/UnkManager_8006F754.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -102,8 +102,8 @@ void BossSonic::fn_802940BC(const boost::shared_ptr<BossSonic> &self,
 void BossSonic::fn_80079AB0() {
     boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(field_0x260.lock());
 
-    field_0x268 = fn_80075E30(UnkTaskManager_8001C4F8::Instance()->GetLayer(7), npc);
-    field_0x26C = new Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(13));
+    field_0x268 = fn_80075E30(TaskManager::Instance()->GetTaskRoot(7), npc);
+    field_0x26C = new Task(TaskManager::Instance()->GetTaskRoot(13));
     field_0x26C->m_name = s_name;
     fn_800B8310(field_0x268, field_0x260);
 

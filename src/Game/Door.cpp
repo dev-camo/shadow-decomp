@@ -22,7 +22,7 @@
 #include "Game/fn_80037A80.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -366,7 +366,7 @@ extern "C" void fn_80143FE0(void) {
 extern "C" void fn_80143FDC(void) {}
 
 void Door::SetDoor::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    SetDoor *door = new SetDoor(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    SetDoor *door = new SetDoor(TaskManager::Instance()->GetTaskRoot(11), owner);
 
     door->Init();
 }
@@ -517,7 +517,7 @@ extern "C" void fn_80143504(void) {
 extern "C" void fn_80143500(void) {}
 
 void Door::SetMorphDoor::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    SetMorphDoor *door = new SetMorphDoor(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner,
+    SetMorphDoor *door = new SetMorphDoor(TaskManager::Instance()->GetTaskRoot(11), owner,
                                           s_clumpFile, s_dmaFile, 0.25f, 80.0f);
 
     door->Init();

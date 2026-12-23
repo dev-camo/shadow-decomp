@@ -65,7 +65,7 @@ class SetHintCollision : public Gadget {
      * -2, "Y" and "Z" to the probe's SetSize when there is a handle target. */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11. */
+    /* Creates the gadget under task root 11. */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* The handle target's callback, a one-shot message request: unless bit 1 of m_hintFlags is

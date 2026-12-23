@@ -28,7 +28,7 @@
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 #include "Game/RangeBase.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -387,7 +387,7 @@ extern "C" void fn_80255074(void) {
     boost::shared_ptr<PathObject> object =
         boost::shared_ptr<PathObject>(new EscapePlane::SetEscapePlane());
 
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(6);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(6);
 
     s_controller = new EscapePlaneController::Controller(parent, object);
 }

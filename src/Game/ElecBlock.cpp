@@ -13,7 +13,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 #include <cmath>
 
@@ -203,7 +203,7 @@ extern "C" void fn_80158684(void) {
 extern "C" void fn_80158680(void) {}
 
 void ElecBlock::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecBlock(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecBlock(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 /* The names of the values of the "BlockType" and "CollisionFlag" parameters. */

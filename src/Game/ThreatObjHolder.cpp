@@ -26,7 +26,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -104,7 +104,7 @@ class ThreatObjHolder : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the holder under task layer 11 and its first ThreatObj (name inferred). */
+    /* Creates the holder under task root 11 and its first ThreatObj (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Reads the parameters from the owner (name inferred). */
@@ -351,8 +351,7 @@ extern "C" void fn_8013F268(void) {
 }
 
 void ThreatObjHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    ThreatObjHolder *holder =
-        new ThreatObjHolder(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    ThreatObjHolder *holder = new ThreatObjHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
 
     holder->CreateThreatObj(owner);
 }

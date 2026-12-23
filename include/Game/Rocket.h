@@ -214,7 +214,7 @@ class RocketBase : public Gadget {
      * degrees about x (fn_802E0C60). It reads m_mountMatrix without testing it. */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11. */
+    /* Creates the gadget under task root 11. */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position and its rotation (converted to radians) into the character
@@ -233,7 +233,7 @@ class RocketBase : public Gadget {
      * parameter is not clamped). */
     void UpdateModelMatrix();
     /* The character info's command handler. Command 13 (a UseCommand), only in STATE_READY:
-     * creates a RocketTask under task layer 11 with the held rocket, releases the rocket and
+     * creates a RocketTask under task root 11 with the held rocket, releases the rocket and
      * enters STATE_LAUNCHED; when the allocation fails there is no task, and the rocket is
      * released all the same. Command 14 (a ReadyCommand), only in STATE_LAUNCHED: enters
      * STATE_EMPTY, so the next update builds a new rocket. Other commands are ignored. */

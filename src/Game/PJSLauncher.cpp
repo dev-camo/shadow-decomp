@@ -6,7 +6,7 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 using Effect::PJS::Launcher;
 using Effect::PJS::Loader;
@@ -158,7 +158,7 @@ static void fn_80305260(Launcher *launcher) {
 }
 
 Loader::Loader(const boost::shared_ptr<Launcher> &launcher)
-    : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(3)), m_launcher(launcher) {
+    : Task(TaskManager::Instance()->GetTaskRoot(3)), m_launcher(launcher) {
     m_name = "Launcher Loader";
 }
 
@@ -180,7 +180,7 @@ boost::shared_ptr<Launcher> fn_80304F40(const char *path) {
     int key = manager->Register(resource);
     boost::shared_ptr<Launcher> launcher(new Launcher(key, resource), fn_80305260);
 
-    /* The new task is not stored; its constructor creates it under the layer-3 parent task. */
+    /* The new task is not stored; its constructor creates it under task root 3. */
     new Loader(launcher);
 
     return launcher;

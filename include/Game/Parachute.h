@@ -104,7 +104,7 @@ CHECK_SIZEOF(Parachute, 0x68);
 
 } // namespace Parachute
 
-/* Allocates a Parachute::Parachute task under task layer 11 and, when the allocation succeeds,
+/* Allocates a Parachute::Parachute task under task root 11 and, when the allocation succeeds,
  * passes the three arguments to its constructor. A failed allocation skips the constructor (USA
  * (GUPE8P) 0x80292A98-0x80292AA0). The ROCKET gadget's rocket passes its rider and its hang
  * position and angles when its flight ends. The parameter spellings are inferred (angles is not

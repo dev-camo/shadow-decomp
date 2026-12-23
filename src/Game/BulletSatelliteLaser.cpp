@@ -9,13 +9,13 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8005E418.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 
 namespace BulletSatelliteLaser {
 
 SatelliteLaser::SatelliteLaser(const UnkParams_80051D10 &params, int kind)
-    : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(11)) {
+    : Task(TaskManager::Instance()->GetTaskRoot(11)) {
     m_name = "SatelliteLaser";
     m_owner = params.m_owner;
     field_0x38 = params.field_0x34;

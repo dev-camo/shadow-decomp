@@ -13,7 +13,7 @@
 #include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_8006_resource_list.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include <algorithm>
 #include <cmath>
 
@@ -242,7 +242,7 @@ extern "C" void fn_800DE434(void) {
 extern "C" void fn_800DE430(void) {}
 
 void Tornado::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Tornado(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new Tornado(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 Tornado::Tornado(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {

@@ -8,7 +8,7 @@ class CharInfo;
 
 extern "C" {
 /* Creates a 0x50-byte CommonBomb task (Game/CommonBomb.cpp) at *position (copied without a null
- * check) under the task layer 11 with no owner (an empty weak pointer). type selects one of the
+ * check) under the task root 11 with no owner (an empty weak pointer). type selects one of the
  * file's four blast types (radius, duration and effect id) without a range check: valid types are 0
  * through 3. mask is tested against the word at 0x5C of the owner of the attack object in the
  * callback parameter's field_0x8 (bit 2 for 4, bit 1 for 3, bit 0 for 1 or 6: a match skips the

@@ -10,7 +10,7 @@
 #include "Game/Task.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 
 namespace EggLastMech {
@@ -44,7 +44,7 @@ static Vector3 s_secondOffset = Vector3(0.0f, MetersToUnits(4.0f), 0.0f);
 static Vector2 s_secondLimits = Vector2(MetersToUnits(6.0f), MetersToUnits(1.0f));
 
 CameraTask::CameraTask(EggLastMechCamera *camera)
-    : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(15)), m_owner(0), m_camera(camera) {
+    : Task(TaskManager::Instance()->GetTaskRoot(15)), m_owner(0), m_camera(camera) {
     m_name = "EggLastMechCameraTask";
 }
 

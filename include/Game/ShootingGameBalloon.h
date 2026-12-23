@@ -131,7 +131,7 @@ class Balloon : public Task {
     /* 0 new, 1 rising, 2 burst by an attack, 3 finished (inferred). */
     virtual void Update(float dt);
 
-    /* Creates a balloon under task layer 11 (name inferred). */
+    /* Creates a balloon under task root 11 (name inferred). */
     static void Create(const UnkBalloonParam_8013B2C0 &param);
 
     /* Places the model at the character info and the target 10 units above it (name inferred). */
@@ -183,7 +183,7 @@ class BalloonGenerator : public Gadget {
      * radius, centred half the height above the gadget and turned 90 degrees about x. */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position, rotation and parameters and resets the state and the counters

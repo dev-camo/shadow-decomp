@@ -17,7 +17,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_80051A94.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "Game/Vibration.h"
 #include "rw/rwcore.h"
 #include <cstdint>
@@ -733,8 +733,8 @@ void fn_8032BB78(bool deferReset) {
                     if (fn_8032BAE0() != 0) {
                         OSResetSystem(OS_RESET_HOTRESET, 0, FALSE);
                     }
-                    if (UnkTaskManager_8001C4F8::Instance()->GetLayer(0) != 0) {
-                        UnkTaskManager_8001C4F8::Instance()->ResetScene();
+                    if (TaskManager::Instance()->GetTaskRoot(0) != 0) {
+                        TaskManager::Instance()->ResetScene();
                     }
                 }
                 if (!hotReset) {

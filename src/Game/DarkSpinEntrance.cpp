@@ -8,7 +8,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -80,7 +80,7 @@ extern "C" void fn_802588B4(void) {}
 extern "C" void fn_802588B0(void) {}
 
 void DarkSpinEntrance::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new DarkSpinEntrance(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new DarkSpinEntrance(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

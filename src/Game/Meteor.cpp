@@ -27,7 +27,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -91,7 +91,7 @@ extern "C" void fn_8021D330(void) {
 extern "C" void fn_8021D32C(void) {}
 
 void Meteor::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Meteor(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new Meteor(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {
@@ -176,8 +176,8 @@ void Meteor::UpdateBody(float dt) {
                 UnkRotation3 rotateSpeed(m_params.rotateSpeedX, m_params.rotateSpeedY,
                                          m_params.rotateSpeedZ);
                 UnkMeteorsParams_8021FCE4 params(0.0f, lbl_805EFD5C, direction, rotateSpeed, 3.0f);
-                new MeteorsTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), position, angles,
-                                params, 1);
+                new MeteorsTask(TaskManager::Instance()->GetTaskRoot(11), position, angles, params,
+                                1);
             }
         }
 

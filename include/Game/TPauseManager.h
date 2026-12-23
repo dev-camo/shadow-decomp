@@ -101,7 +101,7 @@ class TPauseManager : public Task, public HandleUser {
      * American Xbox release, which passes the manager in ecx (to fn_801E3EC4 at 0x5A1E0 and
      * fn_801E2F88 at 0x5A990, for example). The descriptions come from their bodies. */
 
-    /* Creates the manager under the task of layer 0 unless it exists. */
+    /* Creates the manager under task root 0 unless it exists. */
     static void fn_801E3F24();
     /* Ends PAUSE_STATE_SUSPENDED: clears byte 0x84 of lbl_8057D6A0, makes the menu ready, asks for
      * the tasks to resume, passes lbl_8057D6A0's record at 0xA8 and false to fn_80203970 and
@@ -158,7 +158,7 @@ class TPauseManager : public Task, public HandleUser {
      * equals the second pad's index (word 1 of UnkObject_80051734's field_0x11C) and 0
      * otherwise. */
     void fn_801E3B40(u32 pad);
-    /* Does what m_request asks for (UnkTaskManager_8001C4F8::Pause or Resume) and clears it. */
+    /* Does what m_request asks for (TaskManager::Pause or Resume) and clears it. */
     void fn_801E3EC4();
 
     /* 0x30 */ UnkPauseStatus_800BADE8 m_status;

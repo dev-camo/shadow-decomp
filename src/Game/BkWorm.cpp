@@ -23,7 +23,7 @@
 #include "Game/fn_8040_random.h"
 #include "Game/RangeBase.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
@@ -347,7 +347,7 @@ extern "C" void fn_80191D50() {
 }
 
 void BkWorm::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BkWorm(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
+    new BkWorm(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

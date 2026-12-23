@@ -28,7 +28,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8006_resource_list.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -598,7 +598,7 @@ extern "C" void fn_801498B4(void) {
 extern "C" void fn_801498B0(void) {}
 
 void FootingMovable::FootingMovable::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new FootingMovable(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new FootingMovable(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 /* The names of the values of the "type" parameter, and the labels of "spd", "acc", "pause",

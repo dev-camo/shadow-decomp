@@ -17,7 +17,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -162,7 +162,7 @@ extern "C" void fn_8032ADBC(void) {
 extern "C" void fn_8032ADB8(void) {}
 
 void GunBuilding::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new GunBuilding(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new GunBuilding(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_8055D0CC = {

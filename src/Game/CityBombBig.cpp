@@ -29,7 +29,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -93,7 +93,7 @@ extern "C" void fn_802F37C0(void) {
 extern "C" void fn_802F37BC(void) {}
 
 void CityBombBig::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new CityBombBig(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new CityBombBig(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_8055A070 = {

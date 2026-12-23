@@ -22,7 +22,7 @@
 #include "Game/UnkSoundManagerUser.h"
 #include "Game/UnkSphere_80035CEC.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
 
@@ -38,7 +38,7 @@ extern "C" void fn_80254218(void) {
 }
 
 void HeavyDog0510::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new HeavyDog0510(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner, false);
+    new HeavyDog0510(TaskManager::Instance()->GetTaskRoot(14), owner, false);
 }
 
 extern "C" void fn_802540F4(void) {}

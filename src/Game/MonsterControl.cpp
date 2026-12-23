@@ -7,7 +7,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MonsterCharInfo.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -43,7 +43,7 @@ extern "C" void fn_8013A594(void) {}
 extern "C" void fn_8013A590(void) {}
 
 void MonsterControl::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new MonsterControl(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new MonsterControl(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void MonsterControl::UpdateBody(float dt) {

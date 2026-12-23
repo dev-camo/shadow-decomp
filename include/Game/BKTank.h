@@ -199,7 +199,7 @@ CHECK_OFFSETOF(SetBKTank, field_0xA8, 0xA8);
 } // namespace BKTank
 
 extern "C" {
-/* Creates a SetBKTank and a BKTankController::Controller for it under task layer 9, which becomes
+/* Creates a SetBKTank and a BKTankController::Controller for it under task root 9, which becomes
  * the file's controller (null when its allocation fails). */
 void fn_8031EBEC(void);
 /* Destroys the controller when there is one. */

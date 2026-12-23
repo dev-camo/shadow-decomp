@@ -14,7 +14,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_804157E8_motion_control.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 
 const char *FallRoad::s_name = "FallRoad";
@@ -165,7 +165,7 @@ extern "C" void fn_80329730(void) {
 extern "C" void fn_8032972C(void) {}
 
 void FallRoad::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new FallRoad(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new FallRoad(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static GadgetParamInfo lbl_8055CF38[] = {

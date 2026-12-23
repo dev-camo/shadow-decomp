@@ -10,7 +10,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -23,7 +23,7 @@ class ElecCristalWallSwitch : public Gadget {
     virtual void fn_800CBC1C(float);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the switch under task layer 11 (name inferred). */
+    /* Creates the switch under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position, circuit id and range into the switch (name inferred). */
@@ -97,7 +97,7 @@ extern "C" void fn_801F9FF4(void) {}
 extern "C" void fn_801F9FF0(void) {}
 
 void ElecCristalWallSwitch::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecCristalWallSwitch(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecCristalWallSwitch(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static GadgetParamInfo lbl_80542528[] = {

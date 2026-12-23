@@ -14,7 +14,7 @@
 #include "Game/MinMax.h"
 #include "Game/Task.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -44,7 +44,7 @@ void Diablon::CreateTasks(Task *parent) {
     field_0xCC = m_params->field_0x00;
     field_0xD0 = 0;
 
-    new Controller(UnkTaskManager_8001C4F8::Instance()->GetLayer(7), self);
+    new Controller(TaskManager::Instance()->GetTaskRoot(7), self);
     new Executer(parent, self);
     new Effect(field_0x68, self);
 

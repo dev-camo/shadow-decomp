@@ -52,7 +52,7 @@ class Fan : public Gadget {
     virtual void fn_800CBC1C(float);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Create the gadget under task layer 11 for the "FAN" and "FAN STAGE" descriptors (names
+    /* Create the gadget under task root 11 for the "FAN" and "FAN STAGE" descriptors (names
      * inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
     static void CreateStage(UnkGadgetOwner_800C9CD0 *owner);

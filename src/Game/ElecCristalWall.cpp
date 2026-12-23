@@ -17,7 +17,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -291,7 +291,7 @@ extern "C" void fn_801F8CDC(void) {
 extern "C" void fn_801F8CD8(void) {}
 
 void ElecCristalWall::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecCristalWall(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecCristalWall(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static const char *s_typeLabels[2] = {"type< Horizontal >", "type< Vertical   >"};

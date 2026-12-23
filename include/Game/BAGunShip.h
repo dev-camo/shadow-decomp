@@ -62,7 +62,7 @@ class BAGunShip : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Allocates the gadget under task layer 11 and constructs it when the allocation succeeds (name
+    /* Allocates the gadget under task root 11 and constructs it when the allocation succeeds (name
      * inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 

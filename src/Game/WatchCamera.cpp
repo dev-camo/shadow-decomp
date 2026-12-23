@@ -20,7 +20,7 @@
 #include "Game/fn_8040_random.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "rw/rwcore.h"
@@ -518,7 +518,7 @@ extern "C" void fn_80267D90(void) {
 extern "C" void fn_80267D8C(void) {}
 
 void WatchCamera::SetWatchCamera::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(14);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(14);
 
     new SetWatchCamera(parent, owner);
 }

@@ -68,7 +68,7 @@ class Balloon : public Gadget {
      * line from the character info's position to that position plus X, Y, Z. */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11; nothing is constructed when the allocation fails. */
+    /* Creates the gadget under task root 11; nothing is constructed when the allocation fails. */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position and rotation into the character info, copies the owner's

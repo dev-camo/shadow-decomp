@@ -27,7 +27,7 @@
 #include "Game/fn_8033F0F8.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -419,7 +419,7 @@ extern "C" void fn_800EDE08(void) {
 extern "C" void fn_800EDE04(void) {}
 
 void Bomb::Bomb::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new Bomb());
 
@@ -436,13 +436,13 @@ extern "C" void fn_800EDA3C(const Vector3 *position, const UnkRotation3 *rotatio
     unit->Initialize(0);
     unit->ResetTransform(position, rotation);
 
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     GadgetPickup::PickupBaseTask *task = new GadgetPickup::PickupBaseTask(parent, unit);
     task->SetRadius(radius);
 }
 
 extern "C" void fn_800ED9E8(const Vector3 *position) {
-    new Bomb::BombBlast(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), position);
+    new Bomb::BombBlast(TaskManager::Instance()->GetTaskRoot(11), position);
 }
 
 GadgetTypeInfo lbl_80524C78 = {

@@ -10,7 +10,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "layout_check.h"
 
 static const char *s_modelFile = "BDTRUE.BIN";
@@ -24,7 +24,7 @@ class BDTrue : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
@@ -126,7 +126,7 @@ extern "C" void fn_80303CD0(void) {
 extern "C" void fn_80303CCC(void) {}
 
 void BDTrue::BDTrue::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new BDTrue(parent, owner);
 }

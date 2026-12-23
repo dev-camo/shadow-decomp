@@ -11,7 +11,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -262,7 +262,7 @@ Vector3 LockonMarkImpl::GetTargetPosition(const boost::weak_ptr<Target> &target)
 }
 
 LockonMark::LockonMark(LockonMark **ownerSlot, const boost::weak_ptr<Target> &target)
-    : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(15)), m_impl(new LockonMarkImpl(target)),
+    : Task(TaskManager::Instance()->GetTaskRoot(15)), m_impl(new LockonMarkImpl(target)),
       m_ownerSlot(ownerSlot) {
     m_name = "LockonMark";
     SetUpdateWhilePaused();

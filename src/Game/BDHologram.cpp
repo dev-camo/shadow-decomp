@@ -18,7 +18,7 @@
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "layout_check.h"
 
 static const char *s_modelFile = "BDHOLOGRAM.BIN";
@@ -44,7 +44,7 @@ class BDHologram : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position, rotation and parameters into the gadget (name inferred). */
@@ -167,7 +167,7 @@ extern "C" void fn_803037AC(void) {
 extern "C" void fn_803037A8(void) {}
 
 void BDHologram::BDHologram::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new BDHologram(parent, owner);
 }

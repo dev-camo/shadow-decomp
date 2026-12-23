@@ -20,7 +20,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/NpcManage.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -53,7 +53,7 @@ class SetCharacterTask : public Gadget {
     /* Does nothing. */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Reads the character from the owner's parameters (fn_800C9DBC copies them only when the
@@ -154,7 +154,7 @@ extern "C" void fn_80119A88(void) {}
 extern "C" void fn_80119A84(void) {}
 
 void SetCharacterTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new SetCharacterTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new SetCharacterTask(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 /* The label callback of the "Characotr" parameter: the character's name from fn_802285D4 for

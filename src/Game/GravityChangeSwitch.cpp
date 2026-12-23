@@ -17,7 +17,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -69,7 +69,7 @@ extern "C" void fn_80246DD4(void) {
 }
 
 void GravityChangeSwitch::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new GravityChangeSwitch(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new GravityChangeSwitch(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void GravityChangeSwitch::UpdateBody(float dt) {

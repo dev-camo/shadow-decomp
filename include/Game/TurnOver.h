@@ -87,7 +87,7 @@ class TurnOverTask : public Gadget {
      * handle target. */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Create the gadget under task layer 11 for the "TANK" and "TURNOVER" descriptors (names
+    /* Create the gadget under task root 11 for the "TANK" and "TURNOVER" descriptors (names
      * inferred). */
     static void CreateTank(UnkGadgetOwner_800C9CD0 *owner);
     static void CreateTurnOver(UnkGadgetOwner_800C9CD0 *owner);

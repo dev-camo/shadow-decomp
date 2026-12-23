@@ -15,7 +15,7 @@
 #include "Game/UnkGravity_80293928.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -43,7 +43,7 @@ class GravityChangeCollision : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position, rotation and parameters into the gadget (name inferred). */
@@ -84,7 +84,7 @@ extern "C" void fn_802478F4(void) {
 }
 
 void GravityChangeCollision::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new GravityChangeCollision(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new GravityChangeCollision(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void GravityChangeCollision::UpdateBody(float dt) {

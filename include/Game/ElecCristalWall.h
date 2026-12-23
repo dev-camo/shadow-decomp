@@ -41,7 +41,7 @@ class ElecCristalWall : public Gadget {
     virtual void fn_800CBC1C(float);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the wall under task layer 11. */
+    /* Creates the wall under task root 11. */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position, rotation, parameters and com id into the wall; the rotation

@@ -6,7 +6,7 @@
  * the order in which the headers bring them. Revisit if the removed function below is found. */
 #include "Game/UnkProbeHitPool.h"
 #include "Game/PathCtrl.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "Game/UnkObject_8001C5C8.h"
 #include "boost/bind.hpp"
 
@@ -25,9 +25,9 @@ UnkObject_8001C5C8::UnkObject_8001C5C8() : field_0x4(0), field_0x8(0) {}
  * its assignment in an earlier file (0x800190AC-0x80019224), but a bound function that takes its
  * parameter would also leave list1<BranchCallBackParam &>::operator[] here, whose first copy is
  * in PlayerPath.cpp (0x800ACF2C). Revisit if a build that keeps the function turns up. */
-UnkTaskManager_8001C4F8 *UnkDeadStripped_8001C4F8(boost::function1<void, PathCtrl *> *callback,
-                                                  UnkObject_8001C5C8 *object,
-                                                  void (UnkObject_8001C5C8::*method)(PathCtrl *)) {
+TaskManager *UnkDeadStripped_8001C4F8(boost::function1<void, PathCtrl *> *callback,
+                                      UnkObject_8001C5C8 *object,
+                                      void (UnkObject_8001C5C8::*method)(PathCtrl *)) {
     *callback = boost::bind(method, object, _1);
-    return UnkTaskManager_8001C4F8::Instance();
+    return TaskManager::Instance();
 }

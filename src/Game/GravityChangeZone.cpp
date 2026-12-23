@@ -17,7 +17,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -88,7 +88,7 @@ extern "C" void fn_80247F88(void) {
 }
 
 void GravityChangeZone::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new GravityChangeZone(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new GravityChangeZone(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void GravityChangeZone::UpdateBody(float dt) {

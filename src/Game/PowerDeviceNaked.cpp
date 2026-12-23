@@ -31,7 +31,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -54,7 +54,7 @@ class PowerDeviceNaked : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Reads the position, the rotation, the parameters and the tag from the owner (name
@@ -156,7 +156,7 @@ extern "C" void fn_800D49B8(void) {
 extern "C" void fn_800D49B4(void) {}
 
 void PowerDeviceNaked::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new PowerDeviceNaked(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new PowerDeviceNaked(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 PowerDeviceNaked::PowerDeviceNaked(Task *parent, UnkGadgetOwner_800C9CD0 *owner)

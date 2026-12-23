@@ -10,7 +10,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -192,7 +192,7 @@ extern "C" void fn_80304120(void) {
 extern "C" void fn_8030411C(void) {}
 
 void SuctionPillar::SuctionPillar::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SuctionPillar(parent, owner);
 }

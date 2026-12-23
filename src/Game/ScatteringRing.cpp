@@ -27,7 +27,7 @@
 #include "Game/fn_80238A78.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -87,7 +87,7 @@ void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
         param.floor = 6.0f;
         param.clump = clump;
         param.field_0x34 = arg1;
-        new ScatteringRing(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), param);
+        new ScatteringRing(TaskManager::Instance()->GetTaskRoot(11), param);
     }
 
     fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE00C, 0, 0);

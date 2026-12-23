@@ -16,7 +16,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -28,7 +28,7 @@ class GrindGadget : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
@@ -83,7 +83,7 @@ extern "C" void fn_80228348(void) {
 extern "C" void fn_80228344(void) {}
 
 void GrindGadget::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new GrindGadget(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new GrindGadget(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void GrindGadget::UpdateBody(float dt) {

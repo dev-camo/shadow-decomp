@@ -13,7 +13,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -110,7 +110,7 @@ extern "C" void fn_800EC99C(void) {
 extern "C" void fn_800EC998(void) {}
 
 void BlastBreak::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BlastBreak(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new BlastBreak(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_805249F4 = {

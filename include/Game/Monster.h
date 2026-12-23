@@ -42,7 +42,7 @@ class Monster : public Gadget {
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
     virtual bool IsFinished();
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Reads the parameters from the owner and scales them (name inferred). */

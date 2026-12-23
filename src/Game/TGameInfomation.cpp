@@ -20,7 +20,7 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkObject_80014534.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 #include <cstdio>
 #include <cstring>
@@ -87,7 +87,7 @@ TGameInfomation::~TGameInfomation() {
 
 extern "C" void fn_800C03AC(void) {
     if (g_gameInfomation == 0) {
-        g_gameInfomation = new TGameInfomation(UnkTaskManager_8001C4F8::Instance()->GetLayer(3));
+        g_gameInfomation = new TGameInfomation(TaskManager::Instance()->GetTaskRoot(3));
     }
 }
 

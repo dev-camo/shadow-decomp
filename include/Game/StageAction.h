@@ -175,14 +175,14 @@ class RestartAction : public IAction {
      * timer via fn_80336FE4(&lbl_8057D6A0.field_0x88). */
     ~RestartAction();
 
-    /* State 0: once fn_80044E10() returns STATE_COVERED, clears messages/owners/effects and
-     * enters state 1 (m_timer = 2).
+    /* State 0: once fn_80044E10() returns STATE_COVERED, clears messages/owners/effects and enters
+     * state 1 (m_timer = 2).
      * State 1: after countdown, resets stage entry via fn_80178C54(UnkManager_80079808::Instance(),
      * 0), respawns players (0..1) with useOffset = false, and enters state 2 (m_timer = 2).
-     * State 2: after countdown, spawns TStageInitalizeTask(layer 3, 2), requests action 2, resets
-     * owners/missions/switches/enemies/renderer/players, invokes stage record callback field_0x14
-     * if non-null, restores lbl_8057D6A0.field_0xC.field_0x24, field_0x10 and field_0x18 = 1.0f,
-     * and calls fn_80336FE4. */
+     * State 2: after countdown, spawns TStageInitalizeTask(task root 3, 2), requests action 2,
+     * resets owners/missions/switches/enemies/renderer/players, invokes stage record callback
+     * field_0x14 if non-null, restores lbl_8057D6A0.field_0xC.field_0x24, field_0x10 and field_0x18
+     * = 1.0f, and calls fn_80336FE4. */
     virtual void fn_8017458C(); /* 0x80205F28 */
     /* Returns true when m_state == 2. */
     virtual bool fn_8013D37C(); /* 0x80205F14 */
@@ -209,13 +209,12 @@ class ContinueAction : public IAction {
      * counter and enters state 1 (m_timer = 2).
      * State 1: after countdown, if fn_80178B5C(UnkManager_80079808::Instance(),
      * 0)->field_0x20.field_0x0 == 0 (requires entry 0 non-null) requests action 11; otherwise
-     * resets stage state (including MissionManager::Instance()->fn_8016DF7C() on USA),
-     * respawns players (0..1), and enters state 2 (m_timer = 2).
-     * State 2: after countdown, spawns TStageInitalizeTask(layer 3, 2), requests action 2, resets
-     * enemies (and calls MissionManager::Instance()->fn_8016DF7C() on Japan/PAL)/renderer,
+     * resets stage state (including MissionManager::Instance()->fn_8016DF7C() on USA), respawns
+     * players (0..1), and enters state 2 (m_timer = 2).
+     * State 2: after countdown, spawns TStageInitalizeTask(task root 3, 2), requests action 2,
+     * resets enemies (and calls MissionManager::Instance()->fn_8016DF7C() on Japan/PAL)/renderer,
      * calls stage record callback field_0x10 if non-null, and sets
-     * lbl_8057D6A0.field_0xC.field_0x24 = field_0xC.field_0x18 = 1.0f.
-     */
+     * lbl_8057D6A0.field_0xC.field_0x24 = field_0xC.field_0x18 = 1.0f. */
     virtual void fn_8017458C(); /* 0x802043AC */
     /* Returns true when m_state == 2. */
     virtual bool fn_8013D37C(); /* 0x80204398 */

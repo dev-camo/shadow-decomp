@@ -5,7 +5,7 @@
  * emits functions last-defined first). */
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "layout_check.h"
 
 class Sample : public Task {
@@ -21,7 +21,7 @@ class Sample : public Task {
      * marks the task finished (flag 0x01, inferred) when fn_800C9A64 or else fn_800C996C is true. */
     virtual void Update(float dt);
 
-    /* Creates the task under task layer 11 (name inferred). */
+    /* Creates the task under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     static const char *s_name;
@@ -38,7 +38,7 @@ extern "C" void fn_802DF6AC(void) {}
 extern "C" void fn_802DF6A8(void) {}
 
 void Sample::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Sample(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new Sample(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 Sample::Sample(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Task(parent) {

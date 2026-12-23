@@ -6,7 +6,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 
 const char *DamageBlock::s_name = "DamageBlock";
@@ -91,7 +91,7 @@ extern "C" void fn_801430A4(void) {
 extern "C" void fn_801430A0(void) {}
 
 void DamageBlock::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new DamageBlock(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new DamageBlock(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

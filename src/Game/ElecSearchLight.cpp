@@ -31,7 +31,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8012773C.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -579,7 +579,7 @@ extern "C" void fn_801534FC(void) {
 extern "C" void fn_801534F8(void) {}
 
 void ElecSearchLight::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecSearchLight(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecSearchLight(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 /* The names of the values of the "Type" parameter. */

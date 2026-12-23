@@ -18,7 +18,7 @@ class ThrowObjectImpl;
  * callbacks) that it owns. Method and member names are inferred. */
 class ThrowObject : public Task {
   public:
-    /* Creates the task under the task manager's parent for layer 11. radius is the radius of the
+    /* Creates the task under task root 11. radius is the radius of the
      * swept sphere and range the summed step length above which Update calls OnRangeOver. When
      * owner has not expired and its fn_80078B44 returns true, the attack object is created for
      * what fn_800B75DC returns for owner, otherwise for owner. */

@@ -17,7 +17,7 @@
 #include "Game/PlayerWatch.h"
 #include "Game/Task.h"
 #include "Game/UnkManager_8006F754.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 
 /* The character name (name inferred). The original has one "Rouge" (USA (GUPE8P) 0x805F6BE8) for
@@ -65,7 +65,7 @@ NpcRouge::~NpcRouge() {}
 
 /* The NPC must be owned by a shared pointer and its weak pointer at 0x260 must refer to it (Create
  * sets it), or the cast gives an empty pointer that the task constructors then read. The watch task
- * at 0x268 is created under task layer 7 and the named task at 0x26C under layer 13. The wait task
+ * at 0x268 is created under task root 7 and the named task at 0x26C under root 13. The wait task
  * and the controller are created under the watch task; the collision, executer, motion, attack,
  * effect and sound tasks under the named task. The named task must be allocated, because its name
  * is stored at once, and the controller and the executer must have registered themselves at 0x224
@@ -74,8 +74,8 @@ NpcRouge::~NpcRouge() {}
 void NpcRouge::fn_80079AB0() {
     boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(field_0x260.lock());
 
-    field_0x268 = fn_80075E30(UnkTaskManager_8001C4F8::Instance()->GetLayer(7), npc);
-    field_0x26C = new Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(13));
+    field_0x268 = fn_80075E30(TaskManager::Instance()->GetTaskRoot(7), npc);
+    field_0x26C = new Task(TaskManager::Instance()->GetTaskRoot(13));
     field_0x26C->m_name = s_name;
     fn_800B8310(field_0x268, field_0x260);
 

@@ -27,7 +27,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_80169BE4.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include "boost/bind.hpp"
@@ -414,7 +414,7 @@ extern "C" void fn_8010BBC0(void) {
 extern "C" void fn_8010BBBC(void) {}
 
 void SetItem::SetItemBoxTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new SetItemBoxTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new SetItemBoxTask(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 /* The name of the item type, or null when type is not between 0 and 10 (name inferred).
@@ -446,10 +446,10 @@ extern "C" void fn_8010B824(int type, const Vector3 *position, UnkRotation3 *rot
         box->SetTransform(position, rotation);
 
         /* The parent is looked up before the allocation (as the original does, 0x8010B8A4), so the
-         * lookup happens even when the allocation fails: UnkTaskManager_8001C4F8::Instance
+         * lookup happens even when the allocation fails: TaskManager::Instance
          * constructs and registers its static object on its first call, and written in the
          * new-expression the lookup would be skipped when the allocation returns null. */
-        Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+        Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
         new SetItem::ItemBoxTask(parent, box);
     }

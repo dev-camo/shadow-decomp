@@ -12,7 +12,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8006_resource_list.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -81,7 +81,7 @@ extern "C" void fn_80230594(void) {
 extern "C" void fn_80230590(void) {}
 
 void ElecKyuu::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecKyuu(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecKyuu(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_80546F34 = {

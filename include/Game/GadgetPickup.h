@@ -93,13 +93,12 @@ class SetPickupBaseTask : public Gadget {
   public:
     SetPickupBaseTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner,
                       const boost::shared_ptr<PickupBase> &unit);
-    /* When m_task is set, moves it (fn_8004EB80) under the parent task that
-     * UnkTaskManager_8001C4F8::GetLayer returns for layer 15 and sets its Task flag 0x01
+    /* When m_task is set, moves it (fn_8004EB80) under task root 15 and sets its Task flag 0x01
      * (0x8016867C). */
     virtual ~SetPickupBaseTask();
     /* Does nothing when m_task is null. Otherwise calls m_task's Update with dt and, when its
-     * fn_801687A4 is true, moves it under the parent task for layer 11, clears m_task, calls
-     * fn_8015A794 and sets the gadget's Task flag 0x01 (0x801685F0). */
+     * fn_801687A4 is true, moves it under task root 11, clears m_task, calls fn_8015A794 and sets
+     * the gadget's Task flag 0x01 (0x801685F0). */
     virtual void UpdateBody(float dt);
     /* Does nothing when m_task is null. Otherwise passes owner to m_task's ResetFromOwner, then
      * stores in its m_radiusSq the square of the sum of fn_800C9E18's value for owner and 50
@@ -113,8 +112,8 @@ class SetPickupBaseTask : public Gadget {
 
   private:
     /* Reconstruction safeguard: the constructor creates the task in m_task, and the destructor and
-     * UpdateBody move that task under a layer's parent task, so two copies would each move and
-     * finish the same task. */
+     * UpdateBody move that task under a task root, so two copies would each move and finish the
+     * same task. */
     SetPickupBaseTask(const SetPickupBaseTask &);
     SetPickupBaseTask &operator=(const SetPickupBaseTask &);
 };

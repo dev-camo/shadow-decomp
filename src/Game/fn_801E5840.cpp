@@ -110,7 +110,7 @@
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkManager_80178678.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include <map>
@@ -194,7 +194,7 @@ extern "C" void fn_801E59C4(void) {
     UnkObject_800BB74C::Instance();
     UnkObject_801E59B8::Instance();
     UnkTargetManager_80060058::Instance();
-    UnkTaskManager_8001C4F8::Instance();
+    TaskManager::Instance();
     UnkRegistry_8010A458::Instance();
     Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance();
     Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance();

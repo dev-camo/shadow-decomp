@@ -27,7 +27,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 
@@ -480,7 +480,7 @@ extern "C" void fn_80286F8C() {
 }
 
 void GunBigfoot::GunBigfootTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new GunBigfootTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
+    new GunBigfootTask(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 
 bool GunBigfoot::GunBigfoot::fn_801A84AC() {

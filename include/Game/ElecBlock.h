@@ -32,7 +32,7 @@ class ElecBlock : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the block under task layer 11 (name inferred). */
+    /* Creates the block under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position, rotation and parameters into the block (name inferred). */

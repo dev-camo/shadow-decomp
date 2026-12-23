@@ -9,7 +9,7 @@
 #include "Game/TornadoCharInfo.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/Player.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "layout_check.h"
@@ -23,7 +23,7 @@ class TornadoCollision : public Task {
     virtual ~TornadoCollision();
     virtual void Update(float dt);
 
-    /* Creates the task under task layer 11 (name inferred). */
+    /* Creates the task under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Offers charInfo to each tornado character info (word at 0x50, the constructor argument,
@@ -70,7 +70,7 @@ extern "C" void fn_800DF91C(void) {}
 extern "C" void fn_800DF918(void) {}
 
 void TornadoCollision::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new TornadoCollision(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new TornadoCollision(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void TornadoCollision::Update(float dt) {

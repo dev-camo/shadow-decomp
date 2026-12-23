@@ -40,7 +40,7 @@
 #include "Game/NpcManage.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -200,7 +200,7 @@ void SavePoint::UpdateBody(float dt) {
         if (m_flags.Test(1)) {
             if (CanSave()) {
                 if (fn_80330CB0() && UnkManager_80079808::Instance()->CountCheckpoints() > 0) {
-                    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+                    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
                     SavePointSelect::SavePointSelectTask *task =
                         new SavePointSelect::SavePointSelectTask(parent, m_priority);
 
@@ -364,7 +364,7 @@ extern "C" void fn_80117448(void) {
 }
 
 void SavePoint::SavePoint::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SavePoint(parent, owner);
 }

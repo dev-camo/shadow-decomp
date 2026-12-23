@@ -13,7 +13,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "layout_check.h"
 
 using Sonicteam::System::Geometry::Line;
@@ -38,7 +38,7 @@ class EscapePlaneRail : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position, rotation, parameters and switch id into the gadget (name
@@ -152,7 +152,7 @@ extern "C" void fn_802ABAF0(void) {
 extern "C" void fn_802ABAEC(void) {}
 
 void EscapePlaneRail::EscapePlaneRail::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new EscapePlaneRail(parent, owner);
 }

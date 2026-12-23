@@ -21,7 +21,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "layout_check.h"
@@ -130,7 +130,7 @@ extern "C" void fn_80236D10(void) {}
 extern "C" void fn_80236D0C(void) {}
 
 void GiantLantern::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new GiantLantern(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new GiantLantern(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void GiantLantern::UpdateBody(float dt) {

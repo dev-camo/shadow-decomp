@@ -46,7 +46,7 @@ class BlockChange : public Task {
      * always without an owner, it calls ProcessHits in the same update. */
     virtual void Update(float dt);
 
-    /* Creates the task under task layer 11 when its allocation succeeds (name inferred). */
+    /* Creates the task under task root 11 when its allocation succeeds (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position into m_position and its parameter block into m_params (see

@@ -58,7 +58,7 @@ class SetSeOneShot : public Gadget {
      * then calls the probe's UnkSlot26. */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position and rotation into the character info, its com id into m_comId

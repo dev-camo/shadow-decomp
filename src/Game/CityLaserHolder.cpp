@@ -25,7 +25,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -114,7 +114,7 @@ class CityLaserHolder : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 and its laser (name inferred). */
+    /* Creates the gadget under task root 11 and its laser (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Reads the parameters from the owner (name inferred). */
@@ -393,8 +393,7 @@ extern "C" void fn_800E0984(void) {
 extern "C" void fn_800E0980(void) {}
 
 void CityLaserHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    CityLaserHolder *holder =
-        new CityLaserHolder(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    CityLaserHolder *holder = new CityLaserHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
 
     holder->CreateLaser(owner);
 }

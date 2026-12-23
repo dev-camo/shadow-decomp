@@ -23,7 +23,7 @@ namespace SavePoint {
  * goes to state 2. In state 2 a command with id 0xD sent to its character info sets flag 0. At the
  * end of every update a set flag 0 is cleared and flag 1 set, so the update after that, in state
  * 2, acts on flag 1: it clears flag 1 when CanSave is false; when CanSave is true, fn_80330CB0 is
- * true and a checkpoint has been saved, it creates a SavePointSelectTask in layer 11 (the
+ * true and a checkpoint has been saved, it creates a SavePointSelectTask under task root 11 (the
  * callbacks are assigned without checking the allocation), binds OnSelect and OnCancel to it, goes
  * to state 3, passes true to fn_80203970 for the record at 0xA8 of lbl_8057D6A0, clears flag 1
  * and disables the pause menu; in any other case flag 1 stays set for the next update. Both
@@ -38,7 +38,7 @@ class SavePoint : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11; nothing is constructed when the allocation fails
+    /* Creates the gadget under task root 11; nothing is constructed when the allocation fails
      * (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 

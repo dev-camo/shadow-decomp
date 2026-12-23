@@ -10,7 +10,7 @@ class CsdOneShot;
 extern "C" {
 /* Resolves file via TCsdSystem::Instance()->fn_800423B8(file, 0) and checks
  * UnkFileManager_800371D8::Instance()->m_exists(path); if present, allocates and constructs a
- * 0x138-byte CsdOneShot under task group 3 (UnkTaskManager_8001C4F8::Instance()->GetLayer(3)) and
+ * 0x138-byte CsdOneShot under task group 3 (TaskManager::Instance()->GetTaskRoot(3)) and
  * returns it (null on allocation failure or when the file check fails). Requires file, scene, and
  * motion to be non-null NUL-terminated strings shorter than 0x20 bytes each, and requires the
  * file/CSD/render/task managers to be live.
