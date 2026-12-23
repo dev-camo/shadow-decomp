@@ -64,8 +64,7 @@ void UnkObject_8035A408::fn_8035A2D0(int id, int state) {
 }
 
 bool UnkObject_8035A408::Update() {
-    TMemoryCardCtrl *card = static_cast<TMemoryCardCtrl *>(
-        Singleton<UnkObject_802E4908, CreateStatic<UnkObject_802E4908> >::Instance()->m_task);
+    TMemoryCardCtrl *card = static_cast<TMemoryCardCtrl *>(UnkObject_802E4908::Instance()->m_task);
     if (card == 0) {
         return false;
     }

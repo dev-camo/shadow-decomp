@@ -34,11 +34,21 @@ class Npc : public PlayerBase {
     virtual ~Npc();
     /* The overrides of CharInfo's flags in each NPC's vtable (USA (GUPE8P) 0x800735D0-0x800735F0):
      * the first three return true, the last two false. */
-    virtual bool fn_80078B2C();
-    virtual bool fn_80078B34();
-    virtual bool fn_80078B3C();
-    virtual bool fn_80078B44();
-    virtual bool fn_80078B4C();
+    virtual bool fn_80078B2C() {
+        return true;
+    }
+    virtual bool fn_80078B34() {
+        return true;
+    }
+    virtual bool fn_80078B3C() {
+        return true;
+    }
+    virtual bool fn_80078B44() {
+        return false;
+    }
+    virtual bool fn_80078B4C() {
+        return false;
+    }
     /* Npc's implementations of PlayerBase's pure virtual functions (named after their USA
      * addresses; defined in Game/Npc.cpp). */
     virtual void fn_80073AA8();
