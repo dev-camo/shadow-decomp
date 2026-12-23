@@ -565,8 +565,7 @@ config.libs = [
         "mw_version": config.linker_version,
         "cflags": cflags_game,
         "objects": [
-            # NonMatching: fn_8044D344, fn_8044DA3C, fn_8044DE74 and fn_8044E408 differ.
-            Object(NonMatching, "rw/fn_8044CDC4.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_8044CDC4.c", cflags=cflags_game),
             Object(NonMatching, "rw/fn_8044E6BC.c", cflags=cflags_game),
             Object(NonMatching, "rw/fn_8045CA38.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80465CDC.c", cflags=cflags_game),

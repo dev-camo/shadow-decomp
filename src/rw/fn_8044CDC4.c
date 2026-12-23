@@ -1,8 +1,8 @@
 /* RenderWare skinning plugin (plugin ID 0x116), GameCube: the skin pipeline's instance, reinstance
  * and render callbacks. Skinned positions and normals are instanced into vertex buffers that are
  * double buffered against the GPU, the bone matrices are updated from the hierarchy, and the skin
- * is computed by the hand-written skinning kernels at 0x80450D6C. The original file name is
- * unknown. */
+ * is computed by the hand-written skinning kernels at USA (GUPE8P) 0x80450D6C. A debug build of
+ * another GameCube game with this version of the library has these functions in skingcn.c. */
 #include "rw/rpskin.h"
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
@@ -155,69 +155,62 @@ RwBool fn_8044CF68(RpSkin *skin, RpAtomic *atomic, RpGameCubeInstanceData *vbHea
 /* Updates the skin's bone matrices from the hierarchy: the bone's frame or the hierarchy's matrix,
  * after the skin-to-bone matrix, and for skins drawn with the atomic's frame, before the inverse of
  * that frame */
-void fn_8044D344(RwMatrix *matrices, RpSkin *skin, RwMatrix *ltm, RpHAnimHierarchy *hierarchy) {
-    RwMatrix *toSkin;
-    RwUInt32 i;
-
+void fn_8044D344(RwMatrix *matDst, const RpSkin *skin, const RwMatrix *ltm,
+                 RpHAnimHierarchy *hierarchy) {
     if (hierarchy == NULL) {
         return;
     }
 
     if (hierarchy->flags & rpHANIMHIERARCHYNOMATRICES) {
-        RwMatrix inverseLtm;
-        RwMatrix *skinToBone;
-        RwUInt8 *boneIds;
-        RwUInt32 numBoneIds;
+        RwUInt32 i;
+        RwMatrix *lastMatrix;
+        RwMatrix inverseLTM;
 
         if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
-            inverseLtm.flags = 0;
-            fn_8047F0B0(&inverseLtm, ltm);
-            toSkin = &inverseLtm;
+            inverseLTM.flags = 0;
+            fn_8047F0B0(&inverseLTM, ltm);
+            lastMatrix = &inverseLTM;
         } else {
-            toSkin = &lbl_805E31CC;
+            lastMatrix = &lbl_805E31CC;
         }
 
-        boneIds = skin->boneIds;
-        skinToBone = skin->skinToBoneMatrices;
-        numBoneIds = skin->numBoneIds;
-        for (i = 0; i < numBoneIds; i++) {
-            RwMatrix boneMatrix;
+        for (i = 0; i < skin->numBoneIds; i++) {
+            RwMatrix tmpMatrix;
+            RwMatrix *hierLTM;
 
-            boneMatrix.flags = 0;
-            fn_8047EBB8(&boneMatrix, &skinToBone[boneIds[i]],
-                        RwFrameGetLTM(hierarchy->pNodeInfo[boneIds[i]].pFrame));
-            fn_8047EBB8(&matrices[boneIds[i]], &boneMatrix, toSkin);
+            tmpMatrix.flags = 0;
+            hierLTM = RwFrameGetLTM(hierarchy->pNodeInfo[skin->boneIds[i]].pFrame);
+            fn_8047EBB8(&tmpMatrix, &skin->skinToBoneMatrices[skin->boneIds[i]], hierLTM);
+            fn_8047EBB8(&matDst[skin->boneIds[i]], &tmpMatrix, lastMatrix);
         }
     } else if (hierarchy->flags & rpHANIMHIERARCHYLOCALSPACEMATRICES) {
         if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
-            RwMatrix *skinToBone = skin->skinToBoneMatrices;
-            RwUInt8 *boneIds = skin->boneIds;
-            RwUInt32 numBoneIds = skin->numBoneIds;
+            RwUInt32 i;
 
-            for (i = 0; i < numBoneIds; i++) {
-                RwUInt32 bone = boneIds[i];
-
-                fn_8047EBB8(&matrices[bone], &skinToBone[bone], &hierarchy->pMatrixArray[bone]);
+            for (i = 0; i < skin->numBoneIds; i++) {
+                fn_8047EBB8(&matDst[skin->boneIds[i]], &skin->skinToBoneMatrices[skin->boneIds[i]],
+                            &hierarchy->pMatrixArray[skin->boneIds[i]]);
             }
         } else {
-            RwMatrix frame;
+            RwMatrix transMatrix;
 
-            frame.flags = 0;
-            fn_8047EBB8(&frame, ltm, &lbl_805E31CC);
-            fn_80450D6C(matrices, skin->skinToBoneMatrices, hierarchy->pMatrixArray, &frame,
+            transMatrix.flags = 0;
+            fn_8047EBB8(&transMatrix, ltm, &lbl_805E31CC);
+            fn_80450D6C(matDst, skin->skinToBoneMatrices, hierarchy->pMatrixArray, &transMatrix,
                         skin->boneIds, skin->numBoneIds);
         }
     } else {
-        RwMatrix inverseLtm;
+        RwMatrix *lastMatrix;
+        RwMatrix inverseLTM;
 
         if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
-            inverseLtm.flags = 0;
-            fn_8047F0B0(&inverseLtm, ltm);
-            toSkin = &inverseLtm;
+            inverseLTM.flags = 0;
+            fn_8047F0B0(&inverseLTM, ltm);
+            lastMatrix = &inverseLTM;
         } else {
-            toSkin = &lbl_805E31CC;
+            lastMatrix = &lbl_805E31CC;
         }
-        fn_80450D6C(matrices, skin->skinToBoneMatrices, hierarchy->pMatrixArray, toSkin,
+        fn_80450D6C(matDst, skin->skinToBoneMatrices, hierarchy->pMatrixArray, lastMatrix,
                     skin->boneIds, skin->numBoneIds);
     }
 }
@@ -421,74 +414,73 @@ void *fn_8044D924(void *object, RpGameCubeRenderMesh *pipeData) {
 
 /* Reinstances a skinned geometry: updates the bone matrices and skins the vertices into a fresh
  * vertex buffer */
-void *fn_8044DA3C(void *object, RpGameCubeRenderMesh *renderMesh) {
-    RpGameCubeInstanceData *instance;
+void *fn_8044DA3C(void *object, RpGameCubeRenderMesh *pipeData) {
+    RpGameCubeInstanceData *vbHeader;
     RpAtomic *atomic = object;
     RpGeometry *geometry = atomic->geometry;
     RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
 
     if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
-        void *owner = renderMesh->repEntry->owner;
-        void **bindPositions;
-        void **bindNormals;
+        void **positions;
+        void **normals;
 
-        instance = (RpGameCubeInstanceData *)(renderMesh->repEntry + 1);
-        if (((RwObject *)owner)->type == rpATOMIC) {
-            SkinAtomicData *atomicData = RPSKINATOMICGETDATA(owner);
+        vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
+        if (((RwObject *)pipeData->repEntry->owner)->type == rpATOMIC) {
+            SkinAtomicData *atomicData = RPSKINATOMICGETDATA(pipeData->repEntry->owner);
 
-            bindPositions = &atomicData->positions;
-            bindNormals = &atomicData->normals;
+            positions = &atomicData->positions;
+            normals = &atomicData->normals;
         } else {
-            bindPositions = &skin->positions;
-            bindNormals = &skin->normals;
+            positions = &skin->positions;
+            normals = &skin->normals;
         }
 
-        if (*bindPositions == NULL) {
+        if (*positions == NULL) {
             if (!(geometry->flags & rpGEOMETRYNATIVE)) {
-                fn_80463840(atomic, renderMesh);
+                fn_80463840(atomic, pipeData);
             }
-            *bindPositions = instance->vertexDescriptors[0].data;
-            instance->vertexDescriptors[0].data = NULL;
+            *positions = vbHeader->vertexDescriptors[0].data;
+            vbHeader->vertexDescriptors[0].data = NULL;
             if (geometry->flags & rpGEOMETRYNORMALS) {
-                *bindNormals = instance->vertexDescriptors[1].data;
-                instance->vertexDescriptors[1].data = NULL;
+                *normals = vbHeader->vertexDescriptors[1].data;
+                vbHeader->vertexDescriptors[1].data = NULL;
             }
         } else if (!(geometry->flags & rpGEOMETRYNATIVE)) {
             /* refresh the bind pose from the geometry */
-            void *positions = instance->vertexDescriptors[0].data;
+            void *tmpPositions = vbHeader->vertexDescriptors[0].data;
 
-            instance->vertexDescriptors[0].data = *bindPositions;
+            vbHeader->vertexDescriptors[0].data = *positions;
             if (geometry->flags & rpGEOMETRYNORMALS) {
-                void *normals = instance->vertexDescriptors[1].data;
+                void *tmpNormals = vbHeader->vertexDescriptors[1].data;
 
-                instance->vertexDescriptors[1].data = *bindNormals;
-                fn_80463840(atomic, renderMesh);
-                instance->vertexDescriptors[1].data = normals;
+                vbHeader->vertexDescriptors[1].data = *normals;
+                fn_80463840(atomic, pipeData);
+                vbHeader->vertexDescriptors[1].data = tmpNormals;
             } else {
-                fn_80463840(atomic, renderMesh);
+                fn_80463840(atomic, pipeData);
             }
-            instance->vertexDescriptors[0].data = positions;
+            vbHeader->vertexDescriptors[0].data = tmpPositions;
         }
 
-        if (!fn_8044CF68(skin, atomic, instance, renderMesh)) {
+        if (!fn_8044CF68(skin, atomic, vbHeader, pipeData)) {
             return NULL;
         }
         fn_8044D344(lbl_8056D708.matrixCache, skin, RwFrameGetLTM(atomic->object.parent),
                     RPSKINATOMICGETDATA(atomic)->hierarchy);
         if (geometry->flags & rpGEOMETRYNORMALS) {
-            fn_8044D6E8(skin, lbl_8056D708.matrixCache, *bindPositions, *bindNormals,
-                        instance->vertexDescriptors[0].data, instance->vertexDescriptors[1].data,
+            fn_8044D6E8(skin, lbl_8056D708.matrixCache, *positions, *normals,
+                        vbHeader->vertexDescriptors[0].data, vbHeader->vertexDescriptors[1].data,
                         GAMECUBEVERTEXFORMAT(geometry), geometry->numVertices);
         } else {
-            fn_8044D554(skin, lbl_8056D708.matrixCache, *bindPositions,
-                        instance->vertexDescriptors[0].data, GAMECUBEVERTEXFORMAT(geometry),
+            fn_8044D554(skin, lbl_8056D708.matrixCache, *positions,
+                        vbHeader->vertexDescriptors[0].data, GAMECUBEVERTEXFORMAT(geometry),
                         geometry->numVertices);
         }
     } else {
         fn_8044D344(lbl_8056D708.matrixCache, skin, RwFrameGetLTM(atomic->object.parent),
                     RPSKINATOMICGETDATA(atomic)->hierarchy);
     }
-    return atomic;
+    return object;
 }
 
 /* Loads a bone matrix into a GX position (and normal) matrix slot: RenderWare matrices are column
@@ -538,85 +530,85 @@ void fn_8044DD1C(RpSkin *skin, RwUInt32 mesh, RwBool normals) {
 
 /* Renders a skinned atomic: rigid skins load their bone matrices up front, or per mesh when split;
  * each mesh sets its texture and material color and calls its display list */
-RpAtomic *fn_8044DE74(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
-    RpGameCubeInstanceData *instance = (RpGameCubeInstanceData *)(renderMesh->repEntry + 1);
+RpAtomic *fn_8044DE74(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData) {
     RwUInt32 numMeshes;
-    RpGameCubeDisplayList *displayList;
-    RpMesh *mesh;
-    RpGameCubeMaterialColorCallBack setMaterialColor;
-    RwMatrix *ltm;
+    RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
+    RpGameCubeDisplayList *dList;
     RpSkin *skin;
+    RpMesh *mesh;
+    RwMatrix *ltm;
+    RpGameCubeVertexFormat *fmt;
+    RpGameCubeMaterialColorCallBack matFunc;
     RwUInt32 i;
-    RwUInt32 index;
 
-    displayList = RPGAMECUBEINSTANCEDISPLAYLISTS(instance);
-    instance->syncToken = lbl_805EDF40;
+    dList = RPGAMECUBEINSTANCEDISPLAYLISTS(vbHeader);
+    vbHeader->syncToken = lbl_805EDF40;
     ltm = RwFrameGetLTM(atomic->object.parent);
-    fn_80462C30(GAMECUBEVERTEXFORMAT(atomic->geometry), renderMesh);
+    fn_80462C30(GAMECUBEVERTEXFORMAT(atomic->geometry), pipeData);
 
     skin = fn_8044CCAC(atomic->geometry);
     if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
-        fn_804950AC(ltm, (renderMesh->geometryFlags >> 4) & 1);
+        fn_804950AC(ltm, (pipeData->geometryFlags & rpGEOMETRYNORMALS) ? TRUE : FALSE);
     } else {
         GXSetVtxDesc(GX_VA_PNMTXIDX, GX_DIRECT);
     }
-    if (GAMECUBEVERTEXFORMAT(atomic->geometry) == NULL) {
-        fn_80462E1C();
+    /* the format is looked up here, but not used */
+    fmt = GAMECUBEVERTEXFORMAT(atomic->geometry);
+    if (fmt == NULL) {
+        fmt = fn_80462E1C();
     }
 
-    setMaterialColor =
-        fn_804655D4(renderMesh->geometryFlags, renderMesh->lightMask, renderMesh->hasAmbient,
-                    instance->flags & rpGAMECUBEINSTANCEPRELITALPHA);
-    numMeshes = renderMesh->meshHeader->numMeshes;
-    mesh = (RpMesh *)(renderMesh->meshHeader + 1);
+    matFunc = fn_804655D4(pipeData->geometryFlags, pipeData->lightMask, pipeData->hasAmbient,
+                          vbHeader->flags & rpGAMECUBEINSTANCEPRELITALPHA);
+    numMeshes = pipeData->meshHeader->numMeshes;
+    mesh = (RpMesh *)(pipeData->meshHeader + 1);
 
     /* rigid skins load all their bone matrices up front */
     if (skin->maxNumWeightsForVertex == 1 && skin->skinSplitData.numMeshes == 0) {
-        for (i = 0, index = 0; i < skin->numBoneIds; index += 3, i++) {
-            fn_8044DC4C(&lbl_8056D708.matrixCache[skin->boneIds[i]], index,
-                        (renderMesh->geometryFlags >> 4) & 1);
+        for (i = 0; i < skin->numBoneIds; i++) {
+            fn_8044DC4C(&lbl_8056D708.matrixCache[skin->boneIds[i]], i * 3,
+                        (pipeData->geometryFlags & rpGEOMETRYNORMALS) ? TRUE : FALSE);
         }
     }
 
-    if (renderMesh->geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
+    if (pipeData->geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         while (numMeshes-- != 0) {
             RwTexture *texture = mesh->material->texture;
 
             fn_80499C38(texture, 0);
             if (texture != NULL && texture->raster != NULL) {
-                fn_80497778(
-                    (RWPLUGINOFFSET(RwGameCubeRasterExt, texture->raster->parent, lbl_805F1658)
-                         ->flags &
-                     1) ^
-                    1);
+                RwGameCubeRasterExt *rasExt =
+                    RWPLUGINOFFSET(RwGameCubeRasterExt, texture->raster->parent, lbl_805F1658);
+
+                fn_80497778((rasExt->flags & 1) ^ 1);
             } else {
                 fn_80497778(TRUE);
             }
-            if (setMaterialColor != NULL) {
-                setMaterialColor(&renderMesh->ambientColor, &mesh->material->color,
-                                 mesh->material->surfaceProps.ambient);
+            if (matFunc != NULL) {
+                matFunc(&pipeData->ambientColor, &mesh->material->color,
+                        mesh->material->surfaceProps.ambient);
             }
             if (skin->maxNumWeightsForVertex == 1 && skin->skinSplitData.numMeshes != 0) {
-                fn_8044DD1C(skin, renderMesh->meshHeader->numMeshes - (numMeshes + 1),
-                            (renderMesh->geometryFlags >> 4) & 1);
+                fn_8044DD1C(skin, pipeData->meshHeader->numMeshes - (numMeshes + 1),
+                            (pipeData->geometryFlags & rpGEOMETRYNORMALS) ? TRUE : FALSE);
             }
-            GXCallDisplayList(displayList->data, displayList->size);
-            displayList++;
+            GXCallDisplayList(dList->data, dList->size);
+            dList++;
             mesh++;
         }
     } else {
         fn_80497778(TRUE);
         while (numMeshes-- != 0) {
-            if (setMaterialColor != NULL) {
-                setMaterialColor(&renderMesh->ambientColor, &mesh->material->color,
-                                 mesh->material->surfaceProps.ambient);
+            if (matFunc != NULL) {
+                matFunc(&pipeData->ambientColor, &mesh->material->color,
+                        mesh->material->surfaceProps.ambient);
             }
             if (skin->maxNumWeightsForVertex == 1 && skin->skinSplitData.numMeshes != 0) {
-                fn_8044DD1C(skin, renderMesh->meshHeader->numMeshes - (numMeshes + 1),
-                            (renderMesh->geometryFlags >> 4) & 1);
+                fn_8044DD1C(skin, pipeData->meshHeader->numMeshes - (numMeshes + 1),
+                            (pipeData->geometryFlags & rpGEOMETRYNORMALS) ? TRUE : FALSE);
             }
-            GXCallDisplayList(displayList->data, displayList->size);
-            displayList++;
+            GXCallDisplayList(dList->data, dList->size);
+            dList++;
             mesh++;
         }
     }
@@ -633,8 +625,6 @@ RpAtomic *fn_8044DE74(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
  * (1.0 is 128) that add up to at least 128, with the bone indices as bytes in the same order */
 RpSkin *fn_8044E408(RpSkin *skin, RwUInt32 numVertices) {
     RwUInt32 i;
-    RwUInt32 j;
-    RwUInt32 k;
 
     skin->positions = NULL;
     skin->normals = NULL;
@@ -642,59 +632,56 @@ RpSkin *fn_8044E408(RpSkin *skin, RwUInt32 numVertices) {
     skin->indices = NULL;
 
     for (i = 0; i < numVertices; i++) {
-        for (j = 0; j < 3; j++) {
-            RwUInt32 jShift = j * 8;
-            /* The masks shift a plain int constant (with an unsigned constant this compiler emits
-             * one instruction fewer than the original). For kShift 24 the shift reaches the sign
-             * bit; this compiler computes the intended 32-bit mask. */
-            RwUInt32 jMask = ~(0xFF << jShift);
+        RwUInt32 j;
+        RwUInt32 k;
 
+        for (j = 0; j < 3; j++) {
             /* compare the j-th weight with each later one */
             for (k = 1; k < 4 - j; k++) {
-                if ((SKINVERTEXWEIGHTS(skin, i) + j)[k] > SKINVERTEXWEIGHTS(skin, i)[j]) {
-                    RwReal weight = SKINVERTEXWEIGHTS(skin, i)[j];
-                    RwUInt32 kShift = (j + k) * 8;
-                    RwUInt32 kMask = ~(0xFF << kShift);
-                    RwUInt32 indices;
-                    RwUInt32 jIndex;
-                    RwUInt32 kIndex;
+                if (*(SKINVERTEXWEIGHTS(skin, i) + j + k) > SKINVERTEXWEIGHTS(skin, i)[j]) {
+                    RwReal tmp = SKINVERTEXWEIGHTS(skin, i)[j];
+                    RwUInt32 index1;
+                    RwUInt32 index2;
 
-                    SKINVERTEXWEIGHTS(skin, i)[j] = (SKINVERTEXWEIGHTS(skin, i) + j)[k];
-                    (SKINVERTEXWEIGHTS(skin, i) + j)[k] = weight;
+                    SKINVERTEXWEIGHTS(skin, i)[j] = *(SKINVERTEXWEIGHTS(skin, i) + j + k);
+                    *(SKINVERTEXWEIGHTS(skin, i) + j + k) = tmp;
 
-                    indices = skin->vertexBoneIndices[i];
-                    skin->vertexBoneIndices[i] = indices & jMask;
-                    kIndex = (indices >> kShift) & 0xFF;
-                    jIndex = (indices >> jShift) & 0xFF;
-                    skin->vertexBoneIndices[i] |= kIndex << jShift;
-                    skin->vertexBoneIndices[i] &= kMask;
-                    skin->vertexBoneIndices[i] |= jIndex << kShift;
+                    /* The masks shift a plain int constant. For a shift of 24 the byte reaches the
+                     * sign bit; this compiler computes the intended 32-bit mask. */
+                    index1 = (skin->vertexBoneIndices[i] >> (j * 8)) & 0xFF;
+                    index2 = (skin->vertexBoneIndices[i] >> ((j + k) * 8)) & 0xFF;
+                    skin->vertexBoneIndices[i] &= ~(0xFF << (j * 8));
+                    skin->vertexBoneIndices[i] |= index2 << (j * 8);
+                    skin->vertexBoneIndices[i] &= ~(0xFF << ((j + k) * 8));
+                    skin->vertexBoneIndices[i] |= index1 << ((j + k) * 8);
                 }
             }
         }
     }
 
     if (skin->maxNumWeightsForVertex > 1) {
+        RwUInt32 size;
         RwUInt8 *weight;
-        RwUInt8 *index;
+        RwUInt8 *indices;
 
-        skin->weights = RwMalloc(numVertices * (skin->maxNumWeightsForVertex * 2) + 3,
-                                 rwMEMHINTDUR_EVENT | rpID_SKINPLUGIN);
+        size = numVertices * (skin->maxNumWeightsForVertex * 2) + 3;
+        skin->weights = RwMalloc(size, rwMEMHINTDUR_EVENT | rpID_SKINPLUGIN);
         weight = skin->weights;
         for (i = 0; i < numVertices; i++) {
-            RwUInt32 total = 0;
+            RwUInt32 j;
+            RwUInt8 sum = 0;
 
             for (j = 0; j < skin->maxNumWeightsForVertex; j++) {
                 *weight = 128.0f * SKINVERTEXWEIGHTS(skin, i)[j];
-                total += *weight++;
+                sum += *weight++;
             }
             /* make up the rounding on the heaviest weights */
-            if ((RwUInt8)total < 128) {
+            if (sum < 128) {
                 for (j = 0; j < skin->maxNumWeightsForVertex; j++) {
                     /* the vertex's j-th weight */
                     (*(weight - (skin->maxNumWeightsForVertex - j)))++;
-                    total++;
-                    if ((RwUInt8)total == 128) {
+                    sum++;
+                    if (sum == 128) {
                         break;
                     }
                 }
@@ -703,10 +690,12 @@ RpSkin *fn_8044E408(RpSkin *skin, RwUInt32 numVertices) {
 
         skin->indices = skin->weights + skin->maxNumWeightsForVertex * numVertices;
         skin->indices = (RwUInt8 *)(((RwUInt32)skin->indices + 3) & ~3);
-        index = skin->indices;
+        indices = skin->indices;
         for (i = 0; i < numVertices; i++) {
+            RwUInt32 j;
+
             for (j = 0; j < skin->maxNumWeightsForVertex; j++) {
-                *index++ = skin->vertexBoneIndices[i] >> (j * 8);
+                *indices++ = skin->vertexBoneIndices[i] >> (j * 8);
             }
         }
     }
