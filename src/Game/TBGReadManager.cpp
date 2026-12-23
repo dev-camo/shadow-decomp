@@ -156,8 +156,8 @@ void TBGReadManager::Update(float dt) {
             request->field_0x8 = (request->field_0x8 + 31) & ~31;
             request->data = fn_80049B90(request->field_0x8, 2);
         }
-        fn_803591B8();
-        fn_803591B4(new TBGRead(request, file));
+        TBGRead::fn_803591B8();
+        (new TBGRead(request, file))->Resume();
     }
 
     Dequeue(queue);

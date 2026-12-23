@@ -549,10 +549,10 @@ extern "C" u32 fn_8004C748(const UnkFile_8004CFB0 *archive, int index, void *buf
     if (entry != NULL) {
         if (entry->field_0x34 & 1) {
             if (callback != NULL) {
-                fn_803591B8();
+                TExpandBG::fn_803591B8();
                 TExpandBG *bg = new TExpandBG(EntryData(archive, entry), static_cast<u8 *>(buffer),
                                               callback, user);
-                fn_803591B4(bg);
+                bg->Resume();
             } else {
                 result = fn_80043FB8(EntryData(archive, entry), buffer);
             }

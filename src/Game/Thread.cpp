@@ -74,5 +74,9 @@ static void *ThreadMain(void *arg) {
     return 0;
 }
 
+void Thread::fn_803591B8() {}
+
+void Thread::Resume() {}
+
 } // namespace System
 } // namespace SonicteamUSA
