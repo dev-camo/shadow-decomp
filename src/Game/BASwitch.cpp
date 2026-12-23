@@ -50,7 +50,7 @@ BASwitch::BASwitch(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     m_object2 = fn_802B4254(MISSION_DARK, 0);
     fn_802B4510(m_object2.get(), 1);
-    m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x80);
+    m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
 
     if (fn_80301E1C(m_comId)) {
         fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);

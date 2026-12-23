@@ -60,7 +60,7 @@ Fire::Fire(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_scale(1.0
         }
     }
 
-    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x80);
+    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
     m_target->SetRange(s_targetRange);
     UpdatePositions();
 }

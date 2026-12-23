@@ -16,6 +16,14 @@ class UnkTargetManager_80060058;
  * m_direction, m_range, m_facingLimit, the character pointer and the flag word. */
 class Target {
   public:
+    /* Bits of m_flags. A vacuum weapon finds its targets by this one (USA (GUPE8P) 0x80239604), and
+     * the North American Xbox release prints there "Status::Vacuum must not be set on a Target
+     * without CharInfo", in Japanese (0x26D760 and 0x273310). That Status belongs to Target is
+     * inferred. */
+    struct Status {
+        enum { Vacuum = 0x80 };
+    };
+
     Target(int flags);
     Target(const boost::weak_ptr<CharInfo> &info, int flags);
     /* The vtable slots in their original order: 0x801E73EC, then the destructor 0x801E7434.
