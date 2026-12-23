@@ -4,7 +4,6 @@
 #include "Game/EffectManager.h"
 #include "Game/EffectLaunchInfo.h"
 #include "Game/UnkEffectFileData.h"
-#include <cstdint>
 #include <cstring>
 
 namespace Effect {
@@ -97,18 +96,6 @@ EffectManager::EffectManager() : field_0x24(0), field_0x25(0), field_0x28(0) {}
 
 EffectManager::~EffectManager() {}
 
-namespace {
-
-/* An effect file stores its pointers as offsets from the start of the file, base; 0 stays 0. */
-template <class T> inline void RelocateEffectPointer(T *&pointer, void *base) {
-    if (pointer != 0) {
-        pointer = reinterpret_cast<T *>(reinterpret_cast<std::uintptr_t>(pointer) +
-                                        reinterpret_cast<std::uintptr_t>(base));
-    }
-}
-
-} // namespace
-
 bool EffectManager::fn_80425860(void *data) {
     if (data == 0) {
         return false;
@@ -125,73 +112,147 @@ bool EffectManager::fn_80425860(void *data) {
     if (file->field_0x6 != 0) {
         return true;
     }
-    RelocateEffectPointer(file->first, data);
+    std::uintptr_t base = reinterpret_cast<std::uintptr_t>(data);
+    if (file->first != 0) {
+        file->first = reinterpret_cast<UnkEffectElementData *>(
+            reinterpret_cast<std::uintptr_t>(file->first) + base);
+    }
     for (UnkEffectElementData *record = file->first; record != 0; record = record->next) {
         switch (record->field_0x20) {
-        case 2: {
-            UnkEffectElementData2 *particle = static_cast<UnkEffectElementData2 *>(record);
-            RelocateEffectPointer(particle->particle.command, data);
-            RelocateEffectPointer(particle->field_0x58, data);
-            RelocateEffectPointer(particle->emitter.shape, data);
-            RelocateEffectPointer(particle->emitter.command, data);
+        case 2:
+            RelocateParticle(static_cast<UnkEffectElementData2 *>(record), base);
+            break;
+        case 3:
+            RelocateArranger(static_cast<UnkEffectElementData3 *>(record), base);
+            break;
+        case 4:
+            RelocateObject(static_cast<UnkEffectElementData4 *>(record), base);
+            break;
+        case 5:
+            RelocateParticle3D(static_cast<UnkEffectElementData5 *>(record), base);
+            break;
+        case 6:
+            RelocateRay(static_cast<UnkEffectElementData6 *>(record), base);
+            break;
+        case 7:
+            RelocateLocus(static_cast<UnkEffectElementData7 *>(record), base);
+            break;
+        case 8:
+            RelocateGlobalParam(static_cast<UnkEffectElementData8 *>(record), base);
+            break;
+        case 9:
+            RelocateLensFlare(static_cast<UnkEffectElementData9 *>(record), base);
+            break;
+        case 10:
+            RelocateShimmer(static_cast<UnkEffectElementData10 *>(record), base);
             break;
         }
-        case 3: {
-            UnkEffectElementData3 *arranger = static_cast<UnkEffectElementData3 *>(record);
-            RelocateEffectPointer(arranger->field_0x38, data);
-            break;
+        if (record->next != 0) {
+            record->next = reinterpret_cast<UnkEffectElementData *>(
+                reinterpret_cast<std::uintptr_t>(record->next) + base);
         }
-        case 4: {
-            UnkEffectElementData4 *object = static_cast<UnkEffectElementData4 *>(record);
-            RelocateEffectPointer(object->field_0x3C, data);
-            RelocateEffectPointer(object->field_0x40, data);
-            break;
-        }
-        case 5: {
-            UnkEffectElementData5 *particle3D = static_cast<UnkEffectElementData5 *>(record);
-            RelocateEffectPointer(particle3D->particle.command, data);
-            RelocateEffectPointer(particle3D->field_0x58, data);
-            RelocateEffectPointer(particle3D->field_0x5C, data);
-            RelocateEffectPointer(particle3D->emitter.shape, data);
-            RelocateEffectPointer(particle3D->emitter.command, data);
-            break;
-        }
-        case 6: {
-            UnkEffectElementData6 *ray = static_cast<UnkEffectElementData6 *>(record);
-            RelocateEffectPointer(ray->field_0x54, data);
-            RelocateEffectPointer(ray->emitter.shape, data);
-            RelocateEffectPointer(ray->emitter.command, data);
-            break;
-        }
-        case 7: {
-            UnkEffectElementData7 *locus = static_cast<UnkEffectElementData7 *>(record);
-            RelocateEffectPointer(locus->field_0x50, data);
-            RelocateEffectPointer(locus->field_0x54, data);
-            break;
-        }
-        case 8: {
-            UnkEffectElementData8 *globalParam = static_cast<UnkEffectElementData8 *>(record);
-            RelocateEffectPointer(globalParam->field_0x34, data);
-            break;
-        }
-        case 9: {
-            UnkEffectElementData9 *lensFlare = static_cast<UnkEffectElementData9 *>(record);
-            RelocateEffectPointer(lensFlare->field_0x44, data);
-            RelocateEffectPointer(lensFlare->field_0x48, data);
-            RelocateEffectPointer(lensFlare->field_0x4C, data);
-            break;
-        }
-        case 10: {
-            UnkEffectElementData10 *shimmer = static_cast<UnkEffectElementData10 *>(record);
-            RelocateEffectPointer(shimmer->field_0x38, data);
-            RelocateEffectPointer(shimmer->field_0x3C, data);
-            break;
-        }
-        }
-        RelocateEffectPointer(record->next, data);
     }
     file->field_0x6 = 1;
     return true;
+}
+
+/* The functions below add to each pointer in place, while fn_80425860 assigns first and next. This
+ * is inferred from the PS2 release (SLUS-21261): it stores through the address of the pointer here
+ * (0x005D3F28, 0x005D3F30), but directly for those two (0x005D3EE0, 0x005D4158). */
+void EffectManager::RelocateParticle(UnkEffectElementData2 *data, std::uintptr_t base) {
+    if (data->particle.command != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->particle.command) += base;
+    }
+    if (data->field_0x58 != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->field_0x58) += base;
+    }
+    if (data->emitter.shape != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->emitter.shape) += base;
+    }
+    if (data->emitter.command != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->emitter.command) += base;
+    }
+}
+
+void EffectManager::RelocateArranger(UnkEffectElementData3 *data, std::uintptr_t base) {
+    if (data->field_0x38 != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->field_0x38) += base;
+    }
+}
+
+void EffectManager::RelocateObject(UnkEffectElementData4 *data, std::uintptr_t base) {
+    if (data->field_0x3C != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->field_0x3C) += base;
+    }
+    if (data->field_0x40 != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->field_0x40) += base;
+    }
+}
+
+void EffectManager::RelocateParticle3D(UnkEffectElementData5 *data, std::uintptr_t base) {
+    if (data->particle.command != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->particle.command) += base;
+    }
+    if (data->field_0x58 != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->field_0x58) += base;
+    }
+    if (data->field_0x5C != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->field_0x5C) += base;
+    }
+    if (data->emitter.shape != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->emitter.shape) += base;
+    }
+    if (data->emitter.command != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->emitter.command) += base;
+    }
+}
+
+void EffectManager::RelocateRay(UnkEffectElementData6 *data, std::uintptr_t base) {
+    if (data->field_0x54 != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->field_0x54) += base;
+    }
+    if (data->emitter.shape != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->emitter.shape) += base;
+    }
+    if (data->emitter.command != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->emitter.command) += base;
+    }
+}
+
+void EffectManager::RelocateLocus(UnkEffectElementData7 *data, std::uintptr_t base) {
+    if (data->field_0x50 != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->field_0x50) += base;
+    }
+    if (data->field_0x54 != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->field_0x54) += base;
+    }
+}
+
+void EffectManager::RelocateGlobalParam(UnkEffectElementData8 *data, std::uintptr_t base) {
+    if (data->field_0x34 != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->field_0x34) += base;
+    }
+}
+
+void EffectManager::RelocateLensFlare(UnkEffectElementData9 *data, std::uintptr_t base) {
+    if (data->field_0x44 != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->field_0x44) += base;
+    }
+    if (data->field_0x48 != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->field_0x48) += base;
+    }
+    if (data->field_0x4C != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->field_0x4C) += base;
+    }
+}
+
+void EffectManager::RelocateShimmer(UnkEffectElementData10 *data, std::uintptr_t base) {
+    if (data->field_0x38 != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->field_0x38) += base;
+    }
+    if (data->field_0x3C != 0) {
+        reinterpret_cast<std::uintptr_t &>(data->field_0x3C) += base;
+    }
 }
 
 EffectElement *EffectManager::CreateElement(UnkEffectElementData *definition,
