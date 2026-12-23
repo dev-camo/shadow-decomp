@@ -395,7 +395,7 @@ void LandALoadMananger::Update(float dt) {
         }
         break;
     case STATE_CHECK_TEXTURES: {
-        UnkArchiveHeader_8004CFB0 *header = m_file->m_header;
+        UnkArchiveHeader_8004CFB0 *header = m_file->GetHeader();
         while (m_entry < header->m_entryCount + 2) {
             m_texIndex =
                 UnkManager_8003A840::Instance()->GetTexIndex(fn_8004CA28(m_file, m_entry)->name);

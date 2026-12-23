@@ -147,7 +147,7 @@ bool TPjsEventActionScene::fn_801715C8() {
     }
     int i;
     bool hasTextures = false;
-    int entryCount = field_0x64->m_header->m_entryCount;
+    int entryCount = field_0x64->GetHeader()->m_entryCount;
     for (i = 2; i < entryCount + 2; i++) {
         if (fn_80170F94(fn_8004CA28(field_0x64, i)->name)) {
             fn_8004BF40(field_0x64, i, fn_80171580, this);
@@ -186,7 +186,7 @@ bool TPjsEventActionScene::fn_80171378() {
         return false;
     }
     int i;
-    int entryCount = field_0x64->m_header->m_entryCount;
+    int entryCount = field_0x64->GetHeader()->m_entryCount;
     if (field_0x74 != 0) {
         RwTexDictionarySetCurrent(field_0x74);
     }

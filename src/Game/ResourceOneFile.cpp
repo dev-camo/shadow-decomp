@@ -228,7 +228,7 @@ u32 ResourceOneFile::UnkSlot14(const char *name) {
  * entries and the other .TXD entries keep only their name. Returns false, before allocating,
  * when file is not loaded or has no entries. file must not be null. */
 bool ResourceOneFile::LoadFiles(UnkFile_8004CFB0 *file) {
-    UnkArchiveHeader_8004CFB0 *header = file->m_header;
+    UnkArchiveHeader_8004CFB0 *header = file->GetHeader();
     int index;
     UnkArchiveEntry_8004CA28 *entry;
     if (!fn_8004CAF8(file)) {

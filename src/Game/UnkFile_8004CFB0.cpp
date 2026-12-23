@@ -468,10 +468,7 @@ extern "C" UnkArchiveEntry_8004CA28 *fn_8004CA28(const UnkFile_8004CFB0 *archive
     if (index >= archive->m_header->m_entryCount + 2) {
         return NULL;
     }
-    /* Index counts from 0x34 into the header, so the first returned entry (index 2) is at 0xA4. */
-    return reinterpret_cast<UnkArchiveEntry_8004CA28 *>(reinterpret_cast<u8 *>(archive->m_header) +
-                                                        index * sizeof(UnkArchiveEntry_8004CA28) +
-                                                        0x34);
+    return &archive->m_header->m_entries[index];
 }
 
 extern "C" int fn_8004C910(const UnkFile_8004CFB0 *file, const char *name) {
