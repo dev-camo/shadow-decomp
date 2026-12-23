@@ -58,7 +58,7 @@ Every reconstructed file is still verified against this game's own executable.
 | Project | Used for |
 | --- | --- |
 | [Heavy Iron DWARF Dumps](https://github.com/seilc/hidwarfs) (the Ratatouille GameCube prototype of January 18, 2006) | Names, parameters and types of functions that the compiler expanded in this game, reconstructed from the prototype's debug data |
-| [fdlibm](https://www.netlib.org/fdlibm/) via [newlib](https://github.com/mirror/newlib-cygwin/blob/master/newlib/libm/math/ef_acos.c) | The single-precision acos (`ef_acos.c`, float conversion by Ian Lance Taylor, Cygnus Support), adapted for the keyframe interpolation in `src/rw/fn_80445CF4.c`. Its notices are kept with the code |
+| [fdlibm](https://www.netlib.org/fdlibm/) via [newlib](https://github.com/mirror/newlib-cygwin/blob/master/newlib/libm/math/ef_acos.c) | The single-precision acos (`ef_acos.c`, float conversion by Ian Lance Taylor, Cygnus Support), adapted for the keyframe interpolation in `src/rw/plugin/hanim/stdkey.c`. Its notices are kept with the code |
 
 ## Boost
 

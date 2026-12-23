@@ -204,14 +204,14 @@ RwBool fn_80444A2C(RpAtomic *atomic, RpGameCubeInstanceData *instance,
 }
 
 /* Sets GQR6 to the positions of a vertex format, for loading and storing, and hands back the bytes
- * of a component. The morph file rw/fn_80464814.c has a similar pair of functions, which take the
- * vertex format as well.
- * Matching workaround: this inline function and the next one are inferred, with their names. The
- * stack copies of their tables lie in the order of their declaration, which MWCC gives the locals
- * of an expanded function. With both written out in fn_80444E7C, or only the normals, it is one
- * instruction longer than the original; with only the positions written out 27 words or more
- * differ. The size goes through a local here: stored in both branches, as below, 40 words of
- * fn_80444E7C differ. Revisit if a build with these functions as code of their own turns up. */
+ * of a component. The morph file rw/world/pipe/p2/gcn/gcmorph.c has a similar pair of functions,
+ * which take the vertex format as well. Matching workaround: this inline function and the next one
+ * are inferred, with their names. The stack copies of their tables lie in the order of their
+ * declaration, which MWCC gives the locals of an expanded function. With both written out in
+ * fn_80444E7C, or only the normals, it is one instruction longer than the original; with only the
+ * positions written out 27 words or more differ. The size goes through a local here: stored in both
+ * branches, as below, 40 words of fn_80444E7C differ. Revisit if a build with these functions as
+ * code of their own turns up. */
 static inline void PositionQuantization(RpGameCubeVertexFormat *format, RwInt32 *size) {
     register RwUInt32 gqr6 = 0; /* asm operands need registers */
     RwInt32 componentSize;

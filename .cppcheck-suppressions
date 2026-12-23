@@ -39,7 +39,7 @@ ctuOneDefinitionRuleViolation
 # lines once each of its findings is fixed, or kept with an inline suppression
 # that says why. New code is checked in full.
 ctunullpointer:src/CRI/mwsfdcre.c
-ctunullpointer:src/rw/fn_80458CF8.c
+ctunullpointer:src/rw/world/bageomet.c
 identicalConditionAfterEarlyExit:src/CRI/mfci.c
 identicalInnerCondition:src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/string.c
 identicalInnerCondition:src/PowerPC_EABI_Support/MetroTRK/notify.c
@@ -54,11 +54,11 @@ nullPointerRedundantCheck:src/CRI/mwsfdcre.c
 nullPointerRedundantCheck:src/Game/fn_804211CC.c
 nullPointerRedundantCheck:src/Game/fn_8043E2B4.c
 nullPointerRedundantCheck:src/dolphin/OSAlarm.c
-nullPointerRedundantCheck:src/rw/fn_80446A04.c
-nullPointerRedundantCheck:src/rw/fn_80458CF8.c
-oppositeInnerCondition:src/rw/fn_8045A760.c
+nullPointerRedundantCheck:src/rw/plugin/hanim/rphanim.c
+nullPointerRedundantCheck:src/rw/world/bageomet.c
+oppositeInnerCondition:src/rw/world/balight.c
 returnDanglingLifetime:src/dolphin/OSFont.c
-shiftNegative:src/rw/fn_8049F3F8.c
+shiftNegative:src/rw/src/pipe/p2/p2resort.c
 shiftNegativeLHS:src/CRI/mpv_cdec.c
 shiftNegativeLHS:src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_rem_pio2.c
 shiftNegativeLHS:src/dolphin/DebuggerDriver.c
@@ -71,8 +71,8 @@ shiftTooManyBitsSigned:src/dolphin/CARDUnlock.c
 shiftTooManyBitsSigned:src/dolphin/OSThread.c
 shiftTooManyBitsSigned:src/dolphin/SIBios.c
 shiftTooManyBitsSigned:src/dolphin/vi.c
-shiftTooManyBitsSigned:src/rw/fn_8047B720.c
-shiftTooManyBitsSigned:src/rw/fn_804842C8.c
+shiftTooManyBitsSigned:src/rw/src/bacamera.c
+shiftTooManyBitsSigned:src/rw/tool/intsec/rtintsec.c
 uninitvar:src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_asin.c
 uninitvar:src/PowerPC_EABI_Support/MetroTRK/support.c
 uninitvar:src/dolphin/DebuggerDriver.c

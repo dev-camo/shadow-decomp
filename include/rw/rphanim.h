@@ -87,7 +87,7 @@ RpHAnimHierarchy *fn_804474D8(RpHAnimHierarchy *hierarchy); /* attaches to the f
 RpHAnimHierarchy *fn_8044757C(RwFrame *frame);              /* the hierarchy of a frame */
 RwInt32 fn_8044758C(RwFrame *frame);
 /* attaches the plugin to the engine and to frames and registers its stream callbacks: TRUE on
- * success (defined in rw/fn_80446A04.c) */
+ * success (defined in rw/plugin/hanim/rphanim.c) */
 RwBool fn_80447200(void);
 
 /* the keyframe scheme */

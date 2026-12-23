@@ -232,7 +232,7 @@ static inline void CollWorldBoxItNext(CollWorldBoxIt *it) {
         }                                                                                          \
     } while (0)
 
-/* collision trees (defined in rw/fn_80440410.c) */
+/* collision trees (defined in rw/plugin/collis/ctdata.c) */
 void fn_80440410(RpCollTree *tree);           /* frees a tree */
 RwUInt32 fn_8044043C(const RpCollTree *tree); /* its stream size, without its own chunk header */
 const RpCollTree *fn_80440468(const RpCollTree *tree, RwStream *stream); /* writes a tree */
@@ -242,12 +242,12 @@ RpCollTree *fn_80440920(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplit
                         RwBool *failConv);
 
 /* Calls callback for the triangles of a world that meet the intersection primitive (defined in
- * rw/fn_80441188.c). */
+ * rw/plugin/collis/collquery.c). */
 RpWorld *fn_80442AA4(RpWorld *world, RpIntersection *intersection,
                      RpIntersectionCallBackWorldTriangle callback, void *data);
 
 /* Registers the plugin with the engine, atomics, world sectors and geometries: TRUE on success
- * (defined in rw/fn_80440D28.c) */
+ * (defined in rw/plugin/collis/colldata.c) */
 RwBool fn_80441028(void);
 
 /* the plugin's registration with the engine, atomics, world sectors and geometries */
