@@ -1,4 +1,8 @@
 /* RW3 raster capture and compositing methods; original filename and class name unknown. */
+/* Matching workaround: <cmath> is included as in EffectRayRW3.cpp, and before the headers, because
+ * UnkEffectRW3Param2's inline constructor also uses constants. The functions below address each of
+ * their .rodata constants separately. */
+#include <cmath>
 #include "Game/EffectManagerRW3.h"
 #include "Game/EffectSystemRW3.h"
 #include "Game/UnkEffectRW3Parameters.h"

@@ -325,31 +325,23 @@ cflags_game_guarded = (
     cflags_game if config.non_matching else [*cflags_game, "-DSHADOW_MATCHING"]
 )
 
-# Effect commands have C++ exception tables, RTTI in .data and float literals in .rodata.
-# Matching workaround: vector command constructors address each literal independently;
-# data pooling instead introduces a shared constant-base register. Revisit when the original
-# effect unit's compiler settings are recovered.
+# The effect library (Effect::System and Effect::RW3, USA 0x8042166C-0x8043AA7C) follows the files
+# of cflags_library in the link order, and its files have C++ exception tables and automatic
+# inlining too. Their variables and constants are outside the small data sections. With -sym on,
+# the functions of each header get a .text section of their own. That puts, for example, the header
+# functions of EffectManager, EffectObject and EffectLocus after all the functions of the file
+# itself, as in the original.
 cflags_effect = [
-    *cflags_game_cpp,
-    "-Cpp_exceptions on",
+    *cflags_library,
     "-sdata 0",
     "-sdata2 0",
-    "-pool off",
+    "-sym on",
 ]
 
 # Keep the original default-shape velocity copy in matching builds.
 cflags_effect_guarded = (
     cflags_effect if config.non_matching else [*cflags_effect, "-DSHADOW_MATCHING"]
 )
-
-# RW3 GlobalParam addresses RTTI and its vtable through a shared data base.
-# Keep default pooling with the effect exception and section settings.
-cflags_effect_rw3 = [
-    *cflags_game_cpp,
-    "-Cpp_exceptions on",
-    "-sdata 0",
-    "-sdata2 0",
-]
 
 # Sega's GameCube AX sound library (gcax*.c): optimized for size with stmw/lmw, read-only strings,
 # and deferred inlining of explicit inline functions. The voice unit also inlines automatically.
@@ -2750,57 +2742,33 @@ config.libs = [
             # the EffectManager destructor and constructor come last, after the EffectElement
             # constructor.
             Object(NonMatching, "Game/fn_80425860.cpp", cflags=cflags_effect),
-            # Matching workaround: -inline off keeps the call to UnkEffectPool::operator
-            # delete in its destructor. The default expands it, growing the body from 108
-            # to 124 bytes. Revisit when the original pool compiler settings are known.
-            Object(Matching, "Game/fn_8042A2D8.cpp", cflags=[*cflags_effect, "-inline off"]),
+            Object(Matching, "Game/fn_8042A2D8.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectGlobalParam.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectLensFlare.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectShimmer.cpp", cflags=cflags_effect),
-            # Matching workaround: -sym on gives header functions separate .text sections.
-            # Without it the ExecUnit delete follows fn_8042B938 at +0x9E0 instead of coming
-            # last at +0x1440. Its exception record follows fn_8042B938 in both builds.
-            # Revisit when the original Effect library compiler settings are known.
-            Object(Matching, "Game/EffectLocus.cpp", cflags=[*cflags_effect, "-sym on"]),
-            # Matching workaround: Render uses six independent literal-address pairs;
-            # pooling introduces a shared base. Revisit when this file's original
-            # compiler settings are recovered.
+            Object(Matching, "Game/EffectLocus.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectRayRW3.cpp", cflags=cflags_effect),
-            # Matching workaround: separate literal addresses include lis/addi pairs; pooling
-            # shares a base. It changes the exact filter from 1380 to 1272 bytes, capture from
-            # 1732 to 1636, constructor from 800 to 784, and compositor from 4232 to 4044 bytes.
-            # Revisit when this file's original compiler settings are established.
             # The compositor lacks three address-add instructions and retains register/scheduling
             # differences (4232 source bytes versus 4244 original bytes); the other 14 bodies match.
             Object(NonMatching, "Game/fn_8042E208.cpp", cflags=cflags_effect),
-            # Matching workaround: the constructor and compositor address literals independently;
-            # pooling introduces a shared rodata base. Revisit when the original flags are known.
-            Object(Matching, "Game/fn_8042D204.cpp", cflags=cflags_effect),
+            Object(Matching, "Game/fn_8042D204.cpp", cflags=[*cflags_effect, "-inline noauto"]),
             # The vertex builder retains address-materialization, stack and instruction-layout
             # differences (2564 source bytes versus 2568 original bytes). Its exception
             # record and the parameter constructor's exception-record order also differ.
-            Object(NonMatching, "Game/fn_80430A54.cpp", cflags=cflags_effect_rw3),
-            # Matching workaround: -sym on separates header code so EffectElement's weak
-            # delete follows the manager destructor and constructor. Without it the delete
-            # precedes both. Revisit when the original Effect library flags are known.
-            Object(Matching, "Game/EffectManagerRW3.cpp", cflags=[*cflags_effect_rw3, "-sym on"]),
-            Object(Matching, "Game/EffectObjectRW3.cpp", cflags=cflags_effect_rw3),
-            # Matching workaround: the EffectParticle3DRW3 constructor addresses each float
-            # literal independently. Pooling adds a shared base and shortens it by 64 bytes.
-            # Revisit when this original file's compiler settings are recovered.
+            Object(NonMatching, "Game/fn_80430A54.cpp", cflags=cflags_effect),
+            Object(Matching, "Game/EffectManagerRW3.cpp", cflags=cflags_effect),
+            Object(Matching, "Game/EffectObjectRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/fn_80432D58.cpp", cflags=cflags_effect),
-            Object(Matching, "Game/fn_804340CC.cpp", cflags=cflags_effect_rw3),
+            Object(Matching, "Game/fn_804340CC.cpp", cflags=cflags_effect),
             # Render retains 656 paired instruction-word differences and one source tail
             # word (source 3660 bytes, native 3656). The Data48 vertex builder retains 419
             # paired differences and two native tail words (source 1956 bytes, native 1964).
             # Both retain instruction-layout and register differences.
-            Object(NonMatching, "Game/fn_804342CC.cpp", cflags=cflags_effect_rw3),
-            # Matching workaround: these two units address literals independently in the
-            # original. Keep unpooled addressing until their original build options are known.
-            Object(Matching, "Game/fn_80437118.cpp", cflags=cflags_effect),
+            Object(NonMatching, "Game/fn_804342CC.cpp", cflags=[*cflags_effect, "-inline noauto"]),
+            Object(Matching, "Game/fn_80437118.cpp", cflags=[*cflags_effect, "-inline noauto"]),
             Object(Matching, "Game/fn_80437C40.cpp", cflags=cflags_effect),
-            Object(Matching, "Game/EffectGlobalParamRW3.cpp", cflags=cflags_effect_rw3),
-            Object(Matching, "Game/EffectLocusRW3.cpp", cflags=cflags_effect_rw3),
+            Object(Matching, "Game/EffectGlobalParamRW3.cpp", cflags=cflags_effect),
+            Object(Matching, "Game/EffectLocusRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/CameraModeMtnViewer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeStop.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeUser.cpp", cflags=cflags_game_cpp),
@@ -3337,16 +3305,10 @@ config.libs = [
                     "-inline auto,level=1",
                 ],
             ),
-            # Matching workaround: -sym on separates the header code. Without it the
-            # EffectCommandExec destructor precedes fn_80421834 and its operator
-            # delete precedes the EffectObject destructor. Revisit with original Effect flags.
-            Object(Matching, "Game/EffectObject.cpp", cflags=[*cflags_effect, "-sym on"]),
+            Object(Matching, "Game/EffectObject.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectArranger.cpp", cflags=cflags_effect),
-            # Matching workaround: -sym on puts the header-defined node deletes after
-            # the command destructors while keeping their exception records with the spawn
-            # routines. Revisit when the original Effect library settings are known.
-            Object(Matching, "Game/EffectParticle.cpp", cflags=[*cflags_effect_guarded, "-sym on"]),
-            Object(Matching, "Game/EffectRay.cpp", cflags=[*cflags_effect_guarded, "-sym on"]),
+            Object(Matching, "Game/EffectParticle.cpp", cflags=cflags_effect_guarded),
+            Object(Matching, "Game/EffectRay.cpp", cflags=cflags_effect_guarded),
             Object(Matching, "Game/gcaxSndMemory.c", cflags=cflags_game_gcax),
             Object(Matching, "Game/fn_8043B25C.c", cflags=cflags_game_gcax),
             # Matching workaround: retail expands fn_8043C10C in fn_8043C89C and keeps
