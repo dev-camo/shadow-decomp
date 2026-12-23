@@ -106,7 +106,7 @@ void SlotSwitch::fn_8032EFE4() {
         break;
     case 2:
         if (current != previous && current == field_0x10) {
-            m_mech->field_0xFC->fn_80336B1C(0x7F32);
+            m_mech->GetField0xFC()->fn_80336B1C(0x7F32);
             field_0x14 = 0.2f;
             field_0x0 = 3;
         }
@@ -185,7 +185,7 @@ void SlotSwitch::fn_8032EC7C(AttackCallbackParam &param) {
 
     param.field_0x54 = 1;
     field_0x18->fn_802CD68C(0x10, 0.0f);
-    m_mech->field_0xFC->fn_80336B58(0x7F33);
+    m_mech->GetField0xFC()->fn_80336B58(0x7F33);
     m_mech->field_0xEC->fn_80313C98(m_index);
     m_mech->fn_802FB7BC(param);
     if (m_mech->GetField0xEC()->GetField0x54()) {

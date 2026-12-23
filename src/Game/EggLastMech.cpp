@@ -134,7 +134,7 @@ void EggLastMech::Init(UnkGadgetOwner_800C9CD0 *owner) {
     m_stateMachine = new UnkStateMachine_802FD008(this);
     m_stateMachine->m_current = AIState::Nop::Instance();
     m_stateMachine->m_previous = AIState::Nop::Instance();
-    m_stateMachine->fn_802FD008(AIState::Start::Instance(), 0);
+    m_stateMachine->ChangeState(AIState::Start::Instance(), 0);
 
     m_camera = new EggLastMechCamera(this);
     field_0xEC = new Unk803142C0(this);
@@ -232,19 +232,8 @@ void EggLastMech::Update(float dt) {
     fn_80356400(position, Vector3(0.0f, 1.0f, 0.0f), 25.0f);
 }
 
-void UnkStateMachine_802FD008::fn_802FD008(EggLastMechAIStateBase *state, std::intptr_t arg) {
-    if (m_lock == 0 || m_updating) {
-        if (m_current != 0) {
-            m_previous = m_current;
-            m_current->Exit(m_mech);
-            m_current = state;
-            m_current->Enter(m_mech, arg);
-        }
-    }
-}
-
 void EggLastMech::fn_802FCFE4(EggLastMechAIStateBase *state, std::intptr_t arg) {
-    m_stateMachine->fn_802FD008(state, arg);
+    m_stateMachine->ChangeState(state, arg);
 }
 
 void EggLastMech::fn_802FCFD0() {

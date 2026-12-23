@@ -154,7 +154,7 @@ void Unk803142C0::fn_80313CC0() {
         /* Falls through to case 2 in the same call (the original has no break here). */
     case 2:
         if (field_0x38.field_0x0 == 0) {
-            field_0x38 = m_mech->field_0xFC->fn_80336AE4(0x7F31);
+            field_0x38 = m_mech->GetField0xFC()->fn_80336AE4(0x7F31);
         }
         if (field_0x54 == 0) {
             field_0x38.fn_801D455C();
@@ -170,10 +170,10 @@ void Unk803142C0::fn_80313CC0() {
                     UnkChoice_803142C0 choice = field_0x8.field_0x4[0];
                     field_0x4 = s_reactionTables[field_0x8.field_0x10][choice];
                     field_0x30->fn_8032DA3C(field_0x8.field_0x4[0], field_0x8.field_0x10);
-                    m_mech->field_0xFC->fn_80336B1C(0x7F34);
+                    m_mech->GetField0xFC()->fn_80336B1C(0x7F34);
                 } else {
                     field_0x4 = 7;
-                    m_mech->field_0xFC->fn_80336B1C(0x7F35);
+                    m_mech->GetField0xFC()->fn_80336B1C(0x7F35);
                 }
                 m_mech->fn_802FD384();
                 field_0x20 = 4;

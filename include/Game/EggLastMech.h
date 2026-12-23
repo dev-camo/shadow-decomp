@@ -79,15 +79,31 @@ class UnkStateMachine_802FD008 {
      * 0x802FD6A4), which MWCC emits only for a class with a declared destructor. */
     ~UnkStateMachine_802FD008() {}
 
-    /* When m_lock is 0 or m_updating is set, and there is a current state: makes the current state
-     * the previous one, calls its Exit, makes state current and calls its Enter with arg.
-     * Otherwise nothing changes and the request is dropped (behaviour from its body). */
-    void fn_802FD008(EggLastMechAIStateBase *state, std::intptr_t arg);
+    /* Inline members (names inferred from what they do). ChangeState stays a call in the game (USA
+     * 0x802FD008), so it contains a call that could be expanded as well: that of IsLocked, which
+     * the PS2 release (SLUS-21261) has as a function of its own (0x604AB0), called where it expands
+     * ChangeState. */
+    bool IsLocked() const {
+        return m_lock != 0;
+    }
+    /* When the machine is not locked or m_updating is set, and there is a current state: makes the
+     * current state the previous one, calls its Exit, makes state current and calls its Enter with
+     * arg. Otherwise nothing changes and the request is dropped. */
+    void ChangeState(EggLastMechAIStateBase *state, std::intptr_t arg) {
+        if (!IsLocked() || m_updating) {
+            if (m_current != 0) {
+                m_previous = m_current;
+                m_current->Exit(m_mech);
+                m_current = state;
+                m_current->Enter(m_mech, arg);
+            }
+        }
+    }
 
     /* 0x00 */ EggLastMech *m_mech;
     /* 0x04 */ EggLastMechAIStateBase *m_current;
     /* 0x08 */ EggLastMechAIStateBase *m_previous;
-    /* fn_802FCFD0 counts it up and fn_802FCFBC down; while it is not 0, fn_802FD008 changes the
+    /* fn_802FCFD0 counts it up and fn_802FCFBC down; while it is not 0, ChangeState changes the
      * state only during the current state's Execute (m_updating set). */
     /* 0x0C */ int m_lock;
     /* 0x10 */ bool m_updating;
@@ -564,6 +580,14 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     }
     EggLastMechCamera *GetCamera() {
         return m_camera;
+    }
+    /* An accessor like the ones above. Matching workaround: an inferred inline member (name
+     * inferred), of which no copy is known. fn_80312090, the function that plays an event's sound
+     * and shows its message, uses it and stays a call in End::Enter and Event::Execute (USA
+     * (GUPE8P) 0x80310164 and 0x80311DAC), which the compiler does only to a function that contains
+     * a call that could be expanded as well. Revisit when a release with a copy turns up. */
+    Unk80336F48 *GetField0xFC() {
+        return field_0xFC;
     }
 
     /* 0xC4 */ UnkBitFlags_80014E04 field_0xC4;

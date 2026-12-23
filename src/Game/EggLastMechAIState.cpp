@@ -152,7 +152,7 @@ static void fn_803120EC(EggLastMech *mech) {
 static void fn_80312090(EggLastMech *mech) {
     const EventInfo *event = &s_events[mech->field_0x10C];
     if (event->sound != 0xFFFF) {
-        mech->field_0xFC->fn_80336B1C(event->sound);
+        mech->GetField0xFC()->fn_80336B1C(event->sound);
     }
     if (event->message != -1) {
         EggLastMech::fn_802FAB88(event->message);
@@ -330,7 +330,7 @@ void Flee::Enter(EggLastMech *mech, std::intptr_t arg) {
     }
     mech->fn_802FB644(0);
     mech->fn_802FB644(3);
-    mech->field_0xFC->fn_80336B58(0x7F2F);
+    mech->GetField0xFC()->fn_80336B58(0x7F2F);
 }
 
 void Flee::Execute(EggLastMech *mech) {
@@ -408,7 +408,7 @@ void Pursuit::Enter(EggLastMech *mech, std::intptr_t arg) {
     mech->field_0xAC = 800.0f;
     m_effectTimer = 0.6f;
     mech->fn_802FB644(0);
-    mech->field_0xFC->fn_80336B58(0x7F2F);
+    mech->GetField0xFC()->fn_80336B58(0x7F2F);
 }
 
 void Pursuit::Execute(EggLastMech *mech) {
@@ -462,7 +462,7 @@ void Brake::Enter(EggLastMech *mech, std::intptr_t arg) {
         mech->fn_802FB5F4()->fn_801A4898(20, MOTION_BLEND_TIMED, 10.0f);
     }
     mech->fn_802FB644(4);
-    mech->field_0xFC->fn_80336B58(0x7F30);
+    mech->GetField0xFC()->fn_80336B58(0x7F30);
 }
 
 void Brake::Execute(EggLastMech *mech) {
@@ -490,7 +490,7 @@ void FeverMissile::Execute(EggLastMech *mech) {
     case 0:
         if (mech->fn_802FAC7C()) {
             mech->fn_802FB5F4()->fn_801A4898(6, MOTION_BLEND_TIMED, 10.0f);
-            mech->field_0xFC->fn_80336B58(0x7F3C);
+            mech->GetField0xFC()->fn_80336B58(0x7F3C);
             mech->m_phase = 1;
         }
         break;
@@ -559,7 +559,7 @@ void FeverBombFailed::Execute(EggLastMech *mech) {
     switch (mech->m_phase) {
     case 0:
         if (mech->GetTimer()->IsExpired()) {
-            mech->field_0xFC->fn_80336B58(0x7F37);
+            mech->GetField0xFC()->fn_80336B58(0x7F37);
             mech->fn_802FB644(1);
             mech->m_phase = 1;
         }
@@ -598,7 +598,7 @@ FeverPawn *FeverPawn::Instance() {
 
 void FeverPawn::Enter(EggLastMech *mech, std::intptr_t arg) {
     mech->fn_802FB5F4()->fn_801A4898(8, MOTION_BLEND_TIMED, 30.0f);
-    mech->field_0xFC->fn_80336B58(0x7F3F);
+    mech->GetField0xFC()->fn_80336B58(0x7F3F);
 }
 
 void FeverPawn::Execute(EggLastMech *mech) {
@@ -606,7 +606,7 @@ void FeverPawn::Execute(EggLastMech *mech) {
         boost::shared_ptr<CharInfo> player = mech->fn_802FB1B8().lock();
         if (player.get() != 0) {
             fn_80312584(player);
-            mech->field_0xFC->fn_80336B58(0x7F40);
+            mech->GetField0xFC()->fn_80336B58(0x7F40);
         }
         mech->fn_802FCFE4(Idle::Instance(), 0);
     }
@@ -620,7 +620,7 @@ FeverShadow *FeverShadow::Instance() {
 }
 
 void FeverShadow::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->field_0xFC->fn_80336B58(0x7F47);
+    mech->GetField0xFC()->fn_80336B58(0x7F47);
     mech->fn_802FB5F4()->fn_801A4898(8, MOTION_BLEND_TIMED, 30.0f);
 }
 
