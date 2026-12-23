@@ -86,8 +86,8 @@ float CameraAdjust::UnkSlot4(float arg0, float arg1) {
 }
 
 void CameraAdjust::fn_8000AD90(CameraMode *mode) {
-    const Vector2 &from = field_0x30.m_viewAngles;
-    const Vector2 &to = mode->m_points.m_viewAngles;
+    const Vector2 &from = field_0x30.GetViewAngles();
+    const Vector2 &to = mode->m_points.GetViewAngles();
     float x = from.x + field_0xA0 * (to.x - from.x);
     float y = from.y + field_0xA0 * (to.y - from.y);
     field_0x64.m_viewAngles.x = x;
