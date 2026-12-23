@@ -2,7 +2,7 @@
  * model, a hand task and a tail task (Game/TailsTail.cpp). File name inferred from the class. It
  * follows Game/EspioMotion.cpp with the tail task added at 0x46C: the state function pointers move
  * to 0x470 and 0x47C, the motion-state entries carry a word for the tail task, and the loader
- * repeats NpcMotion::fn_801FD348's node lookup inline instead of calling it.
+ * calls this class's own copy of NpcMotion::fn_801FD348 (SetNodes).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/TailsMotion.h"
@@ -49,6 +49,8 @@ class MotionImpl : public NpcMotion {
     virtual void fn_801ECD34();
 
     void fn_802135CC(float dt);
+    /* Looks up the matrices of the 14 records at 0xD0 by their node ids (name inferred). */
+    void SetNodes(const int *nodeIds);
     void fn_80213570();
     void fn_80213494();
     void fn_80213328();
@@ -232,6 +234,39 @@ void MotionImpl::fn_802135CC(float dt) {
     }
 }
 
+/* The same as NpcMotion::fn_801FD348, which the other NPC motion loaders call. An ordinary member
+ * function: the PS2 release (SLUS-21261) calls its own copy (0x4DF8A0), which lies between
+ * fn_802135CC and fn_80213570 there, and this compiler expands it in fn_801ECD34, its only
+ * caller. */
+void MotionImpl::SetNodes(const int *nodeIds) {
+    if (field_0x3E8 != 0) {
+        for (int i = 0; i < 14; i++) {
+            int id = nodeIds[i];
+            bool owned = true;
+            Matrix34 *matrix;
+            switch (id) {
+            case -1:
+                matrix = &field_0x70;
+                break;
+            case -2:
+                matrix = &field_0xA0;
+                break;
+            default: {
+                MotionTransform *transform = fn_80415E70(field_0x3E8, id);
+                if (transform == 0) {
+                    owned = false;
+                }
+                /* As in fn_801FD348: matrix is MotionTransform's first member. */
+                matrix = reinterpret_cast<Matrix34 *>(transform);
+                break;
+            }
+            }
+            field_0xD0[i].field_0x0 = matrix;
+            field_0xD0[i].field_0x34 = owned;
+        }
+    }
+}
+
 void MotionImpl::fn_80213570() {
     switch (field_0x450) {
     case 0:
@@ -400,7 +435,7 @@ void MotionImpl::UnkSlot14() {
  * motion (field_0x230, set by PlayerMotion's constructor; this task unless another motion of the
  * same owner was constructed after it) and its updates dereference that pointer without a check
  * while its model exists (see TailsTail.cpp). For this task, record 12 is node 400 (s_nodeIds[12]):
- * the loop below leaves its matrix null when fn_80415E70 finds no transform and does not touch the
+ * SetNodes leaves its matrix null when fn_80415E70 finds no transform and does not touch the
  * records at all without motion work. So the owner's registered motion must hold a live matrix in
  * record 12 when the tail task is created here, and that matrix must stay valid through the tail
  * task's updates. fn_80213328 later calls the tail task without a check. Setup invariant: whenever
@@ -414,43 +449,7 @@ void MotionImpl::fn_801ECD34() {
     field_0x3E0 = res->GetMotionId(key, 11);
     field_0x3E8 = fn_8041B908(motionId, 2);
     m_model = NpcMotion::fn_801FD030(m_npcOwner, field_0x3E8, key, 2);
-    /* The same node lookup as NpcMotion::fn_801FD348, which the other NPC motion loaders call;
-     * in this loader the original expands it in place. Residual (NonMatching): the original
-     * copies the loop counter's zero into the table offset (USA (GUPE8P) 0x80212F58-0x80212F60,
-     * mr r28,r25), so its registers differ from this form's: in the loop (r25/r26 exchanged),
-     * and r25 where this form uses r27 for the resource manager and the motion id before the
-     * loop and for the new tail task after it. Both loaders are 0x1B0 bytes; compared word
-     * by word at equal offsets, with relocated fields masked, 18 of the 108 words differ in each
-     * region (+0x20 to +0x5C, +0xA8 to +0x118 and +0x170 to +0x198), and the two s_nodeIds
-     * relocations move from +0xA8/+0xB0 to +0xAC/+0xB8. The other 15 functions match. Revisit
-     * when the remaining motion loaders are decompiled or another expansion of this loop is
-     * found. */
-    if (field_0x3E8 != 0) {
-        for (int i = 0; i < 14; i++) {
-            int id = s_nodeIds[i];
-            bool owned = true;
-            Matrix34 *matrix;
-            switch (id) {
-            case -1:
-                matrix = &field_0x70;
-                break;
-            case -2:
-                matrix = &field_0xA0;
-                break;
-            default: {
-                MotionTransform *transform = fn_80415E70(field_0x3E8, id);
-                if (transform == 0) {
-                    owned = false;
-                }
-                /* As in fn_801FD348: matrix is MotionTransform's first member. */
-                matrix = reinterpret_cast<Matrix34 *>(transform);
-                break;
-            }
-            }
-            field_0xD0[i].field_0x0 = matrix;
-            field_0xD0[i].field_0x34 = owned;
-        }
-    }
+    SetNodes(s_nodeIds);
     m_hand = new NpcHand(this, m_npcOwner);
     m_hand->fn_80070C88(key, s_handIds, 2, fn_800AA584());
     m_tail = new Tail(this, m_npcOwner, fn_800AA584());
