@@ -599,9 +599,9 @@ void EggLastMech::fn_802FAB88(int id) {
         UnkManager_80109D64::Instance()->fn_801FABE4();
     } else if (id != -1) {
         bool paused = false;
-        if (UnkManager_80109D64::Instance()->field_0x24 != 0) {
+        if (UnkManager_80109D64::Instance()->m_disableCount != 0) {
             paused = true;
-            UnkManager_80109D64::Instance()->fn_801FAAA4();
+            UnkManager_80109D64::Instance()->Enable();
         }
         switch (lbl_8057D6A0.field_0xA8.field_0x4) {
         case 37:
@@ -615,7 +615,7 @@ void EggLastMech::fn_802FAB88(int id) {
             break;
         }
         if (paused) {
-            UnkManager_80109D64::Instance()->fn_801FAAB4();
+            UnkManager_80109D64::Instance()->Disable();
         }
     }
 }

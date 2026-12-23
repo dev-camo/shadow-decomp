@@ -18504,8 +18504,8 @@ UnkSlot2__Q29PJSCamera21CameraModeFixLookCharFPQ412SonicteamUSA6System6Camera13C
 UnkSlot1__Q29PJSCamera21CameraModeFixLookCharFPQ412SonicteamUSA6System6Camera13CameraRequestf = .text:0x801FA7F8; // type:function size:0x198
 __dt__Q29PJSCamera21CameraModeFixLookCharFv = .text:0x801FA990; // type:function size:0x74
 __ct__Q29PJSCamera21CameraModeFixLookCharFPC28UnkCameraModeParams_8000EBB0i = .text:0x801FAA04; // type:function size:0xA0
-fn_801FAAA4__19UnkManager_80109D64Fv = .text:0x801FAAA4; // type:function size:0x10
-fn_801FAAB4__19UnkManager_80109D64Fv = .text:0x801FAAB4; // type:function size:0x10
+Enable__19UnkManager_80109D64Fv = .text:0x801FAAA4; // type:function size:0x10
+Disable__19UnkManager_80109D64Fv = .text:0x801FAAB4; // type:function size:0x10
 fn_801FAAC4 = .text:0x801FAAC4; // type:function size:0x4
 fn_801FAAC8__19UnkManager_80109D64Fi = .text:0x801FAAC8; // type:function size:0xB0
 end__Q23std84vector<26UnkMessageRequest_801FAF00,Q23std39allocator<26UnkMessageRequest_801FAF00>>Fv = .text:0x801FAB78; // type:function size:0x20 scope:weak

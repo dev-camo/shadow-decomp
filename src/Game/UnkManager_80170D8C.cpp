@@ -136,10 +136,10 @@ bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float prev
 }
 
 bool UnkManager_80170D8C::fn_80173C70(int id) const {
-    if (UnkManager_80109D64::Instance()->field_0x24 != 0) {
-        UnkManager_80109D64::Instance()->fn_801FAAA4();
+    if (UnkManager_80109D64::Instance()->m_disableCount != 0) {
+        UnkManager_80109D64::Instance()->Enable();
         UnkManager_80109D64::Instance()->EntryMessage(id, 0, 1, 0);
-        UnkManager_80109D64::Instance()->fn_801FAAB4();
+        UnkManager_80109D64::Instance()->Disable();
     }
     return false;
 }

@@ -227,12 +227,12 @@ void Event::fn_802D4768() {
     }
     case 2:
         if (m_flags.Test(0)) {
-            manager->fn_801FAAA4();
+            manager->Enable();
         }
         manager->EntryMessage(m_diablon->m_params->field_0xA4, 0, 1, 0);
         manager->EntryMessage(m_diablon->m_params->field_0xA8, 0, 0, 0);
         if (m_flags.Test(0)) {
-            manager->fn_801FAAB4();
+            manager->Disable();
         }
         fn_802D9E4C(m_diablon->field_0x68, Parts::Action(12));
         fn_8034DF48(7, -2);
@@ -250,12 +250,12 @@ void Event::fn_802D466C() {
         break;
     case 1:
         if (m_flags.Test(0)) {
-            manager->fn_801FAAA4();
+            manager->Enable();
         }
         manager->EntryMessage(m_diablon->m_params->field_0x9C, 0, 1, 0);
         manager->EntryMessage(m_diablon->m_params->field_0xA0, 0, 0, 0);
         if (m_flags.Test(0)) {
-            manager->fn_801FAAB4();
+            manager->Disable();
         }
         break;
     case 2:

@@ -300,9 +300,9 @@ BlackBull0412ModeCtrlUnit_BELOW_HALF::~BlackBull0412ModeCtrlUnit_BELOW_HALF() {
     m_blackBull0412Param->field_0x18 = 0;
     m_blackBull0412Param->field_0x171 = 1;
     m_blackBull0412Param->field_0x1A = 1;
-    UnkManager_80109D64::Instance()->fn_801FAAA4();
+    UnkManager_80109D64::Instance()->Enable();
     UnkManager_80109D64::Instance()->EntryMessage(178, 2, 0, 0);
-    UnkManager_80109D64::Instance()->fn_801FAAB4();
+    UnkManager_80109D64::Instance()->Disable();
 }
 
 /* Blends from motion 1 into motion 5 when motion 1 ends, and requests WAIT when motion 5 ends. */

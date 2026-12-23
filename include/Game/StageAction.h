@@ -302,12 +302,11 @@ CHECK_SIZEOF(SaveAction, 0x10);
 class TryAgainAction : public IAction {
   public:
     /* Locks stage action requests, sets lbl_8057D6A0.field_0xA8 flag and field_0xC.field_0x10 =
-     * 0.0f, pauses the message manager (fn_801FAAB4), sets
+     * 0.0f, disables the messages (UnkManager_80109D64::Disable), sets
      * UnkManager_80074470::Instance()->field_0x10 = 2, and calls fn_800A8CF4 on players. */
     TryAgainAction();
-    /* Restores lbl_8057D6A0.field_0xC.field_0x10 = 1.0f, resumes the message manager (fn_801FAAA4),
-     * unlocks stage action requests, and marks the GiGameOver task finished via
-     * fn_802E3B3C(). */
+    /* Restores lbl_8057D6A0.field_0xC.field_0x10 = 1.0f, enables the messages, unlocks stage action
+     * requests, and marks the GiGameOver task finished via fn_802E3B3C(). */
     ~TryAgainAction();
 
     /* When lbl_8057D6A0.field_0x125 is non-zero, clears field_0x6C of the save data's
