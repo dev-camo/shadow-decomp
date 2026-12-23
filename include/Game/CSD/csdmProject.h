@@ -180,8 +180,16 @@ class CProject : public CResourceBase<Project>, public CBase {
      * have the scene under its draw order. */
     RCPtr<CScene> FindScene(CScene *scene);
 
-    /* Queues a scene that the project has for the next update, which detaches it. */
-    void QueueRemoval(CScene *scene);
+    /* Queues a scene that the project has for the next update, which detaches it. It is inline: the
+     * game (USA 0x8036D700) and the North American Xbox release (0x2B5080) both have it directly
+     * behind RemoveScene, its only caller, although their ordinary functions stand in opposite
+     * order. */
+    void QueueRemoval(CScene *scene) {
+        RCPtr<CScene> reference = FindScene(scene);
+        if (reference != NULL) {
+            m_removals.push_back(reference);
+        }
+    }
     void ApplyRemovals();
     /* Moves the scenes of m_orderChanges, each with the draw order it had, to their present place
      * in the order map. */
