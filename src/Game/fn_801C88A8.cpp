@@ -29,7 +29,7 @@ UnkCameraSources_801C9200::~UnkCameraSources_801C9200() {
 }
 
 void UnkCameraSources_801C9200::SetData(const UnkSetCameraData_801C7D58 *data, int index) {
-    m_dataMode = fn_8026F6A4(data->field_0x4, &data->m_modeParams, index);
+    m_dataMode = fn_8026F6A4(data->m_mode, &data->m_modeParams, index);
     m_data = data;
     if (m_state == 0) {
         m_state = 1;
@@ -117,7 +117,7 @@ int UnkCameraSources_801C9200::fn_801C8D94() const {
         return field_0x2C;
     }
     if (m_state == 1) {
-        return m_data->field_0xC;
+        return m_data->m_adjustId;
     }
     return field_0xC;
 }
@@ -172,17 +172,17 @@ UnkCameraTrigger_801C8AD0::~UnkCameraTrigger_801C8AD0() {}
 bool UnkCameraTrigger_801C8AD0::CheckHit(boost::shared_ptr<CharInfo> charInfo,
                                          const PJSCamera::PJSCameraTargetInfo *target,
                                          bool useSegment) {
-    if (m_data->field_0x10.Test(2) &&
-        fn_8016904C(UnkManager_800CB69C::Instance(), m_data->field_0x18) != 1) {
+    if (m_data->m_setFlag.Test(SET_CAMERA_BIT_USE_COM_ID) &&
+        fn_8016904C(UnkManager_800CB69C::Instance(), m_data->m_comId) != 1) {
         return false;
     }
-    if (m_data->field_0x10.Test(6) &&
-        !fn_8000AD08(Gravity::Utility::GetVector(m_data->m_modeParams.field_0x28),
+    if (m_data->m_setFlag.Test(SET_CAMERA_BIT_ONLY_GRAVITY) &&
+        !fn_8000AD08(Gravity::Utility::GetVector(m_data->m_modeParams.m_uint),
                      &target->field_0x30)) {
         return false;
     }
 
-    if (m_data->m_shape.m_type == 4) {
+    if (m_data->m_shape.m_range == UnkCameraShape_801C886C::RANGE_PLANE) {
         if (useSegment) {
             boost::shared_ptr<Player::Player> player =
                 boost::static_pointer_cast<Player::Player>(charInfo);

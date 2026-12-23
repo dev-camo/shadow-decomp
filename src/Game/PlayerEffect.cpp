@@ -528,12 +528,12 @@ void CameraDemo::fn_800A5C74() {
      * second for the one that leads out of it (3, "OnlyAov"). */
     UnkCameraModeParams_8000EBB0 params;
     params.fn_800A5E78(fn_8000F2E8(DegreesToRadians(140.0f)));
-    params.field_0x4C[0] = 200.0f;
-    params.field_0x4C[1] = 15.0f;
-    params.field_0x4C[2] = 10.0f;
-    params.field_0x4C[3] = 360.0f;
-    params.field_0x4C[4] = 60.0f;
-    params.field_0x4C[5] = 180.0f;
+    params.m_float[0] = 200.0f;
+    params.m_float[1] = 15.0f;
+    params.m_float[2] = 10.0f;
+    params.m_float[3] = 360.0f;
+    params.m_float[4] = 60.0f;
+    params.m_float[5] = 180.0f;
     UnkCameraParams_8000B31C first(1.0f, 2.0f);
     UnkCameraParams_8000B31C second(0.0f, 0.5f);
     boost::shared_ptr<CameraMode> mode = fn_8026F6A4(0xB, &params, 0);

@@ -125,13 +125,12 @@ class BossCtrlUnit_FixLookCharCamera : public virtual BossCtrlUnit {
 
     /* The two floats and the vector are what HeavyDog0510CtrlUnit_FixLookCharCamera's override
      * of fn_80291514 sets. When Update creates the camera request, it copies the two floats to
-     * the camera mode's parameters at 0x4C and 0x50 and the vector to the mode's offset. Their
+     * the camera mode's m_float[0] and m_float[1] and the vector to the mode's offset. Their
      * meanings are unknown. The Egg Mecha override also copies the floats to the camera mode of
      * field_0x28. The constructor sets them to 50, 16 and the zero vector. */
     /* 0x08 */ float field_0x8;
     /* 0x0C */ float field_0xC;
-    /* Passed to the constructors of the two camera parameter blocks of the request (both 1 after
-     * construction; meanings unknown). */
+    /* The seconds of the request's two camera adjustments (both 1 after construction). */
     /* 0x10 */ float field_0x10;
     /* 0x14 */ float field_0x14;
     /* 0x18 */ Vector3 field_0x18;

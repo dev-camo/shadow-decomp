@@ -16,7 +16,7 @@
  * of GetPos may also have been the last function of the file in front of this one. Revisit when the
  * stripped functions are known. */
 static void UnkSetCameraData_StrippedCopy(const UnkSetCameraData_801C7D58 *data) {
-    UnkBitFlags_80014E04 flags(data->field_0x10);
+    UnkBitFlags_80014E04 flags(data->m_setFlag);
     UnkCameraModeParams_8000EBB0 modeParams(data->m_modeParams);
 }
 

@@ -74,7 +74,7 @@ struct CoasterStage {
     /* 0x18 */ float field_0x18; /* the y of an offset of the start of the path callback */
     /* 0x1C */ float field_0x1C; /* the z of that offset */
     /* 0x20 */ float field_0x20; /* added to the height of the end of the path callback */
-    /* 0x24 */ float field_0x24; /* the argument of the follower parameters */
+    /* 0x24 */ float field_0x24; /* the seconds of the camera adjustment */
     /* 0x28 */ const char *effectFile; /* a file for the effect at the end of a ride, or null */
 };
 CHECK_SIZEOF(CoasterStage, 0x2C);

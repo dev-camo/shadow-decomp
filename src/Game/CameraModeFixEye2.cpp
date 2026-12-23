@@ -17,7 +17,7 @@ UnkFixEye2Segment_801C0F90::UnkFixEye2Segment_801C0F90()
     : field_0x0(lbl_8056EE28), field_0xC(lbl_8056EE28), field_0x18(0.0f) {}
 
 /* Replaces the record at 0x0 with one built from the mode's copy of the parameter block and sets
- * the segment's ends to that block's vector at 0x0 and its vector at 0x34. */
+ * the segment's ends to that block's eye point and its m_extraEye. */
 CameraModeFixEye2::CameraModeFixEye2(const UnkCameraModeParams_8000EBB0 *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xAC(new UnkFixEye2Segment_801C0F90) {
     m_points = fn_8000B3B4(m_params);
@@ -33,7 +33,7 @@ CameraModeFixEye2::~CameraModeFixEye2() {}
  * clamped to [0, 1]. When the segment's squared length is below 0.0001, fn_8040FC78 sets the
  * fraction to 1 (USA 0x8040FCEC-0x8040FCF4) and returns the first end plus the whole segment, so
  * the start point is the second end (the one the constructor takes from the parameter block's
- * vector at 0x34) up to rounding, even when the first end is closer. */
+ * m_extraEye) up to rounding, even when the first end is closer. */
 void CameraModeFixEye2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
         UnkManager_80009548::Instance()->GetTargetInfo(field_0xA0);

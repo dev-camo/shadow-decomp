@@ -10,30 +10,30 @@
 
 #include <cstring>
 
-UnkCameraModeParams_8000EBB0::UnkCameraModeParams_8000EBB0() : field_0x24(0), field_0x28(0) {
-    field_0x34.x = 0.0f;
-    field_0x34.y = 0.0f;
-    field_0x34.z = 0.0f;
-    field_0x40.x = 0.0f;
-    field_0x40.y = 0.0f;
-    field_0x40.z = 0.0f;
-    memset(field_0x2C, 0, sizeof(field_0x2C));
-    memset(field_0x4C, 0, sizeof(field_0x4C));
+UnkCameraModeParams_8000EBB0::UnkCameraModeParams_8000EBB0() : m_modeFlag(0), m_uint(0) {
+    m_extraEye.x = 0.0f;
+    m_extraEye.y = 0.0f;
+    m_extraEye.z = 0.0f;
+    m_extraLook.x = 0.0f;
+    m_extraLook.y = 0.0f;
+    m_extraLook.z = 0.0f;
+    memset(m_int, 0, sizeof(m_int));
+    memset(m_float, 0, sizeof(m_float));
 }
 
-UnkCameraModeParams_8000EBB0::UnkCameraModeParams_8000EBB0(const Vector3 &arg0, const Vector3 &arg1,
-                                                           float arg2,
-                                                           const UnkViewAngles_80171D6C &arg3,
-                                                           int arg4)
-    : field_0x0(arg0, arg1, arg2, arg3), field_0x24(arg4), field_0x28(0) {
-    field_0x34.x = 0.0f;
-    field_0x34.y = 0.0f;
-    field_0x34.z = 0.0f;
-    field_0x40.x = 0.0f;
-    field_0x40.y = 0.0f;
-    field_0x40.z = 0.0f;
-    memset(field_0x2C, 0, sizeof(field_0x2C));
-    memset(field_0x4C, 0, sizeof(field_0x4C));
+UnkCameraModeParams_8000EBB0::UnkCameraModeParams_8000EBB0(const Vector3 &eye, const Vector3 &look,
+                                                           float value,
+                                                           const UnkViewAngles_80171D6C &pair,
+                                                           int modeFlag)
+    : field_0x0(eye, look, value, pair), m_modeFlag(modeFlag), m_uint(0) {
+    m_extraEye.x = 0.0f;
+    m_extraEye.y = 0.0f;
+    m_extraEye.z = 0.0f;
+    m_extraLook.x = 0.0f;
+    m_extraLook.y = 0.0f;
+    m_extraLook.z = 0.0f;
+    memset(m_int, 0, sizeof(m_int));
+    memset(m_float, 0, sizeof(m_float));
 }
 
 UnkCameraModeParams_8000EBB0::~UnkCameraModeParams_8000EBB0() {}

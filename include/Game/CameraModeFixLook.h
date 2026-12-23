@@ -18,7 +18,7 @@ class CameraModeFixLook : public PJSCameraMode {
   public:
     /* 0x801C12A0: sets field_0xAC and field_0xB0 to 60 and 0, replaces the record at 0x0 with one
      * built from the mode's copy of the parameter block and then takes field_0xAC and field_0xB0
-     * from that copy's first two floats at 0x4C. */
+     * from the first two of that copy's m_float. */
     CameraModeFixLook(const UnkCameraModeParams_8000EBB0 *params, int arg1);
     /* Creates a mode with new (0x801C0FE8; name inferred). PJSCameraFactory's constructor
      * registers it with the id 8 and the name "FixLook" (0x801D05A8). */

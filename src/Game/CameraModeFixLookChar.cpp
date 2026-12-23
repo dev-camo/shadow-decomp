@@ -15,14 +15,14 @@
 using PJSCamera::CameraModeFixLookChar;
 using SonicteamUSA::System::Camera::CameraMode;
 
-/* Initialises field_0xAC to 60 and field_0xB0 to 0, replaces the record at 0x0 with one built
- * from the mode's copy of the parameter block, then sets field_0xAC and field_0xB0 to that copy's
- * first two floats at 0x4C. */
+/* Initialises field_0xAC to 60 and field_0xB0 to 0, replaces the record at 0x0 with one built from
+ * the mode's copy of the parameter block, then sets field_0xAC and field_0xB0 to the first two of
+ * that copy's m_float. */
 CameraModeFixLookChar::CameraModeFixLookChar(const UnkCameraModeParams_8000EBB0 *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xAC(60.0f), field_0xB0(0.0f), field_0xBC(lbl_805E07A0) {
     m_points = fn_8000B3B4(m_params);
-    field_0xAC = m_params.field_0x4C[0];
-    field_0xB0 = m_params.field_0x4C[1];
+    field_0xAC = m_params.m_float[0];
+    field_0xB0 = m_params.m_float[1];
 }
 
 CameraModeFixLookChar::~CameraModeFixLookChar() {}

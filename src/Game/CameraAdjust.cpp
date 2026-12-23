@@ -22,10 +22,10 @@ void CameraAdjust::fn_8000AF74(const UnkCameraModePoints_8000AA70 *points, Camer
     field_0x98 = 0.0f;
     field_0x0 = field_0xA4 = field_0xA8 = 1;
 
-    if (fn_8000B044(m_params.field_0x0) || m_params.field_0x0 <= 0.0f) {
+    if (fn_8000B044(m_params.m_sec) || m_params.m_sec <= 0.0f) {
         field_0xA4 = 2;
     }
-    if (fn_8000B044(m_params.field_0x4) || m_params.field_0x4 <= 0.0f) {
+    if (fn_8000B044(m_params.m_aovSec) || m_params.m_aovSec <= 0.0f) {
         field_0xA8 = 2;
     }
 
@@ -42,8 +42,8 @@ UnkCameraModePoints_8000AA70 *CameraAdjust::fn_8000ADD0(CameraMode *mode, float 
     field_0x98 += delta;
 
     if (field_0xA4 == 1) {
-        field_0x9C = UnkSlot3(field_0x98, m_params.field_0x0);
-        if (field_0x98 > m_params.field_0x0) {
+        field_0x9C = UnkSlot3(field_0x98, m_params.m_sec);
+        if (field_0x98 > m_params.m_sec) {
             field_0x9C = 1.0f;
             firstDone = 1;
         }
@@ -58,8 +58,8 @@ UnkCameraModePoints_8000AA70 *CameraAdjust::fn_8000ADD0(CameraMode *mode, float 
     }
 
     if (field_0xA8 == 1) {
-        field_0xA0 = UnkSlot4(field_0x98, m_params.field_0x4);
-        if (field_0x98 > m_params.field_0x4) {
+        field_0xA0 = UnkSlot4(field_0x98, m_params.m_aovSec);
+        if (field_0x98 > m_params.m_aovSec) {
             field_0xA0 = 1.0f;
             secondDone = 1;
         }

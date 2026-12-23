@@ -133,18 +133,18 @@ void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
     mode->m_points.SetPoints(start, end);
 }
 
-/* When params is not null, copies its pair at 0x1C into the mode's view angles and its six floats
- * at 0x4C into the state's parameters. */
+/* When params is not null, copies its pair at 0x1C into the mode's view angles and the first six of
+ * its m_float into the state's parameters. */
 CameraModeLookFront::CameraModeLookFront(const UnkCameraModeParams_8000EBB0 *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xAC(new UnkLookFrontState_801C557C) {
     if (params != NULL) {
         m_points.SetViewAngles(params->fn_801C5194());
-        field_0xAC->field_0x0 = params->field_0x4C[0];
-        field_0xAC->field_0x4 = params->field_0x4C[1];
-        field_0xAC->field_0x8 = params->field_0x4C[2];
-        field_0xAC->field_0xC = params->field_0x4C[3];
-        field_0xAC->field_0x10 = params->field_0x4C[4];
-        field_0xAC->field_0x14 = params->field_0x4C[5];
+        field_0xAC->field_0x0 = params->m_float[0];
+        field_0xAC->field_0x4 = params->m_float[1];
+        field_0xAC->field_0x8 = params->m_float[2];
+        field_0xAC->field_0xC = params->m_float[3];
+        field_0xAC->field_0x10 = params->m_float[4];
+        field_0xAC->field_0x14 = params->m_float[5];
     }
 }
 
