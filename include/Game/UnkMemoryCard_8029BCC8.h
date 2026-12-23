@@ -92,6 +92,23 @@ class UnkMemoryCard_8029BCC8 {
     int fn_8029BC20();
 
   private:
+    /* Probes the card until the SDK is no longer busy and returns the result. Matching workaround:
+     * an inferred inline member (name inferred), of which no copy is known (the other consoles'
+     * releases do not have this code). The twelve start functions begin with these statements, and
+     * all of them stay calls in fn_8029B798 (USA (GUPE8P) 0x8029B7C8 to 0x8029B84C), down to the
+     * 0x48 bytes of fn_8029A39C, which the compiler does to functions of that size only when they
+     * contain a call that could be expanded as well. Revisit when a release with a
+     * copy turns up. */
+    s32 Probe() {
+        s32 result;
+        s32 memSize;
+        s32 sectorSize;
+
+        do {
+            result = CARDProbeEx(channel, &memSize, &sectorSize);
+        } while (result == CARD_RESULT_BUSY);
+        return result;
+    }
     /* State 14 step: reads the status of each directory entry and counts the files with the
      * game's company and game codes whose names contain the requested name. */
     void fn_8029A278();

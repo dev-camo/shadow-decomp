@@ -4,138 +4,6 @@
 
 #include <cstring>
 
-UnkCardImage_8029C00C *UnkCardImage_8029C00C::fn_8029C16C(void *banner, void *bannerPalette,
-                                                          void *icons, void *iconPalette,
-                                                          int iconCount, int iconAnim,
-                                                          int iconSpeed, const char *title,
-                                                          const char *comment) {
-    return new UnkCardImage_8029C00C(banner, bannerPalette, icons, iconPalette, iconCount, iconAnim,
-                                     iconSpeed, title, comment);
-}
-
-UnkCardImage_8029C00C::UnkCardImage_8029C00C(void *banner, void *bannerPalette, void *icons,
-                                             void *iconPalette, int iconCount, int iconAnim,
-                                             int iconSpeed, const char *title,
-                                             const char *comment) {
-    char *text;
-
-    field_0x8 = banner;
-    field_0xC = bannerPalette;
-    field_0x10 = icons;
-    field_0x14 = iconPalette;
-    field_0x24 = iconCount;
-    field_0x28 = iconAnim;
-    field_0x2C = iconSpeed;
-    field_0x4 = new char[64];
-    memset(field_0x4, 0, 64);
-    text = field_0x4;
-    strncpy(text, title, 32);
-    strncpy(text + 32, comment, 32);
-    field_0x18 = 0;
-    field_0x0 = 64;
-    field_0x1C = field_0x0;
-    if (field_0x8 != NULL) {
-        if (field_0xC == NULL) {
-            field_0x0 += 0x1800;
-        } else {
-            field_0x0 += 0xC00 + 0x200;
-        }
-    }
-    field_0x20 = field_0x0;
-    if (field_0x24 <= 0 || field_0x10 == NULL) {
-        field_0x24 = 1;
-        field_0x10 = NULL;
-        field_0x14 = NULL;
-    }
-    if (field_0x24 > 8) {
-        field_0x24 = 8;
-    }
-    if (field_0x14 == NULL) {
-        field_0x0 += field_0x24 * 0x800;
-    } else {
-        //! @bug The C8 icon size uses the iconCount argument, not the clamped count.
-        field_0x0 += iconCount * 0x400 + 0x200;
-    }
-}
-
-UnkCardImage_8029C00C::~UnkCardImage_8029C00C() {
-    if (field_0x4 != NULL) {
-        delete[] field_0x4;
-    }
-}
-
-u32 UnkCardImage_8029C00C::fn_8029BFB0() {
-    return field_0x0;
-}
-
-u32 UnkCardImage_8029C00C::fn_8029BE98(void *buffer) {
-    u8 *dst = (u8 *)buffer;
-
-    memcpy(dst, field_0x4, 64);
-    dst += 64;
-    if (field_0x8 != NULL) {
-        if (field_0xC == NULL) {
-            memcpy(dst, field_0x8, 0x1800);
-            dst += 0x1800;
-        } else {
-            memcpy(dst, field_0x8, 0xC00);
-            memcpy(dst + 0xC00, field_0xC, 0x200);
-            dst += 0xC00 + 0x200;
-        }
-    }
-    if (field_0x10 == NULL) {
-        /* One 32x32 RGB5A3 icon of descending colour values. */
-        u16 *pixel = (u16 *)dst;
-        u16 color = 0xFFFF;
-        int y;
-        int x;
-
-        for (y = 0; y < 32; y++) {
-            for (x = 0; x < 32; x++) {
-                *pixel++ = color--;
-            }
-        }
-    } else if (field_0x14 == NULL) {
-        memcpy(dst, field_0x10, field_0x24 * 0x800);
-    } else {
-        memcpy(dst, field_0x10, field_0x24 * 0x400);
-        //! @bug The palette is copied to dst + 1, over the icon data, instead of after it.
-        memcpy(dst + 1, field_0x14, field_0x24 * 0x200);
-    }
-    return field_0x0;
-}
-
-int UnkCardImage_8029C00C::fn_8029BE70() {
-    if (field_0x8 == NULL) {
-        return CARD_STAT_BANNER_NONE;
-    }
-    return field_0xC == NULL ? CARD_STAT_BANNER_RGB5A3 : CARD_STAT_BANNER_C8;
-}
-
-int UnkCardImage_8029C00C::fn_8029BE5C() {
-    return field_0x14 == NULL ? CARD_STAT_ICON_RGB5A3 : CARD_STAT_ICON_C8;
-}
-
-int UnkCardImage_8029C00C::fn_8029BE2C() {
-    switch (field_0x2C) {
-    default:
-        return CARD_STAT_SPEED_SLOW;
-    case 1:
-        return CARD_STAT_SPEED_MIDDLE;
-    case 0:
-        return CARD_STAT_SPEED_FAST;
-    }
-}
-
-int UnkCardImage_8029C00C::fn_8029BE10() {
-    switch (field_0x28) {
-    default:
-        return CARD_STAT_ANIM_LOOP;
-    case 1:
-        return CARD_STAT_ANIM_BOUNCE;
-    }
-}
-
 UnkMemoryCard_8029BCC8 *UnkMemoryCard_8029BCC8::fn_8029BDB4(int channel) {
     if (channel < 0 || channel >= 2) {
         return NULL;
@@ -477,14 +345,9 @@ void UnkMemoryCard_8029BCC8::fn_8029B498(s32 result) {
 }
 
 bool UnkMemoryCard_8029BCC8::fn_8029B3E0() {
-    s32 probe;
-    s32 sectorSize;
-    s32 memSize;
+    s32 probe = Probe();
     int state;
 
-    do {
-        probe = CARDProbeEx(channel, &memSize, &sectorSize);
-    } while (probe == CARD_RESULT_BUSY);
     switch (probe) {
     default:
     case CARD_RESULT_FATAL_ERROR:
@@ -511,14 +374,9 @@ bool UnkMemoryCard_8029BCC8::fn_8029B3E0() {
 }
 
 void UnkMemoryCard_8029BCC8::fn_8029B320() {
-    s32 probe;
-    s32 sectorSize;
-    s32 memSize;
+    s32 probe = Probe();
     int state;
 
-    do {
-        probe = CARDProbeEx(channel, &memSize, &sectorSize);
-    } while (probe == CARD_RESULT_BUSY);
     switch (probe) {
     default:
     case CARD_RESULT_FATAL_ERROR:
@@ -544,14 +402,9 @@ void UnkMemoryCard_8029BCC8::fn_8029B320() {
 }
 
 void UnkMemoryCard_8029BCC8::fn_8029B278() {
-    s32 probe;
-    s32 sectorSize;
-    s32 memSize;
+    s32 probe = Probe();
     int state;
 
-    do {
-        probe = CARDProbeEx(channel, &memSize, &sectorSize);
-    } while (probe == CARD_RESULT_BUSY);
     switch (probe) {
     default:
     case CARD_RESULT_FATAL_ERROR:
@@ -575,14 +428,9 @@ void UnkMemoryCard_8029BCC8::fn_8029B278() {
 }
 
 void UnkMemoryCard_8029BCC8::fn_8029B1D0() {
-    s32 probe;
-    s32 sectorSize;
-    s32 memSize;
+    s32 probe = Probe();
     int state;
 
-    do {
-        probe = CARDProbeEx(channel, &memSize, &sectorSize);
-    } while (probe == CARD_RESULT_BUSY);
     switch (probe) {
     default:
     case CARD_RESULT_FATAL_ERROR:
@@ -606,14 +454,7 @@ void UnkMemoryCard_8029BCC8::fn_8029B1D0() {
 }
 
 bool UnkMemoryCard_8029BCC8::fn_8029B15C() {
-    s32 probe;
-    s32 sectorSize;
-    s32 memSize;
-
-    do {
-        probe = CARDProbeEx(channel, &memSize, &sectorSize);
-    } while (probe == CARD_RESULT_BUSY);
-    if (probe != CARD_RESULT_READY) {
+    if (Probe() != CARD_RESULT_READY) {
         return false;
     }
     return CARDMountAsync(channel, field_0x0->workArea, NULL, NULL) != CARD_RESULT_BUSY;
@@ -649,14 +490,7 @@ void UnkMemoryCard_8029BCC8::fn_8029B088() {
 }
 
 bool UnkMemoryCard_8029BCC8::fn_8029B020() {
-    s32 probe;
-    s32 sectorSize;
-    s32 memSize;
-
-    do {
-        probe = CARDProbeEx(channel, &memSize, &sectorSize);
-    } while (probe == CARD_RESULT_BUSY);
-    if (probe != CARD_RESULT_READY) {
+    if (Probe() != CARD_RESULT_READY) {
         return false;
     }
     return CARDCheckAsync(channel, NULL) != CARD_RESULT_BUSY;
@@ -723,15 +557,9 @@ void UnkMemoryCard_8029BCC8::fn_8029AF10() {
 }
 
 bool UnkMemoryCard_8029BCC8::fn_8029AE7C() {
-    s32 probe;
-    s32 sectorSize;
-    s32 memSize;
     s32 result;
 
-    do {
-        probe = CARDProbeEx(channel, &memSize, &sectorSize);
-    } while (probe == CARD_RESULT_BUSY);
-    if (probe != CARD_RESULT_READY) {
+    if (Probe() != CARD_RESULT_READY) {
         return false;
     }
     result = CARDOpen(channel, field_0x0->fileName, &field_0x0->fileInfo);
@@ -782,15 +610,9 @@ void UnkMemoryCard_8029BCC8::fn_8029AD94() {
 }
 
 bool UnkMemoryCard_8029BCC8::fn_8029AD00() {
-    s32 probe;
-    s32 sectorSize;
-    s32 memSize;
     s32 result;
 
-    do {
-        probe = CARDProbeEx(channel, &memSize, &sectorSize);
-    } while (probe == CARD_RESULT_BUSY);
-    if (probe != CARD_RESULT_READY) {
+    if (Probe() != CARD_RESULT_READY) {
         return false;
     }
     result = CARDGetStatus(channel, field_0x0->fileNo, &field_0x0->stat);
@@ -846,14 +668,7 @@ void UnkMemoryCard_8029BCC8::fn_8029ABD4() {
 }
 
 bool UnkMemoryCard_8029BCC8::fn_8029AB6C() {
-    s32 probe;
-    s32 sectorSize;
-    s32 memSize;
-
-    do {
-        probe = CARDProbeEx(channel, &memSize, &sectorSize);
-    } while (probe == CARD_RESULT_BUSY);
-    if (probe != CARD_RESULT_READY) {
+    if (Probe() != CARD_RESULT_READY) {
         return false;
     }
     return CARDFormatAsync(channel, NULL) != CARD_RESULT_BUSY;
@@ -882,15 +697,9 @@ void UnkMemoryCard_8029BCC8::fn_8029AAE8() {
 }
 
 bool UnkMemoryCard_8029BCC8::fn_8029AA70() {
-    s32 probe;
-    s32 sectorSize;
-    s32 memSize;
     UnkMemoryCardFile_8029BCC8 *file;
 
-    do {
-        probe = CARDProbeEx(channel, &memSize, &sectorSize);
-    } while (probe == CARD_RESULT_BUSY);
-    if (probe != CARD_RESULT_READY) {
+    if (Probe() != CARD_RESULT_READY) {
         return false;
     }
     file = field_0x0;
@@ -935,14 +744,7 @@ void UnkMemoryCard_8029BCC8::fn_8029A990() {
 }
 
 bool UnkMemoryCard_8029BCC8::fn_8029A920() {
-    s32 probe;
-    s32 sectorSize;
-    s32 memSize;
-
-    do {
-        probe = CARDProbeEx(channel, &memSize, &sectorSize);
-    } while (probe == CARD_RESULT_BUSY);
-    if (probe != CARD_RESULT_READY) {
+    if (Probe() != CARD_RESULT_READY) {
         return false;
     }
     return CARDDeleteAsync(channel, field_0x0->fileName, NULL) != CARD_RESULT_BUSY;
@@ -971,14 +773,7 @@ void UnkMemoryCard_8029BCC8::fn_8029A89C() {
 }
 
 bool UnkMemoryCard_8029BCC8::fn_8029A824() {
-    s32 probe;
-    s32 sectorSize;
-    s32 memSize;
-
-    do {
-        probe = CARDProbeEx(channel, &memSize, &sectorSize);
-    } while (probe == CARD_RESULT_BUSY);
-    if (probe != CARD_RESULT_READY) {
+    if (Probe() != CARD_RESULT_READY) {
         return false;
     }
     return CARDReadAsync(&field_0x0->fileInfo, field_0x28, field_0x24, 0, NULL) != CARD_RESULT_BUSY;
@@ -1007,14 +802,7 @@ void UnkMemoryCard_8029BCC8::fn_8029A7A0() {
 }
 
 bool UnkMemoryCard_8029BCC8::fn_8029A728() {
-    s32 probe;
-    s32 sectorSize;
-    s32 memSize;
-
-    do {
-        probe = CARDProbeEx(channel, &memSize, &sectorSize);
-    } while (probe == CARD_RESULT_BUSY);
-    if (probe != CARD_RESULT_READY) {
+    if (Probe() != CARD_RESULT_READY) {
         return false;
     }
     return CARDWriteAsync(&field_0x0->fileInfo, field_0x28, field_0x24, 0, NULL) !=
@@ -1060,14 +848,7 @@ void UnkMemoryCard_8029BCC8::fn_8029A5C0() {
 }
 
 bool UnkMemoryCard_8029BCC8::fn_8029A578() {
-    s32 probe;
-    s32 sectorSize;
-    s32 memSize;
-
-    do {
-        probe = CARDProbeEx(channel, &memSize, &sectorSize);
-    } while (probe == CARD_RESULT_BUSY);
-    return probe == CARD_RESULT_READY;
+    return Probe() == CARD_RESULT_READY;
 }
 
 void UnkMemoryCard_8029BCC8::fn_8029A4DC() {
@@ -1097,15 +878,9 @@ void UnkMemoryCard_8029BCC8::fn_8029A4DC() {
 }
 
 bool UnkMemoryCard_8029BCC8::fn_8029A468() {
-    s32 probe;
-    s32 sectorSize;
-    s32 memSize;
     UnkMemoryCardFile_8029BCC8 *file;
 
-    do {
-        probe = CARDProbeEx(channel, &memSize, &sectorSize);
-    } while (probe == CARD_RESULT_BUSY);
-    if (probe != CARD_RESULT_READY) {
+    if (Probe() != CARD_RESULT_READY) {
         return false;
     }
     file = field_0x0;
@@ -1135,14 +910,7 @@ void UnkMemoryCard_8029BCC8::fn_8029A3E4() {
 }
 
 bool UnkMemoryCard_8029BCC8::fn_8029A39C() {
-    s32 probe;
-    s32 sectorSize;
-    s32 memSize;
-
-    do {
-        probe = CARDProbeEx(channel, &memSize, &sectorSize);
-    } while (probe == CARD_RESULT_BUSY);
-    return probe == CARD_RESULT_READY;
+    return Probe() == CARD_RESULT_READY;
 }
 
 #ifndef SHADOW_MATCHING
