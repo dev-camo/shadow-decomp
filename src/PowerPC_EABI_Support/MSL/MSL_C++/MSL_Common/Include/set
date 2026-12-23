@@ -3,16 +3,15 @@
 
 #include <map>
 
-/* The parts of <set> that the game uses so far: the set of ElecBarSub pointers of the ELEC_BAR
- * gadget. The set keeps its values in the red-black tree of <map> (__tree, with the value as its
- * own key).
+/* The parts of <set> that the game uses so far. The set keeps its values in the red-black tree of
+ * <map> (__tree, with the value as its own key).
  *
  * The set's iterator wraps the tree's constant iterator. The GameCube code has an out-of-line copy
- * of each member of this iterator that the gadget uses (its default constructor and the one from
- * the tree iterator, operator*, the postfix operator++, operator== and operator!=, each calling the tree
- * iterator's inline member, the compiler-generated copy constructor, and the compiler-generated
- * assignment, which calls the tree iterator's out-of-line one) and of the set's begin, end and
- * insert, which convert the tree's iterators to it. */
+ * of each member of this iterator that the ELEC_BAR gadget uses (its default constructor and the
+ * one from the tree iterator, operator*, the postfix operator++, operator== and operator!=, each
+ * calling the tree iterator's inline member, the compiler-generated copy constructor, and the
+ * compiler-generated assignment, which calls the tree iterator's out-of-line one) and of the set's
+ * begin, end and insert, which convert the tree's iterators to it. */
 namespace std {
 
 template <class Key, class Compare = less<Key>, class Allocator = allocator<Key> > class set {
@@ -49,6 +48,36 @@ template <class Key, class Compare = less<Key>, class Allocator = allocator<Key>
         }
         friend bool operator!=(const iterator &x, const iterator &y) {
             return x.i_ != y.i_;
+        }
+
+      private:
+        tree_const_iterator i_;
+    };
+
+    /* The constant iterator. The file of the ELEC_PANEL gadget's manager task has two copy
+     * constructors of a set's iterator: one for the increment in the loop over the groups (USA
+     * (GUPE8P) 0x8025B78C) and one for the result of insert (0x8025BB74). So the loop uses a type
+     * of its own. begin and end return the iterator above; the loop converts what begin returns
+     * (0x8025B9A4), and the comparison with end converts its right side (0x8025B674). */
+    class const_iterator {
+      public:
+        const_iterator() {}
+        const_iterator(const iterator &i) : i_(i) {}
+
+        const value_type &operator*() const {
+            return *i_;
+        }
+        const_iterator operator++(int) {
+            const_iterator tmp(*this);
+            ++i_;
+            return tmp;
+        }
+
+        friend bool operator!=(const const_iterator &x, const const_iterator &y) {
+            return x.i_ != y.i_;
+        }
+        friend bool operator!=(const const_iterator &x, const iterator &y) {
+            return x != const_iterator(y);
         }
 
       private:

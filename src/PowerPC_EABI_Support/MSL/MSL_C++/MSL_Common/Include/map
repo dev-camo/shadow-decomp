@@ -375,6 +375,11 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
             __tree_ops<__tree_node_base>::advance(node_);
             return *this;
         }
+        const_iterator operator++(int) {
+            const_iterator previous(*this);
+            __tree_ops<__tree_node_base>::advance(node_);
+            return previous;
+        }
         bool operator==(const const_iterator &x) const {
             return node_ == x.node_;
         }
@@ -394,6 +399,8 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
         }
     }
 
+    __tree &operator=(const __tree &x);
+
     size_type size() const {
         return __size();
     }
@@ -412,9 +419,9 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
     }
 
     /* Member templates like find (inferred): the compiler emits those apart from the tree's other
-     * functions, and in both files that use a multimap the original has the two bounds there
-     * (USA (GUPE8P) 0x8036E5F4 and 0x8036E770 in csdmProject.cpp, 0x8025BFDC in ElecPanel.cpp,
-     * where find follows them). */
+     * functions, and in both files that use a multimap's bounds the original has them there
+     * (USA (GUPE8P) 0x8036E5F4 and 0x8036E770 in csdmProject.cpp, 0x8025BFDC in the file of the
+     * ELEC_PANEL gadget's manager task, where find follows them). */
     template <class K> iterator lower_bound(const K &k);
     template <class K> iterator upper_bound(const K &k);
     pair<iterator, iterator> equal_range(const Key &k) {
@@ -436,6 +443,9 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
 
   private:
     void __destroy(__tree_node_base *x);
+    /* Copies the node x with its subtrees and returns the copy, whose parent link the caller
+     * sets. */
+    node *__copy(const __tree_node_base *x);
 
   public:
     /* Matching workaround: the key operations are inferred to be member templates.
@@ -475,10 +485,16 @@ template <class Key, class Value, class Compare, class Allocator> class __tree {
     __tree_node_base *&root() {
         return __tree_left_link(end_node());
     }
+    const __tree_node_base *root() const {
+        return __tree_left_link(end_node());
+    }
     __tree_node_base *&__begin() {
         return begin_.first();
     }
     Compare &comp() {
+        return begin_.second();
+    }
+    const Compare &comp() const {
         return begin_.second();
     }
 
@@ -495,6 +511,49 @@ template <class Key, class Value, class Compare, class Allocator>
 __tree<Key, Value, Compare, Allocator>::__tree(const Compare &comp, const Allocator &a)
     : size_(a, 0), header_(node_allocator()), begin_(comp) {
     __begin() = end_node();
+}
+
+template <class Key, class Value, class Compare, class Allocator>
+__tree<Key, Value, Compare, Allocator> &
+__tree<Key, Value, Compare, Allocator>::operator=(const __tree &x) {
+    if (this == &x) {
+        return *this;
+    }
+    clear();
+    if (x.root() != 0) {
+        root() = __copy(x.root());
+        root()->set_parent(end_node());
+    }
+    __size() = x.__size();
+    comp() = x.comp();
+    if (root() != 0) {
+        __tree_node_base *leftmost = root();
+        while (leftmost->left_ != 0) {
+            leftmost = leftmost->left_;
+        }
+        __begin() = leftmost;
+    } else {
+        __begin() = end_node();
+    }
+    return *this;
+}
+
+template <class Key, class Value, class Compare, class Allocator>
+typename __tree<Key, Value, Compare, Allocator>::node *
+__tree<Key, Value, Compare, Allocator>::__copy(const __tree_node_base *x) {
+    node *n = __node_alloc().allocate(1, 0);
+    n->left_ = n->right_ = 0;
+    if (x->left_ != 0) {
+        n->left_ = __copy(x->left_);
+        n->left_->set_parent(n);
+    }
+    if (x->right_ != 0) {
+        n->right_ = __copy(x->right_);
+        n->right_->set_parent(n);
+    }
+    __alloc().construct(&n->value_, static_cast<const node *>(x)->value_);
+    __tree_ops<__tree_node_base>::set_color(n, __tree_ops<__tree_node_base>::get_color(x));
+    return n;
 }
 
 template <class Key, class Value, class Compare, class Allocator>
@@ -805,6 +864,7 @@ class multimap {
   public:
     typedef typename tree_type::size_type size_type;
     typedef typename tree_type::iterator iterator;
+    typedef typename tree_type::const_iterator const_iterator;
 
     multimap() : tree_(value_compare(), Allocator()) {}
 
