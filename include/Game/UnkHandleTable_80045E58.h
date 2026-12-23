@@ -14,9 +14,28 @@ struct UnkHandleSlot_80045ED8 {
     /* Advances the handle's serial, copies the handle into user's and registers user in the slot
      * (USA (GUPE8P) 0x80045ED8). Requires a live user. */
     void Assign(HandleUser *user);
-    /* The registered user when handle is the slot's current handle, otherwise null
-     * (0x80045CCC). */
-    HandleUser *Get(UnkHandle_80039ED4 handle);
+    /* Resets handle to the default, invalid one and frees the slot. Matching workaround: an
+     * inferred inline member (name inferred). The table's Unregister uses the handle's GetIndex
+     * twice. The first use is expanded, the second one is a call on the GameCube (0x80045D34) and
+     * in the PS2 release (SLUS-21261, 0x4672FC). When a statement is one call of an inline
+     * function, both compilers leave the calls in its object expression and in its arguments. The
+     * two stores are written out because with a call of the handle's Reset this function stays a
+     * call itself. Revisit when the slot's original members are known. */
+    void Release(UnkHandle_80039ED4 *handle) {
+        handle->m_serial = 0;
+        handle->m_index = -1;
+        m_user = 0;
+    }
+    /* The registered user when handle is the slot's current handle, otherwise null (0x80045CCC).
+     * Inline (inferred): its copy stands right behind Find, its only caller, here and in the PS2
+     * release (0x4672A0), and in front of the table's constructor in the Xbox release (NA
+     * 0x1ACD0). */
+    HandleUser *Get(UnkHandle_80039ED4 handle) {
+        if (handle == m_handle) {
+            return m_user;
+        }
+        return 0;
+    }
 
     /* 0x0 */ UnkHandle_80039ED4 m_handle;
     /* 0x4 */ HandleUser *m_user;
@@ -38,20 +57,18 @@ class UnkHandleTable_80045E58 {
     /* Frees the slots (fn_80049B34). */
     ~UnkHandleTable_80045E58();
     /* Registers user in the first free slot from the cursor on, trying at most SLOT_COUNT + 1
-     * slots; the cursor advances past each used slot and wraps at SLOT_COUNT. Returns 1, or 0
-     * when no slot was free (0x80045D84). */
-    int Register(HandleUser *user);
-    /* Frees the slot of *handle and resets *handle to its default (0, -1). Returns 1, or 0 when
+     * slots; the cursor advances past each used slot and wraps at SLOT_COUNT. Returns false when
+     * no slot was free (0x80045D84). This function and Unregister return a byte in the Xbox
+     * release (NA 0x1ADBF, 0x1ADF8). */
+    bool Register(HandleUser *user);
+    /* Frees the slot of *handle and resets *handle to its default (0, -1). Returns false when
      * *handle was already invalid (index -1). Requires 0 <= index < SLOT_COUNT otherwise
      * (0x80045D0C). The serial is not compared: a stale handle frees the slot's current
      * user. */
-    int Unregister(UnkHandle_80039ED4 *handle);
+    bool Unregister(UnkHandle_80039ED4 *handle);
     /* The user that handle refers to, or null when handle is invalid (index -1) or its slot has
-     * been given out again. Requires 0 <= index < SLOT_COUNT otherwise (0x80045C7C).
-     * Matching workaround: handle is const (inferred). The original reads the index once for the
-     * check, the slot and the copy passed to Get; with a non-const parameter the copy reads it
-     * again. Revisit when the original declaration is known. */
-    HandleUser *Find(const UnkHandle_80039ED4 handle);
+     * been given out again. Requires 0 <= index < SLOT_COUNT otherwise (0x80045C7C). */
+    HandleUser *Find(UnkHandle_80039ED4 handle);
 
     /* 0x0 */ UnkHandleSlot_80045ED8 *m_slots;
     /* The slot that Register looks at first. */

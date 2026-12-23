@@ -10,7 +10,7 @@ HandleUser *fn_80045A98(const UnkHandle_80039ED4 &handle) {
     return UnkHandleTableSingleton_80045A00::Instance()->Find(handle);
 }
 
-int fn_80045A64(HandleUser &user) {
+bool fn_80045A64(HandleUser &user) {
     return UnkHandleTableSingleton_80045A00::Instance()->Register(&user);
 }
 
