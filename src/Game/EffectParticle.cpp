@@ -135,7 +135,7 @@ void EffectParticleExecUnit::fn_804281D4() {
     }
 }
 
-EffectParticle::EffectParticle(const UnkEffectElementData *definition, EffectLaunchInfo *info,
+EffectParticle::EffectParticle(UnkEffectElementData *definition, EffectLaunchInfo *info,
                                EffectManager *manager)
     : EffectElement(definition, info, manager), m_head(0), m_tail(0), m_commandFlags(0),
       m_definitionFlags(0), m_count(0), field_0x114(0.0f), field_0x118(0.0f), m_command(0),

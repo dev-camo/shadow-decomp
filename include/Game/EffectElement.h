@@ -27,8 +27,7 @@ enum {
 /* Class name from RTTI. Method and member names are inferred where not placeholders. */
 class EffectElement {
   public:
-    EffectElement(const UnkEffectElementData *definition, EffectLaunchInfo *info,
-                  EffectManager *manager);
+    EffectElement(UnkEffectElementData *definition, EffectLaunchInfo *info, EffectManager *manager);
     virtual ~EffectElement();
     virtual void Update(float deltaTime) = 0;
     virtual void Render() = 0;
@@ -93,7 +92,9 @@ class EffectElement {
     /* 0x30 */ int field_0x30;
     /* 0x34 */ boost::shared_ptr<EffectElement> m_renderPrev;
     /* 0x3C */ boost::shared_ptr<EffectElement> m_renderNext;
-    /* 0x44 */ const UnkEffectElementData *m_definition;
+    /* Not a pointer to const: EffectShimmerRW3::Render reads a byte through it, and GC/2.7 gives
+     * the byte another register if the pointer is to const. */
+    /* 0x44 */ UnkEffectElementData *m_definition;
     /* 0x48 */ const Matrix34 *m_matrixSource;
     /* 0x4C */ const Vector3 *m_translationSource;
     /* 0x50 */ const Vector3 *m_rotationSource;

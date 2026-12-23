@@ -59,7 +59,7 @@ CHECK_SIZEOF(EffectParticleExecUnit, 0x7C);
  * are inferred from their users. */
 class EffectParticle : public EffectElement {
   public:
-    EffectParticle(const UnkEffectElementData *definition, EffectLaunchInfo *info,
+    EffectParticle(UnkEffectElementData *definition, EffectLaunchInfo *info,
                    EffectManager *manager);
     virtual ~EffectParticle();
     virtual void Update(float deltaTime);

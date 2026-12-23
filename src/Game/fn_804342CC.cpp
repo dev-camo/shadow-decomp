@@ -709,8 +709,8 @@ void EffectShimmerRW3::Render() {
         m_quad[i].u = spanU * (x / rect.w) + uvX.x;
         m_quad[i].v = spanV * (y / rect.h) + uvY.x;
     }
-    const System::UnkEffectElementData10 *definition =
-        static_cast<const System::UnkEffectElementData10 *>(m_definition);
+    System::UnkEffectElementData10 *definition =
+        static_cast<System::UnkEffectElementData10 *>(m_definition);
     unsigned char alpha = definition->field_0x30;
     float twoPi = 2.0f * lbl_805FAD38;
     switch (m_parameters->type) {

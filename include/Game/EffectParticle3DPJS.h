@@ -14,8 +14,8 @@ class EffectParticle3DPJS : public SonicteamUSA::System::Effect::EffectParticle3
   public:
     /* When ELEMENT_ACTIVE is set and m_clump is non-null with a non-zero fn_80169364(m_clump),
      * replaces m_world with the world table entry for fn_80169350(fn_80169364(m_clump)). */
-    EffectParticle3DPJS(const System::UnkEffectElementData5 *definition,
-                        System::EffectLaunchInfo *info, System::EffectManager *manager);
+    EffectParticle3DPJS(System::UnkEffectElementData5 *definition, System::EffectLaunchInfo *info,
+                        System::EffectManager *manager);
     virtual ~EffectParticle3DPJS();
 };
 CHECK_SIZEOF(EffectParticle3DPJS, 0x188);
