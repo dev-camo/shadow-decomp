@@ -33,6 +33,8 @@ class UnkStaffRollMovies_803437D8 {
     /* Builds the list for routes 0 to 3: the movies the player has unlocked, sharing the pages in
      * proportion to their lengths, and the final movie. */
     void fn_80342E90(const UnkStaffRollState_80342244 *roll);
+    /* Builds the list for route 4 (name inferred). */
+    void BuildRoute4List(const UnkStaffRollState_80342244 *roll);
     /* Switches to the next movie when the page passes the current one's last page, keeps the
      * movie silenced and fades it at the ends. */
     void fn_80343568(const UnkStaffRollState_80342244 *roll);
