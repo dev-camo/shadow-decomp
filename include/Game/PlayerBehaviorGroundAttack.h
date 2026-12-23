@@ -35,9 +35,9 @@ class GroundAttack : public Behavior {
      * m_player->field_0x74, and adds m_player->field_0xC4 * 60.0f to m_player->field_0x18. m_player
      * must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
-    /* Handles CharCommand types 0x102 (sets m_flags bit 2 when player flag 0x1E is clear, and sets
-     * command->m_flags bit 1) and 0x103 (resets m_flags bit 3 and sets command->m_flags bit 1).
-     * command and (for 0x102) m_player must be non-null (unchecked). */
+    /* Handles CharCommand types 0x102 (sets m_flags bit 2 when player flag 0x1E is clear) and 0x103
+     * (resets m_flags bit 3), and marks them as received. command and (for 0x102) m_player must be
+     * non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* When m_comboStep <= 2, adds m_player->field_0xB8 * 400.0f to m_player->field_0x24 and calls
      * fn_80093AF8(m_player, 2.0f * dt). Runs m_player->fn_80079720() and

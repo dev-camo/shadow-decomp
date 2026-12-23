@@ -83,7 +83,7 @@ void Dead::fn_80072420(CharCommand *command) {
         case 0x137:
             break;
         default:
-            command->m_flags |= 0x2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         }
     }

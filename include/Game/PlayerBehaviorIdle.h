@@ -30,8 +30,8 @@ class Idle : public Behavior {
     virtual void fn_802EB454(int nextId);
     /* Requires fn_802EB4B8() to have initialized m_idleCount before handling command 0x132. For
      * command id 0x132, increments m_idleCount; when m_idleCount >= 5 and player flag 0x1E is
-     * clear, resets m_idleCount = 0, calls m_player->field_0x230->fn_800AA7B8(-2.0f), and marks
-     * command->m_flags |= 0x2; otherwise calls fn_800AA7B8(-1.0f). command, m_player, and
+     * clear, resets m_idleCount = 0, calls m_player->field_0x230->fn_800AA7B8(-2.0f), and marks the
+     * command as received; otherwise calls fn_800AA7B8(-1.0f). command, m_player, and
      * m_player->field_0x230 (when command->m_type == 0x132) must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Does nothing when player flag 0x47 is clear. Otherwise calls m_player->fn_80079720() and

@@ -32,8 +32,8 @@ class Jump : public Behavior {
      * jump-ball effect (field_0x230->field_0x28[0]) for removal when still alive. m_player and
      * referenced sub-tasks must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
-    /* Handles command 0x105 by clearing m_flags bit 4, zeroing m_holdTimer, and setting
-     * command->m_flags |= 2. command must be non-null (unchecked). */
+    /* Handles command 0x105 by clearing m_flags bit 4, zeroing m_holdTimer, and marking the command
+     * as received. command must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Advances Jump through states 0-4, applying hold boost, gravity/steering, motion transitions,
      * and landing/fall transitions. m_player and referenced sub-tasks must be non-null

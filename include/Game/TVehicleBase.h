@@ -200,10 +200,9 @@ class TVehicleBase : public CharInfo {
      * replaces it, and Vehicle::VehicleTask's update reads it every frame, so the float must stay
      * readable until then. */
     bool fn_801B67CC(const boost::weak_ptr<CharInfo> &character);
-    /* Sets bit 1 of the command's flag byte at 0x7 for the command types 0xB, 0xC, 0x101,
-     * 0x121, 0x122, 0x12B and 0x12C; then, unless that bit is set, passes the command to
-     * fn_801DC97C of the character info at 0x80 when it has not expired and sets the bit
-     * (0x801B6860). */
+    /* Marks commands as received for the types 0xB, 0xC, 0x101, 0x121, 0x122, 0x12B and 0x12C;
+     * then, unless it is marked, passes the command to fn_801DC97C of the character info at 0x80
+     * when it has not expired and marks it (0x801B6860). */
     void fn_801B6860(CharCommand *command);
     /* Returns the vehicle type, the word at 0x0 of the object at 0x98 (0x801B6938). */
     int fn_801B6938();

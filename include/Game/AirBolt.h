@@ -29,9 +29,9 @@ class AirBolt : public BirdBase {
     /* Resets health/max-health to 20.0f, creates the model, runs BirdBase setup (fn_802CAD60),
      * clears field_0x9C and field_0xEC, and registers collision resources 0x53 and 0x54. */
     virtual void fn_801B634C();
-    /* Handles ControlVehicleCommand (id 0x15) values 6 (sets bit 0 of m_weaponFlags and marks
-     * command handled) and 7 (resets bit 0 of m_weaponFlags and marks command handled), then
-     * delegates to BirdBase::OnCommand. */
+    /* Handles ControlVehicleCommand (id 0x15) values 6 (sets bit 0 of m_weaponFlags and marks the
+     * command as received) and 7 (resets bit 0 of m_weaponFlags and marks the command as received),
+     * then delegates to BirdBase::OnCommand. */
     virtual void OnCommand(CharCommand *command);
     /* Delegates to BirdBase::Update(dt) and updates the lock-on weapon via fn_802CC588(dt). */
     virtual void Update(float dt);

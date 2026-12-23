@@ -15,7 +15,7 @@ namespace GadgetCommand {
 
 /* GadgetCommand::GadgetCommand (class name from RTTI, with CharCommand as its only base). Its
  * constructor truncates id to 16 bits (clrlwi), passes both arguments on to CharCommand's and
- * sets its vtable; the type of arg1 is inferred. The constructor is defined in the class
+ * sets its vtable; the type of priority is inferred. The constructor is defined in the class
  * (inferred): the original's one copy (0x8025E758) lies among the functions of the E_P_COLI
  * gadget's file, between the constructors of MoveEndCommand and MoveStartCommand, which call it,
  * far from the destructor (0x8015D6AC) and fn_801D9CA8, which are defined out of line with the
@@ -23,7 +23,7 @@ namespace GadgetCommand {
  * MoveStartCommand for where those callers are emitted). */
 class GadgetCommand : public CharCommand {
   public:
-    GadgetCommand(int id, int arg1) : CharCommand(id, arg1) {}
+    GadgetCommand(int id, int priority) : CharCommand(id, priority) {}
     virtual ~GadgetCommand();
     virtual const char *fn_801D9CA8() const; /* 0x8015D708 */
 };
@@ -31,13 +31,13 @@ CHECK_SIZEOF(GadgetCommand, 0x14);
 
 /* GadgetCommand::MoveStartCommand and GadgetCommand::MoveEndCommand (class names from RTTI, with
  * GadgetCommand::GadgetCommand as their base): the commands with the ids 0x301 and 0x302. Each
- * constructor (0x8025E798 and 0x8025E704) passes its id and arg1 to the base constructor and
- * stores the float at 0x14; the order of the float and integer parameters is not visible in the
+ * constructor (0x8025E798 and 0x8025E704) passes its id and the priority to the base constructor
+ * and stores the float at 0x14; the order of the float and integer parameters is not visible in the
  * bytes and is inferred. The destructors (0x8025E8C8 and 0x8025E924) only run the base's, and the
- * deleting forms free 0x18 bytes through CharCommand's operator delete. The vtables (0x8054B880
- * and 0x8054B8AC) hold no other functions of their own. The E_P_COLI and BK_TANK_COLI gadgets
- * send the two commands with the fifth of their six parameters as the float, for their types
- * "Move" and "Stop".
+ * deleting forms free 0x18 bytes through CharCommand's operator delete. The vtables (0x8054B880 and
+ * 0x8054B8AC) hold no other functions of their own. The E_P_COLI and BK_TANK_COLI gadgets send the
+ * two commands with the fifth of their six parameters as the float, for their types "Move" and
+ * "Stop".
  *
  * The constructors are defined in the classes and the destructors are implicit (both inferred):
  * the original has one copy of each constructor, destructor and vtable, among the functions and
@@ -55,7 +55,8 @@ CHECK_SIZEOF(GadgetCommand, 0x14);
  * float, and no other receiver is reconstructed: its name is a placeholder. */
 class MoveStartCommand : public GadgetCommand {
   public:
-    MoveStartCommand(float value, int arg1) : GadgetCommand(0x301, arg1), field_0x14(value) {}
+    MoveStartCommand(float value, int priority)
+        : GadgetCommand(0x301, priority), field_0x14(value) {}
 
     /* 0x14 */ float field_0x14;
 };
@@ -63,25 +64,26 @@ CHECK_SIZEOF(MoveStartCommand, 0x18);
 
 class MoveEndCommand : public GadgetCommand {
   public:
-    MoveEndCommand(float waitTime, int arg1) : GadgetCommand(0x302, arg1), m_waitTime(waitTime) {}
+    MoveEndCommand(float waitTime, int priority)
+        : GadgetCommand(0x302, priority), m_waitTime(waitTime) {}
 
     /* 0x14 */ float m_waitTime;
 };
 CHECK_SIZEOF(MoveEndCommand, 0x18);
 
 /* GadgetCommand::AttackStartCommand (class name from RTTI, with GadgetCommand::GadgetCommand as its
- * base). Its constructor (0x8027399C) passes 0x303 and arg1 to the base constructor and stores kind
- * at 0x14 and the two floats at 0x18 and 0x1C. As for MoveStartCommand, the constructor is defined
- * in the class and the destructor is implicit (inferred): the original's copies of both, and its
- * vtable, are among the E_B_COLI gadget's file's, the only creator of the command, at the places
- * where a unit emits such inline and implicit functions. The order of the integer and float
+ * base). Its constructor (0x8027399C) passes 0x303 and the priority to the base constructor and
+ * stores kind at 0x14 and the two floats at 0x18 and 0x1C. As for MoveStartCommand, the constructor
+ * is defined in the class and the destructor is implicit (inferred): the original's copies of both,
+ * and its vtable, are among the E_B_COLI gadget's file's, the only creator of the command, at the
+ * places where a unit emits such inline and implicit functions. The order of the integer and float
  * parameters is not visible in the bytes and is inferred, and so are the member names (from the
  * EGG_BALLOON gadget's OnCommand, which selects its firing by the kind, adds or stores the time and
  * stores the interval). */
 class AttackStartCommand : public GadgetCommand {
   public:
-    AttackStartCommand(int kind, float time, float interval, int arg1)
-        : GadgetCommand(0x303, arg1), m_kind(kind), m_time(time), m_interval(interval) {}
+    AttackStartCommand(int kind, float time, float interval, int priority)
+        : GadgetCommand(0x303, priority), m_kind(kind), m_time(time), m_interval(interval) {}
 
     /* 0x14 */ int m_kind;
     /* 0x18 */ float m_time;
@@ -90,14 +92,15 @@ class AttackStartCommand : public GadgetCommand {
 CHECK_SIZEOF(AttackStartCommand, 0x20);
 
 /* GadgetCommand::AttackEndCommand (class name from RTTI, with GadgetCommand::GadgetCommand as its
- * base). Its constructor (0x80273948) passes 0x304 and arg1 to the base constructor and stores the
- * float at 0x14, and is defined in the class like AttackStartCommand's; the E_B_COLI gadget sends
- * it with 0.0f for its type "StopAttack". The parameter order is inferred as for
+ * base). Its constructor (0x80273948) passes 0x304 and the priority to the base constructor and
+ * stores the float at 0x14, and is defined in the class like AttackStartCommand's; the E_B_COLI
+ * gadget sends it with 0.0f for its type "StopAttack". The parameter order is inferred as for
  * AttackStartCommand; the EGG_BALLOON gadget's OnCommand does not read the float, so its name is a
  * placeholder. */
 class AttackEndCommand : public GadgetCommand {
   public:
-    AttackEndCommand(float value, int arg1) : GadgetCommand(0x304, arg1), field_0x14(value) {}
+    AttackEndCommand(float value, int priority)
+        : GadgetCommand(0x304, priority), field_0x14(value) {}
 
     /* 0x14 */ float field_0x14;
 };

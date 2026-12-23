@@ -132,7 +132,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     void UpdateHeldPosition();
     /* m_charInfo's grab position handler; as ContainerNormal::OnSetGrabPosition. */
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
-    /* m_charInfo's command handler; sets bit 1 of every command's flags byte after handling it.
+    /* m_charInfo's command handler; marks every command as received after handling it.
      * The CastCommand (0x12) and SetTransparentCommand (0x17) cases are ContainerNormal's. The
      * others:
      * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker,

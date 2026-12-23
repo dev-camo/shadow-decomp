@@ -70,9 +70,9 @@ class WallHang : public Behavior {
     virtual void fn_802EB454(int nextId);
     /* Handles command 0x104 (when m_lockTimer <= 0.0f: computes a vector via fn_80091228, sends
      * WallJumpCommand to the locked CharInfo if fn_80078DA0 returns a live record, and requests
-     * behaviour 0x10 via InitializeArgsWallJump; sets command->m_flags |= 2) and command 0x106
-     * (when m_lockTimer <= 0.0f: calls fn_80091640; sets command->m_flags |= 2). command, m_player
-     * and m_player->field_0x22C must be non-null (unchecked). */
+     * behaviour 0x10 via InitializeArgsWallJump; marks the command as received) and command 0x106
+     * (when m_lockTimer <= 0.0f: calls fn_80091640; marks the command as received). command,
+     * m_player and m_player->field_0x22C must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Decrements m_lockTimer (clamped at 0.0f) and m_hangTimer (calling fn_80091640 and returning
      * when < 0.0f); updates state 0 (advances to state 1 when input length^2 > 0.16f and

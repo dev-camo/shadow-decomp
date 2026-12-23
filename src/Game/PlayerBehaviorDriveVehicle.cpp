@@ -139,13 +139,13 @@ void DriveVehicle::fn_80072420(CharCommand *command) {
     switch (command->m_type) {
     case 0x111:
     case 0x112:
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 1:
         if (m_flags.Test(1)) {
             AccelerateInputCommand *accelCmd = static_cast<AccelerateInputCommand *>(command);
             vehicle->fn_801DC980(new AccelerateInputCommand(accelCmd->m_vector, 4));
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
     case 0x15:
@@ -153,7 +153,7 @@ void DriveVehicle::fn_80072420(CharCommand *command) {
             ControlVehicleCommand *ctrlCmd = static_cast<ControlVehicleCommand *>(command);
             vehicle->fn_801DC980(new ControlVehicleCommand(ctrlCmd->m_control, 4));
         }
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
 }

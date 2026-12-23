@@ -83,15 +83,14 @@ CHECK_SIZEOF(InitializeArgsWallJump, 0x20);
  *
  * Its vtable (0x80520030) leaves slots 1, 2, 3 and 5 pure. The pure slots are named after
  * Player::Behavior::Super's implementations and the others after their own implementations; their
- * purpose is unknown. Player::Executer's fn_800A7F14 calls slot 1 of a new behaviour with the
- * m_id of the current one (0x25 when there is none) and the arguments, and changes to the new
- * behaviour only when it returns true; it then calls slot 3 of the current behaviour with the
- * new behaviour's m_id and slot 2 of the new one with the same two arguments as slot 1. The
- * executer's destructor calls slot 3 with 0x25. The parameter types are inferred from those
- * calls; Super's implementations read none of them. The parameter of fn_80072420 is inferred
- * from Super's override, which sets bit 1 of the flags at 0x7 of the command; the base
- * implementation is empty. Update's name is inferred: Super's implementation runs its per-state
- * update with the float. */
+ * purpose is unknown. Player::Executer's fn_800A7F14 calls slot 1 of a new behaviour with the m_id
+ * of the current one (0x25 when there is none) and the arguments, and changes to the new behaviour
+ * only when it returns true; it then calls slot 3 of the current behaviour with the new behaviour's
+ * m_id and slot 2 of the new one with the same two arguments as slot 1. The executer's destructor
+ * calls slot 3 with 0x25. The parameter types are inferred from those calls; Super's
+ * implementations read none of them. The parameter of fn_80072420 is inferred from Super's
+ * override, which marks the command as received; the base implementation is empty. Update's name is
+ * inferred: Super's implementation runs its per-state update with the float. */
 class Behavior {
   public:
     /* Stores the shared pointer, the name and the id at 0x4, 0xC and 0x10 and clears the weak

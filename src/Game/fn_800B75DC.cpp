@@ -37,8 +37,8 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-SetAngleCommand::SetAngleCommand(const UnkRotation3 &angles, int order, int arg1)
-    : CharCommand(3, arg1), m_angles(angles), m_order(order) {}
+SetAngleCommand::SetAngleCommand(const UnkRotation3 &angles, int order, int priority)
+    : CharCommand(3, priority), m_angles(angles), m_order(order) {}
 
 extern "C" {
 

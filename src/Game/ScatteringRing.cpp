@@ -285,7 +285,7 @@ void ScatteringRing::OnCommand(CharCommand &command) {
 
         fn_80238A78(&command, &m_param.position, &rotation, m_param.field_0x34);
         Finish();
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     }

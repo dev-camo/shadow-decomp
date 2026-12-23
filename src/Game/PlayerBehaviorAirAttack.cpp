@@ -70,10 +70,10 @@ void AirAttack::fn_802EB454(int) {
 void AirAttack::fn_80072420(CharCommand *command) {
     switch (command->m_type) {
     case 0x102:
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x103:
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
 }

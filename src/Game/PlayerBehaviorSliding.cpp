@@ -60,12 +60,12 @@ void Sliding::fn_80072420(CharCommand *command) {
             jumpDir.Normalize();
             m_player->field_0x22C->fn_800A7F14(InitializeArgsJump(jumpDir));
         }
-        command->m_flags |= 0x2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x113:
         if (!fn_8008D888()) {
             m_player->field_0x240->fn_80305CA8(0);
-            command->m_flags |= 0x2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
     }

@@ -58,13 +58,13 @@ void TurnOver::fn_80072420(CharCommand *command) {
     switch (command->m_type) {
     case 0x104:
         if (m_flags.Test(3)) {
-            command->m_flags |= 0x2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
     case 0x106:
     case 0x11C:
         m_flags.Set(3);
-        command->m_flags |= 0x2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
 }

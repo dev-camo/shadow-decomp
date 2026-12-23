@@ -88,11 +88,11 @@ void AirBolt::OnCommand(CharCommand *command) {
         switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
         case 6:
             m_weaponFlags.Set(0);
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 7:
             m_weaponFlags.Reset(0);
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         }
         break;

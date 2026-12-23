@@ -21,7 +21,7 @@ class CharInfo;
  * the weak pointer's inline constructor or destructor. */
 class CharCommand {
   public:
-    CharCommand(u16 id, int arg1) : m_type(id), field_0x8(arg1) {
+    CharCommand(u16 id, int priority) : m_type(id), m_priority(priority) {
         m_flags = 0;
         field_0x6 = 0;
     }
@@ -29,40 +29,45 @@ class CharCommand {
     /* The three slots after the destructor, named after CharCommand's implementations (their names
      * and meanings are not known; the derived command classes declare the overrides that their
      * original vtables hold). The first is empty here (0x801D9CFC); the EggLastMech boss's command
-     * handler calls it with a weak pointer to the boss when bit 1 of m_flags is clear. The second
-     * (0x801D9CB0) returns a std::string built from the third's result. The third
-     * (0x801D9CA8) returns a string from .sdata2; the boss's handler prints it with the command id
-     * when bit 1 is still clear after that call. The parameter and return types are inferred from
-     * those uses. The second and the third are const member functions: the print overrides schedule
-     * their member loads as in the original only when this is a pointer to const (measured with
-     * this compiler); ControlVehicleCommand's, for example, loads m_control before the register
-     * saves (0x801DAD54 in the override at 0x801DAD4C). The third is called through the second's
-     * this. */
+     * handler calls it with a weak pointer to the boss for a command that is not marked with
+     * FLAG_RECEIVED. The second (0x801D9CB0) returns a std::string built from the third's result.
+     * The third (0x801D9CA8) returns a string from .sdata2; the boss's handler prints it with the
+     * command id when that call did not mark it either. The parameter and return types are inferred
+     * from those uses. The second and the third are const member functions: the print overrides
+     * schedule their member loads as in the original only when this is a pointer to const (measured
+     * with this compiler); ControlVehicleCommand's, for example, loads m_control before the
+     * register saves (0x801DAD54 in the override at 0x801DAD4C). The third is called through the
+     * second's this. */
     virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver);
     virtual std::string fn_801D9CB0() const;
     virtual const char *fn_801D9CA8() const;
 
-    /* Sets bit 1 of m_flags: the command is received (name inferred from the text "Command isn't
-     * Received !", which the EggLastMech boss's handler prints while the bit is clear).
+    /* Sets FLAG_RECEIVED (name inferred from the text named there).
      * Matching workaround: an inferred inline member (name inferred), of which no copy is known.
      * fn_8007C810, which only sets this bit for some of the types, stays a call in the same file's
      * Player::Behavior::ChaosControl::fn_80072420 (USA (GUPE8P) 0x8007BF2C), which the compiler
      * does only to a function that contains a call that could be expanded as well. Revisit when a
      * release with a copy turns up. */
     void SetReceived() {
-        m_flags |= 2;
+        m_flags |= FLAG_RECEIVED;
     }
 
     static void *operator new(size_t size);
     static void operator delete(void *command, size_t size);
 
+    /* A bit of m_flags: the command was received. Its receivers set it. EggLastMech's handler
+     * prints "Command isn't Received !" while it is clear (USA (GUPE8P) 0x802FCD20); the receivers
+     * of the E3 2005 prototype (G9SJ8P) print "Command isn't execute !" (0x8008D9A4, 0x800CCC90 and
+     * 0x80251234 there). */
+    enum { FLAG_RECEIVED = 0x2 };
+
     /* 0x04 */ u16 m_type; /* the id (handlers switch on it) */
     /* 0x06 */ u8 field_0x6;
-    /* 0x07 */ u8 m_flags; /* handlers set bit 1 (SetReceived) */
-    /* The constructor's second argument. The command manager's SendCommand uses it as the index
-     * of the vector of commands that it appends the command to; fn_801DA204 goes through seven
-     * such vectors. */
-    /* 0x08 */ int field_0x8;
+    /* 0x07 */ u8 m_flags; /* FLAG_RECEIVED and the bits of the manager's SendCommand */
+    /* The command manager keeps a queue for each priority from 0 to 6 and passes them on in this
+     * order. The check in the North American Xbox release's SendCommand (0x4FF40) calls the value
+     * the priority. */
+    /* 0x08 */ int m_priority;
     /* The command unit that receives the command (name inferred). SendCommand assigns it from the
      * shared pointer that it is given with the command (Player::PlayerBase's fn_801DC980 passes
      * the unit at its 0x21C through fn_801D9C0C). For a command with bit 2 of m_flags set and
@@ -84,7 +89,7 @@ class PlayerBase;
  * constructor narrows it for CharCommand's (a clrlwi). */
 class PlayerCommand : public CharCommand {
   public:
-    PlayerCommand(int id, int arg1) : CharCommand(id, arg1) {}
+    PlayerCommand(int id, int priority) : CharCommand(id, priority) {}
     virtual ~PlayerCommand() {}
     virtual const char *fn_801D9CA8() const; /* 0x8009CCE4 */
 

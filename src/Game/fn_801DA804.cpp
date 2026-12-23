@@ -28,8 +28,8 @@
 #include <cstdio>
 #include <cstring>
 
-AccelerateInputCommand::AccelerateInputCommand(const Vector3 &vector, int arg1)
-    : CharCommand(1, arg1), m_vector(vector) {}
+AccelerateInputCommand::AccelerateInputCommand(const Vector3 &vector, int priority)
+    : CharCommand(1, priority), m_vector(vector) {}
 
 std::string AccelerateInputCommand::fn_801D9CB0() const {
     char text[64];
@@ -44,7 +44,7 @@ const char *AccelerateInputCommand::fn_801D9CA8() const {
 void SetPositionCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         info.get()->m_position = m_position;
-        m_flags |= 2;
+        m_flags |= FLAG_RECEIVED;
     }
 }
 
@@ -71,7 +71,7 @@ void SetAngleCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
             Quat converted(fn_804102F4(&m_angles, m_order));
             info->m_rotation = fn_80410204(converted, fn_801DBD00(info->field_0x30));
         }
-        m_flags |= 2;
+        m_flags |= FLAG_RECEIVED;
     }
 }
 
@@ -94,7 +94,7 @@ const char *SetAngleCommand::fn_801D9CA8() const {
 void ClrVelocityCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         info.get()->field_0x18.Clear();
-        m_flags |= 2;
+        m_flags |= FLAG_RECEIVED;
     }
 }
 
@@ -105,7 +105,7 @@ const char *ClrVelocityCommand::fn_801D9CA8() const {
 void SetVelocityCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         info->field_0x18 += m_velocity;
-        m_flags |= 2;
+        m_flags |= FLAG_RECEIVED;
     }
 }
 
@@ -122,7 +122,7 @@ const char *SetVelocityCommand::fn_801D9CA8() const {
 void AccelerateCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         info->field_0x24 += m_acceleration;
-        m_flags |= 2;
+        m_flags |= FLAG_RECEIVED;
     }
 }
 
@@ -136,11 +136,11 @@ const char *AccelerateCommand::fn_801D9CA8() const {
     return "Accelerate";
 }
 
-DamageCommand::DamageCommand(float arg0, int arg1)
-    : CharCommand(7, arg1), field_0x14(arg0), field_0x18(lbl_805E07A0) {}
+DamageCommand::DamageCommand(float arg0, int priority)
+    : CharCommand(7, priority), field_0x14(arg0), field_0x18(lbl_805E07A0) {}
 
-DamageCommand::DamageCommand(float arg0, const Vector3 &vector, int arg1)
-    : CharCommand(7, arg1), field_0x14(arg0), field_0x18(vector) {}
+DamageCommand::DamageCommand(float arg0, const Vector3 &vector, int priority)
+    : CharCommand(7, priority), field_0x14(arg0), field_0x18(vector) {}
 
 const char *DamageCommand::fn_801D9CA8() const {
     return "Damage";
@@ -273,8 +273,8 @@ boost::weak_ptr<CharInfo> fn_801DADFC(const VacuumCommand *command) {
     return boost::shared_ptr<CharInfo>();
 }
 
-ControlVehicleCommand::ControlVehicleCommand(int control, int arg1)
-    : CharCommand(0x15, arg1), m_control(control) {}
+ControlVehicleCommand::ControlVehicleCommand(int control, int priority)
+    : CharCommand(0x15, priority), m_control(control) {}
 
 std::string ControlVehicleCommand::fn_801D9CB0() const {
     char text[64];
@@ -287,8 +287,8 @@ const char *ControlVehicleCommand::fn_801D9CA8() const {
 }
 
 AnnounceAttackCommand::AnnounceAttackCommand(const boost::weak_ptr<CharInfo> &sender, int arg1,
-                                             int arg2)
-    : CharCommand(0x16, arg2), m_sender(sender), field_0x1C(arg1) {}
+                                             int priority)
+    : CharCommand(0x16, priority), m_sender(sender), field_0x1C(arg1) {}
 
 AnnounceAttackCommand::~AnnounceAttackCommand() {}
 

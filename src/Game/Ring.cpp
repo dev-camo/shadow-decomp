@@ -512,7 +512,7 @@ void Ring::OnCommand(CharCommand &command) {
                 }
 
                 fn_80238A78(&command, &m_rings[i].m_position, &m_rings[i].m_rotation, 1);
-                command.m_flags |= 2;
+                command.m_flags |= CharCommand::FLAG_RECEIVED;
                 return;
             }
         }
@@ -546,7 +546,7 @@ void Ring::OnCommand(CharCommand &command) {
                     }
                 }
 
-                command.m_flags |= 2;
+                command.m_flags |= CharCommand::FLAG_RECEIVED;
                 return;
             }
         }

@@ -119,7 +119,7 @@ class TVehicleCar : public TVehicleBase {
     /* Copies the car move's position and rotation (fn_801B92D8) to the non-null arguments. */
     virtual void GetPosition(Vector3 *position, UnkRotation3 *rotation);
     /* Passes the command to the car move's fn_801BDD84, then to TVehicleBase's fn_801B6860 unless
-     * bit 1 of its m_flags is set by then. command must not be null. */
+     * it is marked as received by then. command must not be null. */
     virtual void OnCommand(CharCommand *command);
     /* On the first update calls the car move's fn_801BF52C; then updates the car move with dt
      * (fn_801BE8B0, fn_801BDFA8) and stores its field_0x8 and field_0x14 as the position and the

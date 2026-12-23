@@ -113,8 +113,8 @@ class BASwitch : public Gadget {
     void ShowState(int state);
     /* The character info's command handler: command id 0x14 turns the switch over (Toggle) and
      * starts the recovery time and sets bit 0 of the flags, unless bit 0 is already set; unlike
-     * OnAttack it tests neither the recovery time nor the state. Every command gets bit 1 of its
-     * flags set (name inferred). */
+     * OnAttack it tests neither the recovery time nor the state. Every command is marked as
+     * received (name inferred). */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;

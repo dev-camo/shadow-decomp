@@ -239,7 +239,7 @@ void FootingRoll::OnCommand(CharCommand &command) {
         break;
     }
     }
-    command.m_flags |= 2;
+    command.m_flags |= CharCommand::FLAG_RECEIVED;
 }
 
 static GadgetParamInfo s_paramInfo[] = {

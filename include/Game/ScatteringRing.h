@@ -133,7 +133,7 @@ class ScatteringRing : public Task {
     bool IsTouched(ColliDetectArgs &args);
     /* The character info's command handler: for a command with the id 0x14 it passes the
      * command, the position, a copy of the rotation and field_0x34 to fn_80238A78, sets Task flag
-     * 0x01 and sets bit 1 of the command's flags; other ids are ignored (name inferred). */
+     * 0x01 and marks the command as received; other ids are ignored (name inferred). */
     void OnCommand(CharCommand &command);
     /* The draw layer's callback: unless bit 2 of m_flags is set, draws the clump at the position,
      * turned by the y rotation, when there is a clump and a sphere of radius 5 there is in the

@@ -17,26 +17,26 @@ typedef Singleton<CharCommandManager, CreateStatic<CharCommandManager> > Manager
 
 CharCommandManager::CharCommandManager() {
     for (int set = 0; set < 2; set++) {
-        for (int index = 0; index < 7; index++) {
-            field_0xC[set][index].reserve(0x40);
+        for (int priority = 0; priority < 7; priority++) {
+            field_0xC[set][priority].reserve(0x40);
         }
     }
 }
 
 CharCommandManager::~CharCommandManager() {}
 
-/* Goes through the seven queues of the current set in order, with field_0x8 set to the index. A
- * null entry is skipped. A command with bit 0 of its m_flags set is only deleted. Otherwise, with
- * bit 2 set, the command is passed to the handler of its unit when the unit still exists; with
- * bit 2 clear, the owners with the command's field_0x6 as their id are walked and nothing is done
- * with them. Each command is then deleted, and the queue is emptied. Finally field_0x8 is set to
- * 7, the other set becomes the current one and field_0x0 is cleared. */
+/* Goes through the seven queues of the current set in order, with field_0x8 set to the queue's
+ * priority. A null entry is skipped. A command with bit 0 of its m_flags set is only deleted.
+ * Otherwise, with bit 2 set, the command is passed to the handler of its unit when the unit still
+ * exists; with bit 2 clear, the owners with the command's field_0x6 as their id are walked and
+ * nothing is done with them. Each command is then deleted, and the queue is emptied. Finally
+ * field_0x8 is set to 7, the other set becomes the current one and field_0x0 is cleared. */
 void CharCommandManager::fn_801DA204(float) {
     field_0x0 = 1;
-    for (int index = 0; index < 7; index++) {
-        field_0x8 = index;
-        for (std::vector<CharCommand *>::iterator it = field_0xC[field_0x4][index].begin();
-             it != field_0xC[field_0x4][index].end();) {
+    for (int priority = 0; priority < 7; priority++) {
+        field_0x8 = priority;
+        for (std::vector<CharCommand *>::iterator it = field_0xC[field_0x4][priority].begin();
+             it != field_0xC[field_0x4][priority].end();) {
             CharCommand *command = *it;
             ++it;
             if (command != 0) {
@@ -57,20 +57,20 @@ void CharCommandManager::fn_801DA204(float) {
             }
         }
         /* Original behaviour: the size is read and not used. */
-        field_0xC[field_0x4][index].size();
-        field_0xC[field_0x4][index].clear();
+        field_0xC[field_0x4][priority].size();
+        field_0xC[field_0x4][priority].clear();
     }
     field_0x8 = 7;
     field_0x4 = field_0x4 == 0 ? 1 : 0;
     field_0x0 = 0;
 }
 
-void CharCommandManager::fn_801DA0DC(int index) {
-    for (std::vector<CharCommand *>::iterator it = field_0xC[field_0x4][index].begin();
-         it != field_0xC[field_0x4][index].end(); ++it) {
+void CharCommandManager::fn_801DA0DC(int priority) {
+    for (std::vector<CharCommand *>::iterator it = field_0xC[field_0x4][priority].begin();
+         it != field_0xC[field_0x4][priority].end(); ++it) {
         delete *it;
     }
-    field_0xC[field_0x4][index].clear();
+    field_0xC[field_0x4][priority].clear();
 }
 
 /* When bit 0 of field_0xB4 is clear (no CharCommandManagerTask has set it, or the task's destructor
@@ -78,8 +78,8 @@ void CharCommandManager::fn_801DA0DC(int index) {
  * null command. Otherwise command must be live and not null: the address of its weak pointer m_unit
  * is formed without a null check (USA (GUPE8P) 0x801D9FA4) and unit is assigned to it. setBits are
  * then set in its m_flags and only keepBits kept, the command is appended to the queue of its
- * field_0x8, the manager owns it from then on, and true is returned. That index is not checked:
- * valid indices are 0 to 6. While fn_801DA204 runs (field_0x0 set) the command goes to the other
+ * priority, the manager owns it from then on, and true is returned. The priority is not checked:
+ * valid values are 0 to 6. While fn_801DA204 runs (field_0x0 set) the command goes to the other
  * set. */
 bool CharCommandManager::SendCommand(CharCommand *command, boost::shared_ptr<CharCommandUnit> unit,
                                      u8 setBits, u8 keepBits) {
@@ -93,29 +93,29 @@ bool CharCommandManager::SendCommand(CharCommand *command, boost::shared_ptr<Cha
     queued.m_flags &= keepBits;
     if (field_0x0) {
         if (field_0x4 == 0) {
-            field_0xC[1][command->field_0x8].push_back(command);
+            field_0xC[1][command->m_priority].push_back(command);
         } else {
-            field_0xC[0][command->field_0x8].push_back(command);
+            field_0xC[0][command->m_priority].push_back(command);
         }
     } else {
-        field_0xC[field_0x4][command->field_0x8].push_back(command);
+        field_0xC[field_0x4][command->m_priority].push_back(command);
     }
     return true;
 }
 
-void CharCommandManager::Cancel(int index) {
+void CharCommandManager::Cancel(int priority) {
     if (field_0x8 == 7) {
-        fn_801DA0DC(index);
-    } else if (index > field_0x8) {
-        fn_801DA0DC(index);
+        fn_801DA0DC(priority);
+    } else if (priority > field_0x8) {
+        fn_801DA0DC(priority);
     }
 }
 
 void CharCommandManager::fn_801D9E4C() {
     field_0x8 = 7;
     for (int set = 0; set < 2; set++) {
-        for (int index = 0; index < 7; index++) {
-            field_0xC[set][index].clear();
+        for (int priority = 0; priority < 7; priority++) {
+            field_0xC[set][priority].clear();
         }
     }
     field_0x0 = 0;
@@ -124,8 +124,8 @@ void CharCommandManager::fn_801D9E4C() {
 }
 
 void CharCommandManager::fn_801D9E00() {
-    for (int index = 0; index < 7; index++) {
-        fn_801DA0DC(index);
+    for (int priority = 0; priority < 7; priority++) {
+        fn_801DA0DC(priority);
     }
     fn_801D9E4C();
 }

@@ -293,20 +293,20 @@ bool EggLastMech::fn_802FCE60() {
     return false;
 }
 
-/* The command handler. For command 0x17 it sets bit 1 of the command's flags. While bit 1 is
- * clear it passes the command a weak pointer to the boss (the command's fn_801D9CFC), and when
- * bit 1 is still clear after that it prints the "isn't Received" message with the command's id
- * and the string of its fn_801D9CA8. */
+/* The command handler. For command 0x17 it marks the command as received. A command that is not
+ * marked gets a weak pointer to the boss (its fn_801D9CFC), and when that does not mark it either,
+ * it prints the "isn't Received" message with the command's id and the string of its
+ * fn_801D9CA8. */
 void EggLastMech::fn_802FCD20(CharCommand &command) {
     switch (command.m_type) {
     case 0x17:
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
-    if (!(command.m_flags & 2)) {
+    if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
         command.fn_801D9CFC(boost::weak_ptr<CharInfo>(fn_802FCE30()));
     }
-    if (!(command.m_flags & 2)) {
+    if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
         printf("EggLastMech Command isn't Received ! : (%d)%s\n", command.m_type,
                command.fn_801D9CA8());
     }

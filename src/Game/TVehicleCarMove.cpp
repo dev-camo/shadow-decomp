@@ -507,7 +507,7 @@ void TVehicleCarMove::fn_801BDFA8() {
 /* The car's command handler (behaviour inferred): SetAngleCommand (id 3) sets the yaw,
  * ClrVelocityCommand (id 4) zeroes the body's velocity, speed and the wheels' velocities,
  * SetVelocityCommand (id 5) sets them from half its velocity and turns the body to face it; each
- * of them sets bit 1 of the command's flags (id 7 is ignored). A command whose bit 1 is still clear
+ * of them marks the command as received (id 7 is ignored). A command that is not marked
  * goes on to TVehicleBase::fn_801B6860. The casts are tested. */
 void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
     switch (command->m_type) {
@@ -549,7 +549,7 @@ void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
         break;
     }
 
-    if ((command->m_flags & 2) == 0) {
+    if ((command->m_flags & CharCommand::FLAG_RECEIVED) == 0) {
         m_car->fn_801B6860(command);
     }
 }

@@ -17,7 +17,7 @@ class EggShadowAndroidAI : public EnemyBaseAI {
   public:
     virtual ~EggShadowAndroidAI();
     /* An AnnounceAttackCommand (id 0x16) whose field_0x1C is 0 stores its sender in m_target,
-     * sets bit 1 of the command's flags and starts the Jump state; every other command goes to
+     * marks the command as received and starts the Jump state; every other command goes to
      * EnemyBaseAI's handler. */
     virtual void fn_8019DC9C(CharCommand &command);
     /* Starts EnemyBaseAI's Wait state when the enemy's appearType is APPEAR_STAND, its GoHome

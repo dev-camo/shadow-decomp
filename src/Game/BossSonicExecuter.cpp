@@ -76,8 +76,8 @@ void BossSonicExecuter::Update(float) {
     }
 }
 
-/* Handles a command in steps, returning before each step after the first when bit 1 of the
- * command's flags is set:
+/* Handles a command in steps, returning before each step after the first when the command is marked
+ * as received:
  * - for every command except id 1, fn_80078D10 for the player, then the current behaviour's
  *   fn_80072420 when there is a current behaviour;
  * - Player::Executer's fn_800A78FC;
@@ -85,8 +85,8 @@ void BossSonicExecuter::Update(float) {
  *   for the value 0 at the command's 0x1C and bit 2 for the value 4; id 8 passes the controller
  *   Control::InitializeArgs(4); id 0x108 passes fn_800A7F14 Behavior::InitializeArgs(6); id 7
  *   passes fn_800A7F14 InitializeArgsDamage (id 0x1E) when bits 0x17 and 0x18 of
- *   m_player->field_0xA8 are clear and m_behavior->m_id != 0x1E. Ids 7, 0x16, 0x101 and 0x108 set
- *   the bit;
+ *   m_player->field_0xA8 are clear and m_behavior->m_id != 0x1E. Ids 7, 0x16, 0x101 and 0x108 mark
+ *   the command;
  * - the command's fn_801D9CFC with the player's weak pointer at 0x260.
  * Unlike the other executers' handlers, id 7 does not use a dynamic_cast: it tests the id again
  * and reads the vector at 0x18 as a DamageCommand's only when it is 7, which the switch already
@@ -98,12 +98,12 @@ void BossSonicExecuter::fn_80338FF4(CharCommand &command) {
     if (m_behavior.get() != 0) {
         m_behavior->fn_80072420(&command);
     }
-    if (command.m_flags & 2) {
+    if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
 
     fn_800A78FC(&command);
-    if (command.m_flags & 2) {
+    if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
 
@@ -112,7 +112,7 @@ void BossSonicExecuter::fn_80338FF4(CharCommand &command) {
         m_work->SetFlag(0);
         break;
     case 0x101:
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 7:
         if (!m_player->field_0xA8.Test(0x17) && !m_player->field_0xA8.Test(0x18) &&
@@ -124,14 +124,14 @@ void BossSonicExecuter::fn_80338FF4(CharCommand &command) {
                 fn_800A7F14(Behavior::InitializeArgsDamage(Vector3(0.0f, 1.0f, 0.0f)));
             }
         }
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 8:
         m_player->field_0x224->fn_8009EBA4(Control::InitializeArgs(4));
         break;
     case 0x108:
         fn_800A7F14(Behavior::InitializeArgs(6));
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x16: {
         AnnounceAttackCommand &announce = static_cast<AnnounceAttackCommand &>(command);
@@ -143,11 +143,11 @@ void BossSonicExecuter::fn_80338FF4(CharCommand &command) {
             m_work->SetFlag(2);
             break;
         }
-        command.m_flags |= 2;
+        command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     }
-    if (command.m_flags & 2) {
+    if (command.m_flags & CharCommand::FLAG_RECEIVED) {
         return;
     }
 

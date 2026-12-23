@@ -15,7 +15,7 @@ class CharCommand;
 struct Vector3;
 
 extern "C" {
-/* Sets command->m_flags |= 2 for command types 0x2-0x6, 0x101, 0x10B, 0x10D, 0x111-0x112,
+/* Marks the command as received for the types 0x2-0x6, 0x101, 0x10B, 0x10D, 0x111-0x112,
  * 0x121-0x122, 0x129-0x12C, 0x12E, 0x131, and 0x134 (defined in PlayerBehaviorChaosControl.cpp).
  * command must be non-null (unchecked). */
 void fn_8007C810(CharCommand *command);
@@ -59,9 +59,9 @@ class ChaosControl : public Behavior {
      * Player::PlayerBase::SetIgnoreCameraTranparent(..., false). m_player and referenced sub-tasks
      * must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
-    /* Forwards command to fn_8007C810; if command bit 1 is still clear and command->m_type ==
-     * 0x106, sets m_flags bit 1 and sets command->m_flags |= 2. command must be non-null
-     * (unchecked). */
+    /* Forwards command to fn_8007C810; if the command is not marked as received yet and
+     * command->m_type == 0x106, sets m_flags bit 1 and marks the command as received. command must
+     * be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Advances ChaosControl through states 0-4. m_player and referenced sub-tasks must be non-null
      * (unchecked). */

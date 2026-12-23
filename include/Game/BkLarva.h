@@ -35,7 +35,7 @@ class BkLarvaGenerator : public SetEnemyBase {
     /* Reads the placement: position, rotation and parameters, then the boundary and the character
      * info's position (0x8018962C, USA; name inferred, as Balloon's). */
     void ReadOwner(SetAdapter *owner);
-    /* Command handler bound in the constructor: sets bit 1 of command 0x19's flags. */
+    /* Command handler bound in the constructor: marks command 0x19 as received. */
     void fn_80189610(CharCommand &command);
     /* The larvae's base speed: 12.5 times the MoveSpeedRatio parameter (0x80189600, USA; inferred). */
     float fn_80189600() const;

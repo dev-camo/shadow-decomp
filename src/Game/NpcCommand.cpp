@@ -10,7 +10,7 @@
 namespace Player {
 namespace Npc {
 
-NpcCommand::NpcCommand(u16 id, int arg1) : CharCommand(id, arg1) {}
+NpcCommand::NpcCommand(u16 id, int priority) : CharCommand(id, priority) {}
 
 NpcCommand::~NpcCommand() {}
 
@@ -26,7 +26,7 @@ void HideCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
             npc->fn_80073730(false);
             npc->fn_80073964();
         }
-        m_flags |= 2;
+        m_flags |= FLAG_RECEIVED;
     }
 }
 
@@ -34,7 +34,7 @@ const char *HideCommand::fn_801D9CA8() const {
     return "Hide";
 }
 
-ShowCommand::ShowCommand(int arg0, int arg1) : NpcCommand(0x402, arg1), field_0x14(arg0) {}
+ShowCommand::ShowCommand(int arg0, int priority) : NpcCommand(0x402, priority), field_0x14(arg0) {}
 
 ShowCommand::~ShowCommand() {}
 
@@ -61,7 +61,7 @@ void ShowCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
             }
             break;
         }
-        m_flags |= 2;
+        m_flags |= FLAG_RECEIVED;
     }
 }
 
@@ -80,7 +80,7 @@ void EnemyDeadByPlayerCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(info);
         fn_802F28A8(npc, field_0x14, field_0x18);
-        m_flags |= 2;
+        m_flags |= FLAG_RECEIVED;
     }
 }
 

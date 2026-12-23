@@ -129,7 +129,7 @@ void BkWingLargeAI::fn_8019DC9C(CharCommand &command) {
     case 0x14:
         if (!field_0x8C->fn_80183ACC()) {
             field_0x28.fn_8019F944(EnemyAIState_BkWingLargeAI_ResistVacuum::Instance());
-            command.m_flags |= 2;
+            command.m_flags |= CharCommand::FLAG_RECEIVED;
             return;
         }
         break;

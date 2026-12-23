@@ -37,7 +37,7 @@ void Stream::fn_80072420(CharCommand *command) {
         if (static_cast<StreamCommand *>(command)->m_arg0 == 0) {
             m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));
         }
-        command->m_flags |= 0x2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
 }

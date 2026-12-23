@@ -730,7 +730,7 @@ void Coaster::OnCommand(CharCommand &command) {
     }
     }
 
-    command.m_flags |= 2;
+    command.m_flags |= CharCommand::FLAG_RECEIVED;
 }
 
 static GadgetParamInfo s_paramInfo[] = {

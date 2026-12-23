@@ -196,7 +196,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* m_charInfo's grab position handler: copies *args.m_matrix to m_grabMatrix and, in STATE_HELD,
      * calls UpdateHeldPosition. */
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
-    /* m_charInfo's command handler; sets bit 1 of every command's flags byte after handling it.
+    /* m_charInfo's command handler; marks every command as received after handling it.
      * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: clears field_0x10C, copies
      *   the command's field_0x2C to field_0xAC, sets field_0xA8 to -320 units, copies the command's
      *   float to field_0x110 and m_charInfo's position to field_0xC4, stores the command's

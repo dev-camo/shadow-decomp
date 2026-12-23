@@ -121,25 +121,25 @@ void BatteryBlackKiller::OnCommand(CharCommand *command) {
         }
 
         AudioManager::Instance()->Play(0x1016, 0, this, SE_OPTION_RENEW, 0, 2);
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 0x15: /* ControlVehicleCommand */
         switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
         case 1:
             SendStartJump();
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 6:
             m_flags.Set(0);
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 7:
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 4:
             SendStartJump();
-            command->m_flags |= 2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         }
         break;

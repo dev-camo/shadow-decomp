@@ -152,7 +152,7 @@ class FootingMovable : public Gadget {
      * passes m_alpha to fn_8015FDD8 and, for up to 16 ranges of the selected model entry's probe
      * (when it still exists), keeps each UnkSlot10 word in m_probeFlags and stores it back with
      * bit 0x100 set; with m_enable clear it calls fn_8015FD10 and stores the kept words back.
-     * Both need a model. Every command gets bit 1 (0x2) of its flags. */
+     * Both need a model. Every command is marked as received. */
     void OnCommand(CharCommand &command);
     /* The attack callback of the model entry's attack object: while FLAG_DAMAGE_PAUSE is set, an
      * attack whose attack object still exists and has a bit of 0x140 set in its word at 0x40

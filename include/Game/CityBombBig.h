@@ -64,8 +64,7 @@ class CityBombBig : public Gadget {
      * position (fn_802B44C8). */
     void UpdateModelMatrix();
     /* The character info's command handler: command 0x1A enters state 0 unless the state is 2,
-     * command 0x1B enters state 1 only from state 0. Every command gets bit 1 of its byte at 0x7
-     * set. */
+     * command 0x1B enters state 1 only from state 0. Every command is marked as received. */
     void OnCommand(CharCommand &command);
     /* The callback that the constructor passes to the attack object's fn_80096B64. Stores 5 in
      * the parameter's field_0x54; in state 1 it stores 1 there instead, subtracts the parameter's

@@ -48,7 +48,7 @@ void Jump::fn_80072420(CharCommand *command) {
     case 0x105:
         m_flags.Reset(4);
         m_holdTimer = 0.0f;
-        command->m_flags |= 2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
 }

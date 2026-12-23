@@ -76,17 +76,17 @@ void SpinDash::fn_80072420(CharCommand *command) {
     case 0x107:
         m_released = true;
         m_sound.Stop();
-        command->m_flags |= 0x2;
+        command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 0x104:
         if (!fn_8008EC04()) {
-            command->m_flags |= 0x2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
     case 0x113:
         if (!fn_8008EC04()) {
             m_player->field_0x240->fn_80305CA8(0);
-            command->m_flags |= 0x2;
+            command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
     }
