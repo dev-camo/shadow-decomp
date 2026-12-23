@@ -13,7 +13,8 @@ static const char *s_taskRootNames[19] = {
 static s32 s_firstTaskRoots[6] = {0, 1, 2, 3, 4, 5};
 static s32 s_sceneTaskRoots[13] = {6, 7, 8, 9, 10, 11, 12, 14, 13, 15, 16, 17, 18};
 
-/* Definitions are in reverse address order for MWCC's -inline deferred emission. */
+/* File name inferred from the class. Definitions are in reverse address order for MWCC's -inline
+ * deferred emission. */
 
 TaskManager::TaskManager() {
     m_root = new Task(0);

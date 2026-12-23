@@ -11,7 +11,7 @@ class Task;
  * tree and the 19 task roots, which are the parents of the game's other tasks: 0 System, 1 Audio, 2
  * Debug, 3 Scene, 4 PostSystem, 5 Render, 6 Manager, 7 Controller, 8 Command, 9 CharaColli, 10
  * Landscape, 11 Gadget, 12 Vehicle, 13 Player, 14 Enemy, 15 PostManager, 16 Particle, 17 Editor and
- * 18 Camera (the names that Game/fn_801EB194.cpp gives them). The roots 6 to 18 are children of the
+ * 18 Camera (the names that Game/TaskManager.cpp gives them). The roots 6 to 18 are children of the
  * Scene root.
  *
  * Its functions are members by inference: every caller passes the object that the accessor returns

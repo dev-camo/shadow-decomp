@@ -1443,7 +1443,7 @@ Game/MotionSequenceModule.cpp:
 	.text       start:0x800C9560 end:0x800C9A78
 	.sdata2     start:0x805F4138 end:0x805F4148
 
-Game/fn_800C9690.cpp:
+Game/SetAdapter.cpp:
 	.text       start:0x800C9A78 end:0x800CA350
 	.ctors      start:0x804AAD58 end:0x804AAD5C
 	.rodata     start:0x804B7758 end:0x804B7768
@@ -2421,7 +2421,7 @@ Game/GadgetModelInfo.cpp:
 	.sbss       start:0x805F02B8 end:0x805F02D0
 	.sdata2     start:0x805F5BB8 end:0x805F5BE0
 
-Game/fn_80165770.cpp:
+Game/GadgetMultiTrigerManager.cpp:
 	.text       start:0x80165B54 end:0x80166CF0
 	.rodata     start:0x804C3C28 end:0x804C3D08
 	.data       start:0x8052C678 end:0x8052C6A0
@@ -3732,7 +3732,7 @@ Game/NpcTarget.cpp:
 	.sbss       start:0x805F0CF0 end:0x805F0CF8
 	.sdata2     start:0x805F79E8 end:0x805F79F0
 
-Game/fn_801EB194.cpp:
+Game/TaskManager.cpp:
 	.text       start:0x801EB4A4 end:0x801EB790
 	.rodata     start:0x804D3888 end:0x804D38D0
 	.data       start:0x8053ED20 end:0x8053EDB8

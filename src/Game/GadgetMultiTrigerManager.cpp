@@ -1,6 +1,7 @@
 /* The switch counter GadgetMultiTrigerManager and its per-id records, TrigerCounter (class name
- * from RTTI, in the type names of its smart pointer's counter). File name unknown. Definitions are
- * in reverse address order (deferred inlining emits functions last-defined first). */
+ * from RTTI, in the type names of its smart pointer's counter). File name inferred from the class.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/GadgetMultiTrigerManager.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "layout_check.h"
