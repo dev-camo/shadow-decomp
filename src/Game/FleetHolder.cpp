@@ -132,7 +132,7 @@ EggCannonBullet::EggCannonBullet(Task *parent, const Vector3 &start, const Vecto
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
     m_model->CreateModel("CannonBullet", 0);
-    m_model->fn_80161F08("CannonBulletColli", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("CannonBulletColli", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&EggCannonBullet::OnCollision, this, _1));
     {
@@ -290,8 +290,9 @@ EggCannon::EggCannon(u32 index, EggFleet *fleet)
     m_barrelModel = fn_8015F800(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
     m_barrelModel->CreateModel("CannonBarrel", 0);
 
-    m_baseModel->fn_80161F08("CannonBaseColli", boost::weak_ptr<CharInfo>(m_baseInfo));
-    m_barrelModel->fn_80161F08("CannonBarrelColli", boost::weak_ptr<CharInfo>(m_barrelInfo));
+    m_baseModel->EnableCollisionSetting("CannonBaseColli", boost::weak_ptr<CharInfo>(m_baseInfo));
+    m_barrelModel->EnableCollisionSetting("CannonBarrelColli",
+                                          boost::weak_ptr<CharInfo>(m_barrelInfo));
 
     {
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> baseAttack =
@@ -501,7 +502,8 @@ EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
 
     field_0x14 = fn_8015F800(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
     field_0x14->CreateModel(field_0x4->m_params.kind, 0);
-    field_0x14->fn_80161FC8(field_0x4->m_params.kind, boost::weak_ptr<CharInfo>(field_0xC));
+    field_0x14->EnableCollisionSetting(field_0x4->m_params.kind,
+                                       boost::weak_ptr<CharInfo>(field_0xC));
     {
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
             field_0x14->fn_80161428(field_0x4->m_params.kind).lock();
@@ -774,7 +776,7 @@ void EggFleet::fn_800CC4C4() {
         field_0x1C.reset();
         field_0x14->fn_80162804();
         field_0x14->CreateModel(5, 0);
-        field_0x14->fn_80160C28(0);
+        field_0x14->SetupMotion(0);
         field_0x14->fn_80160B18(0);
         fn_800CCCF8();
         field_0x38.Set(2);

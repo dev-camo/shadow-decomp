@@ -74,7 +74,7 @@ void HealingUnit::Initialize(SetAdapter *owner) {
 
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "HEALINGUNIT.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 }
 
 void HealingUnit::Update(float dt) {

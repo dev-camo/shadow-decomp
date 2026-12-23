@@ -19,7 +19,7 @@ DamageBlock::DamageBlock(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "DAMAGEBLOCK.BIN");
     m_model->CreateModel(m_modelIndex, 0);
-    m_model->fn_80161FC8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 
     ReadOwner(m_owner);
     UpdateModelMatrix();
@@ -56,7 +56,7 @@ void DamageBlock::ResetFromOwner(SetAdapter *owner) {
             m_model->fn_80161880();
             m_model->fn_80162804();
             m_model->CreateModel(m_modelIndex, 0);
-            m_model->fn_80161FC8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
+            m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 
             m_kind = m_modelIndex;
             fn_800C9D68(owner, &m_kind, sizeof(m_kind));

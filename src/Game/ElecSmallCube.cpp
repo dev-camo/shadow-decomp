@@ -18,7 +18,7 @@ ElecSmallCube::ElecSmallCube(Task *parent, SetAdapter *owner) : Gadget(parent, o
     m_charInfo = fn_8015CB88(0x58, 4, "ElecSmallCube");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "SMALLROLLCUBE.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80161F08("col", m_charInfo);
+    m_model->EnableCollisionSetting("col", m_charInfo);
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->fn_80096B64(1, AttackCallback(boost::bind(&ElecSmallCube::OnAttack, this, _1)));

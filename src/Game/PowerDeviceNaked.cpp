@@ -174,7 +174,7 @@ PowerDeviceNaked::PowerDeviceNaked(Task *parent, SetAdapter *owner)
     m_coreModel = fn_8015F800(RESOURCE_STAGE_GADGET, "POWERDEVICENAKED.BIN");
     m_model->CreateModel(m_params.model, 0);
     m_coreModel->CreateModel("Core", 0);
-    m_model->fn_80161F08("BaseColli", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("BaseColli", boost::weak_ptr<CharInfo>(m_charInfo));
     m_object = fn_801E72DC(0x2800);
 
     /* The original reads the flag here without a dynamic_cast (there is no __dynamic_cast call). */
@@ -286,10 +286,10 @@ void PowerDeviceNaked::EnterState(int state) {
     case 0: {
         m_coreModel->EnableMaterialSetting(0);
         m_coreModel->EnableMaterialSetting(1);
-        m_coreModel->fn_80160C28(0);
+        m_coreModel->SetupMotion(0);
         m_coreModel->fn_8016082C(0);
         m_coreModel->fn_8015FF60();
-        m_coreModel->fn_80161F08("CoreColli", boost::weak_ptr<CharInfo>(m_charInfo));
+        m_coreModel->EnableCollisionSetting("CoreColli", boost::weak_ptr<CharInfo>(m_charInfo));
 
         {
             boost::shared_ptr<CharaColliAttack> attack =

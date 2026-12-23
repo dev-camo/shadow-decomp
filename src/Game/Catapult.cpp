@@ -102,9 +102,10 @@ Catapult::Catapult(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_modelIndex = m_params.model;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CATAPULT.BIN");
     m_model->CreateModel(m_modelIndex, 0);
-    m_model->fn_80160C28(m_modelIndex);
+    m_model->SetupMotion(m_modelIndex);
     m_model->fn_8015FF60();
-    m_model->fn_80161BD8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo), m_modelIndex);
+    m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo),
+                                    m_modelIndex);
 
     UpdateModelMatrix();
 }
@@ -172,9 +173,10 @@ void Catapult::ResetFromOwner(SetAdapter *owner) {
             m_model->fn_801604FC();
             m_model->fn_80162804();
             m_model->CreateModel(m_modelIndex, 0);
-            m_model->fn_80160C28(m_modelIndex);
+            m_model->SetupMotion(m_modelIndex);
             m_model->fn_8015FF60();
-            m_model->fn_80161BD8(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo), m_modelIndex);
+            m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo),
+                                            m_modelIndex);
 
             m_params.model = m_modelIndex;
             fn_800C9D68(owner, &m_params, sizeof(m_params));

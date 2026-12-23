@@ -83,9 +83,9 @@ Cage::Cage(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "CASE.BIN");
     m_loadedModel = m_params.model;
     m_model->CreateModel(m_loadedModel, 0);
-    m_model->fn_80161FC8(m_loadedModel, m_charInfo);
+    m_model->EnableCollisionSetting(m_loadedModel, m_charInfo);
     m_model->m_collisionCallback = ColliDetectCallback(boost::bind(&Cage::OnCollision, this, _1));
-    m_model->fn_80160C28(m_loadedModel);
+    m_model->SetupMotion(m_loadedModel);
     m_model->fn_8015FF60();
 
     /* Matching workaround: this block, which passes the loaded entry's size to the model, is
@@ -123,7 +123,7 @@ void Cage::UpdateBody(float dt) {
 
                 int switchedEntry = m_loadedModel + 2;
 
-                m_model->fn_80161FC8(switchedEntry, m_charInfo);
+                m_model->EnableCollisionSetting(switchedEntry, m_charInfo);
 
                 float scaledY = m_params.scaleY * s_switchedSizes[m_loadedModel].y;
 
@@ -171,8 +171,8 @@ void Cage::ResetFromOwner(SetAdapter *owner) {
             m_model->fn_80162804();
             m_loadedModel = m_params.model;
             m_model->CreateModel(m_loadedModel, 0);
-            m_model->fn_80161FC8(m_loadedModel, m_charInfo);
-            m_model->fn_80160C28(m_loadedModel);
+            m_model->EnableCollisionSetting(m_loadedModel, m_charInfo);
+            m_model->SetupMotion(m_loadedModel);
             m_model->fn_8015FF60();
             m_params.model = m_loadedModel;
             fn_800C9D68(owner, &m_params, sizeof(m_params));

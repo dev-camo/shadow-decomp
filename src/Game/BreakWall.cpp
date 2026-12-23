@@ -73,7 +73,7 @@ BreakWall::BreakWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m
 
         const char *nodeName = m_crashInfo->fn_802087BC();
 
-        m_model->fn_80161F08(nodeName, boost::weak_ptr<CharInfo>(m_charInfo));
+        m_model->EnableCollisionSetting(nodeName, boost::weak_ptr<CharInfo>(m_charInfo));
 
         boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334(nodeName);
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
@@ -146,7 +146,7 @@ void BreakWall::ResetFromOwner(SetAdapter *owner) {
 
         const char *nodeName = m_crashInfo->fn_802087BC();
 
-        m_model->fn_80161F08(nodeName, boost::weak_ptr<CharInfo>(m_charInfo));
+        m_model->EnableCollisionSetting(nodeName, boost::weak_ptr<CharInfo>(m_charInfo));
 
         boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334(nodeName);
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
@@ -268,7 +268,8 @@ bool BreakWall::ShowBrokenModel() {
         m_model->CreateModel(m_crashInfo->fn_802087A0(), 0);
         UpdateModelMatrix();
         if (m_crashInfo->fn_80208784() != 0) {
-            m_model->fn_80161F08(m_crashInfo->fn_80208784(), boost::weak_ptr<CharInfo>(m_charInfo));
+            m_model->EnableCollisionSetting(m_crashInfo->fn_80208784(),
+                                            boost::weak_ptr<CharInfo>(m_charInfo));
         }
         m_state = 4;
         return true;

@@ -96,11 +96,11 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      * and 30), calls its fn_801DC984 with "ContainerSecret", stores 4 in its word at 0x5C and
      * installs OnSetGrabPosition as its grab position handler. Then it loads the model from
      * CONTAINERSECRET.BIN (fn_8015F800 with RESOURCE_COMMON_GADGET), calls its CreateModel with
-     * MODEL_INDEX and 1 and its fn_80161FC8 with 0 and m_charInfo and, when the attack object of
-     * the model's part 0 locks, clears its byte at 0x54, sets its byte at 0x55 and installs
-     * OnAttack as its second callback. Last it enters STATE_START and calls SetTransform with
-     * m_charInfo's position and rotation. It does not use owner, and it does not test the model or
-     * m_charInfo for null. */
+     * MODEL_INDEX and 1 and its EnableCollisionSetting with 0 and m_charInfo and, when the attack
+     * object of the model's part 0 locks, clears its byte at 0x54, sets its byte at 0x55 and
+     * installs OnAttack as its second callback. Last it enters STATE_START and calls SetTransform
+     * with m_charInfo's position and rotation. It does not use owner, and it does not test the
+     * model or m_charInfo for null. */
     virtual void Initialize(SetAdapter *owner);
     /* As ContainerNormal::Update, except STATE_BROKEN: it calls the model's fn_80161880 (without
      * testing the model pointer) and SpawnDebris, passes SELECT_SECRET, m_weapon and m_charInfo's

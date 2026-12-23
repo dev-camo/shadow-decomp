@@ -47,7 +47,7 @@ SetWatchCamera::SetWatchCamera(Task *parent, SetAdapter *owner) : Gadget(parent,
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "WATCHCAMERA.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80160C28(0);
+    m_model->SetupMotion(0);
     m_model->fn_8015FF60();
     m_model->fn_80160A84(0, 1);
 

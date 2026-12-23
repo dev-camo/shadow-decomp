@@ -17,14 +17,14 @@ class AttackCallbackParam;
 
 /* BlastBreak (class name from RTTI; the gadget's descriptor is "BREAK_BLAST"): a breakable object
  * of the BLASTBREAK.BIN model. The constructor registers OnAttack with the attack object of the
- * model's part "col" when attaching the character info to that part (fn_80161F08) returns true and
- * the attack object still exists. ReadOwner sets the state to STATE_RESET; the first update after
- * that switches it to STATE_WAITING. OnAttack switches an accepted attack's STATE_WAITING to
- * STATE_HIT, and the first update whose state switch then reads STATE_HIT passes the owner to
- * fn_800C9B34 when there is one (fn_8015A794) and sets Task flag 0x01 (behaviour inferred). Each
- * update advances the model when there is one (fn_80162FB0) before that switch. Member names, and
- * the method names marked "(name inferred)", are not original; the parameters' pointer, reference
- * and const spellings are inferred. */
+ * model's part "col" when attaching the character info to that part (EnableCollisionSetting)
+ * returns true and the attack object still exists. ReadOwner sets the state to STATE_RESET; the
+ * first update after that switches it to STATE_WAITING. OnAttack switches an accepted attack's
+ * STATE_WAITING to STATE_HIT, and the first update whose state switch then reads STATE_HIT passes
+ * the owner to fn_800C9B34 when there is one (fn_8015A794) and sets Task flag 0x01 (behaviour
+ * inferred). Each update advances the model when there is one (fn_80162FB0) before that switch.
+ * Member names, and the method names marked "(name inferred)", are not original; the parameters'
+ * pointer, reference and const spellings are inferred. */
 class BlastBreak : public Gadget {
   public:
     BlastBreak(Task *parent, SetAdapter *owner);

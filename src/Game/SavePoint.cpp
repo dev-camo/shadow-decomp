@@ -156,7 +156,7 @@ SavePoint::SavePoint(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m
 
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xDC);
     m_model->CreateModel(0, 0);
-    m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&SavePoint::OnCollision, this, _1));
 

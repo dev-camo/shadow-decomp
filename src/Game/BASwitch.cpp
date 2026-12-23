@@ -204,9 +204,9 @@ void BASwitch::SetupModels() {
     m_models[1]->CreateModel("blue", 0);
     m_models[2] = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_models[2]->CreateModel("red", 0);
-    m_models[0]->fn_80160C28(0);
+    m_models[0]->SetupMotion(0);
     m_models[0]->fn_8015FF60();
-    m_models[0]->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_models[0]->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_models[0]->fn_80161428(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {

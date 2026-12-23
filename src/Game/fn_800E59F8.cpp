@@ -34,17 +34,18 @@ ArtWork::Ornament::Ornament(Task *parent, SetAdapter *owner, const char *fileNam
     m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
     const char *recordName = m_crashInfo->fn_802087D8();
     const char *secondaryName = m_crashInfo->fn_802087BC();
-    if (m_model->fn_80160BA0(recordName)) {
+    if (m_model->SetupMotion(recordName)) {
         m_model->fn_8015FF60();
         m_model->fn_80160960(recordName, 1);
         field_0x88 = true;
         if (secondaryName != 0) {
-            m_model->fn_80161AB8(secondaryName, boost::weak_ptr<CharInfo>(m_charInfo), recordName);
+            m_model->EnableCollisionSetting(secondaryName, boost::weak_ptr<CharInfo>(m_charInfo),
+                                            recordName);
         }
     } else {
         field_0x88 = false;
         if (secondaryName != 0) {
-            m_model->fn_80161F08(secondaryName, boost::weak_ptr<CharInfo>(m_charInfo));
+            m_model->EnableCollisionSetting(secondaryName, boost::weak_ptr<CharInfo>(m_charInfo));
         }
     }
     fn_800E5BB8(m_owner);
@@ -132,15 +133,16 @@ void ArtWork::Ornament::ResetFromOwner(SetAdapter *owner) {
             m_model->CreateModel(m_crashInfo->fn_802087D8(), 0);
             const char *recordName = m_crashInfo->fn_802087D8();
             const char *secondaryName = m_crashInfo->fn_802087BC();
-            if (m_model->fn_80160BA0(recordName)) {
+            if (m_model->SetupMotion(recordName)) {
                 m_model->fn_8015FF60();
                 m_model->fn_80160960(recordName, 1);
                 if (secondaryName != 0) {
-                    m_model->fn_80161AB8(secondaryName, boost::weak_ptr<CharInfo>(m_charInfo),
-                                         recordName);
+                    m_model->EnableCollisionSetting(
+                        secondaryName, boost::weak_ptr<CharInfo>(m_charInfo), recordName);
                 }
             } else if (secondaryName != 0) {
-                m_model->fn_80161F08(secondaryName, boost::weak_ptr<CharInfo>(m_charInfo));
+                m_model->EnableCollisionSetting(secondaryName,
+                                                boost::weak_ptr<CharInfo>(m_charInfo));
             }
         }
         m_model->fn_80162EF4();

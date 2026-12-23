@@ -76,13 +76,14 @@ class SetEscapePlane : public PathObject {
      * character info's position with itself as owner. */
     virtual void Update(float dt);
     /* Builds the character info and both models, requests the attachment of the character info to
-     * the first model's part 0 (fn_80161FC8) without testing the result (nothing is attached when
-     * the character info has expired or the model has no part 0) and, when the attack object of
-     * that part still exists, sets its bytes at 0x54 and 0x55 to 0 and 1 and installs OnAttack as
-     * its callback. Then it finds the frames, creates field_0x24 (fn_802B4254(MISSION_DARK, 1)) and
-     * passes it 1 (fn_802B4510), places the models, resets the timers, the state, field_0x3C and
-     * the flags, and, when there is a first model, creates field_0x1C and passes it to the model's
-     * parts (fn_80169D00); when field_0x1C is not null it passes it -1 (PlayRefExternal). */
+     * the first model's part 0 (EnableCollisionSetting) without testing the result (nothing is
+     * attached when the character info has expired or the model has no part 0) and, when the attack
+     * object of that part still exists, sets its bytes at 0x54 and 0x55 to 0 and 1 and installs
+     * OnAttack as its callback. Then it finds the frames, creates field_0x24
+     * (fn_802B4254(MISSION_DARK, 1)) and passes it 1 (fn_802B4510), places the models, resets the
+     * timers, the state, field_0x3C and the flags, and, when there is a first model, creates
+     * field_0x1C and passes it to the model's parts (fn_80169D00); when field_0x1C is not null it
+     * passes it -1 (PlayRefExternal). */
     virtual void Initialize();
     virtual void UnkSlot3();
     /* When there is a second model, passes it a matrix built from the identity, translated by

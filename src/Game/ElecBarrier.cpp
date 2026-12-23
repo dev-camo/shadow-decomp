@@ -33,7 +33,7 @@ ElecBarrier::ElecBarrier(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_model->CreateModel(m_modelType, 0);
     m_model->EnableMaterialSetting(m_modelType);
     ReadOwner(m_owner);
-    m_model->fn_80161FC8(m_modelType, m_charInfo);
+    m_model->EnableCollisionSetting(m_modelType, m_charInfo);
 
     boost::weak_ptr<CharaColliBase> probe = m_model->fn_80161614(m_modelType);
 
@@ -118,7 +118,7 @@ void ElecBarrier::ResetFromOwner(SetAdapter *owner) {
             m_modelType = m_barrierType;
             m_model->CreateModel(m_modelType, 0);
             m_model->EnableMaterialSetting(m_modelType);
-            m_model->fn_80161FC8(m_modelType, m_charInfo);
+            m_model->EnableCollisionSetting(m_modelType, m_charInfo);
             m_barrierType = m_modelType;
             fn_800C9D68(owner, &m_barrierType, sizeof(m_barrierType));
         }

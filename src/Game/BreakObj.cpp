@@ -36,7 +36,7 @@ BreakObj::BreakObj(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_loadedKind = m_kind;
     m_model->CreateModel(m_loadedKind, 0);
 
-    if (m_model->fn_80161FC8(m_loadedKind, m_charInfo)) {
+    if (m_model->EnableCollisionSetting(m_loadedKind, m_charInfo)) {
         boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(m_loadedKind);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
@@ -90,7 +90,7 @@ void BreakObj::ResetFromOwner(SetAdapter *owner) {
             m_model->fn_80162804();
             m_model->CreateModel(m_loadedKind, 0);
 
-            if (m_model->fn_80161FC8(m_loadedKind, m_charInfo)) {
+            if (m_model->EnableCollisionSetting(m_loadedKind, m_charInfo)) {
                 boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(m_loadedKind);
 
                 if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {

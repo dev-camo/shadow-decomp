@@ -41,7 +41,10 @@ CHECK_SIZEOF(UnkModelPart_8015FA78, 0xC);
  * remain unrecovered storage with subobject lifetimes managed by the native constructor and
  * destructor. The North American Xbox release names the CreateModel, Attach, EnableMaterialSetting,
  * EnableCollisionSettingSub, SetupMotionSub and GetMotionID functions in messages (0x17A890 to
- * 0x17DF50). */
+ * 0x17DF50), and the EnableCollisionSetting that takes a motion control (0x17D9A0, USA (GUPE8P)
+ * 0x80161CDC). The other functions of that name and SetupMotion have none; they are named after
+ * their pattern (names inferred): like CreateModel and EnableMaterialSetting, each finds an entry
+ * by its id or its name and calls the function that takes the index. */
 /* Unchecked contracts, as in the original code:
  * - Methods taking an index into the model resource's tables (motions, atomic entries, model
  *   entries, probes, worlds) do not range-check it; callers pass an index they found by name or
@@ -63,13 +66,14 @@ class GadgetModelInfo {
      * (behaviour inferred; the original integral spelling of arg1 is unknown). */
     bool CreateModel(const char *name, bool arg1);
     /* Finds a motion resource by name and forwards its index to SetupMotionSub (inferred). */
-    bool fn_80160BA0(const char *name);
+    bool SetupMotion(const char *name);
     /* Requests the motion identified by arg1 plus the matching payload's word at +0x14 minus
      * one, truncated to 16 bits (behaviour inferred). */
     bool fn_80160960(const char *name, int arg1);
-    /* As fn_80161BD8, with the probe table entry and the motion chosen by name. */
-    bool fn_80161AB8(const char *name, const boost::weak_ptr<CharInfo> &info,
-                     const char *motionName);
+    /* As the overload with a motion id below, with the probe table entry and the motion chosen by
+     * name. */
+    bool EnableCollisionSetting(const char *name, const boost::weak_ptr<CharInfo> &info,
+                                const char *motionName);
     /* Returns a weak reference to the first motion control whose payload name matches (inferred). */
     boost::weak_ptr<_stMtnPlayWork> fn_801601A0(const char *name);
 
@@ -86,7 +90,7 @@ class GadgetModelInfo {
     /* Finds the first entry whose id word equals arg0 in a table of the object at 0x30 and
      * returns SetupMotionSub's result for its index, or false when there is none (behaviour
      * inferred). */
-    bool fn_80160C28(int arg0);
+    bool SetupMotion(int arg0);
     void fn_80161880();
     /* Passes the three floats to a virtual method of each part whose id equals arg0 (behaviour
      * inferred; meanings of the arguments unknown). */
@@ -94,7 +98,7 @@ class GadgetModelInfo {
     /* Attaches a probe from the probe table entry named nodeName for the character info that info
      * refers to (EnableCollisionSettingSub); false when the name is null, the info has expired or
      * no entry has that name. */
-    bool fn_80161F08(const char *nodeName, const boost::weak_ptr<CharInfo> &info);
+    bool EnableCollisionSetting(const char *nodeName, const boost::weak_ptr<CharInfo> &info);
     void fn_80162804();
     void fn_80163534();
     /* Resets the model's state and empties its three lists; both constructors call it after
@@ -147,14 +151,14 @@ class GadgetModelInfo {
     /* Attaches a character info to the part with id arg0 and returns whether that succeeded:
      * false when the info has expired or no entry has that id, otherwise the result of
      * EnableCollisionSettingSub (behaviour and result type inferred). */
-    bool fn_80161FC8(int arg0, const boost::weak_ptr<CharInfo> &info);
+    bool EnableCollisionSetting(int arg0, const boost::weak_ptr<CharInfo> &info);
     /* Attaches a probe built from entry index of the resource's probe table for the character info
      * that info refers to, and sets that info's m_rotateOrder from the entry; returns false when
      * the index is out of range or the collision file is not loaded (behaviour from its body). */
     bool EnableCollisionSettingSub(int index, boost::weak_ptr<CharInfo> info);
     /* As EnableCollisionSettingSub without the range check, for a probe that follows motion
      * (fn_800C7F7C; behaviour from its body). */
-    bool fn_80161CDC(int index, boost::weak_ptr<CharInfo> info, _stMtnPlayWork *motion);
+    bool EnableCollisionSetting(int index, boost::weak_ptr<CharInfo> info, _stMtnPlayWork *motion);
     /* Returns the attack object of the part with id arg0 (behaviour inferred). */
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> fn_80161428(int arg0);
     /* Returns the entry of the array at 0x0 of the object at 0x30 whose id equals arg0, or null
@@ -169,9 +173,9 @@ class GadgetModelInfo {
      * FleetHolder calls it). */
     bool fn_8016198C(const char *name);
     /* Attaches a probe from the probe table entry with id arg0 that follows the motion control of
-     * the last motion with id arg2 (fn_80161CDC); false when there is no such motion or entry
-     * (behaviour from its body). */
-    bool fn_80161BD8(int arg0, const boost::weak_ptr<CharInfo> &info, int arg2);
+     * the last motion with id arg2 (through the overload that takes the control); false when there
+     * is no such motion or entry (behaviour from its body). */
+    bool EnableCollisionSetting(int arg0, const boost::weak_ptr<CharInfo> &info, int arg2);
     /* Returns the motion control of the part with id arg0 (behaviour
      * inferred). */
     boost::weak_ptr<_stMtnPlayWork> fn_801602B4(int arg0);

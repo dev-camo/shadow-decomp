@@ -112,13 +112,14 @@ class Elevator : public Gadget {
     /* Gets the model's crash info for the "model" parameter (GadgetBuilder::fn_80208978) and passes
      * its fn_802087D8 name to the model's CreateModel, which returns false for a null name or one
      * that none of the model's entries has. When the crash info's fn_802087BC returns a node name,
-     * it passes the name and a weak pointer to the character info to the model's fn_80161F08 (false
-     * when the pointer has expired or no node has the name) and installs OnCollision as the model's
-     * collision callback; neither result is tested, so the callback is installed whatever
-     * fn_80161F08 returns. Sets m_endSound and m_loopSound to 0xFFFF and, when the crash info's
-     * fn_80208768 returns a name, to the low 16 bits of the word at 0x8 of the resource records
-     * "<name>_end" and "<name>_loop" (fn_80208888), each only when its record exists.
-     * AudioManager::Play and AudioManager::Play return without playing an id of 0xFFFF. */
+     * it passes the name and a weak pointer to the character info to the model's
+     * EnableCollisionSetting (false when the pointer has expired or no node has the name) and
+     * installs OnCollision as the model's collision callback; neither result is tested, so the
+     * callback is installed whatever EnableCollisionSetting returns. Sets m_endSound and
+     * m_loopSound to 0xFFFF and, when the crash info's fn_80208768 returns a name, to the low 16
+     * bits of the word at 0x8 of the resource records "<name>_end" and "<name>_loop" (fn_80208888),
+     * each only when its record exists. AudioManager::Play and AudioManager::Play return without
+     * playing an id of 0xFFFF. */
     void SetupModel();
     /* Calls the model's fn_80161880 and fn_80162804 without testing the model pointer and
      * releases the crash info. */

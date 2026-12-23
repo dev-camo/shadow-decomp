@@ -185,7 +185,7 @@ void CandleStick::UpdateBody(float dt) {
     }
 
     if (m_flags.Test(1)) {
-        m_model->fn_80161FC8(1, m_charInfo);
+        m_model->EnableCollisionSetting(1, m_charInfo);
 
         const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
         m_effect = fn_80168C48(&effectPosition, &s_effectArgument, 0x19);
@@ -244,14 +244,14 @@ void CandleStick::ApplyState() {
     }
 
     if (m_data->m_flags.Test(1)) {
-        m_model->fn_80161FC8(1, m_charInfo);
+        m_model->EnableCollisionSetting(1, m_charInfo);
 
         const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
         m_effect = fn_80168C48(&effectPosition, &s_effectArgument, 0x19);
         m_sound = PlayLoopFollowing(0x7430, &m_charInfo->m_position, this);
     }
 
-    m_model->fn_80161FC8(0, m_charInfo);
+    m_model->EnableCollisionSetting(0, m_charInfo);
 
     {
         boost::shared_ptr<CharaColliAttack> attack(m_model->fn_80161428(0).lock());

@@ -165,10 +165,10 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* Releases m_behavior and, when the model pointer is not null, calls the model's fn_80161880
      * and fn_80162804. */
     void ReleaseModel();
-    /* Loads the model from the resource 0xCA (fn_8015F9D8) and calls its CreateModel with index
-     * and 1 and its fn_80161F08 with "col" and m_charInfo; when the attack object of the model's
-     * entry 0 locks, clears its byte at 0x54, sets its byte at 0x55 and installs OnAttack as its
-     * second callback. */
+    /* Loads the model from the resource 0xCA (fn_8015F9D8) and calls its CreateModel with index and
+     * 1 and its EnableCollisionSetting with "col" and m_charInfo; when the attack object of the
+     * model's entry 0 locks, clears its byte at 0x54, sets its byte at 0x55 and installs OnAttack
+     * as its second callback. */
     void LoadModel(int index);
     /* Passes m_params.select, m_params.value and m_charInfo's position and rotation to
      * fn_8033E828. */

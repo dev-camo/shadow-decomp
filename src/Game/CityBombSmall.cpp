@@ -68,7 +68,7 @@ CityBombSmall::CityBombSmall(Task *parent, SetAdapter *owner)
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CITYBOMBSMALL.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80161FC8(0, m_charInfo);
+    m_model->EnableCollisionSetting(0, m_charInfo);
 
     {
         boost::shared_ptr<CharaColliAttack> attack(m_model->fn_80161428(0).lock());

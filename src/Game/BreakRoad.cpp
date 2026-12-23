@@ -35,7 +35,7 @@ BreakRoad::BreakRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     m_modelType = m_roadType;
     m_model->CreateModel(m_modelType + 2, 0);
-    m_model->fn_80161FC8(m_modelType, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(m_modelType, boost::weak_ptr<CharInfo>(m_charInfo));
     boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(m_modelType);
     if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
         attack->fn_80096B64(1, AttackCallback(boost::bind(&BreakRoad::OnAttack, this, _1)));
@@ -64,7 +64,7 @@ void BreakRoad::UpdateBody(float dt) {
         if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) == 1) {
             m_model->fn_80162804();
             m_model->CreateModel(m_modelType, 0);
-            m_model->fn_80160C28(m_modelType);
+            m_model->SetupMotion(m_modelType);
             m_model->fn_80160B18(m_modelType);
             m_state = 1;
         }
@@ -124,7 +124,7 @@ void BreakRoad::ResetFromOwner(SetAdapter *owner) {
 
             m_modelType = m_roadType;
             m_model->CreateModel(m_modelType + 2, 0);
-            m_model->fn_80161FC8(m_modelType, boost::weak_ptr<CharInfo>(m_charInfo));
+            m_model->EnableCollisionSetting(m_modelType, boost::weak_ptr<CharInfo>(m_charInfo));
             boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(m_modelType);
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
                 attack->fn_80096B64(1, AttackCallback(boost::bind(&BreakRoad::OnAttack, this, _1)));

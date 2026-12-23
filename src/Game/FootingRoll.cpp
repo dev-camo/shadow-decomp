@@ -33,8 +33,8 @@ FootingRoll::FootingRoll(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     ReadOwner(owner);
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FOOTINGROLL.BIN");
     m_model->CreateModel(m_params.model, 1);
-    m_model->fn_80161FC8(m_params.model * 2, m_charInfo);
-    m_model->fn_80161FC8(m_params.model * 2 + 1, m_charInfo);
+    m_model->EnableCollisionSetting(m_params.model * 2, m_charInfo);
+    m_model->EnableCollisionSetting(m_params.model * 2 + 1, m_charInfo);
 }
 
 FootingRoll::~FootingRoll() {}
@@ -131,8 +131,8 @@ void FootingRoll::ResetFromOwner(SetAdapter *owner) {
         m_model->fn_80162804();
         m_model->fn_80161880();
         m_model->CreateModel(m_params.model, 0);
-        m_model->fn_80161FC8(m_params.model * 2, m_charInfo);
-        m_model->fn_80161FC8(m_params.model * 2 + 1, m_charInfo);
+        m_model->EnableCollisionSetting(m_params.model * 2, m_charInfo);
+        m_model->EnableCollisionSetting(m_params.model * 2 + 1, m_charInfo);
     }
 
     UpdateModelMatrix();

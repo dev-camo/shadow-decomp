@@ -33,7 +33,7 @@ ElecBlock::ElecBlock(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     CopyFromOwner(m_owner);
 
     if (m_params.collisionFlag != 0) {
-        m_model->fn_80161F08("col", m_charInfo);
+        m_model->EnableCollisionSetting("col", m_charInfo);
         ApplyScale();
     }
 
@@ -113,8 +113,8 @@ void ElecBlock::ResetFromOwner(SetAdapter *owner) {
             m_model->fn_80162804();
             m_loadedBlockType = m_params.blockType;
             m_model->CreateModel(m_loadedBlockType, 0);
-            m_model->fn_80161FC8(m_loadedBlockType, m_charInfo);
-            m_model->fn_80160C28(m_loadedBlockType);
+            m_model->EnableCollisionSetting(m_loadedBlockType, m_charInfo);
+            m_model->SetupMotion(m_loadedBlockType);
             m_params.blockType = m_loadedBlockType;
             fn_800C9D68(owner, &m_params, sizeof(m_params));
         }

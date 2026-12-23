@@ -119,7 +119,7 @@ Meteors::Meteors(Task *task, const Vector3 &position, const UnkRotation3 &rotati
         m_target->PlayRefExternal(-1);
     }
 
-    m_model->fn_80161FC8(0, m_charInfo);
+    m_model->EnableCollisionSetting(0, m_charInfo);
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&Meteors::OnCollision, this, _1));
 

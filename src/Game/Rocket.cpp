@@ -70,8 +70,8 @@ Rocket::Rocket(const boost::weak_ptr<CharInfo> &owner) {
 
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "ROCKET.BIN");
     m_model->CreateModel("rocket", 0);
-    m_model->fn_80161F08("area", boost::weak_ptr<CharInfo>(m_charInfo));
-    m_model->fn_80161F08("rocket", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("area", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("rocket", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback = ColliDetectCallback(boost::bind(&Rocket::OnCollision, this, _1));
 
     UpdateModelMatrix();
@@ -259,7 +259,7 @@ RocketBase::RocketBase(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "ROCKET.BIN");
     m_model->CreateModel("base", 0);
-    m_model->fn_80161F08("base", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("base", boost::weak_ptr<CharInfo>(m_charInfo));
 
     UnkFrameSearch_80169E8C mount;
     mount.id = 0x7D3;

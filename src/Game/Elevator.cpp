@@ -258,7 +258,7 @@ void Elevator::SetupModel() {
 
     const char *nodeName = m_crashInfo->fn_802087BC();
     if (nodeName != 0) {
-        m_model->fn_80161F08(nodeName, boost::weak_ptr<CharInfo>(m_charInfo));
+        m_model->EnableCollisionSetting(nodeName, boost::weak_ptr<CharInfo>(m_charInfo));
         m_model->m_collisionCallback =
             ColliDetectCallback(boost::bind(&Elevator::OnCollision, this, _1));
     }

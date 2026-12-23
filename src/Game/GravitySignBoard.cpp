@@ -82,7 +82,7 @@ GravitySignBoard::GravitySignBoard(Task *parent, SetAdapter *owner)
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "GRAVITYSIGNBOARD.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     UpdateModelMatrix();
     m_sound = PlayLoopAt(0x7747, &m_charInfo->m_position, this);

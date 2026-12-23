@@ -44,7 +44,7 @@ Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 bit) {
 
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, kArmsModelId);
     m_model->CreateModel(0, 0);
-    m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     m_flags.Clear();
     m_item = item;

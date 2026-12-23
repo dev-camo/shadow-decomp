@@ -119,7 +119,7 @@ ItemBox::ItemBox(int type, float delay) {
 
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, kItemBoxModelId);
     m_model->CreateModel(1000, 0);
-    m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
     m_layer = fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(2));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ItemBox::OnDraw, this, _1));

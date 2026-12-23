@@ -49,7 +49,7 @@ HintRing::SetHintRing::SetHintRing(Task *parent, SetAdapter *owner) : Gadget(par
 
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "HINTRING.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&SetHintRing::OnCollision, this, _1));
 

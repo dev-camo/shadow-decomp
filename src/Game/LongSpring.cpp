@@ -117,10 +117,10 @@ LongSpring::LongSpring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_charInfo = fn_8015CB88(5, 4, "LongSpring");
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xD9);
     m_model->CreateModel(0, 0);
-    m_model->fn_80161F08("col", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&LongSpring::OnCollision, this, _1));
-    m_model->fn_80160BA0("motion");
+    m_model->SetupMotion("motion");
     m_model->fn_8015FF60();
 
     for (int i = 0; i < 3; i++) {

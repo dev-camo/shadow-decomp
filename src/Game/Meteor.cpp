@@ -71,7 +71,7 @@ Meteor::Meteor(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state
         m_target->PlayRefExternal(-1);
     }
 
-    m_model->fn_80161FC8(0, m_charInfo);
+    m_model->EnableCollisionSetting(0, m_charInfo);
 
     boost::shared_ptr<CharaColliAttack> attack(m_model->fn_80161428(0).lock());
     if (attack.get() != 0) {

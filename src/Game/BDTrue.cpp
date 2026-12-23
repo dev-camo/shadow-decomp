@@ -51,7 +51,7 @@ BDTrue::BDTrue(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     CopyFromOwner(owner);
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);
-    m_model->fn_80160C28(0);
+    m_model->SetupMotion(0);
     m_model->fn_8015FF60();
     m_model->fn_80160A84(0, 1);
     if (m_model.get() != 0) {

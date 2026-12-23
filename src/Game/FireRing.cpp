@@ -58,7 +58,7 @@ FireRing::FireRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FIRERING.BIN");
     m_model->CreateModel("ring", 0);
-    m_model->fn_80161F08("ring", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("ring", boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161334("ring");
 

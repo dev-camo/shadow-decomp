@@ -81,11 +81,11 @@ class SetBaseDoor : public Gadget {
     /* Loads both models from BASEDOOR.BIN (entries index and index + 1000), tries to attach the
      * character info to each of them and keeps in m_motion the weak pointer to m_motionModel's
      * motion control that fn_801602B4 returns. The attachments can fail without effect:
-     * fn_80161FC8 returns 0 when the character info has expired or no entry has the id, and
-     * fn_80161BD8 returns 0 when it finds no motion for the id; m_motion is empty when
-     * fn_801602B4 finds no motion for the entry. When m_model's fn_80160C28 is true for its
-     * entry, calls m_model's fn_8015FF60 and requests its motion 1; m_model's fn_8015FF60 is
-     * called again after m_motionModel is loaded. The models are used without null checks. */
+     * EnableCollisionSetting returns false when the character info has expired or no entry has the
+     * id, and with a motion id also when it finds no motion for that; m_motion is empty when
+     * fn_801602B4 finds no motion for the entry. When m_model's SetupMotion is true for its entry,
+     * calls m_model's fn_8015FF60 and requests its motion 1; m_model's fn_8015FF60 is called again
+     * after m_motionModel is loaded. The models are used without null checks. */
     void LoadModels(int index);
     /* The collision callback of the box probe: sets bit 0 of m_flags when fn_8015AC84 accepts one
      * of the hits in args, that is, a hit whose probe target and character info are still alive

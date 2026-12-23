@@ -123,7 +123,7 @@ Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched
     attack->fn_80096B64(1, AttackCallback(boost::bind(&Cream::OnAttack, this, _1)));
 
     m_object = fn_801E72DC(0x2000);
-    m_model->fn_80160C28(0);
+    m_model->SetupMotion(0);
     m_model->fn_8015FF60();
 
     if (!m_data->m_flags.Test(0)) {

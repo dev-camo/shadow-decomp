@@ -20,7 +20,7 @@ BAShield::BAShield(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_t
     m_modelType = m_type;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(m_modelType, 0);
-    m_model->fn_80161FC8(m_modelType, m_charInfo);
+    m_model->EnableCollisionSetting(m_modelType, m_charInfo);
     CreateTarget();
     if (m_target.get() != 0) {
         m_target->PlayRefExternal(1);
@@ -93,7 +93,7 @@ void BAShield::ResetFromOwner(SetAdapter *owner) {
             m_model->fn_80162804();
             m_modelType = m_type;
             m_model->CreateModel(m_modelType, 0);
-            m_model->fn_80161FC8(m_modelType, m_charInfo);
+            m_model->EnableCollisionSetting(m_modelType, m_charInfo);
             CreateTarget();
             if (m_target.get() != 0) {
                 m_target->PlayRefExternal(1);

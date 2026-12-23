@@ -32,7 +32,7 @@ GunBuilding::GunBuilding(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_charInfo = fn_8015CB88(0x93, 4, "GunBuilding");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "GUNBUILDING.BIN");
     m_model->CreateModel(0, 0);
-    m_model->fn_80161F08("GunBuilding", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("GunBuilding", boost::weak_ptr<CharInfo>(m_charInfo));
     ReadOwner(owner);
 
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x12C00);
@@ -80,7 +80,7 @@ void GunBuilding::UpdateBody(float dt) {
         m_model->fn_80161880();
         m_model->fn_80162804();
         m_model->CreateModel(1, 0);
-        m_model->fn_80161FC8(1, boost::weak_ptr<CharInfo>(m_charInfo));
+        m_model->EnableCollisionSetting(1, boost::weak_ptr<CharInfo>(m_charInfo));
         fn_8034DE08(8, &m_charInfo->m_position, -2);
         m_state = 2;
         break;

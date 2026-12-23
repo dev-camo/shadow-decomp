@@ -89,8 +89,9 @@ SetPopFooting::SetPopFooting(Task *parent, SetAdapter *owner)
     m_model2 = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model2->CreateModel(m_loadedModelIndex + 1000, 0);
 
-    m_model->fn_80161FC8(m_loadedModelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
-    m_model2->fn_80161FC8(m_loadedModelIndex + 1000, boost::weak_ptr<CharInfo>(m_charInfo2));
+    m_model->EnableCollisionSetting(m_loadedModelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model2->EnableCollisionSetting(m_loadedModelIndex + 1000,
+                                     boost::weak_ptr<CharInfo>(m_charInfo2));
 
     UpdateModelMatrices();
 }
@@ -176,8 +177,9 @@ void SetPopFooting::ResetFromOwner(SetAdapter *owner) {
         m_model2 = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
         m_model2->CreateModel(m_loadedModelIndex + 1000, 0);
 
-        m_model->fn_80161FC8(m_loadedModelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
-        m_model2->fn_80161FC8(m_loadedModelIndex + 1000, boost::weak_ptr<CharInfo>(m_charInfo2));
+        m_model->EnableCollisionSetting(m_loadedModelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
+        m_model2->EnableCollisionSetting(m_loadedModelIndex + 1000,
+                                         boost::weak_ptr<CharInfo>(m_charInfo2));
     }
 }
 

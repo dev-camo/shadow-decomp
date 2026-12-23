@@ -76,7 +76,7 @@ PowerDeviceCage::PowerDeviceCage(Task *parent, SetAdapter *owner)
     m_model->CreateModel(m_params.model, 0);
     m_model->EnableMaterialSetting(0);
     m_model->EnableMaterialSetting(1);
-    m_model->fn_80161F08("AllColli", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("AllColli", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&PowerDeviceCage::OnCollision, this, _1));
 
@@ -187,11 +187,11 @@ void PowerDeviceCage::ExitState(int state) {
 void PowerDeviceCage::EnterState(int state) {
     switch (state) {
     case 1:
-        m_model->fn_80160BA0("CoreMtn");
+        m_model->SetupMotion("CoreMtn");
         m_model->fn_801607A8("CoreMtn");
         m_model->fn_8015FF60();
         m_model->fn_801609F8("CoreMtn");
-        m_model->fn_80160C28(m_params.model);
+        m_model->SetupMotion(m_params.model);
         m_model->fn_8016082C(m_params.model);
         m_model->fn_8015FF60();
         m_model->fn_80160B18(m_params.model);

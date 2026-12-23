@@ -104,15 +104,15 @@ void GunLift::fn_801B634C() {
 
     m_liftModel = fn_8015F800(RESOURCE_STAGE_GADGET, "GUNLIFT.BIN");
     m_liftModel->CreateModel(0, 0);
-    m_liftModel->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_liftInfo));
+    m_liftModel->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_liftInfo));
 
     m_turretModel = fn_8015F800(RESOURCE_STAGE_GADGET, "GUNLIFT.BIN");
     m_turretModel->CreateModel(1, 0);
-    m_turretModel->fn_80161FC8(1, boost::weak_ptr<CharInfo>(GetSelf()));
+    m_turretModel->EnableCollisionSetting(1, boost::weak_ptr<CharInfo>(GetSelf()));
 
     m_gunModel = fn_8015F800(RESOURCE_STAGE_GADGET, "GUNLIFT.BIN");
     m_gunModel->CreateModel(2, 0);
-    m_gunModel->fn_80161FC8(2, boost::weak_ptr<CharInfo>(m_gunInfo));
+    m_gunModel->EnableCollisionSetting(2, boost::weak_ptr<CharInfo>(m_gunInfo));
 
     void *collision = UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, 0x79);
 
@@ -209,7 +209,7 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
 
     m_cameraRequest = fn_801CED24(m_camera, 8, 0, 0, 0, 0, 1);
 
-    m_gunModel->fn_80160C28(2);
+    m_gunModel->SetupMotion(2);
     m_gunModel->fn_8015FF60();
     m_gunModel->fn_80160A84(2, 1);
     m_liftFlags.Set(4);

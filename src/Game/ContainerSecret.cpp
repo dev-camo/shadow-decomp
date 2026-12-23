@@ -65,7 +65,7 @@ void ContainerSecret::Initialize(SetAdapter *owner) {
 
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, s_modelFile);
     m_model->CreateModel(MODEL_INDEX, 1);
-    m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {

@@ -68,10 +68,10 @@ void SetBKTank::Initialize() {
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_fileName);
     m_model->CreateModel(0, 0);
-    m_model->fn_80160C28(0);
+    m_model->SetupMotion(0);
     m_model->fn_8016082C(0);
     m_model->fn_80160B18(0);
-    m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     boost::weak_ptr<CharaColliBase> colliRef = m_model->fn_80161614(0);
 

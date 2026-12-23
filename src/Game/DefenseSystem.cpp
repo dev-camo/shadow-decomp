@@ -246,7 +246,7 @@ void DefenseSystem::ChangeState(int previous, int next) {
     switch (next) {
     case DefenseSystemSetState::STATE_INTACT: {
         m_model->CreateModel(0, 0);
-        m_model->fn_80160C28(0);
+        m_model->SetupMotion(0);
         m_model->fn_8016082C(0);
         m_model->fn_8015FF60();
         m_model->fn_80160B18(0);
@@ -261,7 +261,7 @@ void DefenseSystem::ChangeState(int previous, int next) {
             m_target->PlayExternal(-1);
         }
 
-        m_model->fn_80161FC8(0, m_charInfo);
+        m_model->EnableCollisionSetting(0, m_charInfo);
 
         boost::shared_ptr<CharaColliAttack> attack = m_model->fn_80161428(0).lock();
 
@@ -284,7 +284,7 @@ void DefenseSystem::ChangeState(int previous, int next) {
             m_target->PlayExternal(-1);
         }
 
-        m_model->fn_80161FC8(1, m_charInfo);
+        m_model->EnableCollisionSetting(1, m_charInfo);
 
         boost::shared_ptr<CharaColliAttack> attack = m_model->fn_80161428(1).lock();
 

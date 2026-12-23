@@ -37,9 +37,9 @@ class ContainerUnbreak : public Gadget {
      * its command unit, installs OnCommand as the command unit's handler, loads the model from the
      * resource 0xCD (fn_8015F9D8 with RESOURCE_COMMON_GADGET), copies m_kind to m_modelKind and
      * passes it with 1 to the model's CreateModel, tries to attach m_charInfo to the model's "col"
-     * node (fn_80161F08; its result, false for example when the weak pointer has expired or no node
-     * has that name, is ignored), enters STATE_START and calls ReadOwner with m_owner and
-     * UpdateModelMatrix. */
+     * node (EnableCollisionSetting; its result, false for example when the weak pointer has expired
+     * or no node has that name, is ignored), enters STATE_START and calls ReadOwner with m_owner
+     * and UpdateModelMatrix. */
     ContainerUnbreak(Task *parent, SetAdapter *owner);
     virtual ~ContainerUnbreak();
     /* Advances the model when there is one, then by state: STATE_START, when m_behavior is null,

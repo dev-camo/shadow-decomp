@@ -77,7 +77,7 @@ CaptureCage::CaptureCage(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);
 
-    if (m_model->fn_80161FC8(0, boost::weak_ptr<CharInfo>(m_charInfo))) {
+    if (m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo))) {
         boost::weak_ptr<CharaColliAttack> attackRef = m_model->fn_80161428(0);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
@@ -89,7 +89,7 @@ CaptureCage::CaptureCage(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&CaptureCage::OnCollision, this, _1));
-    m_model->fn_80161FC8(1, boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting(1, boost::weak_ptr<CharInfo>(m_charInfo));
     UpdateModelMatrix();
 }
 
@@ -110,7 +110,7 @@ void CaptureCage::UpdateBody(float dt) {
         m_model->fn_80162804();
         StartCrashEffect();
         m_model->CreateModel(1, 0);
-        m_model->fn_80161FC8(1, boost::weak_ptr<CharInfo>(m_charInfo));
+        m_model->EnableCollisionSetting(1, boost::weak_ptr<CharInfo>(m_charInfo));
         UpdateModelMatrix();
         m_timer = 10.0f;
         m_state = STATE_CRASHING;

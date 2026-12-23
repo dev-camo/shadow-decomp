@@ -44,10 +44,10 @@ GoalRing::GoalRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_c
     m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "GOALRING.BIN");
     m_shownColor = m_color;
     m_model->CreateModel(m_shownColor, 0);
-    m_model->fn_80161F08("ring", boost::weak_ptr<CharInfo>(m_charInfo));
+    m_model->EnableCollisionSetting("ring", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&GoalRing::OnCollision, this, _1));
-    m_model->fn_80160BA0("ring");
+    m_model->SetupMotion("ring");
     m_model->fn_801607A8("ring");
     m_model->fn_801609F8("ring");
     m_model->fn_8015FF60();
