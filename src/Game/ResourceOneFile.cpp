@@ -62,7 +62,7 @@ ResourceOneFile::~ResourceOneFile() {}
  * state 2, where the records are filled. Both paths delete the file object right after they
  * used it; the asynchronous one does so while the read it started is queued, and state 2 later
  * loads from field_0x20.file and deletes it again (behaviour as in the game's code). */
-void ResourceOneFile::UnkSlot1() {
+void ResourceOneFile::Read() {
     switch (field_0x4) {
     case 0:
         if (!field_0x1C.Test(0)) {
@@ -185,7 +185,7 @@ unsigned int ResourceOneFile::UnkSlot9(const char *name) {
     return 0;
 }
 
-void *ResourceOneFile::UnkSlot10(int index) {
+void *ResourceOneFile::GetCameraMotion(int index) {
     int i = index - 2;
     if (field_0x14 != NULL && field_0x14[i].data != NULL) {
         return fn_80011CE8(static_cast<UnkCameraResource_80011CE8 *>(field_0x14[i].data), 2);
@@ -194,7 +194,7 @@ void *ResourceOneFile::UnkSlot10(int index) {
 }
 
 /* A record with that name but no data does not end the search. */
-void *ResourceOneFile::UnkSlot11(const char *name) {
+void *ResourceOneFile::GetCameraMotion(const char *name) {
     for (int i = field_0x18 - 1; i >= 0; i--) {
         if (strcmp(field_0x14[i].name, name) == 0) {
             void *data = field_0x14[i].data;

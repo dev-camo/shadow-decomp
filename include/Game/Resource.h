@@ -6,21 +6,22 @@
 
 /* Class names come from RTTI. Resource's vtable (0x8051C66C in USA, GUPE8P) has the destructor
  * (0x80012890) and 14 null entries for pure virtual functions; ResourceOneFile and
- * ResourceOneFileReq override them all. The slot names are placeholders. The behaviour comments
- * come from ResourceOneFile's bodies (USA addresses; ResourceOneFileReq's are in its vtable at
- * 0x8051FA3C).
+ * ResourceOneFileReq override them all. The North American Xbox release names Read (0x4F100 and
+ * 0x2A0660) and GetCameraMotion (0x4E670 and 0x4E6D0) in the messages of their checks; the other
+ * slot names are placeholders. The behaviour comments come from ResourceOneFile's bodies (USA
+ * addresses; ResourceOneFileReq's are in its vtable at 0x8051FA3C).
  *
- * The lookups are unchecked. By index they count from 2 (index 2 is the resource's first file),
- * and with records loaded the index must be at least 2 and below 2 plus their number. By name they
+ * The lookups are unchecked. By index they count from 2 (index 2 is the resource's first file), and
+ * with records loaded the index must be at least 2 and below 2 plus their number. By name they
  * compare with strcmp, so name and the stored names must be valid terminated strings;
- * ResourceOneFile searches from the last record back. Its name lookups of slots 7 and 9 return
- * the matched record's id without the type test that slots 6 and 8 make. */
+ * ResourceOneFile searches from the last record back. Its name lookups of slots 7 and 9 return the
+ * matched record's id without the type test that slots 6 and 8 make. */
 class Resource {
   public:
     /* Inline: ResourceOneFile's destructor expands it (USA 0x80014C24). */
     virtual ~Resource() {}
     /* Advances loading (0x800149F4). */
-    virtual void UnkSlot1() = 0;
+    virtual void Read() = 0;
     /* Releases the loaded files (0x800149D4). */
     virtual void UnkSlot2() = 0;
     /* Returns the loading state, field_0x4 (0x800149CC). 3 means loading has finished, not that
@@ -40,10 +41,10 @@ class Resource {
      * index (0x80014790) or by name (0x80014718), or 0. */
     virtual unsigned int UnkSlot8(int index) = 0;
     virtual unsigned int UnkSlot9(const char *name) = 0;
-    /* Return the "NSMC" chunk data of a file (fn_80011CE8 with kind 2), by index (0x800146C8)
-     * or by name (0x80014640), or null. */
-    virtual void *UnkSlot10(int index) = 0;
-    virtual void *UnkSlot11(const char *name) = 0;
+    /* Return the camera motion of a file, its "NSMC" chunk data (fn_80011CE8 with kind 2), by index
+     * (0x800146C8) or by name (0x80014640), or null. ResourceOneFileReq's return null. */
+    virtual void *GetCameraMotion(int index) = 0;
+    virtual void *GetCameraMotion(const char *name) = 0;
     /* Returns the index of the file with that name, or -1 (0x80014870). */
     virtual int UnkSlot12(const char *name) = 0;
     /* Return the size of a file, by index (0x8001461C) or by name (0x800145A4), or 0. */

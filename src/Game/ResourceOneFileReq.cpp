@@ -247,7 +247,7 @@ static inline void DestroyTexList(UnkTexNode_8006B7C8 *texList) {
 
 /* Original leaks the 0x58-byte TOneFile when fn_8004CAF8 fails, and also when the archive
  * has no entries (returning early with field_0x4 still 0 so the next call reopens the archive). */
-void ResourceOneFileReq::UnkSlot1() {
+void ResourceOneFileReq::Read() {
     TOneFile *file;
     switch (field_0x4) {
     case 0:
@@ -346,11 +346,11 @@ unsigned int ResourceOneFileReq::UnkSlot9(const char *name) {
     return 0;
 }
 
-void *ResourceOneFileReq::UnkSlot10(int index) {
+void *ResourceOneFileReq::GetCameraMotion(int index) {
     return NULL;
 }
 
-void *ResourceOneFileReq::UnkSlot11(const char *name) {
+void *ResourceOneFileReq::GetCameraMotion(const char *name) {
     return NULL;
 }
 

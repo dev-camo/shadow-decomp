@@ -25,7 +25,7 @@ void UnkResourceManager_800122D4::Update(float dt) {
     m_loadingCount = 0;
     for (it = m_resources.begin(); it != m_resources.end(); ++it) {
         if (it->second->UnkSlot3() != 3) {
-            it->second->UnkSlot1();
+            it->second->Read();
             m_loadingCount++;
         }
     }
@@ -105,7 +105,7 @@ unsigned int UnkResourceManager_800122D4::GetMotionId(int key, const char *name)
 void *UnkResourceManager_800122D4::GetChunk(int key, int index) {
     ResourceMap::iterator it = m_resources.find(key);
     if (it != m_resources.end()) {
-        return it->second->UnkSlot10(index);
+        return it->second->GetCameraMotion(index);
     }
     return 0;
 }

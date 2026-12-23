@@ -62,7 +62,7 @@ class UnkResourceManager_800122D4
     /* Returns the loading state of the resource under key (Resource slot 3), or 4 when key is
      * absent. Callers wait for 3 (the PJS launcher's loader, for one). */
     int GetLoadState(int key);
-    /* Returns the "NSMC" chunk data of the resource's file with that index (slot 10). */
+    /* Returns the camera motion of the resource's file with that index (GetCameraMotion). */
     void *GetChunk(int key, int index);
     /* Return the motion id of the resource's file with that name or index (slots 9 and 8). */
     unsigned int GetMotionId(int key, const char *name);
@@ -88,7 +88,7 @@ class UnkResourceManager_800122D4
     /* Registers resource under key when key is absent, adds 1 to the loading count and returns
      * true; returns false when key is taken, leaving resource with the caller. */
     bool Register(int key, Resource *resource);
-    /* Advances every resource that has not finished loading (slots 3 and 1) and counts them. */
+    /* Advances every resource that has not finished loading (slot 3 and Read) and counts them. */
     void Update(float dt);
 
     /* 0x00 */ std::map<int, Resource *> m_resources;
