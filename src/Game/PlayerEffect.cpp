@@ -366,7 +366,7 @@ class EffectImpl {
         }
         m_electricCount++;
     }
-    void fn_800A2A78() {
+    void StopElectric() {
         m_electricCount--;
         if (m_electricCount < 0) {
             m_electricCount = 0;
@@ -1388,8 +1388,8 @@ void fn_800A2AD8(Player::Effect *effect) {
     effect->m_impl->fn_800A2AD8(effect);
 }
 
-void fn_800A2A78(Player::Effect *effect) {
-    effect->m_impl->fn_800A2A78();
+void Player::Effect::StopElectric() {
+    m_impl->StopElectric();
 }
 
 void fn_800A2A54(Player::Effect *effect) {

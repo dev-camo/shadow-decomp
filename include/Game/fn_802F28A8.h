@@ -11,13 +11,13 @@ class Npc;
 }
 } // namespace Player
 
-/* Hint requests made by player code (names unknown; signatures, parameter names and the reference
- * spellings inferred). Each one makes at most one request: it passes a message id and a branch to a
- * file-local function that calls UnkManager_80109D64::EntryMessage with them and 1 only when the id
- * is not negative. Most ids come from a table with one row for each value of the word at 0xAC of
- * lbl_8057D6A0. The npc is what boost::dynamic_pointer_cast to Player::Npc::Npc gives for the
- * locked player, and the branch is fn_801FAAC4 of its fn_80073A08 unless stated otherwise. None of
- * them checks the result of the cast. */
+/* Hint requests made by player code (names unknown but for the last one; signatures, parameter
+ * names and the reference spellings inferred). Each one makes at most one request: it passes a
+ * message id and a branch to a file-local function that calls UnkManager_80109D64::EntryMessage
+ * with them and 1 only when the id is not negative. Most ids come from a table with one row for
+ * each value of the word at 0xAC of lbl_8057D6A0. The npc is what boost::dynamic_pointer_cast to
+ * Player::Npc::Npc gives for the locked player, and the branch is fn_801FAAC4 of its fn_80073A08
+ * unless stated otherwise. None of them checks the result of the cast. */
 extern "C" {
 /* Only when (count - 1) % 3 is 0: requests the first id of the npc's character plus
  * ((count - 1) / 3) % 3, or nothing when that character has none (a negative id). For Maria the
@@ -35,9 +35,13 @@ void fn_802F299C(const boost::weak_ptr<Player::PlayerBase> &player, float chance
 void fn_802F2A9C(float chance);
 /* Unless the weak pointer has expired: requests the row's id at 0x1C. */
 void fn_802F2B40(const boost::weak_ptr<Player::PlayerBase> &player);
-/* Unless the weak pointer has expired: requests the row's id at index n of the first three, where
- * n is the npc's fn_800736FC result, replaced by 2 unless it is less than 2 (no lower limit). */
-void fn_802F2C1C(const boost::weak_ptr<Player::PlayerBase> &player);
 }
+/* Unless the weak pointer has expired: requests the row's id at index n of the first three, where
+ * n is the npc's fn_800736FC result, replaced by 2 unless it is less than 2 (no lower limit). An
+ * npc calls it when it becomes the player's partner (Npc::fn_80073AD0). The North American Xbox
+ * release prints "CallMessageChangeNpc() was called for something that is not an NPC", in Japanese,
+ * in this function (0xAEBE0) and in the two that also look for the npc, fn_802F2B40 and fn_802F299C
+ * (0xAED10 and 0xAEEC0); the name fits only this one (inferred). */
+void CallMessageChangeNpc(const boost::weak_ptr<Player::PlayerBase> &player);
 
 #endif

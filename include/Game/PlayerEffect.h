@@ -33,6 +33,11 @@ class Effect : public Task {
     /* Calls fn_800AA5D4 on the player's motion task, when there is one. */
     virtual void Update(float dt);
 
+    /* Takes back one call of fn_800A2AD8, which starts the player's Electric effect, and ends the
+     * effect when no call is left. The North American Xbox release prints "Too Much StopElectric"
+     * when there was none to take back (0x8D110; name inferred from that text). */
+    void StopElectric();
+
     /* 0x28 */ boost::scoped_ptr<EffectImpl> m_impl;
 };
 CHECK_SIZEOF(Effect, 0x30);
@@ -87,12 +92,12 @@ struct UnkEffectEntry_805217E0 {
 };
 CHECK_SIZEOF(UnkEffectEntry_805217E0, 0x10);
 
-/* The functions of Player::Effect that other files call (placeholder names; behaviour inferred
- * from the bodies). fn_800A26F0 and fn_800A2730 only change an entry of the effect table;
- * fn_800A2754 to fn_800A2854 create an effect for the player; fn_800A28B0, fn_800A28EC and
- * fn_800A2920 act on the player's barrier task, and fn_800A2A78, fn_800A2AD8, fn_800A2B44 and
- * fn_800A2B78 on its Electric and Super tasks, through inline functions of the EffectImpl; the
- * others call a function of the EffectImpl. */
+/* The functions of Player::Effect that other files call (placeholder names; behaviour inferred from
+ * the bodies). fn_800A26F0 and fn_800A2730 only change an entry of the effect table; fn_800A2754 to
+ * fn_800A2854 create an effect for the player; fn_800A28B0, fn_800A28EC and fn_800A2920 act on the
+ * player's barrier task, and fn_800A2AD8, fn_800A2B44 and fn_800A2B78 on its Electric and Super
+ * tasks, through inline functions of the EffectImpl; the others call a function of the
+ * EffectImpl. */
 extern "C" {
 /* Restore entry index of the effect table to its default (fn_800A26F0) or set it (fn_800A2730). */
 void fn_800A26F0(int index);
@@ -121,7 +126,6 @@ void fn_800A29E4(Player::Effect *effect);
 void fn_800A2A08(Player::Effect *effect);
 void fn_800A2A30(Player::Effect *effect);
 void fn_800A2A54(Player::Effect *effect);
-void fn_800A2A78(Player::Effect *effect);
 void fn_800A2AD8(Player::Effect *effect);
 void fn_800A2B44(Player::Effect *effect);
 void fn_800A2B78(Player::Effect *effect);

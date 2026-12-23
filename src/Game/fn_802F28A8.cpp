@@ -13,9 +13,9 @@
 #include "Game/fn_8040_random.h"
 
 /* A row of message ids (placeholder name; the rows are indexed by the word at 0xAC of
- * lbl_8057D6A0). fn_802F2C1C picks one of the first three by the npc's fn_800736FC, fn_802F299C
- * and fn_802F2A9C one of the next four at random, and fn_802F2B40 takes the last. A negative id
- * requests nothing. */
+ * lbl_8057D6A0). CallMessageChangeNpc picks one of the first three by the npc's fn_800736FC,
+ * fn_802F299C and fn_802F2A9C one of the next four at random, and fn_802F2B40 takes the last. A
+ * negative id requests nothing. */
 struct UnkHintRow_805095A8 {
     /* 0x00 */ s32 field_0x0[3];
     /* 0x0C */ s32 field_0xC[4];
@@ -106,7 +106,7 @@ static void EntryMessage(int messageId, int branch) {
 } // namespace Npc
 } // namespace Player
 
-extern "C" void fn_802F2C1C(const boost::weak_ptr<Player::PlayerBase> &player) {
+void CallMessageChangeNpc(const boost::weak_ptr<Player::PlayerBase> &player) {
     if (!player.expired()) {
         const UnkHintRow_805095A8 *row = &s_rows[lbl_8057D6A0.field_0xA8.field_0x4];
         boost::shared_ptr<Player::PlayerBase> base = player.lock();

@@ -139,7 +139,7 @@ void Npc::fn_80073AD0() {
                     mission->SetField0x14(1);
                 }
             }
-            fn_802F2C1C(field_0x260);
+            CallMessageChangeNpc(field_0x260);
             if (metFlag == 0) {
                 metFlag = 1;
                 if (lbl_8057D6A0.field_0xA8.field_0x9 == 0) {
