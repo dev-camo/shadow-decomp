@@ -275,7 +275,7 @@ void UnkEffectManagerRW3Data40::fn_8042D7E8() {
     if (camera == 0) {
         return;
     }
-    RwRaster *raster = m_manager->field_0x34->parent;
+    RwRaster *raster = m_manager->GetRaster()->parent;
     fn_804951B8(raster, FALSE);
     if (fn_804854DC(camera)) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);

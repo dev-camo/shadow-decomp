@@ -135,8 +135,9 @@ UnkEffectManagerRW3Data3C::UnkEffectManagerRW3Data3C(EffectManagerRW3 *manager,
         fn_80489E74(128, 128, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
     m_rasters[2][0] = m_ownedRasters[2][0] =
         fn_80489E74(64, 64, 0, rwRASTERFORMAT8888 | rwRASTERTYPECAMERATEXTURE);
-    if (manager->field_0x38 != 0) {
-        m_rasters[0][1] = manager->field_0x38;
+    RwRaster *secondRaster = manager->GetField0x38();
+    if (secondRaster != 0) {
+        m_rasters[0][1] = secondRaster;
     } else {
         m_rasters[0][1] = m_ownedRasters[0][1] = fn_80489E74(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
         fn_80489DC4(m_ownedRasters[0][1],
