@@ -823,9 +823,7 @@ config.libs = [
             Object(Matching, "Game/UnkManager_80013BC4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80165770.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetParticleCtrl.cpp", cflags=cflags_game_cpp),
-            # 29 of 33 functions match: fn_8017066C, fn_8016F88C and the actor's destructor differ in
-            # code, fn_8016FAAC in registers.
-            Object(NonMatching, "Game/fn_8016F67C.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_8016F67C.cpp", cflags=cflags_game_cpp),
             # 19 of 20 functions match: fn_801717BC differs only in five offsets of its texts (see
             # the source).
             Object(NonMatching, "Game/TPjsEventActionScene.cpp", cflags=cflags_guarded),
