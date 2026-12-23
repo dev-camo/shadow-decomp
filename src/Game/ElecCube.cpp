@@ -137,14 +137,9 @@ void ElecCube::UpdateRotation(float dt) {
         }
     }
 
-    /* The original divides each angle by t + (1 - t) rather than simplifying it to 1; it stays
-     * written out per angle, since hoisting it into a local changes the register allocation. */
-    float deltaX = m_rotationTo.x - m_rotationFrom.x;
-    m_charInfo->m_rotation.x = m_rotationFrom.x + deltaX * t / (t + (1.0f - t));
-    float deltaY = m_rotationTo.y - m_rotationFrom.y;
-    m_charInfo->m_rotation.y = m_rotationFrom.y + deltaY * t / (t + (1.0f - t));
-    float deltaZ = m_rotationTo.z - m_rotationFrom.z;
-    m_charInfo->m_rotation.z = m_rotationFrom.z + deltaZ * t / (t + (1.0f - t));
+    m_charInfo->m_rotation.x = InterpolateByRatio(m_rotationFrom.x, m_rotationTo.x, t, 1.0f - t);
+    m_charInfo->m_rotation.y = InterpolateByRatio(m_rotationFrom.y, m_rotationTo.y, t, 1.0f - t);
+    m_charInfo->m_rotation.z = InterpolateByRatio(m_rotationFrom.z, m_rotationTo.z, t, 1.0f - t);
 
     if (m_timer > 1.5f) {
         m_timer = 0.0f;

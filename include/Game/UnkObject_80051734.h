@@ -24,6 +24,29 @@ class UnkObject_80051734 {
         return field_0x28[index];
     }
 
+    /* The held and the newly pressed buttons of a state and the two values of its first stick. pad
+     * must be 0 to 5 (unchecked).
+     * Matching workaround: four inferred inline members (names inferred), of which no copy is
+     * known. Where the original reads only one of the values, it adds the state's offset to the
+     * object and loads at a fixed offset (USA (GUPE8P) 0x801BD82C and 0x801BD858 in
+     * Vehicle::TVehicleCarMove::fn_801BD800, 0x802E5498 and 0x802E54E0 in fn_802E5220), as for the
+     * result of a function for this one value. The plain forms load with an index in a register
+     * instead. In the car's two functions that read the pad, 45 words differ when they read
+     * field_0x28 themselves, and 26 with a reference to the state, as GetElement returns it, or a
+     * pointer. Revisit when a release with copies turns up. */
+    unsigned int GetHeldButtons(unsigned int pad) const {
+        return field_0x28[pad].flags;
+    }
+    unsigned int GetPressedButtons(unsigned int pad) const {
+        return field_0x28[pad].field_0x8;
+    }
+    float GetStickX(unsigned int pad) const {
+        return field_0x28[pad].field_0x10.x;
+    }
+    float GetStickY(unsigned int pad) const {
+        return field_0x28[pad].field_0x10.y;
+    }
+
     /* Matching workaround: an inferred inline function (name inferred). The original materialises
      * a bool result (li r0, 1 / li r0, 0 then clrlwi.) at USA 0x802E5384 and 0x802E5438 in
      * fn_802E5220, and the same expansion appears in fn_80356260 (0x80356298, 0x80356318),

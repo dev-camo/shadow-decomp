@@ -80,6 +80,22 @@ void fn_80049690(Vector3 *translation, const Matrix34 *matrix);
 void fn_80049290(UnkRotation3 *angles, const Matrix34 *matrix);
 /* Blends angles using the wrapped difference and relative weights (description inferred). */
 float fn_8004924C(float from, float to, float a, float b);
+/* Returns the value that divides the range between from and to in the ratio a to b: fn_8004924C for
+ * plain values.
+ * Matching workaround: an inferred inline function (name inferred), of which no copy is known.
+ * ElecCube and ElecSmallCube divide by t + (1.0f - t) (USA (GUPE8P) 0x8021BDFC and 0x8021AF48), the
+ * sum of the last two arguments that PathCtrl passes to fn_8004924C (0x80018564).
+ * Vehicle::TVehicleCarMove, which passes 1.0f as b to fn_8004924C, adds 1.0f to a in the operand
+ * order of a parameter (0x801BD834). Written out at the seven places of fn_801BD800, the expression
+ * gives 152 or 158 words instead of 161, in four orders and with locals for the difference, the
+ * divisor or the product. The code is the same only with a local for each value that a caller
+ * passes as a constant and one for the difference, as in the function. In the two cubes it is the
+ * same with a local for the difference, but only with that divisor. Revisit when a release with a
+ * copy turns up. */
+inline float InterpolateByRatio(float from, float to, float a, float b) {
+    float difference = to - from;
+    return from + difference * a / (a + b);
+}
 /* Quaternion, vector, interpolation and rotation-vector helpers used by the matrix and vector
  * math units, wherever they are defined. Their original names are unknown and the descriptions
  * are inferred from the code. A rotation vector holds the angles about the x, y and z axes; order
