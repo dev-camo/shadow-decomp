@@ -8,6 +8,7 @@
 
 #include "Game/SharedConstants.h"
 #include "Game/fn_8000A950_near_zero.h"
+#include "Game/fn_80031568.h"
 #include "Game/fn_8040_vector_types.h"
 
 using Sonicteam::System::Geometry::Line;

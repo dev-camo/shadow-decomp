@@ -14,6 +14,7 @@
 #include "Game/RangeSphere.h"
 #include "Game/ToRwV3d.h"
 #include "Game/UnkRangeDesc_80037668.h"
+#include "Game/fn_80031568.h"
 #include "Game/fn_8003B8F4.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
@@ -962,11 +963,6 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
 } // namespace Range
 } // namespace System
 } // namespace SonicteamUSA
-
-extern "C" void fn_80031568(float *sine, float *cosine, float angle) {
-    *sine = sin(angle);
-    *cosine = cos(angle);
-}
 
 /* Stores the sine and cosine of the angle of the vector (x, y) (std::atan2) through sine and
  * cosine; along the x axis (y equal to 0) the cosine is 0 and the sine 1, or 0 when x is 0 too
