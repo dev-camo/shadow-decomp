@@ -2873,6 +2873,7 @@ config.libs = [
             ),
             Object(Matching, "Game/fn_8043D7B4.c", cflags=cflags_game_gcax),
             Object(Matching, "Game/fn_8043E2B4.c", cflags=cflags_game_gcax),
+            Object(Matching, "Game/fn_8043EBFC.c", cflags=cflags_game_gcax),
             Object(Matching, "Game/fn_8043FB58.c", cflags=cflags_game_gcax),
         ],
     },
