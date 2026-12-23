@@ -278,12 +278,12 @@ class PlayerBase : public PlayerObject {
     /* Returns the resource key for the player's character (through fn_8027A994, fn_80078C88 and
      * fn_8027AB1C; behaviour inferred). */
     int fn_80078C4C();
-    /* Returns the record index places before the newest one in the ring that the pointer at 0x250
-     * refers to (behaviour inferred). fn_800A82C8 subtracts index from the ring's newest index and
-     * adds 120 (0x78) once if the result is negative, so only indices 0 to 119 are supported; the
+    /* Returns the record pos places before the newest one in the ring that the pointer at 0x250
+     * refers to (behaviour inferred). fn_800A82C8 subtracts pos from the ring's newest index and
+     * adds 120 (0x78) once if the result is negative, so only 0 to 119 are supported; the
      * ELEC_BAR gadget passes 0 and 1. field_0x250 (created by fn_80079AB0, not the constructor)
      * must be non-null (unchecked). */
-    UnkPlayerRecord_80078CEC *fn_80078CEC(int index);
+    UnkPlayerRecord_80078CEC *fn_80078CEC(int pos);
     /* Pass the history ring at 0x250 to its fn_800A82E8 (fn_80078D10) and fn_800A82EC
      * (fn_80078D34). field_0x250 (created by fn_80079AB0, not the constructor) must be non-null
      * (unchecked). */
@@ -604,7 +604,10 @@ class UnkPlayerHistory_800A83D0 {
     void fn_800A82EC();
     /* Empty; the native body is a lone blr and its arity is unknown (signature inferred). */
     void fn_800A82E8();
-    UnkPlayerRecord_80078CEC *fn_800A82C8(int index);
+    /* Returns the record pos places before the newest one (behaviour from its body). The North
+     * American Xbox release prints "the history to be read is too old pos[%d]", in Japanese, when
+     * pos is 120 or more (0x916D0). */
+    UnkPlayerRecord_80078CEC *fn_800A82C8(int pos);
 
     /* 0x00 */ Player::PlayerBase *field_0x0;
     /* 0x04 */ UnkPlayerRecord_80078CEC *field_0x4;

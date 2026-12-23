@@ -24,7 +24,7 @@ Unk803142C0::Unk803142C0(EggLastMech *mech) : m_mech(mech) {
     field_0x54 = 7;
     field_0x58 = 0x1F;
     for (int i = 0; i < 2; i++) {
-        field_0x5C[i] = s_initialMasks[i];
+        m_uEnableMarkBit[i] = s_initialMasks[i];
         field_0x64[i] = UNK_CHOICE_2;
     }
     for (int i = 0; i < 3; i++) {
@@ -59,9 +59,9 @@ void Unk803142C0::ChooseSlots() {
         /* Picks one of the kind's choices that is still unused, or any of the kind's choices when
          * all of them were used. bits is never 0: when fn_80314004 empties a kind's mask it refills
          * it from s_initialMasks without the choice just used, which leaves at least two bits. */
-        u32 bits = field_0x58 & field_0x5C[i];
+        u32 bits = field_0x58 & m_uEnableMarkBit[i];
         if (bits == 0) {
-            bits = field_0x5C[i];
+            bits = m_uEnableMarkBit[i];
         }
         UnkChoice_803142C0 candidates[5];
         int count = 0;
@@ -104,9 +104,9 @@ void Unk803142C0::fn_80314004(int arg0, int arg1, UnkChoice_803142C0 arg2) {
     if (field_0x54 == 0 && field_0x8.IsComplete()) {
         field_0x58 &= ~(1 << field_0x64[arg1]);
         for (int i = 0; i < 2; i++) {
-            field_0x5C[i] &= ~(1 << field_0x64[arg1]);
-            if (field_0x5C[i] == 0) {
-                field_0x5C[i] = ~(1 << field_0x64[arg1]) & s_initialMasks[i];
+            m_uEnableMarkBit[i] &= ~(1 << field_0x64[arg1]);
+            if (m_uEnableMarkBit[i] == 0) {
+                m_uEnableMarkBit[i] = ~(1 << field_0x64[arg1]) & s_initialMasks[i];
             }
         }
     }

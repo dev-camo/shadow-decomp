@@ -328,8 +328,10 @@ class Unk803142C0 {
     /* 0x54 */ u32 field_0x54;
     /* The choices (bits 0 to 4) not used yet (0x1F at first). */
     /* 0x58 */ u32 field_0x58;
-    /* For each kind, the choices (bits 0 to 4) that it may still pick. */
-    /* 0x5C */ u32 field_0x5C[2];
+    /* For each kind, the choices (bits 0 to 4) that it may still pick. The North American Xbox
+     * release prints "m_uEnableMarkBit seems to be 0...", in Japanese, when no choice is left
+     * (0x115350). */
+    /* 0x5C */ u32 m_uEnableMarkBit[2];
     /* For each kind, the choice picked (UNK_CHOICE_2 at first). */
     /* 0x64 */ UnkChoice_803142C0 field_0x64[2];
 };

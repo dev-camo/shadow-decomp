@@ -134,7 +134,7 @@ boost::weak_ptr<Target> WeaponVacuumBase::fn_80239604(float radius) {
         searchList->KeepInCone(position, direction, 0.866025f);
     }
     searchList->KeepInRange(position, radius);
-    searchList->KeepFlags(0x80);
+    searchList->KeepFlags(Target::Status::Vacuum);
 
     boost::shared_ptr<CharInfo> owner = GetOwner().lock();
     if (owner) {

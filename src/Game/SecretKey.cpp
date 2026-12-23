@@ -60,7 +60,7 @@ SecretKey::SecretKey(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model->fn_801607A8("mtn");
     m_model->fn_80160B18(0);
     m_effect = fn_8015D794(&m_charInfo->m_position, 0x8D);
-    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x80);
+    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
     ReadOwner(m_owner);
     UpdateModelMatrix();
 }

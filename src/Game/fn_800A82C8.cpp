@@ -43,10 +43,10 @@ void UnkPlayerHistory_800A83D0::fn_800A82EC() {
 
 void UnkPlayerHistory_800A83D0::fn_800A82E8() {}
 
-UnkPlayerRecord_80078CEC *UnkPlayerHistory_800A83D0::fn_800A82C8(int index) {
-    index = field_0x8 - index;
-    if (index < 0) {
-        index += 120;
+UnkPlayerRecord_80078CEC *UnkPlayerHistory_800A83D0::fn_800A82C8(int pos) {
+    pos = field_0x8 - pos;
+    if (pos < 0) {
+        pos += 120;
     }
-    return &field_0x4[index];
+    return &field_0x4[pos];
 }

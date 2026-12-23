@@ -743,7 +743,7 @@ void ThrowBombImpl::CreateCharInfo() {
         boost::bind(&ThrowBombImpl::OnSetGrabPosition, this, _1));
     u32 flags = m_charInfo->m_target->m_flags;
 
-    m_charInfo->m_target->SetFlagWord(flags | 0x80);
+    m_charInfo->m_target->SetFlagWord(flags | Target::Status::Vacuum);
     m_charInfo->m_target->ClearFlags(1);
 }
 

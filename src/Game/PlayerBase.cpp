@@ -385,8 +385,8 @@ void PlayerBase::fn_80078D10() {
     field_0x250->fn_800A82E8();
 }
 
-UnkPlayerRecord_80078CEC *PlayerBase::fn_80078CEC(int index) {
-    return field_0x250->fn_800A82C8(index);
+UnkPlayerRecord_80078CEC *PlayerBase::fn_80078CEC(int pos) {
+    return field_0x250->fn_800A82C8(pos);
 }
 
 int PlayerBase::fn_80078C4C() {
