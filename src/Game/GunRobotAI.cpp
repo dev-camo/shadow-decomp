@@ -1,5 +1,9 @@
 /* GunRobotAI, the AI of the GUN_ROBOT enemy, and its WeaponAttack state (class names from RTTI);
  * original filename unknown. */
+
+/* First, because the order of the placeholders among the AI states matters. */
+#include "Game/UnkEnemyAIRecords.h"
+
 #include "Game/GunRobotAI.h"
 #include "Game/Enemy.h"
 #include "Game/EnemyDispFunc.h"
@@ -117,12 +121,3 @@ void EnemyAIState_GunRobotAI_WeaponAttack::Update() {
 }
 
 void EnemyAIState_GunRobotAI_WeaponAttack::Exit() {}
-
-/* Matching workaround: placeholder storage for the last 12 twelve-byte slots of this file's .bss
- * (USA (GUPE8P) 0x805808A0-0x80580930). The .bss holds the destructor records of the state
- * accessors' instance statics, and the linker keeps it whole because fn_8019D4D8 forms the address
- * of its start (0x80580780) as a base. The WeaponAttack state's record, which its accessor
- * registers (0x8018629C), is the last identified one (0x80580894), and the .bss ends 12 slots after
- * it; nothing in the DOL reads or writes those slots or identifies what they hold. Revisit when the
- * objects they belong to are identified. */
-static UnkEnemyAIRecord s_unkRecordsTail[12];
