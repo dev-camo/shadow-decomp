@@ -291,24 +291,26 @@ RwBool fn_8044C4D4(void *object, RwInt32 offset, RwInt32 size, RwUInt32 extraDat
 }
 
 /* The size of a geometry's skin in the stream */
-RwInt32 fn_8044C56C(const void *object, RwInt32 offset, RwInt32 size) {
+RwInt32 fn_8044C56C(const void *object, RwInt32 offset, RwInt32 sizeInObject) {
     const RpGeometry *geometry = object;
-    RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
-    RwInt32 streamSize = 0;
+    const RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
+    RwInt32 size = 0;
 
     if (skin != NULL) {
         if (!(geometry->flags & rpGEOMETRYNATIVE)) {
-            streamSize = sizeof(RwUInt32);
-            streamSize += skin->numBoneIds;
-            streamSize += geometry->numVertices * sizeof(RwUInt32);
-            streamSize += geometry->numVertices * sizeof(RwMatrixWeights);
-            streamSize += skin->numBones * sizeof(RwMatrix);
-            streamSize += fn_8044BDBC(skin);
+            RwUInt32 numVertices = geometry->numVertices;
+
+            size = sizeof(RwUInt32);
+            size += skin->numBoneIds;
+            size += numVertices * sizeof(RwUInt32);
+            size += numVertices * sizeof(RwMatrixWeights);
+            size += skin->numBones * sizeof(RwMatrix);
+            size += fn_8044BDBC(skin);
         } else {
-            streamSize = fn_8044E7D0((RpGeometry *)geometry);
+            size = fn_8044E7D0(geometry);
         }
     }
-    return streamSize;
+    return size;
 }
 
 /* Writes a geometry's skin: the bone counts, the used bones, the vertex indices and weights, the
@@ -316,16 +318,16 @@ RwInt32 fn_8044C56C(const void *object, RwInt32 offset, RwInt32 size) {
 RwStream *fn_8044C5FC(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
                       RwInt32 size) {
     const RpGeometry *geometry = object;
-    RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
-    RwInt32 numVertices;
-    RwUInt32 counts;
+    const RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
+    RwUInt32 skinInfo;
+    RwUInt32 numVertices;
 
     if (skin != NULL) {
         if (!(geometry->flags & rpGEOMETRYNATIVE)) {
-            counts = ((skin->maxNumWeightsForVertex & 0xFF) << 16) |
-                     ((skin->numBoneIds & 0xFF) << 8) | (skin->numBones & 0xFF);
+            skinInfo = ((skin->maxNumWeightsForVertex & 0xFF) << 16) |
+                       ((skin->numBoneIds & 0xFF) << 8) | (skin->numBones & 0xFF);
             numVertices = geometry->numVertices;
-            if (fn_8047D458(stream, (RwInt32 *)&counts, sizeof(RwUInt32)) == NULL) {
+            if (fn_8047D458(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
                 return NULL;
             }
             if (fn_80480ED0(stream, skin->boneIds, skin->numBoneIds) == NULL) {
@@ -346,7 +348,7 @@ RwStream *fn_8044C5FC(RwStream *stream, RwInt32 length, const void *object, RwIn
             if (fn_8044BB18(stream, skin) == NULL) {
                 return NULL;
             }
-        } else if (fn_8044E89C(stream, (RpGeometry *)geometry) == NULL) {
+        } else if (fn_8044E89C(stream, geometry) == NULL) {
             return NULL;
         }
     }

@@ -153,12 +153,12 @@ RpAtomic *fn_8044DE74(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData); /* rend
 void fn_8044DC4C(RwMatrix *matrix, RwUInt32 index, RwBool normals);
 /* loads the bone matrices of a split mesh */
 void fn_8044DD1C(RpSkin *skin, RwUInt32 mesh, RwBool normals);
-RpGeometry *fn_8044E6BC(RpGeometry *geometry);                 /* instances a skinned geometry */
-RpGeometry *fn_8044E758(RpGeometry *geometry);                 /* releases a skin's instance data */
-RwInt32 fn_8044E7D0(RpGeometry *geometry);                     /* native stream size */
-RwStream *fn_8044E89C(RwStream *stream, RpGeometry *geometry); /* native stream write */
-RwStream *fn_8044EAD0(RwStream *stream, RpGeometry *geometry); /* native stream read */
-RwInt32 fn_8044EE3C(const RpAtomic *atomic);                   /* atomic stream size */
+RpGeometry *fn_8044E6BC(RpGeometry *geometry);   /* instances a skinned geometry */
+RpGeometry *fn_8044E758(RpGeometry *geometry);   /* releases a skin's instance data */
+RwInt32 fn_8044E7D0(const RpGeometry *geometry); /* native stream size */
+RwStream *fn_8044E89C(RwStream *stream, const RpGeometry *geometry); /* native stream write */
+RwStream *fn_8044EAD0(RwStream *stream, RpGeometry *geometry);       /* native stream read */
+RwInt32 fn_8044EE3C(const RpAtomic *atomic);                         /* atomic stream size */
 /* the instancing of the skin's geometry (inferred) */
 RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **resEntryOwner);
 RwResEntry *fn_80450938(RpGeometry *geometry, void *owner, RwResEntry **resEntryOwner);
