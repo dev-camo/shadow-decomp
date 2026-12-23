@@ -109,7 +109,7 @@ void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
     }
 }
 
-/* fn_8000ADD0 passes the accumulated field_0x98 as arg0 and the first float of m_params as arg1,
+/* fn_8000ADD0 passes the accumulated field_0x98 as arg0 and the m_sec of m_params as arg1,
  * and calls this only while field_0xA4 is 1. fn_8000AF74 sets field_0xA4 to 2 when that float is
  * less than or equal to 0.0f, so arg1 is positive here and the division is not by zero. */
 float AdjustCosRot::UnkSlot3(float arg0, float arg1) {

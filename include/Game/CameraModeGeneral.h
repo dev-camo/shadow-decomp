@@ -20,8 +20,9 @@ class CameraModeGeneral;
  * after each update. Its members are named after their offsets: the meanings that the code shows
  * are given at each member, the rest is not established. */
 struct UnkGeneralState_801C4594 {
-    /* 0x801C4594. Precondition: params must not be null; when bit 0 of its word at 0x24 is clear,
-     * the first five members point into params, which must then outlive this object. */
+    /* 0x801C4594. Precondition: params must not be null; when it does not have
+     * CAMERA_MODE_FLAG_USE_DEFAULT_PARAM, the first five members point into params, which must then
+     * outlive this object. */
     UnkGeneralState_801C4594(const UnkCameraModeParams_8000EBB0 *params, CameraModeGeneral *mode,
                              int index);
 

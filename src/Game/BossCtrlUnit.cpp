@@ -215,8 +215,8 @@ bool BossCtrlUnit_FixLookCharCamera::Update(float arg) {
             UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), 0);
             if (entry == 0 || fn_8016EEC8(entry) != UnkEntry_80178B5C::COMMAND_B_CONTROL_VEHICLE) {
                 UnkCameraModeParams_8000EBB0 params;
-                params.field_0x4C[0] = field_0x8;
-                params.field_0x4C[1] = field_0xC;
+                params.m_float[0] = field_0x8;
+                params.m_float[1] = field_0xC;
                 UnkCameraParams_8000B31C start(field_0x10);
                 UnkCameraParams_8000B31C end(field_0x14);
                 boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode =

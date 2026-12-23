@@ -38,8 +38,8 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The file's parameters (names inferred where given). */
 static const float s_unk805EF880 = MetersToUnits(0.2f);
-/* The defaults of the five values that the state's first members point to when bit 0 of the
- * parameter block's word at 0x24 is set. */
+/* The defaults of the five values that the state's first members point to when the parameter block
+ * has CAMERA_MODE_FLAG_USE_DEFAULT_PARAM. */
 static const float s_default0 = MetersToUnits(0.7f);
 static const float s_default1 = MetersToUnits(3.5f);
 static const float s_default2 = MetersToUnits(6.0f);
@@ -175,11 +175,16 @@ bool fn_801C4758(const UnkCameraModePoints_8000AA70 *points, const Vector3 *posi
 
 UnkGeneralState_801C4594::UnkGeneralState_801C4594(const UnkCameraModeParams_8000EBB0 *params,
                                                    CameraModeGeneral *mode, int index)
-    : field_0x0((params->field_0x24 & 1) ? &s_default0 : &params->field_0x4C[0]),
-      field_0x4((params->field_0x24 & 1) ? &s_default1 : &params->field_0x4C[1]),
-      field_0x8((params->field_0x24 & 1) ? &s_default2 : &params->field_0x4C[2]),
-      field_0xC((params->field_0x24 & 1) ? &s_default3 : &params->field_0x4C[3]),
-      field_0x10((params->field_0x24 & 1) ? &s_default4 : &params->field_0x4C[4]),
+    : field_0x0((params->m_modeFlag & CAMERA_MODE_FLAG_USE_DEFAULT_PARAM) ? &s_default0
+                                                                          : &params->m_float[0]),
+      field_0x4((params->m_modeFlag & CAMERA_MODE_FLAG_USE_DEFAULT_PARAM) ? &s_default1
+                                                                          : &params->m_float[1]),
+      field_0x8((params->m_modeFlag & CAMERA_MODE_FLAG_USE_DEFAULT_PARAM) ? &s_default2
+                                                                          : &params->m_float[2]),
+      field_0xC((params->m_modeFlag & CAMERA_MODE_FLAG_USE_DEFAULT_PARAM) ? &s_default3
+                                                                          : &params->m_float[3]),
+      field_0x10((params->m_modeFlag & CAMERA_MODE_FLAG_USE_DEFAULT_PARAM) ? &s_default4
+                                                                           : &params->m_float[4]),
       field_0x14(index), field_0x18(NULL), field_0x70(mode), field_0xDC(0), field_0xE0(0),
       field_0xE4(0), field_0xE8(lbl_805E07A0), field_0xF4(0.0f), field_0xF8(0.0f),
       field_0xFC(*field_0x10), field_0x100(0.0f, 1.0f, 0.0f), field_0x10C(0.0f), field_0x110(0.0f),

@@ -44,12 +44,12 @@ class CameraModeFixLookChar : public PJSCameraMode {
     virtual ~CameraModeFixLookChar();
 
     /* The distance beyond the target point (see field_0xB0) at which UnkSlot1 places the start
-     * point. The constructor sets it to 60 and then to the float at 0x4C of the mode's copy of
+     * point. The constructor sets it to 60 and then to m_float[0] of the mode's copy of
      * the parameter block. */
     /* 0xAC */ float field_0xAC;
     /* The height that UnkSlot1 adds to the y of the second character info's position for the
-     * target point. The constructor sets it to 0 and then to the float at 0x50 of the mode's
-     * copy of the parameter block. */
+     * target point. The constructor sets it to 0 and then to m_float[1] of the mode's copy
+     * of the parameter block. */
     /* 0xB0 */ float field_0xB0;
     /* The character info that the end point follows. Empty after construction; this file never
      * assigns it. BossCtrlUnit_FixLookCharCamera::Update assigns it (through 0x802914B0, USA

@@ -14,11 +14,11 @@
 
 /* Addresses in this header are USA (GUPE8P) ones. */
 
-/* A camera set-data entry with the collision probe built from its shape (placeholder name after
- * its constructor; the original class is unknown). The function at 0x801C9B00 of the stage camera
+/* A camera set-data entry with the collision probe built from its shape (placeholder name after its
+ * constructor; the original class is unknown). The function at 0x801C9B00 of the stage camera
  * manager (PJSCamera::StageCameraManager, RTTI type name at 0x804CF144) allocates one for each
  * entry whose flag test passes and keeps it in one of two vectors of pointers, chosen by whether
- * the entry's word at 0x4 is zero. */
+ * the entry's m_mode is zero. */
 class UnkCameraTrigger_801C8AD0 {
   public:
     /* 0x801C8AD0: keeps data and builds the probe from its shape with fn_801C8470. data must not
@@ -27,21 +27,22 @@ class UnkCameraTrigger_801C8AD0 {
     /* 0x801C8A80. */
     ~UnkCameraTrigger_801C8AD0();
 
-    /* 0x801C88A8 (name inferred): whether the character touches the probe. False when bit 2 of the
-     * entry's flags is set and fn_8016904C does not report 1 for the entry's id, or when bit 6 is
-     * set and target's vector at 0x30 is not close to the direction that
-     * Gravity::Utility::GetVector returns for the entry's index. Otherwise, for a shape of type 4,
-     * false unless useSegment is true, and then whether the segment from the vector at 0xC of the
-     * player's previous record (fn_80078CEC with 1) to the player's position touches the probe
-     * (fn_800C6174); for any other type, whether a sphere of radius 0 at the character's position
-     * touches it (fn_800C5878). Unchecked preconditions: when bit 6 is set, target must not be null
-     * and the word at 0x28 of the entry's block at 0x44 must be a valid index of
-     * Gravity::Utility::GetVector's table (0 through 5); when the position test is reached,
-     * charInfo must not be empty, and for type 4 it must hold a Player::Player (the cast is not
-     * checked); for type 4 with useSegment true, fn_80078CEC must also return a live previous
-     * record for index 1, because its vector at 0xC is read without a null check (USA 0x801C8984).
-     * The parameter names are inferred. Not const: the original loads m_data only after the four
-     * argument moves; with a const this the compiler moves that load ahead of them. */
+    /* 0x801C88A8 (name inferred): whether the character touches the probe. False when the entry's
+     * SET_CAMERA_BIT_USE_COM_ID is set and fn_8016904C does not report 1 for the entry's m_comId,
+     * or when its SET_CAMERA_BIT_ONLY_GRAVITY is set and target's vector at 0x30 is not close to
+     * the direction that Gravity::Utility::GetVector returns for the m_uint of the entry's mode
+     * parameters. Otherwise, for RANGE_PLANE, false unless useSegment is true, and then whether the
+     * segment from the vector at 0xC of the player's previous record (fn_80078CEC with 1) to the
+     * player's position touches the probe (fn_800C6174); for any other shape, whether a sphere of
+     * radius 0 at the character's position touches it (fn_800C5878). Unchecked preconditions: when
+     * SET_CAMERA_BIT_ONLY_GRAVITY is set, target must not be null and that m_uint must be a valid
+     * index of Gravity::Utility::GetVector's table (0 through 5); when the position test is
+     * reached, charInfo must not be empty, and for RANGE_PLANE it must hold a Player::Player (the
+     * cast is not checked); for RANGE_PLANE with useSegment true, fn_80078CEC must also return a
+     * live previous record for index 1, because its vector at 0xC is read without a null check (USA
+     * 0x801C8984). The parameter names are inferred. Not const: the original loads m_data only
+     * after the four argument moves; with a const this the compiler moves that load ahead of
+     * them. */
     bool CheckHit(boost::shared_ptr<CharInfo> charInfo,
                   const PJSCamera::PJSCameraTargetInfo *target, bool useSegment);
 
@@ -72,12 +73,13 @@ class UnkCameraSources_801C9200 {
     ~UnkCameraSources_801C9200();
 
     /* 0x801C8CC4 (name inferred): the flags of the active source; for a set-data entry, 0x1, 0x4
-     * and 0x8 for bits 5, 7 and 8 of the entry's flags. */
+     * and 0x8 for SET_CAMERA_BIT_RESET_START, SET_CAMERA_BIT_NO_COLLI and
+     * SET_CAMERA_BIT_NO_LOOK_COLLI of the entry. */
     u32 GetFlags() const;
     /* 0x801C8D64 (name inferred): the parameter block of the active source; for a set-data entry,
-     * the block at 0xB0 of the entry. */
+     * the entry's m_cameraParams. */
     const UnkCameraParams_8000B31C *GetParams() const;
-    /* 0x801C8D94: the word of the active source: field_0x2C, the set-data entry's word at 0xC or
+    /* 0x801C8D94: the word of the active source: field_0x2C, the set-data entry's m_adjustId or
      * field_0xC. */
     int fn_801C8D94() const;
     /* 0x801C8DC4 (name inferred): a copy of the active source's camera mode pointer. */
@@ -110,11 +112,11 @@ class UnkCameraSources_801C9200 {
     void SetExternal(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1,
                      const UnkCameraParams_8000B31C *params, u32 flags, int arg4);
     /* 0x801C9110 (name inferred): makes data the set-data source, with the camera mode that
-     * fn_8026F6A4 creates from the entry's word at 0x4, its block at 0x44 and index, and selects
-     * it when the default source was selected. data must not be null. index is passed on as
-     * fn_8026F6A4's arg2 (name inferred). data points to const: the original loads the entry's
-     * word at 0x4 before computing the other two arguments; with a pointer to a non-const entry
-     * the compiler places that load after them. */
+     * fn_8026F6A4 creates from the entry's m_mode, its m_modeParams and index, and selects it when
+     * the default source was selected. data must not be null. index is passed on as fn_8026F6A4's
+     * arg2 (name inferred). data points to const: the original loads the entry's m_mode before
+     * computing the other two arguments; with a pointer to a non-const entry the compiler places
+     * that load after them. */
     void SetData(const UnkSetCameraData_801C7D58 *data, int index);
 
     /* The entry of the set-data source.

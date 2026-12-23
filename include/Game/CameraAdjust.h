@@ -49,8 +49,8 @@ class CameraAdjust {
     /* Set to 1 by fn_8000AF74 and to 2 by fn_8000ADD0 once the words at 0xA4 and 0xA8 are both 2;
      * fn_8000ADD0 adjusts the points only while it is 1. */
     /* 0x00 */ int field_0x0;
-    /* A copy of the constructor's parameter block. fn_8000ADD0 passes its first float to UnkSlot3
-     * and its second to UnkSlot4. */
+    /* A copy of the constructor's parameter block. fn_8000ADD0 passes its m_sec to UnkSlot3 and its
+     * m_aovSec to UnkSlot4. */
     /* 0x04 */ UnkCameraParams_8000B31C m_params;
     /* fn_8000AF74 assigns the view it is given to field_0x64 and then field_0x64 to this one. */
     /* 0x30 */ UnkCameraModePoints_8000AA70 field_0x30;
@@ -60,7 +60,7 @@ class CameraAdjust {
      * it. */
     /* 0x98 */ float field_0x98;
     /* The results of UnkSlot3 and UnkSlot4, which fn_8000ADD0 replaces with 1.0f when field_0x98 is
-     * greater than the first or the second float of m_params. */
+     * greater than the m_sec or the m_aovSec of m_params. */
     /* 0x9C */ float field_0x9C;
     /* 0xA0 */ float field_0xA0;
     /* fn_8000AF74 sets both to 1, or to 2 when fn_8000B044 returns nonzero for the corresponding
@@ -78,7 +78,7 @@ class CameraAdjust {
     /* fn_8000ADD0 calls this with its camera mode and float arguments. */
     virtual void UnkSlot2(CameraMode *mode, float arg1) = 0;
     /* Return arg0 divided by arg1 (0x8000ADC8, 0x8000ADC0). fn_8000ADD0 passes field_0x98 and the
-     * first float of m_params to UnkSlot3 and field_0x98 and the second float to UnkSlot4. */
+     * m_sec of m_params to UnkSlot3 and field_0x98 and the m_aovSec to UnkSlot4. */
     virtual float UnkSlot3(float arg0, float arg1);
     virtual float UnkSlot4(float arg0, float arg1);
     /* 0x8000B0E4. */

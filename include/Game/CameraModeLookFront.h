@@ -17,7 +17,7 @@ class CameraModeLookFront;
  * constructor, USA (GUPE8P) 0x801C557C; the original class is unknown). It keeps the direction
  * that the camera looks along and turns it towards the player's vector at 0x18. The six floats
  * are its parameters: the constructor sets them and CameraModeLookFront's constructor overwrites
- * them with the six floats at 0x4C of the parameter block when there is one. Recovered view: the
+ * them with the first six of the parameter block's m_float when there is one. Recovered view: the
  * word at 0x24 is not accessed by the recovered code. */
 struct UnkLookFrontState_801C557C {
     /* 0x801C557C: the first three floats from the file's static floats (200, 25 and 5), the

@@ -108,7 +108,7 @@ class UnkCameraModePart_8000B4AC {
     /* Copies the view's default points, 0.0 and the default pair (0x8000B4AC). */
     UnkCameraModePart_8000B4AC();
     /* Copies its arguments (0x8000B464). */
-    UnkCameraModePart_8000B4AC(const Vector3 &start, const Vector3 &end, float value,
+    UnkCameraModePart_8000B4AC(const Vector3 &eye, const Vector3 &look, float value,
                                const UnkViewAngles_80171D6C &pair);
     /* Empty (0x8000B428). */
     ~UnkCameraModePart_8000B4AC();
@@ -128,14 +128,16 @@ class UnkCameraModePart_8000B4AC {
         field_0x20 = value.y;
     }
 
-    /* The start and end points as separate floats: every function here copies them component by
-     * component and builds vectors from them (fn_8000B398, fn_8000B37C, fn_8000B3B4). */
-    /* 0x00 */ float field_0x0;
-    /* 0x04 */ float field_0x4;
-    /* 0x08 */ float field_0x8;
-    /* 0x0C */ float field_0xC;
-    /* 0x10 */ float field_0x10;
-    /* 0x14 */ float field_0x14;
+    /* The point of the eye and the point that the camera looks at, which become the start and the
+     * end point of the camera mode's record. They are separate floats: every function here copies
+     * them component by component and builds vectors from them (fn_8000B398, fn_8000B37C,
+     * fn_8000B3B4). */
+    /* 0x00 */ float m_eyeX;
+    /* 0x04 */ float m_eyeY;
+    /* 0x08 */ float m_eyeZ;
+    /* 0x0C */ float m_lookX;
+    /* 0x10 */ float m_lookY;
+    /* 0x14 */ float m_lookZ;
     /* 0x18 */ float field_0x18;
     /* The pair of floats at 0x1C is two members too: the parameter block's assignment
      * (0x8000EA28) copies them as floats, where the assignment of UnkCameraModePoints_8000AA70
@@ -148,21 +150,25 @@ CHECK_OFFSETOF(UnkCameraModePart_8000B4AC, field_0x1C, 0x1C);
 CHECK_OFFSETOF(UnkCameraModePart_8000B4AC, field_0x20, 0x20);
 CHECK_SIZEOF(UnkCameraModePart_8000B4AC, 0x24);
 
-/* The parameter block that fn_8026F6A4 takes (placeholder name; the original class is unknown).
- * Its constructor (0x8000EBB0) builds the 0x24-byte part at 0x0 with that part's default
- * constructor (0x8000B4AC, which copies two points and a float from constants and the pair at 0x1C
- * from another), clears the words at 0x24 and 0x28, stores 0.0 in the six floats at 0x34
- * (0x8000EBE4), then clears the eight bytes at 0x2C (0x8000EBFC) and the 0x20 bytes at 0x4C; its destructor
- * (0x8000EAE8) destroys the part at 0x0 (0x8000B428). Mapped are the members that
- * Game/PlayerEffect.cpp's camera demo writes and PJSCamera::CameraModeLookFront's constructor
- * reads, the pair at 0x1C and the first six floats at 0x4C, and the two vectors at 0x34 and 0x40,
- * which camera modes' constructors read through getters: fn_801C0F44 for 0x34 and fn_801C17D4 for
- * 0x40 (meanings unknown). */
+/* The bit of UnkCameraModeParams_8000EBB0::m_modeFlag for which the set camera editor of the North
+ * American Xbox release has a check box, with the label UseDefaultParam (0x16AB96). The name of the
+ * type is a placeholder. */
+enum UnkCameraModeFlag_8000EBB0 { CAMERA_MODE_FLAG_USE_DEFAULT_PARAM = 0x1 };
+
+/* The parameter block that fn_8026F6A4 takes (placeholder name; the original class is unknown). Its
+ * constructor (0x8000EBB0) builds the 0x24-byte part at 0x0 with that part's default constructor
+ * (0x8000B4AC, which copies two points and a float from constants and the pair at 0x1C from
+ * another), clears the words at 0x24 and 0x28, stores 0.0 in the six floats at 0x34 (0x8000EBE4),
+ * then clears the eight bytes at 0x2C (0x8000EBFC) and the 0x20 bytes at 0x4C; its destructor
+ * (0x8000EAE8) destroys the part at 0x0 (0x8000B428). The set camera record keeps such a block, and
+ * the members are named after the labels of its editor in the North American Xbox release: EYE and
+ * LOOK (0x16785F, 0x16797B), then MODEFLAG, UINT, INT0, EXTRA CAMERA with EYE and LOOK, and F0
+ * (0x169F26 to 0x16A547). */
 class UnkCameraModeParams_8000EBB0 {
   public:
     UnkCameraModeParams_8000EBB0();
-    UnkCameraModeParams_8000EBB0(const Vector3 &arg0, const Vector3 &arg1, float arg2,
-                                 const UnkViewAngles_80171D6C &arg3, int arg4);
+    UnkCameraModeParams_8000EBB0(const Vector3 &eye, const Vector3 &look, float value,
+                                 const UnkViewAngles_80171D6C &pair, int modeFlag);
     ~UnkCameraModeParams_8000EBB0();
 
     /* Inline accessors with placeholder names after their copies (USA (GUPE8P) addresses). Each
@@ -171,10 +177,10 @@ class UnkCameraModeParams_8000EBB0 {
      * CameraModeFixLook2, 0x801C5194 behind that of CameraModeLookFront and 0x800A5E78 behind
      * fn_800A5C74 in PlayerEffect.cpp. */
     Vector3 fn_801C0F44() const {
-        return field_0x34.fn_801C0F74();
+        return m_extraEye.fn_801C0F74();
     }
     Vector3 fn_801C17D4() const {
-        return field_0x40.fn_801C0F74();
+        return m_extraLook.fn_801C0F74();
     }
     UnkViewAngles_80171D6C fn_801C5194() const {
         return field_0x0.fn_801C51C0();
@@ -184,20 +190,22 @@ class UnkCameraModeParams_8000EBB0 {
     }
 
     /* 0x00 */ UnkCameraModePart_8000B4AC field_0x0;
-    /* 0x24 */ u32 field_0x24;
-    /* Cleared by the constructor. UnkCameraTrigger_801C8AD0::CheckHit passes it to
-     * Gravity::Utility::GetVector as the index of a direction (loaded at 0x801C891C, the call is at
-     * 0x801C8920). */
-    /* 0x28 */ u32 field_0x28;
-    /* 0x2C */ u32 field_0x2C[2];
-    /* 0x34 */ UnkVector3_801C0F74 field_0x34;
-    /* 0x40 */ UnkVector3_801C0F74 field_0x40;
-    /* 0x4C */ float field_0x4C[8];
+    /* 0x24 */ u32 m_modeFlag;
+    /* What m_uint, m_int and m_float mean depends on their reader.
+     * UnkCameraTrigger_801C8AD0::CheckHit passes m_uint to Gravity::Utility::GetVector as the index
+     * of a direction (loaded at 0x801C891C, the call is at 0x801C8920). */
+    /* 0x28 */ u32 m_uint;
+    /* 0x2C */ u32 m_int[2];
+    /* The second eye and look points, which PJSCamera::CameraModeFixEye2 and CameraModeFixLook2
+     * read through fn_801C0F44 and fn_801C17D4. */
+    /* 0x34 */ UnkVector3_801C0F74 m_extraEye;
+    /* 0x40 */ UnkVector3_801C0F74 m_extraLook;
+    /* 0x4C */ float m_float[8];
 };
 CHECK_SIZEOF(UnkCameraModeParams_8000EBB0, 0x6C);
-CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, field_0x28, 0x28);
-CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, field_0x34, 0x34);
-CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, field_0x40, 0x40);
+CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, m_uint, 0x28);
+CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, m_extraEye, 0x34);
+CHECK_OFFSETOF(UnkCameraModeParams_8000EBB0, m_extraLook, 0x40);
 
 /* The view's default start point (0, 20, 20), set by the static initializer of
  * Game/fn_8000A2D4.cpp. The view's default constructor (0x8000AA70, which also reads the two
@@ -608,10 +616,10 @@ void fn_80009618(boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser>
  * passes its return slot on to that constructor, so it returns the view by value rather than
  * being a constructor itself. */
 UnkCameraModePoints_8000AA70 fn_8000B3B4(const UnkCameraModeParams_8000EBB0 &params);
-/* Returns the vector at 0x0 of params (behaviour from its body; the parameter type is inferred:
+/* Returns the eye point of params (behaviour from its body; the parameter type is inferred:
  * the function reads only the part at 0x0 of the block). */
 Vector3 fn_8000B398(const UnkCameraModeParams_8000EBB0 *params);
-/* Returns the vector at 0xC of params (behaviour from its body; the parameter type is inferred
+/* Returns the look point of params (behaviour from its body; the parameter type is inferred
  * as for fn_8000B398). */
 Vector3 fn_8000B37C(const UnkCameraModeParams_8000EBB0 *params);
 /* Creates a camera mode for camera unit arg2 with the create function that the camera manager's
