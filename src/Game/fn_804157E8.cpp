@@ -4155,11 +4155,24 @@ void stMtnRequestFrameSpeed(_stMtnPlayWork *control, int id, float speed) {
     player->stateFlags |= MOTION_PLAYER_REQUEST_SPEED;
 }
 
+/* Takes a player for a motion that is to be blended in and gives it the id 0 (behaviour inferred):
+ * one that is not listed, or a listed one whose blend has MOTION_BLEND_FLAG_2. When there is none,
+ * the first group of listed players gets that flag and loses its ids. target is stored as the kind
+ * of the blend. For the kinds 1 and 2 the player is listed behind the player of the id last and
+ * unknown0C names the player of the id first; for kind 0 it is listed at the end. Returns whether a
+ * player was taken. */
 int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, int last) {
+    int found = 0;
     int needsPlayer = 0;
     int reusePlayer = 0;
+    int index;
     int kind = 3;
-    int index = -1;
+    int i;
+    int position;
+    int listedIndex;
+    int reached;
+    int carried;
+    MotionPlayer *player;
 
     if (control == 0) {
         return 0;
@@ -4170,30 +4183,29 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
     if (last < 0) {
         last = first;
     }
-    for (int i = 0; i < control->playerList.count; i++) {
-        int j;
-        for (j = 0; j < control->playerList.count * 2; j++) {
-            if (i == control->playerList.listedIndices[j] ||
-                control->playerList.listedIndices[j] == -1) {
+    for (i = 0, index = -1; i < control->playerList.count; i++) {
+        for (position = 0; position < control->playerList.count * 2; position++) {
+            if (control->playerList.listedIndices[position] == i ||
+                control->playerList.listedIndices[position] == -1) {
                 break;
             }
         }
-        if (control->playerList.listedIndices[j] == -1) {
+        if (control->playerList.listedIndices[position] == -1) {
             index = i;
             break;
         }
     }
     if (index == -1) {
-        for (int i = 0; i < control->playerList.count; i++) {
-            int listedIndex = control->playerList.listedIndices[i];
+        for (i = 0; i < control->playerList.count; i++) {
+            listedIndex = control->playerList.listedIndices[i];
             if (listedIndex == -1) {
                 break;
             }
-            MotionPlayer *player = &control->players[listedIndex];
+            player = &control->players[listedIndex];
             if ((player->blend->flags & MOTION_BLEND_FLAG_2) &&
                 !(player->stateFlags & MOTION_PLAYER_BLEND_FIRST)) {
-                reusePlayer = 1;
                 index = listedIndex;
+                reusePlayer = 1;
                 break;
             }
         }
@@ -4202,13 +4214,6 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
     switch (target) {
     default:
         return 0;
-    case 0:
-        if (control->flags & 0x1000000) {
-            needsPlayer = 1;
-        } else if (index == -1) {
-            needsPlayer = 1;
-        }
-        break;
     case 1:
     case 2:
         first = control->playerList.playerIndexOfId[first];
@@ -4223,94 +4228,116 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
             return 0;
         }
         if (index == -1) {
-            int position = -1;
             needsPlayer = 1;
-            for (int i = 0; i < control->playerList.count * 2; i++) {
-                if (control->playerList.listedIndices[i] == -1) {
+            for (i = 0, position = -1; i < control->playerList.count * 2; i++) {
+                listedIndex = control->playerList.listedIndices[i];
+                if (listedIndex == -1) {
                     break;
                 }
-                if (control->playerList.listedIndices[i] == first) {
+                if (listedIndex == first) {
                     position = i;
                 }
             }
             if (position == -1) {
                 return 0;
             }
-            int found = 0;
-            for (int i = 0; i < control->playerList.count * 2; i++) {
-                int listedIndex = control->playerList.listedIndices[i];
+            for (i = 0, found = 0; i < control->playerList.count * 2; i++) {
+                listedIndex = control->playerList.listedIndices[i];
                 if (listedIndex == -1) {
                     break;
                 }
-                MotionPlayer *player = &control->players[listedIndex];
-                if (found && ((player->stateFlags & MOTION_PLAYER_BLEND_FIRST) ||
-                              !(player->blend->flags & MOTION_BLEND_FLAG_1) ||
-                              player->blend->kindSecond == 0)) {
-                    break;
-                }
-                if (!(player->blend->flags & MOTION_BLEND_FLAG_2)) {
+                player = &control->players[listedIndex];
+                if (found) {
                     if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
                         break;
                     }
-                    if (!(player->blend->flags & MOTION_BLEND_FLAG_1)) {
-                        found = 1;
-                    } else if (player->blend->kindSecond == 0) {
-                        found = 1;
-                    }
-                    if (found && i == position) {
-                        needsPlayer = 0;
+                    /* The original tests the flag again behind the || (two branches on one
+                     * comparison at 0x80416814 and 0x80416818), here and in three places below; the
+                     * Xbox release has the second test too (0x36CF70). */
+                    if (!(player->blend->flags & MOTION_BLEND_FLAG_1) ||
+                        ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
+                         player->blend->kindSecond == 0)) {
                         break;
                     }
                 }
+                if (player->blend->flags & MOTION_BLEND_FLAG_2) {
+                    continue;
+                }
+                if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
+                    break;
+                }
+                if (!(player->blend->flags & MOTION_BLEND_FLAG_1)) {
+                    found = 1;
+                } else if ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
+                           player->blend->kindSecond == 0) {
+                    found = 1;
+                }
+                if (found && i == position) {
+                    needsPlayer = 0;
+                    break;
+                }
             }
+        }
+        break;
+    case 0:
+        if (control->flags & 0x1000000) {
+            needsPlayer = 1;
+        } else if (index == -1) {
+            needsPlayer = 1;
         }
         break;
     }
 
     if (needsPlayer) {
-        int found = 0;
-        for (int i = 0; i < control->playerList.count; i++) {
-            int listedIndex = control->playerList.listedIndices[i];
+        for (i = 0, found = 0; i < control->playerList.count; i++) {
+            listedIndex = control->playerList.listedIndices[i];
             if (listedIndex == -1) {
                 break;
             }
-            MotionPlayer *player = &control->players[listedIndex];
-            if (found &&
-                ((player->stateFlags & MOTION_PLAYER_BLEND_FIRST) ||
-                 (!(control->flags & 0x1000000) && (!(player->blend->flags & MOTION_BLEND_FLAG_1) ||
-                                                    player->blend->kindSecond == 0)))) {
-                break;
-            }
-            if (!(player->blend->flags & MOTION_BLEND_FLAG_2)) {
+            player = &control->players[listedIndex];
+            if (found) {
                 if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
                     break;
                 }
-                if (control->flags & 0x1000000) {
-                    found = 1;
-                } else if (!(player->blend->flags & MOTION_BLEND_FLAG_1)) {
-                    found = 1;
-                } else if (player->blend->kindSecond == 0) {
-                    found = 1;
+                if (!(control->flags & 0x1000000) &&
+                    (!(player->blend->flags & MOTION_BLEND_FLAG_1) ||
+                     ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
+                      player->blend->kindSecond == 0))) {
+                    break;
                 }
-                if (found) {
-                    player->blend->flags |= MOTION_BLEND_FLAG_2;
-                    player->flags &= ~0x1;
-                    player->flags &= ~MOTION_PLAYER_NUDGE_AT_LIMIT;
-                    player->stateFlags &= ~MOTION_PLAYER_STATE_4000;
-                    player->stateFlags &= ~MOTION_PLAYER_STATE_1000;
-                    for (int j = 0; j < control->playerList.count; j++) {
-                        if (control->playerList.playerIndexOfId[j] == -1) {
-                            break;
+            }
+            if (player->blend->flags & MOTION_BLEND_FLAG_2) {
+                continue;
+            }
+            if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
+                break;
+            }
+            if (control->flags & 0x1000000) {
+                found = 1;
+            } else if (!(player->blend->flags & MOTION_BLEND_FLAG_1)) {
+                found = 1;
+            } else if ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
+                       player->blend->kindSecond == 0) {
+                found = 1;
+            }
+            if (found) {
+                player->blend->flags |= MOTION_BLEND_FLAG_2;
+                player->flags &= ~0x1;
+                player->flags &= ~MOTION_PLAYER_NUDGE_AT_LIMIT;
+                player->stateFlags &= ~MOTION_PLAYER_STATE_4000;
+                player->stateFlags &= ~MOTION_PLAYER_STATE_1000;
+                for (position = 0; position < control->playerList.count; position++) {
+                    if (control->playerList.playerIndexOfId[position] == -1) {
+                        break;
+                    }
+                    if (control->playerList.playerIndexOfId[position] == listedIndex) {
+                        control->playerList.playerIndexOfId[position] = -1;
+                        for (; position < control->playerList.count - 1; position++) {
+                            control->playerList.playerIndexOfId[position] =
+                                control->playerList.playerIndexOfId[position + 1];
+                            control->playerList.playerIndexOfId[position + 1] = -1;
                         }
-                        if (listedIndex == control->playerList.playerIndexOfId[j]) {
-                            control->playerList.playerIndexOfId[j] = -1;
-                            for (; j < control->playerList.count - 1; j++) {
-                                control->playerList.playerIndexOfId[j] =
-                                    control->playerList.playerIndexOfId[j + 1];
-                                control->playerList.playerIndexOfId[j + 1] = -1;
-                            }
-                            break;
-                        }
+                        break;
                     }
                 }
             }
@@ -4318,16 +4345,16 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
         if (!found) {
             return 0;
         }
-        for (int i = 0; i < control->playerList.count; i++) {
-            int listedIndex = control->playerList.listedIndices[i];
+        for (i = 0; i < control->playerList.count; i++) {
+            listedIndex = control->playerList.listedIndices[i];
             if (listedIndex == -1) {
                 break;
             }
-            MotionPlayer *player = &control->players[listedIndex];
+            player = &control->players[listedIndex];
             if ((player->blend->flags & MOTION_BLEND_FLAG_2) &&
                 !(player->stateFlags & MOTION_PLAYER_BLEND_FIRST)) {
-                reusePlayer = 1;
                 index = listedIndex;
+                reusePlayer = 1;
                 break;
             }
         }
@@ -4339,8 +4366,76 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
     switch (target) {
     default:
         return 0;
+    case 1:
+    case 2:
+        if (target == 1 && first != last) {
+            return 0;
+        }
+        player = &control->players[first];
+        if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
+            kind = player->blend->kindFirst;
+        } else if (player->blend->flags & MOTION_BLEND_FLAG_1) {
+            kind = player->blend->kindSecond;
+        }
+        if (kind == 1) {
+            return 0;
+        }
+        for (i = 0, reached = 0; i < control->playerList.count * 2; i++) {
+            listedIndex = control->playerList.listedIndices[i];
+            if (listedIndex == -1) {
+                break;
+            }
+            player = &control->players[listedIndex];
+            if (player->blend->flags & MOTION_BLEND_FLAG_2) {
+                continue;
+            }
+            kind = 3;
+            if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
+                if (control->playerList.unknown0C[listedIndex + control->playerList.count] ==
+                    first) {
+                    kind = player->blend->kindFirst;
+                }
+            } else if (player->blend->flags & MOTION_BLEND_FLAG_1) {
+                if (control->playerList.unknown0C[listedIndex] == first) {
+                    kind = player->blend->kindSecond;
+                }
+            }
+            if (kind == 1) {
+                if (target == 1) {
+                    return 0;
+                }
+                if (reached) {
+                    break;
+                }
+            }
+            if (listedIndex == last) {
+                reached = 1;
+            }
+        }
+        for (i = 0, position = -1; i < control->playerList.count * 2; i++) {
+            if (control->playerList.listedIndices[i] == -1) {
+                break;
+            }
+            if (control->playerList.listedIndices[i] == last) {
+                position = i;
+            }
+        }
+        for (i = position + 1, carried = index; i < control->playerList.count * 2; i++) {
+            listedIndex = control->playerList.listedIndices[i];
+            control->playerList.listedIndices[i] = carried;
+            carried = listedIndex;
+            if (carried == -1) {
+                break;
+            }
+        }
+        if (reusePlayer) {
+            control->playerList.unknown0C[index + control->playerList.count] = first;
+        } else {
+            control->playerList.unknown0C[index] = first;
+        }
+        break;
     case 0:
-        for (int i = 0; i < control->playerList.count * 2; i++) {
+        for (i = 0; i < control->playerList.count * 2; i++) {
             if (control->playerList.listedIndices[i] == -1) {
                 control->playerList.listedIndices[i] = index;
                 break;
@@ -4352,87 +4447,17 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
             control->playerList.unknown0C[index] = -1;
         }
         break;
-    case 1:
-    case 2:
-        if (target == 1 && first != last) {
-            return 0;
-        }
-        MotionPlayer *player = &control->players[first];
-        if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
-            kind = player->blend->kindFirst;
-        } else if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-            kind = player->blend->kindSecond;
-        }
-        if (kind == 1) {
-            return 0;
-        }
-        int found = 0;
-        for (int i = 0; i < control->playerList.count * 2; i++) {
-            int listedIndex = control->playerList.listedIndices[i];
-            if (listedIndex == -1) {
-                break;
-            }
-            MotionPlayer *listedPlayer = &control->players[listedIndex];
-            if (!(listedPlayer->blend->flags & MOTION_BLEND_FLAG_2)) {
-                kind = 3;
-                if (listedPlayer->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
-                    if (first ==
-                        control->playerList.unknown0C[listedIndex + control->playerList.count]) {
-                        kind = listedPlayer->blend->kindFirst;
-                    }
-                } else if ((listedPlayer->blend->flags & MOTION_BLEND_FLAG_1) &&
-                           first == control->playerList.unknown0C[listedIndex]) {
-                    kind = listedPlayer->blend->kindSecond;
-                }
-                if (kind == 1) {
-                    if (target == 1) {
-                        return 0;
-                    }
-                    if (found) {
-                        break;
-                    }
-                }
-                if (listedIndex == last) {
-                    found = 1;
-                }
-            }
-        }
-        int position = -1;
-        for (int i = 0; i < control->playerList.count * 2; i++) {
-            if (control->playerList.listedIndices[i] == -1) {
-                break;
-            }
-            if (last == control->playerList.listedIndices[i]) {
-                position = i;
-            }
-        }
-        int carriedIndex = index;
-        for (int i = position + 1; i < control->playerList.count * 2; i++) {
-            int listedIndex = control->playerList.listedIndices[i];
-            control->playerList.listedIndices[i] = carriedIndex;
-            if (listedIndex == -1) {
-                break;
-            }
-            carriedIndex = listedIndex;
-        }
-        if (reusePlayer) {
-            control->playerList.unknown0C[index + control->playerList.count] = first;
-        } else {
-            control->playerList.unknown0C[index] = first;
-        }
-        break;
     }
 
-    int carriedIndex = index;
-    for (int i = 0; i < control->playerList.count; i++) {
-        int listedIndex = control->playerList.playerIndexOfId[i];
-        control->playerList.playerIndexOfId[i] = carriedIndex;
-        if (listedIndex == -1) {
+    for (i = 0, carried = index; i < control->playerList.count; i++) {
+        listedIndex = control->playerList.playerIndexOfId[i];
+        control->playerList.playerIndexOfId[i] = carried;
+        carried = listedIndex;
+        if (carried == -1) {
             break;
         }
-        carriedIndex = listedIndex;
     }
-    MotionPlayer *player = &control->players[index];
+    player = &control->players[index];
     player->blend->kindFirst = target;
     player->blend->frames = 0.0f;
     player->blend->speed = 1.0f;
