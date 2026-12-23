@@ -24,7 +24,7 @@
 #include "Game/Task.h"
 #include "Game/SetAdapter.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkManager_80014B90.h"
+#include "Game/InitManager.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80078C88.h"
 #include "Game/UnkResource_80012700.h"
@@ -83,8 +83,8 @@ CHECK_SIZEOF(DiablonSet, 0x40);
 DiablonSet::DiablonSet(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = "DiablonSet";
     m_state = 0;
-    fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 0, "Diablon");
-    fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
+    fn_8025D1C4(InitManagerSingleton::Instance(), this, 0, "Diablon");
+    fn_8025D144(InitManagerSingleton::Instance(), this);
 }
 
 /* Releases the owner without clearing m_owner, so Gadget's destructor releases it again. */

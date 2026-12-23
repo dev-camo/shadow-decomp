@@ -2,7 +2,7 @@
  * vector destructor and its helpers immediately before this file when it creates the manager. */
 #include "Game/TOneFileAsyncManager.h"
 #include "Game/Task.h"
-#include "Game/UnkManager_80014B90.h"
+#include "Game/InitManager.h"
 #ifndef VERSION_GUPE8P
 #include "Game/fn_80050BA0.h"
 #endif
@@ -21,7 +21,7 @@ bool TOneFileAsyncManager::Add(Task *item, TOneFile *, int) {
     s_busy = true;
 #endif
     if (IsEmpty()) {
-        fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 1, "TOneFileAsyncManager");
+        fn_8025D1C4(InitManagerSingleton::Instance(), this, 1, "TOneFileAsyncManager");
     }
 #ifndef VERSION_GUPE8P
     fn_80050C40();
@@ -62,7 +62,7 @@ bool TOneFileAsyncManager::Remove(Task *item) {
             fn_80050BF8();
 #endif
             if (IsEmpty()) {
-                fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
+                fn_8025D144(InitManagerSingleton::Instance(), this);
             }
 #ifdef VERSION_GUPE8P
             s_busy = false;

@@ -3,13 +3,13 @@
  * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerWatch.h"
 #include "Game/CharInfo.h"
-#include "Game/UnkManager_80014B90.h"
+#include "Game/InitManager.h"
 #include "Game/UnkManager_80074194.h"
 #include "layout_check.h"
 
 namespace {
 
-/* Its constructor asks the table of UnkManager_80014B90 for a record, passing "Player" as the name
+/* Its constructor asks the table of InitManager for a record, passing "Player" as the name
  * argument, and ignores the result (the request fails when the table is full); its destructor
  * requests the record's removal, which does nothing when no record was taken. It marks itself
  * finished once the player no longer exists or has both bits 0x46 and 0x47 of its bit set at
@@ -49,11 +49,11 @@ Watch::~Watch() {
 WaitTask::WaitTask(Task *parent, const boost::weak_ptr<Player::PlayerBase> &player)
     : Task(parent), m_player(player) {
     m_name = "Wait";
-    fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 0, "Player");
+    fn_8025D1C4(InitManagerSingleton::Instance(), this, 0, "Player");
 }
 
 WaitTask::~WaitTask() {
-    fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
+    fn_8025D144(InitManagerSingleton::Instance(), this);
 }
 
 void WaitTask::Update(float) {

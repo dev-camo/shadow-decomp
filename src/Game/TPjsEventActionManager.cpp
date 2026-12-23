@@ -28,7 +28,7 @@
 #include "Game/FrameEffectPool.h"
 #include "Game/PlayerManage.h"
 #include "Game/TPjsEventActionFade.h"
-#include "Game/UnkManager_80014B90.h"
+#include "Game/InitManager.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80015A7C.h"
@@ -61,7 +61,7 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     s_isHalfRate = true;
     lbl_8057D6A0.field_0xC.field_0x4 = 2;
     lbl_8057D6A0.field_0xC.SetMaxFrameCount(60);
-    fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 1, "EventManager");
+    fn_8025D1C4(InitManagerSingleton::Instance(), this, 1, "EventManager");
     s_holdsLastFrame = s_eventId < 950;
     fn_800A8D48(UnkManager_80074194::Instance());
     if (eventId == 8203) {
@@ -97,7 +97,7 @@ TPjsEventActionManager::~TPjsEventActionManager() {
     }
     lbl_8057D6A0.field_0xC.SetMaxFrameCount(3);
     s_keyIndex = -1;
-    fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
+    fn_8025D144(InitManagerSingleton::Instance(), this);
     AudioManager::Instance()->ResetBGMVolume();
     lbl_805EF948 = 0;
     fn_80015344(false);

@@ -6,7 +6,7 @@
 #include "Game/Task.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/Render.h"
-#include "Game/UnkManager_80014B90.h"
+#include "Game/InitManager.h"
 #include "Game/TCsdSystem.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -57,13 +57,13 @@ class CsdOneShot : public Task {
     void OnDraw(RednerDrawArgs &args);
 
     /* Queues the async load of m_fileName into the file-scope request struct, sets m_state = 2,
-     * and registers this task with the 0x80014B90 manager via fn_8025D1C4(..., 1, "CsdOneShot"). */
+     * and registers this task with InitManager via fn_8025D1C4(..., 1, "CsdOneShot"). */
     void StartLoad();
 
     /* Async file-load callback (USA 0x80352E9C): loads the delivered buffer into m_csd, copies
      * m_sceneName into m_csd.m_sceneName, queues and starts m_motionName (entering state 3 on
      * success or state 4 on failure), frees request->data via fn_80049B34, and unregisters the
-     * task from the 0x80014B90 manager via fn_8025D144. Requires request and request->userData
+     * task from InitManager via fn_8025D144. Requires request and request->userData
      * non-null. */
     static void OnLoadComplete(UnkFileRequest_80045044 *request);
 
@@ -134,7 +134,7 @@ void CsdOneShot::StartLoad() {
     s_fileRequest.callback = OnLoadComplete;
     UnkFileManager_800371D8::Instance()->LoadAsync(&s_fileRequest, 1);
     m_state = 2;
-    fn_8025D1C4(UnkManagerSingleton_80014B90::Instance(), this, 1, "CsdOneShot");
+    fn_8025D1C4(InitManagerSingleton::Instance(), this, 1, "CsdOneShot");
 }
 
 void CsdOneShot::OnLoadComplete(UnkFileRequest_80045044 *request) {
@@ -149,5 +149,5 @@ void CsdOneShot::OnLoadComplete(UnkFileRequest_80045044 *request) {
         self->m_state = 4;
     }
     fn_80049B34(request->data);
-    fn_8025D144(UnkManagerSingleton_80014B90::Instance(), self);
+    fn_8025D144(InitManagerSingleton::Instance(), self);
 }
