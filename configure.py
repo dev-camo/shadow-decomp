@@ -305,14 +305,15 @@ cflags_guarded = (
 )
 
 # Matching workaround: the cflags_library counterpart of cflags_guarded. The matrix functions index
-# each row on its own in portable builds.
+# each row on its own in portable builds. The control of motions saves all ratios before it
+# overrides any of them, and gives its blended values a start value.
 cflags_library_guarded = (
     cflags_library if config.non_matching else [*cflags_library, "-DSHADOW_MATCHING"]
 )
 
 # Matching workaround: the cflags_game counterpart of cflags_guarded. RenderWare units keep the
 # original's unset values and an unchecked result in matching builds and use defined values in
-# portable builds. Portable motion control saves all ratios before overriding any of them.
+# portable builds.
 # The user data plugin clears absent pointers in portable builds.
 # The material list reader checks stream lengths, allocations and earlier material indices.
 # The NBT builder sets the texture component size for the default float format.
@@ -3114,8 +3115,7 @@ config.libs = [
                 extra_cflags=["-sdata 0", "-use_lmw_stmw on"],
             ),
             # The units below that use -Cpp_exceptions on are those whose original object
-            # carries extab/extabindex entries (C++ exception tables), plus Game/fn_8041583C.cpp,
-            # the middle piece of a file whose other pieces carry them; the default is off.
+            # carries extab/extabindex entries (C++ exception tables); the default is off.
             Object(
                 Matching,
                 "Game/fn_8040ABC8.cpp",
@@ -3250,16 +3250,10 @@ config.libs = [
             ),
             # The library code at 0x80410630-0x8042166C is built with one flag set (-O4,s,
             # -use_lmw_stmw on, -str reuse,readonly, -inline auto,level=1), taken as the
-            # library's own build settings rather than per-unit workarounds. Game/fn_80410630.c,
-            # Game/fn_8041116C.cpp, Game/fn_80411714.cpp, Game/fn_80413B30.c,
-            # Game/fn_804157E8.cpp, Game/fn_8041583C.cpp, Game/fn_80415854.cpp and the later
-            # NonMatching pieces of the control of motions (Game/fn_80416198.cpp,
-            # fn_8041FD70.cpp, fn_8041FF0C.cpp, fn_80420308.cpp and fn_8042043C.cpp) and the
-            # later units from Game/fn_80420724.cpp to Game/fn_804211CC.c carry it. The
-            # resource groups, quaternion and byte reversal units also defer inlining.
-            # Game/fn_804110EC.c, Game/fn_804202B8.cpp and the empty functions Game/fn_8041FD6C.cpp,
-            # Game/fn_8041FF08.cpp and Game/fn_80420438.cpp omit it: their objects are identical
-            # with or without it.
+            # library's own build settings rather than per-unit workarounds. The transform helpers,
+            # the resource groups, the control of motions, the quaternions and the byte reversal
+            # also defer inlining. Game/fn_804110EC.c omits the set: its object is identical with
+            # or without it.
             # Loader of packs of named nodes. Inlining is automatic but one level deep: the
             # recursive node functions expand once, as in the original (with unlimited depth
             # fn_80410C7C grows from 0xC4 to 0x304 bytes).
@@ -3309,149 +3303,9 @@ config.libs = [
                     "-inline auto,level=1",
                 ],
             ),
-            # All 100 motion-control functions have source in USA (GUPE8P), Japan (GUPJ8P)
-            # and PAL (GUPP8P). Keep the five Matching fragments separate. The seven fragments
-            # below retain original-object fallbacks; per-function comparisons by literal
-            # contents do not establish whole-object matching or behavioral equivalence.
-            # Their section sizes and alignments have the same residuals in all three regions.
-            # MWCC's writable .sdata2 flag is normalized separately from literal contents,
-            # alignment and placement; it is not itself a reason to mark a unit NonMatching.
-            # fn_804157E8: both bodies and their exception tables agree. The source .sdata is
-            # 4 bytes and .sbss is 0x14 bytes, each four bytes shorter than the padded original.
-            # Its zero literal is local, while other original fragments reference that pool slot.
-            Object(
-                NonMatching,
-                "Game/fn_804157E8.cpp",
-                extra_cflags=[
-                    "-Cpp_exceptions on",
-                    "-O4,s",
-                    "-use_lmw_stmw on",
-                    "-str reuse,readonly",
-                    "-inline auto,level=1",
-                ],
-            ),
-            # Thirteen of fourteen bodies agree by literal contents. In the direct player loop
-            # of fn_80415EA4, one of 61 words differs. At +0x40 the original copies the zero
-            # counter into the byte offset (mr r30,r28). This build loads zero again (li r30,0).
-            # The exception tables agree. The source
-            # emits a 28-byte weak vector assignment and a 12-byte literal pool versus 8 bytes
-            # in the original; the extra zero and displaced epsilon/one loads remain distinct.
-            Object(
-                NonMatching,
-                "Game/fn_80415854.cpp",
-                extra_cflags=[
-                    "-Cpp_exceptions on",
-                    "-O4,s",
-                    "-use_lmw_stmw on",
-                    "-str reuse,readonly",
-                    "-inline auto,level=1",
-                ],
-            ),
-            # All 67 bodies are present; 35 agree by literal contents and 32 retain instruction
-            # differences. These include branches, address formation, register allocation,
-            # scheduling and stack layout, not a register-only residual. fn_804175C8 has a
-            # 0x80-byte frame versus the original's 0x90 and retains its conditionally assigned
-            # reference local; the precondition for reading it remains unproved.
-            # Four callbacks retain the native uninitialized-result paths with different storage:
-            # fn_8041DBD4 keeps a 0xC0 frame, but the result is at r1+0x38 versus original r1+0x08.
-            # fn_8041E124 uses a 0x40 frame versus original 0x50; both results are at r1+0x14.
-            # fn_8041ED8C keeps a 0xD0 frame, but the result is at r1+0x38 versus original r1+0x08.
-            # fn_8041F290 uses a 0x90 frame versus original 0xA0, with its result at r1+0x08
-            # versus original r1+0x2C. These storage effects remain NonMatching.
-            # The 11-entry switch table occupies 0x2C bytes versus the original's padded 0x30;
-            # the three strings occupy 0x42 versus 0x48. The source .sdata2 is 0x30 versus 0x20,
-            # with shared literals now local and a different order. A 28-byte weak vector
-            # assignment is also emitted. The 13 differing extab bytes encode saved-GPR
-            # counts; its size remains 0x1D8. All 59 extabindex entries keep the function names
-            # and extab offsets, with size fields reflecting changed bodies (0x2C4 bytes total).
-            Object(
-                NonMatching,
-                "Game/fn_80416198.cpp",
-                cflags=cflags_game_guarded,
-                extra_cflags=[
-                    "-Cpp_exceptions on",
-                    "-O4,s",
-                    "-use_lmw_stmw on",
-                    "-str reuse,readonly",
-                    "-inline auto,level=1",
-                ],
-            ),
-            # fn_8041FED0 agrees. The 0x160-byte rotation callback fn_8041FD70 differs in
-            # 28 instruction words by literal contents (15 by longest common subsequence):
-            # conversion/stack loads and matrix-stack address loads have a different schedule.
-            # Its exception tables agree; the source emits 0x10 bytes of local angle/conversion
-            # literals where the original references the central fragment's shared pool.
-            Object(
-                NonMatching,
-                "Game/fn_8041FD70.cpp",
-                extra_cflags=[
-                    "-Cpp_exceptions on",
-                    "-O4,s",
-                    "-use_lmw_stmw on",
-                    "-str reuse,readonly",
-                    "-inline auto,level=1",
-                ],
-            ),
-            # All three bodies and exception tables agree. The source additionally emits the
-            # 28-byte weak vector assignment. Its 2.0f literal has the original contents, but
-            # .sdata2 is eight-aligned rather than four-aligned; the original slot begins four
-            # bytes past an eight-byte boundary in the complete file's pool.
-            Object(
-                NonMatching,
-                "Game/fn_8041FF0C.cpp",
-                extra_cflags=[
-                    "-Cpp_exceptions on",
-                    "-O4,s",
-                    "-use_lmw_stmw on",
-                    "-str reuse,readonly",
-                    "-inline auto,level=1",
-                ],
-            ),
-            # Both bodies agree by literal contents and the exception tables agree. The source
-            # emits four bytes for 1.0f; the original reads the shared pool owned by fn_80415854.
-            Object(
-                NonMatching,
-                "Game/fn_80420308.cpp",
-                extra_cflags=[
-                    "-Cpp_exceptions on",
-                    "-O4,s",
-                    "-use_lmw_stmw on",
-                    "-str reuse,readonly",
-                    "-inline auto,level=1",
-                ],
-            ),
-            # All five bodies agree by literal contents, including the 0x80-byte initializer.
-            # The 0x220-byte BSS layout, constructor entry and exception tables agree. The source
-            # emits two four-byte weak default constructors and eight bytes of local zero/one
-            # literals; the original reads those literals from the earlier fragments' pool.
-            Object(
-                NonMatching,
-                "Game/fn_8042043C.cpp",
-                extra_cflags=[
-                    "-Cpp_exceptions on",
-                    "-O4,s",
-                    "-use_lmw_stmw on",
-                    "-str reuse,readonly",
-                    "-inline auto,level=1",
-                ],
-            ),
-            # The middle piece of the control of motions (see Game/fn_804157E8.cpp
-            # above); it takes the same flags as the other two pieces.
-            Object(
-                Matching,
-                "Game/fn_8041583C.cpp",
-                extra_cflags=[
-                    "-Cpp_exceptions on",
-                    "-O4,s",
-                    "-use_lmw_stmw on",
-                    "-str reuse,readonly",
-                    "-inline auto,level=1",
-                ],
-            ),
-            Object(Matching, "Game/fn_8041FD6C.cpp"),
-            Object(Matching, "Game/fn_8041FF08.cpp"),
-            Object(Matching, "Game/fn_804202B8.cpp"),
-            Object(Matching, "Game/fn_80420438.cpp"),
+            # The control of motions. Ten of its functions reach the work arrays through one base
+            # register, which the compiler does only for arrays of the same file.
+            Object(NonMatching, "Game/fn_804157E8.cpp", cflags=cflags_library_guarded),
             # Matching workaround: defer inlining so the two named quaternion constants
             # land in .sdata2. Without deferred inlining, the late definitions go into
             # .sdata and MWCC emits these definitions in source order, which is reverse
