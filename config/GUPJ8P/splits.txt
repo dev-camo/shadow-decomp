@@ -8913,12 +8913,12 @@ rw/fn_8045CA38.c:
 	.sdata2     start:0x805FB798 end:0x805FB7A0
 
 rw/fn_8045F2A0.c:
-	.text       start:0x8045F8E0 end:0x80460028
+	.text       start:0x8045F8E0 end:0x8045F9B4
 	.data       start:0x8056DF00 end:0x8056DF18
 	.sbss       start:0x805F1B08 end:0x805F1B10
 
-rw/fn_8045F9E8.c:
-	.text       start:0x80460028 end:0x80460FB4
+rw/fn_8045F374.c:
+	.text       start:0x8045F9B4 end:0x80460FB4
 	.data       start:0x8056DF18 end:0x8056DF30
 	.bss        start:0x805E1C38 end:0x805E1C60
 	.sbss       start:0x805F1B10 end:0x805F1B18

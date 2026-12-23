@@ -689,7 +689,7 @@ RwInt32 fn_80461D08(const void *object, RwInt32 offset, RwInt32 size) {
 RwStream *fn_80461D28(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
                       RwInt32 size) {
     const RpWorldSector *sector = object;
-    RpWorld *world = fn_8045FEA0((RpWorldSector *)sector);
+    RpWorld *world = fn_8045FEA0(sector);
 
     return fn_8045C56C(sector->mesh, world, stream, &world->matList);
 }
@@ -709,7 +709,7 @@ RwStream *fn_80461D7C(RwStream *stream, RwInt32 length, void *object, RwInt32 of
 RwInt32 fn_80461DE8(const void *object, RwInt32 offset, RwInt32 size) {
     const RpWorldSector *sector = object;
 
-    return fn_8045C9C8(sector->mesh, fn_8045FEA0((RpWorldSector *)sector));
+    return fn_8045C9C8(sector->mesh, fn_8045FEA0(sector));
 }
 
 /* Attaches the world object plugins to the engine and objects: TRUE on success */
