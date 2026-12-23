@@ -169,8 +169,8 @@ void BAGunShip::UpdateBody(float dt) {
                 m_target->fn_80166B70();
 
                 if (m_target.get() != 0) {
-                    m_target->fn_801672E4(-1);
-                    m_target->fn_80167010(-1);
+                    m_target->PlayRef(-1);
+                    m_target->PlayRefExternal(-1);
                 }
 
                 fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x792E,
@@ -220,7 +220,7 @@ void BAGunShip::UpdateBody(float dt) {
                 if (!m_gunFlags.Test(1)) {
                     m_gunFlags.Set(1);
                     if (m_target.get() != 0) {
-                        m_target->fn_801672E4(1);
+                        m_target->PlayRef(1);
                     }
                 }
             }
@@ -241,7 +241,7 @@ void BAGunShip::UpdateBody(float dt) {
                 if (!m_gunFlags.Test(1)) {
                     m_gunFlags.Set(1);
                     if (m_target.get() != 0) {
-                        m_target->fn_801672E4(1);
+                        m_target->PlayRef(1);
                     }
                 }
             }

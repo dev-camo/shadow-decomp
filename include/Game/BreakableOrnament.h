@@ -75,17 +75,17 @@ class BreakableOrnament : public Gadget {
     void StartCrashEffect();
     /* Returns false, without a change, when there is no crash information or it names no entry for
      * the broken ornament. Otherwise asks the model to switch to that entry (fn_801629D8); when the
-     * model has a motion of that name, attempts to attach the character info through fn_80161AB8
-     * at the node the crash information names, passes the entry name to fn_801609F8 and enters
-     * state 3; otherwise enters state 4, attempting the attachment through fn_80161F08 only when
-     * the crash information names a node. The results of fn_801629D8, fn_80161AB8, fn_801609F8
-     * and fn_80161F08 are ignored: a failed selection or attachment still enters state 3 or 4.
-     * Then, when the model pointer is non-null, attempts to create a part target (fn_80166AF4,
-     * which gives a null target when its allocation fails) and passes the target's weak pointer to
+     * model has a motion of that name, attempts to attach the character info through fn_80161AB8 at
+     * the node the crash information names, passes the entry name to fn_801609F8 and enters state
+     * 3; otherwise enters state 4, attempting the attachment through fn_80161F08 only when the
+     * crash information names a node. The results of fn_801629D8, fn_80161AB8, fn_801609F8 and
+     * fn_80161F08 are ignored: a failed selection or attachment still enters state 3 or 4. Then,
+     * when the model pointer is non-null, attempts to create a part target (fn_80166AF4, which
+     * gives a null target when its allocation fails) and passes the target's weak pointer to
      * fn_8015FA78 with the part callback fn_80169D00, which uses the target only when locking the
-     * weak pointer succeeds (the target's fn_80167010 gets -1 only when the target is non-null);
-     * when the entry has a resource record, tries to start its sound (fn_801D3E58); and returns
-     * true (name inferred). */
+     * weak pointer succeeds (the target's PlayRefExternal gets -1 only when the target is
+     * non-null); when the entry has a resource record, tries to start its sound (fn_801D3E58); and
+     * returns true (name inferred). */
     bool ShowBrokenModel();
 
     static const char *s_name;

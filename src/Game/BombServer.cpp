@@ -83,7 +83,7 @@ void BombServer::UpdateBody(float dt) {
             m_timer -= dt;
             if (m_timer < 0.0f) {
                 m_probe->UnkSlot20(0x10302, -1);
-                m_target->fn_80167448(1);
+                m_target->Play(1);
                 fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x764F,
                             &m_charInfo->m_position, 0, 1);
                 m_timer = 1.0f;
@@ -159,7 +159,7 @@ void BombServer::SetupModel() {
 
     m_target = fn_80166AF4();
 
-    /* The holder is destroyed before the call to fn_80167180. */
+    /* The holder is destroyed before the call to PlayExternal. */
     {
         UnkWeakHolder_800CC6C8 weakTarget;
 
@@ -167,7 +167,7 @@ void BombServer::SetupModel() {
         m_model->fn_8015FA78(fn_80169D00, &weakTarget);
     }
 
-    m_target->fn_80167180(2);
+    m_target->PlayExternal(2);
 
     m_probe = WorldSingleton::Instance()->fn_800C7DEC(m_charInfo, s_probeRadius, 0x50100, 8, 0,
                                                       lbl_805E07A0);

@@ -95,12 +95,12 @@ void SetDoor::UpdateBody(float dt) {
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
         }
         if (m_target.get() != 0) {
-            /* 0x1F5-0x1F8 are entry selectors for fn_80167010 and fn_80167448 (meaning unknown;
+            /* 0x1F5-0x1F8 are entry selectors for PlayRefExternal and Play (meaning unknown;
              * Fan compares a global with 0x1F5 as well). */
             if (m_state == 1) {
-                m_target->fn_80167010(0x1F6);
+                m_target->PlayRefExternal(0x1F6);
             } else {
-                m_target->fn_80167010(0x1F5);
+                m_target->PlayRefExternal(0x1F5);
             }
         }
         break;
@@ -110,8 +110,8 @@ void SetDoor::UpdateBody(float dt) {
             SetState(4);
             PlayMotion(1);
             m_target->fn_80166D14();
-            m_target->fn_80167010(0x1F5);
-            m_target->fn_80167448(0x1F8);
+            m_target->PlayRefExternal(0x1F5);
+            m_target->Play(0x1F8);
         }
         break;
 
@@ -120,7 +120,7 @@ void SetDoor::UpdateBody(float dt) {
             SetState(5);
             PlayMotion(1);
             PlayStateSound(1);
-            m_target->fn_80167448(0x1F8);
+            m_target->Play(0x1F8);
         }
         break;
 
@@ -136,7 +136,7 @@ void SetDoor::UpdateBody(float dt) {
             SetState(6);
             PlayMotion(2);
             PlayStateSound(4);
-            m_target->fn_80167448(0x1F7);
+            m_target->Play(0x1F7);
         }
         break;
 

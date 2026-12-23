@@ -41,13 +41,13 @@ class SetBaseDoor : public Gadget {
      * at the character info. Then, by m_state (each step only when its condition holds):
      * - 0: enters 1 for a key door and 2 otherwise; when m_model is not null, creates m_target
      *   (fn_80166AF4, which returns an empty pointer when its allocation fails) and walks the
-     *   model's parts with fn_8015FA78, passing fn_80169D00 a weak pointer to m_target (empty
-     *   when m_target is): for each part fn_80169D00 locks that weak pointer and, only when the
-     *   target exists, passes it and the part's clump (the part's first word) to fn_80166FDC.
-     *   Then passes -1 to m_target's fn_80167010 when it exists; when m_motionModel is not null,
-     *   does the same with m_motionTarget (without the fn_80167010 call).
+     *   model's parts with fn_8015FA78, passing fn_80169D00 a weak pointer to m_target (empty when
+     *   m_target is): for each part fn_80169D00 locks that weak pointer and, only when the target
+     *   exists, passes it and the part's clump (the part's first word) to fn_80166FDC. Then passes
+     *   -1 to m_target's PlayRefExternal when it exists; when m_motionModel is not null, does the
+     *   same with m_motionTarget (without the PlayRefExternal call).
      * - 1: when fn_8016904C reports 1 for m_comId, enters 5 and shows m_motionModel, requests its
-     *   motion 1, passes -1 to m_motionTarget's fn_80167448 and calls m_target's fn_80166C70 (each
+     *   motion 1, passes -1 to m_motionTarget's Play and calls m_target's fn_80166C70 (each
      *   only when that object exists) and plays the sound 0x783C. State 5 has no step.
      * - 2: when bit 0 of m_flags is set, shows m_motionModel, requests its motion 1, makes the same
      *   two target calls as state 1, enters 3 and sets bit 1 of m_flags.

@@ -647,12 +647,12 @@ void Coaster::OnCommand(CharCommand &command) {
             if (m_state == 0) {
                 m_reversed = 0;
                 if (m_target.get() != 0) {
-                    m_target->fn_80167010(1);
+                    m_target->PlayRefExternal(1);
                 }
             } else {
                 m_reversed = 1;
                 if (m_target.get() != 0) {
-                    m_target->fn_80167010(2);
+                    m_target->PlayRefExternal(2);
                 }
             }
             m_timer = 0.4f;

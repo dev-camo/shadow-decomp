@@ -197,7 +197,7 @@ void Researcher::OnCommand(CharCommand &command) {
             }
 
             m_model->fn_80160A84(m_params.type, 2);
-            m_target->fn_80167448(-1);
+            m_target->Play(-1);
             fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7634,
                         &m_charInfo->m_position, 0, 1);
             fn_800C9B04(m_owner);

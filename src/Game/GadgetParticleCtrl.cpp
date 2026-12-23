@@ -20,7 +20,7 @@ static const char *const s_attrId = "ATTR_ID.ATTR_ID";
 namespace GadgetParticle {
 
 /* Copies the frame's local-to-world matrix into the entry's matrix, transposed to rows (an inline
- * helper inferred from the identical copies in the callback, fn_80167448 and fn_8016761C). */
+ * helper inferred from the identical copies in the callback, Play and fn_8016761C). */
 static inline void copyFrameMatrix(Matrix34 &matrix, RwFrame *frame) {
     const RwMatrix *ltm = RwFrameGetLTM(frame);
     matrix.values[0][0] = ltm->right.x;
@@ -62,7 +62,7 @@ static RpAtomic *fn_80167944(RpAtomic *atomic, void *data) {
                     entry.flag = fn_80452C88(array, 0);
                 } else if (fn_80452C80(array) == rpINTUSERDATA &&
                            strcmp(RpUserDataArrayGetName(array), s_attrId) == 0) {
-                    entry.attrId = fn_80452C88(array, 0);
+                    entry.num = fn_80452C88(array, 0);
                 }
             }
             bool incomplete = entry.category == -1 || entry.id == -1 || entry.flag == -1;
@@ -110,13 +110,13 @@ void GadgetParticleCtrl::fn_8016761C(float dt) {
     }
 }
 
-void GadgetParticleCtrl::fn_80167448(int attrId) {
+void GadgetParticleCtrl::Play(int num) {
     for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
          ++it) {
         if (it->flag & 1) {
             continue;
         }
-        if (attrId != -1 && attrId != it->attrId) {
+        if (num != -1 && num != it->num) {
             continue;
         }
         Vector3 position(0.0f, 0.0f, 0.0f);
@@ -140,10 +140,10 @@ void GadgetParticleCtrl::fn_80167448(int attrId) {
     }
 }
 
-void GadgetParticleCtrl::fn_801672E4(int attrId) {
+void GadgetParticleCtrl::PlayRef(int num) {
     for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
          ++it) {
-        if (attrId != -1 && attrId != it->attrId) {
+        if (num != -1 && num != it->num) {
             continue;
         }
         if (!it->element.expired()) {
@@ -169,13 +169,13 @@ void GadgetParticleCtrl::fn_801672E4(int attrId) {
     }
 }
 
-void GadgetParticleCtrl::fn_80167180(int attrId) {
+void GadgetParticleCtrl::PlayExternal(int num) {
     for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
          ++it) {
         if (!(it->flag & 1)) {
             continue;
         }
-        if (attrId != -1 && attrId != it->attrId) {
+        if (num != -1 && num != it->num) {
             continue;
         }
         if (!it->element.expired()) {
@@ -200,13 +200,13 @@ void GadgetParticleCtrl::fn_80167180(int attrId) {
     }
 }
 
-void GadgetParticleCtrl::fn_80167010(int attrId) {
+void GadgetParticleCtrl::PlayRefExternal(int num) {
     for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
          ++it) {
         if (!(it->flag & 1)) {
             continue;
         }
-        if (attrId != -1 && attrId != it->attrId) {
+        if (num != -1 && num != it->num) {
             continue;
         }
         if (!it->element.expired()) {
@@ -253,19 +253,19 @@ void UnkParticleEntry::fn_80166EE8() {
     }
 }
 
-void GadgetParticleCtrl::fn_80166E84(int attrId) {
+void GadgetParticleCtrl::fn_80166E84(int num) {
     for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
          ++it) {
-        if (it->attrId == attrId) {
+        if (it->num == num) {
             it->fn_80166EE8();
         }
     }
 }
 
-void GadgetParticleCtrl::fn_80166E20(int attrId) {
+void GadgetParticleCtrl::fn_80166E20(int num) {
     for (std::vector<UnkParticleEntry>::iterator it = m_entries.begin(); it != m_entries.end();
          ++it) {
-        if (it->attrId == attrId) {
+        if (it->num == num) {
             it->fn_80166D90();
         }
     }

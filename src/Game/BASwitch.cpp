@@ -226,7 +226,7 @@ void BASwitch::SetupModels() {
             m_models[i]->fn_8015FA78(fn_80169D00, &weakTarget);
         }
         if (m_targets[i].get() != 0) {
-            m_targets[i]->fn_80167010(-1);
+            m_targets[i]->PlayRefExternal(-1);
         }
     }
 }

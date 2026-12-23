@@ -39,7 +39,7 @@ class CityBombSmall : public Gadget {
      * the length of the character info's position minus that one's (Vector3::Length) is below
      * m_range. Then it makes the same test with the character info nearest to the position
      * (fn_800A8A7C), when that one locks to a non-null pointer. When FLAG_TRIGGERED is set (by
-     * these tests or by OnAttack), it passes 2 to the part target's fn_80167180, plays sound
+     * these tests or by OnAttack), it passes 2 to the part target's PlayExternal, plays sound
      * 0x7131 at the character info's position, enters STATE_COUNTDOWN and clears the flag.
      * STATE_COUNTDOWN: subtracts dt from m_countdown. When the result is below 0, or 0 as
      * fn_8000A950 judges it, it calls the model's fn_80162790 and fn_80161880 and the part

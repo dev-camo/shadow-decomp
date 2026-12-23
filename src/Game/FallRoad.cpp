@@ -99,7 +99,7 @@ void FallRoad::UpdateBody(float dt) {
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
-            m_target->fn_80167448(-1);
+            m_target->Play(-1);
 
             UnkManager_80009548::Instance()->StartShake(0.35f, 2.2f, 10.0f, 0);
             fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7155,

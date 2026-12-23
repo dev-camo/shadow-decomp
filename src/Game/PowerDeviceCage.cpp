@@ -202,7 +202,7 @@ void PowerDeviceCage::EnterState(int state) {
 
             weakTarget.ptr = m_target;
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
-            m_target->fn_80167010(0);
+            m_target->PlayRefExternal(0);
         }
 
         m_state1Sound = fn_801D3E58(0x733A, &m_charInfo->m_position, this);

@@ -225,7 +225,7 @@ void SetSuperComputer::EnterDamageStage(int stage) {
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
         }
         if (m_target.get() != 0) {
-            m_target->fn_80167180(25);
+            m_target->PlayExternal(25);
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7843, &m_charInfo->m_position,
                     0, 1);
@@ -233,7 +233,7 @@ void SetSuperComputer::EnterDamageStage(int stage) {
     case 1:
         if (m_target.get() != 0) {
             m_target->fn_80166E20(25);
-            m_target->fn_80167180(50);
+            m_target->PlayExternal(50);
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7843, &m_charInfo->m_position,
                     0, 1);
@@ -241,7 +241,7 @@ void SetSuperComputer::EnterDamageStage(int stage) {
     case 2:
         if (m_target.get() != 0) {
             m_target->fn_80166E20(50);
-            m_target->fn_80167180(75);
+            m_target->PlayExternal(75);
         }
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7843, &m_charInfo->m_position,
                     0, 1);
@@ -260,7 +260,7 @@ void SetSuperComputer::EnterDamageStage(int stage) {
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
         }
         if (m_target.get() != 0) {
-            m_target->fn_80167180(-1);
+            m_target->PlayExternal(-1);
         }
         UpdateModelMatrix();
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7843, &m_charInfo->m_position,

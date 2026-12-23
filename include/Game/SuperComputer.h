@@ -52,7 +52,7 @@ class SetSuperComputer : public Gadget {
     bool IsDamageable() const;
     /* Stage 0 creates the part target (m_target) for the model; stages 1 and 2 pass it the
      * previous stage's value (25, 50) through fn_80166E20 and every stage passes the next one
-     * (25, 50, 75, -1 for stage 3) through fn_80167180. Stage 3 first calls StartCrashEffect,
+     * (25, 50, 75, -1 for stage 3) through PlayExternal. Stage 3 first calls StartCrashEffect,
      * selects the model entry named by the crash information and creates a new part target.
      * Every stage plays sound 0x7843 and sets flag bit 1 (name inferred). */
     void EnterDamageStage(int stage);

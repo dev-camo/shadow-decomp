@@ -149,7 +149,7 @@ void GunLift::fn_801B634C() {
         m_turretModel->fn_8015FA78(fn_80169D00, &holder);
     }
 
-    m_liftTarget->fn_80167010(0x1F4);
+    m_liftTarget->PlayRefExternal(0x1F4);
 
     m_camera = fn_80009704(0, 0);
     m_camera->m_callback = CameraUpdateCallback(boost::bind(&GunLift::OnCameraUpdate, this, _1));
@@ -220,7 +220,7 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
         holder.ptr = m_gunTarget;
         m_gunModel->fn_8015FA78(fn_80169D00, &holder);
     }
-    m_gunTarget->fn_80167010(0x1F6);
+    m_gunTarget->PlayRefExternal(0x1F6);
 
     m_effect = fn_8015D794(&m_position, 0xCC);
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7637, &m_gunInfo->m_position, 0,
@@ -385,7 +385,7 @@ void GunLift::Update(float dt) {
 
             if (m_shotTimer < 0.0f) {
                 fn_80051C34(0x1C, params);
-                m_gunTarget->fn_80167448(0x1F7);
+                m_gunTarget->Play(0x1F7);
                 fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x200B, &muzzle, 0, 1);
                 m_shotTimer = 0.0625f;
                 fn_8034DB60(m_shotObject);
@@ -544,7 +544,7 @@ void GunLift::OnAttack(AttackCallbackParam &param) {
         if (character) {
             character->fn_801DC980(new DamageCommand(1.0f, Vector3(0.0f, 1.0f, 0.0f), 4));
         }
-        m_turretTarget->fn_80167448(0x1F5);
+        m_turretTarget->Play(0x1F5);
     }
 }
 

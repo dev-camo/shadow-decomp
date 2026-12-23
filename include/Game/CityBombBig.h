@@ -32,7 +32,7 @@ class CityBombBig : public Gadget {
     CityBombBig(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
     virtual ~CityBombBig();
     /* State 1, when bit 0 of m_stateFlags is set: passes 1 to the part target's fn_80166E84,
-     * stops the sound, passes 2 to the part target's fn_80167180, plays sounds 0x7131 and 0x7132
+     * stops the sound, passes 2 to the part target's PlayExternal, plays sounds 0x7131 and 0x7132
      * at the character info's position, enters state 2 and clears the bit.
      * State 2: subtracts dt from m_countdown. When the result is below 0, or 0 as fn_8000A950
      * judges it, it calls the model's fn_80162790 and fn_80161880 and the part target's

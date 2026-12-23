@@ -442,12 +442,12 @@ inline RwFrame *TObjEffCrash3DR::GetNodeFrame(int index) {
     return m_hierarchy->pNodeInfo[node].pFrame;
 }
 
-/* Clones the clump of params and puts the clone in its world, then attaches the animation
- * hierarchy of its frame or one found below it (fn_8015D9BC). For each node index from 1 up to
- * the node count, it creates a piece for the frame with that index and the clone's atomic on that
- * frame (no piece when no atomic has that frame); it stops at the first index without a frame. When
- * field_0x54 of params is set, it also creates an GadgetParticle::GadgetParticleCtrl for the clone and calls its
- * fn_80167448 with -1. Without a clone the task finishes at once. */
+/* Clones the clump of params and puts the clone in its world, then attaches the animation hierarchy
+ * of its frame or one found below it (fn_8015D9BC). For each node index from 1 up to the node
+ * count, it creates a piece for the frame with that index and the clone's atomic on that frame (no
+ * piece when no atomic has that frame); it stops at the first index without a frame. When
+ * field_0x54 of params is set, it also creates a GadgetParticle::GadgetParticleCtrl for the clone
+ * and calls its Play with -1. Without a clone the task finishes at once. */
 TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params->field_0x0) {
     m_name = s_name;
     m_position = params->field_0x4;
@@ -489,7 +489,7 @@ TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params
 
     if (params->field_0x54 != 0) {
         m_target = fn_8016690C(m_clump);
-        m_target->fn_80167448(-1);
+        m_target->Play(-1);
     }
 }
 

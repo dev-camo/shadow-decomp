@@ -130,7 +130,7 @@ void FootingBreak::UpdateBody(float dt) {
 
             weakTarget.ptr = m_target;
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
-            m_target->fn_80167448(-1);
+            m_target->Play(-1);
         }
         m_timer += dt;
         if (m_timer >= 2.0f) {
@@ -150,7 +150,7 @@ void FootingBreak::UpdateBody(float dt) {
 
             weakTarget.ptr = m_target;
             m_model2->fn_8015FA78(fn_80169D00, &weakTarget);
-            m_target->fn_80167448(-1);
+            m_target->Play(-1);
         }
         m_timer += dt;
         ApplyMove(&m_charInfo->m_position, &m_moveStart, &m_moveDelta, m_timer, m_params.moveSec);

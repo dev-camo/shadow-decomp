@@ -260,7 +260,7 @@ void DefenseSystem::ChangeState(int previous, int next) {
 
             weakTarget.ptr = m_target;
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
-            m_target->fn_80167180(-1);
+            m_target->PlayExternal(-1);
         }
 
         m_model->fn_80161FC8(0, m_charInfo);
@@ -283,7 +283,7 @@ void DefenseSystem::ChangeState(int previous, int next) {
 
             weakTarget.ptr = m_target;
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
-            m_target->fn_80167180(-1);
+            m_target->PlayExternal(-1);
         }
 
         m_model->fn_80161FC8(1, m_charInfo);

@@ -131,7 +131,7 @@ void BreakableOrnament::UpdateBody(float dt) {
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
         }
         if (m_target.get() != 0) {
-            m_target->fn_80167010(-1);
+            m_target->PlayRefExternal(-1);
         }
 
         UnkResourceRecord_80208848 *record = fn_80208888(m_resource, m_crashInfo->fn_802087D8());
@@ -424,7 +424,7 @@ bool BreakableOrnament::ShowBrokenModel() {
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
         }
         if (m_target.get() != 0) {
-            m_target->fn_80167010(-1);
+            m_target->PlayRefExternal(-1);
         }
 
         UnkResourceRecord_80208848 *record = fn_80208888(m_resource, m_crashInfo->fn_802087A0());

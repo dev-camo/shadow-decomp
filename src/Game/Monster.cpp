@@ -237,7 +237,7 @@ void Monster::UpdateBody(float dt) {
 
             while (fn_80415854(control, 0, &eventId, &payload, 0)) {
                 if (eventId == 0x5000) {
-                    m_target->fn_80167448(*static_cast<int *>(payload));
+                    m_target->Play(*static_cast<int *>(payload));
                 } else if (eventId == 0x5001) {
                     u32 *sound = static_cast<u32 *>(payload);
                     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
@@ -313,7 +313,7 @@ void Monster::OnControl(int kind) {
             m_model->fn_80160C28(0);
             m_model->fn_80160A84(0, 1);
             m_model->fn_8016271C();
-            m_target->fn_80167010(1);
+            m_target->PlayRefExternal(1);
             UpdateModelMatrix();
             fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), s_actionSound,
                         &m_charInfo->m_position, 0, 1);

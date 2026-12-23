@@ -81,7 +81,7 @@ BDHologram::BDHologram(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
         m_model->fn_8015FA78(fn_80169D00, &weakTarget);
     }
     if (m_target.get() != 0) {
-        m_target->fn_80167010(-1);
+        m_target->PlayRefExternal(-1);
     }
     UpdateModelMatrix();
 }

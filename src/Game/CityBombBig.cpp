@@ -77,7 +77,7 @@ CityBombBig::CityBombBig(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(
         weakTarget.ptr = m_target;
         m_model->fn_8015FA78(fn_80169D00, &weakTarget);
     }
-    m_target->fn_80167180(1);
+    m_target->PlayExternal(1);
 
     m_sound = fn_801D3E58(0x714A, &m_charInfo->m_position, this);
 }
@@ -106,7 +106,7 @@ void CityBombBig::UpdateBody(float dt) {
         if (m_stateFlags.Test(0)) {
             m_target->fn_80166E84(1);
             m_sound.fn_801D455C();
-            m_target->fn_80167180(2);
+            m_target->PlayExternal(2);
             fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7131,
                         &m_charInfo->m_position, 0, 1);
             fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7132,

@@ -116,7 +116,7 @@ Meteors::Meteors(Task *task, const Vector3 &position, const UnkRotation3 &rotati
         UnkWeakHolder_800CC6C8 weakTarget;
         weakTarget.ptr = m_target;
         m_model->fn_8015FA78(fn_80169D00, &weakTarget);
-        m_target->fn_80167010(-1);
+        m_target->PlayRefExternal(-1);
     }
 
     m_model->fn_80161FC8(0, m_charInfo);
