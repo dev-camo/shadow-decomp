@@ -71,10 +71,13 @@ Game/CameraManager.cpp:
 	.sbss       start:0x805EF050 end:0x805EF05C
 
 Game/CameraMode.cpp:
-	.text       start:0x8000E88C end:0x8000EC28
+	.text       start:0x8000E88C end:0x8000EAE8
 	.rodata     start:0x804AB5F0 end:0x804AB620
 	.data       start:0x8051D6B8 end:0x8051D6D8
 	.sdata      start:0x805E45A0 end:0x805E45A8
+
+Game/UnkCameraModeParams_8000EBB0.cpp:
+	.text       start:0x8000EAE8 end:0x8000EC28
 	.sdata2     start:0x805F27F8 end:0x805F2800
 
 Game/CameraRequest.cpp:
