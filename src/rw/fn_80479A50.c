@@ -1,6 +1,7 @@
 /* RenderWare file system manager: the registered file systems, finding them by name and by the
  * device name a path starts with, opening files on them, and the file functions RenderWare reads
- * and writes through. The original file name is unknown. */
+ * and writes through. A debug build of another GameCube game with this version of the library has
+ * the file functions, except for the line reader, in rtfsmgr.c. */
 #include "rw/rtfsyst.h"
 #include <dolphin/os.h>
 #include <string.h>
@@ -263,14 +264,16 @@ RwInt32 fn_8047A388(void *fptr) {
 
 RwUInt32 fn_8047A3E0(void *buffer, RwUInt32 size, RwUInt32 count, void *fptr) {
     RtFile *file = fptr;
+    RwUInt32 bytesRead = file->fileSystem->fileRead(file, buffer, size * count);
 
-    return file->fileSystem->fileRead(file, buffer, size * count) / size;
+    return bytesRead / size;
 }
 
 RwUInt32 fn_8047A428(const void *buffer, RwUInt32 size, RwUInt32 count, void *fptr) {
     RtFile *file = fptr;
+    RwUInt32 bytesWritten = file->fileSystem->fileWrite(file, buffer, size * count);
 
-    return file->fileSystem->fileWrite(file, buffer, size * count) / size;
+    return bytesWritten / size;
 }
 
 RwInt32 fn_8047A470(void *fptr, RwInt32 offset, RwInt32 origin) {
@@ -301,9 +304,9 @@ RwInt32 fn_8047A470(void *fptr, RwInt32 offset, RwInt32 origin) {
 /* Reads a line of at most maxLen - 1 characters, ending after its newline; carriage returns
  * before a newline are dropped, and the file is left just after the line */
 RwChar *fn_8047A518(RwChar *buffer, RwInt32 maxLen, void *fptr) {
-    RwInt32 i = 0;
     RtFile *file = fptr;
-    RwInt32 numRead = file->fileSystem->fileRead(file, buffer, maxLen - 1);
+    RwInt32 i = 0;
+    RwInt32 numRead = fn_8047A3E0(buffer, 1, maxLen - 1, file);
 
     if (numRead == 0) {
         return NULL;
