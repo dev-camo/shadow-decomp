@@ -3,8 +3,8 @@
 
 #include "Game/CSD/csdmScene.h"
 
-/* The classes only csdmNode.cpp uses. CNode itself is in csdm.h, because CMotionPattern needs it,
- * too. The names CNodeCallback and NodeObjects are inferred. */
+/* The classes that only csdmNode.cpp and csdmScene.cpp use. CNode itself is in csdm.h, because
+ * CMotionPattern needs it, too. The names CNodeCallback and NodeObjects are inferred. */
 namespace Chao {
 namespace CSD {
 

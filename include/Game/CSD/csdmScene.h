@@ -160,6 +160,9 @@ class CScene : public CResourceBase<Scene>,
     CScene() : m_objects(NULL) {
         fn_80367500();
     }
+    /* Not in the game (see csdmScene.cpp). */
+    CScene(Scene *scene, const RCPtr<unsigned char> &ref, const char *key, CProject *project,
+           const CFontCollection *fonts);
     virtual ~CScene();
     /* other must be a CScene (inferred from the derived playback and handle fields read). */
     virtual void Copy(const CResourceBase<Scene> &other);
@@ -222,6 +225,10 @@ class CScene : public CResourceBase<Scene>,
      * the standalone root pattern. */
     void fn_803663C0(const RCPtr<CNode> &node);
 
+    /* The node reference that fn_803663C0 assigns (inferred; not in the game, see
+     * csdmScene.cpp). */
+    RCPtr<CNode> GetField0x84() const;
+
     /* Set the root pattern's hidden flag, translation (in screen units) and scale (names
      * inferred). */
     void SetHidden(s32 hidden);
@@ -278,6 +285,9 @@ class CScene : public CResourceBase<Scene>,
     void SetStartRepeatType(MotionRepeatType type);
     void SetEndRepeatType(MotionRepeatType type);
     MotionRepeatType GetEndRepeatType() const;
+
+    /* Puts an observer into the scene's list (inferred; not in the game, see csdmScene.cpp). */
+    void AddObserver(CSceneObserver *observer);
 
     /* 0x1C */ CallbackList m_endCallbacks;
     /* 0x28 */ CallbackList m_startCallbacks;

@@ -35,6 +35,18 @@ template <class Observer, class Subject> class SubjectBase {
         m_observers.remove(observer);
     }
 
+    /* Ends the connections with all observers, on both sides.
+     * Matching workaround: an inferred member (name inferred), of which no copy is known.
+     * csdmScene.cpp's .data holds a pointer to CObserverBase<CScene>::RemoveSubject (USA (GUPE8P)
+     * 0x8055FD50) that nothing uses, and that function's copy (0x8036542C) stands before Notify's
+     * (0x80365478). GC/2.7 gives that order only when a member of this template takes the
+     * function's address; taken in a function of the scene file, the copy comes later. Revisit when
+     * a release with a copy turns up. */
+    void RemoveObservers() {
+        Notify(&Observer::RemoveSubject, GetSubject());
+        m_observers.clear();
+    }
+
     size_t GetObserverCount() {
         return m_observers.size();
     }

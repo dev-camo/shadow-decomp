@@ -160,6 +160,29 @@ CHECK_SIZEOF(Chao::CSD::CNode::CallbackList, 0xC);
 CHECK_SIZEOF(Chao::CSD::CNode::ChannelMap, 0x10);
 CHECK_SIZEOF(Chao::CSD::RCPtr<Chao::CSD::UnkNodePayload_80364C40>, 0x4);
 
+/* The palette of a scene's runtime entries, built from the scene's file data. As for
+ * CMotionPattern, the CBase base is inferred from the deleting destructor (USA (GUPE8P)
+ * 0x8036706C), which frees through FreeObject where its CResourceBase's uses the global operator
+ * delete.
+ * Declared before CMotionPattern: the original csdmScene.cpp has the copy of
+ * CResourceBase<MotionPalette>::Copy (0x80367ADC) behind that of
+ * CResourceBase<MotionPattern>::Copy (0x80367A9C), and GC/2.7 exchanges the two when the classes
+ * are declared the other way round. */
+class CMotionPalette : public CResourceBase<MotionPalette>, public CBase {
+  public:
+    CMotionPalette(const Scene *scene, const FontCollection *fonts);
+    virtual ~CMotionPalette() {}
+
+    /* Builds the entries again for another scene and fonts, reusing the palette's block (name
+     * inferred). */
+    void Rebuild(const CResourceBase<Scene> &scene, const CResourceBase<FontCollection> &fonts);
+
+    /* Constructs the entry of an element as a CMotionPattern in memory and returns it (name
+     * inferred). */
+    CMotionPattern *GetPattern(void *memory, const UnkNodeEntry_80366640 &element);
+};
+CHECK_SIZEOF(Chao::CSD::CMotionPalette, 0xC);
+
 /* Returns a vector with components x and y (name inferred). CMotionPattern::GetTranslation
  * and CMotionPattern::GetScale use it to assemble their results. */
 Vector2 MakeVector2(f32 x, f32 y);
@@ -256,25 +279,6 @@ inline void CNode::SetEntryTranslateX(f32 x) {
 inline void CNode::SetEntryTranslateY(f32 y) {
     m_pattern->SetTranslateY(y);
 }
-
-/* The palette of a scene's runtime entries, built from the scene's file data. As for
- * CMotionPattern, the CBase base is inferred from the deleting destructor (0x8036706C in the
- * USA release), which frees through FreeObject where its CResourceBase's uses the global operator
- * delete. */
-class CMotionPalette : public CResourceBase<MotionPalette>, public CBase {
-  public:
-    CMotionPalette(const Scene *scene, const FontCollection *fonts);
-    virtual ~CMotionPalette() {}
-
-    /* Builds the entries again for another scene and fonts, reusing the palette's block (name
-     * inferred). */
-    void Rebuild(const CResourceBase<Scene> &scene, const CResourceBase<FontCollection> &fonts);
-
-    /* Constructs the entry of an element as a CMotionPattern in memory and returns it (name
-     * inferred). */
-    CMotionPattern *GetPattern(void *memory, const UnkNodeEntry_80366640 &element);
-};
-CHECK_SIZEOF(Chao::CSD::CMotionPalette, 0xC);
 
 } // namespace CSD
 } // namespace Chao
