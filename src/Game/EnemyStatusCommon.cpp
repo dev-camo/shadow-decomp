@@ -55,7 +55,8 @@ void EnemyCharaColliModule::fn_801A9C70() {
         void *data = fn_8019A890(m_enemy->GetResourceKey(), index);
         if (data != 0) {
             collision = WorldSingleton::Instance()->fn_800C7F7C(
-                fn_8017D014(m_enemy), data, m_enemy->m_display->fn_8017CC74()->m_control, arg5, 0);
+                fn_8017D014(m_enemy), data, m_enemy->m_display->fn_8017CC74()->GetControl(), arg5,
+                0);
         }
     }
 
@@ -67,7 +68,7 @@ void EnemyCharaColliModule::fn_801A9C70() {
 
         if (m_enemy->m_display->fn_8017CC74() != 0) {
             collision = WorldSingleton::Instance()->fn_800C7F7C(
-                fn_8017D014(m_enemy), ranges, m_enemy->m_display->fn_8017CC74()->m_control, arg5,
+                fn_8017D014(m_enemy), ranges, m_enemy->m_display->fn_8017CC74()->GetControl(), arg5,
                 0);
         } else {
             collision = WorldSingleton::Instance()->fn_800C7DEC(
@@ -384,12 +385,12 @@ bool EnemyStatusCommon::fn_801A8494() {
 }
 
 void EnemyStatusCommon::fn_801A8440(float) {
-    m_motionSequence.fn_800C9554(m_enemy->m_display->fn_8017CC74()->m_control);
+    m_motionSequence.fn_800C9554(m_enemy->m_display->fn_8017CC74()->GetControl());
 }
 
 void EnemyStatusCommon::fn_801A83D8(float dt) {
     Unk801A4430 *model = m_enemy->m_display->fn_8017CC74();
-    m_motionSequence.fn_800C9178(model->m_control, model->m_firstMotionId, dt);
+    m_motionSequence.fn_800C9178(model->GetControl(), model->m_firstMotionId, dt);
 }
 
 bool EnemyStatusCommon::fn_801A8388(float damage) {
