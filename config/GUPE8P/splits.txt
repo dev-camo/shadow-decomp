@@ -7412,6 +7412,9 @@ PowerPC_EABI_Support/MetroTRK/MWTrace.c:
 PowerPC_EABI_Support/MetroTRK/MWCriticalSection_gc.cpp:
 	.text       start:0x803A0058 end:0x803A00B0
 
+PowerPC_EABI_Support/Runtime/Src/__mem.c:
+	.init       start:0x8000540C end:0x80005544
+
 PowerPC_EABI_Support/Runtime/Src/__va_arg.c:
 	.text       start:0x803A00B0 end:0x803A0178
 
