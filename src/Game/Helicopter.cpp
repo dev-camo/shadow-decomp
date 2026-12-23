@@ -484,7 +484,7 @@ void Helicopter::OnAttack(AttackCallbackParam &param) {
     if (attack.get() != 0 && (attack->field_0x40 & 2) == 0) {
         param.field_0x54 = 1;
         if (!m_states.Test(STATE_DESTROYED)) {
-            m_health -= param.field_0x50;
+            m_health -= param.m_damage;
             if (m_health < 0.0f || fn_8000A950(m_health)) {
                 param.field_0x54 = 3;
 

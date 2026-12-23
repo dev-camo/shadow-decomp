@@ -102,13 +102,13 @@ class SetEscapePlane : public PathObject {
      * below 200, 400 or 600, and nothing from 600 up. */
     virtual void UnkSlot8();
 
-    /* The attack object's callback (name inferred). It first sets the result (param's word at
-     * 0x54) to 5. When m_hitTimer is above 0, or the attack object no longer exists, or none of
-     * the bits 0x3D0 of its word at 0x40 is set, nothing else happens. Otherwise it subtracts the
-     * parameter's float at 0x50 from m_health, sets m_hitTimer to 0.5 and keeps the word at 0x20
-     * of the parameter's object at 0x14 in field_0x3C (0 when that pointer is null); while
-     * m_health stays above 0 the result becomes 1 and it plays the sound 0x7830 at the character
-     * info's position, otherwise the result becomes 3. */
+    /* The attack object's callback (name inferred). It first sets the result (param's word at 0x54)
+     * to 5. When m_hitTimer is above 0, or the attack object no longer exists, or none of the bits
+     * 0x3D0 of its word at 0x40 is set, nothing else happens. Otherwise it subtracts the
+     * parameter's m_damage from m_health, sets m_hitTimer to 0.5 and keeps the word at 0x20 of the
+     * parameter's object at 0x14 in field_0x3C (0 when that pointer is null); while m_health stays
+     * above 0 the result becomes 1 and it plays the sound 0x7830 at the character info's position,
+     * otherwise the result becomes 3. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Stage 0 releases field_0x1C, the frames and the targets, calls the first model's
      * fn_80162804 and CreateModel(1, 0) (the pointer is not tested), finds the frames again,

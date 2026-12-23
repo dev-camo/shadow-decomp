@@ -355,7 +355,7 @@ void SetBKTank::UnkSlot8() {}
 void SetBKTank::fn_8031F908(AttackCallbackParam &param) {
     param.field_0x34 = Vector3(0.0f, 1.0f, 0.0f);
     param.field_0x4C = 1.0f;
-    param.field_0x50 = 1.0f;
+    param.m_damage = 1.0f;
 }
 
 void SetBKTank::fn_8031F904(AttackCallbackParam &param) {}
@@ -381,7 +381,7 @@ void SetBKTank::OnAttack(AttackCallbackParam &param) {
 
         float previousHealth = m_health;
 
-        m_health -= param.field_0x50;
+        m_health -= param.m_damage;
         m_hitTimer = 0.05f;
         field_0x28 = 2.0f;
 

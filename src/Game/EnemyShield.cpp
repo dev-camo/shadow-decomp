@@ -105,18 +105,18 @@ void UnkEnemyShieldState_801A7478::fn_801A7CD8(float dt) {
     m_model.fn_801A38E8();
 }
 
-/* Absorbs damage from param->field_0x50 into m_hp and detaches when m_hp <= 0 (requires non-null
+/* Absorbs damage from param->m_damage into m_hp and detaches when m_hp <= 0 (requires non-null
  * param). */
 void UnkEnemyShieldState_801A7478::fn_801A7C4C(
     SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
     float prevHp = m_hp;
-    if ((m_hp -= param->field_0x50) <= 0.0f) {
+    if ((m_hp -= param->m_damage) <= 0.0f) {
         m_hp = 0.0f;
         fn_801A7C04();
     }
-    param->field_0x50 -= prevHp - m_hp;
-    if (param->field_0x50 < 0.0f) {
-        param->field_0x50 = 0.0f;
+    param->m_damage -= prevHp - m_hp;
+    if (param->m_damage < 0.0f) {
+        param->m_damage = 0.0f;
     }
 }
 

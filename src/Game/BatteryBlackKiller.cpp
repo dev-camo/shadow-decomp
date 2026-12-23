@@ -226,14 +226,14 @@ void BatteryBlackKiller::OnAttack(AttackCallbackParam &param) {
                 return;
             }
 
-            fn_801B6510(-param.field_0x50);
+            fn_801B6510(-param.m_damage);
 
             if (fn_801B64F8() <= 0.0f) {
                 if (boost::shared_ptr<CharInfo> owner = attack->m_owner.lock()) {
                     fn_8020642C(owner, 0x13);
                 }
                 param.field_0x54 = 3;
-            } else if (param.field_0x50 > 0.0f) {
+            } else if (param.m_damage > 0.0f) {
                 if (m_camera.get() != 0) {
                     UnkManager_80009548::Instance()->StartShake(
                         0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_MEDIUM, 0);

@@ -160,14 +160,14 @@ void SetDefenseWall::OnAttack(AttackCallbackParam &param) {
     }
 
     if (boost::shared_ptr<CharaColliAttack> attack = param.field_0x0.lock()) {
-        m_health -= param.field_0x50;
+        m_health -= param.m_damage;
         if (m_health <= 0.0f) {
             if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
                 fn_8020642C(attacker, 0);
             }
             param.field_0x54 = 3;
             m_state = 4;
-        } else if (param.field_0x50 > 0.9f) {
+        } else if (param.m_damage > 0.9f) {
             m_model->fn_8016268C(0.6f);
             m_recoveryTime = 0.2f;
             param.field_0x54 = 1;

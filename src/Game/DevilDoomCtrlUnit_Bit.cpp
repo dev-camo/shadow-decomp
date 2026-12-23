@@ -660,7 +660,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
 
 void DevilDoomCtrlUnit_Bit::fn_8023357C(AttackCallbackParam &param) {
     param.field_0x54 = 1;
-    m_health -= param.field_0x50;
+    m_health -= param.m_damage;
     if (m_health <= 0.0f) {
         fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 0,
                     m_devilDoomParam->m_params.field_0x88);
@@ -1007,5 +1007,5 @@ void DevilDoomCtrlUnit_BitLaser::fn_80233574(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak(param.field_0x0);
     boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
     param.field_0x34 = param.field_0x18 - m_devilDoomParam->m_charInfo->m_position;
-    param.field_0x50 = attackWeak.lock()->field_0x34;
+    param.m_damage = attackWeak.lock()->field_0x34;
 }

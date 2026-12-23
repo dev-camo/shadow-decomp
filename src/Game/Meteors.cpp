@@ -293,7 +293,7 @@ void Meteors::OnCollision(ColliDetectArgs &args) {
 void Meteors::fn_8021E4D8(AttackCallbackParam &param) {
     param.field_0x34 = m_params.m_direction;
     param.field_0x4C = m_params.m_moveSpeed;
-    param.field_0x50 = 3.0f;
+    param.m_damage = 3.0f;
 }
 
 void Meteors::fn_8021E4A4(AttackCallbackParam &param) {
@@ -305,7 +305,7 @@ void Meteors::fn_8021E4A4(AttackCallbackParam &param) {
 void Meteors::OnAttack(AttackCallbackParam &param) {
     param.field_0x54 = 1;
     if (m_state != 2) {
-        m_health -= param.field_0x50;
+        m_health -= param.m_damage;
         if (m_health < 0.0f || fn_8000A950(m_health)) {
             param.field_0x54 = 3;
 

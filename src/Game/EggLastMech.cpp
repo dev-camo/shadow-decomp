@@ -418,7 +418,7 @@ void EggLastMech::fn_802FB8DC(AttackCallbackParam &param) {
     }
 }
 
-/* Subtracts param.field_0x50 from the health and sets it to 0 when the result is below 0, passes
+/* Subtracts param.m_damage from the health and sets it to 0 when the result is below 0, passes
  * 100 times the health taken (converted to an int) to fn_8016F0CC with index 0 when
  * UnkManager_80079808::Instance returns a manager, and halves field_0x18. When bit 1 of field_0x110
  * is clear and the health is below 75, creates object 12 at the position (fn_8034DE08) and changes
@@ -427,7 +427,7 @@ void EggLastMech::fn_802FB8DC(AttackCallbackParam &param) {
 void EggLastMech::fn_802FB7BC(AttackCallbackParam &param) {
     float health = m_health;
     /* Compared in the assignment, as in Update. */
-    if ((m_health -= param.field_0x50) < 0.0f) {
+    if ((m_health -= param.m_damage) < 0.0f) {
         m_health = 0.0f;
     }
     UnkManager_80079808 *manager = UnkManager_80079808::Instance();

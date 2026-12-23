@@ -298,11 +298,11 @@ void BkChibiChaos::fn_802B1418(SonicteamUSA::System::CharaColli::AttackCallbackP
     param.field_0x34 = param.field_0x18 - attacker->m_position;
 }
 
-/* A hit with damage (field_0x50 above zero) counts the chibi as taken (the owner's field_0x2D0),
+/* A hit with damage (m_damage above zero) counts the chibi as taken (the owner's field_0x2D0),
  * damages the owner through fn_802AFD80 and sets the chibi's state to 4; field_0x54 gets 1 for
  * such a hit, 8 otherwise. */
 void BkChibiChaos::fn_802B1320(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    if (param.field_0x50 > 0.0f) {
+    if (param.m_damage > 0.0f) {
         param.field_0x54 = 1;
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
             param.field_0x0.lock();

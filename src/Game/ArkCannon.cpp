@@ -335,7 +335,7 @@ void ArkCannon::OnAttack(AttackCallbackParam &param) {
     param.field_0x54 = 1;
 
     if (m_state != 4) {
-        m_health -= param.field_0x50;
+        m_health -= param.m_damage;
         m_attackFlags.Set(0);
 
         if (m_health < 0.0f || fn_8000A950(m_health)) {

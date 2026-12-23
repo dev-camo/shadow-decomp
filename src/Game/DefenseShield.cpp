@@ -188,7 +188,7 @@ void DefenseShield::OnAttack(AttackCallbackParam &param) {
     param.field_0x54 = 1;
 
     if (m_state != 3) {
-        m_setState->m_health -= param.field_0x50;
+        m_setState->m_health -= param.m_damage;
 
         if (m_setState->m_health < 0.0f || fn_8000A950(m_setState->m_health)) {
             param.field_0x54 = 3;
@@ -205,7 +205,7 @@ void DefenseShield::OnAttack(AttackCallbackParam &param) {
                 m_flags.Set(0);
             }
 
-            if (param.field_0x50 >= 1.0f) {
+            if (param.m_damage >= 1.0f) {
                 AudioManager::Instance()->Play(0x7733, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }

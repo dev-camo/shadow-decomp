@@ -59,12 +59,11 @@ class SetRailSwitch : public Gadget {
     void UpdateModelMatrix();
     /* The callback of the model's attack object (name inferred). It stores 5 in param's word at
      * 0x54, and returns while the hit delay is above 0, when the attack object of param's first
-     * weak pointer no longer exists, or when that object has none of the bits 0x3D1 set in its
-     * word at 0x40. When param's value at 0x50 is below 0.9, it stores 5 in param's word at 0x54
-     * again (the original repeats the store) and sets the hit delay to 1. Otherwise (the value is
-     * not below 0.9, which includes NaN) it toggles the switch (see the class), stores 1 in
-     * param's word at 0x54, sets m_soundTime to 0.2 and bit 0 of m_flags, and sets the hit delay
-     * to 1. */
+     * weak pointer no longer exists, or when that object has none of the bits 0x3D1 set in its word
+     * at 0x40. When param's m_damage is below 0.9, it stores 5 in param's word at 0x54 again (the
+     * original repeats the store) and sets the hit delay to 1. Otherwise (the damage is not below
+     * 0.9, which includes NaN) it toggles the switch (see the class), stores 1 in param's word at
+     * 0x54, sets m_soundTime to 0.2 and bit 0 of m_flags, and sets the hit delay to 1. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;

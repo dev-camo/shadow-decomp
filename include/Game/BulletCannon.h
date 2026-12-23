@@ -55,7 +55,7 @@ class Cannon : public BulletBase {
                                              float speed, float maxTime);
     /* Attack callbacks installed on m_attack (names inferred, numbered by slot). Callback 0 writes
      * normalised velocity to param.field_0x34, speed to param.field_0x4C, and when
-     * param.field_0x50 == 0.0f sets result->field_0x34 = 1 and param.field_0x30 = 1; callback 1
+     * param.m_damage == 0.0f sets result->field_0x34 = 1 and param.field_0x30 = 1; callback 1
      * records the hit target, copies param.field_0x54 to result->field_0x38, and sets
      * result->field_0x34 for attack kinds 1, 3 and 5. */
     void OnAttackCallback0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

@@ -637,7 +637,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     /* 0x104 */ bool field_0x104;
     /* Cleared on every update. */
     /* 0x105 */ bool field_0x105;
-    /* Starts at 150; fn_802FB7BC subtracts the attack's field_0x50 and sets it to 0 when the
+    /* Starts at 150; fn_802FB7BC subtracts the attack's damage and sets it to 0 when the
      * result is below 0; Update sets it to 0 when fn_802DFA00 returns true (name inferred). */
     /* 0x108 */ float m_health;
     /* 0x10C */ int field_0x10C;

@@ -208,7 +208,7 @@ void BreakWall::OnAttack(AttackCallbackParam &param) {
             attacker = attack->m_owner;
         }
 
-        m_health -= param.field_0x50;
+        m_health -= param.m_damage;
         if (m_health <= 0.0f) {
             m_state = 3;
             param.field_0x54 = 3;

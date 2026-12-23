@@ -67,7 +67,7 @@ class StoneStatue : public Gadget {
     /* Turns the statue about its y axis towards the nearest character by at most 40 degrees a
      * second, and not at all when it is less than 5 degrees off (name inferred). */
     void TurnToCharacter(float dt);
-    /* The attack object's callback (behaviour inferred): an attack takes its strength off the
+    /* The attack object's callback (behaviour inferred): an attack takes its damage off the
      * remembered health, and a statue whose health is used up breaks. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Plays the break sound and effect, calls fn_8011E938 when the statue is active and finishes

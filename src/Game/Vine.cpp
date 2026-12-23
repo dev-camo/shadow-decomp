@@ -263,7 +263,7 @@ void Vine::OnAttack(AttackCallbackParam &param) {
             }
         }
 
-        m_health -= param.field_0x50;
+        m_health -= param.m_damage;
         if (m_health <= 0.0f) {
             SetState(STATE_DIE);
         } else {

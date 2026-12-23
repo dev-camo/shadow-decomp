@@ -151,7 +151,7 @@ void RollCircleObj::fn_800D61C4(AttackCallbackParam &param) {
     param.field_0x34 /= lbl_8057D6A0.field_0xC.field_0xC;
     param.field_0x4C = param.field_0x34.Length();
     param.field_0x34.Normalize();
-    param.field_0x50 = 1.0f;
+    param.m_damage = 1.0f;
 }
 
 void RollCircleObj::fn_800D6170(AttackCallbackParam &param) {
@@ -165,7 +165,7 @@ void RollCircleObj::fn_800D6170(AttackCallbackParam &param) {
 void RollCircleObj::OnAttack(AttackCallbackParam &param) {
     float *healths = dynamic_cast<RollCircleSetState *>(m_owner->m_adapterState)->m_healths;
 
-    healths[m_index] -= param.field_0x50;
+    healths[m_index] -= param.m_damage;
 
     if (healths[m_index] < 0.0001f) {
         if (!m_holder->IsQueued(m_index)) {

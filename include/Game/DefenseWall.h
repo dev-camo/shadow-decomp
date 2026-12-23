@@ -27,7 +27,7 @@ CHECK_SIZEOF(SetDefenseWallParams, 0x10);
 /* DefenseWall::SetDefenseWall (class name from RTTI; the gadget's descriptor is "DEFENSE WALL"): a
  * CONCRETEDOOR.BIN model on a character info that starts s_startOffset above the gadget's position.
  * When its box probe reports a collision, the wall moves down to the position by "speed" times dt
- * at each update. From the first update on, attacks subtract their value from a health of 4, and
+ * at each update. From the first update on, attacks subtract their damage from a health of 4, and
  * after one above 0.9 the wall ignores attacks until m_recoveryTime has counted 0.2 down by dt;
  * when the health runs out, the wall shows its crash effect and finishes (behaviour inferred).
  * Member names and the names of the non-virtual methods are inferred from the code. */

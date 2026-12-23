@@ -27,7 +27,7 @@ CHECK_SIZEOF(DefenseShieldSetState, 0x8);
 
 /* DefenseShield (class name from RTTI; the gadget's descriptor is "DEFENSE_SHIELD"): the gadget of
  * a shield (model file DEFENSESHIELD.BIN) whose health is kept in a DefenseShieldSetState that the
- * owner keeps. Attacks take their value off the health in states 1 and 2. A health below 0 or
+ * owner keeps. Attacks take their damage off the health in states 1 and 2. A health below 0 or
  * within 0.0001 of 0, or an entry of 1 for its com id in UnkManager_800CB69C, requests state 3. An
  * attack that leaves the health above that requests state 2 only when the shield is in state 1, no
  * request for state 3 is pending and the health is below 5 or within 0.0001 of it. UpdateBody
@@ -52,11 +52,11 @@ class DefenseShield : public Gadget {
      * fn_80161880; then sets up state and stores it in m_state (name inferred). */
     void ChangeState(int previousState, int state);
     /* The attack object's callback (behaviour inferred): sets the result at 0x54 to 1 and, in
-     * states 1 and 2, takes the attack's value at 0x50 off the kept health. When the health is
+     * states 1 and 2, takes the attack's damage off the kept health. When the health is
      * below 0 or within 0.0001 of 0, the result becomes 3, the attacker's character info (if any)
      * goes to fn_8020642C with 0x48 and the callback requests state 3. Otherwise, in state 1 with
      * no request for state 3 pending, a health below 5 or within 0.0001 of it requests state 2,
-     * and a value of 1 or more plays the sound 0x7733. UpdateBody carries out the requests when
+     * and a damage of 1 or more plays the sound 0x7733. UpdateBody carries out the requests when
      * it runs; a request for state 3 overrides one for state 2. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

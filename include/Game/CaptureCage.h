@@ -45,7 +45,7 @@ namespace CaptureCage {
  * attach the character info to part 0 and the attack object locks) first sets the parameter's
  * word at 0x54 to 5, and leaves it so unless the state is STATE_INTACT and the parameter's attack
  * object still locks. For an attack object whose word at 0x40 has bit 0 or bit 1 set it stores 5
- * again; otherwise it subtracts the parameter's float at 0x50 from m_health and, when m_health <= 0
+ * again; otherwise it subtracts the parameter's m_damage from m_health and, when m_health <= 0
  * (false for NaN), stores 3, enters STATE_BREAKING and, if the attack object's owner (its character
  * info) locks, passes it to fn_8020642C with 0x1F; otherwise it stores 1.
  *

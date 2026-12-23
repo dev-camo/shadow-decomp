@@ -92,7 +92,7 @@ class CandleStick : public Gadget {
      * info and the attack callback to the model and registers the com id with the switch counter
      * (name inferred). */
     void ApplyState();
-    /* The attack object's callback (behaviour inferred). A hit removes the attack's strength from
+    /* The attack object's callback (behaviour inferred). A hit removes the attack's damage from
      * the health; when it is used up the candle stick breaks. An attack whose flag word has bit
      * 0x400 lights it. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -296,7 +296,7 @@ void CandleStick::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam
     }
 
     if (!m_data->m_flags.Test(0)) {
-        m_data->m_health -= param.field_0x50;
+        m_data->m_health -= param.m_damage;
 
         if (fn_8000B044(m_data->m_health) || m_data->m_health < 0.0f) {
             param.field_0x54 = 3;

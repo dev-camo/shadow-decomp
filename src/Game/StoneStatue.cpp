@@ -234,7 +234,7 @@ void StoneStatue::TurnToCharacter(float dt) {
 void StoneStatue::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     StoneStatueSetState *state = dynamic_cast<StoneStatueSetState *>(m_owner->m_adapterState);
 
-    state->m_health -= param.field_0x50;
+    state->m_health -= param.m_damage;
 
     if (state->m_health < 0.0001f) {
         if (fn_8004EAC0(this)) {

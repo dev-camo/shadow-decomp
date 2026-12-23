@@ -19,7 +19,7 @@ namespace SuperComputer {
 
 /* SuperComputer::SetSuperComputer (class name from RTTI): a gadget, in the namespace
  * SuperComputer, that shows the SUPERCOMPUTER.BIN model with a second object (fn_802B4254) and a
- * Target above it. An attack subtracts its value from a health of 50. Below 37.5, 25 and 12.5
+ * Target above it. An attack subtracts its damage from a health of 50. Below 37.5, 25 and 12.5
  * the gadget enters damage stages 0 to 2; at 0 or below it enters stage 3, which passes
  * fn_8015D93C a parameter block built from the crash information's table entry and selects the
  * model entry that the crash information names. On the next update it calls AddCount(1, 0) on
@@ -42,11 +42,10 @@ class SetSuperComputer : public Gadget {
     /* Places the model at the character info, turned about the y axis by the character info's
      * rotation, and the second object and the Target above it (name inferred). */
     void UpdateModelMatrix();
-    /* The model attack object's callback (name inferred). In states 1 to 4 and while
-     * m_recoveryTime is not positive, an attack whose attack object has one of the bits 0x3D0
-     * set in its word at 0x40 subtracts the attack's value (the word at 0x50 of the parameter)
-     * from the health; the callback then reports 1, or 3 once the health is used up, and 5
-     * otherwise. */
+    /* The model attack object's callback (name inferred). In states 1 to 4 and while m_recoveryTime
+     * is not positive, an attack whose attack object has one of the bits 0x3D0 set in its word at
+     * 0x40 subtracts the attack's damage from the health; the callback then reports 1, or 3 once
+     * the health is used up, and 5 otherwise. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* True in states 1 to 4, the states in which attacks can damage the gadget (name inferred). */
     bool IsDamageable() const;

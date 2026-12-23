@@ -86,7 +86,7 @@ CHECK_SIZEOF(FallingStone, 0x2C);
 
 /* FallingStoneSoft (class name from RTTI, derived from FallingStone): a stone (model entry
  * "StoneSoft") that the pole breaks once its fall motion passes frame 70; an attack on it whose
- * strength has a magnitude of at least 0.0001 starts the fall of a standing pole (behaviour
+ * damage has a magnitude of at least 0.0001 starts the fall of a standing pole (behaviour
  * inferred). */
 class FallingStoneSoft : public FallingStone {
   public:
@@ -103,7 +103,7 @@ CHECK_SIZEOF(FallingStoneSoft, 0x2C);
 
 /* FallingStoneHard (class name from RTTI, derived from FallingStone): a stone (model entry
  * "StoneHard") with an object and an attack object, turned on when the pole starts to fall; attacks
- * take their strength off its health, and it breaks when the health is used up (behaviour
+ * take their damage off its health, and it breaks when the health is used up (behaviour
  * inferred). */
 class FallingStoneHard : public FallingStone {
   public:
@@ -119,7 +119,7 @@ class FallingStoneHard : public FallingStone {
     /* Moves the object and the rolling sound to the character info's position (name inferred). */
     virtual void UpdateAttachments();
 
-    /* The attack object's callbacks (behaviour inferred). OnAttack takes the attack's strength
+    /* The attack object's callbacks (behaviour inferred). OnAttack takes the attack's damage
      * off the health, as StoneStatue::OnAttack does; OnHit breaks the stone when bit 0 of the
      * result is set; SetPushDirection stores the stone's rolling direction, the length of the
      * roll velocity (scaled by 1.0 first: the distance rolled in one second) and 1 in the
@@ -138,7 +138,7 @@ CHECK_SIZEOF(FallingStoneHard, 0x54);
  * STONEPOLE.BIN, motion of the holder's type) with its five stones (behaviour inferred). It falls
  * when the character nearest to it in three dimensions is within its range (only that character
  * is tested, so a farther character inside the range does not trigger it), or when an attack whose
- * strength has a magnitude of at least 0.0001 hits it; StonePoleFlat, StonePoleSlope and
+ * damage has a magnitude of at least 0.0001 hits it; StonePoleFlat, StonePoleSlope and
  * StonePoleAir (class names from RTTI) give the stones' motion nodes and their roll velocity
  * (their tables s_stoneNodes and s_rollVelocity have inferred names). The slots named UnkSlot are
  * empty in every class here. Method names marked "(name inferred)" are not original. */
@@ -169,7 +169,7 @@ class StonePole {
      * parameter) above or below it; other characters are not tested (name inferred). */
     int IsCharacterInRange();
     /* The attack object's callback (behaviour inferred): an attack starts the fall of a standing
-     * pole unless fn_8000B044 finds its strength zero (magnitudes below 0.0001 count as zero). */
+     * pole unless fn_8000B044 finds its damage zero (magnitudes below 0.0001 count as zero). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Starts the fall: the stones' OnFallStart, the sound, the motion and the target (name
      * inferred). */

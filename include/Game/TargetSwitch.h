@@ -30,11 +30,11 @@ CHECK_SIZEOF(TargetSwitchParams, 0x18);
  * offset (X, Y, Z) along a cosine curve and back, a nominal "sec" seconds per movement, waiting
  * "pause" seconds after each leg's threshold is crossed, at the position that update computed,
  * which is not clamped to the endpoint (see UpdateBody); unless "sec" > 0 it stays at the owner's
- * position. Each attack it accepts (see OnAttack) takes the attack's float at 0x50 (the damage,
- * inferred) from the hit points and recolours the model; once they are <= 0, the next update sets
- * the state of the owner's com id to 1 in UnkManager_800CB69C when m_owner is set and finishes the
- * gadget (see UpdateBody; behaviour inferred). Method, member and constant names and the
- * parameters' pointer and reference spellings are inferred. */
+ * position. Each attack it accepts (see OnAttack) takes the attack's damage from the hit points and
+ * recolours the model; once they are <= 0, the next update sets the state of the owner's com id to
+ * 1 in UnkManager_800CB69C when m_owner is set and finishes the gadget (see UpdateBody; behaviour
+ * inferred). Method, member and constant names and the parameters' pointer and reference spellings
+ * are inferred. */
 class TargetSwitch : public Gadget {
   public:
     /* m_state values (names inferred from what each state does). */
@@ -80,7 +80,7 @@ class TargetSwitch : public Gadget {
     void UpdatePosition(float angle);
     /* The attack object's callback at 0x1C. In state 4, or when the attack object of the attack
      * still exists (its weak pointer locks) and has bit 0x2 set in its word at 0x40, it reports 5
-     * and does nothing else. Otherwise it takes the attack's float at 0x50 from the hit points.
+     * and does nothing else. Otherwise it takes the attack's damage from the hit points.
      * When they are then <= 0, it reports 3, enters state 4 (which the next update handles) and
      * tries to play sound 0x100F; otherwise (a NaN included) it reports 1 and tries to play sound
      * 0x100E. Then it calls the model's fn_80160B18(0) when the model pointer is non-null and

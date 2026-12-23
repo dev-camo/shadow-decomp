@@ -381,16 +381,16 @@ void Body::fn_802D6440(AttackCallbackParam &param) {}
 
 void Body::fn_802D643C(AttackCallbackParam &param) {}
 
-/* Broadcasts the hit's damage (field_0x50) to the parts as an ActionDamage through fn_802D9E4C
- * when the diablon's field_0x68 is set, marks the hit (field_0x54 = 1), starts the hit effect at
- * the hit's position, calls fn_8020642C with 0x70 for the owner of the attacking object when both
- * still exist, and plays the hit sound. The damage is converted to s32, so it must be in s32's
- * range; m_diablon must be live, with field_0x60 pointing at at least two live floats (the second
- * goes to the hit effect), and a locked attack that has not expired is trusted to be non-null
+/* Broadcasts the hit's damage to the parts as an ActionDamage through fn_802D9E4C when the
+ * diablon's field_0x68 is set, marks the hit (field_0x54 = 1), starts the hit effect at the hit's
+ * position, calls fn_8020642C with 0x70 for the owner of the attacking object when both still
+ * exist, and plays the hit sound. The damage is converted to s32, so it must be in s32's range;
+ * m_diablon must be live, with field_0x60 pointing at at least two live floats (the second goes to
+ * the hit effect), and a locked attack that has not expired is trusted to be non-null
  * (unchecked). */
 void Body::OnDamage(AttackCallbackParam &param) {
     if (m_diablon->field_0x68 != 0) {
-        fn_802D9E4C(m_diablon->field_0x68, ActionDamage(static_cast<s32>(param.field_0x50)));
+        fn_802D9E4C(m_diablon->field_0x68, ActionDamage(static_cast<s32>(param.m_damage)));
     }
     param.field_0x54 = 1;
     fn_801D2AFC(0, param.field_0x18, &param.field_0x24, 0x225, m_diablon->GetField0x60() + 1);

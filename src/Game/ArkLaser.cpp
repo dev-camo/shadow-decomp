@@ -272,7 +272,7 @@ void ArkLaser::fn_8026DBB8(AttackCallbackParam &param) {
     param.field_0x34 = param.field_0x18 - nearest;
     param.field_0x34.Normalize();
     param.field_0x4C = s_callbackSpeed;
-    param.field_0x50 = 1.0f;
+    param.m_damage = 1.0f;
 }
 
 void ArkLaser::fn_8026DBB4(AttackCallbackParam &param) {}

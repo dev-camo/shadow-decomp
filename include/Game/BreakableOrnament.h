@@ -28,15 +28,14 @@ namespace ArtWork {
  * that parameter, the constructor passes the gadget to fn_8015A7EC and fn_8015A794, sets Task flag
  * 0x01 and returns before it selects a model entry or installs the callback. The constructor
  * installs the attack callback only when attaching the character info (fn_80161AB8 or fn_80161F08)
- * returns true and the attack object still exists. While it is
- * intact (state 1), an attack whose attack object has expired or has bit 1 of its word at 0x40 set
- * is rejected; any other attack subtracts its value (the float at 0x50 of the parameter) from the
- * health. When the health is then <= 0 (a NaN health is not), the attack switches to state 2 and
- * passes the attack object's owner (its character info) to fn_8020642C with 0x23 when that owner
- * still exists. The next UpdateBody then attempts the crash effect (StartCrashEffect), drops the
- * part target, stops the sound and attempts to switch to the broken model entry (ShowBrokenModel),
- * or finishes (fn_8015A794, Task flag 0x01) when there is no crash information or it names no
- * broken entry (behaviour inferred).
+ * returns true and the attack object still exists. While it is intact (state 1), an attack whose
+ * attack object has expired or has bit 1 of its word at 0x40 set is rejected; any other attack
+ * subtracts its damage from the health. When the health is then <= 0 (a NaN health is not), the
+ * attack switches to state 2 and passes the attack object's owner (its character info) to
+ * fn_8020642C with 0x23 when that owner still exists. The next UpdateBody then attempts the crash
+ * effect (StartCrashEffect), drops the part target, stops the sound and attempts to switch to the
+ * broken model entry (ShowBrokenModel), or finishes (fn_8015A794, Task flag 0x01) when there is no
+ * crash information or it names no broken entry (behaviour inferred).
  * Method and member names and the parameters' pointer and reference spellings are inferred. */
 class BreakableOrnament : public Gadget {
   public:
@@ -60,9 +59,9 @@ class BreakableOrnament : public Gadget {
      * character info's rotation about the y, x and z axes in that order (name inferred). */
     void UpdateModelMatrix();
     /* The model attack object's callback (name inferred; behaviour in the class comment). It
-     * reports 3 when the health is <= 0 after the subtraction; otherwise 1 when the attack's value
+     * reports 3 when the health is <= 0 after the subtraction; otherwise 1 when the attack's damage
      * is > 0.9 (the model's fn_8016268C then gets 0.25 when the model pointer is non-null), and 5
-     * when it is not (also for a NaN value). A NaN health takes the value test. Outside state 1,
+     * when it is not (also for a NaN damage). A NaN health takes the damage test. Outside state 1,
      * and for a rejected attack, it reports 5 and leaves the health unchanged. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Returns at once when fn_802039E8 is true and fn_802039C8 false for the record at 0xA8 of

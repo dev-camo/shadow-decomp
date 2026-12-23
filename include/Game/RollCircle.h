@@ -31,7 +31,7 @@ CHECK_SIZEOF(RollCircleParams, 0x1C);
 /* RollCircleObj (named after the boost::checked_deleter<RollCircleObj> RTTI string and the
  * RollCircleObj bound callbacks): one of the objects that a RollCircle moves around its circle. It
  * shows a model of the ROLLCIRCLE.BIN file, carries an attack object and loses the attack's
- * strength from its health in the owner's RollCircleSetState; below 0.0001 its holder breaks it
+ * damage from its health in the owner's RollCircleSetState; below 0.0001 its holder breaks it
  * (behaviour inferred). Method and member names are inferred unless they are placeholders. */
 class RollCircleObj {
   public:
@@ -49,17 +49,17 @@ class RollCircleObj {
     void Update(float dt);
     /* Shows the break effect of the model's file and plays the sound 0x7330 (name inferred). */
     void Break();
-    /* The attack object's callback (behaviour inferred): the attack's strength at 0x50 comes off
+    /* The attack object's callback (behaviour inferred): the attack's damage comes off
      * the object's health. Once the health is below 0.0001, an object not yet queued passes the
      * attacker's character info (if any) to fn_8020642C with 0x3F and is queued for breaking, and
      * the attack is answered with 3; otherwise it is answered with 1. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The two callbacks the object gives its attack object with fn_80054DD0. The first passes the
      * character info's vector at 0x18, divided by the float at 0x18 of lbl_8057D6A0, to the
-     * attacked object as a direction at 0x34 and a length at 0x4C, with 1 at 0x50. The direction is
-     * normalised with Vector3::Normalize, which gives the zero vector for a vector shorter than
-     * 1e-6, so a stationary character passes a zero direction. The second queues the object for
-     * breaking when bit 0 of the word at 0x54 is set (behaviour inferred). */
+     * attacked object as a direction at 0x34 and a length at 0x4C, with a damage of 1. The
+     * direction is normalised with Vector3::Normalize, which gives the zero vector for a vector
+     * shorter than 1e-6, so a stationary character passes a zero direction. The second queues the
+     * object for breaking when bit 0 of the word at 0x54 is set (behaviour inferred). */
     void fn_800D61C4(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void fn_800D6170(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

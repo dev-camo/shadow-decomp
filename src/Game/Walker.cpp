@@ -466,7 +466,7 @@ void Walker::fn_801AD700(AttackCallbackParam &param) {
         param.field_0x30 = 1;
         return;
     }
-    param.field_0x50 = 4.0f;
+    param.m_damage = 4.0f;
     param.field_0x4C = field_0x18.Length();
     param.field_0x34 = Vector3(0.0f, -1.0f, 0.0f);
 }
@@ -483,7 +483,7 @@ void Walker::fn_801AD61C(AttackCallbackParam &param) {
         }
     }
 
-    fn_801AD7DC(param.field_0x50, &param.field_0x18, &param.field_0x24);
+    fn_801AD7DC(param.m_damage, &param.field_0x18, &param.field_0x24);
     if (fn_801B64F8() <= 0.0f) {
         param.field_0x54 = 3;
     } else {

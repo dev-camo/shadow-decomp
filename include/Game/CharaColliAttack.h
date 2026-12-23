@@ -30,7 +30,7 @@ class AttackCallbackParam {
      * other words are left for the caller (out-of-line copy at USA (GUPE8P) 0x800C6600). */
     AttackCallbackParam()
         : field_0x34(0.0f, 0.0f, 0.0f), field_0x40(0.0f, 0.0f, 0.0f), field_0x4C(0.0f),
-          field_0x50(0.0f), field_0x54(0) {}
+          m_damage(0.0f), field_0x54(0) {}
 
     /* 0x00 */ boost::weak_ptr<CharaColliAttack> field_0x0;
     /* 0x08 */ boost::weak_ptr<CharaColliAttack> field_0x8;
@@ -57,7 +57,9 @@ class AttackCallbackParam {
     /* 0x40 */ Vector3 field_0x40;
     /* Meteor stores its movement speed here (inferred); GiantLantern stores 10. */
     /* 0x4C */ float field_0x4C;
-    /* 0x50 */ float field_0x50; /* ThreatObj subtracts it from its health; GiantLantern stores 1 */
+    /* What the hit takes from the health. EggCannon::DamageCallback of the North American Xbox
+     * release prints it: "Damage:%f Hp:%f" (0x1C4AA0, USA (GUPE8P) 0x800CE5E4). */
+    /* 0x50 */ float m_damage;
     /* Bit 0 makes the stick count a hit; ThreatObj stores 1, 3 or 8, the Chao 1 or 8,
      * FallBuilding 1 or 5, PoleHolder's pole and stones 1 or 3, BAGunShip 1, 3 or 5,
      * FootingMovable 1 or 5. */
@@ -76,7 +78,7 @@ class AttackCallbackParam {
 };
 /* Checks only the recovered view; the complete native extent remains unknown. */
 CHECK_SIZEOF(SonicteamUSA::System::CharaColli::AttackCallbackParam, 0x5C);
-CHECK_OFFSETOF(SonicteamUSA::System::CharaColli::AttackCallbackParam, field_0x50, 0x50);
+CHECK_OFFSETOF(SonicteamUSA::System::CharaColli::AttackCallbackParam, m_damage, 0x50);
 CHECK_OFFSETOF(SonicteamUSA::System::CharaColli::AttackCallbackParam, field_0x54, 0x54);
 
 } // namespace CharaColli

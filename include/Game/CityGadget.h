@@ -108,7 +108,7 @@ class CityGadget : public Gadget {
     /* The callback that SetupModel passes to the attack object's fn_80096B64. Stores 5 in the
      * parameter's field_0x54. In STATE_INTACT, when the parameter's attack object (field_0x0)
      * can be locked and has one of the type's attackMask bits set in its word at 0x40, it stores
-     * 1 there instead, subtracts the parameter's field_0x50 from the health and copies its
+     * 1 there instead, subtracts the parameter's m_damage from the health and copies its
      * field_0x24 to its field_0x40. When the health is then below 0, or 0 as fn_8000A950 judges
      * it, it stores 3, passes the character info that fn_8015D570 returns for the parameter to
      * fn_8020642C with 0x23 when it is not null, and enters STATE_BREAKING. */
