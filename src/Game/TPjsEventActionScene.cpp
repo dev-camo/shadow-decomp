@@ -113,7 +113,7 @@ bool TPjsEventActionScene::fn_801717BC() {
             printf("[%s]でも、がんばった\n", field_0x40);
         }
     }
-    field_0x64 = new UnkFile_8004CFB0(0, 0);
+    field_0x64 = new TOneFile(0, 0);
     fn_8004CC6C(field_0x64, field_0x40, fn_801716E0, this, buffer, field_0x6C);
     m_loadState = LOAD_STATE_LOADING_ONE;
     return true;
@@ -123,7 +123,7 @@ void TPjsEventActionScene::fn_801716EC() {
     fn_801712F4(false);
     UnkManagerNode_80013BC4 *node = field_0x1C58;
     if (node != 0) {
-        fn_8004FE00(UnkManagerSingleton_80013BC4::Instance(), node);
+        fn_8004FE00(TTextureChangeManagerSingleton::Instance(), node);
         field_0x1C58 = 0;
     }
     if (field_0x74 != 0) {
@@ -177,7 +177,7 @@ void fn_80171580(void *data, void *user) {
 
 void fn_80171544(void *data, void *user) {
     static_cast<TPjsEventActionScene *>(user)->field_0x1C58 =
-        fn_8004FE88(UnkManagerSingleton_80013BC4::Instance(), data);
+        fn_8004FE88(TTextureChangeManagerSingleton::Instance(), data);
 }
 
 bool TPjsEventActionScene::fn_80171378() {

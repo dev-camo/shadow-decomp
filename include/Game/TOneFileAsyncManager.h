@@ -6,7 +6,7 @@
 #include <vector>
 
 class Task;
-class UnkFile_8004CFB0;
+class TOneFile;
 
 /* Each entry holds a single task pointer.
  * Matching workaround: the element type is inferred. With a class, insert (USA 0x8004D848)
@@ -28,7 +28,7 @@ class TOneFileAsyncManager {
 
     /* Returns false for a duplicate. All six Step callers pass the archive and entry index,
      * though the release builds use only the task pointer. */
-    bool Add(Task *item, UnkFile_8004CFB0 *archive, int index);
+    bool Add(Task *item, TOneFile *archive, int index);
     /* Returns true if the task was present. */
     bool Remove(Task *item);
 

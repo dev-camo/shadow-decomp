@@ -44,7 +44,7 @@ void fn_8022890C(UnkSnnLoader_8022873C *self) {
     }
 }
 
-bool fn_8022887C(UnkSnnLoader_8022873C *self, UnkFile_8004CFB0 *archive, int index) {
+bool fn_8022887C(UnkSnnLoader_8022873C *self, TOneFile *archive, int index) {
     if (HasExtension(fn_8004CA28(archive, index)->name, UnkSnnExtension_805F6F80)) {
         self->field_0x11 = 1;
         std::strcpy(self->field_0x12, fn_8004CA28(archive, index)->name);

@@ -19,7 +19,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkCameraResource_80011CE8.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_80013BC4.h"
+#include "Game/TTextureChangeManager.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
@@ -375,8 +375,8 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
                 RwTexDictionarySetCurrent(textures);
                 UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(
                     UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, animation));
-                fn_8004F9E8(UnkManagerSingleton_80013BC4::Instance(), m_clumps[0], node, animation,
-                            true, 0);
+                fn_8004F9E8(TTextureChangeManagerSingleton::Instance(), m_clumps[0], node,
+                            animation, true, 0);
             }
         }
     }

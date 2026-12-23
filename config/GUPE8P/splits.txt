@@ -513,7 +513,7 @@ Game/UnkMessageData_80049E1C.cpp:
 	.sdata2     start:0x805F1CA0 end:0x805F1CD8
 	.sbss2      start:0x805FB4E0 end:0x805FB4F0
 
-Game/UnkFile_8004CFB0.cpp:
+Game/TOneFile.cpp:
 	.text       start:0x8004AC50 end:0x8004D3FC
 	.rodata     start:0x804ABBE8 end:0x804ABD10
 	.data       start:0x8051D540 end:0x8051D608
@@ -561,7 +561,7 @@ Game/TTextureChange.cpp:
 	.sdata      start:0x805E3988 end:0x805E39A0
 	.sdata2     start:0x805F1D00 end:0x805F1D28
 
-Game/UnkManager_80013BC4.cpp:
+Game/TTextureChangeManager.cpp:
 	.text       start:0x8004F930 end:0x8005097C
 	.rodata     start:0x804ABEA8 end:0x804ABF20
 	.data       start:0x8051D690 end:0x8051D6A8

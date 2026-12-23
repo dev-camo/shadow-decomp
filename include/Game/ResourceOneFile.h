@@ -7,7 +7,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "layout_check.h"
 
-class UnkFile_8004CFB0;
+class TOneFile;
 class UnkTable_8040E61C;
 struct PackEntry;
 struct RpClump;
@@ -59,7 +59,7 @@ CHECK_SIZEOF(UnkResourceOneFileRecord, 0x3C);
 /* What ResourceOneFile passes to the archive read as the callback's user data (fn_80014DAC): the
  * archive while it is read and the state that the callback sets to 2 when the read is done. */
 struct UnkArchiveRead_80014DAC {
-    /* 0x0 */ UnkFile_8004CFB0 *file;
+    /* 0x0 */ TOneFile *file;
     /* 0x4 */ int *state;
 };
 CHECK_SIZEOF(UnkArchiveRead_80014DAC, 0x8);
@@ -84,7 +84,7 @@ class ResourceOneFile : public Resource {
     virtual u32 UnkSlot14(const char *name);
 
     /* Fill the records from the archive and release them (names inferred). */
-    bool LoadFiles(UnkFile_8004CFB0 *file);
+    bool LoadFiles(TOneFile *file);
     bool UnloadFiles();
 
     /* 0x04 */ int field_0x4;

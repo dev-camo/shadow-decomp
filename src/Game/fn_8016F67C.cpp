@@ -127,7 +127,7 @@ void UnkActor_80170A9C::ReleaseMotion() {
     memset(&field_0x20, 0, sizeof(field_0x20));
 }
 
-int UnkActor_80170A9C::fn_80170730(UnkFile_8004CFB0 *archive, int index) {
+int UnkActor_80170A9C::fn_80170730(TOneFile *archive, int index) {
     fn_8004BB24(archive, index, reinterpret_cast<UnkArchiveCallback_8004C358>(fn_8017066C), this);
     field_0x8 = 1;
     fn_8016F9E0(&field_0x0, fn_8004CA28(archive, index)->name);
@@ -140,7 +140,7 @@ void fn_8017066C(RpClump *clump, UnkActor_80170A9C *actor) {
     actor->fn_8017000C();
     TPjsEventActionScene *owner = actor->field_0xE34;
     if (owner->field_0x1C58 != 0) {
-        fn_8004F9E8(UnkManagerSingleton_80013BC4::Instance(), clump, owner->field_0x1C58, "Event",
+        fn_8004F9E8(TTextureChangeManagerSingleton::Instance(), clump, owner->field_0x1C58, "Event",
                     false, owner);
     }
     /* World 10 draws the clump with the actor's opacity (0 to 1) as its alpha. */
@@ -157,7 +157,7 @@ void fn_8017066C(RpClump *clump, UnkActor_80170A9C *actor) {
     fn_8003815C(clump);
 }
 
-int UnkActor_80170A9C::fn_8017061C(UnkFile_8004CFB0 *archive, int index) {
+int UnkActor_80170A9C::fn_8017061C(TOneFile *archive, int index) {
     fn_8004ADB0(archive, index, reinterpret_cast<UnkArchiveCallback_8004C358>(fn_801705EC), this);
     field_0xC.field_0x4 = 1;
     return 1;
@@ -169,7 +169,7 @@ void fn_801705EC(RpDMorphAnimation *animation, UnkActor_80170A9C *actor) {
     actor->fn_8017000C();
 }
 
-int UnkActor_80170A9C::fn_80170540(UnkFile_8004CFB0 *archive, int index, int part, int slot) {
+int UnkActor_80170A9C::fn_80170540(TOneFile *archive, int index, int part, int slot) {
     UnkPartLoad_80170540 *request =
         static_cast<UnkPartLoad_80170540 *>(fn_80049B90(sizeof(UnkPartLoad_80170540), 2));
     request->field_0x0 = &field_0xB4[part];
@@ -214,7 +214,7 @@ void fn_80170440(void *data, void *user) {
     actor->fn_8017014C();
 }
 
-int UnkActor_80170A9C::fn_801703EC(UnkFile_8004CFB0 *archive, int index) {
+int UnkActor_80170A9C::fn_801703EC(TOneFile *archive, int index) {
     fn_8004C358(archive, index, reinterpret_cast<UnkArchiveCallback_8004C358>(fn_80170298), this);
     field_0x20.field_0x8 = 1;
     field_0x20.field_0x18 = 1;

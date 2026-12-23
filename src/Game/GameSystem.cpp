@@ -27,7 +27,7 @@
 #include "Game/TextureUVAnimManagerTask.h"
 #include "Game/UnkFileIndex_801E2878.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkFile_8004CFB0.h"
+#include "Game/TOneFile.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkHandleTable_80045E58.h"
 #include "Game/Render.h"

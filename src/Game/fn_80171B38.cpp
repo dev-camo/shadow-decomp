@@ -43,7 +43,7 @@ void UnkSceneTrack_80171B38::fn_80171ECC() {
     }
 }
 
-bool UnkSceneTrack_80171B38::fn_80171DEC(UnkFile_8004CFB0 *archive, int index) {
+bool UnkSceneTrack_80171B38::fn_80171DEC(TOneFile *archive, int index) {
     if (HasExtension(fn_8004CA28(archive, index)->name, lbl_805F4C60)) {
         strcpy(field_0xE, fn_8004CA28(archive, index)->name);
         fn_8004C358(archive, index, fn_80171B54, this);

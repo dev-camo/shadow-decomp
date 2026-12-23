@@ -9,13 +9,13 @@
 #include "Game/Singleton.h"
 #include "Game/UnkArchive_8004CA28.h"
 #include "Game/UnkCameraResource_80011CE8.h"
-#include "Game/UnkFile_8004CFB0.h"
+#include "Game/TOneFile.h"
 #include "Game/UnkFileManager_800371D8.h"
 /* The order of these three headers sets the order of the singletons' instance pointers in .sbss
  * (0x80013BC4's, 0x80014B90's, then 0x80014534's, as in the original). */
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkManager_80014B90.h"
-#include "Game/UnkManager_80013BC4.h"
+#include "Game/TTextureChangeManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkTable_8040E61C.h"
 #include "Game/UnkVertexFormats_800144C8.h"
@@ -66,14 +66,14 @@ void ResourceOneFile::UnkSlot1() {
     switch (field_0x4) {
     case 0:
         if (!field_0x1C.Test(0)) {
-            UnkFile_8004CFB0 *file = new UnkFile_8004CFB0(field_0x8.c_str(), NULL);
+            TOneFile *file = new TOneFile(field_0x8.c_str(), NULL);
             if (file != NULL) {
                 LoadFiles(file);
                 delete file;
             }
             field_0x4 = 3;
         } else {
-            UnkFile_8004CFB0 *file = new UnkFile_8004CFB0(NULL, NULL);
+            TOneFile *file = new TOneFile(NULL, NULL);
             if (file != NULL) {
                 field_0x20.file = file;
                 field_0x20.state = &field_0x4;
@@ -227,7 +227,7 @@ u32 ResourceOneFile::UnkSlot14(const char *name) {
  * scan names every record and fills the others by the extensions of the entries' names; .SPL
  * entries and the other .TXD entries keep only their name. Returns false, before allocating,
  * when file is not loaded or has no entries. file must not be null. */
-bool ResourceOneFile::LoadFiles(UnkFile_8004CFB0 *file) {
+bool ResourceOneFile::LoadFiles(TOneFile *file) {
     UnkArchiveHeader_8004CFB0 *header = file->GetHeader();
     int index;
     UnkArchiveEntry_8004CA28 *entry;
@@ -319,7 +319,7 @@ bool ResourceOneFile::LoadFiles(UnkFile_8004CFB0 *file) {
         } else if (HasExtension(entry->name, ".ADB")) {
             field_0x14[i].data = fn_8004C358(file, index, NULL, NULL);
             field_0x14[i].node =
-                fn_8004FE88(UnkManagerSingleton_80013BC4::Instance(), field_0x14[i].data);
+                fn_8004FE88(TTextureChangeManagerSingleton::Instance(), field_0x14[i].data);
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_ADB;
             field_0x14[i].size = entry->field_0x2C;
         }
@@ -364,7 +364,7 @@ bool ResourceOneFile::UnloadFiles() {
             fn_80049B34(field_0x14[i].data);
             break;
         case UnkResourceOneFileRecord::TYPE_ADB:
-            fn_8004FE00(UnkManagerSingleton_80013BC4::Instance(), field_0x14[i].node);
+            fn_8004FE00(TTextureChangeManagerSingleton::Instance(), field_0x14[i].node);
             break;
         case UnkResourceOneFileRecord::TYPE_SNB:
         case UnkResourceOneFileRecord::TYPE_EFD:

@@ -16,7 +16,7 @@ TOneFileAsyncManager::TOneFileAsyncManager() {
     m_list.clear();
 }
 
-bool TOneFileAsyncManager::Add(Task *item, UnkFile_8004CFB0 *, int) {
+bool TOneFileAsyncManager::Add(Task *item, TOneFile *, int) {
 #ifdef VERSION_GUPE8P
     s_busy = true;
 #endif

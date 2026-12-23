@@ -2,7 +2,7 @@
  * 0x8004F0A4..0x8004F930). Definitions are in reverse address order because the compiler emits
  * them in reverse definition order. */
 #include "Game/TTextureChange.h"
-#include "Game/UnkManager_80013BC4.h"
+#include "Game/TTextureChangeManager.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "rw/rpworld.h"

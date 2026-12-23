@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/TPjsEventActionManager.h"
-#include "Game/UnkManager_80013BC4.h"
+#include "Game/TTextureChangeManager.h"
 #include "layout_check.h"
 
 struct RpAtomic;
@@ -13,7 +13,7 @@ typedef struct RwMatrixTag RwMatrix;
 struct RwFrame;
 struct RpDMorphAnimation;
 class Unk80015A7C;
-class UnkFile_8004CFB0;
+class TOneFile;
 struct PackEntry;
 
 /* A frame result of UnkActor_80170A9C::fn_8016F67C (placeholder name). Matching workaround:
@@ -153,10 +153,10 @@ class UnkActor_80170A9C {
     void fn_8017014C();
     /* Starts loading archive entry index as the actor's motion; fn_80170298 receives it.
      * Returns 1. */
-    int fn_801703EC(UnkFile_8004CFB0 *archive, int index);
+    int fn_801703EC(TOneFile *archive, int index);
     /* Starts loading archive entry index as the morph animation; fn_801705EC receives it.
      * Returns 1. */
-    int fn_8017061C(UnkFile_8004CFB0 *archive, int index);
+    int fn_8017061C(TOneFile *archive, int index);
     /* Releases parts 1 to 19 (motion helper, control, motion id, loaded motion data and the
      * cloned clump) and clears them all (behaviour from its body). */
     void fn_8017079C();
@@ -169,10 +169,10 @@ class UnkActor_80170A9C {
     UnkFrameRef_8016F67C fn_8016F67C(int id);
     /* Starts loading archive entry index as the main clump (fn_8017066C receives it) and picks
      * the world from the entry's name. Returns 1. */
-    int fn_80170730(UnkFile_8004CFB0 *archive, int index);
+    int fn_80170730(TOneFile *archive, int index);
     /* Starts loading archive entry index as the motion of event slot slot of part part;
      * fn_80170440 receives it. Returns 1. */
-    int fn_80170540(UnkFile_8004CFB0 *archive, int index, int part, int slot);
+    int fn_80170540(TOneFile *archive, int index, int part, int slot);
 
     /* The index of the world the actor's clumps go in (the land manager's GetWorld); 4 from the
      * constructor. */

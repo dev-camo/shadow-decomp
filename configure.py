@@ -775,7 +775,7 @@ config.libs = [
             Object(NonMatching, "Game/UnkMessageData_80049E1C.cpp", cflags=cflags_game_noauto),
             # Portable builds keep archive offsets until use, initialize the request's last
             # word and the stream, and clear the buffer pointer after a failed read.
-            Object(Matching, "Game/UnkFile_8004CFB0.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/TOneFile.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/TOneFileAsyncManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TPerfomance.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Render.cpp", cflags=cflags_game_cpp),
@@ -783,7 +783,7 @@ config.libs = [
             Object(Matching, "Game/UnkPtrListPool_80028B30.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Task.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TTextureChange.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/UnkManager_80013BC4.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TTextureChangeManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80165770.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetParticleCtrl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8016F67C.cpp", cflags=cflags_game_cpp),
