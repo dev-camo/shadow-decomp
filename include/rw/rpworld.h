@@ -610,10 +610,10 @@ RpGeometry *fn_8045984C(RpGeometry *geometry);                           /* add 
 #define rpGEOMETRYTEXCOORDSETS(flags) (((flags) & 0xFF0000) >> 16)
 
 /* material lists (inferred) */
-RpMaterialList *fn_8045B788(RpMaterialList *matList);                  /* initialise */
-RpMaterialList *fn_8045B6F0(RpMaterialList *matList);                  /* deinitialise */
-RpMaterial *fn_8045B79C(const RpMaterialList *matList, RwInt32 index); /* the material at index */
-RwInt32 fn_8045B7AC(RpMaterialList *matList, RpMaterial *material);    /* append: its index or -1 */
+RpMaterialList *fn_8045B788(RpMaterialList *matList);                     /* initialise */
+RpMaterialList *fn_8045B6F0(RpMaterialList *matList);                     /* deinitialise */
+RpMaterial *fn_8045B79C(const RpMaterialList *matList, RwInt32 matIndex); /* at matIndex */
+RwInt32 fn_8045B7AC(RpMaterialList *matList, RpMaterial *material); /* append: its index or -1 */
 RwInt32 fn_8045B8EC(const RpMaterialList *matList, const RpMaterial *material); /* index or -1 */
 
 /* A triangle of a mesh being built (0x14 bytes) */

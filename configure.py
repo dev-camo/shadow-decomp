@@ -1067,10 +1067,7 @@ config.libs = [
             Object(Matching, "rw/fn_80458CF8.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8045A760.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8045AF28.c", cflags=cflags_game),
-            # Five of six functions match. fn_8045B924 differs in general-purpose register
-            # assignments in 137 of 387 words. The inferred MaterialListSetSize accounts for
-            # the list-or-null result and test. Reserving space directly loses four words.
-            Object(NonMatching, "rw/fn_8045B6F0.c", cflags=cflags_game_guarded),
+            Object(Matching, "rw/fn_8045B6F0.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_8045BF30.c", cflags=cflags_game),
             # Matching workaround: -inline noauto. At the default (-inline auto) fn_8045F2A0.o
             # has a .text of 0x758 bytes instead of the original 0x748 (measured). Revisit
