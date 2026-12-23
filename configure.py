@@ -535,12 +535,8 @@ config.libs = [
                 extra_cflags=["-sdata 8"],
             ),
             # Matching workaround: as ddh/main.c above.
-            # NonMatching: gdev_cc_read, 1 word: the loop compare reads the copy in r29
-            # (cmplw r3,r29) where the original reads r30 (cmplw r3,r30). The other nine
-            # functions and the data match; the original .sbss also has four bytes of end
-            # alignment.
             Object(
-                NonMatching,
+                Matching,
                 "PowerPC_EABI_Support/MetroTRK/gdev/main.c",
                 extra_cflags=["-sdata 8"],
             ),

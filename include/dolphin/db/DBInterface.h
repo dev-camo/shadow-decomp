@@ -35,7 +35,7 @@ void __DBSetPresent(u32 value);
 void DBOpen(void);
 void DBClose(void);
 BOOL DBWrite(void *src, u32 size);
-BOOL DBRead(u32 *buffer, s32 count);
+BOOL DBRead(u32 *buffer, u32 count);
 u32 DBQueryData(void);
 void DBInitInterrupts(void);
 /* Stores the address of the driver's input-pending flag in *inputFlagPtr and installs mtrCallback
