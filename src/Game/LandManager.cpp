@@ -95,7 +95,7 @@ void UnkManager_8003A840::FreePart(UnkBlockPart_8003A540 *part) {
         for (int i = 0; i < 15; i++) {
             UnkBlockModel_800476D4 *model = &part->m_models[i];
             if (fn_80045A98(model->handle) != NULL) {
-                fn_8004F99C(TTextureChangeManagerSingleton::Instance(), model->handle);
+                TTextureChangeManagerSingleton::Instance()->fn_8004F99C(model->handle);
             }
             if (model->world != NULL) {
                 fn_80043A64(model->world, __FILE__, 300);
@@ -504,8 +504,8 @@ static void OnModelLoaded(void *result, void *user) {
     UnkBlockModel_800476D4 *model = &request->part->m_models[request->index];
     model->world = static_cast<RpWorld *>(result);
     if (model->world != NULL) {
-        model->handle = fn_8004FB78(TTextureChangeManagerSingleton::Instance(), model->world, NULL,
-                                    request->task->m_path, false, NULL);
+        model->handle = TTextureChangeManagerSingleton::Instance()->fn_8004FB78(
+            model->world, NULL, request->task->m_path, false, NULL);
         fn_80038120(model->world);
     }
     request->task->m_pending[request->index] = false;

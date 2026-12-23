@@ -123,7 +123,7 @@ void TPjsEventActionScene::fn_801716EC() {
     fn_801712F4(false);
     UnkManagerNode_80013BC4 *node = field_0x1C58;
     if (node != 0) {
-        fn_8004FE00(TTextureChangeManagerSingleton::Instance(), node);
+        TTextureChangeManagerSingleton::Instance()->fn_8004FE00(node);
         field_0x1C58 = 0;
     }
     if (field_0x74 != 0) {
@@ -177,7 +177,7 @@ void fn_80171580(void *data, void *user) {
 
 void fn_80171544(void *data, void *user) {
     static_cast<TPjsEventActionScene *>(user)->field_0x1C58 =
-        fn_8004FE88(TTextureChangeManagerSingleton::Instance(), data);
+        TTextureChangeManagerSingleton::Instance()->EntryAdsFile(data);
 }
 
 bool TPjsEventActionScene::fn_80171378() {

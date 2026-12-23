@@ -294,7 +294,8 @@ bool StageManager::stageFinalize() {
     fn_80177FA4(Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance());
     fn_802E5958(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance());
     fn_801FAFFC(UnkManager_80109D64::Instance());
-    fn_8004FF84(Singleton<TTextureChangeManager, CreateStatic<TTextureChangeManager> >::Instance());
+    Singleton<TTextureChangeManager, CreateStatic<TTextureChangeManager> >::Instance()
+        ->fn_8004FF84();
     fn_800C0388();
     UnkObject_801723E0::Instance()->fn_801743B8();
     fn_801D615C(
@@ -483,7 +484,7 @@ extern "C" void fn_801775B0(void *manager) {
         } else if (strstr(entry->name, "ADB") != 0) {
             printf("テクスチャデータチェンジデータ%sの読み込み\n", entry->name);
             void *data = fn_8004C358(s_stageArchive, index, 0, 0);
-            fn_8004FE88(TTextureChangeManagerSingleton::Instance(), data);
+            TTextureChangeManagerSingleton::Instance()->EntryAdsFile(data);
             printf("テクスチャデータチェンジデータ%sの読み込み完了\n", entry->name);
         }
     }

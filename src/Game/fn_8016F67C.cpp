@@ -140,8 +140,8 @@ void fn_8017066C(RpClump *clump, UnkActor_80170A9C *actor) {
     actor->fn_8017000C();
     TPjsEventActionScene *owner = actor->field_0xE34;
     if (owner->field_0x1C58 != 0) {
-        fn_8004F9E8(TTextureChangeManagerSingleton::Instance(), clump, owner->field_0x1C58, "Event",
-                    false, owner);
+        TTextureChangeManagerSingleton::Instance()->fn_8004F9E8(clump, owner->field_0x1C58, "Event",
+                                                                false, owner);
     }
     /* World 10 draws the clump with the actor's opacity (0 to 1) as its alpha. */
     switch (actor->field_0x0) {

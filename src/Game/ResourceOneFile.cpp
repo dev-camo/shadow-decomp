@@ -319,7 +319,7 @@ bool ResourceOneFile::LoadFiles(TOneFile *file) {
         } else if (HasExtension(entry->name, ".ADB")) {
             field_0x14[i].data = fn_8004C358(file, index, NULL, NULL);
             field_0x14[i].node =
-                fn_8004FE88(TTextureChangeManagerSingleton::Instance(), field_0x14[i].data);
+                TTextureChangeManagerSingleton::Instance()->EntryAdsFile(field_0x14[i].data);
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_ADB;
             field_0x14[i].size = entry->field_0x2C;
         }
@@ -364,7 +364,7 @@ bool ResourceOneFile::UnloadFiles() {
             fn_80049B34(field_0x14[i].data);
             break;
         case UnkResourceOneFileRecord::TYPE_ADB:
-            fn_8004FE00(TTextureChangeManagerSingleton::Instance(), field_0x14[i].node);
+            TTextureChangeManagerSingleton::Instance()->fn_8004FE00(field_0x14[i].node);
             break;
         case UnkResourceOneFileRecord::TYPE_SNB:
         case UnkResourceOneFileRecord::TYPE_EFD:
