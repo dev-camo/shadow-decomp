@@ -134,7 +134,7 @@ void Mission::fn_8016AF44() {}
 void Mission::fn_8016AF40() {}
 
 int Mission::fn_8016AF38() {
-    return 0;
+    return MISSION_KIND_BASIC;
 }
 
 } // namespace Mission

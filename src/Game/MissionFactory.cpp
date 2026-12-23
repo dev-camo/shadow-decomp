@@ -15,58 +15,58 @@
 
 MissionFactory::MissionFactory() {
     field_0x0.clear();
-    RegistInfo(0, 1, 0);
-    RegistInfo(1, 3, 0);
-    RegistInfo(2, 3, 2);
-    RegistInfo(3, 2, 0);
-    RegistInfo(4, 2, 0);
-    RegistInfo(5, 3, 2);
-    RegistInfo(6, 2, 0);
-    RegistInfo(7, 2, 0);
-    RegistInfo(8, 2, 0);
-    RegistInfo(9, 3, 0);
-    RegistInfo(10, 2, 0);
-    RegistInfo(11, 3, 0);
-    RegistInfo(12, 7, 0);
-    RegistInfo(13, 6, 0);
-    RegistInfo(14, 6, 0);
-    RegistInfo(15, 3, 0);
-    RegistInfo(16, 2, 0);
-    RegistInfo(17, 2, 0);
-    RegistInfo(18, 2, 0);
-    RegistInfo(19, 2, 0);
-    RegistInfo(20, 2, 0);
-    RegistInfo(21, 3, 2);
-    RegistInfo(22, 2, 0);
-    RegistInfo(23, 2, 0);
-    RegistInfo(24, 3, 2);
-    RegistInfo(25, 3, 0);
-    RegistInfo(26, 2, 0);
-    RegistInfo(27, 2, 0);
-    RegistInfo(28, 5, 0);
-    RegistInfo(29, 3, 2);
-    RegistInfo(30, 2, 0);
-    RegistInfo(31, 3, 0);
-    RegistInfo(32, 2, 0);
-    RegistInfo(33, 5, 0);
-    RegistInfo(34, 4, 0);
-    RegistInfo(35, 2, 0);
-    RegistInfo(36, 5, 0);
-    RegistInfo(37, 2, 0);
-    RegistInfo(38, 2, 0);
-    RegistInfo(39, 2, 0);
-    RegistInfo(40, 4, 0);
+    RegistInfo(0, MISSION_KIND_GOAL, 0);
+    RegistInfo(1, MISSION_KIND_ENEMY, 0);
+    RegistInfo(2, MISSION_KIND_ENEMY, 2);
+    RegistInfo(3, MISSION_KIND_COUNT, 0);
+    RegistInfo(4, MISSION_KIND_COUNT, 0);
+    RegistInfo(5, MISSION_KIND_ENEMY, 2);
+    RegistInfo(6, MISSION_KIND_COUNT, 0);
+    RegistInfo(7, MISSION_KIND_COUNT, 0);
+    RegistInfo(8, MISSION_KIND_COUNT, 0);
+    RegistInfo(9, MISSION_KIND_ENEMY, 0);
+    RegistInfo(10, MISSION_KIND_COUNT, 0);
+    RegistInfo(11, MISSION_KIND_ENEMY, 0);
+    RegistInfo(12, MISSION_KIND_RING, 0);
+    RegistInfo(13, MISSION_KIND_TIMER_COUNT, 0);
+    RegistInfo(14, MISSION_KIND_TIMER_COUNT, 0);
+    RegistInfo(15, MISSION_KIND_ENEMY, 0);
+    RegistInfo(16, MISSION_KIND_COUNT, 0);
+    RegistInfo(17, MISSION_KIND_COUNT, 0);
+    RegistInfo(18, MISSION_KIND_COUNT, 0);
+    RegistInfo(19, MISSION_KIND_COUNT, 0);
+    RegistInfo(20, MISSION_KIND_COUNT, 0);
+    RegistInfo(21, MISSION_KIND_ENEMY, 2);
+    RegistInfo(22, MISSION_KIND_COUNT, 0);
+    RegistInfo(23, MISSION_KIND_COUNT, 0);
+    RegistInfo(24, MISSION_KIND_ENEMY, 2);
+    RegistInfo(25, MISSION_KIND_ENEMY, 0);
+    RegistInfo(26, MISSION_KIND_COUNT, 0);
+    RegistInfo(27, MISSION_KIND_COUNT, 0);
+    RegistInfo(28, MISSION_KIND_TIMER_GOAL, 0);
+    RegistInfo(29, MISSION_KIND_ENEMY, 2);
+    RegistInfo(30, MISSION_KIND_COUNT, 0);
+    RegistInfo(31, MISSION_KIND_ENEMY, 0);
+    RegistInfo(32, MISSION_KIND_COUNT, 0);
+    RegistInfo(33, MISSION_KIND_TIMER_GOAL, 0);
+    RegistInfo(34, MISSION_KIND_TIMER, 0);
+    RegistInfo(35, MISSION_KIND_COUNT, 0);
+    RegistInfo(36, MISSION_KIND_TIMER_GOAL, 0);
+    RegistInfo(37, MISSION_KIND_COUNT, 0);
+    RegistInfo(38, MISSION_KIND_COUNT, 0);
+    RegistInfo(39, MISSION_KIND_COUNT, 0);
+    RegistInfo(40, MISSION_KIND_TIMER, 0);
 }
 
 MissionFactory::~MissionFactory() {}
 
-void MissionFactory::RegistInfo(int id, int arg1, int arg2) {
+void MissionFactory::RegistInfo(int id, int kind, int arg2) {
     /* Not read afterwards: the original constructs it (pair's default constructor, USA (GUPE8P)
      * 0x8016C634) and assigns the insert's result to it (pair's operator=, 0x8016C594). Only an
      * assertion of the Xbox release reads it (0x22F56E). */
     std::pair<std::map<int, UnkRecord_8016C508>::iterator, bool> result;
     result =
-        field_0x0.insert(std::pair<int, UnkRecord_8016C508>(id, UnkRecord_8016C508(arg1, arg2)));
+        field_0x0.insert(std::pair<int, UnkRecord_8016C508>(id, UnkRecord_8016C508(kind, arg2)));
 }
 
 const UnkRecord_8016C508 *MissionFactory::fn_8016C3D8(int id) const {
@@ -89,34 +89,34 @@ boost::shared_ptr<Mission::Mission> MissionFactory::fn_8016B384(int id, int inde
     const UnkRecord_8016C508 *record = fn_8016C3D8(id);
 
     if (record != 0) {
-        switch (record->field_0x0) {
-        case 0:
+        switch (record->m_kind) {
+        case MISSION_KIND_BASIC:
             mission = boost::shared_ptr<Mission::Mission>(new Mission::Mission(id, index));
             break;
-        case 1:
+        case MISSION_KIND_GOAL:
             mission = boost::shared_ptr<Mission::Mission>(new Mission::GoalMission(id, index));
             break;
-        case 2:
+        case MISSION_KIND_COUNT:
             mission = boost::shared_ptr<Mission::Mission>(
                 new Mission::CountMission(id, index, record->field_0x8, record->field_0xC, 0, 0));
             break;
-        case 3:
+        case MISSION_KIND_ENEMY:
             mission = boost::shared_ptr<Mission::Mission>(
                 new Mission::EnemyMission(id, index, record->field_0x4, record->field_0x8, 0));
             break;
-        case 4:
+        case MISSION_KIND_TIMER:
             mission = boost::shared_ptr<Mission::Mission>(
                 new Mission::TimerMission(id, index, record->field_0x8));
             break;
-        case 5:
+        case MISSION_KIND_TIMER_GOAL:
             mission = boost::shared_ptr<Mission::Mission>(
                 new Mission::TimerGoalMission(id, index, record->field_0x8));
             break;
-        case 6:
+        case MISSION_KIND_TIMER_COUNT:
             mission = boost::shared_ptr<Mission::Mission>(
                 new Mission::TimerCountMission(id, index, record->field_0x8, record->field_0xC));
             break;
-        case 7:
+        case MISSION_KIND_RING:
             mission = boost::shared_ptr<Mission::Mission>(
                 new Mission::RingMission(id, index, record->field_0x8, 0));
             break;

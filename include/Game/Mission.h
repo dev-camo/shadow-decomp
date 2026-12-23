@@ -2,6 +2,7 @@
 #define GAME_MISSION_H
 
 #include "Game/BasicMessage.h"
+#include "Game/UnkMissionKind.h"
 #include "Game/UnkMissionType.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -26,8 +27,8 @@ class Mission {
      * and the mission manager passes the index of the slot). */
     Mission(int id, int index);
     virtual ~Mission();
-    /* Returns 0 here, 1 for a GoalMission, 2 for a CountMission, 3 for an EnemyMission, 4 for a
-     * TimerMission, 5 for a TimerGoalMission, 6 for a TimerCountMission and 7 for a RingMission. */
+    /* Returns the mission's kind (an UnkMissionKind): MISSION_KIND_BASIC here, and each class that
+     * MissionFactory creates returns its own. */
     virtual int fn_8016AF38();
     /* Returns 0 here and 1 for a TimerMission. This and fn_8016AA98 are defined in the class: the
      * linked copies (USA 0x8016AA90, 0x8016AA98) lie at the start of CountMission's code, where

@@ -178,14 +178,15 @@ bool UnkManager_8006D6A8::fn_8016DA34() {
 
     for (int i = 0; i < 3; i++) {
         if (field_0x8[i].get() != 0 &&
-            (field_0x8[i].get()->fn_8016AF38() == 5 || field_0x8[i].get()->fn_8016AF38() == 1)) {
+            (field_0x8[i].get()->fn_8016AF38() == MISSION_KIND_TIMER_GOAL ||
+             field_0x8[i].get()->fn_8016AF38() == MISSION_KIND_GOAL)) {
             goalMissions.push_back(field_0x8[i]);
         }
     }
 
     for (std::vector<boost::shared_ptr<Mission::Mission> >::iterator it = goalMissions.begin();
          it != goalMissions.end(); ++it) {
-        if (it->get()->fn_8016AF38() == 5 && !(*it)->Field0xCEquals(2)) {
+        if (it->get()->fn_8016AF38() == MISSION_KIND_TIMER_GOAL && !(*it)->Field0xCEquals(2)) {
             it->get()->fn_8016B2A4();
             return true;
         }
@@ -193,7 +194,7 @@ bool UnkManager_8006D6A8::fn_8016DA34() {
 
     for (std::vector<boost::shared_ptr<Mission::Mission> >::iterator it = goalMissions.begin();
          it != goalMissions.end(); ++it) {
-        if (it->get()->fn_8016AF38() == 1) {
+        if (it->get()->fn_8016AF38() == MISSION_KIND_GOAL) {
             it->get()->fn_8016B2A4();
             return true;
         }

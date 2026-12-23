@@ -12,7 +12,7 @@ int fn_8020D2A8(int id) {
     boost::shared_ptr<Mission::Mission> mission =
         fn_800740E4(UnkManager_8006D6A8::Instance(), id).lock();
 
-    if (mission.get() != 0 && mission->fn_8016AF38() == 3) {
+    if (mission.get() != 0 && mission->fn_8016AF38() == MISSION_KIND_ENEMY) {
         return mission->fn_8016B238() - mission->fn_8016B240(0);
     }
     return -1;
@@ -25,7 +25,7 @@ int fn_8020D1E8(void) {
     for (int i = 0; i < 3; i++) {
         boost::shared_ptr<Mission::Mission> mission = fn_800740E4(manager, i).lock();
 
-        if (mission.get() != 0 && mission->fn_8016AF38() == 3) {
+        if (mission.get() != 0 && mission->fn_8016AF38() == MISSION_KIND_ENEMY) {
             mask |= 1 << i;
         }
     }
