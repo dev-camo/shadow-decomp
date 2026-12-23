@@ -54,9 +54,9 @@ ControllerImpl::ControllerImpl(const boost::shared_ptr<PlayerBase> &player) : m_
 
 ControllerImpl::~ControllerImpl() {}
 
-/* Passes dt to fn_800A85B0 for the object that fn_8006F8D0 returns for the player, and the float
- * that the player's pointer at 0x60 refers to to fn_8009EF64; then calls fn_8009EED0 and
- * fn_8009EDB0. When fn_8009F29C returns true, sends the player a SetLoopPathCommand with the
+/* Passes dt to fn_800A85B0 for the player's input, and the float that the player's pointer at 0x60
+ * refers to to fn_8009EF64; then calls fn_8009EED0 and fn_8009EDB0.
+ * When fn_8009F29C returns true, sends the player a SetLoopPathCommand with the
  * handle when fn_800ABB48 returns 1 for it, or a GrindCommand with the handle when it returns 2
  * or 3. Sends a CancelUseWeaponCommand when bit 7 of the player's flags at 0xA0 is clear, bit 0x19
  * of its bit set at 0xA8 is set and fn_8009F234 returns true (each command with 2; a command is
@@ -65,7 +65,7 @@ ControllerImpl::~ControllerImpl() {}
 void ControllerImpl::Update(float dt) {
     float delta = *m_player->field_0x60;
 
-    fn_8006F8D0(m_player.get())->fn_800A85B0(dt);
+    m_player->GetInput()->fn_800A85B0(dt);
     fn_8009EF64(delta);
     fn_8009EED0();
     fn_8009EDB0();

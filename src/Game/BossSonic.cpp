@@ -129,14 +129,14 @@ void BossSonic::fn_80079AB0() {
 } // namespace Player
 
 /* Only when Create returns a non-null pointer, the boss is passed to fn_80074D94 with the
- * character manager, its controller is asked for control 2 and fn_8006F8D0's object is given
- * index 1, as for the other NPCs. */
+ * character manager, its controller is asked for control 2 and its input is given index 1, as for
+ * the other NPCs. */
 boost::weak_ptr<CharInfo> fn_80293C98(const boost::shared_ptr<CharInfo> &character) {
     boost::shared_ptr<Player::Npc::Npc> npc = Player::Npc::BossSonic::BossSonic::Create(character);
     if (npc) {
         fn_80074D94(UnkManager_8006F754::Instance(), npc);
         npc->field_0x224->fn_8009EBA4(Player::Control::InitializeArgs(2));
-        fn_8006F8D0(npc.get())->fn_800A871C(1);
+        npc->GetInput()->fn_800A871C(1);
     }
     return npc;
 }

@@ -3,13 +3,15 @@
  * Implements the Sonic-style NPC control (follow, target acquisition, jump-and-attack helpers)
  * and the float clamp/min/max helpers whose first out-of-line copies land here.
  *
- * All 87 functions match. The file is not linked from source yet because six of them stand at
- * other places in the original: fn_8006F8D0 directly after NpcSonicType::Update, and five functions
- * of UnkFloatList_8006FC34 and its vector after NpcSonicType's constructor. */
+ * Nothing here uses Game/PlayerEffect.h. The original includes it, and ahead of Game/NpcManage.h:
+ * the static pointers to the instances of UnkManager_8006F754 and UnkObject_800A26E0 are in this
+ * file's .sbss (USA (GUPE8P) 0x805EE30C and 0x805EE310), and the compiler emits such pointers in
+ * reverse order of the classes. */
 #include "Game/NpcControlSonicType.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/Npc.h"
+#include "Game/PlayerEffect.h"
 #include "Game/NpcManage.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
@@ -41,36 +43,44 @@ using Player::Npc::Npc;
 
 namespace {
 
-/* A float stored in UnkFloatList_8006FC34 (placeholder name; the original class is unknown). The
- * game's vector of these calls its fill (USA 0x8007097C) and copy-backward (0x8007099C) helpers
- * out of line from insert, as MWCC's level-1 inlining does for a vector of a class type; a vector
- * of plain float expands both into insert.
- * Matching workaround: the class is inferred from that result; it does not establish the original
- * type. Revisit when the original element type is identified. */
-struct UnkFloat_8006FC34 {
-    UnkFloat_8006FC34(float v) : value(v) {}
+/* A time between 0 and 1 (placeholder name; UnkFloatList_8006FC34 holds them). It is a class: the
+ * vector of these calls its fill (USA (GUPE8P) 0x8007097C) and copy-backward (0x8007099C) helpers
+ * out of line from insert, and a vector of plain float expands both. The PS2 release (SLUS-21261)
+ * keeps the constructor (0x4A0CA0), which takes no argument and stores 0.
+ * Matching workaround: Subtract and Add are inferred, no build has a copy of them. A literal that
+ * is passed by reference is an object of its own in .sdata, created where the compiler reads it.
+ * The 1.0f of the one call of Min (0x805E3EE0) and one 0.0f for both calls of Max (0x805E3EE4)
+ * stand in front of the pointer to NpcSonicType's name (0x805E3EE8), so they belong to inline
+ * functions that stand before its definition, in reverse order as for all functions defined in a
+ * class. Literals in the callers would stand behind the pointer, one for each call, and a float
+ * variable with the value 0 is in .sbss. Revisit if the original class is identified. */
+class UnkFloat_8006FC34 {
+  public:
+    UnkFloat_8006FC34() : m_value(0.0f) {}
 
-    float value;
+    void Subtract(float time) {
+        m_value -= time;
+        m_value = Max(m_value, 0.0f);
+    }
+
+    void Add(float time) {
+        m_value += time;
+        m_value = Min(m_value, 1.0f);
+    }
+
+    /* 0x0 */ float m_value;
 };
+CHECK_SIZEOF(UnkFloat_8006FC34, 0x4);
 
-/* Placeholder wrapper around a vector of floats (AddZeros and m_data names inferred from body). */
+/* Placeholder wrapper around a vector of times (AddZeros and m_data names inferred from body). */
 class UnkFloatList_8006FC34 {
   public:
-    UnkFloatList_8006FC34() {
-        m_data.reserve(0x14);
-    }
-    ~UnkFloatList_8006FC34() {}
+    UnkFloatList_8006FC34();
+    ~UnkFloatList_8006FC34();
 
-    void AddZeros(int count) {
-        while (count-- > 0) {
-            UnkFloat_8006FC34 v(0.0f);
-            m_data.push_back(v);
-        }
-    }
-
-    float &operator[](int index) {
-        return m_data[index].value;
-    }
+    void AddZeros(int count);
+    UnkFloat_8006FC34 &operator[](int index);
+    float UnkDeadStripped_8006FA70(int index);
 
     /* 0x0 */ std::vector<UnkFloat_8006FC34> m_data;
 };
@@ -108,7 +118,7 @@ WatchJump::~WatchJump() {}
 void WatchJump::Update(float dt) {
     boost::shared_ptr<PlayerBase> target = m_target.lock();
     if (target) {
-        UnkObject_80079F8C *input = fn_8006F8D0(target.get());
+        UnkObject_80079F8C *input = target->GetInput();
         if (m_watching) {
             if (input->field_0x18 & 0x10) {
                 m_holdTime += dt;
@@ -211,6 +221,33 @@ void AttackJump::Update(float dt) {
     }
 }
 
+UnkFloatList_8006FC34::UnkFloatList_8006FC34() {
+    m_data.reserve(20);
+}
+
+UnkFloatList_8006FC34::~UnkFloatList_8006FC34() {}
+
+void UnkFloatList_8006FC34::AddZeros(int count) {
+    while (count-- > 0) {
+        m_data.push_back(UnkFloat_8006FC34());
+    }
+}
+
+UnkFloat_8006FC34 &UnkFloatList_8006FC34::operator[](int index) {
+    return m_data[index];
+}
+
+/* Matching workaround: stands in for a function that the linker removed. The copy of the vector's
+ * operator[] (USA (GUPE8P) 0x8006FA70) stands behind NpcSonicType's constructor, which does not
+ * call it, and ahead of the list's operator[], which does. The compiler puts the copy of an inline
+ * function behind the first function that calls it, and it generates a file's last function first,
+ * so a function defined here called the vector's operator[]. The PS2 release (SLUS-21261) has the
+ * same order (0x4A0BD0). That it was a member of the list is inferred, and what it did is not
+ * known. Revisit if a build that keeps it turns up. */
+float UnkFloatList_8006FC34::UnkDeadStripped_8006FA70(int index) {
+    return m_data[index].m_value;
+}
+
 /* Sonic-style NPC control (class name from RTTI; member names inferred). Constructor leaves
  * m_state, m_goalPos, and m_anchorPos to fn_8009E1A4 (matching the original binary). Update and
  * its helpers require a valid m_npc (and fn_8006F494 requires non-null m_npc->field_0x24C). */
@@ -250,12 +287,7 @@ class NpcSonicType : public ControlBase {
 };
 CHECK_SIZEOF(NpcSonicType, 0x58);
 
-/* File-local non-const floats matching .sdata placement (names inferred from call sites). */
-float s_maxTimer = 1.0f;
-float s_minTimer = 0.0f;
 const char *NpcSonicType::s_name = "NpcSonicType";
-float s_clampMin = 0.0f;
-float s_clampMax = 1.0f;
 
 NpcSonicType::NpcSonicType(const boost::shared_ptr<PlayerBase> &player)
     : ControlBase(player, s_name, 2) {
@@ -288,7 +320,7 @@ void NpcSonicType::Update(float dt) {
     if (lbl_8057D6A0.field_0xA8.IsStopped()) {
         return;
     }
-    if (m_npc->fn_80073708() && fn_8006F8D0(m_npc.get())->GetIdleTime() == 0.0f) {
+    if (m_npc->fn_80073708() && m_npc->GetInput()->GetIdleTime() == 0.0f) {
         InitializeArgs args(0);
         m_npc->field_0x224->fn_8009EBA4(args);
         return;
@@ -334,16 +366,13 @@ void NpcSonicType::fn_8006F494(float dt) {
 
         for (int i = 0; i < 3; i++) {
             if (i != kind) {
-                float &t = m_timers[i];
-                t -= dt;
-                t = Max(t, s_minTimer);
+                m_timers[i].Subtract(dt);
             }
         }
         if (kind != 0) {
-            float &t = m_timers[kind];
-            t += dt;
-            t = Min(t, s_maxTimer);
-            if (t >= 1.0f) {
+            UnkFloat_8006FC34 &timer = m_timers[kind];
+            timer.Add(dt);
+            if (timer.m_value >= 1.0f) {
                 m_target = target;
                 m_targetKind = kind;
             }
@@ -355,9 +384,7 @@ void NpcSonicType::fn_8006F494(float dt) {
 
 void NpcSonicType::fn_8006F41C(float dt) {
     for (int i = 0; i < 3; i++) {
-        float &t = m_timers[i];
-        t -= dt;
-        t = Max(t, s_minTimer);
+        m_timers[i].Subtract(dt);
     }
 }
 
@@ -450,7 +477,7 @@ void NpcSonicType::fn_8006E984(float) {
     float horizDist = perp.Length();
     float vertDist = par.Length();
 
-    if (m_timers[m_targetKind] <= 0.0f) {
+    if (m_timers[m_targetKind].m_value <= 0.0f) {
         m_state = 0;
         m_targetKind = 0;
         m_target.reset();
@@ -637,7 +664,7 @@ void NpcSonicType::fn_8006E014(float dt) {
         if (dot > 0.26f) {
             float t = (dot - 0.26f) / 0.74f;
             t += 0.5f;
-            t = Clamp(t, s_clampMin, s_clampMax);
+            t = Clamp(t, 0.0f, 1.0f);
             t = pow(static_cast<double>(t), 0.5);
 
             UnkPlayerRecord_80078CEC *rec = target->field_0x250->fn_800A82C8(0);
@@ -680,11 +707,6 @@ void NpcSonicType::fn_8006DE7C(const boost::shared_ptr<PlayerBase> &target) {
 }
 
 } // namespace
-
-/* Returns player->field_0x218.get() (requires non-null player; declared in PlayerBase.h). */
-extern "C" UnkObject_80079F8C *fn_8006F8D0(PlayerBase *player) {
-    return player->field_0x218.get();
-}
 
 ControlBase *fn_8006DE34(const boost::shared_ptr<PlayerBase> &player) {
     return new NpcSonicType(player);

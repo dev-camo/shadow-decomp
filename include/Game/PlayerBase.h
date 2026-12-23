@@ -271,6 +271,14 @@ class PlayerBase : public PlayerObject {
         return m_radius;
     }
 
+    /* Returns the player's input (name inferred). Inline in the original: its one copy, at
+     * 0x8006F8D0 in USA (GUPE8P), stands in the first file in link order that calls it, behind the
+     * first function that does (NpcSonicType::Update), and the PS2 release (SLUS-21261) expands it
+     * everywhere and calls scoped_ptr's get (0x3AEA20). */
+    UnkObject_80079F8C *GetInput() {
+        return field_0x218.get();
+    }
+
     /* Collision-event callback (assigned via fn_80086228, cleared via fn_800858B0). */
     /* 0x068 */ UnkCollisionEventCallback_8007A3D4 field_0x68;
     /* The motion task dispatches its decoded events through this callback. */
@@ -614,8 +622,6 @@ void fn_80095AF4(UnkObject_80095BD4 *object);
  * bool returns, the bool parameters, fn_80093DD0's by-value result and the parameter and pointer
  * types are inferred; the behaviour comes from their bodies). */
 extern "C" {
-/* Returns the object that the owner at 0x218 of player holds. */
-UnkObject_80079F8C *fn_8006F8D0(Player::PlayerBase *player);
 /* Adds 1 to (add true) or subtracts 1 from the word index of the counters at 0x280 of player.
  * player must be non-null and index must be 0 or 1 (unchecked). */
 void fn_80078F2C(Player::PlayerBase *player, int index, bool add);
