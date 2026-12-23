@@ -2,15 +2,7 @@
  * 0x801ABDB8..0x801AC8E4, Japan (GUPJ8P) 0x801AC11C..0x801ACC48, PAL (GUPP8P)
  * 0x801AC158..0x801ACC84). Rebuilds the route stage-flag array (field_0x14) and "line%3d-%3d"
  * edge map (field_0x4) from save data. Definitions are in reverse address order because the C++
- * compiler emits them in reverse definition order.
- *
- * NonMatching: 31/34 functions (2,688/2,860 code bytes, 93.99% exact / 95.24% fuzzy) and 32/112
- * data bytes (.bss s_lineBuf) match in GUPE8P, GUPJ8P, and GUPP8P (raw USA section sizes: .text
- * 0x1348 vs 0xB2C, .rodata 0x67 vs 0x48, .bss 0x3ED8 vs 0x20, .sdata 0x3 vs 0x8, .sbss 0x11 vs
- * 0x0).
- * The differences are MSL std::less<std::string>::operator() / operator< / basic_string::compare,
- * plus linker-discarded weak basic_string / __tree_ops copies, singleton accessors and statics, and
- * metadata. */
+ * compiler emits them in reverse definition order. */
 #include "Game/UnkObject_801AC1B4.h"
 
 #include <cstdio>

@@ -69,7 +69,8 @@ class basic_string {
         data_ = 0;
         capacity_.n_ = 0;
     }
-    /* Only declared: the game's copy of this is still in unrecovered code. */
+    /* Copies the characters of the C string s (the game's copy: USA 0x8004F888). A length above
+     * a.max_size() - 1 is fatal ("string constructor: n > max_size"). */
     basic_string(const charT *s, const Allocator &a = Allocator());
     /* Copies str's allocator and characters; the new buffer's capacity is str's length rounded up
      * to 3 more than a multiple of 4. */
@@ -91,8 +92,9 @@ class basic_string {
 
     /* The characters, or an empty string while there are none. */
     const charT *c_str() const;
-    /* The characters (null while there are none). Through __data: the game's compare calls this out
-     * of line (copy at USA 0x80040224), which shows that it calls another inline function. */
+    /* The characters (null while there are none). Through __data: the game's two copies of compare
+     * (USA 0x8004013C, 0x801AC364) call this out of line (0x80040224), which shows that it calls
+     * another inline function. */
     const charT *data() const {
         return __data();
     }
@@ -130,8 +132,12 @@ class basic_string {
         return capacity_;
     }
 
-    /* Compares the characters with the n2 characters at s; negative, zero or positive as this
-     * string orders first, equal or after. */
+    /* Compare the characters with those of str or of the C string s; negative, zero or positive as
+     * this string orders first, equal or after. The copy for str (USA 0x801AC364) reads this
+     * string's length before it calls data(), so it gets the length from size(). */
+    int compare(const basic_string &str) const {
+        return compare(0, size(), str.data(), str.size());
+    }
     int compare(const charT *s) const {
         return compare(0, size_, s, traits::length(s));
     }
@@ -378,12 +384,14 @@ basic_string<charT, traits, Allocator>::append(const charT *s, size_type n) {
     return *this;
 }
 
-/* Matching workaround: declare operator==, operator!= and operator+ without inline before the
- * inline definitions below (as std::swap in <utility>). This compiler takes a template's linkage
- * from its first declaration: inline-first makes local copies (preventing linker deduplication of
- * operator== in UnkObject_802B585C.o and breaking shared operator+ calls from PlayerCommand.o),
- * while non-inline out-of-line templates emit after Create instead of in the original's
- * inline-after-caller order. Revisit if a cleaner inline-linkage form is found. */
+/* Matching workaround: declare operator==, operator!=, operator< and operator+ without inline
+ * before the inline definitions below (as std::swap in <utility>). This compiler takes a template's
+ * linkage from its first declaration: inline-first makes local copies (preventing linker
+ * deduplication of operator== in UnkObject_802B585C.o and breaking shared operator+ calls from
+ * PlayerCommand.o), while non-inline out-of-line templates emit after Create instead of in the
+ * original's inline-after-caller order. operator< only follows the others: the original calls its
+ * one copy (USA 0x801AC340) from the copy of std::less alone, which does not show its linkage.
+ * Revisit if a cleaner inline-linkage form is found. */
 template <class charT, class traits, class Allocator>
 bool operator==(const basic_string<charT, traits, Allocator> &lhs, const charT *rhs);
 
@@ -398,6 +406,16 @@ bool operator!=(const basic_string<charT, traits, Allocator> &lhs, const charT *
 template <class charT, class traits, class Allocator>
 inline bool operator!=(const basic_string<charT, traits, Allocator> &lhs, const charT *rhs) {
     return lhs.compare(rhs) != 0;
+}
+
+template <class charT, class traits, class Allocator>
+bool operator<(const basic_string<charT, traits, Allocator> &lhs,
+               const basic_string<charT, traits, Allocator> &rhs);
+
+template <class charT, class traits, class Allocator>
+inline bool operator<(const basic_string<charT, traits, Allocator> &lhs,
+                      const basic_string<charT, traits, Allocator> &rhs) {
+    return lhs.compare(rhs) < 0;
 }
 
 template <class charT, class traits, class Allocator>
