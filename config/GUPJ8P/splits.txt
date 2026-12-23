@@ -9311,9 +9311,15 @@ rw/fn_804A2C90.c:
 	.sdata2     start:0x805FBA78 end:0x805FBAB0
 
 rw/fn_804A55CC.c:
-	.text       start:0x804A5C0C end:0x804A731C
+	.text       start:0x804A5C0C end:0x804A6768
+
+rw/fn_804A6128.c:
+	.text       start:0x804A6768 end:0x804A72B4
 	.sbss       start:0x805F1CD8 end:0x805F1CE0
 	.sdata2     start:0x805FBAB0 end:0x805FBAC0
+
+rw/fn_804A6C74.c:
+	.text       start:0x804A72B4 end:0x804A731C
 
 rw/fn_804A6CDC.c:
 	.text       start:0x804A731C end:0x804A8CDC

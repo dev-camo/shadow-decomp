@@ -405,13 +405,40 @@ typedef struct RpMTEffectGameCube {
 } RpMTEffectGameCube;
 CHECK_SIZEOF(RpMTEffectGameCube, 0x8C);
 
+/* The fields of a TEV stage's packed indirect setup (GXSetTevIndirect) (name inferred) */
+typedef struct MTEffectGameCubeIndirect {
+    /* 0x00 */ RwUInt32 indStage;
+    /* 0x04 */ RwUInt32 format;
+    /* 0x08 */ RwUInt32 biasSel;
+    /* 0x0C */ RwUInt32 matrixSel;
+    /* 0x10 */ RwUInt32 wrapS;
+    /* 0x14 */ RwUInt32 wrapT;
+    /* 0x18 */ RwUInt8 addPrev;
+    /* 0x19 */ RwUInt8 utcLod;
+    /* 0x1C */ RwUInt32 alphaSel;
+} MTEffectGameCubeIndirect;
+CHECK_SIZEOF(MTEffectGameCubeIndirect, 0x20);
+
+/* A GameCube material's platform data: callbacks around rendering it with its effect (name
+ * inferred) */
+typedef void (*MTGameCubeRenderCallBack)(RpMaterial *material, RpAtomic *atomic,
+                                         RpGameCubeRenderMesh *renderMesh, void *data);
+typedef struct MTGameCubeMaterialData {
+    /* 0x0 */ MTGameCubeRenderCallBack preRender;
+    /* 0x4 */ MTGameCubeRenderCallBack postRender;
+    /* 0x8 */ void *data;
+} MTGameCubeMaterialData;
+CHECK_SIZEOF(MTGameCubeMaterialData, 0xC);
+
 /* GameCube multi-texture effects (inferred) */
 RwBool fn_804A5F08(void); /* registers the GameCube effect callbacks */
 /* creates a GameCube effect with room for the stages, generators and matrices */
 RpMTEffect *fn_804A5F48(RwUInt32 numTevStages, RwUInt32 numTexGens, RwUInt32 numTexMtx,
                         RwUInt32 numIndStages, RwUInt32 numIndMtx);
 MTEffectGameCube *fn_804A60D0(RpMTEffect *effect); /* its GameCube data */
-RwBool fn_804A6C30(void);                          /* registers the GameCube engine plugin */
+/* unpacks a TEV stage's indirect setup */
+void fn_804A60D8(MTEffectGameCubeIndirect *indirect, const RwUInt32 *packed);
+RwBool fn_804A6C30(void); /* registers the GameCube engine plugin */
 
 /* renders a mesh with its material's GameCube multi-texture effect (inferred) */
 void fn_804A6A08(RpGameCubeDisplayList *displayList, RpMaterial *material, RpAtomic *atomic,
