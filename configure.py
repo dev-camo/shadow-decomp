@@ -1026,10 +1026,10 @@ config.libs = [
             Object(Matching, "rw/world/pipe/p2/gcn/instance/vtxdesc.c", cflags=cflags_game),
             Object(Matching, "rw/tool/2d/brush.c", cflags=cflags_game),
             Object(Matching, "rw/tool/2d/gstate.c", cflags=cflags_game),
-            # Matching workaround: level 7 limits recursion in fn_80476830. The lowest
-            # inline_max_size that also matches fn_80474C7C without regressions is 481.
-            # Values 481 through 487 work. At 480 fn_80475E2C and fn_804760C8 lose a
-            # level, and at 488 fn_80474C7C gains one. The original settings are unknown.
+            # Matching workaround: level 7 limits recursion in Rt2dPathUnlock. The lowest
+            # inline_max_size that also matches Rt2dPathMoveto without regressions is 481.
+            # Values 481 through 487 work. At 480 Rt2dPathDestroy and rt2dPathDestruct lose a
+            # level, and at 488 Rt2dPathMoveto gains one. The original settings are unknown.
             # Revisit if the recursive source forms or library flags are recovered.
             Object(
                 Matching,

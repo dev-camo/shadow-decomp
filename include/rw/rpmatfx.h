@@ -214,7 +214,7 @@ typedef struct rpMultiTextureGlobals {
 } rpMultiTextureGlobals;
 CHECK_SIZEOF(rpMultiTextureGlobals, 0x18);
 
-extern RwModuleInfo _rpMultiTextureModule; /* the multi-texturing module */
+extern RwModuleInfo _rpMultiTextureModule;
 
 #define MULTITEXTUREGLOBALS()                                                                      \
     RWPLUGINOFFSET(rpMultiTextureGlobals, RwEngineInstance, _rpMultiTextureModule.globalsOffset)

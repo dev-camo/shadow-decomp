@@ -140,10 +140,10 @@ int fn_8005114C(void) {
     if (fs != 0) {
         fn_8032CCFC();
         fs->errorCallBack = fn_8032BD7C;
-        if (!fn_80479BAC(fs)) {
+        if (!RtFSManagerRegister(fs)) {
             return 0;
         }
-        fn_8047A168(fs);
+        RtFSManagerSetDefaultFileSystem(fs);
     } else {
         return 0;
     }
@@ -203,7 +203,7 @@ void fn_800513B4(RwCamera *camera) {
 void fn_800513DC(void) {}
 
 void *fn_800513E0(const RwChar *name, const RwChar *access) {
-    return fn_8047A178(name, access);
+    return RwFopen(name, access);
 }
 
 /* Draws str at character-cell coordinates (col, row), scaled to pixels in place. Flag bits: 1/2
@@ -215,7 +215,7 @@ void fn_80051400(RtCharset *charset, const RwChar *str, int col, int row, int fl
     u32 height = ((RwCamera *)RwEngineInstance->curCamera)->frameBuffer->height;
     int len;
 
-    fn_80478B5C(charset, &desc);
+    RtCharsetGetDesc(charset, &desc);
     len = (int)rwstrlen(str);
 
     col *= desc.width;

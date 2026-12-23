@@ -136,17 +136,17 @@ CHECK_SIZEOF(struct RtFileSystem, 0x64);
 #define RTFS_NOTIFY_UNREGISTER 2
 
 /* file systems (inferred) */
-RwInt32 fn_80479598(RtFileSystem *fileSystem, RwInt32 maxNbOpenFiles, const RwChar *name,
-                    const RwChar *deviceName); /* sets up a file system */
-const RwChar *fn_80479698(const RwChar *path); /* the path after its device name */
-RwChar *fn_8047971C(RwChar *buffer, RwInt32 bufferSize, const RwChar *prefix, const RwChar *path,
-                    RwChar separator);                            /* joins a prefix and a path */
-RwBool fn_804797F0(RtFileSystem *fileSystem, const RwChar *name); /* whether a file exists */
-RwBool fn_80479848(RtFile *file);                                 /* whether at its end */
-void fn_80479894(RtFileSystem *fileSystem, RwInt32 notification);
-RwInt32 fn_804798FC(RtFileSystem *fileSystem, const RwChar *deviceName); /* sets the device */
-void fn_804799B8(RtFileSystem *fileSystem, RwBool asyncMode);            /* sets asyncMode */
-RwBool fn_804799C0(RtFileSystem *fileSystem);                            /* gets asyncMode */
+RwInt32 _rtFSInit(RtFileSystem *fileSystem, RwInt32 maxNbOpenFiles, const RwChar *name,
+                  const RwChar *deviceName);                    /* sets up a file system */
+const RwChar *_rtGetFileNameFromDeviceName(const RwChar *path); /* the path after its device name */
+RwChar *_rtFSBuildFileName(RwChar *buffer, RwInt32 bufferSize, const RwChar *prefix,
+                           const RwChar *path, RwChar separator); /* joins a prefix and a path */
+RwBool _rtFSFileExists(RtFileSystem *fileSystem, const RwChar *name);
+RwBool _rtFSIsEOF(RtFile *file); /* whether at its end */
+void _rtFileSystemTriggerCallBack(RtFileSystem *fileSystem, RwInt32 notification);
+RwInt32 RtFileSystemSetDeviceName(RtFileSystem *fileSystem, const RwChar *deviceName);
+void fn_804799B8(RtFileSystem *fileSystem, RwBool asyncMode); /* sets asyncMode */
+RwBool fn_804799C0(RtFileSystem *fileSystem);                 /* gets asyncMode */
 void fn_804799C8(RtFile *file); /* completes an asynchronous operation */
 
 /* The file system manager (0x18 bytes) */
@@ -161,21 +161,23 @@ typedef struct RtFSManager {
 CHECK_SIZEOF(RtFSManager, 0x18);
 
 /* the file system manager (inferred) */
-RwBool fn_80479A50(RwInt32 maxNbFS);           /* opens */
-void fn_80479A80(void);                        /* closes, unregistering every file system */
-RwBool fn_80479B48(void);                      /* whether another one fits */
-RwBool fn_80479BAC(RtFileSystem *fileSystem);  /* registers */
-RtFileSystem *fn_80479C74(const RwChar *name); /* by name, or NULL */
-RwBool fn_80479D08(const RwChar *name);        /* whether a name is in use */
-RtFile *fn_80479DCC(RtFileSystem *fileSystem, const RwChar *name, RtFileAccessFlag mode,
-                    RtFileCallBack callBack, void *callBackData); /* opens a file */
-RtFile *fn_80479F50(const RwChar *name, RtFileAccessFlag mode, RtFileCallBack callBack,
-                    void *callBackData);             /* opens a file by its path */
-RtFSManager *fn_80479FC4(void);                      /* the manager */
-RtFileSystem *fn_80479FD0(const RwChar *deviceName); /* by device name, or NULL */
-RtFileSystem *fn_8047A044(const RwChar *path);       /* of a path, or the default */
-void fn_8047A168(RtFileSystem *fileSystem);          /* sets the default */
-RtFileSystem *fn_8047A170(void);                     /* the default */
+RwBool RtFSManagerOpen(RwInt32 maxNbFS);
+void fn_80479A80(void);                      /* closes, unregistering every file system */
+RwBool _rtFSManagerIsNewFSRegistrable(void); /* whether another one fits */
+RwBool RtFSManagerRegister(RtFileSystem *fileSystem);
+RtFileSystem *RtFSManagerGetFileSystemFromName(const RwChar *name); /* by name, or NULL */
+RwBool _rtFSManagerIsFSNameInUse(const RwChar *name);
+RtFile *_rtFSManagerFOpenOnFS(RtFileSystem *fileSystem, const RwChar *name, RtFileAccessFlag mode,
+                              RtFileCallBack callBack, void *callBackData); /* opens a file */
+RtFile *RtFSManagerFOpen(const RwChar *name, RtFileAccessFlag mode, RtFileCallBack callBack,
+                         void *callBackData); /* opens a file by its path */
+RtFSManager *_rtGetFSManager(void);
+/* by device name, or NULL */
+RtFileSystem *_rtGetFileSystemFromDeviceName(const RwChar *deviceName);
+/* of a path, or the default */
+RtFileSystem *RtFSManagerGetFileSystemFromFileName(const RwChar *path);
+void RtFSManagerSetDefaultFileSystem(RtFileSystem *fileSystem);
+RtFileSystem *RtFSManagerGetDefaultFileSystem(void);
 
 #ifdef __cplusplus
 }

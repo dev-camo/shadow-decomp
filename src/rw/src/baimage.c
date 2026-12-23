@@ -447,7 +447,7 @@ static const RwChar *ImagePathForAllFullNames(const RwChar *name, RwInt32 extraL
 static RwChar *ImageAttempRead(RwChar *path, void *data) {
     ImageReadData *readData = (ImageReadData *)data;
 
-    if (fn_8047A67C(path)) {
+    if (RwFexist(path)) {
         readData->image = readData->imageRead(path);
         if (readData->image != NULL) {
             return NULL;
@@ -465,12 +465,12 @@ static RwChar *ImageDetermineExtender(RwChar *path, void *data) {
 
     for (format = RWIMAGEGLOBAL(imageFormats); format != NULL; format = format->nextFormat) {
         rwstrcpy(pathEnd, format->lowerCaseExtension);
-        if (fn_8047A67C(path)) {
+        if (RwFexist(path)) {
             *extension = format->lowerCaseExtension;
             return NULL;
         }
         rwstrcpy(pathEnd, format->upperCaseExtension);
-        if (fn_8047A67C(path)) {
+        if (RwFexist(path)) {
             *extension = format->upperCaseExtension;
             return NULL;
         }

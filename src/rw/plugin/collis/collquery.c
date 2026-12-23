@@ -404,7 +404,8 @@ static void WorldForAllTriIntsecBBox(RpWorld *world, RpIntersection *intersectio
                 v0 = &vertices[triangle->vertIndex[0]];
                 v1 = &vertices[triangle->vertIndex[1]];
                 v2 = &vertices[triangle->vertIndex[2]];
-                if (clipFlags != 0 && !fn_8047BDD0(&intersection->t.box, v0, v1, v2)) {
+                if (clipFlags != 0 &&
+                    !RtIntersectionBBoxTriangle(&intersection->t.box, v0, v1, v2)) {
                     continue;
                 }
 
@@ -554,7 +555,8 @@ static void WorldForAllTriIntsecSphere(RpWorld *world, const RwSphere *sphere,
                     offset.z = sphere->center.z - v0->z;
                     distance = offset.x * collTri.normal.x + offset.y * collTri.normal.y +
                                offset.z * collTri.normal.z;
-                } else if (!fn_8047B720(sphere, v0, v1, v2, &collTri.normal, &distance)) {
+                } else if (!RtIntersectionSphereTriangle(sphere, v0, v1, v2, &collTri.normal,
+                                                         &distance)) {
                     continue;
                 }
 

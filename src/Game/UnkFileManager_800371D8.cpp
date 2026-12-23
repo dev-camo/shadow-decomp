@@ -37,17 +37,17 @@ u32 UnkFileManager_800371D8::Read(RtFile *file, void **buffer, u32 bufferSize, i
             u8 *out = static_cast<u8 *>(*buffer);
             while (remaining != 0) {
                 if (remaining > chunkSize) {
-                    total += chunkSize * fn_8047A3E0(out, chunkSize, 1, file);
+                    total += chunkSize * RwFread(out, chunkSize, 1, file);
                     remaining -= chunkSize;
                     out += chunkSize;
                 } else {
-                    total += ((remaining + 31) & ~31) * fn_8047A3E0(out, remaining, 1, file);
+                    total += ((remaining + 31) & ~31) * RwFread(out, remaining, 1, file);
                     remaining = 0;
                 }
             }
         } else {
-            total = file->length.supportValue *
-                    fn_8047A3E0(*buffer, file->length.supportValue, 1, file);
+            total =
+                file->length.supportValue * RwFread(*buffer, file->length.supportValue, 1, file);
         }
         return total;
     }
@@ -63,7 +63,7 @@ void *UnkFileManager_800371D8::Load(const char *path, u32 *size) {
         if (size != NULL) {
             *size = bytes;
         }
-        fn_8047A388(file);
+        RwFclose(file);
     }
     return buffer;
 }
@@ -127,14 +127,14 @@ int UnkFileManager_800371D8::ReadDirectory(UnkDirEntry_80044EAC **outEntries, co
 }
 
 bool UnkFileManager_800371D8::Exists(const char *path) {
-    return fn_8047A67C(path);
+    return RwFexist(path);
 }
 
 u32 UnkFileManager_800371D8::GetFileSize(const char *path) {
     RtFile *file = static_cast<RtFile *>(fn_800513E0(path, "rb"));
     if (file != NULL) {
         u32 size = static_cast<u32>(file->length.supportValue);
-        fn_8047A388(file);
+        RwFclose(file);
         return size;
     }
     return 0;

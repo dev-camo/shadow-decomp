@@ -18,7 +18,7 @@ CHECK_SIZEOF(MultiTextureStreamHeader, 0x4);
 RwModuleInfo _rpMultiTextureModule = {0, 0};
 rpMultiTexturePlatform RegEntries[rpMTNUMPLATFORMS]; /* each platform's material plugin */
 
-/* Creates an empty texture set of numTextures textures for a platform (name inferred) */
+/* Creates an empty texture set of numTextures textures for a platform */
 static inline RpMultiTexture *MultiTextureCreate(rpMultiTexturePlatform *platform,
                                                  RwUInt32 numTextures) {
     RwInt32 size;
@@ -40,7 +40,7 @@ static inline RpMultiTexture *MultiTextureCreate(rpMultiTexturePlatform *platfor
     return multiTexture;
 }
 
-/* Releases a texture set's textures and effect and frees it (name inferred) */
+/* Releases a texture set's textures and effect and frees it */
 static inline void MultiTextureDestroy(RpMultiTexture *multiTexture) {
     RwUInt32 i;
 

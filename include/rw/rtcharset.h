@@ -40,22 +40,22 @@ typedef struct _RtCharsetBuffer {
 } RtCharsetBuffer;
 CHECK_SIZEOF(RtCharsetBuffer, 0x14);
 
-extern RtCharsetBuffer lbl_8056DD68;
+extern RtCharsetBuffer _rtgBuffer;
 
 /* the toolkit (inferred) */
 RtCharset *fn_80478700(RtCharset *charSet, const RwChar *string, RwInt32 x,
                        RwInt32 y); /* prints a string */
 RtCharset *fn_80478AC8(RtCharset *charSet, const RwChar *string, RwInt32 x,
                        RwInt32 y); /* forwards to fn_80478700 */
-const RwUInt8 *fn_80478AE8(RtCharsetDesc *desc,
-                           RwInt32 *rasSize); /* the font, its metrics and raster size */
-RtCharset *fn_80478B5C(RtCharset *charSet, RtCharsetDesc *desc); /* gets the metrics */
-RtCharset *fn_80478C14(RtCharset *charSet, const RwRGBA *foreGround,
-                       const RwRGBA *backGround); /* draws the font in two colours */
+const RwUInt8 *_rtCharsetAtariFontGet(RtCharsetDesc *desc,
+                                      RwInt32 *rasSize); /* the font, its metrics and raster size */
+RtCharset *RtCharsetGetDesc(RtCharset *charSet, RtCharsetDesc *desc); /* gets the metrics */
+RtCharset *RtCharsetSetColors(RtCharset *charSet, const RwRGBA *foreGround,
+                              const RwRGBA *backGround); /* draws the font in two colours */
 RwBool RtCharsetDestroy(RtCharset *charSet);
-RtCharset *fn_80478DE0(const RwRGBA *foreGround, const RwRGBA *backGround); /* creates */
-void fn_80478F00(void);                                                     /* closes */
-RwBool fn_80478F74(void);                                                   /* opens */
+RtCharset *RtCharsetCreate(const RwRGBA *foreGround, const RwRGBA *backGround);
+void RtCharsetClose(void);
+RwBool RtCharsetOpen(void);
 
 #ifdef __cplusplus
 }

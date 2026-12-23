@@ -89,7 +89,7 @@ TMessageDisp::~TMessageDisp() {
 
 extern "C" void fn_8004AB28(TMessageDisp *self) {
     RwCamera *cam = UnkSingleton_8000DCC0::Instance()->field_0x0;
-    fn_80474228(1.01f * cam->nearPlane);
+    Rt2dDeviceSetFlat(1.01f * cam->nearPlane);
     self->m_activeFont = NULL;
     memset(self->m_fonts, 0, sizeof(self->m_fonts));
     fn_80049EC4(self);
@@ -98,7 +98,7 @@ extern "C" void fn_8004AB28(TMessageDisp *self) {
 extern "C" void fn_8004AAE4(TMessageDisp *self) {
     fn_8004A7B4(self);
     if (self->m_brush != NULL) {
-        fn_80470620(self->m_brush);
+        Rt2dBrushDestroy(self->m_brush);
         self->m_brush = NULL;
     }
 }
@@ -162,7 +162,7 @@ extern "C" bool fn_8004A86C(TMessageDisp *self, const char *name) {
 extern "C" void fn_8004A7B4(TMessageDisp *self) {
     for (int i = 0; i < 10; i++) {
         if (self->m_fonts[i].font != NULL) {
-            fn_804736CC(self->m_fonts[i].font);
+            Rt2dFontDestroy(self->m_fonts[i].font);
             self->m_fonts[i].font = NULL;
             if (self->m_fonts[i].charTable != NULL) {
                 fn_80049B34(self->m_fonts[i].charTable);
@@ -186,7 +186,7 @@ extern "C" void fn_8004A7B4(TMessageDisp *self) {
 
 extern "C" bool fn_8004A684(TMessageDisp *self, const char *path) {
     char *fontPath = fn_80051810("./fonts/");
-    fn_80473460(fontPath);
+    Rt2dFontSetPath(fontPath);
     fn_80051830(fontPath);
 
     char fntPath[0x100];
@@ -227,7 +227,7 @@ extern "C" Rt2dFont *fn_8004A604(TMessageDisp *self, const char *path) {
     if (slot < 0) {
         return NULL;
     }
-    Rt2dFont *font = fn_80473CE0(path);
+    Rt2dFont *font = Rt2dFontRead(path);
     if (font != NULL) {
         self->m_fonts[slot].font = font;
         self->m_fonts[slot].charTable = static_cast<int *>(fn_80049B60(0x400, 1, 1));
@@ -306,8 +306,8 @@ extern "C" bool fn_8004A074(TMessageDisp *self, const u16 *text, float x, float 
         y *= kWideScale.y;
     }
 
-    fn_804747A0();
-    fn_80473ECC();
+    Rt2dCTMPush();
+    Rt2dCTMSetIdentity();
 
     if (text != lbl_80573340.text) {
         fn_8004A47C(self, text);
@@ -402,7 +402,7 @@ extern "C" bool fn_8004A074(TMessageDisp *self, const u16 *text, float x, float 
     RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(lbl_805EE184));
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, reinterpret_cast<void *>(lbl_805EE188));
     RwRenderStateSet(rwRENDERSTATECULLMODE, reinterpret_cast<void *>(lbl_805EE18C));
-    fn_804748C8();
+    Rt2dCTMPop();
     return true;
 }
 
@@ -415,12 +415,12 @@ extern "C" bool fn_80049FB8(TMessageDisp *self, u16 ch, RwV2d *pos, bool draw) {
     fn_80049F68(self, font);
     lbl_805E38C8[0] = ch;
     if (draw) {
-        fn_80473D10(self->m_activeFont, reinterpret_cast<const char *>(lbl_805E38C8),
-                    self->field_0x64, pos, self->m_brush);
+        Rt2dFontShow(self->m_activeFont, reinterpret_cast<const char *>(lbl_805E38C8),
+                     self->field_0x64, pos, self->m_brush);
     }
-    float height = fn_8047353C(font);
-    float width =
-        fn_80473584(font, reinterpret_cast<const char *>(lbl_805E38C8), self->field_0x64 * height);
+    float height = Rt2dFontGetHeight(font);
+    float width = Rt2dFontGetStringWidth(font, reinterpret_cast<const char *>(lbl_805E38C8),
+                                         self->field_0x64 * height);
     pos->x += width;
     return true;
 }
@@ -452,11 +452,11 @@ extern "C" int fn_80049F2C(TMessageDisp *self) {
 extern "C" void fn_80049EC4(TMessageDisp *self) {
     RwRGBA color = {0xFE, 0xFE, 0xFE, 0xFE};
     if (self->m_brush != NULL) {
-        fn_80470620(self->m_brush);
+        Rt2dBrushDestroy(self->m_brush);
         self->m_brush = NULL;
     }
-    self->m_brush = fn_8047054C();
-    fn_80470694(self->m_brush, &color, &color, &color, &color);
+    self->m_brush = Rt2dBrushCreate();
+    Rt2dBrushSetRGBA(self->m_brush, &color, &color, &color, &color);
 }
 
 /* Matching workaround: inferred inline helper (name inferred). Its body is the whole of

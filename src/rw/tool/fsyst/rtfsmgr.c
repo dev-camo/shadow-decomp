@@ -15,23 +15,23 @@
 #define SEEK_CUR 1
 #define SEEK_END 2
 
-static RtFSManager lbl_805E2A40;
-static RtFileSystem *g_rtDefaultFileSystem; /* the default file system (name inferred) */
+static RtFSManager fsm;
+static RtFileSystem *defaultFileSystem;
 
-RwBool fn_80479A50(RwInt32 maxNbFS) {
-    lbl_805E2A40.nbFS = 0;
-    lbl_805E2A40.maxNbFS = maxNbFS;
-    lbl_805E2A40.errorCallBack = NULL;
-    g_rtDefaultFileSystem = NULL;
-    lbl_805E2A40.fileSystems = NULL;
-    lbl_805E2A40.isInit = TRUE;
+RwBool RtFSManagerOpen(RwInt32 maxNbFS) {
+    fsm.nbFS = 0;
+    fsm.maxNbFS = maxNbFS;
+    fsm.errorCallBack = NULL;
+    defaultFileSystem = NULL;
+    fsm.fileSystems = NULL;
+    fsm.isInit = TRUE;
     return TRUE;
 }
 
 void fn_80479A80(void) {
-    if (lbl_805E2A40.isInit == TRUE) {
+    if (fsm.isInit == TRUE) {
         RtFileSystem *next;
-        RtFileSystem *fileSystem = lbl_805E2A40.fileSystems;
+        RtFileSystem *fileSystem = fsm.fileSystems;
 
         while (fileSystem != NULL) {
             next = fileSystem->next;
@@ -39,38 +39,38 @@ void fn_80479A80(void) {
             fileSystem->close(fileSystem);
             RwFree(fileSystem->deviceName);
             fileSystem->deviceName = NULL;
-            fn_80479894(fileSystem, RTFS_NOTIFY_UNREGISTER);
+            _rtFileSystemTriggerCallBack(fileSystem, RTFS_NOTIFY_UNREGISTER);
             RwFree(fileSystem);
             fileSystem = next;
         }
-        lbl_805E2A40.isInit = FALSE;
-        lbl_805E2A40.nbFS = 0;
+        fsm.isInit = FALSE;
+        fsm.nbFS = 0;
     }
 }
 
 /* Reports an error to the manager's error callback */
 #define RTFSMERROR(error)                                                                          \
     do {                                                                                           \
-        if (lbl_805E2A40.errorCallBack != NULL) {                                                  \
-            lbl_805E2A40.errorCallBack(error);                                                     \
+        if (fsm.errorCallBack != NULL) {                                                           \
+            fsm.errorCallBack(error);                                                              \
         }                                                                                          \
     } while (0)
 
-RwBool fn_80479B48(void) {
-    if (lbl_805E2A40.maxNbFS > 0 && lbl_805E2A40.nbFS + 1 > lbl_805E2A40.maxNbFS) {
+RwBool _rtFSManagerIsNewFSRegistrable(void) {
+    if (fsm.maxNbFS > 0 && fsm.nbFS + 1 > fsm.maxNbFS) {
         RTFSMERROR(RTFSM_ERROR_TOOMANYFS);
         return FALSE;
     }
     return TRUE;
 }
 
-RwBool fn_80479BAC(RtFileSystem *fileSystem) {
-    if (fn_80479B48()) {
-        if (fn_80479C74(fileSystem->name) == NULL) {
-            fn_80479894(fileSystem, RTFS_NOTIFY_REGISTER);
-            fileSystem->next = lbl_805E2A40.fileSystems;
-            lbl_805E2A40.fileSystems = fileSystem;
-            lbl_805E2A40.nbFS++;
+RwBool RtFSManagerRegister(RtFileSystem *fileSystem) {
+    if (_rtFSManagerIsNewFSRegistrable()) {
+        if (RtFSManagerGetFileSystemFromName(fileSystem->name) == NULL) {
+            _rtFileSystemTriggerCallBack(fileSystem, RTFS_NOTIFY_REGISTER);
+            fileSystem->next = fsm.fileSystems;
+            fsm.fileSystems = fileSystem;
+            fsm.nbFS++;
             return TRUE;
         }
         return FALSE;
@@ -78,10 +78,10 @@ RwBool fn_80479BAC(RtFileSystem *fileSystem) {
     return FALSE;
 }
 
-RtFileSystem *fn_80479C74(const RwChar *name) {
+RtFileSystem *RtFSManagerGetFileSystemFromName(const RwChar *name) {
     RtFileSystem *fileSystem;
 
-    for (fileSystem = lbl_805E2A40.fileSystems; fileSystem != NULL; fileSystem = fileSystem->next) {
+    for (fileSystem = fsm.fileSystems; fileSystem != NULL; fileSystem = fileSystem->next) {
         if (rwstrcmp(fileSystem->name, name) == 0) {
             return fileSystem;
         }
@@ -90,16 +90,16 @@ RtFileSystem *fn_80479C74(const RwChar *name) {
     return NULL;
 }
 
-RwBool fn_80479D08(const RwChar *name) {
-    if (fn_80479C74(name) != NULL) {
+RwBool _rtFSManagerIsFSNameInUse(const RwChar *name) {
+    if (RtFSManagerGetFileSystemFromName(name) != NULL) {
         RTFSMERROR(RTFSM_ERROR_FSREGISTERED);
         return TRUE;
     }
     return FALSE;
 }
 
-RtFile *fn_80479DCC(RtFileSystem *fileSystem, const RwChar *name, RtFileAccessFlag mode,
-                    RtFileCallBack callBack, void *callBackData) {
+RtFile *_rtFSManagerFOpenOnFS(RtFileSystem *fileSystem, const RwChar *name, RtFileAccessFlag mode,
+                              RtFileCallBack callBack, void *callBackData) {
     RtFile *file = NULL;
 
     if (fileSystem != NULL) {
@@ -119,7 +119,7 @@ RtFile *fn_80479DCC(RtFileSystem *fileSystem, const RwChar *name, RtFileAccessFl
         OSEnableInterrupts();
 
         if (file == NULL) {
-            fn_80479FC4()->lastError = RTFSM_ERROR_NOFREEFILE;
+            _rtGetFSManager()->lastError = RTFSM_ERROR_NOFREEFILE;
             RTFSMERROR(RTFSM_ERROR_NOFREEFILE);
             return NULL;
         }
@@ -147,24 +147,24 @@ RtFile *fn_80479DCC(RtFileSystem *fileSystem, const RwChar *name, RtFileAccessFl
     return NULL;
 }
 
-RtFile *fn_80479F50(const RwChar *name, RtFileAccessFlag mode, RtFileCallBack callBack,
-                    void *callBackData) {
-    RtFileSystem *fileSystem = fn_8047A044(name);
+RtFile *RtFSManagerFOpen(const RwChar *name, RtFileAccessFlag mode, RtFileCallBack callBack,
+                         void *callBackData) {
+    RtFileSystem *fileSystem = RtFSManagerGetFileSystemFromFileName(name);
 
     if (fileSystem != NULL) {
-        return fn_80479DCC(fileSystem, name, mode, callBack, callBackData);
+        return _rtFSManagerFOpenOnFS(fileSystem, name, mode, callBack, callBackData);
     }
     return NULL;
 }
 
-RtFSManager *fn_80479FC4(void) {
-    return &lbl_805E2A40;
+RtFSManager *_rtGetFSManager(void) {
+    return &fsm;
 }
 
-RtFileSystem *fn_80479FD0(const RwChar *deviceName) {
+RtFileSystem *_rtGetFileSystemFromDeviceName(const RwChar *deviceName) {
     RtFileSystem *fileSystem;
 
-    for (fileSystem = lbl_805E2A40.fileSystems; fileSystem != NULL; fileSystem = fileSystem->next) {
+    for (fileSystem = fsm.fileSystems; fileSystem != NULL; fileSystem = fileSystem->next) {
         if (rwstricmp(deviceName, fileSystem->deviceName) == 0) {
             return fileSystem;
         }
@@ -172,8 +172,8 @@ RtFileSystem *fn_80479FD0(const RwChar *deviceName) {
     return NULL;
 }
 
-RtFileSystem *fn_8047A044(const RwChar *path) {
-    if (lbl_805E2A40.nbFS != 0) {
+RtFileSystem *RtFSManagerGetFileSystemFromFileName(const RwChar *path) {
+    if (fsm.nbFS != 0) {
         RwUInt32 length = rwstrlen(path);
         RwChar deviceName[rtFSMANAGERMAXDEVICENAME];
         RwUInt32 i;
@@ -184,30 +184,30 @@ RtFileSystem *fn_8047A044(const RwChar *path) {
 
                 strncpy(deviceName, path, i + 1);
                 deviceName[i + 1] = '\0';
-                fileSystem = fn_80479FD0(deviceName);
+                fileSystem = _rtGetFileSystemFromDeviceName(deviceName);
                 if (fileSystem != NULL) {
                     return fileSystem;
                 }
             }
         }
-        if (g_rtDefaultFileSystem != NULL) {
-            return g_rtDefaultFileSystem;
+        if (defaultFileSystem != NULL) {
+            return defaultFileSystem;
         }
     }
     RTFSMERROR(RTFSM_ERROR_FSNOTFOUND);
     return NULL;
 }
 
-void fn_8047A168(RtFileSystem *fileSystem) {
-    g_rtDefaultFileSystem = fileSystem;
+void RtFSManagerSetDefaultFileSystem(RtFileSystem *fileSystem) {
+    defaultFileSystem = fileSystem;
 }
 
-RtFileSystem *fn_8047A170(void) {
-    return g_rtDefaultFileSystem;
+RtFileSystem *RtFSManagerGetDefaultFileSystem(void) {
+    return defaultFileSystem;
 }
 
 /* Opens a file with a standard access mode string */
-void *fn_8047A178(const RwChar *name, const RwChar *access) {
+void *RwFopen(const RwChar *name, const RwChar *access) {
     RtFileAccessFlag mode = 0;
     RwBool update = FALSE;
     RwBool binary = FALSE;
@@ -243,14 +243,14 @@ void *fn_8047A178(const RwChar *name, const RwChar *access) {
             mode |= RTFILE_MODE_FLAG4;
         }
     }
-    fileSystem = fn_8047A044(name);
+    fileSystem = RtFSManagerGetFileSystemFromFileName(name);
     if (fileSystem != NULL) {
-        return fn_80479DCC(fileSystem, name, mode, NULL, NULL);
+        return _rtFSManagerFOpenOnFS(fileSystem, name, mode, NULL, NULL);
     }
     return NULL;
 }
 
-RwInt32 fn_8047A388(void *fptr) {
+RwInt32 RwFclose(void *fptr) {
     RtFileSystem *fileSystem;
     RtFile *file = fptr;
 
@@ -262,21 +262,21 @@ RwInt32 fn_8047A388(void *fptr) {
     return 0;
 }
 
-RwUInt32 fn_8047A3E0(void *buffer, RwUInt32 size, RwUInt32 count, void *fptr) {
+RwUInt32 RwFread(void *buffer, RwUInt32 size, RwUInt32 count, void *fptr) {
     RtFile *file = fptr;
     RwUInt32 bytesRead = file->fileSystem->fileRead(file, buffer, size * count);
 
     return bytesRead / size;
 }
 
-RwUInt32 fn_8047A428(const void *buffer, RwUInt32 size, RwUInt32 count, void *fptr) {
+RwUInt32 RwFwrite(const void *buffer, RwUInt32 size, RwUInt32 count, void *fptr) {
     RtFile *file = fptr;
     RwUInt32 bytesWritten = file->fileSystem->fileWrite(file, buffer, size * count);
 
     return bytesWritten / size;
 }
 
-RwInt32 fn_8047A470(void *fptr, RwInt32 offset, RwInt32 origin) {
+RwInt32 RwFseek(void *fptr, RwInt32 offset, RwInt32 origin) {
     RtFileSystem *fileSystem;
     RtFile *file = fptr;
 
@@ -306,7 +306,7 @@ RwInt32 fn_8047A470(void *fptr, RwInt32 offset, RwInt32 origin) {
 RwChar *fn_8047A518(RwChar *buffer, RwInt32 maxLen, void *fptr) {
     RtFile *file = fptr;
     RwInt32 i = 0;
-    RwInt32 numRead = fn_8047A3E0(buffer, 1, maxLen - 1, file);
+    RwInt32 numRead = RwFread(buffer, 1, maxLen - 1, file);
 
     if (numRead == 0) {
         return NULL;
@@ -316,7 +316,7 @@ RwChar *fn_8047A518(RwChar *buffer, RwInt32 maxLen, void *fptr) {
             buffer[++i] = '\0';
             /* the offset from the end of the read back to just after the newline */
             i -= numRead;
-            fn_8047A470(file, i, SEEK_CUR);
+            RwFseek(file, i, SEEK_CUR);
             return buffer;
         }
         if (buffer[i] == '\r') {
@@ -340,14 +340,14 @@ RwChar *fn_8047A518(RwChar *buffer, RwInt32 maxLen, void *fptr) {
     return buffer;
 }
 
-RwBool fn_8047A650(void *fptr) {
+RwBool RwFeof(void *fptr) {
     RtFile *file = fptr;
 
     return file->fileSystem->fileIsEOF(file);
 }
 
-RwBool fn_8047A67C(const RwChar *name) {
-    RtFileSystem *fileSystem = fn_8047A044(name);
+RwBool RwFexist(const RwChar *name) {
+    RtFileSystem *fileSystem = RtFSManagerGetFileSystemFromFileName(name);
 
     if (fileSystem == NULL) {
         return FALSE;
@@ -355,7 +355,7 @@ RwBool fn_8047A67C(const RwChar *name) {
     return fileSystem->fileExists(fileSystem, name);
 }
 
-RwInt32 fn_8047A7C0(void *fptr) {
+RwInt32 RwFtell(void *fptr) {
     RtFile *file = fptr;
 
     return (RwInt32)file->position.supportValue;

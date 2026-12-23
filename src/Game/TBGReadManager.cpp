@@ -44,7 +44,7 @@ void TFileControlAsycManager::Update(float dt) {
             m_thread = NULL;
         }
         if (m_file != NULL) {
-            fn_8047A388(m_file);
+            RwFclose(m_file);
             if (m_request.callback != NULL) {
                 m_request.callback(&m_request);
             }
@@ -149,7 +149,7 @@ void TBGReadManager::Update(float dt) {
     SetLoading(true);
 
     UnkFileRequest_80045044 *request = &s_queues[queue]->request;
-    RtFile *file = fn_80479F50(request->path, RTFILE_MODE_READ, NULL, request);
+    RtFile *file = RtFSManagerFOpen(request->path, RTFILE_MODE_READ, NULL, request);
     if (file != NULL) {
         if (request->data == NULL) {
             request->field_0x8 = static_cast<s32>(file->length.supportValue);

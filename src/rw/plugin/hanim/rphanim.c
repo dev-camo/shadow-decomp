@@ -67,7 +67,7 @@ static void *HAnimOpen(void *instance, RwInt32 offset, RwInt32 size) {
     interpInfo.keyFrameStreamWriteCB = RpHAnimKeyFrameStreamWrite;
     interpInfo.keyFrameStreamGetSizeCB = RpHAnimKeyFrameStreamGetSize;
     interpInfo.customDataSize = 0;
-    fn_80477344(&interpInfo);
+    RtAnimRegisterInterpolationScheme(&interpInfo);
     return instance;
 }
 
@@ -224,7 +224,7 @@ static RwStream *HAnimRead(RwStream *stream, RwInt32 length, void *object, RwInt
          * does */
         memset(pHierarchy, 0, sizeof(RpHAnimHierarchy));
         if (pHierarchy != NULL) {
-            pHierarchy->currentAnim = fn_804779DC(numNodes, maxInterpKeyFrameSize);
+            pHierarchy->currentAnim = RtAnimInterpolatorCreate(numNodes, maxInterpKeyFrameSize);
             pHierarchy->flags = flags;
             pHierarchy->parentFrame = object;
             pHierarchy->numNodes = numNodes;
@@ -299,7 +299,7 @@ RpHAnimHierarchy *RpHAnimHierarchyCreate(RwInt32 numNodes, RwUInt32 *nodeFlags, 
 
     ptr = RwFreeListAlloc(RpHAnimAtomicGlobals.HAnimFreeList, rwMEMHINT_HANIM);
     pHierarchy = ptr;
-    pHierarchy->currentAnim = fn_804779DC(numNodes, maxInterpKeyFrameSize);
+    pHierarchy->currentAnim = RtAnimInterpolatorCreate(numNodes, maxInterpKeyFrameSize);
     pHierarchy->flags = flags;
     pHierarchy->numNodes = numNodes;
     pHierarchy->parentFrame = NULL;
@@ -339,7 +339,7 @@ RpHAnimHierarchy *RpHAnimHierarchyDestroy(RpHAnimHierarchy *hierarchy) {
     hierarchy->pMatrixArrayUnaligned = NULL;
     hierarchy->pMatrixArray = NULL;
     hierarchy->pNodeInfo = NULL;
-    fn_80477A8C(hierarchy->currentAnim);
+    RtAnimInterpolatorDestroy(hierarchy->currentAnim);
     RwFreeListFree(RpHAnimAtomicGlobals.HAnimFreeList, hierarchy);
     if (parentFrame != NULL) {
         HANIMFRAME(parentFrame)->hierarchy = NULL;

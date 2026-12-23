@@ -31,7 +31,7 @@ typedef struct RtDictSchema {
     /* 0x08 */ RwUInt32 entryChunkType;
     /* 0x0C */ RwUInt32 compatibilityVersion; /* lower versions: streamReadCompatibilityCB */
     /* 0x10 */ RwSList *dictionaries;         /* of RtDict pointers */
-    /* 0x14 */ RtDict *current;               /* the current dictionary (fn_804790C4) */
+    /* 0x14 */ RtDict *current; /* the current dictionary (RtDictSchemaGetCurrentDict) */
     /* 0x18 */ RtDictEntryAddRefCallBack addRefCB;
     /* 0x1C */ RtDictEntryDestroyCallBack destroyCB;
     /* 0x20 */ RtDictEntryGetNameCallBack getNameCB;
@@ -49,14 +49,15 @@ struct RtDict {
 };
 CHECK_SIZEOF(struct RtDict, 0x8);
 
-/* dictionaries (inferred) */
-RtDictSchema *fn_80479040(RtDictSchema *schema);               /* init */
-RwBool fn_8047909C(RtDictSchema *schema);                      /* destruct */
-RtDict *fn_804790C4(RtDictSchema *schema);                     /* the current dictionary */
-RtDictSchema *fn_804790CC(RtDictSchema *schema, RtDict *dict); /* sets the current dictionary */
-void *fn_804790D4(RtDict *dict, const RwChar *name);           /* the entry of that name, or NULL */
-RwBool fn_80479174(RtDict *dict);                              /* destroys */
-RtDict *fn_80479284(RtDictSchema *schema, RwStream *stream);   /* reads */
+/* dictionaries */
+RtDictSchema *RtDictSchemaInit(RtDictSchema *schema);
+RwBool RtDictSchemaDestruct(RtDictSchema *schema);
+RtDict *RtDictSchemaGetCurrentDict(RtDictSchema *schema); /* the current dictionary */
+/* sets the current dictionary */
+RtDictSchema *RtDictSchemaSetCurrentDict(RtDictSchema *schema, RtDict *dict);
+void *RtDictFindNamedEntry(RtDict *dict, const RwChar *name); /* the entry of that name, or NULL */
+RwBool RtDictDestroy(RtDict *dict);
+RtDict *RtDictSchemaStreamReadDict(RtDictSchema *schema, RwStream *stream);
 
 #ifdef __cplusplus
 }

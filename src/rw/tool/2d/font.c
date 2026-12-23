@@ -3,8 +3,8 @@
 #include "rw/rt2d.h"
 #include <string.h>
 
-static RwFreeList lbl_805E1908; /* the font free list */
-static RwFreeList lbl_805E192C; /* the font dictionary node free list */
+static RwFreeList _rt2dFontFreeList;
+static RwFreeList _rt2dFontDictNodeFreeList; /* the font dictionary node free list */
 
 RwInt32 lbl_805F1538;
 
@@ -46,8 +46,8 @@ RwInt32 lbl_805F1538;
 
 /* Shows a string with outline characters: each character's path is stroked with the brush in
  * turn */
-static Rt2dFont *fn_80470AC4(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d *anchor,
-                             Rt2dBrush *brush) {
+static Rt2dFont *rt2dFontShowOutline(Rt2dFont *font, const RwChar *string, RwReal height,
+                                     RwV2d *anchor, Rt2dBrush *brush) {
     const RwUInt8 *text;
 
     if (font != NULL) {
@@ -62,10 +62,10 @@ static Rt2dFont *fn_80470AC4(Rt2dFont *font, const RwChar *string, RwReal height
         FONTCHARSETUP(font);
         text = (const RwUInt8 *)string;
 
-        fn_804747A0();
-        fn_80474964(anchor->x, anchor->y);
-        fn_804748FC(height, height);
-        fn_80474964(0.0f, -font->baseline);
+        Rt2dCTMPush();
+        Rt2dCTMTranslate(anchor->x, anchor->y);
+        Rt2dCTMScale(height, height);
+        Rt2dCTMTranslate(0.0f, -font->baseline);
 
         for (code = FONTCHARCODE(text); code > 0; code = FONTCHARCODE(text)) {
             RwInt32 index;
@@ -77,12 +77,12 @@ static Rt2dFont *fn_80470AC4(Rt2dFont *font, const RwChar *string, RwReal height
                 rt2dCharRect *charRect = &charRects[index];
 
                 if (charRect->texture == NULL) {
-                    fn_804771C0(charRect->path, brush);
-                    fn_80474964(charRect->width + font->intergap, 0.0f);
+                    Rt2dPathStroke(charRect->path, brush);
+                    Rt2dCTMTranslate(charRect->width + font->intergap, 0.0f);
                 }
             }
         }
-        fn_804748C8();
+        Rt2dCTMPop();
     }
     return font;
 }
@@ -105,22 +105,22 @@ static Rt2dFont *fn_80470AC4(Rt2dFont *font, const RwChar *string, RwReal height
 #define FLUSHCHARS()                                                                               \
     do {                                                                                           \
         if (numIndices != 0 &&                                                                     \
-            RwIm3DTransform(lbl_805E1950.vertexBuffer, vertex - lbl_805E1950.vertexBuffer, ltm,    \
+            RwIm3DTransform(Rt2dGlobals.vertexBuffer, vertex - Rt2dGlobals.vertexBuffer, ltm,      \
                             rwIM3D_VERTEXUV | rwIM3D_NOCLIP) != NULL) {                            \
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, lbl_805E1950.fontIndices, numIndices); \
+            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, Rt2dGlobals.fontIndices, numIndices);  \
             RwIm3DEnd();                                                                           \
         }                                                                                          \
     } while (0)
 
 /* Shows a string with texture characters: a quad per character, batched while the texture stays
  * the same, coloured across the string by the brush */
-static Rt2dFont *fn_80470C54(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d *anchor,
-                             Rt2dBrush *brush) {
+static Rt2dFont *rt2dFontShowBitmap(Rt2dFont *font, const RwChar *string, RwReal height,
+                                    RwV2d *anchor, Rt2dBrush *brush) {
     RwReal t;
     RwReal x;
     RwReal y;
     RwReal invWidth;
-    RwReal layerDepth = lbl_805E1950.layerDepth;
+    RwReal layerDepth = Rt2dGlobals.layerDepth;
     RwRGBAReal col;
     RwIm3DVertex *vertex;
     RwTexture *texture;
@@ -140,17 +140,17 @@ static Rt2dFont *fn_80470C54(Rt2dFont *font, const RwChar *string, RwReal height
         FONTCHARSETUP(font);
         text = (const RwUInt8 *)string;
 
-        fn_804747A0();
-        fn_80474964(anchor->x, anchor->y);
-        fn_804748FC(height, height);
-        fn_80474964(0.0f, -font->baseline);
-        ltm = fn_804749CC();
+        Rt2dCTMPush();
+        Rt2dCTMTranslate(anchor->x, anchor->y);
+        Rt2dCTMScale(height, height);
+        Rt2dCTMTranslate(0.0f, -font->baseline);
+        ltm = _rt2dCTMGet();
 
-        invWidth = 1.0f / fn_80473584(font, string, 1.0f);
+        invWidth = 1.0f / Rt2dFontGetStringWidth(font, string, 1.0f);
         t = 0.0f;
         x = 0.0f;
         y = 0.0f;
-        vertex = lbl_805E1950.vertexBuffer;
+        vertex = Rt2dGlobals.vertexBuffer;
         texture = NULL;
         numIndices = 0;
 
@@ -172,7 +172,7 @@ static Rt2dFont *fn_80470C54(Rt2dFont *font, const RwChar *string, RwReal height
                         texture = charRect->texture;
                     }
                     numIndices = 0;
-                    vertex = lbl_805E1950.vertexBuffer;
+                    vertex = Rt2dGlobals.vertexBuffer;
                     if (brush->texture != NULL && (brush->flag & FIELDUV)) {
                         brush->flag &= ~FIELDUV;
                     }
@@ -209,20 +209,20 @@ static Rt2dFont *fn_80470C54(Rt2dFont *font, const RwChar *string, RwReal height
         }
         FLUSHCHARS();
         anchor->x += x * height;
-        fn_804748C8();
+        Rt2dCTMPop();
     }
     return font;
 }
 
 /* Builds a font's extended map from the codes of its characters at and above 0x80 */
-static Rt2dFont *fn_80471300(Rt2dFont *font) {
+static Rt2dFont *FontCompressIndex(Rt2dFont *font) {
     RwInt32 minCode = 0xFFFF;
     RwInt32 maxCode = 0;
     RwInt32 found = 0;
     RwInt32 i;
 
     for (i = 0; i < font->numChars; i++) {
-        RwInt32 code = lbl_805E1950.charCodes[i];
+        RwInt32 code = Rt2dGlobals.charCodes[i];
 
         if (code > 0) {
             if (code < minCode) {
@@ -245,7 +245,7 @@ static Rt2dFont *fn_80471300(Rt2dFont *font) {
             extMap[i] = -1;
         }
         for (i = 0; i < font->numChars; i++) {
-            RwInt32 code = lbl_805E1950.charCodes[i];
+            RwInt32 code = Rt2dGlobals.charCodes[i];
 
             if (code > 0) {
                 extMap[code - minCode] = i;
@@ -262,21 +262,21 @@ static Rt2dFont *fn_80471300(Rt2dFont *font) {
  * using function declares newSize and newCodes */
 #define GROWCHARCODES(codes)                                                                       \
     do {                                                                                           \
-        if (numChars >= lbl_805E1950.numCharCodes) {                                               \
+        if (numChars >= Rt2dGlobals.numCharCodes) {                                                \
             RwInt32 j;                                                                             \
                                                                                                    \
-            newSize = lbl_805E1950.numCharCodes + 32;                                              \
+            newSize = Rt2dGlobals.numCharCodes + 32;                                               \
             newCodes = RwMalloc(newSize * sizeof(RwInt32), rwMEMHINTDUR_EVENT | rwID_2DPLUGIN);    \
-            memcpy(newCodes, codes, lbl_805E1950.numCharCodes * sizeof(RwInt32));                  \
-            for (j = lbl_805E1950.numCharCodes; j < newSize; j++) {                                \
+            memcpy(newCodes, codes, Rt2dGlobals.numCharCodes * sizeof(RwInt32));                   \
+            for (j = Rt2dGlobals.numCharCodes; j < newSize; j++) {                                 \
                 newCodes[j] = -1;                                                                  \
             }                                                                                      \
             if (codes != NULL) {                                                                   \
                 RwFree(codes);                                                                     \
             }                                                                                      \
-            lbl_805E1950.charCodes = newCodes;                                                     \
+            Rt2dGlobals.charCodes = newCodes;                                                      \
             codes = newCodes;                                                                      \
-            lbl_805E1950.numCharCodes = newSize;                                                   \
+            Rt2dGlobals.numCharCodes = newSize;                                                    \
         }                                                                                          \
     } while (0)
 
@@ -293,7 +293,7 @@ static Rt2dFont *fn_80471300(Rt2dFont *font) {
 
 /* Reads the characters of a metrics file of the first version: a texture with an optional mask,
  * the baseline, then a rectangle of the texture per character */
-static Rt2dFont *fn_8047149C(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *line) {
+static Rt2dFont *FontReadMetrics2d1(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *line) {
     RwTexDictionary *oldDict = RwTexDictionaryGetCurrent();
     RwInt32 maxChars;
     RwInt32 numChars;
@@ -306,7 +306,7 @@ static Rt2dFont *fn_8047149C(Rt2dFont *font, RwChar *textureName, void *fp, RwCh
     RwInt32 numNames;
     RwChar *maskName;
 
-    RwTexDictionarySetCurrent(lbl_805E1950.fontTexDictCurrent);
+    RwTexDictionarySetCurrent(Rt2dGlobals.fontTexDictCurrent);
     result = font;
     font->isOutline = FALSE;
     numChars = 0;
@@ -314,22 +314,22 @@ static Rt2dFont *fn_8047149C(Rt2dFont *font, RwChar *textureName, void *fp, RwCh
     if (maxChars == 0) {
         maxChars = 0x100;
     }
-    codes = lbl_805E1950.charCodes;
+    codes = Rt2dGlobals.charCodes;
     map = font->map;
     _rwSListGetNewEntries(font->charRects, maxChars, rwMEMHINTDUR_EVENT | rwID_2DPLUGIN);
     charRects = _rwSListGetArray(font->charRects);
     memset(charRects, 0, maxChars * sizeof(rt2dCharRect));
 
     fn_8047A518(line, 0x100, fp);
-    maskName = lbl_805E1950.fontMaskName;
+    maskName = Rt2dGlobals.fontMaskName;
     numNames = rwsscanf(line, "%s %s\n", textureName, maskName);
     if (numNames == 1 || numNames == 2) {
         RwTexture *texture;
 
-        RwImageSetPath(lbl_805E1950.fontPath);
+        RwImageSetPath(Rt2dGlobals.fontPath);
         if (numNames == 1) {
-            rwsprintf(maskName, "%sm%s", lbl_805E1950.fontPath, textureName);
-            if (fn_8047A67C(maskName)) {
+            rwsprintf(maskName, "%sm%s", Rt2dGlobals.fontPath, textureName);
+            if (RwFexist(maskName)) {
                 rwsprintf(maskName, "m%s", textureName);
                 texture = RwTextureRead(textureName, maskName);
             } else {
@@ -387,9 +387,9 @@ static Rt2dFont *fn_8047149C(Rt2dFont *font, RwChar *textureName, void *fp, RwCh
             }
             if (result == font) {
                 font->numChars = numChars;
-                fn_80471300(font);
-                if (lbl_805E1950.charCodes != NULL) {
-                    memset(lbl_805E1950.charCodes, -1, lbl_805E1950.numCharCodes * sizeof(RwInt32));
+                FontCompressIndex(font);
+                if (Rt2dGlobals.charCodes != NULL) {
+                    memset(Rt2dGlobals.charCodes, -1, Rt2dGlobals.numCharCodes * sizeof(RwInt32));
                 }
                 /* the height is from the last top and bottom scanned, possibly from a line that
                  * did not fully match; (sic) they are unset when the file has none */
@@ -451,7 +451,7 @@ static Rt2dFont *fn_8047149C(Rt2dFont *font, RwChar *textureName, void *fp, RwCh
 
 /* Reads the characters of a metrics file of the second version: up to four textures, each with
  * its characters in rows of cells separated by marker pixels, named by UTF-8 text */
-static Rt2dFont *fn_80471A54(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *line) {
+static Rt2dFont *FontReadMetrics2d2(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *line) {
     RwImage *image;
     RwInt32 imageWidth;
     RwInt32 imageHeight;
@@ -474,7 +474,7 @@ static Rt2dFont *fn_80471A54(Rt2dFont *font, RwChar *textureName, void *fp, RwCh
 
     textureIndex = 0;
     oldDict = RwTexDictionaryGetCurrent();
-    RwTexDictionarySetCurrent(lbl_805E1950.fontTexDictCurrent);
+    RwTexDictionarySetCurrent(Rt2dGlobals.fontTexDictCurrent);
     result = font;
     font->isOutline = FALSE;
     numChars = 0;
@@ -482,7 +482,7 @@ static Rt2dFont *fn_80471A54(Rt2dFont *font, RwChar *textureName, void *fp, RwCh
     if (maxChars == 0) {
         maxChars = 0x100;
     }
-    codes = lbl_805E1950.charCodes;
+    codes = Rt2dGlobals.charCodes;
     map = font->map;
     p = NULL;
     _rwSListGetNewEntries(font->charRects, maxChars, rwMEMHINTDUR_EVENT | rwID_2DPLUGIN);
@@ -490,7 +490,7 @@ static Rt2dFont *fn_80471A54(Rt2dFont *font, RwChar *textureName, void *fp, RwCh
     memset(charRects, 0, maxChars * sizeof(rt2dCharRect));
     image = NULL;
     imageHeight = 0;
-    maskName = lbl_805E1950.fontMaskName;
+    maskName = Rt2dGlobals.fontMaskName;
     imageWidth = 0;
 
     while (textureIndex < 4 && fn_8047A518(line, 0x100, fp) != NULL &&
@@ -501,7 +501,7 @@ static Rt2dFont *fn_80471A54(Rt2dFont *font, RwChar *textureName, void *fp, RwCh
             break;
         }
 
-        RwImageSetPath(lbl_805E1950.fontPath);
+        RwImageSetPath(Rt2dGlobals.fontPath);
         if (numNames == 1) {
             texture = RwTextureRead(textureName, NULL);
         } else {
@@ -633,9 +633,9 @@ static Rt2dFont *fn_80471A54(Rt2dFont *font, RwChar *textureName, void *fp, RwCh
     }
     if (result == font) {
         font->numChars = numChars;
-        fn_80471300(font);
-        if (lbl_805E1950.charCodes != NULL) {
-            memset(lbl_805E1950.charCodes, -1, lbl_805E1950.numCharCodes * sizeof(RwInt32));
+        FontCompressIndex(font);
+        if (Rt2dGlobals.charCodes != NULL) {
+            memset(Rt2dGlobals.charCodes, -1, Rt2dGlobals.numCharCodes * sizeof(RwInt32));
         }
     }
     RwTexDictionarySetCurrent(oldDict);
@@ -644,7 +644,7 @@ static Rt2dFont *fn_80471A54(Rt2dFont *font, RwChar *textureName, void *fp, RwCh
 
 /* Reads the characters of a metrics file of the third version: each named by a UTF-8 line and
  * outlined by path commands between "begin" and "end" */
-static Rt2dFont *fn_804724AC(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *line) {
+static Rt2dFont *FontReadMetrics2d3(Rt2dFont *font, RwChar *textureName, void *fp, RwChar *line) {
     Rt2dFont *result;
     Rt2dPath *path;
     RwInt32 code;
@@ -671,7 +671,7 @@ static Rt2dFont *fn_804724AC(Rt2dFont *font, RwChar *textureName, void *fp, RwCh
     if (maxChars == 0) {
         maxChars = 0x100;
     }
-    codes = lbl_805E1950.charCodes;
+    codes = Rt2dGlobals.charCodes;
     map = font->map;
     _rwSListGetNewEntries(font->charRects, maxChars, rwMEMHINTDUR_EVENT | rwID_2DPLUGIN);
     charRects = _rwSListGetArray(font->charRects);
@@ -688,13 +688,13 @@ static Rt2dFont *fn_804724AC(Rt2dFont *font, RwChar *textureName, void *fp, RwCh
                     result = NULL;
                 }
             } else if (rwstrcmp(line, "begin\n") == 0) {
-                path = fn_80476490();
-                fn_80476510(path);
+                path = Rt2dPathCreate();
+                Rt2dPathLock(path);
             } else if (rwstrcmp(line, "end\n") == 0) {
                 rt2dCharRect *charRect;
 
-                path = fn_80475B4C(path);
-                fn_80476830(path);
+                path = _rt2dPathOptimize(path);
+                Rt2dPathUnlock(path);
                 GROWCHARCODES(codes);
                 if (code >= rt2dFONTMAPSIZE) {
                     font->flag |= rt2dFONTFLAGWIDECHARS;
@@ -713,25 +713,25 @@ static Rt2dFont *fn_804724AC(Rt2dFont *font, RwChar *textureName, void *fp, RwCh
                 GROWCHARRECTS(font);
             } else if (path != NULL) {
                 if (rwsscanf(line, "moveto %f %f\n", &x[0], &y[0]) == 2) {
-                    fn_80474C7C(path, x[0], y[0]);
+                    Rt2dPathMoveto(path, x[0], y[0]);
                 } else if (rwsscanf(line, "lineto %f %f\n", &x[0], &y[0]) == 2) {
-                    fn_80474EA0(path, x[0], y[0]);
+                    Rt2dPathLineto(path, x[0], y[0]);
                 } else if (rwsscanf(line, "curveto %f %f %f %f %f %f\n", &x[0], &y[0], &x[1], &y[1],
                                     &x[2], &y[2]) == 6) {
-                    fn_80474FF8(path, x[0], y[0], x[1], y[1], x[2], y[2]);
+                    Rt2dPathCurveto(path, x[0], y[0], x[1], y[1], x[2], y[2]);
                 } else if (rwstrcmp(line, "closepath\n") == 0) {
-                    fn_80475260(path);
+                    Rt2dPathClose(path);
                 }
             }
         }
     }
     if (result == font) {
         font->numChars = numChars;
-        fn_80471300(font);
-        if (lbl_805E1950.charCodes != NULL) {
-            memset(lbl_805E1950.charCodes, -1, lbl_805E1950.numCharCodes * sizeof(RwInt32));
+        FontCompressIndex(font);
+        if (Rt2dGlobals.charCodes != NULL) {
+            memset(Rt2dGlobals.charCodes, -1, Rt2dGlobals.numCharCodes * sizeof(RwInt32));
         }
-        font->showCB = fn_80470AC4;
+        font->showCB = rt2dFontShowOutline;
     }
     return result;
 }
@@ -781,13 +781,13 @@ Rt2dFont *fn_80472A60(Rt2dFont *font, RwStream *stream) {
     }
     font->field_0x13C = NULL;
     font->field_0x140 = NULL;
-    font->showCB = fn_80470C54;
+    font->showCB = rt2dFontShowBitmap;
     return font;
 }
 
 /* Creates an empty font of texture characters */
 static inline Rt2dFont *FontCreate(void) {
-    Rt2dFont *font = RwFreeListAlloc(lbl_805E1950.fontFreeList, rwMEMHINTDUR_EVENT | rwID_2DFONT);
+    Rt2dFont *font = RwFreeListAlloc(Rt2dGlobals.fontFreeList, rwMEMHINTDUR_EVENT | rwID_2DFONT);
     RwInt32 i;
 
     if (font == NULL) {
@@ -807,7 +807,7 @@ static inline Rt2dFont *FontCreate(void) {
     font->extMapOffset = 0;
     font->extMap = NULL;
     font->charRects = _rwSListCreate(sizeof(rt2dCharRect), rwMEMHINTDUR_EVENT | rwID_2DPLUGIN);
-    font->showCB = fn_80470C54;
+    font->showCB = rt2dFontShowBitmap;
     font->field_0x13C = NULL;
     font->field_0x140 = NULL;
     for (i = 0; i < rt2dFONTMAPSIZE; i++) {
@@ -838,7 +838,7 @@ static inline Rt2dFont *FontStreamReadOutlines(Rt2dFont *font, RwStream *stream)
             if (!RwStreamFindChunk(stream, rwID_2DPATH, NULL, NULL)) {
                 return NULL;
             }
-            path = fn_80476C4C(stream);
+            path = Rt2dPathStreamRead(stream);
             if (RwStreamReadInt32(stream, &type, sizeof(RwInt32)) == NULL) {
                 return NULL;
             }
@@ -849,7 +849,7 @@ static inline Rt2dFont *FontStreamReadOutlines(Rt2dFont *font, RwStream *stream)
         charRect->path = path;
         charRect++;
     }
-    font->showCB = fn_80470AC4;
+    font->showCB = rt2dFontShowOutline;
     return font;
 }
 
@@ -898,7 +898,7 @@ Rt2dFont *fn_80472C14(RwStream *stream) {
         /* (sic) cleared before the allocation is checked */
         memset(font->extMap, 0, font->extMapSize * sizeof(RwInt16));
         if (font->extMap == NULL) {
-            fn_804736CC(font);
+            Rt2dFontDestroy(font);
             return NULL;
         }
         if (RwStreamReadInt16(stream, font->extMap, font->extMapSize * sizeof(RwInt16)) == NULL) {
@@ -913,15 +913,15 @@ Rt2dFont *fn_80472C14(RwStream *stream) {
 
     if (font->isOutline) {
         if (FontStreamReadOutlines(font, stream) == NULL) {
-            fn_804736CC(font);
+            Rt2dFontDestroy(font);
             font = NULL;
         }
     } else {
         RwTexDictionary *oldDict = RwTexDictionaryGetCurrent();
 
-        RwTexDictionarySetCurrent(lbl_805E1950.fontTexDictCurrent);
+        RwTexDictionarySetCurrent(Rt2dGlobals.fontTexDictCurrent);
         if (fn_80472A60(font, stream) == NULL) {
-            fn_804736CC(font);
+            Rt2dFontDestroy(font);
             font = NULL;
         }
         RwTexDictionarySetCurrent(oldDict);
@@ -929,77 +929,80 @@ Rt2dFont *fn_80472C14(RwStream *stream) {
     return font;
 }
 
-void fn_80473118(void) {
-    rt2dFontDictNode *node = lbl_805E1950.fontDict;
+void _rt2dFontClose(void) {
+    rt2dFontDictNode *node = Rt2dGlobals.fontDict;
 
     while (node != NULL) {
         rt2dFontDictNode *freed;
 
         RwFree(node->name);
-        fn_804736CC(node->font);
+        Rt2dFontDestroy(node->font);
         freed = node;
         node = node->next;
-        RwFreeListFree(lbl_805E1950.fontDictNodeFreeList, freed);
+        RwFreeListFree(Rt2dGlobals.fontDictNodeFreeList, freed);
     }
-    lbl_805E1950.fontDict = NULL;
+    Rt2dGlobals.fontDict = NULL;
 
-    if (lbl_805E1950.fontTexDict != NULL) {
-        RwTexDictionaryDestroy(lbl_805E1950.fontTexDict);
+    if (Rt2dGlobals.fontTexDict != NULL) {
+        RwTexDictionaryDestroy(Rt2dGlobals.fontTexDict);
     }
-    lbl_805E1950.fontTexDict = NULL;
-    lbl_805E1950.fontTexDictCurrent = NULL;
+    Rt2dGlobals.fontTexDict = NULL;
+    Rt2dGlobals.fontTexDictCurrent = NULL;
 
-    RwFreeListDestroy(lbl_805E1950.fontDictNodeFreeList);
-    lbl_805E1950.fontDictNodeFreeList = NULL;
-    RwFreeListDestroy(lbl_805E1950.fontFreeList);
-    lbl_805E1950.fontFreeList = NULL;
+    RwFreeListDestroy(Rt2dGlobals.fontDictNodeFreeList);
+    Rt2dGlobals.fontDictNodeFreeList = NULL;
+    RwFreeListDestroy(Rt2dGlobals.fontFreeList);
+    Rt2dGlobals.fontFreeList = NULL;
 
-    if (lbl_805E1950.charCodes != NULL) {
-        RwFree(lbl_805E1950.charCodes);
+    if (Rt2dGlobals.charCodes != NULL) {
+        RwFree(Rt2dGlobals.charCodes);
     }
-    lbl_805E1950.charCodes = NULL;
-    if (lbl_805E1950.fontPath != NULL) {
-        RwFree(lbl_805E1950.fontPath);
+    Rt2dGlobals.charCodes = NULL;
+    if (Rt2dGlobals.fontPath != NULL) {
+        RwFree(Rt2dGlobals.fontPath);
     }
-    lbl_805E1950.fontPath = NULL;
-    lbl_805E1950.fontPathSize = 0;
+    Rt2dGlobals.fontPath = NULL;
+    Rt2dGlobals.fontPathSize = 0;
     lbl_805F1538 = FALSE;
 }
 
-static RwInt32 lbl_805EDE28 = 8;  /* font free list entries per block */
-static RwInt32 lbl_805EDE2C = 1;  /* font free list blocks to preallocate */
-static RwInt32 lbl_805EDE30 = 16; /* font dictionary node free list entries per block */
-static RwInt32 lbl_805EDE34 = 1;  /* font dictionary node free list blocks to preallocate */
+static RwInt32 _rt2dFontFreeListBlockSize = 8;      /* font free list entries per block */
+static RwInt32 _rt2dFontFreeListPreallocBlocks = 1; /* font free list blocks to preallocate */
+/* font dictionary node free list entries per block */
+static RwInt32 _rt2dFontDictNodeFreeListBlockSize = 16;
+/* font dictionary node free list blocks to preallocate */
+static RwInt32 _rt2dFontDictNodeFreeListPreallocBlocks = 1;
 
-static Rt2dFont *fn_804737E4(const RwChar *name);
+static Rt2dFont *FontDefaultRead(const RwChar *name);
 
-RwBool fn_80473260(void) {
+RwBool _rt2dFontOpen(void) {
     RwImVertexIndex *index;
     RwImVertexIndex i;
     RwInt32 j;
 
-    lbl_805E1950.fontFreeList =
-        RwFreeListCreateAndPreallocateSpace(sizeof(Rt2dFont), lbl_805EDE28, 4, lbl_805EDE2C,
-                                            &lbl_805E1908, rwMEMHINTDUR_GLOBAL | rwID_2DFONT);
-    if (lbl_805E1950.fontFreeList == NULL) {
+    Rt2dGlobals.fontFreeList = RwFreeListCreateAndPreallocateSpace(
+        sizeof(Rt2dFont), _rt2dFontFreeListBlockSize, 4, _rt2dFontFreeListPreallocBlocks,
+        &_rt2dFontFreeList, rwMEMHINTDUR_GLOBAL | rwID_2DFONT);
+    if (Rt2dGlobals.fontFreeList == NULL) {
         return FALSE;
     }
-    lbl_805E1950.fontDictNodeFreeList =
-        RwFreeListCreateAndPreallocateSpace(sizeof(rt2dFontDictNode), lbl_805EDE30, 4, lbl_805EDE34,
-                                            &lbl_805E192C, rwMEMHINTDUR_GLOBAL | rwID_2DPLUGIN);
-    if (lbl_805E1950.fontDictNodeFreeList == NULL) {
+    Rt2dGlobals.fontDictNodeFreeList = RwFreeListCreateAndPreallocateSpace(
+        sizeof(rt2dFontDictNode), _rt2dFontDictNodeFreeListBlockSize, 4,
+        _rt2dFontDictNodeFreeListPreallocBlocks, &_rt2dFontDictNodeFreeList,
+        rwMEMHINTDUR_GLOBAL | rwID_2DPLUGIN);
+    if (Rt2dGlobals.fontDictNodeFreeList == NULL) {
         return FALSE;
     }
-    lbl_805E1950.fontPath =
+    Rt2dGlobals.fontPath =
         RwMalloc(0x51, rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE | rwID_2DPLUGIN);
-    if (lbl_805E1950.fontPath == NULL) {
+    if (Rt2dGlobals.fontPath == NULL) {
         return FALSE;
     }
-    lbl_805E1950.fontPathSize = 0x51;
-    fn_80473460("fonts\\");
+    Rt2dGlobals.fontPathSize = 0x51;
+    Rt2dFontSetPath("fonts\\");
 
     /* two triangles per character quad */
-    index = lbl_805E1950.fontIndices;
+    index = Rt2dGlobals.fontIndices;
     i = 0;
     for (j = 0; j < rt2dFONTMAXQUADS * 6; j += 6) {
         index[j + 0] = i;
@@ -1011,52 +1014,52 @@ RwBool fn_80473260(void) {
         i += 4;
     }
 
-    lbl_805E1950.fontDict = NULL;
-    lbl_805E1950.fontTexDict = RwTexDictionaryCreate();
-    lbl_805E1950.fontTexDictCurrent = lbl_805E1950.fontTexDict;
-    lbl_805E1950.charCodes = NULL;
-    lbl_805E1950.numCharCodes = 0;
-    fn_80473528(fn_804737E4);
+    Rt2dGlobals.fontDict = NULL;
+    Rt2dGlobals.fontTexDict = RwTexDictionaryCreate();
+    Rt2dGlobals.fontTexDictCurrent = Rt2dGlobals.fontTexDict;
+    Rt2dGlobals.charCodes = NULL;
+    Rt2dGlobals.numCharCodes = 0;
+    Rt2dFontSetReadCallBack(FontDefaultRead);
     lbl_805F1538 = TRUE;
     return TRUE;
 }
 
-const RwChar *fn_80473460(const RwChar *path) {
+const RwChar *Rt2dFontSetPath(const RwChar *path) {
     if (path != NULL) {
         RwUInt32 size = rwstrlen(path) + 1;
 
-        if (size > lbl_805E1950.fontPathSize) {
+        if (size > Rt2dGlobals.fontPathSize) {
             RwChar *fontPath =
-                RwRealloc(lbl_805E1950.fontPath, size,
+                RwRealloc(Rt2dGlobals.fontPath, size,
                           rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE | rwID_2DPLUGIN);
 
             if (fontPath == NULL) {
                 return NULL;
             }
-            lbl_805E1950.fontPath = fontPath;
-            lbl_805E1950.fontPathSize = size;
+            Rt2dGlobals.fontPath = fontPath;
+            Rt2dGlobals.fontPathSize = size;
         }
-        rwstrcpy(lbl_805E1950.fontPath, path);
+        rwstrcpy(Rt2dGlobals.fontPath, path);
         return path;
     }
     return NULL;
 }
 
-RwBool fn_80473528(Rt2dFontReadCallBack readCB) {
-    lbl_805E1950.fontReadCB = readCB;
+RwBool Rt2dFontSetReadCallBack(Rt2dFontReadCallBack readCB) {
+    Rt2dGlobals.fontReadCB = readCB;
     return TRUE;
 }
 
-RwReal fn_8047353C(Rt2dFont *font) {
+RwReal Rt2dFontGetHeight(Rt2dFont *font) {
     RwV2d xStep;
     RwV2d yStep;
     RwV2d origin;
 
-    fn_80473FD0(&xStep, &yStep, &origin);
+    Rt2dDeviceGetStep(&xStep, &yStep, &origin);
     return font->height * RwV2dLength(&yStep);
 }
 
-RwReal fn_80473584(Rt2dFont *font, const RwChar *string, RwReal height) {
+RwReal Rt2dFontGetStringWidth(Rt2dFont *font, const RwChar *string, RwReal height) {
     RwReal width = 0.0f;
     rt2dCharRect *charRects = _rwSListGetArray(font->charRects);
     RwUInt8 lowMask;
@@ -1083,7 +1086,7 @@ RwReal fn_80473584(Rt2dFont *font, const RwChar *string, RwReal height) {
     return width * height;
 }
 
-RwBool fn_804736CC(Rt2dFont *font) {
+RwBool Rt2dFontDestroy(Rt2dFont *font) {
     if (font != NULL) {
         RwUInt32 i;
 
@@ -1092,7 +1095,7 @@ RwBool fn_804736CC(Rt2dFont *font) {
 
             for (i = 0; i < font->numChars; i++) {
                 if (charRects[i].path != NULL) {
-                    fn_80475E2C(charRects[i].path);
+                    Rt2dPathDestroy(charRects[i].path);
                     charRects[i].path = NULL;
                 }
             }
@@ -1109,7 +1112,7 @@ RwBool fn_804736CC(Rt2dFont *font) {
             }
             font->textures[i] = NULL;
         }
-        RwFreeListFree(lbl_805E1950.fontFreeList, font);
+        RwFreeListFree(Rt2dGlobals.fontFreeList, font);
         return TRUE;
     }
     return FALSE;
@@ -1118,7 +1121,7 @@ RwBool fn_804736CC(Rt2dFont *font) {
 /* Opens the metrics file "<name>.met" of the first font path that has it and leaves the file's
  * path in fileName (name inferred; a function of its own in the Xbox release, 0x3064D0) */
 static inline void *FontOpenMetrics(const RwChar *name, RwChar *fileName) {
-    RwChar *path = lbl_805E1950.fontPath;
+    RwChar *path = Rt2dGlobals.fontPath;
     RwInt32 length = 0;
     void *fp = NULL;
     RwChar c;
@@ -1129,7 +1132,7 @@ static inline void *FontOpenMetrics(const RwChar *name, RwChar *fileName) {
             fileName[length] = '\0';
             rwstrcat(fileName, name);
             rwstrcat(fileName, ".met");
-            fp = fn_8047A178(fileName, "r");
+            fp = RwFopen(fileName, "r");
             length = 0;
         } else {
             fileName[length] = c;
@@ -1141,7 +1144,7 @@ static inline void *FontOpenMetrics(const RwChar *name, RwChar *fileName) {
 }
 
 /* Reads a font's metrics file */
-static Rt2dFont *fn_804737E4(const RwChar *name) {
+static Rt2dFont *FontDefaultRead(const RwChar *name) {
     Rt2dFont *font = FontCreate();
     RwInt32 pathLength;
     RwChar *fileName;
@@ -1151,7 +1154,7 @@ static Rt2dFont *fn_804737E4(const RwChar *name) {
     if (font == NULL) {
         return NULL;
     }
-    pathLength = rwstrlen(lbl_805E1950.fontPath);
+    pathLength = rwstrlen(Rt2dGlobals.fontPath);
     fileName = RwMalloc(pathLength + rwstrlen(name) + sizeof(".met"),
                         rwMEMHINTDUR_FUNCTION | rwID_2DPLUGIN);
     if (fileName != NULL) {
@@ -1161,32 +1164,32 @@ static Rt2dFont *fn_804737E4(const RwChar *name) {
         if (fp != NULL) {
             fn_8047A518(line, sizeof(line), fp);
             if (rwstrcmp(line, "METRICS1\n") == 0) {
-                result = fn_8047149C(font, textureName, fp, line);
+                result = FontReadMetrics2d1(font, textureName, fp, line);
             } else if (rwstrcmp(line, "METRICS2\n") == 0) {
-                result = fn_80471A54(font, textureName, fp, line);
+                result = FontReadMetrics2d2(font, textureName, fp, line);
             } else if (rwstrcmp(line, "METRICS3\n") == 0) {
-                result = fn_804724AC(font, textureName, fp, line);
+                result = FontReadMetrics2d3(font, textureName, fp, line);
             }
-            fn_8047A388(fp);
+            RwFclose(fp);
         }
         RwFree(fileName);
         if (result != font) {
-            fn_804736CC(font);
+            Rt2dFontDestroy(font);
             font = NULL;
         }
     } else {
-        fn_804736CC(font);
+        Rt2dFontDestroy(font);
         font = NULL;
     }
     return font;
 }
 
-Rt2dFont *fn_80473CE0(const RwChar *name) {
-    return lbl_805E1950.fontReadCB(name);
+Rt2dFont *Rt2dFontRead(const RwChar *name) {
+    return Rt2dGlobals.fontReadCB(name);
 }
 
-Rt2dFont *fn_80473D10(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d *anchor,
-                      Rt2dBrush *brush) {
+Rt2dFont *Rt2dFontShow(Rt2dFont *font, const RwChar *string, RwReal height, RwV2d *anchor,
+                       Rt2dBrush *brush) {
     return font->showCB(font, string, height, anchor, brush);
 }
 
@@ -1210,5 +1213,5 @@ RwInt32 fn_80473D38(Rt2dFont *font, RwInt32 *codes) {
 }
 
 void fn_80473E8C(RwTexDictionary *dict) {
-    lbl_805E1950.fontTexDictCurrent = dict;
+    Rt2dGlobals.fontTexDictCurrent = dict;
 }

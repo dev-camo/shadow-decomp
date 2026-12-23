@@ -13,7 +13,7 @@
 
 /* The font: rtCHARSETFONTHEIGHT + 1 rows of each character, from the space up */
 /* clang-format off */
-static const RwUInt8 lbl_8051BD68[rtCHARSETFONTCOUNT][rtCHARSETFONTHEIGHT + 1] = {
+static const RwUInt8 charSetBits[rtCHARSETFONTCOUNT][rtCHARSETFONTHEIGHT + 1] = {
     {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
     {0x00, 0x00, 0x18, 0x3C, 0x3C, 0x3C, 0x18, 0x18, 0x00, 0x18, 0x18, 0x00, 0x00, 0x00, 0x00},
     {0x00, 0x66, 0x66, 0x66, 0x24, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
@@ -108,7 +108,7 @@ static const RwUInt8 lbl_8051BD68[rtCHARSETFONTCOUNT][rtCHARSETFONTHEIGHT + 1] =
 };
 /* clang-format on */
 
-const RwUInt8 *fn_80478AE8(RtCharsetDesc *desc, RwInt32 *rasSize) {
+const RwUInt8 *_rtCharsetAtariFontGet(RtCharsetDesc *desc, RwInt32 *rasSize) {
     RwInt32 count = rtCHARSETFONTCOUNT;
     RwInt32 tilewidth;
     RwInt32 tileheight;
@@ -128,14 +128,14 @@ const RwUInt8 *fn_80478AE8(RtCharsetDesc *desc, RwInt32 *rasSize) {
     desc->tilewidth = tilewidth;
     desc->tileheight = tileheight;
     *rasSize = size;
-    return &lbl_8051BD68[0][0];
+    return &charSetBits[0][0];
 }
 
-RtCharset *fn_80478B5C(RtCharset *charSet, RtCharsetDesc *desc) {
+RtCharset *RtCharsetGetDesc(RtCharset *charSet, RtCharsetDesc *desc) {
     if (charSet != NULL && desc != NULL) {
         RwInt32 rasSize;
 
-        fn_80478AE8(desc, &rasSize);
+        _rtCharsetAtariFontGet(desc, &rasSize);
         return charSet;
     }
     RWERRORPLUGIN(rwID_CHARSET, (E_RW_NULLP));
@@ -145,9 +145,9 @@ RtCharset *fn_80478B5C(RtCharset *charSet, RtCharsetDesc *desc) {
 /* Draws one character of the font as palette indices: 1 for its pixels, 0 for the rest of its cell.
  * Returns the font's rows for the next character.
  *
- * The compiler expanded this function in the next one, and that one in fn_80478C14. A debug build
- * of another GameCube game with this version of the library has both as functions of their own,
- * with these names, parameters and variables. */
+ * The compiler expanded this function in the next one, and that one in RtCharsetSetColors. A debug
+ * build of another GameCube game with this version of the library has both as functions of their
+ * own, with these names, parameters and variables. */
 static inline const RwUInt8 *CharsetGlyphSet(const RwUInt8 *charBitsIn, RtCharsetDesc *desc,
                                              RwUInt8 *charRow, RwInt32 stride) {
     RwUInt8 charPixels;
@@ -180,7 +180,7 @@ static inline RwImage *CharsetImageSet(RwImage *image) {
     RwInt32 column;
     RwUInt8 *charRow;
 
-    charBitsIn = fn_80478AE8(&desc, &i);
+    charBitsIn = _rtCharsetAtariFontGet(&desc, &i);
     row = 0;
     column = 0;
     j = 0;
@@ -196,7 +196,8 @@ static inline RwImage *CharsetImageSet(RwImage *image) {
     return image;
 }
 
-RtCharset *fn_80478C14(RtCharset *charSet, const RwRGBA *foreGround, const RwRGBA *backGround) {
+RtCharset *RtCharsetSetColors(RtCharset *charSet, const RwRGBA *foreGround,
+                              const RwRGBA *backGround) {
     RtCharset *result = NULL;
 
     if (charSet != NULL && foreGround != NULL && backGround != NULL) {
@@ -204,7 +205,7 @@ RtCharset *fn_80478C14(RtCharset *charSet, const RwRGBA *foreGround, const RwRGB
         RtCharsetDesc desc;
         RwInt32 rasSize;
 
-        fn_80478AE8(&desc, &rasSize);
+        _rtCharsetAtariFontGet(&desc, &rasSize);
         image = RwImageCreate(rasSize, rasSize, 8);
         if (image != NULL) {
             if (RwImageAllocatePixels(image) != NULL) {
@@ -236,7 +237,7 @@ RwBool RtCharsetDestroy(RtCharset *charSet) {
     return FALSE;
 }
 
-RtCharset *fn_80478DE0(const RwRGBA *foreGround, const RwRGBA *backGround) {
+RtCharset *RtCharsetCreate(const RwRGBA *foreGround, const RwRGBA *backGround) {
     RtCharset *result = NULL;
 
     if (foreGround != NULL && backGround != NULL) {
@@ -244,10 +245,10 @@ RtCharset *fn_80478DE0(const RwRGBA *foreGround, const RwRGBA *backGround) {
         RwInt32 rasSize;
         RtCharset *charSet;
 
-        fn_80478AE8(&desc, &rasSize);
+        _rtCharsetAtariFontGet(&desc, &rasSize);
         charSet = RwRasterCreate(rasSize, rasSize, 0, rwRASTERTYPETEXTURE);
         if (charSet != NULL) {
-            if (fn_80478C14(charSet, foreGround, backGround) != NULL) {
+            if (RtCharsetSetColors(charSet, foreGround, backGround) != NULL) {
                 result = charSet;
             } else {
                 RtCharsetDestroy(charSet);
@@ -259,29 +260,29 @@ RtCharset *fn_80478DE0(const RwRGBA *foreGround, const RwRGBA *backGround) {
     return result;
 }
 
-void fn_80478F00(void) {
-    RwFree(lbl_8056DD68.vertices);
-    lbl_8056DD68.vertices = NULL;
-    RwFree(lbl_8056DD68.indices);
-    lbl_8056DD68.indices = NULL;
-    lbl_8056DD68.initialised = FALSE;
+void RtCharsetClose(void) {
+    RwFree(_rtgBuffer.vertices);
+    _rtgBuffer.vertices = NULL;
+    RwFree(_rtgBuffer.indices);
+    _rtgBuffer.indices = NULL;
+    _rtgBuffer.initialised = FALSE;
 }
 
-RwBool fn_80478F74(void) {
-    lbl_8056DD68.vertices = RwMalloc(rtCHARSETBUFFERQUADS * 4 * sizeof(RwIm2DVertex),
-                                     rwMEMHINTDUR_GLOBAL | rwID_CHARSET);
-    if (lbl_8056DD68.vertices == NULL) {
+RwBool RtCharsetOpen(void) {
+    _rtgBuffer.vertices = RwMalloc(rtCHARSETBUFFERQUADS * 4 * sizeof(RwIm2DVertex),
+                                   rwMEMHINTDUR_GLOBAL | rwID_CHARSET);
+    if (_rtgBuffer.vertices == NULL) {
         return FALSE;
     }
-    lbl_8056DD68.indices = RwMalloc(rtCHARSETBUFFERQUADS * 6 * sizeof(RwImVertexIndex),
-                                    rwMEMHINTDUR_GLOBAL | rwID_CHARSET);
-    if (lbl_8056DD68.indices == NULL) {
-        RwFree(lbl_8056DD68.vertices);
-        lbl_8056DD68.vertices = NULL;
+    _rtgBuffer.indices = RwMalloc(rtCHARSETBUFFERQUADS * 6 * sizeof(RwImVertexIndex),
+                                  rwMEMHINTDUR_GLOBAL | rwID_CHARSET);
+    if (_rtgBuffer.indices == NULL) {
+        RwFree(_rtgBuffer.vertices);
+        _rtgBuffer.vertices = NULL;
         return FALSE;
     }
-    lbl_8056DD68.numChars = 0;
-    lbl_8056DD68.charSet = NULL;
-    lbl_8056DD68.initialised = TRUE;
+    _rtgBuffer.numChars = 0;
+    _rtgBuffer.charSet = NULL;
+    _rtgBuffer.initialised = TRUE;
     return TRUE;
 }

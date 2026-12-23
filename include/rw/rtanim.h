@@ -111,26 +111,29 @@ CHECK_SIZEOF(struct RtAnimInterpolator, 0x4C);
 #define rtANIMMAXINTERPOLATORS 16
 
 /* the registered schemes and their number */
-extern RtAnimInterpolatorInfo lbl_805E2740[rtANIMMAXINTERPOLATORS];
-extern RwInt32 g_rtAnimInterpolatorCount; /* inferred name */
+extern RtAnimInterpolatorInfo RtAnimInterpolatorInfoBlock[rtANIMMAXINTERPOLATORS];
+extern RwInt32 RtAnimInterpolatorInfoBlockNumEntries;
 
-/* the toolkit (inferred) */
-RwBool fn_80477344(RtAnimInterpolatorInfo *interpolatorInfo); /* registers a scheme */
-RtAnimAnimation *fn_80477468(RwInt32 typeID, RwInt32 numFrames, RwInt32 flags,
-                             RwReal duration);                          /* creates an animation */
-RwBool fn_8047759C(RtAnimAnimation *animation);                         /* destroys an animation */
-RtAnimAnimation *fn_804775CC(RwStream *stream);                         /* reads an animation */
-RwBool fn_80477860(const RtAnimAnimation *animation, RwStream *stream); /* writes an animation */
-RwUInt32 fn_80477978(const RtAnimAnimation *animation); /* an animation's stream size */
-RwInt32 fn_804779A8(const RtAnimAnimation *animation);  /* an animation's nodes */
-RtAnimInterpolator *fn_804779DC(RwInt32 numNodes,
-                                RwInt32 maxInterpKeyFrameSize); /* creates an interpolator */
-void fn_80477A8C(RtAnimInterpolator *anim);                     /* destroys an interpolator */
-RwBool fn_80477AB8(RtAnimInterpolator *anim, RtAnimAnimation *animation); /* sets the animation */
-RwBool fn_80477BF0(RtAnimInterpolator *outAnim, RtAnimInterpolator *inAnim); /* copies frames */
-RwBool fn_80477C2C(RtAnimInterpolator *anim, RwReal deltaTime); /* steps back in time */
-RwBool fn_80477ED4(RtAnimInterpolator *anim, RwReal deltaTime); /* steps forward in time */
-RwBool fn_804782E8(RtAnimInterpolator *anim, RwReal time);      /* sets the time */
+/* the toolkit */
+RwBool RtAnimRegisterInterpolationScheme(RtAnimInterpolatorInfo *interpolatorInfo);
+RtAnimAnimation *RtAnimAnimationCreate(RwInt32 typeID, RwInt32 numFrames, RwInt32 flags,
+                                       RwReal duration);
+RwBool RtAnimAnimationDestroy(RtAnimAnimation *animation);
+RtAnimAnimation *RtAnimAnimationStreamRead(RwStream *stream);
+RwBool RtAnimAnimationStreamWrite(const RtAnimAnimation *animation, RwStream *stream);
+RwUInt32 RtAnimAnimationStreamGetSize(const RtAnimAnimation *animation);
+RwInt32 RtAnimAnimationGetNumNodes(const RtAnimAnimation *animation);
+RtAnimInterpolator *RtAnimInterpolatorCreate(RwInt32 numNodes, RwInt32 maxInterpKeyFrameSize);
+void RtAnimInterpolatorDestroy(RtAnimInterpolator *anim);
+/* sets the animation */
+RwBool RtAnimInterpolatorSetCurrentAnim(RtAnimInterpolator *anim, RtAnimAnimation *animation);
+/* copies frames */
+RwBool RtAnimInterpolatorCopy(RtAnimInterpolator *outAnim, RtAnimInterpolator *inAnim);
+/* steps back in time */
+RwBool RtAnimInterpolatorSubAnimTime(RtAnimInterpolator *anim, RwReal deltaTime);
+/* steps forward in time */
+RwBool RtAnimInterpolatorAddAnimTime(RtAnimInterpolator *anim, RwReal deltaTime);
+RwBool RtAnimInterpolatorSetCurrentTime(RtAnimInterpolator *anim, RwReal time);
 
 #ifdef __cplusplus
 }

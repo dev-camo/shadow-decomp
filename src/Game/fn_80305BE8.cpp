@@ -179,20 +179,20 @@ void UnkPalSel_803070B4::ReadTextureFile() {
     const char *suffixes[6] = {"En", "En", "Fr", "Sp", "Ge", "It"};
     char path[64];
 
-    fileSystem = fn_8047A170();
+    fileSystem = RtFSManagerGetDefaultFileSystem();
     asyncMode = fn_804799C0(fileSystem);
 
     fn_804799B8(fileSystem, FALSE);
     sprintf(path, "palSel/PalSel%s.txd", suffixes[m_params.language]);
     checkedPath = fn_80051810(path);
-    file = static_cast<RtFile *>(fn_8047A178(checkedPath, "r"));
+    file = static_cast<RtFile *>(RwFopen(checkedPath, "r"));
     if (file != NULL) {
         /* Only the low word of the file's length is used. */
         length = static_cast<RwUInt32>(file->length.supportValue);
         m_txd.start = static_cast<RwUInt8 *>(RwMalloc(OSRoundUp32B(length), 0));
         m_txd.length = OSRoundUp32B(length);
-        fn_8047A3E0(m_txd.start, OSRoundUp32B(length), 1, file);
-        fn_8047A388(file);
+        RwFread(m_txd.start, OSRoundUp32B(length), 1, file);
+        RwFclose(file);
     }
     fn_80051830(checkedPath);
     fn_804799B8(fileSystem, asyncMode);

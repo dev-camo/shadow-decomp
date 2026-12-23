@@ -303,7 +303,7 @@ bool ResourceOneFile::LoadFiles(UnkFile_8004CFB0 *file) {
             field_0x14[i].size = entry->field_0x2C;
         } else if (HasExtension(entry->name, ".UVA")) {
             RtDict *uvAnimations = fn_8004B70C(file, index, NULL, NULL);
-            fn_804790CC(&lbl_8056D748, uvAnimations);
+            RtDictSchemaSetCurrentDict(&lbl_8056D748, uvAnimations);
             field_0x14[i].data = uvAnimations;
             field_0x14[i].type = UnkResourceOneFileRecord::TYPE_UVA;
             field_0x14[i].size = entry->field_0x2C;
@@ -354,7 +354,7 @@ bool ResourceOneFile::UnloadFiles() {
             continue;
         case UnkResourceOneFileRecord::TYPE_UVA:
             if (field_0x14[i].data != NULL) {
-                fn_80479174(static_cast<RtDict *>(field_0x14[i].data));
+                RtDictDestroy(static_cast<RtDict *>(field_0x14[i].data));
             }
             break;
         case UnkResourceOneFileRecord::TYPE_PTB_CCL:
