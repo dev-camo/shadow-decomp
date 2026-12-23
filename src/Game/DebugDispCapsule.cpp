@@ -5,25 +5,20 @@
  * this file calls its functions). The unit's .rodata starts with the three axes (USA (GUPE8P)
  * 0x80505A00), and Render addresses its vector templates from the start of the section, so the
  * unreferenced axes are kept, as in the other files that include the header. The zero templates of
- * ToRwV3d.h follow them (0x80505A24): UnkWorld_80021B08.h includes it through RangeBase.h.
- * Not matching, in the data: between those and Render's four templates the original has the string
- * "DebugDispCapsule" (0x80505A40), 0x14 bytes that nothing in the executable references in any
- * region. It is not reproduced: no kept code shows what it belongs to (DebugDisp.cpp keeps its own
- * name string, "DebugDispDeleteList", as a task name). So Render's twelve template loads
- * (0x802E1E1C to 0x802E1E64) read offsets 0x14 lower than the original's, with the same registers
- * and templates; they are the only differing words of the five functions the original object has
- * (the destructor, Render, Draw, the constructor and the weak DebugDispBase constructor), and this
- * .rodata is 0x14 bytes shorter. The executable links the original object, which keeps the weak
- * base constructor. The rest of the compiled object differs only in what the linker drops: weak
- * copies of inline functions and of DebugDispBase's vtable, and the two doubles of <cmath>'s sqrtf
- * at the start of .sdata2.
- * Revisit when the function that used the string is found. */
+ * ToRwV3d.h follow them (0x80505A24): UnkWorld_80021B08.h includes it through RangeBase.h. */
 #include "Game/DebugDispCapsule.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80037A80.h"
 #include <rw/rpworld.h>
+
+/* The shape's name (the original string, USA (GUPE8P) 0x80505A40). Nothing reads it in any region;
+ * it is still in the executable because the linker keeps this file's whole .rodata. The North
+ * American Xbox release has the pointer to it as well (0x4E6A48, a writable variable that nothing
+ * reads either) and one like it for each of the eight other debug shapes, from DebugDispBox
+ * (0x4E69E4) to DebugDispSphereMatrix (0x4E6B30). The variable's name is inferred. */
+static const char *s_name = "DebugDispCapsule";
 
 namespace SonicteamUSA {
 namespace System {
