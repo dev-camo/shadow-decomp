@@ -870,7 +870,14 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
     field_0x128 = limited;
 }
 
+/* Matching workaround: automatic inlining is off for this function. The original calls it at USA
+ * (GUPE8P) 0x801C1FC0, although the compiler expands an empty function of the same file, so its
+ * source probably held something that leaves no code (a call of an empty inline function is
+ * enough). The PS2 release (SLUS-21261) has it empty, too (0x3186A0). Revisit if its contents are
+ * found. */
+#pragma auto_inline off
 void UnkGeneralState_801C4594::fn_801C21D4() {}
+#pragma auto_inline reset
 
 CameraModeGeneral::CameraModeGeneral(const UnkCameraModeParams_8000EBB0 *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xAC(new UnkGeneralState_801C4594(params, this, arg1)) {}

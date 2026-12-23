@@ -247,16 +247,11 @@ void fn_801D5E98(UnkSoundManager_80053164 *manager, s8 arg1, s8 arg2, u8 arg3, s
     }
 }
 
-/* Matching workaround: #pragma auto_inline lets the deferred inliner expand this function in
- * fn_801D5678, as the original does, while the out-of-line copy that the other callers use stays
- * (the inline keyword would drop it). Revisit when this file leaves cflags_game_noauto. */
-#pragma auto_inline on
 void fn_801D5E60(UnkSoundManager_80053164 *manager, s8 high, s8 low) {
     if (manager->field_0x0 != 0) {
         manager->field_0x0->fn_801F25E8(high, low);
     }
 }
-#pragma auto_inline reset
 
 void fn_801D5E28(UnkSoundManager_80053164 *manager, s8 pan, s8 high, s8 low) {
     if (manager->field_0x0 != 0) {
@@ -282,16 +277,11 @@ void fn_801D5D80(UnkSoundManager_80053164 *manager, s16 pitch, s8 high, s8 low) 
     }
 }
 
-/* Matching workaround: #pragma auto_inline lets the deferred inliner expand this function in
- * fn_801D5678, as the original does, while the out-of-line copy that the other callers use stays
- * (the inline keyword would drop it). Revisit when this file leaves cflags_game_noauto. */
-#pragma auto_inline on
 void fn_801D5D48(UnkSoundManager_80053164 *manager, s8 high, s8 low) {
     if (manager->field_0x0 != 0) {
         manager->field_0x0->fn_801F21F8(high, low);
     }
 }
-#pragma auto_inline reset
 
 void fn_801D5D10(UnkSoundManager_80053164 *manager, s8 high, s8 low, s8 arg3, s8 arg4) {
     if (manager->field_0x0 != 0) {
@@ -731,11 +721,6 @@ void fn_801D4D0C(UnkSoundManager_80053164 *manager, int mono) {
     fn_801D7F74();
 }
 
-/* Matching workaround: #pragma auto_inline lets the deferred inliner expand this function in
- * fn_801D4D0C, fn_801D615C and fn_801D6340, as the original does, while the out-of-line copy that
- * the other callers use stays (the inline keyword would drop it). Revisit when this file leaves
- * cflags_game_noauto. */
-#pragma auto_inline on
 void fn_801D4C5C(UnkSoundManager_80053164 *manager) {
     s8 i = 0;
     UnkSound_801D9888 *sound = manager->field_0x4;
@@ -755,7 +740,6 @@ void fn_801D4C5C(UnkSoundManager_80053164 *manager) {
     }
     manager->field_0x10 = 0;
 }
-#pragma auto_inline reset
 
 void fn_801D4C38(UnkSoundManager_80053164 *, int volume) {
     fn_801D7544(volume);

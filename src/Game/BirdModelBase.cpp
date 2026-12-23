@@ -93,14 +93,9 @@ BirdModelBase::Impl::Impl(BirdBase *owner, const UnkModelDesc_804CD5E4 *desc)
     SetState(STATE_IDLE);
 }
 
-/* Matching workaround: #pragma auto_inline on keeps boost::checked_delete<BirdModelBase::Impl> out
- * of line in scoped_ptr::~scoped_ptr under -inline noauto. Revisit when this file leaves
- * cflags_game_noauto. */
-#pragma auto_inline on
 BirdModelBase::Impl::~Impl() {
     DestroyModel();
 }
-#pragma auto_inline reset
 
 void BirdModelBase::Impl::fn_802C9510(float dt) {
     if (m_flags.Test(1)) {

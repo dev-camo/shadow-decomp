@@ -96,10 +96,6 @@ Phase::phaseImpl::phaseImpl() : m_state(0) {
     field_0x44 = 0;
 }
 
-/* Matching workaround: #pragma auto_inline on/reset around phaseImpl::~phaseImpl() keeps
- * boost::checked_delete<phaseImpl> out of line under -inline noauto (USA (GUPE8P) 0x802C0E90,
- * which calls this destructor) as in Game/AdvRealOption.cpp. Revisit with that file. */
-#pragma auto_inline on
 Phase::phaseImpl::~phaseImpl() {
     Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
         ->fn_802C839C(0);
@@ -109,7 +105,6 @@ Phase::phaseImpl::~phaseImpl() {
         m_project->fn_8036DAD4();
     }
 }
-#pragma auto_inline reset
 
 /* Runs the step of the state, then updates the project; returns the step's result. */
 bool Phase::phaseImpl::UnkSlot1() {
