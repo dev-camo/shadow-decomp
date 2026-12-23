@@ -9,10 +9,14 @@ namespace RW3 {
 
 /* Original type names are unknown; these records are returned by the manager's getters. */
 struct UnkEffectRW3Param0 {
-    UnkEffectRW3Param0()
-        : field_0x0(0), field_0x1(0), field_0x2(0), field_0x3(0), field_0x4(0), field_0x5(0),
-          field_0x6(0), field_0x8(0.0f), field_0xC(0.0f), field_0x10(0), field_0x14(0),
-          field_0x18(0), field_0x1C(0) {}
+    UnkEffectRW3Param0(unsigned char field0 = 0, unsigned char field1 = 0, unsigned char field2 = 0,
+                       unsigned char field3 = 0, unsigned char field4 = 0, unsigned char field5 = 0,
+                       unsigned char field6 = 0, float field8 = 0.0f, float fieldC = 0.0f,
+                       int field10 = 0, int field14 = 0, int field18 = 0, int field1C = 0)
+        : field_0x0(field0), field_0x1(field1), field_0x2(field2), field_0x3(field3),
+          field_0x4(field4), field_0x5(field5), field_0x6(field6), field_0x8(field8),
+          field_0xC(fieldC), field_0x10(field10), field_0x14(field14), field_0x18(field18),
+          field_0x1C(field1C) {}
 
     /* 0x00 */ unsigned char field_0x0;
     /* 0x01 */ unsigned char field_0x1;
@@ -31,8 +35,9 @@ struct UnkEffectRW3Param0 {
 CHECK_SIZEOF(UnkEffectRW3Param0, 0x20);
 
 struct UnkEffectRW3Param1 {
-    // The original default construction leaves the last two floats uninitialized.
-    UnkEffectRW3Param1() : field_0x0(0), field_0x1(0), field_0x4(1.0f) {}
+    // The constructor leaves the last two floats uninitialized, as in the original.
+    UnkEffectRW3Param1(unsigned char field0 = 0, unsigned char field1 = 0, float field4 = 1.0f)
+        : field_0x0(field0), field_0x1(field1), field_0x4(field4) {}
 
     /* 0x00 */ unsigned char field_0x0;
     /* 0x01 */ unsigned char field_0x1;
