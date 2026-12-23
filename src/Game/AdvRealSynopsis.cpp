@@ -55,7 +55,7 @@ struct LineVoice {
 CHECK_SIZEOF(LineVoice, 0xC);
 
 /* The lines of each final stage of the route (record numbers 6 to 44, see
- * UnkObject_801E5614::field_0x4): up to three text ids, 0 ending the list. */
+ * UnkProgress_801E5040::field_0x4): up to three text ids, 0 ending the list. */
 static s16 s_routeLines[39][3] = {
     {6373, 6374, 6375}, /* stage 6 */
     {6373, 6374, 6375}, /* stage 7 */
@@ -656,7 +656,7 @@ void Phase::phaseImpl::fn_803413D0() {
     }
 }
 
-/* Builds the lines from the route in the save data (UnkObject_801E5614 at 0x30 of
+/* Builds the lines from the route in the save data (UnkProgress_801E5040 at 0x30 of
  * UnkObject_800BB74C, n = its field_0x0): the lines of the final stage field_0x4[n], then one line
  * for the stage field_0x4[n - 2] when n >= 2 and three for the stage field_0x4[n - 1] when n >= 1
  * (shorter routes have fewer previous stages). A stage that is not fixed takes its lines from the
@@ -677,7 +677,8 @@ void Phase::phaseImpl::fn_80340EFC() {
         language = 1;
     }
 
-    s32 finalStage = save->field_0x0.field_0x30.field_0x4[save->field_0x0.field_0x30.field_0x0];
+    s32 finalStage = save->field_0x0.field_0x30.progress
+                         .field_0x4[save->field_0x0.field_0x30.progress.field_0x0];
     for (int i = 0; i < 3; ++i) {
         if (s_routeLines[finalStage - 6][i] != 0) {
             AppendNode();
@@ -695,28 +696,29 @@ void Phase::phaseImpl::fn_80340EFC() {
      * a stage (USA 0x80341094); a for loop with continue shares one increment. Revisit if another
      * loop form gives the same code. */
     int i = 0;
-    while (i < save->field_0x0.field_0x30.field_0x0) {
-        if (i < save->field_0x0.field_0x30.field_0x0 - 2) {
+    while (i < save->field_0x0.field_0x30.progress.field_0x0) {
+        if (i < save->field_0x0.field_0x30.progress.field_0x0 - 2) {
             ++i;
             continue;
         }
-        int index = save->field_0x0.field_0x30.field_0x4[i] - 5;
-        int nextIndex = save->field_0x0.field_0x30.field_0x4[i + 1] - 5;
+        int index = save->field_0x0.field_0x30.progress.field_0x4[i] - 5;
+        int nextIndex = save->field_0x0.field_0x30.progress.field_0x4[i + 1] - 5;
         int first;
         if (s_stageLines[index].fixed) {
             first = s_stageLines[index].lines[0];
         } else if (s_stageLines[nextIndex].fixed) {
-            if (i == save->field_0x0.field_0x30.field_0x0 - 1) {
-                first = s_stageLines[index].lines[save->field_0x0.field_0x30.field_0x68 + 2];
+            if (i == save->field_0x0.field_0x30.progress.field_0x0 - 1) {
+                first =
+                    s_stageLines[index].lines[save->field_0x0.field_0x30.progress.field_0x68 + 2];
             } else {
-                int afterNext = save->field_0x0.field_0x30.field_0x4[i + 2] - 5;
+                int afterNext = save->field_0x0.field_0x30.progress.field_0x4[i + 2] - 5;
                 first = s_stageLines[index].lines[s_stageLines[afterNext].branch];
             }
         } else {
             first = s_stageLines[index].lines[s_stageLines[nextIndex].branch];
         }
 
-        if (i == save->field_0x0.field_0x30.field_0x0 - 1) {
+        if (i == save->field_0x0.field_0x30.progress.field_0x0 - 1) {
             for (int j = 0; j < 3; ++j) {
                 AppendNode();
                 if (j == 0) {

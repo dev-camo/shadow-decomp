@@ -431,7 +431,7 @@ void GoalAction::fn_802050A0() {
             }
         }
     } else {
-        switch (UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x68) {
+        switch (UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x68) {
         case 3:
             m_missionType = MISSION_DARK;
             break;
@@ -451,7 +451,7 @@ void GoalAction::fn_80204D00() {
     if (save == 0) {
         return;
     }
-    UnkObject_801E5614 *data = &save->field_0x0.field_0x30;
+    UnkProgress_801E5040 *data = &save->field_0x0.field_0x30.progress;
     if (lbl_8057D6A0.field_0xCC.field_0x0 == 1) {
         if ((UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) != 0) {
             lbl_8057D6A0.field_0xCC.field_0x5C =

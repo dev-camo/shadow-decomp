@@ -453,7 +453,7 @@ int TPauseManager::fn_801E333C() const {
         if (lbl_8057D6A0.field_0xCC.field_0x59) {
             /* Entry 0 is used without a null test (0x801E33B8, USA). */
             UnkObject_800BB74C *route = UnkObject_800BB74C::Instance();
-            route->field_0x0.field_0x30.field_0x70 =
+            route->field_0x0.field_0x30.progress.field_0x70 =
                 fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
             UnkManager_80074470::Instance()->fn_80175EEC(10, true);
         } else {
@@ -511,7 +511,7 @@ int TPauseManager::fn_801E3120() {
         if (lbl_8057D6A0.field_0xCC.field_0x59) {
             /* Entry 0 is used without a null test (0x801E3194, USA). */
             UnkObject_800BB74C *route = UnkObject_800BB74C::Instance();
-            route->field_0x0.field_0x30.field_0x70 =
+            route->field_0x0.field_0x30.progress.field_0x70 =
                 fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0;
             UnkManager_80074470::Instance()->fn_80175EEC(10, true);
         } else {

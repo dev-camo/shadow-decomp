@@ -218,13 +218,6 @@ int UnkRecord_801E5684::fn_801E5700() const {
     return count;
 }
 
-/* The two empty constructors are out of line in the original: UnkObject_800BB74C's constructor
- * calls the one at 0x801E55E0 for each half, and that one calls the one at 0x801E5614. Measured:
- * when either is left to the compiler, it is expanded into its caller. */
-UnkObject_801E5614::UnkObject_801E5614() {}
-
-UnkObject_801E55E0::UnkObject_801E55E0() {}
-
 /* Matching workaround: stands in for a function that the linker removed. This file has the first
  * copies of UnkBitFlagWord<u16>'s Reset and Set (0x801E5810 and 0x801E5828 in USA (GUPE8P)), but
  * none of its remaining functions calls them. The PS2 release (SLUS-21261) has the two copies here
@@ -246,7 +239,7 @@ void UnkObject_800BB74C::fn_801E51E4(const UnkObject_801E55E0 *source) {
         memcpy(&field_0x0, source, sizeof(UnkObject_801E55E0));
     } else {
         memset(&field_0x0, 0, sizeof(UnkObject_801E55E0));
-        field_0x0.field_0x30.field_0x4[0] = 5;
+        field_0x0.field_0x30.progress.field_0x4[0] = 5;
         field_0x0.field_0x18.language = lbl_8057D6A0.field_0x58.language;
         field_0x0.field_0x18.field_0x4 = lbl_8057D6A0.field_0x58.field_0x4;
         field_0x0.field_0x18.field_0x8 = lbl_8057D6A0.field_0x78.mode;
@@ -292,7 +285,7 @@ int fn_801E5140(int table, int index) {
 }
 
 int fn_801E5040(UnkObject_800BB74C *object) {
-    UnkObject_801E5614 *progress = &object->field_0x0.field_0x30;
+    UnkProgress_801E5040 *progress = &object->field_0x0.field_0x30.progress;
 
     for (int row = 0; row < 326; row++) {
         for (int i = 0; i < 7; i++) {

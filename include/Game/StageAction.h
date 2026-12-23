@@ -287,8 +287,8 @@ class TryAgainAction : public IAction {
      * fn_802E3B3C(). */
     ~TryAgainAction();
 
-    /* When lbl_8057D6A0.field_0x125 is non-zero, clears
-     * UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x6C, requests action 10, and sets
+    /* When lbl_8057D6A0.field_0x125 is non-zero, clears field_0x6C of the save data's
+     * UnkProgress_801E5040 (the one in its first half), requests action 10, and sets
      * field_0x10 = 2. Otherwise reads the stage record at lbl_8057D6A0.field_0xA8.field_0x4
      * unchecked (must be in 0..0x3A) and drives the try-again menu (requires live sound manager
      * from UnkSoundManagerSingleton_80053164::Instance() for menu sounds). State 0 enters state 1
