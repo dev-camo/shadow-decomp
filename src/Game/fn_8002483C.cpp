@@ -190,10 +190,10 @@ bool fn_800259C0(const Vector3 *point, const Vector3 *motion, const Vector3 *axi
  * triangle lies in it (fn_8002483C). A hit of previous whose range has another word than -1 at 0x14
  * is tested only with arg9 or arg10. Otherwise it stores, each when not null, the nearest point of
  * the triangle in contact, that point's distance from the centre in distance, and in kind and
- * index where it lies: 0 on the face (index 0), 1 on an edge (0 from corner 0 to 1, 1 from 0 to 2,
- * 2 from 1 to 2), 2 at the corner index. */
+ * index where it lies: on the face (index 0), on an edge (0 from corner 0 to 1, 1 from 0 to 2, 2
+ * from 1 to 2) or at the corner index. */
 bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *distance,
-                 int *kind, int *index, UnkProbeList_80023AF0 *list,
+                 UnkProbeHitKind_8001E9E8 *kind, int *index, UnkProbeList_80023AF0 *list,
                  SonicteamUSA::System::Collision::CollisionResultList *previous, float radius,
                  RwV3d *motion, bool arg9, bool arg10) {
     RwV3d rel;
@@ -377,7 +377,7 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
     case 1:
         RwV3dSub(&nearest, &sphere->center, &proj);
         if (kind != 0) {
-            *kind = 0;
+            *kind = PROBE_HIT_FACE;
             if (index != 0) {
                 *index = 0;
             }
@@ -389,7 +389,7 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
         }
         RwV3dSub(&nearest, &sphere->center, &rel);
         if (kind != 0) {
-            *kind = 2;
+            *kind = PROBE_HIT_CORNER;
             if (index != 0) {
                 *index = 0;
             }
@@ -402,7 +402,7 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
         }
         RwV3dSub(&nearest, &sphere->center, &rel);
         if (kind != 0) {
-            *kind = 2;
+            *kind = PROBE_HIT_CORNER;
             if (index != 0) {
                 *index = 1;
             }
@@ -415,7 +415,7 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
         }
         RwV3dSub(&nearest, &sphere->center, &rel);
         if (kind != 0) {
-            *kind = 2;
+            *kind = PROBE_HIT_CORNER;
             if (index != 0) {
                 *index = 2;
             }
@@ -431,7 +431,7 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
         RwV3dSub(&nearest, &onEdge, &rel);
         RwV3dAdd(&nearest, &nearest, &sphere->center);
         if (kind != 0) {
-            *kind = 1;
+            *kind = PROBE_HIT_EDGE;
             if (index != 0) {
                 *index = 0;
             }
@@ -448,7 +448,7 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
         RwV3dSub(&nearest, &onEdge, &rel);
         RwV3dAdd(&nearest, &nearest, &sphere->center);
         if (kind != 0) {
-            *kind = 1;
+            *kind = PROBE_HIT_EDGE;
             if (index != 0) {
                 *index = 1;
             }
@@ -467,7 +467,7 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
         RwV3dSub(&nearest, &onEdge, &rel);
         RwV3dAdd(&nearest, &nearest, &sphere->center);
         if (kind != 0) {
-            *kind = 1;
+            *kind = PROBE_HIT_EDGE;
             if (index != 0) {
                 *index = 2;
             }

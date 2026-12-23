@@ -114,7 +114,7 @@ bool RangeCylinder::fn_800342C4(const Line *segment, UnkProbeHitPart_8001E9E8 *i
                     info->m_distance = Distance(segment->start, hit);
                     info->SetSeparation(info->GetDistance());
                     info->SetNormal(-m_direction);
-                    info->m_kind = 0;
+                    info->m_kind = PROBE_HIT_FACE;
                 }
                 return true;
             }
@@ -132,7 +132,7 @@ bool RangeCylinder::fn_800342C4(const Line *segment, UnkProbeHitPart_8001E9E8 *i
                     info->m_distance = Distance(segment->start, hit);
                     info->SetSeparation(info->GetDistance());
                     info->SetNormal(m_direction);
-                    info->m_kind = 0;
+                    info->m_kind = PROBE_HIT_FACE;
                 }
                 return true;
             }
@@ -164,7 +164,7 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
                     info->SetPoint(closest);
                     info->m_distance = distance;
                     info->SetSeparation(distance - sphere.m_radius);
-                    info->m_kind = 0;
+                    info->m_kind = PROBE_HIT_FACE;
                     info->SetNormal(-m_direction);
                 }
                 return true;
@@ -177,7 +177,7 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
                         info->SetPoint(rim);
                         info->m_distance = std::sqrt(rimSquared);
                         info->SetSeparation(info->GetDistance() - sphere.m_radius);
-                        info->m_kind = 1;
+                        info->m_kind = PROBE_HIT_EDGE;
                         info->SetNormal((sphere.m_center - rim).Normalized());
                         if (distance < fromAxis) {
                             info->SetFaceNormal((closest - m_axis.start).Normalized());
@@ -205,7 +205,7 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
                     info->SetPoint(closest);
                     info->m_distance = distance;
                     info->SetSeparation(distance - sphere.m_radius);
-                    info->m_kind = 0;
+                    info->m_kind = PROBE_HIT_FACE;
                     info->SetNormal(m_direction);
                 }
                 return true;
@@ -218,7 +218,7 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
                         info->SetPoint(rim);
                         info->m_distance = std::sqrt(rimSquared);
                         info->SetSeparation(info->GetDistance() - sphere.m_radius);
-                        info->m_kind = 1;
+                        info->m_kind = PROBE_HIT_EDGE;
                         info->SetNormal((sphere.m_center - rim).Normalized());
                         if (distance < fromAxis) {
                             info->SetFaceNormal((closest - m_axis.end).Normalized());
@@ -245,10 +245,10 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
             info->m_distance = 0.0f;
             info->SetSeparation(-sphere.m_radius - (radius - std::sqrt(footSquared)));
             if (0.0f == footSquared) {
-                info->m_kind = 4;
+                info->m_kind = PROBE_HIT_COINCIDENT;
                 info->SetNormal(lbl_80570C00);
             } else {
-                info->m_kind = 3;
+                info->m_kind = PROBE_HIT_INSIDE;
                 info->SetNormal((sphere.m_center - foot).Normalized());
             }
         }
@@ -261,7 +261,7 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
             info->SetNormal(normal);
             info->m_distance = std::sqrt(footSquared) - radius;
             info->SetSeparation(std::sqrt(footSquared) - radius - sphere.m_radius);
-            info->m_kind = 0;
+            info->m_kind = PROBE_HIT_FACE;
         }
         return true;
     }
@@ -283,7 +283,7 @@ bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *i
                 radial.Normalize();
                 Vector3 normal(radial.x, radial.y, 0.0f);
                 info->SetNormal(m_world.TransformDirection(normal).Normalized());
-                info->m_kind = 3;
+                info->m_kind = PROBE_HIT_INSIDE;
             }
             return true;
         }
@@ -319,7 +319,7 @@ bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *i
                     radial.Normalize();
                     point.Set(radial.x, radial.y, 0.0f);
                     info->SetNormal(m_world.TransformDirection(point));
-                    info->m_kind = 0;
+                    info->m_kind = PROBE_HIT_FACE;
                 }
                 return true;
             }
@@ -414,7 +414,7 @@ bool RangeCylinder::fn_80033548(const UnkSphere_80021C04 *sphere, Vector3 *motio
                 info->m_distance = sphere->m_radius;
                 info->SetSeparation(0.0f);
                 info->field_0x34 = 0;
-                info->m_kind = 0;
+                info->m_kind = PROBE_HIT_FACE;
             }
             return true;
         }
@@ -448,7 +448,7 @@ bool RangeCylinder::fn_800333D8(const UnkSphere_80021C04 *sphere, Vector3 *motio
             info->m_distance = sphere->m_radius;
             info->SetSeparation(0.0f);
             info->field_0x34 = 0;
-            info->m_kind = 0;
+            info->m_kind = PROBE_HIT_FACE;
         }
         return true;
     }
@@ -480,7 +480,7 @@ bool RangeCylinder::fn_80033258(const UnkSphere_80021C04 *sphere, Vector3 *motio
             info->m_distance = sphere->m_radius;
             info->SetSeparation(0.0f);
             info->field_0x34 = 0;
-            info->m_kind = 0;
+            info->m_kind = PROBE_HIT_FACE;
         }
         return true;
     }
@@ -569,7 +569,7 @@ bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                             info->SetSeparation(0.0f);
                             info->SetNormal(m_world.TransformDirection(normal));
                             info->field_0x34 = 0;
-                            info->m_kind = 0;
+                            info->m_kind = PROBE_HIT_FACE;
                         }
                         return true;
                     }

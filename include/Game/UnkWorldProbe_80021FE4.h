@@ -43,6 +43,21 @@ struct UnkProbeFilterRecord {
 CHECK_SIZEOF(UnkProbeFilterRecord, 0x14);
 typedef bool (*UnkProbePredicate)(const UnkProbeFilterRecord *record);
 
+/* What a collision test hit (type and value names inferred from what the tests store). An
+ * enumeration: the PS2 release (SLUS-21261) keeps it in one byte, the size of a small enumeration
+ * there (stored at 0x29DEA0 by RangeCylinder::fn_80033960 and at 0x2BF1F4 by fn_80024AC8, for
+ * example). */
+enum UnkProbeHitKind_8001E9E8 {
+    PROBE_HIT_FACE = 0,
+    PROBE_HIT_EDGE = 1,
+    PROBE_HIT_CORNER = 2,
+    /* The start of the segment or the centre of the sphere lies inside the shape. */
+    PROBE_HIT_INSIDE = 3,
+    /* The centre of the sphere lies on the shape's own centre or axis, or on the triangle itself,
+     * so no direction leads from one to the other. */
+    PROBE_HIT_COINCIDENT = 4
+};
+
 /* The record that a collision test fills for one hit (placeholder name; the original type name is
  * unknown, and the member names are inferred from what the tests store). The callers of the
  * collision objects' tests construct it (0x8001FF00) and pass its address; a hit copies one into
@@ -50,8 +65,9 @@ typedef bool (*UnkProbePredicate)(const UnkProbeFilterRecord *record);
 struct UnkProbeHitPart_8001E9E8 {
     UnkProbeHitPart_8001E9E8();
     /* 0x8001FF1C. */
-    UnkProbeHitPart_8001E9E8(const Vector3 &point, const Vector3 &normal, int kind, int index,
-                             int arg4, const Vector3 &faceNormal, float distance, float separation);
+    UnkProbeHitPart_8001E9E8(const Vector3 &point, const Vector3 &normal,
+                             UnkProbeHitKind_8001E9E8 kind, int index, int arg4,
+                             const Vector3 &faceNormal, float distance, float separation);
 
     /* The original keeps out-of-line copies of the three vector setters, of GetDistance (USA
      * (GUPE8P) 0x8002B24C-0x8002B2BC, in RangeBox's object) and of GetSeparation (0x8001E9E8). It
@@ -79,7 +95,7 @@ struct UnkProbeHitPart_8001E9E8 {
     }
     /* The normal of the face that was hit, or of one that meets at the edge or corner. */
     const Vector3 &GetFaceNormal() const {
-        if (m_kind == 1 || m_kind == 2) {
+        if (m_kind == PROBE_HIT_EDGE || m_kind == PROBE_HIT_CORNER) {
             return m_faceNormal;
         }
         return m_normal;
@@ -87,7 +103,7 @@ struct UnkProbeHitPart_8001E9E8 {
     void SetFaceNormal(const Vector3 &normal) {
         m_faceNormal = normal;
     }
-    int GetKind() const {
+    UnkProbeHitKind_8001E9E8 GetKind() const {
         return m_kind;
     }
     int GetIndex() const {
@@ -107,9 +123,7 @@ struct UnkProbeHitPart_8001E9E8 {
     /* 0x14 */ Vector3 m_normal;
     /* Set for edges and corners only; see GetFaceNormal. */
     /* 0x20 */ Vector3 m_faceNormal;
-    /* What was hit: 0 a face, 1 an edge, 2 a corner. It is 3 when the start of the segment or the
-     * centre of the sphere lies inside the shape, and 4 when it is the shape's own centre. */
-    /* 0x2C */ int m_kind;
+    /* 0x2C */ UnkProbeHitKind_8001E9E8 m_kind;
     /* The number of the edge or corner (for some faces, of the face), or -1. */
     /* 0x30 */ int m_index;
     /* 0 when the sphere only touches the shape (its separation is 0), else 1. */
@@ -164,7 +178,7 @@ struct UnkProbeHit_8001E9BC {
     float GetDistance() const {
         return m_info.GetDistance();
     }
-    int GetKind() const {
+    UnkProbeHitKind_8001E9E8 GetKind() const {
         return m_info.GetKind();
     }
     int GetIndex() const {
@@ -564,15 +578,16 @@ extern "C" void fn_80020F48(const Vector3 *e1, const Vector3 *e2, const Vector3 
  * it (fn_80023AF0, USA (GUPE8P) 0x800224F8), and fn_80024AC8 walks it the same way (0x80024BE8).
  * fn_8001EE0C calls fn_800221A8 while the sphere moves and fn_80024AC8, with the motion it
  * started with, once it rests. Both return whether the sphere meets the triangle with corners
- * corners[0..2] and fill contact, distance, kind (1 or 2 for the cases fn_8001EE0C builds a
- * direction for) and index (which fn_8001EE0C sets to -1 first). sphere points to const: both read
- * the centre ahead of stores to their local vectors (0x80024B34-0x80024B48 before 0x80024B54),
- * which the compiler does only for a parameter that points to const. */
+ * corners[0..2] and fill contact, distance, kind (an edge or a corner for the cases that
+ * fn_8001EE0C builds a direction for) and index (which fn_8001EE0C sets to -1 first). sphere points
+ * to const: both read the centre ahead of stores to their local vectors (0x80024B34-0x80024B48
+ * before 0x80024B54), which the compiler does only for a parameter that points to const. */
 bool fn_800221A8(const RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contact,
-                 float *distance, int *kind, int *index, UnkProbeList_80023AF0 *list, float radius,
+                 float *distance, UnkProbeHitKind_8001E9E8 *kind, int *index,
+                 UnkProbeList_80023AF0 *list, float radius,
                  SonicteamUSA::System::Collision::CollisionResultList *arg9, bool arg10);
 bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *distance,
-                 int *kind, int *index, UnkProbeList_80023AF0 *list,
+                 UnkProbeHitKind_8001E9E8 *kind, int *index, UnkProbeList_80023AF0 *list,
                  SonicteamUSA::System::Collision::CollisionResultList *arg7, float radius,
                  RwV3d *motion, bool arg9, bool arg10);
 }
@@ -590,14 +605,14 @@ inline CollisionResult::CollisionResult(SonicteamUSA::System::Range::RangeBase *
 } // namespace SonicteamUSA
 
 inline UnkProbeHitPart_8001E9E8::UnkProbeHitPart_8001E9E8(const Vector3 &point,
-                                                          const Vector3 &normal, int kind,
-                                                          int index, int arg4,
-                                                          const Vector3 &faceNormal, float distance,
-                                                          float separation)
+                                                          const Vector3 &normal,
+                                                          UnkProbeHitKind_8001E9E8 kind, int index,
+                                                          int arg4, const Vector3 &faceNormal,
+                                                          float distance, float separation)
     : m_point(point), m_distance(distance), m_separation(separation), m_normal(normal),
       m_faceNormal(faceNormal), m_kind(kind), m_index(index), field_0x34(arg4) {}
 
 inline UnkProbeHitPart_8001E9E8::UnkProbeHitPart_8001E9E8()
-    : m_kind(0), m_index(-1), field_0x34(1) {}
+    : m_kind(PROBE_HIT_FACE), m_index(-1), field_0x34(1) {}
 
 #endif

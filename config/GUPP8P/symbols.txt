@@ -1874,7 +1874,7 @@ Create__Q39Sonicteam6System56CreateStatic<40UnkPool_8001FD6C<20UnkProbeHit_8001E
 __dt__40UnkPool_8001FD6C<20UnkProbeHit_8001E9BC>Fv = .text:0x8001FE54; // type:function size:0x64 scope:weak
 __ct__20UnkProbeHit_8001E9BCFv = .text:0x8001FEB8; // type:function size:0x48 scope:weak
 __ct__24UnkProbeHitPart_8001E9E8Fv = .text:0x8001FF00; // type:function size:0x1C scope:weak
-__ct__24UnkProbeHitPart_8001E9E8FRC7Vector3RC7Vector3iiiRC7Vector3ff = .text:0x8001FF1C; // type:function size:0x88 scope:weak
+__ct__24UnkProbeHitPart_8001E9E8FRC7Vector3RC7Vector324UnkProbeHitKind_8001E9E8iiRC7Vector3ff = .text:0x8001FF1C; // type:function size:0x88 scope:weak
 __nw__Q412SonicteamUSA6System5Range13RangeTriangleFUl = .text:0x8001FFA4; // type:function size:0xB0 scope:weak
 Instance__Q39Sonicteam6System175Singleton<62UnkPool_8001FD6C<Q412SonicteamUSA6System5Range13RangeTriangle>,Q39Sonicteam6System78CreateStatic<62UnkPool_8001FD6C<Q412SonicteamUSA6System5Range13RangeTriangle>>>Fv = .text:0x80020054; // type:function size:0x34 scope:weak
 Create__Q39Sonicteam6System78CreateStatic<62UnkPool_8001FD6C<Q412SonicteamUSA6System5Range13RangeTriangle>>Fv = .text:0x80020088; // type:function size:0xE8 scope:weak

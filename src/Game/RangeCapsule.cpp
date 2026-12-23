@@ -108,7 +108,7 @@ bool RangeCapsule::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info
                 /* The original takes this normal from the axis's start to the segment's end,
                  * where the other cap uses the segment's start minus that cap's centre. */
                 info->SetNormal((segment->end - m_axis.start).Normalized());
-                info->m_kind = 3;
+                info->m_kind = PROBE_HIT_INSIDE;
             }
             return true;
         }
@@ -196,7 +196,7 @@ bool RangeCapsule::fn_8003022C(const Vector3 &center, const Vector3 &direction, 
             info->m_distance = Distance(closest, segment->start);
             info->SetSeparation(info->GetDistance());
             info->SetNormal((closest - center).Normalized());
-            info->m_kind = 0;
+            info->m_kind = PROBE_HIT_FACE;
         }
     }
     return hit;
@@ -218,7 +218,7 @@ bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPar
                 radial.Normalize();
                 Vector3 normal(radial.x, radial.y, 0.0f);
                 info->SetNormal(m_world.TransformDirection(normal).Normalized());
-                info->m_kind = 3;
+                info->m_kind = PROBE_HIT_INSIDE;
             }
             return true;
         }
@@ -248,7 +248,7 @@ bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPar
                     radial.Normalize();
                     point.Set(radial.x, radial.y, 0.0f);
                     info->SetNormal(m_world.TransformDirection(point));
-                    info->m_kind = 0;
+                    info->m_kind = PROBE_HIT_FACE;
                 }
                 return true;
             }
@@ -295,7 +295,7 @@ bool RangeCapsule::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info
                 /* The original takes this normal from the axis's start to the segment's end,
                  * where the other cap uses the segment's start minus that cap's centre. */
                 info->SetNormal((segment->end - m_axis.start).Normalized());
-                info->m_kind = 3;
+                info->m_kind = PROBE_HIT_INSIDE;
             }
             return true;
         }
@@ -383,7 +383,7 @@ bool RangeCapsule::fn_8002F97C(const Vector3 &center, const Vector3 &direction, 
             info->m_distance = fn_8000A980(closest.y - segment->start.y);
             info->SetSeparation(info->GetDistance());
             info->SetNormal((closest - center).Normalized());
-            info->m_kind = 0;
+            info->m_kind = PROBE_HIT_FACE;
         }
     }
     return hit;
@@ -668,10 +668,10 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
                 info->m_distance = 0.0f;
                 info->SetSeparation(-sphere->m_radius - (radius - std::sqrt(distanceSq)));
                 if (0.0f == distanceSq) {
-                    info->m_kind = 4;
+                    info->m_kind = PROBE_HIT_COINCIDENT;
                     info->SetNormal(lbl_80570C00);
                 } else {
-                    info->m_kind = 3;
+                    info->m_kind = PROBE_HIT_INSIDE;
                     info->SetNormal((sphere->m_center - segment->start).Normalized());
                 }
             }
@@ -684,7 +684,7 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
                 info->SetNormal(normal);
                 info->m_distance = std::sqrt(distanceSq) - radius;
                 info->SetSeparation(std::sqrt(distanceSq) - radius - sphere->m_radius);
-                info->m_kind = 0;
+                info->m_kind = PROBE_HIT_FACE;
             }
             return true;
         }
@@ -699,10 +699,10 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
                 info->m_distance = 0.0f;
                 info->SetSeparation(-sphere->m_radius - (radius - std::sqrt(distanceSq)));
                 if (0.0f == distanceSq) {
-                    info->m_kind = 4;
+                    info->m_kind = PROBE_HIT_COINCIDENT;
                     info->SetNormal(lbl_80570C00);
                 } else {
-                    info->m_kind = 3;
+                    info->m_kind = PROBE_HIT_INSIDE;
                     info->SetNormal((sphere->m_center - segment->end).Normalized());
                 }
             }
@@ -715,7 +715,7 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
                 info->SetNormal(normal);
                 info->m_distance = std::sqrt(distanceSq) - radius;
                 info->SetSeparation(std::sqrt(distanceSq) - radius - sphere->m_radius);
-                info->m_kind = 0;
+                info->m_kind = PROBE_HIT_FACE;
             }
             return true;
         }
@@ -730,10 +730,10 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
             info->m_distance = 0.0f;
             info->SetSeparation(-sphere->m_radius - (radius - std::sqrt(distanceSq)));
             if (0.0f == distanceSq) {
-                info->m_kind = 4;
+                info->m_kind = PROBE_HIT_COINCIDENT;
                 info->SetNormal(lbl_80570C00);
             } else {
-                info->m_kind = 3;
+                info->m_kind = PROBE_HIT_INSIDE;
                 info->SetNormal((sphere->m_center - nearest).Normalized());
             }
         }
@@ -746,7 +746,7 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
             info->SetNormal(normal);
             info->m_distance = std::sqrt(distanceSq) - radius;
             info->SetSeparation(std::sqrt(distanceSq) - radius - sphere->m_radius);
-            info->m_kind = 0;
+            info->m_kind = PROBE_HIT_FACE;
         }
         return true;
     }
@@ -802,7 +802,7 @@ extern "C" bool fn_8002DFB4(const Line *edge, const UnkSphere_80021C04 *sphere, 
                 info->m_distance = sphere->m_radius;
                 info->SetSeparation(0.0f);
                 info->field_0x34 = 0;
-                info->m_kind = 0;
+                info->m_kind = PROBE_HIT_FACE;
             }
             return true;
         }
@@ -826,7 +826,7 @@ extern "C" bool fn_8002DFB4(const Line *edge, const UnkSphere_80021C04 *sphere, 
             info->m_distance = sphere->m_radius;
             info->SetSeparation(0.0f);
             info->field_0x34 = 0;
-            info->m_kind = 0;
+            info->m_kind = PROBE_HIT_FACE;
         }
         return true;
     }

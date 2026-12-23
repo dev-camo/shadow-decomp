@@ -100,7 +100,7 @@ extern "C" bool fn_80035840(const Vector3 &center, const Line *segment,
             info->SetSeparation(0.0f);
             info->SetNormal(segment->start.y > segment->end.y ? Vector3(0.0f, 1.0f, 0.0f)
                                                               : Vector3(0.0f, -1.0f, 0.0f));
-            info->m_kind = 3;
+            info->m_kind = PROBE_HIT_INSIDE;
             return true;
         }
         if (distanceSq < radiusSq) {
@@ -114,7 +114,7 @@ extern "C" bool fn_80035840(const Vector3 &center, const Line *segment,
             info->m_distance = fn_8000A980(closest.y - segment->start.y);
             info->SetSeparation(info->GetDistance());
             info->SetNormal((closest - center).Normalized());
-            info->m_kind = 0;
+            info->m_kind = PROBE_HIT_FACE;
         }
     }
     return hit;
@@ -137,7 +137,7 @@ extern "C" bool fn_800356A4(const Vector3 &center, const Line *segment,
             info->m_distance = 0.0f;
             info->SetSeparation(0.0f);
             info->SetNormal((segment->start - segment->end).Normalized());
-            info->m_kind = 3;
+            info->m_kind = PROBE_HIT_INSIDE;
             return true;
         }
         if (distanceSq < radiusSq) {
@@ -149,7 +149,7 @@ extern "C" bool fn_800356A4(const Vector3 &center, const Line *segment,
             info->m_distance = Distance(closest, segment->start);
             info->SetSeparation(info->GetDistance());
             info->SetNormal((closest - center).Normalized());
-            info->m_kind = 0;
+            info->m_kind = PROBE_HIT_FACE;
         }
     }
     return hit;
@@ -238,10 +238,10 @@ extern "C" bool fn_80035010(const Vector3 &center, const UnkSphere_80021C04 &sph
             info->m_distance = 0.0f;
             info->SetSeparation(-sphere.m_radius - (radius - std::sqrt(distanceSq)));
             if (center == sphere.m_center) {
-                info->m_kind = 4;
+                info->m_kind = PROBE_HIT_COINCIDENT;
                 info->SetNormal(lbl_80570C00);
             } else {
-                info->m_kind = 3;
+                info->m_kind = PROBE_HIT_INSIDE;
                 info->SetNormal((sphere.m_center - center).Normalized());
             }
         }
@@ -253,7 +253,7 @@ extern "C" bool fn_80035010(const Vector3 &center, const UnkSphere_80021C04 &sph
             info->SetPoint(center + normal * radius);
             info->m_distance = std::sqrt(distanceSq) - radius;
             info->SetSeparation(info->GetDistance() - sphere.m_radius);
-            info->m_kind = 0;
+            info->m_kind = PROBE_HIT_FACE;
             info->SetNormal(normal);
         }
         return true;
@@ -279,10 +279,10 @@ extern "C" bool fn_80034C1C(const Vector3 &point, const UnkSphere_80021C04 *sphe
             info->SetSeparation(-sphere->m_radius - (radius - std::sqrt(distanceSq)));
             info->field_0x34 = 1;
             if (point == sphere->m_center) {
-                info->m_kind = 4;
+                info->m_kind = PROBE_HIT_COINCIDENT;
                 info->SetNormal(lbl_80570C00);
             } else {
-                info->m_kind = 3;
+                info->m_kind = PROBE_HIT_INSIDE;
                 info->SetNormal((sphere->m_center - point).Normalized());
             }
         }
@@ -296,7 +296,7 @@ extern "C" bool fn_80034C1C(const Vector3 &point, const UnkSphere_80021C04 *sphe
             info->SetPoint(point + normal * radius);
             info->m_distance = std::sqrt(distanceSq) - radius;
             info->SetSeparation(info->GetDistance() - sphere->m_radius);
-            info->m_kind = 0;
+            info->m_kind = PROBE_HIT_FACE;
             info->field_0x34 = 1;
             info->SetNormal(normal);
         }
@@ -337,7 +337,7 @@ extern "C" bool fn_80034C1C(const Vector3 &point, const UnkSphere_80021C04 *sphe
             info->SetPoint(point + normal * radius);
             info->m_distance = sphere->m_radius;
             info->SetSeparation(0.0f);
-            info->m_kind = 0;
+            info->m_kind = PROBE_HIT_FACE;
             info->field_0x34 = 0;
             info->SetNormal(normal);
         }
