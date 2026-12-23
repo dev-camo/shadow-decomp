@@ -2400,9 +2400,9 @@ config.libs = [
             Object(Matching, "Game/GiGameOver.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SaveCycle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SaveCycleCheckModule.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/SaveCycleCheck.cpp", cflags=cflags_guarded_noauto),
-            Object(Matching, "Game/SaveCycleLoad.cpp", cflags=cflags_guarded_noauto),
-            Object(Matching, "Game/SaveCycleSave.cpp", cflags=cflags_guarded_noauto),
+            Object(Matching, "Game/SaveCycleCheck.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/SaveCycleLoad.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/SaveCycleSave.cpp", cflags=cflags_guarded),
             # NonMatching: 0x1C zero bytes after FrameRotationAxes.h in .rodata are not reproduced
             # (moving fn_802E4C58/fn_802E4F60 displacements by -0x1C), fn_802E5220 differs in 6
             # words in its two pad-bit tests, and weak boost/Singleton/<cmath> copies are emitted.

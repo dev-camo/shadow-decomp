@@ -24,6 +24,14 @@ class UnkObject_8035B9FC {
         }
     }
 
+    /* Enters a state (name inferred). The calls of it keep fn_8035B914 out of line in Update; the
+     * PS2 release (SLUS-21261) expands fn_8035B914 there and calls its copy of this member,
+     * 0x608570. That copy stores one byte, so the states are an enumeration, whose values have no
+     * names yet. */
+    void SetState(int state) {
+        m_state = state;
+    }
+
     /* Steps the save and returns false when it has finished (name inferred). Without a
      * memory-card task it returns false at once. State 23 sets lbl_8057D6A0's byte at 0x7D and
      * the save cycle's byte (fn_802E478C(true)), and state 24 clears both; both end the save. */
