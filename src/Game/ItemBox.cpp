@@ -193,7 +193,7 @@ void ItemBox::Update(float dt) {
     }
 }
 
-bool ItemBox::IsFarFromPlayers(float squaredDistance) {
+bool ItemBox::IsFarFromCameras(float squaredDistance) {
     return fn_80169BE4(&m_charInfo->m_position, squaredDistance);
 }
 
@@ -346,7 +346,7 @@ void ItemBoxTask::Update(float dt) {
         /* The two finishing conditions have separate bodies: the original has a copy of the
          * flag store for each (0x8010BFE8 and 0x8010C014); one condition joined with || gives a
          * single store. SetWeapon's WeaponTask has the same shape. */
-        if (m_box->IsFarFromPlayers(1000000.0f)) {
+        if (m_box->IsFarFromCameras(1000000.0f)) {
             Finish();
         } else if (m_box->IsTaken()) {
             Finish();

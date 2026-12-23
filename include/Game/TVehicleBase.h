@@ -118,7 +118,7 @@ class TVehicleBase : public CharInfo {
      * null (fn_800381C4 tests it). */
     virtual void fn_801B6208(const Unk801A35ACParameters *parameters);
 
-    /* True unless one of the players (the first, and the second when the global flag at 0xB2 of
+    /* True unless one of the cameras (the first, and the second when the global flag at 0xB2 of
      * lbl_8057D6A0 is set) is nearer to the vehicle's position than radius (0x801B5EE4).
      * Vehicle::VehicleTask's update passes its field_0x30. */
     bool fn_801B5EE4(float radius);
