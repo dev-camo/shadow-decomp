@@ -33,17 +33,6 @@
 #define SFMPV_MAX(a, b) ((a) > (b) ? (a) : (b))
 #define SFMPV_MIN(a, b) ((a) < (b) ? (a) : (b))
 
-/* A picture dimension rounded up to whole macroblocks, and the pitches of the luma and chroma (half
- * width) planes for a picture width, rounded up to 32 bytes. */
-#define SFMPV_ALIGN_MB(x) (((x) + 15) / 16 * 16)
-#define SFMPV_YPITCH(width) ((SFMPV_ALIGN_MB(width) + 31) / 32 * 32)
-#define SFMPV_CPITCH(width) ((SFMPV_ALIGN_MB(width) / 2 + 31) / 32 * 32)
-
-/* Size of a frame buffer for a picture size: the three planes and 32 bytes more. */
-#define SFMPV_FRMSIZE(width, height)                                                               \
-    (SFMPV_ALIGN_MB(height) * SFMPV_YPITCH(width) +                                                \
-     SFMPV_ALIGN_MB(height) / 2 * SFMPV_CPITCH(width) * 2 + 32)
-
 /* Places the three planes of a frame buffer: luma (pln[2]) first, then the two chroma planes
  * (pln[0] and pln[1]). A macro, as the PlayStation 2 release has this code (with pitches rounded to
  * 64 bytes) written out without a call in SFD_CalcYccPlane (0x1AC2C8), sfmpv_SetFrmPara (0x1AFD60)

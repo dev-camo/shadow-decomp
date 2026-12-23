@@ -470,6 +470,18 @@ typedef struct {
 } SFMPV_PARA;
 CHECK_SIZEOF(SFMPV_PARA, 0x24);
 
+/* A picture dimension rounded up to whole macroblocks, and the pitches of the luma and chroma (half
+ * width) planes for a picture width, rounded up to 32 bytes. The names of these three and of
+ * SFMPV_FRMSIZE are inferred. */
+#define SFMPV_ALIGN_MB(x) (((x) + 15) / 16 * 16)
+#define SFMPV_YPITCH(width) ((SFMPV_ALIGN_MB(width) + 31) / 32 * 32)
+#define SFMPV_CPITCH(width) ((SFMPV_ALIGN_MB(width) / 2 + 31) / 32 * 32)
+
+/* Size of a frame buffer for a picture size: the three planes and 32 bytes more. */
+#define SFMPV_FRMSIZE(width, height)                                                               \
+    (SFMPV_ALIGN_MB(height) * SFMPV_YPITCH(width) +                                                \
+     SFMPV_ALIGN_MB(height) / 2 * SFMPV_CPITCH(width) * 2 + 32)
+
 #define SFMPV_FRM_NUM 16
 
 /* picture user data area handed over by SFD_SetPicUsrBuf (SFMPV_WORK + 0x1000) */
