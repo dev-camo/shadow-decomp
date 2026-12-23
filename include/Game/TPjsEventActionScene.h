@@ -193,6 +193,22 @@ class UnkActor_80170A9C {
 };
 CHECK_SIZEOF(UnkActor_80170A9C, 0xFBC);
 
+inline void UnkSceneTableA_80170C58::ReleaseActor(int index) {
+    if (field_0x0[index].field_0x0[0] != 0) {
+        delete field_0x0[index].field_0x34;
+        field_0x0[index].field_0x34 = 0;
+        field_0x0[index].field_0x0[0] = '\0';
+    }
+}
+
+inline void UnkSceneTableB_80170C58::ReleaseActor(int index) {
+    if (field_0x0[index].field_0x0[0] != 0) {
+        delete field_0x0[index].field_0x2C;
+        field_0x0[index].field_0x2C = 0;
+        field_0x0[index].field_0x0[0] = '\0';
+    }
+}
+
 /* The event models that belong to the main actor table (placeholder name): a name that a file
  * name contains, the actor's world index and its opacity (fn_801729F0). */
 struct UnkEventModel_804C39E0 {

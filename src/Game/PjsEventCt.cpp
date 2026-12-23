@@ -17,24 +17,8 @@
 const char *lbl_805ED3D0 = "_CT";
 
 int fn_80329524(const char *name) {
-    char *copy;
     int number = 0;
-
-    /* Work on a copy in which every '.' after the first character is a terminator. The loop runs
-     * length - 1 times, so an empty name is not handled. */
-    if (name != NULL) {
-        size_t length = strlen(name);
-        copy = static_cast<char *>(fn_80049B90(length + 1, 2));
-        strcpy(copy, name);
-        for (int i = length - 1; i != 0; i--) {
-            if (copy[i] == '.') {
-                copy[i] = '\0';
-            }
-        }
-    } else {
-        copy = NULL;
-    }
-
+    char *copy = CopyNameWithoutExtension(name);
     char *found = strstr(copy, lbl_805ED3D0);
     if (found != NULL) {
         found += strlen(lbl_805ED3D0);

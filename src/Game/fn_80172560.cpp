@@ -99,11 +99,7 @@ UnkSceneTableA_80170C58::~UnkSceneTableA_80170C58() {
 
 void UnkSceneTableA_80170C58::fn_80172C98() {
     for (int i = 0; i < 64; i++) {
-        if (field_0x0[i].field_0x0[0] != 0) {
-            delete field_0x0[i].field_0x34;
-            field_0x0[i].field_0x34 = 0;
-            field_0x0[i].field_0x0[0] = 0;
-        }
+        ReleaseActor(i);
     }
 }
 
@@ -139,29 +135,22 @@ bool UnkSceneTableA_80170C58::fn_801729F0(UnkFile_8004CFB0 *archive, int index) 
 void UnkSceneTableA_80170C58::fn_80172930() {
     for (int i = 0; i < 64; i++) {
         if (field_0x0[i].field_0x0[0] != 0) {
-            UnkActor_80170A9C *modelActor = FindModelActor(&field_0x0[i]);
-            if (modelActor != 0) {
-                field_0x0[i].field_0x34->fn_8016F7D0(modelActor, 0x1E);
+            UnkSceneActorA_80170C58 *record = &field_0x0[i];
+            /* The original tests the record's address (USA (GUPE8P) 0x8017295C; also the North
+             * American Xbox release, 0x22CB15). */
+            if (record != 0) {
+                UnkActor_80170A9C *modelActor = FindModelActor(record);
+                if (modelActor != 0) {
+                    record->field_0x34->fn_8016F7D0(modelActor, 0x1E);
+                }
             }
         }
     }
 }
 
 int UnkSceneTableA_80170C58::fn_80172868(const char *name) {
-    char *copy;
     int number = 0;
-    if (name != NULL) {
-        size_t length = strlen(name);
-        copy = static_cast<char *>(fn_80049B90(length + 1, 2));
-        strcpy(copy, name);
-        for (int i = length - 1; i != 0; i--) {
-            if (copy[i] == '.') {
-                copy[i] = '\0';
-            }
-        }
-    } else {
-        copy = NULL;
-    }
+    char *copy = CopyNameWithoutExtension(name);
     char *found = strstr(copy, lbl_805E6830[0]);
     if (found != NULL) {
         /* The digits follow the five characters of "CLONE". */
@@ -172,25 +161,14 @@ int UnkSceneTableA_80170C58::fn_80172868(const char *name) {
 }
 
 UnkSceneActorA_80170C58 *UnkSceneTableA_80170C58::fn_801726A0(const char *fileName) {
+    int i;
     int freeIndex = -1;
     const char *name =
         Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
             fileName);
     /* The actor name: the file name after its prefix, cut at the first '.' after the first
      * character and before "!LOCATOR", "CLONE" and "_CT". */
-    char *actorName;
-    if (name != NULL) {
-        size_t length = strlen(name);
-        actorName = static_cast<char *>(fn_80049B90(length + 1, 2));
-        strcpy(actorName, name);
-        for (int i = length - 1; i != 0; i--) {
-            if (actorName[i] == '.') {
-                actorName[i] = '\0';
-            }
-        }
-    } else {
-        actorName = NULL;
-    }
+    char *actorName = CopyNameWithoutExtension(name);
     char *tag = strstr(actorName, "!LOCATOR");
     if (tag != NULL) {
         *tag = '\0';
@@ -203,7 +181,7 @@ UnkSceneActorA_80170C58 *UnkSceneTableA_80170C58::fn_801726A0(const char *fileNa
     if (tag != NULL) {
         *tag = '\0';
     }
-    for (int i = 0; i < 64; i++) {
+    for (i = 0; i < 64; i++) {
         if (field_0x0[i].field_0x0[0] == 0) {
             if (freeIndex < 0) {
                 freeIndex = i;
