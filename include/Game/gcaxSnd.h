@@ -455,7 +455,7 @@ void fn_8043C084(GcaxNode *ref);
 GcaxNode *fn_8043C10C(GcaxList *voices, GcaxNode *ref);
 GcaxNode *fn_8043C12C(GcaxList *voices, GcaxVoice *voice);
 void fn_8043C170(GcaxVoice *voice, s32 bend, f32 scale);
-void fn_8043C2A4(GcaxVoice *voice, GcaxPlayer *player);
+void fn_8043C2A4(GcaxVoice *voice, void *handle);
 void fn_8043C89C(GcaxList *voices, s32 bank, s32 program, s32 key, s32 velocity);
 int fn_8043C9D0(s32 bank, s32 program, s32 key);
 void fn_8043CA7C(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxBankHeader *header,
@@ -466,7 +466,7 @@ f32 fn_8043D3BC(s32 rootKey, s32 fineTune, s32 key);
 int fn_8043D49C(void);
 GcaxVoice *fn_8043D4D8(GcaxNote *note, s32 arg1, s32 arg2);
 void fn_8043D61C(void);
-void fn_8043D6FC(void *arg);
+void fn_8043D6FC(void *vpb);
 
 /* players and their MIDI messages (Game/fn_8043D7B4.c) */
 void fn_8043D7B4(GcaxPlayer *player, f32 target, f32 time);

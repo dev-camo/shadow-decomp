@@ -1,6 +1,10 @@
 /* Voices of Sega's GameCube AX sound library: AX voice setup from bank regions, envelopes, pitch
  * and mix, and voice allocation. The original file name is unknown. Definitions are in reverse
- * address order (deferred inlining). */
+ * address order (deferred inlining).
+ *
+ * gcaxSndFindFreeVoice, gcaxSndFreeVoice, gcaxSndGetPitch and gcaxSndGetBendRatio have no copy in
+ * retail. They are functions of their own in the RC1 prototype (disc ID GUPP8P), at 0x8043A790,
+ * 0x8043A714, 0x8043A4F0 and 0x8043A11C; their names are inferred. */
 #include "Game/gcaxSnd.h"
 #include <dolphin/mix.h>
 #include <math.h>
@@ -89,65 +93,10 @@ static f32 lbl_8056D4F8[128] = {
     0.982839f, 0.985045f, 0.987101f, 0.989006f, 0.990759f, 0.992361f, 0.993811f, 0.995109f,
     0.996254f, 0.997248f, 0.998088f, 0.998776f, 0.999312f, 0.999694f, 0.999924f, 1.0f,
 };
-/* Resolves a bank offset word (low 24 bits) to an address in the bank */
-static inline void *gcaxSndBankData(GcaxBankHeader *header, u32 word) {
-    return (u8 *)header + GCAX_OFFSET(word);
-}
-
-/* Takes the next usable voice round-robin: a dropped voice that gets its AX voice back, or an idle
- * voice that still has one. NULL if there is none. A separate function in the RC1 prototype
- * (disc ID GUPP8P) at 0x8043A790, called from fn_8043D4D8's counterpart 0x8043A680. */
-static inline GcaxVoice *gcaxSndGetFreeVoice(void) {
-    int i;
-
-    for (i = 0; i < GCAX_VOICES; i++) {
-        GcaxVoice *voice;
-
-        lbl_805F1404->voiceCursor++;
-        lbl_805F1404->voiceCursor %= GCAX_VOICES;
-        voice = &lbl_805F1404->voices[lbl_805F1404->voiceCursor];
-        if ((voice->flags & GCAX_VOICE_USED) && (voice->flags & GCAX_VOICE_DROPPED)) {
-            AXVPB *vpb = AXAcquireVoice(27, fn_8043D6FC, (u32)voice);
-
-            if (vpb != NULL) {
-                lbl_805F1404->acquiredVoices++;
-                voice->vpb = vpb;
-                voice->flags &= ~GCAX_VOICE_DROPPED;
-                return voice;
-            }
-        }
-        if (!(voice->flags & GCAX_VOICE_USED) && voice->vpb != NULL) {
-            return voice;
-        }
-    }
-    return NULL;
-}
-
-/* Adds the attenuation for a 0-15 level (0 is silence) to *db. The name is inferred. */
-static inline void gcaxSndAddLevelDb(f32 *db, s32 level) {
-    s32 index = level << 2;
-    s32 step;
-
-    if (index < 0) {
-        index = 0;
-    }
-    if (index > 63) {
-        index = 63;
-    }
-    step = lbl_8056D238[index];
-    if (step == 0) {
-        *db += -96.0f;
-    } else {
-        *db += (f32)(-(15 - step) * 3);
-    }
-}
 
 /* AX drop callback: stops the dropped voice and tries to acquire a replacement AX voice. */
-void fn_8043D6FC(void *arg) {
-    GcaxVoice *voice;
-    AXVPB *vpb = arg;
-
-    voice = (GcaxVoice *)vpb->userContext;
+void fn_8043D6FC(void *vpb) {
+    GcaxVoice *voice = (GcaxVoice *)((AXVPB *)vpb)->userContext;
 
     AXSetVoiceState(vpb, 0);
     MIXReleaseChannel(vpb);
@@ -187,10 +136,49 @@ void fn_8043D61C(void) {
     }
 }
 
-/* Allocates the next free voice for note (round robin), reacquiring an AX voice for a dropped
- * one; NULL when none is free. */
+/* Takes the next usable voice round-robin: a dropped voice that gets its AX voice back, or an idle
+ * voice that still has one. NULL if there is none. The parameter is not used. */
+static GcaxVoice *gcaxSndFindFreeVoice(s32 arg0) {
+    int i;
+    GcaxVoice *voice;
+    AXVPB *vpb;
+
+    for (i = 0; i < GCAX_VOICES; i++) {
+        lbl_805F1404->voiceCursor++;
+        lbl_805F1404->voiceCursor %= GCAX_VOICES;
+        voice = &lbl_805F1404->voices[lbl_805F1404->voiceCursor];
+        if ((voice->flags & GCAX_VOICE_USED) && (voice->flags & GCAX_VOICE_DROPPED)) {
+            vpb = AXAcquireVoice(27, fn_8043D6FC, (u32)voice);
+            if (vpb != NULL) {
+                lbl_805F1404->acquiredVoices++;
+                voice->vpb = vpb;
+                voice->flags &= ~GCAX_VOICE_DROPPED;
+                return voice;
+            }
+        }
+        if (!(voice->flags & GCAX_VOICE_USED) && voice->vpb != NULL) {
+            return voice;
+        }
+    }
+    return NULL;
+}
+
+/* Stops a voice's AX voice and marks the voice free. */
+static void gcaxSndFreeVoice(GcaxVoice *voice) {
+    voice->field_0x104 = 0;
+    if (voice->vpb != NULL) {
+        AXSetVoiceState(voice->vpb, 0);
+        MIXReleaseChannel(voice->vpb);
+    }
+    voice->flags &= ~GCAX_VOICE_USED;
+    voice->flags &= ~GCAX_VOICE_STOPPED;
+    voice->flags &= ~GCAX_VOICE_STARTED;
+    voice->field_0x8 = 0;
+}
+
+/* Allocates the next free voice for note; NULL when none is free. */
 GcaxVoice *fn_8043D4D8(GcaxNote *note, s32 arg1, s32 arg2) {
-    GcaxVoice *voice = gcaxSndGetFreeVoice();
+    GcaxVoice *voice = gcaxSndFindFreeVoice(arg1);
 
     if (voice != NULL) {
         voice->volume = 1.0f;
@@ -220,34 +208,53 @@ int fn_8043D49C(void) {
     return count;
 }
 
+/* Splits a sample rate into an octave (4 bits, two's complement; octave 0 starts at 44100 Hz) and
+ * the rest above that octave's lowest rate in 1/1024 of it (10 bits); returns both as one word, the
+ * layout of the Dreamcast AICA's pitch register. */
+static s32 gcaxSndGetPitch(s32 rate, s32 *octave, s32 *fraction) {
+    f64 exponent;
+    f64 log10Of2;
+    f64 base;
+    s32 value;
+
+    log10Of2 = log10(2.0);
+    exponent = log10(rate / 172.265625) / log10Of2;
+    value = exponent;
+    *octave = (value - 8) & 0xF;
+    base = 172.265625 / pow(2.0, -value);
+    value = 1024.0 * (rate - base) / base;
+    *fraction = value;
+    value = (*octave << 11) | *fraction;
+    return value;
+}
+
 /* The sample-rate ratio that plays a region with rootKey and fineTune (1/128 semitones) at key. */
 f32 fn_8043D3BC(s32 rootKey, s32 fineTune, s32 key) {
     f64 ratio = 90316.8;
-    int semitones;
 
     if (fineTune < 0) {
         rootKey++;
         fineTune += 128;
     }
-    semitones = rootKey - key;
-    if (semitones >= 0) {
-        while (semitones >= 12) {
+    rootKey -= key;
+    if (rootKey >= 0) {
+        while (rootKey >= 12) {
             ratio *= 0.5;
-            semitones -= 12;
+            rootKey -= 12;
         }
-        while (semitones > 0) {
+        while (rootKey > 0) {
             ratio /= 1.0594630943592953;
-            semitones--;
+            rootKey--;
         }
     } else {
-        semitones = -semitones;
-        while (semitones >= 12) {
+        rootKey = -rootKey;
+        while (rootKey >= 12) {
             ratio *= 2.0;
-            semitones -= 12;
+            rootKey -= 12;
         }
-        while (semitones > 0) {
+        while (rootKey > 0) {
             ratio *= 1.0594630943592953;
-            semitones--;
+            rootKey--;
         }
     }
     while (fineTune > 16) {
@@ -290,15 +297,15 @@ f32 fn_8043D318(s32 steps) {
     return ratio;
 }
 
-/* Applies a pitch bend in 1/8191 semitones to a sample-rate ratio; returns the ratio as AX's
- * 16.16 source ratio: below 0x200 becomes 0x200 and above 0x40000 becomes 0x3FFFF (0x40000
- * itself is kept). fn_8043C170 divides by 8192 where this function divides by 8191 and 8190;
- * the divisors are the original's. */
+/* Applies a pitch bend in 1/8191 semitones to a sample-rate ratio; returns the ratio as AX's 16.16
+ * source ratio: below 0x200 becomes 0x200 and above 0x40000 becomes 0x3FFFF (0x40000 itself is
+ * kept). gcaxSndGetBendRatio divides by 8192 where this function divides by 8191 and 8190; the
+ * divisors are the original's. */
 u32 fn_8043D20C(s32 bendUnits, f32 base) {
     f32 ratio = 1.0f;
     int semitones;
-    int down = 0;
     int fine;
+    int down = 0;
     u32 result;
 
     if (bendUnits < 0) {
@@ -306,7 +313,9 @@ u32 fn_8043D20C(s32 bendUnits, f32 base) {
         bendUnits = -bendUnits;
     }
     semitones = bendUnits / 8191;
-    fine = ((bendUnits % 8191) << 7) / 8190;
+    fine = bendUnits % 8191;
+    fine <<= 7;
+    fine /= 8190;
     while (semitones >= 12) {
         ratio *= 2.0;
         semitones -= 12;
@@ -324,11 +333,11 @@ u32 fn_8043D20C(s32 bendUnits, f32 base) {
         fine--;
     }
     if (down) {
-        base /= ratio;
+        ratio = base / ratio;
     } else {
-        base *= ratio;
+        ratio = base * ratio;
     }
-    result = base;
+    result = ratio;
     if (result < 0x200) {
         result = 0x200;
     }
@@ -336,6 +345,43 @@ u32 fn_8043D20C(s32 bendUnits, f32 base) {
         result = 0x3FFFF;
     }
     return result;
+}
+
+/* The ratio of a pitch bend in 1/8192 semitones. */
+static f32 gcaxSndGetBendRatio(s32 bendUnits) {
+    f32 ratio = 1.0f;
+    int semitones;
+    int fine;
+    int down = 0;
+
+    if (bendUnits < 0) {
+        down = 1;
+        bendUnits = -bendUnits;
+    }
+    semitones = bendUnits / 8192;
+    fine = bendUnits % 8192;
+    fine <<= 7;
+    fine /= 8192;
+    while (semitones >= 12) {
+        ratio *= 2.0;
+        semitones -= 12;
+    }
+    while (semitones > 0) {
+        ratio *= 1.0594630943592953;
+        semitones--;
+    }
+    while (fine > 16) {
+        ratio *= 1.007246412223704;
+        fine -= 16;
+    }
+    while (fine > 0) {
+        ratio *= 1.0004513695322617;
+        fine--;
+    }
+    if (down) {
+        ratio = 1.0f / ratio;
+    }
+    return ratio;
 }
 
 /* Starts voice on region of a layer for key and velocity: sets its level, pan, pitch and
@@ -346,17 +392,14 @@ void fn_8043CA7C(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxBankHeader *h
     GcaxPlayer *player;
     GcaxSample *sample;
     int channel;
-    u8 *curve;
     s32 bendUnits;
     u32 ratio;
-    f64 log10Of2;
-    s32 rate;
     s32 octave;
-    s32 shift;
-    f64 octaveBase;
     s32 fraction;
-    s32 half;
     s32 index;
+    u32 loop;
+    u32 end;
+    u32 current;
 
     voice->startBank = bank;
     voice->startLayer = layer;
@@ -365,11 +408,11 @@ void fn_8043CA7C(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxBankHeader *h
     voice->startKey = key;
     voice->startVelocityCurves = velocityCurves;
     voice->startVelocity = velocity;
-    sample = (GcaxSample *)gcaxSndBankData(header, header->samples);
-    sample += region->sample;
     player = voice->note->owner;
     channel = voice->note->channel;
-    curve = velocityCurves + region->velocityCurve * 128;
+    sample = (GcaxSample *)((u8 *)header + GCAX_OFFSET(header->samples));
+    sample += region->sample;
+    velocityCurves += region->velocityCurve * 128;
 
     /* velocity */
     if (velocity < region->velocityMin) {
@@ -384,7 +427,7 @@ void fn_8043CA7C(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxBankHeader *h
     if (velocity > 127) {
         velocity = 127;
     }
-    velocity = curve[velocity];
+    velocity = velocityCurves[velocity];
     if (velocity < 0) {
         velocity = 0;
     }
@@ -419,17 +462,16 @@ void fn_8043CA7C(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxBankHeader *h
     voice->src.last_samples[3] = 0;
 
     /* envelope times scale with the playback rate's octave */
-    log10Of2 = log10(2.0);
-    rate = (s32)(32000.0f * ((f32)ratio / 65536.0f) + 0.5f);
-    octave = (s32)(log10(rate / 172.265625) / log10Of2);
-    shift = (octave - 8) & 0xF;
-    octaveBase = 172.265625 / pow(2.0, -octave);
-    fraction = (s32)(1024.0 * (rate - octaveBase) / octaveBase);
-    if (shift > 8) {
-        shift = -(16 - shift);
+    gcaxSndGetPitch((s32)(32000.0f * ((f32)ratio / 65536.0f) + 0.5f), &octave, &fraction);
+    if (octave > 8) { /* original behavior: 8, which stands for -8, stays positive */
+        octave = -(16 - octave);
     }
-    half = (fraction >> 9) & 1;
-    index = region->envScale + shift + half + region->attack * 2;
+    if (fraction & 0x200) {
+        fraction = 1;
+    } else {
+        fraction = 0;
+    }
+    index = region->envScale + octave + fraction + region->attack * 2;
     if (index < 0) {
         index = 0;
     }
@@ -437,7 +479,7 @@ void fn_8043CA7C(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxBankHeader *h
         index = 63;
     }
     voice->attackTime = lbl_8056D2F8[index];
-    index = region->envScale + shift + half + region->decay * 2;
+    index = region->envScale + octave + fraction + region->decay * 2;
     if (index < 0) {
         index = 0;
     }
@@ -445,7 +487,7 @@ void fn_8043CA7C(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxBankHeader *h
         index = 63;
     }
     voice->decayTime = lbl_8056D3F8[index];
-    index = region->envScale + shift + half + region->field_0x12 * 2;
+    index = region->envScale + octave + fraction + region->field_0x12 * 2;
     if (index < 0) {
         index = 0;
     }
@@ -453,7 +495,7 @@ void fn_8043CA7C(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxBankHeader *h
         index = 63;
     }
     voice->field_0xBC = lbl_8056D3F8[index];
-    index = region->envScale + shift + half + region->release * 2;
+    index = region->envScale + octave + fraction + region->release * 2;
     if (index < 0) {
         index = 0;
     }
@@ -488,12 +530,10 @@ void fn_8043CA7C(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxBankHeader *h
     MIXInitChannel(voice->vpb, 0, 0, -60, -60, 64, 0, 0);
 
     switch (sample->format) {
-    case 0: {
-        /* ADPCM: addresses in nibbles */
-        u32 loop = sample->loopStart + sample->offset * 2 + lbl_805F1404->aramBank[bank].addr * 2;
-        u32 end = sample->end + sample->offset * 2 + lbl_805F1404->aramBank[bank].addr * 2;
-        u32 current = sample->current + sample->offset * 2 + lbl_805F1404->aramBank[bank].addr * 2;
-
+    case 0: /* ADPCM: addresses in nibbles */
+        loop = sample->loopStart + sample->offset * 2 + lbl_805F1404->aramBank[bank].addr * 2;
+        end = sample->end + sample->offset * 2 + lbl_805F1404->aramBank[bank].addr * 2;
+        current = sample->current + sample->offset * 2 + lbl_805F1404->aramBank[bank].addr * 2;
         voice->addr.loopFlag = sample->loopFlag;
         voice->addr.format = 0;
         voice->addr.loopAddressHi = loop >> 16;
@@ -521,24 +561,24 @@ void fn_8043CA7C(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxBankHeader *h
         }
         voice->flags |= GCAX_VOICE_STARTED;
         break;
-    }
-    case 10: {
-        /* PCM16: addresses in 16-bit samples */
-        u32 loop = sample->loopStart * 2 + sample->offset + lbl_805F1404->aramBank[bank].addr;
-        u32 end = sample->end * 2 + sample->offset + lbl_805F1404->aramBank[bank].addr;
-        u32 current = sample->current * 2 + sample->offset + lbl_805F1404->aramBank[bank].addr;
-
+    case 10: /* PCM16: addresses in 16-bit samples */
+        loop = sample->loopStart * 2 + sample->offset + lbl_805F1404->aramBank[bank].addr;
+        end = sample->end * 2 + sample->offset + lbl_805F1404->aramBank[bank].addr;
+        current = sample->current * 2 + sample->offset + lbl_805F1404->aramBank[bank].addr;
         if (sample->loopFlag == 0) {
             loop = lbl_805F1404->silenceAddr;
         }
+        loop >>= 1;
+        end >>= 1;
+        current >>= 1;
         voice->addr.loopFlag = sample->loopFlag;
         voice->addr.format = 10;
-        voice->addr.loopAddressHi = loop >> 17;
-        voice->addr.loopAddressLo = loop >> 1;
-        voice->addr.endAddressHi = end >> 17;
-        voice->addr.endAddressLo = end >> 1;
-        voice->addr.currentAddressHi = current >> 17;
-        voice->addr.currentAddressLo = current >> 1;
+        voice->addr.loopAddressHi = loop >> 16;
+        voice->addr.loopAddressLo = loop;
+        voice->addr.endAddressHi = end >> 16;
+        voice->addr.endAddressLo = end;
+        voice->addr.currentAddressHi = current >> 16;
+        voice->addr.currentAddressLo = current;
         AXSetVoiceAddr(voice->vpb, &voice->addr);
         AXSetVoiceSrcType(voice->vpb, AX_SRC_TYPE_LINEAR);
         AXSetVoiceSrc(voice->vpb, &voice->src);
@@ -546,13 +586,10 @@ void fn_8043CA7C(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxBankHeader *h
         AXSetVoiceState(voice->vpb, 1);
         voice->flags |= GCAX_VOICE_STARTED;
         break;
-    }
-    case 25: {
-        /* PCM8: addresses in bytes */
-        u32 loop = sample->loopStart + sample->offset + lbl_805F1404->aramBank[bank].addr;
-        u32 end = sample->end + sample->offset + lbl_805F1404->aramBank[bank].addr;
-        u32 current = sample->current + sample->offset + lbl_805F1404->aramBank[bank].addr;
-
+    case 25: /* PCM8: addresses in bytes */
+        loop = sample->loopStart + sample->offset + lbl_805F1404->aramBank[bank].addr;
+        end = sample->end + sample->offset + lbl_805F1404->aramBank[bank].addr;
+        current = sample->current + sample->offset + lbl_805F1404->aramBank[bank].addr;
         if (sample->loopFlag == 0) {
             loop = lbl_805F1404->silenceAddr;
         }
@@ -571,7 +608,6 @@ void fn_8043CA7C(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxBankHeader *h
         AXSetVoiceState(voice->vpb, 1);
         voice->flags |= GCAX_VOICE_STARTED;
         break;
-    }
     }
 }
 
@@ -656,242 +692,239 @@ void fn_8043C89C(GcaxList *voices, s32 bank, s32 program, s32 key, s32 velocity)
 
 /* Computes a voice's AX mix from its channel (volume, expression, pan, sends), its velocity and
  * envelope, and the library's mono/aux settings, and sends it to AX. */
-void fn_8043C2A4(GcaxVoice *voice, GcaxPlayer *player) {
+void fn_8043C2A4(GcaxVoice *voice, void *handle) {
+    GcaxPlayer *player = handle;
+    s32 level; /* a volume, an attenuation or the pan while it is worked out */
+    s32 index;
     int channel;
-    s32 volume;      /* channel volume times expression, 0-127 */
-    s32 level;       /* table index: player volume plus the note level, 0-255 */
-    s32 attenuation; /* in 0.375 dB steps */
-    s32 noteLevel;   /* voice velocity and level */
+    s32 noteLevel;
+    s32 channelLevel;
+    s32 playerLevel;
+    f32 send; /* the gain of both sides of a mono mix, then the aux A send */
     f32 db;
-    f32 gain;
-    s32 pan;
-    s32 panIndex;
-    f32 gainB;
-    f32 gainA;
+    f32 right;
+    f32 left;
     f32 sendScale;
-    f32 send;
-    f32 sendL;
+    f32 gain;
+    f32 aux;
+    f32 mixR;
+    f32 mixL;
     f32 sendR;
+    f32 sendL;
+    f32 panL;
+    f32 panR;
 
-    if (!(player->flags & GCAX_PLAYER_IN_USE)) {
-        return;
-    }
-    channel = voice->note->channel;
-    voice->mix.vL = 0;
-    voice->mix.vR = 0;
-    voice->mix.vAuxAL = 0;
-    voice->mix.vAuxAR = 0;
-    voice->mix.vAuxBL = 0;
-    voice->mix.vAuxBR = 0;
-    voice->mix.vAuxBS = 0;
-    voice->mix.vS = 0;
-    voice->mix.vAuxAS = 0;
-    voice->mix.vDeltaL = 0;
-    voice->mix.vDeltaR = 0;
-    voice->mix.vDeltaAuxAL = 0;
-    voice->mix.vDeltaAuxAR = 0;
-    voice->mix.vDeltaAuxBL = 0;
-    voice->mix.vDeltaAuxBR = 0;
-    voice->mix.vDeltaAuxBS = 0;
-    voice->mix.vDeltaS = 0;
-    voice->mix.vDeltaAuxAS = 0;
-
-    /* channel volume and expression, voice velocity and level, player volume: an attenuation
-         * in 0.375 dB steps */
-    volume =
-        (player->channels[channel].volume + 1) * (player->channels[channel].expression + 1) - 1;
-    volume /= 128;
-    if (volume < 0) {
-        volume = 0;
-    }
-    if (volume > 127) {
-        volume = 127;
-    }
-    noteLevel = (volume + 1) * voice->velocity;
-    noteLevel = (noteLevel * (256 - voice->field_0x28) - 1) >> 14 & 0xFF;
-    level = (s32)(255.0f * player->volume);
-    level += noteLevel;
-    if (level < 0) {
-        level = 0;
-    }
-    if (level > 255) {
-        level = 255;
-    }
-    attenuation = lbl_8056D098[level] - 3;
-    if (attenuation > 255) {
-        attenuation = 255;
-    }
-    db = 0.0f;
-    gcaxSndAddLevelDb(&db, voice->field_0x20);
-    db += lbl_805F1404->field_0x2C;
-    if (attenuation & 0x1) {
-        db += -0.375f;
-    }
-    if (attenuation & 0x2) {
-        db += -0.75f;
-    }
-    if (attenuation & 0x4) {
-        db += -1.5f;
-    }
-    if (attenuation & 0x8) {
-        db += -3.0f;
-    }
-    if (attenuation & 0x10) {
-        db += -6.0f;
-    }
-    if (attenuation & 0x20) {
-        db += -12.0f;
-    }
-    if (attenuation & 0x40) {
-        db += -24.0f;
-    }
-    if (attenuation & 0x80) {
-        db += -48.0f;
-    }
-    db += voice->envGain;
-    gain = fn_8043B3A0(db);
-
-    /* pan */
-    pan = voice->field_0x24 + player->channels[channel].pan - 64;
-    if (pan < 0) {
-        pan = 0;
-    }
-    if (pan > 127) {
-        pan = 127;
-    }
-    panIndex = lbl_8056D1B8[pan];
-    gainA = lbl_8056D278[panIndex];
-    gainB = lbl_8056D278[panIndex ^ 0x10];
-    if (lbl_805F1404->monoMix) {
-        f32 mono = 0.707f * (gainA + gainB);
-
-        if (mono > 1.0f) {
-            mono = 1.0f;
-        }
-        gainB = mono;
-        gainA = mono;
-    }
-    voice->gainL = gainA;
-    gainA *= gain;
-    voice->gainR = gainB;
-    gainB *= gain;
-    player->channels[channel].gainL = gainA;
-    player->channels[channel].gainR = gainB;
-
-    if (lbl_805F1404->auxMix == 0) {
-        voice->mix.vL = 32768.0f * (voice->volume * player->channels[channel].gainL);
-        voice->mix.vR = 32768.0f * (voice->volume * player->channels[channel].gainR);
+    if (player->flags & GCAX_PLAYER_IN_USE) {
+        channel = voice->note->channel;
+        voice->mix.vL = 0;
+        voice->mix.vR = 0;
+        voice->mix.vAuxAL = 0;
+        voice->mix.vAuxAR = 0;
         voice->mix.vAuxBL = 0;
         voice->mix.vAuxBR = 0;
-    } else {
-        f32 left;
-        f32 right;
+        voice->mix.vAuxBS = 0;
+        voice->mix.vS = 0;
+        voice->mix.vAuxAS = 0;
+        voice->mix.vDeltaL = 0;
+        voice->mix.vDeltaR = 0;
+        voice->mix.vDeltaAuxAL = 0;
+        voice->mix.vDeltaAuxAR = 0;
+        voice->mix.vDeltaAuxBL = 0;
+        voice->mix.vDeltaAuxBR = 0;
+        voice->mix.vDeltaAuxBS = 0;
+        voice->mix.vDeltaS = 0;
+        voice->mix.vDeltaAuxAS = 0;
 
-        if (player->channels[channel].field_0x24 < 0.0f) {
-            left = voice->volume * player->channels[channel].gainL;
-            right = voice->volume * player->channels[channel].gainR;
-        } else {
-            left =
-                lbl_8056D4F8[127 - player->channels[channel].field_0x24] * (voice->volume * gain);
-            right = lbl_8056D4F8[player->channels[channel].field_0x24] * (voice->volume * gain);
+        /* channel volume and expression, voice velocity and level, player volume: an attenuation
+         * in 0.375 dB steps */
+        level =
+            (player->channels[channel].volume + 1) * (player->channels[channel].expression + 1) - 1;
+        level /= 128;
+        if (level < 0) {
+            level = 0;
         }
-        if (player->channels[channel].field_0x20 <= 64) {
-            voice->mix.vL = 32768.0f * left;
-            voice->mix.vR = 32768.0f * right;
+        if (level > 127) {
+            level = 127;
+        }
+        channelLevel = level;
+        level = (channelLevel + 1) * voice->velocity;
+        level *= 256 - voice->field_0x28;
+        level--;
+        level >>= 14;
+        level &= 0xFF;
+        noteLevel = level;
+        level = 255.0f * player->volume;
+        playerLevel = level;
+        level = playerLevel + noteLevel;
+        if (level < 0) {
+            level = 0;
+        }
+        if (level > 255) {
+            level = 255;
+        }
+        level = lbl_8056D098[level] - 3;
+        if (level > 255) {
+            level = 255;
+        }
+        db = 0.0f;
+        index = voice->field_0x20 << 2;
+        if (index < 0) {
+            index = 0;
+        }
+        if (index > 63) {
+            index = 63;
+        }
+        index = lbl_8056D238[index];
+        if (index == 0) {
+            db += -96.0f;
+        } else {
+            db += -(15 - index) * 3;
+        }
+        db += lbl_805F1404->field_0x2C;
+        if (level & 0x1) {
+            db += -0.375f;
+        }
+        if (level & 0x2) {
+            db += -0.75f;
+        }
+        if (level & 0x4) {
+            db += -1.5f;
+        }
+        if (level & 0x8) {
+            db += -3.0f;
+        }
+        if (level & 0x10) {
+            db += -6.0f;
+        }
+        if (level & 0x20) {
+            db += -12.0f;
+        }
+        if (level & 0x40) {
+            db += -24.0f;
+        }
+        if (level & 0x80) {
+            db += -48.0f;
+        }
+        db += voice->envGain;
+        gain = fn_8043B3A0(db);
+
+        /* pan */
+        level = voice->field_0x24 + player->channels[channel].pan - 64;
+        if (level < 0) {
+            level = 0;
+        }
+        if (level > 127) {
+            level = 127;
+        }
+        level = lbl_8056D1B8[level];
+        left = lbl_8056D278[level];
+        right = lbl_8056D278[level ^ 0x10];
+        if (lbl_805F1404->monoMix) {
+            send = 0.707f * (left + right);
+            if (send > 1.0f) {
+                send = 1.0f;
+            }
+            left = right = send;
+        }
+        voice->gainL = left;
+        voice->gainR = right;
+        left *= gain;
+        right *= gain;
+        player->channels[channel].gainL = left;
+        player->channels[channel].gainR = right;
+
+        if (lbl_805F1404->auxMix == 0) {
+            voice->mix.vL = 32768.0f * (voice->volume * player->channels[channel].gainL);
+            voice->mix.vR = 32768.0f * (voice->volume * player->channels[channel].gainR);
             voice->mix.vAuxBL = 0;
             voice->mix.vAuxBR = 0;
         } else {
-            voice->mix.vL = 0;
-            voice->mix.vR = 0;
-            voice->mix.vAuxBL = 32768.0f * left;
-            voice->mix.vAuxBR = 32768.0f * right;
+            if (player->channels[channel].field_0x24 < 0.0f) {
+                mixL = voice->volume * player->channels[channel].gainL;
+                mixR = voice->volume * player->channels[channel].gainR;
+            } else {
+                panL = lbl_8056D4F8[127 - player->channels[channel].field_0x24];
+                panR = lbl_8056D4F8[player->channels[channel].field_0x24];
+                mixL = panL * (voice->volume * gain);
+                mixR = panR * (voice->volume * gain);
+            }
+            if (player->channels[channel].field_0x20 <= 64) {
+                voice->mix.vL = 32768.0f * mixL;
+                voice->mix.vR = 32768.0f * mixR;
+                voice->mix.vAuxBL = 0;
+                voice->mix.vAuxBR = 0;
+            } else {
+                voice->mix.vL = 0;
+                voice->mix.vR = 0;
+                voice->mix.vAuxBL = 32768.0f * mixL;
+                voice->mix.vAuxBR = 32768.0f * mixR;
+            }
         }
-    }
 
-    /* aux A send */
-    sendScale = -2.0f;
-    if (voice->field_0xDC == 0) {
-        sendScale = 1.0f;
-    }
-    db = 0.0f;
-    gcaxSndAddLevelDb(&db, voice->field_0xE0);
-    send = sendScale * fn_8043B3A0(db) + player->field_0x3C;
-    if (send < 0.0f) {
+        /* aux A send */
+        sendScale = -2.0f;
+        if (voice->field_0xDC == 0) {
+            sendScale = 1.0f;
+        }
         send = 0.0f;
+        index = voice->field_0xE0 << 2;
+        if (index < 0) {
+            index = 0;
+        }
+        if (index > 63) {
+            index = 63;
+        }
+        index = lbl_8056D238[index];
+        if (index == 0) {
+            send += -96.0f;
+        } else {
+            send += -(15 - index) * 3;
+        }
+        send = fn_8043B3A0(send);
+        send = sendScale * send + player->field_0x3C;
+        if (send < 0.0f) {
+            send = 0.0f;
+        }
+        if (send > 1.0f) {
+            send = 1.0f;
+        }
+        /* the original stores the aux A send here and again in the auxMix == 0 branch below */
+        voice->mix.vAuxAL = 32768.0f * (left * send);
+        voice->mix.vAuxAR = 32768.0f * (right * send);
+        if (lbl_805F1404->auxMix == 0) {
+            voice->mix.vAuxAL = 32768.0f * (left * send);
+            voice->mix.vAuxAR = 32768.0f * (right * send);
+            voice->mix.vAuxAS = 0;
+            voice->mix.vAuxBS = 0;
+        } else {
+            aux = player->channels[channel].field_0x20;
+            sendL = (127.0f - aux) / 127.0f * (left * send);
+            sendR = (127.0f - aux) / 127.0f * (right * send);
+            voice->mix.vAuxAL = 32768.0f * sendL;
+            voice->mix.vAuxAR = 32768.0f * sendR;
+            /* the original writes vAuxAS twice; the second value is the one AX gets */
+            voice->mix.vAuxAS = 32768.0f * sendL;
+            voice->mix.vAuxAS = 32768.0f * sendR;
+        }
+        AXSetVoiceMix(voice->vpb, &voice->mix);
     }
-    if (send > 1.0f) {
-        send = 1.0f;
-    }
-    sendL = gainA * send;
-    sendR = gainB * send;
-    /* the original stores the aux A send here and again in the auxMix == 0 branch below */
-    voice->mix.vAuxAL = 32768.0f * sendL;
-    voice->mix.vAuxAR = 32768.0f * sendR;
-    if (lbl_805F1404->auxMix == 0) {
-        voice->mix.vAuxAL = 32768.0f * sendL;
-        voice->mix.vAuxAR = 32768.0f * sendR;
-        voice->mix.vAuxAS = 0;
-        voice->mix.vAuxBS = 0;
-    } else {
-        f32 dry = (127.0f - player->channels[channel].field_0x20) / 127.0f;
-
-        voice->mix.vAuxAL = 32768.0f * (dry * sendL);
-        voice->mix.vAuxAR = 32768.0f * (dry * sendR);
-        /* the original writes vAuxAS twice; the second value is the one AX gets */
-        voice->mix.vAuxAS = 32768.0f * (dry * sendL);
-        voice->mix.vAuxAS = 32768.0f * (dry * sendR);
-    }
-    AXSetVoiceMix(voice->vpb, &voice->mix);
 }
 
 /* Applies a pitch bend (in units of 1/8192 semitone per bend-range step) and a pitch scale to
  * a voice's sample rate. */
 void fn_8043C170(GcaxVoice *voice, s32 bend, f32 scale) {
-    s32 bendUnits;
-    s32 amount;
     f32 ratio;
-    f32 srcRatio;
-    int down;
-    int semitones;
-    int fine;
 
     if (bend >= 0) {
-        bendUnits = bend * voice->bendRangeUp;
+        bend *= voice->bendRangeUp;
     } else {
-        bendUnits = bend * voice->bendRangeDown;
+        bend *= voice->bendRangeDown;
     }
-    ratio = 1.0f;
-    amount = bendUnits;
-    down = 0;
-    if (bendUnits < 0) {
-        down = 1;
-        amount = -bendUnits;
-    }
-    semitones = amount / 8192;
-    fine = ((amount % 8192) << 7) / 8192;
-    while (semitones >= 12) {
-        ratio *= 2.0;
-        semitones -= 12;
-    }
-    while (semitones > 0) {
-        ratio *= 1.0594630943592953;
-        semitones--;
-    }
-    while (fine > 16) {
-        ratio *= 1.007246412223704;
-        fine -= 16;
-    }
-    while (fine > 0) {
-        ratio *= 1.0004513695322617;
-        fine--;
-    }
-    if (down) {
-        ratio = 1.0f / ratio;
-    }
-    srcRatio = ratio * voice->pitchRatio;
-    srcRatio /= 65536.0f;
-    srcRatio *= scale;
-    AXSetVoiceSrcRatio(voice->vpb, srcRatio);
+    ratio = gcaxSndGetBendRatio(bend);
+    ratio *= voice->pitchRatio;
+    ratio /= 65536.0f;
+    ratio *= scale;
+    AXSetVoiceSrcRatio(voice->vpb, ratio);
 }
 
 /* Appends a reference to voice to a note's voice list. */
@@ -904,27 +937,15 @@ GcaxNode *fn_8043C12C(GcaxList *voices, GcaxVoice *voice) {
     return ref;
 }
 
-/* The next voice reference of a note's voice list (see fn_8043B3DC). fn_8043C89C calls it directly:
- * the E3 prototype makes that call out of line (0x804397B4); retail expands it there and keeps this
- * copy. */
+/* The next voice reference of a note's voice list (see fn_8043B3DC). */
 GcaxNode *fn_8043C10C(GcaxList *voices, GcaxNode *ref) {
     return fn_8043B3DC(voices, ref);
 }
 
 /* Destroys a voice reference: stops its AX voice and marks the voice free. */
 void fn_8043C084(GcaxNode *ref) {
-    GcaxVoice *voice;
-
-    if (ref != NULL && (voice = ref->data) != NULL) {
-        voice->field_0x104 = 0;
-        if (voice->vpb != NULL) {
-            AXSetVoiceState(voice->vpb, 0);
-            MIXReleaseChannel(voice->vpb);
-        }
-        voice->flags &= ~GCAX_VOICE_USED;
-        voice->flags &= ~GCAX_VOICE_STOPPED;
-        voice->flags &= ~GCAX_VOICE_STARTED;
-        voice->field_0x8 = 0;
+    if (ref != NULL && ref->data != NULL) {
+        gcaxSndFreeVoice(ref->data);
     }
 }
 
