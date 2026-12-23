@@ -737,15 +737,17 @@ extern RwInt32 lbl_805F1524; /* world plugin offset of the vertex format */
     (*RWPLUGINOFFSET(RpGameCubeVertexFormat *, world, lbl_805F1524))
 
 /* vertex formats (inferred from their use) */
-RpGameCubeVertexFormat *fn_8046301C(void);                                    /* create */
-void fn_80462FAC(RpGameCubeVertexFormat *format);                             /* initializes */
-void fn_80462F7C(RpGameCubeVertexFormat *format, RwUInt8 type, RwUInt8 frac); /* positions */
-void fn_80462F88(RpGameCubeVertexFormat *format, RwUInt8 type, RwUInt8 nbt);  /* normals */
-void fn_80462FA4(RpGameCubeVertexFormat *format, RwUInt8 type);               /* colors */
+RpGameCubeVertexFormat *fn_8046301C(void);                                 /* create */
+void fn_80462FAC(RpGameCubeVertexFormat *fmt);                             /* initializes */
+void fn_80462F7C(RpGameCubeVertexFormat *fmt, RwUInt8 type, RwUInt8 frac); /* positions */
+void fn_80462F88(RpGameCubeVertexFormat *fmt, RwUInt8 type, RwBool nbt);   /* normals */
+void fn_80462FA4(RpGameCubeVertexFormat *fmt, RwUInt8 type);               /* colors */
 /* texture coordinates of the 1-based set index */
-void fn_80462F94(RpGameCubeVertexFormat *format, RwInt32 index, RwUInt8 type, RwUInt8 frac);
-void fn_80463104(RpGeometry *geometry, RpGameCubeVertexFormat *format); /* attach */
-void fn_804630C0(RpGameCubeVertexFormat *format);                       /* release */
+void fn_80462F94(RpGameCubeVertexFormat *fmt, RwInt32 index, RwUInt8 type, RwUInt8 frac);
+void fn_80463104(RpGeometry *geometry, RpGameCubeVertexFormat *fmt); /* attach */
+void fn_804630C0(RpGameCubeVertexFormat *fmt);                       /* release */
+/* attaches the plugin that holds the formats of geometries and worlds: TRUE on success */
+RwBool fn_80462ED4(void);
 
 /* GameCube: a vertex descriptor of instanced data: the buffer of one GX vertex attribute, the
  * attribute, its stride, and how it is sent (the GXSetVtxDesc mode); the component format comes
@@ -993,16 +995,16 @@ CHECK_SIZEOF(RxGameCubeAllInOneData, 0x10);
     ((callBack) == NULL || (callBack)((object), (renderMesh)) == (object))
 
 /* setting an all-in-one node's callbacks */
-void fn_80462BF0(RxPipelineNode *node, RxGameCubeAllInOneCallBack callBack); /* instance */
-void fn_80462BFC(RxPipelineNode *node, RxGameCubeAllInOneCallBack callBack); /* reinstance */
-void fn_80462C08(RxPipelineNode *node, RxGameCubeAllInOneCallBack callBack); /* lighting */
-void fn_80462C14(RxPipelineNode *node, RxGameCubeAllInOneCallBack callBack); /* render */
+void fn_80462BF0(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback); /* instance */
+void fn_80462BFC(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback); /* reinstance */
+void fn_80462C08(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback); /* lighting */
+void fn_80462C14(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback); /* render */
 
 /* the default render callback of atomics and world sectors */
-void *fn_80462914(void *object, RpGameCubeRenderMesh *renderMesh);
+void *fn_80462914(void *object, RpGameCubeRenderMesh *pipeData);
 /* the destroy callback of GameCube instanced data: waits until the GPU is done with the resource
  * entry's instanced data */
-void fn_8046288C(RwResEntry *repEntry);
+void fn_8046288C(RwResEntry *resEntry);
 
 typedef RpWorldSector *(*RpGameCubeSectorCallBack)(RpWorldSector *sector,
                                                    RpGameCubeRenderMesh *renderMesh);
@@ -1072,10 +1074,10 @@ RwUInt32 fn_8046A270(void *data, RwTexCoords *texCoords, RwInt32 type, RwInt32 n
 
 /* GameCube render helpers (inferred from their use) */
 /* sets the vertex descriptors and formats for a vertex format and render mesh */
-void fn_80462C30(RpGameCubeVertexFormat *format, RpGameCubeRenderMesh *renderMesh);
-extern RwInt32 lbl_805EDDD8;    /* the instancing optimisation mode (inferred) */
-RwInt32 fn_80462C28(void);      /* a GameCube render mode (lbl_805EDDD8) */
-void fn_80462C20(RwInt32 mode); /* sets it */
+void fn_80462C30(RpGameCubeVertexFormat *fmt, RpGameCubeRenderMesh *pipeData);
+extern RwInt32 lbl_805EDDD8;        /* the instancing optimisation mode (inferred) */
+RwInt32 fn_80462C28(void);          /* returns it */
+void fn_80462C20(RwInt32 optimize); /* sets it */
 
 void fn_804950AC(RwMatrix *matrix, RwBool normals);    /* loads the position (and normal) matrix */
 void fn_80499C38(RwTexture *texture, RwInt32 stage);   /* sets a texture */

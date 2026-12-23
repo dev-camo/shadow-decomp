@@ -8941,11 +8941,17 @@ rw/fn_804626F8.c:
 	.text       start:0x804626F8 end:0x8046288C
 
 rw/fn_8046288C.c:
-	.text       start:0x8046288C end:0x8046335C
-	.bss        start:0x805E1688 end:0x805E16A0
+	.text       start:0x8046288C end:0x80462C30
 	.sdata      start:0x805EDDD8 end:0x805EDDE0
-	.sbss       start:0x805F1520 end:0x805F1530
 	.sdata2     start:0x805FB180 end:0x805FB190
+
+rw/fn_80462C30.c:
+	.text       start:0x80462C30 end:0x8046318C
+	.bss        start:0x805E1688 end:0x805E16A0
+	.sbss       start:0x805F1520 end:0x805F1530
+
+rw/fn_8046318C.c:
+	.text       start:0x8046318C end:0x8046335C
 
 rw/fn_8046335C.c:
 	.text       start:0x8046335C end:0x80463D28
