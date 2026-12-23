@@ -20,11 +20,6 @@ using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 
-extern "C" {
-/* Returns obj->field_0x0 when non-null, otherwise null; requires obj non-null. */
-TPjsEventActionManager *fn_80348F40(UnkObject_801723E0 *obj);
-}
-
 namespace StageAction {
 
 ShowAction::ShowAction() : m_state(0) {
@@ -54,14 +49,6 @@ ShowAction::~ShowAction() {
     fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(), "sng_stg0800.adx");
 }
 
-} // namespace StageAction
-
-extern "C" TPjsEventActionManager *fn_80348F40(UnkObject_801723E0 *obj) {
-    return obj->field_0x0 != 0 ? obj->field_0x0 : 0;
-}
-
-namespace StageAction {
-
 void ShowAction::fn_8017458C() {
     RCPtr<CScene> scene;
     switch (m_state) {
@@ -90,9 +77,8 @@ void ShowAction::fn_8017458C() {
             eventId = 0x3B6;
             break;
         }
-        fn_8017430C(UnkObject_801723E0::Instance(), eventId);
-        TPjsEventActionManager *ev = fn_80348F40(UnkObject_801723E0::Instance());
-        ev->field_0x4C = 0;
+        UnkObject_801723E0::Instance()->fn_8017430C(eventId);
+        UnkObject_801723E0::Instance()->GetManager()->SetPlayer(0);
         m_state = 1;
         m_sceneStarted = false;
         fn_8034888C(0);
@@ -137,9 +123,8 @@ void ShowAction::fn_8017458C() {
                 eventId = 0x3B6;
                 break;
             }
-            fn_8017430C(UnkObject_801723E0::Instance(), eventId);
-            TPjsEventActionManager *ev = fn_80348F40(UnkObject_801723E0::Instance());
-            ev->field_0x4C = 1;
+            UnkObject_801723E0::Instance()->fn_8017430C(eventId);
+            UnkObject_801723E0::Instance()->GetManager()->SetPlayer(1);
             m_state = 2;
             m_sceneStarted = false;
             fn_8034888C(1);

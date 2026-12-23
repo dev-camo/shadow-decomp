@@ -320,7 +320,7 @@ void TPjsEventActionManager::Update() {
                 lbl_805EF2A4 = lbl_805EF2AC[field_0x2C]->field_0x28;
                 field_0x28 = 3;
                 if (IsBattleEvent(lbl_805EF2A0)) {
-                    if (field_0x4C == 0) {
+                    if (m_player == 0) {
                         fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(),
                                     "sng_Battle1.adx");
                     } else {

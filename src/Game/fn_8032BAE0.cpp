@@ -594,7 +594,7 @@ s32 fn_8032BE74(s32 arg0, s32 arg1) {
             fn_8003636C();
             moviePaused = true;
         } else if (UnkObject_801723E0::Instance()->field_0x0 != 0) {
-            fn_801742E0(UnkObject_801723E0::Instance());
+            UnkObject_801723E0::Instance()->fn_801742E0();
             eventPaused = true;
         }
         fn_80342370();

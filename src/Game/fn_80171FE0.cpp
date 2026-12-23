@@ -56,8 +56,8 @@ bool UnkSceneTableB_80170C58::fn_80172248(UnkFile_8004CFB0 *archive, int index) 
     } else if (HasExtension(fn_8004CA28(archive, index)->name, ".BON")) {
         fn_801720D8(name)->field_0x2C->fn_801703EC(archive, index);
     } else {
-        fn_80174250(UnkObject_801723E0::Instance(),
-                    "[%s]...ヘンなデータがオブジェクトとして読まれてる可能性あり", name);
+        UnkObject_801723E0::Instance()->fn_80174250(
+            "[%s]...ヘンなデータがオブジェクトとして読まれてる可能性あり", name);
         return false;
     }
     return true;

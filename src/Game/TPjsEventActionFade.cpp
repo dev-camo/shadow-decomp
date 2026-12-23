@@ -26,7 +26,7 @@ static const RwRGBA s_kind2Color = {0, 0, 0, 0};
 
 void fn_80328DDC(int kind) {
     if (!s_stopped) {
-        TPjsEventActionManager *manager = GetEventActionManager(UnkObject_801723E0::Instance());
+        TPjsEventActionManager *manager = UnkObject_801723E0::Instance()->GetManager();
 
         if (manager != 0) {
             new TPjsEventActionFade(manager, kind);

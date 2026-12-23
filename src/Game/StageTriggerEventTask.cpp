@@ -33,8 +33,7 @@ void StageTriggerEventTask::Update(float dt) {
             }
         }
     } else {
-        TPjsEventActionManager *eventManager =
-            GetEventActionManager(UnkObject_801723E0::Instance());
+        TPjsEventActionManager *eventManager = UnkObject_801723E0::Instance()->GetManager();
         if (eventManager != 0 && !eventManager->field_0x34 && !field_0x29 &&
             eventManager->field_0x28 == 5) {
             field_0x29 = true;
@@ -63,7 +62,7 @@ bool fn_8025DBC0(UnkManager_80178678 *manager, int filter) {
         sprintf(s_eventPath, "event/event%04d_sceneA.one", entry.movie.eventId);
         UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
         if (files->m_exists(s_eventPath)) {
-            fn_8017430C(UnkObject_801723E0::Instance(), entry.movie.eventId);
+            UnkObject_801723E0::Instance()->fn_8017430C(entry.movie.eventId);
         }
         if (filter != 1) {
             if (manager->field_0x0) {

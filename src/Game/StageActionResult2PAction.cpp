@@ -230,15 +230,14 @@ void Result2PAction::fn_8017458C() {
                 eventId = 0x3B6;
                 break;
             }
-            fn_8017430C(UnkObject_801723E0::Instance(), eventId);
+            UnkObject_801723E0::Instance()->fn_8017430C(eventId);
             lbl_8057D6A0.field_0x148.field_0x0[0] = 0;
             fn_800A8D9C(UnkManager_80074194::Instance());
             m_state = 6;
         }
         break;
     case 6: {
-        UnkObject_801723E0 *evMgr = UnkObject_801723E0::Instance();
-        TPjsEventActionManager *ev = evMgr->field_0x0 != 0 ? evMgr->field_0x0 : 0;
+        TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
         if (ev != 0) {
             if (ev->field_0x28 != 5) {
                 break;
@@ -257,8 +256,7 @@ void Result2PAction::fn_8017458C() {
         if (m_waitFrames > 2) {
             TBlockManage *obj = lbl_8051CE88[0];
             if ((obj->field_0x978 | (obj->field_0x40 != 0)) == 0) {
-                UnkObject_801723E0 *evMgr = UnkObject_801723E0::Instance();
-                TPjsEventActionManager *ev = evMgr->field_0x0 != 0 ? evMgr->field_0x0 : 0;
+                TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
                 if (ev != 0) {
                     fn_80172F48(ev, false);
                 }
@@ -316,7 +314,7 @@ void Result2PAction::fn_8017458C() {
                 UnkManager_80074470::Instance()->fn_80175EEC(7, true);
             } else {
                 lbl_8057D6A0.field_0xCC.field_0x5 = 1;
-                fn_801742E0(UnkObject_801723E0::Instance());
+                UnkObject_801723E0::Instance()->fn_801742E0();
                 if (m_result == 2) {
                     UnkManager_80074470::Instance()->fn_80175EEC(11, true);
                 } else {
