@@ -2,19 +2,16 @@
  * with a list of named scene tours (UnkSceneTourList_8003CEF8, placeholder name). Definitions are
  * in reverse address order for MWCC's -inline deferred emission.
  *
- * Residual (NonMatching, USA (GUPE8P) 0x8003C79C-0x80042164): 244 of the file's 255 functions
+ * Residual (NonMatching, USA (GUPE8P) 0x8003C79C-0x80042164): 246 of the file's 255 functions
  * compile to the game's instructions and relocations. The others:
  * - fn_8003CEF8 differs only in register choice (the new-expression flag, the comparison result
  *   and the tour pointer: r23/r24 swapped).
  * - RCPtr<CScene>::Assign(CScene *) (0x8003DD94), RCPtr<CTexList>::Assign (0x8003EDA0) and the two
  *   RCPtr<unsigned char> Assign copies (0x8003F4BC, 0x8003F6F8) differ in one word, the line
- *   number that RCObject's operator new passes (156 in csdRCObject.h, 410 and 428 in the game).
+ *   number that their allocation passes (410 and 428 of csdRCObject.h in the game).
  * - The RCPtr<CNode> copy constructor, Assign, RCObject destructor and destructor
  *   (0x8003DFB0-0x8003E388) are not emitted: nothing in this file uses RCPtr<CNode>, so the
  *   function that did is missing.
- * - basic_string::replace (0x80041F48) loads the length before the second max_size call in the
- *   game, and calls char_traits<char>::assign(char *, size_t, char) (0x80042138) where this
- *   source expands it.
  * From 0x80040088 on, the template and library copies are also emitted in a different order. */
 
 #include "Game/TPjsCsd.h"

@@ -396,9 +396,3 @@ bool ResourceOneFile::UnloadFiles() {
     }
     return true;
 }
-
-/* Matching workaround: the string terminator (std::basic_string's __nul, USA 0x805E3518) is zero
- * but the game keeps it in .sdata, which the compiler does only for zero data under this pragma.
- * The string members are instantiated at the end of the file, so the pragma must still be on
- * there. Revisit when the library's own settings are known. */
-#pragma explicit_zero_data on
