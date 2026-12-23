@@ -470,10 +470,7 @@ UnkModelPartData::UnkModelPartData()
     : field_0x0(0), field_0x4(0), field_0x8(0), field_0x10(0), field_0x14(0), field_0x18(0),
       field_0x1C(0), field_0x20(0) {}
 
-/* Not matching. The original has UnkModelAtomicState's constructor expanded here (see there). The
- * only other difference is in the file's read-only data: the original starts it with 0x1C zero
- * bytes that belong to no known object (USA (GUPE8P) 0x804C27B8 to 0x804C27D4), so its offsets to
- * the three rotation axes and to s_partRenderEntries are 0x1C bytes larger. */
+/* Not matching. The original has UnkModelAtomicState's constructor expanded here (see there). */
 bool GadgetModelInfo::fn_80162AD0(int index, bool arg1) {
     if (index > field_0x30->m_entryCount - 1) {
         return false;

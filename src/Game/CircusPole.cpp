@@ -5,9 +5,12 @@
  * stretches the model. File name inferred from the class. Method names marked "(name inferred)"
  * are not original. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-/* FrameRotationAxes.h comes first and TNumEdit.h before CharaColliBaseCharInfo.h: the unit's
- * .rodata has the axes, then the TNumEdit names, then the CharaColliBase names (alphabetical
- * order would give the opposite). */
+/* ToRwV3d.h and FrameRotationAxes.h come first and TNumEdit.h before CharaColliBaseCharInfo.h: the
+ * unit's .rodata has the zero templates of the first, the axes, the TNumEdit names and the
+ * CharaColliBase names, in that order (alphabetical order would give another).
+ * Matching workaround: ToRwV3d.h is included only for its zero templates (USA (GUPE8P)
+ * 0x804BEA90). Revisit when the header from which the original has them is found. */
+#include "Game/ToRwV3d.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"

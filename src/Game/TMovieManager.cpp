@@ -4,10 +4,12 @@
  * the frame-wait flag). Definitions are in reverse address order (-inline deferred). */
 #include "Game/TMovieManager.h"
 #include "CRI/crimwsfd.h"
-/* Matching workaround: nothing here uses this header; it is included for its three axes, which
- * the original has at the start of this file's .rodata (USA (GUPE8P) 0x804AB0F8). The header the
- * original file got them from is not known. Revisit when it is found. */
+/* Matching workaround: nothing here uses these two headers; they are included for the three axes
+ * and the zero templates that the original has at the start of this file's .rodata (USA (GUPE8P)
+ * 0x804AB0F8 and 0x804AB11C). The header the original file got them from is not known. Revisit
+ * when it is found. */
 #include "Game/FrameRotationAxes.h"
+#include "Game/ToRwV3d.h"
 #include "Game/StageManager.h"
 #include "Game/Task.h"
 #include "Game/UnkFileManager_800371D8.h"

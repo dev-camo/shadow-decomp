@@ -5678,7 +5678,7 @@ Game/DebugDisp.cpp:
 	.data       start:0x80559270 end:0x805592A0
 	.sdata      start:0x805EC5C8 end:0x805EC5E8
 	.sdata2     start:0x805F90F0 end:0x805F9100
-	.bss        start:0x80584968 end:0x80584A40
+	.bss        start:0x80584968 end:0x80584B18
 	.sbss       start:0x805F06D8 end:0x805F06F0
 
 Game/DebugDispCapsule.cpp:

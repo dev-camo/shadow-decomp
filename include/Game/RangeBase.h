@@ -1,6 +1,11 @@
 #ifndef GAME_RANGEBASE_H
 #define GAME_RANGEBASE_H
 
+/* Nothing in this header uses ToRwV3d.h, but the range classes do. The include is inferred: in the
+ * files that keep their whole .rodata, the zero templates of ToRwV3d.h stand directly in front of
+ * the type names of CharaColliBaseCharInfo.h, which includes this header (USA (GUPE8P) 0x804B6728
+ * in Game/FleetHolder.cpp). */
+#include "Game/ToRwV3d.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>

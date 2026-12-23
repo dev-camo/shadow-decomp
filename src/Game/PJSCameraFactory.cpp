@@ -2,13 +2,12 @@
  * 0x801D03FC-0x801D06D8. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 /* The constructor addresses the unit's .rodata from its start (USA 0x804CF480), so the whole
- * section stays in the executable: 0x1C zero bytes that nothing references, the type names that
+ * section stays in the executable: the zero templates of ToRwV3d.h, which
+ * CharaColliBaseCharInfo.h includes through RangeBase.h, the type names that
  * CharaColliBaseCharInfo.h produces, the class names of this file and the mode and adjuster names.
- * The zero bytes have no declaration here (their object is not identified), so every name offset
- * in the constructor is 0x1C lower than in the original.
  * Matching workaround: nothing here uses CharaColliBaseCharInfo.h's declarations; its stand-in
- * inline function (see that header) emits the two type names, first in .rodata as in the
- * original. Revisit when the original inline function or a real caller is recovered. */
+ * inline function (see that header) emits the two type names. Revisit when the original inline
+ * function or a real caller is recovered. */
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/PJSCameraFactory.h"
 #include "Game/AdjustCosRot.h"

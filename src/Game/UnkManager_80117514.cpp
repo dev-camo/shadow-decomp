@@ -3,25 +3,23 @@
  * in reverse address order (-inline deferred).
  *
  * NonMatching in all three regions (GUPE8P, GUPJ8P, GUPP8P):
- * - .rodata starts with the three axes from Game/FrameRotationAxes.h (0x24 bytes, USA 0x80506388),
- *   followed in the original by 0x1C zero bytes of unknown origin (USA 0x805063AC, the same 0x1C
- *   zero bytes seen after the axes in TMovieManager, DebugDispCapsule, HintRing and
- *   TVehicleCarMove). Those 0x1C bytes are not reproduced, so .rodata is 0x1C bytes shorter and
- *   fn_802E4C58 and fn_802E4F60 address their .rodata templates at offsets 0x1C lower than the
- *   original (instructions, registers and stack frames are otherwise identical).
  * - fn_802E5220 differs in 6 words in its two entry->field_0x20 == 1 pad-bit tests (addi + lwzx
- *   via UnkObject_80051734::GetElement where the original emits add + lwz 0x30). The other 16
+ *   via UnkObject_80051734::GetElement where the original emits add + lwz 0x30). The other 18
  *   functions match 100%.
+ * - In .rodata the type name "SaveCycle::MessageDrawTask" stands in front of the task name
+ *   "SaveMessageDrawTask" here and behind it in the original (USA 0x80506F2C).
  * - This object also carries linker-discarded weak template instantiations absent from the
  *   original object: boost::weak_ptr/shared_ptr/bad_weak_ptr/std::exception and the
  *   Singleton<UnkManager_80117514> and Singleton<UnkObject_80051734> accessors/statics, plus the
  *   two weak <cmath> sqrtf doubles at the start of .sdata2 (pulled in by FrameRotationAxes.h). */
 #include "Game/UnkManager_80117514.h"
 
-/* Matching workaround: nothing here uses this header; it is included for its three axes, which
- * the original has at the start of this file's .rodata (USA (GUPE8P) 0x80506388). The header the
- * original file got them from is not known. Revisit when it is found. */
+/* Matching workaround: nothing here uses these two headers; they are included for the three axes
+ * and the zero templates that the original has at the start of this file's .rodata (USA (GUPE8P)
+ * 0x80506388 and 0x805063AC). The header the original file got them from is not known. Revisit
+ * when it is found. */
 #include "Game/FrameRotationAxes.h"
+#include "Game/ToRwV3d.h"
 #include "Game/Render.h"
 #include "Game/Singleton.h"
 #include "Game/Task.h"
