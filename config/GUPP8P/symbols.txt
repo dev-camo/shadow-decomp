@@ -7427,7 +7427,7 @@ swap__Q25boost29shared_ptr<15GiMissionTarget>FRQ25boost29shared_ptr<15GiMissionT
 __dt__Q25boost29shared_ptr<15GiMissionTarget>Fv = .text:0x800CCDCC; // type:function size:0x50 scope:weak
 __ct__Q25boost29shared_ptr<15GiMissionTarget>Fv = .text:0x800CCE1C; // type:function size:0x10 scope:weak
 clear__Q23std92vector<Q25boost22shared_ptr<9EggCannon>,Q23std43allocator<Q25boost22shared_ptr<9EggCannon>>>Fv = .text:0x800CCE2C; // type:function size:0x20 scope:weak
-fn_800CCA64__8EggFleetFfRCQ25boost21shared_ptr<8CharInfo> = .text:0x800CCE4C; // type:function size:0xE4
+DamageCallback__8EggFleetFfRCQ25boost21shared_ptr<8CharInfo> = .text:0x800CCE4C; // type:function size:0xE4
 fn_800CCB48__8EggFleetFRQ412SonicteamUSA6System10CharaColli19AttackCallbackParam = .text:0x800CCF30; // type:function size:0x74
 fn_800CCBBC__8EggFleetFv = .text:0x800CCFA4; // type:function size:0x13C
 fn_800CCCF8__8EggFleetFv = .text:0x800CD0E0; // type:function size:0x11C
@@ -7494,7 +7494,7 @@ __ct__Q23std73__compressed_pair<Ul,Q23std43allocator<Q25boost22shared_ptr<9EggCa
 __ct__Q23std77__compressed_pair_imp<Ul,Q23std43allocator<Q25boost22shared_ptr<9EggCannon>>>FUl = .text:0x800CE9A4; // type:function size:0x8 scope:weak
 __ct__Q25boost29shared_ptr<15GadgetModelInfo>Fv = .text:0x800CE9AC; // type:function size:0x10 scope:weak
 __ct__Q25boost28shared_ptr<14GadgetCharInfo>Fv = .text:0x800CE9BC; // type:function size:0x10 scope:weak
-fn_800CE5E4__9EggCannonFRQ412SonicteamUSA6System10CharaColli19AttackCallbackParam = .text:0x800CE9CC; // type:function size:0xD8
+DamageCallback__9EggCannonFRQ412SonicteamUSA6System10CharaColli19AttackCallbackParam = .text:0x800CE9CC; // type:function size:0xD8
 fn_800CE6BC__9EggCannonFv = .text:0x800CEAA4; // type:function size:0x15C
 __ct<14GadgetCharInfo>__Q25boost21shared_ptr<8CharInfo>FRCQ25boost28shared_ptr<14GadgetCharInfo> = .text:0x800CEC00; // type:function size:0x40 scope:local
 fn_800CE858__9EggCannonFv = .text:0x800CEC40; // type:function size:0xA8
