@@ -1674,10 +1674,7 @@ config.libs = [
             # read-only where this one is writable. The normal builds link the original object.
             Object(NonMatching, "Game/TestEffLocusMultiVtx.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Sample.cpp", cflags=cflags_game_cpp),
-            # Not matching: the event table (the original stores its vectors in a static
-            # initialiser, which is missing with its .ctors entry and constants) and
-            # fn_802D3934 (5 of the 81 words without relocations), in all three regions.
-            Object(NonMatching, "Game/DiablonBehaviorEvent.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/DiablonBehaviorEvent.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorIdle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonController.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorBeam.cpp", cflags=cflags_game_cpp),

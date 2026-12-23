@@ -13,6 +13,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CsdOneShot.h"
 #include "Game/ExternalCameraRequest.h"
+#include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkManager_80074470.h"
@@ -106,29 +107,33 @@ struct EventDesc {
     s32 m_nextBehavior;
 };
 
-/* The three events (USA (GUPE8P) 0x805584D4).
- * Matching workaround: a non-const table of SDK Vec members stands in for the original's form,
- * which is not known. In the original the delays and the ids are static data and the static
- * initialiser 0x802D513C stores all 27 vector components, one lfs/stfs pair each, into a table
- * whose vectors are zero in .data. This compiler stores a member of a statically initialised
- * table at run time only when its initialiser is not a constant. A struct with a member that
- * has a constructor (such as Vector3) gets an implicit constructor, and the compiler
- * rejects brace initialisation of such a struct. No form found here gives those stores. The
- * original table is probably const: with the table declared const, fn_802D3934 loads the
- * components before its stores through m_diablon as the original does (measured), and a const
- * table with run-time members stays in .data. Declared const here, the fully static table moves
- * to .rodata and fn_802D41A0, Enter and Update address it differently.
- * Residual, in all three regions: the static initialiser (0x90 bytes) and its .ctors entry are
- * missing; .data holds the 12 nonzero vector words that the initialiser stores; .sdata2 lacks the
- * initialiser's constants 5, 260, -50 and 50 (0x14 bytes with padding). In fn_802D3934 the
- * original loads the x and y of the entry's position before storing x into the boss's position,
- * where this build loads each component just before its store: 5 words differ among the 81 of
- * its 104 words that carry no relocation (positions 17 to 21). Revisit when the original vector
- * type or initialiser form is found. */
-EventDesc s_events[3] = {
-    {0.0f, {0.0f, 0.0f, 0.0f}, {0.0f, 5.0f, 60.0f}, {0.0f, 5.0f, 260.0f}, 15, 15, 1},
-    {0.5f, {0.0f, 0.0f, 0.0f}, {-50.0f, 5.0f, 0.0f}, {0.0f, 5.0f, 260.0f}, 16, 13, 1},
-    {1.0f, {0.0f, 0.0f, 0.0f}, {50.0f, 5.0f, 0.0f}, {0.0f, 5.0f, 260.0f}, 17, 14, 0},
+/* The three events. The static initialiser (USA (GUPE8P) 0x802D513C) stores each component of their
+ * positions, the zeros included, while the delays and the ids are static data. So the components
+ * were converted; that they were in metres is inferred from the round numbers. That the table is
+ * const shows in fn_802D3934, which loads two components of a position before it stores the
+ * first. */
+const EventDesc s_events[3] = {
+    {0.0f,
+     {MetersToUnits(0.0f), MetersToUnits(0.0f), MetersToUnits(0.0f)},
+     {MetersToUnits(0.0f), MetersToUnits(0.5f), MetersToUnits(6.0f)},
+     {MetersToUnits(0.0f), MetersToUnits(0.5f), MetersToUnits(26.0f)},
+     15,
+     15,
+     1},
+    {0.5f,
+     {MetersToUnits(0.0f), MetersToUnits(0.0f), MetersToUnits(0.0f)},
+     {MetersToUnits(-5.0f), MetersToUnits(0.5f), MetersToUnits(0.0f)},
+     {MetersToUnits(0.0f), MetersToUnits(0.5f), MetersToUnits(26.0f)},
+     16,
+     13,
+     1},
+    {1.0f,
+     {MetersToUnits(0.0f), MetersToUnits(0.0f), MetersToUnits(0.0f)},
+     {MetersToUnits(5.0f), MetersToUnits(0.5f), MetersToUnits(0.0f)},
+     {MetersToUnits(0.0f), MetersToUnits(0.5f), MetersToUnits(26.0f)},
+     17,
+     14,
+     0},
 };
 
 } // namespace
