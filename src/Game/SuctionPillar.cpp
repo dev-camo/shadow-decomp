@@ -18,9 +18,9 @@ using Sonicteam::System::Geometry::Line;
 
 static const char *s_modelFile = "SUCTIONPILLAR.BIN";
 
-/* The value that the constructor stores in the float at 0x20 of each object, and the height at
- * which the pillar stops rising (names inferred). */
-static const float s_objectField20 = MetersToUnits(4.0f);
+/* The range that the constructor gives each target, and the height at which the pillar stops rising
+ * (names inferred). */
+static const float s_objectRange = MetersToUnits(4.0f);
 static const float s_riseLimit = MetersToUnits(8.0f);
 
 namespace SuctionPillar {
@@ -40,7 +40,7 @@ SuctionPillar::SuctionPillar(Task *parent, SetAdapter *owner) : Gadget(parent, o
 
     for (int i = 0; i < 2; i++) {
         m_objects[i] = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x80);
-        m_objects[i]->SetField20(s_objectField20);
+        m_objects[i]->SetRange(s_objectRange);
     }
 
     if (m_model.get() != 0) {

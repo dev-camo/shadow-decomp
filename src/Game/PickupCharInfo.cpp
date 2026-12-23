@@ -35,9 +35,9 @@ void PickupCharInfo::fn_801E41C4(const Matrix34 *matrix) {
     }
 }
 
-void PickupCharInfo::fn_801E4160(const boost::weak_ptr<CharInfo> &owner, int flags, float value) {
+void PickupCharInfo::fn_801E4160(const boost::weak_ptr<CharInfo> &owner, int flags, float range) {
     m_target = fn_801E7128(owner, flags | 0x2020);
-    m_target->SetField20(value);
+    m_target->SetRange(range);
 }
 
 void PickupCharInfo::fn_801E413C(const Vector3 *position) {

@@ -26,7 +26,7 @@ struct SetHintRingParams {
     /* 0x00 */ s32 messageId; /* "Message Id" */
                               /* "Brunch": a negative value takes the branch from MissionManager. */
     /* 0x04 */ s32 branchId;
-    /* 0x08 */ float range; /* "range", in metres: converted for the Target's field_0x20 */
+    /* 0x08 */ float range; /* "range", in metres: converted for the Target's m_range */
     /* 0x0C */ float sec;   /* "sec": not read in this file */
     /* 0x10 */ s32 navi;    /* "navi": selects the Target kind, 0 to 7 (labels in the .cpp) */
 };
@@ -72,7 +72,7 @@ class SetHintRing : public Gadget {
     /* Releases the Target and sets bit 1 of the flags; then, by the "navi" value, creates a Target
      * with the argument 0x200000 (values 0 and 4), 0x400000 (1 and 5) or 0x600000 (3 and 6). The
      * value 2 creates none and keeps bit 1; any other value creates none and clears bit 1. When a
-     * Target exists afterwards, its field_0x20 is set to "range", converted from metres (name
+     * Target exists afterwards, its m_range is set to "range", converted from metres (name
      * inferred). */
     void CreateTarget();
     /* The model's collision callback (name inferred). Only while bit 0 of the flags is set: a hit

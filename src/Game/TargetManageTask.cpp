@@ -34,7 +34,7 @@ static bool IsNotFacing(TargetEntry entry, const Vector3 &position) {
         return false;
     }
     Vector3 direction = (position - target->fn_801E73EC(&position)).Normalized();
-    float dot = Dot(direction, target->field_0x14);
+    float dot = Dot(direction, target->m_direction);
     return dot < target->GetFacingLimit();
 }
 

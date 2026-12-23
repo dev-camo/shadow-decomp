@@ -120,8 +120,8 @@ class SetEscapePlane : public PathObject {
      * Every call, whatever the stage, sets FLAG_STAGE_SOUND. */
     void SetStage(int stage);
     /* Keeps the frames with the ids of s_frameIds of the first model (not tested for null) as
-     * m_frames and replaces each target with a new one (fn_801E72DC(0x800)) whose float at 0x20
-     * is s_targetField20. */
+     * m_frames and replaces each target with a new one (fn_801E72DC(0x800)) whose range is
+     * s_targetRange. */
     void FindFrames();
     /* Clears the frame pointers and releases each target whose pointer is not null
      * (fn_801E7108). */

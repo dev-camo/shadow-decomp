@@ -17,9 +17,9 @@ namespace Behavior {
  * inferred. */
 class Ground : public Behavior {
   public:
-    /* Initializes m_accelMin/m_accelMax via fn_80082CC8(), sets m_accel = m_accelMin and
-     * m_turnRate = 2.0f. Leaves m_state, m_subState and field_0x34 uninitialized; Initialize()
-     * must run before Update(). */
+    /* Initializes m_accelMin/m_accelMax via fn_80082CC8(), sets m_accel = m_accelMin and m_turnRate
+     * = 2.0f. Leaves m_state, m_subState and m_inputDifference uninitialized; Initialize() must run
+     * before Update(). */
     Ground(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Ground();
     /* Returns true unconditionally. */
@@ -65,7 +65,10 @@ class Ground : public Behavior {
     /* 0x28 */ float m_accelMax;
     /* 0x2C */ float m_accel;
     /* 0x30 */ float m_turnRate;
-    /* 0x34 */ float field_0x34;
+    /* The angle between the input and the player's front in radians, or 360 while there is little
+     * input; nothing in this file reads it. The debug display of the E3 2005 prototype (G9SJ8P,
+     * 0x8009DCE0) prints it in degrees as "InputDifference" (name inferred from this label). */
+    /* 0x34 */ float m_inputDifference;
     /* 0x38 */ UnkHandle_800ABCE8 m_loopPath;
 };
 CHECK_SIZEOF(Ground, 0x40);

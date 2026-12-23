@@ -378,7 +378,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
         boost::weak_ptr<Target> weakTarget = m_player->field_0x24C->UnkSlot8();
         boost::shared_ptr<Target> target = weakTarget.lock();
         if (!m_player->field_0xA8.Test(0x1E) && target) {
-            float range = target->field_0x20;
+            float range = target->m_range;
             if (range < 0.0f ||
                 range * range > DistanceSquared(target->fn_801E73EC(&m_player->m_position),
                                                 m_player->m_position)) {

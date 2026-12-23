@@ -112,7 +112,7 @@ const char *fn_8005BEEC(int kind);
 /* Returns the two floats at 0x10 and 0x14 of the kind's description, or lbl_805F1358 when the kind
  * has none (the SET_WEAPON gadget sizes the weapon's probe with them). */
 Vector2 fn_8005B898(int kind);
-/* Returns the float at 0x28 of the kind's description, or the float at USA (GUPE8P) 0x805F1E38
+/* Returns the shootReaction of the kind's description, or the float at USA (GUPE8P) 0x805F1E38
  * when the kind has none (behaviour from its body). */
 float fn_8005B904(int kind);
 /* Returns the float at 0x2C of the kind's description, or the float at USA (GUPE8P) 0x805F1E38
@@ -142,8 +142,9 @@ struct UnkWeaponDescription_8005B9D4 {
     /* 0x1C */ int field_0x1C;   /* returned by fn_8005B984 */
     /* 0x20 */ int field_0x20;   /* fn_8005B954 returns its low 16 bits */
     /* 0x24 */ float field_0x24; /* returned by fn_8005B92C */
-    /* Returned by fn_8005B904. The name is the text with which the debug editor of the E3 2005
-     * prototype (G9SJ8P) shows it for three weapons (0x8040AEE0, for example). */
+    /* The factor of a shot's recoil, which fn_8005B904 returns. The variable editor of the E3 2005
+     * prototype (G9SJ8P) labels it "ShootReaction" (texts at 0x8040AEE0 and 0x8040B148) for three
+     * weapons (0x80081670, 0x80081D80 and 0x80081F90; name inferred from this label). */
     /* 0x28 */ float shootReaction;
     /* 0x2C */ float field_0x2C; /* returned by fn_8005B8DC */
 };

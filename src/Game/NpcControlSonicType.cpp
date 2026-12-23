@@ -348,7 +348,7 @@ void NpcSonicType::fn_8006F494(float dt) {
         } else if (flags & 0x600000) {
             float distSq =
                 DistanceSquared(target->fn_801E73EC(&m_npc->m_position), m_npc->m_position);
-            float radius = target->field_0x20;
+            float radius = target->m_range;
             if (distSq < radius * radius) {
                 kind = 2;
             }

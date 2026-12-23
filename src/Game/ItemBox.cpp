@@ -127,7 +127,7 @@ ItemBox::ItemBox(int type, float delay) {
     LoadIcon();
 
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xC90);
-    m_target->SetField20(MetersToUnits(5.0f));
+    m_target->SetRange(MetersToUnits(5.0f));
 
     m_state = 0;
     m_delay = delay;

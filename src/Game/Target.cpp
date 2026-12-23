@@ -4,7 +4,7 @@
 /* Definitions are in reverse address order for MWCC's -inline deferred emission. */
 
 Target::Target(int flags)
-    : m_position(0.0f, 0.0f, 0.0f), field_0x14(0.0f, 0.0f, -1.0f), field_0x20(-1.0f),
+    : m_position(0.0f, 0.0f, 0.0f), m_direction(0.0f, 0.0f, -1.0f), m_range(-1.0f),
       m_facingLimit(0.0f), m_info(), m_flags(flags) {
     m_flags |= 1;
     u32 f = m_flags;
@@ -18,7 +18,7 @@ Target::Target(int flags)
 }
 
 Target::Target(const boost::weak_ptr<CharInfo> &info, int flags)
-    : m_position(0.0f, 0.0f, 0.0f), field_0x14(0.0f, 0.0f, -1.0f), field_0x20(-1.0f),
+    : m_position(0.0f, 0.0f, 0.0f), m_direction(0.0f, 0.0f, -1.0f), m_range(-1.0f),
       m_facingLimit(0.0f), m_info(info), m_flags(flags) {
     m_flags |= 1;
     u32 f = m_flags;
@@ -42,7 +42,7 @@ Vector3 Target::fn_801E73EC(const Vector3 *point) {
 }
 
 extern "C" void fn_801E73B0(Target *object, const Vector3 &vector) {
-    object->field_0x14 = vector;
+    object->m_direction = vector;
     object->m_flags |= 2;
 }
 

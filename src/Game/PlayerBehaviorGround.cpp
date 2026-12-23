@@ -222,7 +222,7 @@ void Ground::fn_800831D8(float dt) {
         if (m_accel < m_accelMin) {
             m_accel = m_accelMin;
         }
-        field_0x34 = 360.0f;
+        m_inputDifference = 360.0f;
     } else {
         Vector3 normInput(inputDir.Normalized());
         Vector3 forward(m_player->fn_800796DC());
@@ -246,7 +246,7 @@ void Ground::fn_800831D8(float dt) {
         }
 
         float targetAccel = m_accelMin + blend * (m_accelMax - m_accelMin);
-        field_0x34 = fn_80015D68(alignment);
+        m_inputDifference = fn_80015D68(alignment);
 
         alignment *= alignment;
         alignment *= alignment;

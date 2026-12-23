@@ -99,9 +99,8 @@ class TurnOverTask : public Gadget {
      * rotation, then gives the line target the segment from frame 1000 to frame 1001 of the
      * model, both raised by 1 (name inferred). Neither the model nor the line target is checked. */
     void UpdatePositions();
-    /* When there is a line target, stores s_lineTargetField20 in its float at 0x20 and
-     * passes the z axis, turned about the y axis by the character info's rotation, to fn_801E73B0
-     * (name inferred). */
+    /* When there is a line target, sets its range to s_lineTargetRange and passes the z axis,
+     * turned about the y axis by the character info's rotation, to fn_801E73B0 (name inferred). */
     void UpdateLineTarget();
     /* The character info's command handler (name inferred; see the class comment). Each accepted
      * command 14, 13 or 15 calls UpdatePositions after it requests the motion.
