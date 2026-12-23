@@ -155,6 +155,18 @@ void CNode::ClearHidden() {
     m_pattern->ClearHidden();
 }
 
+/* Matching workaround: stand-in for a function the linker stripped from the game (inferred; the
+ * body, name and signature are not the original's). No remaining function adds a channel to the
+ * map that fn_8036A728 goes through. GC/2.7 places its copy of an inline function behind the first
+ * function that uses it, and the copy of the destructor of the map's pair (USA (GUPE8P)
+ * 0x8036A86C) stands between fn_8036A728 and ClearHidden, so a function defined here used it. The
+ * E3 2005 prototype (G9SJ8P) and the PS2 release (SLUS-21261) have it there, too (0x8029FA10 and
+ * 0x1692D0). Revisit if the real body is found. */
+static void CNode_StrippedLinkChannel(CNode *node, EntryChannel channel,
+                                      const RCPtr<CNode> &source) {
+    node->m_channels.insert(std::pair<EntryChannel, RCPtr<CNode> >(channel, source));
+}
+
 void CNode::fn_8036A728() {
     for (ChannelMap::iterator node = m_channels.begin(); node != m_channels.end(); ++node) {
         fn_8036A44C(node);

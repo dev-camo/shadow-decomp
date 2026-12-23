@@ -765,8 +765,7 @@ config.libs = [
             # original).
             Object(NonMatching, "Game/CSD/csdmScene.cpp", cflags=cflags_csd),
             # 96 of 97 functions match in all regions. The constructor differs only in the line of
-            # its allocation (51 in the original). The destructor of the channel map's pair (USA
-            # (GUPE8P) 0x8036A86C) stands elsewhere in the object.
+            # its allocation (51 in the original).
             Object(NonMatching, "Game/CSD/csdmNode.cpp", cflags=cflags_csd),
             # 132 of 144 functions match in all regions. Eleven more differ only in the lines of
             # their allocations (83, 134, 161, 662, 718, 1318, 1401 and 1427, 197 in csdmProject.h
