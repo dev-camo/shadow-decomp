@@ -11,7 +11,6 @@
 #include "Game/StageSequencePlayStory.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkObject_801E59B8.h"
-#include "Game/Singleton.h"
 
 namespace StageSequence {
 
@@ -104,9 +103,7 @@ int Manager::UnkSlot2() {
 
 bool Manager::UnkSlot3() {
     s_nextMode = -1;
-    Sonicteam::System::Singleton<UnkObject_801E59B8,
-                                 Sonicteam::System::CreateStatic<UnkObject_801E59B8> >::Instance()
-        ->fn_801E5840();
+    UnkObject_801E59B8::Instance()->fn_801E5840();
     return true;
 }
 

@@ -1,13 +1,16 @@
 #ifndef GAME_UNKOBJECT_801E59B8_H
 #define GAME_UNKOBJECT_801E59B8_H
 
+#include "Game/Singleton.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* An 8-byte object (placeholder name, after its constructor, which clears the first word). The
- * game reaches the only one through Sonicteam::System::Singleton. fn_801E5860 and fn_801E590C
- * create the next GameSystem from it. The member names are the addresses of the functions. */
-class UnkObject_801E59B8 {
+/* An 8-byte object (placeholder name, after its constructor, which clears the first word).
+ * fn_801E5860 and fn_801E590C create the next GameSystem from it. The member names are the
+ * addresses of the functions. The Singleton base, whose static object is the only instance, is
+ * inferred from the copy of its instance pointer in Game/StageManager.cpp (USA (GUPE8P)
+ * 0x805EF338), which does not call the accessor. */
+class UnkObject_801E59B8 : public Sonicteam::System::Singleton<UnkObject_801E59B8> {
   public:
     UnkObject_801E59B8();
 
