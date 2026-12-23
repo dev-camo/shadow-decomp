@@ -3,16 +3,12 @@
  * from the class. Function, member, static and local names are inferred. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first).
  * Not matching, in all three regions (USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P)), only in
- * OnDraw:
- * - the original .rodata has 0x10 zero bytes, which no kept code reads, between the camera
- *   conversion's zero template and the axes of FrameRotationAxes.h (0x804FDD84, USA).
- *   CircusPole, ElecCoreWall and DebugDisp also have zero bytes before the same axes (0x1C
- *   there); what puts them there is unknown, so they are not reproduced. OnDraw's six loads of
- *   the up and scale templates (from 0x802B47E4, USA) therefore read offsets 0x10 lower than the
- *   original's;
- * - r29 and r30 are swapped: the original keeps this in r29 and the frame's matrix
- *   (&m_frame->modelling) in r30.
- * All other functions match, and the rest of the object has the original's contents. */
+ * .rodata: the original has 0x10 zero bytes, which no kept code reads, between the camera
+ * conversion's zero template and the axes of FrameRotationAxes.h (0x804FDD84, USA). CircusPole,
+ * ElecCoreWall and DebugDisp also have zero bytes before the same axes (0x1C there); what puts
+ * them there is unknown, so they are not reproduced. OnDraw's six loads of the up and scale
+ * templates (from 0x802B47E4, USA) therefore read offsets 0x10 lower than the original's. The
+ * functions are the same otherwise, and so is the rest of the object. */
 #include "Game/GiMissionTarget.h"
 /* ToRwV3d.h comes first: its zero template starts the original .rodata, before the axes of
  * FrameRotationAxes.h (USA (GUPE8P) 0x804FDD78 and 0x804FDD94). */
@@ -139,8 +135,8 @@ void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
         matrix->pos.y = m_position.y;
         matrix->pos.z = m_position.z;
 
-        UnkSingleton_8000DCC0::Instance();
-        Vector3 projected(fn_8000F654(m_position, lbl_805F0170));
+        UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
+        Vector3 projected(fn_8000F654(m_position, singleton->fn_800623A8()));
         if (projected.z < m_nearDistance) {
             return;
         }
@@ -148,8 +144,8 @@ void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
             return;
         }
 
-        const int screen = lbl_805F0170;
-        Vector3 cameraPosition(*fn_80010244(UnkManager_80009548::Instance(), screen));
+        Vector3 cameraPosition(
+            *fn_80010244(UnkManager_80009548::Instance(), singleton->fn_800623A8()));
         RwV3d camera = ToRwV3d(cameraPosition);
         matrix->at.x = camera.x - matrix->pos.x;
         matrix->at.y = camera.y - matrix->pos.y;
