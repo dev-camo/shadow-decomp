@@ -3555,17 +3555,16 @@ config.libs = [
                 extra_cflags=["-Cpp_exceptions on"],
             ),
             Object(Matching, "PowerPC_EABI_Support/Runtime/Src/runtime.c"),
-            # NonMatching: two unused bytes in __unexpected's exception table (extab+0x36, 02 55 in
-            # the original). MWCC leaves stack contents there. Everything else matches, but
-            # extab_padding cannot be used yet: dtk 1.8.4 clears a flag of the string pool when it
-            # rewrites the object (0x10 in .comment), and the linker then drops strings that the
-            # original keeps. dtk 1.9.0 and later keep the flag.
+            # Matching workaround: extab_padding writes the original's two unused bytes of
+            # __unexpected's exception table (extab+0x36, 02 55 in all three regions). MWCC leaves
+            # stack contents there, so no compiler host reproduces them.
             Object(
-                NonMatching,
+                Matching,
                 "PowerPC_EABI_Support/Runtime/Src/Gecko_ExceptionPPC.cp",
                 # The unit's strings are not pooled (each is its own aligned object).
                 cflags=[*cflags_eabi, "-str reuse,nopool,readonly"],
                 extra_cflags=["-Cpp_exceptions on", "-RTTI on"],
+                extab_padding=b"\x02\x55",
             ),
             Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_acos.c"),
             Object(
