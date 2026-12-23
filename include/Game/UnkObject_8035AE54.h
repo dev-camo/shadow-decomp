@@ -23,10 +23,21 @@ class UnkObject_8035AE54 {
         }
     }
 
+    /* Enters a state and clears field_0x14 (name inferred). The calls of it keep fn_8035AD44 out of
+     * line in Update; the PS2 release (SLUS-21261) expands fn_8035AD44 there and calls its copy of
+     * this member, 0x607550, which only stores the state. It does not clear field_0x14 behind those
+     * calls either (0x6071CC, 0x6071DC), and here a member that only stores the state, with
+     * field_0x14 cleared behind each call, gives the same code. The copy stores one byte, so the
+     * states are an enumeration, whose values have no names yet. */
+    void SetState(int state) {
+        m_state = state;
+        field_0x14 = 0.0f;
+    }
+
     /* Steps the load and returns false when it has finished (name inferred). Without a
      * memory-card task it returns false at once. State 18 sets lbl_8057D6A0's byte at 0x7D and
      * the save cycle's byte (fn_802E478C(true)), and state 19 clears the latter; both end the
-     * load. Every state change also clears field_0x14. */
+     * load. */
     bool Update();
     /* Copies words of the loaded save data's first half (UnkObject_800BB74C) to lbl_8057D6A0 and
      * the options it holds to their setters, passes the name of the BGM that is playing back to the

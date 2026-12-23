@@ -33,16 +33,13 @@ void UnkObject_8035AE54::fn_8035ADB8(int id, int state1, int state2, int state3)
     switch (fn_802E58B4(
         Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(), id, 0, 0)) {
     case 1:
-        m_state = state1;
-        field_0x14 = 0.0f;
+        SetState(state1);
         break;
     case 2:
-        m_state = state2;
-        field_0x14 = 0.0f;
+        SetState(state2);
         break;
     case 3:
-        m_state = state3;
-        field_0x14 = 0.0f;
+        SetState(state3);
         break;
     }
 }
@@ -51,11 +48,9 @@ void UnkObject_8035AE54::fn_8035AD44() {
     m_cycle->fn_802E3E7C();
     if (m_cycle->fn_802E3E34()) {
         if (field_0x10 == fn_802E4774()) {
-            m_state = field_0x4;
-            field_0x14 = 0.0f;
+            SetState(field_0x4);
         } else {
-            m_state = field_0x8;
-            field_0x14 = 0.0f;
+            SetState(field_0x8);
         }
     }
 }
@@ -63,8 +58,7 @@ void UnkObject_8035AE54::fn_8035AD44() {
 void UnkObject_8035AE54::fn_8035ACEC(int id, int state) {
     if (fn_802E58B4(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     id, 0, 0) == 2) {
-        m_state = state;
-        field_0x14 = 0.0f;
+        SetState(state);
     }
 }
 
@@ -79,14 +73,12 @@ bool UnkObject_8035AE54::Update() {
             delete m_cycle;
         }
         m_cycle = 0;
-        m_state = 6;
-        field_0x14 = 0.0f;
+        SetState(6);
     }
 
     switch (m_state) {
     case 0:
-        m_state = 1;
-        field_0x14 = 0.0f;
+        SetState(1);
         if (m_cycle != 0) {
             delete m_cycle;
         }
@@ -98,8 +90,7 @@ bool UnkObject_8035AE54::Update() {
         if (m_cycle->fn_802E3E34()) {
             switch (fn_802E4774()) {
             case 0:
-                m_state = 3;
-                field_0x14 = 0.0f;
+                SetState(3);
                 break;
             case 1:
                 fn_8035ADB8(0x11, 19, 0, 19);
@@ -112,8 +103,7 @@ bool UnkObject_8035AE54::Update() {
                 break;
             case 4:
                 if (card->fn_80299950() > 0) {
-                    m_state = 3;
-                    field_0x14 = 0.0f;
+                    SetState(3);
                 } else {
                     fn_8035ADB8(0xD, 19, 0, 19);
                 }
@@ -125,8 +115,7 @@ bool UnkObject_8035AE54::Update() {
                 fn_8035ADB8(0x12, 19, 0, 19);
                 break;
             case 7:
-                m_state = 3;
-                field_0x14 = 0.0f;
+                SetState(3);
                 break;
             case 8:
                 fn_8035ADB8(0x14, 19, 0, 8);
@@ -148,8 +137,7 @@ bool UnkObject_8035AE54::Update() {
         fn_802E585C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
                     0x22, 0, 0);
         if (card->fn_80299B4C()) {
-            m_state = 4;
-            field_0x14 = 0.0f;
+            SetState(4);
         }
         break;
     case 4:
@@ -158,27 +146,22 @@ bool UnkObject_8035AE54::Update() {
         if (card->fn_80298EBC() == 0) {
             switch (card->fn_80298EB4()) {
             case 0:
-                m_state = 18;
-                field_0x14 = 0.0f;
+                SetState(18);
                 fn_8035A5CC();
                 break;
             case 3:
-                m_state = 6;
-                field_0x14 = 0.0f;
+                SetState(6);
                 break;
             case 2:
             case 5:
-                m_state = 7;
-                field_0x14 = 0.0f;
+                SetState(7);
                 break;
             case 8:
             case 9:
-                m_state = 5;
-                field_0x14 = 0.0f;
+                SetState(5);
                 break;
             default:
-                m_state = 0;
-                field_0x14 = 0.0f;
+                SetState(0);
                 break;
             }
         }
@@ -195,8 +178,7 @@ bool UnkObject_8035AE54::Update() {
     case 8:
         if (card->fn_8029996C()) {
             lbl_8057D6A0.field_0x82 = 0;
-            m_state = 9;
-            field_0x14 = 0.0f;
+            SetState(9);
         }
         break;
     case 9:
@@ -207,16 +189,13 @@ bool UnkObject_8035AE54::Update() {
             switch (card->fn_80298EB4()) {
             case 0:
             case 9:
-                m_state = 10;
-                field_0x14 = 0.0f;
+                SetState(10);
                 break;
             case 5:
-                m_state = 7;
-                field_0x14 = 0.0f;
+                SetState(7);
                 break;
             default:
-                m_state = 11;
-                field_0x14 = 0.0f;
+                SetState(11);
                 break;
             }
         }
@@ -232,8 +211,7 @@ bool UnkObject_8035AE54::Update() {
         break;
     case 13:
         if (card->fn_802999CC()) {
-            m_state = 14;
-            field_0x14 = 0.0f;
+            SetState(14);
             lbl_8057D6A0.field_0x82 = 0;
         }
         break;
@@ -244,17 +222,14 @@ bool UnkObject_8035AE54::Update() {
         if (card->fn_80298EBC() == 0) {
             switch (card->fn_80298EB4()) {
             case 0:
-                m_state = 15;
-                field_0x14 = 0.0f;
+                SetState(15);
                 break;
             case 5:
             case 6:
-                m_state = 17;
-                field_0x14 = 0.0f;
+                SetState(17);
                 break;
             default:
-                m_state = 16;
-                field_0x14 = 0.0f;
+                SetState(16);
                 break;
             }
         }
@@ -263,8 +238,7 @@ bool UnkObject_8035AE54::Update() {
         fn_8035ACEC(0x1E, 19);
         break;
     case 16:
-        m_state = 0;
-        field_0x14 = 0.0f;
+        SetState(0);
         break;
     case 17:
         fn_8035ADB8(0x12, 19, 0, 19);
