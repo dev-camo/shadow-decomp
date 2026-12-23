@@ -41,7 +41,7 @@ class Mission {
     /* Here, with which 0, whether the state at 0xC is 1, otherwise whether it is 2; a CountMission
      * returns its counter selected by which (0x18 for 0, otherwise 0x1C). */
     virtual int fn_8016B240(int which);
-    /* Return 1 here; a CountMission returns its words at 0x8 and 0xC. */
+    /* Return 1 here; a CountMission returns its word at 0x8 and its m_FailureCount. */
     virtual int fn_8016B238();
     virtual int fn_8016B230();
     /* Empty here. A CountMission updates the counter that which selects, adding value (AddCount) or
@@ -50,10 +50,11 @@ class Mission {
      *   0 (adding), and nothing else happens; otherwise the counter is updated and passed with this
      *   + 0x28 to fn_802ED4E0, and when it is at least its word at 0x8 fn_8016B2A4 is called on the
      *   Mission part;
-     * - any other which: nothing happens while its word at 0xC is 0; otherwise the counter at 0x1C
-     *   is updated, and when it is at least its word at 0xC fn_8016B270 is called on the Mission
-     *   part. SetMaxCount sets the word at 0x8 or 0xC. The North American Xbox release names the
-     *   three functions of CountMission in messages (0x22D730, 0x22D7D0 and 0x22D850). */
+     * - any other which: nothing happens while its m_FailureCount is 0; otherwise the counter at
+     *   0x1C is updated, and when it is at least m_FailureCount fn_8016B270 is called on the
+     *   Mission part. SetMaxCount sets the word at 0x8 or m_FailureCount. The North American Xbox
+     *   release names the three functions of CountMission in messages (0x22D730, 0x22D7D0 and
+     *   0x22D850). */
     virtual void AddCount(int value, int which);
     virtual void SetCount(int value, int which);
     virtual void SetMaxCount(int value, int which);

@@ -6,9 +6,9 @@
 
 namespace Mission {
 
-CountMission::CountMission(int id, int index, int arg2, int arg3, int arg4, int arg5)
-    : Mission(id, index), field_0x8(arg2), field_0xC(arg3), field_0x10(arg4), field_0x14(arg5),
-      field_0x28(id, index, arg2) {
+CountMission::CountMission(int id, int index, int arg2, int failureCount, int arg4, int arg5)
+    : Mission(id, index), field_0x8(arg2), m_FailureCount(failureCount), field_0x10(arg4),
+      field_0x14(arg5), field_0x28(id, index, arg2) {
     fn_8016AF48();
 }
 
@@ -26,7 +26,7 @@ int CountMission::fn_8016B238() {
 }
 
 int CountMission::fn_8016B230() {
-    return field_0xC;
+    return m_FailureCount;
 }
 
 void CountMission::AddCount(int value, int which) {
@@ -43,9 +43,9 @@ void CountMission::AddCount(int value, int which) {
                 fn_8016B2A4();
             }
         }
-    } else if (field_0xC != 0) {
+    } else if (m_FailureCount != 0) {
         field_0x1C += value;
-        if (field_0x1C >= field_0xC) {
+        if (field_0x1C >= m_FailureCount) {
             fn_8016B270();
         }
     }
@@ -62,9 +62,9 @@ void CountMission::SetCount(int value, int which) {
                 fn_8016B2A4();
             }
         }
-    } else if (field_0xC != 0) {
+    } else if (m_FailureCount != 0) {
         field_0x1C = value;
-        if (field_0x1C >= field_0xC) {
+        if (field_0x1C >= m_FailureCount) {
             fn_8016B270();
         }
     }
@@ -74,7 +74,7 @@ void CountMission::SetMaxCount(int value, int which) {
     if (which == 0) {
         field_0x8 = value;
     } else {
-        field_0xC = value;
+        m_FailureCount = value;
     }
 }
 
