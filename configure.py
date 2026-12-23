@@ -2270,12 +2270,11 @@ config.libs = [
                 # The read and destructor each have a retained unwind record.
                 extra_cflags=["-Cpp_exceptions on"],
             ),
-            # Matching workaround: -inline noauto, for the reason given at cflags_game_noauto.
             Object(
                 Matching,
                 "Game/Pad2KeyboardImplementor.cpp",
                 cflags=cflags_guarded,
-                extra_cflags=["-Cpp_exceptions on", "-inline noauto"],
+                extra_cflags=["-Cpp_exceptions on"],
             ),
             # File boundary inferred from the table operations and their unwind records.
             Object(Matching, "Game/UnkTable_8040E61C.cpp", cflags=cflags_library),

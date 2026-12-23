@@ -34,25 +34,19 @@ void Implementor::SetDefaults() {
 } // namespace Sonicteam
 
 Fn8040E310Object::Fn8040E310Object() {
-    mask = 0;
-    key = 0;
-    mode = 0;
+    Clear();
 }
 
 Fn8040E310Object::~Fn8040E310Object() {}
 
 void Fn8040E310Object::SetKey(unsigned short value) {
-    mask = 0;
-    key = 0;
-    mode = 0;
+    Clear();
     key = value;
     mode = 1;
 }
 
 void Fn8040E310Object::SetMask(unsigned int value) {
-    mask = 0;
-    key = 0;
-    mode = 0;
+    Clear();
     mask = value;
     mode = 2;
 }
