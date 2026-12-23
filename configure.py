@@ -3135,12 +3135,8 @@ config.libs = [
             Object(
                 Matching,
                 "Game/fn_8040EA90.cpp",
-                cflags=cflags_game_cpp,
-                extra_cflags=[
-                    "-Cpp_exceptions on",
-                    "-sdata 0",
-                    "-sdata2 0",
-                ],
+                cflags=cflags_library,
+                extra_cflags=["-sdata 0", "-sdata2 0"],
             ),
             # Interpolation helpers. Matching workaround: the target keeps its float constants in
             # .rodata (-sdata2 0); revisit when the original unit's flags are known.
