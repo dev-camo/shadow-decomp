@@ -72,28 +72,36 @@ static UnkScreenInfo_80584104 s_screens[5] = {
         Vector2(1.0f, 0.5f)),
 };
 
-int fn_80272EC0(int mode, int index) {
-    return s_screenTable[mode][index];
+namespace SonicteamUSA {
+namespace System {
+namespace Camera {
+
+int GetScreenType(int mode, int userId) {
+    return s_screenTable[mode][userId];
 }
 
-int fn_80272EAC(int screen) {
-    return s_screens[screen].field_0x0;
+int GetScreenUserID(int screenType) {
+    return s_screens[screenType].field_0x0;
 }
 
-UnkRect_80272E94<int> *fn_80272E94(int screen) {
-    return &s_screens[screen].rect1;
+UnkRect_80272E94<int> *GetScreenRectangle(int screenType) {
+    return &s_screens[screenType].rect1;
 }
 
-UnkRect_80272E94<int> *fn_80272E7C(int screen) {
-    return &s_screens[screen].rect2;
+UnkRect_80272E94<int> *Get2DDrawRectangle(int screenType) {
+    return &s_screens[screenType].rect2;
 }
+
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA
 
 /* Stores the rectangle in RenderWare's type. Matching workaround: an inferred inline function (name
  * and signature inferred). CameraScreen's constructor copies the table's whole rectangle before it
  * stores the four values (USA (GUPE8P) 0x80272D2C and 0x80272D3C; the PS2 release (SLUS-21261) does
  * so with a structure copy, 0x54CE64), as for a parameter passed by value. It also calls
- * fn_80272E94, which this compiler expands except in the arguments of an inline function whose
- * call is a statement of its own. Written in the constructor itself, or with the parameter by
+ * GetScreenRectangle, which this compiler expands except in the arguments of an inline function
+ * whose call is a statement of its own. Written in the constructor itself, or with the parameter by
  * reference, the statements do not match. Revisit if the original function is found. */
 static inline void ToRwRect(RwRect *out, UnkRect_80272E94<int> rect) {
     out->x = rect.pos.x;
@@ -120,7 +128,7 @@ CameraScreen::CameraScreen(int screen) : m_screen(screen), m_frameBuffer(0), m_z
         m_frameBuffer = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERA);
         m_zBuffer = RwRasterCreate(0, 0, 0, rwRASTERTYPEZBUFFER);
         RwRect rwRect;
-        ToRwRect(&rwRect, *fn_80272E94(m_screen));
+        ToRwRect(&rwRect, *GetScreenRectangle(m_screen));
         RwRasterSubRaster(m_frameBuffer, UnkSingleton_8000DCC0::Instance()->field_0x8, &rwRect);
         RwRasterSubRaster(m_zBuffer, UnkSingleton_8000DCC0::Instance()->field_0xC, &rwRect);
     } else {

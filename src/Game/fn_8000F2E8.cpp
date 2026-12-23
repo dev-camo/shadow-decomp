@@ -10,14 +10,18 @@
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
 
-extern "C" {
+using SonicteamUSA::System::Camera::GetScreenRectangle;
 
-Vector3 fn_8000F654(const Vector3 &position, int index) {
+namespace SonicteamUSA {
+namespace System {
+namespace Camera {
+
+Vector3 Transform3DTo2D(const Vector3 &position, int userId) {
     UnkManager_80009548 *manager = UnkManager_80009548::Instance();
     UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
-    const Matrix34 &matrix = manager->GetViewMatrix(index);
-    const Vector2 &viewAngles = manager->GetViewAngles(index);
-    int screen = fn_80271D8C(singleton, index);
+    const Matrix34 &matrix = manager->GetViewMatrix(userId);
+    const Vector2 &viewAngles = manager->GetViewAngles(userId);
+    int screen = fn_80271D8C(singleton, userId);
 
     Vector2 screenScale;
     fn_80272DB0(&screenScale, screen);
@@ -35,6 +39,12 @@ Vector3 fn_8000F654(const Vector3 &position, int index) {
     return projected;
 }
 
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA
+
+extern "C" {
+
 Vector3 fn_8000F57C(const UnkCameraModePoints_8000AA70 *view, const Vector3 *position, int arg2) {
     Matrix34 matrix = view->GetViewMatrix();
 
@@ -50,7 +60,7 @@ Vector3 fn_8000F57C(const UnkCameraModePoints_8000AA70 *view, const Vector3 *pos
 }
 
 UnkPoint_80272EDC<int> fn_8000F4A0(const Vector2 &position, int screen) {
-    UnkRect_80272E94<int> *rect = fn_80272E94(screen);
+    UnkRect_80272E94<int> *rect = GetScreenRectangle(screen);
     UnkPoint_80272EDC<int> point;
     point.x = rect->GetX() + (int)(0.5f * (1.0f + position.x) * rect->size.w);
     point.y = rect->GetY() + (int)(0.5f * (1.0f + position.y) * rect->size.h);

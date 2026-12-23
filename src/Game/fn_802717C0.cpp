@@ -17,6 +17,9 @@
 #include "Game/fn_8000AD08_near_equal.h"
 #include "rw/rwcore.h"
 
+using SonicteamUSA::System::Camera::GetScreenType;
+using SonicteamUSA::System::Camera::GetScreenUserID;
+
 /* Screen sizes and the camera's view window (placeholder names; the static constructor at USA
  * (GUPE8P) 0x80272BB4 sets them). */
 UnkSize_80272EDC<int> lbl_805F0150(640, 480);
@@ -24,8 +27,7 @@ Vector2 lbl_805F0158(0.5f * lbl_805EA980, 0.5f);
 UnkSize_80272EDC<int> g_screenSize_805F0160(lbl_805F0150);
 UnkSize_80272EDC<int> lbl_805F0168(lbl_805F0150);
 
-/* The player index of the current screen and the current screen index, which fn_80271D28
- * sets (placeholder names). */
+/* The user ID and the type of the current screen, which fn_80271D28 sets (placeholder names). */
 int lbl_805F0170;
 int lbl_805F0174;
 
@@ -78,7 +80,7 @@ void UnkSingleton_8000DCC0::fn_80271DB0() {
 }
 
 int fn_80271D8C(const UnkSingleton_8000DCC0 *singleton, int index) {
-    return fn_80272EC0(singleton->field_0x20, index);
+    return GetScreenType(singleton->field_0x20, index);
 }
 
 void fn_80271D84(UnkSingleton_8000DCC0 *singleton, s32 value) {
@@ -89,7 +91,7 @@ void fn_80271D28(UnkSingleton_8000DCC0 *singleton, s32 index) {
     if (index != -1 && index != lbl_805F0174) {
         singleton->m_screens.at(index)->Apply();
         lbl_805F0174 = index;
-        lbl_805F0170 = fn_80272EAC(index);
+        lbl_805F0170 = GetScreenUserID(index);
     }
 }
 
@@ -121,7 +123,7 @@ void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode) {
 
     const UnkCameraModePoints_8000AA70 &view = manager->GetView(mode);
     Vector2 scale;
-    fn_80272DB0(&scale, fn_80272EC0(singleton->field_0x20, mode));
+    fn_80272DB0(&scale, GetScreenType(singleton->field_0x20, mode));
     Vector2 angles = view.GetViewAngles();
     angles.x = angles.x * scale.x;
     angles.y = angles.y * scale.y;

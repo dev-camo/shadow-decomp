@@ -20,6 +20,8 @@
 using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
+using SonicteamUSA::System::Camera::GetScreenRectangle;
+using SonicteamUSA::System::Camera::Transform3DTo2D;
 
 /* The defaults of each arrow's distances. */
 static const float s_nearDistance = MetersToUnits(2.0f);
@@ -35,11 +37,11 @@ class VehicleArrowImpl {
     VehicleArrowImpl();
     ~VehicleArrowImpl();
 
-    /* For screen 0. Projects the position with camera unit 0 (fn_8000F654). Returns false when its
-     * z is below the near plane or above the far plane of UnkSingleton_8000DCC0's camera, below the
-     * near distance or above the far distance, or when its x or y is outside screen 0's first
-     * rectangle (fn_80272E94). Otherwise it gives the scene the projected point as its translation
-     * and the scale distance divided by z as both scales, and returns true. */
+    /* For screen 0. Projects the position with camera unit 0 (Transform3DTo2D). Returns false when
+     * its z is below the near plane or above the far plane of UnkSingleton_8000DCC0's camera, below
+     * the near distance or above the far distance, or when its x or y is outside screen 0's
+     * rectangle (GetScreenRectangle). Otherwise it gives the scene the projected point as its
+     * translation and the scale distance divided by z as both scales, and returns true. */
     bool PlaceScene(RCPtr<CScene> scene);
     /* As above for another screen, with the camera unit lbl_805F0170 and the screen's rectangle;
      * the translation is taken from the rectangle's corner. */
@@ -87,7 +89,7 @@ VehicleArrowImpl::~VehicleArrowImpl() {
 
 bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene) {
     UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
-    Vector3 projected(fn_8000F654(m_position, 0));
+    Vector3 projected(Transform3DTo2D(m_position, 0));
 
     if (projected.z < singleton->field_0x0->nearPlane) {
         return false;
@@ -102,7 +104,7 @@ bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene) {
         return false;
     }
 
-    UnkRect_80272E94<int> *rect = fn_80272E94(0);
+    UnkRect_80272E94<int> *rect = GetScreenRectangle(0);
 
     if (projected.x > rect->GetRight() || projected.x < rect->GetX() ||
         projected.y > rect->GetBottom() || projected.y < rect->GetY()) {
@@ -117,7 +119,7 @@ bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene) {
 
 bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
     UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
-    Vector3 projected(fn_8000F654(m_position, singleton->fn_800623A8()));
+    Vector3 projected(Transform3DTo2D(m_position, singleton->fn_800623A8()));
 
     if (projected.z < singleton->field_0x0->nearPlane) {
         return false;
@@ -132,7 +134,7 @@ bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
         return false;
     }
 
-    UnkRect_80272E94<int> *rect = fn_80272E94(screen);
+    UnkRect_80272E94<int> *rect = GetScreenRectangle(screen);
 
     if (projected.x > rect->GetRight() || projected.x < rect->GetX() ||
         projected.y > rect->GetBottom() || projected.y < rect->GetY()) {

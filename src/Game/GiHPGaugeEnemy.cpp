@@ -20,6 +20,9 @@ using Chao::CSD::CNode;
 using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
+using SonicteamUSA::System::Camera::Get2DDrawRectangle;
+using SonicteamUSA::System::Camera::GetScreenRectangle;
+using SonicteamUSA::System::Camera::Transform3DTo2D;
 
 /* The project that every gauge copies; fn_800BECF8 loads it and fn_800BECB0 deletes it. */
 static CProject *s_project;
@@ -30,13 +33,13 @@ class GiHPGaugeEnemyImpl {
     GiHPGaugeEnemyImpl();
     ~GiHPGaugeEnemyImpl();
 
-    /* Stores fn_8000F654's projection of the position in m_screenPosition. Returns false when its z
-     * is below the near plane or above the far plane of UnkSingleton_8000DCC0's camera, below the
-     * near distance or above the far distance, or when its x or y is outside the first rectangle of
-     * the screen's record (fn_80272E94). Otherwise it sets both scales to the scale distance
-     * divided by z, multiplies them by the first rectangle's width and height and divides them by
-     * the second rectangle's (fn_80272E7C), gives the scene the translation of the point from the
-     * first rectangle's corner and the two scales, and returns true. */
+    /* Stores Transform3DTo2D's projection of the position in m_screenPosition. Returns false when
+     * its z is below the near plane or above the far plane of UnkSingleton_8000DCC0's camera, below
+     * the near distance or above the far distance, or when its x or y is outside the screen's
+     * rectangle (GetScreenRectangle). Otherwise it sets both scales to the scale distance divided
+     * by z, multiplies them by that rectangle's width and height and divides them by the draw
+     * rectangle's (Get2DDrawRectangle), gives the scene the translation of the point from the
+     * screen rectangle's corner and the two scales, and returns true. */
     bool PlaceScene(RCPtr<CScene> scene, int screen);
     /* Does nothing unless the scene has the nodes "outline", "outlinel" and "outliner". Otherwise
      * the factor is a quarter of the width, or 1 when the width is negative: it becomes the x
@@ -98,7 +101,7 @@ class GiHPGaugeEnemyImpl {
     /* 0x18 */ float m_nearDistance; /* the gauge is not drawn below this depth */
     /* 0x1C */ float m_farDistance;
     /* 0x20 */ Vector3 m_position;
-    /* 0x2C */ Vector3 m_screenPosition; /* fn_8000F654's projection of m_position */
+    /* 0x2C */ Vector3 m_screenPosition; /* Transform3DTo2D's projection of m_position */
     /* 0x38 */ float m_scaleX;
     /* 0x3C */ float m_scaleY;
     /* 0x40 */ float m_width;
@@ -156,7 +159,7 @@ GiHPGaugeEnemyImpl::~GiHPGaugeEnemyImpl() {
 bool GiHPGaugeEnemyImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
     UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
 
-    m_screenPosition = fn_8000F654(m_position, singleton->fn_800623A8());
+    m_screenPosition = Transform3DTo2D(m_position, singleton->fn_800623A8());
 
     if (m_screenPosition.z < singleton->field_0x0->nearPlane) {
         return false;
@@ -171,7 +174,7 @@ bool GiHPGaugeEnemyImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
         return false;
     }
 
-    UnkRect_80272E94<int> *first = fn_80272E94(screen);
+    UnkRect_80272E94<int> *first = GetScreenRectangle(screen);
 
     if (m_screenPosition.x > first->GetRight() || m_screenPosition.x < first->GetX() ||
         m_screenPosition.y > first->GetBottom() || m_screenPosition.y < first->GetY()) {
@@ -180,7 +183,7 @@ bool GiHPGaugeEnemyImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
 
     m_scaleX = m_scaleY = m_scaleDistance / m_screenPosition.z;
 
-    UnkRect_80272E94<int> *second = fn_80272E7C(screen);
+    UnkRect_80272E94<int> *second = Get2DDrawRectangle(screen);
 
     m_scaleX = m_scaleX * first->size.w / second->size.w;
     m_scaleY = m_scaleY * first->size.h / second->size.h;
