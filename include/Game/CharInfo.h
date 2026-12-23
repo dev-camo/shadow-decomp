@@ -79,8 +79,11 @@ class CharInfo {
     }
     /* Returns the pointer at 0x60 (name inferred). The original has one copy, at 0x80087F84 in
      * USA (GUPE8P), with three callers: 0x80087E64 and 0x800AAEB8 through a shared pointer to a
-     * Player::PlayerBase and 0x801B682C through a shared pointer to a CharInfo. */
-    const float *GetField0x60() const {
+     * Player::PlayerBase and 0x801B682C through a shared pointer to a CharInfo. The first of them
+     * loads the float only after it has set up the next argument (0x80087E68-0x80087E70), which
+     * this compiler does for a pointer to float; through a pointer to const float the load comes
+     * first. */
+    float *GetField0x60() const {
         return field_0x60;
     }
     /* Stores value in the pointer at 0x60 (name inferred).
@@ -90,7 +93,7 @@ class CharInfo {
      * compiler does only for the arguments of an inline call that is a whole statement; a plain
      * member store expands them in place (fn_800AAE14 0xDC bytes against 0xE8). Revisit with
      * SetField0x5C. */
-    void SetField0x60(const float *value) {
+    void SetField0x60(float *value) {
         field_0x60 = value;
     }
     /* Returns the word at 0x50 (name inferred).
@@ -134,7 +137,7 @@ class CharInfo {
     /* 0x5C */ s32 field_0x5C; /* cleared by the constructor */
     /* The constructor stores the address of the float at 0x20 of lbl_8057D6A0 here; the
      * FootingMovable gadget adds the float it points to onto its sync time at every update. */
-    /* 0x60 */ const float *field_0x60;
+    /* 0x60 */ float *field_0x60;
 };
 CHECK_SIZEOF(CharInfo, 0x64);
 

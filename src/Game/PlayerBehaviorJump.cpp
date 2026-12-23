@@ -1,9 +1,6 @@
 /* Player::Behavior::Jump (class name from RTTI): Jump behaviour. File name inferred from the
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first).
- *
- * NonMatching: 13 of 14 functions match. In fn_802EB4B8 (USA (GUPE8P) 0x800877C0), the
- * original moves the result of GetField0x60 to r4 before loading the time step. */
+ * first). */
 #include "Game/PlayerBehaviorJump.h"
 #include "Game/CharCommand.h"
 #include "Game/EffectElement.h"
