@@ -35,6 +35,20 @@ class MotionImpl : public NpcMotion {
         m_postUpdateFn = 0;
     }
 
+    /* Releases the five models and the motion work (name inferred). The North American Xbox release
+     * has this function at 0xB19B0, where only the destructor calls it. The destructor expands it
+     * here (USA (GUPE8P) 0x801FDE7C to 0x801FDEC8): this DOL has no copy. */
+    void Release() {
+        for (int i = 0; i < 5; i++) {
+            NpcMotion::fn_801FCFD4(m_models[i]);
+            m_models[i] = 0;
+        }
+        if (field_0x3E8 != 0) {
+            fn_8041B884(field_0x3E8);
+        }
+        field_0x3E8 = 0;
+    }
+
     virtual ~MotionImpl();
     virtual void Update(float dt);
     virtual void fn_8006CB7C(int state, float blendTime);
@@ -98,20 +112,8 @@ static inline const UnkMotionState_804EC138 *FindMotionState(int state) {
     return &s_motionStates[0];
 }
 
-/* NonMatching in all three regions: four words differ at +0x20, +0x28, +0x2C and +0x30.
- * The original initializes the counter in r29, stores the vtable, then copies the counter's
- * zero to the byte offset (r31) and the null pointer (r30). This build initializes r31 and
- * r29 separately before the store and copies r31 to r30. The loop body matches. */
 MotionImpl::~MotionImpl() {
-    for (int i = 0; i < 5; i++) {
-        Unk80015A7C *&model = m_models[i];
-        NpcMotion::fn_801FCFD4(model);
-        model = 0;
-    }
-    if (field_0x3E8 != 0) {
-        fn_8041B884(field_0x3E8);
-    }
-    field_0x3E8 = 0;
+    Release();
 }
 
 void MotionImpl::Update(float dt) {
