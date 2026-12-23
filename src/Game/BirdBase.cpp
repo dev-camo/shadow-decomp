@@ -165,7 +165,7 @@ void BirdBase::Update(float dt) {
             }
             field_0x9C.Reset(0);
             field_0x9C.Reset(5);
-            field_0xF8++;
+            NextStep();
             break;
         case 1:
             fn_801B6944();
@@ -277,7 +277,7 @@ void BirdBase::fn_802CB3F4(float dt) {
         if (field_0x104.AttachNearest(m_position)) {
             m_model->fn_802C9044(1);
             field_0x9C.Set(5);
-            field_0xF8++;
+            NextStep();
         }
         break;
     case 1: {
@@ -285,7 +285,7 @@ void BirdBase::fn_802CB3F4(float dt) {
         Vector3 point;
         field_0x104.GetPose(&point, 0, 0);
         if (Distance(m_position, point) < m_params->field_0x34 && field_0x100 != 0) {
-            field_0xF8++;
+            NextStep();
         }
         break;
     }
@@ -340,7 +340,7 @@ void BirdBase::fn_802CB190(float dt) {
         field_0x9C.Reset(0xA);
         field_0x9C.Set(8);
         field_0x9C.Reset(5);
-        field_0xF8++;
+        NextStep();
         break;
     case 1:
         break;
