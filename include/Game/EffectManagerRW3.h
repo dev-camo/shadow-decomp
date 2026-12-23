@@ -79,6 +79,13 @@ class EffectManagerRW3 : public System::EffectManager {
     void fn_80437044();
     void fn_80437088(const UnkEffectRW3Param3 *parameters);
 
+    /* Inferred name. The RC1 prototype (disc ID GUPP8P) has this function at 0x8042B130 and calls
+     * it in UnkEffectManagerRW3Data40::fn_8042D7E8, in EffectShimmerRW3::Render and in the
+     * constructors of the objects at 0x3C, 0x44, 0x48 and 0x4C. */
+    RwRaster *GetRaster() const {
+        return field_0x34;
+    }
+
     void fn_80432148(RwTexDictionary *dictionary, UnkEffectManagerRW3Data50Item *items, int count);
     UnkEffectRW3Param4 fn_80432174();
     void fn_804321F4(const UnkEffectRW3Param4 &parameters);

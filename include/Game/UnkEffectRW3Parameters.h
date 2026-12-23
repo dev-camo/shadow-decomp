@@ -60,8 +60,10 @@ CHECK_SIZEOF(UnkEffectRW3Param2, 0xB);
 
 /* The original copy operations preserve two equal groups of six words. */
 struct UnkEffectRW3Param3Part {
-    /* Non-trivial construction preserves Param3's typed memberwise copy operation. */
-    UnkEffectRW3Param3Part() {}
+    UnkEffectRW3Param3Part(int field0, float field4, float field8, float fieldC, float field10,
+                           float field14)
+        : field_0x0(field0), field_0x4(field4), field_0x8(field8), field_0xC(fieldC),
+          field_0x10(field10), field_0x14(field14) {}
 
     /* 0x00 */ int field_0x0;
     /* 0x04 */ float field_0x4;
@@ -77,7 +79,10 @@ struct UnkEffectRW3Param3 {
                        float fieldC = 0.0f, float field10 = 0.0f, float field14 = 0.0f,
                        float field18 = 0.0f, float field1C = 1.0f, int field20 = 0,
                        float field24 = 0.0f, float field28 = 0.0f, float field2C = 0.0f,
-                       float field30 = 0.0f, float field34 = 1.0f);
+                       float field30 = 0.0f, float field34 = 1.0f)
+        : field_0x0(field0), field_0x1(field1),
+          field_0x8(field8, fieldC, field10, field14, field18, field1C),
+          field_0x20(field20, field24, field28, field2C, field30, field34) {}
 
     /* 0x00 */ unsigned char field_0x0;
     /* 0x01 */ unsigned char field_0x1;
