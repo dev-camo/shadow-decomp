@@ -387,18 +387,18 @@ cflags_game_gcax = [
 ]
 
 # Chao::CSD UI library (game C++ without RTTI): small data off (globals in .bss, constants in
-# .rodata), read-only strings (literals in .rodata), size-optimized with stmw/lmw, deferred inlining
-# (functions in reverse definition order) one level deep (recursive inline functions are expanded
-# once). The library passes __FILE__ and __LINE__ to its operator new. The original source files are
-# longer than the ones here, so most functions that allocate differ in these line numbers and in
-# nothing else. The notes of the files give the original's numbers.
+# .rodata), read-only strings (literals in .rodata), size-optimized with stmw/lmw and inlined like
+# the game's own C++ (see cflags_game_cpp). The library passes __FILE__ and __LINE__ to its operator
+# new. The original source files are longer than the ones here, so most functions that allocate
+# differ in these line numbers and in nothing else. The notes of the files give the original's
+# numbers.
 cflags_csd = [
     *cflags_base,
     *msl_includes,
     "-O4,s",
     "-use_lmw_stmw on",
     "-str reuse,readonly",
-    "-inline noauto,deferred,level=1",
+    "-inline auto,level=1,deferred",
     "-sdata 0",
     "-sdata2 0",
 ]
@@ -649,14 +649,7 @@ config.libs = [
             Object(NonMatching, "Game/fn_800221A8.cpp", cflags=cflags_game_noauto),
             # 45 of 46 functions match in all regions. LoadFile differs only in the line of its
             # allocation (137 in the original).
-            #
-            # Matching workaround: tree cleanup at USA (GUPE8P) 0x803625B0 expands one level of
-            # recursion (240 bytes, 104 with noauto). Revisit with original MSL settings.
-            Object(
-                NonMatching,
-                "Game/CSD/csdTexList.cpp",
-                cflags=[*cflags_csd, "-inline auto,level=1,deferred"],
-            ),
+            Object(NonMatching, "Game/CSD/csdTexList.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdFileSystemRW.cpp", cflags=cflags_csd),
             # Keep the original unset blend factors only in matching builds.
             Object(
@@ -666,15 +659,7 @@ config.libs = [
             ),
             # 13 of 16 functions match in all regions. Load, the TexArray constructor (both 70 in
             # the original) and Assign (410) differ only in the line of their allocation.
-            #
-            # Matching workaround: -inline auto,deferred,level=1 expands both TexArray methods in
-            # CTexListRW::Load and ~CTexListRW while retaining their out-of-line copies. With noauto
-            # the calls remain. Revisit with original inline declarations.
-            Object(
-                NonMatching,
-                "Game/CSD/csdTexListRW.cpp",
-                cflags=[*cflags_csd, "-inline auto,deferred,level=1"],
-            ),
+            Object(NonMatching, "Game/CSD/csdTexListRW.cpp", cflags=cflags_csd),
             # All 13 functions are in order. InitLibraryRW differs in 25 offsets into
             # .bss. The first registration record starts at +0x8 in the original pool
             # and at +0 here. The first eight bytes have no identified owner.
@@ -689,20 +674,11 @@ config.libs = [
             # any depth within a file, but still calls TransformPoint, SwapBytes and the setters of
             # RenderState from the neighbouring groups. The Xbox version has the same groups of
             # functions in another link order.
-            #
-            # Matching workaround: automatic inlining for this file. The original expands
-            # SetEntryColors in UpdateEntry (126 words, 80 with noauto) and PackPatternBlend in
-            # EvaluateTrack (187 words, 170 with noauto). Revisit if the original flags are found.
-            Object(
-                Matching,
-                "Game/CSD/fn_8035C5CC.cpp",
-                cflags=[*cflags_csd, "-inline auto,level=1,deferred"],
-            ),
+            Object(Matching, "Game/CSD/fn_8035C5CC.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/fn_8035E528.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/fn_8035E564.cpp", cflags=cflags_csd),
             # 17 of 18 functions match in all regions. Assign differs only in the line of its
-            # allocation (410 in the original). Automatic inlining would expand Begin in Enter,
-            # which the original calls.
+            # allocation (410 in the original).
             Object(NonMatching, "Game/CSD/fn_8035EB70.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/fn_8035F394.cpp", cflags=cflags_csd),
             # Six of seven functions match in all regions. ExtractFileParts differs only in the
@@ -783,15 +759,7 @@ config.libs = [
             ),
             # 16 of 18 functions match in all regions. BuildTextEntry and InitPalette differ only
             # in the line of their allocation (442 and 234 in the original).
-            #
-            # Matching workaround: automatic inlining for this file. The original expands the
-            # recursion of MarkEntryDirty (0x98 bytes, 0x60 with noauto) and MarkMatrixUsers (0x1F0
-            # bytes, 0xD0 with noauto) once. Revisit if the original flags are found.
-            Object(
-                NonMatching,
-                "Game/CSD/csdMotionPalette.cpp",
-                cflags=[*cflags_csd, "-inline auto,level=1,deferred"],
-            ),
+            Object(NonMatching, "Game/CSD/csdMotionPalette.cpp", cflags=cflags_csd),
             # The accessors of an element's packed word. They follow csdMotionPalette's functions in
             # the Xbox version, too. As one file they could not: Visual C++ emits functions in
             # source order, and this compiler's deferred inlining emits them in reverse.
@@ -805,30 +773,11 @@ config.libs = [
             # fn_803649F8 (USA (GUPE8P) 0x803649F8) that takes the scene's data, 26 of the 31
             # appear. The other five stand between 0x8036542C and 0x803659CC and belong to a
             # function that ends the scene's connections to its observers.
-            #
-            # Matching workaround: automatic inlining for this file. The original expands
-            # SetMotionStart and SetMotionEnd in SetMotion (0xD0 bytes, 0xD8 with noauto), and
-            # GetMotionStart and GetMotionEnd in their versions for an index (0x28 and 0x2C bytes,
-            # 0x40 and 0x44 with noauto), although all four also exist as functions. Revisit if the
-            # original flags are found.
-            Object(
-                NonMatching,
-                "Game/CSD/csdmScene.cpp",
-                cflags=[*cflags_csd, "-inline auto,level=1,deferred"],
-            ),
+            Object(NonMatching, "Game/CSD/csdmScene.cpp", cflags=cflags_csd),
             # 96 of 97 functions match in all regions. The constructor differs only in the line of
             # its allocation (51 in the original). The destructor of the channel map's pair (USA
             # (GUPE8P) 0x8036A86C) stands elsewhere in the object.
-            #
-            # Matching workaround: automatic inlining for this file. The original expands the
-            # version of SetPattern that takes a blend in the one that takes only a pattern (0x40
-            # bytes, 0x2C with noauto), although it also exists as a function. Revisit if the
-            # original flags are found.
-            Object(
-                NonMatching,
-                "Game/CSD/csdmNode.cpp",
-                cflags=[*cflags_csd, "-inline auto,level=1,deferred"],
-            ),
+            Object(NonMatching, "Game/CSD/csdmNode.cpp", cflags=cflags_csd),
             # 132 of 144 functions match in all regions. Eleven more differ only in the lines of
             # their allocations (83, 134, 161, 662, 718, 1318, 1401 and 1427, 197 in csdmProject.h
             # and, in three functions, 410 in the original).
@@ -837,16 +786,7 @@ config.libs = [
             # because here only csdmSceneList.cpp uses it, and 13 functions stand elsewhere in the
             # object. Both point to functions that the linker removed from the game while it kept
             # the weak functions that they used first.
-            #
-            # Matching workaround: automatic inlining for this file. With noauto the erase functions
-            # of the two multimaps (USA (GUPE8P) 0x8036ECF0 and 0x8036EE74) advance the iterator's
-            # node directly, where the original calls the iterator's operator++. Revisit if the
-            # original flags are found.
-            Object(
-                NonMatching,
-                "Game/CSD/csdmProject.cpp",
-                cflags=[*cflags_csd, "-inline auto,level=1,deferred"],
-            ),
+            Object(NonMatching, "Game/CSD/csdmProject.cpp", cflags=cflags_csd),
             # All 17 functions match in all regions, but the original has the scene map's end() and
             # the tree's (USA (GUPE8P) 0x8036F410) before fn_8036F470, the only function left in the
             # game that calls the map's. GC/2.7 puts an inline function behind its first user. So a
@@ -2549,18 +2489,10 @@ config.libs = [
             # 15 of 20 functions match in all regions. The other five differ only in the line of
             # their allocation (667, 723, 773, 965 and 1046 in the original). Keep the overlapping
             # strcpy only in matching builds.
-            #
-            # Matching workaround: automatic inlining for this file. The original expands the
-            # recursion of FindScene and FindFolderByName once. Revisit if the original flags are
-            # found.
             Object(
                 NonMatching,
                 "Game/CSD/csdAccess.cpp",
-                cflags=[
-                    *cflags_csd,
-                    "-inline auto,level=1,deferred",
-                    *([] if config.non_matching else ["-DSHADOW_MATCHING"]),
-                ],
+                cflags=cflags_csd if config.non_matching else [*cflags_csd, "-DSHADOW_MATCHING"],
             ),
             Object(Matching, "Game/CSD/fn_80360528.cpp", cflags=cflags_csd),
             # Current file system and its directory (original file name unknown).

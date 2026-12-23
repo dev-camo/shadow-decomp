@@ -39,6 +39,13 @@ class RenderState {
   private:
     void Begin();
     void End();
+    /* Matching workaround: an inferred inline member (name inferred), of which no copy is known.
+     * Enter calls Begin (USA (GUPE8P) 0x8035EF18), which is small enough to be expanded there; the
+     * compiler leaves such a call only where the called function contains a call that could be
+     * expanded as well. Revisit when a release with a copy turns up. */
+    void MarkChanged() {
+        m_changed = 1;
+    }
 
     /* 0x00 */ int m_enterCount;
     /* 0x04 */ int m_applied;
