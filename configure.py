@@ -1506,18 +1506,7 @@ config.libs = [
             Object(Matching, "Game/AttackObject.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyWalkerAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Enemy.cpp", cflags=cflags_game_cpp),
-            # EnemyBaseAI and its twelve states, USA (GUPE8P) .text 0x8019B500-0x8019FD5C.
-            # The 139 function bodies, 98 data definitions and 748 relocations match by symbol
-            # in USA, Japan (GUPJ8P) and PAL (GUPP8P). The compiler emits another 97 functions
-            # (93 weak) and 60 data definitions that contribute no bytes to the link. The last
-            # four bytes of .data and .sdata2 are alignment after the None vtable and the 0.1f
-            # constant. MWCC marks .sdata2 writable. The split marks it read-only.
-            #
-            # GoHome::Instance (80 bytes, USA 0x8019BC58) follows GoHome::Enter in the original.
-            # Here it follows its only direct caller, Caution::Update. Linking this object moves
-            # eight functions and the accessor, changing 455 code words and eight vtable entries
-            # per region. Normal builds still link the original object.
-            Object(NonMatching, "Game/EnemyBaseAI.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/EnemyBaseAI.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/EnemyCharInfo.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerCommand.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerControl.cpp", cflags=cflags_game_cpp),

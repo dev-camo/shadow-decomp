@@ -1,5 +1,6 @@
-/* EnemyBaseAI, the base of the enemy AI classes, and its twelve states (class names from RTTI),
- * with the objects it keeps at 0x28, 0x38 and 0x60 (placeholder types); original filename unknown.
+/* EnemyBaseAI, the base of the enemy AI classes, and its states (class names from RTTI, but for one
+ * placeholder), with the objects it keeps at 0x28, 0x38 and 0x60 (placeholder types); original
+ * filename unknown.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/EnemyBaseAI.h"
@@ -805,6 +806,14 @@ void EnemyAIState_EnemyBaseAI_Wait::Update() {
 }
 
 void EnemyAIState_EnemyBaseAI_Wait::Exit() {}
+
+/* Matching workaround: stands in for a function that the linker removed; the class has the evidence
+ * (EnemyBaseAI.h). Known is its place and that it called GoHome's accessor. That it was the state's
+ * Update is inferred: the calls of accessors in the functions of the other states are all in an
+ * Update. What else it did is not known. */
+void UnkEnemyAIState_8019BC58::Update() {
+    m_ai->field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_GoHome::Instance());
+}
 
 void EnemyAIState_EnemyBaseAI_GoHome::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);

@@ -369,6 +369,37 @@ class EnemyAIState_EnemyBaseAI_Caution : public TEnemyAIState {
 };
 CHECK_SIZEOF(EnemyAIState_EnemyBaseAI_Caution, 0x8);
 
+/* Matching workaround: placeholder for a state that no enemy uses and no build names. The DOL has
+ * two traces of it (USA (GUPE8P) addresses):
+ * - The compiler puts the copy of an inline function behind the first function that calls it, and
+ *   it generates a file's last function first. The copy of GoHome's accessor (0x8019BC58) stands
+ *   between GoHome's Enter (0x8019BBD4) and Wait's Exit (0x8019BCA8), which do not call it, so the
+ *   linker removed a function between the two that did. The PS2 release (SLUS-21261) has the copy
+ *   at the same place (0x3BA970).
+ * - EggPawnAI.cpp, GunRobotAI.cpp and BkWingLarge.cpp hold in .bss, behind the destructor record of
+ *   Caution's accessor, one record more than the states with known names give
+ *   (UnkEnemyBaseAIRecords.h).
+ * That one state left both is inferred. So are its members, which are those of the other states,
+ * and its place in this list, which follows that of the removed function. Only that function is
+ * defined (EnemyBaseAI.cpp). Revisit if a build that uses the state is found. */
+class UnkEnemyAIState_8019BC58 : public TEnemyAIState {
+  public:
+    UnkEnemyAIState_8019BC58();
+    virtual ~UnkEnemyAIState_8019BC58() {}
+    virtual void SetOwner(EnemyBaseAI *ai);
+    virtual void Enter();
+    virtual void Update();
+    virtual void Exit();
+
+    static UnkEnemyAIState_8019BC58 *Instance() {
+        static UnkEnemyAIState_8019BC58 instance;
+        return &instance;
+    }
+
+    /* 0x4 */ EnemyBaseAI *m_ai;
+};
+CHECK_SIZEOF(UnkEnemyAIState_8019BC58, 0x8);
+
 class EnemyAIState_EnemyBaseAI_GoHome : public TEnemyAIState {
   public:
     EnemyAIState_EnemyBaseAI_GoHome();
