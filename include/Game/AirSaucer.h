@@ -131,6 +131,11 @@ class AirSaucer : public TVehicleBase {
     /* Replaces m_model with a new model of the description in AirSaucer.cpp and passes the matrix
      * of its frame 0 to the vehicle's effect task when there is one (fn_8034F250). */
     void fn_801AFF80();
+    /* Destroys the model. Matching workaround: an inferred inline member (name inferred from
+     * Walker's ReleaseModel). The destructor has the same statements, and fn_801AFF80 tests m_model
+     * twice in a row (USA (GUPE8P) 0x801AFF9C and 0x801AFFA0) and stays a call in fn_801B634C
+     * (0x801B25F8). Revisit when a release with a copy turns up. */
+    void ReleaseModel();
     /* Slows field_0x18 down to 0.7 of itself while there is no rider and the object at 0x9C
      * reports fn_80333518. Always returns false; dt is not used. */
     bool fn_801B0014(float dt);

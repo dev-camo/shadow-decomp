@@ -59,7 +59,7 @@ Walker::Walker(int type) : TVehicleBase(type), m_cannon(0), m_model(0) {
     field_0xA8 = new UnkObject_8033377C(this);
 }
 
-Walker::~Walker() {
+inline void Walker::ReleaseModel() {
     if (m_model != 0) {
         delete m_model;
         m_model = 0;
@@ -68,6 +68,10 @@ Walker::~Walker() {
         delete m_cannon;
         m_cannon = 0;
     }
+}
+
+Walker::~Walker() {
+    ReleaseModel();
     if (field_0xA8 != 0) {
         delete field_0xA8;
     }
@@ -672,16 +676,7 @@ void Walker::fn_801ACC84(float dt) {
 
 void Walker::fn_801ACB94() {
     if (m_model != 0) {
-        /* The original tests m_model a second time here (USA (GUPE8P) 0x801ACBB0 and 0x801ACBB4:
-         * two beq on the same compare), so the inner test is kept. */
-        if (m_model != 0) {
-            delete m_model;
-            m_model = 0;
-        }
-        if (m_cannon != 0) {
-            delete m_cannon;
-            m_cannon = 0;
-        }
+        ReleaseModel();
     }
 
     m_model = new WalkerModel(this);

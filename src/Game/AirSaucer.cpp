@@ -104,11 +104,15 @@ AirSaucer::AirSaucer(int type) : TVehicleBase(type), m_model(0), field_0x118(0.0
     m_state = 0;
 }
 
-AirSaucer::~AirSaucer() {
+inline void AirSaucer::ReleaseModel() {
     if (m_model != 0) {
         delete m_model;
         m_model = 0;
     }
+}
+
+AirSaucer::~AirSaucer() {
+    ReleaseModel();
     if (field_0x9C != 0) {
         delete field_0x9C;
     }
@@ -728,12 +732,7 @@ bool AirSaucer::fn_801B0014(float dt) {
 
 void AirSaucer::fn_801AFF80() {
     if (m_model != 0) {
-        /* The original tests m_model a second time here (USA (GUPE8P) 0x801AFF9C and 0x801AFFA0:
-         * two beq on the same compare), so the inner test is kept, as in Walker's fn_801ACB94. */
-        if (m_model != 0) {
-            delete m_model;
-            m_model = 0;
-        }
+        ReleaseModel();
     }
     m_model = new UnkWeaponModel_800631FC(RESOURCE_VEHICLE, &lbl_804CD0C8);
     if (field_0x74 != 0) {
