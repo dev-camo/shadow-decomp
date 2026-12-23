@@ -1244,7 +1244,7 @@ config.libs = [
             # bytes before the 4-byte constant at 0x805F5E08 (one file would place it at
             # 0x805F5E04), 60.0f at 0x805F5E48 by a zero word, and the pool from 0x805F5E50 repeats
             # 0.0f and 100.0f from the pool before it.
-            Object(Matching, "Game/fn_801D844C.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/fn_801D844C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801D88EC.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_801D9964.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GameSystem.cpp", cflags=cflags_game_cpp),

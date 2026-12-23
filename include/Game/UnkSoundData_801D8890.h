@@ -72,9 +72,13 @@ class UnkSoundData_801D8890 {
     ~UnkSoundData_801D8890();
     /* Clears field_0x10 of every loaded record. */
     void fn_801D844C();
-    /* Returns the group of a sound id: bits 12 to 15 of id select it (0xE: group 0, 1 to 6: that
-     * group, 7 to 9: group 7), or null for the other values. */
+    /* Returns the group of a sound id, or null when GetGroupIndex finds none. */
     UnkSoundGroup_801D88D4 *fn_801D8498(u16 id);
+    /* Returns the index of the group that bits 12 to 15 of a sound id select (0xE: group 0, 1 to
+     * 6: that group, 7 to 9: group 7), or -1 for the other values (name inferred). The PS2 release
+     * (SLUS-21261) has this function at 0x306200 and calls it where it expands fn_801D8498 in
+     * fn_801D852C. This DOL has no copy left: the only caller, fn_801D8498, expands it. */
+    int GetGroupIndex(u16 id);
     /* Returns the record of sound id from its group, or null when there is none, when its
      * field_0x9 is negative or when its limit (field_0x14) is reached; each record given out
      * while a limit is set adds one to its field_0x10. */
