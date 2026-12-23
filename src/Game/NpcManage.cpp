@@ -5,7 +5,7 @@
 #include "Game/Npc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include <algorithm>
 #include <vector>
 
@@ -59,7 +59,7 @@ void fn_80074C10(UnkManager_8006F754 *manager) {
 }
 
 void fn_80074B58(UnkManager_8006F754 *manager) {
-    UnkMissionType selected = UnkManager_8006D6A8::Instance()->m_selected;
+    UnkMissionType selected = MissionManager::Instance()->m_selected;
     for (UnkManager_8006F754::UnitList::iterator it = manager->field_0x0.begin();
          it != manager->field_0x0.end(); ++it) {
         boost::shared_ptr<Player::Npc::NpcManageUnit> unit(*it);
@@ -109,7 +109,7 @@ boost::weak_ptr<CharInfo> fn_8007488C(UnkManager_8006F754 *manager, int id) {
 }
 
 int fn_800747E0(UnkManager_8006F754 *manager) {
-    UnkMissionType selected = UnkManager_8006D6A8::Instance()->m_selected;
+    UnkMissionType selected = MissionManager::Instance()->m_selected;
     for (UnkManager_8006F754::UnitList::iterator it = manager->field_0x0.begin();
          it != manager->field_0x0.end(); ++it) {
         boost::shared_ptr<Player::Npc::Npc> npc((*it)->field_0x0);

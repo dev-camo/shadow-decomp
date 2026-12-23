@@ -6,7 +6,7 @@
 #include "Game/Singleton.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
@@ -426,13 +426,13 @@ int TPauseManager::fn_801E3404() {
 
             int selection = m_status.selections.field_0x0[0];
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(UnkManager_8006D6A8::Instance(), selection).lock();
+                fn_800740E4(MissionManager::Instance(), selection).lock();
             if (selection == 1 && record->field_0x1C[selection][1] == -1) {
                 fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE005, 0, 0);
             } else if (selection != 1 && mission.get() != 0 && !mission->GetField0x14()) {
                 fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE005, 0, 0);
             } else {
-                UnkManager_8006D6A8::Instance()->fn_8016DE3C(
+                MissionManager::Instance()->fn_8016DE3C(
                     static_cast<UnkMissionType>(m_status.selections.field_0x0[0]));
                 fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE003, 0, 0);
                 return fn_801E333C();
@@ -551,11 +551,11 @@ void TPauseManager::fn_801E2F88() {
     }
 
     m_status.selections.field_0x0[1] = 0;
-    m_status.selections.field_0x0[0] = UnkManager_8006D6A8::Instance()->m_selected;
+    m_status.selections.field_0x0[0] = MissionManager::Instance()->m_selected;
     fn_801FABE4(UnkManager_80109D64::Instance());
 
     /* Moves the selection off a mission icon without an entry. The record is used without a null
-     * test, and the selection from UnkManager_8006D6A8 must be 0 to 2: it indexes the record's
+     * test, and the selection from MissionManager must be 0 to 2: it indexes the record's
      * field_0x1C unchecked at 0x801E3014 (USA). */
     const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
     int selection = m_status.selections.field_0x0[0];

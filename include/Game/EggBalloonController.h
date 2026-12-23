@@ -36,7 +36,7 @@ class Controller : public Task {
      *   the model and updates the object. When the path control reported the end of its path and
      *   its NextRoute returns false, the state becomes routes-ended; when the object's IsFinished
      *   returns true, it becomes finished;
-     * - finished: updates the object if the pointer is not null, calls fn_8016B224(1, 0) on the
+     * - finished: updates the object if the pointer is not null, calls AddCount(1, 0) on the
      *   mission that fn_800740E4 returns for 2 if it exists and goes on to done;
      * - routes-ended: the same with the mission's fn_8016B270;
      * - done: updates the object if the pointer is not null. */

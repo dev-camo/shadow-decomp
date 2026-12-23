@@ -9,7 +9,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerController.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_800B8000.h"
 #include "boost/weak_ptr.hpp"
@@ -117,7 +117,7 @@ void NpcRestartFollow::Update(float) {
             fn_8006D360();
             return;
         }
-        UnkMissionType selected = UnkManager_8006D6A8::Instance()->m_selected;
+        UnkMissionType selected = MissionManager::Instance()->m_selected;
         if (selected != m_npc->fn_80073A08()) {
             fn_8006D360();
             return;

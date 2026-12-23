@@ -16,7 +16,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Target.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -222,7 +222,7 @@ void SetHintCollision::OnCollision(ColliDetectArgs &args) {
             fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId, m_params.brunch, 0, 0);
         } else {
             /* The cases are in the order of the original's code. */
-            switch (UnkManager_8006D6A8::Instance()->m_selected) {
+            switch (MissionManager::Instance()->m_selected) {
             case MISSION_NORMAL:
                 fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId, 1, 0, 0);
                 break;

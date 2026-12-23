@@ -11,7 +11,7 @@
 #include "Game/UnkEffectRW3Parameters.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
@@ -77,7 +77,7 @@ void ContinueAction::fn_8017458C() {
             } else {
                 fn_80178B80(UnkManager_80079808::Instance());
 #if defined(VERSION_GUPE8P)
-                UnkManager_8006D6A8::Instance()->fn_8016DF7C();
+                MissionManager::Instance()->fn_8016DF7C();
 #endif
                 fn_80074B58(UnkManager_8006F754::Instance());
                 fn_80176E84(true);
@@ -102,7 +102,7 @@ void ContinueAction::fn_8017458C() {
                                          Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
                 ->fn_801A24EC();
 #if !defined(VERSION_GUPE8P)
-            UnkManager_8006D6A8::Instance()->fn_8016DF7C();
+            MissionManager::Instance()->fn_8016DF7C();
 #endif
             UnkRenderManagerSingleton_800289B0::Instance()->ClearSlots();
             const UnkRecord_80176C3C *record =

@@ -2,7 +2,7 @@
  * electric circuit area that shows ACCESS.BIN with an object (fn_802B4254) above it. When a
  * character hits it while the state of its com id is not 1, it sets that state to 1, switches
  * the model's parts and fades the colour of the model's "mat" atomic state from 0 to FF over half
- * a second; it then calls fn_8016B224(1, 0) on the mission that fn_800740E4 returns when it locks
+ * a second; it then calls AddCount(1, 0) on the mission that fn_800740E4 returns when it locks
  * to a non-null pointer, releases the object and keeps passing sound 0x7249 to fn_801D53C4. The
  * owner's ElecAccessPanelData keeps the state between creations (behaviour inferred). File name
  * inferred from the class. Method names marked "(name inferred)" are not original. Definitions are
@@ -24,7 +24,7 @@
 #include "Game/fn_80038E84.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -126,17 +126,17 @@ void ElecAccessPanel::UpdateBody(float dt) {
              * first compiles to different code). */
             if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_NORMAL).lock();
+                    fn_800740E4(MissionManager::Instance(), MISSION_NORMAL).lock();
 
                 if (mission.get() != 0) {
-                    mission->fn_8016B224(1, 0);
+                    mission->AddCount(1, 0);
                 }
             } else {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_HERO).lock();
+                    fn_800740E4(MissionManager::Instance(), MISSION_HERO).lock();
 
                 if (mission.get() != 0) {
-                    mission->fn_8016B224(1, 0);
+                    mission->AddCount(1, 0);
                 }
             }
             m_object.reset();

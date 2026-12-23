@@ -18,7 +18,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkSoundManagerUser.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -113,7 +113,7 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
             }
 
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(UnkManager_8006D6A8::Instance(), type).lock();
+                fn_800740E4(MissionManager::Instance(), type).lock();
 
             if (mission.get() != 0 && !mission->Field0xCEquals(1)) {
                 mission->SetField0x14(1);

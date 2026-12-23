@@ -17,7 +17,7 @@
 #include "Game/UnkFilePath_80051810.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkItemDisplay_8009B6A0.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -56,7 +56,7 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
                 new TGiHPGaugeBoss(this);
             }
 
-            UnkManager_8006D6A8 *manager = UnkManager_8006D6A8::Instance();
+            MissionManager *manager = MissionManager::Instance();
             boost::weak_ptr<Mission::Mission> heroMission = fn_800740E4(manager, MISSION_HERO);
             boost::weak_ptr<Mission::Mission> darkMission = fn_800740E4(manager, MISSION_DARK);
             if (!heroMission.expired()) {

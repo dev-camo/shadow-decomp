@@ -31,7 +31,7 @@
 #include "Game/TStageKeyNoInput.h"
 #include "Game/TargetManageTask.h"
 #include "Game/UnkFollowerManager_80099954.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/TPauseManager.h"
 #include "Game/TBGReadManager.h"
@@ -213,8 +213,7 @@ bool StageManager::stageInitialize() {
     Task *stageParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(15);
     fn_801E769C(stageParent);
     fn_80058A04(stageParent);
-    UnkManager_8006D6A8::Instance()->fn_8016E108(stageParent,
-                                                 lbl_8057D6A0.field_0xA8.GetStageIndex());
+    MissionManager::Instance()->Initialize(stageParent, lbl_8057D6A0.field_0xA8.GetStageIndex());
     fn_8029773C(stageParent);
     UnkTaskManager_8001C4F8::Instance()->GetLayer(3);
     field_0x14 = 0;

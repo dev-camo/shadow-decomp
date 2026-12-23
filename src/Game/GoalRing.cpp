@@ -11,7 +11,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -22,14 +22,14 @@
 static const s32 s_colorEffectIds[] = {0x2BB, 0x2B5, 0x2BE, 0x2C1, 0x2B8, 0x2B2, 0x2AF, -1};
 
 /* The callback that fn_8015AA84 calls for each character info in the collision results (placeholder
- * name). context is the address of OnCollision's flag: sets it and passes UnkManager_8006D6A8 to
+ * name). context is the address of OnCollision's flag: sets it and passes MissionManager to
  * fn_8016DA34 (behaviour inferred). */
 static void fn_80106F48(boost::shared_ptr<CharInfo> hit, void *context) {
     bool *touched = static_cast<bool *>(context);
 
     if (touched != 0) {
         *touched = true;
-        UnkManager_8006D6A8::Instance()->fn_8016DA34();
+        MissionManager::Instance()->fn_8016DA34();
     }
 }
 

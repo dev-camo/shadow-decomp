@@ -8,7 +8,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
@@ -248,7 +248,7 @@ PathImpl::fn_800AC4F4(SonicteamUSA::System::UnkJointPathList_80019910 *joints) {
 SonicteamUSA::System::JointPathData *
 PathImpl::fn_800AC47C(SonicteamUSA::System::UnkJointPathList_80019910 *joints, bool flag) {
     u32 mask;
-    switch (UnkManager_8006D6A8::Instance()->m_selected) {
+    switch (MissionManager::Instance()->m_selected) {
     case MISSION_DARK:
         mask = 0x40000;
         break;

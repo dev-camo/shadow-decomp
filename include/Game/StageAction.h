@@ -209,10 +209,10 @@ class ContinueAction : public IAction {
      * counter and enters state 1 (m_timer = 2).
      * State 1: after countdown, if fn_80178B5C(UnkManager_80079808::Instance(),
      * 0)->field_0x20.field_0x0 == 0 (requires entry 0 non-null) requests action 11; otherwise
-     * resets stage state (including UnkManager_8006D6A8::Instance()->fn_8016DF7C() on USA),
+     * resets stage state (including MissionManager::Instance()->fn_8016DF7C() on USA),
      * respawns players (0..1), and enters state 2 (m_timer = 2).
      * State 2: after countdown, spawns TStageInitalizeTask(layer 3, 2), requests action 2, resets
-     * enemies (and calls UnkManager_8006D6A8::Instance()->fn_8016DF7C() on Japan/PAL)/renderer,
+     * enemies (and calls MissionManager::Instance()->fn_8016DF7C() on Japan/PAL)/renderer,
      * calls stage record callback field_0x10 if non-null, and sets
      * lbl_8057D6A0.field_0xC.field_0x24 = field_0xC.field_0x18 = 1.0f.
      */

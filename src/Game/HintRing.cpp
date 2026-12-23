@@ -22,7 +22,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
@@ -230,7 +230,7 @@ void HintRing::SetHintRing::OnCollision(ColliDetectArgs &args) {
                     m_messageId = fn_801FAF00(UnkManager_80109D64::Instance(), m_params.messageId,
                                               m_params.branchId, 1, 0);
                 } else {
-                    switch (UnkManager_8006D6A8::Instance()->m_selected) {
+                    switch (MissionManager::Instance()->m_selected) {
                     case MISSION_NORMAL:
                         m_messageId = fn_801FAF00(UnkManager_80109D64::Instance(),
                                                   m_params.messageId, 1, 1, 0);

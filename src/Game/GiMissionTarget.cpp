@@ -13,7 +13,7 @@
 #include "Game/UnkFilePath_80051810.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/fn_80027D5C.h"
@@ -38,7 +38,7 @@ class GiMissionTargetImpl {
     ~GiMissionTargetImpl();
 
     /* The draw layer's callback. Does nothing unless lbl_8057D6A0's byte at 0x148 is set, the
-     * target is visible, its mission is the active one (UnkManager_8006D6A8's field_0x20) and it
+     * target is visible, its mission is the active one (MissionManager's field_0x20) and it
      * has a model. It moves the model to the position and, when the projected depth is between the
      * near and far distances, turns it to face the camera (with its up axis downwards when
      * m_upsideDown is set), scales it up beyond 200 units of depth so that it keeps its size on the
@@ -124,7 +124,7 @@ GiMissionTargetImpl::~GiMissionTargetImpl() {
 
 void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
     if (lbl_8057D6A0.field_0x148.field_0x0[0] && m_visible &&
-        m_mission == UnkManager_8006D6A8::Instance()->m_selected && m_model != 0 && m_frame != 0) {
+        m_mission == MissionManager::Instance()->m_selected && m_model != 0 && m_frame != 0) {
         RwMatrix *matrix = &m_frame->modelling;
         matrix->pos.x = m_position.x;
         matrix->pos.y = m_position.y;

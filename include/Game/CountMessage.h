@@ -61,7 +61,7 @@ class CountMessageManage : public MessageManage {
     /* Repeats while field_0x14 is not MESSAGE_COUNT_NONE and returns when field_0x14 is greater
      * than count (an exact signed comparison: a message is due once count is at or above its
      * field_0x8). A last message whose field_0x8 is -1 also ends the loop, since field_0x14 then
-     * equals MESSAGE_COUNT_NONE. Each pass reads the word at 0x20 of UnkManager_8006D6A8 and takes
+     * equals MESSAGE_COUNT_NONE. Each pass reads the word at 0x20 of MissionManager and takes
      * the last message of field_0x18, then:
      * - when the message's record has -1 at 0x14 and the index at 0xC equals that word, calls
      *   the message's fn_802EEAF0 with the index;

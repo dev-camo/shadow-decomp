@@ -10,7 +10,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerOption.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -317,9 +317,9 @@ void Executer::fn_800A750C(float dt) {
  * the idle time of the player's input is not 0, sets field_0x48 to 20. Otherwise it subtracts dt
  * from field_0x48, and once that is no longer positive it sends a new Player::WaitTalkingCommand,
  * increments field_0x4C and sets field_0x48 to 20. The command goes to the player, or, when the
- * selected mission of UnkManager_8006D6A8 is Dark or Hero and bit 8 of fn_8040EA90(0x7FFF) is
- * clear, to the character that fn_8007488C returns for the id from fn_800747E0 when that character
- * still exists. */
+ * selected mission of MissionManager is Dark or Hero and bit 8 of fn_8040EA90(0x7FFF) is clear, to
+ * the character that fn_8007488C returns for the id from fn_800747E0 when that character still
+ * exists. */
 void Executer::fn_800A72E4(float dt) {
     if (m_player->field_0x54 == -1) {
         return;
@@ -332,7 +332,7 @@ void Executer::fn_800A72E4(float dt) {
 
     field_0x48 -= dt;
     if (field_0x48 <= 0.0f) {
-        UnkMissionType selected = UnkManager_8006D6A8::Instance()->m_selected;
+        UnkMissionType selected = MissionManager::Instance()->m_selected;
         boost::shared_ptr<CharInfo> receiver(m_player);
         switch (selected) {
         case MISSION_DARK:

@@ -12,7 +12,7 @@
 #include "Game/UnkEffectRW3Parameters.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
@@ -91,7 +91,7 @@ void RestartAction::fn_8017458C() {
             new TStageInitalizeTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(3), 2);
             UnkManager_80074470::Instance()->fn_80175EEC(2, true);
             fn_800CB798(UnkOwnerManager_800C9B84::Instance());
-            UnkManager_8006D6A8::Instance()->fn_8016DEF4();
+            MissionManager::Instance()->fn_8016DEF4();
             SwitchCounterSingleton::Instance()->fn_80165D4C();
             Sonicteam::System::Singleton<Unk801A2AF4,
                                          Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()

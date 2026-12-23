@@ -44,19 +44,19 @@ class Mission {
     /* Return 1 here; a CountMission returns its words at 0x8 and 0xC. */
     virtual int fn_8016B238();
     virtual int fn_8016B230();
-    /* Empty here. A CountMission updates the counter that which selects, adding value
-     * (fn_8016B224) or storing it (fn_8016B220):
-     * - which 0: for a negative value the counter at 0x18 becomes 0 (storing) or the sum clamped
-     *   to 0 (adding), and nothing else happens; otherwise the counter is updated and passed with
-     *   this + 0x28 to fn_802ED4E0, and when it is at least its word at 0x8 fn_8016B2A4 is
-     *   called on the Mission part;
+    /* Empty here. A CountMission updates the counter that which selects, adding value (AddCount) or
+     * storing it (SetCount):
+     * - which 0: for a negative value the counter at 0x18 becomes 0 (storing) or the sum clamped to
+     *   0 (adding), and nothing else happens; otherwise the counter is updated and passed with this
+     *   + 0x28 to fn_802ED4E0, and when it is at least its word at 0x8 fn_8016B2A4 is called on the
+     *   Mission part;
      * - any other which: nothing happens while its word at 0xC is 0; otherwise the counter at 0x1C
      *   is updated, and when it is at least its word at 0xC fn_8016B270 is called on the Mission
-     *   part.
-     * fn_8016B21C sets the word at 0x8 or 0xC. */
-    virtual void fn_8016B224(int value, int which);
-    virtual void fn_8016B220(int value, int which);
-    virtual void fn_8016B21C(int value, int which);
+     *   part. SetMaxCount sets the word at 0x8 or 0xC. The North American Xbox release names the
+     *   three functions of CountMission in messages (0x22D730, 0x22D7D0 and 0x22D850). */
+    virtual void AddCount(int value, int which);
+    virtual void SetCount(int value, int which);
+    virtual void SetMaxCount(int value, int which);
     /* Returns 0 here. */
     virtual int fn_8016B214();
     /* Empty here. */
@@ -72,10 +72,9 @@ class Mission {
      * (fn_802EF224) and may then call fn_8016B270. */
     virtual void fn_8016AA98() {}
 
-    /* Declared as members (inferred): CountMission's fn_8016B220 and fn_8016B224 (USA
-     * 0x8016AB90, 0x8016AC28) pass them their virtual base Mission pointer without the null test
-     * that converting the this pointer to Mission * adds, as a member call on the Mission part
-     * does.
+    /* Declared as members (inferred): CountMission's SetCount and AddCount (USA 0x8016AB90,
+     * 0x8016AC28) pass them their virtual base Mission pointer without the null test that
+     * converting the this pointer to Mission * adds, as a member call on the Mission part does.
      *
      * Stores 1 in the word at 0xC and calls fn_8016B058 (behaviour inferred from its body). */
     void fn_8016B2A4();
@@ -83,7 +82,7 @@ class Mission {
      * its body). */
     void fn_8016B270();
     /* Returns at once when the word at 0x8 of UnkManager_80074470 is 9. Otherwise passes
-     * UnkManager_8006D6A8 and MISSION_NORMAL to fn_8016DE3C when the mission is the selected one,
+     * MissionManager and MISSION_NORMAL to fn_8016DE3C when the mission is the selected one,
      * clears the byte at 0x14 and passes 2 to the message manager's fn_802EBE68. When the
      * manager's byte at 0x29 is clear it also formats "CsdFiles/MissionFailed%s" with the suffix
      * that lbl_8051D528 holds for lbl_8057D6A0's word at 0x58, passes that name to fn_8035367C with
@@ -99,11 +98,11 @@ class Mission {
      * (fn_8016B110), or copy 0xC and 0x14 to 0x10 and 0x15 and save the messages (fn_8016B170);
      * each then makes the virtual call fn_8016AF48, fn_8016AF44 or fn_8016AF40 in that order.
      * fn_8016DEF4, fn_8016DF7C and fn_8016DFF8 call them on each non-null mission at 0x8, 0x10 and
-     * 0x18 of UnkManager_8006D6A8. */
+     * 0x18 of MissionManager. */
     void fn_8016B0AC();
     void fn_8016B110();
     void fn_8016B170();
-    /* Makes the virtual call fn_8016AA98 unless the word at 0xC is 1 or 2. UnkManager_8006D6A8's
+    /* Makes the virtual call fn_8016AA98 unless the word at 0xC is 1 or 2. MissionManager's
      * fn_8016D974 passes the task update delta time in dt; the current body does not read dt. */
     void fn_8016B1D0(float dt);
 

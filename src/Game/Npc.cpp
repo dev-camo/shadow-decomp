@@ -13,7 +13,7 @@
 #include "Game/PlayerManage.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/fn_802F28A8.h"
@@ -32,8 +32,7 @@ fn_80074200(Player::Executer *executer) {
     return executer->m_behavior;
 }
 
-extern "C" inline boost::weak_ptr<Mission::Mission> fn_800740E4(UnkManager_8006D6A8 *manager,
-                                                                int id) {
+extern "C" inline boost::weak_ptr<Mission::Mission> fn_800740E4(MissionManager *manager, int id) {
     return manager->field_0x8[id];
 }
 
@@ -130,11 +129,11 @@ void Npc::fn_80073AD0() {
                 boost::dynamic_pointer_cast<PlayerBase>(nearest.lock());
             fn_80073730(true);
             fn_80073664(player);
-            UnkManager_8006D6A8::Instance()->fn_8016DE3C(fn_80073A08());
+            MissionManager::Instance()->fn_8016DE3C(fn_80073A08());
             s32 &metFlag = lbl_8057D6A0.field_0xCC.field_0x8[m_character];
             {
                 boost::weak_ptr<Mission::Mission> weakMission =
-                    fn_800740E4(UnkManager_8006D6A8::Instance(), fn_80073A08());
+                    fn_800740E4(MissionManager::Instance(), fn_80073A08());
                 boost::shared_ptr<Mission::Mission> mission = weakMission.lock();
                 if (mission && !mission->Field0xCEquals(2)) {
                     mission->SetField0x14(1);

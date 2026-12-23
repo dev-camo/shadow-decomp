@@ -75,7 +75,7 @@ class CityBombSmall : public Gadget {
      * (fn_802F46E4; when the task's allocation fails, no task retains the vacuum object, and the
      * creator releases it, with its references, before it returns), releases the gadget's own
      * references to the model, the part target and m_object2 and enters STATE_VACUUMED;
-     * calls fn_8016B224(1, 0) on the mission that fn_800740E4 returns for 2, only when it locks to
+     * calls AddCount(1, 0) on the mission that fn_800740E4 returns for 2, only when it locks to
      * a non-null pointer; sets the state of its com id to 1 (fn_8016907C); passes the character
      * info that fn_800A8C54 returns for 0, when it locks to a non-null pointer, to fn_8020642C
      * with 0x38; passes its owner to fn_800C9B04 and sets Task flag 0x01. Every command gets bit 1

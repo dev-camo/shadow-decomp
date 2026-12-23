@@ -27,7 +27,7 @@
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkManager_8006D6A8.h"
+#include "Game/MissionManager.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
@@ -255,10 +255,10 @@ void Chao::Update(float dt) {
 
                         {
                             boost::shared_ptr<Mission::Mission> mission =
-                                fn_800740E4(UnkManager_8006D6A8::Instance(), MISSION_HERO).lock();
+                                fn_800740E4(MissionManager::Instance(), MISSION_HERO).lock();
 
                             if (mission.get() != 0) {
-                                mission->fn_8016B224(1, 0);
+                                mission->AddCount(1, 0);
 
                                 if (!mission->Field0xCEquals(1)) {
                                     fn_801FAF00(UnkManager_80109D64::Instance(), 0x3D2,

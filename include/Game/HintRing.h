@@ -24,7 +24,7 @@ struct SetHintRingParams {
     SetHintRingParams() : messageId(0), branchId(-1), range(10.0f), sec(0.0f), navi(7) {}
 
     /* 0x00 */ s32 messageId; /* "Message Id" */
-    /* "Brunch": a negative value takes the branch from UnkManager_8006D6A8. */
+                              /* "Brunch": a negative value takes the branch from MissionManager. */
     /* 0x04 */ s32 branchId;
     /* 0x08 */ float range; /* "range", in metres: converted for the Target's field_0x20 */
     /* 0x0C */ float sec;   /* "sec": not read in this file */
@@ -79,7 +79,7 @@ class SetHintRing : public Gadget {
      * is tested with fn_8015B1C4 when bit 1 is set and with fn_8015AC84 otherwise. A hit sets bit
      * 3; when bits 5 and 4 are both clear it also sets the message id to 0 and requests the message
      * "Message Id" through fn_801FAF00 with the branch "Brunch", or, when that is negative, with
-     * the branch 0, 1 or 2 equal to the word at 0x20 of UnkManager_8006D6A8 (for any other value of
+     * the branch 0, 1 or 2 equal to the word at 0x20 of MissionManager (for any other value of
      * that word no request is made and the message id stays 0). Then, unless the message id is -1,
      * it calls fn_801D560C for sound 0xE01B (which returns 0 and does nothing more when its lookup
      * returns null), sets bit 5 and moves to state 2; this also happens when no request was

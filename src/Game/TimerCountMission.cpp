@@ -47,12 +47,12 @@ int TimerCountMission::fn_8016B230() {
     return CountMission::fn_8016B230();
 }
 
-void TimerCountMission::fn_8016B224(int value, int which) {
-    CountMission::fn_8016B224(value, which);
+void TimerCountMission::AddCount(int value, int which) {
+    CountMission::AddCount(value, which);
 }
 
-void TimerCountMission::fn_8016B220(int value, int which) {
-    CountMission::fn_8016B220(value, which);
+void TimerCountMission::SetCount(int value, int which) {
+    CountMission::SetCount(value, which);
 }
 
 } // namespace Mission
