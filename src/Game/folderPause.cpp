@@ -197,18 +197,18 @@ void folderPause::fn_800B9FAC() {
     m_status.selections.field_0x0[0] = TPauseManager::Instance()->m_status.selections.field_0x0[0];
 }
 
-/* State 0 opens (fn_800BA1A8) when the pause manager's state is 2 or 3. States 1 and 3 wait until
+/* State 0 opens (fn_800BA1A8) when the pause manager shows a pad's menu. States 1 and 3 wait until
  * the "Mission" scene has nothing queued and its motion is over, then go to state 2 and state 0.
  * State 2 follows the two selection words: a changed first word queues "arrowL" when it went
  * down or "arrowR" when it went up and calls fn_800B9FAC, a changed second word calls
- * fn_800BA110; when the pause manager's state is neither 2 nor 3 it queues the closing motions
- * and goes to state 3. Every call then calls fn_8003D914(false) on the nine scene wrappers and
- * returns whether any of those calls returned true. */
+ * fn_800BA110; when the pause manager has left the menu it queues the closing motions and goes to
+ * state 3. Every call then calls fn_8003D914(false) on the nine scene wrappers and returns whether
+ * any of those calls returned true. */
 bool folderPause::fn_800B9D04() {
     switch (m_state) {
     case 0:
-        if (TPauseManager::Instance()->m_status.state == 2 ||
-            TPauseManager::Instance()->m_status.state == 3) {
+        if (TPauseManager::Instance()->m_status.state == PAUSE_STATE_MENU_PAD_1 ||
+            TPauseManager::Instance()->m_status.state == PAUSE_STATE_MENU_PAD_2) {
             m_status.state = TPauseManager::Instance()->m_status.state;
             fn_800BA1A8();
         }
@@ -235,8 +235,8 @@ bool folderPause::fn_800B9D04() {
             fn_800BA110();
         }
 
-        if (TPauseManager::Instance()->m_status.state != 2 &&
-            TPauseManager::Instance()->m_status.state != 3) {
+        if (TPauseManager::Instance()->m_status.state != PAUSE_STATE_MENU_PAD_1 &&
+            TPauseManager::Instance()->m_status.state != PAUSE_STATE_MENU_PAD_2) {
             m_mission.fn_8003DA58("MissionClose", 1);
             m_iconHero.fn_8003DA58("HeroClose", 1);
             m_iconNormal.fn_8003DA58("NormalClose", 1);

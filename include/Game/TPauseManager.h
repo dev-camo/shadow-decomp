@@ -19,20 +19,38 @@ struct UnkPair_800BADE8 {
 };
 CHECK_SIZEOF(UnkPair_800BADE8, 0x8);
 
+/* What the pause manager is doing (names inferred from TPauseManager::Update, which runs it). An
+ * enum: it takes four bytes here and one byte in the PS2 release (SLUS-21261), where fn_801E2E88
+ * stores it at 0x2CE718. */
+enum UnkPauseState {
+    /* No pad opens the menu. */
+    PAUSE_STATE_DISABLED,
+    /* Waits for a pad that opens the menu (fn_801E3A28). */
+    PAUSE_STATE_READY,
+    /* The pause menu of the first or second pad (fn_801E3404). folderPause is open. */
+    PAUSE_STATE_MENU_PAD_1,
+    PAUSE_STATE_MENU_PAD_2,
+    /* folderStoryRoute is open, until the first pad returns to its menu (fn_801E3260). */
+    PAUSE_STATE_STORY_ROUTE,
+    /* The questions before a restart (fn_801E31E8) and before quitting (fn_801E3120). Nothing sets
+     * these two. */
+    PAUSE_STATE_CONFIRM_RESTART,
+    PAUSE_STATE_CONFIRM_QUIT,
+    /* Paused without a menu, from fn_801E2E88 to fn_801E2E30. For key 0x47 of the first keyboard
+     * fn_801E30C4 resumes the tasks and goes to STEP, which pauses them again one frame later. */
+    PAUSE_STATE_SUSPENDED,
+    PAUSE_STATE_STEP,
+    /* The menu is closed. The game goes on once the pad has no button of fn_803560C8's set 1
+     * pressed. */
+    PAUSE_STATE_CLOSING
+};
+
 /* The status of the pause menu (placeholder name; member names inferred). TPauseManager holds it,
  * and folderPause and folderStoryRoute keep a copy of the one they last acted on. Their
  * constructors copy the whole record: that assignment is an implicit inline function, which is why
  * TPauseManager::Instance stays a call there. */
 struct UnkPauseStatus_800BADE8 {
-    /* The state that TPauseManager's Update switches on (it handles 0 to 9; other values only reach
-     * the per-frame resets). 0: calls fn_801E2E88 when the byte at 0x805EF9F0 is set; 1: opens the
-     * pause menu for the pad fn_801E3A28 returns; 2 and 3: the pause menu of the first or second
-     * pad (fn_801E3404); 4: back to 2 when fn_801E3260 returns true; 5 and 6: act on fn_801E31E8
-     * and fn_801E3120; 7: calls fn_801E2E30 when the byte at 0x805EF9F0 is set, otherwise
-     * fn_801E30C4; 8: stores 1 in field_0x48 and goes to 7; 9: once fn_803560C8 returns false for
-     * set 1 and the pad in field_0x50, calls fn_801E2EDC, goes to 1 and requests action 3.
-     * folderPause opens while it is 2 or 3 and folderStoryRoute while it is 4. */
-    /* 0x0 */ s32 state;
+    /* 0x0 */ UnkPauseState state;
     /* 0x4 */ UnkPair_800BADE8 selections;
 };
 CHECK_SIZEOF(UnkPauseStatus_800BADE8, 0xC);
@@ -44,6 +62,10 @@ CHECK_SIZEOF(UnkPauseStatus_800BADE8, 0xC);
  * placeholders; their meanings are inferred from the code that uses them. */
 class TPauseManager : public Task, public HandleUser {
   public:
+    /* What fn_801E3EC4 shall do with the tasks (names inferred). An enum, as UnkPauseState is: one
+     * byte in the PS2 release, stored at 0x2CE71C. */
+    enum Request { REQUEST_NONE, REQUEST_PAUSE, REQUEST_RESUME };
+
     TPauseManager(Task *parent);
     virtual ~TPauseManager();
     virtual void Update(float dt);
@@ -56,23 +78,23 @@ class TPauseManager : public Task, public HandleUser {
         return s_instance;
     }
 
-    /* Disable ends the pause and leaves state 0, in which no pad opens the menu; Enable goes to
-     * state 1, which waits for one (names of both inferred). The manager's own constructor calls
-     * the copy of Disable at 0x801E4094. The other files, which do not see the bodies of
-     * fn_801E2F28 and fn_801E2EDC, have its three steps in place.
+    /* Disable ends the pause and keeps the pads from opening the menu; Enable lets them open it
+     * again (names of both inferred). The manager's own constructor calls the copy of Disable at
+     * 0x801E4094. The other files, which do not see the bodies of fn_801E2F28 and fn_801E2EDC, have
+     * its three steps in place.
      *
      * Matching workaround: Enable is inferred, because no release has a copy. At six places,
      * SavePoint::OnCancel (USA (GUPE8P) 0x8011764C) and StageManager::UnkSlot1 (0x801786E8) among
-     * them, Instance stays a call in front of the store of state 1. The compiler leaves it there
+     * them, Instance stays a call in front of the store of the state. The compiler leaves it there
      * when the whole statement is one inline call, as with Disable. Revisit when a release with a
      * copy turns up. */
     void Disable() {
         fn_801E2F28();
         fn_801E2EDC();
-        m_status.state = 0;
+        m_status.state = PAUSE_STATE_DISABLED;
     }
     void Enable() {
-        m_status.state = 1;
+        m_status.state = PAUSE_STATE_READY;
     }
 
     /* The methods below have placeholder names. That they are members is shown by the North
@@ -81,15 +103,16 @@ class TPauseManager : public Task, public HandleUser {
 
     /* Creates the manager under the task of layer 0 unless it exists. */
     static void fn_801E3F24();
-    /* Called by state 7: clears byte 0x84 of lbl_8057D6A0, goes to state 1, stores 2 in
-     * field_0x48, passes lbl_8057D6A0's record at 0xA8 and false to fn_80203970 and requests action
-     * 3. */
+    /* Ends PAUSE_STATE_SUSPENDED: clears byte 0x84 of lbl_8057D6A0, makes the menu ready, asks for
+     * the tasks to resume, passes lbl_8057D6A0's record at 0xA8 and false to fn_80203970 and
+     * requests action 3. */
     void fn_801E2E30();
-    /* Called by state 0: sets byte 0x84 of lbl_8057D6A0, goes to state 7, stores 1 in field_0x48,
-     * passes the record at 0xA8 and true to fn_80203970 and requests action 5. */
+    /* Goes from PAUSE_STATE_DISABLED to PAUSE_STATE_SUSPENDED: sets byte 0x84 of lbl_8057D6A0, asks
+     * for the tasks to pause, passes the record at 0xA8 and true to fn_80203970 and requests action
+     * 5. */
     void fn_801E2E88();
-    /* Stores 2 in field_0x48, clears byte 0x84 of lbl_8057D6A0, calls fn_801D51EC with the sound
-     * manager and clears byte 0xB5 of lbl_8057D6A0. */
+    /* Asks for the tasks to resume, clears byte 0x84 of lbl_8057D6A0, calls fn_801D51EC with the
+     * sound manager and clears byte 0xB5 of lbl_8057D6A0. */
     void fn_801E2EDC();
     /* Clears byte 0x180A of UnkManager_8003A840 and, when field_0x4C is set, plays sound 0xE001
      * through fn_801D560C and clears field_0x4C. */
@@ -99,8 +122,8 @@ class TPauseManager : public Task, public HandleUser {
      * UnkManager_8003A840, starts the sound timer, calls fn_801D520C with the sound manager, sets
      * field_0x4C and requests action 5. */
     void fn_801E2F88();
-    /* Stores 2 in field_0x48 and goes to state 8 when fn_8040D4AC returns an object for index 0 of
-     * fn_80177D1C's manager and that object's halfword at 0x2 is 0x47. */
+    /* Asks for the tasks to resume and goes to PAUSE_STATE_STEP when fn_8040D4AC returns an object
+     * for index 0 of fn_80177D1C's keyboard manager and that object's halfword at 0x2 is 0x47. */
     void fn_801E30C4();
     /* Asks fn_802E58B4 about id 0x14 for the pad in field_0x50. For the answer 2 it stores 2 in the
      * word at 0x10 of UnkManager_80074470, requests action 10 (after copying a word into
@@ -121,21 +144,21 @@ class TPauseManager : public Task, public HandleUser {
      * 3 for entry 1; for entry 2 it does what fn_801E3120 does for the answer 2 and returns 4;
      * other values return 1. */
     int fn_801E333C() const;
-    /* One frame of the pause menu for the pad of state 2 or 3: moves the selections and returns 0
-     * to stay, 2 to go to state 4, or fn_801E333C's result (1, 3 or 4) for a confirmed entry. */
+    /* One frame of the pause menu for the pad of the state: moves the selections and returns 0 to
+     * stay, 2 to open the story route, or fn_801E333C's result (1, 3 or 4) for a confirmed
+     * entry. */
     int fn_801E3404();
     /* Returns -1 unless the word at 0x8 of UnkManager_80074470 is 3, its word at 0xC is 0,
-     * fn_80044E10 returns STATE_CLEAR and the state is not 0. Then it returns 0 when field_0x4D is
-     * set and bit 0x400 of the first pad's word at 0x8 is set, 1 when the byte at 0xB2 of
-     * lbl_8057D6A0 and field_0x4D are set and that bit of the second pad's word is set, otherwise
-     * field_0x54 when it is not negative, or -1. */
+     * fn_80044E10 returns STATE_CLEAR and the menu is not disabled. Then it returns 0 when
+     * field_0x4D is set and bit 0x400 of the first pad's word at 0x8 is set, 1 when the byte at
+     * 0xB2 of lbl_8057D6A0 and field_0x4D are set and that bit of the second pad's word is set,
+     * otherwise field_0x54 when it is not negative, or -1. */
     int fn_801E3A28();
     /* Under the same conditions as fn_801E3A28's first checks, stores in field_0x54 1 when pad
      * equals the second pad's index (word 1 of UnkObject_80051734's field_0x11C) and 0
      * otherwise. */
     void fn_801E3B40(u32 pad);
-    /* Sets the task system's flag (UnkTaskManager_8001C4F8::Pause) when field_0x48 is 1, clears it
-     * (UnkTaskManager_8001C4F8::Resume) when it is 2, and stores 0 in field_0x48. */
+    /* Does what m_request asks for (UnkTaskManager_8001C4F8::Pause or Resume) and clears it. */
     void fn_801E3EC4();
 
     /* 0x30 */ UnkPauseStatus_800BADE8 m_status;
@@ -157,10 +180,7 @@ class TPauseManager : public Task, public HandleUser {
     /* The constructor stores 0 and -1 in these halfwords; nothing in this file reads them. */
     /* 0x44 */ u16 field_0x44;
     /* 0x46 */ s16 field_0x46;
-    /* A request for fn_801E3EC4, which sets the task system's flag for 1, clears it for 2 and then
-     * stores 0. fn_801E2E88 and state 8 store 1; fn_801E2E30, fn_801E2EDC and fn_801E30C4 store
-     * 2. */
-    /* 0x48 */ s32 field_0x48;
+    /* 0x48 */ Request m_request;
     /* fn_801E2F88 sets it; fn_801E2F28 plays sound 0xE001 when it is set and clears it. */
     /* 0x4C */ u8 field_0x4C;
     /* The constructor sets it. When its projects are loaded and the object exists, TGiPause's
@@ -170,7 +190,7 @@ class TPauseManager : public Task, public HandleUser {
      * set. */
     /* 0x4D */ u8 field_0x4D;
     /* The pad index (an element index of UnkObject_80051734) of the menu: Update copies word 0 or
-     * 1 of that object's field_0x11C here in states 2 and 3. */
+     * 1 of that object's field_0x11C here while the menu is open. */
     /* 0x50 */ u32 field_0x50;
     /* fn_801E3B40 stores 1 or 0 here; fn_801E3A28 returns it when it is not negative, and Update
      * stores -1 at the end of each frame it runs the state machine. */
