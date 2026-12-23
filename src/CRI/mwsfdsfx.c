@@ -10,6 +10,13 @@
  * The final four functions cover the converter work size, shutdown, error callback and
  * startup. The names of mwsfsfx_SfxErrCbFn and MWSFSFX_Init follow the same file in RE4.
  *
+ * Most static functions exist only as inline expansions here. The PlayStation 2 release
+ * (SLUS-21261) has the same Sofdec version compiled without automatic inlining and keeps them as
+ * functions of their own; "PS2" at the end of a comment gives the address there. The names of
+ * mwsftag_IsPlayM1V, mwsfsfx_SetSfxBufInf and MWSFSFX_Finish are from an unstripped PS2 binary of
+ * Sonic Heroes. That game has an older version of this file with these functions in the same order.
+ * mwsfsfx_GetFrmFxType, mwsfsfx_IsFrmHdrCcs and mwsfsfx_SetYccPlanes have inferred names.
+ *
  * The original object also held player functions the linker removed. Their error texts remain in
  * .rodata between the surviving functions' texts, which fixes the order of the definitions below;
  * the stand-ins that reproduce them are marked.
@@ -78,9 +85,8 @@ static void mwsfsfx_StrippedAttachAddInfBuf(SJCK *ck) {
     MWSFSVM_Error("W2121001 : mwPlyAttachAddInfBuf(): bufsize is short.");
 }
 
-/* MPEG-only files have no additional-info stream. Helper and name inferred, after the same
- * helper in the RE4 decompilation. */
-static inline Bool mwsftag_IsNoAinf(MWPLY mwply) {
+/* MPEG-only files have no additional-info stream. (PS2 0x1A1200) */
+static inline Bool mwsftag_IsPlayM1V(MWPLY mwply) {
     return mwply->prm.mode == MWSFD_FTYPE_MPV;
 }
 
@@ -120,7 +126,7 @@ static void mwsftag_GetAinfFromSj(MWPLY mwply) {
         mwply->tag_ptr = out.data;
         mwply->tag_size = out.len;
         mwply->tag_flg = 1;
-        if (mwsftag_IsNoAinf(mwply) != TRUE && mwply->ainf_sj != NULL) {
+        if (mwsftag_IsPlayM1V(mwply) != TRUE && mwply->ainf_sj != NULL) {
             SFD_SetUsrSj(mwply->sfd, 2, NULL, NULL);
         }
     }
@@ -169,7 +175,7 @@ void MWSFTAG_InitTagInf(MWPLY mwply) {
 /* Registers the additional-info stream joint as SFD user output channel 2; 0, or -1 when
  * SFD_SetUsrSj fails. Files of mode 2 (MPEG video only) have no such stream. */
 Sint32 MWSFTAG_SetAinfSj(MWPLY mwply) {
-    if (mwsftag_IsNoAinf(mwply) == TRUE) {
+    if (mwsftag_IsPlayM1V(mwply) == TRUE) {
         return 0;
     }
     if (mwply->ainf_sj == NULL) {
@@ -275,16 +281,15 @@ static void mwsfsfx_StrippedFxCnvFrmZ16(void) {
     MWSFSVM_Error("E2011912: mwPlyFxCnvFrmZ16: getfrm is failed.");
 }
 
-/* Fills one plane description of the converter's source frame. Helper and name inferred, after the
- * same helper in the RE4 decompilation. */
-static inline void mwsfsfx_SetPln(SFX_SRCPLN *pln, Uint8 *buf, Sint32 pitch, Sint32 height) {
+/* Fills one plane description of the converter's source frame. (PS2 0x1A09C0) */
+static inline void mwsfsfx_SetSfxBufInf(SFX_SRCPLN *pln, Uint8 *buf, Sint32 pitch, Sint32 height) {
     pln->buf = buf;
     pln->pitch = pitch;
     pln->height = height;
 }
 
 /* Component layout of the frame's header (YCC 4:2:0 planar without a valid entry). The frame's
- * gopno (its header number) selects the Sofdec header table entry. Helper and name inferred. */
+ * gopno (its header number) selects the Sofdec header table entry. (PS2 0x1A0830) */
 static inline Sint32 mwsfsfx_GetFrmFxType(MWPLY mwply, MWS_FRM *frm) {
     Sint32 idx = frm->concat_cnt % MWSFFRM_SFHINF_NUM;
     Sint32 fxtype;
@@ -297,7 +302,8 @@ static inline Sint32 mwsfsfx_GetFrmFxType(MWPLY mwply, MWS_FRM *frm) {
     return fxtype;
 }
 
-/* Whether the frame's header asks for colour-space conversion. Helper and name inferred. */
+/* Whether the frame's header asks for colour-space conversion. The function of the PlayStation 2
+ * release returns the header's value and leaves the comparison to its caller. (PS2 0x1A07E0) */
 static inline Bool mwsfsfx_IsFrmHdrCcs(MWPLY mwply, MWS_FRM *frm) {
     Sint32 idx = frm->concat_cnt % MWSFFRM_SFHINF_NUM;
     Sint32 ccs;
@@ -318,7 +324,9 @@ static const Char8 mwsfsfx_msg_pic_struct[] = "E301272 : picture_structure is in
 static const Char8 mwsfsfx_msg_buffmt[] = "E201184 : MwsfdBufFmt value is invalid.";
 
 /* Describe the Y, Cb and Cr planes of a planar 4:2:0 frame. Each chroma plane has half
- * the luma height and its own line stride. Helper name and boundary inferred. */
+ * the luma height and its own line stride. Helper name and boundary inferred: in the
+ * PlayStation 2 release this is a part of mwsfsfx_SetYcc420plnInfToSfx (0x1A08E0), which
+ * also sets the frame's size and describes the frames of the other formats. */
 static inline void mwsfsfx_SetYccPlanes(SFX_SRCPLN *planes, void *pixels, Sint32 width,
                                         Sint32 height) {
     MWSFD_YCCPLN ycc;
@@ -330,13 +338,13 @@ static inline void mwsfsfx_SetYccPlanes(SFX_SRCPLN *planes, void *pixels, Sint32
 
     mwPlyCalcYccPlane(pixels, width, height, &ycc);
     buffer = ycc.y;
-    mwsfsfx_SetPln(&planes[0], buffer, ycc.ywidth, height);
+    mwsfsfx_SetSfxBufInf(&planes[0], buffer, ycc.ywidth, height);
 
     chromaHeight = height / 2;
     buffer = ycc.cb;
-    mwsfsfx_SetPln(&planes[1], buffer, ycc.cbwidth, chromaHeight);
+    mwsfsfx_SetSfxBufInf(&planes[1], buffer, ycc.cbwidth, chromaHeight);
     buffer = ycc.cr;
-    mwsfsfx_SetPln(&planes[2], buffer, ycc.crwidth, chromaHeight);
+    mwsfsfx_SetSfxBufInf(&planes[2], buffer, ycc.crwidth, chromaHeight);
 }
 
 /* Translates a player frame into the converter's source frame (planes, size, picture structure,
@@ -373,7 +381,7 @@ void MWSFSFX_CnvFrmInfToSfx(MWPLY mwply, MWS_FRM *frm, SFX_SRCFRM *src) {
     src->width = width;
     src->height = height;
     if (frm->fmt != 3) {
-        mwsfsfx_SetPln(&src->pln[0], frm->bufadr, width, height);
+        mwsfsfx_SetSfxBufInf(&src->pln[0], frm->bufadr, width, height);
     } else {
         mwsfsfx_SetYccPlanes(src->pln, frm->bufadr, width, height);
     }
@@ -483,7 +491,7 @@ Sint32 MWSFSFX_CalcHnWorkSiz(Sint32 width, Sint32 height) {
     return 0x301F;
 }
 
-/* Stops the converter library. The name is inferred: the counterpart of MWSFSFX_Init. */
+/* Stops the converter library. */
 void MWSFSFX_Finish(void) {
     SFX_Finish();
 }

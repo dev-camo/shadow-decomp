@@ -327,7 +327,7 @@ void fn_80408680(MWPLY mwply, MWS_FRM *frm, Uint8 *buf); /* fn_80408680.c */
 void MWSFSVR_SetMwsfdSvrFlg(Sint32 flg);
 void MWSFSVR_SetHnSfdSvrFlg(MWPLY mwply, Sint32 flg);
 void MWSFSVR_SetHnMwplySvrFlg(MWPLY mwply, Sint32 flg);
-void mwsfd_SetSleepBdr(MWPLY mwply, Sint32 sw); /* inferred name */
+void MWSFD_SetReqSvrBdrHn(MWPLY mwply, Sint32 sw);
 Sint32 MWSFSVR_VsyncThrdProc(void *obj);
 Sint32 MWSFSVR_MainThrdProc(void *obj);
 Sint32 MWSFSVR_IdleThrdProc(void *obj);
@@ -359,7 +359,7 @@ void MWSFSFX_SetCompoMode(MWPLY mwply, Sint32 compo);
 void MWSFSFX_Destroy(SFX_OBJ *sfx);
 SFX_OBJ *MWSFSFX_Create(void *work, Sint32 wsize, Sint32 width, Sint32 height);
 Sint32 MWSFSFX_CalcHnWorkSiz(Sint32 width, Sint32 height);
-void MWSFSFX_Finish(void); /* inferred name: the counterpart of MWSFSFX_Init */
+void MWSFSFX_Finish(void);
 void MWSFSFX_Init(void);
 
 /* mwsfdcre.c */
@@ -391,7 +391,7 @@ void mwSfdStopDec(MWPLY mwply);
 void mwSfdStartFnameSub(MWPLY mwply, const Char8 *fname, Sint32 ofst, Sint32 nsct);
 void mwSfdStartFname(void *hn, const Char8 *fname);
 void mwPlyStartFname(MWPLY mwply, const Char8 *fname);
-Sint32 mwPlySfdGetPaStat(MWPLY mwply);
+Sint32 mwPlyIsPause(MWPLY mwply);
 Sint32 mwPlySfdStart(MWPLY mwply);
 
 /* mwsfdsvr.c */
@@ -408,7 +408,7 @@ void MWSFSEE_StartFnameSub2(MWPLY mwply, Sint32 ofst, Sint32 nsct);
 
 /* fn_8040305C.c */
 /* Calls ADXM_WaitVsync. */
-void fn_8040305C(void);
+void mwPlySwitchToIdle(void);
 
 /* mwsfdsl.c */
 void MWSFLSC_SetFlowLimit(MWPLY mwply, Sint32 nsct);

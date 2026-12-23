@@ -85,7 +85,7 @@ extern "C" void fn_801CFFDC(int index) {
 void RenderStart::Update(float dt) {
     OSYieldThread();
     if (lbl_805EE0B0 != 0) {
-        fn_8040305C();
+        mwPlySwitchToIdle();
     }
     /* The colour record's byte names come from TFogSet's stores; the clear reads the same four
      * bytes as an RwRGBA. */

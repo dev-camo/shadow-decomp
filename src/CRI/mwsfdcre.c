@@ -9,10 +9,9 @@
  * them as functions of their own, in this order; "PS2" at the end of a comment gives the address
  * there.
  *
- * The names of the static functions are those of the PlayStation 2 build of Sonic Heroes, taken
- * from the Sonic Heroes decompilation (see docs/PROVENANCE.md). That game has an older version of
- * this file with its functions in the same order. mwsfcre_IsUseAdxt and mwsfcre_DestroyPly have no
- * counterpart there and inferred names.
+ * The names of the static functions are from an unstripped PS2 binary of Sonic Heroes. That game
+ * has an older version of this file with its functions in the same order. mwsfcre_IsUseAdxt and
+ * mwsfcre_DestroyPly have no counterpart there and inferred names.
  *
  * The unit is compiled with deferred inlining, so the functions are defined in the reverse of their
  * order in .text. In .bss the two variables with an initialiser come first, the others in the

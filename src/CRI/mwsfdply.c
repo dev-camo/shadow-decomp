@@ -1,11 +1,11 @@
 /* CRI Sofdec MW player start, stop and pause (mwsfdply.c): the end-of-file notice to the decoder,
  * the stream flow limits, pausing and stopping the decoder, and starting a play from a file.
  *
- * Names follow the RE4 GameCube decompilation of the same file, where the functions come in
- * this order. This version names the pause function after its error messages (mwPlyPause) and
- * keeps the decoder stop (mwSfdStopDec) and the pause state query (mwPlySfdGetPaStat) in the
- * linked executable; the start from a stream joint or from memory and the stop with a handle
- * check were removed by the linker.
+ * Names follow the RE4 GameCube decompilation of the same file, where the functions come in this
+ * order. This version names the pause function after its error messages (mwPlyPause) and keeps the
+ * decoder stop (mwSfdStopDec) and the pause state query (mwPlyIsPause) in the linked executable;
+ * the start from a stream joint or from memory and the stop with a handle check were removed by the
+ * linker. The name of mwPlyIsPause is from an unstripped PS2 binary of Sonic Heroes.
  *
  * The original object also held functions the linker removed. Their error texts remain in
  * .rodata between the surviving functions' texts, which fixes the order of the definitions
@@ -226,7 +226,7 @@ void mwPlyStartFname(MWPLY mwply, const Char8 *fname) {
 }
 
 /* Whether the decoder is paused: 0 or 1; other states are reported and 0. */
-Sint32 mwPlySfdGetPaStat(MWPLY mwply) {
+Sint32 mwPlyIsPause(MWPLY mwply) {
     Sint32 stat;
 
     if (mwply->sfd == NULL) {

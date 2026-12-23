@@ -3,9 +3,14 @@
  * stream and the decoder, PLAYING watches for the end and for stream errors), the vsync tick and
  * the three SVM server callbacks of the library.
  *
- * Names follow the RE4 GameCube decompilation of the same file. The inlined static helpers have no
- * symbol in any build; their names are inferred, except mwlSfdExecDecSvrPlaying, which its error
- * message names.
+ * Names follow the RE4 GameCube decompilation of the same file. The static functions except
+ * mwsfd_ExecSvrHndl exist only as inline expansions here. The PlayStation 2 release (SLUS-21261)
+ * has the same Sofdec version compiled without automatic inlining and keeps them as functions of
+ * their own; "PS2" at the end of a comment gives the address there. The names of
+ * mwsfsvr_StartStream, mwsfsvr_ExecForceSvrBdr and MWSFD_SetReqSvrBdrHn are from an unstripped PS2
+ * binary of Sonic Heroes. That game has an older version of this file with these functions in the
+ * same order. mwlSfdExecDecSvrPlaying is named by its error message. The name of mwsfd_StartPlay is
+ * inferred.
  *
  * The main callback decodes when the library is set to decode in the main server and the idle
  * callback otherwise. Compiled with -inline auto,deferred: with deferred inlining the helpers are
@@ -28,8 +33,9 @@ static Sint32 mwsfd_svr_bdr_cnt = 0;
 static Sint32 mwsfd_ExecSvrHndl(void *obj);
 
 /* Starts the file stream controller on the handle's file range and points the decoder input at
- * the file joint; -1 if the controller is still running or refuses, 1 once started. */
-static Sint32 mwsfd_StartStm(MWPLY mwply) {
+ * the file joint; -1 if the controller is still running or refuses, 1 once started.
+ * (PS2 0x1A3788) */
+static Sint32 mwsfsvr_StartStream(MWPLY mwply) {
     if (MWSTM_GetStat(mwply->stm) == ADXSTM_STAT_EXEC) {
         return -1;
     }
@@ -49,7 +55,8 @@ static Sint32 mwsfd_StartStm(MWPLY mwply) {
 }
 
 /* Starts the SFD decoder, releases the pause if none is requested and enables concatenated play
- * for a linked stream. */
+ * for a linked stream. The PlayStation 2 release has this code in both mwsfsvr_StartSfd (0x1A3700)
+ * and mwsfsvr_SyncStartSst (0x1A3608, with a side stream). */
 static void mwsfd_StartPlay(MWPLY mwply) {
     mwPlySfdStart(mwply);
     if (mwply->pause_flg == 0) {
@@ -64,7 +71,7 @@ static void mwsfd_StartPlay(MWPLY mwply) {
 
 /* The PLAYING step: once the load scheduler has no streams left, ends the supply of a linked stream
  * (on request) or checks the supply of a single one; the player is at the play end when the
- * decoder is. */
+ * decoder is. (PS2 0x1A3848) */
 static void mwlSfdExecDecSvrPlaying(MWPLY mwply) {
     SFD sfd = mwply->sfd;
 
@@ -100,7 +107,7 @@ Sint32 mwSfdExecDecSvrHndl(MWPLY mwply) {
     case MWSFD_STAT_PREP:
         sfd = mwply->sfd;
         if (mwply->stm_start_req == 1) {
-            if (mwsfd_StartStm(mwply) == 1) {
+            if (mwsfsvr_StartStream(mwply) == 1) {
                 mwply->stm_start_req = 0;
             }
         }
@@ -312,9 +319,8 @@ void MWSFSVR_SetHnSfdSvrFlg(MWPLY mwply, Sint32 flg) {
     mwply->sfd_svr_flg = flg;
 }
 
-/* Marks the handle and the library as sleeping at the server border. The name is inferred (from the
- * RE4 GameCube decompilation, where the code is inlined). */
-void mwsfd_SetSleepBdr(MWPLY mwply, Sint32 sw) {
+/* Marks the handle and the library as sleeping at the server border. */
+void MWSFD_SetReqSvrBdrHn(MWPLY mwply, Sint32 sw) {
     MWSFD_LIBWORK *lw;
 
     lw = MWSFLIB_GetLibWorkPtr();
@@ -324,17 +330,16 @@ void mwsfd_SetSleepBdr(MWPLY mwply, Sint32 sw) {
     lw->svr_bdr = sw;
 }
 
-/* Waits up to 10 vsyncs for the handle's server step to finish. The helper is inferred (it is
- * inlined and has no symbol). Matching workaround: with the loop written in mwlSfdSleepDecSvr
- * that function is 224 bytes instead of 204 (53 differing words). Revisit when the original
- * helper is known. */
-static void mwsfd_SleepLoop(MWPLY mwply) {
+/* Waits up to 10 vsyncs for the handle's server step to finish. In the PlayStation 2 release its
+ * caller is MWSFSVR_CheckForceSvrBdr (0x1A34C0), which makes the test that mwlSfdSleepDecSvr makes
+ * here. (PS2 0x1A34E8) */
+static void mwsfsvr_ExecForceSvrBdr(MWPLY mwply) {
     Sint32 i;
 
     for (i = 0; i < 10; i++) {
-        mwsfd_SetSleepBdr(mwply, 1);
+        MWSFD_SetReqSvrBdrHn(mwply, 1);
         ADXM_WaitVsync();
-        mwsfd_SetSleepBdr(mwply, 0);
+        MWSFD_SetReqSvrBdrHn(mwply, 0);
         if (mwply->mwply_svr_flg != 1) {
             break;
         }
@@ -346,12 +351,12 @@ static void mwsfd_SleepLoop(MWPLY mwply) {
  * vsyncs. */
 void mwlSfdSleepDecSvr(MWPLY mwply) {
     mwPlySaveRsc();
-    mwsfd_SetSleepBdr(mwply, 1);
+    MWSFD_SetReqSvrBdrHn(mwply, 1);
     MWSFSVM_GotoIdleBorder();
-    mwsfd_SetSleepBdr(mwply, 0);
+    MWSFD_SetReqSvrBdrHn(mwply, 0);
     mwPlyRestoreRsc();
     if (mwply->mwply_svr_flg == 1) {
-        mwsfd_SleepLoop(mwply);
+        mwsfsvr_ExecForceSvrBdr(mwply);
     }
 }
 

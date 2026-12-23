@@ -343,7 +343,7 @@ void fn_8003636C(void) {
     if (lbl_805EE0B0 != NULL) {
         Sint32 stat = mwPlyGetStat(s_work.ply);
         if (stat != MWSFD_STAT_PLAYEND && stat != MWSFD_STAT_ERROR &&
-            mwPlySfdGetPaStat(s_work.ply) == 0) {
+            mwPlyIsPause(s_work.ply) == 0) {
             mwPlyPause(s_work.ply, 1);
             s_savedVolume = fn_80036464(0.0f);
         }
@@ -354,7 +354,7 @@ void fn_80036244(void) {
     if (lbl_805EE0B0 != NULL) {
         Sint32 stat = mwPlyGetStat(s_work.ply);
         if (stat != MWSFD_STAT_PLAYEND && stat != MWSFD_STAT_ERROR &&
-            mwPlySfdGetPaStat(s_work.ply) != 0) {
+            mwPlyIsPause(s_work.ply) != 0) {
             mwPlyPause(s_work.ply, 0);
             fn_80036464(s_savedVolume);
         }
@@ -365,7 +365,7 @@ BOOL fn_800361D8(void) {
     if (lbl_805EE0B0 != NULL) {
         Sint32 stat = mwPlyGetStat(s_work.ply);
         if (stat != MWSFD_STAT_PLAYEND && stat != MWSFD_STAT_ERROR &&
-            mwPlySfdGetPaStat(s_work.ply) != 0) {
+            mwPlyIsPause(s_work.ply) != 0) {
             return TRUE;
         }
     }

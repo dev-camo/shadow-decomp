@@ -371,7 +371,7 @@ void fn_801E1BD4(void) {
     u64 elapsed = RoundUpToPeriod(now, period) - start;
 
     if (lbl_805EE0B0 != 0) {
-        fn_8040305C();
+        mwPlySwitchToIdle();
     }
 
     if (!lbl_8057D6A0.field_0xC.field_0x8) {

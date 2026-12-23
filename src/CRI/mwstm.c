@@ -51,8 +51,8 @@ Bool MWSTM_IsFsStatErr(ADXSTM stm) {
     return ADXSTM_GetStat(stm) == ADXSTM_STAT_ERROR;
 }
 
-/* Nothing to finish on this platform; the MW player's library finish calls it. The name is inferred
- * (counterpart of MWSTM_InitStatic). */
+/* Nothing to finish on this platform; the MW player's library finish calls it. The name is from an
+ * unstripped PS2 binary of Sonic Heroes. */
 Sint32 MWSTM_FinishStatic(void) {
     return 0;
 }
