@@ -1,6 +1,6 @@
 /* RenderWare GameCube morph targets: writing an atomic's interpolated positions and normals into
- * its instanced data with quantized paired-single loads and stores. The original file name is
- * unknown. */
+ * its instanced data with quantized paired-single loads and stores. A debug build of another
+ * GameCube game with this version of the library has these functions in gcmorph.c. */
 #include "rw/rpworld.h"
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
@@ -11,64 +11,72 @@ RwUInt8 lbl_805EDDE8[5] = {1, 1, 2, 2, 4};
 
 asm void fn_804649C0(register void *dst, register const RwV3d *start, register const RwV3d *end,
                      register const RwReal *t, register RwInt32 numVertices,
-                     register RwInt32 srcSize, register RwInt32 dstSize, register RwInt32 padding);
+                     register RwUInt32 srcSize, register RwUInt32 dstSize,
+                     register RwInt32 padding);
 
-/* Returns the GQR6 store setting for normals of GX component type `type` (its quantization type,
- * and the scale of normals in bits 8-13) and stores the component size in *size (name inferred).
- * The initializer and stack layouts are consistent with an inlined helper (the tables' stack copies
- * lie in declaration order, which MWCC gives an inlined function's locals; block locals of the
- * caller itself lie in reverse order); its original form and signature are inferred. */
-static inline RwUInt32 NormalQuantization(RwUInt8 type, RwInt32 *size) {
-    RwUInt8 quantizeType[5] = {4, 6, 5, 7, 0};
-    RwUInt8 typeSize[5] = {1, 1, 2, 2, 4};
-    RwUInt8 normalScale[5] = {0, 6, 0, 14, 0};
+/* Sets the GQR6 store setting for positions in a vertex format (their quantization type, and their
+ * fraction bits in bits 8-13), or for floats without a format, and stores the component size in
+ * *outSize.
+ * The compiler expanded this function and the next one in fn_80464814. The debug build has both as
+ * functions of their own, with these names, parameters and variables. */
+static inline void _rwDlV3dInterpPosGQRSetup(RpGameCubeVertexFormat *fmt, RwUInt32 *outSize) {
+    register RwUInt32 gqr = 0; /* an asm operand needs a register */
 
-    *size = typeSize[type];
-    return quantizeType[type] | (normalScale[type] << 8);
+    if (fmt != NULL) {
+        gqr = lbl_805EDDE0[fmt->posType] | (fmt->posFrac << 8);
+        *outSize = lbl_805EDDE8[fmt->posType];
+    } else {
+        *outSize = 4;
+    }
+    asm { mtspr GQR6, gqr }
+}
+
+/* Sets the GQR6 store setting for normals in a vertex format (the quantization type of its normals,
+ * and their scale in bits 8-13), or for floats without a format. Stores the component size in
+ * *outSize and the size of what follows each normal in *outSkip. */
+static inline void _rwDlV3dInterpNormGQRSetup(RpGameCubeVertexFormat *fmt, RwUInt32 *outSize,
+                                              RwInt32 *outSkip) {
+    register RwUInt32 gqr = 0;
+
+    if (fmt != NULL) {
+        RwUInt8 vtxFmtTypeConvTable[5] = {4, 6, 5, 7, 0};
+        RwUInt8 vtxFmtSizeConvTable[5] = {1, 1, 2, 2, 4};
+        RwUInt8 vtxFmtNormConvTable[5] = {0, 6, 0, 14, 0};
+
+        gqr = (vtxFmtNormConvTable[fmt->normalType] << 8) | vtxFmtTypeConvTable[fmt->normalType];
+        *outSize = vtxFmtSizeConvTable[fmt->normalType];
+        /* binormals and tangents follow each normal */
+        *outSkip = fmt->normalNbt ? *outSize * 6 : 0;
+    } else {
+        *outSize = 4;
+        *outSkip = 0;
+    }
+    asm { mtspr GQR6, gqr }
 }
 
 /* Writes an atomic's positions, and its normals, interpolated between its interpolator's start
  * and end morph targets into its instanced data, in the vertex format's component types */
 void fn_80464814(RpGeometry *geometry, RpGameCubeInstanceData *instance,
                  RpInterpolator *interpolator) {
+    RwUInt32 size;
     void *data = instance->vertexDescriptors[0].data;
     RpMorphTarget *start = &geometry->morphTarget[interpolator->startMorphTarget];
     RpMorphTarget *end = &geometry->morphTarget[interpolator->endMorphTarget];
     RwReal t = interpolator->recipTime * interpolator->position;
-    RpGameCubeVertexFormat *format = GAMECUBEVERTEXFORMAT(geometry);
-    register RwUInt32 gqr6 = 0; /* asm operands need registers */
-    RwInt32 size;
 
-    if (format != NULL) {
-        gqr6 = lbl_805EDDE0[format->posType] | (format->posFrac << 8);
-        size = lbl_805EDDE8[format->posType];
-    } else {
-        size = 4;
-    }
-    asm { mtspr GQR6, gqr6 }
+    _rwDlV3dInterpPosGQRSetup(GAMECUBEVERTEXFORMAT(geometry), &size);
     fn_804649C0(data, start->verts, end->verts, &t, geometry->numVertices, 4, size, 0);
     DCFlushRange(instance->vertexDescriptors[0].data, geometry->numVertices * (size * 3));
 
     if (geometry->flags & rpGEOMETRYNORMALS) {
         void *normals = instance->vertexDescriptors[1].data;
-        register RwUInt32 normalGqr6 = 0;
-        RwInt32 normalSize;
         RwInt32 padding;
 
-        format = GAMECUBEVERTEXFORMAT(geometry);
-        if (format != NULL) {
-            normalGqr6 = NormalQuantization(format->normalType, &normalSize);
-            /* binormals and tangents follow each normal */
-            padding = format->normalNbt ? normalSize * 6 : 0;
-        } else {
-            normalSize = 4;
-            padding = 0;
-        }
-        asm { mtspr GQR6, normalGqr6 }
-        fn_804649C0(normals, start->normals, end->normals, &t, geometry->numVertices, 4, normalSize,
+        _rwDlV3dInterpNormGQRSetup(GAMECUBEVERTEXFORMAT(geometry), &size, &padding);
+        fn_804649C0(normals, start->normals, end->normals, &t, geometry->numVertices, 4, size,
                     padding);
         DCFlushRange(instance->vertexDescriptors[1].data,
-                     geometry->numVertices * (padding + normalSize * 3));
+                     geometry->numVertices * (padding + size * 3));
     }
     GXInvalidateVtxCache();
 }
@@ -82,7 +90,8 @@ void fn_80464814(RpGeometry *geometry, RpGameCubeInstanceData *instance,
  * so this is an asm function rather than a transcription of C. */
 asm void fn_804649C0(register void *dst, register const RwV3d *start, register const RwV3d *end,
                      register const RwReal *t, register RwInt32 numVertices,
-                     register RwInt32 srcSize, register RwInt32 dstSize, register RwInt32 padding) {
+                     register RwUInt32 srcSize, register RwUInt32 dstSize,
+                     register RwInt32 padding) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     andi. r11, numVertices, 0x1
