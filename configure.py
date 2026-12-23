@@ -1522,7 +1522,7 @@ config.libs = [
             Object(Matching, "Game/Balloon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BatteryArmy.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BatteryBlackKiller.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/Walker.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/Walker.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/ThrowBomb.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/WaitInitialize.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8020D1E8.cpp", cflags=cflags_game_cpp),
@@ -1560,7 +1560,7 @@ config.libs = [
             Object(Matching, "Game/EggLastMechSlotSwitch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcAmy.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AmyMotion.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/AirSaucer.cpp", cflags=cflags_game_noauto),
+            Object(NonMatching, "Game/AirSaucer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirWing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirWingCamera.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirWingModel.cpp", cflags=cflags_game_cpp),
@@ -1920,12 +1920,12 @@ config.libs = [
             # put the larva's constants (member function pointers, "BkLarva") ahead of the
             # generator's.
             Object(NonMatching, "Game/BkLarva.cpp", cflags=cflags_game_noauto),
-            Object(NonMatching, "Game/BkSoldier.cpp", cflags=cflags_game_noauto),
+            Object(NonMatching, "Game/BkSoldier.cpp", cflags=cflags_game_cpp),
             # One function differs: the static initialiser (USA (GUPE8P) 0x80191030) addresses its
             # statics 0x24 bytes further into .bss, because the original's .bss holds three more
             # 12-byte records of function-local statics ahead of them (18 against this build's 15).
             # 14 of the adjustment thunks are in another order.
-            Object(NonMatching, "Game/BkWingLarge.cpp", cflags=cflags_game_noauto),
+            Object(NonMatching, "Game/BkWingLarge.cpp", cflags=cflags_game_cpp),
             # Matches once the definitions that the linker discards are set aside: weak function
             # copies (among them the destructors of EnemyFlyerCommon, TEnemyCommonBase,
             # EnemyRefBase, FlyerCommonAI and BkWingSmallAI, UnkFlyerSetData_801907A8's constructor
@@ -1957,7 +1957,7 @@ config.libs = [
             # of its 171 words, all offsets into .rodata: the original has 0x1C zero bytes after the
             # TNumEdit type names and 0xC after the CharaColliBase name that nothing here produces,
             # so the strings after them are 0x28 lower in this build.
-            Object(NonMatching, "Game/GunRobot.cpp", cflags=cflags_game_noauto),
+            Object(NonMatching, "Game/GunRobot.cpp", cflags=cflags_game_cpp),
             # GunSoldier: 83 of 85 functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL
             # (GUPP8P). The weapon setup loads the weapon type before calling fn_8017D014 (same
             # residual as GunRobot); the label callback differs only in pooled data offsets. Data:
@@ -2482,13 +2482,12 @@ config.libs = [
             Object(NonMatching, "Game/GunBigfoot.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x80288530-0x80289790
             # with its .rodata, .data, .sdata, .sbss and .sdata2. Normal builds link the original
-            # object. This source emits all 73 of the split's functions, 71 of them with the
+            # object. This source emits all 73 of the split's functions, 72 of them with the
             # original's instructions, plus 137 definitions only this build has (134 weak copies
-            # of shared inline functions and three local template constructors). BkGiantTask's
-            # destructor expands EnemyTemplate<BkGiant, BkGiantAI>'s destructor (61 words against
-            # 36; see the note in the source). In fn_8019B3A0, 22 of 49 words differ: the original
-            # loads the weapon type right after operator new and the saved registers trade places.
-            Object(NonMatching, "Game/BkGiant.cpp", cflags=cflags_game_noauto),
+            # of shared inline functions and three local template constructors). In fn_8019B3A0, 22
+            # of 49 words differ: the original loads the weapon type right after operator new and
+            # the saved registers trade places.
+            Object(NonMatching, "Game/BkGiant.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x80289790-0x8028CD0C
             # with its .rodata, .data, .sdata, .sbss and .sdata2. Normal builds link the original
             # object. This source emits all 143 of the split's functions, 141 of them with the
@@ -2528,7 +2527,7 @@ config.libs = [
             Object(Matching, "Game/fn_80254E90.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EscapePlane.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EscapePlaneRail.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/BkNinja.cpp", cflags=cflags_game_noauto),
+            Object(NonMatching, "Game/BkNinja.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkNinjaAI.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/BkChaos.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/BkChaosAI.cpp", cflags=cflags_game_cpp),

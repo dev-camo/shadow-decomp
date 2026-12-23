@@ -121,13 +121,6 @@ GunRobot::GunRobot() : EnemyWalker(ENEMY_GUN_ROBOT), m_weapon(0), field_0x2E8(0.
     fn_8040E988(&field_0x2E8);
 }
 
-/* Matching workaround: auto_inline around this destructor. The original's GunRobotTask destructor
- * calls EnemyTemplate's, which calls this one. With the stock GC/2.7 compiler and -inline noauto,
- * GunRobotTask's expands EnemyTemplate's (61 words against 36) unless auto_inline is on here.
- * Defining this destructor inline gives the same code but moves it out of the original's function
- * order. A tooling constraint, not a claim about the original source. Revisit when this file leaves
- * cflags_game_noauto. */
-#pragma auto_inline on
 GunRobot::~GunRobot() {
     if (m_weapon != 0) {
         delete m_weapon;
@@ -137,7 +130,6 @@ GunRobot::~GunRobot() {
         m_effect.lock()->RequestStop();
     }
 }
-#pragma auto_inline reset
 
 int GunRobot::fn_80191A58() {
     if (m_setData.bodyType == 0) {

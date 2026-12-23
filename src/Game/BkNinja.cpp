@@ -152,13 +152,6 @@ BkNinja::BkNinja() : EnemyWalkerCommon(ENEMY_BK_NINJA), field_0x2CC(0), field_0x
     fn_8040E988(&field_0x31C);
 }
 
-/* Matching workaround: auto_inline around this destructor. The original's BkNinjaTask destructor
- * calls EnemyTemplate's, which calls this one. With the stock GC/2.7 compiler and -inline noauto,
- * BkNinjaTask's expands EnemyTemplate's (61 words against 36) unless auto_inline is on here.
- * Defining this destructor inline gives the same code but moves it out of the original's function
- * order. A tooling constraint, not a claim about the original source. Revisit when this file leaves
- * cflags_game_noauto. */
-#pragma auto_inline on
 BkNinja::~BkNinja() {
     if (!m_enemy->m_set->fn_8018EBA0()) {
         fn_802AC828();
@@ -168,7 +161,6 @@ BkNinja::~BkNinja() {
         field_0x2CC = 0;
     }
 }
-#pragma auto_inline reset
 
 Vector3 BkNinja::fn_802AD840(int index) const {
     if (index == 0) {

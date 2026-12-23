@@ -356,9 +356,6 @@ BkGiantTask::BkGiantTask(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_name = s_name;
 }
 
-/* Not matching: the original calls the EnemyTemplate destructor; ours expands it (61 words against
- * 36). Turning auto_inline on around ~BkGiant would fix this one, but EnemyTemplate's destructor
- * would then expand ~BkGiant, which the original calls. */
 BkGiantTask::~BkGiantTask() {}
 
 } // namespace BkGiant
