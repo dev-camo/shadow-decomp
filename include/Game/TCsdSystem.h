@@ -18,16 +18,16 @@ template <class T> class RCPtr;
 
 struct RwTexDictionary;
 
-/* The game's allocator for the CSD library (class name and both bases from RTTI): Instance
- * creates the one object, whose constructor sets the library up and makes the object its
- * allocator. Its allocations come from fn_80049B90 with kind 1 and go back through fn_80049B34.
- * The class also has the helpers that attach texture lists to projects and name project files.
- * Defined in Game/TCsdSystem.cpp; the game's copy of Instance is in Game/TPjsCsd.cpp, the first
- * file that calls it. */
+/* The game's allocator for the CSD library (class name and both bases from RTTI). The list of its
+ * bases (USA (GUPE8P) 0x8051CFA0) names the last one first and has offset 0 for both, so the empty
+ * Singleton is the first base. Instance creates the one object, whose constructor sets the library
+ * up and makes the object its allocator. Its allocations come from fn_80049B90 with kind 1 and go
+ * back through fn_80049B34. The class also has the helpers that attach texture lists to projects
+ * and name project files. Defined in Game/TCsdSystem.cpp; the game's copy of Instance is in
+ * Game/TPjsCsd.cpp, the first file that calls it. */
 class TCsdSystem
-    : public Chao::CSD::CMemoryAlloc,
-      public Sonicteam::System::Singleton<TCsdSystem,
-                                          Sonicteam::System::CreateStatic<TCsdSystem> > {
+    : public Sonicteam::System::Singleton<TCsdSystem, Sonicteam::System::CreateStatic<TCsdSystem> >,
+      public Chao::CSD::CMemoryAlloc {
   public:
     TCsdSystem();
     virtual ~TCsdSystem();

@@ -54815,7 +54815,8 @@ instance$localstatic3$Create__Q39Sonicteam6System35CreateStatic<19UnkManager_800
 lbl_80573338 = .bss:0x80573338; // type:object size:0x10
 lbl_80573348 = .bss:0x80573348; // type:object size:0x30
 lbl_80573378 = .bss:0x80573378; // type:object size:0x40
-lbl_805733B8 = .bss:0x805733B8; // type:object size:0x50
+lbl_805733B8 = .bss:0x805733B8; // type:object size:0x40
+lbl_805733F8 = .bss:0x805733F8; // type:object size:0xC scope:local
 lbl_80573408 = .bss:0x80573408; // type:object size:0xC scope:local
 instance$localstatic3$Create__Q39Sonicteam6System35CreateStatic<19UnkManager_80044254>Fv = .bss:0x80573414; // type:object size:0x448 scope:weak
 s_queues = .bss:0x80573860; // type:object size:0xC scope:local
