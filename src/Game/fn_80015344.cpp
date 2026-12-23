@@ -46,7 +46,7 @@ Unk80015A7C::Unk80015A7C(RpClump *clump, _stMtnPlayWork *control) {
     if (hierarchy != 0) {
         RpClumpForAllAtomics(field_0x0, fn_80015698, hierarchy);
         hierarchy->flags |= rpHANIMHIERARCHYNOMATRICES;
-        fn_804474D8(hierarchy);
+        RpHAnimHierarchyAttach(hierarchy);
     }
     RwFrame *root = RwFrameGetRoot(static_cast<RwFrame *>(field_0x0->object.parent));
     fn_80015570(root, this);
@@ -137,7 +137,7 @@ static void fn_80015740(Unk80015A7C *self) {
 }
 
 static RwFrame *fn_800156E4(RwFrame *frame, void *data) {
-    RpHAnimHierarchy *hierarchy = fn_8044757C(frame);
+    RpHAnimHierarchy *hierarchy = RpHAnimFrameGetHierarchy(frame);
     if (hierarchy == 0) {
         RwFrameForAllChildren(frame, fn_800156E4, data);
         return frame;
@@ -147,8 +147,8 @@ static RwFrame *fn_800156E4(RwFrame *frame, void *data) {
 }
 
 static RpAtomic *fn_80015698(RpAtomic *atomic, void *data) {
-    if (fn_8044CCAC(atomic->geometry) != 0) {
-        fn_8044CC98(atomic, static_cast<RpHAnimHierarchy *>(data));
+    if (RpSkinGeometryGetSkin(atomic->geometry) != 0) {
+        RpSkinAtomicSetHAnimHierarchy(atomic, static_cast<RpHAnimHierarchy *>(data));
     }
     return atomic;
 }
@@ -183,7 +183,7 @@ static inline void BindHierarchyNodes(Unk80015A7C *self, RpHAnimHierarchy *hiera
 
 static RwFrame *fn_80015570(RwFrame *frame, void *data) {
     if (static_cast<Unk80015A7C *>(data)->field_0x4 != 0) {
-        RpHAnimHierarchy *hierarchy = fn_8044757C(frame);
+        RpHAnimHierarchy *hierarchy = RpHAnimFrameGetHierarchy(frame);
         if (hierarchy != 0) {
             BindHierarchyNodes(static_cast<Unk80015A7C *>(data), hierarchy);
         }

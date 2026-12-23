@@ -1,14 +1,14 @@
 /* RenderWare skinning plugin (plugin ID 0x116), GameCube: the kernel that combines the bone
- * matrices for the skin pipeline (fn_8044D344). It is hand-written assembly like the kernels in
- * skingcnasm.c, which use its matrices. */
+ * matrices for the skin pipeline (_rpSkinMatrixBlendUpdate). It is hand-written assembly like the
+ * kernels in skingcnasm.c, which use its matrices. */
 #include "rw/rpskin.h"
 
 /* Combines the bone matrices of a skin: for each of the numBoneIds bones listed in boneIds,
  * matrices[bone] = skinToBone[bone] * boneMatrices[bone] * toSkin, multiplying row vectors with the
  * translation. The matrices' flags are not written. */
-asm void fn_80450D6C(register RwMatrix *matrices, register RwMatrix *skinToBone,
-                     register RwMatrix *boneMatrices, register RwMatrix *toSkin,
-                     register RwUInt8 *boneIds, register RwUInt32 numBoneIds) {
+asm void _rpSkinMatrixBlendUpdateASM(register RwMatrix *matrices, register RwMatrix *skinToBone,
+                                     register RwMatrix *boneMatrices, register RwMatrix *toSkin,
+                                     register RwUInt8 *boneIds, register RwUInt32 numBoneIds) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the non-volatile registers it uses */

@@ -4,11 +4,11 @@
 #include "rw/rpptank.h"
 #include <dolphin/gx.h>
 
-static const GXColor lbl_805FB078 = {255, 255, 255, 255}; /* white */
-static const GXColor lbl_805FB07C = {0, 0, 0, 255};       /* black */
+static const GXColor OpaqueWhite = {255, 255, 255, 255};
+static const GXColor OpaqueBlack = {0, 0, 0, 255};
 
 /* The lighting callback of the tank pipeline: only tanks with normals are lit */
-void *fn_80448CB0(void *object, RpGameCubeRenderMesh *renderMesh) {
+void *_rxPTankGameCubeLightingCallback(void *object, RpGameCubeRenderMesh *renderMesh) {
     if ((renderMesh->geometryFlags & rpGEOMETRYNORMALS) == rpGEOMETRYNORMALS) {
         _rxGCAtomicDefaultLightingCallback(object, renderMesh);
     } else {
@@ -60,7 +60,7 @@ static inline void PTankDrawParticles(RpAtomic *atomic) {
 
 /* The render callback of the tank pipeline: sets up GX for the tank's streams and runs its
  * particle kernel */
-RpAtomic *fn_80448D04(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
+RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
     GXColorSrc ambSrc;
     GXColorSrc matSrc;
     GXBool enable;
@@ -106,11 +106,11 @@ RpAtomic *fn_80448D04(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
                 RwRGBAFromRwRGBAReal(&ambient, &renderMesh->ambientColor);
                 GXSetChanAmbColor(GX_COLOR0A0, *(GXColor *)&ambient);
             } else {
-                GXSetChanAmbColor(GX_COLOR0A0, lbl_805FB07C);
+                GXSetChanAmbColor(GX_COLOR0A0, OpaqueBlack);
             }
         }
         matSrc = GX_SRC_REG;
-        GXSetChanMatColor(GX_COLOR0A0, lbl_805FB078);
+        GXSetChanMatColor(GX_COLOR0A0, OpaqueWhite);
     } else {
         enable = GX_FALSE;
         ambSrc = GX_SRC_REG;
@@ -125,7 +125,7 @@ RpAtomic *fn_80448D04(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
                 RwRGBAFromRwRGBAReal(&ambient, &renderMesh->ambientColor);
                 GXSetChanMatColor(GX_COLOR0A0, *(GXColor *)&ambient);
             } else {
-                GXSetChanMatColor(GX_COLOR0A0, lbl_805FB07C);
+                GXSetChanMatColor(GX_COLOR0A0, OpaqueBlack);
             }
         }
     }

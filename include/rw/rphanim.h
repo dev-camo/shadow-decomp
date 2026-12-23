@@ -80,27 +80,28 @@ typedef struct RpHAnimFrameExtension {
 CHECK_SIZEOF(RpHAnimFrameExtension, 0x8);
 
 /* hierarchies */
-RpHAnimHierarchy *fn_804472AC(RwInt32 numNodes, RwUInt32 *nodeFlags, RwInt32 *nodeIDs,
-                              RwInt32 flags, RwInt32 maxInterpKeyFrameSize);
-RpHAnimHierarchy *fn_80447418(RpHAnimHierarchy *hierarchy);
-RpHAnimHierarchy *fn_804474D8(RpHAnimHierarchy *hierarchy); /* attaches to the frames by ID */
-RpHAnimHierarchy *fn_8044757C(RwFrame *frame);              /* the hierarchy of a frame */
-RwInt32 fn_8044758C(RwFrame *frame);
+RpHAnimHierarchy *RpHAnimHierarchyCreate(RwInt32 numNodes, RwUInt32 *nodeFlags, RwInt32 *nodeIDs,
+                                         RwInt32 flags, RwInt32 maxInterpKeyFrameSize);
+RpHAnimHierarchy *RpHAnimHierarchyDestroy(RpHAnimHierarchy *hierarchy);
+/* attaches to the frames by ID */
+RpHAnimHierarchy *RpHAnimHierarchyAttach(RpHAnimHierarchy *hierarchy);
+RpHAnimHierarchy *RpHAnimFrameGetHierarchy(RwFrame *frame);
+RwInt32 RpHAnimFrameGetID(RwFrame *frame);
 /* attaches the plugin to the engine and to frames and registers its stream callbacks: TRUE on
  * success (defined in rw/plugin/hanim/rphanim.c) */
-RwBool fn_80447200(void);
+RwBool RpHAnimPluginAttach(void);
 
 /* the keyframe scheme */
-void fn_80445CF4(RwMatrix *matrix, RpHAnimInterpFrame *frame);
-void fn_80445E08(RpHAnimInterpFrame *out, RpHAnimKeyFrame *in1, RpHAnimKeyFrame *in2, RwReal time,
-                 void *customData);
-void fn_8044621C(RpHAnimInterpFrame *out, RpHAnimInterpFrame *in1, RpHAnimInterpFrame *in2,
-                 RwReal alpha);
-RtAnimAnimation *fn_80446620(RwStream *stream, RtAnimAnimation *animation);
-RwBool fn_804466DC(const RtAnimAnimation *animation, RwStream *stream);
-RwInt32 fn_80446780(const RtAnimAnimation *animation);
-void fn_80446790(RpHAnimKeyFrame *frame, RpHAnimKeyFrame *start);
-void fn_804468D0(RpHAnimKeyFrame *out, RpHAnimKeyFrame *in1, RpHAnimKeyFrame *in2);
+void RpHAnimKeyFrameApply(RwMatrix *matrix, RpHAnimInterpFrame *frame);
+void RpHAnimKeyFrameInterpolate(RpHAnimInterpFrame *out, RpHAnimKeyFrame *in1, RpHAnimKeyFrame *in2,
+                                RwReal time, void *customData);
+void RpHAnimKeyFrameBlend(RpHAnimInterpFrame *out, RpHAnimInterpFrame *in1, RpHAnimInterpFrame *in2,
+                          RwReal alpha);
+RtAnimAnimation *RpHAnimKeyFrameStreamRead(RwStream *stream, RtAnimAnimation *animation);
+RwBool RpHAnimKeyFrameStreamWrite(const RtAnimAnimation *animation, RwStream *stream);
+RwInt32 RpHAnimKeyFrameStreamGetSize(const RtAnimAnimation *animation);
+void RpHAnimKeyFrameMulRecip(RpHAnimKeyFrame *frame, RpHAnimKeyFrame *start);
+void RpHAnimKeyFrameAdd(RpHAnimKeyFrame *out, RpHAnimKeyFrame *in1, RpHAnimKeyFrame *in2);
 
 #ifdef __cplusplus
 }

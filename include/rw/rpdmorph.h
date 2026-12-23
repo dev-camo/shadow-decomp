@@ -63,9 +63,10 @@ typedef struct RpDMorphGeometry {
 } RpDMorphGeometry;
 CHECK_SIZEOF(RpDMorphGeometry, 0x1C);
 
-extern RwInt32 lbl_805F1428; /* geometry plugin offset */
+extern RwInt32 rpDMorphGeometryDataOffset; /* geometry plugin offset */
 
-#define DMORPHGEOMETRY(geometry) (*RWPLUGINOFFSET(RpDMorphGeometry *, geometry, lbl_805F1428))
+#define DMORPHGEOMETRY(geometry)                                                                   \
+    (*RWPLUGINOFFSET(RpDMorphGeometry *, geometry, rpDMorphGeometryDataOffset))
 
 #define rpDMORPHNOFRAME 0xFFFFFFFF
 
@@ -114,9 +115,9 @@ typedef struct RpDMorphAtomic {
 } RpDMorphAtomic;
 CHECK_SIZEOF(RpDMorphAtomic, 0xC);
 
-extern RwInt32 lbl_805F1430; /* atomic plugin offset */
+extern RwInt32 rpDMorphAtomicDataOffset; /* atomic plugin offset */
 
-#define DMORPHATOMIC(atomic) RWPLUGINOFFSET(RpDMorphAtomic, atomic, lbl_805F1430)
+#define DMORPHATOMIC(atomic) RWPLUGINOFFSET(RpDMorphAtomic, atomic, rpDMorphAtomicDataOffset)
 
 /* GameCube: the header of a delta morph vertex buffer: the GX draw sync token of its last use, then
  * the buffer's resource entry just before the 32-byte aligned streams (inferred) */
@@ -129,32 +130,32 @@ CHECK_SIZEOF(DMorphVertexBuffer, 0x2);
 #define DMORPHVERTEXBUFFER(vertices) ((DMorphVertexBuffer *)(DMORPHVERTEXBUFFERENTRY(vertices) + 1))
 
 /* geometries */
-RpGeometry *fn_8044382C(RpGeometry *geometry, RwUInt32 numDMorphTargets);
-RpGeometry *fn_80443908(RpGeometry *geometry);
-RpGeometry *fn_804439A8(RpGeometry *geometry, RwUInt32 index);
-RwUInt32 fn_80443A54(const RpGeometry *geometry);
+RpGeometry *RpDMorphGeometryCreateDMorphTargets(RpGeometry *geometry, RwUInt32 numDMorphTargets);
+RpGeometry *RpDMorphGeometryDestroyDMorphTargets(RpGeometry *geometry);
+RpGeometry *RpDMorphGeometryRemoveDMorphTarget(RpGeometry *geometry, RwUInt32 index);
+RwUInt32 RpDMorphGeometryGetNumDMorphTargets(const RpGeometry *geometry);
 
 /* atomics */
-RpAtomic *fn_80444284(RpAtomic *atomic);
+RpAtomic *RpDMorphAtomicInitialize(RpAtomic *atomic);
 RpAtomic *fn_804442A4(RpAtomic *atomic, RwInt32 pipelineIndex);
 /* the weight of each target, allocated on first use; NULL if the allocation fails */
-RwReal *fn_804442E4(RpAtomic *atomic);
+RwReal *RpDMorphAtomicGetDMorphValues(RpAtomic *atomic);
 /* sets the animation and starts each target at its first frame; NULL stops it */
-RpAtomic *fn_804443A0(RpAtomic *atomic, RpDMorphAnimation *animation);
+RpAtomic *RpDMorphAtomicSetAnimation(RpAtomic *atomic, RpDMorphAnimation *animation);
 /* advances the animation by delta */
-RpAtomic *fn_80444630(RpAtomic *atomic, RwReal delta);
+RpAtomic *RpDMorphAtomicAddTime(RpAtomic *atomic, RwReal delta);
 RpAtomic *fn_80445CE0(RpAtomic *atomic, RwInt32 pipelineIndex); /* inferred: sets its pipeline */
 
 /* plugin attachment and pipelines */
-RwBool fn_8044484C(void); /* attaches the plugin to the engine, geometries and atomics */
-RwBool fn_804437B0(void);
-RwBool fn_8044420C(void);
+RwBool RpDMorphPluginAttach(void); /* attaches the plugin to the engine, geometries and atomics */
+RwBool _rpDMorphGeometryPluginAttach(void);
+RwBool _rpDMorphAtomicPluginAttach(void);
 RwBool fn_80445C38(RwInt32 pluginData); /* inferred: creates the plugin's pipelines */
 RwBool fn_80445C9C(void);               /* inferred: destroys them */
 
 /* animations */
-RpDMorphAnimation *fn_80442B98(RpDMorphAnimation *animation);
-RpDMorphAnimation *fn_80442C24(RwStream *stream);
+RpDMorphAnimation *RpDMorphAnimationDestroy(RpDMorphAnimation *animation);
+RpDMorphAnimation *RpDMorphAnimationStreamRead(RwStream *stream);
 
 #ifdef __cplusplus
 }

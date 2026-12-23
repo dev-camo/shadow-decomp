@@ -119,7 +119,7 @@ RpAtomic *EffectManagerRW3::fn_804324C4(int count) {
 }
 
 void EffectManagerRW3::fn_804324A0(RpAtomic *atomic, int count) {
-    fn_804483E8(atomic);
+    RpPTankAtomicDestroy(atomic);
 }
 
 void EffectManagerRW3::fn_804323F8() {
@@ -130,7 +130,7 @@ void EffectManagerRW3::fn_804323F8() {
         next = node->next;
         if (node->field_0x4 == 0) {
             if (node->atomic != 0) {
-                fn_804483E8(node->atomic);
+                RpPTankAtomicDestroy(node->atomic);
             }
             if (previous != 0) {
                 previous->next = next;
@@ -151,7 +151,7 @@ void EffectManagerRW3::fn_8043237C() {
     while (node != 0) {
         UnkEffectManagerRW3Data2C *next = node->next;
         if (node->atomic != 0) {
-            fn_804483E8(node->atomic);
+            RpPTankAtomicDestroy(node->atomic);
         }
         --field_0x30;
         fn_8042A5D0()->Free(node);

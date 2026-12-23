@@ -13,21 +13,21 @@
 #define rpMATFXWORLDSECTORPIPELINE 2
 
 /* white and opaque black */
-static const GXColor lbl_805FB450 = {255, 255, 255, 255};
-static const GXColor lbl_805FB454 = {0, 0, 0, 255};
+static const GXColor opaqueWhite = {255, 255, 255, 255};
+static const GXColor opaqueBlack = {0, 0, 0, 255};
 
 /* The GX state that the material effects renderers share between the meshes of an object */
 static struct {
     /* 0x0 */ RwBool channelDefault;       /* the colour channel is set up */
     /* 0x4 */ RpMaterial *channelMaterial; /* whose colours are set */
     /* 0x8 */ RwBool tevDefault;           /* a single texture stage is set up */
-} lbl_805E32C8;
-CHECK_SIZEOF(lbl_805E32C8, 0xC);
+} FXStateCache;
+CHECK_SIZEOF(FXStateCache, 0xC);
 
 /* declared in reverse address order (the compiler places them in .sbss last first) */
-static RxPipeline *lbl_805F16C0; /* the world sector pipeline */
-static RxPipeline *lbl_805F16BC; /* the atomic pipeline */
-RpGameCubeVertexFormat *lbl_805F16B8;
+static RxPipeline *_RpMatFXWorldSectorPipe; /* the world sector pipeline */
+static RxPipeline *_RpMatFXAtomicPipe;      /* the atomic pipeline */
+RpGameCubeVertexFormat *_rpGCMatFXVtxFmtNBT;
 
 /* The compiler expanded the static inline functions of this file. A debug build of another GameCube
  * game with this version of the library has them as functions of their own, with these names,
@@ -45,14 +45,14 @@ static inline void _rxGCChannelLightingSetup(RpGameCubeRenderMesh *pipeData) {
         } else {
             ambColorSrc = GX_SRC_REG;
             if (!pipeData->hasAmbient) {
-                GXSetChanAmbColor(GX_COLOR0A0, lbl_805FB454);
+                GXSetChanAmbColor(GX_COLOR0A0, opaqueBlack);
             }
         }
         GXSetNumChans(1);
         GXSetChanCtrl(GX_COLOR0A0, GX_TRUE, ambColorSrc, GX_SRC_REG, pipeData->lightMask,
                       GX_DF_CLAMP, GX_AF_SPOT);
         if (!(flags & rpGEOMETRYMODULATEMATERIALCOLOR)) {
-            GXSetChanMatColor(GX_COLOR0A0, lbl_805FB450);
+            GXSetChanMatColor(GX_COLOR0A0, opaqueWhite);
         }
     } else if (flags & rpGEOMETRYPRELIT) {
         if (flags & rpGEOMETRYMODULATEMATERIALCOLOR) {
@@ -66,7 +66,7 @@ static inline void _rxGCChannelLightingSetup(RpGameCubeRenderMesh *pipeData) {
         }
     } else {
         if (!pipeData->hasAmbient && !(flags & rpGEOMETRYMODULATEMATERIALCOLOR)) {
-            GXSetChanMatColor(GX_COLOR0A0, lbl_805FB454);
+            GXSetChanMatColor(GX_COLOR0A0, opaqueBlack);
         }
         GXSetNumChans(1);
         GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE,
@@ -77,7 +77,7 @@ static inline void _rxGCChannelLightingSetup(RpGameCubeRenderMesh *pipeData) {
 /* Sets the GX channel colours of a mesh for a material: with lights, the ambient light scaled by
  * the material's ambient coefficient and the material colour; without, the material colour lit by
  * the ambient light */
-static void fn_804A2C90(RpGameCubeRenderMesh *pipeData, RpMaterial *material) {
+static void _rxGCChannelMaterialSetup(RpGameCubeRenderMesh *pipeData, RpMaterial *material) {
     GXColor color;
     RwReal ambCoeff;
     RwRGBAReal *ambColor = &pipeData->ambientColor;
@@ -140,10 +140,10 @@ static inline void _rxGCTevDefaultSetup(RpGameCubeRenderMesh *pipeData) {
     }
 }
 
-void fn_804A2F08(void) {
-    lbl_805E32C8.tevDefault = FALSE;
-    lbl_805E32C8.channelDefault = FALSE;
-    lbl_805E32C8.channelMaterial = NULL;
+void _rpDlMatFXStateCacheInit(void) {
+    FXStateCache.tevDefault = FALSE;
+    FXStateCache.channelDefault = FALSE;
+    FXStateCache.channelMaterial = NULL;
 }
 
 /* Makes a texture matrix that projects normals: into the space of a frame (or of the camera), then
@@ -219,17 +219,17 @@ static inline void SetSingleTextureWithAlphaComp(RwTexture *texture) {
 /* Renders a mesh without material effects */
 static inline void MeshRenderStandard(RpMesh *mesh, RpGameCubeDisplayList *dList,
                                       RpGameCubeRenderMesh *pipeData) {
-    if (!lbl_805E32C8.channelDefault) {
+    if (!FXStateCache.channelDefault) {
         _rxGCChannelLightingSetup(pipeData);
-        lbl_805E32C8.channelDefault = TRUE;
+        FXStateCache.channelDefault = TRUE;
     }
-    if (lbl_805E32C8.channelMaterial != mesh->material) {
-        fn_804A2C90(pipeData, mesh->material);
-        lbl_805E32C8.channelMaterial = mesh->material;
+    if (FXStateCache.channelMaterial != mesh->material) {
+        _rxGCChannelMaterialSetup(pipeData, mesh->material);
+        FXStateCache.channelMaterial = mesh->material;
     }
-    if (!lbl_805E32C8.tevDefault) {
+    if (!FXStateCache.tevDefault) {
         _rxGCTevDefaultSetup(pipeData);
-        lbl_805E32C8.tevDefault = TRUE;
+        FXStateCache.tevDefault = TRUE;
     }
     SetSingleTextureWithAlphaComp(mesh->material->texture);
     GXCallDisplayList(dList->data, dList->size);
@@ -242,23 +242,23 @@ static inline void MeshRenderUVAnim(RpMesh *mesh, RpGameCubeDisplayList *dList,
     RwMatrix *matrix;
     Mtx mtx;
 
-    if (!lbl_805E32C8.channelDefault) {
+    if (!FXStateCache.channelDefault) {
         _rxGCChannelLightingSetup(pipeData);
-        lbl_805E32C8.channelDefault = TRUE;
+        FXStateCache.channelDefault = TRUE;
     }
-    if (lbl_805E32C8.channelMaterial != mesh->material) {
-        fn_804A2C90(pipeData, mesh->material);
-        lbl_805E32C8.channelMaterial = mesh->material;
+    if (FXStateCache.channelMaterial != mesh->material) {
+        _rxGCChannelMaterialSetup(pipeData, mesh->material);
+        FXStateCache.channelMaterial = mesh->material;
     }
-    if (!lbl_805E32C8.tevDefault) {
+    if (!FXStateCache.tevDefault) {
         _rxGCTevDefaultSetup(pipeData);
-        lbl_805E32C8.tevDefault = TRUE;
+        FXStateCache.tevDefault = TRUE;
     }
     matrix = uvAnimData->baseTransform;
     if (matrix != NULL) {
         MATFXLOADUVTRANSFORM(mtx, matrix);
         GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
-        lbl_805E32C8.tevDefault = FALSE;
+        FXStateCache.tevDefault = FALSE;
     }
     SetSingleTextureWithAlphaComp(mesh->material->texture);
     GXCallDisplayList(dList->data, dList->size);
@@ -266,28 +266,29 @@ static inline void MeshRenderUVAnim(RpMesh *mesh, RpGameCubeDisplayList *dList,
 
 /* Renders a mesh with a second texture pass blended over it.
  * Matching workaround: nothing uses vbHeader. The debug build has this variable here and in
- * fn_804A3308, in a register, so it is set there (what to is inferred from fn_804A5280). The
- * compiler counts it: with it the function has 519 statements and expressions, without it 509, and
- * up to 512 the compiler would expand the function in fn_804A457C, which calls it (0x804A47C4).
- * Revisit if the function turns out to be longer for another reason. */
-static void fn_804A2F24(RpMesh *mesh, RpGameCubeDisplayList *dList,
-                        RpGameCubeRenderMesh *pipeData) {
+ * MeshRenderUVAnimDual, in a register, so it is set there (what to is inferred from
+ * _rpGCMatFXRenderCallback). The compiler counts it: with it the function has 519 statements and
+ * expressions, without it 509, and up to 512 the compiler would expand the function in
+ * _rpDlMatFXMeshRender, which calls it (0x804A47C4). Revisit if the function turns out to be longer
+ * for another reason. */
+static void MeshRenderDual(RpMesh *mesh, RpGameCubeDisplayList *dList,
+                           RpGameCubeRenderMesh *pipeData) {
     RwInt32 srcBlend;
     RwInt32 dstBlend;
     RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
     MatFXDualData *dualData = &(*MATFXMATERIALGETDATA(mesh->material))->data[0].data.dual;
 
-    if (!lbl_805E32C8.channelDefault) {
+    if (!FXStateCache.channelDefault) {
         _rxGCChannelLightingSetup(pipeData);
-        lbl_805E32C8.channelDefault = TRUE;
+        FXStateCache.channelDefault = TRUE;
     }
-    if (lbl_805E32C8.channelMaterial != mesh->material) {
-        fn_804A2C90(pipeData, mesh->material);
-        lbl_805E32C8.channelMaterial = mesh->material;
+    if (FXStateCache.channelMaterial != mesh->material) {
+        _rxGCChannelMaterialSetup(pipeData, mesh->material);
+        FXStateCache.channelMaterial = mesh->material;
     }
-    if (!lbl_805E32C8.tevDefault) {
+    if (!FXStateCache.tevDefault) {
         _rxGCTevDefaultSetup(pipeData);
-        lbl_805E32C8.tevDefault = TRUE;
+        FXStateCache.tevDefault = TRUE;
     }
     SetSingleTextureWithAlphaComp(mesh->material->texture);
     GXCallDisplayList(dList->data, dList->size);
@@ -298,7 +299,7 @@ static void fn_804A2F24(RpMesh *mesh, RpGameCubeDisplayList *dList,
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)dualData->dstBlendMode);
     if (pipeData->geometryFlags & rpGEOMETRYTEXTURED2) {
         GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY);
-        lbl_805E32C8.tevDefault = FALSE;
+        FXStateCache.tevDefault = FALSE;
     }
     SetSingleTextureWithAlphaComp(dualData->texture);
     GXCallDisplayList(dList->data, dList->size);
@@ -308,27 +309,27 @@ static void fn_804A2F24(RpMesh *mesh, RpGameCubeDisplayList *dList,
 
 /* Renders a mesh with its base texture coordinates transformed, then a second texture pass with
  * its own transform */
-static void fn_804A3308(RpMesh *mesh, RpGameCubeDisplayList *dList,
-                        RpGameCubeRenderMesh *pipeData) {
+static void MeshRenderUVAnimDual(RpMesh *mesh, RpGameCubeDisplayList *dList,
+                                 RpGameCubeRenderMesh *pipeData) {
     RwInt32 srcBlend;
     RwInt32 dstBlend;
-    /* not used, as in fn_804A2F24 */
+    /* not used, as in MeshRenderDual */
     RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
     MatFXDualData *dualData = &(*MATFXMATERIALGETDATA(mesh->material))->data[1].data.dual;
     MatFXUVAnimData *uvAnimData = &(*MATFXMATERIALGETDATA(mesh->material))->data[0].data.uvAnim;
     Mtx mtx;
 
-    if (!lbl_805E32C8.channelDefault) {
+    if (!FXStateCache.channelDefault) {
         _rxGCChannelLightingSetup(pipeData);
-        lbl_805E32C8.channelDefault = TRUE;
+        FXStateCache.channelDefault = TRUE;
     }
-    if (lbl_805E32C8.channelMaterial != mesh->material) {
-        fn_804A2C90(pipeData, mesh->material);
-        lbl_805E32C8.channelMaterial = mesh->material;
+    if (FXStateCache.channelMaterial != mesh->material) {
+        _rxGCChannelMaterialSetup(pipeData, mesh->material);
+        FXStateCache.channelMaterial = mesh->material;
     }
-    if (!lbl_805E32C8.tevDefault) {
+    if (!FXStateCache.tevDefault) {
         _rxGCTevDefaultSetup(pipeData);
-        lbl_805E32C8.tevDefault = TRUE;
+        FXStateCache.tevDefault = TRUE;
     }
     if (uvAnimData->baseTransform != NULL) {
         MATFXLOADUVTRANSFORM(mtx, uvAnimData->baseTransform);
@@ -342,15 +343,15 @@ static void fn_804A3308(RpMesh *mesh, RpGameCubeDisplayList *dList,
         if (uvAnimData->dualTransform != NULL) {
             MATFXLOADUVTRANSFORM(mtx, uvAnimData->dualTransform);
             GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX0);
-            lbl_805E32C8.tevDefault = FALSE;
+            FXStateCache.tevDefault = FALSE;
         } else {
             GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY);
-            lbl_805E32C8.tevDefault = FALSE;
+            FXStateCache.tevDefault = FALSE;
         }
     } else if (uvAnimData->dualTransform != NULL) {
         MATFXLOADUVTRANSFORM(mtx, uvAnimData->dualTransform);
         GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
-        lbl_805E32C8.tevDefault = FALSE;
+        FXStateCache.tevDefault = FALSE;
     } else if (uvAnimData->baseTransform != NULL) {
         GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     }
@@ -368,24 +369,24 @@ static void fn_804A3308(RpMesh *mesh, RpGameCubeDisplayList *dList,
 /* Renders a mesh, then its environment map added over it: the map is looked up by the vertex
  * normals in the space of the map's frame, scaled by its coefficient, and weighted by the frame
  * buffer alpha if the material asks for it */
-static void fn_804A388C(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *objectLTM,
-                        RpGameCubeRenderMesh *pipeData) {
+static void MeshRenderEnvMap(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *objectLTM,
+                             RpGameCubeRenderMesh *pipeData) {
     MatFXEnvMapData *envMapData = &(*MATFXMATERIALGETDATA(mesh->material))->data[0].data.envMap;
     RwInt32 srcBlend;
     RwInt32 dstBlend;
     GXColor shiney = {255, 255, 255, 255};
 
-    if (!lbl_805E32C8.channelDefault) {
+    if (!FXStateCache.channelDefault) {
         _rxGCChannelLightingSetup(pipeData);
-        lbl_805E32C8.channelDefault = TRUE;
+        FXStateCache.channelDefault = TRUE;
     }
-    if (lbl_805E32C8.channelMaterial != mesh->material) {
-        fn_804A2C90(pipeData, mesh->material);
-        lbl_805E32C8.channelMaterial = mesh->material;
+    if (FXStateCache.channelMaterial != mesh->material) {
+        _rxGCChannelMaterialSetup(pipeData, mesh->material);
+        FXStateCache.channelMaterial = mesh->material;
     }
-    if (!lbl_805E32C8.tevDefault) {
+    if (!FXStateCache.tevDefault) {
         _rxGCTevDefaultSetup(pipeData);
-        lbl_805E32C8.tevDefault = TRUE;
+        FXStateCache.tevDefault = TRUE;
     }
     _rwDlTextureSet(mesh->material->texture, 0);
     _rwDlRenderStateSetZCompLoc(TRUE);
@@ -421,9 +422,9 @@ static void fn_804A388C(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *ob
     GXSetNumTevStages(1);
     GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
-    lbl_805E32C8.channelMaterial = NULL;
-    lbl_805E32C8.channelDefault = FALSE;
-    lbl_805E32C8.tevDefault = FALSE;
+    FXStateCache.channelMaterial = NULL;
+    FXStateCache.channelDefault = FALSE;
+    FXStateCache.tevDefault = FALSE;
 
     _rwDlTextureSet(envMapData->texture, 0);
     _rpGCMatFxEnvMatrixSetup(objectLTM, envMapData->frame);
@@ -436,22 +437,22 @@ static void fn_804A388C(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *ob
  * the bumped texture's alpha is looked up again with texture coordinates offset along the light
  * direction (an indirect stage) to shade the bumps, and the environment map is added weighted by
  * its coefficient or the frame buffer alpha */
-static void fn_804A3DB0(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *objectLTM,
-                        RpGameCubeRenderMesh *pipeData, RwBool envMap) {
+static void MeshRenderBumpMap(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *objectLTM,
+                              RpGameCubeRenderMesh *pipeData, RwBool envMap) {
     MatFXBumpMapData *bumpData = &(*MATFXMATERIALGETDATA(mesh->material))->data[0].data.bumpMap;
     Mtx bumpMtx;
     GXTevStageID i;
     GXTevStageID indStage;
 
-    if (!lbl_805E32C8.channelDefault) {
+    if (!FXStateCache.channelDefault) {
         _rxGCChannelLightingSetup(pipeData);
-        lbl_805E32C8.channelDefault = TRUE;
+        FXStateCache.channelDefault = TRUE;
     }
-    if (lbl_805E32C8.channelMaterial != mesh->material) {
-        fn_804A2C90(pipeData, mesh->material);
-        lbl_805E32C8.channelMaterial = mesh->material;
+    if (FXStateCache.channelMaterial != mesh->material) {
+        _rxGCChannelMaterialSetup(pipeData, mesh->material);
+        FXStateCache.channelMaterial = mesh->material;
     }
-    lbl_805E32C8.tevDefault = FALSE;
+    FXStateCache.tevDefault = FALSE;
     _rwDlTextureSet(bumpData->bumpedTexture, 0);
     _rwDlRenderStateSetZCompLoc(TRUE);
 
@@ -553,22 +554,22 @@ static void fn_804A3DB0(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *ob
     GXSetTevDirect(indStage);
 }
 
-void fn_804A457C(RpMesh *mesh, RpGameCubeDisplayList *dList, void *object, RwMatrix *ltm,
-                 RpGameCubeRenderMesh *pipeData) {
-    RpMultiTexture *multiTexture = fn_804A90C8(mesh->material, rwID_GAMECUBE);
+void _rpDlMatFXMeshRender(RpMesh *mesh, RpGameCubeDisplayList *dList, void *object, RwMatrix *ltm,
+                          RpGameCubeRenderMesh *pipeData) {
+    RpMultiTexture *multiTexture = RpMaterialGetMultiTexture(mesh->material, rwID_GAMECUBE);
     rpMatFXMaterialData *matFXData;
 
     if (multiTexture != NULL) {
-        if (!lbl_805E32C8.channelDefault) {
+        if (!FXStateCache.channelDefault) {
             _rxGCChannelLightingSetup(pipeData);
-            lbl_805E32C8.channelDefault = TRUE;
+            FXStateCache.channelDefault = TRUE;
         }
-        if (lbl_805E32C8.channelMaterial != mesh->material) {
-            fn_804A2C90(pipeData, mesh->material);
-            lbl_805E32C8.channelMaterial = mesh->material;
+        if (FXStateCache.channelMaterial != mesh->material) {
+            _rxGCChannelMaterialSetup(pipeData, mesh->material);
+            FXStateCache.channelMaterial = mesh->material;
         }
-        lbl_805E32C8.tevDefault = FALSE;
-        fn_804A6A08(dList, mesh->material, object, pipeData, ltm);
+        FXStateCache.tevDefault = FALSE;
+        _rpGameCubeMTMeshRenderCallBack(dList, mesh->material, object, pipeData, ltm);
         return;
     }
 
@@ -576,22 +577,22 @@ void fn_804A457C(RpMesh *mesh, RpGameCubeDisplayList *dList, void *object, RwMat
     if (matFXData != NULL) {
         switch (matFXData->flags) {
         case rpMATFXEFFECTDUAL:
-            fn_804A2F24(mesh, dList, pipeData);
+            MeshRenderDual(mesh, dList, pipeData);
             break;
         case rpMATFXEFFECTUVTRANSFORM:
             MeshRenderUVAnim(mesh, dList, pipeData);
             break;
         case rpMATFXEFFECTDUALUVTRANSFORM:
-            fn_804A3308(mesh, dList, pipeData);
+            MeshRenderUVAnimDual(mesh, dList, pipeData);
             break;
         case rpMATFXEFFECTENVMAP:
-            fn_804A388C(mesh, dList, ltm, pipeData);
+            MeshRenderEnvMap(mesh, dList, ltm, pipeData);
             break;
         case rpMATFXEFFECTBUMPMAP:
-            fn_804A3DB0(mesh, dList, ltm, pipeData, FALSE);
+            MeshRenderBumpMap(mesh, dList, ltm, pipeData, FALSE);
             break;
         case rpMATFXEFFECTBUMPENVMAP:
-            fn_804A3DB0(mesh, dList, ltm, pipeData, TRUE);
+            MeshRenderBumpMap(mesh, dList, ltm, pipeData, TRUE);
             break;
         default:
             MeshRenderStandard(mesh, dList, pipeData);
@@ -604,15 +605,15 @@ void fn_804A457C(RpMesh *mesh, RpGameCubeDisplayList *dList, void *object, RwMat
 
 /* Instances an atomic, with binormals and tangents in a vertex format that holds them when its
  * meshes' multi-texture effects need them */
-RpAtomic *fn_804A5058(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData) {
-    if (fn_804A8478(pipeData)) {
+RpAtomic *_rpGCMatFXAtomicInstanceCallBack(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData) {
+    if (_rpGameCubeMTPipeDataQueryNBTs(pipeData)) {
         RwInt32 instOpt;
         RpGeometry *geom = atomic->geometry;
         RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geom);
 
         if (vtxFmt == NULL) {
-            RpGameCubeGeometrySetVtxFmt(geom, lbl_805F16B8);
-            vtxFmt = lbl_805F16B8;
+            RpGameCubeGeometrySetVtxFmt(geom, _rpGCMatFXVtxFmtNBT);
+            vtxFmt = _rpGCMatFXVtxFmtNBT;
         }
         instOpt = RxGameCubePreInstanceGetOptimize();
         if (instOpt == 1) {
@@ -623,7 +624,7 @@ RpAtomic *fn_804A5058(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData) {
             RxGameCubePreInstanceSetOptimize(1);
         }
         if (atomic != NULL) {
-            fn_804A8120(pipeData, vtxFmt, geom->numVertices);
+            _rpGameCubeMTPipeDataCalcNBTs(pipeData, vtxFmt, geom->numVertices);
         }
         return atomic;
     }
@@ -632,7 +633,7 @@ RpAtomic *fn_804A5058(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData) {
 
 /* Reinstances an atomic, rebuilding its binormals and tangents when its vertices, normals or
  * texture coordinates changed or it is morphing */
-RpAtomic *fn_804A5124(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData) {
+RpAtomic *_rpGCMatFXAtomicReinstanceCallBack(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData) {
     RpGeometry *geometry = atomic->geometry;
     RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
     RwBool regenNBTs = FALSE;
@@ -649,14 +650,15 @@ RpAtomic *fn_804A5124(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData) {
         return NULL;
     }
     if (regenNBTs) {
-        fn_804A8120(pipeData, vtxFmt, geometry->numVertices);
+        _rpGameCubeMTPipeDataCalcNBTs(pipeData, vtxFmt, geometry->numVertices);
     }
     return atomic;
 }
 
 /* Instances a world sector, with binormals and tangents when the world's vertex format holds
  * them */
-RpWorldSector *fn_804A5204(RpWorldSector *sector, RpGameCubeRenderMesh *pipeData) {
+RpWorldSector *_rpGCMatFXSectorInstanceCallBack(RpWorldSector *sector,
+                                                RpGameCubeRenderMesh *pipeData) {
     RpGameCubeVertexFormat *vtxFmt;
 
     if (_rxGCSectorDefaultInstanceCallback(sector, pipeData) == NULL) {
@@ -666,7 +668,7 @@ RpWorldSector *fn_804A5204(RpWorldSector *sector, RpGameCubeRenderMesh *pipeData
     if (vtxFmt != NULL && vtxFmt->normalNbt != 0) {
         RwUInt32 numVerts = sector->numVertices;
 
-        fn_804A8120(pipeData, vtxFmt, numVerts);
+        _rpGameCubeMTPipeDataCalcNBTs(pipeData, vtxFmt, numVerts);
     }
     return sector;
 }
@@ -674,7 +676,7 @@ RpWorldSector *fn_804A5204(RpWorldSector *sector, RpGameCubeRenderMesh *pipeData
 /* Renders an atomic's or world sector's meshes with their material effects. A world sector whose
  * positions are fixed point is drawn relative to its box's corner, truncated toward zero to a
  * multiple of the fixed point step (x - fmod(x, step)). */
-void *fn_804A5280(void *object, RpGameCubeRenderMesh *pipeData) {
+void *_rpGCMatFXRenderCallback(void *object, RpGameCubeRenderMesh *pipeData) {
     RwInt32 numMeshes;
     RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
     RpGameCubeDisplayList *dList = RPGAMECUBEINSTANCEDISPLAYLISTS(vbHeader);
@@ -713,60 +715,61 @@ void *fn_804A5280(void *object, RpGameCubeRenderMesh *pipeData) {
     } else {
         _rwDlTransformSetup(ltm, FALSE);
     }
-    fn_804A2F08();
+    _rpDlMatFXStateCacheInit();
 
     numMeshes = pipeData->meshHeader->numMeshes;
     mesh = (RpMesh *)(pipeData->meshHeader + 1);
     while (numMeshes-- != 0) {
-        fn_804A457C(mesh, dList, object, ltm, pipeData);
+        _rpDlMatFXMeshRender(mesh, dList, object, ltm, pipeData);
         dList++;
         mesh++;
     }
     return object;
 }
 
-RwBool fn_804A5494(void) {
-    lbl_805F16B8 = RpGameCubeVtxFmtCreate();
-    RpGameCubeVtxFmtSetNormal(lbl_805F16B8, rpF32, TRUE);
-    lbl_805F16BC = _rpDlAtomicPipelineCreate(rpID_MATFXPLUGIN, rpMATFXATOMICPIPELINE, fn_804A5058,
-                                             fn_804A5124, _rxGCAtomicDefaultLightingCallback,
-                                             (RpGameCubeRenderCallBack)fn_804A5280);
-    lbl_805F16C0 = _rpDlSectorPipelineCreate(rpID_MATFXPLUGIN, rpMATFXWORLDSECTORPIPELINE,
-                                             fn_804A5204, NULL, _rxGCSectorDefaultLightingCallback,
-                                             (RpGameCubeSectorCallBack)fn_804A5280);
+RwBool _rpMatFXPipelinesCreate(void) {
+    _rpGCMatFXVtxFmtNBT = RpGameCubeVtxFmtCreate();
+    RpGameCubeVtxFmtSetNormal(_rpGCMatFXVtxFmtNBT, rpF32, TRUE);
+    _RpMatFXAtomicPipe = _rpDlAtomicPipelineCreate(
+        rpID_MATFXPLUGIN, rpMATFXATOMICPIPELINE, _rpGCMatFXAtomicInstanceCallBack,
+        _rpGCMatFXAtomicReinstanceCallBack, _rxGCAtomicDefaultLightingCallback,
+        (RpGameCubeRenderCallBack)_rpGCMatFXRenderCallback);
+    _RpMatFXWorldSectorPipe = _rpDlSectorPipelineCreate(
+        rpID_MATFXPLUGIN, rpMATFXWORLDSECTORPIPELINE, _rpGCMatFXSectorInstanceCallBack, NULL,
+        _rxGCSectorDefaultLightingCallback, (RpGameCubeSectorCallBack)_rpGCMatFXRenderCallback);
     return TRUE;
 }
 
-RwBool fn_804A5524(void) {
-    if (lbl_805F16B8 != NULL) {
-        RpGameCubeVtxFmtDestroy(lbl_805F16B8);
-        lbl_805F16B8 = NULL;
+RwBool _rpMatFXPipelinesDestroy(void) {
+    if (_rpGCMatFXVtxFmtNBT != NULL) {
+        RpGameCubeVtxFmtDestroy(_rpGCMatFXVtxFmtNBT);
+        _rpGCMatFXVtxFmtNBT = NULL;
     }
-    if (lbl_805F16BC != NULL) {
-        _rxPipelineDestroy(lbl_805F16BC);
-        lbl_805F16BC = NULL;
+    if (_RpMatFXAtomicPipe != NULL) {
+        _rxPipelineDestroy(_RpMatFXAtomicPipe);
+        _RpMatFXAtomicPipe = NULL;
     }
-    if (lbl_805F16C0 != NULL) {
-        _rxPipelineDestroy(lbl_805F16C0);
-        lbl_805F16C0 = NULL;
+    if (_RpMatFXWorldSectorPipe != NULL) {
+        _rxPipelineDestroy(_RpMatFXWorldSectorPipe);
+        _RpMatFXWorldSectorPipe = NULL;
     }
     return TRUE;
 }
 
-RpAtomic *fn_804A558C(RpAtomic *atomic) {
-    atomic->pipeline = lbl_805F16BC;
+RpAtomic *_rpMatFXPipelineAtomicSetup(RpAtomic *atomic) {
+    atomic->pipeline = _RpMatFXAtomicPipe;
     return atomic;
 }
 
-RpWorldSector *fn_804A5598(RpWorldSector *sector) {
-    sector->pipeline = lbl_805F16C0;
+RpWorldSector *_rpMatFXPipelineWorldSectorSetup(RpWorldSector *sector) {
+    sector->pipeline = _RpMatFXWorldSectorPipe;
     return sector;
 }
 
-RwBool fn_804A55A4(MatFXDualData *dualData, RwInt32 renderState) {
+RwBool _rpMatFXSetupDualRenderState(MatFXDualData *dualData, RwInt32 renderState) {
     return TRUE;
 }
 
-RwTexture *fn_804A55AC(RwTexture *baseTexture, RwTexture *bumpTexture) {
-    return fn_804A1A08(baseTexture, bumpTexture);
+RwTexture *_rpMatFXSetupBumpMapTexture(RwTexture *baseTexture, RwTexture *bumpTexture) {
+    return _rpMatFXTextureMaskCreate(baseTexture, bumpTexture);
 }

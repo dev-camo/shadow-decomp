@@ -74,7 +74,7 @@ UnkActor_80170A9C::~UnkActor_80170A9C() {
     }
     memset(&field_0x20, 0, sizeof(field_0x20));
     if (field_0xC.field_0x0 != 0) {
-        fn_80442B98(field_0xC.field_0x0);
+        RpDMorphAnimationDestroy(field_0xC.field_0x0);
         field_0xC.field_0x4 = 0;
     }
     memset(&field_0xC, 0, sizeof(field_0xC));
@@ -505,12 +505,12 @@ bool UnkActor_80170A9C::fn_8016F73C(RwMatrix *matrix) {
 /* RpClumpForAllAtomics callbacks over a clump's atomics: start the morph animation passed as data
  * (fn_8016F70C) or advance it by the frame time that data points to (fn_8016F6D8). */
 RpAtomic *fn_8016F70C(RpAtomic *atomic, void *data) {
-    fn_804443A0(atomic, static_cast<RpDMorphAnimation *>(data));
+    RpDMorphAtomicSetAnimation(atomic, static_cast<RpDMorphAnimation *>(data));
     return atomic;
 }
 
 RpAtomic *fn_8016F6D8(RpAtomic *atomic, void *data) {
-    fn_80444630(atomic, *static_cast<float *>(data));
+    RpDMorphAtomicAddTime(atomic, *static_cast<float *>(data));
     return atomic;
 }
 

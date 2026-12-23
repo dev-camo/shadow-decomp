@@ -5,10 +5,11 @@
 #include <string.h>
 
 /* The default callbacks */
-RpPTankCallBacks lbl_8056D6F8 = {NULL, fn_80448850, fn_80448A1C, fn_80448A24};
+RpPTankCallBacks defaultCB = {NULL, _rpPTankGameCubeCreateCallBack,
+                              _rpPTankGameCubeInstanceCallBack, _rpPTankGameCubeRenderCallBack};
 
 /* Chooses the particle kernel and the platform flags for the tank's data flags */
-static void fn_80448658(RpAtomic *atomic) {
+static void PTankGameCubeSetupRenderCallback(RpAtomic *atomic) {
     RpPTankAtomicExtPrv *ptank = PTANKEXT(atomic);
     RwUInt32 platFlags = 0;
 
@@ -21,52 +22,52 @@ static void fn_80448658(RpAtomic *atomic) {
 
     if (ptank->format.dataFlags & rpPTANKDFLAGMATRIX) {
         if (ptank->format.dataFlags & rpPTANKDFLAGUSECENTER) {
-            ptank->kernel = fn_804495D0;
+            ptank->kernel = _rpPTankGameCubeAsmVtxRender_CC_PPM;
             platFlags |= PTANKPLATFLAGKERNELMATRIXCENTER;
         } else {
-            ptank->kernel = fn_8044920C;
+            ptank->kernel = _rpPTankGameCubeAsmVtxRender_NC_PPM;
             platFlags |= PTANKPLATFLAGKERNELMATRIX;
         }
     } else if (ptank->format.dataFlags & rpPTANKDFLAGCNSMATRIX) {
         if (ptank->format.dataFlags & rpPTANKDFLAGUSECENTER) {
-            ptank->kernel = fn_80449D5C;
+            ptank->kernel = _rpPTankGameCubeAsmVtxRender_CC_CS_NR;
             platFlags |= PTANKPLATFLAGKERNELBASICCENTER;
         } else {
-            ptank->kernel = fn_80449994;
+            ptank->kernel = _rpPTankGameCubeAsmVtxRender_NC_CS_NR;
             platFlags |= PTANKPLATFLAGKERNELBASIC;
         }
     } else if (ptank->format.dataFlags & rpPTANKDFLAG2DROTATE) {
         if (ptank->format.dataFlags & rpPTANKDFLAGSIZE) {
             if (ptank->format.dataFlags & rpPTANKDFLAGUSECENTER) {
-                ptank->kernel = fn_8044B654;
+                ptank->kernel = _rpPTankGameCubeAsmVtxRender_CC_PPS_PPR;
                 platFlags |= PTANKPLATFLAGKERNELROTATESIZECENTER;
             } else {
-                ptank->kernel = fn_8044B210;
+                ptank->kernel = _rpPTankGameCubeAsmVtxRender_NC_PPS_PPR;
                 platFlags |= PTANKPLATFLAGKERNELROTATESIZE;
             }
         } else {
             if (ptank->format.dataFlags & rpPTANKDFLAGUSECENTER) {
-                ptank->kernel = fn_8044ADA8;
+                ptank->kernel = _rpPTankGameCubeAsmVtxRender_CC_CS_PPR;
                 platFlags |= PTANKPLATFLAGKERNELROTATECENTER;
             } else {
-                ptank->kernel = fn_8044A93C;
+                ptank->kernel = _rpPTankGameCubeAsmVtxRender_NC_CS_PPR;
                 platFlags |= PTANKPLATFLAGKERNELROTATE;
             }
         }
     } else if (ptank->format.dataFlags & rpPTANKDFLAGSIZE) {
         if (ptank->format.dataFlags & rpPTANKDFLAGUSECENTER) {
-            ptank->kernel = fn_8044A540;
+            ptank->kernel = _rpPTankGameCubeAsmVtxRender_CC_PPS_NR;
             platFlags |= PTANKPLATFLAGKERNELSIZECENTER;
         } else {
-            ptank->kernel = fn_8044A168;
+            ptank->kernel = _rpPTankGameCubeAsmVtxRender_NC_PPS_NR;
             platFlags |= PTANKPLATFLAGKERNELSIZE;
         }
     } else {
         if (ptank->format.dataFlags & rpPTANKDFLAGUSECENTER) {
-            ptank->kernel = fn_80449D5C;
+            ptank->kernel = _rpPTankGameCubeAsmVtxRender_CC_CS_NR;
             platFlags |= PTANKPLATFLAGKERNELBASICCENTER;
         } else {
-            ptank->kernel = fn_80449994;
+            ptank->kernel = _rpPTankGameCubeAsmVtxRender_NC_CS_NR;
             platFlags |= PTANKPLATFLAGKERNELBASIC;
         }
     }
@@ -99,8 +100,8 @@ static void fn_80448658(RpAtomic *atomic) {
 
 /* The default create callback: a one-vertex geometry with one material and one empty mesh, in the
  * tank pipeline */
-RwBool fn_80448850(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 maxPCount,
-                   RwUInt32 dataFlags, RwUInt32 platFlags) {
+RwBool _rpPTankGameCubeCreateCallBack(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 maxPCount,
+                                      RwUInt32 dataFlags, RwUInt32 platFlags) {
     RpGeometry *geometry;
     RwUInt32 geometryFlags;
     RpGameCubeVertexFormat *format;
@@ -160,20 +161,21 @@ RwBool fn_80448850(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 maxPCount
     atomic = RpAtomicSetGeometry(atomic, geometry, 0);
     RpGeometryDestroy(geometry);
     RpMaterialDestroy(material);
-    fn_80448658(atomic);
-    atomic->pipeline = lbl_805F1450;
+    PTankGameCubeSetupRenderCallback(atomic);
+    atomic->pipeline = _rxPTankGameCubeRenderPipeline;
     return TRUE;
 }
 
 /* The default instance callback: the kernels read the streams while rendering */
-RwBool fn_80448A1C(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 actPCount,
-                   RwUInt32 instFlags) {
+RwBool _rpPTankGameCubeInstanceCallBack(RpAtomic *atomic, RpPTankData *ptankGlobal,
+                                        RwInt32 actPCount, RwUInt32 instFlags) {
     return TRUE;
 }
 
 /* The default render callback: renders the tank facing the current camera with the tank's blend
  * states */
-RwBool fn_80448A24(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 actPCount) {
+RwBool _rpPTankGameCubeRenderCallBack(RpAtomic *atomic, RpPTankData *ptankGlobal,
+                                      RwInt32 actPCount) {
     RpPTankAtomicExtPrv *ptank = PTANKEXT(atomic);
     RwInt32 dataFlags = ptank->format.dataFlags;
     RwV3d axes[2];

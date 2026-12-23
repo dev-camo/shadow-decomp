@@ -2,20 +2,21 @@
  * the tank pipeline. */
 #include "rw/rpptank.h"
 
-RxPipeline *lbl_805F1450; /* the tank pipeline */
+RxPipeline *_rxPTankGameCubeRenderPipeline;
 
 /* Engine plugin constructor: creates the tank pipeline */
-void *fn_804485BC(void *object, RwInt32 offset, RwInt32 size) {
-    lbl_805F1450 =
-        _rpDlAtomicPipelineCreate(rpID_PTANKPLUGIN, 0, NULL, NULL, fn_80448CB0, fn_80448D04);
+void *PTankOpen(void *object, RwInt32 offset, RwInt32 size) {
+    _rxPTankGameCubeRenderPipeline =
+        _rpDlAtomicPipelineCreate(rpID_PTANKPLUGIN, 0, NULL, NULL, _rxPTankGameCubeLightingCallback,
+                                  _rxPTankGameCubeRenderCallBack);
     return object;
 }
 
 /* Engine plugin destructor: destroys the tank pipeline */
-void *fn_80448610(void *object, RwInt32 offset, RwInt32 size) {
-    if (lbl_805F1450 != NULL) {
-        _rxPipelineDestroy(lbl_805F1450);
-        lbl_805F1450 = NULL;
+void *PTankClose(void *object, RwInt32 offset, RwInt32 size) {
+    if (_rxPTankGameCubeRenderPipeline != NULL) {
+        _rxPipelineDestroy(_rxPTankGameCubeRenderPipeline);
+        _rxPTankGameCubeRenderPipeline = NULL;
     }
     return object;
 }

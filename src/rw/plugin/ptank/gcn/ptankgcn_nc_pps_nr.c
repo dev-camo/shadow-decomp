@@ -2,10 +2,11 @@
  * particle. ptankgcntransforms.c describes the scheme of the kernels. */
 #include "rw/rpptank.h"
 
-/* Writes the particles of a tank with a size per particle: as fn_80449994, scaling the camera axes
- * by half each particle's size. */
-asm void fn_8044A168(register RwUInt16 count, register RwUInt32 platFlags,
-                     register RpPTankData *ptankGlobal) {
+/* Writes the particles of a tank with a size per particle: as
+ * _rpPTankGameCubeAsmVtxRender_NC_CS_NR, scaling the camera axes by half each particle's size. */
+asm void _rpPTankGameCubeAsmVtxRender_NC_PPS_NR(register RwUInt16 count,
+                                                register RwUInt32 platFlags,
+                                                register RpPTankData *ptankGlobal) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the condition register and the non-volatile registers */
@@ -71,7 +72,7 @@ asm void fn_8044A168(register RwUInt16 count, register RwUInt32 platFlags,
     lwz      r19, RpPTankData.dataPosition.stride(ptankGlobal)
     lwz      r18, RpPTankData.dataSize.data(ptankGlobal)
     lwz      r17, RpPTankData.dataSize.stride(ptankGlobal)
-    lwz      r12, lbl_805EDD78
+    lwz      r12, _rwPNumber1
     lwz      r11, RpPTankData.cameraAxes(ptankGlobal)
     psq_l    f1, 0(r12), 1, 0
     psq_l    f5, PTANKCAMERAAXIS(0, x)(r11), 0, 0
@@ -133,7 +134,7 @@ normals:
     /* the vertex FIFO; nothing to do without particles */
 setup_done:
     cmpwi    count, 0
-    lwz      r27, lbl_805FB0A0
+    lwz      r27, _rwFifo
     mtctr    count
     ble      done
 particle:

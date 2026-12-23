@@ -24,9 +24,9 @@ RtDictSchema lbl_8056D748 = {
     0x36000, /* compatibility version */
     NULL,
     NULL,
-    (RtDictEntryAddRefCallBack)fn_80454618,
-    (RtDictEntryDestroyCallBack)fn_8045459C,
-    (RtDictEntryGetNameCallBack)fn_804548E4,
+    (RtDictEntryAddRefCallBack)RpUVAnimAddRef,
+    (RtDictEntryDestroyCallBack)RpUVAnimDestroy,
+    (RtDictEntryGetNameCallBack)RpUVAnimGetName,
     (RtDictEntryStreamGetSizeCallBack)fn_80477978,
     (RtDictEntryStreamReadCallBack)fn_804775CC,
     NULL,
@@ -34,47 +34,31 @@ RtDictSchema lbl_8056D748 = {
 };
 
 RtAnimInterpolatorInfo lbl_8056D77C = {
-    rpUVANIMLINEARKEYFRAMES,
-    sizeof(RpUVAnimInterpFrame),
-    sizeof(RpUVAnimKeyFrame),
-    fn_804532E4,
-    fn_804533E0,
-    fn_80453350,
-    fn_80453500,
-    fn_8045345C,
-    fn_804530CC,
-    fn_804531B0,
-    fn_804532A4,
-    sizeof(RpUVAnimCustomData),
+    rpUVANIMLINEARKEYFRAMES,     sizeof(RpUVAnimInterpFrame),    sizeof(RpUVAnimKeyFrame),
+    RpUVAnimLinearKeyFrameApply, RpUVAnimLinearKeyFrameBlend,    RpUVAnimLinearKeyFrameInterpolate,
+    RpUVAnimLinearKeyFrameAdd,   RpUVAnimLinearKeyFrameMulRecip, RpUVAnimKeyFrameStreamRead,
+    RpUVAnimKeyFrameStreamWrite, RpUVAnimKeyFrameStreamGetSize,  sizeof(RpUVAnimCustomData),
 };
 
 RtAnimInterpolatorInfo lbl_8056D7AC = {
-    rpUVANIMPARAMKEYFRAMES,
-    sizeof(RpUVAnimInterpFrame),
-    sizeof(RpUVAnimKeyFrame),
-    fn_804535C8,
-    fn_80453770,
-    fn_804536B4,
-    fn_8045381C,
-    fn_80453818,
-    fn_804530CC,
-    fn_804531B0,
-    fn_804532A4,
-    sizeof(RpUVAnimCustomData),
+    rpUVANIMPARAMKEYFRAMES,      sizeof(RpUVAnimInterpFrame),   sizeof(RpUVAnimKeyFrame),
+    RpUVAnimParamKeyFrameApply,  RpUVAnimParamKeyFrameBlend,    RpUVAnimParamKeyFrameInterpolate,
+    RpUVAnimParamKeyFrameAdd,    RpUVAnimParamKeyFrameMulRecip, RpUVAnimKeyFrameStreamRead,
+    RpUVAnimKeyFrameStreamWrite, RpUVAnimKeyFrameStreamGetSize, sizeof(RpUVAnimCustomData),
 };
 
 /* the material plugin callbacks, defined after the attachment */
-static void *fn_80453B24(void *object, RwInt32 offset, RwInt32 size);
-static void *fn_80453B64(void *object, RwInt32 offset, RwInt32 size);
-static void *fn_80453C04(void *dst, const void *src, RwInt32 offset, RwInt32 size);
-static RwStream *fn_80453E24(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+static void *UVAnimConstructor(void *object, RwInt32 offset, RwInt32 size);
+static void *UVAnimDestructor(void *object, RwInt32 offset, RwInt32 size);
+static void *UVAnimCopy(void *dst, const void *src, RwInt32 offset, RwInt32 size);
+static RwStream *UVAnimWrite(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
                              RwInt32 size);
-static RwStream *fn_80453FB0(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                             RwInt32 size);
-static RwInt32 fn_80454294(const void *object, RwInt32 offset, RwInt32 size);
+static RwStream *UVAnimRead(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                            RwInt32 size);
+static RwInt32 UVAnimSize(const void *object, RwInt32 offset, RwInt32 size);
 
 /* engine plugin constructor */
-static void *fn_80453980(void *instance, RwInt32 offset, RwInt32 size) {
+static void *UVAnimOpen(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F1498 = RwFreeListCreateAndPreallocateSpace(sizeof(RpUVAnimCustomData), lbl_805EDD90, 4,
                                                        lbl_805EDD94, lbl_805F1498,
                                                        rwMEMHINTDUR_GLOBAL | rpID_UVANIMPLUGIN);
@@ -89,7 +73,7 @@ static void *fn_80453980(void *instance, RwInt32 offset, RwInt32 size) {
 }
 
 /* engine plugin destructor */
-static void *fn_80453A14(void *instance, RwInt32 offset, RwInt32 size) {
+static void *UVAnimClose(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805EDD88.numInstances--;
     fn_8047909C(&lbl_8056D748);
     if (lbl_805F1498 != NULL) {
@@ -99,27 +83,27 @@ static void *fn_80453A14(void *instance, RwInt32 offset, RwInt32 size) {
     return instance;
 }
 
-RwBool fn_80453A78(void) {
+RwBool RpUVAnimPluginAttach(void) {
     RwInt32 streamOffset;
 
-    if (RwEngineRegisterPlugin(0, rpID_UVANIMPLUGIN, fn_80453980, fn_80453A14) < 0) {
+    if (RwEngineRegisterPlugin(0, rpID_UVANIMPLUGIN, UVAnimOpen, UVAnimClose) < 0) {
         return FALSE;
     }
     lbl_805F149C = RpMaterialRegisterPlugin(sizeof(RpUVAnimMaterialExtension), rpID_UVANIMPLUGIN,
-                                            fn_80453B24, fn_80453B64, fn_80453C04);
+                                            UVAnimConstructor, UVAnimDestructor, UVAnimCopy);
     streamOffset =
-        RpMaterialRegisterPluginStream(rpID_UVANIMPLUGIN, fn_80453FB0, fn_80453E24, fn_80454294);
+        RpMaterialRegisterPluginStream(rpID_UVANIMPLUGIN, UVAnimRead, UVAnimWrite, UVAnimSize);
     return streamOffset >= 0 && lbl_805F149C >= 0;
 }
 
 /* material plugin constructor */
-static void *fn_80453B24(void *object, RwInt32 offset, RwInt32 size) {
+static void *UVAnimConstructor(void *object, RwInt32 offset, RwInt32 size) {
     memset(RPUVANIMMATERIALGETEXT(object), 0, sizeof(RpUVAnimMaterialExtension));
     return object;
 }
 
 /* material plugin destructor */
-static void *fn_80453B64(void *object, RwInt32 offset, RwInt32 size) {
+static void *UVAnimDestructor(void *object, RwInt32 offset, RwInt32 size) {
     RpUVAnimMaterialExtension *extension = RPUVANIMMATERIALGETEXT(object);
     RwUInt32 i;
     RtAnimInterpolator *interp;
@@ -133,7 +117,7 @@ static void *fn_80453B64(void *object, RwInt32 offset, RwInt32 size) {
     for (i = 0; i < rpUVANIMMAXSLOTS; i++) {
         interp = extension->interp[i];
         if (interp != NULL) {
-            fn_8045459C(interp->pCurrentAnim);
+            RpUVAnimDestroy(interp->pCurrentAnim);
             fn_80477A8C(interp);
         }
     }
@@ -144,8 +128,8 @@ static void *fn_80453B64(void *object, RwInt32 offset, RwInt32 size) {
  * interpolated frame data into it and adds a reference to the source animation. The animation
  * association, time and callbacks are not copied: the new interpolators have no current
  * animation, so unless one is set later, the destructor and this function's failure path pass
- * that NULL to fn_8045459C. */
-static void *fn_80453C04(void *dst, const void *src, RwInt32 offset, RwInt32 size) {
+ * that NULL to RpUVAnimDestroy. */
+static void *UVAnimCopy(void *dst, const void *src, RwInt32 offset, RwInt32 size) {
     RpUVAnimMaterialExtension *srcExtension = RPUVANIMMATERIALGETEXT(src);
     RpUVAnimMaterialExtension *dstExtension = RPUVANIMMATERIALGETEXT(dst);
     RwUInt32 i;
@@ -162,7 +146,7 @@ static void *fn_80453C04(void *dst, const void *src, RwInt32 offset, RwInt32 siz
                 fn_804779DC(fn_804779A8(animation), animation->interpInfo->interpKeyFrameSize);
             if (dstExtension->interp[i] != NULL) {
                 fn_80477BF0(dstExtension->interp[i], srcInterp);
-                fn_80454618(animation);
+                RpUVAnimAddRef(animation);
             } else {
                 copied = FALSE;
                 break;
@@ -175,7 +159,7 @@ static void *fn_80453C04(void *dst, const void *src, RwInt32 offset, RwInt32 siz
     if (!copied) {
         for (j = 0; j < i; j++) {
             if (dstExtension->interp[j] != NULL) {
-                fn_8045459C(dstExtension->interp[j]->pCurrentAnim);
+                RpUVAnimDestroy(dstExtension->interp[j]->pCurrentAnim);
                 fn_80477A8C(dstExtension->interp[j]);
             }
         }
@@ -231,7 +215,7 @@ RpUVAnimMaterialExtension *fn_80453D08(RpUVAnimMaterialExtension *extension) {
 
 /* material stream write: a struct chunk with a mask of the playing slots, then each slot's
  * animation name */
-static RwStream *fn_80453E24(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+static RwStream *UVAnimWrite(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
                              RwInt32 size) {
     RpUVAnimMaterialExtension *extension = RPUVANIMMATERIALGETEXT(object);
     RwInt32 slots = 0;
@@ -254,7 +238,7 @@ static RwStream *fn_80453E24(RwStream *stream, RwInt32 length, const void *objec
     }
     for (i = 0; i < rpUVANIMMAXSLOTS; i++) {
         if (extension->interp[i] != NULL) {
-            name = fn_804548E4(extension->interp[i]->pCurrentAnim);
+            name = RpUVAnimGetName(extension->interp[i]->pCurrentAnim);
             RwStreamWrite(stream, name, rpUVANIMNAMELENGTH);
         }
     }
@@ -270,22 +254,22 @@ static inline RtAnimAnimation *UVAnimCreateIdentity(const RwChar *name) {
     RpUVAnimKeyFrame *second;
     RwMatrix identity;
 
-    animation = fn_8045449C(name, 1, 2, 1.0f, nodeToUVChannelMap, rpUVANIMLINEAR);
+    animation = RpUVAnimCreate(name, 1, 2, 1.0f, nodeToUVChannelMap, rpUVANIMLINEAR);
     if (animation == NULL) {
         return NULL;
     }
     frames = animation->pFrames;
     second = (RpUVAnimKeyFrame *)((RwUInt8 *)frames + animation->interpInfo->animKeyFrameSize);
     RwMatrixSetIdentity(&identity);
-    fn_80453018(animation, frames, NULL, 0.0f, &identity);
-    fn_80453018(animation, second, frames, 1.0f, &identity);
+    RpUVAnimKeyFrameInit(animation, frames, NULL, 0.0f, &identity);
+    RpUVAnimKeyFrameInit(animation, second, frames, 1.0f, &identity);
     return animation;
 }
 
 /* material stream read: finds each named animation in the current dictionary, or stands in an
  * identity animation for it, and plays it in its slot */
-static RwStream *fn_80453FB0(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                             RwInt32 size) {
+static RwStream *UVAnimRead(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                            RwInt32 size) {
     RpUVAnimMaterialExtension *extension = RPUVANIMMATERIALGETEXT(object);
     RwChar name[rpUVANIMNAMELENGTH];
     RtAnimAnimation *animation;
@@ -312,7 +296,7 @@ static RwStream *fn_80453FB0(RwStream *stream, RwInt32 length, void *object, RwI
             if (dict != NULL) {
                 animation = fn_804790D4(dict, name);
                 if (animation != NULL) {
-                    fn_80454618(animation);
+                    RpUVAnimAddRef(animation);
                 } else {
                     animation = UVAnimCreateIdentity(name);
                 }
@@ -329,7 +313,7 @@ static RwStream *fn_80453FB0(RwStream *stream, RwInt32 length, void *object, RwI
             interp = fn_804779DC(fn_804779A8(animation), animation->interpInfo->interpKeyFrameSize);
             extension->interp[i] = interp;
             if (interp == NULL || !fn_80477AB8(extension->interp[i], animation)) {
-                fn_8045459C(animation);
+                RpUVAnimDestroy(animation);
                 return NULL;
             }
         }
@@ -342,12 +326,12 @@ static RwStream *fn_80453FB0(RwStream *stream, RwInt32 length, void *object, RwI
 }
 
 /* material stream size: nothing without animations */
-static RwInt32 fn_80454294(const void *object, RwInt32 offset, RwInt32 size) {
+static RwInt32 UVAnimSize(const void *object, RwInt32 offset, RwInt32 size) {
     RpUVAnimMaterialExtension *extension;
     RwInt32 chunkSize;
     RwUInt32 i;
 
-    if (fn_804549DC(object)) {
+    if (RpMaterialUVAnimExists(object)) {
         extension = RPUVANIMMATERIALGETEXT(object);
         chunkSize = rwCHUNKHEADERSIZE + sizeof(RwInt32);
         for (i = 0; i < rpUVANIMMAXSLOTS; i++) {
@@ -361,7 +345,7 @@ static RwInt32 fn_80454294(const void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* Reads an animation's custom data: its name and node to UV channel map */
-RpUVAnimCustomData *fn_80454374(RwStream *stream) {
+RpUVAnimCustomData *_rpUVAnimCustomDataStreamRead(RwStream *stream) {
     RpUVAnimCustomData *customData =
         RwFreeListAlloc(lbl_805F1498, rwMEMHINTDUR_EVENT | rpID_UVANIMPLUGIN);
 
@@ -380,7 +364,8 @@ RpUVAnimCustomData *fn_80454374(RwStream *stream) {
 }
 
 /* Writes an animation's custom data */
-RpUVAnimCustomData *fn_8045441C(RpUVAnimCustomData *customData, RwStream *stream) {
+RpUVAnimCustomData *_rpUVAnimCustomDataStreamWrite(RpUVAnimCustomData *customData,
+                                                   RwStream *stream) {
     if (RwStreamWrite(stream, customData->name, rpUVANIMNAMELENGTH) == NULL) {
         return NULL;
     }
@@ -392,13 +377,14 @@ RpUVAnimCustomData *fn_8045441C(RpUVAnimCustomData *customData, RwStream *stream
 }
 
 /* The stream size of an animation's custom data */
-RwInt32 fn_80454494(RpUVAnimCustomData *customData) {
+RwInt32 _rpUVAnimCustomDataStreamGetSize(RpUVAnimCustomData *customData) {
     return sizeof(customData->name) + sizeof(customData->nodeToUVChannelMap);
 }
 
 /* Creates an animation of the given keyframe type with its custom data */
-RtAnimAnimation *fn_8045449C(const RwChar *name, RwUInt32 numNodes, RwUInt32 numFrames,
-                             RwReal duration, RwUInt32 *nodeToUVChannelMap, RwInt32 keyFrameType) {
+RtAnimAnimation *RpUVAnimCreate(const RwChar *name, RwUInt32 numNodes, RwUInt32 numFrames,
+                                RwReal duration, RwUInt32 *nodeToUVChannelMap,
+                                RwInt32 keyFrameType) {
     RtAnimAnimation *animation = NULL;
     RpUVAnimCustomData *customData;
 
@@ -426,7 +412,7 @@ RtAnimAnimation *fn_8045449C(const RwChar *name, RwUInt32 numNodes, RwUInt32 num
 }
 
 /* Releases an animation; the last reference frees its custom data and destroys it */
-RwBool fn_8045459C(RtAnimAnimation *animation) {
+RwBool RpUVAnimDestroy(RtAnimAnimation *animation) {
     RpUVAnimCustomData *customData = animation->customData;
     RwBool lastReference;
 
@@ -443,7 +429,7 @@ RwBool fn_8045459C(RtAnimAnimation *animation) {
     return TRUE;
 }
 
-RtAnimAnimation *fn_80454618(RtAnimAnimation *animation) {
+RtAnimAnimation *RpUVAnimAddRef(RtAnimAnimation *animation) {
     RpUVAnimCustomData *customData = animation->customData;
 
     customData->refCount++;
@@ -452,7 +438,7 @@ RtAnimAnimation *fn_80454618(RtAnimAnimation *animation) {
 
 /* Sets the material's UV channel matrices to the product of the transforms the playing animations'
  * nodes drive them with, and hands them to the material's UV transform effect */
-RpMaterial *fn_8045462C(RpMaterial *material) {
+RpMaterial *RpMaterialUVAnimApplyUpdate(RpMaterial *material) {
     RpUVAnimMaterialExtension *extension = RPUVANIMMATERIALGETEXT(material);
     RwMatrix transform;
     RwInt32 slot;
@@ -493,9 +479,9 @@ RpMaterial *fn_8045462C(RpMaterial *material) {
             if (uv == NULL) {
                 continue;
             }
-            if (fn_804532E4 == apply) {
+            if (RpUVAnimLinearKeyFrameApply == apply) {
                 UVAnimLinearKeyFrameApply(&transform, (RpUVAnimInterpFrame *)frame);
-            } else if (fn_804535C8 == apply) {
+            } else if (RpUVAnimParamKeyFrameApply == apply) {
                 UVANIMPARAMKEYFRAMEAPPLY(&transform, (RpUVAnimInterpFrame *)frame);
             } else {
                 apply(&transform, frame);
@@ -505,11 +491,11 @@ RpMaterial *fn_8045462C(RpMaterial *material) {
         }
     }
 
-    fn_804A2BE0(material, extension->uv[0], extension->uv[1]);
+    RpMatFXMaterialSetUVTransformMatrices(material, extension->uv[0], extension->uv[1]);
     return material;
 }
 
-RwChar *fn_804548E4(RtAnimAnimation *animation) {
+RwChar *RpUVAnimGetName(RtAnimAnimation *animation) {
     RpUVAnimCustomData *customData = animation->customData;
 
     return customData->name;
@@ -529,7 +515,7 @@ RpMaterial *fn_804548EC(RpMaterial *material, RwReal time) {
 }
 
 /* Advances the animations playing on a material */
-RpMaterial *fn_80454964(RpMaterial *material, RwReal deltaTime) {
+RpMaterial *RpMaterialUVAnimAddAnimTime(RpMaterial *material, RwReal deltaTime) {
     RpUVAnimMaterialExtension *extension = RPUVANIMMATERIALGETEXT(material);
     RwUInt32 i;
 
@@ -541,7 +527,7 @@ RpMaterial *fn_80454964(RpMaterial *material, RwReal deltaTime) {
     return material;
 }
 
-RwBool fn_804549DC(const RpMaterial *material) {
+RwBool RpMaterialUVAnimExists(const RpMaterial *material) {
     RpUVAnimMaterialExtension *extension = RPUVANIMMATERIALGETEXT(material);
     RwUInt32 i;
 

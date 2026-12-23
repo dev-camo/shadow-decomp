@@ -6,7 +6,7 @@
 
 /* RenderWare particle tank (plugin ID 0x12F): an atomic that draws up to a maximum number of
  * particles from per-particle data streams or per-tank constants. The data flag values follow the
- * sizes of the streams they select (lbl_8051BCA8); the type and field names are inferred from the
+ * sizes of the streams they select (datasize); the type and field names are inferred from the
  * code that uses them. */
 
 #ifdef __cplusplus
@@ -132,38 +132,39 @@ typedef struct RpPTankAtomicExtPrv {
 } RpPTankAtomicExtPrv;
 CHECK_SIZEOF(RpPTankAtomicExtPrv, 0x138);
 
-extern RwInt32 lbl_805F1448;     /* atomic plugin offset of the tank */
-extern RxPipeline *lbl_805F1450; /* the tank pipeline (GameCube) */
+extern RwInt32 _rpPTankAtomicDataOffset; /* atomic plugin offset of the tank */
+extern RxPipeline *_rxPTankGameCubeRenderPipeline;
 
-#define PTANKEXT(atomic) (*RWPLUGINOFFSET(RpPTankAtomicExtPrv *, atomic, lbl_805F1448))
+#define PTANKEXT(atomic) (*RWPLUGINOFFSET(RpPTankAtomicExtPrv *, atomic, _rpPTankAtomicDataOffset))
 
 /* the plugin and tank atomics */
-RwBool fn_80447640(void); /* attaches the plugin */
-RpAtomic *fn_80448074(RwInt32 maxPCount, RwUInt32 dataFlags, RwUInt32 platFlags);
-RpAtomic *fn_804480C8(RwInt32 maxPCount, RwUInt32 dataFlags, RwUInt32 platFlags,
-                      RpPTankCallBacks *callbacks);
-RwBool fn_804483E8(RpAtomic *atomic); /* destroys a tank atomic */
-RwBool fn_80448408(RpAtomic *atomic, RpPTankLockStruct *dst, RwUInt32 dataFlags,
-                   RwUInt32 lockFlags);
-RpAtomic *fn_80448598(RpAtomic *atomic); /* unlocks a tank */
+RwBool RpPTankPluginAttach(void);
+RpAtomic *RpPTankAtomicCreate(RwInt32 maxPCount, RwUInt32 dataFlags, RwUInt32 platFlags);
+RpAtomic *_rpPTankAtomicCreateCustom(RwInt32 maxPCount, RwUInt32 dataFlags, RwUInt32 platFlags,
+                                     RpPTankCallBacks *callbacks);
+RwBool RpPTankAtomicDestroy(RpAtomic *atomic);
+RwBool RpPTankAtomicLock(RpAtomic *atomic, RpPTankLockStruct *dst, RwUInt32 dataFlags,
+                         RwUInt32 lockFlags);
+RpAtomic *RpPTankAtomicUnlock(RpAtomic *atomic);
 
 /* the default callbacks (GameCube) */
-RwBool fn_80448850(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 maxPCount,
-                   RwUInt32 dataFlags, RwUInt32 platFlags);
-RwBool fn_80448A1C(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 actPCount,
-                   RwUInt32 instFlags);
-RwBool fn_80448A24(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 actPCount);
+RwBool _rpPTankGameCubeCreateCallBack(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 maxPCount,
+                                      RwUInt32 dataFlags, RwUInt32 platFlags);
+RwBool _rpPTankGameCubeInstanceCallBack(RpAtomic *atomic, RpPTankData *ptankGlobal,
+                                        RwInt32 actPCount, RwUInt32 instFlags);
+RwBool _rpPTankGameCubeRenderCallBack(RpAtomic *atomic, RpPTankData *ptankGlobal,
+                                      RwInt32 actPCount);
 
-extern RpPTankCallBacks lbl_8056D6F8; /* the default callbacks */
+extern RpPTankCallBacks defaultCB; /* the default callbacks */
 
 /* the engine plugin constructor and destructor, which create and destroy the tank pipeline
  * (GameCube) */
-void *fn_804485BC(void *object, RwInt32 offset, RwInt32 size);
-void *fn_80448610(void *object, RwInt32 offset, RwInt32 size);
+void *PTankOpen(void *object, RwInt32 offset, RwInt32 size);
+void *PTankClose(void *object, RwInt32 offset, RwInt32 size);
 
 /* the lighting and render callbacks of the tank pipeline (GameCube) */
-void *fn_80448CB0(void *object, RpGameCubeRenderMesh *renderMesh);
-RpAtomic *fn_80448D04(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
+void *_rxPTankGameCubeLightingCallback(void *object, RpGameCubeRenderMesh *renderMesh);
+RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
 
 /* a tank constant, addressed from the tank's streams (RpPTankAtomicExtPrv.publicData) */
 #define PTANKCONSTANT(member) (RpPTankAtomicExtPrv.member - RpPTankAtomicExtPrv.publicData)
@@ -172,29 +173,40 @@ RpAtomic *fn_80448D04(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
 #define PTANKCAMERAAXIS(index, member) ((index) * sizeof(RwV3d) + RwV3d.member)
 
 /* the constants of the particle kernels (GameCube) */
-extern const RwUInt32 lbl_805FB0A0; /* the address of the GX vertex FIFO */
-extern const RwReal *lbl_805EDD78;  /* the offsets of a corner from the center: {0.5, -0.5} */
-extern const RwReal *lbl_805EDD7C;  /* the constants of the sine and cosine */
+extern const RwUInt32 _rwFifo;    /* the address of the GX vertex FIFO */
+extern const RwReal *_rwPNumber1; /* the offsets of a corner from the center: {0.5, -0.5} */
+extern const RwReal *_rwConst;    /* the constants of the sine and cosine */
 
 /* the particle kernels (GameCube, hand-written assembly), in pairs without and with a center: a
  * matrix per particle, no per-particle matrix, size or rotation (the constant size or the constant
  * matrix), a size per particle, a rotation per particle with the constant size, and a rotation and
  * a size per particle */
-void fn_8044920C(RwUInt16 count, RwUInt32 platFlags, RpPTankData *ptankGlobal);
-void fn_804495D0(RwUInt16 count, RwUInt32 platFlags, RpPTankData *ptankGlobal);
-void fn_80449994(RwUInt16 count, RwUInt32 platFlags, RpPTankData *ptankGlobal);
-void fn_80449D5C(RwUInt16 count, RwUInt32 platFlags, RpPTankData *ptankGlobal);
-void fn_8044A168(RwUInt16 count, RwUInt32 platFlags, RpPTankData *ptankGlobal);
-void fn_8044A540(RwUInt16 count, RwUInt32 platFlags, RpPTankData *ptankGlobal);
-void fn_8044A93C(RwUInt16 count, RwUInt32 platFlags, RpPTankData *ptankGlobal);
-void fn_8044ADA8(RwUInt16 count, RwUInt32 platFlags, RpPTankData *ptankGlobal);
-void fn_8044B210(RwUInt16 count, RwUInt32 platFlags, RpPTankData *ptankGlobal);
-void fn_8044B654(RwUInt16 count, RwUInt32 platFlags, RpPTankData *ptankGlobal);
+void _rpPTankGameCubeAsmVtxRender_NC_PPM(RwUInt16 count, RwUInt32 platFlags,
+                                         RpPTankData *ptankGlobal);
+void _rpPTankGameCubeAsmVtxRender_CC_PPM(RwUInt16 count, RwUInt32 platFlags,
+                                         RpPTankData *ptankGlobal);
+void _rpPTankGameCubeAsmVtxRender_NC_CS_NR(RwUInt16 count, RwUInt32 platFlags,
+                                           RpPTankData *ptankGlobal);
+void _rpPTankGameCubeAsmVtxRender_CC_CS_NR(RwUInt16 count, RwUInt32 platFlags,
+                                           RpPTankData *ptankGlobal);
+void _rpPTankGameCubeAsmVtxRender_NC_PPS_NR(RwUInt16 count, RwUInt32 platFlags,
+                                            RpPTankData *ptankGlobal);
+void _rpPTankGameCubeAsmVtxRender_CC_PPS_NR(RwUInt16 count, RwUInt32 platFlags,
+                                            RpPTankData *ptankGlobal);
+void _rpPTankGameCubeAsmVtxRender_NC_CS_PPR(RwUInt16 count, RwUInt32 platFlags,
+                                            RpPTankData *ptankGlobal);
+void _rpPTankGameCubeAsmVtxRender_CC_CS_PPR(RwUInt16 count, RwUInt32 platFlags,
+                                            RpPTankData *ptankGlobal);
+void _rpPTankGameCubeAsmVtxRender_NC_PPS_PPR(RwUInt16 count, RwUInt32 platFlags,
+                                             RpPTankData *ptankGlobal);
+void _rpPTankGameCubeAsmVtxRender_CC_PPS_PPR(RwUInt16 count, RwUInt32 platFlags,
+                                             RpPTankData *ptankGlobal);
 
 /* GameCube platform flags: the kernel, the texture coordinate and color sources and normals */
 
-/* The kernel that draws the tank (inferred from the choice in fn_80448658): one flag per kernel,
- * by the particle data it reads and whether particles are placed by their center */
+/* The kernel that draws the tank (inferred from the choice in PTankGameCubeSetupRenderCallback):
+ * one flag per kernel, by the particle data it reads and whether particles are placed by their
+ * center */
 #define PTANKPLATFLAGKERNELMATRIX 0x1
 #define PTANKPLATFLAGKERNELMATRIXCENTER 0x2
 /* no per-particle matrix, size or rotation (the constant size or the constant matrix) */

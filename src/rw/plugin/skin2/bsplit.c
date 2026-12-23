@@ -3,15 +3,16 @@
 #include "rw/rpskin.h"
 #include <string.h>
 
-/* Allocates the split data of a skin. The compiler expanded this function in fn_8044BBFC. A debug
- * build of another GameCube game with this version of the library has it as a function of its own,
- * with this name and these parameters. It is not static there; this game has no copy of it. */
+/* Allocates the split data of a skin. The compiler expanded this function in
+ * _rpSkinSplitDataStreamRead. A debug build of another GameCube game with this version of the
+ * library has it as a function of its own, with this name and these parameters. It is not static
+ * there; this game has no copy of it. */
 static inline RpSkin *_rpSkinSplitDataCreate(RpSkin *skin, RwUInt32 boneLimit, RwUInt32 numMatrices,
                                              RwUInt32 numMeshes, RwUInt32 numRLE) {
     RwUInt32 size;
     SkinSplitData *skinSplitData = &skin->skinSplitData;
 
-    fn_8044BAB4(skin);
+    _rpSkinSplitDataDestroy(skin);
     size = numMatrices + numMeshes * (2 * sizeof(RwUInt8)) + numRLE * (2 * sizeof(RwUInt8));
 
     skinSplitData->matrixRemapIndices = RwMalloc(size, rwMEMHINT_SKIN);
@@ -28,7 +29,7 @@ static inline RpSkin *_rpSkinSplitDataCreate(RpSkin *skin, RwUInt32 boneLimit, R
 }
 
 /* Destroys the split data of a skin */
-RwBool fn_8044BAB4(RpSkin *skin) {
+RwBool _rpSkinSplitDataDestroy(RpSkin *skin) {
     SkinSplitData *skinSplitData = &skin->skinSplitData;
 
     if (skinSplitData->matrixRemapIndices != NULL) {
@@ -44,7 +45,7 @@ RwBool fn_8044BAB4(RpSkin *skin) {
 }
 
 /* Writes the split data of a skin */
-RwStream *fn_8044BB18(RwStream *stream, const RpSkin *skin) {
+RwStream *_rpSkinSplitDataStreamWrite(RwStream *stream, const RpSkin *skin) {
     RwInt32 streamSize;
     const SkinSplitData *skinSplitData = &skin->skinSplitData;
 
@@ -70,7 +71,7 @@ RwStream *fn_8044BB18(RwStream *stream, const RpSkin *skin) {
 }
 
 /* Reads the split data of a skin */
-RwStream *fn_8044BBFC(RwStream *stream, RpSkin *skin) {
+RwStream *_rpSkinSplitDataStreamRead(RwStream *stream, RpSkin *skin) {
     RwInt32 numMeshes;
     RwInt32 numRLE;
     RwInt32 boneLimit;
@@ -102,7 +103,7 @@ RwStream *fn_8044BBFC(RwStream *stream, RpSkin *skin) {
 }
 
 /* The size of a skin's split data in the stream */
-RwInt32 fn_8044BDBC(const RpSkin *skin) {
+RwInt32 _rpSkinSplitDataStreamGetSize(const RpSkin *skin) {
     RwUInt32 streamSize = 3 * sizeof(RwInt32);
 
     if (skin->skinSplitData.numMeshes != 0) {

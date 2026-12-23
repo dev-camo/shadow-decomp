@@ -3,13 +3,13 @@
 #include "rw/rpdmorph.h"
 #include <string.h>
 
-RwInt32 lbl_805F1430;
+RwInt32 rpDMorphAtomicDataOffset;
 
 /* The render callback of a delta morphed atomic: applies the change of each target's weight since
  * the last render to the geometry's vertex streams, then calls the atomic's own render callback.
  * A target's runs list its vertices: a run with the top bit set covers that many (low 7 bits)
  * morphed vertices, which have target data, otherwise it skips that many. */
-static RpAtomic *fn_80443A74(RpAtomic *atomic) {
+static RpAtomic *DMorphAtomicLinearBuild(RpAtomic *atomic) {
     RpDMorphAtomic *dmorphAtomic;
     RpDMorphGeometry *dmorphGeometry;
     RpGeometry *geometry;
@@ -139,7 +139,7 @@ static RpAtomic *fn_80443A74(RpAtomic *atomic) {
 }
 
 /* atomic plugin constructor */
-static void *fn_80443FE0(void *object, RwInt32 offset, RwInt32 size) {
+static void *DMorphAtomicCtor(void *object, RwInt32 offset, RwInt32 size) {
     RpDMorphAtomic *dmorphAtomic = DMORPHATOMIC(object);
 
     dmorphAtomic->values = NULL;
@@ -149,7 +149,7 @@ static void *fn_80443FE0(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* atomic plugin destructor */
-static void *fn_80443FFC(void *object, RwInt32 offset, RwInt32 size) {
+static void *DMorphAtomicDtor(void *object, RwInt32 offset, RwInt32 size) {
     RpDMorphAtomic *dmorphAtomic = DMORPHATOMIC(object);
 
     if (dmorphAtomic->values != NULL) {
@@ -167,7 +167,7 @@ static void *fn_80443FFC(void *object, RwInt32 offset, RwInt32 size) {
 /* Allocates the zeroed weights of an atomic, one per target of its geometry, in its plugin data */
 static inline RpAtomic *DMorphAtomicCreateValues(RpAtomic *atomic) {
     RpDMorphAtomic *dmorphAtomic = DMORPHATOMIC(atomic);
-    RwInt32 size = fn_80443A54(atomic->geometry) * sizeof(RwReal);
+    RwInt32 size = RpDMorphGeometryGetNumDMorphTargets(atomic->geometry) * sizeof(RwReal);
 
     dmorphAtomic->values = RwMalloc(size, rwMEMHINT_DMORPH);
     if (dmorphAtomic->values == NULL) {
@@ -179,13 +179,14 @@ static inline RpAtomic *DMorphAtomicCreateValues(RpAtomic *atomic) {
 }
 
 /* atomic plugin copy: copies the weights, but not the animation */
-static void *fn_80444088(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *DMorphAtomicCopy(void *dstObject, const void *srcObject, RwInt32 offset,
+                              RwInt32 size) {
     RpAtomic *dst = dstObject;
     const RpAtomic *src = srcObject;
     RwUInt32 numDMorphTargets;
 
     if (src->geometry != NULL) {
-        numDMorphTargets = fn_80443A54(src->geometry);
+        numDMorphTargets = RpDMorphGeometryGetNumDMorphTargets(src->geometry);
         if (numDMorphTargets != 0) {
             RpDMorphAtomic *srcData = DMORPHATOMIC(src);
             RpDMorphAtomic *dstData = DMORPHATOMIC(dst);
@@ -205,11 +206,11 @@ static void *fn_80444088(void *dstObject, const void *srcObject, RwInt32 offset,
 }
 
 /* atomic stream callback run on every load: installs the render callback of delta morphed atomics */
-static RwBool fn_804441A0(void *object, RwInt32 offset, RwInt32 size) {
+static RwBool DMorphAtomicAlways(void *object, RwInt32 offset, RwInt32 size) {
     RpAtomic *atomic = object;
 
-    if (fn_80443A54(atomic->geometry) != 0) {
-        fn_80444284(atomic);
+    if (RpDMorphGeometryGetNumDMorphTargets(atomic->geometry) != 0) {
+        RpDMorphAtomicInitialize(atomic);
     }
     return TRUE;
 }
@@ -221,21 +222,22 @@ RwBool fn_804441E4(void *object, RwInt32 offset, RwInt32 size, RwUInt32 extraDat
 }
 
 /* Attaches the plugin to atomics */
-RwBool fn_8044420C(void) {
-    lbl_805F1430 = RpAtomicRegisterPlugin(sizeof(RpDMorphAtomic), rpID_DMORPHPLUGIN, fn_80443FE0,
-                                          fn_80443FFC, fn_80444088);
-    if (lbl_805F1430 < 0) {
+RwBool _rpDMorphAtomicPluginAttach(void) {
+    rpDMorphAtomicDataOffset =
+        RpAtomicRegisterPlugin(sizeof(RpDMorphAtomic), rpID_DMORPHPLUGIN, DMorphAtomicCtor,
+                               DMorphAtomicDtor, DMorphAtomicCopy);
+    if (rpDMorphAtomicDataOffset < 0) {
         return FALSE;
     }
-    RpAtomicSetStreamAlwaysCallBack(rpID_DMORPHPLUGIN, fn_804441A0);
+    RpAtomicSetStreamAlwaysCallBack(rpID_DMORPHPLUGIN, DMorphAtomicAlways);
     RpAtomicSetStreamRightsCallBack(rpID_DMORPHPLUGIN, fn_804441E4);
     return TRUE;
 }
 
 /* Puts the delta morph render callback in front of the atomic's own */
-RpAtomic *fn_80444284(RpAtomic *atomic) {
+RpAtomic *RpDMorphAtomicInitialize(RpAtomic *atomic) {
     DMORPHATOMIC(atomic)->renderCallBack = atomic->renderCallBack;
-    atomic->renderCallBack = fn_80443A74;
+    atomic->renderCallBack = DMorphAtomicLinearBuild;
     return atomic;
 }
 
@@ -251,11 +253,11 @@ RpAtomic *fn_804442A4(RpAtomic *atomic, RwInt32 pipelineIndex) {
 }
 
 /* The weights of an atomic, allocated (zeroed) on first use; NULL if that fails */
-RwReal *fn_804442E4(RpAtomic *atomic) {
+RwReal *RpDMorphAtomicGetDMorphValues(RpAtomic *atomic) {
     RpDMorphAtomic *dmorphAtomic = DMORPHATOMIC(atomic);
 
     if (dmorphAtomic->values == NULL) {
-        RwInt32 size = fn_80443A54(atomic->geometry) * sizeof(RwReal);
+        RwInt32 size = RpDMorphGeometryGetNumDMorphTargets(atomic->geometry) * sizeof(RwReal);
 
         dmorphAtomic->values = RwMalloc(size, rwMEMHINT_DMORPH);
         if (dmorphAtomic->values == NULL) {
@@ -269,7 +271,7 @@ RwReal *fn_804442E4(RpAtomic *atomic) {
 
 /* Allocates the animation state of an atomic */
 static inline RpAtomic *DMorphAtomicCreateInterpolator(RpAtomic *atomic) {
-    RwUInt32 numDMorphTargets = fn_80443A54(atomic->geometry);
+    RwUInt32 numDMorphTargets = RpDMorphGeometryGetNumDMorphTargets(atomic->geometry);
     RwInt32 size = numDMorphTargets * (sizeof(RwReal) + sizeof(RpDMorphFrame *)) +
                    sizeof(RpDMorphInterpolator);
     RpDMorphInterpolator *interpolator = RwMalloc(size, rwMEMHINT_DMORPH);
@@ -287,14 +289,14 @@ static inline RpAtomic *DMorphAtomicCreateInterpolator(RpAtomic *atomic) {
 
 /* Sets the delta morph animation of an atomic and starts it at each target's first frame; NULL
  * stops it */
-RpAtomic *fn_804443A0(RpAtomic *atomic, RpDMorphAnimation *animation) {
+RpAtomic *RpDMorphAtomicSetAnimation(RpAtomic *atomic, RpDMorphAnimation *animation) {
     RpDMorphAtomic *dmorphAtomic = DMORPHATOMIC(atomic);
 
     if (animation == NULL) {
         RwUInt32 i;
 
         if (dmorphAtomic->interpolator != NULL) {
-            for (i = 0; i < fn_80443A54(atomic->geometry); i++) {
+            for (i = 0; i < RpDMorphGeometryGetNumDMorphTargets(atomic->geometry); i++) {
                 dmorphAtomic->interpolator->frames[i] = NULL;
             }
             dmorphAtomic->interpolator->animation = NULL;
@@ -319,7 +321,7 @@ RpAtomic *fn_804443A0(RpAtomic *atomic, RpDMorphAnimation *animation) {
         interpolator = dmorphAtomic->interpolator;
         interpolator->animation = animation;
         interpolator->time = 0.0f;
-        for (i = 0; i < fn_80443A54(atomic->geometry); i++) {
+        for (i = 0; i < RpDMorphGeometryGetNumDMorphTargets(atomic->geometry); i++) {
             if (i < animation->numDMorphTargets && animation->frameLists[i].frames != NULL) {
                 interpolator->frames[i] = animation->frameLists[i].frames;
                 interpolator->frameTimes[i] = 0.0f;
@@ -336,7 +338,7 @@ RpAtomic *fn_804443A0(RpAtomic *atomic, RpDMorphAnimation *animation) {
 
 /* Advances an atomic's delta morph animation by delta: moves each target along its frames and sets
  * its weight; calls the animation callback when a target's frames loop back */
-RpAtomic *fn_80444630(RpAtomic *atomic, RwReal delta) {
+RpAtomic *RpDMorphAtomicAddTime(RpAtomic *atomic, RwReal delta) {
     RpDMorphAtomic *dmorphAtomic = DMORPHATOMIC(atomic);
     RpDMorphInterpolator *interpolator = dmorphAtomic->interpolator;
     RpDMorphFrame **frames;
@@ -347,7 +349,8 @@ RpAtomic *fn_80444630(RpAtomic *atomic, RwReal delta) {
     interpolator->time += delta;
     frames = interpolator->frames;
     frameTimes = interpolator->frameTimes;
-    for (i = 0; i < fn_80443A54(atomic->geometry); frames++, frameTimes++, i++) {
+    for (i = 0; i < RpDMorphGeometryGetNumDMorphTargets(atomic->geometry);
+         frames++, frameTimes++, i++) {
         if (*frames != NULL) {
             *frameTimes += delta;
             while (*frameTimes > (*frames)->duration) {

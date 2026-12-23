@@ -25,7 +25,7 @@ extern "C" {
 #define rpUVANIMLINEARKEYFRAMES 0x1C0
 #define rpUVANIMPARAMKEYFRAMES 0x1C1
 
-/* The keyframe types fn_8045449C creates animations of */
+/* The keyframe types RpUVAnimCreate creates animations of */
 #define rpUVANIMLINEAR 0
 #define rpUVANIMPARAM 1
 
@@ -96,31 +96,36 @@ extern const RwV3d lbl_8051BD4C; /* (0.5, 0.5, 0) */
 #define RPUVANIMMATERIALGETEXT(material)                                                           \
     RWPLUGINOFFSET(RpUVAnimMaterialExtension, material, lbl_805F149C)
 
-/* keyframes common to both schemes: the stream callbacks (inferred) */
-RtAnimAnimation *fn_804530CC(RwStream *stream, RtAnimAnimation *animation);
-RwBool fn_804531B0(const RtAnimAnimation *animation, RwStream *stream);
-RwInt32 fn_804532A4(const RtAnimAnimation *animation);
+/* keyframes common to both schemes: the stream callbacks */
+RtAnimAnimation *RpUVAnimKeyFrameStreamRead(RwStream *stream, RtAnimAnimation *animation);
+RwBool RpUVAnimKeyFrameStreamWrite(const RtAnimAnimation *animation, RwStream *stream);
+RwInt32 RpUVAnimKeyFrameStreamGetSize(const RtAnimAnimation *animation);
 
-/* linear keyframe callbacks (inferred) */
-void fn_804532E4(void *result, void *voidIFrame); /* apply */
-void fn_80453350(void *voidOut, void *voidIn1, void *voidIn2, RwReal time, void *customData);
-void fn_804533E0(void *voidOut, void *voidIn1, void *voidIn2, RwReal alpha); /* blend */
-void fn_8045345C(void *voidFrame, void *voidStart);                          /* mul recip */
-void fn_80453500(void *voidOut, void *voidIn1, void *voidIn2);               /* add */
-RpUVAnimLinearKeyFrameData *fn_80453594(RpUVAnimLinearKeyFrameData *data, const RwMatrix *matrix);
+/* linear keyframe callbacks */
+void RpUVAnimLinearKeyFrameApply(void *result, void *voidIFrame);
+void RpUVAnimLinearKeyFrameInterpolate(void *voidOut, void *voidIn1, void *voidIn2, RwReal time,
+                                       void *customData);
+void RpUVAnimLinearKeyFrameBlend(void *voidOut, void *voidIn1, void *voidIn2, RwReal alpha);
+void RpUVAnimLinearKeyFrameMulRecip(void *voidFrame, void *voidStart);
+void RpUVAnimLinearKeyFrameAdd(void *voidOut, void *voidIn1, void *voidIn2);
+RpUVAnimLinearKeyFrameData *
+RpUVAnimLinearKeyFrameDataInitFromMatrix(RpUVAnimLinearKeyFrameData *data, const RwMatrix *matrix);
 
-/* parametric keyframe callbacks (inferred) */
-void fn_804535C8(void *result, void *voidIFrame); /* apply */
-void fn_804536B4(void *voidOut, void *voidIn1, void *voidIn2, RwReal time, void *customData);
-void fn_80453770(void *voidOut, void *voidIn1, void *voidIn2, RwReal alpha); /* blend */
-void fn_80453818(void *voidFrame, void *voidStart);                          /* mul recip */
-void fn_8045381C(void *voidOut, void *voidIn1, void *voidIn2);               /* add */
-RpUVAnimParamKeyFrameData *fn_80453820(RpUVAnimParamKeyFrameData *data, const RwMatrix *matrix);
+/* parametric keyframe callbacks */
+void RpUVAnimParamKeyFrameApply(void *result, void *voidIFrame);
+void RpUVAnimParamKeyFrameInterpolate(void *voidOut, void *voidIn1, void *voidIn2, RwReal time,
+                                      void *customData);
+void RpUVAnimParamKeyFrameBlend(void *voidOut, void *voidIn1, void *voidIn2, RwReal alpha);
+void RpUVAnimParamKeyFrameMulRecip(void *voidFrame, void *voidStart);
+void RpUVAnimParamKeyFrameAdd(void *voidOut, void *voidIn1, void *voidIn2);
+RpUVAnimParamKeyFrameData *RpUVAnimParamKeyFrameDataInitFromMatrix(RpUVAnimParamKeyFrameData *data,
+                                                                   const RwMatrix *matrix);
 
-/* custom data streams (inferred) */
-RpUVAnimCustomData *fn_80454374(RwStream *stream);
-RpUVAnimCustomData *fn_8045441C(RpUVAnimCustomData *customData, RwStream *stream);
-RwInt32 fn_80454494(RpUVAnimCustomData *customData);
+/* custom data streams */
+RpUVAnimCustomData *_rpUVAnimCustomDataStreamRead(RwStream *stream);
+RpUVAnimCustomData *_rpUVAnimCustomDataStreamWrite(RpUVAnimCustomData *customData,
+                                                   RwStream *stream);
+RwInt32 _rpUVAnimCustomDataStreamGetSize(RpUVAnimCustomData *customData);
 
 /* Sets a matrix to a linear keyframe's transform */
 static inline void UVAnimLinearKeyFrameApply(RwMatrix *matrix, const RpUVAnimInterpFrame *frame) {
@@ -144,8 +149,8 @@ static inline void UVAnimLinearKeyFrameApply(RwMatrix *matrix, const RpUVAnimInt
  *
  * Matching workaround: a macro instead of a static inline function like
  * UVAnimLinearKeyFrameApply. As a function the axis constant is created ahead of the other
- * literals of fn_804535C8 (@19 becomes @9 and the following constants shift by one),
- * fn_80453980 changes too, and fn_80453018, which does not use the macro, gains the unused
+ * literals of RpUVAnimParamKeyFrameApply (@19 becomes @9 and the following constants shift by one),
+ * UVAnimOpen changes too, and RpUVAnimKeyFrameInit, which does not use the macro, gains the unused
  * axis initializer in .rodata and renumbers its literals. Revisit if the original's form of the
  * keyframe apply is found. */
 #define UVANIMPARAMKEYFRAMEAPPLY(matrix, frame)                                                    \
@@ -171,27 +176,27 @@ static inline void UVAnimLinearKeyFrameApply(RwMatrix *matrix, const RpUVAnimInt
         RwMatrixTranslate((matrix), &lbl_8051BD4C, rwCOMBINEPOSTCONCAT);                           \
     } while (0)
 
-/* animations (inferred) */
-RtAnimAnimation *fn_8045449C(const RwChar *name, RwUInt32 numNodes, RwUInt32 numFrames,
-                             RwReal duration, RwUInt32 *nodeToUVChannelMap, RwInt32 keyFrameType);
+/* animations */
+RtAnimAnimation *RpUVAnimCreate(const RwChar *name, RwUInt32 numNodes, RwUInt32 numFrames,
+                                RwReal duration, RwUInt32 *nodeToUVChannelMap,
+                                RwInt32 keyFrameType);
 /* release; destroys it with its last reference */
-RwBool fn_8045459C(RtAnimAnimation *animation);
+RwBool RpUVAnimDestroy(RtAnimAnimation *animation);
 /* add a reference; returns the animation */
-RtAnimAnimation *fn_80454618(RtAnimAnimation *animation);
-/* name */
-RwChar *fn_804548E4(RtAnimAnimation *animation);
+RtAnimAnimation *RpUVAnimAddRef(RtAnimAnimation *animation);
+RwChar *RpUVAnimGetName(RtAnimAnimation *animation);
 /* sets a keyframe from a transform matrix */
-RwBool fn_80453018(const RtAnimAnimation *animation, RpUVAnimKeyFrame *keyFrame,
-                   RpUVAnimKeyFrame *prevFrame, RwReal time, const RwMatrix *matrix);
+RwBool RpUVAnimKeyFrameInit(const RtAnimAnimation *animation, RpUVAnimKeyFrame *keyFrame,
+                            RpUVAnimKeyFrame *prevFrame, RwReal time, const RwMatrix *matrix);
 
 /* materials (inferred) */
-RpMaterial *fn_8045462C(RpMaterial *material); /* applies the animations to the UV matrices */
+/* applies the animations to the UV matrices */
+RpMaterial *RpMaterialUVAnimApplyUpdate(RpMaterial *material);
 RpMaterial *fn_804548EC(RpMaterial *material, RwReal time);
-RpMaterial *fn_80454964(RpMaterial *material, RwReal deltaTime);
-RwBool fn_804549DC(const RpMaterial *material); /* whether any animation plays on it */
+RpMaterial *RpMaterialUVAnimAddAnimTime(RpMaterial *material, RwReal deltaTime);
+RwBool RpMaterialUVAnimExists(const RpMaterial *material); /* whether any animation plays on it */
 
-/* attaches the plugin */
-RwBool fn_80453A78(void);
+RwBool RpUVAnimPluginAttach(void);
 
 #ifdef __cplusplus
 }

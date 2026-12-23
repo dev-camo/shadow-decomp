@@ -214,7 +214,7 @@ template <> inline void TOneFileAsync<RpWorld>::ReadStream(RwTexDictionary *texD
 
 template <> inline void TOneFileAsync<RpDMorphAnimation>::ReadStream(RwTexDictionary *) {
     if (RwStreamFindChunk(m_stream, 0x1E, NULL, NULL)) {
-        m_result = fn_80442C24(m_stream);
+        m_result = RpDMorphAnimationStreamRead(m_stream);
     }
 }
 

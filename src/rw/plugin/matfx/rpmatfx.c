@@ -26,19 +26,21 @@ typedef struct rpMatFXGlobals {
 } rpMatFXGlobals;
 CHECK_SIZEOF(rpMatFXGlobals, 0xC);
 
-rpMatFXGlobals lbl_8056ED00 = {{0, 0}, NULL};
-static RwInt32 lbl_805EDF60 = 128; /* material data free list entries per block */
-static RwInt32 lbl_805EDF64 = 1;   /* material data free list blocks to preallocate */
-static RwFreeList lbl_805E32A0;    /* the material data free list */
+rpMatFXGlobals MatFXInfo = {{0, 0}, NULL};
+/* material data free list entries per block */
+static RwInt32 _rpMatFXMaterialDataFreeListBlockSize = 128;
+/* material data free list blocks to preallocate */
+static RwInt32 _rpMatFXMaterialDataFreeListPreallocBlocks = 1;
+static RwFreeList _rpMatFXMaterialDataFreeList;
 
 /* declared in reverse address order (the compiler places them in .sbss last first) */
-static RwInt32 lbl_805F16B0;
-static RwInt32 lbl_805F16AC; /* atomic plugin offset */
-RwInt32 lbl_805F16A8;
+static RwInt32 MatFXWorldSectorDataOffset;
+static RwInt32 MatFXAtomicDataOffset; /* atomic plugin offset */
+RwInt32 MatFXMaterialDataOffset;
 
 /* the plugin data of an atomic and of a world sector: whether its material effects are rendered */
-#define MATFXATOMICGETDATA(atomic) RWPLUGINOFFSET(RwBool, atomic, lbl_805F16AC)
-#define MATFXWORLDSECTORGETDATA(sector) RWPLUGINOFFSET(RwBool, sector, lbl_805F16B0)
+#define MATFXATOMICGETDATA(atomic) RWPLUGINOFFSET(RwBool, atomic, MatFXAtomicDataOffset)
+#define MATFXWORLDSECTORGETDATA(sector) RWPLUGINOFFSET(RwBool, sector, MatFXWorldSectorDataOffset)
 
 /* The slot of a material's effects that has an effect, or NULL (name inferred) */
 static inline MatFXEffectData *MatFXMaterialDataGetSlot(rpMatFXMaterialData *data, RwInt32 flag) {
@@ -58,7 +60,7 @@ static inline rpMatFXMaterialData *MatFXMaterialDataCreate(RpMaterial *material)
     rpMatFXMaterialData *data = *MATFXMATERIALGETDATA(material);
 
     if (data == NULL) {
-        data = RwFreeListAlloc(lbl_8056ED00.freeList, rwMEMHINT_MATFX);
+        data = RwFreeListAlloc(MatFXInfo.freeList, rwMEMHINT_MATFX);
         if (data == NULL) {
             return NULL;
         }
@@ -129,44 +131,45 @@ static inline void MatFXBumpedTextureName(RwChar *name, const RwTexture *baseTex
     *out = '\0';
 }
 
-static void *fn_804A076C(void *instance, RwInt32 offset, RwInt32 size) {
-    if (--lbl_8056ED00.module.numInstances == 0) {
-        fn_804A5524();
+static void *MatFXClose(void *instance, RwInt32 offset, RwInt32 size) {
+    if (--MatFXInfo.module.numInstances == 0) {
+        _rpMatFXPipelinesDestroy();
     }
-    if (lbl_8056ED00.freeList != NULL) {
-        RwFreeListDestroy(lbl_8056ED00.freeList);
-        lbl_8056ED00.freeList = NULL;
+    if (MatFXInfo.freeList != NULL) {
+        RwFreeListDestroy(MatFXInfo.freeList);
+        MatFXInfo.freeList = NULL;
     }
     return instance;
 }
 
-static void *fn_804A07DC(void *instance, RwInt32 offset, RwInt32 size) {
-    if (lbl_8056ED00.module.numInstances == 0) {
-        lbl_8056ED00.freeList = RwFreeListCreateAndPreallocateSpace(
-            sizeof(rpMatFXMaterialData), lbl_805EDF60, 4, lbl_805EDF64, &lbl_805E32A0,
+static void *MatFXOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    if (MatFXInfo.module.numInstances == 0) {
+        MatFXInfo.freeList = RwFreeListCreateAndPreallocateSpace(
+            sizeof(rpMatFXMaterialData), _rpMatFXMaterialDataFreeListBlockSize, 4,
+            _rpMatFXMaterialDataFreeListPreallocBlocks, &_rpMatFXMaterialDataFreeList,
             rwMEMHINTDUR_GLOBAL | rpID_MATFXPLUGIN);
-        if (lbl_8056ED00.freeList == NULL) {
+        if (MatFXInfo.freeList == NULL) {
             return NULL;
         }
-        if (!fn_804A5494()) {
+        if (!_rpMatFXPipelinesCreate()) {
             return NULL;
         }
     }
-    lbl_8056ED00.module.numInstances++;
+    MatFXInfo.module.numInstances++;
     return instance;
 }
 
-static void *fn_804A0884(void *object, RwInt32 offset, RwInt32 size) {
+static void *MatFXMaterialConstructor(void *object, RwInt32 offset, RwInt32 size) {
     *MATFXMATERIALGETDATA(object) = NULL;
     return object;
 }
 
-static void *fn_804A0894(void *object, RwInt32 offset, RwInt32 size) {
+static void *MatFXMaterialDestructor(void *object, RwInt32 offset, RwInt32 size) {
     rpMatFXMaterialData *data = *MATFXMATERIALGETDATA(object);
 
     if (data != NULL) {
         MatFXMaterialDataClean(data);
-        RwFreeListFree(lbl_8056ED00.freeList, data);
+        RwFreeListFree(MatFXInfo.freeList, data);
         *MATFXMATERIALGETDATA(object) = NULL;
     }
     return object;
@@ -176,7 +179,8 @@ static void *fn_804A0894(void *object, RwInt32 offset, RwInt32 size) {
  * slots must agree with the material effect, since the getters and setters assume they
  * can find each effect. For a bump map, the copy takes a reference to each non-null
  * texture. It does not copy invBumpWidth from the source. */
-static void *fn_804A09D0(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *MatFXMaterialCopy(void *dstObject, const void *srcObject, RwInt32 offset,
+                               RwInt32 size) {
     const RpMaterial *srcMaterial;
     const rpMatFXMaterialData *srcData;
     RpMaterial *dstMaterial;
@@ -199,7 +203,7 @@ static void *fn_804A09D0(void *dstObject, const void *srcObject, RwInt32 offset,
     /* Set up the material's effect first. A combined effect such as BUMPENVMAP
      * selects a different effect in each slot. */
     effectType = srcData->flags;
-    fn_804A20D0(dstMaterial, effectType);
+    RpMatFXMaterialSetEffects(dstMaterial, effectType);
 
     for (i = 0; i < rpMATFXNUMSLOTS; i++) {
         effectType = srcData->data[i].flag;
@@ -207,11 +211,11 @@ static void *fn_804A09D0(void *dstObject, const void *srcObject, RwInt32 offset,
         case rpMATFXEFFECTBUMPMAP: {
             const MatFXBumpMapData *srcBump = &srcData->data[i].data.bumpMap;
             MatFXBumpMapData *dstBump = &dstData->data[i].data.bumpMap;
-            RwFrame *frame = fn_804A26BC(srcMaterial);
-            RwReal coef = fn_804A2704(srcMaterial);
+            RwFrame *frame = RpMatFXMaterialGetBumpMapFrame(srcMaterial);
+            RwReal coef = RpMatFXMaterialGetBumpMapCoefficient(srcMaterial);
 
-            fn_804A25E0(dstMaterial, frame);
-            fn_804A2628(dstMaterial, coef);
+            RpMatFXMaterialSetBumpMapFrame(dstMaterial, frame);
+            RpMatFXMaterialSetBumpMapCoefficient(dstMaterial, coef);
             dstBump->bumpedTexture = srcBump->bumpedTexture;
             dstBump->texture = srcBump->texture;
             if (dstBump->bumpedTexture != NULL) {
@@ -223,29 +227,29 @@ static void *fn_804A09D0(void *dstObject, const void *srcObject, RwInt32 offset,
             break;
         }
         case rpMATFXEFFECTENVMAP: {
-            RwTexture *texture = fn_804A28D0(srcMaterial);
-            RwFrame *frame = fn_804A2918(srcMaterial);
-            RwReal coef = fn_804A29A8(srcMaterial);
-            RwBool useFrameBufferAlpha = fn_804A2960(srcMaterial);
+            RwTexture *texture = RpMatFXMaterialGetEnvMapTexture(srcMaterial);
+            RwFrame *frame = RpMatFXMaterialGetEnvMapFrame(srcMaterial);
+            RwReal coef = RpMatFXMaterialGetEnvMapCoefficient(srcMaterial);
+            RwBool useFrameBufferAlpha = RpMatFXMaterialGetEnvMapFrameBufferAlpha(srcMaterial);
 
             if (texture != NULL) {
-                fn_804A2750(dstMaterial, texture);
+                RpMatFXMaterialSetEnvMapTexture(dstMaterial, texture);
             }
-            fn_804A27F8(dstMaterial, frame);
-            fn_804A2840(dstMaterial, useFrameBufferAlpha);
-            fn_804A2888(dstMaterial, coef);
+            RpMatFXMaterialSetEnvMapFrame(dstMaterial, frame);
+            RpMatFXMaterialSetEnvMapFrameBufferAlpha(dstMaterial, useFrameBufferAlpha);
+            RpMatFXMaterialSetEnvMapCoefficient(dstMaterial, coef);
             break;
         }
         case rpMATFXEFFECTDUAL: {
-            RwTexture *texture = fn_804A2B44(srcMaterial);
+            RwTexture *texture = RpMatFXMaterialGetDualTexture(srcMaterial);
             RwInt32 srcBlendMode;
             RwInt32 dstBlendMode;
 
-            fn_804A2B8C(srcMaterial, &srcBlendMode, &dstBlendMode);
+            RpMatFXMaterialGetDualBlendModes(srcMaterial, &srcBlendMode, &dstBlendMode);
             if (texture != NULL) {
-                fn_804A29F0(dstMaterial, texture);
+                RpMatFXMaterialSetDualTexture(dstMaterial, texture);
             }
-            fn_804A2AB0(dstMaterial, srcBlendMode, dstBlendMode);
+            RpMatFXMaterialSetDualBlendModes(dstMaterial, srcBlendMode, dstBlendMode);
             break;
         }
         case rpMATFXEFFECTUVTRANSFORM: {
@@ -253,8 +257,10 @@ static void *fn_804A09D0(void *dstObject, const void *srcObject, RwInt32 offset,
             RwMatrix *dualTransform;
 
             /* the returned materials replace both pointers for the following slots */
-            srcMaterial = fn_804A2C2C(srcMaterial, &baseTransform, &dualTransform);
-            dstMaterial = fn_804A2BE0(dstMaterial, baseTransform, dualTransform);
+            srcMaterial =
+                RpMatFXMaterialGetUVTransformMatrices(srcMaterial, &baseTransform, &dualTransform);
+            dstMaterial =
+                RpMatFXMaterialSetUVTransformMatrices(dstMaterial, baseTransform, dualTransform);
             break;
         }
         }
@@ -262,7 +268,7 @@ static void *fn_804A09D0(void *dstObject, const void *srcObject, RwInt32 offset,
     return dstObject;
 }
 
-RwStream *fn_804A0C50(RwStream *stream, const RwTexture *texture) {
+RwStream *_rpMatFXStreamWriteTexture(RwStream *stream, const RwTexture *texture) {
     RwBool hasTexture = texture != NULL;
 
     if (RwStreamWriteInt32(stream, &hasTexture, sizeof(hasTexture)) == NULL) {
@@ -276,7 +282,7 @@ RwStream *fn_804A0C50(RwStream *stream, const RwTexture *texture) {
     return stream;
 }
 
-RwStream *fn_804A0CDC(RwStream *stream, RwTexture **texture) {
+RwStream *_rpMatFXStreamReadTexture(RwStream *stream, RwTexture **texture) {
     RwBool hasTexture;
     RwError error;
 
@@ -305,7 +311,7 @@ RwStream *fn_804A0CDC(RwStream *stream, RwTexture **texture) {
     return stream;
 }
 
-RwUInt32 fn_804A0DB8(const RwTexture *texture) {
+RwUInt32 _rpMatFXStreamSizeTexture(const RwTexture *texture) {
     RwUInt32 size = sizeof(RwBool);
 
     if (texture != NULL) {
@@ -314,8 +320,8 @@ RwUInt32 fn_804A0DB8(const RwTexture *texture) {
     return size;
 }
 
-static RwStream *fn_804A0DEC(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                             RwInt32 size) {
+static RwStream *MatFXMaterialStreamWrite(RwStream *stream, RwInt32 length, const void *object,
+                                          RwInt32 offset, RwInt32 size) {
     const rpMatFXMaterialData *data = *MATFXMATERIALGETDATA(object);
     RwInt32 value;
     RwInt32 flag;
@@ -341,10 +347,10 @@ static RwStream *fn_804A0DEC(RwStream *stream, RwInt32 length, const void *objec
             if (RwStreamWriteReal(stream, &coef, sizeof(coef)) == NULL) {
                 return NULL;
             }
-            if (fn_804A0C50(stream, effect->data.bumpMap.bumpedTexture) == NULL) {
+            if (_rpMatFXStreamWriteTexture(stream, effect->data.bumpMap.bumpedTexture) == NULL) {
                 return NULL;
             }
-            if (fn_804A0C50(stream, effect->data.bumpMap.texture) == NULL) {
+            if (_rpMatFXStreamWriteTexture(stream, effect->data.bumpMap.texture) == NULL) {
                 return NULL;
             }
             break;
@@ -356,7 +362,7 @@ static RwStream *fn_804A0DEC(RwStream *stream, RwInt32 length, const void *objec
             if (RwStreamWriteInt32(stream, &value, sizeof(value)) == NULL) {
                 return NULL;
             }
-            if (fn_804A0C50(stream, effect->data.envMap.texture) == NULL) {
+            if (_rpMatFXStreamWriteTexture(stream, effect->data.envMap.texture) == NULL) {
                 return NULL;
             }
             break;
@@ -369,7 +375,7 @@ static RwStream *fn_804A0DEC(RwStream *stream, RwInt32 length, const void *objec
             if (RwStreamWriteInt32(stream, &value, sizeof(value)) == NULL) {
                 return NULL;
             }
-            if (fn_804A0C50(stream, effect->data.dual.texture) == NULL) {
+            if (_rpMatFXStreamWriteTexture(stream, effect->data.dual.texture) == NULL) {
                 return NULL;
             }
             break;
@@ -380,8 +386,8 @@ static RwStream *fn_804A0DEC(RwStream *stream, RwInt32 length, const void *objec
     return stream;
 }
 
-static RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                             RwInt32 size) {
+static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 length, void *object,
+                                         RwInt32 offset, RwInt32 size) {
     RpMaterial *material;
     rpMatFXMaterialData *data;
     RwInt32 flags;
@@ -397,7 +403,7 @@ static RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwI
     if (RwStreamReadInt32(stream, &flags, sizeof(flags)) == NULL) {
         return NULL;
     }
-    fn_804A20D0(material, flags);
+    RpMatFXMaterialSetEffects(material, flags);
 
     for (i = 0; i < rpMATFXNUMSLOTS; i++) {
         if (RwStreamReadInt32(stream, &flag, sizeof(flag)) == NULL) {
@@ -414,10 +420,10 @@ static RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwI
             if (RwStreamReadReal(stream, &coef, sizeof(coef)) == NULL) {
                 return NULL;
             }
-            if (fn_804A0CDC(stream, &bumpedTexture) == NULL) {
+            if (_rpMatFXStreamReadTexture(stream, &bumpedTexture) == NULL) {
                 return NULL;
             }
-            if (fn_804A0CDC(stream, &texture) == NULL) {
+            if (_rpMatFXStreamReadTexture(stream, &texture) == NULL) {
                 if (bumpedTexture != NULL) {
                     RwTextureDestroy(bumpedTexture);
                 }
@@ -431,13 +437,13 @@ static RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwI
                 effect->data.bumpMap.invBumpWidth =
                     1.0f / effect->data.bumpMap.bumpedTexture->raster->width;
             } else if (texture != NULL) {
-                fn_804A2304(material, texture);
+                RpMatFXMaterialSetBumpMapTexture(material, texture);
                 RwTextureDestroy(texture);
             } else {
                 effect->data.bumpMap.bumpedTexture = NULL;
                 effect->data.bumpMap.texture = NULL;
             }
-            fn_804A2628(material, coef);
+            RpMatFXMaterialSetBumpMapCoefficient(material, coef);
             break;
         }
         case rpMATFXEFFECTENVMAP: {
@@ -452,15 +458,15 @@ static RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwI
                 NULL) {
                 return NULL;
             }
-            if (fn_804A0CDC(stream, &texture) == NULL) {
+            if (_rpMatFXStreamReadTexture(stream, &texture) == NULL) {
                 return NULL;
             }
             if (texture != NULL) {
-                fn_804A2750(material, texture);
+                RpMatFXMaterialSetEnvMapTexture(material, texture);
                 RwTextureDestroy(texture);
             }
-            fn_804A2888(material, coef);
-            fn_804A2840(material, useFrameBufferAlpha);
+            RpMatFXMaterialSetEnvMapCoefficient(material, coef);
+            RpMatFXMaterialSetEnvMapFrameBufferAlpha(material, useFrameBufferAlpha);
             break;
         }
         case rpMATFXEFFECTDUAL: {
@@ -470,14 +476,14 @@ static RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwI
             if (RwStreamReadInt32(stream, blendModes, sizeof(blendModes)) == NULL) {
                 return NULL;
             }
-            if (fn_804A0CDC(stream, &texture) == NULL) {
+            if (_rpMatFXStreamReadTexture(stream, &texture) == NULL) {
                 return NULL;
             }
             if (texture != NULL) {
-                fn_804A29F0(material, texture);
+                RpMatFXMaterialSetDualTexture(material, texture);
                 RwTextureDestroy(texture);
             }
-            fn_804A2AB0(material, blendModes[0], blendModes[1]);
+            RpMatFXMaterialSetDualBlendModes(material, blendModes[0], blendModes[1]);
             break;
         }
         case rpMATFXEFFECTUVTRANSFORM:
@@ -487,7 +493,7 @@ static RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwI
     return stream;
 }
 
-static RwInt32 fn_804A16D4(const void *object, RwInt32 offset, RwInt32 size) {
+static RwInt32 MatFXMaterialStreamGetSize(const void *object, RwInt32 offset, RwInt32 size) {
     const MatFXEffectData *effect;
     const rpMatFXMaterialData *data;
     RwInt32 streamSize;
@@ -505,16 +511,16 @@ static RwInt32 fn_804A16D4(const void *object, RwInt32 offset, RwInt32 size) {
         switch (effect->flag) {
         case rpMATFXEFFECTBUMPMAP:
             streamSize += sizeof(RwReal);
-            streamSize += fn_804A0DB8(effect->data.bumpMap.bumpedTexture);
-            streamSize += fn_804A0DB8(effect->data.bumpMap.texture);
+            streamSize += _rpMatFXStreamSizeTexture(effect->data.bumpMap.bumpedTexture);
+            streamSize += _rpMatFXStreamSizeTexture(effect->data.bumpMap.texture);
             break;
         case rpMATFXEFFECTENVMAP:
             streamSize += sizeof(RwReal) + sizeof(RwBool);
-            streamSize += fn_804A0DB8(effect->data.envMap.texture);
+            streamSize += _rpMatFXStreamSizeTexture(effect->data.envMap.texture);
             break;
         case rpMATFXEFFECTDUAL:
             streamSize += sizeof(RwInt32) + sizeof(RwInt32);
-            streamSize += fn_804A0DB8(effect->data.dual.texture);
+            streamSize += _rpMatFXStreamSizeTexture(effect->data.dual.texture);
             break;
         case rpMATFXEFFECTUVTRANSFORM:
             break;
@@ -523,92 +529,93 @@ static RwInt32 fn_804A16D4(const void *object, RwInt32 offset, RwInt32 size) {
     return streamSize;
 }
 
-static void *fn_804A1818(void *object, RwInt32 offset, RwInt32 size) {
+static void *MatFXAtomicConstructor(void *object, RwInt32 offset, RwInt32 size) {
     *MATFXATOMICGETDATA(object) = FALSE;
     return object;
 }
 
-static void *fn_804A1828(void *object, RwInt32 offset, RwInt32 size) {
+static void *MatFXAtomicDestructor(void *object, RwInt32 offset, RwInt32 size) {
     *MATFXATOMICGETDATA(object) = FALSE;
     return object;
 }
 
-static void *fn_804A1838(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *MatFXAtomicCopy(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
     if (*MATFXATOMICGETDATA(srcObject)) {
         *MATFXATOMICGETDATA(dstObject) = TRUE;
     }
     return dstObject;
 }
 
-static RwStream *fn_804A1854(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                             RwInt32 size) {
+static RwStream *MatFXAtomicStreamWrite(RwStream *stream, RwInt32 length, const void *object,
+                                        RwInt32 offset, RwInt32 size) {
     RwBool enabled = *MATFXATOMICGETDATA(object);
 
     return RwStreamWriteInt32(stream, &enabled, sizeof(enabled));
 }
 
-static RwStream *fn_804A1888(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                             RwInt32 size) {
+static RwStream *MatFXAtomicStreamRead(RwStream *stream, RwInt32 length, void *object,
+                                       RwInt32 offset, RwInt32 size) {
     RwBool enabled;
 
     if (RwStreamReadInt32(stream, &enabled, sizeof(enabled)) == NULL) {
         return NULL;
     }
     if (enabled) {
-        fn_804A2004(object);
+        RpMatFXAtomicEnableEffects(object);
     }
     return stream;
 }
 
-static RwInt32 fn_804A18F0(const void *object, RwInt32 offset, RwInt32 size) {
+static RwInt32 MatFXAtomicStreamGetSize(const void *object, RwInt32 offset, RwInt32 size) {
     return *MATFXATOMICGETDATA(object) == FALSE ? 0 : sizeof(RwBool);
 }
 
-static void *fn_804A1910(void *object, RwInt32 offset, RwInt32 size) {
+static void *MatFXWorldSectorConstructor(void *object, RwInt32 offset, RwInt32 size) {
     *MATFXWORLDSECTORGETDATA(object) = FALSE;
     return object;
 }
 
-static void *fn_804A1920(void *object, RwInt32 offset, RwInt32 size) {
+static void *MatFXWorldSectorDestructor(void *object, RwInt32 offset, RwInt32 size) {
     *MATFXWORLDSECTORGETDATA(object) = FALSE;
     return object;
 }
 
-static void *fn_804A1930(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *MatFXWorldSectorCopy(void *dstObject, const void *srcObject, RwInt32 offset,
+                                  RwInt32 size) {
     if (*MATFXWORLDSECTORGETDATA(srcObject)) {
         *MATFXWORLDSECTORGETDATA(dstObject) = TRUE;
     }
     return dstObject;
 }
 
-static RwStream *fn_804A194C(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                             RwInt32 size) {
+static RwStream *MatFXWorldSectorStreamWrite(RwStream *stream, RwInt32 length, const void *object,
+                                             RwInt32 offset, RwInt32 size) {
     RwBool enabled = *MATFXWORLDSECTORGETDATA(object);
 
     return RwStreamWriteInt32(stream, &enabled, sizeof(enabled));
 }
 
-static RwStream *fn_804A1980(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                             RwInt32 size) {
+static RwStream *MatFXWorldSectorStreamRead(RwStream *stream, RwInt32 length, void *object,
+                                            RwInt32 offset, RwInt32 size) {
     RwBool enabled;
 
     if (RwStreamReadInt32(stream, &enabled, sizeof(enabled)) == NULL) {
         return NULL;
     }
     if (enabled) {
-        fn_804A2070(object);
+        RpMatFXWorldSectorEnableEffects(object);
     }
     return stream;
 }
 
-static RwInt32 fn_804A19E8(const void *object, RwInt32 offset, RwInt32 size) {
+static RwInt32 MatFXWorldSectorStreamGetSize(const void *object, RwInt32 offset, RwInt32 size) {
     return *MATFXWORLDSECTORGETDATA(object) == FALSE ? 0 : sizeof(RwBool);
 }
 
 /* Makes the texture rendered for a bump map: the base texture (white without one) with the bump
  * map's brightness, resampled to the base texture's size, as its alpha. It takes the base
  * texture's filtering and addressing and both textures' names. */
-RwTexture *fn_804A1A08(RwTexture *baseTexture, RwTexture *bumpTexture) {
+RwTexture *_rpMatFXTextureMaskCreate(RwTexture *baseTexture, RwTexture *bumpTexture) {
     RwRaster *baseRaster;
     RwRaster *bumpRaster;
     RwInt32 bumpWidth;
@@ -701,48 +708,53 @@ RwTexture *fn_804A1A08(RwTexture *baseTexture, RwTexture *bumpTexture) {
     return texture;
 }
 
-RwBool fn_804A1E74(void) {
-    if (RwEngineRegisterPlugin(0, rpID_MATFXPLUGIN, fn_804A07DC, fn_804A076C) < 0) {
+RwBool RpMatFXPluginAttach(void) {
+    if (RwEngineRegisterPlugin(0, rpID_MATFXPLUGIN, MatFXOpen, MatFXClose) < 0) {
         return FALSE;
     }
 
-    lbl_805F16A8 = RpMaterialRegisterPlugin(sizeof(rpMatFXMaterialData *), rpID_MATFXPLUGIN,
-                                            fn_804A0884, fn_804A0894, fn_804A09D0);
-    if (lbl_805F16A8 < 0) {
+    MatFXMaterialDataOffset = RpMaterialRegisterPlugin(sizeof(rpMatFXMaterialData *),
+                                                       rpID_MATFXPLUGIN, MatFXMaterialConstructor,
+                                                       MatFXMaterialDestructor, MatFXMaterialCopy);
+    if (MatFXMaterialDataOffset < 0) {
         return FALSE;
     }
-    if (RpMaterialRegisterPluginStream(rpID_MATFXPLUGIN, fn_804A114C, fn_804A0DEC, fn_804A16D4) <
-        0) {
-        return FALSE;
-    }
-
-    lbl_805F16AC = RpAtomicRegisterPlugin(sizeof(RwBool), rpID_MATFXPLUGIN, fn_804A1818,
-                                          fn_804A1828, fn_804A1838);
-    if (lbl_805F16AC < 0) {
-        return FALSE;
-    }
-    if (RpAtomicRegisterPluginStream(rpID_MATFXPLUGIN, fn_804A1888, fn_804A1854, fn_804A18F0) < 0) {
+    if (RpMaterialRegisterPluginStream(rpID_MATFXPLUGIN, MatFXMaterialStreamRead,
+                                       MatFXMaterialStreamWrite, MatFXMaterialStreamGetSize) < 0) {
         return FALSE;
     }
 
-    lbl_805F16B0 = RpWorldSectorRegisterPlugin(sizeof(RwBool), rpID_MATFXPLUGIN, fn_804A1910,
-                                               fn_804A1920, fn_804A1930);
-    if (lbl_805F16B0 < 0) {
+    MatFXAtomicDataOffset =
+        RpAtomicRegisterPlugin(sizeof(RwBool), rpID_MATFXPLUGIN, MatFXAtomicConstructor,
+                               MatFXAtomicDestructor, MatFXAtomicCopy);
+    if (MatFXAtomicDataOffset < 0) {
         return FALSE;
     }
-    if (RpWorldSectorRegisterPluginStream(rpID_MATFXPLUGIN, fn_804A1980, fn_804A194C, fn_804A19E8) <
-        0) {
+    if (RpAtomicRegisterPluginStream(rpID_MATFXPLUGIN, MatFXAtomicStreamRead,
+                                     MatFXAtomicStreamWrite, MatFXAtomicStreamGetSize) < 0) {
         return FALSE;
     }
 
-    return fn_804A6C74() != FALSE;
+    MatFXWorldSectorDataOffset =
+        RpWorldSectorRegisterPlugin(sizeof(RwBool), rpID_MATFXPLUGIN, MatFXWorldSectorConstructor,
+                                    MatFXWorldSectorDestructor, MatFXWorldSectorCopy);
+    if (MatFXWorldSectorDataOffset < 0) {
+        return FALSE;
+    }
+    if (RpWorldSectorRegisterPluginStream(rpID_MATFXPLUGIN, MatFXWorldSectorStreamRead,
+                                          MatFXWorldSectorStreamWrite,
+                                          MatFXWorldSectorStreamGetSize) < 0) {
+        return FALSE;
+    }
+
+    return _rpMultiTexturePlatformPluginsAttach() != FALSE;
 }
 
-RpAtomic *fn_804A2004(RpAtomic *atomic) {
+RpAtomic *RpMatFXAtomicEnableEffects(RpAtomic *atomic) {
     RwBool *enabled = MATFXATOMICGETDATA(atomic);
 
     if (!*enabled) {
-        if (fn_804A558C(atomic) == NULL) {
+        if (_rpMatFXPipelineAtomicSetup(atomic) == NULL) {
             return NULL;
         }
         *enabled = TRUE;
@@ -750,15 +762,15 @@ RpAtomic *fn_804A2004(RpAtomic *atomic) {
     return atomic;
 }
 
-RwBool fn_804A2064(RpAtomic *atomic) {
+RwBool RpMatFXAtomicQueryEffects(RpAtomic *atomic) {
     return *MATFXATOMICGETDATA(atomic);
 }
 
-RpWorldSector *fn_804A2070(RpWorldSector *worldSector) {
+RpWorldSector *RpMatFXWorldSectorEnableEffects(RpWorldSector *worldSector) {
     RwBool *enabled = MATFXWORLDSECTORGETDATA(worldSector);
 
     if (!*enabled) {
-        if (fn_804A5598(worldSector) == NULL) {
+        if (_rpMatFXPipelineWorldSectorSetup(worldSector) == NULL) {
             return NULL;
         }
         *enabled = TRUE;
@@ -767,7 +779,7 @@ RpWorldSector *fn_804A2070(RpWorldSector *worldSector) {
 }
 
 /* Sets the effects, clearing the slots when they change; a dual pass blends by source alpha */
-RpMaterial *fn_804A20D0(RpMaterial *material, RwInt32 flags) {
+RpMaterial *RpMatFXMaterialSetEffects(RpMaterial *material, RwInt32 flags) {
     rpMatFXMaterialData *data = MatFXMaterialDataCreate(material);
 
     if (data == NULL) {
@@ -793,7 +805,7 @@ RpMaterial *fn_804A20D0(RpMaterial *material, RwInt32 flags) {
         break;
     case rpMATFXEFFECTDUAL:
         data->data[0].flag = rpMATFXEFFECTDUAL;
-        fn_804A2AB0(material, rwBLENDSRCALPHA, rwBLENDINVSRCALPHA);
+        RpMatFXMaterialSetDualBlendModes(material, rwBLENDSRCALPHA, rwBLENDINVSRCALPHA);
         break;
     case rpMATFXEFFECTUVTRANSFORM:
         data->data[0].flag = rpMATFXEFFECTUVTRANSFORM;
@@ -801,13 +813,13 @@ RpMaterial *fn_804A20D0(RpMaterial *material, RwInt32 flags) {
     case rpMATFXEFFECTDUALUVTRANSFORM:
         data->data[0].flag = rpMATFXEFFECTUVTRANSFORM;
         data->data[1].flag = rpMATFXEFFECTDUAL;
-        fn_804A2AB0(material, rwBLENDSRCALPHA, rwBLENDINVSRCALPHA);
+        RpMatFXMaterialSetDualBlendModes(material, rwBLENDSRCALPHA, rwBLENDINVSRCALPHA);
         break;
     }
     return material;
 }
 
-RwInt32 fn_804A22E4(const RpMaterial *material) {
+RwInt32 RpMatFXMaterialGetEffects(const RpMaterial *material) {
     const rpMatFXMaterialData *data = *MATFXMATERIALGETDATA(material);
 
     if (data == NULL) {
@@ -818,7 +830,7 @@ RwInt32 fn_804A22E4(const RpMaterial *material) {
 
 /* Sets the bump map texture, and the bumped texture made from it and the material's texture,
  * which is shared through the current texture dictionary */
-RpMaterial *fn_804A2304(RpMaterial *material, RwTexture *texture) {
+RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *texture) {
     MatFXBumpMapData *bumpMap =
         &MatFXMaterialDataGetSlot(*MATFXMATERIALGETDATA(material), rpMATFXEFFECTBUMPMAP)
              ->data.bumpMap;
@@ -857,7 +869,7 @@ RpMaterial *fn_804A2304(RpMaterial *material, RwTexture *texture) {
                 bumpMap->bumpedTexture = RwTexDictionaryFindNamedTexture(dict, name);
             }
             if (bumpMap->bumpedTexture == NULL) {
-                bumpMap->bumpedTexture = fn_804A55AC(baseTexture, texture);
+                bumpMap->bumpedTexture = _rpMatFXSetupBumpMapTexture(baseTexture, texture);
                 if (bumpMap->bumpedTexture == NULL) {
                     return NULL;
                 }
@@ -880,29 +892,29 @@ RpMaterial *fn_804A2304(RpMaterial *material, RwTexture *texture) {
 #define MATFXSLOT(material, flag)                                                                  \
     (&MatFXMaterialDataGetSlot(*MATFXMATERIALGETDATA(material), flag)->data)
 
-RpMaterial *fn_804A25E0(RpMaterial *material, RwFrame *frame) {
+RpMaterial *RpMatFXMaterialSetBumpMapFrame(RpMaterial *material, RwFrame *frame) {
     MATFXSLOT(material, rpMATFXEFFECTBUMPMAP)->bumpMap.frame = frame;
     return material;
 }
 
-RpMaterial *fn_804A2628(RpMaterial *material, RwReal coef) {
+RpMaterial *RpMatFXMaterialSetBumpMapCoefficient(RpMaterial *material, RwReal coef) {
     MATFXSLOT(material, rpMATFXEFFECTBUMPMAP)->bumpMap.coef = -coef;
     return material;
 }
 
-RwTexture *fn_804A2674(const RpMaterial *material) {
+RwTexture *RpMatFXMaterialGetBumpMapTexture(const RpMaterial *material) {
     return MATFXSLOT(material, rpMATFXEFFECTBUMPMAP)->bumpMap.texture;
 }
 
-RwFrame *fn_804A26BC(const RpMaterial *material) {
+RwFrame *RpMatFXMaterialGetBumpMapFrame(const RpMaterial *material) {
     return MATFXSLOT(material, rpMATFXEFFECTBUMPMAP)->bumpMap.frame;
 }
 
-RwReal fn_804A2704(const RpMaterial *material) {
+RwReal RpMatFXMaterialGetBumpMapCoefficient(const RpMaterial *material) {
     return -MATFXSLOT(material, rpMATFXEFFECTBUMPMAP)->bumpMap.coef;
 }
 
-RpMaterial *fn_804A2750(RpMaterial *material, RwTexture *texture) {
+RpMaterial *RpMatFXMaterialSetEnvMapTexture(RpMaterial *material, RwTexture *texture) {
     MatFXEnvMapData *envMap = &MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap;
 
     texture->refCount++;
@@ -914,38 +926,39 @@ RpMaterial *fn_804A2750(RpMaterial *material, RwTexture *texture) {
     return material;
 }
 
-RpMaterial *fn_804A27F8(RpMaterial *material, RwFrame *frame) {
+RpMaterial *RpMatFXMaterialSetEnvMapFrame(RpMaterial *material, RwFrame *frame) {
     MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap.frame = frame;
     return material;
 }
 
-RpMaterial *fn_804A2840(RpMaterial *material, RwBool useFrameBufferAlpha) {
+RpMaterial *RpMatFXMaterialSetEnvMapFrameBufferAlpha(RpMaterial *material,
+                                                     RwBool useFrameBufferAlpha) {
     MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap.useFrameBufferAlpha = useFrameBufferAlpha;
     return material;
 }
 
-RpMaterial *fn_804A2888(RpMaterial *material, RwReal coef) {
+RpMaterial *RpMatFXMaterialSetEnvMapCoefficient(RpMaterial *material, RwReal coef) {
     MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap.coef = coef;
     return material;
 }
 
-RwTexture *fn_804A28D0(const RpMaterial *material) {
+RwTexture *RpMatFXMaterialGetEnvMapTexture(const RpMaterial *material) {
     return MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap.texture;
 }
 
-RwFrame *fn_804A2918(const RpMaterial *material) {
+RwFrame *RpMatFXMaterialGetEnvMapFrame(const RpMaterial *material) {
     return MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap.frame;
 }
 
-RwBool fn_804A2960(const RpMaterial *material) {
+RwBool RpMatFXMaterialGetEnvMapFrameBufferAlpha(const RpMaterial *material) {
     return MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap.useFrameBufferAlpha;
 }
 
-RwReal fn_804A29A8(const RpMaterial *material) {
+RwReal RpMatFXMaterialGetEnvMapCoefficient(const RpMaterial *material) {
     return MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap.coef;
 }
 
-RpMaterial *fn_804A29F0(RpMaterial *material, RwTexture *texture) {
+RpMaterial *RpMatFXMaterialSetDualTexture(RpMaterial *material, RwTexture *texture) {
     MatFXDualData *dual = &MATFXSLOT(material, rpMATFXEFFECTDUAL)->dual;
 
     texture->refCount++;
@@ -954,27 +967,28 @@ RpMaterial *fn_804A29F0(RpMaterial *material, RwTexture *texture) {
         dual->texture = NULL;
     }
     dual->texture = texture;
-    fn_804A55A4(dual, rwRENDERSTATETEXTUREADDRESS);
-    fn_804A55A4(dual, rwRENDERSTATETEXTURERASTER);
+    _rpMatFXSetupDualRenderState(dual, rwRENDERSTATETEXTUREADDRESS);
+    _rpMatFXSetupDualRenderState(dual, rwRENDERSTATETEXTURERASTER);
     return material;
 }
 
-RpMaterial *fn_804A2AB0(RpMaterial *material, RwInt32 srcBlendMode, RwInt32 dstBlendMode) {
+RpMaterial *RpMatFXMaterialSetDualBlendModes(RpMaterial *material, RwInt32 srcBlendMode,
+                                             RwInt32 dstBlendMode) {
     MatFXDualData *dual = &MATFXSLOT(material, rpMATFXEFFECTDUAL)->dual;
 
     dual->srcBlendMode = srcBlendMode;
     dual->dstBlendMode = dstBlendMode;
-    fn_804A55A4(dual, rwRENDERSTATESRCBLEND);
-    fn_804A55A4(dual, rwRENDERSTATEDESTBLEND);
+    _rpMatFXSetupDualRenderState(dual, rwRENDERSTATESRCBLEND);
+    _rpMatFXSetupDualRenderState(dual, rwRENDERSTATEDESTBLEND);
     return material;
 }
 
-RwTexture *fn_804A2B44(const RpMaterial *material) {
+RwTexture *RpMatFXMaterialGetDualTexture(const RpMaterial *material) {
     return MATFXSLOT(material, rpMATFXEFFECTDUAL)->dual.texture;
 }
 
-const RpMaterial *fn_804A2B8C(const RpMaterial *material, RwInt32 *srcBlendMode,
-                              RwInt32 *dstBlendMode) {
+const RpMaterial *RpMatFXMaterialGetDualBlendModes(const RpMaterial *material,
+                                                   RwInt32 *srcBlendMode, RwInt32 *dstBlendMode) {
     const MatFXDualData *dual = &MATFXSLOT(material, rpMATFXEFFECTDUAL)->dual;
 
     *srcBlendMode = dual->srcBlendMode;
@@ -982,7 +996,8 @@ const RpMaterial *fn_804A2B8C(const RpMaterial *material, RwInt32 *srcBlendMode,
     return material;
 }
 
-RpMaterial *fn_804A2BE0(RpMaterial *material, RwMatrix *baseTransform, RwMatrix *dualTransform) {
+RpMaterial *RpMatFXMaterialSetUVTransformMatrices(RpMaterial *material, RwMatrix *baseTransform,
+                                                  RwMatrix *dualTransform) {
     MatFXUVAnimData *uvAnim = &MATFXSLOT(material, rpMATFXEFFECTUVTRANSFORM)->uvAnim;
 
     uvAnim->baseTransform = baseTransform;
@@ -990,8 +1005,9 @@ RpMaterial *fn_804A2BE0(RpMaterial *material, RwMatrix *baseTransform, RwMatrix 
     return material;
 }
 
-const RpMaterial *fn_804A2C2C(const RpMaterial *material, RwMatrix **baseTransform,
-                              RwMatrix **dualTransform) {
+const RpMaterial *RpMatFXMaterialGetUVTransformMatrices(const RpMaterial *material,
+                                                        RwMatrix **baseTransform,
+                                                        RwMatrix **dualTransform) {
     const MatFXUVAnimData *uvAnim = &MATFXSLOT(material, rpMATFXEFFECTUVTRANSFORM)->uvAnim;
 
     if (baseTransform != NULL) {

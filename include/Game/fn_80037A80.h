@@ -19,8 +19,8 @@ extern "C" void fn_80037B84(RpClump *clump, const RwRGBA *color);
 
 /* Sets every delta morph target weight of each atomic of clump to value, clamped to 0..1; does
  * nothing when clump is null (behaviour inferred: it passes the clamped value to fn_80037AB4,
- * which stores it in each weight that fn_804442E4 returns for the atomic). The MORPHDOOR gadget
- * passes its morph time fraction. */
+ * which stores it in each weight that RpDMorphAtomicGetDMorphValues returns for the atomic). The
+ * MORPHDOOR gadget passes its morph time fraction. */
 extern "C" void fn_800379E8(RpClump *clump, float value);
 
 /* Clears the lighting flag (0x20, rpGEOMETRYLIGHT) of the geometry of each atomic of clump

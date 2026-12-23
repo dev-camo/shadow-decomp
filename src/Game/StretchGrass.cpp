@@ -72,10 +72,10 @@ CHECK_SIZEOF(UnkHitContext_8014C108, 0x18);
  * atomic to the value that data points to, and the radius of its bounding sphere to 500. */
 static RpAtomic *fn_8014D7F8(RpAtomic *atomic, void *data) {
     if (atomic->geometry != NULL) {
-        RwInt32 numTargets = fn_80443A54(atomic->geometry);
+        RwInt32 numTargets = RpDMorphGeometryGetNumDMorphTargets(atomic->geometry);
 
         if (numTargets > 0) {
-            RwReal *weights = fn_804442E4(atomic);
+            RwReal *weights = RpDMorphAtomicGetDMorphValues(atomic);
 
             for (RwInt32 i = 0; i < numTargets; i++) {
                 *weights++ = *static_cast<RwReal *>(data);

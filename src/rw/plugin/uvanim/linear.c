@@ -1,11 +1,12 @@
 /* RenderWare UV animation plugin (plugin ID 0x135): the linear keyframe scheme. */
 #include "rw/rpuvanim.h"
 
-void fn_804532E4(void *result, void *voidIFrame) {
+void RpUVAnimLinearKeyFrameApply(void *result, void *voidIFrame) {
     UVAnimLinearKeyFrameApply(result, voidIFrame);
 }
 
-void fn_80453350(void *voidOut, void *voidIn1, void *voidIn2, RwReal time, void *customData) {
+void RpUVAnimLinearKeyFrameInterpolate(void *voidOut, void *voidIn1, void *voidIn2, RwReal time,
+                                       void *customData) {
     RpUVAnimInterpFrame *out = voidOut;
     RpUVAnimKeyFrame *in1 = voidIn1;
     RpUVAnimKeyFrame *in2 = voidIn2;
@@ -18,7 +19,7 @@ void fn_80453350(void *voidOut, void *voidIn1, void *voidIn2, RwReal time, void 
     }
 }
 
-void fn_804533E0(void *voidOut, void *voidIn1, void *voidIn2, RwReal alpha) {
+void RpUVAnimLinearKeyFrameBlend(void *voidOut, void *voidIn1, void *voidIn2, RwReal alpha) {
     RpUVAnimInterpFrame *out = voidOut;
     RpUVAnimInterpFrame *in1 = voidIn1;
     RpUVAnimInterpFrame *in2 = voidIn2;
@@ -32,7 +33,7 @@ void fn_804533E0(void *voidOut, void *voidIn1, void *voidIn2, RwReal alpha) {
 
 /* Takes the start keyframe's transform out of a keyframe: multiplies by its inverse 2x2 matrix
  * and subtracts its translation */
-void fn_8045345C(void *voidFrame, void *voidStart) {
+void RpUVAnimLinearKeyFrameMulRecip(void *voidFrame, void *voidStart) {
     RpUVAnimKeyFrame *frame = voidFrame;
     RpUVAnimKeyFrame *start = voidStart;
     RwReal *uv = frame->data.linear.uv;
@@ -67,7 +68,7 @@ void fn_8045345C(void *voidFrame, void *voidStart) {
 }
 
 /* Applies a keyframe's transform after an interpolated frame's */
-void fn_80453500(void *voidOut, void *voidIn1, void *voidIn2) {
+void RpUVAnimLinearKeyFrameAdd(void *voidOut, void *voidIn1, void *voidIn2) {
     RpUVAnimInterpFrame *out = voidOut;
     RpUVAnimInterpFrame *in1 = voidIn1;
     RpUVAnimKeyFrame *in2 = voidIn2;
@@ -85,7 +86,8 @@ void fn_80453500(void *voidOut, void *voidIn1, void *voidIn2) {
 }
 
 /* Sets linear keyframe data from a matrix's right and up axes and position */
-RpUVAnimLinearKeyFrameData *fn_80453594(RpUVAnimLinearKeyFrameData *data, const RwMatrix *matrix) {
+RpUVAnimLinearKeyFrameData *
+RpUVAnimLinearKeyFrameDataInitFromMatrix(RpUVAnimLinearKeyFrameData *data, const RwMatrix *matrix) {
     data->uv[0] = matrix->right.x;
     data->uv[1] = matrix->right.y;
     data->uv[2] = matrix->up.x;

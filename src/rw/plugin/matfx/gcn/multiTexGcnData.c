@@ -93,7 +93,7 @@ typedef struct MTEffectGameCubeStreamTevStage {
 CHECK_SIZEOF(MTEffectGameCubeStreamTevStage, 0x1C);
 
 /* The bytes of a GameCube effect's data in a stream */
-static RwInt32 fn_804A55CC(const RpMTEffect *effect) {
+static RwInt32 GameCubeMTEffectStreamGetSize(const RpMTEffect *effect) {
     const MTEffectGameCube *data = &((const RpMTEffectGameCube *)effect)->data;
     RwUInt32 size = sizeof(MTEffectGameCubeStreamHeader);
 
@@ -105,7 +105,7 @@ static RwInt32 fn_804A55CC(const RpMTEffect *effect) {
     return size;
 }
 
-static const RpMTEffect *fn_804A560C(const RpMTEffect *effect, RwStream *stream) {
+static const RpMTEffect *GameCubeMTEffectStreamWrite(const RpMTEffect *effect, RwStream *stream) {
     const MTEffectGameCube *data = &((const RpMTEffectGameCube *)effect)->data;
     MTEffectGameCubeStreamHeader header;
     MTEffectGameCubeStreamTevStage tevRecord;
@@ -115,8 +115,9 @@ static const RpMTEffect *fn_804A560C(const RpMTEffect *effect, RwStream *stream)
     MTEffectGameCubeStreamIndMtx indMtxRecord;
     RwUInt32 i;
 
-    if (_rwStreamWriteVersionedChunkHeader(stream, rwID_EXTENSION, fn_804A55CC(effect),
-                                           RW_STREAM_VERSION, RW_STREAM_BUILD) == NULL) {
+    if (_rwStreamWriteVersionedChunkHeader(stream, rwID_EXTENSION,
+                                           GameCubeMTEffectStreamGetSize(effect), RW_STREAM_VERSION,
+                                           RW_STREAM_BUILD) == NULL) {
         return NULL;
     }
 
@@ -234,8 +235,8 @@ static const RpMTEffect *fn_804A560C(const RpMTEffect *effect, RwStream *stream)
     return effect;
 }
 
-static RpMTEffect *fn_804A5A94(RwStream *stream, RwPlatformID platformID, RwUInt32 version,
-                               RwUInt32 length) {
+static RpMTEffect *GameCubeMTEffectStreamRead(RwStream *stream, RwPlatformID platformID,
+                                              RwUInt32 version, RwUInt32 length) {
     MTEffectGameCubeStreamHeader header;
     MTEffectGameCubeStreamTevStage tevRecord;
     MTEffectGameCubeStreamTexGen texGenRecord;
@@ -249,13 +250,13 @@ static RpMTEffect *fn_804A5A94(RwStream *stream, RwPlatformID platformID, RwUInt
     if (RwStreamRead(stream, &header, sizeof(header)) != sizeof(header)) {
         return NULL;
     }
-    effect = fn_804A5F48(header.numTevStages, header.numTexGens, header.numTexMtx,
-                         header.numIndStages, header.numIndMtx);
+    effect = RpGameCubeMTEffectCreate(header.numTevStages, header.numTexGens, header.numTexMtx,
+                                      header.numIndStages, header.numIndMtx);
     if (effect == NULL) {
         return NULL;
     }
 
-    data = fn_804A60D0(effect);
+    data = RpGameCubeMTEffectGetConfig(effect);
     data->flags = header.flags;
     data->srcBlend = (header.blendModes >> 4) & 0xF;
     data->dstBlend = header.blendModes & 0xF;
@@ -363,14 +364,16 @@ static RpMTEffect *fn_804A5A94(RwStream *stream, RwPlatformID platformID, RwUInt
     return effect;
 }
 
-RwBool fn_804A5F08(void) {
-    return fn_804A912C(rwID_GAMECUBE, fn_804A5A94, fn_804A560C, fn_804A55CC, NULL);
+RwBool _rpGameCubeMTDataPluginAttach(void) {
+    return _rpMTEffectRegisterPlatform(rwID_GAMECUBE, GameCubeMTEffectStreamRead,
+                                       GameCubeMTEffectStreamWrite, GameCubeMTEffectStreamGetSize,
+                                       NULL);
 }
 
 #define ALIGN4(x) (((x) + 3) & ~3)
 
-RpMTEffect *fn_804A5F48(RwUInt32 numTevStages, RwUInt32 numTexGens, RwUInt32 numTexMtx,
-                        RwUInt32 numIndStages, RwUInt32 numIndMtx) {
+RpMTEffect *RpGameCubeMTEffectCreate(RwUInt32 numTevStages, RwUInt32 numTexGens, RwUInt32 numTexMtx,
+                                     RwUInt32 numIndStages, RwUInt32 numIndMtx) {
     RwInt32 tevStagesSize = numTevStages * sizeof(MTEffectGameCubeTevStage);
     RwInt32 texMtxSize = numTexMtx * sizeof(MTEffectGameCubeTexMtx);
     RwInt32 texGensSize = numTexGens * sizeof(MTEffectGameCubeTexGen);
@@ -392,7 +395,7 @@ RpMTEffect *fn_804A5F48(RwUInt32 numTevStages, RwUInt32 numTexGens, RwUInt32 num
         return NULL;
     }
     memset(effect, 0, size);
-    fn_804A932C(&effect->effect, rwID_GAMECUBE);
+    _rpMTEffectInit(&effect->effect, rwID_GAMECUBE);
 
     effect->data.maxTevStages = numTevStages;
     effect->data.maxTexGens = numTexGens;
@@ -428,12 +431,12 @@ RpMTEffect *fn_804A5F48(RwUInt32 numTevStages, RwUInt32 numTexGens, RwUInt32 num
     return &effect->effect;
 }
 
-MTEffectGameCube *fn_804A60D0(RpMTEffect *effect) {
+MTEffectGameCube *RpGameCubeMTEffectGetConfig(RpMTEffect *effect) {
     return &((RpMTEffectGameCube *)effect)->data;
 }
 
 /* Unpacks a TEV stage's indirect setup */
-void fn_804A60D8(MTEffectGameCubeIndirect *indirect, const RwUInt32 *packed) {
+void RpGameCubeTevIndUnpack(MTEffectGameCubeIndirect *indirect, const RwUInt32 *packed) {
     RwUInt32 bits = *packed;
 
     indirect->indStage = bits & 0x3;

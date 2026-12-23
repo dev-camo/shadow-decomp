@@ -43,23 +43,23 @@ static RpAtomic *fn_80167944(RpAtomic *atomic, void *data) {
         UnkParticleEntry entry;
         RpGeometry *geometry = atomic->geometry;
         if (geometry != 0) {
-            int count = fn_80452B90(geometry);
+            int count = RpGeometryGetUserDataArrayCount(geometry);
             for (int i = 0; i < count; i++) {
-                RpUserDataArray *array = fn_80452BD8(geometry, i);
+                RpUserDataArray *array = RpGeometryGetUserDataArray(geometry, i);
                 if (array == 0) {
                     continue;
                 }
                 if (fn_80452C80(array) == rpINTUSERDATA &&
-                    strcmp(fn_80452C78(array), s_attrPtclCategory) == 0) {
+                    strcmp(RpUserDataArrayGetName(array), s_attrPtclCategory) == 0) {
                     entry.category = fn_80452C88(array, 0);
                 } else if (fn_80452C80(array) == rpINTUSERDATA &&
-                           strcmp(fn_80452C78(array), s_attrPtclId) == 0) {
+                           strcmp(RpUserDataArrayGetName(array), s_attrPtclId) == 0) {
                     entry.id = fn_80452C88(array, 0);
                 } else if (fn_80452C80(array) == rpINTUSERDATA &&
-                           strcmp(fn_80452C78(array), s_attrPtclFlag) == 0) {
+                           strcmp(RpUserDataArrayGetName(array), s_attrPtclFlag) == 0) {
                     entry.flag = fn_80452C88(array, 0);
                 } else if (fn_80452C80(array) == rpINTUSERDATA &&
-                           strcmp(fn_80452C78(array), s_attrId) == 0) {
+                           strcmp(RpUserDataArrayGetName(array), s_attrId) == 0) {
                     entry.attrId = fn_80452C88(array, 0);
                 }
             }

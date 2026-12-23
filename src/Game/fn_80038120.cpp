@@ -131,9 +131,10 @@ static RpAtomic *fn_80039288(RpAtomic *atomic, void *data) {
     RwFrame *frame = static_cast<RwFrame *>(data);
     RwFrame *atomicFrame = static_cast<RwFrame *>(atomic->object.parent);
     RpGeometry *geometry = atomic->geometry;
-    RpSkin *skin = fn_8044CCAC(geometry);
+    RpSkin *skin = RpSkinGeometryGetSkin(geometry);
     if (skin != NULL) {
-        const RwUInt8 *boneIndices = reinterpret_cast<const RwUInt8 *>(fn_8044CDBC(skin));
+        const RwUInt8 *boneIndices =
+            reinterpret_cast<const RwUInt8 *>(RpSkinGetVertexBoneIndices(skin));
         RwInt32 numVertices = geometry->numVertices;
         if (boneIndices != NULL) {
             //! @bug The loop reads the four bone indices of one vertex more than the geometry has,
@@ -172,9 +173,10 @@ static RpAtomic *fn_80039178(RpAtomic *atomic, void *data) {
     RwFrame *frame = static_cast<RwFrame *>(data);
     RwFrame *atomicFrame = static_cast<RwFrame *>(atomic->object.parent);
     RpGeometry *geometry = atomic->geometry;
-    RpSkin *skin = fn_8044CCAC(geometry);
+    RpSkin *skin = RpSkinGeometryGetSkin(geometry);
     if (skin != NULL) {
-        const RwUInt8 *boneIndices = reinterpret_cast<const RwUInt8 *>(fn_8044CDBC(skin));
+        const RwUInt8 *boneIndices =
+            reinterpret_cast<const RwUInt8 *>(RpSkinGetVertexBoneIndices(skin));
         RwInt32 numVertices = geometry->numVertices;
         if (boneIndices != NULL) {
             //! @bug The loop reads the four bone indices of one vertex more than the geometry has,
@@ -225,15 +227,15 @@ extern "C" void fn_800390E8(RpClump *clump) {
 /* Multiplies the environment map coefficient of the material by s_envMapScale and clamps it to
  * 0..1. */
 static RpMaterial *fn_80039078(RpMaterial *material, void *data) {
-    if (fn_804A22E4(material) == rpMATFXEFFECTENVMAP) {
-        RwReal coefficient = s_envMapScale * fn_804A29A8(material);
+    if (RpMatFXMaterialGetEffects(material) == rpMATFXEFFECTENVMAP) {
+        RwReal coefficient = s_envMapScale * RpMatFXMaterialGetEnvMapCoefficient(material);
         if (coefficient < 0.0f) {
             coefficient = 0.0f;
         }
         if (coefficient > 1.0f) {
             coefficient = 1.0f;
         }
-        fn_804A2888(material, coefficient);
+        RpMatFXMaterialSetEnvMapCoefficient(material, coefficient);
     }
     return material;
 }
@@ -285,7 +287,7 @@ struct UnkFrameSearch_80038E84 {
 static RwFrame *fn_80038EC4(RwFrame *frame, void *data) {
     UnkFrameSearch_80038E84 *search = static_cast<UnkFrameSearch_80038E84 *>(data);
     if (search->frame == NULL) {
-        if (search->id == fn_8044758C(frame)) {
+        if (search->id == RpHAnimFrameGetID(frame)) {
             search->frame = frame;
         } else {
             RwFrameForAllChildren(frame, fn_80038EC4, data);
@@ -315,7 +317,7 @@ static RwFrame *fn_80038DD8(RwFrame *frame, void *data) {
     if (search->frame != NULL) {
         return frame;
     }
-    RpHAnimHierarchy *hierarchy = fn_8044757C(frame);
+    RpHAnimHierarchy *hierarchy = RpHAnimFrameGetHierarchy(frame);
     if (hierarchy != NULL) {
         for (RwInt32 i = 0; i < hierarchy->numNodes; i++) {
             if (hierarchy->pNodeInfo[i].pFrame != NULL &&
@@ -341,7 +343,7 @@ extern "C" RwFrame *fn_80038D24(RpClump *clump, int id) {
 /* Stores in *data the animation hierarchy of the frame, or searches its children when it has
  * none. */
 static RwFrame *fn_80038CC8(RwFrame *frame, void *data) {
-    RpHAnimHierarchy *hierarchy = fn_8044757C(frame);
+    RpHAnimHierarchy *hierarchy = RpHAnimFrameGetHierarchy(frame);
     if (hierarchy == NULL) {
         RwFrameForAllChildren(frame, fn_80038CC8, data);
         return frame;
@@ -354,14 +356,14 @@ extern "C" void fn_80038C84(RpClump *clump) {
     RpHAnimHierarchy *hierarchy = NULL;
     RwFrameForAllChildren(RwFrameGetRoot(static_cast<RwFrame *>(clump->object.parent)), fn_80038CC8,
                           &hierarchy);
-    //! @bug fn_804474D8 reads the hierarchy's parent frame at once, so a clump without a
+    //! @bug RpHAnimHierarchyAttach reads the hierarchy's parent frame at once, so a clump without a
     //! hierarchy below its root fails. Builds without SHADOW_MATCHING skip the call then.
 #ifndef SHADOW_MATCHING
     if (hierarchy == NULL) {
         return;
     }
 #endif
-    fn_804474D8(hierarchy);
+    RpHAnimHierarchyAttach(hierarchy);
 }
 
 /* Gives a texture whose raster has mip levels the filter mode data and, for a palettized
@@ -532,11 +534,11 @@ static RpMaterial *fn_80038620(RpMaterial *material, void *data) {
     }
     fn_80038780(material, data);
     RwRGBA color = material->color;
-    if (fn_804A22E4(material) == rpMATFXEFFECTENVMAP) {
-        s_envMapCoefficient = fn_804A29A8(material);
+    if (RpMatFXMaterialGetEffects(material) == rpMATFXEFFECTENVMAP) {
+        s_envMapCoefficient = RpMatFXMaterialGetEnvMapCoefficient(material);
         RwReal coefficient = s_envMapCoefficient * ((1.0f / 255.0f) * color.alpha);
         if (coefficient >= 0.0f) {
-            fn_804A2888(material, coefficient);
+            RpMatFXMaterialSetEnvMapCoefficient(material, coefficient);
         }
     }
     return material;
@@ -551,8 +553,8 @@ static RpMaterial *fn_800385B8(RpMaterial *material, void *data) {
     }
     //! @bug s_envMapCoefficient holds only the coefficient that fn_80038620 saved last, so every
     //! environment map material of the geometry gets that one back, whatever its own was.
-    if (fn_804A22E4(material) == rpMATFXEFFECTENVMAP) {
-        fn_804A2888(material, s_envMapCoefficient);
+    if (RpMatFXMaterialGetEffects(material) == rpMATFXEFFECTENVMAP) {
+        RpMatFXMaterialSetEnvMapCoefficient(material, s_envMapCoefficient);
     }
     return material;
 }
@@ -587,11 +589,11 @@ static RpMaterial *fn_80038484(RpMaterial *material, void *data) {
     if (parameters == NULL) {
         return material;
     }
-    if (fn_804549DC(material)) {
+    if (RpMaterialUVAnimExists(material)) {
         fn_804548EC(material, parameters->field_0x28);
-        RwInt32 effects = fn_804A22E4(material);
+        RwInt32 effects = RpMatFXMaterialGetEffects(material);
         if (effects == rpMATFXEFFECTUVTRANSFORM || effects == rpMATFXEFFECTDUALUVTRANSFORM) {
-            fn_8045462C(material);
+            RpMaterialUVAnimApplyUpdate(material);
         }
     }
     return material;
@@ -663,7 +665,7 @@ static RpAtomic *fn_800381C4(RpAtomic *atomic, void *data) {
     const Unk801A35ACParameters *parameters = static_cast<const Unk801A35ACParameters *>(data);
     RpAtomicCallBackRender previous = atomic->renderCallBack;
     RpAtomicCallBackRender renderCallBack;
-    if (fn_804A2064(atomic)) {
+    if (RpMatFXAtomicQueryEffects(atomic)) {
         if (parameters != NULL && parameters->field_0x28 >= 0.0f) {
             renderCallBack = fn_800382DC;
         } else {
