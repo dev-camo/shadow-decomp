@@ -221,9 +221,13 @@ void TVehicleCarMove::fn_801BF52C() {
     fn_801BABF8(0, 0);
 }
 
-void TVehicleCarMove::fn_801BF4E8() {
+inline void TVehicleCarMove::StopAttack() {
     field_0x280->fn_801B4CF4();
     field_0x280->fn_801B4D60();
+}
+
+void TVehicleCarMove::fn_801BF4E8() {
+    StopAttack();
     delete field_0x280;
 }
 
@@ -314,23 +318,16 @@ void TVehicleCarMove::fn_801BE8B0(float dt) {
     field_0x0++;
 }
 
-/* Moves current towards target by 1 / (rate + 1) of the difference (name inferred). */
-static inline float Smooth(float current, float target, float rate) {
-    float difference = current - target;
-    return target + difference * rate / (rate + 1.0f);
-}
-
-/* Not matching (142 of the 482 instruction words differ in USA (GUPE8P)), for three reasons:
- * - the general registers of the body pointer and the two matrices are given in another order
- *   (an order change of the allocator fixes 8 of the 9 values that differ);
- * - the original passes the result of RwFrameGetLTM through r0 and sets up the frame argument
- *   before the null test in the body-model loop; this build moves it directly;
- * - the .rodata offsets after 0x64 differ by 0x10: the last 0x10 of the 0x1C zero bytes after the
- *   axes are not reproduced (see the include comment at the top of the file).
- * Locals for the LTM, the clump, the frame and the matrix, a model pointer and other declaration
- * orders did not change the first two. */
+/* Sets the frames of the car's models from the movement state (behaviour inferred): the body
+ * models, the models of the row in use and the four wheels. Then it stores the position and
+ * rotation that the car gives as its own (field_0x284, the position from part 8's frame) and the
+ * position that the camera follows (field_0x2A8).
+ * Not matching, for the .rodata offset of the zero vector that lift is copied from (3 of the 482
+ * instruction words differ in USA (GUPE8P)): the last 0x10 of the 0x1C zero bytes after the axes
+ * are not reproduced (see the include comment at the top of the file). */
 void TVehicleCarMove::fn_801BDFA8() {
     UnkCarMoveBody_801BF70C *body = &m_bodies[0];
+    int i;
 
     RwMatrix *bodyMatrix = RwMatrixCreate();
     RwV3d position = ToRwV3d(body->m_position);
@@ -354,7 +351,7 @@ void TVehicleCarMove::fn_801BDFA8() {
     fn_801BE830(partMatrix, rwCOMBINEPOSTCONCAT, body->field_0x8C.field_0x1C.z);
     RwMatrixTranslate(partMatrix, &pivot, rwCOMBINEPOSTCONCAT);
 
-    for (int i = 0; i < 3; i++) {
+    for (i = 0; i < 3; i++) {
         if (m_car->m_models.m_body[i].m_clump != 0) {
             fn_801BC224(m_car->m_models.m_body[i].m_clump);
             RwFrame *frame =
@@ -362,7 +359,12 @@ void TVehicleCarMove::fn_801BDFA8() {
             if (i == 1) {
                 RwFrameTransform(frame, bodyMatrix, rwCOMBINEREPLACE);
             } else if (i == 2 && m_index == 3) {
-                RwFrameTransform(frame, RwFrameGetLTM(fn_801BA6D4(11)), rwCOMBINEREPLACE);
+                /* The original takes this frame from the clump again: the North American Xbox
+                 * release loads it a second time here (0x243179). */
+                RwFrame *attachedFrame =
+                    static_cast<RwFrame *>(m_car->m_models.m_body[i].m_clump->object.parent);
+                RwMatrix *attachPoint = RwFrameGetLTM(fn_801BA6D4(11));
+                RwFrameTransform(attachedFrame, attachPoint, rwCOMBINEREPLACE);
             } else {
                 RwFrameTransform(frame, partMatrix, rwCOMBINEREPLACE);
             }
@@ -380,7 +382,7 @@ void TVehicleCarMove::fn_801BDFA8() {
         }
     }
 
-    for (int i = 0; i < 3; i++) {
+    for (i = 0; i < 3; i++) {
         int row = body->field_0x38;
         if (m_car->m_models.m_parts[row][i].m_clump != 0) {
             fn_801BC224(m_car->m_models.m_parts[row][i].m_clump);
@@ -421,14 +423,14 @@ void TVehicleCarMove::fn_801BDFA8() {
         fn_801BA618(body->field_0x54.field_0x8);
     }
 
-    for (int i = 0; i < 4; i++) {
-        switch (i) {
+    for (int wheel = 0; wheel < 4; wheel++) {
+        switch (wheel) {
         case 0: {
             RwFrame *frame = fn_801BA6D4(1);
             if (frame != 0) {
                 RwV3d position = frame->modelling.pos;
                 RwFrameRotate(frame, &s_xAxis,
-                              body->field_0x8C.field_0x0[i] * (180.0f / lbl_805FAD38),
+                              body->field_0x8C.field_0x0[wheel] * (180.0f / lbl_805FAD38),
                               rwCOMBINEREPLACE);
                 RwFrameRotate(frame, &s_yAxis, field_0x23C.field_0x4 * (180.0f / lbl_805FAD38),
                               rwCOMBINEPOSTCONCAT);
@@ -441,7 +443,7 @@ void TVehicleCarMove::fn_801BDFA8() {
             if (frame != 0) {
                 RwV3d position = frame->modelling.pos;
                 RwFrameRotate(frame, &s_xAxis,
-                              body->field_0x8C.field_0x0[i] * (180.0f / lbl_805FAD38),
+                              body->field_0x8C.field_0x0[wheel] * (180.0f / lbl_805FAD38),
                               rwCOMBINEREPLACE);
                 RwFrameRotate(frame, &s_yAxis, field_0x23C.field_0x4 * (180.0f / lbl_805FAD38),
                               rwCOMBINEPOSTCONCAT);
@@ -454,7 +456,7 @@ void TVehicleCarMove::fn_801BDFA8() {
             if (frame != 0) {
                 RwV3d position = frame->modelling.pos;
                 RwFrameRotate(frame, &s_xAxis,
-                              body->field_0x8C.field_0x0[i] * (180.0f / lbl_805FAD38),
+                              body->field_0x8C.field_0x0[wheel] * (180.0f / lbl_805FAD38),
                               rwCOMBINEREPLACE);
                 RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
             }
@@ -465,7 +467,7 @@ void TVehicleCarMove::fn_801BDFA8() {
             if (frame != 0) {
                 RwV3d position = frame->modelling.pos;
                 RwFrameRotate(frame, &s_xAxis,
-                              body->field_0x8C.field_0x0[i] * (180.0f / lbl_805FAD38),
+                              body->field_0x8C.field_0x0[wheel] * (180.0f / lbl_805FAD38),
                               rwCOMBINEREPLACE);
                 RwFrameTranslate(frame, &position, rwCOMBINEPOSTCONCAT);
             }
@@ -477,9 +479,9 @@ void TVehicleCarMove::fn_801BDFA8() {
     RwMatrixDestroy(bodyMatrix);
     RwMatrixDestroy(partMatrix);
 
-    RwFrame *cameraFrame = fn_801BA6D4(8);
-    if (cameraFrame != 0) {
-        RwMatrix *ltm = RwFrameGetLTM(cameraFrame);
+    RwFrame *originFrame = fn_801BA6D4(8);
+    if (originFrame != 0) {
+        RwMatrix *ltm = RwFrameGetLTM(originFrame);
         field_0x284.m_position.x = ltm->pos.x;
         field_0x284.m_position.y = ltm->pos.y;
         field_0x284.m_position.z = ltm->pos.z;
@@ -511,7 +513,7 @@ void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
         if (angle != 0) {
             m_bodies[0].m_rotation.y = angle->m_angles.y;
         }
-        command->m_flags |= 2;
+        command->SetReceived();
         break;
     }
     case 4:
@@ -519,7 +521,7 @@ void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
         m_bodies[0].field_0x28 = Vector3(0.0f, 0.0f, 0.0f);
         m_bodies[0].m_wheels[0].field_0xC = Vector3(0.0f, 0.0f, 0.0f);
         m_bodies[0].m_wheels[1].field_0xC = Vector3(0.0f, 0.0f, 0.0f);
-        command->m_flags |= 2;
+        command->SetReceived();
         break;
     case 5: {
         SetVelocityCommand *velocity = dynamic_cast<SetVelocityCommand *>(command);
@@ -537,7 +539,7 @@ void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
             m_bodies[0].m_rotation.y = angles.y;
             fn_801BA770();
         }
-        command->m_flags |= 2;
+        command->SetReceived();
         break;
     }
     case 7:
@@ -549,30 +551,28 @@ void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
     }
 }
 
-/* Not matching (49 of the 192 instruction words differ in USA (GUPE8P); one relocation is on a
- * different instruction): the original keeps this in r30 and the volume in r31, the other way
- * round from this build; it also sign-extends the volume at another place and loads the timer
- * and 0.0f in the other order. One volume variable for all the sounds, the comparisons swapped
- * and an inline sound helper did not change it.
- *
- * Each looped sound's owner key is this car's address plus the sound id (USA (GUPE8P) 0x801BDAB4
- * adds 0x202C to this), so each car keeps its own slot for an id. The sound manager
- * only stores and compares the key (see fn_801D53C4), and the sums lie past the end of the 0x2F0
- * byte object, so they are formed as std::uintptr_t integers and never as object pointers. */
+/* Plays the car's looped sounds, and the sound 0x2030 once when field_0x23C.field_0x14 is set
+ * (behaviour inferred). The owner key of a looped sound is this object's address plus the sound id
+ * (USA (GUPE8P) 0x801BDAB4 adds 0x202C to this), so each car keeps its own slot for an id. The
+ * sound manager only stores and compares the key (see fn_801D53C4), and the sums lie past the end
+ * of the 0x2F0 byte object, so they are formed as std::uintptr_t integers and never as object
+ * pointers. */
 void TVehicleCarMove::fn_801BDA84() {
     if (m_bodies[0].field_0x0 == 2 && m_bodies[0].field_0x54.field_0x8 != 0) {
         fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x202C, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x202C),
                     2, 0, 5);
     }
-    if (m_bodies[0].field_0x6C.field_0x0 != 0.0f && m_bodies[0].field_0x0 == 2) {
+    /* The original tests the float by itself: compared with 0.0f, the function differs
+     * in 3 words. */
+    if (m_bodies[0].field_0x6C.field_0x0 && m_bodies[0].field_0x0 == 2) {
         int volume = 80.0f * (m_bodies[0].field_0x6C.field_0x0 / 60.0f) + 47.0f;
         if (volume > 127) {
             volume = 127;
         }
         fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x203B, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x203B),
-                    2, static_cast<s8>(volume), 3);
+                    2, volume, 3);
     }
     if (field_0x23C.field_0x14 != 0) {
         fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x2030, 0, 0);
@@ -580,7 +580,7 @@ void TVehicleCarMove::fn_801BDA84() {
     }
     if (m_bodies[0].field_0x0 == 2) {
         if (field_0x2A8.field_0xD != 0) {
-            int volume = -127.0f * (fn_8000A980(m_bodies[0].field_0x34) * 0.5f);
+            int volume = -127.0f * (fn_8000A980(m_bodies[0].field_0x34) / 2.0f);
             if (volume > 0) {
                 volume = 0;
             }
@@ -592,30 +592,30 @@ void TVehicleCarMove::fn_801BDA84() {
                 fn_801D53C4(
                     UnkSoundManagerSingleton_80053164::Instance(), 0x2034, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2034),
-                    2, static_cast<s8>(volume), 3);
+                    2, volume, 3);
                 break;
             case 1:
                 fn_801D53C4(
                     UnkSoundManagerSingleton_80053164::Instance(), 0x2031, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2031),
-                    2, static_cast<s8>(volume), 3);
+                    2, volume, 3);
                 break;
             case 2:
                 fn_801D53C4(
                     UnkSoundManagerSingleton_80053164::Instance(), 0x2037, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2037),
-                    2, static_cast<s8>(volume), 3);
+                    2, volume, 3);
                 break;
             case 3:
                 fn_801D53C4(
                     UnkSoundManagerSingleton_80053164::Instance(), 0x203F, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x203F),
-                    2, static_cast<s8>(volume), 3);
+                    2, volume, 3);
                 break;
             }
         }
         if (field_0x2A8.field_0xD == 0) {
-            int volume = 127.0f * (fn_8000A980(m_bodies[0].field_0x34) * 0.5f) + -127.0f;
+            int volume = 127.0f * (fn_8000A980(m_bodies[0].field_0x34) / 2.0f) + -127.0f;
             if (volume > 0) {
                 volume = 0;
             }
@@ -627,112 +627,122 @@ void TVehicleCarMove::fn_801BDA84() {
                 fn_801D53C4(
                     UnkSoundManagerSingleton_80053164::Instance(), 0x2036, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2036),
-                    2, static_cast<s8>(volume), 3);
+                    2, volume, 3);
                 break;
             case 1:
                 fn_801D53C4(
                     UnkSoundManagerSingleton_80053164::Instance(), 0x2033, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2033),
-                    2, static_cast<s8>(volume), 3);
+                    2, volume, 3);
                 break;
             case 2:
                 fn_801D53C4(
                     UnkSoundManagerSingleton_80053164::Instance(), 0x2039, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2039),
-                    2, static_cast<s8>(volume), 3);
+                    2, volume, 3);
                 break;
             case 3:
                 fn_801D53C4(
                     UnkSoundManagerSingleton_80053164::Instance(), 0x2041, 0,
                     reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2041),
-                    2, static_cast<s8>(volume), 3);
+                    2, volume, 3);
                 break;
             }
         }
     }
 }
 
-/* The element of fn_80051734's singleton for a pad index (name inferred). */
-static inline const Fn8040DD24State &GetPadElement(u32 pad) {
-    UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
-    return object->field_0x28[pad];
-}
-
-/* Not matching (29 of the 161 instruction words differ in USA (GUPE8P); every relocation matches),
- * for two reasons:
- * - the original builds the address of the pad's input element once per block (add of the scaled
- *   index, then loads at fixed offsets); this build folds the offsets into indexed loads. A member
- *   function of UnkObject_80051734 that returns one input value gives the original's form for the
- *   first block (measured), so the original probably read the input through such getters, which
- *   are not known;
- * - in seven sums of a constant and 1.0f the original adds the operands in the other order.
- * Locals for the difference, the divisor and the product moved only the products. */
+/* Stores the pad's input in the first body's block at 0x54 (behaviour inferred): a value that
+ * approaches the first stick's x, a flag for each of the other five inputs (the one at 0x5 only
+ * while the speed is below lbl_805E858C), and for three of them an amount that approaches 1.0f
+ * while the input is given and 0.0f while it is not. The inputs of the flags at 0x4 and 0x7 also
+ * clear field_0x2A8.field_0xD. */
 void TVehicleCarMove::fn_801BD800(float dt) {
-    float moveX = GetPadElement(field_0x260).field_0x10.x;
-    m_bodies[0].field_0x54.field_0x0 =
-        Smooth(m_bodies[0].field_0x54.field_0x0, moveX, lbl_805E859C);
+    UnkCarMoveBody_801BF70C *body = &m_bodies[0];
 
-    if ((GetPadElement(field_0x260).flags & 1) == 1) {
-        m_bodies[0].field_0x54.field_0x6 = 1;
-        m_bodies[0].field_0x54.field_0xC =
-            Smooth(m_bodies[0].field_0x54.field_0xC, 1.0f, lbl_805E85A0);
+    float stickX = UnkObjectSingleton_80051734::Instance()->GetStickX(field_0x260);
+    body->field_0x54.field_0x0 =
+        InterpolateByRatio(stickX, body->field_0x54.field_0x0, lbl_805E859C, 1.0f);
+
+    if ((UnkObjectSingleton_80051734::Instance()->GetHeldButtons(field_0x260) & 1) == 1) {
+        body->field_0x54.field_0x6 = 1;
+        body->field_0x54.field_0xC =
+            InterpolateByRatio(1.0f, body->field_0x54.field_0xC, lbl_805E85A0, 1.0f);
     } else {
-        m_bodies[0].field_0x54.field_0x6 = 0;
-        m_bodies[0].field_0x54.field_0xC =
-            Smooth(m_bodies[0].field_0x54.field_0xC, 0.0f, lbl_805E85A4);
+        body->field_0x54.field_0x6 = 0;
+        body->field_0x54.field_0xC =
+            InterpolateByRatio(0.0f, body->field_0x54.field_0xC, lbl_805E85A4, 1.0f);
     }
 
-    if ((GetPadElement(field_0x260).field_0x8 & 1) == 1) {
-        m_bodies[0].field_0x54.field_0x4 = 1;
+    if ((UnkObjectSingleton_80051734::Instance()->GetPressedButtons(field_0x260) & 1) == 1) {
+        body->field_0x54.field_0x4 = 1;
         if (field_0x2A8.field_0xD != 0) {
             field_0x2A8.field_0xD = 0;
         }
     } else {
-        m_bodies[0].field_0x54.field_0x4 = 0;
+        body->field_0x54.field_0x4 = 0;
     }
 
-    if ((GetPadElement(field_0x260).flags & 8) == 8) {
-        m_bodies[0].field_0x54.field_0x8 = 1;
-        m_bodies[0].field_0x54.field_0x14 =
-            Smooth(m_bodies[0].field_0x54.field_0x14, 1.0f, lbl_805E85A8);
+    if ((UnkObjectSingleton_80051734::Instance()->GetHeldButtons(field_0x260) & 8) == 8) {
+        body->field_0x54.field_0x8 = 1;
+        body->field_0x54.field_0x14 =
+            InterpolateByRatio(1.0f, body->field_0x54.field_0x14, lbl_805E85A8, 1.0f);
     } else {
-        m_bodies[0].field_0x54.field_0x8 = 0;
-        m_bodies[0].field_0x54.field_0x14 =
-            Smooth(m_bodies[0].field_0x54.field_0x14, 0.0f, lbl_805E85AC);
+        body->field_0x54.field_0x8 = 0;
+        body->field_0x54.field_0x14 =
+            InterpolateByRatio(0.0f, body->field_0x54.field_0x14, lbl_805E85AC, 1.0f);
     }
 
-    if (GetPadElement(field_0x260).field_0x10.y > 0.45f) {
-        m_bodies[0].field_0x54.field_0x7 = 1;
-        m_bodies[0].field_0x54.field_0x10 =
-            Smooth(m_bodies[0].field_0x54.field_0x10, 1.0f, lbl_805E85B0);
+    if (UnkObjectSingleton_80051734::Instance()->GetStickY(field_0x260) > 0.45f) {
+        body->field_0x54.field_0x7 = 1;
+        body->field_0x54.field_0x10 =
+            InterpolateByRatio(1.0f, body->field_0x54.field_0x10, lbl_805E85B0, 1.0f);
         if (field_0x2A8.field_0xD != 0) {
             field_0x2A8.field_0xD = 0;
         }
     } else {
-        m_bodies[0].field_0x54.field_0x7 = 0;
-        m_bodies[0].field_0x54.field_0x10 =
-            Smooth(m_bodies[0].field_0x54.field_0x10, 0.0f, lbl_805E85B4);
+        body->field_0x54.field_0x7 = 0;
+        body->field_0x54.field_0x10 =
+            InterpolateByRatio(0.0f, body->field_0x54.field_0x10, lbl_805E85B4, 1.0f);
     }
 
-    if ((GetPadElement(field_0x260).field_0x8 & 8) == 8 &&
-        fn_8000A980(m_bodies[0].field_0x34) < lbl_805E858C) {
-        m_bodies[0].field_0x54.field_0x5 = 1;
+    if ((UnkObjectSingleton_80051734::Instance()->GetPressedButtons(field_0x260) & 8) == 8 &&
+        fn_8000A980(body->field_0x34) < lbl_805E858C) {
+        body->field_0x54.field_0x5 = 1;
     } else {
-        m_bodies[0].field_0x54.field_0x5 = 0;
+        body->field_0x54.field_0x5 = 0;
     }
 }
 
-/* Updates the timers at 0x0, 0x4 and 0x8 and the value at 0xC of the first body's object at 0x6C
+inline void TVehicleCarMove::LowerTilt(float dt) {
+    UnkCarMoveBody_801BF70C *body = &m_bodies[0];
+    const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
+    body->field_0x6C.field_0xC -= param->field_0x78 * dt;
+    if (body->field_0x6C.field_0xC < 0.0f) {
+        body->field_0x6C.field_0xC = 0.0f;
+    }
+}
+
+inline void TVehicleCarMove::RaiseTilt(float dt) {
+    UnkCarMoveBody_801BF70C *body = &m_bodies[0];
+    const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
+    body->field_0x6C.field_0xC += param->field_0x78 * dt;
+    if (body->field_0x6C.field_0xC >= param->field_0x74) {
+        body->field_0x6C.field_0xC = param->field_0x74;
+    }
+}
+
+/* Updates the timers at 0x0, 0x4 and 0x8 and the tilt at 0xC of the first body's object at 0x6C
  * (behaviour inferred). "Clears" below means the three timers are set to 0.0f.
  * - No wheel on the ground: clears.
- * - Timer 0x0 running (above 0): it runs on and the value falls. The block's byte at
+ * - Timer 0x0 running (above 0): it runs on and the tilt falls. The block's byte at
  *   0x4 clears and sets field_0x2A8.field_0xC. Timer 0x8 runs while |x| of the vector at 0x14 is
  *   below param's 0x6C or the body's float at 0x34 is below lbl_805E858C; when it reaches param's
  *   0x70 it clears and sets field_0x2A8.field_0xC.
- * - Timer 0x4 at param's 0x68 or above: the value rises. With the float at 0x34 below
+ * - Timer 0x4 at param's 0x68 or above: the tilt rises. With the float at 0x34 below
  *   param's 0x64 it clears; otherwise, when the block's byte at 0x6 is set, timer 0x0 starts while
- *   |moveX| (the float at 0x10 of the pad's element) is above 0.4 and it clears when not.
- * - Otherwise the value falls, and timer 0x4 runs while the float at 0x34 is at param's 0x64 or
+ *   the first stick's |x| is above 0.4 and it clears when not.
+ * - Otherwise the tilt falls, and timer 0x4 runs while the float at 0x34 is at param's 0x64 or
  *   above and the byte at 0x6 is clear; when not, it clears. */
 void TVehicleCarMove::fn_801BD55C(float dt) {
     UnkCarMoveBody_801BF70C *body = &m_bodies[0];
@@ -746,20 +756,7 @@ void TVehicleCarMove::fn_801BD55C(float dt) {
 
     if (body->field_0x6C.field_0x0 > 0.0f) {
         body->field_0x6C.field_0x0 += dt;
-        /* The level at 0x6C + 0xC falls at param's rate at 0x78 per unit of dt, down to 0.
-         * Matching workaround: this block and the two below look the parameter record up again
-         * and address the level through this, although param and body are live. The original
-         * does both at each of the three sites (USA (GUPE8P) 0x801BD5F4, 0x801BD6B8 and
-         * 0x801BD770): it loads m_index again after the preceding store and addresses the level
-         * at this + 0x7C. Writing the operations with param and body gives different code and size
-         * (measured). Revisit if the original form of these updates is found. */
-        {
-            const UnkCarMoveParam_8053BAF0 *levelParam = &s_params[m_index];
-            m_bodies[0].field_0x6C.field_0xC -= levelParam->field_0x78 * dt;
-            if (m_bodies[0].field_0x6C.field_0xC < 0.0f) {
-                m_bodies[0].field_0x6C.field_0xC = 0.0f;
-            }
-        }
+        LowerTilt(dt);
         if (body->field_0x54.field_0x4 != 0) {
             body->field_0x6C.field_0x0 = 0.0f;
             body->field_0x6C.field_0x4 = 0.0f;
@@ -777,20 +774,11 @@ void TVehicleCarMove::fn_801BD55C(float dt) {
             }
         }
     } else if (body->field_0x6C.field_0x4 >= param->field_0x68) {
-        /* The level rises at the same rate, up to param's 0x74 (see the first block). */
-        {
-            const UnkCarMoveParam_8053BAF0 *levelParam = &s_params[m_index];
-            m_bodies[0].field_0x6C.field_0xC += levelParam->field_0x78 * dt;
-            if (m_bodies[0].field_0x6C.field_0xC >= levelParam->field_0x74) {
-                m_bodies[0].field_0x6C.field_0xC = levelParam->field_0x74;
-            }
-        }
+        RaiseTilt(dt);
         if (body->field_0x34 >= param->field_0x64) {
             if (body->field_0x54.field_0x6 != 0) {
-                /* The pad index from fn_801BEE58 indexes the six elements unchecked. */
-                u32 pad = field_0x260;
-                UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
-                if (fn_8000A980(object->field_0x28[pad].field_0x10.x) > 0.4f) {
+                if (fn_8000A980(UnkObjectSingleton_80051734::Instance()->GetStickX(field_0x260)) >
+                    0.4f) {
                     body->field_0x6C.field_0x0 += dt;
                 } else {
                     body->field_0x6C.field_0x0 = 0.0f;
@@ -804,14 +792,7 @@ void TVehicleCarMove::fn_801BD55C(float dt) {
             body->field_0x6C.field_0x8 = 0.0f;
         }
     } else {
-        /* The level falls as in the first block. */
-        {
-            const UnkCarMoveParam_8053BAF0 *levelParam = &s_params[m_index];
-            m_bodies[0].field_0x6C.field_0xC -= levelParam->field_0x78 * dt;
-            if (m_bodies[0].field_0x6C.field_0xC < 0.0f) {
-                m_bodies[0].field_0x6C.field_0xC = 0.0f;
-            }
-        }
+        LowerTilt(dt);
         if (body->field_0x34 >= param->field_0x64 && body->field_0x54.field_0x6 == 0) {
             body->field_0x6C.field_0x4 += dt;
         } else {
@@ -1147,8 +1128,7 @@ void TVehicleCarMove::fn_801BC3F8() {
     segment.start = m_bodies[1].m_position;
     segment.end = m_bodies[0].m_position;
     if (fn_801BFB70(segment)) {
-        field_0x280->fn_801B4CF4();
-        field_0x280->fn_801B4D60();
+        StopAttack();
         fn_801BA854(0x203, 10, 1.0f, 1.0f, 1.0f);
         m_car->fn_801B5FA4();
     }
@@ -1160,17 +1140,15 @@ void TVehicleCarMove::fn_801BC284() {
     }
 }
 
-/* Clips motion so that sphere, moved by it, stops where it touches other, then moves sphere by the
- * clipped motion (behaviour inferred; see fn_800245C8). */
-void TVehicleCarMove::fn_801BBFB0(UnkSphere_80021C04 *sphere, Vector3 *motion,
-                                  const UnkSphere_80021C04 *other) {
-    float radius = sphere->m_radius + other->m_radius;
-    Vector3 offset(sphere->m_center - other->m_center);
-    RwV3d collisionMotion = ToRwV3d(*motion);
-    RwV3d collisionOffset = ToRwV3d(offset);
-    fn_800245C8(&collisionOffset, &collisionMotion, 0, radius);
-    *motion = fn_800169F8(&collisionMotion);
-    sphere->m_center += *motion;
+void TVehicleCarMove::fn_801BC224(RpClump *clump) {
+    if (m_bodies[0].field_0x40 != m_bodies[1].field_0x40) {
+        if (m_bodies[0].field_0x40 & 1) {
+            fn_80038FC0(clump);
+        } else {
+            fn_80038F94(clump);
+            fn_801BA618(m_bodies[0].field_0x54.field_0x8);
+        }
+    }
 }
 
 void TVehicleCarMove::fn_801BC0E0(UnkCarMoveWheel_801BF774 *wheel, Vector3 *position, float dt) {
@@ -1192,15 +1170,17 @@ void TVehicleCarMove::fn_801BC0E0(UnkCarMoveWheel_801BF774 *wheel, Vector3 *posi
     }
 }
 
-void TVehicleCarMove::fn_801BC224(RpClump *clump) {
-    if (m_bodies[0].field_0x40 != m_bodies[1].field_0x40) {
-        if (m_bodies[0].field_0x40 & 1) {
-            fn_80038FC0(clump);
-        } else {
-            fn_80038F94(clump);
-            fn_801BA618(m_bodies[0].field_0x54.field_0x8);
-        }
-    }
+/* Clips motion so that sphere, moved by it, stops where it touches other, then moves sphere by the
+ * clipped motion (behaviour inferred; see fn_800245C8). */
+void TVehicleCarMove::fn_801BBFB0(UnkSphere_80021C04 *sphere, Vector3 *motion,
+                                  const UnkSphere_80021C04 *other) {
+    float radius = sphere->m_radius + other->m_radius;
+    Vector3 offset(sphere->m_center - other->m_center);
+    RwV3d collisionMotion = ToRwV3d(*motion);
+    RwV3d collisionOffset = ToRwV3d(offset);
+    fn_800245C8(&collisionOffset, &collisionMotion, 0, radius);
+    *motion = fn_800169F8(&collisionMotion);
+    sphere->m_center += *motion;
 }
 
 /* The body's step for one frame (behaviour inferred). It sweeps the wheel in the direction of
@@ -1353,19 +1333,16 @@ void TVehicleCarMove::fn_801BB834(float dt) {
     }
 }
 
-/* Not matching: two float registers are swapped in the loop. The original gives f3 to the wheel's
- * value at 0x2C and f2 to the constant lbl_805E8580; this build gives them the other way round
- * (3 of the 57 instruction words differ in USA (GUPE8P) with the original compiler; every
- * relocation matches). Writing next in other forms and other declaration orders did not swap
- * them. */
+/* The step of the car's suspension (behaviour inferred): each wheel's value at 0x28 swings back to
+ * 0 as a damped spring, with its last value at 0x2C. Their mean and the pitch between the two
+ * wheels go to the body's values at 0x4C and 0x44. */
 void TVehicleCarMove::fn_801BB750() {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     UnkCarMoveBody_801BF70C *body = &m_bodies[0];
     for (int i = 0; i < 2; i++) {
-        float current = body->m_wheels[i].field_0x28;
-        float next =
-            (current - body->m_wheels[i].field_0x2C) * lbl_805E8580 + -current * lbl_805E8584;
-        body->m_wheels[i].field_0x2C = current;
+        float velocity = body->m_wheels[i].field_0x28 - body->m_wheels[i].field_0x2C;
+        float next = velocity * lbl_805E8580 + -body->m_wheels[i].field_0x28 * lbl_805E8584;
+        body->m_wheels[i].field_0x2C = body->m_wheels[i].field_0x28;
         body->m_wheels[i].field_0x28 = next;
     }
     body->field_0x4C = 0.5f * (body->m_wheels[0].field_0x28 + body->m_wheels[1].field_0x28);
@@ -1634,15 +1611,17 @@ void TVehicleCarMove::fn_801BA770() {
         matrix * Vector3(0.0f, param->field_0x90, param->field_0x94);
 }
 
+inline RpClump *TVehicleCarMove::GetPartClump(int part) const {
+    const VehicleCarTypeData &data = lbl_804CDAF8[m_index];
+    if (data.field_0xF8[part].field_0x0) {
+        return m_car->m_models.m_body[data.field_0xF8[part].field_0x4].m_clump;
+    }
+    return m_car->m_models.m_parts[m_bodies[0].field_0x38][data.field_0xF8[part].field_0x4].m_clump;
+}
+
 RwFrame *TVehicleCarMove::fn_801BA6D4(int part) const {
     const VehicleCarTypeData &data = lbl_804CDAF8[m_index];
-    RpClump *clump;
-    if (data.field_0xF8[part].field_0x0) {
-        clump = m_car->m_models.m_body[data.field_0xF8[part].field_0x4].m_clump;
-    } else {
-        clump = m_car->m_models.m_parts[m_bodies[0].field_0x38][data.field_0xF8[part].field_0x4]
-                    .m_clump;
-    }
+    RpClump *clump = GetPartClump(part);
     if (clump != 0) {
         return fn_80038E84(reinterpret_cast<RwFrame *>(clump->object.parent),
                            data.field_0xF8[part].field_0x8);
@@ -1651,14 +1630,7 @@ RwFrame *TVehicleCarMove::fn_801BA6D4(int part) const {
 }
 
 void TVehicleCarMove::fn_801BA618(u8 arg) const {
-    const VehicleCarTypeData &data = lbl_804CDAF8[m_index];
-    RpClump *clump;
-    if (data.field_0xF8[10].field_0x0) {
-        clump = m_car->m_models.m_body[data.field_0xF8[10].field_0x4].m_clump;
-    } else {
-        clump =
-            m_car->m_models.m_parts[m_bodies[0].field_0x38][data.field_0xF8[10].field_0x4].m_clump;
-    }
+    RpClump *clump = GetPartClump(10);
     if (clump != 0) {
         RwFrame *frame = fn_801BA6D4(10);
         if (frame != 0) {
@@ -1674,8 +1646,7 @@ void TVehicleCarMove::fn_801BA618(u8 arg) const {
 void TVehicleCarMove::fn_801BA5A8() {
     m_car->fn_801B6030(0);
     fn_801BEE58(1, 0);
-    field_0x280->fn_801B4CF4();
-    field_0x280->fn_801B4D60();
+    StopAttack();
     fn_801BA854(0x203, 10, 1.0f, 1.0f, 1.0f);
 }
 

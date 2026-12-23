@@ -220,9 +220,39 @@ class TVehicleCarMove {
     void fn_801BAA4C();
     void fn_801BC284();
     void fn_801BF4E8();
+    /* Clears the attack's third callback and releases its probe. Matching workaround: an inferred
+     * inline member (name inferred), of which no copy is known. Three functions make the two calls
+     * one after the other (USA (GUPE8P) 0x801BA5DC, 0x801BC440 and 0x801BF500), and one of them,
+     * the short fn_801BF4E8, stays a call in the destructor (0x801BF59C), which the compiler does
+     * only to a function that contains a call that could be expanded as well. It is a member of
+     * this class and not of the attack's: the North American Xbox release loads the attack's
+     * pointer for each of the two calls (0x242DBE and 0x242DD1). Revisit when a release with a
+     * copy turns up. */
+    void StopAttack();
+    /* Lower and raise the first body's tilt, the angle at 0x6C + 0xC (fn_801BDFA8 turns by its
+     * negative about the x axis), by 0x78 of the car type's record per unit of dt: down to 0 and up
+     * to the record's 0x74.
+     * Matching workaround: two inferred inline members (names inferred), of which no copy is known.
+     * fn_801BD55C has them expanded: at each of the three places it loads m_index and forms the
+     * record's address again although it has that address in a register (USA (GUPE8P) 0x801BD5F4,
+     * 0x801BD6B8 and 0x801BD770). The PS2 release (SLUS-21261, 0x40A180, 0x40A00C and 0x40A0D4) and
+     * the North American Xbox release (0x243ED6, and 0x243F7B for the other two) do so too. Written
+     * out with param, fn_801BD55C has 154 words instead of 169, and with s_params[m_index] it has
+     * 172. With a second pointer to the record at each place 12 words differ. The code is the same
+     * only when each place reads the body as m_bodies[0] as well, although body points to it: the
+     * start of a function of its own, written out three times. Revisit when a release with
+     * copies turns up. */
+    void LowerTilt(float dt);
+    void RaiseTilt(float dt);
     void fn_801BB01C();
     void fn_801BA618(u8 arg) const;
     RwFrame *fn_801BA6D4(int part) const;
+    /* The clump of the model that part belongs to: a body model or a model of the row in use, by
+     * the car type's part table (name inferred). In the North American Xbox release it is a
+     * function of its own (0x241770), which fn_801BA618 and fn_801BA6D4 call. Here both have it
+     * expanded. fn_801BA6D4 stays a call in fn_801BA618 (USA (GUPE8P) 0x801BA690), because it
+     * contains a call that could be expanded as well. */
+    RpClump *GetPartClump(int part) const;
     float fn_801BCE58();
     Vector3 fn_801BD2F4(UnkCarMoveWheel_801BF774 *wheel, const Matrix34 *matrix);
     void fn_801BD55C(float dt);
