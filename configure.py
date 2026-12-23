@@ -2865,7 +2865,7 @@ config.libs = [
             # its standalone copy. With noauto the call stays. Revisit if the original
             # wrapper declaration or library flags are recovered.
             Object(
-                NonMatching,
+                Matching,
                 "Game/fn_8043BD80.c",
                 cflags=cflags_game_gcax,
                 extra_cflags=["-inline auto,deferred"],

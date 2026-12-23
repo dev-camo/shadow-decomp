@@ -385,9 +385,9 @@ CHECK_SIZEOF(GcaxFileHeader, 0x10);
 #define GCAX_KIND_MSBM 0x4D53424D /* 'MSBM' */
 
 /* Reports the source file and line, then hangs. The line is compiled into the code: the panics in
- * gcaxSndMemory.c are on lines 174 and 194, the same lines as in the E3 2005 prototype (G9SJ8P).
- * The messages format __LINE__ with %s ("... at %s:%s"), as the original does, so the number is
- * passed where a string is expected; the format is kept to match. */
+ * gcaxSndMemory.c are on lines 174 and 194, the same lines as in the RC1 prototype (disc ID
+ * GUPP8P). The messages format __LINE__ with %s ("... at %s:%s"), as the original does, so the
+ * number is passed where a string is expected; the format is kept to match. */
 #define GCAX_PANIC(message)                                                                        \
     do {                                                                                           \
         OSReport(message, __FILE__, __LINE__);                                                     \
@@ -526,7 +526,7 @@ void fn_8043FF5C(GcaxPlayer *player);
  *
  * Holds off the frame update while the caller changes shared state. The E3 prototype keeps
  * gcaxSndGetFreeVoice, gcaxSndCheckPlayer and the heap helpers out of line but expands the lock
- * and unlock (e.g. in the frame update at 0x8037F09C), as it does the bank-offset accessor
+ * and unlock (e.g. in the frame update at 0x8043B7F8), as it does the bank-offset accessor
  * gcaxSndBankData (fn_8043BD80.c), which suggests macros or explicitly inline functions. */
 static inline void gcaxSndLock(void) {
     BOOL enabled = OSDisableInterrupts();
@@ -543,8 +543,8 @@ static inline void gcaxSndUnlock(void) {
 }
 
 /* Matching workaround: this and gcaxSndFindPrevBlock are defined here instead of in
- * gcaxSndMemory.c. In the E3 prototype they are out-of-line functions of that file (0x8037B3AC,
- * 0x8037B1E4), defined directly above their only callers fn_8043AEBC and fn_8043ACE8, but moving
+ * gcaxSndMemory.c. In the E3 prototype they are out-of-line functions of that file (0x8043780C,
+ * 0x80437644), defined directly above their only callers fn_8043AEBC and fn_8043ACE8, but moving
  * them there would shift the file's GCAX_PANIC lines (174 and 194). Revisit if the original line
  * layout of gcaxSndMemory.c is recovered.
  *
