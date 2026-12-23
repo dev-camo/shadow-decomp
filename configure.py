@@ -388,10 +388,7 @@ cflags_game_gcax = [
 
 # Chao::CSD UI library (game C++ without RTTI): small data off (globals in .bss, constants in
 # .rodata), read-only strings (literals in .rodata), size-optimized with stmw/lmw and inlined like
-# the game's own C++ (see cflags_game_cpp). The library passes __FILE__ and __LINE__ to its operator
-# new. The original source files are longer than the ones here, so most functions that allocate
-# differ in these line numbers and in nothing else. The notes of the files give the original's
-# numbers.
+# the game's own C++ (see cflags_game_cpp).
 cflags_csd = [
     *cflags_base,
     *msl_includes,
@@ -647,9 +644,7 @@ config.libs = [
             Object(NonMatching, "Game/fn_8001C4F8.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_8001E858.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/fn_800221A8.cpp", cflags=cflags_game_noauto),
-            # 45 of 46 functions match in all regions. LoadFile differs only in the line of its
-            # allocation (137 in the original).
-            Object(NonMatching, "Game/CSD/csdTexList.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdTexList.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdFileSystemRW.cpp", cflags=cflags_csd),
             # Keep the original unset blend factors only in matching builds.
             Object(
@@ -657,13 +652,9 @@ config.libs = [
                 "Game/CSD/csdPlatformRW.cpp",
                 cflags=cflags_csd if config.non_matching else [*cflags_csd, "-DSHADOW_MATCHING"],
             ),
-            # 13 of 16 functions match in all regions. Load, the TexArray constructor (both 70 in
-            # the original) and Assign (410) differ only in the line of their allocation.
-            Object(NonMatching, "Game/CSD/csdTexListRW.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdTexListRW.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdInitRW.cpp", cflags=cflags_csd),
-            # CTexListRW2 uses an existing texture dictionary. Six of seven functions match in all
-            # regions. Assign differs only in the line of its allocation (410 in the original).
-            Object(NonMatching, "Game/CSD/fn_80364058.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/fn_80364058.cpp", cflags=cflags_csd),
             # The code between csdAccess and csdMatrix (USA (GUPE8P) 0x8035C5CC-0x8035F81C) is six
             # files. Only the name of the last one, csdLoader.cpp, is known, from its allocations.
             # Two other builds show the boundaries. The E3 2005 prototype (G9SJ8P) expands calls of
@@ -673,13 +664,9 @@ config.libs = [
             Object(Matching, "Game/CSD/fn_8035C5CC.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/fn_8035E528.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/fn_8035E564.cpp", cflags=cflags_csd),
-            # 17 of 18 functions match in all regions. Assign differs only in the line of its
-            # allocation (410 in the original).
-            Object(NonMatching, "Game/CSD/fn_8035EB70.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/fn_8035EB70.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/fn_8035F394.cpp", cflags=cflags_csd),
-            # Six of seven functions match in all regions. ExtractFileParts differs only in the
-            # lines of its five allocations (471, 480, 494, 504 and 512 in the original).
-            Object(NonMatching, "Game/CSD/csdLoader.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdLoader.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdMatrix.cpp", cflags=cflags_csd),
             Object(Matching, "Game/ResourceManagerTask.cpp", cflags=cflags_game_cpp),
             # Links from source in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). The string
@@ -715,10 +702,8 @@ config.libs = [
             Object(Matching, "Game/BitTable.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/TBlockManage.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_8003B03C.cpp", cflags=cflags_game_cpp),
-            # NonMatching: see the residual at the top of the file.
-            Object(NonMatching, "Game/TPjsCsd.cpp", cflags=cflags_game_cpp),
-            # NonMatching: see the residual at the top of the file.
-            Object(NonMatching, "Game/TCsdSystem.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TPjsCsd.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TCsdSystem.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TDestroyManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80043C58.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/TExpandBG.cpp", cflags=cflags_game_cpp),
@@ -740,37 +725,22 @@ config.libs = [
             Object(Matching, "Game/EffectParticleUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectRayUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectSystemUSA.cpp", cflags=cflags_game_cpp),
-            # The palette object of a scene. 9 of 12 functions match in all regions. The
-            # constructor, Rebuild and Assign differ only in the line of their allocation (55, 100
-            # and 410 in the original).
-            Object(NonMatching, "Game/CSD/csdmMotionPalette.cpp", cflags=cflags_csd),
-            # 17 of 32 functions match in all regions. The other 15 differ only in the lines of
-            # their allocations (54, 240, 247, 339, 399, 495, 659, 735, 816, 894, 934, 960, 1023,
-            # 1067 and, in both Assign functions, 410 in the original). Matching builds keep the
-            # original's reads of unset members (see the @bug notes in the file).
+            Object(Matching, "Game/CSD/csdmMotionPalette.cpp", cflags=cflags_csd),
+            # Matching builds keep the original's reads of unset members (see the @bug notes in the
+            # file).
             Object(
-                NonMatching,
+                Matching,
                 "Game/CSD/csdmMotionPattern.cpp",
                 cflags=cflags_csd if config.non_matching else [*cflags_csd, "-DSHADOW_MATCHING"],
             ),
-            # 16 of 18 functions match in all regions. BuildTextEntry and InitPalette differ only
-            # in the line of their allocation (442 and 234 in the original).
-            Object(NonMatching, "Game/CSD/csdMotionPalette.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdMotionPalette.cpp", cflags=cflags_csd),
             # The accessors of an element's packed word. They follow csdMotionPalette's functions in
             # the Xbox version, too. As one file they could not: Visual C++ emits functions in
             # source order, and this compiler's deferred inlining emits them in reverse.
             Object(Matching, "Game/CSD/fn_803616E4.cpp", cflags=cflags_csd),
-            # 188 of 195 functions match in all regions. The other seven differ only in the line of
-            # their allocation (173, 410, 974, 1102, 1124 and, in two functions, 428 in the
-            # original).
-            Object(NonMatching, "Game/CSD/csdmScene.cpp", cflags=cflags_csd),
-            # 96 of 97 functions match in all regions. The constructor differs only in the line of
-            # its allocation (51 in the original).
-            Object(NonMatching, "Game/CSD/csdmNode.cpp", cflags=cflags_csd),
-            # 133 of 144 functions match in all regions. The other eleven differ only in the lines
-            # of their allocations (83, 134, 161, 662, 718, 1318, 1401 and 1427, 197 in
-            # csdmProject.h and, in three functions, 410 in the original).
-            Object(NonMatching, "Game/CSD/csdmProject.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdmScene.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdmNode.cpp", cflags=cflags_csd),
+            Object(Matching, "Game/CSD/csdmProject.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdmSceneList.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdmSceneMotionRepeat.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/csdmSceneObserver.cpp", cflags=cflags_csd),
@@ -1476,10 +1446,7 @@ config.libs = [
             Object(Matching, "Game/BeeMotion.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BeeFeather.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8032D518.cpp", cflags=cflags_guarded),
-            # Every function matches except the CScene holder's Assign for the DeleteRelease policy
-            # (120 words at 0x8032E840 in USA (GUPE8P)), which differs only in the line of its
-            # allocation (410 of csdRCObject.h in the original).
-            Object(NonMatching, "Game/EggLastMechSlotDisp2D.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EggLastMechSlotDisp2D.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggLastMechSlotSwitch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NpcAmy.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AmyMotion.cpp", cflags=cflags_game_cpp),
@@ -2461,11 +2428,9 @@ config.libs = [
             Object(Matching, "Game/BDHologram.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BDTrue.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CSD/fn_8035BA0C.cpp", cflags=cflags_csd),
-            # 15 of 20 functions match in all regions. The other five differ only in the line of
-            # their allocation (667, 723, 773, 965 and 1046 in the original). Keep the overlapping
-            # strcpy only in matching builds.
+            # Keep the overlapping strcpy only in matching builds.
             Object(
-                NonMatching,
+                Matching,
                 "Game/CSD/csdAccess.cpp",
                 cflags=cflags_csd if config.non_matching else [*cflags_csd, "-DSHADOW_MATCHING"],
             ),

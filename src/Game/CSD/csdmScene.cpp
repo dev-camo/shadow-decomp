@@ -102,7 +102,7 @@ void CScene::Initialize() {
     m_drawOrder = 0.0f;
     m_project = NULL;
     if (m_objects == NULL) {
-        m_objects = static_cast<SceneObjects *>(Alloc(sizeof(SceneObjects), __FILE__, __LINE__));
+        m_objects = static_cast<SceneObjects *>(Alloc(sizeof(SceneObjects), __FILE__, 173));
     }
 }
 
@@ -378,7 +378,7 @@ RCPtr<CNode> CScene::GetNode(const UnkNodeEntry_80366640 *elementRef) {
             return found->second;
         }
         Node *element = GetData()->layers[elementRef->layer].elements[elementRef->element];
-        RCPtr<CNode> node(CSD_NEW CNode(element, m_ref, m_palette, *elementRef, this, m_fonts),
+        RCPtr<CNode> node(CSD_NEW(974) CNode(element, m_ref, m_palette, *elementRef, this, m_fonts),
                           RCPtr<CNode>::DeleteRelease());
         m_nodes.insert(std::pair<SceneNodeKey, RCPtr<CNode> >(key, node));
         return node;
@@ -416,7 +416,7 @@ void CScene::SetRootPattern(const CMotionPattern *pattern) {
     }
     m_parent.Reset(NULL);
     if (pattern != NULL) {
-        m_rootPattern = CSD_NEW CMotionPattern(*pattern);
+        m_rootPattern = CSD_NEW(1102) CMotionPattern(*pattern);
     }
 }
 
@@ -425,7 +425,7 @@ CMotionPattern *CScene::GetRootPattern() {
         return m_rootPattern;
     }
 
-    CMotionPattern *pattern = CSD_NEW CMotionPattern(GetAspect());
+    CMotionPattern *pattern = CSD_NEW(1124) CMotionPattern(GetAspect());
     SetRootPattern(pattern);
     delete pattern;
     return m_rootPattern;

@@ -56,7 +56,7 @@ void CProject::Copy(const CResourceBase<Project> &other) {
         m_fonts = NULL;
     }
     if (project.m_fonts != NULL) {
-        m_fonts = CSD_NEW CFontCollection(*project.m_fonts);
+        m_fonts = CSD_NEW(83) CFontCollection(*project.m_fonts);
     }
 }
 
@@ -74,7 +74,7 @@ int CProject::LoadFile(const char *path) {
     if (size == 0) {
         return 0;
     }
-    void *file = Alloc(size, __FILE__, __LINE__);
+    void *file = Alloc(size, __FILE__, 134);
     ReadFile(file, path);
 
     void *projectPart;
@@ -96,7 +96,7 @@ int CProject::LoadFile(const char *path) {
             directoryEnd = strrchr(path, '\\');
         }
         if (directoryEnd != NULL) {
-            char *directory = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, __LINE__));
+            char *directory = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, 161));
             int length = directoryEnd - path;
 
             strncpy(directory, path, length);
@@ -260,7 +260,7 @@ RCPtr<CSceneList> CProject::CreateScenes(UnkSceneCreator_8036C0C4 *creator) {
     if (GetData() == NULL) {
         return RCPtr<CSceneList>(NULL);
     }
-    RCPtr<CSceneList> scenes(CSD_NEW CSceneList, RCPtr<CSceneList>::DeleteRelease());
+    RCPtr<CSceneList> scenes(CSD_NEW(662) CSceneList, RCPtr<CSceneList>::DeleteRelease());
     CreateFolderScenes(GetData()->root, scenes, creator);
     return scenes;
 }
@@ -278,7 +278,7 @@ RCPtr<CSceneList> CProject::CreateScenes(const char *name, UnkSceneCreator_8036C
     if (folder == NULL) {
         return RCPtr<CSceneList>(NULL);
     }
-    RCPtr<CSceneList> scenes(CSD_NEW CSceneList, RCPtr<CSceneList>::DeleteRelease());
+    RCPtr<CSceneList> scenes(CSD_NEW(718) CSceneList, RCPtr<CSceneList>::DeleteRelease());
     CreateFolderScenes(folder, scenes, creator);
     return scenes;
 }
@@ -400,14 +400,15 @@ void CProject::ApplyOrderChange(OrderChangeList::iterator &change) {
 /* Matching workaround: stand-in for a stripped function (see the file comment). The copies between
  * SetTexList and ApplyOrderChange (0x8036C670-0x8036C8E0) are those of an insertion into each of
  * the two maps, of the assignment to an iterator of the name map, and of the order map's begin and
- * end, which were both called before the insertion. The Xbox release has CScene's constructor here,
- * too (0x2B5B00), before the remaining functions that call it, so the function also created scenes:
- * perhaps a copy of each scene of another project. Revisit if the real body is found. */
+ * end, which were both called before the insertion. The North American Xbox release has CScene's
+ * constructor here, too (0x2B5B00), before the remaining functions that call it, so the function
+ * also created scenes: perhaps a copy of each scene of another project. The original's line of the
+ * allocation is not known. Revisit if the real body is found. */
 static void CProject_StrippedCopyScenes(CProject *project, CProject *other) {
     CProject::NameMap::iterator scene;
 
     for (scene = other->m_scenes.begin(); scene != other->m_scenes.end(); ++scene) {
-        RCPtr<CScene> copy(CSD_NEW CScene, RCPtr<CScene>::DeleteRelease());
+        RCPtr<CScene> copy(CSD_NEW(__LINE__) CScene, RCPtr<CScene>::DeleteRelease());
 
         copy->Copy(*scene->second);
         project->m_scenes.insert(std::pair<const char *, RCPtr<CScene> >(copy->GetName(), copy));
@@ -438,7 +439,7 @@ void CProject::SetFonts(const CFontCollection *fonts) {
         m_fonts = NULL;
     }
     if (fonts != NULL) {
-        m_fonts = CSD_NEW CFontCollection(*fonts);
+        m_fonts = CSD_NEW(1318) CFontCollection(*fonts);
     }
     for (NameMap::iterator scene = m_scenes.begin(); scene != m_scenes.end(); ++scene) {
         scene->second->SetFonts(fonts);
@@ -477,7 +478,7 @@ RCPtr<CScene> CProject::CreateScene(const char *name, UnkSceneCreator_8036C0C4 *
     if (creator != NULL) {
         scene.Reset(creator->Create());
     } else {
-        scene.Reset(CSD_NEW CScene, RCPtr<CScene>::DeleteRelease());
+        scene.Reset(CSD_NEW(1401) CScene, RCPtr<CScene>::DeleteRelease());
     }
     scene->Attach(data, m_ref, key, this, m_fonts);
     AddScene(scene);
@@ -490,7 +491,7 @@ RCPtr<CScene> CProject::CreateScene(Scene *data, const char *name, const RCPtr<C
     if (creator != NULL) {
         scene.Reset(creator->Create());
     } else {
-        scene.Reset(CSD_NEW CScene, RCPtr<CScene>::DeleteRelease());
+        scene.Reset(CSD_NEW(1427) CScene, RCPtr<CScene>::DeleteRelease());
     }
     scene->Attach(data, m_ref, name, this, m_fonts);
     AddScene(scene);

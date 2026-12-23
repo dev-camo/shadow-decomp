@@ -52,7 +52,7 @@ class CProject : public CResourceBase<Project>, public CBase {
         NormalizeProject(project);
         CResourceBase<Project>::Attach(project, block, release);
         if (GetData()->fonts != NULL) {
-            CFontCollection *fonts = CSD_NEW CFontCollection(GetData()->fonts, m_ref);
+            CFontCollection *fonts = CSD_NEW(197) CFontCollection(GetData()->fonts, m_ref);
 
             SetFonts(fonts);
             delete fonts;

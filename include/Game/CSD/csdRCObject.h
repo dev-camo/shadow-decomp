@@ -123,10 +123,7 @@ template <class T> class RCPtr : public CBase {
     }
 
     /* The holder's name and CBase base come from RTTI. Member names are inferred except
-     * m_eDealloctor, named by the library's error text. Native allocations pass csdRCObject.h
-     * and line 410 for explicit policies or 428 for the no-policy path. The two CSD_NEW
-     * expressions in Assign pass this file's own lines instead, also 18 apart: the original's
-     * declarations above them are not recovered. */
+     * m_eDealloctor, named by the library's error text. */
     template <class U> class RCObject : public CBase {
       public:
         /* The native no-policy constructor leaves m_eDealloctor uninitialized. */
@@ -273,7 +270,7 @@ template <class T> class RCPtr : public CBase {
         }
 
         if (object != NULL) {
-            m_holder = CSD_NEW RCObject<T>(object, release);
+            m_holder = CSD_NEW(410) RCObject<T>(object, release);
             m_holder->AddRef();
         }
     }
@@ -291,7 +288,7 @@ template <class T> class RCPtr : public CBase {
         }
 
         if (object != NULL) {
-            m_holder = CSD_NEW RCObject<T>(object);
+            m_holder = CSD_NEW(428) RCObject<T>(object);
             m_holder->AddRef();
         }
     }

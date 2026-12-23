@@ -170,14 +170,14 @@ void ExtractFileParts(void **part1, u32 *size1, void **part2, u32 *size2, void *
         std::uint32_t length;
         ReadFileWord(data, length);
         data += 4;
-        *part1 = Alloc(length, __FILE__, __LINE__);
+        *part1 = Alloc(length, __FILE__, 471);
         *size1 = length;
         memcpy(*part1, data, length);
         data += length;
 
         ReadFileWord(data, length);
         data += 4;
-        *part2 = Alloc(length, __FILE__, __LINE__);
+        *part2 = Alloc(length, __FILE__, 480);
         *size2 = length;
         memcpy(*part2, data, length);
     } else if (tag == 0x46415043 /* "FAPC" */) {
@@ -187,7 +187,7 @@ void ExtractFileParts(void **part1, u32 *size1, void **part2, u32 *size2, void *
         ReadFileWord(data, length);
         data += 4;
         SwapBytes(&length, 4);
-        *part1 = Alloc(length, __FILE__, __LINE__);
+        *part1 = Alloc(length, __FILE__, 494);
         *size1 = length;
         memcpy(*part1, data, length);
         data += length;
@@ -195,12 +195,12 @@ void ExtractFileParts(void **part1, u32 *size1, void **part2, u32 *size2, void *
         ReadFileWord(data, length);
         data += 4;
         SwapBytes(&length, 4);
-        *part2 = Alloc(length, __FILE__, __LINE__);
+        *part2 = Alloc(length, __FILE__, 504);
         *size2 = length;
         memcpy(*part2, data, length);
     } else {
         *part2 = NULL;
-        *part1 = Alloc(fileSize, __FILE__, __LINE__);
+        *part1 = Alloc(fileSize, __FILE__, 512);
         *size1 = fileSize;
         *size2 = 0;
         memcpy(*part1, file, fileSize);

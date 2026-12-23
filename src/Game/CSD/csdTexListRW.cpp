@@ -25,7 +25,7 @@ TexArray::TexArray(RwTexDictionary *dict) : m_rasters(NULL), m_count(0) {
         return;
     }
     RwTexDictionaryForAllTextures(dict, CountTexture, &m_count);
-    m_rasters = static_cast<RwRaster **>(Alloc(m_count * sizeof(RwRaster *), __FILE__, __LINE__));
+    m_rasters = static_cast<RwRaster **>(Alloc(m_count * sizeof(RwRaster *), __FILE__, 70));
     if (m_rasters == NULL) {
         return;
     }

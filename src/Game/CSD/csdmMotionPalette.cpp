@@ -16,7 +16,7 @@ static void ReleasePaletteBlock(unsigned char *block) {
 }
 
 CMotionPalette::CMotionPalette(const Scene *scene, const FontCollection *fonts) {
-    m_data = static_cast<MotionPalette *>(Alloc(GetPaletteSize(scene), __FILE__, __LINE__));
+    m_data = static_cast<MotionPalette *>(Alloc(GetPaletteSize(scene), __FILE__, 55));
     m_ref.Reset(reinterpret_cast<unsigned char *>(m_data),
                 RCPtr<unsigned char>::FunctionRelease(ReleasePaletteBlock));
     InitPalette(m_data, scene, fonts);
@@ -39,8 +39,8 @@ void CMotionPalette::Rebuild(const CResourceBase<Scene> &scene,
 
     int matrixCount = CountPaletteMatrices(palette, scene.GetData());
     if (matrixCount > 0) {
-        palette->matrixPool = static_cast<MatrixValue *>(
-            Alloc(matrixCount * sizeof(MatrixValue), __FILE__, __LINE__));
+        palette->matrixPool =
+            static_cast<MatrixValue *>(Alloc(matrixCount * sizeof(MatrixValue), __FILE__, 100));
     }
     SetMatrixPool(palette->matrixPool, matrixCount);
     BuildPalette(palette, scene.GetData(), fonts.GetData());
