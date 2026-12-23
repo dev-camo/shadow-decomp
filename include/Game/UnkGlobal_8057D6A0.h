@@ -111,9 +111,9 @@ CHECK_SIZEOF(UnkRecord_802039C8, 0x24);
 
 /* The frame-time record that starts at 0xC of lbl_8057D6A0 (placeholder name): fn_801E1BD4
  * passes its address to fn_80203A10 once a frame, which writes the word at 0x0 and the floats
- * from 0xC to 0x20. Init sets it up when fn_800CBB10 sets up lbl_8057D6A0; field_0x28 is the last
- * member that it writes, so the size is 0x2C. Offsets below are relative to the record; add 0xC
- * for the global's. */
+ * from 0xC to 0x20. Init sets it up when fn_800CBB10 sets up lbl_8057D6A0; maxFrameCount is the
+ * last member that it writes, so the size is 0x2C. Offsets below are relative to the record; add
+ * 0xC for the global's. */
 struct UnkRecord_80203A10 {
     /* The names of the three inline members are inferred. fn_800CBB10 calls Init (USA (GUPE8P)
      * 0x800CBBD0), as GC/2.7 does when a function contains a call that could be expanded as well.
@@ -134,11 +134,11 @@ struct UnkRecord_80203A10 {
         field_0x18 = 1.0f;
     }
     void SetMaxFrameCount(s32 count) {
-        field_0x28 = count;
+        maxFrameCount = count;
     }
 
     /* The number of frame periods the last frame took, at least 1 (fn_80203A10). EffectTask::Update
-     * clamps it to at most the global's field_0x34 and multiplies it by
+     * clamps it to at most maxFrameCount and multiplies it by
      * 60.0f / static_cast<float>(field_0x50) (meaning otherwise unknown). */
     /* 0x00 */ s32 field_0x0;
     /* fn_801E1BD4 waits until this many frame periods have passed since the previous frame,
@@ -170,8 +170,10 @@ struct UnkRecord_80203A10 {
     /* Player::Effect's slow task stores the same value here as in field_0x18 (meaning
      * unknown). */
     /* 0x24 */ float field_0x24;
-    /* Upper bound used by EffectTask::Update when clamping field_0x0 (meaning unknown). */
-    /* 0x28 */ s32 field_0x28;
+    /* The most frame periods that one frame may count for: GameSystem.cpp limits the frame time and
+     * the frame count to it, EffectTask::Update the count (name inferred). 3, and 60 while a
+     * TPjsEventActionManager exists. */
+    /* 0x28 */ s32 maxFrameCount;
 };
 CHECK_SIZEOF(UnkRecord_80203A10, 0x2C);
 

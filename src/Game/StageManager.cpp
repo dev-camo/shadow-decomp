@@ -258,9 +258,7 @@ bool StageManager::fn_80178020() {
         new TFogSet(UnkLayerManager_80046178::Instance()->GetLevel(2), 0));
     // The same load start as fn_80177FC8, written out here: the original repeats the body.
     if (fn_801774B4(true)) {
-        lbl_8057D6A0.field_0xC.field_0x24 = 1.0f;
-        lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
-        lbl_8057D6A0.field_0xC.field_0x18 = 1.0f;
+        lbl_8057D6A0.field_0xC.ResetTimeScales();
         fn_80336FE4(&lbl_8057D6A0.field_0x88);
         return true;
     }
@@ -272,9 +270,7 @@ bool StageManager::fn_80178020() {
  * whether loading started. */
 bool StageManager::fn_80177FC8() {
     if (fn_801774B4(true)) {
-        lbl_8057D6A0.field_0xC.field_0x24 = 1.0f;
-        lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
-        lbl_8057D6A0.field_0xC.field_0x18 = 1.0f;
+        lbl_8057D6A0.field_0xC.ResetTimeScales();
         fn_80336FE4(&lbl_8057D6A0.field_0x88);
         return true;
     }
