@@ -302,9 +302,6 @@ inline Vector3 fn_800169F8(const RwV3d *vector) {
     Vector3 result(vector->x, vector->y, vector->z);
     return result;
 }
-/* Returns the vector as an RwV3d (behaviour from its body: it copies a zero template and stores
- * the three components). */
-RwV3d fn_8001DFE8(const Vector3 &vector);
 }
 
 #endif

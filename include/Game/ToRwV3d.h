@@ -4,14 +4,14 @@
 #include "Game/fn_8040_vector_types.h"
 #include <rw/rwcore.h>
 
-/* The vector as an RwV3d (name inferred).
- * Matching workaround: this is an inline function that returns an aggregate built with an
- * initializer list. Its callers build their converted vectors from one zero template in .rodata
- * per file, copied before the components are stored and then copied into the named vector (for
- * example TVehicleCarMove's fn_801BDFA8 at USA (GUPE8P) 0x801BDFC8 and DebugDispLine's Render at
- * 0x802E23A8); an initializer list at each use gives a template for each (measured). Revisit when
- * the original conversion is identified. */
-static inline RwV3d ToRwV3d(const Vector3 &vector) {
+/* The vector as an RwV3d (name inferred). Where the result is assigned, the original calls the
+ * function: in the path manager, whose file has the copy (USA (GUPE8P) 0x8001DFE8), in the queries
+ * against the world (Game/fn_8001E858.cpp) and in the range classes. Where it initializes a vector,
+ * as in the constructors of the ranges' shapes (0x80035CEC for the sphere), the function is
+ * expanded. The PS2 release (SLUS-21261) calls its copy at 0x291D70 in both cases: in
+ * RangeSphere::UnkSlot5 (0x29EE70) and for the sphere's constructor, which is expanded there in
+ * that of the debug sphere (0x2B22C0). */
+inline RwV3d ToRwV3d(const Vector3 &vector) {
     RwV3d result = {vector.x, vector.y, vector.z};
     return result;
 }

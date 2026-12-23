@@ -355,7 +355,7 @@ void RangeSphere::UnkSlot14() {}
 void RangeSphere::UnkSlot6(const UnkRotation3 *rotation) {}
 
 void RangeSphere::UnkSlot5(const Vector3 *center) {
-    field_0x2C.m_center = fn_8001DFE8(*center);
+    field_0x2C.m_center = ToRwV3d(*center);
     UnkSlot21();
     if (field_0x24.lock()) {
         CharaColli::CharaColliBase *owner = field_0x24.lock().get();

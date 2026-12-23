@@ -10,6 +10,7 @@
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/CollisionResultPool.h"
 #include "Game/CharaColliAttack.h"
+#include "Game/ToRwV3d.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_8040_vector_types.h"
@@ -24,7 +25,6 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 using SonicteamUSA::System::Range::RangeTriangle;
 
 extern "C" {
-RwV3d fn_8001DFE8(const Vector3 &vector);
 RpCollisionTriangle *fn_80020C24(RpIntersection *intersection, RpWorldSector *sector,
                                  RpCollisionTriangle *triangle, RwReal distance, void *data);
 RpCollisionTriangle *fn_80020DC0(RpIntersection *intersection, RpWorldSector *sector,
@@ -203,8 +203,8 @@ CollisionResult *UnkWorld_80020D40::fn_80021678(RpWorld *rpWorld, const Line *se
     RwLine line;
     RwV3d point;
     float nearest;
-    line.start = fn_8001DFE8(segment->start);
-    line.end = fn_8001DFE8(segment->end);
+    line.start = ToRwV3d(segment->start);
+    line.end = ToRwV3d(segment->end);
     intersection.type = rpINTERSECTLINE;
     intersection.t.line = line;
     nearest = 10000000.0f;
@@ -245,7 +245,7 @@ UnkWorld_80020D40::fn_800215C0(RpWorld *rpWorld, const UnkSphere_80021C04 *spher
                                CollisionResultList *hits, CollisionResultList *negativeHits) {
     RwSphere bounds;
     RpIntersection intersection;
-    bounds.center = fn_8001DFE8(sphere->m_center);
+    bounds.center = ToRwV3d(sphere->m_center);
     bounds.radius = sphere->m_radius;
     intersection.type = rpINTERSECTSPHERE;
     intersection.t.sphere = bounds;
@@ -267,9 +267,9 @@ UnkWorld_80020D40::fn_80021480(RpWorld *rpWorld, const UnkSphere_80021C04 *spher
     }
     RwSphere bounds;
     RwV3d step;
-    bounds.center = fn_8001DFE8(sphere->m_center);
+    bounds.center = ToRwV3d(sphere->m_center);
     bounds.radius = sphere->m_radius;
-    step = fn_8001DFE8(*motion);
+    step = ToRwV3d(*motion);
     hits = fn_8001EE0C(rpWorld, &bounds, &step, 0, previous, predicate, context, hits, arg8,
                        bounds.radius);
     *motion = fn_800169F8(&step);

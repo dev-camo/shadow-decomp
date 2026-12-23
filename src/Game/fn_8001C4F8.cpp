@@ -1,5 +1,6 @@
 #include "Game/PathCtrl.h"
 #include "Game/SharedConstants.h"
+#include "Game/ToRwV3d.h"
 #include "Game/UnkWorld_80021B08.h"
 
 using namespace SonicteamUSA::System;
@@ -387,7 +388,7 @@ void UnkPathManager_8001B494::fn_8001DB08(const UnkPathPoints_80016AAC *resource
         Matrix34 transform;
         fn_800193B8(&transform, &source->rotation, 1);
         transform = placement * Matrix34::Translation(fn_800169F8(&source->position)) * transform;
-        destination->position = fn_8001DFE8(fn_800496F8(transform));
+        destination->position = ToRwV3d(fn_800496F8(transform));
         if (mirrored) {
             transform *= flip;
         }
@@ -453,14 +454,6 @@ Vector3 *fn_8001DFCC(Vector3 *dst, const RwV3d *vector) {
     dst->y = vector->y;
     dst->z = vector->z;
     return dst;
-}
-
-RwV3d fn_8001DFE8(const Vector3 &vector) {
-    RwV3d result = {0.0f, 0.0f, 0.0f};
-    result.x = vector.x;
-    result.y = vector.y;
-    result.z = vector.z;
-    return result;
 }
 
 /* Rotation-order helper (behaviour inferred). */

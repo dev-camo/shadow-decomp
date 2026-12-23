@@ -40,7 +40,7 @@ extern RpClump *lbl_805F06E8;
  * inferred; the shapes store the first byte last, in the alpha of the RwRGBA they pass to
  * fn_80037B84).
  * Matching workaround: an inline function that returns an aggregate built with an initializer
- * list, as ToRwV3d in TVehicleCarMove.cpp. The shapes build the colour in a zero template (.sbss2),
+ * list, as ToRwV3d is (Game/ToRwV3d.h). The shapes build the colour in a zero template (.sbss2),
  * store the bytes and copy the result into the object they pass on. Revisit when the original
  * conversion is identified. */
 static inline RwRGBA ToRwRGBA(const UnkDebugColor_802E0E84 &color) {

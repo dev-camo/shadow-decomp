@@ -1826,7 +1826,7 @@ __ct__Q35boost6detail115sp_counted_base_impl<PQ312SonicteamUSA6System8PathData,Q
 fn_8001D9C0__23UnkPathManager_8001B494FPCPCQ312SonicteamUSA6System22UnkPathPoints_80016AACPC7Vector312UnkRotation3iPQ312SonicteamUSA6System8PathCtrlRC5PlanePFPC28UnkPathFilterRecord_8001CDA0_bi = .text:0x8001D9C0; // type:function size:0x148
 fn_8001DB08__23UnkPathManager_8001B494FPCQ312SonicteamUSA6System22UnkPathPoints_80016AACPC7Vector312UnkRotation3iPQ312SonicteamUSA6System8PathCtrlRC5Plane = .text:0x8001DB08; // type:function size:0x4C4
 fn_8001DFCC = .text:0x8001DFCC; // type:function size:0x1C
-fn_8001DFE8 = .text:0x8001DFE8; // type:function size:0x5C
+ToRwV3d__FRC7Vector3 = .text:0x8001DFE8; // type:function size:0x5C scope:weak
 __ml__FRC8Matrix34RC8Matrix34 = .text:0x8001E044; // type:function size:0x2C scope:weak
 fn_8001E070 = .text:0x8001E070; // type:function size:0x19C
 fn_8001E20C__23UnkPathManager_8001B494FPPQ312SonicteamUSA6System22UnkPathPoints_80016AAC = .text:0x8001E20C; // type:function size:0xD0
