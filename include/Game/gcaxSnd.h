@@ -9,7 +9,8 @@
 #include "layout_check.h"
 
 /* Sega's GameCube AX sound library ("AX SDLIB" in its messages). Only the parts of its work area
- * used by recovered code are mapped; the type and field names are inferred. */
+ * used by recovered code are mapped; the type and field names are inferred. Of the function names,
+ * only gcaxSndMalloc and gcaxNewAramBank come from the library itself (its messages). */
 
 #define GCAX_ARQ_REQUESTS 64
 #define GCAX_BANKS 16
@@ -329,7 +330,7 @@ typedef struct GcaxWork {
     /* 0x04854 */ GcaxMemBlock *heapHead;
     /* 0x04858 */ u32 heapSize;
     /* 0x0485C */ ARQRequest requests[GCAX_ARQ_REQUESTS];
-    /* 0x0505C */ volatile u8 requestBusy[GCAX_ARQ_REQUESTS]; /* cleared by the ARQ callback */
+    /* 0x0505C */ u8 requestBusy[GCAX_ARQ_REQUESTS]; /* cleared by the ARQ callback */
     /* 0x0509C */ u32 arqOwner;
     /* 0x050A0 */ GcaxCallback requestCallback[GCAX_ARQ_REQUESTS];
     /* 0x051A0 */ void *requestCallbackArg[GCAX_ARQ_REQUESTS];
@@ -401,14 +402,23 @@ extern "C" {
 
 extern GcaxWork *lbl_805F1404;
 
-/* gcaxSndMemory.c: ARAM banks, loading and the sound heap */
-int gcaxNewAramBank(int bank, u32 size);
+/* ARAM banks, loading and the sound heap (Game/gcaxSndMemory.c) */
+
+/* Reserves size bytes (rounded up to 32) of the remaining ARAM for bank: 0, or -1 with a report. */
+int gcaxNewAramBank(int bank, int size);
+/* Loads a bank file: MPBW data to the bank's ARAM, MPBP data to the sound heap; request or < 0. */
 int fn_8043B05C(int bank, u8 *file, GcaxCallback callback, void *arg, int async);
-int fn_8043AF64(int bank, GcaxFileHeader *file, GcaxCallback callback, void *arg, int notify);
+/* Copies a sound bank file (MSB section) into the sound heap, then optionally calls callback. */
+int fn_8043AF64(int bank, u8 *file, GcaxCallback callback, void *arg, int notify);
+/* Sets up the sound heap in [base, base + size), aligned to 32 bytes. */
 void fn_8043AEBC(u8 *base, u32 size);
+/* First-fit allocation of size bytes (rounded up to 32) from the sound heap; NULL on failure. */
 void *gcaxSndMalloc(u32 size);
+/* Frees a block from gcaxSndMalloc, merging it with free neighbours. */
 void fn_8043ACE8(void *ptr);
+/* Copies main memory to ARAM and waits until the transfer is done. */
 void fn_8043AB6C(u32 source, u32 dest, u32 length, GcaxCallback callback, void *arg);
+/* Copies main memory to ARAM; waits for the transfer unless async. Returns the request slot. */
 int fn_8043AA7C(u32 source, u32 dest, u32 length, GcaxCallback callback, void *arg, int async);
 
 /* settings, gain conversion and lists (Game/fn_8043B25C.c) */
@@ -527,13 +537,10 @@ s32 fn_8043FD70(GcaxPlayer *player);
 s32 fn_8043FDF8(GcaxPlayer *player, s32 bank, s32 song, s32 priority);
 void fn_8043FF5C(GcaxPlayer *player);
 
-/* The helper names below are inferred; only gcaxSndMalloc and gcaxNewAramBank are named by the
- * library's messages.
- *
- * Holds off the frame update while the caller changes shared state. The E3 prototype keeps
- * gcaxSndGetFreeVoice, gcaxSndCheckPlayer and the heap helpers out of line but expands the lock
- * and unlock (e.g. in the frame update at 0x8043B7F8), as it does the bank-offset accessor
- * gcaxSndBankData (fn_8043BD80.c), which suggests macros or explicitly inline functions. */
+/* gcaxSndLock and gcaxSndUnlock hold off the frame update while the caller changes shared state.
+ * Their names are inferred. The RC1 prototype (disc ID GUPP8P), which keeps nearly all other
+ * helpers as functions, has this code in the callers (e.g. in the frame update at 0x8043B7F8), so
+ * they were macros or explicitly inline functions. */
 static inline void gcaxSndLock(void) {
     BOOL enabled = OSDisableInterrupts();
 
@@ -546,42 +553,6 @@ static inline void gcaxSndUnlock(void) {
 
     lbl_805F1404->lock--;
     OSRestoreInterrupts(enabled);
-}
-
-/* Matching workaround: this and gcaxSndFindPrevBlock are defined here instead of in
- * gcaxSndMemory.c. In the E3 prototype they are out-of-line functions of that file (0x8043780C,
- * 0x80437644), defined directly above their only callers fn_8043AEBC and fn_8043ACE8, but moving
- * them there would shift the file's GCAX_PANIC lines (174 and 194). Revisit if the original line
- * layout of gcaxSndMemory.c is recovered.
- *
- * Makes the whole heap one free block, ending in a used sentinel block. */
-static inline void gcaxSndResetHeap(void) {
-    BOOL enabled = OSDisableInterrupts();
-    GcaxMemBlock *head = lbl_805F1404->heapHead;
-    GcaxMemBlock *tail =
-        (GcaxMemBlock *)((u8 *)head + lbl_805F1404->heapSize - sizeof(GcaxMemBlock));
-
-    head->magic = GCAX_MEM_FREE;
-    head->field_0x2 = 0;
-    head->next = tail;
-    tail->magic = GCAX_MEM_USED;
-    tail->field_0x2 = 0;
-    tail->next = 0;
-    OSRestoreInterrupts(enabled);
-}
-
-/* The heap block before block, or NULL when block is the first one or not in the heap. */
-static inline GcaxMemBlock *gcaxSndFindPrevBlock(GcaxMemBlock *block) {
-    GcaxMemBlock *prev = 0;
-    GcaxMemBlock *cur;
-
-    for (cur = lbl_805F1404->heapHead; cur->next != 0; cur = cur->next) {
-        if (cur == block) {
-            return prev;
-        }
-        prev = cur;
-    }
-    return 0;
 }
 
 #ifdef __cplusplus

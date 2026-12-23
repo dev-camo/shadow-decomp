@@ -152,8 +152,8 @@ static inline s32 gcaxSndLoadEntry(GcaxLoad *load, u32 *entry, u8 *data) {
             fn_8043B05C(bank, data + entry[2], load->callback, load->arg, lbl_805F1404->loadAsync);
         break;
     case 4:
-        status = fn_8043AF64(bank, (GcaxFileHeader *)(data + entry[2]), load->callback, load->arg,
-                             lbl_805F1404->loadAsync);
+        status =
+            fn_8043AF64(bank, data + entry[2], load->callback, load->arg, lbl_805F1404->loadAsync);
         break;
     }
     return status;
