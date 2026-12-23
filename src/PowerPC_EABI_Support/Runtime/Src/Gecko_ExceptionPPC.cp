@@ -567,42 +567,43 @@ struct SavedFPR {
 /* Pops one frame for the unwinder: reloads the callee-saved registers that the frame's function
  * saved (the counts are in its exception record header) into context, moves context to the
  * caller's stack frame and returns the frame's return address. Functions that use paired singles
- * save each FPR as 16 bytes, others as 8.
- * Residual (92.74%, 145 vs 146 instructions): MWCC colours the destination pointers (into
- * context's FPR and GPR save areas) before the source pointers, which swaps their registers in all
- * three loops and drops one register copy in the paired-singles setup. */
+ * save each FPR as 16 bytes, others as 8. */
 static char *ExPPC_PopStackFrame(ThrowContext *context, ExceptionInfo *info) {
     char *SP = *(char **)context->SP;
-    unsigned short flags = *info->exception_record;
-    int savedFPRs = (flags >> 6) & 0x1F;
-    int pairedSingles = (flags >> 1) & 1;
-    char *saveArea;
+    int pairedSingles = (*info->exception_record >> 1) & 1;
+    int savedFPRs = (*info->exception_record >> 6) & 0x1F;
+    int savedGPRs;
     int i;
+    int j;
+    SavedFPR *pairedArea;
+    double *fprArea;
+    long *gprArea;
 
+    /* The FPRs are saved at the top of the frame, the GPRs right below them. */
     if (pairedSingles) {
-        saveArea = SP - savedFPRs * 16;
+        pairedArea = (SavedFPR *)SP - savedFPRs;
+        fprArea = (double *)pairedArea;
     } else {
-        saveArea = SP - savedFPRs * 8;
+        fprArea = (double *)SP - savedFPRs;
     }
 
     if (pairedSingles) {
-        SavedFPR *fpr = (SavedFPR *)saveArea;
-        for (i = 32 - savedFPRs; i < 32; i++, fpr++) {
-            context->FPR[i].paired[0] = fpr->paired[0];
-            context->FPR[i].paired[1] = fpr->paired[1];
-            context->FPR[i].d = fpr->d;
+        for (i = 32 - savedFPRs, j = 0; i < 32; i++, j++) {
+            context->FPR[i].paired[0] = pairedArea[j].paired[0];
+            context->FPR[i].paired[1] = pairedArea[j].paired[1];
+            context->FPR[i].d = pairedArea[j].d;
         }
     } else {
-        double *fpr = (double *)saveArea;
-        for (i = 32 - savedFPRs; i < 32; i++, fpr++) {
-            context->FPR[i].d = *fpr;
+        for (i = 32 - savedFPRs, j = 0; i < 32; i++, j++) {
+            context->FPR[i].d = fprArea[j];
         }
     }
 
-    int savedGPRs = *info->exception_record >> 11;
-    long *gpr = (long *)saveArea - savedGPRs;
-    for (i = 32 - savedGPRs; i < 32; i++, gpr++) {
-        context->GPR[i] = *gpr;
+    savedGPRs = *info->exception_record >> 11;
+    gprArea = (long *)fprArea;
+    gprArea -= savedGPRs;
+    for (i = 32 - savedGPRs, j = 0; i < 32; i++, j++) {
+        context->GPR[i] = gprArea[j];
     }
 
     context->SP = SP;
@@ -700,10 +701,12 @@ struct ex_deletepointercond { /* kind 11 */
     ((inRegister) ? (type)(context)->GPR[where] : *(type *)((context)->FP + (where)))
 
 /* Runs the clean-up actions (destructors, deletes, ended catch blocks) of every frame between the
- * throw and catcher, popping frames as their action lists end. */
+ * throw and catcher, popping frames as their action lists end. exception_terminate makes the
+ * compiler end the program if one of them throws (action kind 14 in the exception table). */
 static void ExPPC_UnwindStack(ThrowContext *context, ExceptionInfo *info, void *catcher) {
     exaction_type kind;
 
+#pragma exception_terminate
     for (;;) {
         if (info->action_pointer == 0) {
             ExPPC_FindExceptionRecord(ExPPC_PopStackFrame(context, info), info);
@@ -892,11 +895,12 @@ static inline exaction_type ExPPC_CurrentAction(const ActionIterator *iter) {
 /* Unwinds to the frame whose exception specification was violated and jumps to its __unexpected
  * handler (separate static function in the Metrowerks runtime source, inlined into
  * ExPPC_ThrowHandler; kept inline because plain static emits an out-of-line copy under this unit's
- * flags). */
+ * flags). An exception in here ends the program, as in ExPPC_UnwindStack. */
 static inline void ExPPC_HandleUnexpected(ThrowContext *context, ExceptionInfo *info,
                                           ex_specification *unexp) {
     CatchInfo *catchinfo;
 
+#pragma exception_terminate
     ExPPC_UnwindStack(context, info, unexp);
     catchinfo = (CatchInfo *)(context->FP + unexp->cinfo_ref);
     catchinfo->location = context->location;
