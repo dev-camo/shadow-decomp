@@ -121,8 +121,8 @@ bool fn_800C9870(UnkGadgetOwner_800C9CD0 *owner);
  * from its body). */
 void fn_800C9690(UnkGadgetOwner_800C9CD0 *owner);
 /* Bit 0 of the flags object that fn_800C9A64 tests: fn_800C96CC sets it, fn_800C96A4 clears it,
- * and fn_800C96F4 and fn_800C9718 clear every bit (behaviour from their bodies; code at
- * 0x800C9F68-0x800CBC1C in USA (GUPE8P) calls them). */
+ * and fn_800C96F4 and fn_800C9718 clear every bit (behaviour from their bodies; the set object
+ * manager, SetManagerTask.cpp, calls them). */
 void fn_800C96A4();
 void fn_800C96CC();
 void fn_800C96F4();

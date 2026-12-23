@@ -1,24 +1,15 @@
-/* The set object manager: loads a stage's set files (setid.bin and stg%04d/stg%04d_*.dat) and
- * owns the gadget owner records (UnkGadgetOwner_800C9CD0, UnkOwnerManager_800C9B84). File name
+/* The set objects of a stage: UnkObject_800CB08C loads the stage's set files (setid.bin and
+ * stg%04d/stg%04d_*.dat) and owns the gadget owner records (UnkGadgetOwner_800C9CD0). File name
  * from its first function; the original name is unknown. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/SetManagerTask.h"
-#include "Game/TGameDefaultParam.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGadgetOwner_800C9CD0.h"
-#include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkObject_800CB08C.h"
-#include "Game/UnkOwnerManager_800C9B84.h"
-#include "Game/UnkResource_80012700.h"
 #include "Game/WakeupByRangeEventArgs.h"
 #include "Game/fn_80043C58.h"
-#include "Game/fn_80177CF8.h"
 #include "Game/fn_802062FC.h"
-#include "Game/fn_80305AD8.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include <cstdio>
@@ -32,207 +23,8 @@ inline void UnkObject_800CB08C::ResetOwners() {
     memset(m_records, 0, OWNER_COUNT * sizeof(UnkOwnerRecord_800C9D24));
 }
 
-/* The game state that this file sets up with fn_800CBB10 (see Game/UnkGlobal_8057D6A0.h). */
-UnkGlobal_8057D6A0 lbl_8057D6A0;
-
 /* The tag at the start of a set file. */
 static const char *const s_setFileMagic = "sky2";
-
-extern "C" {
-
-void fn_800CBBFC(u8 *dst, int value, u32 count) {
-    while (count != 0) {
-        *dst = value;
-        dst++;
-        count--;
-    }
-}
-
-void fn_800CBBD0(UnkRecord_80203A10 *record) {
-    record->field_0x4 = 1;
-    record->field_0x8 = 0;
-    record->field_0x24 = 1.0f;
-    record->field_0x10 = 1.0f;
-    record->field_0x18 = 1.0f;
-    record->field_0x28 = 3;
-}
-
-void fn_800CBBA8(UnkDisplayFlags_800CBBA8 *flags) {
-    fn_800CBBFC(flags->field_0x0, 0, sizeof(flags->field_0x0));
-}
-
-void fn_800CBB10(UnkGlobal_8057D6A0 *global) {
-    global->field_0x8 = 1;
-    global->field_0x9 = 1;
-    global->field_0xA = 1;
-    fn_800CBA58(&global->field_0x38);
-    fn_800CBBD0(&global->field_0xC);
-    fn_8027DE0C(&global->field_0x60);
-    fn_80305AD8(&global->field_0x7C);
-    fn_80305B34(&global->field_0x78);
-    global->field_0x7F = 1;
-    global->field_0x80 = 1;
-    global->field_0x81 = 0;
-    global->field_0x82 = 0;
-    fn_8033709C(&global->field_0x88);
-    fn_800CBBA8(&global->field_0x148);
-    fn_80206354(&global->field_0xCC);
-    fn_80203890(&global->field_0xA8);
-}
-
-void fn_800CBA58(UnkBuildSettings_800CBA58 *settings) {
-    settings->rom = TGameDefaultParam::Instance()->field_0x0;
-    settings->region = TGameDefaultParam::Instance()->field_0x4;
-    settings->area = TGameDefaultParam::Instance()->field_0x8;
-}
-
-} // extern "C"
-
-UnkOwnerManager_800C9B84::UnkOwnerManager_800C9B84() {
-    field_0x0 = new UnkObject_800CB08C;
-    field_0x4 = 1;
-}
-
-UnkOwnerManager_800C9B84::~UnkOwnerManager_800C9B84() {
-    if (field_0x0 != 0) {
-        delete field_0x0;
-        field_0x0 = 0;
-    }
-    field_0x4 = 0;
-}
-
-extern "C" {
-
-void fn_800CB86C(UnkOwnerManager_800C9B84 *manager, int stageNumber, int stageIndex) {
-    char commonPath[32];
-    char difficultyPath[32];
-    char normalPath[32];
-    char path[32];
-
-    fn_800C9718();
-    fn_800CAC5C(manager->field_0x0, "setid.bin");
-    fn_800CA408(manager->field_0x0, lbl_8052B080, stageIndex);
-    fn_800CB2D4(commonPath, sizeof(commonPath), stageNumber);
-    fn_800CADBC(manager->field_0x0, commonPath);
-    if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
-        fn_800CB274(difficultyPath, sizeof(difficultyPath), stageNumber);
-        fn_800CAD04(manager->field_0x0, difficultyPath, 0x4000, 0xB000);
-    } else {
-        fn_800CB2A4(normalPath, sizeof(normalPath), stageNumber);
-        fn_800CAD04(manager->field_0x0, normalPath, 0x2000, 0xD000);
-    }
-    fn_800CB244(path, sizeof(path), stageNumber);
-    fn_800CAD04(manager->field_0x0, path, 0x8000, 0x7000);
-    fn_800CA398(manager->field_0x0, lbl_8052B080);
-    manager->field_0x0->m_types = lbl_8052B080;
-    fn_800CA2CC(manager->field_0x0);
-    manager->field_0x4 = 1;
-}
-
-void fn_800CB820(UnkOwnerManager_800C9B84 *manager) {
-    fn_800CA338(manager->field_0x0, lbl_8052B080);
-    fn_800CAB50(manager->field_0x0);
-    fn_800CAB08(manager->field_0x0);
-    fn_800C96F4();
-}
-
-void fn_800CB7E0(UnkOwnerManager_800C9B84 *manager) {
-    if (manager->field_0x0 != 0) {
-        fn_800CA258(manager->field_0x0);
-        manager->field_0x4 = 0;
-    }
-}
-
-void fn_800CB798(UnkOwnerManager_800C9B84 *manager) {
-    if (manager->field_0x0 != 0) {
-        fn_800CA1E0(manager->field_0x0);
-        manager->field_0x4 = 1;
-    }
-    fn_801691F4(UnkManager_800CB69C::Instance());
-}
-
-void fn_800CB758(UnkOwnerManager_800C9B84 *manager) {
-    if (manager->field_0x0 != 0) {
-        fn_800CA194(manager->field_0x0);
-        manager->field_0x4 = 0;
-    }
-}
-
-void fn_800CB654(UnkOwnerManager_800C9B84 *manager) {
-    if (manager->field_0x0 != 0) {
-        fn_800CA0CC(manager->field_0x0);
-        manager->field_0x4 = 1;
-    }
-    fn_80169174(UnkManager_800CB69C::Instance());
-}
-
-void fn_800CB594(UnkOwnerManager_800C9B84 *manager, float dt) {
-    if (manager->field_0x4 != 0 && manager->field_0x0 != 0 && fn_80177CF8() &&
-        UnkResourceManager_800122D4::Instance()->m_loadingCount == 0) {
-        if (lbl_8057D6A0.field_0xA8.field_0xA != 0) {
-            Vector3 *position0 = fn_80010244(UnkManager_80009548::Instance(), 0);
-            Vector3 *position1 = fn_80010244(UnkManager_80009548::Instance(), 1);
-            fn_800CA644(manager->field_0x0, position0, position1);
-        } else {
-            Vector3 *position = fn_80010244(UnkManager_80009548::Instance(), 0);
-            fn_800CA820(manager->field_0x0, position);
-        }
-    }
-}
-
-UnkGadgetOwner_800C9CD0 *fn_800CB560(UnkOwnerManager_800C9B84 *manager, int id) {
-    if (manager->field_0x0 != 0) {
-        return fn_800CA2A4(manager->field_0x0, id);
-    }
-    return 0;
-}
-
-void fn_800CB534(UnkOwnerManager_800C9B84 *manager, int id, UnkGadgetOwner_800C9CD0 *owner) {
-    if (manager->field_0x0 != 0) {
-        fn_800CA9C8(manager->field_0x0, id, owner);
-    }
-}
-
-void fn_800CB508(UnkOwnerManager_800C9B84 *manager) {
-    if (manager->field_0x0 != 0) {
-        fn_800CA098(manager->field_0x0);
-    }
-}
-
-void fn_800CB4D8(UnkOwnerManager_800C9B84 *manager) {
-    if (manager->field_0x0 != 0) {
-        fn_800CA070(manager->field_0x0);
-    }
-    fn_800C96CC();
-}
-
-void fn_800CB4A8(UnkOwnerManager_800C9B84 *manager) {
-    if (manager->field_0x0 != 0) {
-        fn_800CA048(manager->field_0x0);
-    }
-    fn_800C96A4();
-}
-
-void fn_800CB47C(UnkOwnerManager_800C9B84 *manager, UnkSetAdapterCallback_800CB47C callback,
-                 SetAdapterEventArgs *args) {
-    if (manager->field_0x0 != 0) {
-        fn_800C9F68(manager->field_0x0, callback, args);
-    }
-}
-
-} // extern "C"
-
-const char *SetManagerTask::s_name = "SetManagerTask";
-
-SetManagerTask::SetManagerTask(Task *parent) : Task(parent) {
-    m_name = s_name;
-}
-
-SetManagerTask::~SetManagerTask() {}
-
-void SetManagerTask::Update(float dt) {
-    fn_800CB594(UnkOwnerManager_800C9B84::Instance(), dt);
-}
 
 extern "C" {
 

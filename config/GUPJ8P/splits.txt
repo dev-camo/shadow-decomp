@@ -1413,14 +1413,30 @@ Game/fn_800C9690.cpp:
 	.sdata2     start:0x805F36C8 end:0x805F36E0
 
 Game/fn_800C9F68.cpp:
-	.text       start:0x800CA314 end:0x800CBFC8
-	.ctors      start:0x804AA33C end:0x804AA340
-	.rodata     start:0x804B6D30 end:0x804B6DC0
+	.text       start:0x800CA314 end:0x800CB758
+	.rodata     start:0x804B6D30 end:0x804B6DA0
+	.sbss       start:0x805EECE8 end:0x805EECF8
+	.sdata2     start:0x805F36E0 end:0x805F3710
+
+Game/SetManagerTask.cpp:
+	.text       start:0x800CB758 end:0x800CBE04
+	.rodata     start:0x804B6DA0 end:0x804B6DC0
 	.data       start:0x805232B0 end:0x805232D0
-	.bss        start:0x8057AEF8 end:0x8057DE70
+	.bss        start:0x8057AEF8 end:0x8057AF08
 	.sdata      start:0x805E53C0 end:0x805E53D8
-	.sbss       start:0x805EECE8 end:0x805EED10
-	.sdata2     start:0x805F36E0 end:0x805F3720
+	.sbss       start:0x805EECF8 end:0x805EED08
+	.sdata2     start:0x805F3710 end:0x805F3718
+
+Game/fn_800CBA58.cpp:
+	.text       start:0x800CBE04 end:0x800CBEBC
+	.bss        start:0x8057AF08 end:0x8057DD20
+	.sbss       start:0x805EED08 end:0x805EED10
+
+Game/fn_800CBB10.cpp:
+	.text       start:0x800CBEBC end:0x800CBFC8
+	.ctors      start:0x804AA33C end:0x804AA340
+	.bss        start:0x8057DD20 end:0x8057DE70
+	.sdata2     start:0x805F3718 end:0x805F3720
 
 Game/FleetHolder.cpp:
 	.text       start:0x800CBFC8 end:0x800D2518
