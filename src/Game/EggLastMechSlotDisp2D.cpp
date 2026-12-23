@@ -139,7 +139,7 @@ EggLastMechSlotDisp2D::Impl::~Impl() {
 }
 
 void EggLastMechSlotDisp2D::Impl::fn_8032DE1C(int choice, int kind) {
-    if (m_displayLg.Get() != 0) {
+    if (m_displayLg != NULL) {
         m_displayLg->SetMotion(kind);
         m_displayLg->SetFrame(0.0f);
         m_displayLg->Resume();
@@ -155,7 +155,7 @@ void EggLastMechSlotDisp2D::Impl::fn_8032DE1C(int choice, int kind) {
 }
 
 void EggLastMechSlotDisp2D::Impl::fn_8032DD74(int part, float value) {
-    if (m_iconScenes[part].Get() != 0) {
+    if (m_iconScenes[part] != NULL) {
         float frame = 60.0f * value;
 
         if (frame > 50.0f) {
@@ -168,7 +168,7 @@ void EggLastMechSlotDisp2D::Impl::fn_8032DD74(int part, float value) {
 }
 
 void EggLastMechSlotDisp2D::Impl::fn_8032DCEC() {
-    if (m_displaySml.Get() != 0) {
+    if (m_displaySml != NULL) {
         m_displaySml->SetSpeed(-1.0f);
         m_displaySml->Resume();
         m_state = 3;
@@ -176,7 +176,7 @@ void EggLastMechSlotDisp2D::Impl::fn_8032DCEC() {
 }
 
 void EggLastMechSlotDisp2D::Impl::fn_8032DBC4(float step) {
-    if (m_displaySml.Get() == 0) {
+    if (!m_displaySml) {
         return;
     }
 

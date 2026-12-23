@@ -238,7 +238,7 @@ void CScene::fn_803669B8(f32 step) {
     }
 
     MotionPattern *parent = NULL;
-    if (field_0x84.Get() != NULL) {
+    if (field_0x84 != NULL) {
         parent = field_0x84->GetMotionPattern()->GetData();
     } else if (m_rootPattern != NULL) {
         m_rootPattern->UpdateTransform();
@@ -388,7 +388,7 @@ RCPtr<CNode> CScene::fn_80366468(const UnkNodeEntry_80366640 *elementRef) {
 
 void CScene::fn_803663C0(const RCPtr<CNode> &node) {
     field_0x84 = node;
-    if (field_0x84.Get() != NULL && fn_8036635C()) {
+    if (field_0x84 != NULL && fn_8036635C()) {
         field_0x84->fn_8036A20C();
     }
     if (m_rootPattern != NULL) {

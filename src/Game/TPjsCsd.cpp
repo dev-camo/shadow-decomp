@@ -2,10 +2,8 @@
  * with a list of named scene tours (UnkSceneTourList_8003CEF8, placeholder name). Definitions are
  * in reverse address order for MWCC's -inline deferred emission.
  *
- * Residual (NonMatching, USA (GUPE8P) 0x8003C79C-0x80042164): 246 of the file's 255 functions
+ * Residual (NonMatching, USA (GUPE8P) 0x8003C79C-0x80042164): 247 of the file's 255 functions
  * compile to the game's instructions and relocations. The others:
- * - fn_8003CEF8 differs only in register choice (the new-expression flag, the comparison result
- *   and the tour pointer: r23/r24 swapped).
  * - RCPtr<CScene>::Assign(CScene *) (0x8003DD94), RCPtr<CTexList>::Assign (0x8003EDA0) and the two
  *   RCPtr<unsigned char> Assign copies (0x8003F4BC, 0x8003F6F8) differ in one word, the line
  *   number that their allocation passes (410 and 428 of csdRCObject.h in the game).

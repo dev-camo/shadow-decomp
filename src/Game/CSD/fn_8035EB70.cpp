@@ -78,7 +78,7 @@ void RenderState::Apply() {
         }
     }
 
-    if (m_texList.Get() != NULL) {
+    if (m_texList != NULL) {
         m_texList->fn_803637CC(m_texture, m_field_0x30, 3);
         m_texList->fn_80363724(m_addressU, m_addressV, m_field_0x30, 3);
         m_texList->fn_803636C8(m_texture, m_filter, m_field_0x30, 3);
