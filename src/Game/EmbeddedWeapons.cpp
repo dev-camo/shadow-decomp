@@ -26,8 +26,8 @@ static const int kRifleSecondNode = 0xD;
 
 namespace EmbeddedGun {
 
-/* The weapon type of the rifle (passed to WeaponGunBase). */
-static const int kAutoRifleType = 0x45;
+/* The weapon kind of the rifle (passed to WeaponGunBase). */
+static const int kAutoRifleKind = 0x45;
 
 class AutoRifle : public Weapon::WeaponGunBase {
   public:
@@ -59,8 +59,8 @@ CHECK_SIZEOF(EmbeddedGun::AutoRifle, 0x44);
 
 namespace EmbeddedBazooka {
 
-/* The weapon type of the bazooka (passed to WeaponCannonBase). */
-static const int kBazookaType = 0x46;
+/* The weapon kind of the bazooka (passed to WeaponCannonBase). */
+static const int kBazookaKind = 0x46;
 
 class Bazooka : public Weapon::WeaponCannonBase {
   public:
@@ -94,7 +94,7 @@ namespace EmbeddedGun {
 
 AutoRifle::AutoRifle(const boost::weak_ptr<CharInfo> &owner,
                      const boost::weak_ptr<Player::PlayerBase> &player)
-    : WeaponGunBase(owner, kAutoRifleType), m_player(player) {}
+    : WeaponGunBase(owner, kAutoRifleKind), m_player(player) {}
 
 AutoRifle::~AutoRifle() {}
 
@@ -151,7 +151,7 @@ namespace EmbeddedBazooka {
 
 Bazooka::Bazooka(const boost::weak_ptr<CharInfo> &owner,
                  const boost::weak_ptr<Player::PlayerBase> &player)
-    : WeaponCannonBase(owner, kBazookaType, 0), m_player(player) {}
+    : WeaponCannonBase(owner, kBazookaKind, 0), m_player(player) {}
 
 Bazooka::~Bazooka() {}
 

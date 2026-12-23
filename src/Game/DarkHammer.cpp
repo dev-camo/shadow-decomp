@@ -41,7 +41,7 @@ class DarkHammer : public WeaponStickBase {
     virtual void StartAttack();
     virtual void EndAttack();
 
-    /* The functions of the weapon type's description and descriptor. Initialize and Finalize
+    /* The functions of the weapon kind's description and descriptor. Initialize and Finalize
      * print "<s_name>::Initialize" and "<s_name>::Finalize". */
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
     static Item *CreateItem();
@@ -74,8 +74,8 @@ CHECK_SIZEOF(Weapon::DarkHammer, 0x74);
 
 const char *DarkHammer::s_name = "DarkHammer";
 
-/* The weapon type of the dark hammer (passed to WeaponStickBase as its type). */
-static const int kDarkHammerType = 0x20;
+/* The weapon kind of the dark hammer (passed to WeaponStickBase as its kind). */
+static const int kDarkHammerKind = 0x20;
 
 /* The model descriptions of the weapon and of its item (placeholder names, see WeaponModel.h). */
 static const UnkWeaponModelSubPart_80063828 s_partNumbers[1] = {{0x6D, 0, 0}};
@@ -99,7 +99,7 @@ static const int s_itemNumbers[2] = {0x2328, 0x801};
 static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 2};
 
 DarkHammer::DarkHammer(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponStickBase(owner, kDarkHammerType, 6.0f) {
+    : WeaponStickBase(owner, kDarkHammerKind, 6.0f) {
     field_0x54 = false;
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
     m_trail = 0;
@@ -179,7 +179,7 @@ void DarkHammer::Initialize() {
     fn_8006B50C(0x1D, 0);
     fn_8006B50C(0x5E, 0);
     fn_8006B50C(0x6D, 0);
-    fn_8005B760(kDarkHammerType);
+    fn_8005B760(kDarkHammerKind);
 }
 
 void DarkHammer::Finalize() {
@@ -210,7 +210,7 @@ GadgetTypeInfo lbl_80559DB0 = {
     0,
 };
 
-/* The weapon type description (layout in WeaponItem.h). */
+/* The weapon kind description (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 lbl_80559DD4 = {
     Weapon::DarkHammer::s_name,
     Weapon::DarkHammer::Create,

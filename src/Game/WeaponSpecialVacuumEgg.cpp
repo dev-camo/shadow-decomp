@@ -28,8 +28,8 @@
 
 namespace {
 
-const int kVacuumEgg01Type = 61;
-const int kVacuumEgg02Type = 62;
+const int kVacuumEgg01Kind = 61;
+const int kVacuumEgg02Kind = 62;
 
 static const float s_vacuumRadius = MetersToUnits(20.0f);
 
@@ -37,16 +37,16 @@ static const float s_vacuumRadius = MetersToUnits(20.0f);
  * Matching workaround: an inferred function (name inferred), of which no copy is known. Two places
  * show it. CalcFillStep (USA (GUPE8P) 0x80277FF4) stays a call in its own file (0x802773B0 and
  * 0x802775FC), which the compiler does only to a function that contains a call that could be
- * expanded as well. And fn_80239C8C calls the inline getter GetType (0x802776A4), which the
+ * expanded as well. And fn_80239C8C calls the inline getter GetKind (0x802776A4), which the
  * compiler expands unless the call is an argument of an expanded function; with the switch written
  * out there, 93 of its 107 words differ. Revisit when a release with a copy turns up. */
-static void GetCapacity(int weaponType, int *capacity, int *itemCount) {
-    switch (weaponType) {
-    case kVacuumEgg01Type:
+static void GetCapacity(int kind, int *capacity, int *itemCount) {
+    switch (kind) {
+    case kVacuumEgg01Kind:
         *capacity = 20;
         *itemCount = 1;
         break;
-    case kVacuumEgg02Type:
+    case kVacuumEgg02Kind:
     default:
         *capacity = 30;
         *itemCount = 3;
@@ -54,10 +54,10 @@ static void GetCapacity(int weaponType, int *capacity, int *itemCount) {
     }
 }
 
-static int CalcFillStep(int weaponType, int count) {
+static int CalcFillStep(int kind, int count) {
     int capacity;
     int itemCount;
-    GetCapacity(weaponType, &capacity, &itemCount);
+    GetCapacity(kind, &capacity, &itemCount);
 
     int rem = count % capacity;
     if (rem > 0) {
@@ -68,7 +68,7 @@ static int CalcFillStep(int weaponType, int count) {
 
 class VacuumEgg : public Weapon::WeaponVacuumBase {
   public:
-    VacuumEgg(const boost::weak_ptr<CharInfo> &owner, int weaponType,
+    VacuumEgg(const boost::weak_ptr<CharInfo> &owner, int kind,
               const UnkWeaponModelDesc_8006465C *desc);
     virtual ~VacuumEgg();
     virtual void Update(float dt);
@@ -132,9 +132,9 @@ const int s_itemNumbers[2] = {0x2328, 0x801};
 
 const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 2};
 
-VacuumEgg::VacuumEgg(const boost::weak_ptr<CharInfo> &owner, int weaponType,
+VacuumEgg::VacuumEgg(const boost::weak_ptr<CharInfo> &owner, int kind,
                      const UnkWeaponModelDesc_8006465C *desc)
-    : Weapon::WeaponVacuumBase(owner, weaponType) {
+    : Weapon::WeaponVacuumBase(owner, kind) {
     field_0x1C = new WeaponModel(m_owner, desc);
     m_scale = 1.0f;
     m_count = 0;
@@ -253,7 +253,7 @@ void VacuumEgg::fn_80239C8C(int count) {
 
     int capacity;
     int itemCount;
-    GetCapacity(GetType(), &capacity, &itemCount);
+    GetCapacity(GetKind(), &capacity, &itemCount);
 
     m_count += count;
     if (m_count >= capacity) {
@@ -280,7 +280,7 @@ const Matrix34 *VacuumEgg::fn_80277620() {
 }
 
 void VacuumEgg::fn_80225CA0(int count) {
-    m_count = CalcFillStep(field_0x14, count);
+    m_count = CalcFillStep(m_kind, count);
     UpdateScale();
 }
 
@@ -308,7 +308,7 @@ VacuumEggItem::~VacuumEggItem() {}
 
 void VacuumEggItem::fn_8005BBEC(int value) {
     field_0xC = value;
-    int step = CalcFillStep(m_type, value);
+    int step = CalcFillStep(m_kind, value);
     float s = 1.0f + 0.08f * step;
     Vector3 scale(s, s, s);
     m_model->fn_800631FC(1, &scale);
@@ -321,8 +321,8 @@ extern "C" {
 void fn_80277350() {
     fn_8006B50C(0x54, 0);
     fn_8006B50C(0x55, 0);
-    fn_8005B760(kVacuumEgg01Type);
-    fn_8005B760(kVacuumEgg02Type);
+    fn_8005B760(kVacuumEgg01Kind);
+    fn_8005B760(kVacuumEgg02Kind);
 }
 
 void fn_8027734C() {}
@@ -332,7 +332,7 @@ void fn_8027734C() {}
 namespace {
 
 Weapon::WeaponBase *VacuumEgg::Create01(const boost::weak_ptr<CharInfo> &owner) {
-    return new VacuumEgg(owner, kVacuumEgg01Type, &s_weaponModel);
+    return new VacuumEgg(owner, kVacuumEgg01Kind, &s_weaponModel);
 }
 
 Weapon::Item *VacuumEgg::CreateItem01() {
@@ -340,7 +340,7 @@ Weapon::Item *VacuumEgg::CreateItem01() {
 }
 
 Weapon::WeaponBase *VacuumEgg::Create02(const boost::weak_ptr<CharInfo> &owner) {
-    return new VacuumEgg(owner, kVacuumEgg02Type, &s_weaponModel);
+    return new VacuumEgg(owner, kVacuumEgg02Kind, &s_weaponModel);
 }
 
 Weapon::Item *VacuumEgg::CreateItem02() {
@@ -352,7 +352,7 @@ const char *VacuumEgg::s_name02 = "VacuumEgg02";
 
 } // namespace
 
-/* The descriptions of the two weapon types (layout in WeaponItem.h). */
+/* The descriptions of the two weapon kinds (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 UnkVacuumEgg01Desc_8054D5B0 = {
     VacuumEgg::s_name01,
     VacuumEgg::Create01,

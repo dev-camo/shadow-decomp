@@ -51,7 +51,7 @@ void fn_801C05CC(void);
 /* Does nothing unless the vehicle's character info (fn_801B67C4) still exists, probe holds a
  * collision object and fn_800B7694 accepts that character info. Then, for each hit in the probe's
  * hit list whose character info still exists and has 0x34 as its word at 0x50, it passes that
- * character info's word at 0x34 to fn_8005B81C (a lookup in the weapon type table) and, when that
+ * character info's word at 0x34 to fn_8005B81C (a lookup in the weapon table) and, when that
  * returns true, passes the character info's fn_801DC980 a new UseCommand naming the vehicle (its
  * GetSelf weak pointer) as the user. The command and the weak pointers for it are constructed only
  * when the allocation succeeds; otherwise a null command is passed. The callers at 0x801AE8C4,

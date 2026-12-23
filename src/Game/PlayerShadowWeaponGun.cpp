@@ -30,7 +30,7 @@ typedef boost::function1<Weapon::Bullet::BulletPosition, Weapon::Bullet::LaserRe
     MotionCallback;
 
 /* ControlGun (class name from RTTI, @unnamed@PlayerShadowWeaponGun_cpp@::ControlGun): the
- * control object of a held gun (kinds 1 and 6; kind 6 is a laser). Member and method names are
+ * control object of a held gun (types Gun and Laser). Member and method names are
  * inferred. */
 class ControlGun : public Player::Shadow::ControlWeaponBase {
   public:
@@ -49,8 +49,8 @@ class ControlGun : public Player::Shadow::ControlWeaponBase {
     /* 0x14 */ int m_shots;      /* shots fired since the trigger was pressed */
 };
 
-/* For a laser (weapon kind 6), sets the motion callback that a hit calls: types 25 and 26 bounce
- * off the surface, types 27, 63 and 64 also turn to the nearest target. */
+/* For a laser, sets the motion callback that a hit calls: the kinds 25 and 26 bounce off the
+ * surface, the kinds 27, 63 and 64 also turn to the nearest target. */
 ControlGun::ControlGun(Player::Shadow::ShadowWeapon *owner,
                        const boost::shared_ptr<Weapon::WeaponBase> &weapon)
     : ControlWeaponBase(owner) {
@@ -58,10 +58,10 @@ ControlGun::ControlGun(Player::Shadow::ShadowWeapon *owner,
     m_cooldown = 0.0f;
     m_shots = 0;
 
-    if (m_weapon->field_0x18 == 6) {
+    if (m_weapon->m_type == Weapon::Type::Laser) {
         boost::shared_ptr<Weapon::WeaponLaserBase> laser =
             boost::static_pointer_cast<Weapon::WeaponLaserBase>(m_weapon);
-        switch (laser->GetType()) {
+        switch (laser->GetKind()) {
         case 25:
         case 26:
             laser->SetMotionCallback(MotionCallback(boost::bind(&ControlGun::Reflect, this, _1)));

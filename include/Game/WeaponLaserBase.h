@@ -15,8 +15,8 @@ namespace Weapon {
  * null entries for Shoot and ShootAt. */
 class WeaponLaserBase : public WeaponGunBase {
   public:
-    WeaponLaserBase(const boost::weak_ptr<CharInfo> &owner, int weaponType)
-        : WeaponGunBase(owner, weaponType) {}
+    WeaponLaserBase(const boost::weak_ptr<CharInfo> &owner, int kind)
+        : WeaponGunBase(owner, kind) {}
     virtual ~WeaponLaserBase() {}
 
     /* Sets the motion callback of the shots (name inferred; the out-of-line copy at USA (GUPE8P)

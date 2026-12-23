@@ -17,7 +17,7 @@
 
 namespace {
 
-const int kSplitterType = 0x1A;
+const int kSplitterKind = 0x1A;
 
 class Splitter : public Weapon::WeaponLaserBase {
   public:
@@ -68,8 +68,8 @@ const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 3, s_itemNumbers, 
 
 Splitter::Splitter(const boost::weak_ptr<CharInfo> &owner,
                    const UnkWeaponModelDesc_8006465C *modelDesc)
-    : Weapon::WeaponLaserBase(owner, kSplitterType) {
-    field_0x18 = 6;
+    : Weapon::WeaponLaserBase(owner, kSplitterKind) {
+    m_type = Weapon::Type::Laser;
     field_0x1C = new WeaponModel(owner, modelDesc);
 }
 
@@ -108,7 +108,7 @@ float Splitter::ShootAt(const Vector3 &arg, const Vector3 &target) {
 }
 
 float Splitter::Fire(const UnkParams_80051D10 &params) {
-    fn_80051C34(kSplitterType, params);
+    fn_80051C34(kSplitterKind, params);
     PlayShotEffects();
     fn_8005EB94(1);
     return -1.0f;
@@ -131,13 +131,13 @@ void Splitter::Initialize() {
     fn_8006B50C(0x18, 0);
     fn_8006B50C(0x19, 0);
     fn_8006B50C(0x6C, 0);
-    fn_80051CC8(kSplitterType);
-    fn_8005B760(kSplitterType);
+    fn_80051CC8(kSplitterKind);
+    fn_8005B760(kSplitterKind);
 }
 
 void Splitter::Finalize() {
     std::printf("%s::Finalize\n", s_name);
-    fn_80051C80(kSplitterType);
+    fn_80051C80(kSplitterKind);
 }
 
 Weapon::WeaponBase *Splitter::Create(const boost::weak_ptr<CharInfo> &owner) {
@@ -154,7 +154,7 @@ GadgetTypeInfo g_splitterGadgetTypeInfo = {
     Splitter::s_name, Splitter::Initialize, Splitter::Finalize, 0, 0, 0x80, 0x00F2, 4, 0, 0, 0,
 };
 
-/* The weapon type description (layout in WeaponItem.h). */
+/* The weapon kind description (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 g_splitterDescription = {
     Splitter::s_name,
     Splitter::Create,

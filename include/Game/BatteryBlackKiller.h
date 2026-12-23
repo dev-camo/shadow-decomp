@@ -25,10 +25,10 @@ namespace Vehicle {
  * m_frames[2] is set) and its result (1) becomes m_shotTimer. A command 6 received while
  * m_shotTimer is above 0 therefore does not queue a shot. Whenever fn_801B64F8 returns 0 or less,
  * SendStartJump runs (it sends the command only when the weak pointer at 0x80 can be locked) and
- * the state becomes 2. In state 2 (Explode) every update calls StartCrashEffect, passes item
- * type 0xF to fn_80221BA8 and calls fn_801B6944. Behaviour inferred. The method names marked
- * "(name inferred)", s_name and the member names that are not placeholders are inferred, and the
- * pointer and reference spellings of the parameters are inferred. */
+ * the state becomes 2. In state 2 (Explode) every update calls StartCrashEffect, passes weapon kind
+ * 0xF to fn_80221BA8 and calls fn_801B6944. Behaviour inferred. The method names marked "(name
+ * inferred)", s_name and the member names that are not placeholders are inferred, and the pointer
+ * and reference spellings of the parameters are inferred. */
 class BatteryBlackKiller : public TVehicleBase {
   public:
     explicit BatteryBlackKiller(int type);
@@ -123,7 +123,7 @@ class BatteryBlackKiller : public TVehicleBase {
     void UpdateAimEffect();
     /* When m_frames[2] is set, passes the translation and the transformed z axis of its world
      * matrix to fn_80051C34 (kind 0x1D), the world matrix converted by fn_800635A4 to fn_8005B84C
-     * (type 0x1D) and kind 3 to fn_80169BB0. Returns 1 (name inferred). */
+     * (kind 0x1D) and kind 3 to fn_80169BB0. Returns 1 (name inferred). */
     float Shoot();
 
     /* 0x09C */ boost::shared_ptr<GadgetModelInfo> m_model;

@@ -18,8 +18,8 @@
 
 namespace Weapon {
 
-/* The weapon type of the heavy shot (passed to WeaponGunBase as its type). */
-static const int kHeavyShotType = 0xB;
+/* The weapon kind of the heavy shot (passed to WeaponGunBase as its kind). */
+static const int kHeavyShotKind = 0xB;
 
 /* The bullet kind passed to fn_80051C34, fn_80051CC8 and fn_80051C80. */
 static const int kHeavyShotBulletKind = 0xB;
@@ -38,7 +38,7 @@ class HeavyShot : public WeaponGunBase {
     virtual float Shoot(const Vector3 &arg);
     virtual float ShootAt(const Vector3 &arg, const Vector3 &target);
 
-    /* The functions of the weapon type's description and descriptor. Initialize and Finalize
+    /* The functions of the weapon kind's description and descriptor. Initialize and Finalize
      * print "<s_name>::Initialize" and "<s_name>::Finalize". */
     static WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
     static Item *CreateItem();
@@ -78,7 +78,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline HeavyShot::HeavyShot(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponGunBase(owner, kHeavyShotType) {
+    : WeaponGunBase(owner, kHeavyShotKind) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -133,7 +133,7 @@ void HeavyShot::Initialize() {
     fn_8006B50C(0x5F, 0);
     fn_8006B50C(0x6E, 0);
     fn_80051CC8(kHeavyShotBulletKind);
-    fn_8005B760(kHeavyShotType);
+    fn_8005B760(kHeavyShotKind);
 }
 
 void HeavyShot::Finalize() {
@@ -165,7 +165,7 @@ GadgetTypeInfo lbl_80559E60 = {
     0,
 };
 
-/* The weapon type description (layout in WeaponItem.h). */
+/* The weapon kind description (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 lbl_80559E84 = {
     Weapon::HeavyShot::s_name,
     Weapon::HeavyShot::Create,

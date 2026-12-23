@@ -1,5 +1,5 @@
 /* Weapon::BlackBarrel (class name from RTTI, with Weapon::WeaponCannonBase as its only direct
- * base): a cannon weapon of type 0xF. File name inferred from the class. The names of the static
+ * base): a cannon weapon of kind 0xF. File name inferred from the class. The names of the static
  * and non-virtual methods are inferred from the code. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
@@ -18,8 +18,8 @@
 
 namespace Weapon {
 
-/* The weapon type and bullet kind of the BlackBarrel. */
-static const int kBlackBarrelType = 0xF;
+/* The weapon kind and bullet kind of the BlackBarrel. */
+static const int kBlackBarrelKind = 0xF;
 static const int kBlackBarrelBulletKind = 0xF;
 
 class BlackBarrel : public WeaponCannonBase {
@@ -74,7 +74,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 4, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline BlackBarrel::BlackBarrel(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponCannonBase(owner, kBlackBarrelType, &s_weaponModel) {}
+    : WeaponCannonBase(owner, kBlackBarrelKind, &s_weaponModel) {}
 
 void BlackBarrel::PlayShotEffects() {
     /* Matching workaround: the frame's matrix is a named local so MWCC copies
@@ -96,7 +96,7 @@ void BlackBarrel::Initialize() {
     fn_8006B50C(0x4, 0);
     fn_8006B50C(0x5, 0);
     fn_80051CC8(kBlackBarrelBulletKind);
-    fn_8005B760(kBlackBarrelType);
+    fn_8005B760(kBlackBarrelKind);
 }
 
 void BlackBarrel::Finalize() {

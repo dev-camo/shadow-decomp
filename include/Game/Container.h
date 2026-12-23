@@ -28,7 +28,8 @@ struct ContainerParams {
     /* What the container holds; the labels are "None", "Item", "Weapon", "Ring", "HealUnit" and
      * "EnergyCore". */
     /* 0x4 */ s32 select;
-    /* 0x8 */ s32 value; /* labelled by the item or weapon type, "Ring Num", "Hero" or "Dark" */
+    /* 0x8 */ s32
+        value; /* labelled by the item type or weapon kind, "Ring Num", "Hero" or "Dark" */
 };
 CHECK_SIZEOF(ContainerParams, 0xC);
 

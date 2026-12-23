@@ -1,8 +1,8 @@
 /* Katana (class name from RTTI, with Weapon::WeaponStickBase as its only direct base): the weapon
- * stick of the two weapon types "Katana01" and "Katana02". It strikes along the line between the
+ * stick of the two weapon kinds "Katana01" and "Katana02". It strikes along the line between the
  * positions of its model's frames 0 and 1 and can keep a Test::EffLocusMultiVtx task (the trail;
  * name inferred) on that line. StartAttack also passes bullet parameters to fn_80051C34 with the
- * weapon type as the bullet kind unless the stick is already attacking. The file name and the
+ * weapon kind as the bullet kind unless the stick is already attacking. The file name and the
  * class's unnamed namespace come from the RTTI name "@unnamed@WeaponSpecialKatana_cpp@::Katana".
  * Member names and the names of the static and non-virtual methods are inferred from the code.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
@@ -27,14 +27,14 @@
 
 namespace {
 
-/* The two weapon types of the katana, passed to WeaponStickBase and fn_8005B760. RequestBullet
- * passes the weapon's type member to fn_80051C34 as the bullet kind, so the kinds that the two
+/* The two weapon kinds of the katana, passed to WeaponStickBase and fn_8005B760. RequestBullet
+ * passes the weapon's kind to fn_80051C34 as the bullet kind, so the kinds that the two
  * hooks below pass to fn_80051CC8 and fn_80051C80 are written with the same constants
  * (inferred). */
-const int kKatana01Type = 0x39;
-const int kKatana02Type = 0x3A;
+const int kKatana01Kind = 0x39;
+const int kKatana02Kind = 0x3A;
 
-/* The model descriptions of the weapon and of its item, shared by both weapon types (placeholder
+/* The model descriptions of the weapon and of its item, shared by both weapon kinds (placeholder
  * names, see WeaponModel.h). */
 const UnkWeaponModelPart_8006465C s_weaponParts[2] = {
     {-1, 0x2328, 0x4B, -1, 0, 0},
@@ -54,7 +54,7 @@ const int s_itemNumbers[2] = {0x2328, 0x801};
 
 const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 2};
 
-/* The names of the two weapon type descriptions. */
+/* The names of the two weapon kind descriptions. */
 const char *s_katana01Name = "Katana01";
 const char *s_katana02Name = "Katana02";
 
@@ -63,10 +63,10 @@ UnkDebugColor_802E0E84 s_trailColor(0xA5, 0, 0xFF);
 
 class Katana : public Weapon::WeaponStickBase {
   public:
-    /* type and arg2 are passed on to WeaponStickBase. The original has no out-of-line constructor;
+    /* kind and arg2 are passed on to WeaponStickBase. The original has no out-of-line constructor;
      * the two Create functions expand it. */
-    Katana(const boost::weak_ptr<CharInfo> &owner, int type, float arg2)
-        : Weapon::WeaponStickBase(owner, type, arg2) {
+    Katana(const boost::weak_ptr<CharInfo> &owner, int kind, float arg2)
+        : Weapon::WeaponStickBase(owner, kind, arg2) {
         field_0x3C = false;
         field_0x1C = new WeaponModel(owner, &s_weaponModel);
         m_trail = 0;
@@ -88,7 +88,7 @@ class Katana : public Weapon::WeaponStickBase {
     /* Plays sound 0xE024 + index (as a 16-bit id) at the weapon's position. */
     virtual void PlaySound(int index);
 
-    /* The functions of the two weapon type descriptions. */
+    /* The functions of the two weapon kind descriptions. */
     static Weapon::WeaponBase *CreateKatana01(const boost::weak_ptr<CharInfo> &owner);
     static Weapon::Item *CreateKatana01Item();
     static Weapon::WeaponBase *CreateKatana02(const boost::weak_ptr<CharInfo> &owner);
@@ -98,10 +98,10 @@ class Katana : public Weapon::WeaponStickBase {
      * copies them to m_points while fn_8004EAC0 returns true for the trail task, and otherwise
      * forgets the trail. */
     void UpdateLine();
-    /* Passes bullet parameters to fn_80051C34 with field_0x14 (the weapon type) as the bullet
-     * kind. fn_80069540 builds them from a matrix at the owner's position, rotated by the owner's
-     * rotation in the owner's rotation order and then turned half a turn by Matrix34::RotateY. The
-     * locked owner is not tested for null. */
+    /* Passes bullet parameters to fn_80051C34 with m_kind as the bullet kind. fn_80069540 builds
+     * them from a matrix at the owner's position, rotated by the owner's rotation in the owner's
+     * rotation order and then turned half a turn by Matrix34::RotateY. The locked owner is not
+     * tested for null. */
     void RequestBullet();
 
     /* Calls the trail's fn_802DE9DC, which stops it reading m_points, and forgets it, if there is
@@ -184,7 +184,7 @@ void Katana::RequestBullet() {
     matrix = fn_8040FFBC(matrix, &owner->m_rotation, fn_801DBD00(owner->field_0x30));
     matrix.RotateY(DegreesToRadians(180.0f));
 
-    fn_80051C34(field_0x14, fn_80069540(this, &matrix));
+    fn_80051C34(m_kind, fn_80069540(this, &matrix));
 }
 
 void Katana::UpdateLine() {
@@ -206,34 +206,34 @@ void Katana::UpdateLine() {
 } // namespace
 
 /* Passes the two numbers of the model descriptions' parts (field_0x8 of each part) to
- * fn_8006B50C, and each weapon type to fn_80051CC8 as a bullet kind and to fn_8005B760. Apart from
- * the name it prints first, Weapon::HeavyShot::Initialize makes the same calls for its numbers,
- * kind and type; that this is the katana's load hook is inferred from that. fn_80275AF8 calls it
+ * fn_8006B50C, and each weapon kind to fn_80051CC8 as a bullet kind and to fn_8005B760. Apart from
+ * the name it prints first, Weapon::HeavyShot::Initialize makes the same calls for its numbers and
+ * kinds; that this is the katana's load hook is inferred from that. fn_80275AF8 calls it
  * first, before five other functions. */
 extern "C" void fn_80275D40(void) {
     fn_8006B50C(0x4B, 0);
     fn_8006B50C(0x4C, 0);
-    fn_80051CC8(kKatana01Type);
-    fn_80051CC8(kKatana02Type);
-    fn_8005B760(kKatana01Type);
-    fn_8005B760(kKatana02Type);
+    fn_80051CC8(kKatana01Kind);
+    fn_80051CC8(kKatana02Kind);
+    fn_8005B760(kKatana01Kind);
+    fn_8005B760(kKatana02Kind);
 }
 
 /* Passes each bullet kind to fn_80051C80, as Weapon::HeavyShot::Finalize does for its kind; that
  * this is the unload hook is inferred from that. fn_80275AC4 calls it first, before five other
  * functions. */
 extern "C" void fn_80275D14(void) {
-    fn_80051C80(kKatana01Type);
-    fn_80051C80(kKatana02Type);
+    fn_80051C80(kKatana01Kind);
+    fn_80051C80(kKatana02Kind);
 }
 
 namespace {
 
 /* Each description has its own pair of functions in the original. The two Create functions differ
- * in the type and the float that they pass to the constructor; the two item functions have the
- * same body. */
+ * in the kind and the float that they pass to the constructor; the two item functions have the same
+ * body. */
 Weapon::WeaponBase *Katana::CreateKatana01(const boost::weak_ptr<CharInfo> &owner) {
-    return new Katana(owner, kKatana01Type, 4.0f);
+    return new Katana(owner, kKatana01Kind, 4.0f);
 }
 
 Weapon::Item *Katana::CreateKatana01Item() {
@@ -241,7 +241,7 @@ Weapon::Item *Katana::CreateKatana01Item() {
 }
 
 Weapon::WeaponBase *Katana::CreateKatana02(const boost::weak_ptr<CharInfo> &owner) {
-    return new Katana(owner, kKatana02Type, 8.0f);
+    return new Katana(owner, kKatana02Kind, 8.0f);
 }
 
 Weapon::Item *Katana::CreateKatana02Item() {
@@ -250,7 +250,7 @@ Weapon::Item *Katana::CreateKatana02Item() {
 
 } // namespace
 
-/* The weapon type descriptions of the two katanas (layout in WeaponItem.h). */
+/* The weapon kind descriptions of the two katanas (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 lbl_8054D2C0 = {
     s_katana01Name,
     Katana::CreateKatana01,

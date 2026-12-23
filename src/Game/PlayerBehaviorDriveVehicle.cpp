@@ -13,6 +13,7 @@
 #include "Game/PlayerWeaponBase.h"
 #include "Game/TVehicleBase.h"
 #include "Game/UnkManager_80079808.h"
+#include "Game/WeaponBase.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_802285A0.h"
@@ -79,7 +80,8 @@ void DriveVehicle::fn_802EB4B8(int, const InitializeArgs &args) {
     }
     boost::weak_ptr<CharInfo> opt1 = m_player->field_0x254->fn_800AADA4(1);
     vehicle->fn_801B66F4(opt1);
-    if (m_player->field_0xA8.Test(0x1F) && m_player->field_0x238->UnkSlot6() == 5) {
+    if (m_player->field_0xA8.Test(0x1F) &&
+        m_player->field_0x238->UnkSlot6() == Weapon::Type::Stick) {
         m_player->field_0x238->UnkSlot11();
     }
     m_vehicle = vehArgs.m_vehicle;

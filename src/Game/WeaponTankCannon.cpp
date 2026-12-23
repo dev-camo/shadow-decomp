@@ -1,5 +1,5 @@
 /* Weapon::TankCannon (class name from RTTI, with Weapon::WeaponCannonBase as its only direct base):
- * a cannon weapon of type 0xE. File name inferred from the class. The names of the static and
+ * a cannon weapon of kind 0xE. File name inferred from the class. The names of the static and
  * non-virtual methods are inferred from the code. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
@@ -18,8 +18,8 @@
 
 namespace Weapon {
 
-/* The weapon type and bullet kind of the TankCannon. */
-static const int kTankCannonType = 0xE;
+/* The weapon kind and bullet kind of the TankCannon. */
+static const int kTankCannonKind = 0xE;
 static const int kTankCannonBulletKind = 0xE;
 
 class TankCannon : public WeaponCannonBase {
@@ -71,7 +71,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 1, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline TankCannon::TankCannon(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponCannonBase(owner, kTankCannonType, &s_weaponModel) {}
+    : WeaponCannonBase(owner, kTankCannonKind, &s_weaponModel) {}
 
 void TankCannon::PlayShotEffects() {
     field_0x1C->fn_80063258(1);
@@ -91,7 +91,7 @@ void TankCannon::Initialize() {
     fn_8006B50C(0x62, 0);
     fn_8006B50C(0x73, 0);
     fn_80051CC8(kTankCannonBulletKind);
-    fn_8005B760(kTankCannonType);
+    fn_8005B760(kTankCannonKind);
 }
 
 void TankCannon::Finalize() {

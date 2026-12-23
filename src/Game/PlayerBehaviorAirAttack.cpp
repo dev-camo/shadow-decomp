@@ -8,6 +8,7 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerWeaponBase.h"
+#include "Game/WeaponBase.h"
 
 namespace Player {
 namespace Behavior {
@@ -30,23 +31,23 @@ void AirAttack::fn_802EB4B8(int, const InitializeArgs &) {
     m_player->field_0xA0.Set(7);
     if (m_player->field_0xA8.Test(0x1F)) {
         switch (m_player->field_0x238->UnkSlot6()) {
-        case 1:
-        case 2:
-        case 6:
+        case Weapon::Type::Gun:
+        case Weapon::Type::Cannon:
+        case Weapon::Type::Laser:
             m_player->field_0x230->fn_8006CB7C(0x23, 0.0f);
             m_player->field_0x238->UnkSlot8();
             m_timer = 0.3f;
             m_state = 2;
             break;
-        case 3:
+        case Weapon::Type::Lockon:
             m_player->field_0x230->fn_8006CB7C(0x23, 0.0f);
             m_player->field_0x238->UnkSlot8();
             m_state = 3;
             break;
-        case 5:
+        case Weapon::Type::Stick:
             m_player->field_0x230->fn_8006CB7C(0x22, 0.0f);
             break;
-        case 4:
+        case Weapon::Type::Vacuum:
             m_player->field_0x230->fn_8006CB7C(0x23, 0.0f);
             m_player->field_0x238->UnkSlot8();
             m_state = 6;

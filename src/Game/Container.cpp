@@ -397,7 +397,7 @@ static const char *s_energyCoreLabels[3] = {"Hero", "Dark", "N/A"};
 
 /* The label callback of the "select" and "value" parameters (behaviour inferred). For "select" it
  * stores the value and returns its label. For "value" it reads the "select" value stored last:
- * for 1 (Item) and 2 (Weapon, only when fn_8005BF14 accepts the type) it returns the type's name
+ * for 1 (Item) and 2 (Weapon, only when fn_8005BF14 accepts the kind) it returns the name
  * when that is not null or empty; for 3 (Ring) it returns "Ring Num"; for 5 (EnergyCore) and a
  * value of 0 or 1 it returns "Hero" or "Dark". Every other case returns "N/A". */
 static const char *fn_800F64D0(UnkParamCursor_800CBC20 *cursor) {
@@ -422,10 +422,10 @@ static const char *fn_800F64D0(UnkParamCursor_800CBC20 *cursor) {
                 return name;
             }
         } else if (s_select == 2) {
-            int type = cursor->m_value;
+            int kind = cursor->m_value;
 
-            if (fn_8005BF14(type)) {
-                const char *name = fn_8005BEEC(type);
+            if (fn_8005BF14(kind)) {
+                const char *name = fn_8005BEEC(kind);
 
                 if (name != 0 && strcmp(name, "") != 0) {
                     return name;

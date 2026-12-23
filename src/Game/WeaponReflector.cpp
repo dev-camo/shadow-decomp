@@ -17,7 +17,7 @@
 
 namespace {
 
-const int kReflectorType = 0x1B;
+const int kReflectorKind = 0x1B;
 
 class Reflector : public Weapon::WeaponLaserBase {
   public:
@@ -68,8 +68,8 @@ const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 3, s_itemNumbers, 
 
 Reflector::Reflector(const boost::weak_ptr<CharInfo> &owner,
                      const UnkWeaponModelDesc_8006465C *modelDesc)
-    : Weapon::WeaponLaserBase(owner, kReflectorType) {
-    field_0x18 = 6;
+    : Weapon::WeaponLaserBase(owner, kReflectorKind) {
+    m_type = Weapon::Type::Laser;
     field_0x1C = new WeaponModel(owner, modelDesc);
 }
 
@@ -108,7 +108,7 @@ float Reflector::ShootAt(const Vector3 &arg, const Vector3 &target) {
 }
 
 float Reflector::Fire(const UnkParams_80051D10 &params) {
-    fn_80051C34(kReflectorType, params);
+    fn_80051C34(kReflectorKind, params);
     PlayShotEffects();
     fn_8005EB94(1);
     return -1.0f;
@@ -131,13 +131,13 @@ void Reflector::Initialize() {
     fn_8006B50C(0x15, 0);
     fn_8006B50C(0x16, 0);
     fn_8006B50C(0x6B, 0);
-    fn_80051CC8(kReflectorType);
-    fn_8005B760(kReflectorType);
+    fn_80051CC8(kReflectorKind);
+    fn_8005B760(kReflectorKind);
 }
 
 void Reflector::Finalize() {
     std::printf("%s::Finalize\n", s_name);
-    fn_80051C80(kReflectorType);
+    fn_80051C80(kReflectorKind);
 }
 
 Weapon::WeaponBase *Reflector::Create(const boost::weak_ptr<CharInfo> &owner) {
@@ -154,7 +154,7 @@ GadgetTypeInfo g_reflectorGadgetTypeInfo = {
     Reflector::s_name, Reflector::Initialize, Reflector::Finalize, 0, 0, 0x80, 0x00F3, 4, 0, 0, 0,
 };
 
-/* The weapon type description (layout in WeaponItem.h). */
+/* The weapon kind description (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 g_reflectorDescription = {
     Reflector::s_name,
     Reflector::Create,

@@ -53,7 +53,7 @@ struct UnkBkWormWeapon_804C97C0 {
     /* The model frames (name inferred) the shots start from: ids for the display's fn_8019448C. */
     /* 0x0 */ const int *frames;
     /* 0x4 */ int count;
-    /* Passed to fn_80051C34 with each shot and to fn_80221BA8 as the item type of the drop. */
+    /* Passed to fn_80051C34 with each shot and to fn_80221BA8 as the weapon kind of the drop. */
     /* 0x8 */ int kind;
 };
 CHECK_SIZEOF(UnkBkWormWeapon_804C97C0, 0xC);

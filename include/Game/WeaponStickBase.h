@@ -17,7 +17,7 @@ class WeaponStickBase : public WeaponBase {
   public:
     /* arg2 is stored in the implementation and passed on to the attack object (its meaning is
      * unknown). */
-    WeaponStickBase(const boost::weak_ptr<CharInfo> &owner, int arg1, float arg2);
+    WeaponStickBase(const boost::weak_ptr<CharInfo> &owner, int kind, float arg2);
     virtual ~WeaponStickBase();
     /* Sweeps the attack while attacking and updates the model stretch (name inferred). */
     virtual void Update(float dt);

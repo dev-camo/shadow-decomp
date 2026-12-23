@@ -8,6 +8,7 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerWeaponBase.h"
+#include "Game/WeaponBase.h"
 #include "boost/bind.hpp"
 
 namespace Player {
@@ -21,7 +22,8 @@ GroundAttack::GroundAttack(const boost::shared_ptr<PlayerBase> &player)
 GroundAttack::~GroundAttack() {}
 
 bool GroundAttack::fn_802EB530(int, const InitializeArgs &) {
-    if (m_player->field_0xA8.Test(0x1F) && m_player->field_0x238->UnkSlot6() != 5) {
+    if (m_player->field_0xA8.Test(0x1F) &&
+        m_player->field_0x238->UnkSlot6() != Weapon::Type::Stick) {
         return false;
     }
     return true;
@@ -35,7 +37,7 @@ void GroundAttack::fn_802EB4B8(int, const InitializeArgs &) {
     m_player->field_0xA0.Set(6);
     if (m_player->field_0xA8.Test(0x1F)) {
         switch (m_player->field_0x238->UnkSlot6()) {
-        case 5:
+        case Weapon::Type::Stick:
             m_player->field_0x230->fn_8006CB7C(0x1F, 0.0f);
             break;
         }

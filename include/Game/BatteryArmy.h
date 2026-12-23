@@ -20,13 +20,13 @@ namespace Vehicle {
 /* Vehicle::BatteryArmy (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its
  * bases): the vehicle of the type "BatteryArmy" (vehicle type 10), whose model is resource 0xC3.
  * Update steps m_state: 0 becomes 1 at the next update. In state 1 (UpdateShooting) m_shotTimer
- * counts down while bit 0 of m_flags is set and Shoot runs when it is then 0 or less (Shoot
- * fires only when m_frames[2] is set); whenever fn_801B64F8 returns 0 or less, SendStartJump runs
- * (it sends the command only when the weak pointer at 0x80 can be locked) and the state
- * becomes 2. In state 2 (Explode) every update calls StartCrashEffect, passes item type 4 to
- * fn_80221BA8 and calls fn_801B6944. Behaviour inferred. The method names marked "(name
- * inferred)", s_name and the member names that are not placeholders are inferred, and the pointer
- * and reference spellings of the parameters are inferred. */
+ * counts down while bit 0 of m_flags is set and Shoot runs when it is then 0 or less (Shoot fires
+ * only when m_frames[2] is set); whenever fn_801B64F8 returns 0 or less, SendStartJump runs (it
+ * sends the command only when the weak pointer at 0x80 can be locked) and the state becomes 2. In
+ * state 2 (Explode) every update calls StartCrashEffect, passes weapon kind 4 to fn_80221BA8 and
+ * calls fn_801B6944. Behaviour inferred. The method names marked "(name inferred)", s_name and the
+ * member names that are not placeholders are inferred, and the pointer and reference spellings of
+ * the parameters are inferred. */
 class BatteryArmy : public TVehicleBase {
   public:
     explicit BatteryArmy(int type);
@@ -118,7 +118,7 @@ class BatteryArmy : public TVehicleBase {
     void UpdateAimEffect();
     /* When m_frames[2] is set, passes the translation and the transformed z axis of its world
      * matrix to fn_80051C34 (kind 0x1C), the world matrix converted by fn_800635A4 to fn_8005B84C
-     * (type 0x1C) and kind 2 to fn_80169BB0. Returns 0.2, the time to the next shot (name
+     * (kind 0x1C) and kind 2 to fn_80169BB0. Returns 0.2, the time to the next shot (name
      * inferred). */
     float Shoot();
 

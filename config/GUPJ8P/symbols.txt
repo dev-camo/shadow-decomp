@@ -10411,7 +10411,7 @@ __cl<Q35boost4_mfi39mf1<v,Q29SetWeapon4Arms,R11CharCommand>,Q35boost3_bi21list1<
 unwrap<Q35boost4_mfi39mf1<v,Q29SetWeapon4Arms,R11CharCommand>>__Q25boost3_biFPQ35boost4_mfi39mf1<v,Q29SetWeapon4Arms,R11CharCommand>l = .text:0x8011FD78; // type:function size:0x4 scope:local
 __vc<PQ29SetWeapon4Arms>__Q35boost3_bi21list1<R11CharCommand>CFRQ35boost3_bi25value<PQ29SetWeapon4Arms> = .text:0x8011FD7C; // type:function size:0x8 scope:local
 __ct__Q29SetWeapon4ArmsFRCQ25boost26shared_ptr<Q26Weapon4Item>Ul = .text:0x8011FD84; // type:function size:0x2F8
-GetType__Q26Weapon4ItemCFv = .text:0x8012007C; // type:function size:0x8 scope:weak
+GetKind__Q26Weapon4ItemCFv = .text:0x8012007C; // type:function size:0x8 scope:weak
 __rf__Q25boost26shared_ptr<Q26Weapon4Item>CFv = .text:0x80120084; // type:function size:0x8 scope:weak
 __as__Q25boost26shared_ptr<Q26Weapon4Item>FRCQ25boost26shared_ptr<Q26Weapon4Item> = .text:0x8012008C; // type:function size:0x40 scope:weak
 __ct<14GadgetCharInfo>__Q25boost19weak_ptr<8CharInfo>FRCQ25boost28shared_ptr<14GadgetCharInfo> = .text:0x801200CC; // type:function size:0x40 scope:local
@@ -20549,7 +20549,7 @@ fn_800813B8__Q36Player6Shadow12ShadowWeaponFv = .text:0x8023B580; // type:functi
 fn_800ADDD8__Q36Player6Shadow12ShadowWeaponFRCQ25boost33shared_ptr<Q26Weapon10WeaponBase>i = .text:0x8023B5A4; // type:function size:0x88
 UnkSlot2__Q36Player6Shadow12ShadowWeaponFii = .text:0x8023B62C; // type:function size:0xB0
 Update__Q36Player6Shadow12ShadowWeaponFf = .text:0x8023B6DC; // type:function size:0x1FC
-GetType__Q26Weapon10WeaponBaseCFv = .text:0x8023B8D8; // type:function size:0x8 scope:weak
+GetKind__Q26Weapon10WeaponBaseCFv = .text:0x8023B8D8; // type:function size:0x8 scope:weak
 __dt__Q36Player6Shadow12ShadowWeaponFv = .text:0x8023B8E0; // type:function size:0x6C
 __ct__Q36Player6Shadow12ShadowWeaponFP4TaskRCQ25boost33shared_ptr<Q26Player10PlayerBase> = .text:0x8023B94C; // type:function size:0x78
 addressof<Q35boost3_bi176bind_t<v,Q35boost4_mfi61mf1<v,Q36Player6Shadow12ShadowWeapon,RQ26Player11IKEventArgs>,Q35boost3_bi75list2<Q35boost3_bi38value<PQ36Player6Shadow12ShadowWeapon>,Q25boost6arg<1>>>>__5boostFRQ35boost3_bi176bind_t<v,Q35boost4_mfi61mf1<v,Q36Player6Shadow12ShadowWeapon,RQ26Player11IKEventArgs>,Q35boost3_bi75list2<Q35boost3_bi38value<PQ36Player6Shadow12ShadowWeapon>,Q25boost6arg<1>>> = .text:0x8023B9C4; // type:function size:0x4 scope:weak

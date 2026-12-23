@@ -1,4 +1,4 @@
-/* The weapon type descriptions "GunBattery" and "BKBattery" and their callbacks (the description
+/* The weapon kind descriptions "GunBattery" and "BKBattery" and their callbacks (the description
  * layout is in WeaponItem.h). Original file name unknown. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include "Game/MetersToUnits.h"

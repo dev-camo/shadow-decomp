@@ -1,5 +1,5 @@
 /* SetWeapon (class names from RTTI; the gadget's descriptor is "SET_WEAPON"): weapons lying in the
- * stage. SetWeaponTask places a weapon of the type its "weapon" parameter selects; fn_8011E630 and
+ * stage. SetWeaponTask places a weapon of the kind its "weapon" parameter selects; fn_8011E630 and
  * fn_8011E938 put weapons down for other objects, each kept by a WeaponTask for 30 seconds. A
  * weapon is an Arms: the weapon item, the model 0xDF and a character info that hands the weapon
  * to the character that uses it (behaviour inferred). File name inferred from the namespace.
@@ -53,7 +53,7 @@ Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 bit) {
     }
 
     if (m_item.get() != 0) {
-        Vector2 size = fn_8005B898(m_item->GetType());
+        Vector2 size = fn_8005B898(m_item->GetKind());
         Vector3 offset(0.0f, 5.0f, 0.0f);
         boost::weak_ptr<CharaColliBase> probe = m_model->fn_80161614(0);
 
@@ -62,7 +62,7 @@ Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 bit) {
             collision->UnkSlot17(&offset, -2);
         }
 
-        m_charInfo->field_0x34 = m_item->m_type;
+        m_charInfo->field_0x34 = m_item->m_kind;
     }
 }
 
@@ -113,7 +113,7 @@ void Arms::OnCommand(CharCommand &command) {
             if (boost::shared_ptr<CharInfo> user =
                     static_cast<UseCommand &>(command).m_user.lock()) {
                 user->fn_801DC980(
-                    new Player::AddWeaponCommand(m_item->m_type, m_item->field_0xC, 4));
+                    new Player::AddWeaponCommand(m_item->m_kind, m_item->field_0xC, 4));
                 if (m_model.get() != 0) {
                     m_model->fn_80161A24(0);
                 }
@@ -177,7 +177,7 @@ SetWeaponTask::SetWeaponTask(Task *parent, SetAdapter *owner)
     m_charInfo = fn_8015CD90(0x34, 4);
     ReadOwner(owner);
 
-    boost::shared_ptr<Weapon::Item> item = fn_8005B9D4(m_weaponType, -1);
+    boost::shared_ptr<Weapon::Item> item = fn_8005B9D4(m_weaponKind, -1);
 
     if (item.get() != 0) {
         m_arms = boost::shared_ptr<Arms>(new Arms(item, 0));
@@ -204,17 +204,17 @@ void SetWeaponTask::UpdateBody(float dt) {
 }
 
 void SetWeaponTask::ResetFromOwner(SetAdapter *owner) {
-    s32 previousType = m_weaponType;
+    s32 previousKind = m_weaponKind;
 
     ReadOwner(owner);
     UpdateArms();
 
-    if (previousType != m_weaponType && fn_8005BF14(m_weaponType)) {
-        const char *name = fn_8005BEEC(m_weaponType);
+    if (previousKind != m_weaponKind && fn_8005BF14(m_weaponKind)) {
+        const char *name = fn_8005BEEC(m_weaponKind);
 
         if (name != 0 && strcmp(name, "") != 0) {
             m_arms.reset();
-            m_arms = boost::shared_ptr<Arms>(new Arms(fn_8005B9D4(m_weaponType, -1), 0));
+            m_arms = boost::shared_ptr<Arms>(new Arms(fn_8005B9D4(m_weaponKind, -1), 0));
         }
     }
 }
@@ -223,7 +223,7 @@ void SetWeaponTask::ReadOwner(SetAdapter *owner) {
     fn_800C9F14(owner, &m_charInfo->m_position);
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     fn_800C9DBC(owner, &m_weaponParam, sizeof(m_weaponParam));
-    m_weaponType = m_weaponParam;
+    m_weaponKind = m_weaponParam;
     m_charInfo->field_0x34 = m_weaponParam;
 }
 
@@ -245,16 +245,16 @@ void SetWeapon::SetWeaponTask::Create(SetAdapter *owner) {
     new SetWeaponTask(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-/* The label callback of the "weapon" parameter: the name of the weapon type the value selects, or
- * "Not Used" when the type is not available or its name is empty (behaviour inferred). */
+/* The label callback of the "weapon" parameter: the name of the weapon kind the value selects, or
+ * "Not Used" when the kind is not available or its name is empty (behaviour inferred). */
 static const char *fn_8011EB88(UnkParamCursor_800CBC20 *cursor) {
     static const char *s_notUsed = "Not Used";
 
     if (cursor->m_index == 0) {
-        int type = cursor->m_value;
+        int kind = cursor->m_value;
 
-        if (fn_8005BF14(type)) {
-            const char *name = fn_8005BEEC(type);
+        if (fn_8005BF14(kind)) {
+            const char *name = fn_8005BEEC(kind);
 
             if (name != 0 && strcmp(name, "") != 0) {
                 return name;
@@ -273,7 +273,7 @@ static bool fn_8011EB7C(const UnkProbeFilterRecord *record) {
     return record->flags & 1;
 }
 
-extern "C" void fn_8011E938(int type, const Vector3 *position, UnkRotation3 *rotation) {
+extern "C" void fn_8011E938(int kind, const Vector3 *position, UnkRotation3 *rotation) {
     Vector3 ground = *position;
     Vector3 start;
     Vector3 end;
@@ -292,7 +292,7 @@ extern "C" void fn_8011E938(int type, const Vector3 *position, UnkRotation3 *rot
         delete hit;
     }
 
-    boost::shared_ptr<Weapon::Item> item = fn_8005B9D4(type, -1);
+    boost::shared_ptr<Weapon::Item> item = fn_8005B9D4(kind, -1);
 
     if (item.get() != 0) {
         boost::shared_ptr<SetWeapon::Arms> arms =

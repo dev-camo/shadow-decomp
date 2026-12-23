@@ -1,5 +1,5 @@
 /* Weapon::Vulcan (class name from RTTI, with Weapon::WeaponGunBase as its only direct base):
- * a gun weapon of type 5. File name inferred from the class. The names of the static and
+ * a gun weapon of kind 5. File name inferred from the class. The names of the static and
  * non-virtual methods are inferred from the code. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
@@ -18,8 +18,8 @@
 
 namespace Weapon {
 
-/* The weapon type and bullet kind of the Vulcan. */
-static const int kVulcanType = 5;
+/* The weapon kind and bullet kind of the Vulcan. */
+static const int kVulcanKind = 5;
 static const int kVulcanBulletKind = 5;
 
 class Vulcan : public WeaponGunBase {
@@ -82,7 +82,7 @@ static const int s_itemNumbers[2] = {0x2328, 0x801};
 static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 1, s_itemNumbers, 2};
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
-inline Vulcan::Vulcan(const boost::weak_ptr<CharInfo> &owner) : WeaponGunBase(owner, kVulcanType) {
+inline Vulcan::Vulcan(const boost::weak_ptr<CharInfo> &owner) : WeaponGunBase(owner, kVulcanKind) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -133,7 +133,7 @@ void Vulcan::Initialize() {
     fn_8006B50C(0x64, 0);
     fn_8006B50C(0x75, 0);
     fn_80051CC8(kVulcanBulletKind);
-    fn_8005B760(kVulcanType);
+    fn_8005B760(kVulcanKind);
 }
 
 void Vulcan::Finalize() {

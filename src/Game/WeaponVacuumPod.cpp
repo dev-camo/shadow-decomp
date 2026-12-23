@@ -292,7 +292,7 @@ GadgetTypeInfo g_vacuumPodGadgetTypeInfo = {
     0,
 };
 
-/* The weapon type description (layout in WeaponItem.h). */
+/* The weapon kind description (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 g_vacuumPodDescription = {
     Weapon::VacuumPod::s_name,
     Weapon::VacuumPod::Create,

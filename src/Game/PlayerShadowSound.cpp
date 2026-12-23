@@ -667,7 +667,7 @@ void Sound::fn_80305CE4(int index, int idOffset) {
             boost::dynamic_pointer_cast<Weapon::WeaponStickBase>(weapon);
         if (stick) {
             stick->PlaySound(idOffset);
-            switch (stick->GetType()) {
+            switch (stick->GetKind()) {
             case 0x20:
                 fn_8034DF48(11, m_player->field_0x54);
                 break;

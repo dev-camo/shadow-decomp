@@ -1,5 +1,5 @@
 /* Weapon::EggGun (class name from RTTI, with Weapon::WeaponGunBase as its only direct base): a
- * gun weapon of type 7. File name inferred from the class. The names of the static and non-virtual
+ * gun weapon of kind 7. File name inferred from the class. The names of the static and non-virtual
  * methods are inferred from the code. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include <cstdio>
@@ -18,8 +18,8 @@
 
 namespace Weapon {
 
-/* The weapon type and bullet kind of the EggGun. */
-static const int kEggGunType = 7;
+/* The weapon kind and bullet kind of the EggGun. */
+static const int kEggGunKind = 7;
 static const int kEggGunBulletKind = 7;
 
 class EggGun : public WeaponGunBase {
@@ -71,7 +71,7 @@ static const int s_itemNumbers[2] = {0x2328, 0x801};
 static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNumbers, 2};
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
-inline EggGun::EggGun(const boost::weak_ptr<CharInfo> &owner) : WeaponGunBase(owner, kEggGunType) {
+inline EggGun::EggGun(const boost::weak_ptr<CharInfo> &owner) : WeaponGunBase(owner, kEggGunKind) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -130,7 +130,7 @@ void EggGun::Initialize() {
     fn_8006B50C(0x32, 0);
     fn_8006B50C(0x33, 0);
     fn_80051CC8(kEggGunBulletKind);
-    fn_8005B760(kEggGunType);
+    fn_8005B760(kEggGunKind);
 }
 
 void EggGun::Finalize() {
@@ -154,7 +154,7 @@ GadgetTypeInfo lbl_80541E58 = {
     0,
 };
 
-/* The weapon type description (layout in WeaponItem.h). */
+/* The weapon kind description (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 lbl_80541E7C = {
     Weapon::EggGun::s_name,
     Weapon::EggGun::Create,

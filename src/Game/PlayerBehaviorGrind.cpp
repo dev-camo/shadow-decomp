@@ -206,7 +206,7 @@ void Grind::Update(float dt) {
             m_flags.Reset(5);
             if (m_player->field_0xA8.Test(0x1F)) {
                 switch (m_player->field_0x238->UnkSlot6()) {
-                case 5:
+                case Weapon::Type::Stick:
                     m_player->field_0x230->fn_8006CB7C(0x20, 2.0f);
                     m_flags.Reset(6);
                     m_flags.Set(8);

@@ -50,7 +50,7 @@ CHECK_SIZEOF(BAGunShipParams, 0x24);
  * from it in states 3 and 4 (see OnAttack). When the closing motion ends it only sets state 7 and
  * clears bit 3 of m_gunFlags; the next UpdateBody passes the gadget to fn_8015A794 and sets the
  * finished flag (bit 0 of m_flags). After OnAttack has set state 6, the state switch of UpdateBody
- * calls StartCrashEffect, passes item type 0x10 to fn_80221BA8 and kind 3 to fn_80169B80, passes
+ * calls StartCrashEffect, passes weapon kind 0x10 to fn_80221BA8 and kind 3 to fn_80169B80, passes
  * the gadget to fn_8015A794 and sets the finished flag. It also drives an UnkObject_8027C3C4 built
  * from "ComId", "num" and "delay", rebuilt on every update in state 0; the calls on it are skipped
  * while its pointer is null. Behaviour inferred; method names marked "(name inferred)" and the

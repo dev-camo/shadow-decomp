@@ -22,10 +22,10 @@ namespace Weapon {
  * second one's return type differ from those. */
 class WeaponCannonBase : public WeaponBase {
   public:
-    /* Passes owner, type and 2 to WeaponBase's constructor and stores a new model built from owner
-     * and desc at field_0x1C, or null when desc is null (0x8005E1EC; the const on desc and its
-     * pointer spelling are inferred as for WeaponModel's constructor). */
-    WeaponCannonBase(const boost::weak_ptr<CharInfo> &owner, int type,
+    /* Stores a new model built from owner and desc at field_0x1C, or null when desc is null
+     * (0x8005E1EC; the const on desc and its pointer spelling are inferred as for WeaponModel's
+     * constructor). */
+    WeaponCannonBase(const boost::weak_ptr<CharInfo> &owner, int kind,
                      const UnkWeaponModelDesc_8006465C *desc);
     /* Deletes the model at field_0x1C (0x8005E17C). */
     virtual ~WeaponCannonBase();
@@ -36,10 +36,10 @@ class WeaponCannonBase : public WeaponBase {
      * (0x8005E0FC). */
     virtual void Update(float dt);
     /* Passes the parameters that fn_80069540 builds from the weapon and the matrix of the model's
-     * frame 0 to fn_80051C34 with field_0x14 as the kind, calls PlayShotEffects, adds 1 to
-     * field_0x38 and returns 0.5. */
+     * frame 0 to fn_80051C34 with m_kind, calls PlayShotEffects, adds 1 to field_0x38 and returns
+     * 0.5. */
     virtual float fn_8005E07C();
-    /* Returns the result of fn_80051AF0 for field_0x14, parameters built the same way and 2.0. */
+    /* Returns the result of fn_80051AF0 for m_kind, parameters built the same way and 2.0. */
     virtual UnkResult_80051B58 fn_8005E014();
     /* Pure in this class; fn_8005E07C calls it after requesting the shot. The heal cannon's
      * requests a sound at the position of the model's frame 0; the six other implementations

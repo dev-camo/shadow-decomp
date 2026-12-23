@@ -23,7 +23,7 @@ struct StickParams {
     StickParams() : model(0), weapon(0) {}
 
     /* 0x0 */ s32 model;  /* selects the crash information of STICK.BIN */
-    /* 0x4 */ s32 weapon; /* the weapon type passed to fn_8011E938 */
+    /* 0x4 */ s32 weapon; /* the weapon kind passed to fn_8011E938 */
 };
 CHECK_SIZEOF(StickParams, 0x8);
 
@@ -38,7 +38,7 @@ CHECK_SIZEOF(StickParams, 0x8);
  * (after fn_80160400 on the broken entry) once the motion is found and has ended (the two
  * stMtnControlWorkFlag tests, inferred), and stays as it is while fn_801601A0 finds no motion.
  * In both counting states, each update first subtracts dt and then, when m_timer <= 0 (never
- * while it is NaN), calls fn_8011E938 with the type of the "weapon" parameter and the character
+ * while it is NaN), calls fn_8011E938 with the "weapon" parameter and the character
  * info's position raised by 20 units, which is the helper's input position: the helper probes
  * downward from it and can replace it with a hit, and it skips the item setup when its item
  * lookup returns null (behaviour inferred). Method and member names are inferred, as are the

@@ -16,14 +16,14 @@
 
 namespace WeaponSpecialSatelliteLaser {
 
-const int kSatelliteLaser01Type = 0x3B;
-const int kSatelliteLaser02Type = 0x3C;
+const int kSatelliteLaser01Kind = 0x3B;
+const int kSatelliteLaser02Kind = 0x3C;
 
 UnkDebugColor_802E0E84 s_lockonColor(0xAF, 0x00, 0xFF, 0x32);
 
 class SatelliteLaser : public Weapon::WeaponLockonBase {
   public:
-    SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, int lockonType, int weaponType);
+    SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, int lockonType, int kind);
     virtual ~SatelliteLaser();
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     virtual void Update(float dt);
@@ -66,8 +66,8 @@ const char *SatelliteLaser::s_name01 = "SatelliteLaser01";
 const char *SatelliteLaser::s_name02 = "SatelliteLaser02";
 
 inline SatelliteLaser::SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, int lockonType,
-                                      int weaponType)
-    : Weapon::WeaponLockonBase(owner, lockonType, weaponType) {
+                                      int kind)
+    : Weapon::WeaponLockonBase(owner, lockonType, kind) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
     fn_8005F830(s_lockonColor);
 }
@@ -88,14 +88,14 @@ void SatelliteLaser::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *ro
 void SatelliteLaser::Update(float dt) {
     Weapon::WeaponLockonBase::fn_8005FAF0(dt);
     field_0x1C->fn_800632A0(dt);
-    fn_8005F854(field_0x1C->GetFrameMatrix(1), fn_80051AC8(field_0x14));
+    fn_8005F854(field_0x1C->GetFrameMatrix(1), fn_80051AC8(m_kind));
     fn_8005FACC(dt);
 }
 
 float SatelliteLaser::fn_80276BE4(const boost::shared_ptr<Weapon::LockonTarget> &target,
                                   int frameIndex) {
     if (fn_8005F9C8() > 0) {
-        fn_80051C34(field_0x14, fn_800690E4(this, field_0x1C->GetFrameMatrix(frameIndex), target));
+        fn_80051C34(m_kind, fn_800690E4(this, field_0x1C->GetFrameMatrix(frameIndex), target));
         fn_8005F878(1);
     }
     return s_fireInterval;
@@ -110,21 +110,21 @@ void SatelliteLaser::fn_80276BB4() {
 extern "C" void fn_80276B60(void) {
     fn_8006B50C(0x4D, 0);
     fn_8006B50C(0x4E, 0);
-    fn_80051CC8(WeaponSpecialSatelliteLaser::kSatelliteLaser01Type);
-    fn_80051CC8(WeaponSpecialSatelliteLaser::kSatelliteLaser02Type);
-    fn_8005B760(WeaponSpecialSatelliteLaser::kSatelliteLaser01Type);
-    fn_8005B760(WeaponSpecialSatelliteLaser::kSatelliteLaser02Type);
+    fn_80051CC8(WeaponSpecialSatelliteLaser::kSatelliteLaser01Kind);
+    fn_80051CC8(WeaponSpecialSatelliteLaser::kSatelliteLaser02Kind);
+    fn_8005B760(WeaponSpecialSatelliteLaser::kSatelliteLaser01Kind);
+    fn_8005B760(WeaponSpecialSatelliteLaser::kSatelliteLaser02Kind);
 }
 
 extern "C" void fn_80276B34(void) {
-    fn_80051C80(WeaponSpecialSatelliteLaser::kSatelliteLaser01Type);
-    fn_80051C80(WeaponSpecialSatelliteLaser::kSatelliteLaser02Type);
+    fn_80051C80(WeaponSpecialSatelliteLaser::kSatelliteLaser01Kind);
+    fn_80051C80(WeaponSpecialSatelliteLaser::kSatelliteLaser02Kind);
 }
 
 namespace WeaponSpecialSatelliteLaser {
 
 Weapon::WeaponBase *SatelliteLaser::Create01(const boost::weak_ptr<CharInfo> &owner) {
-    return new SatelliteLaser(owner, 1, kSatelliteLaser01Type);
+    return new SatelliteLaser(owner, 1, kSatelliteLaser01Kind);
 }
 
 Weapon::Item *SatelliteLaser::CreateItem01() {
@@ -132,7 +132,7 @@ Weapon::Item *SatelliteLaser::CreateItem01() {
 }
 
 Weapon::WeaponBase *SatelliteLaser::Create02(const boost::weak_ptr<CharInfo> &owner) {
-    return new SatelliteLaser(owner, 2, kSatelliteLaser02Type);
+    return new SatelliteLaser(owner, 2, kSatelliteLaser02Kind);
 }
 
 Weapon::Item *SatelliteLaser::CreateItem02() {
@@ -141,7 +141,7 @@ Weapon::Item *SatelliteLaser::CreateItem02() {
 
 } // namespace WeaponSpecialSatelliteLaser
 
-/* The descriptions of the two weapon types (layout in WeaponItem.h). */
+/* The descriptions of the two weapon kinds (layout in WeaponItem.h). */
 UnkWeaponDescription_8005B9D4 lbl_8054D460 = {
     WeaponSpecialSatelliteLaser::SatelliteLaser::s_name01,
     WeaponSpecialSatelliteLaser::SatelliteLaser::Create01,

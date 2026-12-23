@@ -11,6 +11,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80079808.h"
+#include "Game/WeaponBase.h"
 #include "Game/TCsdSystem.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -51,9 +52,9 @@ class TGiCommandWindowImpl {
   public:
     /* The patterns of the nodes "icon_gun" (the first six) and "icon_car" (the others). The names
      * are inferred from the pictures that the pattern lists of the two CSD projects select, and
-     * from what the player holds or can do when each is shown: the weapon's class kind
-     * (Weapon::WeaponBase::GetField0x18), the vehicle's type (Vehicle::TVehicleBase::fn_801B6938)
-     * or the command that Player::Control::UserInput offers. */
+     * from what the player holds or can do when each is shown: the weapon's type
+     * (Weapon::WeaponBase::GetType), the vehicle's type (Vehicle::TVehicleBase::fn_801B6938) or the
+     * command that Player::Control::UserInput offers. */
     enum Icon {
         ICON_STICK,  /* a knife */
         ICON_GUN,    /* a pistol */
@@ -256,22 +257,22 @@ TGiCommandWindowImpl::Patterns TGiCommandWindowImpl::GetWeaponPatterns(UnkEntry_
     switch (fn_8016EED0(entry)) {
     case UnkEntry_80178B5C::COMMAND_X_WEAPON:
         switch (entry->field_0x10) {
-        case 1:
+        case Weapon::Type::Gun:
             patterns.icon = ICON_GUN;
             break;
-        case 2:
+        case Weapon::Type::Cannon:
             patterns.icon = ICON_CANNON;
             break;
-        case 3:
+        case Weapon::Type::Lockon:
             patterns.icon = ICON_LOCKON;
             break;
-        case 4:
+        case Weapon::Type::Vacuum:
             patterns.icon = ICON_VACUUM;
             break;
-        case 5:
+        case Weapon::Type::Stick:
             patterns.icon = ICON_STICK;
             break;
-        case 6:
+        case Weapon::Type::Laser:
             patterns.icon = ICON_LASER;
             break;
         }

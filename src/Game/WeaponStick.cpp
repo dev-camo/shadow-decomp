@@ -29,16 +29,16 @@ namespace Weapon {
  * Member names and non-virtual method names are inferred from the code. */
 class Stick : public WeaponStickBase {
   public:
-    Stick(const boost::weak_ptr<CharInfo> &owner, int type, const UnkWeaponModelDesc_8006465C *desc)
-        : WeaponStickBase(owner, type, 2.0f) {
+    Stick(const boost::weak_ptr<CharInfo> &owner, int kind, const UnkWeaponModelDesc_8006465C *desc)
+        : WeaponStickBase(owner, kind, 2.0f) {
         field_0x1C = new WeaponModel(owner, desc);
         field_0x3C = false;
         m_trail = 0;
     }
 
-    Stick(const boost::weak_ptr<CharInfo> &owner, int type, int resourceKey,
+    Stick(const boost::weak_ptr<CharInfo> &owner, int kind, int resourceKey,
           const UnkWeaponModelDesc_8006465C *desc)
-        : WeaponStickBase(owner, type, 2.0f) {
+        : WeaponStickBase(owner, kind, 2.0f) {
         field_0x1C = new WeaponModel(owner, resourceKey, desc);
         field_0x3C = false;
         m_trail = 0;
@@ -200,7 +200,7 @@ void Stick::UpdateLine() {
     };                                                                                             \
     DEFINE_STICK_ITEM_MODEL(2)
 
-#define DEFINE_STICK_DEFAULT_1PART(Variant, WeaponType, Res0, GadgetId, Desc18, Desc1C)            \
+#define DEFINE_STICK_DEFAULT_1PART(Variant, WeaponKind, Res0, GadgetId, Desc18, Desc1C)            \
     namespace {                                                                                    \
     namespace Variant {                                                                            \
     const char *s_name = #Variant;                                                                 \
@@ -208,11 +208,11 @@ void Stick::UpdateLine() {
     void Initialize() {                                                                            \
         printf("%s::Initialize\n", s_name);                                                        \
         fn_8006B50C(Res0, 0);                                                                      \
-        fn_8005B760(WeaponType);                                                                   \
+        fn_8005B760(WeaponKind);                                                                   \
     }                                                                                              \
     DEFINE_STICK_COMMON_FINALIZE()                                                                 \
     Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner) {                           \
-        return new Weapon::Stick(owner, WeaponType, &s_weaponModel);                               \
+        return new Weapon::Stick(owner, WeaponKind, &s_weaponModel);                               \
     }                                                                                              \
     Weapon::Item *CreateItem() {                                                                   \
         return new Weapon::Item(&s_itemModel);                                                     \
@@ -221,7 +221,7 @@ void Stick::UpdateLine() {
     }                                                                                              \
     DEFINE_STICK_COMMON_TAIL(Variant, GadgetId, Desc18, Desc1C)
 
-#define DEFINE_STICK_STAGE_1PART(Variant, WeaponType, Res0, GadgetId)                              \
+#define DEFINE_STICK_STAGE_1PART(Variant, WeaponKind, Res0, GadgetId)                              \
     namespace {                                                                                    \
     namespace Variant {                                                                            \
     const char *s_name = #Variant;                                                                 \
@@ -229,11 +229,11 @@ void Stick::UpdateLine() {
     void Initialize() {                                                                            \
         printf("%s::Initialize\n", s_name);                                                        \
         fn_8006B50C(Res0, 0);                                                                      \
-        fn_8005B760(WeaponType);                                                                   \
+        fn_8005B760(WeaponKind);                                                                   \
     }                                                                                              \
     DEFINE_STICK_COMMON_FINALIZE()                                                                 \
     Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner) {                           \
-        return new Weapon::Stick(owner, WeaponType, RESOURCE_STAGE_GADGET, &s_weaponModel);        \
+        return new Weapon::Stick(owner, WeaponKind, RESOURCE_STAGE_GADGET, &s_weaponModel);        \
     }                                                                                              \
     Weapon::Item *CreateItem() {                                                                   \
         return new Weapon::Item(RESOURCE_STAGE_GADGET, &s_itemModel);                              \
@@ -242,7 +242,7 @@ void Stick::UpdateLine() {
     }                                                                                              \
     DEFINE_STICK_COMMON_TAIL(Variant, GadgetId, 4, 3)
 
-#define DEFINE_STICK_STAGE_2PART(Variant, WeaponType, Res0, Res1, GadgetId)                        \
+#define DEFINE_STICK_STAGE_2PART(Variant, WeaponKind, Res0, Res1, GadgetId)                        \
     namespace {                                                                                    \
     namespace Variant {                                                                            \
     const char *s_name = #Variant;                                                                 \
@@ -251,11 +251,11 @@ void Stick::UpdateLine() {
         printf("%s::Initialize\n", s_name);                                                        \
         fn_8006B50C(Res0, 0);                                                                      \
         fn_8006B50C(Res1, 0);                                                                      \
-        fn_8005B760(WeaponType);                                                                   \
+        fn_8005B760(WeaponKind);                                                                   \
     }                                                                                              \
     DEFINE_STICK_COMMON_FINALIZE()                                                                 \
     Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner) {                           \
-        return new Weapon::Stick(owner, WeaponType, RESOURCE_STAGE_GADGET, &s_weaponModel);        \
+        return new Weapon::Stick(owner, WeaponKind, RESOURCE_STAGE_GADGET, &s_weaponModel);        \
     }                                                                                              \
     Weapon::Item *CreateItem() {                                                                   \
         return new Weapon::Item(RESOURCE_STAGE_GADGET, &s_itemModel);                              \

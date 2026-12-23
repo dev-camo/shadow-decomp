@@ -81,7 +81,7 @@ class WeaponTask : public Task {
 CHECK_SIZEOF(SetWeapon::WeaponTask, 0x38);
 
 /* SetWeapon::SetWeaponTask (class name from RTTI; the gadget's descriptor is "SET_WEAPON"): the
- * gadget that places a weapon of the type its "weapon" parameter selects. Member names and the
+ * gadget that places a weapon of the kind its "weapon" parameter selects. Member names and the
  * names of the non-virtual methods are inferred from the code. */
 class SetWeaponTask : public Gadget {
   public:
@@ -93,7 +93,7 @@ class SetWeaponTask : public Gadget {
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Reads the position, rotation and weapon type from the owner (name inferred). */
+    /* Reads the position, rotation and weapon kind from the owner (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Moves the weapon to the character info's position and rotation (name inferred). */
     void UpdateArms();
@@ -105,7 +105,7 @@ class SetWeaponTask : public Gadget {
      * and UpdateArms passes on. */
     /* 0x38 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x40 */ s32 m_weaponParam; /* the "weapon" parameter */
-    /* 0x44 */ s32 m_weaponType;  /* m_weaponParam as last read */
+    /* 0x44 */ s32 m_weaponKind;  /* m_weaponParam as last read */
 };
 CHECK_SIZEOF(SetWeapon::SetWeaponTask, 0x48);
 
@@ -117,12 +117,12 @@ extern "C" {
  * an item it holds. */
 void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item, const Vector3 *position,
                  const Vector3 *direction);
-/* Creates a weapon item of the type on the ground below position (the nearest hit of a probe 1000
+/* Creates a weapon item of the kind on the ground below position (the nearest hit of a probe 1000
  * units down, or position itself), with the given rotation, and keeps it there with a WeaponTask
  * (behaviour inferred; the original name is unknown). A breaking active stone statue passes 0x1F,
  * its position and its rotation; Stick::Stick::UpdateBody calls it twice as well (USA
  * (GUPE8P) 0x80122900 and 0x8012296C). rotation is passed on to Arms::SetTransform. */
-void fn_8011E938(int type, const Vector3 *position, UnkRotation3 *rotation);
+void fn_8011E938(int kind, const Vector3 *position, UnkRotation3 *rotation);
 }
 
 #endif

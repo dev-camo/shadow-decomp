@@ -247,8 +247,8 @@ void WeaponStickBaseImpl::fn_80067B0C(AttackCallbackParam &param) {
     }
 }
 
-WeaponStickBase::WeaponStickBase(const boost::weak_ptr<CharInfo> &owner, int arg1, float arg2)
-    : WeaponBase(owner, arg1, 5), m_impl(new WeaponStickBaseImpl(owner, arg2)) {
+WeaponStickBase::WeaponStickBase(const boost::weak_ptr<CharInfo> &owner, int kind, float arg2)
+    : WeaponBase(owner, kind, Type::Stick), m_impl(new WeaponStickBaseImpl(owner, arg2)) {
     m_impl->SetStick(this);
 }
 

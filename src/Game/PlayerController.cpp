@@ -10,6 +10,7 @@
 #include "Game/PlayerControlCommands.h"
 #include "Game/PlayerWeaponBase.h"
 #include "Game/UnkHandle_800ABCE8.h"
+#include "Game/WeaponBase.h"
 #include "layout_check.h"
 
 namespace Player {
@@ -162,11 +163,11 @@ bool ControllerImpl::fn_8009F234() {
 
     if (weapon != 0) {
         switch (weapon->UnkSlot6()) {
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 6:
+        case Weapon::Type::Gun:
+        case Weapon::Type::Cannon:
+        case Weapon::Type::Lockon:
+        case Weapon::Type::Vacuum:
+        case Weapon::Type::Laser:
             return true;
         }
     }

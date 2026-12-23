@@ -1,5 +1,5 @@
 /* Weapon::RingShot (class name from RTTI, with Weapon::WeaponGunBase as its only direct base): a
- * gun weapon of type 0xA. File name inferred from the class. The names of the static and
+ * gun weapon of kind 0xA. File name inferred from the class. The names of the static and
  * non-virtual methods are inferred from the code. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include <cstdio>
@@ -19,8 +19,8 @@
 
 namespace Weapon {
 
-/* The weapon type and bullet kind of the RingShot. */
-static const int kRingShotType = 0xA;
+/* The weapon kind and bullet kind of the RingShot. */
+static const int kRingShotKind = 0xA;
 static const int kRingShotBulletKind = 0xA;
 
 class RingShot : public WeaponGunBase {
@@ -84,7 +84,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 3, s_itemNu
 
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline RingShot::RingShot(const boost::weak_ptr<CharInfo> &owner)
-    : WeaponGunBase(owner, kRingShotType) {
+    : WeaponGunBase(owner, kRingShotKind) {
     field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
@@ -135,7 +135,7 @@ void RingShot::Initialize() {
     fn_8006B50C(0x5B, 0);
     fn_8006B50C(0x6A, 0);
     fn_80051CC8(kRingShotBulletKind);
-    fn_8005B760(kRingShotType);
+    fn_8005B760(kRingShotKind);
 }
 
 /* Matching workaround: stands in for a function that the linker removed. That it was in this file

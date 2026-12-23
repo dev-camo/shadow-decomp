@@ -27,7 +27,7 @@ struct ContainerWeaponParams {
     /* The model's index, used where ContainerNormal uses its "model" parameter; the table entry's
      * field_0x10, an integer limit by inference (see Game/GadgetTypeInfo.h), is 2. */
     /* 0x0 */ s32 kind;
-    /* A weapon type, which the table's label callback names with fn_8005BEEC when fn_8005BF14
+    /* A weapon kind, which the table's label callback names with fn_8005BEEC when fn_8005BF14
      * accepts it; the table entry's field_0x10 is 0x47. */
     /* 0x4 */ s32 weapon;
 };

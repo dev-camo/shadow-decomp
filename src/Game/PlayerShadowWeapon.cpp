@@ -1,10 +1,10 @@
 /* Player::Shadow::ShadowWeapon (file name inferred from the RTTI strings of its neighbours,
  * @unnamed@PlayerShadowWeaponGun_cpp@ and the like).
  *
- * The held weapon's type and kind are read through the accessors GetType and GetField0x18 where the
- * original calls operator-> or GetType's copy out of line, and in fn_800ADDD8, whose registers need
- * the enum that GetType returns. Elsewhere the original reads them without a call; there this file
- * uses GetType or the plain member. */
+ * The held weapon's kind and type are read through the accessors GetKind and GetType where the
+ * original calls operator-> or GetKind's copy out of line, and in fn_800ADDD8, whose registers need
+ * the enum that GetKind returns. Elsewhere the original reads them without a call; there this file
+ * uses GetKind or the plain member. */
 #include "Game/PlayerShadowWeapon.h"
 #include "Game/PlayerShadow.h"
 #include "Game/Player.h"
@@ -61,7 +61,7 @@ void ShadowWeapon::Update(float) {
     if (m_weapon && UnkSlot17()) {
         Vector3 kick(RotateY(s_maxRecoil, m_owner->field_0x24C->fn_80206AD4()));
         m_recoil += kick * m_weapon->fn_8005CED4();
-        m_recoil += kick * fn_8005B904(m_weapon->GetType());
+        m_recoil += kick * fn_8005B904(m_weapon->GetKind());
 
         int vibration = fn_8005B834(UnkSlot5());
         if (vibration != -1 && m_owner->field_0x54 != -1) {
@@ -77,31 +77,31 @@ void ShadowWeapon::Update(float) {
     m_recoil *= 0.859375f;
 }
 
-void ShadowWeapon::UnkSlot2(int type, int ammo) {
-    const unsigned short sound = fn_8005B954(type);
+void ShadowWeapon::UnkSlot2(int kind, int ammo) {
+    const unsigned short sound = fn_8005B954(kind);
     if (sound != 0xFFFF) {
         AudioManager::Instance()->Play(sound, 0, 0);
     }
 
     if (m_weapon) {
-        if (type == m_weapon->GetType()) {
+        if (kind == m_weapon->GetKind()) {
             if (ammo < 0) {
-                ammo = fn_8005B9AC(type);
+                ammo = fn_8005B9AC(kind);
             }
             AddAmmo(ammo);
             return;
         }
         ReleaseWeapon();
     }
-    fn_8023A248(type, ammo);
+    fn_8023A248(kind, ammo);
 }
 
 void ShadowWeapon::fn_800ADDD8(const boost::shared_ptr<Weapon::WeaponBase> &weapon, int ammo) {
-    int type = weapon->GetType();
+    int kind = weapon->GetKind();
     if (m_weapon) {
-        if (type == m_weapon->GetType()) {
+        if (kind == m_weapon->GetKind()) {
             if (ammo < 0) {
-                ammo = fn_8005B9AC(type);
+                ammo = fn_8005B9AC(kind);
             }
             AddAmmo(ammo);
             return;
@@ -115,16 +115,16 @@ boost::shared_ptr<Weapon::WeaponBase> ShadowWeapon::fn_800813B8() {
     return m_weapon;
 }
 
-Weapon::WeaponType ShadowWeapon::UnkSlot5() {
+Weapon::WeaponKind ShadowWeapon::UnkSlot5() {
     if (m_weapon) {
-        return m_weapon->GetType();
+        return m_weapon->GetKind();
     }
-    return Weapon::WEAPON_TYPE_NONE;
+    return Weapon::WEAPON_KIND_NONE;
 }
 
 int ShadowWeapon::UnkSlot6() {
     if (m_weapon) {
-        return m_weapon->GetField0x18();
+        return m_weapon->GetType();
     }
     return 0;
 }
@@ -213,7 +213,7 @@ void ShadowWeapon::DropWeapon() {
         Vector3 origin(m_owner->m_position);
         Vector3 toWeapon(position - origin);
         origin += Dot(toWeapon, forward) * forward;
-        fn_80221B08(origin, position, rotation, velocity, m_weapon->GetType(), GetAmmo());
+        fn_80221B08(origin, position, rotation, velocity, m_weapon->GetKind(), GetAmmo());
 
         if (GetAmmo() == 0 && fn_8040EE90() <= 0.2f) {
             AudioManager::Instance()->Play(0x3025, 0, 0);
@@ -283,7 +283,7 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
     m_weapon = weapon;
     if (m_weapon) {
         if (ammo < 0) {
-            ammo = fn_8005B9AC(m_weapon->field_0x14);
+            ammo = fn_8005B9AC(m_weapon->m_kind);
         }
         SetAmmo(ammo);
     } else {
@@ -293,21 +293,21 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
     m_flags.Reset(2);
 
     if (m_weapon) {
-        switch (m_weapon->GetField0x18()) {
-        case 1:
-        case 6:
+        switch (m_weapon->GetType()) {
+        case Weapon::Type::Gun:
+        case Weapon::Type::Laser:
             m_control = fn_8023BEDC(this, m_weapon);
             break;
-        case 2:
+        case Weapon::Type::Cannon:
             m_control = fn_8023B734(this, m_weapon);
             break;
-        case 3:
+        case Weapon::Type::Lockon:
             m_control = fn_8023D150(this, m_weapon);
             break;
-        case 5:
+        case Weapon::Type::Stick:
             m_control = fn_8023D560(this, m_weapon);
             break;
-        case 4:
+        case Weapon::Type::Vacuum:
             m_control = fn_8023D7D0(this, m_weapon);
             break;
         }
@@ -319,18 +319,18 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
         if (model && m_owner->field_0x230) {
             model->fn_8006310C(m_owner->field_0x230->fn_800AA584());
         }
-        m_owner->field_0x230->fn_8006C090(fn_8005B984(m_weapon->field_0x14));
+        m_owner->field_0x230->fn_8006C090(fn_8005B984(m_weapon->m_kind));
         m_owner->field_0x230->fn_8006C09C(1, boost::bind(&ShadowWeapon::fn_8023A000, this, _1));
         m_gripOffset = m_weapon->fn_8005CEF8();
-        m_gripAngle = 90.0f * fn_8005B92C(m_weapon->field_0x14);
+        m_gripAngle = 90.0f * fn_8005B92C(m_weapon->m_kind);
 
         m_owner->field_0xA8.Set(0x1F);
         if (!m_owner->field_0xA8.Test(0x24)) {
             UnkEntry_80178B5C *entry =
                 fn_80178B5C(UnkManager_80079808::Instance(), m_owner->field_0x54);
             if (entry) {
-                fn_8016EEE8(entry, m_weapon->field_0x18);
-                fn_8016EEE0(entry, m_weapon->field_0x14);
+                fn_8016EEE8(entry, m_weapon->m_type);
+                fn_8016EEE0(entry, m_weapon->m_kind);
             }
         }
         if (m_owner->fn_80073A20()) {
@@ -339,8 +339,8 @@ void ShadowWeapon::SetWeapon(const boost::shared_ptr<Weapon::WeaponBase> &weapon
     }
 }
 
-void ShadowWeapon::fn_8023A248(int type, int ammo) {
-    SetWeapon(fn_8005BBF4(m_owner->field_0x254->fn_800AADA4(1), type), ammo);
+void ShadowWeapon::fn_8023A248(int kind, int ammo) {
+    SetWeapon(fn_8005BBF4(m_owner->field_0x254->fn_800AADA4(1), kind), ammo);
 }
 
 void ShadowWeapon::ReleaseWeapon() {

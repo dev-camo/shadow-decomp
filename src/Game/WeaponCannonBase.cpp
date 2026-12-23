@@ -8,9 +8,9 @@
 
 namespace Weapon {
 
-WeaponCannonBase::WeaponCannonBase(const boost::weak_ptr<CharInfo> &owner, int type,
+WeaponCannonBase::WeaponCannonBase(const boost::weak_ptr<CharInfo> &owner, int kind,
                                    const UnkWeaponModelDesc_8006465C *desc)
-    : WeaponBase(owner, type, 2) {
+    : WeaponBase(owner, kind, Type::Cannon) {
     if (desc != 0) {
         field_0x1C = new WeaponModel(owner, desc);
     } else {
@@ -41,7 +41,7 @@ void WeaponCannonBase::Update(float dt) {
 /* Requires a live field_0x1C model with usable frame-0 storage (WeaponModel::GetFrameMatrix is
  * called unchecked). */
 float WeaponCannonBase::fn_8005E07C() {
-    fn_80051C34(field_0x14, fn_80069540(this, field_0x1C->GetFrameMatrix(0)));
+    fn_80051C34(m_kind, fn_80069540(this, field_0x1C->GetFrameMatrix(0)));
     PlayShotEffects();
     field_0x38 += 1;
     return 0.5f;
@@ -50,7 +50,7 @@ float WeaponCannonBase::fn_8005E07C() {
 /* Requires a live field_0x1C model with usable frame-0 storage (WeaponModel::GetFrameMatrix is
  * called unchecked). */
 UnkResult_80051B58 WeaponCannonBase::fn_8005E014() {
-    return fn_80051AF0(field_0x14, fn_80069540(this, field_0x1C->GetFrameMatrix(0)), 2.0f);
+    return fn_80051AF0(m_kind, fn_80069540(this, field_0x1C->GetFrameMatrix(0)), 2.0f);
 }
 
 } // namespace Weapon

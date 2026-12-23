@@ -14,8 +14,8 @@ namespace Weapon {
  * inferred. */
 class WeaponGunBase : public WeaponBase {
   public:
-    /* Passes owner, arg1 and 1 to WeaponBase's constructor and clears field_0x38. */
-    WeaponGunBase(const boost::weak_ptr<CharInfo> &owner, int arg1);
+    /* Clears field_0x38. */
+    WeaponGunBase(const boost::weak_ptr<CharInfo> &owner, int kind);
     virtual ~WeaponGunBase();
     /* Clears field_0x38. */
     virtual void Update(float dt);
