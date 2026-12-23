@@ -11,12 +11,8 @@
  *   lower than the original's, with the same registers and strings; they are the only differing
  *   words of the functions the original object has, and this .rodata is 0x102 bytes against 0x120
  *   (two are padding). Its last string, "Memory allocation failure" (0x805059E4), belongs to the
- *   void-pointer list's insert (see <list>), whose copy the executable takes from another object;
- * - in the original .text the two push_front copies (0x802E0A34 and 0x802E0A54) come first, before
- *   fn_802E0AA0, where this build places them after it. The compiler emits a template copy right
- *   after the last-defined function that uses it, so the original file probably defined a later
- *   function that queued a shape and that the linker removed (inferred). It is not reproduced:
- *   nothing shows its body. The executable links the original object.
+ *   void-pointer list's insert (see <list>), whose copy the executable takes from another object.
+ *   The executable links the original object.
  * In the rest of the compiled object:
  * - .text also has weak copies of the void-pointer list members that push_front, pop_front, front
  *   and the list destructor call (begin, end, push_back, front, erase and others); the original
@@ -26,7 +22,7 @@
  * - .sdata2 is 0x1C writable bytes against 0x10 read-only ones: the two doubles of <cmath>'s
  *   sqrtf come first, so "Task" and 0.0f are at 0x10 and 0x18 instead of 0 and 8;
  * - .sbss2 has 4 bytes that the original does not have.
- * Revisit when a kept reader of the zero bytes or the removed function is found. */
+ * Revisit when a kept reader of the zero bytes is found. */
 #include "Game/DebugDisp.h"
 #include "Game/DebugDispBase.h"
 #include "Game/DebugDispBox.h"
@@ -53,12 +49,12 @@ static const char *s_taskName = "DebugDispDeleteList";
 UnkDebugColor_802E0E84 lbl_805F06D8(0xC0, 0xFF, 0xFF, 0xFF);
 
 /* The shape lists (names inferred). The creators queue a shape in the opaque queue when its
- * colour's byte 0 is 0xFF and in the translucent queue otherwise; the layer at render level 2
- * draws the opaque shapes, the one at level 6 the translucent ones and the one at level 14 its
- * own. Each layer draws its drawn list, draws each queued shape and moves it to the drawn list,
- * then draws and deletes each shape of its once list; Update deletes the drawn lists. No kept
- * code adds to the level 14 queue or to the three once lists. The lists outlive DebugDisp: its
- * destructor neither empties them nor deletes their shapes. */
+ * colour's byte 0 is 0xFF and in the translucent queue otherwise; the layer at render level 2 draws
+ * the opaque shapes, the one at level 6 the translucent ones and the one at level 14 its own. Each
+ * layer draws its drawn list, draws each queued shape and moves it to the drawn list, then draws
+ * and deletes each shape of its once list; Update deletes the drawn lists. No kept code adds to the
+ * level 14 queue or to the three once lists (see UnkDeadStripped_802E0A34). The lists outlive
+ * DebugDisp: its destructor neither empties them nor deletes their shapes. */
 static DebugDispList s_opaqueQueue;
 static DebugDispList s_translucentQueue;
 static DebugDispList s_level14Queue;
@@ -206,18 +202,12 @@ void DebugDisp::Update(float) {
 /* The allocation is not checked: a failed allocation passes null to the loader functions. */
 void DebugDisp::LoadModels() {
     UnkFile_8004CFB0 *file = new UnkFile_8004CFB0("DebugModels.one", NULL);
-    int index;
 
-    index = fn_8004C910(file, "sphere_model.dff");
-    lbl_805F06DC = index != -1 ? fn_8004BB24(file, index, 0, 0) : 0;
-    index = fn_8004C910(file, "cube_model.dff");
-    lbl_805F06E0 = index != -1 ? fn_8004BB24(file, index, 0, 0) : 0;
-    index = fn_8004C910(file, "cylinder_model.dff");
-    lbl_805F06E4 = index != -1 ? fn_8004BB24(file, index, 0, 0) : 0;
-    index = fn_8004C910(file, "capsule_model.dff");
-    lbl_805F06E8 = index != -1 ? fn_8004BB24(file, index, 0, 0) : 0;
-    index = fn_8004C910(file, "cone_model.dff");
-    s_coneModel = index != -1 ? fn_8004BB24(file, index, 0, 0) : 0;
+    lbl_805F06DC = file->LoadClump("sphere_model.dff");
+    lbl_805F06E0 = file->LoadClump("cube_model.dff");
+    lbl_805F06E4 = file->LoadClump("cylinder_model.dff");
+    lbl_805F06E8 = file->LoadClump("capsule_model.dff");
+    s_coneModel = file->LoadClump("cone_model.dff");
     delete file;
 }
 
@@ -300,5 +290,20 @@ void fn_802E0AA0(const Line &segment, const UnkDebugColor_802E0E84 &color, float
         s_opaqueQueue.push_front(new DebugDispLine(segment, color, width));
     } else {
         s_translucentQueue.push_front(new DebugDispLine(segment, color, width));
+    }
+}
+
+/* Matching workaround: a function that the linker removed from the shipped binary, because nothing
+ * calls it (name unknown). The E3 2005 prototype (G9SJ8P) keeps it at 0x800213B0, in front of its
+ * copy of fn_802E0AA0 (0x80021488); it differs from that one in the lists only. The compiler
+ * writes its copy of an inline function behind the first function that uses it. The copies of
+ * push_front (USA (GUPE8P) 0x802E0A34 and 0x802E0A54) stand in front of fn_802E0AA0, so the
+ * function was probably still in the file. Revisit if its name is found. */
+void UnkDeadStripped_802E0A34(const Line &segment, const UnkDebugColor_802E0E84 &color,
+                              float width) {
+    if (color.field_0x0 == 0xFF) {
+        s_opaqueOnce.push_front(new DebugDispLine(segment, color, width));
+    } else {
+        s_translucentOnce.push_front(new DebugDispLine(segment, color, width));
     }
 }
