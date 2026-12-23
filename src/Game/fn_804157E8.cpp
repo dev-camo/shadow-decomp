@@ -3134,8 +3134,19 @@ void fn_804192EC(_stMtnPlayWork *control) {
 }
 
 void fn_80418A4C(_stMtnPlayWork *control) {
-    for (int i = 0; i < control->playerList.count; i++) {
-        int index = control->playerList.listedIndices[i];
+    MotionRange copy;
+    Vector3 end;
+    Vector3 start;
+    Vector3 offset;
+    int i;
+    int j;
+    int resetCurves;
+    int index;
+    int listedIndex;
+    int position;
+
+    for (i = 0; i < control->playerList.count; i++) {
+        index = control->playerList.listedIndices[i];
         if (index == -1) {
             break;
         }
@@ -3143,16 +3154,25 @@ void fn_80418A4C(_stMtnPlayWork *control) {
         if (!(player->flags & MOTION_PLAYER_ACTIVE)) {
             continue;
         }
+        resetCurves = 0;
+        MotionRange *range = &player->range;
         if (player->blend->flags & MOTION_BLEND_FLAG_1) {
             switch (player->blend->kindSecond) {
+            default:
+                if (player->blend->ratioSecond < 0.0f) {
+                    player->blend->ratioSecond = 0.0f;
+                }
+                if (player->blend->ratioSecond > 1.0f) {
+                    player->blend->ratioSecond = 1.0f;
+                }
+                break;
             case 0:
                 player->blend->unknown20 += player->blend->speed * lbl_805EDD60;
                 player->blend->ratioSecond = player->blend->unknown20 / player->blend->frames;
                 if (player->blend->ratioSecond > 0.9999f) {
                     player->flags |= MOTION_PLAYER_FLAG_800000;
-                    int position = -1;
-                    for (int j = 0; j < control->playerList.count; j++) {
-                        int listedIndex = control->playerList.listedIndices[j];
+                    for (j = 0, position = -1; j < control->playerList.count; j++) {
+                        listedIndex = control->playerList.listedIndices[j];
                         if (listedIndex == -1) {
                             break;
                         }
@@ -3176,7 +3196,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                                     if (control->playerList.playerIndexOfId[k] == -1) {
                                         break;
                                     }
-                                    if (listedIndex == control->playerList.playerIndexOfId[k]) {
+                                    if (control->playerList.playerIndexOfId[k] == listedIndex) {
                                         control->playerList.playerIndexOfId[k] = -1;
                                         for (; k < control->playerList.count - 1; k++) {
                                             control->playerList.playerIndexOfId[k] =
@@ -3209,157 +3229,133 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                     player->blend->ratioSecond = 1.0f;
                 }
                 int otherIndex = control->playerList.unknown0C[index];
-                if (otherIndex != -1) {
-                    MotionPlayer *other = &control->players[otherIndex];
-                    if (other->flags & MOTION_PLAYER_ACTIVE) {
-                        if (other->flags & 0x1) {
-                            player->flags |= 0x1;
-                        } else {
-                            player->flags &= ~0x1;
-                        }
-                        if (other->flags & MOTION_PLAYER_NUDGE_AT_LIMIT) {
-                            player->flags |= MOTION_PLAYER_NUDGE_AT_LIMIT;
-                        } else {
-                            player->flags &= ~MOTION_PLAYER_NUDGE_AT_LIMIT;
-                        }
-                        if (other->stateFlags & MOTION_PLAYER_STATE_400) {
-                            player->stateFlags |= MOTION_PLAYER_STATE_400;
-                        } else {
-                            player->stateFlags &= ~MOTION_PLAYER_STATE_400;
-                        }
-                        float frame = (player->range.endFrame - player->range.startFrame) *
-                                          ((other->range.currentFrame - other->range.startFrame) /
-                                           (other->range.endFrame - other->range.startFrame)) +
-                                      player->range.startFrame;
-                        if (other->range.speed >= 0.0f) {
-                            if (frame < player->range.currentFrame) {
-                                player->range.speed =
-                                    player->range.endFrame - player->range.currentFrame;
-                                player->range.speed += frame - player->range.startFrame;
-                            } else {
-                                player->range.speed = frame - player->range.currentFrame;
-                            }
-                        } else if (other->range.speed < 0.0f) {
-                            if (frame > player->range.currentFrame) {
-                                player->range.speed =
-                                    player->range.startFrame - player->range.currentFrame;
-                                player->range.speed += frame - player->range.endFrame;
-                            } else {
-                                player->range.speed = frame - player->range.currentFrame;
-                            }
-                        }
-                        if (lbl_805EDD60 > MOTION_LIMIT_EPSILON) {
-                            player->range.speed /= lbl_805EDD60;
-                        }
-                        player->flags &= ~MOTION_PLAYER_ZERO_SPEED;
+                if (otherIndex == -1) {
+                    break;
+                }
+                MotionPlayer *other = &control->players[otherIndex];
+                if (!(other->flags & MOTION_PLAYER_ACTIVE)) {
+                    break;
+                }
+                MotionRange *otherRange = &other->range;
+                if (other->flags & 0x1) {
+                    player->flags |= 0x1;
+                } else {
+                    player->flags &= ~0x1;
+                }
+                if (other->flags & MOTION_PLAYER_NUDGE_AT_LIMIT) {
+                    player->flags |= MOTION_PLAYER_NUDGE_AT_LIMIT;
+                } else {
+                    player->flags &= ~MOTION_PLAYER_NUDGE_AT_LIMIT;
+                }
+                if (other->stateFlags & MOTION_PLAYER_STATE_400) {
+                    player->stateFlags |= MOTION_PLAYER_STATE_400;
+                } else {
+                    player->stateFlags &= ~MOTION_PLAYER_STATE_400;
+                }
+                float frame =
+                    range->startFrame + (range->endFrame - range->startFrame) *
+                                            ((otherRange->currentFrame - otherRange->startFrame) /
+                                             (otherRange->endFrame - otherRange->startFrame));
+                if (otherRange->speed >= 0.0f) {
+                    if (frame < range->currentFrame) {
+                        range->speed = range->endFrame - range->currentFrame;
+                        range->speed += frame - range->startFrame;
+                    } else {
+                        range->speed = frame - range->currentFrame;
+                    }
+                } else if (otherRange->speed < 0.0f) {
+                    if (frame > range->currentFrame) {
+                        range->speed = range->startFrame - range->currentFrame;
+                        range->speed += frame - range->endFrame;
+                    } else {
+                        range->speed = frame - range->currentFrame;
                     }
                 }
+                if (lbl_805EDD60 > MOTION_LIMIT_EPSILON) {
+                    range->speed /= lbl_805EDD60;
+                }
+                player->flags &= ~MOTION_PLAYER_ZERO_SPEED;
                 break;
             }
-            default:
-                if (player->blend->ratioSecond < 0.0f) {
-                    player->blend->ratioSecond = 0.0f;
-                }
-                if (player->blend->ratioSecond > 1.0f) {
-                    player->blend->ratioSecond = 1.0f;
-                }
-                break;
             }
         }
-
-        int resetCurves = 0;
         if (player->flags & MOTION_PLAYER_FLAG_40000) {
             resetCurves = 1;
         }
         if (!(player->flags & MOTION_PLAYER_ZERO_SPEED)) {
-            player->range.currentFrame += player->range.speed * lbl_805EDD60;
+            range->currentFrame += range->speed * lbl_805EDD60;
             if (player->flags & MOTION_PLAYER_NUDGE_AT_LIMIT) {
-                if (fn_8000A980(player->range.endFrame - player->range.startFrame) <
-                    MOTION_LIMIT_EPSILON) {
-                    player->range.currentFrame = player->range.endFrame;
-                } else {
-                    if (player->range.speed > 0.0f) {
-                        if (player->range.currentFrame >= player->range.endFrame) {
-                            if (control->rootNode->definition->values[0] == 1 &&
-                                (control->rootNode->definition->values[1] &
-                                 MOTION_NODE_SCALED_TRACK)) {
-                                MotionRange range = player->range;
-                                Vector3 start;
-                                Vector3 end;
-                                Vector3 offset;
-                                range.currentFrame = range.endFrame;
-                                fn_80419BA8(&end, player, &range, resetCurves);
-                                range.currentFrame = range.startFrame;
-                                fn_80419BA8(&start, player, &range, 1);
-                                offset = end - start;
-                                if (!(control->flags & 0x1)) {
-                                    offset.y = 0.0f;
-                                }
-                                lbl_805F13A8->Push();
-                                *lbl_805F13A8->GetTop() = player->unknown00;
-                                while (player->range.currentFrame >= player->range.endFrame) {
-                                    player->range.currentFrame -=
-                                        player->range.endFrame - player->range.startFrame;
-                                    player->unknownD0.value = player->unknownD0.value - offset;
-                                    lbl_805F13A8->GetTop()->Translate(offset);
-                                }
-                                player->unknown00 = *lbl_805F13A8->GetTop();
-                                lbl_805F13A8->Pop();
-                            } else {
-                                while (player->range.currentFrame >= player->range.endFrame) {
-                                    player->range.currentFrame -=
-                                        player->range.endFrame - player->range.startFrame;
-                                }
+                if (fn_8000A980(range->endFrame - range->startFrame) < MOTION_LIMIT_EPSILON) {
+                    range->currentFrame = range->endFrame;
+                } else if (range->speed > 0.0f) {
+                    if (range->currentFrame >= range->endFrame) {
+                        if (control->rootNode->definition->values[0] == 1 &&
+                            (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
+                            copy = *range;
+                            copy.currentFrame = copy.endFrame;
+                            fn_80419BA8(&end, player, &copy, resetCurves);
+                            copy.currentFrame = copy.startFrame;
+                            fn_80419BA8(&start, player, &copy, 1);
+                            offset = end - start;
+                            if (!(control->flags & 0x1)) {
+                                offset.y = 0.0f;
                             }
-                            resetCurves = 1;
-                            player->flags |= MOTION_PLAYER_FLAG_400000;
-                        }
-                    } else if (player->range.speed < 0.0f) {
-                        if (player->range.currentFrame <= player->range.startFrame) {
-                            if (control->rootNode->definition->values[0] == 1 &&
-                                (control->rootNode->definition->values[1] &
-                                 MOTION_NODE_SCALED_TRACK)) {
-                                MotionRange range = player->range;
-                                Vector3 start;
-                                Vector3 end;
-                                Vector3 offset;
-                                range.currentFrame = range.startFrame;
-                                fn_80419BA8(&start, player, &range, resetCurves);
-                                range.currentFrame = range.endFrame;
-                                fn_80419BA8(&end, player, &range, 1);
-                                offset = start - end;
-                                if (!(control->flags & 0x1)) {
-                                    offset.y = 0.0f;
-                                }
-                                lbl_805F13A8->Push();
-                                *lbl_805F13A8->GetTop() = player->unknown00;
-                                while (player->range.currentFrame <= player->range.startFrame) {
-                                    player->range.currentFrame +=
-                                        player->range.endFrame - player->range.startFrame;
-                                    player->unknownD0.value = player->unknownD0.value - offset;
-                                    lbl_805F13A8->GetTop()->Translate(offset);
-                                }
-                                player->unknown00 = *lbl_805F13A8->GetTop();
-                                lbl_805F13A8->Pop();
-                            } else {
-                                while (player->range.currentFrame <= player->range.startFrame) {
-                                    player->range.currentFrame +=
-                                        player->range.endFrame - player->range.startFrame;
-                                }
+                            lbl_805F13A8->Push();
+                            *lbl_805F13A8->GetTop() = player->unknown00;
+                            while (range->currentFrame >= range->endFrame) {
+                                range->currentFrame -= range->endFrame - range->startFrame;
+                                player->unknownD0.value = player->unknownD0.value - offset;
+                                lbl_805F13A8->GetTop()->Translate(offset);
                             }
-                            resetCurves = 1;
-                            player->flags |= MOTION_PLAYER_FLAG_400000;
+                            player->unknown00 = *lbl_805F13A8->GetTop();
+                            lbl_805F13A8->Pop();
+                        } else {
+                            while (range->currentFrame >= range->endFrame) {
+                                range->currentFrame -= range->endFrame - range->startFrame;
+                            }
                         }
+                        player->flags |= MOTION_PLAYER_FLAG_400000;
+                        resetCurves = 1;
+                    }
+                } else if (range->speed < 0.0f) {
+                    if (range->currentFrame <= range->startFrame) {
+                        if (control->rootNode->definition->values[0] == 1 &&
+                            (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
+                            copy = *range;
+                            copy.currentFrame = copy.startFrame;
+                            fn_80419BA8(&start, player, &copy, resetCurves);
+                            copy.currentFrame = copy.endFrame;
+                            fn_80419BA8(&end, player, &copy, 1);
+                            offset = start - end;
+                            if (!(control->flags & 0x1)) {
+                                offset.y = 0.0f;
+                            }
+                            lbl_805F13A8->Push();
+                            *lbl_805F13A8->GetTop() = player->unknown00;
+                            while (range->currentFrame <= range->startFrame) {
+                                range->currentFrame += range->endFrame - range->startFrame;
+                                player->unknownD0.value = player->unknownD0.value - offset;
+                                lbl_805F13A8->GetTop()->Translate(offset);
+                            }
+                            player->unknown00 = *lbl_805F13A8->GetTop();
+                            lbl_805F13A8->Pop();
+                        } else {
+                            while (range->currentFrame <= range->startFrame) {
+                                range->currentFrame += range->endFrame - range->startFrame;
+                            }
+                        }
+                        player->flags |= MOTION_PLAYER_FLAG_400000;
+                        resetCurves = 1;
                     }
                 }
-            } else if (player->range.speed >= 0.0f) {
-                if (player->range.currentFrame >= player->range.endFrame) {
-                    player->range.currentFrame = player->range.endFrame;
+            } else if (range->speed >= 0.0f) {
+                if (range->currentFrame >= range->endFrame) {
+                    range->currentFrame = range->endFrame;
                     player->flags |= MOTION_PLAYER_FLAG_400000;
                 }
-            } else if (player->range.speed < 0.0f) {
-                if (player->range.currentFrame <= player->range.startFrame) {
-                    player->range.currentFrame = player->range.startFrame;
+            } else if (range->speed < 0.0f) {
+                if (range->currentFrame <= range->startFrame) {
+                    range->currentFrame = range->startFrame;
                     player->flags |= MOTION_PLAYER_FLAG_400000;
                 }
             }
