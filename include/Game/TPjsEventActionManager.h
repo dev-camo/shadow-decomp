@@ -234,6 +234,16 @@ struct UnkSceneTableA_80170C58 {
 
     /* Whether any actor is still loading (fn_8016FEC4). */
     bool fn_80172C30();
+    /* Destroys the actor of record index and empties its name, if it has one.
+     * Game/TPjsEventActionScene.h defines it, behind the actor's class.
+     *
+     * Matching workaround: an inferred inline member (name inferred), of which no copy is known.
+     * fn_80172C98, the loop over the records, stays a call in the destructor (USA (GUPE8P)
+     * 0x80172D20), which the compiler does only to a function that contains a call that could be
+     * expanded as well. The North American Xbox release expands this one too, but begins it with a
+     * check of the index against 64 (0x22CB50). Inside the loop that check is pointless, so it is
+     * that of a function that takes the index. Revisit when a release with a copy turns up. */
+    void ReleaseActor(int index);
     /* Destroys the actors of the named records and empties the names. */
     void fn_80172C98();
     void fn_80172560(float time);
@@ -251,17 +261,15 @@ struct UnkSceneTableA_80170C58 {
     UnkFacePart_80172D90 fn_80172D90(const char *name);
     /* The two-digit number after "CLONE" in name up to its first '.', or 0 without the tag. */
     int fn_80172868(const char *name);
-    /* The actor of a record other than record with record's event model that is not a face part,
-     * or null (inferred inline helper, name inferred; fn_80172930 tests record for null). */
+    /* The actor of a record other than record with record's event model that is not a face part, or
+     * null (name inferred). The North American Xbox release has it as a function of its own
+     * (0x22CAB0), which fn_80172930 calls there too (0x22CB1C). */
     UnkActor_80170A9C *FindModelActor(const UnkSceneActorA_80170C58 *record) {
-        if (record != 0) {
-            for (int i = 0; i < 64; i++) {
-                const UnkSceneActorA_80170C58 *other = &field_0x0[i];
-                if (other->field_0x0[0] != 0 && other != record &&
-                    record->field_0x2C == other->field_0x2C &&
-                    other->field_0x30 == FACE_PART_NONE) {
-                    return other->field_0x34;
-                }
+        for (int i = 0; i < 64; i++) {
+            if (field_0x0[i].field_0x0[0] != 0 && &field_0x0[i] != record &&
+                record->field_0x2C == field_0x0[i].field_0x2C &&
+                field_0x0[i].field_0x30 == FACE_PART_NONE) {
+                return field_0x0[i].field_0x34;
             }
         }
         return 0;
@@ -285,6 +293,13 @@ struct UnkSceneTableB_80170C58 {
 
     /* Whether any actor is still loading (fn_8016FEC4). */
     bool fn_80172400();
+    /* As UnkSceneTableA_80170C58::ReleaseActor.
+     *
+     * Matching workaround: an inferred inline member (name inferred), of which no copy is known.
+     * fn_80172468 stays a call in the destructor (USA (GUPE8P) 0x801724F0), and the North American
+     * Xbox release checks the index against 32 (0x22C610). Revisit when a release with a copy turns
+     * up. */
+    void ReleaseActor(int index);
     /* Destroys the actors of the named records and empties the names. */
     void fn_80172468();
     void fn_80171FE0(float time);

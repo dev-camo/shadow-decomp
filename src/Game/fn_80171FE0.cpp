@@ -29,11 +29,7 @@ UnkSceneTableB_80170C58::~UnkSceneTableB_80170C58() {
 
 void UnkSceneTableB_80170C58::fn_80172468() {
     for (int i = 0; i < 32; i++) {
-        if (field_0x0[i].field_0x0[0] != 0) {
-            delete field_0x0[i].field_0x2C;
-            field_0x0[i].field_0x2C = 0;
-            field_0x0[i].field_0x0[0] = 0;
-        }
+        ReleaseActor(i);
     }
 }
 
@@ -64,30 +60,19 @@ bool UnkSceneTableB_80170C58::fn_80172248(UnkFile_8004CFB0 *archive, int index) 
 }
 
 UnkSceneActorB_80170C58 *UnkSceneTableB_80170C58::fn_801720D8(const char *fileName) {
+    int i;
     int freeIndex = -1;
     const char *name =
         Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
             fileName);
     /* The actor name: the file name after its prefix, cut at the first '.' after the first
      * character and before "_CT". */
-    char *actorName;
-    if (name != NULL) {
-        size_t length = strlen(name);
-        actorName = static_cast<char *>(fn_80049B90(length + 1, 2));
-        strcpy(actorName, name);
-        for (int i = length - 1; i != 0; i--) {
-            if (actorName[i] == '.') {
-                actorName[i] = '\0';
-            }
-        }
-    } else {
-        actorName = NULL;
-    }
+    char *actorName = CopyNameWithoutExtension(name);
     char *tag = strstr(actorName, lbl_805ED3D0);
     if (tag != NULL) {
         *tag = '\0';
     }
-    for (int i = 0; i < 32; i++) {
+    for (i = 0; i < 32; i++) {
         if (field_0x0[i].field_0x0[0] == 0) {
             if (freeIndex < 0) {
                 freeIndex = i;

@@ -1,6 +1,9 @@
 #ifndef GAME_PJSEVENTCT_H
 #define GAME_PJSEVENTCT_H
 
+#include <cstring>
+#include "Game/UnkFileManager_800371D8.h"
+
 /* "_CT", the tag in a file name that a two-digit number follows. The unrecovered event code also
  * searches names for it (fn_801720D8 and fn_801726A0). */
 extern const char *lbl_805ED3D0;
@@ -15,6 +18,27 @@ extern "C" {
  * passes a null pointer on to strstr, and its loop over the characters assumes at least one
  * (behaviour from its body; the parameter's const qualifier is inferred). */
 int fn_80329524(const char *name);
+}
+
+/* Returns a copy of name that ends at its first '.' (a '.' in the first character does not count),
+ * or null for a null name (name inferred). The caller frees the copy with fn_80049B34. The loop
+ * assumes at least one character.
+ * fn_80329524, fn_801720D8, fn_801726A0 and fn_80172868 expand it (they call strlen at USA (GUPE8P)
+ * 0x80329540, 0x80172108, 0x801726D0 and 0x80172888). In the North American Xbox release it is a
+ * function of its own (0x22C4A0), and the same four call it. */
+inline char *CopyNameWithoutExtension(const char *name) {
+    if (name != NULL) {
+        size_t length = strlen(name);
+        char *copy = static_cast<char *>(fn_80049B90(length + 1, 2));
+        strcpy(copy, name);
+        for (length--; length != 0; length--) {
+            if (copy[length] == '.') {
+                copy[length] = '\0';
+            }
+        }
+        return copy;
+    }
+    return NULL;
 }
 
 #endif

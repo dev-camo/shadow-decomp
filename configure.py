@@ -837,10 +837,8 @@ config.libs = [
             # 0x801C4580). The view angles may have a type of their own: the image has the
             # constructor twice as well (0x80171D6C and 0x80272E70).
             Object(NonMatching, "Game/fn_80171B38.cpp", cflags=cflags_game_cpp),
-            # 8 of 9 functions match: fn_801720D8 differs in registers.
-            Object(NonMatching, "Game/fn_80171FE0.cpp", cflags=cflags_game_noauto),
-            # 11 of 13 functions match: fn_80172930 differs in code, fn_801726A0 in registers.
-            Object(NonMatching, "Game/fn_80172560.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/fn_80171FE0.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80172560.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TPjsEventActionData.cpp", cflags=cflags_game_cpp),
             # 10 of 11 functions match: Update differs only in four offsets of its texts (see the
             # source).
