@@ -1038,11 +1038,9 @@ config.libs = [
                 # The native constructors retain 52 bytes of extab and 36 bytes of extabindex.
                 extra_cflags=["-Cpp_exceptions on"],
             ),
-            # Matching workaround: -inline noauto on fn_80440410.c. With the library default
-            # fn_80440D58..fn_80440E80 grow (e.g. fn_80440E80 0x198 -> 0x404); the other units
-            # from fn_80442B98.c through fn_80451A6C.c build with the default. Revisit when the
-            # original unit flags are known.
-            Object(Matching, "rw/fn_80440410.c", cflags=[*cflags_game, "-inline noauto"]),
+            Object(Matching, "rw/fn_80440410.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_80440D28.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_80441188.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80442B98.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80443044.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80443A74.c", cflags=cflags_game),

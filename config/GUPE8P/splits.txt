@@ -8762,8 +8762,14 @@ Game/fn_8043FB58.c:
 	.sdata2     start:0x805FAF68 end:0x805FAF88
 
 rw/fn_80440410.c:
-	.text       start:0x80440410 end:0x80442B98
+	.text       start:0x80440410 end:0x80440D28
+
+rw/fn_80440D28.c:
+	.text       start:0x80440D28 end:0x80441188
 	.sbss       start:0x805F1410 end:0x805F1428
+
+rw/fn_80441188.c:
+	.text       start:0x80441188 end:0x80442B98
 	.sdata2     start:0x805FAF88 end:0x805FAFA0
 
 rw/fn_80442B98.c:

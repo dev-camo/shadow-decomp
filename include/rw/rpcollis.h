@@ -47,6 +47,12 @@ typedef struct RpCollTree {
 } RpCollTree;
 CHECK_SIZEOF(RpCollTree, 0x28);
 
+/* The plugin data of a geometry or world sector */
+typedef struct RpCollisionData {
+    /* 0x0 */ RpCollTree *tree; /* NULL if it has none */
+} RpCollisionData;
+CHECK_SIZEOF(RpCollisionData, 0x4);
+
 /* A triangle met by an intersection test, as passed to the callback. */
 typedef struct RpCollisionTriangle {
     /* 0x00 */ RwV3d normal; /* unit length */
@@ -226,13 +232,22 @@ static inline void CollWorldBoxItNext(CollWorldBoxIt *it) {
         }                                                                                          \
     } while (0)
 
+/* collision trees (defined in rw/fn_80440410.c) */
+void fn_80440410(RpCollTree *tree);           /* frees a tree */
+RwUInt32 fn_8044043C(const RpCollTree *tree); /* its stream size, without its own chunk header */
+const RpCollTree *fn_80440468(const RpCollTree *tree, RwStream *stream); /* writes a tree */
+RpCollTree *fn_80440670(RwStream *stream);                               /* reads a tree */
+/* reads a tree in the format older than version 0x36001 */
+RpCollTree *fn_80440920(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplits, RwBBox *bbox,
+                        RwBool *failConv);
+
 /* Calls callback for the triangles of a world that meet the intersection primitive (defined in
- * rw/fn_80440410.c). */
+ * rw/fn_80441188.c). */
 RpWorld *fn_80442AA4(RpWorld *world, RpIntersection *intersection,
                      RpIntersectionCallBackWorldTriangle callback, void *data);
 
 /* Registers the plugin with the engine, atomics, world sectors and geometries: TRUE on success
- * (defined in rw/fn_80440410.c) */
+ * (defined in rw/fn_80440D28.c) */
 RwBool fn_80441028(void);
 
 /* the plugin's registration with the engine, atomics, world sectors and geometries */
