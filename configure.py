@@ -1556,6 +1556,11 @@ config.libs = [
             # 0x10 bytes lower. The original's .rodata starts with 0x1C zero bytes, and ToRwV3d.h's
             # template accounts for the first 0xC of them only.
             Object(NonMatching, "Game/BkLarva.cpp", cflags=cflags_game_cpp),
+            # BkSoldier: 162 of 163 functions match in USA (GUPE8P), in the original's order.
+            # fn_8018CAF4 differs in five of its 215 words, all offsets into .rodata: the original
+            # has 0x1C zero bytes after the TNumEdit type names, as in GunRobot, and 0xC after the
+            # three axes of FrameRotationAxes.h, which nothing here produces. With them added for a
+            # test, the file links to the original image.
             Object(NonMatching, "Game/BkSoldier.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkWingLarge.cpp", cflags=cflags_game_cpp),
             # Matches once the definitions that the linker discards are set aside: weak function
@@ -1575,15 +1580,16 @@ config.libs = [
             # GunRobot: 83 of 84 functions match in USA (GUPE8P), in the original's order. GetLabel
             # differs in five of its 171 words, all offsets into .rodata: the original has 0x1C zero
             # bytes after the TNumEdit type names and 0xC after the CharaColliBase name that nothing
-            # here produces, so the strings after them are 0x28 lower in this build.
+            # here produces, so the strings after them are 0x28 lower in this build. With both
+            # blocks added for a test, the file links to the original image.
             Object(NonMatching, "Game/GunRobot.cpp", cflags=cflags_game_cpp),
-            # GunSoldier: 83 of 85 functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL
-            # (GUPP8P). The weapon setup loads the weapon type before calling fn_8017D014 (same
-            # residual as GunRobot); the label callback differs only in pooled data offsets. Data:
-            # the stand-in TNumEdit and CharaColliBase headers emit four more type records at the
-            # start of .sdata than the original's two and omit the 0x1C zero bytes after the type
-            # names in .rodata (as in GunRobot), and .sdata2 has the twelve parameter rows before
-            # the eight stage name strings, where the original has the strings first.
+            # GunSoldier: 84 of 85 functions match in USA (GUPE8P), in the original's order.
+            # fn_80196EA8 differs in four of its 213 words, all offsets into .rodata: the original
+            # has 0x1C zero bytes after the TNumEdit type names, as in GunRobot, that nothing here
+            # produces. With them added for a test, this file and BkSoldier link to the original
+            # image. Both are needed for that: the linker keeps BkSoldier's copies of the vtables
+            # that both files compile and leaves the space of the others here (0x730 bytes at
+            # 0x805390D4).
             Object(NonMatching, "Game/GunSoldier.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801989D4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AttackObject.cpp", cflags=cflags_game_cpp),

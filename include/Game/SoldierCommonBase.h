@@ -8,10 +8,15 @@
 struct UnkParameters_8018ED00;
 
 /* One of the four records at SoldierCommonBase::field_0x288 (placeholder name; the original type
- * name is unknown). Its constructor (0x8018EE4C) clears the vector and zeroes the other three
- * members. */
+ * name is unknown). */
 struct UnkSoldierEntry_8018EE4C {
-    UnkSoldierEntry_8018EE4C();
+    /* The DOL keeps the BkSoldier file's copy (USA (GUPE8P) 0x8018EE4C). */
+    UnkSoldierEntry_8018EE4C() {
+        field_0x0.Clear();
+        field_0xC = 0.0f;
+        field_0x10 = 0.0f;
+        field_0x14 = 0;
+    }
 
     /* 0x00 */ Vector3 field_0x0;
     /* 0x0C */ float field_0xC;
@@ -26,8 +31,19 @@ CHECK_SIZEOF(UnkSoldierEntry_8018EE4C, 0x18);
  * slots that the two derived classes add from 0x240 on differ in order. */
 class SoldierCommonBase : public EnemyWalkerCommon {
   public:
-    SoldierCommonBase(UnkEnemyKind kind);
-    inline virtual ~SoldierCommonBase();
+    /* Constructor and destructor are defined in the class because both soldier files compile them.
+     * The linker kept BkSoldier's vtables; of GunSoldier's it left 0x730 bytes (USA 0x805390D4) in
+     * which the vtables' offset words still stand, at the same distances as in BkSoldier's (from
+     * 0x805316AC on). */
+    SoldierCommonBase(UnkEnemyKind kind) : EnemyWalkerCommon(kind) {
+        field_0x270 = false;
+        field_0x274 = 0;
+        field_0x278 = 0;
+        field_0x27C = 0;
+        field_0x280 = 0;
+        field_0x284 = 0.0f;
+    }
+    virtual ~SoldierCommonBase() {}
     /* Returns an int for the record field_0x288[index] (the BkSoldierBase and GunSoldierBase
      * implementations switch on the record's field_0x14). This slot and the next one are named
      * after BkSoldierBase's implementations. */

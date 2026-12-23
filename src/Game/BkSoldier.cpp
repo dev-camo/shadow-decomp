@@ -38,8 +38,6 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-const char *BkSoldier::s_name = "BkSoldier";
-
 /* The parameter-motion tables passed to fn_8019B4BC by the constructor. */
 const UnkEnemyParaEntry_800C9178 lbl_805F5210[1] = {
     {1, -1, -1, 30, 1},
@@ -218,22 +216,6 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 
-inline UnkSoldierEntry_8018EE4C::UnkSoldierEntry_8018EE4C() {
-    field_0x0.Clear();
-    field_0xC = 0.0f;
-    field_0x10 = 0.0f;
-    field_0x14 = 0;
-}
-
-SoldierCommonBase::SoldierCommonBase(UnkEnemyKind kind) : EnemyWalkerCommon(kind) {
-    field_0x270 = false;
-    field_0x274 = 0;
-    field_0x278 = 0;
-    field_0x27C = 0;
-    field_0x280 = 0;
-    field_0x284 = 0.0f;
-}
-
 BkSoldierBase::BkSoldierBase()
     : SoldierCommonBase(ENEMY_BK_SOLDIER), field_0x354(0), field_0x35C(fn_8040EC80(8.0f, 12.0f)) {
     m_enemy = this;
@@ -244,8 +226,6 @@ BkSoldierBase::BkSoldierBase()
     field_0x365 = false;
     fn_8040E970(&field_0x370);
 }
-
-inline SoldierCommonBase::~SoldierCommonBase() {}
 
 BkSoldierBase::~BkSoldierBase() {
     if (!m_enemy->m_set->fn_8018EBA0()) {
@@ -916,3 +896,5 @@ static GadgetParamInfo s_paramInfo[] = {
 GadgetTypeInfo lbl_80530D68 = {
     "BK_SOLDIER", fn_8018C79C, fn_8018C774, BkSoldier::Create, 0, 0, 0x8D, 2, 0, 5, s_paramInfo,
 };
+
+const char *BkSoldier::s_name = "BkSoldier";

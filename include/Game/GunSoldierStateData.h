@@ -7,8 +7,10 @@
 /* Namespace and state type names come from RTTI; member meanings are unknown. */
 namespace GunSoldier {
 struct STemporaryData : public SetAdapterState {
-    STemporaryData();
-    virtual ~STemporaryData();
+    /* Defined in the class, like the destructor: the DOL keeps the GunSoldier file's copies, this
+     * one directly behind its only caller (USA (GUPE8P) 0x80198580). */
+    STemporaryData() : field_0x4(0), field_0x8(0) {}
+    virtual ~STemporaryData() {}
     /* 0x04 */ int field_0x4;
     /* 0x08 */ int field_0x8;
 };
