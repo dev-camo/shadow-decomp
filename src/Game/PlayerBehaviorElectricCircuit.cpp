@@ -97,7 +97,7 @@ void ElectricCircuit::fn_802EB454(int) {
     float zeroRad = DegreesToRadians(0.0f);
     m_player->m_rotation.x = zeroRad;
     m_player->m_rotation.z = zeroRad;
-    fn_800A2A78(m_player->field_0x23C);
+    m_player->field_0x23C->StopElectric();
     fn_8034DF48(5, -2);
 }
 

@@ -45,7 +45,7 @@ class ElectricCircuit : public Behavior {
      * m_player and its field_0x230 and field_0x23C must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits ElectricCircuit: clears player flags 0xA, 0x31, 0x34, 0x38, resets m_handle, zeroes
-     * player pitch and roll via DegreesToRadians(0.0f), and calls fn_800A2A78 and
+     * player pitch and roll via DegreesToRadians(0.0f), and calls Effect::StopElectric and
      * fn_8034DF48(5, -2). m_player and its field_0x23C must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Handles command id 7: when PlayerStatus::Invincible and the status bit 0x18 are both clear,
