@@ -58,6 +58,11 @@ Task *fn_80299F14(Task *parent) {
     return new TMemoryCardCtrl(parent);
 }
 
+inline void TMemoryCardCtrl::CreateImage(const char *title, const char *comment) {
+    field_0x2C =
+        UnkCardImage_8029C00C::fn_8029C16C(s_banner, 0, s_icons[0], 0, 1, 0, 1, title, comment);
+}
+
 TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
     m_name = s_name;
     field_0x30[0] = '\0';
@@ -66,12 +71,11 @@ TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
     field_0x268 = 0;
     field_0xC4 = 0;
     for (int i = 0; i < 100; i++) {
-        field_0xD8[i] = 2;
+        SetSlotState(i, 2);
     }
     field_0xCC = 0;
     field_0x28 = UnkMemoryCard_8029BCC8::fn_8029BDB4(0);
-    field_0x2C = UnkCardImage_8029C00C::fn_8029C16C(s_banner, 0, s_icons[0], 0, 1, 0, 1, "GAMENAME",
-                                                    "FILEINFO");
+    CreateImage("GAMENAME", "FILEINFO");
     if (field_0x28 != 0) {
         /* The game code follows the language: 1 English (USA), 2 PAL, otherwise Japanese. */
         switch (lbl_8057D6A0.field_0x38.area) {
@@ -122,7 +126,7 @@ void TMemoryCardCtrl::Update(float dt) {
         field_0x28->fn_8029B680();
         if (field_0x28->fn_8029BC20() != 0) {
             for (int i = 0; i < 100; i++) {
-                field_0xD8[i] = 2;
+                SetSlotState(i, 2);
             }
         }
     }
@@ -284,18 +288,18 @@ void TMemoryCardCtrl::fn_80299618(int step) {
             case 0:
                 fn_8029A164(save, 0);
                 if (!fn_8029A078(save)) {
-                    field_0xD8[field_0xC8] = 3;
+                    SetSlotState(field_0xC8, 3);
                 } else {
-                    field_0xD8[field_0xC8] = 1;
+                    SetSlotState(field_0xC8, 1);
                 }
                 field_0xCC = 0;
                 break;
             case 9:
-                field_0xD8[field_0xC8] = 0;
+                SetSlotState(field_0xC8, 0);
                 field_0xCC = 0;
                 break;
             default:
-                field_0xD8[field_0xC8] = 3;
+                SetSlotState(field_0xC8, 3);
                 field_0xCC = field_0x28->fn_8029BC10();
                 break;
             }
@@ -536,7 +540,7 @@ void TMemoryCardCtrl::fn_80298ECC(int operation, int slot) {
         field_0xC4 = 0;
         field_0xC8 = 0;
         for (int i = 0; i < 100; i++) {
-            field_0xD8[i] = 2;
+            SetSlotState(i, 2);
         }
         break;
     case 6:
@@ -585,6 +589,5 @@ void TMemoryCardCtrl::fn_80298D88() {
         sprintf(title, "SHADOW THE HEDGEHOG");
         sprintf(comment, "GAME DATA");
     }
-    field_0x2C =
-        UnkCardImage_8029C00C::fn_8029C16C(s_banner, 0, s_icons[0], 0, 1, 0, 1, title, comment);
+    CreateImage(title, comment);
 }
