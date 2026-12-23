@@ -76,26 +76,26 @@ SatelliteLaser::~SatelliteLaser() {
     delete field_0x1C;
 }
 
-/* fn_8005CFF0, Update, and fn_80276BE4 require non-null field_0x1C (successful model allocation
- * in the constructor) and usable model frame storage (frame 1 in Update; in fn_80276BE4, a
- * nonnegative frameIndex and usable storage for that frame, including frame 0 when fn_80063234
+/* fn_8005CFF0, Update, and fn_80276BE4 require non-null field_0x1C (successful model allocation in
+ * the constructor) and usable model frame storage (frame 1 in Update; in fn_80276BE4, a nonnegative
+ * frameIndex and usable storage for that frame, including frame 0 when WeaponModel::GetFrameMatrix
  * falls back to it). */
 void SatelliteLaser::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     Weapon::WeaponBase::fn_8005CFF0(position, rotation);
-    fn_800632E8(field_0x1C, position, rotation);
+    field_0x1C->fn_800632E8(position, rotation);
 }
 
 void SatelliteLaser::Update(float dt) {
     Weapon::WeaponLockonBase::fn_8005FAF0(dt);
-    fn_800632A0(field_0x1C, dt);
-    fn_8005F854(fn_80063234(field_0x1C, 1), fn_80051AC8(field_0x14));
+    field_0x1C->fn_800632A0(dt);
+    fn_8005F854(field_0x1C->GetFrameMatrix(1), fn_80051AC8(field_0x14));
     fn_8005FACC(dt);
 }
 
 float SatelliteLaser::fn_80276BE4(const boost::shared_ptr<Weapon::LockonTarget> &target,
                                   int frameIndex) {
     if (fn_8005F9C8() > 0) {
-        fn_80051C34(field_0x14, fn_800690E4(this, fn_80063234(field_0x1C, frameIndex), target));
+        fn_80051C34(field_0x14, fn_800690E4(this, field_0x1C->GetFrameMatrix(frameIndex), target));
         fn_8005F878(1);
     }
     return s_fireInterval;

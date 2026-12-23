@@ -44,20 +44,20 @@ class RocketLauncher : public WeaponLockonBase {
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Advances the base lock-on weapon and field_0x1C model by dt, updates lock-on tracking from
-     * frame 1 (fn_80063234 falls back to frame 0 when index 1 is out of range) with range
-     * fn_80051AC8(field_0x14), and advances the lock-on timer. Requires a live field_0x1C model
-     * with usable frame-0 storage. */
+     * frame 1 (WeaponModel::GetFrameMatrix falls back to frame 0 when index 1 is out of range) with
+     * range fn_80051AC8(field_0x14), and advances the lock-on timer. Requires a live field_0x1C
+     * model with usable frame-0 storage. */
     virtual void Update(float dt);
     /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
     virtual bool fn_8005C0DC();
     /* Plays lock-on sound 0x201D (requiring a live sound manager from
      * UnkSoundManagerSingleton_80053164::Instance()). */
     virtual void fn_80276BB4();
-    /* Fires a rocket from frame (frameIndex + 2) (fn_80063234 falls back to frame 0 when out of
-     * range, though negative indices are not rejected), plays backblast and shot effects, advances
-     * lock-on shot state, and returns s_shotInterval. Requires a live field_0x1C model with usable
-     * frame-0 storage, a non-negative (frameIndex + 2), and the PlayBackblastEffects and
-     * PlayShotEffects preconditions. */
+    /* Fires a rocket from frame (frameIndex + 2) (WeaponModel::GetFrameMatrix falls back to frame 0
+     * when out of range, though negative indices are not rejected), plays backblast and shot
+     * effects, advances lock-on shot state, and returns s_shotInterval. Requires a live field_0x1C
+     * model with usable frame-0 storage, a non-negative (frameIndex + 2), and the
+     * PlayBackblastEffects and PlayShotEffects preconditions. */
     virtual float fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
 
     static WeaponBase *Create4(const boost::weak_ptr<CharInfo> &owner);
@@ -153,18 +153,18 @@ RocketLauncher::~RocketLauncher() {
 
 void RocketLauncher::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponLockonBase::fn_8005CFF0(position, rotation);
-    fn_800632E8(field_0x1C, position, rotation);
+    field_0x1C->fn_800632E8(position, rotation);
 }
 
 void RocketLauncher::Update(float dt) {
     WeaponLockonBase::fn_8005FAF0(dt);
-    fn_800632A0(field_0x1C, dt);
-    fn_8005F854(fn_80063234(field_0x1C, 1), fn_80051AC8(field_0x14));
+    field_0x1C->fn_800632A0(dt);
+    fn_8005F854(field_0x1C->GetFrameMatrix(1), fn_80051AC8(field_0x14));
     fn_8005FACC(dt);
 }
 
 float RocketLauncher::fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
-    Matrix34 *matrix = fn_80063234(field_0x1C, frameIndex + 2);
+    Matrix34 *matrix = field_0x1C->GetFrameMatrix(frameIndex + 2);
     fn_80051C34(field_0x14, fn_800690E4(this, matrix, target));
     PlayBackblastEffects();
     PlayShotEffects(field_0x14, matrix, GetOwner());
@@ -186,8 +186,8 @@ void RocketLauncher::PlayShotEffects(int kind, const Matrix34 *matrix,
 }
 
 void RocketLauncher::PlayBackblastEffects() {
-    fn_80063258(field_0x1C, 0);
-    fn_8005E418(fn_80063234(field_0x1C, 0), 0x169, m_owner);
+    field_0x1C->fn_80063258(0);
+    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x169, m_owner);
 }
 
 void RocketLauncher::Initialize4() {

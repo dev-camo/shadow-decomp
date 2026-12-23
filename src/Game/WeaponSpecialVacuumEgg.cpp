@@ -152,7 +152,7 @@ VacuumEgg::~VacuumEgg() {
     m_soundHandle.fn_801D455C();
 }
 
-/* Preconditions: whenever field_0x1C is non-null, frame 0 (fn_80063234(field_0x1C, 0)) must be
+/* Preconditions: whenever field_0x1C is non-null, frame 0 (field_0x1C->GetFrameMatrix(0)) must be
  * valid before any target or character check; on the non-expired target branch, targetWeak must
  * not expire between expired() and lock() because the returned shared_ptr is dereferenced without
  * a null check; and any non-null value locked from WeaponBase::field_0x4 must point to a
@@ -162,7 +162,7 @@ void VacuumEgg::Update(float dt) {
     Weapon::WeaponVacuumBase::Update(dt);
 
     if (field_0x1C != 0) {
-        m_muzzlePos = fn_8040FB08(fn_80063234(field_0x1C, 0));
+        m_muzzlePos = fn_8040FB08(field_0x1C->GetFrameMatrix(0));
     }
 
     if (m_cooldown > 0.0f) {
@@ -181,7 +181,7 @@ void VacuumEgg::Update(float dt) {
             boost::shared_ptr<CharInfo> charInfo = target->m_info.lock();
             if (charInfo) {
                 if (charInfo->field_0x5C == 1) {
-                    const Matrix34 *mat = fn_80063234(field_0x1C, 0);
+                    const Matrix34 *mat = field_0x1C->GetFrameMatrix(0);
                     Vector3 toMuzzle = m_muzzlePos - charInfo->m_position;
                     Vector3 parallel;
                     Vector3 perp;
@@ -221,14 +221,14 @@ void VacuumEgg::Update(float dt) {
 
 void VacuumEgg::fn_8005CF64() {
     if (field_0x1C != 0) {
-        fn_80063130(field_0x1C);
+        field_0x1C->fn_80063130();
     }
     m_hidden = false;
 }
 
 void VacuumEgg::fn_8005CF38() {
     if (field_0x1C != 0) {
-        fn_80063154(field_0x1C);
+        field_0x1C->fn_80063154();
     }
     m_hidden = true;
 }
@@ -264,7 +264,7 @@ void VacuumEgg::fn_80239C8C(int count) {
                 owner->fn_801DC980(new Player::GetItemCommand(6, 1, 1, 4));
             }
             fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE02C, &m_muzzlePos, 0, 1);
-            fn_8005E418(fn_80063234(field_0x1C, 1), 0xB6, owner);
+            fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xB6, owner);
         }
     }
 
@@ -276,7 +276,7 @@ void VacuumEgg::fn_80239A34(const Vector3 *position) {
 }
 
 const Matrix34 *VacuumEgg::fn_80277620() {
-    return fn_80063234(field_0x1C, 0);
+    return field_0x1C->GetFrameMatrix(0);
 }
 
 void VacuumEgg::fn_80225CA0(int count) {
@@ -287,11 +287,11 @@ void VacuumEgg::fn_80225CA0(int count) {
 void VacuumEgg::UpdateScale() {
     m_scale = 0.08f * m_count + 1.0f;
     Vector3 scale(m_scale, m_scale, m_scale);
-    fn_800631FC(field_0x1C, 1, &scale);
+    field_0x1C->fn_800631FC(1, &scale);
 }
 
 void VacuumEgg::StartEffect() {
-    m_effect = fn_8005E468(fn_80063234(field_0x1C, 0), 0x13E, m_owner);
+    m_effect = fn_8005E468(field_0x1C->GetFrameMatrix(0), 0x13E, m_owner);
     if (m_hidden && !m_effect.expired()) {
         m_effect.lock()->SetFlags(Effect::System::ELEMENT_FLAG_8);
     }
@@ -311,7 +311,7 @@ void VacuumEggItem::fn_8005BBEC(int value) {
     int step = CalcFillStep(m_type, value);
     float s = 1.0f + 0.08f * step;
     Vector3 scale(s, s, s);
-    fn_800631FC(m_model, 1, &scale);
+    m_model->fn_800631FC(1, &scale);
 }
 
 } // namespace

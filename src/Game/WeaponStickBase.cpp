@@ -148,7 +148,7 @@ void WeaponStickBaseImpl::Update(float dt) {
         if (m_stick->field_0x1C != 0) {
             Vector3 scale(1.0f, m_scale, 1.0f);
 
-            fn_800631FC(m_stick->field_0x1C, 0, &scale);
+            m_stick->field_0x1C->fn_800631FC(0, &scale);
         }
     }
 }

@@ -127,18 +127,18 @@ Katana::~Katana() {
 
 void Katana::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     Weapon::WeaponStickBase::fn_8005CFF0(position, rotation);
-    fn_800632E8(field_0x1C, position, rotation);
+    field_0x1C->fn_800632E8(position, rotation);
 }
 
 void Katana::Update(float dt) {
     Weapon::WeaponStickBase::Update(dt);
-    fn_800632A0(field_0x1C, dt);
+    field_0x1C->fn_800632A0(dt);
     UpdateLine();
 }
 
 void Katana::fn_8005CF64() {
     if (field_0x1C != 0) {
-        fn_80063130(field_0x1C);
+        field_0x1C->fn_80063130();
     }
     if (m_trail != 0) {
         m_trail->fn_802DE9BC();
@@ -148,7 +148,7 @@ void Katana::fn_8005CF64() {
 
 void Katana::fn_8005CF38() {
     if (field_0x1C != 0) {
-        fn_80063154(field_0x1C);
+        field_0x1C->fn_80063154();
     }
     if (m_trail != 0) {
         m_trail->fn_802DE9CC();
@@ -188,8 +188,8 @@ void Katana::RequestBullet() {
 }
 
 void Katana::UpdateLine() {
-    Vector3 start = fn_8040FB08(fn_80063234(field_0x1C, 0));
-    Vector3 end = fn_8040FB08(fn_80063234(field_0x1C, 1));
+    Vector3 start = fn_8040FB08(field_0x1C->GetFrameMatrix(0));
+    Vector3 end = fn_8040FB08(field_0x1C->GetFrameMatrix(1));
 
     SetLine(start, end);
 

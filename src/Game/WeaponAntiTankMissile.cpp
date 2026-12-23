@@ -30,9 +30,9 @@ class AntiTankMissile : public WeaponLockonBase {
     /* Forwards field_0x1C unchecked after construction; requires a live model. */
     virtual void fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation);
     /* Advances the base lock-on weapon and field_0x1C model by dt, updates lock-on tracking from
-     * frame 1 (fn_80063234 falls back to frame 0 when index 1 is out of range) with range
-     * fn_80051AC8(field_0x14), and advances the lock-on timer. Requires a live field_0x1C model
-     * with usable frame-0 storage. */
+     * frame 1 (WeaponModel::GetFrameMatrix falls back to frame 0 when index 1 is out of range) with
+     * range fn_80051AC8(field_0x14), and advances the lock-on timer. Requires a live field_0x1C
+     * model with usable frame-0 storage. */
     virtual void Update(float dt);
     /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
     virtual bool fn_8005C0DC();
@@ -52,12 +52,12 @@ class AntiTankMissile : public WeaponLockonBase {
     /* Plays sound 0x201E at frame 0 (requiring a live sound manager from
      * UnkSoundManagerSingleton_80053164::Instance()) and spawns effects 0x166 (at frame 2, falling
      * back to frame 0 when index 2 is out of range) and 0x169 (at frame 0) through fn_8005E418.
-     * Requires a live field_0x1C model with usable frame-0 storage (fn_80063234(field_0x1C, 0) is
-     * dereferenced by fn_8040FB08, and fn_80063234(field_0x1C, 2) returns frame 0's matrix when the
-     * model has fewer than three frames). When m_owner is live, fn_8005E418 derives each effect's
-     * time-scale float pointer from offset 0x4 of the object at CharInfo::field_0x60 and releases
-     * the owner lock before returning; that float storage must remain valid while the effects are
-     * updated (an expired owner falls back to global storage). */
+     * Requires a live field_0x1C model with usable frame-0 storage (field_0x1C->GetFrameMatrix(0)
+     * is dereferenced by fn_8040FB08, and field_0x1C->GetFrameMatrix(2) returns frame 0's matrix
+     * when the model has fewer than three frames). When m_owner is live, fn_8005E418 derives each
+     * effect's time-scale float pointer from offset 0x4 of the object at CharInfo::field_0x60 and
+     * releases the owner lock before returning; that float storage must remain valid while the
+     * effects are updated (an expired owner falls back to global storage). */
     void PlayShotEffects();
 
     static const char *s_name;
@@ -109,19 +109,19 @@ AntiTankMissile::~AntiTankMissile() {
 
 void AntiTankMissile::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponLockonBase::fn_8005CFF0(position, rotation);
-    fn_800632E8(field_0x1C, position, rotation);
+    field_0x1C->fn_800632E8(position, rotation);
 }
 
 void AntiTankMissile::Update(float dt) {
     WeaponLockonBase::fn_8005FAF0(dt);
-    fn_800632A0(field_0x1C, dt);
-    fn_8005F854(fn_80063234(field_0x1C, 1), fn_80051AC8(field_0x14));
+    field_0x1C->fn_800632A0(dt);
+    fn_8005F854(field_0x1C->GetFrameMatrix(1), fn_80051AC8(field_0x14));
     fn_8005FACC(dt);
 }
 
 float AntiTankMissile::fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex) {
     (void)frameIndex;
-    fn_80051C34(field_0x14, fn_800690E4(this, fn_80063234(field_0x1C, 2), target));
+    fn_80051C34(field_0x14, fn_800690E4(this, field_0x1C->GetFrameMatrix(2), target));
     PlayShotEffects();
     fn_8005F878(1);
     return 0.25f;
@@ -132,15 +132,15 @@ void AntiTankMissile::fn_80276BB4() {
 }
 
 void AntiTankMissile::PlayShotEffects() {
-    /* Matching workaround: the frame's matrix is a named local so MWCC copies fn_80063234's
-     * return value through r0 before setting up fn_8040FB08. Revisit when another form with the
-     * same code is found. */
-    Matrix34 *matrix = fn_80063234(field_0x1C, 0);
+    /* Matching workaround: the frame's matrix is a named local so MWCC copies
+     * WeaponModel::GetFrameMatrix's return value through r0 before setting up fn_8040FB08. Revisit
+     * when another form with the same code is found. */
+    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
 
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x201E, &position, 0, 1, 0, 0);
-    fn_8005E418(fn_80063234(field_0x1C, 2), 0x166, m_owner);
-    fn_8005E418(fn_80063234(field_0x1C, 0), 0x169, m_owner);
+    fn_8005E418(field_0x1C->GetFrameMatrix(2), 0x166, m_owner);
+    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x169, m_owner);
 }
 
 WeaponBase *AntiTankMissile::Create(const boost::weak_ptr<CharInfo> &owner) {

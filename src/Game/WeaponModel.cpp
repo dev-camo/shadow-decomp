@@ -445,55 +445,54 @@ WeaponModel::WeaponModel(const boost::weak_ptr<CharInfo> &owner, int resourceKey
 
 WeaponModel::~WeaponModel() {}
 
-extern "C" void fn_800632E8(WeaponModel *model, const Vector3 *position,
-                            const UnkRotation3 *rotation) {
-    model->field_0x0->SetTransform(position, rotation);
+void WeaponModel::fn_800632E8(const Vector3 *position, const UnkRotation3 *rotation) {
+    field_0x0->SetTransform(position, rotation);
 }
 
-extern "C" void fn_800632C4(WeaponModel *model, const Matrix34 *matrix) {
-    model->field_0x0->SetMatrix(matrix);
+void WeaponModel::fn_800632C4(const Matrix34 *matrix) {
+    field_0x0->SetMatrix(matrix);
 }
 
-extern "C" void fn_800632A0(WeaponModel *model, float dt) {
-    model->field_0x0->Update(dt);
+void WeaponModel::fn_800632A0(float dt) {
+    field_0x0->Update(dt);
 }
 
-extern "C" void fn_8006327C(WeaponModel *model) {
-    model->field_0x0->StopMotion();
+void WeaponModel::fn_8006327C() {
+    field_0x0->StopMotion();
 }
 
-extern "C" void fn_80063258(WeaponModel *model, int arg1) {
-    model->field_0x0->RequestMotion(arg1);
+void WeaponModel::fn_80063258(int arg1) {
+    field_0x0->RequestMotion(arg1);
 }
 
-extern "C" Matrix34 *fn_80063234(WeaponModel *model, int index) {
-    return model->field_0x0->GetFrameMatrix(index);
+Matrix34 *WeaponModel::GetFrameMatrix(int index) {
+    return field_0x0->GetFrameMatrix(index);
 }
 
-extern "C" void fn_800631FC(WeaponModel *model, int partIndex, const Vector3 *scale) {
-    model->field_0x0->m_parts[partIndex].m_scale = *scale;
+void WeaponModel::fn_800631FC(int partIndex, const Vector3 *scale) {
+    field_0x0->m_parts[partIndex].m_scale = *scale;
 }
 
-extern "C" void fn_800631D0(WeaponModel *model) {
-    model->field_0x0->StartBlink();
+void WeaponModel::fn_800631D0() {
+    field_0x0->StartBlink();
 }
 
-extern "C" void fn_800631AC(WeaponModel *model) {
-    model->field_0x0->StopBlink();
+void WeaponModel::fn_800631AC() {
+    field_0x0->StopBlink();
 }
 
-extern "C" bool fn_80063178(WeaponModel *model) {
-    return model->field_0x0->IsBlinking();
+bool WeaponModel::fn_80063178() {
+    return field_0x0->IsBlinking();
 }
 
-extern "C" void fn_80063154(WeaponModel *model) {
-    model->field_0x0->Hide();
+void WeaponModel::fn_80063154() {
+    field_0x0->Hide();
 }
 
-extern "C" void fn_80063130(WeaponModel *model) {
-    model->field_0x0->Show();
+void WeaponModel::fn_80063130() {
+    field_0x0->Show();
 }
 
-extern "C" void fn_8006310C(WeaponModel *model, const Unk801A35ACParameters *parameters) {
-    model->field_0x0->SetMaterialParams(parameters);
+void WeaponModel::fn_8006310C(const Unk801A35ACParameters *parameters) {
+    field_0x0->SetMaterialParams(parameters);
 }

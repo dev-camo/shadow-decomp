@@ -68,6 +68,54 @@ class WeaponModel {
     /* Destroys the object at 0x0 (0x8006330C, through 0x80063358 and 0x800633A4). */
     ~WeaponModel();
 
+    /* The functions below pass their arguments on to the object's function named in each comment
+     * (behaviour from their bodies; purposes inferred where stated). */
+
+    /* fn_80063F94, with parameters, which it passes to fn_80038198 for each part's clump; the
+     * callback that reaches (fn_800381C4) tests parameters for null before it reads the float at
+     * 0x28. Vehicle::AirSaucer's slot fn_801B6208 passes its own parameter on, and EnemyWeapon's
+     * kind setter passes the parameters it holds (USA (GUPE8P) 0x801AB7C4). */
+    void fn_8006310C(const Unk801A35ACParameters *parameters);
+    /* fn_80063FFC; Weapon::WeaponBase's fn_8005CF64 calls it. */
+    void fn_80063130();
+    /* fn_8006407C; Weapon::WeaponBase's fn_8005CF38 calls it. */
+    void fn_80063154();
+    /* Returns whether bit 1 of the owned object's flag word is set (USA (GUPE8P) 0x80063178,
+     * through the getter at 0x800631A4). */
+    bool fn_80063178();
+    /* fn_800640FC; Vehicle::AirSaucer calls it when its damage timer runs out, after fn_800631D0 at
+     * each update of the timer. */
+    void fn_800631AC();
+    /* Sets bit 1 of the owned object's flag word (USA (GUPE8P) 0x800631D0;
+     * Weapon::Item::fn_8005F09C calls it). */
+    void fn_800631D0();
+    /* Stores *scale into m_parts[partIndex].m_scale of the owned object (USA (GUPE8P) 0x800631FC;
+     * scale and partIndex are unchecked). */
+    void fn_800631FC(int partIndex, const Vector3 *scale);
+    /* fn_8006414C: returns the matrix of the model's frame index. The North American Xbox release's
+     * function names itself in its check of the index (0x26A190). The frames are 0x34-byte records
+     * with the matrix at 0x4, in the array at 0xC of the owned object. fn_8006414C compares the
+     * signed index with the count at 0x4 (0x8006414C-0x80064154) and returns frame 0's matrix when
+     * the index is at or above the count (0x8006416C-0x80064174); a negative index is not rejected.
+     * The result points into that array, which is destroyed with the model
+     * (0x8006461C-0x80064624). */
+    Matrix34 *GetFrameMatrix(int index);
+    /* fn_80064178, with arg1 (Weapon::EggBazooka and Weapon::EggGun pass 1 before playing shot
+     * effects). */
+    void fn_80063258(int arg1);
+    /* fn_800642B4: calls stMtnControlWorkFlag(playWork, 0, 1, 0) on the play work of each of the
+     * object's parts that has one (Player::Npc::Tails::Tail calls it after fn_80063258). */
+    void fn_8006327C();
+    /* fn_80064320: advances the model by dt (inferred). */
+    void fn_800632A0(float dt);
+    /* fn_80064410: places the model at matrix: it converts matrix with ToRwMatrix into the
+     * modelling matrix of the frame at 0x18 of the owned object, updates that frame
+     * (RwFrameUpdateObjects) and calls fn_80063DAC. The const qualifier of matrix is inferred
+     * (fn_80064410 only reads it). */
+    void fn_800632C4(const Matrix34 *matrix);
+    /* fn_800644DC: places the model (Weapon::Item passes a position and a rotation). */
+    void fn_800632E8(const Vector3 *position, const UnkRotation3 *rotation);
+
     /* 0x00 */ boost::scoped_ptr<UnkModel_8006465C> field_0x0;
 
   private:
@@ -77,52 +125,5 @@ class WeaponModel {
     WeaponModel &operator=(const WeaponModel &);
 };
 CHECK_SIZEOF(WeaponModel, 0x4);
-
-extern "C" {
-/* The functions below pass their arguments on to the object's function named in each comment
- * (behaviour from their bodies; purposes inferred where stated). */
-/* fn_80063F94, with parameters, which it passes to fn_80038198 for each part's clump; the
- * callback that reaches (fn_800381C4) tests parameters for null before it reads the float at
- * 0x28. Vehicle::AirSaucer's slot fn_801B6208 passes its own parameter on, and EnemyWeapon's
- * kind setter passes the parameters it holds (USA (GUPE8P) 0x801AB7C4). */
-void fn_8006310C(WeaponModel *model, const Unk801A35ACParameters *parameters);
-/* fn_80063FFC; Weapon::WeaponBase's fn_8005CF64 calls it. */
-void fn_80063130(WeaponModel *model);
-/* fn_8006407C; Weapon::WeaponBase's fn_8005CF38 calls it. */
-void fn_80063154(WeaponModel *model);
-/* Sets bit 1 of the owned object's flag word (USA (GUPE8P) 0x800631D0; Weapon::Item::fn_8005F09C
- * calls it). */
-void fn_800631D0(WeaponModel *model);
-/* Stores *scale into m_parts[partIndex].m_scale of the owned object (USA (GUPE8P) 0x800631FC;
- * model, scale and partIndex are unchecked). */
-void fn_800631FC(WeaponModel *model, int partIndex, const Vector3 *scale);
-/* Returns whether bit 1 of the owned object's flag word is set (USA (GUPE8P) 0x80063178, through
- * the getter at 0x800631A4). */
-bool fn_80063178(WeaponModel *model);
-/* fn_800640FC; Vehicle::AirSaucer calls it when its damage timer runs out, after fn_800631D0 at
- * each update of the timer. */
-void fn_800631AC(WeaponModel *model);
-/* fn_8006414C: returns the matrix of the model's frame index (inferred from the callers, which
- * take the frame's position from it). The frames are 0x34-byte records with the matrix at 0x4,
- * in the array at 0xC of the owned object. fn_8006414C compares the signed index with the count
- * at 0x4 (0x8006414C-0x80064154) and returns frame 0's matrix when the index is at or above the
- * count (0x8006416C-0x80064174); a negative index is not rejected. The result points into that
- * array, which is destroyed with the model (0x8006461C-0x80064624). */
-Matrix34 *fn_80063234(WeaponModel *model, int index);
-/* fn_80064178: forwards model->field_0x0 and arg1 (behaviour from its body; Weapon::EggBazooka
- * and Weapon::EggGun pass 1 before playing shot effects). */
-void fn_80063258(WeaponModel *model, int arg1);
-/* fn_800642B4: calls stMtnControlWorkFlag(playWork, 0, 1, 0) on the play work of each of the
- * object's parts that has one (Player::Npc::Tails::Tail calls it after fn_80063258). */
-void fn_8006327C(WeaponModel *model);
-/* fn_80064320: advances the model by dt (inferred). */
-void fn_800632A0(WeaponModel *model, float dt);
-/* fn_80064410: places the model at matrix: it converts matrix with ToRwMatrix into the modelling
- * matrix of the frame at 0x18 of the owned object, updates that frame (RwFrameUpdateObjects) and
- * calls fn_80063DAC. The const qualifier of matrix is inferred (fn_80064410 only reads it). */
-void fn_800632C4(WeaponModel *model, const Matrix34 *matrix);
-/* fn_800644DC: places the model (Weapon::Item passes a position and a rotation). */
-void fn_800632E8(WeaponModel *model, const Vector3 *position, const UnkRotation3 *rotation);
-}
 
 #endif

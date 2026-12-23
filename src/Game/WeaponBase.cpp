@@ -37,13 +37,13 @@ void WeaponBase::fn_8005CF90(Vector3 *position, UnkRotation3 *rotation) const {
 
 void WeaponBase::fn_8005CF64() {
     if (field_0x1C != 0) {
-        fn_80063130(field_0x1C);
+        field_0x1C->fn_80063130();
     }
 }
 
 void WeaponBase::fn_8005CF38() {
     if (field_0x1C != 0) {
-        fn_80063154(field_0x1C);
+        field_0x1C->fn_80063154();
     }
 }
 

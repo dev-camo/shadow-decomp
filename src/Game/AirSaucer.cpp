@@ -217,7 +217,7 @@ void AirSaucer::fn_801B6348(UnkHitArgs_801B6348 &args) {
 
 void AirSaucer::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) {
     TVehicleBase::SetPosition(position, rotation);
-    fn_800632E8(m_model, position, rotation);
+    m_model->fn_800632E8(position, rotation);
     field_0x18.Clear();
     field_0x64 = m_position;
     field_0x118 = m_rotation;
@@ -229,11 +229,11 @@ void AirSaucer::SetPosition(const Vector3 *position, const UnkRotation3 *rotatio
 
 void AirSaucer::Update(float dt) {
     if (field_0x15C > 0.0f) {
-        fn_800631D0(m_model);
+        m_model->fn_800631D0();
         field_0x15C -= dt;
         if (field_0x15C <= 0.0f) {
             field_0x15C = 0.0f;
-            fn_800631AC(m_model);
+            m_model->fn_800631AC();
         }
     }
 
@@ -364,8 +364,8 @@ void AirSaucer::Update(float dt) {
     m_rotation =
         fn_8040F364(matrix * Vector3(0.0f, 0.0f, -1.0f), matrix * Vector3(0.0f, 1.0f, 0.0f));
 
-    fn_800632E8(m_model, &m_position, &m_rotation);
-    fn_800632A0(m_model, dt);
+    m_model->fn_800632E8(&m_position, &m_rotation);
+    m_model->fn_800632A0(dt);
 
     {
         UnkContainer_80097D98 ignored;
@@ -382,7 +382,7 @@ void AirSaucer::Update(float dt) {
         if (field_0x74 != 0) {
             /* The vehicle's field_0x74 always holds its Vehicle::Effect task (see
              * TVehicleBase). */
-            static_cast<Effect *>(field_0x74)->fn_8034F1D0(fn_80063234(m_model, 0));
+            static_cast<Effect *>(field_0x74)->fn_8034F1D0(m_model->GetFrameMatrix(0));
         }
         fn_801B6030(0);
         fn_801B6944();
@@ -418,29 +418,29 @@ void AirSaucer::fn_801B6254() {
 }
 
 void AirSaucer::fn_801B6220() {
-    fn_800631D0(m_model);
+    m_model->fn_800631D0();
 }
 
 void AirSaucer::fn_801B621C() {
-    fn_800631AC(m_model);
+    m_model->fn_800631AC();
 }
 
 bool AirSaucer::fn_801B6214() {
-    return fn_80063178(m_model);
+    return m_model->fn_80063178();
 }
 
 void AirSaucer::fn_801B6210() {
-    fn_80063154(m_model);
+    m_model->fn_80063154();
     field_0xD0.fn_801B4C4C();
 }
 
 void AirSaucer::fn_801B620C() {
-    fn_80063130(m_model);
+    m_model->fn_80063130();
     field_0xD0.fn_801B4CA0();
 }
 
 void AirSaucer::fn_801B6208(const Unk801A35ACParameters *parameters) {
-    fn_8006310C(m_model, parameters);
+    m_model->fn_8006310C(parameters);
 }
 
 void AirSaucer::fn_801B12EC() {
@@ -729,7 +729,7 @@ void AirSaucer::fn_801AFF80() {
     }
     m_model = new WeaponModel(RESOURCE_VEHICLE, &lbl_804CD0C8);
     if (field_0x74 != 0) {
-        fn_8034F250(field_0x74, fn_80063234(m_model, 0));
+        fn_8034F250(field_0x74, m_model->GetFrameMatrix(0));
     }
 }
 

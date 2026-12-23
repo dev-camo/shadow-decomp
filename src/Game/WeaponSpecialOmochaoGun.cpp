@@ -71,7 +71,7 @@ const char *OmochaoGun::s_name01 = "OmochaoGun01";
 const char *OmochaoGun::s_name02 = "OmochaoGun02";
 
 /* Calls RefreshEffect immediately after allocating field_0x1C; requires successful model
- * allocation (field_0x1C != 0) and usable frame 0 storage (fn_80063234(field_0x1C, 0)). */
+ * allocation (field_0x1C != 0) and usable frame 0 storage (field_0x1C->GetFrameMatrix(0)). */
 OmochaoGun::OmochaoGun(const boost::weak_ptr<CharInfo> &owner, int weaponType,
                        const UnkWeaponModelDesc_8006465C *modelDesc)
     : Weapon::WeaponLaserBase(owner, weaponType) {
@@ -95,14 +95,14 @@ OmochaoGun::~OmochaoGun() {
 void OmochaoGun::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     Weapon::WeaponBase::fn_8005CFF0(position, rotation);
     if (field_0x1C != 0) {
-        fn_800632E8(field_0x1C, position, rotation);
+        field_0x1C->fn_800632E8(position, rotation);
     }
 }
 
 void OmochaoGun::Update(float dt) {
     Weapon::WeaponGunBase::Update(dt);
     if (field_0x1C != 0) {
-        fn_800632A0(field_0x1C, dt);
+        field_0x1C->fn_800632A0(dt);
     }
     if (field_0x38 > 0) {
         RefreshEffect();
@@ -118,14 +118,14 @@ void OmochaoGun::Update(float dt) {
 
 void OmochaoGun::fn_8005CF64() {
     if (field_0x1C != 0) {
-        fn_80063130(field_0x1C);
+        field_0x1C->fn_80063130();
     }
     field_0x48 = false;
 }
 
 void OmochaoGun::fn_8005CF38() {
     if (field_0x1C != 0) {
-        fn_80063154(field_0x1C);
+        field_0x1C->fn_80063154();
     }
     field_0x48 = true;
 }
@@ -134,13 +134,13 @@ void OmochaoGun::fn_8005CF38() {
  * allocation in the constructor) and usable frame 0 storage (PlayShotSound also dereferences the
  * frame 0 pointer via fn_8040FB08). */
 float OmochaoGun::Shoot(const Vector3 &arg) {
-    UnkParams_80051D10 params = fn_80069424(this, fn_80063234(field_0x1C, 0), arg);
+    UnkParams_80051D10 params = fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg);
     params.field_0x38 = field_0x3C;
     return Fire(params);
 }
 
 float OmochaoGun::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    UnkParams_80051D10 params = fn_80069298(this, fn_80063234(field_0x1C, 0), arg, target);
+    UnkParams_80051D10 params = fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target);
     params.field_0x38 = field_0x3C;
     return Fire(params);
 }
@@ -149,7 +149,7 @@ void OmochaoGun::RefreshEffect() {
     if (!m_effect.expired()) {
         m_effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
     }
-    m_effect = fn_8005E468(fn_80063234(field_0x1C, 0), 0x1DF, m_owner);
+    m_effect = fn_8005E468(field_0x1C->GetFrameMatrix(0), 0x1DF, m_owner);
 }
 
 float OmochaoGun::Fire(const UnkParams_80051D10 &params) {
@@ -163,7 +163,7 @@ void OmochaoGun::PlayShotSound() {
     /* Matching workaround: named matrix local matches the original's mr r0, r3 / mr r4, r0 before
      * fn_8040FB08 (same pattern as WeaponSpecialShadowRifle.cpp). Revisit when another form with
      * the same code is found. */
-    Matrix34 *matrix = fn_80063234(field_0x1C, 0);
+    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE029, &position, 0, 1);
 }

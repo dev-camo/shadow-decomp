@@ -88,23 +88,24 @@ HeavyShot::~HeavyShot() {
 
 void HeavyShot::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponGunBase::fn_8005CFF0(position, rotation);
-    fn_800632E8(field_0x1C, position, rotation);
+    field_0x1C->fn_800632E8(position, rotation);
 }
 
 void HeavyShot::Update(float dt) {
     WeaponGunBase::Update(dt);
-    fn_800632A0(field_0x1C, dt);
+    field_0x1C->fn_800632A0(dt);
 }
 
 float HeavyShot::Shoot(const Vector3 &arg) {
-    fn_80051C34(kHeavyShotBulletKind, fn_80069424(this, fn_80063234(field_0x1C, 0), arg));
+    fn_80051C34(kHeavyShotBulletKind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.125f;
 }
 
 float HeavyShot::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(kHeavyShotBulletKind, fn_80069298(this, fn_80063234(field_0x1C, 0), arg, target));
+    fn_80051C34(kHeavyShotBulletKind,
+                fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 0.125f;
@@ -112,17 +113,17 @@ float HeavyShot::ShootAt(const Vector3 &arg, const Vector3 &target) {
 
 void HeavyShot::PlayShotEffects() {
     /* Matching workaround: the frame's matrix is a named local. The original copies the pointer
-     * that fn_80063234 returns to r0 before it sets up the fn_8040FB08 call (0x802F191C, USA
-     * (GUPE8P)), as MWCC does for a named variable; passing the call's result directly, also
-     * through an inline helper, moves it straight to r4 and gives 152 bytes against 156
-     * (measured). The second fn_80063234 result below goes straight to r4 in the original
-     * (0x802F1964). Whether the original names the pointer is not known. Revisit when another
-     * form with the same code is found. */
-    Matrix34 *matrix = fn_80063234(field_0x1C, 0);
+     * that WeaponModel::GetFrameMatrix returns to r0 before it sets up the fn_8040FB08 call
+     * (0x802F191C, USA (GUPE8P)), as MWCC does for a named variable; passing the call's result
+     * directly, also through an inline helper, moves it straight to r4 and gives 152 bytes against
+     * 156 (measured). The second WeaponModel::GetFrameMatrix result below goes straight to r4 in
+     * the original (0x802F1964). Whether the original names the pointer is not known. Revisit when
+     * another form with the same code is found. */
+    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
 
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x2012, &position, 0, 1, 0, 0);
-    fn_8005E418(fn_80063234(field_0x1C, 0), 0x287, m_owner);
+    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x287, m_owner);
 }
 
 void HeavyShot::Initialize() {

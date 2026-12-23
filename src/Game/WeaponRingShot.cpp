@@ -46,7 +46,7 @@ class RingShot : public WeaponGunBase {
     /* Plays sound 0x2011 at frame 0 (requiring a live sound manager from
      * UnkSoundManagerSingleton_80053164::Instance()) and spawns effect 0x19B at frame 0 through
      * fn_8005E418. Requires a live field_0x1C model with usable frame-0 storage
-     * (fn_80063234(field_0x1C, 0) is dereferenced by fn_8040FB08). When m_owner is live,
+     * (field_0x1C->GetFrameMatrix(0) is dereferenced by fn_8040FB08). When m_owner is live,
      * fn_8005E418 derives the effect's time-scale float pointer from offset 0x4 of the object at
      * CharInfo::field_0x60 and releases the owner lock before returning; that float storage must
      * remain valid while the effect is updated (an expired owner falls back to global storage). */
@@ -94,37 +94,37 @@ RingShot::~RingShot() {
 
 void RingShot::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponGunBase::fn_8005CFF0(position, rotation);
-    fn_800632E8(field_0x1C, position, rotation);
+    field_0x1C->fn_800632E8(position, rotation);
 }
 
 void RingShot::Update(float dt) {
     WeaponGunBase::Update(dt);
-    fn_800632A0(field_0x1C, dt);
+    field_0x1C->fn_800632A0(dt);
 }
 
 float RingShot::Shoot(const Vector3 &arg) {
-    fn_80051C34(kRingShotBulletKind, fn_80069424(this, fn_80063234(field_0x1C, 0), arg));
+    fn_80051C34(kRingShotBulletKind, fn_80069424(this, field_0x1C->GetFrameMatrix(0), arg));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f;
 }
 
 float RingShot::ShootAt(const Vector3 &arg, const Vector3 &target) {
-    fn_80051C34(kRingShotBulletKind, fn_80069298(this, fn_80063234(field_0x1C, 0), arg, target));
+    fn_80051C34(kRingShotBulletKind, fn_80069298(this, field_0x1C->GetFrameMatrix(0), arg, target));
     PlayShotEffects();
     fn_8005EB94(1);
     return 1.0f;
 }
 
 void RingShot::PlayShotEffects() {
-    /* Matching workaround: the frame's matrix is a named local so MWCC copies fn_80063234's
-     * return value through r0 before setting up fn_8040FB08. Revisit when another form with the
-     * same code is found. */
-    Matrix34 *matrix = fn_80063234(field_0x1C, 0);
+    /* Matching workaround: the frame's matrix is a named local so MWCC copies
+     * WeaponModel::GetFrameMatrix's return value through r0 before setting up fn_8040FB08. Revisit
+     * when another form with the same code is found. */
+    Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
 
     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x2011, &position, 0, 1, 0, 0);
-    fn_8005E418(fn_80063234(field_0x1C, 0), 0x19B, m_owner);
+    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x19B, m_owner);
 }
 
 void RingShot::Initialize() {

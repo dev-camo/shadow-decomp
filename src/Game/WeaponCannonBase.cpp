@@ -27,28 +27,30 @@ WeaponCannonBase::~WeaponCannonBase() {
 void WeaponCannonBase::fn_8005CFF0(const Vector3 *position, const UnkRotation3 *rotation) {
     WeaponBase::fn_8005CFF0(position, rotation);
     if (field_0x1C != 0) {
-        fn_800632E8(field_0x1C, position, rotation);
+        field_0x1C->fn_800632E8(position, rotation);
     }
 }
 
 void WeaponCannonBase::Update(float dt) {
     field_0x38 = 0;
     if (field_0x1C != 0) {
-        fn_800632A0(field_0x1C, dt);
+        field_0x1C->fn_800632A0(dt);
     }
 }
 
-/* Requires a live field_0x1C model with usable frame-0 storage (fn_80063234 is called unchecked). */
+/* Requires a live field_0x1C model with usable frame-0 storage (WeaponModel::GetFrameMatrix is
+ * called unchecked). */
 float WeaponCannonBase::fn_8005E07C() {
-    fn_80051C34(field_0x14, fn_80069540(this, fn_80063234(field_0x1C, 0)));
+    fn_80051C34(field_0x14, fn_80069540(this, field_0x1C->GetFrameMatrix(0)));
     PlayShotEffects();
     field_0x38 += 1;
     return 0.5f;
 }
 
-/* Requires a live field_0x1C model with usable frame-0 storage (fn_80063234 is called unchecked). */
+/* Requires a live field_0x1C model with usable frame-0 storage (WeaponModel::GetFrameMatrix is
+ * called unchecked). */
 UnkResult_80051B58 WeaponCannonBase::fn_8005E014() {
-    return fn_80051AF0(field_0x14, fn_80069540(this, fn_80063234(field_0x1C, 0)), 2.0f);
+    return fn_80051AF0(field_0x14, fn_80069540(this, field_0x1C->GetFrameMatrix(0)), 2.0f);
 }
 
 } // namespace Weapon

@@ -4,7 +4,7 @@
  *
  * Preconditions (unchecked):
  * - Update, fn_80239CEC, fn_80239CAC, fn_80277620, StartEffect, and PlayShootEffects require
- *   non-null field_0x1C with a valid frame 0 matrix (fn_80063234(field_0x1C, 0)).
+ *   non-null field_0x1C with a valid frame 0 matrix (field_0x1C->GetFrameMatrix(0)).
  * - m_muzzlePos is default-constructed with unset components and populated by Update; Update must
  *   populate m_muzzlePos before any sound path (fn_80239CEC, fn_80239C8C, PlayShootEffects) reads
  *   or binds it. fn_80239CEC passes &m_muzzlePos to fn_801D3DC8, which borrows it for the looping
@@ -135,7 +135,7 @@ VacuumPod::~VacuumPod() {
 void VacuumPod::Update(float dt) {
     WeaponVacuumBase::Update(dt);
 
-    m_muzzlePos = fn_8040FB08(fn_80063234(field_0x1C, 0));
+    m_muzzlePos = fn_8040FB08(field_0x1C->GetFrameMatrix(0));
 
     if (m_cooldown > 0.0f) {
         m_cooldown = Max(m_cooldown - dt, 0.0f);
@@ -148,7 +148,7 @@ void VacuumPod::Update(float dt) {
             boost::shared_ptr<CharInfo> charInfo = target->m_info.lock();
             if (charInfo) {
                 if (charInfo->field_0x5C == 1) {
-                    const Matrix34 *mat = fn_80063234(field_0x1C, 0);
+                    const Matrix34 *mat = field_0x1C->GetFrameMatrix(0);
                     Vector3 toMuzzle = m_muzzlePos - charInfo->m_position;
                     Vector3 parallel;
                     Vector3 perp;
@@ -188,14 +188,14 @@ void VacuumPod::Update(float dt) {
 
 void VacuumPod::fn_8005CF64() {
     if (field_0x1C != 0) {
-        fn_80063130(field_0x1C);
+        field_0x1C->fn_80063130();
     }
     m_hidden = false;
 }
 
 void VacuumPod::fn_8005CF38() {
     if (field_0x1C != 0) {
-        fn_80063154(field_0x1C);
+        field_0x1C->fn_80063154();
     }
     m_hidden = true;
 }
@@ -204,7 +204,7 @@ void VacuumPod::fn_80239CEC() {
     WeaponVacuumBase::fn_80239CEC();
     StartEffect();
     m_cooldown = 0.0f;
-    fn_80063258(field_0x1C, 2);
+    field_0x1C->fn_80063258(2);
     m_soundHandle.fn_801D455C();
     m_soundHandle = fn_801D3DC8(0x2024, &m_muzzlePos, this);
 }
@@ -212,7 +212,7 @@ void VacuumPod::fn_80239CEC() {
 void VacuumPod::fn_80239CAC() {
     WeaponVacuumBase::fn_80239CAC();
     StopEffect();
-    fn_80063258(field_0x1C, 0);
+    field_0x1C->fn_80063258(0);
     m_soundHandle.fn_801D455C();
 }
 
@@ -227,11 +227,11 @@ void VacuumPod::fn_80239A34(const Vector3 *position) {
 }
 
 const Matrix34 *VacuumPod::fn_80277620() {
-    return fn_80063234(field_0x1C, 0);
+    return field_0x1C->GetFrameMatrix(0);
 }
 
 void VacuumPod::StartEffect() {
-    m_effect = fn_8005E468(fn_80063234(field_0x1C, 0), 0x13E, m_owner);
+    m_effect = fn_8005E468(field_0x1C->GetFrameMatrix(0), 0x13E, m_owner);
     if (m_hidden && !m_effect.expired()) {
         m_effect.lock()->SetFlags(Effect::System::ELEMENT_FLAG_8);
     }
@@ -245,8 +245,8 @@ void VacuumPod::StopEffect() {
 }
 
 void VacuumPod::PlayShootEffects() {
-    fn_80063258(field_0x1C, 1);
-    fn_8005E418(fn_80063234(field_0x1C, 0), 0x141, m_owner);
+    field_0x1C->fn_80063258(1);
+    fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x141, m_owner);
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x2027, &m_muzzlePos, 0, 1);
 }
 
