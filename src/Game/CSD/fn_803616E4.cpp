@@ -6,7 +6,7 @@
 namespace Chao {
 namespace CSD {
 
-int fn_8036172C(const Node *element) {
+int GetBlendMode(const Node *element) {
     return element->packed & 0xFF;
 }
 
@@ -14,23 +14,23 @@ int fn_80361720(const Node *element) {
     return (element->packed >> 8) & 3;
 }
 
-int fn_80361714(const Node *element) {
+int GetFilter(const Node *element) {
     return (element->packed >> 12) & 3;
 }
 
-int fn_80361708(const Node *element) {
+int GetFlipU(const Node *element) {
     return (element->packed >> 10) & 1;
 }
 
-int fn_803616FC(const Node *element) {
+int GetFlipV(const Node *element) {
     return (element->packed >> 11) & 1;
 }
 
-int fn_803616F0(const Node *element) {
+int GetAddressU(const Node *element) {
     return (element->packed >> 16) & 3;
 }
 
-int fn_803616E4(const Node *element) {
+int GetAddressV(const Node *element) {
     return (element->packed >> 18) & 3;
 }
 

@@ -74,7 +74,7 @@ int CTexListRW::Load(const void *data, u32 size) {
 }
 
 /* A negative texture number selects no texture. */
-void CTexListRW::fn_803637CC(int texture, const std::int32_t *values, int valueCount) {
+void CTexListRW::SetTexture(int texture, const std::int32_t *values, int valueCount) {
     if (texture < 0) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
         return;
@@ -88,8 +88,8 @@ void CTexListRW::fn_803637CC(int texture, const std::int32_t *values, int valueC
     }
 }
 
-void CTexListRW::fn_80363724(int addressU, int addressV, const std::int32_t *values,
-                             int valueCount) {
+void CTexListRW::SetAddressing(int addressU, int addressV, const std::int32_t *values,
+                               int valueCount) {
     int u;
     int v;
 
@@ -113,7 +113,7 @@ void CTexListRW::fn_80363724(int addressU, int addressV, const std::int32_t *val
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSV, (void *)v);
 }
 
-void CTexListRW::fn_803636C8(int texture, int filter, const std::int32_t *values, int valueCount) {
+void CTexListRW::SetFilter(int texture, int filter, const std::int32_t *values, int valueCount) {
     int rwFilter;
 
     switch (filter) {

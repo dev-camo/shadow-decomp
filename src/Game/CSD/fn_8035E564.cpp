@@ -14,11 +14,11 @@ namespace CSD {
 static inline void SetElementState(const Node *element, const MotionPattern *entry) {
     GetRenderState().SetField0x30(entry->channels.named.field_0x30);
     if (entry->textures != NULL) {
-        GetRenderState().SetFilter(fn_80361714(element));
-        GetRenderState().SetAddressing(fn_803616F0(element), fn_803616E4(element));
+        GetRenderState().SetFilter(GetFilter(element));
+        GetRenderState().SetAddressing(GetAddressU(element), GetAddressV(element));
     }
 
-    switch (fn_8036172C(element)) {
+    switch (GetBlendMode(element)) {
     case 0:
         GetRenderState().SetBlendMode(1);
         break;

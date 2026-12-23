@@ -7,7 +7,7 @@
 namespace Chao {
 namespace CSD {
 
-void CPlatformRW::fn_803632E4(int blendMode, const std::int32_t *values, int valueCount) {
+void CPlatformRW::SetBlendMode(int blendMode, const std::int32_t *values, int valueCount) {
     int srcBlend;
     int destBlend;
 

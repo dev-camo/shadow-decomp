@@ -33,9 +33,10 @@ class CPlatform : public CBase {
     virtual int IsBigEndian() = 0;
     /* Slots called by RenderState; the parameters are inferred from its calls (the array is
      * RenderState's three words at 0x30, passed with their count). The implementations
-     * read only the first argument: fn_803632E4 sets two render states from a mode of 0 or 1, and
-     * fn_803632A0 and fn_80363198 each set one render state to whether the mode is 1. */
-    virtual void fn_803632E4(int blendMode, const std::int32_t *values, int valueCount) = 0;
+     * read only the first argument: SetBlendMode (name inferred) sets the two blend factors, for
+     * additive (0) or normal alpha blending (1), and fn_803632A0 and fn_80363198 each set one
+     * render state to whether the mode is 1. */
+    virtual void SetBlendMode(int blendMode, const std::int32_t *values, int valueCount) = 0;
     virtual void fn_803632A0(int mode, const std::int32_t *values, int valueCount) = 0;
     /* Name from the RenderWare implementation's assert text. DrawQuadElement and DrawTextElement
      * pass the four vertices of a quad; the implementations read only the vertices and their

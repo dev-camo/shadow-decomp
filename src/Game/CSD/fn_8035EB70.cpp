@@ -79,11 +79,11 @@ void RenderState::Apply() {
     }
 
     if (m_texList != NULL) {
-        m_texList->fn_803637CC(m_texture, m_field_0x30, 3);
-        m_texList->fn_80363724(m_addressU, m_addressV, m_field_0x30, 3);
-        m_texList->fn_803636C8(m_texture, m_filter, m_field_0x30, 3);
+        m_texList->SetTexture(m_texture, m_field_0x30, 3);
+        m_texList->SetAddressing(m_addressU, m_addressV, m_field_0x30, 3);
+        m_texList->SetFilter(m_texture, m_filter, m_field_0x30, 3);
     }
-    GetPlatform()->fn_803632E4(m_blendMode, m_field_0x30, 3);
+    GetPlatform()->SetBlendMode(m_blendMode, m_field_0x30, 3);
     if (m_textured) {
         GetPlatform()->fn_803632A0(m_field_0x24, m_field_0x30, 3);
     } else {

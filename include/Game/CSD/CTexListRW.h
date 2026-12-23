@@ -53,10 +53,10 @@ class CTexListRW : public CTexList {
         return RCPtr<CTexList>(new CTexListRW, RCPtr<CTexList>::DeleteRelease());
     }
     virtual int Load(const void *data, u32 size);
-    virtual void fn_803637CC(int texture, const std::int32_t *values, int valueCount);
-    virtual void fn_803636C8(int texture, int filter, const std::int32_t *values, int valueCount);
-    virtual void fn_80363724(int addressU, int addressV, const std::int32_t *values,
-                             int valueCount);
+    virtual void SetTexture(int texture, const std::int32_t *values, int valueCount);
+    virtual void SetFilter(int texture, int filter, const std::int32_t *values, int valueCount);
+    virtual void SetAddressing(int addressU, int addressV, const std::int32_t *values,
+                               int valueCount);
 
     /* 0x08 */ RwTexDictionary *m_dict;
     /* 0x0C */ TexArray *m_textures;
