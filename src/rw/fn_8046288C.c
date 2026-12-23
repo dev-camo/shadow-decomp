@@ -1,378 +1,133 @@
-/* RenderWare GameCube world device: waiting for instanced data, the default render callback of
- * atomics and world sectors, the all-in-one node callbacks, the vertex descriptor setup, vertex
- * formats and their geometry and world plugin, and the platform pipelines. The original file name
- * is unknown. */
+/* RenderWare GameCube world pipelines: waiting for instanced data, the default render callback of
+ * atomics and world sectors, the all-in-one node callbacks, and the instancing mode. A debug build
+ * of another GameCube game with this version of the library has these functions in gcpipe.c. */
 #include "rw/rpworld.h"
 #include <dolphin/gx.h>
 #include <math.h>
-#include "layout_check.h"
-
-RpGameCubeVertexFormat lbl_805E1688; /* the default vertex format */
 
 RwInt32 lbl_805EDDD8 = 1; /* the instancing optimisation mode (inferred) */
 
-/* declared in reverse address order (the compiler places them in .sbss last first) */
-RwModuleInfo lbl_805F1528; /* the vertex format module (inferred) */
-RwInt32 lbl_805F1524;      /* world plugin offset of the vertex format */
-RwInt32 lbl_805F1520;      /* geometry plugin offset of the vertex format */
+void fn_8046288C(RwResEntry *resEntry) {
+    RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(resEntry + 1);
 
-void fn_8046288C(RwResEntry *repEntry) {
-    RpGameCubeInstanceData *instance = (RpGameCubeInstanceData *)(repEntry + 1);
-
-    RPGAMECUBEWAITDRAWSYNC(instance->syncToken);
+    RPGAMECUBEWAITDRAWSYNC(vbHeader->syncToken);
 }
 
 /* Renders an atomic's or world sector's meshes from their display lists. A world sector whose
  * positions are fixed point is drawn relative to its box's corner, truncated toward zero to a
  * multiple of the fixed point step (x - fmod(x, step)). */
-void *fn_80462914(void *object, RpGameCubeRenderMesh *renderMesh) {
-    RpGameCubeInstanceData *instance = (RpGameCubeInstanceData *)(renderMesh->repEntry + 1);
-    RpGameCubeDisplayList *displayList;
-    RwMatrix *ltm;
-    RpGameCubeVertexFormat *format;
-    RwMatrix origin;
-    RpGameCubeMaterialColorCallBack setMaterialColor;
-    RpMesh *mesh;
+void *fn_80462914(void *object, RpGameCubeRenderMesh *pipeData) {
     RwUInt32 numMeshes;
+    RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
+    RpGameCubeVertexDescriptor *vAttr = vbHeader->vertexDescriptors;
+    RpGameCubeDisplayList *dList = (RpGameCubeDisplayList *)&vAttr[vbHeader->numVertexDescriptors];
+    RpMesh *mesh;
+    RwMatrix *ltm;
+    RpGameCubeVertexFormat *vtxFmt;
+    RpGameCubeMaterialColorCallBack matFunc;
+    RwMatrix offsetMatrix;
 
-    displayList =
-        (RpGameCubeDisplayList *)instance->vertexDescriptors + instance->numVertexDescriptors;
-    instance->syncToken = lbl_805EDF40;
+    vbHeader->syncToken = lbl_805EDF40;
     if (((RwObject *)object)->type == rpATOMIC) {
-        ltm = RwFrameGetLTM(((RpAtomic *)object)->object.parent);
-        format = GAMECUBEVERTEXFORMAT(((RpAtomic *)object)->geometry);
-    } else {
-        format = GAMECUBEWORLDVERTEXFORMAT(lbl_805F15B4->curWorld);
-        if (format != NULL && format->posType != GX_F32) {
-            RpWorldSector *sector = object;
-            RwReal step;
+        RpAtomic *atomic = object;
 
-            RwMatrixSetIdentity(&origin);
-            step = 1.0f / (1 << format->posFrac);
-            origin.pos.x =
-                sector->boundingBox.inf.x - (RwReal)fmod(sector->boundingBox.inf.x, step);
-            origin.pos.y =
-                sector->boundingBox.inf.y - (RwReal)fmod(sector->boundingBox.inf.y, step);
-            origin.pos.z =
-                sector->boundingBox.inf.z - (RwReal)fmod(sector->boundingBox.inf.z, step);
-            ltm = &origin;
+        ltm = RwFrameGetLTM(atomic->object.parent);
+        vtxFmt = GAMECUBEVERTEXFORMAT(atomic->geometry);
+    } else {
+        vtxFmt = GAMECUBEWORLDVERTEXFORMAT(lbl_805F15B4->curWorld);
+        if (vtxFmt != NULL && vtxFmt->posType != GX_F32) {
+            RwReal scale;
+            RwReal recipScale;
+            RwV3d *inf;
+
+            RwMatrixSetIdentity(&offsetMatrix);
+            scale = 1 << vtxFmt->posFrac;
+            recipScale = 1.0f / scale;
+            inf = &((RpWorldSector *)object)->boundingBox.inf;
+            offsetMatrix.pos.x = inf->x - (RwReal)fmod(inf->x, recipScale);
+            offsetMatrix.pos.y = inf->y - (RwReal)fmod(inf->y, recipScale);
+            offsetMatrix.pos.z = inf->z - (RwReal)fmod(inf->z, recipScale);
+            ltm = &offsetMatrix;
         } else {
             ltm = NULL;
         }
     }
 
-    fn_80462C30(format, renderMesh);
-    if (renderMesh->geometryFlags & rpGEOMETRYNORMALS) {
+    fn_80462C30(vtxFmt, pipeData);
+    if (pipeData->geometryFlags & rpGEOMETRYNORMALS) {
         fn_804950AC(ltm, TRUE);
     } else {
         fn_804950AC(ltm, FALSE);
     }
-    setMaterialColor =
-        fn_804655D4(renderMesh->geometryFlags, renderMesh->lightMask, renderMesh->hasAmbient,
-                    instance->flags & rpGAMECUBEINSTANCEPRELITALPHA);
-    numMeshes = renderMesh->meshHeader->numMeshes;
-    mesh = (RpMesh *)(renderMesh->meshHeader + 1);
+    matFunc = fn_804655D4(pipeData->geometryFlags, pipeData->lightMask, pipeData->hasAmbient,
+                          vbHeader->flags & rpGAMECUBEINSTANCEPRELITALPHA);
+    numMeshes = pipeData->meshHeader->numMeshes;
+    mesh = (RpMesh *)(pipeData->meshHeader + 1);
 
-    if (renderMesh->geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
+    if (pipeData->geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         while (numMeshes-- != 0) {
             RwTexture *texture = mesh->material->texture;
 
             fn_80499C38(texture, 0);
             if (texture != NULL && texture->raster != NULL) {
-                fn_80497778(
-                    (RWPLUGINOFFSET(RwGameCubeRasterExt, texture->raster->parent, lbl_805F1658)
-                         ->flags &
-                     1) ^
-                    1);
+                RwGameCubeRasterExt *rasExt =
+                    RWPLUGINOFFSET(RwGameCubeRasterExt, texture->raster->parent, lbl_805F1658);
+
+                fn_80497778((rasExt->flags & rwGAMECUBERASTERHASALPHA) ? FALSE : TRUE);
             } else {
                 fn_80497778(TRUE);
             }
-            if (setMaterialColor != NULL) {
-                setMaterialColor(&renderMesh->ambientColor, &mesh->material->color,
-                                 mesh->material->surfaceProps.ambient);
+            if (matFunc != NULL) {
+                matFunc(&pipeData->ambientColor, &mesh->material->color,
+                        mesh->material->surfaceProps.ambient);
             }
-            GXCallDisplayList(displayList->data, displayList->size);
-            displayList++;
+            GXCallDisplayList(dList->data, dList->size);
+            dList++;
             mesh++;
         }
     } else {
         fn_80497778(TRUE);
         while (numMeshes-- != 0) {
-            if (setMaterialColor != NULL) {
-                setMaterialColor(&renderMesh->ambientColor, &mesh->material->color,
-                                 mesh->material->surfaceProps.ambient);
+            if (matFunc != NULL) {
+                matFunc(&pipeData->ambientColor, &mesh->material->color,
+                        mesh->material->surfaceProps.ambient);
             }
-            GXCallDisplayList(displayList->data, displayList->size);
-            displayList++;
+            GXCallDisplayList(dList->data, dList->size);
+            dList++;
             mesh++;
         }
     }
     return object;
 }
 
-void fn_80462BF0(RxPipelineNode *node, RxGameCubeAllInOneCallBack callBack) {
-    ((RxGameCubeAllInOneData *)node->privateData)->instanceCallBack = callBack;
+void fn_80462BF0(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback) {
+    RxGameCubeAllInOneData *nodeData = (RxGameCubeAllInOneData *)node->privateData;
+
+    nodeData->instanceCallBack = callback;
 }
 
-void fn_80462BFC(RxPipelineNode *node, RxGameCubeAllInOneCallBack callBack) {
-    ((RxGameCubeAllInOneData *)node->privateData)->reinstanceCallBack = callBack;
+void fn_80462BFC(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback) {
+    RxGameCubeAllInOneData *nodeData = (RxGameCubeAllInOneData *)node->privateData;
+
+    nodeData->reinstanceCallBack = callback;
 }
 
-void fn_80462C08(RxPipelineNode *node, RxGameCubeAllInOneCallBack callBack) {
-    ((RxGameCubeAllInOneData *)node->privateData)->lightingCallBack = callBack;
+void fn_80462C08(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback) {
+    RxGameCubeAllInOneData *nodeData = (RxGameCubeAllInOneData *)node->privateData;
+
+    nodeData->lightingCallBack = callback;
 }
 
-void fn_80462C14(RxPipelineNode *node, RxGameCubeAllInOneCallBack callBack) {
-    ((RxGameCubeAllInOneData *)node->privateData)->renderCallBack = callBack;
+void fn_80462C14(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback) {
+    RxGameCubeAllInOneData *nodeData = (RxGameCubeAllInOneData *)node->privateData;
+
+    nodeData->renderCallBack = callback;
 }
 
-void fn_80462C20(RwInt32 mode) {
-    lbl_805EDDD8 = mode;
+void fn_80462C20(RwInt32 optimize) {
+    lbl_805EDDD8 = optimize;
 }
 
 RwInt32 fn_80462C28(void) {
     return lbl_805EDDD8;
-}
-
-/* Sets the GX vertex descriptors, formats and arrays of a mesh's instanced data */
-void fn_80462C30(RpGameCubeVertexFormat *format, RpGameCubeRenderMesh *renderMesh) {
-    RwUInt32 index = 0;
-    RpGameCubeInstanceData *instance;
-
-    if (format == NULL) {
-        format = &lbl_805E1688;
-    }
-    instance = (RpGameCubeInstanceData *)(renderMesh->repEntry + 1);
-    GXClearVtxDesc();
-    GXSetVtxDesc(GX_VA_POS, instance->vertexDescriptors[index].type);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, format->posType, format->posFrac);
-    GXSetArray(GX_VA_POS, instance->vertexDescriptors[index].data,
-               instance->vertexDescriptors[index].stride);
-    index++;
-
-    if (renderMesh->geometryFlags & rpGEOMETRYNORMALS) {
-        if (format->normalNbt) {
-            GXSetVtxDesc(GX_VA_NBT, instance->vertexDescriptors[index].type);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NBT, GX_NRM_NBT, format->normalType, 0);
-            GXSetArray(GX_VA_NBT, instance->vertexDescriptors[index].data,
-                       instance->vertexDescriptors[index].stride);
-            index++;
-        } else {
-            GXSetVtxDesc(GX_VA_NRM, instance->vertexDescriptors[index].type);
-            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_NRM_XYZ, format->normalType, 0);
-            GXSetArray(GX_VA_NRM, instance->vertexDescriptors[index].data,
-                       instance->vertexDescriptors[index].stride);
-            index++;
-        }
-    }
-    if (renderMesh->geometryFlags & rpGEOMETRYPRELIT) {
-        GXSetVtxDesc(GX_VA_CLR0, instance->vertexDescriptors[index].type);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0,
-                        format->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB, format->colorType,
-                        0);
-        GXSetArray(GX_VA_CLR0, instance->vertexDescriptors[index].data,
-                   instance->vertexDescriptors[index].stride);
-        index++;
-    }
-    if (renderMesh->geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
-        GXAttr attribute = GX_VA_TEX0;
-
-        while (index < instance->numVertexDescriptors) {
-            GXSetVtxDesc(attribute, instance->vertexDescriptors[index].type);
-            GXSetVtxAttrFmt(GX_VTXFMT0, attribute, GX_TEX_ST,
-                            format->texCoordType[attribute - GX_VA_TEX0],
-                            format->texCoordFrac[attribute - GX_VA_TEX0]);
-            GXSetArray(attribute, instance->vertexDescriptors[index].data,
-                       instance->vertexDescriptors[index].stride);
-            index++;
-            attribute++;
-        }
-    }
-}
-
-RpGameCubeVertexFormat *fn_80462E1C(void) {
-    return &lbl_805E1688;
-}
-
-/* geometry and world plugin constructor and destructor of the vertex format */
-void *fn_80462E28(void *object, RwInt32 offset, RwInt32 size) {
-    *RWPLUGINOFFSET(RpGameCubeVertexFormat *, object, offset) = NULL;
-    return object;
-}
-
-void *fn_80462E34(void *object, RwInt32 offset, RwInt32 size) {
-    if (*RWPLUGINOFFSET(RpGameCubeVertexFormat *, object, offset) != NULL) {
-        fn_804630C0(*RWPLUGINOFFSET(RpGameCubeVertexFormat *, object, offset));
-    }
-    return object;
-}
-
-/* engine plugin constructor: the default vertex format */
-void *fn_80462E70(void *instance, RwInt32 offset, RwInt32 size) {
-    if (++lbl_805F1528.numInstances == 1) {
-        fn_80462FAC(&lbl_805E1688);
-    }
-    return instance;
-}
-
-/* engine plugin destructor */
-void *fn_80462EC0(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F1528.numInstances--;
-    return instance;
-}
-
-/* Attaches the vertex format plugin: TRUE on success */
-RwBool fn_80462ED4(void) {
-    if (fn_80485D78(0, rwID_VERTEXFMTPLUGIN, fn_80462E70, fn_80462EC0) < 0) {
-        return FALSE;
-    }
-    lbl_805F1520 = fn_8045994C(sizeof(RpGameCubeVertexFormat *), rwID_VERTEXFMTPLUGIN, fn_80462E28,
-                               fn_80462E34, NULL);
-    if (lbl_805F1520 < 0) {
-        return FALSE;
-    }
-    return (lbl_805F1524 = fn_80460790(sizeof(RpGameCubeVertexFormat *), rwID_VERTEXFMTPLUGIN,
-                                       fn_80462E28, fn_80462E34, NULL)) >= 0;
-}
-
-void fn_80462F7C(RpGameCubeVertexFormat *format, RwUInt8 type, RwUInt8 frac) {
-    format->posType = type;
-    format->posFrac = frac;
-}
-
-void fn_80462F88(RpGameCubeVertexFormat *format, RwUInt8 type, RwUInt8 nbt) {
-    format->normalType = type;
-    format->normalNbt = nbt;
-}
-
-void fn_80462F94(RpGameCubeVertexFormat *format, RwInt32 index, RwUInt8 type, RwUInt8 frac) {
-    format->texCoordType[index - 1] = type;
-    format->texCoordFrac[index - 1] = frac;
-}
-
-void fn_80462FA4(RpGameCubeVertexFormat *format, RwUInt8 type) {
-    format->colorType = type;
-}
-
-/* Initialises a vertex format: floats, RGBA8 colors */
-#define VTXFMTINIT(format)                                                                         \
-    do {                                                                                           \
-        (format)->posType = GX_F32;                                                                \
-        (format)->normalType = GX_F32;                                                             \
-        (format)->texCoordType[0] = GX_F32;                                                        \
-        (format)->texCoordType[1] = GX_F32;                                                        \
-        (format)->texCoordType[2] = GX_F32;                                                        \
-        (format)->texCoordType[3] = GX_F32;                                                        \
-        (format)->texCoordType[4] = GX_F32;                                                        \
-        (format)->texCoordType[5] = GX_F32;                                                        \
-        (format)->texCoordType[6] = GX_F32;                                                        \
-        (format)->texCoordType[7] = GX_F32;                                                        \
-        (format)->colorType = GX_RGBA8;                                                            \
-        (format)->field_0xB = 1;                                                                   \
-        (format)->posFrac = 0;                                                                     \
-        (format)->texCoordFrac[0] = 0;                                                             \
-        (format)->texCoordFrac[1] = 0;                                                             \
-        (format)->texCoordFrac[2] = 0;                                                             \
-        (format)->texCoordFrac[3] = 0;                                                             \
-        (format)->texCoordFrac[4] = 0;                                                             \
-        (format)->texCoordFrac[5] = 0;                                                             \
-        (format)->texCoordFrac[6] = 0;                                                             \
-        (format)->texCoordFrac[7] = 0;                                                             \
-        (format)->normalNbt = 0;                                                                   \
-        (format)->refCount = 1;                                                                    \
-    } while (0)
-
-void fn_80462FAC(RpGameCubeVertexFormat *format) {
-    VTXFMTINIT(format);
-}
-
-RpGameCubeVertexFormat *fn_8046301C(void) {
-    RpGameCubeVertexFormat *format =
-        RwMalloc(sizeof(RpGameCubeVertexFormat), rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE);
-
-    VTXFMTINIT(format);
-    return format;
-}
-
-/* Releases a vertex format: frees it with the last reference */
-#define VTXFMTRELEASE(format)                                                                      \
-    do {                                                                                           \
-        if ((format)->refCount == 1) {                                                             \
-            RwFree(format);                                                                        \
-        } else {                                                                                   \
-            (format)->refCount--;                                                                  \
-        }                                                                                          \
-    } while (0)
-
-void fn_804630C0(RpGameCubeVertexFormat *format) {
-    VTXFMTRELEASE(format);
-}
-
-void fn_80463104(RpGeometry *geometry, RpGameCubeVertexFormat *format) {
-    RpGameCubeVertexFormat **slot = &GAMECUBEVERTEXFORMAT(geometry);
-
-    if (*slot != NULL) {
-        VTXFMTRELEASE(*slot);
-    }
-    *slot = format;
-    (*slot)->refCount++;
-}
-
-/* Attaches the world device plugins: TRUE on success */
-RwBool fn_8046318C(void) {
-    if (!fn_80462ED4()) {
-        return FALSE;
-    }
-    if (!fn_804647C8()) {
-        return FALSE;
-    }
-    return TRUE;
-}
-
-/* the platform pipeline open and close steps */
-RwBool fn_804631CC(void) {
-    return TRUE;
-}
-
-void fn_804631D4(void) {}
-
-RwBool fn_804631D8(void) {
-    RxPipeline *pipeline = fn_80463D28(rwID_WORLDPLUGIN, 0, fn_80463F10, NULL, fn_80463DF4,
-                                       (RpGameCubeSectorCallBack)fn_80462914);
-
-    if (pipeline != NULL) {
-        RXPIPELINEGLOBAL(platformWorldSectorPipeline) = pipeline;
-        fn_804626F8(pipeline);
-        return TRUE;
-    }
-    return FALSE;
-}
-
-void fn_80463244(void) {
-    fn_804626F8(NULL);
-    if (RXPIPELINEGLOBAL(platformWorldSectorPipeline) != NULL) {
-        fn_8049B800(RXPIPELINEGLOBAL(platformWorldSectorPipeline));
-        RXPIPELINEGLOBAL(platformWorldSectorPipeline) = NULL;
-    }
-}
-
-RwBool fn_80463298(void) {
-    RxPipeline *pipeline =
-        fn_8046335C(rwID_WORLDPLUGIN, 0, (RpGameCubeInstanceCallBack)fn_804639AC, fn_80463840,
-                    fn_80463428, (RpGameCubeRenderCallBack)fn_80462914);
-
-    if (pipeline != NULL) {
-        RXPIPELINEGLOBAL(platformAtomicPipeline) = pipeline;
-        fn_80462734(pipeline);
-        return TRUE;
-    }
-    return FALSE;
-}
-
-void fn_80463308(void) {
-    fn_80462734(NULL);
-    if (RXPIPELINEGLOBAL(platformAtomicPipeline) != NULL) {
-        fn_8049B800(RXPIPELINEGLOBAL(platformAtomicPipeline));
-        RXPIPELINEGLOBAL(platformAtomicPipeline) = NULL;
-    }
 }
