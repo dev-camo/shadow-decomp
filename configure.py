@@ -2155,16 +2155,10 @@ config.libs = [
             # of 49 words differ: the original loads the weapon type right after operator new and
             # the saved registers trade places.
             Object(NonMatching, "Game/BkGiant.cpp", cflags=cflags_game_cpp),
-            # The split covers the whole original file: USA (GUPE8P) .text 0x80289790-0x8028CD0C
-            # with its .rodata, .data, .sdata, .sbss and .sdata2. Normal builds link the original
-            # object. This source emits all 143 of the split's functions, 141 of them with the
-            # original's instructions, plus 190 definitions only this build has (184 weak copies of
-            # shared inline functions and six local template constructors). PierrotBall's
-            # constructor differs in evaluation order (see its comment), and fn_80289818 addresses
-            # its three resource names at other .rodata offsets. The .rodata (1804 bytes against
-            # 2000) lacks the type names of CharaColliBase, CharaColliBaseCharInfo and the four
-            # TNumEdit classes, which the original emits, and orders the rest differently.
-            Object(NonMatching, "Game/EggPierrot.cpp", cflags=cflags_game_noauto),
+            # One function differs: fn_80289818 addresses its three resource names 0x10 bytes lower.
+            # The original's .rodata starts with 0x1C zero bytes, and ToRwV3d.h's template accounts
+            # for the first 0xC of them only.
+            Object(NonMatching, "Game/EggPierrot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyVacuumBullet.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyVacuumObject.cpp", cflags=cflags_game_cpp),
             # 53 of 54 functions match; fn_800ADDD8 swaps r0 and r4 (see its definition).

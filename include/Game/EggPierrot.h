@@ -92,6 +92,13 @@ CHECK_SIZEOF(UnkEggPierrotSetData_8028AC50, 0x34);
 /* EggPierrot::PierrotBall (class name from RTTI): the ball the enemy stands on. */
 class PierrotBall {
   public:
+    /* What fn_8028B364 does each update. It is an enumeration: the PS2 release (SLUS-21261) keeps
+     * the state in one byte (0x55B578). The names are inferred from that function. */
+    enum State {
+        STATE_START, /* sets flag 1 of the target and goes on as in STATE_ROLL */
+        STATE_ROLL   /* rolls with the enemy; no code of the enemy or its AI sets it */
+    };
+
     explicit PierrotBall(EggPierrot *owner);
     ~PierrotBall();
 
@@ -116,7 +123,7 @@ class PierrotBall {
     /* 0x28 */ float field_0x28;
     /* 0x2C */ float field_0x2C;
     /* 0x30 */ bool field_0x30;
-    /* 0x34 */ int field_0x34;
+    /* 0x34 */ State m_state;
     /* 0x38 */ float field_0x38;
     /* 0x3C */ UnkSoundHandle_801D3DC8 field_0x3C;
     /* 0x58 */ UnkBitFlagWord<unsigned long> field_0x58;
@@ -137,16 +144,29 @@ class BakudanManager {
     void fn_8028C100();
     void fn_8028C010();
 
-    // Sets the state that fn_8028C5D8 runs (name inferred).
-    void SetState(int state) {
+    /* What fn_8028C5D8 does each update. It is an enumeration: the PS2 release (SLUS-21261) keeps
+     * the state in one byte (0x55C9FC). The names are inferred from that function. */
+    enum State {
+        STATE_START,    /* refills the bombs and goes on to STATE_REFILL */
+        STATE_REFILL,   /* refills the bombs */
+        STATE_THROW,    /* throws the third bomb and returns to STATE_START */
+        STATE_FADE_OUT, /* lets the bombs fade out */
+        STATE_NONE      /* nothing; no code of the enemy or its AI sets it */
+    };
+
+    /* Sets the state that fn_8028C5D8 runs. Matching workaround: an inferred inline member (name
+     * inferred), of which no copy is known. The enemy's fn_80289CD4 and fn_80289D08 call the shared
+     * pointer's operator-> (USA (GUPE8P) 0x80289CE4 and 0x80289D18; 0x559B18 and 0x559B48 in the
+     * PS2 release, SLUS-21261), which the compiler leaves as a call only in the object expression
+     * or an argument of an inline function's call that is a whole statement. Revisit when a release
+     * with a copy turns up. */
+    void SetState(State state) {
         m_state = state;
     }
 
     /* 0x00 */ EggPierrot *m_owner;
     /* 0x04 */ boost::weak_ptr<ThrowBomb> m_bombs[3];
-    /* What fn_8028C5D8 does each update (name inferred): 0 and 1 refill the bombs (0 then moves to
-     * 1), 2 throws the third bomb and returns to 0, 3 lets the bombs fade out. */
-    /* 0x1C */ int m_state;
+    /* 0x1C */ State m_state;
     /* 0x20 */ UnkSoundHandle_801D3DC8 field_0x20;
 };
 CHECK_SIZEOF(BakudanManager, 0x3C);
