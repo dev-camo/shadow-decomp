@@ -61,20 +61,20 @@ struct UnkModelGroup_804CD5D0 {
 };
 CHECK_SIZEOF(UnkModelGroup_804CD5D0, 0x14);
 
-/* The model descriptor (0x1C bytes). field_0x00/field_0x04 are the clumps and their count;
- * field_0x08/field_0x0C are frame ids of the first clump and their count, which the model looks
- * up. field_0x10 has one command entry per motion; it may be null (no commands). The model keeps
- * the pointer without copying the table (USA (GUPE8P) 0x8023043C-0x80230440), so a table must stay
- * alive as long as the model and have an entry for every motion index the model plays. Only when
- * it is set does the constructor compute the resource offset added to the commands:
- * UnkResourceManager_800122D4::GetMotionId's result for field_0x14 less field_0x18. The bird
- * vehicles' models and the vehicle code at USA (GUPE8P) 0x8020E5B0 each pass their own static
- * descriptor. */
+/* The model descriptor (0x1C bytes). field_0x00/field_0x04 are the clumps and their count; nodeIds
+ * has the ids of nodeCount frames of the first clump, which the model looks up (the North American
+ * Xbox release prints one that is not there as NodeID, 0x24A040). field_0x10 has one command entry
+ * per motion; it may be null (no commands). The model keeps the pointer without copying the table
+ * (USA (GUPE8P) 0x8023043C-0x80230440), so a table must stay alive as long as the model and have an
+ * entry for every motion index the model plays. Only when it is set does the constructor compute
+ * the resource offset added to the commands: UnkResourceManager_800122D4::GetMotionId's result for
+ * field_0x14 less field_0x18. The bird vehicles' models and the vehicle code at USA (GUPE8P)
+ * 0x8020E5B0 each pass their own static descriptor. */
 struct UnkModelDesc_804CD5E4 {
     /* 0x00 */ const UnkModelGroup_804CD5D0 *field_0x00;
     /* 0x04 */ s32 field_0x04;
-    /* 0x08 */ const u32 *field_0x08;
-    /* 0x0C */ s32 field_0x0C;
+    /* 0x08 */ const u32 *nodeIds;
+    /* 0x0C */ s32 nodeCount;
     /* 0x10 */ const UnkModelCommand_804CD558 *field_0x10;
     /* 0x14 */ s32 field_0x14;
     /* 0x18 */ s32 field_0x18;
@@ -92,10 +92,10 @@ class VehicleModel {
     class Impl;
 
     /* Builds the model from desc with the resources under resourceKey; owner must outlive it.
-     * Nothing is checked: the allocations must succeed, the resource and world managers must
-     * exist, the world index of each cloned clump must name an existing world, and the first
-     * group's clump must exist whenever a group or the frame list gives a frame id (those
-     * lookups search it). A group with a motion set needs its clump and motion resources. */
+     * Nothing is checked: the allocations must succeed, the resource and world managers must exist,
+     * the world index of each cloned clump must name an existing world, and the first group's clump
+     * must exist whenever a group or nodeIds gives an id (those lookups search it). A group with a
+     * motion set needs its clump and motion resources. */
     VehicleModel(Vehicle::TVehicleBase *owner, int resourceKey, const UnkModelDesc_804CD5E4 *desc);
     ~VehicleModel();
 

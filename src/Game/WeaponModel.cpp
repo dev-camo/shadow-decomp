@@ -403,10 +403,10 @@ void UnkModel_8006465C::SetupPartMotion(int resourceKey, Part *part,
 }
 
 void UnkModel_8006465C::initialize_frame(const UnkWeaponModelDesc_8006465C *desc) {
-    m_frameCount = desc->field_0xC;
+    m_frameCount = desc->nodeCount;
     m_frames.reset(new Frame[m_frameCount]);
     for (int i = 0; i < m_frameCount; ++i) {
-        m_frames[i].m_frame = fn_80038D24(m_parts[0].m_clump, desc->field_0x8[i]);
+        m_frames[i].m_frame = fn_80038D24(m_parts[0].m_clump, desc->nodeIds[i]);
     }
 }
 
