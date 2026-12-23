@@ -1,8 +1,7 @@
-/* The switch counter UnkSwitchCounter_801660A0 (placeholder name) and its per-id records,
- * TrigerCounter (class name from RTTI, in the type names of its smart pointer's counter). File name
- * unknown. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
-#include "Game/UnkSwitchCounter_801660A0.h"
+/* The switch counter GadgetMultiTrigerManager and its per-id records, TrigerCounter (class name
+ * from RTTI, in the type names of its smart pointer's counter). File name unknown. Definitions are
+ * in reverse address order (deferred inlining emits functions last-defined first). */
+#include "Game/GadgetMultiTrigerManager.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "layout_check.h"
 
@@ -33,25 +32,25 @@ class TrigerCounter {
 };
 CHECK_SIZEOF(TrigerCounter, 0xC);
 
-UnkSwitchCounter_801660A0::UnkSwitchCounter_801660A0() : field_0x10(0) {}
+GadgetMultiTrigerManager::GadgetMultiTrigerManager() : field_0x10(0) {}
 
-UnkSwitchCounter_801660A0::~UnkSwitchCounter_801660A0() {}
+GadgetMultiTrigerManager::~GadgetMultiTrigerManager() {}
 
-void UnkSwitchCounter_801660A0::fn_80165F3C() {
+void GadgetMultiTrigerManager::fn_80165F3C() {
     if (field_0x10 == 0) {
         m_counters.clear();
         field_0x10 = 1;
     }
 }
 
-void UnkSwitchCounter_801660A0::fn_80165EFC() {
+void GadgetMultiTrigerManager::fn_80165EFC() {
     if (field_0x10 != 0) {
         m_counters.clear();
         field_0x10 = 0;
     }
 }
 
-void UnkSwitchCounter_801660A0::fn_80165D4C() {
+void GadgetMultiTrigerManager::fn_80165D4C() {
     if (field_0x10 != 0) {
         for (CounterMap::iterator it = m_counters.begin(); it != m_counters.end(); it++) {
             it->second->Reset();
@@ -59,24 +58,24 @@ void UnkSwitchCounter_801660A0::fn_80165D4C() {
     }
 }
 
-void UnkSwitchCounter_801660A0::fn_80165A08(u8 id, int target, int count) {
+void GadgetMultiTrigerManager::fn_80165A08(u8 comunicationId, int target, int count) {
     boost::shared_ptr<TrigerCounter> counter(new TrigerCounter(target, count));
 
-    m_counters.insert(std::pair<u8, boost::shared_ptr<TrigerCounter> >(id, counter));
+    m_counters.insert(std::pair<u8, boost::shared_ptr<TrigerCounter> >(comunicationId, counter));
 }
 
-bool UnkSwitchCounter_801660A0::fn_80165944(u8 id) const {
-    CounterMap::const_iterator it = m_counters.find(id);
+bool GadgetMultiTrigerManager::fn_80165944(u8 comunicationId) const {
+    CounterMap::const_iterator it = m_counters.find(comunicationId);
 
     return it != m_counters.end();
 }
 
-void UnkSwitchCounter_801660A0::fn_801658AC(u8 id, int delta) {
-    boost::shared_ptr<TrigerCounter> counter = fn_80165770(id);
+void GadgetMultiTrigerManager::fn_801658AC(u8 comunicationId, int delta) {
+    boost::shared_ptr<TrigerCounter> counter = fn_80165770(comunicationId);
 
     counter->m_count += delta;
     if (counter->m_count >= counter->m_target) {
-        fn_801690D0(UnkManager_800CB69C::Instance(), id, 1);
+        fn_801690D0(UnkManager_800CB69C::Instance(), comunicationId, 1);
     }
 }
 
@@ -93,6 +92,6 @@ int UnkDeadStripped_8016585C(const boost::shared_ptr<TrigerCounter> &source) {
     return counter->m_count;
 }
 
-boost::shared_ptr<TrigerCounter> UnkSwitchCounter_801660A0::fn_80165770(u8 id) const {
-    return m_counters.find(id)->second;
+boost::shared_ptr<TrigerCounter> GadgetMultiTrigerManager::fn_80165770(u8 comunicationId) const {
+    return m_counters.find(comunicationId)->second;
 }

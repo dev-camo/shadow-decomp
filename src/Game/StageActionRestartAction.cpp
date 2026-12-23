@@ -19,7 +19,7 @@
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
 #include "Game/UnkRenderManager_800289B0.h"
-#include "Game/UnkSwitchCounter_801660A0.h"
+#include "Game/GadgetMultiTrigerManager.h"
 #include "Game/fn_801A1FA0.h"
 #include "Game/NpcManage.h"
 #include "Game/UnkManager_80074194.h"
@@ -92,7 +92,7 @@ void RestartAction::fn_8017458C() {
             UnkManager_80074470::Instance()->fn_80175EEC(2, true);
             fn_800CB798(UnkOwnerManager_800C9B84::Instance());
             MissionManager::Instance()->fn_8016DEF4();
-            SwitchCounterSingleton::Instance()->fn_80165D4C();
+            GadgetMultiTrigerManagerSingleton::Instance()->fn_80165D4C();
             Sonicteam::System::Singleton<Unk801A2AF4,
                                          Sonicteam::System::CreateStatic<Unk801A2AF4> >::Instance()
                 ->fn_801A2520();
