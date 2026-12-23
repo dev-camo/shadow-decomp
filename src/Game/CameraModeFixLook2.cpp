@@ -26,10 +26,6 @@ UnkFixLook2State_801C1804::UnkFixLook2State_801C1804()
       field_0xC(s_defaultHeight), field_0x10(lbl_8056EE28), field_0x1C(lbl_8056EE34),
       field_0x28(0.0f) {}
 
-Vector3 UnkCameraModeParams_8000EBB0::fn_801C17D4() const {
-    return field_0x40.fn_801C0F74();
-}
-
 /* Allocates the state (see field_0xB4), replaces the record at 0x0 with one built from the mode's
  * copy of the parameter block, and then sets the state's four floats to that copy's first four
  * floats at 0x4C and its vectors to the copy's vectors at 0x34 and 0x40. */
