@@ -48,11 +48,11 @@ class WeaponCannonBase : public WeaponBase {
     virtual void PlayShotEffects() = 0;
 
     /* Returns field_0x38.
-     * Matching workaround: as WeaponBase::GetField0x14, this inline member stands for an unknown
-     * original accessor. The Cannon control object's Update (USA (GUPE8P) 0x8023BC24) calls the
-     * smart pointer's operator-> out of line (0x8023BAB8) and reads the word in place, while its
-     * second read of the word (0x8023BCC8) expands operator-> in place, which a plain member read
-     * gives. Revisit with GetField0x14. */
+     * Matching workaround: this inline member stands for an unknown original accessor. The Cannon
+     * control object's Update (USA (GUPE8P) 0x8023BC24) calls the smart pointer's operator-> out of
+     * line (0x8023BAB8) and reads the word in place, while its second read of the word (0x8023BCC8)
+     * expands operator-> in place, which a plain member read gives. Revisit when the original
+     * accessor is identified. */
     int GetField0x38() const {
         return field_0x38;
     }

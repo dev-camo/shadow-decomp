@@ -112,7 +112,7 @@ void ControlCannon::Update(float dt) {
 void ControlCannon::CreateAimEffect() {
     if (m_aimEffect.expired()) {
         int id;
-        switch (m_weapon->GetField0x14()) {
+        switch (m_weapon->GetType()) {
         case 15:
         case 16:
             id = 0x17B;
