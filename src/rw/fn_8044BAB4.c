@@ -34,55 +34,58 @@ RwBool fn_8044BAB4(RpSkin *skin) {
 
 /* Writes the split data of a skin */
 RwStream *fn_8044BB18(RwStream *stream, const RpSkin *skin) {
-    const SkinSplitData *splitData = &skin->skinSplitData;
+    RwInt32 streamSize;
+    const SkinSplitData *skinSplitData = &skin->skinSplitData;
 
-    if (fn_8047D458(stream, (const RwInt32 *)&splitData->boneLimit, sizeof(RwInt32)) == NULL) {
+    if (fn_8047D458(stream, (const RwInt32 *)&skinSplitData->boneLimit, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, (const RwInt32 *)&splitData->numMeshes, sizeof(RwInt32)) == NULL) {
+    if (fn_8047D458(stream, (const RwInt32 *)&skinSplitData->numMeshes, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, (const RwInt32 *)&splitData->numRLE, sizeof(RwInt32)) == NULL) {
+    if (fn_8047D458(stream, (const RwInt32 *)&skinSplitData->numRLE, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
     if (skin->skinSplitData.numMeshes != 0) {
-        if (fn_80480ED0(stream, splitData->matrixRemapIndices,
-                        skin->numBones + splitData->numMeshes * sizeof(SkinRLE) +
-                            splitData->numRLE * sizeof(SkinRLE)) == NULL) {
+        streamSize = skin->numBones + skinSplitData->numMeshes * 2 + skinSplitData->numRLE * 2;
+        if (fn_80480ED0(stream, skinSplitData->matrixRemapIndices, streamSize) == NULL) {
             return NULL;
         }
     }
     return stream;
 }
 
-/* Allocates the split data of a skin (inferred) */
-static inline RpSkin *SkinSplitDataCreate(RpSkin *skin, RwUInt32 boneLimit, RwUInt32 numMatrices,
-                                          RwUInt32 numMeshes, RwUInt32 numRLE) {
-    SkinSplitData *splitData = &skin->skinSplitData;
+/* Allocates the split data of a skin. The compiler expanded this function in fn_8044BBFC. A debug
+ * build of another GameCube game with this version of the library has it as a function of its own,
+ * with this name and these parameters. It is not static there; this game has no copy of it. */
+static inline RpSkin *_rpSkinSplitDataCreate(RpSkin *skin, RwUInt32 boneLimit, RwUInt32 numMatrices,
+                                             RwUInt32 numMeshes, RwUInt32 numRLE) {
     RwUInt32 size;
+    SkinSplitData *skinSplitData = &skin->skinSplitData;
 
     SKINSPLITDATADESTROY(skin);
-    size = numMatrices + numMeshes * sizeof(SkinRLE) + numRLE * sizeof(SkinRLE);
+    size = numMatrices + numMeshes * (2 * sizeof(RwUInt8)) + numRLE * (2 * sizeof(RwUInt8));
 
-    splitData->matrixRemapIndices = RwMalloc(size, rwMEMHINT_SKIN);
-    if (splitData->matrixRemapIndices == NULL) {
+    skinSplitData->matrixRemapIndices = RwMalloc(size, rwMEMHINT_SKIN);
+    if (skinSplitData->matrixRemapIndices == NULL) {
         return NULL;
     }
-    memset(splitData->matrixRemapIndices, 0, size);
-    splitData->boneLimit = boneLimit;
-    splitData->numMeshes = numMeshes;
-    splitData->numRLE = numRLE;
-    splitData->meshRLECount = (SkinRLE *)(splitData->matrixRemapIndices + numMatrices);
-    splitData->meshRLE = splitData->meshRLECount + numMeshes;
+    memset(skinSplitData->matrixRemapIndices, 0, size);
+    skinSplitData->boneLimit = boneLimit;
+    skinSplitData->numMeshes = numMeshes;
+    skinSplitData->numRLE = numRLE;
+    skinSplitData->meshRLECount = skinSplitData->matrixRemapIndices + numMatrices;
+    skinSplitData->meshRLE = skinSplitData->meshRLECount + numMeshes * 2;
     return skin;
 }
 
 /* Reads the split data of a skin */
 RwStream *fn_8044BBFC(RwStream *stream, RpSkin *skin) {
-    SkinSplitData *splitData = &skin->skinSplitData;
     RwInt32 numMeshes;
     RwInt32 numRLE;
     RwInt32 boneLimit;
+    RwInt32 streamSize;
+    SkinSplitData *skinSplitData = &skin->skinSplitData;
 
     if (fn_8047D868(stream, &boneLimit, sizeof(RwInt32)) == NULL) {
         return NULL;
@@ -95,14 +98,13 @@ RwStream *fn_8044BBFC(RwStream *stream, RpSkin *skin) {
     }
 
     if (numMeshes > 0) {
-        if (SkinSplitDataCreate(skin, boneLimit, skin->numBones, numMeshes, numRLE) == NULL) {
+        if (_rpSkinSplitDataCreate(skin, boneLimit, skin->numBones, numMeshes, numRLE) == NULL) {
             return NULL;
         }
-        if (fn_80480D4C(stream, splitData->matrixRemapIndices,
-                        skin->numBones + splitData->numMeshes * sizeof(SkinRLE) +
-                            splitData->numRLE * sizeof(SkinRLE)) == 0) {
+        streamSize = skin->numBones + skinSplitData->numMeshes * 2 + skinSplitData->numRLE * 2;
+        if (fn_80480D4C(stream, skinSplitData->matrixRemapIndices, streamSize) == 0) {
             /* (sic) frees the split data itself rather than its block */
-            RwFree(splitData);
+            RwFree(skinSplitData);
             return NULL;
         }
     }
@@ -111,13 +113,13 @@ RwStream *fn_8044BBFC(RwStream *stream, RpSkin *skin) {
 
 /* The size of a skin's split data in the stream */
 RwInt32 fn_8044BDBC(const RpSkin *skin) {
-    RwInt32 size = 3 * sizeof(RwInt32);
+    RwUInt32 streamSize = 3 * sizeof(RwInt32);
 
     if (skin->skinSplitData.numMeshes != 0) {
-        size = skin->numBones + skin->skinSplitData.numMeshes * sizeof(SkinRLE) +
-               skin->skinSplitData.numRLE * sizeof(SkinRLE) + 3 * sizeof(RwInt32);
+        streamSize +=
+            skin->numBones + skin->skinSplitData.numMeshes * 2 + skin->skinSplitData.numRLE * 2;
     }
-    return size;
+    return streamSize;
 }
 
 /* The compiler expanded the next four functions in their callers. A debug build of another GameCube

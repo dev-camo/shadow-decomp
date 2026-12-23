@@ -515,24 +515,23 @@ void fn_8044DC4C(RwMatrix *matrix, RwUInt32 index, RwBool normals) {
 }
 
 /* Loads the bone matrices that a split mesh uses into consecutive GX matrix slots */
-void fn_8044DD1C(RpSkin *skin, RwInt32 meshIndex, RwBool normals) {
-    RwUInt32 firstRun;
-    RwUInt8 run;
-    RwUInt8 numRuns;
-    RwUInt32 index;
+void fn_8044DD1C(RpSkin *skin, RwUInt32 mesh, RwBool normals) {
+    RwUInt8 i;
+    RwUInt8 index;
+    RwUInt8 count;
+    RwUInt32 matrixID;
 
-    firstRun = skin->skinSplitData.meshRLECount[meshIndex].start & 0x7F;
-    numRuns = skin->skinSplitData.meshRLECount[meshIndex].length;
-    index = 0;
-    for (run = 0; run < numRuns; run++) {
-        SkinRLE *runs = &skin->skinSplitData.meshRLE[firstRun];
-        RwUInt8 firstBone = runs[run].start;
-        RwUInt8 numBones = runs[run].length;
-        RwUInt32 i;
+    index = skin->skinSplitData.meshRLECount[mesh * 2] * 2;
+    count = skin->skinSplitData.meshRLECount[mesh * 2 + 1];
+    matrixID = 0;
+    for (i = 0; i < count; i++) {
+        RwUInt32 j;
+        RwUInt8 start = skin->skinSplitData.meshRLE[index + i * 2];
+        RwUInt8 run = skin->skinSplitData.meshRLE[index + i * 2 + 1];
 
-        for (i = 0; i < numBones; i++) {
-            fn_8044DC4C(&lbl_8056D708.matrixCache[firstBone + i], index, normals);
-            index += 3;
+        for (j = 0; j < run; j++) {
+            fn_8044DC4C(&lbl_8056D708.matrixCache[start + j], matrixID, normals);
+            matrixID += 3;
         }
     }
 }

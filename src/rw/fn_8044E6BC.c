@@ -455,50 +455,50 @@ RpGameCubeVertexDescBuilder *fn_8044F4D0(RpGeometry *geometry,
 
 /* The GX matrix slot (3 rows each) of each index of a rigid skin's mesh: the position of the
  * vertex's bone among the mesh's split bones (at most 10), or among the skin's used bones */
-RwUInt16 *fn_8044F740(RpSkin *skin, RxVertexIndex *indices, RwUInt32 *vertexBoneIndices,
+RwUInt16 *fn_8044F740(RpSkin *skin, RxVertexIndex *indices, RwUInt32 *matrixIndices,
                       RwInt32 numIndices, RwInt32 meshIndex) {
-    RwUInt16 *slots;
-    RwInt32 i;
-    RwUInt32 j;
+    RwInt32 j;
+    RwUInt32 k;
+    RwUInt16 *indexList;
 
     if (skin->skinSplitData.numMeshes != 0) {
-        RwUInt32 firstRun = skin->skinSplitData.meshRLECount[meshIndex].start & 0x7F;
-        RwUInt8 bones[10];
-        RwUInt8 *bone = bones;
-        RwInt32 numRuns = skin->skinSplitData.meshRLECount[meshIndex].length;
-        RwInt32 run;
+        RwUInt8 *bone;
+        RwUInt8 boneMap[10];
+        RwUInt8 index = skin->skinSplitData.meshRLECount[meshIndex * 2] * 2;
+        RwUInt8 count = skin->skinSplitData.meshRLECount[meshIndex * 2 + 1];
 
-        for (run = 0; run < numRuns; run++) {
-            RwUInt8 start = (skin->skinSplitData.meshRLE + run + firstRun)->start;
-            RwUInt8 length = (skin->skinSplitData.meshRLE + run + firstRun)->length;
+        bone = boneMap;
+        for (j = 0; j < count; j++) {
+            RwUInt8 start = skin->skinSplitData.meshRLE[index + j * 2];
+            RwUInt8 run = skin->skinSplitData.meshRLE[index + j * 2 + 1];
             RwUInt8 k;
 
-            for (k = 0; k < length; k++) {
+            for (k = 0; k < run; k++) {
                 *bone++ = start + k;
             }
         }
 
-        slots = RwMalloc(numIndices * sizeof(RwUInt16), rwMEMHINT_SKIN);
-        for (i = 0; i < numIndices; i++) {
-            for (j = 0; j < 10; j++) {
-                if (bones[j] == (RwUInt8)vertexBoneIndices[indices[i]]) {
-                    slots[i] = j * 3;
+        indexList = RwMalloc(numIndices * sizeof(RwUInt16), rwMEMHINT_SKIN);
+        for (j = 0; j < numIndices; j++) {
+            for (k = 0; k < 10; k++) {
+                if (boneMap[k] == (RwUInt8)matrixIndices[indices[j]]) {
+                    indexList[j] = k * 3;
                     break;
                 }
             }
         }
     } else {
-        slots = RwMalloc(numIndices * sizeof(RwUInt16), rwMEMHINT_SKIN);
-        for (i = 0; i < numIndices; i++) {
-            for (j = 0; j < skin->numBoneIds; j++) {
-                if (skin->boneIds[j] == (RwUInt8)vertexBoneIndices[indices[i]]) {
-                    slots[i] = j * 3;
+        indexList = RwMalloc(numIndices * sizeof(RwUInt16), rwMEMHINT_SKIN);
+        for (j = 0; j < numIndices; j++) {
+            for (k = 0; k < skin->numBoneIds; k++) {
+                if (skin->boneIds[k] == (RwUInt8)matrixIndices[indices[j]]) {
+                    indexList[j] = k * 3;
                     break;
                 }
             }
         }
     }
-    return slots;
+    return indexList;
 }
 
 /* The number of a skinned geometry's vertex streams before the bone indices: positions, normals,
@@ -772,48 +772,48 @@ RpGameCubeVertexDescBuilder *fn_80450448(RpGeometry *geometry) {
 
 /* The GX matrix slot (3 rows each) of each index of a rigid skin's mesh, as fn_8044F740 */
 RwUInt16 *fn_8045066C(RpSkin *skin, RpMesh *mesh, RwInt32 meshIndex) {
-    RwUInt16 *slots;
-    RwUInt32 i;
     RwUInt32 j;
+    RwUInt32 k;
+    RwUInt16 *indexList;
 
     if (skin->skinSplitData.numMeshes != 0) {
-        RwUInt32 firstRun = skin->skinSplitData.meshRLECount[meshIndex].start & 0x7F;
-        RwUInt8 bones[10];
-        RwUInt8 *bone = bones;
-        RwUInt32 numRuns = skin->skinSplitData.meshRLECount[meshIndex].length;
-        RwUInt32 run;
+        RwUInt8 *bone;
+        RwUInt8 boneMap[10];
+        RwUInt8 index = skin->skinSplitData.meshRLECount[meshIndex * 2] * 2;
+        RwUInt8 count = skin->skinSplitData.meshRLECount[meshIndex * 2 + 1];
 
-        for (run = 0; run < numRuns; run++) {
-            RwUInt8 start = (skin->skinSplitData.meshRLE + run + firstRun)->start;
-            RwUInt8 length = (skin->skinSplitData.meshRLE + run + firstRun)->length;
+        bone = boneMap;
+        for (j = 0; j < count; j++) {
+            RwUInt8 start = skin->skinSplitData.meshRLE[index + j * 2];
+            RwUInt8 run = skin->skinSplitData.meshRLE[index + j * 2 + 1];
             RwUInt8 k;
 
-            for (k = 0; k < length; k++) {
+            for (k = 0; k < run; k++) {
                 *bone++ = start + k;
             }
         }
 
-        slots = RwMalloc(mesh->numIndices * sizeof(RwUInt16), rwMEMHINT_SKIN);
-        for (i = 0; i < mesh->numIndices; i++) {
-            for (j = 0; j < 10; j++) {
-                if (bones[j] == (RwUInt8)skin->vertexBoneIndices[mesh->indices[i]]) {
-                    slots[i] = j * 3;
+        indexList = RwMalloc(mesh->numIndices * sizeof(RwUInt16), rwMEMHINT_SKIN);
+        for (j = 0; j < mesh->numIndices; j++) {
+            for (k = 0; k < 10; k++) {
+                if (boneMap[k] == (RwUInt8)skin->vertexBoneIndices[mesh->indices[j]]) {
+                    indexList[j] = k * 3;
                     break;
                 }
             }
         }
     } else {
-        slots = RwMalloc(mesh->numIndices * sizeof(RwUInt16), rwMEMHINT_SKIN);
-        for (i = 0; i < mesh->numIndices; i++) {
-            for (j = 0; j < skin->numBoneIds; j++) {
-                if (skin->boneIds[j] == (RwUInt8)skin->vertexBoneIndices[mesh->indices[i]]) {
-                    slots[i] = j * 3;
+        indexList = RwMalloc(mesh->numIndices * sizeof(RwUInt16), rwMEMHINT_SKIN);
+        for (j = 0; j < mesh->numIndices; j++) {
+            for (k = 0; k < skin->numBoneIds; k++) {
+                if (skin->boneIds[k] == (RwUInt8)skin->vertexBoneIndices[mesh->indices[j]]) {
+                    indexList[j] = k * 3;
                     break;
                 }
             }
         }
     }
-    return slots;
+    return indexList;
 }
 
 /* Instances a rigid skinned geometry: indexed vertex data and a display list per mesh whose
