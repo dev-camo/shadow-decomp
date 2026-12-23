@@ -244,7 +244,7 @@ inline void UnkManager_80044254::LoadLogo() {
     path = fn_80051810("FadeLogo.txd");
     file = static_cast<RtFile *>(fn_8047A178(path, s_readMode));
     if (file != NULL) {
-        size = static_cast<RwUInt32>(file->length);
+        size = static_cast<RwUInt32>(file->length.supportValue);
         buffer = static_cast<RwUInt8 *>(RwMalloc(size, 0));
         memory.start = buffer;
         memory.length = size;

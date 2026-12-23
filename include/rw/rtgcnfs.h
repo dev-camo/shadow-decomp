@@ -13,18 +13,6 @@
 extern "C" {
 #endif
 
-/* A 64-bit file offset as an 8-byte aggregate.
- *
- * Matching workaround: the read reports the file position to OSReport in this form, which MWCC
- * copies to memory and passes by address. Passing the RwInt64 position directly gives fn_8047AC10
- * a 48-byte frame where the original's is 64 bytes (0x40), so the aggregate is kept. The original
- * format string prints the argument with %d. Whether the file's position member itself has this
- * type is not established; revisit when the position member's declaration is established. */
-typedef struct RtGCNFileOffset {
-    /* 0x0 */ RwInt64 value;
-} RtGCNFileOffset;
-CHECK_SIZEOF(RtGCNFileOffset, 0x8);
-
 /* A file of the disc file system (0x90 bytes) */
 typedef struct RtGCNFile {
     /* 0x00 */ RtFile file;          /* 0x40 bytes with its alignment */
@@ -61,7 +49,7 @@ RwInt32 fn_8047A978(RtGCNFile *file, void *buffer, RwInt32 length, RwInt32 offse
                     RwBool async);                                       /* reads the device */
 RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length);       /* reads a file */
 RwUInt32 fn_8047B050(RtFile *file, const void *buffer, RwUInt32 length); /* writes a file */
-RwInt64 fn_8047B060(RtFile *file, RwInt32 offset, RwInt32 origin);       /* sets the position */
+RtInt64 fn_8047B060(RtFile *file, RwInt32 offset, RwInt32 origin);       /* sets the position */
 RwInt32 fn_8047B154(RtFile *file,
                     RwInt32 unused); /* polls a file; the second argument is not read */
 void fn_8047B384(RtFile *file);      /* aborts a read */

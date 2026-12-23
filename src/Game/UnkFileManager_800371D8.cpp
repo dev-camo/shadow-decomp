@@ -27,12 +27,12 @@ void UnkFileManager_800371D8::Init(Task *parent) {
 u32 UnkFileManager_800371D8::Read(RtFile *file, void **buffer, u32 bufferSize, int chunkSize) {
     if (file != NULL) {
         if (*buffer == NULL) {
-            *buffer = fn_80049B90(static_cast<u32>(file->length), 2);
+            *buffer = fn_80049B90(static_cast<u32>(file->length.supportValue), 2);
         }
 
         u32 total;
         if (chunkSize != 0) {
-            int remaining = static_cast<int>(file->length);
+            int remaining = static_cast<int>(file->length.supportValue);
             total = 0;
             u8 *out = static_cast<u8 *>(*buffer);
             while (remaining != 0) {
@@ -46,7 +46,8 @@ u32 UnkFileManager_800371D8::Read(RtFile *file, void **buffer, u32 bufferSize, i
                 }
             }
         } else {
-            total = file->length * fn_8047A3E0(*buffer, file->length, 1, file);
+            total = file->length.supportValue *
+                    fn_8047A3E0(*buffer, file->length.supportValue, 1, file);
         }
         return total;
     }
@@ -132,7 +133,7 @@ bool UnkFileManager_800371D8::Exists(const char *path) {
 u32 UnkFileManager_800371D8::GetFileSize(const char *path) {
     RtFile *file = static_cast<RtFile *>(fn_800513E0(path, "rb"));
     if (file != NULL) {
-        u32 size = static_cast<u32>(file->length);
+        u32 size = static_cast<u32>(file->length.supportValue);
         fn_8047A388(file);
         return size;
     }

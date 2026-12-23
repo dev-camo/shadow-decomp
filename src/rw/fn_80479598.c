@@ -1,5 +1,7 @@
 /* RenderWare file system toolkit: setting up file systems, device names and paths, and the
- * default file operations. The original file name is unknown. */
+ * default file operations. The original file is probably rtfsyst.c (inferred): a debug build of
+ * another GameCube game with this version of the library has a file of that name with the types of
+ * a file system and its files, but with no functions. */
 #include "rw/rtfsyst.h"
 #include <string.h>
 
@@ -94,10 +96,10 @@ RwBool fn_804797F0(RtFileSystem *fileSystem, const RwChar *name) {
 }
 
 RwBool fn_80479848(RtFile *file) {
-    if (file->position == -1) {
+    if (file->position.supportValue == -1) {
         return TRUE;
     }
-    return file->position >= file->length;
+    return file->position.supportValue >= file->length.supportValue;
 }
 
 void fn_80479894(RtFileSystem *fileSystem, RwInt32 notification) {
@@ -151,7 +153,7 @@ void fn_804799C8(RtFile *file) {
             RwInt32 asyncStatus = value;
 
             if (asyncStatus == RTFILE_ASYNC_SETPOSITION) {
-                value = (RwInt32)file->position;
+                value = (RwInt32)file->position.supportValue;
             } else {
                 value = file->asyncResult;
             }

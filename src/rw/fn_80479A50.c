@@ -358,5 +358,5 @@ RwBool fn_8047A67C(const RwChar *name) {
 RwInt32 fn_8047A7C0(void *fptr) {
     RtFile *file = fptr;
 
-    return (RwInt32)file->position;
+    return (RwInt32)file->position.supportValue;
 }
