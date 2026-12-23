@@ -3,20 +3,11 @@
  * from the __FILE__ string that the destroy calls pass. Functions are defined in reverse address
  * order because the compiler emits them in reverse definition order.
  *
- * NonMatching: 28 of the 30 functions have the original's instructions.
- * - LoadBlockTextures (USA (GUPE8P) 0x80046B8C) differs in 16 words, registers only: the archive
- *   file is in r31 and dictName and the entry index are in r29, the other way round from the
- *   original.
- * - The manager's destructor (0x800474B4) differs in 7 words. The original loads 0 into the loop
- *   counter and copies it into the table offset and the null it stores; here the offset gets the
- *   0 and the counter loads its own. The counter and the entry address also swap r28 and r27.
- * - In .sdata2, "_TEX" comes before "_COLI"; the original has "_COLI" first. The compiler emits
- *   each string where it is first used in compile order, and here LoadModels, which is compiled
- *   before Update, is the first to use "_TEX".
- * The rest of the data matches the original. The object also holds weak copies that the link
- * takes from other files (HandleUser's vtable, and the instances and guards of other files'
- * singletons), and the destructor records that those singletons' Instance copies use. */
+ * The object also holds weak copies that the link takes from other files (HandleUser's vtable, and
+ * the instances and guards of other files' singletons), and the destructor records that those
+ * singletons' Instance copies use. */
 #include "Game/fn_8003A840.h"
+#include "Game/CreateEmptyWorld.h"
 #include "Game/Render.h"
 #include "Game/TBlockManage.h"
 #include "Game/TDestroyManager.h"
@@ -81,76 +72,6 @@ static void OnTexDictLoaded(void *result, void *user);
 static void OnCollisionLoaded(void *result, void *user);
 static void OnModelLoaded(void *result, void *user);
 
-/* The destroy functions take the file and line of their caller for their diagnostics. The lines
- * passed below are the ones the original's __LINE__ gave (USA (GUPE8P) 0x800473EC, 0x80047484,
- * 0x80047450 and 0x80047358); this file's layout does not reproduce the original's. */
-
-inline UnkBlockPart_8003A540 *UnkManager_8003A840::FindFreePart() {
-    for (int i = 0; i < 32; i++) {
-        if (m_parts[i].m_state == 0) {
-            return &m_parts[i];
-        }
-    }
-    return NULL;
-}
-
-inline int UnkManager_8003A840::GetTexIndex(const char *name) {
-    const char *digits = strstr(name, "_TEX");
-    if (digits != NULL) {
-        digits += strlen("_TEX");
-        return (digits[0] - '0') * 10 + (digits[1] - '0');
-    }
-    return 0;
-}
-
-inline RwTexDictionary *UnkManager_8003A840::GetTexDict(int index) {
-    if (index > 0 && index < 10) {
-        return s_texDicts[index].dict;
-    }
-    return NULL;
-}
-
-inline s32 UnkManager_8003A840::GetTexRefCount(int index) {
-    return s_texDicts[index].count;
-}
-
-inline void UnkManager_8003A840::SetTexDict(int index, RwTexDictionary *dict) {
-    s_texDicts[index].dict = dict;
-}
-
-inline void UnkManager_8003A840::AddTexRef(int index) {
-    s_texDicts[index].count++;
-}
-
-inline void UnkManager_8003A840::ReleaseTexDict(int index) {
-    if (s_texDicts[index].count != 0) {
-        s_texDicts[index].count--;
-        if (s_texDicts[index].count == 0) {
-            if (s_texDicts[index].dict != NULL) {
-                fn_80043A40(s_texDicts[index].dict, __FILE__, 803);
-            }
-            s_texDicts[index].dict = NULL;
-        }
-    }
-}
-
-inline void UnkManager_8003A840::FreeBlockDict() {
-    if (m_blockDict != NULL) {
-        fn_80043A40(m_blockDict, __FILE__, 785);
-        m_blockDict = NULL;
-    }
-}
-
-inline bool LandALoadMananger::LoadCollision(UnkFile_8004CFB0 *file) {
-    int index = fn_8004C850(file, "_COLI", 2);
-    if (index > 0) {
-        fn_8004B2F0(file, index, OnCollisionLoaded, this);
-        return true;
-    }
-    m_part->m_state = 5;
-    return false;
-}
-
 UnkManager_8003A840::UnkManager_8003A840()
     : m_blockDict(NULL), field_0x180C(lbl_805F1C08), field_0x1810(0) {
     memset(m_parts, 0, sizeof(m_parts));
@@ -161,17 +82,16 @@ UnkManager_8003A840::UnkManager_8003A840()
 }
 
 UnkManager_8003A840::~UnkManager_8003A840() {
-    for (int i = 0; i < 15; i++) {
-        if (s_worldTable[i].world != NULL) {
-            RpWorldDestroy(s_worldTable[i].world);
-            s_worldTable[i].world = NULL;
-        }
-    }
+    DestroyWorlds();
     FreeAll();
 }
 
+/* The destroy functions take the file and line of their caller for their diagnostics. The lines
+ * passed below are the ones the original's __LINE__ gave (USA (GUPE8P) 0x800473EC, 0x80047484,
+ * 0x80047450 and 0x80047358), which also show that FreeBlockDict and ReleaseTexDict stood far
+ * behind this function; this file's layout does not reproduce the original's. */
 void UnkManager_8003A840::FreePart(UnkBlockPart_8003A540 *part) {
-    if (part->m_state == 5) {
+    if (part->m_state == BLOCK_PART_LOADED) {
         for (int i = 0; i < 15; i++) {
             UnkBlockModel_800476D4 *model = &part->m_models[i];
             if (fn_80045A98(model->handle) != NULL) {
@@ -189,7 +109,7 @@ void UnkManager_8003A840::FreePart(UnkBlockPart_8003A540 *part) {
             fn_80043A64(part->world, __FILE__, 313);
             part->world = NULL;
         }
-        part->m_state = 0;
+        part->m_state = BLOCK_PART_FREE;
     }
 }
 
@@ -219,7 +139,7 @@ void UnkManager_8003A840::Render(RwCamera *camera, int index) {
         } else {
             world = part->world;
         }
-        if (part->m_state == 5 && world != NULL &&
+        if (part->m_state == BLOCK_PART_LOADED && world != NULL &&
             blocks->fn_8003AA30(part->m_block, TBlockManage::INSIDE_CURRENT_ROW)) {
             RpWorldAddCamera(world, camera);
             RwCameraBeginUpdate(camera);
@@ -319,10 +239,25 @@ void UnkManager_8003A840::SetRenderState(u32 flags, RpWorld *world) {
 
 void UnkManager_8003A840::CreateWorlds() {
     for (int i = 0; i < 15; i++) {
-        RwBBox box;
-        box.inf.x = box.inf.y = box.inf.z = -1e7f;
-        box.sup.x = box.sup.y = box.sup.z = 1e7f;
-        s_worldTable[i].world = RpWorldCreate(&box);
+        s_worldTable[i].world = CreateEmptyWorld();
+    }
+}
+
+/* Matching workaround: an inferred function (name included), of which no copy is known. The
+ * original has it expanded in the destructor (USA (GUPE8P) 0x800474D0 to 0x8004750C), like the
+ * North American Xbox release (0x1BDB6), and copies the counter's zero into the table offset and
+ * the null pointer that it stores. With the loop written out in the destructor, the counter gets a
+ * zero of its own: of the destructor's 41 words, 7 or 8 differ with a for, while or do-while loop,
+ * whatever the counter's type and the bound's form, or with the world in a local variable; 3 or 4
+ * with a reference or a pointer to the world; 33 with a reference or a pointer to the entry; and 40
+ * with a pointer that walks through the table. The function reads the table directly: with GetWorld
+ * it would stay a call in the destructor. Revisit when a release with a copy turns up. */
+void UnkManager_8003A840::DestroyWorlds() {
+    for (int i = 0; i < 15; i++) {
+        if (s_worldTable[i].world != NULL) {
+            RpWorldDestroy(s_worldTable[i].world);
+            s_worldTable[i].world = NULL;
+        }
     }
 }
 
@@ -330,31 +265,80 @@ bool UnkManager_8003A840::LoadBlockTextures(const char *path, const char *dictNa
     if (m_blockDict != NULL) {
         FreeBlockDict();
     }
-    RwTexDictionary *dict;
-    UnkFile_8004CFB0 *file = new UnkFile_8004CFB0(path, NULL);
-    if (file == NULL) {
-        dict = NULL;
-    } else {
-        dict = NULL;
-        if (dictName != NULL) {
-            dict = fn_8004BF40(file, fn_8004C910(file, dictName), NULL, NULL);
-        } else {
-            for (int i = 2; i < 15; i++) {
-                UnkArchiveEntry_8004CA28 *entry = fn_8004CA28(file, i);
-                if (entry == NULL) {
-                    break;
-                }
-                if (strstr(entry->name, ".TXD") != NULL) {
-                    dict = fn_8004BF40(file, i, NULL, NULL);
-                    break;
-                }
-            }
-        }
-        delete file;
-    }
-    m_blockDict = dict;
+    m_blockDict = LoadTexDict(path, dictName);
     fn_80039618(UnkObjectSingleton_80014534::Instance(), m_blockDict, 6);
     return m_blockDict != NULL;
+}
+
+RwTexDictionary *UnkManager_8003A840::LoadTexDict(const char *path, const char *dictName) {
+    UnkFile_8004CFB0 *file = new UnkFile_8004CFB0(path, NULL);
+    if (file == NULL) {
+        return NULL;
+    }
+    RwTexDictionary *dict = NULL;
+    if (dictName != NULL) {
+        dict = fn_8004BF40(file, fn_8004C910(file, dictName), NULL, NULL);
+    } else {
+        for (int i = 2; i < 15; i++) {
+            UnkArchiveEntry_8004CA28 *entry = fn_8004CA28(file, i);
+            if (entry == NULL) {
+                break;
+            }
+            if (strstr(entry->name, ".TXD") != NULL) {
+                dict = fn_8004BF40(file, i, NULL, NULL);
+                break;
+            }
+        }
+    }
+    delete file;
+    return dict;
+}
+
+void UnkManager_8003A840::FreeBlockDict() {
+    if (m_blockDict != NULL) {
+        fn_80043A40(m_blockDict, __FILE__, 785);
+        m_blockDict = NULL;
+    }
+}
+
+void UnkManager_8003A840::ReleaseTexDict(int index) {
+    if (s_texDicts[index].count != 0) {
+        s_texDicts[index].count--;
+        if (s_texDicts[index].count == 0) {
+            if (s_texDicts[index].dict != NULL) {
+                fn_80043A40(s_texDicts[index].dict, __FILE__, 803);
+            }
+            s_texDicts[index].dict = NULL;
+        }
+    }
+}
+
+int UnkManager_8003A840::GetTexIndex(const char *name) {
+    const char *digits = strstr(name, "_TEX");
+    if (digits != NULL) {
+        digits += strlen("_TEX");
+        return (digits[0] - '0') * 10 + (digits[1] - '0');
+    }
+    return 0;
+}
+
+RwTexDictionary *UnkManager_8003A840::GetTexDict(int index) {
+    if (index > 0 && index < 10) {
+        return s_texDicts[index].dict;
+    }
+    return NULL;
+}
+
+s32 UnkManager_8003A840::GetTexRefCount(int index) {
+    return s_texDicts[index].count;
+}
+
+void UnkManager_8003A840::SetTexDict(int index, RwTexDictionary *dict) {
+    s_texDicts[index].dict = dict;
+}
+
+void UnkManager_8003A840::AddTexRef(int index) {
+    s_texDicts[index].count++;
 }
 
 LandALoadMananger::LandALoadMananger(Task *parent, const char *name, int block,
@@ -364,8 +348,8 @@ LandALoadMananger::LandALoadMananger(Task *parent, const char *name, int block,
     sprintf(m_path, "%s/%s_%02d.one", name, name, block);
     strcpy(m_blockName, name);
     m_part = part;
-    m_state = 1;
-    m_part->m_state = 1;
+    m_state = STATE_START;
+    m_part->m_state = BLOCK_PART_CREATED;
     m_file = NULL;
     m_texFile = NULL;
     m_entry = 2;
@@ -384,35 +368,33 @@ LandALoadMananger::~LandALoadMananger() {
     fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
 }
 
-/* The states: 1 starts reading the archive (6), 7 waits for it, 2 checks the cached dictionary
- * of each entry, 3 waits for a dictionary's archive and starts loading the dictionary, which
- * OnTexDictLoaded caches before 5 frees the archive, 8 starts loading the models, which
- * OnModelLoaded counts down to 10, 10 starts loading the collision world, which OnCollisionLoaded
- * stores before 12 finishes the task. 4, 9 and 11 wait for the callbacks. */
+/* The callbacks move the task on too: OnTexDictLoaded caches the dictionary and goes to
+ * STATE_FREE_TEXTURE_FILE, OnModelLoaded goes to STATE_START_COLLISION with the last model, and
+ * OnCollisionLoaded stores the collision world and goes to STATE_DONE. */
 void LandALoadMananger::Update(float dt) {
     switch (m_state) {
-    case 1:
-        m_state = 6;
-    case 6:
-        m_part->m_state = 2;
+    case STATE_START:
+        m_state = STATE_READ_ARCHIVE;
+    case STATE_READ_ARCHIVE:
+        m_part->m_state = BLOCK_PART_LOADING_MODELS;
         m_file = new UnkFile_8004CFB0(NULL, NULL);
         if (m_file != NULL) {
             if (fn_8004CC6C(m_file, m_path, NULL, NULL, 0, 0)) {
-                m_state = 7;
+                m_state = STATE_READING_ARCHIVE;
             } else {
-                m_part->m_state = 5;
-                m_state = 12;
+                m_part->m_state = BLOCK_PART_LOADED;
+                m_state = STATE_DONE;
             }
         } else {
-            m_state = 12;
+            m_state = STATE_DONE;
         }
         break;
-    case 7:
+    case STATE_READING_ARCHIVE:
         if (fn_8004CAF8(m_file)) {
-            m_state = 2;
+            m_state = STATE_CHECK_TEXTURES;
         }
         break;
-    case 2: {
+    case STATE_CHECK_TEXTURES: {
         UnkArchiveHeader_8004CFB0 *header = m_file->m_header;
         while (m_entry < header->m_entryCount + 2) {
             m_texIndex =
@@ -428,7 +410,7 @@ void LandALoadMananger::Update(float dt) {
                         //! argument.
                         sprintf(path, "%s/%s_TEX%02d.one", m_blockName, m_texIndex);
                         if (fn_8004CC6C(m_texFile, path, NULL, NULL, 0, 0)) {
-                            m_state = 3;
+                            m_state = STATE_READING_TEXTURES;
                             return;
                         }
                         delete m_texFile;
@@ -439,38 +421,38 @@ void LandALoadMananger::Update(float dt) {
                 }
             }
         }
-        m_state = 8;
+        m_state = STATE_START_MODELS;
         break;
     }
-    case 3:
+    case STATE_READING_TEXTURES:
         if (fn_8004CAF8(m_texFile)) {
             if (UnkManager_8003A840::Instance()->GetTexDict(m_texIndex) == NULL) {
                 fn_8004BF40(m_texFile, 2, OnTexDictLoaded, this);
             }
-            m_state = 4;
+            m_state = STATE_LOADING_TEXTURES;
         }
         break;
-    case 5:
+    case STATE_FREE_TEXTURE_FILE:
         delete m_texFile;
         m_texFile = NULL;
-        m_state = 2;
+        m_state = STATE_CHECK_TEXTURES;
         break;
-    case 8:
+    case STATE_START_MODELS:
         if (LoadModels(m_part, m_file, m_block)) {
-            m_state = 9;
+            m_state = STATE_LOADING_MODELS;
         } else {
-            m_state = 10;
+            m_state = STATE_START_COLLISION;
         }
         break;
-    case 10:
+    case STATE_START_COLLISION:
         if (LoadCollision(m_file)) {
-            m_state = 11;
+            m_state = STATE_LOADING_COLLISION;
         } else {
-            m_state = 12;
+            m_state = STATE_DONE;
         }
         break;
-    case 12:
-        m_state = 0;
+    case STATE_DONE:
+        m_state = STATE_FINISHED;
         Finish();
         break;
     }
@@ -504,6 +486,20 @@ bool LandALoadMananger::LoadModels(UnkBlockPart_8003A540 *part, UnkFile_8004CFB0
     return started;
 }
 
+/* An ordinary function behind LoadModels, by the order of the strings: "_COLI" (USA (GUPE8P)
+ * 0x805F1C14) stands in front of "_TEX" (0x805F1C1C). The compiler emits a string for the first
+ * function that uses it, last function of the file first, and of the functions the game kept,
+ * LoadModels uses "_TEX" before Update uses "_COLI". */
+bool LandALoadMananger::LoadCollision(UnkFile_8004CFB0 *file) {
+    int index = fn_8004C850(file, "_COLI", 2);
+    if (index > 0) {
+        fn_8004B2F0(file, index, OnCollisionLoaded, this);
+        return true;
+    }
+    m_part->m_state = BLOCK_PART_LOADED;
+    return false;
+}
+
 static void OnModelLoaded(void *result, void *user) {
     UnkModelRequest_80046504 *request = static_cast<UnkModelRequest_80046504 *>(user);
     UnkBlockModel_800476D4 *model = &request->part->m_models[request->index];
@@ -520,16 +516,16 @@ static void OnModelLoaded(void *result, void *user) {
             return;
         }
     }
-    request->part->m_state = 4;
-    request->task->m_state = 10;
+    request->part->m_state = BLOCK_PART_LOADING_COLLISION;
+    request->task->m_state = LandALoadMananger::STATE_START_COLLISION;
     delete request;
 }
 
 static void OnCollisionLoaded(void *result, void *user) {
     LandALoadMananger *task = static_cast<LandALoadMananger *>(user);
     task->m_part->world = static_cast<RpWorld *>(result);
-    task->m_part->m_state = 5;
-    task->m_state = 12;
+    task->m_part->m_state = BLOCK_PART_LOADED;
+    task->m_state = LandALoadMananger::STATE_DONE;
 }
 
 static void OnTexDictLoaded(void *result, void *user) {
@@ -537,7 +533,16 @@ static void OnTexDictLoaded(void *result, void *user) {
     UnkManager_8003A840::Instance()->SetTexDict(task->m_texIndex,
                                                 static_cast<RwTexDictionary *>(result));
     UnkManager_8003A840::Instance()->AddTexRef(task->m_texIndex);
-    task->m_state = 5;
+    task->m_state = LandALoadMananger::STATE_FREE_TEXTURE_FILE;
+}
+
+UnkBlockPart_8003A540 *UnkManager_8003A840::FindFreePart() {
+    for (int i = 0; i < 32; i++) {
+        if (m_parts[i].m_state == BLOCK_PART_FREE) {
+            return &m_parts[i];
+        }
+    }
+    return NULL;
 }
 
 UnkBlockPart_8003A540 *UnkManager_8003A840::CreatePart(UnkBlockFile_8003AB68 *data, s32 block) {
@@ -553,7 +558,7 @@ UnkBlockPart_8003A540 *UnkManager_8003A840::CreatePart(UnkBlockFile_8003AB68 *da
     return part;
 }
 
-LandDispManager::LandDispManager(Task *parent, int index) : Task(parent) {
+LandDispManager::LandDispManager(Task *parent, WorldIndex index) : Task(parent) {
     m_name = UnkManager_8003A840::s_worldTable[index].taskName;
     fn_80045A64(*this);
     UnkManager_8003A840::s_worldTable[index].disp = this;
@@ -584,7 +589,7 @@ void LandDispManager::CreateAll() {
         s_dispHandles[i] =
             *(new LandDispManager(UnkLayerManager_80046178::Instance()->GetLevel(
                                       UnkManager_8003A840::Instance()->s_worldTable[i].layer),
-                                  i))
+                                  static_cast<WorldIndex>(i)))
                  ->fn_80039ED4();
     }
     manager = UnkManager_8003A840::Instance();

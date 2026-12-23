@@ -103,9 +103,9 @@ class TBlockManage : public Task, public HandleUser {
     void fn_8003ACA8(const Vector3 *position);
     /* Forces the next fn_8003A8AC to switch rows and clears field_0x979. */
     void fn_8003A52C();
-    /* Whether the block's part exists and is loaded (state 5). */
+    /* Whether the block's part exists and is loaded. */
     bool fn_8003A4FC(int block);
-    /* Whether the block's part exists and is still loading (states 1 to 4). */
+    /* Whether the block's part exists and is still loading. */
     bool fn_8003A4C0(int block);
     /* Stores in *blocks a new array (fn_80049B90) of the indices of the blocks whose boxes contain
      * position, in increasing order, and returns their number; stores null and returns 0 when

@@ -182,16 +182,16 @@ void TBlockManage::fn_8003A6B4() {
         if (fn_8003AA30(i, INSIDE_ANY_ROW)) {
             if (field_0x588[i] == NULL) {
                 field_0x588[i] = UnkManager_8003A840::Instance()->CreatePart(m_data, i);
-            } else if (field_0x588[i]->m_state == 5) {
+            } else if (field_0x588[i]->m_state == BLOCK_PART_LOADED) {
                 field_0x828[count++] = i;
             }
-        } else if (field_0x588[i] != NULL && field_0x588[i]->m_state == 5) {
+        } else if (field_0x588[i] != NULL && field_0x588[i]->m_state == BLOCK_PART_LOADED) {
             UnkManager_8003A840::Instance()->FreePart(field_0x588[i]);
             field_0x588[i] = NULL;
         }
         if (fn_8003AA30(i, INSIDE_CURRENT_ROW)) {
             any = true;
-            if (field_0x588[i] != NULL && field_0x588[i]->m_state != 5) {
+            if (field_0x588[i] != NULL && field_0x588[i]->m_state != BLOCK_PART_LOADED) {
                 field_0x978 = 1;
             }
         }
@@ -258,7 +258,7 @@ void TBlockManage::fn_8003A52C() {
 
 bool TBlockManage::fn_8003A4FC(int block) {
     UnkBlockPart_8003A540 *part = fn_8003A540(block);
-    if (part != NULL && part->m_state == 5) {
+    if (part != NULL && part->m_state == BLOCK_PART_LOADED) {
         return true;
     }
     return false;
@@ -268,10 +268,10 @@ bool TBlockManage::fn_8003A4C0(int block) {
     UnkBlockPart_8003A540 *part = fn_8003A540(block);
     if (part != NULL) {
         switch (part->m_state) {
-        case 1:
-        case 2:
-        case 3:
-        case 4:
+        case BLOCK_PART_CREATED:
+        case BLOCK_PART_LOADING_MODELS:
+        case BLOCK_PART_STATE_3:
+        case BLOCK_PART_LOADING_COLLISION:
             return true;
         }
     }
