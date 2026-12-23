@@ -29,7 +29,7 @@ static inline RpCollTree *_rpCollTreeCreate(RwUInt16 numEntries, RwUInt16 numSpl
 
     size = sizeof(RpCollTree);
     if (numSplits != 0) {
-        size += numSplits * sizeof(RpCollTreeSplit) + 15;
+        size += numSplits * sizeof(RpCollSplit) + 15;
     }
     if (flags & rpCOLLTREE_TRIANGLEMAP) {
         size += numEntries * sizeof(RwUInt16) + 1;
@@ -41,14 +41,14 @@ static inline RpCollTree *_rpCollTreeCreate(RwUInt16 numEntries, RwUInt16 numSpl
     }
     tree = (RpCollTree *)mem;
     tree->flags = flags;
-    tree->numTriangles = numEntries;
+    tree->numEntries = numEntries;
     tree->numSplits = numSplits;
     tree->bbox = *bbox;
     mem += sizeof(RpCollTree);
     if (numSplits != 0) {
         mem = (RwUInt8 *)(((RwUInt32)mem + 15) & ~15);
-        tree->splits = (RpCollTreeSplit *)mem;
-        mem += numSplits * sizeof(RpCollTreeSplit);
+        tree->splits = (RpCollSplit *)mem;
+        mem += numSplits * sizeof(RpCollSplit);
     } else {
         tree->splits = NULL;
     }
@@ -66,11 +66,11 @@ void fn_80440410(RpCollTree *tree) {
 
 /* The stream size of a tree, without the header of its own chunk */
 RwUInt32 fn_8044043C(const RpCollTree *tree) {
-    RwUInt32 size = rwCHUNKHEADERSIZE + sizeof(RpCollTreeStreamHeader) +
-                    tree->numSplits * sizeof(RpCollTreeSplit);
+    RwUInt32 size =
+        rwCHUNKHEADERSIZE + sizeof(RpCollTreeStreamHeader) + tree->numSplits * sizeof(RpCollSplit);
 
     if (tree->flags & rpCOLLTREE_TRIANGLEMAP) {
-        size += tree->numTriangles * sizeof(RwUInt16);
+        size += tree->numEntries * sizeof(RwUInt16);
     }
     return size;
 }
@@ -91,7 +91,7 @@ const RpCollTree *fn_80440468(const RpCollTree *tree, RwStream *stream) {
     streamCollTree.inf = tree->bbox.inf;
     streamCollTree.sup = tree->bbox.sup;
     streamCollTree.flags = tree->flags;
-    streamCollTree.numEntries = tree->numTriangles;
+    streamCollTree.numEntries = tree->numEntries;
     streamCollTree.numSplits = tree->numSplits;
     fn_8047D158(&streamCollTree, sizeof(streamCollTree));
     if (fn_80480ED0(stream, &streamCollTree, sizeof(streamCollTree)) == NULL) {
@@ -99,19 +99,19 @@ const RpCollTree *fn_80440468(const RpCollTree *tree, RwStream *stream) {
     }
     if (tree->numSplits != 0) {
         for (i = 0; i < tree->numSplits; i++) {
-            RpCollTreeSplit temp = tree->splits[i];
+            RpCollSplit temp = tree->splits[i];
 
-            fn_8047D1C8(&temp.left.index, sizeof(RwUInt16));
-            fn_8047D1C8(&temp.right.index, sizeof(RwUInt16));
-            fn_8047D158(&temp.left.value, sizeof(RwReal));
-            fn_8047D158(&temp.right.value, sizeof(RwReal));
+            fn_8047D1C8(&temp.leftSector.index, sizeof(RwUInt16));
+            fn_8047D1C8(&temp.rightSector.index, sizeof(RwUInt16));
+            fn_8047D158(&temp.leftSector.value, sizeof(RwReal));
+            fn_8047D158(&temp.rightSector.value, sizeof(RwReal));
             if (fn_80480ED0(stream, &temp, sizeof(temp)) == NULL) {
                 return NULL;
             }
         }
     }
     if (tree->flags & rpCOLLTREE_TRIANGLEMAP) {
-        if (fn_8047D560(stream, (RwInt16 *)tree->map, tree->numTriangles * sizeof(RwUInt16)) ==
+        if (fn_8047D560(stream, (RwInt16 *)tree->map, tree->numEntries * sizeof(RwUInt16)) ==
             NULL) {
             return NULL;
         }
@@ -142,23 +142,23 @@ RpCollTree *fn_80440670(RwStream *stream) {
     if (tree->numSplits != 0) {
         RwUInt32 size;
         RwUInt32 i;
-        RpCollTreeSplit *split;
+        RpCollSplit *split;
 
-        size = tree->numSplits * sizeof(RpCollTreeSplit);
+        size = tree->numSplits * sizeof(RpCollSplit);
         if (fn_80480D4C(stream, tree->splits, size) != size) {
             fn_80440410(tree);
             return NULL;
         }
         split = tree->splits;
         for (i = 0; i < tree->numSplits; i++, split++) {
-            fn_8047D2C4(&split->left.index, sizeof(RwUInt16));
-            fn_8047D2C4(&split->right.index, sizeof(RwUInt16));
-            fn_8047D254(&split->left.value, sizeof(RwReal));
-            fn_8047D254(&split->right.value, sizeof(RwReal));
+            fn_8047D2C4(&split->leftSector.index, sizeof(RwUInt16));
+            fn_8047D2C4(&split->rightSector.index, sizeof(RwUInt16));
+            fn_8047D254(&split->leftSector.value, sizeof(RwReal));
+            fn_8047D254(&split->rightSector.value, sizeof(RwReal));
         }
     }
     if (tree->flags & rpCOLLTREE_TRIANGLEMAP) {
-        if (fn_8047D684(stream, (RwInt16 *)tree->map, tree->numTriangles * sizeof(RwUInt16)) ==
+        if (fn_8047D684(stream, (RwInt16 *)tree->map, tree->numEntries * sizeof(RwUInt16)) ==
             NULL) {
             fn_80440410(tree);
             return NULL;
@@ -173,11 +173,11 @@ RpCollTree *fn_80440670(RwStream *stream) {
 RpCollTree *fn_80440920(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplits, RwBBox *bbox,
                         RwBool *failConv) {
     RpCollTree *tree;
-    RpCollTreeSplit *split;
+    RpCollSplit *split;
     RwUInt32 i;
-    RpCollTreeBranch start;
-    RpCollTreeBranch *curr;
-    RpCollTreeBranch *stack[33];
+    RpCollSector start;
+    RpCollSector *curr;
+    RpCollSector *stack[33];
     RwUInt32 nStack;
 
     *failConv = FALSE;
@@ -195,37 +195,37 @@ RpCollTree *fn_80440920(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplit
 
             if (fn_8047D868(stream, (RwInt32 *)&types, sizeof(types)) == NULL ||
                 fn_8047D868(stream, (RwInt32 *)&indices, sizeof(indices)) == NULL ||
-                fn_8047D784(stream, &split->left.value, sizeof(RwReal)) == NULL ||
-                fn_8047D784(stream, &split->right.value, sizeof(RwReal)) == NULL) {
+                fn_8047D784(stream, &split->leftSector.value, sizeof(RwReal)) == NULL ||
+                fn_8047D784(stream, &split->rightSector.value, sizeof(RwReal)) == NULL) {
                 fn_80440410(tree);
                 return NULL;
             }
-            split->right.field_0x0 = types >> 16;
-            split->left.field_0x0 = split->right.field_0x0 | 1;
-            split->right.index = indices;
-            split->left.index = indices >> 16;
+            split->rightSector.type = types >> 16;
+            split->leftSector.type = split->rightSector.type | 1;
+            split->rightSector.index = indices;
+            split->leftSector.index = indices >> 16;
             /* a branch of type 2 is another split; the leaves are read below */
             leftType = (types >> 8) & 0xFF;
             if (leftType == 2) {
-                split->left.type = 0xFF;
+                split->leftSector.contents = 0xFF;
             } else {
-                split->left.type = 0;
+                split->leftSector.contents = 0;
             }
             rightType = types & 0xFF;
             if (rightType == 2) {
-                split->right.type = 0xFF;
+                split->rightSector.contents = 0xFF;
             } else {
-                split->right.type = 0;
+                split->rightSector.contents = 0;
             }
         }
 
         /* the leaves follow in tree order: give each its triangle count and first index */
-        start.type = 0xFF;
+        start.contents = 0xFF;
         start.index = 0;
         curr = &start;
         nStack = 1;
         while (nStack != 0) {
-            if (curr->type != 0xFF) {
+            if (curr->contents != 0xFF) {
                 RwUInt32 data;
                 RwUInt16 count;
 
@@ -240,14 +240,14 @@ RpCollTree *fn_80440920(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplit
                     RWERRORPLUGIN(rpID_COLLISPLUGIN, (1));
                     return NULL;
                 }
-                curr->type = count;
+                curr->contents = count;
                 nStack--;
                 curr->index = data;
                 curr = stack[nStack];
             } else {
                 split = &tree->splits[curr->index];
-                stack[nStack++] = &split->right;
-                curr = &split->left;
+                stack[nStack++] = &split->rightSector;
+                curr = &split->leftSector;
             }
         }
     } else {
@@ -259,7 +259,7 @@ RpCollTree *fn_80440920(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplit
     if (tree->flags & rpCOLLTREE_TRIANGLEMAP) {
         RwUInt32 i;
 
-        for (i = 0; i < tree->numTriangles; i++) {
+        for (i = 0; i < tree->numEntries; i++) {
             RwInt32 index;
 
             if (fn_8047D868(stream, &index, sizeof(index)) == NULL) {

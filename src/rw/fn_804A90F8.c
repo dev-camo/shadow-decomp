@@ -47,7 +47,7 @@ typedef struct BinaryEffect {
 CHECK_SIZEOF(BinaryEffect, 0x4);
 
 EffectRegEntry lbl_805E3378[rpMTNUMPLATFORMS]; /* each platform's callbacks */
-RpMTEffectDict *g_mtDefaultDict;               /* dictionary created on open (name inferred) */
+static RpMTEffectDict *DummyDict;              /* dictionary created on open */
 
 /* Takes an effect out of its dictionary, if it is in one, releasing the dictionary's reference
  * (name inferred) */
@@ -87,11 +87,11 @@ RwBool fn_804A9158(void) {
 
     rwLinkListInitialize(&MULTITEXTUREGLOBAL(dictList));
 
-    g_mtDefaultDict = fn_804A93B0();
-    if (g_mtDefaultDict == NULL) {
+    DummyDict = fn_804A93B0();
+    if (DummyDict == NULL) {
         return FALSE;
     }
-    MULTITEXTUREGLOBAL(currentDict) = g_mtDefaultDict;
+    MULTITEXTUREGLOBAL(currentDict) = DummyDict;
 
     /* the path, then the path with an effect's name */
     pathSize = rpMTEFFECTPATHLENGTH;
@@ -125,9 +125,9 @@ RwBool fn_804A9274(void) {
     while (iter.cur != iter.end) {
         const RpMTEffectDict *dict = MTEFFECTDICTFROMLINK(iter.cur);
 
-        if (dict == g_mtDefaultDict) {
-            fn_804A9468(g_mtDefaultDict);
-            g_mtDefaultDict = NULL;
+        if (dict == DummyDict) {
+            fn_804A9468(DummyDict);
+            DummyDict = NULL;
             break;
         }
         iter.cur = ((RwLLLink *)iter.cur)->next;

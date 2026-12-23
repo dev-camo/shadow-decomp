@@ -159,6 +159,20 @@ typedef RwInt32 RwPlatformID;
 
 typedef struct RwFreeList RwFreeList;
 
+/* A set of texture coordinates, counted from 1 */
+typedef enum RwTextureCoordinateIndex {
+    rwNARWTEXTURECOORDINATEINDEX = 0,
+    rwTEXTURECOORDINATEINDEX0 = 1,
+    rwTEXTURECOORDINATEINDEX1 = 2,
+    rwTEXTURECOORDINATEINDEX2 = 3,
+    rwTEXTURECOORDINATEINDEX3 = 4,
+    rwTEXTURECOORDINATEINDEX4 = 5,
+    rwTEXTURECOORDINATEINDEX5 = 6,
+    rwTEXTURECOORDINATEINDEX6 = 7,
+    rwTEXTURECOORDINATEINDEX7 = 8,
+    rwTEXTURECOORDINATEINDEXFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwTextureCoordinateIndex;
+
 /* RwPrimitiveType */
 #define rwPRIMTYPENAPRIMTYPE 0
 #define rwPRIMTYPELINELIST 1

@@ -128,19 +128,19 @@ RwBool fn_80448850(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 maxPCount
 
     format = fn_8046301C();
     geometryFlags = rpGEOMETRYPOSITIONS;
-    fn_80462F7C(format, GX_F32, 0);
+    fn_80462F7C(format, rpF32, 0);
     if ((dataFlags & rpPTANKDFLAGNORMAL) == rpPTANKDFLAGNORMAL) {
         geometryFlags |= rpGEOMETRYNORMALS | rpGEOMETRYLIGHT;
-        fn_80462F88(format, GX_F32, 0);
+        fn_80462F88(format, rpF32, 0);
     }
     if (dataFlags & (rpPTANKDFLAGCOLOR | rpPTANKDFLAGVTXCOLOR | rpPTANKDFLAGCNSVTXCOLOR)) {
         geometryFlags |= rpGEOMETRYPRELIT;
-        fn_80462FA4(format, GX_RGBA8);
+        fn_80462FA4(format, rpRGBA8);
     }
     if (dataFlags & (rpPTANKDFLAGVTX2TEXCOORDS | rpPTANKDFLAGVTX4TEXCOORDS |
                      rpPTANKDFLAGCNSVTX2TEXCOORDS | rpPTANKDFLAGCNSVTX4TEXCOORDS)) {
         geometryFlags |= rpGEOMETRYTEXTURED;
-        fn_80462F94(format, 1, GX_F32, 0);
+        fn_80462F94(format, rwTEXTURECOORDINATEINDEX0, rpF32, 0);
     }
 
     geometry = fn_80458D24(1.0f);

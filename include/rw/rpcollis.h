@@ -21,28 +21,28 @@ extern "C" {
 
 /* One side of a split (8 bytes): either another split or a range of triangles (a leaf), with the
  * extent of that side along the split axis. */
-typedef struct RpCollTreeBranch {
+typedef struct RpCollSector {
     /* in the left branch, bits 2-3 hold the split axis as a byte offset into an RwV3d */
-    /* 0x0 */ RwUInt8 field_0x0;
-    /* 0x1 */ RwUInt8 type;   /* 0xFF: index is a split, else the leaf's triangle count */
-    /* 0x2 */ RwUInt16 index; /* the split, or the leaf's first triangle */
+    /* 0x0 */ RwUInt8 type;
+    /* 0x1 */ RwUInt8 contents; /* 0xFF: index is a split, else the leaf's triangle count */
+    /* 0x2 */ RwUInt16 index;   /* the split, or the leaf's first triangle */
     /* 0x4 */ RwReal value;
-} RpCollTreeBranch;
-CHECK_SIZEOF(RpCollTreeBranch, 0x8);
+} RpCollSector;
+CHECK_SIZEOF(RpCollSector, 0x8);
 
 /* One split of the tree (0x10 bytes). */
-typedef struct RpCollTreeSplit {
-    /* 0x0 */ RpCollTreeBranch left;
-    /* 0x8 */ RpCollTreeBranch right;
-} RpCollTreeSplit;
-CHECK_SIZEOF(RpCollTreeSplit, 0x10);
+typedef struct RpCollSplit {
+    /* 0x0 */ RpCollSector leftSector;
+    /* 0x8 */ RpCollSector rightSector;
+} RpCollSplit;
+CHECK_SIZEOF(RpCollSplit, 0x10);
 
 typedef struct RpCollTree {
     /* 0x00 */ RwUInt32 flags; /* rpCOLLTREE_* */
     /* 0x04 */ RwBBox bbox;
-    /* 0x1C */ RwUInt16 numTriangles;
+    /* 0x1C */ RwUInt16 numEntries;
     /* 0x1E */ RwUInt16 numSplits;
-    /* 0x20 */ RpCollTreeSplit *splits;
+    /* 0x20 */ RpCollSplit *splits;
     /* 0x24 */ RwUInt16 *map;
 } RpCollTree;
 CHECK_SIZEOF(RpCollTree, 0x28);
@@ -99,7 +99,7 @@ CHECK_SIZEOF(CollWorldBoxIt, 0x120);
 /* A pending branch of a box walk of a collision tree, with the faces of the clip box that may cut
  * its triangles (bit 2 * axis: the low face, the next bit: the high face) */
 typedef struct CollTreeBoxEntry {
-    /* 0x0 */ RpCollTreeBranch *branch;
+    /* 0x0 */ RpCollSector *branch;
     /* 0x4 */ RwUInt32 clipFlags;
 } CollTreeBoxEntry;
 CHECK_SIZEOF(CollTreeBoxEntry, 0x8);
@@ -109,7 +109,7 @@ typedef struct CollTreeBoxIt {
     /* 0x000 */ RpCollTree *tree;
     /* 0x004 */ RwBBox box;     /* the branches that meet this box are visited */
     /* 0x01C */ RwBBox clipBox; /* the triangles of a branch inside this box need no test */
-    /* 0x034 */ RpCollTreeBranch root;
+    /* 0x034 */ RpCollSector root;
     /* 0x03C */ CollTreeBoxEntry stack[33];
     /* 0x144 */ CollTreeBoxEntry *top;
 } CollTreeBoxIt;
@@ -156,9 +156,9 @@ static inline void CollWorldBoxItNext(CollWorldBoxIt *it) {
             (collTree)->bbox.sup.z >= (searchBox)->inf.z) {                                        \
             (it)->tree = (collTree);                                                               \
             (it)->root.index = 0;                                                                  \
-            (it)->root.type = 0xFF;                                                                \
+            (it)->root.contents = 0xFF;                                                            \
             if ((collTree)->numSplits == 0) {                                                      \
-                (it)->root.type = (collTree)->numTriangles;                                        \
+                (it)->root.contents = (collTree)->numEntries;                                      \
             }                                                                                      \
             (it)->box = *(searchBox);                                                              \
             (it)->clipBox = *(clip);                                                               \
@@ -182,50 +182,50 @@ static inline void CollWorldBoxItNext(CollWorldBoxIt *it) {
     do {                                                                                           \
         (it)->top--;                                                                               \
         for (;;) {                                                                                 \
-            RpCollTreeBranch *branch_ = (it)->top->branch;                                         \
-            RpCollTreeSplit *split_;                                                               \
+            RpCollSector *branch_ = (it)->top->branch;                                             \
+            RpCollSplit *split_;                                                                   \
             RwUInt32 axis_;                                                                        \
                                                                                                    \
-            if (branch_->type != 0xFF) {                                                           \
+            if (branch_->contents != 0xFF) {                                                       \
                 (start) = branch_->index;                                                          \
                 (flagsOut) = (it)->top->clipFlags;                                                 \
-                (count) = branch_->type;                                                           \
+                (count) = branch_->contents;                                                       \
                 break;                                                                             \
             }                                                                                      \
             if ((it)->top->clipFlags == 0) {                                                       \
-                RpCollTreeBranch *first_;                                                          \
-                RpCollTreeBranch *last_;                                                           \
+                RpCollSector *first_;                                                              \
+                RpCollSector *last_;                                                               \
                                                                                                    \
                 split_ = &(it)->tree->splits[branch_->index];                                      \
-                first_ = &split_->left;                                                            \
-                while (first_->type == 0xFF) {                                                     \
-                    first_ = &(it)->tree->splits[first_->index].left;                              \
+                first_ = &split_->leftSector;                                                      \
+                while (first_->contents == 0xFF) {                                                 \
+                    first_ = &(it)->tree->splits[first_->index].leftSector;                        \
                 }                                                                                  \
-                last_ = &split_->right;                                                            \
-                while (last_->type == 0xFF) {                                                      \
-                    last_ = &(it)->tree->splits[last_->index].right;                               \
+                last_ = &split_->rightSector;                                                      \
+                while (last_->contents == 0xFF) {                                                  \
+                    last_ = &(it)->tree->splits[last_->index].rightSector;                         \
                 }                                                                                  \
                 (flagsOut) = 0;                                                                    \
                 (start) = first_->index;                                                           \
-                (count) = last_->index + last_->type - first_->index;                              \
+                (count) = last_->index + last_->contents - first_->index;                          \
                 break;                                                                             \
             }                                                                                      \
                                                                                                    \
             split_ = &(it)->tree->splits[branch_->index];                                          \
-            axis_ = split_->left.field_0x0 & 0xC;                                                  \
-            if (split_->right.value > RwV3dGetCoord((it)->box.sup, axis_)) {                       \
-                (it)->top->branch = &split_->left;                                                 \
+            axis_ = split_->leftSector.type & 0xC;                                                 \
+            if (split_->rightSector.value > RwV3dGetCoord((it)->box.sup, axis_)) {                 \
+                (it)->top->branch = &split_->leftSector;                                           \
                 continue;                                                                          \
             }                                                                                      \
-            (it)->top->branch = &split_->right;                                                    \
-            if (split_->left.value >= RwV3dGetCoord((it)->box.inf, axis_)) {                       \
+            (it)->top->branch = &split_->rightSector;                                              \
+            if (split_->leftSector.value >= RwV3dGetCoord((it)->box.inf, axis_)) {                 \
                 (it)->top++;                                                                       \
-                (it)->top->branch = &split_->left;                                                 \
+                (it)->top->branch = &split_->leftSector;                                           \
                 (it)->top->clipFlags = (it)->top[-1].clipFlags;                                    \
-                if (split_->left.value <= RwV3dGetCoord((it)->clipBox.sup, axis_)) {               \
+                if (split_->leftSector.value <= RwV3dGetCoord((it)->clipBox.sup, axis_)) {         \
                     (it)->top->clipFlags &= ~(0x2 << (axis_ >> 1));                                \
                 }                                                                                  \
-                if (split_->right.value >= RwV3dGetCoord((it)->clipBox.inf, axis_)) {              \
+                if (split_->rightSector.value >= RwV3dGetCoord((it)->clipBox.inf, axis_)) {        \
                     (it)->top[-1].clipFlags &= ~(0x1 << (axis_ >> 1));                             \
                 }                                                                                  \
             }                                                                                      \

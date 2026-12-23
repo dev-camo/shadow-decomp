@@ -357,12 +357,12 @@ RwResEntry *fn_8046CB94(RpWorld *world, RpWorldSector *sector, void *owner,
         displayListstride = fn_8046ACBC(vtxDesc);
         fn_8046E594(vtxDesc, &displayLists[i], &displayListData, MESHES(sector->mesh)[i].numIndices,
                     (world->flags & rpWORLDTRISTRIP) ? TRUE : FALSE, displayListstride, TRUE,
-                    primTypeVAT, &sector->boundingBox.inf);
+                    primTypeVAT, &sector->tightBoundingBox.inf);
         memory = (RwUInt8 *)memory + displayListSize;
     }
 
     fn_8046F208(vtxDesc, vbHeader, &vtxBufData, memory);
-    fn_8046F6CC(vtxDesc, vbHeader, &vtxBufData, TRUE, &sector->boundingBox.inf);
+    fn_8046F6CC(vtxDesc, vbHeader, &vtxBufData, TRUE, &sector->tightBoundingBox.inf);
     DCFlushRange(vbHeader, size);
     GXInvalidateVtxCache();
 
@@ -575,12 +575,12 @@ RwResEntry *fn_8046D4C8(RpWorld *world, RpWorldSector *sector, void *owner,
 
         IndexDataSetupFast(&displayListData, MESHES(sector->mesh)[i].indices, world);
         fn_8046E594(vtxDesc, &displayLists[i], &displayListData, MESHES(sector->mesh)[i].numIndices,
-                    FALSE, fn_8046ACBC(vtxDesc), TRUE, primTypeVAT, &sector->boundingBox.inf);
+                    FALSE, fn_8046ACBC(vtxDesc), TRUE, primTypeVAT, &sector->tightBoundingBox.inf);
         memory = (RwUInt8 *)memory + displayListSize;
     }
 
     fn_8046F208(vtxDesc, vbHeader, &vtxBufData, memory);
-    fn_8046F6CC(vtxDesc, vbHeader, &vtxBufData, TRUE, &sector->boundingBox.inf);
+    fn_8046F6CC(vtxDesc, vbHeader, &vtxBufData, TRUE, &sector->tightBoundingBox.inf);
     DCFlushRange(vbHeader, size);
     GXInvalidateVtxCache();
     return resEntry;
