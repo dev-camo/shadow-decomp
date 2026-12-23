@@ -15,6 +15,14 @@
 #include "Game/UnkManager_80079808.h"
 #include <cstring>
 
+/* Matching workaround: #pragma dont_inline on for the whole file (the pragma is inferred). The
+ * original calls every inline function used here, also the smallest ones, such as HasExtension
+ * (USA 0x80171E74) and the vectors' constructors, which other files expand. Game/fn_8022873C.cpp
+ * is compiled the same way. The PS2 release (SLUS-21261) has the same calls in the same two files,
+ * so the setting probably stood in the source and not in one console's project. Revisit if the
+ * original's form of the setting is found. */
+#pragma dont_inline on
+
 const char lbl_805F4C60[] = ".SNB";
 
 UnkSceneTrack_80171B38::UnkSceneTrack_80171B38()
@@ -35,9 +43,6 @@ void UnkSceneTrack_80171B38::fn_80171ECC() {
     }
 }
 
-/* Not matching: the original calls an out-of-line HasExtension, which follows this function (USA
- * (GUPE8P) 0x80171E74) and which fn_8022887C in Game/fn_8022873C.cpp calls too (0x802288A8); the
- * inline HasExtension of Game/UnkArchive_8004CA28.h expands here. */
 bool UnkSceneTrack_80171B38::fn_80171DEC(UnkFile_8004CFB0 *archive, int index) {
     if (HasExtension(fn_8004CA28(archive, index)->name, lbl_805F4C60)) {
         strcpy(field_0xE, fn_8004CA28(archive, index)->name);
@@ -56,9 +61,6 @@ void UnkSceneTrack_80171B38::fn_80171DB8(float time) {
     fn_80171BA0();
 }
 
-/* Not matching: the original puts the angle pair's temporary above the three shared pointer
- * temporaries of the first-call block in the frame (r1+0x24 against r1+0xC here), which moves four
- * stack offsets; the code is otherwise the same. */
 void UnkSceneTrack_80171B38::fn_80171BA0() {
     if (field_0x8 < 0.0f) {
         return;
@@ -68,14 +70,13 @@ void UnkSceneTrack_80171B38::fn_80171BA0() {
         field_0x50 = fn_801CED24(field_0x58, 0, 0, 0, 0, 0, 1);
         field_0xD = true;
     }
-    /* Matching workaround: the original constructs the offset with a call to the vector's
-     * out-of-line constructor, which this compiler emits for a vector built in the arguments of an
-     * inline call that is a statement of its own (see Vector3); ApplyMotion is that inferred
-     * inline function. */
-    ApplyMotion(Vector3(TPjsEventActionData::s_basePosition.x,
-                        TPjsEventActionData::s_basePosition.y,
-                        TPjsEventActionData::s_basePosition.z));
-    field_0x58->SetViewAngles(Vector2(fn_8000AB90(lbl_805E6838[0]), fn_8000AB90(lbl_805E6838[1])));
+    Vector3 position(TPjsEventActionData::s_basePosition.x, TPjsEventActionData::s_basePosition.y,
+                     TPjsEventActionData::s_basePosition.z);
+    /* The motion is applied at whole frames. */
+    field_0x8 = static_cast<int>(field_0x8);
+    fn_80010010(field_0x0, field_0x8, &position);
+    Vector2 angles(fn_8000AB90(lbl_805E6838[0]), fn_8000AB90(lbl_805E6838[1]));
+    field_0x58->SetViewAngles(angles);
     float step = 1.0f / static_cast<float>(lbl_8057D6A0.field_0x50);
     field_0x8 -= step;
     if (fn_80011B7C(field_0x0, &field_0x8, &step)) {
