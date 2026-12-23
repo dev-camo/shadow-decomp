@@ -71,14 +71,20 @@ void fn_8043E9C4(void *buffer, u32 size) {
     lbl_805F1404->delay.output[2] = 100;
 }
 
-/* Sets up the voices and the aux effects */
-void fn_8043E950(void) {
-    fn_8043D61C();
-    AXFXSetHooks(gcaxSndMalloc, fn_8043ACE8);
+/* Sets up the aux effects. A separate function in the RC1 prototype (disc ID GUPP8P) at 0x8043BDEC;
+ * retail has no copy of it. The name is inferred. */
+static void gcaxSndInitEffects(void) {
     AXFXReverbStdInit(&lbl_805F1404->reverbStd);
     AXFXReverbHiInit(&lbl_805F1404->reverbHi);
     AXFXChorusInit(&lbl_805F1404->chorus);
     AXFXDelayInit(&lbl_805F1404->delay);
+}
+
+/* Sets up the voices and the aux effects */
+void fn_8043E950(void) {
+    fn_8043D61C();
+    AXFXSetHooks(gcaxSndMalloc, fn_8043ACE8);
+    gcaxSndInitEffects();
 }
 
 /* Reserves ARAM for every bank with a configured size */
