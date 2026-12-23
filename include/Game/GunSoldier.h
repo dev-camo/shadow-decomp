@@ -24,7 +24,7 @@ class GunSoldierBase : public SoldierCommonBase {
      * 0x350 through the vtable pointer at its offset 0x64 when there is one and clears the pointer,
      * and destroys the member at 0x35C and the weak pointer at 0x348. */
     virtual ~GunSoldierBase();
-    // Overrides, in the order of the class's vtable (USA 0x80539BEC + 0x250 + 0x34..0x98); the
+    // Overrides, in the order of the class's vtable (slots 0x234-0x298 of USA 0x80539BEC); the
     // component each one replaces follows from its adjustor thunk (0x801988E4-0x801989BC).
     virtual void fn_8019B3A8(float dt);
     virtual int fn_8018D6E4(int index);

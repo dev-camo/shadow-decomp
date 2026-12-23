@@ -21,25 +21,20 @@ struct UnkSoldierEntry_8018EE4C {
 CHECK_SIZEOF(UnkSoldierEntry_8018EE4C, 0x18);
 
 /* Original RTTI name; BkSoldierBase and GunSoldier::GunSoldierBase derive from it. Its members
- * follow EnemyWalkerCommon's and its constructor (0x8018ED74) initialises them. Its vtable adds
- * six pure slots (0x238-0x24C): two of its own, named after BkSoldierBase's implementations,
- * then four overrides of secondary-base slots that it redeclares pure. */
+ * follow EnemyWalkerCommon's and its constructor (0x8018ED74) initialises them. Its vtable
+ * (USA 0x80531B9C) adds the two pure slots 0x238 and 0x23C and overrides only the destructor: the
+ * slots that the two derived classes add from 0x240 on differ in order. */
 class SoldierCommonBase : public EnemyWalkerCommon {
   public:
     SoldierCommonBase(UnkEnemyKind kind);
     inline virtual ~SoldierCommonBase();
     /* Returns an int for the record field_0x288[index] (the BkSoldierBase and GunSoldierBase
-     * implementations switch on the record's field_0x14). */
+     * implementations switch on the record's field_0x14). This slot and the next one are named
+     * after BkSoldierBase's implementations. */
     virtual int fn_8018D6E4(int index) = 0;
     /* Returns 0 to 3, derived from field_0x274 in both implementations; fn_801989D4 stores it in
      * field_0x27C and selects by it the records it sets up. */
     virtual int fn_8018D694() = 0;
-    /* Redeclared pure here: the four secondary-base slots that fill the rest of this class's
-     * vtable (0x240-0x24C, zero in USA 0x80531B9C), in that order. */
-    virtual int fn_80191A58() = 0;
-    virtual void fn_801A7FA0() = 0;
-    virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) = 0;
-    virtual void fn_801A84DC() = 0;
 
     void fn_801989D4(const UnkParameters_8018ED00 &parameters, const Vector3 &position);
     void fn_80198B5C();
