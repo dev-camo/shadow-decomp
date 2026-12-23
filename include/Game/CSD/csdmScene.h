@@ -236,7 +236,9 @@ class CScene : public CResourceBase<Scene>,
     void SetTranslation(const Vector2 &translation);
     void SetScale(f32 x, f32 y);
 
-    /* Builds the palette again from the scene's data and fonts. */
+    /* Builds the palette again from the scene's data and fonts. The scene must have fonts: nothing
+     * here tests m_fonts for null, in the game either (USA (GUPE8P) 0x8036450C passes it on, and
+     * CMotionPalette::Rebuild reads the collection's data). */
     void RebuildPalette();
 
     /* Replaces the palette by a new one for the scene's data and fonts (name inferred). */
