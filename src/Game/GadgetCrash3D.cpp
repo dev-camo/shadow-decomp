@@ -407,6 +407,41 @@ void TObjEffCrash3DChildObj::Update(float) {
     }
 }
 
+/* The animation hierarchy of the clump's frame or of one below it (fn_8015D9BC); null without one.
+ * Matching workaround: the function and its name are inferred; no release has a copy. The
+ * constructor below keeps the clump in r28 for this part (USA (GUPE8P) 0x8015E3B4 to 0x8015E3D8),
+ * as the compiler does for an inline function's parameter; a local of the constructor gets r27.
+ * Game/fn_80015344.cpp has a similar function, which does not try the clump's own frame first.
+ * Revisit if a copy is found or a form without the function gives r28. */
+static inline RpHAnimHierarchy *GetClumpHierarchy(RpClump *clump) {
+    RpHAnimHierarchy *hierarchy = 0;
+    hierarchy = RpHAnimFrameGetHierarchy(static_cast<RwFrame *>(clump->object.parent));
+    if (hierarchy == 0) {
+        RwFrameForAllChildren(static_cast<RwFrame *>(clump->object.parent), fn_8015D9BC,
+                              &hierarchy);
+    }
+    return hierarchy;
+}
+
+/* An inline member function (name inferred): the North American Xbox release has it at 0x1783A0 and
+ * calls it from the constructor (0x179AF7). Expanded in the constructor below, it tests m_hierarchy
+ * again for every node index (USA (GUPE8P) 0x8015E41C). */
+inline RwFrame *TObjEffCrash3DR::GetNodeFrame(int index) {
+    int node = -1;
+    if (m_hierarchy != 0) {
+        for (int i = 0; i < m_hierarchy->numNodes; i++) {
+            if (index == m_hierarchy->pNodeInfo[i].nodeIndex) {
+                node = i;
+                break;
+            }
+        }
+    }
+    if (node == -1) {
+        return 0;
+    }
+    return m_hierarchy->pNodeInfo[node].pFrame;
+}
+
 /* Clones the clump of params and puts the clone in its world, then attaches the animation
  * hierarchy of its frame or one found below it (fn_8015D9BC). For each node index from 1 up to
  * the node count, it creates a piece for the frame with that index and the clone's atomic on that
@@ -430,36 +465,14 @@ TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params
     SetClumpWorld(world, m_clump);
     fn_800389F8(m_clump, params->field_0x48);
 
-    RpClump *clump = m_clump;
-    RpHAnimHierarchy *hierarchy = 0;
-    hierarchy = RpHAnimFrameGetHierarchy(static_cast<RwFrame *>(clump->object.parent));
-    if (hierarchy == 0) {
-        RwFrameForAllChildren(static_cast<RwFrame *>(clump->object.parent), fn_8015D9BC,
-                              &hierarchy);
-    }
-    m_hierarchy = hierarchy;
+    m_hierarchy = GetClumpHierarchy(m_clump);
     if (m_hierarchy != 0) {
         RpHAnimHierarchyAttach(m_hierarchy);
     }
 
     if (m_hierarchy != 0) {
         for (int i = 1; i < m_hierarchy->numNodes; i++) {
-            /* The original tests the hierarchy again here. */
-            int node = -1;
-            if (m_hierarchy != 0) {
-                for (int j = 0; j < m_hierarchy->numNodes; j++) {
-                    if (i == m_hierarchy->pNodeInfo[j].nodeIndex) {
-                        node = j;
-                        break;
-                    }
-                }
-            }
-            RwFrame *frame;
-            if (node == -1) {
-                frame = 0;
-            } else {
-                frame = m_hierarchy->pNodeInfo[node].pFrame;
-            }
+            RwFrame *frame = GetNodeFrame(i);
             if (frame == 0) {
                 break;
             }

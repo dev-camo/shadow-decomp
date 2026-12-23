@@ -109,6 +109,10 @@ class TObjEffCrash3DR : public Task {
     virtual ~TObjEffCrash3DR();
     virtual void Update(float dt);
 
+    /* The frame of the hierarchy's node with this index; null without one or without a hierarchy
+     * (name inferred). */
+    RwFrame *GetNodeFrame(int index);
+
     static const char *s_name;
 
     /* 0x28 */ Vector3 m_position;
