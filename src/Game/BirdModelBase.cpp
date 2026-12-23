@@ -3,7 +3,7 @@
 #include "Game/BirdBase.h"
 #include "Game/TVehicleBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkModel_8022F058.h"
+#include "Game/VehicleModel.h"
 #include "Game/UnkResourceKey.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
@@ -15,7 +15,7 @@ namespace BirdBase {
 struct BirdModelBase::Impl {
     /* 0x00 */ State m_state;                /* name inferred */
     /* 0x04 */ s32 m_substate;               /* name inferred */
-    /* 0x08 */ UnkModel_8022F058 *m_model;   /* name inferred */
+    /* 0x08 */ VehicleModel *m_model;        /* name inferred */
     /* 0x0C */ UnkBitFlags_80014E04 m_flags; /* name inferred */
     /* 0x10 */ BirdBase *m_owner;            /* borrowed, name inferred */
 
@@ -77,7 +77,7 @@ struct BirdModelBase::Impl {
     }
 
     Matrix34 *GetMatrix(int index) {
-        return m_model->fn_8022EEE8(index);
+        return m_model->GetFrameMatrix(index);
     }
 
     void SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
@@ -204,7 +204,7 @@ void BirdModelBase::Impl::fn_802C91BC(const UnkModelDesc_804CD5E4 *desc) {
     if (m_model != 0) {
         DestroyModel();
     }
-    m_model = new UnkModel_8022F058(m_owner, RESOURCE_VEHICLE, desc);
+    m_model = new VehicleModel(m_owner, RESOURCE_VEHICLE, desc);
 }
 
 BirdModelBase::BirdModelBase(BirdBase *owner, const UnkModelDesc_804CD5E4 *desc)

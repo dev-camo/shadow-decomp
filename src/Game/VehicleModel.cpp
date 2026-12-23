@@ -1,9 +1,8 @@
-/* UnkModel_8022F058, a vehicle model (placeholder names; the original file and class names are
- * unknown): the clumps of a descriptor, cloned from the resources under the model's resource key,
- * their motions and motion events, and the frames that it lists. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first). Member names are
- * inferred from behaviour. */
-#include "Game/UnkModel_8022F058.h"
+/* VehicleModel, a vehicle model: the clumps of a descriptor, cloned from the resources under the
+ * model's resource key, their motions and motion events, and the frames that it lists. The file is
+ * named after the class. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). Member names are inferred from behaviour. */
+#include "Game/VehicleModel.h"
 
 #include "Game/CharInfo.h"
 #include "Game/PlayerCommands.h"
@@ -89,7 +88,7 @@ struct UnkMotionEventCallback_8022F96C {
 CHECK_SIZEOF(UnkMotionEventCallback_8022F96C, 0xC);
 
 /* The model's state (0x6C bytes; constructor USA (GUPE8P) 0x8023037C, destructor 0x802302BC). */
-class UnkModel_8022F058::Impl {
+class VehicleModel::Impl {
   public:
     /* One motion of a clump: its motion id (0xFFFF for none) and the index of the motion that
      * follows it. */
@@ -114,15 +113,15 @@ class UnkModel_8022F058::Impl {
         /* 0x1C */ boost::scoped_array<Motion> motions;
     };
 
-    /* One frame of the descriptor's frame list with a copy of its matrix (0x34 bytes; the
+    /* One frame of the descriptor's list with a copy of its matrix (0x34 bytes; the
      * constructor at 0x8022F2D8 is implicit). The array allocation passes a destructor
      * (0x8022F29C), although no member has one, so the class declares it.
      * Matching workaround: the empty destructor. Without it (control built for PAL) the
-     * object has no Joint destructor copy (0x3C bytes at USA 0x8022F29C), CreateJoints is 0xB8
-     * bytes instead of 0xBC and scoped_array<Joint>'s destructor 0x58 instead of 0x54. Revisit if
-     * Joint turns out to have a member or base with a destructor. */
-    struct Joint {
-        ~Joint() {}
+     * object has no Frame destructor copy (0x3C bytes at USA 0x8022F29C), CreateFrames is 0xB8
+     * bytes instead of 0xBC and scoped_array<Frame>'s destructor 0x58 instead of 0x54. Revisit if
+     * Frame turns out to have a member or base with a destructor. */
+    struct Frame {
+        ~Frame() {}
 
         /* 0x00 */ RwFrame *frame;
         /* 0x04 */ Matrix34 matrix;
@@ -136,12 +135,12 @@ class UnkModel_8022F058::Impl {
     void fn_8022FBA4();
     void fn_8022FC24();
     float GetFrame() const;
-    Matrix34 *GetJointMatrix(int index);
+    Matrix34 *GetFrameMatrix(int index);
     void SetMotion(int motion, float blend);
     void Update(float dt);
     void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
-    void UpdateJoints();
-    void CreateJoints(const UnkModelDesc_804CD5E4 *desc);
+    void UpdateFrames();
+    void CreateFrames(const UnkModelDesc_804CD5E4 *desc);
     void CreateMotions(int resourceKey, Part *part, const UnkModelGroup_804CD5D0 *group);
     void DestroyParts();
     void CreateParts(int resourceKey, const UnkModelDesc_804CD5E4 *desc);
@@ -149,9 +148,9 @@ class UnkModel_8022F058::Impl {
     void SendMotionCommand();
 
     /* 0x00 */ s32 m_partCount;
-    /* 0x04 */ s32 m_jointCount;
+    /* 0x04 */ s32 m_frameCount;
     /* 0x08 */ boost::scoped_array<Part> m_parts;
-    /* 0x0C */ boost::scoped_array<Joint> m_joints;
+    /* 0x0C */ boost::scoped_array<Frame> m_frames;
     /* 0x10 */ UnkBitFlags_80014E04 m_flags;
     /* 0x14 */ s32 m_motion;
     /* 0x18 */ float m_blend;
@@ -164,23 +163,23 @@ class UnkModel_8022F058::Impl {
     /* 0x3C */ const Unk801A35ACParameters *m_sourceParameters; /* borrowed, may be null */
     /* 0x40 */ Unk801A35ACParameters m_parameters;
 };
-CHECK_SIZEOF(UnkModel_8022F058::Impl::Motion, 0x8);
-CHECK_SIZEOF(UnkModel_8022F058::Impl::Part, 0x20);
-CHECK_SIZEOF(UnkModel_8022F058::Impl::Joint, 0x34);
-CHECK_SIZEOF(UnkModel_8022F058::Impl, 0x6C);
+CHECK_SIZEOF(VehicleModel::Impl::Motion, 0x8);
+CHECK_SIZEOF(VehicleModel::Impl::Part, 0x20);
+CHECK_SIZEOF(VehicleModel::Impl::Frame, 0x34);
+CHECK_SIZEOF(VehicleModel::Impl, 0x6C);
 
 /* The resource offset is computed only when the descriptor has commands, and m_blend only by the
  * first SetMotion; the clumps get the address of m_parameters (fn_80038198), so it must live as
  * long as they do. */
-UnkModel_8022F058::Impl::Impl(Vehicle::TVehicleBase *owner, int resourceKey,
-                              const UnkModelDesc_804CD5E4 *desc)
-    : m_parts(), m_joints(), m_owner(owner) {
+VehicleModel::Impl::Impl(Vehicle::TVehicleBase *owner, int resourceKey,
+                         const UnkModelDesc_804CD5E4 *desc)
+    : m_parts(), m_frames(), m_owner(owner) {
     m_flags.Clear();
     m_motion = -1;
     m_commandMotion = -1;
     m_frame = RwFrameCreate();
     CreateParts(resourceKey, desc);
-    CreateJoints(desc);
+    CreateFrames(desc);
     m_sourceParameters = 0;
     for (int i = 0; i < m_partCount; i++) {
         if (m_parts[i].clump != 0) {
@@ -195,14 +194,14 @@ UnkModel_8022F058::Impl::Impl(Vehicle::TVehicleBase *owner, int resourceKey,
     }
 }
 
-UnkModel_8022F058::Impl::~Impl() {
+VehicleModel::Impl::~Impl() {
     DestroyParts();
     RwFrameDestroy(m_frame);
 }
 
 /* Places the root frame at position with rotation (order 2), then moves each clump to its
  * frame: an animated clump through its motion, the others through their root frame. */
-void UnkModel_8022F058::Impl::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
+void VehicleModel::Impl::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     RwFrame *frame = m_frame;
     Matrix34 matrix(fn_8040FFBC(Matrix34::Translation(*position), rotation, 2));
     frame->modelling = ToRwMatrix(matrix);
@@ -228,7 +227,7 @@ void UnkModel_8022F058::Impl::SetTransform(const Vector3 *position, const UnkRot
  * gone), follows each motion's next motion when it ends, handles the motion events, and copies
  * the source parameters when they are set. A live character's pointer at 0x60 must reach two
  * readable floats; the next motion must be valid for SetMotion. */
-void UnkModel_8022F058::Impl::Update(float dt) {
+void VehicleModel::Impl::Update(float dt) {
     boost::shared_ptr<CharInfo> info = m_owner->fn_801B67C4().lock();
     float speed;
     if (info.get() != 0) {
@@ -257,7 +256,7 @@ void UnkModel_8022F058::Impl::Update(float dt) {
             fn_80039B94(part.clump, dt, -1.0f);
         }
     }
-    UpdateJoints();
+    UpdateFrames();
     SendMotionCommand();
     if (m_sourceParameters != 0) {
         m_parameters = *m_sourceParameters;
@@ -268,7 +267,7 @@ void UnkModel_8022F058::Impl::Update(float dt) {
  * motion is already the current motion, restarts it from its first frame instead. motion indexes
  * each animated clump's motion table unchecked: it must be nonnegative and below every animated
  * clump's motion count. */
-void UnkModel_8022F058::Impl::SetMotion(int motion, float blend) {
+void VehicleModel::Impl::SetMotion(int motion, float blend) {
     m_blend = blend;
     if (m_motion != motion) {
         m_motion = motion;
@@ -297,12 +296,12 @@ void UnkModel_8022F058::Impl::SetMotion(int motion, float blend) {
     }
 }
 
-Matrix34 *UnkModel_8022F058::Impl::GetJointMatrix(int index) {
-    return &m_joints[index].matrix;
+Matrix34 *VehicleModel::Impl::GetFrameMatrix(int index) {
+    return &m_frames[index].matrix;
 }
 
 /* Reads part 0 unchecked: the descriptor must have at least one group. */
-float UnkModel_8022F058::Impl::GetFrame() const {
+float VehicleModel::Impl::GetFrame() const {
     if (m_parts[0].control != 0) {
         MotionRange range;
         fn_80415D40(m_parts[0].control, 0, &range);
@@ -311,7 +310,7 @@ float UnkModel_8022F058::Impl::GetFrame() const {
     return 0.0f;
 }
 
-void UnkModel_8022F058::Impl::fn_8022FC24() {
+void VehicleModel::Impl::fn_8022FC24() {
     if (!m_flags.Test(0)) {
         for (int i = 0; i < m_partCount; i++) {
             if (m_parts[i].clump != 0) {
@@ -322,7 +321,7 @@ void UnkModel_8022F058::Impl::fn_8022FC24() {
     }
 }
 
-void UnkModel_8022F058::Impl::fn_8022FBA4() {
+void VehicleModel::Impl::fn_8022FBA4() {
     if (m_flags.Test(0)) {
         for (int i = 0; i < m_partCount; i++) {
             if (m_parts[i].clump != 0) {
@@ -334,14 +333,14 @@ void UnkModel_8022F058::Impl::fn_8022FBA4() {
 }
 
 /* Reads part 0 unchecked: the descriptor must have at least one group. */
-bool UnkModel_8022F058::Impl::IsMotionFinished() {
+bool VehicleModel::Impl::IsMotionFinished() {
     if (m_parts[0].control != 0 && stMtnControlWorkFlag(m_parts[0].control, 0, 3, 1) != 0) {
         return true;
     }
     return false;
 }
 
-void UnkModel_8022F058::Impl::SetParameters(const Unk801A35ACParameters *parameters) {
+void VehicleModel::Impl::SetParameters(const Unk801A35ACParameters *parameters) {
     m_sourceParameters = parameters;
     if (m_sourceParameters == 0) {
         m_parameters.ResetAlphaFactors();
@@ -352,7 +351,7 @@ void UnkModel_8022F058::Impl::SetParameters(const Unk801A35ACParameters *paramet
  * character a command with the current motion's entry when the motion has changed since the
  * last command; otherwise forgets the last motion, so that the next time the entry is sent
  * again. The entry is m_commands[m_motion]; the table must have one for every motion played. */
-void UnkModel_8022F058::Impl::SendMotionCommand() {
+void VehicleModel::Impl::SendMotionCommand() {
     if (m_commands != 0) {
         boost::shared_ptr<CharInfo> info = m_owner->fn_801B67C4().lock();
         if (info.get() != 0 && m_owner->field_0x70.Test(0)) {
@@ -383,7 +382,7 @@ void UnkModel_8022F058::Impl::SendMotionCommand() {
  * payload must point at a readable int from 0 to 5 (the table has six entries; unchecked). The
  * callback gets the event on this function's stack and the payload as the motion data lends it,
  * both valid only during the call. */
-void UnkModel_8022F058::Impl::HandleEvents(_stMtnPlayWork *control) {
+void VehicleModel::Impl::HandleEvents(_stMtnPlayWork *control) {
     unsigned short eventId;
     void *payload;
     // Event 0x5003 uses the vehicle (m_owner) for position. For 0xD004 the sound
@@ -428,7 +427,7 @@ void UnkModel_8022F058::Impl::HandleEvents(_stMtnPlayWork *control) {
  * part array allocation, the resource and world managers, the world index of each clone (it
  * must name an existing world), and the first clump, which must exist when a group has a
  * nonnegative frame id. */
-void UnkModel_8022F058::Impl::CreateParts(int resourceKey, const UnkModelDesc_804CD5E4 *desc) {
+void VehicleModel::Impl::CreateParts(int resourceKey, const UnkModelDesc_804CD5E4 *desc) {
     m_partCount = desc->field_0x04;
     m_parts.reset(new Part[m_partCount]);
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
@@ -454,7 +453,7 @@ void UnkModel_8022F058::Impl::CreateParts(int resourceKey, const UnkModelDesc_80
 }
 
 /* Destroys the clumps' motions and removes the clumps from their worlds and destroys them. */
-void UnkModel_8022F058::Impl::DestroyParts() {
+void VehicleModel::Impl::DestroyParts() {
     for (int i = 0; i < m_partCount; i++) {
         Part &part = m_parts[i];
         if (part.anim != 0) {
@@ -478,8 +477,8 @@ void UnkModel_8022F058::Impl::DestroyParts() {
 /* Resolves the group's motion ids and, when the group has a motion set, creates the motion
  * control and its frame binding for part's clump (which must then be set) and starts motion 0.
  * The motion set resource must exist and the allocations must succeed (unchecked). */
-void UnkModel_8022F058::Impl::CreateMotions(int resourceKey, Part *part,
-                                            const UnkModelGroup_804CD5D0 *group) {
+void VehicleModel::Impl::CreateMotions(int resourceKey, Part *part,
+                                       const UnkModelGroup_804CD5D0 *group) {
     part->motionCount = group->field_0x10;
     part->motions.reset(new Motion[part->motionCount]);
     if (part->motionCount > 0) {
@@ -505,78 +504,78 @@ void UnkModel_8022F058::Impl::CreateMotions(int resourceKey, Part *part,
 
 /* Looks up the descriptor's frame ids in the first clump, which must exist when there are
  * any. */
-void UnkModel_8022F058::Impl::CreateJoints(const UnkModelDesc_804CD5E4 *desc) {
-    m_jointCount = desc->field_0x0C;
-    m_joints.reset(new Joint[m_jointCount]);
-    if (m_jointCount > 0) {
-        for (int i = 0; i < m_jointCount; i++) {
-            m_joints[i].frame = fn_80038D24(m_parts[0].clump, desc->field_0x08[i]);
+void VehicleModel::Impl::CreateFrames(const UnkModelDesc_804CD5E4 *desc) {
+    m_frameCount = desc->field_0x0C;
+    m_frames.reset(new Frame[m_frameCount]);
+    if (m_frameCount > 0) {
+        for (int i = 0; i < m_frameCount; i++) {
+            m_frames[i].frame = fn_80038D24(m_parts[0].clump, desc->field_0x08[i]);
         }
     }
 }
 
-void UnkModel_8022F058::Impl::UpdateJoints() {
-    for (int i = 0; i < m_jointCount; i++) {
-        if (m_joints[i].frame != 0) {
-            m_joints[i].matrix = fn_802C8068(m_joints[i].frame);
+void VehicleModel::Impl::UpdateFrames() {
+    for (int i = 0; i < m_frameCount; i++) {
+        if (m_frames[i].frame != 0) {
+            m_frames[i].matrix = fn_802C8068(m_frames[i].frame);
         }
     }
 }
 
-UnkModel_8022F058::UnkModel_8022F058(Vehicle::TVehicleBase *owner, int resourceKey,
-                                     const UnkModelDesc_804CD5E4 *desc)
+VehicleModel::VehicleModel(Vehicle::TVehicleBase *owner, int resourceKey,
+                           const UnkModelDesc_804CD5E4 *desc)
     : m_impl(new Impl(owner, resourceKey, desc)) {}
 
-UnkModel_8022F058::~UnkModel_8022F058() {}
+VehicleModel::~VehicleModel() {}
 
-void UnkModel_8022F058::fn_8022EF78(const Vector3 *position, const UnkRotation3 *rotation) {
+void VehicleModel::fn_8022EF78(const Vector3 *position, const UnkRotation3 *rotation) {
     m_impl->SetTransform(position, rotation);
 }
 
-void UnkModel_8022F058::fn_8022EF54(float dt) {
+void VehicleModel::fn_8022EF54(float dt) {
     m_impl->Update(dt);
 }
 
-void UnkModel_8022F058::fn_8022EF30(int motion, float blend) {
+void VehicleModel::fn_8022EF30(int motion, float blend) {
     m_impl->SetMotion(motion, blend);
 }
 
-int UnkModel_8022F058::fn_8022EF0C() {
+int VehicleModel::fn_8022EF0C() {
     return fn_8022ECB4()->m_motion;
 }
 
-Matrix34 *UnkModel_8022F058::fn_8022EEE8(int index) {
-    return m_impl->GetJointMatrix(index);
+Matrix34 *VehicleModel::GetFrameMatrix(int index) {
+    return m_impl->GetFrameMatrix(index);
 }
 
-float UnkModel_8022F058::fn_8022EEC4() const {
+float VehicleModel::fn_8022EEC4() const {
     return m_impl->GetFrame();
 }
 
-void UnkModel_8022F058::fn_8022ED14(const Vehicle::MotionEventCallback &callback) {
+void VehicleModel::fn_8022ED14(const Vehicle::MotionEventCallback &callback) {
     m_impl->m_callback = callback;
 }
 
-void UnkModel_8022F058::fn_8022ECBC() {
+void VehicleModel::fn_8022ECBC() {
     m_impl->m_callback.Clear();
 }
 
-UnkModel_8022F058::Impl *UnkModel_8022F058::fn_8022ECB4() const {
+VehicleModel::Impl *VehicleModel::fn_8022ECB4() const {
     return m_impl.get();
 }
 
-void UnkModel_8022F058::fn_8022EC90() {
+void VehicleModel::fn_8022EC90() {
     m_impl->fn_8022FC24();
 }
 
-void UnkModel_8022F058::fn_8022EC6C() {
+void VehicleModel::fn_8022EC6C() {
     m_impl->fn_8022FBA4();
 }
 
-bool UnkModel_8022F058::fn_8022EC48() {
+bool VehicleModel::fn_8022EC48() {
     return m_impl->IsMotionFinished();
 }
 
-void UnkModel_8022F058::fn_8022EC24(const Unk801A35ACParameters *parameters) {
+void VehicleModel::fn_8022EC24(const Unk801A35ACParameters *parameters) {
     m_impl->SetParameters(parameters);
 }

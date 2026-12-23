@@ -7,7 +7,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Target.h"
 #include "Game/TargetManageTask.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/VacuumObject.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"

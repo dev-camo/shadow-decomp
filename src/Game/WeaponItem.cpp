@@ -1,18 +1,18 @@
 /* Weapon::Item (class name from RTTI, with no bases): stage pickup item wrapping an
- * UnkWeaponModel_800631FC. File name inferred from the class. Definitions are in reverse address
+ * WeaponModel. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/WeaponItem.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 
 namespace Weapon {
 
 Item::Item(const UnkWeaponModelDesc_8006465C *desc) {
-    m_model = new UnkWeaponModel_800631FC(boost::weak_ptr<CharInfo>(), desc);
+    m_model = new WeaponModel(boost::weak_ptr<CharInfo>(), desc);
     field_0xC = -1;
 }
 
 Item::Item(int resourceKey, const UnkWeaponModelDesc_8006465C *desc) {
-    m_model = new UnkWeaponModel_800631FC(resourceKey, desc);
+    m_model = new WeaponModel(resourceKey, desc);
     field_0xC = -1;
 }
 

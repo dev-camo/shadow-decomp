@@ -27,12 +27,12 @@ namespace Parts {
 
 /* Boss::Diablon::Parts::Body (class name from RTTI, with ModelBase as its only base): the root
  * part of the boss's model. The constructor creates the head, charge meter, shoulder, charge and
- * barrier parts at the matrices of its nodes, starts four effects and a sound, and creates a
+ * barrier parts at the matrices of its frames, starts four effects and a sound, and creates a
  * sphere collider with an attack object for each of the eight entries of its collider table;
  * the first entry's attack also reports hits on the boss (OnDamage). OnAction plays the motion of
  * most action kinds (kind 12 only requests effect 0x228 and sound 0x7E42) and creates the beam and
  * bomb parts. While bit 0 of m_flags is set, Update moves the motion blend toward the angle to the
- * target. It then moves the colliders to their nodes and handles the motion events, and probes
+ * target. It then moves the colliders to their frames and handles the motion events, and probes
  * the segment at the boss's x and z between the fixed world heights 10 and -10: when the probe
  * hits, it calls fn_80356400 at (boss x, 0.2, boss z), whatever the hit position or the boss's
  * height. The attack callbacks are bound to the raw Body pointer, so an attack that can still
@@ -72,11 +72,11 @@ class Body : public ModelBase {
     void StartEffects();
     void HandleMotionEvents();
 
-    /* The effects that StartEffects starts at nodes 9 to 12. */
+    /* The effects that StartEffects starts at frames 9 to 12. */
     /* 0x28 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effects[4];
-    /* The effect that OnAction starts at node 8 for kind 12; the destructor deactivates it. */
+    /* The effect that OnAction starts at frame 8 for kind 12; the destructor deactivates it. */
     /* 0x48 */ boost::weak_ptr< ::Effect::System::EffectElement> field_0x48;
-    /* One collider and attack per entry of the collider table, at nodes 13 to 20. */
+    /* One collider and attack per entry of the collider table, at frames 13 to 20. */
     /* 0x50 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colliders[8];
     /* 0x90 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attacks[8];
     /* 0xD0 */ UnkSoundHandle_801D3DC8 m_sound;

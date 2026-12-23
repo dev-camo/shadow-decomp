@@ -3,7 +3,7 @@
  * functions last-defined first). */
 #include "Game/WeaponBase.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 
 namespace Weapon {

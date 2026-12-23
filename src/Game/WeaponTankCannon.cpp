@@ -7,7 +7,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_8005E418.h"

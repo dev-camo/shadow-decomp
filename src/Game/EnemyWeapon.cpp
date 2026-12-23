@@ -4,7 +4,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerManage.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponItem.h"

@@ -7,7 +7,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_8005E418.h"
@@ -55,8 +55,7 @@ CHECK_SIZEOF(Weapon::HeavyShot, 0x3C);
 
 const char *HeavyShot::s_name = "HeavyShot";
 
-/* The model descriptions of the weapon and of its item (placeholder names, see
- * UnkWeaponModel_800631FC.h). */
+/* The model descriptions of the weapon and of its item (placeholder names, see WeaponModel.h). */
 static const UnkWeaponModelSubPart_80063828 s_partNumbers[1] = {{0x6E, 0, 0}};
 
 static const UnkWeaponModelPart_8006465C s_weaponParts[2] = {
@@ -80,7 +79,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel = {s_itemParts, 2, s_itemNu
 /* inline: the original has no out-of-line constructor; Create expands it. */
 inline HeavyShot::HeavyShot(const boost::weak_ptr<CharInfo> &owner)
     : WeaponGunBase(owner, kHeavyShotType) {
-    field_0x1C = new UnkWeaponModel_800631FC(owner, &s_weaponModel);
+    field_0x1C = new WeaponModel(owner, &s_weaponModel);
 }
 
 HeavyShot::~HeavyShot() {

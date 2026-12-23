@@ -29,8 +29,7 @@ CHECK_SIZEOF(Boss::Diablon::Parts::UnkDiablonModelMotion_80501A2C, 0x8);
  * inferred; Body's is at USA 0x80501B38). field_0x0 is passed with the diablon's resource key to
  * UnkResourceManager_800122D4::GetData (0x802DB334); a negative field_0x4 leaves the model without
  * a motion player (0x802DAE9C). The model keeps motions and motionCount (0x802DAE90-0x802DAEA8),
- * and resolves each of the frameCount ids in frameIds with fn_80038D24 into the frame of one of its
- * node matrices (0x802DAC70). */
+ * and looks up each of the frameCount ids in frameIds with fn_80038D24 (0x802DAC70). */
 struct UnkDiablonModelDesc_80501B38 {
     /* 0x00 */ s32 field_0x0;
     /* 0x04 */ s32 field_0x4;
@@ -63,9 +62,10 @@ class ModelBase : public PartsBase {
 
     /* The model's motion flags. */
     UnkBitFlags_80014E04 *fn_802DA7AC();
-    /* The matrix of node index, one per entry of the description's frameIds. index is signed and
-     * not checked (0x802DB3FC): it must be in [0, frameCount). */
-    Matrix34 *fn_802DA7B8(int index);
+    /* The matrix of the frame with this index in the description's frameIds. index is signed and
+     * not checked (0x802DB3FC): it must be in [0, frameCount). The function's counterpart in the
+     * North American Xbox release (0x10CF90) names it in a message about a wrong index. */
+    Matrix34 *GetFrameMatrix(int index);
     /* Sets the matrix the model follows (borrowed; it must outlive the model or be replaced). */
     void fn_802DA7DC(Matrix34 *rootMatrix);
     /* The matrix the model follows: the constructor's rootMatrix, which it stores through

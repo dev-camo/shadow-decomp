@@ -16,7 +16,7 @@ namespace Parts {
 
 /* Boss::Diablon::Parts::ChargeMeter (class name from RTTI, with ModelBase as its only base): one
  * of the two meters that show the boss's charge level (the diablon's field_0xD0, kept in 0 to 5 by
- * fn_802D9664). Body creates meter 0 at its node 1 (fn_802D80A0) and meter 1 at its node 2
+ * fn_802D9664). Body creates meter 0 at its frame 1 (fn_802D80A0) and meter 1 at its frame 2
  * (fn_802D8044); the meter's index selects its model description and its list of six effect ids,
  * one per level. Whenever the level differs from m_level, the level of its last request, Update
  * caches the level, stops its effect and requests the id for that level at the matrix its model

@@ -5,7 +5,7 @@
 #include "Game/Npc.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/fn_8040_vector_types.h"
 
 namespace Player {
@@ -13,7 +13,7 @@ namespace Npc {
 namespace Tails {
 
 /* The tail model's description: one part with 21 sub-part records (meanings of the words as
- * described in UnkWeaponModel_800631FC.h). */
+ * described in WeaponModel.h). */
 static const UnkWeaponModelSubPart_80063828 s_tailSubParts[21] = {
     {11, 31, 0},  {11, 22, 1},  {11, 23, 2},  {11, 24, 3},  {11, 25, 4},  {11, 26, 5},
     {11, 27, 6},  {11, 28, 7},  {11, 29, 8},  {11, 30, 9},  {11, 32, 10}, {11, 33, 11},
@@ -46,7 +46,7 @@ class UnkTailImpl_8032D0FC {
 
     /* 0x0 */ boost::shared_ptr<Npc> m_owner;
     /* 0x8: null until LoadModel, and null when the model's allocation failed. */
-    /* 0x8 */ UnkWeaponModel_800631FC *m_model;
+    /* 0x8 */ WeaponModel *m_model;
     /* 0xC: the matrix of the owner's motion record 12. */
     /* 0xC */ Matrix34 *m_nodeMatrix;
 
@@ -76,7 +76,7 @@ void UnkTailImpl_8032D0FC::Update(float dt) {
 }
 
 void UnkTailImpl_8032D0FC::LoadModel(const Unk801A35ACParameters *parameters) {
-    m_model = new UnkWeaponModel_800631FC(fn_80078C4C(m_owner.get()), &s_tailModel);
+    m_model = new WeaponModel(fn_80078C4C(m_owner.get()), &s_tailModel);
     if (m_model != 0) {
         fn_8006310C(m_model, parameters);
     }

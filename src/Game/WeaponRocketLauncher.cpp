@@ -13,7 +13,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
 #include "Game/fn_8005E418.h"
@@ -144,7 +144,7 @@ static const UnkWeaponModelDesc_8006465C s_itemModel8 = {s_itemParts8, 2, s_item
 inline RocketLauncher::RocketLauncher(const boost::weak_ptr<CharInfo> &owner, int lockonType,
                                       int weaponType, const UnkWeaponModelDesc_8006465C *modelDesc)
     : WeaponLockonBase(owner, lockonType, weaponType) {
-    field_0x1C = new UnkWeaponModel_800631FC(owner, modelDesc);
+    field_0x1C = new WeaponModel(owner, modelDesc);
 }
 
 RocketLauncher::~RocketLauncher() {

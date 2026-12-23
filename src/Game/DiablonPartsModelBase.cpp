@@ -29,14 +29,14 @@
  * that the description lists. */
 class Boss::Diablon::Parts::UnkDiablonModel_802DB4D0 {
   public:
-    /* One frame of the description's frame list with a copy of its matrix (0x34 bytes; the
+    /* One frame of the description's list with a copy of its matrix (0x34 bytes; the
      * constructor at 0x802DADE4 is implicit). The array allocation passes a destructor
      * (0x802DADA8), although no member has one, so the class declares it.
-     * Matching workaround: the empty destructor, as for the vehicle model's joints
-     * (UnkModel_8022F058.cpp): without it the array is allocated without a destructor. Revisit
-     * if Node turns out to have a member or base with a destructor. */
-    struct Node {
-        ~Node() {}
+     * Matching workaround: the empty destructor, as for the vehicle model's frames
+     * (VehicleModel.cpp): without it the array is allocated without a destructor. Revisit
+     * if Frame turns out to have a member or base with a destructor. */
+    struct Frame {
+        ~Frame() {}
 
         /* 0x00 */ RwFrame *frame;
         /* 0x04 */ Matrix34 matrix;
@@ -46,7 +46,7 @@ class Boss::Diablon::Parts::UnkDiablonModel_802DB4D0 {
                              const UnkDiablonModelDesc_80501B38 *desc);
     ~UnkDiablonModel_802DB4D0();
 
-    Matrix34 *GetNodeMatrix(int index);
+    Matrix34 *GetFrameMatrix(int index);
     void Update();
     void PlayBlend(int motion, int blendMotion, float frames);
     void fn_802DB204(int motion, int arg);
@@ -119,19 +119,19 @@ class Boss::Diablon::Parts::UnkDiablonModel_802DB4D0 {
     /* 0x20 */ s32 m_motionBase;
     /* 0x24 */ s32 m_motionCount;
     /* 0x28 */ const UnkDiablonModelMotion_80501A2C *m_motions; /* borrowed from the description */
-    /* 0x2C */ s32 m_nodeCount;
-    /* 0x30 */ boost::scoped_array<Node> m_nodes;
+    /* 0x2C */ s32 m_frameCount;
+    /* 0x30 */ boost::scoped_array<Frame> m_frames;
     /* 0x34 */ UnkBitFlags_80014E04 m_flags;
 
   private:
     void CreateClump(const UnkDiablonModelDesc_80501B38 *desc);
     void UpdateTransform();
     void CreateMotion(const UnkDiablonModelDesc_80501B38 *desc);
-    void UpdateNodes();
-    void CreateNodes(const UnkDiablonModelDesc_80501B38 *desc);
+    void UpdateFrames();
+    void initialize_frame(const UnkDiablonModelDesc_80501B38 *desc);
     void fn_802DABEC();
 };
-CHECK_SIZEOF(Boss::Diablon::Parts::UnkDiablonModel_802DB4D0::Node, 0x34);
+CHECK_SIZEOF(Boss::Diablon::Parts::UnkDiablonModel_802DB4D0::Frame, 0x34);
 CHECK_SIZEOF(Boss::Diablon::Parts::UnkDiablonModel_802DB4D0, 0x38);
 
 namespace Boss {
@@ -151,10 +151,10 @@ UnkDiablonModel_802DB4D0::UnkDiablonModel_802DB4D0(const boost::shared_ptr<Diabl
     m_motionBase = 0;
     m_motionCount = 0;
     m_motions = 0;
-    m_nodeCount = 0;
+    m_frameCount = 0;
     CreateClump(desc);
     CreateMotion(desc);
-    CreateNodes(desc);
+    initialize_frame(desc);
     /* The frames value is inferred: any value not above 1 gives the same code. */
     PlayMotion(0, 0.0f);
 }
@@ -179,14 +179,14 @@ UnkDiablonModel_802DB4D0::~UnkDiablonModel_802DB4D0() {
     }
 }
 
-/* index is not checked: it must be in [0, m_nodeCount). */
-Matrix34 *UnkDiablonModel_802DB4D0::GetNodeMatrix(int index) {
-    return &m_nodes[index].matrix;
+/* index is not checked: it must be in [0, m_frameCount). */
+Matrix34 *UnkDiablonModel_802DB4D0::GetFrameMatrix(int index) {
+    return &m_frames[index].matrix;
 }
 
 void UnkDiablonModel_802DB4D0::Update() {
     UpdateTransform();
-    UpdateNodes();
+    UpdateFrames();
 }
 
 /* Clones the clump of desc->field_0x0 from the diablon's resources, puts the clone in the world
@@ -280,25 +280,26 @@ void UnkDiablonModel_802DB4D0::CreateMotion(const UnkDiablonModelDesc_80501B38 *
 }
 
 /* Copies each listed frame's matrix. Every listed frame must have been found in the clump. */
-void UnkDiablonModel_802DB4D0::UpdateNodes() {
-    for (int i = 0; i < m_nodeCount; i++) {
-        m_nodes[i].matrix = fn_802C8068(m_nodes[i].frame);
+void UnkDiablonModel_802DB4D0::UpdateFrames() {
+    for (int i = 0; i < m_frameCount; i++) {
+        m_frames[i].matrix = fn_802C8068(m_frames[i].frame);
     }
 }
 
-/* Looks up the description's frame ids in the clump, which must exist when there are any. */
-void UnkDiablonModel_802DB4D0::CreateNodes(const UnkDiablonModelDesc_80501B38 *desc) {
-    m_nodeCount = desc->frameCount;
-    m_nodes.reset(new Node[m_nodeCount]);
-    for (int i = 0; i < m_nodeCount; i++) {
-        m_nodes[i].frame = fn_80038D24(m_clump, desc->frameIds[i]);
+/* Looks up the description's frame ids in the clump, which must exist when there are any. Its
+ * counterpart in the North American Xbox release (0x10D0F0) names itself in a message. */
+void UnkDiablonModel_802DB4D0::initialize_frame(const UnkDiablonModelDesc_80501B38 *desc) {
+    m_frameCount = desc->frameCount;
+    m_frames.reset(new Frame[m_frameCount]);
+    for (int i = 0; i < m_frameCount; i++) {
+        m_frames[i].frame = fn_80038D24(m_clump, desc->frameIds[i]);
     }
 }
 
-/* The same copy as UpdateNodes; the destructor calls it, with the same requirement. */
+/* The same copy as UpdateFrames; the destructor calls it, with the same requirement. */
 void UnkDiablonModel_802DB4D0::fn_802DABEC() {
-    for (int i = 0; i < m_nodeCount; i++) {
-        m_nodes[i].matrix = fn_802C8068(m_nodes[i].frame);
+    for (int i = 0; i < m_frameCount; i++) {
+        m_frames[i].matrix = fn_802C8068(m_frames[i].frame);
     }
 }
 
@@ -350,8 +351,8 @@ void ModelBase::fn_802DA7DC(Matrix34 *rootMatrix) {
     m_model->m_rootMatrix = rootMatrix;
 }
 
-Matrix34 *ModelBase::fn_802DA7B8(int index) {
-    return m_model->GetNodeMatrix(index);
+Matrix34 *ModelBase::GetFrameMatrix(int index) {
+    return m_model->GetFrameMatrix(index);
 }
 
 UnkBitFlags_80014E04 *ModelBase::fn_802DA7AC() {

@@ -16,7 +16,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/WeaponStickBase.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"

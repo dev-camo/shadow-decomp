@@ -8,7 +8,7 @@
 #include "layout_check.h"
 
 /* The model object a weapon may carry at 0x1C (placeholder name: the original class is unknown). */
-class UnkWeaponModel_800631FC;
+class WeaponModel;
 
 /* Forward declarations for Weapon::WeaponBase. */
 
@@ -88,10 +88,10 @@ class WeaponBase {
      * lock the vacuum weapons call (0x80226660) builds its result with that pointer type's
      * functions (0x8005BEDC, 0x8005BCA4, 0x8005BD24). */
     /* 0x04 */ boost::weak_ptr<WeaponBase> field_0x4;
-    /* 0x0C */ boost::weak_ptr<CharInfo> m_owner;   /* name inferred */
-    /* 0x14 */ WeaponType field_0x14;               /* the constructor's arg1 */
-    /* 0x18 */ int field_0x18;                      /* the constructor's arg2 */
-    /* 0x1C */ UnkWeaponModel_800631FC *field_0x1C; /* cleared by the constructor */
+    /* 0x0C */ boost::weak_ptr<CharInfo> m_owner; /* name inferred */
+    /* 0x14 */ WeaponType field_0x14;             /* the constructor's arg1 */
+    /* 0x18 */ int field_0x18;                    /* the constructor's arg2 */
+    /* 0x1C */ WeaponModel *field_0x1C;           /* cleared by the constructor */
     /* 0x20 */ Vector3 m_position; /* the weapon's sounds play here (name inferred) */
     /* 0x2C */ float field_0x2C;
     /* 0x30 */ float field_0x30;

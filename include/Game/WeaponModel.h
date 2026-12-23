@@ -1,5 +1,5 @@
-#ifndef GAME_UNKWEAPONMODEL_800631FC_H
-#define GAME_UNKWEAPONMODEL_800631FC_H
+#ifndef GAME_WEAPONMODEL_H
+#define GAME_WEAPONMODEL_H
 
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
@@ -50,33 +50,33 @@ CHECK_SIZEOF(UnkWeaponModelDesc_8006465C, 0x10);
 /* The 0x24-byte object that a weapon model owns (placeholder; built by fn_8006465C). */
 class UnkModel_8006465C;
 
-/* The model object of a weapon (placeholder name: the original class is unknown), as at 0x1C of
- * Weapon::WeaponBase and 0x4 of Weapon::Item. It owns the object that fn_8006465C builds from a
- * description; the functions at 0x80063130-0x8006330C forward to that object. */
-class UnkWeaponModel_800631FC {
+/* The model object of a weapon, as at 0x1C of Weapon::WeaponBase and 0x4 of Weapon::Item. The North
+ * American Xbox release names the class in a message of the function that looks up its frames
+ * (0x26A540). It owns the object that fn_8006465C builds from a description; the functions at
+ * 0x80063130-0x8006330C forward to that object. */
+class WeaponModel {
   public:
     /* Builds the object from desc for owner (0x80063428): allocates it and stores it at 0x0
      * (0x80063444-0x80063468). The const qualifiers and the reference and pointer spellings of
      * owner and desc are inferred. */
-    UnkWeaponModel_800631FC(const boost::weak_ptr<CharInfo> &owner,
-                            const UnkWeaponModelDesc_8006465C *desc);
+    WeaponModel(const boost::weak_ptr<CharInfo> &owner, const UnkWeaponModelDesc_8006465C *desc);
     /* As above, with the models of the resource file resourceKey (USA 0x800633C8). */
-    UnkWeaponModel_800631FC(const boost::weak_ptr<CharInfo> &owner, int resourceKey,
-                            const UnkWeaponModelDesc_8006465C *desc);
+    WeaponModel(const boost::weak_ptr<CharInfo> &owner, int resourceKey,
+                const UnkWeaponModelDesc_8006465C *desc);
     /* As above for an empty owner (USA 0x80063484). */
-    UnkWeaponModel_800631FC(int resourceKey, const UnkWeaponModelDesc_8006465C *desc);
+    WeaponModel(int resourceKey, const UnkWeaponModelDesc_8006465C *desc);
     /* Destroys the object at 0x0 (0x8006330C, through 0x80063358 and 0x800633A4). */
-    ~UnkWeaponModel_800631FC();
+    ~WeaponModel();
 
     /* 0x00 */ boost::scoped_ptr<UnkModel_8006465C> field_0x0;
 
   private:
     /* Copying has not been recovered; a shallow copy would destroy the object at 0x0 twice
      * (declared only, as in C++03). */
-    UnkWeaponModel_800631FC(const UnkWeaponModel_800631FC &);
-    UnkWeaponModel_800631FC &operator=(const UnkWeaponModel_800631FC &);
+    WeaponModel(const WeaponModel &);
+    WeaponModel &operator=(const WeaponModel &);
 };
-CHECK_SIZEOF(UnkWeaponModel_800631FC, 0x4);
+CHECK_SIZEOF(WeaponModel, 0x4);
 
 extern "C" {
 /* The functions below pass their arguments on to the object's function named in each comment
@@ -85,45 +85,44 @@ extern "C" {
  * callback that reaches (fn_800381C4) tests parameters for null before it reads the float at
  * 0x28. Vehicle::AirSaucer's slot fn_801B6208 passes its own parameter on, and EnemyWeapon's
  * kind setter passes the parameters it holds (USA (GUPE8P) 0x801AB7C4). */
-void fn_8006310C(UnkWeaponModel_800631FC *model, const Unk801A35ACParameters *parameters);
+void fn_8006310C(WeaponModel *model, const Unk801A35ACParameters *parameters);
 /* fn_80063FFC; Weapon::WeaponBase's fn_8005CF64 calls it. */
-void fn_80063130(UnkWeaponModel_800631FC *model);
+void fn_80063130(WeaponModel *model);
 /* fn_8006407C; Weapon::WeaponBase's fn_8005CF38 calls it. */
-void fn_80063154(UnkWeaponModel_800631FC *model);
+void fn_80063154(WeaponModel *model);
 /* Sets bit 1 of the owned object's flag word (USA (GUPE8P) 0x800631D0; Weapon::Item::fn_8005F09C
  * calls it). */
-void fn_800631D0(UnkWeaponModel_800631FC *model);
+void fn_800631D0(WeaponModel *model);
 /* Stores *scale into m_parts[partIndex].m_scale of the owned object (USA (GUPE8P) 0x800631FC;
  * model, scale and partIndex are unchecked). */
-void fn_800631FC(UnkWeaponModel_800631FC *model, int partIndex, const Vector3 *scale);
+void fn_800631FC(WeaponModel *model, int partIndex, const Vector3 *scale);
 /* Returns whether bit 1 of the owned object's flag word is set (USA (GUPE8P) 0x80063178, through
  * the getter at 0x800631A4). */
-bool fn_80063178(UnkWeaponModel_800631FC *model);
+bool fn_80063178(WeaponModel *model);
 /* fn_800640FC; Vehicle::AirSaucer calls it when its damage timer runs out, after fn_800631D0 at
  * each update of the timer. */
-void fn_800631AC(UnkWeaponModel_800631FC *model);
+void fn_800631AC(WeaponModel *model);
 /* fn_8006414C: returns the matrix of the model's frame index (inferred from the callers, which
  * take the frame's position from it). The frames are 0x34-byte records with the matrix at 0x4,
  * in the array at 0xC of the owned object. fn_8006414C compares the signed index with the count
  * at 0x4 (0x8006414C-0x80064154) and returns frame 0's matrix when the index is at or above the
  * count (0x8006416C-0x80064174); a negative index is not rejected. The result points into that
  * array, which is destroyed with the model (0x8006461C-0x80064624). */
-Matrix34 *fn_80063234(UnkWeaponModel_800631FC *model, int index);
+Matrix34 *fn_80063234(WeaponModel *model, int index);
 /* fn_80064178: forwards model->field_0x0 and arg1 (behaviour from its body; Weapon::EggBazooka
  * and Weapon::EggGun pass 1 before playing shot effects). */
-void fn_80063258(UnkWeaponModel_800631FC *model, int arg1);
+void fn_80063258(WeaponModel *model, int arg1);
 /* fn_800642B4: calls stMtnControlWorkFlag(playWork, 0, 1, 0) on the play work of each of the
  * object's parts that has one (Player::Npc::Tails::Tail calls it after fn_80063258). */
-void fn_8006327C(UnkWeaponModel_800631FC *model);
+void fn_8006327C(WeaponModel *model);
 /* fn_80064320: advances the model by dt (inferred). */
-void fn_800632A0(UnkWeaponModel_800631FC *model, float dt);
+void fn_800632A0(WeaponModel *model, float dt);
 /* fn_80064410: places the model at matrix: it converts matrix with ToRwMatrix into the modelling
  * matrix of the frame at 0x18 of the owned object, updates that frame (RwFrameUpdateObjects) and
  * calls fn_80063DAC. The const qualifier of matrix is inferred (fn_80064410 only reads it). */
-void fn_800632C4(UnkWeaponModel_800631FC *model, const Matrix34 *matrix);
+void fn_800632C4(WeaponModel *model, const Matrix34 *matrix);
 /* fn_800644DC: places the model (Weapon::Item passes a position and a rotation). */
-void fn_800632E8(UnkWeaponModel_800631FC *model, const Vector3 *position,
-                 const UnkRotation3 *rotation);
+void fn_800632E8(WeaponModel *model, const Vector3 *position, const UnkRotation3 *rotation);
 }
 
 #endif

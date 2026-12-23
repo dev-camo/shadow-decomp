@@ -113,7 +113,7 @@ CHECK_SIZEOF(Boss::Diablon::Parts::Bomb, 0x9C);
 extern "C" {
 /* Creates a Boss::Diablon::Parts::Bomb under parent at the translation of *matrix and returns it
  * (null when the allocation fails). The body part's OnAction (0x802D7224) calls it for one action
- * kind, passing itself, its m_diablon and the matrix that its fn_802DA7B8 returns for 8, and
+ * kind, passing itself, its m_diablon and the matrix that its GetFrameMatrix returns for 8, and
  * discards the result. The return type and the pointer spellings are inferred. */
 Boss::Diablon::Parts::PartsBase *
 fn_8031DB34(Boss::Diablon::Parts::PartsBase *parent,

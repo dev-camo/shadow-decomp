@@ -9,7 +9,7 @@
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkModel_8022F058.h"
+#include "Game/VehicleModel.h"
 #include "Game/UnkResourceKey.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -156,7 +156,7 @@ class WalkerModelImpl {
 
     /* The model is not checked for null here. */
     Matrix34 *GetMatrix(int index) {
-        return m_model->fn_8022EEE8(index);
+        return m_model->GetFrameMatrix(index);
     }
 
     void SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
@@ -182,7 +182,7 @@ class WalkerModelImpl {
     /* 0x00 */ s32 m_state;
     /* 0x04 */ s32 m_substate;
     /* 0x08 */ u8 field_0x08[0xC]; /* not accessed in this file; type unknown */
-    /* 0x14 */ UnkModel_8022F058 *m_model;
+    /* 0x14 */ VehicleModel *m_model;
     /* 0x18 */ UnkBitFlags_80014E04 m_flags;
     /* 0x1C */ TVehicleBase *m_owner; /* borrowed */
     /* 0x20 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
@@ -389,9 +389,9 @@ void WalkerModelImpl::CreateModel() {
         DestroyModel();
     }
     if (m_owner->fn_801B6938() == 5) {
-        m_model = new UnkModel_8022F058(m_owner, RESOURCE_VEHICLE, &lbl_804EE420);
+        m_model = new VehicleModel(m_owner, RESOURCE_VEHICLE, &lbl_804EE420);
     } else {
-        m_model = new UnkModel_8022F058(m_owner, RESOURCE_VEHICLE, &lbl_804EE4A4);
+        m_model = new VehicleModel(m_owner, RESOURCE_VEHICLE, &lbl_804EE4A4);
     }
     m_effect = fn_801D2C28(0, GetMatrix(0), 0x243, m_owner->GetField0x60() + 1);
 }

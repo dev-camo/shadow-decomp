@@ -7,7 +7,7 @@
 #include "layout_check.h"
 
 class CharInfo;
-class UnkWeaponModel_800631FC;
+class WeaponModel;
 struct UnkWeaponModelDesc_8006465C;
 
 namespace Weapon {
@@ -26,7 +26,7 @@ class Item {
      * spelling are inferred (the body only forwards the address, which a reference would too). */
     Item(const UnkWeaponModelDesc_8006465C *desc);
     /* The constructor at USA 0x8005F318: builds the model from resourceKey and desc via
-     * UnkWeaponModel_800631FC(int, const UnkWeaponModelDesc_8006465C *) (which passes an empty
+     * WeaponModel(int, const UnkWeaponModelDesc_8006465C *) (which passes an empty
      * CharInfo weak_ptr to fn_8006465C). */
     Item(int resourceKey, const UnkWeaponModelDesc_8006465C *desc);
     virtual ~Item();
@@ -55,7 +55,7 @@ class Item {
 
     /* The weapon model object that the functions at 0x800631D0-0x80063484 work on, as at 0x1C of
      * Weapon::WeaponBase (type inferred from those functions; it is null when not created). */
-    /* 0x04 */ UnkWeaponModel_800631FC *m_model;
+    /* 0x04 */ WeaponModel *m_model;
     /* 0x08 */ int m_type;
     /* 0x0C */ int field_0xC;
 };

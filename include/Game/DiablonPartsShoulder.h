@@ -15,10 +15,10 @@ namespace Diablon {
 namespace Parts {
 
 /* Boss::Diablon::Parts::Shoulder (class name from RTTI, with ModelBase as its only base): one of
- * the boss's two shoulders, which Body creates at its nodes 3 and 4. The constructor starts effect
- * 5 at the model's node 0. Update follows bit 2 of the diablon's field_0x88, which Barrier sets
+ * the boss's two shoulders, which Body creates at its frames 3 and 4. The constructor starts effect
+ * 5 at the model's frame 0. Update follows bit 2 of the diablon's field_0x88, which Barrier sets
  * while the barrier is enabled: when the bit is set it plays motion 1, starts effects 7 and 0xE at
- * node 0 and plays sound 0x7E3E (EnterBarrierOn); when it is clear again it plays motion 0, stops
+ * frame 0 and plays sound 0x7E3E (EnterBarrierOn); when it is clear again it plays motion 0, stops
  * those effects and plays sound 0x7E3F (EnterBarrierOff). The constructor starts in
  * STATE_BARRIER_OFF_START, so the first update also runs EnterBarrierOff and plays that sound, and
  * the destructor runs it once more. Method, member and state names are inferred, as are the

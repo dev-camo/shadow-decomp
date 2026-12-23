@@ -15,7 +15,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Task.h"
 #include "Game/UnkResourceKey.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
@@ -107,7 +107,7 @@ Torch::Torch(const boost::weak_ptr<CharInfo> &owner, int type, int resourceKey,
              const UnkWeaponModelDesc_8006465C *desc, float arg2)
     : WeaponStickBase(owner, type, arg2) {
     m_hidden = false;
-    field_0x1C = new UnkWeaponModel_800631FC(m_owner, resourceKey, desc);
+    field_0x1C = new WeaponModel(m_owner, resourceKey, desc);
     //! @bug m_flamePosition is unset here (Vector3's default constructor leaves it), yet
     //! StartEffect passes it to fn_80168C48, which places the new flame there through fn_80425E4C
     //! (USA (GUPE8P) 0x80168D0C). UpdateLine later moves the flame to the stick's end.

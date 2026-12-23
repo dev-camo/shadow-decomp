@@ -7,7 +7,7 @@
  * definition is emitted before all of them. */
 #include "Game/MetersToUnits.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_8006_resource_list.h"
@@ -50,7 +50,7 @@ class HealCannon : public Weapon::WeaponCannonBase {
 CHECK_SIZEOF(HealCannon, 0x3C);
 
 /* The model descriptions of the weapon and of its item (placeholder names, see
- * UnkWeaponModel_800631FC.h); both weapon types use them. */
+ * WeaponModel.h); both weapon types use them. */
 const UnkWeaponModelPart_8006465C s_weaponParts[3] = {
     {-1, 0x2328, 0x48, -1, 0, 0},
     {0x2328, -1, 0x4A, -1, 0, 0},
