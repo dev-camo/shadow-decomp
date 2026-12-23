@@ -94,44 +94,66 @@ void CFT_Ycc420plnToArgb8888(const SFX_FRM *frm, const SFX_FRM *dstfrm, const SF
  * psq_st through GQR4, which the converters set to unsigned 8-bit quantisation with scale 0
  * (0x00040004) and restore from gqr_save at the end.
  * The first luma word and the chroma halfwords of a tile are read before dcbz is applied to the
- * addresses of its two halves, and the table values are looked up again for each pixel row.
+ * addresses of its two halves, and the table values are looked up again for each pixel row (in the
+ * table-driven converter the compiler keeps some of the eight chroma values: it loads three of
+ * them again in row 1 and five in row 3).
+ *
+ * Matching workaround: dcbz stands in asm statements, not as the intrinsic __dcbz. In a function
+ * with such a statement the compiler keeps the C code as written, and the original works some
+ * chroma table indexes out again for the second pixel row (first at 0x804093FC in the table-driven
+ * and at 0x80409994 in the static converter). With the intrinsic each index is worked out once, and
+ * the converters are 338 and 311 words instead of 370 and 322. Revisit if a form with __dcbz gives
+ * the original code.
+ *
+ * Matching workaround: the asm statements name f1 and f2 for the two luma pairs of a pixel row. The
+ * original writes these two registers only with the ps_merge11 of the luma values (first at
+ * 0x80409360 in the table-driven and at 0x80409908 in the static converter), and the variables take
+ * f0, f3, f4 and so on in the order of their declaration. With a variable for each pair the
+ * compiler uses the two registers for later sums as well and saves 12 registers instead of 14
+ * (table-driven) and 9 instead of 11 (static). Revisit if a form with variables gives the original
+ * registers.
  *
  * The tile counts (ywidth / 4 tiles per tile row, height / 4 tile rows) and the output skip of
  * (pitch - ywidth) / 4 tiles after each tile row are signed divisions. The plane strides are
- * unsigned shifts that round down: the luma stride is ywidth truncated to a multiple of 4 (ywidth 5
- * steps 4 bytes per row and 12 bytes for three rows) and the chroma stride is cbwidth truncated to
- * a multiple of 2 (cbwidth 3 steps 2 bytes per row and 4 bytes for two rows). crwidth is not read:
- * the Cr plane is stepped with the Cb stride. */
+ * unsigned divisions that round down: the luma stride is ywidth truncated to a multiple of 4
+ * (ywidth 5 steps 4 bytes per row and 12 bytes for three rows) and the chroma stride is cbwidth
+ * truncated to a multiple of 2 (cbwidth 3 steps 2 bytes per row and 4 bytes for two rows). crwidth
+ * is not read: the Cr plane is stepped with the Cb stride. */
 
 /* Converter with the static tables of CFT_Ycc420plnToArgb8888Init and alpha 255. */
 void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *dst) {
-    Sint32 wblk = src->ywidth / 4;
-    Sint32 hblk = dst->height / 4;
-    Sint32 dskip = (dst->pitch - src->ywidth) / 4 * 16; /* in words, 16 per tile */
-    Uint32 ystride = (Uint32)src->ywidth >> 2;          /* luma words per row */
-    Uint32 cstride = (Uint32)src->cbwidth >> 1;         /* chroma halfwords per row */
-    const Uint32 *yp = (const Uint32 *)src->y;
-    const Uint16 *cbrow = (const Uint16 *)src->cb;
-    const Uint16 *crrow = (const Uint16 *)src->cr;
-    register Uint32 *ar = dst->buf;     /* AR half of the tile */
-    register Uint32 *gb = dst->buf + 8; /* GB half of the tile */
-    const Uint16 *cbp0;
-    const Uint16 *crp0;
-    const Uint16 *cbp1;
-    const Uint16 *crp1;
+    /* table values of the four luma samples of a row and of the two chroma samples of a row */
+    register Float32 l0, l1, l2, l3;
+    register Float32 cb_b0, cb_b1, cr_r0, cr_r1, cr_g0, cb_g0, cr_g1, cb_g1;
+    /* the channel values of pixels 0/1 and 2/3, and the two byte pairs of each pixel */
+    register __vec2x32float__ red01, red23, grn01, grn23, blu01, blu23;
+    register __vec2x32float__ ar0, ar1, ar2, ar3, gb0, gb1, gb2, gb3;
+    register Float32 alpha = 255.0f;
+    register Uint32 *ar; /* AR half of the tile */
+    register Uint32 *gb; /* GB half of the tile */
+    register Uint32 zero;
+    register Uint32 gqr;
+    register Uint32 gqr_u8;
+    const Uint32 *yp;
+    const Uint16 *cbp;
+    const Uint16 *crp;
     Uint32 luma;
     Uint32 cb;
     Uint32 cr;
-    register Uint32 gqr;
-    register Uint32 gqr_u8 = 0x00040004;
-    register Float32 alpha = 255.0f;
-    /* table values of the four luma samples of a row and of the two chroma samples of a row */
-    register Float32 l0, l1, l2, l3;
-    register Float32 cr_r0, cr_g0, cb_g0, cb_b0, cr_r1, cr_g1, cb_g1, cb_b1;
-    /* the summed green chroma values, the luma pairs, the channel pairs and the pair stored */
-    register __vec2x32float__ grn0, grn1, l01, l23, red01, grn01, blu01, red23, grn23, blu23, pair;
     Sint32 i;
     Sint32 j;
+    const Uint16 *cbrow;
+    const Uint16 *crrow;
+    /* table indexes, of one luma and one chroma sample at a time */
+    Uint32 iy;
+    Uint32 icb;
+    Uint32 icr;
+    Sint32 wblk;
+    Sint32 hblk;
+    Uint32 ystride; /* luma words per row */
+    Uint32 cstride; /* chroma halfwords per row */
+    Sint32 dskip;   /* in words, 16 per tile */
+    Uint32 *buf;
 
     // clang-format off
     asm {
@@ -141,208 +163,259 @@ void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *d
     gqr_save = gqr;
     // clang-format off
     asm {
+        li gqr_u8, 4
+        oris gqr_u8, gqr_u8, 4
         mtspr GQR4, gqr_u8
     }
     // clang-format on
+    zero = 0;
+    wblk = src->ywidth / 4;
+    hblk = dst->height / 4;
+    yp = (const Uint32 *)src->y;
+    cbp = (const Uint16 *)src->cb;
+    crp = (const Uint16 *)src->cr;
+    ystride = src->ywidth / sizeof(Uint32);
+    cstride = src->cbwidth / sizeof(Uint16);
+    buf = dst->buf;
+    ar = buf;
+    gb = buf + 8;
+    dskip = (dst->pitch - src->ywidth) / 4 * 16;
+    cbrow = cbp;
+    crrow = crp;
     for (i = 0; i < hblk; i++) {
-        cbp0 = cbrow;
-        crp0 = crrow;
-        cbp1 = cbrow + cstride;
-        crp1 = crrow + cstride;
+        cbp = cbrow;
+        crp = crrow;
         for (j = 0; j < wblk; j++) {
             /* pixel row 0, with chroma row 0; the plane words are read before the dcbz */
             luma = yp[0];
-            cb = *cbp0;
-            cr = *crp0;
-            __dcbz(ar, 0);
-            __dcbz(gb, 0);
-            cr_r0 = cr_r[cr >> 8];
-            cr_g0 = cr_g[cr >> 8];
-            cb_g0 = cb_g[cb >> 8];
-            cb_b0 = cb_b[cb >> 8];
-            cr_r1 = cr_r[cr & 0xFF];
-            cr_g1 = cr_g[cr & 0xFF];
-            cb_g1 = cb_g[cb & 0xFF];
-            cb_b1 = cb_b[cb & 0xFF];
-            l0 = y[luma >> 24];
-            l1 = y[(luma >> 16) & 0xFF];
-            l2 = y[(luma >> 8) & 0xFF];
-            l3 = y[luma & 0xFF];
+            cb = cbp[0];
+            cr = crp[0];
             // clang-format off
             asm {
-                ps_add grn0, cr_g0, cb_g0
-                ps_add grn1, cr_g1, cb_g1
-                ps_merge11 l01, l0, l1
-                ps_merge11 l23, l2, l3
-                ps_add red01, l01, cr_r0
-                ps_add grn01, l01, grn0
-                ps_add blu01, l01, cb_b0
-                ps_add red23, l23, cr_r1
-                ps_add grn23, l23, grn1
-                ps_add blu23, l23, cb_b1
-                ps_merge10 pair, alpha, red01
-                psq_st pair, 0x0(ar), 0, 4
-                ps_merge11 pair, alpha, red01
-                psq_st pair, 0x2(ar), 0, 4
-                ps_merge10 pair, alpha, red23
-                psq_st pair, 0x4(ar), 0, 4
-                ps_merge11 pair, alpha, red23
-                psq_st pair, 0x6(ar), 0, 4
-                ps_merge00 pair, grn01, blu01
-                psq_st pair, 0x0(gb), 0, 4
-                ps_merge11 pair, grn01, blu01
-                psq_st pair, 0x2(gb), 0, 4
-                ps_merge00 pair, grn23, blu23
-                psq_st pair, 0x4(gb), 0, 4
-                ps_merge11 pair, grn23, blu23
-                psq_st pair, 0x6(gb), 0, 4
+                dcbz ar, zero
+                dcbz gb, zero
+            }
+            // clang-format on
+            iy = (luma >> 24) & 0xFF;
+            icb = (cb >> 8) & 0xFF;
+            icr = (cr >> 8) & 0xFF;
+            l0 = y[iy];
+            iy = (luma >> 16) & 0xFF;
+            cr_r0 = cr_r[icr];
+            cb_b0 = cb_b[icb];
+            cr_g0 = cr_g[icr];
+            cb_g0 = cb_g[icb];
+            l1 = y[iy];
+            iy = (luma >> 8) & 0xFF;
+            icb = cb & 0xFF;
+            icr = cr & 0xFF;
+            l2 = y[iy];
+            iy = luma & 0xFF;
+            cr_r1 = cr_r[icr];
+            cb_b1 = cb_b[icb];
+            cr_g1 = cr_g[icr];
+            cb_g1 = cb_g[icb];
+            l3 = y[iy];
+            // clang-format off
+            asm {
+                ps_add cr_g0, cr_g0, cb_g0
+                ps_add cr_g1, cr_g1, cb_g1
+                ps_merge11 f1, l0, l1
+                ps_merge11 f2, l2, l3
+                ps_add red01, f1, cr_r0
+                ps_add red23, f2, cr_r1
+                ps_add grn01, f1, cr_g0
+                ps_add grn23, f2, cr_g1
+                ps_add blu01, f1, cb_b0
+                ps_add blu23, f2, cb_b1
+                ps_merge10 ar0, alpha, red01
+                ps_merge10 ar2, alpha, red23
+                ps_merge00 gb0, grn01, blu01
+                ps_merge00 gb2, grn23, blu23
+                ps_merge11 ar1, alpha, red01
+                ps_merge11 ar3, alpha, red23
+                ps_merge11 gb1, grn01, blu01
+                ps_merge11 gb3, grn23, blu23
+                psq_st ar0, 0x0(ar), 0, 4
+                psq_st ar1, 0x2(ar), 0, 4
+                psq_st ar2, 0x4(ar), 0, 4
+                psq_st ar3, 0x6(ar), 0, 4
+                psq_st gb0, 0x0(gb), 0, 4
+                psq_st gb1, 0x2(gb), 0, 4
+                psq_st gb2, 0x4(gb), 0, 4
+                psq_st gb3, 0x6(gb), 0, 4
             }
             // clang-format on
 
             /* pixel row 1, with chroma row 0 */
             luma = yp[ystride];
-            cr_r0 = cr_r[cr >> 8];
-            cr_g0 = cr_g[cr >> 8];
-            cb_g0 = cb_g[cb >> 8];
-            cb_b0 = cb_b[cb >> 8];
-            cr_r1 = cr_r[cr & 0xFF];
-            cr_g1 = cr_g[cr & 0xFF];
-            cb_g1 = cb_g[cb & 0xFF];
-            cb_b1 = cb_b[cb & 0xFF];
-            l0 = y[luma >> 24];
-            l1 = y[(luma >> 16) & 0xFF];
-            l2 = y[(luma >> 8) & 0xFF];
-            l3 = y[luma & 0xFF];
+            iy = (luma >> 24) & 0xFF;
+            icb = (cb >> 8) & 0xFF;
+            icr = (cr >> 8) & 0xFF;
+            l0 = y[iy];
+            iy = (luma >> 16) & 0xFF;
+            cr_r0 = cr_r[icr];
+            cb_b0 = cb_b[icb];
+            cr_g0 = cr_g[icr];
+            cb_g0 = cb_g[icb];
+            l1 = y[iy];
+            iy = (luma >> 8) & 0xFF;
+            icb = cb & 0xFF;
+            icr = cr & 0xFF;
+            l2 = y[iy];
+            iy = luma & 0xFF;
+            cr_r1 = cr_r[icr];
+            cb_b1 = cb_b[icb];
+            cr_g1 = cr_g[icr];
+            cb_g1 = cb_g[icb];
+            l3 = y[iy];
             // clang-format off
             asm {
-                ps_add grn0, cr_g0, cb_g0
-                ps_add grn1, cr_g1, cb_g1
-                ps_merge11 l01, l0, l1
-                ps_merge11 l23, l2, l3
-                ps_add red01, l01, cr_r0
-                ps_add grn01, l01, grn0
-                ps_add blu01, l01, cb_b0
-                ps_add red23, l23, cr_r1
-                ps_add grn23, l23, grn1
-                ps_add blu23, l23, cb_b1
-                ps_merge10 pair, alpha, red01
-                psq_st pair, 0x8(ar), 0, 4
-                ps_merge11 pair, alpha, red01
-                psq_st pair, 0xa(ar), 0, 4
-                ps_merge10 pair, alpha, red23
-                psq_st pair, 0xc(ar), 0, 4
-                ps_merge11 pair, alpha, red23
-                psq_st pair, 0xe(ar), 0, 4
-                ps_merge00 pair, grn01, blu01
-                psq_st pair, 0x8(gb), 0, 4
-                ps_merge11 pair, grn01, blu01
-                psq_st pair, 0xa(gb), 0, 4
-                ps_merge00 pair, grn23, blu23
-                psq_st pair, 0xc(gb), 0, 4
-                ps_merge11 pair, grn23, blu23
-                psq_st pair, 0xe(gb), 0, 4
+                ps_add cr_g0, cr_g0, cb_g0
+                ps_add cr_g1, cr_g1, cb_g1
+                ps_merge11 f1, l0, l1
+                ps_merge11 f2, l2, l3
+                ps_add red01, f1, cr_r0
+                ps_add red23, f2, cr_r1
+                ps_add grn01, f1, cr_g0
+                ps_add grn23, f2, cr_g1
+                ps_add blu01, f1, cb_b0
+                ps_add blu23, f2, cb_b1
+                ps_merge10 ar0, alpha, red01
+                ps_merge10 ar2, alpha, red23
+                ps_merge00 gb0, grn01, blu01
+                ps_merge00 gb2, grn23, blu23
+                ps_merge11 ar1, alpha, red01
+                ps_merge11 ar3, alpha, red23
+                ps_merge11 gb1, grn01, blu01
+                ps_merge11 gb3, grn23, blu23
+                psq_st ar0, 0x8(ar), 0, 4
+                psq_st ar1, 0xa(ar), 0, 4
+                psq_st ar2, 0xc(ar), 0, 4
+                psq_st ar3, 0xe(ar), 0, 4
+                psq_st gb0, 0x8(gb), 0, 4
+                psq_st gb1, 0xa(gb), 0, 4
+                psq_st gb2, 0xc(gb), 0, 4
+                psq_st gb3, 0xe(gb), 0, 4
             }
             // clang-format on
-            yp += ystride * 2;
 
             /* pixel row 2, with chroma row 1 */
+            yp += ystride * 2;
             luma = yp[0];
-            cb = *cbp1;
-            cr = *crp1;
-            cr_r0 = cr_r[cr >> 8];
-            cr_g0 = cr_g[cr >> 8];
-            cb_g0 = cb_g[cb >> 8];
-            cb_b0 = cb_b[cb >> 8];
-            cr_r1 = cr_r[cr & 0xFF];
-            cr_g1 = cr_g[cr & 0xFF];
-            cb_g1 = cb_g[cb & 0xFF];
-            cb_b1 = cb_b[cb & 0xFF];
-            l0 = y[luma >> 24];
-            l1 = y[(luma >> 16) & 0xFF];
-            l2 = y[(luma >> 8) & 0xFF];
-            l3 = y[luma & 0xFF];
+            cb = cbp[cstride];
+            cr = crp[cstride];
+            iy = (luma >> 24) & 0xFF;
+            icb = (cb >> 8) & 0xFF;
+            icr = (cr >> 8) & 0xFF;
+            l0 = y[iy];
+            iy = (luma >> 16) & 0xFF;
+            cr_r0 = cr_r[icr];
+            cb_b0 = cb_b[icb];
+            cr_g0 = cr_g[icr];
+            cb_g0 = cb_g[icb];
+            l1 = y[iy];
+            iy = (luma >> 8) & 0xFF;
+            icb = cb & 0xFF;
+            icr = cr & 0xFF;
+            l2 = y[iy];
+            iy = luma & 0xFF;
+            cr_r1 = cr_r[icr];
+            cb_b1 = cb_b[icb];
+            cr_g1 = cr_g[icr];
+            cb_g1 = cb_g[icb];
+            l3 = y[iy];
             // clang-format off
             asm {
-                ps_add grn0, cr_g0, cb_g0
-                ps_add grn1, cr_g1, cb_g1
-                ps_merge11 l01, l0, l1
-                ps_merge11 l23, l2, l3
-                ps_add red01, l01, cr_r0
-                ps_add grn01, l01, grn0
-                ps_add blu01, l01, cb_b0
-                ps_add red23, l23, cr_r1
-                ps_add grn23, l23, grn1
-                ps_add blu23, l23, cb_b1
-                ps_merge10 pair, alpha, red01
-                psq_st pair, 0x10(ar), 0, 4
-                ps_merge11 pair, alpha, red01
-                psq_st pair, 0x12(ar), 0, 4
-                ps_merge10 pair, alpha, red23
-                psq_st pair, 0x14(ar), 0, 4
-                ps_merge11 pair, alpha, red23
-                psq_st pair, 0x16(ar), 0, 4
-                ps_merge00 pair, grn01, blu01
-                psq_st pair, 0x10(gb), 0, 4
-                ps_merge11 pair, grn01, blu01
-                psq_st pair, 0x12(gb), 0, 4
-                ps_merge00 pair, grn23, blu23
-                psq_st pair, 0x14(gb), 0, 4
-                ps_merge11 pair, grn23, blu23
-                psq_st pair, 0x16(gb), 0, 4
+                ps_add cr_g0, cr_g0, cb_g0
+                ps_add cr_g1, cr_g1, cb_g1
+                ps_merge11 f1, l0, l1
+                ps_merge11 f2, l2, l3
+                ps_add red01, f1, cr_r0
+                ps_add red23, f2, cr_r1
+                ps_add grn01, f1, cr_g0
+                ps_add grn23, f2, cr_g1
+                ps_add blu01, f1, cb_b0
+                ps_add blu23, f2, cb_b1
+                ps_merge10 ar0, alpha, red01
+                ps_merge10 ar2, alpha, red23
+                ps_merge00 gb0, grn01, blu01
+                ps_merge00 gb2, grn23, blu23
+                ps_merge11 ar1, alpha, red01
+                ps_merge11 ar3, alpha, red23
+                ps_merge11 gb1, grn01, blu01
+                ps_merge11 gb3, grn23, blu23
+                psq_st ar0, 0x10(ar), 0, 4
+                psq_st ar1, 0x12(ar), 0, 4
+                psq_st ar2, 0x14(ar), 0, 4
+                psq_st ar3, 0x16(ar), 0, 4
+                psq_st gb0, 0x10(gb), 0, 4
+                psq_st gb1, 0x12(gb), 0, 4
+                psq_st gb2, 0x14(gb), 0, 4
+                psq_st gb3, 0x16(gb), 0, 4
             }
             // clang-format on
 
             /* pixel row 3, with chroma row 1 */
             luma = yp[ystride];
-            cr_r0 = cr_r[cr >> 8];
-            cr_g0 = cr_g[cr >> 8];
-            cb_g0 = cb_g[cb >> 8];
-            cb_b0 = cb_b[cb >> 8];
-            cr_r1 = cr_r[cr & 0xFF];
-            cr_g1 = cr_g[cr & 0xFF];
-            cb_g1 = cb_g[cb & 0xFF];
-            cb_b1 = cb_b[cb & 0xFF];
-            l0 = y[luma >> 24];
-            l1 = y[(luma >> 16) & 0xFF];
-            l2 = y[(luma >> 8) & 0xFF];
-            l3 = y[luma & 0xFF];
+            iy = (luma >> 24) & 0xFF;
+            icb = (cb >> 8) & 0xFF;
+            icr = (cr >> 8) & 0xFF;
+            l0 = y[iy];
+            iy = (luma >> 16) & 0xFF;
+            cr_r0 = cr_r[icr];
+            cb_b0 = cb_b[icb];
+            cr_g0 = cr_g[icr];
+            cb_g0 = cb_g[icb];
+            l1 = y[iy];
+            iy = (luma >> 8) & 0xFF;
+            icb = cb & 0xFF;
+            icr = cr & 0xFF;
+            l2 = y[iy];
+            iy = luma & 0xFF;
+            cr_r1 = cr_r[icr];
+            cb_b1 = cb_b[icb];
+            cr_g1 = cr_g[icr];
+            cb_g1 = cb_g[icb];
+            l3 = y[iy];
             // clang-format off
             asm {
-                ps_add grn0, cr_g0, cb_g0
-                ps_add grn1, cr_g1, cb_g1
-                ps_merge11 l01, l0, l1
-                ps_merge11 l23, l2, l3
-                ps_add red01, l01, cr_r0
-                ps_add grn01, l01, grn0
-                ps_add blu01, l01, cb_b0
-                ps_add red23, l23, cr_r1
-                ps_add grn23, l23, grn1
-                ps_add blu23, l23, cb_b1
-                ps_merge10 pair, alpha, red01
-                psq_st pair, 0x18(ar), 0, 4
-                ps_merge11 pair, alpha, red01
-                psq_st pair, 0x1a(ar), 0, 4
-                ps_merge10 pair, alpha, red23
-                psq_st pair, 0x1c(ar), 0, 4
-                ps_merge11 pair, alpha, red23
-                psq_st pair, 0x1e(ar), 0, 4
-                ps_merge00 pair, grn01, blu01
-                psq_st pair, 0x18(gb), 0, 4
-                ps_merge11 pair, grn01, blu01
-                psq_st pair, 0x1a(gb), 0, 4
-                ps_merge00 pair, grn23, blu23
-                psq_st pair, 0x1c(gb), 0, 4
-                ps_merge11 pair, grn23, blu23
-                psq_st pair, 0x1e(gb), 0, 4
+                ps_add cr_g0, cr_g0, cb_g0
+                ps_add cr_g1, cr_g1, cb_g1
+                ps_merge11 f1, l0, l1
+                ps_merge11 f2, l2, l3
+                ps_add red01, f1, cr_r0
+                ps_add red23, f2, cr_r1
+                ps_add grn01, f1, cr_g0
+                ps_add grn23, f2, cr_g1
+                ps_add blu01, f1, cb_b0
+                ps_add blu23, f2, cb_b1
+                ps_merge10 ar0, alpha, red01
+                ps_merge10 ar2, alpha, red23
+                ps_merge00 gb0, grn01, blu01
+                ps_merge00 gb2, grn23, blu23
+                ps_merge11 ar1, alpha, red01
+                ps_merge11 ar3, alpha, red23
+                ps_merge11 gb1, grn01, blu01
+                ps_merge11 gb3, grn23, blu23
+                psq_st ar0, 0x18(ar), 0, 4
+                psq_st ar1, 0x1a(ar), 0, 4
+                psq_st ar2, 0x1c(ar), 0, 4
+                psq_st ar3, 0x1e(ar), 0, 4
+                psq_st gb0, 0x18(gb), 0, 4
+                psq_st gb1, 0x1a(gb), 0, 4
+                psq_st gb2, 0x1c(gb), 0, 4
+                psq_st gb3, 0x1e(gb), 0, 4
             }
             // clang-format on
-            yp = yp - ystride * 2 + 1;
-            cbp0++;
-            crp0++;
-            cbp1++;
-            crp1++;
+
+            /* back to pixel row 0, one tile to the right */
+            yp++;
+            yp -= ystride * 2;
             ar += 16;
             gb += 16;
+            cbp++;
+            crp++;
         }
         yp += ystride * 3;
         cbrow += cstride * 2;
@@ -364,36 +437,41 @@ void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *d
  * members. */
 void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *dst,
                                    const Uint8 *tbl) {
-    const CFT_ARGBENT *ytbl = (const CFT_ARGBENT *)tbl;
-    const CFT_ARGBENT *cbtbl = ytbl + 256;
-    const CFT_ARGBENT *crtbl = ytbl + 512;
-    Sint32 wblk = src->ywidth / 4;
-    Sint32 hblk = dst->height / 4;
-    Sint32 dskip = (dst->pitch - src->ywidth) / 4 * 16; /* in words, 16 per tile */
-    Uint32 ystride = (Uint32)src->ywidth >> 2;          /* luma words per row */
-    Uint32 cstride = (Uint32)src->cbwidth >> 1;         /* chroma halfwords per row */
-    const Uint32 *yp = (const Uint32 *)src->y;
-    const Uint16 *cbrow = (const Uint16 *)src->cb;
-    const Uint16 *crrow = (const Uint16 *)src->cr;
-    register Uint32 *ar = dst->buf;     /* AR half of the tile */
-    register Uint32 *gb = dst->buf + 8; /* GB half of the tile */
-    const Uint16 *cbp0;
-    const Uint16 *crp0;
-    const Uint16 *cbp1;
-    const Uint16 *crp1;
+    /* table values of the four luma samples of a row (alpha and luma) and of the two chroma
+     * samples of a row */
+    register Float32 a0, a1, a2, a3, l0, l1, l2, l3;
+    register Float32 cb_b0, cb_b1, cr_r0, cr_r1, cr_g0, cb_g0, cr_g1, cb_g1;
+    /* the channel values of pixels 0/1 and 2/3, and the two byte pairs of each pixel */
+    register __vec2x32float__ red01, red23, grn01, grn23, blu01, blu23;
+    register __vec2x32float__ ar0, ar1, ar2, ar3, gb0, gb1, gb2, gb3;
+    register Uint32 *ar; /* AR half of the tile */
+    register Uint32 *gb; /* GB half of the tile */
+    register Uint32 zero;
+    register Uint32 gqr;
+    register Uint32 gqr_u8;
+    const Uint32 *yp;
+    const Uint16 *cbp;
+    const Uint16 *crp;
     Uint32 luma;
     Uint32 cb;
     Uint32 cr;
-    register Uint32 gqr;
-    register Uint32 gqr_u8 = 0x00040004;
-    /* table values of the four luma samples of a row (luma and alpha) and of the two chroma
-     * samples of a row */
-    register Float32 l0, l1, l2, l3, a0, a1, a2, a3;
-    register Float32 cr_r0, cr_g0, cb_g0, cb_b0, cr_r1, cr_g1, cb_g1, cb_b1;
-    /* the summed green chroma values, the luma pairs, the channel pairs and the pair stored */
-    register __vec2x32float__ grn0, grn1, l01, l23, red01, grn01, blu01, red23, grn23, blu23, pair;
     Sint32 i;
     Sint32 j;
+    const Uint16 *cbrow;
+    const Uint16 *crrow;
+    const CFT_ARGBENT *ytbl = (const CFT_ARGBENT *)tbl;
+    const CFT_ARGBENT *cbtbl = ytbl + 256;
+    const CFT_ARGBENT *crtbl = ytbl + 512;
+    /* table indexes, of one luma and one chroma sample at a time */
+    Uint32 iy;
+    Uint32 icb;
+    Uint32 icr;
+    Sint32 wblk;
+    Sint32 hblk;
+    Uint32 ystride; /* luma words per row */
+    Uint32 cstride; /* chroma halfwords per row */
+    Sint32 dskip;   /* in words, 16 per tile */
+    Uint32 *buf;
 
     // clang-format off
     asm {
@@ -403,224 +481,275 @@ void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *
     gqr_save = gqr;
     // clang-format off
     asm {
+        li gqr_u8, 4
+        oris gqr_u8, gqr_u8, 4
         mtspr GQR4, gqr_u8
     }
     // clang-format on
+    zero = 0;
+    wblk = src->ywidth / 4;
+    hblk = dst->height / 4;
+    yp = (const Uint32 *)src->y;
+    cbp = (const Uint16 *)src->cb;
+    crp = (const Uint16 *)src->cr;
+    ystride = src->ywidth / sizeof(Uint32);
+    cstride = src->cbwidth / sizeof(Uint16);
+    buf = dst->buf;
+    ar = buf;
+    gb = buf + 8;
+    dskip = (dst->pitch - src->ywidth) / 4 * 16;
+    cbrow = cbp;
+    crrow = crp;
     for (i = 0; i < hblk; i++) {
-        cbp0 = cbrow;
-        crp0 = crrow;
-        cbp1 = cbrow + cstride;
-        crp1 = crrow + cstride;
+        cbp = cbrow;
+        crp = crrow;
         for (j = 0; j < wblk; j++) {
             /* pixel row 0, with chroma row 0; the plane words are read before the dcbz */
             luma = yp[0];
-            cb = *cbp0;
-            cr = *crp0;
-            __dcbz(ar, 0);
-            __dcbz(gb, 0);
-            cr_r0 = crtbl[cr >> 8].r;
-            cr_g0 = crtbl[cr >> 8].g;
-            cb_g0 = cbtbl[cb >> 8].g;
-            cb_b0 = cbtbl[cb >> 8].b;
-            cr_r1 = crtbl[cr & 0xFF].r;
-            cr_g1 = crtbl[cr & 0xFF].g;
-            cb_g1 = cbtbl[cb & 0xFF].g;
-            cb_b1 = cbtbl[cb & 0xFF].b;
-            l0 = ytbl[luma >> 24].r;
-            l1 = ytbl[(luma >> 16) & 0xFF].r;
-            l2 = ytbl[(luma >> 8) & 0xFF].r;
-            l3 = ytbl[luma & 0xFF].r;
-            a0 = ytbl[luma >> 24].a;
-            a1 = ytbl[(luma >> 16) & 0xFF].a;
-            a2 = ytbl[(luma >> 8) & 0xFF].a;
-            a3 = ytbl[luma & 0xFF].a;
+            cb = cbp[0];
+            cr = crp[0];
             // clang-format off
             asm {
-                ps_add grn0, cr_g0, cb_g0
-                ps_add grn1, cr_g1, cb_g1
-                ps_merge11 l01, l0, l1
-                ps_merge11 l23, l2, l3
-                ps_add red01, l01, cr_r0
-                ps_add grn01, l01, grn0
-                ps_add blu01, l01, cb_b0
-                ps_add red23, l23, cr_r1
-                ps_add grn23, l23, grn1
-                ps_add blu23, l23, cb_b1
-                ps_merge10 pair, a0, red01
-                psq_st pair, 0x0(ar), 0, 4
-                ps_merge11 pair, a1, red01
-                psq_st pair, 0x2(ar), 0, 4
-                ps_merge10 pair, a2, red23
-                psq_st pair, 0x4(ar), 0, 4
-                ps_merge11 pair, a3, red23
-                psq_st pair, 0x6(ar), 0, 4
-                ps_merge00 pair, grn01, blu01
-                psq_st pair, 0x0(gb), 0, 4
-                ps_merge11 pair, grn01, blu01
-                psq_st pair, 0x2(gb), 0, 4
-                ps_merge00 pair, grn23, blu23
-                psq_st pair, 0x4(gb), 0, 4
-                ps_merge11 pair, grn23, blu23
-                psq_st pair, 0x6(gb), 0, 4
+                dcbz ar, zero
+                dcbz gb, zero
+            }
+            // clang-format on
+            iy = (luma >> 24) & 0xFF;
+            icb = (cb >> 8) & 0xFF;
+            icr = (cr >> 8) & 0xFF;
+            l0 = ytbl[iy].r;
+            a0 = ytbl[iy].a;
+            iy = (luma >> 16) & 0xFF;
+            cr_r0 = crtbl[icr].r;
+            cb_b0 = cbtbl[icb].b;
+            cr_g0 = crtbl[icr].g;
+            cb_g0 = cbtbl[icb].g;
+            l1 = ytbl[iy].r;
+            a1 = ytbl[iy].a;
+            iy = (luma >> 8) & 0xFF;
+            icb = cb & 0xFF;
+            icr = cr & 0xFF;
+            l2 = ytbl[iy].r;
+            a2 = ytbl[iy].a;
+            iy = luma & 0xFF;
+            cr_r1 = crtbl[icr].r;
+            cb_b1 = cbtbl[icb].b;
+            cr_g1 = crtbl[icr].g;
+            cb_g1 = cbtbl[icb].g;
+            l3 = ytbl[iy].r;
+            a3 = ytbl[iy].a;
+            // clang-format off
+            asm {
+                ps_add cr_g0, cr_g0, cb_g0
+                ps_add cr_g1, cr_g1, cb_g1
+                ps_merge11 f1, l0, l1
+                ps_merge11 f2, l2, l3
+                ps_add red01, f1, cr_r0
+                ps_add red23, f2, cr_r1
+                ps_add grn01, f1, cr_g0
+                ps_add grn23, f2, cr_g1
+                ps_add blu01, f1, cb_b0
+                ps_add blu23, f2, cb_b1
+                ps_merge10 ar0, a0, red01
+                ps_merge10 ar2, a2, red23
+                ps_merge00 gb0, grn01, blu01
+                ps_merge00 gb2, grn23, blu23
+                ps_merge11 ar1, a1, red01
+                ps_merge11 ar3, a3, red23
+                ps_merge11 gb1, grn01, blu01
+                ps_merge11 gb3, grn23, blu23
+                psq_st ar0, 0x0(ar), 0, 4
+                psq_st ar1, 0x2(ar), 0, 4
+                psq_st ar2, 0x4(ar), 0, 4
+                psq_st ar3, 0x6(ar), 0, 4
+                psq_st gb0, 0x0(gb), 0, 4
+                psq_st gb1, 0x2(gb), 0, 4
+                psq_st gb2, 0x4(gb), 0, 4
+                psq_st gb3, 0x6(gb), 0, 4
             }
             // clang-format on
 
             /* pixel row 1, with chroma row 0 */
             luma = yp[ystride];
-            cr_r0 = crtbl[cr >> 8].r;
-            cr_g0 = crtbl[cr >> 8].g;
-            cb_g0 = cbtbl[cb >> 8].g;
-            cb_b0 = cbtbl[cb >> 8].b;
-            cr_r1 = crtbl[cr & 0xFF].r;
-            cr_g1 = crtbl[cr & 0xFF].g;
-            cb_g1 = cbtbl[cb & 0xFF].g;
-            cb_b1 = cbtbl[cb & 0xFF].b;
-            l0 = ytbl[luma >> 24].r;
-            l1 = ytbl[(luma >> 16) & 0xFF].r;
-            l2 = ytbl[(luma >> 8) & 0xFF].r;
-            l3 = ytbl[luma & 0xFF].r;
-            a0 = ytbl[luma >> 24].a;
-            a1 = ytbl[(luma >> 16) & 0xFF].a;
-            a2 = ytbl[(luma >> 8) & 0xFF].a;
-            a3 = ytbl[luma & 0xFF].a;
+            iy = (luma >> 24) & 0xFF;
+            icb = (cb >> 8) & 0xFF;
+            icr = (cr >> 8) & 0xFF;
+            l0 = ytbl[iy].r;
+            a0 = ytbl[iy].a;
+            iy = (luma >> 16) & 0xFF;
+            cr_r0 = crtbl[icr].r;
+            cb_b0 = cbtbl[icb].b;
+            cr_g0 = crtbl[icr].g;
+            cb_g0 = cbtbl[icb].g;
+            l1 = ytbl[iy].r;
+            a1 = ytbl[iy].a;
+            iy = (luma >> 8) & 0xFF;
+            icb = cb & 0xFF;
+            icr = cr & 0xFF;
+            l2 = ytbl[iy].r;
+            a2 = ytbl[iy].a;
+            iy = luma & 0xFF;
+            cr_r1 = crtbl[icr].r;
+            cb_b1 = cbtbl[icb].b;
+            cr_g1 = crtbl[icr].g;
+            cb_g1 = cbtbl[icb].g;
+            l3 = ytbl[iy].r;
+            a3 = ytbl[iy].a;
             // clang-format off
             asm {
-                ps_add grn0, cr_g0, cb_g0
-                ps_add grn1, cr_g1, cb_g1
-                ps_merge11 l01, l0, l1
-                ps_merge11 l23, l2, l3
-                ps_add red01, l01, cr_r0
-                ps_add grn01, l01, grn0
-                ps_add blu01, l01, cb_b0
-                ps_add red23, l23, cr_r1
-                ps_add grn23, l23, grn1
-                ps_add blu23, l23, cb_b1
-                ps_merge10 pair, a0, red01
-                psq_st pair, 0x8(ar), 0, 4
-                ps_merge11 pair, a1, red01
-                psq_st pair, 0xa(ar), 0, 4
-                ps_merge10 pair, a2, red23
-                psq_st pair, 0xc(ar), 0, 4
-                ps_merge11 pair, a3, red23
-                psq_st pair, 0xe(ar), 0, 4
-                ps_merge00 pair, grn01, blu01
-                psq_st pair, 0x8(gb), 0, 4
-                ps_merge11 pair, grn01, blu01
-                psq_st pair, 0xa(gb), 0, 4
-                ps_merge00 pair, grn23, blu23
-                psq_st pair, 0xc(gb), 0, 4
-                ps_merge11 pair, grn23, blu23
-                psq_st pair, 0xe(gb), 0, 4
+                ps_add cr_g0, cr_g0, cb_g0
+                ps_add cr_g1, cr_g1, cb_g1
+                ps_merge11 f1, l0, l1
+                ps_merge11 f2, l2, l3
+                ps_add red01, f1, cr_r0
+                ps_add red23, f2, cr_r1
+                ps_add grn01, f1, cr_g0
+                ps_add grn23, f2, cr_g1
+                ps_add blu01, f1, cb_b0
+                ps_add blu23, f2, cb_b1
+                ps_merge10 ar0, a0, red01
+                ps_merge10 ar2, a2, red23
+                ps_merge00 gb0, grn01, blu01
+                ps_merge00 gb2, grn23, blu23
+                ps_merge11 ar1, a1, red01
+                ps_merge11 ar3, a3, red23
+                ps_merge11 gb1, grn01, blu01
+                ps_merge11 gb3, grn23, blu23
+                psq_st ar0, 0x8(ar), 0, 4
+                psq_st ar1, 0xa(ar), 0, 4
+                psq_st ar2, 0xc(ar), 0, 4
+                psq_st ar3, 0xe(ar), 0, 4
+                psq_st gb0, 0x8(gb), 0, 4
+                psq_st gb1, 0xa(gb), 0, 4
+                psq_st gb2, 0xc(gb), 0, 4
+                psq_st gb3, 0xe(gb), 0, 4
             }
             // clang-format on
-            yp += ystride * 2;
 
             /* pixel row 2, with chroma row 1 */
+            yp += ystride * 2;
             luma = yp[0];
-            cb = *cbp1;
-            cr = *crp1;
-            cr_r0 = crtbl[cr >> 8].r;
-            cr_g0 = crtbl[cr >> 8].g;
-            cb_g0 = cbtbl[cb >> 8].g;
-            cb_b0 = cbtbl[cb >> 8].b;
-            cr_r1 = crtbl[cr & 0xFF].r;
-            cr_g1 = crtbl[cr & 0xFF].g;
-            cb_g1 = cbtbl[cb & 0xFF].g;
-            cb_b1 = cbtbl[cb & 0xFF].b;
-            l0 = ytbl[luma >> 24].r;
-            l1 = ytbl[(luma >> 16) & 0xFF].r;
-            l2 = ytbl[(luma >> 8) & 0xFF].r;
-            l3 = ytbl[luma & 0xFF].r;
-            a0 = ytbl[luma >> 24].a;
-            a1 = ytbl[(luma >> 16) & 0xFF].a;
-            a2 = ytbl[(luma >> 8) & 0xFF].a;
-            a3 = ytbl[luma & 0xFF].a;
+            cb = cbp[cstride];
+            cr = crp[cstride];
+            iy = (luma >> 24) & 0xFF;
+            icb = (cb >> 8) & 0xFF;
+            icr = (cr >> 8) & 0xFF;
+            l0 = ytbl[iy].r;
+            a0 = ytbl[iy].a;
+            iy = (luma >> 16) & 0xFF;
+            cr_r0 = crtbl[icr].r;
+            cb_b0 = cbtbl[icb].b;
+            cr_g0 = crtbl[icr].g;
+            cb_g0 = cbtbl[icb].g;
+            l1 = ytbl[iy].r;
+            a1 = ytbl[iy].a;
+            iy = (luma >> 8) & 0xFF;
+            icb = cb & 0xFF;
+            icr = cr & 0xFF;
+            l2 = ytbl[iy].r;
+            a2 = ytbl[iy].a;
+            iy = luma & 0xFF;
+            cr_r1 = crtbl[icr].r;
+            cb_b1 = cbtbl[icb].b;
+            cr_g1 = crtbl[icr].g;
+            cb_g1 = cbtbl[icb].g;
+            l3 = ytbl[iy].r;
+            a3 = ytbl[iy].a;
             // clang-format off
             asm {
-                ps_add grn0, cr_g0, cb_g0
-                ps_add grn1, cr_g1, cb_g1
-                ps_merge11 l01, l0, l1
-                ps_merge11 l23, l2, l3
-                ps_add red01, l01, cr_r0
-                ps_add grn01, l01, grn0
-                ps_add blu01, l01, cb_b0
-                ps_add red23, l23, cr_r1
-                ps_add grn23, l23, grn1
-                ps_add blu23, l23, cb_b1
-                ps_merge10 pair, a0, red01
-                psq_st pair, 0x10(ar), 0, 4
-                ps_merge11 pair, a1, red01
-                psq_st pair, 0x12(ar), 0, 4
-                ps_merge10 pair, a2, red23
-                psq_st pair, 0x14(ar), 0, 4
-                ps_merge11 pair, a3, red23
-                psq_st pair, 0x16(ar), 0, 4
-                ps_merge00 pair, grn01, blu01
-                psq_st pair, 0x10(gb), 0, 4
-                ps_merge11 pair, grn01, blu01
-                psq_st pair, 0x12(gb), 0, 4
-                ps_merge00 pair, grn23, blu23
-                psq_st pair, 0x14(gb), 0, 4
-                ps_merge11 pair, grn23, blu23
-                psq_st pair, 0x16(gb), 0, 4
+                ps_add cr_g0, cr_g0, cb_g0
+                ps_add cr_g1, cr_g1, cb_g1
+                ps_merge11 f1, l0, l1
+                ps_merge11 f2, l2, l3
+                ps_add red01, f1, cr_r0
+                ps_add red23, f2, cr_r1
+                ps_add grn01, f1, cr_g0
+                ps_add grn23, f2, cr_g1
+                ps_add blu01, f1, cb_b0
+                ps_add blu23, f2, cb_b1
+                ps_merge10 ar0, a0, red01
+                ps_merge10 ar2, a2, red23
+                ps_merge00 gb0, grn01, blu01
+                ps_merge00 gb2, grn23, blu23
+                ps_merge11 ar1, a1, red01
+                ps_merge11 ar3, a3, red23
+                ps_merge11 gb1, grn01, blu01
+                ps_merge11 gb3, grn23, blu23
+                psq_st ar0, 0x10(ar), 0, 4
+                psq_st ar1, 0x12(ar), 0, 4
+                psq_st ar2, 0x14(ar), 0, 4
+                psq_st ar3, 0x16(ar), 0, 4
+                psq_st gb0, 0x10(gb), 0, 4
+                psq_st gb1, 0x12(gb), 0, 4
+                psq_st gb2, 0x14(gb), 0, 4
+                psq_st gb3, 0x16(gb), 0, 4
             }
             // clang-format on
 
             /* pixel row 3, with chroma row 1 */
             luma = yp[ystride];
-            cr_r0 = crtbl[cr >> 8].r;
-            cr_g0 = crtbl[cr >> 8].g;
-            cb_g0 = cbtbl[cb >> 8].g;
-            cb_b0 = cbtbl[cb >> 8].b;
-            cr_r1 = crtbl[cr & 0xFF].r;
-            cr_g1 = crtbl[cr & 0xFF].g;
-            cb_g1 = cbtbl[cb & 0xFF].g;
-            cb_b1 = cbtbl[cb & 0xFF].b;
-            l0 = ytbl[luma >> 24].r;
-            l1 = ytbl[(luma >> 16) & 0xFF].r;
-            l2 = ytbl[(luma >> 8) & 0xFF].r;
-            l3 = ytbl[luma & 0xFF].r;
-            a0 = ytbl[luma >> 24].a;
-            a1 = ytbl[(luma >> 16) & 0xFF].a;
-            a2 = ytbl[(luma >> 8) & 0xFF].a;
-            a3 = ytbl[luma & 0xFF].a;
+            iy = (luma >> 24) & 0xFF;
+            icb = (cb >> 8) & 0xFF;
+            icr = (cr >> 8) & 0xFF;
+            l0 = ytbl[iy].r;
+            a0 = ytbl[iy].a;
+            iy = (luma >> 16) & 0xFF;
+            cr_r0 = crtbl[icr].r;
+            cb_b0 = cbtbl[icb].b;
+            cr_g0 = crtbl[icr].g;
+            cb_g0 = cbtbl[icb].g;
+            l1 = ytbl[iy].r;
+            a1 = ytbl[iy].a;
+            iy = (luma >> 8) & 0xFF;
+            icb = cb & 0xFF;
+            icr = cr & 0xFF;
+            l2 = ytbl[iy].r;
+            a2 = ytbl[iy].a;
+            iy = luma & 0xFF;
+            cr_r1 = crtbl[icr].r;
+            cb_b1 = cbtbl[icb].b;
+            cr_g1 = crtbl[icr].g;
+            cb_g1 = cbtbl[icb].g;
+            l3 = ytbl[iy].r;
+            a3 = ytbl[iy].a;
             // clang-format off
             asm {
-                ps_add grn0, cr_g0, cb_g0
-                ps_add grn1, cr_g1, cb_g1
-                ps_merge11 l01, l0, l1
-                ps_merge11 l23, l2, l3
-                ps_add red01, l01, cr_r0
-                ps_add grn01, l01, grn0
-                ps_add blu01, l01, cb_b0
-                ps_add red23, l23, cr_r1
-                ps_add grn23, l23, grn1
-                ps_add blu23, l23, cb_b1
-                ps_merge10 pair, a0, red01
-                psq_st pair, 0x18(ar), 0, 4
-                ps_merge11 pair, a1, red01
-                psq_st pair, 0x1a(ar), 0, 4
-                ps_merge10 pair, a2, red23
-                psq_st pair, 0x1c(ar), 0, 4
-                ps_merge11 pair, a3, red23
-                psq_st pair, 0x1e(ar), 0, 4
-                ps_merge00 pair, grn01, blu01
-                psq_st pair, 0x18(gb), 0, 4
-                ps_merge11 pair, grn01, blu01
-                psq_st pair, 0x1a(gb), 0, 4
-                ps_merge00 pair, grn23, blu23
-                psq_st pair, 0x1c(gb), 0, 4
-                ps_merge11 pair, grn23, blu23
-                psq_st pair, 0x1e(gb), 0, 4
+                ps_add cr_g0, cr_g0, cb_g0
+                ps_add cr_g1, cr_g1, cb_g1
+                ps_merge11 f1, l0, l1
+                ps_merge11 f2, l2, l3
+                ps_add red01, f1, cr_r0
+                ps_add red23, f2, cr_r1
+                ps_add grn01, f1, cr_g0
+                ps_add grn23, f2, cr_g1
+                ps_add blu01, f1, cb_b0
+                ps_add blu23, f2, cb_b1
+                ps_merge10 ar0, a0, red01
+                ps_merge10 ar2, a2, red23
+                ps_merge00 gb0, grn01, blu01
+                ps_merge00 gb2, grn23, blu23
+                ps_merge11 ar1, a1, red01
+                ps_merge11 ar3, a3, red23
+                ps_merge11 gb1, grn01, blu01
+                ps_merge11 gb3, grn23, blu23
+                psq_st ar0, 0x18(ar), 0, 4
+                psq_st ar1, 0x1a(ar), 0, 4
+                psq_st ar2, 0x1c(ar), 0, 4
+                psq_st ar3, 0x1e(ar), 0, 4
+                psq_st gb0, 0x18(gb), 0, 4
+                psq_st gb1, 0x1a(gb), 0, 4
+                psq_st gb2, 0x1c(gb), 0, 4
+                psq_st gb3, 0x1e(gb), 0, 4
             }
             // clang-format on
-            yp = yp - ystride * 2 + 1;
-            cbp0++;
-            crp0++;
-            cbp1++;
-            crp1++;
+
+            /* back to pixel row 0, one tile to the right */
+            yp++;
+            yp -= ystride * 2;
             ar += 16;
             gb += 16;
+            cbp++;
+            crp++;
         }
         yp += ystride * 3;
         cbrow += cstride * 2;
