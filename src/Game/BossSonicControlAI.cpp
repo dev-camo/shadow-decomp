@@ -109,7 +109,7 @@ void ControlAI::fn_8009E1A4(int, const InitializeArgs &) {}
 void ControlAI::fn_8009E17C(int) {}
 
 void ControlAI::Update(float dt) {
-    if (lbl_8057D6A0.field_0xA8.field_0x20 == 0) {
+    if (!lbl_8057D6A0.field_0xA8.IsStopped()) {
         m_work->fn_8033A5D4();
         if (!m_work->m_target.expired() && !m_work->field_0x20.expired()) {
             fn_80294BF0(dt);

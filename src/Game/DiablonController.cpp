@@ -62,7 +62,7 @@ Controller::~Controller() {
 void Controller::Update(float dt) {
     (void)dt;
     float step = *m_impl->m_diablon->field_0x60;
-    if (lbl_8057D6A0.field_0xA8.field_0x20 == 0) {
+    if (!lbl_8057D6A0.field_0xA8.IsStopped()) {
         m_impl->Update(step);
     }
 }

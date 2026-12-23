@@ -80,6 +80,18 @@ struct UnkRecord_802039C8 {
         return field_0x4;
     }
 
+    /* Whether play is stopped. PlayAction clears the flag, and ten other stage actions, such as the
+     * pause, the goal and an event, set it (fn_80203970). While it is set, the players' input is
+     * ignored, enemies, vehicles and attacks do nothing and the stage clock stands still.
+     * Matching workaround: an inferred inline member (name inferred), of which no copy is known.
+     * ThrowBombImpl's UpdateTimer, which tests the flag, stays a call in its own file (USA (GUPE8P)
+     * 0x8020B37C), which the compiler does only to a short function that contains a call that could
+     * be expanded as well. When it reads the flag itself, it is expanded in ThrowBombImpl's Update,
+     * which then has 145 instructions, not 129. Revisit when a release with a copy turns up. */
+    bool IsStopped() const {
+        return field_0x20 != 0;
+    }
+
     /* The stage's number (see GetStageId): Fan compares it with 501, BkWorm with 601 and
      * NpcEggMonitor's constructor with 402. */
     /* 0x00 */ s32 field_0x0;
@@ -121,10 +133,10 @@ struct UnkRecord_802039C8 {
      * goal position from the current record of TGameDefaultParam while field_0x9 is clear (name
      * inferred from those uses). */
     /* 0x1C */ UnkMissionType clearedMission;
-    /* While it is set, ElecSecurityCode's update returns true right after its model update (the
-     * model's fn_80162FB0, called only when the model pointer is not null), skipping its state,
-     * model matrix and part updates (meaning unknown). WarpHole's ManagerTask sets it through
-     * fn_80203970 in its constructor and may clear it in its destructor. */
+    /* See IsStopped. While it is set, ElecSecurityCode's update returns true right after its model
+     * update (the model's fn_80162FB0, called only when the model pointer is not null), skipping
+     * its state, model matrix and part updates. WarpHole's ManagerTask sets it through fn_80203970
+     * in its constructor and may clear it in its destructor. */
     /* 0x20 */ u8 field_0x20;
     /* bool (inferred): fn_802039C8 and fn_802039D8 return the bytes at 0x23 and 0x22 as their
      * bool results without reducing them to 0 or 1 first, which the compiler does for a u8. */

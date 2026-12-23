@@ -26,7 +26,7 @@ class Controller : public Task {
     /* Preconditions: m_impl and m_impl->m_diablon must be non-null. */
     virtual ~Controller();
     /* Preconditions: m_impl, m_impl->m_diablon, and m_impl->m_diablon->field_0x60 must be
-     * non-null. Updates desires with *field_0x60 while lbl_8057D6A0.field_0xA8.field_0x20 is 0. */
+     * non-null. Updates desires with *field_0x60 unless play is stopped. */
     virtual void Update(float dt);
 
     /* 0x28 */ boost::scoped_ptr<Impl> m_impl;

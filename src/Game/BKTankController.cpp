@@ -190,7 +190,7 @@ void Controller::Update(float dt) {
         m_waitTime = 0.0f;
     }
 
-    if (lbl_8057D6A0.field_0xA8.field_0x20) {
+    if (lbl_8057D6A0.field_0xA8.IsStopped()) {
         return;
     }
 

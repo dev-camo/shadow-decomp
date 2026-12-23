@@ -7,13 +7,7 @@
  * The bomb's two character info handlers and its attack callback are boost::function objects
  * built with boost::bind(&ThrowBombImpl::method, this, _1); their managers, invokers and copy
  * functions come from the boost headers, and so do the shared pointer and enable_shared_from_this
- * functions.
- *
- * The remaining difference is the position of "ThrowBomb" in .rodata. Its two users and the
- * type record for ThrowBomb share one string. It follows the names of VacuumThrowBomb and
- * VacuumObject here. In the original it comes first, at USA (GUPE8P) 0x804EDE58. This changes
- * 11 words of .rodata, three name pointers in .sdata and the address loaded in ThrowBombTask's
- * constructor and CreateCharInfo. */
+ * functions. */
 #include "Game/ThrowBomb.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
@@ -108,8 +102,8 @@ static inline int GetStageGroup() {
  * flies. Touching something does not explode it at once: after fn_8020BFBC with the record's flag
  * set, a throw (not a cast) or a vacuum's release, a sweep that hits sets the fuse to zero, and the
  * bomb explodes and ends its task on a later Update whose dt takes the fuse below zero (UpdateTimer
- * does not count while the stage's pause byte is set, and a zero dt leaves it at zero). A character
- * can pick it up, throw it, cast it or pull it in with a vacuum.
+ * does not count while play is stopped, and a zero dt leaves it at zero). A character can pick it
+ * up, throw it, cast it or pull it in with a vacuum.
  *
  * Unchecked: CreateCollision keeps whatever fn_800C7DEC returns, which can be null, but Release and
  * the pickup, throw, cast and vacuum commands call m_colli's slots without a check, so they require
@@ -709,7 +703,7 @@ void ThrowBombImpl::OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args)
 }
 
 bool ThrowBombImpl::UpdateTimer(float dt) {
-    if (m_state >= STATE_FLYING && !lbl_8057D6A0.field_0xA8.field_0x20) {
+    if (m_state >= STATE_FLYING && !lbl_8057D6A0.field_0xA8.IsStopped()) {
         if ((m_timer -= dt) < 0.0f) {
             return true;
         }
@@ -810,14 +804,11 @@ void ThrowBombImpl::Kill() {
     }
 }
 
-/* Matching workaround: defining the pure destructor here puts ThrowBomb's type record after
- * boost::detail::sp_counted_base, as in the original. An inline definition reverses them. Without
- * auto_inline, ThrowBombImpl's destructor calls this function instead of storing the base vtable
- * itself. Enabling it for the whole file also expands UpdateTimer. Revisit if the original
- * destructor definition or compiler settings turn up. */
-#pragma auto_inline on
+const char *ThrowBomb::s_name = "ThrowBomb";
+
+/* Not inline: with an inline definition the type records of ThrowBomb and
+ * boost::detail::sp_counted_base (USA (GUPE8P) 0x805E9378 and 0x805E9370) change places. */
 ThrowBomb::~ThrowBomb() {}
-#pragma auto_inline reset
 
 ThrowBombTask::ThrowBombTask(Task *parent, const boost::shared_ptr<ThrowBombImpl> &bomb)
     : Task(parent), m_bomb(bomb) {

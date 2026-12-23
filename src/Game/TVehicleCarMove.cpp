@@ -263,7 +263,7 @@ void TVehicleCarMove::fn_801BEE58(int state, int arg) {
 }
 
 void TVehicleCarMove::fn_801BE8B0(float dt) {
-    if (lbl_8057D6A0.field_0xA8.field_0x20) {
+    if (lbl_8057D6A0.field_0xA8.IsStopped()) {
         return;
     }
 
