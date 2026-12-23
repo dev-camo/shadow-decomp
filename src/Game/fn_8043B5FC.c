@@ -93,7 +93,7 @@ void fn_8043BB54(GcaxNote *note) {
             lbl_805F1404->searchNote = note;
             ref = fn_8043B3F4(notes, fn_8043B810);
             if (ref != NULL) {
-                fn_8043B4B0(ref, notes, fn_8043B89C);
+                fn_8043B868(notes, ref);
             }
         }
     }

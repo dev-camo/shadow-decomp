@@ -353,14 +353,17 @@ cflags_effect_guarded = (
     cflags_effect if config.non_matching else [*cflags_effect, "-DSHADOW_MATCHING"]
 )
 
-# Sega's GameCube AX sound library (gcax*.c): optimized for size with stmw/lmw, read-only strings,
-# and deferred inlining of explicit inline functions. The voice unit also inlines automatically.
+# Sega's GameCube AX sound library: optimized for size with stmw/lmw, read-only strings, deferred
+# inlining (functions in reverse definition order) and automatic inlining one level deep: a short
+# function is expanded in its callers in the same file unless it calls another short or inline
+# function itself, even if that call is not expanded. fn_8043C10C is expanded in fn_8043C89C this
+# way and has its own copy too.
 cflags_game_gcax = [
     *cflags_game,
     "-O4,s",
     "-use_lmw_stmw on",
     "-str reuse,readonly",
-    "-inline noauto,deferred",
+    "-inline auto,level=1,deferred",
 ]
 
 # Chao::CSD UI library (game C++ without RTTI): small data off (globals in .bss, constants in
@@ -2862,15 +2865,7 @@ config.libs = [
             Object(Matching, "Game/gcaxSndMemory.c", cflags=cflags_game_gcax),
             Object(Matching, "Game/fn_8043B25C.c", cflags=cflags_game_gcax),
             Object(Matching, "Game/fn_8043B5FC.c", cflags=cflags_game_gcax),
-            # Matching workaround: retail expands fn_8043C10C in fn_8043C89C and keeps
-            # its standalone copy. With noauto the call stays. Revisit if the original
-            # wrapper declaration or library flags are recovered.
-            Object(
-                Matching,
-                "Game/fn_8043BD80.c",
-                cflags=cflags_game_gcax,
-                extra_cflags=["-inline auto,deferred"],
-            ),
+            Object(Matching, "Game/fn_8043BD80.c", cflags=cflags_game_gcax),
             Object(Matching, "Game/fn_8043D7B4.c", cflags=cflags_game_gcax),
             Object(Matching, "Game/fn_8043E2B4.c", cflags=cflags_game_gcax),
             Object(Matching, "Game/fn_8043EBFC.c", cflags=cflags_game_gcax),
