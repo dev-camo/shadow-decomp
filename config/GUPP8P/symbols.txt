@@ -18921,10 +18921,10 @@ get_deleter__Q35boost6detail115sp_counted_base_impl<PQ213GadgetBuilder13CrashInf
 Update__14StageTitleTaskFf = .text:0x80209054; // type:function size:0x24
 __dt__14StageTitleTaskFv = .text:0x80209078; // type:function size:0x58
 __ct__18UnkObject_80208D4CFv = .text:0x802090D0; // type:function size:0x38
-Reset__18UnkObject_80208D4CFv = .text:0x80209108; // type:function size:0x50
-Start__18UnkObject_80208D4CFv = .text:0x80209158; // type:function size:0x88
+Destroy__18UnkObject_80208D4CFv = .text:0x80209108; // type:function size:0x50
+Close__18UnkObject_80208D4CFv = .text:0x80209158; // type:function size:0x88
 Update__18UnkObject_80208D4CFv = .text:0x802091E0; // type:function size:0xA8
-Load__18UnkObject_80208D4CFi = .text:0x80209288; // type:function size:0x120
+Open__18UnkObject_80208D4CFi = .text:0x80209288; // type:function size:0x120
 fn_8017458C__Q211StageAction11PauseActionFv = .text:0x802093A8; // type:function size:0x4
 __dt__Q211StageAction11PauseActionFv = .text:0x802093AC; // type:function size:0x58
 __ct__Q211StageAction11PauseActionFv = .text:0x80209404; // type:function size:0x64
