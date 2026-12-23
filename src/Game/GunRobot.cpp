@@ -394,8 +394,7 @@ int GunRobot::fn_8017C70C() const {
  * first time it counts down), and is then shown. */
 void GunRobot::fn_801A7FA0() {
     if (m_setData.appearType != 0 || m_setData.appearType == 2) {
-        const Vector3 *position = m_control->fn_8017C3C8();
-        if (!m_enemy->m_boundary.fn_801A68C0(*position)) {
+        if (!m_enemy->IsInBoundary(*m_control->fn_8017C3C8())) {
             if (m_weapon != 0) {
                 m_weapon->fn_801AA830();
             }
@@ -460,7 +459,7 @@ int GunRobot::fn_8017C3CC() {
 }
 
 bool GunRobot::fn_8019531C() {
-    if (fn_8017B6F8() == fn_8017FA78() && m_boundary.fn_801A68C0(*m_control->fn_8017C3C8())) {
+    if (fn_8017B6F8() == fn_8017FA78() && IsInBoundary(*m_control->fn_8017C3C8())) {
         return true;
     }
     return false;

@@ -286,7 +286,7 @@ void BkNinja::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
 }
 
 void BkNinja::fn_801A7FA0() {
-    if (m_setData.appearType == 1 && !m_boundary.fn_801A68C0(*m_control->fn_8017C3C8())) {
+    if (m_setData.appearType == 1 && !IsInBoundary(*m_control->fn_8017C3C8())) {
         fn_8017B718(1);
         fn_8017B710(0);
         if (field_0x2CC != 0) {
@@ -365,9 +365,8 @@ const Matrix34 *BkNinja::fn_8019B3AC() {
     return &field_0x2E4;
 }
 
-/* Not matching (registers): this and the vehicle test's result swap r30 and r31, two float
- * constants load into each other's registers, and the original copies one call result through r0
- * before passing it on. */
+/* Not matching (registers): three floats of the Scale call are in other registers, and the
+ * original copies fn_801A46E4's result through r0 before passing it on. */
 void BkNinja::fn_8019B3A8(float dt) {
     if (field_0x2E0) {
         field_0x314 = Approach(field_0x314, 1.0f, dt / 0.1f);
@@ -395,7 +394,7 @@ void BkNinja::fn_8019B3A8(float dt) {
     if (fn_8017B738() && !fn_8017B760()) {
         fn_8019A954(this, 0x606B, true);
     }
-    if (m_boundary.fn_801A68C0(*m_control->fn_8017C3C8())) {
+    if (IsInBoundary(*m_control->fn_8017C3C8())) {
         float timer = field_0x318 - dt;
         field_0x318 = timer;
         if (timer < 0.0f) {
@@ -583,7 +582,7 @@ void BkNinja::fn_802AC2F8() {
 }
 
 bool BkNinja::fn_802AC26C() {
-    if (fn_8017B6F8() == fn_8017FA78() && m_boundary.fn_801A68C0(*m_control->fn_8017C3C8())) {
+    if (fn_8017B6F8() == fn_8017FA78() && IsInBoundary(*m_control->fn_8017C3C8())) {
         return true;
     }
     return false;

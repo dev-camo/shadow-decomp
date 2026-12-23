@@ -63,8 +63,8 @@ class BkLarvaGenerator : public SetEnemyBase {
     /* 0xFC */ Matrix34 field_0xFC;
     /* m_matrix applied to (0, 1, 0): the placement's up direction (ReadOwner). */
     /* 0x12C */ Vector3 m_up;
-    /* The boundary test's result for the player (Unk8018A374::fn_801A68C0, a byte). */
-    /* 0x138 */ unsigned char field_0x138;
+    /* The boundary test's result for the player (Unk8018A374::fn_801A68C0). */
+    /* 0x138 */ bool field_0x138;
     /* 0x13C */ float field_0x13C;
     /* 0x140 */ int field_0x140;
     /* Larvae currently playing their movement sound (BkLarva caps it at 3). */

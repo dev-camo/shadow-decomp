@@ -123,20 +123,11 @@ extern "C" void fn_8019B000(const Enemy *enemy, Vector3 *out, float range) {
     *out += RotateY(offset, fn_8040EC80(0.0f, fn_8000AB90(360.0f)));
 }
 
-/* Matching workaround: file-local inline helper taking the position argument keeps
- * boost::shared_ptr<CharInfo>::operator->() out of line in fn_8019AF04 under -inline level=1
- * (matching USA (GUPE8P) 0x8019AF80; calling enemy->m_boundary.fn_801A68C0(locked->m_position)
- * directly inlines operator->() and shrinks fn_8019AF04 from 0xFC to 0xF0 bytes). Revisit if a
- * shared boundary/CharInfo helper is recovered. */
-static inline bool CheckTargetBoundary(Enemy *enemy, const Vector3 &pos) {
-    return enemy->m_boundary.fn_801A68C0(pos);
-}
-
 extern "C" bool fn_8019AF04(Enemy *enemy) {
     boost::weak_ptr<CharInfo> nearest =
         fn_800A8A7C(UnkManager_80074194::Instance(), fn_8017C690(enemy));
     boost::shared_ptr<CharInfo> locked = nearest.lock();
-    if (locked && CheckTargetBoundary(enemy, locked->m_position)) {
+    if (locked && enemy->IsInBoundary(locked->m_position)) {
         enemy->field_0x40 = nearest;
         return true;
     }

@@ -99,16 +99,14 @@ void EnemyAIState_GunRobotAI_WeaponAttack::Update() {
             m_ai->field_0x24++;
         }
         break;
-    case 1: {
-        const Vector3 *position = m_ai->fn_8017C3C8();
-        if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
+    case 1:
+        if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
             m_ai->fn_8019D428();
         } else if (m_ai->field_0x7C->fn_8019AD0C()) {
             fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
             m_ai->field_0x24++;
         }
         break;
-    }
     case 2:
         if (m_ai->field_0x7C->fn_8019ABF4()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x7C->fn_8017FA78(), true);

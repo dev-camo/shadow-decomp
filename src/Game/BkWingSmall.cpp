@@ -61,8 +61,7 @@ void BkWingSmallBase::fn_8019B3A8(float dt) {
     if (fn_8017B750() && !fn_8017B778()) {
         fn_8019A954(this, 0x6041, true);
     }
-    const Vector3 *position = m_enemy->m_control->fn_8017C3C8();
-    if (m_enemy->m_boundary.fn_801A68C0(*position)) {
+    if (m_enemy->IsInBoundary(*m_enemy->m_control->fn_8017C3C8())) {
         if ((field_0x348 -= dt) < 0.0f) {
             field_0x348 = fn_8040EC80(8.0f, 12.0f);
             fn_8019A954(this, 0x603E, true);

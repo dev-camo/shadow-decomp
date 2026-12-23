@@ -114,8 +114,8 @@ class BkWormBase : public EnemyWalkerCommon {
     /* 0x298 */ boost::weak_ptr<Effect::System::EffectElement> field_0x298;
     /* 0x2A0 */ boost::weak_ptr<Effect::System::EffectElement> field_0x2A0[2];
     /* Starts at a random 8-12. In updates that do not pass sound 0x602A, slot 0x10 subtracts dt
-     * when m_boundary.fn_801A68C0 accepts the vector of the control component's slot 0x10; when
-     * the result is below 0 it is reset to a random 8-12 and sound 0x6029 goes to fn_8019A954. */
+     * when IsInBoundary accepts the vector of the control component's slot 0x10; when the result
+     * is below 0 it is reset to a random 8-12 and sound 0x6029 goes to fn_8019A954. */
     /* 0x2B0 */ float field_0x2B0;
     /* 0x2B4 */ boost::shared_ptr<Weapon::LockonTarget> field_0x2B4[6];
 };

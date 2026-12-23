@@ -165,8 +165,7 @@ void EnemyAIState_BkGiantAI_ChaseTarget::Enter() {
 void EnemyAIState_BkGiantAI_ChaseTarget::Update() {
     m_ai->m_enemy->fn_8017DE10(*m_ai->fn_8017C3C8());
     m_ai->m_enemy->fn_8019AD0C();
-    const Vector3 *position = m_ai->fn_8017C3C8();
-    if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
+    if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_GoHome::Instance());
     } else if (m_ai->field_0x38.fn_8019F710() < 30.0f) {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_BkGiantAI_StickAttack::Instance());
@@ -185,8 +184,7 @@ void EnemyAIState_BkGiantAI_StickAttack::Enter() {
 }
 
 void EnemyAIState_BkGiantAI_StickAttack::Update() {
-    const Vector3 *position = m_ai->fn_8017C3C8();
-    if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
+    if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
         m_ai->fn_8019D428();
     } else if (m_ai->m_enemy->m_status->fn_8017B700()) {
         if (m_ai->field_0x38.fn_8019F710() > 30.0f) {
@@ -235,8 +233,7 @@ void EnemyAIState_BkGiantAI_GunAttack::Update() {
         }
         break;
     }
-    const Vector3 *position = m_ai->fn_8017C3C8();
-    if (!m_ai->m_enemy->m_boundary.fn_801A68C0(*position)) {
+    if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_GoHome::Instance());
     }
 }

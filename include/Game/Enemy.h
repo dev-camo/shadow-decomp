@@ -84,6 +84,20 @@ class Enemy : public EnemyParamObjBase,
         return m_kind;
     }
 
+    /* Whether position lies in m_boundary's cylinder, which the search parameters of the set data
+     * describe.
+     *
+     * Matching workaround: an inferred inline member (name inferred); no release keeps a copy of
+     * it. fn_8018D120, fn_8019531C and fn_802AC26C are as small as the functions that the compiler
+     * expands automatically but stay calls in their own files (USA (GUPE8P) 0x8018F6B8, 0x8019644C
+     * and 0x802ADB6C), so each of them contains a call that could be expanded as well. In
+     * fn_8019AF04 the smart pointer's operator-> stays a call (0x8019AF80): when a whole statement
+     * or condition, such as one side of an &&, is one call of an inline function, the calls in its
+     * arguments stay calls. Revisit when a release with a copy turns up. */
+    bool IsInBoundary(const Vector3 &position) {
+        return m_boundary.fn_801A68C0(position);
+    }
+
     /* 0x1C */ int field_0x1C;               /* the kind's CharInfo type: 0x99 plus the kind */
     /* 0x20 */ UnkEnemyKind m_kind;          /* name inferred */
     /* 0x24 */ UnkResourceKey m_resourceKey; /* the kind's data file (name inferred) */
@@ -193,8 +207,8 @@ void fn_8019AAD4(Enemy *enemy, float value);
  * rejects). */
 Vector3 fn_8019AADC(Enemy *enemy, const Vector3 *center, float range);
 /* Stores in field_0x40 the character info that fn_800A8A7C returns for fn_8017C690's position and
- * returns whether it locks to a non-null pointer whose m_position m_boundary.fn_801A68C0 accepts
- * (behaviour from its body). */
+ * returns whether it locks to a non-null pointer whose m_position IsInBoundary accepts (behaviour
+ * from its body). */
 bool fn_8019AF04(Enemy *enemy);
 /* Stores in out field_0x48 plus (0, 0, length) turned by a random angle (RotateY), where
  * length is random up to range when range is above 0 and below fn_8018346C's value, and up to

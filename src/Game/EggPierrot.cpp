@@ -528,7 +528,7 @@ void EggPierrot::fn_8017B718(unsigned char value) {
 }
 
 void EggPierrot::fn_801A7FA0() {
-    if (m_setData.appearType == 1 && !m_boundary.fn_801A68C0(*m_control->fn_8017C3C8())) {
+    if (m_setData.appearType == 1 && !IsInBoundary(*m_control->fn_8017C3C8())) {
         m_status->fn_8017B718(1);
         m_status->fn_8017B710(0);
     } else {

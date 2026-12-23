@@ -347,7 +347,7 @@ void GunSoldierBase::fn_8019B360(UnkGadgetOwner_800C9CD0 *owner) {
 /* Outside the boundary in appear type OFFSETPOS (4) the weapon is put away and the enemy turns
  * inactive; otherwise the weapon is readied and the enemy turns active (as in BkGiant). */
 void GunSoldierBase::fn_801A7FA0() {
-    if (field_0x274 == 4 && !m_boundary.fn_801A68C0(*m_control->fn_8017C3C8())) {
+    if (field_0x274 == 4 && !IsInBoundary(*m_control->fn_8017C3C8())) {
         if (m_weapon != 0) {
             m_weapon->fn_801AA830();
         }
@@ -469,7 +469,7 @@ void GunSoldierBase::fn_8019B3A0() {
  * weapon with the hand matrix and plays sound 0x600D when the status asks for it. */
 void GunSoldierBase::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
-    if (m_boundary.fn_801A68C0(*m_control->fn_8017C3C8())) {
+    if (IsInBoundary(*m_control->fn_8017C3C8())) {
         if (!field_0x354) {
             if (field_0x274 == 5) {
                 field_0x35C.fn_802FA9C0(3);

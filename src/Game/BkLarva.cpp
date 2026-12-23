@@ -155,7 +155,7 @@ BkLarvaGenerator::BkLarvaGenerator(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     m_charInfo->fn_8019FD64(
         CharCommandHandler(boost::bind(&BkLarvaGenerator::fn_80189610, this, _1)));
     field_0x84 = 0;
-    field_0x138 = 0;
+    field_0x138 = false;
     if (s_count == 0) {
         UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
         unsigned int pack = resources->GetPackId(RESOURCE_BK_LARVA, 4);
