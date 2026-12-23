@@ -42,25 +42,10 @@ static bool lbl_805E7E30 = true;
  * the squared distance from the enemy to its control component's position. */
 static const float s_reactRangeSquared = MetersToUnits(30.0f) * MetersToUnits(30.0f);
 
-static const char *s_weaponLabels[7] = {
-    "Weapon : NONE",  "Weapon : KNIFE",   "Weapon : GUN",     "Weapon : MACHINEGUN",
-    "Weapon : RIFLE", "Weapon : GRENADE", "Weapon : MISSILE",
+/* Stage name for each stage index (fn_801A2064), used in the data file name. */
+static const char *s_stageNames[9] = {
+    "ark00", "ark50", "citii", "densi", "iseki", "jungl", "kichi", "nazca", "ark00",
 };
-
-static const char *s_appearTypeLabels[6] = {
-    "AppearType : STAND",       "AppearType : LINEAR_MOVE", "AppearType : TRIANGLE_MOVE",
-    "AppearType : RANDOM_MOVE", "AppearType : OFFSETPOS",   "AppearType : HINSHI",
-};
-
-static const char *s_waitTypeLabels[4] = {
-    "WaitType : RADIO_CONTACT",
-    "WaitType : ATTACK",
-    "WaitType : HIDE",
-    "WaitType : KAMAE",
-};
-
-/* The label that fn_80196EA8 builds. */
-static char s_label[0x80];
 
 /* The parameter groups that the constructor registers (fn_8019B4BC). */
 const UnkEnemyParaEntry_800C9178 lbl_805F55A0[1] = {
@@ -223,14 +208,8 @@ const UnkEnemyParaGroup_800C961C lbl_804CAB40[35] = {
 };
 const UnkEnemyParaData_8017B8E4 lbl_805F5600 = {lbl_804CAB40, 35};
 
-/* Stage name for each stage index (fn_801A2064), used in the data file name. */
-static const char *s_stageNames[9] = {
-    "ark00", "ark50", "citii", "densi", "iseki", "jungl", "kichi", "nazca", "ark00",
-};
-
-const char *GunSoldier::s_name = "GunSoldier";
-
-STemporaryData::~STemporaryData() {}
+/* The EnemyWeapon kind for each weapon type (0 has no weapon). */
+static const int s_weaponKinds[7] = {0, 30, 1, 2, 3, 12, 18};
 
 GunSoldierBase::GunSoldierBase()
     : SoldierCommonBase(ENEMY_GUN_SOLDIER), m_weapon(0), field_0x354(false), field_0x355(false),
@@ -260,8 +239,6 @@ void GunSoldierBase::fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner) {
     m_control->fn_8017C680();
 }
 
-STemporaryData::STemporaryData() : field_0x4(0), field_0x8(0) {}
-
 /* Limits value to [minimum, maximum] (helper name inferred). */
 template <class T> inline void Clamp(T &value, T minimum, T maximum) {
     if (value < minimum) {
@@ -271,12 +248,6 @@ template <class T> inline void Clamp(T &value, T minimum, T maximum) {
         value = maximum;
     }
 }
-
-/* The EnemyWeapon kind for each weapon type (0 has no weapon). */
-static const int s_weaponKinds[7] = {0, 30, 1, 2, 3, 12, 18};
-
-/* The model part of the shield. */
-static const Unk801A35ACEntry s_shieldParts[1] = {{2, -1}};
 
 /* Reads the placement parameters, limits those from HaveShield on to their table ranges (the
  * first seven table entries are not limited), sets up the records, then
@@ -748,6 +719,9 @@ void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
     }
 }
 
+/* The model part of the shield. */
+static const Unk801A35ACEntry s_shieldParts[1] = {{2, -1}};
+
 /* Creates the shield from s_shieldParts with the id 0x1C and returns a weak pointer to it. */
 boost::weak_ptr<EnemyShield> GunSoldierBase::fn_801972D4() {
     boost::weak_ptr<EnemyShield> shield =
@@ -790,6 +764,26 @@ void GunSoldier::fn_801971FC() {
         fn_800C985C(TEnemySetTask::field_0x2C);
     }
 }
+
+static const char *s_weaponLabels[7] = {
+    "Weapon : NONE",  "Weapon : KNIFE",   "Weapon : GUN",     "Weapon : MACHINEGUN",
+    "Weapon : RIFLE", "Weapon : GRENADE", "Weapon : MISSILE",
+};
+
+static const char *s_appearTypeLabels[6] = {
+    "AppearType : STAND",       "AppearType : LINEAR_MOVE", "AppearType : TRIANGLE_MOVE",
+    "AppearType : RANDOM_MOVE", "AppearType : OFFSETPOS",   "AppearType : HINSHI",
+};
+
+static const char *s_waitTypeLabels[4] = {
+    "WaitType : RADIO_CONTACT",
+    "WaitType : ATTACK",
+    "WaitType : HIDE",
+    "WaitType : KAMAE",
+};
+
+/* The label that fn_80196EA8 builds. */
+static char s_label[0x80];
 
 /* Label callback of the HaveShield to Pos2_MoveSpeedRatio entries. AppearType's own label records
  * its value; the other entries are named for that appear type: HINSHI (5) turns HaveShield into
@@ -940,6 +934,8 @@ GadgetParamInfo lbl_805383A0[] = {
     {4, "Pos2_MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_80196EA8, 0},
     {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
 };
+
+const char *GunSoldier::s_name = "GunSoldier";
 
 GadgetTypeInfo lbl_80538760 = {
     "GUN_SOLDIER", fn_80196B04, fn_80196ADC, GunSoldier::Create, 0, 0, 0x64, 2, 0, 5, lbl_805383A0,

@@ -2758,7 +2758,7 @@ Game/BkLarva.cpp:
 	.data       start:0x80530C58 end:0x80530F90
 	.bss        start:0x80581038 end:0x80581150
 	.sdata      start:0x805E7C70 end:0x805E7CE8
-	.sbss       start:0x805EFC58 end:0x805EFC9C
+	.sbss       start:0x805EFC58 end:0x805EFC98
 	.sdata2     start:0x805F57B8 end:0x805F5838
 
 Game/BkSoldier.cpp:
@@ -2767,7 +2767,7 @@ Game/BkSoldier.cpp:
 	.data       start:0x80530F90 end:0x80532AB0
 	.bss        start:0x80581150 end:0x805811D0
 	.sdata      start:0x805E7CE8 end:0x805E7E28
-	.sbss       start:0x805EFC9C end:0x805EFCA8
+	.sbss       start:0x805EFC98 end:0x805EFCA8
 	.sdata2     start:0x805F5838 end:0x805F5920
 
 Game/BkWingLarge.cpp:
