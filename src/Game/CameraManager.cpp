@@ -1,21 +1,7 @@
 /* CameraManager (file name inferred; USA/JP/PAL .text 0x8000D094..0x8000E88C). Manages the two
  * SonicteamUSA::System::Camera::CameraManagerUnit slots, their active camera modes, and camera
  * shakes. Definitions are in reverse address order because the C++ compiler emits them in reverse
- * definition order.
- *
- * NonMatching in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). All 85 function bodies
- * (6,136 bytes) match after accounting for relocations. The four vector end/begin functions (0x5C
- * bytes) follow Update, the only caller of the outer wrappers. The original places them before
- * GetUnit. The object has 17 extra functions: the four setters that the linker removed, the view's
- * SetViewAngles, and 12 members of the shared pointer, vector and exception classes. It also has
- * the "exception" string, two extra vtables and the instance pointer of UnkManager_80009548, which
- * an earlier file provides. Normal links use the original object.
- *
- * The 20 .sbss bytes following this split (USA (GUPE8P) 0x805EDFBC..0x805EDFD0) hold the instance
- * pointers of UnkManager_8003A840, UnkLayerManager_80046178, UnkFileManager_800371D8 and
- * UnkSingleton_8000DCC0. They are probably this file's: it is the first file that has them, so it
- * would include the headers of all four classes (see Singleton.h). They are left in their own auto
- * split for now. */
+ * definition order. */
 /* Matching workaround: <vector> before Boost places __vector_obj_imp::at after both
  * dispose/get_deleter pairs. Recheck if the container or shared pointer headers change. */
 #include <vector>
@@ -23,7 +9,14 @@
 #include "Game/CameraFactory.h"
 #include "Game/CameraModeUser.h"
 #include "Game/UnkManager_80009548.h"
+/* Every file that includes the header of a singleton has its instance pointer, and the linker keeps
+ * the first file's. The game has the pointers of these four in this file's .sbss (USA (GUPE8P)
+ * 0x805EDFBC-0x805EDFCC), so the original included their headers too, although it uses only the
+ * first. The compiler puts the pointer of the class that is defined last first. */
 #include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/UnkFileManager_800371D8.h"
+#include "Game/Render.h"
+#include "Game/fn_8003A840.h"
 
 using SonicteamUSA::System::Camera::CameraManagerUnit;
 
@@ -130,4 +123,17 @@ void UnkManager_80009548::Update(float dt) {
 
 boost::shared_ptr<CameraManagerUnit> UnkManager_80009548::GetUnit(int index) {
     return m_units.at(index);
+}
+
+/* Matching workaround: stands in for a function that the linker removed. The file starts with the
+ * copies of the vector's end() and begin() (USA (GUPE8P) 0x8000D094-0x8000D0F0), ahead of GetUnit,
+ * which does not call them. The compiler puts an inline function's copy behind the first function
+ * that calls it, and it generates a file's last function first, so the file ended in a function
+ * that called begin() and then end(). The PS2 release (SLUS-21261) has the functions of a loop at
+ * the same place, among them the iterator's increment (0x2B4C80-0x2B4D68). What the loop did is not
+ * known. Revisit if a build that keeps the function turns up. */
+void UnkDeadStripped_8000D094(UnkManager_80009548 *manager) {
+    std::vector<boost::shared_ptr<CameraManagerUnit> >::iterator it;
+    for (it = manager->m_units.begin(); it != manager->m_units.end(); it++) {
+    }
 }
