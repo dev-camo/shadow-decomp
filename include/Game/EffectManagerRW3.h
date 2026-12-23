@@ -87,6 +87,12 @@ class EffectManagerRW3 : public System::EffectManager {
         return field_0x34;
     }
 
+    /* RC1 has this function at 0x8042CFD8 and calls it in the constructors of the objects at 0x3C
+     * and 0x4C. */
+    RwRaster *GetField0x38() const {
+        return field_0x38;
+    }
+
     void fn_80432148(RwTexDictionary *dictionary, UnkEffectManagerRW3Data50Item *items, int count);
     UnkEffectRW3Param4 fn_80432174();
     void fn_804321F4(const UnkEffectRW3Param4 &parameters);
