@@ -242,7 +242,7 @@ void ShadowWeapon::fn_8023AC40() {
 int ShadowWeapon::GetAmmo() {
     UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_owner->field_0x54);
     if (entry) {
-        return fn_8016EF30(&entry->field_0x1C);
+        return fn_8016EF30(&entry->m_bulletCount);
     }
     return 0;
 }
@@ -250,14 +250,14 @@ int ShadowWeapon::GetAmmo() {
 void ShadowWeapon::SetAmmo(int ammo) {
     UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_owner->field_0x54);
     if (entry) {
-        fn_8016EF74(&entry->field_0x1C, ammo);
+        fn_8016EF74(&entry->m_bulletCount, ammo);
     }
 }
 
 void ShadowWeapon::AddAmmo(int amount) {
     UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_owner->field_0x54);
     if (entry && (amount > 0 || !m_owner->field_0xA8.Test(0x3F))) {
-        fn_8016EF38(&entry->field_0x1C, amount);
+        fn_8016EF38(&entry->m_bulletCount, amount);
     }
 }
 
@@ -267,7 +267,7 @@ bool ShadowWeapon::fn_8023AAB4() {
     }
     UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), m_owner->field_0x54);
     if (entry) {
-        return fn_8016EF30(&entry->field_0x1C) > 0;
+        return fn_8016EF30(&entry->m_bulletCount) > 0;
     }
     return false;
 }

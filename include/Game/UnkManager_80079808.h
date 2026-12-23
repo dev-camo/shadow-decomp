@@ -34,34 +34,50 @@ class UnkCount_8016EF8C {
 };
 CHECK_SIZEOF(UnkCount_8016EF8C, 0x8);
 
-/* An entry of the table of 0x4C-byte entries at 0x728 (placeholder name). Four members are
- * mapped: the word at 0xC that fn_8016EEC0 returns, the count at 0x20 that fn_8016EF84 returns, the
- * word at 0x28 that fn_8016F280 returns (the SAVEPOINT gadget reads it for entry 0) and the
- * counters at 0x2C that the attack callback of FallBuildingHolder uses. */
+/* An entry of the table of 0x4C-byte entries at 0x728 (placeholder name). The stage status window
+ * of the E3 2005 prototype (G9SJ8P, 0x801C3FD4) prints five of its words: "X:%s", "A:%s",
+ * "B:%s" and "Y:%s" are the commands of the buttons and "Bullet:%3d" is the word at 0x1C. The names
+ * of these members and of the types of the commands are inferred from the labels. */
 class UnkEntry_80178B5C {
   public:
-    /* The commands that the player's buttons offer, as numbers of their own:
-     * Player::Control::UserInput sets field_0x0 (fn_8016EF08) for the button that attacks,
-     * field_0x4 (fn_8016EF00) always to 0, and field_0x8 (fn_8016EEF8) for the button that uses
-     * things. fn_8016EED0 returns field_0x0 and fn_8016EEC8 returns field_0x8. */
-    /* 0x00 */ s32 field_0x0;
-    /* 0x04 */ s32 field_0x4;
-    /* 0x08 */ s32 field_0x8;
-    /* The same for the button that starts a special power (1 Chaos Blast, 2 Chaos Control);
-     * fn_8016EEC0 returns it. TGiHissatu opens its hero display while it is 2 for entry 0 and
-     * its dark display while it is 1 (signed because TGiHissatu compares it as a signed word). */
-    /* 0x0C */ s32 field_0xC;
+    /* What a button does now; 0 is nothing. The names are the texts that the prototype's window
+     * prints for the numbers (tables at 0x804223F0, 0x80422440 and 0x80422488 there). It has none
+     * for the last value of X and the last two of B: their names are inferred from the commands
+     * that Player::Control::UserInput sets them for. */
+    enum CommandX { COMMAND_X_WEAPON = 1, COMMAND_X_VEHICLE, COMMAND_X_SLIDING };
+    enum CommandB {
+        COMMAND_B_LIGHT_DASH = 1,
+        COMMAND_B_PICKUP,
+        COMMAND_B_CAST,
+        COMMAND_B_WEAPON_CHANGE,
+        COMMAND_B_THROW,
+        COMMAND_B_TURN_OVER,
+        COMMAND_B_DARK_SPIN_DASH,
+        COMMAND_B_SLIDING,
+        COMMAND_B_SPIN_DASH,
+        COMMAND_B_CANCEL,
+        COMMAND_B_GET_ON_VEHICLE,
+        COMMAND_B_CONTROL_VEHICLE
+    };
+    enum CommandY { COMMAND_Y_CHAOS_BLAST = 1, COMMAND_Y_CHAOS_CONTROL, COMMAND_Y_CAST };
+
+    /* Player::Control::UserInput sets the four words. */
+    /* 0x00 */ s32 m_commandX;
+    /* 0x04 */ s32 m_commandA; /* always 0 */
+    /* 0x08 */ s32 m_commandB;
+    /* 0x0C */ s32 m_commandY; /* signed because TGiHissatu compares it as a signed word */
     /* The class kind of the weapon that the player holds (Weapon::WeaponBase::GetField0x18), or 0.
-     * TGiCommandWindowImpl picks the weapon icon from it while fn_8016EED0 returns 1. */
+     * TGiCommandWindowImpl picks the weapon icon from it while X uses the weapon. */
     /* 0x10 */ s32 field_0x10;
     /* The type of that weapon (Weapon::WeaponBase::GetType), or 0; fn_8016EEE0 sets it. */
     /* 0x14 */ s32 field_0x14;
     /* The type of the vehicle that the player drives or can get on
      * (Vehicle::TVehicleBase::fn_801B6938). TGiCommandWindowImpl picks the vehicle icon from it
-     * while fn_8016EEC8 returns 11 or 12. */
+     * while B gets on a vehicle or controls it. */
     /* 0x18 */ s32 field_0x18;
-    /* TGiCommandWindowImpl's draw callback shows it with three digits (meaning unknown). */
-    /* 0x1C */ s32 field_0x1C;
+    /* The ammunition that the player has left; TGiCommandWindowImpl's draw callback shows it with
+     * three digits. */
+    /* 0x1C */ s32 m_bulletCount;
     /* fn_8016EF84 returns its count; fn_8016EF8C adds to it. The EggLastMech boss tests the count
      * for entry 0, and the continue and time-up actions test it for 0 (meaning unknown). */
     /* 0x20 */ UnkCount_8016EF8C field_0x20;
@@ -174,11 +190,11 @@ UnkEntry_80178B5C *fn_80178B5C(UnkManager_80079808 *manager, int index);
 /* Adds delta to the entry's word at 0x28 through fn_8016F288 and adds what that returns to the
  * entry's count (behaviour from its body). */
 void fn_80178B20(UnkEntry_80178B5C *entry, s32 delta);
-/* Clear the entry's words at 0x0, 0x4, 0x8, 0x10, 0x14 and 0x18 (fn_8016EF10), store value
- * (fn_8016EF74, declared with the count functions below), set the word to 50 when bit 3 of the
- * current act's flags in the table at USA 0x804C4A18 is set and to 0 otherwise (fn_8016F2DC),
- * clear the counters (fn_8016F62C) and the state's two rows, storing bound as each row's second
- * word (fn_8016F1C8) (behaviour from their bodies). */
+/* Clear the entry's m_commandX, m_commandA and m_commandB (not m_commandY) and its words at 0x10,
+ * 0x14 and 0x18 (fn_8016EF10), store value (fn_8016EF74, declared with the count functions below),
+ * set the word to 50 when bit 3 of the current act's flags in the table at USA 0x804C4A18 is set
+ * and to 0 otherwise (fn_8016F2DC), clear the counters (fn_8016F62C) and the state's two rows,
+ * storing bound as each row's second word (fn_8016F1C8) (behaviour from their bodies). */
 void fn_8016EF10(UnkEntry_80178B5C *entry);
 void fn_8016F2DC(s32 *word);
 void fn_8016F62C(UnkCounters_8016F5B8 *counters);
@@ -189,18 +205,18 @@ void fn_8016F1C8(UnkState_8016F0CC *state, int bound);
  * modes) and its frame from the global frame count (behaviour from its body). */
 void fn_8016EFE8(UnkCount_8016EF8C *count);
 s32 fn_8016EF8C(UnkCount_8016EF8C *count, int amount);
-/* Returns the entry's word at 0xC (behaviour from its body; the parameter type is inferred from
+/* Returns the entry's m_commandY (behaviour from its body; the parameter type is inferred from
  * TGiHissatu::Update, its only caller, which passes the entry that fn_80178B5C returns). */
 s32 fn_8016EEC0(const UnkEntry_80178B5C *entry);
-/* Return the entry's word at 0x8 (fn_8016EEC8) and its first word (fn_8016EED0) (behaviour from
+/* Return the entry's m_commandB (fn_8016EEC8) and m_commandX (fn_8016EED0) (behaviour from
  * their bodies; the parameter types are inferred from TGiCommandWindowImpl, which passes the
  * entry that fn_80178B5C returns). */
 s32 fn_8016EEC8(const UnkEntry_80178B5C *entry);
 s32 fn_8016EED0(const UnkEntry_80178B5C *entry);
 /* Sets the entry's word at 0x18 (behaviour from its body). */
 void fn_8016EED8(UnkEntry_80178B5C *entry, int value);
-/* Set the entry's words at 0xC (fn_8016EEF0), 0x8 (fn_8016EEF8), 0x4 (fn_8016EF00), and 0x0
- * (fn_8016EF08) (behaviour from their bodies; entry must be non-null, unchecked). */
+/* Set the entry's m_commandY (fn_8016EEF0), m_commandB (fn_8016EEF8), m_commandA (fn_8016EF00)
+ * and m_commandX (fn_8016EF08) (behaviour from their bodies; entry must be non-null, unchecked). */
 void fn_8016EEF0(UnkEntry_80178B5C *entry, int value);
 void fn_8016EEF8(UnkEntry_80178B5C *entry, int value);
 void fn_8016EF00(UnkEntry_80178B5C *entry, int value);
@@ -210,8 +226,8 @@ void fn_8016EF08(UnkEntry_80178B5C *entry, int value);
 void fn_8016EEE0(UnkEntry_80178B5C *entry, int value);
 void fn_8016EEE8(UnkEntry_80178B5C *entry, int value);
 /* Return (fn_8016EF30), add to (fn_8016EF38) and set (fn_8016EF74) the count at
- * &entry->field_0x1C (behaviour from their bodies). fn_8016EF38 keeps the count between 0 and 999
- * and returns it. */
+ * &entry->m_bulletCount (behaviour from their bodies). fn_8016EF38 keeps the count between 0 and
+ * 999 and returns it. */
 s32 fn_8016EF30(const s32 *count);
 s32 fn_8016EF38(s32 *count, int amount);
 void fn_8016EF74(s32 *count, int value);

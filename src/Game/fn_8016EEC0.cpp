@@ -118,28 +118,28 @@ s32 fn_8016EF30(const s32 *count) {
 }
 
 void fn_8016EF10(UnkEntry_80178B5C *entry) {
-    entry->field_0x0 = 0;
-    entry->field_0x4 = 0;
-    entry->field_0x8 = 0;
+    entry->m_commandX = 0;
+    entry->m_commandA = 0;
+    entry->m_commandB = 0;
     entry->field_0x10 = 0;
     entry->field_0x14 = 0;
     entry->field_0x18 = 0;
 }
 
 void fn_8016EF08(UnkEntry_80178B5C *entry, int value) {
-    entry->field_0x0 = value;
+    entry->m_commandX = value;
 }
 
 void fn_8016EF00(UnkEntry_80178B5C *entry, int value) {
-    entry->field_0x4 = value;
+    entry->m_commandA = value;
 }
 
 void fn_8016EEF8(UnkEntry_80178B5C *entry, int value) {
-    entry->field_0x8 = value;
+    entry->m_commandB = value;
 }
 
 void fn_8016EEF0(UnkEntry_80178B5C *entry, int value) {
-    entry->field_0xC = value;
+    entry->m_commandY = value;
 }
 
 void fn_8016EEE8(UnkEntry_80178B5C *entry, int value) {
@@ -155,15 +155,15 @@ void fn_8016EED8(UnkEntry_80178B5C *entry, int value) {
 }
 
 s32 fn_8016EED0(const UnkEntry_80178B5C *entry) {
-    return entry->field_0x0;
+    return entry->m_commandX;
 }
 
 s32 fn_8016EEC8(const UnkEntry_80178B5C *entry) {
-    return entry->field_0x8;
+    return entry->m_commandB;
 }
 
 s32 fn_8016EEC0(const UnkEntry_80178B5C *entry) {
-    return entry->field_0xC;
+    return entry->m_commandY;
 }
 
 } // extern "C"

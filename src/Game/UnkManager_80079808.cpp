@@ -19,7 +19,7 @@ void fn_80178C54(UnkManager_80079808 *manager, bool resetCounts) {
         UnkEntry_80178B5C *entry = fn_80178B5C(manager, i);
 
         fn_8016EF10(entry);
-        fn_8016EF74(&entry->field_0x1C, 0);
+        fn_8016EF74(&entry->m_bulletCount, 0);
         fn_8016F2DC(&entry->field_0x28);
         fn_8016F62C(&entry->field_0x2C);
         fn_8016F674(&entry->field_0x44, 0.0f);
@@ -49,7 +49,7 @@ void fn_80178B80(UnkManager_80079808 *manager) {
         UnkEntry_80178B5C *entry = fn_80178B5C(manager, i);
 
         fn_8016EF10(entry);
-        fn_8016EF74(&entry->field_0x1C, 0);
+        fn_8016EF74(&entry->m_bulletCount, 0);
         fn_8016F2DC(&entry->field_0x28);
         fn_8016F62C(&entry->field_0x2C);
         fn_8016F674(&entry->field_0x44, 0.0f);
