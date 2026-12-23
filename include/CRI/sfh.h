@@ -12,8 +12,8 @@ extern "C" {
 #endif
 
 void SFH_Init(Sint32 num, void *work);
-/* library finish: drops an init reference (this game only, inferred) */
-void fn_80402058(void);
+/* library finish: drops an init reference */
+void SFH_Finish(void);
 SFH SFH_Create(void *hdr, Sint32 size);
 void SFH_Destroy(SFH sfh);
 Bool SFH_IsSfdHeader(SFH sfh, Sint32 *flag);
