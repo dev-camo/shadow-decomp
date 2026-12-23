@@ -41,7 +41,7 @@ void Super::fn_802EB4B8(int, const InitializeArgs &) {
     m_player->field_0xA0.Set(9);
     field_0x24 = 0.0f;
     field_0x28 = 0.0f;
-    field_0x1C = 0;
+    SetState(STATE_WAIT_LOADED);
 }
 
 void Super::fn_802EB454(int) {
@@ -52,25 +52,25 @@ void Super::fn_802EB454(int) {
 }
 
 void Super::fn_80072420(CharCommand *command) {
-    if (field_0x1C == 0) {
+    if (m_state == STATE_WAIT_LOADED) {
         command->m_flags |= 2;
     }
 }
 
 void Super::Update(float dt) {
-    switch (field_0x1C) {
-    case 0:
+    switch (m_state) {
+    case STATE_WAIT_LOADED:
         fn_802EB39C();
         break;
-    case 1:
+    case STATE_ACTIVE:
         fn_802EB0C4(dt);
         break;
     }
 }
 
 void Super::fn_802EB3E0() {
-    field_0x1C = 1;
-    field_0x20 = 0;
+    SetState(STATE_ACTIVE);
+    m_subState = 0;
 }
 
 void Super::fn_802EB39C() {
@@ -80,8 +80,8 @@ void Super::fn_802EB39C() {
 }
 
 /* In order:
- * - Only while field_0x20 is 0 (fn_802EB3E0 clears it): calls the motion's fn_8006CB7C with 0x2B
- *   and 10.0f and increments field_0x20.
+ * - Only while m_subState is 0 (fn_802EB3E0 clears it): calls the motion's fn_8006CB7C with 0x2B
+ *   and 10.0f and increments m_subState.
  * - field_0x24: fn_802EB060 while bit 0x1B of the player's bit set is clear; otherwise 250 when
  *   bit 0x3C is set or when the squared length of the vector at 0xB8 is below 0.9 * 0.9;
  *   otherwise 250 + 150 * (dot - 0.766) / (1 - 0.766), where dot is the dot product of the
@@ -97,12 +97,12 @@ void Super::fn_802EB39C() {
  *   2 + 2 * (length - 300) / -150; then, only when bit 0x1B is set, it passes field_0x28 * dt to
  *   fn_80093AF8. */
 void Super::fn_802EB0C4(float dt) {
-    /* The original compares field_0x20 with beq and b, which a switch with one case produces
+    /* The original compares m_subState with beq and b, which a switch with one case produces
      * (an if gives a single bne). */
-    switch (field_0x20) {
+    switch (m_subState) {
     case 0:
         m_player->field_0x230->fn_8006CB7C(0x2B, 10.0f);
-        field_0x20++;
+        m_subState++;
         break;
     }
 
