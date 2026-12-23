@@ -1,6 +1,6 @@
 /* The functions that read and change a SetAdapter and its record, and the flags that fn_800C9A64
- * tests. Original filename unknown. Definitions are in reverse address order (deferred inlining
- * emits functions last-defined first). */
+ * tests. File name inferred from the class. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/AngleConversion.h"
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
