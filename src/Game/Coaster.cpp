@@ -541,18 +541,12 @@ void Coaster::SetupPath() {
 }
 
 void Coaster::BuildMatrices() {
-    UnkRotation3 angles;
-    Vector3 axis;
-    Vector3 origin;
-    Matrix34 rotation;
-    Matrix34 translation;
-
     m_matrix = lbl_805E0720;
     m_matrix.RotateZ(m_rotation.z);
     m_matrix.RotateX(m_rotation.x);
     m_matrix.RotateY(m_rotation.y);
     if (s_stage->field_0x10) {
-        angles.Set(0.0f, 0.0f, 0.0f);
+        UnkRotation3 angles(0.0f, 0.0f, 0.0f);
         fn_800494F8(&angles, &m_matrix);
         m_matrix = lbl_805E0720;
         m_matrix.RotateY(angles.y);
@@ -564,8 +558,9 @@ void Coaster::BuildMatrices() {
     }
 
     if (!fn_8000B044(m_roll)) {
-        axis.Set(0.0f, 0.0f, 1.0f);
+        Vector3 axis(0.0f, 0.0f, 1.0f);
         axis = m_matrix * axis;
+        Matrix34 rotation;
         fn_800498A0(&rotation, axis, m_roll);
         m_matrix = rotation * m_matrix;
         m_matrix2 = rotation * m_matrix2;
@@ -573,12 +568,12 @@ void Coaster::BuildMatrices() {
 
     fn_800493C4(&m_charInfo->m_rotation, &m_matrix);
 
-    translation = lbl_805E0720;
+    Matrix34 translation = lbl_805E0720;
     translation.Translate(m_charInfo->m_position);
     m_matrix = translation * m_matrix;
     m_matrix2 = translation * m_matrix2;
 
-    origin.Set(0.0f, s_stage->field_0x4, 0.0f);
+    Vector3 origin(0.0f, s_stage->field_0x4, 0.0f);
     m_position = m_matrix * origin;
 }
 
@@ -591,18 +586,12 @@ void Coaster::UpdateModelMatrix() {
 }
 
 void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
-    Matrix34 matrix;
-    UnkRotation3 angles;
-    Vector3 start;
-    Vector3 end;
-    Vector3 up;
-
-    matrix = lbl_805E0720;
+    Matrix34 matrix = lbl_805E0720;
     matrix.RotateZ(m_rotation.z);
     matrix.RotateX(m_rotation.x);
     matrix.RotateY(m_rotation.y);
     if (s_stage->field_0x10) {
-        angles.Set(0.0f, 0.0f, 0.0f);
+        UnkRotation3 angles(0.0f, 0.0f, 0.0f);
         fn_800494F8(&angles, &matrix);
         matrix = lbl_805E0720;
         matrix.RotateY(angles.y);
@@ -611,17 +600,17 @@ void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
         matrix.RotateY(DegreesToRadians(180.0f));
     }
 
-    start.Set(0.0f, s_stage->field_0x4, 0.0f);
+    Vector3 start(0.0f, s_stage->field_0x4, 0.0f);
     start += Vector3(0.0f, s_stage->field_0x18, s_stage->field_0x1C);
 
     start = matrix * start + m_charInfo->m_position;
 
-    end.Set(0.0f, s_stage->field_0x4, 0.0f);
+    Vector3 end(0.0f, s_stage->field_0x4, 0.0f);
     end.y += s_stage->field_0x20;
     end = matrix * end + m_charInfo->m_position;
     fn_8000A5D4(&m_follower.get()->m_points, &start, &end);
 
-    up.Set(0.0f, 1.0f, 0.0f);
+    Vector3 up(0.0f, 1.0f, 0.0f);
     up = matrix * up;
     fn_8000ACE4(&m_follower.get()->m_points, up);
 }
@@ -705,20 +694,18 @@ void Coaster::OnCommand(CharCommand &command) {
         AccelerateInputCommand *accelerate = static_cast<AccelerateInputCommand *>(&command);
 
         if (s_stage->field_0x13 && m_timer <= 0.0f && accelerate != 0) {
-            Matrix34 matrix;
-            UnkRotation3 angles;
             /* Apply the scaled frame time before calling the vector length function. */
             float strength = 540.0f;
 
             strength *= lbl_8057D6A0.field_0xC.field_0x1C;
             strength *= accelerate->m_vector.Length();
 
-            matrix = lbl_805E0720;
+            Matrix34 matrix = lbl_805E0720;
             matrix.RotateZ(m_rotation.z);
             matrix.RotateX(m_rotation.x);
             matrix.RotateY(m_rotation.y);
             if (s_stage->field_0x10) {
-                angles.Set(0.0f, 0.0f, 0.0f);
+                UnkRotation3 angles(0.0f, 0.0f, 0.0f);
                 fn_800494F8(&angles, &matrix);
                 matrix = lbl_805E0720;
                 matrix.RotateY(angles.y);

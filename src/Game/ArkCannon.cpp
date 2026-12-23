@@ -245,17 +245,13 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     Vector3 forward(0.0f, 0.0f, -1.0f);
     bool facing = false;
     Vector3 direction = target->m_position - m_charInfo->m_position;
-    UnkRotation3 ownerRotation;
-    Matrix34 ownerMatrix;
-    Matrix34 matrix;
-    Matrix34 turn;
 
     direction.Normalize();
 
     /* The owner's rotation turns the up direction. */
-    ownerRotation.Set(0.0f, 0.0f, 0.0f);
+    UnkRotation3 ownerRotation(0.0f, 0.0f, 0.0f);
     fn_800C9ED4(m_owner, &ownerRotation);
-    ownerMatrix = lbl_805E0720;
+    Matrix34 ownerMatrix = lbl_805E0720;
     ownerMatrix.RotateY(ownerRotation.y);
     ownerMatrix.RotateX(ownerRotation.x);
     ownerMatrix.RotateZ(ownerRotation.z);
@@ -263,7 +259,7 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     up = ownerMatrix * up;
 
     /* The cannon's rotation turns the forward direction. */
-    matrix = lbl_805E0720;
+    Matrix34 matrix = lbl_805E0720;
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
@@ -290,7 +286,7 @@ bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
     Vector3 axis = Cross(forward, direction);
     axis.Normalize();
 
-    turn = fn_80049778(axis, angle);
+    Matrix34 turn = fn_80049778(axis, angle);
 
     matrix = turn * matrix;
     fn_800494F8(&m_charInfo->m_rotation, &matrix);
