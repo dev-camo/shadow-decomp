@@ -44,6 +44,12 @@ class UnkSound_801D9888 {
      * clamped to at least -127 and at most field_0x8 (field_0x8 plus 30 and at most 127 in sound
      * mode 2). */
     s8 fn_801D93FC();
+    /* Returns volume moved by the record's percentage of full volume (UnkSoundEntry_801D852C's
+     * field_0xA) and clamped to [-127, 127], or volume itself when that is 0 (name inferred). The
+     * North American Xbox release has this function at 0x25DCD0 and calls it twice in its version
+     * of fn_801D898C. This DOL has no copy left: fn_801D898C, the only caller, expands it. The
+     * slot must have a record. */
+    s8 AdjustVolume(s8 volume);
     /* Copies position when the slot has a position (flag 0x10) and position is not null. */
     void fn_801D956C(const Vector3 *position);
     /* Sets the countdowns to time (the record's field_0xD when time is 0): with bit 0x4 of flags,
