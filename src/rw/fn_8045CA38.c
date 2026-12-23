@@ -226,6 +226,33 @@ static inline Edge *TriStripAddEdge(RwFreeList *edgeFreeList, Edge **edgelist, R
     return newEdge;
 }
 
+/* Frees the bin entries of fn_8045CED8 and their edges; the result is always NULL. The compiler
+ * expanded this function in fn_8045D898. The North American Xbox release has it as a function of
+ * its own (0x002D4EF0). A debug build of another GameCube game with this version of the library has
+ * it as a function of its own, too, with this name and these parameters. */
+static inline TriBinEntry **TriStripBinEntryArrayDestroy(RwUInt32 numTris,
+                                                         MeshOpFreeLists *meshOpFreeLists,
+                                                         Edge *edge, TriBinEntry **binEntryArray) {
+    RwUInt32 i;
+
+    while (edge != NULL) {
+        Edge *next = edge->next;
+
+        RwFreeListFree(meshOpFreeLists->edgeFreeList, edge);
+        edge = next;
+    }
+    fn_8047FCDC(meshOpFreeLists->edgeFreeList);
+    meshOpFreeLists->edgeFreeList = NULL;
+    for (i = 0; i < numTris; i++) {
+        RwFreeListFree(meshOpFreeLists->binEntryFreeList, binEntryArray[i]);
+        binEntryArray[i] = NULL;
+    }
+    fn_8047FCDC(meshOpFreeLists->binEntryFreeList);
+    meshOpFreeLists->binEntryFreeList = NULL;
+    RwFree(binEntryArray);
+    return NULL;
+}
+
 /* Creates the bin entries of numTris triangles and the edges between them */
 TriBinEntry **fn_8045CED8(RwUInt32 numTris, MeshOpFreeLists *meshOpFreeLists, Edge **edgelist,
                           RpBuildMeshTriangle *triList) {
@@ -257,6 +284,26 @@ TriBinEntry **fn_8045CED8(RwUInt32 numTris, MeshOpFreeLists *meshOpFreeLists, Ed
                             triList[i].vertIndex[0], i, binEntryArray);
     }
     return binEntryArray;
+}
+
+/* Whether an edge joins two vertices, in either direction */
+#define TRISTRIPEDGEJOINS(edge, a, b)                                                              \
+    (((edge)->v1 == (a) && (edge)->v2 == (b)) || ((edge)->v1 == (b) && (edge)->v2 == (a)))
+
+/* The edge of a triangle that joins two vertices, or NULL. The compiler expanded this function in
+ * fn_8045D3A8. A debug build of another GameCube game with this version of the library has it as a
+ * function of its own, with this name and these parameters. */
+static inline Edge *TriStripGetTriEdge(TriBinEntry *binEntry, RxVertexIndex v1, RxVertexIndex v2) {
+    if (TRISTRIPEDGEJOINS(binEntry->edge[0], v1, v2)) {
+        return binEntry->edge[0];
+    }
+    if (TRISTRIPEDGEJOINS(binEntry->edge[1], v1, v2)) {
+        return binEntry->edge[1];
+    }
+    if (TRISTRIPEDGEJOINS(binEntry->edge[2], v1, v2)) {
+        return binEntry->edge[2];
+    }
+    return NULL;
 }
 
 /* Takes a triangle out of the list of triangles with as many neighbours */
@@ -316,92 +363,32 @@ void fn_8045D20C(TriBinEntry *tri, TriBinList *binListArray, RwInt32 currentAtte
     }
 }
 
-/* Whether a triangle is free for the strip: with tested, not tested in this attempt yet; otherwise
- * not in a strip yet */
-static inline RwBool TriStripPolygonFree(const TriBinEntry *binEntry, RwBool tested) {
-    RwBool isFree = FALSE;
+/* How many triangles at an edge are not in a strip yet */
+#define TRISTRIPNUMFREE(edge)                                                                      \
+    (((edge)->tri1 != NULL && !(edge)->tri1->used) + ((edge)->tri2 != NULL && !(edge)->tri2->used))
 
-    if (binEntry != NULL && !(tested ? binEntry->used2 : binEntry->used)) {
-        isFree = TRUE;
-    }
-    return isFree;
-}
-
-/* How many free triangles share an edge */
-static inline RwInt32 TriStripNumFree(const Edge *edge, RwBool tested) {
-    RwInt32 numFree1 = TriStripPolygonFree(edge->tri2, tested);
-    RwInt32 numFree0 = TriStripPolygonFree(edge->tri1, tested);
-
-    return numFree0 + numFree1;
-}
-
-/* Whether no free triangle shares an edge, or there is no edge */
-static inline RwBool TriStripEdgeClosed(const Edge *edge, RwBool tested) {
-    RwBool closed = TRUE;
-
-    if (edge != NULL && TriStripNumFree(edge, tested) != 0) {
-        closed = FALSE;
-    }
-    return closed;
-}
-
-/* Whether a free triangle shares an edge */
-static inline RwBool TriStripEdgeOpen(const Edge *edge, RwBool tested) {
-    RwBool open = FALSE;
-
-    if (edge != NULL && TriStripNumFree(edge, tested) != 0) {
-        open = TRUE;
-    }
-    return open;
-}
-
-/* Whether a strip ends at an edge.
- *
- * Matching workaround: TriStripEdgeEnds and TriStripEdgeLeadsOn return the value of
- * TriStripEdgeClosed and TriStripEdgeOpen through a flag local, adding one inline level.
- * Calling those two directly in fn_8045D3A8 changes the code: .text is 0x2820 bytes instead of
- * 0x2860 (the original is 0x2868). The unit stays NonMatching. Revisit when the original's helper
- * or macro structure for the edge tests is found. */
-static inline RwBool TriStripEdgeEnds(const Edge *edge, RwBool tested) {
-    RwBool ends = TRUE;
-
-    if (!TriStripEdgeClosed(edge, tested)) {
-        ends = FALSE;
-    }
-    return ends;
-}
-
-/* Whether a strip can go on across an edge */
-static inline RwBool TriStripEdgeLeadsOn(const Edge *edge, RwBool tested) {
-    RwBool leadsOn = FALSE;
-
-    if (TriStripEdgeOpen(edge, tested)) {
-        leadsOn = TRUE;
-    }
-    return leadsOn;
-}
-
-/* Whether an edge joins two vertices, in either direction */
-#define TRISTRIPEDGEJOINS(edge, a, b)                                                              \
-    (((edge)->v1 == (a) && (edge)->v2 == (b)) || ((edge)->v1 == (b) && (edge)->v2 == (a)))
+/* How many triangles at an edge the present attempt has not used yet */
+#define TRISTRIPNUMUNTESTED(edge)                                                                  \
+    (((edge)->tri1 != NULL && !(edge)->tri1->used2) +                                              \
+     ((edge)->tri2 != NULL && !(edge)->tri2->used2))
 
 /* Extends a strip across nextEdge: the number of triangles it adds */
-RwInt32 fn_8045D3A8(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binListArray,
-                    RpBuildMeshTriangle *triList, RwInt32 currentAttempt) {
-    TriBinEntry *bestTri;
-    RwInt32 nextEdgeIndex;
-    RwInt32 addedTris = 0;
+RwUInt32 fn_8045D3A8(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binListArray,
+                     RpBuildMeshTriangle *triList, RwInt32 currentAttempt) {
+    RwUInt32 addedTris = 0;
+    Edge *prevEdge;
     Edge *otherEdge = NULL;
+    /* No code sets these two flags, but the tests below have them as their third operands: the
+     * results pass through a second register (USA (GUPE8P): r12 to r11 at 0x8045D63C, r8 to r9 at
+     * 0x8045D774). The debug build named above has both variables. */
+    RwBool nextIsLast = FALSE;
+    RwBool otherIsLast = FALSE;
+    RwBool turnResult;
+    TriBinEntry *bestTri;
+    RxVertexIndex v3;
+    RwInt32 nextEdgeIndex;
 
     while (nextEdge != NULL) {
-        Edge *sideEdge;
-        Edge *prevEdge;
-        RxVertexIndex v3;
-        RxVertexIndex *end;
-        RxVertexIndex v2;
-        RwUInt32 numVertices;
-        RwBool turnResult;
-
         bestTri = NULL;
         nextEdgeIndex = -1;
         if (currentAttempt < rpTRISTRIPCOMMIT) {
@@ -431,63 +418,55 @@ RwInt32 fn_8045D3A8(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binLis
             nextEdgeIndex = 2;
         }
         /* the new vertex: the far end of the edge after the entry edge */
-        sideEdge = bestTri->edge[(nextEdgeIndex + 1) % 3];
-        if (sideEdge->tri1 == bestTri) {
-            v3 = sideEdge->v2;
+        if (bestTri->edge[(nextEdgeIndex + 1) % 3]->tri1 == bestTri) {
+            v3 = bestTri->edge[(nextEdgeIndex + 1) % 3]->v2;
         } else {
-            v3 = sideEdge->v1;
+            v3 = bestTri->edge[(nextEdgeIndex + 1) % 3]->v1;
         }
-        prevEdge = nextEdge;
 
         /* the edge across which the strip continues: from its last vertex to the new one */
-        numVertices = strip->stripLen;
-        end = &strip->strip[numVertices];
-        v2 = end[-1];
-        if (TRISTRIPEDGEJOINS(bestTri->edge[0], v2, v3)) {
-            sideEdge = bestTri->edge[0];
-        } else if (TRISTRIPEDGEJOINS(bestTri->edge[1], v2, v3)) {
-            sideEdge = bestTri->edge[1];
-        } else if (TRISTRIPEDGEJOINS(bestTri->edge[2], v2, v3)) {
-            sideEdge = bestTri->edge[2];
-        } else {
-            sideEdge = NULL;
-        }
-        nextEdge = sideEdge;
+        prevEdge = nextEdge;
+        nextEdge = TriStripGetTriEdge(bestTri, strip->strip[strip->stripLen - 1], v3);
         if (currentAttempt < rpTRISTRIPCOMMIT) {
-            turnResult = TriStripEdgeEnds(sideEdge, TRUE);
+            turnResult = nextEdge == NULL || TRISTRIPNUMUNTESTED(nextEdge) == 0 || nextIsLast;
         } else {
-            turnResult = TriStripEdgeEnds(sideEdge, FALSE);
+            turnResult = nextEdge == NULL || TRISTRIPNUMFREE(nextEdge) == 0 || nextIsLast;
         }
 
         if (turnResult) {
             /* turn across the triangle's third edge, which costs a repeated vertex */
-            if (bestTri->edge[0] != prevEdge && bestTri->edge[0] != sideEdge) {
+            if (bestTri->edge[0] != prevEdge && bestTri->edge[0] != nextEdge) {
                 otherEdge = bestTri->edge[0];
-            } else if (bestTri->edge[1] != prevEdge && bestTri->edge[1] != sideEdge) {
+            } else if (bestTri->edge[1] != prevEdge && bestTri->edge[1] != nextEdge) {
                 otherEdge = bestTri->edge[1];
-            } else if (bestTri->edge[2] != prevEdge && bestTri->edge[2] != sideEdge) {
+            } else if (bestTri->edge[2] != prevEdge && bestTri->edge[2] != nextEdge) {
                 otherEdge = bestTri->edge[2];
             }
-            if (currentAttempt < rpTRISTRIPCOMMIT ? TriStripEdgeLeadsOn(otherEdge, TRUE)
-                                                  : TriStripEdgeLeadsOn(otherEdge, FALSE)) {
-                if (numVertices & 1) {
-                    *end = v3;
-                    nextEdge = NULL;
+            if (currentAttempt < rpTRISTRIPCOMMIT) {
+                turnResult =
+                    otherEdge != NULL && TRISTRIPNUMUNTESTED(otherEdge) != 0 && !otherIsLast;
+            } else {
+                turnResult = otherEdge != NULL && TRISTRIPNUMFREE(otherEdge) != 0 && !otherIsLast;
+            }
+            if (turnResult) {
+                if (strip->stripLen % 2) {
+                    strip->strip[strip->stripLen] = v3;
                     strip->stripLen++;
+                    nextEdge = NULL;
                 } else {
-                    nextEdge = otherEdge;
-                    *end = end[-2];
+                    strip->strip[strip->stripLen] = strip->strip[strip->stripLen - 2];
                     strip->stripLen++;
                     strip->strip[strip->stripLen] = v3;
                     strip->stripLen++;
+                    nextEdge = otherEdge;
                 }
             } else {
-                *end = v3;
-                nextEdge = NULL;
+                strip->strip[strip->stripLen] = v3;
                 strip->stripLen++;
+                nextEdge = NULL;
             }
         } else {
-            *end = v3;
+            strip->strip[strip->stripLen] = v3;
             strip->stripLen++;
         }
     }
@@ -500,15 +479,26 @@ RwInt32 fn_8045D3A8(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binLis
 RwBool fn_8045D898(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
                    RwBool preprocess) {
     Edge *edgelist = NULL;
-    MeshOpFreeLists meshOpFreeLists;
-    TriBinList binListArray[4];
-    TriBinEntry **binEntryArray;
+    TriStripListEntry *newStrip;
     TriStripListEntry *buildStrip;
     TriStripListEntry *revBuildStrip;
+    RwUInt32 i;
+    RwUInt32 j;
+    RwUInt32 trisUsed = 0;
+    RwUInt32 trisUsedTemp;
+    TriBinList binListArray[4];
+    TriBinEntry **binEntryArray;
     Edge *nextEdge = NULL;
     Edge *firstEdge = NULL;
-    RwUInt32 trisUsed = 0;
-    RwUInt32 i;
+    RwUInt32 offset;
+    RwUInt32 cacheOffset;
+    MeshOpFreeLists meshOpFreeLists;
+    RwInt32 bestOffset;
+    RwInt32 currentAttempt;
+    RwUInt32 bestSize;
+    RwBool testResult;
+    RwUInt32 tri;
+    RpBuildMeshTriangle *source;
 
     binListArray[0].head = NULL;
     binListArray[1].head = NULL;
@@ -535,15 +525,14 @@ RwBool fn_8045D898(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList 
                                     rwMEMHINTDUR_FUNCTION | rwID_MESHMODULE);
 
     while (trisUsed < numTris) {
-        RwUInt32 bestSize = 0;
-        RwInt32 currentAttempt = preprocess ? 0 : 3;
+        bestSize = 0;
+        currentAttempt = preprocess ? 0 : 3;
 
         if (binListArray[0].head != NULL) {
             /* a triangle without neighbours is a strip of its own */
-            RwUInt32 tri = binListArray[0].head->tri;
-            TriStripListEntry *newStrip = RwFreeListAlloc(RPMESHGLOBAL(triStripListEntryFreeList),
-                                                          rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
-
+            tri = binListArray[0].head->tri;
+            newStrip = RwFreeListAlloc(RPMESHGLOBAL(triStripListEntryFreeList),
+                                       rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
             newStrip->next = stripList->head;
             stripList->head = newStrip;
             newStrip->stripSize = 3;
@@ -560,41 +549,33 @@ RwBool fn_8045D898(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList 
             }
             trisUsed++;
         } else {
-            TriBinList *bucket = &binListArray[1];
-            RwInt32 j = 1;
-            TriBinEntry *start;
-            Edge *edge0;
-            Edge *edge1;
-            Edge *edge2;
-            RwUInt32 offset;
-            RwUInt32 bestOffset;
-            RwUInt32 cacheOffset;
-            RwUInt32 trisUsedTemp;
-
-            while (bucket->head == NULL) {
-                bucket++;
+            /* start from a triangle with the fewest neighbours */
+            j = 1;
+            while (binListArray[j].head == NULL) {
                 j++;
             }
-            start = binListArray[j].head;
-            edge0 = start->edge[0];
-            edge1 = start->edge[1];
-            edge2 = start->edge[2];
 
             /* start along two edges that both lead on, or else the most promising one */
-            if (TriStripNumFree(edge2, FALSE) >= 2 && TriStripNumFree(edge1, FALSE) >= 2) {
+            if (TRISTRIPNUMFREE(binListArray[j].head->edge[2]) >= 2 &&
+                TRISTRIPNUMFREE(binListArray[j].head->edge[1]) >= 2) {
                 offset = 1;
-            } else if (TriStripNumFree(edge0, FALSE) >= 2 && TriStripNumFree(edge2, FALSE) >= 2) {
+            } else if (TRISTRIPNUMFREE(binListArray[j].head->edge[0]) >= 2 &&
+                       TRISTRIPNUMFREE(binListArray[j].head->edge[2]) >= 2) {
                 offset = 2;
-            } else if (TriStripNumFree(edge1, FALSE) >= 2 && TriStripNumFree(edge0, FALSE) >= 2) {
+            } else if (TRISTRIPNUMFREE(binListArray[j].head->edge[1]) >= 2 &&
+                       TRISTRIPNUMFREE(binListArray[j].head->edge[0]) >= 2) {
                 offset = 0;
-            } else if (TriStripNumFree(edge0, FALSE) > TriStripNumFree(edge1, FALSE)) {
-                if (TriStripNumFree(edge0, FALSE) > TriStripNumFree(edge2, FALSE)) {
+            } else if (TRISTRIPNUMFREE(binListArray[j].head->edge[0]) >
+                       TRISTRIPNUMFREE(binListArray[j].head->edge[1])) {
+                if (TRISTRIPNUMFREE(binListArray[j].head->edge[0]) >
+                    TRISTRIPNUMFREE(binListArray[j].head->edge[2])) {
                     offset = 2;
                 } else {
                     offset = 1;
                 }
             } else {
-                if (TriStripNumFree(edge1, FALSE) > TriStripNumFree(edge2, FALSE)) {
+                if (TRISTRIPNUMFREE(binListArray[j].head->edge[1]) >
+                    TRISTRIPNUMFREE(binListArray[j].head->edge[2])) {
                     offset = 0;
                 } else {
                     offset = 1;
@@ -602,31 +583,29 @@ RwBool fn_8045D898(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList 
             }
 
             trisUsedTemp = trisUsed;
+            cacheOffset = offset;
             bestOffset = offset;
-            cacheOffset = offset % 3;
             for (;;) {
-                RwUInt32 side;
-                RwBool testResult;
-                RpBuildMeshTriangle *source;
-
+                /* each attempt starts over from the triangles stripped so far */
+                trisUsed = trisUsedTemp;
                 for (i = 0; i < numTris; i++) {
                     binEntryArray[i]->used2 = binEntryArray[i]->used;
                 }
                 switch (currentAttempt++) {
                 case 0:
-                    side = cacheOffset;
+                    offset = cacheOffset % 3;
                     break;
                 case 1:
-                    side = (offset + 1) % 3;
+                    offset = (cacheOffset + 1) % 3;
                     break;
                 case 2:
-                    side = (offset + 2) % 3;
+                    offset = (cacheOffset + 2) % 3;
                     break;
                 default:
-                    side = bestOffset;
+                    offset = bestOffset;
                     break;
                 }
-                switch (side) {
+                switch (offset) {
                 case 0:
                     nextEdge = binListArray[j].head->edge[1];
                     firstEdge = binListArray[j].head->edge[0];
@@ -642,45 +621,42 @@ RwBool fn_8045D898(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList 
                 }
 
                 source = &triList[binListArray[j].head->tri];
-                buildStrip->strip[0] = source->vertIndex[side % 3];
-                buildStrip->strip[1] = source->vertIndex[(side + 1) % 3];
-                buildStrip->strip[2] = source->vertIndex[(side + 2) % 3];
+                buildStrip->strip[0] = source->vertIndex[offset % 3];
+                buildStrip->strip[1] = source->vertIndex[(offset + 1) % 3];
+                buildStrip->strip[2] = source->vertIndex[(offset + 2) % 3];
                 buildStrip->stripLen = 3;
                 fn_8045D20C(binListArray[j].head, binListArray, currentAttempt);
-                trisUsed = trisUsedTemp + 1 +
-                           fn_8045D3A8(buildStrip, nextEdge, binListArray, triList, currentAttempt);
+                trisUsed++;
+                trisUsed +=
+                    fn_8045D3A8(buildStrip, nextEdge, binListArray, triList, currentAttempt);
 
                 if (currentAttempt < rpTRISTRIPCOMMIT) {
-                    testResult = TriStripNumFree(firstEdge, TRUE) > 0;
+                    testResult = TRISTRIPNUMUNTESTED(firstEdge) > 0;
                 } else {
-                    testResult = TriStripNumFree(firstEdge, FALSE) > 0;
+                    testResult = TRISTRIPNUMFREE(firstEdge) > 0;
                 }
                 if (testResult) {
-                    RwUInt32 numBackward;
-
                     /* the strip also extends backwards from the starting triangle */
                     revBuildStrip->strip[0] = buildStrip->strip[1];
                     revBuildStrip->strip[1] = buildStrip->strip[0];
                     revBuildStrip->stripLen = 2;
                     trisUsed += fn_8045D3A8(revBuildStrip, firstEdge, binListArray, triList,
                                             currentAttempt);
-                    numBackward = revBuildStrip->stripLen;
-                    if (numBackward & 1) {
-                        revBuildStrip->strip[numBackward] = revBuildStrip->strip[numBackward - 2];
+                    if (revBuildStrip->stripLen % 2) {
+                        revBuildStrip->strip[revBuildStrip->stripLen] =
+                            revBuildStrip->strip[revBuildStrip->stripLen - 2];
                         revBuildStrip->stripLen++;
                     }
                     if (trisUsed > bestSize) {
                         bestSize = trisUsed;
-                        bestOffset = side;
+                        bestOffset = offset;
                     }
                     if (currentAttempt >= rpTRISTRIPCOMMIT) {
-                        TriStripListEntry *newStrip =
-                            RwFreeListAlloc(RPMESHGLOBAL(triStripListEntryFreeList),
-                                            rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
-
+                        newStrip = RwFreeListAlloc(RPMESHGLOBAL(triStripListEntryFreeList),
+                                                   rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
                         newStrip->next = stripList->head;
                         stripList->head = newStrip;
-                        newStrip->stripSize = buildStrip->stripLen + (revBuildStrip->stripLen - 2);
+                        newStrip->stripSize = buildStrip->stripLen + revBuildStrip->stripLen - 2;
                         newStrip->stripLen = 0;
                         newStrip->strip = RwMalloc(newStrip->stripSize * sizeof(RwUInt32),
                                                    rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
@@ -700,13 +676,11 @@ RwBool fn_8045D898(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList 
                 } else {
                     if (trisUsed > bestSize) {
                         bestSize = trisUsed;
-                        bestOffset = side;
+                        bestOffset = offset;
                     }
                     if (currentAttempt >= rpTRISTRIPCOMMIT) {
-                        TriStripListEntry *newStrip =
-                            RwFreeListAlloc(RPMESHGLOBAL(triStripListEntryFreeList),
-                                            rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
-
+                        newStrip = RwFreeListAlloc(RPMESHGLOBAL(triStripListEntryFreeList),
+                                                   rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
                         newStrip->next = stripList->head;
                         stripList->head = newStrip;
                         newStrip->stripSize = buildStrip->stripLen;
@@ -728,22 +702,7 @@ RwBool fn_8045D898(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList 
     RwFree(buildStrip->strip);
     buildStrip->strip = NULL;
     RwFreeListFree(RPMESHGLOBAL(triStripListEntryFreeList), buildStrip);
-
-    while (edgelist != NULL) {
-        Edge *next = edgelist->next;
-
-        RwFreeListFree(meshOpFreeLists.edgeFreeList, edgelist);
-        edgelist = next;
-    }
-    fn_8047FCDC(meshOpFreeLists.edgeFreeList);
-    meshOpFreeLists.edgeFreeList = NULL;
-    for (i = 0; i < numTris; i++) {
-        RwFreeListFree(meshOpFreeLists.binEntryFreeList, binEntryArray[i]);
-        binEntryArray[i] = NULL;
-    }
-    fn_8047FCDC(meshOpFreeLists.binEntryFreeList);
-    meshOpFreeLists.binEntryFreeList = NULL;
-    RwFree(binEntryArray);
+    TriStripBinEntryArrayDestroy(numTris, &meshOpFreeLists, edgelist, binEntryArray);
     return TRUE;
 }
 

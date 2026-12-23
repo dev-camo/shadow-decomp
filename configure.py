@@ -567,7 +567,7 @@ config.libs = [
         "objects": [
             Object(Matching, "rw/fn_8044CDC4.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8044E6BC.c", cflags=cflags_game),
-            Object(NonMatching, "rw/fn_8045CA38.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_8045CA38.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80465CDC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8046B110.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8046C4D0.c", cflags=cflags_game),
