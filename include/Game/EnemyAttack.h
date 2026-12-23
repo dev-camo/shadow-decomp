@@ -4,12 +4,27 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
-#include "Game/UnkRangeDesc_80037668.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
+
+/* The range of a requested attack (name inferred): the range kind and the shape data of that kind,
+ * the two values that start a UnkRangeDesc_80037668.
+ * Matching workaround: the constructor is an inferred inline member, of which no copy is known. The
+ * range lists, which are copied from static templates, have none. BkChaos::fn_8019B408 builds a
+ * range inside each request, after the owner's pointer (USA (GUPE8P) 0x802B0060 to 0x802B0078), and
+ * passes it by value. The plain form, a local variable whose two members are set before the
+ * request, stores them before the owner's pointer is made. Revisit when a release with a
+ * copy turns up. */
+struct EnemyAttackShape {
+    EnemyAttackShape(s32 kind, const void *data) : kind(kind), data(data) {}
+
+    /* 0x0 */ s32 kind;
+    /* 0x4 */ const void *data;
+};
+CHECK_SIZEOF(EnemyAttackShape, 0x8);
 
 /* What an EnemyAttack's owner requests each frame (name inferred): an id that tells the requests
  * apart, an argument for the attack object, the range of the probe and the character info that
@@ -18,14 +33,14 @@ struct EnemyAttackParams {
     /* Defined in the struct: BkChaos's file keeps a copy of this constructor (USA (GUPE8P)
      * 0x802B0200) after its first caller there. The shape is taken by value: the caller builds
      * it and passes a copy. */
-    EnemyAttackParams(s32 id, int arg, UnkRangeShape_80037668 shape,
+    EnemyAttackParams(s32 id, int arg, EnemyAttackShape shape,
                       const boost::weak_ptr<CharInfo> &owner)
         : id(id), field_0x4(arg), shape(shape), owner(owner) {}
 
     /* Compared with EnemyAttack::m_id: a new id makes EnemyAttack create a new probe. */
     /* 0x00 */ s32 id;
     /* 0x04 */ int field_0x4; /* arg2 of the attack object's fn_80054DD0 */
-    /* 0x08 */ UnkRangeShape_80037668 shape;
+    /* 0x08 */ EnemyAttackShape shape;
     /* 0x10 */ boost::weak_ptr<CharInfo> owner;
 };
 CHECK_SIZEOF(EnemyAttackParams, 0x18);
