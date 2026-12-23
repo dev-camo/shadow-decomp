@@ -1161,11 +1161,7 @@ config.libs = [
             Object(Matching, "rw/fn_8049F8AC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8049FAFC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804A076C.c", cflags=cflags_game),
-            # Matching workaround: the original calls fn_804A2F24 from fn_804A457C; the default
-            # limit inlines it, an inline_max_size of 350 to 480 keeps the call. Revisit when the
-            # unit's real inline settings, or a source shape that keeps the call at the default
-            # limit, are found.
-            Object(Matching, "rw/fn_804A2C90.c", cflags=[*cflags_game_guarded, "-pragma \"inline_max_size(400)\""]),
+            Object(Matching, "rw/fn_804A2C90.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_804A55CC.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804A6128.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804A6C74.c", cflags=cflags_game),
