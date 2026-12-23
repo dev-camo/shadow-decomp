@@ -12,9 +12,25 @@ struct less {
 
 }  // namespace detail
 
+/* Matching workaround: the game and the Chao::CSD library need different forms of less. The three
+ * out-of-line copies in the game (USA (GUPE8P) 0x8001BACC, 0x801AC308 and 0x801F02FC) normalise the
+ * bool that operator< returns once more, as equal_to does below, so the result is converted
+ * explicitly. The library's two copies (0x80367BFC and 0x8036E698) return the comparison as it is;
+ * configure.py defines MSL_LESS_WITHOUT_CAST for its files. With the conversion they are four and
+ * three instructions too long. For SceneName that stays so when its operator< returns an int, has a
+ * conditional expression, two returns or a local bool, or is a friend function, and with versions
+ * 2.0, 2.5 and 2.6 of the compiler. The library has no less of its own: in the North American Xbox
+ * release both copies (0x2BCB00, 0x2B74F0) call the key's operator<. Revisit if one form gives all
+ * five. */
 template <class T>
 struct less : public std::detail::less<T, T> {
-    bool operator()(const T& lhs, const T& rhs) const { return lhs < rhs; }
+    bool operator()(const T& lhs, const T& rhs) const {
+#ifdef MSL_LESS_WITHOUT_CAST
+        return lhs < rhs;
+#else
+        return static_cast<bool>(lhs < rhs);
+#endif
+    }
 };
 
 template <class Arg, class Result>
@@ -30,11 +46,13 @@ struct binary_function {
     typedef Result result_type;
 };
 
-/* Matching workaround: the result of x == y is converted to bool explicitly. The out-of-line
- * call operator for boost::shared_ptr<PJSCamera::ExternalCameraRequest> in
- * Game/StageCameraManager.cpp (USA (GUPE8P) 0x801CBDA0) normalises the bool that operator==
- * returns once more (clrlwi, addic, subfe, clrlwi after the call); `return x == y;` returns it
- * unchanged (10 instructions against 14). Revisit with another instance of equal_to. */
+/* Matching workaround: the result of x == y is converted to bool explicitly. The two out-of-line
+ * call operators, for boost::shared_ptr<PJSCamera::ExternalCameraRequest> in
+ * Game/StageCameraManager.cpp (USA (GUPE8P) 0x801CBDA0) and for
+ * boost::shared_ptr<Vibration::Request> in Game/VibrationManagerUnit.cpp (0x8034D478), normalise
+ * the bool that operator== returns once more (clrlwi, addic, subfe, clrlwi after the call);
+ * `return x == y;` returns it unchanged (10 instructions against 14). Revisit if a form without
+ * the conversion gives both. */
 template <class T>
 struct equal_to : public binary_function<T, T, bool> {
     bool operator()(const T& x, const T& y) const { return static_cast<bool>(x == y); }
