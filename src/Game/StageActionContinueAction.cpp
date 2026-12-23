@@ -18,7 +18,7 @@
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
 #include "Game/UnkRenderManager_800289B0.h"
-#include "Game/UnkSwitchCounter_801660A0.h"
+#include "Game/GadgetMultiTrigerManager.h"
 #include "Game/fn_801A1FA0.h"
 #include "Game/NpcManage.h"
 #include "Game/UnkManager_80074194.h"
@@ -64,7 +64,7 @@ void ContinueAction::fn_8017458C() {
                 ->fn_8042E098(param);
             fn_800CB758(UnkOwnerManager_800C9B84::Instance());
             fn_80074C10(UnkManager_8006F754::Instance());
-            SwitchCounterSingleton::Instance()->fn_80165D4C();
+            GadgetMultiTrigerManagerSingleton::Instance()->fn_80165D4C();
             m_timer = 2;
             m_state = 1;
         }

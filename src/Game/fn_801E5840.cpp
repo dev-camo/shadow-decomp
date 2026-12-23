@@ -96,7 +96,7 @@
 #include "Game/UnkSoundList_801D3CC8.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkString_8004F888.h"
-#include "Game/UnkSwitchCounter_801660A0.h"
+#include "Game/GadgetMultiTrigerManager.h"
 #include "Game/UnkVertexFormats_800144C8.h"
 #include "Game/CollisionResultPool.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -178,7 +178,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance();
     Singleton<UnkObject_8025BEEC, CreateStatic<UnkObject_8025BEEC> >::Instance();
     Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance();
-    SwitchCounterSingleton::Instance();
+    GadgetMultiTrigerManagerSingleton::Instance();
     Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance();
     CharInfoTableSingleton::Instance();
     UnkObject_801E68A4::Instance();
@@ -228,7 +228,7 @@ extern "C" void fn_801E59C4(void) {
     UnkManagerSingleton_80170D8C::Instance();
     UnkItemDisplaySingleton_8009B6A0::Instance();
     UnkFogData_8016A4C8::Instance();
-    SwitchCounterSingleton::Instance();
+    GadgetMultiTrigerManagerSingleton::Instance();
     UnkLightColliManager_801EEA70::Instance();
     Singleton<UnkObject_8025BEEC, CreateStatic<UnkObject_8025BEEC> >::Instance();
     MissionManager::Instance();

@@ -21,7 +21,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkSwitchCounter_801660A0.h"
+#include "Game/GadgetMultiTrigerManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
@@ -150,11 +150,11 @@ CandleStick::~CandleStick() {
 
 extern "C" void fn_8012D678(void) {
     fn_8006B474("CANDLESTICK.BIN", 1);
-    SwitchCounterSingleton::Instance()->fn_80165F3C();
+    GadgetMultiTrigerManagerSingleton::Instance()->fn_80165F3C();
 }
 
 extern "C" void fn_8012D654(void) {
-    SwitchCounterSingleton::Instance()->fn_80165EFC();
+    GadgetMultiTrigerManagerSingleton::Instance()->fn_80165EFC();
 }
 
 void CandleStick::Create(UnkGadgetOwner_800C9CD0 *owner) {
@@ -192,7 +192,7 @@ void CandleStick::UpdateBody(float dt) {
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7431, &m_charInfo->m_position,
                     0, 1);
         m_sound = fn_801D3E58(0x7430, &m_charInfo->m_position, this);
-        SwitchCounterSingleton::Instance()->fn_801658AC(m_comId, 1);
+        GadgetMultiTrigerManagerSingleton::Instance()->fn_801658AC(m_comId, 1);
         m_data->m_flags.Set(1);
         m_flags.Reset(1);
     }
@@ -262,8 +262,8 @@ void CandleStick::ApplyState() {
         }
     }
 
-    if (!SwitchCounterSingleton::Instance()->fn_80165944(m_comId)) {
-        SwitchCounterSingleton::Instance()->fn_80165A08(m_comId, m_params.switchNum, 0);
+    if (!GadgetMultiTrigerManagerSingleton::Instance()->fn_80165944(m_comId)) {
+        GadgetMultiTrigerManagerSingleton::Instance()->fn_80165A08(m_comId, m_params.switchNum, 0);
     }
 }
 
