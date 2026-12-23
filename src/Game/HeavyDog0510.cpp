@@ -2,9 +2,9 @@
  * of a Heavy Dog battle. Its Init sets up the variables and hands twenty-five control units to
  * them. The descriptor's first hook registers the boss resource file
  * "enemy/boss/HeavyDog0510One.one" under key 0x16 and fetches the launcher, the second releases
- * both (behaviour inferred). The linker keeps this file's copies of the inline constructor and
- * destructor of the variables and of the inline HeavyDog0510ModeCtrlUnit constructor. File name
- * inferred from the class. Method names marked "(name inferred)" are not original. Definitions
+ * both (behaviour inferred). The linker keeps this file's copies of the inline constructors of the
+ * task, the variables and HeavyDog0510ModeCtrlUnit and of the variables' inline destructor. File
+ * name inferred from the class. Method names marked "(name inferred)" are not original. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/BossCtrl.h"
 #include "Game/BossCtrlUnit.h"
@@ -35,9 +35,6 @@ extern "C" void fn_80254218(void) {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BOSS);
     lbl_805F0240.reset();
 }
-
-HeavyDog0510::HeavyDog0510(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag)
-    : BossRootTask(parent, owner, flag, &m_varParam) {}
 
 void HeavyDog0510::Create(UnkGadgetOwner_800C9CD0 *owner) {
     new HeavyDog0510(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner, false);

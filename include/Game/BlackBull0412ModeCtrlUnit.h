@@ -42,7 +42,7 @@ class BlackBull0412ModeCtrlUnit_WAIT : public BlackBull0412CtrlUnit {
         m_blackBull0412Param->field_0x18 = 0;
         m_blackBull0412Param->field_0x17C = 0;
         if (!m_blackBull0412Param->field_0x172) {
-            field_0x10 = m_blackBull0412Param->field_0x8C;
+            field_0x10 = m_blackBull0412Param->m_params.field_0x18;
         }
         m_blackBull0412Param->field_0x172 = 0;
         m_blackBull0412Param->field_0xFC = m_blackBull0412Param->field_0x108;
@@ -50,8 +50,8 @@ class BlackBull0412ModeCtrlUnit_WAIT : public BlackBull0412CtrlUnit {
     virtual ~BlackBull0412ModeCtrlUnit_WAIT();
     virtual bool Update(float arg);
 
-    /* The time left before the next attack: the variables' field_0x8C unless the previous unit
-     * set field_0x172, 0 then. */
+    /* The time left before the next attack: the variables' m_params.field_0x18 unless the previous
+     * unit set field_0x172, 0 then. */
     /* 0x10 */ float field_0x10;
 };
 CHECK_SIZEOF(BlackBull0412ModeCtrlUnit_WAIT, 0x24);
@@ -227,7 +227,7 @@ class BlackBull0412ModeCtrlUnit_ATK_WAVERING : public BlackBull0412CtrlUnit {
     virtual bool Update(float arg);
 
     /* The fire rings sent so far; Update restarts the motion until it reaches the variables'
-     * field_0xC4. */
+     * m_params.field_0x50. */
     /* 0x10 */ s32 field_0x10;
     /* The vertical speed that Update applies to the boss (name inferred from its use). */
     /* 0x14 */ float m_speed;

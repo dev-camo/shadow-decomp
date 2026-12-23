@@ -1,8 +1,7 @@
 /* BlackBull0210 (class name from RTTI; the gadget's descriptor is "BLACK_BULL_0210"): the boss
  * task of a Black Bull battle. The descriptor's first hook registers the boss resource file
  * "enemy/boss/BlackBull0210One.one" under key 0x16 and fetches the launcher, the second releases
- * both (behaviour inferred). The file also defines the constructor of the variables that both
- * Black Bull bosses share (BlackBullVarParam). File name inferred from the class.
+ * both (behaviour inferred). File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/BlackBull0210.h"
@@ -30,68 +29,6 @@ extern "C" void fn_802333AC(void) {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BOSS);
     lbl_805F0240.reset();
 }
-
-BlackBullVarParam::BlackBullVarParam() {
-    field_0x74 = 0.55f;
-    field_0x78 = 1.2f;
-    field_0x7C = 20.0f;
-    field_0x80 = 1.5f;
-    field_0x84 = 1.5f;
-    field_0x88 = 10.0f;
-    field_0x8C = 5.0f;
-    field_0x90 = 0.5f;
-    field_0x94 = 500;
-    field_0x98 = 3;
-    field_0x9C = 3.0f;
-    field_0xA0 = 2.0f;
-    field_0xA4 = 200.0f;
-    field_0xA8 = 10.0f;
-    field_0xAC = 0.0f;
-    field_0xB0 = 80.0f;
-    field_0xB4 = 300.0f;
-    field_0xB8 = 200.0f;
-    field_0xBC = 15.0f;
-    field_0xC0 = 40.0f;
-    field_0xC4 = 3;
-    field_0xC8 = 80.0f;
-    field_0xCC = 20.0f;
-    field_0xD0 = 180.0f;
-    field_0xD4 = 700.0f;
-    field_0xD8 = 50.0f;
-    field_0xDC = 280.0f;
-    field_0xE0 = 30.0f;
-    field_0xE4 = 40.0f;
-    field_0xE8 = 10.0f;
-    field_0xEC = 5.0f;
-    field_0xF0 = 30.0f;
-    field_0xF4 = 100.0f;
-    field_0xF8 = 500.0f;
-    m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(0xA8));
-    field_0x16C = -31.0f;
-    field_0x170 = 1;
-    field_0x171 = 1;
-    field_0x168 = 0;
-    field_0x169 = 0;
-    field_0x120 = 0;
-    field_0x121 = 0;
-    field_0x122 = 0;
-    field_0x123 = 1;
-    field_0x172 = 0;
-    field_0x125 = 0;
-    field_0x124 = 0;
-    field_0x17C = 0;
-    field_0x174 = 0.0f;
-    field_0x178 = 0.0f;
-    field_0x180 = -1;
-    field_0x184 = 0;
-}
-
-BlackBull0210VarParam::BlackBull0210VarParam() {
-    field_0x18C = -1;
-}
-
-BlackBull0210::BlackBull0210(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag)
-    : BossRootTask(parent, owner, flag, &m_varParam) {}
 
 void BlackBull0210::Create(UnkGadgetOwner_800C9CD0 *owner) {
     new BlackBull0210(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner, false);
@@ -158,8 +95,8 @@ void BlackBull0210::Init() {
     if (lbl_8057D6A0.field_0x38.rom == ROM_TGS) {
         m_varParam.field_0x8 = 40.0f;
     }
-    m_varParam.field_0xD8 = m_varParam.field_0xCC;
-    m_varParam.field_0xAC = 45.0f;
+    m_varParam.m_params.field_0x64 = m_varParam.m_params.field_0x58;
+    m_varParam.m_params.field_0x38 = 45.0f;
     m_varParam.field_0x24 = m_varParam.field_0x8;
     m_varParam.field_0x6C = lbl_805F0240;
     m_varParam.field_0xFC = m_varParam.field_0x108 = m_varParam.m_charInfo->m_position;
@@ -179,7 +116,7 @@ void BlackBull0210::Init() {
     m_varParam.AddCtrlUnit(new BlackBullCtrlUnit_CheckMotionAttribute(&m_varParam));
     m_varParam.AddCtrlUnit(new BossCtrlUnit_DispGauge(&m_varParam));
     m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckEvent(&m_varParam));
-    m_varParam.AddCtrlUnit(new BossCtrlUnit_Shadow(&m_varParam, m_varParam.field_0xE4));
+    m_varParam.AddCtrlUnit(new BossCtrlUnit_Shadow(&m_varParam, m_varParam.m_params.field_0x70));
 
     if (field_0x31) {
         m_varParam.field_0x14 = 2;

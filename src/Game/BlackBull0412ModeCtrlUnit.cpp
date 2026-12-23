@@ -165,8 +165,8 @@ BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE::~BlackBull0412ModeCtrlUnit_ATK_CLOSERA
 }
 
 /* When the variables' field_0x184 is set, fires a fireball (kind 0) straight down from the
- * translation of model frame 5030 at the speed in field_0xD0. Requests WAIT when the motion
- * ends. */
+ * translation of model frame 5030 at the speed in m_params.field_0x5C. Requests WAIT when the
+ * motion ends. */
 bool BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE::Update(float arg) {
     if (m_blackBull0412Param->field_0x184) {
         Vector3 translation;
@@ -174,7 +174,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE::Update(float arg) {
         Vector3 position;
         fn_80016350(&position, &translation);
         Vector3 velocity(0.0f, -1.0f, 0.0f);
-        velocity *= m_blackBull0412Param->field_0xD0;
+        velocity *= m_blackBull0412Param->m_params.field_0x5C;
         m_blackBull0412Param->AddCtrlUnit(
             new BlackBullCtrlUnit_FireBall(m_blackBull0412Param, &position, &velocity, 0));
         m_blackBull0412Param->field_0x184 = 0;
@@ -192,9 +192,9 @@ BlackBull0412ModeCtrlUnit_ATK_WAVERING::~BlackBull0412ModeCtrlUnit_ATK_WAVERING(
 
 /* Moves the boss vertically at m_speed. When the variables' field_0x184 is set, sends a ring of
  * fire (BlackBullCtrlUnit_WaveRingFire) out from the translation of model frame 5030, sets the
- * speed that brings the boss down by field_0x188.field_0x0 over the restart blend (field_0xC8
- * frames at 60 per second), and restarts the motion until field_0xC4 rings are out. Requests WAIT
- * when the motion ends. */
+ * speed that brings the boss down by field_0x188.field_0x0 over the restart blend
+ * (m_params.field_0x54 frames at 60 per second), and restarts the motion until m_params.field_0x50
+ * rings are out. Requests WAIT when the motion ends. */
 bool BlackBull0412ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
     m_blackBull0412Param->m_charInfo->m_position.y += m_speed * arg;
     if (m_blackBull0412Param->field_0x184) {
@@ -207,17 +207,18 @@ bool BlackBull0412ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
         field_0x10++;
         m_blackBull0412Param->field_0x184 = 0;
         m_speed = -m_blackBull0412Param->field_0x188.field_0x0 /
-                  (m_blackBull0412Param->field_0xC8 / 60.0f);
-        if (field_0x10 < m_blackBull0412Param->field_0xC4) {
+                  (m_blackBull0412Param->m_params.field_0x54 / 60.0f);
+        if (field_0x10 < m_blackBull0412Param->m_params.field_0x50) {
             MotionRange range;
             fn_80415D40(m_blackBull0412Param->field_0x3C, 0, &range);
             stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, MOTION_BLEND_TIMED, -1,
                                         -1);
             stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0,
-                                   m_blackBull0412Param->field_0xC8);
+                                   m_blackBull0412Param->m_params.field_0x54);
             fn_80417568(m_blackBull0412Param->field_0x3C, m_blackBull0412Param->field_0x44 + 4);
             stMtnRequestCurrentFrame(m_blackBull0412Param->field_0x3C, 0,
-                                     range.currentFrame - m_blackBull0412Param->field_0xC8);
+                                     range.currentFrame -
+                                         m_blackBull0412Param->m_params.field_0x54);
             return false;
         }
     }
@@ -234,7 +235,7 @@ BlackBull0412ModeCtrlUnit_ATK_BREATH::~BlackBull0412ModeCtrlUnit_ATK_BREATH() {
 
 /* When the variables' field_0x184 is set, fires a fireball (kind 0) from the translation of model
  * frame 5030 along its z axis (the negated third column of its matrix), at the speed in
- * field_0xD0. Requests WAIT when the motion ends. */
+ * m_params.field_0x5C. Requests WAIT when the motion ends. */
 bool BlackBull0412ModeCtrlUnit_ATK_BREATH::Update(float arg) {
     if (m_blackBull0412Param->field_0x184) {
         MotionTransform *transform = fn_80415E70(m_blackBull0412Param->field_0x3C, 5030);
@@ -246,7 +247,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_BREATH::Update(float arg) {
                          transform->matrix.values[2][2]);
         velocity = -velocity;
         velocity.Normalize();
-        velocity *= m_blackBull0412Param->field_0xD0;
+        velocity *= m_blackBull0412Param->m_params.field_0x5C;
         m_blackBull0412Param->AddCtrlUnit(
             new BlackBullCtrlUnit_FireBall(m_blackBull0412Param, &position, &velocity, 0));
         m_blackBull0412Param->field_0x184 = 0;
@@ -324,11 +325,11 @@ bool BlackBull0412ModeCtrlUnit_BELOW_HALF::Update(float arg) {
 }
 
 /* Clears the variables' field_0x18 and plays voice 181 (at or below half health) or 180 when the
- * hit count reached the limit in field_0x98 and no dizzy unit runs. */
+ * hit count reached the limit in m_params.field_0x24 and no dizzy unit runs. */
 BlackBull0412ModeCtrlUnit_GET_ATK::~BlackBull0412ModeCtrlUnit_GET_ATK() {
     m_blackBull0412Param->field_0x18 = 0;
     if (!m_blackBull0412Param->field_0x124 &&
-        m_blackBull0412Param->field_0x17C >= m_blackBull0412Param->field_0x98) {
+        m_blackBull0412Param->field_0x17C >= m_blackBull0412Param->m_params.field_0x24) {
         if (m_blackBull0412Param->field_0x24 / m_blackBull0412Param->field_0x8 <= 0.5f) {
             fn_801FAF00(UnkManager_80109D64::Instance(), 181, 2, 0, 0);
         } else {
@@ -337,17 +338,18 @@ BlackBull0412ModeCtrlUnit_GET_ATK::~BlackBull0412ModeCtrlUnit_GET_ATK() {
     }
 }
 
-/* While the variables' field_0x18 is set, counts the time and, once it passes field_0x90 with the
- * hit count below field_0x98, clears field_0x18 (the voice condition of the destructor cannot
- * hold then). When the motion ends, requests GET_COMBO; near its end it slows the motion down. */
+/* While the variables' field_0x18 is set, counts the time and, once it passes m_params.field_0x1C
+ * with the hit count below m_params.field_0x24, clears field_0x18 (the voice condition of the
+ * destructor cannot hold then). When the motion ends, requests GET_COMBO; near its end it slows the
+ * motion down. */
 bool BlackBull0412ModeCtrlUnit_GET_ATK::Update(float arg) {
     if (m_blackBull0412Param->field_0x18) {
         m_time += lbl_8057D6A0.field_0xC.field_0x1C;
-        if (m_time > m_blackBull0412Param->field_0x90 &&
-            m_blackBull0412Param->field_0x17C < m_blackBull0412Param->field_0x98) {
+        if (m_time > m_blackBull0412Param->m_params.field_0x1C &&
+            m_blackBull0412Param->field_0x17C < m_blackBull0412Param->m_params.field_0x24) {
             m_blackBull0412Param->field_0x18 = 0;
             if (!m_blackBull0412Param->field_0x124 &&
-                m_blackBull0412Param->field_0x17C >= m_blackBull0412Param->field_0x98) {
+                m_blackBull0412Param->field_0x17C >= m_blackBull0412Param->m_params.field_0x24) {
                 if (m_blackBull0412Param->field_0x24 / m_blackBull0412Param->field_0x8 <= 0.5f) {
                     fn_801FAF00(UnkManager_80109D64::Instance(), 181, 2, 0, 0);
                 } else {
@@ -372,10 +374,10 @@ bool BlackBull0412ModeCtrlUnit_GET_ATK::Update(float arg) {
 
 BlackBull0412ModeCtrlUnit_GET_COMBO::~BlackBull0412ModeCtrlUnit_GET_COMBO() {}
 
-/* Requests ESCAPE (clearing the hit count) once the hit count reaches field_0x98, and WAIT
+/* Requests ESCAPE (clearing the hit count) once the hit count reaches m_params.field_0x24, and WAIT
  * (clearing it too) when field_0x169 or field_0x168 is set. */
 bool BlackBull0412ModeCtrlUnit_GET_COMBO::Update(float arg) {
-    if (m_blackBull0412Param->field_0x17C >= m_blackBull0412Param->field_0x98) {
+    if (m_blackBull0412Param->field_0x17C >= m_blackBull0412Param->m_params.field_0x24) {
         m_blackBull0412Param->field_0x17C = 0;
         m_blackBull0412Param->field_0x14 = 4; /* mode 4: ESCAPE */
         return false;
@@ -394,7 +396,7 @@ BlackBull0412ModeCtrlUnit_ESCAPE::~BlackBull0412ModeCtrlUnit_ESCAPE() {
 /* While the variables' field_0x120 is set, accelerates the boss upwards by field_0x190; once its
  * height reaches field_0x194, clears field_0x120, keeps the speed in field_0x12C and sends the
  * boss home (field_0x108). After that, requests WAIT (with field_0x172 set) once the distance to
- * the point (field_0x114) is below field_0x7C. */
+ * the point (field_0x114) is below m_params.field_0x8. */
 bool BlackBull0412ModeCtrlUnit_ESCAPE::Update(float arg) {
     if (m_blackBull0412Param->field_0x120) {
         m_speed += m_blackBull0412Param->field_0x188.field_0x8 * arg;
@@ -405,7 +407,7 @@ bool BlackBull0412ModeCtrlUnit_ESCAPE::Update(float arg) {
             m_blackBull0412Param->field_0x128.y = m_speed;
             m_blackBull0412Param->field_0xFC = m_blackBull0412Param->field_0x108;
         }
-    } else if (m_blackBull0412Param->field_0x114 < m_blackBull0412Param->field_0x7C) {
+    } else if (m_blackBull0412Param->field_0x114 < m_blackBull0412Param->m_params.field_0x8) {
         m_blackBull0412Param->field_0x14 = 2; /* mode 2: WAIT */
         m_blackBull0412Param->field_0x172 = 1;
     }
@@ -422,7 +424,7 @@ BlackBull0412ModeCtrlUnit_WAIT::~BlackBull0412ModeCtrlUnit_WAIT() {}
 
 /* Counts field_0x10 down to 0, then chooses the next attack: once field_0x168 is set, ATK_CHARGE
  * at or below half health and ATK_WAVERING otherwise; else, once field_0x169 is set,
- * ATK_CLOSERANGE when field_0x15C is below field_0xB0 and ATK_BREATH otherwise. */
+ * ATK_CLOSERANGE when field_0x15C is below m_params.field_0x3C and ATK_BREATH otherwise. */
 bool BlackBull0412ModeCtrlUnit_WAIT::Update(float arg) {
     field_0x10 -= arg;
     if (field_0x10 < 0.0f) {
@@ -438,7 +440,7 @@ bool BlackBull0412ModeCtrlUnit_WAIT::Update(float arg) {
             m_blackBull0412Param->field_0x14 = 11; /* mode 11: ATK_WAVERING */
         }
     } else if (m_blackBull0412Param->field_0x169) {
-        if (m_blackBull0412Param->field_0x15C < m_blackBull0412Param->field_0xB0) {
+        if (m_blackBull0412Param->field_0x15C < m_blackBull0412Param->m_params.field_0x3C) {
             m_blackBull0412Param->field_0x14 = 13; /* mode 13: ATK_CLOSERANGE */
         } else {
             m_blackBull0412Param->field_0x14 = 10; /* mode 10: ATK_BREATH */

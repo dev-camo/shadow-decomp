@@ -11,7 +11,8 @@ class UnkGadgetOwner_800C9CD0;
  * type "BLACK_BULL_0412". It owns its variables, a BlackBull0412VarParam. */
 class BlackBull0412 : public BossRootTask {
   public:
-    BlackBull0412(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag);
+    BlackBull0412(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag)
+        : BossRootTask(parent, owner, flag, &m_varParam) {}
     virtual ~BlackBull0412();
     virtual void Init();
 

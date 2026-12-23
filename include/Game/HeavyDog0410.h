@@ -11,7 +11,8 @@ class UnkGadgetOwner_800C9CD0;
  * type "HEAVY_DOG_0410". It owns its variables, a HeavyDog0410VarParam. */
 class HeavyDog0410 : public BossRootTask {
   public:
-    HeavyDog0410(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag);
+    HeavyDog0410(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag)
+        : BossRootTask(parent, owner, flag, &m_varParam) {}
     virtual ~HeavyDog0410();
     virtual void Init();
 

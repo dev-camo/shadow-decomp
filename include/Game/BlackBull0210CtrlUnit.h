@@ -10,7 +10,9 @@
  * at 0x38). */
 class BlackBull0210VarParam : public BlackBullVarParam {
   public:
-    BlackBull0210VarParam();
+    BlackBull0210VarParam() {
+        field_0x18C = -1;
+    }
     virtual ~BlackBull0210VarParam() {}
 
     /* 0x188 */ u8 field_0x188[0x18C - 0x188]; // not accessed by the decompiled code
@@ -32,8 +34,8 @@ class BlackBull0210CtrlUnit : public BlackBullCtrlUnit {
 CHECK_SIZEOF(BlackBull0210CtrlUnit, 0x20);
 
 /* Selects and blends movement motions from field_0x44 offsets based on field_0x118 (radians,
- * compared against field_0x88 and field_0xE0 in degrees) and motion flags, after clearing
- * UnkManager_8006F754::Instance()->field_0xC. Update requires non-null
+ * compared against m_params.field_0x14 and m_params.field_0x6C in degrees) and motion flags, after
+ * clearing UnkManager_8006F754::Instance()->field_0xC. Update requires non-null
  * UnkManager_8006F754::Instance(), m_blackBull0210Param, and m_blackBull0210Param->field_0x3C. */
 class BlackBull0210CtrlUnit_MoveMotion : public BlackBull0210CtrlUnit {
   public:
@@ -44,9 +46,9 @@ class BlackBull0210CtrlUnit_MoveMotion : public BlackBull0210CtrlUnit {
 CHECK_SIZEOF(BlackBull0210CtrlUnit_MoveMotion, 0x20);
 
 /* Configures BossCtrlUnit_FixLookCharCamera defaults in its constructor and checks field_0x15C
- * against field_0xF4 / field_0xF8 and field_0x154 against m_charInfo->m_position.y in
- * fn_80291514. fn_80291514 requires non-null m_blackBull0210Param (and non-null m_charInfo when
- * field_0x15C < field_0xF4). */
+ * against m_params.field_0x80 / m_params.field_0x84 and field_0x154 against
+ * m_charInfo->m_position.y in fn_80291514. fn_80291514 requires non-null m_blackBull0210Param (and
+ * non-null m_charInfo when field_0x15C < m_params.field_0x80). */
 class BlackBull0210CtrlUnit_FixLookCharCamera : public BlackBull0210CtrlUnit,
                                                 public BossCtrlUnit_FixLookCharCamera {
   public:
