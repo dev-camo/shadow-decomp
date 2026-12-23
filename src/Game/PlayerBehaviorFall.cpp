@@ -7,6 +7,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
+#include "Game/PlayerBehaviorEdgeHang.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"

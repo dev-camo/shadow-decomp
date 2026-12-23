@@ -17,25 +17,6 @@ class EffectElement;
 namespace Player {
 namespace Behavior {
 
-/* Player::Behavior::InitializeArgsEdgeHang (class name from RTTI at 0x804AFE10, with
- * Player::Behavior::InitializeArgs as its only base): the arguments for the behaviour with id 0xC,
- * 0x28 bytes. Player::Behavior::Fall builds it from the two vectors and the target that
- * fn_80097EB0 returns. The constructor and the destructor are defined in the class (inferred);
- * their copies (0x80080BA0 and 0x80080B30 in USA (GUPE8P)) and the vtable (0x8052061C) are in
- * Fall's file. Member names are placeholders. */
-class InitializeArgsEdgeHang : public InitializeArgs {
-  public:
-    InitializeArgsEdgeHang(const Vector3 &vector0, const Vector3 &vector1,
-                           const boost::weak_ptr<CharInfo> &target)
-        : InitializeArgs(0xC), field_0x8(vector0), field_0x14(vector1), field_0x20(target) {}
-    virtual ~InitializeArgsEdgeHang() {}
-
-    /* 0x08 */ Vector3 field_0x8;
-    /* 0x14 */ Vector3 field_0x14;
-    /* 0x20 */ boost::weak_ptr<CharInfo> field_0x20;
-};
-CHECK_SIZEOF(InitializeArgsEdgeHang, 0x28);
-
 /* Player::Behavior::Fall (class name from RTTI, with Player::Behavior::Behavior as its base): the
  * player falling behaviour with id 2 (0x60 bytes). Parameter, helper and private member names are
  * inferred. */
