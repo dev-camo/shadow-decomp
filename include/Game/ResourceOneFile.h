@@ -68,7 +68,7 @@ class ResourceOneFile : public Resource {
   public:
     ResourceOneFile(const char *name, bool asynchronous);
     virtual ~ResourceOneFile();
-    virtual void UnkSlot1();
+    virtual void Read();
     virtual void UnkSlot2();
     virtual int UnkSlot3();
     virtual void *UnkSlot4(int index);
@@ -77,8 +77,8 @@ class ResourceOneFile : public Resource {
     virtual unsigned int UnkSlot7(const char *name);
     virtual unsigned int UnkSlot8(int index);
     virtual unsigned int UnkSlot9(const char *name);
-    virtual void *UnkSlot10(int index);
-    virtual void *UnkSlot11(const char *name);
+    virtual void *GetCameraMotion(int index);
+    virtual void *GetCameraMotion(const char *name);
     virtual int UnkSlot12(const char *name);
     virtual u32 UnkSlot13(int index);
     virtual u32 UnkSlot14(const char *name);

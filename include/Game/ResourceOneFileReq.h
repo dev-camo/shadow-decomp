@@ -98,7 +98,7 @@ class ResourceOneFileReq : public Resource {
   public:
     ResourceOneFileReq(const char *name, UnkResourceRequestList_80575EE4 *requests);
     virtual ~ResourceOneFileReq();
-    virtual void UnkSlot1();
+    virtual void Read();
     virtual void UnkSlot2();
     virtual int UnkSlot3();
     virtual void *UnkSlot4(int index);
@@ -107,8 +107,8 @@ class ResourceOneFileReq : public Resource {
     virtual unsigned int UnkSlot7(const char *name);
     virtual unsigned int UnkSlot8(int index);
     virtual unsigned int UnkSlot9(const char *name);
-    virtual void *UnkSlot10(int index);
-    virtual void *UnkSlot11(const char *name);
+    virtual void *GetCameraMotion(int index);
+    virtual void *GetCameraMotion(const char *name);
     virtual int UnkSlot12(const char *name);
     virtual u32 UnkSlot13(int index);
     virtual u32 UnkSlot14(const char *name);
@@ -122,7 +122,7 @@ class ResourceOneFileReq : public Resource {
     /* 0x04 */ int field_0x4;
     /* 0x08 */ std::string field_0x8;
     /* 0x14 */ UnkResourceOneFileReqRecord *field_0x14;
-    /* s32, not int: with an int, UnkSlot1 (USA (GUPE8P) 0x8006B090) exchanges the registers of this
+    /* s32, not int: with an int, Read (USA (GUPE8P) 0x8006B090) exchanges the registers of this
      * count and of the archive. */
     /* 0x18 */ s32 field_0x18;
     /* 0x1C */ UnkResourceRequestList_80575EE4 field_0x1C;
