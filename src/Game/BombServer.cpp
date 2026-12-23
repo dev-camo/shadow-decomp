@@ -14,7 +14,7 @@
 #include "Game/fn_800EDA3C.h"
 #include "Game/fn_801072C4.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -47,7 +47,7 @@ extern "C" void fn_803158AC(void) {
 extern "C" void fn_803158A8(void) {}
 
 void BombServer::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BombServer(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new BombServer(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void BombServer::UpdateBody(float dt) {

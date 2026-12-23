@@ -7,7 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/fn_8006_resource_list.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "layout_check.h"
 
 class ElecPillar : public Gadget {
@@ -17,7 +17,7 @@ class ElecPillar : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the pillar under task layer 11 (name inferred). */
+    /* Creates the pillar under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
@@ -90,7 +90,7 @@ extern "C" void fn_8021C604(void) {
 extern "C" void fn_8021C600(void) {}
 
 void ElecPillar::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecPillar(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecPillar(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_805459A8 = {

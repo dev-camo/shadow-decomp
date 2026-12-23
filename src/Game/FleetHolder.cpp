@@ -56,7 +56,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 using Sonicteam::System::Geometry::Line;
 
@@ -359,7 +359,7 @@ void EggCannon::fn_800CECCC(float dt) {
         direction = direction - m_barrelInfo->m_position;
         direction.Normalize();
         Vector3 start(m_barrelInfo->m_position + direction * s_muzzleDistance);
-        new EggCannonBullet(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), start, direction,
+        new EggCannonBullet(TaskManager::Instance()->GetTaskRoot(11), start, direction,
                             player->m_position);
         fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
                     m_fleet->field_0x0->m_fireSoundId, &m_barrelInfo->m_position, 0, 1);
@@ -859,7 +859,7 @@ extern "C" void fn_800CC030(void) {
 extern "C" void fn_800CC02C(void) {}
 
 void FleetHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    FleetHolder *holder = new FleetHolder(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    FleetHolder *holder = new FleetHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
     holder->fn_800CBD58(owner);
 }
 

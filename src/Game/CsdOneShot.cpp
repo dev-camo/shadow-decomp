@@ -8,7 +8,7 @@
 #include "Game/Render.h"
 #include "Game/UnkManager_80014B90.h"
 #include "Game/TCsdSystem.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -84,8 +84,7 @@ CsdOneShot *fn_8035367C(const char *file, const char *scene, const char *motion)
     const char *path = TCsdSystem::Instance()->fn_800423B8(file, 0);
     UnkFileManager_800371D8 *mgr = UnkFileManager_800371D8::Instance();
     if (mgr->m_exists(path)) {
-        return new CsdOneShot(UnkTaskManager_8001C4F8::Instance()->GetLayer(3), file, scene,
-                              motion);
+        return new CsdOneShot(TaskManager::Instance()->GetTaskRoot(3), file, scene, motion);
     }
     return 0;
 }

@@ -4,7 +4,7 @@
 #include "Game/fn_8040_vector_types.h"
 
 extern "C" {
-/* Allocates a 0x80-byte task under task layer 11 and, when the allocation succeeds (null check
+/* Allocates a 0x80-byte task under task root 11 and, when the allocation succeeds (null check
  * at 0x80221BEC, USA (GUPE8P)), constructs it (0x8022212C): the task copies arg2 and keeps the
  * Weapon::Item that fn_8005B9D4(itemType, arg4) creates (WeaponItem.h). When that item is null
  * (check at 0x802221E4) the constructor sets the task's finished flag (bit 0 of m_flags) and

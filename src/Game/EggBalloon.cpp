@@ -32,7 +32,7 @@
 #include "Game/fn_80209B58.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -654,7 +654,7 @@ float SetEggBalloon::Drop() {
         params.field_0xC = direction;
         params.field_0x18 = 5.0f;
         params.field_0x20 = false;
-        fn_80209B58(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), 0, &params);
+        fn_80209B58(TaskManager::Instance()->GetTaskRoot(11), 0, &params);
     }
 
     return m_shotInterval <= 0.0f ? 2.0f : m_shotInterval;
@@ -709,7 +709,7 @@ extern "C" void fn_8014565C(void) {
     boost::shared_ptr<PathObject> object =
         boost::shared_ptr<PathObject>(new EggBalloon::SetEggBalloon());
 
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(6);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(6);
 
     s_controller = new EggBalloonController::Controller(parent, object);
 }

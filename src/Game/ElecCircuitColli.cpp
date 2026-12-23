@@ -19,7 +19,7 @@
 #include "Game/Player.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -112,7 +112,7 @@ extern "C" void fn_8033BAD0(void) {}
 extern "C" void fn_8033BACC(void) {}
 
 void ElecCircuitColli::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecCircuitColli(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecCircuitColli(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_8055D638 = {

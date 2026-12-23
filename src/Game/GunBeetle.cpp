@@ -12,7 +12,7 @@
 #include "Game/fn_80209B58.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 /* Weapon mounts and firing intervals, and the EnemyWeapon kind, by WeaponType (0-4). A kind of 0
  * means no weapon object. Type 2 is the spark type: its record holds the spark time. Type 4 gets
@@ -144,7 +144,7 @@ void UnkGunBeetleWeapon_80194C84::Update(float dt) {
             } else {
                 UnkParams_80145B58 params(fn_800496F8(s_matrix), lbl_805E07A0, m_sparkTime, false);
                 params.field_0x0 = fn_800496F8(s_matrix);
-                fn_80209B58(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), 0, &params);
+                fn_80209B58(TaskManager::Instance()->GetTaskRoot(14), 0, &params);
                 fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6037,
                             &params.field_0x0, 0, 1);
             }
@@ -407,7 +407,7 @@ extern "C" void fn_80193A78() {
 }
 
 void GunBeetle::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new GunBeetle(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
+    new GunBeetle(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 
 bool GunBeetleBase::fn_80183AC4() {

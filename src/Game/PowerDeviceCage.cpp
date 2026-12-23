@@ -30,7 +30,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -64,7 +64,7 @@ extern "C" void fn_800D345C(void) {
 extern "C" void fn_800D3458(void) {}
 
 void PowerDeviceCage::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new PowerDeviceCage(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new PowerDeviceCage(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 PowerDeviceCage::PowerDeviceCage(Task *parent, UnkGadgetOwner_800C9CD0 *owner)

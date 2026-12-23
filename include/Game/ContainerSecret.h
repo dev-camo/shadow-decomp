@@ -118,7 +118,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
 
     /* The descriptor's factory: builds a ContainerSecret in a shared pointer, calls its Initialize
      * and ResetFromOwner with owner and creates a GadgetPickup::SetPickupBaseTask for it under
-     * task layer 11 (only when the allocation succeeds; the result is not kept). */
+     * task root 11 (only when the allocation succeeds; the result is not kept). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* As ContainerNormal::UpdateMotion. */

@@ -15,7 +15,7 @@
 #include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -29,7 +29,7 @@ class GravitySignBoard : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position and rotation into the character info, stops any turn in
@@ -102,7 +102,7 @@ extern "C" void fn_802590D0(void) {
 }
 
 void GravitySignBoard::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new GravitySignBoard(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new GravitySignBoard(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void GravitySignBoard::UpdateBody(float dt) {

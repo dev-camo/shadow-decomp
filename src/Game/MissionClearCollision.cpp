@@ -14,7 +14,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 const char *MissionClearCollision::s_name = "MissionClearCollision";
 
@@ -51,7 +51,7 @@ extern "C" void fn_8023192C(void) {}
 extern "C" void fn_80231928(void) {}
 
 void MissionClearCollision::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new MissionClearCollision(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new MissionClearCollision(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

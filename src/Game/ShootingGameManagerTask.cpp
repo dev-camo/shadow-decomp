@@ -10,7 +10,7 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_80136B5C.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 
 using ShootingGame::ManagerTask;
@@ -169,7 +169,7 @@ void ManagerTask::Update(float dt) {
 const char *ManagerTask::s_name = "ShootingGame::ManagerTask";
 
 ManagerTask *ManagerTask::Create() {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(0);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(0);
 
     return new ManagerTask(parent);
 }

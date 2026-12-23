@@ -14,7 +14,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -47,7 +47,7 @@ extern "C" void fn_80314EEC(void) {
 extern "C" void fn_80314EE8(void) {}
 
 void BombingWall::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BombingWall(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new BombingWall(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void BombingWall::UpdateBody(float dt) {

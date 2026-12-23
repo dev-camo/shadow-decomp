@@ -13,7 +13,7 @@
 #include "Game/fn_8003A840.h"
 #include "Game/fn_8040CB58.h"
 #include "Game/fn_80169350.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "rw/rphanim.h"
 #include "rw/rpworld.h"
 
@@ -87,7 +87,7 @@ UnkEffectParams_8015F4AC::UnkEffectParams_8015F4AC(int kind) {
     if (kind < 32) {
         *this = s_crashParams[kind];
     }
-    field_0x0 = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    field_0x0 = TaskManager::Instance()->GetTaskRoot(11);
     field_0x4.Clear();
     field_0x10.Clear();
 }
@@ -144,7 +144,7 @@ UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8() {
 }
 
 UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8(const boost::shared_ptr<CharInfo> &charInfo) {
-    field_0x0 = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    field_0x0 = TaskManager::Instance()->GetTaskRoot(11);
     field_0x4 = charInfo->m_position;
     field_0x10.x = charInfo->m_rotation.x;
     field_0x10.y = charInfo->m_rotation.y;
@@ -169,7 +169,7 @@ UnkEffectParams_8015F0B8::UnkEffectParams_8015F0B8(const boost::shared_ptr<CharI
     if (kind < 32) {
         *this = s_effectParams[kind];
     }
-    field_0x0 = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    field_0x0 = TaskManager::Instance()->GetTaskRoot(11);
     field_0x4 = charInfo->m_position;
     field_0x10.x = charInfo->m_rotation.x;
     field_0x10.y = charInfo->m_rotation.y;

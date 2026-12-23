@@ -28,7 +28,7 @@ CHECK_SIZEOF(UnkEffectPart_8055DB78, 0x8);
 /* The parameter block of GadgetCrash3D::TObjEffCrash3D, 0x3C bytes (placeholder name; the original
  * class is unknown). The constructor with a kind (0x8015F4AC) first copies the kind's entry of a
  * 32-entry table when the kind is below 0x20, then stores
- * UnkTaskManager_8001C4F8::Instance()->GetLayer(11) at 0x00 and zeroes both vectors. The default
+ * TaskManager::Instance()->GetTaskRoot(11) at 0x00 and zeroes both vectors. The default
  * constructor (0x8015F510) builds the table entries: every member zero. */
 struct UnkEffectParams_8015F4AC {
     UnkEffectParams_8015F4AC();

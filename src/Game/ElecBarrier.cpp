@@ -13,7 +13,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
@@ -153,7 +153,7 @@ extern "C" void fn_80263824(void) {
 extern "C" void fn_80263820(void) {}
 
 void ElecBarrier::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecBarrier(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecBarrier(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

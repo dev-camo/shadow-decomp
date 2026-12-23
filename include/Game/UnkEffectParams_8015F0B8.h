@@ -17,7 +17,7 @@ struct RpClump;
 
 /* A 0x5C-byte parameter block, constructed in many places in the game (placeholder name; the
  * original class is unknown). For a kind below 0x20 the constructor first copies a 0x5C-byte entry
- * of a table; then it stores UnkTaskManager_8001C4F8::Instance()->GetLayer(11) at 0x00 and copies
+ * of a table; then it stores TaskManager::Instance()->GetTaskRoot(11) at 0x00 and copies
  * the position, the rotation and the word at 0x30 of the character info (behaviour inferred).
  * fn_8015D93C passes it to the GadgetCrash3D::TObjEffCrash3DR it creates (that constructor in
  * GadgetCrash3D.cpp shows how the members are used). The members are the ones that the implicit
@@ -33,7 +33,7 @@ struct UnkEffectParams_8015F0B8 {
      * other members, among them 0x12C at 0x4C and the character info's y position at 0x40. */
     UnkEffectParams_8015F0B8(const boost::shared_ptr<CharInfo> &charInfo);
 
-    /* The constructor stores layer 11 of UnkTaskManager_8001C4F8 here. */
+    /* The constructor stores task root 11 here. */
     /* 0x00 */ Task *field_0x0;
     /* 0x04 */ Vector3 field_0x4; /* the constructor copies the character info's position */
                                   /* The constructor copies the character info's rotation here. */

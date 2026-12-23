@@ -93,9 +93,8 @@ void fn_802E3B0C(bool yes);
 bool fn_802E3B20(void);
 /* Marks the task finished and returns true, or returns false without a task (USA 0x802E3B3C). */
 bool fn_802E3B3C(void);
-/* Returns false when the task exists. Otherwise allocates one under the task manager's layer 3
- * parent (UnkTaskManager_8001C4F8::Instance()->GetLayer(3)) and returns true, also when the
- * allocation fails (USA 0x802E3B64). */
+/* Returns false when the task exists. Otherwise allocates one under task root 3 and returns true,
+ * also when the allocation fails (USA 0x802E3B64). */
 bool fn_802E3B64(void);
 }
 

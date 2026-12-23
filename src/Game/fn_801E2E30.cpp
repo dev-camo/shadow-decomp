@@ -19,7 +19,7 @@
 #include "Game/fn_803560C8.h"
 #include "Game/fn_8040D608.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -87,17 +87,17 @@ TPauseManager::~TPauseManager() {}
  * stored and the next call tries again. */
 void TPauseManager::fn_801E3F24() {
     if (s_instance == 0) {
-        s_instance = new TPauseManager(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
+        s_instance = new TPauseManager(TaskManager::Instance()->GetTaskRoot(0));
     }
 }
 
 void TPauseManager::fn_801E3EC4() {
     switch (m_request) {
     case REQUEST_PAUSE:
-        UnkTaskManager_8001C4F8::Instance()->Pause();
+        TaskManager::Instance()->Pause();
         break;
     case REQUEST_RESUME:
-        UnkTaskManager_8001C4F8::Instance()->Resume();
+        TaskManager::Instance()->Resume();
         break;
     }
     m_request = REQUEST_NONE;
@@ -571,7 +571,7 @@ void TPauseManager::fn_801E2F88() {
         }
     }
 
-    UnkTaskManager_8001C4F8::Instance()->Pause();
+    TaskManager::Instance()->Pause();
     lbl_8057D6A0.field_0x84 = 1;
     UnkManager_8003A840 *object = UnkManager_8003A840::Instance();
     object->field_0x180A = 1;

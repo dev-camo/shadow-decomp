@@ -25,7 +25,7 @@
 #include "Game/fn_801F8040.h"
 #include "Game/fn_8040_random.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
 
@@ -98,8 +98,8 @@ void ElecFan::UpdateBody(float dt) {
 #endif
         fn_801F8040(&position.x, &position.z, angle, m_params.radius);
         position += m_charInfo->m_position;
-        new ElecFanDraw(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), position, angle,
-                        m_params.radius, 0.5f * m_params.height);
+        new ElecFanDraw(TaskManager::Instance()->GetTaskRoot(11), position, angle, m_params.radius,
+                        0.5f * m_params.height);
     }
 }
 
@@ -184,7 +184,7 @@ extern "C" void fn_80266708(void) {
 extern "C" void fn_80266704(void) {}
 
 void ElecFan::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecFan(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecFan(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

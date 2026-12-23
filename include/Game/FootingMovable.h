@@ -129,7 +129,7 @@ class FootingMovable : public Gadget {
      * param2) and calls the model's fn_8016108C. */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 when its allocation succeeds. */
+    /* Creates the gadget under task root 11 when its allocation succeeds. */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position and rotation (converted to radians) into the character info,

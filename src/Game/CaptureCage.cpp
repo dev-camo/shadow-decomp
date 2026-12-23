@@ -19,7 +19,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -263,7 +263,7 @@ extern "C" void fn_800F34E0(void) {
 extern "C" void fn_800F34DC(void) {}
 
 void CaptureCage::CaptureCage::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new CaptureCage(parent, owner);
 }

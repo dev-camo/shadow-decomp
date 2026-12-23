@@ -20,7 +20,7 @@ class EnergyCoreTask : public Task {
     virtual ~EnergyCoreTask();
     virtual void Update(float dt);
 
-    /* Creates the task under task layer 11 (name inferred). */
+    /* Creates the task under task root 11 (name inferred). */
     static void Create(int type, Vector3 *position, UnkRotation3 *rotation, float range);
 
     static const char *s_name;
@@ -43,7 +43,7 @@ class SetEnergyCoreTask : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position, rotation and parameter, when there is an owner (name

@@ -4,7 +4,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 GadgetTypeInfo lbl_8055A7F8 = {
     "EGG_LASTMECH",
@@ -39,9 +39,9 @@ extern "C" void fn_802FDF04(void) {
 
 namespace EggLastMech {
 
-/* Allocates the task under task layer 14 and constructs it when the allocation succeeds. */
+/* Allocates the task under task root 14 and constructs it when the allocation succeeds. */
 void EggLastMechTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new EggLastMechTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
+    new EggLastMechTask(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 
 } // namespace EggLastMech

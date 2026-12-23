@@ -124,7 +124,7 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
 
     /* The descriptor's factory: builds a ContainerWeapon in a shared pointer, calls its Initialize
      * and ResetFromOwner with owner and creates a GadgetPickup::SetPickupBaseTask for it under
-     * task layer 11 (only when the allocation succeeds; the result is not kept). */
+     * task root 11 (only when the allocation succeeds; the result is not kept). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Releases m_behavior and calls the model's fn_80161880 and fn_80162804, without testing the

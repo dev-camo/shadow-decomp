@@ -6,7 +6,7 @@
 #include "Game/PJSCameraFactory.h"
 #include "Game/UnkFollowerManager_80099954.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 const char *PJSCamera::PJSCameraPreTask::s_name = "PJSCameraPreTask";
 const char *PJSCamera::PJSCameraPostTask::s_name = "PJSCameraPostTask";
@@ -36,10 +36,8 @@ UnkTaskGroup_801D0A78::~UnkTaskGroup_801D0A78() {
 
 void UnkTaskGroup_801D0A78::fn_801D0940() {
     if (field_0x8 == 0 && field_0x0 == 0 && field_0x4 == 0) {
-        field_0x0 =
-            new PJSCamera::PJSCameraPreTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(0x12));
-        field_0x4 =
-            new PJSCamera::PJSCameraPostTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(0x12));
+        field_0x0 = new PJSCamera::PJSCameraPreTask(TaskManager::Instance()->GetTaskRoot(0x12));
+        field_0x4 = new PJSCamera::PJSCameraPostTask(TaskManager::Instance()->GetTaskRoot(0x12));
     }
     field_0x8++;
 }

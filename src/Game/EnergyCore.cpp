@@ -23,7 +23,7 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80169BE4.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -234,7 +234,7 @@ void EnergyCoreTask::Update(float dt) {
 }
 
 void EnergyCoreTask::Create(int type, Vector3 *position, UnkRotation3 *rotation, float range) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new EnergyCoreTask(type, parent, position, rotation, range);
 }
@@ -246,7 +246,7 @@ extern "C" void fn_801011AC(void) {}
 extern "C" void fn_801011A8(void) {}
 
 void EnergyCore::SetEnergyCoreTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SetEnergyCoreTask(parent, owner);
 }

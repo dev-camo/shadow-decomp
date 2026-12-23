@@ -60,7 +60,7 @@ class ArkLaser : public Gadget {
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
     /* The descriptor's create function (name inferred): allocates an ArkLaser and, when the
-     * allocation succeeds, constructs it with the task that UnkTaskManager_8001C4F8::GetLayer
+     * allocation succeeds, constructs it with the task that TaskManager::GetTaskRoot
      * returns for index 11 as its parent. */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 

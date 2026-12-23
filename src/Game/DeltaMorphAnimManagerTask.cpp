@@ -6,7 +6,7 @@
 #include "Game/UnkRegistry_801DE414.h"
 #include "Game/UnkString_8004F888.h"
 #include "Game/fn_80037A80.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include <cstring>
 
 /* 0x34 bytes that fn_801DDE9C clears and whose first two words it sets to -1 (placeholder; nothing
@@ -62,7 +62,7 @@ void DeltaMorphAnimManagerTask::Update(float dt) {
 }
 
 extern "C" void fn_801DDEF0(void) {
-    new DeltaMorphAnimManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
+    new DeltaMorphAnimManagerTask(TaskManager::Instance()->GetTaskRoot(0));
 }
 
 UnkObject_801DDE9C::UnkObject_801DDE9C() {

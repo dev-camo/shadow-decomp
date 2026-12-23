@@ -26,7 +26,7 @@
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
@@ -412,7 +412,7 @@ int EggShadowAndroid::fn_80191A58() {
 
 void EggShadowAndroid::fn_8029C9BC() {
     if (field_0x2A4 == NULL) {
-        field_0x2A4 = new Belt(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), this, 5.0f);
+        field_0x2A4 = new Belt(TaskManager::Instance()->GetTaskRoot(14), this, 5.0f);
     }
 }
 
@@ -520,5 +520,5 @@ extern "C" void fn_8029C24C() {
 }
 
 void EggShadowAndroid::EggShadowAndroidTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new EggShadowAndroidTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
+    new EggShadowAndroidTask(TaskManager::Instance()->GetTaskRoot(14), owner);
 }

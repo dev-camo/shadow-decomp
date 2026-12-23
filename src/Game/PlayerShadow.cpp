@@ -27,7 +27,7 @@
 #include "Game/WeaponGunBase.h"
 #include "Game/fn_802285A0.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -63,8 +63,8 @@ void PlayerShadow::fn_80079AB0() {
     boost::shared_ptr<PlayerBase> selfBase = field_0x260.lock();
     boost::shared_ptr<Player> selfPlayer = boost::dynamic_pointer_cast<Player>(selfBase);
 
-    field_0x268 = fn_800B8360(UnkTaskManager_8001C4F8::Instance()->GetLayer(7), selfPlayer);
-    field_0x26C = new Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(0xD));
+    field_0x268 = fn_800B8360(TaskManager::Instance()->GetTaskRoot(7), selfPlayer);
+    field_0x26C = new Task(TaskManager::Instance()->GetTaskRoot(0xD));
     field_0x26C->m_name = "Shadow";
 
     fn_800B8310(field_0x268, field_0x260);

@@ -15,7 +15,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -36,7 +36,7 @@ class SetPopFooting : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position, rotation and parameters into the gadget, puts both character
@@ -232,7 +232,7 @@ extern "C" void fn_8022BC84(void) {
 extern "C" void fn_8022BC80(void) {}
 
 void PopFooting::SetPopFooting::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SetPopFooting(parent, owner);
 }

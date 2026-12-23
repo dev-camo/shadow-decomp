@@ -11,7 +11,7 @@
  * classes of that file's unnamed namespace, so the result type is their base class (inferred). */
 extern "C" {
 /* Creates the file's Watch task for player under parent and returns it. A virtual function of
- * Player::PlayerShadow (USA (GUPE8P) 0x800AD3F8) passes the layer 7 parent task and stores the
+ * Player::PlayerShadow (USA (GUPE8P) 0x800AD3F8) passes task root 7 and stores the
  * result at 0x268. */
 Task *fn_800B8360(Task *parent, const boost::shared_ptr<Player::Player> &player);
 /* Creates the file's WaitTask for player under parent and returns it. All 14 callers pass their

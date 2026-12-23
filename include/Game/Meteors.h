@@ -108,7 +108,7 @@ class MeteorsHolder : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 and its meteor (name inferred). */
+    /* Creates the gadget under task root 11 and its meteor (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Builds the meteor from the owner's position and rotation and the parameters (name

@@ -108,7 +108,7 @@ class ScatteringRing : public Task {
      *   (SetPosition) and the Target (fn_800CCE38) to the position when they exist. */
     virtual void Update(float dt);
 
-    /* Creates record.num rings (10 when it is not positive) under task layer 11, at the record's
+    /* Creates record.num rings (10 when it is not positive) under task root 11, at the record's
      * position. They share the clump of resource 0x7C; ring i moves off with the velocity
      * (0, 5.109375, 1.15625) turned about the y axis by a random angle plus (i + 1) times 360
      * degrees divided by the count. Each gets time 5, floor 6, field_0x24 0 and arg1 as

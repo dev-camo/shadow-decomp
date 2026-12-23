@@ -105,7 +105,7 @@ class VacuumObject {
 CHECK_SIZEOF(VacuumObject, 0x8);
 
 /* VacuumObjectTask (class name from RTTI, with Task as its only base): the task that keeps a
- * VacuumObject. Its constructor creates it under task layer 13, keeps a copy of object and tells
+ * VacuumObject. Its constructor creates it under task root 13, keeps a copy of object and tells
  * the object's weapon about it; its destructor tells the weapon again (both by the object's kind:
  * kind 1 changes the weapon's count, kind 2 hands the weapon the object or an empty pointer). Its
  * Update finishes the task when the object has expired or its flags say so (by kind), plays sound

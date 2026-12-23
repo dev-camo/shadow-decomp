@@ -140,7 +140,7 @@ class SetWatchCamera : public Gadget {
      * places the probe. */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 14. */
+    /* Creates the gadget under task root 14. */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position and rotation, and its parameters only when the owner's

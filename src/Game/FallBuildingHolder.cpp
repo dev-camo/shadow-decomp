@@ -31,7 +31,7 @@
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -126,7 +126,7 @@ class FallBuildingHolder : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 and its building (name inferred). */
+    /* Creates the gadget under task root 11 and its building (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Builds the building (name inferred). */
@@ -427,7 +427,7 @@ extern "C" void fn_800E2928(void) {}
 
 void FallBuildingHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
     FallBuildingHolder *holder =
-        new FallBuildingHolder(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+        new FallBuildingHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
 
     holder->CreateBuilding(owner);
 }

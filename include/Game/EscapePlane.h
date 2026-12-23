@@ -154,7 +154,7 @@ void fn_80254FB4(void);
 void fn_80255000(void);
 /* Destroys the controller when there is one. */
 void fn_8025502C(void);
-/* Creates a SetEscapePlane and an EscapePlaneController::Controller for it under task layer 6,
+/* Creates a SetEscapePlane and an EscapePlaneController::Controller for it under task root 6,
  * which becomes the file's controller (null when its allocation fails). */
 void fn_80255074(void);
 }

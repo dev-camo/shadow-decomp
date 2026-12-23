@@ -34,7 +34,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "rw/rpdmorph.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
@@ -407,7 +407,7 @@ extern "C" void fn_8014BD6C(void) {
 extern "C" void fn_8014BD68(void) {}
 
 void StretchGrass::SetStretchGrass::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new SetStretchGrass(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new SetStretchGrass(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

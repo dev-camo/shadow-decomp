@@ -9,7 +9,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_80342E90.h"
 #include "Game/fn_80343908.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "rw/rwcore.h"
 #include <cstdint>
 #include <cstring>
@@ -50,7 +50,7 @@ extern "C" {
 void fn_80342398(int route, int noSkip) {
     if (StaffRollTask::s_instance == NULL) {
         StaffRollTask::s_instance =
-            new StaffRollTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(3), route, noSkip);
+            new StaffRollTask(TaskManager::Instance()->GetTaskRoot(3), route, noSkip);
     }
 }
 

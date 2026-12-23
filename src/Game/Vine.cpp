@@ -36,7 +36,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include "boost/bind.hpp"
@@ -549,7 +549,7 @@ extern "C" void fn_8014EE20(void) {
 extern "C" void fn_8014EE1C(void) {}
 
 void Vine::Vine::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Vine(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new Vine(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {
@@ -677,7 +677,7 @@ void FireBall::OnCollision(ColliDetectArgs &args) {
 }
 
 void FireBall::Create(const FireBallParam_8014EDBC &param) {
-    new FireBall(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), param);
+    new FireBall(TaskManager::Instance()->GetTaskRoot(11), param);
 }
 
 const char *FireBallBlast::s_name = "FireBallBlast";
@@ -758,7 +758,7 @@ void FireBallBlast::Update(float dt) {
 void FireBallBlast::OnAttack(AttackCallbackParam &param) {}
 
 void FireBallBlast::Create(const Vector3 *position) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new FireBallBlast(parent, position);
 }

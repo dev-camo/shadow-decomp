@@ -218,7 +218,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
     fn_800163F4(data->matrix, &node);
 }
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 BkSoldierBase::BkSoldierBase()
     : SoldierCommonBase(ENEMY_BK_SOLDIER), field_0x354(0), field_0x35C(fn_8040EC80(8.0f, 12.0f)) {
@@ -866,7 +866,7 @@ extern "C" void fn_8018C774() {
 }
 
 void BkSoldier::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BkSoldier(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
+    new BkSoldier(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

@@ -7,7 +7,7 @@
 #include "Game/Render.h"
 #include "Game/UnkManager_80014B90.h"
 #include "Game/TCsdSystem.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -96,7 +96,7 @@ static UnkFileRequest_80045044 s_fileRequest; /* name inferred; USA 0x80583BA0 *
 
 bool fn_80204240(int character) {
     if (s_instance == 0) {
-        new NpcNameDisplay(UnkTaskManager_8001C4F8::Instance()->GetLayer(3), character);
+        new NpcNameDisplay(TaskManager::Instance()->GetTaskRoot(3), character);
         return true;
     }
     return false;

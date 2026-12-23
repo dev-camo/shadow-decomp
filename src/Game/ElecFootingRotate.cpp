@@ -12,7 +12,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <list>
@@ -68,7 +68,7 @@ class ElecFootingRotate : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Reads the position, the rotation and the parameters from the owner. Only the rotation's y
@@ -150,7 +150,7 @@ extern "C" void fn_802DD28C(void) {
 extern "C" void fn_802DD288(void) {}
 
 void ElecFootingRotate::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecFootingRotate(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecFootingRotate(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 ElecFootingRotate::ElecFootingRotate(Task *parent, UnkGadgetOwner_800C9CD0 *owner)

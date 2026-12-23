@@ -31,7 +31,7 @@
 #include "Game/fn_80037A80.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "rw/rpdmorph.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
@@ -273,7 +273,7 @@ extern "C" void fn_802647B8(void) {
 extern "C" void fn_802647B4(void) {}
 
 void ElecCoreWall::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecCoreWall(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecCoreWall(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_8054C084 = {

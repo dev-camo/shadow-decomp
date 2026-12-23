@@ -20,7 +20,7 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -383,7 +383,7 @@ void RocketBase::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 13:
         if (m_state == STATE_READY) {
-            Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+            Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
             new RocketTask(parent, m_rocket);
             m_rocket.reset();
@@ -408,7 +408,7 @@ extern "C" void fn_80114938(void) {
 extern "C" void fn_80114934(void) {}
 
 void Rocket::RocketBase::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new RocketBase(parent, owner);
 }

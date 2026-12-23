@@ -121,7 +121,7 @@ class BkSoldier : public EnemyTemplate<BkSoldierBase, BkSoldierAI> {
   public:
     BkSoldier(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
     virtual ~BkSoldier();
-    /* Allocates the enemy under task layer 14 (name inferred). */
+    /* Allocates the enemy under task root 14 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     static const char *s_name;

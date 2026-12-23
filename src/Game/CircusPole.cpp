@@ -27,7 +27,7 @@
 #include "Game/UnkString_8004F888.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -40,7 +40,7 @@ class CircusPole : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Reads position, rotation and the y scale from the owner (name inferred). */
@@ -155,7 +155,7 @@ extern "C" void fn_801307D8(void) {
 extern "C" void fn_801307D4(void) {}
 
 void CircusPole::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new CircusPole(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new CircusPole(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

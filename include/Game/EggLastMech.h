@@ -680,7 +680,7 @@ CHECK_SIZEOF(UnkParams_803577D4, 0x10);
 
 extern "C" {
 /* Creates an EggLastMechFeverRing::EggLastMechFeverRingGenerator task (class name from RTTI, USA
- * (GUPE8P) 0x80512B94) with params under the task that UnkTaskManager_8001C4F8::GetLayer returns
+ * (GUPE8P) 0x80512B94) with params under the task that TaskManager::GetTaskRoot returns
  * for 11 (behaviour from its body; the return type is not known, and the caller ignores the
  * result). */
 void fn_803577D4(const UnkParams_803577D4 *params);

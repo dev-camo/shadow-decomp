@@ -15,7 +15,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -176,7 +176,7 @@ extern "C" void fn_80329F2C(void) {
 extern "C" void fn_80329F28(void) {}
 
 void BreakRoad::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BreakRoad(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new BreakRoad(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static GadgetParamInfo lbl_8055D008[] = {

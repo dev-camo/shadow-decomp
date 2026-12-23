@@ -4,7 +4,7 @@
  * last-defined first). */
 #include "Game/SaveCycle.h"
 #include "Game/UnkObject_802E4908.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 
 /* A byte and a word that the phases read and write through the accessors below (placeholder
@@ -21,7 +21,7 @@ Task *UnkObject_802E4908::fn_802E48A8() {
     }
 
     fn_80299FE0();
-    m_task = fn_80299F14(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
+    m_task = fn_80299F14(TaskManager::Instance()->GetTaskRoot(0));
     return m_task;
 }
 

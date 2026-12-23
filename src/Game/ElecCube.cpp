@@ -10,7 +10,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_random.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "layout_check.h"
 
 class ElecCube : public Gadget {
@@ -20,7 +20,7 @@ class ElecCube : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the cube under task layer 11 (name inferred). */
+    /* Creates the cube under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position, rotation and scale into the gadget (name inferred). */
@@ -158,7 +158,7 @@ extern "C" void fn_8021BD48(void) {
 extern "C" void fn_8021BD44(void) {}
 
 void ElecCube::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecCube(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecCube(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 /* Picks the next target rotation, for the constructor and UpdateRotation (name inferred). The

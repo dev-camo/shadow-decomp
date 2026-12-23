@@ -113,7 +113,7 @@ class EggLastMechFeverRingGenerator : public Task {
      * empty, starts the next one after 0.3 seconds, or sets Task flag 0x01 after the third. */
     virtual void Update(float dt);
 
-    /* Creates one ring under task layer 11 at the position, thrown in a random direction with a
+    /* Creates one ring under task root 11 at the position, thrown in a random direction with a
      * random upward and outward speed (name inferred). */
     void ThrowRing();
 

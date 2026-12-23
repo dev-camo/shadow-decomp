@@ -134,7 +134,7 @@ class SetEggBalloon : public PathObject {
      * returns 1. */
     float FireShots();
     /* When m_dropFrames[0] is not null, passes its position, the direction (0, -1, 0), the float
-     * 5 and a clear flag to fn_80209B58 (kind 0, task layer 11). Returns 2 when m_shotInterval is 0
+     * 5 and a clear flag to fn_80209B58 (kind 0, task root 11). Returns 2 when m_shotInterval is 0
      * or less (<= 0) and m_shotInterval otherwise, so a NaN interval is returned unchanged. */
     float Drop();
     /* Unless m_shotTimer is above 0 (a NaN timer is not), stores in it what FireShots returns
@@ -214,7 +214,7 @@ void fn_8014559C(void);
 void fn_801455E8(void);
 /* Destroys the controller when there is one. Called from 0x802733D0. */
 void fn_80145614(void);
-/* Creates a SetEggBalloon and an EggBalloonController::Controller for it under task layer 6,
+/* Creates a SetEggBalloon and an EggBalloonController::Controller for it under task root 6,
  * which becomes the file's controller (null when its allocation fails). Called from
  * 0x8027343C. */
 void fn_8014565C(void);

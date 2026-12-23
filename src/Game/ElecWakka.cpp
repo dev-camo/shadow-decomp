@@ -8,7 +8,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
 #include "Game/fn_8006_resource_list.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "layout_check.h"
 
 class ElecWakka : public Gadget {
@@ -18,7 +18,7 @@ class ElecWakka : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position and rotation into the gadget (name inferred). */
@@ -96,7 +96,7 @@ extern "C" void fn_80231398(void) {
 extern "C" void fn_80231394(void) {}
 
 void ElecWakka::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecWakka(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecWakka(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_80547000 = {

@@ -53,7 +53,7 @@ class PowerDeviceCage : public Gadget {
      * fn_8016108C and fn_80162EF4. */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 when its allocation succeeds (name inferred). */
+    /* Creates the gadget under task root 11 when its allocation succeeds (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Reads the position, the rotation, the parameters and the tag from the owner (name

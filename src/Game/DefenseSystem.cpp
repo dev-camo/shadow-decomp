@@ -28,7 +28,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -118,7 +118,7 @@ extern "C" void fn_8022440C(void) {
 extern "C" void fn_80224408(void) {}
 
 void DefenseSystem::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new DefenseSystem(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new DefenseSystem(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void DefenseSystem::UpdateBody(float dt) {

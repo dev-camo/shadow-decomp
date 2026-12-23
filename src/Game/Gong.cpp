@@ -28,7 +28,7 @@
 #include "Game/fn_80136B5C.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -388,7 +388,7 @@ void GongCSD::OnDraw(RednerDrawArgs &args) {
 
 extern "C" void fn_80136B5C(int arg0) {
     if (arg0 != 5) {
-        Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+        Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
         new Gong::CSD::GongCSD(parent, arg0);
     }
@@ -402,7 +402,7 @@ extern "C" void fn_80136B14(void) {
 extern "C" void fn_80136B10(void) {}
 
 void Gong::Gong::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Gong(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new Gong(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

@@ -29,7 +29,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_801F8040.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -56,7 +56,7 @@ class ElecCircuitEntrance : public Gadget {
     virtual void fn_800CBC1C(float);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the entrance gadget under task layer 11 (name inferred). */
+    /* Creates the entrance gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position, rotation and byte setting into the gadget (name inferred). */
@@ -205,7 +205,7 @@ extern "C" void fn_801F7D7C(void) {}
 extern "C" void fn_801F7D78(void) {}
 
 void ElecCircuitEntrance::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecCircuitEntrance(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecCircuitEntrance(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_80542370 = {

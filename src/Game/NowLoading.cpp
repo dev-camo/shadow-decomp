@@ -9,7 +9,7 @@
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/gcn.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "rw/rwcore.h"
 
 using Sonicteam::System::CreateStatic;
@@ -82,7 +82,7 @@ void NowLoading::Update(float dt) {
             m_thread = NULL;
         }
         m_requests &= ~REQUEST_HIDE;
-        UnkTaskManager_8001C4F8::Instance()->GetLayer(5)->m_flags &= ~4;
+        TaskManager::Instance()->GetTaskRoot(5)->m_flags &= ~4;
         lbl_805EF948 = 0;
         lbl_8057D6A0.field_0xC.field_0x8 = 0;
         fn_801D51EC(UnkSoundManagerSingleton_80053164::Instance());
@@ -92,7 +92,7 @@ void NowLoading::Update(float dt) {
         m_requests &= ~REQUEST_SHOW;
         m_shownStage = m_stage;
         fn_802E582C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance());
-        UnkTaskManager_8001C4F8::Instance()->GetLayer(5)->m_flags |= 4;
+        TaskManager::Instance()->GetTaskRoot(5)->m_flags |= 4;
         lbl_805EF948 = 1;
         lbl_8057D6A0.field_0xC.field_0x8 = 1;
         if (!lbl_8057D6A0.field_0xCC.field_0x58) {
@@ -120,7 +120,7 @@ void NowLoading::Update(float dt) {
 }
 
 CNowLoadingThread::CNowLoadingThread(RwRaster *raster, int stage)
-    : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(0)), m_stage(stage), field_0x34(0) {
+    : Task(TaskManager::Instance()->GetTaskRoot(0)), m_stage(stage), field_0x34(0) {
     m_name = "NowLoadingThread";
     SetUpdateWhilePaused();
     m_camera = RwCameraCreate();

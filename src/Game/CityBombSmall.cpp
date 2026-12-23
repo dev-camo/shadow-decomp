@@ -26,7 +26,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -105,7 +105,7 @@ extern "C" void fn_802F5340(void) {
 extern "C" void fn_802F533C(void) {}
 
 void CityBombSmall::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new CityBombSmall(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new CityBombSmall(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

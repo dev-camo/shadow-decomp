@@ -11,7 +11,7 @@
 #include "Game/fn_8032BAE0.h"
 #include "Game/fn_8042A444.h"
 #include "Game/fn_80430A54.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 namespace Effect {
 namespace PJS {
@@ -274,7 +274,7 @@ void EffectTask::Update(float dt) {
 }
 
 EffectDrawFullScreenShimmerSubTask::EffectDrawFullScreenShimmerSubTask()
-    : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(16)) {
+    : Task(TaskManager::Instance()->GetTaskRoot(16)) {
     m_name = "FullScreenShimmerDrawSub";
 }
 

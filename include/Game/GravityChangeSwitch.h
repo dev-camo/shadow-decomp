@@ -35,7 +35,7 @@ class GravityChangeSwitch : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Allocates the gadget and, when the allocation succeeds, constructs it under task layer 11
+    /* Allocates the gadget and, when the allocation succeeds, constructs it under task root 11
      * (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 

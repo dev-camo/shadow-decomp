@@ -30,7 +30,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/NpcManage.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -50,7 +50,7 @@ class DiablonSet : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 14 (name inferred). */
+    /* Creates the gadget under task root 14 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
     /* True when UnkResourceManager_800122D4::GetLoadState reports state 3 for key 0x16, which it
      * asks twice, and PJS launcher 1 has its file data (name inferred). */
@@ -195,7 +195,7 @@ extern "C" void fn_802D8C04(void) {
 }
 
 void DiablonSet::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new DiablonSet(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
+    new DiablonSet(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 
 extern "C" void fn_802D8BAC(void) {}

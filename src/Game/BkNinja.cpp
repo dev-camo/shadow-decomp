@@ -21,7 +21,7 @@
 #include "Game/fn_801A4430.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8040_random.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
@@ -614,7 +614,7 @@ extern "C" void fn_802ABEE4() {
 }
 
 void BkNinjaTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new BkNinjaTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
+    new BkNinjaTask(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 
 const char *BkNinjaTask::s_name = "BkNinja";

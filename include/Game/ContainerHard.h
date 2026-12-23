@@ -95,7 +95,7 @@ class ContainerHard : public GadgetPickup::PickupBase {
 
     /* The descriptor's factory: builds a ContainerHard in a shared pointer, calls its Initialize
      * and ResetFromOwner with owner and creates a GadgetPickup::SetPickupBaseTask for it under
-     * task layer 11 (only when the allocation succeeds; the result is not kept). */
+     * task root 11 (only when the allocation succeeds; the result is not kept). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* The id that the container passes to fn_8020642C when it breaks and to fn_8027B338 and

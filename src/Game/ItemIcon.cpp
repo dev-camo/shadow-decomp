@@ -13,7 +13,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -219,11 +219,11 @@ UnkItemDisplay_8009B6A0::~UnkItemDisplay_8009B6A0() {
     s_dictionary = NULL;
 }
 
-/* Creates the update task under the task manager's parent for layer 15. The task is not deleted
+/* Creates the update task under task root 15. The task is not deleted
  * here: the task tree owns it, and its destructor calls fn_80344F24. m_task stays null if the
  * allocation fails. */
 void UnkItemDisplay_8009B6A0::Initialize() {
-    m_task = new ManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(15));
+    m_task = new ManagerTask(TaskManager::Instance()->GetTaskRoot(15));
 }
 
 /* Called by the task's destructor: clears every row, forgets the textures (the dictionary is

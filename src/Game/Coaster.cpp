@@ -45,7 +45,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -104,7 +104,7 @@ class Coaster : public Gadget {
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
     virtual bool IsFinished();
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Reads the parameters and flags from the owner (name inferred). */
@@ -237,7 +237,7 @@ extern "C" void fn_80132BBC(void) {
 }
 
 void Coaster::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Coaster(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new Coaster(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void Coaster::UpdateBody(float dt) {

@@ -6,7 +6,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "layout_check.h"
 
@@ -21,7 +21,7 @@ class TestNakazawa : public Task {
     virtual ~TestNakazawa();
     virtual void Update(float dt);
 
-    /* Creates the task under task layer 11 (name inferred). */
+    /* Creates the task under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     static const char *s_name;
@@ -108,7 +108,7 @@ extern "C" void fn_802DF708(void) {}
 extern "C" void fn_802DF704(void) {}
 
 void TestNakazawa::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new TestNakazawa(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new TestNakazawa(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_80559210 = {

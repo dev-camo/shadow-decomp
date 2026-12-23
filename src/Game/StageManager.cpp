@@ -77,7 +77,7 @@
 #include "Game/UnkOwnerManager_800C9B84.h"
 #include "Game/UnkTable_8040E61C.h"
 #include "Game/UnkRenderManager_800289B0.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 #include <cstdio>
 #include <cstring>
@@ -170,7 +170,7 @@ int StageManager::UnkSlot1() {
 bool StageManager::stageInitialize() {
     fn_80178C54(UnkManager_80079808::Instance(), true);
 
-    Task *setParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(6);
+    Task *setParent = TaskManager::Instance()->GetTaskRoot(6);
     new SetManagerTask(setParent);
     new TStageInitalizeTask(setParent, 1);
     fn_801D2DE8(0);
@@ -184,21 +184,21 @@ bool StageManager::stageInitialize() {
         fn_801D3980(setParent, lbl_8057D6A0.field_0xA8.GetStageId());
     }
 
-    Task *commandParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(8);
+    Task *commandParent = TaskManager::Instance()->GetTaskRoot(8);
     Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance()->fn_801D9E4C();
     new CharCommandManagerTask(commandParent);
 
-    Task *collisionParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(9);
+    Task *collisionParent = TaskManager::Instance()->GetTaskRoot(9);
     new SonicteamUSA::System::CharaColli::CharaColliManageTask(collisionParent);
 
-    Task *effectParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(16);
+    Task *effectParent = TaskManager::Instance()->GetTaskRoot(16);
     new Effect::PJS::EffectTask(effectParent, 0x100000);
 
     if (lbl_8057D6A0.field_0x38.rom == ROM_E3_TITLE || lbl_8057D6A0.field_0x38.rom == ROM_TGS) {
         new TStageKeyNoInput(setParent, 60.0f);
     }
     fn_802064E4();
-    UnkTaskManager_8001C4F8::Instance()->GetLayer(10);
+    TaskManager::Instance()->GetTaskRoot(10);
     LandDispManager::CreateAll();
 
     float mipmapK = TGameDefaultParam::Instance()
@@ -208,12 +208,12 @@ bool StageManager::stageInitialize() {
     UnkManager_8003A840::Instance()->field_0x180C = mipmapK;
     fn_801D1E64(UnkManager_8003A840::Instance()->s_worldTable[0].disp);
 
-    Task *stageParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(15);
+    Task *stageParent = TaskManager::Instance()->GetTaskRoot(15);
     fn_801E769C(stageParent);
     fn_80058A04(stageParent);
     MissionManager::Instance()->Initialize(stageParent, lbl_8057D6A0.field_0xA8.GetStageIndex());
     fn_8029773C(stageParent);
-    UnkTaskManager_8001C4F8::Instance()->GetLayer(3);
+    TaskManager::Instance()->GetTaskRoot(3);
     field_0x14 = 0;
 
     fn_801D6340(
@@ -303,7 +303,7 @@ bool StageManager::stageFinalize() {
     fn_80206494();
     Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance()->fn_801D9E00();
     LandDispManager::FinishAll();
-    UnkTaskManager_8001C4F8::Instance()->ResetScene();
+    TaskManager::Instance()->ResetScene();
     fn_801DCCA8(
         Singleton<UnkCharInfoTable_800DDF20, CreateStatic<UnkCharInfoTable_800DDF20> >::Instance());
     fn_801D2D14(0);
@@ -477,7 +477,7 @@ extern "C" void fn_801775B0(void *manager) {
             UnkBlockFile_8003AB68 *data =
                 static_cast<UnkBlockFile_8003AB68 *>(fn_8004C358(s_stageArchive, index, 0, 0));
             TBlockManage *blocks =
-                new TBlockManage(UnkTaskManager_8001C4F8::Instance()->GetLayer(10), 0, 0, 0);
+                new TBlockManage(TaskManager::Instance()->GetTaskRoot(10), 0, 0, 0);
             blocks->fn_8003AB68(data);
             printf("ブロックデータ%sの読み込み完了\n", entry->name);
         } else if (strstr(entry->name, "ADB") != 0) {

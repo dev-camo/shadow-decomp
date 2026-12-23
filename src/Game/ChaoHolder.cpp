@@ -30,7 +30,7 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -148,7 +148,7 @@ class ChaoHolder : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 and its Chao (name inferred). */
+    /* Creates the gadget under task root 11 and its Chao (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Reads the parameters from the owner (name inferred). */
@@ -495,7 +495,7 @@ extern "C" void fn_8012DE94(void) {
 extern "C" void fn_8012DE90(void) {}
 
 void ChaoHolder::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    ChaoHolder *holder = new ChaoHolder(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    ChaoHolder *holder = new ChaoHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
 
     holder->CreateChao(owner);
 }

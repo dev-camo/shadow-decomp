@@ -18,7 +18,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -364,7 +364,7 @@ extern "C" void fn_80121B04(void) {
 extern "C" void fn_80121B00(void) {}
 
 void Stick::Stick::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Stick(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new Stick(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 /* The label callback of the "weapon" parameter: for the cursor's entry 1, the name that

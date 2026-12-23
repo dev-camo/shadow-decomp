@@ -460,7 +460,7 @@ class UnkObject_801723E0 : public Sonicteam::System::Singleton<UnkObject_801723E
     void fn_8017430C(int eventId);
     /* Does nothing; StageManager::stageFinalize calls it (USA 0x801743B8). */
     void fn_801743B8();
-    /* Creates the folder task on task layer 3 and resets the other two members;
+    /* Creates the folder task on task root 3 and resets the other two members;
      * StageManager::stageInitialize calls it (USA 0x801743BC; see Game/TPjsEventFolder.h). */
     void fn_801743BC();
 

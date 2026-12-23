@@ -20,7 +20,7 @@
 #include "Game/UnkRenderManager_800289B0.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/fn_8003815C.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include <cstdio>
@@ -551,8 +551,7 @@ UnkBlockPart_8003A540 *UnkManager_8003A840::CreatePart(UnkBlockFile_8003AB68 *da
     UnkBlockPart_8003A540 *part = FindFreePart();
     if (part != NULL) {
         memset(part, 0, sizeof(*part));
-        new LandALoadMananger(UnkTaskManager_8001C4F8::Instance()->GetLayer(10), data->m_name,
-                              block, part);
+        new LandALoadMananger(TaskManager::Instance()->GetTaskRoot(10), data->m_name, block, part);
     }
     return part;
 }

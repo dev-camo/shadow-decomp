@@ -20,7 +20,7 @@
 #include "Game/fn_8004962C.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "layout_check.h"
@@ -66,7 +66,7 @@ extern "C" void fn_80227DB8(void) {
 extern "C" void fn_80227DB4(void) {}
 
 void ArkCannon::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ArkCannon(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ArkCannon(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void ArkCannon::UpdateBody(float dt) {

@@ -19,7 +19,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -73,7 +73,7 @@ extern "C" void fn_80318DB4(void) {
 extern "C" void fn_80318DB0(void) {}
 
 void Researcher::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Researcher(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new Researcher(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void Researcher::UpdateBody(float dt) {

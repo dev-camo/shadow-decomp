@@ -12,7 +12,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 
 const char *ElecSecurityCodeGenerator::s_name = "ElecSecurityCodeGenerator";
@@ -177,7 +177,7 @@ extern "C" void fn_80157C04(void) {
 }
 
 void ElecSecurityCodeGenerator::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecSecurityCodeGenerator(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecSecurityCodeGenerator(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

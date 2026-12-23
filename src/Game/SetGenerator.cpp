@@ -15,7 +15,7 @@
 #include "Game/UnkObject_8027C3C4.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "Game/WakeupByRangeEventArgs.h"
 #include "boost/shared_ptr.hpp"
 
@@ -338,7 +338,7 @@ extern "C" void fn_8027BF70(void) {}
 extern "C" void fn_8027BF6C(void) {}
 
 void SetGenerator::SetGenerator::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
     new SetGenerator(parent, owner);
 }
 

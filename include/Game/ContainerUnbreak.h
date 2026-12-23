@@ -58,7 +58,7 @@ class ContainerUnbreak : public Gadget {
      * UpdateModelMatrix and the model's fn_8016108C. */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* The descriptor's factory: creates the gadget under task layer 11 (only when the allocation
+    /* The descriptor's factory: creates the gadget under task root 11 (only when the allocation
      * succeeds; the result is not kept). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 

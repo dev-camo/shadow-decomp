@@ -26,7 +26,7 @@
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include <cstdio>
 #include <cstring>
 
@@ -502,7 +502,7 @@ extern "C" void fn_8017BA34() {
 }
 
 void EggPawn::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new EggPawn(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
+    new EggPawn(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 
 static const char *s_appearTypeLabels[4] = {

@@ -25,7 +25,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -80,7 +80,7 @@ class CandleStick : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Reads the parameter, the com id, the position and the rotation from the owner (name
@@ -158,7 +158,7 @@ extern "C" void fn_8012D654(void) {
 }
 
 void CandleStick::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new CandleStick(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new CandleStick(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void CandleStick::UpdateBody(float dt) {

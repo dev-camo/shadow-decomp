@@ -52,7 +52,7 @@
 #include "Game/fn_80305BE8.h"
 #include "Game/fn_803560C8.h"
 #include "Game/fn_804157E8_motion_control.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "CRI/crimwsfd.h"
 #include "layout_check.h"
 #include "rw/rpuvanim.h"
@@ -175,12 +175,12 @@ bool fn_801E2234(void) {
 
     fn_8004EA88(&arg);
     UnkHandleTableSingleton_80045A00::Instance();
-    UnkTaskManager_8001C4F8::Instance();
+    TaskManager::Instance();
     UnkLayerManager_80046178::Instance();
     fn_802E59A0(Sonicteam::System::Singleton<
                 UnkManager_80117514,
                 Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance());
-    UnkFileManager_800371D8::Instance()->Init(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
+    UnkFileManager_800371D8::Instance()->Init(TaskManager::Instance()->GetTaskRoot(0));
     TGameDefaultParam::Instance()->fn_801E0258();
     TGameDefaultParam::Instance()->fn_801E0194("nukkoro.inf");
     TGameDefaultParam::Instance()->fn_801E0194("nukkoro2.inf");
@@ -191,23 +191,23 @@ bool fn_801E2234(void) {
 
     file_manager->m_exists = fn_801E2718;
     fn_800CBB10(&lbl_8057D6A0);
-    lbl_805EE190 = UnkTaskManager_8001C4F8::Instance()->GetLayer(0);
+    lbl_805EE190 = TaskManager::Instance()->GetTaskRoot(0);
     fn_80349F28(UnkObjectSingleton_80051734::Instance());
-    new GamePeripheralTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
+    new GamePeripheralTask(TaskManager::Instance()->GetTaskRoot(0));
     fn_803563C0();
     Vibration::Manager::Instance()->fn_8034B4F4();
     fn_801D0AD8();
     fn_801D6858(UnkSoundManagerSingleton_80053164::Instance());
-    new AudioManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(1));
-    new AudioLoopManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(1));
-    new TDestroyManager(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
+    new AudioManagerTask(TaskManager::Instance()->GetTaskRoot(1));
+    new AudioLoopManagerTask(TaskManager::Instance()->GetTaskRoot(1));
+    new TDestroyManager(TaskManager::Instance()->GetTaskRoot(0));
     fn_801D6644(UnkSoundManagerSingleton_80053164::Instance());
     fn_801D656C(UnkSoundManagerSingleton_80053164::Instance());
 
     if (lbl_8057D6A0.field_0x50 == 50) {
-        fn_8003727C(UnkTaskManager_8001C4F8::Instance()->GetLayer(3), 1);
+        fn_8003727C(TaskManager::Instance()->GetTaskRoot(3), 1);
     } else {
-        fn_8003727C(UnkTaskManager_8001C4F8::Instance()->GetLayer(3), 0);
+        fn_8003727C(TaskManager::Instance()->GetTaskRoot(3), 0);
     }
 
     UnkObject_801E59B8::Instance()->fn_801E590C(1);
@@ -215,7 +215,7 @@ bool fn_801E2234(void) {
     Sonicteam::System::Singleton<UnkObject_802BE4C0,
                                  Sonicteam::System::CreateStatic<UnkObject_802BE4C0> >::Instance()
         ->fn_802BE410();
-    new NowLoading(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
+    new NowLoading(TaskManager::Instance()->GetTaskRoot(0));
     fn_802BEBE0(-1);
     TPauseManager::fn_801E3F24();
     UnkMotionSystem_800151EC::Instance();
@@ -223,13 +223,13 @@ bool fn_801E2234(void) {
     UnkResourceManager_800122D4 *resource_manager = UnkResourceManager_800122D4::Instance();
 
     resource_manager->field_0x14 = 0x17;
-    new ResourceManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
+    new ResourceManagerTask(TaskManager::Instance()->GetTaskRoot(0));
     new SonicteamUSA::System::DebugDisp;
     UnkManager_8003A840::Instance();
-    fn_8004414C(UnkTaskManager_8001C4F8::Instance()->GetLayer(0),
+    fn_8004414C(TaskManager::Instance()->GetTaskRoot(0),
                 UnkLayerManager_80046178::Instance()->GetLevel(15));
     UnkRegistry_8010A458::Instance();
-    new TextureUVAnimManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(0));
+    new TextureUVAnimManagerTask(TaskManager::Instance()->GetTaskRoot(0));
     UnkRegistry_801DE414Singleton::Instance();
     fn_801DDEF0();
     fn_800AD3A8(CHARACTER_SHADOW);
@@ -282,7 +282,7 @@ bool fn_801E1EB8(void) {
             return false;
         }
 
-        UnkTaskManager_8001C4F8::Instance()->Update(l_frameTime);
+        TaskManager::Instance()->Update(l_frameTime);
         l_started = true;
         return true;
     }
@@ -302,7 +302,7 @@ bool fn_801E1EB8(void) {
     }
 
     fn_804157E8(60.0f / static_cast<float>(lbl_8057D6A0.field_0x50) * static_cast<float>(frames));
-    UnkTaskManager_8001C4F8::Instance()->Update(l_frameTime);
+    TaskManager::Instance()->Update(l_frameTime);
     TPauseManager::Instance()->fn_801E3EC4();
 
     if (g_unk805EF9A8->UnkSlot2()) {
@@ -313,9 +313,9 @@ bool fn_801E1EB8(void) {
 
         delete g_unk805EF9A8;
         g_unk805EF9A8 = 0;
-        UnkTaskManager_8001C4F8::Instance()->Update(l_frameTime);
-        UnkTaskManager_8001C4F8::Instance()->Update(l_frameTime);
-        UnkTaskManager_8001C4F8::Instance()->Update(l_frameTime);
+        TaskManager::Instance()->Update(l_frameTime);
+        TaskManager::Instance()->Update(l_frameTime);
+        TaskManager::Instance()->Update(l_frameTime);
         TDestroyManager::DestroyAll();
         UnkObject_801E59B8::Instance()->fn_801E5860();
 

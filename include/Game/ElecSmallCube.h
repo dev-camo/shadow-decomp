@@ -12,7 +12,7 @@ class ElecSmallCube : public Gadget {
     virtual ~ElecSmallCube();
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
-    /* Allocates the gadget under task layer 11 (name inferred). */
+    /* Allocates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
     /* Copies the owner position and rotation (name inferred). */
     void CopyFromOwner(UnkGadgetOwner_800C9CD0 *owner);

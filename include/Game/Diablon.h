@@ -155,7 +155,7 @@ class Diablon : public CharInfo {
     virtual void fn_801DC980(CharCommand *command);
 
     /* Sets field_0xCC to m_params->field_0x00 and field_0xD0 to 0, then creates the Controller task
-     * under the task that UnkTaskManager_8001C4F8::GetLayer returns for index 7, the Executer task
+     * under the task that TaskManager::GetTaskRoot returns for index 7, the Executer task
      * under parent and the Effect task under the Executer, stores 8 in the byte at 0xBC and has the
      * Executer build the parts (fn_802DA06C). m_self must hold a live pointer (the Executer stores
      * itself through it), m_params must be valid, and both task allocations must succeed: the

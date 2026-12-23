@@ -73,7 +73,7 @@ UnkTick fn_8004EE64(const UnkTick &second, const UnkTick &first);
 void fn_8004EE88(Task *task);
 }
 
-/* Set while the task manager pauses the task tree (UnkTaskManager_8001C4F8::Pause and Resume; USA
+/* Set while the task manager pauses the task tree (TaskManager::Pause and Resume; USA
  * (GUPE8P) .sbss 0x805EE1DC). */
 extern u8 lbl_805EE1DC;
 

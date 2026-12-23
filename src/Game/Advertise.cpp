@@ -9,7 +9,7 @@
 #include "Game/UnkManager_801D3140.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_802062FC.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "layout_check.h"
 
 Advertise::Advertise() {
@@ -47,7 +47,7 @@ bool Advertise::UnkSlot3() {
         m_task->Finish();
     }
     fn_801D615C(UnkSoundManagerSingleton_80053164::Instance(), 0);
-    UnkTaskManager_8001C4F8::Instance()->ResetScene();
+    TaskManager::Instance()->ResetScene();
     return true;
 }
 

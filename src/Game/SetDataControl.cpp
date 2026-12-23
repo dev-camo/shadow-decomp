@@ -11,7 +11,7 @@
 #include "Game/WakeupByRangeEventArgs.h"
 #include "Game/fn_80043C58.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include <cstring>
 
 inline void SetDataControl::ResetOwners() {
@@ -435,7 +435,7 @@ void SetDataControl::fn_800CA258() {
     for (int i = 0; i < OWNER_COUNT; i++) {
         m_records[i].flags |= 4;
     }
-    UnkTaskManager_8001C4F8::Instance()->fn_801EB2C4();
+    TaskManager::Instance()->fn_801EB2C4();
 }
 
 void SetDataControl::fn_800CA1E0() {
@@ -452,7 +452,7 @@ void SetDataControl::fn_800CA194() {
     for (int i = 0; i < OWNER_COUNT; i++) {
         m_records[i].flags |= 4;
     }
-    UnkTaskManager_8001C4F8::Instance()->fn_801EB2C4();
+    TaskManager::Instance()->fn_801EB2C4();
 }
 
 void SetDataControl::fn_800CA0CC() {

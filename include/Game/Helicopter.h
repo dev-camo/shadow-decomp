@@ -107,7 +107,7 @@ class Helicopter : public Gadget {
      * half length 2.5 and radius "CircleRadius". */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11. */
+    /* Creates the gadget under task root 11. */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position and its rotation (converted to radians) into the character

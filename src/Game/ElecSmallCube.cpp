@@ -6,7 +6,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8006_resource_list.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -172,7 +172,7 @@ extern "C" void fn_8021AD94() {
 extern "C" void fn_8021AD90() {}
 
 void ElecSmallCube::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecSmallCube(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecSmallCube(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_8054588C = {

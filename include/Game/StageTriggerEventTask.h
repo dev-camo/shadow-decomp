@@ -6,7 +6,7 @@
 #include "layout_check.h"
 
 /* StageTriggerEventTask (class name from RTTI, with Task as its only base): the 0x30-byte task that
- * fn_8025DBC0 creates under task layer 3 after it starts a stage event. Its Update waits for the
+ * fn_8025DBC0 creates under task root 3 after it starts a stage event. Its Update waits for the
  * event to finish and then requests the next stage action (behaviour inferred from its body). */
 class StageTriggerEventTask : public Task {
   public:

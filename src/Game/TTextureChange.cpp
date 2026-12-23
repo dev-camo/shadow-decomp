@@ -4,7 +4,7 @@
 #include "Game/TTextureChange.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/UnkFileManager_800371D8.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include <cstdio>
@@ -15,8 +15,7 @@ UnkHandle_80039ED4 TTextureChange::Create(UnkTextureAnimDesc_8004F22C *descs, in
     if (parent != NULL) {
         return *(new TTextureChange(parent, descs, count, name))->fn_80039ED4();
     }
-    return *(new TTextureChange(UnkTaskManager_8001C4F8::Instance()->GetLayer(3), descs, count,
-                                name))
+    return *(new TTextureChange(TaskManager::Instance()->GetTaskRoot(3), descs, count, name))
                 ->fn_80039ED4();
 }
 

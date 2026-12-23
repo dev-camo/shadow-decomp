@@ -8,7 +8,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 
 using Sonicteam::System::Geometry::Line;
@@ -140,7 +140,7 @@ extern "C" void fn_8027B968(void) {
 extern "C" void fn_8027B964(void) {}
 
 void Magma::SetMagma::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new SetMagma(parent, owner);
 }

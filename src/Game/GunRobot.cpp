@@ -23,7 +23,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include <cstring>
 #include "Game/fn_804157E8_motion_control.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 /* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
 const UnkEnemyParaEntry_800C9178 lbl_805F54A0[1] = {
@@ -475,7 +475,7 @@ extern "C" void fn_80194F9C() {
 }
 
 void GunRobotTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new GunRobotTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
+    new GunRobotTask(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 
 static const char *s_actionTypeLabels[3] = {

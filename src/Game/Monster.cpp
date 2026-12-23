@@ -14,7 +14,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -110,7 +110,7 @@ extern "C" void fn_801392A0(void) {
 extern "C" void fn_8013929C(void) {}
 
 void Monster::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new Monster(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new Monster(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void Monster::UpdateBody(float dt) {

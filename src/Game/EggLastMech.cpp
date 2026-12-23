@@ -51,7 +51,7 @@
 #include <cstdio>
 #include "Game/RangeBase.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -569,7 +569,7 @@ void EggLastMech::fn_802FADB4(int kind, int index) {
 
 /* Passes kind 2 and parameters (the position of the model's frame kTargetFrame, the offset
  * (0, 100, 0) plus half of field_0x18 when arg is 1, 10, true and 20 in field_0x1C) to
- * fn_80209B58 under task layer 14, and plays sound 0x6037 at that position. */
+ * fn_80209B58 under task root 14, and plays sound 0x6037 at that position. */
 void EggLastMech::fn_802FACE8(int arg) {
     Vector3 offset(0.0f, 100.0f, 0.0f);
     if (arg == 1) {
@@ -578,7 +578,7 @@ void EggLastMech::fn_802FACE8(int arg) {
     Vector3 position = m_model->fn_802CD508(kTargetFrame);
     UnkParams_80145B58 params(position, offset, 10.0f, true);
     params.field_0x1C = 20.0f;
-    fn_80209B58(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), 2, &params);
+    fn_80209B58(TaskManager::Instance()->GetTaskRoot(14), 2, &params);
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6037, &position, 0, 1);
 }
 

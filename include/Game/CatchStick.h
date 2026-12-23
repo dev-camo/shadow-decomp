@@ -28,7 +28,7 @@ class CatchStick : public Gadget {
      * the line with fn_802E0B58 and the colour lbl_805F06D8. */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position and its rotation, converted from degrees to radians

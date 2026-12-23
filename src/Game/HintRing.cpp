@@ -32,7 +32,7 @@
 #include "Game/UnkString_8004F888.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include "boost/bind.hpp"
@@ -287,7 +287,7 @@ extern "C" void fn_801099C8(void) {
 extern "C" void fn_801099C4(void) {}
 
 void HintRing::SetHintRing::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new SetHintRing(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new SetHintRing(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 /* The labels of the "Brunch" parameter: for a value of 0 or more, and for a negative value. */

@@ -68,7 +68,7 @@ class SetBaseDoor : public Gadget {
      * given by the parameters (as the constructor does) and calls fn_8015BE64. */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11. */
+    /* Creates the gadget under task root 11. */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* With 0 shows m_model and hides m_motionModel, with 1 the other way round (fn_8016271C shows

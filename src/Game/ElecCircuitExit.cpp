@@ -8,7 +8,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rwcore.h"
@@ -26,7 +26,7 @@ class ElecCircuitExit : public Gadget {
     /* Re-reads the owner's settings (name inferred). */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the exit gadget under task layer 11 (name inferred). */
+    /* Creates the exit gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position, rotation and byte setting into the gadget (name inferred). */
@@ -84,7 +84,7 @@ extern "C" void fn_802C8100(void) {}
 extern "C" void fn_802C80FC(void) {}
 
 void ElecCircuitExit::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecCircuitExit(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecCircuitExit(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 GadgetTypeInfo lbl_80557B00 = {

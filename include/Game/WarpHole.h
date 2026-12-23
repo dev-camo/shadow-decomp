@@ -57,7 +57,7 @@ class ManagerTask : public Task {
      * finish in this update (behaviour inferred). */
     virtual void Update(float dt);
 
-    /* Create a ManagerTask under task layer 11 (names inferred). fn_80117668 calls the first, which
+    /* Create a ManagerTask under task root 11 (names inferred). fn_80117668 calls the first, which
      * passes -1 as the com id, so that the task uses no entry of the table. The position and the
      * user are taken by reference (inferred: the bytes pass addresses). */
     static void Create(const Vector3 &position, const boost::shared_ptr<Player::Player> &user);
@@ -109,7 +109,7 @@ class SetWarpHole : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 (name inferred). */
+    /* Creates the gadget under task root 11 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position, rotation and com id, returns to state 0 and passes field_0x4C

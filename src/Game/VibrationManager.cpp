@@ -2,7 +2,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800B74B4.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 
 namespace Vibration {
 
@@ -20,7 +20,7 @@ void ManagerTask::Update(float dt) {
 }
 
 Manager::Manager() : m_state(0), m_activeCount(1), m_task(NULL) {
-    m_task = new ManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(4));
+    m_task = new ManagerTask(TaskManager::Instance()->GetTaskRoot(4));
     m_units.reserve(2);
     for (int pad = 0; pad < 2; pad++) {
         m_units.push_back(boost::shared_ptr<ManagerUnit>(new ManagerUnit(pad)));

@@ -25,7 +25,7 @@
 #include "Game/Singleton.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkRenderManager_800289B0.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "boost/function.hpp"
@@ -173,7 +173,7 @@ void LightColli::OnCommand(CharCommand &command) {}
 extern "C" void fn_801EF034(void) {
     if (UnkLightColliManager_801EEA70::Instance()->m_masterTask == 0) {
         UnkLightColliManager_801EEA70::Instance()->m_masterTask =
-            new LightColliMasterTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(15));
+            new LightColliMasterTask(TaskManager::Instance()->GetTaskRoot(15));
     }
 }
 
@@ -185,7 +185,7 @@ extern "C" void fn_801EEFF4(void) {
 }
 
 void LightColli::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new LightColli(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new LightColli(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void LightColli::CreateCollision() {

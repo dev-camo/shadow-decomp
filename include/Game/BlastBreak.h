@@ -38,7 +38,7 @@ class BlastBreak : public Gadget {
      * the model pointer is not checked. */
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner);
 
-    /* Creates the gadget under task layer 11 when its allocation succeeds (name inferred). */
+    /* Creates the gadget under task root 11 when its allocation succeeds (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* Copies the owner's position and rotation into the character info (whose pointer is not

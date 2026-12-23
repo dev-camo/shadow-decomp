@@ -23,7 +23,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8006_resource_list.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -196,7 +196,7 @@ extern "C" void fn_800D6050(void) {
 extern "C" void fn_800D604C(void) {}
 
 void RollCircle::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new RollCircle(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new RollCircle(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 RollCircle::RollCircle(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner) {

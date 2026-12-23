@@ -14,7 +14,7 @@
 #include "Game/EffectLauncher.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerBase.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "boost/bind.hpp"
@@ -205,7 +205,7 @@ void ThrowObjectImpl::OnAttackCallback1(AttackCallbackParam &param) {
 ThrowObject::ThrowObject(const boost::weak_ptr<CharInfo> &owner, const Vector3 &position,
                          const Vector3 &velocity, const Vector3 &acceleration, float radius,
                          float range)
-    : Task(UnkTaskManager_8001C4F8::Instance()->GetLayer(11)), m_impl(new ThrowObjectImpl()) {
+    : Task(TaskManager::Instance()->GetTaskRoot(11)), m_impl(new ThrowObjectImpl()) {
     m_name = "ThrowObject";
 
     m_impl->m_position = m_impl->m_prevPosition = position;

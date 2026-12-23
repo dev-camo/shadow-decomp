@@ -19,7 +19,7 @@
 #include "Game/UnkSphere_80035CEC.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 
 static UnkSphere_80035CEC s_sphere(Vector3(0.0f, 0.0f, 0.0f), 25.0f);
@@ -64,7 +64,7 @@ EggMeca310::EggMeca310(Task *parent, UnkGadgetOwner_800C9CD0 *owner, bool flag)
     : BossRootTask(parent, owner, flag, &m_varParam) {}
 
 void EggMeca310::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new EggMeca310(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner, false);
+    new EggMeca310(TaskManager::Instance()->GetTaskRoot(14), owner, false);
 }
 
 extern "C" void fn_802EAE2C(void) {}

@@ -9,7 +9,7 @@
 #include "Game/Render.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <dolphin/types.h>
@@ -28,7 +28,7 @@ bool fn_802E3B64(void) {
     if (s_instance != 0) {
         return false;
     }
-    new GiGameOver(UnkTaskManager_8001C4F8::Instance()->GetLayer(3));
+    new GiGameOver(TaskManager::Instance()->GetTaskRoot(3));
     return true;
 }
 

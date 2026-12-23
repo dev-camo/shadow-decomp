@@ -131,7 +131,7 @@ class BkWorm : public EnemyTemplate<BkWormBase, BkWormAI> {
     virtual void fn_8019B35C(UnkGadgetOwner_800C9CD0 *owner);
     virtual void fn_8019B360(UnkGadgetOwner_800C9CD0 *owner);
     virtual bool fn_80187CBC();
-    /* Allocates the enemy under task layer 14 (name inferred). */
+    /* Allocates the enemy under task root 14 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
     static const char *s_name;
 };

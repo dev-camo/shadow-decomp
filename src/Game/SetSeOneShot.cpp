@@ -16,7 +16,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 
 using SonicteamUSA::System::Collision::CollisionResultList;
@@ -33,7 +33,7 @@ SetSeOneShot::SetSeOneShot(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadge
 SetSeOneShot::~SetSeOneShot() {}
 
 void SetSeOneShot::Create(UnkGadgetOwner_800C9CD0 *owner) {
-    new SetSeOneShot(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new SetSeOneShot(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 void SetSeOneShot::UpdateBody(float dt) {

@@ -21,7 +21,7 @@
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -437,7 +437,7 @@ extern "C" void fn_80125620(void) {
 extern "C" void fn_8012561C(void) {}
 
 void TurnOver::TurnOverTask::CreateTurnOver(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new TurnOverTask(parent, owner, RESOURCE_STAGE_GADGET, "TURNOVER.BIN");
 }
@@ -449,7 +449,7 @@ extern "C" void fn_8012558C(void) {
 extern "C" void fn_80125588(void) {}
 
 void TurnOver::TurnOverTask::CreateTank(UnkGadgetOwner_800C9CD0 *owner) {
-    Task *parent = UnkTaskManager_8001C4F8::Instance()->GetLayer(11);
+    Task *parent = TaskManager::Instance()->GetTaskRoot(11);
 
     new TurnOverTask(parent, owner, RESOURCE_COMMON_GADGET, "TANK.BIN");
 }

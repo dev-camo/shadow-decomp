@@ -160,7 +160,7 @@ inline RpClump *TOneFile::LoadClump(const char *name) {
     return index != -1 ? fn_8004BB24(this, index, 0, 0) : 0;
 }
 
-/* The task of layer 0, stored by GameSystem's fn_801E2234 and used as parent for TOneFileNotice
+/* Task root 0, stored by GameSystem's fn_801E2234 and used as parent for TOneFileNotice
  * and TOneFileAsync<T> tasks (USA (GUPE8P) .sbss 0x805EE190; defined in TOneFile.cpp). */
 extern Task *lbl_805EE190;
 /* Count of asynchronous TOneFileAsync<T> loads in flight, checked by

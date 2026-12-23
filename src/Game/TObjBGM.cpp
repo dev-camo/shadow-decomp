@@ -11,7 +11,7 @@
 #include "Game/Task.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "layout_check.h"
 #include <cstring>
 
@@ -292,8 +292,7 @@ void fn_801D80AC(void) {
              * When fn_8004EAC0 returns false (the constructor sets flag 0x01 when ADXT_Create
              * fails), the pointer is cleared without deleting the task, and the work area the task
              * still holds is freed. */
-            s_bgm[i] =
-                new TObjBGM(UnkTaskManager_8001C4F8::Instance()->GetLayer(1), i, s_bgmWork[i]);
+            s_bgm[i] = new TObjBGM(TaskManager::Instance()->GetTaskRoot(1), i, s_bgmWork[i]);
             if (!fn_8004EAC0(s_bgm[i])) {
                 s_bgm[i] = 0;
                 fn_80049B34(s_bgmWork[i]);
@@ -309,8 +308,8 @@ void fn_801D80AC(void) {
         if (s_serifWork[i]) {
             /* Here a null task (failed operator new) and a false fn_8004EAC0 both clear the pointer
              * and free the work area; a task that exists is not deleted. */
-            s_serif[i] = new TObjSERIF(UnkTaskManager_8001C4F8::Instance()->GetLayer(1), i,
-                                       s_serifWork[i], 0);
+            s_serif[i] =
+                new TObjSERIF(TaskManager::Instance()->GetTaskRoot(1), i, s_serifWork[i], 0);
             if (!s_serif[i] || !fn_8004EAC0(s_serif[i])) {
                 s_serif[i] = 0;
                 fn_80049B34(s_serifWork[i]);

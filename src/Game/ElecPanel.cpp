@@ -27,7 +27,7 @@
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleCharaColliMove.h"
 #include "Game/fn_8006_resource_list.h"
@@ -356,7 +356,7 @@ static void fn_80259494(void) {
     UnkObjectSingleton_8025BEEC::Instance()->fn_8025BE54();
     if (UnkObjectSingleton_8025BEEC::Instance()->field_0x2C == 0) {
         UnkObjectSingleton_8025BEEC::Instance()->field_0x2C =
-            new ElecPanelManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(15));
+            new ElecPanelManagerTask(TaskManager::Instance()->GetTaskRoot(15));
     }
 }
 
@@ -369,7 +369,7 @@ static void fn_8025944C(void) {
 
 /* The descriptor's create callback. */
 static void fn_802593F8(UnkGadgetOwner_800C9CD0 *owner) {
-    new ElecPanel(UnkTaskManager_8001C4F8::Instance()->GetLayer(11), owner);
+    new ElecPanel(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
 static const char *s_colourLabels[4] = {"Color : Red", "Color : Yellow", "Color : Green",

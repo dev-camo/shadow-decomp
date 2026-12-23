@@ -19,9 +19,8 @@ class UnkObject_802E4908 : public Sonicteam::System::Singleton<UnkObject_802E490
     UnkObject_802E4908();
 
     /* Takes a reference. Without a task, calls fn_80299FE0 and stores the task that fn_80299F14
-     * creates under the task manager's layer 0 parent
-     * (UnkTaskManager_8001C4F8::Instance()->GetLayer(0)); if that allocation fails, the next call
-     * tries again. Returns the task (return type inferred: the only caller ignores it). */
+     * creates under task root 0; if that allocation fails, the next call tries again. Returns the
+     * task (return type inferred: the only caller ignores it). */
     Task *fn_802E48A8();
     /* Drops a reference. While references remain, returns true. Otherwise returns false when
      * there is no task, without calling fn_80299F5C, and else marks the task finished, forgets

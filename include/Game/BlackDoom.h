@@ -15,7 +15,7 @@ class BlackDoom : public BossRootTask {
     virtual ~BlackDoom();
     virtual void Init();
 
-    /* Creates the boss under task layer 14 (name inferred). */
+    /* Creates the boss under task root 14 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* 0x38 */ BlackDoomVarParam m_varParam;

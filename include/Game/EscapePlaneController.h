@@ -19,7 +19,7 @@ class UnkPathCtrl_8025FE00;
 namespace EscapePlaneController {
 
 /* EscapePlaneController::Controller (class name from RTTI, with Task as its only base): the task
- * that the ESCAPE_PLANE file creates under task layer 6 for its EscapePlane::SetEscapePlane (vtable
+ * that the ESCAPE_PLANE file creates under task root 6 for its EscapePlane::SetEscapePlane (vtable
  * 0x8054BA00). The constructor builds a character info (fn_8015CD90(0x80, 4)), installs OnCommand
  * as its command handler, keeps the object at 0x30, clears the pointer at 0x38 and the state at
  * 0x3C, sets the wait time at 0x40 to 0 and clears the flags at 0x44. Member, method and state

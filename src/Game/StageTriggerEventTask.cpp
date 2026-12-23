@@ -9,7 +9,7 @@
 #include "Game/UnkManager_80178678.h"
 #include "Game/UnkManager_801D3140.h"
 #include "Game/Singleton.h"
-#include "Game/UnkTaskManager_8001C4F8.h"
+#include "Game/TaskManager.h"
 #include <cstdio>
 
 /* The path of the last event scene file, built by fn_8025DBC0. */
@@ -60,9 +60,9 @@ bool fn_8025DBC0(UnkManager_80178678 *manager, int filter) {
         }
         if (filter != 1) {
             if (manager->field_0x0) {
-                new StageTriggerEventTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(3), true);
+                new StageTriggerEventTask(TaskManager::Instance()->GetTaskRoot(3), true);
             } else {
-                new StageTriggerEventTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(3), false);
+                new StageTriggerEventTask(TaskManager::Instance()->GetTaskRoot(3), false);
             }
         }
         return true;

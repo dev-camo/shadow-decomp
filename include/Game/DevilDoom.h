@@ -15,7 +15,7 @@ class DevilDoom : public BossRootTask {
     virtual ~DevilDoom();
     virtual void Init();
 
-    /* Creates the boss under task layer 14 (name inferred). */
+    /* Creates the boss under task root 14 (name inferred). */
     static void Create(UnkGadgetOwner_800C9CD0 *owner);
 
     /* 0x38 */ DevilDoomVarParam m_varParam;
