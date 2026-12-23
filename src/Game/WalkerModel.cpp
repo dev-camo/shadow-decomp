@@ -99,8 +99,12 @@ class WalkerModelImpl {
     /* State 3: installs OnMotionEvent as the model's motion event callback and plays motion 11,
      * then moves to step 2, where it stays, once the model has moved on to another motion. */
     void fn_8020EA14(float dt);
-    /* State 4 (name inferred): plays motion 13 once. */
+    /* States 4 and 5 (names inferred): play motion 13 or 14 once. The game has no copies of these
+     * two: the compiler expanded them in UpdateState (USA (GUPE8P) 0x8020EF10 and 0x8020EF40) and
+     * the linker dropped the functions. The North American Xbox release still has them, at 0x2576D0
+     * and 0x2576F0. */
     void UpdateState4(float dt);
+    void UpdateState5(float dt);
     /* State 6: starts the effects on frames 4 and 5 and plays motion 15. */
     void fn_8020E6D0(float dt);
     /* Sets flag 3 for the motion event 0x5000. */
@@ -160,6 +164,16 @@ class WalkerModelImpl {
         }
     }
 
+    /* Goes to a step of the state. Matching workaround: an inferred inline member (name inferred),
+     * of which no copy is known. fn_8020EDDC stays a call in UpdateState (USA (GUPE8P) 0x8020EEF8)
+     * although it is short enough to be expanded like the handlers of states 4 and 5, which the
+     * compiler does only to a function that contains a call that could be expanded as well. The
+     * four changes of the step are one candidate; an inline member around its call of fn_8022EF0C
+     * would explain it as well. Revisit when a release with a copy turns up. */
+    void SetStep(int step) {
+        m_substate = step;
+    }
+
     int GetState() {
         return m_state;
     }
@@ -185,14 +199,9 @@ WalkerModelImpl::WalkerModelImpl(TVehicleBase *owner) : m_model(0), m_flags(), m
     SetState(0);
 }
 
-/* Matching workaround: #pragma auto_inline on keeps boost::checked_delete<WalkerModelImpl> out of
- * line in scoped_ptr::~scoped_ptr under -inline noauto. Revisit when the file is built with
- * automatic inlining. */
-#pragma auto_inline on
 WalkerModelImpl::~WalkerModelImpl() {
     DestroyModel();
 }
-#pragma auto_inline reset
 
 /* While flag 1 is set, the model is shown while the task system's flag is set or bit 0 of
  * lbl_8057D6A0.field_0x88.field_0x0 is clear, and hidden otherwise. The motion advances in every
@@ -223,7 +232,7 @@ void WalkerModelImpl::fn_8020EFC8() {
 
 void WalkerModelImpl::SetState(int state) {
     m_state = state;
-    m_substate = 0;
+    SetStep(0);
     StopEffects();
     m_model->fn_8022ECBC();
 }
@@ -244,12 +253,7 @@ void WalkerModelImpl::UpdateState(float dt) {
         UpdateState4(dt);
         break;
     case 5:
-        switch (m_substate) {
-        case 0:
-            m_model->fn_8022EF30(14, 0.0f);
-            m_substate++;
-            break;
-        }
+        UpdateState5(dt);
         break;
     case 6:
         fn_8020E6D0(dt);
@@ -265,23 +269,23 @@ void WalkerModelImpl::fn_8020EDDC(float dt) {
     case 0:
         motion = 0;
         if (speed > 0.5f) {
-            m_substate = 1;
+            SetStep(1);
         }
         break;
     case 1:
         motion = 1;
         /* The original's literal is 0x3DCCCCCC, one step below 0.1f (0x3DCCCCCD). */
         if (speed < 0.099999994f) {
-            m_substate = 0;
+            SetStep(0);
         }
         if (speed > 50.0f) {
-            m_substate = 2;
+            SetStep(2);
         }
         break;
     case 2:
         motion = 2;
         if (speed < 30.0f) {
-            m_substate = 1;
+            SetStep(1);
         }
         break;
     }
@@ -295,7 +299,7 @@ void WalkerModelImpl::fn_8020ED30(float dt) {
     switch (m_substate) {
     case 0:
         m_model->fn_8022EF30(4, 5.0f);
-        m_substate = 100;
+        SetStep(100);
         break;
     case 100:
         if (m_model->fn_8022EF0C() != 4) {
@@ -340,14 +344,6 @@ void WalkerModelImpl::fn_8020EA14(float dt) {
     }
 }
 
-/* Matching workaround: #pragma auto_inline on lets UpdateState inline the state 4 handler below,
- * as the original does (its body is in UpdateState at USA (GUPE8P) 0x8020EF10-0x8020EF3C), while
- * its out-of-line copy, which nothing calls and the link drops, keeps the literals in the
- * original's .sdata2 order (0x805F6AB8 0.0f, 0x805F6AC0 30.0f). With state 4's body written in
- * the switch, 30.0f moves after 50.0f. State 5's body is written in the switch: a handler of its
- * own changes no retained byte, so the bytes do not show whether it had one. Revisit if another
- * way to get that order is found. */
-#pragma auto_inline on
 void WalkerModelImpl::UpdateState4(float dt) {
     (void)dt;
     switch (m_substate) {
@@ -358,7 +354,15 @@ void WalkerModelImpl::UpdateState4(float dt) {
     }
 }
 
-#pragma auto_inline reset
+void WalkerModelImpl::UpdateState5(float dt) {
+    (void)dt;
+    switch (m_substate) {
+    case 0:
+        m_model->fn_8022EF30(14, 0.0f);
+        m_substate++;
+        break;
+    }
+}
 
 void WalkerModelImpl::fn_8020E6D0(float dt) {
     (void)dt;
