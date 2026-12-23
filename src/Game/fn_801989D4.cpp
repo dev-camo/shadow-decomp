@@ -24,50 +24,50 @@ void SoldierCommonBase::fn_80198B5C() {
 
 /* Sets up field_0x270-field_0x27C and the records at field_0x288 from the parameters and
  * position: record 0 always; then by field_0x27C (fn_8018D694's result) 2 sets up records 2 and 1,
- * 1 sets up record 1, and 3 sets field_0x284 to parameters.field_0x40 (at most
- * parameters.field_0x0) and sets up record 3; 0 and other values set up no further record. */
+ * 1 sets up record 1, and 3 sets field_0x284 to parameters.pos1WaitSec (at most
+ * parameters.moveRange) and sets up record 3; 0 and other values set up no further record. */
 void SoldierCommonBase::fn_801989D4(const UnkParameters_8018ED00 &parameters,
                                     const Vector3 &position) {
-    field_0x270 = parameters.field_0x1C != 0;
-    field_0x274 = parameters.field_0x24;
-    field_0x278 = parameters.field_0x20;
+    field_0x270 = parameters.haveShield != 0;
+    field_0x274 = parameters.appearType;
+    field_0x278 = parameters.weaponType;
     field_0x27C = fn_8018D694();
 
     field_0x288[0].field_0x0.x = position.x;
     field_0x288[0].field_0x0.y = position.y;
     field_0x288[0].field_0x0.z = position.z;
-    field_0x288[0].field_0xC = parameters.field_0x2C;
-    field_0x288[0].field_0x10 = parameters.field_0x30;
-    field_0x288[0].field_0x14 = parameters.field_0x28;
+    field_0x288[0].field_0xC = parameters.pos0WaitSec;
+    field_0x288[0].field_0x10 = parameters.pos0MoveSpeedRatio;
+    field_0x288[0].field_0x14 = parameters.pos0WaitType;
 
     switch (field_0x27C) {
     case 0:
         break;
     case 2:
         field_0x288[2].field_0x0 = position;
-        field_0x288[2].field_0x0.x += parameters.field_0x48;
-        field_0x288[2].field_0x0.z += parameters.field_0x4C;
-        field_0x288[2].field_0xC = parameters.field_0x54;
-        field_0x288[2].field_0x10 = parameters.field_0x58;
-        field_0x288[2].field_0x14 = parameters.field_0x50;
+        field_0x288[2].field_0x0.x += parameters.pos2X;
+        field_0x288[2].field_0x0.z += parameters.pos2Z;
+        field_0x288[2].field_0xC = parameters.pos2WaitSec;
+        field_0x288[2].field_0x10 = parameters.pos2MoveSpeedRatio;
+        field_0x288[2].field_0x14 = parameters.pos2WaitType;
         // fall through
     case 1:
         field_0x288[1].field_0x0 = position;
-        field_0x288[1].field_0x0.x += parameters.field_0x34;
-        field_0x288[1].field_0x0.z += parameters.field_0x38;
-        field_0x288[1].field_0xC = parameters.field_0x40;
-        field_0x288[1].field_0x10 = parameters.field_0x44;
-        field_0x288[1].field_0x14 = parameters.field_0x3C;
+        field_0x288[1].field_0x0.x += parameters.pos1X;
+        field_0x288[1].field_0x0.z += parameters.pos1Z;
+        field_0x288[1].field_0xC = parameters.pos1WaitSec;
+        field_0x288[1].field_0x10 = parameters.pos1MoveSpeedRatio;
+        field_0x288[1].field_0x14 = parameters.pos1WaitType;
         break;
     case 3:
-        field_0x284 = parameters.field_0x40;
-        if (field_0x284 > parameters.field_0x0) {
-            field_0x284 = parameters.field_0x0;
+        field_0x284 = parameters.pos1WaitSec;
+        if (field_0x284 > parameters.moveRange) {
+            field_0x284 = parameters.moveRange;
         }
         fn_80198B5C();
-        field_0x288[3].field_0xC = parameters.field_0x2C;
-        field_0x288[3].field_0x10 = parameters.field_0x30;
-        field_0x288[3].field_0x14 = parameters.field_0x28;
+        field_0x288[3].field_0xC = parameters.pos0WaitSec;
+        field_0x288[3].field_0x10 = parameters.pos0MoveSpeedRatio;
+        field_0x288[3].field_0x14 = parameters.pos0WaitType;
         break;
     }
 }

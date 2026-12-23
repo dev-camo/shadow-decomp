@@ -98,7 +98,7 @@ void Unk801A2AF4::fn_801A27E4() {
                 if (kind == 100) {
                     UnkParameters_8018ED00 parameters;
                     fn_800C9DBC(owner, &parameters, sizeof parameters);
-                    if (parameters.field_0x24 != 5) {
+                    if (parameters.appearType != 5) {
                         ++count;
                         ++m_totals[0];
                     }
@@ -140,7 +140,7 @@ void Unk801A2AF4::fn_801A2674() {
                     } else {
                         UnkParameters_8018ED00 parameters;
                         fn_800C9DBC(owner, &parameters, sizeof parameters);
-                        if (parameters.field_0x24 != 5) {
+                        if (parameters.appearType != 5) {
                             ++count;
                         }
                     }
