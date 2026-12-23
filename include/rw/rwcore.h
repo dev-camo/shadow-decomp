@@ -1546,10 +1546,9 @@ typedef struct RwVideoMode {
 } RwVideoMode;
 CHECK_SIZEOF(RwVideoMode, 0x18);
 
-/* The device the engine opens on (inferred) */
-RwDevice *fn_804950A0(void);
-/* registers the device's plugins (inferred) */
-RwBool fn_80493E64(void);
+/* The device the engine opens on */
+RwDevice *_rwDeviceGetHandle(void);
+RwBool _rwDeviceRegisterPlugin(void);
 /* sets the gamma correction */
 RwBool RwImageSetGamma(RwReal gamma);
 /* the pipeline library's plugin attach step: it has nothing to attach and returns TRUE,
@@ -1774,20 +1773,22 @@ typedef struct RwPalQuant {
 } RwPalQuant;
 CHECK_SIZEOF(RwPalQuant, 0x4008);
 
-/* palette quantization (inferred) */
-RwBool fn_8048FED8(RwPalQuant *palQuant);                                      /* initialize */
-void fn_8048DEB0(RwPalQuant *palQuant, RwImage *image, RwReal weight);         /* adds the colors */
-RwInt32 fn_8048F5D0(RwRGBA *palette, RwInt32 maxColors, RwPalQuant *palQuant); /* the palette */
-void fn_8048FAB0(RwUInt8 *pixels, RwInt32 stride, RwInt32 depth, RwBool packed,
-                 RwPalQuant *palQuant, RwImage *image); /* matches an image to the palette */
-void fn_804903F8(RwPalQuant *palQuant);                 /* terminate */
+/* palette quantization */
+RwBool RwPalQuantInit(RwPalQuant *palQuant);                                  /* initialize */
+void RwPalQuantAddImage(RwPalQuant *palQuant, RwImage *image, RwReal weight); /* adds the colors */
+RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxColors, RwPalQuant *palQuant);
+void RwPalQuantMatchImage(RwUInt8 *pixels, RwInt32 stride, RwInt32 depth, RwBool packed,
+                          RwPalQuant *palQuant,
+                          RwImage *image); /* matches an image to the palette */
+void RwPalQuantTerm(RwPalQuant *palQuant); /* terminate */
 
 /* generates a raster's mip levels from an image, or from its first level */
 /* generates the mip levels */
 RwBool RwTextureRasterGenerateMipmaps(RwRaster *raster, RwImage *image);
 
-/* rasters (inferred) */
-void fn_804951B8(RwRaster *raster, RwBool halve); /* copy the frame buffer into a camera texture */
+/* rasters */
+/* copy the frame buffer into a camera texture */
+void RwGameCubeCameraTextureFlush(RwRaster *raster, RwBool halve);
 RwRaster *RwRasterCreate(RwInt32 width, RwInt32 height, RwInt32 depth, RwInt32 flags);
 RwBool RwRasterDestroy(RwRaster *raster);
 RwRaster *RwRasterGetOffset(RwRaster *raster, RwInt16 *xOffset, RwInt16 *yOffset);
@@ -1911,7 +1912,7 @@ CHECK_SIZEOF(struct RwIm2DVertex, 0x18);
 
 /* GameCube device driver state (inferred) */
 struct _GXRenderModeObj;
-extern struct _GXRenderModeObj *lbl_805F164C; /* the render mode of the frame buffer */
+extern struct _GXRenderModeObj *_RwDlRenderMode; /* the render mode of the frame buffer */
 /* The display the engine is opened with: the render mode (NULL for the TV format's default), the
  * pixel format and the FIFO size (inferred). RwEngineOpenParams::displayID points to one. */
 typedef struct GameCubeDisplay {
@@ -1920,67 +1921,68 @@ typedef struct GameCubeDisplay {
     /* 0x8 */ RwInt32 fifoSize;
 } GameCubeDisplay;
 CHECK_SIZEOF(GameCubeDisplay, 0xC);
-extern RwInt32 lbl_805F15F0;    /* non-zero while subraster viewports are at double height */
-extern RwInt32 lbl_805F1648;    /* a frame buffer line that scissor boxes are split at */
-extern RwInt32 lbl_805EDF28;    /* selects which side of that line scissor boxes cover */
-extern RwTexture *lbl_805F1664; /* 2D vertices are textured while its raster is set */
-extern RwRaster *lbl_805F1660;  /* a white 4x4 raster, set on lbl_805F1664 for a NULL texture */
-extern RwInt32 lbl_805F15E4;    /* the frame buffer's GX pixel format */
-extern RwInt32 lbl_805F15E8;    /* the GX pixel format currently set */
-extern RwInt32 lbl_805F1670;    /* the texture plugin's offset (inferred) */
-void fn_80497804(void);         /* sets up the texture of textured 2D vertices */
+extern RwInt32 _RwDlFSAA;           /* non-zero while subraster viewports are at double height */
+extern RwInt32 _RwDlHalfHeight;     /* a frame buffer line that scissor boxes are split at */
+extern RwInt32 _RwDlFSAATop;        /* selects which side of that line scissor boxes cover */
+extern RwTexture *_RwDlTexture;     /* 2D vertices are textured while its raster is set */
+extern RwRaster *_RwDlRasterWhite;  /* a white 4x4 raster, set on _RwDlTexture for a NULL texture */
+extern RwInt32 _RwDlPixelFormat;    /* the frame buffer's GX pixel format */
+extern RwInt32 _RwDlCurPixelFormat; /* the GX pixel format currently set */
+extern RwInt32 _RwGameCubeTextureExtOffset; /* the texture plugin's offset */
+void _rwDlTextureRasterFlush(void);         /* sets up the texture of textured 2D vertices */
 
-/* GameCube 2D immediate mode (inferred) */
-RwBool fn_80490CBC(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1,
-                   RwInt32 vert2); /* draws a line */
-RwBool fn_80490AB8(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2,
-                   RwInt32 vert3); /* draws a triangle */
-RwBool fn_80490E30(RwInt32 primType, RwIm2DVertex *vertices,
-                   RwInt32 numVertices); /* draws a primitive */
-RwBool fn_8049140C(RwInt32 primType, RwIm2DVertex *vertices, RwInt32 numVertices,
-                   RwImVertexIndex *indices, RwInt32 numIndices); /* draws an indexed primitive */
+/* GameCube 2D immediate mode */
+RwBool _rwDlIm2DRenderLine(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1,
+                           RwInt32 vert2); /* draws a line */
+RwBool _rwDlIm2DRenderTriangle(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1,
+                               RwInt32 vert2, RwInt32 vert3); /* draws a triangle */
+RwBool _rwDlIm2DRenderPrimitive(RwInt32 primType, RwIm2DVertex *vertices,
+                                RwInt32 numVertices); /* draws a primitive */
+RwBool _rwDlIm2DRenderIndexedPrimitive(RwInt32 primType, RwIm2DVertex *vertices,
+                                       RwInt32 numVertices, RwImVertexIndex *indices,
+                                       RwInt32 numIndices); /* draws an indexed primitive */
 
 /* GameCube device standard functions */
-RwBool fn_804946A4(void *out, void *inOut, RwInt32 numIn); /* camera begin update */
-RwBool fn_80494C5C(void *out, void *inOut, RwInt32 numIn); /* camera end update */
-RwBool fn_804945E8(void *out, void *inOut, RwInt32 numIn); /* camera clear */
-RwBool fn_80494C6C(void *out, void *inOut, RwInt32 numIn); /* raster show */
-RwBool fn_80491BAC(void *out, void *inOut, RwInt32 numIn); /* RGB to pixel */
-RwBool fn_80491EC0(void *out, void *inOut, RwInt32 numIn); /* pixel to RGB */
-RwBool fn_804929F0(void *out, void *inOut, RwInt32 numIn); /* image from a raster */
-RwBool fn_804935C4(void *out, void *inOut, RwInt32 numIn); /* raster from an image */
-RwBool fn_80493888(void *out, void *inOut, RwInt32 numIn); /* raster format for an image */
-RwBool fn_80497008(void *out, void *inOut, RwInt32 numIn); /* raster destroy */
-RwBool fn_80496C58(void *out, void *inOut, RwInt32 numIn); /* raster create */
-RwBool fn_8049714C(void *out, void *inOut, RwInt32 numIn); /* texture set raster */
-RwBool fn_80495C54(void *out, void *inOut, RwInt32 numIn); /* raster lock */
-RwBool fn_804960B4(void *out, void *inOut, RwInt32 numIn); /* raster unlock */
-RwBool fn_80496268(void *out, void *inOut, RwInt32 numIn); /* raster palette lock */
-RwBool fn_80496338(void *out, void *inOut, RwInt32 numIn); /* raster palette unlock */
-RwBool fn_804994DC(void *out, void *inOut, RwInt32 numIn); /* raster clear */
-RwBool fn_804994B8(void *out, void *inOut, RwInt32 numIn); /* raster clear rectangle */
-RwBool fn_80498A4C(void *out, void *inOut, RwInt32 numIn); /* raster render */
-RwBool fn_80498A9C(void *out, void *inOut, RwInt32 numIn); /* raster render scaled */
-RwBool fn_80498A74(void *out, void *inOut, RwInt32 numIn); /* raster render fast */
-RwBool fn_80499520(void *out, void *inOut, RwInt32 numIn); /* set raster context */
-RwBool fn_80497168(void *out, void *inOut, RwInt32 numIn); /* sub raster */
-RwBool fn_8049952C(void *out, void *inOut, RwInt32 numIn); /* native texture size */
-RwBool fn_80495688(void *out, void *inOut, RwInt32 numIn); /* raster mip levels */
+RwBool _rwDlCameraBeginUpdate(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlCameraEndUpdate(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlCameraClear(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlRasterShowRaster(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlRGBToPixel(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlPixelToRGB(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlImageGetFromRaster(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlRasterSetFromImage(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlImageFindRasterFormat(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlRasterDestroy(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlRasterCreate(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlTextureSetRaster(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlRasterLock(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlRasterUnlock(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlRasterLockPalette(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlRasterUnlockPalette(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlRasterClear(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlRasterClearRect(void *out, void *inOut, RwInt32 numIn); /* raster clear rectangle */
+RwBool _rwDlRasterRender(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlRasterRenderScaled(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlRasterRenderFast(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlSetRasterContext(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlRasterSubRaster(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlNativeTextureGetSize(void *out, void *inOut, RwInt32 numIn);
+RwBool _rwDlRasterGetNumMipLevels(void *out, void *inOut, RwInt32 numIn);
 
 /* native texture write and read, whose out argument is the stream */
-RwBool fn_804995B4(void *stream, void *inOut, RwInt32 numIn);
-RwBool fn_8049988C(void *stream, void *inOut, RwInt32 numIn);
+RwBool _rwDlNativeTextureWrite(void *stream, void *inOut, RwInt32 numIn);
+RwBool _rwDlNativeTextureRead(void *stream, void *inOut, RwInt32 numIn);
 
-/* GameCube device driver functions in later units (inferred) */
-RwBool fn_80497904(RwInt32 state, void *value); /* sets a render state */
-RwBool fn_80497474(RwInt32 state, void *value); /* gets a render state */
-RwInt32 fn_804953F0(void);          /* registers the raster plugin; returns its offset */
-RwInt32 fn_80499BF8(void);          /* registers the texture plugin; returns its offset */
-RwBool fn_8049A78C(RwUInt16 token); /* whether the GPU has passed a draw sync token */
-void fn_80498E08(RwRaster *raster, RwRect *rect, RwRGBA *color,
-                 RwInt32 clearMode); /* clears a raster rectangle */
-void fn_80497198(void);              /* finishes starting the device */
-void fn_8049742C(void);              /* starts stopping the device */
+/* GameCube device driver functions in later units */
+RwBool _rwDlSetRenderState(RwInt32 state, void *value);
+RwBool _rwDlGetRenderState(RwInt32 state, void *value);
+RwInt32 _rwDlRasterPluginAttach(void);      /* registers the raster plugin; returns its offset */
+RwInt32 _rwDlTexturePluginAttach(void);     /* registers the texture plugin; returns its offset */
+RwBool _rwDlTokenQueryDone(RwUInt16 token); /* whether the GPU has passed a draw sync token */
+void _rwDlRasterCamera_ZClearRect(RwRaster *raster, RwRect *rect, RwRGBA *color,
+                                  RwInt32 clearMode); /* clears a raster rectangle */
+void _rwDlRenderStateOpen(void);                      /* finishes starting the device */
+void _rwDlRenderStateClose(void);                     /* starts stopping the device */
 
 /* immediate mode 3D vertex flags (RwIm3DTransformFlags) */
 #define rwIM3D_VERTEXUV 0x1
@@ -2094,10 +2096,10 @@ RwV3d *RwV3dTransformPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 num
                             const RwMatrix *matrix);
 RwV3d *RwV3dTransformVector(RwV3d *out, const RwV3d *vector, const RwMatrix *matrix);
 
-/* The current camera's view transform (inferred): the inverse of the camera frame's LTM combined
+/* The current camera's view transform: the inverse of the camera frame's LTM combined
  * with a transform from the camera's view offset, set when a camera begins its update
- * (fn_804946A4) */
-extern RwMatrix lbl_805E31CC;
+ * (_rwDlCameraBeginUpdate) */
+extern RwMatrix _RwDlInvCamLTM;
 
 /* calls a function for each entry in use in a free list */
 RwFreeList *RwFreeListForAllUsed(RwFreeList *freeList, void (*callBack)(void *mem, void *data),
@@ -2152,7 +2154,7 @@ RwBool RwEngineInit(const RwMemoryFunctions *memFuncs, RwUInt32 initFlags,
                     RwUInt32 resArenaSize); /* initialize */
 /* Waits for the queued frames, then gives the shown external frame buffer and the one the next
  * frame is copied to (src/rw/driver/gcn/dldevice.c). */
-void fn_804953C0(void **shownFrameBuffer, void **nextFrameBuffer);
+void RwGameCubeGetXFBs(void **shownFrameBuffer, void **nextFrameBuffer);
 
 /* The records of the dependency pass of unlocking a pipeline (the unit p2dep.c); RxLockedPipeUnlock
  * reserves their scratch in the pipeline's superblock */

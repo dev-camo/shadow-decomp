@@ -307,7 +307,7 @@ RwResEntry *fn_8046CB94(RpWorld *world, RpWorldSector *sector, void *owner,
     memory = resEntry + 1;
     memset(memory, 0, size);
     vbHeader = memory;
-    vbHeader->syncToken = lbl_805F1678;
+    vbHeader->syncToken = _RwDlTokenLastSeen;
     vbHeader->serialNum = sector->mesh->serialNum;
     vbHeader->flags = 0;
     /* whether the prelit colours have alpha: from the vertex format, or without one from whether
@@ -536,7 +536,7 @@ RwResEntry *fn_8046D4C8(RpWorld *world, RpWorldSector *sector, void *owner,
     memory = resEntry + 1;
     memset(memory, 0, size);
     vbHeader = memory;
-    vbHeader->syncToken = lbl_805F1678;
+    vbHeader->syncToken = _RwDlTokenLastSeen;
     vbHeader->serialNum = sector->mesh->serialNum;
     vbHeader->flags = 0;
     /* whether the prelit colours have alpha: from the vertex format, or without one from whether

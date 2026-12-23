@@ -80,7 +80,7 @@ void UnkEffectManagerRW3Data4C::fn_804376EC() {
     m_vertices[3].u = u[1];
     m_vertices[3].v = v[1];
 
-    fn_804951B8(field_0x70, FALSE);
+    RwGameCubeCameraTextureFlush(field_0x70, FALSE);
     RwRGBA clearColor = {0, 0, 0, 0};
     RwCameraClear(m_camera, &clearColor, rwCAMERACLEARIMAGE);
     if (RwCameraBeginUpdate(m_camera) != 0) {
@@ -134,7 +134,7 @@ void UnkEffectManagerRW3Data4C::fn_804372A8(unsigned char flag, int count, const
         m_vertices[i].emissiveColor.blue = 255;
         m_vertices[i].emissiveColor.alpha = 255;
     }
-    fn_804951B8(field_0x68, FALSE);
+    RwGameCubeCameraTextureFlush(field_0x68, FALSE);
     if (RwCameraBeginUpdate(m_camera) != 0) {
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, field_0x68->parent);
@@ -147,7 +147,7 @@ void UnkEffectManagerRW3Data4C::fn_804372A8(unsigned char flag, int count, const
         }
         RwCameraEndUpdate(m_camera);
     }
-    fn_804951B8(field_0x68, FALSE);
+    RwGameCubeCameraTextureFlush(field_0x68, FALSE);
     if (RwCameraBeginUpdate(m_camera) != 0) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);

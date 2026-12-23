@@ -105,7 +105,7 @@ RwBool fn_80444A2C(RpAtomic *atomic, RpGameCubeInstanceData *instance,
 
     /* a buffer the GPU may still read is left to its entry */
     if (instance->vertexDescriptors[0].data != NULL &&
-        !fn_8049A78C(DMORPHVERTEXBUFFER(instance->vertexDescriptors[0].data)->syncToken)) {
+        !_rwDlTokenQueryDone(DMORPHVERTEXBUFFER(instance->vertexDescriptors[0].data)->syncToken)) {
         DMORPHVERTEXBUFFERENTRY(instance->vertexDescriptors[0].data)->ownerRef = NULL;
         instance->vertexDescriptors[0].data = NULL;
     }
@@ -199,7 +199,7 @@ RwBool fn_80444A2C(RpAtomic *atomic, RpGameCubeInstanceData *instance,
         RwResourcesUseResEntry(DMORPHVERTEXBUFFERENTRY(instance->vertexDescriptors[0].data));
     }
 
-    DMORPHVERTEXBUFFER(instance->vertexDescriptors[0].data)->syncToken = lbl_805EDF40;
+    DMORPHVERTEXBUFFER(instance->vertexDescriptors[0].data)->syncToken = _RwDlTokenCurrent;
     return TRUE;
 }
 

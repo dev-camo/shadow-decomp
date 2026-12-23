@@ -91,7 +91,7 @@ RpAtomic *fn_80448D04(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, format->texCoordType[0],
                         format->texCoordFrac[0]);
     }
-    fn_804950AC(NULL, (renderMesh->geometryFlags >> 4) & 1);
+    _rwDlTransformSetup(NULL, (renderMesh->geometryFlags >> 4) & 1);
 
     /* RwRGBA and GXColor share their layout (four bytes, red first), so colors are passed as is */
     if (renderMesh->numLights > 0) {
@@ -152,17 +152,19 @@ RpAtomic *fn_80448D04(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
     meshHeader = renderMesh->meshHeader;
     if (renderMesh->geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         texture = ((RpMesh *)(meshHeader + 1))->material->texture;
-        fn_80499C38(texture, 0);
+        _rwDlTextureSet(texture, 0);
         if (texture != NULL && texture->raster != NULL) {
-            fn_80497778(
-                (RWPLUGINOFFSET(RwGameCubeRasterExt, texture->raster->parent, lbl_805F1658)->flags &
+            _rwDlRenderStateSetZCompLoc(
+                (RWPLUGINOFFSET(RwGameCubeRasterExt, texture->raster->parent,
+                                _RwGameCubeRasterExtOffset)
+                     ->flags &
                  1) ^
                 1);
         } else {
-            fn_80497778(TRUE);
+            _rwDlRenderStateSetZCompLoc(TRUE);
         }
     } else {
-        fn_80497778(TRUE);
+        _rwDlRenderStateSetZCompLoc(TRUE);
     }
 
     PTankDrawParticles(atomic);

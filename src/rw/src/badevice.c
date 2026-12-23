@@ -202,7 +202,7 @@ RwBool RwEngineOpen(RwEngineOpenParams *initParams) {
     if (result) {
         result = (initParams != NULL);
         if (result) {
-            RwDevice *device = fn_804950A0();
+            RwDevice *device = _rwDeviceGetHandle();
 
             result = (device != NULL);
             if (result) {
@@ -296,7 +296,7 @@ RwBool RwEngineInit(const RwMemoryFunctions *memFuncs, RwUInt32 initFlags, RwUIn
 
                     result = !(offsets < 0);
                     if (result) {
-                        result = fn_80493E64();
+                        result = _rwDeviceRegisterPlugin();
                         if (result) {
                             RwEngineInstance->engineStatus = rwENGINESTATUSINITED;
                             return result;
