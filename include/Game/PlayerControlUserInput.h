@@ -49,7 +49,7 @@ class UserInput : public ControlBase {
     /* Clears m_commandY of the player's entry via fn_8016EEF0 when the entry exists. */
     void fn_8009FA44();
     /* Stores what cmdX, cmdB, and cmdY do as the commands of the player's entry (and the vehicle's
-     * type when cmdB holds a GetOnVehicleCommand). cmdA is unused and m_commandA is always set to 0
+     * kind when cmdB holds a GetOnVehicleCommand). cmdA is unused and m_commandA is always set to 0
      * via fn_8016EF00. */
     void fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA, const CommandPair *cmdB,
                      const CommandPair *cmdY);

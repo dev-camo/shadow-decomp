@@ -53,7 +53,7 @@ CHECK_SIZEOF(UnkObject_803345C4, 0x4);
 namespace Vehicle {
 
 /* Vehicle::AirSaucer (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its
- * bases): the vehicle of the type "AirSaucer" (vehicle type 7), whose model is the weapon model
+ * bases): the vehicle of the kind "AirSaucer" (vehicle kind 7), whose model is the weapon model
  * description in AirSaucer.cpp. Update steps m_state through seven states (0 to 6), with the
  * rider's presence, the flags in field_0x144 and the results of the objects at 0x9C and 0xA0
  * choosing the next one. The method names marked "(name inferred)", s_name and the member names
@@ -61,7 +61,7 @@ namespace Vehicle {
  * parameters. */
 class AirSaucer : public TVehicleBase {
   public:
-    explicit AirSaucer(int type);
+    explicit AirSaucer(int kind);
     virtual ~AirSaucer();
 
     /* After TVehicleBase's: places m_model, clears field_0x18, copies m_position to field_0x64
@@ -95,13 +95,13 @@ class AirSaucer : public TVehicleBase {
     virtual void fn_801B6208(const Unk801A35ACParameters *parameters);
 
     /* The hooks of the type's descriptor print "AirSaucer::Initialize" and
-     * "AirSaucer::Finalize"; Initialize also sets the flag byte of vehicle type 7 and adds seven
+     * "AirSaucer::Finalize"; Initialize also sets the flag byte of vehicle kind 7 and adds seven
      * resources to the resource list (fn_8006B50C). */
     static void Initialize();
     static void Finalize();
-    /* Allocates a saucer for the vehicle type and constructs it when the allocation succeeds
+    /* Allocates a saucer for the vehicle kind and constructs it when the allocation succeeds
      * (name inferred). */
-    static TVehicleBase *Create(int type);
+    static TVehicleBase *Create(int kind);
 
     /* The third callback of field_0xD0: passes the hit to fn_801AFA1C and sets the result
      * (param.field_0x54) to 3 when fn_801B64F8 then returns 0 or less, otherwise to 1. */

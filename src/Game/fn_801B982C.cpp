@@ -1,4 +1,4 @@
-/* The resources that all car types share (see Game/fn_801B982C.h). Original file name unknown:
+/* The resources that all car kinds share (see Game/fn_801B982C.h). Original file name unknown:
  * the file has its own .rodata and .bss after Game/TVehicleCar.cpp's (the table starts at USA
  * (GUPE8P) 0x804CE270, eight-byte aligned after the car's last string). Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */

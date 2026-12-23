@@ -18,7 +18,7 @@
 namespace Vehicle {
 
 /* Vehicle::BatteryBlackKiller (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its
- * bases): the vehicle of the type "BatteryBlackKiller" (vehicle type 11), whose model is resource
+ * bases): the vehicle of the kind "BatteryBlackKiller" (vehicle kind 11), whose model is resource
  * 0xC4. Update steps m_state: 0 becomes 1 at the next update. In state 1 (UpdateShooting), when
  * m_shotTimer is above 0 the update subtracts dt from it and resets bit 0 of m_flags (set by
  * ControlVehicleCommand 6); otherwise, when that bit is set, Shoot runs (it fires only when
@@ -31,7 +31,7 @@ namespace Vehicle {
  * and reference spellings of the parameters are inferred. */
 class BatteryBlackKiller : public TVehicleBase {
   public:
-    explicit BatteryBlackKiller(int type);
+    explicit BatteryBlackKiller(int kind);
     virtual ~BatteryBlackKiller();
 
     /* Calls TVehicleBase's and then, when there is a model, places it at position, turned about y
@@ -71,13 +71,13 @@ class BatteryBlackKiller : public TVehicleBase {
     virtual bool fn_801B623C();
 
     /* The hooks of the type's descriptor print "BatteryBlackKiller::Initialize" and
-     * "BatteryBlackKiller::Finalize"; Initialize also sets the flag byte of vehicle type 11 and
+     * "BatteryBlackKiller::Finalize"; Initialize also sets the flag byte of vehicle kind 11 and
      * adds the resources 0xC4 and 0x8 to the resource list (fn_8006B50C). */
     static void Initialize();
     static void Finalize();
-    /* Allocates a battery for the vehicle type and constructs it when the allocation succeeds
+    /* Allocates a battery for the vehicle kind and constructs it when the allocation succeeds
      * (name inferred). */
-    static TVehicleBase *Create(int type);
+    static TVehicleBase *Create(int kind);
 
     /* The update callback of m_camera (name inferred). When m_camera exists, sets its start point
      * to the translation of the world matrix of m_cameraFrame and its end point to the point 55

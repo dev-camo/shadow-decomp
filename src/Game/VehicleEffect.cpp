@@ -12,14 +12,14 @@
 
 namespace Vehicle {
 
-/* The effects of one vehicle type: the damage effect for each of the three damage stages and the
+/* The effects of one vehicle kind: the damage effect for each of the three damage stages and the
  * effect fn_8034F1D0 creates when the vehicle is destroyed (-1 for none). */
 struct UnkEffectIds_80511B20 {
     /* 0x0 */ int damage[3];
     /* 0xC */ int destroyed;
 };
 
-/* By vehicle type (TVehicleBase::fn_801B6938). */
+/* By vehicle kind (TVehicleBase::fn_801B6938). */
 static const UnkEffectIds_80511B20 lbl_80511B20[14] = {
     {{-1, -1, -1}, -1},         {{-1, 0x230, 0x237}, 0x72}, {{-1, 0x230, 0x237}, 0x72},
     {{-1, 0x230, 0x237}, 0x72}, {{-1, 0x2F3, 0x2F6}, 0x72}, {{-1, 0xD2, 0xD4}, 0x72},

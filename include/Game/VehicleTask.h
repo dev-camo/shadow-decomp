@@ -21,7 +21,7 @@ class VehicleTask : public Task {
     virtual ~VehicleTask();
     virtual void Update(float dt);
 
-    /* Returns the vehicle's type (fn_801B6938 of the vehicle). */
+    /* Returns the vehicle's kind (fn_801B6938 of the vehicle). */
     int fn_801B5B08();
     /* When m_vehicle holds a vehicle, sets bit 3 of the bit flags at its 0x70 (behaviour from its
      * body). */
@@ -45,58 +45,58 @@ class VehicleTask : public Task {
 };
 CHECK_SIZEOF(Vehicle::VehicleTask, 0x38);
 
-/* The record that an entry of the vehicle type table points to (placeholder name): GetName returns
- * its name and fn_801B48D4 creates a vehicle of the type with create, passing the type. */
-struct VehicleTypeInfo {
+/* The record that an entry of the vehicle kind table points to (placeholder name): GetName returns
+ * its name and fn_801B48D4 creates a vehicle of the kind with create, passing the kind. */
+struct VehicleKindInfo {
     /* 0x0 */ const char *name;
-    /* 0x4 */ TVehicleBase *(*create)(int type);
+    /* 0x4 */ TVehicleBase *(*create)(int kind);
 };
-CHECK_SIZEOF(Vehicle::VehicleTypeInfo, 0x8);
+CHECK_SIZEOF(Vehicle::VehicleKindInfo, 0x8);
 
-/* Returns the name in the record of a vehicle type (0 to 13), or an empty string when the type has
- * no record. The North American Xbox release names the function and its parameter in its check
- * (0x23DEF0). */
+/* Returns the name in the record of a vehicle kind (0 to 13), or an empty string when the kind has
+ * no record. The North American Xbox release names the function and its parameter in its check,
+ * "Vehicle::GetName() kind is out of range", in Japanese (0x23DEF0, USA (GUPE8P) 0x801B4B34). */
 const char *GetName(int kind);
 
 } // namespace Vehicle
 
-/* The records that the vehicle type table points to, in table order (types 5 to 13; placeholder
- * names). The records of types 1 to 4 are the m_vehicle members of lbl_8053B948 (TVehicleCar.h).
+/* The records that the vehicle kind table points to, in table order (kinds 5 to 13; placeholder
+ * names). The records of kinds 1 to 4 are the m_vehicle members of lbl_8053B948 (TVehicleCar.h).
  * The last four are defined in BatteryArmy.cpp, BatteryBlackKiller.cpp and GunLift.cpp, the others
  * in files that are not reconstructed yet. */
-extern Vehicle::VehicleTypeInfo lbl_805E83D8;
-extern Vehicle::VehicleTypeInfo lbl_805E83E4;
-extern Vehicle::VehicleTypeInfo lbl_805E8440;
-extern Vehicle::VehicleTypeInfo lbl_805E8464;
-extern Vehicle::VehicleTypeInfo lbl_805EC0E4;
-extern Vehicle::VehicleTypeInfo lbl_805E52AC;
-extern Vehicle::VehicleTypeInfo lbl_805E52E4;
-extern Vehicle::VehicleTypeInfo lbl_805ED118;
-extern Vehicle::VehicleTypeInfo lbl_805ED120;
+extern Vehicle::VehicleKindInfo lbl_805E83D8;
+extern Vehicle::VehicleKindInfo lbl_805E83E4;
+extern Vehicle::VehicleKindInfo lbl_805E8440;
+extern Vehicle::VehicleKindInfo lbl_805E8464;
+extern Vehicle::VehicleKindInfo lbl_805EC0E4;
+extern Vehicle::VehicleKindInfo lbl_805E52AC;
+extern Vehicle::VehicleKindInfo lbl_805E52E4;
+extern Vehicle::VehicleKindInfo lbl_805ED118;
+extern Vehicle::VehicleKindInfo lbl_805ED120;
 
-/* The vehicle types are looked up in an eight-byte table (the first word points to the type's
+/* The vehicle kinds are looked up in an eight-byte table (the first word points to the kind's
  * record, the byte at 0x4 is a flag). Vehicle::GetName above reads it as well; the names of the
  * functions below are unknown (placeholder names, behaviour inferred from their bodies). The table
- * has fourteen entries; the functions that take a type index it directly without a range check, so
- * valid types are 0 through 13. */
+ * has fourteen entries; the functions that take a kind index it directly without a range check, so
+ * valid kinds are 0 through 13. */
 extern "C" {
-/* Sets the type's flag byte to 1 (behaviour from its body). */
-void fn_801B4850(int type);
-/* Calls fn_801C0ADC, then clears the flag bytes of all fourteen types. The second hook of the
+/* Sets the kind's flag byte to 1 (behaviour from its body). */
+void fn_801B4850(int kind);
+/* Calls fn_801C0ADC, then clears the flag bytes of all fourteen kinds. The second hook of the
  * set-object type VehicleDataEnd calls it. */
 void fn_801B486C(void);
 /* Calls fn_801C0AD4. The first hook of the set-object type VehicleDataStart calls it. */
 void fn_801B48B4(void);
-/* Returns the type's flag byte; fn_801B48D4 creates nothing when it is 0. */
-bool fn_801B4B5C(int type);
-/* When the type's flag byte is set and it has a record with a factory, creates a vehicle of the
- * type with the factory, then allocates a Vehicle::CharaColliMove and a VehicleTask for it, both
- * with the task that TaskManager::GetTaskRoot returns for index 12 as their parent, and
- * returns the task. Each object is constructed only when its allocation succeeds: a failed
- * CharaColliMove allocation skips that object and still allocates the VehicleTask, and a failed
- * VehicleTask allocation returns null. Returns null when the flag is clear or the type has no
- * record or no factory. */
-Vehicle::VehicleTask *fn_801B48D4(int type);
+/* Returns the kind's flag byte; fn_801B48D4 creates nothing when it is 0. */
+bool fn_801B4B5C(int kind);
+/* When the kind's flag byte is set and it has a record with a factory, creates a vehicle of the
+ * kind with the factory, then allocates a Vehicle::CharaColliMove and a VehicleTask for it, both
+ * with the task that TaskManager::GetTaskRoot returns for index 12 as their parent, and returns the
+ * task. Each object is constructed only when its allocation succeeds: a failed CharaColliMove
+ * allocation skips that object and still allocates the VehicleTask, and a failed VehicleTask
+ * allocation returns null. Returns null when the flag is clear or the kind has no record or no
+ * factory. */
+Vehicle::VehicleTask *fn_801B48D4(int kind);
 }
 
 #endif

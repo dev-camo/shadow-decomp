@@ -6,7 +6,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The resources that all car types share (placeholder name; the class has no RTTI). It has one
+/* The resources that all car kinds share (placeholder name; the class has no RTTI). It has one
  * instance (Sonicteam::System::Singleton: Game/TVehicleCar.cpp, its first user, holds the
  * accessor, and the accessor's static pointer comes after the guard and the object in that file's
  * .sbss, USA (GUPE8P) 0x805EF840, as Game/Singleton.h describes). */

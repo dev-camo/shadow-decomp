@@ -1,5 +1,5 @@
-/* The Walker vehicle (class described in Game/Walker.h), which also serves the WalkerCannon
- * type. File name inferred from the class. Definitions are in reverse address order (deferred
+/* The Walker vehicle (class described in Game/Walker.h), which also serves the WalkerCannon kind.
+ * File name inferred from the class. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first).
  *
  * The callbacks it hands to its attack part and to the CharaColliMove task are boost::function
@@ -51,7 +51,7 @@ static const float lbl_805EF780 = MetersToUnits(1.0f);
 
 namespace Vehicle {
 
-Walker::Walker(int type) : TVehicleBase(type), m_cannon(0), m_model(0) {
+Walker::Walker(int kind) : TVehicleBase(kind), m_cannon(0), m_model(0) {
     field_0xA4.fn_801B4DD0(this);
     field_0xF8.Clear();
     field_0xEC = Vector3(0.0f, 1.0f, 0.0f);
@@ -717,8 +717,8 @@ void Walker::Finalize() {
     printf("%s::Finalize\n", s_name);
 }
 
-TVehicleBase *Walker::Create(int type) {
-    return new Walker(type);
+TVehicleBase *Walker::Create(int kind) {
+    return new Walker(kind);
 }
 
 void WalkerCannon::Initialize() {
@@ -733,8 +733,8 @@ void WalkerCannon::Finalize() {
     printf("%s::Finalize\n", s_name);
 }
 
-TVehicleBase *WalkerCannon::Create(int type) {
-    return new Walker(type);
+TVehicleBase *WalkerCannon::Create(int kind) {
+    return new Walker(kind);
 }
 
 bool Walker::fn_801B6234() {
@@ -750,7 +750,7 @@ const char *Walker::s_name = "Walker";
 } // namespace Vehicle
 
 /* The descriptors of the gadget types "Walker" and "WalkerCannon" (layout in GadgetTypeInfo.h)
- * and the records of vehicle types 5 and 6. Their names are copied in by the static
+ * and the records of vehicle kinds 5 and 6. Their names are copied in by the static
  * initialiser. */
 GadgetTypeInfo lbl_8053B2D8 = {
     Vehicle::Walker::s_name,
@@ -766,7 +766,7 @@ GadgetTypeInfo lbl_8053B2D8 = {
     0,
 };
 
-Vehicle::VehicleTypeInfo lbl_805E83D8 = {Vehicle::Walker::s_name, Vehicle::Walker::Create};
+Vehicle::VehicleKindInfo lbl_805E83D8 = {Vehicle::Walker::s_name, Vehicle::Walker::Create};
 
 const char *Vehicle::WalkerCannon::s_name = "WalkerCannon";
 
@@ -784,5 +784,5 @@ GadgetTypeInfo lbl_8053B2FC = {
     0,
 };
 
-Vehicle::VehicleTypeInfo lbl_805E83E4 = {Vehicle::WalkerCannon::s_name,
+Vehicle::VehicleKindInfo lbl_805E83E4 = {Vehicle::WalkerCannon::s_name,
                                          Vehicle::WalkerCannon::Create};

@@ -63,10 +63,10 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace Vehicle {
 
-/* The movement parameters of one car type (placeholder name and field names; the four records,
- * one per type, are indexed by TVehicleCarMove::m_index). */
+/* The movement parameters of one car kind (placeholder name and field names; the four records,
+ * one per kind, are indexed by TVehicleCarMove::m_index). */
 struct UnkCarMoveParam_8053BAF0 {
-    /* The car type's name. */
+    /* The car kind's name. */
     /* 0x00 */ const char *name;
     /* 0x04 */ int field_0x4;
     /* 0x08 */ int field_0x8;
@@ -149,7 +149,7 @@ class UnkStageActionManagerUser {
     }
 };
 
-/* The three vectors of each car type's parameter record (placeholder names). */
+/* The three vectors of each car kind's parameter record (placeholder names). */
 static Vector3 s_vector_80581080(0.0f, 16.0f, 0.0f);
 static Vector3 s_vector_8058108C(6.0f, 5.0f, 15.0f);
 static Vector3 s_vector_80581098(0.0f, 2.0f, 65.0f);
@@ -164,7 +164,7 @@ static Vector3 s_vector_805810F8(3.0f, 5.0f, 15.0f);
 static Vector3 s_vector_80581104(0.0f, 2.0f, 45.0f);
 
 // clang-format off
-/* The parameter records of the four car types (placeholder name). */
+/* The parameter records of the four car kinds (placeholder name). */
 static UnkCarMoveParam_8053BAF0 s_params[4] = {
     {"Jeep", 6, 70, 3.0f, 24.0f, -0.1f, 450.0f, 180.0f, 360.0f, 180.0f, 1.0f, 1.5f, 9.0f,
      -127.0f, -9.0f, -0.1f, 3.0f, 14.0f, 0.97f, 0.011f, 2.6f, 1.0f, 1.52f, 360.0f, 1.3f, 150.0f,
@@ -207,7 +207,7 @@ static float lbl_805E85AC = 6.0f;
 static float lbl_805E85B0 = 18.0f;
 static float lbl_805E85B4 = 6.0f;
 
-void TVehicleCarMove::fn_801BF7C0(int type) {}
+void TVehicleCarMove::fn_801BF7C0(int kind) {}
 
 TVehicleCarMove::TVehicleCarMove(TVehicleCar *car, int index) : m_index(index), m_car(car) {
     memset(m_bodies, 0, sizeof(m_bodies));
@@ -1437,16 +1437,16 @@ void TVehicleCarMove::fn_801BB3A8() {
 }
 
 /* The end-of-update step (behaviour inferred). For the first two updates (field_0x0 below 2) it
- * clears the body's velocity. In state 2 unless field_0x29C is 5, it sets field_0x29C to 5 when
- * the speed has dropped by more than 100 since the previous body. It picks the part row from the
- * car's health (fn_801B64F8) in thirds of the parameter at 0x8: row 0 from two thirds up, 1 from
- * one third and 2 below. Then it probes one corner per frame, chosen by the frame counter of
+ * clears the body's velocity. In state 2 unless field_0x29C is 5, it sets field_0x29C to 5 when the
+ * speed has dropped by more than 100 since the previous body. It picks the part row from the car's
+ * health (fn_801B64F8) in thirds of the parameter at 0x8: row 0 from two thirds up, 1 from one
+ * third and 2 below. Then it probes one corner per frame, chosen by the frame counter of
  * lbl_8057D6A0: the four corners at the parameter's vector at 0x84 with x and z mirrored, or for
- * type 3 the two points at x 0 with z mirrored. It places the corner the vector's y below the
- * body, probes from the corner raised back along the body's up vector to one unit below it
- * (fn_801B995C) and records the result in field_0x2A8. The corner's collision effect, if there is
- * one, plays at the hit point when there was a hit and the speed is above lbl_805E858C; otherwise
- * it is stopped (fn_803444BC).
+ * the bike (m_index 3) the two points at x 0 with z mirrored. It places the corner the vector's y
+ * below the body, probes from the corner raised back along the body's up vector to one unit below
+ * it (fn_801B995C) and records the result in field_0x2A8. The corner's collision effect, if there
+ * is one, plays at the hit point when there was a hit and the speed is above lbl_805E858C;
+ * otherwise it is stopped (fn_803444BC).
  * Unchecked contracts: m_car must be valid and the parameter at 0x8 not zero. The health is
  * truncated to whole thirds; a health below minus a third of the parameter at 0x8 would give a
  * row above 2, which fn_801BC484 uses as an index (this file only stores values from 0 to the
@@ -1617,7 +1617,7 @@ void TVehicleCarMove::fn_801BA770() {
 }
 
 inline RpClump *TVehicleCarMove::GetPartClump(int part) const {
-    const VehicleCarTypeData &data = lbl_804CDAF8[m_index];
+    const VehicleCarKindData &data = lbl_804CDAF8[m_index];
     if (data.field_0xF8[part].field_0x0) {
         return m_car->m_models.m_body[data.field_0xF8[part].field_0x4].m_clump;
     }
@@ -1625,7 +1625,7 @@ inline RpClump *TVehicleCarMove::GetPartClump(int part) const {
 }
 
 RwFrame *TVehicleCarMove::fn_801BA6D4(int part) const {
-    const VehicleCarTypeData &data = lbl_804CDAF8[m_index];
+    const VehicleCarKindData &data = lbl_804CDAF8[m_index];
     RpClump *clump = GetPartClump(part);
     if (clump != 0) {
         return fn_80038E84(reinterpret_cast<RwFrame *>(clump->object.parent),
@@ -1655,8 +1655,8 @@ void TVehicleCarMove::fn_801BA5A8() {
     fn_801BA854(0x203, 10, 1.0f, 1.0f, 1.0f);
 }
 
-int TVehicleCarMove::fn_801BA558(int type) {
-    switch (type) {
+int TVehicleCarMove::fn_801BA558(int kind) {
+    switch (kind) {
     case 1:
         return 0;
     case 2:

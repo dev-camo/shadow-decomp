@@ -54,7 +54,7 @@ class UnkCharaColliMoveRecord_803334A4 {
 CHECK_SIZEOF(UnkCharaColliMoveRecord_803334A4, 0x18);
 
 /* Vehicle::CharaColliMove (class name from RTTI, with Task as its only base): a task that the
- * vehicle type table's creation function (fn_801B48D4) creates for each new vehicle. It tracks the
+ * vehicle kind table's creation function (fn_801B48D4) creates for each new vehicle. It tracks the
  * moving collision surface the vehicle rides and applies its frame-to-frame transform to the
  * vehicle through a replaceable callback, like Player::CharaColliMove does for the player. */
 class CharaColliMove : public Task {

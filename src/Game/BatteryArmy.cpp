@@ -43,7 +43,7 @@ static const int s_frameIds[4] = {0x7D2, 0x7D1, 0x7D0, 0x7D3};
 
 namespace Vehicle {
 
-BatteryArmy::BatteryArmy(int type) : TVehicleBase(type), m_state(0), m_shotTimer(0.0f) {
+BatteryArmy::BatteryArmy(int kind) : TVehicleBase(kind), m_state(0), m_shotTimer(0.0f) {
     field_0x5C = 4;
     m_damageTimer = 0.0f;
     field_0x1D4 = 0;
@@ -437,8 +437,8 @@ void BatteryArmy::Finalize() {
     printf("%s::Finalize\n", s_name);
 }
 
-TVehicleBase *BatteryArmy::Create(int type) {
-    return new BatteryArmy(type);
+TVehicleBase *BatteryArmy::Create(int kind) {
+    return new BatteryArmy(kind);
 }
 
 bool BatteryArmy::fn_801B623C() {
@@ -456,7 +456,7 @@ bool BatteryArmy::fn_801B624C() {
 } // namespace Vehicle
 
 /* The descriptor of the gadget type "BatteryArmy" (layout in GadgetTypeInfo.h). Its name, like the
- * name of the vehicle type record below, is copied in by the static initialiser. */
+ * name of the vehicle kind record below, is copied in by the static initialiser. */
 GadgetTypeInfo lbl_80524840 = {
     Vehicle::BatteryArmy::s_name,
     Vehicle::BatteryArmy::Initialize,
@@ -471,6 +471,6 @@ GadgetTypeInfo lbl_80524840 = {
     0,
 };
 
-/* The record of vehicle type 10. */
-Vehicle::VehicleTypeInfo lbl_805E52AC = {Vehicle::BatteryArmy::s_name,
+/* The record of vehicle kind 10. */
+Vehicle::VehicleKindInfo lbl_805E52AC = {Vehicle::BatteryArmy::s_name,
                                          Vehicle::BatteryArmy::Create};

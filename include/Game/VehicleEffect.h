@@ -28,7 +28,7 @@ class Effect : public Task {
     /* Updates the damage effect (see Game/VehicleEffect.cpp). */
     virtual void Update(float dt);
 
-    /* Looks up the vehicle's type (TVehicleBase::fn_801B6938) in the 0x10-byte records at USA
+    /* Looks up the vehicle's kind (TVehicleBase::fn_801B6938) in the 0x10-byte records at USA
      * (GUPE8P) 0x80511B20 and, when the record's word at 0xC is not negative, creates that effect
      * at matrix with fn_801D2B74 (0x8034F1D0; behaviour inferred from the body). Vehicle::
      * TVehicleCarMove calls it when the car is destroyed. */

@@ -18,8 +18,8 @@
 namespace Vehicle {
 
 /* Vehicle::Walker (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its bases):
- * the vehicle of the types "Walker" (vehicle type 5) and "WalkerCannon" (vehicle type 6), which
- * share this class. Its model is the object at 0xA0; the cannon type also has the object at 0x9C,
+ * the vehicle of the kinds "Walker" (vehicle kind 5) and "WalkerCannon" (vehicle kind 6), which
+ * share this class. Its model is the object at 0xA0; the cannon kind also has the object at 0x9C,
  * built on the model's frame 3. Update steps m_state through six states (0 to 5), each of which
  * counts its own steps in m_step. The constructor leaves m_model null and allocates the object
  * at 0xA8; fn_801B634C builds the model, which Update, the placement (fn_801ACAB0) and the
@@ -29,7 +29,7 @@ namespace Vehicle {
  * inferred, and so are the pointer and reference spellings of the parameters. */
 class Walker : public TVehicleBase {
   public:
-    explicit Walker(int type);
+    explicit Walker(int kind);
     virtual ~Walker();
 
     /* After TVehicleBase's: places the model (fn_801ACAB0 with 0), copies m_position to
@@ -56,7 +56,7 @@ class Walker : public TVehicleBase {
      * callback and probe, clears flags 0 and 1 of the cannon when there is one and sets up the
      * resources again (fn_801ADCA8). */
     virtual void fn_801B6254();
-    /* Whether the vehicle type is 6 (WalkerCannon). */
+    /* Whether the vehicle kind is 6 (WalkerCannon). */
     virtual bool fn_801B624C();
     /* Return true (TVehicleBase's return false). */
     virtual bool fn_801B6234();
@@ -75,13 +75,13 @@ class Walker : public TVehicleBase {
     virtual void fn_801B6208(const Unk801A35ACParameters *parameters);
 
     /* The hooks of the type's descriptor print "Walker::Initialize" and "Walker::Finalize";
-     * Initialize also sets the flag byte of vehicle type 5 and adds the model's resources
+     * Initialize also sets the flag byte of vehicle kind 5 and adds the model's resources
      * (WalkerModel::fn_8020DFD0) and the resources 0x2E and 0x2F to the resource list. */
     static void Initialize();
     static void Finalize();
-    /* Allocates a walker for the vehicle type and constructs it when the allocation succeeds
+    /* Allocates a walker for the vehicle kind and constructs it when the allocation succeeds
      * (name inferred). */
-    static TVehicleBase *Create(int type);
+    static TVehicleBase *Create(int kind);
 
     /* The attack part's third callback: unless state 2 lets the hit pass (see below), passes the
      * hit to fn_801AD7DC and sets the result (param.field_0x54) to 3 when fn_801B64F8 then
@@ -128,7 +128,7 @@ class Walker : public TVehicleBase {
      * (0, -lbl_805EF77C, 0) is turned by m_rotation before it is added), with m_rotation, and
      * advances it and the cannon by dt. Needs the model. */
     void fn_801ACAB0(float dt);
-    /* Replaces the model and the cannon (the cannon only for vehicle type 6, on the model's
+    /* Replaces the model and the cannon (the cannon only for vehicle kind 6, on the model's
      * frame 3) and passes the matrix of the model's frame 0 to the vehicle's effect task when
      * there is one (fn_8034F250). */
     void fn_801ACB94();
@@ -178,17 +178,17 @@ class Walker : public TVehicleBase {
 };
 CHECK_SIZEOF(Vehicle::Walker, 0x118);
 
-/* The type "WalkerCannon" (vehicle type 6) builds a Vehicle::Walker; it has its own name, hooks
+/* The kind "WalkerCannon" (vehicle kind 6) builds a Vehicle::Walker; it has its own name, hooks
  * and creation function, which no RTTI names (struct and member names inferred). */
 struct WalkerCannon {
     /* Print "WalkerCannon::Initialize" and "WalkerCannon::Finalize"; Initialize also sets the
-     * flag byte of vehicle type 6 and adds the model's resources (WalkerModel::fn_8020DF48) and
+     * flag byte of vehicle kind 6 and adds the model's resources (WalkerModel::fn_8020DF48) and
      * the resources 0x2E and 0x2F to the resource list. */
     static void Initialize();
     static void Finalize();
-    /* Allocates a walker for the vehicle type and constructs it when the allocation succeeds
+    /* Allocates a walker for the vehicle kind and constructs it when the allocation succeeds
      * (name inferred). */
-    static TVehicleBase *Create(int type);
+    static TVehicleBase *Create(int kind);
 
     static const char *s_name;
 };

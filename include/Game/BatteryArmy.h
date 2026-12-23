@@ -18,7 +18,7 @@
 namespace Vehicle {
 
 /* Vehicle::BatteryArmy (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its
- * bases): the vehicle of the type "BatteryArmy" (vehicle type 10), whose model is resource 0xC3.
+ * bases): the vehicle of the kind "BatteryArmy" (vehicle kind 10), whose model is resource 0xC3.
  * Update steps m_state: 0 becomes 1 at the next update. In state 1 (UpdateShooting) m_shotTimer
  * counts down while bit 0 of m_flags is set and Shoot runs when it is then 0 or less (Shoot fires
  * only when m_frames[2] is set); whenever fn_801B64F8 returns 0 or less, SendStartJump runs (it
@@ -29,7 +29,7 @@ namespace Vehicle {
  * the parameters are inferred. */
 class BatteryArmy : public TVehicleBase {
   public:
-    explicit BatteryArmy(int type);
+    explicit BatteryArmy(int kind);
     virtual ~BatteryArmy();
 
     /* Calls TVehicleBase's. */
@@ -67,13 +67,13 @@ class BatteryArmy : public TVehicleBase {
     virtual bool fn_801B623C();
 
     /* The hooks of the type's descriptor print "BatteryArmy::Initialize" and
-     * "BatteryArmy::Finalize"; Initialize also sets the flag byte of vehicle type 10 and adds the
+     * "BatteryArmy::Finalize"; Initialize also sets the flag byte of vehicle kind 10 and adds the
      * resources 0xC3 and 0xC to the resource list (fn_8006B50C). */
     static void Initialize();
     static void Finalize();
-    /* Allocates a battery for the vehicle type and constructs it when the allocation succeeds
+    /* Allocates a battery for the vehicle kind and constructs it when the allocation succeeds
      * (name inferred). */
-    static TVehicleBase *Create(int type);
+    static TVehicleBase *Create(int kind);
 
     /* The update callback of m_camera (name inferred). When m_camera exists, sets its start point
      * to the translation of the world matrix of m_cameraFrame raised by 0.5 and its end point to

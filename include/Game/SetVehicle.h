@@ -11,7 +11,7 @@
 namespace SetVehicle {
 
 /* SetVehicle::SetVehicleTask (class name from RTTI; the gadget's descriptor is "SET_VEHICLE"): the
- * gadget that places a vehicle of the type its "Vehicle" parameter selects. Member names and the
+ * gadget that places a vehicle of the kind its "Vehicle" parameter selects. Member names and the
  * names of the non-virtual methods are inferred from the code. */
 class SetVehicleTask : public Gadget {
   public:
@@ -23,11 +23,11 @@ class SetVehicleTask : public Gadget {
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Reads the position, rotation, vehicle type and com id from the owner (name inferred). */
+    /* Reads the position, rotation, vehicle kind and com id from the owner (name inferred). */
     void ReadOwner(SetAdapter *owner) {
         fn_800C9F14(owner, &m_position);
         fn_800C9ED4(owner, &m_rotation);
-        fn_800C9DBC(owner, &m_vehicleType, sizeof(m_vehicleType));
+        fn_800C9DBC(owner, &m_vehicleKind, sizeof(m_vehicleKind));
         fn_800C9E60(owner, &m_comId);
     }
     /* Forgets the vehicle task when it has finished, or when both of the vehicle's queries
@@ -48,7 +48,7 @@ class SetVehicleTask : public Gadget {
     }
     /* Marks the vehicle task finished and forgets it (name inferred). */
     void ReleaseVehicle();
-    /* Creates the vehicle unless the com id check fails or a vehicle of the type exists, gives it
+    /* Creates the vehicle unless the com id check fails or a vehicle of the kind exists, gives it
      * the owner's range and sets m_vehicleCreated (name inferred). */
     void CreateVehicle();
     /* Returns false when the com id is set and its state is not 1; the vehicle is then released
@@ -56,12 +56,12 @@ class SetVehicleTask : public Gadget {
     bool CheckComId();
 
     /* 0x30 */ Vehicle::VehicleTask *m_vehicle;
-    /* 0x34 */ s32 m_vehicleType; /* the "Vehicle" parameter */
+    /* 0x34 */ s32 m_vehicleKind; /* the "Vehicle" parameter */
     /* 0x38 */ Vector3 m_position;
     /* 0x44 */ UnkRotation3 m_rotation;
     /* Built for m_position; the vehicle is not created while fn_80039EDC is true for it. */
     /* 0x50 */ boost::shared_ptr<TBlockManage::forBlockCheck> m_idList;
-    /* Set once a vehicle of an available type has been created, or when the constructor's com id
+    /* Set once a vehicle of an available kind has been created, or when the constructor's com id
      * check fails; from then on UpdateBody only watches the vehicle (inferred). */
     /* 0x58 */ u8 m_vehicleCreated;
     /* 0x59 */ u8 m_comId;

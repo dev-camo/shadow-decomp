@@ -20,12 +20,12 @@ namespace Vehicle {
 
 class TVehicleCarMove;
 
-/* One model of a car type (placeholder name; the field names are inferred from the loaders in
+/* One model of a car kind (placeholder name; the field names are inferred from the loaders in
  * Game/TVehicleCar.cpp). Only m_model and m_motionResource are resource indices (key 3):
  * Vehicle::TVehicleCar::Initialize adds m_model of every model and m_motionResource of the parts
  * to the resource list when they are not negative. m_world selects a world and m_motion is an
  * offset from the car's motion base; neither is a resource, although the original bug at
- * VehicleCarTypeData::m_motionBanks adds m_body[0]'s m_model and m_world as two more.
+ * VehicleCarKindData::m_motionBanks adds m_body[0]'s m_model and m_world as two more.
  * m_model and m_motion are s32 (long; type inferred from the code): the loaders test them and read
  * them again where they use them (USA (GUPE8P) 0x801B8D5C and 0x801B8DF4), which this compiler
  * does for long fields and not for int ones (measured). m_world and m_motionResource are s32 like
@@ -49,18 +49,18 @@ struct VehicleCarModelData {
 };
 CHECK_SIZEOF(Vehicle::VehicleCarModelData, 0x14);
 
-/* An entry of the list at the end of each car type's data (placeholder name; not read by the car:
+/* An entry of the list at the end of each car kind's data (placeholder name; not read by the car:
  * it is the car move's). */
-struct UnkCarTypeEntry_804CDBF0 {
+struct UnkCarKindEntry_804CDBF0 {
     /* 0x0 */ bool field_0x0;
     /* 0x4 */ int field_0x4;
     /* 0x8 */ int field_0x8;
 };
-CHECK_SIZEOF(Vehicle::UnkCarTypeEntry_804CDBF0, 0xC);
+CHECK_SIZEOF(Vehicle::UnkCarKindEntry_804CDBF0, 0xC);
 
-/* The data of a car type (placeholder name), one per vehicle type 1 to 4 in lbl_804CDAF8. */
-struct VehicleCarTypeData {
-    /* The resource index of the type's motion data (UnkResourceManager_800122D4::GetMotionId gives
+/* The data of a car kind (placeholder name), one per vehicle kind 1 to 4 in lbl_804CDAF8. */
+struct VehicleCarKindData {
+    /* The resource index of the kind's motion data (UnkResourceManager_800122D4::GetMotionId gives
      * the car's m_motionBase). */
     /* 0x000 */ int m_motionData;
     /* The resource index of the motion bank (UnkResourceManager_800122D4::GetPackId gives the car's
@@ -72,9 +72,9 @@ struct VehicleCarTypeData {
     /* 0x008 */ VehicleCarModelData m_body[3];
     /* Three rows of three parts; the car loads one row (see Vehicle::TVehicleCar::fn_801B90C0). */
     /* 0x044 */ VehicleCarModelData m_parts[3][3];
-    /* 0x0F8 */ UnkCarTypeEntry_804CDBF0 field_0xF8[12];
+    /* 0x0F8 */ UnkCarKindEntry_804CDBF0 field_0xF8[12];
 };
-CHECK_SIZEOF(Vehicle::VehicleCarTypeData, 0x188);
+CHECK_SIZEOF(Vehicle::VehicleCarKindData, 0x188);
 
 /* A loaded model of a car (placeholder name). */
 struct VehicleCarModel {
@@ -89,7 +89,7 @@ CHECK_SIZEOF(Vehicle::VehicleCarModel, 0x10);
 /* The loaded models of a car (placeholder name); the constructor clears it as a whole. */
 struct VehicleCarModels {
     /* 0x00 */ u32 m_motionBase;
-    /* Original bug: as m_motionBanks of VehicleCarTypeData, declared with one element but indexed
+    /* Original bug: as m_motionBanks of VehicleCarKindData, declared with one element but indexed
      * with the model's index (0x801B8E10 and 0x801B9004); only index 0 is ever stored. With the
      * game's data no model with an index above 0 has a motion, so the read past it does not run. */
     /* 0x04 */ unsigned int m_motionBanks[1];
@@ -99,8 +99,8 @@ struct VehicleCarModels {
 CHECK_SIZEOF(Vehicle::VehicleCarModels, 0xC8);
 
 /* Vehicle::TVehicleCar (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its
- * bases): the car vehicles, vehicle types 1 to 4 ("Normal Car", "Open Car", "Armed Car" and
- * "Bike"). It loads the models of its type from lbl_804CDAF8 and leaves the movement to a
+ * bases): the car vehicles, vehicle kinds 1 to 4 ("Normal Car", "Open Car", "Armed Car" and
+ * "Bike"). It loads the models of its kind from lbl_804CDAF8 and leaves the movement to a
  * Vehicle::TVehicleCarMove, which it creates in its constructor and keeps for its lifetime.
  * The method names marked "(name inferred)" and the member names that are not placeholders are
  * inferred.
@@ -109,8 +109,8 @@ CHECK_SIZEOF(Vehicle::VehicleCarModels, 0xC8);
  * use it without a check. Rows and model indices must be 0 to 2; nothing checks them. */
 class TVehicleCar : public TVehicleBase {
   public:
-    /* type must be 1 to 4: it indexes lbl_804CDAF8 without a check. */
-    explicit TVehicleCar(int type);
+    /* kind must be 1 to 4: it indexes lbl_804CDAF8 without a check. */
+    explicit TVehicleCar(int kind);
     virtual ~TVehicleCar();
 
     /* Calls TVehicleBase's, then passes the same pointers to the car move's fn_801BABF8. Neither
@@ -132,35 +132,35 @@ class TVehicleCar : public TVehicleBase {
     /* Returns true (TVehicleBase's returns false). */
     virtual bool fn_801B6234();
 
-    /* The hooks of the car types' descriptors call these with their type: they print
+    /* The hooks of the car kinds' descriptors call these with their kind: they print
      * "<descriptor name>::Initialize" or "<descriptor name>::Finalize". Initialize also sets the
-     * flag byte of the vehicle type (fn_801B4850), requests the common resources (fn_801B98F0)
-     * and adds the type's resources to the resource list: its motion bank, its motion data, the
+     * flag byte of the vehicle kind (fn_801B4850), requests the common resources (fn_801B98F0)
+     * and adds the kind's resources to the resource list: its motion bank, its motion data, the
      * m_model of each body model and the m_model and m_motionResource of each part, each one when
      * it is not negative except the motion data (see VehicleCarModelData and the original bug at
-     * VehicleCarTypeData::m_motionBanks). Finalize clears the common resources' request latch
-     * (fn_801B98E4). type must be 1 to 4. */
-    static void Initialize(int type);
-    static void Finalize(int type);
-    /* Allocates a car for the vehicle type and constructs it when the allocation succeeds (name
+     * VehicleCarKindData::m_motionBanks). Finalize clears the common resources' request latch
+     * (fn_801B98E4). kind must be 1 to 4. */
+    static void Initialize(int kind);
+    static void Finalize(int kind);
+    /* Allocates a car for the vehicle kind and constructs it when the allocation succeeds (name
      * inferred). */
-    static TVehicleBase *Create(int type);
+    static TVehicleBase *Create(int kind);
 
     /* Releases all models (fn_801B9078), stores a random number below 5 in field_0x170, gets the
-     * motion data and bank of the type (fn_801B90FC) and loads the body and the parts of row 0
+     * motion data and bank of the kind (fn_801B90FC) and loads the body and the parts of row 0
      * (fn_801B90C0). */
     void fn_801B91A4();
     /* Calls fn_801B9078. */
     void fn_801B9184();
     /* Stores the motion bank (when its index is not negative) and the motion data (when its index
-     * is above 0) of the type in m_models. */
+     * is above 0) of the kind in m_models. */
     void fn_801B90FC();
     /* Loads the enabled models of the body (fn_801B8E90) and of row of the parts
      * (fn_801B8C68). */
     void fn_801B90C0(int row);
     /* Releases the body (fn_801B8BB4) and all rows of the parts (fn_801B8AFC). */
     void fn_801B9078();
-    /* Loads m_models.m_body[index] from the type's data unless it has a clump: a copy of the
+    /* Loads m_models.m_body[index] from the kind's data unless it has a clump: a copy of the
      * resource's clump put in the world of its world table entry and, when the model has a
      * motion, a motion control from bank m_models.m_motionBanks[index] set to the motion and an
      * Unk80015A7C for the two. Unchecked: the resource manager
@@ -198,23 +198,23 @@ class TVehicleCar : public TVehicleBase {
 };
 CHECK_SIZEOF(Vehicle::TVehicleCar, 0x174);
 
-/* The data of the vehicle types 1 to 4 (placeholder name). The car move's fn_801BA618 and
+/* The data of the vehicle kinds 1 to 4 (placeholder name). The car move's fn_801BA618 and
  * fn_801BA6D4 read it too. */
-extern const VehicleCarTypeData lbl_804CDAF8[4];
+extern const VehicleCarKindData lbl_804CDAF8[4];
 
-/* The descriptor of a car type's gadget type and the record of its vehicle type, kept together
+/* The descriptor of a car kind's gadget type and the record of its vehicle kind, kept together
  * (placeholder name). */
-struct VehicleCarTypeInfo {
+struct VehicleCarKindInfo {
     /* 0x00 */ GadgetTypeInfo m_gadget;
-    /* 0x24 */ VehicleTypeInfo m_vehicle;
+    /* 0x24 */ VehicleKindInfo m_vehicle;
 };
-CHECK_SIZEOF(Vehicle::VehicleCarTypeInfo, 0x2C);
+CHECK_SIZEOF(Vehicle::VehicleCarKindInfo, 0x2C);
 
 } // namespace Vehicle
 
-/* The car types, in vehicle type order (placeholder name). The central descriptor table
- * (lbl_8052B080) points to the m_gadget of each, the vehicle type table (Game/fn_801B4850.cpp) to
+/* The car kinds, in vehicle kind order (placeholder name). The central descriptor table
+ * (lbl_8052B080) points to the m_gadget of each, the vehicle kind table (Game/fn_801B4850.cpp) to
  * the m_vehicle of each. */
-extern Vehicle::VehicleCarTypeInfo lbl_8053B948[4];
+extern Vehicle::VehicleCarKindInfo lbl_8053B948[4];
 
 #endif

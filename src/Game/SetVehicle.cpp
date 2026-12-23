@@ -1,5 +1,5 @@
 /* SetVehicle::SetVehicleTask (class name from RTTI; the gadget's descriptor is "SET_VEHICLE"): a
- * gadget that creates a vehicle of the type its "Vehicle" parameter selects at its position, unless
+ * gadget that creates a vehicle of the kind its "Vehicle" parameter selects at its position, unless
  * its com id is set and the state of that com id is not 1, and finishes once the vehicle is gone
  * (behaviour inferred). File name inferred from the class's namespace. Method names marked
  * "(name inferred)" are not original. Definitions are in reverse address order (deferred inlining
@@ -76,16 +76,16 @@ void SetVehicleTask::CreateVehicle() {
     }
 
     if (m_vehicle != 0) {
-        if (m_vehicle->fn_801B5B08() == m_vehicleType) {
+        if (m_vehicle->fn_801B5B08() == m_vehicleKind) {
             return;
         }
         ReleaseVehicle();
     }
 
-    int type = m_vehicleType;
+    int kind = m_vehicleKind;
 
-    if (fn_801B4B5C(type)) {
-        m_vehicle = fn_801B48D4(type);
+    if (fn_801B4B5C(kind)) {
+        m_vehicle = fn_801B48D4(kind);
         if (m_vehicle != 0) {
             m_vehicle->fn_801B5D1C(fn_800C9938(m_owner));
         }
@@ -110,7 +110,7 @@ void SetVehicle::SetVehicleTask::Create(SetAdapter *owner) {
     new SetVehicleTask(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-/* The label callback of the "Vehicle" parameter: the name of the vehicle type the value selects,
+/* The label callback of the "Vehicle" parameter: the name of the vehicle kind the value selects,
  * or "Not Available" when that name is empty (behaviour inferred). */
 static const char *fn_8011E0A0(UnkParamCursor_800CBC20 *cursor) {
     static const char *s_notAvailable = "Not Available";

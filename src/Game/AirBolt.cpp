@@ -45,7 +45,7 @@ const char *Vehicle::BirdBase::AirBolt::s_name = "AirBolt";
 namespace Vehicle {
 namespace BirdBase {
 
-AirBolt::AirBolt(int type) : BirdBase(type, &lbl_80557F58) {}
+AirBolt::AirBolt(int kind) : BirdBase(kind, &lbl_80557F58) {}
 
 AirBolt::~AirBolt() {
     fn_802CAD5C();
@@ -214,8 +214,8 @@ void AirBolt::Finalize() {
     printf("%s::Finalize\n", s_name);
 }
 
-TVehicleBase *AirBolt::Create(int type) {
-    return new AirBolt(type);
+TVehicleBase *AirBolt::Create(int kind) {
+    return new AirBolt(kind);
 }
 
 } // namespace BirdBase
@@ -236,7 +236,7 @@ GadgetTypeInfo g_airBoltGadgetTypeInfo = {
     0,
 };
 
-Vehicle::VehicleTypeInfo lbl_805EC0E4 = {
+Vehicle::VehicleKindInfo lbl_805EC0E4 = {
     Vehicle::BirdBase::AirBolt::s_name,
     Vehicle::BirdBase::AirBolt::Create,
 };

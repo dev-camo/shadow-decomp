@@ -40,7 +40,7 @@ const char *Vehicle::BirdBase::AirWing::s_name = "AirWing";
 namespace Vehicle {
 namespace BirdBase {
 
-inline AirWing::AirWing(int type) : BirdBase(type, &lbl_8053B5E8) {}
+inline AirWing::AirWing(int kind) : BirdBase(kind, &lbl_8053B5E8) {}
 
 AirWing::~AirWing() {
     fn_802CAD5C();
@@ -103,8 +103,8 @@ void AirWing::Finalize() {
     printf("%s::Finalize\n", s_name);
 }
 
-TVehicleBase *AirWing::Create(int type) {
-    return new AirWing(type);
+TVehicleBase *AirWing::Create(int kind) {
+    return new AirWing(kind);
 }
 
 } // namespace BirdBase
@@ -124,7 +124,7 @@ GadgetTypeInfo lbl_8053B644 = {
     0,
 };
 
-Vehicle::VehicleTypeInfo lbl_805E8464 = {
+Vehicle::VehicleKindInfo lbl_805E8464 = {
     Vehicle::BirdBase::AirWing::s_name,
     Vehicle::BirdBase::AirWing::Create,
 };

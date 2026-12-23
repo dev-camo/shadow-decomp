@@ -36,7 +36,7 @@ struct GunLiftSpeeds {
 CHECK_SIZEOF(Vehicle::GunLiftSpeeds, 0x10);
 
 /* Vehicle::GunLift (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its bases):
- * the vehicle of the types "GunLiftExpress" (kind 0) and "GunLiftLocal" (kind 1), which differ only
+ * the vehicle of the kinds "GunLiftExpress" (0 in m_kind) and "GunLiftLocal" (1), which differ only
  * in their speeds. While bit 0 of field_0x70 is set (fn_801B62C4 sets it, fn_801B6254 resets it),
  * Update moves it along the path that SetUpPath found and handles the gun. It is built from the
  * parts 0, 1 and 2 of the GUNLIFT.BIN model: UpdateMatrices places part 1 at frame 1 of part 0,
@@ -50,7 +50,7 @@ CHECK_SIZEOF(Vehicle::GunLiftSpeeds, 0x10);
  * spellings of the parameters are not original. */
 class GunLift : public TVehicleBase {
   public:
-    GunLift(int kind, int type);
+    GunLift(int kind, int vehicleKind);
     virtual ~GunLift();
 
     /* Sets up m_path at position (rotation is not used) and places the parts with
@@ -92,10 +92,10 @@ class GunLift : public TVehicleBase {
     virtual bool fn_801B624C();
     virtual bool fn_801B6244();
 
-    /* Allocate a gun lift of kind 0 or 1 for the vehicle type and construct it when the
+    /* Allocate a gun lift of kind 0 or 1 for the vehicle kind and construct it when the
      * allocation succeeds (names inferred). */
-    static TVehicleBase *CreateExpress(int type);
-    static TVehicleBase *CreateLocal(int type);
+    static TVehicleBase *CreateExpress(int vehicleKind);
+    static TVehicleBase *CreateLocal(int vehicleKind);
     /* The hooks of the descriptor named "GunLift". The North American Xbox release prints both
      * names for each of the two types (0x223400 and 0x2233C0); that they are members of this class
      * is inferred. */
