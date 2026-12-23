@@ -388,18 +388,6 @@ typedef struct MotionDynamicStepData {
 } MotionDynamicStepData;
 CHECK_SIZEOF(MotionDynamicStepData, 0x10);
 
-/* The two words of a player in the tracks above, for a callback that has moved its data pointer to
- * the tracks.
- * Matching workaround: the byte offset of the word is written out. The callbacks that blend the
- * players number the word first and then scale the number (0x8041D7B0: addi, slwi, lwzx); with an
- * index into an array of pointers or of MotionStepTrack the compiler adds the 1 to the offset of
- * the load instead (20 words of fn_8041D580 differ). Revisit if a plain index gives the original's
- * three instructions. */
-#define MOTION_STEP_TRACK(type, tracks, index)                                                     \
-    (*(type **)((char *)(tracks) + (index) * 2 * sizeof(void *)))
-#define MOTION_STEP_BLEND(tracks, index)                                                           \
-    (*(MotionBlend **)((char *)(tracks) + ((index) * 2 + 1) * sizeof(void *)))
-
 /* A step of a node (partial layout, names inferred): fn_804186A0 runs the callback of every step
  * of a node on the data that follows the header of the step, at 0x08. The flags of the node say
  * which steps the node has, in this order: a step for MOTION_NODE_TRACK_400, then always three
@@ -454,46 +442,6 @@ typedef struct MotionReflectedTrackStorage {
 CHECK_SIZEOF(MotionReflectedTrackStorage, 0xF0);
 
 extern "C" {
-
-/* The factor that fn_80415854 and fn_80415A18 apply to the speed of a range, set by fn_804157E8. */
-extern float lbl_805EDD60;
-/* Common-source aliases select the regional symbols; these names are inferred. */
-#if defined(VERSION_GUPJ8P)
-#define motionControlCurveEvaluator0 lbl_805F19E0
-#define motionControlCurveEvaluator1 lbl_805F19E4
-#define motionControlCurveBothEvaluator lbl_805F19E8
-#define motionControlLastPlayer0 lbl_805F19EC
-#define motionControlLastPlayer1 lbl_805F19F0
-#elif defined(VERSION_GUPP8P)
-#define motionControlCurveEvaluator0 lbl_805F2478
-#define motionControlCurveEvaluator1 lbl_805F247C
-#define motionControlCurveBothEvaluator lbl_805F2480
-#define motionControlLastPlayer0 lbl_805F2484
-#define motionControlLastPlayer1 lbl_805F2488
-#else
-#define motionControlCurveEvaluator0 lbl_805F13D0
-#define motionControlCurveEvaluator1 lbl_805F13D4
-#define motionControlCurveBothEvaluator lbl_805F13D8
-#define motionControlLastPlayer0 lbl_805F13DC
-#define motionControlLastPlayer1 lbl_805F13E0
-#endif
-extern MotionCurveEvaluator motionControlCurveEvaluator0;
-extern MotionCurveEvaluator motionControlCurveEvaluator1;
-extern MotionCurveBothEvaluator motionControlCurveBothEvaluator;
-/* The players that fn_80415A18 and fn_80415854 acted on last (see Game/fn_804157E8.cpp). */
-extern MotionPlayer *motionControlLastPlayer0;
-extern MotionPlayer *motionControlLastPlayer1;
-
-/* Work arrays used while combining the players' transforms. The initializer constructs the
- * two matrix arrays and the vector array; the traversal functions use the index flags and save or
- * replace existing ratios. */
-extern Matrix34 lbl_805E12E0[5];
-extern Matrix34 lbl_805E13D0[4];
-extern Vector3 lbl_805E1490[4];
-extern int lbl_805E14C0[4];
-extern int lbl_805E14D0[4];
-extern int lbl_805E14E0[4];
-extern float lbl_805E14F0[4];
 
 /* The prototypes are inferred from the callers. */
 void fn_80418044(_stMtnPlayWork *control);
@@ -639,16 +587,6 @@ void fn_8042062C(Matrix34 *result, const Matrix34 *a, const Matrix34 *b, float t
  * motion-control or boss motion-check helper is recovered. */
 inline bool IsMotionPlaying(_stMtnPlayWork *control, unsigned short motionId) {
     return fn_80415CDC(control, 0) == motionId;
-}
-
-/* The player of an id, or null when the id names no player. */
-static inline MotionPlayer *FindPlayer(_stMtnPlayWork *control, int id) {
-    int index = control->playerList.playerIndexOfId[id];
-
-    if (index == -1) {
-        return 0;
-    }
-    return &control->players[index];
 }
 
 #endif

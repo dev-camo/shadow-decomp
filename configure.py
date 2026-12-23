@@ -3305,7 +3305,7 @@ config.libs = [
             ),
             # The control of motions. Ten of its functions reach the work arrays through one base
             # register, which the compiler does only for arrays of the same file.
-            Object(NonMatching, "Game/fn_804157E8.cpp", cflags=cflags_library_guarded),
+            Object(Matching, "Game/fn_804157E8.cpp", cflags=cflags_library_guarded),
             # Matching workaround: defer inlining so the two named quaternion constants
             # land in .sdata2. Without deferred inlining, the late definitions go into
             # .sdata and MWCC emits these definitions in source order, which is reverse
