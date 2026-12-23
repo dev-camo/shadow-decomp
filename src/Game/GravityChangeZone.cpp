@@ -127,7 +127,7 @@ void GravityChangeZone::ResetFromOwner(SetAdapter *owner) {
 
     /* Draws a debug line 50 units against the selected gravity direction. The index
      * from the owner is used without a bounds check. */
-    Vector3 direction = *fn_80293B60(m_params.gravity);
+    Vector3 direction = *Gravity::Utility::GetVector(m_params.gravity);
     direction *= -50.0f;
     Line segment(m_charInfo->m_position, m_charInfo->m_position + direction);
 

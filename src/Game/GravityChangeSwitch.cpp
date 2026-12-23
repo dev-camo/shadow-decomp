@@ -104,7 +104,7 @@ void GravityChangeSwitch::ResetFromOwner(SetAdapter *owner) {
     /* Draws a debug line from the character info's position to the point 50 times the gravity
      * table's vector for the GRAVITY index away in the opposite direction. */
 
-    Vector3 direction = *fn_80293B60(m_params.gravity);
+    Vector3 direction = *Gravity::Utility::GetVector(m_params.gravity);
     direction *= -50.0f;
     const Vector3 &end = m_charInfo->m_position + direction;
 

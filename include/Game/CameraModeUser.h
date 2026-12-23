@@ -185,8 +185,9 @@ class UnkCameraModeParams_8000EBB0 {
 
     /* 0x00 */ UnkCameraModePart_8000B4AC field_0x0;
     /* 0x24 */ u32 field_0x24;
-    /* Cleared by the constructor. UnkCameraTrigger_801C8AD0::CheckHit passes it to fn_80293B60
-     * as the index of a direction (loaded at 0x801C891C, the call is at 0x801C8920). */
+    /* Cleared by the constructor. UnkCameraTrigger_801C8AD0::CheckHit passes it to
+     * Gravity::Utility::GetVector as the index of a direction (loaded at 0x801C891C, the call is at
+     * 0x801C8920). */
     /* 0x28 */ u32 field_0x28;
     /* 0x2C */ u32 field_0x2C[2];
     /* 0x34 */ UnkVector3_801C0F74 field_0x34;

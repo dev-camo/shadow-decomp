@@ -36,9 +36,15 @@ static Vector3 s_directions[6] = {
     Vector3(0.0f, 0.0f, -1.0f),
 };
 
-const Vector3 *fn_80293B60(int index) {
-    return &s_directions[index];
+namespace Gravity {
+namespace Utility {
+
+const Vector3 *GetVector(int direction) {
+    return &s_directions[direction];
 }
+
+} // namespace Utility
+} // namespace Gravity
 
 void fn_80293B1C(void) {
     if (lbl_UnkGravityState_805F0340 == 0) {

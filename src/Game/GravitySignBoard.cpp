@@ -114,7 +114,7 @@ void GravitySignBoard::UpdateBody(float dt) {
     if (m_flags.Test(0)) {
         m_turnFrom = m_turn;
         m_gravityIndex = fn_80293AC8();
-        BuildTurnMatrix(&m_turnTo, fn_80293B60(m_gravityIndex));
+        BuildTurnMatrix(&m_turnTo, Gravity::Utility::GetVector(m_gravityIndex));
         m_timer = 0.0f;
         m_state = 1;
         m_flags.Reset(0);
@@ -124,7 +124,7 @@ void GravitySignBoard::UpdateBody(float dt) {
     case 1:
         m_timer += dt;
         if (m_timer >= 0.5f) {
-            BuildTurnMatrix(&m_turn, fn_80293B60(m_gravityIndex));
+            BuildTurnMatrix(&m_turn, Gravity::Utility::GetVector(m_gravityIndex));
             m_state = 0;
         } else {
             m_turn = fn_8040EFA4(&m_turnFrom, &m_turnTo, m_timer / 0.5f);
@@ -145,7 +145,7 @@ void GravitySignBoard::ResetFromOwner(SetAdapter *owner) {
     /* Draws a debug line from the character info's position to position - 50 * the current
      * gravity direction vector. */
 
-    Vector3 direction = *fn_80293B60(m_gravityIndex);
+    Vector3 direction = *Gravity::Utility::GetVector(m_gravityIndex);
     direction *= -50.0f;
     Line segment(m_charInfo->m_position, m_charInfo->m_position + direction);
 
@@ -157,7 +157,7 @@ void GravitySignBoard::ReadOwner(SetAdapter *owner) {
     fn_800C9ED4(owner, &m_charInfo->m_rotation);
     m_state = 0;
     m_gravityIndex = fn_80293AC8();
-    BuildTurnMatrix(&m_turn, fn_80293B60(m_gravityIndex));
+    BuildTurnMatrix(&m_turn, Gravity::Utility::GetVector(m_gravityIndex));
 }
 
 void GravitySignBoard::UpdateModelMatrix() {

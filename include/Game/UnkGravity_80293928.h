@@ -4,8 +4,8 @@
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 
-/* The stage's gravity direction (placeholder names; the original class and functions are unknown,
- * the behaviour is inferred from the GravityChangeCollision gadget). The pointer at
+/* The stage's gravity direction (placeholder names except for GetVector; the behaviour is inferred
+ * from the GravityChangeCollision gadget). The pointer at
  * lbl_UnkGravityState_805F0340 refers to a separately allocated four-byte state holding the current
  * direction index in the file's table of six directions (0x8058436C in USA (GUPE8P)): +y, -y, +x,
  * -x, +z and -z. */
@@ -26,8 +26,20 @@ int fn_80293AC8(void);
  * understood). A command whose allocation fails is passed on as null. Does nothing when the state
  * object does not exist. */
 void fn_80293928(int index);
-/* The vector at index in the table of directions. */
-const Vector3 *fn_80293B60(int index);
+}
+
+namespace Gravity {
+namespace Utility {
+
+/* The vector of direction (0 to 5, unchecked) in the table of directions. The North American Xbox
+ * release names the function and its parameter's type, EDirection, in its check (0x57EC0). Whether
+ * Utility is a namespace or a class is not known. */
+const Vector3 *GetVector(int direction);
+
+} // namespace Utility
+} // namespace Gravity
+
+extern "C" {
 /* The vector (0, 1, 0), built by the same start-up code (at 0x80293B74) that fills the table of
  * directions, whose first entry is a copy of it; GravitySignBoard takes it as the direction its
  * model faces when it is not turned (purpose inferred). */
