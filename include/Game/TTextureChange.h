@@ -20,15 +20,16 @@ struct UnkTextureAnimFrame_8004F0A4 {
 };
 CHECK_SIZEOF(UnkTextureAnimFrame_8004F0A4, 0x8);
 
-/* Texture animation asset header (placeholder name; member names inferred). The frameCount
+/* Texture animation asset header (placeholder name). The North American Xbox release prints every
+ * member but the first, whose name is inferred, with its name (0x22A90). The numOfItem
  * UnkTextureAnimFrame_8004F0A4 keyframe records immediately follow this 0x4C-byte header in the
  * asset buffer. */
 struct UnkTextureAnimData_8004F0A4 {
     /* 0x00 */ int totalTime;
-    /* 0x04 */ char baseName[0x20];
-    /* 0x24 */ char prefix[0x20];
-    /* 0x44 */ s32 field_0x44;
-    /* 0x48 */ int frameCount;
+    /* 0x04 */ char originalTextureName[0x20]; /* the texture that the animation replaces */
+    /* 0x24 */ char baseName[0x20]; /* the textures are baseName, a dot and the record's index */
+    /* 0x44 */ s32 startTimer;
+    /* 0x48 */ int numOfItem;
 };
 CHECK_SIZEOF(UnkTextureAnimData_8004F0A4, 0x4C);
 
@@ -65,7 +66,7 @@ CHECK_SIZEOF(UnkTextureAnimEntry_8004F0A4, 0x14);
  * RTTI; member and non-virtual method names inferred). */
 class TTextureChange : public Task, public HandleUser {
   public:
-    /* Reads descs->holder->data->baseName even when count is 0 (unchecked). */
+    /* Reads descs->holder->data->originalTextureName even when count is 0 (unchecked). */
     TTextureChange(Task *parent, UnkTextureAnimDesc_8004F22C *descs, int count, const char *name);
     virtual ~TTextureChange();
     virtual void Update(float dt);

@@ -40,10 +40,10 @@ UnkManagerNode_80013BC4 *TTextureChangeManager::EntryAdsFile(void *data) {
     anim = static_cast<UnkTextureAnimData_8004F0A4 *>(data);
     if (anim != NULL) {
         fn_80043D0C(&anim->totalTime, 4);
-        fn_80043D0C(&anim->field_0x44, 4);
-        fn_80043D0C(&anim->frameCount, 4);
+        fn_80043D0C(&anim->startTimer, 4);
+        fn_80043D0C(&anim->numOfItem, 4);
         frames = reinterpret_cast<UnkTextureAnimFrame_8004F0A4 *>(anim + 1);
-        for (i = 0; i < anim->frameCount; i++) {
+        for (i = 0; i < anim->numOfItem; i++) {
             fn_80043D0C(&frames[i].time, 4);
             fn_80043D0C(&frames[i].textureIndex, 4);
         }
@@ -116,7 +116,7 @@ extern "C" RpMaterial *fn_8004FC34(RpMaterial *material, void *data) {
     UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(data);
     while (node != NULL) {
         UnkTextureAnimData_8004F0A4 *anim = node->data;
-        if (strcmp(tex->name, anim->baseName) == 0) {
+        if (strcmp(tex->name, anim->originalTextureName) == 0) {
             TTextureChangeManager::addStock(material, node);
         }
         node = node->next;
@@ -157,7 +157,7 @@ extern "C" RpAtomic *fn_8004FAA4(RpAtomic *atomic, void *data) {
         UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(data);
         while (node != NULL) {
             UnkTextureAnimData_8004F0A4 *anim = node->data;
-            if (strcmp(tex->name, anim->baseName) == 0) {
+            if (strcmp(tex->name, anim->originalTextureName) == 0) {
                 TTextureChangeManager::addStock(mat, node);
             }
             node = node->next;
