@@ -7,6 +7,17 @@
 struct Fn8040E310Object {
     Fn8040E310Object();
     ~Fn8040E310Object();
+    /* Removes the binding, as the constructor, SetKey and SetMask do first with the same three
+     * statements. Matching workaround: an inferred inline member (name inferred), of which no copy
+     * is known. SetKey and SetMask stay calls in the implementor's functions of the same names (USA
+     * (GUPE8P) 0x8040E4A8 and 0x8040E474), which the compiler does with such short functions only
+     * when they contain a call that could be expanded as well. Revisit when a release with a
+     * copy turns up. */
+    void Clear() {
+        mask = 0;
+        key = 0;
+        mode = 0;
+    }
     void SetKey(unsigned short value);
     void SetMask(unsigned int value);
 
