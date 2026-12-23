@@ -398,6 +398,7 @@ cflags_csd = [
     "-inline auto,level=1,deferred",
     "-sdata 0",
     "-sdata2 0",
+    "-DMSL_LESS_WITHOUT_CAST",  # see std::less in <functional>
 ]
 
 # Metrowerks library flags (the runtime units include the MSL and runtime headers)
