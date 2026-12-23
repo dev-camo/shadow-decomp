@@ -172,14 +172,14 @@ RpGeometry *fn_80465180(RwStream *stream, RpGeometry *geometry) {
 
 /* The native data of a world sector: its size, writing and reading */
 RwInt32 fn_804651AC(const RpWorldSector *sector) {
-    if ((fn_8045FEA0((RpWorldSector *)sector)->flags & rpWORLDNATIVE) && sector->repEntry != NULL) {
+    if ((fn_8045FEA0(sector)->flags & rpWORLDNATIVE) && sector->repEntry != NULL) {
         return _rpNativeSize(sector->repEntry);
     }
     return 0;
 }
 
 RwStream *fn_80465200(RwStream *stream, const RpWorldSector *sector) {
-    RpWorld *world = fn_8045FEA0((RpWorldSector *)sector);
+    RpWorld *world = fn_8045FEA0(sector);
 
     if (world->flags & rpWORLDNATIVE) {
         fn_80464DAC(stream, sector->repEntry, sector->mesh->numMeshes);

@@ -336,11 +336,12 @@ RwBool fn_8045FFA0(RpWorld *world);     /* destroy */
 /* finishes a world read from a stream; the world, or NULL on failure */
 RpWorld *fn_8045FDB0(RpWorld *world);
 RpWorld *fn_8045FBA4(RpWorld *world);
-RpWorld *fn_80460138(RwBBox *boundingBox);       /* creates an empty world */
-RpWorld *fn_8045FF5C(RpWorld *world);            /* renders the world in the current camera */
-void fn_8045FCFC(RpWorld *world, RwUInt32 size); /* takes the world's allocation size */
+RpWorld *fn_80460138(RwBBox *boundingBox); /* creates an empty world */
+RpWorld *fn_8045FF5C(RpWorld *world);      /* renders the world in the current camera */
+/* adds a world to the list of worlds, with the size of its allocation */
+void fn_8045FCFC(RpWorld *world, RwUInt32 memorySize);
 /* sets the world sector render callback, or the default one for NULL */
-RpWorld *fn_80460120(RpWorld *world, RpWorldSectorCallBackRender callBack);
+RpWorld *fn_80460120(RpWorld *world, RpWorldSectorCallBackRender fpCallBack);
 
 /* A tie between an atomic and a world sector it is in (0x18 bytes) */
 typedef struct RpTie {
@@ -369,22 +370,13 @@ CHECK_SIZEOF(RpLightTie, 0x18);
 void fn_8045F6E0(RpSector *sector);
 void fn_8045F7D0(RpSector *sector);
 
-/* world sectors (inferred) */
-RpWorldSector *fn_8045F390(RpWorldSector *sector); /* renders a sector and its atomics */
-
-/* A search of a world for one of its sectors (inferred) */
-typedef struct RpWorldSectorSearch {
-    /* 0x0 */ RpWorldSector *sector;
-    /* 0x4 */ RwBool found;
-} RpWorldSectorSearch;
-CHECK_SIZEOF(RpWorldSectorSearch, 0x8);
-
-RpWorldSector *fn_8045F374(RpWorldSector *sector, void *data); /* the search callback */
+/* renders a sector with the current world's sector render callback */
+RpWorldSector *fn_8045F2C8(RpWorldSector *sector);
 
 typedef RpWorldSector *(*RpWorldSectorCallBack)(RpWorldSector *sector, void *data);
 
 /* calls back for each world sector until the callback returns NULL */
-RpWorld *fn_804606F0(RpWorld *world, RpWorldSectorCallBack callBack, void *data);
+RpWorld *fn_804606F0(RpWorld *world, RpWorldSectorCallBack fpCallBack, void *pData);
 /* calls back for each world sector in a camera's view frustum (inferred) */
 RwCamera *fn_804624E8(RwCamera *camera, RpWorldSectorCallBack callBack, void *data);
 
@@ -544,9 +536,9 @@ RpWorld *fn_80462578(RpWorld *world, RpLight *light); /* adds a light */
 RpWorld *fn_80462618(RpWorld *world, RpLight *light); /* removes a light */
 /* attaches the pipeline plugin: nothing to attach, returns TRUE */
 RwBool fn_80462884(void);
-/* attaches the world plugins to the engine: TRUE on success (defined in rw/fn_8045F9E8.c) */
+/* attaches the world plugins to the engine: TRUE on success (defined in rw/fn_8045F374.c) */
 RwBool fn_8046080C(void);
-RpWorld *fn_8045FEA0(RpWorldSector *sector); /* the world a sector belongs to */
+RpWorld *fn_8045FEA0(const RpWorldSector *sector); /* the world a sector belongs to */
 /* collects the world sectors in a camera's view frustum */
 RpWorld *fn_80461658(RpWorld *world, RwCamera *camera);
 #define rpLIGHT 3 /* RwObject type of a light */
@@ -647,10 +639,6 @@ RpBuildMesh *fn_8045C340(RpBuildMesh *buildMesh, RpMaterial *material, RwUInt16 
  * list; it destroys the build mesh */
 RpMeshHeader *fn_8045F1FC(RpBuildMesh *buildMesh, RwUInt32 flags);
 
-/* builds a world sector's mesh (inferred) */
-RpWorld *fn_8045F458(RpWorld *world, RpBuildMesh *buildMesh, RpWorldSector *sector,
-                     RpMaterial **materials);
-
 /* geometries (inferred from their use) */
 RpGeometry *fn_80459464(RwInt32 numVertices, RwInt32 numTriangles, RwUInt32 format); /* create */
 RwInt32 fn_80458DB0(RpGeometry *geometry, RwInt32 numMorphTargets); /* the first new one, or -1 */
@@ -709,10 +697,17 @@ RwInt32 fn_8045C9C8(const RpMeshHeader *meshHeader, const void *object); /* stre
 RpGeometry *fn_8045916C(RpGeometry *geometry, RwInt32 lockMode);
 RpGeometry *fn_804591C4(RpGeometry *geometry);
 
-RwInt32 fn_8045F2F8(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructor,
-                    RwPluginObjectDestructor destructor, RwPluginObjectCopy copy);
-RwInt32 fn_8045F338(RwUInt32 pluginID, RwPluginDataChunkReadCallBack read,
-                    RwPluginDataChunkWriteCallBack write, RwPluginDataChunkGetSizeCallBack getSize);
+/* plugin registration with world sectors, and with worlds */
+RwInt32 fn_8045F2F8(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
+                    RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
+RwInt32 fn_8045F338(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
+                    RwPluginDataChunkWriteCallBack writeCB,
+                    RwPluginDataChunkGetSizeCallBack getSizeCB);
+RwInt32 fn_80460790(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor constructCB,
+                    RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB);
+RwInt32 fn_804607D0(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
+                    RwPluginDataChunkWriteCallBack writeCB,
+                    RwPluginDataChunkGetSizeCallBack getSizeCB);
 
 /* GameCube: the vertex format of a geometry (0x18 bytes, reference counted), kept in the geometry
  * plugin data at lbl_805F1520. The types are GX component types and the position and texture

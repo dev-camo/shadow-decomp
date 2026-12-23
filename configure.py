@@ -1067,11 +1067,8 @@ config.libs = [
             Object(Matching, "rw/fn_8045AF28.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8045B6F0.c", cflags=cflags_game_guarded),
             Object(Matching, "rw/fn_8045BF30.c", cflags=cflags_game),
-            # Matching workaround: -inline noauto. At the default (-inline auto) fn_8045F2A0.o
-            # has a .text of 0x758 bytes instead of the original 0x748 (measured). Revisit
-            # when the unit's real flags are found.
-            Object(Matching, "rw/fn_8045F2A0.c", cflags=[*cflags_game, "-inline noauto"]),
-            Object(Matching, "rw/fn_8045F9E8.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_8045F2A0.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_8045F374.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80460974.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804626F8.c", cflags=cflags_game),
             # Matching workaround: -inline noauto. At the default (-inline auto) fn_8046288C.o
