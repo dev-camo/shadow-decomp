@@ -78,6 +78,7 @@ CHECK_SIZEOF(ManagerUnit, 0x14);
 using ItemIcon::Icon;
 using ItemIcon::ManagerTask;
 using ItemIcon::ManagerUnit;
+using SonicteamUSA::System::Camera::Get2DDrawRectangle;
 
 /* The texture dictionary of the icons, loaded on first use. */
 static const char *s_dictionaryName = "STG_GDT.TXD";
@@ -118,7 +119,7 @@ void Icon::Draw(RednerDrawArgs &) {
         return;
     }
 
-    UnkRect_80272E94<int> rect = *fn_80272E7C(screen);
+    UnkRect_80272E94<int> rect = *Get2DDrawRectangle(screen);
     float x = 0.5f * rect.size.w + rect.GetX();
     float y = 372.0f + rect.GetY();
     /* The icons are 50 units apart; the row starts left of the centre. */

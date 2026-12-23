@@ -31,6 +31,8 @@
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 
+using SonicteamUSA::System::Camera::Transform3DTo2D;
+
 /* The shared models of the dark and the hero mission, which every target copies; fn_802B4194 loads
  * them and fn_802B4124 releases them. */
 static RpClump *s_models[2] = {0, 0};
@@ -136,7 +138,7 @@ void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
         matrix->pos.z = m_position.z;
 
         UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
-        Vector3 projected(fn_8000F654(m_position, singleton->fn_800623A8()));
+        Vector3 projected(Transform3DTo2D(m_position, singleton->fn_800623A8()));
         if (projected.z < m_nearDistance) {
             return;
         }

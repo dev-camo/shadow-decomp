@@ -31,8 +31,8 @@ class UnkSingleton_8000DCC0 : public Sonicteam::System::Singleton<UnkSingleton_8
      * leaves field_0x0 null (behaviour from its body). */
     void fn_802717C0();
 
-    /* Return the current screen's index (lbl_805F0174) and the first word of its record in the
-     * screen table (lbl_805F0170), the index of the camera unit that fn_8000F654 projects with.
+    /* Return the current screen's type (lbl_805F0174) and its user ID (lbl_805F0170), the index of
+     * the camera unit that Transform3DTo2D projects with.
      *
      * Static (inferred): both ignore the object. For Instance()->fn_800623A0(), where the object
      * expression has a call of its own, the compiler evaluates it and calls the copy (USA (GUPE8P)
@@ -108,10 +108,10 @@ extern "C" {
 void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode);
 void fn_80271D28(UnkSingleton_8000DCC0 *singleton, s32 index);
 void fn_80271D84(UnkSingleton_8000DCC0 *singleton, s32 value);
-/* Returns the screen table index for index in the singleton's split mode, the word at 0x20
- * (fn_80272EC0; behaviour from its body). Requires the mode in 0..2 and index in 0..1: the
+/* Returns the screen type of user index in the singleton's split mode, the word at 0x20
+ * (GetScreenType; behaviour from its body). Requires the mode in 0..2 and index in 0..1: the
  * lookup indexes the table without a check, and mode 3's table entry is null. The result is 0..4,
- * or -1 for slot 1 in mode 0, which has no second screen. PJSCamera::CameraModeGeneral passes the
+ * or -1 for user 1 in mode 0, which has no second screen. PJSCamera::CameraModeGeneral passes the
  * result to fn_8000F57C and fn_80272DB0, which writes (1.0, 1.0) for -1. */
 int fn_80271D8C(const UnkSingleton_8000DCC0 *singleton, int index);
 }

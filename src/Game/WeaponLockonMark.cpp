@@ -18,6 +18,9 @@
 #include "rw/rwcore.h"
 #include <cstdint>
 
+using SonicteamUSA::System::Camera::GetScreenRectangle;
+using SonicteamUSA::System::Camera::Transform3DTo2D;
+
 namespace Weapon {
 
 /* Implementation of Weapon::LockonMark (name from the draw callback binder RTTI).
@@ -26,8 +29,8 @@ namespace Weapon {
  *   UnkLayerManager_80046178::Instance(), and the layer returned by
  *   fn_8004E24C(UnkLayerManager_80046178::Instance()->GetLevel(12)) to be non-null; it leaves
  *   m_position and m_scale uninitialized until the first UpdateFadeIn() call.
- * - OnDraw requires m_texture0, m_texture1, UnkSingleton_8000DCC0::Instance(), and fn_80272E94(...)
- *   to be non-null.
+ * - OnDraw requires m_texture0, m_texture1, UnkSingleton_8000DCC0::Instance(), and
+ *   GetScreenRectangle(...) to be non-null.
  * - AnnounceStart, AnnounceEnd, and GetTargetPosition assume a non-expired Target weak_ptr locks
  *   to a non-null Target. */
 class LockonMarkImpl {
@@ -194,12 +197,13 @@ namespace Weapon {
 void LockonMarkImpl::OnDraw(RednerDrawArgs &) {
     float nearZ = RwIm2DGetNearScreenZ();
     int index = UnkSingleton_8000DCC0::Instance()->fn_800623A8();
-    Vector3 projected = fn_8000F654(m_position, index);
+    Vector3 projected = Transform3DTo2D(m_position, index);
     Vector3 screenPos;
     screenPos.x = projected.x;
     screenPos.y = projected.y;
     screenPos.z = nearZ;
-    UnkRect_80272E94<int> *rect = fn_80272E94(UnkSingleton_8000DCC0::Instance()->fn_800623A0());
+    UnkRect_80272E94<int> *rect =
+        GetScreenRectangle(UnkSingleton_8000DCC0::Instance()->fn_800623A0());
     screenPos.x -= static_cast<float>(rect->GetX());
     screenPos.y -= static_cast<float>(rect->GetY());
     float halfSize = 32.0f;

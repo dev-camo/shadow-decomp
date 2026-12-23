@@ -66,11 +66,11 @@ template <class T> T UnkRect_80272E94<T>::GetRight() const {
     return pos.x + size.w;
 }
 
-/* The first word of the table record of the current screen (0x805F0170 in the USA release, a
- * placeholder name): fn_80271D28 stores it together with the screen's index (0x805F0174). It is
- * the index of the camera unit that fn_8000F654 projects with. */
+/* The user ID of the current screen (0x805F0170 in the USA release, a placeholder name):
+ * fn_80271D28 stores it together with the screen's type (0x805F0174). It is the index of the camera
+ * unit that Transform3DTo2D projects with. */
 extern int lbl_805F0170;
-/* The current screen's index (0x805F0174 in the USA release), stored by fn_80271D28 alongside
+/* The current screen's type (0x805F0174 in the USA release), stored by fn_80271D28 alongside
  * lbl_805F0170 and returned by UnkSingleton_8000DCC0::fn_800623A0. */
 extern int lbl_805F0174;
 
@@ -83,13 +83,23 @@ extern UnkSize_80272EDC<int> g_screenSize_805F0160;
  * it, but it is not const: the compiler places const floats in .sdata2. */
 extern float lbl_805EA980;
 
-/* The names, the const qualifiers and the parameter types are not known (inferred); the behaviour
- * comes from the bodies. */
+namespace SonicteamUSA {
+namespace System {
+namespace Camera {
+
+/* Return the addresses of the rectangles 0x8 and 0x18 bytes into the table record of a screen type
+ * (0..4; see GetScreenType). Original names: the North American Xbox release gives the full names
+ * of both functions in the messages of their checks (0x2CC80 and 0x2CCB0). */
+UnkRect_80272E94<int> *GetScreenRectangle(int screenType);
+UnkRect_80272E94<int> *Get2DDrawRectangle(int screenType);
+
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA
+
+/* The name, the const qualifiers and the parameter types are not known (inferred); the behaviour
+ * comes from the body. */
 extern "C" {
-/* Return the addresses of the rectangles 0x8 and 0x18 bytes into the 5-entry screen table record
- * for screen (requires 0 <= screen < 5). */
-UnkRect_80272E94<int> *fn_80272E94(int screen);
-UnkRect_80272E94<int> *fn_80272E7C(int screen);
 /* Computes the 2D HUD/aspect scale for `screen`. Requires `out` non-null (written unconditionally,
  * including for screen == -1). Writes (1.0f, 1.0f) when screen == -1; otherwise requires
  * 0 <= screen < 5 and writes s_screens[screen].scale * s_aspectScale (further scaled by 1.25f

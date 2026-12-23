@@ -18,7 +18,7 @@ class CameraScreen {
          * destroyed in the destructor). For non-zero screen (requires 0 < screen < 5 and
          * UnkSingleton_8000DCC0::Instance() non-null with valid parent rasters at field_0x8 and
          * field_0xC), allocates camera and z-buffer rasters via RwRasterCreate and binds them as
-         * sub-rasters clipped to *fn_80272E94(screen) via RwRasterSubRaster. Both RwRasterCreate
+         * sub-rasters clipped to *GetScreenRectangle(screen) via RwRasterSubRaster. Both
          * allocations must succeed (their results are passed directly to RwRasterSubRaster, which
          * dereferences the destination raster), and both RwRasterSubRaster bindings must succeed
          * for a usable camera pair (their return values are ignored). Both the borrowed screen-0
@@ -40,19 +40,21 @@ class CameraScreen {
     /* 0x8 */ RwRaster *m_zBuffer;
 };
 
+/* Original names: the North American Xbox release gives the full names of the next two functions in
+ * the messages of their checks (0x2CC20 and 0x2CC50), where the parameters are called UserID and
+ * ScreenType. A screen type is an index of the screen table: 0 is the full screen, 1 and 2 are the
+ * left and the right half, 3 and 4 the upper and the lower half, and -1 is no screen.
+ *
+ * Returns the screen type of a user (0 or 1) in a split mode (0..2): -1 for user 1 in mode 0. Mode
+ * 3 has a null table entry and must not be indexed. */
+int GetScreenType(int mode, int userId);
+/* Returns the user that a screen type (0..4) belongs to, the first word of its table record. */
+int GetScreenUserID(int screenType);
+
 } // namespace Camera
 } // namespace System
 } // namespace SonicteamUSA
 
 CHECK_SIZEOF(SonicteamUSA::System::Camera::CameraScreen, 0xC);
-
-extern "C" {
-/* Maps split mode (0..2) and slot index (0..1) to a screen table index (0..4, or -1 for unused
- * second slot in mode 0). Mode 3 has a null table entry and must not be indexed. */
-int fn_80272EC0(int mode, int index);
-/* Returns the player/slot index (field_0x0) of screen table entry `screen` (requires
- * 0 <= screen < 5). */
-int fn_80272EAC(int screen);
-}
 
 #endif
