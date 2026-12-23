@@ -1228,13 +1228,11 @@ config.libs = [
             Object(Matching, "Game/PlayerCharaColliMove.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorIdle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CommonBomb.cpp", cflags=cflags_game_cpp),
-            # 57 of 58 functions match in USA, Japan and PAL. In fn_801D5678 the first search keeps
-            # priority in r3 instead of r4. Seven words differ in register choice, including the
-            # count comparison. A link with this object differs only at those seven words. The link
-            # discards the object's five weak bit flag functions and the accessors, the creating
-            # function and the statics of the sound manager and UnkObject_800BB74C. The raw object
-            # lacks trailing zeros in .rodata (3 bytes), .data (4), .sdata (4) and .sdata2 (1). Its
-            # .sdata2 is writable.
+            # 57 of 58 functions match in USA, Japan and PAL. In fn_801D5678 seven words differ in
+            # register choice, all in the search over slots 38 to 42: priority is in r3 instead of
+            # r4. Two const members that return the slot's priority and count, used in that search
+            # only, make the function match and the file link. No known build has a copy of such
+            # members, so they are not in the class.
             Object(NonMatching, "Game/AudioManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801DDDD4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DeltaMorphAnimManagerTask.cpp", cflags=cflags_game_cpp),
