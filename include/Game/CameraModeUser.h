@@ -2,6 +2,7 @@
 #define GAME_CAMERAMODEUSER_H
 
 #include "Game/UnkBitFlags_80014E04.h"
+#include "Game/UnkViewAngles_80171D6C.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -108,7 +109,7 @@ class UnkCameraModePart_8000B4AC {
     UnkCameraModePart_8000B4AC();
     /* Copies its arguments (0x8000B464). */
     UnkCameraModePart_8000B4AC(const Vector3 &start, const Vector3 &end, float value,
-                               const Vector2 &pair);
+                               const UnkViewAngles_80171D6C &pair);
     /* Empty (0x8000B428). */
     ~UnkCameraModePart_8000B4AC();
 
@@ -119,10 +120,10 @@ class UnkCameraModePart_8000B4AC {
      * Matching workaround: SetPair is an inferred inline member (name inferred), of which no copy
      * is known. Only fn_800A5E78, which stays a call in PlayerEffect.cpp (0x800A5CD0), speaks for
      * it. Revisit when a release with a copy turns up. */
-    Vector2 fn_801C51C0() const {
-        return Vector2(field_0x1C, field_0x20);
+    UnkViewAngles_80171D6C fn_801C51C0() const {
+        return UnkViewAngles_80171D6C(field_0x1C, field_0x20);
     }
-    void SetPair(const Vector2 &value) {
+    void SetPair(const UnkViewAngles_80171D6C &value) {
         field_0x1C = value.x;
         field_0x20 = value.y;
     }
@@ -138,7 +139,7 @@ class UnkCameraModePart_8000B4AC {
     /* 0x18 */ float field_0x18;
     /* The pair of floats at 0x1C is two members too: the parameter block's assignment
      * (0x8000EA28) copies them as floats, where the assignment of UnkCameraModePoints_8000AA70
-     * copies its Vector2 member as two words (0x8000B074). */
+     * copies its UnkViewAngles_80171D6C member as two words (0x8000B074). */
     /* 0x1C */ float field_0x1C;
     /* 0x20 */ float field_0x20;
 };
@@ -161,7 +162,7 @@ class UnkCameraModeParams_8000EBB0 {
   public:
     UnkCameraModeParams_8000EBB0();
     UnkCameraModeParams_8000EBB0(const Vector3 &arg0, const Vector3 &arg1, float arg2,
-                                 const Vector2 &arg3, int arg4);
+                                 const UnkViewAngles_80171D6C &arg3, int arg4);
     ~UnkCameraModeParams_8000EBB0();
 
     /* Inline accessors with placeholder names after their copies (USA (GUPE8P) addresses). Each
@@ -175,10 +176,10 @@ class UnkCameraModeParams_8000EBB0 {
     Vector3 fn_801C17D4() const {
         return field_0x40.fn_801C0F74();
     }
-    Vector2 fn_801C5194() const {
+    UnkViewAngles_80171D6C fn_801C5194() const {
         return field_0x0.fn_801C51C0();
     }
-    void fn_800A5E78(const Vector2 &value) {
+    void fn_800A5E78(const UnkViewAngles_80171D6C &value) {
         field_0x0.SetPair(value);
     }
 
@@ -207,7 +208,7 @@ extern Vector3 lbl_8056EE28;
  * PJSCamera::CameraModeFixLook2's file copies through its own address (placeholder name). */
 extern Vector3 lbl_8056EE34;
 /* The default view angles, 63.25015 and 53.130096 degrees in radians (placeholder name). */
-extern Vector2 g_unk805EDFA8;
+extern UnkViewAngles_80171D6C g_unk805EDFA8;
 /* The up direction (0, 1, 0) that the view's constructors copy into it (placeholder name). */
 extern Vector3 lbl_8056EE40;
 /* The default roll, 0.0 (placeholder name). */
@@ -245,7 +246,7 @@ class UnkCameraModePoints_8000AA70 {
     UnkCameraModePoints_8000AA70();
     /* A view with the default up direction and no flags (0x8000A9E8). */
     UnkCameraModePoints_8000AA70(const Vector3 &start, const Vector3 &end, float roll,
-                                 const Vector2 &viewAngles);
+                                 const UnkViewAngles_80171D6C &viewAngles);
     /* Empty (0x8000A9AC). */
     ~UnkCameraModePoints_8000AA70();
     /* The assignment is the implicit one: the copy the link kept, CameraAdjust's (0x8000B074),
@@ -300,10 +301,10 @@ class UnkCameraModePoints_8000AA70 {
 
     /* The horizontal and the vertical view angle, in radians. SetViewAngle takes the horizontal one
      * and computes the other (fn_8000F41C). */
-    const Vector2 &GetViewAngles() const {
+    const UnkViewAngles_80171D6C &GetViewAngles() const {
         return m_viewAngles;
     }
-    void SetViewAngles(const Vector2 &angles) {
+    void SetViewAngles(const UnkViewAngles_80171D6C &angles) {
         m_viewAngles = angles;
     }
     void SetViewAngle(float angle);
@@ -330,7 +331,7 @@ class UnkCameraModePoints_8000AA70 {
      * divides the projected x and y by the tangents of half the view angles, as
      * PJSCamera::CameraModeGeneral's fn_801C21D8 does. */
     /* 0x18 */ float m_roll;
-    /* 0x1C */ Vector2 m_viewAngles;
+    /* 0x1C */ UnkViewAngles_80171D6C m_viewAngles;
     /* 0x24 */ Vector3 m_up;
     /* Both constructors build it with no bits set; what uses it is not mapped. */
     /* 0x30 */ UnkBitFlags_80014E04 field_0x30;
@@ -442,7 +443,7 @@ class CameraMode {
     void SetViewAngle(float angle) {
         m_points.SetViewAngle(angle);
     }
-    void SetViewAngles(const Vector2 &angles) {
+    void SetViewAngles(const UnkViewAngles_80171D6C &angles) {
         m_points.SetViewAngles(angles);
     }
     u32 GetFieldA0() const {
@@ -623,10 +624,10 @@ void fn_8026F684(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> &mo
 /* Returns the horizontal and the vertical view angle that belong to angle, the diagonal one, at the
  * aspect ratio lbl_805EA980 (behaviour from its body). All are in radians; more than 180 degrees
  * count as 179. */
-Vector2 fn_8000F2E8(float angle);
+UnkViewAngles_80171D6C fn_8000F2E8(float angle);
 /* Stores the tangents of half of each of the two angles (behaviour from its body; its caller at
  * USA (GUPE8P) 0x80271CF4 passes the result on to RwCameraSetViewWindow). */
-void fn_8000F860(Vector2 *tangents, const Vector2 *angles);
+void fn_8000F860(Vector2 *tangents, const UnkViewAngles_80171D6C *angles);
 /* Advances time by speed and, when it reaches or passes an end (field_0x8 moving forward,
  * field_0x4 moving back), applies the range mode in bits 16 to 23 of the flags and returns 1;
  * otherwise returns 0 (behaviour from its body). The result is not always within the range: mode
@@ -708,7 +709,7 @@ void fn_8026F684(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> &mo
 /* Returns angle, the horizontal view angle, and the vertical one that belongs to it at the aspect
  * ratio lbl_805EA980 (0x8000F41C; behaviour from its body). Both are in radians; more than 180
  * degrees count as 179. */
-Vector2 fn_8000F41C(float angle);
+UnkViewAngles_80171D6C fn_8000F41C(float angle);
 }
 
 #endif

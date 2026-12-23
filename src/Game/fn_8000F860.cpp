@@ -7,7 +7,7 @@
 
 extern "C" {
 
-void fn_8000F860(Vector2 *tangents, const Vector2 *angles) {
+void fn_8000F860(Vector2 *tangents, const UnkViewAngles_80171D6C *angles) {
     tangents->x = std::tan(0.5f * angles->x);
     tangents->y = std::tan(0.5f * angles->y);
 }

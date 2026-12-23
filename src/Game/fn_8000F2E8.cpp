@@ -20,7 +20,7 @@ Vector3 Transform3DTo2D(const Vector3 &position, int userId) {
     UnkManager_80009548 *manager = UnkManager_80009548::Instance();
     UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
     const Matrix34 &matrix = manager->GetViewMatrix(userId);
-    const Vector2 &viewAngles = manager->GetViewAngles(userId);
+    const UnkViewAngles_80171D6C &viewAngles = manager->GetViewAngles(userId);
     int screen = fn_80271D8C(singleton, userId);
 
     Vector2 screenScale;
@@ -67,14 +67,14 @@ UnkPoint_80272EDC<int> fn_8000F4A0(const Vector2 &position, int screen) {
     return point;
 }
 
-Vector2 fn_8000F41C(float angle) {
+UnkViewAngles_80171D6C fn_8000F41C(float angle) {
     if (angle > DegreesToRadians(180.0f)) {
         angle = DegreesToRadians(179.0f);
     }
-    return Vector2(angle, 2.0f * std::atan(std::tan(0.5f * angle) / lbl_805EA980));
+    return UnkViewAngles_80171D6C(angle, 2.0f * std::atan(std::tan(0.5f * angle) / lbl_805EA980));
 }
 
-Vector2 fn_8000F2E8(float angle) {
+UnkViewAngles_80171D6C fn_8000F2E8(float angle) {
     float diagonal = std::atan(1.0f / lbl_805EA980);
     if (angle > DegreesToRadians(180.0f)) {
         angle = DegreesToRadians(179.0f);
@@ -82,7 +82,7 @@ Vector2 fn_8000F2E8(float angle) {
     float tanHalfDiagonal = std::tan(0.5f * angle);
     float tanHalfX = tanHalfDiagonal * std::cos(diagonal);
     float tanHalfY = tanHalfX / lbl_805EA980;
-    Vector2 result;
+    UnkViewAngles_80171D6C result;
     result.x = 2.0f * std::atan(tanHalfX);
     result.y = 2.0f * std::atan(tanHalfY);
     return result;

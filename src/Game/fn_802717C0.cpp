@@ -110,7 +110,7 @@ void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode) {
     const UnkCameraModePoints_8000AA70 &view = manager->GetView(mode);
     Vector2 scale;
     fn_80272DB0(&scale, GetScreenType(singleton->field_0x20, mode));
-    Vector2 angles = view.GetViewAngles();
+    UnkViewAngles_80171D6C angles = view.GetViewAngles();
     angles.x = angles.x * scale.x;
     angles.y = angles.y * scale.y;
     if (!fn_801C455C(singleton->field_0x24.x, angles.x) ||
