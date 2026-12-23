@@ -44,7 +44,7 @@ RCPtr<CTexList> CreateTexList(u32 type) {
 
 int CTexList::LoadFile(const char *path) {
     u32 size = GetFileSize(path);
-    void *buffer = Alloc(size, __FILE__, __LINE__);
+    void *buffer = Alloc(size, __FILE__, 137);
     ReadFile(buffer, path);
     char saved[256];
     GetDirectory(saved, sizeof(saved));

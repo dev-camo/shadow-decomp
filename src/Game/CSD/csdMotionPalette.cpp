@@ -68,8 +68,8 @@ void InitPalette(MotionPalette *palette, const Scene *scene, const FontCollectio
 
     int matrixCount = CountPaletteMatrices(palette, scene);
     if (matrixCount > 0) {
-        palette->matrixPool = static_cast<MatrixValue *>(
-            Alloc(matrixCount * sizeof(MatrixValue), __FILE__, __LINE__));
+        palette->matrixPool =
+            static_cast<MatrixValue *>(Alloc(matrixCount * sizeof(MatrixValue), __FILE__, 234));
     }
     s_pMatrixPool = palette->matrixPool;
     s_matrixPoolSize = matrixCount;
@@ -223,7 +223,7 @@ static void BuildTextEntry(MotionPattern *entry, const Node *element, const Scen
 
     /* Per character: four vertices, four drawing vertices and a texture index. */
     u8 *block = static_cast<u8 *>(
-        Alloc(length * sizeof(s32) + length * (8 * sizeof(Vertex)), __FILE__, __LINE__));
+        Alloc(length * sizeof(s32) + length * (8 * sizeof(Vertex)), __FILE__, 442));
     entry->vertices = reinterpret_cast<Vertex *>(block);
     entry->drawVertices = reinterpret_cast<Vertex *>(block + length * (4 * sizeof(Vertex)));
     entry->textures = reinterpret_cast<s32 *>(block + length * (8 * sizeof(Vertex)));

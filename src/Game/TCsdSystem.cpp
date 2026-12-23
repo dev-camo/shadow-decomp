@@ -1,14 +1,7 @@
 /* TCsdSystem (class name from RTTI): the game's allocator for the CSD library, the helpers that
  * attach texture lists to projects and name project files, and the null pointers the game
  * compares its look-ups with. Definitions are in reverse address order (deferred inlining emits
- * the last definition first); the library copies follow their first user.
- *
- * Residual (NonMatching): 40 of the 46 functions match. Six RCPtr assignment copies (USA (GUPE8P)
- * 0x800425FC, 0x8004284C, 0x80042E98, 0x80042FBC, 0x8004340C and 0x80043638) differ only in the
- * line number RCObject's operator new passes with "csdRCObject.h" (410 for the copies with a
- * release policy and 428 for the others in the game). The object also has the vtables and RTTI
- * of the holders' CFunctorBase classes, which the game's file does not have, and copies of
- * library functions and vtables that earlier files keep. */
+ * the last definition first); the library copies follow their first user. */
 #include "Game/TCsdSystem.h"
 #include "Game/CSD/CTexListRW.h"
 #include "Game/CSD/csdmProject.h"

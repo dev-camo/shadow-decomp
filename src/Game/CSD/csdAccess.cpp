@@ -179,7 +179,7 @@ Scene *GetSceneByPath(const char *path, const Project *project, const char **fou
     }
     /* The path is copied because the lookup removes its components. The copy is not released when
      * the first component is not the project's name. */
-    char *copy = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, __LINE__));
+    char *copy = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, 667));
     strcpy(copy, path);
     const char *separator = strchr(copy, '/');
     if (strncmp(copy, project->name, separator - copy) != 0) {
@@ -206,7 +206,7 @@ static void CopyFirstComponent(char *buffer, char *path) {
 /* Remove the first component and its slash. The original allocates and frees an unused
  * copy of the path and empties the path if that allocation fails. */
 static void RemoveFirstComponent(char *path) {
-    char *copy = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, __LINE__));
+    char *copy = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, 723));
 
     if (copy == NULL) {
         strcpy(path, "");
@@ -229,7 +229,7 @@ static int HasSeparator(char *path) {
 
 static Scene *FindSceneByPath(char *path, const SceneFolder *folder, const char **foundName) {
     if (HasSeparator(path)) {
-        char *component = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, __LINE__));
+        char *component = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, 773));
         if (component == NULL) {
             return NULL;
         }
@@ -268,7 +268,7 @@ SceneFolder *GetFolderByName(const char *name, const Project *project) {
 SceneFolder *GetFolderByPath(const char *path, const Project *project) {
     /* The path is copied because the lookup removes its components. The copy is not released when
      * the first component is not the project's name. */
-    char *copy = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, __LINE__));
+    char *copy = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, 965));
     strcpy(copy, path);
     const char *separator = strchr(copy, '/');
     if (strncmp(copy, project->name, separator - copy) != 0) {
@@ -301,7 +301,7 @@ static SceneFolder *FindFolderByName(const char *name, const SceneFolder *folder
 
 static SceneFolder *FindFolderByPath(char *path, const SceneFolder *folder) {
     if (HasSeparator(path)) {
-        char *component = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, __LINE__));
+        char *component = static_cast<char *>(Alloc(strlen(path) + 1, __FILE__, 1046));
         if (component == NULL) {
             return NULL;
         }

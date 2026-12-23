@@ -8,12 +8,7 @@
  * named TPjsCsd_Stripped... and UnkSceneTourList_8003CEF8::Remove stand in for them; the bodies,
  * names and signatures are inferred, not the original's, and the linker strips them again.
  * ClearMotions is a stripped function, too, but the E3 2005 prototype has it (see TPjsCsd.h).
- * Addresses are those of the USA release (GUPE8P).
- *
- * Residual (NonMatching): 251 of the 255 functions match, and all stand in the original order.
- * RCPtr<CScene>::Assign(CScene *) (0x8003DD94), RCPtr<CTexList>::Assign (0x8003EDA0) and the two
- * RCPtr<unsigned char> Assign copies (0x8003F4BC, 0x8003F6F8) differ in one word, the line number
- * that their allocation passes (410 and 428 of csdRCObject.h in the game). */
+ * Addresses are those of the USA release (GUPE8P). */
 
 /* First: GC/2.7 emits the members of class templates that are not inline in the order in which the
  * templates are declared, and the original has those of <string> and <vector>, which this header

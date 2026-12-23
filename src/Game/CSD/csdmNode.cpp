@@ -14,7 +14,7 @@ CNode::CNode(Node *element, const RCPtr<unsigned char> &ref, CMotionPalette *pal
              const UnkNodeEntry_80366640 &elementRef, CScene *scene, const CFontCollection *fonts)
     : m_fonts(NULL) {
     Attach(element, ref);
-    m_objects = static_cast<NodeObjects *>(Alloc(sizeof(NodeObjects), __FILE__, __LINE__));
+    m_objects = static_cast<NodeObjects *>(Alloc(sizeof(NodeObjects), __FILE__, 51));
     m_pattern = palette->GetPattern(&m_objects->pattern, elementRef);
     m_pattern->SetAspect(scene->GetAspect());
     m_pattern->SetNode(this);
