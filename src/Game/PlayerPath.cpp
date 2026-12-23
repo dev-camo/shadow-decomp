@@ -17,20 +17,10 @@
 #include <list>
 
 namespace {
-/* Matching workaround: defining these here lets the compiler fold the values and
- * puts the search radius (40.0f) first in .sdata2. The definitions below put the
- * three axis values and the distance threshold first. Revisit if the original
- * constants or their owning types are recovered. */
-extern const float s_zero;
-extern const float s_one;
-extern const float s_minusOne;
-/* Name inferred from the two distance thresholds initialized below. */
-extern const float s_defaultDistance;
-
 /* The distances from the path position within which fn_800ABECC takes the two kinds of path, and
  * the distance that the joint search covers (names inferred). */
-const float s_distThreshold1 = s_defaultDistance;
-const float s_distThreshold2 = s_defaultDistance;
+const float s_distThreshold1 = MetersToUnits(1.0f);
+const float s_distThreshold2 = MetersToUnits(1.0f);
 const float s_jointSearchDist = MetersToUnits(60.0f);
 
 } // namespace
@@ -126,8 +116,8 @@ bool FilterGrind(const UnkPathFilterRecord_8001CDA0 *record) {
 bool PathImpl::fn_800ACB90() {
     UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     m_kind = 0;
-    Vector3 down(s_zero, s_zero, s_minusOne);
-    if (pathManager->fn_8001CDA0(&m_path, s_zero, &m_player->m_position, &down, &m_direction,
+    Vector3 down(0.0f, 0.0f, -1.0f);
+    if (pathManager->fn_8001CDA0(&m_path, 0.0f, &m_player->m_position, &down, &m_direction,
                                  FilterGrind, 0)) {
         if (m_path.fn_80017E2C()) {
             return false;
@@ -141,7 +131,7 @@ bool PathImpl::fn_800ACB90() {
             }
             delete joints;
         }
-        fn_800AC8D4(s_zero);
+        fn_800AC8D4(0.0f);
         m_direction = 0;
         m_kind = 5;
         m_path.SetBranchCallback(boost::bind(&PathImpl::fn_800AC3EC, this, _1));
@@ -166,7 +156,7 @@ bool PathImpl::fn_800ACA50() {
     if (fn_800ABDCC(&m_path)) {
         int dir;
         if (m_path.fn_80018150(&params.pos, &params.dir, &dir, params.radius)) {
-            fn_800AC8D4(s_zero);
+            fn_800AC8D4(0.0f);
             return true;
         }
     }
@@ -177,7 +167,7 @@ void PathImpl::fn_800AC980() {
     SearchParams params = fn_800ABDF8(m_player);
     if (fn_800ABDCC(&m_path)) {
         if (m_path.fn_80018150(&params.pos, &params.dir, &m_direction, params.radius)) {
-            fn_800AC8D4(s_zero);
+            fn_800AC8D4(0.0f);
         }
     }
 }
@@ -186,7 +176,7 @@ bool PathImpl::fn_800AC8D4(float distance) {
     UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
     bool moved = false;
     Vector3 pos;
-    UnkRotation3 rot(s_zero, s_zero, s_zero);
+    UnkRotation3 rot;
     if (fn_800ABDCC(&m_path)) {
         moved = !pathManager->fn_8001C91C(&m_path, m_direction, &pos, distance, &rot, field_0x30);
         fn_800AC724(pos, rot);
@@ -210,19 +200,11 @@ void PathImpl::fn_800AC854(Vector3 *position, Vector3 *forward, Vector3 *up) {
 
 void PathImpl::fn_800AC724(const Vector3 &pos, const UnkRotation3 &rot) {
     m_position = pos;
-    m_up = Vector3(s_zero, s_one, s_zero);
+    m_up = Vector3(0.0f, 1.0f, 0.0f);
     m_up = RotateY(m_up, rot.y);
     m_up = RotateX(m_up, rot.x);
     m_up = RotateZ(m_up, rot.z);
-    /* Matching workaround: a conditional expression swaps f0 and f1 in six
-     * instructions. Revisit when the original direction selection is known. */
-    float forwardZ;
-    if (m_direction == 1) {
-        forwardZ = s_one;
-    } else {
-        forwardZ = s_minusOne;
-    }
-    m_forward = Vector3(s_zero, s_zero, forwardZ);
+    m_forward = Vector3(0.0f, 0.0f, m_direction == 1 ? 1.0f : -1.0f);
     m_forward = RotateY(m_forward, rot.y);
     m_forward = RotateX(m_forward, rot.x);
     m_forward = RotateZ(m_forward, rot.z);
@@ -234,15 +216,11 @@ PathImpl::fn_800AC4F4(std::list<SonicteamUSA::System::JointPathData> *joints) {
     float bestDot = -100.0f;
     Vector3 inputDir = m_player->field_0xB8;
     if (inputDir.x * inputDir.x + inputDir.y * inputDir.y + inputDir.z * inputDir.z < 0.0001f) {
-        inputDir = Vector3(s_zero, s_zero, s_one);
+        inputDir = Vector3(0.0f, 0.0f, 1.0f);
     } else {
         Vector2 angles = fn_8040F664(m_forward);
-        /* Matching workaround: using angles.y directly or saving it in a mutable
-         * float uses f29 instead of f28 across the first rotation. Revisit with
-         * the original rotation helpers. */
-        const float angleY = angles.y;
         inputDir = RotateX(inputDir, -angles.x);
-        inputDir = RotateY(inputDir, -angleY);
+        inputDir = RotateY(inputDir, -angles.y);
         inputDir.Normalize();
     }
 
@@ -252,7 +230,7 @@ PathImpl::fn_800AC4F4(std::list<SonicteamUSA::System::JointPathData> *joints) {
         float rx = joint.rot.x;
         float ry = joint.rot.y;
         float rz = joint.rot.z;
-        Vector3 v(s_zero, s_zero, s_one);
+        Vector3 v(0.0f, 0.0f, 1.0f);
         v = RotateY(v, ry);
         v = RotateX(v, rx);
         v = RotateZ(v, rz);
@@ -302,7 +280,7 @@ int PathImpl::fn_800ABECC(const SearchParams &params) {
     if (UnkPathManager_8001B494::Instance()->fn_8001CDA0(
             &m_path, params.radius, &params.pos, &params.dir, &m_direction, FilterMain, 0)) {
         if (params.flag || !(m_path.fn_80018030() | m_path.fn_80017E2C())) {
-            fn_800AC8D4(s_zero);
+            fn_800AC8D4(0.0f);
             m_path.SetBranchCallback(boost::bind(&PathImpl::fn_800AC3EC, this, _1));
             u32 flags = m_path.GetFlags();
             if ((flags & 0x80200) != 0) {
@@ -340,12 +318,8 @@ PathImpl::SearchParams PathImpl::fn_800ABEA4(const Vector3 &pos, const Vector3 &
 }
 
 PathImpl::SearchParams PathImpl::fn_800ABDF8(const boost::shared_ptr<PlayerBase> &player) {
-    /* Matching workaround: keeping the height and extra radius separate loads the height
-     * first. Folding 40.0f into the sum or making extraRadius const reverses the two loads.
-     * Revisit when the original search constants are identified. */
-    const float height = player->m_radius;
-    float extraRadius = 40.0f;
-    return SearchParams(player->m_position, fn_800796DC(player.get()), height + extraRadius);
+    return SearchParams(player->m_position, fn_800796DC(player.get()),
+                        player->GetRadius() + MetersToUnits(4.0f));
 }
 
 } // namespace Player
@@ -436,9 +410,15 @@ static void EnsureImpl(UnkHandle_800ABCE8 *handle,
     }
 }
 
-namespace {
-const float s_zero = 0.0f;
-const float s_one = 1.0f;
-const float s_minusOne = -1.0f;
-const float s_defaultDistance = 10.0f;
-} // namespace
+/* Matching workaround: order-only stand-in for a function that the linker removed from the shipped
+ * binary (its name and body are unknown). .sdata2 starts with 0, 1, -1 and 10 (USA (GUPE8P)
+ * 0x805F2C30-0x805F2C3C), in front of the 40 of fn_800ABDF8, although only functions behind
+ * fn_800ABDF8 and the static initialiser load them. The compiler creates a function's constants
+ * when it generates the function, and it generates the last function of a file first, so one or
+ * more functions in front of fn_800ABDF8, that is further down in the source, used the four values
+ * in this order. One function at the end of the file stands for them. Revisit if they are found. */
+void UnkDeadStripped_800AB8BC(Vector3 *up, Vector3 *forward, float *distance) {
+    up->Set(0.0f, 1.0f, 0.0f);
+    forward->Set(0.0f, 0.0f, -1.0f);
+    *distance = MetersToUnits(1.0f);
+}
