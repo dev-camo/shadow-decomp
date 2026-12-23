@@ -30,7 +30,7 @@
  * stMtnRequestMotion also sets MOTION_PLAYER_STATE_8000 (meaning unknown). */
 #define MOTION_PLAYER_REQUEST_MOTION 0x100
 /* Makes stMtnRequestBlendRatio try the first ratio of the blend (it falls back to the second when
- * the first kind is not 1 or 2). */
+ * the first kind is neither MOTION_BLEND_SYNCHRONIZED nor MOTION_BLEND_RATIO). */
 #define MOTION_PLAYER_BLEND_FIRST 0x200
 /* Additional state bits used by the request handlers (original names unknown). */
 #define MOTION_PLAYER_STATE_2 0x2
@@ -165,12 +165,26 @@ CHECK_SIZEOF(MotionNode, 0x34);
 #define MOTION_BLEND_FLAG_1 0x1
 #define MOTION_BLEND_FLAG_2 0x2
 
-/* The values of a blend that a player keeps. fn_8041B980 allocates 0x2C bytes for each player.
- * stMtnRequestBlendRatio writes a ratio only when its kind is 1 or 2. */
+/* How the ratio of a blend changes (names inferred). The PS2 release (SLUS-21261) keeps a kind in
+ * one byte, as it does its other enums (0x1868D0). */
+typedef enum MotionBlendKind {
+    /* The ratio grows from 0 to 1 within the frames of the blend (stMtnRequestBlendFrame), then the
+     * motions before it end. */
+    MOTION_BLEND_TIMED = 0,
+    /* The caller sets the ratio (stMtnRequestBlendRatio), and the motion runs at the speed at which
+     * it lasts as long as the one that it is blended into. */
+    MOTION_BLEND_SYNCHRONIZED = 1,
+    /* The caller sets the ratio. */
+    MOTION_BLEND_RATIO = 2,
+    /* The player has no blend (only in local variables). */
+    MOTION_BLEND_NONE = 3
+} MotionBlendKind;
+
+/* The values of a blend that a player keeps. fn_8041B980 allocates 0x2C bytes for each player. */
 typedef struct MotionBlend {
     /* 0x00 */ unsigned int flags;
-    /* 0x04 */ int kindFirst;
-    /* 0x08 */ int kindSecond;
+    /* 0x04 */ MotionBlendKind kindFirst;
+    /* 0x08 */ MotionBlendKind kindSecond;
     /* 0x0C */ float ratioFirst;
     /* 0x10 */ float ratioSecond;
     /* 0x14 */ unsigned char unknown14[4];
@@ -483,7 +497,8 @@ int fn_80420724(Quat *result, const Quat *a, const Quat *b, float t);
 void fn_80420B60(Matrix34 *matrix, const Quat *quaternion);
 
 int stMtnControlWorkFlag(_stMtnPlayWork *control, int id, int flag, int action);
-int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, int last);
+int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendKind kind, int target,
+                                int last);
 int stMtnAbortBlend(_stMtnPlayWork *control, int id);
 void stMtnRequestMotion(_stMtnPlayWork *control, int id, unsigned short motionId);
 void fn_80417568(_stMtnPlayWork *control, unsigned short motionId);

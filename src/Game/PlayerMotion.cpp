@@ -190,7 +190,7 @@ void PlayerMotion::fn_800AA404() {
             field_0x440[0] = field_0x420[0];
             stMtnRequestFrameSpeed(field_0x3E8, 0, 0.0f);
             if (field_0x430 > 1.0f) {
-                stMtnPrepareBlendWithTarget(field_0x3E8, 0, -1, -1);
+                stMtnPrepareBlendWithTarget(field_0x3E8, MOTION_BLEND_TIMED, -1, -1);
                 stMtnRequestBlendFrame(field_0x3E8, 0, field_0x430);
             } else {
                 stMtnAbortBlend(field_0x3E8, 0);
@@ -202,7 +202,7 @@ void PlayerMotion::fn_800AA404() {
             stMtnRequestBlendRatio(field_0x3E8, 0, 1.0f);
         }
         if (field_0x440[1] != field_0x420[1] &&
-            stMtnPrepareBlendWithTarget(field_0x3E8, 1, -1, -1)) {
+            stMtnPrepareBlendWithTarget(field_0x3E8, MOTION_BLEND_SYNCHRONIZED, -1, -1)) {
             field_0x440[1] = field_0x420[1];
             if (field_0x440[1] >= 0) {
                 fn_80417568(field_0x3E8, static_cast<unsigned short>(field_0x440[1]));

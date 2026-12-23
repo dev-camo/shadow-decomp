@@ -280,7 +280,7 @@ void UnkModel_8022F058::Impl::SetMotion(int motion, float blend) {
             Part &part = m_parts[i];
             if (part.control != 0) {
                 if (m_blend > 0.0f) {
-                    stMtnPrepareBlendWithTarget(part.control, 0, -1, -1);
+                    stMtnPrepareBlendWithTarget(part.control, MOTION_BLEND_TIMED, -1, -1);
                     stMtnRequestBlendFrame(part.control, 0, m_blend);
                 }
                 fn_80417568(part.control, part.motions[m_motion].id);

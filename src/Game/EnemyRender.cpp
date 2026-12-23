@@ -190,7 +190,7 @@ void EnemyRender::fn_802CD6B8(const UnkRotation3 &rotation) {
 }
 
 void EnemyRender::fn_802CD68C(unsigned short motionId, float blendFrames) {
-    field_0x0->m_motion.fn_801A4898(motionId, 0, blendFrames);
+    field_0x0->m_motion.fn_801A4898(motionId, MOTION_BLEND_TIMED, blendFrames);
 }
 
 void EnemyRender::fn_802CD668(const Vector3 &offset) {

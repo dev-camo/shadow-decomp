@@ -70,7 +70,7 @@ bool BlackDoomModeCtrlUnit_BELOW_HALF::Update(float arg) {
     u16 current = fn_80415CDC(m_blackDoomParam->field_0x3C, 0);
     if (motionId == current) {
         if (stMtnControlWorkFlag(m_blackDoomParam->field_0x3C, 0, 3, 1) != 0) {
-            stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, 0, -1, -1);
+            stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
             stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, 20.0f);
             fn_80417568(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 7);
         }
@@ -238,7 +238,7 @@ bool BlackDoomModeCtrlUnit_ATK_DISK::Update(float arg) {
                 blend = m_blackDoomParam->m_params.field_0x44;
             }
             float start = range.currentFrame - m_blackDoomParam->m_params.field_0x40;
-            stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, 0, -1, -1);
+            stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
             stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, blend);
             fn_80417568(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 1);
             if (start > 0.0f) {

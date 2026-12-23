@@ -357,7 +357,7 @@ void UnkMotionHandImpl_800B0C3C::ApplyPendingMotion() {
         HandPart &part = m_pairs[0][i];
         if (part.m_playWork != 0) {
             if (m_blendFrames > 1.0f) {
-                stMtnPrepareBlendWithTarget(part.m_playWork, 0, -1, -1);
+                stMtnPrepareBlendWithTarget(part.m_playWork, MOTION_BLEND_TIMED, -1, -1);
                 stMtnRequestBlendFrame(part.m_playWork, 0, m_blendFrames);
             }
 

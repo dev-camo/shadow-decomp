@@ -211,7 +211,8 @@ bool BlackBull0412ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
         if (field_0x10 < m_blackBull0412Param->field_0xC4) {
             MotionRange range;
             fn_80415D40(m_blackBull0412Param->field_0x3C, 0, &range);
-            stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, 0, -1, -1);
+            stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, MOTION_BLEND_TIMED, -1,
+                                        -1);
             stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0,
                                    m_blackBull0412Param->field_0xC8);
             fn_80417568(m_blackBull0412Param->field_0x3C, m_blackBull0412Param->field_0x44 + 4);
@@ -306,7 +307,8 @@ bool BlackBull0412ModeCtrlUnit_BELOW_HALF::Update(float arg) {
     u16 current = fn_80415CDC(m_blackBull0412Param->field_0x3C, 0);
     if (motionId == current) {
         if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, 1) != 0) {
-            stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, 0, -1, -1);
+            stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, MOTION_BLEND_TIMED, -1,
+                                        -1);
             stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 20.0f);
             fn_80417568(m_blackBull0412Param->field_0x3C, m_blackBull0412Param->field_0x44 + 5);
         }

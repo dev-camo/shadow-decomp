@@ -66,7 +66,7 @@ class BlackDoomModeCtrlUnit_GET_COMBO : public BlackDoomCtrlUnit {
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
         m_blackDoomParam->field_0x100 = 0;
         m_blackDoomParam->field_0x104 = 0.0f;
-        stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 7);
         stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, 30.0f);
     }
@@ -83,7 +83,7 @@ class BlackDoomModeCtrlUnit_GET_ATK : public BlackDoomCtrlUnit {
         u16 motionId = m_blackDoomParam->field_0x44 + 6;
         u16 current = fn_80415CDC(m_blackDoomParam->field_0x3C, 0);
         if (motionId != current) {
-            stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, 2, -1, -1);
+            stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, MOTION_BLEND_RATIO, -1, -1);
             fn_80417568(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 6);
             stMtnRequestBlendRatio(m_blackDoomParam->field_0x3C, 0, 0.0f);
             fn_80415F98(m_blackDoomParam->field_0x3C, 0, 30, 0.0f, 1.0f);
@@ -127,7 +127,7 @@ class BlackDoomModeCtrlUnit_ATK_READY : public BlackDoomCtrlUnit {
   public:
     BlackDoomModeCtrlUnit_ATK_READY(BlackDoomVarParam *param)
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
-        stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 7);
         stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, 10.0f);
         if (m_blackDoomParam->field_0x1B) {
@@ -164,7 +164,7 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
         m_blackDoomParam->field_0x100 = 0;
         m_blackDoomParam->field_0x104 = 0.0f;
         m_blackDoomParam->field_0x101 = 0;
-        stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 1);
         stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, 10.0f);
         UpdateHands();
@@ -236,7 +236,7 @@ class BlackDoomModeCtrlUnit_ATK_METEOR : public BlackDoomCtrlUnit {
         m_blackDoomParam->field_0x100 = 0;
         m_blackDoomParam->field_0x104 = 0.0f;
         m_blackDoomParam->field_0x101 = 0;
-        stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 3);
         stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, 10.0f);
         UpdatePoints();
@@ -306,7 +306,7 @@ class BlackDoomModeCtrlUnit_ATK_BOOMERANG : public BlackDoomCtrlUnit {
         m_blackDoomParam->field_0x100 = 0;
         m_blackDoomParam->field_0x104 = 0.0f;
         m_blackDoomParam->field_0x101 = 0;
-        stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 2);
         stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, 10.0f);
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
@@ -375,7 +375,7 @@ class BlackDoomModeCtrlUnit_BELOW_HALF : public BlackDoomCtrlUnit {
   public:
     BlackDoomModeCtrlUnit_BELOW_HALF(BlackDoomVarParam *param)
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
-        stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, 20.0f);
         fn_80417568(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 4);
         m_blackDoomParam->field_0x18 = 1;

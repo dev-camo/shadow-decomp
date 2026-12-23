@@ -75,7 +75,7 @@ class Boss::Diablon::Parts::UnkDiablonModel_802DB4D0 {
             if (m_motion != motion) {
                 m_motion = motion;
                 if (frames > 1.0f) {
-                    stMtnPrepareBlendWithTarget(m_player, 0, -1, -1);
+                    stMtnPrepareBlendWithTarget(m_player, MOTION_BLEND_TIMED, -1, -1);
                     stMtnRequestBlendFrame(m_player, 0, frames);
                 }
                 stMtnRequestBlendRatio(m_player, 0, 0.0f);
@@ -224,7 +224,7 @@ void UnkDiablonModel_802DB4D0::fn_802DB204(int motion, int arg) {
         if (m_flags.Test(17)) {
             stMtnAbortBlend(m_player, 0);
         }
-        stMtnPrepareBlendWithTarget(m_player, 2, -1, -1);
+        stMtnPrepareBlendWithTarget(m_player, MOTION_BLEND_RATIO, -1, -1);
         fn_80417568(m_player, m_motionBase + m_motions[motion].motion);
         stMtnControlWorkFlag(m_player, 0, 0xB, 0);
         stMtnRequestBlendRatio(m_player, 0, 0.0f);
@@ -240,7 +240,7 @@ void UnkDiablonModel_802DB4D0::fn_802DB204(int motion, int arg) {
  * [0, m_motionCount). */
 void UnkDiablonModel_802DB4D0::PlayBlend(int motion, int blendMotion, float frames) {
     PlayMotion(motion, frames);
-    if (stMtnPrepareBlendWithTarget(m_player, 1, -1, -1) != 0) {
+    if (stMtnPrepareBlendWithTarget(m_player, MOTION_BLEND_SYNCHRONIZED, -1, -1) != 0) {
         fn_80417568(m_player, m_motionBase + m_motions[blendMotion].motion);
         stMtnControlWorkFlag(m_player, 0, 0xB, 0);
         m_flags.Set(18);

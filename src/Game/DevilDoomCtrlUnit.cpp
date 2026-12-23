@@ -687,11 +687,11 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
     }
     fn_80417568(m_motions[0], m_devilDoomParam->field_0x44 + 24);
     stMtnRequestFrameSpeed(m_motions[0], 0, 0.0f);
-    stMtnPrepareBlendWithTarget(m_motions[0], 2, -1, -1);
+    stMtnPrepareBlendWithTarget(m_motions[0], MOTION_BLEND_RATIO, -1, -1);
     fn_80417568(m_motions[0], m_devilDoomParam->field_0x44 + 23);
     fn_80417568(m_motions[1], m_devilDoomParam->field_0x44 + 21);
     stMtnRequestFrameSpeed(m_motions[1], 0, 0.0f);
-    stMtnPrepareBlendWithTarget(m_motions[1], 2, -1, -1);
+    stMtnPrepareBlendWithTarget(m_motions[1], MOTION_BLEND_RATIO, -1, -1);
     fn_80417568(m_motions[1], m_devilDoomParam->field_0x44 + 20);
 
     m_callback = fn_8033637C();
@@ -944,7 +944,7 @@ void DevilDoomCtrlUnit_WingControl::fn_8023357C(AttackCallbackParam &param) {
         field_0x1C[side] -= param.field_0x50;
         if (field_0x1C[side] < 0.0f) {
             field_0x1C[side] = 0.0f;
-            stMtnPrepareBlendWithTarget(m_motions[side], 0, -1, -1);
+            stMtnPrepareBlendWithTarget(m_motions[side], MOTION_BLEND_TIMED, -1, -1);
             stMtnRequestBlendFrame(m_motions[side], 0, 70.0f);
             if (side == 0) {
                 fn_80417568(m_motions[0], m_devilDoomParam->field_0x44 + 22);

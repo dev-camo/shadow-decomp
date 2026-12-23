@@ -57,7 +57,7 @@ class EnemyRender {
     void fn_802CD638(float arg0);
     /* Adds offset to the current motion position and applies it via Unk801A4430::fn_801A45E0. */
     void fn_802CD668(const Vector3 &offset);
-    /* Calls Unk801A4430::fn_801A4898(motionId, 0, blendFrames). */
+    /* Calls Unk801A4430::fn_801A4898(motionId, MOTION_BLEND_TIMED, blendFrames). */
     void fn_802CD68C(unsigned short motionId, float blendFrames);
     /* Calls Unk801A4430::fn_801A4584(rotation). */
     void fn_802CD6B8(const UnkRotation3 &rotation);
