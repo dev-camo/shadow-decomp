@@ -509,7 +509,8 @@ void fn_8041C2E0(PackNode *node, PackNode *root, MotionTrackNode **track,
                  MotionTrackNode *firstTrack);
 PackNode *fn_8041C5A8(PackNode *node, MotionTrackNode **track, unsigned int id);
 void fn_8041C854(MotionTrackNode **next, MotionTrackNode **last, PackNode *node);
-int fn_8041CFB0(MotionNode *node, int playerIndex, unsigned int nodeId, float arg3, float arg4);
+int fn_8041CFB0(const MotionNode *node, int playerIndex, unsigned int nodeId, float factor,
+                float offset);
 int fn_8041D1A0(MotionNode *node, unsigned int nodeId, MotionNodeCallback callback, void *argument);
 MotionTransform *fn_8041D31C(const MotionNode *node, unsigned int nodeId);
 

@@ -1311,7 +1311,7 @@ int fn_8041D1A0(MotionNode *node, unsigned int nodeId, MotionNodeCallback callba
     return 0;
 }
 
-int fn_8041CFB0(MotionNode *node, int playerIndex, unsigned int nodeId, float factor,
+int fn_8041CFB0(const MotionNode *node, int playerIndex, unsigned int nodeId, float factor,
                 float offset) {
     if (nodeId == node->definition->id) {
         node->entries[playerIndex].unknown10 = factor;
@@ -3869,6 +3869,11 @@ void stMtnRequestMotion(_stMtnPlayWork *control, int id, unsigned short motionId
     MotionPlayer *player;
 
     if (control == 0 || motionId == 0) {
+        return;
+    }
+    /* The original tests the control a second time (0x80417504); the Xbox and PS2 releases have the
+     * second test too. */
+    if (control == 0) {
         return;
     }
     player = FindPlayer(control, id);
