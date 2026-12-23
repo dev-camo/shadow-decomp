@@ -165,12 +165,12 @@ void ElecFan::BlowCharacter() {
                  * starts there, so the distance is always 0 (kept as in the original). */
                 float distance = fn_8003C63C(&target->m_position, &segment, 0);
                 if (distance < 10.0f + m_params.radius) {
-                    /* At radius 25 and distance 0 the value is 317.5. The original truncates
-                     * to an int before sign-extending its low byte (USA (GUPE8P) 0x802669E8). */
+                    /* At radius 25 and distance 0 the value is 317; the parameter keeps its low
+                     * byte, 61 (USA (GUPE8P) 0x802669F4). */
                     const int soundValue =
                         static_cast<int>(-127.0f * ((distance - m_params.radius) / 10.0f));
                     fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7245, 0, this, 2,
-                                static_cast<s8>(soundValue), 5);
+                                soundValue, 5);
                 }
             }
         }
