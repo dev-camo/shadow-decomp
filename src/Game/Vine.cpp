@@ -6,14 +6,18 @@
  * The vine model's attack callback, the fire ball's collision callback and the blast's attack
  * callback are boost::function objects built with boost::bind(&Class::Method, this, _1); their
  * managers, invokers and copy functions come from the boost headers. */
-/* The unit's .rodata starts with the type names that TNumEdit.h and CharaColliBaseCharInfo.h
- * produce, in that order (see those headers): the TNumEdit names at USA 0x804C1588 and
- * CharaColliBaseCharInfo's at 0x804C15FC.
- * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit those names;
- * revisit when the original inline functions or their real callers are recovered. They also emit
- * four RTTI base lists at the start of this object's .data (+0x00, +0x0C, +0x18, +0x24) that the
- * original's data for this file does not have. */
+/* The unit's .rodata starts with what four headers produce, in this order: the type names of
+ * TNumEdit.h at USA (GUPE8P) 0x804C1588, the axes of FrameRotationAxes.h at 0x804C15BC, the zero
+ * template of ToRwV3d.h at 0x804C15E0 and the type names of CharaColliBaseCharInfo.h at 0x804C15FC.
+ * Matching workaround: FrameRotationAxes.h and ToRwV3d.h are included only for these constants;
+ * nothing here calls their functions. The stand-in inline functions of TNumEdit.h and
+ * CharaColliBaseCharInfo.h (see TNumEdit.h) emit the names; revisit when the original inline
+ * functions or their real callers are recovered. They also emit four RTTI base lists at the start
+ * of this object's .data (+0x00, +0x0C, +0x18, +0x24) that the original's data for this file does
+ * not have. */
 #include "Game/TNumEdit.h"
+#include "Game/FrameRotationAxes.h"
+#include "Game/ToRwV3d.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/Vine.h"
 #include "Game/AngleConversion.h"
@@ -21,6 +25,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/EffectElement.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/MetersToUnits.h"
 #include "Game/MotionSequenceModule.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/UnkResource_80012700.h"
@@ -124,25 +129,6 @@ Vine::Vine(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Gadget(parent, owner)
 
     m_target = fn_801E72DC(0x800);
     UpdateModelMatrix();
-}
-
-/* Matching workaround: the destructor's cleanup loop is in an inline function that the
- * destructor expands. Its name and its form as a member (and not a free function) are inferred;
- * the original has no out-of-line copy of it. The original loads zero into the loop's counter and
- * copies the counter's register into the sequence offset and into the stored null before the loop
- * (USA 0x8014FF1C-0x8014FF24). That fits a counter that is a compiler temporary, which the local
- * of an expanded inline function is (other compiler transformations can produce such a temporary
- * too). With the loop written in the destructor the counter is an ordinary local and the build
- * loads zero into the offset and the counter separately and copies the offset's zero to the null
- * (8 of the destructor's 67 words differ). Revisit when the class's original source is found, or
- * another source form gives the copies. */
-inline void Vine::DeleteSequences() {
-    for (int i = 0; i < 2; i++) {
-        if (m_sequences[i] != 0) {
-            delete m_sequences[i];
-            m_sequences[i] = 0;
-        }
-    }
 }
 
 Vine::~Vine() {
@@ -496,21 +482,6 @@ void Vine::UpdateDamage(float dt) {
     }
 }
 
-} // namespace Vine
-
-/* The constructor of MotionSequenceModule is defined here, among the Vine methods: the executable's
- * only copy of it is at 0x8014F144, in this file's code, and the EnemyMotionSequenceModule
- * constructor at 0x8018F3AC calls that copy. */
-MotionSequenceModule::MotionSequenceModule()
-    : m_data(0), m_group(0), m_previousGroup(0), field_0x10(-3), m_motion(-1), field_0x18(0),
-      m_loop(0), m_finished(false), field_0x1B(0), field_0x1C(0), field_0x1E(0), m_groupIndex(0),
-      field_0x24(0), m_entryCount(0), m_entryIndex(0), field_0x30(0), field_0x34(0.0f),
-      field_0x38(0.0f) {
-    field_0x1D = 1;
-}
-
-namespace Vine {
-
 void Vine::SetupSequences() {
     m_motions[0] = m_models[0]->fn_801601A0(s_vine);
     m_motionBases[0] = m_models[0]->fn_80160124(s_vine);
@@ -523,6 +494,18 @@ void Vine::SetupSequences() {
     m_sequences[1] = new MotionSequenceModule;
     m_sequences[1]->SetData(&s_seedSequences);
     m_sequences[1]->fn_800C9484(0);
+}
+
+/* An ordinary member that only the destructor calls; the original expands it there. Its place in
+ * the file follows from MotionSequenceModule's destructor, whose copy stands behind the first
+ * function that uses it: between UpdateSequences and SetupSequences (USA (GUPE8P) 0x8014EFB4). */
+void Vine::DeleteSequences() {
+    for (int i = 0; i < 2; i++) {
+        if (m_sequences[i] != 0) {
+            delete m_sequences[i];
+            m_sequences[i] = 0;
+        }
+    }
 }
 
 void Vine::UpdateSequences(float dt) {
@@ -544,13 +527,13 @@ void Vine::SetSequenceGroup(int model, int group) {
 
 bool Vine::IsSequenceFinished(int model) {
     if (m_sequences[model] != 0) {
-        return m_sequences[model]->m_finished;
+        return m_sequences[model]->IsFinished();
     }
     return false;
 }
 
 float Vine::GetLoseDistanceSq() {
-    float distance = m_params.radius + 10.0f;
+    float distance = m_params.radius + MetersToUnits(1.0f);
 
     return distance * distance;
 }
@@ -666,13 +649,23 @@ void FireBall::Update(float dt) {
     }
 }
 
+/* Stores the vector in an RwV3d (inline function and name inferred).
+ * Matching workaround: no release has a copy of this function. UpdateClumpPosition calls the smart
+ * pointer's operator-> (USA (GUPE8P) 0x8014E46C, and 0x3267D0 in the PS2 release, SLUS-21261),
+ * which this compiler does when the call is in an argument of an inline function whose own call is
+ * a statement; with the three assignments written there it is expanded. This is not a general
+ * conversion: for the same three stores the door (USA 0x801435F0) and the hint ring (0x80109A3C)
+ * expand the operator. Revisit when the original function is found. */
+static inline void StorePosition(RwV3d *out, const Vector3 &vector) {
+    out->x = vector.x;
+    out->y = vector.y;
+    out->z = vector.z;
+}
+
 void FireBall::UpdateClumpPosition() {
     RwV3d position;
 
-    position.x = m_charInfo->m_position.x;
-    position.y = m_charInfo->m_position.y;
-    position.z = m_charInfo->m_position.z;
-
+    StorePosition(&position, m_charInfo->m_position);
     RwFrameTranslate(static_cast<RwFrame *>(m_clump->object.parent), &position, rwCOMBINEREPLACE);
 }
 
