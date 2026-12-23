@@ -18,6 +18,14 @@ class UnkReverb_801F1E24 {
     /* Inferred helper with an inferred name (defined in Game/AudioGCN.cpp); the original has no
      * out-of-line copy of it. */
     inline void TurnOff();
+    /* Sets field_0x1 and keeps its old value in field_0x2. Matching workaround: an inferred inline
+     * member (name inferred). fn_801F1E24 calls fn_801F1E88 (USA (GUPE8P) 0x801F1E54), although the
+     * compiler expands a function of that size unless it contains a call that could be expanded as
+     * well. Revisit when a release with a copy turns up. */
+    void SetField0x1(u8 value) {
+        field_0x2 = field_0x1;
+        field_0x1 = value;
+    }
 
     /* 0x0 */ bool m_active; /* the effect is on the bus */
     /* 0x1 */ u8 field_0x1;
