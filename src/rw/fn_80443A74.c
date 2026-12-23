@@ -38,7 +38,8 @@ RpAtomic *fn_80443A74(RpAtomic *atomic) {
             if (dmorphAtomic->values[i] != dmorphGeometry->values[i]) {
                 RwReal delta = dmorphAtomic->values[i] - dmorphGeometry->values[i];
                 RwUInt32 run;
-                RwUInt32 vertex;
+                RwUInt32 vertex; /* in the geometry */
+                RwUInt32 index;  /* in the target's data */
 
                 target = &dmorphGeometry->dmorphTargets[i];
                 targetPositions = target->positions;
@@ -49,22 +50,15 @@ RpAtomic *fn_80443A74(RpAtomic *atomic) {
                 fn_8045916C(geometry, target->field_0xC);
 
                 if (target->flags & rpDMORPHTARGETPOSITIONS) {
-                    RwV3d *next = targetPositions;
-
-                    for (run = 0, vertex = 0; run < target->rle.numCodeElements; run++) {
+                    for (run = 0, vertex = 0, index = 0; run < target->rle.numCodeElements; run++) {
                         if (target->rle.code[run] & 0x80) {
-                            RwV3d *dst = &verts[vertex];
-                            RwV3d *src = next;
                             RwUInt8 j;
 
-                            for (j = 0; j < (target->rle.code[run] & 0x7F); j++) {
-                                vertex++;
-                                next++;
-                                dst->x += delta * src->x;
-                                dst->y += delta * src->y;
-                                dst->z += delta * src->z;
-                                src++;
-                                dst++;
+                            for (j = 0; j < (target->rle.code[run] & 0x7F);
+                                 vertex++, j++, index++) {
+                                verts[vertex].x += delta * targetPositions[index].x;
+                                verts[vertex].y += delta * targetPositions[index].y;
+                                verts[vertex].z += delta * targetPositions[index].z;
                             }
                         } else {
                             vertex += target->rle.code[run] & 0x7F;
@@ -72,22 +66,15 @@ RpAtomic *fn_80443A74(RpAtomic *atomic) {
                     }
                 }
                 if (target->flags & rpDMORPHTARGETNORMALS) {
-                    RwV3d *next = targetNormals;
-
-                    for (run = 0, vertex = 0; run < target->rle.numCodeElements; run++) {
+                    for (run = 0, vertex = 0, index = 0; run < target->rle.numCodeElements; run++) {
                         if (target->rle.code[run] & 0x80) {
-                            RwV3d *dst = &normals[vertex];
-                            RwV3d *src = next;
                             RwUInt8 j;
 
-                            for (j = 0; j < (target->rle.code[run] & 0x7F); j++) {
-                                vertex++;
-                                next++;
-                                dst->x += delta * src->x;
-                                dst->y += delta * src->y;
-                                dst->z += delta * src->z;
-                                src++;
-                                dst++;
+                            for (j = 0; j < (target->rle.code[run] & 0x7F);
+                                 vertex++, j++, index++) {
+                                normals[vertex].x += delta * targetNormals[index].x;
+                                normals[vertex].y += delta * targetNormals[index].y;
+                                normals[vertex].z += delta * targetNormals[index].z;
                             }
                         } else {
                             vertex += target->rle.code[run] & 0x7F;
@@ -96,31 +83,31 @@ RpAtomic *fn_80443A74(RpAtomic *atomic) {
                 }
                 if (target->flags & rpDMORPHTARGETPRELIT) {
                     /* colours take out the old weight's share and put in the new one */
-                    RwRGBA *next = targetPreLitLum;
-
-                    for (run = 0, vertex = 0; run < target->rle.numCodeElements; run++) {
+                    for (run = 0, vertex = 0, index = 0; run < target->rle.numCodeElements; run++) {
                         if (target->rle.code[run] & 0x80) {
-                            RwRGBA *dst = &preLitLum[vertex];
-                            RwRGBA *src = next;
-                            RwUInt8 j = 0;
+                            RwUInt8 j;
 
-                            while (j < (target->rle.code[run] & 0x7F)) {
+                            for (j = 0; j < (target->rle.code[run] & 0x7F);
+                                 vertex++, j++, index++) {
                                 RwReal oldValue = dmorphGeometry->values[i];
                                 RwReal newValue = dmorphAtomic->values[i];
 
-                                dst->alpha -= (RwUInt8)(RwInt32)(oldValue * src->alpha);
-                                dst->blue -= (RwUInt8)(RwInt32)(oldValue * src->blue);
-                                dst->green -= (RwUInt8)(RwInt32)(oldValue * src->green);
-                                dst->red -= (RwUInt8)(RwInt32)(oldValue * src->red);
-                                dst->alpha += (RwUInt8)(RwInt32)(newValue * src->alpha);
-                                dst->blue += (RwUInt8)(RwInt32)(newValue * src->blue);
-                                dst->green += (RwUInt8)(RwInt32)(newValue * src->green);
-                                dst->red += (RwUInt8)(RwInt32)(newValue * src->red);
-                                vertex++;
-                                j++;
-                                src++;
-                                dst++;
-                                next++;
+                                preLitLum[vertex].alpha -=
+                                    (RwUInt8)(RwInt32)(oldValue * targetPreLitLum[index].alpha);
+                                preLitLum[vertex].blue -=
+                                    (RwUInt8)(RwInt32)(oldValue * targetPreLitLum[index].blue);
+                                preLitLum[vertex].green -=
+                                    (RwUInt8)(RwInt32)(oldValue * targetPreLitLum[index].green);
+                                preLitLum[vertex].red -=
+                                    (RwUInt8)(RwInt32)(oldValue * targetPreLitLum[index].red);
+                                preLitLum[vertex].alpha +=
+                                    (RwUInt8)(RwInt32)(newValue * targetPreLitLum[index].alpha);
+                                preLitLum[vertex].blue +=
+                                    (RwUInt8)(RwInt32)(newValue * targetPreLitLum[index].blue);
+                                preLitLum[vertex].green +=
+                                    (RwUInt8)(RwInt32)(newValue * targetPreLitLum[index].green);
+                                preLitLum[vertex].red +=
+                                    (RwUInt8)(RwInt32)(newValue * targetPreLitLum[index].red);
                             }
                         } else {
                             vertex += target->rle.code[run] & 0x7F;
@@ -128,21 +115,14 @@ RpAtomic *fn_80443A74(RpAtomic *atomic) {
                     }
                 }
                 if (target->flags & rpDMORPHTARGETTEXCOORDS) {
-                    RwTexCoords *next = targetTexCoords;
-
-                    for (run = 0, vertex = 0; run < target->rle.numCodeElements; run++) {
+                    for (run = 0, vertex = 0, index = 0; run < target->rle.numCodeElements; run++) {
                         if (target->rle.code[run] & 0x80) {
-                            RwTexCoords *dst = &texCoords[vertex];
-                            RwTexCoords *src = next;
                             RwUInt8 j;
 
-                            for (j = 0; j < (target->rle.code[run] & 0x7F); j++) {
-                                vertex++;
-                                next++;
-                                dst->u += delta * src->u;
-                                dst->v += delta * src->v;
-                                src++;
-                                dst++;
+                            for (j = 0; j < (target->rle.code[run] & 0x7F);
+                                 vertex++, j++, index++) {
+                                texCoords[vertex].u += delta * targetTexCoords[index].u;
+                                texCoords[vertex].v += delta * targetTexCoords[index].v;
                             }
                         } else {
                             vertex += target->rle.code[run] & 0x7F;
