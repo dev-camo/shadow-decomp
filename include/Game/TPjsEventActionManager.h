@@ -336,7 +336,7 @@ inline TPjsEventActionManager *GetEventActionManager(UnkObject_801723E0 *obj) {
 }
 
 extern "C" {
-/* Formats a debug message and discards it (Game/TPjsEventActionManager.cpp). */
+/* Formats a debug message and discards it (Game/fn_80174234.cpp). */
 void fn_80174250(UnkObject_801723E0 *obj, const char *format, ...);
 /* Allocates and starts a TPjsEventActionManager for eventId on obj->field_0x4 when non-null,
  * storing the created manager in obj->field_0x0 (USA 0x8017430C; requires obj to be non-null). */
