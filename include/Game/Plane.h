@@ -10,7 +10,7 @@
  * The names of the class and its functions are inferred from what they do. In the Xbox version of
  * the game both functions are members (0x30F0D0 and 0x30F100 in the North American release). */
 struct Plane {
-    Plane(const Vector3 &point_, const Vector3 &normal_);
+    Plane(const Vector3 &point_, const Vector3 &normal_) : point(point_), normal(normal_) {}
 
     /* The distance of a position from the plane, negative behind it. */
     float SignedDistance(const Vector3 &position) const;

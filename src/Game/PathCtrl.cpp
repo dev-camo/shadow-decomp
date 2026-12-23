@@ -95,7 +95,7 @@ void PathCtrl::fn_800181BC() {
         if (!data) {
             return;
         }
-        field_0x8 = data->field_0x24->count - 1;
+        field_0x8 = data->GetPointCount() - 1;
         field_0xC = 0.0f;
     }
 }
@@ -121,13 +121,13 @@ bool PathCtrl::fn_80018030() {
             }
             if (data == link->field_0x1C.lock().get()) {
                 if (field_0x54) {
-                    return field_0x8 == data->field_0x24->count - 1;
+                    return field_0x8 == data->GetPointCount() - 1;
                 }
                 return field_0x8 == 0;
             }
         } else {
             if (field_0x54) {
-                return field_0x8 == data->field_0x24->count - 1;
+                return field_0x8 == data->GetPointCount() - 1;
             }
             return field_0x8 == 0;
         }
@@ -150,13 +150,13 @@ bool PathCtrl::fn_80017E2C() {
                 if (field_0x54) {
                     return field_0x8 == 0;
                 }
-                return field_0x8 == data->field_0x24->count - 1;
+                return field_0x8 == data->GetPointCount() - 1;
             }
         } else {
             if (field_0x54) {
                 return field_0x8 == 0;
             }
-            return field_0x8 == data->field_0x24->count - 1;
+            return field_0x8 == data->GetPointCount() - 1;
         }
     } else if (field_0xC == 1.0f) {
         UnkPathLink_80017E2C *link = fn_80017DBC();
@@ -168,13 +168,13 @@ bool PathCtrl::fn_80017E2C() {
                 if (field_0x54) {
                     return field_0x8 == 1;
                 }
-                return field_0x8 == data->field_0x24->count - 2;
+                return field_0x8 == data->GetPointCount() - 2;
             }
         } else {
             if (field_0x54) {
                 return field_0x8 == 1;
             }
-            return field_0x8 == data->field_0x24->count - 2;
+            return field_0x8 == data->GetPointCount() - 2;
         }
     }
     return false;
@@ -290,14 +290,14 @@ boost::weak_ptr<PathData> PathCtrl::fn_800176FC(u8 *flag) {
 
 int PathData::fn_800176D8(int index, u8 reversed) {
     if (reversed) {
-        return field_0x24->count - 1 - index;
+        return GetPointCount() - 1 - index;
     }
     return index;
 }
 
 int PathData::fn_800176B4(int index, u8 reversed) {
     if (reversed) {
-        return field_0x24->count - 1 - index;
+        return GetPointCount() - 1 - index;
     }
     return index;
 }
@@ -308,8 +308,8 @@ bool PathCtrl::fn_800174C4() {
         return true;
     }
     u32 index = fn_80016AAC();
-    if (index == fn_80016B48()->field_0x24->count - 2 ||
-        index == fn_80016B48()->field_0x24->count - 1) {
+    if (index == fn_80016B48()->GetPointCount() - 2 ||
+        index == fn_80016B48()->GetPointCount() - 1) {
         if ((field_0x54 && fn_80016B48()->field_0x34.size() != 0) ||
             (!field_0x54 && fn_80016B48()->field_0x40.size() != 0)) {
             u8 reversed;
@@ -326,7 +326,7 @@ bool PathCtrl::fn_800174C4() {
         if (field_0x54) {
             field_0x8 = 0;
         } else {
-            field_0x8 = fn_80016B48()->field_0x24->count - 1;
+            field_0x8 = fn_80016B48()->GetPointCount() - 1;
         }
         return true;
     }
@@ -348,12 +348,12 @@ bool PathCtrl::fn_800170B8() {
             field_0x54 = field_0x54 ^ reversed;
             field_0xC = field_0x54 ? 0.0f : 1.0f;
             PathData *nextData = fn_80016B48();
-            fn_8001725C(nextData->field_0x24->count - 2, false);
+            fn_8001725C(nextData->GetPointCount() - 2, false);
             return false;
         }
         field_0xC = field_0x54 ? 1.0f : 0.0f;
         if (field_0x54) {
-            field_0x8 = fn_80016B48()->field_0x24->count - 1;
+            field_0x8 = fn_80016B48()->GetPointCount() - 1;
         } else {
             field_0x8 = 0;
         }
@@ -366,7 +366,7 @@ bool PathCtrl::fn_800170B8() {
 
 int PathData::fn_80017094(int index, u8 reversed) {
     if (reversed) {
-        return field_0x24->count - 2 - index;
+        return GetPointCount() - 2 - index;
     }
     return index;
 }
@@ -379,7 +379,7 @@ float PathCtrl::fn_80016FB8() {
     int index = fn_80016AAC();
     PathData *current = fn_80016B48();
     u32 currentIndex = fn_80016AAC();
-    if (currentIndex == current->field_0x24->count - 1) {
+    if (currentIndex == current->GetPointCount() - 1) {
         if (fn_80016B48()->field_0x40.size() != 0) {
             index = 0;
             data = fn_80017A9C();
@@ -463,7 +463,7 @@ std::list<JointPathData> *PathCtrl::fn_80016478(int direction, Vector3 *out, flo
                 return joints;
             }
             if (out != 0) {
-                *out = fn_800169F8(&data->fn_8001974C(data->field_0x24->count - 1)->position);
+                *out = fn_800169F8(&data->fn_8001974C(data->GetPointCount() - 1)->position);
             }
             return joints;
         }

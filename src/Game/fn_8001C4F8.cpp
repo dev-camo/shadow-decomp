@@ -176,7 +176,7 @@ bool UnkPathManager_8001B494::fn_8001CDA0(
                                 pos->x <= candidate->boxHigh.x + radius &&
                                 pos->y <= candidate->boxHigh.y + radius &&
                                 pos->z <= candidate->boxHigh.z + radius)) {
-                    UnkPathPoints_80016AAC *points = candidate->field_0x24;
+                    const UnkPathPoints_80016AAC *points = candidate->field_0x24;
                     for (int i = 0; i < points->count - 1; i++) {
                         UnkPathPoint_8001974C *start = &points->points[i];
                         UnkPathPoint_8001974C *end = &points->points[i + 1];
@@ -303,8 +303,8 @@ UnkPathLink_80017E2C *UnkPathManager_8001B494::fn_8001D514(UnkPathPoints_80016AA
             }
             if (data->field_0x0 & 2) {
                 /* A closed loop: each end joins the other end of the same path. */
-                fn_8001AE40(data->field_0x34, boost::weak_ptr<PathData>(data), false, false);
-                fn_8001AE40(data->field_0x40, boost::weak_ptr<PathData>(data), true, false);
+                data->field_0x34.fn_8001AE40(data, false, false);
+                data->field_0x40.fn_8001AE40(data, true, false);
             }
         }
         data->fn_80019684();
