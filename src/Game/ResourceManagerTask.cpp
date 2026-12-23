@@ -65,7 +65,7 @@ void UnkResourceManager_800122D4::Remove(int key) {
 void *UnkResourceManager_800122D4::GetData(int key, int index) {
     ResourceMap::iterator it = m_resources.find(key);
     if (it != m_resources.end()) {
-        return it->second->UnkSlot4(index);
+        return it->second->GetData(index);
     }
     return 0;
 }
@@ -73,15 +73,15 @@ void *UnkResourceManager_800122D4::GetData(int key, int index) {
 void *UnkResourceManager_800122D4::GetData(int key, const char *name) {
     ResourceMap::iterator it = m_resources.find(key);
     if (it != m_resources.end()) {
-        return it->second->UnkSlot5(name);
+        return it->second->GetData(name);
     }
     return 0;
 }
 
-unsigned int UnkResourceManager_800122D4::GetPackId(int key, int index) {
+unsigned int UnkResourceManager_800122D4::GetBoneId(int key, int index) {
     ResourceMap::iterator it = m_resources.find(key);
     if (it != m_resources.end()) {
-        return it->second->UnkSlot6(index);
+        return it->second->GetBoneId(index);
     }
     return 0;
 }
@@ -89,7 +89,7 @@ unsigned int UnkResourceManager_800122D4::GetPackId(int key, int index) {
 unsigned int UnkResourceManager_800122D4::GetMotionId(int key, int index) {
     ResourceMap::iterator it = m_resources.find(key);
     if (it != m_resources.end()) {
-        return it->second->UnkSlot8(index);
+        return it->second->GetMotionId(index);
     }
     return 0;
 }
@@ -97,12 +97,12 @@ unsigned int UnkResourceManager_800122D4::GetMotionId(int key, int index) {
 unsigned int UnkResourceManager_800122D4::GetMotionId(int key, const char *name) {
     ResourceMap::iterator it = m_resources.find(key);
     if (it != m_resources.end()) {
-        return it->second->UnkSlot9(name);
+        return it->second->GetMotionId(name);
     }
     return 0;
 }
 
-void *UnkResourceManager_800122D4::GetChunk(int key, int index) {
+void *UnkResourceManager_800122D4::GetCameraMotion(int key, int index) {
     ResourceMap::iterator it = m_resources.find(key);
     if (it != m_resources.end()) {
         return it->second->GetCameraMotion(index);

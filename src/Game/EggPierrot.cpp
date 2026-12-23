@@ -485,13 +485,13 @@ void EggPierrot::fn_801A7FA0() {
 void EggPierrot::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = m_resourceKey;
-    unsigned int packId = resources->GetPackId(key, 7);
+    unsigned int boneId = resources->GetBoneId(key, 7);
     unsigned int motionId = resources->GetMotionId(key, 8);
     static const Unk801A35ACEntry s_modelParts[1] = {
         {4, -1},
     };
     EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(s_modelParts, 1), packId, motionId);
+        fn_802CDB08(key, Unk801A35ACDescriptor(s_modelParts, 1), boneId, motionId);
 }
 
 void EggPierrot::fn_8019B3A0() {

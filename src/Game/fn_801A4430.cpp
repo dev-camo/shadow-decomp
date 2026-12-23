@@ -2,8 +2,7 @@
 #include "Game/fn_801A4430.h"
 
 Unk801A4430::Unk801A4430()
-    : m_control(0), m_resourceId(0), m_firstMotionId(0), m_enabled(true), m_matrices(),
-      m_callback() {}
+    : m_control(0), m_boneId(0), m_firstMotionId(0), m_enabled(true), m_matrices(), m_callback() {}
 
 Unk801A4430::~Unk801A4430() {
     if (m_control != 0) {
@@ -12,11 +11,11 @@ Unk801A4430::~Unk801A4430() {
     }
 }
 
-void Unk801A4430::fn_801A4B30(unsigned int resourceId, unsigned int firstMotionId, int arg) {
-    m_resourceId = resourceId;
+void Unk801A4430::fn_801A4B30(unsigned int boneId, unsigned int firstMotionId, int arg) {
+    m_boneId = boneId;
     m_firstMotionId = firstMotionId;
     if (m_control == 0) {
-        m_control = fn_8041B908(resourceId, arg);
+        m_control = fn_8041B908(boneId, arg);
         stMtnControlWorkFlag(m_control, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
     }
 }

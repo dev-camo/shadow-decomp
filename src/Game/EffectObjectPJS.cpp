@@ -50,7 +50,7 @@ EffectObjectPJS::EffectObjectPJS(System::UnkEffectElementData4 *definition,
         std::strcpy(buf, definition->field_0x3C->field_0x0);
         std::strcat(buf, ".uva");
         fn_803B1F68(buf);
-        field_0x128 = infoUSA->field_0x8->UnkSlot5(buf);
+        field_0x128 = infoUSA->field_0x8->GetData(buf);
         if (field_0x128 != 0 && m_clump != 0) {
             /* MSL lacks PRIxPTR. The registry key must include the full clump address. */
 #ifdef __MWERKS__

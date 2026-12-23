@@ -245,8 +245,8 @@ void TVehicleCar::fn_801B90FC() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     const VehicleCarKindData &data = lbl_804CDAF8[fn_801B6938() - 1];
 
-    if (data.m_motionBanks[0] >= 0) {
-        m_models.m_motionBanks[0] = resources->GetPackId(RESOURCE_VEHICLE, data.m_motionBanks[0]);
+    if (data.m_boneData[0] >= 0) {
+        m_models.m_boneIds[0] = resources->GetBoneId(RESOURCE_VEHICLE, data.m_boneData[0]);
     }
     if (data.m_motionData > 0) {
         m_models.m_motionBase = resources->GetMotionId(RESOURCE_VEHICLE, data.m_motionData);
@@ -283,7 +283,7 @@ void TVehicleCar::fn_801B8F04(int index) {
                     u32 motion = m_models.m_motionBase + data.m_body[index].m_motion;
                     /* Original bug: the bank is indexed with the model's index (see
                      * VehicleCarModels). */
-                    m_models.m_body[index].m_motion = fn_8041B908(m_models.m_motionBanks[index], 1);
+                    m_models.m_body[index].m_motion = fn_8041B908(m_models.m_boneIds[index], 1);
                     fn_80417568(m_models.m_body[index].m_motion, motion);
                     m_models.m_body[index].m_animator = new Unk80015A7C(
                         m_models.m_body[index].m_clump, m_models.m_body[index].m_motion);
@@ -326,7 +326,7 @@ void TVehicleCar::fn_801B8CEC(int row, int index) {
                     /* Original bug: the bank is indexed with the model's index (see
                      * VehicleCarModels). */
                     m_models.m_parts[row][index].m_motion =
-                        fn_8041B908(m_models.m_motionBanks[index], 1);
+                        fn_8041B908(m_models.m_boneIds[index], 1);
                     fn_80417568(m_models.m_parts[row][index].m_motion, motion);
                     m_models.m_parts[row][index].m_animator =
                         new Unk80015A7C(m_models.m_parts[row][index].m_clump,
@@ -434,10 +434,10 @@ void TVehicleCar::Initialize(int kind) {
     fn_801B4850(kind);
     UnkCarResources::Instance()->fn_801B98F0();
 
-    /* Original bug: m_motionBanks has one element (see VehicleCarKindData). */
+    /* Original bug: m_boneData has one element (see VehicleCarKindData). */
     for (i = 0; i < 3; i++) {
-        if (lbl_804CDAF8[kind - 1].m_motionBanks[i] >= 0) {
-            fn_8006B50C(lbl_804CDAF8[kind - 1].m_motionBanks[i], 0);
+        if (lbl_804CDAF8[kind - 1].m_boneData[i] >= 0) {
+            fn_8006B50C(lbl_804CDAF8[kind - 1].m_boneData[i], 0);
         }
     }
     fn_8006B50C(lbl_804CDAF8[kind - 1].m_motionData, 0);

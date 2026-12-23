@@ -94,7 +94,7 @@ static const Unk801A35ACEntry s_modelParts[2][2] = {
     {{4, -1}, {5, 0xC81}},
 };
 
-/* The files of the resource that hold the packs (GetPackId) for the two weapon types (names
+/* The files of the resource that hold the packs (GetBoneId) for the two weapon types (names
  * inferred). The PS2 release (SLUS-21261) cuts the choice between them to one byte (0x5604AC), the
  * size that its compiler gives such an enum. */
 enum GunBigfootPack { PACK_VULCAN = 7, PACK_MISSILE = 8 };
@@ -265,11 +265,11 @@ void GunBigfoot::fn_801A84DC() {
 void GunBigfoot::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = m_resourceKey;
-    unsigned int packId =
-        resources->GetPackId(key, m_setData.weaponType != 0 ? PACK_MISSILE : PACK_VULCAN);
+    unsigned int boneId =
+        resources->GetBoneId(key, m_setData.weaponType != 0 ? PACK_MISSILE : PACK_VULCAN);
     unsigned int motionId = resources->GetMotionId(key, 10);
     EnemyDispCommon::field_0x14 = fn_802CDB08(
-        key, Unk801A35ACDescriptor(s_modelParts[m_setData.weaponType], 2), packId, motionId);
+        key, Unk801A35ACDescriptor(s_modelParts[m_setData.weaponType], 2), boneId, motionId);
     if (EnemyDispCommon::field_0x14) {
         _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
         if (motion != 0) {

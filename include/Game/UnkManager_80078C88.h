@@ -41,7 +41,7 @@ class UnkManager_80078C88 {
     void Unload(int kind);
     void UnloadAll();
     /* Returns the word at 0x4 of kind's entry, which callers pass to
-     * UnkResourceManager_800122D4::GetData and UnkResourceManager_800122D4::GetChunk as the
+     * UnkResourceManager_800122D4::GetData and UnkResourceManager_800122D4::GetCameraMotion as the
      * resource key (behaviour from its body). Requires non-null m_impl and kind in 0..19. */
     int GetResourceKey(int kind);
     /* Maps a character (unchecked) to the kind of its archive (0x8027A994). CHARACTER_NONE maps to

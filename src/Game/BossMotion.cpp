@@ -11,7 +11,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 
-/* The boss's motion. The constructor creates it from the pack id that the boss resource gives for
+/* The boss's motion. The constructor creates it from the bone id that the boss resource gives for
  * the table's field_0x4, stores it in the variables' field_0x3C and stores in their field_0x44
  * the resource's value for the table's field_0x8 less the table's field_0xC. Update creates the
  * Unk80015A7C object once it has the motion and the variables have a clump, passes the character
@@ -55,13 +55,13 @@ CHECK_SIZEOF(UnkBossMotionImpl_8017A66C, 0xC);
  * hook). */
 UnkBossMotionImpl_8017A66C::UnkBossMotionImpl_8017A66C(BossVarParam *param)
     : field_0x4(0), m_param(param) {
-    unsigned int packId = UnkResourceManager_800122D4::Instance()->GetPackId(
+    unsigned int boneId = UnkResourceManager_800122D4::Instance()->GetBoneId(
         RESOURCE_BOSS, m_param->field_0x4->field_0x4);
 
     m_param->field_0x44 = UnkResourceManager_800122D4::Instance()->GetMotionId(
         RESOURCE_BOSS, m_param->field_0x4->field_0x8);
     m_param->field_0x44 -= m_param->field_0x4->field_0xC;
-    m_motion = fn_8041B908(packId, m_param->field_0x4->field_0x10);
+    m_motion = fn_8041B908(boneId, m_param->field_0x4->field_0x10);
     m_param->field_0x3C = m_motion;
 }
 

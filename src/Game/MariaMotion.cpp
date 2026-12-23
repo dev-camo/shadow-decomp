@@ -384,9 +384,9 @@ void MotionImpl::UnkSlot14() {
 void MotionImpl::fn_801ECD34() {
     UnkResourceManager_800122D4 *res = UnkResourceManager_800122D4::Instance();
     int key = m_npcOwner->fn_80078C4C();
-    unsigned int motionId = res->GetPackId(key, 8);
+    unsigned int boneId = res->GetBoneId(key, 8);
     field_0x3E0 = res->GetMotionId(key, 9);
-    field_0x3E8 = fn_8041B908(motionId, 2);
+    field_0x3E8 = fn_8041B908(boneId, 2);
     m_model = NpcMotion::fn_801FD030(m_npcOwner, field_0x3E8, key, 2);
     m_hand = new NpcHand(this, m_npcOwner);
     m_hand->fn_80070C88(key, s_handIds, 4, fn_800AA584());

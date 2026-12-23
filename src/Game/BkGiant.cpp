@@ -166,10 +166,10 @@ void BkGiant::fn_801A7FA0() {
 void BkGiant::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = m_resourceKey;
-    unsigned int packId = resources->GetPackId(key, 4);
+    unsigned int boneId = resources->GetBoneId(key, 4);
     unsigned int motionId = resources->GetMotionId(key, 6);
     EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(s_modelParts, 1), packId, motionId);
+        fn_802CDB08(key, Unk801A35ACDescriptor(s_modelParts, 1), boneId, motionId);
 }
 
 void BkGiant::fn_8019B3A0() {

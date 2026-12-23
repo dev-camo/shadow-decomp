@@ -325,11 +325,9 @@ static const Unk801A35ACEntry s_parts[8] = {
  * at the position and rotation, passes motion 12 to its Unk801A4430's fn_801A4898, calls its
  * update with 0 and installs fn_802FB670 as its motion event callback. */
 void EggLastMech::fn_802FC574() {
-    unsigned int resourceId =
-        UnkResourceManager_800122D4::Instance()->GetPackId(RESOURCE_BOSS, 0xF);
-    u32 resourceValue = UnkResourceManager_800122D4::Instance()->GetMotionId(RESOURCE_BOSS, 0x19);
-    m_model =
-        fn_802CDB08(RESOURCE_BOSS, Unk801A35ACDescriptor(s_parts, 8), resourceId, resourceValue);
+    unsigned int boneId = UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 0xF);
+    u32 motionId = UnkResourceManager_800122D4::Instance()->GetMotionId(RESOURCE_BOSS, 0x19);
+    m_model = fn_802CDB08(RESOURCE_BOSS, Unk801A35ACDescriptor(s_parts, 8), boneId, motionId);
     if (m_model) {
         m_model->fn_802CD638(1.0f);
         m_model->fn_802CD728(m_position, m_rotation);

@@ -339,10 +339,10 @@ void GunSoldierBase::fn_801919C0() {
     Unk801A35ACEntry parts[2] = {{4, -1}, {3, 30}};
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = m_resourceKey;
-    unsigned int resourceId = resources->GetPackId(key, 7);
-    u32 resourceValue = resources->GetMotionId(key, 8);
+    unsigned int boneId = resources->GetBoneId(key, 7);
+    u32 motionId = resources->GetMotionId(key, 8);
     EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(parts, 2), resourceId, resourceValue);
+        fn_802CDB08(key, Unk801A35ACDescriptor(parts, 2), boneId, motionId);
 }
 
 void GunSoldierBase::fn_801A9138() {

@@ -391,7 +391,7 @@ void UnkModel_8006465C::SetupPartMotion(int resourceKey, Part *part,
             part->m_motions[i].m_param = subPart->field_0x8;
         }
         if (partDesc->field_0xC >= 0) {
-            part->m_playWork = fn_8041B908(resMgr->GetPackId(resourceKey, partDesc->field_0xC), 1);
+            part->m_playWork = fn_8041B908(resMgr->GetBoneId(resourceKey, partDesc->field_0xC), 1);
             part->m_motionBinding = new Unk80015A7C(part->m_clump, part->m_playWork);
             if (partDesc->field_0x4 >= 0) {
                 fn_80415808(part->m_playWork, partDesc->field_0x4, UpdateMotionNodeCallback, part);

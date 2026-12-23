@@ -360,9 +360,9 @@ void MotionImpl::UnkSlot14() {
 void MotionImpl::fn_801ECD34() {
     UnkResourceManager_800122D4 *res = UnkResourceManager_800122D4::Instance();
     int key = m_npcOwner->fn_80078C4C();
-    unsigned int motionId = res->GetPackId(key, 4);
+    unsigned int boneId = res->GetBoneId(key, 4);
     field_0x3E0 = res->GetMotionId(key, 5);
-    field_0x3E8 = fn_8041B908(motionId, 2);
+    field_0x3E8 = fn_8041B908(boneId, 2);
     m_model = NpcMotion::fn_801FD030(m_npcOwner, field_0x3E8, key, 2);
     fn_801FD348(s_nodeIds);
 }

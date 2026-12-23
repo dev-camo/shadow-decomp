@@ -65,9 +65,9 @@ class EnemyRender::Impl {
         m_model.fn_801A38E8();
     }
 
-    void InitMotion(unsigned int resourceId, unsigned int firstMotionId) {
-        if (resourceId != 0) {
-            m_motion.fn_801A4B30(resourceId, firstMotionId, 1);
+    void InitMotion(unsigned int boneId, unsigned int firstMotionId) {
+        if (boneId != 0) {
+            m_motion.fn_801A4B30(boneId, firstMotionId, 1);
         }
     }
 
@@ -108,11 +108,11 @@ EnemyRender::EnemyRender() : field_0x0(new Impl()) {}
 EnemyRender::~EnemyRender() {}
 
 extern "C" boost::shared_ptr<EnemyRender> fn_802CDB08(int key, const Unk801A35ACDescriptor &parts,
-                                                      unsigned int resourceId,
+                                                      unsigned int boneId,
                                                       unsigned int firstMotionId) {
     boost::shared_ptr<EnemyRender> render = boost::shared_ptr<EnemyRender>(new EnemyRender());
     if (render.get() != NULL) {
-        render->fn_802CD870(key, parts, resourceId, firstMotionId);
+        render->fn_802CD870(key, parts, boneId, firstMotionId);
         return render;
     }
     return boost::shared_ptr<EnemyRender>();
@@ -127,9 +127,9 @@ extern "C" boost::shared_ptr<EnemyRender> fn_802CD8E4(int key, const Unk801A35AC
     return boost::shared_ptr<EnemyRender>();
 }
 
-void EnemyRender::fn_802CD870(int key, const Unk801A35ACDescriptor &parts, unsigned int resourceId,
+void EnemyRender::fn_802CD870(int key, const Unk801A35ACDescriptor &parts, unsigned int boneId,
                               unsigned int firstMotionId) {
-    field_0x0->InitMotion(resourceId, firstMotionId);
+    field_0x0->InitMotion(boneId, firstMotionId);
     /* The original tests the motion against NULL here (USA 0x802CD8B8). */
     Unk801A4430 *motion = field_0x0->GetMotion();
     if (motion != NULL) {

@@ -425,8 +425,8 @@ void ShadowMotion::fn_800B4754() {
 void ShadowMotion::fn_800B44B4() {
     UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
     m_owner->fn_80078C4C();
-    unsigned int packId =
-        manager->GetPackId(field_0x7EC.field_0x70.field_0x0, field_0x7EC.field_0x70.field_0x4);
+    unsigned int boneId =
+        manager->GetBoneId(field_0x7EC.field_0x70.field_0x0, field_0x7EC.field_0x70.field_0x4);
     field_0x3E0 =
         manager->GetMotionId(field_0x7EC.field_0x68.field_0x0, field_0x7EC.field_0x68.field_0x4);
     RpClump *clump = static_cast<RpClump *>(
@@ -438,8 +438,7 @@ void ShadowMotion::fn_800B44B4() {
         SetClumpWorld(worlds->GetWorld(index), clump);
         fn_80038198(clump, fn_800AA584());
     }
-    /* The motion pack's resource value is the id of its bone data. */
-    field_0x3E8 = fn_8041B908(packId, 2);
+    field_0x3E8 = fn_8041B908(boneId, 2);
     if (field_0x3E8 != 0) {
         if (clump != 0) {
             field_0x45C = new Unk80015A7C(clump, field_0x3E8);

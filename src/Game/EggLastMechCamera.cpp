@@ -106,7 +106,7 @@ EggLastMechCamera::~EggLastMechCamera() {
 
 void EggLastMechCamera::fn_8031309C(int id, const Vector3 &position, const UnkRotation3 &rotation) {
     m_motion = static_cast<UnkCameraMotion_80012510 *>(
-        UnkResourceManager_800122D4::Instance()->GetChunk(RESOURCE_BOSS, id));
+        UnkResourceManager_800122D4::Instance()->GetCameraMotion(RESOURCE_BOSS, id));
     if (m_motion != 0) {
         m_cameraMode = fn_80009704(0, 0);
         if (m_cameraMode.get() != 0) {

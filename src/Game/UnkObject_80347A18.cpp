@@ -77,9 +77,9 @@ struct UnkObject_80348180 {
 CHECK_SIZEOF(UnkObject_80348180, 0x20);
 
 /* The cannon itself (placeholder name after its constructor, USA (GUPE8P) 0x8034808C): a clone of
- * the clump in file 0x18 of resource 3, driven by the motion of pack 5 of that resource, with
- * callbacks on the motion's bones for the turret, the four barrels and the two recoiling barrel
- * pairs. Member names are inferred from what the code does with them.
+ * the clump in file 0x18 of resource 3, driven by a motion with the bones of file 5 of that
+ * resource, with callbacks on the motion's bones for the turret, the four barrels and the two
+ * recoiling barrel pairs. Member names are inferred from what the code does with them.
  *
  * Load sets m_motion before checking the clump. It sets m_model and connects each barrel
  * to its recoil only if both resources exist. Each muzzle callback must fill its barrel's
@@ -346,7 +346,7 @@ void UnkObject_8034808C::Show() {
 void UnkObject_8034808C::Load() {
     UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
     UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
-    m_motion = fn_8041B908(manager->GetPackId(RESOURCE_VEHICLE, 5), 1);
+    m_motion = fn_8041B908(manager->GetBoneId(RESOURCE_VEHICLE, 5), 1);
     RpClump *clump = static_cast<RpClump *>(manager->GetData(RESOURCE_VEHICLE, 0x18));
     if (m_motion != 0 && clump != 0) {
         clump = RpClumpClone(clump);

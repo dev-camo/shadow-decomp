@@ -396,10 +396,10 @@ void BkLarva::fn_8018A6D0(CharCommand &command) {
     case 0x14: {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
         UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-        unsigned int packId = resources->GetPackId(RESOURCE_BK_LARVA, 4);
+        unsigned int boneId = resources->GetBoneId(RESOURCE_BK_LARVA, 4);
         u32 motionId = resources->GetMotionId(RESOURCE_BK_LARVA, 5);
         boost::shared_ptr<EnemyRender> model = fn_802CDB08(
-            RESOURCE_BK_LARVA, Unk801A35ACDescriptor(s_vacuumModelParts, 1), packId, motionId);
+            RESOURCE_BK_LARVA, Unk801A35ACDescriptor(s_vacuumModelParts, 1), boneId, motionId);
         if (model) {
             model->fn_802CD68C(1, 30.0f);
             fn_8028CFC4(&vacuum, model, &m_charInfo->m_position, &m_charInfo->m_rotation, true);
@@ -491,10 +491,10 @@ BkLarvaGenerator::BkLarvaGenerator(Task *parent, SetAdapter *owner)
     field_0x138 = false;
     if (s_count == 0) {
         UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
-        unsigned int pack = resources->GetPackId(RESOURCE_BK_LARVA, 4);
+        unsigned int boneId = resources->GetBoneId(RESOURCE_BK_LARVA, 4);
         u16 motion = resources->GetMotionId(RESOURCE_BK_LARVA, 5);
         for (int i = 0; i < 5; i++) {
-            _stMtnPlayWork *work = fn_8041B908(pack, 1);
+            _stMtnPlayWork *work = fn_8041B908(boneId, 1);
             if (work != 0) {
                 stMtnRequestCurrentFrame(work, 0, 12.0f * i);
                 stMtnRequestFrameSpeed(work, 0, 1.0f + (0.2f * fn_8040EE90() - 0.1f));

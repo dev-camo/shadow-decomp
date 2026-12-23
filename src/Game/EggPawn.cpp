@@ -189,10 +189,10 @@ void EggPawnBase::fn_8019B360(SetAdapter *owner) {
 void EggPawnBase::fn_801919C0() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     int key = m_resourceKey;
-    unsigned int resourceId = resources->GetPackId(key, 5);
-    u32 resourceValue = resources->GetMotionId(key, 7);
+    unsigned int boneId = resources->GetBoneId(key, 5);
+    u32 motionId = resources->GetMotionId(key, 7);
     EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(lbl_805F4F48, 1), resourceId, resourceValue);
+        fn_802CDB08(key, Unk801A35ACDescriptor(lbl_805F4F48, 1), boneId, motionId);
 }
 
 boost::weak_ptr<EnemyShield> EggPawnBase::fn_8017D22C() {

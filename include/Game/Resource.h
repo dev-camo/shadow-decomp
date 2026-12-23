@@ -7,15 +7,18 @@
 /* Class names come from RTTI. Resource's vtable (0x8051C66C in USA, GUPE8P) has the destructor
  * (0x80012890) and 14 null entries for pure virtual functions; ResourceOneFile and
  * ResourceOneFileReq override them all. The North American Xbox release names Read (0x4F100 and
- * 0x2A0660) and GetCameraMotion (0x4E670 and 0x4E6D0) in the messages of their checks; the other
- * slot names are placeholders. The behaviour comments come from ResourceOneFile's bodies (USA
- * addresses; ResourceOneFileReq's are in its vtable at 0x8051FA3C).
+ * 0x2A0660) and GetCameraMotion (0x4E670 and 0x4E6D0) in the messages of their checks. GetData,
+ * GetBoneId and GetMotionId are inferred from GetCameraMotion and from the messages that they print
+ * when they have no result: "Can't Find Data", "Can't Find BoneId" and "Can't Find MotionId"
+ * (0x4E3B0, 0x4E4D0 and 0x4E5A0). The other slot names are placeholders. The behaviour comments
+ * come from ResourceOneFile's bodies (USA addresses; ResourceOneFileReq's are in its vtable at
+ * 0x8051FA3C).
  *
  * The lookups are unchecked. By index they count from 2 (index 2 is the resource's first file), and
  * with records loaded the index must be at least 2 and below 2 plus their number. By name they
  * compare with strcmp, so name and the stored names must be valid terminated strings;
- * ResourceOneFile searches from the last record back. Its name lookups of slots 7 and 9 return the
- * matched record's id without the type test that slots 6 and 8 make. */
+ * ResourceOneFile searches from the last record back. Its GetBoneId and GetMotionId by name return
+ * the matched record's id without the type test that the ones by index make. */
 class Resource {
   public:
     /* Inline: ResourceOneFile's destructor expands it (USA 0x80014C24). */
@@ -29,18 +32,18 @@ class Resource {
      * and ignores the loader's result. */
     virtual int UnkSlot3() = 0;
     /* Returns the data of the file with that index, or null (0x80014980). */
-    virtual void *UnkSlot4(int index) = 0;
+    virtual void *GetData(int index) = 0;
     /* Returns the data of the file with that name, or null (0x800148E0; EffectObjectPJS calls
      * it). */
-    virtual void *UnkSlot5(const char *name) = 0;
-    /* Return the pack id that the loader got for a .BON or .BOP file (fn_804109C4,
+    virtual void *GetData(const char *name) = 0;
+    /* Return the bone id that the loader got for a .BON or .BOP file (fn_804109C4,
      * fn_804108F0), by index (0x8001483C) or by name (0x800147C4), or 0. */
-    virtual unsigned int UnkSlot6(int index) = 0;
-    virtual unsigned int UnkSlot7(const char *name) = 0;
+    virtual unsigned int GetBoneId(int index) = 0;
+    virtual unsigned int GetBoneId(const char *name) = 0;
     /* Return the id that the loader got for a .MTN or .MTP file (fn_80412BFC, fn_80412B74), by
      * index (0x80014790) or by name (0x80014718), or 0. */
-    virtual unsigned int UnkSlot8(int index) = 0;
-    virtual unsigned int UnkSlot9(const char *name) = 0;
+    virtual unsigned int GetMotionId(int index) = 0;
+    virtual unsigned int GetMotionId(const char *name) = 0;
     /* Return the camera motion of a file, its "NSMC" chunk data (fn_80011CE8 with kind 2), by index
      * (0x800146C8) or by name (0x80014640), or null. ResourceOneFileReq's return null. */
     virtual void *GetCameraMotion(int index) = 0;

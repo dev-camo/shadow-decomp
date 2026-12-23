@@ -48,8 +48,8 @@ class Resource;
 /* The resource manager (placeholder name: the class has no RTTI). It keeps the loaded resources by
  * key in a map; ResourceManagerTask advances their loading every frame. Method names are inferred
  * from their bodies (USA (GUPE8P) 0x800122D4-0x80012A30 and 0x80012B58/0x80012C90). The lookups
- * (GetLoadState, GetChunk, GetMotionId, GetPackId, GetData) return zero (GetLoadState: 4) when
- * key is absent; the resource stored under a key must be live. A successful Register gives the
+ * (GetLoadState, GetCameraMotion, GetMotionId, GetBoneId and GetData) return zero (GetLoadState: 4)
+ * when key is absent; the resource stored under a key must be live. A successful Register gives the
  * manager the resource, and Remove deletes it. */
 class UnkResourceManager_800122D4
     : public Sonicteam::System::Singleton<UnkResourceManager_800122D4> {
@@ -62,20 +62,20 @@ class UnkResourceManager_800122D4
     /* Returns the loading state of the resource under key (Resource slot 3), or 4 when key is
      * absent. Callers wait for 3 (the PJS launcher's loader, for one). */
     int GetLoadState(int key);
-    /* Returns the camera motion of the resource's file with that index (GetCameraMotion). */
-    void *GetChunk(int key, int index);
-    /* Return the motion id of the resource's file with that name or index (slots 9 and 8). */
+    /* Returns the camera motion of the resource's file with that index. */
+    void *GetCameraMotion(int key, int index);
+    /* Return the motion id of the resource's file with that name or index. */
     unsigned int GetMotionId(int key, const char *name);
     unsigned int GetMotionId(int key, int index);
-    /* Returns the pack id of the resource's file with that index (slot 6). For a ResourceOneFile
+    /* Returns the bone id of the resource's file with that index. For a ResourceOneFile
      * the file is number index - 2, and the result is the id that fn_804109C4 or fn_804108F0
-     * returned when the pack was loaded, or zero when the file is not a loaded pack. The BossMotion
+     * returned when the file was loaded, or zero when it is not a file of bones. The BossMotion
      * task's object passes it to fn_8041B908 as the id (0x8017A6F0); fn_802CDB08 passes it on
      * through fn_802CD870, which gives a non-zero id to Unk801A4430::fn_801A4B30, and that passes
      * it to fn_8041B908 when it has no control yet. */
-    unsigned int GetPackId(int key, int index);
-    /* Return the data of the resource's file with that name or index (slots 5 and 4). The data's
-     * type depends on the file's kind; callers cast it to the type they expect. */
+    unsigned int GetBoneId(int key, int index);
+    /* Return the data of the resource's file with that name or index. The data's type depends on
+     * the file's kind; callers cast it to the type they expect. */
     void *GetData(int key, const char *name);
     void *GetData(int key, int index);
     /* Releases the resource under key (slot 2), deletes it and removes the key; does nothing
