@@ -594,7 +594,7 @@ config.libs = [
             # The instancing functions fn_8046B79C, fn_8046C0D4, fn_8046CB94 and fn_8046D4C8
             # differ in length by 5 or 6 words, with scheduling and register differences.
             Object(NonMatching, "rw/fn_8046B110.c", cflags=cflags_game),
-            Object(NonMatching, "rw/fn_8046D8C8.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_8046D8C8.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80470AC4.c", cflags=cflags_game),
             Object(Matching, "Game/CameraAdjust.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkCameraParams_8000B31C.cpp", cflags=cflags_game_cpp),

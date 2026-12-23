@@ -1,6 +1,6 @@
 /* RenderWare GameCube display lists: the bytes of a vertex in a display list for a vertex
- * descriptor, the size of a display list, and preparing a mesh's display list record. The
- * original file name is unknown. */
+ * descriptor, the size of a display list, and preparing a mesh's display list record. A debug build
+ * of another GameCube game with this version of the library has them in ibuffer.c. */
 #include "rw/rpworld.h"
 #include <dolphin/gx.h>
 #include <string.h>
@@ -25,9 +25,9 @@
         ATTRIBUTEBYTES(stride, type, fn_80466A54((builder), (n)));                                 \
     } while (0)
 
-RwInt32 fn_8046ACBC(const RpGameCubeVertexDescBuilder *builder) {
+RwUInt32 fn_8046ACBC(const RpGameCubeVertexDescBuilder *builder) {
     RwInt32 attribute;
-    RwInt32 stride = 0;
+    RwUInt32 stride = 0;
 
     /* the vertex attributes, which come before the array attributes */
     for (attribute = GX_VA_PNMTXIDX; attribute < GX_POS_MTX_ARRAY; attribute++) {
@@ -115,22 +115,20 @@ RwInt32 fn_8046ACBC(const RpGameCubeVertexDescBuilder *builder) {
     return stride;
 }
 
-/* The size of a display list of the primitives and indices, rounded up to 32 bytes: each
- * primitive has a 3-byte header and each index a vertex */
-RwUInt32 fn_8046B094(const RpGameCubeVertexDescBuilder *builder, RwInt32 numPrimitives,
+/* The size of a display list, rounded up to 32 bytes: each strip has a 3-byte header and each index
+ * a vertex. A list of separate triangles counts as one strip. */
+RwUInt32 fn_8046B094(const RpGameCubeVertexDescBuilder *builder, RwUInt32 numStrips,
                      RwUInt32 numIndices) {
     RwUInt32 stride = fn_8046ACBC(builder);
-    RwUInt32 size = numPrimitives * 3 + numIndices * stride;
+    RwUInt32 size = numStrips * 3 + numIndices * stride;
 
     size = (size + 31) & ~31;
     return size;
 }
 
 /* Prepares a mesh's display list record over cleared data; the mesh index is not used */
-void fn_8046B0E0(void *displayListRecord, RwInt32 meshIndex, RwUInt32 size, void *data) {
-    RpGameCubeDisplayList *record = displayListRecord;
-
-    record->data = data;
-    record->size = size;
+void fn_8046B0E0(RpGameCubeDisplayList *displayList, RwInt32 meshIndex, RwUInt32 size, void *data) {
+    displayList->data = data;
+    displayList->size = size;
     memset(data, 0, size);
 }

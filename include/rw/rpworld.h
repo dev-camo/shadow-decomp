@@ -814,9 +814,11 @@ RpGameCubeBuiltStream *fn_80465ED4(RpGameCubeStreamRemap *remaps, RpGameCubeStre
 /* each stream's indices into its built values for a mesh */
 RxVertexIndex **fn_80465CDC(RpGameCubeStreamRemap *remaps, RxVertexIndex **indices,
                             RwUInt32 numStreams, RwUInt32 numIndices);
-/* the triangle strips of a mesh's indices */
-void fn_8046D8C8(RxVertexIndex *indices, RwUInt32 numIndices, RwInt32 *numStrips,
-                 RwUInt32 *numStripIndices, RwInt32 flags);
+/* counts the strips that a triangle strip is split into at its degenerate triangles, and the
+ * indices in them; with preserveWindingOrder some degenerate triangles stay, so that every strip
+ * keeps its winding */
+void fn_8046D8C8(RxVertexIndex *indices, RwUInt32 numIndices, RwUInt32 *numStripsOut,
+                 RwUInt32 *numIndicesOut, RwBool preserveWindingOrder);
 RpGameCubeVertexFormat *fn_80462E1C(void); /* the default vertex format */
 
 /* GameCube: a builder of GX vertex descriptors and formats (0x20 bytes, inferred); the vertex
@@ -862,19 +864,29 @@ typedef struct RpGameCubeIndexSource {
 } RpGameCubeIndexSource;
 CHECK_SIZEOF(RpGameCubeIndexSource, 0x68);
 
+/* GameCube: a mesh's display list (inferred) */
+typedef struct RpGameCubeDisplayList {
+    /* 0x0 */ void *data;
+    /* 0x4 */ RwUInt32 size;
+} RpGameCubeDisplayList;
+CHECK_SIZEOF(RpGameCubeDisplayList, 0x8);
+
 /* building GameCube instanced data and display lists (inferred) */
 RwUInt32 fn_8046EE8C(RpGameCubeVertexDescBuilder *builder); /* the vertex data header size */
-RwUInt32 fn_8046B094(const RpGameCubeVertexDescBuilder *builder, RwInt32 numPrimitives,
+RwUInt32 fn_8046B094(const RpGameCubeVertexDescBuilder *builder, RwUInt32 numStrips,
                      RwUInt32 numIndices); /* a display list's size */
 RwUInt32 fn_8046EEA0(RpGameCubeVertexDescBuilder *builder, RpGameCubeVertexSource *source);
-void fn_8046B0E0(void *displayListRecord, RwInt32 meshIndex, RwUInt32 size, void *data);
+void fn_8046B0E0(RpGameCubeDisplayList *displayList, RwInt32 meshIndex, RwUInt32 size, void *data);
 /* the bytes of a vertex in a display list */
-RwInt32 fn_8046ACBC(const RpGameCubeVertexDescBuilder *builder);
-/* triStrip: the geometry's tristrip flag, selecting strip handling; flag: forwarded to the winding
- * and degenerate triangle handling (meaning not established) */
-void fn_8046E594(RpGameCubeVertexDescBuilder *builder, void *displayListRecord,
-                 RpGameCubeIndexSource *indices, RwUInt32 numIndices, RwInt32 triStrip,
-                 RwInt32 vertexFormat, RwInt32 flag, RwInt32 primitive, const RwV3d *origin);
+RwUInt32 fn_8046ACBC(const RpGameCubeVertexDescBuilder *builder);
+/* writes a mesh's display list. removeDegen: whether the indices are a triangle strip that is to be
+ * split at its degenerate triangles; preserveWindingOrder: whether the strips keep the winding of
+ * the triangles in it; primTypeVAT: the byte that starts each strip, the GX primitive with the
+ * vertex format in its low three bits (all callers pass format 0) */
+void fn_8046E594(RpGameCubeVertexDescBuilder *vtxDesc, RpGameCubeDisplayList *displayList,
+                 RpGameCubeIndexSource *displayListData, RwUInt32 numIndices, RwBool removeDegen,
+                 RwUInt32 stride, RwBool preserveWindingOrder, RwUInt8 primTypeVAT,
+                 const RwV3d *posOrigin);
 void fn_8046F208(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *instance,
                  RpGameCubeVertexSource *source, void *vertexData);
 /* compressedNormals: the normals are RpVertexNormal rather than RwV3d (inferred) */
@@ -884,13 +896,6 @@ void fn_8046F6CC(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *i
  * the token test (fn_8049A78C) stores it and rereads it with no store in between, which only a
  * volatile object explains */
 extern volatile RwUInt16 lbl_805F1678;
-
-/* GameCube: a mesh's display list (inferred) */
-typedef struct RpGameCubeDisplayList {
-    /* 0x0 */ void *data;
-    /* 0x4 */ RwUInt32 size;
-} RpGameCubeDisplayList;
-CHECK_SIZEOF(RpGameCubeDisplayList, 0x8);
 
 /* GameCube: the instanced data of a geometry that follows its resource entry: its vertex
  * descriptors, then a display list record per mesh after the variable descriptor table; only the
