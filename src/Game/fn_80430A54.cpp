@@ -9,13 +9,6 @@
 namespace Effect {
 namespace RW3 {
 
-UnkEffectRW3Param4::UnkEffectRW3Param4(unsigned char field0, unsigned char field1,
-                                       unsigned char field2)
-    : field_0x0(field0), field_0x1(field1), field_0x2(field2) {
-    RwV3d position = {0.0f, 0.0f, 0.0f};
-    m_position = position;
-}
-
 void EffectManagerRW3::fn_804322E0(const UnkEffectRW3Param4 *parameters) {
     field_0x50 = new UnkEffectManagerRW3Data50(this, parameters);
 }
@@ -54,7 +47,7 @@ UnkEffectRW3Param4 EffectManagerRW3::fn_80432174() {
 }
 
 void EffectManagerRW3::fn_80432148(RwTexDictionary *dictionary,
-                                   const UnkEffectManagerRW3Data50Item *items, int count) {
+                                   UnkEffectManagerRW3Data50Item *items, int count) {
     if (field_0x50 != 0) {
         field_0x50->fn_80431D18(dictionary, items, count);
     }
@@ -117,7 +110,7 @@ UnkEffectRW3Param4 UnkEffectManagerRW3Data50::fn_80431F38() {
 }
 
 void UnkEffectManagerRW3Data50::fn_80431D18(RwTexDictionary *dictionary,
-                                            const UnkEffectManagerRW3Data50Item *items, int count) {
+                                            UnkEffectManagerRW3Data50Item *items, int count) {
     m_items = items;
     m_dictionary = dictionary;
     if (m_dictionary == 0 || m_items == 0) {
@@ -175,20 +168,21 @@ void UnkEffectManagerRW3Data50::fn_80431310() {
     }
     RwV3d position;
     fn_80482458(&position, &m_parameters.m_position, &camera->viewMatrix);
-    float nearPlane = camera->nearPlane;
     float farPlane = camera->farPlane;
+    float nearPlane = camera->nearPlane;
     if (position.z < nearPlane) {
         return;
     }
-    RwV2d center = {0.0f, 0.0f};
-    RwV2d offset = {0.0f, 0.0f};
     float width = camera->frameBuffer->width;
     float height = camera->frameBuffer->height;
+    RwV2d center = {0.0f, 0.0f};
     center.x = width * 0.5f;
     center.y = height * 0.5f;
-    offset.x = width * (position.x / position.z) - center.x;
-    offset.y = height * (position.y / position.z) - center.y;
-    float extent = 0.5f * (width > height ? width : height);
+    RwV2d offset = {0.0f, 0.0f};
+    offset.x = position.x / position.z * width - center.x;
+    offset.y = position.y / position.z * height - center.y;
+    RwV2d point;
+    float extent = (width > height ? width : height) * 0.5f;
     if (!(offset.x > extent || offset.x < -extent || offset.y > extent || offset.y < -extent)) {
         field_0x8D = 0;
         float brightness = (extent - fn_804823F0(&offset)) / extent;
@@ -197,32 +191,32 @@ void UnkEffectManagerRW3Data50::fn_80431310() {
         }
         brightness *= m_parameters.field_0x1 / 255.0f;
         for (int i = 1; i < m_count; ++i) {
-            float x = offset.x * m_items[i].field_0x8 + center.x;
-            float y = offset.y * m_items[i].field_0x8 + center.y;
-            m_vertices[i * 4 + 0].x = -(m_items[i].field_0x6 * 0.5f - x);
-            m_vertices[i * 4 + 0].y = -(m_items[i].field_0x4 * 0.5f - y);
+            point.x = m_items[i].field_0x8 * offset.x + center.x;
+            point.y = m_items[i].field_0x8 * offset.y + center.y;
+            m_vertices[i * 4 + 0].x = point.x - m_items[i].field_0x6 * 0.5f;
+            m_vertices[i * 4 + 0].y = point.y - m_items[i].field_0x4 * 0.5f;
             m_vertices[i * 4 + 0].emissiveColor.red = m_items[i].field_0x1C[0];
             m_vertices[i * 4 + 0].emissiveColor.green = m_items[i].field_0x1C[2];
             m_vertices[i * 4 + 0].emissiveColor.blue = m_items[i].field_0x1C[1];
-            m_vertices[i * 4 + 0].emissiveColor.alpha = brightness * m_items[i].field_0x1C[3];
-            m_vertices[i * 4 + 1].x = -(m_items[i].field_0x6 * 0.5f - x);
-            m_vertices[i * 4 + 1].y = m_items[i].field_0x4 * 0.5f + y;
+            m_vertices[i * 4 + 0].emissiveColor.alpha = m_items[i].field_0x1C[3] * brightness;
+            m_vertices[i * 4 + 1].x = point.x - m_items[i].field_0x6 * 0.5f;
+            m_vertices[i * 4 + 1].y = point.y + m_items[i].field_0x4 * 0.5f;
             m_vertices[i * 4 + 1].emissiveColor.red = m_items[i].field_0x1C[0];
             m_vertices[i * 4 + 1].emissiveColor.green = m_items[i].field_0x1C[2];
             m_vertices[i * 4 + 1].emissiveColor.blue = m_items[i].field_0x1C[1];
-            m_vertices[i * 4 + 1].emissiveColor.alpha = brightness * m_items[i].field_0x1C[3];
-            m_vertices[i * 4 + 2].x = m_items[i].field_0x6 * 0.5f + x;
-            m_vertices[i * 4 + 2].y = -(m_items[i].field_0x4 * 0.5f - y);
+            m_vertices[i * 4 + 1].emissiveColor.alpha = m_items[i].field_0x1C[3] * brightness;
+            m_vertices[i * 4 + 2].x = point.x + m_items[i].field_0x6 * 0.5f;
+            m_vertices[i * 4 + 2].y = point.y - m_items[i].field_0x4 * 0.5f;
             m_vertices[i * 4 + 2].emissiveColor.red = m_items[i].field_0x1C[0];
             m_vertices[i * 4 + 2].emissiveColor.green = m_items[i].field_0x1C[2];
             m_vertices[i * 4 + 2].emissiveColor.blue = m_items[i].field_0x1C[1];
-            m_vertices[i * 4 + 2].emissiveColor.alpha = brightness * m_items[i].field_0x1C[3];
-            m_vertices[i * 4 + 3].x = m_items[i].field_0x6 * 0.5f + x;
-            m_vertices[i * 4 + 3].y = m_items[i].field_0x4 * 0.5f + y;
+            m_vertices[i * 4 + 2].emissiveColor.alpha = m_items[i].field_0x1C[3] * brightness;
+            m_vertices[i * 4 + 3].x = point.x + m_items[i].field_0x6 * 0.5f;
+            m_vertices[i * 4 + 3].y = point.y + m_items[i].field_0x4 * 0.5f;
             m_vertices[i * 4 + 3].emissiveColor.red = m_items[i].field_0x1C[0];
             m_vertices[i * 4 + 3].emissiveColor.green = m_items[i].field_0x1C[2];
             m_vertices[i * 4 + 3].emissiveColor.blue = m_items[i].field_0x1C[1];
-            m_vertices[i * 4 + 3].emissiveColor.alpha = brightness * m_items[i].field_0x1C[3];
+            m_vertices[i * 4 + 3].emissiveColor.alpha = m_items[i].field_0x1C[3] * brightness;
         }
         float color = m_parameters.field_0x2 * brightness;
         m_quad[0].emissiveColor.red = color;
@@ -245,36 +239,37 @@ void UnkEffectManagerRW3Data50::fn_80431310() {
     if (!(offset.x > width * 1.5f || offset.x < -width * 0.5f || offset.y > height * 1.5f ||
           offset.y < -height * 0.5f)) {
         field_0x8C = 0;
-        float nearZ = RwIm2DGetNearScreenZ();
         float farZ = lbl_805F15B4->dOpenDevice.zBufferFar;
-        float x = m_items[0].field_0x8 * offset.x + center.x;
-        float y = m_items[0].field_0x8 * offset.y + center.y;
-        float depthOffset = ((farZ - nearZ) / (farPlane - nearPlane)) * (position.z - nearPlane);
-        float projectedDepth = (farPlane / position.z) * depthOffset;
-        float depth = nearZ + projectedDepth;
-        m_vertices[0].x = -(m_items[0].field_0x6 * 0.5f - x);
-        m_vertices[0].y = -(m_items[0].field_0x4 * 0.5f - y);
+        float nearZ = RwIm2DGetNearScreenZ();
+        float screenRange = farZ - nearZ;
+        float viewRange = farPlane - nearPlane;
+        float depth =
+            screenRange / viewRange * (position.z - nearPlane) * (farPlane / position.z) + nearZ;
+        point.x = m_items[0].field_0x8 * offset.x + center.x;
+        point.y = m_items[0].field_0x8 * offset.y + center.y;
+        m_vertices[0].x = point.x - m_items[0].field_0x6 * 0.5f;
+        m_vertices[0].y = point.y - m_items[0].field_0x4 * 0.5f;
         m_vertices[0].z = depth;
         m_vertices[0].emissiveColor.red = m_items[0].field_0x1C[0];
         m_vertices[0].emissiveColor.green = m_items[0].field_0x1C[2];
         m_vertices[0].emissiveColor.blue = m_items[0].field_0x1C[1];
         m_vertices[0].emissiveColor.alpha = m_items[0].field_0x1C[3];
-        m_vertices[1].x = -(m_items[0].field_0x6 * 0.5f - x);
-        m_vertices[1].y = m_items[0].field_0x4 * 0.5f + y;
+        m_vertices[1].x = point.x - m_items[0].field_0x6 * 0.5f;
+        m_vertices[1].y = point.y + m_items[0].field_0x4 * 0.5f;
         m_vertices[1].z = depth;
         m_vertices[1].emissiveColor.red = m_items[0].field_0x1C[0];
         m_vertices[1].emissiveColor.green = m_items[0].field_0x1C[2];
         m_vertices[1].emissiveColor.blue = m_items[0].field_0x1C[1];
         m_vertices[1].emissiveColor.alpha = m_items[0].field_0x1C[3];
-        m_vertices[2].x = m_items[0].field_0x6 * 0.5f + x;
-        m_vertices[2].y = -(m_items[0].field_0x4 * 0.5f - y);
+        m_vertices[2].x = point.x + m_items[0].field_0x6 * 0.5f;
+        m_vertices[2].y = point.y - m_items[0].field_0x4 * 0.5f;
         m_vertices[2].z = depth;
         m_vertices[2].emissiveColor.red = m_items[0].field_0x1C[0];
         m_vertices[2].emissiveColor.green = m_items[0].field_0x1C[2];
         m_vertices[2].emissiveColor.blue = m_items[0].field_0x1C[1];
         m_vertices[2].emissiveColor.alpha = m_items[0].field_0x1C[3];
-        m_vertices[3].x = m_items[0].field_0x6 * 0.5f + x;
-        m_vertices[3].y = m_items[0].field_0x4 * 0.5f + y;
+        m_vertices[3].x = point.x + m_items[0].field_0x6 * 0.5f;
+        m_vertices[3].y = point.y + m_items[0].field_0x4 * 0.5f;
         m_vertices[3].z = depth;
         m_vertices[3].emissiveColor.red = m_items[0].field_0x1C[0];
         m_vertices[3].emissiveColor.green = m_items[0].field_0x1C[2];
