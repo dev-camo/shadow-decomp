@@ -1110,6 +1110,7 @@ void SFD_SetMpvParaTbl(SFMPV_PARA *para, void **rfb, void **ta);
 /* sfd_mpvf.c */
 SFMPV_FRM *sfmpvf_ReferNextFrmReady(SFD sfd);
 Bool SFD_IsNextFrmReady(SFD sfd);
+Sint32 fn_803F894C(SFD sfd);
 SFMPV_FRM *SFMPVF_HoldFrm(SFD sfd);
 void SFMPVF_EndRefFrm(SFMPV_FRM *frm);
 void SFMPVF_EndDrawFrm(SFMPV_FRM *frm);

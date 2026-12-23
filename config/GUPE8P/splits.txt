@@ -8153,12 +8153,12 @@ CRI/sfd_mps.c:
 	.bss        start:0x805CADD0 end:0x805CB5E8
 
 CRI/sfd_mpv.c:
-	.text       start:0x803F3564 end:0x803F8974
+	.text       start:0x803F3564 end:0x803F894C
 	.rodata     start:0x805186D0 end:0x80518770
 	.bss        start:0x805CB5E8 end:0x805DD688
 
 CRI/sfd_mpvf.c:
-	.text       start:0x803F8974 end:0x803F90A8
+	.text       start:0x803F894C end:0x803F90A8
 
 CRI/sfd_pl2.c:
 	.text       start:0x803F90A8 end:0x803F94D8

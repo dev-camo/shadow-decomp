@@ -181,22 +181,6 @@ const Sint32 sfmpv_fps_round[9] = {0, 24, 24, 25, 30, 30, 50, 60, 60};
 const Sint32 sfmpv_conv_29_97[8] = {107892, 17982, 1800, 1798, 28, 30, 10, 2};
 const Sint32 sfmpv_conv_59_94[8] = {215784, 35964, 3600, 3596, 56, 60, 10, 4};
 
-/* Matching workaround: #pragma dont_inline around fn_803F894C. The original calls it out of line
- * from SFMPV_GetRead, its only caller; with deferred inlining it is expanded there instead.
- * Revisit when the original unit's inline settings are known. */
-#pragma dont_inline on
-/* Next frame id: returns sfd->x5c and counts it up, back to 0 after an overflow. The frame gets the
- * id when frames are handed out with an id (inferred from SFMPV_GetRead). */
-Sint32 fn_803F894C(SFD sfd) {
-    Sint32 id = sfd->x5c++;
-
-    if (sfd->x5c < 0) {
-        sfd->x5c = 0;
-    }
-    return id;
-}
-#pragma dont_inline off
-
 /* Saves the decoder parameters and the buffers for the reference frames (rfb) and the decoded
  * frames (ta) the application supplies, each aligned up to 32 bytes; SFMPV_Create picks them up. */
 void SFD_SetMpvParaTbl(SFMPV_PARA *para, void **rfb, void **ta) {
