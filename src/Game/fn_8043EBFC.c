@@ -1,6 +1,9 @@
 /* Entry points of Sega's GameCube AX sound library: the checked functions for players and bank file
  * loads that the game calls. The original file name is unknown. Definitions are in reverse address
- * order (deferred inlining). Error code names are inferred from where they are returned. */
+ * order (deferred inlining). Error code names are inferred from where they are returned.
+ *
+ * gcaxSndCheckPlayer and gcaxSndCheckLoad have no copy in retail. They are functions of their own
+ * in the RC1 prototype (disc ID GUPP8P), at 0x8043C8B4 and 0x8043CBF0; their names are inferred. */
 #include "Game/gcaxSnd.h"
 #include <stdarg.h>
 #include <string.h>
@@ -12,43 +15,6 @@
 #define GCAX_ERR_FILE 0x09000001 /* not a bank list file */
 #define GCAX_ERR_LOAD 0x09000101
 #define GCAX_ERR_NOT_READY 0x0D000001 /* the library is not set up */
-
-/* 0 for an active player, else an error code. A separate function in the RC1 prototype
- * (disc ID GUPP8P) at 0x8043C8B4, called by the player entry points. */
-static inline s32 gcaxSndCheckPlayer(GcaxPlayer *player) {
-    int i;
-
-    if (player == NULL) {
-        return GCAX_ERR_NULL_HANDLE;
-    }
-    for (i = 0; i < GCAX_PLAYERS; i++) {
-        if (player == &lbl_805F1404->players[i]) {
-            if (player->flags == 0) {
-                break;
-            }
-            return 0;
-        }
-    }
-    return GCAX_ERR_BAD_HANDLE;
-}
-
-/* 0 for a load request in use, else an error code */
-static inline s32 gcaxSndCheckLoad(GcaxLoad *load) {
-    int i;
-
-    if (load == NULL) {
-        return GCAX_ERR_NULL_HANDLE;
-    }
-    for (i = 0; i < GCAX_LOADS; i++) {
-        if (load == &lbl_805F1404->loads[i]) {
-            if (load->used == 0) {
-                break;
-            }
-            return 0;
-        }
-    }
-    return GCAX_ERR_BAD_HANDLE;
-}
 
 /* Sets up the library with the default work area, voice and ARAM sizes */
 s32 fn_8043FB24(void *buffer, s32 arg1, s32 arg2) {
@@ -78,6 +44,7 @@ s32 fn_8043FAB0(s32 mode) {
 s32 fn_8043FA20(void **out) {
     GcaxLoad *load;
     int i;
+    s32 result;
 
     if (lbl_805F1404 == NULL) {
         return GCAX_ERR_NOT_READY;
@@ -94,7 +61,26 @@ found:
     memset(load, 0, sizeof(GcaxLoad));
     load->used = 1;
     *out = load;
-    return 0;
+    result = 0;
+    return result;
+}
+
+/* 0 for a load request in use, else an error code */
+static s32 gcaxSndCheckLoad(GcaxLoad *load) {
+    int i;
+
+    if (load == NULL) {
+        return GCAX_ERR_NULL_HANDLE;
+    }
+    for (i = 0; i < GCAX_LOADS; i++) {
+        if (load == &lbl_805F1404->loads[i]) {
+            if (load->used == 0) {
+                break;
+            }
+            return 0;
+        }
+    }
+    return GCAX_ERR_BAD_HANDLE;
 }
 
 /* Sets the file and completion callback of a load request */
@@ -105,8 +91,7 @@ s32 fn_8043F980(void *handle, u8 *file, u32 arg2, GcaxCallback callback, void *a
     if (lbl_805F1404 == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    result = gcaxSndCheckLoad(load);
-    if (result != 0) {
+    if ((result = gcaxSndCheckLoad(load)) != 0) {
         return result;
     }
     load->file = file;
@@ -117,8 +102,8 @@ s32 fn_8043F980(void *handle, u8 *file, u32 arg2, GcaxCallback callback, void *a
     return 0;
 }
 
-/* Frees a load request, first waiting for its ARAM request. The original reads the busy flag
- * once into a local, so the wait never sees it clear. */
+/* Frees a load request, first waiting for its ARAM request. requestBusy is not volatile, so the
+ * optimized wait reads the flag only once and never sees it clear. */
 s32 fn_8043F8C4(void *handle) {
     s32 result;
     GcaxLoad *load = handle;
@@ -126,77 +111,91 @@ s32 fn_8043F8C4(void *handle) {
     if (lbl_805F1404 == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    result = gcaxSndCheckLoad(load);
-    if (result != 0) {
+    if ((result = gcaxSndCheckLoad(load)) != 0) {
         return result;
     }
     if (load->used && load->request >= 0) {
-        volatile u8 *flag = &lbl_805F1404->requestBusy[load->request];
-        u8 busy = *flag;
-
-        while (busy != 0) {
+        while (lbl_805F1404->requestBusy[load->request] != 0) {
         }
     }
     load->used = 0;
     return 0;
 }
 
-/* Loads one bank list entry; negative on failure */
-static inline s32 gcaxSndLoadEntry(GcaxLoad *load, u32 *entry, u8 *data) {
-    s32 bank = (entry[1] >> 24) & 0xF;
-    s32 status = -1;
-
-    switch ((entry[0] >> 24) & 0xF) {
-    case 1:
-        status =
-            fn_8043B05C(bank, data + entry[2], load->callback, load->arg, lbl_805F1404->loadAsync);
-        break;
-    case 4:
-        status =
-            fn_8043AF64(bank, data + entry[2], load->callback, load->arg, lbl_805F1404->loadAsync);
-        break;
-    }
-    return status;
-}
-
 /* Loads the banks of a bank list file: each 16-byte entry gives a kind (1: wave and parameter
  * data, 4: sound data), a bank number and the offset of its data after the 0x20-byte header. */
 s32 fn_8043F70C(void *handle) {
-    GcaxFileHeader *header;
-    u8 *data;
-    s32 count;
-    u32 *entry;
-    s32 result;
     GcaxLoad *load = handle;
+    s32 result;
+    s32 status;
+    s32 bank;
+    s32 count;
+    s32 kind;
+    u8 *data;
+    GcaxFileHeader *header;
+    GcaxFileHeader *info;
+    u32 *entry;
 
     if (lbl_805F1404 == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    result = gcaxSndCheckLoad(load);
-    if (result != 0) {
+    if ((result = gcaxSndCheckLoad(load)) != 0) {
         return result;
     }
-    header = (GcaxFileHeader *)load->file;
-    entry = (u32 *)(header + 2);
-    data = (u8 *)entry;
-    if (header[0].magic != GCAX_MAGIC || header[0].kind != GCAX_KIND_MLT ||
-        header[1].magic != GCAX_MAGIC || header[1].kind != GCAX_KIND_MLTM) {
+    data = load->file;
+    header = (GcaxFileHeader *)data;
+    info = (GcaxFileHeader *)(data + 0x10);
+    entry = (u32 *)(data + 0x20);
+    data = load->file + 0x20;
+    if (header->magic != GCAX_MAGIC || header->kind != GCAX_KIND_MLT || info->magic != GCAX_MAGIC ||
+        info->kind != GCAX_KIND_MLTM) {
         return GCAX_ERR_FILE;
     }
+    count = info->size >> 4;
     result = 0;
-    count = header[1].size >> 4;
     while (count-- > 0) {
         /* an unused entry; the original does not advance past it */
         if (entry[1] == 0xFFFFFFFF) {
             continue;
         }
-        if (gcaxSndLoadEntry(load, entry, data) < 0) {
+        kind = (entry[0] >> 24) & 0xF;
+        bank = (entry[1] >> 24) & 0xF;
+        status = -1;
+        switch (kind) {
+        case 1:
+            status = fn_8043B05C(bank, data + entry[2], load->callback, load->arg,
+                                 lbl_805F1404->loadAsync);
+            break;
+        case 4:
+            status = fn_8043AF64(bank, data + entry[2], load->callback, load->arg,
+                                 lbl_805F1404->loadAsync);
+            break;
+        }
+        if (status < 0) {
             result = GCAX_ERR_LOAD;
             break;
         }
         entry += 4;
     }
     return result;
+}
+
+/* 0 for an active player, else an error code */
+static s32 gcaxSndCheckPlayer(GcaxPlayer *player) {
+    int i;
+
+    if (player == NULL) {
+        return GCAX_ERR_NULL_HANDLE;
+    }
+    for (i = 0; i < GCAX_PLAYERS; i++) {
+        if (player == &lbl_805F1404->players[i]) {
+            if (player->flags == 0) {
+                break;
+            }
+            return 0;
+        }
+    }
+    return GCAX_ERR_BAD_HANDLE;
 }
 
 /* Takes a free player */
@@ -222,8 +221,7 @@ s32 fn_8043F60C(void *handle) {
     if (lbl_805F1404 == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    result = gcaxSndCheckPlayer(player);
-    if (result != 0) {
+    if ((result = gcaxSndCheckPlayer(player)) != 0) {
         return result;
     }
     fn_8043E088(player);
@@ -235,6 +233,7 @@ s32 fn_8043F60C(void *handle) {
 s32 fn_8043F5AC(void) {
     int i;
     GcaxPlayer *player;
+    s32 result;
 
     if (lbl_805F1404 == NULL) {
         return GCAX_ERR_NOT_READY;
@@ -243,7 +242,8 @@ s32 fn_8043F5AC(void) {
     for (i = 0; i < 64; i++, player++) {
         fn_8043F60C(player);
     }
-    return 0;
+    result = 0;
+    return result;
 }
 
 /* Builds a MIDI message: status, the first data byte and, for messages with two data bytes, the
@@ -256,8 +256,7 @@ s32 fn_8043F41C(void *handle, u8 *msg, u16 status, ...) {
     if (lbl_805F1404 == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    result = gcaxSndCheckPlayer(player);
-    if (result != 0) {
+    if ((result = gcaxSndCheckPlayer(player)) != 0) {
         return result;
     }
     va_start(args, status);
@@ -284,16 +283,17 @@ s32 fn_8043F41C(void *handle, u8 *msg, u16 status, ...) {
 /* Queues a MIDI message built by fn_8043F41C with a note priority */
 s32 fn_8043F35C(void *handle, u8 *msg, char priority) {
     s32 result;
+    u32 event;
     GcaxPlayer *player = handle;
 
     if (lbl_805F1404 == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    result = gcaxSndCheckPlayer(player);
-    if (result != 0) {
+    if ((result = gcaxSndCheckPlayer(player)) != 0) {
         return result;
     }
-    fn_8043E004(player, (msg[0] << 24) | (msg[1] << 16) | (msg[2] << 8) | (u8)priority);
+    event = (msg[0] << 24) | (msg[1] << 16) | (msg[2] << 8) | (u8)priority;
+    fn_8043E004(player, event);
     return 0;
 }
 
@@ -347,8 +347,7 @@ s32 fn_8043F13C(void *handle) {
     if (lbl_805F1404 == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    result = gcaxSndCheckPlayer(player);
-    if (result != 0) {
+    if ((result = gcaxSndCheckPlayer(player)) != 0) {
         return result;
     }
     for (i = 0; i < GCAX_CHANNELS; i++) {
@@ -378,8 +377,7 @@ s32 fn_8043EFF0(void *handle, char bank, char song, char priority) {
     if (lbl_805F1404 == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    result = gcaxSndCheckPlayer(player);
-    if (result != 0) {
+    if ((result = gcaxSndCheckPlayer(player)) != 0) {
         return result;
     }
     /* the original accepts banks up to 31 although bankData and soundData have GCAX_BANKS (16)
@@ -402,8 +400,7 @@ s32 fn_8043EF50(void *handle) {
     if (lbl_805F1404 == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    result = gcaxSndCheckPlayer(player);
-    if (result != 0) {
+    if ((result = gcaxSndCheckPlayer(player)) != 0) {
         return result;
     }
     fn_8043FD70(player);
@@ -416,19 +413,17 @@ s32 fn_8043EF48(void *handle, char arg1, s32 arg2) {
 
 /* Fades the player's pitch over time milliseconds to a shift of steps (256 per semitone;
  * fn_8043D318 applies them in pairs, so an odd count rounds down to the next lower even step) */
-s32 fn_8043EE74(void *handle, s32 steps, s32 time) {
+s32 fn_8043EE74(void *handle, s16 steps, s32 time) {
     s32 result;
     GcaxPlayer *player = handle;
 
     if (lbl_805F1404 == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    result = gcaxSndCheckPlayer(player);
-    if (result != 0) {
+    if ((result = gcaxSndCheckPlayer(player)) != 0) {
         return result;
     }
-    /* only the low 16 bits of steps are used */
-    fn_8043D7B4(player, fn_8043D318((s16)steps), time);
+    fn_8043D7B4(player, fn_8043D318(steps), time);
     return 0;
 }
 
@@ -440,8 +435,7 @@ s32 fn_8043ED7C(void *handle, char volume, s32 time) {
     if (lbl_805F1404 == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    result = gcaxSndCheckPlayer(player);
-    if (result != 0) {
+    if ((result = gcaxSndCheckPlayer(player)) != 0) {
         return result;
     }
     if (volume < -127 || volume > 127) {
@@ -459,8 +453,7 @@ s32 fn_8043ECDC(void *handle) {
     if (lbl_805F1404 == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    result = gcaxSndCheckPlayer(player);
-    if (result != 0) {
+    if ((result = gcaxSndCheckPlayer(player)) != 0) {
         return result;
     }
     fn_8043FC98(player);
@@ -475,8 +468,7 @@ s32 fn_8043EC3C(void *handle) {
     if (lbl_805F1404 == NULL) {
         return GCAX_ERR_NOT_READY;
     }
-    result = gcaxSndCheckPlayer(player);
-    if (result != 0) {
+    if ((result = gcaxSndCheckPlayer(player)) != 0) {
         return result;
     }
     fn_8043FB58(player);

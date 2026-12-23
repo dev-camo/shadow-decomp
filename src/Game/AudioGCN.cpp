@@ -370,7 +370,12 @@ void AudioGCN::fn_801F214C(s16 pitch, s8 player, s8 channel) {
     }
 
     if (player >= AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
-        fn_8043EE74(m_players[player], pitch, 0);
+        /* Matching workaround: an s32 between two s16. The original extends the value once more for
+         * the call (extsh at USA 0x801F218C), and so does the RC1 prototype (disc ID GUPP8P,
+         * 0x801EF2D8). With pitch itself as the argument the instruction is missing. Revisit when
+         * the original type of the argument or of the declared parameter is known. */
+        s32 steps = pitch;
+        fn_8043EE74(m_players[player], steps, 0);
     } else {
         s16 bend = pitch + 0x4000;
         u8 msg[4];
