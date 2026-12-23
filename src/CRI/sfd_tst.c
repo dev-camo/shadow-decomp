@@ -1,5 +1,12 @@
 /* CRI Sofdec: time stabiliser (sfd_tst.c). Smooths the master clock against a helper clock: the
- * difference history is averaged and the output time base is shifted in tolerance steps. */
+ * difference history is averaged and the output time base is shifted in tolerance steps.
+ *
+ * The static functions exist only as inline expansions here. The PlayStation 2 release (SLUS-21261)
+ * has the same Sofdec version compiled without automatic inlining and keeps sftst_ResetHist and
+ * sftst_ModifyHist as functions of their own; "PS2" at the end of a comment gives the address
+ * there. Their names are from an unstripped PS2 binary of Sonic Heroes. That game has an older
+ * version of this file with its functions in the same order. sftst_Conv and sftst_SumHist have no
+ * counterpart there; their names are inferred. */
 #include <string.h>
 #include <stdio.h>
 
@@ -15,11 +22,13 @@ Char8 *sftst_debout_round;
 Char8 *sftst_debout_write;
 SFTST sftst_last;
 
-/* Matching workaround: stand-in for the stripped SFTST_SetDebugOut. The body is not the
- * original's. It refers to the debug log variables in storage order before any other code does;
- * storing the addresses keeps the references. Without it the .bss objects land in the
- * first-reference order of the surviving functions and the code that pools their addresses changes
- * (measured by compiling without it). Revisit when the stripped code is known. */
+/* Matching workaround: stand-in for a stripped function. The body is not the original's. It refers
+ * to the debug log variables in storage order before any other code does; storing the addresses
+ * keeps the references. Without it the .bss objects land in the first-reference order of the
+ * surviving functions and the code that pools their addresses changes (measured by compiling
+ * without it). The PlayStation 2 release has three functions here that use these variables:
+ * sftst_DebWrite (0x1BA408), sftst_DebInit (0x1BA2A8) and SFDEB_InitTst (0x1BA290), which sets the
+ * log buffer and its size. Revisit with them. */
 static void sftst_BssOrder(void **out) {
     out[0] = &sftst_debout_siz;
     out[1] = &sftst_debout_buf;
@@ -27,7 +36,7 @@ static void sftst_BssOrder(void **out) {
     out[3] = &sftst_debout_write;
 }
 
-/* Clears the difference history and its index. */
+/* Clears the difference history and its index. (PS2 0x1B9BF8) */
 static void sftst_ResetHist(SFTST tst) {
     memset(tst->hist, 0, sizeof(tst->hist));
     tst->hist_idx = 0;
@@ -39,7 +48,8 @@ static Sint64 sftst_Conv(SFTST_TIME *t, Sint64 unit) {
     return unit * t->cnt / t->unit;
 }
 
-/* Sum of the history window. */
+/* Sum of the history window. sftst_CalcMovAve (0x1BA240) of the PlayStation 2 release also divides
+ * it by the window's length. */
 static Sint32 sftst_SumHist(SFTST tst) {
     Sint32 i;
     Sint32 sum;
@@ -51,8 +61,9 @@ static Sint32 sftst_SumHist(SFTST tst) {
     return sum;
 }
 
-/* Subtracts the correction step from the history window. */
-static void sftst_SubHist(SFTST tst, Sint32 sub) {
+/* Subtracts the correction step from the history window. The PlayStation 2 release works out
+ * movave_2nd here, too. (PS2 0x1BA1E0) */
+static void sftst_ModifyHist(SFTST tst, Sint32 sub) {
     Sint32 i;
 
     for (i = 0; i < tst->movave_range; i++) {
@@ -175,7 +186,7 @@ void SFTST_Calc(SFTST tst, SFTST_TIME *mt, SFTST_TIME *hlp, SFTST_TIME *out) {
                 step = q * tol / 2;
                 tst->base_hlp = hlp->cnt;
                 tst->base_out = est + step;
-                sftst_SubHist(tst, (Sint32)step);
+                sftst_ModifyHist(tst, (Sint32)step);
                 tst->movave_2nd = sftst_SumHist(tst) / tst->movave_range;
             }
         }

@@ -3,7 +3,14 @@
  * and the per-handle timing work initialisation.
  *
  * Source from the RE4 GameCube decompilation of the same file. The clock-source table
- * starts at offset 0xD30 in SFD_OBJ, at the start of the player's timing work. */
+ * starts at offset 0xD30 in SFD_OBJ, at the start of the player's timing work.
+ *
+ * SFTIM_IsExecTime, sftim_IsTimeIncre, sftim_IsAudioStagnant, sftim_IsVbinStIncre and sftim_HnVbIn
+ * exist only as inline expansions here. The PlayStation 2 release (SLUS-21261) has the same Sofdec
+ * version compiled without automatic inlining and keeps them as functions of their own; "PS2" at
+ * the end of a comment gives the address there. Their names and that of SFTIM_Finish are from an
+ * unstripped PS2 binary of Sonic Heroes. That game has an older version of this file with these
+ * functions in the same order. */
 #include "CRI/cri_xpt.h"
 #include "CRI/sfd.h"
 #include "CRI/uty.h"
@@ -79,12 +86,13 @@ Bool SFTIM_IsVideoTerm(SFD sfd) {
 }
 
 /* Matching workaround: stand-in for a function the linker stripped (the body is not the original's,
- * and the function is unused). The compiler creates all float literals of a function before its code,
- * and the 0x43300000_80000000 int -> float conversion constant only while generating code, so the
- * original .rodata order [double][10000.0f][-1.0f] needs an earlier function that converts an integer
- * and has no float literal. No surviving function before SFTIM_IsGetFrmTimeTunit does, so the
- * original most likely had one that was stripped; this stand-in reproduces its conversion. Revisit
- * when that function's body is known. */
+ * and the function is unused). The compiler creates all float literals of a function before its
+ * code, and the 0x43300000_80000000 int -> float conversion constant only while generating code, so
+ * the original .rodata order [double][10000.0f][-1.0f] needs an earlier function that converts an
+ * integer and has no float literal. No surviving function before SFTIM_IsGetFrmTimeTunit does, so
+ * the original most likely had one that was stripped; this stand-in reproduces its conversion. In
+ * the PlayStation 2 release sftim_IsGrExecTime (0x1B9038) is such a function: SFTIM_IsExecTime
+ * calls it for the modes that use cond[46], which it converts. Revisit with that function. */
 static Float32 sftim_ConstOrder(Sint32 v) {
     return (Float32)v;
 }
@@ -97,8 +105,12 @@ static Float32 sftim_ConstOrder(Sint32 v) {
  * in cond[15] compares directly. The other modes use cond[46] and the decision history.
  * The player must be live. The adjusted clock needs a stable positive refresh rate
  * from SFTIM_Init and nonzero frame and clock time scales. The adjustment product and
- * adjusted count must fit in Sint32. */
-static inline Bool sftim_IsGetFrmTime(SFD sfd, Sint32 ftime, Sint32 tunit) {
+ * adjusted count must fit in Sint32.
+ *
+ * The function of the PlayStation 2 release gets the adjustment in an argument, stores the
+ * result through a pointer and calls sftim_IsTakeOffExecTime (0x1B8FC0) for the vsync
+ * counter and sftim_IsGrExecTime. (PS2 0x1B8E70) */
+static inline Bool SFTIM_IsExecTime(SFD sfd, Sint32 ftime, Sint32 tunit) {
     SFTIM tim;
     SFTIM_LIB *lib;
     Sint32 ncount;
@@ -179,7 +191,7 @@ Bool SFTIM_IsGetFrmTimeTunit(SFD sfd, Sint32 ftime, Sint32 tunit) {
     if (sfd->cond[14] != 0) {
         return TRUE;
     }
-    return sftim_IsGetFrmTime(sfd, ftime, tunit);
+    return SFTIM_IsExecTime(sfd, ftime, tunit);
 }
 
 /* The manual video output's GetRead passes the decoded frame information here.
@@ -410,8 +422,8 @@ Bool SFTIM_ChkRegularTime(SFD sfd, Sint32 *ncount, Sint32 *tscale) {
     return TRUE;
 }
 
-/* Playing, not paused and not in a buffering pause. */
-static Bool sftim_IsClockRunning(SFD sfd) {
+/* Playing, not paused and not in a buffering pause. (PS2 0x1B7AF0) */
+static Bool sftim_IsTimeIncre(SFD sfd) {
     if (sfd->stat != SFD_STAT_PLAYING) {
         return FALSE;
     }
@@ -443,7 +455,7 @@ Sint32 sftim_GetTimeExtClock(SFD sfd, Sint32 *ncount, Sint32 *tscale) {
         return 0;
     }
     ret = fn(SFD_TIM(sfd)->ext_obj, &cnt, &unit);
-    if (sftim_IsClockRunning(sfd)) {
+    if (sftim_IsTimeIncre(sfd)) {
         if (SFD_TIM(sfd)->ext_last != SFTIM_NONE) {
             d = cnt - SFD_TIM(sfd)->ext_last;
             if (d < 0) {
@@ -557,8 +569,8 @@ Sint32 SFTIM_GetAudioStartSample(SFTIM tim, Sint32 sfreq) {
     return smpl;
 }
 
-/* the clock advanced more than cond 0x33 seconds since the time last changed */
-static Bool sftim_ChkStagnant(SFD sfd) {
+/* the clock advanced more than cond 0x33 seconds since the time last changed (PS2 0x1B7C70) */
+static Bool sftim_IsAudioStagnant(SFD sfd) {
     SFTIM tim;
     SFTIM_LIB *lib;
     Sint32 lim;
@@ -593,15 +605,15 @@ static Bool sftim_ChkStagnant(SFD sfd) {
 
 /* Report error 0xFF000222 if the clock has stopped advancing for too long. */
 Bool SFTIM_IsStagnant(SFD sfd) {
-    if (sftim_ChkStagnant(sfd)) {
+    if (sftim_IsAudioStagnant(sfd)) {
         SFLIB_SetErr(sfd, 0xFF000222);
         return TRUE;
     }
     return FALSE;
 }
 
-/* The requested-start vsync counter runs while a start is requested. */
-static Bool sftim_IsVcntRunning(SFD sfd) {
+/* The requested-start vsync counter runs while a start is requested. (PS2 0x1B7B28) */
+static Bool sftim_IsVbinStIncre(SFD sfd) {
     if (SFD_TIM(sfd)->vcnt == -1) {
         return FALSE;
     }
@@ -611,17 +623,17 @@ static Bool sftim_IsVcntRunning(SFD sfd) {
     return TRUE;
 }
 
-/* per vsync: advance the vsync clocks and read the selected clock source */
-static void sftim_VbInHn(SFD sfd) {
+/* per vsync: advance the vsync clocks and read the selected clock source (PS2 0x1B7A30) */
+static void sftim_HnVbIn(SFD sfd) {
     Sint32 cs;
     Sint32 ncount;
     Sint32 tscale;
     SFTIM_FN fn;
 
-    if (sftim_IsClockRunning(sfd)) {
+    if (sftim_IsTimeIncre(sfd)) {
         SFD_TIM(sfd)->vsync += SFD_TIM(sfd)->speed;
     }
-    if (sftim_IsVcntRunning(sfd)) {
+    if (sftim_IsVbinStIncre(sfd)) {
         SFD_TIM(sfd)->vcnt += SFD_TIM(sfd)->speed;
     }
     if (SFSET_GetCond(sfd, 0x47) != 1) {
@@ -661,7 +673,7 @@ void SFTIM_VbIn(void) {
         if (SFLIB_CheckHn(sfd) == -1) {
             continue;
         }
-        sftim_VbInHn(sfd);
+        sftim_HnVbIn(sfd);
     }
 }
 
@@ -813,7 +825,7 @@ void SFTIM_InitHn(SFD sfd, SFTIM tim) {
 }
 
 /* Empty; called by the library finish (SFD_Finish) with the library timing work. */
-void fn_803FDCD0(SFTIM_LIB *lib) {}
+void SFTIM_Finish(SFTIM_LIB *lib) {}
 
 /* Library timing work: vsync count 0 and the refresh rate x1000 passed to SFD_Init. */
 void SFTIM_Init(SFTIM_LIB *lib, Sint32 vrate) {

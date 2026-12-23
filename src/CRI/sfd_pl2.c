@@ -2,6 +2,10 @@
  * user (SFD_Pause) and by the buffering pause of the player state machine; a pause stops the clock
  * and the audio output driver.
  * Bodies from the RE4 GameCube decompilation of the same file.
+ *
+ * The name of sfpl2_PauseExec is from an unstripped PS2 binary of Sonic Heroes. The function exists
+ * only as inline expansions here; the PlayStation 2 release of this game (SLUS-21261) has it out of
+ * line (0x1B3720).
  */
 #include "CRI/cri_xpt.h"
 #include "CRI/sfd.h"
@@ -33,7 +37,7 @@ Sint32 SFD_Standby(SFD sfd) {
 
 /* Pauses/resumes the clock and the audio output driver (slot 7, fn 8) when a start/standby is
  * requested; sw 2 = re-pause while playing. */
-static Sint32 sfpl2_PauseSub(SFD sfd, Sint32 sw) {
+static Sint32 sfpl2_PauseExec(SFD sfd, Sint32 sw) {
     Sint32 ret;
     Sint32 r;
 
@@ -59,17 +63,17 @@ Sint32 SFPL2_Pause(SFD sfd, Sint32 sw) {
     switch (sw) {
     case 2:
         if (sfd->stat == SFD_STAT_PLAYING) {
-            ret = sfpl2_PauseSub(sfd, 2);
+            ret = sfpl2_PauseExec(sfd, 2);
         }
         break;
     case 1:
         if (sfd->pause_cnt++ == 0) {
-            ret = sfpl2_PauseSub(sfd, 1);
+            ret = sfpl2_PauseExec(sfd, 1);
         }
         break;
     case 0:
         if (--sfd->pause_cnt == 0) {
-            ret = sfpl2_PauseSub(sfd, 0);
+            ret = sfpl2_PauseExec(sfd, 0);
         }
         break;
     }

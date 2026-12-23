@@ -35,7 +35,7 @@ typedef Bool (*SFTIM_ISSKIPFN)(SFD sfd, Sint32 pic_type, Sint32 ftime, Sint32 tu
 #define SFD_REQ_PREP 2
 #define SFD_REQ_STBY 3
 #define SFD_REQ_START 4
-/* left by the end of playback (sfply_StopPlay); the STOP, PREP and STBY steps handle it like a
+/* left by the end of playback (sfply_Fin); the STOP, PREP and STBY steps handle it like a
  * start request */
 #define SFD_REQ_END 6
 
@@ -160,7 +160,7 @@ typedef struct {
     Float32 x2c8;                    /* 0x2C8 (-1.0) frame time (ft) of the last decided frame */
     /* Matching workaround: volatile on vcnt, chg_base and ext_last. They are written on another
      * thread: SFD_VbIn runs as an SVM vsync server (the MW player registers MWSFSVR_VsyncThrdProc
-     * with MWSFSVM_EntryIdVfunc), i.e. on the ADXM vsync thread; there sftim_VbInHn updates vcnt
+     * with MWSFSVM_EntryIdVfunc), i.e. on the ADXM vsync thread; there sftim_HnVbIn updates vcnt
      * and chg_base, and ext_last through clock source 5 (sftim_GetTimeExtClock), while the server
      * step reads them. Removing all three qualifiers shortens SFTIM_IsGetFrmTimeTunit,
      * SFTIM_IsGetFrmTime and sftim_GetTimeExtClock by one instruction each and changes
@@ -743,7 +743,7 @@ CHECK_SIZEOF(SFSEE_VHDR, 0x23C);
 typedef struct {
     Sint32 analyzed; /* 0x000 header analysis done (sfsee_ExecHeadAnaly) */
     /* rate from the header analysis (sfsee_ExecHeadAnaly): a byte rate with a system stream, else
-     * copied from vid.ncount/aud.ncount (meaning unverified); sfsee_CalcByteRate falls back to
+     * copied from vid.ncount/aud.ncount (meaning unverified); sfsee_UpdateEByteRate falls back to
      * it */
     Sint32 ncount;               /* 0x004 */
     Sint32 tscale;               /* 0x008 */
@@ -1201,7 +1201,7 @@ void SFTIM_VbIn(void);
 void SFTIM_InitTtu(SFTIM_TTU *ttu, Sint32 val);
 void SFTIM_Tc2Time(SFTIM_TC *tc, Sint32 *ncount, Sint32 *tscale);
 void SFTIM_InitHn(SFD sfd, SFTIM tim);
-void fn_803FDCD0(SFTIM_LIB *lib); /* empty; the library finish SFD_Finish calls it */
+void SFTIM_Finish(SFTIM_LIB *lib); /* empty; the library finish SFD_Finish calls it */
 void SFTIM_Init(SFTIM_LIB *lib, Sint32 vrate);
 
 /* sfd_tmr.c */

@@ -123,7 +123,7 @@ Sint32 SFD_Finish(void) {
             ret = SFD_Destroy(hn[i]);
         }
     }
-    fn_803FDCD0(SFTIM_LIBWK);
+    SFTIM_Finish(SFTIM_LIBWK);
     SFBUF_Finish(&SFLIB_libwork.buf);
     trnret = SFTRN_Finish(&SFLIB_libwork.trif);
     SFHDS_Finish();
