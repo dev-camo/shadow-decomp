@@ -432,7 +432,12 @@ UnkJointPathList_80019910 *PathCtrl::fn_80016478(int direction, Vector3 *out, fl
     if (data == 0) {
         return 0;
     }
-    /* The distance from the position to the end of the path that the walk meets first. */
+    /* The distance from the position to the end of the path that the walk meets first. While the
+     * travel is backwards (field_0x54), fn_80016AAC counts the segments from the path's last point,
+     * but field_0x28 holds the points' distances from the first one, and the code below takes the
+     * sum for the distance from the first point: standing on the last point, a walk towards the
+     * first one ends at once. The game does not get there. The only user, PathImpl::fn_800ACB90
+     * (through fn_80016BB4), walks right after fn_8001CDA0, which clears field_0x54. */
     float toEnd = data->field_0x28[fn_80016AAC()];
     float fraction;
     if (field_0x54) {
