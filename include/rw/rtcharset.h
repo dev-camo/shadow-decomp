@@ -28,7 +28,7 @@ typedef struct RtCharsetDesc {
 CHECK_SIZEOF(RtCharsetDesc, 0x1C);
 
 /* The buffered printing state, held between opening and closing the toolkit (0x14 bytes) */
-typedef struct RtCharsetBuffer {
+typedef struct _RtCharsetBuffer {
     /* 0x00 */ RwBool initialised;
     /* 0x04 */ RtCharset *charSet;
     /* 0x08 */ RwUInt32 numChars;
@@ -48,11 +48,12 @@ RtCharset *fn_80478700(RtCharset *charSet, const RwChar *string, RwInt32 x,
 RtCharset *fn_80478AC8(RtCharset *charSet, const RwChar *string, RwInt32 x,
                        RwInt32 y); /* forwards to fn_80478700 */
 const RwUInt8 *fn_80478AE8(RtCharsetDesc *desc,
-                           RwInt32 *rasterSize); /* the font, its metrics and raster size */
+                           RwInt32 *rasSize); /* the font, its metrics and raster size */
 RtCharset *fn_80478B5C(RtCharset *charSet, RtCharsetDesc *desc); /* gets the metrics */
-RtCharset *fn_80478C14(RtCharset *charSet, const RwRGBA *foreground,
-                       const RwRGBA *background); /* draws the font in two colours */
-RtCharset *fn_80478DE0(const RwRGBA *foreground, const RwRGBA *background); /* creates */
+RtCharset *fn_80478C14(RtCharset *charSet, const RwRGBA *foreGround,
+                       const RwRGBA *backGround); /* draws the font in two colours */
+RwBool RtCharsetDestroy(RtCharset *charSet);
+RtCharset *fn_80478DE0(const RwRGBA *foreGround, const RwRGBA *backGround); /* creates */
 void fn_80478F00(void);                                                     /* closes */
 RwBool fn_80478F74(void);                                                   /* opens */
 
