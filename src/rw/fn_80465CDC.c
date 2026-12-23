@@ -90,11 +90,11 @@ static inline void IndicesRemap(RxVertexIndex *dstIndexList, RxVertexIndex *srcI
 }
 
 /* Remaps a mesh's indices into each stream's distinct values */
-RxVertexIndex **fn_80465CDC(RpGameCubeStreamRemap *remaps, RxVertexIndex **indices,
-                            RwUInt32 numStreams, RwUInt32 numIndices) {
+rwGCNIndexDataRemapped *fn_80465CDC(RpGameCubeStreamRemap *remaps, rwGCNIndexData *indices,
+                                    RwUInt32 numStreams, RwUInt32 numIndices) {
     RwUInt32 indicesSize = numIndices * sizeof(RxVertexIndex);
-    RwUInt32 headerSize = numStreams * sizeof(RxVertexIndex *);
-    RxVertexIndex **remapped =
+    RwUInt32 headerSize = numStreams * sizeof(rwGCNIndexDataRemapped);
+    rwGCNIndexDataRemapped *remapped =
         RwMalloc(headerSize + numStreams * indicesSize, rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE);
     RwUInt32 offset;
     RwUInt32 i;
@@ -102,15 +102,15 @@ RxVertexIndex **fn_80465CDC(RpGameCubeStreamRemap *remaps, RxVertexIndex **indic
     if (remapped == NULL) {
         return NULL;
     }
-    memset(remapped, 0, numStreams * sizeof(RxVertexIndex *));
+    memset(remapped, 0, numStreams * sizeof(rwGCNIndexDataRemapped));
     offset = headerSize;
     for (i = 0; i < numStreams; i++) {
-        remapped[i] = (RxVertexIndex *)((RwUInt8 *)remapped + offset);
+        remapped[i].indices = (RxVertexIndex *)((RwUInt8 *)remapped + offset);
         offset += indicesSize;
     }
 
     for (i = 0; i < numStreams; i++) {
-        IndicesRemap(remapped[i], indices[i], remaps[i].remap, numIndices);
+        IndicesRemap(remapped[i].indices, indices[i].indices, remaps[i].remap, numIndices);
     }
     return remapped;
 }
