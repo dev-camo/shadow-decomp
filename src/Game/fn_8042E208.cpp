@@ -32,7 +32,11 @@ struct UnkEffectManagerRW3Data3C {
         }
     }
     void fn_8042E208();
-    void fn_8042F29C(RwRaster **rasters, int *index, float distance, int xCount, int yCount);
+    void fn_8042F29C(RwRaster **rasters, int *index, int xCount, int yCount, float distance);
+    /* These two are expanded in fn_8042E208. The RC1 prototype (disc ID GUPP8P) has the same code
+     * as functions at 0x8042BB7C and 0x8042B4D8 (names inferred). */
+    void Downsample(RwRaster *destination, RwRaster *source, unsigned char color);
+    void AddRaster(RwRaster *area, RwRaster *source);
     void fn_8042F800(float x, float y, float width, float height, float u0, float v0, float u1,
                      float v1);
     void fn_8042F8B4();
@@ -395,8 +399,36 @@ void UnkEffectManagerRW3Data3C::fn_8042F800(float x, float y, float width, float
     m_quad[3].v = v1;
 }
 
-void UnkEffectManagerRW3Data3C::fn_8042F29C(RwRaster **rasters, int *index, float distance,
-                                            int xCount, int yCount) {
+/* Draws source in the size of destination, multiplied by the gray level color, and copies the image
+ * to destination. */
+void UnkEffectManagerRW3Data3C::Downsample(RwRaster *destination, RwRaster *source,
+                                           unsigned char color) {
+    for (int i = 0; i < 4; ++i) {
+        m_quad[i].emissiveColor.red = color;
+        m_quad[i].emissiveColor.green = color;
+        m_quad[i].emissiveColor.blue = color;
+        m_quad[i].emissiveColor.alpha = 255;
+    }
+    if (source != 0 && fn_804854DC(m_camera) != 0) {
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
+        fn_8042F800(-0.5f, -0.5f, destination->width, destination->height, m_u[m_indices[0]][0],
+                    m_v[m_indices[0]][0], m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
+        RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
+        fn_804854B4(m_camera);
+    }
+    fn_804951B8(destination, FALSE);
+    for (int i = 0; i < 4; ++i) {
+        m_quad[i].emissiveColor.red = 255;
+        m_quad[i].emissiveColor.green = 255;
+        m_quad[i].emissiveColor.blue = 255;
+        m_quad[i].emissiveColor.alpha = 255;
+    }
+}
+
+void UnkEffectManagerRW3Data3C::fn_8042F29C(RwRaster **rasters, int *index, int xCount, int yCount,
+                                            float distance) {
     RwRGBA clear = {0, 0, 0, 255};
     if (xCount != 0) {
         fn_804857BC(m_camera, &clear, rwCAMERACLEARIMAGE);
@@ -414,11 +446,7 @@ void UnkEffectManagerRW3Data3C::fn_8042F29C(RwRaster **rasters, int *index, floa
                             rasters[*index]->height, m_u[m_indices[0]][0], m_v[m_indices[0]][0],
                             m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
                 RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
-                if (sign > 0.0f) {
-                    sign = -1.0f;
-                } else {
-                    sign = 1.0f;
-                }
+                sign = sign > 0.0f ? -1.0f : 1.0f;
             }
             fn_804854B4(m_camera);
         }
@@ -440,11 +468,7 @@ void UnkEffectManagerRW3Data3C::fn_8042F29C(RwRaster **rasters, int *index, floa
                             rasters[*index]->height, m_u[m_indices[0]][0], m_v[m_indices[0]][0],
                             m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
                 RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
-                if (sign > 0.0f) {
-                    sign = -1.0f;
-                } else {
-                    sign = 1.0f;
-                }
+                sign = sign > 0.0f ? -1.0f : 1.0f;
             }
             fn_804854B4(m_camera);
         }
@@ -452,228 +476,10 @@ void UnkEffectManagerRW3Data3C::fn_8042F29C(RwRaster **rasters, int *index, floa
     }
 }
 
-void UnkEffectManagerRW3Data3C::fn_8042E208() {
-    if (m_parameters.field_0x1 != 0) {
-        m_indices[0] = 0;
-        RwRaster *source = m_rasters[0][0];
-        RwRaster *destination = m_rasters[1][m_indices[1]];
-        int color = m_parameters.field_0x5 * lbl_8056AC30;
-        for (int i = 0; i < 4; ++i) {
-            m_quad[i].emissiveColor.red = color;
-            m_quad[i].emissiveColor.green = color;
-            m_quad[i].emissiveColor.blue = color;
-            m_quad[i].emissiveColor.alpha = 255;
-        }
-        if (source != 0 && fn_804854DC(m_camera) != 0) {
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
-            fn_8042F800(-0.5f, -0.5f, destination->width, destination->height, m_u[m_indices[0]][0],
-                        m_v[m_indices[0]][0], m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
-            RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
-            fn_804854B4(m_camera);
-        }
-        fn_804951B8(destination, FALSE);
-        for (int i = 0; i < 4; ++i) {
-            m_quad[i].emissiveColor.red = 255;
-            m_quad[i].emissiveColor.green = 255;
-            m_quad[i].emissiveColor.blue = 255;
-            m_quad[i].emissiveColor.alpha = 255;
-        }
-        m_indices[0] = 1;
-        fn_8042F29C(m_rasters[1], &m_indices[1], m_parameters.field_0x8, m_parameters.field_0x10,
-                    m_parameters.field_0x14);
-    }
-    if (m_parameters.field_0x2 != 0) {
-        if (m_parameters.field_0x4 != 0) {
-            m_indices[0] = 0;
-            RwRaster *source = m_rasters[0][0];
-            RwRaster *destination = m_rasters[2][m_indices[2]];
-            int color = m_parameters.field_0x6 * lbl_8056AC30;
-            for (int i = 0; i < 4; ++i) {
-                m_quad[i].emissiveColor.red = color;
-                m_quad[i].emissiveColor.green = color;
-                m_quad[i].emissiveColor.blue = color;
-                m_quad[i].emissiveColor.alpha = 255;
-            }
-            if (source != 0 && fn_804854DC(m_camera) != 0) {
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
-                fn_8042F800(-0.5f, -0.5f, destination->width, destination->height,
-                            m_u[m_indices[0]][0], m_v[m_indices[0]][0], m_u[m_indices[0]][1],
-                            m_v[m_indices[0]][1]);
-                RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
-                fn_804854B4(m_camera);
-            }
-            fn_804951B8(destination, FALSE);
-            for (int i = 0; i < 4; ++i) {
-                m_quad[i].emissiveColor.red = 255;
-                m_quad[i].emissiveColor.green = 255;
-                m_quad[i].emissiveColor.blue = 255;
-                m_quad[i].emissiveColor.alpha = 255;
-            }
-        } else if (m_parameters.field_0x1 != 0) {
-            m_indices[0] = 1;
-            RwRaster *source = m_rasters[1][m_indices[1]];
-            RwRaster *destination = m_rasters[2][m_indices[2]];
-            unsigned char color = m_parameters.field_0x6;
-            for (int i = 0; i < 4; ++i) {
-                m_quad[i].emissiveColor.red = color;
-                m_quad[i].emissiveColor.green = color;
-                m_quad[i].emissiveColor.blue = color;
-                m_quad[i].emissiveColor.alpha = 255;
-            }
-            if (source != 0 && fn_804854DC(m_camera) != 0) {
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
-                fn_8042F800(-0.5f, -0.5f, destination->width, destination->height,
-                            m_u[m_indices[0]][0], m_v[m_indices[0]][0], m_u[m_indices[0]][1],
-                            m_v[m_indices[0]][1]);
-                RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
-                fn_804854B4(m_camera);
-            }
-            fn_804951B8(destination, FALSE);
-            for (int i = 0; i < 4; ++i) {
-                m_quad[i].emissiveColor.red = 255;
-                m_quad[i].emissiveColor.green = 255;
-                m_quad[i].emissiveColor.blue = 255;
-                m_quad[i].emissiveColor.alpha = 255;
-            }
-        } else {
-            m_indices[0] = 0;
-            RwRaster *source = m_rasters[0][0];
-            RwRaster *destination = m_rasters[2][m_indices[2]];
-            int color = m_parameters.field_0x6 * lbl_8056AC30;
-            for (int i = 0; i < 4; ++i) {
-                m_quad[i].emissiveColor.red = color;
-                m_quad[i].emissiveColor.green = color;
-                m_quad[i].emissiveColor.blue = color;
-                m_quad[i].emissiveColor.alpha = 255;
-            }
-            if (source != 0 && fn_804854DC(m_camera) != 0) {
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
-                fn_8042F800(-0.5f, -0.5f, destination->width, destination->height,
-                            m_u[m_indices[0]][0], m_v[m_indices[0]][0], m_u[m_indices[0]][1],
-                            m_v[m_indices[0]][1]);
-                RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
-                fn_804854B4(m_camera);
-            }
-            fn_804951B8(destination, FALSE);
-            for (int i = 0; i < 4; ++i) {
-                m_quad[i].emissiveColor.red = 255;
-                m_quad[i].emissiveColor.green = 255;
-                m_quad[i].emissiveColor.blue = 255;
-                m_quad[i].emissiveColor.alpha = 255;
-            }
-        }
-        m_indices[0] = 2;
-        fn_8042F29C(m_rasters[2], &m_indices[2], m_parameters.field_0xC, m_parameters.field_0x18,
-                    m_parameters.field_0x1C);
-    }
-    RwRGBA clear = {0, 0, 0, 0};
-    fn_804857BC(m_camera, &clear, rwCAMERACLEARIMAGE);
-    if (m_parameters.field_0x3 != 0) {
-        if (m_parameters.field_0x1 != 0) {
-            m_indices[0] = 1;
-            RwRaster *destination = m_rasters[0][0];
-            RwRaster *source = m_rasters[1][m_indices[1]];
-            if (fn_804854DC(m_camera) != 0) {
-                fn_8042F800(0.0f, 0.0f, destination->width, destination->height,
-                            m_u[m_indices[0]][0], m_v[m_indices[0]][0], m_u[m_indices[0]][1],
-                            m_v[m_indices[0]][1]);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-                RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
-                fn_804854B4(m_camera);
-            }
-        }
-        if (m_parameters.field_0x2 != 0) {
-            m_indices[0] = 2;
-            RwRaster *destination = m_rasters[0][0];
-            RwRaster *source = m_rasters[2][m_indices[2]];
-            if (fn_804854DC(m_camera) != 0) {
-                fn_8042F800(0.0f, 0.0f, destination->width, destination->height,
-                            m_u[m_indices[0]][0], m_v[m_indices[0]][0], m_u[m_indices[0]][1],
-                            m_v[m_indices[0]][1]);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-                RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
-                fn_804854B4(m_camera);
-            }
-        }
-    } else {
-        if (m_parameters.field_0x2 != 0) {
-            if (m_parameters.field_0x1 != 0) {
-                m_indices[0] = 1;
-                RwRaster *source = m_rasters[1][m_indices[1]];
-                if (fn_804854DC(m_camera) != 0) {
-                    fn_8042F800(0.0f, 0.0f, source->width, source->height, m_u[m_indices[0]][0],
-                                m_v[m_indices[0]][0], m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
-                    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
-                    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-                    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-                    RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
-                    fn_804854B4(m_camera);
-                }
-                m_indices[0] = 2;
-                {
-                    RwRaster *destination = m_rasters[1][m_indices[1]];
-                    RwRaster *source = m_rasters[2][m_indices[2]];
-                    if (fn_804854DC(m_camera) != 0) {
-                        fn_8042F800(0.0f, 0.0f, destination->width, destination->height,
-                                    m_u[m_indices[0]][0], m_v[m_indices[0]][0],
-                                    m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
-                        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
-                        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-                        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-                        RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
-                        fn_804854B4(m_camera);
-                    }
-                }
-                fn_804951B8(m_rasters[1][m_indices[1]], FALSE);
-                fn_804857BC(m_camera, &clear, rwCAMERACLEARIMAGE);
-            } else {
-                m_indices[0] = 2;
-                RwRaster *destination = m_rasters[0][0];
-                RwRaster *source = m_rasters[2][m_indices[2]];
-                if (fn_804854DC(m_camera) != 0) {
-                    fn_8042F800(0.0f, 0.0f, destination->width, destination->height,
-                                m_u[m_indices[0]][0], m_v[m_indices[0]][0], m_u[m_indices[0]][1],
-                                m_v[m_indices[0]][1]);
-                    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
-                    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-                    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-                    RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
-                    fn_804854B4(m_camera);
-                }
-            }
-        }
-        if (m_parameters.field_0x1 != 0) {
-            m_indices[0] = 1;
-            RwRaster *destination = m_rasters[0][0];
-            RwRaster *source = m_rasters[1][m_indices[1]];
-            if (fn_804854DC(m_camera) != 0) {
-                fn_8042F800(0.0f, 0.0f, destination->width, destination->height,
-                            m_u[m_indices[0]][0], m_v[m_indices[0]][0], m_u[m_indices[0]][1],
-                            m_v[m_indices[0]][1]);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-                RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
-                fn_804854B4(m_camera);
-            }
-        }
-    }
-    m_indices[0] = 0;
-    RwRaster *source = m_rasters[0][0];
+/* Adds source to the camera's image, in the size of area. */
+void UnkEffectManagerRW3Data3C::AddRaster(RwRaster *area, RwRaster *source) {
     if (fn_804854DC(m_camera) != 0) {
-        fn_8042F800(0.0f, 0.0f, source->width, source->height, m_u[m_indices[0]][0],
+        fn_8042F800(0.0f, 0.0f, area->width, area->height, m_u[m_indices[0]][0],
                     m_v[m_indices[0]][0], m_u[m_indices[0]][1], m_v[m_indices[0]][1]);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
@@ -681,6 +487,67 @@ void UnkEffectManagerRW3Data3C::fn_8042E208() {
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_quad, 4);
         fn_804854B4(m_camera);
     }
+}
+
+void UnkEffectManagerRW3Data3C::fn_8042E208() {
+    if (m_parameters.field_0x1 != 0) {
+        m_indices[0] = 0;
+        Downsample(m_rasters[1][m_indices[1]], m_rasters[0][0],
+                   m_parameters.field_0x5 * lbl_8056AC30);
+        m_indices[0] = 1;
+        fn_8042F29C(m_rasters[1], &m_indices[1], m_parameters.field_0x10, m_parameters.field_0x14,
+                    m_parameters.field_0x8);
+    }
+    if (m_parameters.field_0x2 != 0) {
+        if (m_parameters.field_0x4 != 0) {
+            m_indices[0] = 0;
+            Downsample(m_rasters[2][m_indices[2]], m_rasters[0][0],
+                       m_parameters.field_0x6 * lbl_8056AC30);
+        } else if (m_parameters.field_0x1 != 0) {
+            m_indices[0] = 1;
+            Downsample(m_rasters[2][m_indices[2]], m_rasters[1][m_indices[1]],
+                       m_parameters.field_0x6);
+        } else {
+            m_indices[0] = 0;
+            Downsample(m_rasters[2][m_indices[2]], m_rasters[0][0],
+                       m_parameters.field_0x6 * lbl_8056AC30);
+        }
+        m_indices[0] = 2;
+        fn_8042F29C(m_rasters[2], &m_indices[2], m_parameters.field_0x18, m_parameters.field_0x1C,
+                    m_parameters.field_0xC);
+    }
+    RwRGBA clear = {0, 0, 0, 0};
+    fn_804857BC(m_camera, &clear, rwCAMERACLEARIMAGE);
+    if (m_parameters.field_0x3 != 0) {
+        if (m_parameters.field_0x1 != 0) {
+            m_indices[0] = 1;
+            AddRaster(m_rasters[0][0], m_rasters[1][m_indices[1]]);
+        }
+        if (m_parameters.field_0x2 != 0) {
+            m_indices[0] = 2;
+            AddRaster(m_rasters[0][0], m_rasters[2][m_indices[2]]);
+        }
+    } else {
+        if (m_parameters.field_0x2 != 0) {
+            if (m_parameters.field_0x1 != 0) {
+                m_indices[0] = 1;
+                AddRaster(m_rasters[1][m_indices[1]], m_rasters[1][m_indices[1]]);
+                m_indices[0] = 2;
+                AddRaster(m_rasters[1][m_indices[1]], m_rasters[2][m_indices[2]]);
+                fn_804951B8(m_rasters[1][m_indices[1]], FALSE);
+                fn_804857BC(m_camera, &clear, rwCAMERACLEARIMAGE);
+            } else {
+                m_indices[0] = 2;
+                AddRaster(m_rasters[0][0], m_rasters[2][m_indices[2]]);
+            }
+        }
+        if (m_parameters.field_0x1 != 0) {
+            m_indices[0] = 1;
+            AddRaster(m_rasters[0][0], m_rasters[1][m_indices[1]]);
+        }
+    }
+    m_indices[0] = 0;
+    AddRaster(m_rasters[0][0], m_rasters[0][0]);
 }
 
 } // namespace RW3
