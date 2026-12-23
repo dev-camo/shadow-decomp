@@ -2,6 +2,7 @@
 #define GAME_RANGEBOX_H
 
 #include "Game/RangeBase.h"
+#include "Game/ToRwV3d.h"
 #include "Game/UnkBox_8002DBC8.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -103,7 +104,7 @@ class RangeBox : public RangeBase {
     Vector3 fn_8002988C() const;
     /* Converts halfSize into the box (0x8002B34C; placeholder name). */
     void fn_8002B34C(const Vector3 *halfSize) {
-        m_box.m_halfSize = fn_8001DFE8(*halfSize);
+        m_box.m_halfSize = ToRwV3d(*halfSize);
     }
     /* Clamps value to -limit..limit and stores in region whether it lay below (0), inside (1) or
      * above (2) that range (0x8002B2BC; placeholder name, parameter order inferred). */

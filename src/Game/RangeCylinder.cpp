@@ -1110,7 +1110,7 @@ void RangeCylinder::UnkSlot6(const UnkRotation3 *rotation) {
 }
 
 void RangeCylinder::UnkSlot5(const Vector3 *center) {
-    m_cylinder.m_center = fn_8001DFE8(*center);
+    m_cylinder.m_center = ToRwV3d(*center);
     UnkSlot21();
     if (field_0x24.lock()) {
         CharaColli::CharaColliBase *owner = field_0x24.lock().get();
