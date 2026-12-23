@@ -41,13 +41,13 @@ class Dead : public Behavior {
     /* Marks the command as received for m_type >= 0x100 except 0x101, 0x117, 0x127, 0x137
      * (and 0x15 in the switch). command must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
-    /* Requires fn_802EB4B8() to have initialized m_requested to false before the first call.
-     * While m_requested is false, dereferences UnkManager_80074470::Instance() without a null
-     * check; when that manager is in state 3 with field_0xC == 0, sets m_requested = true before
-     * calling fn_80175EEC(9, false), making at most a single attempt per entry (even if fn_80175EEC
-     * declines the request when action 9 is blocked or the manager is locked). Always updates
-     * player lock/flags and syncs m_effect base position if active. m_player must be non-null
-     * (unchecked). */
+    /* Requires fn_802EB4B8() to have initialized m_requested to false before the first call. While
+     * m_requested is false, dereferences UnkManager_80074470::Instance() without a null check; when
+     * its running action is StageAction::Play and none is requested, sets m_requested = true before
+     * calling fn_80175EEC(StageAction::Dead, false), making at most a single attempt per entry
+     * (even if fn_80175EEC declines the request when StageAction::Dead is blocked or the manager is
+     * locked). Always updates player lock/flags and syncs m_effect base position if active.
+     * m_player must be non-null (unchecked). */
     virtual void Update(float dt);
 
     /* Allocates a Dead for the player and constructs it when allocation succeeds (name

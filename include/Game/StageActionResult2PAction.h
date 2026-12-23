@@ -57,9 +57,9 @@ class Result2PAction : public IAction {
     ~Result2PAction();
 
     /* Drives the 12-state (0..11) 2P result sequence: creates m_project once both async loads
-     * complete, plays "TimeUp"/"Draw"/"Winner" CSD motions, triggers the winner's victory event
-     * and voice lines, and requests the next stage action (7 on draw, 11 on match end, 16 on next
-     * round).
+     * complete, plays "TimeUp"/"Draw"/"Winner" CSD motions, triggers the winner's victory event and
+     * voice lines, and requests the next stage action (StageAction::Restart on draw,
+     * StageAction::TryAgain on match end, StageAction::End on next round).
      *
      * Preconditions and original timer behavior: requires live sound manager, non-null
      * UnkManager_80074194::Instance(), UnkManager_80074470::Instance(),

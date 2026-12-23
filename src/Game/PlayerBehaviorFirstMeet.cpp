@@ -64,7 +64,7 @@ void FirstMeet::Update(float dt) {
 
 bool FirstMeet::fn_801FCBC0() const {
     UnkManager_80074470 *manager = UnkManager_80074470::Instance();
-    if (manager->field_0x8 == 3 && manager->field_0xC == 0) {
+    if (manager->field_0x8 == StageAction::Play && manager->m_entry == StageAction::None) {
         return true;
     }
     return false;
@@ -72,7 +72,7 @@ bool FirstMeet::fn_801FCBC0() const {
 
 void FirstMeet::fn_801FCB4C() {
     field_0x30 = true;
-    UnkManager_80074470::Instance()->fn_80175EEC(4, false);
+    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
     m_player->field_0x230->fn_8006CB7C(0x2E, 0.0f);
     fn_801FC614();
     fn_80204240(m_npc->m_character);
@@ -82,7 +82,7 @@ void FirstMeet::fn_801FCAFC() {
     if (field_0x30) {
         field_0x30 = false;
         fn_801CEAD4(m_request);
-        UnkManager_80074470::Instance()->fn_80175EEC(3, false);
+        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, false);
         fn_80204214();
     }
 }

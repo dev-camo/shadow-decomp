@@ -172,12 +172,12 @@ class UnkStageCameraImpl_801CBB30 {
     /* 0x801CB394, STATE_DEFAULT: looks for a trigger and enters STATE_SOURCE when there is none.
      * dt is not used. */
     void UpdateDefaultState(boost::shared_ptr<CharInfo> charInfo, float dt);
-    /* 0x801CB408: while UnkManager_80074470's running action is 9 (DeadAction), enters STATE_DEAD
-     * (setting bit 4 of m_flags) unless it is in that state already. Otherwise sets bits 1 and 3 of
-     * m_flags while bit 0x3C of the target's bit set is set, bits 1 and 2 while the target's floats
-     * at 0x4C and 0x50 are not both near 0, and, outside STATE_DEAD, bit 5 when neither holds any
-     * more and m_slot was not active when the bit-0x3C phase began. m_target must not be null
-     * (loaded at 0x801CB45C; its bit set is tested at 0x801CB468). */
+    /* 0x801CB408: while the running stage action is StageAction::Dead (DeadAction), enters
+     * STATE_DEAD (setting bit 4 of m_flags) unless it is in that state already. Otherwise sets bits
+     * 1 and 3 of m_flags while bit 0x3C of the target's bit set is set, bits 1 and 2 while the
+     * target's floats at 0x4C and 0x50 are not both near 0, and, outside STATE_DEAD, bit 5 when
+     * neither holds any more and m_slot was not active when the bit-0x3C phase began. m_target must
+     * not be null (loaded at 0x801CB45C; its bit set is tested at 0x801CB468). */
     void UpdateFlags();
     /* 0x801CB580: removes request from m_requests. When none is left, tries the triggers for the
      * character and enters STATE_SOURCE when there is none, or STATE_DEFAULT when the character
@@ -293,7 +293,7 @@ void UnkStageCameraImpl_801CBB30::RemoveRequest(boost::shared_ptr<ExternalCamera
 }
 
 void UnkStageCameraImpl_801CBB30::UpdateFlags() {
-    if (UnkManager_80074470::Instance()->field_0x8 == 9) {
+    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Dead) {
         if (m_state != STATE_DEAD) {
             m_flags.Set(4);
             SetState(STATE_DEAD, 0, 0);

@@ -932,7 +932,7 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
 
     /* When a motion event payload is pending (EggMecaVarParam::field_0x21C), calls
      * fn_8034DF48(8, -2) and clears it; once at the end of the motion, calls
-     * fn_80175EEC(6, false). */
+     * fn_80175EEC(StageAction::Goal, false). */
     virtual bool Update(float arg) {
         if (m_eggMecaParam->field_0x21C) {
             fn_8034DF48(8, -2);
@@ -940,7 +940,7 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
         }
         if (!m_finished &&
             stMtnControlWorkFlag(m_eggMecaParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-            UnkManager_80074470::Instance()->fn_80175EEC(6, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
             m_finished = true;
         }
         return false;

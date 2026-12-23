@@ -39,7 +39,7 @@ class StageManager : public StageBase::Base {
     virtual ~StageManager();
     virtual int UnkSlot1();
     /* Sets the action result to 2, clears the pause state and requests an early exit
-     * (USA 0x80178784). The running step requests action 16 once the action allows it. */
+     * (USA 0x80178784). The running step requests StageAction::End once the action allows it. */
     virtual void UnkSlot2();
 
     /* The constructor expands allInitialize and the destructor allFinalize. Their names are in the

@@ -32,8 +32,8 @@ class MissionManager : public Sonicteam::System::Singleton<MissionManager> {
     /* Updates each non-null mission slot via Mission::fn_8016B1D0(dt) (called by
      * MissionManagerTask::Update). */
     void fn_8016D974(float dt);
-    /* Unless one of the missions in field_0x8[0..2] is non-null with field_0xC != 2, passes 15 and
-     * false to fn_80175EEC with UnkManager_80074470. */
+    /* Unless one of the missions in field_0x8[0..2] is non-null with field_0xC != 2, passes
+     * StageAction::Timeup and false to fn_80175EEC with UnkManager_80074470. */
     void fn_8016D9D8();
     /* Collects goal and timer-goal missions (fn_8016AF38() == 5 or 1), calls fn_8016B2A4 on the
      * first non-failed type-5 mission (field_0xC != 2) or else the first type-1 mission and

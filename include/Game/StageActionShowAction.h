@@ -42,7 +42,7 @@ class ShowAction : public IAction {
 
     /* Drives the 5-state 2P intro sequence (0..4): plays P1 intro event + "1P" CSD motion, then P2
      * intro event + "2P" CSD motion, then fades in and plays "Start" CSD motion before requesting
-     * stage action 3. Requires live sound manager, non-null UnkObject_801723E0::Instance() (with
+     * StageAction::Play. Requires live sound manager, non-null UnkObject_801723E0::Instance() (with
      * non-null field_0x0 immediately after fn_8017430C in states 0 and 1), non-null m_project,
      * non-null m_project->GetScene("Start") in state 3 when m_sceneStarted is true, and non-null
      * UnkManager_80074470::Instance() in state 4. */

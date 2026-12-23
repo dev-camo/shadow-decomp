@@ -357,25 +357,25 @@ void GoalAction::fn_8017458C() {
                 case 0x2B:
                 case 0x2C:
                     if (lbl_8057D6A0.field_0xCC.field_0x0 == 1) {
-                        UnkManager_80074470::Instance()->fn_80175EEC(0x10, true);
+                        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
                     } else {
-                        UnkManager_80074470::Instance()->fn_80175EEC(0xA, true);
+                        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
                     }
                     break;
                 case 0x1B:
                     if (lbl_8057D6A0.field_0xCC.field_0x59 != 0) {
-                        UnkManager_80074470::Instance()->fn_80175EEC(0x10, true);
+                        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
                     } else {
-                        UnkManager_80074470::Instance()->fn_80175EEC(0xA, true);
+                        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
                     }
                     break;
                 default:
-                    UnkManager_80074470::Instance()->fn_80175EEC(0xA, true);
+                    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Save, true);
                     break;
                 }
                 break;
             default:
-                UnkManager_80074470::Instance()->fn_80175EEC(0x10, true);
+                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
                 break;
             }
         }

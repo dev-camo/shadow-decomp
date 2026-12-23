@@ -92,9 +92,9 @@ void Dead::fn_80072420(CharCommand *command) {
 void Dead::Update(float) {
     if (!m_requested) {
         UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
-        if (mgr->field_0x8 == 3 && mgr->field_0xC == 0) {
+        if (mgr->field_0x8 == StageAction::Play && mgr->m_entry == StageAction::None) {
             m_requested = true;
-            mgr->fn_80175EEC(9, false);
+            mgr->fn_80175EEC(StageAction::Dead, false);
         }
     }
     m_player->fn_80079720();

@@ -82,7 +82,7 @@ class Mission {
     /* Unless the word at 0xC is 1, stores 2 there and calls fn_8016AF4C (behaviour inferred from
      * its body). */
     void fn_8016B270();
-    /* Returns at once when the word at 0x8 of UnkManager_80074470 is 9. Otherwise passes
+    /* Returns at once when the running stage action is StageAction::Dead. Otherwise passes
      * MissionManager and MISSION_NORMAL to fn_8016DE3C when the mission is the selected one, clears
      * the byte at 0x14 and passes 2 to the message manager's fn_802EBE68. When the manager's byte
      * at 0x29 is clear it also formats "CsdFiles/MissionFailed%s" with the suffix that lbl_8051D528
@@ -90,8 +90,8 @@ class Mission {
      * for a hero mission or "mf" and "Dark" for a dark one, and plays sound 0x1028. Last it passes
      * the manager to fn_8016D9D8. */
     void fn_8016AF4C();
-    /* Unless the word at 0x8 of UnkManager_80074470 is 9, passes 1 to the message manager's
-     * fn_802EBE68, then 6 and false to fn_80175EEC of UnkManager_80074470. */
+    /* Unless the running stage action is StageAction::Dead, passes 1 to the message manager's
+     * fn_802EBE68, then StageAction::Goal and false to fn_80175EEC of UnkManager_80074470. */
     void fn_8016B058();
     /* Clear the words at 0xC and 0x10 and the bytes at 0x14 and 0x15 and rebuild the messages
      * (fn_8016B0AC), copy 0x10 and 0x15 back to 0xC and 0x14 and restore the messages

@@ -105,11 +105,11 @@ class TPauseManager : public Task, public HandleUser {
     static void fn_801E3F24();
     /* Ends PAUSE_STATE_SUSPENDED: clears byte 0x84 of lbl_8057D6A0, makes the menu ready, asks for
      * the tasks to resume, passes lbl_8057D6A0's record at 0xA8 and false to fn_80203970 and
-     * requests action 3. */
+     * requests StageAction::Play. */
     void fn_801E2E30();
     /* Goes from PAUSE_STATE_DISABLED to PAUSE_STATE_SUSPENDED: sets byte 0x84 of lbl_8057D6A0, asks
-     * for the tasks to pause, passes the record at 0xA8 and true to fn_80203970 and requests action
-     * 5. */
+     * for the tasks to pause, passes the record at 0xA8 and true to fn_80203970 and requests
+     * StageAction::Pause. */
     void fn_801E2E88();
     /* Asks for the tasks to resume, clears byte 0x84 of lbl_8057D6A0, lets the streams go on
      * (AudioManager::ReleaseADX) and clears byte 0xB5 of lbl_8057D6A0. */
@@ -120,18 +120,18 @@ class TPauseManager : public Task, public HandleUser {
     /* Opens the pause menu: sets or clears field_0x3D, sets the two selections, calls fn_801FABE4,
      * sets the task system's flag, the bytes 0x84 and 0xB5 of lbl_8057D6A0 and 0x180A of
      * UnkManager_8003A840, starts the sound timer, pauses the streams (AudioManager::PauseADX),
-     * sets field_0x4C and requests action 5. */
+     * sets field_0x4C and requests StageAction::Pause. */
     void fn_801E2F88();
     /* Asks for the tasks to resume and goes to PAUSE_STATE_STEP when fn_8040D4AC returns an object
      * for index 0 of fn_80177D1C's keyboard manager and that object's halfword at 0x2 is 0x47. */
     void fn_801E30C4();
     /* Asks fn_802E58B4 about id 0x14 for the pad in field_0x50. For the answer 2 it stores 2 in the
-     * word at 0x10 of UnkManager_80074470, requests action 10 (after copying a word into
-     * UnkObject_800BB74C) when the byte at 0x125 of lbl_8057D6A0 is set and action 0x10 otherwise,
-     * and returns 1; it returns 2 for the answer 1 and 0 otherwise. */
+     * word at 0x10 of UnkManager_80074470, requests StageAction::Save (after copying a word into
+     * UnkObject_800BB74C) when the byte at 0x125 of lbl_8057D6A0 is set and StageAction::End
+     * otherwise, and returns 1; it returns 2 for the answer 1 and 0 otherwise. */
     int fn_801E3120();
-    /* Asks fn_802E58B4 about id 0x13 for the pad in field_0x50: requests action 7 and returns 1 for
-     * the answer 2, returns 2 for the answer 1 and 0 otherwise. */
+    /* Asks fn_802E58B4 about id 0x13 for the pad in field_0x50: requests StageAction::Restart and
+     * returns 1 for the answer 2, returns 2 for the answer 1 and 0 otherwise. */
     int fn_801E31E8();
     /* True when field_0x4D is set and bit 0x10 of the word at 0x8 of the first pad's element is
      * set. */
@@ -148,7 +148,7 @@ class TPauseManager : public Task, public HandleUser {
      * stay, 2 to open the story route, or fn_801E333C's result (1, 3 or 4) for a confirmed
      * entry. */
     int fn_801E3404();
-    /* Returns -1 unless the word at 0x8 of UnkManager_80074470 is 3, its word at 0xC is 0,
+    /* Returns -1 unless the running stage action is StageAction::Play, no action is requested,
      * fn_80044E10 returns STATE_CLEAR and the menu is not disabled. Then it returns 0 when
      * field_0x4D is set and bit 0x400 of the first pad's word at 0x8 is set, 1 when the byte at
      * 0xB2 of lbl_8057D6A0 and field_0x4D are set and that bit of the second pad's word is set,

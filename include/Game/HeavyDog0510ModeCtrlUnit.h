@@ -341,7 +341,7 @@ class HeavyDog0510ModeCtrlUnit_DESTROY : public HeavyDog0510CtrlUnit {
 
             fn_80415D40(m_heavyDog0510Param->field_0x3C, 0, &range);
             if (range.currentFrame > range.endFrame - 60.0f) {
-                UnkManager_80074470::Instance()->fn_80175EEC(6, false);
+                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
                 field_0x10 = true;
             }
         }

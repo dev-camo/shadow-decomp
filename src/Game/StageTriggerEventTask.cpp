@@ -22,12 +22,12 @@ void StageTriggerEventTask::Update(float dt) {
         if (field_0x28) {
             UnkManager_80074470 *stageManager = UnkManager_80074470::Instance();
             stageManager->field_0x10 = 2;
-            UnkManager_80074470::Instance()->fn_80175EEC(16, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, false);
             Finish();
         } else {
             TBlockManage *block = lbl_8051CE88[0];
             if ((block->field_0x978 | (block->field_0x40 != 0)) == 0) {
-                UnkManager_80074470::Instance()->fn_80175EEC(3, false);
+                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, false);
                 lbl_8057D6A0.field_0xA8.field_0x18 = 0;
                 Finish();
             }
@@ -52,7 +52,7 @@ bool fn_8025DD20() {
 bool fn_8025DBC0(UnkManager_80178678 *manager, int filter) {
     UnkEntry_801D3140 entry;
     if (fn_8025D41C(UnkManager_801D3140::Instance(), &entry, filter, true)) {
-        UnkManager_80074470::Instance()->fn_80175EEC(4, false);
+        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
         sprintf(s_eventPath, "event/event%04d_sceneA.one", entry.movie.eventId);
         UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
         if (files->m_exists(s_eventPath)) {

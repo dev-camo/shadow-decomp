@@ -21,10 +21,10 @@ CHECK_SIZEOF(UnkManager_80178678, 0x1);
 
 extern "C" {
 /* Takes the event that fn_8025D41C finds for filter out of UnkManager_801D3140 and returns false
- * when it finds none. Otherwise it requests stage action 4, starts the event with fn_8017430C if
- * its scene file ("event/event%04d_sceneA.one") exists, creates a StageTriggerEventTask with
- * field_0x0 of the manager unless filter is 1, and returns true, also when the file is missing.
- * The manager must not be null unless filter is 1 (USA 0x8025DBC0; behaviour from its body). */
+ * when it finds none. Otherwise it requests StageAction::Event, starts the event with fn_8017430C
+ * if its scene file ("event/event%04d_sceneA.one") exists, creates a StageTriggerEventTask with
+ * field_0x0 of the manager unless filter is 1, and returns true, also when the file is missing. The
+ * manager must not be null unless filter is 1 (USA 0x8025DBC0; behaviour from its body). */
 bool fn_8025DBC0(UnkManager_80178678 *manager, int filter);
 }
 

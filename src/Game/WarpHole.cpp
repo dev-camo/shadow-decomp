@@ -252,7 +252,7 @@ ManagerTask::~ManagerTask() {
         UnkWarpTable_80129504::Instance()->m_busy[m_comId] = WARP_STATE_IDLE;
     }
 
-    if (UnkManager_80074470::Instance()->field_0x8 != 6) {
+    if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Goal) {
         /* Japan and PAL test the pads' messages here, USA the message manager's fade. */
 #if defined(VERSION_GUPE8P)
         if (fn_802E5810(

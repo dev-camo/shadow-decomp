@@ -158,7 +158,7 @@ static bool fn_8013D33C(UnkManager_80074470 *manager) {
 }
 
 void ManagerTask::Update(float dt) {
-    if (UnkManager_80074470::Instance()->field_0x8 != 3 &&
+    if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Play &&
         fn_8013D33C(UnkManager_80074470::Instance())) {
         if (s_table != 0) {
             s_table->Clear();

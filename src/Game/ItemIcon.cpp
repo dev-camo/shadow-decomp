@@ -54,9 +54,9 @@ class Icon {
 CHECK_SIZEOF(Icon, 0x14);
 
 /* The row of icons of one player (class name from RTTI; member names inferred). Adding an icon
- * restarts a timer; the row is cleared when the timer runs out (it only runs while the game
- * state's field_0x8 is 3, 5 or 9 and the game is not paused) or when the game state is another
- * one. */
+ * restarts a timer; the row is cleared when the timer runs out (it counts down only while the
+ * running stage action is StageAction::Play, StageAction::Pause or StageAction::Dead and the game
+ * is not paused) or when another action runs. */
 class ManagerUnit {
   public:
     ManagerUnit(int player);
@@ -107,13 +107,13 @@ Icon::~Icon() {}
 
 /* Draws the icon as a 48-unit textured quad, 372 units below the top of its player's screen and
  * with the row about centred on the screen (26 units per icon against a 50-unit spacing), fading
- * out over the row's last 0.2 seconds. Does nothing while the game state's field_0x8 is 5 or when
- * the player has no screen. Requires m_unit to be live (the unit owns its icons), m_type in 0..9
- * (CreateIcon checks it) and m_unit->m_timer >= 0 (the update clears the row as soon as the timer
- * goes below 0, so the alpha stays in 0..255). The vertices are shared by all icons; their u and v
- * are set once by the singleton's constructor. */
+ * out over the row's last 0.2 seconds. Does nothing while the running stage action is
+ * StageAction::Pause or when the player has no screen. Requires m_unit to be live (the unit owns
+ * its icons), m_type in 0..9 (CreateIcon checks it) and m_unit->m_timer >= 0 (the update clears the
+ * row as soon as the timer goes below 0, so the alpha stays in 0..255). The vertices are shared by
+ * all icons; their u and v are set once by the singleton's constructor. */
 void Icon::Draw(RednerDrawArgs &) {
-    if (UnkManager_80074470::Instance()->field_0x8 == 5) {
+    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Pause) {
         return;
     }
     int screen = fn_80271D8C(UnkSingleton_8000DCC0::Instance(), m_unit->m_player);
@@ -161,13 +161,14 @@ ManagerUnit::~ManagerUnit() {
     fn_80345564();
 }
 
-/* Counts the timer down by dt (not while lbl_805EE1DC pauses the game) while the game state's
- * field_0x8 is 3, 5 or 9, and clears the row when it runs out or in any other state. Does
- * nothing for an empty row. */
+/* Counts the timer down by dt (not while lbl_805EE1DC pauses the game) while the running stage
+ * action is StageAction::Play, StageAction::Pause or StageAction::Dead, and clears the row when it
+ * runs out or in any other action. Does nothing for an empty row. */
 void ManagerUnit::fn_80345888(float dt) {
     if (!m_icons.empty()) {
-        int state = UnkManager_80074470::Instance()->field_0x8;
-        if (state != 3 && state != 9 && state != 5) {
+        int action = UnkManager_80074470::Instance()->field_0x8;
+        if (action != StageAction::Play && action != StageAction::Dead &&
+            action != StageAction::Pause) {
             fn_80345564();
         } else {
             if (!lbl_805EE1DC) {

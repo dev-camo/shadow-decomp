@@ -155,7 +155,7 @@ extern "C" UnkModelPart_8015FA78 *fn_80169D00(UnkModelPart_8015FA78 *part, void 
 }
 
 extern "C" bool fn_80169CD0(void) {
-    if (UnkManager_80074470::Instance()->field_0x8 == 4) {
+    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Event) {
         return true;
     }
     return false;

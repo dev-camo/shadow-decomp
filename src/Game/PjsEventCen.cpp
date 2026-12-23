@@ -69,8 +69,8 @@ bool UnkCenFile_80329514::Update(float time) {
             TGameDefaultParam::Instance()->field_0x10[lbl_8057D6A0.field_0xA8.field_0x4].field_0xB4;
         break;
     default:
-        if (UnkManager_80074470::Instance()->field_0x8 == 6 ||
-            UnkManager_80074470::Instance()->field_0x8 == 14) {
+        if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Goal ||
+            UnkManager_80074470::Instance()->field_0x8 == StageAction::Result2P) {
             if (lbl_8057D6A0.field_0xCC.field_0x59) {
                 TPjsEventActionData::s_basePosition =
                     TGameDefaultParam::Instance()

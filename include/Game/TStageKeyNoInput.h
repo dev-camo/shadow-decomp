@@ -5,7 +5,7 @@
 #include "layout_check.h"
 
 /* TStageKeyNoInput (class name from RTTI): idle-timeout task that resets its timer on input
- * and requests stage action 0x10 when the timeout elapses. Member names are inferred. */
+ * and requests StageAction::End when the timeout elapses. Member names are inferred. */
 class TStageKeyNoInput : public Task {
   public:
     TStageKeyNoInput(Task *parent, float timeout);

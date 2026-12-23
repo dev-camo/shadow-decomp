@@ -288,12 +288,12 @@ bool BossCtrlUnit_CheckEvent::Update(float arg) {
         return false;
     }
     if (m_param->field_0x1A != 0) {
-        if (UnkManager_80074470::Instance()->field_0x8 != 3) {
-            UnkManager_80074470::Instance()->fn_80175EEC(3, false);
+        if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Play) {
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, false);
         }
         m_param->field_0x28 += arg;
-    } else if (UnkManager_80074470::Instance()->field_0x8 == 3) {
-        UnkManager_80074470::Instance()->fn_80175EEC(4, false);
+    } else if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Play) {
+        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
     }
     return false;
 }

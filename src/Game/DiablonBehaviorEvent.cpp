@@ -76,8 +76,8 @@ class Event : public BehaviorBase {
     /* 0x24 */ UnkCameraMotion_80012510 *m_motion;
     /* 0x28 */ float m_time;
     /* 0x2C */ float m_speed;
-    /* Bit 0 is set while the demo runs (Exit then calls fn_80175EEC with 3); bit 1 once event 2
-     * has sent its end signal (fn_80175EEC with 6). */
+    /* Bit 0 is set while the demo runs (Exit then calls fn_80175EEC with StageAction::Play); bit 1
+     * once event 2 has sent its end signal (fn_80175EEC with StageAction::Goal). */
     /* 0x30 */ UnkBitFlags_80014E04 m_flags;
     /* The index into s_events, from Enter's InitializeArgsEvent. */
     /* 0x34 */ s32 m_eventId;
@@ -162,7 +162,7 @@ void Event::Exit(s32) {
     m_diablon->field_0x88.Reset(8);
     fn_801CEAD4(m_request);
     if (m_flags.Test(0)) {
-        UnkManager_80074470::Instance()->fn_80175EEC(3, false);
+        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, false);
     }
 }
 
@@ -178,7 +178,7 @@ void Event::Update(float dt) {
     case 1:
         m_timer -= dt;
         if (m_timer <= 0.0f) {
-            UnkManager_80074470::Instance()->fn_80175EEC(4, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
             m_flags.Set(0);
             fn_802D3934();
             fn_802D9E4C(m_diablon->field_0x68, Parts::Action(s_events[m_eventId].m_action));
@@ -191,7 +191,7 @@ void Event::Update(float dt) {
         if (m_motion != 0 && !m_flags.Test(1) && m_eventId == 2 &&
             m_time >= m_motion->field_0x8 - 60.0f) {
             m_flags.Set(1);
-            UnkManager_80074470::Instance()->fn_80175EEC(6, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
         }
         if (m_motion == 0 || fn_80011B7C(m_motion, &m_time, &m_speed) != 0) {
             fn_802D466C();
@@ -261,7 +261,7 @@ void Event::fn_802D466C() {
     case 2:
         if (!m_flags.Test(1)) {
             m_flags.Set(1);
-            UnkManager_80074470::Instance()->fn_80175EEC(6, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
         }
         break;
     }

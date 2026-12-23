@@ -13,6 +13,29 @@ class CycleTask;
 
 namespace StageAction {
 
+/* The numbers of the stage actions, as UnkManager_80074470 uses them. The North American Xbox
+ * release prints each requested one as "Change Entry -> %s" with the enumerator, for example
+ * "StageAction :: Play" (0x16DB80, table at 0x5012A0). The name of the type is inferred. */
+enum ActionId {
+    None,
+    Reset,
+    Init,
+    Play,
+    Event,
+    Pause,
+    Goal,
+    Restart,
+    Continue,
+    Dead,
+    Save,
+    TryAgain,
+    Show,
+    Flashback,
+    Result2P,
+    Timeup,
+    End
+};
+
 /* StageAction::IAction (class name from RTTI): the only base of the StageAction classes. Its vtable
  * (USA (GUPE8P) 0x80543CDC) has two slots and no destructor. The first, 0x8017458C, does nothing;
  * every action class replaces it. The second, 0x8013D37C, returns false; ContinueAction and
@@ -179,10 +202,10 @@ class RestartAction : public IAction {
      * state 1 (m_timer = 2).
      * State 1: after countdown, resets stage entry via fn_80178C54(UnkManager_80079808::Instance(),
      * 0), respawns players (0..1) with useOffset = false, and enters state 2 (m_timer = 2).
-     * State 2: after countdown, spawns TStageInitalizeTask(task root 3, 2), requests action 2,
-     * resets owners/missions/switches/enemies/renderer/players, invokes stage record callback
-     * field_0x14 if non-null, restores lbl_8057D6A0.field_0xC.field_0x24, field_0x10 and field_0x18
-     * = 1.0f, and calls fn_80336FE4. */
+     * State 2: after countdown, spawns TStageInitalizeTask(task root 3, 2), requests
+     * StageAction::Init, resets owners/missions/switches/enemies/renderer/players, invokes stage
+     * record callback field_0x14 if non-null, restores lbl_8057D6A0.field_0xC.field_0x24,
+     * field_0x10 and field_0x18 = 1.0f, and calls fn_80336FE4. */
     virtual void fn_8017458C(); /* 0x80205F28 */
     /* Returns true when m_state == 2. */
     virtual bool fn_8013D37C(); /* 0x80205F14 */
@@ -208,12 +231,12 @@ class ContinueAction : public IAction {
     /* State 0: once fn_80044E10() returns STATE_COVERED, clears messages/effects/owners/switch
      * counter and enters state 1 (m_timer = 2).
      * State 1: after countdown, if fn_80178B5C(UnkManager_80079808::Instance(),
-     * 0)->field_0x20.field_0x0 == 0 (requires entry 0 non-null) requests action 11; otherwise
-     * resets stage state (including MissionManager::Instance()->fn_8016DF7C() on USA), respawns
-     * players (0..1), and enters state 2 (m_timer = 2).
-     * State 2: after countdown, spawns TStageInitalizeTask(task root 3, 2), requests action 2,
-     * resets enemies (and calls MissionManager::Instance()->fn_8016DF7C() on Japan/PAL)/renderer,
-     * calls stage record callback field_0x10 if non-null, and sets
+     * 0)->field_0x20.field_0x0 == 0 (requires entry 0 non-null) requests StageAction::TryAgain;
+     * otherwise resets stage state (including MissionManager::Instance()->fn_8016DF7C() on USA),
+     * respawns players (0..1), and enters state 2 (m_timer = 2).
+     * State 2: after countdown, spawns TStageInitalizeTask(task root 3, 2), requests
+     * StageAction::Init, resets enemies (and calls MissionManager::Instance()->fn_8016DF7C() on
+     * Japan/PAL)/renderer, calls stage record callback field_0x10 if non-null, and sets
      * lbl_8057D6A0.field_0xC.field_0x24 = field_0xC.field_0x18 = 1.0f. */
     virtual void fn_8017458C(); /* 0x802043AC */
     /* Returns true when m_state == 2. */
@@ -233,10 +256,10 @@ class DeadAction : public IAction {
     DeadAction();
     ~DeadAction();
 
-    /* Reads the stage record at lbl_8057D6A0.field_0xA8.field_0x4 unchecked (must be in
-     * 0..0x3A) and requests action 14 when bit 2 of field_0x8 is set; otherwise counts down
-     * m_timer from 30, starts a black fade (fn_80204874 + fn_80173878), and requests action 8
-     * once fn_80044E10() returns STATE_COVERED. */
+    /* Reads the stage record at lbl_8057D6A0.field_0xA8.field_0x4 unchecked (must be in 0..0x3A)
+     * and requests StageAction::Result2P when bit 2 of field_0x8 is set; otherwise counts down
+     * m_timer from 30, starts a black fade (fn_80204874 + fn_80173878), and requests
+     * StageAction::Continue once fn_80044E10() returns STATE_COVERED. */
     virtual void fn_8017458C(); /* 0x80204794 */
 
     /* 0x4 */ s32 m_state; /* name inferred; 0 = countdown, 1 = waiting for fade */
@@ -256,14 +279,14 @@ class SaveAction : public IAction {
     SaveAction();
     ~SaveAction();
 
-    /* Waits until fn_80044E10() returns STATE_COVERED, loads "Save" message data via
-     * fn_8017792C, spawns SaveCycle::CycleTask under
-     * UnkLayerManager_80046178::Instance()->GetLevel(16) (requires
-     * UnkLayerManager_80046178::Instance() non-null), and sets m_started = true. Once started with
-     * m_state == 0, polls fn_802B8DF0(m_saveTask) (requires task allocation to succeed and the task
-     * tree to keep the borrowed m_saveTask and its cycle (m_cycle) alive until this action marks
-     * m_saveTask finished via m_flags |= 1). In m_state != 0, polls fn_802E5810 on
-     * UnkManager_80117514 (requires its inner object to be live) before requesting action 16. */
+    /* Waits until fn_80044E10() returns STATE_COVERED, loads "Save" message data via fn_8017792C,
+     * spawns SaveCycle::CycleTask under UnkLayerManager_80046178::Instance()->GetLevel(16)
+     * (requires UnkLayerManager_80046178::Instance() non-null), and sets m_started = true. Once
+     * started with m_state == 0, polls fn_802B8DF0(m_saveTask) (requires task allocation to succeed
+     * and the task tree to keep the borrowed m_saveTask and its cycle (m_cycle) alive until this
+     * action marks m_saveTask finished via m_flags |= 1). In m_state != 0, polls fn_802E5810 on
+     * UnkManager_80117514 (requires its inner object to be live) before requesting
+     * StageAction::End. */
     virtual void fn_8017458C(); /* 0x802E5C60 */
 
     /* 0x4 */ SaveCycle::CycleTask *m_saveTask; /* name inferred; borrowed task pointer */
@@ -288,7 +311,7 @@ class TryAgainAction : public IAction {
     ~TryAgainAction();
 
     /* When lbl_8057D6A0.field_0x125 is non-zero, clears field_0x6C of the save data's
-     * UnkProgress_801E5040 (the one in its first half), requests action 10, and sets
+     * UnkProgress_801E5040 (the one in its first half), requests StageAction::Save, and sets
      * field_0x10 = 2. Otherwise reads the stage record at lbl_8057D6A0.field_0xA8.field_0x4
      * unchecked (must be in 0..0x3A) and drives the try-again menu (requires live sound manager
      * from AudioManager::Instance() for menu sounds). State 0 enters state 1
@@ -321,7 +344,7 @@ class FlashbackAction : public IAction {
     /* State 0: when no TPjsEventActionManager is active (UnkObject_801723E0::Instance()->field_0x0
      * == 0), peeks lbl_80584720.m_flashbackQueue.Front() into m_entry (borrowed pointer to queue
      * slot 0). If non-null and entry->stageId matches lbl_8057D6A0.field_0xA8.field_0x0 (and is
-     * non-zero), transitions to state 1; otherwise requests action 16.
+     * non-zero), transitions to state 1; otherwise requests StageAction::End.
      * State 1: when fn_80177CB8() returns true, launches m_entry->eventId via fn_8017430C, pops the
      * queue, and returns to state 0. The selected entry must remain at the front of
      * lbl_80584720.m_flashbackQueue (no external Pop, Clear, or queue rebuild) between state 0 and
@@ -346,12 +369,12 @@ class TimeupAction : public IAction {
     TimeupAction();
     ~TimeupAction();
 
-    /* Reads the stage record at lbl_8057D6A0.field_0xA8.field_0x4 unchecked (must be in
-     * 0..0x3A) and requests action 14 when bit 2 of field_0x8 is set; otherwise counts down m_timer
-     * from 1, starts a black fade (fn_80204874 + fn_80173878), and once fn_80044E10() returns
-     * STATE_COVERED requests action 11 when
-     * fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0 == 0
-     * (requires entry 0 non-null) or action 7 otherwise. */
+    /* Reads the stage record at lbl_8057D6A0.field_0xA8.field_0x4 unchecked (must be in 0..0x3A)
+     * and requests StageAction::Result2P when bit 2 of field_0x8 is set; otherwise counts down
+     * m_timer from 1, starts a black fade (fn_80204874 + fn_80173878), and once fn_80044E10()
+     * returns STATE_COVERED requests StageAction::TryAgain when
+     * fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0 == 0 (requires entry 0
+     * non-null) or StageAction::Restart otherwise. */
     virtual void fn_8017458C(); /* 0x80351BDC */
 
     /* 0x4 */ s32 m_state; /* name inferred; 0 = countdown, 1 = waiting for fade */
@@ -376,9 +399,9 @@ class EndAction : public IAction {
     ~EndAction();
 
     /* While fn_80044E10() returns STATE_COVERED, resets m_timer to 10 if
-     * fn_8025D104(UnkManagerSingleton_80014B90::Instance(), 2) returns true,
-     * TOneFileAsyncManager still has tasks or lbl_805EE194 is nonzero. Otherwise counts
-     * down to zero, requests action 1 and unlocks stage action requests. */
+     * fn_8025D104(UnkManagerSingleton_80014B90::Instance(), 2) returns true, TOneFileAsyncManager
+     * still has tasks or lbl_805EE194 is nonzero. Otherwise counts down to zero, requests
+     * StageAction::Reset and unlocks stage action requests. */
     virtual void fn_8017458C(); /* 0x80204950 */
 
     /* 0x4 */ u8 m_flag;   /* name inferred */

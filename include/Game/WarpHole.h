@@ -33,8 +33,8 @@ class ManagerTask : public Task {
      * testing it. */
     ManagerTask(Task *parent, const Vector3 &position,
                 const boost::shared_ptr<Player::Player> &user, int comId);
-    /* Clears the table entry when bit 0 of m_warpFlags is set; unless the word at 0x8 of
-     * UnkManager_80074470 is 6, passes false to fn_80203970 when fn_802E5810 is true (USA) or when
+    /* Clears the table entry when bit 0 of m_warpFlags is set; unless the running stage action is
+     * StageAction::Goal, passes false to fn_80203970 when fn_802E5810 is true (USA) or when
      * fn_80342284 does not return 1 (Japan and PAL); then enables the pause menu. */
     virtual ~ManagerTask();
     /* Each update first enables the pause menu when fn_802E5810 is false. Then, by state:

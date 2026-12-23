@@ -312,7 +312,7 @@ void SavePoint::OnSelect(SavePointSelect::Args &args) {
 void SavePoint::OnCancel(SavePointSelect::Args &args) {
     m_state = 2;
 
-    if (UnkManager_80074470::Instance()->field_0x8 != 6) {
+    if (UnkManager_80074470::Instance()->field_0x8 != StageAction::Goal) {
         fn_80203970(&lbl_8057D6A0.field_0xA8, false);
     }
 
@@ -339,7 +339,7 @@ bool SavePoint::CanSave() {
         return false;
     }
 
-    if (UnkManager_80074470::Instance()->field_0x8 == 6) {
+    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Goal) {
         return false;
     }
 

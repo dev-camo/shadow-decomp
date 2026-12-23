@@ -25,7 +25,7 @@ void TimeupAction::fn_8017458C() {
     const UnkRecord_80176C3C *record =
         UnkObject_800B74B4::Instance()->GetRecord(lbl_8057D6A0.field_0xA8.field_0x4);
     if (record != 0 && (record->field_0x8 & 4) != 0) {
-        UnkManager_80074470::Instance()->fn_80175EEC(14, true);
+        UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Result2P, true);
         return;
     }
 
@@ -42,9 +42,9 @@ void TimeupAction::fn_8017458C() {
     case 1:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             if (fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x20.field_0x0 == 0) {
-                UnkManager_80074470::Instance()->fn_80175EEC(11, true);
+                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::TryAgain, true);
             } else {
-                UnkManager_80074470::Instance()->fn_80175EEC(7, true);
+                UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Restart, true);
             }
         }
         break;

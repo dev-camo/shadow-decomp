@@ -89,7 +89,7 @@ void RestartAction::fn_8017458C() {
     case 2:
         if (m_timer-- < 0) {
             new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(3), 2);
-            UnkManager_80074470::Instance()->fn_80175EEC(2, true);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Init, true);
             fn_800CB798(UnkOwnerManager_800C9B84::Instance());
             MissionManager::Instance()->fn_8016DEF4();
             GadgetMultiTrigerManagerSingleton::Instance()->fn_80165D4C();

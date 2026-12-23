@@ -113,12 +113,12 @@ Event *Event::Instance() {
     return &instance;
 }
 
-/* Starts event index: passes 4 to the manager's fn_80175EEC, records the event in field_0x10C and
- * field_0x110, starts its motion, saves the boss's position and rotation, and starts its first
- * camera motion at the boss, or at the origin after moving the boss there and clearing its
- * vectors when the event does not keep the position. */
+/* Starts event index: passes StageAction::Event to the manager's fn_80175EEC, records the event in
+ * field_0x10C and field_0x110, starts its motion, saves the boss's position and rotation, and
+ * starts its first camera motion at the boss, or at the origin after moving the boss there and
+ * clearing its vectors when the event does not keep the position. */
 static void fn_80312174(EggLastMech *mech, int index) {
-    UnkManager_80074470::Instance()->fn_80175EEC(4, false);
+    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Event, false);
     mech->field_0x10C = index;
     mech->field_0x110.Set(index);
     const EventInfo *event = &s_events[index];
@@ -137,7 +137,7 @@ static void fn_80312174(EggLastMech *mech, int index) {
 }
 
 /* Ends the current event: puts the boss back where it was when the event moved it, ends the
- * camera motion and passes 3 to the manager's fn_80175EEC. */
+ * camera motion and passes StageAction::Play to the manager's fn_80175EEC. */
 static void fn_803120EC(EggLastMech *mech) {
     const EventInfo *event = &s_events[mech->field_0x10C];
     if (!event->keepPosition) {
@@ -145,7 +145,7 @@ static void fn_803120EC(EggLastMech *mech) {
         mech->m_rotation = s_savedRotation;
     }
     mech->GetCamera()->fn_80312814();
-    UnkManager_80074470::Instance()->fn_80175EEC(3, false);
+    UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, false);
 }
 
 /* Plays the current event's sound and shows its message. */
@@ -254,7 +254,7 @@ void Start::Enter(EggLastMech *mech, std::intptr_t arg) {
 }
 
 void Start::Execute(EggLastMech *mech) {
-    if (UnkManager_80074470::Instance()->field_0x8 == 3) {
+    if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Play) {
         fn_8035367C("csdFiles/BChara_EDealer", "bchara", "open");
         mech->fn_802FCFE4(Event::Instance(), 0);
         EggLastMech::fn_802FAB88(-2);
@@ -701,7 +701,7 @@ void End::Execute(EggLastMech *mech) {
     case 0:
         if (mech->GetCamera()->fn_803127CC() < 180.0f) {
             fn_8032D970();
-            UnkManager_80074470::Instance()->fn_80175EEC(6, false);
+            UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Goal, false);
             mech->m_phase = 1;
         }
         break;
