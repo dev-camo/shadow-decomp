@@ -1155,9 +1155,7 @@ config.libs = [
             # r7 because the buffer argument move is scheduled before maxLen - 1, and buffer and
             # file take r31 and r29 where the original has r29 and r31.
             Object(NonMatching, "rw/fn_80479A50.c", cflags=cflags_game_guarded),
-            # 14 of 15 functions match. In fn_8047AC10 the synchronous read differs in 29 words
-            # in the position checks, aligned read setup and cache refill arithmetic.
-            Object(NonMatching, "rw/fn_8047A7C8.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_8047A7C8.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8047B720.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8047CCF8.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8047DB10.c", cflags=cflags_game),
