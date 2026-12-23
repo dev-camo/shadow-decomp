@@ -28,16 +28,22 @@ static const unsigned int s_channels[] = {
     PAD_CHAN3_BIT,
 };
 
-/* Inferred name. Move negative readings one step toward zero, then reverse the Y axes. */
+/* Moves a negative reading one step toward zero, so that both directions end at 127.
+ * Matching workaround: an inferred inline function (name inferred), of which no copy is known.
+ * ReadSticks stays a call in Read, which the compiler does only to a function that contains a call
+ * that could be expanded as well, and it extends the sign of the sum again before it negates it
+ * (USA (GUPE8P) 0x80358B8C and 0x80358BB8), as for the result of a short function. Revisit when a
+ * release with a copy turns up. */
+static inline short MakeSymmetric(s8 value) {
+    return value < 0 ? value + 1 : value;
+}
+
+/* Inferred name. The Y axes are reversed. */
 static void ReadSticks(PadSample *sample, const PADStatus *pad) {
-    s8 value = pad->stickX;
-    sample->stick[0] = static_cast<short>(value < 0 ? value + 1 : value);
-    value = pad->stickY;
-    sample->stick[1] = -static_cast<short>(value < 0 ? value + 1 : value);
-    value = pad->substickX;
-    sample->substick[0] = static_cast<short>(value < 0 ? value + 1 : value);
-    value = pad->substickY;
-    sample->substick[1] = -static_cast<short>(value < 0 ? value + 1 : value);
+    sample->stick[0] = MakeSymmetric(pad->stickX);
+    sample->stick[1] = -MakeSymmetric(pad->stickY);
+    sample->substick[0] = MakeSymmetric(pad->substickX);
+    sample->substick[1] = -MakeSymmetric(pad->substickY);
 }
 
 ManagerImpGc::ManagerImpGc() {
