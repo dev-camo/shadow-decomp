@@ -368,6 +368,19 @@ typedef struct GcaxWork {
 } GcaxWork;
 CHECK_SIZEOF(GcaxWork, 0x14470);
 
+/* A MIDI message (type and member names inferred): fn_8043F41C fills its four bytes and
+ * fn_8043F35C queues the first three with a priority. The members' types follow from these two:
+ * with a status of type u8, fn_8043F41C would set up its argument list in another order (USA
+ * (GUPE8P) 0x8043F4F8 to 0x8043F508), and fn_8043F35C would mask a data1 of type char
+ * (0x8043F3EC). */
+typedef struct GcaxMidiMessage {
+    /* 0x0 */ char status;
+    /* 0x1 */ u8 data1;
+    /* 0x2 */ u8 data2;     /* 0 for messages with one data byte */
+    /* 0x3 */ u8 field_0x3; /* always 0 */
+} GcaxMidiMessage;
+CHECK_SIZEOF(GcaxMidiMessage, 0x4);
+
 /* Header of a bank file section: two magic words, then the size of the data that follows. */
 typedef struct GcaxFileHeader {
     /* 0x0 */ u32 magic; /* 'gcax' */
@@ -520,8 +533,8 @@ s32 fn_8043F1FC(void);
 s32 fn_8043F240(s32 arg0, s32 arg1);
 s32 fn_8043F284(s32 arg0);
 s32 fn_8043F2F0(void);
-s32 fn_8043F35C(void *handle, u8 *msg, char priority);
-s32 fn_8043F41C(void *handle, u8 *msg, u16 status, ...);
+s32 fn_8043F35C(void *handle, GcaxMidiMessage *msg, char priority);
+s32 fn_8043F41C(void *handle, GcaxMidiMessage *msg, u8 status, ...);
 s32 fn_8043F5AC(void);
 s32 fn_8043F60C(void *handle);
 s32 fn_8043F6AC(void **out);

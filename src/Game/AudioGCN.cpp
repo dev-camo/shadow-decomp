@@ -244,9 +244,9 @@ void AudioGCN::fn_801F266C(s8 bank, s8 song, u8 arg3, s8 player, s8 channel, flo
     if (player >= AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
         fn_8043EFF0(m_players[player], bank, song, priority);
     } else {
-        u8 msg[4];
-        fn_8043F41C(m_players[player], msg, (u8)(channel | MIDI_NOTE_ON), AUDIO_GCN_KEY, 127);
-        fn_8043F35C(m_players[player], msg, priority);
+        GcaxMidiMessage msg;
+        fn_8043F41C(m_players[player], &msg, channel | MIDI_NOTE_ON, AUDIO_GCN_KEY, 127);
+        fn_8043F35C(m_players[player], &msg, priority);
     }
 }
 
@@ -259,9 +259,9 @@ void AudioGCN::fn_801F25E8(s8 player, s8 channel) {
     if (player >= AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
         fn_8043EF50(m_players[player]);
     } else {
-        u8 msg[4];
-        fn_8043F41C(m_players[player], msg, (u8)(channel | MIDI_NOTE_OFF), AUDIO_GCN_KEY, 0);
-        fn_8043F35C(m_players[player], msg, 0);
+        GcaxMidiMessage msg;
+        fn_8043F41C(m_players[player], &msg, channel | MIDI_NOTE_OFF, AUDIO_GCN_KEY, 0);
+        fn_8043F35C(m_players[player], &msg, 0);
     }
 }
 
@@ -291,10 +291,10 @@ void AudioGCN::fn_801F24A4(s8 volume, s8 player, s8 channel) {
             value = 127;
         }
 
-        u8 msg[4];
-        fn_8043F41C(m_players[player], msg, (u8)(channel | MIDI_CONTROL_CHANGE),
-                    MIDI_CONTROL_VOLUME, (s8)value);
-        fn_8043F35C(m_players[player], msg, 0);
+        GcaxMidiMessage msg;
+        fn_8043F41C(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE, MIDI_CONTROL_VOLUME,
+                    (s8)value);
+        fn_8043F35C(m_players[player], &msg, 0);
     }
 }
 
@@ -312,10 +312,10 @@ void AudioGCN::fn_801F23C4(s8 pan, s8 player, s8 channel) {
             value = 0;
         }
 
-        u8 msg[4];
-        fn_8043F41C(m_players[player], msg, (u8)(channel | MIDI_CONTROL_CHANGE), MIDI_CONTROL_PAN,
+        GcaxMidiMessage msg;
+        fn_8043F41C(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE, MIDI_CONTROL_PAN,
                     (s8)value);
-        fn_8043F35C(m_players[player], msg, 0);
+        fn_8043F35C(m_players[player], &msg, 0);
     }
 }
 
@@ -330,20 +330,23 @@ void AudioGCN::fn_801F2300(s8 value, s8 player, s8 channel) {
             scaled = 0;
         }
 
-        u8 msg[4];
-        fn_8043F41C(m_players[player], msg, (u8)(channel | MIDI_CONTROL_CHANGE), MIDI_CONTROL_0x3F,
+        GcaxMidiMessage msg;
+        fn_8043F41C(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE, MIDI_CONTROL_0x3F,
                     (s8)scaled);
-        fn_8043F35C(m_players[player], msg, 0);
+        fn_8043F35C(m_players[player], &msg, 0);
     }
 }
 
-/* On players 0 to 2, sets the channel's controller 0x3E to value. Nothing on players 3 to 7. */
+/* On players 0 to 2, sets the channel's controller 0x3E to value. Nothing on players 3 to 7. The
+ * value is held in a 16-bit variable, like the controller values of the three functions above. */
 void AudioGCN::fn_801F2298(s8 value, s8 player, s8 channel) {
     if (player < AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
-        u8 msg[4];
-        fn_8043F41C(m_players[player], msg, (u8)(channel | MIDI_CONTROL_CHANGE), MIDI_CONTROL_0x3E,
-                    value);
-        fn_8043F35C(m_players[player], msg, 0);
+        s16 data = value;
+
+        GcaxMidiMessage msg;
+        fn_8043F41C(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE, MIDI_CONTROL_0x3E,
+                    data);
+        fn_8043F35C(m_players[player], &msg, 0);
     }
 }
 
@@ -377,10 +380,9 @@ void AudioGCN::fn_801F214C(s16 pitch, s8 player, s8 channel) {
         fn_8043EE74(m_players[player], steps, 0);
     } else {
         s16 bend = pitch + 0x4000;
-        u8 msg[4];
-        fn_8043F41C(m_players[player], msg, (u8)(channel | MIDI_PITCH_BEND), bend & 0x7F,
-                    bend >> 8);
-        fn_8043F35C(m_players[player], msg, 0);
+        GcaxMidiMessage msg;
+        fn_8043F41C(m_players[player], &msg, channel | MIDI_PITCH_BEND, bend & 0x7F, bend >> 8);
+        fn_8043F35C(m_players[player], &msg, 0);
     }
 }
 
@@ -417,22 +419,21 @@ void AudioGCN::fn_801F1FF4() {
         for (s8 channel = 0; channel < AUDIO_GCN_CHANNELS; channel++) {
             fn_801F21F8(player, channel);
 
-            u8 msg[4];
-            fn_8043F41C(m_players[player], msg, 0x79, 0);
-            fn_8043F35C(m_players[player], msg, 0);
+            GcaxMidiMessage msg;
+            fn_8043F41C(m_players[player], &msg, 0x79, 0);
+            fn_8043F35C(m_players[player], &msg, 0);
         }
     }
 }
 
 /* Selects the sound that channel of player plays: the bank controller, then a program change. */
 void AudioGCN::fn_801F1F60(s8 player, s8 channel, s8 bank, s8 program) {
-    u8 msg[4];
-    fn_8043F41C(m_players[player], msg, (u8)(channel | MIDI_CONTROL_CHANGE), MIDI_CONTROL_BANK,
-                bank);
-    fn_8043F35C(m_players[player], msg, 0);
+    GcaxMidiMessage msg;
+    fn_8043F41C(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE, MIDI_CONTROL_BANK, bank);
+    fn_8043F35C(m_players[player], &msg, 0);
 
-    fn_8043F41C(m_players[player], msg, (u8)(channel | MIDI_PROGRAM_CHANGE), program);
-    fn_8043F35C(m_players[player], msg, 0);
+    fn_8043F41C(m_players[player], &msg, channel | MIDI_PROGRAM_CHANGE, program);
+    fn_8043F35C(m_players[player], &msg, 0);
 }
 
 /* Selects the output mode: 0 stereo, 1 mono, 2 surround (the mixer and the library's mix stay
