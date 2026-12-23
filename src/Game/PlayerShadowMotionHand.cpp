@@ -8,6 +8,7 @@
 #include "Game/PlayerShadowMotion.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/SharedConstants.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80038198.h"
@@ -107,7 +108,7 @@ bool HandPart::Update(int side, const UnkMotionRecord_800AAB74 *record, const fl
             RwFrame *frame = reinterpret_cast<RwFrame *>(m_clump->object.parent);
             Matrix34 matrix(*record->field_0x0);
             matrix.RotateZ(DegreesToRadians(180.0f));
-            frame->modelling = fn_800591F0(matrix);
+            frame->modelling = ToRwMatrix(matrix);
             RwFrameUpdateObjects(frame);
         }
     } else if (record->field_0x0 != 0) {

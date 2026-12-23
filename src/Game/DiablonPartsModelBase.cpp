@@ -5,6 +5,7 @@
 
 #include "Game/Diablon.h"
 #include "Game/SetClumpWorld.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015A7C.h"
@@ -257,7 +258,7 @@ void UnkDiablonModel_802DB4D0::UpdateTransform() {
                 m_anim->fn_800159AC();
             }
         } else {
-            root->modelling = fn_800591F0(*m_rootMatrix);
+            root->modelling = ToRwMatrix(*m_rootMatrix);
             RwFrameUpdateObjects(root);
         }
     }

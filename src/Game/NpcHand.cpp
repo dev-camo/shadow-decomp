@@ -6,6 +6,7 @@
 #include "Game/Npc.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SetClumpWorld.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80038198.h"
 #include "Game/fn_8003A840.h"
@@ -168,7 +169,7 @@ void UnkNpcHandImpl_80071508::UpdateTransform() {
         Matrix34 mat = *bones[i]->field_0x0;
         mat.RotateZ(s_angles[i]);
         mat = baseMatrix * mat;
-        frame->modelling = fn_800591F0(mat);
+        frame->modelling = ToRwMatrix(mat);
         RwFrameUpdateObjects(frame);
     }
 }

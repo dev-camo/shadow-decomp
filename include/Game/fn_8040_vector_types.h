@@ -181,12 +181,6 @@ struct RwMatrix;
  * 0x80328218 and 0x80328304), except fn_802C8068, which passes on the address it was given and
  * so has the same code with either spelling. The const is inferred (the matrix is only read). */
 extern "C" Matrix34 fn_800635A4(const RwMatrix *matrix);
-/* The converse of fn_800635A4: returns the RenderWare matrix whose right, up, at and pos vectors
- * are the matrix's columns (behaviour inferred from its body). The by-value result and the const
- * reference are inferred; the code is that of a result pointer and a pointer parameter.
- * Game/PlayerEffect.cpp's Jet passes a product of two matrices, from the slot above its rotation
- * matrix, and copies the result into a frame's modelling matrix. */
-extern "C" RwMatrix fn_800591F0(const Matrix34 &matrix);
 /* Builds the matrix that rotates by angle about axis. Requires non-null matrix; assumes axis is
  * unit-length (does not normalize axis) for callers expecting a rotation matrix. The const
  * reference is inferred (the code is that of a pointer parameter): CameraModeGeneral passes the

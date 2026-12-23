@@ -32,6 +32,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/Target.h"
 #include "Game/Task.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80009548.h"
@@ -407,22 +408,7 @@ void ThrowBombImpl::fn_8020C194(const Matrix34 *matrix) {
         if (frame != 0) {
             RwMatrix transform;
 
-            transform.right.x = matrix->values[0][0];
-            transform.right.y = matrix->values[1][0];
-            transform.right.z = matrix->values[2][0];
-            transform.up.x = matrix->values[0][1];
-            transform.up.y = matrix->values[1][1];
-            transform.up.z = matrix->values[2][1];
-            transform.at.x = matrix->values[0][2];
-            transform.at.y = matrix->values[1][2];
-            transform.at.z = matrix->values[2][2];
-            transform.pos.x = matrix->values[0][3];
-            transform.pos.y = matrix->values[1][3];
-            transform.pos.z = matrix->values[2][3];
-            transform.pad3 = 0;
-            transform.pad2 = 0;
-            transform.pad1 = 0;
-            transform.flags = 0;
+            ToRwMatrix(&transform, *matrix);
             RwMatrixUpdate(&transform);
             RwFrameTransform(frame, &transform, rwCOMBINEREPLACE);
             RwFrameUpdateObjects(frame);

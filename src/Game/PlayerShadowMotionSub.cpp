@@ -5,6 +5,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SetClumpWorld.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80038198.h"
 #include "Game/fn_8003A840.h"
@@ -91,7 +92,7 @@ void UnkMotionSubImpl_8034FBFC::PlaceModels() {
         if (m_clumps[i] != 0) {
             UnkMotionRecord_800AAB74 *node = m_nodes[i];
             RwFrame *frame = static_cast<RwFrame *>(m_clumps[i]->object.parent);
-            frame->modelling = fn_800591F0(*node->field_0x0);
+            frame->modelling = ToRwMatrix(*node->field_0x0);
             RwFrameUpdateObjects(frame);
         }
     }

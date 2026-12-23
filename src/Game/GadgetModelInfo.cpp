@@ -9,6 +9,7 @@
 #include "Game/fn_80015B60.h"
 #include "Game/fn_8003A840.h"
 #include "Game/SetClumpWorld.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/fn_80169350.h"
 #include "Game/HandleUser.h"
 #include "Game/UnkManager_80013BC4.h"
@@ -305,24 +306,8 @@ void GadgetModelInfo::fn_80163534() {
 }
 
 void GadgetModelInfo::fn_801633DC(const Matrix34 *matrix) {
-    /* The columns of the row-major matrix become the RenderWare matrix's axes and position. */
     RwMatrix transform;
-    transform.right.x = matrix->values[0][0];
-    transform.right.y = matrix->values[1][0];
-    transform.right.z = matrix->values[2][0];
-    transform.up.x = matrix->values[0][1];
-    transform.up.y = matrix->values[1][1];
-    transform.up.z = matrix->values[2][1];
-    transform.at.x = matrix->values[0][2];
-    transform.at.y = matrix->values[1][2];
-    transform.at.z = matrix->values[2][2];
-    transform.pos.x = matrix->values[0][3];
-    transform.pos.y = matrix->values[1][3];
-    transform.pos.z = matrix->values[2][3];
-    transform.pad3 = 0;
-    transform.pad2 = 0;
-    transform.pad1 = 0;
-    transform.flags = 0;
+    ToRwMatrix(&transform, *matrix);
     RwMatrixUpdate(&transform);
 
     /* Places each part that is not attached to a parent and not held (bit 0 of its flags): its

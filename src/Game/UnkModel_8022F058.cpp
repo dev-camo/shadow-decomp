@@ -9,6 +9,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/TVehicleBase.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/fn_80169BB0.h"
@@ -204,7 +205,7 @@ UnkModel_8022F058::Impl::~Impl() {
 void UnkModel_8022F058::Impl::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     RwFrame *frame = m_frame;
     Matrix34 matrix(fn_8040FFBC(Matrix34::Translation(*position), rotation, 2));
-    frame->modelling = fn_800591F0(matrix);
+    frame->modelling = ToRwMatrix(matrix);
     RwFrameUpdateObjects(m_frame);
     for (int i = 0; i < m_partCount; i++) {
         Part &part = m_parts[i];

@@ -5,6 +5,7 @@
 #include "Game/BossRender.h"
 #include "Game/BossVarParam.h"
 #include "Game/SetClumpWorld.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80027D5C.h"
@@ -102,22 +103,7 @@ void UnkBossRenderImpl_8017AB18::Update(float arg) {
         matrix.RotateX(m_param->m_charInfo->m_rotation.x);
 
         RwMatrix *modelling = &m_frame->modelling;
-        modelling->right.x = matrix.values[0][0];
-        modelling->right.y = matrix.values[1][0];
-        modelling->right.z = matrix.values[2][0];
-        modelling->up.x = matrix.values[0][1];
-        modelling->up.y = matrix.values[1][1];
-        modelling->up.z = matrix.values[2][1];
-        modelling->at.x = matrix.values[0][2];
-        modelling->at.y = matrix.values[1][2];
-        modelling->at.z = matrix.values[2][2];
-        modelling->pos.x = matrix.values[0][3];
-        modelling->pos.y = matrix.values[1][3];
-        modelling->pos.z = matrix.values[2][3];
-        modelling->pad3 = 0;
-        modelling->pad2 = 0;
-        modelling->pad1 = 0;
-        modelling->flags = 0;
+        ToRwMatrix(modelling, matrix);
         RwMatrixUpdate(modelling);
         RwFrameUpdateObjects(m_frame);
     }

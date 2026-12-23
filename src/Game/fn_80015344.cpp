@@ -1,6 +1,7 @@
 /* Clump frame-hierarchy motion binding and world bounding-sphere updates (behaviour inferred). */
 #include "Game/fn_80015A7C.h"
 
+#include "Game/ToRwMatrix.h"
 #include "Game/fn_80015B60.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "rw/rphanim.h"
@@ -93,27 +94,6 @@ void Unk80015A7C::fn_800158C4() {
     }
     RpHAnimHierarchy *hierarchy = GetClumpHierarchy(field_0x0);
     RpClumpForAllAtomics(field_0x0, fn_80015354, hierarchy);
-}
-
-static inline RwMatrix ToRwMatrix(const Matrix34 &src) {
-    RwMatrix m;
-    m.right.x = src.values[0][0];
-    m.right.y = src.values[1][0];
-    m.right.z = src.values[2][0];
-    m.up.x = src.values[0][1];
-    m.up.y = src.values[1][1];
-    m.up.z = src.values[2][1];
-    m.at.x = src.values[0][2];
-    m.at.y = src.values[1][2];
-    m.at.z = src.values[2][2];
-    m.pos.x = src.values[0][3];
-    m.pos.y = src.values[1][3];
-    m.pos.z = src.values[2][3];
-    m.pad3 = 0;
-    m.pad2 = 0;
-    m.pad1 = 0;
-    m.flags = 0;
-    return m;
 }
 
 void Unk80015A7C::fn_80015740() {
