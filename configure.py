@@ -2566,15 +2566,11 @@ config.libs = [
             Object(Matching, "Game/fn_802B7CC0.cpp", cflags=cflags_game_cpp),
             # AdvReal::Option, the title screen's options menu. The split covers the whole original
             # file: USA (GUPE8P) .text 0x802B7DB8-0x802B9F30 (40 functions, 0x2178 bytes; 0x2188 in
-            # Japan (GUPJ8P) and PAL (GUPP8P), which add two calls to the apply step). 38 of 40
-            # functions match in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). fn_802B9230 has the
-            # original's size (233 words) and differs in 8 of 233 words (r28 vs r29 for row) in all
-            # three regions. fn_802B9638 is 0x4D4 bytes (309 words) against the original's 0x4D8
-            # (310 words) in all three regions: the up branch folds addi/lwz on s_settings into
-            # lwzu, shifting registers across 7 words. Compared with the original, this build also
-            # defines symbols that the link discards: in USA 69 weak copies of template and inline
-            # functions, 11 weak vtables with their RTTI records and base lists, and the singletons'
-            # statics and destructor records (.bss and .sbss); Japan and PAL add those of the
+            # Japan (GUPJ8P) and PAL (GUPP8P), which add two calls to the apply step). All 40
+            # functions match in the three regions. Compared with the original, this build also
+            # defines symbols that the link discards: weak copies of template and inline functions,
+            # 11 weak vtables with their RTTI records and base lists, and the singletons' statics
+            # and destructor records (.bss and .sbss); Japan and PAL add those of the
             # UnkObject_802BE4C0 singleton their apply step uses. The retained .rodata and .sdata2
             # end before the original's trailing alignment padding (6 bytes and 1 byte).
             Object(NonMatching, "Game/AdvRealOption.cpp", cflags=cflags_game_noauto),

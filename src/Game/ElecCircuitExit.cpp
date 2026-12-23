@@ -6,14 +6,12 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkState_802C7FC0.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rwcore.h"
-#include <cstring>
 #include "layout_check.h"
 
 /* fn_802C8068 precedes the gadget in this unit; its owning class and real (C++) link name are
@@ -99,23 +97,4 @@ GadgetTypeInfo lbl_80557B00 = {
 extern "C" Matrix34 fn_802C8068(RwFrame *frame) {
     RwMatrix *ltm = RwFrameGetLTM(frame);
     return fn_800635A4(ltm);
-}
-
-void UnkState_802C7FC0::fn_802C8034() {
-    saved.field_0x0 = cur.field_0x0;
-    saved.field_0x4 = cur.field_0x4;
-    saved.field_0x8 = cur.field_0x8;
-    saved.field_0xC = cur.field_0xC;
-    saved.field_0x10 = cur.field_0x10;
-    dirty = false;
-}
-
-void UnkState_802C7FC0::fn_802C7FF0() {
-    memset(&cur, 0, sizeof(cur));
-    fn_802C8034();
-    index = -1;
-}
-
-UnkState_802C7FC0::UnkState_802C7FC0() {
-    fn_802C7FF0();
 }

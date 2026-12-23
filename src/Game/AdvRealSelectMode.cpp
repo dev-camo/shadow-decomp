@@ -18,12 +18,12 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_801E59B8.h"
-#include "Game/UnkState_802C7FC0.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/TPjsSceneTour.h"
 #include "Game/UnkManager_80044254.h"
+#include "Game/UnkMenuSettings_802B9EBC.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_801AC1B4.h"
 #include "Game/UnkObject_802B585C.h"
@@ -44,10 +44,19 @@ using Sonicteam::System::Singleton;
 namespace AdvReal {
 namespace SelectMode {
 
-/* The menu position: cur.field_0x0 and field_0x4 the story stage (column, row), field_0x8 the
- * expert icon below it, field_0xC and field_0x10 the extra column (names of the meanings
- * inferred). */
-static UnkState_802C7FC0 s_settings;
+/* The menu position (placeholder name after the settings' constructor at USA (GUPE8P) 0x802C7FC0;
+ * member names inferred). */
+struct UnkSelectValues_802C7FC0 {
+    /* 0x00 */ int column; /* the story stage */
+    /* 0x04 */ int row;
+    /* 0x08 */ bool expert; /* the expert icon below that stage */
+    /* 0x0C */ int slot;    /* the place in the extra column */
+    /* 0x10 */ bool extra;  /* the cursor is in the extra column */
+};
+CHECK_SIZEOF(UnkSelectValues_802C7FC0, 0x14);
+
+static UnkMenuSettings_802B9EBC<UnkSelectValues_802C7FC0> s_settings;
+CHECK_SIZEOF(UnkMenuSettings_802B9EBC<UnkSelectValues_802C7FC0>, 0x30);
 
 static const char *s_projectName = "csdFiles/SelectMode";
 
@@ -101,11 +110,11 @@ CHECK_SIZEOF(Phase::phaseImpl, 0x34);
 
 /* Clears the selections (behaviour from the body). */
 void Phase::phaseImpl::fn_802C7E9C() {
-    s_settings.cur.field_0x0 = 0;
-    s_settings.cur.field_0x4 = 2;
-    s_settings.cur.field_0x8 = false;
-    s_settings.cur.field_0xC = 5;
-    s_settings.cur.field_0x10 = false;
+    s_settings.Get().column = 0;
+    s_settings.Get().row = 2;
+    s_settings.Get().expert = false;
+    s_settings.Get().slot = 5;
+    s_settings.Get().extra = false;
 }
 
 Phase::phaseImpl::phaseImpl()
@@ -151,7 +160,7 @@ void Phase::phaseImpl::fn_802C7AAC(int state, bool restart) {
     } else {
         m_step = 1;
     }
-    s_settings.dirty = true;
+    s_settings.RequestRedraw();
     if (m_state == 3) {
         fn_80173878(1.0f, 0, 1);
     }
@@ -420,7 +429,7 @@ void Phase::phaseImpl::fn_802C5F60(int stage, int picture, bool selected, bool p
 
 /* Runs the menu (state 1): step 0 opens the three tours and goes to step 3; step 3 moves the
  * selection over the story grid (column, row), the expert icon below a story stage (expert) and
- * the extra row (slot, extra) with the pad directions, opens the panel on confirm when the
+ * the extra column (slot, extra) with the pad directions, opens the panel on confirm when the
  * stage has save data and leaves on cancel (step 2); step 4 starts the stage on confirm or closes
  * the panel on cancel; step 2 closes the tours and hands over to fn_802C7A84. Steps 3 and 4 wait
  * while m_busy is set (names of the steps inferred). The lookups must not return -1 when the
@@ -439,11 +448,11 @@ void Phase::phaseImpl::fn_802C7300() {
         break;
     case 3:
         if (!m_busy) {
-            int column = s_settings.cur.field_0x0;
-            int row = s_settings.cur.field_0x4;
-            bool expert = s_settings.cur.field_0x8;
-            int slot = s_settings.cur.field_0xC;
-            bool extra = s_settings.cur.field_0x10;
+            int column = s_settings.Get().column;
+            int row = s_settings.Get().row;
+            bool expert = s_settings.Get().expert;
+            int slot = s_settings.Get().slot;
+            bool extra = s_settings.Get().extra;
             if (fn_802B7D5C(3, 4)) {
                 if (extra) {
                     if (--slot < 0) {
@@ -527,30 +536,30 @@ void Phase::phaseImpl::fn_802C7300() {
                             0xE004, 0, NULL);
             }
 
-            if (column != s_settings.cur.field_0x0 || row != s_settings.cur.field_0x4 ||
-                expert != s_settings.cur.field_0x8 || slot != s_settings.cur.field_0xC ||
-                extra != s_settings.cur.field_0x10) {
+            if (column != s_settings.Get().column || row != s_settings.Get().row ||
+                expert != s_settings.Get().expert || slot != s_settings.Get().slot ||
+                extra != s_settings.Get().extra) {
                 bool moved = false;
                 if (fn_802BF3C0(column, row, false) != -1) {
-                    s_settings.cur.field_0x0 = column;
-                    s_settings.cur.field_0x4 = row;
-                    s_settings.cur.field_0x8 = expert;
+                    s_settings.Get().column = column;
+                    s_settings.Get().row = row;
+                    s_settings.Get().expert = expert;
                     moved = true;
                 }
-                if (extra != s_settings.cur.field_0x10) {
-                    /* The extra row has two slots per story row. */
+                if (extra != s_settings.Get().extra) {
+                    /* The extra column has two slots per story row. */
                     if (extra) {
-                        s_settings.cur.field_0xC = s_settings.cur.field_0x4 * 2;
-                        slot = s_settings.cur.field_0xC;
+                        s_settings.Get().slot = s_settings.Get().row * 2;
+                        slot = s_settings.Get().slot;
                     } else {
-                        s_settings.cur.field_0x4 = s_settings.cur.field_0xC / 2;
-                        slot = s_settings.cur.field_0xC;
+                        s_settings.Get().row = s_settings.Get().slot / 2;
+                        slot = s_settings.Get().slot;
                     }
-                    s_settings.cur.field_0x10 = extra;
+                    s_settings.Get().extra = extra;
                     moved = true;
                 }
-                if (slot != s_settings.cur.field_0xC) {
-                    s_settings.cur.field_0xC = slot;
+                if (slot != s_settings.Get().slot) {
+                    s_settings.Get().slot = slot;
                     moved = true;
                 }
                 if (moved) {
@@ -570,17 +579,8 @@ void Phase::phaseImpl::fn_802C7300() {
                             0xE003, 0, NULL);
                 fn_802C4334();
                 fn_802C7AAC(3, true);
-#if defined(VERSION_GUPE8P)
                 Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                    ->field_0x11C[0] = fn_802B7CE0();
-#else
-                /* Matching workaround: Japan and PAL make the same two calls but store
-                 * nothing; the source form behind that (possibly an inline whose body differs
-                 * by region) is unknown, so the calls are written out. Revisit when the field's
-                 * setter or another user of fn_802B7CE0 is recovered. */
-                fn_802B7CE0();
-                Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance();
-#endif
+                    ->SetCopiedState(fn_802B7CE0());
             } else if (fn_802B7D5C(2, 4)) {
                 m_step = 3;
                 m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003DA58("SelectClose", 1);
@@ -622,10 +622,10 @@ void Phase::phaseImpl::fn_802C6FB0(bool panelOpen) {
     field_0x28 = 3;
     for (int column = 0; column < 6; column++) {
         for (int row = 0; row < 5; row++) {
-            int icon = fn_802BF2EC(column, row, false);
-            if (icon != -1) {
+            int index = fn_802BF2EC(column, row, false);
+            if (index != -1) {
                 char name[0x20];
-                sprintf(name, "%04d", UnkObject_800B74B4::Instance()->GetRecord(icon)->field_0x0);
+                sprintf(name, "%04d", UnkObject_800B74B4::Instance()->GetRecord(index)->field_0x0);
                 RCPtr<CNode> node =
                     m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC().Get()->fn_803666B4(name);
                 if (node == lbl_805EE11C) {
@@ -638,31 +638,31 @@ void Phase::phaseImpl::fn_802C6FB0(bool panelOpen) {
                 }
             }
 
-            int story = fn_802BF3C0(column, row, false);
-            if (story != -1) {
-                const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(story);
+            index = fn_802BF3C0(column, row, false);
+            if (index != -1) {
+                const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(index);
                 if (stage != NULL) {
                     bool atCursor =
-                        column == s_settings.cur.field_0x0 && row == s_settings.cur.field_0x4;
+                        column == s_settings.Get().column && row == s_settings.Get().row;
                     bool selected = atCursor;
-                    if (s_settings.cur.field_0x8 || s_settings.cur.field_0x10) {
+                    if (s_settings.Get().expert || s_settings.Get().extra) {
                         selected = false;
                     }
-                    fn_802C54A0(story, stage->field_0x0, selected, panelOpen);
+                    fn_802C54A0(index, stage->field_0x0, selected, panelOpen);
                 }
             }
 
-            int expert = fn_802BF2EC(column, row, true);
-            if (expert != -1) {
-                const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(expert);
+            index = fn_802BF2EC(column, row, true);
+            if (index != -1) {
+                const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(index);
                 if (stage != NULL) {
                     bool atCursor =
-                        column == s_settings.cur.field_0x0 && row == s_settings.cur.field_0x4;
+                        column == s_settings.Get().column && row == s_settings.Get().row;
                     bool selected = atCursor;
-                    if (!s_settings.cur.field_0x8) {
+                    if (!s_settings.Get().expert) {
                         selected = false;
                     }
-                    fn_802C5F60(expert, stage->field_0x0, selected, panelOpen);
+                    fn_802C5F60(index, stage->field_0x0, selected, panelOpen);
                 }
             }
         }
@@ -673,8 +673,7 @@ void Phase::phaseImpl::fn_802C6FB0(bool panelOpen) {
             const UnkRecord_80176C3C *stage = UnkObject_800B74B4::Instance()->GetRecord(index);
             if (stage != NULL) {
                 fn_802C6784(index, stage->field_0x0, slot,
-                            s_settings.cur.field_0x10 && slot == s_settings.cur.field_0xC,
-                            panelOpen);
+                            s_settings.Get().extra && slot == s_settings.Get().slot, panelOpen);
             }
         }
     }
@@ -951,27 +950,15 @@ struct InfoItem {
 
 /* The panel's 4 by 4 grid of texts; fn_802C485C fills in the positions (name inferred). */
 struct InfoLayout {
-    /* 0x00 */ InfoItem items[16];
+    /* 0x00 */ InfoItem items[4][4];
 };
 CHECK_SIZEOF(InfoLayout, 0xC0);
 
 static const InfoLayout s_infoLayout = {{
-    {0x170C, 0.0f, 0.0f},
-    {0x16A9, 0.0f, 0.0f},
-    {0x16AA, 0.0f, 0.0f},
-    {0x16A8, 0.0f, 0.0f},
-    {0x16B4, 0.0f, 0.0f},
-    {0x16B0, 0.0f, 0.0f},
-    {0x16B0, 0.0f, 0.0f},
-    {0x16B0, 0.0f, 0.0f},
-    {0x16B1, 0.0f, 0.0f},
-    {0x16B0, 0.0f, 0.0f},
-    {0x16B0, 0.0f, 0.0f},
-    {0x16B0, 0.0f, 0.0f},
-    {0x16B2, 0.0f, 0.0f},
-    {0x16B0, 0.0f, 0.0f},
-    {0x16B0, 0.0f, 0.0f},
-    {0x16B0, 0.0f, 0.0f},
+    {{0x170C, 0.0f, 0.0f}, {0x16A9, 0.0f, 0.0f}, {0x16AA, 0.0f, 0.0f}, {0x16A8, 0.0f, 0.0f}},
+    {{0x16B4, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}},
+    {{0x16B1, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}},
+    {{0x16B2, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}},
 }};
 
 /* Draws the information panel of the selected stage (field_0x2C) from the save data: in mode 1
@@ -992,43 +979,43 @@ void Phase::phaseImpl::fn_802C485C() {
     /* The scale of the panel's text positions (always 1). */
     float scale = 1.0f;
     InfoLayout layout = s_infoLayout;
-    layout.items[0].x = s_left - s_columnWidth;
-    layout.items[0].y = s_top;
-    layout.items[1].x = s_left + s_columnWidth;
-    layout.items[1].y = s_top;
-    layout.items[2].x = s_left + 2.0f * s_columnWidth;
-    layout.items[2].y = s_top;
-    layout.items[3].x = s_left + 3.0f * s_columnWidth;
-    layout.items[3].y = s_top;
-    layout.items[4].x = s_left;
-    layout.items[4].y = s_top + s_rowHeight;
-    layout.items[5].x = s_left + s_columnWidth;
-    layout.items[5].y = s_top + s_rowHeight;
-    layout.items[6].x = s_left + 2.0f * s_columnWidth;
-    layout.items[6].y = s_top + s_rowHeight;
-    layout.items[7].x = s_left + 3.0f * s_columnWidth;
-    layout.items[7].y = s_top + s_rowHeight;
-    layout.items[8].x = s_left;
-    layout.items[8].y = s_top + 2.0f * s_rowHeight;
-    layout.items[9].x = s_left + s_columnWidth;
-    layout.items[9].y = s_top + 2.0f * s_rowHeight;
-    layout.items[10].x = s_left + 2.0f * s_columnWidth;
-    layout.items[10].y = s_top + 2.0f * s_rowHeight;
-    layout.items[11].x = s_left + 3.0f * s_columnWidth;
-    layout.items[11].y = s_top + 2.0f * s_rowHeight;
-    layout.items[12].x = s_left;
-    layout.items[12].y = s_top + 3.0f * s_rowHeight;
-    layout.items[13].x = s_left + s_columnWidth;
-    layout.items[13].y = s_top + 3.0f * s_rowHeight;
-    layout.items[14].x = s_left + 2.0f * s_columnWidth;
-    layout.items[14].y = s_top + 3.0f * s_rowHeight;
-    layout.items[15].x = s_left + 3.0f * s_columnWidth;
-    layout.items[15].y = s_top + 3.0f * s_rowHeight;
+    layout.items[0][0].x = s_left - s_columnWidth;
+    layout.items[0][0].y = s_top;
+    layout.items[0][1].x = s_left + s_columnWidth;
+    layout.items[0][1].y = s_top;
+    layout.items[0][2].x = s_left + 2.0f * s_columnWidth;
+    layout.items[0][2].y = s_top;
+    layout.items[0][3].x = s_left + 3.0f * s_columnWidth;
+    layout.items[0][3].y = s_top;
+    layout.items[1][0].x = s_left;
+    layout.items[1][0].y = s_top + s_rowHeight;
+    layout.items[1][1].x = s_left + s_columnWidth;
+    layout.items[1][1].y = s_top + s_rowHeight;
+    layout.items[1][2].x = s_left + 2.0f * s_columnWidth;
+    layout.items[1][2].y = s_top + s_rowHeight;
+    layout.items[1][3].x = s_left + 3.0f * s_columnWidth;
+    layout.items[1][3].y = s_top + s_rowHeight;
+    layout.items[2][0].x = s_left;
+    layout.items[2][0].y = s_top + 2.0f * s_rowHeight;
+    layout.items[2][1].x = s_left + s_columnWidth;
+    layout.items[2][1].y = s_top + 2.0f * s_rowHeight;
+    layout.items[2][2].x = s_left + 2.0f * s_columnWidth;
+    layout.items[2][2].y = s_top + 2.0f * s_rowHeight;
+    layout.items[2][3].x = s_left + 3.0f * s_columnWidth;
+    layout.items[2][3].y = s_top + 2.0f * s_rowHeight;
+    layout.items[3][0].x = s_left;
+    layout.items[3][0].y = s_top + 3.0f * s_rowHeight;
+    layout.items[3][1].x = s_left + s_columnWidth;
+    layout.items[3][1].y = s_top + 3.0f * s_rowHeight;
+    layout.items[3][2].x = s_left + 2.0f * s_columnWidth;
+    layout.items[3][2].y = s_top + 3.0f * s_rowHeight;
+    layout.items[3][3].x = s_left + 3.0f * s_columnWidth;
+    layout.items[3][3].y = s_top + 3.0f * s_rowHeight;
 
     Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEC5C(1.0f,
                                                                                               0);
-    Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->field_0x8 =
-        s_textScale;
+    Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->SetScale(
+        s_textScale);
     Singleton<UnkDigitFontLoader_80353AB0, CreateStatic<UnkDigitFontLoader_80353AB0> >::Instance()
         ->m_font->SetScale(s_digitScaleX, s_digitScaleY);
 
@@ -1037,29 +1024,31 @@ void Phase::phaseImpl::fn_802C485C() {
     switch (field_0x28) {
     case 1:
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
-            layout.items[0].text + field_0x2C, 1, layout.items[0].x, layout.items[0].y * scale,
-            false);
+            layout.items[0][0].text + field_0x2C, 1, layout.items[0][0].x,
+            layout.items[0][0].y * scale, false);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
-            layout.items[4].text, 1, layout.items[4].x, layout.items[4].y * scale, false);
+            layout.items[1][0].text, 1, layout.items[1][0].x, layout.items[1][0].y * scale, false);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
-            layout.items[8].text, 1, layout.items[8].x, layout.items[8].y * scale, false);
+            layout.items[2][0].text, 1, layout.items[2][0].x, layout.items[2][0].y * scale, false);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
-            layout.items[12].text, 1, layout.items[12].x, layout.items[12].y * scale, false);
-        const InfoItem *column;
+            layout.items[3][0].text, 1, layout.items[3][0].x, layout.items[3][0].y * scale, false);
         for (int i = 0; i < 3; i++) {
-            column = &layout.items[1 + i];
+            const InfoItem &titleItem = layout.items[0][i + 1];
+            const InfoItem &rankItem = layout.items[1][i + 1];
+            const InfoItem &scoreItem = layout.items[2][i + 1];
+            const InfoItem &timeItem = layout.items[3][i + 1];
             Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                ->fn_802BEEC8(column[0].text, 1, column[0].x, column[0].y * scale, false);
+                ->fn_802BEEC8(titleItem.text, 1, titleItem.x, titleItem.y * scale, false);
             if (record.field_0x4[i].field_0x0) {
                 Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                    ->fn_802BEEC8(0x16AB + record.field_0x4[i].rank, 1, column[4].x,
-                                  column[4].y * scale, false);
+                    ->fn_802BEEC8(0x16AB + record.field_0x4[i].rank, 1, rankItem.x,
+                                  rankItem.y * scale, false);
                 char score[0x20];
                 sprintf(score, "%8d", record.field_0x4[i].field_0x14);
                 Singleton<UnkDigitFontLoader_80353AB0,
                           CreateStatic<UnkDigitFontLoader_80353AB0> >::Instance()
-                    ->m_font->fn_800BC7BC(score, 0, column[8].x,
-                                          s_digitOffsetY + (column[8].y - 18.0f * s_digitScaleY));
+                    ->m_font->fn_800BC7BC(score, 0, scoreItem.x,
+                                          s_digitOffsetY + (scoreItem.y - 18.0f * s_digitScaleY));
                 char time[0x20];
                 if (record.field_0x4[i].field_0x8.m_minutes == 99 &&
                     record.field_0x4[i].field_0x8.m_seconds == 59 &&
@@ -1072,33 +1061,33 @@ void Phase::phaseImpl::fn_802C485C() {
                 }
                 Singleton<UnkDigitFontLoader_80353AB0,
                           CreateStatic<UnkDigitFontLoader_80353AB0> >::Instance()
-                    ->m_font->fn_800BC7BC(time, 0, column[12].x,
-                                          s_digitOffsetY + (column[12].y - 18.0f * s_digitScaleY));
+                    ->m_font->fn_800BC7BC(time, 0, timeItem.x,
+                                          s_digitOffsetY + (timeItem.y - 18.0f * s_digitScaleY));
             } else {
                 Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                    ->fn_802BEEC8(0x16B0, 1, column[4].x, column[4].y * scale, false);
+                    ->fn_802BEEC8(0x16B0, 1, rankItem.x, rankItem.y * scale, false);
                 Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                    ->fn_802BEEC8(0x16B0, 1, column[8].x, column[8].y * scale, false);
+                    ->fn_802BEEC8(0x16B0, 1, scoreItem.x, scoreItem.y * scale, false);
                 Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                    ->fn_802BEEC8(0x16B0, 1, column[12].x, column[12].y * scale, false);
+                    ->fn_802BEEC8(0x16B0, 1, timeItem.x, timeItem.y * scale, false);
             }
         }
         break;
     case 2: {
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
-            layout.items[0].text + field_0x2C, 1, layout.items[0].x, layout.items[0].y * scale,
-            false);
+            layout.items[0][0].text + field_0x2C, 1, layout.items[0][0].x,
+            layout.items[0][0].y * scale, false);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
-            layout.items[4].text, 1, layout.items[4].x, layout.items[4].y * scale, false);
+            layout.items[1][0].text, 1, layout.items[1][0].x, layout.items[1][0].y * scale, false);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
-            layout.items[8].text, 1, layout.items[8].x, layout.items[8].y * scale, false);
+            layout.items[2][0].text, 1, layout.items[2][0].x, layout.items[2][0].y * scale, false);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
-            layout.items[12].text, 1, layout.items[12].x, layout.items[12].y * scale, false);
+            layout.items[3][0].text, 1, layout.items[3][0].x, layout.items[3][0].y * scale, false);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
-            0x16AB + record.field_0x4[MISSION_NORMAL].rank, 1, layout.items[5].x,
-            layout.items[5].y * scale, false);
+            0x16AB + record.field_0x4[MISSION_NORMAL].rank, 1, layout.items[1][1].x,
+            layout.items[1][1].y * scale, false);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
-            0x16B0, 1, layout.items[9].x, layout.items[9].y * scale, false);
+            0x16B0, 1, layout.items[2][1].x, layout.items[2][1].y * scale, false);
         char time[0x20];
         if (record.field_0x4[MISSION_NORMAL].field_0x8.m_minutes == 99 &&
             record.field_0x4[MISSION_NORMAL].field_0x8.m_seconds == 59 &&
@@ -1111,8 +1100,8 @@ void Phase::phaseImpl::fn_802C485C() {
         }
         Singleton<UnkDigitFontLoader_80353AB0,
                   CreateStatic<UnkDigitFontLoader_80353AB0> >::Instance()
-            ->m_font->fn_800BC7BC(time, 0, layout.items[13].x,
-                                  s_digitOffsetY + (layout.items[13].y - 18.0f * s_digitScaleY));
+            ->m_font->fn_800BC7BC(time, 0, layout.items[3][1].x,
+                                  s_digitOffsetY + (layout.items[3][1].y - 18.0f * s_digitScaleY));
         break;
     }
     case 3: {
@@ -1127,12 +1116,7 @@ void Phase::phaseImpl::fn_802C485C() {
         break;
     }
     }
-    /* Matching workaround: the text object is taken into a local before the store, which keeps
-     * the 0.04 load after the call as in the original. Revisit if the store turns out to be an
-     * inline setter. */
-    UnkObject_802BF214 *text =
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance();
-    text->field_0x8 = 0.04f;
+    Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->SetScale(0.04f);
 }
 
 /* Draws the scene tours once the textures are loaded; false while they are not. field_0x30 counts
@@ -1194,23 +1178,26 @@ void Phase::phaseImpl::fn_802C4448() {
     }
 }
 
-/* Starts the selected stage: field_0x8 picks fn_802BF2EC's table, field_0x10 fn_802BF244's,
- * otherwise fn_802BF3C0's. Unchecked contract: the lookup returns a valid stage index (it returns
+/* Starts the selected stage: expert picks fn_802BF2EC's table, extra fn_802BF244's, otherwise
+ * fn_802BF3C0's. Unchecked contract: the lookup returns a valid stage index (it returns
  * -1 only for selections out of range, which the menu does not produce). */
 void Phase::phaseImpl::fn_802C4334() {
-    UnkStateFields_802C7FC0 &settings = s_settings.cur;
+    /* The original reads the story stage's column and row through a reference that it takes here
+     * and the other values directly (USA (GUPE8P) 0x802C4348 and 0x802C4360; the PS2 release
+     * (SLUS-21261) does the same, 0x5A3E44 and 0x5A3E68). */
+    const UnkSelectValues_802C7FC0 &settings = s_settings.Get();
     Singleton<UnkObject_801E59B8, CreateStatic<UnkObject_801E59B8> >::Instance()->fn_801E5858(5);
     StageSequence::Manager::SetNextMode(0);
     const UnkRecord_80176C3C *stage;
-    if (s_settings.cur.field_0x8) {
+    if (s_settings.Get().expert) {
         stage = UnkObject_800B74B4::Instance()->GetRecord(
-            fn_802BF2EC(settings.field_0x0, settings.field_0x4, false));
-    } else if (s_settings.cur.field_0x10) {
+            fn_802BF2EC(settings.column, settings.row, false));
+    } else if (s_settings.Get().extra) {
         stage =
-            UnkObject_800B74B4::Instance()->GetRecord(fn_802BF244(s_settings.cur.field_0xC, false));
+            UnkObject_800B74B4::Instance()->GetRecord(fn_802BF244(s_settings.Get().slot, false));
     } else {
         stage = UnkObject_800B74B4::Instance()->GetRecord(
-            fn_802BF3C0(settings.field_0x0, settings.field_0x4, false));
+            fn_802BF3C0(settings.column, settings.row, false));
     }
     lbl_80584720.field_0x00 = stage->field_0x0;
     fn_802062FC(&lbl_8057D6A0.field_0xCC);

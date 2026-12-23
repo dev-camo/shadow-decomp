@@ -10,8 +10,8 @@
  * (UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[record].field_0x4[i]) has
  * field_0x0 set. The select mode moves the first index with left and right and the second with up
  * and down, so they are read as column and row. */
-s32 fn_802BF244(s32 slot, bool cleared);
-s32 fn_802BF2EC(s32 column, s32 row, bool cleared);
-s32 fn_802BF3C0(s32 column, s32 row, bool cleared);
+int fn_802BF244(int slot, bool cleared);
+int fn_802BF2EC(int column, int row, bool cleared);
+int fn_802BF3C0(int column, int row, bool cleared);
 
 #endif

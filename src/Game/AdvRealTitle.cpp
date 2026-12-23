@@ -14,6 +14,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80117514.h"
+#include "Game/UnkMenuSettings_802B9EBC.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_801E59B8.h"
@@ -26,7 +27,6 @@
 #include "Game/fn_802B7CC0.h"
 #include "Game/fn_802C8308.h"
 #include "boost/shared_ptr.hpp"
-#include <cstring>
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -39,50 +39,23 @@ using Sonicteam::System::Singleton;
 namespace AdvReal {
 namespace Title {
 
-/* The indices of UnkTitleSettings_802BE300::Values::subMenu (names inferred). */
+/* The indices of UnkTitleValues_802BE300::subMenu (names inferred). */
 enum { kOnePlayer, kHard };
 
-/* The menu selections (placeholder name after its constructor at USA (GUPE8P) 0x802BE300; member
- * names inferred): the values being edited and the values last shown. They survive the phase, so
- * the menus open again on the last selection. */
-class UnkTitleSettings_802BE300 {
-  public:
-    struct Values {
-        /* 0x0 */ int field_0x0; /* never changed by this file */
-        /* 0x4 */ int menu;      /* the selected item of the main menu (s_menuItems) */
-        /* The selected items of the submenus: [kOnePlayer] of the one player menu
-         * (s_onePlayerItems) and [kHard] of the hard mode menu (s_hardItems). An array: the
-         * original copies these two words together (fn_802BD7DC, USA 0x802BD7F0). */
-        /* 0x8 */ int subMenu[2];
-    };
-
-    UnkTitleSettings_802BE300() {
-        fn_802BE330();
-    }
-
-    /* Clears the values, commits them and sets m_returnState to -1. */
-    void fn_802BE330() {
-        memset(&m_current, 0, sizeof(m_current));
-        fn_802BD7DC();
-        m_returnState = -1;
-    }
-
-    /* Commits the values (behaviour from the body). */
-    void fn_802BD7DC() {
-        m_committed = m_current;
-        m_redraw = false;
-    }
-
-    /* 0x00 */ Values m_current;
-    /* 0x10 */ Values m_committed;
-    /* 0x20 */ bool m_redraw; /* set when the phase changes state, cleared on commit */
-    /* The phaseImpl state to return to when the title phase is entered again (-1: none). */
-    /* 0x24 */ int m_returnState;
+/* The menu selections (placeholder name after the settings' constructor at USA (GUPE8P)
+ * 0x802BE300; member names inferred). */
+struct UnkTitleValues_802BE300 {
+    /* 0x0 */ int field_0x0; /* never changed by this file */
+    /* 0x4 */ int menu;      /* the selected item of the main menu (s_menuItems) */
+    /* The selected items of the submenus: [kOnePlayer] of the one player menu (s_onePlayerItems)
+     * and [kHard] of the hard mode menu (s_hardItems). An array: the original copies these two
+     * words together (USA 0x802BD7F0). */
+    /* 0x8 */ int subMenu[2];
 };
-CHECK_SIZEOF(UnkTitleSettings_802BE300::Values, 0x10);
-CHECK_SIZEOF(UnkTitleSettings_802BE300, 0x28);
+CHECK_SIZEOF(UnkTitleValues_802BE300, 0x10);
 
-static UnkTitleSettings_802BE300 s_settings;
+static UnkMenuSettings_802B9EBC<UnkTitleValues_802BE300> s_settings;
+CHECK_SIZEOF(UnkMenuSettings_802B9EBC<UnkTitleValues_802BE300>, 0x28);
 
 class Phase::phaseImpl {
   public:
@@ -208,7 +181,7 @@ void Phase::phaseImpl::fn_802BE0F4(int state, bool restart) {
     } else {
         m_step = 1;
     }
-    s_settings.m_redraw = true;
+    s_settings.RequestRedraw();
 }
 
 /* Enters m_nextState (see fn_802BE0F4). */
@@ -300,11 +273,7 @@ void Phase::phaseImpl::fn_802BDE40() {
  * one player menu (state 4), to phase 7 or to phase 2; step 3 waits for the message to be answered
  * with 2. */
 void Phase::phaseImpl::fn_802BDB18() {
-    /* Matching workaround: the selections are read through a local reference here and in
-     * fn_802BD808 and fn_802BD510. The original keeps the address of s_settings.m_current in a
-     * saved register from the prologue (USA 0x802BDB30); naming s_settings at each use reloads it.
-     * Revisit if the original source form (e.g. a settings accessor) is identified. */
-    UnkTitleSettings_802BE300::Values &current = s_settings.m_current;
+    UnkTitleValues_802BE300 &current = s_settings.Get();
     switch (m_step) {
     case 0:
         m_tours.fn_8003CE5C();
@@ -351,20 +320,11 @@ void Phase::phaseImpl::fn_802BDB18() {
                 }
             }
         }
-        /* The original computes the change test into a boolean first and then tests it (same in
-         * fn_802BD808 and fn_802BD510); the `||` form in place is 4 words shorter. */
-        bool changed;
-        if (s_settings.m_redraw) {
-            changed = true;
-        } else {
-            changed = memcmp(&s_settings.m_current, &s_settings.m_committed,
-                             sizeof(s_settings.m_current)) != 0;
-        }
-        if (changed) {
+        if (s_settings.IsChanged()) {
             m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DA58(s_menuItems[current.menu], 1);
             m_tours.fn_8003C8D8(s_sceneNames[0], false);
             m_tours.fn_8003C8D8(s_sceneNames[1], true);
-            s_settings.fn_802BD7DC();
+            s_settings.Commit();
         }
         break;
     case 2:
@@ -399,8 +359,7 @@ void Phase::phaseImpl::fn_802BDB18() {
  * set 2 (step 1); step 4 goes to phase 3 or 6, or to the hard mode menu (state 5); step 2 enters
  * m_nextState once the scenes are idle. */
 void Phase::phaseImpl::fn_802BD808() {
-    /* Matching workaround: see fn_802BDB18. */
-    UnkTitleSettings_802BE300::Values &current = s_settings.m_current;
+    UnkTitleValues_802BE300 &current = s_settings.Get();
     int hardItems = m_hardMode ? 1 : 0; /* the number of items after "1P_Selct" */
     switch (m_step) {
     case 0:
@@ -441,19 +400,12 @@ void Phase::phaseImpl::fn_802BD808() {
                             0xE002, 0, NULL);
             }
         }
-        bool changed;
-        if (s_settings.m_redraw) {
-            changed = true;
-        } else {
-            changed = memcmp(&s_settings.m_current, &s_settings.m_committed,
-                             sizeof(s_settings.m_current)) != 0;
-        }
-        if (changed) {
+        if (s_settings.IsChanged()) {
             m_tours.fn_8003CEAC(s_sceneNames[1])
                 ->fn_8003DA58(s_onePlayerItems[current.subMenu[kOnePlayer]], 1);
             m_tours.fn_8003C8D8(s_sceneNames[0], false);
             m_tours.fn_8003C8D8(s_sceneNames[1], true);
-            s_settings.fn_802BD7DC();
+            s_settings.Commit();
         }
         break;
     case 4:
@@ -488,8 +440,7 @@ void Phase::phaseImpl::fn_802BD808() {
  * set 1 and closes to the one player menu with set 2 (step 1); step 2 enters m_nextState once the
  * scenes are idle. */
 void Phase::phaseImpl::fn_802BD510() {
-    /* Matching workaround: see fn_802BDB18. */
-    UnkTitleSettings_802BE300::Values &current = s_settings.m_current;
+    UnkTitleValues_802BE300 &current = s_settings.Get();
     switch (m_step) {
     case 0:
         m_tours.fn_8003CE5C();
@@ -535,19 +486,12 @@ void Phase::phaseImpl::fn_802BD510() {
                             0xE002, 0, NULL);
             }
         }
-        bool changed;
-        if (s_settings.m_redraw) {
-            changed = true;
-        } else {
-            changed = memcmp(&s_settings.m_current, &s_settings.m_committed,
-                             sizeof(s_settings.m_current)) != 0;
-        }
-        if (changed) {
+        if (s_settings.IsChanged()) {
             m_tours.fn_8003CEAC(s_sceneNames[1])
                 ->fn_8003DA58(s_hardItems[current.subMenu[kHard]], 1);
             m_tours.fn_8003C8D8(s_sceneNames[0], false);
             m_tours.fn_8003C8D8(s_sceneNames[1], true);
-            s_settings.fn_802BD7DC();
+            s_settings.Commit();
         }
         break;
     case 2:
@@ -632,7 +576,7 @@ bool Phase::phaseImpl::fn_802BD0B4() {
     return false;
 }
 
-/* Opens the menu the title returns to (m_returnState, otherwise the title) and greys out the
+/* Opens the menu the title returns to (the return state, otherwise the title) and greys out the
  * select and back buttons when fn_802B7CC0 says so. */
 void Phase::phaseImpl::fn_802BCF14() {
     m_tours.fn_8003CE5C();
@@ -668,22 +612,22 @@ void Phase::phaseImpl::fn_802BCD00() {
     } else {
         m_hardMode = false;
         hardMode->SetHidden(1);
-        if (s_settings.m_current.subMenu[kOnePlayer] > 1) {
-            s_settings.m_current.subMenu[kOnePlayer] = 0;
+        if (s_settings.Get().subMenu[kOnePlayer] > 1) {
+            s_settings.Get().subMenu[kOnePlayer] = 0;
         }
     }
     RCPtr<CNode> resume =
         m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->fn_803666B4("resume");
     if (save->field_0x0.field_0x30.progress.field_0x6C == 0) {
         resume->SetHidden(1);
-        s_settings.m_current.subMenu[kHard] = 0;
+        s_settings.Get().subMenu[kHard] = 0;
         m_hardResume = false;
-        if (s_settings.m_current.subMenu[kHard] > 0) {
-            s_settings.m_current.subMenu[kHard] = 0;
+        if (s_settings.Get().subMenu[kHard] > 0) {
+            s_settings.Get().subMenu[kHard] = 0;
         }
     } else {
         resume->SetHidden(0);
-        s_settings.m_current.subMenu[kHard] = 1;
+        s_settings.Get().subMenu[kHard] = 1;
         m_hardResume = true;
     }
 }

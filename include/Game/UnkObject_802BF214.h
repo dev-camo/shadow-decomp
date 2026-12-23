@@ -44,6 +44,14 @@ class UnkObject_802BF214 {
      * UnkManager_80109D64 and sets field_0x8 to 0.04 (AdvReal::AdvFolder's constructor calls it;
      * behaviour from its body). */
     void fn_802BF1BC();
+    /* Stores the text scale. Matching workaround: an inferred inline member (name inferred),
+     * through which the select menu's fn_802C485C stores field_0x8. The PS2 release (SLUS-21261)
+     * expands this class's singleton getter in that function except in these two statements
+     * (0x5A4708 and 0x5A4D24): its compiler leaves the calls inside a statement that is itself one
+     * inline call. Revisit when a release with a copy turns up. */
+    void SetScale(float scale) {
+        field_0x8 = scale;
+    }
 
     /* 0x0 */ boost::shared_ptr<TMessageDisp> field_0x0;
     /* The scale that the draw functions store at 0x64 of the message data (0.04 from
