@@ -176,7 +176,7 @@ void TFogSet::fn_8016A3A4(u8 *active) {
 #endif
     memset(mask, 0, sizeof(mask));
     for (int i = 0; i < 0xA8; i++) {
-        if (object->fn_8003AA30(i, 1)) {
+        if (object->fn_8003AA30(i, TBlockManage::INSIDE_CURRENT_ROW)) {
             mask[i / 32] |= 1u << (i % 32);
         }
     }

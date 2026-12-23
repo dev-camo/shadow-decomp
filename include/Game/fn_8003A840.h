@@ -78,8 +78,10 @@ class UnkManager_8003A840 : public Sonicteam::System::Singleton<UnkManager_8003A
 
     /* Returns null when field_0x1810 is set or no part is free. Otherwise clears the first free
      * part and creates a LandALoadMananger that loads block's archive, named after data, into it,
-     * then returns the part. block is not checked. */
-    UnkBlockPart_8003A540 *CreatePart(UnkBlockFile_8003AB68 *data, int block);
+     * then returns the part. block is not checked. It is s32: TBlockManage::fn_8003A6B4 passes
+     * the value that it has converted for the array index (USA (GUPE8P) 0x8003A744); for an int
+     * the compiler would convert the index again. */
+    UnkBlockPart_8003A540 *CreatePart(UnkBlockFile_8003AB68 *data, s32 block);
     /* Frees a loaded part (state 5): finishes the objects of its models' handles, destroys their
      * worlds and the collision world, releases their texture dictionaries and frees the part.
      * Parts in other states are left as they are. */

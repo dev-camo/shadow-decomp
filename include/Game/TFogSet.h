@@ -92,9 +92,9 @@ class TFogSet : public Task {
      * used. */
     virtual void Update(float dt);
 
-    /* Sets active[i] to 1 for each fog record i whose field_0x0 has a bit set for an index for
-     * which fn_8003AA30 is true with mode 1 for lbl_8051CE88[field_0x28], and to 0 for the
-     * others. Only indices below 0x80 can mark a record. With a null block manager the
+    /* Sets active[i] to 1 for each fog record i whose field_0x0 has a bit set for the index of a
+     * block that is inside in the current row of lbl_8051CE88[field_0x28] (fn_8003AA30), and to 0
+     * for the others. Only indices below 0x80 can mark a record. With a null block manager the
      * original leaves active unset (USA (GUPE8P) 0x8016A3D0). Portable builds clear it.
      * active must point to 24 writable bytes (USA function start 0x8016A3A4). */
     void fn_8016A3A4(u8 *active);

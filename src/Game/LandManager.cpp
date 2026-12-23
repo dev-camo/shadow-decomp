@@ -219,7 +219,8 @@ void UnkManager_8003A840::Render(RwCamera *camera, int index) {
         } else {
             world = part->world;
         }
-        if (part->m_state == 5 && world != NULL && blocks->fn_8003AA30(part->m_block, 1)) {
+        if (part->m_state == 5 && world != NULL &&
+            blocks->fn_8003AA30(part->m_block, TBlockManage::INSIDE_CURRENT_ROW)) {
             RpWorldAddCamera(world, camera);
             RwCameraBeginUpdate(camera);
             SetRenderState(s_worldTable[index].renderFlags, world);
@@ -539,7 +540,7 @@ static void OnTexDictLoaded(void *result, void *user) {
     task->m_state = 5;
 }
 
-UnkBlockPart_8003A540 *UnkManager_8003A840::CreatePart(UnkBlockFile_8003AB68 *data, int block) {
+UnkBlockPart_8003A540 *UnkManager_8003A840::CreatePart(UnkBlockFile_8003AB68 *data, s32 block) {
     if (field_0x1810) {
         return NULL;
     }
