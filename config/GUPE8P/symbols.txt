@@ -2428,7 +2428,7 @@ end__Q23std92__vector_obj_imp<25UnkMotionRequest_8003DA58,Q23std38allocator<25Un
 __dt__25UnkMotionRequest_8003DA58Fv = .text:0x8003DB30; // type:function size:0x4C
 __ct__25UnkMotionRequest_8003DA58Fv = .text:0x8003DB7C; // type:function size:0x34
 fn_8003DBB0__13TPjsSceneTourFv = .text:0x8003DBB0; // type:function size:0x50
-__ct__13TPjsSceneTourFRCQ34Chao3CSD25RCPtr<Q34Chao3CSD6CScene> = .text:0x8003DC00; // type:function size:0x48
+__ct__13TPjsSceneTourFQ34Chao3CSD25RCPtr<Q34Chao3CSD6CScene> = .text:0x8003DC00; // type:function size:0x48
 __ct__Q23std82vector<25UnkMotionRequest_8003DA58,Q23std38allocator<25UnkMotionRequest_8003DA58>>Fv = .text:0x8003DC48; // type:function size:0x30
 __ct__Q23std88__vector_obj<25UnkMotionRequest_8003DA58,Q23std38allocator<25UnkMotionRequest_8003DA58>>Fv = .text:0x8003DC78; // type:function size:0x30
 __ct__Q23std92__vector_obj_imp<25UnkMotionRequest_8003DA58,Q23std38allocator<25UnkMotionRequest_8003DA58>>Fv = .text:0x8003DCA8; // type:function size:0x40
