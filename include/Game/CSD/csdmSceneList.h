@@ -14,7 +14,7 @@ namespace CSD {
 
 /* The key of the maps that hold scenes by name: the scene's own string, not a copy (class and
  * member names inferred). That the key is a class with an ordering of its own follows from two
- * things in the original. CSceneList::fn_8036F470 (USA (GUPE8P) 0x8036F470) builds a key from its
+ * things in the original. CSceneList::GetScene (USA (GUPE8P) 0x8036F470) builds a key from its
  * argument in a temporary. And the maps' value_compare calls std::less out of line, which GC/2.7
  * does only for an inline function that itself calls one, here operator<. */
 class SceneName {
@@ -39,8 +39,10 @@ class CSceneList : public CBase {
     /* The scenes of the list (inferred; not in the game, see csdmSceneList.cpp). */
     SceneMap::iterator begin();
     SceneMap::iterator end();
-    RCPtr<CScene> fn_8036F470(const char *name);
-    void fn_8036F4F0(const RCPtr<CScene> &scene);
+    /* The scene of that name, or a pointer that holds none. */
+    RCPtr<CScene> GetScene(const char *name);
+    /* Adds a scene under its name. */
+    void AddScene(const RCPtr<CScene> &scene);
 
     /* 0x00 */ SceneMap m_scenes;
 };

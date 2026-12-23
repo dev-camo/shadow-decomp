@@ -299,8 +299,8 @@ void Phase::phaseImpl::fn_802BBD48() {
         m_tours.fn_8003C8D8(s_sceneNames[5], true);
         m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003DA58("Open", 1);
         m_tours.fn_8003C8D8(s_sceneNames[4], true);
-        m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->fn_803666B4("R2")->SetPattern(1);
-        m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->fn_803666B4("L1")->SetPattern(1);
+        m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->GetNode("R2")->SetPattern(1);
+        m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->GetNode("L1")->SetPattern(1);
         m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DA58("LibraryOpen", 1);
         m_tours.fn_8003C8D8(s_sceneNames[1], true);
         m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003DA58("LibraryOpen", 1);
@@ -488,7 +488,7 @@ bool Phase::phaseImpl::fn_802BB7F8() {
         Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5504(
             s_projectName);
     if (m_project != NULL) {
-        RCPtr<CSceneList> scenes = m_project->fn_8036D598(0);
+        RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         m_tours.fn_8003CEF8(scenes, s_sceneNames, 7);
         m_effect = boost::shared_ptr<AdvCsdEffect>(new AdvCsdEffect(scenes));
         return true;
@@ -512,13 +512,13 @@ void Phase::phaseImpl::fn_802BB5EC() {
         "line502-602", "line502-603", "line503-602", "line503-603", "line503-604", "line504-603",
         "line504-604"};
     for (int i = 0; i < 55; i++) {
-        m_nodes[i] = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->fn_803666B4(lines[i]);
+        m_nodes[i] = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode(lines[i]);
     }
     if (fn_802B7CC0()) {
         RCPtr<CNode> node;
-        node = m_tours.fn_8003CEAC(s_sceneNames[6])->fn_8003CBEC()->fn_803666B4("select_btn");
+        node = m_tours.fn_8003CEAC(s_sceneNames[6])->fn_8003CBEC()->GetNode("select_btn");
         node->SetPattern(3);
-        node = m_tours.fn_8003CEAC(s_sceneNames[6])->fn_8003CBEC()->fn_803666B4("exit_btn");
+        node = m_tours.fn_8003CEAC(s_sceneNames[6])->fn_8003CBEC()->GetNode("exit_btn");
         node->SetPattern(3);
     }
 }
@@ -600,7 +600,7 @@ static u32 s_tint = 0xFFFFFFFF;
 void Phase::phaseImpl::fn_802BB190() {
     for (int item = 0; item < 4; item++) {
         RCPtr<CNode> node =
-            m_tours.fn_8003CEAC(s_sceneNames[3])->fn_8003CBEC()->fn_803666B4(s_menuItems[item]);
+            m_tours.fn_8003CEAC(s_sceneNames[3])->fn_8003CBEC()->GetNode(s_menuItems[item]);
         bool unavailable = false;
         switch (item) {
         case 1:
@@ -663,7 +663,7 @@ void Phase::phaseImpl::fn_802BABD4() {
     int record;
     for (record = 5; record < 0x1B; record++) {
         sprintf(name, "%04d", UnkObject_800B74B4::Instance()->GetRecord(record)->field_0x0);
-        node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->fn_803666B4(name);
+        node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->GetNode(name);
         for (int corner = 0; corner < 4; corner++) {
             node->SetColor(corner, s_stageColor);
         }
@@ -671,7 +671,7 @@ void Phase::phaseImpl::fn_802BABD4() {
     }
     for (int ending = 0; ending < 10; ending++) {
         sprintf(name, "%d", ending + 1);
-        node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->fn_803666B4(name);
+        node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->GetNode(name);
         for (int corner = 0; corner < 4; corner++) {
             node->SetColor(corner, s_endingColor);
         }
@@ -741,7 +741,7 @@ void Phase::phaseImpl::fn_802BABD4() {
             save->field_0x0.field_0x30.field_0x78[record].field_0x4[MISSION_NORMAL].field_0x0 ||
             save->field_0x0.field_0x30.field_0x78[record].field_0x4[MISSION_HERO].field_0x0) {
             sprintf(name, "%04d", UnkObject_800B74B4::Instance()->GetRecord(record)->field_0x0);
-            node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->fn_803666B4(name);
+            node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->GetNode(name);
             for (int corner = 0; corner < 4; corner++) {
                 node->SetColor(corner, s_clearedStageColor);
             }
@@ -751,7 +751,7 @@ void Phase::phaseImpl::fn_802BABD4() {
     for (int ending = 0; ending < 10; ending++) {
         if (save->field_0x0.field_0x30.field_0x16E0.Test(ending)) {
             sprintf(name, "%d", ending + 1);
-            node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->fn_803666B4(name);
+            node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->GetNode(name);
             for (int corner = 0; corner < 4; corner++) {
                 node->SetColor(corner, s_reachedEndingColor);
             }
@@ -780,7 +780,7 @@ void Phase::phaseImpl::fn_802BAA2C() {
         number = save->field_0x0.field_0x30.progress.field_0x4[index];
         char name[8];
         sprintf(name, "%04d", UnkObject_800B74B4::Instance()->GetRecord(number)->field_0x0);
-        node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->fn_803666B4(name);
+        node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->GetNode(name);
         if (node != NULL) {
             node->SetPattern(1);
         }
@@ -804,11 +804,11 @@ void Phase::phaseImpl::fn_802BA838() {
                 RCPtr<CNode> node;
                 for (int stage = 0; stage < 6; stage++) {
                     sprintf(name, "%04d", (stage + 1) * 100 + route[stage]);
-                    node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->fn_803666B4(name);
+                    node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->GetNode(name);
                     node->SetPattern(1);
                 }
                 sprintf(name, "%d", route[6] + 1);
-                node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->fn_803666B4(name);
+                node = m_tours.fn_8003CEAC(s_sceneNames[2])->fn_8003CBEC()->GetNode(name);
                 node->SetPattern(2);
                 break;
             }
@@ -854,19 +854,19 @@ static u32 s_middlePageRight = 0xFFFFFFFF;
  * with no page in its direction is dimmed. */
 void Phase::phaseImpl::fn_802BA1CC() {
     RCPtr<CNode> digit;
-    digit = m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->fn_803666B4("number_ll");
+    digit = m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->GetNode("number_ll");
     digit->SetPattern(m_page / 10);
-    digit = m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->fn_803666B4("number_lr");
+    digit = m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->GetNode("number_lr");
     digit->SetPattern(m_page % 10);
-    digit = m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->fn_803666B4("number_rl");
+    digit = m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->GetNode("number_rl");
     digit->SetPattern(m_pageCount / 10);
-    digit = m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->fn_803666B4("number_rr");
+    digit = m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->GetNode("number_rr");
     digit->SetPattern(m_pageCount % 10);
 
     RCPtr<CNode> right;
     RCPtr<CNode> left;
-    left = m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->fn_803666B4("arrow_left");
-    right = m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->fn_803666B4("arrow_right");
+    left = m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->GetNode("arrow_left");
+    right = m_tours.fn_8003CEAC(s_sceneNames[4])->fn_8003CBEC()->GetNode("arrow_right");
     if (left != NULL && right != NULL) {
         /* Matching workaround: the page count read once into a local gives the original's
          * register use in the last comparison (USA 0x802BA624); reading m_pageCount twice

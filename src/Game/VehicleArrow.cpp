@@ -75,7 +75,7 @@ VehicleArrowImpl::VehicleArrowImpl() {
         m_project = new CProject(*s_project);
 
         if (m_project != 0) {
-            m_project->fn_8036D598(0);
+            m_project->CreateScenes(0);
         }
     }
 }

@@ -36,7 +36,7 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_projec
     m_project = new CProject();
     TCsdSystem::Instance()->fn_800422A8(m_project, fn_800C02CC("CsdFiles/RouteDisplay"));
     m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/RouteDisplay", 0));
-    m_project->fn_8036D598(0);
+    m_project->CreateScenes(0);
 
     RCPtr<CScene> scene;
     scene = m_project->GetScene("IconsBG");
@@ -75,15 +75,15 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_projec
     scene = m_project->GetScene("Pics");
     for (int i = 0; i < 22; i++) {
         std::sprintf(name, "pic%s", stageNames[i]);
-        node = scene->fn_803666B4(name);
+        node = scene->GetNode(name);
         node->SetHidden(1);
     }
-    node = scene->fn_803666B4("cursor");
+    node = scene->GetNode("cursor");
     node->SetHidden(1);
 
     scene = m_project->GetScene("Arrows");
     for (int i = 0; i < 45; i++) {
-        node = scene->fn_803666B4(arrowNames[i]);
+        node = scene->GetNode(arrowNames[i]);
         node->SetHidden(1);
     }
 
@@ -96,7 +96,7 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_projec
         curStageId = UnkObject_800B74B4::Instance()->GetRecord(recIdx)->field_0x0;
         scene = m_project->GetScene("Pics");
         std::sprintf(name, "pic%04d", curStageId);
-        node = scene->fn_803666B4(name);
+        node = scene->GetNode(name);
         if (!node) {
             i++;
             continue;
@@ -104,13 +104,13 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_projec
         if (i < save->field_0x0.field_0x30.progress.field_0x0) {
             node->SetHidden(0);
         } else {
-            RCPtr<CNode> cursor(scene->fn_803666B4("cursor"));
+            RCPtr<CNode> cursor(scene->GetNode("cursor"));
             cursor->SetTranslation(node->GetTranslation());
         }
         if (i != 0) {
             scene = m_project->GetScene("Arrows");
             std::sprintf(name, "line%03d-%03d", prevStageId, curStageId);
-            node = scene->fn_803666B4(name);
+            node = scene->GetNode(name);
             if (node != NULL) {
                 node->SetHidden(0);
             }
@@ -134,7 +134,7 @@ int StageRouteDisplay::UnkSlot1() {
     if (m_project == 0) {
         return 2;
     }
-    m_project->fn_8036DAD4();
+    m_project->Update();
     m_elapsedTime += lbl_8057D6A0.field_0xC.field_0xC;
     RCPtr<CScene> scene;
     switch (m_state) {
@@ -154,7 +154,7 @@ int StageRouteDisplay::UnkSlot1() {
     case 1:
         scene = m_project->GetScene("Pics");
         if (m_elapsedTime > 2.0f) {
-            scene->fn_803666B4("cursor")->SetHidden(0);
+            scene->GetNode("cursor")->SetHidden(0);
         }
         if (scene->IsPaused()) {
             scene = m_project->GetScene("IconsBG");

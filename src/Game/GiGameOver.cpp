@@ -72,7 +72,7 @@ GiGameOver::GiGameOver(Task *parent) : Task(parent) {
     if (m_project != 0) {
         TCsdSystem::Instance()->fn_800422A8(m_project, fn_800C02CC(s_projectName));
         m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8(s_projectName, 0));
-        m_project->fn_8036D598(0);
+        m_project->CreateScenes(0);
 
         RCPtr<CScene> scene = m_project->GetScene("GameOver");
         if (scene != NULL) {
@@ -183,25 +183,25 @@ void GiGameOver::Update(float dt) {
 
     for (int corner = 0; corner < 4; corner++) {
         if (m_yes) {
-            scene->fn_803666B4("yes")->SetColor(corner, s_yesChosen);
-            scene->fn_803666B4("no")->SetColor(corner, s_noUnchosen);
+            scene->GetNode("yes")->SetColor(corner, s_yesChosen);
+            scene->GetNode("no")->SetColor(corner, s_noUnchosen);
         } else {
-            scene->fn_803666B4("yes")->SetColor(corner, s_yesUnchosen);
-            scene->fn_803666B4("no")->SetColor(corner, s_noChosen);
+            scene->GetNode("yes")->SetColor(corner, s_yesUnchosen);
+            scene->GetNode("no")->SetColor(corner, s_noChosen);
         }
     }
 
     if (m_state == 2) {
         if (m_yes) {
-            scene->fn_803666B4("yes")->ClearTint();
-            scene->fn_803666B4("no")->SetTint(s_noTint);
+            scene->GetNode("yes")->ClearTint();
+            scene->GetNode("no")->SetTint(s_noTint);
         } else {
-            scene->fn_803666B4("yes")->SetTint(s_yesTint);
-            scene->fn_803666B4("no")->ClearTint();
+            scene->GetNode("yes")->SetTint(s_yesTint);
+            scene->GetNode("no")->ClearTint();
         }
     }
 
-    m_project->fn_8036DAD4();
+    m_project->Update();
 }
 
 void GiGameOver::OnDraw(RednerDrawArgs &args) {

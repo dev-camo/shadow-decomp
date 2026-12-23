@@ -25,9 +25,9 @@ class AdvCsdEffect {
     /* Looks up the scenes named "Loop" and "Loop/Loop" in sceneList; each one that is found gets
      * the "Loop" motion and is resumed. Returns whether any was found. sceneList must be set. */
     bool fn_80355DAC(Chao::CSD::RCPtr<Chao::CSD::CSceneList> sceneList);
-    /* Passes texList to virtual slot 0x24 of each scene that is set. */
+    /* Draws each scene that is set with texList. */
     void fn_80355EB0(const Chao::CSD::RCPtr<Chao::CSD::CTexList> &texList);
-    /* Calls fn_80366F9C on each scene that is set. */
+    /* Updates each scene that is set by the default step. */
     void fn_80355F54();
 
     /* 0x0 */ Chao::CSD::RCPtr<Chao::CSD::CScene> m_scenes[2]; /* name inferred */

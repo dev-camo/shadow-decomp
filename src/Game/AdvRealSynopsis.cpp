@@ -546,8 +546,7 @@ void Phase::phaseImpl::fn_80341908() {
         m_scene = 0;
         m_pattern = m_nextPattern = 22;
         {
-            RCPtr<CNode> node =
-                m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003CBEC()->fn_803666B4("bg");
+            RCPtr<CNode> node = m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003CBEC()->GetNode("bg");
             node->SetPattern(m_pattern);
         }
         m_step = 1;
@@ -603,7 +602,7 @@ bool Phase::phaseImpl::fn_8034172C() {
         Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5504(
             s_projectName);
     if (m_project != NULL) {
-        RCPtr<CSceneList> scenes = m_project->fn_8036D598(0);
+        RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         if (scenes != lbl_805EE114 && m_tours.fn_8003CEF8(scenes, s_sceneNames, 3)) {
             return true;
         }
@@ -631,7 +630,7 @@ void Phase::phaseImpl::fn_803413D0() {
         case -1:
             m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003DA58("Open", 1);
             m_tours.fn_8003C8D8(s_sceneNames[0], true);
-            node = m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003CBEC()->fn_803666B4("bg");
+            node = m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003CBEC()->GetNode("bg");
             m_scene = 0;
             break;
         case 0:
@@ -639,13 +638,13 @@ void Phase::phaseImpl::fn_803413D0() {
             m_tours.fn_8003C8D8(s_sceneNames[0], true);
             m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DA58("Open", 1);
             m_tours.fn_8003C8D8(s_sceneNames[1], true);
-            node = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->fn_803666B4("bg");
+            node = m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003CBEC()->GetNode("bg");
             m_scene = 1;
             break;
         case 1:
             m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003DA58("Open", 1);
             m_tours.fn_8003C8D8(s_sceneNames[0], true);
-            node = m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003CBEC()->fn_803666B4("bg");
+            node = m_tours.fn_8003CEAC(s_sceneNames[0])->fn_8003CBEC()->GetNode("bg");
             m_tours.fn_8003CEAC(s_sceneNames[1])->fn_8003DA58("Close", 1);
             m_tours.fn_8003C8D8(s_sceneNames[1], true);
             m_scene = 0;

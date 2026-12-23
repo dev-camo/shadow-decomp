@@ -79,10 +79,10 @@ template <class T> class RCPtr : public CBase {
     }
 
     /* The object, or null for a pointer that holds none. A test against null and `!=` between two
-     * pointers go through this conversion; there is no operator!=. The Xbox release, which has the
-     * library's object layer without optimisation, shows it: the tests against null call copies of
-     * this function (0x171A70 for a scene, 0x2B6710 for a texture list), and fn_8036C8E0
-     * (0x2B5970) calls one for both sides of its comparison. */
+     * pointers go through this conversion; there is no operator!=. The North American Xbox release,
+     * which has the library's object layer without optimisation, shows it: the tests against null
+     * call copies of this function (0x171A70 for a scene, 0x2B6710 for a texture list), and
+     * CProject::ApplyOrderChange (0x2B5970) calls one for both sides of its comparison. */
     operator T *() const {
         if (m_holder != NULL) {
             return m_holder->m_pObject;

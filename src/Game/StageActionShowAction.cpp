@@ -32,7 +32,7 @@ ShowAction::ShowAction() : m_state(0) {
     if (m_project != 0) {
         TCsdSystem::Instance()->fn_800422A8(m_project, fn_800C02CC("CsdFiles/2P_Start"));
         m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/2P_Start", 0));
-        m_project->fn_8036D598(0);
+        m_project->CreateScenes(0);
     }
     lbl_8057D6A0.field_0x148.field_0x0[0] = 0;
     fn_801D522C(UnkSoundManagerSingleton_80053164::Instance());
@@ -177,7 +177,7 @@ void ShowAction::fn_8017458C() {
         break;
     }
     if (m_project != 0 && m_sceneStarted) {
-        m_project->fn_8036DAD4();
+        m_project->Update();
     }
 }
 

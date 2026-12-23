@@ -14,7 +14,7 @@ namespace CSD {
 class CPlatformRWDerived : public CPlatformRW {
   public:
     virtual ~CPlatformRWDerived();
-    virtual int fn_80363BE8();
+    virtual int IsBigEndian();
 };
 
 /* The RenderWare implementation of the library's allocator: its memory comes from RenderWare's
@@ -62,7 +62,7 @@ void InitLibraryRW(f32 width, f32 height) {
     lbl_80585A14 = 'NEND';
 }
 
-int CPlatformRWDerived::fn_80363BE8() {
+int CPlatformRWDerived::IsBigEndian() {
     return 1;
 }
 

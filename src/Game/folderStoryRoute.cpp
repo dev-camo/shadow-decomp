@@ -92,12 +92,12 @@ folderStoryRoute::~folderStoryRoute() {}
 /* Creates the "Root/StoryRoute" scenes and, when that gives a scene list, takes the three scenes
  * from it. */
 void folderStoryRoute::fn_800BBA1C(CProject *project) {
-    m_scenes = project->fn_8036D2FC("Root/StoryRoute", 0);
+    m_scenes = project->CreateScenes("Root/StoryRoute", 0);
 
     if (m_scenes != RCPtr<CSceneList>(0)) {
-        m_storyRoute.fn_800BAC10(m_scenes->fn_8036F470("StoryRoute"));
-        m_iconsBG.fn_800BAC10(m_scenes->fn_8036F470("SRIconsBG"));
-        m_icons.fn_800BAC10(m_scenes->fn_8036F470("SRIcons"));
+        m_storyRoute.fn_800BAC10(m_scenes->GetScene("StoryRoute"));
+        m_iconsBG.fn_800BAC10(m_scenes->GetScene("SRIconsBG"));
+        m_icons.fn_800BAC10(m_scenes->GetScene("SRIcons"));
     }
 }
 
@@ -114,7 +114,7 @@ void folderStoryRoute::fn_800BB7A4() {
 
     for (int i = 0; i < 0x20; i++) {
         const RouteIcon *icon = &lbl_804B4738[i];
-        RCPtr<CNode> node = m_iconsBG.fn_8003CBEC()->fn_803666B4(icon->node);
+        RCPtr<CNode> node = m_iconsBG.fn_8003CBEC()->GetNode(icon->node);
 
         if (node != RCPtr<CNode>(0)) {
             if (icon->bit == -1) {
@@ -170,7 +170,7 @@ void folderStoryRoute::fn_800BB3B4() {
 
     for (int i = 0; i < 0x37; i++) {
         const RouteLine *line = &lbl_804B4AE0[i];
-        RCPtr<CNode> node = m_storyRoute.fn_8003CBEC()->fn_803666B4(line->node);
+        RCPtr<CNode> node = m_storyRoute.fn_8003CBEC()->GetNode(line->node);
 
         if (node != RCPtr<CNode>(0)) {
             if (line->bit == -1) {
@@ -218,7 +218,7 @@ void folderStoryRoute::fn_800BB3B4() {
 
             sprintf(name, "line%3d-%3d", previous, stage);
 
-            RCPtr<CNode> node = m_storyRoute.fn_8003CBEC()->fn_803666B4(name);
+            RCPtr<CNode> node = m_storyRoute.fn_8003CBEC()->GetNode(name);
 
             if (node != RCPtr<CNode>(0)) {
                 for (int corner = 0; corner < 4; corner++) {
@@ -272,9 +272,9 @@ void folderStoryRoute::fn_800BAF94() {
         if (lbl_8057D6A0.field_0xA8.field_0x0 >= 600) {
             RCPtr<CNode> node;
 
-            node = m_icons.fn_8003CBEC()->fn_803666B4(lbl_805224D8[i].node);
+            node = m_icons.fn_8003CBEC()->GetNode(lbl_805224D8[i].node);
             node->SetHidden(1);
-            node = m_icons.fn_8003CBEC()->fn_803666B4(lbl_805224D8[i].shadow);
+            node = m_icons.fn_8003CBEC()->GetNode(lbl_805224D8[i].shadow);
             node->SetHidden(1);
         } else {
 #ifdef SHADOW_MATCHING
@@ -300,14 +300,14 @@ void folderStoryRoute::fn_800BAF94() {
 
                 sprintf(name, "%04d", static_cast<int>(target->field_0x0));
 
-                RCPtr<CNode> place = m_icons.fn_8003CBEC()->fn_803666B4(name);
+                RCPtr<CNode> place = m_icons.fn_8003CBEC()->GetNode(name);
 
                 if (place != RCPtr<CNode>(0)) {
                     RCPtr<CNode> node;
 
-                    node = m_icons.fn_8003CBEC()->fn_803666B4(lbl_805224D8[i].node);
+                    node = m_icons.fn_8003CBEC()->GetNode(lbl_805224D8[i].node);
                     node->SetTranslation(place->GetTranslation());
-                    node = m_icons.fn_8003CBEC()->fn_803666B4(lbl_805224D8[i].shadow);
+                    node = m_icons.fn_8003CBEC()->GetNode(lbl_805224D8[i].shadow);
                     node->SetTranslation(2.0f + place->GetTranslation().x,
                                          2.0f + place->GetTranslation().y);
                 }

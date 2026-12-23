@@ -139,10 +139,9 @@ void ResolveProject(Project **project, void *file) {
             return;
         }
 
-        /* The chunk sizes are byte-reversed when this platform slot (which the GameCube
-         * implementation answers with 1) returns nonzero. */
+        /* The chunk sizes are little-endian. */
         std::uint32_t size;
-        if (GetPlatform()->fn_80363BE8()) {
+        if (GetPlatform()->IsBigEndian()) {
             size = SwapU32(chunk->size);
         } else {
             size = chunk->size;

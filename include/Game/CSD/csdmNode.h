@@ -22,8 +22,9 @@ CHECK_SIZEOF(Chao::CSD::CNodeCallback, 0x4);
  * the body of its event are not known. */
 class CNodeObserver : public CObserverBase<CNode>, public CBase {
   public:
-    /* Called after the frame of the node's scene has advanced (see CNode::fn_8036A954). */
-    virtual void fn_0xC(CNode *node) = 0;
+    /* Called at the end of the update of the node's scene (see CNode::NotifyUpdate; name
+     * inferred). */
+    virtual void OnUpdate(CNode *node) = 0;
 };
 CHECK_SIZEOF(Chao::CSD::CNodeObserver, 0x10);
 

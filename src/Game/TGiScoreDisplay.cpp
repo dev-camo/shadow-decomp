@@ -124,22 +124,22 @@ TGiScoreDisplayImpl::TGiScoreDisplayImpl() {
     if (lbl_8057D6A0.field_0xA8.field_0xA) {
         m_project = new CProject;
         m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/2P_Star", 0));
-        m_project->fn_8036D598(0);
+        m_project->CreateScenes(0);
 
         RCPtr<CScene> scene;
         scene = m_project->GetScene("Star");
         if (scene != NULL) {
             RCPtr<CNode> node;
-            if ((node = scene->fn_803666B4("star1P_1"))) {
+            if ((node = scene->GetNode("star1P_1"))) {
                 node->SetHidden(1);
             }
-            if ((node = scene->fn_803666B4("star1P_2"))) {
+            if ((node = scene->GetNode("star1P_2"))) {
                 node->SetHidden(1);
             }
-            if ((node = scene->fn_803666B4("star2P_1"))) {
+            if ((node = scene->GetNode("star2P_1"))) {
                 node->SetHidden(1);
             }
-            if ((node = scene->fn_803666B4("star2P_2"))) {
+            if ((node = scene->GetNode("star2P_2"))) {
                 node->SetHidden(1);
             }
         }
@@ -199,28 +199,28 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
         RCPtr<CScene> scene = m_project->GetScene("Star");
         if (scene != NULL) {
             RCPtr<CNode> node;
-            if ((node = scene->fn_803666B4("star1P_1"))) {
+            if ((node = scene->GetNode("star1P_1"))) {
                 if (lbl_8057D6A0.field_0xCC.field_0x68 > 0) {
                     node->SetHidden(0);
                 } else {
                     node->SetHidden(1);
                 }
             }
-            if ((node = scene->fn_803666B4("star1P_2"))) {
+            if ((node = scene->GetNode("star1P_2"))) {
                 if (lbl_8057D6A0.field_0xCC.field_0x68 > 1) {
                     node->SetHidden(0);
                 } else {
                     node->SetHidden(1);
                 }
             }
-            if ((node = scene->fn_803666B4("star2P_1"))) {
+            if ((node = scene->GetNode("star2P_1"))) {
                 if (lbl_8057D6A0.field_0xCC.field_0x6C > 0) {
                     node->SetHidden(0);
                 } else {
                     node->SetHidden(1);
                 }
             }
-            if ((node = scene->fn_803666B4("star2P_2"))) {
+            if ((node = scene->GetNode("star2P_2"))) {
                 if (lbl_8057D6A0.field_0xCC.field_0x6C > 1) {
                     node->SetHidden(0);
                 } else {
@@ -228,7 +228,7 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
                 }
             }
         }
-        m_project->fn_8036DAD4();
+        m_project->Update();
         m_project->Draw();
     } else {
         UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), 0);

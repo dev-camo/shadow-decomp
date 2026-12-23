@@ -24,7 +24,7 @@ bool UnkObject_802BE4C0::fn_802BE410() {
 #if defined(VERSION_GUPE8P)
     m_loaded = m_project.LoadFile(TCsdSystem::Instance()->fn_800423B8(path, 0)) != 0;
     if (m_loaded) {
-        m_project.fn_8036D598(NULL);
+        m_project.CreateScenes(NULL);
     }
     return m_loaded;
 #else
@@ -32,7 +32,7 @@ bool UnkObject_802BE4C0::fn_802BE410() {
     if (m_project != NULL) {
         m_loaded = m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8(path, 0)) != 0;
         if (m_loaded) {
-            m_project->fn_8036D598(NULL);
+            m_project->CreateScenes(NULL);
         }
         return m_loaded;
     }

@@ -18,7 +18,7 @@ CNode::CNode(Node *element, const RCPtr<unsigned char> &ref, CMotionPalette *pal
     m_pattern = palette->GetPattern(&m_objects->pattern, elementRef);
     m_pattern->SetAspect(scene->GetAspect());
     m_pattern->SetNode(this);
-    field_0x30 = elementRef.name;
+    m_name = elementRef.name;
     m_scene = scene;
     if (fonts != NULL) {
         m_fonts = ::new (&m_objects->fonts) CFontCollection(*fonts);
@@ -39,8 +39,8 @@ CNode::~CNode() {
     Free(m_objects);
 }
 
-void CNode::fn_8036AEE0(u32 value) {
-    GetData()->field_0x8 = value;
+void CNode::SetEnabled(u32 enabled) {
+    GetData()->enabled = enabled;
 }
 
 Vector2 CNode::GetTranslation() const {
@@ -130,8 +130,8 @@ void CNode::SetValue(int index, s32 value) {
     m_pattern->SetValue(index, value);
 }
 
-void CNode::fn_8036A954() {
-    Notify(&CNodeObserver::fn_0xC, this);
+void CNode::NotifyUpdate() {
+    Notify(&CNodeObserver::OnUpdate, this);
     for (CallbackList::iterator callback = m_callbacks.begin(); callback != m_callbacks.end();) {
         if (!(*callback)->Invoke(this)) {
             callback = m_callbacks.erase(callback);
@@ -157,23 +157,23 @@ void CNode::ClearHidden() {
 
 /* Matching workaround: stand-in for a function the linker stripped from the game (inferred; the
  * body, name and signature are not the original's). No remaining function adds a channel to the
- * map that fn_8036A728 goes through. GC/2.7 places its copy of an inline function behind the first
- * function that uses it, and the copy of the destructor of the map's pair (USA (GUPE8P)
- * 0x8036A86C) stands between fn_8036A728 and ClearHidden, so a function defined here used it. The
- * E3 2005 prototype (G9SJ8P) and the PS2 release (SLUS-21261) have it there, too (0x8029FA10 and
- * 0x1692D0). Revisit if the real body is found. */
+ * map that CopyLinkedChannels goes through. GC/2.7 places its copy of an inline function behind the
+ * first function that uses it, and the copy of the destructor of the map's pair (USA (GUPE8P)
+ * 0x8036A86C) stands between CopyLinkedChannels and ClearHidden, so a function defined here used
+ * it. The E3 2005 prototype (G9SJ8P) and the PS2 release (SLUS-21261) have it there, too
+ * (0x8029FA10 and 0x1692D0). Revisit if the real body is found. */
 static void CNode_StrippedLinkChannel(CNode *node, EntryChannel channel,
                                       const RCPtr<CNode> &source) {
     node->m_channels.insert(std::pair<EntryChannel, RCPtr<CNode> >(channel, source));
 }
 
-void CNode::fn_8036A728() {
+void CNode::CopyLinkedChannels() {
     for (ChannelMap::iterator node = m_channels.begin(); node != m_channels.end(); ++node) {
-        fn_8036A44C(node);
+        CopyLinkedChannel(node);
     }
 }
 
-void CNode::fn_8036A44C(ChannelMap::iterator &node) {
+void CNode::CopyLinkedChannel(ChannelMap::iterator &node) {
     switch (node->first) {
     case CHANNEL_HIDDEN:
         SetHidden(node->second->GetHidden());

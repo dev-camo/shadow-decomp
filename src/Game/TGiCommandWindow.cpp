@@ -120,7 +120,7 @@ TGiCommandWindowImpl::TGiCommandWindowImpl() {
 
     m_projects[0] = new CProject;
     m_projects[0]->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/CommandWindow", 0));
-    m_projects[0]->fn_8036D598(0);
+    m_projects[0]->CreateScenes(0);
     InitScenes(m_projects[0]);
 
     for (int i = 0; i < 2; i++) {
@@ -138,7 +138,7 @@ TGiCommandWindowImpl::TGiCommandWindowImpl() {
                                             fn_800C02CC("CsdFiles/2P_CommnandWindow"));
         m_projects[1]->LoadFile(
             TCsdSystem::Instance()->fn_800423B8("CsdFiles/2P_CommandWindow", 0));
-        m_projects[1]->fn_8036D598(0);
+        m_projects[1]->CreateScenes(0);
         InitScenes(m_projects[1]);
     }
 
@@ -206,7 +206,7 @@ void TGiCommandWindowImpl::Update(float dt) {
 
     for (int i = 0; i < 2; i++) {
         if (m_projects[i] != 0) {
-            m_projects[i]->fn_8036DAD4();
+            m_projects[i]->Update();
         }
     }
 }
@@ -359,9 +359,9 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *en
         if (window->patterns[0].icon == ICON_NONE) {
             scene->SetSpeed(1.0f);
             scene->Resume();
-            node = scene->fn_803666B4("icon_gun");
+            node = scene->GetNode("icon_gun");
             node->SetPattern(next.patterns[0].icon);
-            node = scene->fn_803666B4("button1");
+            node = scene->GetNode("button1");
             node->SetPattern(next.patterns[0].button);
         } else {
             scene->SetSpeed(-1.0f);
@@ -380,9 +380,9 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *en
             if (next.patterns[1].icon != ICON_NONE && window->patterns[1].icon == ICON_NONE) {
                 scene->SetSpeed(1.0f);
                 scene->Resume();
-                node = scene->fn_803666B4("icon_car");
+                node = scene->GetNode("icon_car");
                 node->SetPattern(next.patterns[1].icon);
-                node = scene->fn_803666B4("button2");
+                node = scene->GetNode("button2");
                 node->SetPattern(next.patterns[1].button);
             } else {
                 scene->SetSpeed(-1.0f);

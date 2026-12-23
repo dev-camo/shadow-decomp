@@ -77,9 +77,9 @@ class TPjsCsd {
     bool fn_8003FB10();
     /* Draws the project when there is one and the byte at 0x805E3780 (USA) is set. */
     void fn_8003FDF4();
-    /* Without a project, returns false and leaves field_0x50 unchanged. Otherwise calls the
-     * project's fn_8036DAD4; when the scene's last frame has reached the motion's end it starts
-     * the next queued motion (fn_8003FB10). field_0x50 then becomes false when the scene is
+    /* Without a project, returns false and leaves field_0x50 unchanged. Otherwise updates the
+     * project by the default step; when the scene's last frame has reached the motion's end it
+     * starts the next queued motion (fn_8003FB10). field_0x50 then becomes false when the scene is
      * missing or its motion has ended with nothing queued, and true otherwise. Returns false
      * without a scene, otherwise true (result type inferred). */
     bool fn_8003FE2C();

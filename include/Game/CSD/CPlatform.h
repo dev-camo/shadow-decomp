@@ -27,8 +27,10 @@ class CPlatform : public CBase {
     /* Receives the text of PrintError and PrintFatalError (name inferred); CPlatformRW's is
      * empty. */
     virtual void Print(const char *message) = 0;
-    /* The implementation returns 1. */
-    virtual int fn_80363BE8() = 0;
+    /* Whether the target is big-endian (name inferred from its three callers, which choose a byte
+     * order by it). The implementation returns 1, that of the North American Xbox release
+     * (0x335880) returns 0. */
+    virtual int IsBigEndian() = 0;
     /* Slots called by RenderState; the parameters are inferred from its calls (the array is
      * RenderState's three words at 0x30, passed with their count). The implementations
      * read only the first argument: fn_803632E4 sets two render states from a mode of 0 or 1, and

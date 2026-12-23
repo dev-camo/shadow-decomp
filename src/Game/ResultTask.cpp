@@ -630,10 +630,10 @@ void ResultTask::OnLoaded(UnkFileRequest_80045044 *request) {
 
     task->m_project.Load(request->data, request->field_0x8, 0);
     fn_80049B34(request->data);
-    RCPtr<CSceneList> scenes = task->m_project.fn_8036D598(0);
+    RCPtr<CSceneList> scenes = task->m_project.CreateScenes(0);
     if (scenes != RCPtr<CSceneList>(0)) {
-        task->m_main.fn_800BAC10(scenes->fn_8036F470("Main"));
-        task->m_rank.fn_800BAC10(scenes->fn_8036F470("Rank"));
+        task->m_main.fn_800BAC10(scenes->GetScene("Main"));
+        task->m_rank.fn_800BAC10(scenes->GetScene("Rank"));
         task->m_main.fn_8003D9B0();
         task->m_rank.fn_8003D9B0();
         task->m_main.fn_8003DA58(s_openMotions[task->m_type], 1);
@@ -756,7 +756,7 @@ bool ResultTask::RevealNext(float dt) {
  * It sets state 7 and returns when the "Rank" scene has no "rank_alphabet" node. kind is left unset
  * for type 3 while field_0x9 is clear, so type 3 must reach it with field_0x9 set. */
 void ResultTask::ShowRank() {
-    RCPtr<CNode> node = m_rank.fn_8003CBEC()->fn_803666B4("rank_alphabet");
+    RCPtr<CNode> node = m_rank.fn_8003CBEC()->GetNode("rank_alphabet");
     if (node == RCPtr<CNode>(0)) {
         m_state = 7;
         return;

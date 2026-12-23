@@ -294,7 +294,7 @@ bool fn_801E1EB8(void) {
         ->DeleteFinished();
     fn_801E1BD4();
     g_unclampedFrameTime = l_measuredFrameTime;
-    Chao::CSD::fn_803649F8(l_frameTime);
+    Chao::CSD::SetDefaultStep(l_frameTime);
 
     int frames = lbl_8057D6A0.field_0xC.field_0x0;
 

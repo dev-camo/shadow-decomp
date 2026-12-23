@@ -6,10 +6,10 @@
  * copy of an inline function behind the first function that uses it, so the copies that no
  * remaining function explains show where the stripped ones stood and what they used. The E3 2005
  * prototype (G9SJ8P), which was compiled with more inlining, has copies at six of these places,
- * too. One constructor, AddObserver, GetField0x84 and the functions named CScene_Stripped... stand
- * in for the stripped ones; the bodies, names and signatures are inferred, not the original's, and
- * the linker strips them again. Addresses are those of the USA release (GUPE8P). */
-/* Matching workaround: <cmath> is included as in csdAccess.cpp. CScene::fn_80367500 addresses each
+ * too. One constructor, AddObserver, GetParent and the functions named CScene_Stripped... stand in
+ * for the stripped ones; the bodies, names and signatures are inferred, not the original's, and the
+ * linker strips them again. Addresses are those of the USA release (GUPE8P). */
+/* Matching workaround: <cmath> is included as in csdAccess.cpp. CScene::Initialize addresses each
  * of its .rodata constants separately. */
 #include <cmath>
 #include <new>
@@ -74,7 +74,7 @@ void CScene::Copy(const CResourceBase<Scene> &other) {
         m_fonts = ::new (&m_objects->fonts) CFontCollection(*scene.m_fonts);
     }
     CreatePalette();
-    field_0x84 = scene.field_0x84;
+    m_parent = scene.m_parent;
     m_lastFrame = scene.m_lastFrame;
     m_frame = scene.m_frame;
     m_speed = scene.m_speed;
@@ -87,7 +87,7 @@ void CScene::Copy(const CResourceBase<Scene> &other) {
     m_motionIndex = scene.m_motionIndex;
 }
 
-void CScene::fn_80367500() {
+void CScene::Initialize() {
     m_motion = NULL;
     m_fonts = NULL;
     m_motionIndex = -1;
@@ -95,24 +95,24 @@ void CScene::fn_80367500() {
     m_frame = 0.0f;
     m_speed = 1.0f;
     m_palette = NULL;
-    field_0x84.Reset(NULL);
+    m_parent.Reset(NULL);
     m_rootPattern = NULL;
     m_paused = 0;
-    field_0xC0 = NULL;
-    field_0xAC = 0.0f;
+    m_name = NULL;
+    m_drawOrder = 0.0f;
     m_project = NULL;
     if (m_objects == NULL) {
         m_objects = static_cast<SceneObjects *>(Alloc(sizeof(SceneObjects), __FILE__, __LINE__));
     }
 }
 
-const char *CScene::fn_803674F8() const {
-    return field_0xC0;
+const char *CScene::GetName() const {
+    return m_name;
 }
 
 /* Matching workaround: stand-in for a stripped function (see the file comment). The copies of
  * CMotion's copy constructor and of CResourceBase<Motion>::Copy (0x80367460, 0x803674B8) stand
- * between fn_803674F8 and SetMotion. Revisit if the real body is found. */
+ * between GetName and SetMotion. Revisit if the real body is found. */
 static void CScene_StrippedSetMotion(CScene *scene, const CMotion &motion) {
     scene->m_motion = ::new (&scene->m_objects->motion) CMotion(motion);
 }
@@ -187,16 +187,16 @@ void CScene::CreatePalette() {
     }
 }
 
-void CScene::fn_80366F9C() {
-    fn_803669B8(s_defaultStep);
+void CScene::Update() {
+    Update(s_defaultStep);
 }
 
-void CScene::fn_803669B8(f32 step) {
+void CScene::Update(f32 step) {
     if (GetData() == NULL) {
         return;
     }
 
-    Notify(&CSceneObserver::fn_8036F96C, this);
+    Notify(&CSceneObserver::OnBeforeUpdate, this);
     for (CallbackList::iterator callback = m_beforeUpdateCallbacks.begin();
          callback != m_beforeUpdateCallbacks.end();) {
         if (!(*callback)->Invoke(this)) {
@@ -238,8 +238,8 @@ void CScene::fn_803669B8(f32 step) {
     }
 
     MotionPattern *parent = NULL;
-    if (field_0x84 != NULL) {
-        parent = field_0x84->GetMotionPattern()->GetData();
+    if (m_parent != NULL) {
+        parent = m_parent->GetMotionPattern()->GetData();
     } else if (m_rootPattern != NULL) {
         m_rootPattern->UpdateTransform();
         parent = m_rootPattern->GetData();
@@ -252,11 +252,11 @@ void CScene::fn_803669B8(f32 step) {
 
     NodeMap::iterator node;
     for (node = m_nodes.begin(); node != m_nodes.end(); ++node) {
-        node->second->fn_8036A728();
+        node->second->CopyLinkedChannels();
     }
     UpdatePalette(m_palette->GetData(), GetData(), motion, fonts, m_frame, parent);
 
-    Notify(&CSceneObserver::fn_8036F970, this);
+    Notify(&CSceneObserver::OnAfterUpdate, this);
     for (CallbackList::iterator callback = m_afterUpdateCallbacks.begin();
          callback != m_afterUpdateCallbacks.end();) {
         if (!(*callback)->Invoke(this)) {
@@ -268,7 +268,7 @@ void CScene::fn_803669B8(f32 step) {
 
     if (m_paused == 0) {
         m_lastFrame = m_frame;
-        m_frame += step * (m_speed * GetData()->field_0x8);
+        m_frame += step * (m_speed * GetData()->frameRate);
         if (m_frame > m_endFrame) {
             m_frame = m_endFrame;
         } else if (m_frame < m_startFrame) {
@@ -278,17 +278,17 @@ void CScene::fn_803669B8(f32 step) {
 
     for (node = m_nodes.begin(); node != m_nodes.end(); ++node) {
         if (node->second->GetObserverCount() > 0) {
-            node->second->fn_8036A954();
+            node->second->NotifyUpdate();
         }
     }
 }
 
-void CScene::fn_803667A4(const RCPtr<CTexList> &textures) {
+void CScene::Draw(const RCPtr<CTexList> &textures) {
     if (GetData() == NULL) {
         return;
     }
 
-    Notify(&CSceneObserver::fn_8036F974, this);
+    Notify(&CSceneObserver::OnBeforeDraw, this);
     for (CallbackList::iterator callback = m_beforeDrawCallbacks.begin();
          callback != m_beforeDrawCallbacks.end();) {
         if (!(*callback)->Invoke(this)) {
@@ -306,7 +306,7 @@ void CScene::fn_803667A4(const RCPtr<CTexList> &textures) {
     DrawScene(GetData(), textures, fonts, m_palette->GetData());
     GetPlatform()->End();
 
-    Notify(&CSceneObserver::fn_8036F978, this);
+    Notify(&CSceneObserver::OnAfterDraw, this);
     for (CallbackList::iterator callback = m_afterDrawCallbacks.begin();
          callback != m_afterDrawCallbacks.end();) {
         if (!(*callback)->Invoke(this)) {
@@ -317,9 +317,9 @@ void CScene::fn_803667A4(const RCPtr<CTexList> &textures) {
     }
 }
 
-void CScene::fn_8036674C() {
-    SetMotionStart(GetData()->field_0xC);
-    SetMotionEnd(GetData()->field_0x10);
+void CScene::ResetFrames() {
+    SetMotionStart(GetData()->startFrame);
+    SetMotionEnd(GetData()->endFrame);
     SetFrame(m_startFrame);
 }
 
@@ -348,16 +348,16 @@ f32 CScene::GetMotionEnd() const {
     return m_endFrame;
 }
 
-RCPtr<CNode> CScene::fn_803666B4(const char *name) {
-    UnkNodeEntry_80366640 element = fn_80366640(name);
+RCPtr<CNode> CScene::GetNode(const char *name) {
+    UnkNodeEntry_80366640 element = FindNodeEntry(name);
 
     if (element.name != NULL) {
-        return fn_80366468(&element);
+        return GetNode(&element);
     }
     return RCPtr<CNode>(NULL);
 }
 
-UnkNodeEntry_80366640 CScene::fn_80366640(const char *name) {
+UnkNodeEntry_80366640 CScene::FindNodeEntry(const char *name) {
     const UnkNodeEntry_80366640 *node = FindNode(name, GetData());
 
     if (node != NULL) {
@@ -369,7 +369,7 @@ UnkNodeEntry_80366640 CScene::fn_80366640(const char *name) {
     return result;
 }
 
-RCPtr<CNode> CScene::fn_80366468(const UnkNodeEntry_80366640 *elementRef) {
+RCPtr<CNode> CScene::GetNode(const UnkNodeEntry_80366640 *elementRef) {
     if (elementRef != NULL) {
         SceneNodeKey key(elementRef->layer, elementRef->element);
         NodeMap::iterator found = m_nodes.find(key);
@@ -386,10 +386,10 @@ RCPtr<CNode> CScene::fn_80366468(const UnkNodeEntry_80366640 *elementRef) {
     return RCPtr<CNode>(NULL);
 }
 
-void CScene::fn_803663C0(const RCPtr<CNode> &node) {
-    field_0x84 = node;
-    if (field_0x84 != NULL && fn_8036635C()) {
-        field_0x84->fn_8036A20C();
+void CScene::SetParent(const RCPtr<CNode> &node) {
+    m_parent = node;
+    if (m_parent != NULL && HasRootMatrix()) {
+        m_parent->fn_8036A20C();
     }
     if (m_rootPattern != NULL) {
         delete m_rootPattern;
@@ -397,7 +397,7 @@ void CScene::fn_803663C0(const RCPtr<CNode> &node) {
     }
 }
 
-int CScene::fn_8036635C() const {
+int CScene::HasRootMatrix() const {
     const MotionPalette *palette = m_palette->GetData();
     const Scene *scene = GetData();
 
@@ -414,7 +414,7 @@ void CScene::SetRootPattern(const CMotionPattern *pattern) {
         delete m_rootPattern;
         m_rootPattern = NULL;
     }
-    field_0x84.Reset(NULL);
+    m_parent.Reset(NULL);
     if (pattern != NULL) {
         m_rootPattern = CSD_NEW CMotionPattern(*pattern);
     }
@@ -512,8 +512,9 @@ static void CScene_StrippedRemoveObserver(CScene *scene, CSceneObserver *observe
 
 /* Matching workaround: stand-in for a stripped function (see the file comment). The copies that
  * an insertion into the node map uses (0x80365824-0x80365958: the constructors and destructors of
- * the pairs and the key's copy constructor) stand here and not behind fn_80366468. The PS2 release
- * has two of them here, too (0x175470 and 0x175610). Revisit if the real body is found. */
+ * the pairs and the key's copy constructor) stand here and not behind the GetNode that inserts a
+ * node (0x80366468). The PS2 release has the key's copy constructor here, too (0x175610), and that
+ * of RCPtr<CNode> (0x175470). Revisit if the real body is found. */
 static void CScene_StrippedAddNode(CScene *scene, const SceneNodeKey &key,
                                    const RCPtr<CNode> &node) {
     scene->m_nodes.insert(std::pair<SceneNodeKey, RCPtr<CNode> >(key, node));
@@ -546,48 +547,48 @@ static void CScene_StrippedRemoveNodeObserver(CNode *node, CNodeObserver *observ
 
 /* Matching workaround: stand-in for a stripped function (see the file comment and
  * SubjectBase::RemoveObservers). The copy of Notify and those around it (0x8036542C-0x803655D0)
- * stand here and not behind fn_803667A4, the first remaining function that calls Notify. In the E3
- * 2005 prototype the order of the copies (0x802978EC-0x80297954) fits two functions that called
+ * stand here and not behind Draw, the first remaining function that calls Notify. In the E3 2005
+ * prototype the order of the copies (0x802978EC-0x80297954) fits two functions that called
  * RemoveObservers. Revisit if the real body is found. */
 static void CScene_StrippedRemoveObservers(CScene *scene) {
     scene->RemoveObservers();
 }
 
-f32 CScene::fn_80365424() const {
-    return field_0xAC;
+f32 CScene::GetDrawOrder() const {
+    return m_drawOrder;
 }
 
 /* Matching workaround: stand-in for a stripped function (see the file comment). The constructors
  * of CScene's bases and members (among 0x80364A04-0x80365424) are used by no remaining function of
  * this file. The default constructor did not use them either: the game has its copy from
  * csdmProject.cpp (0x8036C018), and the linker would have kept one from this file, which comes
- * first. The parameters are those of fn_803648DC, which starts with the initialization that a
- * scene from the default constructor has already had. Revisit if the real body is found. */
-CScene::CScene(Scene *scene, const RCPtr<unsigned char> &ref, const char *key, CProject *project,
+ * first. The parameters are those of Attach, which starts with the initialization that a scene
+ * from the default constructor has already had. Revisit if the real body is found. */
+CScene::CScene(Scene *scene, const RCPtr<unsigned char> &ref, const char *name, CProject *project,
                const CFontCollection *fonts)
     : m_objects(NULL) {
-    fn_803648DC(scene, ref, key, project, fonts);
+    Attach(scene, ref, name, project, fonts);
 }
 
-void fn_803649F8(f32 step) {
+void SetDefaultStep(f32 step) {
     s_defaultStep = step;
 }
 
-void CScene::fn_803648DC(Scene *scene, const RCPtr<unsigned char> &ref, const char *key,
-                         CProject *project, const CFontCollection *fonts) {
-    fn_80367500();
-    Attach(scene, ref);
-    field_0xC0 = key;
+void CScene::Attach(Scene *scene, const RCPtr<unsigned char> &ref, const char *name,
+                    CProject *project, const CFontCollection *fonts) {
+    Initialize();
+    CResourceBase<Scene>::Attach(scene, ref);
+    m_name = name;
     if (fonts != NULL) {
         m_fonts = ::new (&m_objects->fonts) CFontCollection(*fonts);
     }
     CreatePalette();
-    fn_8036674C();
-    field_0xAC = scene->field_0x4 + 1.0f;
+    ResetFrames();
+    m_drawOrder = scene->drawOrder + 1.0f;
     m_project = project;
 }
 
-void CScene::fn_80364538(const CFontCollection *fonts) {
+void CScene::SetFonts(const CFontCollection *fonts) {
     if (m_fonts != NULL) {
         m_fonts->~CFontCollection();
         m_fonts = NULL;
@@ -641,12 +642,12 @@ f32 CScene::GetMotionEnd(const char *name) {
 
 /* Matching workaround: a getter that nothing in the game calls (see the file comment). GC/2.7 puts
  * the vtables of the classes a file uses in the reverse order of their first use. CFontCollection's
- * (0x8055FE68) is first used by fn_80364538, and behind it are 0x1C bytes for the two of
+ * (0x8055FE68) is first used by SetFonts, and behind it are 0x1C bytes for the two of
  * RCPtr<CNode>'s holder (zero in the game, because the linker keeps another file's), so a function
- * defined after fn_80364538 used RCPtr<CNode>. That it returned the scene's only member of that
- * type is inferred. Revisit if the real body is found. */
-RCPtr<CNode> CScene::GetField0x84() const {
-    return field_0x84;
+ * defined after SetFonts used RCPtr<CNode>. That it returned the scene's only member of that type
+ * is inferred. Revisit if the real body is found. */
+RCPtr<CNode> CScene::GetParent() const {
+    return m_parent;
 }
 
 } // namespace CSD

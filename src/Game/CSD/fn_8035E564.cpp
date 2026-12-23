@@ -65,7 +65,7 @@ void DrawLayer(const Scene *scene, const LayerData *layer, const RCPtr<CTexList>
 
 void DrawElement(const Scene *scene, const Node *element, const RCPtr<CTexList> &texList,
                  const FontCollection *fonts, MotionPattern *entry) {
-    if (element->field_0x8 != 0 && entry->field_0x20 == 0 && entry->field_0x140 != 0) {
+    if (element->enabled != 0 && entry->field_0x20 == 0 && entry->field_0x140 != 0) {
         switch (element->type) {
         case 0:
             /* Not drawn. */
