@@ -151,10 +151,13 @@ Game/PathCtrl.cpp:
 	.sdata2     start:0x805F1EE8 end:0x805F1EF8
 
 Game/fn_80018F1C.cpp:
-	.text       start:0x80018F1C end:0x8001C4B8
-
-Game/fn_8001C4B8.cpp:
-	.text       start:0x8001C4B8 end:0x8001C4F8
+	.text       start:0x80018F1C end:0x8001C4F8
+	.ctors      start:0x804AA248 end:0x804AA24C
+	.rodata     start:0x804AAD20 end:0x804AAD60
+	.bss        start:0x805711D0 end:0x80571220
+	.sdata      start:0x805E3B50 end:0x805E3B58
+	.sbss       start:0x805EE610 end:0x805EE628
+	.sdata2     start:0x805F1EF8 end:0x805F1F08
 
 Game/fn_8001C4F8.cpp:
 	.text       start:0x8001C4F8 end:0x8001E858

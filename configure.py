@@ -620,8 +620,8 @@ config.libs = [
             Object(Matching, "Game/fn_8001102C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_800115DC.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_80015B60.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/PathCtrl.cpp", cflags=cflags_game_noauto),
-            Object(NonMatching, "Game/fn_80018F1C.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PathCtrl.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80018F1C.cpp", cflags=cflags_game_cpp),
             Object(
                 Matching,
                 "Game/DefaultDebugListener.cpp",
@@ -641,7 +641,6 @@ config.libs = [
             Object(Matching, "Game/PlayerBehaviorDarkSpin.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorElectricCircuit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Player.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_8001C4B8.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/fn_8001C4F8.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_8001E858.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/fn_800221A8.cpp", cflags=cflags_game_noauto),

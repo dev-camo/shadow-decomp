@@ -90,11 +90,11 @@ CHECK_SIZEOF(UnkPathLink_80017E2C, 0x54);
  * constructs the weak pointer at 0xC and clears the bytes at 0x14 and 0x15; the assignment at
  * 0x800179BC copies the floats, assigns the weak pointer and copies the two bytes. fn_80018F1C
  * assigns the weak pointer to a temporary PathCtrl's m_data (0x80018F48), and the flags query at
- * 0x80019320 locks it and reads the first word, as PathCtrl::GetFlags does. The list insertion
- * helper at 0x8001AE40 stores the low bytes of its third and fourth arguments (r5, r6);
- * fn_80018F1C reads the first to choose the endpoint and direction, and fn_8001C5D8 compares the
- * second with its flag. Their meanings are not established, so they stay u8. The element
- * destructor (0x800187E8) releases the weak pointer through its destructor at 0x80017404. */
+ * 0x80019320 locks it and reads the first word, as PathCtrl::GetFlags does.
+ * UnkJointPathList_80019910::fn_8001AE40 stores its two flags in the two bytes; fn_80018F1C reads
+ * the first to choose the endpoint and direction, and fn_8001C5D8 compares the second with its
+ * flag. Their meanings are not established, so they stay u8. The element destructor (0x800187E8)
+ * releases the weak pointer through its destructor at 0x80017404. */
 struct JointPathData {
     /* 0x00 */ UnkRotation3 rot;
     /* 0x0C */ boost::weak_ptr<PathData> m_data;
@@ -107,16 +107,10 @@ struct JointPathData {
     u32 fn_80019320() const;
 };
 
-/* Appends a joint record for path with the two flags to joints (behaviour from its body;
- * placeholder name). */
-void fn_8001AE40(std::list<JointPathData> &joints, const boost::weak_ptr<PathData> &path,
-                 bool field_0x14, bool field_0x15);
 CHECK_SIZEOF(JointPathData, 0x18);
 CHECK_OFFSETOF(JointPathData, m_data, 0xC);
 CHECK_OFFSETOF(JointPathData, field_0x14, 0x14);
 
-/* Path data record pointed to by PathCtrl::m_data (placeholder name; only field_0x0 flags word is
- * read in PlayerPath.cpp). */
 /* One 0x20-byte path point (placeholder name). */
 struct UnkPathPoint_8001974C {
     /* 0x00 */ RwV3d position;        /* converted with fn_800169F8 (inferred) */
@@ -145,14 +139,25 @@ struct UnkPathPoints_80016AAC {
  * +0x40 in fn_8001995C use that constructor too. Their destructor calls in
  * fn_8001977C and the delete in Player::PathImpl::fn_800ACB90 all reach 0x80019910.
  * It passes 0 for the base destruction at 0x80016E80, followed by 0x80016ECC and
- * 0x80016F18. This is one layer above the three destructors of the recovered list.
- * Whether the outer class belongs to the game or the library is unknown. */
+ * 0x80016F18. This is one layer above the three destructors of the recovered list. The class is
+ * the game's: fn_8001AE40 is a member of it. */
 class UnkJointPathList_80019910 : public std::list<JointPathData> {
   public:
-    ~UnkJointPathList_80019910();
+    /* Appends a joint record for path with the two flags (behaviour from its body; placeholder
+     * name). In the North American Xbox release it is a member function, which takes the weak
+     * pointer by value (0x46580, ret 0x10). */
+    void fn_8001AE40(boost::weak_ptr<PathData> path, bool field_0x14, bool field_0x15) {
+        JointPathData joint;
+        joint.m_data = path;
+        joint.field_0x14 = field_0x14;
+        joint.field_0x15 = field_0x15;
+        push_back(joint);
+    }
 };
 CHECK_SIZEOF(UnkJointPathList_80019910, 0xC);
 
+/* SonicteamUSA::System::PathData (class name from the RTTI strings of its shared pointer's counter,
+ * USA (GUPE8P) 0x804AA72C): the path that PathCtrl::m_data points to. */
 struct PathData {
     /* 0x00 */ u32 field_0x0;
     /* 0x04 */ u32 field_0x4;       /* the path number fn_8001C7B4 looks up */
@@ -160,11 +165,13 @@ struct PathData {
                                        record's list (fn_8001A058) */
     /* 0x0C */ Vector3 boxHigh;     /* corners of the box around the path's points (fn_8001A0EC) */
     /* 0x18 */ Vector3 boxLow;
-    /* 0x24 */ UnkPathPoints_80016AAC *field_0x24;   /* the points PathCtrl::field_0x8 indexes */
-    /* 0x28 */ std::vector<float> field_0x28;        /* one value per point (fn_80016478) */
-    /* 0x34 */ UnkJointPathList_80019910 field_0x34; /* the joints at the start (inferred) */
-    /* 0x40 */ UnkJointPathList_80019910 field_0x40; /* the joints at the end (inferred) */
-    /* 0x4C */ UnkPathLink_80017E2C *field_0x4C;     /* returned by PathCtrl::fn_80017DBC */
+    /* 0x24 */ const UnkPathPoints_80016AAC *field_0x24; /* the points PathCtrl::field_0x8
+                                                            indexes */
+    /* 0x28 */ std::vector<float> field_0x28;            /* each point's distance from the first
+                                                            one (fn_80019684) */
+    /* 0x34 */ UnkJointPathList_80019910 field_0x34;     /* the joints at the start (inferred) */
+    /* 0x40 */ UnkJointPathList_80019910 field_0x40;     /* the joints at the end (inferred) */
+    /* 0x4C */ UnkPathLink_80017E2C *field_0x4C;         /* returned by PathCtrl::fn_80017DBC */
     /* 0x50 */ u8 field_0x50;
     /* 0x51 */ u8 field_0x51; /* when set, fn_8001AF0C joins nothing at the path's start */
     /* 0x52 */ u8 field_0x52; /* when set, fn_8001AF0C joins nothing at the path's end */
@@ -172,7 +179,7 @@ struct PathData {
     /* Takes its ids and box from points (behaviour from its body, USA 0x8001995C). When
      * ownsPoints is set, the destructor frees points with fn_80049B34. startDistance is left
      * for UnkPathLink_80017E2C::fn_8001A058 to set. */
-    PathData(UnkPathPoints_80016AAC *points, u8 ownsPoints);
+    PathData(const UnkPathPoints_80016AAC *points, u8 ownsPoints);
     ~PathData();
     /* Path data live in the game's allocator (kind 2, USA 0x80019394); the deleting
      * destructor (USA 0x8001977C) frees them with fn_80049B34. */
@@ -181,6 +188,11 @@ struct PathData {
         fn_80049B34(memory);
     }
 
+    /* The number of points (name inferred). The PS2 release (SLUS-21261) keeps a copy of it
+     * (0x2A4750), which its versions of fn_80018F1C and fn_80019AFC call. */
+    int GetPointCount() const {
+        return field_0x24->count;
+    }
     /* The point with this index, or null when it is out of range (behaviour from its body; the
      * name is a placeholder). */
     UnkPathPoint_8001974C *fn_8001974C(int index);
@@ -297,13 +309,15 @@ class PathCtrl {
     /* The current point index counted from the start of the travel direction: field_0x8 when
      * field_0x54 is clear, otherwise the index from the last point. Moving backwards from the
      * last point first steps field_0x8 back one point and resets field_0xC (behaviour from its
-     * body; the name is a placeholder). */
+     * body; the name is a placeholder). The count is read once through GetPointCount() and once
+     * directly, as in the PS2 release, whose joint walk expands this function (0x2A4420: the call
+     * at 0x2A4630, the direct read at 0x2A44AC). */
     u32 fn_80016AAC() {
         PathData *data = fn_80016B48();
         if (data == 0) {
             return 0;
         }
-        if (field_0x54 && field_0x8 == data->field_0x24->count - 1) {
+        if (field_0x54 && field_0x8 == data->GetPointCount() - 1) {
             field_0x8 = field_0x8 - 1;
             field_0xC = 1.0f;
         }
@@ -366,7 +380,7 @@ class PathCtrl {
         if (data == 0) {
             return;
         }
-        if (field_0x54 && index == data->field_0x24->count - 1) {
+        if (field_0x54 && index == data->GetPointCount() - 1) {
             if (data->field_0x40.size() != 0 && !stayOnPath) {
                 u8 reversed;
                 m_data = fn_80017B48(&reversed);
@@ -377,7 +391,7 @@ class PathCtrl {
             field_0xC = 0.0f;
             index = index - 1;
         }
-        field_0x8 = field_0x54 ? (data->field_0x24->count - 2 - index) : index;
+        field_0x8 = field_0x54 ? (data->GetPointCount() - 2 - index) : index;
     }
 
     u32 GetFlags() const {
@@ -493,7 +507,8 @@ Vector3 *fn_8001DFCC(Vector3 *dst, const RwV3d *vector);
  * the negation of weak_ptr::expired at USA (GUPE8P) 0x80016980). */
 bool fn_800ABDCC(SonicteamUSA::System::PathCtrl *path);
 
-/* External two-vector record read by fn_8001DB08. */
+/* A plane with a zero point and a zero normal (Game/fn_80018F1C.cpp), for callers of fn_8001DB08
+ * whose path is not mirrored. */
 extern Plane lbl_80570B50;
 
 /* Additional PathCtrl / branch helpers used by Game/PlayerPath.cpp. */
