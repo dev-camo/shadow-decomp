@@ -3,15 +3,6 @@
 #include <cstdint>
 #include <cstring>
 
-/* Matching workaround: this inferred macro decodes the same 32-bit word format in the
- * header, name list and relocation loop. This unit has no separate converter. An inline
- * function changes register allocation in the constructor. Revisit if its original
- * definition is found. Pass a local because the swap reads its argument four times. */
-#define TABLE_WORD(value, nativeOrder)                                                             \
-    ((nativeOrder) ? (value)                                                                       \
-                   : ((((value) & 0xFF) << 24) | (((value) & 0xFF00) << 8) |                       \
-                      (((value) & 0xFF0000) >> 8) | (((value) & 0xFF000000) >> 24)))
-
 namespace {
 
 /* Inferred from the header reads and the start of the payload. */
@@ -26,6 +17,22 @@ struct TableHeader {
     unsigned char field_0x18[8];
 };
 CHECK_SIZEOF(TableHeader, 0x20);
+
+/* Returns a 32-bit word of the file in the machine's byte order (name inferred).
+ *
+ * Matching workaround: no known build has a copy of this function; the North American Xbox release
+ * expands it at the same twelve places. With a macro in its place, nine words of the constructor
+ * differ in all three regions. The function would also explain why the constructor calls
+ * fn_8040E818, which GC/2.7 expands automatically unless its body has a call that can be expanded,
+ * but the file matches without automatic inlining too, so the call alone does not prove it.
+ * Revisit if a build that keeps the function turns up. */
+inline unsigned int ConvertWord(unsigned int value, bool nativeOrder) {
+    if (nativeOrder) {
+        return value;
+    }
+    return ((value & 0xFF) << 24) | ((value & 0xFF00) << 8) | ((value & 0xFF0000) >> 8) |
+           ((value & 0xFF000000) >> 24);
+}
 
 } // namespace
 
@@ -72,7 +79,7 @@ extern "C" void fn_8040E818(void *data, const unsigned char *stream, unsigned in
         unsigned int value = *word;
         if (value) {
             *word = static_cast<unsigned int>(reinterpret_cast<std::uintptr_t>(data) +
-                                              TABLE_WORD(value, nativeOrder));
+                                              ConvertWord(value, nativeOrder));
         }
     }
 }
@@ -88,34 +95,27 @@ UnkTable_8040E61C::UnkTable_8040E61C(void *data) {
     nativeOrder = (header->byteOrder == 'B') == bigEndian;
 #endif
 
-    unsigned int raw = header->dataSize;
-    dataSize = TABLE_WORD(raw, nativeOrder);
-    raw = header->relocationSize;
-    relocationSize = TABLE_WORD(raw, nativeOrder);
-    raw = header->nameCount;
-    nameCount = TABLE_WORD(raw, nativeOrder);
-    raw = header->field_0x10;
-    field_0x10 = TABLE_WORD(raw, nativeOrder);
+    dataSize = ConvertWord(header->dataSize, nativeOrder);
+    relocationSize = ConvertWord(header->relocationSize, nativeOrder);
+    nameCount = ConvertWord(header->nameCount, nativeOrder);
+    field_0x10 = ConvertWord(header->field_0x10, nativeOrder);
 
     // The original computes the section boundaries from the file words again.
-    raw = header->nameCount;
-    unsigned int nameBytes = TABLE_WORD(raw, nativeOrder) * 8;
-    raw = header->field_0x10;
-    unsigned int otherBytes = TABLE_WORD(raw, nativeOrder) * 8;
+    unsigned int nameBytes =
+        ConvertWord(header->nameCount, nativeOrder) * sizeof(UnkTableName_8040E61C);
+    unsigned int otherBytes = ConvertWord(header->field_0x10, nativeOrder) * 8;
     unsigned char *cursor = reinterpret_cast<unsigned char *>(header + 1);
     field_0x14 = cursor;
-    raw = header->dataSize;
-    cursor += TABLE_WORD(raw, nativeOrder);
+    cursor += ConvertWord(header->dataSize, nativeOrder);
     relocations = cursor;
-    raw = header->relocationSize;
-    cursor += TABLE_WORD(raw, nativeOrder);
+    cursor += ConvertWord(header->relocationSize, nativeOrder);
     names = reinterpret_cast<UnkTableName_8040E61C *>(cursor);
     cursor += nameBytes;
     field_0x20 = cursor;
     cursor += otherBytes;
     strings = reinterpret_cast<char *>(cursor);
-    raw = header->relocationSize;
-    fn_8040E818(field_0x14, relocations, TABLE_WORD(raw, nativeOrder), nativeOrder);
+    fn_8040E818(field_0x14, relocations, ConvertWord(header->relocationSize, nativeOrder),
+                nativeOrder);
 }
 
 UnkTable_8040E61C::~UnkTable_8040E61C() {
@@ -138,25 +138,13 @@ UnkTable_8040E61C::~UnkTable_8040E61C() {
     }
 }
 
-void *fn_8040E4BC(UnkTable_8040E61C *table, const char *name) {
-    bool nativeOrder;
-    const char *strings;
-    const UnkTableName_8040E61C *entry;
-    unsigned int remaining;
-
-    entry = table->names;
-    remaining = table->nameCount;
-    strings = table->strings;
-    nativeOrder = table->nativeOrder;
-    while (remaining) {
-        unsigned int nameOffset = entry->nameOffset;
-        if (std::strcmp(name, strings + TABLE_WORD(nameOffset, nativeOrder)) == 0) {
-            unsigned int dataOffset = entry->dataOffset;
-            return static_cast<unsigned char *>(table->field_0x14) +
-                   TABLE_WORD(dataOffset, table->nativeOrder);
+void *UnkTable_8040E61C::fn_8040E4BC(const char *name) const {
+    const UnkTableName_8040E61C *entry = names;
+    for (unsigned int i = nameCount; i > 0; --i, ++entry) {
+        if (std::strcmp(name, strings + ConvertWord(entry->nameOffset, nativeOrder)) == 0) {
+            return static_cast<unsigned char *>(field_0x14) +
+                   ConvertWord(entry->dataOffset, nativeOrder);
         }
-        --remaining;
-        ++entry;
     }
     return NULL;
 }
