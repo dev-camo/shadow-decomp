@@ -1,66 +1,10 @@
-/* The game threads (SonicteamUSA::System::Thread) and their registry (UnkObject_80359424). File
- * name inferred from the class. Definitions are in reverse address order (deferred inlining
- * emits functions last-defined first). */
+/* The game threads (SonicteamUSA::System::Thread). File name inferred from the class. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Thread.h"
 #include <cstring>
 #include "Game/Singleton.h"
+#include "Game/UnkObject_80359424.h"
 #include <dolphin/os.h>
-
-int UnkObject_80359424::Register(SonicteamUSA::System::Thread *thread) {
-    BOOL enabled = OSDisableInterrupts();
-    OSDisableScheduler();
-
-    int id = m_next;
-    m_entries[m_next].thread = thread;
-    m_entries[m_next].used = 1;
-
-    int index = m_next;
-    do {
-        if (++index >= 128) {
-            index = 0;
-        }
-    } while (m_entries[index].used != 0 && index != m_next);
-    m_next = index;
-
-    OSEnableScheduler();
-    OSRestoreInterrupts(enabled);
-    return id;
-}
-
-void UnkObject_80359424::Unregister(int id) {
-    m_entries[id].thread = 0;
-    m_entries[id].used = 0;
-}
-
-void UnkObject_80359424::DeleteFinished() {
-    OSWakeupThread(&m_queue);
-
-    for (int i = 0; i < 128; i++) {
-        const Entry &entry = m_entries[i];
-        /* Matching workaround: the original branches twice on the same occupancy test
-         * (USA 0x803594B0 and 0x803594B4). A single check shortens the function from 148
-         * to 144 bytes. Revisit if the original slot lookup becomes known. */
-        if (entry.used) {
-            if (entry.used && entry.thread && entry.thread->m_finished) {
-                delete entry.thread;
-            }
-        }
-    }
-}
-
-UnkObject_80359424::UnkObject_80359424() {
-    m_next = 0;
-    m_entries = new Entry[128];
-    memset(m_entries, 0, sizeof(Entry) * 128);
-    OSInitThreadQueue(&m_queue);
-}
-
-UnkObject_80359424::~UnkObject_80359424() {
-    if (m_entries != 0) {
-        delete[] m_entries;
-        m_entries = 0;
-    }
-}
 
 namespace SonicteamUSA {
 namespace System {

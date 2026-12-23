@@ -38,9 +38,17 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 namespace WarpHole {
 
-/* A table of one word per com id (placeholder name after its creating function, USA (GUPE8P)
- * 0x80129504; the class has no RTTI). A ManagerTask created with a com id of 0 or more sets that
- * entry to 1 and clears it when it is destroyed. The methods are named after the functions that
+/* Whether a warp with a given com id is under way (names inferred). An enum: an entry of the table
+ * below takes four bytes here and one byte in the PS2 release (SLUS-21261), whose clearing
+ * functions at 0x364CC0 and 0x364CD0 clear 0x100 bytes. */
+enum UnkWarpState {
+    WARP_STATE_IDLE = 0,
+    WARP_STATE_BUSY = 1,
+};
+
+/* A table of one entry per com id (placeholder name after its creating function, USA (GUPE8P)
+ * 0x80129504; the class has no RTTI). A ManagerTask created with a com id of 0 or more makes that
+ * entry busy, and idle when it is destroyed. The methods are named after the functions that
  * implement them. The class is defined here and not in WarpHole.h because its instance pointer is
  * in this file's .sbss (0x805EEE28); SavePoint.cpp is linked before this file and includes
  * WarpHole.h, so with the class in the header the pointer would be in SavePoint.cpp's. */
@@ -53,12 +61,21 @@ class UnkWarpTable_80129504 : public Sonicteam::System::Singleton<UnkWarpTable_8
     /* Empty; the static instance registers it for destruction at exit. */
     ~UnkWarpTable_80129504() {}
 
-    /* Both clear every word (fn_80129E38 for the descriptor's first hook, fn_80129E10 for the
+    /* Both make every entry idle (fn_80129E38 for the descriptor's first hook, fn_80129E10 for the
      * second). */
     void fn_80129E10();
     void fn_80129E38();
 
-    /* 0x000 */ s32 m_busy[256];
+    /* Makes every entry idle. Matching workaround: an inferred inline member (name inferred).
+     * fn_80129E10 and fn_80129E38 are short enough to be expanded, but they stay calls in
+     * fn_801294AC and fn_80129594 (0x801294BC and 0x801295A4), which the compiler does only to a
+     * function with a call that could be expanded as well. Revisit if the original class is
+     * found. */
+    void Clear() {
+        memset(m_busy, 0, sizeof(m_busy));
+    }
+
+    /* 0x000 */ UnkWarpState m_busy[256];
 };
 CHECK_SIZEOF(WarpHole::UnkWarpTable_80129504, 0x400);
 
@@ -124,12 +141,12 @@ void SetWarpHole::UpdateBody(float dt) {
     case 3:
         break;
     case 4: {
-        /* Matching workaround: reading m_comId into a local before calling Instance() matches
-         * the original load order (USA 0x8012A24C); indexing m_busy[m_comId] directly loads
-         * m_comId after the call (13 of 40 words differ). Revisit if the original form of the
-         * busy-table lookup is identified. */
+        /* Matching workaround: the original loads the com id before it has the table (USA
+         * 0x8012A24C, PS2 0x365038). With m_comId as the subscript it is loaded after the call of
+         * Instance, as for the two stores in ManagerTask, and 13 of the 40 instructions differ.
+         * Revisit if the original form of the test is found. */
         s32 comId = m_comId;
-        if (!UnkWarpTable_80129504::Instance()->m_busy[comId]) {
+        if (UnkWarpTable_80129504::Instance()->m_busy[comId] == WARP_STATE_IDLE) {
             m_state = 3;
         }
         break;
@@ -197,11 +214,11 @@ void SetWarpHole::OnCommand(CharCommand &command) {
 }
 
 void UnkWarpTable_80129504::fn_80129E38() {
-    memset(m_busy, 0, sizeof(m_busy));
+    Clear();
 }
 
 void UnkWarpTable_80129504::fn_80129E10() {
-    memset(m_busy, 0, sizeof(m_busy));
+    Clear();
 }
 
 const char *ManagerTask::s_name = "ManagerTask";
@@ -216,7 +233,7 @@ ManagerTask::ManagerTask(Task *parent, const Vector3 &position,
     m_state = 0;
 
     if (m_comId >= 0) {
-        UnkWarpTable_80129504::Instance()->m_busy[m_comId] = 1;
+        UnkWarpTable_80129504::Instance()->m_busy[m_comId] = WARP_STATE_BUSY;
         m_warpFlags.Set(0);
     }
 
@@ -231,7 +248,7 @@ ManagerTask::ManagerTask(Task *parent, const Vector3 &position,
 
 ManagerTask::~ManagerTask() {
     if (m_warpFlags.Test(0)) {
-        UnkWarpTable_80129504::Instance()->m_busy[m_comId] = 0;
+        UnkWarpTable_80129504::Instance()->m_busy[m_comId] = WARP_STATE_IDLE;
     }
 
     if (UnkManager_80074470::Instance()->field_0x8 != 6) {

@@ -752,6 +752,7 @@ config.libs = [
             Object(NonMatching, "Game/TExpandBG.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Fade.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkFileManager_800371D8.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/UnkObject_80359424.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TBGReadManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Thread.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/fn_800459CC.cpp", cflags=cflags_game_cpp),
