@@ -6,8 +6,8 @@
 
 /* RenderWare user data (plugin ID 0x11F): named arrays of integers, reals or strings that the
  * plugin keeps for geometries, world sectors, frames, cameras, lights, materials and textures and
- * carries through their streams. The type and field names are inferred from the stream format and
- * the code that uses them. */
+ * carries through their streams. A debug build of another GameCube game with this version of the
+ * library has the two records with these names and members. */
 
 #ifdef __cplusplus
 extern "C" {
@@ -33,7 +33,7 @@ CHECK_SIZEOF(RpUserDataArray, 0x10);
 /* The user data arrays of an object: the plugin data in each object type (8 bytes) */
 typedef struct RpUserDataList {
     /* 0x0 */ RwInt32 numElements;
-    /* 0x4 */ RpUserDataArray *arrays;
+    /* 0x4 */ RpUserDataArray *userData;
 } RpUserDataList;
 CHECK_SIZEOF(RpUserDataList, 0x8);
 
@@ -43,8 +43,8 @@ extern RwInt32 lbl_805F1458; /* geometry */
 extern RwInt32 lbl_805F1460; /* world sector */
 
 /* object accessors (inferred) */
-RwInt32 fn_80452B90(RpGeometry *geometry); /* the number of arrays with data */
-RpUserDataArray *fn_80452BD8(RpGeometry *geometry, RwInt32 index);
+RwInt32 fn_80452B90(const RpGeometry *geometry); /* the number of arrays with data */
+RpUserDataArray *fn_80452BD8(const RpGeometry *geometry, RwInt32 index);
 RwInt32 fn_80452C04(RpWorldSector *sector); /* the number of arrays with data */
 RpUserDataArray *fn_80452C4C(RpWorldSector *sector, RwInt32 index);
 

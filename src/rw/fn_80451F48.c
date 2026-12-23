@@ -1,6 +1,7 @@
-/* RenderWare user data plugin (plugin ID 0x11F): the user data arrays of geometries, world
- * sectors, frames, cameras, lights, materials and textures, their streams and accessors, and the
- * attachment of the plugin. The original file name is unknown. */
+/* RenderWare user data plugin (plugin ID 0x11F): the user data arrays of geometries, world sectors,
+ * frames, cameras, lights, materials and textures, their streams and accessors, and the attachment
+ * of the plugin. A debug build of another GameCube game with this version of the library has most
+ * of these functions in rpusrdat.c. */
 #include "rw/rpusrdat.h"
 #include <string.h>
 #include "layout_check.h"
@@ -13,7 +14,7 @@
     do {                                                                                           \
         (result) = NULL;                                                                           \
         if ((string) != NULL) {                                                                    \
-            (result) = RwMalloc(rwstrlen(string) + 1, rwMEMHINT_STRING);                           \
+            (result) = RwMalloc((rwstrlen(string) + 1) * sizeof(RwChar), rwMEMHINT_STRING);        \
             if ((result) != NULL) {                                                                \
                 rwstrcpy((result), (string));                                                      \
             }                                                                                      \
@@ -42,87 +43,151 @@ RwInt32 lbl_805F1458; /* geometry */
 #define USERDATALIST(object, offset) RWPLUGINOFFSET(RpUserDataList, object, offset)
 
 /* engine plugin constructor */
-void *fn_80451F48(void *object, RwInt32 offset, RwInt32 size) {
+void *fn_80451F48(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F1490.numInstances++;
-    return object;
+    return instance;
 }
 
 /* engine plugin destructor */
-void *fn_80451F5C(void *object, RwInt32 offset, RwInt32 size) {
+void *fn_80451F5C(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F1490.numInstances--;
-    return object;
+    return instance;
+}
+
+/* The compiler expanded the static inline functions for an array and for a list of arrays in their
+ * callers. A debug build of another GameCube game with this version of the library has each of them
+ * as a function of its own, with these names, parameters and variables. The PS2 release
+ * (SLUS-21261) keeps the array copy (0x001E1538) and the list's stream size (0x001E1CA0) as
+ * functions. */
+
+/* Frees a user data array's name, strings and data */
+static inline void UserDataDestruct(RpUserDataArray *userData) {
+    RwInt32 i;
+    RwChar **charData;
+
+    if (userData->name != NULL) {
+        RwFree(userData->name);
+        userData->name = NULL;
+    }
+    if (userData->format == rpSTRINGUSERDATA) {
+        charData = userData->data;
+        for (i = 0; i < userData->numElements; i++) {
+            if (charData[i] != NULL) {
+                RwFree(charData[i]);
+            }
+        }
+    }
+    if (userData->data != NULL) {
+        RwFree(userData->data);
+        userData->data = NULL;
+    }
+}
+
+/* Copies a user data array, duplicating its name, strings and data */
+static inline void UserDataCopy(RpUserDataArray *dstUserData, RpUserDataArray *srcUserData) {
+    RwInt32 dataSize;
+    RwInt32 i;
+    RwChar **srcCharData;
+    RwChar **dstCharData;
+
+#ifndef SHADOW_MATCHING
+    //! @bug The original skips absent fields, leaving cleanup to read uninitialized pointers.
+    dstUserData->name = NULL;
+    dstUserData->data = NULL;
+#endif
+    dstUserData->format = srcUserData->format;
+    dstUserData->numElements = srcUserData->numElements;
+    if (srcUserData->name != NULL) {
+        rwstrdup(dstUserData->name, srcUserData->name);
+    }
+    if (srcUserData->data != NULL) {
+        dataSize = dstUserData->numElements * fn_80452C98(dstUserData->format);
+        dstUserData->data = RwMalloc(dataSize, rwMEMHINT_USERDATA);
+        if (dstUserData->format == rpSTRINGUSERDATA) {
+            srcCharData = srcUserData->data;
+            dstCharData = dstUserData->data;
+            for (i = 0; i < dstUserData->numElements; i++) {
+                if (srcCharData[i] == NULL) {
+                    dstCharData[i] = NULL;
+                } else {
+                    rwstrdup(dstCharData[i], srcCharData[i]);
+                }
+            }
+        } else {
+            memcpy(dstUserData->data, srcUserData->data, dataSize);
+        }
+    }
 }
 
 /* Reads a user data array from a stream */
-RwStream *fn_80451F70(RpUserDataArray *array, RwStream *stream) {
-    RwInt32 length;
-    RwChar **strings;
+RwStream *fn_80451F70(RpUserDataArray *userData, RwStream *stream) {
     RwInt32 i;
+    RwInt32 length;
+    RwChar **charData;
 
     if (fn_8047D868(stream, &length, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
 #ifndef SHADOW_MATCHING
     //! @bug For an absent name the original leaves the pointer unset, but cleanup tests it.
-    array->name = NULL;
+    userData->name = NULL;
 #endif
     if (length > 0) {
-        array->name = RwMalloc(length, rwMEMHINT_USERDATA);
-        if (array->name == NULL) {
+        userData->name = RwMalloc(length, rwMEMHINT_USERDATA);
+        if (userData->name == NULL) {
             return NULL;
         }
-        if (fn_80480D4C(stream, array->name, length) == 0) {
+        if (fn_80480D4C(stream, userData->name, length) == 0) {
             return NULL;
         }
     }
-    if (fn_8047D868(stream, &array->format, sizeof(RwInt32)) == NULL) {
+    if (fn_8047D868(stream, &userData->format, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (fn_8047D868(stream, &array->numElements, sizeof(RwInt32)) == NULL) {
+    if (fn_8047D868(stream, &userData->numElements, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
 
-    switch (array->format) {
+    switch (userData->format) {
     case rpINTUSERDATA:
-        array->data = RwMalloc(array->numElements * sizeof(RwInt32), rwMEMHINT_USERDATA);
-        if (array->data == NULL) {
+        userData->data = RwMalloc(userData->numElements * sizeof(RwInt32), rwMEMHINT_USERDATA);
+        if (userData->data == NULL) {
             return NULL;
         }
-        if (fn_8047D868(stream, array->data, array->numElements * sizeof(RwInt32)) == NULL) {
+        if (fn_8047D868(stream, userData->data, userData->numElements * sizeof(RwInt32)) == NULL) {
             return NULL;
         }
         break;
     case rpREALUSERDATA:
-        array->data = RwMalloc(array->numElements * sizeof(RwReal), rwMEMHINT_USERDATA);
-        if (array->data == NULL) {
+        userData->data = RwMalloc(userData->numElements * sizeof(RwReal), rwMEMHINT_USERDATA);
+        if (userData->data == NULL) {
             return NULL;
         }
-        if (fn_8047D784(stream, array->data, array->numElements * sizeof(RwReal)) == NULL) {
+        if (fn_8047D784(stream, userData->data, userData->numElements * sizeof(RwReal)) == NULL) {
             return NULL;
         }
         break;
     case rpSTRINGUSERDATA:
-        array->data = RwMalloc(array->numElements * sizeof(RwChar *), rwMEMHINT_USERDATA);
-        strings = array->data;
-        if (strings == NULL) {
+        userData->data = RwMalloc(userData->numElements * sizeof(RwChar *), rwMEMHINT_USERDATA);
+        if (userData->data == NULL) {
             return NULL;
         }
-        for (i = 0; i < array->numElements; i++) {
+        charData = userData->data;
+        for (i = 0; i < userData->numElements; i++) {
             if (fn_8047D868(stream, &length, sizeof(RwInt32)) == NULL) {
                 return NULL;
             }
             if (length > 0) {
-                *strings = RwMalloc(length, rwMEMHINT_USERDATA);
-                if (*strings == NULL) {
+                charData[i] = RwMalloc(length, rwMEMHINT_USERDATA);
+                if (charData[i] == NULL) {
                     return NULL;
                 }
-                if (fn_80480D4C(stream, *strings, length) == 0) {
+                if (fn_80480D4C(stream, charData[i], length) == 0) {
                     return NULL;
                 }
             } else {
-                *strings = NULL;
+                charData[i] = NULL;
             }
-            strings++;
         }
         break;
     default:
@@ -132,47 +197,46 @@ RwStream *fn_80451F70(RpUserDataArray *array, RwStream *stream) {
 }
 
 /* Writes a user data array to a stream */
-RwStream *fn_80452228(RpUserDataArray *array, RwStream *stream) {
-    RwInt32 length;
-    RwChar **strings;
+RwStream *fn_80452228(RpUserDataArray *userData, RwStream *stream) {
     RwInt32 i;
+    RwInt32 length;
+    RwChar **charData;
 
-    length = array->name != NULL ? rwstrlen(array->name) + 1 : 0;
+    length = userData->name != NULL ? rwstrlen(userData->name) + 1 : 0;
     if (fn_8047D458(stream, &length, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (length > 0 && fn_80480ED0(stream, array->name, length) == NULL) {
+    if (length > 0 && fn_80480ED0(stream, userData->name, length) == NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, &array->format, sizeof(RwInt32)) == NULL) {
+    if (fn_8047D458(stream, &userData->format, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (fn_8047D458(stream, &array->numElements, sizeof(RwInt32)) == NULL) {
+    if (fn_8047D458(stream, &userData->numElements, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
 
-    switch (array->format) {
+    switch (userData->format) {
     case rpINTUSERDATA:
-        if (fn_8047D458(stream, array->data, array->numElements * sizeof(RwInt32)) == NULL) {
+        if (fn_8047D458(stream, userData->data, userData->numElements * sizeof(RwInt32)) == NULL) {
             return NULL;
         }
         break;
     case rpREALUSERDATA:
-        if (fn_8047D350(stream, array->data, array->numElements * sizeof(RwReal)) == NULL) {
+        if (fn_8047D350(stream, userData->data, userData->numElements * sizeof(RwReal)) == NULL) {
             return NULL;
         }
         break;
     case rpSTRINGUSERDATA:
-        strings = array->data;
-        for (i = 0; i < array->numElements; i++) {
-            length = *strings != NULL ? rwstrlen(*strings) + 1 : 0;
+        charData = userData->data;
+        for (i = 0; i < userData->numElements; i++) {
+            length = charData[i] != NULL ? rwstrlen(charData[i]) + 1 : 0;
             if (fn_8047D458(stream, &length, sizeof(RwInt32)) == NULL) {
                 return NULL;
             }
-            if (length > 0 && fn_80480ED0(stream, *strings, length) == NULL) {
+            if (length > 0 && fn_80480ED0(stream, charData[i], length) == NULL) {
                 return NULL;
             }
-            strings++;
         }
         break;
     default:
@@ -181,192 +245,38 @@ RwStream *fn_80452228(RpUserDataArray *array, RwStream *stream) {
     return stream;
 }
 
-/* Frees the arrays of a user data list and empties it */
-inline void UserDataListDestroy(RpUserDataList *list) {
-    RwChar **strings;
-    RpUserDataArray *array;
-    RwInt32 j;
-    RwInt32 i;
-
-    if (list->arrays != NULL) {
-        for (i = 0; i < list->numElements; i++) {
-            array = &list->arrays[i];
-            if (array->name != NULL) {
-                RwFree(array->name);
-                array->name = NULL;
-            }
-            if (array->format == rpSTRINGUSERDATA) {
-                strings = array->data;
-                for (j = 0; j < array->numElements; j++) {
-                    if (*strings != NULL) {
-                        RwFree(*strings);
-                    }
-                    strings++;
-                }
-            }
-            if (array->data != NULL) {
-                RwFree(array->data);
-                array->data = NULL;
-            }
-        }
-        RwFree(list->arrays);
-    }
-    list->arrays = NULL;
-    list->numElements = 0;
-}
-
-/* Copies a user data list over another, duplicating its names, data and strings */
-void fn_80452434(RpUserDataList *dst, const RpUserDataList *src) {
-    const RpUserDataArray *srcArray;
-    RpUserDataArray *dstArray;
-    RwChar **srcStrings;
-    RwInt32 dataSize;
-    RwInt32 i;
-    RwInt32 j;
-    RwChar **dstStrings;
-
-    UserDataListDestroy(dst);
-    dst->numElements = src->numElements;
-    if (dst->numElements <= 0) {
-        return;
-    }
-
-    dst->arrays = RwMalloc(dst->numElements * sizeof(RpUserDataArray), rwMEMHINT_USERDATA);
-    for (i = 0; i < dst->numElements; i++) {
-        srcArray = &src->arrays[i];
-        dstArray = &dst->arrays[i];
-#ifndef SHADOW_MATCHING
-        //! @bug The original skips absent fields, leaving cleanup to read uninitialized pointers.
-        dstArray->name = NULL;
-        dstArray->data = NULL;
-#endif
-        dstArray->format = srcArray->format;
-        dstArray->numElements = srcArray->numElements;
-        if (srcArray->name != NULL) {
-            rwstrdup(dstArray->name, srcArray->name);
-        }
-        if (srcArray->data == NULL) {
-            continue;
-        }
-
-        dataSize = dstArray->numElements * fn_80452C98(dstArray->format);
-        dstArray->data = RwMalloc(dataSize, rwMEMHINT_USERDATA);
-        if (dstArray->format == rpSTRINGUSERDATA) {
-            srcStrings = srcArray->data;
-            dstStrings = dstArray->data;
-            for (j = 0; j < dstArray->numElements; j++) {
-                if (*srcStrings == NULL) {
-                    *dstStrings = NULL;
-                } else {
-                    rwstrdup(*dstStrings, *srcStrings);
-                }
-                srcStrings++;
-                dstStrings++;
-            }
-        } else {
-            memcpy(dstArray->data, srcArray->data, dataSize);
-        }
-    }
-}
-
-/* object plugin constructor: an empty list */
-void *fn_80452730(void *object, RwInt32 offset, RwInt32 size) {
-    RpUserDataList *list = USERDATALIST(object, offset);
-
-    list->numElements = 0;
-    list->arrays = NULL;
-    return object;
-}
-
-/* object plugin destructor */
-void *fn_80452744(void *object, RwInt32 offset, RwInt32 size) {
-    RpUserDataList *list = USERDATALIST(object, offset);
-
-    UserDataListDestroy(list);
-    return object;
-}
-
-/* object plugin copy */
-void *fn_80452860(void *dst, const void *src, RwInt32 offset, RwInt32 size) {
-    fn_80452434(USERDATALIST(dst, offset), USERDATALIST(src, offset));
-    return dst;
-}
-
-/* object stream read: the number of arrays, then the arrays */
-RwStream *fn_80452898(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                      RwInt32 size) {
-    RwStream *arrayStream = stream;
-    RwInt32 numElements;
-    RwInt32 i;
-    RpUserDataList *list = USERDATALIST(object, offset);
-
-    if (list != NULL && fn_8047D868(stream, &numElements, sizeof(RwInt32)) != NULL) {
-        list->numElements = numElements;
-        list->arrays = RwMalloc(list->numElements * sizeof(RpUserDataArray), rwMEMHINT_USERDATA);
-        for (i = 0; i < list->numElements; i++) {
-            arrayStream = fn_80451F70(&list->arrays[i], arrayStream);
-        }
-    }
-    return stream;
-}
-
-/* object stream write: the number of arrays with a format, then those arrays */
-RwStream *fn_8045294C(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size) {
-    const RpUserDataList *list = USERDATALIST(object, offset);
-    RwStream *arrayStream = stream;
-    RwUInt32 numElements; /* compared unsigned */
-    RwInt32 i;
-
-    if (list != NULL && list->numElements > 0) {
-        numElements = 0;
-        for (i = 0; i < list->numElements; i++) {
-            if (list->arrays[i].format != rpNAUSERDATAFORMAT) {
-                numElements++;
-            }
-        }
-        if (numElements != 0 &&
-            fn_8047D458(stream, (RwInt32 *)&numElements, sizeof(RwInt32)) != NULL) {
-            for (i = 0; i < list->numElements; i++) {
-                if (list->arrays[i].format != rpNAUSERDATAFORMAT) {
-                    arrayStream = fn_80452228(&list->arrays[i], arrayStream);
-                }
-            }
-        }
-    }
-    return stream;
-}
-
 /* The stream size of a user data array */
-inline RwInt32 UserDataArrayStreamGetSize(const RpUserDataArray *array) {
-    RwChar **strings;
+static inline RwInt32 UserDataGetSize(RpUserDataArray *userData) {
     RwInt32 i;
+    RwInt32 length;
     RwInt32 size = 0;
+    RwChar **charData;
 
-    if (array != NULL) {
+    if (userData != NULL) {
         /* the name length, then the name with its terminator */
         size = sizeof(RwInt32);
-        if (array->name != NULL) {
-            size = rwstrlen(array->name) + 1 + sizeof(RwInt32);
+        if (userData->name != NULL) {
+            length = rwstrlen(userData->name) + 1;
+            size += length;
         }
         /* the format and the number of elements */
         size += sizeof(RwInt32) + sizeof(RwInt32);
 
-        switch (array->format) {
+        switch (userData->format) {
         case rpINTUSERDATA:
-            size += array->numElements * sizeof(RwInt32);
+            size += userData->numElements * sizeof(RwInt32);
             break;
         case rpREALUSERDATA:
-            size += array->numElements * sizeof(RwReal);
+            size += userData->numElements * sizeof(RwReal);
             break;
         case rpSTRINGUSERDATA:
-            strings = array->data;
-            for (i = 0; i < array->numElements; i++) {
+            charData = userData->data;
+            for (i = 0; i < userData->numElements; i++) {
                 size += sizeof(RwInt32);
-                if (*strings != NULL) {
-                    size += rwstrlen(*strings) + 1;
+                if (charData[i] != NULL) {
+                    length = rwstrlen(charData[i]) + 1;
+                    size += length;
                 }
-                strings++;
             }
             break;
         }
@@ -374,65 +284,188 @@ inline RwInt32 UserDataArrayStreamGetSize(const RpUserDataArray *array) {
     return size;
 }
 
-/* object stream size: the arrays with a format and, if there are any, their count */
-RwInt32 fn_80452A40(const void *object, RwInt32 offset, RwInt32 size) {
-    const RpUserDataList *list = USERDATALIST(object, offset);
-    RwInt32 streamSize = 0;
+/* Makes an empty user data list */
+static inline void UserDataListConstruct(RpUserDataList *userDataList) {
+    userDataList->numElements = 0;
+    userDataList->userData = NULL;
+}
+
+/* Frees the arrays of a user data list and empties it */
+static inline void UserDataListDestruct(RpUserDataList *userDataList) {
     RwInt32 i;
+
+    if (userDataList->userData != NULL) {
+        for (i = 0; i < userDataList->numElements; i++) {
+            UserDataDestruct(&userDataList->userData[i]);
+        }
+        RwFree(userDataList->userData);
+    }
+    userDataList->userData = NULL;
+    userDataList->numElements = 0;
+}
+
+/* Copies a user data list over another */
+void fn_80452434(RpUserDataList *dstList, const RpUserDataList *srcList) {
+    RwInt32 i;
+
+    UserDataListDestruct(dstList);
+    dstList->numElements = srcList->numElements;
+    if (dstList->numElements > 0) {
+        dstList->userData =
+            RwMalloc(dstList->numElements * sizeof(RpUserDataArray), rwMEMHINT_USERDATA);
+        for (i = 0; i < dstList->numElements; i++) {
+            UserDataCopy(&dstList->userData[i], &srcList->userData[i]);
+        }
+    }
+}
+
+/* Reads a user data list from a stream: the number of arrays, then the arrays */
+static inline RwStream *UserDataListStreamRead(RpUserDataList *list, RwStream *stream) {
+    RwInt32 i;
+    RwInt32 numElements;
+
+    if (list != NULL && fn_8047D868(stream, &numElements, sizeof(RwInt32)) != NULL) {
+        list->numElements = numElements;
+        list->userData = RwMalloc(list->numElements * sizeof(RpUserDataArray), rwMEMHINT_USERDATA);
+        for (i = 0; i < list->numElements; i++) {
+            stream = fn_80451F70(&list->userData[i], stream);
+        }
+    }
+    return stream;
+}
+
+/* Writes a user data list to a stream: the number of arrays with a format, then those arrays */
+static inline RwStream *UserDataListStreamWrite(const RpUserDataList *list, RwStream *stream) {
+    RwInt32 i;
+    RwUInt32 numElementsToStream; /* compared unsigned */
+
+    if (list != NULL && list->numElements > 0) {
+        numElementsToStream = 0;
+        for (i = 0; i < list->numElements; i++) {
+            if (list->userData[i].format != rpNAUSERDATAFORMAT) {
+                numElementsToStream++;
+            }
+        }
+        if (numElementsToStream != 0 &&
+            fn_8047D458(stream, (RwInt32 *)&numElementsToStream, sizeof(RwInt32)) != NULL) {
+            for (i = 0; i < list->numElements; i++) {
+                if (list->userData[i].format != rpNAUSERDATAFORMAT) {
+                    stream = fn_80452228(&list->userData[i], stream);
+                }
+            }
+        }
+    }
+    return stream;
+}
+
+/* The stream size of a user data list: the arrays with a format and, if there are any, their
+ * count */
+static inline RwInt32 UserDataListGetSize(const RpUserDataList *list) {
+    RwInt32 i;
+    RwInt32 size = 0;
 
     if (list != NULL && list->numElements > 0) {
         for (i = 0; i < list->numElements; i++) {
-            if (list->arrays[i].format != rpNAUSERDATAFORMAT) {
-                streamSize += UserDataArrayStreamGetSize(&list->arrays[i]);
+            if (list->userData[i].format != rpNAUSERDATAFORMAT) {
+                size += UserDataGetSize(&list->userData[i]);
             }
         }
-        if (streamSize > 0) {
-            streamSize += sizeof(RwInt32);
+        if (size > 0) {
+            size += sizeof(RwInt32);
         }
     }
-    return streamSize;
+    return size;
 }
 
-RwInt32 fn_80452B90(RpGeometry *geometry) {
-    RwInt32 count = 0;
-    RpUserDataList *list = USERDATALIST(geometry, lbl_805F1458);
+/* The number of a user data list's arrays with data */
+static inline RwInt32 UserDataListGetNumElements(const RpUserDataList *list) {
+    RwInt32 numElements = 0;
     RwInt32 i;
 
     for (i = 0; i < list->numElements; i++) {
-        if (list->arrays[i].data != NULL) {
-            count++;
+        if (list->userData[i].data != NULL) {
+            numElements++;
         }
     }
-    return count;
+    return numElements;
 }
 
-RpUserDataArray *fn_80452BD8(RpGeometry *geometry, RwInt32 index) {
-    RpUserDataList *list = USERDATALIST(geometry, lbl_805F1458);
+/* object plugin constructor: an empty list */
+void *fn_80452730(void *object, RwInt32 offset, RwInt32 size) {
+    RpUserDataList *userDataList = USERDATALIST(object, offset);
 
-    if (index < list->numElements) {
-        return &list->arrays[index];
+    UserDataListConstruct(userDataList);
+    return object;
+}
+
+/* object plugin destructor */
+void *fn_80452744(void *object, RwInt32 offset, RwInt32 size) {
+    RpUserDataList *userDataList = USERDATALIST(object, offset);
+
+    UserDataListDestruct(userDataList);
+    return object;
+}
+
+/* object plugin copy */
+void *fn_80452860(void *destinationObject, const void *sourceObject, RwInt32 offset, RwInt32 size) {
+    RpUserDataList *dstUserDataList = USERDATALIST(destinationObject, offset);
+    const RpUserDataList *srcUserDataList = USERDATALIST(sourceObject, offset);
+
+    fn_80452434(dstUserDataList, srcUserDataList);
+    return destinationObject;
+}
+
+/* object stream read */
+RwStream *fn_80452898(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                      RwInt32 size) {
+    RpUserDataList *userDataList = USERDATALIST(object, offset);
+
+    UserDataListStreamRead(userDataList, stream);
+    return stream;
+}
+
+/* object stream write */
+RwStream *fn_8045294C(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                      RwInt32 size) {
+    const RpUserDataList *userDataList = USERDATALIST(object, offset);
+
+    UserDataListStreamWrite(userDataList, stream);
+    return stream;
+}
+
+/* object stream size */
+RwInt32 fn_80452A40(const void *object, RwInt32 offsetInObject, RwInt32 sizeInObject) {
+    const RpUserDataList *userDataList = USERDATALIST(object, offsetInObject);
+
+    return UserDataListGetSize(userDataList);
+}
+
+RwInt32 fn_80452B90(const RpGeometry *geometry) {
+    const RpUserDataList *userDataList = USERDATALIST(geometry, lbl_805F1458);
+
+    return UserDataListGetNumElements(userDataList);
+}
+
+RpUserDataArray *fn_80452BD8(const RpGeometry *geometry, RwInt32 index) {
+    const RpUserDataList *userDataList = USERDATALIST(geometry, lbl_805F1458);
+
+    if (index < userDataList->numElements) {
+        return &userDataList->userData[index];
     }
     return NULL;
 }
 
 RwInt32 fn_80452C04(RpWorldSector *sector) {
-    RwInt32 count = 0;
-    RpUserDataList *list = USERDATALIST(sector, lbl_805F1460);
-    RwInt32 i;
+    const RpUserDataList *userDataList = USERDATALIST(sector, lbl_805F1460);
 
-    for (i = 0; i < list->numElements; i++) {
-        if (list->arrays[i].data != NULL) {
-            count++;
-        }
-    }
-    return count;
+    return UserDataListGetNumElements(userDataList);
 }
 
 RpUserDataArray *fn_80452C4C(RpWorldSector *sector, RwInt32 index) {
-    RpUserDataList *list = USERDATALIST(sector, lbl_805F1460);
+    const RpUserDataList *userDataList = USERDATALIST(sector, lbl_805F1460);
 
-    if (index < list->numElements) {
-        return &list->arrays[index];
+    if (index < userDataList->numElements) {
+        return &userDataList->userData[index];
     }
     return NULL;
 }

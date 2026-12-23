@@ -1083,10 +1083,7 @@ config.libs = [
             Object(Matching, "rw/fn_8044920C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80450D6C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80451A6C.c", cflags=cflags_game),
-            # User data plugin: 14 of 20 functions match in each region. The remaining
-            # differences are in list copying (32 words), stream read/write/size (7/12/4)
-            # and the geometry and world sector counts (6 each).
-            Object(NonMatching, "rw/fn_80451F48.c", cflags=cflags_game_guarded),
+            Object(Matching, "rw/fn_80451F48.c", cflags=cflags_game_guarded),
             # fn_8045345C differs in 23 words in the inverse transform. The floating-point
             # registers differ and the determinant comparison has its operands reversed.
             # The other nine functions and both constants match in all three regions.
