@@ -93,6 +93,16 @@ class UnkManager_80170D8C {
 /* The next object starts 0x34 bytes later in the USA release (0x805801D4 to 0x80580208). */
 CHECK_SIZEOF(UnkManager_80170D8C, 0x34);
 
+struct UnkFileRequest_80045044;
+
+extern "C" {
+/* Swaps the words of the loaded script, which the file has in little-endian order (behaviour from
+ * the body). */
+void fn_80173ED0(UnkPoints_80170D8C *script);
+/* The callback of the script's request: keeps the script and swaps it. */
+void fn_80173FA8(UnkFileRequest_80045044 *request);
+}
+
 /* The object's accessor (USA 0x80170D8C, a weak copy in the event scene code): constructs the
  * object on first use. */
 typedef Sonicteam::System::Singleton<UnkManager_80170D8C,
