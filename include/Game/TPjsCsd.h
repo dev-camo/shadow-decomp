@@ -65,6 +65,10 @@ class TPjsCsd {
      * and index holds the index (the parameter types are inferred from the stores). The
      * allocation from fn_80049B90 is used without a null check. */
     void fn_8003E414(s32 index, bool flag);
+    /* Empties the list of motions (name inferred). The linker stripped it from the game. The E3
+     * 2005 prototype (G9SJ8P) has it at 0x80055164: the two test menus there,
+     * TAdvEEEMediaStageSelect and TAdvTestRomStageSelect, call it before they queue a motion. */
+    void ClearMotions();
     /* Starts the first queued motion: selects it on the scene named m_sceneName, creating the
      * scene with that motion when the project does not have it. When the scene exists after
      * that, sets its motion-end action from the request's flag, sets its frame to 0, resumes it

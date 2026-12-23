@@ -30,9 +30,11 @@ class TPjsSceneTour {
      * scene, so a tour made this way must not be updated; no caller of this constructor is
      * known. */
     TPjsSceneTour();
-    /* Takes the scene with an empty queue and sets field_0x10, so the scene counts as idle until
-     * a motion is queued. */
-    explicit TPjsSceneTour(const Chao::CSD::RCPtr<Chao::CSD::CScene> &scene);
+    /* Takes the scene with an empty queue and sets field_0x10, so the scene counts as idle until a
+     * motion is queued. scene is passed by value: in the North American Xbox release fn_8003CEF8
+     * has the scene it looks up built in the argument itself, and this constructor releases it
+     * (0x17670). */
+    explicit TPjsSceneTour(Chao::CSD::RCPtr<Chao::CSD::CScene> scene);
 
     /* Returns a pointer to the scene. */
     Chao::CSD::RCPtr<Chao::CSD::CScene> fn_8003CBEC();
@@ -89,8 +91,7 @@ struct UnkSceneTourEntry_8003D080 {
 };
 CHECK_SIZEOF(UnkSceneTourEntry_8003D080, 0x18);
 
-/* A list of named scene tours (placeholder name: the original class is unknown; only code that
- * has no source yet uses it). */
+/* A list of named scene tours (placeholder name: the original class is unknown). */
 class UnkSceneTourList_8003CEF8 {
   public:
     /* Calls fn_8003D514. */
@@ -121,6 +122,9 @@ class UnkSceneTourList_8003CEF8 {
     /* Adds tour, which the list then owns, under name with the enabled flag clear; returns false
      * (and adds nothing) when tour is null. */
     bool fn_8003D080(TPjsSceneTour *tour, const char *name);
+    /* Removes the tour with that name; returns false when there is none (inferred; not in the
+     * game, see TPjsCsd.cpp). */
+    bool Remove(const char *name);
 
   private:
     /* Removes every entry (called by the destructor). */

@@ -2,25 +2,32 @@
  * with a list of named scene tours (UnkSceneTourList_8003CEF8, placeholder name). Definitions are
  * in reverse address order for MWCC's -inline deferred emission.
  *
- * Residual (NonMatching, USA (GUPE8P) 0x8003C79C-0x80042164): 247 of the file's 255 functions
- * compile to the game's instructions and relocations. The others:
- * - RCPtr<CScene>::Assign(CScene *) (0x8003DD94), RCPtr<CTexList>::Assign (0x8003EDA0) and the two
- *   RCPtr<unsigned char> Assign copies (0x8003F4BC, 0x8003F6F8) differ in one word, the line
- *   number that their allocation passes (410 and 428 of csdRCObject.h in the game).
- * - The RCPtr<CNode> copy constructor, Assign, RCObject destructor and destructor
- *   (0x8003DFB0-0x8003E388) are not emitted: nothing in this file uses RCPtr<CNode>, so the
- *   function that did is missing.
- * From 0x80040088 on, the template and library copies are also emitted in a different order. */
+ * The original file also held functions that the linker stripped from the game. GC/2.7 places its
+ * copy of an inline function behind the first function that uses it, so the copies that no
+ * remaining function explains show where the stripped ones stood and what they used. The functions
+ * named TPjsCsd_Stripped... and UnkSceneTourList_8003CEF8::Remove stand in for them; the bodies,
+ * names and signatures are inferred, not the original's, and the linker strips them again.
+ * ClearMotions is a stripped function, too, but the E3 2005 prototype has it (see TPjsCsd.h).
+ * Addresses are those of the USA release (GUPE8P).
+ *
+ * Residual (NonMatching): 251 of the 255 functions match, and all stand in the original order.
+ * RCPtr<CScene>::Assign(CScene *) (0x8003DD94), RCPtr<CTexList>::Assign (0x8003EDA0) and the two
+ * RCPtr<unsigned char> Assign copies (0x8003F4BC, 0x8003F6F8) differ in one word, the line number
+ * that their allocation passes (410 and 428 of csdRCObject.h in the game). */
 
-#include "Game/TPjsCsd.h"
+/* First: GC/2.7 emits the members of class templates that are not inline in the order in which the
+ * templates are declared, and the original has those of <string> and <vector>, which this header
+ * includes, before those of <list> and of the CSD library. */
+#include "Game/TPjsSceneTour.h"
 
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
 #include "Game/TCsdSystem.h"
-#include "Game/TPjsSceneTour.h"
+#include "Game/TPjsCsd.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include <cstring>
 
+using Chao::CSD::CNode;
 using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::CSceneList;
@@ -144,7 +151,18 @@ bool TPjsCsd::fn_8003F938(const char *name, const char *textures) {
     return true;
 }
 
-/* --- TPjsCsd --- */
+/* Matching workaround: stand-in for a stripped function (see the file comment). The copy of
+ * TCsdSystem's Instance (0x8003F8D4) stands between fn_8003E750 and fn_8003F938, so a function
+ * defined here called it first. fn_8003FA08 and fn_8003F938 load a project by name without and with
+ * textures, and only the first of the two forms of loading from memory, fn_8003E750, is in the
+ * game. Revisit if the real body is found. */
+static bool TPjsCsd_StrippedLoad(TPjsCsd *csd, void *data, u32 size, const char *textures) {
+    if (!csd->fn_8003E750(data, size)) {
+        return false;
+    }
+    TCsdSystem::Instance()->fn_800422A8(csd->m_project, textures);
+    return true;
+}
 
 bool TPjsCsd::fn_8003E750(void *data, u32 size) {
     if (m_project != NULL) {
@@ -210,11 +228,37 @@ void TPjsCsd::fn_8003E388(const char *motion, bool flag) {
     last->next = request;
 }
 
+/* The loop tests a bool in both builds. fn_8003FB10 ends with the same removal, so it was probably
+ * a function of its own, which the compiler expanded in both places. */
+void TPjsCsd::ClearMotions() {
+    bool removed;
+    do {
+        if (field_0x0 != NULL) {
+            UnkMotionRequest_8003E388 *next = field_0x0->next;
+            fn_80049B34(field_0x0);
+            field_0x0 = next;
+            removed = true;
+        } else {
+            removed = false;
+        }
+    } while (removed);
+}
+
+/* Matching workaround: stand-in for a stripped function (see the file comment). No remaining
+ * function of this file uses the copies of RCPtr<CNode>'s copy constructor and destructor and of
+ * what they call (0x8003DFB0-0x8003E388). The E3 2005 prototype (G9SJ8P) has the two destructors
+ * among them here, too (0x80054F70 and 0x80054FCC). Revisit if the real body is found. */
+static RCPtr<CNode> TPjsCsd_StrippedGetNode(const TPjsCsd *csd, const char *name) {
+    RCPtr<CNode> node(csd->fn_8003FAC4()->fn_803666B4(name));
+
+    return node;
+}
+
 /* --- TPjsSceneTour --- */
 
 TPjsSceneTour::TPjsSceneTour() {}
 
-TPjsSceneTour::TPjsSceneTour(const RCPtr<CScene> &scene) : field_0xC(scene) {
+TPjsSceneTour::TPjsSceneTour(RCPtr<CScene> scene) : field_0xC(scene) {
     field_0x10 = true;
 }
 
@@ -313,6 +357,19 @@ bool UnkSceneTourList_8003CEF8::fn_8003D080(TPjsSceneTour *tour, const char *nam
     entry.name = name;
     entry.enabled = false;
     m_entries.push_back(entry);
+    return true;
+}
+
+/* Matching workaround: stand-in for a stripped function (see the file comment). The copies that an
+ * erase from m_entries uses first (0x800409C0-0x80040A34) stand before the vector's insert, and no
+ * remaining function erases a tour. Revisit if the real body is found. */
+bool UnkSceneTourList_8003CEF8::Remove(const char *name) {
+    std::vector<UnkSceneTourEntry_8003D080>::iterator entry = fn_8003C79C(name);
+
+    if (entry == m_entries.end()) {
+        return false;
+    }
+    m_entries.erase(entry);
     return true;
 }
 
