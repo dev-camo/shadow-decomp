@@ -1168,23 +1168,7 @@ config.libs = [
             Object(NonMatching, "Game/PJSCameraFactory.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801D3838.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ActStageController.cpp", cflags=cflags_game_cpp),
-            # The 53 functions of the split have identical bodies; 14 of them are placed
-            # differently. The original has the list's clear, end, __tail and begin copies between
-            # the task constructor and fn_801D4110 (USA 0x801D4048-0x801D4110); here clear follows
-            # UnkSoundList_801D3CC8's constructor and end, __tail, operator* and begin follow
-            # fn_801D4110. With the object's three extra weak bodies before fn_801D4110 set aside
-            # (the Vector3 copy constructor and assignment and the handle destructor, 0x74
-            # bytes, all linker-discarded), that moves fn_801D4110 by -0xC8, operator* by -0x8C and
-            # the eight functions from fn_801D41F8 to the list constructor by -0x54 (in the raw
-            # object fn_801D4110 is at 0x484, the original's at 0x4D8). The object also has a copy
-            # of the sound manager's accessor (0x6C bytes, after fn_801D42B0) and its statics, which
-            # the link discards. Data: the object lacks the original's trailing padding (USA: 6
-            # bytes of .rodata, 4 of .data, 4 of .sdata, 3 of .sdata2), its .sdata2 is writable, and
-            # its .sbss has the instance pointer of UnkSoundList_801D3CC8, which the original
-            # defines in an earlier unit. The source also defines
-            # UnkSoundHandle_801D3DC8::fn_801D455C and the std::list template functions that follow
-            # it in the original object (USA 0x801D455C-0x801D4B3C).
-            Object(NonMatching, "Game/AudioLoopManagerTask.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/AudioLoopManagerTask.cpp", cflags=cflags_game_cpp),
             # Inferred file boundaries. The three groups of methods have separate names
             # and RTTI records. The first name ends four bytes before the next aligned string,
             # and both the task vtable and RTTI record end four bytes before CharCommandUnit's.
