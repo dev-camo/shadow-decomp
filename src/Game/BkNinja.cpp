@@ -26,6 +26,7 @@
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
+using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace BkNinja {
@@ -141,7 +142,7 @@ static void fn_802ADAF0(_stMtnCallbackParam *data) {
 }
 
 BkNinja::BkNinja() : EnemyWalkerCommon(ENEMY_BK_NINJA), field_0x2CC(0), field_0x31C(0.0f, 0.0f) {
-    field_0x2D0 = 0;
+    field_0x2D0 = POS_0;
     field_0x2D4 = false;
     m_enemy = this;
     fn_8019B4BC(&lbl_805F87E8);
@@ -162,8 +163,8 @@ BkNinja::~BkNinja() {
     }
 }
 
-Vector3 BkNinja::fn_802AD840(int index) const {
-    if (index == 0) {
+Vector3 BkNinja::fn_802AD840(UnkPos_802AD778 pos) const {
+    if (pos == POS_0) {
         return Vector3(m_setData.pos0X, m_setData.pos0Y, m_setData.pos0Z);
     }
     return Vector3(m_setData.pos1X, m_setData.pos1Y, m_setData.pos1Z);
@@ -173,8 +174,8 @@ Vector3 BkNinja::fn_802AD810() const {
     return fn_802AD840(field_0x2D0);
 }
 
-float BkNinja::fn_802AD7D8(int index) const {
-    if (index == 0) {
+float BkNinja::fn_802AD7D8(UnkPos_802AD778 pos) const {
+    if (pos == POS_0) {
         return DegreesToRadians(m_setData.pos0AngY);
     }
     return DegreesToRadians(m_setData.pos1AngY);
@@ -185,15 +186,21 @@ float BkNinja::fn_802AD7B4() const {
 }
 
 float BkNinja::fn_802AD798() {
-    if (field_0x2D0 == 0) {
+    if (field_0x2D0 == POS_0) {
         return m_setData.pos0DisappearTime;
     }
     return m_setData.pos1DisappearTime;
 }
 
-/* Not matching (registers only): the original keeps the value in r5 throughout. */
 void BkNinja::fn_802AD778() {
-    field_0x2D0 = (field_0x2D0 + 1) % 2;
+    /* Matching workaround: one variable that each step changes. The original keeps the value in r5
+     * from the load to the store; with field_0x2D0 + 1 or the remainder in one expression, in a
+     * local or in the assignment itself, 6 of 8 words differ, and a choice between POS_0 and POS_1
+     * has five instructions. Revisit if a plain form gives this register. */
+    int next = field_0x2D0;
+    next++;
+    next %= 2;
+    field_0x2D0 = static_cast<UnkPos_802AD778>(next);
 }
 
 unsigned char BkNinja::fn_8017B748() {
@@ -229,11 +236,11 @@ static bool fn_802AD62C(const UnkProbeFilterRecord *record) {
     return (record->flags & 0x41) != 0;
 }
 
-/* Not matching: ours keeps -radius in a sixth saved float register across the loop, so its frame is
- * 0x10 bytes larger and the float registers are numbered differently. */
 Vector3 BkNinja::fn_802AD404(const Vector3 &center, float radius) {
+    //! @bug This is set only once. From the second round on, the previous round's point, which is
+    //! already a world position, is turned about the world's origin and moved by center again.
+    Vector3 point(0.0f, 0.0f, -radius);
     for (int i = 0; i < 10; i++) {
-        Vector3 point(0.0f, 0.0f, -radius);
         point = RotateY(point, fn_8040EC80(0.0f, 2.0f * lbl_805FAD38));
         point += center;
         if (!m_boundary.fn_801A6944(point)) {
@@ -242,17 +249,18 @@ Vector3 BkNinja::fn_802AD404(const Vector3 &center, float radius) {
             point.Normalize();
             point *= 0.95f * fn_8018346C(this);
             point.x += field_0x48.x;
-            point.y = center.y;
             point.z += field_0x48.z;
+            point.y = center.y;
         }
         Line segment(point + Vector3(0.0f, MetersToUnits(10.0f), 0.0f),
                      point + Vector3(0.0f, MetersToUnits(-100.0f), 0.0f));
         CollisionResultList *hits =
             ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 4, fn_802AD62C, 0);
         if (hits != 0) {
-            if (hits->Size() != 0) {
-                /* The list is not empty, so its first result exists. */
-                point.y = hits->GetFirst()->GetHit()->GetPoint().y;
+            /* An empty list begins with its end marker, which has no hit. */
+            CollisionResult *result = hits->Begin();
+            if (result != 0 && result->GetHit() != 0) {
+                point.y = result->GetHit()->GetPoint().y;
                 delete hits;
                 return point;
             }
@@ -471,7 +479,7 @@ int BkNinja::fn_80180C58() const {
 
 int BkNinja::fn_802AC9A4() {
     int waitType;
-    if (field_0x2D0 == 0) {
+    if (field_0x2D0 == POS_0) {
         waitType = m_setData.pos0WaitType;
     } else {
         waitType = m_setData.pos1WaitType;
@@ -609,6 +617,8 @@ void BkNinjaTask::Create(UnkGadgetOwner_800C9CD0 *owner) {
     new BkNinjaTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(14), owner);
 }
 
+const char *BkNinjaTask::s_name = "BkNinja";
+
 static GadgetParamInfo s_paramInfo[] = {
     {4, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
     {4, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
@@ -639,7 +649,5 @@ static GadgetParamInfo s_paramInfo[] = {
 GadgetTypeInfo lbl_80554B40 = {
     "BK_NINJA", fn_802ABF0C, fn_802ABEE4, BkNinjaTask::Create, 0, 0, 0x93, 2, 0, 5, s_paramInfo,
 };
-
-const char *BkNinjaTask::s_name = "BkNinja";
 
 } // namespace BkNinja
