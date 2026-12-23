@@ -823,7 +823,7 @@ config.libs = [
             Object(Matching, "Game/Task.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TTextureChange.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkManager_80013BC4.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/fn_80165770.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80165770.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetParticleCtrl.cpp", cflags=cflags_game_cpp),
             # 29 of 33 functions match: fn_8017066C, fn_8016F88C and the actor's destructor differ in
             # code, fn_8016FAAC in registers.
