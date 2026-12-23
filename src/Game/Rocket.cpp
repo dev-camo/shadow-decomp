@@ -59,7 +59,7 @@ Rocket::Rocket(const boost::weak_ptr<CharInfo> &owner) {
     m_timer = 0.0f;
 
     m_charInfo = fn_8015CB88(0x1E, 4, "Rocket");
-    fn_8015CF7C(m_charInfo.get());
+    m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Rocket::OnCommand, this, _1));
 
@@ -251,7 +251,7 @@ void RocketTask::Update(float dt) {
 RocketBase::RocketBase(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x1E, 4, "RocketBase");
-    fn_8015CF7C(m_charInfo.get());
+    m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&RocketBase::OnCommand, this, _1));
 

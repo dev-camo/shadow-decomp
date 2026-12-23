@@ -44,7 +44,7 @@ static boost::shared_ptr<GadgetCharInfo> CreateCharInfo(int arg0, int arg1) {
 Researcher::Researcher(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
     m_name = s_name;
     m_charInfo = CreateCharInfo(0x5C, 4);
-    fn_8015CF7C(m_charInfo.get());
+    m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Researcher::OnCommand, this, _1));
     ReadOwner(owner);

@@ -12401,7 +12401,7 @@ __ct__Q35boost6detail83sp_counted_base_impl<P14GadgetCharInfo,Q25boost33checked_
 fn_8015CD90 = .text:0x8015CD90; // type:function size:0x90
 fn_8015CE20 = .text:0x8015CE20; // type:function size:0x80
 fn_8015CEA0 = .text:0x8015CEA0; // type:function size:0xDC
-fn_8015CF7C = .text:0x8015CF7C; // type:function size:0x6C
+PrepareReceiveCommand__14GadgetCharInfoFv = .text:0x8015CF7C; // type:function size:0x6C
 __ct<15CharCommandUnit>__Q25boost29shared_ptr<15CharCommandUnit>FP15CharCommandUnit = .text:0x8015CFE8; // type:function size:0x5C scope:local
 __ct<P15CharCommandUnit,Q25boost34checked_deleter<15CharCommandUnit>>__Q35boost6detail12shared_countFP15CharCommandUnitQ25boost34checked_deleter<15CharCommandUnit> = .text:0x8015D044; // type:function size:0x9C scope:local
 fn_801DC980__14GadgetCharInfoFP11CharCommand = .text:0x8015D0E0; // type:function size:0x80

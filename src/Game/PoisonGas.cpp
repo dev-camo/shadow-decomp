@@ -58,7 +58,7 @@ PoisonGas::PoisonGas(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_scale(1.0f, 1.0f, 1.0f) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x19, 4, "PoisonGas");
-    fn_8015CF7C(m_charInfo.get());
+    m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&PoisonGas::OnCommand, this, _1));
     ReadOwner(owner);

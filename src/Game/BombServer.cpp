@@ -29,7 +29,7 @@ const char *BombServer::s_name = "BombServer";
 BombServer::BombServer(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(1) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x5D, 4);
-    fn_8015CF7C(m_charInfo.get());
+    m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&BombServer::OnCommand, this, _1));
     ReadOwner(owner);

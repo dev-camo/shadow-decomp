@@ -20,7 +20,11 @@ class GadgetCharInfo : public CharInfo {
      * otherwise deletes it (behaviour inferred from its body). */
     virtual void fn_801DC980(CharCommand *command);
 
-    /* Created by fn_8015CF7C or, in Spring, by the gadget's constructor. */
+    /* Creates m_commandUnit when there is none; fn_801DC980 needs it to pass a command on. The
+     * North American Xbox release names the function in its check (0x177890). */
+    void PrepareReceiveCommand();
+
+    /* Created by PrepareReceiveCommand or, in Spring, by the gadget's constructor. */
     /* 0x64 */ boost::shared_ptr<CharCommandUnit> m_commandUnit;
 };
 CHECK_SIZEOF(GadgetCharInfo, 0x6C);
@@ -40,8 +44,6 @@ extern "C" boost::shared_ptr<GadgetCharInfo> fn_8015CD90(int arg0, int arg1);
  * the shared pointer is returned without a post-allocation dereference. */
 extern "C" boost::shared_ptr<GadgetCharInfo> fn_8015CE20(int arg0);
 
-/* Creates the command unit at 0x64 when there is none (behaviour inferred). */
-extern "C" void fn_8015CF7C(GadgetCharInfo *info);
 /* Passes target a new Player::GetItemCommand (class name from RTTI) built from arg0, arg1, arg2
  * and 4, or a null command when the allocation fails (the call is made either way), and returns
  * 1 (behaviour inferred; the meaning of the arguments is unknown). The EnergyCore gadget passes

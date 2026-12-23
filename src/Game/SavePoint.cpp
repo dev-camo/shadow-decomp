@@ -148,7 +148,7 @@ const char *SavePoint::s_name = "SavePoint";
 SavePoint::SavePoint(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_priority(0) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(12, 4);
-    fn_8015CF7C(m_charInfo.get());
+    m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&SavePoint::OnCommand, this, _1));
 
