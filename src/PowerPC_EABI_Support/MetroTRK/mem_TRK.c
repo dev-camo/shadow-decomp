@@ -8,13 +8,9 @@
 __declspec(section ".init") void *TRK_memcpy(void *dst, const void *src, size_t n);
 __declspec(section ".init") void *TRK_memset(void *dst, int val, size_t n);
 
-// Matching workaround: keep TRK_fill_mem out of line. Without the pragma it is inlined into
-// TRK_memset, whose code then differs (the original TRK_memset calls it). Revisit when the
-// original unit's inline setting is known.
-#pragma dont_inline on
 void TRK_fill_mem(void *dst, int val, size_t n) {
     u32 v = (u8)val;
-    u32 i, j;
+    u32 i;
 
     WRITE_BYTE(dst, 0);
 
@@ -39,8 +35,14 @@ void TRK_fill_mem(void *dst, int val, size_t n) {
 
         if (i) {
             do {
-                for (j = 0; j < 8; j++)
-                    *++((u32 *)dst) = v;
+                *++((u32 *)dst) = v;
+                *++((u32 *)dst) = v;
+                *++((u32 *)dst) = v;
+                *++((u32 *)dst) = v;
+                *++((u32 *)dst) = v;
+                *++((u32 *)dst) = v;
+                *++((u32 *)dst) = v;
+                *++((u32 *)dst) = v;
             } while (--i);
         }
 
@@ -62,7 +64,6 @@ void TRK_fill_mem(void *dst, int val, size_t n) {
             *++((u8 *)dst) = v;
         } while (--n);
 }
-#pragma dont_inline reset
 
 void *TRK_memcpy(void *dst, const void *src, size_t n) {
     const u8 *s = (const u8 *)src - 1;
