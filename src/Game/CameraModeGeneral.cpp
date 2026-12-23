@@ -784,7 +784,7 @@ void UnkGeneralState_801C4594::fn_801C2510(float dt) {
 
         step.x = Clamp(step.x, -maxStep.x, maxStep.x);
         step.y = Clamp(step.y, -maxStep.y, maxStep.y);
-        field_0x120 += step;
+        field_0x120.Add(step);
     }
     if (field_0xE0.Test(1) && field_0x130 < 0.0f) {
         Vector3 view(fn_8000F57C(&field_0x74, &field_0xE8,

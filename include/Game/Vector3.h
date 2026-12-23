@@ -39,6 +39,8 @@ struct Vector3 {
         Subtract(other);
         return *this;
     }
+    /* Inferred: with Scale called directly, BkChibiChaos::fn_802B14A4 is 1,968 bytes long, not the
+     * original's 1,980. */
     Vector3 &operator*=(float factor) {
         Scale(factor);
         return *this;
@@ -48,6 +50,8 @@ struct Vector3 {
         Scale(1.0f / divisor);
         return *this;
     }
+    /* Inferred from the size of its user: with the five comparisons written out, fn_8001E9F8 is
+     * 932 bytes long, not the original's 1,012. No release has a copy. */
     bool operator==(const Vector3 &other) const {
         return x == other.x && y == other.y && z == other.z;
     }
