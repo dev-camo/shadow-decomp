@@ -724,11 +724,6 @@ void BkSoldierBase::fn_801812C8() {
     fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6012, fn_8017C690(this), 0, 1);
 }
 
-/* Matching workaround: the original keeps these two members out of line (BkSoldierAI calls them)
- * and also expands both into fn_8019B3A8 (USA 0x8018DA50), while this file inlines nothing else
- * automatically (fn_8018D468 still calls fn_8018D650). auto_inline around just these two gives
- * both. Revisit when this file leaves cflags_game_noauto. */
-#pragma auto_inline on
 void BkSoldierBase::fn_8018D3B0() {
     if (field_0x354 != 0) {
         if (field_0x354->fn_801AAC68()) {
@@ -755,7 +750,6 @@ void BkSoldierBase::fn_8018D2D0() {
         field_0x368.reset();
     }
 }
-#pragma auto_inline reset
 
 void BkSoldierBase::fn_8018D178() {
     m_setData.rideAirSaucer = 0;
