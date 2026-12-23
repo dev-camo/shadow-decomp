@@ -3555,6 +3555,11 @@ config.libs = [
                 extra_cflags=["-Cpp_exceptions on"],
             ),
             Object(Matching, "PowerPC_EABI_Support/Runtime/Src/runtime.c"),
+            # NonMatching: two unused bytes in __unexpected's exception table (extab+0x36, 02 55 in
+            # the original). MWCC leaves stack contents there. Everything else matches, but
+            # extab_padding cannot be used yet: dtk 1.8.4 clears a flag of the string pool when it
+            # rewrites the object (0x10 in .comment), and the linker then drops strings that the
+            # original keeps. dtk 1.9.0 and later keep the flag.
             Object(
                 NonMatching,
                 "PowerPC_EABI_Support/Runtime/Src/Gecko_ExceptionPPC.cp",
