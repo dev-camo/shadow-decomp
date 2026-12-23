@@ -88,12 +88,25 @@ class UnkPathCtrl_8025FE00 {
 };
 CHECK_SIZEOF(UnkPathCtrl_8025FE00, 0x74);
 
-UnkPathCtrl_8025FE00::UnkPathCtrl_8025FE00(const boost::weak_ptr<CharInfo> &charInfo)
-    : m_route(0), m_distance(0.0f), m_speed(2.0f), m_targetSpeed(2.0f), field_0x68(0.0f),
-      m_targetYaw(0.0f) {
+/* Switches every route back to its first path number.
+ * Matching workaround: the function is inferred, name included; every release expands it in the
+ * constructor and none has a copy. The original copies the stored zero into the table offset
+ * (mr r3,r6 at 0x8025FE54, USA (GUPE8P)). With the loop written out in the constructor, the
+ * compiler copies the offset's zero into the stored one instead. None of 16 forms gives the
+ * original's code: other types for the counter, while and do-while loops, loops downwards and over
+ * a pointer, the route through a reference or a pointer, the zero from a variable. The same loop
+ * in EggBalloonController.cpp gives it either way, because that constructor stores a zero right in
+ * front of the loop. Revisit if a build with a copy turns up. */
+static inline void ResetRoutes() {
     for (int i = 0; i < ROUTE_COUNT; i++) {
         lbl_8054B8E0[i].field_0x8 = 0;
     }
+}
+
+UnkPathCtrl_8025FE00::UnkPathCtrl_8025FE00(const boost::weak_ptr<CharInfo> &charInfo)
+    : m_route(0), m_distance(0.0f), m_speed(2.0f), m_targetSpeed(2.0f), field_0x68(0.0f),
+      m_targetYaw(0.0f) {
+    ResetRoutes();
     SetupPath();
     if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
         UnkPathManager_8001B494::Instance()->fn_8001C91C(&m_path, 0, &info->m_position, 0.0f,
