@@ -1,38 +1,15 @@
-/* Effect command implementations sharing RTTI and literals. Original filename unknown. */
+/* The commands of the effect system. The name of the file is that of their base class (inferred).
+ * Except for EffCmdLaunchExec's, the commands' destructors are implicit. The compiler emits them in
+ * two places: that of EffCmdRequestStopExec, the last class with functions in this file, before all
+ * other functions (USA (GUPE8P) 0x80422070) and the others after them. */
 #include "Game/EffectCommandExec.h"
 #include "Game/EffectElement.h"
-#include "Game/fn_80424D18.h"
 #include "Game/EffectSystem.h"
 #include "Game/EffectManager.h"
 #include "Game/EffectArranger.h"
-#include "Game/fn_804220CC.h"
 /* Matching workaround: <cmath> is included as in EffectRayRW3.cpp. The constructors of the vector,
  * scale and color commands address each of their .rodata constants separately. */
 #include <cmath>
-
-namespace Effect {
-namespace System {
-
-EffCmdSingleExec::~EffCmdSingleExec() {}
-EffCmdVector2Exec::~EffCmdVector2Exec() {}
-EffCmdPtnAnimExec::~EffCmdPtnAnimExec() {}
-EffCmdGlareSWExec::~EffCmdGlareSWExec() {}
-EffCmd3DSclExec::~EffCmd3DSclExec() {}
-EffCmd2DSclExec::~EffCmd2DSclExec() {}
-EffCmdMatColorExec::~EffCmdMatColorExec() {}
-EffCmdMatAlphaExec::~EffCmdMatAlphaExec() {}
-EffCmdWaitExec::~EffCmdWaitExec() {}
-EffCmdLoopStartExec::~EffCmdLoopStartExec() {}
-EffCmdLoopEndExec::~EffCmdLoopEndExec() {}
-EffCmdCallbackExec::~EffCmdCallbackExec() {}
-
-} // namespace System
-} // namespace Effect
-
-/* Time-multiplier getter; the original method and source filename are unknown. */
-float fn_80424D18(Effect::System::EffectElement *element) {
-    return element->m_timeScale;
-}
 
 namespace Effect {
 namespace System {
@@ -748,7 +725,7 @@ EffCmdLaunchExec::EffCmdLaunchExec(const UnkCommandData *command, unsigned int *
     m_child = manager->Create(info, data->id);
     boost::shared_ptr<EffectElement> child = m_child.lock();
     if (child.get() != 0) {
-        child->SetTimeScale(fn_80424D18(m_parent));
+        child->SetTimeScale(m_parent->GetTimeScale());
     }
 }
 
@@ -782,7 +759,7 @@ bool EffCmdLaunchExec::Update(float deltaTime) {
     } else if ((parent->m_flags & ELEMENT_FLAG_4) == 0 && child->HasFlags(ELEMENT_FLAG_4)) {
         child->ClearFlags(ELEMENT_FLAG_4);
     }
-    child->SetTimeScale(fn_80424D18(m_parent));
+    child->SetTimeScale(m_parent->GetTimeScale());
     if (field_0x10 == 0) {
         field_0x10 = 1;
         m_transform = parent->m_transform;

@@ -32,7 +32,6 @@ class EffCmd2DAmplitudeExec : public EffCmdVector2Exec {
   public:
     EffCmd2DAmplitudeExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector2Exec(command, flags, target) {}
-    virtual ~EffCmd2DAmplitudeExec();
 };
 CHECK_SIZEOF(EffCmd2DAmplitudeExec, 0x30);
 
@@ -40,7 +39,6 @@ class EffCmd2DCycleExec : public EffCmdVector2Exec {
   public:
     EffCmd2DCycleExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector2Exec(command, flags, target) {}
-    virtual ~EffCmd2DCycleExec();
 };
 CHECK_SIZEOF(EffCmd2DCycleExec, 0x30);
 
@@ -48,7 +46,6 @@ class EffCmd2DWaveLengthExec : public EffCmdVector2Exec {
   public:
     EffCmd2DWaveLengthExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target)
         : EffCmdVector2Exec(command, flags, target) {}
-    virtual ~EffCmd2DWaveLengthExec();
 };
 CHECK_SIZEOF(EffCmd2DWaveLengthExec, 0x30);
 
@@ -56,7 +53,6 @@ class EffCmdAmplitudeExec : public EffCmdSingleExec {
   public:
     EffCmdAmplitudeExec(const UnkCommandData *command, unsigned int *flags, float *target)
         : EffCmdSingleExec(command, flags, target) {}
-    virtual ~EffCmdAmplitudeExec();
 };
 CHECK_SIZEOF(EffCmdAmplitudeExec, 0x28);
 
@@ -64,7 +60,6 @@ class EffCmdCycleExec : public EffCmdSingleExec {
   public:
     EffCmdCycleExec(const UnkCommandData *command, unsigned int *flags, float *target)
         : EffCmdSingleExec(command, flags, target) {}
-    virtual ~EffCmdCycleExec();
 };
 CHECK_SIZEOF(EffCmdCycleExec, 0x28);
 
@@ -72,21 +67,8 @@ class EffCmdWaveLengthExec : public EffCmdSingleExec {
   public:
     EffCmdWaveLengthExec(const UnkCommandData *command, unsigned int *flags, float *target)
         : EffCmdSingleExec(command, flags, target) {}
-    virtual ~EffCmdWaveLengthExec();
 };
 CHECK_SIZEOF(EffCmdWaveLengthExec, 0x28);
-
-EffCmd2DAmplitudeExec::~EffCmd2DAmplitudeExec() {}
-
-EffCmd2DCycleExec::~EffCmd2DCycleExec() {}
-
-EffCmd2DWaveLengthExec::~EffCmd2DWaveLengthExec() {}
-
-EffCmdAmplitudeExec::~EffCmdAmplitudeExec() {}
-
-EffCmdCycleExec::~EffCmdCycleExec() {}
-
-EffCmdWaveLengthExec::~EffCmdWaveLengthExec() {}
 
 EffectShimmer::EffectShimmer(UnkEffectElementData10 *definition, EffectLaunchInfo *info,
                              EffectManager *manager)

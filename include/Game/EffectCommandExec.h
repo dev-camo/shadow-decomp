@@ -204,7 +204,6 @@ class EffCmdCallbackExec : public EffectCommandExec {
   public:
     EffCmdCallbackExec(const UnkCommandData *command, unsigned int *flags);
     virtual bool Update(float deltaTime);
-    virtual ~EffCmdCallbackExec();
 
     /* 0x14 */ unsigned int *m_flags;
 };
@@ -215,7 +214,6 @@ class EffCmdLoopEndExec : public EffectCommandExec {
     EffCmdLoopEndExec(const UnkCommandData *command, unsigned int *flags, EffectCommandExec *last,
                       const UnkCommandData **restart);
     virtual bool Update(float deltaTime);
-    virtual ~EffCmdLoopEndExec();
 
     /* 0x14 */ unsigned int *m_flags;
     /* 0x18 */ bool m_finished;
@@ -226,7 +224,6 @@ class EffCmdLoopStartExec : public EffectCommandExec {
   public:
     EffCmdLoopStartExec(const UnkCommandData *command, unsigned int *flags);
     virtual bool Update(float deltaTime);
-    virtual ~EffCmdLoopStartExec();
 
     /* 0x14 */ unsigned int *m_flags;
     /* 0x18 */ unsigned int m_count;
@@ -239,7 +236,6 @@ class EffCmdWaitExec : public EffectCommandExec {
   public:
     EffCmdWaitExec(const UnkCommandData *command, unsigned int *flags, EffectCommandExec *last);
     virtual bool Update(float deltaTime);
-    virtual ~EffCmdWaitExec();
 
     /* 0x14 */ unsigned int *m_flags;
     /* 0x18 */ float m_elapsed;
@@ -252,7 +248,6 @@ class EffCmdGlareSWExec : public EffectCommandExec {
   public:
     EffCmdGlareSWExec(const UnkCommandData *command, unsigned int *flags);
     virtual bool Update(float deltaTime);
-    virtual ~EffCmdGlareSWExec();
 
     /* 0x14 */ unsigned int *m_flags;
 };
@@ -262,7 +257,6 @@ class EffCmdSingleExec : public EffectCommandExec {
   public:
     EffCmdSingleExec(const UnkCommandData *command, unsigned int *flags, float *target);
     virtual bool Update(float deltaTime);
-    virtual ~EffCmdSingleExec();
 
     /* 0x14 */ unsigned int *m_flags;
     /* 0x18 */ float *m_target;
@@ -320,7 +314,6 @@ class EffCmdVector2Exec : public EffectCommandExec {
   public:
     EffCmdVector2Exec(const UnkCommandData *command, unsigned int *flags, Vector3 *target);
     virtual bool Update(float deltaTime);
-    virtual ~EffCmdVector2Exec();
 
     /* 0x14 */ unsigned int *m_flags;
     /* 0x18 */ Vector3 *m_target;
@@ -369,7 +362,6 @@ class EffCmdMatAlphaExec : public EffectCommandExec {
   public:
     EffCmdMatAlphaExec(const UnkCommandData *command, unsigned int *flags, int *target);
     virtual bool Update(float deltaTime);
-    virtual ~EffCmdMatAlphaExec();
 
     /* 0x14 */ unsigned int *m_flags;
     /* 0x18 */ int *m_target;
@@ -383,7 +375,6 @@ class EffCmdMatColorExec : public EffectCommandExec {
   public:
     EffCmdMatColorExec(const UnkCommandData *command, unsigned int *flags, int *target);
     virtual bool Update(float deltaTime);
-    virtual ~EffCmdMatColorExec();
 
     /* 0x14 */ unsigned int *m_flags;
     /* 0x18 */ int *m_target;
@@ -426,7 +417,6 @@ class EffCmd2DSclExec : public EffectCommandExec {
   public:
     EffCmd2DSclExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target);
     virtual bool Update(float deltaTime);
-    virtual ~EffCmd2DSclExec();
 
     /* 0x14 */ unsigned int *m_flags;
     /* 0x18 */ Vector3 *m_target;
@@ -440,7 +430,6 @@ class EffCmd3DSclExec : public EffectCommandExec {
   public:
     EffCmd3DSclExec(const UnkCommandData *command, unsigned int *flags, Vector3 *target);
     virtual bool Update(float deltaTime);
-    virtual ~EffCmd3DSclExec();
 
     /* 0x14 */ unsigned int *m_flags;
     /* 0x18 */ Vector3 *m_target;
@@ -455,7 +444,6 @@ class EffCmdPtnAnimExec : public EffectCommandExec {
     EffCmdPtnAnimExec(const UnkCommandData *command, unsigned int *flags, Vector2 *lower,
                       Vector2 *upper);
     virtual bool Update(float deltaTime);
-    virtual ~EffCmdPtnAnimExec();
 
     /* 0x14 */ unsigned int *m_flags;
     /* 0x18 */ Vector2 *m_lower;
@@ -474,7 +462,6 @@ class EffCmdRequestStopExec : public EffectCommandExec {
     EffCmdRequestStopExec(const UnkCommandData *command, unsigned int *flags,
                           EffectElement *target);
     virtual bool Update(float deltaTime);
-    virtual ~EffCmdRequestStopExec();
 
     /* 0x14 */ unsigned int *m_flags;
 };
@@ -501,5 +488,9 @@ CHECK_SIZEOF(EffCmdLaunchExec, 0x80);
 
 } // namespace System
 } // namespace Effect
+
+/* Counts through the first record without a next flag or whose size this walker does not
+ * supply (including types 0 and 2). */
+extern "C" unsigned int fn_804220CC(const Effect::System::UnkCommandData *command);
 
 #endif

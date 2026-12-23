@@ -8567,15 +8567,10 @@ Game/EffectObject.cpp:
 	.rodata     start:0x8051A5A0 end:0x8051A6B0
 	.data       start:0x80569F58 end:0x8056A0A0
 
-Game/fn_80422070.cpp:
-	extab       start:0x800061D8 end:0x800061E0
-	extabindex  start:0x8000830C end:0x80008318
-	.text       start:0x80422070 end:0x804220CC
-
-Game/fn_804220CC.cpp:
-	extab       start:0x800061E0 end:0x80006464
-	extabindex  start:0x80008318 end:0x80008498
-	.text       start:0x804220CC end:0x80425170
+Game/EffectCommandExec.cpp:
+	extab       start:0x800061D8 end:0x80006464
+	extabindex  start:0x8000830C end:0x80008498
+	.text       start:0x80422070 end:0x80425170
 	.rodata     start:0x8051A6B0 end:0x8051A908
 	.data       start:0x8056A0A0 end:0x8056A350
 

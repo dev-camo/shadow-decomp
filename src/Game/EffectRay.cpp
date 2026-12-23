@@ -4,7 +4,6 @@
 #include "Game/EffectRayExecUnit.h"
 #include "Game/UnkEffectFileData.h"
 #include "Game/UnkEffectPool.h"
-#include "Game/fn_804220CC.h"
 #include <cmath>
 
 namespace Effect {
