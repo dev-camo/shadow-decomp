@@ -96,6 +96,11 @@ class GunLift : public TVehicleBase {
      * allocation succeeds (names inferred). */
     static TVehicleBase *CreateExpress(int type);
     static TVehicleBase *CreateLocal(int type);
+    /* The hooks of the descriptor named "GunLift". The North American Xbox release prints both
+     * names for each of the two types (0x223400 and 0x2233C0); that they are members of this class
+     * is inferred. */
+    static void Finalize();
+    static void Initialize();
 
     /* The attack callback of the turret's and the gun's attack objects (name inferred): sets the
      * result (param.field_0x54) to 5, or, while bit 0 of field_0x70 is set, to 1; in that case it

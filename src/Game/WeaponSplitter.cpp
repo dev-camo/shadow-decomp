@@ -33,6 +33,8 @@ class Splitter : public Weapon::WeaponLaserBase {
 
     static Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
     static Weapon::Item *CreateItem();
+    static void Finalize();
+    static void Initialize();
 
     static const char *s_name;
 };
@@ -123,10 +125,8 @@ void Splitter::PlayShotEffects() {
     fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x1AD, m_owner);
 }
 
-} // namespace
-
-extern "C" void fn_8022587C(void) {
-    std::printf("%s::Initialize\n", Splitter::s_name);
+void Splitter::Initialize() {
+    std::printf("%s::Initialize\n", s_name);
     fn_8006B50C(0x5D, 0);
     fn_8006B50C(0x17, 0);
     fn_8006B50C(0x18, 0);
@@ -136,12 +136,10 @@ extern "C" void fn_8022587C(void) {
     fn_8005B760(kSplitterType);
 }
 
-extern "C" void fn_80225844(void) {
-    std::printf("%s::Finalize\n", Splitter::s_name);
+void Splitter::Finalize() {
+    std::printf("%s::Finalize\n", s_name);
     fn_80051C80(kSplitterType);
 }
-
-namespace {
 
 Weapon::WeaponBase *Splitter::Create(const boost::weak_ptr<CharInfo> &owner) {
     return new Splitter(owner, &s_weaponModel);
@@ -154,7 +152,7 @@ Weapon::Item *Splitter::CreateItem() {
 } // namespace
 
 GadgetTypeInfo g_splitterGadgetTypeInfo = {
-    Splitter::s_name, fn_8022587C, fn_80225844, 0, 0, 0x80, 0x00F2, 4, 0, 0, 0,
+    Splitter::s_name, Splitter::Initialize, Splitter::Finalize, 0, 0, 0x80, 0x00F2, 4, 0, 0, 0,
 };
 
 /* The weapon type description (layout in WeaponItem.h). */

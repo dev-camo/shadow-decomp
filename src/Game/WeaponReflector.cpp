@@ -33,6 +33,8 @@ class Reflector : public Weapon::WeaponLaserBase {
 
     static Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner);
     static Weapon::Item *CreateItem();
+    static void Finalize();
+    static void Initialize();
 
     static const char *s_name;
 };
@@ -123,10 +125,8 @@ void Reflector::PlayShotEffects() {
     fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x1A2, m_owner);
 }
 
-} // namespace
-
-extern "C" void fn_80225390(void) {
-    std::printf("%s::Initialize\n", Reflector::s_name);
+void Reflector::Initialize() {
+    std::printf("%s::Initialize\n", s_name);
     fn_8006B50C(0x5C, 0);
     fn_8006B50C(0x14, 0);
     fn_8006B50C(0x15, 0);
@@ -136,12 +136,10 @@ extern "C" void fn_80225390(void) {
     fn_8005B760(kReflectorType);
 }
 
-extern "C" void fn_80225358(void) {
-    std::printf("%s::Finalize\n", Reflector::s_name);
+void Reflector::Finalize() {
+    std::printf("%s::Finalize\n", s_name);
     fn_80051C80(kReflectorType);
 }
-
-namespace {
 
 Weapon::WeaponBase *Reflector::Create(const boost::weak_ptr<CharInfo> &owner) {
     return new Reflector(owner, &s_weaponModel);
@@ -154,7 +152,7 @@ Weapon::Item *Reflector::CreateItem() {
 } // namespace
 
 GadgetTypeInfo g_reflectorGadgetTypeInfo = {
-    Reflector::s_name, fn_80225390, fn_80225358, 0, 0, 0x80, 0x00F3, 4, 0, 0, 0,
+    Reflector::s_name, Reflector::Initialize, Reflector::Finalize, 0, 0, 0x80, 0x00F3, 4, 0, 0, 0,
 };
 
 /* The weapon type description (layout in WeaponItem.h). */
