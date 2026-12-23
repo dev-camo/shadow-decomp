@@ -88,7 +88,7 @@ boost::shared_ptr<ManagerUnit> &Manager::GetUnit(int index) {
 }
 
 bool Manager::IsValidPad(int pad) {
-    if (lbl_8057D6A0.field_0x7C.enabled) {
+    if (lbl_8057D6A0.field_0x7C.IsEnabled()) {
         if (pad == -2) {
             return true;
         }
@@ -133,6 +133,20 @@ boost::weak_ptr<RequestHandle> Manager::fn_8034AF24(int arg0, const Params &para
     return handle;
 }
 
+/* Matching workaround: stand-in for a function that the linker removed from the shipped binary (its
+ * name and body are unknown). The compiler writes its copy of an inline function behind the first
+ * function that uses it. The copies with which a RequestHandle is created and returned (USA
+ * (GUPE8P) 0x8034AD40 to 0x8034AF24) stand behind AddRequest and its own copies, in front of
+ * fn_8034AF24, so another function that used them was defined here. The PS2 release (SLUS-21261)
+ * has the handle's copies (0x655890 and 0x655960) in front of fn_8034AF24 (0x655970) too, although
+ * only that function and fn_8034B0A8 behind it use them. Revisit if the original function is
+ * found. */
+boost::weak_ptr<RequestHandle> UnkDeadStripped_8034AD40() {
+    boost::shared_ptr<RequestHandle> handle;
+    handle = boost::shared_ptr<RequestHandle>(new RequestHandle);
+    return handle;
+}
+
 void Manager::AddRequest(boost::shared_ptr<RequestHandle> handle, int unit, int arg2,
                          const Params &params, int arg4, int arg5, float arg6) {
     boost::shared_ptr<Request> request =
@@ -150,7 +164,7 @@ void Manager::AddRequestWithPos(boost::shared_ptr<RequestHandle> handle, int uni
     handle->Add(request);
 }
 
-void Manager::Stop(const boost::shared_ptr<RequestHandle> &handle) {
+void Manager::Stop(boost::shared_ptr<RequestHandle> &handle) {
     for (std::vector<boost::weak_ptr<Request> >::iterator it = handle->m_requests.begin();
          it != handle->m_requests.end(); ++it) {
         if (!it->expired()) {

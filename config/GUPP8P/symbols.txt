@@ -29284,7 +29284,7 @@ __dt__Q49Sonicteam6System10Peripheral11IManagerImpFv = .text:0x8034B0E0; // type
 __ct__Q23std54auto_ptr<Q49Sonicteam6System10Peripheral11IManagerImp>FRQ23std54auto_ptr<Q49Sonicteam6System10Peripheral11IManagerImp> = .text:0x8034B128; // type:function size:0x14 scope:weak
 __dt__18UnkObject_80051734Fv = .text:0x8034B13C; // type:function size:0x78
 __ct__18UnkObject_80051734Fv = .text:0x8034B1B4; // type:function size:0x6C
-Stop__Q29Vibration7ManagerFRCQ25boost39shared_ptr<Q29Vibration13RequestHandle> = .text:0x8034B220; // type:function size:0xC4
+Stop__Q29Vibration7ManagerFRQ25boost39shared_ptr<Q29Vibration13RequestHandle> = .text:0x8034B220; // type:function size:0xC4
 end__Q23std108vector<Q25boost30weak_ptr<Q29Vibration7Request>,Q23std51allocator<Q25boost30weak_ptr<Q29Vibration7Request>>>Fv = .text:0x8034B2E4; // type:function size:0x20 scope:weak
 end__Q23std118__vector_obj_imp<Q25boost30weak_ptr<Q29Vibration7Request>,Q23std51allocator<Q25boost30weak_ptr<Q29Vibration7Request>>>Fv = .text:0x8034B304; // type:function size:0x14 scope:weak
 __ct__Q25boost32shared_ptr<Q29Vibration7Request>FRCQ25boost32shared_ptr<Q29Vibration7Request> = .text:0x8034B318; // type:function size:0x40 scope:weak
@@ -53961,7 +53961,7 @@ __vt__Q35boost6detail105sp_counted_base_impl<PQ29Vibration13RequestHandle,Q25boo
 @864 = .data:0x805602D4; // type:object size:0xC scope:local
 __vt__Q35boost6detail91sp_counted_base_impl<PQ29Vibration7Request,Q25boost37checked_deleter<Q29Vibration7Request>> = .data:0x805602E0; // type:object size:0x18 scope:weak
 @871 = .data:0x805602F8; // type:object size:0xC scope:local
-__vt__Q35boost6detail107sp_counted_base_impl<PQ29Vibration14RequestWithPos,Q25boost45checked_deleter<Q29Vibration14RequestWithPos>> = .data:0x80560304; // type:object size:0x1C scope:weak
+__vt__Q35boost6detail107sp_counted_base_impl<PQ29Vibration14RequestWithPos,Q25boost45checked_deleter<Q29Vibration14RequestWithPos>> = .data:0x80560304; // type:object size:0x18 scope:weak
 lbl_8055F218__9Vibration = .data:0x80560320; // type:object size:0x104 scope:local
 lbl_80560428 = .data:0x80560428; // type:object size:0xC scope:local
 __vt__Q29Vibration14RequestWithPos = .data:0x80560434; // type:object size:0xC
