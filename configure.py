@@ -1176,12 +1176,7 @@ config.libs = [
             Object(Matching, "Game/PlayerCharaColliMove.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBehaviorIdle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CommonBomb.cpp", cflags=cflags_game_cpp),
-            # 57 of 58 functions match in USA, Japan and PAL. In fn_801D5678 seven words differ in
-            # register choice, all in the search over slots 38 to 42: priority is in r3 instead of
-            # r4. Two const members that return the slot's priority and count, used in that search
-            # only, make the function match and the file link. No known build has a copy of such
-            # members, so they are not in the class.
-            Object(NonMatching, "Game/AudioManagerTask.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/AudioManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801DDDD4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DeltaMorphAnimManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PickupCharInfo.cpp", cflags=cflags_game_cpp),
