@@ -362,9 +362,9 @@ void GoalAction::fn_8017458C() {
             fn_801742E0(UnkObject_801723E0::Instance());
             fn_80204D00();
             switch (lbl_8057D6A0.field_0x38.rom) {
-            case 6:
-            case 7:
-            case 8:
+            case ROM_ALPHA:
+            case ROM_BETA:
+            case ROM_FINAL:
                 switch (lbl_8057D6A0.field_0xA8.field_0x4) {
                 case 0x23:
                 case 0x24:

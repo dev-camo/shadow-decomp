@@ -409,7 +409,8 @@ int TPauseManager::fn_801E3404() {
         (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x10) == 0 &&
         (UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x4) == 0 &&
         HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x10)) {
-        if (lbl_8057D6A0.field_0x38.rom >= 6 || lbl_8057D6A0.field_0x38.rom < 3) {
+        if (lbl_8057D6A0.field_0x38.rom >= ROM_ALPHA ||
+            lbl_8057D6A0.field_0x38.rom < ROM_E3_MEDIA) {
             return 2;
         }
     } else if (fn_80356260(0, pad)) {

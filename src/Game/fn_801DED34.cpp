@@ -101,7 +101,7 @@ void TGameDefaultParam::fn_801E02BC(int index, const char *name,
 /* Clears the first 0x10 bytes and the records, then sets every record's field_0xA4 to
  * lbl_805F1C08. */
 void TGameDefaultParam::fn_801E0258() {
-    memset(&field_0x0, 0, 0x10);
+    memset(&m_rom, 0, 0x10);
     memset(field_0x10, 0, sizeof(field_0x10));
 
     for (int i = 0; i < 59; i++) {
@@ -111,10 +111,10 @@ void TGameDefaultParam::fn_801E0258() {
 
 /* Reads the file at path with the file manager's Load and returns false when that
  * returns null. Otherwise it passes the lines to fn_801DFFB4 until the next line is at or past the
- * end of the data, releases the data with fn_80049B34 and returns true; when field_0x0 is 5
- * (TGS) it also sets the text language to 0 and passes 0 and false to fn_801DF6A0. The data is not
- * terminated here, and the first line is scanned before the end is checked: a successful read must
- * return a nonempty, writable buffer whose last line ends within the data with a NUL, '\n' or
+ * end of the data, releases the data with fn_80049B34 and returns true; when the ROM kind is TGS
+ * it also sets the text language to Japanese and passes 0 and false to fn_801DF6A0. The data is
+ * not terminated here, and the first line is scanned before the end is checked: a successful read
+ * must return a nonempty, writable buffer whose last line ends within the data with a NUL, '\n' or
  * '\r', since fn_801DFFB4 scans each line up to one of those and writes there. */
 bool TGameDefaultParam::fn_801E0194(const char *path) {
     u32 size;
@@ -136,8 +136,19 @@ bool TGameDefaultParam::fn_801E0194(const char *path) {
 
     fn_80049B34(data);
 
-    switch (field_0x0) {
-    case 5:
+    /* Every kind has a case: the PS2 release (SLUS-21261) has a jump table of nine entries here
+     * (0x7E82C0), of which only the one for TGS leads to the assignments. */
+    switch (m_rom) {
+    case ROM_DEVELOP:
+    case ROM_TEST:
+    case ROM_1ST:
+    case ROM_E3_MEDIA:
+    case ROM_E3_TITLE:
+    case ROM_ALPHA:
+    case ROM_BETA:
+    case ROM_FINAL:
+        break;
+    case ROM_TGS:
         lbl_805EE180 = LANGUAGE_JAPANESE;
         lbl_8057D6A0.field_0x58.language = LANGUAGE_JAPANESE;
         lbl_8057D6A0.field_0x58.fn_801DF6A0(0, false);
@@ -285,23 +296,23 @@ void TGameDefaultParam::fn_801DFC2C(TGameDefaultParam *param) {
 
     if (ReadValue(field_0x2E04, text)) {
         if (strstr(text, "DEVELOP") != 0) {
-            field_0x0 = 0;
+            m_rom = ROM_DEVELOP;
         } else if (strstr(text, "TEST") != 0) {
-            field_0x0 = 1;
+            m_rom = ROM_TEST;
         } else if (strstr(text, "1ST") != 0) {
-            field_0x0 = 2;
+            m_rom = ROM_1ST;
         } else if (strstr(text, "E3Media") != 0) {
-            field_0x0 = 3;
+            m_rom = ROM_E3_MEDIA;
         } else if (strstr(text, "E3Title") != 0) {
-            field_0x0 = 4;
+            m_rom = ROM_E3_TITLE;
         } else if (strstr(text, "TGS") != 0) {
-            field_0x0 = 5;
+            m_rom = ROM_TGS;
         } else if (strstr(text, "ALPHA") != 0) {
-            field_0x0 = 6;
+            m_rom = ROM_ALPHA;
         } else if (strstr(text, "BETA") != 0) {
-            field_0x0 = 7;
+            m_rom = ROM_BETA;
         } else if (strstr(text, "FINAL") != 0) {
-            field_0x0 = 8;
+            m_rom = ROM_FINAL;
         }
     }
 }
@@ -634,11 +645,11 @@ void TGameDefaultParam::fn_801DEE34(TGameDefaultParam *param) {
 
     if (ReadValue(field_0x2E04, text)) {
         if (strstr(text, "NTSC") != 0) {
-            field_0x4 = 0;
+            m_region = REGION_NTSC;
         } else if (strstr(text, "PAL60") != 0) {
-            field_0x4 = 1;
+            m_region = REGION_PAL60;
         } else if (strstr(text, "PAL50") != 0) {
-            field_0x4 = 2;
+            m_region = REGION_PAL50;
         }
     }
 }
@@ -649,11 +660,11 @@ void TGameDefaultParam::fn_801DED34(TGameDefaultParam *param) {
 
     if (ReadValue(field_0x2E04, text)) {
         if (strstr(text, "JP") != 0) {
-            field_0x8 = 0;
+            m_area = AREA_JP;
         } else if (strstr(text, "US") != 0) {
-            field_0x8 = 1;
+            m_area = AREA_US;
         } else if (strstr(text, "EU") != 0) {
-            field_0x8 = 2;
+            m_area = AREA_EU;
         }
     }
 }

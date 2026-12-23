@@ -26,7 +26,7 @@ namespace Logo {
 
 /* The opening movie, which UnkSlot1 starts and pauses (fn_8003636C) during the logo. */
 static const char s_movieName[] = "Op.sfd";
-/* The logo project, and its version for field_0x40 of lbl_8057D6A0 == 0. */
+/* The logo project, and its version for the JP area. */
 static const char s_projectName[] = "csdFiles/Logo";
 static const char s_projectNameJP[] = "csdFiles/Logo_JP";
 /* The scene of the logo project. */
@@ -134,13 +134,13 @@ void Phase::phaseImpl::fn_803440B0() {
     }
 }
 
-/* Loads the logo project ("csdFiles/Logo", or "csdFiles/Logo_JP" when field_0x40 of
- * lbl_8057D6A0 is 0) and creates the tour of its scene. Returns whether LoadFile succeeded; the
- * result of the tour creation (fn_8003CEF8) is ignored. */
+/* Loads the logo project ("csdFiles/Logo", or "csdFiles/Logo_JP" in the JP area) and creates the
+ * tour of its scene. Returns whether LoadFile succeeded; the result of the tour creation
+ * (fn_8003CEF8) is ignored. */
 bool Phase::phaseImpl::fn_80343FC4() {
     const char *name;
     switch (lbl_8057D6A0.field_0x38.area) {
-    case 0:
+    case AREA_JP:
         name = s_projectNameJP;
         break;
     default:

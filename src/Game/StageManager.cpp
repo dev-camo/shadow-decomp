@@ -200,7 +200,7 @@ bool StageManager::fn_80178020() {
     Task *effectParent = UnkTaskManager_8001C4F8::Instance()->GetLayer(16);
     new Effect::PJS::EffectTask(effectParent, 0x100000);
 
-    if (lbl_8057D6A0.field_0x38.rom == 4 || lbl_8057D6A0.field_0x38.rom == 5) {
+    if (lbl_8057D6A0.field_0x38.rom == ROM_E3_TITLE || lbl_8057D6A0.field_0x38.rom == ROM_TGS) {
         new TStageKeyNoInput(setParent, 60.0f);
     }
     fn_802064E4();

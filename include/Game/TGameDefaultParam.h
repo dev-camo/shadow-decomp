@@ -4,6 +4,7 @@
 #include <dolphin/types.h>
 #include "rw/rwcore.h"
 #include "Game/Singleton.h"
+#include "Game/UnkBuildSettings_800CBA58.h"
 #include "Game/UnkMissionType.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
@@ -142,12 +143,10 @@ class TGameDefaultParam : public Sonicteam::System::Singleton<TGameDefaultParam>
     void fn_801DEE34(TGameDefaultParam *param);
     void fn_801DED34(TGameDefaultParam *param);
 
-    /* ROM: 0 to 8 for DEVELOP, TEST, 1ST, E3Media, E3Title, TGS, ALPHA, BETA and FINAL. */
-    /* 0x0000 */ s32 field_0x0;
-    /* REGION: 0 to 2 for NTSC, PAL60 and PAL50. */
-    /* 0x0004 */ s32 field_0x4;
-    /* AREA: 0 to 2 for JP, US and EU. */
-    /* 0x0008 */ s32 field_0x8;
+    /* ROM, REGION and AREA (member names from the keys). */
+    /* 0x0000 */ UnkRomKind m_rom;
+    /* 0x0004 */ UnkRegion m_region;
+    /* 0x0008 */ UnkArea m_area;
     /* PREDVDLIST, HEAPINFO, LOGFILE and CHECKSIZE: set by a value of 0 or 1 (bool inferred). */
     /* 0x000C */ bool field_0xC;
     /* 0x000D */ bool field_0xD;

@@ -144,13 +144,12 @@ void UnkStaffRollFont_80342E00::fn_80342960(int *x, int y, u8 c) {
     }
 }
 
-/* Draws the logo texture ("segalogo_j" when lbl_8057D6A0.field_0x38.area is 0, else "segalogo_e")
- * at its own size, restoring the texture render state afterwards; nothing when the dictionary does
- * not hold it. */
+/* Draws the logo texture ("segalogo_j" in the JP area, else "segalogo_e") at its own size,
+ * restoring the texture render state afterwards; nothing when the dictionary does not hold it. */
 void UnkStaffRollFont_80342E00::fn_80342794(int x, int y, const char *text) {
     const char *name;
     switch (lbl_8057D6A0.field_0x38.area) {
-    case 0:
+    case AREA_JP:
         name = "segalogo_j";
         break;
     default:

@@ -166,11 +166,10 @@ bool AudioGCN::fn_801F29D4(const char *path) {
     return true;
 }
 
-/* Loads the bank file of kind: 0 to 2 and 6 name one file each, 3 to 5 take the "_J" file when
- * lbl_8057D6A0's field_0x40 is 0 and the "_E" file otherwise, and 7 takes the file that
- * lbl_8053E1B8 lists for stage (none when the stage is not listed). Other kinds load nothing. The
- * reverb is taken off before the load and put on after it. Returns fn_801F29D4's result, or false
- * when nothing was loaded. */
+/* Loads the bank file of kind: 0 to 2 and 6 name one file each, 3 to 5 take the "_J" file in the
+ * JP area and the "_E" file otherwise, and 7 takes the file that lbl_8053E1B8 lists for stage (none
+ * when the stage is not listed). Other kinds load nothing. The reverb is taken off before the load
+ * and put on after it. Returns fn_801F29D4's result, or false when nothing was loaded. */
 bool AudioGCN::fn_801F2770(int kind, int stage) {
     m_reverb.TurnOff();
 
@@ -186,21 +185,21 @@ bool AudioGCN::fn_801F2770(int kind, int stage) {
         loaded = fn_801F29D4("sound/B2_WEAPONS.mlt");
         break;
     case 3:
-        if (lbl_8057D6A0.field_0x38.area == 0) {
+        if (lbl_8057D6A0.field_0x38.area == AREA_JP) {
             loaded = fn_801F29D4("sound/B3_SHADOW_J.mlt");
         } else {
             loaded = fn_801F29D4("sound/B3_SHADOW_E.mlt");
         }
         break;
     case 4:
-        if (lbl_8057D6A0.field_0x38.area == 0) {
+        if (lbl_8057D6A0.field_0x38.area == AREA_JP) {
             loaded = fn_801F29D4("sound/B4_SUBHERO_J.mlt");
         } else {
             loaded = fn_801F29D4("sound/B4_SUBHERO_E.mlt");
         }
         break;
     case 5:
-        if (lbl_8057D6A0.field_0x38.area == 0) {
+        if (lbl_8057D6A0.field_0x38.area == AREA_JP) {
             loaded = fn_801F29D4("sound/B5_SUBDARK_J.mlt");
         } else {
             loaded = fn_801F29D4("sound/B5_SUBDARK_E.mlt");
