@@ -819,7 +819,7 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
         } else {
             /* A copy, because the original calls the getter (USA (GUPE8P) 0x801C22D0); the compiler
              * expands it if a reference takes its result. */
-            Vector2 fov = field_0x74.GetViewAngles();
+            UnkViewAngles_80171D6C fov = field_0x74.GetViewAngles();
             float fovX = fov.x;
             float fovY = fov.y;
             Vector2 aspect;

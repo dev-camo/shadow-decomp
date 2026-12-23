@@ -22,7 +22,8 @@ UnkCameraModeParams_8000EBB0::UnkCameraModeParams_8000EBB0() : field_0x24(0), fi
 }
 
 UnkCameraModeParams_8000EBB0::UnkCameraModeParams_8000EBB0(const Vector3 &arg0, const Vector3 &arg1,
-                                                           float arg2, const Vector2 &arg3,
+                                                           float arg2,
+                                                           const UnkViewAngles_80171D6C &arg3,
                                                            int arg4)
     : field_0x0(arg0, arg1, arg2, arg3), field_0x24(arg4), field_0x28(0) {
     field_0x34.x = 0.0f;

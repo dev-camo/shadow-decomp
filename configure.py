@@ -834,11 +834,7 @@ config.libs = [
             # 19 of 20 functions match: fn_801717BC differs only in five offsets of its texts (see
             # the source).
             Object(NonMatching, "Game/TPjsEventActionScene.cpp", cflags=cflags_guarded),
-            # Every function matches. The object also holds a copy of Vector2's assignment operator,
-            # which the original has behind a function of CameraModeGeneral.cpp (USA (GUPE8P)
-            # 0x801C4580). The view angles may have a type of their own: the image has the
-            # constructor twice as well (0x80171D6C and 0x80272E70).
-            Object(NonMatching, "Game/fn_80171B38.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_80171B38.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80171FE0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80172560.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TPjsEventActionData.cpp", cflags=cflags_game_cpp),

@@ -5,6 +5,7 @@
 #include "Game/CameraScreen.h"
 #include "Game/Singleton.h"
 #include "Game/UnkScreen_80272E94.h"
+#include "Game/UnkViewAngles_80171D6C.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -85,7 +86,7 @@ class UnkSingleton_8000DCC0 : public Sonicteam::System::Singleton<UnkSingleton_8
     /* The split mode (fn_80271D84 stores it, fn_80271D8C maps it to screen indices). */
     /* 0x20 */ s32 field_0x20;
     /* The view angles that fn_80271BA8 last set the camera's view window from. */
-    /* 0x24 */ Vector2 field_0x24;
+    /* 0x24 */ UnkViewAngles_80171D6C field_0x24;
     /* 0x2C */ u8 field_0x2C[0x30 - 0x2C];
     /* The view window saved by fn_80271A68. */
     /* 0x30 */ Vector2 field_0x30;

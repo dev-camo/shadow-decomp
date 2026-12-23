@@ -82,7 +82,7 @@ void UnkManager_80009548::SetViewAngle(float angle, int index) {
     }
 }
 
-void UnkManager_80009548::SetViewAngles(const Vector2 &angles, int index) {
+void UnkManager_80009548::SetViewAngles(const UnkViewAngles_80171D6C &angles, int index) {
     boost::shared_ptr<CameraMode> mode = GetUnit(index)->GetMode();
     if (mode) {
         mode->SetViewAngles(angles);

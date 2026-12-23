@@ -183,7 +183,7 @@ class UnkManager_80009548
     void SetRoll(float roll, int index);
     void SetAngles(const UnkRotation3 &angles, int index);
     void SetViewAngle(float angle, int index);
-    void SetViewAngles(const Vector2 &angles, int index);
+    void SetViewAngles(const UnkViewAngles_80171D6C &angles, int index);
 
     boost::shared_ptr<CameraRequest> GetRequest(int index) {
         return GetUnit(index)->GetRequest();
@@ -202,7 +202,7 @@ class UnkManager_80009548
         return GetUnit(index)->m_view.GetEnd();
     }
 
-    const Vector2 &GetViewAngles(int index) {
+    const UnkViewAngles_80171D6C &GetViewAngles(int index) {
         return GetUnit(index)->m_view.GetViewAngles();
     }
 
