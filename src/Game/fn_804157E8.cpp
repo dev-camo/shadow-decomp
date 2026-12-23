@@ -2502,7 +2502,7 @@ int fn_8041AD94(MotionRange *range, MotionRange *request, float firstFrame, floa
 }
 
 void fn_8041AB3C(_stMtnPlayWork *control, int index) {
-    int kind = 3;
+    MotionBlendKind kind = MOTION_BLEND_NONE;
     MotionPlayer *player = &control->players[index];
     if (control->playerList.count == 1) {
         return;
@@ -2516,8 +2516,9 @@ void fn_8041AB3C(_stMtnPlayWork *control, int index) {
     } else if (player->blend->flags & MOTION_BLEND_FLAG_1) {
         kind = player->blend->kindSecond;
     }
-    if (kind == 1 && ((player->stateFlags & MOTION_PLAYER_REQUEST_SPEED) ||
-                      (player->stateFlags & MOTION_PLAYER_REQUEST_CURRENT_FRAME))) {
+    if (kind == MOTION_BLEND_SYNCHRONIZED &&
+        ((player->stateFlags & MOTION_PLAYER_REQUEST_SPEED) ||
+         (player->stateFlags & MOTION_PLAYER_REQUEST_CURRENT_FRAME))) {
         MotionPlayer *other = &control->players[otherIndex];
         if ((other->flags & MOTION_PLAYER_ACTIVE) ||
             (other->stateFlags & MOTION_PLAYER_REQUEST_MOTION)) {
@@ -2683,7 +2684,7 @@ void fn_8041A440(_stMtnPlayWork *control) {
             break;
         }
         if (!(control->players[index].flags & MOTION_PLAYER_ACTIVE) ||
-            control->players[index].blend->kindSecond == 0) {
+            control->players[index].blend->kindSecond == MOTION_BLEND_TIMED) {
             break;
         }
     }
@@ -2815,7 +2816,8 @@ void fn_80419F5C(_stMtnPlayWork *control) {
                     if (j > i) {
                         if (!(control->players[listedIndex].flags & MOTION_PLAYER_ACTIVE)) {
                             position = j;
-                        } else if (control->players[listedIndex].blend->kindSecond == 0) {
+                        } else if (control->players[listedIndex].blend->kindSecond ==
+                                   MOTION_BLEND_TIMED) {
                             position = j;
                         }
                     }
@@ -2852,10 +2854,10 @@ void fn_80419F5C(_stMtnPlayWork *control) {
             if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
                 int blend = 1;
                 switch (player->blend->kindFirst) {
-                case 1:
-                case 2:
+                case MOTION_BLEND_SYNCHRONIZED:
+                case MOTION_BLEND_RATIO:
                     break;
-                case 0:
+                case MOTION_BLEND_TIMED:
                 default:
                     if (player->blend->frames < MOTION_LIMIT_EPSILON) {
                         blend = 0;
@@ -2869,10 +2871,10 @@ void fn_80419F5C(_stMtnPlayWork *control) {
                     player->blend->kindSecond = player->blend->kindFirst;
                     player->blend->ratioSecond = player->blend->ratioFirst;
                     switch (player->blend->kindSecond) {
-                    case 1:
-                    case 2:
+                    case MOTION_BLEND_SYNCHRONIZED:
+                    case MOTION_BLEND_RATIO:
                         break;
-                    case 0:
+                    case MOTION_BLEND_TIMED:
                     default:
                         player->blend->unknown20 = 0.0f;
                         break;
@@ -3095,9 +3097,9 @@ void fn_804198E4(_stMtnPlayWork *control, int playerIndex) {
     MotionPlayer *player = &control->players[playerIndex];
 
     switch (player->blend->kindSecond) {
-    case 0:
+    case MOTION_BLEND_TIMED:
         break;
-    case 1: {
+    case MOTION_BLEND_SYNCHRONIZED: {
         int otherIndex = control->playerList.unknown0C[playerIndex];
         if (otherIndex != -1) {
             MotionPlayer *other = &control->players[otherIndex];
@@ -3147,7 +3149,7 @@ void fn_804198E4(_stMtnPlayWork *control, int playerIndex) {
         }
         break;
     }
-    case 2:
+    case MOTION_BLEND_RATIO:
         break;
     }
 }
@@ -3323,7 +3325,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                     player->blend->ratioSecond = 1.0f;
                 }
                 break;
-            case 0:
+            case MOTION_BLEND_TIMED:
                 player->blend->unknown20 += player->blend->speed * s_speedFactor;
                 player->blend->ratioSecond = player->blend->unknown20 / player->blend->frames;
                 if (player->blend->ratioSecond > 0.9999f) {
@@ -3378,7 +3380,7 @@ void fn_80418A4C(_stMtnPlayWork *control) {
                     }
                 }
                 break;
-            case 1: {
+            case MOTION_BLEND_SYNCHRONIZED: {
                 if (player->blend->ratioSecond < 0.0f) {
                     player->blend->ratioSecond = 0.0f;
                 }
@@ -3864,16 +3866,16 @@ void fn_804175C8(_stMtnPlayWork *control) {
              * with 2 (0x1868E8), and the GameCube releases have a branch of its own for it
              * (0x80417924 in the USA release). */
             switch (player->blend->kindSecond) {
-            case 2:
+            case MOTION_BLEND_RATIO:
             default:
                 break;
-            case 0:
+            case MOTION_BLEND_TIMED:
                 if ((control->flags & 0x4) && control->rootNode->definition->values[0] == 1 &&
                     (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
                     combineOffsets = 1;
                 }
                 break;
-            case 1: {
+            case MOTION_BLEND_SYNCHRONIZED: {
                 int targetIndex = control->playerList.unknown0C[listedIndex];
                 if (targetIndex == -1) {
                     break;
@@ -4364,17 +4366,22 @@ void stMtnRequestFrameSpeed(_stMtnPlayWork *control, int id, float speed) {
 }
 
 /* Takes a player for a motion that is to be blended in and gives it the id 0 (behaviour inferred):
- * one that is not listed, or a listed one whose blend has MOTION_BLEND_FLAG_2. When there is none,
- * the first group of listed players gets that flag and loses its ids. target is stored as the kind
- * of the blend. For the kinds 1 and 2 the player is listed behind the player of the id last and
- * unknown0C names the player of the id first; for kind 0 it is listed at the end. Returns whether a
- * player was taken. */
-int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, int last) {
+ * one that is not listed, or else a listed one that has MOTION_BLEND_FLAG_2 in its blend and does
+ * not have MOTION_PLAYER_BLEND_FIRST. When there is none, the first group of listed players gets
+ * that flag and loses its ids, and its first player is taken; none is taken when the target is in
+ * that group. With bit 0x1000000 of the control's flags a timed blend always takes a listed player
+ * in this way, and the group then ends only before a player with MOTION_PLAYER_BLEND_FIRST.
+ *
+ * A timed blend is listed at the end. The other kinds blend into the player of the id target (its
+ * index goes to unknown0C), and the player is listed behind the one of the id last: the target
+ * itself, or a player that is blended into it already. Returns whether a player was taken. */
+int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendKind kind, int target,
+                                int last) {
     int found = 0;
     int needsPlayer = 0;
     int reusePlayer = 0;
     int index;
-    int kind = 3;
+    MotionBlendKind playerKind = MOTION_BLEND_NONE;
     int i;
     int position;
     int listedIndex;
@@ -4385,11 +4392,11 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
     if (control == 0) {
         return 0;
     }
-    if (first < 0) {
-        first = 0;
+    if (target < 0) {
+        target = 0;
     }
     if (last < 0) {
-        last = first;
+        last = target;
     }
     for (i = 0, index = -1; i < control->playerList.count; i++) {
         for (position = 0; position < control->playerList.count * 2; position++) {
@@ -4419,20 +4426,20 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
         }
     }
 
-    switch (target) {
+    switch (kind) {
     default:
         return 0;
-    case 1:
-    case 2:
-        first = control->playerList.playerIndexOfId[first];
-        if (first == -1) {
+    case MOTION_BLEND_SYNCHRONIZED:
+    case MOTION_BLEND_RATIO:
+        target = control->playerList.playerIndexOfId[target];
+        if (target == -1) {
             return 0;
         }
         last = control->playerList.playerIndexOfId[last];
         if (last == -1) {
             return 0;
         }
-        if (first != last && first != control->playerList.unknown0C[last]) {
+        if (target != last && target != control->playerList.unknown0C[last]) {
             return 0;
         }
         if (index == -1) {
@@ -4442,7 +4449,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
                 if (listedIndex == -1) {
                     break;
                 }
-                if (listedIndex == first) {
+                if (listedIndex == target) {
                     position = i;
                 }
             }
@@ -4464,7 +4471,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
                      * Xbox release has the second test too (0x36CF70). */
                     if (!(player->blend->flags & MOTION_BLEND_FLAG_1) ||
                         ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
-                         player->blend->kindSecond == 0)) {
+                         player->blend->kindSecond == MOTION_BLEND_TIMED)) {
                         break;
                     }
                 }
@@ -4477,7 +4484,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
                 if (!(player->blend->flags & MOTION_BLEND_FLAG_1)) {
                     found = 1;
                 } else if ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
-                           player->blend->kindSecond == 0) {
+                           player->blend->kindSecond == MOTION_BLEND_TIMED) {
                     found = 1;
                 }
                 if (found && i == position) {
@@ -4487,7 +4494,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
             }
         }
         break;
-    case 0:
+    case MOTION_BLEND_TIMED:
         if (control->flags & 0x1000000) {
             needsPlayer = 1;
         } else if (index == -1) {
@@ -4510,7 +4517,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
                 if (!(control->flags & 0x1000000) &&
                     (!(player->blend->flags & MOTION_BLEND_FLAG_1) ||
                      ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
-                      player->blend->kindSecond == 0))) {
+                      player->blend->kindSecond == MOTION_BLEND_TIMED))) {
                     break;
                 }
             }
@@ -4525,7 +4532,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
             } else if (!(player->blend->flags & MOTION_BLEND_FLAG_1)) {
                 found = 1;
             } else if ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
-                       player->blend->kindSecond == 0) {
+                       player->blend->kindSecond == MOTION_BLEND_TIMED) {
                 found = 1;
             }
             if (found) {
@@ -4571,21 +4578,21 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
         return 0;
     }
 
-    switch (target) {
+    switch (kind) {
     default:
         return 0;
-    case 1:
-    case 2:
-        if (target == 1 && first != last) {
+    case MOTION_BLEND_SYNCHRONIZED:
+    case MOTION_BLEND_RATIO:
+        if (kind == MOTION_BLEND_SYNCHRONIZED && target != last) {
             return 0;
         }
-        player = &control->players[first];
+        player = &control->players[target];
         if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
-            kind = player->blend->kindFirst;
+            playerKind = player->blend->kindFirst;
         } else if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-            kind = player->blend->kindSecond;
+            playerKind = player->blend->kindSecond;
         }
-        if (kind == 1) {
+        if (playerKind == MOTION_BLEND_SYNCHRONIZED) {
             return 0;
         }
         for (i = 0, reached = 0; i < control->playerList.count * 2; i++) {
@@ -4597,19 +4604,19 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
             if (player->blend->flags & MOTION_BLEND_FLAG_2) {
                 continue;
             }
-            kind = 3;
+            playerKind = MOTION_BLEND_NONE;
             if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
                 if (control->playerList.unknown0C[listedIndex + control->playerList.count] ==
-                    first) {
-                    kind = player->blend->kindFirst;
+                    target) {
+                    playerKind = player->blend->kindFirst;
                 }
             } else if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-                if (control->playerList.unknown0C[listedIndex] == first) {
-                    kind = player->blend->kindSecond;
+                if (control->playerList.unknown0C[listedIndex] == target) {
+                    playerKind = player->blend->kindSecond;
                 }
             }
-            if (kind == 1) {
-                if (target == 1) {
+            if (playerKind == MOTION_BLEND_SYNCHRONIZED) {
+                if (kind == MOTION_BLEND_SYNCHRONIZED) {
                     return 0;
                 }
                 if (reached) {
@@ -4637,12 +4644,12 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
             }
         }
         if (reusePlayer) {
-            control->playerList.unknown0C[index + control->playerList.count] = first;
+            control->playerList.unknown0C[index + control->playerList.count] = target;
         } else {
-            control->playerList.unknown0C[index] = first;
+            control->playerList.unknown0C[index] = target;
         }
         break;
-    case 0:
+    case MOTION_BLEND_TIMED:
         for (i = 0; i < control->playerList.count * 2; i++) {
             if (control->playerList.listedIndices[i] == -1) {
                 control->playerList.listedIndices[i] = index;
@@ -4666,7 +4673,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, int target, int first, 
         }
     }
     player = &control->players[index];
-    player->blend->kindFirst = target;
+    player->blend->kindFirst = kind;
     player->blend->frames = 0.0f;
     player->blend->speed = 1.0f;
     player->stateFlags |= MOTION_PLAYER_REQUESTED;
@@ -4681,7 +4688,7 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
     int listedIndex;
     int i, j;
     int position;
-    int kind = 3;
+    MotionBlendKind kind = MOTION_BLEND_NONE;
 
     if (control == 0) {
         return 0;
@@ -4712,8 +4719,8 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
     switch (kind) {
     default:
         return 0;
-    case 1:
-    case 2:
+    case MOTION_BLEND_SYNCHRONIZED:
+    case MOTION_BLEND_RATIO:
         if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
             player->stateFlags &= ~MOTION_PLAYER_REQUEST_MOTION;
             player->stateFlags &= ~MOTION_PLAYER_BLEND_FIRST;
@@ -4760,7 +4767,7 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
             }
         }
         break;
-    case 0:
+    case MOTION_BLEND_TIMED:
         for (i = 0; i < control->playerList.count * 2; i++) {
             listedIndex = control->playerList.listedIndices[i];
             if (listedIndex == -1) {
@@ -4846,8 +4853,8 @@ void stMtnRequestBlendSpeed(_stMtnPlayWork *control, int id, float speed) {
 }
 
 /* Sets the ratio of the blend of a player, limited to 0..1 (names inferred): the first ratio when
- * the first blend is in use and has kind 1 or 2, otherwise the second one when its kind is 1 or
- * 2. */
+ * the first blend is in use and is MOTION_BLEND_SYNCHRONIZED or MOTION_BLEND_RATIO, otherwise the
+ * second one when the second blend is one of these. */
 void stMtnRequestBlendRatio(_stMtnPlayWork *control, int id, float ratio) {
     MotionPlayer *player;
 
@@ -4860,7 +4867,8 @@ void stMtnRequestBlendRatio(_stMtnPlayWork *control, int id, float ratio) {
     }
 
     if ((player->stateFlags & MOTION_PLAYER_BLEND_FIRST) &&
-        (player->blend->kindFirst == 1 || player->blend->kindFirst == 2)) {
+        (player->blend->kindFirst == MOTION_BLEND_SYNCHRONIZED ||
+         player->blend->kindFirst == MOTION_BLEND_RATIO)) {
         player->blend->ratioFirst = ratio;
         if (player->blend->ratioFirst < 0.0f) {
             player->blend->ratioFirst = 0.0f;
@@ -4868,7 +4876,8 @@ void stMtnRequestBlendRatio(_stMtnPlayWork *control, int id, float ratio) {
         if (player->blend->ratioFirst > 1.0f) {
             player->blend->ratioFirst = 1.0f;
         }
-    } else if (player->blend->kindSecond == 1 || player->blend->kindSecond == 2) {
+    } else if (player->blend->kindSecond == MOTION_BLEND_SYNCHRONIZED ||
+               player->blend->kindSecond == MOTION_BLEND_RATIO) {
         player->blend->ratioSecond = ratio;
         if (player->blend->ratioSecond < 0.0f) {
             player->blend->ratioSecond = 0.0f;

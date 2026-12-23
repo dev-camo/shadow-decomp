@@ -104,7 +104,7 @@ void MotionSequenceModule::fn_800C9178(_stMtnPlayWork *motion, int motionBase, f
             m_motion = m_data->groups[field_0x24].entries->field_0x0;
         }
         if (entry->field_0x6 > 0 && !field_0x1D) {
-            stMtnPrepareBlendWithTarget(motion, 0, -1, -1);
+            stMtnPrepareBlendWithTarget(motion, MOTION_BLEND_TIMED, -1, -1);
             stMtnRequestBlendFrame(motion, 0, entry->field_0x6);
         } else {
             stMtnAbortBlend(motion, 0);

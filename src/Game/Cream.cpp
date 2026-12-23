@@ -250,7 +250,7 @@ void Cream::SetMotion(int motion) {
     boost::shared_ptr<_stMtnPlayWork> control = m_model->fn_801602B4(0).lock();
 
     if (control.get() != 0) {
-        stMtnPrepareBlendWithTarget(control.get(), 0, -1, -1);
+        stMtnPrepareBlendWithTarget(control.get(), MOTION_BLEND_TIMED, -1, -1);
         stMtnRequestBlendFrame(control.get(), 0, 15.0f);
     }
 

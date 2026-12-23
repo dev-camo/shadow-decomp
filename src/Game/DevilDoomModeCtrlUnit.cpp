@@ -247,7 +247,8 @@ bool DevilDoomModeCtrlUnit_ATK_FIRE::Update(float arg) {
         if (current == motionId) {
             m_timer += arg;
             if (m_timer > 800.0f / m_devilDoomParam->m_params.field_0xEC) {
-                stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, 0, -1, -1);
+                stMtnPrepareBlendWithTarget(m_devilDoomParam->field_0x3C, MOTION_BLEND_TIMED, -1,
+                                            -1);
                 fn_80417568(m_devilDoomParam->field_0x3C, m_devilDoomParam->field_0x44 + 3);
                 stMtnRequestBlendFrame(m_devilDoomParam->field_0x3C, 0, 30.0f);
                 if (m_devilDoomParam->field_0x18F) {

@@ -47,7 +47,7 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
     EggMecaModeCtrlUnit_WAIT(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param), field_0xC(0.0f) {
         m_eggMecaParam->field_0x1B4 = 1;
-        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 13);
         stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
         m_eggMecaParam->field_0x1B5 = 0;
@@ -266,7 +266,7 @@ class EggMecaModeCtrlUnit_GET_COMBO : public EggMecaCtrlUnit {
     EggMecaModeCtrlUnit_GET_COMBO(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
         m_eggMecaParam->field_0x1B4 = 1;
-        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 13);
         stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
         field_0xC = 0.0f;
@@ -307,7 +307,7 @@ class EggMecaModeCtrlUnit_GET_ATK : public EggMecaCtrlUnit {
         u16 motionId = m_eggMecaParam->field_0x44 + 5;
         u16 current = fn_80415CDC(m_eggMecaParam->field_0x3C, 0);
         if (motionId != current) {
-            stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 2, -1, -1);
+            stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_RATIO, -1, -1);
             fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 5);
             stMtnRequestBlendRatio(m_eggMecaParam->field_0x3C, 0, 0.0f);
             fn_80415F98(m_eggMecaParam->field_0x3C, 0, 30, 0.0f, 1.0f);
@@ -362,7 +362,7 @@ CHECK_SIZEOF(EggMecaModeCtrlUnit_GET_ATK, 0x20);
 class EggMecaModeCtrlUnit_MOVE : public EggMecaCtrlUnit {
   public:
     EggMecaModeCtrlUnit_MOVE(EggMecaVarParam *param) : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 15);
         stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
         m_eggMecaParam->field_0x1B4 = 0;
@@ -403,7 +403,7 @@ CHECK_SIZEOF(EggMecaModeCtrlUnit_MOVE, 0x1C);
 class EggMecaModeCtrlUnit_DASH : public EggMecaCtrlUnit {
   public:
     EggMecaModeCtrlUnit_DASH(EggMecaVarParam *param) : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 19);
         stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
         m_eggMecaParam->field_0x1B4 = 0;
@@ -457,7 +457,7 @@ class EggMecaModeCtrlUnit_ATK_HAMMER : public EggMecaCtrlUnit {
   public:
     EggMecaModeCtrlUnit_ATK_HAMMER(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 1);
         stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
         m_eggMecaParam->field_0x1B4 = 1;
@@ -483,7 +483,7 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
   public:
     EggMecaModeCtrlUnit_ATK_SHOOT(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 10);
         stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
         m_eggMecaParam->field_0x1B4 = 1;
@@ -501,7 +501,7 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
         u16 current = fn_80415CDC(m_eggMecaParam->field_0x3C, 0);
         if (current == (u16)(m_eggMecaParam->field_0x44 + 10)) {
             if (stMtnControlWorkFlag(m_eggMecaParam->field_0x3C, 0, 3, 1)) {
-                stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+                stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
                 fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 11);
                 stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
                 m_eggMecaParam->field_0x220 = 1;
@@ -521,7 +521,7 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
             }
         } else if (current == (u16)(m_eggMecaParam->field_0x44 + 11)) {
             if (stMtnControlWorkFlag(m_eggMecaParam->field_0x3C, 0, 3, 1)) {
-                stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+                stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
                 fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 12);
                 stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
                 m_eggMecaParam->field_0x1B5 = 0;
@@ -541,7 +541,7 @@ class EggMecaModeCtrlUnit_ATK_MOVE : public EggMecaCtrlUnit {
   public:
     EggMecaModeCtrlUnit_ATK_MOVE(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 18);
         stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
         m_eggMecaParam->field_0x1B4 = 1;
@@ -573,7 +573,7 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
      * sound 0x7C3A and asks fn_801FAF00 for entry 0xCB. */
     EggMecaModeCtrlUnit_ATK_BOMB(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 1);
         stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
         m_eggMecaParam->field_0x1B4 = 1;
@@ -614,7 +614,7 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
 
         if (current == openingMotion) {
             if (stMtnControlWorkFlag(param->field_0x3C, 0, 3, 1)) {
-                stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+                stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
                 fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 2);
                 stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
                 fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C3B,
@@ -633,7 +633,7 @@ class EggMecaModeCtrlUnit_ATK_LASER : public EggMecaCtrlUnit {
   public:
     EggMecaModeCtrlUnit_ATK_LASER(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 3);
         stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
         m_eggMecaParam->field_0x1B4 = 1;
@@ -655,7 +655,7 @@ class EggMecaModeCtrlUnit_ATK_LASER : public EggMecaCtrlUnit {
 
         if (current == openingMotion) {
             if (stMtnControlWorkFlag(param->field_0x3C, 0, 3, 1)) {
-                stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+                stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
                 fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 4);
                 stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
                 m_eggMecaParam->field_0x1C8 = m_eggMecaParam->m_params.field_0x14;
@@ -679,7 +679,7 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
   public:
     EggMecaModeCtrlUnit_ATK_JUMP(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 7);
         stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
         m_eggMecaParam->field_0x1B4 = 1;
@@ -714,7 +714,8 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
                                 param->field_0x1F0 - param->m_params.field_0x48,
                                 param->m_params.field_0x38, param->m_charInfo->m_rotation.y,
                                 param->m_params.field_0x4C)) {
-                    stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+                    stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1,
+                                                -1);
                     fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 8);
                     stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
                     m_eggMecaParam->m_charInfo->field_0x24 =
@@ -731,7 +732,7 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
             if (m_eggMecaParam->m_charInfo->m_position.y <= 0.0f) {
                 m_eggMecaParam->m_charInfo->m_position.y = 0.0f;
                 m_eggMecaParam->m_charInfo->field_0x18.y = 0.0f;
-                stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+                stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
                 fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 9);
                 stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
                 m_eggMecaParam->field_0x1B5 = 0;
@@ -819,7 +820,7 @@ class EggMecaModeCtrlUnit_BELOW_HALF : public EggMecaCtrlUnit {
   public:
     EggMecaModeCtrlUnit_BELOW_HALF(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 20.0f);
         fn_80417568(m_eggMecaParam->field_0x3C,
                     m_eggMecaParam->field_0x44 + m_eggMecaParam->m_params.field_0x114);
@@ -881,7 +882,7 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
   public:
     EggMecaModeCtrlUnit_DEATH(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_finished(false) {
-        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
         fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 6);
         m_eggMecaParam->field_0x18 = 1;

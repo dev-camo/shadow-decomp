@@ -61,7 +61,7 @@ bool BlackBull0210CtrlUnit_MoveMotion::Update(float arg) {
 
     if (targetOffset != 0 &&
         current != static_cast<u16>(m_blackBull0210Param->field_0x44 + targetOffset)) {
-        stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_blackBull0210Param->field_0x3C,
                     m_blackBull0210Param->field_0x44 + targetOffset);
         if (targetOffset == 7 || IsMotionPlaying(m_blackBull0210Param->field_0x3C,

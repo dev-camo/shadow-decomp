@@ -226,7 +226,7 @@ class BlackBull0210ModeCtrlUnit_DIZZY : public BlackBull0210CtrlUnit {
     BlackBull0210ModeCtrlUnit_DIZZY(BlackBull0210VarParam *param)
         : BossCtrlUnit(param), BlackBull0210CtrlUnit(param) {
         m_blackBull0210Param->field_0x171 = 0;
-        stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_blackBull0210Param->field_0x3C, m_blackBull0210Param->field_0x44 + 13);
         stMtnRequestBlendFrame(m_blackBull0210Param->field_0x3C, 0, 10.0f);
         if (!m_blackBull0210Param->field_0x124) {
@@ -248,7 +248,7 @@ class BlackBull0210ModeCtrlUnit_GET_COMBO : public BlackBull0210CtrlUnit {
         : BossCtrlUnit(param), BlackBull0210CtrlUnit(param) {
         m_blackBull0210Param->field_0x120 = 1;
         m_blackBull0210Param->field_0x121 = 0;
-        stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         fn_80417568(m_blackBull0210Param->field_0x3C, m_blackBull0210Param->field_0x44 + 5);
         stMtnRequestBlendFrame(m_blackBull0210Param->field_0x3C, 0, 10.0f);
     }
@@ -266,7 +266,8 @@ class BlackBull0210ModeCtrlUnit_GET_ATK : public BlackBull0210CtrlUnit {
         u16 motionId = m_blackBull0210Param->field_0x44 + 6;
         u16 current = fn_80415CDC(m_blackBull0210Param->field_0x3C, 0);
         if (motionId != current) {
-            stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, 2, -1, -1);
+            stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, MOTION_BLEND_RATIO, -1,
+                                        -1);
             fn_80417568(m_blackBull0210Param->field_0x3C, m_blackBull0210Param->field_0x44 + 6);
             stMtnRequestBlendRatio(m_blackBull0210Param->field_0x3C, 0, 0.0f);
             fn_80415F98(m_blackBull0210Param->field_0x3C, 0, 5010, 0.0f, 1.0f);
@@ -297,7 +298,7 @@ class BlackBull0210ModeCtrlUnit_BELOW_HALF : public BlackBull0210CtrlUnit {
   public:
     BlackBull0210ModeCtrlUnit_BELOW_HALF(BlackBull0210VarParam *param)
         : BossCtrlUnit(param), BlackBull0210CtrlUnit(param) {
-        stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         stMtnRequestBlendFrame(m_blackBull0210Param->field_0x3C, 0, 20.0f);
         fn_80417568(m_blackBull0210Param->field_0x3C, m_blackBull0210Param->field_0x44 + 1);
         m_blackBull0210Param->field_0x18 = 1;
@@ -347,7 +348,7 @@ class BlackBull0210ModeCtrlUnit_ATK_BREATH : public BlackBull0210CtrlUnit {
   public:
     BlackBull0210ModeCtrlUnit_ATK_BREATH(BlackBull0210VarParam *param)
         : BossCtrlUnit(param), BlackBull0210CtrlUnit(param) {
-        stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         stMtnRequestBlendFrame(m_blackBull0210Param->field_0x3C, 0, 10.0f);
         fn_80417568(m_blackBull0210Param->field_0x3C, m_blackBull0210Param->field_0x44 + 3);
         m_blackBull0210Param->field_0x120 = 1;
@@ -364,7 +365,7 @@ class BlackBull0210ModeCtrlUnit_ATK_WAVERING : public BlackBull0210CtrlUnit {
   public:
     BlackBull0210ModeCtrlUnit_ATK_WAVERING(BlackBull0210VarParam *param)
         : BossCtrlUnit(param), BlackBull0210CtrlUnit(param) {
-        stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         stMtnRequestBlendFrame(m_blackBull0210Param->field_0x3C, 0, 10.0f);
         fn_80417568(m_blackBull0210Param->field_0x3C, m_blackBull0210Param->field_0x44 + 4);
         m_blackBull0210Param->field_0x170 = 0;
@@ -387,7 +388,7 @@ class BlackBull0210ModeCtrlUnit_ATK_CLOSERANGE : public BlackBull0210CtrlUnit {
   public:
     BlackBull0210ModeCtrlUnit_ATK_CLOSERANGE(BlackBull0210VarParam *param)
         : BossCtrlUnit(param), BlackBull0210CtrlUnit(param) {
-        stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, 0, -1, -1);
+        stMtnPrepareBlendWithTarget(m_blackBull0210Param->field_0x3C, MOTION_BLEND_TIMED, -1, -1);
         stMtnRequestBlendFrame(m_blackBull0210Param->field_0x3C, 0, 10.0f);
         fn_80417568(m_blackBull0210Param->field_0x3C, m_blackBull0210Param->field_0x44 + 4);
         m_blackBull0210Param->field_0x170 = 0;
