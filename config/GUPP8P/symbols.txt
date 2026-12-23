@@ -29076,10 +29076,10 @@ end__Q23std130__vector_obj_imp<Q25boost36shared_ptr<Q28ItemIcon11ManagerUnit>,Q2
 begin__Q23std120vector<Q25boost36shared_ptr<Q28ItemIcon11ManagerUnit>,Q23std57allocator<Q25boost36shared_ptr<Q28ItemIcon11ManagerUnit>>>Fv = .text:0x80345B2C; // type:function size:0x20 scope:weak
 begin__Q23std130__vector_obj_imp<Q25boost36shared_ptr<Q28ItemIcon11ManagerUnit>,Q23std57allocator<Q25boost36shared_ptr<Q28ItemIcon11ManagerUnit>>>Fv = .text:0x80345B4C; // type:function size:0x8 scope:weak
 fn_80344D4C__23UnkItemDisplay_8009B6A0Fv = .text:0x80345B54; // type:function size:0x54
-fn_80344DA0__23UnkItemDisplay_8009B6A0Fii = .text:0x80345BA8; // type:function size:0xD8
+CreateIcon__23UnkItemDisplay_8009B6A0Fii = .text:0x80345BA8; // type:function size:0xD8
 fn_80344E78__23UnkItemDisplay_8009B6A0Fiii = .text:0x80345C80; // type:function size:0xAC
 fn_80344F24__23UnkItemDisplay_8009B6A0Fv = .text:0x80345D2C; // type:function size:0x4C
-fn_80344F70__23UnkItemDisplay_8009B6A0Fv = .text:0x80345D78; // type:function size:0x6C
+Initialize__23UnkItemDisplay_8009B6A0Fv = .text:0x80345D78; // type:function size:0x6C
 __dt__23UnkItemDisplay_8009B6A0Fv = .text:0x80345DE4; // type:function size:0x74
 __dt__Q23std120vector<Q25boost36shared_ptr<Q28ItemIcon11ManagerUnit>,Q23std57allocator<Q25boost36shared_ptr<Q28ItemIcon11ManagerUnit>>>Fv = .text:0x80345E58; // type:function size:0x50 scope:weak
 clear__Q23std120vector<Q25boost36shared_ptr<Q28ItemIcon11ManagerUnit>,Q23std57allocator<Q25boost36shared_ptr<Q28ItemIcon11ManagerUnit>>>Fv = .text:0x80345EA8; // type:function size:0x20 scope:weak

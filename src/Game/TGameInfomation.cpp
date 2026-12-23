@@ -70,7 +70,7 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
         new TGiCommandWindow(this);
         new TGiScoreDisplay(this);
         fn_800BECF8();
-        UnkItemDisplaySingleton_8009B6A0::Instance()->fn_80344F70();
+        UnkItemDisplaySingleton_8009B6A0::Instance()->Initialize();
         g_giPause = new TGiPause(this);
         new TGiRingChallenge(this);
     }

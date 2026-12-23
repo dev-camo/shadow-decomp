@@ -107,7 +107,7 @@ Icon::~Icon() {}
  * with the row about centred on the screen (26 units per icon against a 50-unit spacing), fading
  * out over the row's last 0.2 seconds. Does nothing while the game state's field_0x8 is 5 or when
  * the player has no screen. Requires m_unit to be live (the unit owns its icons), m_type in 0..9
- * (fn_80344DA0 checks it) and m_unit->m_timer >= 0 (the update clears the row as soon as the timer
+ * (CreateIcon checks it) and m_unit->m_timer >= 0 (the update clears the row as soon as the timer
  * goes below 0, so the alpha stays in 0..255). The vertices are shared by all icons; their u and v
  * are set once by the singleton's constructor. */
 void Icon::Draw(RednerDrawArgs &) {
@@ -199,7 +199,7 @@ void ManagerTask::Update(float dt) {
 }
 
 /* Clears the textures, sets the texture coordinates of the shared quad and creates a manager
- * unit for each of the two players. The task is created later by fn_80344F70. */
+ * unit for each of the two players. The task is created later by Initialize. */
 UnkItemDisplay_8009B6A0::UnkItemDisplay_8009B6A0() : m_task(NULL) {
     s_dictionary = NULL;
     memset(s_rasters, 0, sizeof(s_rasters));
@@ -222,7 +222,7 @@ UnkItemDisplay_8009B6A0::~UnkItemDisplay_8009B6A0() {
 /* Creates the update task under the task manager's parent for layer 15. The task is not deleted
  * here: the task tree owns it, and its destructor calls fn_80344F24. m_task stays null if the
  * allocation fails. */
-void UnkItemDisplay_8009B6A0::fn_80344F70() {
+void UnkItemDisplay_8009B6A0::Initialize() {
     m_task = new ManagerTask(UnkTaskManager_8001C4F8::Instance()->GetLayer(15));
 }
 
@@ -237,7 +237,7 @@ void UnkItemDisplay_8009B6A0::fn_80344F24() {
 
 /* Shows the icon for an item a player picked up (called by GetItemCommand). Item 0 with a count
  * of 5, 10 or 20 gives icons 0 to 2 and items 1 to 6 and 9 give icons 3, 4, 5, 6, 9, 8 and 7;
- * any other item or count gives -1, which fn_80344DA0 ignores. */
+ * any other item or count gives -1, which CreateIcon ignores. */
 void UnkItemDisplay_8009B6A0::fn_80344E78(int playerIdx, int item, int count) {
     int type = -1;
     switch (item) {
@@ -272,13 +272,13 @@ void UnkItemDisplay_8009B6A0::fn_80344E78(int playerIdx, int item, int count) {
         type = 7;
         break;
     }
-    fn_80344DA0(playerIdx, type);
+    CreateIcon(playerIdx, type);
 }
 
 /* Adds an icon of type (0 to 9) to the player's (0 or 1) row; other values are ignored. Loads
  * the icon textures on first use and does nothing while the dictionary is not loaded. A texture
  * that is missing from the dictionary leaves its raster null. */
-void UnkItemDisplay_8009B6A0::fn_80344DA0(int player, int type) {
+void UnkItemDisplay_8009B6A0::CreateIcon(int player, int type) {
     if (player >= 0 && player < 2 && type > -1 && type < 10) {
         if (s_dictionary == NULL) {
             s_dictionary =
