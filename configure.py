@@ -1355,14 +1355,7 @@ config.libs = [
             Object(Matching, "Game/DiablonEffect.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecFootingRotate.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TestEffBelt.cpp", cflags=cflags_game_cpp),
-            # Not matching: register choice in UnkLocus_802DF0E0::Draw (13 of 185 words) and
-            # UnkLocus_802DF0E0::Update (4 of 82 words), the same in all three regions. The other 23
-            # functions match word for word; the object also has weak copies of Vector3's
-            # default constructor and copy assignment and of the layer manager's accessor and
-            # statics, which the original's link dropped. The data agree over their common extents:
-            # the original's .rodata and .data end in 5 and 4 more zero bytes, and its .sdata2 is
-            # read-only where this one is writable. The normal builds link the original object.
-            Object(NonMatching, "Game/TestEffLocusMultiVtx.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TestEffLocusMultiVtx.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Sample.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorEvent.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorIdle.cpp", cflags=cflags_game_cpp),
