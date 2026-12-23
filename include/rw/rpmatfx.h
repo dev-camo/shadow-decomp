@@ -150,8 +150,8 @@ const RpMaterial *fn_804A2C2C(const RpMaterial *material, RwMatrix **baseTransfo
 /* GameCube rendering (inferred) */
 void fn_804A2F08(void); /* resets the material effects render state */
 /* renders a mesh with material effects */
-void fn_804A457C(RpMesh *mesh, RpGameCubeDisplayList *displayList, RpAtomic *atomic, RwMatrix *ltm,
-                 RpGameCubeRenderMesh *renderMesh);
+void fn_804A457C(RpMesh *mesh, RpGameCubeDisplayList *dList, void *object, RwMatrix *ltm,
+                 RpGameCubeRenderMesh *pipeData);
 extern RpGameCubeVertexFormat *lbl_805F16B8; /* the vertex format of material effects geometries */
 /* builds the binormals and tangents of a skinned geometry's render mesh */
 void fn_804A8120(RpGameCubeRenderMesh *pipeData, RpGameCubeVertexFormat *vtxFmt, RwInt32 numVerts);
