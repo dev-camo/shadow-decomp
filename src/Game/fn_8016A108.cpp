@@ -18,11 +18,7 @@ bool UnkFogData_8016A4C8::Load() {
     }
 
     field_0x8 = 0;
-    m_state = 0;
-    if (m_data != 0) {
-        fn_80049B34(m_data);
-        m_data = 0;
-    }
+    Unload();
     FormatPath();
 
     UnkFileRequest_80045044 request;
@@ -54,8 +50,8 @@ void UnkFogData_8016A4C8::Unload() {
 }
 
 void UnkFogData_8016A4C8::FormatPath() {
-    const int stage = static_cast<int>(lbl_8057D6A0.field_0xA8.field_0x0);
-    sprintf(m_path, "stg%04d/stg%04d.fog", stage, stage);
+    sprintf(m_path, "stg%04d/stg%04d.fog", lbl_8057D6A0.field_0xA8.GetStageId(),
+            lbl_8057D6A0.field_0xA8.GetStageId());
 }
 
 /* The load callback: sets m_state to 2, stores the file's data, reverses the byte order of the
