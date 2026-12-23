@@ -1,6 +1,7 @@
 /* RenderWare material effects plugin (plugin ID 0x120), GameCube multi-texturing: building the
- * binormals and tangents of instanced geometry whose multi-texture effects need them. The original
- * file name is unknown. */
+ * binormals and tangents of instanced geometry whose multi-texture effects need them. A debug build
+ * of another GameCube game with this version of the library has the C functions of this file in
+ * nbtGen.c. */
 #include "rw/rpmatfx.h"
 #include <dolphin/gx.h>
 #include <dolphin/os/OSCache.h>
@@ -13,182 +14,239 @@
 #define rpMTNBTUNBUILTREAL 3.4028235e38f /* the largest float */
 
 /* The vertices of a triangle that builds the binormal and tangent of its first vertex, in the
- * vertex format's component types (name inferred) */
-typedef struct MTNbtTriangle {
-    /* 0x00 */ RwUInt8 *positions[3];
-    /* 0x0C */ RwUInt8 *normal; /* the first vertex's normal, binormal and tangent */
-    /* 0x10 */ RwUInt8 *texCoords[3];
-    /* 0x1C */ RwUInt8 positionSize; /* the bytes of a component */
-    /* 0x1D */ RwUInt8 normalSize;
-    /* 0x1E */ RwUInt8 texCoordSize;
-} MTNbtTriangle;
-CHECK_SIZEOF(MTNbtTriangle, 0x20);
+ * vertex format's component types.
+ * A debug build of another GameCube game with this version of the library has this record and the
+ * static functions that the compiler expanded in fn_804A6F8C, with these names, parameters and
+ * variables. */
+typedef struct _rwDlNBTDataTag {
+    /* 0x00 */ void *pos0;
+    /* 0x04 */ void *pos1;
+    /* 0x08 */ void *pos2;
+    /* 0x0C */ void *nrm0; /* the first vertex's normal, binormal and tangent */
+    /* 0x10 */ void *tex0;
+    /* 0x14 */ void *tex1;
+    /* 0x18 */ void *tex2;
+    /* 0x1C */ RwUInt8 posCompSize; /* the bytes of a component */
+    /* 0x1D */ RwUInt8 nrmCompSize;
+    /* 0x1E */ RwUInt8 texCompSize;
+    /* 0x1F */ RwUInt8 pad;
+} _rwDlNBTDataTag;
+CHECK_SIZEOF(_rwDlNBTDataTag, 0x20);
 
-void fn_804A8558(MTNbtTriangle *triangle);
+void fn_804A8558(_rwDlNBTDataTag *nbtData);
 
 /* Points a triangle at the attributes of its vertices (name inferred) */
-#define MTNBTSETTRIANGLE(triangle, v0, v1, v2, positions, normals, texCoords)                      \
+#define MTNBTSETTRIANGLE(nbtData, i0, i1, i2, pos, nbt, tex)                                       \
     do {                                                                                           \
-        (triangle)->positions[0] = (positions) + (triangle)->positionSize * 3 * (v0);              \
-        (triangle)->positions[1] = (positions) + (triangle)->positionSize * 3 * (v1);              \
-        (triangle)->positions[2] = (positions) + (triangle)->positionSize * 3 * (v2);              \
-        (triangle)->normal = (normals) + (triangle)->normalSize * 9 * (v0);                        \
-        (triangle)->texCoords[0] = (texCoords) + (triangle)->texCoordSize * 2 * (v0);              \
-        (triangle)->texCoords[1] = (texCoords) + (triangle)->texCoordSize * 2 * (v1);              \
-        (triangle)->texCoords[2] = (texCoords) + (triangle)->texCoordSize * 2 * (v2);              \
+        (nbtData)->pos0 = (pos) + (nbtData)->posCompSize * 3 * (i0);                               \
+        (nbtData)->pos1 = (pos) + (nbtData)->posCompSize * 3 * (i1);                               \
+        (nbtData)->pos2 = (pos) + (nbtData)->posCompSize * 3 * (i2);                               \
+        (nbtData)->nrm0 = (nbt) + (nbtData)->nrmCompSize * 9 * (i0);                               \
+        (nbtData)->tex0 = (tex) + (nbtData)->texCompSize * 2 * (i0);                               \
+        (nbtData)->tex1 = (tex) + (nbtData)->texCompSize * 2 * (i1);                               \
+        (nbtData)->tex2 = (tex) + (nbtData)->texCompSize * 2 * (i2);                               \
     } while (0)
 
 /* Sets up the triangle of a triangle strip's vertex with 8-bit indices: the vertex with its
  * neighbours, stepping over degenerate triangles, in the strip's winding (inferred) */
-void fn_804A6CDC(MTNbtTriangle *triangle, RwUInt8 *indices, RwUInt32 stride, RwUInt8 *positions,
-                 RwUInt8 *normals, RwUInt8 *texCoords, RwInt32 vertex) {
-    RwUInt8 v0 = indices[stride * vertex];
-    RwUInt8 v1;
-    RwUInt8 v2;
-    RwUInt8 swap;
+void fn_804A6CDC(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, RwUInt32 stride, RwUInt8 *pos,
+                 RwUInt8 *nbt, RwUInt8 *tex, RwInt32 i) {
+    RwUInt8 i0 = indices[stride * i];
+    RwUInt8 i1;
+    RwUInt8 i2;
+    RwUInt8 itemp;
 
-    if (vertex < 2) {
-        if (vertex == 0) {
-            v1 = indices[stride];
-            v2 = indices[stride * 2];
+    if (i < 2) {
+        if (i == 0) {
+            i1 = indices[stride];
+            i2 = indices[stride * 2];
         } else {
-            v2 = indices[0];
-            v1 = indices[stride * 2];
+            i2 = indices[0];
+            i1 = indices[stride * 2];
         }
     } else {
-        v1 = indices[stride * (vertex - 2)];
-        v2 = indices[stride * (vertex - 1)];
-        if (v1 == v2) {
-            RwUInt8 next = indices[stride * (vertex + 1)];
-
-            if (v0 == next) {
-                vertex++;
-                v1 = indices[stride * (vertex + 1)];
-                if (v0 == v1) {
-                    vertex++;
-                    v1 = indices[stride * (vertex + 1)];
+        i1 = indices[stride * (i - 2)];
+        i2 = indices[stride * (i - 1)];
+        if (i1 == i2) {
+            itemp = indices[stride * (i + 1)];
+            if (i0 == itemp) {
+                i++;
+                i1 = indices[stride * (i + 1)];
+                if (i0 == i1) {
+                    i++;
+                    i1 = indices[stride * (i + 1)];
                 }
-                v2 = indices[stride * (vertex + 2)];
+                i2 = indices[stride * (i + 2)];
             } else {
-                v1 = v2;
-                v2 = next;
+                i1 = i2;
+                i2 = itemp;
             }
         }
-        if (vertex & 1) {
-            swap = v2;
-            v2 = v1;
-            v1 = swap;
+        if (i & 1) {
+            itemp = i2;
+            i2 = i1;
+            i1 = itemp;
         }
     }
-    MTNBTSETTRIANGLE(triangle, v0, v1, v2, positions, normals, texCoords);
+    MTNBTSETTRIANGLE(nbtData, i0, i1, i2, pos, nbt, tex);
 }
 
 /* fn_804A6CDC with 16-bit indices (inferred) */
-void fn_804A6E34(MTNbtTriangle *triangle, RwUInt8 *indices, RwUInt32 stride, RwUInt8 *positions,
-                 RwUInt8 *normals, RwUInt8 *texCoords, RwInt32 vertex) {
-    RwUInt16 v0 = *(RwUInt16 *)(indices + stride * vertex);
-    RwUInt16 v1;
-    RwUInt16 v2;
-    RwUInt16 swap;
+void fn_804A6E34(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, RwUInt32 stride, RwUInt8 *pos,
+                 RwUInt8 *nbt, RwUInt8 *tex, RwInt32 i) {
+    RwUInt16 i0 = *(RwUInt16 *)(indices + stride * i);
+    RwUInt16 i1;
+    RwUInt16 i2;
+    RwUInt16 itemp;
 
-    if (vertex < 2) {
-        if (vertex == 0) {
-            v1 = *(RwUInt16 *)(indices + stride);
-            v2 = *(RwUInt16 *)(indices + stride * 2);
+    if (i < 2) {
+        if (i == 0) {
+            i1 = *(RwUInt16 *)(indices + stride);
+            i2 = *(RwUInt16 *)(indices + stride * 2);
         } else {
-            v2 = *(RwUInt16 *)indices;
-            v1 = *(RwUInt16 *)(indices + stride * 2);
+            i2 = *(RwUInt16 *)indices;
+            i1 = *(RwUInt16 *)(indices + stride * 2);
         }
     } else {
-        v1 = *(RwUInt16 *)(indices + stride * (vertex - 2));
-        v2 = *(RwUInt16 *)(indices + stride * (vertex - 1));
-        if (v1 == v2) {
-            RwUInt16 next = *(RwUInt16 *)(indices + stride * (vertex + 1));
-
-            if (v0 == next) {
-                vertex++;
-                v1 = *(RwUInt16 *)(indices + stride * (vertex + 1));
-                if (v0 == v1) {
-                    vertex++;
-                    v1 = *(RwUInt16 *)(indices + stride * (vertex + 1));
+        i1 = *(RwUInt16 *)(indices + stride * (i - 2));
+        i2 = *(RwUInt16 *)(indices + stride * (i - 1));
+        if (i1 == i2) {
+            itemp = *(RwUInt16 *)(indices + stride * (i + 1));
+            if (i0 == itemp) {
+                i++;
+                i1 = *(RwUInt16 *)(indices + stride * (i + 1));
+                if (i0 == i1) {
+                    i++;
+                    i1 = *(RwUInt16 *)(indices + stride * (i + 1));
                 }
-                v2 = *(RwUInt16 *)(indices + stride * (vertex + 2));
+                i2 = *(RwUInt16 *)(indices + stride * (i + 2));
             } else {
-                v1 = v2;
-                v2 = next;
+                i1 = i2;
+                i2 = itemp;
             }
         }
-        if (vertex & 1) {
-            swap = v2;
-            v2 = v1;
-            v1 = swap;
+        if (i & 1) {
+            itemp = i2;
+            i2 = i1;
+            i1 = itemp;
         }
     }
-    MTNBTSETTRIANGLE(triangle, v0, v1, v2, positions, normals, texCoords);
+    MTNBTSETTRIANGLE(nbtData, i0, i1, i2, pos, nbt, tex);
 }
 
-/* Sets up the triangle of a triangle list's vertex with 8-bit indices (name inferred) */
-static inline void MTNbtListTriangle8(MTNbtTriangle *triangle, RwUInt8 *indices, RwUInt32 stride,
-                                      RwUInt8 *positions, RwUInt8 *normals, RwUInt8 *texCoords,
-                                      RwInt32 vertex) {
-    RwUInt8 v0 = indices[stride * vertex];
-    RwUInt8 v1;
-    RwUInt8 v2;
+/* Sets up the triangle of a triangle list's vertex with 8-bit indices */
+static inline void TriListNBTDataSetup8(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, RwUInt32 stride,
+                                        RwUInt8 *pos, RwUInt8 *nbt, RwUInt8 *tex, RwInt32 i) {
+    RwUInt8 i0 = indices[stride * i];
+    RwUInt8 i1;
+    RwUInt8 i2;
 
-    switch (vertex % 3) {
+    switch (i % 3) {
     case 0:
-        v1 = indices[stride * (vertex + 1)];
-        v2 = indices[stride * (vertex + 2)];
+        i1 = indices[stride * (i + 1)];
+        i2 = indices[stride * (i + 2)];
         break;
     case 1:
-        v1 = indices[stride * (vertex + 1)];
-        v2 = indices[stride * (vertex - 1)];
+        i1 = indices[stride * (i + 1)];
+        i2 = indices[stride * (i - 1)];
         break;
     case 2:
-        v1 = indices[stride * (vertex - 2)];
-        v2 = indices[stride * (vertex - 1)];
+        i1 = indices[stride * (i - 2)];
+        i2 = indices[stride * (i - 1)];
         break;
     default:
         return;
     }
-    MTNBTSETTRIANGLE(triangle, v0, v1, v2, positions, normals, texCoords);
+    MTNBTSETTRIANGLE(nbtData, i0, i1, i2, pos, nbt, tex);
 }
 
-/* MTNbtListTriangle8 with 16-bit indices (name inferred) */
-static inline void MTNbtListTriangle16(MTNbtTriangle *triangle, RwUInt8 *indices, RwUInt32 stride,
-                                       RwUInt8 *positions, RwUInt8 *normals, RwUInt8 *texCoords,
-                                       RwInt32 vertex) {
-    RwUInt16 v0 = *(RwUInt16 *)(indices + stride * vertex);
-    RwUInt16 v1;
-    RwUInt16 v2;
+/* TriListNBTDataSetup8 with 16-bit indices */
+static inline void TriListNBTDataSetup16(_rwDlNBTDataTag *nbtData, RwUInt8 *indices,
+                                         RwUInt32 stride, RwUInt8 *pos, RwUInt8 *nbt, RwUInt8 *tex,
+                                         RwInt32 i) {
+    RwUInt16 i0 = *(RwUInt16 *)(indices + stride * i);
+    RwUInt16 i1;
+    RwUInt16 i2;
 
-    switch (vertex % 3) {
+    switch (i % 3) {
     case 0:
-        v1 = *(RwUInt16 *)(indices + stride * (vertex + 1));
-        v2 = *(RwUInt16 *)(indices + stride * (vertex + 2));
+        i1 = *(RwUInt16 *)(indices + stride * (i + 1));
+        i2 = *(RwUInt16 *)(indices + stride * (i + 2));
         break;
     case 1:
-        v1 = *(RwUInt16 *)(indices + stride * (vertex + 1));
-        v2 = *(RwUInt16 *)(indices + stride * (vertex - 1));
+        i1 = *(RwUInt16 *)(indices + stride * (i + 1));
+        i2 = *(RwUInt16 *)(indices + stride * (i - 1));
         break;
     case 2:
-        v1 = *(RwUInt16 *)(indices + stride * (vertex - 2));
-        v2 = *(RwUInt16 *)(indices + stride * (vertex - 1));
+        i1 = *(RwUInt16 *)(indices + stride * (i - 2));
+        i2 = *(RwUInt16 *)(indices + stride * (i - 1));
         break;
     default:
         return;
     }
-    MTNBTSETTRIANGLE(triangle, v0, v1, v2, positions, normals, texCoords);
+    MTNBTSETTRIANGLE(nbtData, i0, i1, i2, pos, nbt, tex);
 }
 
-/* Restores GQR5 (name inferred). Moving to and from a GQR has no C form, hence the asm */
-static inline void MTSetGQR5(RwUInt32 value) {
-    register RwUInt32 gqr;
+/* Sets GQR5, GQR6 and GQR7 for the positions, normals and texture coordinates of a vertex format,
+ * or for floats without a format, and stores the sizes of their components. The old GQR5 goes to
+ * *gqr5Val. */
+static inline void CalcNBTSetup(RpGameCubeVertexFormat *vtxFmt, RwUInt8 *posSize, RwUInt8 *nrmSize,
+                                RwUInt8 *texSize, RwUInt32 *gqr5Val) {
+    register RwUInt32 tmpReg; /* asm operands need registers */
+    register RwUInt32 posGQR;
+    register RwUInt32 nrmGQR;
+    register RwUInt32 texGQR;
+    register RwUInt32 *gqr5ValReg = gqr5Val;
+
+    if (vtxFmt != NULL) {
+        /* indexed by the GX component type (GX_U8, GX_S8, GX_U16, GX_S16, GX_F32): the GQR load
+         * type, the bytes of a component, and a normal's fraction bits (6 for S8, 14 for S16) */
+        RwUInt8 vtxFmtTypeConvTable[5] = {4, 6, 5, 7, 0};
+        RwUInt8 vtxFmtSizeConvTable[5] = {1, 1, 2, 2, 4};
+        RwUInt8 vtxFmtNormFracTable[5] = {0, 6, 0, 14, 0};
+
+        posGQR = (vtxFmt->posFrac << 8) | vtxFmtTypeConvTable[vtxFmt->posType];
+        posGQR |= posGQR << 16;
+        *posSize = vtxFmtSizeConvTable[vtxFmt->posType];
+        nrmGQR = (vtxFmtNormFracTable[vtxFmt->normalType] << 8) |
+                 vtxFmtTypeConvTable[vtxFmt->normalType];
+        nrmGQR |= nrmGQR << 16;
+        *nrmSize = vtxFmtSizeConvTable[vtxFmt->normalType];
+        texGQR = (vtxFmt->texCoordFrac[0] << 8) | vtxFmtTypeConvTable[vtxFmt->texCoordType[0]];
+        texGQR |= texGQR << 16;
+        *texSize = vtxFmtSizeConvTable[vtxFmt->texCoordType[0]];
+    } else {
+        posGQR = 0;
+        *posSize = sizeof(RwReal);
+        nrmGQR = 0;
+        *nrmSize = sizeof(RwReal);
+        texGQR = 0;
+        //! @bug With no format, the original leaves *texSize unset. MTNBTSETTRIANGLE
+        //! reads it for the texture offsets. GQR7 is zero for float texture coordinates.
+#ifndef SHADOW_MATCHING
+        *texSize = sizeof(RwReal);
+#endif
+    }
 
     // clang-format off
     asm {
-        lwz gqr, value
-        mtspr GQR5, gqr
+        mfspr tmpReg, GQR5
+        stw tmpReg, 0(gqr5ValReg)
+        mtspr GQR5, posGQR
+        mtspr GQR6, nrmGQR
+        mtspr GQR7, texGQR
+    }
+    // clang-format on
+}
+
+/* Restores GQR5. Moving to and from a GQR has no C form, hence the asm */
+static inline void CalcNBTRestore(RwUInt32 gqr5Val) {
+    register RwUInt32 tmpReg;
+
+    // clang-format off
+    asm {
+        lwz tmpReg, gqr5Val
+        mtspr GQR5, tmpReg
     }
     // clang-format on
 }
@@ -198,120 +256,86 @@ static inline void MTSetGQR5(RwUInt32 value) {
  * 16-bit indices or setTriangle8 for 8-bit indices. A display list ends at its size or at a zero
  * command. (name inferred)
  *
- * The macro is the display list loop of fn_804A6F8C: it updates its locals offset, numVertices,
- * data, i, index and triangle, and reads displayList, instance, positions, normals, texCoords and
- * vertexSize */
+ * The macro is the display list loop of fn_804A6F8C: it updates its locals bytesProcessed,
+ * numVertices, dListData, i, opCode and nbtData, and reads dList, vbHeader, pos, nbt, uvs and
+ * stride */
 #define MTNBTBUILDPRIMITIVES(component, marker16, marker8, setTriangle16, setTriangle8)            \
-    while (offset < displayList->size) {                                                           \
-        offset += 3;                                                                               \
-        numVertices = *(RwUInt16 *)(data + 1);                                                     \
-        data += 3;                                                                                 \
-        if (instance->vertexDescriptors[0].type == GX_INDEX16) {                                   \
+    while (bytesProcessed < dList->size) {                                                         \
+        bytesProcessed += 3;                                                                       \
+        numVertices = *(RwUInt16 *)(dListData + 1);                                                \
+        dListData += 3;                                                                            \
+        if (vbHeader->vertexDescriptors[0].type == GX_INDEX16) {                                   \
             for (i = 0; i < numVertices; i++) {                                                    \
-                index = *(RwUInt16 *)(data + vertexSize * i);                                      \
-                if (((component *)normals)[index * 9 + 3] == (marker16)) {                         \
-                    setTriangle16(&triangle, data, vertexSize, positions, normals, texCoords, i);  \
-                    fn_804A8558(&triangle);                                                        \
+                RwUInt16 index = *(RwUInt16 *)(dListData + stride * i);                            \
+                component value = ((component *)nbt)[index * 9 + 3];                               \
+                                                                                                   \
+                if (value == (marker16)) {                                                         \
+                    setTriangle16(&nbtData, dListData, stride, pos, nbt, uvs, i);                  \
+                    fn_804A8558(&nbtData);                                                         \
                 }                                                                                  \
             }                                                                                      \
         } else {                                                                                   \
             for (i = 0; i < numVertices; i++) {                                                    \
-                index = data[vertexSize * i];                                                      \
-                if (((component *)normals)[index * 9 + 3] == (marker8)) {                          \
-                    setTriangle8(&triangle, data, vertexSize, positions, normals, texCoords, i);   \
-                    fn_804A8558(&triangle);                                                        \
+                RwUInt8 index = dListData[stride * i];                                             \
+                component value = ((component *)nbt)[index * 9 + 3];                               \
+                                                                                                   \
+                if (value == (marker8)) {                                                          \
+                    setTriangle8(&nbtData, dListData, stride, pos, nbt, uvs, i);                   \
+                    fn_804A8558(&nbtData);                                                         \
                 }                                                                                  \
             }                                                                                      \
         }                                                                                          \
-        data += vertexSize * numVertices;                                                          \
-        offset += vertexSize * numVertices;                                                        \
-        if (*data == 0) {                                                                          \
+        dListData += stride * numVertices;                                                         \
+        bytesProcessed += stride * numVertices;                                                    \
+        opCode = *dListData;                                                                       \
+        if (opCode == 0) {                                                                         \
             break;                                                                                 \
         }                                                                                          \
     }
 
 /* Builds the binormals and tangents of the vertices of a mesh's display list that are still
  * marked unbuilt (inferred) */
-void fn_804A6F8C(RpGameCubeInstanceData *instance, RpGameCubeDisplayList *displayList,
-                 RpGameCubeVertexFormat *format) {
-    register RwUInt32 positionGqr;
-    register RwUInt32 normalGqr;
-    register RwUInt32 texCoordGqr;
-    register RwUInt32 gqr;
-    RwUInt32 savedGqr5; /* GQR5 is restored after the display list */
-    MTNbtTriangle triangle;
-    RwUInt8 *positions;
-    RwUInt8 *normals;
-    RwUInt8 *texCoords;
-    RwUInt32 vertexSize;
-    RwUInt8 *data;
-    RwUInt32 offset;
-    RwUInt32 numVertices;
+void fn_804A6F8C(RpGameCubeInstanceData *vbHeader, RpGameCubeDisplayList *dList,
+                 RpGameCubeVertexFormat *vtxFmt) {
     RwUInt32 i;
-    RwUInt32 descriptor;
-    RwUInt32 index;
+    RwUInt32 gqr5Val; /* GQR5 is restored after the display list */
+    RwUInt32 bytesProcessed;
+    RwUInt32 stride; /* the bytes of a vertex's indices in the display list */
+    RwUInt8 *pos;
+    RwUInt8 *uvs;
+    RwUInt8 *nbt;
+    RwUInt8 *dListData;
+    _rwDlNBTDataTag nbtData;
+    RwUInt16 numVertices;
+    RwUInt8 opCode;
 
-    positions = instance->vertexDescriptors[0].data;
-    normals = instance->vertexDescriptors[1].data;
-    for (i = 2; instance->vertexDescriptors[i].attribute != GX_VA_TEX0; i++) {
+    pos = vbHeader->vertexDescriptors[0].data;
+    nbt = vbHeader->vertexDescriptors[1].data;
+    for (i = 2; vbHeader->vertexDescriptors[i].attribute != GX_VA_TEX0; i++) {
     }
-    texCoords = instance->vertexDescriptors[i].data;
+    uvs = vbHeader->vertexDescriptors[i].data;
 
-    /* the bytes of a vertex's indices in the display list */
-    vertexSize = 0;
-    for (descriptor = 0; descriptor < instance->numVertexDescriptors; descriptor++) {
-        if (instance->vertexDescriptors[descriptor].type == GX_INDEX16) {
-            vertexSize += 2;
+    stride = 0;
+    for (i = 0; i < vbHeader->numVertexDescriptors; i++) {
+        if (vbHeader->vertexDescriptors[i].type == GX_INDEX16) {
+            stride += 2;
         } else {
-            vertexSize += 1;
+            stride += 1;
         }
     }
 
-    if (format != NULL) {
-        /* indexed by the GX component type (GX_U8, GX_S8, GX_U16, GX_S16, GX_F32): the GQR load
-         * type, the bytes of a component, and the fraction bits of a normal (6 for S8, 14 for S16) */
-        RwUInt8 quantizeType[5] = {4, 6, 5, 7, 0};
-        RwUInt8 typeSize[5] = {1, 1, 2, 2, 4};
-        RwUInt8 normalScale[5] = {0, 6, 0, 14, 0};
+    CalcNBTSetup(vtxFmt, &nbtData.posCompSize, &nbtData.nrmCompSize, &nbtData.texCompSize,
+                 &gqr5Val);
 
-        triangle.positionSize = typeSize[format->posType];
-        triangle.normalSize = typeSize[format->normalType];
-        triangle.texCoordSize = typeSize[format->texCoordType[0]];
-        positionGqr = quantizeType[format->posType] | (format->posFrac << 8);
-        positionGqr |= positionGqr << 16;
-        normalGqr = quantizeType[format->normalType] | (normalScale[format->normalType] << 8);
-        normalGqr |= normalGqr << 16;
-        texCoordGqr = quantizeType[format->texCoordType[0]] | (format->texCoordFrac[0] << 8);
-        texCoordGqr |= texCoordGqr << 16;
-    } else {
-        triangle.positionSize = sizeof(RwReal);
-        triangle.normalSize = sizeof(RwReal);
-        //! @bug With no format, the original leaves texCoordSize unset. MTNBTSETTRIANGLE
-        //! reads it for the texture offsets. GQR7 is zero for float texture coordinates.
-#ifndef SHADOW_MATCHING
-        triangle.texCoordSize = sizeof(RwReal);
-#endif
-        positionGqr = normalGqr = texCoordGqr = 0;
-    }
-
-    // clang-format off
-    asm {
-        mfspr gqr, GQR5
-        stw gqr, savedGqr5
-        mtspr GQR5, positionGqr
-        mtspr GQR6, normalGqr
-        mtspr GQR7, texCoordGqr
-    }
-    // clang-format on
-
-    data = displayList->data;
-    offset = 0;
-    if (*data == GX_TRIANGLESTRIP) {
-        if (format != NULL) {
-            if (format->normalType == GX_S8) {
+    dListData = dList->data;
+    bytesProcessed = 0;
+    opCode = *dListData;
+    if (opCode == GX_TRIANGLESTRIP) {
+        if (vtxFmt != NULL) {
+            if (vtxFmt->normalType == GX_S8) {
                 MTNBTBUILDPRIMITIVES(RwUInt8, rpMTNBTUNBUILTS8, rpMTNBTUNBUILTS8, fn_804A6E34,
                                      fn_804A6CDC);
-            } else if (format->normalType == GX_S16) {
+            } else if (vtxFmt->normalType == GX_S16) {
                 /* with 8-bit indices this compares with the float marker, which a 16-bit
                  * binormal never equals, so no vertex is built */
                 MTNBTBUILDPRIMITIVES(RwUInt16, rpMTNBTUNBUILTS16, rpMTNBTUNBUILTREAL, fn_804A6E34,
@@ -325,25 +349,25 @@ void fn_804A6F8C(RpGameCubeInstanceData *instance, RpGameCubeDisplayList *displa
                                  fn_804A6CDC);
         }
     } else {
-        if (format != NULL) {
-            if (format->normalType == GX_S8) {
+        if (vtxFmt != NULL) {
+            if (vtxFmt->normalType == GX_S8) {
                 MTNBTBUILDPRIMITIVES(RwUInt8, rpMTNBTUNBUILTS8, rpMTNBTUNBUILTS8,
-                                     MTNbtListTriangle16, MTNbtListTriangle8);
-            } else if (format->normalType == GX_S16) {
+                                     TriListNBTDataSetup16, TriListNBTDataSetup8);
+            } else if (vtxFmt->normalType == GX_S16) {
                 /* the float marker again, as for the strips */
                 MTNBTBUILDPRIMITIVES(RwUInt16, rpMTNBTUNBUILTS16, rpMTNBTUNBUILTREAL,
-                                     MTNbtListTriangle16, MTNbtListTriangle8);
+                                     TriListNBTDataSetup16, TriListNBTDataSetup8);
             } else {
                 MTNBTBUILDPRIMITIVES(RwReal, rpMTNBTUNBUILTREAL, rpMTNBTUNBUILTREAL,
-                                     MTNbtListTriangle16, MTNbtListTriangle8);
+                                     TriListNBTDataSetup16, TriListNBTDataSetup8);
             }
         } else {
             MTNBTBUILDPRIMITIVES(RwReal, rpMTNBTUNBUILTREAL, rpMTNBTUNBUILTREAL,
-                                 MTNbtListTriangle16, MTNbtListTriangle8);
+                                 TriListNBTDataSetup16, TriListNBTDataSetup8);
         }
     }
 
-    MTSetGQR5(savedGqr5);
+    CalcNBTRestore(gqr5Val);
 }
 
 /* Whether a GameCube effect's texture coordinate generator uses binormals or tangents: it
@@ -352,46 +376,45 @@ void fn_804A6F8C(RpGameCubeInstanceData *instance, RpGameCubeDisplayList *displa
     ((texGen)->src == GX_TG_BINRM || (texGen)->src == GX_TG_TANGENT ||                             \
      ((texGen)->func >= GX_TG_BUMP0 && (texGen)->func <= GX_TG_BUMP7))
 
-/* Marks the binormals of numVertices normals of the component type unbuilt, counting with i (name
+/* Marks the binormals of numVerts normals of the component type unbuilt, counting with i (name
  * inferred) */
-#define MTNBTMARKUNBUILT(component, normals, numVertices, marker, i)                               \
+#define MTNBTMARKUNBUILT(component, normals, numVerts, marker, i)                                  \
     do {                                                                                           \
-        component *binormal = (normals);                                                           \
+        component *nbt = (normals);                                                                \
                                                                                                    \
-        binormal += 3;                                                                             \
-        for ((i) = 0; (i) < (numVertices); (i)++) {                                                \
-            *binormal = (marker);                                                                  \
-            binormal += 9;                                                                         \
+        nbt += 3;                                                                                  \
+        for ((i) = 0; (i) < (numVerts); (i)++) {                                                   \
+            *nbt = (marker);                                                                       \
+            nbt += 9;                                                                              \
         }                                                                                          \
     } while (0)
 
 /* Builds the binormals and tangents of the meshes whose materials have a GameCube multi-texture
  * effect that needs them */
-void fn_804A8120(RpGameCubeRenderMesh *renderMesh, RpGameCubeVertexFormat *format,
-                 RwInt32 numVertices) {
-    RpGameCubeInstanceData *instance = (RpGameCubeInstanceData *)(renderMesh->repEntry + 1);
-    RpGameCubeDisplayList *displayList;
-    RpMeshHeader *meshHeader = renderMesh->meshHeader;
+void fn_804A8120(RpGameCubeRenderMesh *pipeData, RpGameCubeVertexFormat *vtxFmt, RwInt32 numVerts) {
+    RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
+    RpGameCubeDisplayList *dList;
+    RpMeshHeader *meshHeader = pipeData->meshHeader;
     RpMesh *mesh;
     RwInt32 i;
 
-    displayList = RPGAMECUBEINSTANCEDISPLAYLISTS(instance);
+    dList = RPGAMECUBEINSTANCEDISPLAYLISTS(vbHeader);
 
     /* mark every vertex's binormal unbuilt */
-    if (format != NULL) {
-        if (format->normalType == GX_S8) {
-            MTNBTMARKUNBUILT(RwUInt8, instance->vertexDescriptors[1].data, numVertices,
+    if (vtxFmt != NULL) {
+        if (vtxFmt->normalType == GX_S8) {
+            MTNBTMARKUNBUILT(RwUInt8, vbHeader->vertexDescriptors[1].data, numVerts,
                              rpMTNBTUNBUILTS8, i);
-        } else if (format->normalType == GX_S16) {
-            MTNBTMARKUNBUILT(RwUInt16, instance->vertexDescriptors[1].data, numVertices,
+        } else if (vtxFmt->normalType == GX_S16) {
+            MTNBTMARKUNBUILT(RwUInt16, vbHeader->vertexDescriptors[1].data, numVerts,
                              rpMTNBTUNBUILTS16, i);
         } else {
-            MTNBTMARKUNBUILT(RwReal, instance->vertexDescriptors[1].data, numVertices,
+            MTNBTMARKUNBUILT(RwReal, vbHeader->vertexDescriptors[1].data, numVerts,
                              rpMTNBTUNBUILTREAL, i);
         }
     } else {
-        MTNBTMARKUNBUILT(RwReal, instance->vertexDescriptors[1].data, numVertices,
-                         rpMTNBTUNBUILTREAL, i);
+        MTNBTMARKUNBUILT(RwReal, vbHeader->vertexDescriptors[1].data, numVerts, rpMTNBTUNBUILTREAL,
+                         i);
     }
 
     mesh = (RpMesh *)(meshHeader + 1);
@@ -400,27 +423,29 @@ void fn_804A8120(RpGameCubeRenderMesh *renderMesh, RpGameCubeVertexFormat *forma
 
         if (multiTexture != NULL && multiTexture->effect != NULL &&
             multiTexture->effect->platformID == rwID_GAMECUBE) {
-            MTEffectGameCube *effect = fn_804A60D0(multiTexture->effect);
+            MTEffectGameCube *config = fn_804A60D0(multiTexture->effect);
             RwInt32 j;
 
-            for (j = 0; j < effect->numTexGens; j++) {
-                if (MTGCNTEXGENNEEDSNBT(&effect->texGens[j])) {
-                    fn_804A6F8C(instance, displayList, format);
+            for (j = 0; j < config->numTexGens; j++) {
+                MTEffectGameCubeTexGen *texGen = &config->texGens[j];
+
+                if (MTGCNTEXGENNEEDSNBT(texGen)) {
+                    fn_804A6F8C(vbHeader, dList, vtxFmt);
                     break;
                 }
             }
         }
-        displayList++;
+        dList++;
         mesh++;
     }
 
-    DCFlushRange(instance->vertexDescriptors[1].data,
-                 numVertices * instance->vertexDescriptors[1].stride);
+    DCFlushRange(vbHeader->vertexDescriptors[1].data,
+                 numVerts * vbHeader->vertexDescriptors[1].stride);
     GXInvalidateVtxCache();
 }
 
-RwBool fn_804A8478(RpGameCubeRenderMesh *renderMesh) {
-    RpMeshHeader *meshHeader = renderMesh->meshHeader;
+RwBool fn_804A8478(RpGameCubeRenderMesh *pipeData) {
+    RpMeshHeader *meshHeader = pipeData->meshHeader;
     RpMesh *mesh = (RpMesh *)(meshHeader + 1);
     RwInt32 i;
 
@@ -429,11 +454,13 @@ RwBool fn_804A8478(RpGameCubeRenderMesh *renderMesh) {
 
         if (multiTexture != NULL && multiTexture->effect != NULL &&
             multiTexture->effect->platformID == rwID_GAMECUBE) {
-            MTEffectGameCube *effect = fn_804A60D0(multiTexture->effect);
+            MTEffectGameCube *config = fn_804A60D0(multiTexture->effect);
             RwInt32 j;
 
-            for (j = 0; j < effect->numTexGens; j++) {
-                if (MTGCNTEXGENNEEDSNBT(&effect->texGens[j])) {
+            for (j = 0; j < config->numTexGens; j++) {
+                MTEffectGameCubeTexGen *texGen = &config->texGens[j];
+
+                if (MTGCNTEXGENNEEDSNBT(texGen)) {
                     return TRUE;
                 }
             }
@@ -449,28 +476,28 @@ RwBool fn_804A8478(RpGameCubeRenderMesh *renderMesh) {
  * binormal before the flip crossed with the normal (inferred). The original contains paired-single
  * loads and stores through the GQRs (psq_l, psq_st), which C cannot express, so it is written
  * as an asm function */
-asm void fn_804A8558(register MTNbtTriangle *triangle) {
+asm void fn_804A8558(register _rwDlNBTDataTag *nbtData) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
-    lbz r4, MTNbtTriangle.positionSize(triangle)
+    lbz r4, _rwDlNBTDataTag.posCompSize(nbtData)
     rotlwi r4, r4, 1
-    lwz r5, MTNbtTriangle.positions[0](triangle)
+    lwz r5, _rwDlNBTDataTag.pos0(nbtData)
     psq_l f0, 0(r5), 0, 5
     add r5, r5, r4
     psq_l f1, 0(r5), 1, 5
-    lwz r5, MTNbtTriangle.positions[1](triangle)
+    lwz r5, _rwDlNBTDataTag.pos1(nbtData)
     psq_l f2, 0(r5), 0, 5
     add r5, r5, r4
     psq_l f3, 0(r5), 1, 5
-    lwz r5, MTNbtTriangle.positions[2](triangle)
+    lwz r5, _rwDlNBTDataTag.pos2(nbtData)
     psq_l f4, 0(r5), 0, 5
     add r5, r5, r4
     psq_l f5, 0(r5), 1, 5
-    lwz r5, MTNbtTriangle.texCoords[0](triangle)
+    lwz r5, _rwDlNBTDataTag.tex0(nbtData)
     psq_l f6, 0(r5), 0, 7
-    lwz r5, MTNbtTriangle.texCoords[1](triangle)
+    lwz r5, _rwDlNBTDataTag.tex1(nbtData)
     psq_l f7, 0(r5), 0, 7
-    lwz r5, MTNbtTriangle.texCoords[2](triangle)
+    lwz r5, _rwDlNBTDataTag.tex2(nbtData)
     psq_l f8, 0(r5), 0, 7
     ps_sub f9, f2, f0
     ps_sub f10, f3, f1
@@ -488,9 +515,9 @@ asm void fn_804A8558(register MTNbtTriangle *triangle) {
     ps_mul f0, f0, f1
     ps_merge10 f1, f0, f0
     ps_cmpu0 cr2, f1, f0
-    lbz r4, MTNbtTriangle.normalSize(triangle)
+    lbz r4, _rwDlNBTDataTag.nrmCompSize(nbtData)
     rotlwi r5, r4, 1
-    lwz r6, MTNbtTriangle.normal(triangle)
+    lwz r6, _rwDlNBTDataTag.nrm0(nbtData)
     psq_l f8, 0(r6), 0, 6
     add r6, r6, r5
     psq_l f9, 0(r6), 1, 6
