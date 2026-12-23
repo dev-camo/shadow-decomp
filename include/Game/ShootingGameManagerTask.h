@@ -5,6 +5,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_804157E8_motion_range.h"
 #include "boost/weak_ptr.hpp"
+#include <cstring>
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -14,9 +15,9 @@ class CharInfo;
  * parameter, which the table methods accept from 0 to 255. */
 static const int kShootingGameEntryCount = 256;
 
-/* The states that the table's methods store in an entry (names inferred from the methods that set
- * them). The balloon generator starts its balloons once its entry is started and stops at
- * finished. */
+/* The states that the table's methods store in an entry (an enumeration: the PS2 release
+ * (SLUS-21261) stores it as one byte, 0x414014; names inferred from the methods that set them). The
+ * balloon generator starts its balloons once its entry is started and stops at finished. */
 enum UnkShootingGameState {
     kShootingGameIdle = 0,
     kShootingGameStarted = 1,
@@ -41,7 +42,7 @@ struct UnkShootingGameEntry_8013D86C {
     /* The balance of the popped balloons: AddCount adds 1, 2 or -2 per balloon depending on its
      * kind, and Finish turns it into the amount that it passes to fn_8015F6EC (name inferred). */
     /* 0x10 */ s32 m_count;
-    /* 0x14 */ s32 m_state; /* an UnkShootingGameState */
+    /* 0x14 */ UnkShootingGameState m_state;
     /* Bit 0 is set once Finish has run (it then awards nothing); bit 1 is set by SetFlag and read
      * by TestFlag (meaning unknown). Start and Reset clear both. */
     /* 0x18 */ UnkBitFlags_80014E04 m_flags;
@@ -57,6 +58,15 @@ class UnkShootingGameTable_8013D818 {
     /* Declared, and empty: ManagerTask::Release's delete of the table keeps a second null test,
      * which this compiler emits for a class with a destructor and folds away without one. */
     ~UnkShootingGameTable_8013D818() {}
+
+    /* Fills the entries with zero bytes, as the constructor and the manager task's Update both do.
+     * Matching workaround: an inferred inline member (name inferred), of which no copy is known.
+     * The constructor (USA (GUPE8P) 0x8013D818) stays a call in Init (0x8013D450), which the
+     * compiler does only to a function that contains a call that could be expanded as well. Revisit
+     * when a release with a copy turns up. */
+    void Clear() {
+        memset(m_entries, 0, sizeof(m_entries));
+    }
 
     /* True when the entry of id is in state (name inferred). */
     bool IsState(int id, int state) const {

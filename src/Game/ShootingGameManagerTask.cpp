@@ -12,12 +12,11 @@
 #include "Game/fn_80136B5C.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 #include "boost/shared_ptr.hpp"
-#include <cstring>
 
 using ShootingGame::ManagerTask;
 
 UnkShootingGameTable_8013D818::UnkShootingGameTable_8013D818() {
-    memset(m_entries, 0, sizeof(m_entries));
+    Clear();
 }
 
 void UnkShootingGameTable_8013D818::AddCount(int id, int delta) {
@@ -162,7 +161,7 @@ void ManagerTask::Update(float dt) {
     if (UnkManager_80074470::Instance()->field_0x8 != 3 &&
         fn_8013D33C(UnkManager_80074470::Instance())) {
         if (s_table != 0) {
-            memset(s_table, 0, sizeof(*s_table));
+            s_table->Clear();
         }
     }
 }
