@@ -316,16 +316,16 @@ void folderStoryRoute::fn_800BAF94() {
     }
 }
 
-/* State 0 opens when the pause manager's state is 4: it calls field_0x50's fn_801ABDB8, queues
- * the opening motions and sets up the icons, the lines and the markers. States 1 and 3 wait until
- * the "StoryRoute" scene has nothing queued and its motion is over, then go to state 2 and state
- * 0. State 2 queues the closing motions and goes to state 3 when the pause manager's state is no
- * longer 4. Every call then updates the three scenes and returns whether any update returned
+/* State 0 opens in the pause manager's PAUSE_STATE_STORY_ROUTE: it calls field_0x50's fn_801ABDB8,
+ * queues the opening motions and sets up the icons, the lines and the markers. States 1 and 3 wait
+ * until the "StoryRoute" scene has nothing queued and its motion is over, then go to state 2 and
+ * state 0. State 2 queues the closing motions and goes to state 3 when the pause manager has left
+ * that state. Every call then updates the three scenes and returns whether any update returned
  * true. */
 bool folderStoryRoute::fn_800BADF0() {
     switch (m_state) {
     case 0:
-        if (TPauseManager::Instance()->m_status.state == 4) {
+        if (TPauseManager::Instance()->m_status.state == PAUSE_STATE_STORY_ROUTE) {
             m_status.state = TPauseManager::Instance()->m_status.state;
             field_0x50.fn_801ABDB8();
             m_storyRoute.fn_8003DA58("Open", 1);
@@ -343,7 +343,7 @@ bool folderStoryRoute::fn_800BADF0() {
         }
         break;
     case 2:
-        if (TPauseManager::Instance()->m_status.state != 4) {
+        if (TPauseManager::Instance()->m_status.state != PAUSE_STATE_STORY_ROUTE) {
             m_status.state = TPauseManager::Instance()->m_status.state;
             m_storyRoute.fn_8003DA58("Close", 1);
             m_iconsBG.fn_8003DA58("SRIconsClose", 1);

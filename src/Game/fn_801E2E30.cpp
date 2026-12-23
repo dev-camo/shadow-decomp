@@ -29,9 +29,9 @@ using Sonicteam::System::Singleton;
 /* The class name that the constructor stores in m_name (placeholder name). */
 const char *lbl_805E8D18 = "TPauseManager";
 
-/* While it is set, state 0 calls fn_801E2E88 and state 7 calls fn_801E2E30; Update clears it at
- * the end of each frame it runs the state machine, and nothing in this file sets it (placeholder
- * name). */
+/* While it is set, PAUSE_STATE_DISABLED calls fn_801E2E88 and PAUSE_STATE_SUSPENDED calls
+ * fn_801E2E30; Update clears it at the end of each frame it runs the state machine, and nothing in
+ * this file sets it (placeholder name). */
 static bool lbl_805EF9F0;
 
 TPauseManager *TPauseManager::s_instance;
@@ -72,7 +72,7 @@ TPauseManager::TPauseManager(Task *parent) : Task(parent) {
     field_0x40 = 0.0f;
     field_0x44 = 0;
     field_0x46 = -1;
-    field_0x48 = 0;
+    m_request = REQUEST_NONE;
     field_0x4C = 0;
     field_0x4D = 1;
     field_0x54 = -1;
@@ -92,15 +92,15 @@ void TPauseManager::fn_801E3F24() {
 }
 
 void TPauseManager::fn_801E3EC4() {
-    switch (field_0x48) {
-    case 1:
+    switch (m_request) {
+    case REQUEST_PAUSE:
         UnkTaskManager_8001C4F8::Instance()->Pause();
         break;
-    case 2:
+    case REQUEST_RESUME:
         UnkTaskManager_8001C4F8::Instance()->Resume();
         break;
     }
-    field_0x48 = 0;
+    m_request = REQUEST_NONE;
 }
 
 void TPauseManager::Update(float dt) {
@@ -116,34 +116,35 @@ void TPauseManager::Update(float dt) {
         return;
     }
 
-    int state = m_status.state;
+    UnkPauseState state = m_status.state;
     switch (state) {
-    case 1: {
-        /* fn_801E3A28 returns 0 or 1 here, or field_0x54; the clamp keeps the state 2 or 3. */
+    case PAUSE_STATE_READY: {
+        /* fn_801E3A28 returns 0 or 1 here, or field_0x54; the clamp keeps the state one of the
+         * menu's two. */
         int pad = fn_801E3A28();
         if (pad >= 0) {
             pad = Clamp(pad, 0, 1);
             fn_801E2F88();
-            m_status.state = pad + 2;
+            m_status.state = static_cast<UnkPauseState>(PAUSE_STATE_MENU_PAD_1 + pad);
             m_status.selections.field_0x0[1] = 0;
         }
         break;
     }
-    case 9:
+    case PAUSE_STATE_CLOSING:
         if (!fn_803560C8(1, field_0x50)) {
             fn_801E2EDC();
-            m_status.state = 1;
+            m_status.state = PAUSE_STATE_READY;
             UnkManager_80074470::Instance()->fn_80175EEC(3, true);
         }
         break;
-    case 0:
+    case PAUSE_STATE_DISABLED:
         if (lbl_805EF9F0) {
             fn_801E2E88();
         }
         break;
-    case 2:
-    case 3:
-        if (state != 2) {
+    case PAUSE_STATE_MENU_PAD_1:
+    case PAUSE_STATE_MENU_PAD_2:
+        if (state != PAUSE_STATE_MENU_PAD_1) {
             field_0x50 = UnkObjectSingleton_80051734::Instance()->field_0x11C[1];
         } else {
             field_0x50 = UnkObjectSingleton_80051734::Instance()->field_0x11C[0];
@@ -151,73 +152,73 @@ void TPauseManager::Update(float dt) {
         switch (fn_801E3404()) {
         case 1:
             fn_801E2F28();
-            m_status.state = 9;
+            m_status.state = PAUSE_STATE_CLOSING;
             break;
         case 2:
-            m_status.state = 4;
+            m_status.state = PAUSE_STATE_STORY_ROUTE;
             break;
         case 3:
             fn_801E2F28();
             fn_801E2EDC();
             UnkManager_80074470::Instance()->fn_80175EEC(7, true);
-            m_status.state = 1;
+            m_status.state = PAUSE_STATE_READY;
             break;
         case 4:
             /* Entry 2 of the pause text: fn_801E333C has already requested the action. */
             break;
         }
         break;
-    case 4:
+    case PAUSE_STATE_STORY_ROUTE:
         if (fn_801E3260()) {
-            m_status.state = 2;
+            m_status.state = PAUSE_STATE_MENU_PAD_1;
         }
         break;
-    case 5:
+    case PAUSE_STATE_CONFIRM_RESTART:
         switch (fn_801E31E8()) {
         case 1:
             fn_801E2F28();
             fn_801E2EDC();
-            m_status.state = 1;
+            m_status.state = PAUSE_STATE_READY;
             break;
         case 2: {
             UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
             if (field_0x50 == object->field_0x11C[1]) {
-                m_status.state = 3;
+                m_status.state = PAUSE_STATE_MENU_PAD_2;
             } else {
-                m_status.state = 2;
+                m_status.state = PAUSE_STATE_MENU_PAD_1;
             }
             break;
         }
         }
         break;
-    case 6:
+    case PAUSE_STATE_CONFIRM_QUIT:
         switch (fn_801E3120()) {
         case 1:
             fn_801E2F28();
             fn_801E2EDC();
-            m_status.state = 1;
+            m_status.state = PAUSE_STATE_READY;
             break;
         case 2: {
             UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
             if (field_0x50 == object->field_0x11C[1]) {
-                m_status.state = 3;
+                m_status.state = PAUSE_STATE_MENU_PAD_2;
             } else {
-                m_status.state = 2;
+                m_status.state = PAUSE_STATE_MENU_PAD_1;
             }
             break;
         }
         }
         break;
-    case 7:
+    case PAUSE_STATE_SUSPENDED:
         if (lbl_805EF9F0) {
             fn_801E2E30();
         } else {
             fn_801E30C4();
         }
         break;
-    case 8:
-        field_0x48 = 1;
-        m_status.state = 7;
+    case PAUSE_STATE_STEP:
+        m_request = REQUEST_PAUSE;
+        m_status.state = PAUSE_STATE_SUSPENDED;
         break;
     }
 
@@ -228,7 +229,8 @@ void TPauseManager::Update(float dt) {
 void TPauseManager::fn_801E3B40(u32 pad) {
     if (UnkManager_80074470::Instance()->field_0x8 == 3 &&
         UnkManager_80074470::Instance()->field_0xC == 0 &&
-        fn_80044E10() == UnkManager_80044254::STATE_CLEAR && m_status.state != 0) {
+        fn_80044E10() == UnkManager_80044254::STATE_CLEAR &&
+        m_status.state != PAUSE_STATE_DISABLED) {
         field_0x54 = UnkObjectSingleton_80051734::Instance()->field_0x11C[1] == pad ? 1 : 0;
     }
 }
@@ -243,7 +245,7 @@ int TPauseManager::fn_801E3A28() {
     if (fn_80044E10() != UnkManager_80044254::STATE_CLEAR) {
         return -1;
     }
-    if (m_status.state == 0) {
+    if (m_status.state == PAUSE_STATE_DISABLED) {
         return -1;
     }
 
@@ -286,7 +288,7 @@ int TPauseManager::fn_801E3404() {
      * indexes the element array unchecked (first at 0x801E3490). */
     const UnkRecord_80176C3C *record = UnkObject_800B74B4::Instance()->FindRecord(-1);
     u32 pad;
-    if (m_status.state != 2) {
+    if (m_status.state != PAUSE_STATE_MENU_PAD_1) {
         pad = UnkObjectSingleton_80051734::Instance()->field_0x11C[1];
     } else {
         pad = UnkObjectSingleton_80051734::Instance()->field_0x11C[0];
@@ -531,8 +533,8 @@ void TPauseManager::fn_801E30C4() {
     if (entry != 0) {
         switch (entry->field_0x2) {
         case 0x47:
-            field_0x48 = 2;
-            m_status.state = 8;
+            m_request = REQUEST_RESUME;
+            m_status.state = PAUSE_STATE_STEP;
             break;
         }
     }
@@ -591,7 +593,7 @@ void TPauseManager::fn_801E2F28() {
 }
 
 void TPauseManager::fn_801E2EDC() {
-    field_0x48 = 2;
+    m_request = REQUEST_RESUME;
     lbl_8057D6A0.field_0x84 = 0;
     fn_801D51EC(UnkSoundManagerSingleton_80053164::Instance());
     lbl_8057D6A0.field_0xA8.field_0xD = 0;
@@ -599,16 +601,16 @@ void TPauseManager::fn_801E2EDC() {
 
 void TPauseManager::fn_801E2E88() {
     lbl_8057D6A0.field_0x84 = 1;
-    m_status.state = 7;
-    field_0x48 = 1;
+    m_status.state = PAUSE_STATE_SUSPENDED;
+    m_request = REQUEST_PAUSE;
     fn_80203970(&lbl_8057D6A0.field_0xA8, true);
     UnkManager_80074470::Instance()->fn_80175EEC(5, true);
 }
 
 void TPauseManager::fn_801E2E30() {
     lbl_8057D6A0.field_0x84 = 0;
-    m_status.state = 1;
-    field_0x48 = 2;
+    m_status.state = PAUSE_STATE_READY;
+    m_request = REQUEST_RESUME;
     fn_80203970(&lbl_8057D6A0.field_0xA8, false);
     UnkManager_80074470::Instance()->fn_80175EEC(3, true);
 }
