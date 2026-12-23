@@ -40,19 +40,19 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_projec
 
     RCPtr<CScene> scene;
     scene = m_project->GetScene("IconsBG");
-    scene.Get()->SetMotion("Open");
-    scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-    scene.Get()->SetSpeed(0.0f);
+    scene->SetMotion("Open");
+    scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+    scene->SetSpeed(0.0f);
 
     scene = m_project->GetScene("Pics");
-    scene.Get()->SetMotion("Open");
-    scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-    scene.Get()->SetSpeed(0.0f);
+    scene->SetMotion("Open");
+    scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+    scene->SetSpeed(0.0f);
 
     scene = m_project->GetScene("Arrows");
-    scene.Get()->SetMotion("Open");
-    scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-    scene.Get()->SetSpeed(0.0f);
+    scene->SetMotion("Open");
+    scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+    scene->SetSpeed(0.0f);
 
     const char *stageNames[22] = {
         "0100", "0200", "0201", "0202", "0300", "0301", "0302", "0400", "0401", "0402", "0403",
@@ -75,16 +75,16 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_projec
     scene = m_project->GetScene("Pics");
     for (int i = 0; i < 22; i++) {
         std::sprintf(name, "pic%s", stageNames[i]);
-        node = scene.Get()->fn_803666B4(name);
-        node.Get()->SetHidden(1);
+        node = scene->fn_803666B4(name);
+        node->SetHidden(1);
     }
-    node = scene.Get()->fn_803666B4("cursor");
-    node.Get()->SetHidden(1);
+    node = scene->fn_803666B4("cursor");
+    node->SetHidden(1);
 
     scene = m_project->GetScene("Arrows");
     for (int i = 0; i < 45; i++) {
-        node = scene.Get()->fn_803666B4(arrowNames[i]);
-        node.Get()->SetHidden(1);
+        node = scene->fn_803666B4(arrowNames[i]);
+        node->SetHidden(1);
     }
 
     int i = 0;
@@ -96,23 +96,23 @@ StageRouteDisplay::StageRouteDisplay(s32 stageId) : StageBase::Base(0), m_projec
         curStageId = UnkObject_800B74B4::Instance()->GetRecord(recIdx)->field_0x0;
         scene = m_project->GetScene("Pics");
         std::sprintf(name, "pic%04d", curStageId);
-        node = scene.Get()->fn_803666B4(name);
-        if (node.Get() == 0) {
+        node = scene->fn_803666B4(name);
+        if (!node) {
             i++;
             continue;
         }
         if (i < save->field_0x0.field_0x30.progress.field_0x0) {
-            node.Get()->SetHidden(0);
+            node->SetHidden(0);
         } else {
-            RCPtr<CNode> cursor(scene.Get()->fn_803666B4("cursor"));
-            cursor.Get()->SetTranslation(node.Get()->GetTranslation());
+            RCPtr<CNode> cursor(scene->fn_803666B4("cursor"));
+            cursor->SetTranslation(node->GetTranslation());
         }
         if (i != 0) {
             scene = m_project->GetScene("Arrows");
             std::sprintf(name, "line%03d-%03d", prevStageId, curStageId);
-            node = scene.Get()->fn_803666B4(name);
-            if (node.Get() != 0) {
-                node.Get()->SetHidden(0);
+            node = scene->fn_803666B4(name);
+            if (node != NULL) {
+                node->SetHidden(0);
             }
         }
         prevStageId = curStageId;
@@ -141,11 +141,11 @@ int StageRouteDisplay::UnkSlot1() {
     case 0:
         if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR) {
             scene = m_project->GetScene("IconsBG");
-            scene.Get()->SetSpeed(1.0f);
+            scene->SetSpeed(1.0f);
             scene = m_project->GetScene("Pics");
-            scene.Get()->SetSpeed(1.0f);
+            scene->SetSpeed(1.0f);
             scene = m_project->GetScene("Arrows");
-            scene.Get()->SetSpeed(1.0f);
+            scene->SetSpeed(1.0f);
             m_elapsedTime = 0.0f;
             m_state = 1;
         }
@@ -154,7 +154,7 @@ int StageRouteDisplay::UnkSlot1() {
     case 1:
         scene = m_project->GetScene("Pics");
         if (m_elapsedTime > 2.0f) {
-            scene.Get()->fn_803666B4("cursor").Get()->SetHidden(0);
+            scene->fn_803666B4("cursor")->SetHidden(0);
         }
         if (scene->IsPaused()) {
             scene = m_project->GetScene("IconsBG");

@@ -125,16 +125,16 @@ void Result2PAction::fn_8017458C() {
     } else if (m_texListData != 0 && m_projectData != 0) {
         m_project = new CProject();
         RCPtr<CTexList> texList(Chao::CSD::CreateTexList(0x2E525754));
-        texList.Get()->LoadInDirectory(m_texListData, m_texListSize, 0);
+        texList->LoadInDirectory(m_texListData, m_texListSize, 0);
         m_project->SetTexList(texList);
         m_project->Load(m_projectData, m_projectSize, 0);
         m_project->fn_8036D598(0);
         scene = m_project->GetScene("Result");
-        scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-        scene.Get()->SetSpeed(0.0f);
+        scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+        scene->SetSpeed(0.0f);
         scene = m_project->GetScene("TimeUp");
-        scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-        scene.Get()->SetSpeed(0.0f);
+        scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+        scene->SetSpeed(0.0f);
     }
 
     m_timer -= lbl_8057D6A0.field_0xC.field_0xC;
@@ -143,13 +143,13 @@ void Result2PAction::fn_8017458C() {
     case 0:
         if (m_project != 0) {
             scene = m_project->GetScene("TimeUp");
-            scene.Get()->SetMotion("Default");
-            scene.Get()->SetSpeed(1.0f);
+            scene->SetMotion("Default");
+            scene->SetSpeed(1.0f);
             m_state = 1;
         }
         break;
     case 1:
-        if (m_project->GetScene("TimeUp").Get()->IsPaused()) {
+        if (m_project->GetScene("TimeUp")->IsPaused()) {
             if (m_result == 0) {
                 m_state = 2;
             } else {
@@ -173,13 +173,13 @@ void Result2PAction::fn_8017458C() {
     case 2:
         if (m_project != 0) {
             scene = m_project->GetScene("Result");
-            scene.Get()->SetMotion("Draw");
-            scene.Get()->SetSpeed(1.0f);
+            scene->SetMotion("Draw");
+            scene->SetSpeed(1.0f);
             m_state = 3;
         }
         break;
     case 3:
-        if (m_project->GetScene("Result").Get()->IsPaused()) {
+        if (m_project->GetScene("Result")->IsPaused()) {
             static const RwRGBA kBlack = {0, 0, 0, 0};
             fn_80204874(&kBlack);
             fn_80173878(1.0f, 0, 1);
@@ -271,8 +271,8 @@ void Result2PAction::fn_8017458C() {
         if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR && m_project != 0) {
             if (m_result == 2) {
                 scene = m_project->GetScene("Result");
-                scene.Get()->SetMotion("Winner");
-                scene.Get()->SetSpeed(1.0f);
+                scene->SetMotion("Winner");
+                scene->SetSpeed(1.0f);
                 m_state = 10;
                 if (lbl_8057D6A0.field_0xCC.field_0x60 == 1) {
                     fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x28, -1, -1);

@@ -62,14 +62,6 @@ template <class T> class RCPtr : public CBase {
         return *this;
     }
 
-    /* The object, or null for a pointer that holds none: the conversion to T * below under an
-     * invented name. */
-    T *Get() const {
-        if (m_holder != NULL) {
-            return m_holder->m_pObject;
-        }
-        return NULL;
-    }
     T *operator->() const {
         if (m_holder != NULL) {
             return m_holder->m_pObject;

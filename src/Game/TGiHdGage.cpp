@@ -74,7 +74,7 @@ void TGiHdGage::Update(float dt) {
     for (i = 0; i < 2; i++) {
         RCPtr<CScene> scene = m_gauges[i].project->GetScene(s_gaugeFiles[i].scene);
 
-        if (scene.Get() != lbl_805EE118.Get()) {
+        if (scene != lbl_805EE118) {
             int end = scene->GetMotionEnd();
 
             if (state->field_0x0[i][0] > m_gauges[i].value) {

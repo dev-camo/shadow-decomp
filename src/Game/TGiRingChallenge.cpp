@@ -78,14 +78,14 @@ TGiRingChallengeImpl::TGiRingChallengeImpl() {
         m_project->fn_8036D598(0);
 
         scene = m_project->GetScene("Ring1P");
-        if (scene.Get() != 0) {
-            scene.Get()->SetFrame(scene.Get()->GetMotionEnd("OpenRing"));
-            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+        if (scene != NULL) {
+            scene->SetFrame(scene->GetMotionEnd("OpenRing"));
+            scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
         scene = m_project->GetScene("Ring2P");
-        if (scene.Get() != 0) {
-            scene.Get()->SetFrame(scene.Get()->GetMotionEnd("OpenRing"));
-            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+        if (scene != NULL) {
+            scene->SetFrame(scene->GetMotionEnd("OpenRing"));
+            scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
     } else {
         m_project = new CProject;
@@ -93,20 +93,20 @@ TGiRingChallengeImpl::TGiRingChallengeImpl() {
         m_project->fn_8036D598(0);
 
         scene = m_project->GetScene("Ring");
-        if (scene.Get() != 0) {
-            scene.Get()->SetMotion("Open");
-            scene.Get()->SetFrame(scene.Get()->GetMotionStart("Open"));
-            scene.Get()->SetSpeed(1.0f);
-            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-            scene.Get()->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+        if (scene != NULL) {
+            scene->SetMotion("Open");
+            scene->SetFrame(scene->GetMotionStart("Open"));
+            scene->SetSpeed(1.0f);
+            scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+            scene->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
         scene = m_project->GetScene("Zanki");
-        if (scene.Get() != 0) {
-            scene.Get()->SetMotion("Open");
-            scene.Get()->SetFrame(scene.Get()->GetMotionStart("Open"));
-            scene.Get()->SetSpeed(1.0f);
-            scene.Get()->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-            scene.Get()->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+        if (scene != NULL) {
+            scene->SetMotion("Open");
+            scene->SetFrame(scene->GetMotionStart("Open"));
+            scene->SetSpeed(1.0f);
+            scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+            scene->SetStartRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
     }
 
@@ -149,13 +149,13 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
         m_project->Draw();
 
         scene = m_project->GetScene("Ring1P");
-        if (scene.Get() != 0 && (entry = fn_80178B5C(UnkManager_80079808::Instance(), 0)) != 0 &&
+        if (scene != NULL && (entry = fn_80178B5C(UnkManager_80079808::Instance(), 0)) != 0 &&
             scene->IsPaused()) {
             sprintf(text, "%03d", fn_8016F280(&entry->field_0x28));
             m_numbers[0]->fn_800BC7BC(text, 1, 84.0f, 68.0f);
         }
         scene = m_project->GetScene("Ring2P");
-        if (scene.Get() != 0 && (entry = fn_80178B5C(UnkManager_80079808::Instance(), 1)) != 0 &&
+        if (scene != NULL && (entry = fn_80178B5C(UnkManager_80079808::Instance(), 1)) != 0 &&
             scene->IsPaused()) {
             sprintf(text, "%03d", fn_8016F280(&entry->field_0x28));
             m_numbers[1]->fn_800BC7BC(text, 1, 560.0f, 68.0f);
@@ -169,14 +169,14 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
         m_project->Draw();
 
         scene = m_project->GetScene("Ring");
-        if (scene.Get() != 0 && scene->IsPaused() && scene.Get()->GetSpeed() > 0.0f) {
+        if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
             sprintf(text, "%03d", fn_8016F280(&entry->field_0x28));
             m_numbers[0]->fn_800BC7BC(text, 1, 78.0f, 395.0f);
         }
 
         scene = m_project->GetScene("Zanki");
-        if (scene.Get() != 0 && scene->IsPaused()) {
-            if (scene.Get()->GetSpeed() > 0.0f) {
+        if (scene != NULL && scene->IsPaused()) {
+            if (scene->GetSpeed() > 0.0f) {
                 sprintf(text, "%d", fn_8016EF84(&entry->field_0x20));
                 m_numbers[1]->fn_800BC7BC(text, 1, 78.0f, 332.0f);
                 sprintf(text, "%d", fn_803357B8(&UnkManager_80079808::Instance()->field_0x724));
@@ -198,12 +198,12 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
                 show = true;
             }
 
-            if (show && !(scene.Get()->GetSpeed() > 0.0f)) {
-                scene.Get()->SetSpeed(1.0f);
-                scene.Get()->Resume();
-            } else if (!show && scene.Get()->GetSpeed() > 0.0f) {
-                scene.Get()->SetSpeed(-1.0f);
-                scene.Get()->Resume();
+            if (show && !(scene->GetSpeed() > 0.0f)) {
+                scene->SetSpeed(1.0f);
+                scene->Resume();
+            } else if (!show && scene->GetSpeed() > 0.0f) {
+                scene->SetSpeed(-1.0f);
+                scene->Resume();
             }
         }
     }

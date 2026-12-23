@@ -224,18 +224,18 @@ void TGiCommandWindowImpl::OnDraw(RednerDrawArgs &args) {
 
         if (lbl_8057D6A0.field_0xA8.field_0xA) {
             scene = m_projects[1]->GetScene("Weapon");
-            if (scene.Get() != 0 && scene->IsPaused() && scene.Get()->GetSpeed() > 0.0f) {
+            if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
                 sprintf(text, "%03d", fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x1C);
                 m_numbers[0]->fn_800BC7BC(text, 1, 120.0f, 397.0f);
             }
             scene = m_projects[0]->GetScene("Weapon");
-            if (scene.Get() != 0 && scene->IsPaused() && scene.Get()->GetSpeed() > 0.0f) {
+            if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
                 sprintf(text, "%03d", fn_80178B5C(UnkManager_80079808::Instance(), 1)->field_0x1C);
                 m_numbers[1]->fn_800BC7BC(text, 1, 520.0f, 397.0f);
             }
         } else {
             scene = m_projects[0]->GetScene("Weapon");
-            if (scene.Get() != 0 && scene->IsPaused() && scene.Get()->GetSpeed() > 0.0f) {
+            if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
                 sprintf(text, "%03d", fn_80178B5C(UnkManager_80079808::Instance(), 0)->field_0x1C);
                 m_numbers[0]->fn_800BC7BC(text, 1, 520.0f, 397.0f);
             }
@@ -348,25 +348,24 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *en
     PlayerWindow next;
 
     scene = project->GetScene("Window");
-    if (scene.Get() == 0 || !scene->IsPaused()) {
+    if (!scene || !scene->IsPaused()) {
         window->field_0x14 = 0.0f;
         return;
     }
 
     next.patterns[0] = GetWeaponPatterns(entry);
     scene = project->GetScene("Weapon");
-    if (scene.Get() != 0 && scene->IsPaused() &&
-        next.patterns[0].icon != window->patterns[0].icon) {
+    if (scene != NULL && scene->IsPaused() && next.patterns[0].icon != window->patterns[0].icon) {
         if (window->patterns[0].icon == ICON_NONE) {
-            scene.Get()->SetSpeed(1.0f);
-            scene.Get()->Resume();
-            node = scene.Get()->fn_803666B4("icon_gun");
-            node.Get()->SetPattern(next.patterns[0].icon);
-            node = scene.Get()->fn_803666B4("button1");
-            node.Get()->SetPattern(next.patterns[0].button);
+            scene->SetSpeed(1.0f);
+            scene->Resume();
+            node = scene->fn_803666B4("icon_gun");
+            node->SetPattern(next.patterns[0].icon);
+            node = scene->fn_803666B4("button1");
+            node->SetPattern(next.patterns[0].button);
         } else {
-            scene.Get()->SetSpeed(-1.0f);
-            scene.Get()->Resume();
+            scene->SetSpeed(-1.0f);
+            scene->Resume();
             next.patterns[0].icon = ICON_NONE;
         }
         window->patterns[0] = next.patterns[0];
@@ -375,19 +374,19 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *en
     next.patterns[1] = GetVehiclePatterns(entry);
     scene = project->GetScene("Car_BCom");
     bool showMeter = false;
-    if (scene.Get() != 0 && scene->IsPaused()) {
+    if (scene != NULL && scene->IsPaused()) {
         if (next.patterns[1].icon != window->patterns[1].icon ||
             next.patterns[1].button != window->patterns[1].button) {
             if (next.patterns[1].icon != ICON_NONE && window->patterns[1].icon == ICON_NONE) {
-                scene.Get()->SetSpeed(1.0f);
-                scene.Get()->Resume();
-                node = scene.Get()->fn_803666B4("icon_car");
-                node.Get()->SetPattern(next.patterns[1].icon);
-                node = scene.Get()->fn_803666B4("button2");
-                node.Get()->SetPattern(next.patterns[1].button);
+                scene->SetSpeed(1.0f);
+                scene->Resume();
+                node = scene->fn_803666B4("icon_car");
+                node->SetPattern(next.patterns[1].icon);
+                node = scene->fn_803666B4("button2");
+                node->SetPattern(next.patterns[1].button);
             } else {
-                scene.Get()->SetSpeed(-1.0f);
-                scene.Get()->Resume();
+                scene->SetSpeed(-1.0f);
+                scene->Resume();
                 next.patterns[1].icon = ICON_NONE;
             }
             window->patterns[1] = next.patterns[1];
@@ -398,22 +397,22 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, UnkEntry_80178B5C *en
 
     scene = project->GetScene("CarMeter");
     if (showMeter && fn_8016EEC8(entry) == 12) {
-        scene.Get()->SetHidden(0);
-        scene.Get()->SetFrame(20.0f * (1.0f - entry->field_0x44 / entry->field_0x48));
+        scene->SetHidden(0);
+        scene->SetFrame(20.0f * (1.0f - entry->field_0x44 / entry->field_0x48));
     } else {
-        scene.Get()->SetHidden(1);
+        scene->SetHidden(1);
     }
 
     scene = project->GetScene("Window");
     if (window->open) {
         if (window->patterns[0].icon == ICON_NONE && window->patterns[1].icon == ICON_NONE) {
-            scene.Get()->SetSpeed(-1.0f);
-            scene.Get()->Resume();
+            scene->SetSpeed(-1.0f);
+            scene->Resume();
             window->open = false;
         }
     } else if (window->patterns[0].icon != ICON_NONE || window->patterns[1].icon != ICON_NONE) {
-        scene.Get()->SetSpeed(1.0f);
-        scene.Get()->Resume();
+        scene->SetSpeed(1.0f);
+        scene->Resume();
         window->open = true;
     }
 }
