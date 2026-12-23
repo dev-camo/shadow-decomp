@@ -1448,22 +1448,10 @@ config.libs = [
             Object(Matching, "Game/WeaponLaserRifle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ScatteringWeapon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DefenseShield.cpp", cflags=cflags_game_cpp),
-            # 72 of the 73 functions have identical instructions and relocations once the weak and
-            # local copies the linker discards are removed and local symbols are paired by the data
-            # they refer to. OnAttack+0x38 loads the float at .sdata2+0x10 in the original and
-            # .sdata2+0x20 here. The relocation at ChangeState+0x1BE targets .data+0xC in the
-            # original and .data+0x3C here.
-            # fn_8022440C differs in 3 words, the offsets of the two break-model records and the
-            # model file name from the unit's .rodata base: the original's .rodata has two blocks of
-            # zero bytes, 0x1C after the TNumEdit type names and 0xC after the CharaColliBase name,
-            # that this object does not have. The constructor of DefenseSystemSetState is emitted
-            # right after the DefenseSystem constructor here, where the original has it after the
-            # vector constructor's helpers (0x80224928).
-            # Compared by contents with the absent copies set aside, the data matches except for
-            # the two zero blocks in .rodata; this object also has RTTI records and base lists that
-            # the original unit does not have (TNumEdit, CharaColliBase), weak vtables
-            # (SetAdapterState, std::exception, boost::bad_weak_ptr, sp_counted_base) with their
-            # RTTI records, and the boost placeholders _2 to _9.
+            # 72 of 73 functions match. fn_8022440C differs only in the offsets of the two
+            # break-model records and of the model's file name: the original's .rodata has two blocks
+            # of zero bytes, 0x1C after the TNumEdit type names and 0xC after the CharaColliBase
+            # name, and their source is not known.
             Object(NonMatching, "Game/DefenseSystem.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponReflector.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponSplitter.cpp", cflags=cflags_game_cpp),
