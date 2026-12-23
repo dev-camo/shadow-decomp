@@ -111,7 +111,7 @@ static UnkFleetConfig_80522CC8 s_motherShipConfig = {
     0x7348,
     &s_motherShipTargetOffset,
     s_motherShipDistance,
-    0,
+    1,
 };
 UnkFleetConfig_80522CC8 lbl_80522CC8[] = {s_battleFleetConfig, s_motherShipConfig};
 
