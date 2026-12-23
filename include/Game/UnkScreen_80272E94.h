@@ -5,66 +5,66 @@
 
 struct Vector2;
 
-/* 2D integer point and size stored in UnkRect_80272E94 (placeholder names, member names
- * inferred). */
-struct UnkPoint_80272EDC {
-#ifdef __cplusplus
+/* A 2D point, a size, and a rectangle of an upper left corner and a size, with components of type
+ * T (placeholder names, member names inferred). Game/fn_80272BFC.cpp has a table of five 0x30-byte
+ * records that describe screens (0x80584104 in the USA release (GUPE8P)). Each holds two rectangles
+ * of int, in pixels, at 0x8 and 0x18: CameraScreen's constructor makes its sub-rasters from the
+ * first, and GiHPGaugeEnemyImpl compares projected screen coordinates with it.
+ *
+ * That they are class templates is inferred from the rectangle's accessors. The original calls
+ * them at every use, also in the two files that hold their copies (USA 0x8000F850 and
+ * 0x80063008). This compiler expands an ordinary or an inline function of that size, but it
+ * creates the members that a class template defines outside the class only after the functions
+ * that call them. The PS2 release (SLUS-21261) calls them as well, although its compiler expands
+ * inline functions. */
+template <class T> struct UnkPoint_80272EDC {
     UnkPoint_80272EDC() {}
-    UnkPoint_80272EDC(int x_, int y_) : x(x_), y(y_) {}
-    UnkPoint_80272EDC(const UnkPoint_80272EDC &other) : x(other.x), y(other.y) {}
-#endif
-    /* 0x0 */ int x;
-    /* 0x4 */ int y;
-};
-CHECK_SIZEOF(UnkPoint_80272EDC, 0x8);
+    UnkPoint_80272EDC(T x_, T y_) : x(x_), y(y_) {}
 
-struct UnkSize_80272EDC {
-#ifdef __cplusplus
-    UnkSize_80272EDC(int w_, int h_) : w(w_), h(h_) {}
-    UnkSize_80272EDC(const UnkSize_80272EDC &other) : w(other.w), h(other.h) {}
-#endif
-    /* 0x0 */ int w;
-    /* 0x4 */ int h;
+    /* 0x0 */ T x;
+    /* 0x4 */ T y;
 };
-CHECK_SIZEOF(UnkSize_80272EDC, 0x8);
+CHECK_SIZEOF(UnkPoint_80272EDC<int>, 0x8);
 
-/* A rectangle (placeholder name; the original type is unknown). Each record of the table of
- * 0x30-byte records at 0x80584104 in the USA release holds two of them, at 0x8 and 0x18;
- * GiHPGaugeEnemyImpl compares projected screen coordinates with the first, so the records are
- * taken to describe screens (meaning inferred). The member names are inferred from fn_80045EFC
- * and the sums that fn_80063018 and fn_80063008 return. */
-struct UnkRect_80272E94 {
-#ifdef __cplusplus
-    /* Inline (inferred): its copy that the link keeps (USA (GUPE8P) 0x80045EFC) is in
-     * Game/UnkHandleTable_80045E58.cpp, the first file in link order that calls it, and the E3
-     * 2005 prototype (G9SJ8P) keeps the same code in another file (0x800225A8). It calls the
-     * member copy constructors, so it is called out of line rather than expanded. */
-    UnkRect_80272E94(const UnkPoint_80272EDC &pos_, const UnkSize_80272EDC &size_)
+template <class T> struct UnkSize_80272EDC {
+    UnkSize_80272EDC(T w_, T h_) : w(w_), h(h_) {}
+
+    /* 0x0 */ T w;
+    /* 0x4 */ T h;
+};
+CHECK_SIZEOF(UnkSize_80272EDC<int>, 0x8);
+
+template <class T> struct UnkRect_80272E94 {
+    UnkRect_80272E94(const UnkPoint_80272EDC<T> &pos_, const UnkSize_80272EDC<T> &size_)
         : pos(pos_), size(size_) {}
-    UnkRect_80272E94(const UnkRect_80272E94 &other) : pos(other.pos), size(other.size) {}
-#endif
-    /* 0x0 */ UnkPoint_80272EDC pos;
-    /* 0x8 */ UnkSize_80272EDC size;
+
+    /* Names inferred from what they return. The compiler puts the copies in the order of these
+     * declarations: GetBottom's (USA 0x80063008) stands in front of GetRight's (0x80063018). */
+    T GetX() const;
+    T GetY() const;
+    T GetBottom() const;
+    T GetRight() const;
+
+    /* 0x0 */ UnkPoint_80272EDC<T> pos;
+    /* 0x8 */ UnkSize_80272EDC<T> size;
 };
-CHECK_SIZEOF(UnkRect_80272E94, 0x10);
+CHECK_SIZEOF(UnkRect_80272E94<int>, 0x10);
 
-#ifdef __cplusplus
-/* Matching workaround: helpers that return a point and a size (inferred functions and names).
- * Game/UnkHandleTable_80045E58.cpp's static constructor and the one at USA (GUPE8P) 0x8004DEDC
- * initialize their point and size statics through out-of-line functions that store their two
- * arguments in the returned object (0x80045F90 for the points, 0x80045F84 for the sizes; the
- * copies that the link keeps follow Game/UnkHandleTable_80045E58.cpp's static constructor). The
- * constructors above are expanded where they are called (Game/fn_80272BFC.cpp), so the called
- * functions are inline functions that call them. The E3 2005 prototype (G9SJ8P) stores the same
- * values directly. Revisit when the original helpers or types are known. */
-inline UnkPoint_80272EDC MakePoint(int x, int y) {
-    return UnkPoint_80272EDC(x, y);
+template <class T> T UnkRect_80272E94<T>::GetX() const {
+    return pos.x;
 }
 
-inline UnkSize_80272EDC MakeSize(int w, int h) {
-    return UnkSize_80272EDC(w, h);
+template <class T> T UnkRect_80272E94<T>::GetY() const {
+    return pos.y;
 }
-#endif
+
+template <class T> T UnkRect_80272E94<T>::GetBottom() const {
+    return pos.y + size.h;
+}
+
+template <class T> T UnkRect_80272E94<T>::GetRight() const {
+    return pos.x + size.w;
+}
 
 /* The first word of the table record of the current screen (0x805F0170 in the USA release, a
  * placeholder name): fn_80271D28 stores it together with the screen's index (0x805F0174). It is
@@ -76,7 +76,7 @@ extern int lbl_805F0174;
 
 /* Full-screen dimensions (width, height) in .sbss (USA 0x805F0160; placeholder name), initialized
  * by an earlier static constructor (USA 0x80272BB4). */
-extern UnkSize_80272EDC g_screenSize_805F0160;
+extern UnkSize_80272EDC<int> g_screenSize_805F0160;
 
 /* An aspect ratio, 1.3195877 (about 640/485; placeholder name), in .sdata (USA 0x805EA980). The
  * screen code's static constructor (USA 0x80272BB4) and the camera projection helpers only read
@@ -88,20 +88,13 @@ extern float lbl_805EA980;
 extern "C" {
 /* Return the addresses of the rectangles 0x8 and 0x18 bytes into the 5-entry screen table record
  * for screen (requires 0 <= screen < 5). */
-UnkRect_80272E94 *fn_80272E94(int screen);
-UnkRect_80272E94 *fn_80272E7C(int screen);
+UnkRect_80272E94<int> *fn_80272E94(int screen);
+UnkRect_80272E94<int> *fn_80272E7C(int screen);
 /* Computes the 2D HUD/aspect scale for `screen`. Requires `out` non-null (written unconditionally,
  * including for screen == -1). Writes (1.0f, 1.0f) when screen == -1; otherwise requires
  * 0 <= screen < 5 and writes s_screens[screen].scale * s_aspectScale (further scaled by 1.25f
  * when screen != 0). */
 void fn_80272DB0(Vector2 *out, int screen);
-/* Return rect's x and its y (0x8000F850 and 0x8000F858 in the USA release). */
-int fn_8000F850(const UnkRect_80272E94 *rect);
-int fn_8000F858(const UnkRect_80272E94 *rect);
-/* Return rect's x plus its width and its y plus its height (0x80063018 and 0x80063008 in the USA
- * release). */
-int fn_80063018(const UnkRect_80272E94 *rect);
-int fn_80063008(const UnkRect_80272E94 *rect);
 }
 
 #endif

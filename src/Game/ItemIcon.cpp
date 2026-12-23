@@ -118,9 +118,9 @@ void Icon::Draw(RednerDrawArgs &) {
         return;
     }
 
-    UnkRect_80272E94 rect = *fn_80272E7C(screen);
-    float x = 0.5f * rect.size.w + fn_8000F850(&rect);
-    float y = 372.0f + fn_8000F858(&rect);
+    UnkRect_80272E94<int> rect = *fn_80272E7C(screen);
+    float x = 0.5f * rect.size.w + rect.GetX();
+    float y = 372.0f + rect.GetY();
     /* The icons are 50 units apart; the row starts left of the centre. */
     float rowStart = -(26.0f * (m_unit->m_icons.size() - 1.0f));
     x += 50.0f * m_index + rowStart;

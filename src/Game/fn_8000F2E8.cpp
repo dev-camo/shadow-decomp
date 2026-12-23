@@ -12,14 +12,6 @@
 
 extern "C" {
 
-int fn_8000F858(const UnkRect_80272E94 *rect) {
-    return rect->pos.y;
-}
-
-int fn_8000F850(const UnkRect_80272E94 *rect) {
-    return rect->pos.x;
-}
-
 Matrix34 *fn_8000F808(UnkManager_80009548 *manager, int index) {
     SonicteamUSA::System::Camera::CameraManagerUnit *entry = fn_8000D0F0(manager, index).get();
 
@@ -48,7 +40,7 @@ Vector3 fn_8000F654(const Vector3 &position, int index) {
     normalized.x = projected.x / -(projected.z * std::tan(0.5f * viewAngles->x)) / screenScale.x;
     normalized.y = projected.y / (projected.z * std::tan(0.5f * viewAngles->y)) / screenScale.y;
 
-    UnkPoint_80272EDC point = fn_8000F4A0(normalized, screen);
+    UnkPoint_80272EDC<int> point = fn_8000F4A0(normalized, screen);
     projected.x = point.x;
     projected.y = point.y;
     projected.z = -projected.z;
@@ -68,11 +60,11 @@ Vector3 fn_8000F57C(const UnkCameraModePoints_8000AA70 *view, const Vector3 *pos
     return projected;
 }
 
-UnkPoint_80272EDC fn_8000F4A0(const Vector2 &position, int screen) {
-    UnkRect_80272E94 *rect = fn_80272E94(screen);
-    UnkPoint_80272EDC point;
-    point.x = fn_8000F850(rect) + (int)(0.5f * (1.0f + position.x) * rect->size.w);
-    point.y = fn_8000F858(rect) + (int)(0.5f * (1.0f + position.y) * rect->size.h);
+UnkPoint_80272EDC<int> fn_8000F4A0(const Vector2 &position, int screen) {
+    UnkRect_80272E94<int> *rect = fn_80272E94(screen);
+    UnkPoint_80272EDC<int> point;
+    point.x = rect->GetX() + (int)(0.5f * (1.0f + position.x) * rect->size.w);
+    point.y = rect->GetY() + (int)(0.5f * (1.0f + position.y) * rect->size.h);
     return point;
 }
 

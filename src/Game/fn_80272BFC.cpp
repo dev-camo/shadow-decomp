@@ -12,18 +12,15 @@
 using namespace SonicteamUSA::System::Camera;
 
 struct UnkScreenInfo_80584104 {
-    UnkScreenInfo_80584104(int playerIdx, int splitMode, const UnkRect_80272E94 &r1,
-                           const UnkRect_80272E94 &r2, const Vector2 &sc)
+    UnkScreenInfo_80584104(int playerIdx, int splitMode, const UnkRect_80272E94<int> &r1,
+                           const UnkRect_80272E94<int> &r2, const Vector2 &sc)
         : field_0x0(playerIdx), field_0x4(splitMode), rect1(r1), rect2(r2), scale(sc) {}
-    UnkScreenInfo_80584104(const UnkScreenInfo_80584104 &other)
-        : field_0x0(other.field_0x0), field_0x4(other.field_0x4), rect1(other.rect1),
-          rect2(other.rect2), scale(other.scale) {}
     ~UnkScreenInfo_80584104() {}
 
     /* 0x00 */ int field_0x0;
     /* 0x04 */ int field_0x4;
-    /* 0x08 */ UnkRect_80272E94 rect1;
-    /* 0x18 */ UnkRect_80272E94 rect2;
+    /* 0x08 */ UnkRect_80272E94<int> rect1;
+    /* 0x18 */ UnkRect_80272E94<int> rect2;
     /* 0x28 */ Vector2 scale;
 };
 CHECK_SIZEOF(UnkScreenInfo_80584104, 0x30);
@@ -33,41 +30,46 @@ static const int s_mode1[2] = {1, 2};
 static const int s_mode2[2] = {3, 4};
 static const int *s_screenTable[4] = {s_mode0, s_mode1, s_mode2, 0};
 
-static UnkSize_80272EDC s_screenSize1 = g_screenSize_805F0160;
-static UnkSize_80272EDC s_screenSize2 = g_screenSize_805F0160;
+static UnkSize_80272EDC<int> s_screenSize1 = g_screenSize_805F0160;
+static UnkSize_80272EDC<int> s_screenSize2 = g_screenSize_805F0160;
 static Vector2 s_aspectScale(1.0f, 1.0714285f);
 
 static UnkScreenInfo_80584104 s_screens[5] = {
-    UnkScreenInfo_80584104(0, 0,
-                           UnkRect_80272E94(UnkPoint_80272EDC(0, 0),
-                                            UnkSize_80272EDC(s_screenSize1.w, s_screenSize1.h)),
-                           UnkRect_80272E94(UnkPoint_80272EDC(0, 0),
-                                            UnkSize_80272EDC(s_screenSize2.w, s_screenSize2.h)),
-                           Vector2(1.0f, 1.0f)),
-    UnkScreenInfo_80584104(0, 1,
-                           UnkRect_80272E94(UnkPoint_80272EDC(0, 0),
-                                            UnkSize_80272EDC(s_screenSize1.w / 2, s_screenSize1.h)),
-                           UnkRect_80272E94(UnkPoint_80272EDC(0, 0),
-                                            UnkSize_80272EDC(s_screenSize2.w / 2, s_screenSize2.h)),
-                           Vector2(0.5f, 1.0f)),
-    UnkScreenInfo_80584104(1, 1,
-                           UnkRect_80272E94(UnkPoint_80272EDC(s_screenSize1.w / 2, 0),
-                                            UnkSize_80272EDC(s_screenSize1.w / 2, s_screenSize1.h)),
-                           UnkRect_80272E94(UnkPoint_80272EDC(s_screenSize2.w / 2, 0),
-                                            UnkSize_80272EDC(s_screenSize2.w / 2, s_screenSize2.h)),
-                           Vector2(0.5f, 1.0f)),
-    UnkScreenInfo_80584104(0, 2,
-                           UnkRect_80272E94(UnkPoint_80272EDC(0, 0),
-                                            UnkSize_80272EDC(s_screenSize1.w, s_screenSize1.h / 2)),
-                           UnkRect_80272E94(UnkPoint_80272EDC(0, 0),
-                                            UnkSize_80272EDC(s_screenSize2.w, s_screenSize2.h / 2)),
-                           Vector2(1.0f, 0.5f)),
-    UnkScreenInfo_80584104(1, 2,
-                           UnkRect_80272E94(UnkPoint_80272EDC(0, s_screenSize1.h / 2),
-                                            UnkSize_80272EDC(s_screenSize1.w, s_screenSize1.h / 2)),
-                           UnkRect_80272E94(UnkPoint_80272EDC(0, s_screenSize2.h / 2),
-                                            UnkSize_80272EDC(s_screenSize2.w, s_screenSize2.h / 2)),
-                           Vector2(1.0f, 0.5f)),
+    UnkScreenInfo_80584104(
+        0, 0,
+        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(0, 0),
+                              UnkSize_80272EDC<int>(s_screenSize1.w, s_screenSize1.h)),
+        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(0, 0),
+                              UnkSize_80272EDC<int>(s_screenSize2.w, s_screenSize2.h)),
+        Vector2(1.0f, 1.0f)),
+    UnkScreenInfo_80584104(
+        0, 1,
+        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(0, 0),
+                              UnkSize_80272EDC<int>(s_screenSize1.w / 2, s_screenSize1.h)),
+        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(0, 0),
+                              UnkSize_80272EDC<int>(s_screenSize2.w / 2, s_screenSize2.h)),
+        Vector2(0.5f, 1.0f)),
+    UnkScreenInfo_80584104(
+        1, 1,
+        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(s_screenSize1.w / 2, 0),
+                              UnkSize_80272EDC<int>(s_screenSize1.w / 2, s_screenSize1.h)),
+        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(s_screenSize2.w / 2, 0),
+                              UnkSize_80272EDC<int>(s_screenSize2.w / 2, s_screenSize2.h)),
+        Vector2(0.5f, 1.0f)),
+    UnkScreenInfo_80584104(
+        0, 2,
+        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(0, 0),
+                              UnkSize_80272EDC<int>(s_screenSize1.w, s_screenSize1.h / 2)),
+        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(0, 0),
+                              UnkSize_80272EDC<int>(s_screenSize2.w, s_screenSize2.h / 2)),
+        Vector2(1.0f, 0.5f)),
+    UnkScreenInfo_80584104(
+        1, 2,
+        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(0, s_screenSize1.h / 2),
+                              UnkSize_80272EDC<int>(s_screenSize1.w, s_screenSize1.h / 2)),
+        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(0, s_screenSize2.h / 2),
+                              UnkSize_80272EDC<int>(s_screenSize2.w, s_screenSize2.h / 2)),
+        Vector2(1.0f, 0.5f)),
 };
 
 int fn_80272EC0(int mode, int index) {
@@ -78,15 +80,15 @@ int fn_80272EAC(int screen) {
     return s_screens[screen].field_0x0;
 }
 
-UnkRect_80272E94 *fn_80272E94(int screen) {
+UnkRect_80272E94<int> *fn_80272E94(int screen) {
     return &s_screens[screen].rect1;
 }
 
-UnkRect_80272E94 *fn_80272E7C(int screen) {
+UnkRect_80272E94<int> *fn_80272E7C(int screen) {
     return &s_screens[screen].rect2;
 }
 
-static inline RwRect ToRwRect(const UnkRect_80272E94 &rect) {
+static inline RwRect ToRwRect(const UnkRect_80272E94<int> &rect) {
     RwRect r;
     r.x = rect.pos.x;
     r.y = rect.pos.y;
