@@ -21,6 +21,12 @@ class TMemoryCardCtrl : public Task {
      * one step of the current operation. */
     virtual void Update(float dt);
 
+    /* Creates the image object with the banner, the first icon and the two texts.
+     * Matching workaround: an inferred inline member of the source file (name inferred).
+     * fn_80298D88 stays a call there (USA (GUPE8P) 0x802992A8 and 0x802998B8), as the compiler
+     * leaves a function of this size only if it contains a call that could be expanded as well.
+     * Revisit when a release with a copy turns up. */
+    void CreateImage(const char *title, const char *comment);
     /* Replaces the image object with one for the current language's title and comment. */
     void fn_80298D88();
     /* Returns fn_8029BC20 of the object at 0x28. */
@@ -47,6 +53,14 @@ class TMemoryCardCtrl : public Task {
     bool fn_80299A8C();
     bool fn_80299AEC();
     bool fn_80299B4C();
+
+    /* Stores the state of a save slot. Matching workaround: an inferred inline member (name
+     * inferred), like CreateImage: fn_80298ECC, which uses it, stays a call at all 23 places of its
+     * own file (USA (GUPE8P) 0x80299074, for example). Revisit when a release with a copy turns
+     * up. */
+    void SetSlotState(int slot, int state) {
+        field_0xD8[slot] = state;
+    }
 
     /* Starts operation (0 ends the current one) with the slot index that operation 6 reads. */
     void fn_80298ECC(int operation, int slot);
