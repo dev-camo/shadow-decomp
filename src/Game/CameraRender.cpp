@@ -7,7 +7,6 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkRenderManager_800289B0.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/fn_80051A94.h"
 #include "Game/fn_8003A840.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
@@ -75,10 +74,6 @@ RenderStart::RenderStart(Task *parent) : Task(parent) {
     lbl_805EF948 = 0;
 }
 
-extern "C" void fn_801CFFDC(int index) {
-    lbl_80573B78[index].field_0x8 = fn_80051A94();
-}
-
 /* Yields the thread and, when a TMovieManager exists, waits for the next vertical sync; then clears
  * the image and Z buffer of UnkSingleton_8000DCC0's camera to the colour at the start of
  * lbl_8057D6A0 and records the time in record 0. */
@@ -97,10 +92,6 @@ void RenderStart::Update(float dt) {
 RenderStop::RenderStop(Task *parent) : Task(parent) {
     m_name = s_name;
     SetUpdateWhilePaused();
-}
-
-extern "C" void fn_801CFEEC(int index) {
-    lbl_80573B78[index].field_0x0 = fn_80051A94() - lbl_80573B78[index].field_0x8;
 }
 
 /* Records in record 0 the time elapsed since RenderStart's update, then passes
