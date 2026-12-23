@@ -1320,23 +1320,13 @@ config.libs = [
             # of the data relocations to them. In .data the original keeps the discarded weak
             # vtables between the kept base-class lists as zero-filled holes, as in Spring.
             Object(NonMatching, "Game/StretchGrass.cpp", cflags=cflags_game_cpp),
-            # 93 of the 96 functions have identical instruction words and relocations in USA, Japan
-            # and PAL. The original's .rodata has two blocks that this object lacks, of unknown
-            # source: after the TNumEdit type names, three 16-byte groups that each start with
-            # 1.0f followed by 16 zero bytes (the 1.0f groups follow the TNumEdit names in four
-            # other files' .rodata too), and 12 zero bytes after the CharaColliBase type name.
-            # They move the later strings by 0x4C, so the FireBall constructor differs in the 3
-            # words that address its strings from the unit's .rodata base. The MotionSequenceModule
-            # destructor (inline: EnemyMotionSequenceModule's destructor at 0x8018EAA4 expands it)
-            # is emitted after ~Vine here and between UpdateSequences and SetupSequences in the
-            # original, which moves the functions in between by 0x48 bytes. In GetLoseDistanceSq
-            # (2 words) the original loads the radius before the 10.0f constant.
-            # FireBall::UpdateClumpPosition is 19 words against the original's 23 (0x4C bytes
-            # against 0x5C; 17 of the 19 common positions differ): the original calls the smart
-            # pointer's operator-> out of line for the character info's position (0x8014E46C, USA)
-            # and keeps the object in the saved r31; this build loads the pointer inline and saves
-            # no register. Both copy the same three floats to the same stack slots.
-            Object(NonMatching, "Game/Vine.cpp", cflags=cflags_game_noauto),
+            # 95 of the 96 functions have identical instruction words and relocations in USA, Japan
+            # and PAL. The original's .rodata has two blocks of zero bytes that this object lacks, of
+            # unknown source: 16 bytes after ToRwV3d's zero template and 12 bytes after the
+            # CharaColliBase type name (USA 0x804C15EC and 0x804C166C). They move the later strings by
+            # 0x1C, so the FireBall constructor differs in the 3 words that address its strings from
+            # the unit's .rodata base.
+            Object(NonMatching, "Game/Vine.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecBar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SuperComputer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801F42C8.cpp", cflags=cflags_game_cpp),

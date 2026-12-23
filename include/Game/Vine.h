@@ -61,9 +61,6 @@ class Vine : public Gadget {
 
     Vine(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
     virtual ~Vine();
-    /* Deletes the two motion sequences and clears their pointers. Matching workaround: see its
-     * definition. */
-    void DeleteSequences();
     /* Advances both models and both motion sequences by dt, runs the state function of m_state
      * and places the models. */
     virtual void UpdateBody(float dt);
@@ -121,6 +118,8 @@ class Vine : public Gadget {
     /* Loads the motion controls and the motion bases of the "vine" and "seed" motions and creates
      * their motion sequence modules, starting each at group 0. */
     void SetupSequences();
+    /* Deletes the two motion sequences and clears their pointers. */
+    void DeleteSequences();
     /* Advances both motion sequences by dt. */
     void UpdateSequences(float dt);
     /* Selects group of the motion sequence of model (0: the vine, 1: the seed). */

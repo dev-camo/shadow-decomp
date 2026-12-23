@@ -1,8 +1,8 @@
 /* MotionSequenceModule's out-of-line members (class name from RTTI; file name inferred from the
- * class; behaviour in MotionSequenceModule.h). The constructor is in Vine.cpp. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first); the kept copies of
- * the inline fn_800C9484, fn_800C9528 and fn_800C954C follow fn_800C9178, which calls
- * fn_800C9484 directly and the other two through the vtable. */
+ * class; behaviour in MotionSequenceModule.h). Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first); the kept copies of the inline fn_800C9484,
+ * fn_800C9528 and fn_800C954C follow fn_800C9178, which calls fn_800C9484 directly and the other
+ * two through the vtable. */
 #include "Game/MotionSequenceModule.h"
 #include "Game/fn_804157E8_motion_control.h"
 

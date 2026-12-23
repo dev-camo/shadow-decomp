@@ -15,13 +15,20 @@ struct _stMtnPlayWork;
  * expanded inline.
  *
  * The members declared without a body are defined at 0x800C9178-0x800C9690 (USA; see
- * MotionSequenceModule.cpp), apart from the constructor (see Vine.cpp); the kept copies of the
- * inline fn_800C9484, fn_800C9528 and fn_800C954C are there too. The virtual functions are inline,
- * so the vtable and the type record are emitted by each file that needs them (the kept ones are in
- * the FIRE_VINE file's data). Member names are placeholders unless a comment says otherwise. */
+ * MotionSequenceModule.cpp); the kept copies of the inline fn_800C9484, fn_800C9528 and
+ * fn_800C954C are there too. The virtual functions are inline, so the vtable and the type record
+ * are emitted by each file that needs them (the kept ones are in the FIRE_VINE file's data, and so
+ * is the constructor's only copy, behind Vine::SetupSequences). Member names are placeholders
+ * unless a comment says otherwise. */
 class MotionSequenceModule {
   public:
-    MotionSequenceModule();
+    /* The original keeps this constructor as a call (USA (GUPE8P) 0x8014F058 and 0x8014F0E8): it
+     * calls another inline function, Clear. The PS2 release (SLUS-21261) has the two apart: Clear
+     * is at 0x327750, and Vine::SetupSequences calls it and then sets field_0x1D itself. */
+    MotionSequenceModule() {
+        Clear();
+        field_0x1D = 1;
+    }
     virtual ~MotionSequenceModule() {}
     /* Returns false (0x800C954C); fn_800C9178 calls it while the group loops (purpose unknown). */
     virtual bool fn_800C954C() {
@@ -70,6 +77,38 @@ class MotionSequenceModule {
             selected = fn_800C961C(&m_data->groups[index]);
         }
         return selected;
+    }
+
+    /* Whether the last entry of the group has ended. Matching workaround: an inferred inline member
+     * (name inferred), of which no copy is known. Vine::IsSequenceFinished, 9 instructions long,
+     * stays a call in the file that defines it (USA (GUPE8P) 0x8014F204, for example), which the
+     * compiler does only to a function that contains a call that could be expanded as well. Revisit
+     * when a release with a copy turns up. */
+    bool IsFinished() const {
+        return m_finished;
+    }
+
+    /* Resets every member but field_0x1D: no table, no group, no motion (name inferred). The game
+     * expands it everywhere; the PS2 release (SLUS-21261) has a copy (0x327750). */
+    void Clear() {
+        m_data = 0;
+        m_group = 0;
+        m_previousGroup = 0;
+        field_0x10 = -3;
+        m_motion = -1;
+        field_0x18 = 0;
+        m_loop = 0;
+        m_finished = false;
+        field_0x1B = 0;
+        field_0x1C = 0;
+        field_0x1E = 0;
+        m_groupIndex = 0;
+        field_0x24 = 0;
+        m_entryCount = 0;
+        m_entryIndex = 0;
+        field_0x30 = 0;
+        field_0x34 = 0.0f;
+        field_0x38 = 0.0f;
     }
 
     /* 0x04 */ const UnkEnemyParaData_8017B8E4 *m_data;
