@@ -289,39 +289,37 @@ RwBool fn_80447200(void) {
 /* Creates a hierarchy of numNodes nodes with the given node flags and IDs (either may be NULL) */
 RpHAnimHierarchy *fn_804472AC(RwInt32 numNodes, RwUInt32 *nodeFlags, RwInt32 *nodeIDs,
                               RwInt32 flags, RwInt32 maxInterpKeyFrameSize) {
-    /* The untyped result has a variable of its own: the original copies it from r3 to r0 (USA
-     * (GUPE8P) 0x804472F4) and then to r31 (0x80447300). Assigned to hierarchy at once, it leaves 7
-     * words different. */
-    void *memory = RwFreeListAlloc(g_hAnimGlobals.hierarchyFreeList, rwMEMHINT_HANIM);
-    RpHAnimHierarchy *hierarchy = memory;
-    RwInt32 i;
+    void *ptr;
+    RpHAnimHierarchy *pHierarchy;
+    RwInt32 node;
 
-    hierarchy->currentAnim = fn_804779DC(numNodes, maxInterpKeyFrameSize);
-    hierarchy->flags = flags;
-    hierarchy->numNodes = numNodes;
-    hierarchy->parentFrame = NULL;
+    ptr = RwFreeListAlloc(g_hAnimGlobals.hierarchyFreeList, rwMEMHINT_HANIM);
+    pHierarchy = ptr;
+    pHierarchy->currentAnim = fn_804779DC(numNodes, maxInterpKeyFrameSize);
+    pHierarchy->flags = flags;
+    pHierarchy->numNodes = numNodes;
+    pHierarchy->parentFrame = NULL;
     if (!(flags & rpHANIMHIERARCHYNOMATRICES)) {
-        void *matrices = RwMalloc(numNodes * sizeof(RwMatrix) + 15, rwMEMHINT_HANIM);
-
-        hierarchy->pMatrixArray = (RwMatrix *)(((RwUInt32)matrices + 15) & ~15);
-        hierarchy->pMatrixArrayUnaligned = matrices;
+        ptr = RwMalloc(numNodes * sizeof(RwMatrix) + 15, rwMEMHINT_HANIM);
+        pHierarchy->pMatrixArray = (RwMatrix *)(((RwUInt32)ptr + 15) & ~15);
+        pHierarchy->pMatrixArrayUnaligned = ptr;
     } else {
-        hierarchy->pMatrixArray = NULL;
-        hierarchy->pMatrixArrayUnaligned = NULL;
+        pHierarchy->pMatrixArray = NULL;
+        pHierarchy->pMatrixArrayUnaligned = NULL;
     }
-    hierarchy->pNodeInfo = RwMalloc(numNodes * sizeof(RpHAnimNodeInfo), rwMEMHINT_HANIM);
-    for (i = 0; i < numNodes; i++) {
-        hierarchy->pNodeInfo[i].pFrame = NULL;
+    pHierarchy->pNodeInfo = RwMalloc(numNodes * sizeof(RpHAnimNodeInfo), rwMEMHINT_HANIM);
+    for (node = 0; node < numNodes; node++) {
+        pHierarchy->pNodeInfo[node].pFrame = NULL;
         if (nodeIDs != NULL) {
-            hierarchy->pNodeInfo[i].nodeID = nodeIDs[i];
+            pHierarchy->pNodeInfo[node].nodeID = nodeIDs[node];
         }
-        hierarchy->pNodeInfo[i].nodeIndex = i;
+        pHierarchy->pNodeInfo[node].nodeIndex = node;
         if (nodeFlags != NULL) {
-            hierarchy->pNodeInfo[i].flags = nodeFlags[i];
+            pHierarchy->pNodeInfo[node].flags = nodeFlags[node];
         }
     }
-    hierarchy->parentHierarchy = hierarchy;
-    return hierarchy;
+    pHierarchy->parentHierarchy = pHierarchy;
+    return pHierarchy;
 }
 
 /* Destroys a hierarchy and detaches it from the frame that holds it */
