@@ -1158,10 +1158,7 @@ config.libs = [
             # 14 of 15 functions match. In fn_8047AC10 the synchronous read differs in 29 words
             # in the position checks, aligned read setup and cache refill arithmetic.
             Object(NonMatching, "rw/fn_8047A7C8.c", cflags=cflags_game),
-            # fn_8047BDD0 matches. In all three regions fn_8047B720 differs in 69 of 428 words
-            # (14 in the initial offset and sign test schedule, 18 integer register choices
-            # in the axis tests and 37 floating-point register choices in the edge tests).
-            Object(NonMatching, "rw/fn_8047B720.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_8047B720.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8047CCF8.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8047DB10.c", cflags=cflags_game),
             Object(Matching, "rw/fn_8047DC90.c", cflags=cflags_game),

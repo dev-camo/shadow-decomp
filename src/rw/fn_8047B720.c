@@ -1,36 +1,32 @@
-/* RenderWare intersection tests of triangles with spheres and boxes. The original file name is
- * unknown. */
+/* RenderWare intersection tests of triangles with spheres and boxes. A debug build of another
+ * GameCube game with this version of the library has both functions in rtintsec.c. */
 #include "rw/rwcore.h"
 
-/* The bits of a real, for testing its sign */
-#define REALBITS(real) (((const RwSplitBits *)&(real))->nInt)
+/* The bits of a real, for testing its sign. The reads are plain: with the volatile members of
+ * RwSplitBits the compiler loads the third value of a test first, and the original loads it last
+ * (USA (GUPE8P) 0x8047B80C). */
+#define REALBITS(real) (*(const RwInt32 *)&(real))
 
 /* Rejects a triangle whose vertex offsets from the sphere's center along one axis all lie beyond
- * the radius on the same side */
+ * the radius on the same side. n is 0 when no offset is negative, and -3 when all of them are. */
 #define SPHEREAXISREJECT(a, b, c, radius)                                                          \
     do {                                                                                           \
-        RwInt32 negatives_ = (REALBITS(a) >> 31) + (REALBITS(b) >> 31) + (REALBITS(c) >> 31);      \
+        RwInt32 n = (REALBITS(a) >> 31) + (REALBITS(b) >> 31) + (REALBITS(c) >> 31);               \
                                                                                                    \
-        if (negatives_ == 0) {                                                                     \
-            RwSplitBits beyondA_;                                                                  \
-            RwSplitBits beyondB_;                                                                  \
-            RwSplitBits beyondC_;                                                                  \
+        if (n == 0) {                                                                              \
+            RwReal r1 = (a) - (radius);                                                            \
+            RwReal r2 = (b) - (radius);                                                            \
+            RwReal r3 = (c) - (radius);                                                            \
                                                                                                    \
-            beyondA_.nReal = (a) - (radius);                                                       \
-            beyondB_.nReal = (b) - (radius);                                                       \
-            beyondC_.nReal = (c) - (radius);                                                       \
-            if ((beyondA_.nInt | (beyondB_.nInt | beyondC_.nInt)) >= 0) {                          \
+            if ((REALBITS(r1) | REALBITS(r2) | REALBITS(r3)) >= 0) {                               \
                 return FALSE;                                                                      \
             }                                                                                      \
-        } else if (negatives_ == -3) {                                                             \
-            RwSplitBits beyondA_;                                                                  \
-            RwSplitBits beyondB_;                                                                  \
-            RwSplitBits beyondC_;                                                                  \
+        } else if (n == -3) {                                                                      \
+            RwReal r1 = (a) + (radius);                                                            \
+            RwReal r2 = (b) + (radius);                                                            \
+            RwReal r3 = (c) + (radius);                                                            \
                                                                                                    \
-            beyondA_.nReal = (a) + (radius);                                                       \
-            beyondB_.nReal = (b) + (radius);                                                       \
-            beyondC_.nReal = (c) + (radius);                                                       \
-            if ((beyondA_.nInt & (beyondB_.nInt & beyondC_.nInt)) < 0) {                           \
+            if ((REALBITS(r1) & REALBITS(r2) & REALBITS(r3)) < 0) {                                \
                 return FALSE;                                                                      \
             }                                                                                      \
         }                                                                                          \
@@ -39,122 +35,130 @@
 /* The dot product of two 3D vectors */
 #define V3DDOT(a, b) ((a).x * (b).x + (a).y * (b).y + (a).z * (b).z)
 
-/* Rejects the triangle when the point of an edge closest to the sphere's center lies outside the
- * sphere, on the far side of the edge from the triangle's third vertex */
-#define SPHEREEDGEREJECT(start, end, opposite, radiusSq)                                           \
+/* The difference of two 3D vectors */
+#define V3DSUB(out, a, b)                                                                          \
     do {                                                                                           \
-        RwV3d edge_;                                                                               \
-        RwV3d scaled_;                                                                             \
-        RwV3d closest_;                                                                            \
-        RwReal t_;                                                                                 \
-        RwReal distanceSq_;                                                                        \
-                                                                                                   \
-        edge_.x = (end).x - (start).x;                                                             \
-        edge_.y = (end).y - (start).y;                                                             \
-        edge_.z = (end).z - (start).z;                                                             \
-        t_ = V3DDOT(edge_, start) / V3DDOT(edge_, edge_);                                          \
-        scaled_.x = edge_.x * t_;                                                                  \
-        scaled_.y = edge_.y * t_;                                                                  \
-        scaled_.z = edge_.z * t_;                                                                  \
-        closest_.x = (start).x - scaled_.x;                                                        \
-        closest_.y = (start).y - scaled_.y;                                                        \
-        closest_.z = (start).z - scaled_.z;                                                        \
-        distanceSq_ = V3DDOT(closest_, closest_);                                                  \
-        if (distanceSq_ > (radiusSq) && distanceSq_ < V3DDOT(closest_, opposite)) {                \
-            return FALSE;                                                                          \
-        }                                                                                          \
+        (out).x = (a).x - (b).x;                                                                   \
+        (out).y = (a).y - (b).y;                                                                   \
+        (out).z = (a).z - (b).z;                                                                   \
+    } while (0)
+
+/* The product of a 3D vector and a factor */
+#define V3DSCALE(out, a, factor)                                                                   \
+    do {                                                                                           \
+        (out).x = (a).x * (factor);                                                                \
+        (out).y = (a).y * (factor);                                                                \
+        (out).z = (a).z * (factor);                                                                \
     } while (0)
 
 RwBool fn_8047B720(const RwSphere *sphere, const RwV3d *v0, const RwV3d *v1, const RwV3d *v2,
                    RwV3d *normal, RwReal *distance) {
-    RwV3d offset0; /* of each vertex from the sphere's center */
-    RwV3d offset1;
-    RwV3d offset2;
-    RwV3d edge1;
-    RwV3d edge2;
-    RwReal lengthSq;
-    RwReal recipLength;
-    RwReal planeDistance;
-    RwReal radiusSq;
-    RwReal distanceSq0;
-    RwReal distanceSq1;
-    RwReal distanceSq2;
+    /* These are the variables of the debug build. It has none for the squared distances of the
+     * vertices; that vN holds them, before it holds the closest points, is inferred. The registers
+     * of the edge tests (USA (GUPE8P) 0x8047BC80 to 0x8047BD74) are those of a vector and a factor
+     * that were used before. */
+    RwV3d vc0; /* each vertex from the sphere's center */
+    RwV3d vc1;
+    RwV3d vc2;
+    RwV3d vAtoB;
+    RwV3d vN;
+    RwReal nDotN;
+    RwReal distToPlane;
+    RwReal sphereRadiusSquared;
+    RwV3d vTmp;
+    RwV3d vTmp2;
+    RwReal length2;
+    RwReal factor;
 
-    offset0.x = v0->x - sphere->center.x;
-    offset0.y = v0->y - sphere->center.y;
-    offset0.z = v0->z - sphere->center.z;
-    offset1.x = v1->x - sphere->center.x;
-    offset1.y = v1->y - sphere->center.y;
-    offset1.z = v1->z - sphere->center.z;
-    offset2.x = v2->x - sphere->center.x;
-    offset2.y = v2->y - sphere->center.y;
-    offset2.z = v2->z - sphere->center.z;
+    V3DSUB(vc0, *v0, sphere->center);
+    V3DSUB(vc1, *v1, sphere->center);
+    V3DSUB(vc2, *v2, sphere->center);
 
-    SPHEREAXISREJECT(offset0.x, offset1.x, offset2.x, sphere->radius);
-    SPHEREAXISREJECT(offset0.y, offset1.y, offset2.y, sphere->radius);
-    SPHEREAXISREJECT(offset0.z, offset1.z, offset2.z, sphere->radius);
+    SPHEREAXISREJECT(vc0.x, vc1.x, vc2.x, sphere->radius);
+    SPHEREAXISREJECT(vc0.y, vc1.y, vc2.y, sphere->radius);
+    SPHEREAXISREJECT(vc0.z, vc1.z, vc2.z, sphere->radius);
 
-    edge1.x = v1->x - v0->x;
-    edge1.y = v1->y - v0->y;
-    edge1.z = v1->z - v0->z;
-    edge2.x = v2->x - v0->x;
-    edge2.y = v2->y - v0->y;
-    edge2.z = v2->z - v0->z;
-    normal->x = edge1.y * edge2.z - edge1.z * edge2.y;
-    normal->y = edge1.z * edge2.x - edge1.x * edge2.z;
-    normal->z = edge1.x * edge2.y - edge1.y * edge2.x;
-    lengthSq = V3DDOT(*normal, *normal);
-    if (lengthSq <= 0.0f) {
+    V3DSUB(vTmp, *v1, *v0);
+    V3DSUB(vTmp2, *v2, *v0);
+    normal->x = vTmp.y * vTmp2.z - vTmp.z * vTmp2.y;
+    normal->y = vTmp.z * vTmp2.x - vTmp.x * vTmp2.z;
+    normal->z = vTmp.x * vTmp2.y - vTmp.y * vTmp2.x;
+    length2 = V3DDOT(*normal, *normal);
+    if (length2 <= 0.0f) {
         /* a degenerate triangle */
         return FALSE;
     }
-    recipLength = fn_80482394(lengthSq);
-    normal->x *= recipLength;
-    normal->y *= recipLength;
-    normal->z *= recipLength;
+    factor = fn_80482394(length2);
+    normal->x *= factor;
+    normal->y *= factor;
+    normal->z *= factor;
 
-    planeDistance = V3DDOT(offset0, *normal);
-    if (planeDistance < -sphere->radius || planeDistance > sphere->radius) {
+    distToPlane = V3DDOT(vc0, *normal);
+    if (distToPlane < -sphere->radius || distToPlane > sphere->radius) {
         return FALSE;
     }
-    *distance = -planeDistance;
+    *distance = -distToPlane;
 
-    /* a vertex inside the sphere */
-    radiusSq = sphere->radius * sphere->radius;
-    distanceSq0 = V3DDOT(offset0, offset0);
-    if (distanceSq0 <= radiusSq) {
+    /* a vertex inside the sphere; x, y and z are the squared distances of the three vertices */
+    sphereRadiusSquared = sphere->radius * sphere->radius;
+    vN.x = V3DDOT(vc0, vc0);
+    if (vN.x <= sphereRadiusSquared) {
         return TRUE;
     }
-    distanceSq1 = V3DDOT(offset1, offset1);
-    if (distanceSq1 <= radiusSq) {
+    vN.y = V3DDOT(vc1, vc1);
+    if (vN.y <= sphereRadiusSquared) {
         return TRUE;
     }
-    distanceSq2 = V3DDOT(offset2, offset2);
-    if (distanceSq2 <= radiusSq) {
+    vN.z = V3DDOT(vc2, vc2);
+    if (vN.z <= sphereRadiusSquared) {
         return TRUE;
     }
 
     /* the triangle lies beyond its vertex closest to the center */
-    if (distanceSq0 < distanceSq1) {
-        if (distanceSq2 < distanceSq0) {
-            if (V3DDOT(offset2, offset0) > distanceSq2 && V3DDOT(offset2, offset1) > distanceSq2) {
+    if (vN.x < vN.y) {
+        if (vN.z < vN.x) {
+            if (V3DDOT(vc2, vc0) > vN.z && V3DDOT(vc2, vc1) > vN.z) {
                 return FALSE;
             }
-        } else if (V3DDOT(offset0, offset1) > distanceSq0 &&
-                   V3DDOT(offset0, offset2) > distanceSq0) {
+        } else if (V3DDOT(vc0, vc1) > vN.x && V3DDOT(vc0, vc2) > vN.x) {
             return FALSE;
         }
-    } else if (distanceSq2 < distanceSq1) {
-        if (V3DDOT(offset2, offset0) > distanceSq2 && V3DDOT(offset2, offset1) > distanceSq2) {
+    } else if (vN.z < vN.y) {
+        if (V3DDOT(vc2, vc0) > vN.z && V3DDOT(vc2, vc1) > vN.z) {
             return FALSE;
         }
-    } else if (V3DDOT(offset1, offset0) > distanceSq1 && V3DDOT(offset1, offset2) > distanceSq1) {
+    } else if (V3DDOT(vc1, vc0) > vN.y && V3DDOT(vc1, vc2) > vN.y) {
         return FALSE;
     }
 
-    SPHEREEDGEREJECT(offset0, offset1, offset2, radiusSq);
-    SPHEREEDGEREJECT(offset1, offset2, offset0, radiusSq);
-    SPHEREEDGEREJECT(offset2, offset0, offset1, radiusSq);
+    /* the point of an edge's line closest to the center lies outside the sphere, and the third
+     * vertex lies beyond that point, seen from the center */
+    V3DSUB(vAtoB, vc1, vc0);
+    factor = V3DDOT(vAtoB, vc0) / V3DDOT(vAtoB, vAtoB);
+    V3DSCALE(vN, vAtoB, factor);
+    V3DSUB(vN, vc0, vN);
+    nDotN = V3DDOT(vN, vN);
+    if (nDotN > sphereRadiusSquared && nDotN < V3DDOT(vN, vc2)) {
+        return FALSE;
+    }
+
+    V3DSUB(vAtoB, vc2, vc1);
+    factor = V3DDOT(vAtoB, vc1) / V3DDOT(vAtoB, vAtoB);
+    V3DSCALE(vN, vAtoB, factor);
+    V3DSUB(vN, vc1, vN);
+    nDotN = V3DDOT(vN, vN);
+    if (nDotN > sphereRadiusSquared && nDotN < V3DDOT(vN, vc0)) {
+        return FALSE;
+    }
+
+    V3DSUB(vAtoB, vc0, vc2);
+    factor = V3DDOT(vAtoB, vc2) / V3DDOT(vAtoB, vAtoB);
+    V3DSCALE(vN, vAtoB, factor);
+    V3DSUB(vN, vc2, vN);
+    nDotN = V3DDOT(vN, vN);
+    if (nDotN > sphereRadiusSquared && nDotN < V3DDOT(vN, vc1)) {
+        return FALSE;
+    }
     return TRUE;
 }
 
