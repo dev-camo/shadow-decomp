@@ -207,8 +207,8 @@ void UnkBarrierObject_8033E5F8::EndBarrierImmediate() {
 void UnkBarrierObject_8033E5F8::StartInvincibility() {
     if (m_player->field_0x230 != 0 && !m_flags.Test(0)) {
         m_flags.Set(0);
-        fn_8007939C(m_player.get(), true);
-        fn_80079334(m_player.get(), true);
+        m_player->fn_8007939C(true);
+        m_player->fn_80079334(true);
 
         if (!m_player->field_0x230->field_0x28[2].expired()) {
             m_player->field_0x230->field_0x28[2].lock()->ClearFlags(
@@ -234,8 +234,8 @@ void UnkBarrierObject_8033E5F8::EndInvincibility() {
         m_flags.Reset(0);
         m_flags.Reset(1);
         m_invincibleTimer = 0.0f;
-        fn_8007939C(m_player.get(), false);
-        fn_80079334(m_player.get(), false);
+        m_player->fn_8007939C(false);
+        m_player->fn_80079334(false);
         fn_801D3838(5);
     }
 }

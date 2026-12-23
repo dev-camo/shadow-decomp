@@ -63,7 +63,7 @@ class PickupWeapon : public Behavior {
      * allocates a UseCommand(m_player->field_0x260) and transfers ownership to
      * target->fn_801DC980, then sets m_state = 4; 1: calls m_player->field_0x238->UnkSlot11() and
      * sets m_state = 4; 2: calls UnkSlot11() and sets m_state = 3; nothing in this file sets
-     * m_state to 2) and clears m_eventFired. Always runs fn_80079720(m_player.get()) and
+     * m_state to 2) and clears m_eventFired. Always runs m_player->fn_80079720() and
      * fn_8009728C(m_player, 0), and when fn_800A9E1C(m_player) succeeds, plays motion 0x1A (blend
      * 0.0f) and sets m_state = 0 in state 3, or requests behaviour 0 via
      * m_player->field_0x22C->fn_800A7F14 in state 4 (the executer may decline). m_player and any

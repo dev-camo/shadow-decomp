@@ -82,7 +82,7 @@ static Vector3 fn_80338D38(const boost::shared_ptr<CharInfo> &base, const Vector
  * the loop tests it only after the first candidate. */
 static Vector3 fn_80338C74(const boost::shared_ptr<Npc> &npc, const Vector3 *candidates,
                            int count) {
-    Vector3 forward(fn_800796DC(npc.get()));
+    Vector3 forward(npc->fn_800796DC());
     const Vector3 *best = 0;
     float bestDot = -2.0f;
     do {

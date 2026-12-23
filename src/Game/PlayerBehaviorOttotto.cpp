@@ -37,7 +37,7 @@ void Ottotto::Update(float) {
         break;
     }
 
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     fn_8009728C(m_player, 0);
     if (fn_800A9E1C(m_player)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(0));

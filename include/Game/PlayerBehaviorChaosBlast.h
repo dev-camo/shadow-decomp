@@ -27,34 +27,33 @@ class ChaosBlast : public Behavior {
      * (unchecked). */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters ChaosBlast: resets player flag 2, sets player flag 0x16, calls
-     * fn_8007939C(m_player.get(), true), plays motion 0x24 (blend 0.0f), installs fn_8007ACA8
-     * bound to a raw this pointer as m_player->field_0x74 (fn_802EB454() must clear it before
-     * ChaosBlast is destroyed), calls fn_800A2D7C(m_player->field_0x23C, 0), zeros
-     * m_player->field_0x18 via Vector3::Clear, sets m_state = 0, clears m_flags, calls
-     * fn_801D3888(0), calls fn_8034DE74(7, m_player->field_0x54, 3.0f), and calls
-     * fn_80078F2C(m_player.get(), m_player->field_0x54, true). m_player and referenced sub-tasks
-     * must be non-null (unchecked). */
+     * m_player->fn_8007939C(true), plays motion 0x24 (blend 0.0f), installs fn_8007ACA8 bound to a
+     * raw this pointer as m_player->field_0x74 (fn_802EB454() must clear it before ChaosBlast is
+     * destroyed), calls fn_800A2D7C(m_player->field_0x23C, 0), zeros m_player->field_0x18 via
+     * Vector3::Clear, sets m_state = 0, clears m_flags, calls fn_801D3888(0), calls fn_8034DE74(7,
+     * m_player->field_0x54, 3.0f), and calls
+     * m_player->SetIgnoreCameraTranparent(m_player->field_0x54, true). m_player and referenced
+     * sub-tasks must be non-null (unchecked). */
     virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
-    /* Exits ChaosBlast: resets player flags 0x16 and 0x35, calls fn_8007939C(m_player.get(),
-     * false), stops the attack via fn_8007792C, clears m_player->field_0x74, stops the shake of
-     * camera unit 0, calls fn_801D3838(0), and calls fn_80078F2C(m_player.get(),
-     * m_player->field_0x54, false). m_player and referenced sub-tasks must be non-null
-     * (unchecked). */
+    /* Exits ChaosBlast: resets player flags 0x16 and 0x35, calls m_player->fn_8007939C(false),
+     * stops the attack via fn_8007792C, clears m_player->field_0x74, stops the shake of camera unit
+     * 0, calls fn_801D3838(0), and calls m_player->SetIgnoreCameraTranparent(m_player->field_0x54,
+     * false). m_player and referenced sub-tasks must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Forwards command to fn_8007C810. command must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Advances ChaosBlast through states 0-3:
      *   0: spawns effect 0x25 via fn_800A27D4 and sets m_state = 1.
-     *   1: while m_flags bit 0 is clear, adds fn_80079698(m_player) * 12.5f to field_0x24; once
-     *      set, zeros field_0x18, spawns effect 0x45, sets player flag 0x35, starts attack 0xA,
-     *      sets m_radius to 10 units and m_timer = 0.0f, shakes camera unit 0 without a time limit
-     *      (amplitude 2.0f, frequency 15.0f), calls
-     *      fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 1, -10000), and sets
-     *      m_state = 2.
+     *   1: while m_flags bit 0 is clear, adds m_player->fn_80079698() * 12.5f to field_0x24; once
+     *   set, zeros field_0x18, spawns effect 0x45, sets player flag 0x35, starts attack 0xA, sets
+     *   m_radius to 10 units and m_timer = 0.0f, shakes camera unit 0 without a time limit
+     *   (amplitude 2.0f, frequency 15.0f), calls
+     *   fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 1, -10000), and sets m_state =
+     *   2.
      *   2: advances m_timer (clamped to 1.5f), interpolates m_radius from 10 to 200 units by
-     *      pow(m_timer / 1.5f, 0.75f), and passes m_radius to fn_80077908(m_player->field_0x234).
-     *   3: requests behaviour 2 via m_player->field_0x22C->fn_800A7F14 and returns without
-     *      stepping movement/collision.
+     *   pow(m_timer / 1.5f, 0.75f), and passes m_radius to fn_80077908(m_player->field_0x234).
+     *   3: requests behaviour 2 via m_player->field_0x22C->fn_800A7F14 and returns without stepping
+     *   movement/collision.
      * For states other than 3, runs fn_80079720, fn_8009728C(m_player, 0), and sets m_state = 3
      * when fn_800A9E1C(m_player) succeeds. m_player and referenced sub-tasks must be non-null
      * (unchecked). */

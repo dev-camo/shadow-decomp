@@ -108,12 +108,12 @@ void LightDash::Update(float dt) {
         return;
     }
 
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     Vector3 pos = m_player->field_0xD0;
     float step = Distance(m_player->m_position, pos);
     Vector3 dir = (m_targetPos - m_player->m_position).Normalized();
 
-    if (Dot(dir, fn_800796DC(m_player.get())) < 0.0f) {
+    if (Dot(dir, m_player->fn_800796DC()) < 0.0f) {
         do {
             if (target.get() != 0) {
                 boost::shared_ptr<CharInfo> owner = target->m_info.lock();

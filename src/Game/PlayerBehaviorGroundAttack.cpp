@@ -75,7 +75,7 @@ void GroundAttack::Update(float dt) {
         m_player->field_0x24 += m_player->field_0xB8 * 400.0f;
         fn_80093AF8(m_player, 2.0f * dt);
     }
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     fn_8009728C(m_player, 0);
     if (m_flags.Test(1)) {
         if (!m_flags.Test(2)) {

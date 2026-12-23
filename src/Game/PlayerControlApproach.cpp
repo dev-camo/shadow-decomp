@@ -63,7 +63,7 @@ void Approach::Update(float dt) {
     Vector3 direction = target->fn_801E73EC(&m_player->m_position) - m_player->m_position;
     direction.y = 0.0f;
     direction.Normalize();
-    float dot = Dot(direction, fn_800796DC(m_player.get()));
+    float dot = Dot(direction, m_player->fn_800796DC());
     direction *= 0.5f;
     m_player->fn_801DC980(new AccelerateInputCommand(direction, 1));
 

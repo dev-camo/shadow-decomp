@@ -365,7 +365,7 @@ extern "C" bool fn_80097EB0(Vector3 *outPos, Vector3 *outNormal,
                             const boost::shared_ptr<Player::PlayerBase> &player,
                             const Vector2 *offsets) {
     Line seg;
-    Vector3 forward(fn_800796DC(player.get()));
+    Vector3 forward(player->fn_800796DC());
     Vector3 up(player->field_0xE8);
     seg.end = player->m_position + forward * (offsets->x + player->GetRadius());
     seg.start = seg.end + up * offsets->y;
@@ -591,7 +591,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
     }
     fn_8009339C(player, &groundNormal);
     if (!player->field_0xA8.Test(0x37) && !fn_80096E20(NULL, player)) {
-        fn_80078E00(player.get(), moveRecord);
+        player->fn_80078E00(moveRecord);
     }
 }
 
@@ -642,7 +642,7 @@ extern "C" bool fn_80096E20(Vector3 *outPos, const boost::shared_ptr<Player::Pla
     if (player->field_0xA4.Test(4)) {
         return false;
     }
-    fn_80079860(player.get());
+    player->fn_80079860();
     if (!player->field_0x278->field_0x24 ||
         player->field_0x278->field_0x20 >= s_edgeCliffThreshold) {
         if (player->field_0x18.LengthSquared() > 10000.0f) {
@@ -672,7 +672,7 @@ extern "C" bool fn_80096E20(Vector3 *outPos, const boost::shared_ptr<Player::Pla
 extern "C" bool fn_80096D3C(const boost::shared_ptr<Player::PlayerBase> &player, float height) {
     Line seg;
     seg.start = player->m_position;
-    seg.end = player->m_position + fn_80079698(player.get()) * height;
+    seg.end = player->m_position + player->fn_80079698() * height;
     float dist = fn_800979E8(player, NULL, NULL, NULL, NULL, NULL, &seg, NULL, 0x1A93, 0x40000, 2);
     if (dist < 0.0f || dist > height) {
         return true;

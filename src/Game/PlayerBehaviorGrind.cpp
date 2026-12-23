@@ -55,7 +55,7 @@ bool Grind::fn_802EB530(int, const InitializeArgs &args) {
 
     Vector3 toRail(railPos - m_player->m_position);
     if (Dot(railUp, toRail) >= 0.0f) {
-        UnkPlayerRecord_80078CEC *prev = fn_80078CEC(m_player.get(), 1);
+        UnkPlayerRecord_80078CEC *prev = m_player->fn_80078CEC(1);
         Vector3 prevToRail(railPos - prev->field_0xC);
         if (Dot(railUp, prevToRail) >= 0.0f) {
             return false;
@@ -77,7 +77,7 @@ void Grind::fn_802EB4B8(int, const InitializeArgs &args) {
     m_flags.Clear();
     m_flags.Set(0);
     m_offset.Clear();
-    m_up = fn_80079698(m_player.get());
+    m_up = m_player->fn_80079698();
     fn_800ABAE8(&m_rail, 0, &m_forward, 0);
     m_player->field_0x18 = m_forward * m_speed;
     m_player->field_0xA8.Set(8);
@@ -191,7 +191,7 @@ void Grind::Update(float dt) {
             if (fn_8007646C(&m_rail)) {
                 fn_800ABAE8(&m_rail, 0, 0, &jumpUp);
             } else {
-                jumpUp = fn_80079698(m_player.get());
+                jumpUp = m_player->fn_80079698();
             }
             fn_8040F990(&m_player->field_0x18, 0, m_player->field_0x18, m_forward);
             m_player->field_0x22C->fn_800A7F14(InitializeArgsJump(jumpUp));
@@ -300,12 +300,11 @@ UnkHandle_800ABCE8 Grind::fn_80081788(int *outDir) {
             return UnkHandle_800ABCE8();
         }
 
-        Vector3 probePos(
-            m_player->m_position +
-            fn_80079628(m_player.get(), Vector3(0.0f, -1.0f, 0.0f) * m_player->GetRadius() +
-                                            localDir * s_switchSearchDist));
+        Vector3 probePos(m_player->m_position +
+                         m_player->fn_80079628(Vector3(0.0f, -1.0f, 0.0f) * m_player->GetRadius() +
+                                               localDir * s_switchSearchDist));
         UnkHandle_800ABCE8 candidate;
-        int railType = fn_800ABC0C(&candidate, m_player, probePos, fn_800796DC(m_player.get()),
+        int railType = fn_800ABC0C(&candidate, m_player, probePos, m_player->fn_800796DC(),
                                    s_switchSearchRadius, false);
         if (railType == 2 || railType == 3) {
             return candidate;

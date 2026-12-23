@@ -76,7 +76,7 @@ void UnkTailImpl_8032D0FC::Update(float dt) {
 }
 
 void UnkTailImpl_8032D0FC::LoadModel(const Unk801A35ACParameters *parameters) {
-    m_model = new WeaponModel(fn_80078C4C(m_owner.get()), &s_tailModel);
+    m_model = new WeaponModel(m_owner->fn_80078C4C(), &s_tailModel);
     if (m_model != 0) {
         m_model->fn_8006310C(parameters);
     }

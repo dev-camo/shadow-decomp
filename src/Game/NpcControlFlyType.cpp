@@ -108,8 +108,8 @@ void NpcFlyType::Update(float) {
 void NpcFlyType::fn_801F34EC() {
     boost::shared_ptr<PlayerBase> followed = m_npc->fn_8007363C().lock();
     if (followed.get() != 0) {
-        Vector3 up = fn_80079698(followed.get());
-        Vector3 forward = fn_800796DC(followed.get());
+        Vector3 up = followed->fn_80079698();
+        Vector3 forward = followed->fn_800796DC();
         Vector3 side = Cross(forward, up).Normalized();
         Vector3 goal = followed->m_position + up * m_height;
         if (Dot(side, m_player->m_position - followed->m_position) >= 0.0f) {
@@ -146,7 +146,7 @@ void NpcFlyType::fn_801F32B4() {
         boost::shared_ptr<PlayerBase> followed = m_npc->fn_8007363C().lock();
         if (followed.get() != 0) {
             Vector3 toFollowed = followed->m_position - m_npc->m_position;
-            float facing = Dot(fn_800796DC(followed.get()), toFollowed.Normalized());
+            float facing = Dot(followed->fn_800796DC(), toFollowed.Normalized());
             if (facing > 0.26f) {
                 float scale = (facing - 0.26f) / 0.74f;
                 scale = Clamp(scale, 0.0f, 1.0f);

@@ -20,6 +20,7 @@ class Task;
 class CharCommand;
 struct Fn8040DB6CEntry;
 class UnkPlayerHistory_800A83D0;
+struct UnkPlayerRecord_80078CEC;
 
 class PickupCharInfo;
 class CharCommandUnit;
@@ -254,6 +255,107 @@ class PlayerBase : public PlayerObject {
      * negative or when fn_80178B5C finds no object for it; otherwise whether fn_8016F280 returns
      * 0 for that object. */
     virtual bool fn_80079770();
+
+    /* Cleans up objects at 0x248, 0x24C and 0x254 and tasks at 0x268 and 0x26C. Calls
+     * UnkCharCommandCallback_801DA7C0::Clear on the address 0x4 bytes into the command unit that
+     * field_0x21C holds (0x80078C0C-14). Behaviour inferred. field_0x21C must be non-null
+     * (unchecked). */
+    void fn_80078B54();
+    /* Returns the resource key for the player's character (through fn_8027A994, fn_80078C88 and
+     * fn_8027AB1C; behaviour inferred). */
+    int fn_80078C4C();
+    /* Returns the record index places before the newest one in the ring that the pointer at 0x250
+     * refers to (behaviour inferred). fn_800A82C8 subtracts index from the ring's newest index and
+     * adds 120 (0x78) once if the result is negative, so only indices 0 to 119 are supported; the
+     * ELEC_BAR gadget passes 0 and 1. field_0x250 (created by fn_80079AB0, not the constructor)
+     * must be non-null (unchecked). */
+    UnkPlayerRecord_80078CEC *fn_80078CEC(int index);
+    /* Pass the history ring at 0x250 to its fn_800A82E8 (fn_80078D10) and fn_800A82EC
+     * (fn_80078D34). field_0x250 (created by fn_80079AB0, not the constructor) must be non-null
+     * (unchecked). */
+    void fn_80078D10();
+    void fn_80078D34();
+    /* Returns fn_800940D0(field_0x228) when field_0x228 is non-null, otherwise a copy of the zero
+     * vector at lbl_805E07A0. */
+    Vector3 fn_80078D58() const;
+    /* Queries, clears, or sets the collision-move record on field_0x228 when non-null
+     * (fn_800940F8, fn_80094104, fn_8009414C; behaviour from their bodies, USA (GUPE8P)
+     * 0x80078DA0-0x80078E00). fn_80078DA0 returns null when field_0x228 is null. */
+    Vehicle::UnkCharaColliMoveRecord_803334A4 *fn_80078DA0() const;
+    void fn_80078DD4();
+    void fn_80078E00(const Vehicle::UnkCharaColliMoveRecord_803334A4 &record);
+    /* Clears the collision-move callback on field_0x228 when non-null (USA (GUPE8P)
+     * 0x80078E2C). */
+    void fn_80078E2C();
+    /* Sets the collision-move callback on field_0x228 when non-null (USA (GUPE8P) 0x80078E58). */
+    void fn_80078E58(const CharaColliMoveCallback &callback);
+    /* When the player has a motion task (0x230), stores two floats in the record that the task's
+     * fn_800AA584 returns: for each of the counters at 0x280 and 0x284, 1.0f while it is positive
+     * and otherwise the float at 0x288 or 0x28C. */
+    void fn_80078E84();
+    /* Stores value in the float at 0x288 + 4 * index. index must be 0 or 1 (unchecked). */
+    void fn_80078F1C(int index, float value);
+    /* Adds 1 to (add true) or subtracts 1 from the word index of the counters at 0x280. index must
+     * be 0 or 1 (unchecked). The North American Xbox release names the function in its check of the
+     * count (0x6A1D0); the spelling is the game's. */
+    void SetIgnoreCameraTranparent(int index, bool add);
+    /* While the float at 0x27C is positive, sets bit 0x18 of the bit set at 0xA8 and subtracts dt
+     * from the float; once it is no longer positive, sets it to 0.0f and clears that bit. */
+    void fn_80078F64(float dt);
+    /* When the float at 0x27C is positive, sets it to 0.0f and clears bit 0x18 of the bit set at
+     * 0xA8. */
+    void fn_80078FEC();
+    /* Raises field_0x27C to duration when duration >= field_0x27C, and sets bit 0x18 of field_0xA8
+     * when field_0x27C > 0.0f. */
+    void fn_80079028(float duration);
+    /* fn_8007922C increments the words at 0x88 and 0x90 and sets bits 0x2A and 0x2E of the bit set
+     * at 0xA8; fn_800791BC decrements both words and clears bit 0x2A or 0x2E when its word reaches
+     * 0; fn_80079074 does that for the word at 0x90 and bit 0x2E alone. */
+    void fn_80079074();
+    void fn_800791BC();
+    void fn_8007922C();
+    /* Increments the word at 0x90 and sets bit 0x2E of the bit set at 0xA8. fn_800790EC does so
+     * only when bit 0x30 is clear, and sets that bit; fn_8007914C does the same with bit 0x2F,
+     * after it has raised field_0x94 to duration when field_0x94 < duration. */
+    void fn_800790B4();
+    void fn_800790EC();
+    void fn_8007914C(float duration);
+    /* Sets bit 0x2D of the bit set at 0xA8 and calls fn_8007922C when the bit is clear. */
+    void fn_80079284();
+    /* Raises field_0x8C to duration when field_0x8C < duration, and if bit 0x2B of field_0xA8 is
+     * clear sets it and calls fn_8007922C. */
+    void fn_800792D4(float duration);
+    /* Add 1 to (add true) or subtract 1 from the counter at 0x84 (fn_80079334) or 0x80
+     * (fn_8007939C), then set bit 0x3F (fn_80079334) or 0x17 (fn_8007939C) of the bit set at 0xA8
+     * while the counter is positive and reset it otherwise. */
+    void fn_80079334(bool add);
+    void fn_8007939C(bool add);
+    /* When bit 0x14 or 0x15 is set, passes fn_80079484's command, or null on allocation failure,
+     * to the player's fn_801DC980 virtual function (behaviour inferred). */
+    void fn_80079404();
+    /* Resets bits 0x23 and 0x22 of the bit set at 0xA8 (behaviour inferred). */
+    void fn_800794C8();
+    /* Returns the direction to target in the player's own axes, of length 1: the difference turned
+     * by the inverse of the matrix at 0x1E4 and by the negative angles in CharInfo::m_rotation, or
+     * (0, 0, -1) when its squared length is less than 0.0001f. */
+    Vector3 fn_80079508(const Vector3 &target);
+    /* Returns offset transformed by the rotation of the matrix at 0x1E4, turned by the angles in
+     * CharInfo::m_rotation. The const reference is inferred from the unconditional use by
+     * Matrix34::TransformPoint and the temporary offsets in SearchTargets. */
+    Vector3 fn_80079628(const Vector3 &offset);
+    /* Returns fn_80079628's result for the constant vector built from the floats at 0x805F24B0 and
+     * 0x805F24B4 in USA (GUPE8P). */
+    Vector3 fn_80079698();
+    /* Returns (0, 0, -1) transformed by the rotation of the matrix at 0x1E4, turned by the angles
+     * in CharInfo::m_rotation (fn_80079628). */
+    Vector3 fn_800796DC();
+    /* Calls fn_800936F4 with the shared pointer that boost::weak_ptr<Player::PlayerBase>::lock
+     * (0x8006D754 in USA (GUPE8P)) makes from the weak pointer at 0x260 and with the float that
+     * CharInfo's pointer at 0x60 refers to. */
+    void fn_80079720();
+    /* Moves the player by its velocity (a frame update of the vectors at 0xE8 and 0x17C and the
+     * object at 0x278; behaviour not described further). */
+    void fn_80079860();
 
     /* The accessors of m_radius (names inferred). Both are inline in the original. GetRadius's one
      * copy is at 0x8007E514 in USA (GUPE8P).
@@ -501,50 +603,12 @@ class UnkPlayerHistory_800A83D0 {
 };
 CHECK_SIZEOF(UnkPlayerHistory_800A83D0, 0x20);
 
-/* Returns the record index places before the newest one in the ring that the pointer at 0x250 of
- * player refers to (behaviour inferred). fn_800A82C8 subtracts index from the ring's newest index
- * and adds 120 (0x78) once if the result is negative, so only indices 0 to 119 are supported; the
- * ELEC_BAR gadget passes 0 and 1. player and player->field_0x250 (created by fn_80079AB0, not the
- * constructor) must be non-null (unchecked). */
-extern "C" UnkPlayerRecord_80078CEC *fn_80078CEC(Player::PlayerBase *player, int index);
-
 /* Signatures inferred from the original callers and bodies. fn_80074200 returns the
  * executer's current behaviour (Player::Executer::m_behavior, at 0x30). */
 extern "C" boost::shared_ptr<Player::Behavior::Behavior> fn_80074200(Player::Executer *executer);
-/* Cleans up objects at 0x248, 0x24C and 0x254 and tasks at 0x268 and 0x26C. Calls
- * UnkCharCommandCallback_801DA7C0::Clear on the address 0x4 bytes into the command unit that
- * field_0x21C holds (0x80078C0C-14). Behaviour inferred. player and player->field_0x21C must be
- * non-null (unchecked). */
-extern "C" void fn_80078B54(Player::PlayerBase *player);
-/* When bit 0x14 or 0x15 is set, passes fn_80079484's command, or null on allocation failure,
- * to the player's fn_801DC980 virtual function (behaviour inferred). */
-extern "C" void fn_80079404(Player::PlayerBase *player);
-/* Resets bits 0x23 and 0x22 of the bit set at 0xA8 (behaviour inferred). */
-extern "C" void fn_800794C8(Player::PlayerBase *player);
-
 /* Player functions that Player::Behavior::Super calls. Their names, the void returns and the
  * const qualifiers are not known (inferred); the behaviour comes from their bodies. */
 extern "C" {
-/* Returns offset transformed by the rotation of the matrix at 0x1E4 of player, turned by the
- * angles in CharInfo::m_rotation. The const reference is inferred from the unconditional
- * use by Matrix34::TransformPoint and the temporary offsets in SearchTargets. */
-Vector3 fn_80079628(Player::PlayerBase *player, const Vector3 &offset);
-/* Returns fn_80079628's result for the constant vector built from the floats at 0x805F24B0 and
- * 0x805F24B4 in USA (GUPE8P). */
-Vector3 fn_80079698(Player::PlayerBase *player);
-/* Returns (0, 0, -1) transformed by the rotation of the matrix at 0x1E4 of player, turned by the
- * angles in CharInfo::m_rotation (fn_80079628). */
-Vector3 fn_800796DC(Player::PlayerBase *player);
-/* Moves the player by its velocity (a frame update of the vectors at 0xE8 and 0x17C and the object
- * at 0x278; behaviour not described further). */
-void fn_80079860(Player::PlayerBase *player);
-/* Returns the resource key for the player's character (through fn_8027A994, fn_80078C88 and
- * fn_8027AB1C; behaviour inferred). */
-int fn_80078C4C(Player::PlayerBase *player);
-/* Calls fn_800936F4 with the shared pointer that boost::weak_ptr<Player::PlayerBase>::lock
- * (0x8006D754 in USA (GUPE8P)) makes from the weak pointer at 0x260 of player and with the float
- * that CharInfo's pointer at 0x60 refers to. */
-void fn_80079720(Player::PlayerBase *player);
 /* Returns fn_800796DC's vector when the word at 0x54 of the player is -1. Otherwise it takes the
  * camera manager's GetDirection for that word, normalises it, crosses the vector at 0x1C8 with it,
  * crosses that result with the vector at 0x1C8 again and returns the normalised result. */
@@ -576,7 +640,7 @@ void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
 bool fn_80096D3C(const boost::shared_ptr<Player::PlayerBase> &player, float arg1);
 #ifndef VERSION_GUPE8P
 /* Japan (GUPJ8P) / PAL (GUPP8P) only: overhead clearance check along player->field_0xE8 instead
- * of fn_80079698(player.get()). player must be non-null (unchecked). */
+ * of player->fn_80079698(). player must be non-null (unchecked). */
 bool fn_80096FF0(const boost::shared_ptr<Player::PlayerBase> &player, float arg1);
 #endif
 /* Edge probe for player (signature, bool return, and behaviour inferred from
@@ -622,14 +686,6 @@ void fn_80095AF4(UnkObject_80095BD4 *object);
  * bool returns, the bool parameters, fn_80093DD0's by-value result and the parameter and pointer
  * types are inferred; the behaviour comes from their bodies). */
 extern "C" {
-/* Adds 1 to (add true) or subtracts 1 from the word index of the counters at 0x280 of player.
- * player must be non-null and index must be 0 or 1 (unchecked). */
-void fn_80078F2C(Player::PlayerBase *player, int index, bool add);
-/* Add 1 to (add true) or subtract 1 from the counter at 0x84 (fn_80079334) or 0x80 (fn_8007939C)
- * of player, then set bit 0x3F (fn_80079334) or 0x17 (fn_8007939C) of the bit set at 0xA8 while
- * the counter is positive and reset it otherwise. */
-void fn_80079334(Player::PlayerBase *player, bool add);
-void fn_8007939C(Player::PlayerBase *player, bool add);
 /* Returns vector rotated about the y axis (RotateY) by an angle that it computes from a
  * direction transformed by the inverse (Matrix34::Inverse) of the player's matrix at 0x1E4 when bit
  * 0 of the flags at 0xA0 is set, or of the one at 0x11C otherwise (how the direction is chosen is
@@ -640,12 +696,6 @@ Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player, const V
 /* Player functions that the state of the Player::Controller task calls (behaviour from their
  * bodies; names unknown, the void results inferred). */
 extern "C" {
-/* fn_8007922C increments m_ignoreInputCount and m_ignoreAccelCount and sets bits 0x2A and 0x2E of
- * the bit set at 0xA8; fn_800791BC decrements both and clears bit 0x2A or 0x2E when its count
- * reaches 0; fn_80079074 does that for m_ignoreAccelCount and bit 0x2E alone. */
-void fn_8007922C(Player::PlayerBase *player);
-void fn_80079074(Player::PlayerBase *player);
-void fn_800791BC(Player::PlayerBase *player);
 /* False when bit 2 of the bit set at 0xA8 is set; otherwise whether the dot product of the
  * vectors at 0x18 and 0xE8 (Vector3::Dot) is not greater than or equal to 0.0f (behaviour from
  * its body). */
@@ -681,43 +731,6 @@ void fn_800B7D48(const boost::shared_ptr<Player::PlayerBase> &player, s32 count)
 /* Player functions that Player::Executer and Player::Shadow::ShadowExecuter call (names, the void
  * returns and the parameter types are inferred; the behaviour comes from their bodies). */
 extern "C" {
-/* Pass the history ring at 0x250 of player to its fn_800A82E8 (fn_80078D10) and fn_800A82EC
- * (fn_80078D34). player and player->field_0x250 (created by fn_80079AB0, not the constructor) must
- * be non-null (unchecked). */
-void fn_80078D10(Player::PlayerBase *player);
-void fn_80078D34(Player::PlayerBase *player);
-/* Returns fn_800940D0(player->field_0x228) when player->field_0x228 is non-null, otherwise a copy
- * of the zero vector at lbl_805E07A0. player must be non-null (unchecked). */
-Vector3 fn_80078D58(const Player::PlayerBase *player);
-/* Queries, clears, or sets the collision-move record on player->field_0x228 when non-null
- * (fn_800940F8, fn_80094104, fn_8009414C; behaviour from their bodies, USA (GUPE8P)
- * 0x80078DA0-0x80078E00). fn_80078DA0 returns null when field_0x228 is null. player must be
- * non-null (unchecked). */
-Vehicle::UnkCharaColliMoveRecord_803334A4 *fn_80078DA0(const Player::PlayerBase *player);
-void fn_80078DD4(Player::PlayerBase *player);
-void fn_80078E00(Player::PlayerBase *player,
-                 const Vehicle::UnkCharaColliMoveRecord_803334A4 &record);
-/* Clears the collision-move callback on player->field_0x228 when non-null (USA (GUPE8P)
- * 0x80078E2C). player must be non-null (unchecked). */
-void fn_80078E2C(Player::PlayerBase *player);
-/* When player has a motion task (0x230), stores two floats in the record that the task's
- * fn_800AA584 returns: for each of the counters at 0x280 and 0x284, 1.0f while it is positive and
- * otherwise the float at 0x288 or 0x28C. */
-void fn_80078E84(Player::PlayerBase *player);
-/* Stores value in the float at 0x288 + 4 * index of player. player must be non-null and index must
- * be 0 or 1 (unchecked). */
-void fn_80078F1C(Player::PlayerBase *player, int index, float value);
-/* Raises player->field_0x27C to duration when duration >= player->field_0x27C, and sets bit 0x18
- * of player->field_0xA8 when player->field_0x27C > 0.0f. player must be non-null (unchecked). */
-void fn_80079028(Player::PlayerBase *player, float duration);
-/* While the float at 0x27C of player is positive, sets bit 0x18 of the bit set at 0xA8 and
- * subtracts dt from the float; once it is no longer positive, sets it to 0.0f and clears that
- * bit. */
-void fn_80078F64(Player::PlayerBase *player, float dt);
-/* Raises player->field_0x8C to duration when player->field_0x8C < duration, and if bit 0x2B of
- * player->field_0xA8 is clear sets it and updates player state (USA (GUPE8P) 0x800792D4; player
- * must be non-null, unchecked). */
-void fn_800792D4(Player::PlayerBase *player, float duration);
 /* Sets the player's vector at 0xF4 to the vector at 0x1C8 when fn_8009330C returns true for the
  * player and to the vector at 0xE8 otherwise. */
 void fn_800932B4(const boost::shared_ptr<Player::PlayerBase> &player);
@@ -761,14 +774,6 @@ void fn_80093728(Vector3 *position, Vector3 *velocity, const Vector3 *accelerati
 void fn_800936F4(const boost::shared_ptr<Player::PlayerBase> &player, float dt);
 /* Empty hook called from PlayerBase::~PlayerBase (USA (GUPE8P) 0x80094070). */
 void fn_80094070(void);
-/* Remaining PlayerBase helpers defined in Game/PlayerBase.cpp (USA (GUPE8P)
- * 0x80078FEC..0x80079508). */
-void fn_80078FEC(Player::PlayerBase *player);
-void fn_800790B4(Player::PlayerBase *player);
-void fn_800790EC(Player::PlayerBase *player);
-void fn_8007914C(Player::PlayerBase *player, float duration);
-void fn_80079284(Player::PlayerBase *player);
-Vector3 fn_80079508(Player::PlayerBase *player, const Vector3 &target);
 }
 
 #endif

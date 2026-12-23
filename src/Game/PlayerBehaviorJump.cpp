@@ -69,7 +69,7 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
             jumpArgs->field_0x8.y * jumpArgs->field_0x8.y +
             jumpArgs->field_0x8.z * jumpArgs->field_0x8.z <
         0.0001f) {
-        m_jumpDir = fn_80079698(m_player.get());
+        m_jumpDir = m_player->fn_80079698();
     } else {
         m_jumpDir = jumpArgs->field_0x8;
     }
@@ -106,9 +106,9 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
         m_jumpDir.Normalize();
         m_flags.Set(2);
         /* Original stores fn_80093FC0(m_player) and immediately overwrites it with
-         * fn_800796DC(m_player.get()). */
+         * m_player->fn_800796DC(). */
         m_facing = fn_80093FC0(m_player);
-        m_facing = fn_800796DC(m_player.get());
+        m_facing = m_player->fn_800796DC();
         m_player->field_0x240->fn_80305CA8(2);
         fn_8040F990(0, &m_player->field_0x18, m_player->field_0x18, m_jumpDir);
         m_player->field_0x18 += m_jumpDir * 200.0f;
@@ -159,7 +159,7 @@ void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
         fn_8040F990(0, &m_player->field_0x18, m_player->field_0x18, m_jumpDir);
         m_player->field_0x18 += m_jumpDir * s_jumpParams[m_player->GetCharacter()].initialSpeed;
     }
-    Vector3 groundVel(fn_80078D58(m_player.get()));
+    Vector3 groundVel(m_player->fn_80078D58());
     if (Dot(groundVel, m_player->field_0x18) >= 0.0f) {
         m_player->m_position += groundVel * *m_player->GetField0x60();
         m_player->field_0x18 += groundVel;
@@ -255,7 +255,7 @@ void Jump::Update(float dt) {
     if (m_flags.Test(2)) {
         fn_80093BA0(m_player, m_facing, 6.5f * dt);
     }
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     if (!m_flags.Test(5)) {
         fn_8009728C(m_player, 0);
     }

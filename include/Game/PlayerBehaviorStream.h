@@ -28,7 +28,7 @@ class Stream : public Behavior {
      * m_player->field_0x22C (when m_type == 0x122 and m_arg0 == 0) must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* Adds m_player->field_0xB8 * 220.0f to m_player->field_0x24 via Vector3::Add, calls
-     * fn_80079720(m_player.get()), clears player flag 2, and calls fn_8009728C(m_player, 0).
+     * m_player->fn_80079720(), clears player flag 2, and calls fn_8009728C(m_player, 0).
      * m_player must be non-null (unchecked). */
     virtual void Update(float dt);
 

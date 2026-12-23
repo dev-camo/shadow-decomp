@@ -55,7 +55,7 @@ void ShadowExecuter::Update(float) {
  * set. */
 void ShadowExecuter::fn_800AF53C(CharCommand &command) {
     if (command.m_type != 1 && command.m_type != 0x17) {
-        fn_80078D10(m_player.get());
+        m_player->fn_80078D10();
     }
     switch (command.m_type) {
     case 0x106:

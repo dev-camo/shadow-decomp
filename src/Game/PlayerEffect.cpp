@@ -432,13 +432,13 @@ CameraDemo::CameraDemo(Task *parent, const boost::shared_ptr<PlayerBase> &player
         resources->GetChunk(UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC),
                             s_cameraDemoMotions[m_type]));
     fn_800A6D4C();
-    fn_80078F2C(m_player.get(), m_player->field_0x54, 1);
+    m_player->SetIgnoreCameraTranparent(m_player->field_0x54, 1);
 }
 
 CameraDemo::~CameraDemo() {
     fn_801CEAD4(m_request);
     fn_802039D0(&lbl_8057D6A0.field_0xA8, 0);
-    fn_80078F2C(m_player.get(), m_player->field_0x54, 0);
+    m_player->SetIgnoreCameraTranparent(m_player->field_0x54, 0);
 }
 
 void CameraDemo::Update(float dt) {
@@ -789,8 +789,8 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
         m_30 = new Unk80015A7C(clump, motionWork);
     }
 
-    fn_8007939C(m_player.get(), 1);
-    fn_80079334(m_player.get(), 1);
+    m_player->fn_8007939C(1);
+    m_player->fn_80079334(1);
     PlayerMotion *motion = m_player->field_0x230;
     if (motion != 0) {
         boost::weak_ptr<EffectElement> &effect = motion->field_0x28[4];
@@ -811,8 +811,8 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
 }
 
 Awake::~Awake() {
-    fn_8007939C(m_player.get(), 0);
-    fn_80079334(m_player.get(), 0);
+    m_player->fn_8007939C(0);
+    m_player->fn_80079334(0);
     PlayerMotion *motion = m_player->field_0x230;
     if (motion != 0) {
         boost::weak_ptr<EffectElement> &effect = motion->field_0x28[4];

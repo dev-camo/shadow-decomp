@@ -318,7 +318,7 @@ PathImpl::SearchParams PathImpl::fn_800ABEA4(const Vector3 &pos, const Vector3 &
 }
 
 PathImpl::SearchParams PathImpl::fn_800ABDF8(const boost::shared_ptr<PlayerBase> &player) {
-    return SearchParams(player->m_position, fn_800796DC(player.get()),
+    return SearchParams(player->m_position, player->fn_800796DC(),
                         player->GetRadius() + MetersToUnits(4.0f));
 }
 

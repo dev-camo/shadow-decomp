@@ -426,8 +426,8 @@ void NpcSonicType::fn_8006EEF0() {
         if (!target) {
             return;
         }
-        Vector3 up(fn_80079698(target.get()));
-        Vector3 fwd(fn_800796DC(target.get()));
+        Vector3 up(target->fn_80079698());
+        Vector3 fwd(target->fn_800796DC());
         Vector3 right(Cross(fwd, up).Normalized());
         Vector3 base(target->m_position + up * 0.0f);
         if (Dot(right, m_npc->m_position - target->m_position) >= 0.0f) {
@@ -472,7 +472,7 @@ void NpcSonicType::fn_8006EE70(float dt) {
 void NpcSonicType::fn_8006E984(float) {
     Vector3 diff(m_goalPos - m_npc->m_position);
     Vector3 perp, par;
-    fn_8040F990(&par, &perp, diff, fn_80079698(m_npc.get()));
+    fn_8040F990(&par, &perp, diff, m_npc->fn_80079698());
     float totalDist = diff.Length();
     float horizDist = perp.Length();
     float vertDist = par.Length();
@@ -548,7 +548,7 @@ void NpcSonicType::fn_8006E774(float) {
     switch (m_state) {
     case 0: {
         Vector3 diff(target->m_position - m_npc->m_position);
-        fn_8040F990(NULL, &diff, diff, fn_80079698(m_npc.get()));
+        fn_8040F990(NULL, &diff, diff, m_npc->fn_80079698());
         float dist = diff.Length();
         if (dist > 40.0f) {
             m_state = 2;
@@ -566,7 +566,7 @@ void NpcSonicType::fn_8006E774(float) {
     case 2: {
         Vector3 diff(m_goalPos - m_npc->m_position);
         Vector3 par;
-        fn_8040F990(&par, &diff, diff, fn_80079698(m_npc.get()));
+        fn_8040F990(&par, &diff, diff, m_npc->fn_80079698());
         float dist = diff.Length();
         if (m_flags.Test(1)) {
             if (dist < 1.0f) {
@@ -588,7 +588,7 @@ void NpcSonicType::fn_8006E774(float) {
 
 void NpcSonicType::fn_8006E6B0(float) {
     Vector3 diff(m_goalPos - m_npc->m_position);
-    fn_8040F990(NULL, &diff, diff, fn_80079698(m_npc.get()));
+    fn_8040F990(NULL, &diff, diff, m_npc->fn_80079698());
     float dist = diff.Length();
     switch (m_state) {
     case 0:
@@ -636,7 +636,7 @@ void NpcSonicType::fn_8006E4B8(float) {
         return;
     }
     Vector3 dir(m_goalPos - m_npc->m_position);
-    fn_8040F990(NULL, &dir, dir, fn_80079698(m_npc.get()));
+    fn_8040F990(NULL, &dir, dir, m_npc->fn_80079698());
     float dist = dir.Length();
     dir.Normalize();
     if (dist < 40.0f) {
@@ -660,7 +660,7 @@ void NpcSonicType::fn_8006E014(float dt) {
     boost::shared_ptr<PlayerBase> target = m_npc->fn_8007363C().lock();
     if (!m_npc->fn_80073A20() && target) {
         Vector3 diff(target->m_position - m_npc->m_position);
-        float dot = Dot(fn_800796DC(target.get()), diff.Normalized());
+        float dot = Dot(target->fn_800796DC(), diff.Normalized());
         if (dot > 0.26f) {
             float t = (dot - 0.26f) / 0.74f;
             t += 0.5f;
@@ -678,7 +678,7 @@ void NpcSonicType::fn_8006E014(float dt) {
             }
             if (m_npc->field_0xA8.Test(2) && !m_npc->field_0xA4.Test(0)) {
                 Vector3 pull(m_goalPos - m_npc->m_position);
-                fn_8040F990(NULL, &pull, pull, fn_80079698(m_npc.get()));
+                fn_8040F990(NULL, &pull, pull, m_npc->fn_80079698());
                 m_npc->fn_801DC980(new AccelerateCommand(pull * 25.0f, 4));
             }
         }
@@ -688,9 +688,9 @@ void NpcSonicType::fn_8006E014(float dt) {
 void NpcSonicType::fn_8006DE7C(const boost::shared_ptr<PlayerBase> &target) {
     if (!m_npc->fn_80073A20() && target) {
         Vector3 dir((target->m_position - m_npc->m_position).Normalized());
-        Vector3 targetFwd(fn_800796DC(target.get()));
-        Vector3 npcFwd(fn_800796DC(m_npc.get()));
-        float dot = Dot(dir, fn_800796DC(m_npc.get()));
+        Vector3 targetFwd(target->fn_800796DC());
+        Vector3 npcFwd(m_npc->fn_800796DC());
+        float dot = Dot(dir, m_npc->fn_800796DC());
         if (dot < 0.342f) {
             m_flags.Set(0);
         } else if (dot > 0.996f) {

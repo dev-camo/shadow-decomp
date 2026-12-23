@@ -56,7 +56,7 @@ class Launch : public Behavior {
     virtual void fn_80072420(CharCommand *command);
     /* Requires fn_802EB4B8() to have initialized m_launchDir before the first call. Adds
      * m_player->field_0xB8 * 220.0f to m_player->field_0x24 via Vector3::Add, calls
-     * fn_80079720(m_player.get()) and fn_8009728C(m_player, 0). When m_player->field_0xA4 bit 8 is
+     * m_player->fn_80079720() and fn_8009728C(m_player, 0). When m_player->field_0xA4 bit 8 is
      * set, sets player flag 0x40; otherwise, if the dot product of normalized m_player->field_0x18
      * and m_launchDir is <= cos(45 deg), requests behaviour 2 via fn_800A7F14(InitializeArgs(2))
      * and returns immediately regardless of whether the executer accepts or declines; else if
@@ -65,7 +65,7 @@ class Launch : public Behavior {
      * requesting a transition run the motion and rotation updates: enables motion mode when
      * m_player->field_0x230->fn_800AA640() is true; when m_flags bit 0 is set, calls
      * fn_80093AF8(m_player, 12.0f * dt) if player flag 0x1B is set; otherwise computes up from
-     * fn_80079698(m_player.get()) (substituting fn_800796DC(m_player.get()) when dot(up, forward)
+     * m_player->fn_80079698() (substituting m_player->fn_800796DC() when dot(up, forward)
      * < -0.998f, or its negation when dot(up, forward)
      * > 0.998f) and blends m_player->m_rotation toward fn_80093D34(m_player, forward, up) at rate
      * 12.0f * dt via fn_8040F16C. m_player, m_player->field_0x230, and m_player->field_0x22C (when

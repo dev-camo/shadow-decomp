@@ -43,14 +43,14 @@ class PickupObject : public Behavior {
      * not dynamic_cast to PickupCharInfo; true otherwise. */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Enters PickupObject: dynamic_casts args to const InitializeArgsPickupObject & (throws
-     * std::bad_cast on mismatch), calls fn_8007922C(m_player.get()), plays motion 0x19 (blend
+     * std::bad_cast on mismatch), calls m_player->fn_8007922C(), plays motion 0x19 (blend
      * 5.0f), installs fn_8008BEE4 bound to a raw this pointer as m_player->field_0x74
      * (fn_802EB454() must clear it before PickupObject is destroyed), stores the dynamic_cast
      * PickupCharInfo of pickupArgs.m_target's owner into m_target, clears m_flags, sets m_state =
      * 0, and registers m_target with m_player->fn_800735F8(). m_player, m_player->field_0x230, and
      * pickupArgs.m_target.lock() must be non-null (unchecked). */
     virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
-    /* Exits PickupObject: calls fn_800791BC(m_player.get()), clears m_player->field_0x74, resets
+    /* Exits PickupObject: calls m_player->fn_800791BC(), clears m_player->field_0x74, resets
      * m_target, and calls m_player->fn_800735FC() when m_flags bit 1 is clear. m_player must be
      * non-null (unchecked). */
     virtual void fn_802EB454(int nextId);

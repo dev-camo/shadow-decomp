@@ -72,7 +72,7 @@ void Launch::fn_80072420(CharCommand *) {}
 
 void Launch::Update(float dt) {
     m_player->field_0x24 += m_player->field_0xB8 * 220.0f;
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     fn_8009728C(m_player, 0);
     if (m_player->field_0xA4.Test(8)) {
         m_player->field_0xA8.Set(0x40);
@@ -98,12 +98,12 @@ void Launch::Update(float dt) {
         }
     } else {
         Vector3 forward(m_player->field_0x18.Normalized());
-        Vector3 up(fn_80079698(m_player.get()));
+        Vector3 up(m_player->fn_80079698());
         float dot = Dot(up, forward);
         if (dot < -0.998f) {
-            up = fn_800796DC(m_player.get());
+            up = m_player->fn_800796DC();
         } else if (dot > 0.998f) {
-            up = -fn_800796DC(m_player.get());
+            up = -m_player->fn_800796DC();
         }
         UnkRotation3 targetRot = fn_80093D34(m_player, forward, up);
         m_player->m_rotation = fn_8040F16C(&m_player->m_rotation, &targetRot, 2, 12.0f * dt);

@@ -105,7 +105,7 @@ void SpinDash::Update(float dt) {
         break;
     }
 
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     fn_8009728C(m_player, 0);
 
     if (!m_effect.expired()) {
@@ -173,7 +173,7 @@ void SpinDash::fn_8008F044(float dt) {
         m_player->field_0xA8.Set(9);
         fn_8008ED2C();
         m_dashTimer = 2.0f * charge;
-        m_player->field_0x18 = fn_800796DC(m_player.get()) * (850.0f * charge + 150.0f);
+        m_player->field_0x18 = m_player->fn_800796DC() * (850.0f * charge + 150.0f);
         m_player->field_0x240->fn_80305CA8(0xD);
         fn_8034DF48(1, m_player->field_0x54);
         m_player->field_0xA8.Reset(0x3E);

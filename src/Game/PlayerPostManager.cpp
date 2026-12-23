@@ -66,8 +66,8 @@ void fn_80297798() {
                 info.field_0x0 = vehicle->m_position;
                 info.field_0xC = vehicle->field_0x18;
             }
-            info.field_0x18 = fn_80079698(player.get());
-            info.field_0x24 = fn_800796DC(player.get());
+            info.field_0x18 = player->fn_80079698();
+            info.field_0x24 = player->fn_800796DC();
             info.field_0x30 = player->field_0xE8;
             info.field_0x40 = player->field_0xA8;
             if (!lbl_8057D6A0.field_0xA8.IsStopped() && !player->field_0xA8.Test(0x2A)) {

@@ -36,7 +36,7 @@ void Fly::fn_80072420(CharCommand *) {}
 void Fly::Update(float dt) {
     m_player->field_0x24 += m_player->field_0xB8 * 1200.0f;
     m_player->field_0xA8.Set(2);
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     m_player->field_0xA8.Reset(2);
     fn_8009728C(m_player, 0);
 

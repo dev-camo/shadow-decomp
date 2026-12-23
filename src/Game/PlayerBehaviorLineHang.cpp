@@ -60,9 +60,9 @@ bool LineHang::fn_802EB530(int, const InitializeArgs &args) {
         if (m_player->field_0xA8.Test(2)) {
             return false;
         }
-        Vector3 forward(fn_800796DC(m_player.get()));
+        Vector3 forward(m_player->fn_800796DC());
         if (Dot(closest - (m_player->m_position + forward * -1.0f), forward) < 0.0f) {
-            UnkPlayerRecord_80078CEC *rec = fn_80078CEC(m_player.get(), 1);
+            UnkPlayerRecord_80078CEC *rec = m_player->fn_80078CEC(1);
             if (Dot(closest - (rec->field_0xC + forward * -1.0f), forward) < 0.0f) {
                 return false;
             }
@@ -301,12 +301,12 @@ void LineHang::fn_8008A838() {
         if (m_mode == 0) {
             Vector3 lineDir(seg->end - seg->start);
             Vector3 side(Cross(lineDir, m_player->field_0xF4).Normalized());
-            if (Dot(side, fn_800796DC(m_player.get())) < 0.0f) {
+            if (Dot(side, m_player->fn_800796DC()) < 0.0f) {
                 side = -side;
             }
             m_facing = side;
         } else {
-            m_facing = fn_800796DC(m_player.get());
+            m_facing = m_player->fn_800796DC();
         }
     }
 }
@@ -319,10 +319,9 @@ Vector3 LineHang::fn_8008A75C() {
      * PlayerBase member. */
     if (m_mode == 0) {
         return m_player->field_0x17C * s_mode0UpOffset +
-               fn_800796DC(m_player.operator->()) * s_mode0ForwardOffset;
+               m_player->fn_800796DC() * s_mode0ForwardOffset;
     }
-    return m_player->field_0x17C * s_mode1UpOffset +
-           fn_800796DC(m_player.operator->()) * s_mode1ForwardOffset;
+    return m_player->field_0x17C * s_mode1UpOffset + m_player->fn_800796DC() * s_mode1ForwardOffset;
 }
 
 void LineHang::fn_8008A65C(float dt) {

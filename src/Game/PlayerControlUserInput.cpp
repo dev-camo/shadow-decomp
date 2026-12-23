@@ -151,7 +151,7 @@ void UserInput::Update(float dt) {
                 /* Japan (GUPJ8P) and PAL (GUPP8P) only: when the B command sent to another
                  * character has type 0xD, call fn_800792D4 with 0.25f. */
                 if (cmdB.press->m_type == 0xD) {
-                    fn_800792D4(m_player.get(), 0.25f);
+                    m_player->fn_800792D4(0.25f);
                 }
 #endif
             }
@@ -381,7 +381,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
             if (range < 0.0f ||
                 range * range > DistanceSquared(target->fn_801E73EC(&m_player->m_position),
                                                 m_player->m_position)) {
-                Vector3 upScaled = fn_80079698(m_player.get()) * m_player->GetRadius();
+                Vector3 upScaled = m_player->fn_80079698() * m_player->GetRadius();
                 Vector3 bottom = m_player->m_position - upScaled;
                 Vector3 top = m_player->m_position + upScaled * 2.0f;
                 Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
@@ -414,7 +414,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
             break;
         case 0x1B:
             nearChar->fn_801DC980(new UseCommand(m_player->field_0x260));
-            fn_800792D4(m_player.get(), 0.25f);
+            m_player->fn_800792D4(0.25f);
             if (cmdX->press != 0) {
                 delete cmdX->press;
                 cmdX->press = 0;
@@ -497,7 +497,7 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
     }
 
     if (m_player->field_0x5C == 1) {
-        Vehicle::UnkCharaColliMoveRecord_803334A4 *colliMove = fn_80078DA0(m_player.get());
+        Vehicle::UnkCharaColliMoveRecord_803334A4 *colliMove = m_player->fn_80078DA0();
         if (colliMove != 0 && colliMove->fn_803333E8()) {
             boost::shared_ptr<CharInfo> rideChar = colliMove->field_0x4.lock();
             switch (rideChar->GetField0x50()) {

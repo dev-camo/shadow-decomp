@@ -55,8 +55,8 @@ static void fn_800F5FAC(boost::shared_ptr<CharInfo> hit, void *arg) {
             if (line.get() != 0) {
                 float squaredDistance;
 
-                Vector3 first = fn_80078CEC(player, 0)->field_0xC;
-                Vector3 second = fn_80078CEC(player, 1)->field_0xC;
+                Vector3 first = player->fn_80078CEC(0)->field_0xC;
+                Vector3 second = player->fn_80078CEC(1)->field_0xC;
                 /* The copy of the difference is the argument (spelling inferred): the original
                  * calls Vector3::Length with the pointer that the copy constructor returns (USA
                  * (GUPE8P) call at 0x800F6078). */

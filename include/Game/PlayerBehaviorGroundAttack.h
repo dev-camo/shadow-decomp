@@ -40,7 +40,7 @@ class GroundAttack : public Behavior {
      * command and (for 0x102) m_player must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
     /* When m_comboStep <= 2, adds m_player->field_0xB8 * 400.0f to m_player->field_0x24 and calls
-     * fn_80093AF8(m_player, 2.0f * dt). Runs fn_80079720(m_player.get()) and
+     * fn_80093AF8(m_player, 2.0f * dt). Runs m_player->fn_80079720() and
      * fn_8009728C(m_player, 0), then checks m_flags bit 1 (if bit 2 is clear, requests behaviour
      * 0x12 when m_comboStep == 1, bit 3 is set and bit 4 is clear, else requests Ground via
      * InitializeArgsGround(false), and returns; if bit 2 is set, increments m_comboStep and resets

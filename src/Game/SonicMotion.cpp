@@ -236,7 +236,7 @@ void MotionImpl::fn_8006C8F0(float dt) {
         }
     }
 
-    fn_80079860(m_npcOwner.get());
+    m_npcOwner->fn_80079860();
     if (!m_npcOwner->fn_80073A20()) {
         fn_803563D0(m_npcOwner->field_0x278, 4.0f);
     }
@@ -436,7 +436,7 @@ void MotionImpl::UnkSlot14() {
  */
 void MotionImpl::fn_801ECD34() {
     UnkResourceManager_800122D4 *res = UnkResourceManager_800122D4::Instance();
-    int key = fn_80078C4C(m_npcOwner.get());
+    int key = m_npcOwner->fn_80078C4C();
     unsigned int motionId = res->GetPackId(key, 8);
     field_0x3E0 = res->GetMotionId(key, 9);
     field_0x3E8 = fn_8041B908(motionId, 2);

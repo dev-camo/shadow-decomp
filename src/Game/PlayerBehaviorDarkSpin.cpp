@@ -37,8 +37,8 @@ void DarkSpin::fn_802EB4B8(int, const InitializeArgs &args) {
     fn_80076A58(&m_handle, darkSpinArgs.field_0x8);
     fn_800ABAA4(&m_handle, true);
     m_speed = m_player->field_0x18.Length();
-    m_up = fn_80079698(m_player.get());
-    fn_8007922C(m_player.get());
+    m_up = m_player->fn_80079698();
+    m_player->fn_8007922C();
     m_player->field_0xA8.Set(0x31);
     m_player->field_0xA8.Set(0x34);
     m_player->field_0xA8.Set(0x38);
@@ -53,7 +53,7 @@ void DarkSpin::fn_802EB4B8(int, const InitializeArgs &args) {
 }
 
 void DarkSpin::fn_802EB454(int) {
-    fn_800791BC(m_player.get());
+    m_player->fn_800791BC();
     m_player->field_0xA8.Reset(0x31);
     m_player->field_0xA8.Reset(0x34);
     m_player->field_0xA8.Set(0x32);
@@ -84,7 +84,7 @@ void DarkSpin::Update(float dt) {
         if (fn_8007646C(&m_handle)) {
             fn_800ABAE8(&m_handle, 0, 0, &up);
         } else {
-            up = fn_80079698(m_player.get());
+            up = m_player->fn_80079698();
         }
         m_player->field_0x240->fn_80305CA8(0x1F);
         m_sound.fn_801D455C();

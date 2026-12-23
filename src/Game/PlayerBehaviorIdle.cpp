@@ -77,7 +77,7 @@ void Idle::Update(float) {
         return;
     }
 
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     fn_8009728C(m_player, 0);
 
     if (fn_8009330C(m_player) && !m_player->field_0xA8.Test(0x1B) &&

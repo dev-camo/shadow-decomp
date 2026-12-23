@@ -73,7 +73,7 @@ void PlayerShadow::fn_80079AB0() {
     field_0x24C = fn_800B66A0(selfBase);
     new Controller(field_0x268, selfBase);
 
-    int charResKey = fn_80078C4C(this);
+    int charResKey = fn_80078C4C();
     int commonResKey = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC);
 
     fn_80094088(field_0x26C, selfBase);
@@ -159,13 +159,13 @@ void PlayerShadow::fn_80079AB0() {
     case CHARACTER_2P_GUN_BLUE:
         field_0x238->fn_800ADDD8(fn_8034FED4(option, field_0x260), 999);
         field_0xA8.Set(0x33);
-        fn_80079334(this, true);
+        fn_80079334(true);
         break;
     case CHARACTER_2P_CANNON_ORANGE:
     case CHARACTER_2P_CANNON_GREEN:
         field_0x238->fn_800ADDD8(fn_8034FD14(option, field_0x260), 999);
         field_0xA8.Set(0x33);
-        fn_80079334(this, true);
+        fn_80079334(true);
         break;
     }
 }

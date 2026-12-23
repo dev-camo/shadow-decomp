@@ -46,7 +46,7 @@ Vector3 fn_80093FC0(const boost::shared_ptr<Player::PlayerBase> &player) {
         Vector3 right = Cross(player->field_0x1C8, dir);
         return Cross(right, player->field_0x1C8).Normalized();
     }
-    return fn_800796DC(player.get());
+    return player->fn_800796DC();
 }
 
 Vector3 fn_80093DD0(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 &vector) {
@@ -87,7 +87,7 @@ UnkRotation3 fn_80093D34(const boost::shared_ptr<Player::PlayerBase> &player, co
 }
 
 int fn_80093C60(const boost::shared_ptr<Player::PlayerBase> &player, const Vector3 *direction) {
-    Vector3 forward = fn_800796DC(player.get());
+    Vector3 forward = player->fn_800796DC();
     if (Dot(forward, *direction) > 0.707f) {
         return 0;
     }

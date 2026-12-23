@@ -207,9 +207,9 @@ void ShadowWeapon::DropWeapon() {
         } else {
             velocity = Vector3(0.0f, 20.0f, 10.0f);
         }
-        velocity = fn_80079628(m_owner.get(), velocity);
+        velocity = m_owner->fn_80079628(velocity);
 
-        Vector3 forward(fn_80079698(m_owner.get()));
+        Vector3 forward(m_owner->fn_80079698());
         Vector3 origin(m_owner->m_position);
         Vector3 toWeapon(position - origin);
         origin += Dot(toWeapon, forward) * forward;

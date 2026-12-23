@@ -50,7 +50,7 @@ void FlyTypeExecuter::Update(float) {
  * does not catch it. */
 void FlyTypeExecuter::fn_801EC308(CharCommand &command) {
     if (command.m_type != 1 && command.m_type != 6) {
-        fn_80078D10(m_player.get());
+        m_player->fn_80078D10();
     }
     switch (command.m_type) {
     case 0x11B:

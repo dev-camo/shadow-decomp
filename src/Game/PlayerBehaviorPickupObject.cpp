@@ -45,7 +45,7 @@ bool PickupObject::fn_802EB530(int, const InitializeArgs &args) {
 void PickupObject::fn_802EB4B8(int, const InitializeArgs &args) {
     const InitializeArgsPickupObject &pickupArgs =
         dynamic_cast<const InitializeArgsPickupObject &>(args);
-    fn_8007922C(m_player.get());
+    m_player->fn_8007922C();
     m_player->field_0x230->fn_8006CB7C(0x19, 5.0f);
     fn_8007B470(&m_player->field_0x74,
                 MotionEventCallback(boost::bind(&PickupObject::fn_8008BEE4, this, _1)));
@@ -58,7 +58,7 @@ void PickupObject::fn_802EB4B8(int, const InitializeArgs &args) {
 }
 
 void PickupObject::fn_802EB454(int) {
-    fn_800791BC(m_player.get());
+    m_player->fn_800791BC();
     fn_8007AFE8(&m_player->field_0x74);
     m_target.reset();
     if (!m_flags.Test(1)) {
@@ -87,10 +87,10 @@ void PickupObject::Update(float) {
         switch (m_state) {
         case 0:
             if (m_flags.Test(0)) {
-                target->fn_801DC980(new PickupCommand(m_player->field_0x260,
-                                                      m_player->m_position +
-                                                          fn_80079628(m_player.get(), s_grabOffset),
-                                                      0.4f, m_player->field_0xE8));
+                target->fn_801DC980(
+                    new PickupCommand(m_player->field_0x260,
+                                      m_player->m_position + m_player->fn_80079628(s_grabOffset),
+                                      0.4f, m_player->field_0xE8));
                 m_player->field_0x240->fn_80305CA8(0x16);
                 m_state++;
             }

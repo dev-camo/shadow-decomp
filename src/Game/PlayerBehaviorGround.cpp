@@ -225,8 +225,8 @@ void Ground::fn_800831D8(float dt) {
         field_0x34 = 360.0f;
     } else {
         Vector3 normInput(inputDir.Normalized());
-        Vector3 forward(fn_800796DC(m_player.get()));
-        Vector3 up(fn_80079698(m_player.get()));
+        Vector3 forward(m_player->fn_800796DC());
+        Vector3 up(m_player->fn_80079698());
 
         float alignment;
         if (Dot(normInput, up) > 0.0f) {
@@ -276,7 +276,7 @@ void Ground::fn_800831D8(float dt) {
     if (m_player->field_0x24.Length() > m_accelMax) {
         m_player->field_0x24 = m_player->field_0x24.Normalized() * m_accelMax;
     }
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
 
     if (fn_8007646C(&m_loopPath)) {
         Vector3 toPath(pathPos - m_player->m_position);
@@ -366,7 +366,7 @@ void Ground::fn_80082FF4(float dt) {
     m_accel = 2200.0f;
     m_turnRate = 15.0f;
     m_player.operator->()->field_0x24 += inputDir * m_accel;
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     fn_80093BA0(m_player, fn_80093FC0(m_player), m_turnRate * dt);
     fn_8009728C(m_player, 0);
 
@@ -410,7 +410,7 @@ void Ground::fn_80082F04(float) {
         break;
     }
 
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     fn_8009728C(m_player, 0);
 }
 
@@ -428,7 +428,7 @@ int Ground::fn_80082DF0(const Vector3 &inputDir) {
         return 0;
     }
 
-    Vector3 forward(fn_800796DC(m_player.get()));
+    Vector3 forward(m_player->fn_800796DC());
     float dot = Dot(forward, inputDir.Normalized());
     if (dot > std::cos(90.0f * (lbl_805FAD38 / 180.0f))) {
         return 0;

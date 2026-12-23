@@ -34,7 +34,7 @@ class Idle : public Behavior {
      * command->m_flags |= 0x2; otherwise calls fn_800AA7B8(-1.0f). command, m_player, and
      * m_player->field_0x230 (when command->m_type == 0x132) must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
-    /* Does nothing when player flag 0x47 is clear. Otherwise calls fn_80079720(m_player.get()) and
+    /* Does nothing when player flag 0x47 is clear. Otherwise calls m_player->fn_80079720() and
      * fn_8009728C(m_player, 0), sets player flag 1 iff fn_8009330C(m_player) is true, flag 0x1B is
      * clear, m_player->field_0x18 has squared length < 0.0001f, and flag 2 is set (clearing flag 1
      * otherwise), and then requests behaviour 2 via fn_800A7F14(InitializeArgs(2)) when flag 2 is

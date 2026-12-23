@@ -62,7 +62,7 @@ void JumpDash::fn_802EB454(int) {
 }
 
 void JumpDash::Update(float dt) {
-    Vector3 forward(fn_800796DC(m_player.get()));
+    Vector3 forward(m_player->fn_800796DC());
     switch (m_state) {
     case 0:
         m_timer = 0.4f;
@@ -82,7 +82,7 @@ void JumpDash::Update(float dt) {
         break;
     }
     m_player->field_0x24 += m_player->field_0xB8 * 220.0f;
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     fn_80093AF8(m_player, 6.5f * dt);
     fn_8009728C(m_player, 0);
     m_timer -= dt;

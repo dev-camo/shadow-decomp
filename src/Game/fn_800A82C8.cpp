@@ -10,7 +10,7 @@ void UnkPlayerRecord_80078CEC::fn_800A849C(Player::PlayerBase *player) {
     field_0x18 = player->field_0x18;
     field_0x24 = player->field_0x24;
     field_0x30 = player->field_0x1C8;
-    field_0x3C = fn_800796DC(player);
+    field_0x3C = player->fn_800796DC();
     field_0x48 = player->m_rotation;
     boost::shared_ptr<Player::Behavior::Behavior> behavior(fn_80074200(player->field_0x22C));
     field_0x54 = behavior.get() != 0 ? behavior->m_name : "";

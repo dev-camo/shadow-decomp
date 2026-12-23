@@ -72,7 +72,7 @@ void HomingJump::Update(float dt) {
         break;
     }
 
-    fn_80079720(m_player.get());
+    m_player->fn_80079720();
     fn_8009728C(m_player, 0);
     if (fn_800B7B58(m_player)) {
         m_player->field_0x22C->fn_800A7F14(InitializeArgs(2));

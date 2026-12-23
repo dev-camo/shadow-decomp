@@ -67,8 +67,8 @@ Vector3 fn_8006DA60(const boost::weak_ptr<PlayerBase> &weakPlayer, int index) {
         boost::shared_ptr<PlayerBase> target = npc->fn_8007363C().lock();
         if (target) {
             Vector3 offset;
-            offset = fn_80079628(target.get(),
-                                 Vector3(offsets[index].x, offsets[index].y, offsets[index].z));
+            offset =
+                target->fn_80079628(Vector3(offsets[index].x, offsets[index].y, offsets[index].z));
             return target->m_position + offset;
         }
         return npc->m_position;

@@ -71,14 +71,7 @@ template <class Arg> struct UnkMoveCallback_80094F64 {
     boost::function1<void, Arg> m_func;
 };
 
-namespace Player {
-class PlayerBase;
-}
-
 extern "C" {
-/* Sets the collision-move callback on player->field_0x228 when non-null (USA (GUPE8P) 0x80078E58).
- * player must be non-null (unchecked). */
-void fn_80078E58(Player::PlayerBase *player, const CharaColliMoveCallback &callback);
 /* Samples the current pose of the collision-move record into out (USA (GUPE8P) 0x80333098). */
 void fn_80333098(UnkPose_80094F50 *out, const Vehicle::UnkCharaColliMoveRecord_803334A4 *record);
 /* Returns whether two collision-move records differ (USA (GUPE8P) 0x803331B0; behaviour inferred

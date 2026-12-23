@@ -165,7 +165,7 @@ void ControlAI::fn_80294AD8(float) {
     if (!m_work->m_target.expired()) {
         boost::shared_ptr<CharInfo> target = m_work->m_target.lock();
         Vector3 toTarget(target->m_position - m_npc->m_position);
-        Vector3 forward(fn_800796DC(m_npc.get()));
+        Vector3 forward(m_npc->fn_800796DC());
         toTarget.y = 0.0f;
         toTarget.Normalize();
         if (Dot(forward, toTarget) < 0.94f) {
