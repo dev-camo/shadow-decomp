@@ -91,7 +91,7 @@ static inline void IndicesRemap(RxVertexIndex *dstIndexList, RxVertexIndex *srcI
 
 /* Remaps a mesh's indices into each stream's distinct values */
 RxVertexIndex **fn_80465CDC(RpGameCubeStreamRemap *remaps, RxVertexIndex **indices,
-                            RwInt32 numStreams, RwUInt32 numIndices) {
+                            RwUInt32 numStreams, RwUInt32 numIndices) {
     RwUInt32 indicesSize = numIndices * sizeof(RxVertexIndex);
     RwUInt32 headerSize = numStreams * sizeof(RxVertexIndex *);
     RxVertexIndex **remapped =
@@ -117,7 +117,7 @@ RxVertexIndex **fn_80465CDC(RpGameCubeStreamRemap *remaps, RxVertexIndex **indic
 
 /* Builds each stream's distinct values, in vertex order */
 RpGameCubeBuiltStream *fn_80465ED4(RpGameCubeStreamRemap *remaps, RpGameCubeStreamSource *streams,
-                                   RwInt32 numStreams, RwInt32 numVertices) {
+                                   RwUInt32 numStreams, RwUInt32 numVertices) {
     size_t headerSize = numStreams * sizeof(RpGameCubeBuiltStream);
     RwUInt32 size = headerSize;
     RpGameCubeBuiltStream *built;
@@ -160,8 +160,8 @@ RpGameCubeBuiltStream *fn_80465ED4(RpGameCubeStreamRemap *remaps, RpGameCubeStre
 /* Finds the duplicate values of each stream: a vertex duplicates an earlier one when the stream
  * and each stream it depends on have equal values there. Each stream's remap gives the earlier
  * vertex, or -1 for a distinct value. */
-RpGameCubeStreamRemap *fn_80466194(RpGameCubeStreamSource *streams, RwInt32 numStreams,
-                                   RwInt32 numVertices) {
+RpGameCubeStreamRemap *fn_80466194(RpGameCubeStreamSource *streams, RwUInt32 numStreams,
+                                   RwUInt32 numVertices) {
     RwUInt32 numEntries = numStreams * numVertices;
     size_t headerSize = numStreams * sizeof(RpGameCubeStreamRemap);
     RpGameCubeStreamRemap *remaps = RwMalloc(headerSize + numEntries * sizeof(RwInt32),
