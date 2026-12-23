@@ -40,7 +40,7 @@ class Bomb : public VacuumObject {
     /* Sets bit 1 of the flags returned by fn_802380B8 and hands owner, m_model, m_kind, position,
      * current rotation angles, velocity (required non-null initial velocity vector), lbl_805EFEE8,
      * and s_scale to fn_8033ED10. */
-    virtual void fn_80238184(const Vector3 *velocity);
+    virtual void Shoot(const Vector3 *velocity);
     /* Returns VacuumObject's matrix (fn_80237F10) translated by (0, 0, 5) in its local frame. */
     virtual Matrix34 fn_80237EE4();
 
@@ -107,7 +107,7 @@ void Bomb::Update(float dt) {
     }
 }
 
-void Bomb::fn_80238184(const Vector3 *velocity) {
+void Bomb::Shoot(const Vector3 *velocity) {
     fn_802380B8()->Set(1);
 
     Matrix34 matrix;

@@ -243,7 +243,7 @@ class VacuumThrowBomb : public VacuumObject {
     VacuumThrowBomb(VacuumCommand *command, const boost::weak_ptr<ThrowBombImpl> &bomb);
     virtual ~VacuumThrowBomb();
     virtual void Update(float dt);
-    virtual void fn_80238184(const Vector3 *velocity);
+    virtual void Shoot(const Vector3 *velocity);
     virtual void fn_80238180();
     virtual bool fn_80238088();
     virtual Matrix34 fn_80237EE4();
@@ -869,7 +869,7 @@ void VacuumThrowBomb::Update(float dt) {
     }
 }
 
-void VacuumThrowBomb::fn_80238184(const Vector3 *velocity) {
+void VacuumThrowBomb::Shoot(const Vector3 *velocity) {
     fn_802380B8()->Set(1);
 
     if (boost::shared_ptr<ThrowBombImpl> bomb = m_bomb.lock()) {

@@ -40,7 +40,7 @@ class Container : public VacuumObject {
      * the model, the parameters, the object's position (fn_802382B0), the angles of its rotation
      * (ApplyRotation applied to the identity matrix, read back with fn_800494F8), target,
      * lbl_805EFEE8, s_scale and m_eventId to fn_8027B3E8 (behaviour inferred). */
-    virtual void fn_80238184(const Vector3 *target);
+    virtual void Shoot(const Vector3 *target);
     /* Returns VacuumObject's matrix (fn_80237F10) moved by (0, 0, 5) in the matrix's own frame:
      * Matrix34::Translate turns the offset by the matrix's rotation before adding it to the
      * translation. When both weak pointers that fn_80237F10 reads have expired, it returns without

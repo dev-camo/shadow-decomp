@@ -111,7 +111,7 @@ void WeaponVacuumBase::fn_80239A34(const Vector3 *position) {
         Vector3 target = matrix.TransformDirection(Vector3(0.0f, 0.0f, s_pullDistance));
 
         target += *position;
-        object->fn_80238184(&target);
+        object->Shoot(&target);
     }
 }
 

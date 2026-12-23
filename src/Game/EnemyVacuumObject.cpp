@@ -38,7 +38,7 @@ class CEnemyVacuumObject : public VacuumObject {
     virtual void Update(float dt);
     /* Sets bit 0 of fn_802380B8's flags and throws the model out from the position, with the
      * rotation and target as its velocity (fn_8028CD0C). Requires target non-null. */
-    virtual void fn_80238184(const Vector3 *target);
+    virtual void Shoot(const Vector3 *target);
     /* fn_80237F10's matrix, translated by (0, 0, 5); as in Container, the matrix may be one that
      * fn_80237F10 left unwritten. */
     virtual Matrix34 fn_80237EE4();
@@ -130,7 +130,7 @@ void CEnemyVacuumObject::Update(float dt) {
     }
 }
 
-void CEnemyVacuumObject::fn_80238184(const Vector3 *target) {
+void CEnemyVacuumObject::Shoot(const Vector3 *target) {
     fn_802380B8()->Set(1);
 
     Vector3 position = fn_802382B0();
