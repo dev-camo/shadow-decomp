@@ -4,26 +4,28 @@
 #include "rw/rpskin.h"
 
 /* Opens the skin pipelines for the plugins present (flags: SKINPIPELINEOPEN*) */
-RwBool fn_80451D60(RwUInt32 flags) {
-    SkinGlobals *globals = &lbl_8056D708;
+RwBool _rpSkinPipelinesCreate(RwUInt32 flags) {
+    SkinGlobals *globals = &_rpSkinGlobals;
 
     if (flags & SKINPIPELINEOPENGENERIC) {
         globals->pipelines[SKINPIPELINEGENERIC] = _rpDlAtomicPipelineCreate(
-            rpID_SKINPLUGIN, SKINPIPELINEGENERIC, (RpGameCubeInstanceCallBack)fn_8044D924,
-            (RpGameCubeInstanceCallBack)fn_8044DA3C, _rxGCAtomicDefaultLightingCallback,
-            (RpGameCubeRenderCallBack)fn_8044DE74);
+            rpID_SKINPLUGIN, SKINPIPELINEGENERIC,
+            (RpGameCubeInstanceCallBack)_rpSkinInstanceCallback,
+            (RpGameCubeInstanceCallBack)_rpSkinAtomicReinstanceCallBack,
+            _rxGCAtomicDefaultLightingCallback, (RpGameCubeRenderCallBack)_rpSkinRenderCallback);
     }
     if (flags & SKINPIPELINEOPENMATFX) {
-        globals->pipelines[SKINPIPELINEMATFX] =
-            _rpDlAtomicPipelineCreate(rpID_SKINPLUGIN, SKINPIPELINEMATFX, fn_80451A6C, fn_80451B20,
-                                      _rxGCAtomicDefaultLightingCallback, fn_80451BCC);
+        globals->pipelines[SKINPIPELINEMATFX] = _rpDlAtomicPipelineCreate(
+            rpID_SKINPLUGIN, SKINPIPELINEMATFX, _rpSkinMatFXAtomicInstanceCallBack,
+            _rpSkinMatFXAtomicReinstanceCallBack, _rxGCAtomicDefaultLightingCallback,
+            _rpSkinMatFXRenderCallback);
     }
     return TRUE;
 }
 
 /* Closes the skin pipelines */
-RwBool fn_80451E0C(void) {
-    SkinGlobals *globals = &lbl_8056D708;
+RwBool _rpSkinPipelinesDestroy(void) {
+    SkinGlobals *globals = &_rpSkinGlobals;
 
     if (globals->pipelines[SKINPIPELINEGENERIC] != NULL) {
         _rxPipelineDestroy(globals->pipelines[SKINPIPELINEGENERIC]);
@@ -38,8 +40,8 @@ RwBool fn_80451E0C(void) {
 
 /* Puts a skinned atomic in a skin pipeline: the given type, or by whether it has material
  * effects */
-RpAtomic *fn_80451E6C(RpAtomic *atomic, RwInt32 type) {
-    RpSkin *skin = fn_8044CCAC(atomic->geometry);
+RpAtomic *_rpSkinPipelinesAttach(RpAtomic *atomic, RwInt32 type) {
+    RpSkin *skin = RpSkinGeometryGetSkin(atomic->geometry);
     RwInt32 pipeline;
 
     switch (type) {
@@ -53,7 +55,7 @@ RpAtomic *fn_80451E6C(RpAtomic *atomic, RwInt32 type) {
         break;
     case SKINPIPELINEAUTO:
     default:
-        if (RpAtomicGetPluginOffset(rpID_MATFXPLUGIN) > 0 && fn_804A2064(atomic)) {
+        if (RpAtomicGetPluginOffset(rpID_MATFXPLUGIN) > 0 && RpMatFXAtomicQueryEffects(atomic)) {
             skin->pipelineType = SKINPIPELINEMATFX;
             pipeline = SKINPIPELINEMATFX;
         } else {
@@ -62,6 +64,6 @@ RpAtomic *fn_80451E6C(RpAtomic *atomic, RwInt32 type) {
         }
         break;
     }
-    atomic->pipeline = lbl_8056D708.pipelines[pipeline];
+    atomic->pipeline = _rpSkinGlobals.pipelines[pipeline];
     return atomic;
 }

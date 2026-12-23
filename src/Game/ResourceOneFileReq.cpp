@@ -138,18 +138,18 @@ RpAtomic *fn_8006B638(RpAtomic *atomic, void *data) {
                 }
             }
         }
-        if (fn_804A2064(atomic)) {
+        if (RpMatFXAtomicQueryEffects(atomic)) {
             fxTex = NULL;
-            switch (fn_804A22E4(material)) {
+            switch (RpMatFXMaterialGetEffects(material)) {
             case 2:
-                fxTex = fn_804A28D0(material);
+                fxTex = RpMatFXMaterialGetEnvMapTexture(material);
                 break;
             case 1:
-                fxTex = fn_804A2674(material);
+                fxTex = RpMatFXMaterialGetBumpMapTexture(material);
                 break;
             case 4:
             case 6:
-                fxTex = fn_804A2B44(material);
+                fxTex = RpMatFXMaterialGetDualTexture(material);
                 break;
             }
             if (fxTex != NULL) {
@@ -585,7 +585,7 @@ bool ResourceOneFileReq::UnloadFiles() {
             fn_80049B34(field_0x14[i].data);
             break;
         case UnkResourceOneFileReqRecord::TYPE_DMA:
-            fn_80442B98(static_cast<RpDMorphAnimation *>(field_0x14[i].data));
+            RpDMorphAnimationDestroy(static_cast<RpDMorphAnimation *>(field_0x14[i].data));
             break;
         case UnkResourceOneFileReqRecord::TYPE_CSD:
             if (field_0x14[i].data != NULL) {

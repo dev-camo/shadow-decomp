@@ -4,8 +4,9 @@
 
 /* Writes the particles of a tank with a rotation per particle and the constant size: the camera
  * axes are rotated by each particle's angle before they span its quad. */
-asm void fn_8044A93C(register RwUInt16 count, register RwUInt32 platFlags,
-                     register RpPTankData *ptankGlobal) {
+asm void _rpPTankGameCubeAsmVtxRender_NC_CS_PPR(register RwUInt16 count,
+                                                register RwUInt32 platFlags,
+                                                register RpPTankData *ptankGlobal) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the condition register and the non-volatile registers */
@@ -69,7 +70,7 @@ asm void fn_8044A93C(register RwUInt16 count, register RwUInt32 platFlags,
     /* the positions and angles; with the camera axes scaled by half the size, f8/f9 = axes[0] *
      * size.x / 2, f6/f7 = -axes[1] * size.x / 2, f4/f5 = axes[0] * size.y / 2 and f2/f3 = axes[1] *
      * size.y / 2; then the sine constants in f10-f13 */
-    lwz      r12, lbl_805EDD78
+    lwz      r12, _rwPNumber1
     lwz      r11, RpPTankData.cameraAxes(ptankGlobal)
     lwz      r23, RpPTankData.dataPosition.data(ptankGlobal)
     lwz      r19, RpPTankData.dataPosition.stride(ptankGlobal)
@@ -90,7 +91,7 @@ asm void fn_8044A93C(register RwUInt16 count, register RwUInt32 platFlags,
     ps_muls1 f4, f16, f12
     ps_muls1 f3, f15, f12
     ps_muls1 f2, f14, f12
-    lwz      r14, lbl_805EDD7C
+    lwz      r14, _rwConst
     ps_neg   f7, f7
     ps_neg   f6, f6
     psq_l    f10, 0(r14), 0, 0
@@ -152,7 +153,7 @@ normals:
     /* the vertex FIFO; nothing to do without particles */
 setup_done:
     cmpwi    count, 0
-    lwz      r27, lbl_805FB0A0
+    lwz      r27, _rwFifo
     mtctr    count
     ble      done
 particle:

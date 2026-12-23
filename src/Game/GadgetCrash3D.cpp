@@ -432,14 +432,14 @@ TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params
 
     RpClump *clump = m_clump;
     RpHAnimHierarchy *hierarchy = 0;
-    hierarchy = fn_8044757C(static_cast<RwFrame *>(clump->object.parent));
+    hierarchy = RpHAnimFrameGetHierarchy(static_cast<RwFrame *>(clump->object.parent));
     if (hierarchy == 0) {
         RwFrameForAllChildren(static_cast<RwFrame *>(clump->object.parent), fn_8015D9BC,
                               &hierarchy);
     }
     m_hierarchy = hierarchy;
     if (m_hierarchy != 0) {
-        fn_804474D8(m_hierarchy);
+        RpHAnimHierarchyAttach(m_hierarchy);
     }
 
     if (m_hierarchy != 0) {
@@ -686,7 +686,7 @@ void TObjEffCrash3DRChildObj::Update(float) {
  * frame in data, or, when it has none, searches the frame's children in the same way. A find stops
  * the search of that frame's children only, so a later child with a hierarchy replaces it. */
 static RwFrame *fn_8015D9BC(RwFrame *frame, void *data) {
-    RpHAnimHierarchy *hierarchy = fn_8044757C(frame);
+    RpHAnimHierarchy *hierarchy = RpHAnimFrameGetHierarchy(frame);
     if (hierarchy == 0) {
         RwFrameForAllChildren(frame, fn_8015D9BC, data);
         return frame;

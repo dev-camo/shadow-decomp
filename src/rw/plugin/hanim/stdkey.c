@@ -7,9 +7,9 @@
 /* Sets result to sin(x) by the degree-13 fdlibm kernel polynomial (odd terms through x^13).
  *
  * Matching workaround: a macro instead of a function, so that its temporaries are the caller's.
- * An equivalent static inline function changes 37 words each in fn_80445E08 and fn_8044621C.
- * Keeping the sine and its reciprocal in separate locals changes 22 words in each function.
- * Revisit if the original sine implementation is found. */
+ * An equivalent static inline function changes 37 words each in RpHAnimKeyFrameInterpolate and
+ * RpHAnimKeyFrameBlend. Keeping the sine and its reciprocal in separate locals changes 22 words in
+ * each function. Revisit if the original sine implementation is found. */
 #define RwSinMacro(result, x)                                                                      \
     do {                                                                                           \
         RwReal x_ = (x);                                                                           \
@@ -69,7 +69,7 @@
     } while (0)
 
 /* Writes a keyframe as a matrix: its rotation (a unit quaternion) and its translation */
-void fn_80445CF4(RwMatrix *matrix, RpHAnimInterpFrame *frame) {
+void RpHAnimKeyFrameApply(RwMatrix *matrix, RpHAnimInterpFrame *frame) {
     RwReal x = frame->q.imag.x;
     RwReal y = frame->q.imag.y;
     RwReal z = frame->q.imag.z;
@@ -109,22 +109,22 @@ void fn_80445CF4(RwMatrix *matrix, RpHAnimInterpFrame *frame) {
 }
 
 /* Interpolates between two keyframes at time */
-void fn_80445E08(RpHAnimInterpFrame *out, RpHAnimKeyFrame *in1, RpHAnimKeyFrame *in2, RwReal time,
-                 void *customData) {
+void RpHAnimKeyFrameInterpolate(RpHAnimInterpFrame *out, RpHAnimKeyFrame *in1, RpHAnimKeyFrame *in2,
+                                RwReal time, void *customData) {
     RwReal t = (time - in1->time) / (in2->time - in1->time);
 
     HAnimKeyFrameLerpMacro(out, in1, in2, t);
 }
 
 /* Blends two interpolated frames by alpha */
-void fn_8044621C(RpHAnimInterpFrame *out, RpHAnimInterpFrame *in1, RpHAnimInterpFrame *in2,
-                 RwReal alpha) {
+void RpHAnimKeyFrameBlend(RpHAnimInterpFrame *out, RpHAnimInterpFrame *in1, RpHAnimInterpFrame *in2,
+                          RwReal alpha) {
     HAnimKeyFrameLerpMacro(out, in1, in2, alpha);
 }
 
 /* Reads the keyframes of an animation: each is its time, rotation and translation, then the byte
  * offset of the frame it follows */
-RtAnimAnimation *fn_80446620(RwStream *stream, RtAnimAnimation *animation) {
+RtAnimAnimation *RpHAnimKeyFrameStreamRead(RwStream *stream, RtAnimAnimation *animation) {
     RpHAnimKeyFrame *frame;
     RwInt32 i;
     RpHAnimKeyFrame *frames;
@@ -147,7 +147,7 @@ RtAnimAnimation *fn_80446620(RwStream *stream, RtAnimAnimation *animation) {
 }
 
 /* Writes the keyframes of an animation */
-RwBool fn_804466DC(const RtAnimAnimation *animation, RwStream *stream) {
+RwBool RpHAnimKeyFrameStreamWrite(const RtAnimAnimation *animation, RwStream *stream) {
     RwInt32 numFrames;
     RpHAnimKeyFrame *frame;
     RwInt32 i;
@@ -171,7 +171,7 @@ RwBool fn_804466DC(const RtAnimAnimation *animation, RwStream *stream) {
 }
 
 /* The stream size of the keyframes of an animation */
-RwInt32 fn_80446780(const RtAnimAnimation *animation) {
+RwInt32 RpHAnimKeyFrameStreamGetSize(const RtAnimAnimation *animation) {
     RwUInt32 size = sizeof(RpHAnimKeyFrame);
 
     size *= animation->numFrames;
@@ -180,7 +180,7 @@ RwInt32 fn_80446780(const RtAnimAnimation *animation) {
 
 /* Makes a keyframe relative to start: its rotation becomes start^-1 * rotation and its translation
  * the offset from start's */
-void fn_80446790(RpHAnimKeyFrame *frame, RpHAnimKeyFrame *start) {
+void RpHAnimKeyFrameMulRecip(RpHAnimKeyFrame *frame, RpHAnimKeyFrame *start) {
     RtQuat recip;
     RtQuat q;
     RwReal norm = start->q.imag.x * start->q.imag.x + start->q.imag.y * start->q.imag.y +
@@ -224,7 +224,7 @@ void fn_80446790(RpHAnimKeyFrame *frame, RpHAnimKeyFrame *start) {
 }
 
 /* Adds two keyframes: out = in1 * in2 */
-void fn_804468D0(RpHAnimKeyFrame *out, RpHAnimKeyFrame *in1, RpHAnimKeyFrame *in2) {
+void RpHAnimKeyFrameAdd(RpHAnimKeyFrame *out, RpHAnimKeyFrame *in1, RpHAnimKeyFrame *in2) {
     out->q.real =
         in1->q.real * in2->q.real - (in1->q.imag.x * in2->q.imag.x + in1->q.imag.y * in2->q.imag.y +
                                      in1->q.imag.z * in2->q.imag.z);

@@ -35,11 +35,11 @@ static RpAtomic *fn_80169474(RpAtomic *atomic, void *userData) {
     (void)userData;
     RpGeometry *geometry = atomic->geometry;
     if (geometry != 0) {
-        RwInt32 count = fn_80452B90(geometry);
+        RwInt32 count = RpGeometryGetUserDataArrayCount(geometry);
         for (RwInt32 i = 0; i < count; ++i) {
-            RpUserDataArray *array = fn_80452BD8(geometry, i);
+            RpUserDataArray *array = RpGeometryGetUserDataArray(geometry, i);
             if (array != 0 && fn_80452C80(array) == rpINTUSERDATA &&
-                strcmp(fn_80452C78(array), s_attrObjParm) == 0) {
+                strcmp(RpUserDataArrayGetName(array), s_attrObjParm) == 0) {
                 if ((fn_80452C88(array, 0) & 1) != 0) {
                     geometry->flags &= ~0x20;
                 }
@@ -57,11 +57,11 @@ extern "C" void fn_80169448(RpClump *clump) {
 static RpAtomic *fn_8016939C(RpAtomic *atomic, void *userData) {
     RpGeometry *geometry = atomic->geometry;
     if (geometry != 0) {
-        RwInt32 count = fn_80452B90(geometry);
+        RwInt32 count = RpGeometryGetUserDataArrayCount(geometry);
         for (RwInt32 i = 0; i < count; ++i) {
-            RpUserDataArray *array = fn_80452BD8(geometry, i);
+            RpUserDataArray *array = RpGeometryGetUserDataArray(geometry, i);
             if (array != 0 && fn_80452C80(array) == rpINTUSERDATA &&
-                strcmp(fn_80452C78(array), s_attrWorldParm) == 0) {
+                strcmp(RpUserDataArrayGetName(array), s_attrWorldParm) == 0) {
                 *static_cast<int *>(userData) = fn_80452C88(array, 0);
                 return 0;
             }

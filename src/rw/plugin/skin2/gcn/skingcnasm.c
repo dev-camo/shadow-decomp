@@ -1,13 +1,13 @@
 /* RenderWare skinning plugin (plugin ID 0x116), GameCube: the skinning kernels called by the skin
- * pipeline (fn_8044D554 and fn_8044D6E8). They skin a geometry's vertices with up to two, three or
- * four weights per vertex, writing positions alone or positions and normals. The kernels are
- * hand-written assembly rather than compiler output: they save only the registers they use, at the
- * bottom of the frame where MWCC's prologues put them at the top (two use f24 without saving it),
- * and compute in paired singles with quantized loads and stores.
+ * pipeline (_rpSkinBlendBodyP and _rpSkinBlendBodyPN). They skin a geometry's vertices with up to
+ * two, three or four weights per vertex, writing positions alone or positions and normals. The
+ * kernels are hand-written assembly rather than compiler output: they save only the registers they
+ * use, at the bottom of the frame where MWCC's prologues put them at the top (two use f24 without
+ * saving it), and compute in paired singles with quantized loads and stores.
  *
  * The kernels share one scheme:
  * - matrices holds a matrix per bone, and skin->indices and skin->weights hold each vertex's bone
- *   indices and weights as bytes, heaviest first (fn_8044E408). Two of them are read as a
+ *   indices and weights as bytes, heaviest first (_rpSkinCreate). Two of them are read as a
  *   halfword, four as a word and three byte by byte.
  * - The caller sets GQR5 to load the weights as unsigned bytes scaled by 1/128, and GQR6 and GQR7
  *   to the position and normal formats, which serve both the source and the destination.
@@ -20,8 +20,8 @@
 #include "rw/rpskin.h"
 
 /* Skins the positions of a geometry with up to two weights per vertex. */
-asm void fn_80450F68(register RwMatrix *matrices, register RpSkin *skin,
-                     register SkinKernelParams *params) {
+asm void _rwDlSkinUpdate2WeightsP(register RwMatrix *matrices, register RpSkin *skin,
+                                  register SkinKernelParams *params) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the non-volatile registers it uses */
@@ -109,8 +109,8 @@ done:
 }
 
 /* Skins the positions and normals of a geometry with up to two weights per vertex. */
-asm void fn_80451080(register RwMatrix *matrices, register RpSkin *skin,
-                     register SkinKernelParams *params) {
+asm void _rwDlSkinUpdate2WeightsPN(register RwMatrix *matrices, register RpSkin *skin,
+                                   register SkinKernelParams *params) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the non-volatile registers it uses */
@@ -246,8 +246,8 @@ done:
 }
 
 /* Skins the positions of a geometry with up to three weights per vertex. */
-asm void fn_80451254(register RwMatrix *matrices, register RpSkin *skin,
-                     register SkinKernelParams *params) {
+asm void _rwDlSkinUpdate3WeightsP(register RwMatrix *matrices, register RpSkin *skin,
+                                  register SkinKernelParams *params) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the non-volatile registers it uses */
@@ -358,8 +358,8 @@ done:
 }
 
 /* Skins the positions and normals of a geometry with up to three weights per vertex. */
-asm void fn_804513C4(register RwMatrix *matrices, register RpSkin *skin,
-                     register SkinKernelParams *params) {
+asm void _rwDlSkinUpdate3WeightsPN(register RwMatrix *matrices, register RpSkin *skin,
+                                   register SkinKernelParams *params) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the non-volatile registers it uses; f24 is used too but is not saved */
@@ -529,8 +529,8 @@ done:
 }
 
 /* Skins the positions of a geometry with up to four weights per vertex. */
-asm void fn_80451618(register RwMatrix *matrices, register RpSkin *skin,
-                     register SkinKernelParams *params) {
+asm void _rwDlSkinUpdate4WeightsP(register RwMatrix *matrices, register RpSkin *skin,
+                                  register SkinKernelParams *params) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the non-volatile registers it uses */
@@ -658,8 +658,8 @@ done:
 }
 
 /* Skins the positions and normals of a geometry with up to four weights per vertex. */
-asm void fn_804517C8(register RwMatrix *matrices, register RpSkin *skin,
-                     register SkinKernelParams *params) {
+asm void _rwDlSkinUpdate4WeightsPN(register RwMatrix *matrices, register RpSkin *skin,
+                                   register SkinKernelParams *params) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the non-volatile registers it uses; f24 is used too but is not saved */

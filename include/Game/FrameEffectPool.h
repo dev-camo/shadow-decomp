@@ -23,14 +23,14 @@ class UnkFrameEffectPool_803284B4 {
      * deletes it and sets the entry's matrix pointer to null. Only the matrix copies that the
      * array still records are deleted (see AttachEffects). */
     void StopEffects();
-    /* For each child frame of the clump's frame whose id (fn_8044758C) is one of the three ids
-     * of the file's table: asks for that id's effect at a new copy of the frame's world matrix
+    /* For each child frame of the clump's frame whose id (RpHAnimFrameGetID) is one of the three
+     * ids of the file's table: asks for that id's effect at a new copy of the frame's world matrix
      * and, when the array has an entry whose effect no longer locks, records the effect, the
-     * frame's matrix and the copy in the first such entry. The entry's previous matrix pointer
-     * is overwritten without being deleted. When all 0x80 entries are in use, nothing is
-     * recorded: the result of the insertion (fn_803280E8, called at USA (GUPE8P) 0x8032824C) is
-     * not used, so StopEffects can neither stop that effect nor delete the new copy. Returns
-     * the number of effects it asked for, which is counted in both cases. */
+     * frame's matrix and the copy in the first such entry. The entry's previous matrix pointer is
+     * overwritten without being deleted. When all 0x80 entries are in use, nothing is recorded: the
+     * result of the insertion (fn_803280E8, called at USA (GUPE8P) 0x8032824C) is not used, so
+     * StopEffects can neither stop that effect nor delete the new copy. Returns the number of
+     * effects it asked for, which is counted in both cases. */
     int AttachEffects(RpClump *clump);
     /* For every array entry whose effect still locks and that has both matrices: copies the
      * frame's current world matrix into the entry's own matrix. */

@@ -2,10 +2,11 @@
  * size and a center. ptankgcntransforms.c describes the scheme of the kernels. */
 #include "rw/rpptank.h"
 
-/* Writes the particles of a tank with the constant size and a center: as fn_80449994, with each
- * quad moved back by the tank's center along the camera axes. */
-asm void fn_80449D5C(register RwUInt16 count, register RwUInt32 platFlags,
-                     register RpPTankData *ptankGlobal) {
+/* Writes the particles of a tank with the constant size and a center: as
+ * _rpPTankGameCubeAsmVtxRender_NC_CS_NR, with each quad moved back by the tank's center along the
+ * camera axes. */
+asm void _rpPTankGameCubeAsmVtxRender_CC_CS_NR(register RwUInt16 count, register RwUInt32 platFlags,
+                                               register RpPTankData *ptankGlobal) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the condition register and the non-volatile registers */
@@ -70,7 +71,7 @@ asm void fn_80449D5C(register RwUInt16 count, register RwUInt32 platFlags,
      * and u = axes[1] * size.y / 2, and the corner offsets c - (r + u), c + (r - u), c + (r + u)
      * and c - (r - u) in f16/f17, f14/f15, f12/f13 and f10/f11; the positions */
     lwz      r11, RpPTankData.cameraAxes(ptankGlobal)
-    lwz      r12, lbl_805EDD78
+    lwz      r12, _rwPNumber1
     psq_l    f11, PTANKCONSTANT(cCenter)(ptankGlobal), 0, 0
     psq_l    f5, PTANKCAMERAAXIS(0, x)(r11), 0, 0
     psq_l    f4, PTANKCAMERAAXIS(0, z)(r11), 1, 0
@@ -160,7 +161,7 @@ normals:
     /* the vertex FIFO; nothing to do without particles */
 setup_done:
     cmpwi    count, 0
-    lwz      r27, lbl_805FB0A0
+    lwz      r27, _rwFifo
     mtctr    count
     ble      done
 particle:

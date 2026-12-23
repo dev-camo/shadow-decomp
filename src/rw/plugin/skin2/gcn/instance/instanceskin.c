@@ -12,8 +12,9 @@
  * them: positions, normals, prelit colors and texture coordinates, then the bone indices and
  * weights (bytes for skins with several weights per vertex). Positions and normals depend on the
  * indices and weights, and those on the positions and normals. Returns TRUE on success. */
-static RwBool fn_8044EEAC(RpGeometry *geometry, RpGameCubeBuiltStream **vertexDataRemapped,
-                          rwGCNIndexDataRemapped ***indexDataRemapped) {
+static RwBool ReconditionVertexIndexData(RpGeometry *geometry,
+                                         RpGameCubeBuiltStream **vertexDataRemapped,
+                                         rwGCNIndexDataRemapped ***indexDataRemapped) {
     RpGameCubeStreamSource vtxData[16];
     RpGameCubeStreamRemap *vertexDataMaps;
     rwGCNIndexData *indexData;
@@ -56,7 +57,7 @@ static RwBool fn_8044EEAC(RpGeometry *geometry, RpGameCubeBuiltStream **vertexDa
         }
     }
 
-    skin = fn_8044CCAC(geometry);
+    skin = RpSkinGeometryGetSkin(geometry);
     if (skin->maxNumWeightsForVertex > 1) {
         vtxData[numEntries].data = skin->indices;
         switch (skin->maxNumWeightsForVertex) {
@@ -177,7 +178,7 @@ static RwBool fn_8044EEAC(RpGeometry *geometry, RpGameCubeBuiltStream **vertexDa
 }
 
 /* The vertex descriptors of a skinned geometry */
-static RpGameCubeVertexDescBuilder lbl_805E1560;
+static RpGameCubeVertexDescBuilder VtxDesc;
 
 /* The GX index type for a stream with count distinct values */
 #define SKININDEXTYPE(count) ((count) >= 255 ? GX_INDEX16 : GX_INDEX8)
@@ -185,11 +186,11 @@ static RpGameCubeVertexDescBuilder lbl_805E1560;
 /* Describes a skinned geometry's vertices to GX: a matrix index for rigid skins, then indexed
  * positions, normals (or normals, binormals and tangents), prelit colors and texture coordinates
  * in the geometry's vertex format */
-static RpGameCubeVertexDescBuilder *fn_8044F4D0(RpGeometry *geometry,
-                                                RpGameCubeBuiltStream *vertexDataRemapped) {
+static RpGameCubeVertexDescBuilder *
+VtxDescInitOptimized(RpGeometry *geometry, RpGameCubeBuiltStream *vertexDataRemapped) {
     RwUInt32 numAttr;
     RpGameCubeVertexFormat *vtxFmt;
-    RpSkin *skin = fn_8044CCAC(geometry);
+    RpSkin *skin = RpSkinGeometryGetSkin(geometry);
     RwInt32 j;
 
     vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
@@ -197,52 +198,50 @@ static RpGameCubeVertexDescBuilder *fn_8044F4D0(RpGeometry *geometry,
         vtxFmt = _rpGameCubeVtxFmtGetDefault();
     }
 
-    _rwVertexDescriptorInit(&lbl_805E1560);
-    _rwGCNVertexDescSetVAT(&lbl_805E1560, 0);
+    _rwVertexDescriptorInit(&VtxDesc);
+    _rwGCNVertexDescSetVAT(&VtxDesc, 0);
     if (skin->maxNumWeightsForVertex == 1) {
-        _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_PNMTXIDX, GX_DIRECT);
+        _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_PNMTXIDX, GX_DIRECT);
     }
-    _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType,
+    _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType,
                                    vtxFmt->posFrac);
     numAttr = 0;
-    _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_POS,
+    _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_POS,
                                    SKININDEXTYPE(vertexDataRemapped[numAttr].count));
     numAttr++;
 
     if (geometry->flags & rpGEOMETRYNORMALS) {
         if (vtxFmt->normalNbt != 0) {
-            _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType,
-                                           0);
-            _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_NBT,
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_NBT,
                                            SKININDEXTYPE(vertexDataRemapped[numAttr].count));
         } else {
-            _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType,
-                                           0);
-            _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_NRM,
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_NRM,
                                            SKININDEXTYPE(vertexDataRemapped[numAttr].count));
         }
         numAttr++;
     }
     if (geometry->flags & rpGEOMETRYPRELIT) {
-        _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_CLR0,
+        _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_CLR0,
                                        vtxFmt->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB,
                                        vtxFmt->colorType, 0);
-        _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_CLR0,
+        _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_CLR0,
                                        SKININDEXTYPE(vertexDataRemapped[numAttr].count));
         numAttr++;
     }
     if (geometry->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         for (j = 0; j < geometry->numTexCoordSets; j++) {
-            _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_TEX0 + j, GX_TEX_ST,
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_TEX0 + j, GX_TEX_ST,
                                            vtxFmt->texCoordType[j], vtxFmt->texCoordFrac[j]);
-            _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_TEX0 + j,
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_TEX0 + j,
                                            SKININDEXTYPE(vertexDataRemapped[numAttr].count));
             numAttr++;
         }
     }
 
-    _rwGCNVertexDescSetNumIndexedAttr(&lbl_805E1560, numAttr);
-    return &lbl_805E1560;
+    _rwGCNVertexDescSetNumIndexedAttr(&VtxDesc, numAttr);
+    return &VtxDesc;
 }
 
 /* Sets the source of a geometry's vertex attributes: its remapped streams. A debug build of another
@@ -322,8 +321,9 @@ static inline void IndexDataSetupOptimized(RpGameCubeIndexSource *indexBufferDat
 
 /* The GX matrix slot (3 rows each) of each index of a rigid skin's mesh: the position of the
  * vertex's bone among the mesh's split bones (at most 10), or among the skin's used bones */
-static RwUInt16 *fn_8044F740(RpSkin *skin, RxVertexIndex *indices, RwUInt32 *matrixIndices,
-                             RwInt32 numIndices, RwUInt32 meshIndex) {
+static RwUInt16 *CreateMatrixIndexListOptimized(RpSkin *skin, RxVertexIndex *indices,
+                                                RwUInt32 *matrixIndices, RwInt32 numIndices,
+                                                RwUInt32 meshIndex) {
     RwInt32 j;
     RwUInt32 k;
     RwUInt16 *indexList;
@@ -371,7 +371,8 @@ static RwUInt16 *fn_8044F740(RpSkin *skin, RxVertexIndex *indices, RwUInt32 *mat
 /* Instances a skinned geometry whose vertices are rebuilt as distinct values per stream: the
  * vertex data, a display list per mesh (triangle strips when the geometry has them) indexing each
  * stream, and for skins with several weights the built byte indices and weights */
-RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **resEntryOwner) {
+RwResEntry *_rwDlGeometrySkinInstanceOptimized(RpGeometry *geometry, void *owner,
+                                               RwResEntry **resEntryOwner) {
     RwUInt32 i;
     RwUInt32 size;
     RwUInt32 vBufferHeaderSize;
@@ -388,8 +389,8 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **resEntry
     RwUInt8 primTypeVAT;
     RpSkin *skin;
 
-    fn_8044EEAC(geometry, &vertexDataRemapped, &indexDataRemapped);
-    vtxDesc = fn_8044F4D0(geometry, vertexDataRemapped);
+    ReconditionVertexIndexData(geometry, &vertexDataRemapped, &indexDataRemapped);
+    vtxDesc = VtxDescInitOptimized(geometry, vertexDataRemapped);
     VertexDataSetupOptimized(&vtxBufData, vertexDataRemapped, geometry);
 
     /* the vertex data header, the display list records, then the display lists, which are aligned
@@ -462,7 +463,7 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **resEntry
     displayLists = memory;
     memory = (RwUInt8 *)memory + displayListSize;
     memory = (void *)OSRoundUp32B(memory);
-    skin = fn_8044CCAC(geometry);
+    skin = RpSkinGeometryGetSkin(geometry);
     for (i = 0; i < geometry->mesh->numMeshes; i++) {
         RwUInt32 numStrips;
         RwUInt32 numIndices;
@@ -501,9 +502,9 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **resEntry
                     numElements++;
                 }
             }
-            matrixIndices = fn_8044F740(skin, indexDataRemapped[i][0].indices,
-                                        vertexDataRemapped[numElements].data,
-                                        GEOMETRYMESH(geometry, i)->numIndices, i);
+            matrixIndices = CreateMatrixIndexListOptimized(
+                skin, indexDataRemapped[i][0].indices, vertexDataRemapped[numElements].data,
+                GEOMETRYMESH(geometry, i)->numIndices, i);
             IndexDataSetupOptimized(&displayListData, indexDataRemapped[i], geometry,
                                     matrixIndices);
         }
@@ -556,7 +557,7 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **resEntry
 
 /* Describes a rigid skinned geometry's vertices to GX: a matrix index, then positions, normals
  * (or normals, binormals and tangents), prelit colors and texture coordinates indexed by vertex */
-static RpGameCubeVertexDescBuilder *fn_80450448(RpGeometry *geometry) {
+static RpGameCubeVertexDescBuilder *VtxDescInitFast(RpGeometry *geometry) {
     RwUInt32 numAttr;
     RwUInt32 numVerts = geometry->numVertices;
     RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
@@ -566,44 +567,42 @@ static RpGameCubeVertexDescBuilder *fn_80450448(RpGeometry *geometry) {
         vtxFmt = _rpGameCubeVtxFmtGetDefault();
     }
 
-    _rwVertexDescriptorInit(&lbl_805E1560);
-    _rwGCNVertexDescSetVAT(&lbl_805E1560, 0);
-    _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_PNMTXIDX, GX_DIRECT);
-    _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType,
+    _rwVertexDescriptorInit(&VtxDesc);
+    _rwGCNVertexDescSetVAT(&VtxDesc, 0);
+    _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_PNMTXIDX, GX_DIRECT);
+    _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType,
                                    vtxFmt->posFrac);
-    _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_POS, SKININDEXTYPE(numVerts));
+    _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_POS, SKININDEXTYPE(numVerts));
     numAttr = 1;
 
     if (geometry->flags & rpGEOMETRYNORMALS) {
         if (vtxFmt->normalNbt != 0) {
-            _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType,
-                                           0);
-            _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_NBT, SKININDEXTYPE(numVerts));
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_NBT, SKININDEXTYPE(numVerts));
         } else {
-            _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType,
-                                           0);
-            _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_NRM, SKININDEXTYPE(numVerts));
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_NRM, SKININDEXTYPE(numVerts));
         }
         numAttr = 2;
     }
     if (geometry->flags & rpGEOMETRYPRELIT) {
-        _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_CLR0,
+        _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_CLR0,
                                        vtxFmt->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB,
                                        vtxFmt->colorType, 0);
-        _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_CLR0, SKININDEXTYPE(numVerts));
+        _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_CLR0, SKININDEXTYPE(numVerts));
         numAttr++;
     }
     if (geometry->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         for (j = 0; j < geometry->numTexCoordSets; j++) {
-            _rwGCNVertexDescSetElementAttr(&lbl_805E1560, GX_VA_TEX0 + j, GX_TEX_ST,
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_TEX0 + j, GX_TEX_ST,
                                            vtxFmt->texCoordType[j], vtxFmt->texCoordFrac[j]);
-            _rwGCNVertexDescSetElementDesc(&lbl_805E1560, GX_VA_TEX0 + j, SKININDEXTYPE(numVerts));
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_TEX0 + j, SKININDEXTYPE(numVerts));
             numAttr++;
         }
     }
 
-    _rwGCNVertexDescSetNumIndexedAttr(&lbl_805E1560, numAttr);
-    return &lbl_805E1560;
+    _rwGCNVertexDescSetNumIndexedAttr(&VtxDesc, numAttr);
+    return &VtxDesc;
 }
 
 /* Sets the source of a geometry's vertex attributes: its own arrays, which are all indexed by
@@ -671,8 +670,9 @@ static inline void IndexDataSetupFast(RpGameCubeIndexSource *indexBufferData,
     }
 }
 
-/* The GX matrix slot (3 rows each) of each index of a rigid skin's mesh, as fn_8044F740 */
-static RwUInt16 *fn_8045066C(RpSkin *skin, RpMesh *mesh, RwUInt32 meshIndex) {
+/* The GX matrix slot (3 rows each) of each index of a rigid skin's mesh, as
+ * CreateMatrixIndexListOptimized */
+static RwUInt16 *CreateMatrixIndexList(RpSkin *skin, RpMesh *mesh, RwUInt32 meshIndex) {
     RwUInt32 j;
     RwUInt32 k;
     RwUInt16 *indexList;
@@ -719,7 +719,8 @@ static RwUInt16 *fn_8045066C(RpSkin *skin, RpMesh *mesh, RwUInt32 meshIndex) {
 
 /* Instances a rigid skinned geometry: indexed vertex data and a display list per mesh whose
  * vertices carry their bone's GX matrix slot */
-RwResEntry *fn_80450938(RpGeometry *geometry, void *owner, RwResEntry **resEntryOwner) {
+RwResEntry *_rwDlGeometrySkinInstanceFast(RpGeometry *geometry, void *owner,
+                                          RwResEntry **resEntryOwner) {
     RwUInt32 i;
     RwUInt32 size;
     RwUInt32 vBufferHeaderSize;
@@ -732,9 +733,9 @@ RwResEntry *fn_80450938(RpGeometry *geometry, void *owner, RwResEntry **resEntry
     RpGameCubeVertexDescBuilder *vtxDesc;
     RpGameCubeVertexSource vtxBufData;
     RwUInt8 primTypeVAT;
-    RpSkin *skin = fn_8044CCAC(geometry);
+    RpSkin *skin = RpSkinGeometryGetSkin(geometry);
 
-    vtxDesc = fn_80450448(geometry);
+    vtxDesc = VtxDescInitFast(geometry);
     VertexDataFastSetup(&vtxBufData, geometry);
 
     /* the vertex data header, the display list records, then the display lists, which are aligned
@@ -807,7 +808,7 @@ RwResEntry *fn_80450938(RpGeometry *geometry, void *owner, RwResEntry **resEntry
 
         displayListSize = _rwGCNDisplayListGetSize(vtxDesc, 1, mesh->numIndices);
         _rwGCNDisplayListInitialize(&displayLists[i], i, displayListSize, memory);
-        matrixIndices = fn_8045066C(skin, mesh, i);
+        matrixIndices = CreateMatrixIndexList(skin, mesh, i);
         IndexDataSetupFast(&displayListData, mesh->indices, matrixIndices, geometry);
         /* the original reads geometry->mesh again for this call (USA (GUPE8P) 0x80450CC4) */
         _rwGCNDisplayListFill(vtxDesc, &displayLists[i], &displayListData,

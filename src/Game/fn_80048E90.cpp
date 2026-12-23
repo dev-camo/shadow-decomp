@@ -42,31 +42,31 @@ static RwBool AttachRenderWarePlugins(void) {
     if (!RpWorldPluginAttach()) {
         return FALSE;
     }
-    if (!fn_80441028()) {
+    if (!RpCollisionPluginAttach()) {
         return FALSE;
     }
-    if (!fn_80447200()) {
+    if (!RpHAnimPluginAttach()) {
         return FALSE;
     }
-    if (!fn_8044CB90()) {
+    if (!RpSkinPluginAttach()) {
         return FALSE;
     }
     if (!fn_80037E0C()) {
         return FALSE;
     }
-    if (!fn_804A1E74()) {
+    if (!RpMatFXPluginAttach()) {
         return FALSE;
     }
-    if (!fn_80453A78()) {
+    if (!RpUVAnimPluginAttach()) {
         return FALSE;
     }
-    if (!fn_8044484C()) {
+    if (!RpDMorphPluginAttach()) {
         return FALSE;
     }
-    if (!fn_80452CDC()) {
+    if (!RpUserDataPluginAttach()) {
         return FALSE;
     }
-    if (!fn_80447640()) {
+    if (!RpPTankPluginAttach()) {
         return FALSE;
     }
     return TRUE;

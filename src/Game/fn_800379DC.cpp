@@ -226,24 +226,24 @@ extern "C" void fn_80037B84(RpClump *clump, const RwRGBA *color) {
 
 /* Sets the delta morph animation of the atomic to data. */
 static RpAtomic *fn_80037B54(RpAtomic *atomic, void *data) {
-    fn_804443A0(atomic, static_cast<RpDMorphAnimation *>(data));
+    RpDMorphAtomicSetAnimation(atomic, static_cast<RpDMorphAnimation *>(data));
     return atomic;
 }
 
 /* Advances the delta morph animation of the atomic by *data. */
 static RpAtomic *fn_80037B20(RpAtomic *atomic, void *data) {
-    fn_80444630(atomic, *static_cast<RwReal *>(data));
+    RpDMorphAtomicAddTime(atomic, *static_cast<RwReal *>(data));
     return atomic;
 }
 
 /* Sets each delta morph target weight of the atomic to *data. It does not check the weights that
- * fn_804442E4 returns, which are NULL when their allocation fails. */
+ * RpDMorphAtomicGetDMorphValues returns, which are NULL when their allocation fails. */
 static RpAtomic *fn_80037AB4(RpAtomic *atomic, void *data) {
     RpGeometry *geometry = atomic->geometry;
     if (geometry != NULL) {
-        RwInt32 count = fn_80443A54(geometry);
+        RwInt32 count = RpDMorphGeometryGetNumDMorphTargets(geometry);
         if (count > 0) {
-            RwReal *values = fn_804442E4(atomic);
+            RwReal *values = RpDMorphAtomicGetDMorphValues(atomic);
             for (RwInt32 i = 0; i < count; i++) {
                 *values++ = *static_cast<RwReal *>(data);
             }

@@ -25,7 +25,7 @@ struct UnkFrameEffect_803285BC {
 };
 CHECK_SIZEOF(UnkFrameEffect_803285BC, 0x10);
 
-/* Which effect a frame with a given id (fn_8044758C) gets (names inferred). */
+/* Which effect a frame with a given id (RpHAnimFrameGetID) gets (names inferred). */
 struct UnkFrameEffectKind_8050D888 {
     /* 0x0 */ RwInt32 frameId;
     /* 0x4 */ int launcherIndex; /* the first argument of fn_801D2C28 */
@@ -112,13 +112,13 @@ extern "C" RwFrame *fn_803281B0(RwFrame *frame, void *) {
     /* The count is unsigned, so i is compared with it as unsigned, as in the original. */
     for (int i = 0; i < sizeof(s_kinds) / sizeof(s_kinds[0]); i++) {
         /* Matching workaround: the statement below is a call whose result is dropped. The
-         * original calls fn_8044758C on the frame twice in a row (USA (GUPE8P) 0x803281D8 and
+         * original calls RpHAnimFrameGetID on the frame twice in a row (USA (GUPE8P) 0x803281D8 and
          * 0x803281E0) and uses only the second result, and the comparison accounts for one call
          * only. What the first call is in the original source (an accessor expanded twice, an
          * unused value) is unknown. Revisit when that form is identified. */
-        fn_8044758C(frame);
+        RpHAnimFrameGetID(frame);
 
-        if (s_kinds[i].frameId == fn_8044758C(frame)) {
+        if (s_kinds[i].frameId == RpHAnimFrameGetID(frame)) {
             RwMatrix *frameMatrix = RwFrameGetLTM(frame);
             Matrix34 *matrix = new Matrix34;
 

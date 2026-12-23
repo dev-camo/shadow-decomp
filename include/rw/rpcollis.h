@@ -233,29 +233,32 @@ static inline void CollWorldBoxItNext(CollWorldBoxIt *it) {
     } while (0)
 
 /* collision trees (defined in rw/plugin/collis/ctdata.c) */
-void fn_80440410(RpCollTree *tree);           /* frees a tree */
-RwUInt32 fn_8044043C(const RpCollTree *tree); /* its stream size, without its own chunk header */
-const RpCollTree *fn_80440468(const RpCollTree *tree, RwStream *stream); /* writes a tree */
-RpCollTree *fn_80440670(RwStream *stream);                               /* reads a tree */
+void _rpCollTreeDestroy(RpCollTree *tree); /* frees a tree */
+/* its stream size, without its own chunk header */
+RwUInt32 _rpCollTreeStreamGetSize(const RpCollTree *tree);
+const RpCollTree *_rpCollTreeStreamWrite(const RpCollTree *tree, RwStream *stream);
+RpCollTree *_rpCollTreeStreamRead(RwStream *stream);
 /* reads a tree in the format older than version 0x36001 */
-RpCollTree *fn_80440920(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplits, RwBBox *bbox,
-                        RwBool *failConv);
+RpCollTree *_rpCollTreeStreamReadPre36001(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplits,
+                                          RwBBox *bbox, RwBool *failConv);
 
 /* Calls callback for the triangles of a world that meet the intersection primitive (defined in
  * rw/plugin/collis/collquery.c). */
-RpWorld *fn_80442AA4(RpWorld *world, RpIntersection *intersection,
-                     RpIntersectionCallBackWorldTriangle callback, void *data);
+RpWorld *RpCollisionWorldForAllIntersections(RpWorld *world, RpIntersection *intersection,
+                                             RpIntersectionCallBackWorldTriangle callback,
+                                             void *data);
 
 /* Registers the plugin with the engine, atomics, world sectors and geometries: TRUE on success
  * (defined in rw/plugin/collis/colldata.c) */
-RwBool fn_80441028(void);
+RwBool RpCollisionPluginAttach(void);
 
 /* the plugin's registration with the engine, atomics, world sectors and geometries */
-extern RwInt32 lbl_805F1410; /* open count */
-extern RwInt32 lbl_805F1414; /* engine plugin offset */
-extern RwInt32 lbl_805F1418; /* atomic plugin offset */
-extern RwInt32 lbl_805F141C; /* geometry plugin offset */
-extern RwInt32 lbl_805F1420; /* world sector plugin offset (the intersection tests read it there) */
+extern RwInt32 _rpCollisionNumInstances;       /* open count */
+extern RwInt32 _rpCollisionGlobalRefOffset;    /* engine plugin offset */
+extern RwInt32 _rpCollisionAtomicRefOffset;    /* atomic plugin offset */
+extern RwInt32 _rpCollisionGeometryDataOffset; /* geometry plugin offset */
+/* world sector plugin offset (the intersection tests read it there) */
+extern RwInt32 _rpCollisionWorldSectorDataOffset;
 
 #ifdef __cplusplus
 }

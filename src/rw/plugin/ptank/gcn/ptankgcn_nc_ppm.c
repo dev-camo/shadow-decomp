@@ -4,8 +4,8 @@
 
 /* Writes the particles of a tank with a matrix per particle: each is the quad spanned by half its
  * matrix's right and up axes around its matrix's position. */
-asm void fn_8044920C(register RwUInt16 count, register RwUInt32 platFlags,
-                     register RpPTankData *ptankGlobal) {
+asm void _rpPTankGameCubeAsmVtxRender_NC_PPM(register RwUInt16 count, register RwUInt32 platFlags,
+                                             register RpPTankData *ptankGlobal) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the condition register and the non-volatile registers */
@@ -67,7 +67,7 @@ asm void fn_8044920C(register RwUInt16 count, register RwUInt32 platFlags,
     cmplwi   cr2, r12, 0
     cmplwi   cr1, r14, 0
     /* the matrices; f0 = (0.5, 1) */
-    lwz      r12, lbl_805EDD78
+    lwz      r12, _rwPNumber1
     lwz      r23, RpPTankData.dataMatrix.data(ptankGlobal)
     lwz      r19, RpPTankData.dataMatrix.stride(ptankGlobal)
     psq_l    f0, 0(r12), 1, 0
@@ -126,7 +126,7 @@ normals:
     /* the vertex FIFO; nothing to do without particles */
 setup_done:
     cmpwi    count, 0
-    lwz      r27, lbl_805FB0A0
+    lwz      r27, _rwFifo
     mtctr    count
     ble      done
 particle:

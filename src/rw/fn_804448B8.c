@@ -279,7 +279,7 @@ void *fn_80444E7C(void *object, RpGameCubeRenderMesh *renderMesh) {
     RpGeometry *geometry;
 
     geometry = atomic->geometry;
-    atomicOffset = lbl_805F1430;
+    atomicOffset = rpDMorphAtomicDataOffset;
     dmorphGeometry = DMORPHGEOMETRY(geometry);
     if (dmorphGeometry == NULL) {
         return object;

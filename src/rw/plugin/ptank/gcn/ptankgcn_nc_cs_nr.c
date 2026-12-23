@@ -5,8 +5,8 @@
 /* Writes the particles of a tank with the constant size: each is the quad spanned by the camera
  * axes, scaled by half the size, around its position. Also used for the constant matrix, whose axes
  * the render callback passes in place of the camera's. */
-asm void fn_80449994(register RwUInt16 count, register RwUInt32 platFlags,
-                     register RpPTankData *ptankGlobal) {
+asm void _rpPTankGameCubeAsmVtxRender_NC_CS_NR(register RwUInt16 count, register RwUInt32 platFlags,
+                                               register RpPTankData *ptankGlobal) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the condition register and the non-volatile registers */
@@ -69,7 +69,7 @@ asm void fn_80449994(register RwUInt16 count, register RwUInt32 platFlags,
     cmplwi   cr1, r14, 0
     /* the positions; r = axes[0] * size.x / 2 and u = axes[1] * size.y / 2 for every particle, f15
      * = r + u and f17 = r - u */
-    lwz      r12, lbl_805EDD78
+    lwz      r12, _rwPNumber1
     lwz      r23, RpPTankData.dataPosition.data(ptankGlobal)
     lwz      r19, RpPTankData.dataPosition.stride(ptankGlobal)
     lwz      r11, RpPTankData.cameraAxes(ptankGlobal)
@@ -143,7 +143,7 @@ normals:
     /* the vertex FIFO; nothing to do without particles */
 setup_done:
     cmpwi    count, 0
-    lwz      r27, lbl_805FB0A0
+    lwz      r27, _rwFifo
     mtctr    count
     ble      done
 particle:

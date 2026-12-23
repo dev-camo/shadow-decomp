@@ -985,9 +985,10 @@ CHECK_SIZEOF(struct RpGameCubeInstanceData, 0x14);
  *
  * Matching workaround: written as the second descriptor's address plus the remaining descriptors.
  * The natural form &vertexDescriptors[numVertexDescriptors] changes the code of all five
- * consumers (fn_8044CDC4, fn_80451A6C, _rpNativeRead, fn_804A2C90, fn_804A6CDC). It is right only
- * while RpGameCubeVertexDescriptor and RpGameCubeDisplayList have the same size (both 8 bytes,
- * checked above). Revisit when the instance record is mapped beyond its first descriptor. */
+ * consumers (_rpSkinMainResEntryCB, _rpSkinMatFXAtomicInstanceCallBack, _rpNativeRead,
+ * _rxGCChannelMaterialSetup, TriStripNBTDataSetup8). It is right only while
+ * RpGameCubeVertexDescriptor and RpGameCubeDisplayList have the same size (both 8 bytes, checked
+ * above). Revisit when the instance record is mapped beyond its first descriptor. */
 #define RPGAMECUBEINSTANCEDISPLAYLISTS(instance)                                                   \
     ((RpGameCubeDisplayList *)&(instance)->vertexDescriptors[1] +                                  \
      ((instance)->numVertexDescriptors - 1))

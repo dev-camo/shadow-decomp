@@ -18,14 +18,14 @@ struct UnkUVAnimStep_80039B94 {
  * transform. Other materials are left alone. */
 static RpMaterial *fn_80039C1C(RpMaterial *material, void *data) {
     const UnkUVAnimStep_80039B94 *step = static_cast<const UnkUVAnimStep_80039B94 *>(data);
-    if (fn_804549DC(material)) {
+    if (RpMaterialUVAnimExists(material)) {
         if (step->time >= 0.0f) {
             fn_804548EC(material, step->time);
         }
-        fn_80454964(material, step->delta);
-        RwInt32 effects = fn_804A22E4(material);
+        RpMaterialUVAnimAddAnimTime(material, step->delta);
+        RwInt32 effects = RpMatFXMaterialGetEffects(material);
         if (effects == rpMATFXEFFECTUVTRANSFORM || effects == rpMATFXEFFECTDUALUVTRANSFORM) {
-            fn_8045462C(material);
+            RpMaterialUVAnimApplyUpdate(material);
         }
     }
     return material;

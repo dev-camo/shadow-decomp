@@ -3,12 +3,13 @@
 #include "rw/rpuvanim.h"
 #include <math.h>
 
-void fn_804535C8(void *result, void *voidIFrame) {
+void RpUVAnimParamKeyFrameApply(void *result, void *voidIFrame) {
     UVANIMPARAMKEYFRAMEAPPLY((RwMatrix *)result, (RpUVAnimInterpFrame *)voidIFrame);
 }
 
 /* Interpolates between two keyframes, turning the shorter way round */
-void fn_804536B4(void *voidOut, void *voidIn1, void *voidIn2, RwReal time, void *customData) {
+void RpUVAnimParamKeyFrameInterpolate(void *voidOut, void *voidIn1, void *voidIn2, RwReal time,
+                                      void *customData) {
     RpUVAnimInterpFrame *out = voidOut;
     RpUVAnimKeyFrame *in1 = voidIn1;
     RpUVAnimKeyFrame *in2 = voidIn2;
@@ -30,7 +31,7 @@ void fn_804536B4(void *voidOut, void *voidIn1, void *voidIn2, RwReal time, void 
 }
 
 /* Blends two interpolated frames, turning the shorter way round */
-void fn_80453770(void *voidOut, void *voidIn1, void *voidIn2, RwReal alpha) {
+void RpUVAnimParamKeyFrameBlend(void *voidOut, void *voidIn1, void *voidIn2, RwReal alpha) {
     RpUVAnimInterpFrame *out = voidOut;
     RpUVAnimInterpFrame *in1 = voidIn1;
     RpUVAnimInterpFrame *in2 = voidIn2;
@@ -51,13 +52,14 @@ void fn_80453770(void *voidOut, void *voidIn1, void *voidIn2, RwReal alpha) {
 }
 
 /* the scheme does not support taking a start keyframe out or adding keyframes */
-void fn_80453818(void *voidFrame, void *voidStart) {}
+void RpUVAnimParamKeyFrameMulRecip(void *voidFrame, void *voidStart) {}
 
-void fn_8045381C(void *voidOut, void *voidIn1, void *voidIn2) {}
+void RpUVAnimParamKeyFrameAdd(void *voidOut, void *voidIn1, void *voidIn2) {}
 
 /* Sets parametric keyframe data from a matrix: the rotation from its axes, then the scales, skew
  * and translation of the matrix with that rotation (about the texture's centre) undone */
-RpUVAnimParamKeyFrameData *fn_80453820(RpUVAnimParamKeyFrameData *data, const RwMatrix *matrix) {
+RpUVAnimParamKeyFrameData *RpUVAnimParamKeyFrameDataInitFromMatrix(RpUVAnimParamKeyFrameData *data,
+                                                                   const RwMatrix *matrix) {
     RwMatrix unrotated = *matrix;
     RwV3d axis = {0.0f, 0.0f, 1.0f};
 

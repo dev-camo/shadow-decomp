@@ -27,7 +27,8 @@ extern "C" {
 #define SKINPIPELINEMATFX 2
 #define SKINPIPELINETOON 3
 
-/* the pipelines fn_80451D60 opens (inferred); the toon bit is passed but opens nothing */
+/* the pipelines _rpSkinPipelinesCreate opens (inferred); the toon bit is passed but opens
+ * nothing */
 #define SKINPIPELINEOPENGENERIC 0x1
 #define SKINPIPELINEOPENMATFX 0x2
 #define SKINPIPELINEOPENTOON 0x4
@@ -98,7 +99,7 @@ typedef struct SkinGlobals {
 } SkinGlobals;
 CHECK_SIZEOF(SkinGlobals, 0x40);
 
-extern SkinGlobals lbl_8056D708;
+extern SkinGlobals _rpSkinGlobals;
 
 /* The streams and sizes the vertex skinning kernels work on */
 typedef struct SkinKernelParams {
@@ -124,57 +125,61 @@ CHECK_SIZEOF(SkinVertexBuffer, 0x2);
 #define SKINVERTEXBUFFER(vertices) ((SkinVertexBuffer *)(SKINVERTEXBUFFERENTRY(vertices) + 1))
 
 #define RPSKINATOMICGETDATA(atomic)                                                                \
-    RWPLUGINOFFSET(SkinAtomicData, atomic, lbl_8056D708.atomicOffset)
+    RWPLUGINOFFSET(SkinAtomicData, atomic, _rpSkinGlobals.atomicOffset)
 #define RPSKINGEOMETRYGETDATA(geometry)                                                            \
-    (*RWPLUGINOFFSET(RpSkin *, geometry, lbl_8056D708.geometryOffset))
+    (*RWPLUGINOFFSET(RpSkin *, geometry, _rpSkinGlobals.geometryOffset))
 
 /* skins */
-RwBool fn_8044BAB4(RpSkin *skin); /* destroys the split data */
-RwStream *fn_8044BB18(RwStream *stream, const RpSkin *skin);
-RwStream *fn_8044BBFC(RwStream *stream, RpSkin *skin);
-RwInt32 fn_8044BDBC(const RpSkin *skin);
-RwBool fn_8044CB90(void); /* attaches the plugin */
-RpAtomic *fn_8044CC98(RpAtomic *atomic, RpHAnimHierarchy *hierarchy);
-RpSkin *fn_8044CCAC(RpGeometry *geometry);
-RpGeometry *fn_8044CCC0(RpGeometry *geometry, RpSkin *skin);
-RpSkin *fn_8044CD4C(RpSkin *skin);
-RwUInt32 *fn_8044CDBC(RpSkin *skin);
+RwBool _rpSkinSplitDataDestroy(RpSkin *skin);
+RwStream *_rpSkinSplitDataStreamWrite(RwStream *stream, const RpSkin *skin);
+RwStream *_rpSkinSplitDataStreamRead(RwStream *stream, RpSkin *skin);
+RwInt32 _rpSkinSplitDataStreamGetSize(const RpSkin *skin);
+RwBool RpSkinPluginAttach(void);
+RpAtomic *RpSkinAtomicSetHAnimHierarchy(RpAtomic *atomic, RpHAnimHierarchy *hierarchy);
+RpSkin *RpSkinGeometryGetSkin(RpGeometry *geometry);
+RpGeometry *RpSkinGeometrySetSkin(RpGeometry *geometry, RpSkin *skin);
+RpSkin *RpSkinDestroy(RpSkin *skin);
+RwUInt32 *RpSkinGetVertexBoneIndices(RpSkin *skin);
 
-/* GameCube (inferred from their use) */
-void *fn_8044D924(void *object, RpGameCubeRenderMesh *pipeData); /* instance */
-void *fn_8044DA3C(void *object, RpGameCubeRenderMesh *pipeData); /* reinstance */
-void *fn_8044DE74(void *object, RpGameCubeRenderMesh *pipeData); /* render */
+/* GameCube */
+void *_rpSkinInstanceCallback(void *object, RpGameCubeRenderMesh *pipeData);
+void *_rpSkinAtomicReinstanceCallBack(void *object, RpGameCubeRenderMesh *pipeData);
+void *_rpSkinRenderCallback(void *object, RpGameCubeRenderMesh *pipeData);
 /* loads a bone matrix into the GX position (and normal) matrix at index */
-void fn_8044DC4C(RwMatrix *matrix, RwUInt32 index, RwBool normals);
+void _rpSkinLoadMatrix(RwMatrix *matrix, RwUInt32 index, RwBool normals);
 /* loads the bone matrices of a split mesh */
-void fn_8044DD1C(RpSkin *skin, RwUInt32 mesh, RwBool normals);
-RpGeometry *fn_8044E6BC(RpGeometry *geometry);   /* instances a skinned geometry */
-RpGeometry *fn_8044E758(RpGeometry *geometry);   /* releases a skin's instance data */
-RwInt32 fn_8044E7D0(const RpGeometry *geometry); /* native stream size */
-RwStream *fn_8044E89C(RwStream *stream, const RpGeometry *geometry); /* native stream write */
-RwStream *fn_8044EAD0(RwStream *stream, RpGeometry *geometry);       /* native stream read */
-RwInt32 fn_8044EE3C(const RpAtomic *atomic);                         /* atomic stream size */
-/* the instancing of the skin's geometry (inferred) */
-RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **resEntryOwner);
-RwResEntry *fn_80450938(RpGeometry *geometry, void *owner, RwResEntry **resEntryOwner);
+void _rpSkinLoadMatrixPalette(RpSkin *skin, RwUInt32 mesh, RwBool normals);
+RpGeometry *_rpSkinInitialize(RpGeometry *geometry);           /* instances a skinned geometry */
+RpGeometry *_rpSkinDeinitialize(RpGeometry *geometry);         /* releases a skin's instance data */
+RwInt32 _rpSkinGeometryNativeSize(const RpGeometry *geometry); /* native stream size */
+/* native stream write */
+RwStream *_rpSkinGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry);
+/* native stream read */
+RwStream *_rpSkinGeometryNativeRead(RwStream *stream, RpGeometry *geometry);
+RwInt32 _rpSkinAtomicNativeSize(const RpAtomic *atomic); /* atomic stream size */
+/* the instancing of the skin's geometry */
+RwResEntry *_rwDlGeometrySkinInstanceOptimized(RpGeometry *geometry, void *owner,
+                                               RwResEntry **resEntryOwner);
+RwResEntry *_rwDlGeometrySkinInstanceFast(RpGeometry *geometry, void *owner,
+                                          RwResEntry **resEntryOwner);
 /* the callbacks of the material effects pipeline: instance, reinstance and render */
-RpAtomic *fn_80451A6C(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
-RpAtomic *fn_80451B20(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
-RpAtomic *fn_80451BCC(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
-RwBool fn_80451D60(RwUInt32 flags);                    /* opens the pipelines */
-RwBool fn_80451E0C(void);                              /* closes the pipelines */
-RpAtomic *fn_80451E6C(RpAtomic *atomic, RwInt32 type); /* sets the skin pipeline */
+RpAtomic *_rpSkinMatFXAtomicInstanceCallBack(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
+RpAtomic *_rpSkinMatFXAtomicReinstanceCallBack(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
+RpAtomic *_rpSkinMatFXRenderCallback(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
+RwBool _rpSkinPipelinesCreate(RwUInt32 flags);                    /* opens the pipelines */
+RwBool _rpSkinPipelinesDestroy(void);                             /* closes the pipelines */
+RpAtomic *_rpSkinPipelinesAttach(RpAtomic *atomic, RwInt32 type); /* sets the skin pipeline */
 
 /* the skinning kernels (GameCube, hand-written assembly): the bone matrices, then the vertices with
  * up to two, three or four weights, positions alone or with normals */
-void fn_80450D6C(RwMatrix *matrices, RwMatrix *skinToBone, RwMatrix *boneMatrices, RwMatrix *toSkin,
-                 RwUInt8 *boneIds, RwUInt32 numBoneIds);
-void fn_80450F68(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
-void fn_80451080(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
-void fn_80451254(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
-void fn_804513C4(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
-void fn_80451618(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
-void fn_804517C8(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
+void _rpSkinMatrixBlendUpdateASM(RwMatrix *matrices, RwMatrix *skinToBone, RwMatrix *boneMatrices,
+                                 RwMatrix *toSkin, RwUInt8 *boneIds, RwUInt32 numBoneIds);
+void _rwDlSkinUpdate2WeightsP(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
+void _rwDlSkinUpdate2WeightsPN(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
+void _rwDlSkinUpdate3WeightsP(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
+void _rwDlSkinUpdate3WeightsPN(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
+void _rwDlSkinUpdate4WeightsP(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
+void _rwDlSkinUpdate4WeightsPN(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
 
 #ifdef __cplusplus
 }

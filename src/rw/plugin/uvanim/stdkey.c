@@ -4,16 +4,16 @@
 
 /* Sets a keyframe to a transform matrix in the animation's scheme. The original returns FALSE on
  * every path, whether or not the matrix conversion succeeds. */
-RwBool fn_80453018(const RtAnimAnimation *animation, RpUVAnimKeyFrame *keyFrame,
-                   RpUVAnimKeyFrame *prevFrame, RwReal time, const RwMatrix *matrix) {
+RwBool RpUVAnimKeyFrameInit(const RtAnimAnimation *animation, RpUVAnimKeyFrame *keyFrame,
+                            RpUVAnimKeyFrame *prevFrame, RwReal time, const RwMatrix *matrix) {
     keyFrame->prevFrame = prevFrame;
     keyFrame->time = time;
     if (animation->interpInfo->typeID == lbl_8056D77C.typeID &&
-        fn_80453594(&keyFrame->data.linear, matrix) != NULL) {
+        RpUVAnimLinearKeyFrameDataInitFromMatrix(&keyFrame->data.linear, matrix) != NULL) {
         return FALSE;
     }
     if (animation->interpInfo->typeID == lbl_8056D7AC.typeID &&
-        fn_80453820(&keyFrame->data.param, matrix) != NULL) {
+        RpUVAnimParamKeyFrameDataInitFromMatrix(&keyFrame->data.param, matrix) != NULL) {
         return FALSE;
     }
     return FALSE;
@@ -21,7 +21,7 @@ RwBool fn_80453018(const RtAnimAnimation *animation, RpUVAnimKeyFrame *keyFrame,
 
 /* Reads an animation's keyframes: the custom data, then each keyframe's time and data and the index
  * of the keyframe it follows */
-RtAnimAnimation *fn_804530CC(RwStream *stream, RtAnimAnimation *animation) {
+RtAnimAnimation *RpUVAnimKeyFrameStreamRead(RwStream *stream, RtAnimAnimation *animation) {
     RwInt32 flags;
     RwInt32 prevIndex;
     RpUVAnimCustomData *customData;
@@ -32,7 +32,7 @@ RtAnimAnimation *fn_804530CC(RwStream *stream, RtAnimAnimation *animation) {
     if (RwStreamReadInt32(stream, &flags, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    customData = fn_80454374(stream);
+    customData = _rpUVAnimCustomDataStreamRead(stream);
     if (customData == NULL) {
         return NULL;
     }
@@ -55,7 +55,7 @@ RtAnimAnimation *fn_804530CC(RwStream *stream, RtAnimAnimation *animation) {
 }
 
 /* Writes an animation's keyframes */
-RwBool fn_804531B0(const RtAnimAnimation *animation, RwStream *stream) {
+RwBool RpUVAnimKeyFrameStreamWrite(const RtAnimAnimation *animation, RwStream *stream) {
     RwInt32 flags = 0;
     RwInt32 prevIndex;
     RwInt32 numFrames;
@@ -66,7 +66,7 @@ RwBool fn_804531B0(const RtAnimAnimation *animation, RwStream *stream) {
     if (RwStreamWriteInt32(stream, &flags, sizeof(RwInt32)) == NULL) {
         return FALSE;
     }
-    if (fn_8045441C(animation->customData, stream) == NULL) {
+    if (_rpUVAnimCustomDataStreamWrite(animation->customData, stream) == NULL) {
         return FALSE;
     }
 
@@ -87,10 +87,10 @@ RwBool fn_804531B0(const RtAnimAnimation *animation, RwStream *stream) {
 }
 
 /* The stream size of an animation's keyframes */
-RwInt32 fn_804532A4(const RtAnimAnimation *animation) {
+RwInt32 RpUVAnimKeyFrameStreamGetSize(const RtAnimAnimation *animation) {
     RwInt32 size;
 
-    size = fn_80454494(animation->customData) + sizeof(RwInt32);
+    size = _rpUVAnimCustomDataStreamGetSize(animation->customData) + sizeof(RwInt32);
     size += animation->numFrames * sizeof(RpUVAnimKeyFrame);
     return size;
 }

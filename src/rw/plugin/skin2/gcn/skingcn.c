@@ -7,12 +7,12 @@
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
 
-SkinGlobals lbl_8056D708 = {0};
+SkinGlobals _rpSkinGlobals = {0};
 
 /* Destroy callback of a skinned geometry's instance data, run before its resource entry is freed:
  * frees the separate entry the skinned vertices are computed into, restores the borrowed bind-pose
  * buffers to the vertex descriptors and clears the skin's or atomic's pointers to them */
-static void fn_8044CDC4(RwResEntry *resEntry) {
+static void _rpSkinMainResEntryCB(RwResEntry *resEntry) {
     RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(resEntry + 1);
     RpGeometry *geom;
     RwUInt32 flags;
@@ -47,7 +47,7 @@ static void fn_8044CDC4(RwResEntry *resEntry) {
 }
 
 /* Destroys an instanced vertex buffer once the GPU is done with it */
-static void fn_8044CEE0(RwResEntry *resEntry) {
+static void _rpSkinResEntryWaitDone(RwResEntry *resEntry) {
     SkinVertexBuffer *buffer = (SkinVertexBuffer *)(resEntry + 1);
 
     RPGAMECUBEWAITDRAWSYNC(buffer->syncToken);
@@ -56,14 +56,14 @@ static void fn_8044CEE0(RwResEntry *resEntry) {
 /* Prepares the vertex buffers that the skin is computed into: the bind-pose buffers move to the
  * owner the first time, a buffer the GPU is still reading is replaced, and a new buffer is
  * allocated as a resource entry when there is none */
-RwBool fn_8044CF68(RpSkin *skin, RpAtomic *atomic, RpGameCubeInstanceData *vbHeader,
-                   RpGameCubeRenderMesh *pipeData) {
+RwBool _rpSkinVertexBuffersUpdate(RpSkin *skin, RpAtomic *atomic, RpGameCubeInstanceData *vbHeader,
+                                  RpGameCubeRenderMesh *pipeData) {
     RwResEntry *childResEntry;
     RwResEntry *parentResEntry;
     RpGeometry *geometry = atomic->geometry;
 
     RwResourcesUseResEntry(pipeData->repEntry);
-    pipeData->repEntry->destroyNotify = fn_8044CDC4;
+    pipeData->repEntry->destroyNotify = _rpSkinMainResEntryCB;
 
     if (((RwObject *)pipeData->repEntry->owner)->type == rpATOMIC) {
         SkinAtomicData *atomicData = RPSKINATOMICGETDATA(pipeData->repEntry->owner);
@@ -122,8 +122,9 @@ RwBool fn_8044CF68(RpSkin *skin, RpAtomic *atomic, RpGameCubeInstanceData *vbHea
             }
         }
 
-        childResEntry = RwResourcesAllocateResEntry(
-            atomic, (RwResEntry **)&vbHeader->vertexDescriptors[0].data, size, fn_8044CEE0);
+        childResEntry =
+            RwResourcesAllocateResEntry(atomic, (RwResEntry **)&vbHeader->vertexDescriptors[0].data,
+                                        size, _rpSkinResEntryWaitDone);
         if (geometry->numMorphTargets == 1) {
             parentResEntry = geometry->repEntry;
         } else {
@@ -156,8 +157,8 @@ RwBool fn_8044CF68(RpSkin *skin, RpAtomic *atomic, RpGameCubeInstanceData *vbHea
 /* Updates the skin's bone matrices from the hierarchy: the bone's frame or the hierarchy's matrix,
  * after the skin-to-bone matrix, and for skins drawn with the atomic's frame, before the inverse of
  * that frame */
-void fn_8044D344(RwMatrix *matDst, const RpSkin *skin, const RwMatrix *ltm,
-                 RpHAnimHierarchy *hierarchy) {
+void _rpSkinMatrixBlendUpdate(RwMatrix *matDst, const RpSkin *skin, const RwMatrix *ltm,
+                              RpHAnimHierarchy *hierarchy) {
     if (hierarchy == NULL) {
         return;
     }
@@ -198,8 +199,8 @@ void fn_8044D344(RwMatrix *matDst, const RpSkin *skin, const RwMatrix *ltm,
 
             transMatrix.flags = 0;
             RwMatrixMultiply(&transMatrix, ltm, &_RwDlInvCamLTM);
-            fn_80450D6C(matDst, skin->skinToBoneMatrices, hierarchy->pMatrixArray, &transMatrix,
-                        skin->boneIds, skin->numBoneIds);
+            _rpSkinMatrixBlendUpdateASM(matDst, skin->skinToBoneMatrices, hierarchy->pMatrixArray,
+                                        &transMatrix, skin->boneIds, skin->numBoneIds);
         }
     } else {
         RwMatrix *lastMatrix;
@@ -212,14 +213,14 @@ void fn_8044D344(RwMatrix *matDst, const RpSkin *skin, const RwMatrix *ltm,
         } else {
             lastMatrix = &_RwDlInvCamLTM;
         }
-        fn_80450D6C(matDst, skin->skinToBoneMatrices, hierarchy->pMatrixArray, lastMatrix,
-                    skin->boneIds, skin->numBoneIds);
+        _rpSkinMatrixBlendUpdateASM(matDst, skin->skinToBoneMatrices, hierarchy->pMatrixArray,
+                                    lastMatrix, skin->boneIds, skin->numBoneIds);
     }
 }
 
 /* Skins the positions of a geometry into dstVertices */
-void fn_8044D554(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, void *dstVertices,
-                 RpGameCubeVertexFormat *vtxFmt, RwInt32 numVertices) {
+void _rpSkinBlendBodyP(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, void *dstVertices,
+                       RpGameCubeVertexFormat *vtxFmt, RwInt32 numVertices) {
     RwUInt32 gqr5value; /* GQR5 is restored after the kernels */
     /* GQR5 passes through this register to and from gqr5value */
     register RwUInt32 tmp;
@@ -267,13 +268,13 @@ void fn_8044D554(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, void *d
         break;
     }
     case 2:
-        fn_80450F68(matrixCache, skin, &asmData);
+        _rwDlSkinUpdate2WeightsP(matrixCache, skin, &asmData);
         break;
     case 3:
-        fn_80451254(matrixCache, skin, &asmData);
+        _rwDlSkinUpdate3WeightsP(matrixCache, skin, &asmData);
         break;
     case 4:
-        fn_80451618(matrixCache, skin, &asmData);
+        _rwDlSkinUpdate4WeightsP(matrixCache, skin, &asmData);
         break;
     }
 
@@ -290,9 +291,9 @@ void fn_8044D554(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, void *d
 }
 
 /* Skins the positions and normals of a geometry */
-void fn_8044D6E8(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, void *srcNormals,
-                 void *dstVertices, void *dstNormals, RpGameCubeVertexFormat *vtxFmt,
-                 RwInt32 numVertices) {
+void _rpSkinBlendBodyPN(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, void *srcNormals,
+                        void *dstVertices, void *dstNormals, RpGameCubeVertexFormat *vtxFmt,
+                        RwInt32 numVertices) {
     RwUInt32 gqr5value; /* GQR5 is restored after the kernels */
     /* GQR5 passes through this register to and from gqr5value */
     register RwUInt32 tmp;
@@ -352,13 +353,13 @@ void fn_8044D6E8(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, void *s
         break;
     }
     case 2:
-        fn_80451080(matrixCache, skin, &asmData);
+        _rwDlSkinUpdate2WeightsPN(matrixCache, skin, &asmData);
         break;
     case 3:
-        fn_804513C4(matrixCache, skin, &asmData);
+        _rwDlSkinUpdate3WeightsPN(matrixCache, skin, &asmData);
         break;
     case 4:
-        fn_804517C8(matrixCache, skin, &asmData);
+        _rwDlSkinUpdate4WeightsPN(matrixCache, skin, &asmData);
         break;
     }
 
@@ -378,12 +379,12 @@ void fn_8044D6E8(RpSkin *skin, RwMatrix *matrixCache, void *srcVertices, void *s
 /* Instances a skinned geometry: rigid skins and toon skins drawn with the frame use the skin
  * instancing, others the generic instancing; geometries with native data use the native skin
  * instancing in render mode 1 */
-void *fn_8044D924(void *object, RpGameCubeRenderMesh *pipeData) {
+void *_rpSkinInstanceCallback(void *object, RpGameCubeRenderMesh *pipeData) {
     void *owner;
     RpAtomic *atomic = object;
     RpGeometry *geometry = atomic->geometry;
     RwResEntry **resEntryOwner;
-    RpSkin *skin = fn_8044CCAC(geometry);
+    RpSkin *skin = RpSkinGeometryGetSkin(geometry);
 
     if (geometry->numMorphTargets != 1) {
         owner = atomic;
@@ -396,7 +397,8 @@ void *fn_8044D924(void *object, RpGameCubeRenderMesh *pipeData) {
     if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
         if (geometry->flags & rpGEOMETRYNATIVEINSTANCE) {
             if (_RwDlPreInstanceOptimize == 1) {
-                pipeData->repEntry = fn_8044F9E4(geometry, owner, resEntryOwner);
+                pipeData->repEntry =
+                    _rwDlGeometrySkinInstanceOptimized(geometry, owner, resEntryOwner);
             } else {
                 pipeData->repEntry = _rwDlGeometryInstanceFast(geometry, owner, resEntryOwner);
             }
@@ -405,12 +407,12 @@ void *fn_8044D924(void *object, RpGameCubeRenderMesh *pipeData) {
         }
     } else if (geometry->flags & rpGEOMETRYNATIVEINSTANCE) {
         if (_RwDlPreInstanceOptimize == 1) {
-            pipeData->repEntry = fn_8044F9E4(geometry, owner, resEntryOwner);
+            pipeData->repEntry = _rwDlGeometrySkinInstanceOptimized(geometry, owner, resEntryOwner);
         } else {
-            pipeData->repEntry = fn_80450938(geometry, owner, resEntryOwner);
+            pipeData->repEntry = _rwDlGeometrySkinInstanceFast(geometry, owner, resEntryOwner);
         }
     } else {
-        pipeData->repEntry = fn_80450938(geometry, owner, resEntryOwner);
+        pipeData->repEntry = _rwDlGeometrySkinInstanceFast(geometry, owner, resEntryOwner);
     }
     geometry->lockedSinceLastInst = 0;
     return atomic;
@@ -418,7 +420,7 @@ void *fn_8044D924(void *object, RpGameCubeRenderMesh *pipeData) {
 
 /* Reinstances a skinned geometry: updates the bone matrices and skins the vertices into a fresh
  * vertex buffer */
-void *fn_8044DA3C(void *object, RpGameCubeRenderMesh *pipeData) {
+void *_rpSkinAtomicReinstanceCallBack(void *object, RpGameCubeRenderMesh *pipeData) {
     RpGameCubeInstanceData *vbHeader;
     RpAtomic *atomic = object;
     RpGeometry *geometry = atomic->geometry;
@@ -466,30 +468,33 @@ void *fn_8044DA3C(void *object, RpGameCubeRenderMesh *pipeData) {
             vbHeader->vertexDescriptors[0].data = tmpPositions;
         }
 
-        if (!fn_8044CF68(skin, atomic, vbHeader, pipeData)) {
+        if (!_rpSkinVertexBuffersUpdate(skin, atomic, vbHeader, pipeData)) {
             return NULL;
         }
-        fn_8044D344(lbl_8056D708.matrixCache, skin, RwFrameGetLTM(atomic->object.parent),
-                    RPSKINATOMICGETDATA(atomic)->hierarchy);
+        _rpSkinMatrixBlendUpdate(_rpSkinGlobals.matrixCache, skin,
+                                 RwFrameGetLTM(atomic->object.parent),
+                                 RPSKINATOMICGETDATA(atomic)->hierarchy);
         if (geometry->flags & rpGEOMETRYNORMALS) {
-            fn_8044D6E8(skin, lbl_8056D708.matrixCache, *positions, *normals,
-                        vbHeader->vertexDescriptors[0].data, vbHeader->vertexDescriptors[1].data,
-                        GAMECUBEVERTEXFORMAT(geometry), geometry->numVertices);
+            _rpSkinBlendBodyPN(skin, _rpSkinGlobals.matrixCache, *positions, *normals,
+                               vbHeader->vertexDescriptors[0].data,
+                               vbHeader->vertexDescriptors[1].data, GAMECUBEVERTEXFORMAT(geometry),
+                               geometry->numVertices);
         } else {
-            fn_8044D554(skin, lbl_8056D708.matrixCache, *positions,
-                        vbHeader->vertexDescriptors[0].data, GAMECUBEVERTEXFORMAT(geometry),
-                        geometry->numVertices);
+            _rpSkinBlendBodyP(skin, _rpSkinGlobals.matrixCache, *positions,
+                              vbHeader->vertexDescriptors[0].data, GAMECUBEVERTEXFORMAT(geometry),
+                              geometry->numVertices);
         }
     } else {
-        fn_8044D344(lbl_8056D708.matrixCache, skin, RwFrameGetLTM(atomic->object.parent),
-                    RPSKINATOMICGETDATA(atomic)->hierarchy);
+        _rpSkinMatrixBlendUpdate(_rpSkinGlobals.matrixCache, skin,
+                                 RwFrameGetLTM(atomic->object.parent),
+                                 RPSKINATOMICGETDATA(atomic)->hierarchy);
     }
     return object;
 }
 
 /* Loads a bone matrix into a GX position (and normal) matrix slot: RenderWare matrices are column
  * vectors with the x and z axes the other way round */
-void fn_8044DC4C(RwMatrix *matrix, RwUInt32 index, RwBool normals) {
+void _rpSkinLoadMatrix(RwMatrix *matrix, RwUInt32 index, RwBool normals) {
     Mtx mtx;
 
     mtx[0][0] = -matrix->right.x;
@@ -511,7 +516,7 @@ void fn_8044DC4C(RwMatrix *matrix, RwUInt32 index, RwBool normals) {
 }
 
 /* Loads the bone matrices that a split mesh uses into consecutive GX matrix slots */
-void fn_8044DD1C(RpSkin *skin, RwUInt32 mesh, RwBool normals) {
+void _rpSkinLoadMatrixPalette(RpSkin *skin, RwUInt32 mesh, RwBool normals) {
     RwUInt8 i;
     RwUInt8 index;
     RwUInt8 count;
@@ -526,7 +531,7 @@ void fn_8044DD1C(RpSkin *skin, RwUInt32 mesh, RwBool normals) {
         RwUInt8 run = skin->skinSplitData.meshRLE[index + i * 2 + 1];
 
         for (j = 0; j < run; j++) {
-            fn_8044DC4C(&lbl_8056D708.matrixCache[start + j], matrixID, normals);
+            _rpSkinLoadMatrix(&_rpSkinGlobals.matrixCache[start + j], matrixID, normals);
             matrixID += 3;
         }
     }
@@ -534,7 +539,7 @@ void fn_8044DD1C(RpSkin *skin, RwUInt32 mesh, RwBool normals) {
 
 /* Renders a skinned atomic: rigid skins load their bone matrices up front, or per mesh when split;
  * each mesh sets its texture and material color and calls its display list */
-void *fn_8044DE74(void *object, RpGameCubeRenderMesh *pipeData) {
+void *_rpSkinRenderCallback(void *object, RpGameCubeRenderMesh *pipeData) {
     RwUInt32 numMeshes;
     RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
     RpGameCubeDisplayList *dList;
@@ -550,7 +555,7 @@ void *fn_8044DE74(void *object, RpGameCubeRenderMesh *pipeData) {
     ltm = RwFrameGetLTM(((RpAtomic *)object)->object.parent);
     _rwDlVtxFmtSetup(GAMECUBEVERTEXFORMAT(((RpAtomic *)object)->geometry), pipeData);
 
-    skin = fn_8044CCAC(((RpAtomic *)object)->geometry);
+    skin = RpSkinGeometryGetSkin(((RpAtomic *)object)->geometry);
     if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
         _rwDlTransformSetup(ltm, (pipeData->geometryFlags & rpGEOMETRYNORMALS) ? TRUE : FALSE);
     } else {
@@ -571,8 +576,8 @@ void *fn_8044DE74(void *object, RpGameCubeRenderMesh *pipeData) {
     /* rigid skins load all their bone matrices up front */
     if (skin->maxNumWeightsForVertex == 1 && skin->skinSplitData.numMeshes == 0) {
         for (i = 0; i < skin->numBoneIds; i++) {
-            fn_8044DC4C(&lbl_8056D708.matrixCache[skin->boneIds[i]], i * 3,
-                        (pipeData->geometryFlags & rpGEOMETRYNORMALS) ? TRUE : FALSE);
+            _rpSkinLoadMatrix(&_rpSkinGlobals.matrixCache[skin->boneIds[i]], i * 3,
+                              (pipeData->geometryFlags & rpGEOMETRYNORMALS) ? TRUE : FALSE);
         }
     }
 
@@ -594,8 +599,9 @@ void *fn_8044DE74(void *object, RpGameCubeRenderMesh *pipeData) {
                         mesh->material->surfaceProps.ambient);
             }
             if (skin->maxNumWeightsForVertex == 1 && skin->skinSplitData.numMeshes != 0) {
-                fn_8044DD1C(skin, pipeData->meshHeader->numMeshes - (numMeshes + 1),
-                            (pipeData->geometryFlags & rpGEOMETRYNORMALS) ? TRUE : FALSE);
+                _rpSkinLoadMatrixPalette(skin, pipeData->meshHeader->numMeshes - (numMeshes + 1),
+                                         (pipeData->geometryFlags & rpGEOMETRYNORMALS) ? TRUE
+                                                                                       : FALSE);
             }
             GXCallDisplayList(dList->data, dList->size);
             dList++;
@@ -609,8 +615,9 @@ void *fn_8044DE74(void *object, RpGameCubeRenderMesh *pipeData) {
                         mesh->material->surfaceProps.ambient);
             }
             if (skin->maxNumWeightsForVertex == 1 && skin->skinSplitData.numMeshes != 0) {
-                fn_8044DD1C(skin, pipeData->meshHeader->numMeshes - (numMeshes + 1),
-                            (pipeData->geometryFlags & rpGEOMETRYNORMALS) ? TRUE : FALSE);
+                _rpSkinLoadMatrixPalette(skin, pipeData->meshHeader->numMeshes - (numMeshes + 1),
+                                         (pipeData->geometryFlags & rpGEOMETRYNORMALS) ? TRUE
+                                                                                       : FALSE);
             }
             GXCallDisplayList(dList->data, dList->size);
             dList++;
@@ -628,7 +635,7 @@ void *fn_8044DE74(void *object, RpGameCubeRenderMesh *pipeData) {
 /* Prepares a skin's weights for the kernels: each vertex's weights are sorted heaviest first with
  * their bone indices, and for skins with more than one weight per vertex they are stored as bytes
  * (1.0 is 128) that add up to at least 128, with the bone indices as bytes in the same order */
-static RpSkin *fn_8044E408(RpSkin *skin, RwUInt32 numVertices) {
+static RpSkin *_rpSkinCreate(RpSkin *skin, RwUInt32 numVertices) {
     RwUInt32 i;
 
     skin->positions = NULL;
@@ -709,7 +716,7 @@ static RpSkin *fn_8044E408(RpSkin *skin, RwUInt32 numVertices) {
 
 /* Prepares a geometry's skin for instancing: native geometries have their vertices and normals
  * marked for reinstancing, others get the byte weights the kernels read */
-RpGeometry *fn_8044E6BC(RpGeometry *geometry) {
+RpGeometry *_rpSkinInitialize(RpGeometry *geometry) {
     RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
 
     if (skin != NULL) {
@@ -721,7 +728,7 @@ RpGeometry *fn_8044E6BC(RpGeometry *geometry) {
             }
             skin->positions = NULL;
             skin->normals = NULL;
-        } else if (fn_8044E408(skin, geometry->numVertices) == NULL) {
+        } else if (_rpSkinCreate(skin, geometry->numVertices) == NULL) {
             return NULL;
         }
     }
@@ -729,7 +736,7 @@ RpGeometry *fn_8044E6BC(RpGeometry *geometry) {
 }
 
 /* Releases a geometry's skin data for the kernels */
-RpGeometry *fn_8044E758(RpGeometry *geometry) {
+RpGeometry *_rpSkinDeinitialize(RpGeometry *geometry) {
     RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
 
     if (skin->weights != NULL) {

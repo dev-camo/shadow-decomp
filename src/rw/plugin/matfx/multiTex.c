@@ -15,8 +15,8 @@ typedef struct MultiTextureStreamHeader {
 } MultiTextureStreamHeader;
 CHECK_SIZEOF(MultiTextureStreamHeader, 0x4);
 
-RwModuleInfo lbl_805EDF68 = {0, 0};
-rpMultiTexturePlatform lbl_805E32D8[rpMTNUMPLATFORMS]; /* each platform's material plugin */
+RwModuleInfo _rpMultiTextureModule = {0, 0};
+rpMultiTexturePlatform RegEntries[rpMTNUMPLATFORMS]; /* each platform's material plugin */
 
 /* Creates an empty texture set of numTextures textures for a platform (name inferred) */
 static inline RpMultiTexture *MultiTextureCreate(rpMultiTexturePlatform *platform,
@@ -51,30 +51,30 @@ static inline void MultiTextureDestroy(RpMultiTexture *multiTexture) {
         }
     }
     if (multiTexture->effect != NULL) {
-        fn_804A9674(multiTexture->effect);
+        RpMTEffectDestroy(multiTexture->effect);
         multiTexture->effect = NULL;
     }
     RwFree(multiTexture);
 }
 
-static void *fn_804A869C(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805EDF68.numInstances++;
-    fn_804A9158();
+static void *MultiTextureOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    _rpMultiTextureModule.numInstances++;
+    _rpMTEffectOpen();
     return instance;
 }
 
-static void *fn_804A86DC(void *instance, RwInt32 offset, RwInt32 size) {
-    fn_804A9274();
-    lbl_805EDF68.numInstances--;
+static void *MultiTextureClose(void *instance, RwInt32 offset, RwInt32 size) {
+    _rpMTEffectClose();
+    _rpMultiTextureModule.numInstances--;
     return instance;
 }
 
-static void *fn_804A871C(void *object, RwInt32 offset, RwInt32 size) {
+static void *MultiTextureConstructor(void *object, RwInt32 offset, RwInt32 size) {
     *RWPLUGINOFFSET(RpMultiTexture *, object, offset) = NULL;
     return object;
 }
 
-static void *fn_804A8728(void *object, RwInt32 offset, RwInt32 size) {
+static void *MultiTextureDestructor(void *object, RwInt32 offset, RwInt32 size) {
     RpMultiTexture *multiTexture = *RWPLUGINOFFSET(RpMultiTexture *, object, offset);
 
     if (multiTexture != NULL) {
@@ -84,7 +84,8 @@ static void *fn_804A8728(void *object, RwInt32 offset, RwInt32 size) {
     return object;
 }
 
-static void *fn_804A87D8(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *MultiTextureCopy(void *dstObject, const void *srcObject, RwInt32 offset,
+                              RwInt32 size) {
     const RpMultiTexture *src = *RWPLUGINOFFSET(RpMultiTexture *, srcObject, offset);
     RpMultiTexture *dst;
     RwUInt32 i;
@@ -99,14 +100,14 @@ static void *fn_804A87D8(void *dstObject, const void *srcObject, RwInt32 offset,
     *RWPLUGINOFFSET(RpMultiTexture *, dstObject, offset) = dst;
 
     for (i = 0; i < src->numTextures; i++) {
-        fn_804A9030(dst, i, fn_804A90A0(src, i));
-        fn_804A90B0(dst, i, fn_804A90BC(src, i));
+        RpMultiTextureSetTexture(dst, i, RpMultiTextureGetTexture(src, i));
+        RpMultiTextureSetCoords(dst, i, RpMultiTextureGetCoords(src, i));
     }
-    fn_804A8FCC(dst, fn_804A9028(src));
+    RpMultiTextureSetEffect(dst, RpMultiTextureGetEffect(src));
     return dstObject;
 }
 
-static RwInt32 fn_804A8924(const void *object, RwInt32 offset, RwInt32 size) {
+static RwInt32 MultiTextureStreamGetSize(const void *object, RwInt32 offset, RwInt32 size) {
     const RpMultiTexture *multiTexture = *RWPLUGINOFFSET(RpMultiTexture *, object, offset);
     RwInt32 streamSize = 0;
     RwUInt32 i;
@@ -115,7 +116,7 @@ static RwInt32 fn_804A8924(const void *object, RwInt32 offset, RwInt32 size) {
         /* the library version, the header and the coordinate sets */
         streamSize = multiTexture->numTextures + sizeof(RwInt32) + sizeof(MultiTextureStreamHeader);
         for (i = 0; i < multiTexture->numTextures; i++) {
-            streamSize += fn_804A0DB8(multiTexture->textures[i]);
+            streamSize += _rpMatFXStreamSizeTexture(multiTexture->textures[i]);
         }
         if (multiTexture->effect != NULL) {
             streamSize += _rwStringStreamGetSize(multiTexture->effect->name) + rwCHUNKHEADERSIZE;
@@ -124,8 +125,8 @@ static RwInt32 fn_804A8924(const void *object, RwInt32 offset, RwInt32 size) {
     return streamSize;
 }
 
-static RwStream *fn_804A89C4(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                             RwInt32 size) {
+static RwStream *MultiTextureStreamWrite(RwStream *stream, RwInt32 length, const void *object,
+                                         RwInt32 offset, RwInt32 size) {
     const RpMultiTexture *multiTexture = *RWPLUGINOFFSET(RpMultiTexture *, object, offset);
     RwInt32 version;
     MultiTextureStreamHeader header;
@@ -150,7 +151,7 @@ static RwStream *fn_804A89C4(RwStream *stream, RwInt32 length, const void *objec
                 return NULL;
             }
             for (i = 0; i < multiTexture->numTextures; i++) {
-                fn_804A0C50(stream, multiTexture->textures[i]);
+                _rpMatFXStreamWriteTexture(stream, multiTexture->textures[i]);
             }
         }
 
@@ -163,8 +164,8 @@ static RwStream *fn_804A89C4(RwStream *stream, RwInt32 length, const void *objec
     return stream;
 }
 
-static RwStream *fn_804A8B08(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                             RwInt32 size) {
+static RwStream *MultiTextureStreamRead(RwStream *stream, RwInt32 length, void *object,
+                                        RwInt32 offset, RwInt32 size) {
     RpMultiTexture *multiTexture;
     rpMultiTexturePlatform *platform;
     RwInt32 version;
@@ -180,7 +181,7 @@ static RwStream *fn_804A8B08(RwStream *stream, RwInt32 length, void *object, RwI
         return NULL;
     }
 
-    platform = &lbl_805E32D8[header.platformID];
+    platform = &RegEntries[header.platformID];
     multiTexture = MultiTextureCreate(platform, header.numTextures);
     if (multiTexture == NULL) {
         return NULL;
@@ -192,7 +193,7 @@ static RwStream *fn_804A8B08(RwStream *stream, RwInt32 length, void *object, RwI
             return NULL;
         }
         for (i = 0; i < multiTexture->numTextures; i++) {
-            if (fn_804A0CDC(stream, &multiTexture->textures[i]) == NULL) {
+            if (_rpMatFXStreamReadTexture(stream, &multiTexture->textures[i]) == NULL) {
                 MultiTextureDestroy(multiTexture);
                 return NULL;
             }
@@ -206,52 +207,54 @@ static RwStream *fn_804A8B08(RwStream *stream, RwInt32 length, void *object, RwI
         }
 
         /* an effect that cannot be found is replaced by a dummy of its name */
-        effect = fn_804A9914(effectName);
+        effect = RpMTEffectFind(effectName);
         if (effect == NULL) {
-            effect = fn_804A95D4();
+            effect = RpMTEffectCreateDummy();
             if (effect == NULL) {
                 MultiTextureDestroy(multiTexture);
                 return NULL;
             }
-            fn_804A9BA4(effect, effectName);
+            RpMTEffectSetName(effect, effectName);
         }
-        fn_804A8FCC(multiTexture, effect);
-        fn_804A9674(effect);
+        RpMultiTextureSetEffect(multiTexture, effect);
+        RpMTEffectDestroy(effect);
     }
 
     *RWPLUGINOFFSET(RpMultiTexture *, object, offset) = multiTexture;
     return stream;
 }
 
-RwBool fn_804A8E90(void) {
+RwBool _rpMultiTexturePluginAttach(void) {
     RwInt32 offset;
 
-    if (!fn_804A90F8()) {
+    if (!_rpMTEffectSystemInit()) {
         return FALSE;
     }
-    memset(lbl_805E32D8, 0, sizeof(lbl_805E32D8));
-    offset = RwEngineRegisterPlugin(sizeof(rpMultiTextureGlobals), rpID_MULTITEXPLUGIN, fn_804A869C,
-                                    fn_804A86DC);
-    lbl_805EDF68.globalsOffset = offset;
+    memset(RegEntries, 0, sizeof(RegEntries));
+    offset = RwEngineRegisterPlugin(sizeof(rpMultiTextureGlobals), rpID_MULTITEXPLUGIN,
+                                    MultiTextureOpen, MultiTextureClose);
+    _rpMultiTextureModule.globalsOffset = offset;
     if (offset < 0) {
         return FALSE;
     }
     return TRUE;
 }
 
-RwBool fn_804A8EFC(RwPlatformID platformID, RwUInt32 pluginID, RwUInt32 size) {
+RwBool _rpMaterialRegisterMultiTexturePlugin(RwPlatformID platformID, RwUInt32 pluginID,
+                                             RwUInt32 size) {
     rpMultiTexturePlatform *platform;
     RwInt32 offset;
 
-    offset = RpMaterialRegisterPlugin(sizeof(RpMultiTexture *), pluginID, fn_804A871C, fn_804A8728,
-                                      fn_804A87D8);
+    offset = RpMaterialRegisterPlugin(sizeof(RpMultiTexture *), pluginID, MultiTextureConstructor,
+                                      MultiTextureDestructor, MultiTextureCopy);
     if (offset < 0) {
         return FALSE;
     }
-    platform = &lbl_805E32D8[platformID];
+    platform = &RegEntries[platformID];
     platform->offset = offset;
 
-    offset = RpMaterialRegisterPluginStream(pluginID, fn_804A8B08, fn_804A89C4, fn_804A8924);
+    offset = RpMaterialRegisterPluginStream(pluginID, MultiTextureStreamRead,
+                                            MultiTextureStreamWrite, MultiTextureStreamGetSize);
     if (offset < 0) {
         return FALSE;
     }
@@ -262,23 +265,24 @@ RwBool fn_804A8EFC(RwPlatformID platformID, RwUInt32 pluginID, RwUInt32 size) {
 }
 
 /* Sets the effect, which the texture set holds a reference to */
-RpMultiTexture *fn_804A8FCC(RpMultiTexture *multiTexture, RpMTEffect *effect) {
+RpMultiTexture *RpMultiTextureSetEffect(RpMultiTexture *multiTexture, RpMTEffect *effect) {
     if (multiTexture->effect != NULL) {
-        fn_804A9674(multiTexture->effect);
+        RpMTEffectDestroy(multiTexture->effect);
     }
     multiTexture->effect = effect;
     if (effect != NULL) {
-        fn_804A9BE8(multiTexture->effect);
+        RpMTEffectAddRef(multiTexture->effect);
     }
     return multiTexture;
 }
 
-RpMTEffect *fn_804A9028(const RpMultiTexture *multiTexture) {
+RpMTEffect *RpMultiTextureGetEffect(const RpMultiTexture *multiTexture) {
     return multiTexture->effect;
 }
 
 /* Sets a texture, which the texture set holds a reference to */
-RpMultiTexture *fn_804A9030(RpMultiTexture *multiTexture, RwUInt32 index, RwTexture *texture) {
+RpMultiTexture *RpMultiTextureSetTexture(RpMultiTexture *multiTexture, RwUInt32 index,
+                                         RwTexture *texture) {
     if (multiTexture->textures[index] != NULL) {
         RwTextureDestroy(multiTexture->textures[index]);
     }
@@ -289,21 +293,22 @@ RpMultiTexture *fn_804A9030(RpMultiTexture *multiTexture, RwUInt32 index, RwText
     return multiTexture;
 }
 
-RwTexture *fn_804A90A0(const RpMultiTexture *multiTexture, RwUInt32 index) {
+RwTexture *RpMultiTextureGetTexture(const RpMultiTexture *multiTexture, RwUInt32 index) {
     return multiTexture->textures[index];
 }
 
-RpMultiTexture *fn_804A90B0(RpMultiTexture *multiTexture, RwUInt32 index, RwUInt32 texCoordIndex) {
+RpMultiTexture *RpMultiTextureSetCoords(RpMultiTexture *multiTexture, RwUInt32 index,
+                                        RwUInt32 texCoordIndex) {
     multiTexture->coords[index] = texCoordIndex;
     return multiTexture;
 }
 
-RwUInt32 fn_804A90BC(const RpMultiTexture *multiTexture, RwUInt32 index) {
+RwUInt32 RpMultiTextureGetCoords(const RpMultiTexture *multiTexture, RwUInt32 index) {
     return multiTexture->coords[index];
 }
 
-RpMultiTexture *fn_804A90C8(const RpMaterial *material, RwPlatformID platformID) {
-    rpMultiTexturePlatform *platform = &lbl_805E32D8[platformID];
+RpMultiTexture *RpMaterialGetMultiTexture(const RpMaterial *material, RwPlatformID platformID) {
+    rpMultiTexturePlatform *platform = &RegEntries[platformID];
 
     if (platform->pluginID != 0) {
         return *RWPLUGINOFFSET(RpMultiTexture *, material, platform->offset);

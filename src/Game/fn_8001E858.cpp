@@ -211,7 +211,7 @@ CollisionResult *UnkWorld_80020D40::fn_80021678(RpWorld *rpWorld, const Line *se
     lbl_805EE050 = predicate;
     lbl_805EE054 = context;
     UnkLockSingleton::Instance()->fn_800379DC();
-    fn_80442AA4(rpWorld, &intersection, fn_80020DC0, &nearest);
+    RpCollisionWorldForAllIntersections(rpWorld, &intersection, fn_80020DC0, &nearest);
     UnkLockSingleton::Instance()->fn_800379E0();
     if (nearest == 10000000.0f) {
         return 0;
@@ -253,7 +253,7 @@ UnkWorld_80020D40::fn_800215C0(RpWorld *rpWorld, const UnkSphere_80021C04 *spher
     lbl_805EE048 = negativeHits;
     lbl_805EE050 = predicate;
     lbl_805EE054 = context;
-    fn_80442AA4(rpWorld, &intersection, fn_80020C24, 0);
+    RpCollisionWorldForAllIntersections(rpWorld, &intersection, fn_80020C24, 0);
     return lbl_805EE044;
 }
 
@@ -630,7 +630,7 @@ UnkWorld_80020D40::fn_8001EE0C(RpWorld *rpWorld, RwSphere *sphere, RwV3d *motion
 
         CollWorldBoxItNext(&worldIt);
         sector = (RpWorldSector *)*worldIt.top;
-        tree = *RWPLUGINOFFSET(RpCollTree *, sector, lbl_805F1420);
+        tree = *RWPLUGINOFFSET(RpCollTree *, sector, _rpCollisionWorldSectorDataOffset);
         if (tree == NULL) {
             continue;
         }

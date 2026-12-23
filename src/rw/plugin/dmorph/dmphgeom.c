@@ -3,7 +3,7 @@
 #include "rw/rpdmorph.h"
 #include <string.h>
 
-RwInt32 lbl_805F1428;
+RwInt32 rpDMorphGeometryDataOffset;
 
 /* The size of a vertex in a target's vertex data */
 static inline RwUInt32 DMorphTargetVertexSize(RwUInt32 flags) {
@@ -14,28 +14,28 @@ static inline RwUInt32 DMorphTargetVertexSize(RwUInt32 flags) {
 }
 
 /* geometry plugin constructor */
-static void *fn_80443044(void *object, RwInt32 offset, RwInt32 size) {
+static void *DMorphGeometryCtor(void *object, RwInt32 offset, RwInt32 size) {
     DMORPHGEOMETRY(object) = NULL;
     return object;
 }
 
 /* geometry plugin destructor */
-static void *fn_80443054(void *object, RwInt32 offset, RwInt32 size) {
+static void *DMorphGeometryDtor(void *object, RwInt32 offset, RwInt32 size) {
     if (DMORPHGEOMETRY(object) != NULL && DMORPHGEOMETRY(object)->numDMorphTargets != 0) {
-        fn_80443908(object);
+        RpDMorphGeometryDestroyDMorphTargets(object);
     }
     DMORPHGEOMETRY(object) = NULL;
     return object;
 }
 
 /* geometry plugin copy: the targets are not copied */
-static void *fn_804430AC(void *dst, const void *src, RwInt32 offset, RwInt32 size) {
+static void *DMorphGeometryCopy(void *dst, const void *src, RwInt32 offset, RwInt32 size) {
     return dst;
 }
 
 /* geometry plugin stream read */
-static RwStream *fn_804430B0(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                             RwInt32 size) {
+static RwStream *DMorphGeometryStreamRead(RwStream *stream, RwInt32 length, void *object,
+                                          RwInt32 offset, RwInt32 size) {
     RwUInt32 numDMorphTargets;
     RpDMorphGeometry *dmorphGeometry;
     RpGeometry *geometry = object;
@@ -44,7 +44,7 @@ static RwStream *fn_804430B0(RwStream *stream, RwInt32 length, void *object, RwI
     if (RwStreamReadInt32(stream, (RwInt32 *)&numDMorphTargets, sizeof(numDMorphTargets)) == NULL) {
         return NULL;
     }
-    fn_8044382C(geometry, numDMorphTargets);
+    RpDMorphGeometryCreateDMorphTargets(geometry, numDMorphTargets);
     dmorphGeometry = DMORPHGEOMETRY(geometry);
     for (i = 0; i < dmorphGeometry->numDMorphTargets; i++) {
         RpDMorphTarget *target = &dmorphGeometry->dmorphTargets[i];
@@ -141,8 +141,8 @@ static RwStream *fn_804430B0(RwStream *stream, RwInt32 length, void *object, RwI
 }
 
 /* geometry plugin stream write */
-static RwStream *fn_80443474(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                             RwInt32 size) {
+static RwStream *DMorphGeometryStreamWrite(RwStream *stream, RwInt32 length, const void *object,
+                                           RwInt32 offset, RwInt32 size) {
     RpDMorphGeometry *dmorphGeometry = DMORPHGEOMETRY(object);
     RwUInt32 i;
 
@@ -216,7 +216,7 @@ static RwStream *fn_80443474(RwStream *stream, RwInt32 length, const void *objec
 }
 
 /* geometry plugin stream size */
-static RwInt32 fn_804436B0(const void *object, RwInt32 offset, RwInt32 size) {
+static RwInt32 DMorphGeometryStreamSize(const void *object, RwInt32 offset, RwInt32 size) {
     RpDMorphGeometry *dmorphGeometry = DMORPHGEOMETRY(object);
     RwInt32 streamSize = 0;
 
@@ -242,19 +242,21 @@ static RwInt32 fn_804436B0(const void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* Attaches the plugin to geometries */
-RwBool fn_804437B0(void) {
-    lbl_805F1428 = RpGeometryRegisterPlugin(sizeof(RpDMorphGeometry *), rpID_DMORPHPLUGIN,
-                                            fn_80443044, fn_80443054, fn_804430AC);
-    if (lbl_805F1428 < 0) {
+RwBool _rpDMorphGeometryPluginAttach(void) {
+    rpDMorphGeometryDataOffset =
+        RpGeometryRegisterPlugin(sizeof(RpDMorphGeometry *), rpID_DMORPHPLUGIN, DMorphGeometryCtor,
+                                 DMorphGeometryDtor, DMorphGeometryCopy);
+    if (rpDMorphGeometryDataOffset < 0) {
         return FALSE;
     }
-    return RpGeometryRegisterPluginStream(rpID_DMORPHPLUGIN, fn_804430B0, fn_80443474,
-                                          fn_804436B0) >= 0;
+    return RpGeometryRegisterPluginStream(rpID_DMORPHPLUGIN, DMorphGeometryStreamRead,
+                                          DMorphGeometryStreamWrite, DMorphGeometryStreamSize) >= 0;
 }
 
 /* Gives a geometry numDMorphTargets empty delta morph targets */
-RpGeometry *fn_8044382C(RpGeometry *geometry, RwUInt32 numDMorphTargets) {
-    RpDMorphGeometry **plugin = RWPLUGINOFFSET(RpDMorphGeometry *, geometry, lbl_805F1428);
+RpGeometry *RpDMorphGeometryCreateDMorphTargets(RpGeometry *geometry, RwUInt32 numDMorphTargets) {
+    RpDMorphGeometry **plugin =
+        RWPLUGINOFFSET(RpDMorphGeometry *, geometry, rpDMorphGeometryDataOffset);
     RwUInt32 size;
     RpDMorphTarget *targets;
     RpDMorphGeometry *dmorphGeometry;
@@ -279,13 +281,14 @@ RpGeometry *fn_8044382C(RpGeometry *geometry, RwUInt32 numDMorphTargets) {
 }
 
 /* Destroys the delta morph targets of a geometry */
-RpGeometry *fn_80443908(RpGeometry *geometry) {
-    RpDMorphGeometry **plugin = RWPLUGINOFFSET(RpDMorphGeometry *, geometry, lbl_805F1428);
+RpGeometry *RpDMorphGeometryDestroyDMorphTargets(RpGeometry *geometry) {
+    RpDMorphGeometry **plugin =
+        RWPLUGINOFFSET(RpDMorphGeometry *, geometry, rpDMorphGeometryDataOffset);
     RpDMorphGeometry *dmorphGeometry = *plugin;
     RwUInt32 i;
 
     for (i = 0; i < dmorphGeometry->numDMorphTargets; i++) {
-        fn_804439A8(geometry, i);
+        RpDMorphGeometryRemoveDMorphTarget(geometry, i);
     }
     RwFree(dmorphGeometry->dmorphTargets);
     RwFree(dmorphGeometry);
@@ -294,7 +297,7 @@ RpGeometry *fn_80443908(RpGeometry *geometry) {
 }
 
 /* Frees the name and data of a geometry's delta morph target index and clears it */
-RpGeometry *fn_804439A8(RpGeometry *geometry, RwUInt32 index) {
+RpGeometry *RpDMorphGeometryRemoveDMorphTarget(RpGeometry *geometry, RwUInt32 index) {
     RpDMorphTarget *target = &DMORPHGEOMETRY(geometry)->dmorphTargets[index];
 
     if (target->name != NULL) {
@@ -311,7 +314,7 @@ RpGeometry *fn_804439A8(RpGeometry *geometry, RwUInt32 index) {
 }
 
 /* The number of delta morph targets of a geometry */
-RwUInt32 fn_80443A54(const RpGeometry *geometry) {
+RwUInt32 RpDMorphGeometryGetNumDMorphTargets(const RpGeometry *geometry) {
     RpDMorphGeometry *dmorphGeometry = DMORPHGEOMETRY(geometry);
 
     if (dmorphGeometry != NULL) {

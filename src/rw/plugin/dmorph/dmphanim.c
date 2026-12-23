@@ -48,7 +48,7 @@ static inline RpDMorphAnimation *DMorphAnimationCreateFrames(RpDMorphAnimation *
 }
 
 /* Destroys an animation */
-RpDMorphAnimation *fn_80442B98(RpDMorphAnimation *animation) {
+RpDMorphAnimation *RpDMorphAnimationDestroy(RpDMorphAnimation *animation) {
     RwUInt32 i;
     RpDMorphFrameList *frameList = animation->frameLists;
 
@@ -62,7 +62,7 @@ RpDMorphAnimation *fn_80442B98(RpDMorphAnimation *animation) {
 }
 
 /* Reads an animation */
-RpDMorphAnimation *fn_80442C24(RwStream *stream) {
+RpDMorphAnimation *RpDMorphAnimationStreamRead(RwStream *stream) {
     RwUInt32 length;
     RwUInt32 version;
     RwUInt32 formatVersion;

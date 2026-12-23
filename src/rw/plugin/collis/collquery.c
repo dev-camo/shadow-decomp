@@ -122,8 +122,8 @@ static inline void CollWorldLineItNext(CollWorldLineIt *it) {
 
 /* Calls callback for the triangles of a world that a line meets, with the distance along the line
  * (0 at its start, 1 at its end); stops when callback returns NULL */
-static void fn_80441188(RpWorld *world, RpIntersection *intersection,
-                        RpIntersectionCallBackWorldTriangle callback, void *data) {
+static void WorldForAllTriIntsecLine(RpWorld *world, RpIntersection *intersection,
+                                     RpIntersectionCallBackWorldTriangle callback, void *data) {
     CollWorldLineIt worldIt;
     RpCollSectorLineIt treeIt;
     RpCollisionTriangle collTri;
@@ -158,7 +158,7 @@ static void fn_80441188(RpWorld *world, RpIntersection *intersection,
 
         CollWorldLineItNext(&worldIt);
         sector = (RpWorldSector *)worldIt.curr->sector;
-        tree = RWPLUGINOFFSET(RpCollisionData, sector, lbl_805F1420)->tree;
+        tree = RWPLUGINOFFSET(RpCollisionData, sector, _rpCollisionWorldSectorDataOffset)->tree;
         if (tree == NULL) {
             continue;
         }
@@ -357,8 +357,8 @@ static void fn_80441188(RpWorld *world, RpIntersection *intersection,
 
 /* Calls callback for the triangles of a world that meet a box, with distance 0; stops when callback
  * returns NULL */
-static void fn_80441BF8(RpWorld *world, RpIntersection *intersection,
-                        RpIntersectionCallBackWorldTriangle callback, void *data) {
+static void WorldForAllTriIntsecBBox(RpWorld *world, RpIntersection *intersection,
+                                     RpIntersectionCallBackWorldTriangle callback, void *data) {
     CollWorldBoxIt worldIt;
     CollTreeBoxIt treeIt;
     RpCollisionTriangle collTri;
@@ -372,7 +372,7 @@ static void fn_80441BF8(RpWorld *world, RpIntersection *intersection,
 
         CollWorldBoxItNext(&worldIt);
         sector = (RpWorldSector *)*worldIt.top;
-        tree = RWPLUGINOFFSET(RpCollisionData, sector, lbl_805F1420)->tree;
+        tree = RWPLUGINOFFSET(RpCollisionData, sector, _rpCollisionWorldSectorDataOffset)->tree;
         if (tree == NULL) {
             continue;
         }
@@ -450,8 +450,9 @@ static inline void CollBBoxAround(RwBBox *box, const RwV3d *center, RwReal radiu
 
 /* Calls callback for the triangles of a world that meet a sphere, with the distance of the sphere's
  * center from the triangle's plane in units of the radius; stops when callback returns NULL */
-static void fn_80442210(RpWorld *world, const RwSphere *sphere, RpIntersection *intersection,
-                        RpIntersectionCallBackWorldTriangle callback, void *data) {
+static void WorldForAllTriIntsecSphere(RpWorld *world, const RwSphere *sphere,
+                                       RpIntersection *intersection,
+                                       RpIntersectionCallBackWorldTriangle callback, void *data) {
     CollWorldBoxIt worldIt;
     CollTreeBoxIt treeIt;
     RpCollisionTriangle collTri;
@@ -481,7 +482,7 @@ static void fn_80442210(RpWorld *world, const RwSphere *sphere, RpIntersection *
 
         CollWorldBoxItNext(&worldIt);
         sector = (RpWorldSector *)*worldIt.top;
-        tree = RWPLUGINOFFSET(RpCollisionData, sector, lbl_805F1420)->tree;
+        tree = RWPLUGINOFFSET(RpCollisionData, sector, _rpCollisionWorldSectorDataOffset)->tree;
         if (tree == NULL) {
             continue;
         }
@@ -572,22 +573,23 @@ static void fn_80442210(RpWorld *world, const RwSphere *sphere, RpIntersection *
 }
 
 /* Calls callback for the triangles of a world that meet the intersection primitive */
-RpWorld *fn_80442AA4(RpWorld *world, RpIntersection *intersection,
-                     RpIntersectionCallBackWorldTriangle callback, void *data) {
+RpWorld *RpCollisionWorldForAllIntersections(RpWorld *world, RpIntersection *intersection,
+                                             RpIntersectionCallBackWorldTriangle callback,
+                                             void *data) {
     switch (intersection->type) {
     case rpINTERSECTLINE:
-        fn_80441188(world, intersection, callback, data);
+        WorldForAllTriIntsecLine(world, intersection, callback, data);
         return world;
     case rpINTERSECTSPHERE:
-        fn_80442210(world, &intersection->t.sphere, intersection, callback, data);
+        WorldForAllTriIntsecSphere(world, &intersection->t.sphere, intersection, callback, data);
         return world;
     case rpINTERSECTBOX:
-        fn_80441BF8(world, intersection, callback, data);
+        WorldForAllTriIntsecBBox(world, intersection, callback, data);
         return world;
     case rpINTERSECTATOMIC: {
         RwSphere sphere = *RpAtomicGetWorldBoundingSphere(intersection->t.object);
 
-        fn_80442210(world, &sphere, intersection, callback, data);
+        WorldForAllTriIntsecSphere(world, &sphere, intersection, callback, data);
         return world;
     }
     }

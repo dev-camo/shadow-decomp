@@ -23,34 +23,34 @@
 
 /* The plugin's globals, declared in reverse address order (the compiler places them in .sbss
  * last first): the user data module's registration, then the plugin offsets of the user data list
- * and its stream extension per object type (inferred from the attach order) */
-RwModuleInfo lbl_805F1490;
-static RwInt32 lbl_805F148C;
-static RwInt32 lbl_805F1488; /* texture */
-static RwInt32 lbl_805F1484;
-static RwInt32 lbl_805F1480; /* material */
-static RwInt32 lbl_805F147C;
-static RwInt32 lbl_805F1478; /* light */
-static RwInt32 lbl_805F1474;
-static RwInt32 lbl_805F1470; /* camera */
-static RwInt32 lbl_805F146C;
-static RwInt32 lbl_805F1468; /* frame */
-static RwInt32 lbl_805F1464;
-static RwInt32 lbl_805F1460; /* world sector */
-static RwInt32 lbl_805F145C;
-static RwInt32 lbl_805F1458; /* geometry */
+ * and its stream extension per object type */
+RwModuleInfo userDataModule;
+static RwInt32 userDataTextureStreamOffset;
+static RwInt32 userDataTextureOffset;
+static RwInt32 userDataMaterialStreamOffset;
+static RwInt32 userDataMaterialOffset;
+static RwInt32 userDataLightStreamOffset;
+static RwInt32 userDataLightOffset;
+static RwInt32 userDataCameraStreamOffset;
+static RwInt32 userDataCameraOffset;
+static RwInt32 userDataFrameStreamOffset;
+static RwInt32 userDataFrameOffset;
+static RwInt32 userDataWorldSectorStreamOffset;
+static RwInt32 userDataWorldSectorOffset;
+static RwInt32 userDataGeometryStreamOffset;
+static RwInt32 userDataGeometryOffset;
 
 #define USERDATALIST(object, offset) RWPLUGINOFFSET(RpUserDataList, object, offset)
 
 /* engine plugin constructor */
-static void *fn_80451F48(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F1490.numInstances++;
+static void *UserDataOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    userDataModule.numInstances++;
     return instance;
 }
 
 /* engine plugin destructor */
-static void *fn_80451F5C(void *instance, RwInt32 offset, RwInt32 size) {
-    lbl_805F1490.numInstances--;
+static void *UserDataClose(void *instance, RwInt32 offset, RwInt32 size) {
+    userDataModule.numInstances--;
     return instance;
 }
 
@@ -101,7 +101,7 @@ static inline void UserDataCopy(RpUserDataArray *dstUserData, RpUserDataArray *s
         rwstrdup(dstUserData->name, srcUserData->name);
     }
     if (srcUserData->data != NULL) {
-        dataSize = dstUserData->numElements * fn_80452C98(dstUserData->format);
+        dataSize = dstUserData->numElements * RpUserDataGetFormatSize(dstUserData->format);
         dstUserData->data = RwMalloc(dataSize, rwMEMHINT_USERDATA);
         if (dstUserData->format == rpSTRINGUSERDATA) {
             srcCharData = srcUserData->data;
@@ -120,7 +120,7 @@ static inline void UserDataCopy(RpUserDataArray *dstUserData, RpUserDataArray *s
 }
 
 /* Reads a user data array from a stream */
-static RwStream *fn_80451F70(RpUserDataArray *userData, RwStream *stream) {
+static RwStream *UserDataStreamRead(RpUserDataArray *userData, RwStream *stream) {
     RwInt32 i;
     RwInt32 length;
     RwChar **charData;
@@ -199,7 +199,7 @@ static RwStream *fn_80451F70(RpUserDataArray *userData, RwStream *stream) {
 }
 
 /* Writes a user data array to a stream */
-static RwStream *fn_80452228(RpUserDataArray *userData, RwStream *stream) {
+static RwStream *UserDataStreamWrite(RpUserDataArray *userData, RwStream *stream) {
     RwInt32 i;
     RwInt32 length;
     RwChar **charData;
@@ -309,7 +309,7 @@ static inline void UserDataListDestruct(RpUserDataList *userDataList) {
 }
 
 /* Copies a user data list over another */
-static void fn_80452434(RpUserDataList *dstList, const RpUserDataList *srcList) {
+static void UserDataListCopy(RpUserDataList *dstList, const RpUserDataList *srcList) {
     RwInt32 i;
 
     UserDataListDestruct(dstList);
@@ -332,7 +332,7 @@ static inline RwStream *UserDataListStreamRead(RpUserDataList *list, RwStream *s
         list->numElements = numElements;
         list->userData = RwMalloc(list->numElements * sizeof(RpUserDataArray), rwMEMHINT_USERDATA);
         for (i = 0; i < list->numElements; i++) {
-            stream = fn_80451F70(&list->userData[i], stream);
+            stream = UserDataStreamRead(&list->userData[i], stream);
         }
     }
     return stream;
@@ -354,7 +354,7 @@ static inline RwStream *UserDataListStreamWrite(const RpUserDataList *list, RwSt
             RwStreamWriteInt32(stream, (RwInt32 *)&numElementsToStream, sizeof(RwInt32)) != NULL) {
             for (i = 0; i < list->numElements; i++) {
                 if (list->userData[i].format != rpNAUSERDATAFORMAT) {
-                    stream = fn_80452228(&list->userData[i], stream);
+                    stream = UserDataStreamWrite(&list->userData[i], stream);
                 }
             }
         }
@@ -395,7 +395,7 @@ static inline RwInt32 UserDataListGetNumElements(const RpUserDataList *list) {
 }
 
 /* object plugin constructor: an empty list */
-static void *fn_80452730(void *object, RwInt32 offset, RwInt32 size) {
+static void *UserDataObjectConstruct(void *object, RwInt32 offset, RwInt32 size) {
     RpUserDataList *userDataList = USERDATALIST(object, offset);
 
     UserDataListConstruct(userDataList);
@@ -403,7 +403,7 @@ static void *fn_80452730(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* object plugin destructor */
-static void *fn_80452744(void *object, RwInt32 offset, RwInt32 size) {
+static void *UserDataObjectDestruct(void *object, RwInt32 offset, RwInt32 size) {
     RpUserDataList *userDataList = USERDATALIST(object, offset);
 
     UserDataListDestruct(userDataList);
@@ -411,18 +411,18 @@ static void *fn_80452744(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* object plugin copy */
-static void *fn_80452860(void *destinationObject, const void *sourceObject, RwInt32 offset,
-                         RwInt32 size) {
+static void *UserDataObjectCopy(void *destinationObject, const void *sourceObject, RwInt32 offset,
+                                RwInt32 size) {
     RpUserDataList *dstUserDataList = USERDATALIST(destinationObject, offset);
     const RpUserDataList *srcUserDataList = USERDATALIST(sourceObject, offset);
 
-    fn_80452434(dstUserDataList, srcUserDataList);
+    UserDataListCopy(dstUserDataList, srcUserDataList);
     return destinationObject;
 }
 
 /* object stream read */
-static RwStream *fn_80452898(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                             RwInt32 size) {
+static RwStream *UserDataObjectStreamRead(RwStream *stream, RwInt32 length, void *object,
+                                          RwInt32 offset, RwInt32 size) {
     RpUserDataList *userDataList = USERDATALIST(object, offset);
 
     UserDataListStreamRead(userDataList, stream);
@@ -430,8 +430,8 @@ static RwStream *fn_80452898(RwStream *stream, RwInt32 length, void *object, RwI
 }
 
 /* object stream write */
-static RwStream *fn_8045294C(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                             RwInt32 size) {
+static RwStream *UserDataObjectStreamWrite(RwStream *stream, RwInt32 length, const void *object,
+                                           RwInt32 offset, RwInt32 size) {
     const RpUserDataList *userDataList = USERDATALIST(object, offset);
 
     UserDataListStreamWrite(userDataList, stream);
@@ -439,20 +439,21 @@ static RwStream *fn_8045294C(RwStream *stream, RwInt32 length, const void *objec
 }
 
 /* object stream size */
-static RwInt32 fn_80452A40(const void *object, RwInt32 offsetInObject, RwInt32 sizeInObject) {
+static RwInt32 UserDataObjectGetSize(const void *object, RwInt32 offsetInObject,
+                                     RwInt32 sizeInObject) {
     const RpUserDataList *userDataList = USERDATALIST(object, offsetInObject);
 
     return UserDataListGetSize(userDataList);
 }
 
-RwInt32 fn_80452B90(const RpGeometry *geometry) {
-    const RpUserDataList *userDataList = USERDATALIST(geometry, lbl_805F1458);
+RwInt32 RpGeometryGetUserDataArrayCount(const RpGeometry *geometry) {
+    const RpUserDataList *userDataList = USERDATALIST(geometry, userDataGeometryOffset);
 
     return UserDataListGetNumElements(userDataList);
 }
 
-RpUserDataArray *fn_80452BD8(const RpGeometry *geometry, RwInt32 index) {
-    const RpUserDataList *userDataList = USERDATALIST(geometry, lbl_805F1458);
+RpUserDataArray *RpGeometryGetUserDataArray(const RpGeometry *geometry, RwInt32 index) {
+    const RpUserDataList *userDataList = USERDATALIST(geometry, userDataGeometryOffset);
 
     if (index < userDataList->numElements) {
         return &userDataList->userData[index];
@@ -461,13 +462,13 @@ RpUserDataArray *fn_80452BD8(const RpGeometry *geometry, RwInt32 index) {
 }
 
 RwInt32 fn_80452C04(RpWorldSector *sector) {
-    const RpUserDataList *userDataList = USERDATALIST(sector, lbl_805F1460);
+    const RpUserDataList *userDataList = USERDATALIST(sector, userDataWorldSectorOffset);
 
     return UserDataListGetNumElements(userDataList);
 }
 
 RpUserDataArray *fn_80452C4C(RpWorldSector *sector, RwInt32 index) {
-    const RpUserDataList *userDataList = USERDATALIST(sector, lbl_805F1460);
+    const RpUserDataList *userDataList = USERDATALIST(sector, userDataWorldSectorOffset);
 
     if (index < userDataList->numElements) {
         return &userDataList->userData[index];
@@ -475,7 +476,7 @@ RpUserDataArray *fn_80452C4C(RpWorldSector *sector, RwInt32 index) {
     return NULL;
 }
 
-RwChar *fn_80452C78(RpUserDataArray *array) {
+RwChar *RpUserDataArrayGetName(RpUserDataArray *array) {
     return array->name;
 }
 
@@ -487,7 +488,7 @@ RwInt32 fn_80452C88(RpUserDataArray *array, RwInt32 index) {
     return ((RwInt32 *)array->data)[index];
 }
 
-RwInt32 fn_80452C98(RwInt32 format) {
+RwInt32 RpUserDataGetFormatSize(RwInt32 format) {
     switch (format) {
     case rpINTUSERDATA:
         return sizeof(RwInt32);
@@ -499,86 +500,100 @@ RwInt32 fn_80452C98(RwInt32 format) {
     return 0;
 }
 
-RwBool fn_80452CDC(void) {
-    if (RwEngineRegisterPlugin(0, rpID_USERDATAPLUGIN, fn_80451F48, fn_80451F5C) < 0) {
+RwBool RpUserDataPluginAttach(void) {
+    if (RwEngineRegisterPlugin(0, rpID_USERDATAPLUGIN, UserDataOpen, UserDataClose) < 0) {
         return FALSE;
     }
 
-    lbl_805F1458 = RpGeometryRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN,
-                                            fn_80452730, fn_80452744, fn_80452860);
-    if (lbl_805F1458 < 0) {
+    userDataGeometryOffset = RpGeometryRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN,
+                                                      UserDataObjectConstruct,
+                                                      UserDataObjectDestruct, UserDataObjectCopy);
+    if (userDataGeometryOffset < 0) {
         return FALSE;
     }
-    lbl_805F145C =
-        RpGeometryRegisterPluginStream(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
-    if (lbl_805F145C < 0) {
+    userDataGeometryStreamOffset =
+        RpGeometryRegisterPluginStream(rpID_USERDATAPLUGIN, UserDataObjectStreamRead,
+                                       UserDataObjectStreamWrite, UserDataObjectGetSize);
+    if (userDataGeometryStreamOffset < 0) {
         return FALSE;
     }
 
     /* the original checks the geometry offsets again here, not the world sector ones */
-    lbl_805F1460 = RpWorldSectorRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN,
-                                               fn_80452730, fn_80452744, fn_80452860);
-    if (lbl_805F1458 < 0) {
+    userDataWorldSectorOffset = RpWorldSectorRegisterPlugin(
+        sizeof(RpUserDataList), rpID_USERDATAPLUGIN, UserDataObjectConstruct,
+        UserDataObjectDestruct, UserDataObjectCopy);
+    if (userDataGeometryOffset < 0) {
         return FALSE;
     }
-    lbl_805F1464 = RpWorldSectorRegisterPluginStream(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C,
-                                                     fn_80452A40);
-    if (lbl_805F145C < 0) {
-        return FALSE;
-    }
-
-    lbl_805F1468 = RwFrameRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, fn_80452730,
-                                         fn_80452744, fn_80452860);
-    if (lbl_805F1468 < 0) {
-        return FALSE;
-    }
-    lbl_805F146C =
-        RwFrameRegisterPluginStream(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
-    if (lbl_805F146C < 0) {
+    userDataWorldSectorStreamOffset =
+        RpWorldSectorRegisterPluginStream(rpID_USERDATAPLUGIN, UserDataObjectStreamRead,
+                                          UserDataObjectStreamWrite, UserDataObjectGetSize);
+    if (userDataGeometryStreamOffset < 0) {
         return FALSE;
     }
 
-    lbl_805F1470 = RwCameraRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, fn_80452730,
-                                          fn_80452744, fn_80452860);
-    if (lbl_805F1470 < 0) {
+    userDataFrameOffset =
+        RwFrameRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, UserDataObjectConstruct,
+                              UserDataObjectDestruct, UserDataObjectCopy);
+    if (userDataFrameOffset < 0) {
         return FALSE;
     }
-    lbl_805F1474 =
-        RwCameraRegisterPluginStream(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
-    if (lbl_805F1474 < 0) {
-        return FALSE;
-    }
-
-    lbl_805F1478 = RpLightRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, fn_80452730,
-                                         fn_80452744, fn_80452860);
-    if (lbl_805F1478 < 0) {
-        return FALSE;
-    }
-    lbl_805F147C =
-        RpLightRegisterPluginStream(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
-    if (lbl_805F147C < 0) {
+    userDataFrameStreamOffset =
+        RwFrameRegisterPluginStream(rpID_USERDATAPLUGIN, UserDataObjectStreamRead,
+                                    UserDataObjectStreamWrite, UserDataObjectGetSize);
+    if (userDataFrameStreamOffset < 0) {
         return FALSE;
     }
 
-    lbl_805F1480 = RpMaterialRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN,
-                                            fn_80452730, fn_80452744, fn_80452860);
-    if (lbl_805F1480 < 0) {
+    userDataCameraOffset =
+        RwCameraRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, UserDataObjectConstruct,
+                               UserDataObjectDestruct, UserDataObjectCopy);
+    if (userDataCameraOffset < 0) {
         return FALSE;
     }
-    lbl_805F1484 =
-        RpMaterialRegisterPluginStream(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
-    if (lbl_805F1484 < 0) {
+    userDataCameraStreamOffset =
+        RwCameraRegisterPluginStream(rpID_USERDATAPLUGIN, UserDataObjectStreamRead,
+                                     UserDataObjectStreamWrite, UserDataObjectGetSize);
+    if (userDataCameraStreamOffset < 0) {
         return FALSE;
     }
 
-    lbl_805F1488 = RwTextureRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, fn_80452730,
-                                           fn_80452744, fn_80452860);
-    if (lbl_805F1488 < 0) {
+    userDataLightOffset =
+        RpLightRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN, UserDataObjectConstruct,
+                              UserDataObjectDestruct, UserDataObjectCopy);
+    if (userDataLightOffset < 0) {
         return FALSE;
     }
-    lbl_805F148C =
-        RwTextureRegisterPluginStream(rpID_USERDATAPLUGIN, fn_80452898, fn_8045294C, fn_80452A40);
-    if (lbl_805F148C < 0) {
+    userDataLightStreamOffset =
+        RpLightRegisterPluginStream(rpID_USERDATAPLUGIN, UserDataObjectStreamRead,
+                                    UserDataObjectStreamWrite, UserDataObjectGetSize);
+    if (userDataLightStreamOffset < 0) {
+        return FALSE;
+    }
+
+    userDataMaterialOffset = RpMaterialRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN,
+                                                      UserDataObjectConstruct,
+                                                      UserDataObjectDestruct, UserDataObjectCopy);
+    if (userDataMaterialOffset < 0) {
+        return FALSE;
+    }
+    userDataMaterialStreamOffset =
+        RpMaterialRegisterPluginStream(rpID_USERDATAPLUGIN, UserDataObjectStreamRead,
+                                       UserDataObjectStreamWrite, UserDataObjectGetSize);
+    if (userDataMaterialStreamOffset < 0) {
+        return FALSE;
+    }
+
+    userDataTextureOffset = RwTextureRegisterPlugin(sizeof(RpUserDataList), rpID_USERDATAPLUGIN,
+                                                    UserDataObjectConstruct, UserDataObjectDestruct,
+                                                    UserDataObjectCopy);
+    if (userDataTextureOffset < 0) {
+        return FALSE;
+    }
+    userDataTextureStreamOffset =
+        RwTextureRegisterPluginStream(rpID_USERDATAPLUGIN, UserDataObjectStreamRead,
+                                      UserDataObjectStreamWrite, UserDataObjectGetSize);
+    if (userDataTextureStreamOffset < 0) {
         return FALSE;
     }
     return TRUE;

@@ -5,7 +5,7 @@
 
 /* The size of a native skin in the stream. The bind-pose buffers go back to the geometry's
  * instanced data first, which the generic instancing then owns. */
-RwInt32 fn_8044E7D0(const RpGeometry *geometry) {
+RwInt32 _rpSkinGeometryNativeSize(const RpGeometry *geometry) {
     RwInt32 size;
     RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
 
@@ -27,13 +27,13 @@ RwInt32 fn_8044E7D0(const RpGeometry *geometry) {
         skin->positions = NULL;
         skin->normals = NULL;
     }
-    size += fn_8044BDBC(skin);
+    size += _rpSkinSplitDataStreamGetSize(skin);
     return size;
 }
 
 /* Writes a native skin: a struct chunk with the platform, the counts, the used bones, the byte
  * indices and weights, the matrices and the split data */
-RwStream *fn_8044E89C(RwStream *stream, const RpGeometry *geometry) {
+RwStream *_rpSkinGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry) {
     RwPlatformID id = rwID_GAMECUBE;
     RwUInt32 skinInfo;
     RwInt32 numVertices;
@@ -41,7 +41,8 @@ RwStream *fn_8044E89C(RwStream *stream, const RpGeometry *geometry) {
     RwInt32 maxWeights;
     const RpSkin *skin;
 
-    if (_rwStreamWriteVersionedChunkHeader(stream, rwID_STRUCT, fn_8044E7D0(geometry) - 12,
+    if (_rwStreamWriteVersionedChunkHeader(stream, rwID_STRUCT,
+                                           _rpSkinGeometryNativeSize(geometry) - 12,
                                            RW_STREAM_VERSION, RW_STREAM_BUILD) == NULL) {
         return NULL;
     }
@@ -74,14 +75,14 @@ RwStream *fn_8044E89C(RwStream *stream, const RpGeometry *geometry) {
         NULL) {
         return NULL;
     }
-    if (fn_8044BB18(stream, skin) != NULL) {
+    if (_rpSkinSplitDataStreamWrite(stream, skin) != NULL) {
         return stream;
     }
     return NULL;
 }
 
 /* Reads a native skin; its byte weights and indices, matrices and used bones share one block */
-RwStream *fn_8044EAD0(RwStream *stream, RpGeometry *geometry) {
+RwStream *_rpSkinGeometryNativeRead(RwStream *stream, RpGeometry *geometry) {
     RwUInt32 version;
     RwUInt32 size;
     RwUInt32 skinInfo;
@@ -103,7 +104,7 @@ RwStream *fn_8044EAD0(RwStream *stream, RpGeometry *geometry) {
         return NULL;
     }
 
-    skin = RwFreeListAlloc(lbl_8056D708.freeList, rwMEMHINT_SKIN);
+    skin = RwFreeListAlloc(_rpSkinGlobals.freeList, rwMEMHINT_SKIN);
     memset(skin, 0, sizeof(RpSkin));
     if (RwStreamReadInt32(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
         return NULL;
@@ -156,16 +157,16 @@ RwStream *fn_8044EAD0(RwStream *stream, RpGeometry *geometry) {
         }
     }
 
-    if (fn_8044BBFC(stream, skin) == NULL) {
+    if (_rpSkinSplitDataStreamRead(stream, skin) == NULL) {
         return NULL;
     }
-    fn_8044CCC0(geometry, skin);
+    RpSkinGeometrySetSkin(geometry, skin);
     return stream;
 }
 
 /* The size of an atomic's skin chunk: none, but the atomic's bind-pose buffers are given back to
  * its instanced data first */
-RwInt32 fn_8044EE3C(const RpAtomic *atomic) {
+RwInt32 _rpSkinAtomicNativeSize(const RpAtomic *atomic) {
     SkinAtomicData *atomicData = RPSKINATOMICGETDATA(atomic);
 
     if (atomicData->positions != NULL) {

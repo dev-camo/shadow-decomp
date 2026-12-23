@@ -23,7 +23,7 @@ extern "C" {
 /* the platforms a multi-texture effect or texture set can be for */
 #define rpMTNUMPLATFORMS 10
 
-/* The effects of a material (fn_804A20D0), and the effect of each of its two slots */
+/* The effects of a material (RpMatFXMaterialSetEffects), and the effect of each of its two slots */
 #define rpMATFXEFFECTNULL 0
 #define rpMATFXEFFECTBUMPMAP 1
 #define rpMATFXEFFECTENVMAP 2
@@ -91,77 +91,86 @@ typedef struct rpMatFXMaterialData {
 } rpMatFXMaterialData;
 CHECK_SIZEOF(rpMatFXMaterialData, 0x34);
 
-extern RwInt32 lbl_805F16A8; /* material plugin offset */
+extern RwInt32 MatFXMaterialDataOffset; /* material plugin offset */
 
 /* the plugin data of a material: its effects, NULL until it has some */
-#define MATFXMATERIALGETDATA(material) RWPLUGINOFFSET(rpMatFXMaterialData *, material, lbl_805F16A8)
+#define MATFXMATERIALGETDATA(material)                                                             \
+    RWPLUGINOFFSET(rpMatFXMaterialData *, material, MatFXMaterialDataOffset)
 
-/* material effects textures in a stream: a flag, then the texture when it is set (inferred) */
-RwStream *fn_804A0C50(RwStream *stream, const RwTexture *texture); /* write */
-RwStream *fn_804A0CDC(RwStream *stream, RwTexture **texture);      /* read */
-RwUInt32 fn_804A0DB8(const RwTexture *texture);                    /* the stream size */
+/* material effects textures in a stream: a flag, then the texture when it is set */
+RwStream *_rpMatFXStreamWriteTexture(RwStream *stream, const RwTexture *texture);
+RwStream *_rpMatFXStreamReadTexture(RwStream *stream, RwTexture **texture);
+RwUInt32 _rpMatFXStreamSizeTexture(const RwTexture *texture);
 
-/* makes the bumped texture of a bump map texture and a base texture (or none) (inferred) */
-RwTexture *fn_804A1A08(RwTexture *baseTexture, RwTexture *bumpTexture);
+/* makes the bumped texture of a bump map texture and a base texture (or none) */
+RwTexture *_rpMatFXTextureMaskCreate(RwTexture *baseTexture, RwTexture *bumpTexture);
 
-/* attaches the plugin, with the GameCube multi-texturing; TRUE on success (inferred) */
-RwBool fn_804A1E74(void);
+/* attaches the plugin, with the GameCube multi-texturing; TRUE on success */
+RwBool RpMatFXPluginAttach(void);
 
-/* atomics and world sectors (inferred) */
-RpAtomic *fn_804A2004(RpAtomic *atomic);                /* enables its material effects */
-RwBool fn_804A2064(RpAtomic *atomic);                   /* whether an atomic has material effects */
-RpWorldSector *fn_804A2070(RpWorldSector *worldSector); /* enables its material effects */
+/* atomics and world sectors */
+RpAtomic *RpMatFXAtomicEnableEffects(RpAtomic *atomic); /* enables its material effects */
+RwBool RpMatFXAtomicQueryEffects(RpAtomic *atomic);     /* whether an atomic has material effects */
+/* enables its material effects */
+RpWorldSector *RpMatFXWorldSectorEnableEffects(RpWorldSector *worldSector);
 
-/* materials (inferred) */
-RpMaterial *fn_804A20D0(RpMaterial *material, RwInt32 flags); /* sets the effects */
-RwInt32 fn_804A22E4(const RpMaterial *material);              /* the effects */
+/* materials */
+RpMaterial *RpMatFXMaterialSetEffects(RpMaterial *material, RwInt32 flags);
+RwInt32 RpMatFXMaterialGetEffects(const RpMaterial *material);
 /* the bump map */
-RpMaterial *fn_804A2304(RpMaterial *material, RwTexture *texture); /* sets the texture */
-RpMaterial *fn_804A25E0(RpMaterial *material, RwFrame *frame);
-RpMaterial *fn_804A2628(RpMaterial *material, RwReal coef);
-RwTexture *fn_804A2674(const RpMaterial *material); /* the texture */
-RwFrame *fn_804A26BC(const RpMaterial *material);
-RwReal fn_804A2704(const RpMaterial *material); /* the coefficient */
+RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *texture);
+RpMaterial *RpMatFXMaterialSetBumpMapFrame(RpMaterial *material, RwFrame *frame);
+RpMaterial *RpMatFXMaterialSetBumpMapCoefficient(RpMaterial *material, RwReal coef);
+RwTexture *RpMatFXMaterialGetBumpMapTexture(const RpMaterial *material);
+RwFrame *RpMatFXMaterialGetBumpMapFrame(const RpMaterial *material);
+RwReal RpMatFXMaterialGetBumpMapCoefficient(const RpMaterial *material);
 /* the environment map */
-RpMaterial *fn_804A2750(RpMaterial *material, RwTexture *texture);
-RpMaterial *fn_804A27F8(RpMaterial *material, RwFrame *frame);
-RpMaterial *fn_804A2840(RpMaterial *material, RwBool useFrameBufferAlpha);
-RpMaterial *fn_804A2888(RpMaterial *material, RwReal coef);
-RwTexture *fn_804A28D0(const RpMaterial *material);
-RwFrame *fn_804A2918(const RpMaterial *material);
-RwBool fn_804A2960(const RpMaterial *material); /* whether it uses the frame buffer alpha */
-RwReal fn_804A29A8(const RpMaterial *material); /* the coefficient */
+RpMaterial *RpMatFXMaterialSetEnvMapTexture(RpMaterial *material, RwTexture *texture);
+RpMaterial *RpMatFXMaterialSetEnvMapFrame(RpMaterial *material, RwFrame *frame);
+RpMaterial *RpMatFXMaterialSetEnvMapFrameBufferAlpha(RpMaterial *material,
+                                                     RwBool useFrameBufferAlpha);
+RpMaterial *RpMatFXMaterialSetEnvMapCoefficient(RpMaterial *material, RwReal coef);
+RwTexture *RpMatFXMaterialGetEnvMapTexture(const RpMaterial *material);
+RwFrame *RpMatFXMaterialGetEnvMapFrame(const RpMaterial *material);
+/* whether it uses the frame buffer alpha */
+RwBool RpMatFXMaterialGetEnvMapFrameBufferAlpha(const RpMaterial *material);
+RwReal RpMatFXMaterialGetEnvMapCoefficient(const RpMaterial *material);
 /* the dual pass */
-RpMaterial *fn_804A29F0(RpMaterial *material, RwTexture *texture);
-RpMaterial *fn_804A2AB0(RpMaterial *material, RwInt32 srcBlendMode, RwInt32 dstBlendMode);
-RwTexture *fn_804A2B44(const RpMaterial *material);
-const RpMaterial *fn_804A2B8C(const RpMaterial *material, RwInt32 *srcBlendMode,
-                              RwInt32 *dstBlendMode);
+RpMaterial *RpMatFXMaterialSetDualTexture(RpMaterial *material, RwTexture *texture);
+RpMaterial *RpMatFXMaterialSetDualBlendModes(RpMaterial *material, RwInt32 srcBlendMode,
+                                             RwInt32 dstBlendMode);
+RwTexture *RpMatFXMaterialGetDualTexture(const RpMaterial *material);
+const RpMaterial *RpMatFXMaterialGetDualBlendModes(const RpMaterial *material,
+                                                   RwInt32 *srcBlendMode, RwInt32 *dstBlendMode);
 /* the texture coordinate transforms */
-RpMaterial *fn_804A2BE0(RpMaterial *material, RwMatrix *baseTransform, RwMatrix *dualTransform);
-const RpMaterial *fn_804A2C2C(const RpMaterial *material, RwMatrix **baseTransform,
-                              RwMatrix **dualTransform);
+RpMaterial *RpMatFXMaterialSetUVTransformMatrices(RpMaterial *material, RwMatrix *baseTransform,
+                                                  RwMatrix *dualTransform);
+const RpMaterial *RpMatFXMaterialGetUVTransformMatrices(const RpMaterial *material,
+                                                        RwMatrix **baseTransform,
+                                                        RwMatrix **dualTransform);
 
-/* GameCube rendering (inferred) */
-void fn_804A2F08(void); /* resets the material effects render state */
+/* GameCube rendering */
+void _rpDlMatFXStateCacheInit(void); /* resets the material effects render state */
 /* renders a mesh with material effects */
-void fn_804A457C(RpMesh *mesh, RpGameCubeDisplayList *dList, void *object, RwMatrix *ltm,
-                 RpGameCubeRenderMesh *pipeData);
-extern RpGameCubeVertexFormat *lbl_805F16B8; /* the vertex format of material effects geometries */
+void _rpDlMatFXMeshRender(RpMesh *mesh, RpGameCubeDisplayList *dList, void *object, RwMatrix *ltm,
+                          RpGameCubeRenderMesh *pipeData);
+/* the vertex format of material effects geometries */
+extern RpGameCubeVertexFormat *_rpGCMatFXVtxFmtNBT;
 /* builds the binormals and tangents of a skinned geometry's render mesh */
-void fn_804A8120(RpGameCubeRenderMesh *pipeData, RpGameCubeVertexFormat *vtxFmt, RwInt32 numVerts);
+void _rpGameCubeMTPipeDataCalcNBTs(RpGameCubeRenderMesh *pipeData, RpGameCubeVertexFormat *vtxFmt,
+                                   RwInt32 numVerts);
 /* whether any of a render mesh's materials has a GameCube multi-texture effect that needs
  * binormals and tangents */
-RwBool fn_804A8478(RpGameCubeRenderMesh *pipeData);
+RwBool _rpGameCubeMTPipeDataQueryNBTs(RpGameCubeRenderMesh *pipeData);
 
-/* platform pipelines and render setup (inferred) */
-RwBool fn_804A5494(void);                          /* creates the pipelines */
-RwBool fn_804A5524(void);                          /* destroys them */
-RpAtomic *fn_804A558C(RpAtomic *atomic);           /* sets an atomic's pipeline */
-RpWorldSector *fn_804A5598(RpWorldSector *sector); /* sets a world sector's pipeline */
-RwBool fn_804A55A4(MatFXDualData *dualData, RwInt32 renderState);
+/* platform pipelines and render setup */
+RwBool _rpMatFXPipelinesCreate(void);
+RwBool _rpMatFXPipelinesDestroy(void); /* destroys them */
+RpAtomic *_rpMatFXPipelineAtomicSetup(RpAtomic *atomic);
+RpWorldSector *_rpMatFXPipelineWorldSectorSetup(RpWorldSector *sector);
+RwBool _rpMatFXSetupDualRenderState(MatFXDualData *dualData, RwInt32 renderState);
 /* the bumped texture made from a bump map texture and the material's texture */
-RwTexture *fn_804A55AC(RwTexture *baseTexture, RwTexture *bumpTexture);
+RwTexture *_rpMatFXSetupBumpMapTexture(RwTexture *baseTexture, RwTexture *bumpTexture);
 
 #define rpMTEFFECTNAMELENGTH 32
 #define rpMTEFFECTPATHLENGTH 256
@@ -205,33 +214,34 @@ typedef struct rpMultiTextureGlobals {
 } rpMultiTextureGlobals;
 CHECK_SIZEOF(rpMultiTextureGlobals, 0x18);
 
-extern RwModuleInfo lbl_805EDF68; /* the multi-texturing module */
+extern RwModuleInfo _rpMultiTextureModule; /* the multi-texturing module */
 
 #define MULTITEXTUREGLOBALS()                                                                      \
-    RWPLUGINOFFSET(rpMultiTextureGlobals, RwEngineInstance, lbl_805EDF68.globalsOffset)
+    RWPLUGINOFFSET(rpMultiTextureGlobals, RwEngineInstance, _rpMultiTextureModule.globalsOffset)
 #define MULTITEXTUREGLOBAL(var) (MULTITEXTUREGLOBALS()->var)
 
-/* multi-texture effects (inferred) */
-RwBool fn_804A90F8(void); /* initializes the platforms' callbacks */
-RwBool fn_804A912C(RwPlatformID platformID, rpMTEffectStreamReadCallBack streamRead,
-                   rpMTEffectStreamWriteCallBack streamWrite,
-                   rpMTEffectStreamGetSizeCallBack streamGetSize,
-                   rpMTEffectDestroyCallBack destroy); /* registers a platform's callbacks */
-RwBool fn_804A9158(void);                              /* opens the effect dictionaries */
-RwBool fn_804A9274(void);                              /* closes them */
+/* multi-texture effects */
+RwBool _rpMTEffectSystemInit(void); /* initializes the platforms' callbacks */
+RwBool _rpMTEffectRegisterPlatform(
+    RwPlatformID platformID, rpMTEffectStreamReadCallBack streamRead,
+    rpMTEffectStreamWriteCallBack streamWrite, rpMTEffectStreamGetSizeCallBack streamGetSize,
+    rpMTEffectDestroyCallBack destroy); /* registers a platform's callbacks */
+RwBool _rpMTEffectOpen(void);           /* opens the effect dictionaries */
+RwBool _rpMTEffectClose(void);          /* closes them */
 /* initializes a new effect with one reference, adding it to the current dictionary */
-RpMTEffect *fn_804A932C(RpMTEffect *effect, RwPlatformID platformID);
-RpMTEffectDict *fn_804A93B0(void);                                     /* creates a dictionary */
-void fn_804A9468(RpMTEffectDict *dict);                                /* destroys a dictionary */
-RpMTEffectDict *fn_804A9500(RpMTEffectDict *dict, RpMTEffect *effect); /* adds an effect */
-RpMTEffect *fn_804A9584(RpMTEffect *effect); /* removes an effect from its dictionary */
-RpMTEffect *fn_804A95D4(void);               /* creates an effect for no platform */
-void fn_804A9674(RpMTEffect *effect);        /* releases a reference, destroying it with the last */
+RpMTEffect *_rpMTEffectInit(RpMTEffect *effect, RwPlatformID platformID);
+RpMTEffectDict *RpMTEffectDictCreate(void);       /* creates a dictionary */
+void RpMTEffectDictDestroy(RpMTEffectDict *dict); /* destroys a dictionary */
+RpMTEffectDict *RpMTEffectDictAddEffect(RpMTEffectDict *dict, RpMTEffect *effect);
+/* removes an effect from its dictionary */
+RpMTEffect *RpMTEffectDictRemoveEffect(RpMTEffect *effect);
+RpMTEffect *RpMTEffectCreateDummy(void);    /* creates an effect for no platform */
+void RpMTEffectDestroy(RpMTEffect *effect); /* releases a reference, destroying it with the last */
 /* finds an effect by name, reading it from the effect path when no dictionary has it; adds a
  * reference */
-RpMTEffect *fn_804A9914(RwChar *name);
-RpMTEffect *fn_804A9BA4(RpMTEffect *effect, RwChar *name); /* sets the name */
-RpMTEffect *fn_804A9BE8(RpMTEffect *effect);               /* adds a reference */
+RpMTEffect *RpMTEffectFind(RwChar *name);
+RpMTEffect *RpMTEffectSetName(RpMTEffect *effect, RwChar *name);
+RpMTEffect *RpMTEffectAddRef(RpMTEffect *effect); /* adds a reference */
 
 #define rpMULTITEXTUREMAXTEXTURES 8
 
@@ -256,18 +266,22 @@ typedef struct RpMultiTexture {
 } RpMultiTexture;
 CHECK_SIZEOF(RpMultiTexture, 0x38);
 
-/* multi-texturing (inferred) */
-RwBool fn_804A8E90(void); /* attaches it */
+/* multi-texturing */
+RwBool _rpMultiTexturePluginAttach(void);
 /* registers a platform's material plugin with platform data of size bytes */
-RwBool fn_804A8EFC(RwPlatformID platformID, RwUInt32 pluginID, RwUInt32 size);
-RpMultiTexture *fn_804A8FCC(RpMultiTexture *multiTexture, RpMTEffect *effect); /* sets the effect */
-RpMTEffect *fn_804A9028(const RpMultiTexture *multiTexture);                   /* the effect */
-RpMultiTexture *fn_804A9030(RpMultiTexture *multiTexture, RwUInt32 index, RwTexture *texture);
-RwTexture *fn_804A90A0(const RpMultiTexture *multiTexture, RwUInt32 index);
-RpMultiTexture *fn_804A90B0(RpMultiTexture *multiTexture, RwUInt32 index, RwUInt32 texCoordIndex);
-RwUInt32 fn_804A90BC(const RpMultiTexture *multiTexture, RwUInt32 index); /* the coordinate set */
+RwBool _rpMaterialRegisterMultiTexturePlugin(RwPlatformID platformID, RwUInt32 pluginID,
+                                             RwUInt32 size);
+RpMultiTexture *RpMultiTextureSetEffect(RpMultiTexture *multiTexture, RpMTEffect *effect);
+RpMTEffect *RpMultiTextureGetEffect(const RpMultiTexture *multiTexture);
+RpMultiTexture *RpMultiTextureSetTexture(RpMultiTexture *multiTexture, RwUInt32 index,
+                                         RwTexture *texture);
+RwTexture *RpMultiTextureGetTexture(const RpMultiTexture *multiTexture, RwUInt32 index);
+RpMultiTexture *RpMultiTextureSetCoords(RpMultiTexture *multiTexture, RwUInt32 index,
+                                        RwUInt32 texCoordIndex);
+/* the coordinate set */
+RwUInt32 RpMultiTextureGetCoords(const RpMultiTexture *multiTexture, RwUInt32 index);
 /* a material's texture set for a platform, or NULL */
-RpMultiTexture *fn_804A90C8(const RpMaterial *material, RwPlatformID platformID);
+RpMultiTexture *RpMaterialGetMultiTexture(const RpMaterial *material, RwPlatformID platformID);
 
 #define rpID_GCNMATPLUGIN 0x129
 
@@ -329,7 +343,7 @@ CHECK_SIZEOF(MTEffectGameCubeTevStage, 0x64);
 /* A texture matrix of a GameCube effect, applied after the matrix of its source (name inferred) */
 typedef struct MTEffectGameCubeTexMtx {
     /* 0x00 */ RwUInt32 id;
-    /* 0x04 */ RwInt32 source; /* see fn_804A6170 */
+    /* 0x04 */ RwInt32 source; /* see GetTexFrameMatrix */
     /* 0x08 */ RwUInt32 flags; /* rpMTGCNTEXMTX* */
     /* 0x0C */ Mtx matrix;
 } MTEffectGameCubeTexMtx;
@@ -414,20 +428,21 @@ typedef struct MTGameCubeMaterialData {
 } MTGameCubeMaterialData;
 CHECK_SIZEOF(MTGameCubeMaterialData, 0xC);
 
-/* GameCube multi-texture effects (inferred) */
-RwBool fn_804A5F08(void); /* registers the GameCube effect callbacks */
+/* GameCube multi-texture effects */
+RwBool _rpGameCubeMTDataPluginAttach(void); /* registers the GameCube effect callbacks */
 /* creates a GameCube effect with room for the stages, generators and matrices */
-RpMTEffect *fn_804A5F48(RwUInt32 numTevStages, RwUInt32 numTexGens, RwUInt32 numTexMtx,
-                        RwUInt32 numIndStages, RwUInt32 numIndMtx);
-MTEffectGameCube *fn_804A60D0(RpMTEffect *effect); /* its GameCube data */
+RpMTEffect *RpGameCubeMTEffectCreate(RwUInt32 numTevStages, RwUInt32 numTexGens, RwUInt32 numTexMtx,
+                                     RwUInt32 numIndStages, RwUInt32 numIndMtx);
+MTEffectGameCube *RpGameCubeMTEffectGetConfig(RpMTEffect *effect); /* its GameCube data */
 /* unpacks a TEV stage's indirect setup */
-void fn_804A60D8(MTEffectGameCubeIndirect *indirect, const RwUInt32 *packed);
-RwBool fn_804A6C30(void); /* registers the GameCube engine plugin */
+void RpGameCubeTevIndUnpack(MTEffectGameCubeIndirect *indirect, const RwUInt32 *packed);
+RwBool _rpGameCubeMTPipePluginAttach(void); /* registers the GameCube engine plugin */
 
-/* renders a mesh with its material's GameCube multi-texture effect (inferred) */
-void fn_804A6A08(RpGameCubeDisplayList *displayList, RpMaterial *material, RpAtomic *atomic,
-                 RpGameCubeRenderMesh *renderMesh, RwMatrix *ltm);
-RwBool fn_804A6C74(void); /* attaches the GameCube multi-texturing */
+/* renders a mesh with its material's GameCube multi-texture effect */
+void _rpGameCubeMTMeshRenderCallBack(RpGameCubeDisplayList *displayList, RpMaterial *material,
+                                     RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh,
+                                     RwMatrix *ltm);
+RwBool _rpMultiTexturePlatformPluginsAttach(void); /* attaches the GameCube multi-texturing */
 
 #ifdef __cplusplus
 }

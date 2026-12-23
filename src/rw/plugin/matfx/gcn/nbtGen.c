@@ -14,7 +14,7 @@
 /* The vertices of a triangle that builds the binormal and tangent of its first vertex, in the
  * vertex format's component types.
  * A debug build of another GameCube game with this version of the library has this record and the
- * static functions that the compiler expanded in fn_804A6F8C, with these names, parameters and
+ * static functions that the compiler expanded in CalcMeshNBTs, with these names, parameters and
  * variables. */
 typedef struct _rwDlNBTDataTag {
     /* 0x00 */ void *pos0;
@@ -31,7 +31,7 @@ typedef struct _rwDlNBTDataTag {
 } _rwDlNBTDataTag;
 CHECK_SIZEOF(_rwDlNBTDataTag, 0x20);
 
-void fn_804A8558(_rwDlNBTDataTag *nbtData);
+void CalcNBT(_rwDlNBTDataTag *nbtData);
 
 /* Points a triangle at the attributes of its vertices (name inferred) */
 #define MTNBTSETTRIANGLE(nbtData, i0, i1, i2, pos, nbt, tex)                                       \
@@ -46,9 +46,9 @@ void fn_804A8558(_rwDlNBTDataTag *nbtData);
     } while (0)
 
 /* Sets up the triangle of a triangle strip's vertex with 8-bit indices: the vertex with its
- * neighbours, stepping over degenerate triangles, in the strip's winding (inferred) */
-static void fn_804A6CDC(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, RwUInt32 stride, RwUInt8 *pos,
-                        RwUInt8 *nbt, RwUInt8 *tex, RwInt32 i) {
+ * neighbours, stepping over degenerate triangles, in the strip's winding */
+static void TriStripNBTDataSetup8(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, RwUInt32 stride,
+                                  RwUInt8 *pos, RwUInt8 *nbt, RwUInt8 *tex, RwInt32 i) {
     RwUInt8 i0 = indices[stride * i];
     RwUInt8 i1;
     RwUInt8 i2;
@@ -89,9 +89,9 @@ static void fn_804A6CDC(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, RwUInt32 str
     MTNBTSETTRIANGLE(nbtData, i0, i1, i2, pos, nbt, tex);
 }
 
-/* fn_804A6CDC with 16-bit indices (inferred) */
-static void fn_804A6E34(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, RwUInt32 stride, RwUInt8 *pos,
-                        RwUInt8 *nbt, RwUInt8 *tex, RwInt32 i) {
+/* TriStripNBTDataSetup8 with 16-bit indices */
+static void TriStripNBTDataSetup16(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, RwUInt32 stride,
+                                   RwUInt8 *pos, RwUInt8 *nbt, RwUInt8 *tex, RwInt32 i) {
     RwUInt16 i0 = *(RwUInt16 *)(indices + stride * i);
     RwUInt16 i1;
     RwUInt16 i2;
@@ -249,12 +249,12 @@ static inline void CalcNBTRestore(RwUInt32 gqr5Val) {
     // clang-format on
 }
 
-/* The display list walk of fn_804A6F8C for a normal component type: each primitive's vertices
+/* The display list walk of CalcMeshNBTs for a normal component type: each primitive's vertices
  * whose binormal is still marked unbuilt are built, with the triangles set up by setTriangle16 for
  * 16-bit indices or setTriangle8 for 8-bit indices. A display list ends at its size or at a zero
  * command. (name inferred)
  *
- * The macro is the display list loop of fn_804A6F8C: it updates its locals bytesProcessed,
+ * The macro is the display list loop of CalcMeshNBTs: it updates its locals bytesProcessed,
  * numVertices, dListData, i, opCode and nbtData, and reads dList, vbHeader, pos, nbt, uvs and
  * stride */
 #define MTNBTBUILDPRIMITIVES(component, marker16, marker8, setTriangle16, setTriangle8)            \
@@ -269,7 +269,7 @@ static inline void CalcNBTRestore(RwUInt32 gqr5Val) {
                                                                                                    \
                 if (value == (marker16)) {                                                         \
                     setTriangle16(&nbtData, dListData, stride, pos, nbt, uvs, i);                  \
-                    fn_804A8558(&nbtData);                                                         \
+                    CalcNBT(&nbtData);                                                             \
                 }                                                                                  \
             }                                                                                      \
         } else {                                                                                   \
@@ -279,7 +279,7 @@ static inline void CalcNBTRestore(RwUInt32 gqr5Val) {
                                                                                                    \
                 if (value == (marker8)) {                                                          \
                     setTriangle8(&nbtData, dListData, stride, pos, nbt, uvs, i);                   \
-                    fn_804A8558(&nbtData);                                                         \
+                    CalcNBT(&nbtData);                                                             \
                 }                                                                                  \
             }                                                                                      \
         }                                                                                          \
@@ -292,9 +292,9 @@ static inline void CalcNBTRestore(RwUInt32 gqr5Val) {
     }
 
 /* Builds the binormals and tangents of the vertices of a mesh's display list that are still
- * marked unbuilt (inferred) */
-static void fn_804A6F8C(RpGameCubeInstanceData *vbHeader, RpGameCubeDisplayList *dList,
-                        RpGameCubeVertexFormat *vtxFmt) {
+ * marked unbuilt */
+static void CalcMeshNBTs(RpGameCubeInstanceData *vbHeader, RpGameCubeDisplayList *dList,
+                         RpGameCubeVertexFormat *vtxFmt) {
     RwUInt32 i;
     RwUInt32 gqr5Val; /* GQR5 is restored after the display list */
     RwUInt32 bytesProcessed;
@@ -331,20 +331,20 @@ static void fn_804A6F8C(RpGameCubeInstanceData *vbHeader, RpGameCubeDisplayList 
     if (opCode == GX_TRIANGLESTRIP) {
         if (vtxFmt != NULL) {
             if (vtxFmt->normalType == GX_S8) {
-                MTNBTBUILDPRIMITIVES(RwUInt8, rpMTNBTUNBUILTS8, rpMTNBTUNBUILTS8, fn_804A6E34,
-                                     fn_804A6CDC);
+                MTNBTBUILDPRIMITIVES(RwUInt8, rpMTNBTUNBUILTS8, rpMTNBTUNBUILTS8,
+                                     TriStripNBTDataSetup16, TriStripNBTDataSetup8);
             } else if (vtxFmt->normalType == GX_S16) {
                 /* with 8-bit indices this compares with the float marker, which a 16-bit
                  * binormal never equals, so no vertex is built */
-                MTNBTBUILDPRIMITIVES(RwUInt16, rpMTNBTUNBUILTS16, rpMTNBTUNBUILTREAL, fn_804A6E34,
-                                     fn_804A6CDC);
+                MTNBTBUILDPRIMITIVES(RwUInt16, rpMTNBTUNBUILTS16, rpMTNBTUNBUILTREAL,
+                                     TriStripNBTDataSetup16, TriStripNBTDataSetup8);
             } else {
-                MTNBTBUILDPRIMITIVES(RwReal, rpMTNBTUNBUILTREAL, rpMTNBTUNBUILTREAL, fn_804A6E34,
-                                     fn_804A6CDC);
+                MTNBTBUILDPRIMITIVES(RwReal, rpMTNBTUNBUILTREAL, rpMTNBTUNBUILTREAL,
+                                     TriStripNBTDataSetup16, TriStripNBTDataSetup8);
             }
         } else {
-            MTNBTBUILDPRIMITIVES(RwReal, rpMTNBTUNBUILTREAL, rpMTNBTUNBUILTREAL, fn_804A6E34,
-                                 fn_804A6CDC);
+            MTNBTBUILDPRIMITIVES(RwReal, rpMTNBTUNBUILTREAL, rpMTNBTUNBUILTREAL,
+                                 TriStripNBTDataSetup16, TriStripNBTDataSetup8);
         }
     } else {
         if (vtxFmt != NULL) {
@@ -389,7 +389,8 @@ static void fn_804A6F8C(RpGameCubeInstanceData *vbHeader, RpGameCubeDisplayList 
 
 /* Builds the binormals and tangents of the meshes whose materials have a GameCube multi-texture
  * effect that needs them */
-void fn_804A8120(RpGameCubeRenderMesh *pipeData, RpGameCubeVertexFormat *vtxFmt, RwInt32 numVerts) {
+void _rpGameCubeMTPipeDataCalcNBTs(RpGameCubeRenderMesh *pipeData, RpGameCubeVertexFormat *vtxFmt,
+                                   RwInt32 numVerts) {
     RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
     RpGameCubeDisplayList *dList;
     RpMeshHeader *meshHeader = pipeData->meshHeader;
@@ -417,18 +418,18 @@ void fn_804A8120(RpGameCubeRenderMesh *pipeData, RpGameCubeVertexFormat *vtxFmt,
 
     mesh = (RpMesh *)(meshHeader + 1);
     for (i = 0; i < meshHeader->numMeshes; i++) {
-        RpMultiTexture *multiTexture = fn_804A90C8(mesh->material, rwID_GAMECUBE);
+        RpMultiTexture *multiTexture = RpMaterialGetMultiTexture(mesh->material, rwID_GAMECUBE);
 
         if (multiTexture != NULL && multiTexture->effect != NULL &&
             multiTexture->effect->platformID == rwID_GAMECUBE) {
-            MTEffectGameCube *config = fn_804A60D0(multiTexture->effect);
+            MTEffectGameCube *config = RpGameCubeMTEffectGetConfig(multiTexture->effect);
             RwInt32 j;
 
             for (j = 0; j < config->numTexGens; j++) {
                 MTEffectGameCubeTexGen *texGen = &config->texGens[j];
 
                 if (MTGCNTEXGENNEEDSNBT(texGen)) {
-                    fn_804A6F8C(vbHeader, dList, vtxFmt);
+                    CalcMeshNBTs(vbHeader, dList, vtxFmt);
                     break;
                 }
             }
@@ -442,17 +443,17 @@ void fn_804A8120(RpGameCubeRenderMesh *pipeData, RpGameCubeVertexFormat *vtxFmt,
     GXInvalidateVtxCache();
 }
 
-RwBool fn_804A8478(RpGameCubeRenderMesh *pipeData) {
+RwBool _rpGameCubeMTPipeDataQueryNBTs(RpGameCubeRenderMesh *pipeData) {
     RpMeshHeader *meshHeader = pipeData->meshHeader;
     RpMesh *mesh = (RpMesh *)(meshHeader + 1);
     RwInt32 i;
 
     for (i = 0; i < meshHeader->numMeshes; i++, mesh++) {
-        RpMultiTexture *multiTexture = fn_804A90C8(mesh->material, rwID_GAMECUBE);
+        RpMultiTexture *multiTexture = RpMaterialGetMultiTexture(mesh->material, rwID_GAMECUBE);
 
         if (multiTexture != NULL && multiTexture->effect != NULL &&
             multiTexture->effect->platformID == rwID_GAMECUBE) {
-            MTEffectGameCube *config = fn_804A60D0(multiTexture->effect);
+            MTEffectGameCube *config = RpGameCubeMTEffectGetConfig(multiTexture->effect);
             RwInt32 j;
 
             for (j = 0; j < config->numTexGens; j++) {
@@ -471,10 +472,10 @@ RwBool fn_804A8478(RpGameCubeRenderMesh *pipeData) {
  * texture coordinates, loading and storing the components through GQR5 (positions), GQR6 (normals)
  * and GQR7 (texture coordinates). The binormal is the direction of the texture's S axis made
  * perpendicular to the normal, normalized and flipped for a mirrored texture; the tangent is the
- * binormal before the flip crossed with the normal (inferred). The original contains paired-single
+ * binormal before the flip crossed with the normal. The original contains paired-single
  * loads and stores through the GQRs (psq_l, psq_st), which C cannot express, so it is written
  * as an asm function */
-asm void fn_804A8558(register _rwDlNBTDataTag *nbtData) {
+asm void CalcNBT(register _rwDlNBTDataTag *nbtData) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     lbz r4, _rwDlNBTDataTag.posCompSize(nbtData)

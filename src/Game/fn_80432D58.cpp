@@ -24,10 +24,10 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
     }
     m_atomic = static_cast<EffectManagerRW3 *>(m_manager)->fn_804324C4(m_maxCount);
     if (m_atomic == 0) {
-        m_atomic = fn_80448074(m_maxCount,
-                               rpPTANKDFLAGPOSITION | rpPTANKDFLAGCOLOR | rpPTANKDFLAGSIZE |
-                                   rpPTANKDFLAG2DROTATE | rpPTANKDFLAGVTX2TEXCOORDS,
-                               0);
+        m_atomic = RpPTankAtomicCreate(m_maxCount,
+                                       rpPTANKDFLAGPOSITION | rpPTANKDFLAGCOLOR | rpPTANKDFLAGSIZE |
+                                           rpPTANKDFLAG2DROTATE | rpPTANKDFLAGVTX2TEXCOORDS,
+                                       0);
     }
     if (m_atomic == 0) {
         m_flags &= ~System::ELEMENT_ACTIVE;
@@ -89,16 +89,16 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
     RpPTankLockStruct size;
     RpPTankLockStruct rotation;
     RpPTankLockStruct texCoords;
-    fn_80448408(m_atomic, &position, rpPTANKDFLAGPOSITION, rpPTANKLOCKWRITE);
-    fn_80448408(m_atomic, &color, rpPTANKDFLAGCOLOR, rpPTANKLOCKWRITE);
-    fn_80448408(m_atomic, &size, rpPTANKDFLAGSIZE, rpPTANKLOCKWRITE);
-    fn_80448408(m_atomic, &rotation, rpPTANKDFLAG2DROTATE, rpPTANKLOCKWRITE);
-    fn_80448408(m_atomic, &texCoords, rpPTANKDFLAGVTX2TEXCOORDS, rpPTANKLOCKWRITE);
+    RpPTankAtomicLock(m_atomic, &position, rpPTANKDFLAGPOSITION, rpPTANKLOCKWRITE);
+    RpPTankAtomicLock(m_atomic, &color, rpPTANKDFLAGCOLOR, rpPTANKLOCKWRITE);
+    RpPTankAtomicLock(m_atomic, &size, rpPTANKDFLAGSIZE, rpPTANKLOCKWRITE);
+    RpPTankAtomicLock(m_atomic, &rotation, rpPTANKDFLAG2DROTATE, rpPTANKLOCKWRITE);
+    RpPTankAtomicLock(m_atomic, &texCoords, rpPTANKDFLAGVTX2TEXCOORDS, rpPTANKLOCKWRITE);
     if (position.data == 0 || color.data == 0 || size.data == 0 || rotation.data == 0 ||
         texCoords.data == 0) {
         m_flags &= ~System::ELEMENT_ACTIVE;
     }
-    fn_80448598(m_atomic);
+    RpPTankAtomicUnlock(m_atomic);
 }
 
 EffectParticleRW3::~EffectParticleRW3() {
@@ -149,11 +149,11 @@ void EffectParticleRW3::Render() {
         RpPTankLockStruct size;
         RpPTankLockStruct rotation;
         RpPTankLockStruct texCoords;
-        fn_80448408(m_atomic, &position, rpPTANKDFLAGPOSITION, rpPTANKLOCKWRITE);
-        fn_80448408(m_atomic, &color, rpPTANKDFLAGCOLOR, rpPTANKLOCKWRITE);
-        fn_80448408(m_atomic, &size, rpPTANKDFLAGSIZE, rpPTANKLOCKWRITE);
-        fn_80448408(m_atomic, &rotation, rpPTANKDFLAG2DROTATE, rpPTANKLOCKWRITE);
-        fn_80448408(m_atomic, &texCoords, rpPTANKDFLAGVTX2TEXCOORDS, rpPTANKLOCKWRITE);
+        RpPTankAtomicLock(m_atomic, &position, rpPTANKDFLAGPOSITION, rpPTANKLOCKWRITE);
+        RpPTankAtomicLock(m_atomic, &color, rpPTANKDFLAGCOLOR, rpPTANKLOCKWRITE);
+        RpPTankAtomicLock(m_atomic, &size, rpPTANKDFLAGSIZE, rpPTANKLOCKWRITE);
+        RpPTankAtomicLock(m_atomic, &rotation, rpPTANKDFLAG2DROTATE, rpPTANKLOCKWRITE);
+        RpPTankAtomicLock(m_atomic, &texCoords, rpPTANKDFLAGVTX2TEXCOORDS, rpPTANKLOCKWRITE);
 
         System::EffectParticleExecUnit *particle = m_head;
         if ((m_definitionFlags & 0x800) != 0) {
@@ -208,7 +208,7 @@ void EffectParticleRW3::Render() {
             outputTexCoords[1].u = particle->m_uvUpper.x;
             outputTexCoords[1].v = particle->m_uvUpper.y;
         }
-        fn_80448598(m_atomic);
+        RpPTankAtomicUnlock(m_atomic);
         PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGACTPCOUNT;
         PTANKEXT(m_atomic)->actPCount = m_count;
         if (field_0x144 == 0) {

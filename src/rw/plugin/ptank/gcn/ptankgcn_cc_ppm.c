@@ -2,10 +2,11 @@
  * particle and a center. ptankgcntransforms.c describes the scheme of the kernels. */
 #include "rw/rpptank.h"
 
-/* Writes the particles of a tank with a matrix per particle and a center: as fn_8044920C, with each
- * quad moved by the tank's center along its matrix's right and up axes. */
-asm void fn_804495D0(register RwUInt16 count, register RwUInt32 platFlags,
-                     register RpPTankData *ptankGlobal) {
+/* Writes the particles of a tank with a matrix per particle and a center: as
+ * _rpPTankGameCubeAsmVtxRender_NC_PPM, with each quad moved by the tank's center along its matrix's
+ * right and up axes. */
+asm void _rpPTankGameCubeAsmVtxRender_CC_PPM(register RwUInt16 count, register RwUInt32 platFlags,
+                                             register RpPTankData *ptankGlobal) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the condition register and the non-volatile registers */
@@ -67,7 +68,7 @@ asm void fn_804495D0(register RwUInt16 count, register RwUInt32 platFlags,
     cmplwi   cr2, r12, 0
     cmplwi   cr1, r14, 0
     /* f1 = the center, f0 = (0.5, -0.5); the matrices */
-    lwz      r12, lbl_805EDD78
+    lwz      r12, _rwPNumber1
     psq_l    f1, PTANKCONSTANT(cCenter)(ptankGlobal), 0, 0
     psq_l    f0, 0(r12), 0, 0
     lwz      r23, RpPTankData.dataMatrix.data(ptankGlobal)
@@ -127,7 +128,7 @@ normals:
     /* the vertex FIFO; nothing to do without particles */
 setup_done:
     cmpwi    count, 0
-    lwz      r27, lbl_805FB0A0
+    lwz      r27, _rwFifo
     mtctr    count
     ble      done
 particle:

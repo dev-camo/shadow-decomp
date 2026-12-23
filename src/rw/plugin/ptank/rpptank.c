@@ -5,24 +5,24 @@
 
 #define rwMEMHINT_PTANK (rwMEMHINTDUR_EVENT | rpID_PTANKPLUGIN)
 
-RwInt32 lbl_805F144C; /* engine plugin offset */
-RwInt32 lbl_805F1448; /* atomic plugin offset */
+RwInt32 _rpPTankGlobalsOffset;    /* engine plugin offset */
+RwInt32 _rpPTankAtomicDataOffset; /* atomic plugin offset */
 
 /* The size of each stream element, in the order of the streams in RpPTankData */
-const RwInt32 lbl_8051BCA8[9] = {
+const RwInt32 datasize[9] = {
     sizeof(RwV3d),  sizeof(RwMatrix),        sizeof(RwV3d),
     sizeof(RwV2d),  sizeof(RwRGBA),          4 * sizeof(RwRGBA),
     sizeof(RwReal), 2 * sizeof(RwTexCoords), 4 * sizeof(RwTexCoords),
 };
 
 /* Atomic plugin constructor */
-static void *fn_80447598(void *object, RwInt32 offset, RwInt32 size) {
+static void *PTankAtomicInit(void *object, RwInt32 offset, RwInt32 size) {
     PTANKEXT(object) = NULL;
     return object;
 }
 
 /* Atomic plugin destructor */
-static void *fn_804475A8(void *object, RwInt32 offset, RwInt32 size) {
+static void *PTankAtomicDestruct(void *object, RwInt32 offset, RwInt32 size) {
     RpAtomic *atomic = object;
 
     if (PTANKEXT(atomic) != NULL) {
@@ -37,19 +37,21 @@ static void *fn_804475A8(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* Attaches the plugin */
-RwBool fn_80447640(void) {
-    lbl_805F144C =
-        RwEngineRegisterPlugin(sizeof(void *), rpID_PTANKPLUGIN, fn_804485BC, fn_80448610);
-    if (lbl_805F144C >= 0) {
-        lbl_805F1448 = RpAtomicRegisterPlugin(sizeof(RpPTankAtomicExtPrv *), rpID_PTANKPLUGIN,
-                                              fn_80447598, fn_804475A8, NULL);
-        return lbl_805F1448 >= 0;
+RwBool RpPTankPluginAttach(void) {
+    _rpPTankGlobalsOffset =
+        RwEngineRegisterPlugin(sizeof(void *), rpID_PTANKPLUGIN, PTankOpen, PTankClose);
+    if (_rpPTankGlobalsOffset >= 0) {
+        _rpPTankAtomicDataOffset =
+            RpAtomicRegisterPlugin(sizeof(RpPTankAtomicExtPrv *), rpID_PTANKPLUGIN, PTankAtomicInit,
+                                   PTankAtomicDestruct, NULL);
+        return _rpPTankAtomicDataOffset >= 0;
     }
     return FALSE;
 }
 
 /* Allocates the streams of a tank as one array each */
-static RwBool fn_804476B8(RpPTankAtomicExtPrv *ptank, RwUInt32 dataFlags, RwUInt32 platFlags) {
+static RwBool rpPTankAStructAlloc(RpPTankAtomicExtPrv *ptank, RwUInt32 dataFlags,
+                                  RwUInt32 platFlags) {
     RwInt32 hasPosition = (dataFlags & rpPTANKDFLAGPOSITION) != 0;
     RwBool result = FALSE;
     RwInt32 hasColor = (dataFlags & rpPTANKDFLAGCOLOR) != 0;
@@ -72,47 +74,47 @@ static RwBool fn_804476B8(RpPTankAtomicExtPrv *ptank, RwUInt32 dataFlags, RwUInt
     if (hasPosition == TRUE) {
         ptank->format.numClusters++;
         ptank->format.dataFlags |= rpPTANKDFLAGPOSITION;
-        size += lbl_8051BCA8[0] * ptank->maxPCount;
+        size += datasize[0] * ptank->maxPCount;
     }
     if (hasMatrix == TRUE) {
         ptank->format.numClusters++;
         ptank->format.dataFlags |= rpPTANKDFLAGMATRIX;
-        size += lbl_8051BCA8[1] * ptank->maxPCount;
+        size += datasize[1] * ptank->maxPCount;
     }
     if (hasNormal == TRUE) {
         ptank->format.numClusters++;
         ptank->format.dataFlags |= rpPTANKDFLAGNORMAL;
-        size += lbl_8051BCA8[2] * ptank->maxPCount;
+        size += datasize[2] * ptank->maxPCount;
     }
     if (hasSize == TRUE) {
         ptank->format.numClusters++;
         ptank->format.dataFlags |= rpPTANKDFLAGSIZE;
-        size += lbl_8051BCA8[3] * ptank->maxPCount;
+        size += datasize[3] * ptank->maxPCount;
     }
     if (hasColor == TRUE) {
         ptank->format.numClusters++;
         ptank->format.dataFlags |= rpPTANKDFLAGCOLOR;
-        size += lbl_8051BCA8[4] * ptank->maxPCount;
+        size += datasize[4] * ptank->maxPCount;
     }
     if (hasVtxColor == TRUE) {
         ptank->format.numClusters++;
         ptank->format.dataFlags |= rpPTANKDFLAGVTXCOLOR;
-        size += lbl_8051BCA8[5] * ptank->maxPCount;
+        size += datasize[5] * ptank->maxPCount;
     }
     if (hasRotate == TRUE) {
         ptank->format.numClusters++;
         ptank->format.dataFlags |= rpPTANKDFLAG2DROTATE;
-        size += lbl_8051BCA8[6] * ptank->maxPCount;
+        size += datasize[6] * ptank->maxPCount;
     }
     if (hasVtx2TexCoords == TRUE) {
         ptank->format.numClusters++;
         ptank->format.dataFlags |= rpPTANKDFLAGVTX2TEXCOORDS;
-        size += lbl_8051BCA8[7] * ptank->maxPCount;
+        size += datasize[7] * ptank->maxPCount;
     }
     if (hasVtx4TexCoords == TRUE) {
         ptank->format.numClusters++;
         ptank->format.dataFlags |= rpPTANKDFLAGVTX4TEXCOORDS;
-        size += lbl_8051BCA8[8] * ptank->maxPCount;
+        size += datasize[8] * ptank->maxPCount;
     }
 
     /* 16 bytes of slack to align the streams */
@@ -124,47 +126,47 @@ static RwBool fn_804476B8(RpPTankAtomicExtPrv *ptank, RwUInt32 dataFlags, RwUInt
         if (hasPosition == TRUE) {
             ptank->publicData.dataPosition.data = data;
             ptank->publicData.dataPosition.stride = sizeof(RwV3d);
-            offset += lbl_8051BCA8[0] * ptank->maxPCount;
+            offset += datasize[0] * ptank->maxPCount;
         }
         if (hasMatrix == TRUE) {
             ptank->publicData.dataMatrix.data = data + offset;
             ptank->publicData.dataMatrix.stride = sizeof(RwMatrix);
-            offset += lbl_8051BCA8[1] * ptank->maxPCount;
+            offset += datasize[1] * ptank->maxPCount;
         }
         if (hasNormal == TRUE) {
             ptank->publicData.dataNormals.data = data + offset;
             ptank->publicData.dataNormals.stride = sizeof(RwV3d);
-            offset += lbl_8051BCA8[2] * ptank->maxPCount;
+            offset += datasize[2] * ptank->maxPCount;
         }
         if (hasSize == TRUE) {
             ptank->publicData.dataSize.data = data + offset;
             ptank->publicData.dataSize.stride = sizeof(RwV2d);
-            offset += lbl_8051BCA8[3] * ptank->maxPCount;
+            offset += datasize[3] * ptank->maxPCount;
         }
         if (hasColor == TRUE) {
             ptank->publicData.dataColor.data = data + offset;
             ptank->publicData.dataColor.stride = sizeof(RwRGBA);
-            offset += lbl_8051BCA8[4] * ptank->maxPCount;
+            offset += datasize[4] * ptank->maxPCount;
         }
         if (hasVtxColor == TRUE) {
             ptank->publicData.dataVtxColor.data = data + offset;
             ptank->publicData.dataVtxColor.stride = 4 * sizeof(RwRGBA);
-            offset += lbl_8051BCA8[5] * ptank->maxPCount;
+            offset += datasize[5] * ptank->maxPCount;
         }
         if (hasRotate == TRUE) {
             ptank->publicData.dataRotate.data = data + offset;
             ptank->publicData.dataRotate.stride = sizeof(RwReal);
-            offset += lbl_8051BCA8[6] * ptank->maxPCount;
+            offset += datasize[6] * ptank->maxPCount;
         }
         if (hasVtx2TexCoords == TRUE) {
             ptank->publicData.dataVtx2TexCoords.data = data + offset;
             ptank->publicData.dataVtx2TexCoords.stride = 2 * sizeof(RwTexCoords);
-            offset += lbl_8051BCA8[7] * ptank->maxPCount;
+            offset += datasize[7] * ptank->maxPCount;
         }
         if (hasVtx4TexCoords == TRUE) {
             ptank->publicData.dataVtx4TexCoords.data = data + offset;
             ptank->publicData.dataVtx4TexCoords.stride = 4 * sizeof(RwTexCoords);
-            offset += lbl_8051BCA8[8] * ptank->maxPCount;
+            offset += datasize[8] * ptank->maxPCount;
         }
 
         ptank->format.stride = 0;
@@ -175,7 +177,8 @@ static RwBool fn_804476B8(RpPTankAtomicExtPrv *ptank, RwUInt32 dataFlags, RwUInt
 }
 
 /* Allocates the streams of a tank interleaved in one structure per particle */
-static RwBool fn_80447AF8(RpPTankAtomicExtPrv *ptank, RwUInt32 dataFlags, RwUInt32 platFlags) {
+static RwBool rpPTankSStructAlloc(RpPTankAtomicExtPrv *ptank, RwUInt32 dataFlags,
+                                  RwUInt32 platFlags) {
     RwInt32 hasPosition = (dataFlags & rpPTANKDFLAGPOSITION) != 0;
     RwBool result = FALSE;
     RwInt32 hasColor = (dataFlags & rpPTANKDFLAGCOLOR) != 0;
@@ -196,47 +199,47 @@ static RwBool fn_80447AF8(RpPTankAtomicExtPrv *ptank, RwUInt32 dataFlags, RwUInt
 
     if (hasPosition == TRUE) {
         ptank->format.numClusters++;
-        stride += lbl_8051BCA8[0];
+        stride += datasize[0];
         ptank->format.dataFlags |= rpPTANKDFLAGPOSITION;
     }
     if (hasMatrix == TRUE) {
         ptank->format.numClusters++;
-        stride += lbl_8051BCA8[1];
+        stride += datasize[1];
         ptank->format.dataFlags |= rpPTANKDFLAGMATRIX;
     }
     if (hasNormal == TRUE) {
         ptank->format.numClusters++;
-        stride += lbl_8051BCA8[2];
+        stride += datasize[2];
         ptank->format.dataFlags |= rpPTANKDFLAGNORMAL;
     }
     if (hasSize == TRUE) {
         ptank->format.numClusters++;
-        stride += lbl_8051BCA8[3];
+        stride += datasize[3];
         ptank->format.dataFlags |= rpPTANKDFLAGSIZE;
     }
     if (hasColor == TRUE) {
         ptank->format.numClusters++;
-        stride += lbl_8051BCA8[4];
+        stride += datasize[4];
         ptank->format.dataFlags |= rpPTANKDFLAGCOLOR;
     }
     if (hasVtxColor == TRUE) {
         ptank->format.numClusters++;
-        stride += lbl_8051BCA8[5];
+        stride += datasize[5];
         ptank->format.dataFlags |= rpPTANKDFLAGVTXCOLOR;
     }
     if (hasRotate == TRUE) {
         ptank->format.numClusters++;
-        stride += lbl_8051BCA8[6];
+        stride += datasize[6];
         ptank->format.dataFlags |= rpPTANKDFLAG2DROTATE;
     }
     if (hasVtx2TexCoords == TRUE) {
         ptank->format.numClusters++;
-        stride += lbl_8051BCA8[7];
+        stride += datasize[7];
         ptank->format.dataFlags |= rpPTANKDFLAGVTX2TEXCOORDS;
     }
     if (hasVtx4TexCoords == TRUE) {
         ptank->format.numClusters++;
-        stride += lbl_8051BCA8[8];
+        stride += datasize[8];
         ptank->format.dataFlags |= rpPTANKDFLAGVTX4TEXCOORDS;
     }
 
@@ -255,47 +258,47 @@ static RwBool fn_80447AF8(RpPTankAtomicExtPrv *ptank, RwUInt32 dataFlags, RwUInt
         if (hasPosition == TRUE) {
             ptank->publicData.dataPosition.data = data;
             ptank->publicData.dataPosition.stride = ptank->format.stride;
-            offset = lbl_8051BCA8[0];
+            offset = datasize[0];
         }
         if (hasMatrix == TRUE) {
             ptank->publicData.dataMatrix.data = data + offset;
             ptank->publicData.dataMatrix.stride = ptank->format.stride;
-            offset += lbl_8051BCA8[1];
+            offset += datasize[1];
         }
         if (hasNormal == TRUE) {
             ptank->publicData.dataNormals.data = data + offset;
             ptank->publicData.dataNormals.stride = ptank->format.stride;
-            offset += lbl_8051BCA8[2];
+            offset += datasize[2];
         }
         if (hasSize == TRUE) {
             ptank->publicData.dataSize.data = data + offset;
             ptank->publicData.dataSize.stride = ptank->format.stride;
-            offset += lbl_8051BCA8[3];
+            offset += datasize[3];
         }
         if (hasColor == TRUE) {
             ptank->publicData.dataColor.data = data + offset;
             ptank->publicData.dataColor.stride = ptank->format.stride;
-            offset += lbl_8051BCA8[4];
+            offset += datasize[4];
         }
         if (hasVtxColor == TRUE) {
             ptank->publicData.dataVtxColor.data = data + offset;
             ptank->publicData.dataVtxColor.stride = ptank->format.stride;
-            offset += lbl_8051BCA8[5];
+            offset += datasize[5];
         }
         if (hasRotate == TRUE) {
             ptank->publicData.dataRotate.data = data + offset;
             ptank->publicData.dataRotate.stride = ptank->format.stride;
-            offset += lbl_8051BCA8[6];
+            offset += datasize[6];
         }
         if (hasVtx2TexCoords == TRUE) {
             ptank->publicData.dataVtx2TexCoords.data = data + offset;
             ptank->publicData.dataVtx2TexCoords.stride = ptank->format.stride;
-            offset += lbl_8051BCA8[7];
+            offset += datasize[7];
         }
         if (hasVtx4TexCoords == TRUE) {
             ptank->publicData.dataVtx4TexCoords.data = data + offset;
             ptank->publicData.dataVtx4TexCoords.stride = ptank->format.stride;
-            offset += lbl_8051BCA8[8];
+            offset += datasize[8];
         }
 
         ptank->rawdata = mem;
@@ -307,7 +310,7 @@ static RwBool fn_80447AF8(RpPTankAtomicExtPrv *ptank, RwUInt32 dataFlags, RwUInt
 /* Resolves conflicting data flags: a matrix replaces the position, size and rotation, and the layout
  * defaults to interleaved. A stream with its constant also set leaves only that constant flag: the
  * mask keeps the flag rather than clearing it. */
-static RwUInt32 fn_80447EB4(RwUInt32 dataFlags) {
+static RwUInt32 rpPTankValidateFlag(RwUInt32 dataFlags) {
     RwInt32 hasPosition = (dataFlags & rpPTANKDFLAGPOSITION) != 0;
     RwInt32 hasSize = (dataFlags & rpPTANKDFLAGSIZE) != 0;
     RwInt32 hasMatrix = (dataFlags & rpPTANKDFLAGMATRIX) != 0;
@@ -355,7 +358,7 @@ static RwUInt32 fn_80447EB4(RwUInt32 dataFlags) {
 }
 
 /* The render callback of a tank atomic: instances and renders its active particles */
-static RpAtomic *fn_80447FC0(RpAtomic *atomic) {
+static RpAtomic *rpPTankAtomicRenderCB(RpAtomic *atomic) {
     RwBool render = TRUE;
     RpPTankAtomicExtPrv *ptank = PTANKEXT(atomic);
 
@@ -376,13 +379,14 @@ static RpAtomic *fn_80447FC0(RpAtomic *atomic) {
 }
 
 /* Creates a tank atomic with the default callbacks */
-RpAtomic *fn_80448074(RwInt32 maxPCount, RwUInt32 dataFlags, RwUInt32 platFlags) {
-    return fn_804480C8(maxPCount, fn_80447EB4(dataFlags), platFlags, &lbl_8056D6F8);
+RpAtomic *RpPTankAtomicCreate(RwInt32 maxPCount, RwUInt32 dataFlags, RwUInt32 platFlags) {
+    return _rpPTankAtomicCreateCustom(maxPCount, rpPTankValidateFlag(dataFlags), platFlags,
+                                      &defaultCB);
 }
 
 /* Creates a tank atomic with the given callbacks */
-RpAtomic *fn_804480C8(RwInt32 maxPCount, RwUInt32 dataFlags, RwUInt32 platFlags,
-                      RpPTankCallBacks *callbacks) {
+RpAtomic *_rpPTankAtomicCreateCustom(RwInt32 maxPCount, RwUInt32 dataFlags, RwUInt32 platFlags,
+                                     RpPTankCallBacks *callbacks) {
     RwBool allocated = FALSE;
     RpAtomic *atomic;
     RpPTankAtomicExtPrv *ptank;
@@ -392,7 +396,7 @@ RpAtomic *fn_804480C8(RwInt32 maxPCount, RwUInt32 dataFlags, RwUInt32 platFlags,
         ptank = RwMalloc(sizeof(RpPTankAtomicExtPrv), rwMEMHINT_PTANK);
         if (ptank != NULL) {
             ptank->defaultRenderCB = atomic->renderCallBack;
-            RpAtomicSetRenderCallBack(atomic, fn_80447FC0);
+            RpAtomicSetRenderCallBack(atomic, rpPTankAtomicRenderCB);
 
             ptank->maxPCount = maxPCount;
             ptank->actPCount = 0;
@@ -408,9 +412,9 @@ RpAtomic *fn_804480C8(RwInt32 maxPCount, RwUInt32 dataFlags, RwUInt32 platFlags,
                 ptank->rawdata = ptank->ptankCallBacks.alloc(&ptank->publicData, ptank->maxPCount,
                                                              dataFlags, platFlags);
             } else if ((dataFlags & rpPTANKDFLAGSTRUCTURE) == rpPTANKDFLAGSTRUCTURE) {
-                allocated = fn_80447AF8(ptank, dataFlags, platFlags);
+                allocated = rpPTankSStructAlloc(ptank, dataFlags, platFlags);
             } else {
-                allocated = fn_804476B8(ptank, dataFlags, platFlags);
+                allocated = rpPTankAStructAlloc(ptank, dataFlags, platFlags);
             }
 
             if (allocated == TRUE || ptank->rawdata != NULL) {
@@ -450,13 +454,13 @@ RpAtomic *fn_804480C8(RwInt32 maxPCount, RwUInt32 dataFlags, RwUInt32 platFlags,
 }
 
 /* Destroys a tank atomic */
-RwBool fn_804483E8(RpAtomic *atomic) {
+RwBool RpPTankAtomicDestroy(RpAtomic *atomic) {
     return RpAtomicDestroy(atomic);
 }
 
 /* Locks one stream of a tank; locking for writing marks it for instancing */
-RwBool fn_80448408(RpAtomic *atomic, RpPTankLockStruct *dst, RwUInt32 dataFlags,
-                   RwUInt32 lockFlags) {
+RwBool RpPTankAtomicLock(RpAtomic *atomic, RpPTankLockStruct *dst, RwUInt32 dataFlags,
+                         RwUInt32 lockFlags) {
     RpPTankAtomicExtPrv *ptank = PTANKEXT(atomic);
 
     if ((ptank->format.dataFlags & dataFlags) == 0) {
@@ -506,7 +510,7 @@ RwBool fn_80448408(RpAtomic *atomic, RpPTankLockStruct *dst, RwUInt32 dataFlags,
 }
 
 /* Unlocks a tank: the streams written while locked are instanced before the next render */
-RpAtomic *fn_80448598(RpAtomic *atomic) {
+RpAtomic *RpPTankAtomicUnlock(RpAtomic *atomic) {
     RpPTankAtomicExtPrv *ptank = PTANKEXT(atomic);
 
     ptank->instFlags |= ptank->lockFlags;

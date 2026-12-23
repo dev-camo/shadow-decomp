@@ -30,18 +30,18 @@ typedef struct MTGameCubeGlobals {
 } MTGameCubeGlobals;
 CHECK_SIZEOF(MTGameCubeGlobals, 0x8);
 
-RwInt32 g_mtGameCubePluginOffset; /* engine plugin offset (name inferred) */
+RwInt32 _rpGameCubeMTEngineOffset; /* engine plugin offset */
 
 /* the engine plugin's globals (name inferred) */
 #define MTGAMECUBEGLOBALS()                                                                        \
-    RWPLUGINOFFSET(MTGameCubeGlobals, RwEngineInstance, g_mtGameCubePluginOffset)
+    RWPLUGINOFFSET(MTGameCubeGlobals, RwEngineInstance, _rpGameCubeMTEngineOffset)
 
-static void *fn_804A6128(void *instance, RwInt32 offset, RwInt32 size) {
+static void *GameCubeMTOpen(void *instance, RwInt32 offset, RwInt32 size) {
     memset(MTGAMECUBEGLOBALS(), 0, sizeof(MTGameCubeGlobals));
     return instance;
 }
 
-static void *fn_804A616C(void *instance, RwInt32 offset, RwInt32 size) {
+static void *GameCubeMTClose(void *instance, RwInt32 offset, RwInt32 size) {
     return instance;
 }
 
@@ -56,7 +56,7 @@ static inline RwBool GameCubeMTEffectSetupTevStage(RwUInt32 index, MTEffectGameC
     if (stage->indirect != 0) {
         MTEffectGameCubeIndirect ind;
 
-        fn_804A60D8(&ind, &stage->indirect);
+        RpGameCubeTevIndUnpack(&ind, &stage->indirect);
         GXSetTevIndirect(tevStageID, ind.indStage, ind.format, ind.biasSel, ind.matrixSel,
                          ind.wrapS, ind.wrapT, (GXBool)ind.addPrev, (GXBool)ind.utcLod,
                          ind.alphaSel);
@@ -83,7 +83,7 @@ static inline RwBool GameCubeMTEffectSetupTevStage(RwUInt32 index, MTEffectGameC
 
 /* The matrix a texture matrix source projects from, combined with the object's LTM: a projection
  * frame's inverse LTM, the camera's view or the LTM itself; NULL for an unknown source */
-static RwMatrix *fn_804A6170(RwInt32 source, RwMatrix *ltm, RwMatrix *result) {
+static RwMatrix *GetTexFrameMatrix(RwInt32 source, RwMatrix *ltm, RwMatrix *result) {
     if (source >= rpMTGCNSOURCEFRAME0) {
         MTGameCubeGlobals *globals = MTGAMECUBEGLOBALS();
         RwUInt32 index = source - rpMTGCNSOURCEFRAME0;
@@ -128,9 +128,9 @@ static RwMatrix *fn_804A6170(RwInt32 source, RwMatrix *ltm, RwMatrix *result) {
 /* Sets up the GX state of a GameCube effect for a material's texture set: the TEV colours, the
  * texture and indirect matrices, the indirect and TEV stages, the texture coordinate generators
  * (whose texture coordinates follow the material's coordinate sets), alpha testing and blending. */
-RpMTEffect *fn_804A62E4(RpMTEffect *effect, RwUInt32 numTextures, const RwUInt8 *coords,
-                        RwMatrix *ltm) {
-    MTEffectGameCube *data = fn_804A60D0(effect);
+RpMTEffect *_rpGameCubeMTEffectSend(RpMTEffect *effect, RwUInt32 numTextures, const RwUInt8 *coords,
+                                    RwMatrix *ltm) {
+    MTEffectGameCube *data = RpGameCubeMTEffectGetConfig(effect);
     _TevRasSrc rasSrc;
     RwInt8 texMapOfTexCoord[GX_MAX_TEXCOORD];
     RwInt32 i;
@@ -171,7 +171,7 @@ RpMTEffect *fn_804A62E4(RpMTEffect *effect, RwUInt32 numTextures, const RwUInt8 
     for (i = 0; i < data->numTexMtx; i++) {
         MTEffectGameCubeTexMtx *texMtx = &data->texMtx[i];
         RwMatrix sourceMatrix;
-        RwMatrix *source = fn_804A6170(texMtx->source, ltm, &sourceMatrix);
+        RwMatrix *source = GetTexFrameMatrix(texMtx->source, ltm, &sourceMatrix);
 
         if (source != NULL) {
             Mtx sourceMtx;
@@ -207,7 +207,7 @@ RpMTEffect *fn_804A62E4(RpMTEffect *effect, RwUInt32 numTextures, const RwUInt8 
     for (i = 0; i < data->numIndMtx; i++) {
         MTEffectGameCubeIndMtx *indMtx = &data->indMtx[i];
         RwMatrix sourceMatrix;
-        RwMatrix *source = fn_804A6170(indMtx->source, ltm, &sourceMatrix);
+        RwMatrix *source = GetTexFrameMatrix(indMtx->source, ltm, &sourceMatrix);
         RwReal(*offset)[3];
         RwReal combined[2][3];
 
@@ -300,11 +300,11 @@ RpMTEffect *fn_804A62E4(RpMTEffect *effect, RwUInt32 numTextures, const RwUInt8 
 }
 
 /* Undoes what an effect set and later rendering does not set itself.
- * The compiler expanded this function in fn_804A6A08. A debug build of another GameCube game with
- * this version of the library has it as a function of its own, with this name, parameter and
- * variables. */
+ * The compiler expanded this function in _rpGameCubeMTMeshRenderCallBack. A debug build of another
+ * GameCube game with this version of the library has it as a function of its own, with this name,
+ * parameter and variables. */
 static inline void _rpGameCubeMTEffectClean(RpMTEffect *effect) {
-    MTEffectGameCube *config = fn_804A60D0(effect);
+    MTEffectGameCube *config = RpGameCubeMTEffectGetConfig(effect);
     RwInt32 i;
 
     for (i = 0; i < config->numTexGens; i++) {
@@ -325,9 +325,10 @@ static inline void _rpGameCubeMTEffectClean(RpMTEffect *effect) {
     }
 }
 
-void fn_804A6A08(RpGameCubeDisplayList *displayList, RpMaterial *material, RpAtomic *atomic,
-                 RpGameCubeRenderMesh *renderMesh, RwMatrix *ltm) {
-    RpMultiTexture *multiTexture = fn_804A90C8(material, rwID_GAMECUBE);
+void _rpGameCubeMTMeshRenderCallBack(RpGameCubeDisplayList *displayList, RpMaterial *material,
+                                     RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh,
+                                     RwMatrix *ltm) {
+    RpMultiTexture *multiTexture = RpMaterialGetMultiTexture(material, rwID_GAMECUBE);
     MTGameCubeMaterialData *materialData = multiTexture->platformData;
     RwInt32 srcBlend;
     RwInt32 dstBlend;
@@ -343,7 +344,8 @@ void fn_804A6A08(RpGameCubeDisplayList *displayList, RpMaterial *material, RpAto
     }
 
     if (multiTexture->effect != NULL) {
-        fn_804A62E4(multiTexture->effect, multiTexture->numTextures, multiTexture->coords, ltm);
+        _rpGameCubeMTEffectSend(multiTexture->effect, multiTexture->numTextures,
+                                multiTexture->coords, ltm);
         GXCallDisplayList(displayList->data, displayList->size);
         _rpGameCubeMTEffectClean(multiTexture->effect);
     } else {
@@ -357,8 +359,8 @@ void fn_804A6A08(RpGameCubeDisplayList *displayList, RpMaterial *material, RpAto
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)dstBlend);
 }
 
-RwBool fn_804A6C30(void) {
-    g_mtGameCubePluginOffset = RwEngineRegisterPlugin(sizeof(MTGameCubeGlobals), rpID_GCNMATPLUGIN,
-                                                      fn_804A6128, fn_804A616C);
-    return g_mtGameCubePluginOffset >= 0;
+RwBool _rpGameCubeMTPipePluginAttach(void) {
+    _rpGameCubeMTEngineOffset = RwEngineRegisterPlugin(sizeof(MTGameCubeGlobals), rpID_GCNMATPLUGIN,
+                                                       GameCubeMTOpen, GameCubeMTClose);
+    return _rpGameCubeMTEngineOffset >= 0;
 }

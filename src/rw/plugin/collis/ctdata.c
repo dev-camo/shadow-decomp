@@ -59,12 +59,12 @@ static inline RpCollTree *_rpCollTreeCreate(RwUInt16 numEntries, RwUInt16 numSpl
     return tree;
 }
 
-void fn_80440410(RpCollTree *tree) {
+void _rpCollTreeDestroy(RpCollTree *tree) {
     RwFree(tree);
 }
 
 /* The stream size of a tree, without the header of its own chunk */
-RwUInt32 fn_8044043C(const RpCollTree *tree) {
+RwUInt32 _rpCollTreeStreamGetSize(const RpCollTree *tree) {
     RwUInt32 size =
         rwCHUNKHEADERSIZE + sizeof(RpCollTreeStreamHeader) + tree->numSplits * sizeof(RpCollSplit);
 
@@ -74,12 +74,12 @@ RwUInt32 fn_8044043C(const RpCollTree *tree) {
     return size;
 }
 
-const RpCollTree *fn_80440468(const RpCollTree *tree, RwStream *stream) {
+const RpCollTree *_rpCollTreeStreamWrite(const RpCollTree *tree, RwStream *stream) {
     RwUInt32 size;
     RpCollTreeStreamHeader streamCollTree;
     RwUInt32 i;
 
-    size = fn_8044043C(tree);
+    size = _rpCollTreeStreamGetSize(tree);
     if (_rwStreamWriteVersionedChunkHeader(stream, rwID_COLLTREE, size, RW_STREAM_VERSION,
                                            RW_STREAM_BUILD) == NULL) {
         return NULL;
@@ -119,7 +119,7 @@ const RpCollTree *fn_80440468(const RpCollTree *tree, RwStream *stream) {
     return tree;
 }
 
-RpCollTree *fn_80440670(RwStream *stream) {
+RpCollTree *_rpCollTreeStreamRead(RwStream *stream) {
     RpCollTree *tree;
     RwUInt32 version;
     RpCollTreeStreamHeader streamCollTree;
@@ -146,7 +146,7 @@ RpCollTree *fn_80440670(RwStream *stream) {
 
         size = tree->numSplits * sizeof(RpCollSplit);
         if (RwStreamRead(stream, tree->splits, size) != size) {
-            fn_80440410(tree);
+            _rpCollTreeDestroy(tree);
             return NULL;
         }
         split = tree->splits;
@@ -160,7 +160,7 @@ RpCollTree *fn_80440670(RwStream *stream) {
     if (tree->flags & rpCOLLTREE_TRIANGLEMAP) {
         if (RwStreamReadInt16(stream, (RwInt16 *)tree->map, tree->numEntries * sizeof(RwUInt16)) ==
             NULL) {
-            fn_80440410(tree);
+            _rpCollTreeDestroy(tree);
             return NULL;
         }
     }
@@ -170,8 +170,8 @@ RpCollTree *fn_80440670(RwStream *stream) {
 /* Reads a tree in the format older than version 0x36001: each split is two words of branch types
  * and indices and the two extents, and the leaves are rebuilt by walking the tree. *failConv is set
  * when a leaf is too large for this format. */
-RpCollTree *fn_80440920(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplits, RwBBox *bbox,
-                        RwBool *failConv) {
+RpCollTree *_rpCollTreeStreamReadPre36001(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplits,
+                                          RwBBox *bbox, RwBool *failConv) {
     RpCollTree *tree;
     RpCollSplit *split;
     RwUInt32 i;
@@ -197,7 +197,7 @@ RpCollTree *fn_80440920(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplit
                 RwStreamReadInt32(stream, (RwInt32 *)&indices, sizeof(indices)) == NULL ||
                 RwStreamReadReal(stream, &split->leftSector.value, sizeof(RwReal)) == NULL ||
                 RwStreamReadReal(stream, &split->rightSector.value, sizeof(RwReal)) == NULL) {
-                fn_80440410(tree);
+                _rpCollTreeDestroy(tree);
                 return NULL;
             }
             split->rightSector.type = types >> 16;
@@ -230,13 +230,13 @@ RpCollTree *fn_80440920(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplit
                 RwUInt16 count;
 
                 if (RwStreamReadInt32(stream, (RwInt32 *)&data, sizeof(data)) == NULL) {
-                    fn_80440410(tree);
+                    _rpCollTreeDestroy(tree);
                     return NULL;
                 }
                 count = data >> 16;
                 if (count > 0xEF) {
                     *failConv = TRUE;
-                    fn_80440410(tree);
+                    _rpCollTreeDestroy(tree);
                     RWERRORPLUGIN(rpID_COLLISPLUGIN, (1));
                     return NULL;
                 }
@@ -252,7 +252,7 @@ RpCollTree *fn_80440920(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplit
         }
     } else {
         if (RwStreamSkip(stream, sizeof(RwInt32)) == NULL) {
-            fn_80440410(tree);
+            _rpCollTreeDestroy(tree);
             return NULL;
         }
     }
@@ -263,7 +263,7 @@ RpCollTree *fn_80440920(RwStream *stream, RwUInt32 numEntries, RwUInt32 numSplit
             RwInt32 index;
 
             if (RwStreamReadInt32(stream, &index, sizeof(index)) == NULL) {
-                fn_80440410(tree);
+                _rpCollTreeDestroy(tree);
                 return NULL;
             }
             tree->map[i] = index;
