@@ -16,7 +16,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkFilePath_80051810.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkItemDisplay_8009B6A0.h"
+#include "Game/ItemIcon.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkObject_80014534.h"
@@ -70,7 +70,7 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
         new TGiCommandWindow(this);
         new TGiScoreDisplay(this);
         fn_800BECF8();
-        UnkItemDisplaySingleton_8009B6A0::Instance()->Initialize();
+        ItemIcon::ManagerSingleton::Instance()->Initialize();
         g_giPause = new TGiPause(this);
         new TGiRingChallenge(this);
     }

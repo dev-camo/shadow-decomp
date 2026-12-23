@@ -1,11 +1,11 @@
 /* ItemIcon (file name inferred from the class names in the RTTI strings, ItemIcon::Icon,
  * ItemIcon::ManagerUnit and ItemIcon::ManagerTask). The icons that show, for each of the two
- * players, which items they just picked up: the singleton UnkItemDisplay_8009B6A0 holds a manager
- * unit per player, each unit a row of icons drawn on a render layer, and a task that updates the
- * units each frame. Definitions are in reverse address order because MWCC with -inline deferred
- * emits functions last-defined first. */
+ * players, which items they just picked up: the singleton Manager holds a manager unit per player,
+ * each unit a row of icons drawn on a render layer, and a task that updates the units each frame.
+ * Definitions are in reverse address order because MWCC with -inline deferred emits functions
+ * last-defined first. */
 #include <vector>
-#include "Game/UnkItemDisplay_8009B6A0.h"
+#include "Game/ItemIcon.h"
 #include "Game/Render.h"
 #include "Game/DebugDisp.h"
 #include "Game/Task.h"
@@ -76,6 +76,8 @@ CHECK_SIZEOF(ManagerUnit, 0x14);
 } // namespace ItemIcon
 
 using ItemIcon::Icon;
+using ItemIcon::Manager;
+using ItemIcon::ManagerSingleton;
 using ItemIcon::ManagerTask;
 using ItemIcon::ManagerUnit;
 using SonicteamUSA::System::Camera::Get2DDrawRectangle;
@@ -191,16 +193,16 @@ void ManagerUnit::fn_80345564() {
 }
 
 ManagerTask::~ManagerTask() {
-    UnkItemDisplaySingleton_8009B6A0::Instance()->fn_80344F24();
+    ManagerSingleton::Instance()->fn_80344F24();
 }
 
 void ManagerTask::Update(float dt) {
-    UnkItemDisplaySingleton_8009B6A0::Instance()->fn_80344C8C(dt);
+    ManagerSingleton::Instance()->fn_80344C8C(dt);
 }
 
 /* Clears the textures, sets the texture coordinates of the shared quad and creates a manager
  * unit for each of the two players. The task is created later by Initialize. */
-UnkItemDisplay_8009B6A0::UnkItemDisplay_8009B6A0() : m_task(NULL) {
+Manager::Manager() : m_task(NULL) {
     s_dictionary = NULL;
     memset(s_rasters, 0, sizeof(s_rasters));
     for (int i = 0; i < 4; i++) {
@@ -213,7 +215,7 @@ UnkItemDisplay_8009B6A0::UnkItemDisplay_8009B6A0() : m_task(NULL) {
     }
 }
 
-UnkItemDisplay_8009B6A0::~UnkItemDisplay_8009B6A0() {
+Manager::~Manager() {
     m_units.clear();
     memset(s_rasters, 0, sizeof(s_rasters));
     s_dictionary = NULL;
@@ -222,13 +224,13 @@ UnkItemDisplay_8009B6A0::~UnkItemDisplay_8009B6A0() {
 /* Creates the update task under task root 15. The task is not deleted
  * here: the task tree owns it, and its destructor calls fn_80344F24. m_task stays null if the
  * allocation fails. */
-void UnkItemDisplay_8009B6A0::Initialize() {
+void Manager::Initialize() {
     m_task = new ManagerTask(TaskManager::Instance()->GetTaskRoot(15));
 }
 
 /* Called by the task's destructor: clears every row, forgets the textures (the dictionary is
  * reloaded on the next icon) and the task. */
-void UnkItemDisplay_8009B6A0::fn_80344F24() {
+void Manager::fn_80344F24() {
     fn_80344D4C();
     memset(s_rasters, 0, sizeof(s_rasters));
     s_dictionary = NULL;
@@ -238,7 +240,7 @@ void UnkItemDisplay_8009B6A0::fn_80344F24() {
 /* Shows the icon for an item a player picked up (called by GetItemCommand). Item 0 with a count
  * of 5, 10 or 20 gives icons 0 to 2 and items 1 to 6 and 9 give icons 3, 4, 5, 6, 9, 8 and 7;
  * any other item or count gives -1, which CreateIcon ignores. */
-void UnkItemDisplay_8009B6A0::fn_80344E78(int playerIdx, int item, int count) {
+void Manager::fn_80344E78(int playerIdx, int item, int count) {
     int type = -1;
     switch (item) {
     case 0:
@@ -278,7 +280,7 @@ void UnkItemDisplay_8009B6A0::fn_80344E78(int playerIdx, int item, int count) {
 /* Adds an icon of type (0 to 9) to the player's (0 or 1) row; other values are ignored. Loads
  * the icon textures on first use and does nothing while the dictionary is not loaded. A texture
  * that is missing from the dictionary leaves its raster null. */
-void UnkItemDisplay_8009B6A0::CreateIcon(int player, int type) {
+void Manager::CreateIcon(int player, int type) {
     if (player >= 0 && player < 2 && type > -1 && type < 10) {
         if (s_dictionary == NULL) {
             s_dictionary =
@@ -301,7 +303,7 @@ void UnkItemDisplay_8009B6A0::CreateIcon(int player, int type) {
 }
 
 /* Clears the rows of both players. */
-void UnkItemDisplay_8009B6A0::fn_80344D4C() {
+void Manager::fn_80344D4C() {
     for (std::vector<boost::shared_ptr<ManagerUnit> >::iterator it = m_units.begin();
          it != m_units.end(); ++it) {
         (*it)->fn_80345564();
@@ -309,7 +311,7 @@ void UnkItemDisplay_8009B6A0::fn_80344D4C() {
 }
 
 /* Advances the rows of both players by dt. */
-void UnkItemDisplay_8009B6A0::fn_80344C8C(float dt) {
+void Manager::fn_80344C8C(float dt) {
     for (std::vector<boost::shared_ptr<ManagerUnit> >::iterator it = m_units.begin();
          it != m_units.end(); ++it) {
         (*it)->fn_80345888(dt);
