@@ -86,9 +86,11 @@ struct UnkVector3_801C0F74 {
     UnkVector3_801C0F74() {}
     UnkVector3_801C0F74(const UnkVector3_801C0F74 &other) : x(other.x), y(other.y), z(other.z) {}
 
-    /* Returns the components as a vector (0x801C0F74, defined in PJSCamera::CameraModeFixEye2's
-     * file; placeholder name). The block's getters fn_801C0F44 and fn_801C17D4 call it. */
-    Vector3 fn_801C0F74() const;
+    /* Returns the components as a vector (placeholder name after its copy at 0x801C0F74, which
+     * follows the first function that needs it, as an inline function's copy does). */
+    Vector3 fn_801C0F74() const {
+        return Vector3(x, y, z);
+    }
 
     /* 0x0 */ float x;
     /* 0x4 */ float y;
@@ -109,6 +111,21 @@ class UnkCameraModePart_8000B4AC {
                                const Vector2 &pair);
     /* Empty (0x8000B428). */
     ~UnkCameraModePart_8000B4AC();
+
+    /* Return and store the pair at 0x1C. That they are members of the part is inferred: the block's
+     * accessors fn_801C5194 and fn_800A5E78 stay calls, so each of them contains a call that could
+     * be expanded as well, and fn_801C5194 passes its own object on to the getter's copy (USA
+     * (GUPE8P) 0x801C51C0).
+     * Matching workaround: SetPair is an inferred inline member (name inferred), of which no copy
+     * is known. Only fn_800A5E78, which stays a call in PlayerEffect.cpp (0x800A5CD0), speaks for
+     * it. Revisit when a release with a copy turns up. */
+    Vector2 fn_801C51C0() const {
+        return Vector2(field_0x1C, field_0x20);
+    }
+    void SetPair(const Vector2 &value) {
+        field_0x1C = value.x;
+        field_0x20 = value.y;
+    }
 
     /* The start and end points as separate floats: every function here copies them component by
      * component and builds vectors from them (fn_8000B398, fn_8000B37C, fn_8000B3B4). */
@@ -148,22 +165,23 @@ class UnkCameraModeParams_8000EBB0 {
     UnkCameraModeParams_8000EBB0(const UnkCameraModeParams_8000EBB0 &other);
     ~UnkCameraModeParams_8000EBB0();
 
-    /* Returns field_0x34 as a vector (placeholder name after its address, USA (GUPE8P)
-     * 0x801C0F44, in PJSCamera::CameraModeFixEye2's file, where it is defined). The constructors
-     * of CameraModeFixEye2 and CameraModeFixLook2 (at 0x801C1790) call it. */
-    Vector3 fn_801C0F44() const;
-    /* Returns field_0x40 as a vector (placeholder name after its address, USA (GUPE8P)
-     * 0x801C17D4, in PJSCamera::CameraModeFixLook2's file, where it is defined). The constructor
-     * of CameraModeFixLook2 calls it (at 0x801C17AC). */
-    Vector3 fn_801C17D4() const;
-
-    /* Return the part's pair, field_0x0.field_0x1C and field_0x20 (placeholder names after their addresses, USA
-     * (GUPE8P) 0x801C5194 and 0x801C51C0). Defined in Game/CameraModeLookFront.cpp: the outer one,
-     * which PJSCamera::CameraModeLookFront's constructor calls, returns the inner one's result. The
-     * inner one reads only 0x1C and 0x20 of the block, so it may instead be a member of
-     * UnkCameraModePart_8000B4AC. */
-    Vector2 fn_801C5194() const;
-    Vector2 fn_801C51C0() const;
+    /* Inline accessors with placeholder names after their copies (USA (GUPE8P) addresses). Each
+     * copy stands behind the first function that calls it, as an inline function's copy does:
+     * 0x801C0F44 behind the constructor of CameraModeFixEye2, 0x801C17D4 behind that of
+     * CameraModeFixLook2, 0x801C5194 behind that of CameraModeLookFront and 0x800A5E78 behind
+     * fn_800A5C74 in PlayerEffect.cpp. */
+    Vector3 fn_801C0F44() const {
+        return field_0x34.fn_801C0F74();
+    }
+    Vector3 fn_801C17D4() const {
+        return field_0x40.fn_801C0F74();
+    }
+    Vector2 fn_801C5194() const {
+        return field_0x0.fn_801C51C0();
+    }
+    void fn_800A5E78(const Vector2 &value) {
+        field_0x0.SetPair(value);
+    }
 
     /* 0x00 */ UnkCameraModePart_8000B4AC field_0x0;
     /* 0x24 */ u32 field_0x24;
@@ -215,10 +233,13 @@ class UnkCameraModePoints_8000AA70 {
     /* The assignment is the implicit one: the copy the link kept, CameraAdjust's (0x8000B074),
      * assigns the three vectors and the flags through their assignments, copies the float and
      * copies the pair at 0x1C as two words, as a compiler-generated assignment does. */
-    /* Returns the pair at 0x1C (placeholder name). The original's copy is in CameraModeGeneral's
-     * code (USA (GUPE8P) 0x801C2508), whose fn_801C21D8 calls it at 0x801C22D0; the code at
-     * 0x80271C9C calls it as well. */
-    const Vector2 &fn_801C2508() const;
+    /* Returns the pair at 0x1C (placeholder name after its copy at USA (GUPE8P) 0x801C2508). It is
+     * an inline function: the copy stands behind CameraModeGeneral's fn_801C21D8, the first
+     * function that calls it, while the PS2 release (SLUS-21261) has it at 0x2B2F50, behind the
+     * first one there, CameraAdjust's fn_8000ADD0. */
+    const Vector2 &fn_801C2508() const {
+        return field_0x1C;
+    }
 
     /* The two points that fn_8000A5D4 sets (names inferred). */
     /* 0x00 */ Vector3 m_start;

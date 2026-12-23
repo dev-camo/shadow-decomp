@@ -800,10 +800,6 @@ void UnkGeneralState_801C4594::fn_801C2510(float dt) {
     }
 }
 
-const Vector2 &UnkCameraModePoints_8000AA70::fn_801C2508() const {
-    return field_0x1C;
-}
-
 void UnkGeneralState_801C4594::fn_801C21D8(float) {
     /* May be -1 in split mode 0; fn_8000F57C and fn_80272DB0 then use the full-screen scale. */
     int screen = fn_80271D8C(UnkSingleton_8000DCC0::Instance(), field_0x14);
@@ -820,7 +816,9 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
             fn_8000A5D4(&field_0x74, &field_0x74.m_start, &field_0xE8);
             limited.Clear();
         } else {
-            const Vector2 &fov = field_0x74.fn_801C2508();
+            /* A copy, because the original calls the getter (USA (GUPE8P) 0x801C22D0); the compiler
+             * expands it if a reference takes its result. */
+            Vector2 fov = field_0x74.fn_801C2508();
             float fovX = fov.x;
             float fovY = fov.y;
             Vector2 aspect;

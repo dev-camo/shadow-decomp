@@ -133,14 +133,6 @@ void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
     fn_8000A5D4(&mode->m_points, &start, &end);
 }
 
-Vector2 UnkCameraModeParams_8000EBB0::fn_801C51C0() const {
-    return Vector2(field_0x0.field_0x1C, field_0x0.field_0x20);
-}
-
-Vector2 UnkCameraModeParams_8000EBB0::fn_801C5194() const {
-    return fn_801C51C0();
-}
-
 /* When params is not null, copies its pair at 0x1C into the mode's record (fn_8000AF60) and its
  * six floats at 0x4C into the state's parameters. */
 CameraModeLookFront::CameraModeLookFront(const UnkCameraModeParams_8000EBB0 *params, int arg1)
