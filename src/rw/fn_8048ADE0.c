@@ -26,7 +26,7 @@
 
 /* Synchronizes a list of sibling frames and their descendants: the LTMs where they or an ancestor
  * are marked, and every attached object */
-void fn_8048ADE0(RwFrame *frame, RwInt32 flags) {
+static void fn_8048ADE0(RwFrame *frame, RwInt32 flags) {
     while (frame != NULL) {
         RwInt32 accumFlags = flags | frame->object.privateFlags;
 
@@ -44,7 +44,7 @@ void fn_8048ADE0(RwFrame *frame, RwInt32 flags) {
 }
 
 /* Synchronizes the objects attached to a list of sibling frames and their descendants */
-void fn_8048AFF0(RwFrame *frame) {
+static void fn_8048AFF0(RwFrame *frame) {
     while (frame != NULL) {
         FRAMESYNCOBJECTS(frame);
         frame->object.privateFlags &= ~rwFRAMEPRIVATESUBTREESYNCOBJ;
@@ -54,7 +54,7 @@ void fn_8048AFF0(RwFrame *frame) {
 }
 
 /* Synchronizes a dirty hierarchy from its root */
-void fn_8048B208(RwFrame *root) {
+static void fn_8048B208(RwFrame *root) {
     RwUInt8 flags = root->object.privateFlags;
 
     if (flags & rwFRAMEPRIVATEHIERARCHYSYNCLTM) {
@@ -89,7 +89,7 @@ RwBool fn_8048B354(void) {
 
 /* Rebuilds the LTMs of a list of sibling frames and their descendants where they or an ancestor
  * are marked */
-void fn_8048B3C0(RwFrame *frame, RwInt32 flags) {
+static void fn_8048B3C0(RwFrame *frame, RwInt32 flags) {
     while (frame != NULL) {
         RwInt32 accumFlags = flags | frame->object.privateFlags;
 

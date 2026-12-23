@@ -36,23 +36,23 @@ CHECK_SIZEOF(ClumpGlobals, 0x8);
 #define CLUMPGLOBALS() RWPLUGINOFFSET(ClumpGlobals, lbl_805F15B4, lbl_805F14C8.globalsOffset)
 #define CLUMPGLOBAL(var) (CLUMPGLOBALS()->var)
 
-RwPluginRegistry lbl_8056D7E0 = {sizeof(RpAtomic), sizeof(RpAtomic), 0, 0, NULL, NULL};
-RwPluginRegistry lbl_8056D7F8 = {sizeof(RpClump), sizeof(RpClump), 0, 0, NULL, NULL};
+static RwPluginRegistry lbl_8056D7E0 = {sizeof(RpAtomic), sizeof(RpAtomic), 0, 0, NULL, NULL};
+static RwPluginRegistry lbl_8056D7F8 = {sizeof(RpClump), sizeof(RpClump), 0, 0, NULL, NULL};
 
-RwFreeList lbl_805E1580; /* the atomic free list */
-RwFreeList lbl_805E15A4; /* the clump free list */
+static RwFreeList lbl_805E1580; /* the atomic free list */
+static RwFreeList lbl_805E15A4; /* the clump free list */
 
-RwInt32 lbl_805EDDA0 = 128; /* atomic free list entries per block */
-RwInt32 lbl_805EDDA4 = 1;   /* atomic free list blocks to preallocate */
-RwInt32 lbl_805EDDA8 = 128; /* clump free list entries per block */
-RwInt32 lbl_805EDDAC = 1;   /* clump free list blocks to preallocate */
+static RwInt32 lbl_805EDDA0 = 128; /* atomic free list entries per block */
+static RwInt32 lbl_805EDDA4 = 1;   /* atomic free list blocks to preallocate */
+static RwInt32 lbl_805EDDA8 = 128; /* clump free list entries per block */
+static RwInt32 lbl_805EDDAC = 1;   /* clump free list blocks to preallocate */
 
 /* declared in reverse address order (the compiler places them in .sbss last first) */
-RwModuleInfo lbl_805F14C8;
-RwUInt32 lbl_805F14C4; /* atomic pipeline plugin, from the last atomic stream's rights */
-RwUInt32 lbl_805F14C0; /* atomic pipeline plugin data */
-RwInt32 lbl_805F14BC;  /* light plugin offset of the clump data */
-RwInt32 lbl_805F14B8;  /* camera plugin offset of the clump data */
+static RwModuleInfo lbl_805F14C8;
+static RwUInt32 lbl_805F14C4; /* atomic pipeline plugin, from the last atomic stream's rights */
+static RwUInt32 lbl_805F14C0; /* atomic pipeline plugin data */
+static RwInt32 lbl_805F14BC;  /* light plugin offset of the clump data */
+static RwInt32 lbl_805F14B8;  /* camera plugin offset of the clump data */
 
 #define CLUMPLIGHTEXT(light) RWPLUGINOFFSET(RpClumpObjectExtension, light, lbl_805F14BC)
 #define CLUMPCAMERAEXT(camera) RWPLUGINOFFSET(RpClumpObjectExtension, camera, lbl_805F14B8)
@@ -67,16 +67,15 @@ RwInt32 lbl_805F14B8;  /* camera plugin offset of the clump data */
 #define CLUMPATOMICFROMLINK(link)                                                                  \
     ((RpAtomic *)((RwUInt8 *)(link) - offsetof(RpAtomic, inClumpLink)))
 
-RpClump *fn_80456230(RpClump *clump, void *data);
 RpClump *fn_80457630(RpClump *clump, RpLight *light);
 RpClump *fn_80457664(RpClump *clump, RwCamera *camera);
 
 /* free list callbacks that destroy the clumps and atomics still in use when the module closes */
-void fn_80455D0C(void *clump, void *data) {
+static void fn_80455D0C(void *clump, void *data) {
     fn_80457468(clump);
 }
 
-void fn_80455D2C(void *atomic, void *data) {
+static void fn_80455D2C(void *atomic, void *data) {
     fn_80456FD8(atomic);
 }
 
@@ -118,7 +117,7 @@ RwInt32 fn_80455E44(const void *object, RwInt32 offset, RwInt32 size) {
 
 /* the atomic's frame sync: brings its bounding sphere up to date and marks its world bounding
  * sphere out of date */
-void *fn_80455E6C(void *object) {
+static void *fn_80455E6C(void *object) {
     RpAtomic *atomic = object;
 
     if (atomic->interpolator.flags & rpINTERPOLATORDIRTYSPHERE) {
@@ -155,7 +154,7 @@ static inline void GeometryListDeinitialize(RpGeometryList *geomList) {
 }
 
 /* Reads the geometries of a clump stream */
-RpGeometryList *fn_80455F18(RwStream *stream, RpGeometryList *geomList) {
+static RpGeometryList *fn_80455F18(RwStream *stream, RpGeometryList *geomList) {
     RwInt32 numGeoms;
     RwUInt32 length;
     RwUInt32 version;
@@ -209,7 +208,7 @@ RpGeometryList *fn_80455F18(RwStream *stream, RpGeometryList *geomList) {
 }
 
 /* camera plugin constructor: not in a clump */
-void *fn_804561F0(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_804561F0(void *object, RwInt32 offset, RwInt32 size) {
     RpClumpObjectExtension *extension = CLUMPCAMERAEXT(object);
 
     extension->inClumpLink.prev = NULL;
@@ -219,12 +218,12 @@ void *fn_804561F0(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* camera plugin destructor */
-void *fn_8045620C(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_8045620C(void *object, RwInt32 offset, RwInt32 size) {
     return object;
 }
 
 /* light plugin constructor: not in a clump */
-void *fn_80456210(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80456210(void *object, RwInt32 offset, RwInt32 size) {
     RpClumpObjectExtension *extension = CLUMPLIGHTEXT(object);
 
     extension->inClumpLink.prev = NULL;
@@ -234,18 +233,18 @@ void *fn_80456210(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* light plugin destructor */
-void *fn_8045622C(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_8045622C(void *object, RwInt32 offset, RwInt32 size) {
     return object;
 }
 
 /* the default clump callback */
-RpClump *fn_80456230(RpClump *clump, void *data) {
+static RpClump *fn_80456230(RpClump *clump, void *data) {
     return clump;
 }
 
 /* Reads an atomic: its header, its frame and geometry from the clump's lists (or its own
  * geometry), then its plugin data and rights */
-RpAtomic *fn_80456234(RwStream *stream, RwFrameList *frameList, RpGeometryList *geomList) {
+static RpAtomic *fn_80456234(RwStream *stream, RwFrameList *frameList, RpGeometryList *geomList) {
     RwUInt32 length;
     RwUInt32 version;
     RwBool status;

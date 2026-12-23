@@ -1384,8 +1384,6 @@ RwMatrix *fn_8047EBB8(RwMatrix *dst, const RwMatrix *matrixA,
 RwMatrix *fn_8047F0B0(RwMatrix *dst, const RwMatrix *matrix); /* invert */
 RwMatrix *fn_8047EFC8(RwMatrix *matrix, const RwV3d *axis, RwReal angle, RwInt32 combine);
 RwMatrix *fn_8047F72C(RwMatrix *matrix, const RwMatrix *transform, RwInt32 combine);
-void fn_8047E100(RwMatrix *dst, const RwMatrix *matrixA, const RwMatrix *matrixB); /* multiply */
-RwMatrix *fn_8047E298(RwMatrix *dst, const RwMatrix *matrix);    /* orthonormalizes */
 RwReal fn_8047E704(const RwMatrix *matrix);                      /* the determinant */
 RwReal fn_8047E750(const RwMatrix *matrix);                      /* the orthogonal error */
 RwReal fn_8047E7A8(const RwMatrix *matrix);                      /* the normal error */
@@ -1413,7 +1411,6 @@ typedef struct RwChunkHeaderInfo {
 CHECK_SIZEOF(RwChunkHeaderInfo, 0x14);
 
 /* streams */
-RwBool fn_8047CCF8(const RwChunkHeaderInfo *chunkHeaderInfo); /* whether a chunk is complex */
 RwBool fn_8047CDB4(RwStream *stream, RwUInt32 *type, RwUInt32 *length, RwUInt32 *version,
                    RwUInt32 *buildNum); /* reads a chunk header */
 RwStream *fn_8047CEF0(RwStream *stream, RwInt32 type, RwInt32 size, RwUInt32 version,
@@ -1511,13 +1508,10 @@ RwInt32 fn_804856C8(const RwCamera *camera, const RwSphere *sphere);
 
 /* free lists (inferred) */
 void fn_8047FA28(RwBool preallocate); /* whether free lists may preallocate blocks */
-RwFreeList *fn_8047FA30(RwUInt32 entrySize, RwUInt32 entriesPerBlock, RwUInt32 alignment,
-                        RwUInt32 numBlocksToPreallocate, RwFreeList *freeList, RwUInt32 hint);
 RwFreeList *fn_8047FBD8(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32 alignment,
                         RwUInt32 hint); /* create */
 RwFreeList *fn_8047FC04(RwInt32 entrySize, RwInt32 entriesPerBlock, RwInt32 alignment,
                         RwInt32 numBlocksToPreallocate, RwFreeList *freeList, RwUInt32 hint);
-void fn_8047FC24(RwFreeList *freeList); /* frees the blocks, and the free list unless static */
 RwBool fn_8047FCDC(RwFreeList *freeList);
 void *fn_8047FDB0(RwFreeList *freeList, RwUInt32 hint);   /* allocates an entry */
 RwFreeList *fn_8047FF50(RwFreeList *freeList, void *mem); /* frees an entry */
@@ -1913,18 +1907,10 @@ extern RwInt32 lbl_805F1648;    /* a frame buffer line that scissor boxes are sp
 extern RwInt32 lbl_805EDF28;    /* selects which side of that line scissor boxes cover */
 extern RwTexture *lbl_805F1664; /* 2D vertices are textured while its raster is set */
 extern RwRaster *lbl_805F1660;  /* a white 4x4 raster, set on lbl_805F1664 for a NULL texture */
-extern RwInt32 lbl_805F15E0;    /* whether frame buffer copies clear the frame buffer */
 extern RwInt32 lbl_805F15E4;    /* the frame buffer's GX pixel format */
 extern RwInt32 lbl_805F15E8;    /* the GX pixel format currently set */
-extern RwRaster *lbl_805F1668;  /* the raster context, which rasters are rendered into */
-/* The device's frame queue and external frame buffers (see the device unit) */
-extern volatile RwInt32 lbl_805F161C;
-extern volatile RwInt32 lbl_805F1610;
-extern volatile RwInt32 lbl_805F1614;
-extern void *volatile lbl_805F1600;
-extern void *volatile lbl_805F1604;
-extern RwInt32 lbl_805F1670; /* the texture plugin's offset (inferred) */
-void fn_80497804(void);      /* sets up the texture of textured 2D vertices */
+extern RwInt32 lbl_805F1670;    /* the texture plugin's offset (inferred) */
+void fn_80497804(void);         /* sets up the texture of textured 2D vertices */
 
 /* GameCube 2D immediate mode (inferred) */
 RwBool fn_80490CBC(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1,
@@ -2064,15 +2050,8 @@ RxNodeDefinition *fn_804A0760(void); /* the render node */
 RwReal fn_804823F0(const RwV2d *v); /* the length of a vector */
 
 /* cameras (inferred) */
-void fn_804842C8(RwCamera *camera);      /* perspective frustum */
-RwCamera *fn_80484AAC(RwCamera *camera); /* perspective view matrix */
-void fn_80484C10(RwCamera *camera);      /* parallel frustum */
-RwCamera *fn_80485124(RwCamera *camera); /* parallel view matrix */
-void *fn_8048528C(void *object);         /* frame sync */
-RwCamera *fn_804852F0(RwCamera *camera); /* default end update */
-RwCamera *fn_80485354(RwCamera *camera); /* default begin update */
-RwCamera *fn_804854B4(RwCamera *camera); /* end update */
-RwCamera *fn_804854DC(RwCamera *camera); /* begin update */
+RwCamera *fn_804854B4(RwCamera *camera);                                   /* end update */
+RwCamera *fn_804854DC(RwCamera *camera);                                   /* begin update */
 RwCamera *fn_804857BC(RwCamera *camera, RwRGBA *color, RwInt32 clearMode); /* clear */
 RwCamera *fn_80485808(RwCamera *camera, void *device, RwUInt32 flags);     /* show raster */
 RwBool fn_8048B354(void);           /* synchronizes dirty frames; returns TRUE (inferred) */

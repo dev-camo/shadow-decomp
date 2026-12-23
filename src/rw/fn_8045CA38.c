@@ -74,10 +74,10 @@ typedef struct RpMeshopStatic {
 } RpMeshopStatic;
 CHECK_SIZEOF(RpMeshopStatic, 0x18);
 
-RpMeshopStatic lbl_8056D868 = {{0, 0, 0, 0, 0}, fn_8045EF3C, NULL};
+static RpMeshopStatic lbl_8056D868 = {{0, 0, 0, 0, 0}, fn_8045EF3C, NULL};
 
 /* The sort order bit of transparent triangles: they sort after the opaque ones */
-const RwUInt32 lbl_805FB170 = 16;
+static const RwUInt32 lbl_805FB170 = 16;
 
 /* Whether a raster's pixel format has alpha */
 #define RASTERHASALPHA(raster)                                                                     \
@@ -86,7 +86,7 @@ const RwUInt32 lbl_805FB170 = 16;
      (RwRasterGetFormat(raster) & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT8888)
 
 /* qsort comparison of two build mesh triangle pointers: by material, transparency last */
-int fn_8045CA38(const void *pA, const void *pB) {
+static int fn_8045CA38(const void *pA, const void *pB) {
     const RpBuildMeshTriangle *const *mtpA = pA;
     const RpBuildMeshTriangle *const *mtpB = pB;
     RpMaterial *materialA = (*mtpA)->material;
@@ -143,7 +143,7 @@ int fn_8045CA38(const void *pA, const void *pB) {
 
 /* Reorders a triangle list mesh in passes, each taking only triangles whose vertices no earlier
  * triangle of the pass uses (inferred) */
-RpMesh *fn_8045CBD4(RpMesh *mesh, RpMeshHeader *meshHeader, void *data) {
+static RpMesh *fn_8045CBD4(RpMesh *mesh, RpMeshHeader *meshHeader, void *data) {
     RwUInt32 *vertexTagBuffer;
     RwUInt32 maxVertex = 0; /* the OR of all indices: an upper bound of the highest one */
     RwUInt32 i;
@@ -254,8 +254,8 @@ static inline TriBinEntry **TriStripBinEntryArrayDestroy(RwUInt32 numTris,
 }
 
 /* Creates the bin entries of numTris triangles and the edges between them */
-TriBinEntry **fn_8045CED8(RwUInt32 numTris, MeshOpFreeLists *meshOpFreeLists, Edge **edgelist,
-                          RpBuildMeshTriangle *triList) {
+static TriBinEntry **fn_8045CED8(RwUInt32 numTris, MeshOpFreeLists *meshOpFreeLists,
+                                 Edge **edgelist, RpBuildMeshTriangle *triList) {
     TriBinEntry **binEntryArray;
     RwUInt32 i;
 
@@ -338,7 +338,7 @@ static inline Edge *TriStripGetTriEdge(TriBinEntry *binEntry, RxVertexIndex v1, 
 /* Marks a triangle as stripped. A testing attempt only sets used2; a committing one sets used,
  * takes the triangle out of its list and moves each neighbour still free to the list with one
  * neighbour fewer. */
-void fn_8045D20C(TriBinEntry *tri, TriBinList *binListArray, RwInt32 currentAttempt) {
+static void fn_8045D20C(TriBinEntry *tri, TriBinList *binListArray, RwInt32 currentAttempt) {
     RwUInt8 i;
     TriBinEntry *newTri;
 
@@ -373,8 +373,8 @@ void fn_8045D20C(TriBinEntry *tri, TriBinList *binListArray, RwInt32 currentAtte
      ((edge)->tri2 != NULL && !(edge)->tri2->used2))
 
 /* Extends a strip across nextEdge: the number of triangles it adds */
-RwUInt32 fn_8045D3A8(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binListArray,
-                     RpBuildMeshTriangle *triList, RwInt32 currentAttempt) {
+static RwUInt32 fn_8045D3A8(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binListArray,
+                            RpBuildMeshTriangle *triList, RwInt32 currentAttempt) {
     RwUInt32 addedTris = 0;
     Edge *prevEdge;
     Edge *otherEdge = NULL;
@@ -476,8 +476,8 @@ RwUInt32 fn_8045D3A8(TriStripListEntry *strip, Edge *nextEdge, TriBinList *binLi
 /* Builds the strips of numTris triangles. With preprocess, each starting triangle is stripped on
  * trial from all three edges and then from the best of them; otherwise from the most promising edge
  * at once. */
-RwBool fn_8045D898(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
-                   RwBool preprocess) {
+static RwBool fn_8045D898(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
+                          RwBool preprocess) {
     Edge *edgelist = NULL;
     TriStripListEntry *newStrip;
     TriStripListEntry *buildStrip;
@@ -708,7 +708,7 @@ RwBool fn_8045D898(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList 
 
 /* Joins a list of strips into one, linking each to the next with repeated vertices. With
  * maintainWinding, a join keeps the winding of the strip it adds. */
-RwBool fn_8045E51C(TriStripList *stripList, RwBool maintainWinding) {
+static RwBool fn_8045E51C(TriStripList *stripList, RwBool maintainWinding) {
     RwUInt32 i;
     RwUInt32 j;
     TriStripListEntry *newStrip;
@@ -818,7 +818,7 @@ RwBool fn_8045E51C(TriStripList *stripList, RwBool maintainWinding) {
 }
 
 /* Builds triangle strips from a build mesh: one mesh per material, joined into a strip each */
-RpMeshHeader *fn_8045E904(RpBuildMesh *mesh, RwBool preprocess, RwBool maintainWinding) {
+static RpMeshHeader *fn_8045E904(RpBuildMesh *mesh, RwBool preprocess, RwBool maintainWinding) {
     RpMeshHeader *result;
     RpBuildMeshTriangle **triPointers;
     RpMesh *meshEl;

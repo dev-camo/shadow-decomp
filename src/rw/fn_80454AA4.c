@@ -58,11 +58,11 @@ CHECK_SIZEOF(WorldSectorChunk, 0x2C);
 /* the world stream module's registration, then the rights read from the last world and world
  * sector streams: the plugin that owns the pipeline and its data, declared in reverse address order
  * (the compiler places them in .sbss last first) */
-RwModuleInfo lbl_805F14B0;
-RwUInt32 lbl_805F14AC; /* world pipeline plugin */
-RwUInt32 lbl_805F14A8; /* world pipeline plugin data */
-RwUInt32 lbl_805F14A4; /* world sector pipeline plugin */
-RwUInt32 lbl_805F14A0; /* world sector pipeline plugin data */
+static RwModuleInfo lbl_805F14B0;
+static RwUInt32 lbl_805F14AC; /* world pipeline plugin */
+static RwUInt32 lbl_805F14A8; /* world pipeline plugin data */
+static RwUInt32 lbl_805F14A4; /* world sector pipeline plugin */
+static RwUInt32 lbl_805F14A0; /* world sector pipeline plugin data */
 
 /* Takes the next size bytes of a world's allocation */
 static inline RwUInt8 *WorldMemoryTake(RwUInt8 **memory, RwUInt32 size) {
@@ -147,7 +147,8 @@ RwInt32 fn_80454CBC(const void *object, RwInt32 offset, RwInt32 size) {
 /* Reads a world sector: its header, then (unless the world is native) its vertices, normals,
  * prelit colours, texture coordinates and triangles, then its plugin data. The sector and its
  * arrays are taken from *memory. */
-RpWorldSector *fn_80454CE4(RwStream *stream, RwUInt8 **memory, RpWorld *world, RwInt32 format) {
+static RpWorldSector *fn_80454CE4(RwStream *stream, RwUInt8 **memory, RpWorld *world,
+                                  RwInt32 format) {
     RwUInt32 version;
     WorldSectorChunk header;
     RpWorldSector *sector;
@@ -298,7 +299,8 @@ RpWorldSector *fn_80454CE4(RwStream *stream, RwUInt8 **memory, RpWorld *world, R
 }
 
 /* Reads a plane sector and the subtrees on each side of it */
-RpPlaneSector *fn_804552AC(RwStream *stream, RwUInt8 **memory, RpWorld *world, RwInt32 format) {
+static RpPlaneSector *fn_804552AC(RwStream *stream, RwUInt8 **memory, RpWorld *world,
+                                  RwInt32 format) {
     RwUInt32 length;
     RwUInt32 version;
     RpSector *subTree;

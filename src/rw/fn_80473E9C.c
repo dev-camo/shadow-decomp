@@ -5,7 +5,8 @@
 
 Rt2dGlobalVars lbl_805E1950;
 
-RwCamera *fn_80473E9C(RwCamera *camera) {
+/* The camera's end update */
+static RwCamera *fn_80473E9C(RwCamera *camera) {
     return lbl_805E1950.cameraEndUpdate(camera);
 }
 

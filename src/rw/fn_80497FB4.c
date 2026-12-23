@@ -8,12 +8,12 @@
 #include <string.h>
 
 /* The raster rendering and clearing draw into */
-RwRaster *lbl_805F1668;
+static RwRaster *lbl_805F1668;
 
 /* Sets up GX to draw a raster into the raster context through rect: position and texture
  * coordinate formats, texturing, the frame buffer viewport and a scissor of rect within the
  * context, and an orthographic projection of the frame buffer */
-void fn_80497FB4(RwRect *rect) {
+static void fn_80497FB4(RwRect *rect) {
     /* The orthographic projection of the frame buffer; the x and y scales are set for its size */
     static f32 projection[7] = {GX_ORTHOGRAPHIC, 1.0f, -1.0f, 1.0f, 1.0f, -1.0f, -1.0f};
     /* The position matrix: pixel centers, toward the camera */
@@ -90,7 +90,7 @@ void fn_80497FB4(RwRect *rect) {
  * restores the cached cull and blend modes. Setting up the texture also selects the alpha test for
  * the parent's format; that is not restored, as restoring the texture raster only sets the raster
  * back. */
-void fn_80498344(RwRaster *raster, RwRect *rect, RwBool scaled, RwBool blend) {
+static void fn_80498344(RwRaster *raster, RwRect *rect, RwBool scaled, RwBool blend) {
     RwRaster *parent = raster->parent;
     RwInt32 fogEnable;
     RwInt32 filter;
@@ -166,7 +166,7 @@ void fn_80498344(RwRaster *raster, RwRect *rect, RwBool scaled, RwBool blend) {
 
 /* Renders raster into the raster context at the position in rect (and its size when scaled); only
  * normal, texture and camera texture rasters can be drawn, and only into a camera raster */
-RwBool fn_804988D4(RwRaster *raster, RwRect *rect, RwBool scaled, RwBool blend) {
+static RwBool fn_804988D4(RwRaster *raster, RwRect *rect, RwBool scaled, RwBool blend) {
     RwRect drawRect;
 
     drawRect.x = rect->x;
@@ -237,7 +237,7 @@ RwBool fn_80498A9C(void *out, void *inOut, RwInt32 numIn) {
 /* Sets up GX to clear raster: untextured positions colored by the material color, and the
  * viewport, scissor and projection of the frame buffer; a camera texture is drawn into a fixed
  * 640x528 frame buffer with a pixel format that has alpha when the raster has */
-void fn_80498AC4(RwRaster *raster) {
+static void fn_80498AC4(RwRaster *raster) {
     /* The orthographic projection; the x and y scales are set for the frame buffer's size */
     static f32 projection[7] = {GX_ORTHOGRAPHIC, 1.0f, -1.0f, 1.0f, 1.0f, -1.0f, -1.0f};
     /* The position matrix: pixel centers, toward the camera */
@@ -368,7 +368,7 @@ void fn_80498E08(RwRaster *raster, RwRect *rect, RwRGBA *color, RwInt32 clearMod
 
 /* Clears rect of the raster context to color, a pixel value of its format: a camera raster through
  * a drawn quad, a Z raster to the far Z, and other rasters by writing their locked pixels */
-RwBool fn_804990D4(RwRaster *raster, RwRect *rect, RwInt32 color) {
+static RwBool fn_804990D4(RwRaster *raster, RwRect *rect, RwInt32 color) {
     RwBool locked;
     RwInt32 y;
 

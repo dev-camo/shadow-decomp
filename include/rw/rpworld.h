@@ -539,9 +539,7 @@ RwBool fn_80462884(void);
 /* attaches the world plugins to the engine: TRUE on success (defined in rw/fn_8045F374.c) */
 RwBool fn_8046080C(void);
 RpWorld *fn_8045FEA0(const RpWorldSector *sector); /* the world a sector belongs to */
-/* collects the world sectors in a camera's view frustum */
-RpWorld *fn_80461658(RpWorld *world, RwCamera *camera);
-#define rpLIGHT 3 /* RwObject type of a light */
+#define rpLIGHT 3                                  /* RwObject type of a light */
 
 /* RpLightType: a light's object subtype */
 typedef enum RpLightType {
@@ -583,9 +581,8 @@ typedef struct RpGeometryList {
 } RpGeometryList;
 CHECK_SIZEOF(RpGeometryList, 0x8);
 
-RpGeometryList *fn_80455F18(RwStream *stream, RpGeometryList *geomList); /* stream read */
-RpGeometry *fn_804599C8(RwStream *stream);                               /* geometry stream read */
-RpGeometry *fn_8045984C(RpGeometry *geometry);                           /* add a reference */
+RpGeometry *fn_804599C8(RwStream *stream);     /* geometry stream read */
+RpGeometry *fn_8045984C(RpGeometry *geometry); /* add a reference */
 
 /* RpGeometry lock flags */
 #define rpGEOMETRYLOCKPOLYGONS 0x1
@@ -1113,14 +1110,6 @@ RwBool fn_80497668(RwBool enable);                     /* enables or disables fo
 void fn_804978C0(RwInt32 srcBlend, RwInt32 destBlend); /* sets the GX blend mode */
 void fn_80497F24(RwInt32 comp0, RwUInt8 ref0, RwInt32 op, RwInt32 comp1,
                  RwUInt8 ref1); /* sets the alpha compare directly */
-void fn_80497FB4(RwRect *rect); /* sets up GX to render a raster into the raster context */
-void fn_80498344(RwRaster *raster, RwRect *rect, RwBool scaled,
-                 RwBool blend); /* draws a raster into the raster context */
-RwBool fn_804988D4(RwRaster *raster, RwRect *rect, RwBool scaled,
-                   RwBool blend);   /* renders a raster */
-void fn_80498AC4(RwRaster *raster); /* sets up GX to clear a raster */
-RwBool fn_804990D4(RwRaster *raster, RwRect *rect,
-                   RwInt32 color); /* clears a rectangle of the raster context */
 
 /* sets and gets a texture's GX LOD parameters (inferred) */
 void fn_8049A518(RwTexture *texture, RwReal lodBias, RwBool biasClamp, RwBool edgeLOD,

@@ -5,22 +5,22 @@
 #include <dolphin/gx.h>
 
 /* the GX primitive of each RenderWare primitive type */
-GXPrimitive lbl_8056EC40[] = {
+static GXPrimitive lbl_8056EC40[] = {
     (GXPrimitive)0,   GX_LINES,       GX_LINESTRIP, GX_TRIANGLES,
     GX_TRIANGLESTRIP, GX_TRIANGLEFAN, GX_POINTS,
 };
 
-rwIm3DPool *lbl_805F16A0; /* the pool of the transform being rendered */
+static rwIm3DPool *lbl_805F16A0; /* the pool of the transform being rendered */
 
 /* Keeps the transform's pool for the render node */
-RwBool fn_8049FAFC(RxPipelineNode *self, const RxPipelineNodeParam *params) {
+static RwBool fn_8049FAFC(RxPipelineNode *self, const RxPipelineNodeParam *params) {
     lbl_805F16A0 = params->dataParam;
     return TRUE;
 }
 
-RwChar lbl_8056EC5C[] = "ImmInstance.csl";
+static RwChar lbl_8056EC5C[] = "ImmInstance.csl";
 
-RxNodeDefinition lbl_8056EC6C = {
+static RxNodeDefinition lbl_8056EC6C = {
     lbl_8056EC5C,
     {fn_8049FAFC, NULL, NULL, NULL, NULL, NULL, NULL},
     {0, NULL, NULL, 0, NULL},
@@ -76,7 +76,7 @@ static inline void Im3DSendVertexUV(RwIm3DVertex *vertex) {
 }
 
 /* Renders the pool's vertices as its primitive */
-RwBool fn_8049FB18(RxPipelineNode *self, const RxPipelineNodeParam *params) {
+static RwBool fn_8049FB18(RxPipelineNode *self, const RxPipelineNodeParam *params) {
     rwIm3DPool *pool = lbl_805F16A0;
     RwIm3DVertex *vertices = pool->elements;
     RwUInt16 count;
@@ -207,9 +207,9 @@ RwBool fn_8049FB18(RxPipelineNode *self, const RxPipelineNodeParam *params) {
     return TRUE;
 }
 
-RwChar lbl_8056ECAC[] = "SubmitNoLight.csl";
+static RwChar lbl_8056ECAC[] = "SubmitNoLight.csl";
 
-RxNodeDefinition lbl_8056ECC0 = {
+static RxNodeDefinition lbl_8056ECC0 = {
     lbl_8056ECAC,
     {fn_8049FB18, NULL, NULL, NULL, NULL, NULL, NULL},
     {0, NULL, NULL, 0, NULL},

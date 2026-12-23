@@ -2,17 +2,17 @@
  * construction, destruction and copying. */
 #include "rw/rwcore.h"
 
-RwFreeList lbl_805E2AD0; /* the free list of registry entries */
+static RwFreeList lbl_805E2AD0; /* the free list of registry entries */
 
-RwInt32 lbl_805EDEC0 = 64; /* registry entries per free list block */
-RwInt32 lbl_805EDEC4 = 1;  /* free list blocks to preallocate */
+static RwInt32 lbl_805EDEC0 = 64; /* registry entries per free list block */
+static RwInt32 lbl_805EDEC4 = 1;  /* free list blocks to preallocate */
 
-RwFreeList *lbl_805F1590; /* the free list of registry entries, while open */
-RwUInt32 lbl_805F158C;    /* the registries in lbl_805F1588 */
+static RwFreeList *lbl_805F1590; /* the free list of registry entries, while open */
+static RwUInt32 lbl_805F158C;    /* the registries in lbl_805F1588 */
 
 /* With a replaced free list allocator, the registries plugins were added to, so that closing can
  * empty them */
-RwPluginRegistry **lbl_805F1588;
+static RwPluginRegistry **lbl_805F1588;
 
 RwBool fn_80481B98(void) {
     lbl_805F1590 = fn_8047FC04(sizeof(RwPluginRegEntry), lbl_805EDEC0, 4, lbl_805EDEC4,
@@ -25,7 +25,7 @@ RwBool fn_80481B98(void) {
 }
 
 /* Frees a registry entry, after emptying its registry */
-void fn_80481BF4(void *mem, void *data) {
+static void fn_80481BF4(void *mem, void *data) {
     RwPluginRegEntry *entry = (RwPluginRegEntry *)mem;
     RwPluginRegistry *registry = entry->parentRegistry;
 
@@ -78,15 +78,15 @@ RwBool fn_80481C58(void) {
 }
 
 /* The default construct, destruct and copy callbacks, which do nothing */
-void *fn_80481D8C(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80481D8C(void *object, RwInt32 offset, RwInt32 size) {
     return object;
 }
 
-void *fn_80481D90(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80481D90(void *object, RwInt32 offset, RwInt32 size) {
     return object;
 }
 
-void *fn_80481D94(void *dst, const void *src, RwInt32 offset, RwInt32 size) {
+static void *fn_80481D94(void *dst, const void *src, RwInt32 offset, RwInt32 size) {
     return dst;
 }
 

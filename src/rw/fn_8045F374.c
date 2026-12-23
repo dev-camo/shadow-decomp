@@ -41,12 +41,12 @@ CHECK_SIZEOF(WorldGlobals, 0xC);
 
 RwPluginRegistry lbl_8056D898 = {sizeof(RpWorld), sizeof(RpWorld), 0, 0, NULL, NULL};
 
-RwFreeList lbl_805E1618; /* the world list free list */
+static RwFreeList lbl_805E1618; /* the world list free list */
 
-RwModuleInfo lbl_805F1500;
+static RwModuleInfo lbl_805F1500;
 
 /* A world sector callback that stops at the sector searched for */
-RpWorldSector *fn_8045F374(RpWorldSector *sector, void *data) {
+static RpWorldSector *fn_8045F374(RpWorldSector *sector, void *data) {
     rpWorldFindSectorData *findSectorData = data;
 
     if (findSectorData->sector == sector) {
@@ -81,7 +81,7 @@ static inline void WorldSectorRenderAtomics(RpWorldSector *worldSector) {
     }
 }
 
-RpWorldSector *fn_8045F390(RpWorldSector *sector) {
+static RpWorldSector *fn_8045F390(RpWorldSector *sector) {
     if (fn_8045F2C8(sector) != NULL) {
         WorldSectorRenderAtomics(sector);
     }
@@ -90,8 +90,8 @@ RpWorldSector *fn_8045F390(RpWorldSector *sector) {
 
 /* Builds a world sector's mesh from its triangles, numbering the textures, rasters and
  * pipelines of their materials */
-RpWorld *fn_8045F458(RpWorld *world, RpBuildMesh *buildMesh, RpWorldSector *worldSector,
-                     RpMaterial **matBase) {
+static RpWorld *fn_8045F458(RpWorld *world, RpBuildMesh *buildMesh, RpWorldSector *worldSector,
+                            RpMaterial **matBase) {
     RpMeshHeader *mesh;
     RwInt32 i;
     RwTexture **textureArray;
@@ -309,7 +309,7 @@ void fn_8045F7D0(RpSector *sector) {
 }
 
 /* engine plugin destructor */
-void *fn_8045F9E8(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_8045F9E8(void *instance, RwInt32 offset, RwInt32 size) {
     if (WORLDGLOBAL(worldListFreeList) != NULL) {
         fn_8047FCDC(WORLDGLOBAL(worldListFreeList));
         WORLDGLOBAL(worldListFreeList) = NULL;
@@ -320,7 +320,7 @@ void *fn_8045F9E8(void *instance, RwInt32 offset, RwInt32 size) {
 }
 
 /* engine plugin constructor: the pipelines, the world list and its free list */
-void *fn_8045FA50(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_8045FA50(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F1500.globalsOffset = offset;
     if (!fn_80462798()) {
         return NULL;

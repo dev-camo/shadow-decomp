@@ -6,22 +6,22 @@
 #include <dolphin/vi.h>
 
 /* The GX primitive of each RenderWare primitive type */
-GXPrimitive lbl_8056E060[7] = {
+static GXPrimitive lbl_8056E060[7] = {
     0, GX_LINES, GX_LINESTRIP, GX_TRIANGLES, GX_TRIANGLESTRIP, GX_TRIANGLEFAN, GX_POINTS,
 };
 
 /* The orthographic projection of the frame buffer; the x and y scales are set for its size */
-f32 lbl_8056E07C[7] = {GX_ORTHOGRAPHIC, 1.0f, -1.0f, 1.0f, 1.0f, -1.0f, -1.0f};
+static f32 lbl_8056E07C[7] = {GX_ORTHOGRAPHIC, 1.0f, -1.0f, 1.0f, 1.0f, -1.0f, -1.0f};
 
 /* The position matrix of 2D vertices; the translation is set for the camera raster's offset */
-f32 lbl_8056E098[3][4] = {
+static f32 lbl_8056E098[3][4] = {
     {1.0f, 0.0f, 0.0f, 0.0f},
     {0.0f, 1.0f, 0.0f, 0.0f},
     {0.0f, 0.0f, -1.0f, 0.0f},
 };
 
 /* The projection in use before 2D rendering began */
-f32 lbl_805E3158[7];
+static f32 lbl_805E3158[7];
 
 /* Writes a 2D vertex to the GX FIFO, with its texture coordinates when textured (inferred
  * helpers) */
@@ -90,7 +90,7 @@ void fn_8049043C(void) {
 
 /* Restores GX after 2D vertices: the viewport and scissor of the camera's raster when it is a
  * subraster, and the projection */
-void fn_80490724(void) {
+static void fn_80490724(void) {
     RwRaster *raster = lbl_805F15B4->curCamera->frameBuffer;
 
     if (raster != raster->parent) {

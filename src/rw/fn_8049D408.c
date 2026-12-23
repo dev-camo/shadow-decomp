@@ -13,7 +13,7 @@ typedef void (*rxEnumClustersCallBack)(RxClusterDefinition *clusterDef, RwUInt32
                                        void *data);
 
 /* Finds the entry for a cluster in a node's requirements; NULL if there is none */
-rxReqEntry *fn_8049D408(rxReq *req, RxClusterDefinition *clusterDef) {
+static rxReqEntry *fn_8049D408(rxReq *req, RxClusterDefinition *clusterDef) {
     if (req->numReqs != 0) {
         rxReqEntry *entry = req->reqs;
         RwUInt32 i;
@@ -29,7 +29,7 @@ rxReqEntry *fn_8049D408(rxReq *req, RxClusterDefinition *clusterDef) {
 }
 
 /* Removes an entry from a node's requirements, moving the last entry into its place */
-void fn_8049D43C(rxReq *req, rxReqEntry *entry) {
+static void fn_8049D43C(rxReq *req, rxReqEntry *entry) {
     if (entry != &req->reqs[req->numReqs - 1]) {
         *entry = req->reqs[req->numReqs - 1];
     }
@@ -37,7 +37,7 @@ void fn_8049D43C(rxReq *req, rxReqEntry *entry) {
 }
 
 /* The index of a cluster among a node's clusters of interest; -1 if it is not one of them */
-RwUInt32 fn_8049D4B8(RxIoSpec *io, RxClusterDefinition *clusterDef) {
+static RwUInt32 fn_8049D4B8(RxIoSpec *io, RxClusterDefinition *clusterDef) {
     RwUInt32 i;
 
     for (i = 0; i < io->numClustersOfInterest; i++) {
@@ -57,7 +57,8 @@ RwUInt32 fn_8049D4B8(RxIoSpec *io, RxClusterDefinition *clusterDef) {
 /* One input of a node invalidates a cluster: when none of its inputs leaves the cluster valid any
  * more, the node no longer requires it, and neither do the nodes after it that only get the
  * cluster from this node */
-void fn_8049D4FC(RxPipeline *pipeline, RxPipelineNode *node, RxClusterDefinition *clusterDef) {
+static void fn_8049D4FC(RxPipeline *pipeline, RxPipelineNode *node,
+                        RxClusterDefinition *clusterDef) {
     RwUInt32 i;
     rxReq *req = node->topSortData->req;
     RxIoSpec *io = &node->nodeDef->io;
@@ -138,7 +139,7 @@ static inline rxReqEntry *ReqAddEntry(rxReq *req, RxClusterDefinition *clusterDe
  * reaches the next node through that input; one the output creates satisfies the requirement,
  * and an output that does not create a required cluster is an error. Returns 0 or the error
  * code. */
-RwUInt32 fn_8049D934(RxPipeline *pipeline) {
+static RwUInt32 fn_8049D934(RxPipeline *pipeline) {
     RxNodeDefinition *nodeDef;
     RwUInt32 count = pipeline->numNodes;
     RxPipelineNode *node = &pipeline->nodes[count - 1];
@@ -234,7 +235,7 @@ RwUInt32 fn_8049D934(RxPipeline *pipeline) {
 /* From the first node on, adds the clusters that each node forces present or that its outputs
  * create, and marks in each entry the outputs that pass its cluster on. Returns 0 or the error
  * code. */
-RwUInt32 fn_8049DE44(RxPipeline *pipeline) {
+static RwUInt32 fn_8049DE44(RxPipeline *pipeline) {
     RwUInt32 count;
     RwUInt32 i;
     RwUInt32 j;
@@ -351,7 +352,7 @@ static inline void ScopeTraceMerge(rxScopeTrace *scope, rxScopeTrace *other,
 
 /* Gives every requirement a scope: an entry that the previous node passes on (an output keeps
  * the cluster valid) joins the scope of that node's entry. Returns 0 or the error code. */
-RwUInt32 fn_8049E1A4(RxPipeline *pipeline, rxScopeTrace **scopes) {
+static RwUInt32 fn_8049E1A4(RxPipeline *pipeline, rxScopeTrace **scopes) {
     RwUInt32 count;
     RwUInt32 i;
     RwUInt32 j;
@@ -402,7 +403,7 @@ RwUInt32 fn_8049E1A4(RxPipeline *pipeline, rxScopeTrace **scopes) {
 
 /* Gives each scope the lowest packet slot that none of its nodes uses yet and sets the pipeline's
  * slot count. Returns 0. */
-RwUInt32 fn_8049E438(RxPipeline *pipeline, rxScopeTrace **scopes) {
+static RwUInt32 fn_8049E438(RxPipeline *pipeline, rxScopeTrace **scopes) {
     RwUInt32 numSlots = 0;
     rxScopeTrace *scope = *scopes;
 
@@ -451,7 +452,7 @@ RwUInt32 fn_8049E438(RxPipeline *pipeline, rxScopeTrace **scopes) {
 
 /* Adds a pipeline cluster for a cluster definition in the scratch space; data points to the
  * first pipeline cluster, set by the first call */
-void fn_8049E4F4(RxClusterDefinition *clusterDef, RwUInt32 clusterIndex, void *data) {
+static void fn_8049E4F4(RxClusterDefinition *clusterDef, RwUInt32 clusterIndex, void *data) {
     RxPipelineCluster **first = data;
     RxPipelineCluster *cluster = fn_8049B92C(sizeof(RxPipelineCluster));
 
@@ -530,7 +531,7 @@ static inline void WriteHeadNodeRequirements(RxPipeline *pipeline) {
 /* Lays out the packet tables in the scratch space: the embedded packet, the pipeline clusters,
  * each node's slot cluster table, slot continuity masks, cluster of interest slots and private
  * data, and the pipeline's input requirements sorted by cluster definition. Returns 0. */
-RwUInt32 fn_8049E54C(RxPipeline *pipeline, rxScopeTrace *scopes) {
+static RwUInt32 fn_8049E54C(RxPipeline *pipeline, rxScopeTrace *scopes) {
     RwUInt32 numInputRequirements;
     RwUInt32 numClusters;
     RxPipelineCluster *clusters;

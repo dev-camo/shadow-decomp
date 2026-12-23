@@ -23,19 +23,19 @@ RwInt32 fn_80491AB4(RwInt32 value) {
 }
 
 /* Packs a color into an opaque RGB5A3 texel (1555 with the alpha bit set) */
-RwUInt32 fn_80491AD4(RwRGBA *color) {
+static RwUInt32 fn_80491AD4(RwRGBA *color) {
     return 0x8000 | ((color->red << 7) & 0x7C00) | ((color->green << 2) & 0x03E0) |
            ((color->blue >> 3) & 0x001F);
 }
 
 /* Packs a color into an RGB565 texel */
-RwUInt32 fn_80491AF4(RwRGBA *color) {
+static RwUInt32 fn_80491AF4(RwRGBA *color) {
     return ((color->red << 8) & 0xF800) | ((color->green << 3) & 0x07E0) |
            ((color->blue >> 3) & 0x001F);
 }
 
 /* Packs a color into an RGB5A3 texel: opaque colors as 1555, the rest as 3444 */
-RwUInt32 fn_80491B14(RwRGBA *color) {
+static RwUInt32 fn_80491B14(RwRGBA *color) {
     if (color->alpha != 0xFF) {
         return ((color->alpha << 7) & 0x7000) | ((color->red << 4) & 0x0F00) |
                (color->green & 0x00F0) | ((color->blue >> 4) & 0x000F);
@@ -44,12 +44,12 @@ RwUInt32 fn_80491B14(RwRGBA *color) {
 }
 
 /* Packs a color into an opaque RGBA8 texel */
-RwUInt32 fn_80491B64(RwRGBA *color) {
+static RwUInt32 fn_80491B64(RwRGBA *color) {
     return 0xFF000000 | (color->red << 16) | (color->green << 8) | color->blue;
 }
 
 /* Packs a color into an RGBA8 texel */
-RwUInt32 fn_80491B88(RwRGBA *color) {
+static RwUInt32 fn_80491B88(RwRGBA *color) {
     return (color->alpha << 24) | (color->red << 16) | (color->green << 8) | color->blue;
 }
 
@@ -94,7 +94,7 @@ RwBool fn_80491BAC(void *out, void *inOut, RwInt32 numIn) {
 }
 
 /* Unpacks an RGB5A3 texel stored with the alpha bit set (555) */
-void fn_80491D98(RwRGBA *color, RwUInt32 pixel) {
+static void fn_80491D98(RwRGBA *color, RwUInt32 pixel) {
     color->red = (pixel >> 7) & 0xF8;
     color->green = (pixel >> 2) & 0xF8;
     color->blue = (pixel << 3) & 0xF8;
@@ -102,7 +102,7 @@ void fn_80491D98(RwRGBA *color, RwUInt32 pixel) {
 }
 
 /* Unpacks an RGB565 texel */
-void fn_80491DBC(RwRGBA *color, RwUInt32 pixel) {
+static void fn_80491DBC(RwRGBA *color, RwUInt32 pixel) {
     color->red = (pixel >> 8) & 0xF8;
     color->green = (pixel >> 3) & 0xFC;
     color->blue = (pixel << 3) & 0xF8;
@@ -110,7 +110,7 @@ void fn_80491DBC(RwRGBA *color, RwUInt32 pixel) {
 }
 
 /* Unpacks an RGB5A3 texel of a 1555 raster: a translucent texel's alpha is dropped */
-void fn_80491DE0(RwRGBA *color, RwUInt32 pixel) {
+static void fn_80491DE0(RwRGBA *color, RwUInt32 pixel) {
     if (pixel & 0x8000) {
         color->red = (pixel >> 7) & 0xF8;
         color->green = (pixel >> 2) & 0xF8;
@@ -125,7 +125,7 @@ void fn_80491DE0(RwRGBA *color, RwUInt32 pixel) {
 }
 
 /* Unpacks an RGB5A3 texel of a 4444 raster */
-void fn_80491E30(RwRGBA *color, RwUInt32 pixel) {
+static void fn_80491E30(RwRGBA *color, RwUInt32 pixel) {
     if (pixel & 0x8000) {
         color->red = (pixel >> 7) & 0xF8;
         color->green = (pixel >> 2) & 0xF8;
@@ -140,7 +140,7 @@ void fn_80491E30(RwRGBA *color, RwUInt32 pixel) {
 }
 
 /* Unpacks an opaque RGBA8 texel */
-void fn_80491E80(RwRGBA *color, RwUInt32 pixel) {
+static void fn_80491E80(RwRGBA *color, RwUInt32 pixel) {
     color->alpha = 0xFF;
     color->red = (pixel >> 16) & 0xFF;
     color->green = (pixel >> 8) & 0xFF;
@@ -148,7 +148,7 @@ void fn_80491E80(RwRGBA *color, RwUInt32 pixel) {
 }
 
 /* Unpacks an RGBA8 texel */
-void fn_80491EA0(RwRGBA *color, RwUInt32 pixel) {
+static void fn_80491EA0(RwRGBA *color, RwUInt32 pixel) {
     color->alpha = pixel >> 24;
     color->red = (pixel >> 16) & 0xFF;
     color->green = (pixel >> 8) & 0xFF;
@@ -261,7 +261,7 @@ static inline PixelPackFunc RasterPackFunc(RwRaster *raster) {
 }
 
 /* Copies a locked raster into a 4-bit image: only 4-bit rasters can be */
-void fn_804920C8(RwImage *image, RwRaster *raster) {
+static void fn_804920C8(RwImage *image, RwRaster *raster) {
     PixelUnpackFunc unpack = RasterUnpackFunc(raster);
 
     switch (raster->depth) {
@@ -300,7 +300,7 @@ void fn_804920C8(RwImage *image, RwRaster *raster) {
 }
 
 /* Copies a locked raster into an 8-bit image: only 4- and 8-bit rasters can be */
-void fn_8049231C(RwImage *image, RwRaster *raster) {
+static void fn_8049231C(RwImage *image, RwRaster *raster) {
     PixelUnpackFunc unpack = RasterUnpackFunc(raster);
 
     switch (raster->depth) {
@@ -358,7 +358,7 @@ void fn_8049231C(RwImage *image, RwRaster *raster) {
 }
 
 /* Copies a locked raster into a 32-bit image */
-void fn_80492610(RwImage *image, RwRaster *raster) {
+static void fn_80492610(RwImage *image, RwRaster *raster) {
     PixelUnpackFunc unpack = RasterUnpackFunc(raster);
     RwRGBA palette256[256];
     RwRGBA palette16[16];
@@ -489,7 +489,7 @@ RwBool fn_804929F0(void *out, void *inOut, RwInt32 numIn) {
 }
 
 /* A palettized copy of an image, with pixels of the given depth (inferred) */
-RwImage *fn_80492B24(RwImage *image, RwInt32 depth) {
+static RwImage *fn_80492B24(RwImage *image, RwInt32 depth) {
     RwPalQuant palQuant;
     RwImage *palettized = fn_80487D08(image->width, image->height, depth);
 
@@ -510,7 +510,7 @@ RwImage *fn_80492B24(RwImage *image, RwInt32 depth) {
 
 /* Copies an image into a locked 4-bit raster, palettizing 8- and 32-bit images; the palette is
  * written when the locked mip level is the first */
-void fn_80492BE8(RwRaster *raster, RwImage *image) {
+static void fn_80492BE8(RwRaster *raster, RwImage *image) {
     RwGameCubeRasterExt *rasterExt =
         RWPLUGINOFFSET(RwGameCubeRasterExt, raster->parent, lbl_805F1658);
     PixelPackFunc pack = RasterPackFunc(raster);
@@ -557,7 +557,7 @@ void fn_80492BE8(RwRaster *raster, RwImage *image) {
 }
 
 /* Copies an image into a locked 8-bit raster, palettizing 32-bit images */
-void fn_80492E40(RwRaster *raster, RwImage *image) {
+static void fn_80492E40(RwRaster *raster, RwImage *image) {
     PixelPackFunc pack = RasterPackFunc(raster);
 
     switch (image->depth) {
@@ -604,7 +604,7 @@ void fn_80492E40(RwRaster *raster, RwImage *image) {
 }
 
 /* Copies an image into a locked 16-bit raster */
-void fn_8049309C(RwRaster *raster, RwImage *image) {
+static void fn_8049309C(RwRaster *raster, RwImage *image) {
     PixelPackFunc pack = RasterPackFunc(raster);
     RwUInt16 palette[256];
 
@@ -653,7 +653,7 @@ void fn_8049309C(RwRaster *raster, RwImage *image) {
 }
 
 /* Copies an image into a locked 32-bit raster */
-void fn_80493330(RwRaster *raster, RwImage *image) {
+static void fn_80493330(RwRaster *raster, RwImage *image) {
     PixelPackFunc pack = RasterPackFunc(raster);
     RwUInt32 palette[256];
 
@@ -761,7 +761,7 @@ RwBool fn_804935C4(void *out, void *inOut, RwInt32 numIn) {
 /* The raster format that suits an image's colors: 4444 when any alpha is between 0x10 and 0xFE,
  * otherwise 1555 when any color is translucent and 565 when all are opaque, palettized for 4- and
  * 8-bit images */
-RwInt32 fn_8049375C(RwImage *image) {
+static RwInt32 fn_8049375C(RwImage *image) {
     RwInt32 depth = image->depth;
     RwBool translucent = FALSE;
     RwInt32 format;

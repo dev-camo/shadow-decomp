@@ -12,8 +12,8 @@
  * them: positions, normals, prelit colors and texture coordinates, then the bone indices and
  * weights (bytes for skins with several weights per vertex). Positions and normals depend on the
  * indices and weights, and those on the positions and normals. Returns TRUE on success. */
-RwBool fn_8044EEAC(RpGeometry *geometry, RpGameCubeBuiltStream **vertexDataRemapped,
-                   rwGCNIndexDataRemapped ***indexDataRemapped) {
+static RwBool fn_8044EEAC(RpGeometry *geometry, RpGameCubeBuiltStream **vertexDataRemapped,
+                          rwGCNIndexDataRemapped ***indexDataRemapped) {
     RpGameCubeStreamSource vtxData[16];
     RpGameCubeStreamRemap *vertexDataMaps;
     rwGCNIndexData *indexData;
@@ -176,7 +176,7 @@ RwBool fn_8044EEAC(RpGeometry *geometry, RpGameCubeBuiltStream **vertexDataRemap
 }
 
 /* The vertex descriptors of a skinned geometry */
-RpGameCubeVertexDescBuilder lbl_805E1560;
+static RpGameCubeVertexDescBuilder lbl_805E1560;
 
 /* The GX index type for a stream with count distinct values */
 #define SKININDEXTYPE(count) ((count) >= 255 ? GX_INDEX16 : GX_INDEX8)
@@ -184,8 +184,8 @@ RpGameCubeVertexDescBuilder lbl_805E1560;
 /* Describes a skinned geometry's vertices to GX: a matrix index for rigid skins, then indexed
  * positions, normals (or normals, binormals and tangents), prelit colors and texture coordinates
  * in the geometry's vertex format */
-RpGameCubeVertexDescBuilder *fn_8044F4D0(RpGeometry *geometry,
-                                         RpGameCubeBuiltStream *vertexDataRemapped) {
+static RpGameCubeVertexDescBuilder *fn_8044F4D0(RpGeometry *geometry,
+                                                RpGameCubeBuiltStream *vertexDataRemapped) {
     RwUInt32 numAttr;
     RpGameCubeVertexFormat *vtxFmt;
     RpSkin *skin = fn_8044CCAC(geometry);
@@ -313,8 +313,8 @@ static inline void IndexDataSetupOptimized(RpGameCubeIndexSource *indexBufferDat
 
 /* The GX matrix slot (3 rows each) of each index of a rigid skin's mesh: the position of the
  * vertex's bone among the mesh's split bones (at most 10), or among the skin's used bones */
-RwUInt16 *fn_8044F740(RpSkin *skin, RxVertexIndex *indices, RwUInt32 *matrixIndices,
-                      RwInt32 numIndices, RwUInt32 meshIndex) {
+static RwUInt16 *fn_8044F740(RpSkin *skin, RxVertexIndex *indices, RwUInt32 *matrixIndices,
+                             RwInt32 numIndices, RwUInt32 meshIndex) {
     RwInt32 j;
     RwUInt32 k;
     RwUInt16 *indexList;
@@ -545,7 +545,7 @@ RwResEntry *fn_8044F9E4(RpGeometry *geometry, void *owner, RwResEntry **resEntry
 
 /* Describes a rigid skinned geometry's vertices to GX: a matrix index, then positions, normals
  * (or normals, binormals and tangents), prelit colors and texture coordinates indexed by vertex */
-RpGameCubeVertexDescBuilder *fn_80450448(RpGeometry *geometry) {
+static RpGameCubeVertexDescBuilder *fn_80450448(RpGeometry *geometry) {
     RwUInt32 numAttr;
     RwUInt32 numVerts = geometry->numVertices;
     RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
@@ -657,7 +657,7 @@ static inline void IndexDataSetupFast(RpGameCubeIndexSource *indexBufferData,
 }
 
 /* The GX matrix slot (3 rows each) of each index of a rigid skin's mesh, as fn_8044F740 */
-RwUInt16 *fn_8045066C(RpSkin *skin, RpMesh *mesh, RwUInt32 meshIndex) {
+static RwUInt16 *fn_8045066C(RpSkin *skin, RpMesh *mesh, RwUInt32 meshIndex) {
     RwUInt32 j;
     RwUInt32 k;
     RwUInt16 *indexList;

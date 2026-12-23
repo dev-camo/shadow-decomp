@@ -27,14 +27,18 @@ typedef struct rpMatFXGlobals {
 CHECK_SIZEOF(rpMatFXGlobals, 0xC);
 
 rpMatFXGlobals lbl_8056ED00 = {{0, 0}, NULL};
-RwInt32 lbl_805EDF60 = 128; /* material data free list entries per block */
-RwInt32 lbl_805EDF64 = 1;   /* material data free list blocks to preallocate */
-RwFreeList lbl_805E32A0;    /* the material data free list */
+static RwInt32 lbl_805EDF60 = 128; /* material data free list entries per block */
+static RwInt32 lbl_805EDF64 = 1;   /* material data free list blocks to preallocate */
+static RwFreeList lbl_805E32A0;    /* the material data free list */
 
 /* declared in reverse address order (the compiler places them in .sbss last first) */
-RwInt32 lbl_805F16B0;
-RwInt32 lbl_805F16AC;
+static RwInt32 lbl_805F16B0;
+static RwInt32 lbl_805F16AC; /* atomic plugin offset */
 RwInt32 lbl_805F16A8;
+
+/* the plugin data of an atomic and of a world sector: whether its material effects are rendered */
+#define MATFXATOMICGETDATA(atomic) RWPLUGINOFFSET(RwBool, atomic, lbl_805F16AC)
+#define MATFXWORLDSECTORGETDATA(sector) RWPLUGINOFFSET(RwBool, sector, lbl_805F16B0)
 
 /* The slot of a material's effects that has an effect, or NULL (name inferred) */
 static inline MatFXEffectData *MatFXMaterialDataGetSlot(rpMatFXMaterialData *data, RwInt32 flag) {
@@ -125,7 +129,7 @@ static inline void MatFXBumpedTextureName(RwChar *name, const RwTexture *baseTex
     *out = '\0';
 }
 
-void *fn_804A076C(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_804A076C(void *instance, RwInt32 offset, RwInt32 size) {
     if (--lbl_8056ED00.module.numInstances == 0) {
         fn_804A5524();
     }
@@ -136,7 +140,7 @@ void *fn_804A076C(void *instance, RwInt32 offset, RwInt32 size) {
     return instance;
 }
 
-void *fn_804A07DC(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_804A07DC(void *instance, RwInt32 offset, RwInt32 size) {
     if (lbl_8056ED00.module.numInstances == 0) {
         lbl_8056ED00.freeList =
             fn_8047FC04(sizeof(rpMatFXMaterialData), lbl_805EDF60, 4, lbl_805EDF64, &lbl_805E32A0,
@@ -152,12 +156,12 @@ void *fn_804A07DC(void *instance, RwInt32 offset, RwInt32 size) {
     return instance;
 }
 
-void *fn_804A0884(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_804A0884(void *object, RwInt32 offset, RwInt32 size) {
     *MATFXMATERIALGETDATA(object) = NULL;
     return object;
 }
 
-void *fn_804A0894(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_804A0894(void *object, RwInt32 offset, RwInt32 size) {
     rpMatFXMaterialData *data = *MATFXMATERIALGETDATA(object);
 
     if (data != NULL) {
@@ -172,7 +176,7 @@ void *fn_804A0894(void *object, RwInt32 offset, RwInt32 size) {
  * slots must agree with the material effect, since the getters and setters assume they
  * can find each effect. For a bump map, the copy takes a reference to each non-null
  * texture. It does not copy invBumpWidth from the source. */
-void *fn_804A09D0(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *fn_804A09D0(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
     const RpMaterial *srcMaterial;
     const rpMatFXMaterialData *srcData;
     RpMaterial *dstMaterial;
@@ -310,8 +314,8 @@ RwUInt32 fn_804A0DB8(const RwTexture *texture) {
     return size;
 }
 
-RwStream *fn_804A0DEC(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_804A0DEC(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                             RwInt32 size) {
     const rpMatFXMaterialData *data = *MATFXMATERIALGETDATA(object);
     RwInt32 value;
     RwInt32 flag;
@@ -376,8 +380,8 @@ RwStream *fn_804A0DEC(RwStream *stream, RwInt32 length, const void *object, RwIn
     return stream;
 }
 
-RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                             RwInt32 size) {
     RpMaterial *material;
     rpMatFXMaterialData *data;
     RwInt32 flags;
@@ -482,7 +486,7 @@ RwStream *fn_804A114C(RwStream *stream, RwInt32 length, void *object, RwInt32 of
     return stream;
 }
 
-RwInt32 fn_804A16D4(const void *object, RwInt32 offset, RwInt32 size) {
+static RwInt32 fn_804A16D4(const void *object, RwInt32 offset, RwInt32 size) {
     const MatFXEffectData *effect;
     const rpMatFXMaterialData *data;
     RwInt32 streamSize;
@@ -518,32 +522,32 @@ RwInt32 fn_804A16D4(const void *object, RwInt32 offset, RwInt32 size) {
     return streamSize;
 }
 
-void *fn_804A1818(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_804A1818(void *object, RwInt32 offset, RwInt32 size) {
     *MATFXATOMICGETDATA(object) = FALSE;
     return object;
 }
 
-void *fn_804A1828(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_804A1828(void *object, RwInt32 offset, RwInt32 size) {
     *MATFXATOMICGETDATA(object) = FALSE;
     return object;
 }
 
-void *fn_804A1838(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *fn_804A1838(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
     if (*MATFXATOMICGETDATA(srcObject)) {
         *MATFXATOMICGETDATA(dstObject) = TRUE;
     }
     return dstObject;
 }
 
-RwStream *fn_804A1854(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_804A1854(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                             RwInt32 size) {
     RwBool enabled = *MATFXATOMICGETDATA(object);
 
     return fn_8047D458(stream, &enabled, sizeof(enabled));
 }
 
-RwStream *fn_804A1888(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_804A1888(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                             RwInt32 size) {
     RwBool enabled;
 
     if (fn_8047D868(stream, &enabled, sizeof(enabled)) == NULL) {
@@ -555,36 +559,36 @@ RwStream *fn_804A1888(RwStream *stream, RwInt32 length, void *object, RwInt32 of
     return stream;
 }
 
-RwInt32 fn_804A18F0(const void *object, RwInt32 offset, RwInt32 size) {
+static RwInt32 fn_804A18F0(const void *object, RwInt32 offset, RwInt32 size) {
     return *MATFXATOMICGETDATA(object) == FALSE ? 0 : sizeof(RwBool);
 }
 
-void *fn_804A1910(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_804A1910(void *object, RwInt32 offset, RwInt32 size) {
     *MATFXWORLDSECTORGETDATA(object) = FALSE;
     return object;
 }
 
-void *fn_804A1920(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_804A1920(void *object, RwInt32 offset, RwInt32 size) {
     *MATFXWORLDSECTORGETDATA(object) = FALSE;
     return object;
 }
 
-void *fn_804A1930(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *fn_804A1930(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
     if (*MATFXWORLDSECTORGETDATA(srcObject)) {
         *MATFXWORLDSECTORGETDATA(dstObject) = TRUE;
     }
     return dstObject;
 }
 
-RwStream *fn_804A194C(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_804A194C(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                             RwInt32 size) {
     RwBool enabled = *MATFXWORLDSECTORGETDATA(object);
 
     return fn_8047D458(stream, &enabled, sizeof(enabled));
 }
 
-RwStream *fn_804A1980(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_804A1980(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                             RwInt32 size) {
     RwBool enabled;
 
     if (fn_8047D868(stream, &enabled, sizeof(enabled)) == NULL) {
@@ -596,7 +600,7 @@ RwStream *fn_804A1980(RwStream *stream, RwInt32 length, void *object, RwInt32 of
     return stream;
 }
 
-RwInt32 fn_804A19E8(const void *object, RwInt32 offset, RwInt32 size) {
+static RwInt32 fn_804A19E8(const void *object, RwInt32 offset, RwInt32 size) {
     return *MATFXWORLDSECTORGETDATA(object) == FALSE ? 0 : sizeof(RwBool);
 }
 

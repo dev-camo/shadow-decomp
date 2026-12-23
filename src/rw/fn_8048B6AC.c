@@ -71,17 +71,17 @@ RwPluginRegistry lbl_8056E030 = {sizeof(RwTexture), sizeof(RwTexture), 0, 0, NUL
 RwPluginRegistry lbl_8056E048 = {
     sizeof(RwTexDictionary), sizeof(RwTexDictionary), 0, 0, NULL, NULL};
 
-RwFreeList lbl_805E2D10; /* the texture free list */
-RwFreeList lbl_805E2D34; /* the texture dictionary free list */
+static RwFreeList lbl_805E2D10; /* the texture free list */
+static RwFreeList lbl_805E2D34; /* the texture dictionary free list */
 
-RwModuleInfo lbl_805F15D4;     /* the texture module */
-RwTexDictionary *lbl_805F15D0; /* the dictionary created when the module opens */
+static RwModuleInfo lbl_805F15D4;     /* the texture module */
+static RwTexDictionary *lbl_805F15D0; /* the dictionary created when the module opens */
 
 /* The hex digits mip level names end in */
 static const RwChar lbl_8051C2D0[] = "0123456789abcdef";
 
 /* The default mip level names: the image file names with "m" and the level in hex added */
-RwBool fn_8048B6AC(RwChar *name, RwChar *maskName, RwUInt8 mipLevel, RwInt32 format) {
+static RwBool fn_8048B6AC(RwChar *name, RwChar *maskName, RwUInt8 mipLevel, RwInt32 format) {
     RwChar suffix[3];
     RwBool hasDigit = FALSE;
 
@@ -101,7 +101,7 @@ RwBool fn_8048B6AC(RwChar *name, RwChar *maskName, RwUInt8 mipLevel, RwInt32 for
 }
 
 /* Replaces an image with one of depth 4 or 8 bits, palettized from its colors */
-RwBool fn_8048B774(RwImage **image, RwInt32 depth) {
+static RwBool fn_8048B774(RwImage **image, RwInt32 depth) {
     RwRGBA palette[256];
     RwPalQuant palQuant;
     RwInt32 numColors;
@@ -132,8 +132,8 @@ RwBool fn_8048B774(RwImage **image, RwInt32 depth) {
 /* Gives a raster's mip level images one palette: the first image's when every level already has
  * the same one, else one quantized from all their colors, into which they are palettized. The
  * images replaced are destroyed, except keepImage. */
-RwBool fn_8048B860(RwRGBA *palette, RwImage *keepImage, RwImage **images, RwInt32 numImages,
-                   RwInt32 depth) {
+static RwBool fn_8048B860(RwRGBA *palette, RwImage *keepImage, RwImage **images, RwInt32 numImages,
+                          RwInt32 depth) {
     RwPalQuant palQuant;
     RwInt32 numColors;
     RwInt32 i;
@@ -195,8 +195,8 @@ RwBool fn_8048B860(RwRGBA *palette, RwImage *keepImage, RwImage **images, RwInt3
 /* Reads a texture's image file: the name and mask name, with the extension of the image file
  * found added. A size of 0 takes the size, depth and format of the raster that suits the image;
  * an image of another size is resampled, and palettized again if it was. */
-RwImage *fn_8048BA30(const RwChar *name, const RwChar *maskName, RwInt32 rasterType, RwInt32 *width,
-                     RwInt32 *height, RwInt32 *depth, RwInt32 *format) {
+static RwImage *fn_8048BA30(const RwChar *name, const RwChar *maskName, RwInt32 rasterType,
+                            RwInt32 *width, RwInt32 *height, RwInt32 *depth, RwInt32 *format) {
     RwChar nameBuffer[rwTEXTUREFILENAMELENGTH];
     RwChar maskBuffer[rwTEXTUREFILENAMELENGTH];
     const RwChar *extension;
@@ -276,7 +276,7 @@ RwImage *fn_8048BA30(const RwChar *name, const RwChar *maskName, RwInt32 rasterT
 }
 
 /* Reads a texture without mip levels */
-RwTexture *fn_8048BD84(const RwChar *name, const RwChar *maskName) {
+static RwTexture *fn_8048BD84(const RwChar *name, const RwChar *maskName) {
     RwChar nameBuffer[rwTEXTUREFILENAMELENGTH];
     RwChar maskBuffer[rwTEXTUREFILENAMELENGTH];
     RwRGBA palette[256];
@@ -337,7 +337,7 @@ RwTexture *fn_8048BD84(const RwChar *name, const RwChar *maskName) {
 
 /* Reads a texture with its mip levels: each level from its own image file, unless the raster
  * generates them */
-RwTexture *fn_8048C038(const RwChar *name, const RwChar *maskName) {
+static RwTexture *fn_8048C038(const RwChar *name, const RwChar *maskName) {
     RwChar nameBuffer[rwTEXTUREFILENAMELENGTH];
     RwChar maskBuffer[rwTEXTUREFILENAMELENGTH];
     RwImage *images[rwMAXTEXTUREMIPLEVELS];
@@ -463,7 +463,7 @@ RwTexture *fn_8048C038(const RwChar *name, const RwChar *maskName) {
 }
 
 /* The default texture read: with mip levels when new textures are mipmapped */
-RwTexture *fn_8048C5F4(const RwChar *name, const RwChar *maskName) {
+static RwTexture *fn_8048C5F4(const RwChar *name, const RwChar *maskName) {
     if (RWTEXTUREGLOBAL(haveTexMipmaps)) {
         return fn_8048C038(name, maskName);
     }
@@ -473,7 +473,7 @@ RwTexture *fn_8048C5F4(const RwChar *name, const RwChar *maskName) {
 /* The default mip level generation: each level is resampled from the one before, starting from
  * the image (or the raster's first level), then palettized and gamma corrected as the raster
  * needs */
-RwRaster *fn_8048C634(RwRaster *raster, RwImage *image) {
+static RwRaster *fn_8048C634(RwRaster *raster, RwImage *image) {
     RwImage *images[rwMAXTEXTUREMIPLEVELS];
     RwRGBA palette[256];
     RwInt32 autoMipmap;
@@ -571,7 +571,7 @@ RwRaster *fn_8048C634(RwRaster *raster, RwImage *image) {
 }
 
 /* The default texture find: in the current dictionary, else in every dictionary */
-RwTexture *fn_8048C91C(const RwChar *name) {
+static RwTexture *fn_8048C91C(const RwChar *name) {
     rwTextureGlobals *globals =
         RWPLUGINOFFSET(rwTextureGlobals, lbl_805F15B4, lbl_805F15D4.globalsOffset);
     RwLLLink *link;
@@ -839,10 +839,10 @@ RwBool fn_8048D2C0(RwRaster *raster, RwImage *image) {
 }
 
 /* (The free list block counts follow the unit's string literals in .sdata) */
-RwInt32 lbl_805EDF0C = 128; /* textures per free list block */
-RwInt32 lbl_805EDF10 = 1;   /* texture free list blocks to preallocate */
-RwInt32 lbl_805EDF14 = 5;   /* texture dictionaries per free list block */
-RwInt32 lbl_805EDF18 = 1;   /* texture dictionary free list blocks to preallocate */
+static RwInt32 lbl_805EDF0C = 128; /* textures per free list block */
+static RwInt32 lbl_805EDF10 = 1;   /* texture free list blocks to preallocate */
+static RwInt32 lbl_805EDF14 = 5;   /* texture dictionaries per free list block */
+static RwInt32 lbl_805EDF18 = 1;   /* texture dictionary free list blocks to preallocate */
 
 /* Closes the texture module: the buffer at 0x24, the dictionary created on opening, and the free
  * lists */

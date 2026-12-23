@@ -97,7 +97,7 @@ RpWorldSector *fn_80463F10(RpWorldSector *sector, RpGameCubeRenderMesh *renderMe
 
 /* The world sector all-in-one node body: instances the sector, or reuses its existing instanced
  * data, then lights and renders it */
-RwBool fn_80463FA4(RxPipelineNode *self, const RxPipelineNodeParam *params) {
+static RwBool fn_80463FA4(RxPipelineNode *self, const RxPipelineNodeParam *params) {
     RpWorldSector *sector = params->dataParam;
     RxGameCubeAllInOneData *nodeData = self->privateData;
     RpWorld *world;
@@ -150,7 +150,7 @@ RwBool fn_80463FA4(RxPipelineNode *self, const RxPipelineNodeParam *params) {
 
 /* Installs the default callbacks in a new world sector all-in-one node; world sectors are not
  * reinstanced */
-RwBool fn_80464188(RxPipelineNode *self) {
+static RwBool fn_80464188(RxPipelineNode *self) {
     RxGameCubeAllInOneData *nodeData = self->privateData;
 
     nodeData->instanceCallBack = (RxGameCubeAllInOneCallBack)fn_80463F10;
@@ -163,7 +163,7 @@ RwBool fn_80464188(RxPipelineNode *self) {
 /* the node name, misspelt as in the original */
 RwChar lbl_8056D910[] = "GamerCubeWorldSectorAllInOne.csl";
 
-RxNodeDefinition lbl_8056D934 = {
+static RxNodeDefinition lbl_8056D934 = {
     lbl_8056D910,
     {fn_80463FA4, NULL, NULL, fn_80464188, NULL, NULL, NULL},
     {0, NULL, NULL, 0, NULL},

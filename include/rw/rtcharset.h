@@ -43,9 +43,6 @@ CHECK_SIZEOF(RtCharsetBuffer, 0x14);
 extern RtCharsetBuffer lbl_8056DD68;
 
 /* the toolkit (inferred) */
-RwInt32 fn_8047832C(const RwChar *string, RwUInt32 count, RtCharset *charSet, RwInt32 x, RwInt32 y,
-                    RwIm2DVertex *vertices, RwImVertexIndex *indices, RwImVertexIndex baseIndex,
-                    RwBool hideSpaces); /* fills a string's quads */
 RtCharset *fn_80478700(RtCharset *charSet, const RwChar *string, RwInt32 x,
                        RwInt32 y); /* prints a string */
 RtCharset *fn_80478AC8(RtCharset *charSet, const RwChar *string, RwInt32 x,

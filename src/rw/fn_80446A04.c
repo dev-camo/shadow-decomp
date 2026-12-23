@@ -17,14 +17,14 @@ typedef struct RpHAnimAtomicGlobalVars {
 CHECK_SIZEOF(RpHAnimAtomicGlobalVars, 0x8);
 
 RpHAnimAtomicGlobalVars g_hAnimGlobals;
-RwFreeList lbl_805E1510;    /* the hierarchy free list */
-RwInt32 lbl_805EDD70 = 128; /* hierarchies per free list block */
-RwInt32 lbl_805EDD74 = 1;   /* free list blocks allocated up front */
+static RwFreeList lbl_805E1510;    /* the hierarchy free list */
+static RwInt32 lbl_805EDD70 = 128; /* hierarchies per free list block */
+static RwInt32 lbl_805EDD74 = 1;   /* free list blocks allocated up front */
 
 #define HANIMFRAME(frame) RWPLUGINOFFSET(RpHAnimFrameExtension, frame, g_hAnimGlobals.frameOffset)
 
 /* Finds the nodes of hierarchy that belong to frame and its descendants (an RwFrame callback) */
-RwFrame *fn_80446A04(RwFrame *frame, void *data) {
+static RwFrame *fn_80446A04(RwFrame *frame, void *data) {
     RwInt32 i;
     RpHAnimHierarchy *hierarchy = data;
 
@@ -40,7 +40,7 @@ RwFrame *fn_80446A04(RwFrame *frame, void *data) {
 
 /* engine plugin constructor: creates the hierarchy free list and registers the standard keyframe
  * scheme */
-void *fn_80446AA8(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_80446AA8(void *instance, RwInt32 offset, RwInt32 size) {
     RtAnimInterpolatorInfo interpInfo;
 
     g_hAnimGlobals.HAnimFreeList =
@@ -68,7 +68,7 @@ void *fn_80446AA8(void *instance, RwInt32 offset, RwInt32 size) {
 }
 
 /* engine plugin destructor: destroys the hierarchy free list */
-void *fn_80446B90(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_80446B90(void *instance, RwInt32 offset, RwInt32 size) {
     if (g_hAnimGlobals.HAnimFreeList != NULL) {
         fn_8047FCDC(g_hAnimGlobals.HAnimFreeList);
         g_hAnimGlobals.HAnimFreeList = NULL;
@@ -77,7 +77,7 @@ void *fn_80446B90(void *instance, RwInt32 offset, RwInt32 size) {
 }
 
 /* frame plugin constructor */
-void *fn_80446BE0(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80446BE0(void *object, RwInt32 offset, RwInt32 size) {
     RpHAnimFrameExtension *frameExt = HANIMFRAME(object);
 
     frameExt->hierarchy = NULL;
@@ -87,7 +87,7 @@ void *fn_80446BE0(void *object, RwInt32 offset, RwInt32 size) {
 
 /* frame plugin destructor: detaches the frame from its hierarchy's nodes, and destroys the
  * hierarchy if the frame holds it */
-void *fn_80446BFC(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80446BFC(void *object, RwInt32 offset, RwInt32 size) {
     RpHAnimFrameExtension *frameExt = HANIMFRAME(object);
     RpHAnimHierarchy *pHierarchy = frameExt->hierarchy;
     RwInt32 frameNum;
@@ -107,7 +107,7 @@ void *fn_80446BFC(void *object, RwInt32 offset, RwInt32 size) {
 
 /* frame plugin copy: copies the ID, and a hierarchy the frame holds (unless it is a sub
  * hierarchy) without its frames */
-void *fn_80446C94(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *fn_80446C94(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
     const RpHAnimFrameExtension *srcFrameExt = HANIMFRAME(srcObject);
     RpHAnimHierarchy *srcHierarchy = srcFrameExt->hierarchy;
     RpHAnimFrameExtension *dstFrameExt = HANIMFRAME(dstObject);
@@ -132,8 +132,8 @@ void *fn_80446C94(void *dstObject, const void *srcObject, RwInt32 offset, RwInt3
 
 /* frame plugin stream write: version 0x100, the ID, then the node count (0 for none) and, for a
  * hierarchy the frame holds, its flags, keyframe size and nodes */
-RwStream *fn_80446D84(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_80446D84(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                             RwInt32 size) {
     RwInt32 i;
     const RpHAnimFrameExtension *frameExt;
     RpHAnimNodeInfo *pNodeInfo;
@@ -182,8 +182,8 @@ RwStream *fn_80446D84(RwStream *stream, RwInt32 length, const void *object, RwIn
 }
 
 /* frame plugin stream read */
-RwStream *fn_80446F40(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_80446F40(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                             RwInt32 size) {
     RwInt32 i;
     RwInt32 numNodes;
     RwInt32 streamVersion;
@@ -253,7 +253,7 @@ RwStream *fn_80446F40(RwStream *stream, RwInt32 length, void *object, RwInt32 of
 }
 
 /* frame plugin stream size: nothing for a frame without an ID or hierarchy */
-RwInt32 fn_8044719C(const void *object, RwInt32 offset, RwInt32 sizeInObject) {
+static RwInt32 fn_8044719C(const void *object, RwInt32 offset, RwInt32 sizeInObject) {
     RwBool needToStream;
     const RpHAnimFrameExtension *frameExt = HANIMFRAME(object);
     RwInt32 size;

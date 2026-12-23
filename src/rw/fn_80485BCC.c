@@ -15,21 +15,21 @@ typedef struct RwSubSystemInfo {
 CHECK_SIZEOF(RwSubSystemInfo, 0x50);
 
 /* The engine plugin registry: the engine globals with their plugins' data */
-RwPluginRegistry lbl_8056DFB0 = {sizeof(RwGlobals), sizeof(RwGlobals), 0, 0, NULL, NULL};
+static RwPluginRegistry lbl_8056DFB0 = {sizeof(RwGlobals), sizeof(RwGlobals), 0, 0, NULL, NULL};
 
 /* The engine globals while no engine is open */
-RwGlobals lbl_805E2B48;
+static RwGlobals lbl_805E2B48;
 
-RwGlobals *lbl_805F15B4; /* the engine instance */
-RwUInt32 lbl_805F15B0;   /* the number of engine instances */
+RwGlobals *lbl_805F15B4;      /* the engine instance */
+static RwUInt32 lbl_805F15B0; /* the number of engine instances */
 
 /* Allocates a free list entry with the memory functions, when free lists are disabled */
-void *fn_80485BCC(RwFreeList *freeList, RwUInt32 hint) {
+static void *fn_80485BCC(RwFreeList *freeList, RwUInt32 hint) {
     return RwMalloc(freeList->entrySize, hint);
 }
 
 /* Frees a free list entry with the memory functions, when free lists are disabled */
-RwFreeList *fn_80485BFC(RwFreeList *freeList, void *mem) {
+static RwFreeList *fn_80485BFC(RwFreeList *freeList, void *mem) {
     RwFree(mem);
     return freeList;
 }

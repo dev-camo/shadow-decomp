@@ -5,14 +5,10 @@
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
 
-/* GX component type to paired-single quantization type, and the component sizes */
-RwUInt8 lbl_805EDDE0[5] = {4, 6, 5, 7, 0};
-RwUInt8 lbl_805EDDE8[5] = {1, 1, 2, 2, 4};
-
-asm void fn_804649C0(register void *dst, register const RwV3d *start, register const RwV3d *end,
-                     register const RwReal *t, register RwInt32 numVertices,
-                     register RwUInt32 srcSize, register RwUInt32 dstSize,
-                     register RwInt32 padding);
+static asm void fn_804649C0(register void *dst, register const RwV3d *start,
+                            register const RwV3d *end, register const RwReal *t,
+                            register RwInt32 numVertices, register RwUInt32 srcSize,
+                            register RwUInt32 dstSize, register RwInt32 padding);
 
 /* Sets the GQR6 store setting for positions in a vertex format (their quantization type, and their
  * fraction bits in bits 8-13), or for floats without a format, and stores the component size in
@@ -20,6 +16,9 @@ asm void fn_804649C0(register void *dst, register const RwV3d *start, register c
  * The compiler expanded this function and the next one in fn_80464814. The debug build has both as
  * functions of their own, with these names, parameters and variables. */
 static inline void _rwDlV3dInterpPosGQRSetup(RpGameCubeVertexFormat *fmt, RwUInt32 *outSize) {
+    /* GX component type to paired-single quantization type, and the component sizes */
+    static RwUInt8 lbl_805EDDE0[5] = {4, 6, 5, 7, 0};
+    static RwUInt8 lbl_805EDDE8[5] = {1, 1, 2, 2, 4};
     register RwUInt32 gqr = 0; /* an asm operand needs a register */
 
     if (fmt != NULL) {
@@ -88,10 +87,10 @@ void fn_80464814(RpGeometry *geometry, RpGameCubeInstanceData *instance,
  *
  * Hand-written paired-single code, as in the original: the quantizing psq stores have no C form,
  * so this is an asm function rather than a transcription of C. */
-asm void fn_804649C0(register void *dst, register const RwV3d *start, register const RwV3d *end,
-                     register const RwReal *t, register RwInt32 numVertices,
-                     register RwUInt32 srcSize, register RwUInt32 dstSize,
-                     register RwInt32 padding) {
+static asm void fn_804649C0(register void *dst, register const RwV3d *start,
+                            register const RwV3d *end, register const RwReal *t,
+                            register RwInt32 numVertices, register RwUInt32 srcSize,
+                            register RwUInt32 dstSize, register RwInt32 padding) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     andi. r11, numVertices, 0x1

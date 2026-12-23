@@ -155,7 +155,7 @@ RwTexture *fn_80483D28(RwStream *stream) {
 }
 
 /* Destroys a texture of a texture dictionary being freed */
-RwTexture *fn_80483F8C(RwTexture *texture, void *data) {
+static RwTexture *fn_80483F8C(RwTexture *texture, void *data) {
     fn_8048CD8C(texture);
     return texture;
 }

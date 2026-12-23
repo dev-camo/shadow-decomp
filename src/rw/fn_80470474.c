@@ -4,10 +4,10 @@
 #include "rw/rt2d.h"
 #include <string.h>
 
-RwFreeList lbl_805E18E0; /* the brush free list */
+static RwFreeList lbl_805E18E0; /* the brush free list */
 
-RwInt32 lbl_805EDDF0 = 8; /* brush free list entries per block */
-RwInt32 lbl_805EDDF4 = 1; /* brush free list blocks to preallocate */
+static RwInt32 lbl_805EDDF0 = 8; /* brush free list entries per block */
+static RwInt32 lbl_805EDDF4 = 1; /* brush free list blocks to preallocate */
 
 void fn_80470474(void) {
     fn_8047FCDC(lbl_805E1950.brushFreeList);

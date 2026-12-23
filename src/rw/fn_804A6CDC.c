@@ -49,8 +49,8 @@ void fn_804A8558(_rwDlNBTDataTag *nbtData);
 
 /* Sets up the triangle of a triangle strip's vertex with 8-bit indices: the vertex with its
  * neighbours, stepping over degenerate triangles, in the strip's winding (inferred) */
-void fn_804A6CDC(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, RwUInt32 stride, RwUInt8 *pos,
-                 RwUInt8 *nbt, RwUInt8 *tex, RwInt32 i) {
+static void fn_804A6CDC(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, RwUInt32 stride, RwUInt8 *pos,
+                        RwUInt8 *nbt, RwUInt8 *tex, RwInt32 i) {
     RwUInt8 i0 = indices[stride * i];
     RwUInt8 i1;
     RwUInt8 i2;
@@ -92,8 +92,8 @@ void fn_804A6CDC(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, RwUInt32 stride, Rw
 }
 
 /* fn_804A6CDC with 16-bit indices (inferred) */
-void fn_804A6E34(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, RwUInt32 stride, RwUInt8 *pos,
-                 RwUInt8 *nbt, RwUInt8 *tex, RwInt32 i) {
+static void fn_804A6E34(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, RwUInt32 stride, RwUInt8 *pos,
+                        RwUInt8 *nbt, RwUInt8 *tex, RwInt32 i) {
     RwUInt16 i0 = *(RwUInt16 *)(indices + stride * i);
     RwUInt16 i1;
     RwUInt16 i2;
@@ -295,8 +295,8 @@ static inline void CalcNBTRestore(RwUInt32 gqr5Val) {
 
 /* Builds the binormals and tangents of the vertices of a mesh's display list that are still
  * marked unbuilt (inferred) */
-void fn_804A6F8C(RpGameCubeInstanceData *vbHeader, RpGameCubeDisplayList *dList,
-                 RpGameCubeVertexFormat *vtxFmt) {
+static void fn_804A6F8C(RpGameCubeInstanceData *vbHeader, RpGameCubeDisplayList *dList,
+                        RpGameCubeVertexFormat *vtxFmt) {
     RwUInt32 i;
     RwUInt32 gqr5Val; /* GQR5 is restored after the display list */
     RwUInt32 bytesProcessed;

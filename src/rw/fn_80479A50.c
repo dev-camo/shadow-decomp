@@ -15,8 +15,8 @@
 #define SEEK_CUR 1
 #define SEEK_END 2
 
-RtFSManager lbl_805E2A40;
-RtFileSystem *g_rtDefaultFileSystem;
+static RtFSManager lbl_805E2A40;
+static RtFileSystem *g_rtDefaultFileSystem; /* the default file system (name inferred) */
 
 RwBool fn_80479A50(RwInt32 maxNbFS) {
     lbl_805E2A40.nbFS = 0;

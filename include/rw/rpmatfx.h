@@ -92,14 +92,9 @@ typedef struct rpMatFXMaterialData {
 CHECK_SIZEOF(rpMatFXMaterialData, 0x34);
 
 extern RwInt32 lbl_805F16A8; /* material plugin offset */
-extern RwInt32 lbl_805F16AC; /* atomic plugin offset */
-extern RwInt32 lbl_805F16B0; /* world sector plugin offset */
 
-/* the plugin data: a material's effects (NULL until it has some), and whether an atomic's or a
- * world sector's material effects are rendered */
+/* the plugin data of a material: its effects, NULL until it has some */
 #define MATFXMATERIALGETDATA(material) RWPLUGINOFFSET(rpMatFXMaterialData *, material, lbl_805F16A8)
-#define MATFXATOMICGETDATA(atomic) RWPLUGINOFFSET(RwBool, atomic, lbl_805F16AC)
-#define MATFXWORLDSECTORGETDATA(sector) RWPLUGINOFFSET(RwBool, sector, lbl_805F16B0)
 
 /* material effects textures in a stream: a flag, then the texture when it is set (inferred) */
 RwStream *fn_804A0C50(RwStream *stream, const RwTexture *texture); /* write */

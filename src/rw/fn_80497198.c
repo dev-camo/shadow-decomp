@@ -14,10 +14,10 @@ RwTexture *lbl_805F1664;
 RwRaster *lbl_805F1660;
 
 /* The GX fog type of each RenderWare fog type */
-GXFogType lbl_8056E958[4] = {GX_FOG_NONE, GX_FOG_LIN, GX_FOG_EXP, GX_FOG_EXP2};
+static GXFogType lbl_8056E958[4] = {GX_FOG_NONE, GX_FOG_LIN, GX_FOG_EXP, GX_FOG_EXP2};
 
 /* The GX blend factor of each RenderWare blend function */
-GXBlendFactor lbl_8056E968[12] = {
+static GXBlendFactor lbl_8056E968[12] = {
     GX_BL_ZERO,        GX_BL_ZERO,     GX_BL_ONE,         GX_BL_SRCCLR,
     GX_BL_INVSRCCLR,   GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_BL_DSTALPHA,
     GX_BL_INVDSTALPHA, GX_BL_SRCCLR,   GX_BL_INVSRCCLR,   GX_BL_ZERO,

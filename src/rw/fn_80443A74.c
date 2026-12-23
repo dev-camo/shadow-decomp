@@ -10,7 +10,7 @@ RwInt32 lbl_805F1430;
  * the last render to the geometry's vertex streams, then calls the atomic's own render callback.
  * A target's runs list its vertices: a run with the top bit set covers that many (low 7 bits)
  * morphed vertices, which have target data, otherwise it skips that many. */
-RpAtomic *fn_80443A74(RpAtomic *atomic) {
+static RpAtomic *fn_80443A74(RpAtomic *atomic) {
     RpDMorphAtomic *dmorphAtomic;
     RpDMorphGeometry *dmorphGeometry;
     RpGeometry *geometry;
@@ -140,7 +140,7 @@ RpAtomic *fn_80443A74(RpAtomic *atomic) {
 }
 
 /* atomic plugin constructor */
-void *fn_80443FE0(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80443FE0(void *object, RwInt32 offset, RwInt32 size) {
     RpDMorphAtomic *dmorphAtomic = DMORPHATOMIC(object);
 
     dmorphAtomic->values = NULL;
@@ -150,7 +150,7 @@ void *fn_80443FE0(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* atomic plugin destructor */
-void *fn_80443FFC(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80443FFC(void *object, RwInt32 offset, RwInt32 size) {
     RpDMorphAtomic *dmorphAtomic = DMORPHATOMIC(object);
 
     if (dmorphAtomic->values != NULL) {
@@ -180,7 +180,7 @@ static inline RpAtomic *DMorphAtomicCreateValues(RpAtomic *atomic) {
 }
 
 /* atomic plugin copy: copies the weights, but not the animation */
-void *fn_80444088(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
+static void *fn_80444088(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
     RpAtomic *dst = dstObject;
     const RpAtomic *src = srcObject;
     RwUInt32 numDMorphTargets;
@@ -206,7 +206,7 @@ void *fn_80444088(void *dstObject, const void *srcObject, RwInt32 offset, RwInt3
 }
 
 /* atomic stream callback run on every load: installs the render callback of delta morphed atomics */
-RwBool fn_804441A0(void *object, RwInt32 offset, RwInt32 size) {
+static RwBool fn_804441A0(void *object, RwInt32 offset, RwInt32 size) {
     RpAtomic *atomic = object;
 
     if (fn_80443A54(atomic->geometry) != 0) {

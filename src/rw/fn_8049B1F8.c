@@ -3,12 +3,12 @@
 #include "rw/rwcore.h"
 #include <string.h>
 
-RwFreeList lbl_805E3278; /* the storage of the pipeline free list */
+static RwFreeList lbl_805E3278; /* the storage of the pipeline free list */
 
-RwUInt32 lbl_805EDF48 = 0x1000; /* the size the execution heap is created with */
-RwUInt32 lbl_805EDF4C = 64;     /* the most nodes a pipeline can have */
-RwInt32 lbl_805EDF50 = 64;      /* pipelines per free list block */
-RwInt32 lbl_805EDF54 = 1;       /* free list blocks allocated up front */
+RwUInt32 lbl_805EDF48 = 0x1000;   /* the size the execution heap is created with */
+RwUInt32 lbl_805EDF4C = 64;       /* the most nodes a pipeline can have */
+static RwInt32 lbl_805EDF50 = 64; /* pipelines per free list block */
+static RwInt32 lbl_805EDF54 = 1;  /* free list blocks allocated up front */
 
 RxHeap *lbl_805F169C;
 RwBool lbl_805F1698; /* whether the library is open */

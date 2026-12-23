@@ -133,9 +133,6 @@ RwBool fn_8044BAB4(RpSkin *skin); /* destroys the split data */
 RwStream *fn_8044BB18(RwStream *stream, const RpSkin *skin);
 RwStream *fn_8044BBFC(RwStream *stream, RpSkin *skin);
 RwInt32 fn_8044BDBC(const RpSkin *skin);
-RpSkin *fn_8044BDF0(RwUInt32 numVertices, RwUInt32 numBones, RwUInt32 numBonesUsed,
-                    RwUInt32 maxWeights, RwMatrixWeights *vertexWeights, RwUInt32 *vertexIndices,
-                    RwMatrix *inverseMatrices);
 RwBool fn_8044CB90(void); /* attaches the plugin */
 RpAtomic *fn_8044CC98(RpAtomic *atomic, RpHAnimHierarchy *hierarchy);
 RpSkin *fn_8044CCAC(RpGeometry *geometry);
@@ -144,8 +141,6 @@ RpSkin *fn_8044CD4C(RpSkin *skin);
 RwUInt32 *fn_8044CDBC(RpSkin *skin);
 
 /* GameCube (inferred from their use) */
-/* sorts the weights heaviest first and makes the byte weights and indices for the kernels */
-RpSkin *fn_8044E408(RpSkin *skin, RwUInt32 numVertices);
 void *fn_8044D924(void *object, RpGameCubeRenderMesh *pipeData); /* instance */
 void *fn_8044DA3C(void *object, RpGameCubeRenderMesh *pipeData); /* reinstance */
 void *fn_8044DE74(void *object, RpGameCubeRenderMesh *pipeData); /* render */

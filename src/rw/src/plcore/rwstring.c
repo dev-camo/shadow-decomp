@@ -11,7 +11,7 @@
 static const RwChar s_emptyString[] = "";
 
 /* Compares strings ignoring the case of letters */
-RwInt32 fn_80482CA4(const RwChar *string1, const RwChar *string2) {
+static RwInt32 fn_80482CA4(const RwChar *string1, const RwChar *string2) {
     if (string1 != NULL && string2 != NULL) {
         RwChar c1;
         RwChar c2;
@@ -40,7 +40,7 @@ RwInt32 fn_80482CA4(const RwChar *string1, const RwChar *string2) {
 }
 
 /* Converts a string's letters to upper case */
-RwChar *fn_80482D3C(RwChar *string) {
+static RwChar *fn_80482D3C(RwChar *string) {
     if (string != NULL) {
         RwChar ch;
         RwChar *c = string;
@@ -56,7 +56,7 @@ RwChar *fn_80482D3C(RwChar *string) {
 }
 
 /* Converts a string's letters to lower case */
-RwChar *fn_80482D7C(RwChar *string) {
+static RwChar *fn_80482D7C(RwChar *string) {
     if (string != NULL) {
         RwChar ch;
         RwChar *c = string;
@@ -72,7 +72,7 @@ RwChar *fn_80482D7C(RwChar *string) {
 }
 
 /* The first occurrence of a character in a string, or NULL */
-RwChar *fn_80482DBC(const RwChar *string, RwInt32 findThis) {
+static RwChar *fn_80482DBC(const RwChar *string, RwInt32 findThis) {
     const RwChar *found = NULL;
     RwChar c = (RwChar)findThis;
     RwChar ch;
@@ -89,7 +89,7 @@ RwChar *fn_80482DBC(const RwChar *string, RwInt32 findThis) {
 }
 
 /* The last occurrence of a character in a string, or NULL */
-RwChar *fn_80482DF0(const RwChar *string, RwInt32 findThis) {
+static RwChar *fn_80482DF0(const RwChar *string, RwInt32 findThis) {
     const RwChar *found = NULL;
     RwChar c = (RwChar)findThis;
     RwChar ch;

@@ -18,18 +18,18 @@ CHECK_SIZEOF(rwMatrixGlobals, 0x18);
 #define RWMATRIXGLOBAL(var)                                                                        \
     (RWPLUGINOFFSET(rwMatrixGlobals, lbl_805F15B4, g_rwMatrixModule.globalsOffset)->var)
 
-RwFreeList lbl_805E2A58; /* the matrix free list */
+static RwFreeList lbl_805E2A58; /* the matrix free list */
 /* Inferred names. fn_8047FC04 takes the entry count per block and the initial block count.
  * The module records the globals offset and the number of open instances. */
-RwInt32 g_rwMatrixEntriesPerBlock = 256;
-RwInt32 g_rwMatrixBlocksToPreallocate = 1;
-RwModuleInfo g_rwMatrixModule;
+static RwInt32 g_rwMatrixEntriesPerBlock = 256;
+static RwInt32 g_rwMatrixBlocksToPreallocate = 1;
+static RwModuleInfo g_rwMatrixModule;
 
 /* The default tolerance */
 const RwMatrixTolerance lbl_8051C2C0 = {0.01f, 0.01f, 0.01f};
 
 /* The product of two matrices, matrixA applied first */
-void fn_8047E100(RwMatrix *dst, const RwMatrix *matrixA, const RwMatrix *matrixB) {
+static void fn_8047E100(RwMatrix *dst, const RwMatrix *matrixA, const RwMatrix *matrixB) {
     dst->right.x = matrixA->right.x * matrixB->right.x + matrixA->right.y * matrixB->up.x +
                    matrixA->right.z * matrixB->at.x;
     dst->right.y = matrixA->right.x * matrixB->right.y + matrixA->right.y * matrixB->up.y +
@@ -67,7 +67,7 @@ void fn_8047E100(RwMatrix *dst, const RwMatrix *matrixA, const RwMatrix *matrixB
 
 /* Orthonormalizes a matrix: normalizes its axes, keeps the two closest to perpendicular (or the
  * ones that are not degenerate) and rebuilds the third from them */
-RwMatrix *fn_8047E298(RwMatrix *dst, const RwMatrix *matrix) {
+static RwMatrix *fn_8047E298(RwMatrix *dst, const RwMatrix *matrix) {
     RwV3d right = matrix->right;
     RwV3d up = matrix->up;
     RwV3d at = matrix->at;

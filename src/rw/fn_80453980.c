@@ -65,16 +65,17 @@ RtAnimInterpolatorInfo lbl_8056D7AC = {
 };
 
 /* the material plugin callbacks, defined after the attachment */
-void *fn_80453B24(void *object, RwInt32 offset, RwInt32 size);
-void *fn_80453B64(void *object, RwInt32 offset, RwInt32 size);
-void *fn_80453C04(void *dst, const void *src, RwInt32 offset, RwInt32 size);
-RwStream *fn_80453E24(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size);
-RwStream *fn_80453FB0(RwStream *stream, RwInt32 length, void *object, RwInt32 offset, RwInt32 size);
-RwInt32 fn_80454294(const void *object, RwInt32 offset, RwInt32 size);
+static void *fn_80453B24(void *object, RwInt32 offset, RwInt32 size);
+static void *fn_80453B64(void *object, RwInt32 offset, RwInt32 size);
+static void *fn_80453C04(void *dst, const void *src, RwInt32 offset, RwInt32 size);
+static RwStream *fn_80453E24(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                             RwInt32 size);
+static RwStream *fn_80453FB0(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                             RwInt32 size);
+static RwInt32 fn_80454294(const void *object, RwInt32 offset, RwInt32 size);
 
 /* engine plugin constructor */
-void *fn_80453980(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_80453980(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805F1498 = fn_8047FC04(sizeof(RpUVAnimCustomData), lbl_805EDD90, 4, lbl_805EDD94,
                                lbl_805F1498, rwMEMHINTDUR_GLOBAL | rpID_UVANIMPLUGIN);
     if (lbl_805F1498 == NULL) {
@@ -88,7 +89,7 @@ void *fn_80453980(void *instance, RwInt32 offset, RwInt32 size) {
 }
 
 /* engine plugin destructor */
-void *fn_80453A14(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_80453A14(void *instance, RwInt32 offset, RwInt32 size) {
     lbl_805EDD88.numInstances--;
     fn_8047909C(&lbl_8056D748);
     if (lbl_805F1498 != NULL) {
@@ -111,13 +112,13 @@ RwBool fn_80453A78(void) {
 }
 
 /* material plugin constructor */
-void *fn_80453B24(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80453B24(void *object, RwInt32 offset, RwInt32 size) {
     memset(RPUVANIMMATERIALGETEXT(object), 0, sizeof(RpUVAnimMaterialExtension));
     return object;
 }
 
 /* material plugin destructor */
-void *fn_80453B64(void *object, RwInt32 offset, RwInt32 size) {
+static void *fn_80453B64(void *object, RwInt32 offset, RwInt32 size) {
     RpUVAnimMaterialExtension *extension = RPUVANIMMATERIALGETEXT(object);
     RwUInt32 i;
     RtAnimInterpolator *interp;
@@ -143,7 +144,7 @@ void *fn_80453B64(void *object, RwInt32 offset, RwInt32 size) {
  * association, time and callbacks are not copied: the new interpolators have no current
  * animation, so unless one is set later, the destructor and this function's failure path pass
  * that NULL to fn_8045459C. */
-void *fn_80453C04(void *dst, const void *src, RwInt32 offset, RwInt32 size) {
+static void *fn_80453C04(void *dst, const void *src, RwInt32 offset, RwInt32 size) {
     RpUVAnimMaterialExtension *srcExtension = RPUVANIMMATERIALGETEXT(src);
     RpUVAnimMaterialExtension *dstExtension = RPUVANIMMATERIALGETEXT(dst);
     RwUInt32 i;
@@ -229,8 +230,8 @@ RpUVAnimMaterialExtension *fn_80453D08(RpUVAnimMaterialExtension *extension) {
 
 /* material stream write: a struct chunk with a mask of the playing slots, then each slot's
  * animation name */
-RwStream *fn_80453E24(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_80453E24(RwStream *stream, RwInt32 length, const void *object, RwInt32 offset,
+                             RwInt32 size) {
     RpUVAnimMaterialExtension *extension = RPUVANIMMATERIALGETEXT(object);
     RwInt32 slots = 0;
     RwInt32 chunkSize = sizeof(RwInt32);
@@ -281,8 +282,8 @@ static inline RtAnimAnimation *UVAnimCreateIdentity(const RwChar *name) {
 
 /* material stream read: finds each named animation in the current dictionary, or stands in an
  * identity animation for it, and plays it in its slot */
-RwStream *fn_80453FB0(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
-                      RwInt32 size) {
+static RwStream *fn_80453FB0(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+                             RwInt32 size) {
     RpUVAnimMaterialExtension *extension = RPUVANIMMATERIALGETEXT(object);
     RwChar name[rpUVANIMNAMELENGTH];
     RtAnimAnimation *animation;
@@ -339,7 +340,7 @@ RwStream *fn_80453FB0(RwStream *stream, RwInt32 length, void *object, RwInt32 of
 }
 
 /* material stream size: nothing without animations */
-RwInt32 fn_80454294(const void *object, RwInt32 offset, RwInt32 size) {
+static RwInt32 fn_80454294(const void *object, RwInt32 offset, RwInt32 size) {
     RpUVAnimMaterialExtension *extension;
     RwInt32 chunkSize;
     RwUInt32 i;

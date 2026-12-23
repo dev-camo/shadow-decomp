@@ -38,7 +38,7 @@ CHECK_SIZEOF(BinMesh, 0x8);
  * original symbol is (0x805EDDC0); without it the pointer is emitted in .sbss. Revisit when the
  * original declaration is found. */
 #pragma explicit_zero_data on
-RwFreeList *lbl_805EDDC0 = NULL;
+static RwFreeList *lbl_805EDDC0 = NULL;
 #pragma explicit_zero_data reset
 
 RwModuleInfo lbl_805F14F0;

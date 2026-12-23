@@ -14,7 +14,7 @@ CHECK_SIZEOF(DMorphEngineGlobals, 0x8);
 DMorphEngineGlobals lbl_805EDD68 = {0, 0};
 
 /* engine plugin constructor: creates the pipelines for the first instance */
-void *fn_804447B0(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_804447B0(void *instance, RwInt32 offset, RwInt32 size) {
     if (lbl_805EDD68.numInstances == 0) {
         fn_80445C38(1);
     }
@@ -23,7 +23,7 @@ void *fn_804447B0(void *instance, RwInt32 offset, RwInt32 size) {
 }
 
 /* engine plugin destructor: destroys the pipelines with the last instance */
-void *fn_80444808(void *instance, RwInt32 offset, RwInt32 size) {
+static void *fn_80444808(void *instance, RwInt32 offset, RwInt32 size) {
     if (--lbl_805EDD68.numInstances == 0) {
         fn_80445C9C();
     }

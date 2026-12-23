@@ -58,45 +58,45 @@ GXRenderModeObj *lbl_805F164C;
 RwInt32 lbl_805F1648;
 
 /* The FIFO memory and object */
-GXFifoObj *lbl_805F1644;
-void *lbl_805F1640;
+static GXFifoObj *lbl_805F1644;
+static void *lbl_805F1640;
 
 /* The frames' draw sync tokens */
-RwUInt16 lbl_805F1638[4];
+static RwUInt16 lbl_805F1638[4];
 
 /* The threads waiting for the frame queue */
-OSThreadQueue lbl_805F1630;
+static OSThreadQueue lbl_805F1630;
 
 /* Whether GX has been initialized */
-RwInt32 lbl_805F162C;
+static RwInt32 lbl_805F162C;
 
 /* Counts the halves of a frame drawn in two halves */
-RwInt32 lbl_805F1628;
+static RwInt32 lbl_805F1628;
 
 /* Whether a frame was shown on this retrace */
-RwInt32 lbl_805F1624;
+static RwInt32 lbl_805F1624;
 
 /* Whether the GPU reached the shown frame's breakpoint before it was shown */
-RwInt32 lbl_805F1620;
+static RwInt32 lbl_805F1620;
 
 /* Whether the GPU has drawn a frame that can be shown. Volatile: the device stop request polls it
  * in a loop that rereads it */
-volatile RwInt32 lbl_805F161C;
+static volatile RwInt32 lbl_805F161C;
 
 /* Whether the GX FIFO breakpoint is enabled */
-RwInt32 lbl_805F1618;
+static RwInt32 lbl_805F1618;
 
 /* The frame queue: the frame the GPU is drawing, the next free entry, and the token entries the
  * frames' draw sync tokens are written to and read from. Volatile: they are shared with the
  * interrupt callbacks, and every reader rereads them with no store in between */
-volatile RwInt32 lbl_805F1614;
-volatile RwInt32 lbl_805F1610;
-volatile RwInt32 lbl_805F160C;
-volatile RwInt32 lbl_805F1608;
+static volatile RwInt32 lbl_805F1614;
+static volatile RwInt32 lbl_805F1610;
+static volatile RwInt32 lbl_805F160C;
+static volatile RwInt32 lbl_805F1608;
 
 /* The external frame buffer being shown. Volatile: the pre-retrace callback fn_80493ABC and the
  * breakpoint callback fn_804939DC read it. */
-void *volatile lbl_805F1604;
+static void *volatile lbl_805F1604;
 
 /* The external frame buffer the next frame is copied to.
  *
@@ -104,14 +104,14 @@ void *volatile lbl_805F1604;
  * each read in source order; without the qualifier fn_80494C6C keeps its eight loads and two stores
  * of it but schedules the loads later, and 56 of its 269 words differ (registers and scheduling).
  * Revisit when a source form that keeps those loads in place without the qualifier is found. */
-void *volatile lbl_805F1600;
+static void *volatile lbl_805F1600;
 
 /* The two external frame buffers, which the shown one and the copy target alternate between */
-void *lbl_805F15FC;
-void *lbl_805F15F8;
+static void *lbl_805F15FC;
+static void *lbl_805F15F8;
 
 /* The memory of the FIFO and the external frame buffers */
-void *lbl_805F15F4;
+static void *lbl_805F15F4;
 
 /* Non-zero while frames are drawn in two halves at double height */
 RwInt32 lbl_805F15F0;
@@ -124,35 +124,35 @@ RwInt32 lbl_805F15E8;
 RwInt32 lbl_805F15E4;
 
 /* Whether the frame buffer is cleared as it is copied to an external frame buffer */
-RwInt32 lbl_805F15E0;
+static RwInt32 lbl_805F15E0;
 
 /* Which half of a double height frame is drawn next: the first while set */
 RwInt32 lbl_805EDF28 = 1;
 
 /* The size of the GX FIFO */
-RwInt32 lbl_805EDF2C = 0x40000;
+static RwInt32 lbl_805EDF2C = 0x40000;
 
 /* Whether the display is still black from starting the device */
-RwInt32 lbl_805EDF30 = 1;
+static RwInt32 lbl_805EDF30 = 1;
 
 /* The number of entries of the frame queue */
-RwInt32 lbl_805EDF34 = 3;
+static RwInt32 lbl_805EDF34 = 3;
 
 /* Retraces since a frame was last shown, and the retraces a frame is shown for at least */
-RwUInt8 lbl_805EDF38 = 1;
-RwUInt8 lbl_805EDF39 = 1;
+static RwUInt8 lbl_805EDF38 = 1;
+static RwUInt8 lbl_805EDF39 = 1;
 
 /* The frame queue */
-FrameQueueEntry lbl_805E3178[3];
+static FrameQueueEntry lbl_805E3178[3];
 
 /* The render mode given by the application */
-GXRenderModeObj lbl_805E3190;
+static GXRenderModeObj lbl_805E3190;
 
 /* The view matrix of the camera being updated */
 RwMatrix lbl_805E31CC;
 
 /* The video modes of NTSC, PAL and MPAL, and of the render mode in use */
-RwVideoMode lbl_8056E348[4] = {
+static RwVideoMode lbl_8056E348[4] = {
     {640, 480, 24, rwVIDEOMODEEXCLUSIVE, 0, 0},
     {640, 528, 24, rwVIDEOMODEEXCLUSIVE, 0, 0},
     {640, 480, 24, rwVIDEOMODEEXCLUSIVE, 0, 0},
@@ -185,7 +185,7 @@ static inline void FrameQueueAdvance(void) {
 }
 
 /* The GX breakpoint callback: the GPU reached the end of a queued frame */
-void fn_804939DC(void) {
+static void fn_804939DC(void) {
     if (lbl_805E3178[lbl_805F1608].frameBuffer != lbl_805F1604) {
         FrameQueueAdvance();
     } else {
@@ -196,7 +196,7 @@ void fn_804939DC(void) {
 
 /* The VI pre-retrace callback: shows the next drawn frame once its draw sync token is reached and
  * the current one has been shown long enough */
-void fn_80493ABC(u32 retraceCount) {
+static void fn_80493ABC(u32 retraceCount) {
     RwInt16 token;
 
     lbl_805EDF38++;
@@ -217,7 +217,7 @@ void fn_80493ABC(u32 retraceCount) {
 }
 
 /* The VI post-retrace callback: advances the frame queue that waited for a frame to be shown */
-void fn_80493B98(u32 retraceCount) {
+static void fn_80493B98(u32 retraceCount) {
     if (lbl_805F1620 != 0 && lbl_805F1624 != 0) {
         FrameQueueAdvance();
         lbl_805F1620 = 0;
@@ -226,12 +226,12 @@ void fn_80493B98(u32 retraceCount) {
 }
 
 /* The standard function of the standards the device does not implement */
-RwBool fn_80493C7C(void *out, void *inOut, RwInt32 numIn) {
+static RwBool fn_80493C7C(void *out, void *inOut, RwInt32 numIn) {
     return FALSE;
 }
 
 /* Sets the render mode: the given one (and pixel format), or the TV format's default */
-void fn_80493C84(GXRenderModeObj *renderMode, GXPixelFmt pixelFormat) {
+static void fn_80493C84(GXRenderModeObj *renderMode, GXPixelFmt pixelFormat) {
     if (renderMode != NULL) {
         GXPixelFmt format;
 
@@ -437,7 +437,7 @@ static inline RwBool DeviceStandards(RwStandardFunc *standardFunctions, RwInt32 
 }
 
 /* The device's system function */
-RwBool fn_80493E8C(RwInt32 request, void *out, void *inOut, RwInt32 numIn) {
+static RwBool fn_80493E8C(RwInt32 request, void *out, void *inOut, RwInt32 numIn) {
     switch (request) {
     case rwDEVICESYSTEMUSEMODE:
         return numIn < 1;
@@ -515,10 +515,10 @@ RwBool fn_80493E8C(RwInt32 request, void *out, void *inOut, RwInt32 numIn) {
 }
 
 /* The projection of the camera being updated */
-f32 lbl_8056E430[7] = {GX_PERSPECTIVE, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f};
+static f32 lbl_8056E430[7] = {GX_PERSPECTIVE, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f};
 
 /* The device */
-RwDevice lbl_8056E44C = {
+static RwDevice lbl_8056E44C = {
     1.0f,        fn_80493E8C, 0.0f,        0.99999994f, fn_80497904, fn_80497474, fn_80490CBC,
     fn_80490AB8, fn_80490E30, fn_8049140C, NULL,        NULL,        NULL,        NULL,
 };
