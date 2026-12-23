@@ -26,6 +26,17 @@ class UnkLocusSamples_802DF3B4 {
     float &GetAlpha(int age);
     /* Returns the vertex buffer that UnkLocus_802DF0E0::Draw fills (name inferred). */
     RwIm3DVertex *GetVertices();
+    /* The number of samples, and of points in each. Matching workaround: two inferred inline
+     * members (names inferred), of which no copy is known. The Update and Draw of UnkLocus_802DF0E0
+     * keep both numbers in the registers that a function's result gets, not in those of a member
+     * (USA (GUPE8P) 0x802DEF10, 0x802DED2C, 0x802DED34): with the members read there, 4 of Update's
+     * 82 words and 9 of Draw's 185 differ. Revisit when a release with copies turns up. */
+    int GetCount() const {
+        return m_count;
+    }
+    int GetPointCount() const {
+        return m_pointCount;
+    }
 
     /* 0x00 */ boost::scoped_array<Vector3> m_positions;
     /* 0x04 */ boost::scoped_array<float> m_alphas;
@@ -48,20 +59,14 @@ class UnkLocus_802DF0E0 {
      * and returns true. Once m_points is cleared, drops the oldest sample instead and returns false
      * when none is left. Then sets the alpha of each sample: 1 for the newest, falling linearly to
      * 0 for the oldest (name inferred). A single sample gets 0.0f / 0.0f, a NaN, which Draw never
-     * reads: it needs two samples. Not matching: 4 of the 82 words differ, all in register choice:
-     * the original keeps the point count in r29 and the address of the transformed point in r28,
-     * the other way round from here. */
+     * reads: it needs two samples. */
     bool Update();
     /* Draws a triangle strip between each pair of neighbouring points through all their samples,
      * with source-alpha plus one blending, no culling, vertex alpha and no fog, and restores those
      * five render states afterwards (name inferred). It also sets the texture raster to null and
      * does not restore it. Nothing is drawn while m_hidden is set or with fewer than two samples.
      * A vertex's alpha is the colour's first byte times the sample's alpha, converted to a 32-bit
-     * integer, of which the low byte is stored. Not matching: 13 of the 185 words differ, all in
-     * register choice: the original keeps the sample count, the point count, twice the sample
-     * count and the vertex pointer in r31, r30, r29 and r28 (here r29, r28, r31 and r30), and has
-     * r3 and r4 the other way round for the colour's green and blue bytes (m_color.field_0x2 and
-     * field_0x3, object offsets 0x0E and 0x0F). */
+     * integer, of which the low byte is stored. */
     void Draw();
     /* Stops Update from reading m_points and m_matrix (name inferred). Matching workaround: an
      * inline member, because EffLocusMultiVtx::fn_802DE9DC calls scoped_ptr's operator-> out of
@@ -77,8 +82,10 @@ class UnkLocus_802DF0E0 {
     /* 0x04 */ const Vector3 *m_points;
     /* 0x08 */ const Matrix34 *m_matrix;
     /* The first byte scales the alpha; the other three are the red, green and blue of every
-     * vertex. */
-    /* 0x0C */ UnkDebugColor_802E0E84 m_color;
+     * vertex. Const (inferred): nothing changes it, and Draw has its green and blue bytes in the
+     * registers that a const colour gives them and a plain one does not (0x802DEDB8, 0x802DEDC0).
+     * The colour of Test::EffBelt, which fades out, is not const, and its Draw shows that. */
+    /* 0x0C */ const UnkDebugColor_802E0E84 m_color;
     /* 0x10 */ UnkLocusSamples_802DF3B4 m_samples;
     /* 0x2C */ bool m_hidden;
 };
@@ -129,7 +136,7 @@ UnkLocus_802DF0E0::~UnkLocus_802DF0E0() {}
 
 bool UnkLocus_802DF0E0::Update() {
     if (m_points != 0) {
-        int pointCount = m_samples.m_pointCount;
+        int pointCount = m_samples.GetPointCount();
         if (m_matrix != 0) {
             for (int i = 0; i < pointCount; i++) {
                 m_transformed[i] = m_matrix->TransformPoint(m_points[i]);
@@ -142,12 +149,12 @@ bool UnkLocus_802DF0E0::Update() {
         if (m_samples.m_count != 0) {
             m_samples.m_count--;
         }
-        if (m_samples.m_count == 0) {
+        if (m_samples.GetCount() == 0) {
             return false;
         }
     }
     int age;
-    int count = m_samples.m_count;
+    int count = m_samples.GetCount();
     for (age = 0; age < count; age++) {
         float &alpha = m_samples.GetAlpha(age);
         alpha = (float)(count - age - 1) / (count - 1);
@@ -156,7 +163,7 @@ bool UnkLocus_802DF0E0::Update() {
 }
 
 RwIm3DVertex *UnkLocusSamples_802DF3B4::GetVertices() {
-    return m_vertices.get();
+    return &m_vertices[0];
 }
 
 float &UnkLocusSamples_802DF3B4::GetAlpha(int age) {
@@ -164,7 +171,7 @@ float &UnkLocusSamples_802DF3B4::GetAlpha(int age) {
 }
 
 void UnkLocus_802DF0E0::Draw() {
-    if (!m_hidden && m_samples.m_count >= 2) {
+    if (!m_hidden && m_samples.GetCount() >= 2) {
         int srcBlend;
         int destBlend;
         int cullMode;
@@ -185,8 +192,8 @@ void UnkLocus_802DF0E0::Draw() {
         /* The samples of two neighbouring points, interleaved for the strip: each point writes every
          * other vertex, alternating between the even and the odd ones. */
         RwIm3DVertex *vertices = m_samples.GetVertices();
-        int count = m_samples.m_count;
-        int pointCount = m_samples.m_pointCount;
+        int count = m_samples.GetCount();
+        int pointCount = m_samples.GetPointCount();
         int side = 0;
         for (int point = 0; point < pointCount; point++) {
             for (int age = 0; age < count; age++) {
