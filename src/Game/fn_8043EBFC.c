@@ -247,8 +247,10 @@ s32 fn_8043F5AC(void) {
 }
 
 /* Builds a MIDI message: status, the first data byte and, for messages with two data bytes, the
- * second one */
-s32 fn_8043F41C(void *handle, u8 *msg, u16 status, ...) {
+ * second one. The status parameter is a byte: only then do the callers convert the status at the
+ * original's place (e.g. USA (GUPE8P) 0x801F22CC). ISO C leaves va_start undefined after a
+ * parameter of such a type. */
+s32 fn_8043F41C(void *handle, GcaxMidiMessage *msg, u8 status, ...) {
     va_list args;
     s32 result;
     GcaxPlayer *player = handle;
@@ -260,8 +262,8 @@ s32 fn_8043F41C(void *handle, u8 *msg, u16 status, ...) {
         return result;
     }
     va_start(args, status);
-    msg[0] = status;
-    msg[1] = va_arg(args, int);
+    msg->status = status;
+    msg->data1 = va_arg(args, int);
     switch (status & 0xF0) {
     case 0x80:
     case 0x90:
@@ -269,19 +271,19 @@ s32 fn_8043F41C(void *handle, u8 *msg, u16 status, ...) {
     case 0xB0:
     case 0xD0:
     case 0xE0:
-        msg[2] = va_arg(args, int);
+        msg->data2 = va_arg(args, int);
         break;
     default:
-        msg[2] = 0;
+        msg->data2 = 0;
         break;
     }
-    msg[3] = 0;
+    msg->field_0x3 = 0;
     va_end(args);
     return 0;
 }
 
 /* Queues a MIDI message built by fn_8043F41C with a note priority */
-s32 fn_8043F35C(void *handle, u8 *msg, char priority) {
+s32 fn_8043F35C(void *handle, GcaxMidiMessage *msg, char priority) {
     s32 result;
     u32 event;
     GcaxPlayer *player = handle;
@@ -292,7 +294,7 @@ s32 fn_8043F35C(void *handle, u8 *msg, char priority) {
     if ((result = gcaxSndCheckPlayer(player)) != 0) {
         return result;
     }
-    event = (msg[0] << 24) | (msg[1] << 16) | (msg[2] << 8) | (u8)priority;
+    event = ((u8)msg->status << 24) | (msg->data1 << 16) | (msg->data2 << 8) | (u8)priority;
     fn_8043E004(player, event);
     return 0;
 }
