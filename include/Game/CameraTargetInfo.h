@@ -17,7 +17,10 @@ class CameraTargetInfo {
     /* 0x80286F1C. */
     CameraTargetInfo();
 
-    /* 0x00 */ Vector3 field_0x0;
+    /* The stage camera of the North American Xbox release checks its three floats before it updates
+     * its flags and prints "CameraTargetPos is NAN!" when one is not a number (0x162080, USA
+     * (GUPE8P) 0x801CB408). */
+    /* 0x00 */ Vector3 m_cameraTargetPos;
     /* 0x0C */ Vector3 field_0xC;
     /* 0x18 */ Vector3 field_0x18;
     /* 0x24 */ Vector3 field_0x24;

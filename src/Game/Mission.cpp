@@ -13,7 +13,7 @@
 namespace Mission {
 
 Mission::Mission(int id, int index)
-    : field_0x4(id), m_type(static_cast<UnkMissionType>(index)), field_0xC(0), field_0x10(0),
+    : m_missionId(id), m_type(static_cast<UnkMissionType>(index)), field_0xC(0), field_0x10(0),
       field_0x14(0), field_0x15(0), field_0x18(id, index) {}
 
 Mission::~Mission() {}

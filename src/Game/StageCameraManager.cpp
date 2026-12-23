@@ -559,7 +559,7 @@ void UnkStageCameraImpl_801CBB30::SetState(State state, UnkCameraTrigger_801C8AD
         }
         {
             UnkCameraModeParams_8000EBB0 modeParams(
-                UnkManager_80009548::Instance()->GetStart(m_index), m_target->field_0x0,
+                UnkManager_80009548::Instance()->GetStart(m_index), m_target->m_cameraTargetPos,
                 g_unk805F1708, g_unk805EDFA8, 0);
             UnkCameraParams_8000B31C params(m_target->field_0x40.Test(2) ? 1.0f : 0.2f);
             boost::shared_ptr<CameraMode> mode = fn_8026F6A4(7, &modeParams, m_index);

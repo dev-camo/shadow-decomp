@@ -13,7 +13,7 @@ void PJSCameraTargetInfo::UnkSlot1(const SonicteamUSA::System::Camera::CameraTar
 }
 
 void PJSCameraTargetInfo::UnkSlot0() {
-    field_0x0 = field_0xC = lbl_805E07A0;
+    m_cameraTargetPos = field_0xC = lbl_805E07A0;
     field_0x18 = Vector3(0.0f, 1.0f, 0.0f);
     field_0x24 = Vector3(0.0f, 0.0f, -1.0f);
     field_0x30 = Vector3(0.0f, 1.0f, 0.0f);

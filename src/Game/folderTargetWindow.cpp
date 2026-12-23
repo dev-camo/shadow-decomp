@@ -199,7 +199,7 @@ bool folderTargetWindow::fn_800BC0C0() {
 
         if (mission) {
             if (mission->GetField0x14()) {
-                switch (mission->GetField0x4()) {
+                switch (mission->GetMissionId()) {
                 case 1:
                 case 2:
                 case 3:

@@ -264,7 +264,7 @@ void UnkGeneralState_801C4594::fn_801C40EC() {
     Vector3 offset(field_0x18->field_0x30);
 
     offset *= *field_0x0;
-    field_0xE8 = field_0x18->field_0x0 + offset;
+    field_0xE8 = field_0x18->m_cameraTargetPos + offset;
 }
 
 void UnkGeneralState_801C4594::fn_801C409C() {
@@ -585,8 +585,8 @@ void UnkGeneralState_801C4594::fn_801C3314(float dt) {
 void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
     UnkCameraModePoints_8000AA70 *points = &field_0x74;
     PJSCamera::PJSCameraTargetInfo *target = field_0x18;
-    Vector3 offset(points->m_start - target->field_0x0);
-    Line segment(points->m_start, target->field_0x0);
+    Vector3 offset(points->m_start - target->m_cameraTargetPos);
+    Line segment(points->m_start, target->m_cameraTargetPos);
     boost::shared_ptr<CollisionResultList> list(
         ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, 13, fn_801C7D04, 0));
 
@@ -659,7 +659,7 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
     }
     if (field_0xDC.Test(0)) {
         Matrix34 rotation = fn_80049778(field_0x100, -fn_8000AB90(field_0x10C * dt));
-        Vector3 start(rotation * offset + target->field_0x0);
+        Vector3 start(rotation * offset + target->m_cameraTargetPos);
 
         fn_801C4928(&start, &field_0xE8, &field_0x18->field_0x30);
 

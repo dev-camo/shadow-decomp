@@ -717,12 +717,14 @@ class PlayerCharaColliImpl {
     /* 0x10 */ boost::weak_ptr<CharInfo> field_0x10;
     /* 0x18 */ boost::shared_ptr<CharaColliBase> field_0x18;
     /* 0x20 */ boost::weak_ptr<CharaColliAttack> field_0x20;
-    /* 0x28 */ int field_0x28;
+    /* fn_800964BC counts it up and down. The North American Xbox release prints "attack_count"
+     * there when it has become negative (0x818B0, USA (GUPE8P) 0x800964BC). */
+    /* 0x28 */ int m_attackCount;
 };
 CHECK_SIZEOF(PlayerCharaColliImpl, 0x2C);
 
 PlayerCharaColliImpl::PlayerCharaColliImpl(const boost::shared_ptr<PlayerBase> &player)
-    : m_player(player), field_0x28(0) {
+    : m_player(player), m_attackCount(0) {
     UnkWorld_80021B08 *world = WorldSingleton::Instance();
     field_0x18 =
         world->fn_800C799C(Vector3(0.0f, 0.0f, 0.0f), lbl_805E07B8, 0, 0x302, 2, 0, m_player,
@@ -753,11 +755,11 @@ void PlayerCharaColliImpl::fn_800964BC(bool enable) {
     boost::shared_ptr<CharaColliAttack> attack = field_0x20.lock();
     if (attack) {
         if (enable) {
-            field_0x28++;
+            m_attackCount++;
         } else {
-            field_0x28--;
+            m_attackCount--;
         }
-        if (field_0x28 > 0) {
+        if (m_attackCount > 0) {
             attack->field_0x3C = 2;
         } else {
             attack->field_0x3C = 0;

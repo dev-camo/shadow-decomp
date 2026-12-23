@@ -91,7 +91,7 @@ void MissionManager::Initialize(Task *parent, int stageIndex) {
 void MissionManager::fn_8016E070() {
     for (int i = 0; i < 3; i++) {
         if (field_0x8[i].get() != 0) {
-            switch (field_0x8[i]->GetField0x4()) {
+            switch (field_0x8[i]->GetMissionId()) {
             case 0x1C:
                 field_0x8[i]->SetField0x14(1);
                 field_0x8[i].get()->field_0x15 = 1;

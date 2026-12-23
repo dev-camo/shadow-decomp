@@ -25,7 +25,7 @@ void CameraModeFixEye::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, f
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
         UnkManager_80009548::Instance()->GetTargetInfo(field_0xA0);
 
-    m_points.SetEnd(target->field_0x0);
+    m_points.SetEnd(target->m_cameraTargetPos);
     m_points.SetUp(target->field_0x30);
 }
 
