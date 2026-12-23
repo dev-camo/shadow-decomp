@@ -4,11 +4,14 @@
 #include "Game/UnkEnemySetData.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
+#include <cstring>
 
-/* Original type names unknown. Actual empty constructors at 0x8018A3D0 and 0x8018A3CC
- * precede independent clears of these 0x20/0x24-byte subobjects. */
+/* Original type names unknown. The constructors of the three types are inline: their copies stand
+ * right behind BkLarvaGenerator's constructor (0x8018A374, 0x8018A3CC and 0x8018A3D0, USA
+ * (GUPE8P)), the first function that uses them, and Enemy's constructor calls the first one as
+ * well. The empty ones precede separate clears of the 0x20- and 0x24-byte members. */
 struct Unk8018A3D0 {
-    Unk8018A3D0();
+    Unk8018A3D0() {}
 
     /* 0x00 */ Vector3 field_0x0;
     /* 0x0C */ Vector3 field_0xC;
@@ -18,7 +21,7 @@ struct Unk8018A3D0 {
 CHECK_SIZEOF(Unk8018A3D0, 0x20);
 
 struct Unk8018A3CC {
-    Unk8018A3CC();
+    Unk8018A3CC() {}
 
     /* 0x00 */ Vector3 field_0x0;
     /* 0x0C */ Vector3 field_0xC;
@@ -29,7 +32,10 @@ struct Unk8018A3CC {
 CHECK_SIZEOF(Unk8018A3CC, 0x24);
 
 struct Unk8018A374 {
-    Unk8018A374();
+    Unk8018A374() {
+        memset(&field_0x0, 0, sizeof(field_0x0));
+        memset(&field_0x20, 0, sizeof(field_0x20));
+    }
     /* The reference and const qualifiers of the position parameters and the method-const
      * qualifiers of fn_801A6944 and fn_801A69A0 are inferred: the callers (such as fn_801A69A0's
      * at 0x8018B1E8) only pass addresses. */

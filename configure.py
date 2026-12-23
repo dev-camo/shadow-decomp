@@ -1629,14 +1629,10 @@ config.libs = [
             Object(Matching, "Game/GunRobotAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunSoldierAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SoldierCommonAI.cpp", cflags=cflags_game_cpp),
-            # Two functions differ, both in how they address data. The larva constructor (USA
-            # (GUPE8P) 0x8018BB68) reads its member function pointers at other offsets of .data and
-            # reaches its vtable (0x805308E0) from the section start, with one instruction less. The
-            # movement (0x8018B12C) addresses the rotation axes 0x1C bytes lower. The original's
-            # .rodata starts with a 0x1C-byte zero block of unknown source and orders the RTTI names
-            # before the parameter names, and its .data and .sdata2 put the larva's constants
-            # (member function pointers, "BkLarva") ahead of the generator's.
-            Object(NonMatching, "Game/BkLarva.cpp", cflags=cflags_game_noauto),
+            # One function differs: the movement (USA (GUPE8P) 0x8018B12C) addresses the rotation axes
+            # 0x10 bytes lower. The original's .rodata starts with 0x1C zero bytes, and ToRwV3d.h's
+            # template accounts for the first 0xC of them only.
+            Object(NonMatching, "Game/BkLarva.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/BkSoldier.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkWingLarge.cpp", cflags=cflags_game_cpp),
             # Matches once the definitions that the linker discards are set aside: weak function

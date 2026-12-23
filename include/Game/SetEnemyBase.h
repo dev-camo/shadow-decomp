@@ -8,49 +8,21 @@
 
 /* SetEnemyBase (class name from the name its constructor stores; the RTTI of the classes derived
  * from it lists it as their base): a task registered with a placement owner, laid out like Gadget
- * up to 0x2C. Its constructor and destructor are inline: BkLarvaGenerator's constructor
- * (0x80189F00, USA (GUPE8P)) expands the constructor, and BkLarva's file holds the destructor
- * (0x8018C3A4, USA) and the update (0x8018C310, USA). Method names are inferred. */
+ * up to 0x2C. Its functions are ordinary ones of BkLarva's file, defined before BkLarva's: the
+ * update (USA (GUPE8P) 0x8018C310) and the destructor (0x8018C3A4) stand behind BkLarva's
+ * constructor, and the vtable (0x805308F0) stands behind BkLarva's and not among the weak ones
+ * (0x80530878 to 0x805308D3). BkLarvaGenerator's constructor (0x80189F00) expands the constructor.
+ * Method names are inferred. */
 class SetEnemyBase : public Task {
   public:
     static const char *s_name;
 
-    SetEnemyBase(Task *parent, UnkGadgetOwner_800C9CD0 *owner) : Task(parent) {
-        m_name = s_name;
-        m_owner = 0;
-        m_buffer = 0;
-        if (owner != 0) {
-            m_owner = owner;
-            fn_800C9CD0(m_owner, this);
-        }
-    }
-
-    virtual ~SetEnemyBase() {
-        if (m_buffer != 0) {
-            fn_80049B34(m_buffer);
-        }
-        if (m_owner != 0) {
-            fn_800C9BE8(m_owner);
-            m_owner = 0;
-        }
-    }
+    SetEnemyBase(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
+    virtual ~SetEnemyBase();
 
     /* Marks the task finished (flag 0x01) when either owner query is true; otherwise runs
      * UpdateBody (as Gadget::Update does). */
-    virtual void Update(float dt) {
-        if (m_owner != 0) {
-            if (fn_800C9A64(m_owner)) {
-                Finish();
-                return;
-            }
-            if (fn_800C996C(m_owner)) {
-                Finish();
-                return;
-            }
-        }
-        UpdateBody(dt);
-    }
-
+    virtual void Update(float dt);
     virtual void UpdateBody(float dt) = 0;
     virtual void ResetFromOwner(UnkGadgetOwner_800C9CD0 *owner) = 0;
 
