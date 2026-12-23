@@ -599,19 +599,10 @@ void fn_801D5288(UnkSoundManager_80053164 *, UnkSound_801D9888 *sound, u16 *flag
         return;
     }
 
-    bool flag1 = false;
-    if (sound->m_entry != 0 && (sound->m_entry->field_0xE & 0x1)) {
-        flag1 = true;
-    }
-    if (flag1) {
+    if (sound->HasEntryFlag(0x1)) {
         *flags |= 0x2;
     }
-
-    bool flag4 = false;
-    if (sound->m_entry != 0 && (sound->m_entry->field_0xE & 0x4)) {
-        flag4 = true;
-    }
-    if (flag4) {
+    if (sound->HasEntryFlag(0x4)) {
         *flags |= 0x1;
     }
 }
