@@ -17,6 +17,9 @@ class Random {
     Random(u32 seed);
     virtual ~Random();
 
+    /* Fills the state from a seed. It is expanded in the constructor; the North American Xbox
+     * release has a copy at 0x003272F0 (name inferred). */
+    void SetSeed(u32 seed);
     /* Returns the next float from 0 up to but excluding 1 before rounding to float; the largest
      * values round to 1 (name inferred). */
     float NextFloat();
@@ -51,6 +54,14 @@ static u32 s_twistMatrix[2] = {0, 0x9908B0DF};
 
 using SonicUSA::System::Random;
 
+void Random::SetSeed(u32 seed) {
+    m_state[0] = seed;
+    for (m_index = 1; m_index < STATE_SIZE; m_index++) {
+        m_state[m_index] =
+            1812433253 * (m_state[m_index - 1] ^ (m_state[m_index - 1] >> 30)) + m_index;
+    }
+}
+
 u32 Random::NextBits() {
     u32 bits;
     int kk;
@@ -81,11 +92,7 @@ u32 Random::NextBits() {
 static Random s_random(0xBADED9A7);
 
 Random::Random(u32 seed) {
-    m_state[0] = seed;
-    for (m_index = 1; m_index < STATE_SIZE; m_index++) {
-        m_state[m_index] =
-            1812433253 * (m_state[m_index - 1] ^ (m_state[m_index - 1] >> 30)) + m_index;
-    }
+    SetSeed(seed);
 }
 
 Random::~Random() {}
