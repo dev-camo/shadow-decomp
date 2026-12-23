@@ -112,8 +112,9 @@ class TObjBGM : public Task {
     virtual ~TObjBGM();
     virtual void Update(float dt);
 
-    /* Mute active playback immediately (name inferred). The same switch runs in fn_801D76A0
-     * and inside case 1 of fn_801D7088, which tests the state a second time. */
+    /* Mute active playback immediately (name inferred; the North American Xbox release has a copy
+     * of the function, 0x25C3D0). The same switch runs in fn_801D76A0 and inside case 1 of
+     * fn_801D7088, which tests the state a second time. */
     void Silence() {
         switch (field_0x29) {
         case 1:
@@ -126,6 +127,22 @@ class TObjBGM : public Task {
             break;
         }
     }
+    /* Fades playback out and stops it then (name inferred; the North American Xbox release has a
+     * copy of the function, 0x25C3A0). */
+    void FadeOut() {
+        switch (field_0x29) {
+        case 2:
+        case 3:
+        case 5:
+        case 6:
+            field_0x29 = 4;
+            break;
+        }
+    }
+    /* The play time of m_fileName from s_loopTimes in hundredths of a second, 0 for a file that is
+     * not in the table (name inferred; the North American Xbox release has a copy of the function,
+     * 0x25C400). */
+    s32 GetLoopTime();
 
     void fn_801D7088();
     void fn_801D7128();
@@ -467,14 +484,7 @@ void fn_801D7B28(void) {
                 bgm->field_0x29 = 5;
                 break;
             }
-            switch (s_bgm[1]->field_0x29) {
-            case 2:
-            case 3:
-            case 5:
-            case 6:
-                s_bgm[1]->field_0x29 = 4;
-                break;
-            }
+            s_bgm[1]->FadeOut();
         }
     } else {
         if (s_bgm[0] && s_bgm[1]) {
@@ -721,12 +731,9 @@ TObjBGM::~TObjBGM() {
     s_bgm[field_0x28] = 0;
 }
 
-/* Matching workaround: infer a lookup returning hundredths of a second (name inferred).
- * Starting a local at zero in fn_801D71EC keeps it live across strcmp and doubles the
- * stack frame. Revisit when the original timing table interface is known. */
-static inline s32 GetLoopTime(const char *name) {
+inline s32 TObjBGM::GetLoopTime() {
     for (BgmTime *entry = s_loopTimes; entry->seconds >= 0; entry++) {
-        if (strcmp(entry->fileName, name) == 0) {
+        if (strcmp(entry->fileName, m_fileName) == 0) {
             return entry->seconds * 100 + entry->hundredths;
         }
     }
@@ -747,7 +754,7 @@ void TObjBGM::fn_801D71EC() {
     }
     field_0x29 = 1;
     field_0x2C = 2;
-    field_0x40 = GetLoopTime(m_fileName);
+    field_0x40 = GetLoopTime();
     ADXT adxt = m_adxt;
     ADXT_SetOutVol(adxt, field_0x34);
     ADXT_Pause(adxt, 1);
