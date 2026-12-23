@@ -1896,7 +1896,7 @@ config.libs = [
             # sections keep the original sizes.
             Object(NonMatching, "Game/HintRing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ItemBox.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/Ring.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/Ring.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Rocket.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SavePoint.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SetCharacter.cpp", cflags=cflags_game_cpp),
