@@ -16,10 +16,14 @@ struct UnkRecord_80176C3C {
      * lbl_8057D6A0.field_0xA8.field_0x0 has bit 0x10 or bit 0x4 set; TStageInitalizeTask tests
      * bit 0x4 (2-player character selection) and bit 0x8 (calls fn_800B7E44 on player 0). */
     /* 0x08 */ u32 field_0x8;
-    /* 0x0C */ bool (*field_0xC)();
-    /* 0x10 */ bool (*field_0x10)();
-    /* 0x14 */ bool (*field_0x14)();
-    /* 0x18 */ bool (*field_0x18)();
+    /* The stage's own steps, or null (names inferred): when the stage starts, when the player
+     * continues, when the player starts over and when the stage ends. The functions of four stages
+     * in the North American Xbox release say which step they are, in Japanese ("the initialisation
+     * for stg0000 was done", 0x2366E0-0x236A40). */
+    /* 0x0C */ bool (*m_initialize)();
+    /* 0x10 */ bool (*m_resume)();
+    /* 0x14 */ bool (*m_startOver)();
+    /* 0x18 */ bool (*m_finish)();
     /* Three entries of three words, which the pause screen indexes by 0, 1 and 2 (the order of
      * its "dark", "normal" and "hero" nodes). folderPause sets the pattern of an entry's node to 0
      * when the entry's second word is -1 and the entry's icon scene has that node, and draws its

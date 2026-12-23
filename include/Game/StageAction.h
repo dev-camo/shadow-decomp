@@ -203,9 +203,9 @@ class RestartAction : public IAction {
      * State 1: after countdown, resets stage entry via fn_80178C54(UnkManager_80079808::Instance(),
      * 0), respawns players (0..1) with useOffset = false, and enters state 2 (m_timer = 2).
      * State 2: after countdown, spawns TStageInitalizeTask(task root 3, 2), requests
-     * StageAction::Init, resets owners/missions/switches/enemies/renderer/players, invokes stage
-     * record callback field_0x14 if non-null, restores lbl_8057D6A0.field_0xC.field_0x24,
-     * field_0x10 and field_0x18 = 1.0f, and calls fn_80336FE4. */
+     * StageAction::Init, resets owners/missions/switches/enemies/renderer/players, calls the stage
+     * record's m_startOver if non-null, restores lbl_8057D6A0.field_0xC.field_0x24, field_0x10 and
+     * field_0x18 = 1.0f, and calls fn_80336FE4. */
     virtual void fn_8017458C(); /* 0x80205F28 */
     /* Returns true when m_state == 2. */
     virtual bool fn_8013D37C(); /* 0x80205F14 */
@@ -236,7 +236,7 @@ class ContinueAction : public IAction {
      * respawns players (0..1), and enters state 2 (m_timer = 2).
      * State 2: after countdown, spawns TStageInitalizeTask(task root 3, 2), requests
      * StageAction::Init, resets enemies (and calls MissionManager::Instance()->fn_8016DF7C() on
-     * Japan/PAL)/renderer, calls stage record callback field_0x10 if non-null, and sets
+     * Japan/PAL)/renderer, calls the stage record's m_resume if non-null, and sets
      * lbl_8057D6A0.field_0xC.field_0x24 = field_0xC.field_0x18 = 1.0f. */
     virtual void fn_8017458C(); /* 0x802043AC */
     /* Returns true when m_state == 2. */
