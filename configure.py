@@ -1399,20 +1399,7 @@ config.libs = [
             Object(Matching, "Game/fn_801DDDD4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DeltaMorphAnimManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PickupCharInfo.cpp", cflags=cflags_game_cpp),
-            # TGameDefaultParam. All 74 functions are identical. Raw object (the same in all three
-            # regions): the candidate defines 93 function bodies against the original's 74; the 19
-            # extra are weak copies of functions that the original calls elsewhere (std::exception,
-            # std::runtime_error, the MSL string and _RefCountedPtr members,
-            # boost::bad_function_call, the boost::function helpers, std::swap of boost's
-            # any_pointer and the accessors of four singletons). .sbss is 0x50 bytes against 0x10:
-            # eight unreferenced boost placeholders _2 to _9, 0x20 bytes, come first, so the three
-            # guard bytes sit at 0x24-0x2C instead of 0x4-0xC, and the singletons' statics follow,
-            # with another 0x80 bytes in .bss. .sdata is 32 against 24 (the bad_function_call RTTI
-            # at its end), and .sdata2 is writable where the original's is read-only. In the
-            # original the three weak vtables in .data are zero-filled (no relocations), and .rodata
-            # and .data end with padding. With relocated fields masked, the retained bytes of
-            # .rodata, .data, .sdata and .sdata2 are the original's.
-            Object(NonMatching, "Game/fn_801DED34.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/fn_801DED34.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TObjBGM.cpp", cflags=cflags_game_cpp),
             # Game/fn_801D844C.cpp, Game/fn_801D88EC.cpp and Game/fn_801D9964.cpp are three files,
             # as their .sdata2 pools show (USA addresses): "" at 0x805F5E00 is followed by 7 zero
@@ -2534,14 +2521,7 @@ config.libs = [
             Object(Matching, "Game/BossRender.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossTarget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossAfterCtrl.cpp", cflags=cflags_game_cpp),
-            # All 25 functions are identical in USA, Japan and PAL. The candidate also emits weak
-            # copies of IAudio's destructor, three empty functions and vtable, and the file
-            # manager's accessor and statics, which the original's linker discarded. Data: the bytes
-            # and relocations agree and the named objects sit at the original's offsets in all
-            # regions; the original's .rodata and .sdata2 end in 1 and 4 alignment padding bytes
-            # that the candidate lacks, the candidate's .data is 0x6C bytes larger (the discarded
-            # vtable) and its .sdata2 is writable.
-            Object(NonMatching, "Game/AudioGCN.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/AudioGCN.cpp", cflags=cflags_game_cpp),
             Object(NonMatching, "Game/StageManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkManager_80079808.cpp", cflags=cflags_game_noauto),
             Object(Matching, "Game/BossCharaColli.cpp", cflags=cflags_game_cpp),
@@ -2562,23 +2542,14 @@ config.libs = [
             Object(Matching, "Game/AdvFolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkObject_802B7534.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802B7CC0.cpp", cflags=cflags_game_cpp),
-            # AdvReal::Option, the title screen's options menu. The split covers the whole original
-            # file: USA (GUPE8P) .text 0x802B7DB8-0x802B9F30 (40 functions, 0x2178 bytes; 0x2188 in
-            # Japan (GUPJ8P) and PAL (GUPP8P), which add two calls to the apply step). All 40
-            # functions match in the three regions. Compared with the original, this build also
-            # defines symbols that the link discards: weak copies of template and inline functions,
-            # 11 weak vtables with their RTTI records and base lists, and the singletons' statics
-            # and destructor records (.bss and .sbss); Japan and PAL add those of the
-            # UnkObject_802BE4C0 singleton their apply step uses. The retained .rodata and .sdata2
-            # end before the original's trailing alignment padding (6 bytes and 1 byte).
-            Object(NonMatching, "Game/AdvRealOption.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/AdvRealOption.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealStoryLibrary.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealTitle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkObject_802BE4C0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/NowLoading.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealBattleMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkObject_802BF214.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/AdvRealSelectMode.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/AdvRealSelectMode.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecCircuitExit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_802C8308.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TestNakazawa.cpp", cflags=cflags_game_noauto),

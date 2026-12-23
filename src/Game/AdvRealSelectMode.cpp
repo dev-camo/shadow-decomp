@@ -180,249 +180,6 @@ void Phase::phaseImpl::fn_802C7A0C() {
     }
 }
 
-/* State 2: leaves the menu once no tour runs. */
-void Phase::phaseImpl::fn_802C4828() {
-    if (!m_busy) {
-        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            1);
-    }
-}
-
-/* State 3: once the fade is done, stops the music and returns to phase 0. */
-void Phase::phaseImpl::fn_802C47E8() {
-    if (fn_80044E10() == 1) {
-        Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-            ->fn_802C839C(0);
-        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            0);
-    }
-}
-
-/* The rank icons of the three parts in the information panel. */
-static const char *s_rankNodes[3] = {"rank_dark", "rank_normal", "rank_hero"};
-
-/* Like fn_802C5F60 for extra stage slot (icon "1" to "10" of the "IconsBG" tour); picture is
- * unused (parameter names inferred). */
-void Phase::phaseImpl::fn_802C6784(int stage, int picture, int slot, bool selected,
-                                   bool panelOpen) {
-    char iconName[0x20];
-    sprintf(iconName, "%d", slot + 1);
-    RCPtr<CNode> icon =
-        m_tours.fn_8003CEAC(s_tourNames[1])->fn_8003CBEC().Get()->fn_803666B4(iconName);
-    if (icon == lbl_805EE11C) {
-        return;
-    }
-    RCPtr<CNode> cursor =
-        m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC().Get()->fn_803666B4("cursor");
-    if (selected) {
-        RCPtr<CNode> mission = m_tours.fn_8003CEAC(s_tourNames[0])
-                                   ->fn_8003CBEC()
-                                   .Get()
-                                   ->fn_803666B4("mission_picture");
-        mission.Get()->SetPattern(s_stagePatterns[stage]);
-        cursor.Get()->SetHidden(0);
-        icon.Get()->GetTranslation();
-        Chao::CSD::Vector2 position = icon.Get()->GetTranslation();
-        cursor.Get()->SetTranslation(position);
-        cursor.Get()->SetScaleX(0.5f);
-        cursor.Get()->SetScaleY(0.5f);
-
-        RCPtr<CNode> text =
-            m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC().Get()->fn_803666B4("text");
-        text.Get()->SetPattern(1);
-        m_tours.fn_8003CEAC(s_tourNames[0])
-            ->fn_8003CBEC()
-            .Get()
-            ->fn_803666B4("key_no")
-            .Get()
-            ->SetHidden(1);
-        for (int i = 0; i < 3; i++) {
-            m_tours.fn_8003CEAC(s_tourNames[0])
-                ->fn_8003CBEC()
-                .Get()
-                ->fn_803666B4(s_rankNodes[i])
-                .Get()
-                ->SetHidden(1);
-        }
-        const UnkRecord_801E5684 &saved =
-            UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
-        m_tours.fn_8003CEAC(s_tourNames[0])
-            ->fn_8003CBEC()
-            .Get()
-            ->fn_803666B4(s_rankNodes[2])
-            .Get()
-            ->SetHidden(0);
-        if (saved.field_0x4[MISSION_NORMAL].field_0x0) {
-            switch (saved.field_0x4[MISSION_NORMAL].rank) {
-            case RANK_A:
-                m_tours.fn_8003CEAC(s_tourNames[0])
-                    ->fn_8003CBEC()
-                    .Get()
-                    ->fn_803666B4(s_rankNodes[2])
-                    .Get()
-                    ->SetPattern(0);
-                break;
-            case RANK_B:
-                m_tours.fn_8003CEAC(s_tourNames[0])
-                    ->fn_8003CBEC()
-                    .Get()
-                    ->fn_803666B4(s_rankNodes[2])
-                    .Get()
-                    ->SetPattern(1);
-                break;
-            case RANK_C:
-                m_tours.fn_8003CEAC(s_tourNames[0])
-                    ->fn_8003CBEC()
-                    .Get()
-                    ->fn_803666B4(s_rankNodes[2])
-                    .Get()
-                    ->SetPattern(2);
-                break;
-            case RANK_D:
-                m_tours.fn_8003CEAC(s_tourNames[0])
-                    ->fn_8003CBEC()
-                    .Get()
-                    ->fn_803666B4(s_rankNodes[2])
-                    .Get()
-                    ->SetPattern(3);
-                break;
-            case RANK_E:
-                m_tours.fn_8003CEAC(s_tourNames[0])
-                    ->fn_8003CBEC()
-                    .Get()
-                    ->fn_803666B4(s_rankNodes[2])
-                    .Get()
-                    ->SetPattern(4);
-                break;
-            }
-        } else {
-            m_tours.fn_8003CEAC(s_tourNames[0])
-                ->fn_8003CBEC()
-                .Get()
-                ->fn_803666B4(s_rankNodes[2])
-                .Get()
-                ->SetPattern(5);
-        }
-        if (panelOpen) {
-            fn_802C5304(stage);
-            field_0x28 = 2;
-            field_0x2C = stage;
-        }
-    }
-}
-
-/* Updates the expert icon of picture ("%04d" of the "Star" tour) for stage; when selected, moves
- * the half-size cursor onto it and fills in the panel with the second part's rank only; when
- * panelOpen is set (the stage's panel is open) also the keys, and the panel shows this stage in
- * mode 2. Returns early when the icon is missing (parameter names inferred). stage must index the
- * stage table and the save records (unchecked). */
-void Phase::phaseImpl::fn_802C5F60(int stage, int picture, bool selected, bool panelOpen) {
-    char iconName[0x20];
-    sprintf(iconName, "%04d", picture);
-    RCPtr<CNode> icon =
-        m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC().Get()->fn_803666B4(iconName);
-    if (icon == lbl_805EE11C) {
-        return;
-    }
-    RCPtr<CNode> cursor =
-        m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC().Get()->fn_803666B4("cursor");
-    if (selected) {
-        RCPtr<CNode> mission = m_tours.fn_8003CEAC(s_tourNames[0])
-                                   ->fn_8003CBEC()
-                                   .Get()
-                                   ->fn_803666B4("mission_picture");
-        mission.Get()->SetPattern(s_stagePatterns[stage]);
-        cursor.Get()->SetHidden(0);
-        icon.Get()->GetTranslation();
-        Chao::CSD::Vector2 position = icon.Get()->GetTranslation();
-        cursor.Get()->SetTranslation(position);
-        cursor.Get()->SetScaleX(0.5f);
-        cursor.Get()->SetScaleY(0.5f);
-
-        RCPtr<CNode> text =
-            m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC().Get()->fn_803666B4("text");
-        text.Get()->SetPattern(1);
-        m_tours.fn_8003CEAC(s_tourNames[0])
-            ->fn_8003CBEC()
-            .Get()
-            ->fn_803666B4("key_no")
-            .Get()
-            ->SetHidden(1);
-        for (int i = 0; i < 3; i++) {
-            m_tours.fn_8003CEAC(s_tourNames[0])
-                ->fn_8003CBEC()
-                .Get()
-                ->fn_803666B4(s_rankNodes[i])
-                .Get()
-                ->SetHidden(1);
-        }
-        const UnkRecord_801E5684 &saved =
-            UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
-        m_tours.fn_8003CEAC(s_tourNames[0])
-            ->fn_8003CBEC()
-            .Get()
-            ->fn_803666B4(s_rankNodes[2])
-            .Get()
-            ->SetHidden(0);
-        if (saved.field_0x4[MISSION_NORMAL].field_0x0) {
-            switch (saved.field_0x4[MISSION_NORMAL].rank) {
-            case RANK_A:
-                m_tours.fn_8003CEAC(s_tourNames[0])
-                    ->fn_8003CBEC()
-                    .Get()
-                    ->fn_803666B4(s_rankNodes[2])
-                    .Get()
-                    ->SetPattern(0);
-                break;
-            case RANK_B:
-                m_tours.fn_8003CEAC(s_tourNames[0])
-                    ->fn_8003CBEC()
-                    .Get()
-                    ->fn_803666B4(s_rankNodes[2])
-                    .Get()
-                    ->SetPattern(1);
-                break;
-            case RANK_C:
-                m_tours.fn_8003CEAC(s_tourNames[0])
-                    ->fn_8003CBEC()
-                    .Get()
-                    ->fn_803666B4(s_rankNodes[2])
-                    .Get()
-                    ->SetPattern(2);
-                break;
-            case RANK_D:
-                m_tours.fn_8003CEAC(s_tourNames[0])
-                    ->fn_8003CBEC()
-                    .Get()
-                    ->fn_803666B4(s_rankNodes[2])
-                    .Get()
-                    ->SetPattern(3);
-                break;
-            case RANK_E:
-                m_tours.fn_8003CEAC(s_tourNames[0])
-                    ->fn_8003CBEC()
-                    .Get()
-                    ->fn_803666B4(s_rankNodes[2])
-                    .Get()
-                    ->SetPattern(4);
-                break;
-            }
-        } else {
-            m_tours.fn_8003CEAC(s_tourNames[0])
-                ->fn_8003CBEC()
-                .Get()
-                ->fn_803666B4(s_rankNodes[2])
-                .Get()
-                ->SetPattern(5);
-        }
-        if (panelOpen) {
-            fn_802C5304(stage);
-            field_0x28 = 2;
-            field_0x2C = stage;
-        }
-    }
-}
-
 /* Runs the menu (state 1): step 0 opens the three tours and goes to step 3; step 3 moves the
  * selection over the story grid (column, row), the expert icon below a story stage (expert) and
  * the extra column (slot, extra) with the pad directions, opens the panel on confirm when the
@@ -671,6 +428,231 @@ void Phase::phaseImpl::fn_802C6FB0(bool panelOpen) {
                 fn_802C6784(index, stage->field_0x0, slot,
                             s_settings.Get().extra && slot == s_settings.Get().slot, panelOpen);
             }
+        }
+    }
+}
+
+/* The rank icons of the three parts in the information panel. */
+static const char *s_rankNodes[3] = {"rank_dark", "rank_normal", "rank_hero"};
+
+/* Like fn_802C5F60 for extra stage slot (icon "1" to "10" of the "IconsBG" tour); picture is
+ * unused (parameter names inferred). */
+void Phase::phaseImpl::fn_802C6784(int stage, int picture, int slot, bool selected,
+                                   bool panelOpen) {
+    char iconName[0x20];
+    sprintf(iconName, "%d", slot + 1);
+    RCPtr<CNode> icon =
+        m_tours.fn_8003CEAC(s_tourNames[1])->fn_8003CBEC().Get()->fn_803666B4(iconName);
+    if (icon == lbl_805EE11C) {
+        return;
+    }
+    RCPtr<CNode> cursor =
+        m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC().Get()->fn_803666B4("cursor");
+    if (selected) {
+        RCPtr<CNode> mission = m_tours.fn_8003CEAC(s_tourNames[0])
+                                   ->fn_8003CBEC()
+                                   .Get()
+                                   ->fn_803666B4("mission_picture");
+        mission.Get()->SetPattern(s_stagePatterns[stage]);
+        cursor.Get()->SetHidden(0);
+        icon.Get()->GetTranslation();
+        Chao::CSD::Vector2 position = icon.Get()->GetTranslation();
+        cursor.Get()->SetTranslation(position);
+        cursor.Get()->SetScaleX(0.5f);
+        cursor.Get()->SetScaleY(0.5f);
+
+        RCPtr<CNode> text =
+            m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC().Get()->fn_803666B4("text");
+        text.Get()->SetPattern(1);
+        m_tours.fn_8003CEAC(s_tourNames[0])
+            ->fn_8003CBEC()
+            .Get()
+            ->fn_803666B4("key_no")
+            .Get()
+            ->SetHidden(1);
+        for (int i = 0; i < 3; i++) {
+            m_tours.fn_8003CEAC(s_tourNames[0])
+                ->fn_8003CBEC()
+                .Get()
+                ->fn_803666B4(s_rankNodes[i])
+                .Get()
+                ->SetHidden(1);
+        }
+        const UnkRecord_801E5684 &saved =
+            UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
+        m_tours.fn_8003CEAC(s_tourNames[0])
+            ->fn_8003CBEC()
+            .Get()
+            ->fn_803666B4(s_rankNodes[2])
+            .Get()
+            ->SetHidden(0);
+        if (saved.field_0x4[MISSION_NORMAL].field_0x0) {
+            switch (saved.field_0x4[MISSION_NORMAL].rank) {
+            case RANK_A:
+                m_tours.fn_8003CEAC(s_tourNames[0])
+                    ->fn_8003CBEC()
+                    .Get()
+                    ->fn_803666B4(s_rankNodes[2])
+                    .Get()
+                    ->SetPattern(0);
+                break;
+            case RANK_B:
+                m_tours.fn_8003CEAC(s_tourNames[0])
+                    ->fn_8003CBEC()
+                    .Get()
+                    ->fn_803666B4(s_rankNodes[2])
+                    .Get()
+                    ->SetPattern(1);
+                break;
+            case RANK_C:
+                m_tours.fn_8003CEAC(s_tourNames[0])
+                    ->fn_8003CBEC()
+                    .Get()
+                    ->fn_803666B4(s_rankNodes[2])
+                    .Get()
+                    ->SetPattern(2);
+                break;
+            case RANK_D:
+                m_tours.fn_8003CEAC(s_tourNames[0])
+                    ->fn_8003CBEC()
+                    .Get()
+                    ->fn_803666B4(s_rankNodes[2])
+                    .Get()
+                    ->SetPattern(3);
+                break;
+            case RANK_E:
+                m_tours.fn_8003CEAC(s_tourNames[0])
+                    ->fn_8003CBEC()
+                    .Get()
+                    ->fn_803666B4(s_rankNodes[2])
+                    .Get()
+                    ->SetPattern(4);
+                break;
+            }
+        } else {
+            m_tours.fn_8003CEAC(s_tourNames[0])
+                ->fn_8003CBEC()
+                .Get()
+                ->fn_803666B4(s_rankNodes[2])
+                .Get()
+                ->SetPattern(5);
+        }
+        if (panelOpen) {
+            fn_802C5304(stage);
+            field_0x28 = 2;
+            field_0x2C = stage;
+        }
+    }
+}
+
+/* Updates the expert icon of picture ("%04d" of the "Star" tour) for stage; when selected, moves
+ * the half-size cursor onto it and fills in the panel with the second part's rank only; when
+ * panelOpen is set (the stage's panel is open) also the keys, and the panel shows this stage in
+ * mode 2. Returns early when the icon is missing (parameter names inferred). stage must index the
+ * stage table and the save records (unchecked). */
+void Phase::phaseImpl::fn_802C5F60(int stage, int picture, bool selected, bool panelOpen) {
+    char iconName[0x20];
+    sprintf(iconName, "%04d", picture);
+    RCPtr<CNode> icon =
+        m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC().Get()->fn_803666B4(iconName);
+    if (icon == lbl_805EE11C) {
+        return;
+    }
+    RCPtr<CNode> cursor =
+        m_tours.fn_8003CEAC(s_tourNames[2])->fn_8003CBEC().Get()->fn_803666B4("cursor");
+    if (selected) {
+        RCPtr<CNode> mission = m_tours.fn_8003CEAC(s_tourNames[0])
+                                   ->fn_8003CBEC()
+                                   .Get()
+                                   ->fn_803666B4("mission_picture");
+        mission.Get()->SetPattern(s_stagePatterns[stage]);
+        cursor.Get()->SetHidden(0);
+        icon.Get()->GetTranslation();
+        Chao::CSD::Vector2 position = icon.Get()->GetTranslation();
+        cursor.Get()->SetTranslation(position);
+        cursor.Get()->SetScaleX(0.5f);
+        cursor.Get()->SetScaleY(0.5f);
+
+        RCPtr<CNode> text =
+            m_tours.fn_8003CEAC(s_tourNames[0])->fn_8003CBEC().Get()->fn_803666B4("text");
+        text.Get()->SetPattern(1);
+        m_tours.fn_8003CEAC(s_tourNames[0])
+            ->fn_8003CBEC()
+            .Get()
+            ->fn_803666B4("key_no")
+            .Get()
+            ->SetHidden(1);
+        for (int i = 0; i < 3; i++) {
+            m_tours.fn_8003CEAC(s_tourNames[0])
+                ->fn_8003CBEC()
+                .Get()
+                ->fn_803666B4(s_rankNodes[i])
+                .Get()
+                ->SetHidden(1);
+        }
+        const UnkRecord_801E5684 &saved =
+            UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
+        m_tours.fn_8003CEAC(s_tourNames[0])
+            ->fn_8003CBEC()
+            .Get()
+            ->fn_803666B4(s_rankNodes[2])
+            .Get()
+            ->SetHidden(0);
+        if (saved.field_0x4[MISSION_NORMAL].field_0x0) {
+            switch (saved.field_0x4[MISSION_NORMAL].rank) {
+            case RANK_A:
+                m_tours.fn_8003CEAC(s_tourNames[0])
+                    ->fn_8003CBEC()
+                    .Get()
+                    ->fn_803666B4(s_rankNodes[2])
+                    .Get()
+                    ->SetPattern(0);
+                break;
+            case RANK_B:
+                m_tours.fn_8003CEAC(s_tourNames[0])
+                    ->fn_8003CBEC()
+                    .Get()
+                    ->fn_803666B4(s_rankNodes[2])
+                    .Get()
+                    ->SetPattern(1);
+                break;
+            case RANK_C:
+                m_tours.fn_8003CEAC(s_tourNames[0])
+                    ->fn_8003CBEC()
+                    .Get()
+                    ->fn_803666B4(s_rankNodes[2])
+                    .Get()
+                    ->SetPattern(2);
+                break;
+            case RANK_D:
+                m_tours.fn_8003CEAC(s_tourNames[0])
+                    ->fn_8003CBEC()
+                    .Get()
+                    ->fn_803666B4(s_rankNodes[2])
+                    .Get()
+                    ->SetPattern(3);
+                break;
+            case RANK_E:
+                m_tours.fn_8003CEAC(s_tourNames[0])
+                    ->fn_8003CBEC()
+                    .Get()
+                    ->fn_803666B4(s_rankNodes[2])
+                    .Get()
+                    ->SetPattern(4);
+                break;
+            }
+        } else {
+            m_tours.fn_8003CEAC(s_tourNames[0])
+                ->fn_8003CBEC()
+                .Get()
+                ->fn_803666B4(s_rankNodes[2])
+                .Get()
+                ->SetPattern(5);
+        }
+        if (panelOpen) {
+            fn_802C5304(stage);
+            field_0x28 = 2;
+            field_0x2C = stage;
         }
     }
 }
@@ -1113,6 +1095,24 @@ void Phase::phaseImpl::fn_802C485C() {
     }
     }
     Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->SetScale(0.04f);
+}
+
+/* State 2: leaves the menu once no tour runs. */
+void Phase::phaseImpl::fn_802C4828() {
+    if (!m_busy) {
+        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
+            1);
+    }
+}
+
+/* State 3: once the fade is done, stops the music and returns to phase 0. */
+void Phase::phaseImpl::fn_802C47E8() {
+    if (fn_80044E10() == 1) {
+        Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
+            ->fn_802C839C(0);
+        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
+            0);
+    }
 }
 
 /* Draws the scene tours once the textures are loaded; false while they are not. field_0x30 counts
