@@ -44,17 +44,14 @@ void fn_8016F5B8(UnkCounters_8016F5B8 *counters, int index, int amount) {
 
 } // extern "C"
 
-/* Non-matching in all three releases. The stage number is held in a different register
- * across the table lookup, changing the words at +0x30 and +0x38. */
 void UnkCheckpoints_80178D9C::ResetCheckpoints() {
     m_currentIndex = 0;
     m_savedFrame = 0;
     m_savedTime = 0.0f;
 
-    const int stageId = lbl_8057D6A0.field_0xA8.field_0x0;
     const UnkRecord_801E1A24 &record =
-        TGameDefaultParam::Instance()
-            ->field_0x10[UnkObject_800B74B4::Instance()->FindIndex(stageId)];
+        TGameDefaultParam::Instance()->field_0x10[UnkObject_800B74B4::Instance()->FindIndex(
+            lbl_8057D6A0.field_0xA8.GetStageId())];
 
     for (int player = 0; player < 2; player++) {
         m_checkpoints[player][0].m_position = record.starts[player].position;

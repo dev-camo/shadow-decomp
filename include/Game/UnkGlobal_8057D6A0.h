@@ -68,8 +68,8 @@ struct UnkRecord_802039C8 {
         return field_0x0;
     }
 
-    /* Fan compares it with 0x1F5, BkWorm with 0x259 and NpcEggMonitor's constructor with 402
-     * (meanings unknown). */
+    /* The stage's number: Fan compares it with 501, BkWorm with 601 and NpcEggMonitor's constructor
+     * with 402. */
     /* 0x00 */ s32 field_0x0;
     /* ThreatObjHolder compares it with 9 to pick its model table, FallBuildingHolder's hookA
      * with 12 and 5 to limit the building type, and GrindGadget's hookA with 13 to pick
