@@ -613,7 +613,7 @@ bool Phase::phaseImpl::fn_8034172C() {
 /* Continues the story: requests the story stage sequence with "continue" (field_0x04 of
  * lbl_80584720 = 1) and resets the stage records. */
 void Phase::phaseImpl::fn_803416C4() {
-    UnkObject_801E59B8::Instance()->fn_801E5858(5);
+    UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(1);
     lbl_80584720.field_0x04 = 1;
     fn_802062FC(&lbl_8057D6A0.field_0xCC);

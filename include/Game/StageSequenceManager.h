@@ -74,8 +74,9 @@ extern UnkGlobal_80584720 lbl_80584720;
 namespace StageSequence {
 
 /* StageSequence::Manager (class name from RTTI, base GameSystem): 0x10-byte GameSystem that
- * UnkObject_801E59B8::fn_801E5860 and fn_801E590C create for kind 5. Tracks the active sequence
- * mode in field_0x4 (initialized to -1) and owns the active StageSequenceBase phase in m_phase. */
+ * UnkObject_801E59B8::fn_801E5860 and fn_801E590C create for MODE_STAGESEQUENCE. Tracks the active
+ * sequence mode in field_0x4 (initialized to -1) and owns the active StageSequenceBase phase in
+ * m_phase. */
 class Manager : public GameSystem {
   public:
     Manager();
@@ -91,7 +92,7 @@ class Manager : public GameSystem {
     /* Returns 0 when m_phase is non-null and m_phase->UnkSlot1() returns true; otherwise returns
      * 1. */
     virtual int UnkSlot2();
-    /* Resets s_nextMode to -1, requests GameSystem kind 4 (Advertise) via
+    /* Resets s_nextMode to -1, requests MODE_ADVERTISE via
      * UnkObject_801E59B8::Instance()->fn_801E5840(), and returns true. */
     virtual bool UnkSlot3();
     /* Calls m_phase->UnkSlot2() when m_phase is non-null. */

@@ -238,60 +238,60 @@ extern "C" void fn_801E59C4(void) {
 }
 
 UnkObject_801E59B8::UnkObject_801E59B8() {
-    field_0x0 = 0;
+    field_0x0 = MODE_NONE;
 }
 
-void UnkObject_801E59B8::fn_801E590C(int kind) {
+void UnkObject_801E59B8::fn_801E590C(int mode) {
     fn_802BEB90();
 
-    switch (kind) {
-    case 1:
+    switch (mode) {
+    case MODE_WAITINIT:
         new WaitInitialize;
         break;
-    case 4:
+    case MODE_ADVERTISE:
         new Advertise;
         break;
-    case 5:
+    case MODE_STAGESEQUENCE:
         new StageSequence::Manager;
         break;
     case 13:
         break;
     }
 
-    field_0x0 = 0;
+    field_0x0 = MODE_NONE;
 }
 
 void UnkObject_801E59B8::fn_801E5860() {
-    int kind = field_0x0;
+    int mode = field_0x0;
 
     fn_802BEB90();
 
-    switch (kind) {
-    case 1:
+    switch (mode) {
+    case MODE_WAITINIT:
         new WaitInitialize;
         break;
-    case 4:
+    case MODE_ADVERTISE:
         new Advertise;
         break;
-    case 5:
+    case MODE_STAGESEQUENCE:
         new StageSequence::Manager;
         break;
     case 13:
         break;
     }
 
-    field_0x0 = 0;
+    field_0x0 = MODE_NONE;
 }
 
-void UnkObject_801E59B8::fn_801E5858(int kind) {
-    field_0x0 = kind;
+void UnkObject_801E59B8::fn_801E5858(int mode) {
+    field_0x0 = mode;
 }
 
 int UnkObject_801E59B8::fn_801E5850(int arg) {
-    return 4;
+    return MODE_ADVERTISE;
 }
 
 int UnkObject_801E59B8::fn_801E5840() {
-    field_0x0 = 4;
+    field_0x0 = MODE_ADVERTISE;
     return field_0x0;
 }
