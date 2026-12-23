@@ -85,11 +85,11 @@ class TBlockManage : public Task, public HandleUser {
      * lists the loaded parts in field_0x828 and sets field_0x978 while a block of the current
      * row is still loading, or field_0x979 once all of them are loaded. */
     void fn_8003A6B4();
-    /* Whether position, or the vector fn_80010244 returns for index 0 when it is null, is inside
-     * the box from min (included) to max (excluded). */
+    /* Whether position, or the camera (the start point of unit 0's view) when position is null, is
+     * inside the box from min (included) to max (excluded). */
     bool fn_8003A550(const Vector3 *min, const Vector3 *max, const Vector3 *position);
     UnkBlockPart_8003A540 *fn_8003A540(int block);
-    /* Sets the position that fn_8003A8AC tests; null makes it use fn_80010244's vector. */
+    /* Sets the position that fn_8003A8AC tests; null makes it use the camera's. */
     void fn_8003ACA8(const Vector3 *position);
     /* Forces the next fn_8003A8AC to switch rows and clears field_0x979. */
     void fn_8003A52C();
@@ -109,7 +109,7 @@ class TBlockManage : public Task, public HandleUser {
     /* 0x034 */ UnkBlockFile_8003AB68 *m_data;
     /* Set by fn_8003A52C to make the next fn_8003A8AC switch rows (meaning inferred). */
     /* 0x038 */ bool field_0x38;
-    /* The position that fn_8003A8AC tests; null means fn_80010244's vector. */
+    /* The position that fn_8003A8AC tests; null means the camera's. */
     /* 0x03C */ const Vector3 *m_position;
     /* WarpHole's ManagerTask stores 2 here and waits for it to be 0; Update counts it down. */
     /* 0x040 */ s32 field_0x40;

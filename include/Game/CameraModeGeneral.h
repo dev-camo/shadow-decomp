@@ -15,10 +15,10 @@ namespace PJSCamera {
 class CameraModeGeneral;
 
 /* The object that PJSCamera::CameraModeGeneral owns at 0xAC (placeholder name after its
- * constructor, USA (GUPE8P) 0x801C4594; the original class is unknown). It follows the target
- * that fn_801C0B98 returns for the mode's entry index, keeping the camera's points in field_0x74
- * and copying them into the mode after each update. Its members are named after their offsets:
- * the meanings that the code shows are given at each member, the rest is not established. */
+ * constructor, USA (GUPE8P) 0x801C4594; the original class is unknown). It follows the target of
+ * the mode's camera unit, keeping the camera's points in field_0x74 and copying them into the mode
+ * after each update. Its members are named after their offsets: the meanings that the code shows
+ * are given at each member, the rest is not established. */
 struct UnkGeneralState_801C4594 {
     /* 0x801C4594. Precondition: params must not be null; when bit 0 of its word at 0x24 is clear,
      * the first five members point into params, which must then outlive this object. */
@@ -94,12 +94,11 @@ struct UnkGeneralState_801C4594 {
     /* 0x08 */ const float *field_0x8;
     /* 0x0C */ const float *field_0xC;
     /* 0x10 */ const float *field_0x10;
-    /* The mode's entry index (CameraMode's word at 0xA0). */
+    /* The index of the mode's camera unit (CameraMode's word at 0xA0). */
     /* 0x14 */ int field_0x14;
-    /* The target that fn_801C0B98 returns for field_0x14. The manager owns it; the constructor
-     * looks it up once, and fn_801C4344 and the update functions dereference it without a
-     * check or a new lookup, so it must not be null and must stay live and in place for as long
-     * as this object is used. */
+    /* The unit's target information, which the unit owns. The constructor looks it up once, and
+     * fn_801C4344 and the update functions dereference it without a check or a new lookup, so it
+     * must not be null and must stay live and in place for as long as this object is used. */
     /* 0x18 */ PJSCameraTargetInfo *field_0x18;
     /* 0x1C */ PJSCameraTargetInfo field_0x1C;
     /* 0x70 */ CameraModeGeneral *field_0x70;

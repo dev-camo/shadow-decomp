@@ -39,10 +39,10 @@ struct TornadoParams {
 CHECK_SIZEOF(TornadoParams, 0x28);
 
 /* Tornado (class name from RTTI; the gadget's descriptor is "TORNADO"): the TORNADO.BIN model,
- * turned towards the point of fn_80010244, with a character info (TornadoCharInfo) that hands it
- * the characters the TornadoCollision tasks catch. For each character it creates a TornadoTowing
- * task, which carries the character to the cylinder of the parameters, up and round it, and
- * launches it (behaviour inferred). Method and member names are inferred. */
+ * turned towards the camera, with a character info (TornadoCharInfo) that hands it the characters
+ * the TornadoCollision tasks catch. For each character it creates a TornadoTowing task, which
+ * carries the character to the cylinder of the parameters, up and round it, and launches it
+ * (behaviour inferred). Method and member names are inferred. */
 class Tornado : public Gadget {
   public:
     Tornado(Task *parent, UnkGadgetOwner_800C9CD0 *owner);
@@ -57,8 +57,7 @@ class Tornado : public Gadget {
      * character info by the cylinder's offset. */
     void ReadOwner(UnkGadgetOwner_800C9CD0 *owner);
     /* Places the model at the character info's position, lowered by the cylinder's offset, and
-     * turns it about y to face the point that fn_80010244 returns for index 0 (BDHologram measures
-     * its distance to the same point). */
+     * turns it about y to face the camera (the start point of unit 0's view). */
     void UpdateModelMatrix();
     /* Queues a debug cylinder of the cylinder parameters and a debug line along the launch
      * direction. */

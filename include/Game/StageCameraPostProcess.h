@@ -21,8 +21,8 @@ class StageCameraPostProcess : public Task {
   public:
     StageCameraPostProcess(Task *parent, StageCameraManager *manager);
     virtual ~StageCameraPostProcess();
-    /* Requires m_manager and the selected camera entry to be live when m_enabled is set
-     * (neither is checked for null). */
+    /* Requires m_manager to be live when m_enabled is set (not checked); its index must be that of
+     * a camera unit. */
     virtual void Update(float);
 
     /* Restores player and tracked-character transparency to 1.0f and clears m_fadedChars and

@@ -31,8 +31,8 @@ class AdjustLinerLocal : public SonicteamUSA::System::Camera::CameraAdjust {
     /* 0x801CFA94. */
     virtual ~AdjustLinerLocal();
 
-    /* UnkSlot1 stores the start point of the record at 0x30 minus the vector at 0x40 of the object
-     * that fn_801CFA4C returns for the mode's word at 0xA0. */
+    /* UnkSlot1 stores the start point of the record at 0x30 minus the vector at 0x40 of the part at
+     * 0xF8 of the mode's camera unit. */
     /* 0xB0 */ Vector3 field_0xB0;
     /* UnkSlot1 stores the end point of the record at 0x30 minus its start point, normalised with
      * Vector3::Normalize, and the length before normalisation in field_0xC8. */

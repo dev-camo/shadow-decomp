@@ -8,11 +8,11 @@
 
 /* A group of three words, the first two of which are tasks (placeholder name). The constructor
  * (0x801D0A78) clears the three words, then allocates 0x24 bytes for a PJSCamera::PJSCameraFactory,
- * constructs it only when the allocation succeeds and passes the result (null on failure) to
- * fn_8000D1E0 together with the camera manager. fn_801D0940 creates the two
- * tasks, and each task's destructor clears its pointer. The destructor (0x801D09F8) sets bit 0 of the
- * flags (0x4) of the tasks at 0x0 and 0x4 and clears the pointers. RainEffect's Create takes its
- * parent task from field_0x4. The constructor and destructor are out of line. */
+ * constructs it only when the allocation succeeds and passes the result (null on failure) to the
+ * camera manager's Initialize. fn_801D0940 creates the two tasks, and each task's destructor clears
+ * its pointer. The destructor (0x801D09F8) sets bit 0 of the flags (0x4) of the tasks at 0x0 and
+ * 0x4 and clears the pointers. RainEffect's Create takes its parent task from field_0x4. The
+ * constructor and destructor are out of line. */
 class UnkTaskGroup_801D0A78 : public Sonicteam::System::Singleton<UnkTaskGroup_801D0A78> {
   public:
     UnkTaskGroup_801D0A78();

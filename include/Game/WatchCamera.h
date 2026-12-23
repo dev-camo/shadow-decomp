@@ -60,20 +60,20 @@ class Sight {
 CHECK_SIZEOF(Sight, 0x18);
 
 /* WatchCamera::Monitor (class name from RTTI): a second instance of the model WATCHCAMERA.BIN that
- * the gadget shows from StartCamera to StopCamera, placed in front of the matrix of entry 0 of the
- * camera manager (behaviour inferred). The gadget creates it with new and owns it through a
- * shared pointer. Method names are inferred. */
+ * the gadget shows from StartCamera to StopCamera, placed in front of the camera (behaviour
+ * inferred). The gadget creates it with new and owns it through a shared pointer. Method names are
+ * inferred. */
 class Monitor {
   public:
     /* Loads the model and passes 1 to its fn_80162A68 (the gadget passes 0 for its own). */
     Monitor();
     ~Monitor();
 
-    /* When there is a model: places it at the matrix of entry 0 of the camera manager, moved 1.1
-     * units from the matrix's translation towards the entry's vector at 0x14 (not moved when the
-     * two are too close to normalise their difference, which Vector3::Normalize then zeroes), with
-     * the x and y axes scaled by twice the x and y of the view window of UnkSingleton_8000DCC0's
-     * camera times 1.1 (the code of RainEffect's UpdateModelMatrix). dt is not used. */
+    /* When there is a model: places it at camera unit 0's matrix, moved 1.1 units from the camera's
+     * position towards the end point of its view (not moved when the two are too close to normalise
+     * their difference, which Vector3::Normalize then zeroes), with the x and y axes scaled by
+     * twice the x and y of the view window of UnkSingleton_8000DCC0's camera times 1.1 (the code of
+     * RainEffect's UpdateModelMatrix). dt is not used. */
     void Update(float dt);
     /* Call fn_80162790 (Hide) or fn_8016271C (Show) of the model when there is one; the gadget
      * calls the same two on its own model when its camera starts and stops (inferred: they hide

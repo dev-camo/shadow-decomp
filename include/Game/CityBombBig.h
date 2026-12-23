@@ -43,10 +43,10 @@ class CityBombBig : public Gadget {
      * fn_8015D93C, passes the position, 2, 7 and 25 to fn_801DD0BC (a CommonBomb request), plays
      * sound 0x714B there, calls fn_8016B224(1, 0) on the mission that fn_800740E4 returns for 1
      * when lbl_8057D6A0's byte at 0x125 is set and for 0 otherwise, only when it locks to a
-     * non-null pointer, sets the state of its com id to 1 (fn_8016907C), passes 2.2, 3 and 15 to
-     * fn_8000D664, releases m_object2, passes its owner to fn_800C9B04 and sets Task flag 0x01. In
-     * every state it then advances the model by dt and, when the part target is not null, the part
-     * target. */
+     * non-null pointer, sets the state of its com id to 1 (fn_8016907C), shakes the camera
+     * (duration 2.2, amplitude 3, frequency 15), releases m_object2, passes its owner to
+     * fn_800C9B04 and sets Task flag 0x01. In every state it then advances the model by dt and,
+     * when the part target is not null, the part target. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner), places the model (UpdateModelMatrix) and calls the model's
      * fn_80162EF4 and fn_8016108C. */
