@@ -16,7 +16,6 @@
  *    (0x805EE344) are the same in this build. Its other singleton statics are copies of those of
  *    earlier files, which the link discards. */
 #include "Game/Npc.h"
-#include "Game/HintController.h"
 #include "Game/Mission.h"
 #include "Game/PlayerBehavior.h"
 #include "Game/PlayerExecuter.h"
@@ -26,6 +25,7 @@
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80074470.h"
+#include "Game/fn_802F28A8.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"

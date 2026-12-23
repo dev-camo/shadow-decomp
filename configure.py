@@ -308,7 +308,7 @@ cflags_game_cpp = [
 ]
 
 # Matching workaround: game files where automatic inlining expands a call that the original keeps.
-# Matched functions would be lost or, in three files, a function that does not match yet would get
+# Matched functions would be lost or, in a few files, a function that does not match yet would get
 # further from the original. Known reasons: the called function or its caller uses an inline
 # function that this source writes out, or the two functions were in different files. Revisit each
 # file when its reason is found.
@@ -1759,26 +1759,8 @@ config.libs = [
             Object(Matching, "Game/ChaosSpear.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DarkHammer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Helicopter.cpp", cflags=cflags_game_cpp),
-            # Compared as relocatable objects, 15 of the 16 functions have identical words and
-            # relocation targets once the linker-discarded copies are set aside (38 weak functions
-            # of boost, std::exception and the singletons, two local converting-constructor copies,
-            # and the data that only they use). fn_802F2C1C (70 words in the original, 69 here)
-            # differs by position in 20 paired raw words plus 1 original-only word; one more
-            # position has the same raw branch word but a different relocation target, as the
-            # sequences are shifted. Aligned, 4 paired words differ and 1 word is original-only,
-            # with the same relocation targets: the original loads the message id into r0, compares
-            # it and copies it to r31 after the early return, where this build loads it straight
-            # into r31. The functions after fn_802F2C1C sit 4 bytes lower because it is one word
-            # shorter. Data, the same in all three regions: with the discarded copies set aside, the
-            # retained contents match, but the sections end before the original's: .rodata at 0x809
-            # against 0x810, .data at 0x64 against 0x68 and .sdata2 at 0x14 against 0x18 (and .sbss
-            # at 0x11 against 0x18). The original's extra 7, 4 and 4 bytes are zero end alignment,
-            # which the link supplies. The compiled .sdata2 is writable (WA) where the original's is
-            # allocatable only (A). .sdata: the original has a zero word (0x805ECA6C in USA
-            # (GUPE8P)) that no code references between the literal 2 of fn_802F2C1C and s_name;
-            # this object lacks it, so s_name and the three RTTI records sit 4 bytes lower and the
-            # section ends at 0x20 against the original's 0x24 plus 4 bytes of end alignment.
-            Object(NonMatching, "Game/HintController.cpp", cflags=cflags_game_noauto),
+            Object(Matching, "Game/fn_802F28A8.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/HintController.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyShot.cpp", cflags=cflags_game_cpp),
             # The data match by contents once the 83 definitions the linker discards are set aside
             # (65 weak copies, such as boost::bad_weak_ptr's vtable, and 18 local ones, such as the
