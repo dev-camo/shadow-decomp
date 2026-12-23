@@ -49,29 +49,7 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, TPjsEventActionScene *own
 UnkActor_80170A9C::~UnkActor_80170A9C() {
     fn_8016F7F4();
     fn_8017079C();
-    if (field_0x20.field_0x4 != 0) {
-        delete field_0x20.field_0x4;
-    }
-    if (field_0x20.field_0x8 == 2) {
-        /* As in fn_8017079C, a 12-step loop where only the first step finds the control. */
-        for (int i = 0; i < 12; i++) {
-            if (field_0x20.field_0x0 != 0) {
-                fn_8041B884(field_0x20.field_0x0);
-                field_0x20.field_0x0 = 0;
-            }
-        }
-    }
-    if (field_0x20.field_0x80 >= 0) {
-        fn_804129D4(field_0x20.field_0x7C);
-        field_0x20.field_0x80 = -1;
-    }
-    for (int i = 0; i < 12; i++) {
-        if (field_0x20.field_0x4C[i] == 2 && field_0x20.field_0x1C[i] != 0) {
-            fn_80049B34(field_0x20.field_0x1C[i]);
-            field_0x20.field_0x1C[i] = 0;
-        }
-    }
-    memset(&field_0x20, 0, sizeof(field_0x20));
+    ReleaseMotion();
     if (field_0xC.field_0x0 != 0) {
         RpDMorphAnimationDestroy(field_0xC.field_0x0);
         field_0xC.field_0x4 = 0;
@@ -123,32 +101,56 @@ void UnkActor_80170A9C::fn_8017079C() {
     memset(field_0xB4, 0, sizeof(field_0xB4));
 }
 
+void UnkActor_80170A9C::ReleaseMotion() {
+    if (field_0x20.field_0x4 != 0) {
+        delete field_0x20.field_0x4;
+    }
+    if (field_0x20.field_0x8 == 2) {
+        /* As in fn_8017079C, a 12-step loop where only the first step finds the control. */
+        for (int i = 0; i < 12; i++) {
+            if (field_0x20.field_0x0 != 0) {
+                fn_8041B884(field_0x20.field_0x0);
+                field_0x20.field_0x0 = 0;
+            }
+        }
+    }
+    if (field_0x20.field_0x80 >= 0) {
+        fn_804129D4(field_0x20.field_0x7C);
+        field_0x20.field_0x80 = -1;
+    }
+    for (int i = 0; i < 12; i++) {
+        if (field_0x20.field_0x4C[i] == 2 && field_0x20.field_0x1C[i] != 0) {
+            fn_80049B34(field_0x20.field_0x1C[i]);
+            field_0x20.field_0x1C[i] = 0;
+        }
+    }
+    memset(&field_0x20, 0, sizeof(field_0x20));
+}
+
 int UnkActor_80170A9C::fn_80170730(UnkFile_8004CFB0 *archive, int index) {
-    fn_8004BB24(archive, index, fn_8017066C, this);
+    fn_8004BB24(archive, index, reinterpret_cast<UnkArchiveCallback_8004C358>(fn_8017066C), this);
     field_0x8 = 1;
     fn_8016F9E0(&field_0x0, fn_8004CA28(archive, index)->name);
     return 1;
 }
 
-void fn_8017066C(void *data, void *user) {
-    RpClump *clump = static_cast<RpClump *>(data);
-    UnkActor_80170A9C *actor = static_cast<UnkActor_80170A9C *>(user);
+void fn_8017066C(RpClump *clump, UnkActor_80170A9C *actor) {
     actor->field_0x4 = clump;
     actor->field_0x8 = 2;
     actor->fn_8017000C();
     TPjsEventActionScene *owner = actor->field_0xE34;
-    UnkManagerNode_80013BC4 *node = owner->field_0x1C58;
-    if (node != 0) {
-        fn_8004F9E8(UnkManagerSingleton_80013BC4::Instance(), clump, node, "Event", false, owner);
+    if (owner->field_0x1C58 != 0) {
+        fn_8004F9E8(UnkManagerSingleton_80013BC4::Instance(), clump, owner->field_0x1C58, "Event",
+                    false, owner);
     }
     /* World 10 draws the clump with the actor's opacity (0 to 1) as its alpha. */
     switch (actor->field_0x0) {
     case 10:
         RwRGBA color;
+        color.alpha = 255.0f * actor->field_0xE30;
         color.red = 255;
         color.green = 255;
         color.blue = 255;
-        color.alpha = 255.0f * actor->field_0xE30;
         fn_80037B84(clump, &color);
         break;
     }
@@ -156,14 +158,13 @@ void fn_8017066C(void *data, void *user) {
 }
 
 int UnkActor_80170A9C::fn_8017061C(UnkFile_8004CFB0 *archive, int index) {
-    fn_8004ADB0(archive, index, fn_801705EC, this);
+    fn_8004ADB0(archive, index, reinterpret_cast<UnkArchiveCallback_8004C358>(fn_801705EC), this);
     field_0xC.field_0x4 = 1;
     return 1;
 }
 
-void fn_801705EC(void *data, void *user) {
-    UnkActor_80170A9C *actor = static_cast<UnkActor_80170A9C *>(user);
-    actor->field_0xC.field_0x0 = static_cast<RpDMorphAnimation *>(data);
+void fn_801705EC(RpDMorphAnimation *animation, UnkActor_80170A9C *actor) {
+    actor->field_0xC.field_0x0 = animation;
     actor->field_0xC.field_0x4 = 2;
     actor->fn_8017000C();
 }
@@ -214,7 +215,7 @@ void fn_80170440(void *data, void *user) {
 }
 
 int UnkActor_80170A9C::fn_801703EC(UnkFile_8004CFB0 *archive, int index) {
-    fn_8004C358(archive, index, fn_80170298, this);
+    fn_8004C358(archive, index, reinterpret_cast<UnkArchiveCallback_8004C358>(fn_80170298), this);
     field_0x20.field_0x8 = 1;
     field_0x20.field_0x18 = 1;
     return 1;
@@ -222,9 +223,8 @@ int UnkActor_80170A9C::fn_801703EC(UnkFile_8004CFB0 *archive, int index) {
 
 UnkPackList_801702E4::~UnkPackList_801702E4() {}
 
-void fn_80170298(void *data, void *user) {
-    UnkActor_80170A9C *actor = static_cast<UnkActor_80170A9C *>(user);
-    actor->field_0x20.field_0x10 = static_cast<PackEntry *>(data);
+void fn_80170298(PackEntry *motions, UnkActor_80170A9C *actor) {
+    actor->field_0x20.field_0x10 = motions;
     actor->field_0x20.field_0x18 = 2;
     actor->field_0x20.field_0x14 =
         Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->Add(
@@ -322,19 +322,7 @@ bool UnkActor_80170A9C::fn_8016FEC4() {
     return false;
 }
 
-void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
-    if (fn_8016FEC4()) {
-        for (int i = 0; i < 32; i++) {
-            if (field_0xE3C[i].field_0x0 != 0) {
-                field_0xE3C[i].field_0x8(field_0xE3C[i].field_0x0, field_0xE3C[i].field_0x4);
-                field_0xE3C[i].field_0x0 = 0;
-                return;
-            }
-        }
-        return;
-    }
-
-    /* Switch the main motion to the current event slot's, registering its data first. */
+void UnkActor_80170A9C::SwitchMotions() {
     if (field_0x20.field_0x0 != 0 && field_0x20.field_0x80 != TPjsEventActionData::s_keyIndex) {
         if (field_0x20.field_0x1C[TPjsEventActionData::s_keyIndex] != 0) {
             s32 motionId = fn_80412BFC(field_0x20.field_0x1C[TPjsEventActionData::s_keyIndex],
@@ -366,7 +354,21 @@ void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
             fn_80417568(field_0xB4[i].field_0x3C, field_0xB4[i].field_0xA4);
         }
     }
+}
 
+void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
+    if (fn_8016FEC4()) {
+        for (int i = 0; i < 32; i++) {
+            if (field_0xE3C[i].field_0x0 != 0) {
+                field_0xE3C[i].field_0x8(field_0xE3C[i].field_0x0, field_0xE3C[i].field_0x4);
+                field_0xE3C[i].field_0x0 = 0;
+                return;
+            }
+        }
+        return;
+    }
+
+    SwitchMotions();
     if (field_0xC.field_0x0 != 0) {
         /* The first update starts the morph; later ones advance it by the elapsed frames. */
         if (!field_0xE28) {
@@ -444,18 +446,17 @@ void fn_8016F9E0(s32 *world, const char *name) {
 bool UnkActor_80170A9C::fn_8016F88C() {
     bool attached = false;
     field_0xE38 = true;
-    RpClump *clump = field_0x4;
-    if (clump != 0) {
-        SetClumpWorld(UnkManager_8003A840::Instance()->GetWorld(field_0x0), clump);
+    if (field_0x4 != 0) {
+        SetClumpWorld(UnkManager_8003A840::Instance()->GetWorld(field_0x0), field_0x4);
         attached = true;
         Singleton<UnkFrameEffectPool_803284B4,
                   CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
             ->AttachEffects(field_0x4);
     }
     for (int i = 1; i < 20; i++) {
-        RpClump *part = field_0xB4[i].field_0x8;
-        if (part != 0) {
-            SetClumpWorld(UnkManager_8003A840::Instance()->GetWorld(field_0x0), part);
+        if (field_0xB4[i].field_0x8 != 0) {
+            SetClumpWorld(UnkManager_8003A840::Instance()->GetWorld(field_0x0),
+                          field_0xB4[i].field_0x8);
             attached = true;
             Singleton<UnkFrameEffectPool_803284B4,
                       CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
@@ -524,4 +525,15 @@ UnkFrameRef_8016F67C UnkActor_80170A9C::fn_8016F67C(int id) {
         result.frame = fn_80038E84(static_cast<RwFrame *>(field_0x4->object.parent), id);
     }
     return result;
+}
+
+/* Matching workaround: stands in for a function that the linker removed. The literal 0.0f (USA
+ * (GUPE8P) 0x805F4C10) is the first of this file's constants, ahead of fn_8016FAAC's 30.0f, but
+ * only the constructor uses it. The compiler collects the constants while it generates the
+ * functions, a file's last function first, so a function behind fn_8016FAAC used 0.0f before the
+ * constructor did. The PS2 release (SLUS-21261) keeps an uncalled function of the actor here,
+ * behind fn_8016F67C (0x2FC870: it draws the clump); that one has no 0.0f. What the removed
+ * function did with the value is not known. Revisit if a build that keeps it turns up. */
+void UnkDeadStripped_8016F67C(UnkActor_80170A9C *actor) {
+    actor->field_0xE30 = 0.0f;
 }

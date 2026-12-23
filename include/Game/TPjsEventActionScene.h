@@ -138,6 +138,10 @@ class UnkActor_80170A9C {
     bool fn_8016F88C();
     /* Whether the actor's calls are deferred (behaviour not yet recovered). */
     bool fn_8016FEC4();
+    /* Switches the main motion and the motions of parts 1 to 19 to the current event slot's, whose
+     * data it registers first (name inferred). The PS2 release (SLUS-21261) keeps it as a function
+     * at 0x2FD0B0, which its version of fn_8016FAAC calls. */
+    void SwitchMotions();
     /* Per-frame update from event time from to time to: runs one deferred call while
      * fn_8016FEC4 holds; otherwise switches motions to the current event slot, steps the morph,
      * places the clump and advances every motion to time to (behaviour from its body). */
@@ -156,6 +160,10 @@ class UnkActor_80170A9C {
     /* Releases parts 1 to 19 (motion helper, control, motion id, loaded motion data and the
      * cloned clump) and clears them all (behaviour from its body). */
     void fn_8017079C();
+    /* Releases the main motion as fn_8017079C does a part's: the helper, the control, the motion id
+     * and the loaded motion data (name inferred). The PS2 release (SLUS-21261) keeps it as a
+     * function at 0x2FDCF0, which the destructor calls. */
+    void ReleaseMotion();
     /* The frame with id id under the main clump's frame (fn_80038E84), or null without a main
      * clump. */
     UnkFrameRef_8016F67C fn_8016F67C(int id);
@@ -242,15 +250,16 @@ CHECK_SIZEOF(UnkPartLoad_80170540, 0x8);
  * user (an UnkPartLoad_80170540) names. */
 void fn_80170440(void *data, void *user);
 
-/* The fn_8004ADB0 callback of fn_8017061C: stores the morph animation (data) in actor (user). */
-void fn_801705EC(void *data, void *user);
-/* The fn_8004BB24 callback of fn_80170730: stores the main clump (data) in actor (user) and
- * sets it up. */
-void fn_8017066C(void *data, void *user);
-
-/* The fn_8004C358 callback of fn_801703EC: stores the loaded motion in actor (user), registers it
- * and creates the controls. */
-void fn_80170298(void *data, void *user);
+/* The callbacks of fn_8017061C, fn_80170730 and fn_801703EC, which cast them to the archive's type.
+ * Both parameters are typed because fn_8017066C has its arguments in the lowest saved registers,
+ * r28 and r29 (USA (GUPE8P) 0x80170680-0x80170684), as parameters are; a local variable that a void
+ * pointer is converted to gets a register above those of the owner. The types of the other two are
+ * inferred from that. fn_801705EC stores the morph animation in the actor, fn_8017066C stores the
+ * main clump and sets it up, and fn_80170298 stores the loaded motion, registers it and creates the
+ * controls. */
+void fn_801705EC(RpDMorphAnimation *animation, UnkActor_80170A9C *actor);
+void fn_8017066C(RpClump *clump, UnkActor_80170A9C *actor);
+void fn_80170298(PackEntry *motions, UnkActor_80170A9C *actor);
 
 /* ".SNB" (placeholder name; defined in the camera track's file, which passes it to HasExtension
  * in fn_80171DEC; the scene tests names against it in fn_80170F2C). */
