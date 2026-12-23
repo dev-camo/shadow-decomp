@@ -134,23 +134,28 @@ void fn_8045345C(void *voidFrame, void *voidStart) {
     const RwReal *startUV = start->data.linear.uv;
     RwReal determinant = startUV[0] * startUV[3] - startUV[1] * startUV[2];
 
-    if (determinant != 0.0f) {
+    if (determinant) {
+        RwReal oldUV[4];
+        RwReal inverse[4];
         RwReal recip = 1.0f / determinant;
-        RwReal inverse0 = startUV[3] * recip;
-        RwReal inverse1 = -startUV[1] * recip;
-        RwReal inverse2 = -startUV[2] * recip;
-        /* as in the original, the inverse's last element repeats the third instead of using
-         * startUV[0] */
-        RwReal inverse3 = -startUV[2] * recip;
-        RwReal uv0 = uv[0];
-        RwReal uv1 = uv[1];
-        RwReal uv2 = uv[2];
-        RwReal uv3 = uv[3];
 
-        uv[0] = inverse0 * uv0 + inverse1 * uv2;
-        uv[1] = inverse0 * uv1 + inverse1 * uv3;
-        uv[2] = inverse2 * uv0 + inverse3 * uv2;
-        uv[3] = inverse2 * uv1 + inverse3 * uv3;
+        oldUV[0] = uv[0];
+        oldUV[1] = uv[1];
+        oldUV[2] = uv[2];
+        oldUV[3] = uv[3];
+
+        inverse[0] = startUV[3] * recip;
+        inverse[1] = -startUV[1] * recip;
+        inverse[2] = -startUV[2] * recip;
+        inverse[3] = startUV[0] * recip;
+
+        /* The original's second row takes inverse[2] twice, where the product needs inverse[3] in
+         * the second term. The PS2 release (SLUS-21261) does the same and stores the unused
+         * inverse[3] at 0x001E3604. */
+        uv[0] = inverse[0] * oldUV[0] + inverse[1] * oldUV[2];
+        uv[1] = inverse[0] * oldUV[1] + inverse[1] * oldUV[3];
+        uv[2] = inverse[2] * oldUV[0] + inverse[2] * oldUV[2];
+        uv[3] = inverse[2] * oldUV[1] + inverse[2] * oldUV[3];
     }
     uv[4] -= startUV[4];
     uv[5] -= startUV[5];

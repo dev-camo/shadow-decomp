@@ -1064,10 +1064,7 @@ config.libs = [
             Object(Matching, "rw/fn_80450D6C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80451A6C.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80451F48.c", cflags=cflags_game_guarded),
-            # fn_8045345C differs in 23 words in the inverse transform. The floating-point
-            # registers differ and the determinant comparison has its operands reversed.
-            # The other nine functions and both constants match in all three regions.
-            Object(NonMatching, "rw/fn_80453018.c", cflags=cflags_game),
+            Object(Matching, "rw/fn_80453018.c", cflags=cflags_game),
             Object(Matching, "rw/fn_804535C8.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80453980.c", cflags=cflags_game),
             Object(Matching, "rw/fn_80454AA4.c", cflags=cflags_game),
