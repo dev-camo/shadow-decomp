@@ -7339,6 +7339,9 @@ PowerPC_EABI_Support/MetroTRK/mem_TRK.c:
 	.init       start:0x80003458 end:0x800034AC
 	.text       start:0x8039CEF0 end:0x8039CFA8
 
+PowerPC_EABI_Support/MetroTRK/__exception.s:
+	.init       start:0x800034AC end:0x800053E0
+
 PowerPC_EABI_Support/MetroTRK/targimpl.c:
 	.text       start:0x8039CFA8 end:0x8039EB34
 	.rodata     start:0x80513EA8 end:0x80513F40

@@ -5,6 +5,57 @@ symbols: config/GUPP8P/symbols.txt
 splits: config/GUPP8P/splits.txt
 mw_comment_version: 11
 add_relocations:
+# The debugger's exception vectors (MetroTRK/__exception.s). Their code is only reached through the
+# processor's vectors, so the analysis does not find what it refers to.
+- {source: 0x800035AC, type: rel24, target: __TRK_reset}
+- {source: 0x800036E4, type: hi, target: TRKInterruptHandler}
+- {source: 0x800036E8, type: l, target: TRKInterruptHandler}
+- {source: 0x800037CC, type: hi, target: TRKInterruptHandler}
+- {source: 0x800037D0, type: l, target: TRKInterruptHandler}
+- {source: 0x800038CC, type: hi, target: TRKInterruptHandler}
+- {source: 0x800038D0, type: l, target: TRKInterruptHandler}
+- {source: 0x800039CC, type: hi, target: TRKInterruptHandler}
+- {source: 0x800039D0, type: l, target: TRKInterruptHandler}
+- {source: 0x80003ACC, type: hi, target: TRKInterruptHandler}
+- {source: 0x80003AD0, type: l, target: TRKInterruptHandler}
+- {source: 0x80003BCC, type: hi, target: TRKInterruptHandler}
+- {source: 0x80003BD0, type: l, target: TRKInterruptHandler}
+- {source: 0x80003CCC, type: hi, target: TRKInterruptHandler}
+- {source: 0x80003CD0, type: l, target: TRKInterruptHandler}
+- {source: 0x80003DCC, type: hi, target: TRKInterruptHandler}
+- {source: 0x80003DD0, type: l, target: TRKInterruptHandler}
+- {source: 0x800040CC, type: hi, target: TRKInterruptHandler}
+- {source: 0x800040D0, type: l, target: TRKInterruptHandler}
+- {source: 0x800041CC, type: hi, target: TRKInterruptHandler}
+- {source: 0x800041D0, type: l, target: TRKInterruptHandler}
+- {source: 0x800042CC, type: hi, target: TRKInterruptHandler}
+- {source: 0x800042D0, type: l, target: TRKInterruptHandler}
+- {source: 0x800043EC, type: hi, target: TRKInterruptHandler}
+- {source: 0x800043F0, type: l, target: TRKInterruptHandler}
+- {source: 0x80004420, type: hi, target: TRKInterruptHandler}
+- {source: 0x80004424, type: l, target: TRKInterruptHandler}
+- {source: 0x80004508, type: hi, target: TRKInterruptHandler}
+- {source: 0x8000450C, type: l, target: TRKInterruptHandler}
+- {source: 0x80004608, type: hi, target: TRKInterruptHandler}
+- {source: 0x8000460C, type: l, target: TRKInterruptHandler}
+- {source: 0x80004708, type: hi, target: TRKInterruptHandler}
+- {source: 0x8000470C, type: l, target: TRKInterruptHandler}
+- {source: 0x800047CC, type: hi, target: TRKInterruptHandler}
+- {source: 0x800047D0, type: l, target: TRKInterruptHandler}
+- {source: 0x800048CC, type: hi, target: TRKInterruptHandler}
+- {source: 0x800048D0, type: l, target: TRKInterruptHandler}
+- {source: 0x80004ACC, type: hi, target: TRKInterruptHandler}
+- {source: 0x80004AD0, type: l, target: TRKInterruptHandler}
+- {source: 0x80004BCC, type: hi, target: TRKInterruptHandler}
+- {source: 0x80004BD0, type: l, target: TRKInterruptHandler}
+- {source: 0x800050CC, type: hi, target: TRKInterruptHandler}
+- {source: 0x800050D0, type: l, target: TRKInterruptHandler}
+- {source: 0x800051CC, type: hi, target: TRKInterruptHandler}
+- {source: 0x800051D0, type: l, target: TRKInterruptHandler}
+- {source: 0x800052CC, type: hi, target: TRKInterruptHandler}
+- {source: 0x800052D0, type: l, target: TRKInterruptHandler}
+- {source: 0x800053CC, type: hi, target: TRKInterruptHandler}
+- {source: 0x800053D0, type: l, target: TRKInterruptHandler}
 # The RTTI record of Gadget in Game/BAShield.cpp points at its name string, which lies at the
 # small-data base address (_SDA2_BASE_ = 0x805FA780) in PAL only. Name the string as the target so
 # the split object refers to it rather than to the base symbol at the same address.
