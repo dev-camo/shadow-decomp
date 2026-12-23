@@ -98,7 +98,8 @@ UnkEffectRW3Param0 EffectManagerRW3::fn_80430844() {
     if (field_0x3C != 0) {
         return field_0x3C->fn_804303D8();
     }
-    return UnkEffectRW3Param0();
+    UnkEffectRW3Param0 result;
+    return result;
 }
 
 UnkEffectManagerRW3Data3C::UnkEffectManagerRW3Data3C(EffectManagerRW3 *manager,
