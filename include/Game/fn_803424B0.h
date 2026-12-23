@@ -32,7 +32,9 @@ class UnkStaffRollFont_80342E00 {
     void fn_80342794(int x, int y, const char *text);
     /* Applies the escape sequence after a '%' (text points at its letter) and returns the first
      * character after it. */
-    const char *fn_803424B0(const char *text);
+    char *fn_803424B0(char *text);
+    /* Reads a hex digit pair of a colour escape (name inferred). */
+    int ReadHexPair(char *text);
 
     /* 0x00 */ float m_baseScale;
     /* 0x04 */ float m_scale;
