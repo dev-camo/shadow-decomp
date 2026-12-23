@@ -5,8 +5,7 @@
 #include "layout_check.h"
 
 /* The shape part of a range description (placeholder name): the range kind and the shape data
- * for that kind. The EnemyAttack request at USA (GUPE8P) 0x802B0068-0x802B0078 builds one with
- * kind 0 and a local UnkSphere_80035CEC as the data. */
+ * for that kind. */
 struct UnkRangeShape_80037668 {
     /* The range that CharaColliBase::fn_80037668 creates: 0 sphere, 1 box, 2 capsule, 3 cylinder,
      * 4 plane (compared as a signed word). */

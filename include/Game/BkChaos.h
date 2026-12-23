@@ -37,12 +37,13 @@ namespace BkChaos {
 
 class BkChibiChaos;
 
-/* BkChaos's placement parameters (placeholder type name), in the order of the BK_CHAOS table
- * (USA (GUPE8P) 0x80555D78). The seventh common entry is MaxLife in that table, but the
- * constructor stores UnkEnemySetData's 1.0f default there (see UnkEnemySetData). */
+/* BkChaos's placement parameters (placeholder type name): the members follow the names and the
+ * order of the BK_CHAOS table (USA (GUPE8P) 0x80555D78). Only MaxLife's default differs: the table
+ * has 20, the constructor stores 1. */
 struct UnkBkChaosSetData_802B0B70 : public UnkEnemySetDataCommon {
-    /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
-     * expands this constructor in BkChaos's (see UnkEnemySetData). */
+    /* Assigns every default itself. The original expands this constructor in BkChaos's (USA
+     * (GUPE8P) 0x802B0B70), which the compiler does not do for a constructor that calls another
+     * inline one, such as UnkEnemySetData's. */
     UnkBkChaosSetData_802B0B70() {
         moveRange = 200.0f;
         searchRange = 0.0f;
@@ -50,7 +51,7 @@ struct UnkBkChaosSetData_802B0B70 : public UnkEnemySetDataCommon {
         searchWidth = 100.0f;
         searchHeight = 100.0f;
         searchHeightOffset = 0.0f;
-        moveSpeedRatio = 1.0f;
+        maxLife = 1.0f;
         shapeType = 0;
         chibiNum = 2;
         moveHeight = 100.0f;
@@ -59,7 +60,7 @@ struct UnkBkChaosSetData_802B0B70 : public UnkEnemySetDataCommon {
         combineTime = 1.0f;
     }
 
-    /* 0x18 */ float moveSpeedRatio;
+    /* 0x18 */ float maxLife;
     /* 0 for CHIBI, 1 for OYA (the "ShapeType : CHIBI" and "ShapeType : OYA" labels). */
     /* 0x1C */ int shapeType;
     /* 0x20 */ int chibiNum;
@@ -110,14 +111,37 @@ class BkChaos : public EnemyFlyerCommon {
     /* BkChaosAI::fn_8019D1C8 picks AttackRolling when it returns true, AttackStrech otherwise. */
     bool fn_802AFC0C();
     /* The damage one hit takes off field_0x7C (behaviour inferred): fn_8017B844 shared among the
-     * chibis that remain (ChibiNum less field_0x2D0), or the seventh set data entry when none
-     * remain. */
+     * chibis that remain (ChibiNum less field_0x2D0), or MaxLife when none remain. */
     float fn_802AFD14() const;
     /* Takes fn_802AFD14 off field_0x7C; at zero or below sets field_0x76 and, given an attacker,
      * passes it to fn_801A85B4 and sets flag 12 when fn_8021C958 accepts it. The chibis call it
      * from their command and attack callbacks, which pass a copy of the attacker (by-value
      * parameter: both callers copy the pointer into an argument temporary). */
     void fn_802AFD80(boost::shared_ptr<CharInfo> attacker);
+
+    /* Two entries of the set data (names inferred). The PS2 release (SLUS-21261) keeps a copy of
+     * the second one at 0x590470, called for a chibi that flies to the enemy (0x58FF58).
+     * Matching workaround: GetChibiNum is an inferred inline member (name inferred), of which no
+     * copy is known. fn_802AFD14, which reads ChibiNum, field_0x2D0 and MaxLife, stays a call in
+     * fn_802AFD80 (USA (GUPE8P) 0x802AFD98), which the compiler does only to a function that
+     * contains a call that could be expanded as well. That this is the accessor of ChibiNum is a
+     * guess: an accessor of one of the other two values would explain the call as well. Revisit
+     * when a release with a copy turns up. */
+    int GetChibiNum() const {
+        return m_setData.chibiNum;
+    }
+    float GetCombineTime() const {
+        return m_setData.combineTime;
+    }
+
+    /* Returns the count at 0x2FC.
+     * Matching workaround: an inferred inline member (name inferred), of which no copy is known.
+     * fn_802B0DC8 reads the count for its test and again to count it down (USA (GUPE8P) 0x802B0F74
+     * and 0x802B0F80; PS2 release (SLUS-21261) 0x58F3E0 and 0x58F3EC). With the member itself in
+     * the test the compiler reads it once. Revisit when a release with a copy turns up. */
+    int GetField0x2FC() const {
+        return field_0x2FC;
+    }
 
     /* 0x268 */ float field_0x268;
     /* 0x26C */ float field_0x26C;
