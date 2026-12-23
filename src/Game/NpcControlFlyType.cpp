@@ -45,7 +45,7 @@ class NpcFlyType : public ControlBase {
     NpcFlyType(const boost::shared_ptr<PlayerBase> &player);
     virtual ~NpcFlyType();
     /* Starts the point at the player's position. Neither argument is read. */
-    virtual void fn_8009E1A4(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Empty. */
     virtual void fn_8009E17C(int nextId);
     /* Unless fn_801F42C8 returns true for the player, moves the point and then sends the commands.
@@ -84,7 +84,7 @@ NpcFlyType::NpcFlyType(const boost::shared_ptr<PlayerBase> &player)
 
 NpcFlyType::~NpcFlyType() {}
 
-void NpcFlyType::fn_8009E1A4(int, const InitializeArgs &) {
+void NpcFlyType::Initialize(int, const InitializeArgs &) {
     m_point = m_player->m_position;
 }
 

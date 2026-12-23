@@ -30,7 +30,7 @@ class Super : public Behavior {
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Calls UnkManager_80078C88::AddRef for entry 0xE, sets bits 2, 7 and 9 of the player's
      * flags at 0xA0, clears field_0x24 and field_0x28 and sets STATE_WAIT_LOADED. */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Calls UnkManager_80078C88::Release for entry 0xE and resets bits 2, 7 and 9 of the
      * player's flags at 0xA0. */
     virtual void fn_802EB454(int nextId);

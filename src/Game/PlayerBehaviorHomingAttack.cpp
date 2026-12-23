@@ -33,7 +33,7 @@ bool HomingAttack::fn_802EB530(int, const InitializeArgs &) {
     return lbl_804F1834[m_player->GetCharacter()].field_0x8;
 }
 
-void HomingAttack::fn_802EB4B8(int, const InitializeArgs &args) {
+void HomingAttack::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsHomingAttack *homingArgs =
         dynamic_cast<const InitializeArgsHomingAttack *>(&args);
     m_target = homingArgs->field_0x8;

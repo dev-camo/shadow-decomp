@@ -72,7 +72,7 @@ bool Ground::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void Ground::fn_802EB4B8(int, const InitializeArgs &args) {
+void Ground::Initialize(int, const InitializeArgs &args) {
     fn_80082CC8();
     if (static_cast<const InitializeArgsGround &>(args).field_0x8) {
         m_accel = m_accelMax;

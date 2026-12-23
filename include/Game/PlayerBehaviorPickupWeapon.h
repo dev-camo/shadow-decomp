@@ -37,7 +37,7 @@ CHECK_OFFSETOF(InitializeArgsPickupWeapon, m_target, 0x08);
  * private member names are inferred. */
 class PickupWeapon : public Behavior {
   public:
-    /* Leaves m_state and m_eventFired uninitialized; fn_802EB4B8() must run before Update(). */
+    /* Leaves m_state and m_eventFired uninitialized; Initialize() must run before Update(). */
     PickupWeapon(const boost::shared_ptr<PlayerBase> &player);
     virtual ~PickupWeapon();
     /* dynamic_casts &args to const InitializeArgsPickupWeapon * (args must be an
@@ -56,7 +56,7 @@ class PickupWeapon : public Behavior {
      * destroyed), clears m_eventFired, and zeroes m_player->field_0x18 via Vector3::Clear.
      * m_player, m_player->field_0x230, and (when pickupArgs->m_target is live and player flag 0x1F
      * is set) m_player->field_0x238 must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits PickupWeapon: clears m_player->field_0x74. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* When m_eventFired is set, dispatches on m_state (0: locks m_target and, only when live,

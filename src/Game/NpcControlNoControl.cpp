@@ -23,7 +23,7 @@ class NpcNoControl : public ControlBase {
   public:
     NpcNoControl(const boost::shared_ptr<PlayerBase> &player) : ControlBase(player, s_name, 3) {}
     virtual ~NpcNoControl();
-    virtual void fn_8009E1A4(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     virtual void fn_8009E17C(int nextId);
     virtual void Update(float dt);
 
@@ -36,7 +36,7 @@ const char *NpcNoControl::s_name = "NpcNoControl";
 
 NpcNoControl::~NpcNoControl() {}
 
-void NpcNoControl::fn_8009E1A4(int, const InitializeArgs &) {}
+void NpcNoControl::Initialize(int, const InitializeArgs &) {}
 
 void NpcNoControl::fn_8009E17C(int) {}
 

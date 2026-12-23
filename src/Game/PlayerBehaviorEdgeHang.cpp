@@ -60,7 +60,7 @@ bool EdgeHang::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void EdgeHang::fn_802EB4B8(int, const InitializeArgs &args) {
+void EdgeHang::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsEdgeHang *edgeArgs = dynamic_cast<const InitializeArgsEdgeHang *>(&args);
     m_player->field_0xA8.Set(0xB);
     m_player->field_0xA0.Set(1);

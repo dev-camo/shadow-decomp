@@ -33,7 +33,7 @@ CHECK_OFFSETOF(InitializeArgsThrow, m_target, 0x08);
  * are inferred. */
 class Throw : public Behavior {
   public:
-    /* Leaves m_state uninitialized; fn_802EB4B8() must run before Update(). */
+    /* Leaves m_state uninitialized; Initialize() must run before Update(). */
     Throw(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Throw();
     /* dynamic_casts args to const InitializeArgsThrow & (throws std::bad_cast on mismatch).
@@ -47,7 +47,7 @@ class Throw : public Behavior {
      * m_player->field_0x74 (fn_802EB454() must clear it before Throw is destroyed), clears player
      * flag 0x3D, resets m_state to 0 and clears m_flags. m_player and m_player->field_0x230 must
      * be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Throw: calls m_player->fn_800735FC(), clears m_player->field_0x74 and calls
      * m_player->fn_800791BC(). m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);

@@ -22,7 +22,7 @@ namespace Behavior {
 class SpinDash : public Behavior {
   public:
     /* Leaves m_state, m_savedRadius, m_chargeTimer, m_dashTimer, m_stuckTimer (Japan/PAL) and
-     * m_released uninitialized. fn_802EB4B8() must run before Update(), fn_802EB454() or
+     * m_released uninitialized. Initialize() must run before Update(), fn_802EB454() or
      * fn_80072420() (it sets m_savedRadius before clearance checks and exit, initializes m_state,
      * m_chargeTimer, m_released, and in Japan/PAL m_stuckTimer); m_dashTimer is assigned on launch
      * when state 1 transitions to state 2. */
@@ -37,7 +37,7 @@ class SpinDash : public Behavior {
      * sound 0xC on m_player->field_0x240 into m_sound, and spawns effect 0x31F via fn_800A2794
      * into m_effect. m_player, m_player->field_0x230, m_player->field_0x23C and
      * m_player->field_0x240 must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits SpinDash: clears player flags 0x3E, 0 and 9 and resets field_0xA0 bit 1, restores
      * m_player->m_radius to m_savedRadius, calls fn_8008ECDC(), stops m_sound, and if m_effect
      * has not expired requests it to stop (m_effect must lock non-null, unchecked). m_player,

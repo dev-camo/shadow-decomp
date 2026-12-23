@@ -15,7 +15,7 @@ namespace Behavior {
  * names are inferred. */
 class JumpDash : public Behavior {
   public:
-    /* Leaves m_state, m_timer and m_accelTimer uninitialized; fn_802EB4B8() must run before
+    /* Leaves m_state, m_timer and m_accelTimer uninitialized; Initialize() must run before
      * Update(). */
     JumpDash(const boost::shared_ptr<PlayerBase> &player);
     virtual ~JumpDash();
@@ -30,7 +30,7 @@ class JumpDash : public Behavior {
      * before JumpDash is destroyed). Always sets m_state = 0, plays sound 4 on field_0x240, starts
      * trail effect 5.0f on field_0x23C, sets player flag 0x35, and starts attack 5 on field_0x234.
      * m_player and referenced sub-tasks must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits JumpDash: resets player flags 0, 5, 0x35 and field_0xA0 bit 7, clears
      * m_player->field_0x68, stops the trail effect on field_0x23C, and stops the attack on
      * field_0x234. m_player and referenced sub-tasks must be non-null (unchecked). */

@@ -35,7 +35,7 @@ CHECK_OFFSETOF(InitializeArgsPickupObject, m_target, 0x08);
  * private member names are inferred. */
 class PickupObject : public Behavior {
   public:
-    /* Leaves m_state uninitialized; fn_802EB4B8() must run before Update(). */
+    /* Leaves m_state uninitialized; Initialize() must run before Update(). */
     PickupObject(const boost::shared_ptr<PlayerBase> &player);
     virtual ~PickupObject();
     /* dynamic_casts args to const InitializeArgsPickupObject & (throws std::bad_cast on mismatch).
@@ -49,7 +49,7 @@ class PickupObject : public Behavior {
      * PickupCharInfo of pickupArgs.m_target's owner into m_target, clears m_flags, sets m_state =
      * 0, and registers m_target with m_player->fn_800735F8(). m_player, m_player->field_0x230, and
      * pickupArgs.m_target.lock() must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits PickupObject: calls m_player->fn_800791BC(), clears m_player->field_0x74, resets
      * m_target, and calls m_player->fn_800735FC() when m_flags bit 1 is clear. m_player must be
      * non-null (unchecked). */

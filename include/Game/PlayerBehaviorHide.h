@@ -19,7 +19,7 @@ class Hide : public Behavior {
     /* Returns true when previousId is not 0x23 (Hide's own id). */
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args);
     /* Sets bits 0x27 and 0x43 of the player's bit set at 0xA8 (unchecked non-null m_player). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Clears bits 0x27 and 0x43 of the player's bit set at 0xA8 (unchecked non-null m_player). */
     virtual void fn_802EB454(int nextId);
     /* Empty override. */

@@ -22,7 +22,7 @@ Bukuu::Bukuu(const boost::shared_ptr<PlayerBase> &player) : ControlBase(player, 
 
 Bukuu::~Bukuu() {}
 
-void Bukuu::fn_8009E1A4(int, const InitializeArgs &) {
+void Bukuu::Initialize(int, const InitializeArgs &) {
     m_player->ReceiveCommand(new ClrVelocityCommand(2));
     m_player->ReceiveCommand(new StartExternalControlCommand(0, 2));
     m_player->ReceiveCommand(new SetMotionCommand(0x23, 0.0f, 2));

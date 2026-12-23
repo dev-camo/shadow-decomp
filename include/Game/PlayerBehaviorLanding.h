@@ -28,7 +28,7 @@ CHECK_SIZEOF(InitializeArgsGround, 0xC);
  * inferred. */
 class Landing : public Behavior {
   public:
-    /* Leaves m_timer and m_landed uninitialized; fn_802EB4B8() must run before Update(). */
+    /* Leaves m_timer and m_landed uninitialized; Initialize() must run before Update(). */
     Landing(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Landing();
     /* Always returns true. */
@@ -37,11 +37,11 @@ class Landing : public Behavior {
      * 7), plays motion 4 with blend 5.0f, and initializes m_timer = 0.1f and m_landed = false
      * (required before Update() reads them). m_player and m_player->field_0x230 must be non-null
      * (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Landing: clears player flags 0 and 0x3E and resets field_0xA0 bits 1, 5, 6, and 7.
      * m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
-    /* Requires fn_802EB4B8() to have initialized m_timer and m_landed before the first call.
+    /* Requires Initialize() to have initialized m_timer and m_landed before the first call.
      * Always calls m_player->fn_80079720() and fn_8009728C(m_player, 0). When
      * fn_800A9E1C(m_player) returns true, requests behaviour 0 via fn_800A7F14(InitializeArgs(0))
      * and returns (the executer can decline, leaving Landing active). Otherwise, when player flag

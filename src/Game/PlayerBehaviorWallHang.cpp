@@ -31,7 +31,7 @@ static const float s_wallCheckOffset = MetersToUnits(0.4f);
 WallHang::WallHang(const boost::shared_ptr<PlayerBase> &player)
     : Behavior(player, s_name, 0xD)
 /* Matching workaround: the original leaves m_wallHitCount unset in both the constructor and
- * fn_802EB4B8, and Update reads it in state 2 before resetting it if fn_80091528 has not fired.
+ * Initialize, and Update reads it in state 2 before resetting it if fn_80091528 has not fired.
  * Start at zero outside matching builds. Revisit if an earlier writer is found. */
 #ifndef SHADOW_MATCHING
       ,
@@ -46,7 +46,7 @@ bool WallHang::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void WallHang::fn_802EB4B8(int, const InitializeArgs &args) {
+void WallHang::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsWallHang *wallArgs = dynamic_cast<const InitializeArgsWallHang *>(&args);
     m_player->field_0xA8.Set(0xE);
     m_player->field_0xA8.Set(0x36);

@@ -16,7 +16,7 @@ namespace Behavior {
 
 /* Player::Behavior::InitializeArgsExternalControl (class name from RTTI at USA 0x804AFD20, with
  * Player::Behavior::InitializeArgs as its only base): the arguments for ExternalControl (id 0x20),
- * 0x1C bytes. Layout inferred from ExternalControl::fn_802EB4B8's reads at 0x8, 0x10, 0x14, and
+ * 0x1C bytes. Layout inferred from ExternalControl::Initialize's reads at 0x8, 0x10, 0x14, and
  * 0x18. */
 class InitializeArgsExternalControl : public InitializeArgs {
   public:
@@ -38,7 +38,7 @@ CHECK_SIZEOF(InitializeArgsExternalControl, 0x1C);
  * member names are inferred. */
 class ExternalControl : public Behavior {
   public:
-    /* Leaves m_posPtr, m_rotPtr, and m_controlFlags uninitialized; fn_802EB4B8() must run before
+    /* Leaves m_posPtr, m_rotPtr, and m_controlFlags uninitialized; Initialize() must run before
      * Update() or fn_802EB454(). */
     ExternalControl(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ExternalControl();
@@ -53,8 +53,8 @@ class ExternalControl : public Behavior {
      * RideCommand path observes !m_controller.expired(), the controller must remain live until the
      * subsequent lock() succeeds (unchecked; the resulting shared_ptr keeps it live across
      * dispatch). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
-    /* Requires fn_802EB4B8() to have initialized m_controlFlags before calling. Exits
+    virtual void Initialize(int previousId, const InitializeArgs &args);
+    /* Requires Initialize() to have initialized m_controlFlags before calling. Exits
      * ExternalControl: clears player flag 0x29, resets field_0xA0 bit 1, and when
      * (m_controlFlags & 0x2) != 0 and !m_controller.expired() locks m_controller and sends a new
      * LeaveCommand(m_player->field_0x260, m_player->m_position) via ReceiveCommand(). m_player must
@@ -65,7 +65,7 @@ class ExternalControl : public Behavior {
     /* For command type 0x12C, sets bit 0 of m_flags (requesting exit on the next Update()) and
      * marks the command as received. command must be non-null (unchecked). */
     virtual void fn_80072420(CharCommand *command);
-    /* Requires fn_802EB4B8() to have initialized m_posPtr, m_rotPtr, and m_controlFlags before the
+    /* Requires Initialize() to have initialized m_posPtr, m_rotPtr, and m_controlFlags before the
      * first call. When (m_controlFlags & 0x2) != 0 and m_controller.expired(), sets bit 0 of
      * m_flags. Copies *m_posPtr to m_player->m_position when (m_controlFlags & 0x4) != 0 and
      * *m_rotPtr to m_player->m_rotation when (m_controlFlags & 0x8) != 0 (each enabled pointer

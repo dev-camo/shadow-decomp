@@ -53,7 +53,7 @@ class SomethingHang : public Behavior {
      * non-null CharInfo, unchecked). The pointees of m_position and m_angles must stay live while
      * SomethingHang is active (unchecked). m_player and m_player->field_0x230 must be non-null
      * (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits SomethingHang: clears player flags 0x34, 0xB, 0x38 and resets field_0xA0 bits 1 and 7;
      * when m_target has not expired, locks m_target (must lock to a non-null CharInfo, unchecked),
      * sends CancelCommand when nextId is 0x1E or 0x1F, and sends LeaveCommand; then sets

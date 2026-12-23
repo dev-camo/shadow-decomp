@@ -24,7 +24,7 @@ extern u32 lbl_805E4518;
 
 /* Player::Behavior::InitializeArgsWallHang (class name from RTTI at USA (GUPE8P) 0x804B1124, with
  * Player::Behavior::InitializeArgs as its only base): arguments for WallHang (id 0xD), 0x1C bytes.
- * WallHang::fn_802EB4B8 dynamic_casts &args to this type and reads the vector at 0x8 and the
+ * WallHang::Initialize dynamic_casts &args to this type and reads the vector at 0x8 and the
  * CharInfo weak pointer at 0x14. JumpDash supplies the constructor and implicit destructor
  * (USA 0x80088240 and 0x800881D0). WallJump calls the same copies. */
 class InitializeArgsWallHang : public InitializeArgs {
@@ -47,7 +47,7 @@ class WallHang : public Behavior {
   public:
     /* Constructs WallHang with name "WallHang" and behaviour id 0xD. Leaves m_state,
      * m_wallNormal, m_inputDir, m_lockTimer, m_hangTimer, m_wallHitCount and m_side uninitialized
-     * in matching builds, as the original does. fn_802EB4B8 sets m_state, m_wallNormal,
+     * in matching builds, as the original does. Initialize sets m_state, m_wallNormal,
      * m_lockTimer, m_hangTimer, m_side (via fn_800913C8) and m_wallInfo before Update or
      * fn_80072420 run, and Update sets m_inputDir before reading it. m_wallHitCount is read in
      * state 2 before being reset if fn_80091528 has not fired, so non-matching builds
@@ -63,7 +63,7 @@ class WallHang : public Behavior {
      * Vehicle::UnkCharaColliMoveRecord_803334A4 via fn_80078E00 and sets flag 0x37, calls
      * field_0x240->fn_80305CA8(0x13), and calls fn_8034DF48(10, m_player->field_0x54) discarding
      * the returned weak_ptr. m_player and m_player->field_0x240 must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Clears player flags 0, 0xD, 0xE, 0x36, 0x39 and 0x37, resets field_0xA0 bit 1, clears the
      * callback at field_0x68 via fn_800858B0, and calls fn_80078DD4. m_player must be non-null
      * (unchecked). */

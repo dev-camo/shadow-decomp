@@ -20,7 +20,7 @@ namespace Behavior {
 
 /* InitializeArgs payload for DriveVehicle (id 0x1B). No RTTI string is emitted in DriveVehicle
  * because it casts args with static_cast; class and member names and layout inferred from
- * DriveVehicle::fn_802EB530 and fn_802EB4B8. */
+ * DriveVehicle::fn_802EB530 and Initialize. */
 class InitializeArgsDriveVehicle : public InitializeArgs {
   public:
     InitializeArgsDriveVehicle(const boost::weak_ptr<Vehicle::TVehicleBase> &vehicle)
@@ -36,7 +36,7 @@ CHECK_SIZEOF(InitializeArgsDriveVehicle, 0x10);
  * member names are inferred. */
 class DriveVehicle : public Behavior {
   public:
-    /* Leaves m_state, m_timer and m_startPos uninitialized; fn_802EB4B8() must run before
+    /* Leaves m_state, m_timer and m_startPos uninitialized; Initialize() must run before
      * Update(). */
     DriveVehicle(const boost::shared_ptr<PlayerBase> &player);
     virtual ~DriveVehicle();
@@ -47,7 +47,7 @@ class DriveVehicle : public Behavior {
      * the vehicle, registers player option 0 and 1, stows category-5 weapon, sets driving flags
      * and motion 0xC, records start position/rotation, and updates the HUD vehicle meter. m_player
      * and referenced sub-tasks must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits DriveVehicle: clears driving flags, enables motion update, releases the vehicle via
      * fn_8007DDA4, and clears the HUD vehicle id. m_player and the entry fn_80178B5C returns for
      * m_player->field_0x54 must be non-null (unchecked). */

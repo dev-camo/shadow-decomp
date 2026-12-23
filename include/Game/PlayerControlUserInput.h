@@ -32,7 +32,7 @@ class UserInput : public ControlBase {
     UserInput(const boost::shared_ptr<PlayerBase> &player);
     virtual ~UserInput();
     /* Acquires the vehicle arrow via fn_8033A9B8 into m_indicator. Neither argument is read. */
-    virtual void fn_8009E1A4(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* No-op. */
     virtual void fn_8009E17C(int nextId);
     /* Reads player input, updates parallel-move / mission-slot / attack / action / stick / button

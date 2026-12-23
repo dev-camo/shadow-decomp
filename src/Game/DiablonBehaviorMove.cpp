@@ -12,7 +12,7 @@ class Move : public BehaviorBase {
   public:
     explicit Move(const boost::shared_ptr<Diablon> &diablon);
     virtual ~Move();
-    virtual void Enter(s32 previousId, const InitializeArgs &args);
+    virtual void Initialize(s32 previousId, const InitializeArgs &args);
     virtual void Exit(s32 nextId);
     virtual void Update(float dt);
 
@@ -30,7 +30,7 @@ Move::~Move() {}
 
 /* Preconditions: m_diablon, m_diablon->m_params, m_diablon->field_0x68, and the locked
  * m_diablon->m_target must be non-null (lock() result is dereferenced without a null check). */
-void Move::Enter(s32, const InitializeArgs &) {
+void Move::Initialize(s32, const InitializeArgs &) {
     m_diablon->field_0x88.Set(1);
     m_diablon->field_0x88.Set(3);
     m_diablon->field_0x88.Set(8);
@@ -54,9 +54,9 @@ void Move::Exit(s32) {
     m_diablon->field_0x88.Reset(8);
 }
 
-/* Preconditions: m_diablon and m_diablon->m_params must be non-null; Enter() must have initialized
- * m_targetPos, m_dir, and m_state; state 1 requires non-null m_diablon->field_0x68 when velocity
- * falls below the stop threshold. */
+/* Preconditions: m_diablon and m_diablon->m_params must be non-null; Initialize() must have
+ * initialized m_targetPos, m_dir, and m_state; state 1 requires non-null m_diablon->field_0x68 when
+ * velocity falls below the stop threshold. */
 void Move::Update(float dt) {
     Vector3 dir(0.0f, 0.0f, -1.0f * m_dir);
     dir = RotateY(dir, m_diablon->m_rotation.y);

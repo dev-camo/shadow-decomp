@@ -30,7 +30,7 @@ CHECK_SIZEOF(InitializeArgsHomingJump, 0x18);
  * names are inferred. */
 class HomingJump : public Behavior {
   public:
-    /* Leaves m_state, m_timer, and m_accel uninitialized; fn_802EB4B8() must run before
+    /* Leaves m_state, m_timer, and m_accel uninitialized; Initialize() must run before
      * Update(). */
     HomingJump(const boost::shared_ptr<PlayerBase> &player);
     virtual ~HomingJump();
@@ -44,14 +44,14 @@ class HomingJump : public Behavior {
      * fn_80077950(m_player->field_0x234, 4), plays motion 0x1D with blend 2.0f, sets m_state = 0
      * (required before Update() reads it), and calls fn_8034DF48(1, m_player->field_0x54).
      * m_player, m_player->field_0x230, and m_player->field_0x234 must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits HomingJump: clears player flags 0 and 0x35, resets field_0xA0 bits 2 and 6, and calls
      * fn_8007792C(m_player->field_0x234). m_player and m_player->field_0x234 must be non-null
      * (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Empty command-handler override. */
     virtual void fn_80072420(CharCommand *command);
-    /* Requires fn_802EB4B8() to have initialized m_state, m_timer, and m_accel before the first
+    /* Requires Initialize() to have initialized m_state, m_timer, and m_accel before the first
      * call. When m_state == 0, decrements m_timer by dt and either increments m_state (when
      * m_timer < 0.0f) or adds m_accel to m_player->field_0x24 via Vector3::Add. Always calls
      * m_player->fn_80079720() and fn_8009728C(m_player, 0); if fn_800B7B58(m_player) returns

@@ -30,7 +30,7 @@ bool PickupWeapon::fn_802EB530(int previousId, const InitializeArgs &args) {
     return true;
 }
 
-void PickupWeapon::fn_802EB4B8(int, const InitializeArgs &args) {
+void PickupWeapon::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsPickupWeapon *pickupArgs =
         dynamic_cast<const InitializeArgsPickupWeapon *>(&args);
     if (pickupArgs->m_target.expired()) {

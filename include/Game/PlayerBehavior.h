@@ -81,16 +81,20 @@ CHECK_SIZEOF(InitializeArgsWallJump, 0x20);
  * the class (inferred from their weak emission and vtable placement in
  * PlayerBehaviorElectricCircuit).
  *
- * Its vtable (0x80520030) leaves slots 1, 2, 3 and 5 pure. The pure slots are named after
+ * Its vtable (0x80520030) leaves slots 1, 2, 3 and 5 pure. Slots 1 and 3 are named after
  * Player::Behavior::Super's implementations and the others after their own implementations; their
- * purpose is unknown. Player::Executer's fn_800A7F14 calls slot 1 of a new behaviour with the m_id
- * of the current one (0x25 when there is none) and the arguments, and changes to the new behaviour
- * only when it returns true; it then calls slot 3 of the current behaviour with the new behaviour's
- * m_id and slot 2 of the new one with the same two arguments as slot 1. The executer's destructor
- * calls slot 3 with 0x25. The parameter types are inferred from those calls; Super's
- * implementations read none of them. The parameter of fn_80072420 is inferred from Super's
- * override, which marks the command as received; the base implementation is empty. Update's name is
- * inferred: Super's implementation runs its per-state update with the float. */
+ * purpose is unknown. Initialize's name is inferred from the class of its argument and from the
+ * North American Xbox release, which prints "WallJump: initialisation parameters invalid", in
+ * Japanese, when the arguments are not of the behaviour's own class (0x748E0, USA (GUPE8P)
+ * 0x80092C14; EdgeHang, ExternalControl, Jump and WallHang have the same check). Player::Executer's
+ * fn_800A7F14 calls slot 1 of a new behaviour with the m_id of the current one (0x25 when there is
+ * none) and the arguments, and changes to the new behaviour only when it returns true; it then
+ * calls slot 3 of the current behaviour with the new behaviour's m_id and Initialize of the new one
+ * with the same two arguments as slot 1. The executer's destructor calls slot 3 with 0x25. The
+ * parameter types are inferred from those calls; Super's implementations read none of them. The
+ * parameter of fn_80072420 is inferred from Super's override, which marks the command as received;
+ * the base implementation is empty. Update's name is inferred: Super's implementation runs its
+ * per-state update with the float. */
 class Behavior {
   public:
     /* Stores the shared pointer, the name and the id at 0x4, 0xC and 0x10 and clears the weak
@@ -100,7 +104,7 @@ class Behavior {
         : m_player(player), m_name(name), m_id(id), field_0x14() {}
     virtual ~Behavior() {}
     virtual bool fn_802EB530(int previousId, const InitializeArgs &args) = 0;
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args) = 0;
+    virtual void Initialize(int previousId, const InitializeArgs &args) = 0;
     virtual void fn_802EB454(int nextId) = 0;
     virtual void fn_80072420(CharCommand *) {}
     virtual void Update(float dt) = 0;

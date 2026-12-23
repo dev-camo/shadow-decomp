@@ -16,7 +16,7 @@ namespace Player {
 namespace Behavior {
 
 /* InitializeArgs payload for LineHang (id 0xE). No RTTI string is emitted in LineHang because it
- * casts args with static_cast; layout inferred from LineHang::fn_802EB530 and fn_802EB4B8. */
+ * casts args with static_cast; layout inferred from LineHang::fn_802EB530 and Initialize. */
 class InitializeArgsLineHang : public InitializeArgs {
   public:
     /* Takes line by value: TouchLineCommand::fn_801D9CFC (USA (GUPE8P) 0x8009BF04) copies the
@@ -36,7 +36,7 @@ CHECK_SIZEOF(InitializeArgsLineHang, 0x18);
  * inferred. */
 class LineHang : public Behavior {
   public:
-    /* Leaves m_mode, m_anchorPos, m_facing, m_gravity and m_blendTimer uninitialized; fn_802EB4B8()
+    /* Leaves m_mode, m_anchorPos, m_facing, m_gravity and m_blendTimer uninitialized; Initialize()
      * must run before Update(). */
     LineHang(const boost::shared_ptr<PlayerBase> &player);
     virtual ~LineHang();
@@ -48,7 +48,7 @@ class LineHang : public Behavior {
      * m_charInfo and m_line, sets player flags, selects hang mode and motion, sends RideCommand
      * when m_charInfo is live, resets m_blendTimer to 0.1f, plays sound 0x14, and triggers
      * vibration 10. m_player and referenced sub-tasks must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits LineHang: clears hang flags, sends LeaveCommand when m_charInfo is live, and sets
      * m_player->field_0x9C = 0.5f. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);

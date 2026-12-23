@@ -17,7 +17,7 @@ bool Landing::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void Landing::fn_802EB4B8(int, const InitializeArgs &) {
+void Landing::Initialize(int, const InitializeArgs &) {
     m_player->field_0xA8.Set(0);
     m_player->field_0xA8.Set(0x3E);
     m_player->field_0xA0.Reset(0);

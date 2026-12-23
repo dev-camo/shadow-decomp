@@ -100,7 +100,7 @@ void ControllerImpl::fn_8009F574(const boost::shared_ptr<Control::Factory> &fact
 /* Makes the control that the factory returns for the id of args the current one. A current
  * control, if there is one, is first given that id through its fn_8009E17C and released; the new
  * control, if there is one, is then given the id of the control it replaces (0 when there was
- * none) and args through its fn_8009E1A4. Always returns true. */
+ * none) and args through its Initialize. Always returns true. */
 bool ControllerImpl::fn_8009F398(const Control::InitializeArgs &args) {
     int previousId = 0;
     boost::shared_ptr<Control::ControlBase> control = m_factory->fn_800AECC8(args.m_id);
@@ -113,7 +113,7 @@ bool ControllerImpl::fn_8009F398(const Control::InitializeArgs &args) {
 
     m_control = control;
     if (m_control.get() != 0) {
-        m_control->fn_8009E1A4(previousId, args);
+        m_control->Initialize(previousId, args);
     }
 
     return true;

@@ -72,7 +72,7 @@ bool LineHang::fn_802EB530(int, const InitializeArgs &args) {
     return false;
 }
 
-void LineHang::fn_802EB4B8(int previousId, const InitializeArgs &args) {
+void LineHang::Initialize(int previousId, const InitializeArgs &args) {
     const InitializeArgsLineHang &hangArgs = static_cast<const InitializeArgsLineHang &>(args);
     m_flags.Clear();
     m_charInfo = hangArgs.m_charInfo;

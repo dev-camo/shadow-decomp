@@ -13,7 +13,7 @@ namespace Behavior {
  * member names are inferred. */
 class Ottotto : public Behavior {
   public:
-    /* Leaves m_state uninitialized; fn_802EB4B8() must run before Update(). */
+    /* Leaves m_state uninitialized; Initialize() must run before Update(). */
     Ottotto(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Ottotto();
     /* Always returns true. */
@@ -21,10 +21,10 @@ class Ottotto : public Behavior {
     /* Enters Ottotto: sets flags 0 and 2, plays motion 0xB with blend 0.0f, and initializes
      * m_state = 0 (required before Update() reads it). m_player and m_player->field_0x230 must be
      * non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Ottotto: clears flag 0. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
-    /* Requires fn_802EB4B8() to have initialized m_state before the first call. When m_state == 0,
+    /* Requires Initialize() to have initialized m_state before the first call. When m_state == 0,
      * plays sound 0x15 on m_player->field_0x240 and increments m_state. Always calls
      * m_player->fn_80079720() and fn_8009728C(m_player, 0); when fn_800A9E1C(m_player) returns
      * true, requests behaviour 0 via m_player->field_0x22C->fn_800A7F14(InitializeArgs(0)) (the

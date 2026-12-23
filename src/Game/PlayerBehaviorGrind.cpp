@@ -69,7 +69,7 @@ bool Grind::fn_802EB530(int, const InitializeArgs &args) {
     return !(toRail.LengthSquared() > s_enterRadius * s_enterRadius);
 }
 
-void Grind::fn_802EB4B8(int, const InitializeArgs &args) {
+void Grind::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsGrind &grindArgs = static_cast<const InitializeArgsGrind &>(args);
     fn_80076A58(&m_rail, grindArgs.m_handle);
     fn_800ABAA4(&m_rail, true);

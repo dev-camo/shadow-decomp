@@ -1,5 +1,5 @@
-/* Player::Behavior::Jump (class name from RTTI): Jump behaviour. File name inferred from the
- * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
+/* Player::Behavior::Jump (class name from RTTI): Jump behaviour. File name inferred from the class.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/PlayerBehaviorJump.h"
 #include "Game/CharCommand.h"
@@ -57,7 +57,7 @@ bool Jump::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void Jump::fn_802EB4B8(int previousId, const InitializeArgs &args) {
+void Jump::Initialize(int previousId, const InitializeArgs &args) {
     const InitializeArgsJump *jumpArgs = dynamic_cast<const InitializeArgsJump *>(&args);
     m_player->field_0xA8.Reset(2);
     m_player->field_0xA8.Set(4);

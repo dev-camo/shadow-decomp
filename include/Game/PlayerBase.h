@@ -251,7 +251,7 @@ class PlayerBase : public PlayerObject {
     virtual void fn_80073AA8() = 0;
     virtual void fn_80073A80() = 0;
     virtual bool fn_80073A20() = 0;
-    /* Empty here; Player::Behavior::Throw::fn_802EB4B8 passes a PickupCharInfo weak_ptr to
+    /* Empty here; Player::Behavior::Throw::Initialize passes a PickupCharInfo weak_ptr to
      * fn_800735F8 (USA (GUPE8P) 0x8008FF08), and the call at 0x80076E40-50 to fn_800735FC passes
      * only this. */
     virtual void fn_800735F8(const boost::weak_ptr<PickupCharInfo> &target) {}

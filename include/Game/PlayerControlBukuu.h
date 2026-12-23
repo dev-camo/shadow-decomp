@@ -30,7 +30,7 @@ class Bukuu : public ControlBase {
      * makes, with 0x401, from the camera mode that fn_8026F6A4 creates for 3, 0 and the word at
      * 0x54 of the player. Then calls fn_8007939C for the player with true and clears m_flags.
      * Neither argument is read. */
-    virtual void fn_8009E1A4(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Sends the player a Player::EndExternalControlCommand (with 2), resets m_cameraEntry with
      * fn_8026F444 when the player is a Player::Player and calls fn_8007939C for the player with
      * false. The argument is not read. */
@@ -46,7 +46,7 @@ class Bukuu : public ControlBase {
 
     /* 0x14 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> m_cameraEntry;
     /* Bit 0 is set by the updates in which the player's executer has a current behaviour whose id
-     * is 0x20 (Player::Executer::fn_800A7EEC); fn_8009E1A4 clears it. */
+     * is 0x20 (Player::Executer::fn_800A7EEC); Initialize clears it. */
     /* 0x1C */ UnkBitFlags_80014E04 m_flags;
 };
 CHECK_SIZEOF(Bukuu, 0x20);

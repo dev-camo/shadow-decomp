@@ -32,7 +32,7 @@ bool SomethingHang::fn_802EB530(int, const InitializeArgs &) {
     return !m_player->field_0xA8.Test(0x1E);
 }
 
-void SomethingHang::fn_802EB4B8(int, const InitializeArgs &args) {
+void SomethingHang::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsSomethingHang &hangArgs =
         static_cast<const InitializeArgsSomethingHang &>(args);
     m_target = hangArgs.m_target;

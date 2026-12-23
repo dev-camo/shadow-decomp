@@ -13,7 +13,7 @@ namespace Behavior {
 
 /* Player::Behavior::InitializeArgsLaunch (class name from RTTI, with
  * Player::Behavior::InitializeArgs as its only base): the arguments for Launch (id 0x17),
- * 0xC bytes. Layout inferred from Launch::fn_802EB4B8's read of the flag word at 0x8. */
+ * 0xC bytes. Layout inferred from Launch::Initialize's read of the flag word at 0x8. */
 class InitializeArgsLaunch : public InitializeArgs {
   public:
     InitializeArgsLaunch(u32 arg) : InitializeArgs(0x17), field_0x8(arg) {}
@@ -28,7 +28,7 @@ CHECK_SIZEOF(InitializeArgsLaunch, 0xC);
  * inferred. */
 class Launch : public Behavior {
   public:
-    /* Leaves m_launchDir uninitialized; fn_802EB4B8() must run before Update(). */
+    /* Leaves m_launchDir uninitialized; Initialize() must run before Update(). */
     Launch(const boost::shared_ptr<PlayerBase> &player);
     virtual ~Launch();
     /* Always returns true. */
@@ -45,7 +45,7 @@ class Launch : public Behavior {
      *   m_player->field_0x23C (kind 1).
      * m_player, m_player->field_0x230, m_player->field_0x234 (when m_flags bit 0 is set), and
      * m_player->field_0x23C (when spawning effect 0x5C) must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits Launch: clears player flags 0, 0x38, and 0x40, resets field_0xA0 bit 7, calls
      * m_player->field_0x230->fn_800AA700(false), and when m_flags bit 0 is set resets field_0xA0
      * bit 2 (unless nextId == 2), clears player flag 0x35, and calls
@@ -54,7 +54,7 @@ class Launch : public Behavior {
     virtual void fn_802EB454(int nextId);
     /* Empty command-handler override. */
     virtual void fn_80072420(CharCommand *command);
-    /* Requires fn_802EB4B8() to have initialized m_launchDir before the first call. Adds
+    /* Requires Initialize() to have initialized m_launchDir before the first call. Adds
      * m_player->field_0xB8 * 220.0f to m_player->field_0x24 via Vector3::Add, calls
      * m_player->fn_80079720() and fn_8009728C(m_player, 0). When m_player->field_0xA4 bit 8 is
      * set, sets player flag 0x40; otherwise, if the dot product of normalized m_player->field_0x18

@@ -34,7 +34,7 @@ bool Super::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void Super::fn_802EB4B8(int, const InitializeArgs &) {
+void Super::Initialize(int, const InitializeArgs &) {
     UnkManager_80078C88Singleton::Instance()->AddRef(kSuperManagerEntry);
     m_player->field_0xA0.Set(2);
     m_player->field_0xA0.Set(7);

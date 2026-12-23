@@ -14,7 +14,7 @@ namespace Behavior {
 
 /* Player::Behavior::InitializeArgsElectricCircuit (class name from RTTI, with
  * Player::Behavior::InitializeArgs as its only base): the arguments for ElectricCircuit (id 0x21),
- * 0x14 bytes. ElectricCircuit::fn_802EB4B8 copies field_0x8 into m_handle and passes field_0x10 to
+ * 0x14 bytes. ElectricCircuit::Initialize copies field_0x8 into m_handle and passes field_0x10 to
  * fn_800ABAA4. */
 class InitializeArgsElectricCircuit : public InitializeArgs {
   public:
@@ -32,7 +32,7 @@ CHECK_SIZEOF(InitializeArgsElectricCircuit, 0x14);
  * and private member names are inferred. */
 class ElectricCircuit : public Behavior {
   public:
-    /* Leaves m_up, m_forward, m_speed, and m_state uninitialized; fn_802EB4B8() initializes m_up,
+    /* Leaves m_up, m_forward, m_speed, and m_state uninitialized; Initialize() initializes m_up,
      * m_speed, and m_state before Update() runs. */
     ElectricCircuit(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ElectricCircuit();
@@ -43,7 +43,7 @@ class ElectricCircuit : public Behavior {
      * seeds m_speed and m_up from the player, sets player flags 0xA, 0x31, 0x34, 0x38 and clears
      * flag 2, plays motion 6, calls fn_800A2AD8 and fn_8034DF48(1, -2), and sets m_state = 0.
      * m_player and its field_0x230 and field_0x23C must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits ElectricCircuit: clears player flags 0xA, 0x31, 0x34, 0x38, resets m_handle, zeroes
      * player pitch and roll via DegreesToRadians(0.0f), and calls fn_800A2A78 and
      * fn_8034DF48(5, -2). m_player and its field_0x23C must be non-null (unchecked). */
@@ -56,7 +56,7 @@ class ElectricCircuit : public Behavior {
     /* Advances the 3-state ElectricCircuit loop (0: move to 1 and play sound 0x722F; 1: advance
      * along m_handle via fn_80076390 and play loop sound 0x7230 while moving, or move to 2 when
      * finished; 2: request Jump with normalized velocity and rescale velocity to 250 units a second
-     * when non-zero). Requires fn_802EB4B8() to have initialized m_state first; m_player and its
+     * when non-zero). Requires Initialize() to have initialized m_state first; m_player and its
      * field_0x22C must be non-null when reached (unchecked). */
     virtual void Update(float dt);
     /* Empty override. */

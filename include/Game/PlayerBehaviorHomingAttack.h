@@ -25,7 +25,7 @@ namespace Behavior {
 
 /* Player::Behavior::InitializeArgsHomingAttack (class name and base from RTTI): InitializeArgs
  * payload for HomingAttack (id 0x8). Member name and layout inferred from
- * HomingAttack::fn_802EB4B8. */
+ * HomingAttack::Initialize. */
 class InitializeArgsHomingAttack : public InitializeArgs {
   public:
     /* Takes target by value: HomingAttackCommand::fn_801D9CFC (USA (GUPE8P) 0x8009C59C) copies the
@@ -43,7 +43,7 @@ CHECK_SIZEOF(InitializeArgsHomingAttack, 0x10);
  * names are inferred. */
 class HomingAttack : public Behavior {
   public:
-    /* Leaves m_state, m_turnRate and m_timer uninitialized; fn_802EB4B8() must run before
+    /* Leaves m_state, m_turnRate and m_timer uninitialized; Initialize() must run before
      * Update(). */
     HomingAttack(const boost::shared_ptr<PlayerBase> &player);
     virtual ~HomingAttack();
@@ -55,7 +55,7 @@ class HomingAttack : public Behavior {
      * collision and attack callbacks, calls fn_800A2D54(field_0x23C, 5.0f) and
      * fn_80077950(field_0x234, 7), and resets m_state and m_timer. m_player and referenced
      * sub-tasks must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits HomingAttack: clears flags and collision callback, calls fn_800A2D30(field_0x23C),
      * clears flag 0x35 and calls fn_8007792C(field_0x234) when nextId != 9 (HomingJump), and
      * clears the attack callback via fn_800778B8. m_player and referenced sub-tasks must be

@@ -40,7 +40,7 @@ bool SpinDash::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void SpinDash::fn_802EB4B8(int, const InitializeArgs &) {
+void SpinDash::Initialize(int, const InitializeArgs &) {
     m_player->field_0xA8.Set(0x3E);
     m_player->field_0xA0.Set(1);
     m_player->field_0xA8.Set(0);

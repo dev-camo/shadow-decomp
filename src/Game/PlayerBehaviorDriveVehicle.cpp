@@ -64,7 +64,7 @@ bool DriveVehicle::fn_802EB530(int, const InitializeArgs &args) {
     return false;
 }
 
-void DriveVehicle::fn_802EB4B8(int, const InitializeArgs &args) {
+void DriveVehicle::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsDriveVehicle &vehArgs =
         static_cast<const InitializeArgsDriveVehicle &>(args);
     m_flags.Clear();

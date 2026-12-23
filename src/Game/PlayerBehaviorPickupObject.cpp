@@ -42,7 +42,7 @@ bool PickupObject::fn_802EB530(int, const InitializeArgs &args) {
     return true;
 }
 
-void PickupObject::fn_802EB4B8(int, const InitializeArgs &args) {
+void PickupObject::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsPickupObject &pickupArgs =
         dynamic_cast<const InitializeArgsPickupObject &>(args);
     m_player->fn_8007922C();

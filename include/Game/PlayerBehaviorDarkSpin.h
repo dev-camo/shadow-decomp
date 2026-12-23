@@ -22,7 +22,7 @@ namespace Behavior {
 
 /* Player::Behavior::InitializeArgsDarkSpin (class name from RTTI at 0x804B1BA8, with
  * Player::Behavior::InitializeArgs as its only base): the arguments for DarkSpin (id 0x13),
- * 0x10 bytes. DarkSpin::fn_802EB4B8 reads field_0x8 as the UnkHandle_800ABCE8 to copy. */
+ * 0x10 bytes. DarkSpin::Initialize reads field_0x8 as the UnkHandle_800ABCE8 to copy. */
 class InitializeArgsDarkSpin : public InitializeArgs {
   public:
     InitializeArgsDarkSpin(const UnkHandle_800ABCE8 &handle)
@@ -38,7 +38,7 @@ CHECK_SIZEOF(InitializeArgsDarkSpin, 0x10);
  * member names are inferred. */
 class DarkSpin : public Behavior {
   public:
-    /* Leaves m_speed and m_state uninitialized; fn_802EB4B8() must run before Update(). */
+    /* Leaves m_speed and m_state uninitialized; Initialize() must run before Update(). */
     DarkSpin(const boost::shared_ptr<PlayerBase> &player);
     virtual ~DarkSpin();
     /* Always returns true. */
@@ -47,13 +47,13 @@ class DarkSpin : public Behavior {
      * handle, starts the loop sound, and initializes m_speed and m_state = 0 (required before
      * Update() reads m_state). m_player and its field_0x230 (PlayerMotion) and field_0x240
      * (SoundBase) must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits DarkSpin: restores player flags/pitch-roll, releases m_handle, stops m_sound and
      * m_effect. m_player must be non-null (unchecked). */
     virtual void fn_802EB454(int nextId);
     /* Empty override. */
     virtual void fn_80072420(CharCommand *command);
-    /* Requires fn_802EB4B8() to have initialized m_state before the first call. Advances the
+    /* Requires Initialize() to have initialized m_state before the first call. Advances the
      * 3-state DarkSpin loop (0: start effect and move to 1; 1: advance along m_handle and move to
      * 2 when finished; 2: play sound 0x1F, stop m_sound and m_effect, and request Jump via
      * fn_800A7F14 -- if the executer declines, m_state remains 2 and a later Update() can repeat

@@ -29,7 +29,7 @@ bool GroundAttack::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void GroundAttack::fn_802EB4B8(int, const InitializeArgs &) {
+void GroundAttack::Initialize(int, const InitializeArgs &) {
     m_comboStep = 1;
     m_flags.Clear();
     m_player->field_0xA8.Set(0x3E);

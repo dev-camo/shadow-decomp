@@ -32,7 +32,7 @@ bool DarkSpin::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void DarkSpin::fn_802EB4B8(int, const InitializeArgs &args) {
+void DarkSpin::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsDarkSpin &darkSpinArgs = static_cast<const InitializeArgsDarkSpin &>(args);
     fn_80076A58(&m_handle, darkSpinArgs.field_0x8);
     fn_800ABAA4(&m_handle, true);

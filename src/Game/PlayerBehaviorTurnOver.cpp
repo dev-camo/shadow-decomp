@@ -32,7 +32,7 @@ bool TurnOver::fn_802EB530(int, const InitializeArgs &args) {
     return true;
 }
 
-void TurnOver::fn_802EB4B8(int, const InitializeArgs &args) {
+void TurnOver::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsTurnOver &turnArgs = dynamic_cast<const InitializeArgsTurnOver &>(args);
     m_player->field_0xA0.Set(1);
     m_player->field_0x230->fn_8006CB7C(0x1C, 5.0f);

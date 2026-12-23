@@ -18,7 +18,7 @@ namespace Behavior {
  * names are inferred. */
 class ChaosBlast : public Behavior {
   public:
-    /* Leaves m_state, m_radius and m_timer uninitialized; fn_802EB4B8() must run before
+    /* Leaves m_state, m_radius and m_timer uninitialized; Initialize() must run before
      * Update(). */
     ChaosBlast(const boost::shared_ptr<PlayerBase> &player);
     virtual ~ChaosBlast();
@@ -34,7 +34,7 @@ class ChaosBlast : public Behavior {
      * m_player->field_0x54, 3.0f), and calls
      * m_player->SetIgnoreCameraTranparent(m_player->field_0x54, true). m_player and referenced
      * sub-tasks must be non-null (unchecked). */
-    virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
+    virtual void Initialize(int previousId, const InitializeArgs &args);
     /* Exits ChaosBlast: resets player flags 0x16 and 0x35, calls m_player->fn_8007939C(false),
      * stops the attack via fn_8007792C, clears m_player->field_0x74, stops the shake of camera unit
      * 0, calls fn_801D3838(0), and calls m_player->SetIgnoreCameraTranparent(m_player->field_0x54,

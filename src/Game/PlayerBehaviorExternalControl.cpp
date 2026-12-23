@@ -28,7 +28,7 @@ bool ExternalControl::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void ExternalControl::fn_802EB4B8(int, const InitializeArgs &args) {
+void ExternalControl::Initialize(int, const InitializeArgs &args) {
     const InitializeArgsExternalControl *extArgs =
         dynamic_cast<const InitializeArgsExternalControl *>(&args);
     m_controller = extArgs->field_0x8;

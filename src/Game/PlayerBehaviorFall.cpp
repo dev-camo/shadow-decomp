@@ -30,7 +30,7 @@ bool Fall::fn_802EB530(int, const InitializeArgs &) {
     return true;
 }
 
-void Fall::fn_802EB4B8(int previousId, const InitializeArgs &) {
+void Fall::Initialize(int previousId, const InitializeArgs &) {
     m_player->field_0xA8.Reset(2);
     m_player->field_0xA8.Set(0);
     m_player->field_0xA0.Set(3);
