@@ -258,7 +258,7 @@ inline bool IsBattleEvent(int eventId) {
  * so four addresses built from the .rodata base differ (0x2C, 0x3C, 0x4C and 0x60 here against
  * 0xAC, 0xBC, 0xCC and 0xE0), and r4 and r5 are swapped in three places. */
 void TPjsEventActionManager::Update() {
-    if (fn_80044E10() == 0 &&
+    if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR &&
         (UnkObjectSingleton_80051734::Instance()->GetElement(4).field_0x8 & 0x400) == 0x400 &&
         !UnkObject_801723E0::Instance()->field_0x8 && lbl_8057D6A0.field_0xCC.field_0x5) {
         field_0x34 = true;
@@ -272,7 +272,7 @@ void TPjsEventActionManager::Update() {
         fn_80173878(1.0f, 0, 1);
         if (lbl_805EF2AC[(field_0x2C + 1) % 2] == 0 ||
             lbl_805EF2AC[fn_80172F80(this)]->field_0x60 == 7) {
-            if (fn_80044E10() == 1) {
+            if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
                 Finish();
                 return;
             }
@@ -478,14 +478,6 @@ TPjsEventActionManager::~TPjsEventActionManager() {
  * the manager, which the body does not read. */
 extern "C" void fn_801738E4(TPjsEventActionManager *manager) {
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->ReleaseAll();
-}
-
-extern "C" void fn_80173878(float value, int arg2, int arg3) {
-    UnkManagerSingleton_80044254::Instance()->FadeOut(value, arg2, arg3);
-}
-
-extern "C" void fn_80173834(float value, int arg2) {
-    UnkManagerSingleton_80044254::Instance()->FadeIn(value, arg2);
 }
 
 /* Creates the manager for eventId when obj has a parent task, then records the event's movie as

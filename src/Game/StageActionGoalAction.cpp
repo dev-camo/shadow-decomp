@@ -28,7 +28,6 @@
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8003A840.h"
-#include "Game/fn_80204874.h"
 #include "Game/NpcManage.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80178678.h"
@@ -84,7 +83,7 @@ GoalAction::~GoalAction() {
 void GoalAction::fn_8017458C() {
     switch (m_state) {
     case 0:
-        if (fn_80044E10() == 1) {
+        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             m_timer -= lbl_8057D6A0.field_0xC.field_0x0;
             if (m_timer > 0) {
                 return;
@@ -253,7 +252,7 @@ void GoalAction::fn_8017458C() {
             static const RwRGBA s_black = {0, 0, 0, 0};
             fn_80204874(&s_black);
             fn_80173878(1.0f, 0, 1);
-            if (fn_80044E10() == 1) {
+            if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
                 UnkEntry_801D3140 entry;
                 if (fn_8025D41C(
                         Sonicteam::System::Singleton<
@@ -295,13 +294,13 @@ void GoalAction::fn_8017458C() {
             static const RwRGBA s_black = {0, 0, 0, 0};
             fn_80204874(&s_black);
             fn_80173878(1.0f, 0, 1);
-            if (fn_80044E10() == 1) {
+            if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
                 m_state = 10;
             }
         }
         break;
     case 7:
-        if (fn_80044E10() == 1) {
+        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             if (m_timer == 0) {
                 lbl_8057D6A0.field_0xCC.field_0x5 = 1;
                 fn_801742E0(UnkObject_801723E0::Instance());
@@ -335,7 +334,7 @@ void GoalAction::fn_8017458C() {
         }
         break;
     case 10:
-        if (fn_80044E10() == 1) {
+        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             if (lbl_8057D6A0.field_0xA8.field_0x9 != 0) {
                 UnkManager_80074470 *mgr = UnkManager_80074470::Instance();
                 mgr->field_0x10 = 6;
@@ -403,16 +402,6 @@ void GoalAction::fn_8017458C() {
     }
     m_prevTimer = m_timer;
 }
-
-} // namespace StageAction
-
-extern "C" void fn_802051F8(float value) {
-    UnkManager_80044254 *mgr = UnkManagerSingleton_80044254::Instance();
-    mgr->m_duration = value;
-    mgr->m_rate = 1.0f / value;
-}
-
-namespace StageAction {
 
 void GoalAction::fn_802050A0() {
     static const RwRGBA s_white = {255, 255, 255, 255};

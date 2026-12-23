@@ -2,8 +2,8 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/StageAction.h"
 #include "Game/TPauseManager.h"
-#include "Game/TPjsEventActionManager.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkObject_800B74B4.h"
 #include <dolphin/types.h>

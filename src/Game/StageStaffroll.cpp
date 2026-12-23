@@ -2,7 +2,6 @@
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/StageManager.h"
 #include "Game/NowLoading.h"
-#include "Game/TPjsEventActionManager.h"
 #include "Game/UnkManager_80044254.h"
 
 StageStaffroll::StageStaffroll(int arg0, int arg1) : StageBase::Base(3) {
@@ -16,7 +15,7 @@ StageStaffroll::~StageStaffroll() {}
 int StageStaffroll::UnkSlot1() {
     if (fn_80342388() != 0) {
         fn_80173878(1.0f, 0, 1);
-        if (fn_80044E10() == 1) {
+        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             return 8;
         }
     }

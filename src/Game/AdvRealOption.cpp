@@ -10,7 +10,6 @@
 #include "Game/Singleton.h"
 #include "Game/TCsdSystem.h"
 #include "Game/TGameDefaultParam.h"
-#include "Game/TPjsEventActionManager.h"
 #include "Game/TPjsSceneTour.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
@@ -508,7 +507,7 @@ void Phase::phaseImpl::fn_802B8E14() {
     m_ready = true;
     switch (m_step) {
     case 0:
-        if (fn_80044E10() == 1 &&
+        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED &&
             fn_802E5810(
                 Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance())) {
             m_step = 1;
@@ -528,7 +527,7 @@ void Phase::phaseImpl::fn_802B8E14() {
         }
         break;
     case 3:
-        if (fn_80044E10() == 0) {
+        if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR) {
             fn_802B9BB4(1, true);
         }
         break;

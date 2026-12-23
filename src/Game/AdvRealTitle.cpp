@@ -9,7 +9,6 @@
 #include "Game/StageManager.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/TCsdSystem.h"
-#include "Game/TPjsEventActionManager.h"
 #include "Game/TPjsSceneTour.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
@@ -254,7 +253,7 @@ void Phase::phaseImpl::fn_802BDE90() {
 /* Fades out, then stops the music and goes to phase 0 (state 7). */
 void Phase::phaseImpl::fn_802BDE40() {
     fn_80173878(1.0f, 0, 1);
-    if (fn_80044E10() == 1) {
+    if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
         Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
             ->fn_802C839C(0);
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(

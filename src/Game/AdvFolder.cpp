@@ -6,6 +6,7 @@
 #include "Game/Singleton.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/TPjsEventActionManager.h"
+#include "Game/UnkManager_80044254.h"
 #include "Game/UnkObject_802B585C.h"
 #include "Game/UnkObject_802B7534.h"
 #include "Game/UnkObject_802BF214.h"

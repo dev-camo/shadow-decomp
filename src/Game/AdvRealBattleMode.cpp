@@ -8,7 +8,6 @@
 #include "Game/Singleton.h"
 #include "Game/StageManager.h"
 #include "Game/StageSequenceManager.h"
-#include "Game/TPjsEventActionManager.h"
 #include "Game/UnkCharacterId.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
@@ -582,7 +581,7 @@ bool Phase::phaseImpl::fn_802C1B24() {
         m_step = 1;
         break;
     case 1:
-        if (fn_80044E10() == 1) {
+        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
                 ->fn_802B7528(field_0x34);
         }

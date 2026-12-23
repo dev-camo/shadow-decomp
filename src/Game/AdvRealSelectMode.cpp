@@ -20,7 +20,6 @@
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/TPjsEventActionManager.h"
 #include "Game/TPjsSceneTour.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkMenuSettings_802B9EBC.h"
@@ -1107,7 +1106,7 @@ void Phase::phaseImpl::fn_802C4828() {
 
 /* State 3: once the fade is done, stops the music and returns to phase 0. */
 void Phase::phaseImpl::fn_802C47E8() {
-    if (fn_80044E10() == 1) {
+    if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
         Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
             ->fn_802C839C(0);
         Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(

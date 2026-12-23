@@ -125,10 +125,10 @@ class TPauseManager : public Task, public HandleUser {
      * to stay, 2 to go to state 4, or fn_801E333C's result (1, 3 or 4) for a confirmed entry. */
     int fn_801E3404();
     /* Returns -1 unless the word at 0x8 of UnkManager_80074470 is 3, its word at 0xC is 0,
-     * fn_80044E10 returns 0 and the state is not 0. Then it returns 0 when field_0x4D is set and
-     * bit 0x400 of the first pad's word at 0x8 is set, 1 when the byte at 0xB2 of lbl_8057D6A0 and
-     * field_0x4D are set and that bit of the second pad's word is set, otherwise field_0x54 when it
-     * is not negative, or -1. */
+     * fn_80044E10 returns STATE_CLEAR and the state is not 0. Then it returns 0 when field_0x4D is
+     * set and bit 0x400 of the first pad's word at 0x8 is set, 1 when the byte at 0xB2 of
+     * lbl_8057D6A0 and field_0x4D are set and that bit of the second pad's word is set, otherwise
+     * field_0x54 when it is not negative, or -1. */
     int fn_801E3A28();
     /* Under the same conditions as fn_801E3A28's first checks, stores in field_0x54 1 when pad
      * equals the second pad's index (word 1 of UnkObject_80051734's field_0x11C) and 0

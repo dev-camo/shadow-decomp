@@ -10,9 +10,9 @@
 /* TPjsEventActionFade (class name from RTTI): a task that the event code creates through
  * fn_80328DDC. What it does depends on the kind its constructor receives (behaviour inferred):
  * - kind 1: the constructor passes 1/6 to fn_802051F8 and the colour (255, 255, 255, 255) to
- *   fn_80204874 and calls fn_80173878(1.0f, 0, 1). Update waits until fn_80044E10 returns 1, then
- *   calls fn_80173834(0.0f, 1); at a later update, once fn_80044E10 returns 0, it marks the task
- *   finished.
+ *   fn_80204874 and calls fn_80173878(1.0f, 0, 1). Update waits until fn_80044E10 returns
+ *   STATE_COVERED, then calls fn_80173834(0.0f, 1); at a later update, once fn_80044E10 returns
+ *   STATE_CLEAR, it marks the task finished.
  * - kind 2: the constructor makes the same calls with 1/12 and the colour (0, 0, 0, 0); the first
  *   Update marks the task finished.
  * - kind 3: the constructor creates a draw layer whose callback, OnDraw, fills the rectangle from
@@ -37,7 +37,7 @@ class TPjsEventActionFade : public Task {
     /* The value that kinds 1 and 2 pass to fn_802051F8; the other kinds leave it unset. */
     /* 0x2C */ float field_0x2C;
     /* Set by the constructor. Kind 1's Update clears it at the update in which fn_80044E10
-     * returns 1 and it calls fn_80173834. */
+     * returns STATE_COVERED and it calls fn_80173834. */
     /* 0x30 */ bool field_0x30;
     /* Set only by kind 3. */
     /* 0x34 */ RwRect m_rect;

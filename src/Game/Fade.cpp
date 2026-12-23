@@ -1,7 +1,7 @@
 /* The screen fade and its tasks, SonicteamUSA::System::Fade::FadeTask and FadeDrawTask (USA
  * (GUPE8P) 0x80044148..0x80044E34). File name inferred from the namespace of the two tasks
  * (RTTI). Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first); each inline function comes before its first caller. */
+ * first). */
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkFilePath_80051810.h"
 #include "Game/NowLoading.h"
@@ -13,19 +13,6 @@ static const RwV2d s_logoPositions[4] = {
 static const RwV2d s_logoUVs[4] = {{0.0f, 0.0f}, {1.0f, 0.0f}, {0.0f, 1.0f}, {1.0f, 1.0f}};
 
 static const RwRGBA s_black = {0, 0, 0, 0};
-static const char s_readMode[] = "r";
-static const char s_logoName[] = "logo";
-
-inline void UnkManager_80044254::UpdateVertexColors() {
-    RwInt32 alpha = s_colorScale * m_alpha;
-
-    for (int i = 0; i < 40; i++) {
-        m_vertices[i].emissiveColor.red = m_color.red;
-        m_vertices[i].emissiveColor.green = m_color.green;
-        m_vertices[i].emissiveColor.blue = m_color.blue;
-        m_vertices[i].emissiveColor.alpha = alpha;
-    }
-}
 
 namespace SonicteamUSA {
 namespace System {
@@ -58,7 +45,7 @@ class FadeDrawTask : public Task {
     }
     virtual ~FadeDrawTask() {}
     virtual void Update(float dt) {
-        if (fn_80044E10() != 0) {
+        if (fn_80044E10() != UnkManager_80044254::STATE_CLEAR) {
             UnkManagerSingleton_80044254::Instance()->Draw();
         }
     }
@@ -76,31 +63,31 @@ void UnkManager_80044254::Update(float dt) {
     float logoTimer = m_logoTimer;
     m_logoTimer = 0.0f;
 
-    if (m_state >= 2) {
+    if (m_state >= STATE_FADING_IN) {
         float step = dt * m_rate;
 
-        if (m_state == 2) {
+        if (m_state == STATE_FADING_IN) {
             m_alpha -= step;
             if (m_alpha <= m_target) {
                 m_alpha = m_target;
                 if (m_alpha <= 0.0f) {
-                    m_state = 0;
+                    m_state = STATE_CLEAR;
                 } else {
-                    m_state = 1;
+                    m_state = STATE_COVERED;
                 }
             }
         } else {
             m_alpha += step;
             if (m_alpha >= m_target) {
                 m_alpha = m_target;
-                m_state = 1;
+                m_state = STATE_COVERED;
             }
             if (m_showLogo && (1.0f - m_alpha) * m_duration <= 0.2f) {
                 m_logoTimer = 0.4f;
             }
         }
         UpdateVertexColors();
-    } else if (m_state == 1) {
+    } else if (m_state == STATE_COVERED) {
         if ((m_alpha >= 1.0f || m_showLogo) && !fn_802BEB68()) {
             m_logoTimer += logoTimer + dt;
         }
@@ -144,7 +131,7 @@ void UnkManager_80044254::Draw() {
     }
 
     if (m_logoAlpha > 0.0f && m_color.red == 0 && m_color.green == 0 && m_color.blue == 0) {
-        RwUInt32 alpha = s_colorScale * m_logoAlpha;
+        RwUInt32 alpha = 255.0f * m_logoAlpha;
 
         for (int i = 0; i < 4; i++) {
             m_logoVertices[i].emissiveColor.red = 255;
@@ -165,13 +152,13 @@ void UnkManager_80044254::Draw() {
 void UnkManager_80044254::FadeIn(float target, BOOL fromCurrent) {
     m_showLogo = FALSE;
     if (fromCurrent) {
-        if (m_state != 0 && m_state != 2) {
-            m_state = 2;
+        if (m_state != STATE_CLEAR && m_state != STATE_FADING_IN) {
+            m_state = STATE_FADING_IN;
             m_target = target;
             UpdateVertexColors();
         }
     } else {
-        m_state = 2;
+        m_state = STATE_FADING_IN;
         m_alpha = 1.0f;
         m_target = target;
         UpdateVertexColors();
@@ -181,13 +168,13 @@ void UnkManager_80044254::FadeIn(float target, BOOL fromCurrent) {
 void UnkManager_80044254::FadeOut(float target, BOOL showLogo, BOOL fromCurrent) {
     m_showLogo = showLogo;
     if (fromCurrent) {
-        if (m_state != 1 && m_state != 3) {
-            m_state = 3;
+        if (m_state != STATE_COVERED && m_state != STATE_FADING_OUT) {
+            m_state = STATE_FADING_OUT;
             m_target = target;
             UpdateVertexColors();
         }
     } else {
-        m_state = 3;
+        m_state = STATE_FADING_OUT;
         m_alpha = 0.0f;
         m_target = target;
         UpdateVertexColors();
@@ -197,9 +184,9 @@ void UnkManager_80044254::FadeOut(float target, BOOL showLogo, BOOL fromCurrent)
 void UnkManager_80044254::SetAlpha(float alpha) {
     m_alpha = alpha;
     if (alpha == 0.0f) {
-        m_state = 0;
+        m_state = STATE_CLEAR;
     } else if (alpha == 1.0f) {
-        m_state = 1;
+        m_state = STATE_COVERED;
     }
     UpdateVertexColors();
 }
@@ -209,75 +196,14 @@ void UnkManager_80044254::SetColor(const RwRGBA *color) {
     UpdateVertexColors();
 }
 
-/* Keeps the raster of the "logo" texture in FadeLogo.txd in m_logoRaster. The read buffer has the
- * file's exact length (only the low word of the length is used) and is not checked for NULL, nor
- * is the stream; when the file or the texture is missing, m_logoRaster stays NULL.
- *
- * Matching workaround: an inline function, with its locals declared in this order. The original
- * keeps the async mode with a single mr r26,r3 before the next call's mr r3,r27. This compiler
- * copies a call's result into a temporary first; for a local of the constructor, the argument
- * load lands between the two copies and the value goes through r0 (mr r0,r3; mr r3,r27;
- * mr r26,r0). The locals of an inlined function are compiler temporaries, and the two copies
- * merge. The compiler numbers them in declaration order, and the original's registers need path,
- * asyncMode and fileSystem declared in that order and before buffer (declared at first use, 40
- * words differ). UnkPalSel_803070B4::ReadTextureFile (PAL, fn_80305BE8.cpp) reads its file the
- * same way; Load, which the compiler expands it in, has the same extra copy, and its registers need
- * the path, file, asyncMode and fileSystem declared in this order. The function, its
- * boundary and its name are inferred. Revisit if a form with first-use declarations gives the
- * original's registers. */
-inline void UnkManager_80044254::LoadLogo() {
-    RwUInt32 size;
-    char *path;
-    RtFile *file;
-    RwBool asyncMode;
-    RtFileSystem *fileSystem;
-    RwUInt8 *buffer;
-    RwStream *stream;
-    RwTexDictionary *dictionary;
-    RwTexture *texture;
-    RwMemory memory;
-
-    fileSystem = RtFSManagerGetDefaultFileSystem();
-    asyncMode = fn_804799C0(fileSystem);
-
-    fn_804799B8(fileSystem, FALSE);
-    path = fn_80051810("FadeLogo.txd");
-    file = static_cast<RtFile *>(RwFopen(path, s_readMode));
-    if (file != NULL) {
-        size = static_cast<RwUInt32>(file->length.supportValue);
-        buffer = static_cast<RwUInt8 *>(RwMalloc(size, 0));
-        memory.start = buffer;
-        memory.length = size;
-        RwFread(buffer, size, 1, file);
-        RwFclose(file);
-
-        stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &memory);
-        if (RwStreamFindChunk(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
-            dictionary = RwTexDictionaryStreamRead(stream);
-            if (dictionary != NULL) {
-                texture = RwTexDictionaryFindNamedTexture(dictionary, s_logoName);
-                if (texture != NULL) {
-                    m_logoRaster = texture->raster;
-                    RwTextureSetRaster(texture, NULL);
-                }
-                RwTexDictionaryDestroy(dictionary);
-            }
-            RwStreamClose(stream, &memory);
-        }
-        RwFree(buffer);
-    }
-    fn_80051830(path);
-    fn_804799B8(fileSystem, asyncMode);
-}
-
 /* Builds the strips and the logo quad, then reads the logo. */
 UnkManager_80044254::UnkManager_80044254()
-    : m_alpha(0.0f), m_duration(1.0f), m_rate(1.0f), m_color(s_black), m_state(0),
+    : m_alpha(0.0f), m_duration(1.0f), m_rate(1.0f), m_color(s_black), m_state(STATE_CLEAR),
       m_logoTimer(0.0f), m_logoAlpha(0.0f), m_logoRaster(NULL), m_showLogo(FALSE) {
 
     /* Ten strips of four vertices, 64 wide and 480 high, side by side from x = 0. */
     int index = 0;
-    RwInt32 alpha = s_colorScale * m_alpha;
+    RwInt32 alpha = 255.0f * m_alpha;
 
     float width = 64.0f;
     float x = 0.0f;
@@ -331,6 +257,72 @@ UnkManager_80044254::~UnkManager_80044254() {
     }
 }
 
+void UnkManager_80044254::UpdateVertexColors() {
+    RwInt32 alpha = 255.0f * m_alpha;
+
+    for (int i = 0; i < 40; i++) {
+        m_vertices[i].emissiveColor.red = m_color.red;
+        m_vertices[i].emissiveColor.green = m_color.green;
+        m_vertices[i].emissiveColor.blue = m_color.blue;
+        m_vertices[i].emissiveColor.alpha = alpha;
+    }
+}
+
+/* Keeps the raster of the "logo" texture in FadeLogo.txd in m_logoRaster. The read buffer has the
+ * file's exact length (only the low word of the length is used) and is not checked for NULL, nor
+ * is the stream; when the file or the texture is missing, m_logoRaster stays NULL.
+ *
+ * Matching workaround: the locals are declared here, and in this order. The compiler numbers the
+ * locals of an expanded function in the order of their declarations, and the constructor's
+ * registers need size, path, asyncMode and fileSystem in that order and before buffer. With every
+ * local declared at its first use, 40 words of the constructor differ. ReadTextureFile of the PAL
+ * selection screen (Game/fn_80305BE8.cpp) reads its file with the same statements and has the same
+ * order. Revisit if a form with first-use declarations gives the original's registers. */
+void UnkManager_80044254::LoadLogo() {
+    RwUInt32 size;
+    char *path;
+    RtFile *file;
+    RwBool asyncMode;
+    RtFileSystem *fileSystem;
+    RwUInt8 *buffer;
+    RwStream *stream;
+    RwTexDictionary *dictionary;
+    RwTexture *texture;
+    RwMemory memory;
+
+    fileSystem = RtFSManagerGetDefaultFileSystem();
+    asyncMode = fn_804799C0(fileSystem);
+
+    fn_804799B8(fileSystem, FALSE);
+    path = fn_80051810("FadeLogo.txd");
+    file = static_cast<RtFile *>(RwFopen(path, "r"));
+    if (file != NULL) {
+        size = static_cast<RwUInt32>(file->length.supportValue);
+        buffer = static_cast<RwUInt8 *>(RwMalloc(size, 0));
+        memory.start = buffer;
+        memory.length = size;
+        RwFread(buffer, size, 1, file);
+        RwFclose(file);
+
+        stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &memory);
+        if (RwStreamFindChunk(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
+            dictionary = RwTexDictionaryStreamRead(stream);
+            if (dictionary != NULL) {
+                texture = RwTexDictionaryFindNamedTexture(dictionary, "logo");
+                if (texture != NULL) {
+                    m_logoRaster = texture->raster;
+                    RwTextureSetRaster(texture, NULL);
+                }
+                RwTexDictionaryDestroy(dictionary);
+            }
+            RwStreamClose(stream, &memory);
+        }
+        RwFree(buffer);
+    }
+    fn_80051830(path);
+    fn_804799B8(fileSystem, asyncMode);
+}
+
 extern "C" void fn_8004414C(Task *updateParent, Task *drawParent) {
     UnkManagerSingleton_80044254::Instance();
     new SonicteamUSA::System::Fade::FadeTask(updateParent);
@@ -338,10 +330,3 @@ extern "C" void fn_8004414C(Task *updateParent, Task *drawParent) {
 }
 
 extern "C" void fn_80044148(void) {}
-
-/* Matching workaround: defined after all of its uses. Every use loads this object (USA .sdata2
- * 0x805F1B68), which lies after "logo" and before the literals of the functions. When this
- * compiler has read the definition first, it folds the value into each use as a literal of the
- * function, which leaves the object unreferenced and adds a second 255.0f. Revisit if the
- * original's form of the constant is identified. */
-const float UnkManager_80044254::s_colorScale = 255.0f;

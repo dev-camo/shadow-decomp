@@ -25,7 +25,8 @@ class Phase : public AdvBase {
      * of lbl_8057D6A0 whether fn_802E4784 returns true, enters state 1 and starts a fade
      * (fn_80173878(1.0f, 1, 1)); while the sequence runs, it calls UnkObject_802BF214's
      * fn_802BEF78 and fn_802BEFB4 each time the language at 0x58 of lbl_8057D6A0 changes. In
-     * state 1 it signals 10 once fn_802E5810 returns true and fn_80044E10 returns 1. */
+     * state 1 it signals 10 once fn_802E5810 returns true and fn_80044E10 returns
+     * STATE_COVERED. */
     virtual bool UnkSlot1();
     /* Calls UnkObject_802E472C::fn_802E3E44 when there is an object; always returns true (requires
      * m_impl non-null). */

@@ -1,12 +1,10 @@
 /* StageAction::DeadAction (file name inferred from the class name). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/StageAction.h"
-#include "Game/TPjsEventActionManager.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkObject_800B74B4.h"
-#include "Game/fn_80204874.h"
 #include <dolphin/types.h>
 
 namespace StageAction {
@@ -18,14 +16,6 @@ DeadAction::DeadAction() : m_state(0) {
 }
 
 DeadAction::~DeadAction() {}
-
-} // namespace StageAction
-
-void fn_80204874(const RwRGBA *color) {
-    UnkManagerSingleton_80044254::Instance()->SetColor(color);
-}
-
-namespace StageAction {
 
 void DeadAction::fn_8017458C() {
     const UnkRecord_80176C3C *record =
@@ -46,7 +36,7 @@ void DeadAction::fn_8017458C() {
         }
         break;
     case 1:
-        if (fn_80044E10() == 1) {
+        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             UnkManager_80074470::Instance()->fn_80175EEC(8, true);
         }
         break;
