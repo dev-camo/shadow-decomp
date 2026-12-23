@@ -157,6 +157,13 @@ class BirdBase : public TVehicleBase {
     /* Takes damage: at 1 or more, once per cooldown (m_params->field_0x54), loses health and
      * vibrates the controller harder. */
     void fn_802CAC14(float damage, const Vector3 *position, const Vector3 *direction);
+    /* Goes on to the next substate (field_0xF8) of the state. Matching workaround: an inferred
+     * inline member (name inferred). Update calls fn_802CB190 (USA (GUPE8P) 0x802CBABC), which uses
+     * it, although the compiler expands a function of that size unless it contains a call that
+     * could be expanded as well. Revisit when a release with a copy turns up. */
+    void NextStep() {
+        field_0xF8++;
+    }
     /* States of field_0xFC (substate field_0xF8): 1 joins the path, 2 flies it, 3 stops. */
     void fn_802CB190(float dt);
     void fn_802CB210(float dt);

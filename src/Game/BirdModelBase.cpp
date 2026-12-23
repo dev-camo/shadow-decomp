@@ -32,6 +32,21 @@ struct BirdModelBase::Impl {
     void fn_802C9230(float dt);
     void fn_802C91BC(const UnkModelDesc_804CD5E4 *desc);
 
+    /* SetState stores a state and restarts its steps, NextStep goes on to the next step.
+     * Matching workaround: both are inferred inline members (names inferred). The original calls
+     * fn_802C9500 (USA (GUPE8P) 0x802C9054) and the state functions fn_802C93EC, fn_802C92B4 and
+     * fn_802C9230 (0x802C9478, 0x802C9488 and 0x802C9490), although the compiler expands functions
+     * of that size unless they contain a call that could be expanded as well. Revisit when a
+     * release with copies turns up. */
+    void SetState(int state) {
+        m_state = state;
+        m_substate = 0;
+    }
+
+    void NextStep() {
+        m_substate++;
+    }
+
     void DestroyModel() {
         if (m_model != 0) {
             delete m_model;
@@ -75,8 +90,7 @@ BirdModelBase::Impl::Impl(BirdBase *owner, const UnkModelDesc_804CD5E4 *desc)
     : m_model(0), m_flags(), m_owner(owner) {
     m_flags.Clear();
     fn_802C91BC(desc);
-    m_state = 0;
-    m_substate = 0;
+    SetState(0);
 }
 
 /* Matching workaround: #pragma auto_inline on keeps boost::checked_delete<BirdModelBase::Impl> out
@@ -101,8 +115,7 @@ void BirdModelBase::Impl::fn_802C9510(float dt) {
 }
 
 void BirdModelBase::Impl::fn_802C9500(int state) {
-    m_state = state;
-    m_substate = 0;
+    SetState(state);
 }
 
 void BirdModelBase::Impl::fn_802C94A4() {
@@ -132,7 +145,7 @@ void BirdModelBase::Impl::fn_802C93EC(float dt) {
     switch (m_substate) {
     case 0:
         m_model->fn_8022EF30(0, 0.0f);
-        m_substate++;
+        NextStep();
         break;
     }
 }
@@ -172,7 +185,7 @@ void BirdModelBase::Impl::fn_802C92B4(float dt) {
     switch (m_substate) {
     case 0:
         m_model->fn_8022EF30(2, 30.0f);
-        m_substate++;
+        NextStep();
         break;
     }
 }
@@ -182,12 +195,11 @@ void BirdModelBase::Impl::fn_802C9230(float dt) {
     switch (m_substate) {
     case 0:
         m_model->fn_8022EF30(4, 0.0f);
-        m_substate++;
+        NextStep();
         break;
     case 1:
         if (m_model->fn_8022EC48()) {
-            m_state = 1;
-            m_substate = 0;
+            SetState(1);
         }
         break;
     }
