@@ -64,10 +64,10 @@ RwInt32 fn_8047A824(RtFileSystem *fileSystem, RtFile *file, const RwChar *name, 
     }
     file->status = RTFILE_STATUS_READY;
     file->field_0x24 = 1;
-    file->position = 0;
+    file->position.supportValue = 0;
     gcnFile->cacheValid = FALSE;
     gcnFile->cacheOffset = 0;
-    file->length = gcnFile->fileInfo.length;
+    file->length.supportValue = gcnFile->fileInfo.length;
     if (mode & RTFILE_MODE_ASYNC) {
         file->field_0x18 = TRUE;
         file->status = RTFILE_STATUS_PENDING;
@@ -202,15 +202,15 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
     RwInt32 positionMisalign;
     RwInt32 numFailed = 0;
 
-    file->readStart = file->position;
+    file->initialPos.supportValue = file->position.supportValue;
     if (file->field_0x18) {
         file->asyncStatus = RTFILE_ASYNC_READ;
     }
     if (length == 0) {
         return 0;
     }
-    if (file->position + length > file->length) {
-        length = (RwUInt32)(file->length - file->position);
+    if (file->position.supportValue + length > file->length.supportValue) {
+        length = (RwUInt32)(file->length.supportValue - file->position.supportValue);
         if (file->field_0x18) {
             length = rtGCNFSBLOCKALIGN(length);
         }
@@ -222,16 +222,16 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
     remaining = length;
     /* size_t has pointer width on GameCube and the supported hosts. */
     bufferMisalign = (size_t)buffer & 31;
-    positionMisalign = (RwInt32)file->position & 31;
+    positionMisalign = (RwInt32)file->position.supportValue & 31;
     if (file->field_0x18) {
         RwInt32 lengthMisalign = remaining % 32;
 
         if (bufferMisalign == 0 && positionMisalign == 0 && lengthMisalign == 0) {
             while (remaining > 0 && numFailed < 1) {
-                remaining = fn_8047A978(GCNFILE(file), buffer, remaining, (RwInt32)file->position,
-                                        file->field_0x18);
+                remaining = fn_8047A978(GCNFILE(file), buffer, remaining,
+                                        (RwInt32)file->position.supportValue, file->field_0x18);
                 if (remaining > 0) {
-                    file->position += remaining;
+                    file->position.supportValue += remaining;
                     remaining = 0;
                     numFailed = 0;
                     GCNFILE(file)->cacheValid = FALSE;
@@ -249,8 +249,8 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
                 OSReport("Buffer offset not multiple of 32 %p\n", buffer);
             }
             if (positionMisalign != 0) {
-                OSReport("File pointer offset not multiple of 32 %d\n",
-                         *(const RtGCNFileOffset *)&file->position);
+                /* (sic) %d prints the address of the copy that is passed, not the position */
+                OSReport("File pointer offset not multiple of 32 %d\n", file->position);
             }
             if (lengthMisalign != 0) {
                 OSReport("Num bytes to read not multiple of 32 %d\n", remaining);
@@ -266,16 +266,17 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
         RwInt32 numBytes; /* to read from the device, then the bytes it read */
 
         OSYieldThread();
-        if (file->position < 0 || file->position >= file->length) {
+        if (file->position.supportValue < 0 ||
+            file->position.supportValue >= file->length.supportValue) {
             return 0;
         }
         if (bufferMisalign == 0 && positionMisalign == 0 && remaining >= 32) {
             numBytes = remaining & ~31;
-            numBytes = fn_8047A978(GCNFILE(file), buffer, numBytes, (RwInt32)file->position,
-                                   file->field_0x18);
+            numBytes = fn_8047A978(GCNFILE(file), buffer, numBytes,
+                                   (RwInt32)file->position.supportValue, file->field_0x18);
             if (numBytes > 0) {
                 remaining -= numBytes;
-                file->position += numBytes;
+                file->position.supportValue += numBytes;
                 buffer = (RwUInt8 *)buffer + numBytes;
                 numFailed = 0;
                 GCNFILE(file)->cacheValid = FALSE;
@@ -300,15 +301,15 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
                 GCNFILE(file)->cacheValid = FALSE;
                 GCNFILE(file)->cacheOffset = 0;
             }
-            file->position += numCopied;
+            file->position.supportValue += numCopied;
             remaining -= numCopied;
             buffer = (RwUInt8 *)buffer + numCopied;
             positionMisalign += numCopied;
             positionMisalign %= 32;
         } else {
             /* fill the cache from the aligned block the position is in */
-            RwInt32 alignedLength = (RwInt32)rtGCNFSBLOCKALIGN(file->length);
-            RwInt32 blockStart = (RwInt32)(file->position - positionMisalign);
+            RwInt32 alignedLength = (RwInt32)rtGCNFSBLOCKALIGN(file->length.supportValue);
+            RwInt32 blockStart = (RwInt32)(file->position.supportValue - positionMisalign);
 
             numBytes = GCNFILE(file)->cacheSize;
             if (alignedLength < numBytes + blockStart) {
@@ -341,17 +342,17 @@ RwUInt32 fn_8047B050(RtFile *file, const void *buffer, RwUInt32 length) {
     return 0;
 }
 
-RwInt64 fn_8047B060(RtFile *file, RwInt32 offset, RwInt32 origin) {
+RtInt64 fn_8047B060(RtFile *file, RwInt32 offset, RwInt32 origin) {
     RtGCNFile *gcnFile = (RtGCNFile *)file;
 
     switch (origin) {
     case RTFILE_POS_BEGIN:
-        file->position = offset;
+        file->position.supportValue = offset;
         gcnFile->cacheValid = FALSE;
         gcnFile->cacheOffset = 0;
         break;
     case RTFILE_POS_CURRENT:
-        file->position += offset;
+        file->position.supportValue += offset;
         if (gcnFile->cacheValid) {
             /* keep the cache while the position stays inside it */
             gcnFile->cacheOffset += offset;
@@ -362,7 +363,7 @@ RwInt64 fn_8047B060(RtFile *file, RwInt32 offset, RwInt32 origin) {
         }
         break;
     case RTFILE_POS_END:
-        file->position = file->length + offset;
+        file->position.supportValue = file->length.supportValue + offset;
         gcnFile->cacheValid = FALSE;
         gcnFile->cacheOffset = 0;
         break;
@@ -435,7 +436,8 @@ RwInt32 fn_8047B154(RtFile *file, RwInt32 unused) {
     }
     if (file->field_0x18 && file->status == RTFILE_STATUS_READY) {
         if (file->asyncStatus == RTFILE_ASYNC_READ) {
-            file->asyncResult = (RwInt32)(file->position - file->readStart);
+            file->asyncResult =
+                (RwInt32)(file->position.supportValue - file->initialPos.supportValue);
         }
         fn_804799C8(file);
     }

@@ -6,8 +6,8 @@
 
 /* RenderWare file system toolkit: file systems registered with a manager under a name and a
  * device name, and the files they open. The type names follow the RenderWare 3 RtFileSystem
- * toolkit; the member names are inferred from the code that uses them, and only the members used
- * so far are mapped. */
+ * toolkit; the member names are inferred from the code that uses them unless noted, and only the
+ * members used so far are mapped. */
 
 #ifdef __cplusplus
 extern "C" {
@@ -67,11 +67,25 @@ typedef enum RtFileAccessFlag {
 typedef void (*RtFileCallBack)(RtFile *file, RwInt32 result, RwInt32 status, RwInt32 asyncStatus,
                                void *data);
 
+/* A 64-bit integer, or its two halves where a compiler has no such type. A file's position is an
+ * aggregate in the original: fn_8047AC10 passes it to OSReport by copying its 8 bytes to the stack
+ * and passing their address (USA (GUPE8P) 0x8047ADC0), which this compiler does not do for a 64-bit
+ * integer. The type is that of a debug build of another GameCube game with this version of the
+ * library, and so are the names of the members of RtFile that have it. */
+typedef union RtInt64 {
+    /* 0x0 */ RwInt64 supportValue;
+    struct _rtInt64 {
+        /* 0x0 */ RwInt32 low;
+        /* 0x4 */ RwInt32 high;
+    } noSupportValue;
+} RtInt64;
+CHECK_SIZEOF(RtInt64, 0x8);
+
 /* A file of a file system */
 struct RtFile {
-    /* 0x00 */ RwInt64 length;
-    /* 0x08 */ RwInt64 position;    /* -1 when unknown */
-    /* 0x10 */ RwInt64 readStart;   /* the position a read started at */
+    /* 0x00 */ RtInt64 length;
+    /* 0x08 */ RtInt64 position;    /* -1 when unknown */
+    /* 0x10 */ RtInt64 initialPos;  /* the position a read started at */
     /* 0x18 */ RwBool field_0x18;   /* copied from its file system's asyncMode */
     /* 0x1C */ RwInt32 priority;    /* of its device reads; 2 once opened */
     /* 0x20 */ RwInt32 status;      /* RTFILE_STATUS_* */
@@ -101,7 +115,7 @@ struct RtFileSystem {
     /* 0x2C */ void (*fileClose)(RtFile *file);
     /* 0x30 */ RwUInt32 (*fileRead)(RtFile *file, void *buffer, RwUInt32 length);
     /* 0x34 */ RwUInt32 (*fileWrite)(RtFile *file, const void *buffer, RwUInt32 length);
-    /* 0x38 */ RwInt64 (*fileSetPosition)(RtFile *file, RwInt32 offset,
+    /* 0x38 */ RtInt64 (*fileSetPosition)(RtFile *file, RwInt32 offset,
                                           RwInt32 origin);          /* the new position */
     /* 0x3C */ RwInt32 (*fileUpdate)(RtFile *file, RwInt32 unused); /* polls; its status */
     /* 0x40 */ void (*fileAbort)(RtFile *file);

@@ -152,7 +152,7 @@ void TBGReadManager::Update(float dt) {
     RtFile *file = fn_80479F50(request->path, RTFILE_MODE_READ, NULL, request);
     if (file != NULL) {
         if (request->data == NULL) {
-            request->field_0x8 = static_cast<s32>(file->length);
+            request->field_0x8 = static_cast<s32>(file->length.supportValue);
             request->field_0x8 = (request->field_0x8 + 31) & ~31;
             request->data = fn_80049B90(request->field_0x8, 2);
         }

@@ -16,7 +16,7 @@ u32 CFileSystemRW::GetFileSize(const char *path) {
     strcat(fullPath, path);
     RtFile *file = static_cast<RtFile *>(fn_8047A178(fullPath, "rb"));
     if (file != NULL) {
-        u32 length = file->length;
+        u32 length = file->length.supportValue;
         fn_8047A388(file);
         return length;
     }

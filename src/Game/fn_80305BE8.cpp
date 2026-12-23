@@ -166,7 +166,7 @@ inline void UnkPalSel_803070B4::ReadTextureFile() {
     if (file != NULL) {
         /* The buffer is the file's length rounded up to 32 bytes; only the low word of the
          * length is used. */
-        size = (static_cast<RwUInt32>(file->length) + 31) & ~31;
+        size = (static_cast<RwUInt32>(file->length.supportValue) + 31) & ~31;
         m_txd.start = static_cast<RwUInt8 *>(RwMalloc(size, 0));
         m_txd.length = size;
         fn_8047A3E0(m_txd.start, size, 1, file);
