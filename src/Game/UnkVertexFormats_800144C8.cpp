@@ -9,17 +9,17 @@ static RpAtomic *AttachFormat(RpAtomic *atomic, void *format);
 UnkVertexFormats_800144C8::UnkVertexFormats_800144C8() {
     RpGameCubeVertexFormat *format = &m_formats[0];
     fn_80462FAC(format);
-    fn_80462F7C(format, GX_F32, 6);
-    fn_80462F88(format, GX_S8, 0);
-    fn_80462F94(format, 1, GX_F32, 6);
-    fn_80462FA4(format, GX_RGBA4);
+    fn_80462F7C(format, rpF32, 6);
+    fn_80462F88(format, rpS8, 0);
+    fn_80462F94(format, rwTEXTURECOORDINATEINDEX0, rpF32, 6);
+    fn_80462FA4(format, rpRGBA4);
 
     format = &m_formats[1];
     fn_80462FAC(format);
-    fn_80462F7C(format, GX_F32, 0);
-    fn_80462F88(format, GX_S8, 0);
-    fn_80462F94(format, 1, GX_F32, 6);
-    fn_80462FA4(format, GX_RGBA4);
+    fn_80462F7C(format, rpF32, 0);
+    fn_80462F88(format, rpS8, 0);
+    fn_80462F94(format, rwTEXTURECOORDINATEINDEX0, rpF32, 6);
+    fn_80462FA4(format, rpRGBA4);
 }
 
 UnkVertexFormats_800144C8::~UnkVertexFormats_800144C8() {}

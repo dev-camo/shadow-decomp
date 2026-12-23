@@ -35,7 +35,7 @@ CHECK_SIZEOF(CollWorldLineIt, 0x340);
 /* The same for a collision tree. The names of these two records and of their members are those of a
  * debug build of another GameCube game with this version of the library. */
 typedef struct RpCollSectorLineItNodeInfo {
-    /* 0x0 */ RpCollTreeBranch *sector;
+    /* 0x0 */ RpCollSector *sector;
     /* 0x4 */ RwReal pa;
     /* 0x8 */ RwReal pb;
 } RpCollSectorLineItNodeInfo;
@@ -47,7 +47,7 @@ typedef struct RpCollSectorLineIt {
     /* 0x010 */ RwV3d delta;
     /* 0x01C */ RwV3d recip;
     /* 0x028 */ RwV3d padding;
-    /* 0x034 */ RpCollTreeBranch dummy; /* the whole tree */
+    /* 0x034 */ RpCollSector dummy; /* the whole tree */
     /* 0x03C */ RpCollSectorLineItNodeInfo stack[33];
     /* 0x1C8 */ RpCollSectorLineItNodeInfo *curr;
 } RpCollSectorLineIt;
@@ -170,9 +170,9 @@ void fn_80441188(RpWorld *world, RpIntersection *intersection,
 
         treeIt.tree = tree;
         treeIt.dummy.index = 0;
-        treeIt.dummy.type = 0xFF;
+        treeIt.dummy.contents = 0xFF;
         if (tree->numSplits == 0) {
-            treeIt.dummy.type = tree->numTriangles;
+            treeIt.dummy.contents = tree->numEntries;
         }
         treeIt.start = worldIt.start;
         treeIt.delta = worldIt.delta;
@@ -184,7 +184,7 @@ void fn_80441188(RpWorld *world, RpIntersection *intersection,
         treeIt.curr = &treeIt.stack[1];
 
         while (treeIt.curr > treeIt.stack) {
-            RpCollTreeBranch *branch;
+            RpCollSector *branch;
             RwInt32 axis;
             RpCollSectorLineItNodeInfo *curr; /* the entry being descended */
             RwUInt16 i;
@@ -195,8 +195,8 @@ void fn_80441188(RpWorld *world, RpIntersection *intersection,
 
             /* descend the same way to the leaves of the sector's tree */
             /* cppcheck-suppress uninitvar ; each stack entry is set before it is read */
-            while ((branch = (curr = treeIt.curr)->sector)->type == 0xFF) {
-                RpCollTreeSplit *split;
+            while ((branch = (curr = treeIt.curr)->sector)->contents == 0xFF) {
+                RpCollSplit *split;
                 RwReal lineStart;
                 RwReal lineDelta;
                 RwReal p1;
@@ -207,49 +207,49 @@ void fn_80441188(RpWorld *world, RpIntersection *intersection,
                 RwReal recip;
 
                 split = &treeIt.tree->splits[branch->index];
-                axis = split->left.field_0x0 & 0xC;
+                axis = split->leftSector.type & 0xC;
                 lineStart = RwV3dGetCoord(treeIt.start, axis);
                 lineDelta = RwV3dGetCoord(treeIt.delta, axis);
                 p1 = curr->pb * lineDelta + lineStart;
                 p0 = curr->pa * lineDelta + lineStart;
                 tolerance = RwV3dGetCoord(treeIt.padding, axis);
-                rightLo = split->right.value - tolerance;
-                leftHi = split->left.value + tolerance;
+                rightLo = split->rightSector.value - tolerance;
+                leftHi = split->leftSector.value + tolerance;
 
                 if (lineDelta > 0.0f) {
                     if (rightLo > p1) {
-                        curr->sector = &split->left;
+                        curr->sector = &split->leftSector;
                     } else if (leftHi < p0) {
-                        curr->sector = &split->right;
+                        curr->sector = &split->rightSector;
                     } else {
                         treeIt.curr++;
                         recip = RwV3dGetCoord(treeIt.recip, axis);
-                        treeIt.curr->sector = &split->left;
+                        treeIt.curr->sector = &split->leftSector;
                         treeIt.curr->pa = treeIt.curr[-1].pa;
                         treeIt.curr->pb = treeIt.curr[-1].pb;
                         if (leftHi < p1) {
                             treeIt.curr->pb += recip * (leftHi - p1);
                         }
-                        treeIt.curr[-1].sector = &split->right;
+                        treeIt.curr[-1].sector = &split->rightSector;
                         if (rightLo > p0) {
                             treeIt.curr[-1].pa += recip * (rightLo - p0);
                         }
                     }
                 } else {
                     if (leftHi < p1) {
-                        curr->sector = &split->right;
+                        curr->sector = &split->rightSector;
                     } else if (rightLo > p0) {
-                        curr->sector = &split->left;
+                        curr->sector = &split->leftSector;
                     } else {
                         treeIt.curr++;
                         recip = RwV3dGetCoord(treeIt.recip, axis);
-                        treeIt.curr->sector = &split->right;
+                        treeIt.curr->sector = &split->rightSector;
                         treeIt.curr->pa = treeIt.curr[-1].pa;
                         treeIt.curr->pb = treeIt.curr[-1].pb;
                         if (rightLo > p1) {
                             treeIt.curr->pb += recip * (rightLo - p1);
                         }
-                        treeIt.curr[-1].sector = &split->left;
+                        treeIt.curr[-1].sector = &split->leftSector;
                         if (leftHi < p0) {
                             treeIt.curr[-1].pa += recip * (leftHi - p0);
                         }
@@ -259,7 +259,7 @@ void fn_80441188(RpWorld *world, RpIntersection *intersection,
 
             /* test the leaf's triangles */
             start = branch->index;
-            count = branch->type;
+            count = branch->contents;
             for (i = start; i < start + count; i++) {
                 RwInt32 triIndex;
                 RpTriangle *triangle;

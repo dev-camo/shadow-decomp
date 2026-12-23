@@ -696,7 +696,7 @@ void *fn_804A5280(void *object, RpGameCubeRenderMesh *pipeData) {
             RwMatrixSetIdentity(&offsetMatrix);
             scale = 1 << vtxFmt->posFrac;
             recipScale = 1.0f / scale;
-            inf = &((RpWorldSector *)object)->boundingBox.inf;
+            inf = &((RpWorldSector *)object)->tightBoundingBox.inf;
             offsetMatrix.pos.x = inf->x - (RwReal)fmod(inf->x, recipScale);
             offsetMatrix.pos.y = inf->y - (RwReal)fmod(inf->y, recipScale);
             offsetMatrix.pos.z = inf->z - (RwReal)fmod(inf->z, recipScale);
@@ -726,7 +726,7 @@ void *fn_804A5280(void *object, RpGameCubeRenderMesh *pipeData) {
 
 RwBool fn_804A5494(void) {
     lbl_805F16B8 = fn_8046301C();
-    fn_80462F88(lbl_805F16B8, GX_F32, TRUE);
+    fn_80462F88(lbl_805F16B8, rpF32, TRUE);
     lbl_805F16BC = fn_8046335C(rpID_MATFXPLUGIN, rpMATFXATOMICPIPELINE, fn_804A5058, fn_804A5124,
                                fn_80463428, (RpGameCubeRenderCallBack)fn_804A5280);
     lbl_805F16C0 = fn_80463D28(rpID_MATFXPLUGIN, rpMATFXWORLDSECTORPIPELINE, fn_804A5204, NULL,

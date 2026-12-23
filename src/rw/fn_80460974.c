@@ -523,7 +523,7 @@ RpWorld *fn_80461658(RpWorld *world, RwCamera *camera) {
             RwInt32 i;
             RpWorldSector *worldSector = (RpWorldSector *)sector;
             /* The box's two corners, indexed by each plane's closestX/Y/Z */
-            const RwV3d *const corners = (const RwV3d *)&worldSector->field_0x48;
+            const RwV3d *const corners = (const RwV3d *)&worldSector->boundingBox;
 
             for (i = 0; i < 6; i++) {
                 RwV3d corner;

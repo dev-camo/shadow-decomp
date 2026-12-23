@@ -105,7 +105,7 @@ RwStream *fn_80440E80(RwStream *stream, RwInt32 length, void *object, RwInt32 of
             bbox.sup.y = sph->center.y + sph->radius;
             bbox.sup.z = sph->center.z + sph->radius;
         } else {
-            bbox = ((RpWorldSector *)object)->boundingBox;
+            bbox = ((RpWorldSector *)object)->tightBoundingBox;
         }
         numSplits = version - 1;
         failConv = FALSE;

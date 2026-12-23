@@ -273,8 +273,8 @@ typedef struct RpWorldSector {
     /* 0x34 */ RwResEntry *repEntry;
     /* 0x38 */ RwLinkList collAtomicsInWorldSector;
     /* 0x40 */ RwLinkList lightsInWorldSector;
-    /* 0x48 */ RwBBox field_0x48;
-    /* 0x60 */ RwBBox boundingBox; /* as in the stream */
+    /* 0x48 */ RwBBox boundingBox;
+    /* 0x60 */ RwBBox tightBoundingBox; /* as in the stream */
     /* 0x78 */ RpMeshHeader *mesh;
     /* 0x7C */ RxPipeline *pipeline;
     /* 0x80 */ RwUInt16 matListWindowBase;
@@ -736,14 +736,37 @@ extern RwInt32 lbl_805F1524; /* world plugin offset of the vertex format */
 #define GAMECUBEWORLDVERTEXFORMAT(world)                                                           \
     (*RWPLUGINOFFSET(RpGameCubeVertexFormat *, world, lbl_805F1524))
 
-/* vertex formats (inferred from their use) */
-RpGameCubeVertexFormat *fn_8046301C(void);                                 /* create */
-void fn_80462FAC(RpGameCubeVertexFormat *fmt);                             /* initializes */
-void fn_80462F7C(RpGameCubeVertexFormat *fmt, RwUInt8 type, RwUInt8 frac); /* positions */
-void fn_80462F88(RpGameCubeVertexFormat *fmt, RwUInt8 type, RwBool nbt);   /* normals */
-void fn_80462FA4(RpGameCubeVertexFormat *fmt, RwUInt8 type);               /* colors */
-/* texture coordinates of the 1-based set index */
-void fn_80462F94(RpGameCubeVertexFormat *fmt, RwInt32 index, RwUInt8 type, RwUInt8 frac);
+/* GameCube: the component types of a vertex format's positions, normals and texture coordinates */
+typedef enum RpGameCubeCompType {
+    rpU8 = 0,
+    rpS8 = 1,
+    rpU16 = 2,
+    rpS16 = 3,
+    rpF32 = 4,
+    rpGAMECUBECOMPFLAGSFORCEENUMSIZEINT = 0x7FFFFFFF
+} RpGameCubeCompType;
+
+/* GameCube: the component types of a vertex format's prelit colours */
+typedef enum RpGameCubeColorCompType {
+    rpRGB565 = 0,
+    rpRGB8 = 1,
+    rpRGBX8 = 2,
+    rpRGBA4 = 3,
+    rpRGBA6 = 4,
+    rpRGBA8 = 5,
+    rpGAMECUBECOLORCOMPFLAGSFORCEENUMSIZEINT = 0x7FFFFFFF
+} RpGameCubeColorCompType;
+
+/* vertex formats */
+RpGameCubeVertexFormat *fn_8046301C(void);     /* create */
+void fn_80462FAC(RpGameCubeVertexFormat *fmt); /* initializes */
+void fn_80462F7C(RpGameCubeVertexFormat *fmt, RpGameCubeCompType type,
+                 RwUInt8 frac);                                                     /* positions */
+void fn_80462F88(RpGameCubeVertexFormat *fmt, RpGameCubeCompType type, RwBool nbt); /* normals */
+void fn_80462FA4(RpGameCubeVertexFormat *fmt, RpGameCubeColorCompType type);        /* colors */
+/* texture coordinates */
+void fn_80462F94(RpGameCubeVertexFormat *fmt, RwTextureCoordinateIndex index,
+                 RpGameCubeCompType type, RwUInt8 frac);
 void fn_80463104(RpGeometry *geometry, RpGameCubeVertexFormat *fmt); /* attach */
 void fn_804630C0(RpGameCubeVertexFormat *fmt);                       /* release */
 /* attaches the plugin that holds the formats of geometries and worlds: TRUE on success */

@@ -368,7 +368,7 @@ RpWorld *fn_8045FBA4(RpWorld *world) {
         if (sector->type < 0) {
             RpWorldSector *worldSector = (RpWorldSector *)sector;
 
-            worldSector->field_0x48 = bbox;
+            worldSector->boundingBox = bbox;
             sector = sectorStack[nStack];
             bbox = bboxStack[nStack];
             nStack--;
@@ -589,10 +589,10 @@ RpWorld *fn_80460138(RwBBox *boundingBox) {
     worldSector->normals = NULL;
     memset(worldSector->texCoords, 0, sizeof(worldSector->texCoords));
     worldSector->preLitLum = NULL;
-    worldSector->field_0x48.inf = boundingBox->inf;
-    worldSector->field_0x48.sup = boundingBox->sup;
     worldSector->boundingBox.inf = boundingBox->inf;
     worldSector->boundingBox.sup = boundingBox->sup;
+    worldSector->tightBoundingBox.inf = boundingBox->inf;
+    worldSector->tightBoundingBox.sup = boundingBox->sup;
     worldSector->pipeline = NULL;
 
     world->rootSector = (RpSector *)worldSector;

@@ -173,8 +173,8 @@ RpWorldSector *fn_80454CE4(RwStream *stream, RwUInt8 **memory, RpWorld *world, R
     }
 
     sector->type = rpWORLDSECTORTYPE;
-    sector->boundingBox.inf = header.inf;
-    sector->boundingBox.sup = header.sup;
+    sector->tightBoundingBox.inf = header.inf;
+    sector->tightBoundingBox.sup = header.sup;
     sector->matListWindowBase = header.matListWindowBase;
     sector->numTriangles = header.numTriangles;
     sector->numVertices = header.numVertices;

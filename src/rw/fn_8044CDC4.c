@@ -530,7 +530,7 @@ void fn_8044DD1C(RpSkin *skin, RwUInt32 mesh, RwBool normals) {
 
 /* Renders a skinned atomic: rigid skins load their bone matrices up front, or per mesh when split;
  * each mesh sets its texture and material color and calls its display list */
-RpAtomic *fn_8044DE74(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData) {
+void *fn_8044DE74(void *object, RpGameCubeRenderMesh *pipeData) {
     RwUInt32 numMeshes;
     RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
     RpGameCubeDisplayList *dList;
@@ -543,17 +543,17 @@ RpAtomic *fn_8044DE74(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData) {
 
     dList = RPGAMECUBEINSTANCEDISPLAYLISTS(vbHeader);
     vbHeader->syncToken = lbl_805EDF40;
-    ltm = RwFrameGetLTM(atomic->object.parent);
-    fn_80462C30(GAMECUBEVERTEXFORMAT(atomic->geometry), pipeData);
+    ltm = RwFrameGetLTM(((RpAtomic *)object)->object.parent);
+    fn_80462C30(GAMECUBEVERTEXFORMAT(((RpAtomic *)object)->geometry), pipeData);
 
-    skin = fn_8044CCAC(atomic->geometry);
+    skin = fn_8044CCAC(((RpAtomic *)object)->geometry);
     if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
         fn_804950AC(ltm, (pipeData->geometryFlags & rpGEOMETRYNORMALS) ? TRUE : FALSE);
     } else {
         GXSetVtxDesc(GX_VA_PNMTXIDX, GX_DIRECT);
     }
     /* the format is looked up here, but not used */
-    fmt = GAMECUBEVERTEXFORMAT(atomic->geometry);
+    fmt = GAMECUBEVERTEXFORMAT(((RpAtomic *)object)->geometry);
     if (fmt == NULL) {
         fmt = fn_80462E1C();
     }
@@ -612,7 +612,7 @@ RpAtomic *fn_8044DE74(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData) {
             mesh++;
         }
     }
-    return atomic;
+    return object;
 }
 
 /* A vertex's four weights as an array: RwMatrixWeights keeps the library's four named members, which

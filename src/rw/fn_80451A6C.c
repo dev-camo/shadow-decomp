@@ -99,7 +99,8 @@ RwBool fn_80451D60(RwUInt32 flags) {
     if (flags & SKINPIPELINEOPENGENERIC) {
         globals->pipelines[SKINPIPELINEGENERIC] = fn_8046335C(
             rpID_SKINPLUGIN, SKINPIPELINEGENERIC, (RpGameCubeInstanceCallBack)fn_8044D924,
-            (RpGameCubeInstanceCallBack)fn_8044DA3C, fn_80463428, fn_8044DE74);
+            (RpGameCubeInstanceCallBack)fn_8044DA3C, fn_80463428,
+            (RpGameCubeRenderCallBack)fn_8044DE74);
     }
     if (flags & SKINPIPELINEOPENMATFX) {
         globals->pipelines[SKINPIPELINEMATFX] = fn_8046335C(

@@ -43,7 +43,7 @@ void *fn_80462914(void *object, RpGameCubeRenderMesh *pipeData) {
             RwMatrixSetIdentity(&offsetMatrix);
             scale = 1 << vtxFmt->posFrac;
             recipScale = 1.0f / scale;
-            inf = &((RpWorldSector *)object)->boundingBox.inf;
+            inf = &((RpWorldSector *)object)->tightBoundingBox.inf;
             offsetMatrix.pos.x = inf->x - (RwReal)fmod(inf->x, recipScale);
             offsetMatrix.pos.y = inf->y - (RwReal)fmod(inf->y, recipScale);
             offsetMatrix.pos.z = inf->z - (RwReal)fmod(inf->z, recipScale);

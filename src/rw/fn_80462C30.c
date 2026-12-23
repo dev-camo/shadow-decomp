@@ -120,22 +120,23 @@ RwBool fn_80462ED4(void) {
     return TRUE;
 }
 
-void fn_80462F7C(RpGameCubeVertexFormat *fmt, RwUInt8 type, RwUInt8 frac) {
+void fn_80462F7C(RpGameCubeVertexFormat *fmt, RpGameCubeCompType type, RwUInt8 frac) {
     fmt->posType = type;
     fmt->posFrac = frac;
 }
 
-void fn_80462F88(RpGameCubeVertexFormat *fmt, RwUInt8 type, RwBool nbt) {
+void fn_80462F88(RpGameCubeVertexFormat *fmt, RpGameCubeCompType type, RwBool nbt) {
     fmt->normalType = type;
     fmt->normalNbt = nbt;
 }
 
-void fn_80462F94(RpGameCubeVertexFormat *fmt, RwInt32 index, RwUInt8 type, RwUInt8 frac) {
+void fn_80462F94(RpGameCubeVertexFormat *fmt, RwTextureCoordinateIndex index,
+                 RpGameCubeCompType type, RwUInt8 frac) {
     fmt->texCoordType[index - 1] = type;
     fmt->texCoordFrac[index - 1] = frac;
 }
 
-void fn_80462FA4(RpGameCubeVertexFormat *fmt, RwUInt8 type) {
+void fn_80462FA4(RpGameCubeVertexFormat *fmt, RpGameCubeColorCompType type) {
     fmt->colorType = type;
 }
 
