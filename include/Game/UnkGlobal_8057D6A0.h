@@ -66,7 +66,7 @@ struct UnkRecord_802039C8 {
     /* When the SET_CHARACTOR gadget places a character whose fn_80073708 returns false, it also
      * calls fn_80073838 on it if this byte is non-zero (meaning unknown). */
     /* 0x09 */ u8 field_0x9;
-    /* When it is set, fn_80169BE4 also tests the vector fn_80010244 returns for index 1.
+    /* When it is set, fn_80169BE4 also tests the distance to the second camera (camera unit 1).
      * While it is set, fn_801E3A28 also tests bit 0x400 of the second pad's word, and
      * fn_801E2F88 clears TPauseManager's field_0x3D. */
     /* 0x0A */ u8 field_0xA;

@@ -11,9 +11,9 @@ namespace PJSCamera {
 
 /* PJSCamera::CameraModeFixLook (class name from RTTI): a camera mode that takes its end point from
  * its copy of the parameter block and puts its start point on the line from the end point through
- * a point offset from the object that fn_801C0B98 returns, at a signed distance from that point,
- * then runs its collision process when it has one. Create allocates 0xBC bytes. The virtual
- * functions are declared in the order of its vtable (0x8053BFF8). */
+ * a point offset from the target of its camera unit, at a signed distance from that point, then
+ * runs its collision process when it has one. Create allocates 0xBC bytes. The virtual functions
+ * are declared in the order of its vtable (0x8053BFF8). */
 class CameraModeFixLook : public PJSCameraMode {
   public:
     /* 0x801C12A0: sets field_0xAC and field_0xB0 to 60 and 0, replaces the record at 0x0 with one

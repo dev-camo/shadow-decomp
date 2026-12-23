@@ -67,8 +67,8 @@ class StageCameraManager : public Task {
     void AddRequest(boost::shared_ptr<ExternalCameraRequest> request);
     /* 0x801C94D4: the index passed to the constructor. */
     int GetIndex();
-    /* 0x801C94E0: unless an external request is active (state 3), passes the camera manager
-     * and 0 to fn_8000D534 and returns to state 0. */
+    /* 0x801C94E0: unless an external request is active (state 3), stops the shake of camera unit 0
+     * and returns to state 0. */
     void fn_801C94E0();
 
     static const char *s_name;

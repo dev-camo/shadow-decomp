@@ -33,11 +33,11 @@ class UnkSound_801D9888 {
      * than 800. */
     s16 fn_801D9068();
     /* Returns the pan, from -127 to 127, from the direction of the sound on the ground plane, seen
-     * from the position fn_80010244 gives for index 0 (a camera, inferred), scaled down within a
-     * distance of 50. It returns 0 in sound modes 1 and 2 and while field_0xA of
-     * lbl_8057D6A0.field_0xA8 is set; in mode 2 it also stores 0 through rear when rear is not
-     * null. Outside mode 1 and while that byte is clear, fn_80010244 must return a valid position:
-     * it is copied (USA 0x801D9290) before the test for mode 2 (0x801D92E0). */
+     * from the camera (the view of unit 0), scaled down within a distance of 50. It returns 0 in
+     * sound modes 1 and 2 and while field_0xA of lbl_8057D6A0.field_0xA8 is set; in mode 2 it also
+     * stores 0 through rear when rear is not null. Outside mode 1 and while that byte is clear, the
+     * camera manager must have its unit 0: the camera's position is copied (USA 0x801D9290) before
+     * the test for mode 2 (0x801D92E0). */
     s8 fn_801D9214(s8 *rear);
     /* Returns the volume for the distance from fn_801D9964: -127 at or beyond field_0x28; otherwise
      * 0 within a distance of 60 and beyond it a fall from 0 (30 in sound mode 2), plus field_0x7,

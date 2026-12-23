@@ -35,7 +35,7 @@ CHECK_SIZEOF(SetHintRingParams, 0x14);
 /* HintRing::SetHintRing (class name from RTTI; the gadget's descriptor is "HINTRING"): a ring of
  * the HINTRING.BIN model whose collision node "col" requests a message. Through the callback it
  * hands to a draw layer it also renders the clump of HINTRING01.DFF at its position, turned by the
- * angles that fn_80109B80 returns, while bit 2 of its flags is clear and its sphere of radius 10 is
+ * angles of the camera's view, while bit 2 of its flags is clear and its sphere of radius 10 is
  * in view (behaviour inferred). The constructor adds a reference to the clump under the name
  * "HintRing" in UnkRegistry_8010A458; the destructor releases one reference to that name.
  *

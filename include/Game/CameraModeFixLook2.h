@@ -57,9 +57,9 @@ CHECK_OFFSETOF(UnkFixLook2State_801C1804, field_0x28, 0x28);
 CHECK_SIZEOF(UnkFixLook2State_801C1804, 0x2C);
 
 /* PJSCamera::CameraModeFixLook2 (class name from RTTI): a camera mode that measures where the
- * object that fn_801C0B98 returns lies along a segment and, by that fraction, interpolates its end
- * point and the two factors with which it places its start point, as CameraModeFixLook does with
- * fixed ones; then it runs its collision process when it has one. Create allocates 0xB8 bytes. The
+ * target of its camera unit lies along a segment and, by that fraction, interpolates its end point
+ * and the two factors with which it places its start point, as CameraModeFixLook does with fixed
+ * ones; then it runs its collision process when it has one. Create allocates 0xB8 bytes. The
  * virtual functions are declared in the order of its vtable (0x8053C038). */
 class CameraModeFixLook2 : public PJSCameraMode {
   public:

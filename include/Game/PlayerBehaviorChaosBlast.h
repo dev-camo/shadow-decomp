@@ -36,8 +36,8 @@ class ChaosBlast : public Behavior {
      * must be non-null (unchecked). */
     virtual void fn_802EB4B8(int previousId, const InitializeArgs &args);
     /* Exits ChaosBlast: resets player flags 0x16 and 0x35, calls fn_8007939C(m_player.get(),
-     * false), stops the attack via fn_8007792C, clears m_player->field_0x74, calls
-     * fn_8000D534 on camera 0, calls fn_801D3838(0), and calls fn_80078F2C(m_player.get(),
+     * false), stops the attack via fn_8007792C, clears m_player->field_0x74, stops the shake of
+     * camera unit 0, calls fn_801D3838(0), and calls fn_80078F2C(m_player.get(),
      * m_player->field_0x54, false). m_player and referenced sub-tasks must be non-null
      * (unchecked). */
     virtual void fn_802EB454(int nextId);
@@ -47,8 +47,8 @@ class ChaosBlast : public Behavior {
      *   0: spawns effect 0x25 via fn_800A27D4 and sets m_state = 1.
      *   1: while m_flags bit 0 is clear, adds fn_80079698(m_player) * 12.5f to field_0x24; once
      *      set, zeros field_0x18, spawns effect 0x45, sets player flag 0x35, starts attack 0xA,
-     *      sets m_radius to 10 units and m_timer = 0.0f, calls fn_8000D664 with the camera manager,
-     *      0, -1.0f, 2.0f and 15.0f, calls
+     *      sets m_radius to 10 units and m_timer = 0.0f, shakes camera unit 0 without a time limit
+     *      (amplitude 2.0f, frequency 15.0f), calls
      *      fn_8016F0CC(&UnkManager_80079808::Instance()->field_0x70C, 1, -10000), and sets
      *      m_state = 2.
      *   2: advances m_timer (clamped to 1.5f), interpolates m_radius from 10 to 200 units by

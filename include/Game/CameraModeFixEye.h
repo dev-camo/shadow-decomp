@@ -8,7 +8,7 @@
 namespace PJSCamera {
 
 /* PJSCamera::CameraModeFixEye (class name from RTTI): a camera mode that keeps its start point and
- * takes its end point from the object that fn_801C0B98 returns. It adds no members (Create
+ * takes its end point from the target information of its camera unit. It adds no members (Create
  * allocates 0xAC bytes). The virtual functions are declared in the order of its vtable
  * (0x8053BF78). */
 class CameraModeFixEye : public PJSCameraMode {

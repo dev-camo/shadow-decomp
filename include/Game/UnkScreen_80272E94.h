@@ -68,7 +68,7 @@ template <class T> T UnkRect_80272E94<T>::GetRight() const {
 
 /* The first word of the table record of the current screen (0x805F0170 in the USA release, a
  * placeholder name): fn_80271D28 stores it together with the screen's index (0x805F0174). It is
- * the entry index that fn_8000F654 projects with. */
+ * the index of the camera unit that fn_8000F654 projects with. */
 extern int lbl_805F0170;
 /* The current screen's index (0x805F0174 in the USA release), stored by fn_80271D28 alongside
  * lbl_805F0170 and returned by UnkSingleton_8000DCC0::fn_800623A0. */

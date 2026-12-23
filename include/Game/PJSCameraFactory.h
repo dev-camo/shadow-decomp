@@ -9,9 +9,8 @@ namespace PJSCamera {
 /* PJSCamera::PJSCameraFactory (class name from RTTI, which lists
  * SonicteamUSA::System::Camera::CameraFactory as its base). It adds no members: the task group's
  * constructor allocates 0x24 bytes for it, constructs it only when the allocation succeeds and
- * passes the result (null when the allocation fails) to the camera manager via fn_8000D1E0.
- * The virtual functions are declared in the order of its vtable
- * (0x8053C4AC). */
+ * passes the result (null when the allocation fails) to the camera manager's Initialize. The
+ * virtual functions are declared in the order of its vtable (0x8053C4AC). */
 class PJSCameraFactory : public SonicteamUSA::System::Camera::CameraFactory {
   public:
     /* USA (GUPE8P) 0x801D048C: registers the camera mode and adjuster creators by name (behaviour

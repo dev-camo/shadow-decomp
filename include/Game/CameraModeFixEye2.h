@@ -29,8 +29,9 @@ struct UnkFixEye2Segment_801C0F90 {
 CHECK_SIZEOF(UnkFixEye2Segment_801C0F90, 0x1C);
 
 /* PJSCamera::CameraModeFixEye2 (class name from RTTI): a camera mode that keeps its start point on
- * a segment and takes its end point from the object that fn_801C0B98 returns. Create allocates
- * 0xB0 bytes. The virtual functions are declared in the order of its vtable (0x8053BFB8). */
+ * a segment and takes its end point from the target information of its camera unit. Create
+ * allocates 0xB0 bytes. The virtual functions are declared in the order of its vtable
+ * (0x8053BFB8). */
 class CameraModeFixEye2 : public PJSCameraMode {
   public:
     /* 0x801C0E90. */

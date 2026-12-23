@@ -86,9 +86,9 @@ class BatteryArmy : public TVehicleBase {
      * set. Then param.field_0x50 is subtracted from the float that fn_801B64F8 returns
      * (fn_801B6510, which clamps it), and the result is 3 when fn_801B64F8 then returns 0 or
      * less (after 0x12 is passed to fn_8020642C for the attack object's owner when that still
-     * exists); otherwise it is 1 when param.field_0x50 is above 0.9, which also passes 0.5, 1
-     * and 0 to fn_8000D8EC (when m_camera exists), 1.0 to the model's fn_8016268C (when there
-     * is a model) and sets m_damageTimer to 2, and 5 when it is not. */
+     * exists); otherwise it is 1 when param.field_0x50 is above 0.9, which also shakes the camera
+     * for 0.5 (when m_camera exists), passes 1.0 to the model's fn_8016268C (when there is a
+     * model) and sets m_damageTimer to 2, and 5 when it is not. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When bit 1 of m_flags is clear and there is a model: finds the frames 0x7D2, 0x7D1, 0x7D0
      * and 0x7D3 (m_frames, keeping their modelling matrices; the found frames are not tested),

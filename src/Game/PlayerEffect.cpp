@@ -519,8 +519,11 @@ void CameraDemo::fn_800A5E8C() {
 void CameraDemo::fn_800A5C74() {
     fn_801CEAD4(m_request);
     fn_802039D0(&lbl_8057D6A0.field_0xA8, 0);
-    /* The angle, the six floats and the two parameter pairs are camera settings whose meanings
-     * are unknown, as are fn_8026F6A4's 0xB and 0. */
+    /* The mode is "LookFront" (0xB in PJSCameraFactory) for camera unit 0. 140 degrees is its
+     * diagonal view angle (fn_8000F2E8), and the six floats are its parameters (see
+     * UnkLookFrontState_801C557C). The two pairs are the times that the points and the view angles
+     * take (see CameraAdjust): first for the adjuster that leads into the mode (2, "LinerLocal"),
+     * second for the one that leads out of it (3, "OnlyAov"). */
     UnkCameraModeParams_8000EBB0 params;
     params.fn_800A5E78(fn_8000F2E8(DegreesToRadians(140.0f)));
     params.field_0x4C[0] = 200.0f;
