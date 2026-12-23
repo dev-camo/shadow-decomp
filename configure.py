@@ -1973,21 +1973,7 @@ config.libs = [
             Object(Matching, "Game/ContainerBehavior.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Bomb.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MissionClearCollision.cpp", cflags=cflags_game_cpp),
-            # The data matches once the extra definitions of the compiled object are set aside for
-            # the comparison (its weak copies and its local support data: TNumEdit name strings,
-            # RTTI records and base lists), apart from .bss, where the original keeps 12 bytes that
-            # no code reads or writes before the four line segments. They are probably the record
-            # that registers the destructor of the sound manager's static object, as in the files
-            # that include Game/UnkSoundManagerUser.h; the object's copies of the other singletons'
-            # statics (0xF4 bytes) follow the segments. The static initialiser differs in 4 of its
-            # 121 words (raw): the four segments' offsets from that .bss start, each 0xC more in the
-            # original. The other nine functions have identical instructions. Raw section sizes as
-            # emitted, with those extra definitions (the original's in brackets): .text 0x1198
-            # (0x688), .rodata 0xD7 (0x70), .data 0x14C (0x150), .bss 0x154 (0x70), .sdata 0x54
-            # (0x30), .sbss 0x44 (0x30) and .sdata2 0x28 (0x28; writable here, read-only in the
-            # original), the same in USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P). Normal builds
-            # link the original object.
-            Object(NonMatching, "Game/DebugMissionClearCollision.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/DebugMissionClearCollision.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RailSwitch.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DarkSpinEntrance.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SuctionPillar.cpp", cflags=cflags_game_cpp),

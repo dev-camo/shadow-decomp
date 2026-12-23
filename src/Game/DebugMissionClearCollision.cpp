@@ -20,6 +20,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_8006D6A8.h"
 #include "Game/UnkManager_80074194.h"
+#include "Game/UnkSoundManagerUser.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 
 using Sonicteam::System::Geometry::Line;
