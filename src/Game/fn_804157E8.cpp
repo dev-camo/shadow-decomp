@@ -4836,39 +4836,39 @@ void fn_80415F98(_stMtnPlayWork *control, int id, unsigned int nodeId, float fac
     }
 }
 
-/* Updates a control (behaviour inferred): clears bits 16 to 23 of its flags, steps each listed
- * player (the list ends at -1), and then runs the six update functions for the whole control. All
- * of it happens on a matrix pushed onto the matrix stack and set to the identity by
- * Matrix34::SetIdentity, which is popped at the end. */
-void fn_80415EA4(_stMtnPlayWork *control) {
-    // Matching workaround: declaring player in the loop changes ten words. Declaring it
-    // before i leaves only the offset initialization. Revisit when the fragments are joined.
-    MotionPlayer *player;
-    int i;
-
-    if (control == 0) {
-        return;
-    }
-
-    lbl_805F13A8->Push();
-    lbl_805F13A8->GetTop()->SetIdentity();
-
+/* Clears bits 16 to 23 of the flags of a control, steps each listed player (the list ends at -1)
+ * and runs fn_80419F5C (name inferred). The Xbox release keeps the function at 0x36E2F0 and the PS2
+ * release at 0x183D30, there between fn_80419F5C and fn_80419D5C; the GameCube release has it
+ * expanded in fn_80415EA4 only. */
+static inline void UpdatePlayers(_stMtnPlayWork *control) {
     control->flags &= ~0x00FF0000;
-    for (i = 0; i < control->playerList.count; i++) {
+    for (int i = 0; i < control->playerList.count; i++) {
         int index = control->playerList.listedIndices[i];
 
         if (index == -1) {
             break;
         }
-        player = &control->players[index];
+        MotionPlayer *player = &control->players[index];
         player->flags &= 0xFFFF;
         fn_8041AB3C(control, index);
         if (player->flags & MOTION_PLAYER_ACTIVE) {
             player->unknown12C = player->range.currentFrame;
         }
     }
-
     fn_80419F5C(control);
+}
+
+/* Updates a control (behaviour inferred): its players and then the control as a whole. All of it
+ * happens on a matrix pushed onto the matrix stack and set to the identity by
+ * Matrix34::SetIdentity, which is popped at the end. */
+void fn_80415EA4(_stMtnPlayWork *control) {
+    if (control == 0) {
+        return;
+    }
+
+    lbl_805F13A8->Push();
+    lbl_805F13A8->GetTop()->SetIdentity();
+    UpdatePlayers(control);
     fn_804192EC(control);
     fn_80418A4C(control);
     fn_804188A0(control);
