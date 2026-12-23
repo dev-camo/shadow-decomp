@@ -6,7 +6,6 @@
 #include "Game/PlayerManage.h"
 #include "Game/Singleton.h"
 #include "Game/StageAction.h"
-#include "Game/TPjsEventActionManager.h"
 #include "Game/TStageInitalizeTask.h"
 #include "Game/Task.h"
 #include "Game/UnkActor_800740E4.h"
@@ -50,7 +49,7 @@ RestartAction::~RestartAction() {
 void RestartAction::fn_8017458C() {
     switch (m_state) {
     case 0:
-        if (fn_80044E10() == 1) {
+        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             fn_801FABE4(UnkManager_80109D64::Instance());
             fn_800CB7E0(UnkOwnerManager_800C9B84::Instance());
             fn_80074CA8(UnkManager_8006F754::Instance());

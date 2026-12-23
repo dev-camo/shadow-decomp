@@ -39,7 +39,7 @@ class ManagerTask : public Task {
     virtual ~ManagerTask();
     /* Each update first enables the pause menu when fn_802E5810 is false. Then, by state:
      * 0: passes 1.0f to UnkManager_80044254::FadeOut, plays sound 0xE014 and moves to 1.
-     * 1: once the fade's m_state is 1: if the user still exists, places it
+     * 1: once the fade's m_state is STATE_COVERED: if the user still exists, places it
      *    at m_position with its own rotation through fn_800B8000 (which has its own conditions)
      *    and, when the first entry of lbl_8051CE88 is not null, stores 2 in that object's
      *    field_0x40; then moves to 2 and clears m_counter (whether or not the user exists).

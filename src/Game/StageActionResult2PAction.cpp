@@ -17,7 +17,6 @@
 #include "Game/TBlockManage.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkSoundManager_80053164.h"
-#include "Game/fn_80204874.h"
 #include "Game/UnkManager_80074194.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -206,7 +205,7 @@ void Result2PAction::fn_8017458C() {
         }
         break;
     case 5:
-        if (fn_80044E10() == 1) {
+        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             int eventId;
             switch (lbl_8057D6A0.field_0xCC.characters[lbl_8057D6A0.field_0x144]) {
             case CHARACTER_SHADOW:
@@ -271,7 +270,7 @@ void Result2PAction::fn_8017458C() {
         }
         break;
     case 8:
-        if (fn_80044E10() == 0 && m_project != 0) {
+        if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR && m_project != 0) {
             if (m_result == 2) {
                 scene = m_project->GetScene("Result");
                 scene.Get()->SetMotion("Winner");
@@ -312,7 +311,7 @@ void Result2PAction::fn_8017458C() {
         }
         break;
     case 11:
-        if (fn_80044E10() == 1) {
+        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             if (m_result == 0) {
                 UnkManager_80074470::Instance()->fn_80175EEC(7, true);
             } else {

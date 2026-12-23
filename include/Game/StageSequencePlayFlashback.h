@@ -26,7 +26,7 @@ class Phase : public StageSequenceBase {
     Phase();
     virtual ~Phase();
     /* Polls the active stage/movie session, handles Start-button skip when fade is clear
-     * (fn_80044E10() == 0; requires a live sound manager from
+     * (fn_80044E10() returns STATE_CLEAR; requires a live sound manager from
      * UnkSoundManagerSingleton_80053164::Instance() for the skip sound 0xE004), and advances
      * through lbl_80584720.m_flashbackQueue by launching StageMovie ("E%04d.sfd") or StageManager
      * entries until the queue is exhausted or cancelled. Returns true once a queue entry is found

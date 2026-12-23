@@ -9,7 +9,6 @@
 #include "Game/StageManager.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/TCsdSystem.h"
-#include "Game/TPjsEventActionManager.h"
 #include "Game/TPjsSceneTour.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
@@ -410,7 +409,7 @@ void Phase::phaseImpl::fn_802BBCB8() {
         m_step = 2;
         break;
     case 2:
-        if (fn_80044E10() == 1) {
+        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
                 ->fn_802C839C(0);
             Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
@@ -447,7 +446,7 @@ void Phase::phaseImpl::fn_802BBB2C() {
         m_step = 2;
         break;
     case 2:
-        if (fn_80044E10() == 1) {
+        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()
                 ->fn_802B57FC();
             Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()

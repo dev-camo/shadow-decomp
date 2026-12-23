@@ -7,7 +7,6 @@
 #include "Game/GiCsdHelpers.h"
 #include "Game/NowLoading.h"
 #include "Game/TGameInfomation.h"
-#include "Game/TPjsEventActionManager.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
@@ -141,7 +140,7 @@ int StageRouteDisplay::UnkSlot1() {
     RCPtr<CScene> scene;
     switch (m_state) {
     case 0:
-        if (fn_80044E10() == 0) {
+        if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR) {
             scene = m_project->GetScene("IconsBG");
             scene.Get()->SetSpeed(1.0f);
             scene = m_project->GetScene("Pics");
@@ -171,7 +170,7 @@ int StageRouteDisplay::UnkSlot1() {
         break;
 
     case 2:
-        if (fn_80044E10() == 1) {
+        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             if (m_project != 0) {
                 delete m_project;
                 m_project = 0;

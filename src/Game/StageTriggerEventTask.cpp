@@ -4,6 +4,7 @@
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80178678.h"
 #include "Game/UnkManager_801D3140.h"

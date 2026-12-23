@@ -3,7 +3,6 @@
 #include "Game/Singleton.h"
 #include "Game/StageAction.h"
 #include "Game/StageSequencePlayHard.h"
-#include "Game/TPjsEventActionManager.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
@@ -25,7 +24,7 @@ SaveAction::~SaveAction() {}
 
 void SaveAction::fn_8017458C() {
     if (!m_started) {
-        if (fn_80044E10() == 1) {
+        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             fn_8017792C("Save");
             m_saveTask =
                 new SaveCycle::CycleTask(UnkLayerManager_80046178::Instance()->GetLevel(16), 2);

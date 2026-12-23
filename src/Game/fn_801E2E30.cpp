@@ -227,8 +227,8 @@ void TPauseManager::Update(float dt) {
 
 void TPauseManager::fn_801E3B40(u32 pad) {
     if (UnkManager_80074470::Instance()->field_0x8 == 3 &&
-        UnkManager_80074470::Instance()->field_0xC == 0 && fn_80044E10() == 0 &&
-        m_status.state != 0) {
+        UnkManager_80074470::Instance()->field_0xC == 0 &&
+        fn_80044E10() == UnkManager_80044254::STATE_CLEAR && m_status.state != 0) {
         field_0x54 = UnkObjectSingleton_80051734::Instance()->field_0x11C[1] == pad ? 1 : 0;
     }
 }
@@ -240,7 +240,7 @@ int TPauseManager::fn_801E3A28() {
     if (UnkManager_80074470::Instance()->field_0xC != 0) {
         return -1;
     }
-    if (fn_80044E10() != 0) {
+    if (fn_80044E10() != UnkManager_80044254::STATE_CLEAR) {
         return -1;
     }
     if (m_status.state == 0) {

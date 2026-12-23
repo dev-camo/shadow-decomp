@@ -100,7 +100,8 @@ void ShowAction::fn_8017458C() {
     }
     case 1:
         if (!m_sceneStarted) {
-            if (UnkObject_801723E0::Instance()->field_0x0 != 0 && fn_80044E10() != 0) {
+            if (UnkObject_801723E0::Instance()->field_0x0 != 0 &&
+                fn_80044E10() != UnkManager_80044254::STATE_CLEAR) {
                 break;
             }
             scene = m_project->GetScene("Start");
@@ -146,7 +147,8 @@ void ShowAction::fn_8017458C() {
         break;
     case 2:
         if (!m_sceneStarted) {
-            if (UnkObject_801723E0::Instance()->field_0x0 != 0 && fn_80044E10() != 0) {
+            if (UnkObject_801723E0::Instance()->field_0x0 != 0 &&
+                fn_80044E10() != UnkManager_80044254::STATE_CLEAR) {
                 break;
             }
             scene = m_project->GetScene("Start");
@@ -171,7 +173,7 @@ void ShowAction::fn_8017458C() {
     case 3:
         scene = m_project->GetScene("Start");
         if (!m_sceneStarted) {
-            if (fn_80044E10() != 0) {
+            if (fn_80044E10() != UnkManager_80044254::STATE_CLEAR) {
                 break;
             }
             scene = m_project->GetScene("Start");

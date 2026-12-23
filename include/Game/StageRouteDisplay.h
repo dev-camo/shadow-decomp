@@ -40,13 +40,13 @@ class StageRouteDisplay : public StageBase::Base {
      *   before the state switch (so state 0 reads and adds to the uninitialized m_elapsedTime
      *   before resetting it to 0.0f at fade-in completion; state 1's cursor timing uses the reset
      *   value).
-     * - state 0: waits for fn_80044E10() == 0, then starts "IconsBG", "Pics", and "Arrows" at
-     *   speed 1.0f, resets m_elapsedTime = 0.0f, and enters state 1.
+     * - state 0: waits until fn_80044E10() returns STATE_CLEAR, then starts "IconsBG", "Pics", and
+     *   "Arrows" at speed 1.0f, resets m_elapsedTime = 0.0f, and enters state 1.
      * - state 1: shows "cursor" in "Pics" once m_elapsedTime > 2.0f; once "Pics", "IconsBG", and
      *   "Arrows" are all paused (m_paused != 0), starts fade-out via fn_80173878(1.0f, 0, 1) and
      *   enters state 2.
-     * - state 2: once fn_80044E10() == 1, deletes m_project, clears m_project = 0, and returns
-     *   2. */
+     * - state 2: once fn_80044E10() returns STATE_COVERED, deletes m_project, clears
+     *   m_project = 0, and returns 2. */
     virtual int UnkSlot1();
 
   private:

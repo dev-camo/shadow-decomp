@@ -82,7 +82,7 @@ class StageStaffroll : public StageBase::Base {
     StageStaffroll(int arg0, int arg1);
     virtual ~StageStaffroll();
     /* Polls fn_80342388(); once non-zero, starts fade-out via fn_80173878(1.0f, 0, 1) and returns
-     * 8 when fn_80044E10() == 1, otherwise returns 1. */
+     * 8 when fn_80044E10() returns STATE_COVERED, otherwise returns 1. */
     virtual int UnkSlot1();
 };
 CHECK_SIZEOF(StageStaffroll, 0x8);

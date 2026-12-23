@@ -10,7 +10,6 @@
 #include "Game/StageManager.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/TCsdSystem.h"
-#include "Game/TPjsEventActionManager.h"
 #include "Game/TPjsSceneTour.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
@@ -534,8 +533,9 @@ void Phase::phaseImpl::fn_80341B64() {
 /* Steps: 0 opens "Button" and "Synopsis" and shows pattern 22; 1 builds the lines once the opening
  * motions have stopped; 2 waits for button set 0 on pad 4 or for the last line to have played and
  * faded out, then fades out (the button also plays sound 0xE004; the last line also closes
- * "Synopsis"); 3 ends the phase and signals 0 when fn_80044E10 returns 1 (the step stays 3, so this
- * repeats while fn_80044E10 returns 1). Step 2 requires m_tail non-null (see fn_80340EFC's contract). */
+ * "Synopsis"); 3 ends the phase and signals 0 when fn_80044E10 returns STATE_COVERED (the step
+ * stays 3, so this repeats while fn_80044E10 returns STATE_COVERED). Step 2 requires m_tail
+ * non-null (see fn_80340EFC's contract). */
 void Phase::phaseImpl::fn_80341908() {
     switch (m_step) {
     case 0:
@@ -571,7 +571,7 @@ void Phase::phaseImpl::fn_80341908() {
         }
         break;
     case 3:
-        if (fn_80044E10() == 1) {
+        if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             fn_803416C4();
             Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
                 ->fn_802B7528(0);

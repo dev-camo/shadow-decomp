@@ -9,6 +9,7 @@
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/Render.h"
+#include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/TMessageDisp.h"
 #include "Game/UnkObject_80051734.h"

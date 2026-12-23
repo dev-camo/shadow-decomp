@@ -379,12 +379,6 @@ int fn_80172F80(TPjsEventActionManager *manager);
 /* Creates a scene for eventId in slot (the other slot when slot is negative) unless the slot is
  * taken, and returns whether it did. */
 bool fn_80172F9C(TPjsEventActionManager *manager, int eventId, int slot);
-/* Calls UnkManager_80044254::FadeIn on the fade with value and arg2. The float and the integer
- * arrive in different registers, so the code does not show which parameter comes first. */
-void fn_80173834(float value, int arg2);
-/* Calls UnkManager_80044254::FadeOut on the fade with value, arg2 and arg3. As for fn_80173834, the
- * code does not show where the float stands among the parameters. */
-void fn_80173878(float value, int arg2, int arg3);
 }
 
 #endif

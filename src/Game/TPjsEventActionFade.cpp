@@ -11,7 +11,6 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/fn_800396D0.h"
-#include "Game/fn_80204874.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -83,11 +82,11 @@ void TPjsEventActionFade::Update(float dt) {
     switch (m_kind) {
     case 1:
         if (field_0x30) {
-            if (fn_80044E10() == 1) {
+            if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
                 field_0x30 = false;
                 fn_80173834(0.0f, 1);
             }
-        } else if (fn_80044E10() == 0) {
+        } else if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR) {
             Finish();
         }
         break;

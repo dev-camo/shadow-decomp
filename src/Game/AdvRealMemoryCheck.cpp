@@ -8,7 +8,6 @@
  * phaseImpl::UnkSlot1). In USA (GUPE8P) checked_delete contains the destructor's body. */
 #include "Game/AdvRealMemoryCheck.h"
 #include "Game/Singleton.h"
-#include "Game/TPjsEventActionManager.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80117514.h"
@@ -89,7 +88,7 @@ bool Phase::phaseImpl::UnkSlot1() {
         case 1:
             if (fn_802E5810(Singleton<UnkManager_80117514,
                                       CreateStatic<UnkManager_80117514> >::Instance()) &&
-                fn_80044E10() == 1) {
+                fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
                 Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
                     ->fn_802B7528(10);
             }
