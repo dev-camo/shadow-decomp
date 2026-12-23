@@ -13,7 +13,7 @@ namespace Vehicle {
 namespace BirdBase {
 
 struct BirdModelBase::Impl {
-    /* 0x00 */ s32 m_state;                  /* name inferred */
+    /* 0x00 */ State m_state;                /* name inferred */
     /* 0x04 */ s32 m_substate;               /* name inferred */
     /* 0x08 */ UnkModel_8022F058 *m_model;   /* name inferred */
     /* 0x0C */ UnkBitFlags_80014E04 m_flags; /* name inferred */
@@ -23,7 +23,7 @@ struct BirdModelBase::Impl {
     ~Impl();
 
     void fn_802C9510(float dt);
-    void fn_802C9500(int state);
+    void fn_802C9500(State state);
     void fn_802C94A4();
     void fn_802C9440(float dt);
     void fn_802C93EC(float dt);
@@ -38,7 +38,7 @@ struct BirdModelBase::Impl {
      * fn_802C9230 (0x802C9478, 0x802C9488 and 0x802C9490), although the compiler expands functions
      * of that size unless they contain a call that could be expanded as well. Revisit when a
      * release with copies turns up. */
-    void SetState(int state) {
+    void SetState(State state) {
         m_state = state;
         m_substate = 0;
     }
@@ -90,7 +90,7 @@ BirdModelBase::Impl::Impl(BirdBase *owner, const UnkModelDesc_804CD5E4 *desc)
     : m_model(0), m_flags(), m_owner(owner) {
     m_flags.Clear();
     fn_802C91BC(desc);
-    SetState(0);
+    SetState(STATE_IDLE);
 }
 
 /* Matching workaround: #pragma auto_inline on keeps boost::checked_delete<BirdModelBase::Impl> out
@@ -114,7 +114,7 @@ void BirdModelBase::Impl::fn_802C9510(float dt) {
     m_model->fn_8022EF54(dt);
 }
 
-void BirdModelBase::Impl::fn_802C9500(int state) {
+void BirdModelBase::Impl::fn_802C9500(State state) {
     SetState(state);
 }
 
@@ -125,16 +125,16 @@ void BirdModelBase::Impl::fn_802C94A4() {
 
 void BirdModelBase::Impl::fn_802C9440(float dt) {
     switch (m_state) {
-    case 0:
+    case STATE_IDLE:
         fn_802C93EC(dt);
         break;
-    case 1:
+    case STATE_FLY:
         fn_802C9308(dt);
         break;
-    case 2:
+    case STATE_CLIMB:
         fn_802C92B4(dt);
         break;
-    case 3:
+    case STATE_DAMAGE:
         fn_802C9230(dt);
         break;
     }
@@ -199,7 +199,7 @@ void BirdModelBase::Impl::fn_802C9230(float dt) {
         break;
     case 1:
         if (m_model->fn_8022EC48()) {
-            SetState(1);
+            SetState(STATE_FLY);
         }
         break;
     }
@@ -221,7 +221,7 @@ void BirdModelBase::fn_802C9068(float dt) {
     m_impl->fn_802C9510(dt);
 }
 
-void BirdModelBase::fn_802C9044(int state) {
+void BirdModelBase::fn_802C9044(State state) {
     m_impl->fn_802C9500(state);
 }
 

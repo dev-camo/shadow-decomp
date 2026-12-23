@@ -85,7 +85,7 @@ void AirWing::CreateModel() {
         DeleteModel();
     }
     m_model = new AirWingModel(this);
-    m_model->fn_802C9044(0);
+    m_model->fn_802C9044(BirdModelBase::STATE_IDLE);
     if (field_0x74 != 0) {
         fn_8034F250(field_0x74, m_model->fn_802C8FC4(0));
     }

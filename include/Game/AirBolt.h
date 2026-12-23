@@ -43,7 +43,7 @@ class AirBolt : public BirdBase {
     /* Always returns true (USA 0x802CC7DC). */
     virtual bool fn_801B624C();
 
-    /* Replaces m_model with a new AirBoltModel, initializes it via m_model->fn_802C9044(0), and
+    /* Replaces m_model with a new AirBoltModel, initializes it to STATE_IDLE via fn_802C9044, and
      * passes its index-0 matrix to field_0x74 via fn_8034F250 when field_0x74 is non-null (name
      * inferred). Model allocation and its inner Impl allocation must succeed (fn_802C9044
      * dereferences m_model and m_impl without a null check). When field_0x74 is non-null, it must
