@@ -412,6 +412,13 @@ class PathCtrl {
         return m_data.expired() ? 0 : m_data.lock()->field_0x0;
     }
 
+    /* Whether the path data still exist (inline, name inferred). The one copy is in
+     * Game/PlayerPath.cpp (USA (GUPE8P) 0x800ABDCC); in the PS2 release (SLUS-21261) the callers
+     * negate expired() themselves, for example the path follower's IsAttached (0x419020). */
+    bool IsValid() const {
+        return !m_data.expired();
+    }
+
     /* 0x00 */ boost::weak_ptr<PathData> m_data;
     /* 0x08 */ u32 field_0x8;
     /* 0x0C */ float field_0xC;
@@ -510,10 +517,6 @@ class UnkPathManager_8001B494
 CHECK_SIZEOF(UnkPathManager_8001B494, 0x10);
 
 extern "C" {
-/* True when the weak counter at 0x4 of path still counts a reference (behaviour inferred: it is
- * the negation of weak_ptr::expired at USA (GUPE8P) 0x80016980). */
-bool fn_800ABDCC(SonicteamUSA::System::PathCtrl *path);
-
 /* A plane with a zero point and a zero normal (Game/fn_80018F1C.cpp), for callers of fn_8001DB08
  * whose path is not mirrored. */
 extern Plane lbl_80570B50;

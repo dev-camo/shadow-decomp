@@ -118,7 +118,7 @@ void Monster::UpdateBody(float dt) {
         return;
     }
 
-    if (!fn_800ABDCC(m_path.get())) {
+    if (!m_path->IsValid()) {
         return;
     }
 

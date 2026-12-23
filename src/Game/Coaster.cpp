@@ -244,7 +244,7 @@ void Coaster::UpdateBody(float dt) {
     if (m_path.get() == 0) {
         return;
     }
-    if (!fn_800ABDCC(m_path.get())) {
+    if (!m_path->IsValid()) {
         return;
     }
 

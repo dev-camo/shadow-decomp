@@ -288,7 +288,7 @@ void GunLift::fn_801B6254() {
 }
 
 void GunLift::Update(float dt) {
-    if (field_0x70.Test(0) && fn_800ABDCC(&m_path)) {
+    if (field_0x70.Test(0) && m_path.IsValid()) {
         if (m_liftFlags.Test(2)) {
             m_speed += *m_speeds->acceleration * dt;
             m_speed = Clamp(m_speed, 0.0f, *m_speeds->maxSpeed);
@@ -413,13 +413,13 @@ void GunLift::SetUpPath(const Vector3 *position) {
     UnkPathManager_8001B494::Instance()->fn_8001CDA0(&m_path, 0.0f, position, &lbl_805E07A0, 0,
                                                      fn_8031675C, 0);
 
-    if (fn_800ABDCC(&m_path)) {
+    if (m_path.IsValid()) {
         m_path.fn_80018304();
     }
 }
 
 void GunLift::UpdateMatrices(float dt) {
-    if (fn_800ABDCC(&m_path)) {
+    if (m_path.IsValid()) {
         Vector3 previous(m_liftInfo->m_position);
 
         m_liftInfo->m_position = m_path.fn_80018634();

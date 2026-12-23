@@ -67,7 +67,7 @@ GrindGadget::GrindGadget(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
 }
 
 GrindGadget::~GrindGadget() {
-    if (fn_800ABDCC(&m_path)) {
+    if (m_path.IsValid()) {
         UnkPathManager_8001B494::Instance()->fn_8001E2DC(&m_path);
     }
 }
@@ -88,7 +88,7 @@ void GrindGadget::Create(UnkGadgetOwner_800C9CD0 *owner) {
 
 void GrindGadget::UpdateBody(float dt) {
     if (m_pathFlags.Test(0)) {
-        if (fn_800ABDCC(&m_path)) {
+        if (m_path.IsValid()) {
             UnkPathManager_8001B494::Instance()->fn_8001E2DC(&m_path);
         }
 

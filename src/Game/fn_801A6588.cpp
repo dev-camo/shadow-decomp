@@ -47,14 +47,14 @@ void Unk801A6844::fn_801A6688(const Vector3 *position, const UnkRotation3 &rotat
 #pragma opt_common_subs reset
 
 void Unk801A6844::fn_801A6648() {
-    if (fn_800ABDCC(&m_path)) {
+    if (m_path.IsValid()) {
         UnkPathManager_8001B494::Instance()->fn_8001E2DC(&m_path);
     }
 }
 
 bool Unk801A6844::fn_801A6588(float distance, Vector3 *position, UnkRotation3 *rotation) {
     bool result = false;
-    if (fn_800ABDCC(&m_path)) {
+    if (m_path.IsValid()) {
         if (field_0x5C == 0) {
             m_path.fn_80018304();
         } else {
