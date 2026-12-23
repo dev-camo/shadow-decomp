@@ -1,7 +1,8 @@
 /* TPjsEventActionManager (class name from RTTI), the task that runs an event (USA (GUPE8P)
  * 0x80172F48-0x80173C70), and the object that loads the event's script and runs its entries
- * (0x80173C70-0x80174234). File name inferred from the class. Function names are placeholders
- * unless stated.
+ * (0x80173C70-0x80174234). File name inferred from the class. Definitions are in reverse
+ * address order (deferred inlining emits functions last-defined first). Function names are
+ * placeholders unless stated.
  *
  * Matching workaround: FrameRotationAxes.h and TNumEdit.h come first, for data that no code here
  * reads: .rodata starts with the axes of the one and the class names of the other. The linker drops
@@ -11,9 +12,8 @@
  * Not matching, only in Update: the original also has 0x28 zero bytes in front of the axes (USA
  * 0x804C3C90, Japan (GUPJ8P) 0x804C4328, PAL (GUPP8P) 0x804C4D60), which no code reads and whose
  * source is unknown. Without them the song names stand 0x28 bytes lower, which changes the four
- * instructions that address one. Besides, the functions do not stand in the original's order yet,
- * and .rodata ends with a type name that the original does not have here
- * (boost::detail::sp_counted_base). */
+ * instructions that address one. Besides, .rodata ends with a type name that the original does not
+ * have here (boost::detail::sp_counted_base). */
 #include "Game/FrameRotationAxes.h"
 #include "Game/TNumEdit.h"
 #include "Game/TPjsEventActionManager.h"
@@ -45,35 +45,52 @@
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
-void TPjsEventActionManager::fn_80173908() {
-    m_slot = 0;
-    m_state = STATE_INIT;
-    field_0x30 = 0.0f;
-    Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->fn_802DFC78();
-    field_0x84 = 0;
-    field_0x88 = 0;
-    for (int i = 0; i < 12; i++) {
-        char path[0x40];
-        sprintf(path, "event\\event%04d_scene%c.one", s_eventId, (char)('A' + i));
-        UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
-        if (files->m_exists(path)) {
-            field_0x54[field_0x84] = i;
-            field_0x84++;
-        }
-    }
-    if (field_0x84 <= 0) {
-        m_state = STATE_FINISH;
-    }
+UnkManager_80170D8C::UnkManager_80170D8C() {
+    field_0x8 = 0;
 }
 
-void TPjsEventActionManager::fn_801738C4() {
-    if (lbl_8057D6A0.field_0xCC.field_0x5 != 0) {
-        field_0x34 = true;
-    }
+UnkManager_80170D8C::~UnkManager_80170D8C() {
+    fn_8017409C();
 }
 
-/* Swaps the words of the loaded script, which the file has in little-endian order (behaviour from
- * the body). */
+bool UnkManager_80170D8C::fn_8017411C() {
+    sprintf(field_0x10, "event/event%04d.scr", TPjsEventActionData::s_eventId);
+    UnkFileRequest_80045044 request;
+    request.path = field_0x10;
+    request.data = 0;
+    request.field_0x8 = 0;
+    request.userData = this;
+    request.callback = fn_80173FA8;
+    UnkFogData_8016A4C8::Instance()->field_0x8 = true;
+    field_0xC = UnkSingleton_8000DCC0::Instance()->field_0x0->farPlane;
+    UnkSingleton_8000DCC0::Instance()->SetFarPlane(30000.0f);
+    if (UnkFileManager_800371D8::Instance()->LoadAsync(&request, 1)) {
+        m_state = STATE_LOADING;
+        return true;
+    }
+    m_state = STATE_NONE;
+    return false;
+}
+
+bool UnkManager_80170D8C::fn_8017409C() {
+    m_state = STATE_NONE;
+    UnkFogData_8016A4C8::Instance()->field_0x8 = false;
+    UnkSingleton_8000DCC0::Instance()->SetFarPlane(field_0xC);
+    if (field_0x8 != 0) {
+        fn_80049B34(field_0x8);
+        field_0x8 = 0;
+        return true;
+    }
+    return false;
+}
+
+extern "C" void fn_80173FA8(UnkFileRequest_80045044 *request) {
+    UnkManager_80170D8C *loader = static_cast<UnkManager_80170D8C *>(request->userData);
+    loader->m_state = UnkManager_80170D8C::STATE_LOADED;
+    loader->field_0x8 = static_cast<UnkPoints_80170D8C *>(request->data);
+    fn_80173ED0(loader->field_0x8);
+}
+
 extern "C" void fn_80173ED0(UnkPoints_80170D8C *script) {
     if (script == 0) {
         return;
@@ -97,23 +114,6 @@ extern "C" void fn_80173ED0(UnkPoints_80170D8C *script) {
         //! number and ignored, and the 50000 of event 8001 as 1354956800.
         entry++;
     }
-}
-
-/* The callback of the script's request: keeps the script and swaps it. */
-extern "C" void fn_80173FA8(UnkFileRequest_80045044 *request) {
-    UnkManager_80170D8C *loader = static_cast<UnkManager_80170D8C *>(request->userData);
-    loader->m_state = UnkManager_80170D8C::STATE_LOADED;
-    loader->field_0x8 = static_cast<UnkPoints_80170D8C *>(request->data);
-    fn_80173ED0(loader->field_0x8);
-}
-
-int UnkManager_80170D8C::fn_80173C70(int id) const {
-    if (UnkManager_80109D64::Instance()->field_0x24 != 0) {
-        fn_801FAAA4(UnkManager_80109D64::Instance());
-        fn_801FAF00(UnkManager_80109D64::Instance(), id, 0, 1, 0);
-        fn_801FAAB4(UnkManager_80109D64::Instance());
-    }
-    return 0;
 }
 
 bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float previous) const {
@@ -159,43 +159,14 @@ bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float prev
     return true;
 }
 
-UnkManager_80170D8C::~UnkManager_80170D8C() {
-    fn_8017409C();
-}
-
-bool UnkManager_80170D8C::fn_8017411C() {
-    sprintf(field_0x10, "event/event%04d.scr", TPjsEventActionData::s_eventId);
-    UnkFileRequest_80045044 request;
-    request.path = field_0x10;
-    request.data = 0;
-    request.field_0x8 = 0;
-    request.userData = this;
-    request.callback = fn_80173FA8;
-    UnkFogData_8016A4C8::Instance()->field_0x8 = true;
-    field_0xC = UnkSingleton_8000DCC0::Instance()->field_0x0->farPlane;
-    UnkSingleton_8000DCC0::Instance()->SetFarPlane(30000.0f);
-    if (UnkFileManager_800371D8::Instance()->LoadAsync(&request, 1)) {
-        m_state = STATE_LOADING;
-        return true;
+int UnkManager_80170D8C::fn_80173C70(int id) const {
+    if (UnkManager_80109D64::Instance()->field_0x24 != 0) {
+        fn_801FAAA4(UnkManager_80109D64::Instance());
+        fn_801FAF00(UnkManager_80109D64::Instance(), id, 0, 1, 0);
+        fn_801FAAB4(UnkManager_80109D64::Instance());
     }
-    m_state = STATE_NONE;
-    return false;
+    return 0;
 }
-
-bool UnkManager_80170D8C::fn_8017409C() {
-    m_state = STATE_NONE;
-    UnkFogData_8016A4C8::Instance()->field_0x8 = false;
-    UnkSingleton_8000DCC0::Instance()->SetFarPlane(field_0xC);
-    if (field_0x8 != 0) {
-        fn_80049B34(field_0x8);
-        field_0x8 = 0;
-        return true;
-    }
-    return false;
-}
-
-/* The file name of the event's song, built by Update (placeholder name). */
-static char lbl_80580240[0x20];
 
 const char *TPjsEventActionManager::s_name = "TPjsEventActionManager";
 
@@ -234,6 +205,66 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
         break;
     }
 }
+
+TPjsEventActionManager::~TPjsEventActionManager() {
+    UnkManagerSingleton_80170D8C::Instance()->fn_8017409C();
+    Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
+        ->fn_80328474();
+    UnkObject_801723E0::Instance()->field_0x0 = 0;
+    fn_801738E4();
+    if (!field_0x50 || !lbl_8057D6A0.field_0xCC.field_0x58) {
+        fn_801D522C(UnkSoundManagerSingleton_80053164::Instance());
+        fn_801D50D4(UnkSoundManagerSingleton_80053164::Instance());
+    }
+    fn_800CB4A8(UnkOwnerManager_800C9B84::Instance());
+    if (s_isHalfRate) {
+        s_isHalfRate = false;
+        lbl_8057D6A0.field_0xC.field_0x4 = field_0x38;
+    }
+    lbl_8057D6A0.field_0xC.field_0x28 = 3;
+    s_keyIndex = -1;
+    fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
+    fn_801D4C18(UnkSoundManagerSingleton_80053164::Instance());
+    lbl_805EF948 = 0;
+    fn_80015344(false);
+    if (lbl_8051CE88[0] != 0) {
+        lbl_8051CE88[0]->field_0x40 = 2;
+    }
+}
+
+void TPjsEventActionManager::fn_80173908() {
+    m_slot = 0;
+    m_state = STATE_INIT;
+    field_0x30 = 0.0f;
+    Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->fn_802DFC78();
+    field_0x84 = 0;
+    field_0x88 = 0;
+    for (int i = 0; i < 12; i++) {
+        char path[0x40];
+        sprintf(path, "event\\event%04d_scene%c.one", s_eventId, (char)('A' + i));
+        UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();
+        if (files->m_exists(path)) {
+            field_0x54[field_0x84] = i;
+            field_0x84++;
+        }
+    }
+    if (field_0x84 <= 0) {
+        m_state = STATE_FINISH;
+    }
+}
+
+void TPjsEventActionManager::fn_801738E4() {
+    Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->ReleaseAll();
+}
+
+void TPjsEventActionManager::fn_801738C4() {
+    if (lbl_8057D6A0.field_0xCC.field_0x5 != 0) {
+        field_0x34 = true;
+    }
+}
+
+/* The file name of the event's song, built by Update (placeholder name). */
+static char lbl_80580240[0x20];
 
 void TPjsEventActionManager::Update(float) {
     if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR &&
@@ -431,36 +462,6 @@ void TPjsEventActionManager::Update(float) {
     }
 }
 
-TPjsEventActionManager::~TPjsEventActionManager() {
-    UnkManagerSingleton_80170D8C::Instance()->fn_8017409C();
-    Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
-        ->fn_80328474();
-    UnkObject_801723E0::Instance()->field_0x0 = 0;
-    fn_801738E4();
-    if (!field_0x50 || !lbl_8057D6A0.field_0xCC.field_0x58) {
-        fn_801D522C(UnkSoundManagerSingleton_80053164::Instance());
-        fn_801D50D4(UnkSoundManagerSingleton_80053164::Instance());
-    }
-    fn_800CB4A8(UnkOwnerManager_800C9B84::Instance());
-    if (s_isHalfRate) {
-        s_isHalfRate = false;
-        lbl_8057D6A0.field_0xC.field_0x4 = field_0x38;
-    }
-    lbl_8057D6A0.field_0xC.field_0x28 = 3;
-    s_keyIndex = -1;
-    fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
-    fn_801D4C18(UnkSoundManagerSingleton_80053164::Instance());
-    lbl_805EF948 = 0;
-    fn_80015344(false);
-    if (lbl_8051CE88[0] != 0) {
-        lbl_8051CE88[0]->field_0x40 = 2;
-    }
-}
-
-void TPjsEventActionManager::fn_801738E4() {
-    Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->ReleaseAll();
-}
-
 bool TPjsEventActionManager::fn_80172F9C(int sceneId, int slot) {
     if (slot < 0) {
         slot = (m_slot + 1) % 2;
@@ -502,8 +503,4 @@ void TPjsEventActionManager::fn_80172F48(bool arg0) {
     } else {
         scene->field_0x68 = false;
     }
-}
-
-UnkManager_80170D8C::UnkManager_80170D8C() {
-    field_0x8 = 0;
 }
