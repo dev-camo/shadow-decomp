@@ -9,10 +9,8 @@
 #include "Game/UnkObject_800CB08C.h"
 #include "Game/WakeupByRangeEventArgs.h"
 #include "Game/fn_80043C58.h"
-#include "Game/fn_802062FC.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
-#include <cstdio>
 #include <cstring>
 
 inline void UnkObject_800CB08C::ResetOwners() {
@@ -22,43 +20,6 @@ inline void UnkObject_800CB08C::ResetOwners() {
     }
     memset(m_records, 0, OWNER_COUNT * sizeof(UnkOwnerRecord_800C9D24));
 }
-
-/* The tag at the start of a set file. */
-static const char *const s_setFileMagic = "sky2";
-
-extern "C" {
-
-void fn_800CB368(UnkSetFileHeader_800CB368 *header) {
-    static const char *s_format = "ccccii";
-    fn_80043C58(header, s_format, 1);
-}
-
-void fn_800CB340(UnkSetIdHeader_800CB340 *header) {
-    fn_80043D0C(&header->count, sizeof(header->count));
-}
-
-void fn_800CB304(UnkSetIdEntry_800CB304 *entry) {
-    fn_80043D0C(&entry->kind, sizeof(entry->kind));
-    fn_80043D0C(entry->stageMask, sizeof(entry->stageMask));
-}
-
-void fn_800CB2D4(char *path, int size, int stage) {
-    sprintf(path, "stg%04d/stg%04d_cmn.dat", stage, stage);
-}
-
-void fn_800CB2A4(char *path, int size, int stage) {
-    sprintf(path, "stg%04d/stg%04d_nrm.dat", stage, stage);
-}
-
-void fn_800CB274(char *path, int size, int stage) {
-    sprintf(path, "stg%04d/stg%04d_hrd.dat", stage, stage);
-}
-
-void fn_800CB244(char *path, int size, int stage) {
-    sprintf(path, "stg%04d/stg%04d_ds1.dat", stage, stage);
-}
-
-} // extern "C"
 
 UnkGadgetOwner_800C9CD0::UnkGadgetOwner_800C9CD0()
     : m_record(0), m_prev(0), m_next(0), m_task(0), field_0x10(-1), m_adapterState(0) {}
@@ -121,7 +82,7 @@ bool fn_800CADBC(UnkObject_800CB08C *object, const char *path) {
         UnkFileManager_800371D8::Instance()->Load(path, 0));
     if (file != 0) {
         fn_800CB368(file);
-        if (strncmp(file->magic, s_setFileMagic, 4) != 0) {
+        if (strncmp(file->magic, g_setFileMagic, 4) != 0) {
             fn_80049B34(file);
             return false;
         }
@@ -181,11 +142,10 @@ bool fn_800CAC5C(UnkObject_800CB08C *object, const char *path) {
     UnkSetIdHeader_800CB340 *file = static_cast<UnkSetIdHeader_800CB340 *>(
         UnkFileManager_800371D8::Instance()->Load(path, &size));
     fn_800CB340(file);
-    s32 count = file->count;
-    object->m_setIdCount = count;
-    object->m_setIds = static_cast<UnkSetIdEntry_800CB304 *>(
-        fn_80049B90(count * sizeof(UnkSetIdEntry_800CB304), 2));
-    memcpy(object->m_setIds, file + 1, count * sizeof(UnkSetIdEntry_800CB304));
+    int bytes = file->count * sizeof(UnkSetIdEntry_800CB304);
+    object->m_setIdCount = file->count;
+    object->m_setIds = static_cast<UnkSetIdEntry_800CB304 *>(fn_80049B90(bytes, 2));
+    memcpy(object->m_setIds, file + 1, bytes);
     for (int i = 0; i < object->m_setIdCount; i++) {
         fn_800CB304(&object->m_setIds[i]);
     }
@@ -424,10 +384,9 @@ bool fn_800CA408(UnkObject_800CB08C *object, GadgetTypeInfo **types, int stage) 
     for (int i = 0; types[i] != 0; i++) {
         types[i]->field_0x1B &= ~1;
     }
-    u32 bit = 1 << (31 - stage % 32);
-    int word = stage / 32;
     for (int i = 0; i < object->m_setIdCount; i++) {
-        if (object->m_setIds[i].stageMask[word] & bit) {
+        u32 mask = object->m_setIds[i].stageMask[stage / 32];
+        if (mask & (1 << (31 - stage % 32))) {
             GadgetTypeInfo *type = FindType(types, object->m_setIds[i].kind);
             if (type != 0) {
                 type->field_0x1B |= 1;

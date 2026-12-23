@@ -4,41 +4,12 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkGadgetOwner_800C9CD0.h"
 #include "Game/WakeupByRangeEventArgs.h"
+#include "Game/fn_800CB304.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
 struct GadgetTypeInfo;
-
-/* The header of a stage's set file (stg%04d/stg%04d_*.dat; placeholder name). recordCount
- * records (UnkOwnerRecord_800C9D24) follow it directly, then parameterSize bytes of parameter
- * words; fn_800CADBC copies both into the manager, which holds at most OWNER_COUNT records. The
- * file is big-endian: fn_800CB368 swaps the header with the format "ccccii". The records are read
- * in place, so their layout (including the 32-bit parameters pointer, which the loader replaces)
- * assumes the target's 32-bit pointers. */
-struct UnkSetFileHeader_800CB368 {
-    /* "sky2" */
-    /* 0x0 */ char magic[4];
-    /* 0x4 */ u32 recordCount;
-    /* 0x8 */ u32 parameterSize;
-};
-CHECK_SIZEOF(UnkSetFileHeader_800CB368, 0xC);
-
-/* One entry of setid.bin (placeholder name): a gadget kind and the stages that use it, one bit
- * per stage index (bit 31 of the first word is stage 0). fn_800CB304 swaps it. */
-struct UnkSetIdEntry_800CB304 {
-    /* Compared with GadgetTypeInfo::id. */
-    /* 0x0 */ u32 kind;
-    /* 0x4 */ u32 stageMask[2];
-};
-CHECK_SIZEOF(UnkSetIdEntry_800CB304, 0xC);
-
-/* The header of setid.bin (placeholder name); count entries follow it. fn_800CB340 swaps count. */
-struct UnkSetIdHeader_800CB340 {
-    /* 0x0 */ u32 field_0x0;
-    /* 0x4 */ s32 count;
-};
-CHECK_SIZEOF(UnkSetIdHeader_800CB340, 0x8);
 
 /* The set object manager's data (placeholder name after its constructor at 0x800CB08C in USA
  * (GUPE8P); the original class is unknown). UnkOwnerManager_800C9B84 allocates it. It holds the
@@ -163,17 +134,6 @@ bool fn_800CAD04(UnkObject_800CB08C *object, const char *path, u32 setBits, u32 
  * parameters must fit (OWNER_COUNT records, PARAMETER_BUFFER_SIZE bytes) and each record's
  * parameterSize must be a multiple of 4. */
 bool fn_800CADBC(UnkObject_800CB08C *object, const char *path);
-/* Write the path of stage's set file of each kind into path: _ds1, _hrd, _nrm and _cmn
- * (stg%04d/stg%04d_*.dat). size is not used. */
-void fn_800CB244(char *path, int size, int stage);
-void fn_800CB274(char *path, int size, int stage);
-void fn_800CB2A4(char *path, int size, int stage);
-void fn_800CB2D4(char *path, int size, int stage);
-/* Swap the byte order of a setid.bin entry, of the count in setid.bin's header and of a set
- * file's header. */
-void fn_800CB304(UnkSetIdEntry_800CB304 *entry);
-void fn_800CB340(UnkSetIdHeader_800CB340 *header);
-void fn_800CB368(UnkSetFileHeader_800CB368 *header);
 }
 
 #endif

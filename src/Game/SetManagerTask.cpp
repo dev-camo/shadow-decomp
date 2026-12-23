@@ -15,6 +15,7 @@
 #include "Game/UnkObject_800CB08C.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
 #include "Game/UnkResource_80012700.h"
+#include "Game/fn_800CB244.h"
 #include "Game/fn_80177CF8.h"
 #include "Game/fn_8040_vector_types.h"
 
