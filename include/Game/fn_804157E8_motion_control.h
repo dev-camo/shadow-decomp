@@ -638,17 +638,4 @@ static inline MotionPlayer *FindPlayer(_stMtnPlayWork *control, int id) {
     return &control->players[index];
 }
 
-/* Negates the components of a vector as its options say (fn_804202B8 and fn_804201C0). */
-static inline void NegateVector(Vector3 *value, const PackNode *options) {
-    if (options->values[3] & MOTION_AXIS_NEGATE_X) {
-        value->x = -value->x;
-    }
-    if (options->values[3] & MOTION_AXIS_NEGATE_Y) {
-        value->y = -value->y;
-    }
-    if (options->values[3] & MOTION_AXIS_NEGATE_Z) {
-        value->z = -value->z;
-    }
-}
-
 #endif

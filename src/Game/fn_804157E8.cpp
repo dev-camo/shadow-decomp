@@ -132,11 +132,20 @@ void fn_80420308(void *data) {
     }
 }
 
-/* Negates the components of a vector as its options say. */
+/* Negates the components of the vector as the options say. */
 void fn_804202B8(void *data) {
     MotionScaledVectorTrack *track = static_cast<MotionScaledVectorTrack *>(data);
+    PackNode *options = track->options;
 
-    NegateVector(&track->value, track->options);
+    if (options->values[3] & MOTION_AXIS_NEGATE_X) {
+        track->value.x = -track->value.x;
+    }
+    if (options->values[3] & MOTION_AXIS_NEGATE_Y) {
+        track->value.y = -track->value.y;
+    }
+    if (options->values[3] & MOTION_AXIS_NEGATE_Z) {
+        track->value.z = -track->value.z;
+    }
 }
 
 /* The second callback of a scaled track whose node has a mirror: negates the vector of the track as
@@ -149,55 +158,47 @@ void fn_804201C0(void *data) {
     PackNode *mirrorOptions = track->mirrorOptions;
     MotionTrackNode *mirrorTrackNode = track->mirrorTrackNode;
 
-    NegateVector(&track->value, options);
+    if (options->values[3] & MOTION_AXIS_NEGATE_X) {
+        track->value.x = -track->value.x;
+    }
+    if (options->values[3] & MOTION_AXIS_NEGATE_Y) {
+        track->value.y = -track->value.y;
+    }
+    if (options->values[3] & MOTION_AXIS_NEGATE_Z) {
+        track->value.z = -track->value.z;
+    }
     if (mirrorOptions->values[1] & MOTION_NODE_SCALED_TRACK) {
         MotionScaledVectorTrack *mirrorTrack = (MotionScaledVectorTrack *)(mirrorTrackNode + 1);
         Vector3 saved;
 
-        NegateVector(&mirrorTrack->value, mirrorOptions);
+        if (mirrorOptions->values[3] & MOTION_AXIS_NEGATE_X) {
+            mirrorTrack->value.x = -mirrorTrack->value.x;
+        }
+        if (mirrorOptions->values[3] & MOTION_AXIS_NEGATE_Y) {
+            mirrorTrack->value.y = -mirrorTrack->value.y;
+        }
+        if (mirrorOptions->values[3] & MOTION_AXIS_NEGATE_Z) {
+            mirrorTrack->value.z = -mirrorTrack->value.z;
+        }
         saved = track->value;
         track->value = mirrorTrack->value;
         mirrorTrack->value = saved;
     }
 }
 
-/* Reflects the components of a vector about the values that its options hold for them. */
-static inline void ReflectVector(Vector3 *value, const PackNode *options) {
-    if (options->values[3] & MOTION_AXIS_REFLECT_X) {
-        value->x = 2.0f * options->rows[1][0] - value->x;
-    }
-    if (options->values[3] & MOTION_AXIS_REFLECT_Y) {
-        value->y = 2.0f * options->rows[1][1] - value->y;
-    }
-    if (options->values[3] & MOTION_AXIS_REFLECT_Z) {
-        value->z = 2.0f * options->rows[1][2] - value->z;
-    }
-}
-
+/* Reflects the components of the vector about the values that the options hold for them. */
 void fn_80420158(void *data) {
     MotionReflectedVectorTrack *track = (MotionReflectedVectorTrack *)data;
+    PackNode *options = track->options;
 
-    ReflectVector(&track->value, track->options);
-}
-
-/* Moves the components of a vector from the values that the options of its node hold for them to
- * the values that the options of the mirror node hold, reflected where the options say so. */
-static inline void MirrorVector(Vector3 *value, const PackNode *options,
-                                const PackNode *mirrorOptions) {
     if (options->values[3] & MOTION_AXIS_REFLECT_X) {
-        value->x = mirrorOptions->rows[1][0] - (value->x - options->rows[1][0]);
-    } else {
-        value->x = mirrorOptions->rows[1][0] + (value->x - options->rows[1][0]);
+        track->value.x = 2.0f * options->rows[1][0] - track->value.x;
     }
     if (options->values[3] & MOTION_AXIS_REFLECT_Y) {
-        value->y = mirrorOptions->rows[1][1] - (value->y - options->rows[1][1]);
-    } else {
-        value->y = mirrorOptions->rows[1][1] + (value->y - options->rows[1][1]);
+        track->value.y = 2.0f * options->rows[1][1] - track->value.y;
     }
     if (options->values[3] & MOTION_AXIS_REFLECT_Z) {
-        value->z = mirrorOptions->rows[1][2] - (value->z - options->rows[1][2]);
-    } else {
-        value->z = mirrorOptions->rows[1][2] + (value->z - options->rows[1][2]);
+        track->value.z = 2.0f * options->rows[1][2] - track->value.z;
     }
 }
 
@@ -216,13 +217,55 @@ void fn_8041FF0C(void *data) {
             (MotionReflectedVectorTrack *)(mirrorTrackNode + 1);
         Vector3 saved;
 
-        MirrorVector(&track->value, options, mirrorOptions);
-        MirrorVector(&mirrorTrack->value, mirrorOptions, options);
+        if (options->values[3] & MOTION_AXIS_REFLECT_X) {
+            track->value.x = mirrorOptions->rows[1][0] - (track->value.x - options->rows[1][0]);
+        } else {
+            track->value.x = mirrorOptions->rows[1][0] + (track->value.x - options->rows[1][0]);
+        }
+        if (options->values[3] & MOTION_AXIS_REFLECT_Y) {
+            track->value.y = mirrorOptions->rows[1][1] - (track->value.y - options->rows[1][1]);
+        } else {
+            track->value.y = mirrorOptions->rows[1][1] + (track->value.y - options->rows[1][1]);
+        }
+        if (options->values[3] & MOTION_AXIS_REFLECT_Z) {
+            track->value.z = mirrorOptions->rows[1][2] - (track->value.z - options->rows[1][2]);
+        } else {
+            track->value.z = mirrorOptions->rows[1][2] + (track->value.z - options->rows[1][2]);
+        }
+        if (mirrorOptions->values[3] & MOTION_AXIS_REFLECT_X) {
+            mirrorTrack->value.x =
+                options->rows[1][0] - (mirrorTrack->value.x - mirrorOptions->rows[1][0]);
+        } else {
+            mirrorTrack->value.x =
+                options->rows[1][0] + (mirrorTrack->value.x - mirrorOptions->rows[1][0]);
+        }
+        if (mirrorOptions->values[3] & MOTION_AXIS_REFLECT_Y) {
+            mirrorTrack->value.y =
+                options->rows[1][1] - (mirrorTrack->value.y - mirrorOptions->rows[1][1]);
+        } else {
+            mirrorTrack->value.y =
+                options->rows[1][1] + (mirrorTrack->value.y - mirrorOptions->rows[1][1]);
+        }
+        if (mirrorOptions->values[3] & MOTION_AXIS_REFLECT_Z) {
+            mirrorTrack->value.z =
+                options->rows[1][2] - (mirrorTrack->value.z - mirrorOptions->rows[1][2]);
+        } else {
+            mirrorTrack->value.z =
+                options->rows[1][2] + (mirrorTrack->value.z - mirrorOptions->rows[1][2]);
+        }
         saved = track->value;
         track->value = mirrorTrack->value;
         mirrorTrack->value = saved;
     } else {
-        ReflectVector(&track->value, options);
+        if (options->values[3] & MOTION_AXIS_REFLECT_X) {
+            track->value.x = 2.0f * options->rows[1][0] - track->value.x;
+        }
+        if (options->values[3] & MOTION_AXIS_REFLECT_Y) {
+            track->value.y = 2.0f * options->rows[1][1] - track->value.y;
+        }
+        if (options->values[3] & MOTION_AXIS_REFLECT_Z) {
+            track->value.z = 2.0f * options->rows[1][2] - track->value.z;
+        }
     }
 }
 
@@ -1891,46 +1934,59 @@ void fn_8041B884(_stMtnPlayWork *control) {
     }
 }
 
-/* Runs fn_80413E10 on each of three curves (name inferred). */
-static inline void ResetCurves(MotionKeyCursor *curves) {
-    fn_80413E10(&curves[0]);
-    fn_80413E10(&curves[1]);
-    fn_80413E10(&curves[2]);
-}
-
 /* For the tracks of a player in the steps of every node of the tree below (and including) a node:
  * sets the vector of the track of MOTION_NODE_TRACK_400 to 1 and the vectors of the other tracks to
  * rows 0, 1 and 2 of the node's definition (all four values of row 1, the fourth into unknown0C),
  * and runs fn_80413E10 on all their curves. */
 void fn_8041B6FC(MotionNode *node, int playerIndex) {
     MotionNodeStep *step = node->steps;
+    MotionVectorTrack *vector;
+    MotionScaledVectorTrack *scaled;
+    MotionReflectedVectorTrack *reflected;
+    MotionStepTrack *track;
 
     if (node->flags & MOTION_NODE_TRACK_400) {
-        MotionVectorTrack *track = step->data.tracks[playerIndex].data.vector;
-
-        track->value.x = track->value.y = track->value.z = 1.0f;
-        ResetCurves(track->curves);
+        track = step->data.tracks;
+        track += playerIndex;
+        vector = track->data.vector;
+        vector->value.x = vector->value.y = vector->value.z = 1.0f;
+        MotionKeyCursor *curves = vector->curves;
+        fn_80413E10(&curves[0]);
+        fn_80413E10(&curves[1]);
+        fn_80413E10(&curves[2]);
         step = step->next;
     }
     if (node->flags & MOTION_NODE_SCALED_TRACK) {
-        MotionScaledVectorTrack *track = step->data.tracks[playerIndex].data.scaled;
-
-        memcpy(&track->value, node->definition->rows[0], sizeof(Vector3));
-        ResetCurves(track->curves);
+        track = step->data.tracks;
+        track += playerIndex;
+        scaled = track->data.scaled;
+        memcpy(&scaled->value, node->definition->rows[0], sizeof(Vector3));
+        MotionKeyCursor *curves = scaled->curves;
+        fn_80413E10(&curves[0]);
+        fn_80413E10(&curves[1]);
+        fn_80413E10(&curves[2]);
     }
     step = step->next;
     if (!(node->flags & MOTION_NODE_TRACK_40) && (node->flags & MOTION_NODE_REFLECTED_TRACK)) {
-        MotionReflectedVectorTrack *track = step->data.tracks[playerIndex].data.reflected;
-
-        memcpy(track, node->definition->rows[1], sizeof(node->definition->rows[1]));
-        ResetCurves(track->curves);
+        track = step->data.tracks;
+        track += playerIndex;
+        reflected = track->data.reflected;
+        memcpy(reflected, node->definition->rows[1], sizeof(node->definition->rows[1]));
+        MotionKeyCursor *curves = reflected->curves;
+        fn_80413E10(&curves[0]);
+        fn_80413E10(&curves[1]);
+        fn_80413E10(&curves[2]);
     }
     step = step->next;
     if (node->flags & MOTION_NODE_TRACK_380) {
-        MotionVectorTrack *track = step->data.tracks[playerIndex].data.vector;
-
-        memcpy(&track->value, node->definition->rows[2], sizeof(Vector3));
-        ResetCurves(track->curves);
+        track = step->data.tracks;
+        track += playerIndex;
+        vector = track->data.vector;
+        memcpy(&vector->value, node->definition->rows[2], sizeof(Vector3));
+        MotionKeyCursor *curves = vector->curves;
+        fn_80413E10(&curves[0]);
+        fn_80413E10(&curves[1]);
+        fn_80413E10(&curves[2]);
     }
     if (node->first != 0) {
         fn_8041B6FC(node->first, playerIndex);
@@ -1944,40 +2000,55 @@ void fn_8041B2BC(_stMtnPlayWork *control, PackNode *definition, int playerIndex,
                  unsigned short motionId, float scale) {
     MotionNode *node = fn_8041D448(control->rootNode, definition->id);
     MotionNodeStep *step = 0;
+    MotionVectorTrack *vector;
+    MotionScaledVectorTrack *scaled;
+    MotionReflectedVectorTrack *reflected;
+    MotionStepTrack *track;
+    MotionKeyCursor *curves;
     if (node != 0) {
         step = node->steps;
     }
     if (definition->values[1] & MOTION_NODE_TRACK_400) {
         if (node != 0 && (node->flags & MOTION_NODE_TRACK_400)) {
-            MotionVectorTrack *track = step->data.tracks[playerIndex].data.vector;
-            memcpy(&track->value, node->definition->rows[2], sizeof(Vector3));
-            fn_80413E38(&track->curves[0], fn_804124DC(motionId));
-            fn_80413E38(&track->curves[1], fn_804124DC(0));
-            fn_80413E38(&track->curves[2], fn_804124DC(0));
-            step = step->next;
+            track = step->data.tracks;
+            track += playerIndex;
+            vector = track->data.vector;
+            curves = vector->curves;
+            memcpy(&vector->value, node->definition->rows[2], sizeof(Vector3));
+            fn_80413E38(&curves[0], fn_804124DC(motionId));
             motionId = 0;
+            fn_80413E38(&curves[1], fn_804124DC(motionId));
+            motionId = 0;
+            fn_80413E38(&curves[2], fn_804124DC(motionId));
+            motionId = 0;
+            step = step->next;
         } else {
             fn_804124DC(motionId);
-            fn_804124DC(0);
-            fn_804124DC(0);
+            motionId = 0;
+            fn_804124DC(motionId);
+            motionId = 0;
+            fn_804124DC(motionId);
             motionId = 0;
         }
     }
     if (definition->values[1] & MOTION_NODE_SCALED_TRACK) {
         if (node != 0 && (node->flags & MOTION_NODE_SCALED_TRACK)) {
-            MotionScaledVectorTrack *track = step->data.tracks[playerIndex].data.scaled;
-            track->scale = scale;
-            memcpy(&track->value, node->definition->rows[0], sizeof(Vector3));
+            track = step->data.tracks;
+            track += playerIndex;
+            scaled = track->data.scaled;
+            scaled->scale = scale;
+            curves = scaled->curves;
+            memcpy(&scaled->value, node->definition->rows[0], sizeof(Vector3));
             if (definition->values[1] & 0x1) {
-                fn_80413E38(&track->curves[0], fn_804124DC(motionId));
+                fn_80413E38(&curves[0], fn_804124DC(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x2) {
-                fn_80413E38(&track->curves[1], fn_804124DC(motionId));
+                fn_80413E38(&curves[1], fn_804124DC(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x4) {
-                fn_80413E38(&track->curves[2], fn_804124DC(motionId));
+                fn_80413E38(&curves[2], fn_804124DC(motionId));
                 motionId = 0;
             }
         } else {
@@ -2001,18 +2072,21 @@ void fn_8041B2BC(_stMtnPlayWork *control, PackNode *definition, int playerIndex,
     if (!(definition->values[1] & MOTION_NODE_TRACK_40) &&
         (definition->values[1] & MOTION_NODE_REFLECTED_TRACK)) {
         if (node != 0 && (node->flags & MOTION_NODE_REFLECTED_TRACK)) {
-            MotionReflectedVectorTrack *track = step->data.tracks[playerIndex].data.reflected;
-            memcpy(track, node->definition->rows[1], sizeof(node->definition->rows[1]));
+            track = step->data.tracks;
+            track += playerIndex;
+            reflected = track->data.reflected;
+            curves = reflected->curves;
+            memcpy(reflected, node->definition->rows[1], sizeof(node->definition->rows[1]));
             if (definition->values[1] & 0x8) {
-                fn_80413E38(&track->curves[0], fn_804124DC(motionId));
+                fn_80413E38(&curves[0], fn_804124DC(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x10) {
-                fn_80413E38(&track->curves[1], fn_804124DC(motionId));
+                fn_80413E38(&curves[1], fn_804124DC(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x20) {
-                fn_80413E38(&track->curves[2], fn_804124DC(motionId));
+                fn_80413E38(&curves[2], fn_804124DC(motionId));
                 motionId = 0;
             }
         } else {
@@ -2035,18 +2109,21 @@ void fn_8041B2BC(_stMtnPlayWork *control, PackNode *definition, int playerIndex,
     }
     if (definition->values[1] & MOTION_NODE_TRACK_380) {
         if (node != 0 && (node->flags & MOTION_NODE_TRACK_380)) {
-            MotionVectorTrack *track = step->data.tracks[playerIndex].data.vector;
-            memcpy(&track->value, node->definition->rows[2], sizeof(Vector3));
+            track = step->data.tracks;
+            track += playerIndex;
+            vector = track->data.vector;
+            curves = vector->curves;
+            memcpy(&vector->value, node->definition->rows[2], sizeof(Vector3));
             if (definition->values[1] & 0x80) {
-                fn_80413E38(&track->curves[0], fn_804124DC(motionId));
+                fn_80413E38(&curves[0], fn_804124DC(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x100) {
-                fn_80413E38(&track->curves[1], fn_804124DC(motionId));
+                fn_80413E38(&curves[1], fn_804124DC(motionId));
                 motionId = 0;
             }
             if (definition->values[1] & 0x200) {
-                fn_80413E38(&track->curves[2], fn_804124DC(motionId));
+                fn_80413E38(&curves[2], fn_804124DC(motionId));
                 motionId = 0;
             }
         } else {
@@ -2102,37 +2179,71 @@ int fn_8041B170(_stMtnPlayWork *control, int playerIndex, unsigned short motionI
     return 1;
 }
 
-/* Runs fn_80413B30 on each of three curves whose position is set (name inferred). */
-static inline void UpdateCurves(MotionKeyCursor *curves) {
-    if (curves[0].position != 0) {
-        fn_80413B30(&curves[0]);
-    }
-    if (curves[1].position != 0) {
-        fn_80413B30(&curves[1]);
-    }
-    if (curves[2].position != 0) {
-        fn_80413B30(&curves[2]);
-    }
-}
-
-/* Runs fn_80413B30 on the curves of the tracks of a player in the steps of a node. */
+/* Runs fn_80413B30 on the curves whose position is set, of the tracks of a player in the steps of
+ * a node. */
 void fn_8041AFCC(MotionNode *node, int playerIndex) {
     MotionNodeStep *step = node->steps;
+    MotionStepTrack *track;
+    MotionKeyCursor *curves;
 
     if (node->flags & MOTION_NODE_TRACK_400) {
-        UpdateCurves(step->data.tracks[playerIndex].data.vector->curves);
+        track = step->data.tracks;
+        track += playerIndex;
+        curves = track->data.vector->curves;
+        if (curves[0].position != 0) {
+            fn_80413B30(&curves[0]);
+        }
+        if (curves[1].position != 0) {
+            fn_80413B30(&curves[1]);
+        }
+        if (curves[2].position != 0) {
+            fn_80413B30(&curves[2]);
+        }
         step = step->next;
     }
     if (node->flags & MOTION_NODE_SCALED_TRACK) {
-        UpdateCurves(step->data.tracks[playerIndex].data.scaled->curves);
+        track = step->data.tracks;
+        track += playerIndex;
+        curves = track->data.scaled->curves;
+        if (curves[0].position != 0) {
+            fn_80413B30(&curves[0]);
+        }
+        if (curves[1].position != 0) {
+            fn_80413B30(&curves[1]);
+        }
+        if (curves[2].position != 0) {
+            fn_80413B30(&curves[2]);
+        }
     }
     step = step->next;
     if (!(node->flags & MOTION_NODE_TRACK_40) && (node->flags & MOTION_NODE_REFLECTED_TRACK)) {
-        UpdateCurves(step->data.tracks[playerIndex].data.reflected->curves);
+        track = step->data.tracks;
+        track += playerIndex;
+        curves = track->data.reflected->curves;
+        if (curves[0].position != 0) {
+            fn_80413B30(&curves[0]);
+        }
+        if (curves[1].position != 0) {
+            fn_80413B30(&curves[1]);
+        }
+        if (curves[2].position != 0) {
+            fn_80413B30(&curves[2]);
+        }
     }
     step = step->next;
     if (node->flags & MOTION_NODE_TRACK_380) {
-        UpdateCurves(step->data.tracks[playerIndex].data.vector->curves);
+        track = step->data.tracks;
+        track += playerIndex;
+        curves = track->data.vector->curves;
+        if (curves[0].position != 0) {
+            fn_80413B30(&curves[0]);
+        }
+        if (curves[1].position != 0) {
+            fn_80413B30(&curves[1]);
+        }
+        if (curves[2].position != 0) {
+            fn_80413B30(&curves[2]);
+        }
     }
 }
 
