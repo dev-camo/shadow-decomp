@@ -1,4 +1,4 @@
-/* The event actor (UnkActor_80170A9C): its model, motions, morphs and parts (USA (GUPE8P)
+/* The event actor (UnkActor_80170A9C): its model, motions, morphs and clones (USA (GUPE8P)
  * 0x8016F67C..0x80170C58; original file name unknown). Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). Function names are placeholders
  * unless stated. */
@@ -34,71 +34,71 @@ UnkActor_80170A9C::UnkActor_80170A9C(const char *name, TPjsEventActionScene *own
     field_0xE30 = 0.0f;
     field_0xE34 = owner;
     field_0xE38 = false;
-    memset(&field_0x4, 0, 8);
-    memset(&field_0xC, 0, sizeof(field_0xC));
+    memset(&m_clump, 0, 8);
+    memset(&m_dmorph, 0, sizeof(m_dmorph));
     memset(&field_0x20, 0, sizeof(field_0x20));
     memset(&field_0xA4, 0, 0x10);
-    memset(field_0xB4, 0, sizeof(field_0xB4));
+    memset(m_clones, 0, sizeof(m_clones));
     field_0x20.field_0x80 = -1;
     for (int i = 0; i < 20; i++) {
-        field_0xB4[i].field_0xA8 = -1;
+        m_clones[i].field_0xA8 = -1;
     }
-    memset(field_0xE3C, 0, sizeof(field_0xE3C));
+    memset(m_delayedCallbacks, 0, sizeof(m_delayedCallbacks));
 }
 
 UnkActor_80170A9C::~UnkActor_80170A9C() {
     fn_8016F7F4();
     fn_8017079C();
     ReleaseMotion();
-    if (field_0xC.field_0x0 != 0) {
-        RpDMorphAnimationDestroy(field_0xC.field_0x0);
-        field_0xC.field_0x4 = 0;
+    if (m_dmorph.animation != 0) {
+        RpDMorphAnimationDestroy(m_dmorph.animation);
+        m_dmorph.state = 0;
     }
-    memset(&field_0xC, 0, sizeof(field_0xC));
-    if (field_0x4 != 0) {
-        RpWorld *world = RpClumpGetWorld(field_0x4);
+    memset(&m_dmorph, 0, sizeof(m_dmorph));
+    if (m_clump != 0) {
+        RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
-            RpWorldRemoveClump(world, field_0x4);
+            RpWorldRemoveClump(world, m_clump);
         }
-        RpClumpDestroy(field_0x4);
-        field_0x8 = 0;
+        RpClumpDestroy(m_clump);
+        m_clumpState = 0;
     }
-    memset(&field_0x4, 0, 8);
+    memset(&m_clump, 0, 8);
     memset(&field_0xA4, 0, 0x10);
 }
 
 void UnkActor_80170A9C::fn_8017079C() {
     for (int i = 1; i < 20; i++) {
-        if (field_0xB4[i].field_0x40 != 0) {
-            delete field_0xB4[i].field_0x40;
+        if (m_clones[i].field_0x40 != 0) {
+            delete m_clones[i].field_0x40;
         }
         /* The control is released inside a 12-step loop; only the first step finds it set. */
         for (int j = 0; j < 12; j++) {
-            if (field_0xB4[i].field_0x3C != 0) {
-                fn_8041B884(field_0xB4[i].field_0x3C);
-                field_0xB4[i].field_0x3C = 0;
+            if (m_clones[i].field_0x3C != 0) {
+                fn_8041B884(m_clones[i].field_0x3C);
+                m_clones[i].field_0x3C = 0;
             }
         }
-        if (field_0xB4[i].field_0xA8 >= 0) {
-            fn_804129D4(field_0xB4[i].field_0xA4);
-            field_0xB4[i].field_0xA8 = -1;
+        if (m_clones[i].field_0xA8 >= 0) {
+            fn_804129D4(m_clones[i].field_0xA4);
+            m_clones[i].field_0xA8 = -1;
         }
         for (int j = 0; j < 12; j++) {
-            if (field_0xB4[i].field_0x74[j] == 2 && field_0xB4[i].field_0x44[j] != 0) {
-                fn_80049B34(field_0xB4[i].field_0x44[j]);
-                field_0xB4[i].field_0x44[j] = 0;
+            if (m_clones[i].field_0x74[j] == 2 && m_clones[i].field_0x44[j] != 0) {
+                fn_80049B34(m_clones[i].field_0x44[j]);
+                m_clones[i].field_0x44[j] = 0;
             }
         }
-        if (field_0xB4[i].field_0x8 != 0) {
-            RpWorld *world = RpClumpGetWorld(field_0xB4[i].field_0x8);
+        if (m_clones[i].field_0x8 != 0) {
+            RpWorld *world = RpClumpGetWorld(m_clones[i].field_0x8);
             if (world != 0) {
-                RpWorldRemoveClump(world, field_0xB4[i].field_0x8);
+                RpWorldRemoveClump(world, m_clones[i].field_0x8);
             }
-            RpClumpDestroy(field_0xB4[i].field_0x8);
-            field_0xB4[i].field_0xC = 0;
+            RpClumpDestroy(m_clones[i].field_0x8);
+            m_clones[i].field_0xC = 0;
         }
     }
-    memset(field_0xB4, 0, sizeof(field_0xB4));
+    memset(m_clones, 0, sizeof(m_clones));
 }
 
 void UnkActor_80170A9C::ReleaseMotion() {
@@ -129,14 +129,14 @@ void UnkActor_80170A9C::ReleaseMotion() {
 
 int UnkActor_80170A9C::fn_80170730(TOneFile *archive, int index) {
     fn_8004BB24(archive, index, reinterpret_cast<UnkArchiveCallback_8004C358>(fn_8017066C), this);
-    field_0x8 = 1;
+    m_clumpState = 1;
     fn_8016F9E0(&field_0x0, fn_8004CA28(archive, index)->name);
     return 1;
 }
 
 void fn_8017066C(RpClump *clump, UnkActor_80170A9C *actor) {
-    actor->field_0x4 = clump;
-    actor->field_0x8 = 2;
+    actor->m_clump = clump;
+    actor->m_clumpState = 2;
     actor->fn_8017000C();
     TPjsEventActionScene *owner = actor->field_0xE34;
     if (owner->field_0x1C58 != 0) {
@@ -159,54 +159,54 @@ void fn_8017066C(RpClump *clump, UnkActor_80170A9C *actor) {
 
 int UnkActor_80170A9C::fn_8017061C(TOneFile *archive, int index) {
     fn_8004ADB0(archive, index, reinterpret_cast<UnkArchiveCallback_8004C358>(fn_801705EC), this);
-    field_0xC.field_0x4 = 1;
+    m_dmorph.state = 1;
     return 1;
 }
 
 void fn_801705EC(RpDMorphAnimation *animation, UnkActor_80170A9C *actor) {
-    actor->field_0xC.field_0x0 = animation;
-    actor->field_0xC.field_0x4 = 2;
+    actor->m_dmorph.animation = animation;
+    actor->m_dmorph.state = 2;
     actor->fn_8017000C();
 }
 
-int UnkActor_80170A9C::fn_80170540(TOneFile *archive, int index, int part, int slot) {
-    UnkPartLoad_80170540 *request =
-        static_cast<UnkPartLoad_80170540 *>(fn_80049B90(sizeof(UnkPartLoad_80170540), 2));
-    request->field_0x0 = &field_0xB4[part];
-    request->field_0x4 = slot;
-    field_0xB4[part].field_0x0 = this;
-    field_0xB4[part].field_0x4 = part;
+int UnkActor_80170A9C::fn_80170540(TOneFile *archive, int index, int clone, int cut) {
+    UnkCloneLoad_80170540 *request =
+        static_cast<UnkCloneLoad_80170540 *>(fn_80049B90(sizeof(UnkCloneLoad_80170540), 2));
+    request->field_0x0 = &m_clones[clone];
+    request->field_0x4 = cut;
+    m_clones[clone].field_0x0 = this;
+    m_clones[clone].field_0x4 = clone;
     fn_8004C358(archive, index, fn_80170440, request);
-    field_0xB4[part].field_0xC = 1;
-    field_0xB4[part].field_0x74[slot] = 1;
-    strcpy(field_0xB4[part].field_0x10, fn_8004CA28(archive, index)->name);
+    m_clones[clone].field_0xC = 1;
+    m_clones[clone].field_0x74[cut] = 1;
+    strcpy(m_clones[clone].field_0x10, fn_8004CA28(archive, index)->name);
     return 1;
 }
 
 void fn_80170440(void *data, void *user) {
-    UnkPartLoad_80170540 *request = static_cast<UnkPartLoad_80170540 *>(user);
-    UnkActorPart_80170A9C *part = request->field_0x0;
-    UnkActor_80170A9C *actor = part->field_0x0;
+    UnkCloneLoad_80170540 *request = static_cast<UnkCloneLoad_80170540 *>(user);
+    UnkActorClone_80170A9C *clone = request->field_0x0;
+    UnkActor_80170A9C *actor = clone->field_0x0;
     /* While the actor's motion is still loading, the call is also queued to run again from
      * fn_8016FAAC; the data is stored now as well (the original does not return here). */
     if (actor->field_0x20.field_0x18 != 2) {
         for (int i = 0; i < 32; i++) {
-            if (actor->field_0xE3C[i].field_0x0 == 0) {
-                actor->field_0xE3C[i].field_0x0 = data;
-                actor->field_0xE3C[i].field_0x4 = user;
-                actor->field_0xE3C[i].field_0x8 = fn_80170440;
+            if (actor->m_delayedCallbacks[i].field_0x0 == 0) {
+                actor->m_delayedCallbacks[i].field_0x0 = data;
+                actor->m_delayedCallbacks[i].field_0x4 = user;
+                actor->m_delayedCallbacks[i].field_0x8 = fn_80170440;
                 break;
             }
         }
     }
-    if (part->field_0x4 == 0) {
+    if (clone->field_0x4 == 0) {
         actor->field_0x20.field_0x1C[request->field_0x4] = data;
         actor->field_0x20.field_0x4C[request->field_0x4] = 2;
-        actor->field_0xB4[0].field_0xC = 0;
-        actor->field_0xB4[0].field_0x74[0] = 2;
+        actor->m_clones[0].field_0xC = 0;
+        actor->m_clones[0].field_0x74[0] = 2;
     } else {
-        actor->field_0xB4[part->field_0x4].field_0x44[request->field_0x4] = data;
-        actor->field_0xB4[part->field_0x4].field_0x74[request->field_0x4] = 2;
+        actor->m_clones[clone->field_0x4].field_0x44[request->field_0x4] = data;
+        actor->m_clones[clone->field_0x4].field_0x74[request->field_0x4] = 2;
     }
     //! @bug When the call was queued above, the queued entry still points to request, which is
     //! freed here, so the later replay from fn_8016FAAC reads freed memory.
@@ -240,9 +240,9 @@ void UnkActor_80170A9C::fn_8017014C() {
             stMtnControlWorkFlag(field_0x20.field_0x0, 0, 15, ST_MTN_FLAG_CTRL_SET);
         }
         for (int i = 1; i < 20; i++) {
-            if (field_0xB4[i].field_0x3C == 0 && field_0xB4[i].field_0x74[0] == 2) {
-                field_0xB4[i].field_0x3C = fn_8041B908(field_0x20.field_0x14, 1);
-                stMtnControlWorkFlag(field_0xB4[i].field_0x3C, 0, 15, ST_MTN_FLAG_CTRL_SET);
+            if (m_clones[i].field_0x3C == 0 && m_clones[i].field_0x74[0] == 2) {
+                m_clones[i].field_0x3C = fn_8041B908(field_0x20.field_0x14, 1);
+                stMtnControlWorkFlag(m_clones[i].field_0x3C, 0, 15, ST_MTN_FLAG_CTRL_SET);
             }
         }
         UnkMotionSystem_800151EC::Instance()->fn_800150FC(2);
@@ -261,20 +261,20 @@ inline void StartMorph(RpClump *clump, RpDMorphAnimation *animation) {
 }
 
 void UnkActor_80170A9C::fn_8017000C() {
-    if (field_0x20.field_0x4 == 0 && field_0x8 == 2 && field_0x20.field_0x0 != 0) {
-        field_0x20.field_0x4 = new Unk80015A7C(field_0x4, field_0x20.field_0x0);
+    if (field_0x20.field_0x4 == 0 && m_clumpState == 2 && field_0x20.field_0x0 != 0) {
+        field_0x20.field_0x4 = new Unk80015A7C(m_clump, field_0x20.field_0x0);
     }
-    if (!field_0xC.field_0xC && field_0x8 == 2 && field_0xC.field_0x4 == 2) {
-        field_0xC.field_0x8 = fn_80038FEC(field_0x4, 0);
-        StartMorph(field_0x4, field_0xC.field_0x0);
-        field_0xC.field_0xC = true;
+    if (!m_dmorph.field_0xC && m_clumpState == 2 && m_dmorph.state == 2) {
+        m_dmorph.field_0x8 = fn_80038FEC(m_clump, 0);
+        StartMorph(m_clump, m_dmorph.animation);
+        m_dmorph.field_0xC = true;
     }
-    if (field_0x8 == 2) {
+    if (m_clumpState == 2) {
         for (int i = 1; i < 20; i++) {
-            if (field_0xB4[i].field_0x3C != 0 && field_0xB4[i].field_0x40 == 0) {
-                field_0xB4[i].field_0x8 = RpClumpClone(field_0x4);
-                field_0xB4[i].field_0x40 =
-                    new Unk80015A7C(field_0xB4[i].field_0x8, field_0xB4[i].field_0x3C);
+            if (m_clones[i].field_0x3C != 0 && m_clones[i].field_0x40 == 0) {
+                m_clones[i].field_0x8 = RpClumpClone(m_clump);
+                m_clones[i].field_0x40 =
+                    new Unk80015A7C(m_clones[i].field_0x8, m_clones[i].field_0x3C);
             }
         }
     }
@@ -296,26 +296,26 @@ bool UnkActor_80170A9C::fn_8016FEC4() {
         int empty = 0;
         busy = false;
         for (int j = 0; j < 12; j++) {
-            if (field_0xB4[i].field_0x74[j] == 0) {
+            if (m_clones[i].field_0x74[j] == 0) {
                 empty++;
-            } else if (field_0xB4[i].field_0x74[j] == 1) {
+            } else if (m_clones[i].field_0x74[j] == 1) {
                 field_0x20.field_0x8 = 1;
                 busy = true;
             }
         }
-        if (field_0xB4[i].field_0x3C != 0 &&
-            (field_0xB4[i].field_0x40 == 0 || field_0xB4[i].field_0x8 == 0)) {
+        if (m_clones[i].field_0x3C != 0 &&
+            (m_clones[i].field_0x40 == 0 || m_clones[i].field_0x8 == 0)) {
             busy = true;
         }
         if (empty != 12 && !busy) {
-            field_0xB4[i].field_0xC = 2;
+            m_clones[i].field_0xC = 2;
         }
     }
-    if (field_0x8 == 1 || field_0xC.field_0x4 == 1 || field_0x20.field_0x8 == 1) {
+    if (m_clumpState == 1 || m_dmorph.state == 1 || field_0x20.field_0x8 == 1) {
         return true;
     }
     for (int i = 0; i < 20; i++) {
-        if (field_0xB4[i].field_0xC == 1) {
+        if (m_clones[i].field_0xC == 1) {
             return true;
         }
     }
@@ -339,19 +339,19 @@ void UnkActor_80170A9C::SwitchMotions() {
         fn_80417568(field_0x20.field_0x0, field_0x20.field_0x7C);
     }
     for (int i = 1; i < 20; i++) {
-        if (field_0xB4[i].field_0x8 != 0 && field_0xB4[i].field_0x3C != 0 &&
-            field_0xB4[i].field_0xA8 != TPjsEventActionData::s_keyIndex) {
-            if (field_0xB4[i].field_0xA4 >= 0) {
-                fn_804129D4(field_0xB4[i].field_0xA4);
-                field_0xB4[i].field_0xA4 = -1;
+        if (m_clones[i].field_0x8 != 0 && m_clones[i].field_0x3C != 0 &&
+            m_clones[i].field_0xA8 != TPjsEventActionData::s_keyIndex) {
+            if (m_clones[i].field_0xA4 >= 0) {
+                fn_804129D4(m_clones[i].field_0xA4);
+                m_clones[i].field_0xA4 = -1;
             }
-            field_0xB4[i].field_0xA4 =
-                fn_80412BFC(field_0xB4[i].field_0x44[TPjsEventActionData::s_keyIndex],
-                            field_0xB4[i].field_0x10, fn_80049B34, 0);
-            field_0xB4[i].field_0x44[TPjsEventActionData::s_keyIndex] = 0;
-            field_0xB4[i].field_0xA8 = TPjsEventActionData::s_keyIndex;
-            fn_804173A8(field_0xB4[i].field_0x3C, &TPjsEventActionData::s_position, 0, 0);
-            fn_80417568(field_0xB4[i].field_0x3C, field_0xB4[i].field_0xA4);
+            m_clones[i].field_0xA4 =
+                fn_80412BFC(m_clones[i].field_0x44[TPjsEventActionData::s_keyIndex],
+                            m_clones[i].field_0x10, fn_80049B34, 0);
+            m_clones[i].field_0x44[TPjsEventActionData::s_keyIndex] = 0;
+            m_clones[i].field_0xA8 = TPjsEventActionData::s_keyIndex;
+            fn_804173A8(m_clones[i].field_0x3C, &TPjsEventActionData::s_position, 0, 0);
+            fn_80417568(m_clones[i].field_0x3C, m_clones[i].field_0xA4);
         }
     }
 }
@@ -359,9 +359,10 @@ void UnkActor_80170A9C::SwitchMotions() {
 void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
     if (fn_8016FEC4()) {
         for (int i = 0; i < 32; i++) {
-            if (field_0xE3C[i].field_0x0 != 0) {
-                field_0xE3C[i].field_0x8(field_0xE3C[i].field_0x0, field_0xE3C[i].field_0x4);
-                field_0xE3C[i].field_0x0 = 0;
+            if (m_delayedCallbacks[i].field_0x0 != 0) {
+                m_delayedCallbacks[i].field_0x8(m_delayedCallbacks[i].field_0x0,
+                                                m_delayedCallbacks[i].field_0x4);
+                m_delayedCallbacks[i].field_0x0 = 0;
                 return;
             }
         }
@@ -369,15 +370,15 @@ void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
     }
 
     SwitchMotions();
-    if (field_0xC.field_0x0 != 0) {
+    if (m_dmorph.animation != 0) {
         /* The first update starts the morph; later ones advance it by the elapsed frames. */
         if (!field_0xE28) {
             float frames = (to - from) / 30.0f;
-            if (field_0x4 != 0) {
-                RpClumpForAllAtomics(field_0x4, fn_8016F6D8, &frames);
+            if (m_clump != 0) {
+                RpClumpForAllAtomics(m_clump, fn_8016F6D8, &frames);
             }
         } else {
-            StartMorph(field_0x4, field_0xC.field_0x0);
+            StartMorph(m_clump, m_dmorph.animation);
         }
         if (fn_80172EB8(field_0xE24)) {
             if (field_0x20.field_0x0 != 0) {
@@ -388,13 +389,13 @@ void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
             } else {
                 RwMatrix matrix;
                 if (fn_8016F73C(&matrix)) {
-                    RwFrame *frame = static_cast<RwFrame *>(field_0x4->object.parent);
+                    RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
                     RwMatrixTransform(&frame->modelling, &matrix, rwCOMBINEREPLACE);
-                    RwFrameUpdateObjects(static_cast<RwFrame *>(field_0x4->object.parent));
+                    RwFrameUpdateObjects(static_cast<RwFrame *>(m_clump->object.parent));
                 }
             }
         } else {
-            RwFrameTranslate(static_cast<RwFrame *>(field_0x4->object.parent),
+            RwFrameTranslate(static_cast<RwFrame *>(m_clump->object.parent),
                              &TPjsEventActionData::s_basePosition, rwCOMBINEREPLACE);
         }
     }
@@ -406,15 +407,15 @@ void UnkActor_80170A9C::fn_8016FAAC(float from, float to) {
             field_0x20.field_0x4->fn_800159AC();
         }
     }
-    if (field_0x20.field_0x0 == 0 && field_0xC.field_0x0 == 0) {
-        RwFrameTranslate(static_cast<RwFrame *>(field_0x4->object.parent),
+    if (field_0x20.field_0x0 == 0 && m_dmorph.animation == 0) {
+        RwFrameTranslate(static_cast<RwFrame *>(m_clump->object.parent),
                          &TPjsEventActionData::s_basePosition, rwCOMBINEREPLACE);
     }
     for (int i = 1; i < 20; i++) {
-        if (field_0xB4[i].field_0x8 != 0 && field_0xB4[i].field_0x3C != 0) {
-            stMtnRequestCurrentFrame(field_0xB4[i].field_0x3C, 0, to);
-            fn_80415EA4(field_0xB4[i].field_0x3C);
-            field_0xB4[i].field_0x40->fn_800159AC();
+        if (m_clones[i].field_0x8 != 0 && m_clones[i].field_0x3C != 0) {
+            stMtnRequestCurrentFrame(m_clones[i].field_0x3C, 0, to);
+            fn_80415EA4(m_clones[i].field_0x3C);
+            m_clones[i].field_0x40->fn_800159AC();
         }
     }
     field_0xE28 = false;
@@ -446,21 +447,21 @@ void fn_8016F9E0(s32 *world, const char *name) {
 bool UnkActor_80170A9C::fn_8016F88C() {
     bool attached = false;
     field_0xE38 = true;
-    if (field_0x4 != 0) {
-        SetClumpWorld(UnkManager_8003A840::Instance()->GetWorld(field_0x0), field_0x4);
+    if (m_clump != 0) {
+        SetClumpWorld(UnkManager_8003A840::Instance()->GetWorld(field_0x0), m_clump);
         attached = true;
         Singleton<UnkFrameEffectPool_803284B4,
                   CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
-            ->AttachEffects(field_0x4);
+            ->AttachEffects(m_clump);
     }
     for (int i = 1; i < 20; i++) {
-        if (field_0xB4[i].field_0x8 != 0) {
+        if (m_clones[i].field_0x8 != 0) {
             SetClumpWorld(UnkManager_8003A840::Instance()->GetWorld(field_0x0),
-                          field_0xB4[i].field_0x8);
+                          m_clones[i].field_0x8);
             attached = true;
             Singleton<UnkFrameEffectPool_803284B4,
                       CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
-                ->AttachEffects(field_0xB4[i].field_0x8);
+                ->AttachEffects(m_clones[i].field_0x8);
         }
     }
     return attached;
@@ -474,13 +475,13 @@ bool UnkActor_80170A9C::fn_8016F7F4() {
             RpWorldRemoveClump(world, field_0x20.field_0xC);
         }
     }
-    /* Set again after each part is removed, so the result is always true. */
+    /* Set again after each clone is removed, so the result is always true. */
     bool removed = true;
     for (int i = 1; i < 20; i++) {
-        if (field_0xB4[i].field_0x8 != 0) {
-            RpWorld *world = RpClumpGetWorld(field_0xB4[i].field_0x8);
+        if (m_clones[i].field_0x8 != 0) {
+            RpWorld *world = RpClumpGetWorld(m_clones[i].field_0x8);
             if (world != 0) {
-                RpWorldRemoveClump(world, field_0xB4[i].field_0x8);
+                RpWorldRemoveClump(world, m_clones[i].field_0x8);
                 removed = true;
             }
         }
@@ -521,8 +522,8 @@ RpAtomic *fn_8016F6D8(RpAtomic *atomic, void *data) {
 UnkFrameRef_8016F67C UnkActor_80170A9C::fn_8016F67C(int id) {
     UnkFrameRef_8016F67C result;
     memset(&result, 0, sizeof(result));
-    if (field_0x4 != 0) {
-        result.frame = fn_80038E84(static_cast<RwFrame *>(field_0x4->object.parent), id);
+    if (m_clump != 0) {
+        result.frame = fn_80038E84(static_cast<RwFrame *>(m_clump->object.parent), id);
     }
     return result;
 }

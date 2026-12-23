@@ -50,7 +50,7 @@ CHECK_SIZEOF(UnkPoints_80170D8C, 0x208);
  * class is unknown). */
 class UnkManager_80170D8C {
   public:
-    /* The state of the script (names inferred). */
+    /* The state of the script (names inferred): the current cut of the event (inferred). */
     enum State {
         STATE_NONE = 0,
         /* Its request is queued (fn_8017411C). */
