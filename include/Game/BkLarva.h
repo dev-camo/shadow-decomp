@@ -39,8 +39,11 @@ class BkLarvaGenerator : public SetEnemyBase {
     void fn_80189610(CharCommand &command);
     /* The larvae's base speed: 12.5 times the MoveSpeedRatio parameter (0x80189600, USA; inferred). */
     float fn_80189600() const;
-    /* field_0x13C (20.0) plus that base speed (0x8018B114, USA; inferred). */
-    float fn_8018B114() const;
+    /* field_0x13C (20.0) plus that base speed (0x8018B114, USA; inferred). Its copy stands right
+     * behind Update, its only caller, so it is an inline function. */
+    float fn_8018B114() const {
+        return field_0x13C + fn_80189600();
+    }
 
     /* The five motions all generators share: the first constructor loads them, the last
      * destructor releases them (USA 0x805809B8). */
