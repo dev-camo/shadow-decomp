@@ -786,7 +786,7 @@ Rt2dFont *fn_80472A60(Rt2dFont *font, RwStream *stream) {
 }
 
 /* Creates an empty font of texture characters */
-static Rt2dFont *FontCreate(void) {
+static Rt2dFont *FontCreate2d(void) {
     Rt2dFont *font = RwFreeListAlloc(Rt2dGlobals.fontFreeList, rwMEMHINTDUR_EVENT | rwID_2DFONT);
     RwInt32 i;
 
@@ -855,7 +855,7 @@ static Rt2dFont *FontStreamReadOutlines(Rt2dFont *font, RwStream *stream) {
 }
 
 Rt2dFont *fn_80472C14(RwStream *stream) {
-    Rt2dFont *font = FontCreate();
+    Rt2dFont *font = FontCreate2d();
     RwInt32 version;
     RwInt32 major;
 
@@ -1120,8 +1120,8 @@ RwBool Rt2dFontDestroy(Rt2dFont *font) {
 }
 
 /* Opens the metrics file "<name>.met" of the first font path that has it and leaves the file's
- * path in fileName (name inferred; a function of its own in the Xbox release, 0x3064D0) */
-static void *FontOpenMetrics(const RwChar *name, RwChar *fileName) {
+ * path in fileName */
+static void *AttemptToOpenFont(const RwChar *name, RwChar *fileName) {
     RwChar *path = Rt2dGlobals.fontPath;
     RwInt32 length = 0;
     void *fp = NULL;
@@ -1146,7 +1146,7 @@ static void *FontOpenMetrics(const RwChar *name, RwChar *fileName) {
 
 /* Reads a font's metrics file */
 static Rt2dFont *FontDefaultRead(const RwChar *name) {
-    Rt2dFont *font = FontCreate();
+    Rt2dFont *font = FontCreate2d();
     RwInt32 pathLength;
     RwChar *fileName;
     RwChar textureName[128];
@@ -1159,7 +1159,7 @@ static Rt2dFont *FontDefaultRead(const RwChar *name) {
     fileName = RwMalloc(pathLength + rwstrlen(name) + sizeof(".met"),
                         rwMEMHINTDUR_FUNCTION | rwID_2DPLUGIN);
     if (fileName != NULL) {
-        void *fp = FontOpenMetrics(name, fileName);
+        void *fp = AttemptToOpenFont(name, fileName);
         Rt2dFont *result = NULL;
 
         if (fp != NULL) {

@@ -115,6 +115,7 @@ extern RwInt32 RtAnimInterpolatorInfoBlockNumEntries;
 
 /* the toolkit */
 RwBool RtAnimRegisterInterpolationScheme(RtAnimInterpolatorInfo *interpInfo);
+RtAnimInterpolatorInfo *RtAnimGetInterpolatorInfo(RwInt32 typeID);
 RtAnimAnimation *RtAnimAnimationCreate(RwInt32 typeID, RwInt32 numFrames, RwInt32 flags,
                                        RwReal duration);
 RwBool RtAnimAnimationDestroy(RtAnimAnimation *animation);

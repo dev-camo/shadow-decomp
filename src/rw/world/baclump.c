@@ -646,7 +646,7 @@ CHECK_SIZEOF(ClumpCloneData, 0xC);
 
 /* Clones an atomic of the clump onto the clone of its frame; NULL stops the cloning. As in the
  * original, an atomic without a frame stops it without marking the clone failed. */
-static RpAtomic *ClumpCloneAtomic(RpAtomic *atomic, void *data) {
+static RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void *data) {
     ClumpCloneData *cloneData = data;
     RpAtomic *newAtomic = RpAtomicClone(atomic);
     RwFrame *frame;
@@ -684,7 +684,7 @@ RpClump *RpClumpClone(RpClump *clump) {
     }
 
     cloneData.cloned = TRUE;
-    RpClumpForAllAtomics(cloneData.clump, ClumpCloneAtomic, &cloneData);
+    RpClumpForAllAtomics(cloneData.clump, ClumpAtomicCloneAndAttach, &cloneData);
 
     _rwFramePurgeClone(cloneData.clump->object.parent);
     if (!cloneData.cloned) {
