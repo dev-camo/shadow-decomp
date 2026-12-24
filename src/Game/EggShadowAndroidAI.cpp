@@ -1,7 +1,6 @@
 /* EggShadowAndroid::EggShadowAndroidAI, the AI of the EggShadowAndroid boss, and its Falling,
  * HomingJump, RejectHoming, Jump and MissileAttack states (class names from RTTI); original
- * filename unknown. The file also defines the two turn helpers fn_8029E488 and fn_8029EB5C;
- * EggLastMech also calls fn_8029EB5C, while fn_8029E488's only known caller is RejectHoming. */
+ * filename unknown. */
 #include "Game/EggShadowAndroidAI.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
@@ -17,12 +16,10 @@
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_800B7A48.h"
-#include "Game/fn_8012773C.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
-#include <cmath>
 
 namespace EggShadowAndroid {
 
@@ -34,7 +31,10 @@ class EnemyAIState_EggShadowAndroidAI_MissileAttack : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_EggShadowAndroidAI_MissileAttack *Instance();
+    static EnemyAIState_EggShadowAndroidAI_MissileAttack *Instance() {
+        static EnemyAIState_EggShadowAndroidAI_MissileAttack instance;
+        return &instance;
+    }
 
     /* 0x4 */ EggShadowAndroidAI *m_ai;
 };
@@ -58,7 +58,10 @@ class EnemyAIState_EggShadowAndroidAI_Jump : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_EggShadowAndroidAI_Jump *Instance();
+    static EnemyAIState_EggShadowAndroidAI_Jump *Instance() {
+        static EnemyAIState_EggShadowAndroidAI_Jump instance;
+        return &instance;
+    }
 
     /* 0x4 */ EggShadowAndroidAI *m_ai;
 };
@@ -81,7 +84,10 @@ class EnemyAIState_EggShadowAndroidAI_RejectHoming : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_EggShadowAndroidAI_RejectHoming *Instance();
+    static EnemyAIState_EggShadowAndroidAI_RejectHoming *Instance() {
+        static EnemyAIState_EggShadowAndroidAI_RejectHoming instance;
+        return &instance;
+    }
 
     /* 0x4 */ EggShadowAndroidAI *m_ai;
 };
@@ -105,7 +111,10 @@ class EnemyAIState_EggShadowAndroidAI_HomingJump : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_EggShadowAndroidAI_HomingJump *Instance();
+    static EnemyAIState_EggShadowAndroidAI_HomingJump *Instance() {
+        static EnemyAIState_EggShadowAndroidAI_HomingJump instance;
+        return &instance;
+    }
 
     /* 0x4 */ EggShadowAndroidAI *m_ai;
 };
@@ -129,7 +138,10 @@ class EnemyAIState_EggShadowAndroidAI_Falling : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_EggShadowAndroidAI_Falling *Instance();
+    static EnemyAIState_EggShadowAndroidAI_Falling *Instance() {
+        static EnemyAIState_EggShadowAndroidAI_Falling instance;
+        return &instance;
+    }
 
     /* 0x4 */ EggShadowAndroidAI *m_ai;
 };
@@ -149,11 +161,6 @@ EggShadowAndroidAI::EggShadowAndroidAI() {
 }
 
 EggShadowAndroidAI::~EggShadowAndroidAI() {}
-
-EnemyAIState_EggShadowAndroidAI_Jump *EnemyAIState_EggShadowAndroidAI_Jump::Instance() {
-    static EnemyAIState_EggShadowAndroidAI_Jump instance;
-    return &instance;
-}
 
 void EggShadowAndroidAI::fn_8019DC9C(CharCommand &command) {
     if (command.m_type == 0x16 && static_cast<AnnounceAttackCommand &>(command).field_0x1C == 0) {
@@ -175,12 +182,6 @@ void EggShadowAndroidAI::fn_8019D4D8() {
 
 void EggShadowAndroidAI::fn_8019D428() {
     field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_Wait::Instance());
-}
-
-EnemyAIState_EggShadowAndroidAI_MissileAttack *
-EnemyAIState_EggShadowAndroidAI_MissileAttack::Instance() {
-    static EnemyAIState_EggShadowAndroidAI_MissileAttack instance;
-    return &instance;
 }
 
 void EggShadowAndroidAI::fn_8019D1C8() {
@@ -215,33 +216,12 @@ void EnemyAIState_EggShadowAndroidAI_Jump::Enter() {
     m_ai->field_0x24 = 0;
 }
 
-} // namespace EggShadowAndroid
-
-extern "C" bool fn_8029EB5C(EnemyCharInfo *chara, const Vector3 &target, float turnSpeed) {
-    Vector3 direction = Vector3(target - chara->m_position);
-    float yaw = std::atan2(-direction.x, -direction.z);
-    float speed = turnSpeed < 0.0f ? chara->field_0xB4 : turnSpeed;
-    chara->m_rotation.y = fn_8012773C(yaw, chara->m_rotation.y, speed * chara->fn_8019FFE0());
-    if (fn_801C455C(yaw, chara->m_rotation.y)) {
-        return true;
-    }
-    return false;
-}
-
-namespace EggShadowAndroid {
-
-EnemyAIState_EggShadowAndroidAI_RejectHoming *
-EnemyAIState_EggShadowAndroidAI_RejectHoming::Instance() {
-    static EnemyAIState_EggShadowAndroidAI_RejectHoming instance;
-    return &instance;
-}
-
 void EnemyAIState_EggShadowAndroidAI_Jump::Update() {
     /* The original (USA (GUPE8P) 0x8029E804-0x8029E820) locks m_target and reads the position
      * before the expired() test below, without a null test: it relies on the target that
      * fn_8019DC9C stored before switching to this state still being alive. An expired target
      * would dereference an empty shared_ptr here. */
-    fn_8029EB5C(fn_8017D014(m_ai->m_enemy).lock().get(), m_ai->m_target.lock()->m_position, 10.0f);
+    fn_8017D014(m_ai->m_enemy).lock()->fn_8029EB5C(m_ai->m_target.lock()->m_position, 10.0f);
     if (!m_ai->IsTimeUp()) {
         *fn_8029C750(m_ai->m_enemy) += Vector3(0.0f, 270.0f, 0.0f);
     }
@@ -297,40 +277,6 @@ void EnemyAIState_EggShadowAndroidAI_RejectHoming::Enter() {
     m_ai->field_0x24 = 0;
 }
 
-EnemyAIState_EggShadowAndroidAI_HomingJump *EnemyAIState_EggShadowAndroidAI_HomingJump::Instance() {
-    static EnemyAIState_EggShadowAndroidAI_HomingJump instance;
-    return &instance;
-}
-
-} // namespace EggShadowAndroid
-
-extern "C" bool fn_8029E488(EnemyCharInfo *chara, const Vector3 &target, float turnSpeed) {
-    Vector3 direction = Vector3(target - chara->m_position);
-    Vector2 angles = fn_8040F760(direction);
-    float pitch = angles.x;
-    if (turnSpeed < 0.0f) {
-        turnSpeed = chara->field_0xB4;
-    }
-    turnSpeed *= chara->fn_8019FFE0();
-    if (pitch > chara->field_0xB8) {
-        pitch = chara->field_0xB8;
-    } else if (pitch < -chara->field_0xB8) {
-        pitch = -chara->field_0xB8;
-    }
-    chara->m_rotation.y = fn_8012773C(angles.y, chara->m_rotation.y, turnSpeed);
-    chara->m_rotation.x = fn_8012773C(pitch, chara->m_rotation.x, turnSpeed);
-    chara->m_rotation.z = fn_8012773C(0.0f, chara->m_rotation.z, turnSpeed);
-    if (!fn_801C455C(angles.y, chara->m_rotation.y)) {
-        return false;
-    }
-    if (fn_801C455C(pitch, chara->m_rotation.x)) {
-        return true;
-    }
-    return false;
-}
-
-namespace EggShadowAndroid {
-
 void EnemyAIState_EggShadowAndroidAI_RejectHoming::Update() {
     if (m_ai->field_0x74->fn_8029C75C()) {
         m_ai->field_0x28.fn_8019F9F0();
@@ -342,7 +288,7 @@ void EnemyAIState_EggShadowAndroidAI_RejectHoming::Update() {
         m_ai->field_0x28.fn_8019F944(EnemyAIState_EggShadowAndroidAI_Falling::Instance());
         return;
     }
-    fn_8029E488(fn_8017D014(m_ai->m_enemy).lock().get(), m_ai->m_target.lock()->m_position, 10.0f);
+    fn_8017D014(m_ai->m_enemy).lock()->fn_8029E488(m_ai->m_target.lock()->m_position, 10.0f);
     Vector3 forward = RotateY(Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(m_ai->m_enemy)->y);
     forward = RotateX(forward, fn_8017C684(m_ai->m_enemy)->x);
     forward = RotateZ(forward, fn_8017C684(m_ai->m_enemy)->z);
@@ -364,11 +310,6 @@ void EnemyAIState_EggShadowAndroidAI_HomingJump::Enter() {
     m_ai->SetTimer(0.75f);
     *fn_8028F324(m_ai->m_enemy) = Vector3(0.0f, 100.0f, 0.0f);
     m_ai->field_0x24 = 0;
-}
-
-EnemyAIState_EggShadowAndroidAI_Falling *EnemyAIState_EggShadowAndroidAI_Falling::Instance() {
-    static EnemyAIState_EggShadowAndroidAI_Falling instance;
-    return &instance;
 }
 
 /* The motions that the HomingJump state picks from at random once the enemy's status allows it

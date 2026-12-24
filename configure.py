@@ -764,35 +764,8 @@ config.libs = [
             # and .sdata2.
             Object(Matching, "Game/EggShadowAndroid.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8029DBAC-0x8029F4D0 (43
-            # functions) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2. Normal builds
-            # link the original object. Compared with it, setting aside the definitions only this
-            # build has (56 weak function copies: the sound manager's accessor, boost's shared and
-            # weak pointer and count members, Vector3 members, the destructors of EnemyBaseAI,
-            # TEnemyAIState, its Wait and GoHome states, std::exception and boost::bad_weak_ptr,
-            # UnkBitFlagWord<unsigned long>'s Set and Reset, EnemyStatFunc, EnemyParaFunc,
-            # TEnemyAIState and EnemyBaseAI members, fn_8017D014, fn_8028F324, fn_8000A950,
-            # fn_8000A980, fn_801C455C and fabsf; the weak vtables of TEnemyAIState, std::exception,
-            # boost::bad_weak_ptr and sp_counted_base; in .sbss the weak guard and instance statics
-            # of the twelve EnemyBaseAI states and the guard and flags of EnemyStatFunc's
-            # fn_8017B83C; the sound manager's statics; sqrtf's two constants; and the local
-            # definitions to which nothing kept refers: the two boost::shared_ptr constructors from
-            # a weak_ptr that only those copies call, the discarded statics' destructor records in
-            # .bss, the type information of std::exception, boost::bad_weak_ptr and sp_counted_base
-            # with their names and type record, and two .sdata2 literals of the excluded copies),
-            # the function order is the original's, every function but fn_8029E488 has the
-            # original's instructions, and .rodata, .data, .sdata and .sdata2 have the original's
-            # bytes and relocations, with relocation targets compared by symbol. Three differences
-            # remain. fn_8029E488 (0x8029E488) differs in 10 words: this build keeps the turn speed
-            # in f29 and the yaw in f31, where the original has them the other way round. In the
-            # original, the guard and instance of MissileAttack's Instance come before Jump's in
-            # .sbss, and MissileAttack's destructor record comes before Jump's in .bss, in class
-            # order; this build defines Jump's Instance first and places them the other way round,
-            # which also moves the four references in MissileAttack's Instance. Defining the
-            # Instance functions with their classes gives the class order but moves them in .text,
-            # or inlines them when they are defined in the class. The last symbols of .data, .bss
-            # and .sbss are 4 bytes shorter than the original's sizes, which include trailing
-            # alignment padding. The same holds in Japan (GUPJ8P) and PAL (GUPP8P).
-            Object(NonMatching, "Game/EggShadowAndroidAI.cpp", cflags=cflags_guarded),
+            # functions) with its .rodata, .data, .bss, .sdata, .sbss and .sdata2.
+            Object(Matching, "Game/EggShadowAndroidAI.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/EggMecaCtrlUnit.cpp", cflags=cflags_guarded),
             # In portable builds GET_ATK initializes the timer read by its first Update.
             Object(Matching, "Game/EggMecaModeCtrlUnit.cpp", cflags=cflags_guarded),
