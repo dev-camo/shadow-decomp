@@ -395,7 +395,7 @@ class PathCtrl {
             return;
         }
         if (field_0x54 && index == data->GetPointCount() - 1) {
-            if (data->field_0x40.size() != 0 && !stayOnPath) {
+            if (data->field_0x40.size() > 0 && !stayOnPath) {
                 u8 reversed;
                 m_data = fn_80017B48(&reversed);
                 field_0x54 = field_0x54 ^ reversed;
