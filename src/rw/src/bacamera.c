@@ -12,9 +12,6 @@ CHECK_SIZEOF(rwCameraGlobals, 0x4);
 #define RWCAMERAGLOBAL(var)                                                                        \
     (RWPLUGINOFFSET(rwCameraGlobals, RwEngineInstance, cameraModule.globalsOffset)->var)
 
-/* The frame a camera is attached to */
-#define CAMERAFRAME(camera) ((RwFrame *)(camera)->object.parent)
-
 /* Which of a box's two corners on each axis is closest to the plane: 0 when the normal's
  * component is negative, else 1 */
 #define FRUSTUMPLANECLOSEST(component) ((RwUInt8)((((RwSplitBits *)&(component))->nInt >> 31) + 1))
@@ -108,7 +105,7 @@ static void CameraBuildPerspClipPlanes(RwCamera *camera) {
     RwV3d right;
     RwV3d up;
     RwV3d centre;
-    RwMatrix *ltm = &CAMERAFRAME(camera)->ltm;
+    RwMatrix *ltm = &RwCameraGetFrame(camera)->ltm;
     RwReal scale;
     RwInt32 i;
     RwV3d *corners = camera->frustumCorners;
@@ -222,7 +219,7 @@ static void CameraBuildPerspClipPlanes(RwCamera *camera) {
 static RwCamera *CameraBuildPerspViewMatrix(RwCamera *camera) {
     RwReal scale;
     RwV3d row;
-    RwMatrix *ltm = &CAMERAFRAME(camera)->ltm;
+    RwMatrix *ltm = &RwCameraGetFrame(camera)->ltm;
     RwMatrix *viewMatrix = &camera->viewMatrix;
 
     scale = camera->recipViewWindow.x * -0.5f;
@@ -276,7 +273,7 @@ static void CameraBuildParallelClipPlanes(RwCamera *camera) {
     RwV3d edgeA;
     RwV3d edgeB;
     RwV3d *corners = camera->frustumCorners;
-    RwMatrix *ltm = &CAMERAFRAME(camera)->ltm;
+    RwMatrix *ltm = &RwCameraGetFrame(camera)->ltm;
 
     width = camera->viewWindow.x;
     height = camera->viewWindow.y;
@@ -339,7 +336,7 @@ static void CameraBuildParallelClipPlanes(RwCamera *camera) {
 static RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera) {
     RwReal scale;
     RwV3d row;
-    RwMatrix *ltm = &CAMERAFRAME(camera)->ltm;
+    RwMatrix *ltm = &RwCameraGetFrame(camera)->ltm;
     RwMatrix *viewMatrix = &camera->viewMatrix;
 
     scale = camera->recipViewWindow.x * -0.5f;
@@ -448,8 +445,8 @@ RwCamera *RwCameraBeginUpdate(RwCamera *camera) {
 
 RwCamera *RwCameraSetViewOffset(RwCamera *camera, const RwV2d *offset) {
     camera->viewOffset = *offset;
-    if (CAMERAFRAME(camera) != NULL) {
-        RwFrameUpdateObjects(CAMERAFRAME(camera));
+    if (RwCameraGetFrame(camera) != NULL) {
+        RwFrameUpdateObjects(RwCameraGetFrame(camera));
     }
     return camera;
 }
@@ -457,8 +454,8 @@ RwCamera *RwCameraSetViewOffset(RwCamera *camera, const RwV2d *offset) {
 RwCamera *RwCameraSetNearClipPlane(RwCamera *camera, RwReal nearPlane) {
     camera->nearPlane = nearPlane;
     CameraUpdateZShiftScale(camera);
-    if (CAMERAFRAME(camera) != NULL) {
-        RwFrameUpdateObjects(CAMERAFRAME(camera));
+    if (RwCameraGetFrame(camera) != NULL) {
+        RwFrameUpdateObjects(RwCameraGetFrame(camera));
     }
     return camera;
 }
@@ -466,8 +463,8 @@ RwCamera *RwCameraSetNearClipPlane(RwCamera *camera, RwReal nearPlane) {
 RwCamera *RwCameraSetFarClipPlane(RwCamera *camera, RwReal farPlane) {
     camera->farPlane = farPlane;
     CameraUpdateZShiftScale(camera);
-    if (CAMERAFRAME(camera) != NULL) {
-        RwFrameUpdateObjects(CAMERAFRAME(camera));
+    if (RwCameraGetFrame(camera) != NULL) {
+        RwFrameUpdateObjects(RwCameraGetFrame(camera));
     }
     return camera;
 }
@@ -518,8 +515,8 @@ RwCamera *RwCameraSetProjection(RwCamera *camera, RwCameraProjection projection)
     case rwPERSPECTIVE:
     case rwPARALLEL:
         camera->projectionType = projection;
-        if (CAMERAFRAME(camera) != NULL) {
-            RwFrameUpdateObjects(CAMERAFRAME(camera));
+        if (RwCameraGetFrame(camera) != NULL) {
+            RwFrameUpdateObjects(RwCameraGetFrame(camera));
         }
         CameraUpdateZShiftScale(camera);
         return camera;
@@ -533,8 +530,8 @@ RwCamera *RwCameraSetViewWindow(RwCamera *camera, const RwV2d *viewWindow) {
     camera->viewWindow = *viewWindow;
     camera->recipViewWindow.x = 1.0f / camera->viewWindow.x;
     camera->recipViewWindow.y = 1.0f / camera->viewWindow.y;
-    if (CAMERAFRAME(camera) != NULL) {
-        RwFrameUpdateObjects(CAMERAFRAME(camera));
+    if (RwCameraGetFrame(camera) != NULL) {
+        RwFrameUpdateObjects(RwCameraGetFrame(camera));
     }
     return camera;
 }
@@ -561,8 +558,8 @@ RwCamera *RwCameraCreate(void) {
     if (camera == NULL) {
         return NULL;
     }
-    RWOBJECTINITIALIZE(&camera->object, rwCAMERA, 0);
-    camera->sync = CameraSync;
+    RWOBJECTINITIALIZE(&camera->object.object, rwCAMERA, 0);
+    camera->object.sync = CameraSync;
     camera->beginUpdate = CameraBeginUpdate;
     camera->endUpdate = CameraEndUpdate;
     camera->viewWindow.y = 1.0f;

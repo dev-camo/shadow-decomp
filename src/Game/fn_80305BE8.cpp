@@ -253,7 +253,7 @@ void UnkPalSel_803070B4::Release() {
         m_raster = NULL;
     }
     if (m_camera != NULL) {
-        RwFrame *frame = static_cast<RwFrame *>(m_camera->object.parent);
+        RwFrame *frame = RwCameraGetFrame(m_camera);
         _rwObjectHasFrameSetFrame(m_camera, NULL);
         RwFrameDestroy(frame);
         RwCameraDestroy(m_camera);

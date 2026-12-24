@@ -43,7 +43,7 @@ RwBool RwIm3DRenderIndexedPrimitive(RwPrimitiveType primType, RwImVertexIndex *i
         RWPLUGINOFFSET(rwImmediGlobals, RwEngineInstance, _rwIm3DModule.globalsOffset);
 
     if (globals->curPool.elements != NULL) {
-        rwIm3DPoolStash *stash = &globals->curPool.stash;
+        _rwIm3DPoolStash *stash = &globals->curPool.stash;
 
         stash->pipeline = NULL;
         stash->primType = primType;
@@ -88,7 +88,7 @@ RwBool RwIm3DRenderPrimitive(RwPrimitiveType primType) {
 
     RxHeapGetGlobalHeap(); /* the original fetches the pipeline heap here and ignores it */
     if (active) {
-        rwIm3DPoolStash *stash = &RWIMMEDIGLOBAL(curPool.stash);
+        _rwIm3DPoolStash *stash = &RWIMMEDIGLOBAL(curPool.stash);
 
         stash->pipeline = NULL;
         stash->primType = primType;

@@ -51,7 +51,7 @@ void CameraModeSetEditor::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *
         RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
 
         if (camera != NULL) {
-            RwFrame *frame = static_cast<RwFrame *>(camera->object.parent);
+            RwFrame *frame = RwCameraGetFrame(camera);
 
             move = RotateY(move, std::atan2(frame->modelling.at.x, frame->modelling.at.z) -
                                      DegreesToRadians(180.0f));

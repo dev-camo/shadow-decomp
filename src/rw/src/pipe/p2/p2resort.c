@@ -13,12 +13,12 @@
 #define SORTMAXRANGES 32
 
 /* A range of records still to be sorted on the key bits from bit down */
-typedef struct SortRange {
-    /* 0x0 */ RwUInt8 *first;
-    /* 0x4 */ RwUInt8 *last; /* inclusive */
+typedef struct tagStackEntry {
+    /* 0x0 */ RwUInt8 *l; /* the first record */
+    /* 0x4 */ RwUInt8 *r; /* the last record */
     /* 0x8 */ RwUInt32 bit;
-} SortRange;
-CHECK_SIZEOF(SortRange, 0xC);
+} tagStackEntry;
+CHECK_SIZEOF(tagStackEntry, 0xC);
 
 /* Swaps two records word by word */
 #define SORTSWAP(a, b, size)                                                                       \
@@ -44,17 +44,17 @@ CHECK_SIZEOF(SortRange, 0xC);
 static void _repartition(RwUInt8 *first, RwUInt8 *last, RwUInt32 size, RwUInt32 keyOffset,
                          RwUInt32 bit) {
     RwUInt32 minRange = size * SORTMINRANGE;
-    SortRange stack[SORTMAXRANGES];
-    SortRange *top;
+    tagStackEntry stack[SORTMAXRANGES];
+    tagStackEntry *top;
 
-    stack[0].first = first;
-    stack[0].last = last;
+    stack[0].l = first;
+    stack[0].r = last;
     stack[0].bit = bit;
     top = &stack[1];
     do {
         top--;
-        first = top->first;
-        last = top->last;
+        first = top->l;
+        last = top->r;
         bit = top->bit;
         for (;;) {
             RwUInt8 *start = first;
@@ -89,8 +89,8 @@ static void _repartition(RwUInt8 *first, RwUInt8 *last, RwUInt32 size, RwUInt32 
 
             /* keep the upper part for later and go on with the lower one */
             if (end >= last + size + minRange) {
-                top->first = last + size;
-                top->last = end;
+                top->l = last + size;
+                top->r = end;
                 top->bit = bit;
                 top++;
             }

@@ -43,7 +43,7 @@ RwBool _rwPluginRegistryClose(void) {
     if (toolkitRegEntries != NULL) {
         RwFreeListForAllUsed(toolkitRegEntries, rwDestroyEntry, toolkitRegEntries);
 
-        if (RwEngineInstance->rwfreelistalloc != _rwFreeListAllocReal) {
+        if (RwEngineInstance->memoryAlloc != _rwFreeListAllocReal) {
             RwUInt32 i;
 
             for (i = 0; i < numRegToolkits; i++) {
@@ -118,7 +118,7 @@ RwInt32 _rwPluginRegistryAddPlugin(RwPluginRegistry *registry, RwInt32 size, RwU
     }
 
     /* With a replaced free list allocator, closing must find the registry */
-    if (RwEngineInstance->rwfreelistalloc != _rwFreeListAllocReal) {
+    if (RwEngineInstance->memoryAlloc != _rwFreeListAllocReal) {
         RwUInt32 i;
 
         for (i = 0; i < numRegToolkits; i++) {

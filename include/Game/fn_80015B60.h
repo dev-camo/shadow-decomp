@@ -3,7 +3,7 @@
 
 #include "Game/fn_8040_vector_types.h"
 
-struct RwMatrix;
+typedef struct RwMatrixTag RwMatrix;
 
 /* Joint-chain helpers after Unk80015A7C's functions (placeholder names; the original names and the
  * owning file are unknown). The parameter roles are inferred from Player::Shadow::ShadowMotion's

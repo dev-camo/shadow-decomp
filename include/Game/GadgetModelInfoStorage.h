@@ -9,7 +9,7 @@
 
 struct RpClump;
 struct RwFrame;
-struct RwMatrix;
+typedef struct RwMatrixTag RwMatrix;
 struct _stMtnPlayWork;
 struct UnkCrashEntry_802086C0;
 class Unk80015A7C;

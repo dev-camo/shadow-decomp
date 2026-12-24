@@ -6,9 +6,9 @@ RwModuleInfo resourcesModule;
 
 /* Initializes the module's globals at offset in the engine: creates the heap, unless its size is 0,
  * and empties the lists */
-static inline RwResourcesGlobals *ResourcesInit(RwInt32 offset) {
+static inline rwResources *ResourcesInit(RwInt32 offset) {
     RwUInt32 heapSize = RwEngineInstance->resArenaInitSize;
-    RwResourcesGlobals *globals = RWPLUGINOFFSET(RwResourcesGlobals, RwEngineInstance, offset);
+    rwResources *globals = RWPLUGINOFFSET(rwResources, RwEngineInstance, offset);
 
     if (heapSize != 0) {
         globals->memHeap = RwMalloc(heapSize, rwMEMHINTDUR_GLOBAL | rwID_RESOURCESMODULE);
@@ -27,8 +27,8 @@ static inline RwResourcesGlobals *ResourcesInit(RwInt32 offset) {
 
     rwLinkListInitialize(&globals->entriesA);
     rwLinkListInitialize(&globals->entriesB);
-    globals->usedEntries = &globals->entriesA.link;
-    globals->freeEntries = &globals->entriesB.link;
+    globals->usedEntries = &globals->entriesA;
+    globals->freeEntries = &globals->entriesB;
     globals->maxSize = heapSize;
     globals->currentSize = 0;
     globals->reusageSize = 0;
@@ -78,36 +78,36 @@ RwBool RwResourcesFreeResEntry(RwResEntry *entry) {
 /* Starts a frame: the entries used last frame join those used before it, and the emptied list
  * collects the entries used this frame */
 void _rwResourcesPurge(void) {
-    RwResourcesGlobals *globals =
-        RWPLUGINOFFSET(RwResourcesGlobals, RwEngineInstance, resourcesModule.globalsOffset);
-    RwLLLink *usedEntries;
-    RwLLLink *freeEntries;
+    rwResources *globals =
+        RWPLUGINOFFSET(rwResources, RwEngineInstance, resourcesModule.globalsOffset);
+    RwLinkList *usedEntries;
+    RwLinkList *freeEntries;
     RwLLLink *first;
 
     freeEntries = globals->freeEntries;
     usedEntries = globals->usedEntries;
-    first = freeEntries->next;
+    first = freeEntries->link.next;
 
-    if (first != freeEntries) {
-        if (usedEntries->next == usedEntries) {
+    if (first != &freeEntries->link) {
+        if (usedEntries->link.next == &usedEntries->link) {
             /* The used list takes all of the free list's entries */
-            usedEntries->next = first;
-            usedEntries->next->prev = usedEntries;
-            usedEntries->prev = freeEntries->prev;
-            usedEntries->prev->next = usedEntries;
-            freeEntries->next = freeEntries;
-            freeEntries->prev = freeEntries;
+            usedEntries->link.next = first;
+            usedEntries->link.next->prev = &usedEntries->link;
+            usedEntries->link.prev = freeEntries->link.prev;
+            usedEntries->link.prev->next = &usedEntries->link;
+            freeEntries->link.next = &freeEntries->link;
+            freeEntries->link.prev = &freeEntries->link;
         } else {
             /* The free list's entries follow the used list's */
-            RwLLLink *last = usedEntries->prev;
+            RwLLLink *last = usedEntries->link.prev;
 
             last->next = first;
             first->prev = last;
-            last = freeEntries->prev;
-            last->next = usedEntries;
-            usedEntries->prev = last;
-            freeEntries->next = freeEntries;
-            freeEntries->prev = freeEntries;
+            last = freeEntries->link.prev;
+            last->next = &usedEntries->link;
+            usedEntries->link.prev = last;
+            freeEntries->link.next = &freeEntries->link;
+            freeEntries->link.prev = &freeEntries->link;
         }
     }
 
@@ -127,10 +127,10 @@ RwResEntry *RwResourcesAllocateResEntry(void *owner, RwResEntry **ownerRef, RwIn
         RwResEntry *entry = _rwResHeapAlloc(RWRESOURCESGLOBAL(memHeap), size + sizeof(RwResEntry));
 
         if (entry != NULL) {
-            entry->link.next = RWRESOURCESGLOBAL(usedEntries)->next;
-            entry->link.prev = RWRESOURCESGLOBAL(usedEntries);
-            RWRESOURCESGLOBAL(usedEntries)->next->prev = &entry->link;
-            RWRESOURCESGLOBAL(usedEntries)->next = &entry->link;
+            entry->link.next = RWRESOURCESGLOBAL(usedEntries)->link.next;
+            entry->link.prev = &RWRESOURCESGLOBAL(usedEntries)->link;
+            RWRESOURCESGLOBAL(usedEntries)->link.next->prev = &entry->link;
+            RWRESOURCESGLOBAL(usedEntries)->link.next = &entry->link;
             entry->owner = owner;
             entry->size = size;
             entry->ownerRef = ownerRef;
@@ -141,18 +141,18 @@ RwResEntry *RwResourcesAllocateResEntry(void *owner, RwResEntry **ownerRef, RwIn
             }
             return entry;
         } else {
-            RwResourcesGlobals *globals =
-                RWPLUGINOFFSET(RwResourcesGlobals, RwEngineInstance, resourcesModule.globalsOffset);
+            rwResources *globals =
+                RWPLUGINOFFSET(rwResources, RwEngineInstance, resourcesModule.globalsOffset);
 
-            if (globals->freeEntries->prev != globals->freeEntries) {
+            if (globals->freeEntries->link.prev != &globals->freeEntries->link) {
                 /* The least recently used entry from before this frame */
-                RwResEntry *oldest = (RwResEntry *)globals->freeEntries->prev;
+                RwResEntry *oldest = (RwResEntry *)globals->freeEntries->link.prev;
 
                 RwResourcesFreeResEntry(oldest);
             } else {
                 /* The least recently used entry from this frame */
-                oldestUsed = globals->usedEntries->prev;
-                if (oldestUsed != globals->usedEntries) {
+                oldestUsed = globals->usedEntries->link.prev;
+                if (oldestUsed != &globals->usedEntries->link) {
                     globals->reusageSize += ((RwResEntry *)oldestUsed)->size;
                     RwResourcesFreeResEntry((RwResEntry *)oldestUsed);
                 } else {

@@ -270,6 +270,6 @@ RwMatrix *_rt2dCTMGet(void) {
         Rt2dGlobals.deviceMatrixValid = TRUE;
     }
     RwMatrixMultiply(&Rt2dGlobals.ltm, &Rt2dGlobals.deviceMatrix,
-                     RwFrameGetLTM(Rt2dGlobals.camera->object.parent));
+                     RwFrameGetLTM(RwCameraGetFrame(Rt2dGlobals.camera)));
     return &Rt2dGlobals.ltm;
 }

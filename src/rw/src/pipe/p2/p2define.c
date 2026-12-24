@@ -13,41 +13,41 @@
 
 /* The scratch space of an unlocking pipeline: the free part of its superblock, taken from the top
  * down (StalacTiteAlloc) and from the bottom up (StalacMiteAlloc) */
-typedef struct PipelineScratch {
-    /* 0x0 */ RwUInt8 *top;
-    /* 0x4 */ RwUInt8 *bottom;
-} PipelineScratch;
-CHECK_SIZEOF(PipelineScratch, 0x8);
+typedef struct P2MemoryLimits {
+    /* 0x0 */ RwUInt8 *StalacTiteBase; /* the top of the free part */
+    /* 0x4 */ RwUInt8 *StalacMiteBase; /* its bottom */
+} P2MemoryLimits;
+CHECK_SIZEOF(P2MemoryLimits, 0x8);
 
-static PipelineScratch gMemoryLimits = {NULL, NULL};
+static P2MemoryLimits gMemoryLimits = {NULL, NULL};
 
 /* The state of the topological sort of an unlocking pipeline's nodes */
-typedef struct PipelineTopSortState {
+typedef struct tagTopSortData {
     /* 0x0 */ RxPipeline *pipeline;
-    /* 0x4 */ RwUInt32 numSorted; /* the next node slot to fill */
-} PipelineTopSortState;
-CHECK_SIZEOF(PipelineTopSortState, 0x8);
+    /* 0x4 */ RwUInt32 nodesArraySlot; /* the next node slot to fill */
+} tagTopSortData;
+CHECK_SIZEOF(tagTopSortData, 0x8);
 
 void *StalacTiteAlloc(RwUInt32 size) {
     size = (size + 3) & ~3;
-    gMemoryLimits.top -= size;
-    if (gMemoryLimits.top < gMemoryLimits.bottom) {
-        gMemoryLimits.top += size;
+    gMemoryLimits.StalacTiteBase -= size;
+    if (gMemoryLimits.StalacTiteBase < gMemoryLimits.StalacMiteBase) {
+        gMemoryLimits.StalacTiteBase += size;
         RWERRORCORE((E_RW_NOMEM, size));
         return NULL;
     }
-    return gMemoryLimits.top;
+    return gMemoryLimits.StalacTiteBase;
 }
 
 void *StalacMiteAlloc(RwUInt32 size) {
     size = (size + 3) & ~3;
-    gMemoryLimits.bottom += size;
-    if (gMemoryLimits.bottom > gMemoryLimits.top) {
-        gMemoryLimits.bottom -= size;
+    gMemoryLimits.StalacMiteBase += size;
+    if (gMemoryLimits.StalacMiteBase > gMemoryLimits.StalacTiteBase) {
+        gMemoryLimits.StalacMiteBase -= size;
         RWERRORCORE((E_RW_NOMEM, size));
         return NULL;
     }
-    return gMemoryLimits.bottom - size;
+    return gMemoryLimits.StalacMiteBase - size;
 }
 
 RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline) {
@@ -246,8 +246,8 @@ static RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefi
 
 /* Moves node nodeIndex into the next sorted slot, then sorts each node it leads to once all of
  * that node's inputs have been sorted */
-static void PipelineTopSort(PipelineTopSortState *state, RwUInt32 nodeIndex) {
-    RwUInt32 i = state->numSorted; /* the slot to fill, then the output being followed */
+static void PipelineTopSort(tagTopSortData *state, RwUInt32 nodeIndex) {
+    RwUInt32 i = state->nodesArraySlot; /* the slot to fill, then the output being followed */
     RxPipelineNode *node;
 
     if (i != nodeIndex) {
@@ -296,8 +296,8 @@ static void PipelineTopSort(PipelineTopSortState *state, RwUInt32 nodeIndex) {
         }
     }
 
-    node = &state->pipeline->nodes[state->numSorted];
-    state->numSorted++;
+    node = &state->pipeline->nodes[state->nodesArraySlot];
+    state->nodesArraySlot++;
     if (node->numOutputs != 0) {
         for (i = 0; i < node->numOutputs; i++) {
             RwUInt32 output = node->outputs[i];
@@ -347,11 +347,11 @@ static inline void PipelineCountInputs(RxPipeline *pipeline) {
 /* Sorts the nodes of an unlocking pipeline so that each comes before the nodes its outputs lead
  * to, starting from the entry point; NULL if the pipeline is fragmented or cyclic */
 static inline RxPipeline *PipelineUnlockTopSort(RxPipeline *pipeline) {
-    PipelineTopSortState state;
+    tagTopSortData state;
     RwUInt32 i;
 
     state.pipeline = pipeline;
-    state.numSorted = 0;
+    state.nodesArraySlot = 0;
 
     PipelineCountInputs(pipeline);
 
@@ -444,8 +444,8 @@ RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline) {
             unlockedSize = sizeof(RxPipelineNodeTopSortData) * RXPIPELINEGLOBAL(maxNodesPerPipe);
             unlockedSize += PipelineCalcPackedSize(pipeline);
             unlockedSize += pipeline->numNodes * sizeof(rxReq) +
-                            pipeline->numNodes * numClusters * sizeof(rxReqEntry) +
-                            pipeline->numNodes * numClusters * sizeof(rxScopeTrace);
+                            pipeline->numNodes * numClusters * sizeof(RwReqEntry) +
+                            pipeline->numNodes * numClusters * sizeof(RwScopeTrace);
             unlockedSize += PipelineCalcPersistentSize(pipeline, numClusters);
 
             startSize = lockedSize;
@@ -457,8 +457,8 @@ RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline) {
                 return NULL;
             }
 
-            gMemoryLimits.top = (RwUInt8 *)pipeline->superBlock + startSize;
-            gMemoryLimits.bottom = NULL;
+            gMemoryLimits.StalacTiteBase = (RwUInt8 *)pipeline->superBlock + startSize;
+            gMemoryLimits.StalacMiteBase = NULL;
 
             pipeline = PipelineUnlockTopSort(pipeline);
             if (pipeline == NULL) {
@@ -494,15 +494,15 @@ RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline) {
                 numOutputsTotal += pipeline->nodes[i].numOutputs;
             }
 
-            gMemoryLimits.bottom = (RwUInt8 *)&outputs[numOutputsTotal];
-            gMemoryLimits.top = (RwUInt8 *)topSortData;
+            gMemoryLimits.StalacMiteBase = (RwUInt8 *)&outputs[numOutputsTotal];
+            gMemoryLimits.StalacTiteBase = (RwUInt8 *)topSortData;
 
             if (_rxChaseDependencies(pipeline) != 0) {
                 return NULL;
             }
 
             /* give back the unused end of the superblock, then initialise the nodes */
-            endSize = gMemoryLimits.bottom - (RwUInt8 *)pipeline->superBlock;
+            endSize = gMemoryLimits.StalacMiteBase - (RwUInt8 *)pipeline->superBlock;
             if (!PipelineSuperBlockRealloc(pipeline, endSize)) {
                 goto relock;
             }

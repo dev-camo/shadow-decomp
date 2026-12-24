@@ -47,7 +47,7 @@ RwUInt32 RwStreamRead(RwStream *stream, void *buffer, RwUInt32 length) {
     switch (stream->type) {
     case rwSTREAMFILE:
     case rwSTREAMFILENAME: {
-        void *fp = stream->Type.fpFile;
+        void *fp = stream->Type.file.fpFile;
         RwUInt32 bytesRead = RwFread(buffer, 1, length, fp);
 
         if (bytesRead != length) {
@@ -83,7 +83,7 @@ RwStream *RwStreamWrite(RwStream *stream, const void *buffer, RwUInt32 length) {
     switch (stream->type) {
     case rwSTREAMFILE:
     case rwSTREAMFILENAME: {
-        RwUInt32 bytesWritten = RwFwrite(buffer, 1, length, stream->Type.fpFile);
+        RwUInt32 bytesWritten = RwFwrite(buffer, 1, length, stream->Type.file.fpFile);
 
         if (bytesWritten != length) {
             RWERRORCORE((E_RW_WRITE));
@@ -140,7 +140,7 @@ RwStream *RwStreamSkip(RwStream *stream, RwUInt32 offset) {
     switch (stream->type) {
     case rwSTREAMFILE:
     case rwSTREAMFILENAME: {
-        void *fp = stream->Type.fpFile;
+        void *fp = stream->Type.file.fpFile;
 
         if (RwFseek(fp, offset, 1)) {
             if (RwFeof(fp)) {
@@ -179,7 +179,7 @@ RwBool RwStreamClose(RwStream *stream, void *data) {
         result = TRUE;
         break;
     case rwSTREAMFILENAME:
-        result = !RwFclose(stream->Type.fpFile);
+        result = !RwFclose(stream->Type.file.fpFile);
         break;
     case rwSTREAMMEMORY:
         if (stream->accessType != rwSTREAMREAD && data != NULL) {
@@ -256,7 +256,7 @@ static inline RwStream *StreamInitialize(RwStream *stream, RwStreamType type,
         if (RwFtell((void *)data) == -1) {
             result = NULL;
         } else {
-            stream->Type.fpFile = (void *)data;
+            stream->Type.file.constfpFile = data;
             result = stream;
         }
         break;
@@ -278,7 +278,7 @@ static inline RwStream *StreamInitialize(RwStream *stream, RwStreamType type,
             break;
         }
         if (fp != NULL) {
-            stream->Type.fpFile = fp;
+            stream->Type.file.fpFile = fp;
             result = stream;
         } else {
             RWERRORCORE((E_RW_FILEOPEN, data));
