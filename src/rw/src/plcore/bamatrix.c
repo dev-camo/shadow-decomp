@@ -22,9 +22,6 @@ static RwInt32 _rwMatrixFreeListBlockSize = 256;    /* matrices per free list bl
 static RwInt32 _rwMatrixFreeListPreallocBlocks = 1; /* free list blocks to preallocate */
 static RwModuleInfo matrixModule;
 
-/* The default tolerance */
-const RwMatrixTolerance lbl_8051C2C0 = {0.01f, 0.01f, 0.01f};
-
 /* The product of two matrices, matA applied first */
 static void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB) {
     dstMat->right.x =
@@ -253,7 +250,7 @@ void *_rwMatrixOpen(void *instance, RwInt32 offset, RwInt32 size) {
     if (RWMATRIXGLOBAL(matrixFreeList) == NULL) {
         instance = NULL;
     } else {
-        RwMatrixTolerance tolerance = lbl_8051C2C0;
+        RwMatrixTolerance tolerance = {0.01f, 0.01f, 0.01f};
 
         RWMATRIXGLOBAL(matrixOptimizations) = rwMATRIXINTERNALIDENTITY;
         RWMATRIXGLOBAL(multiply) = MatrixMultiply;
