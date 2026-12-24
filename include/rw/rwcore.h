@@ -2075,8 +2075,11 @@ typedef struct RxObjSpace3DVertex {
     /* 0x1B */ RwUInt8 a;
     /* 0x1C */ RwReal u;
     /* 0x20 */ RwReal v;
-} RwIm3DVertex;
-CHECK_SIZEOF(RwIm3DVertex, 0x24);
+} RxObjSpace3DVertex;
+CHECK_SIZEOF(RxObjSpace3DVertex, 0x24);
+
+/* A vertex for immediate mode 3D drawing */
+typedef RxObjSpace3DVertex RwIm3DVertex;
 
 /* Set the position, the normal and the colour of an immediate mode 3D vertex. Each evaluates its
  * arguments into a local RwV3d/RwRGBA temporary before writing the flat vertex members: the
@@ -2125,7 +2128,10 @@ struct RwIm2DVertex {
     /* 0x00 */ RwReal x;
     /* 0x04 */ RwReal y;
     /* 0x08 */ RwReal z;
-    /* 0x0C */ RwRGBA emissiveColor;
+    /* 0x0C */ RwUInt8 r;
+    /* 0x0D */ RwUInt8 g;
+    /* 0x0E */ RwUInt8 b;
+    /* 0x0F */ RwUInt8 a;
     /* 0x10 */ RwReal u;
     /* 0x14 */ RwReal v;
 };
@@ -2151,6 +2157,20 @@ extern RwInt32 _RwDlPixelFormat;    /* the frame buffer's GX pixel format */
 extern RwInt32 _RwDlCurPixelFormat; /* the GX pixel format currently set */
 extern RwInt32 _RwGameCubeTextureExtOffset; /* the texture plugin's offset */
 void _rwDlTextureRasterFlush(void);         /* sets up the texture of textured 2D vertices */
+
+/* Write an immediate mode vertex, 2D or 3D, to the GX FIFO: its position and colour, and with
+ * _rwDlSendVertexUV its texture coordinates as well (names inferred) */
+#define _rwDlSendVertex(vert)                                                                      \
+    do {                                                                                           \
+        GXPosition3f32((vert)->x, (vert)->y, (vert)->z);                                           \
+        GXColor4u8((vert)->r, (vert)->g, (vert)->b, (vert)->a);                                    \
+    } while (0)
+
+#define _rwDlSendVertexUV(vert)                                                                    \
+    do {                                                                                           \
+        _rwDlSendVertex(vert);                                                                     \
+        GXTexCoord2f32((vert)->u, (vert)->v);                                                      \
+    } while (0)
 
 /* GameCube 2D immediate mode */
 RwBool _rwDlIm2DRenderLine(RwIm2DVertex *verts, RwInt32 numVertices, RwInt32 vert1,
@@ -2257,7 +2277,7 @@ typedef struct _rwIm3DPoolStash {
     /* 0x00 */ RwUInt32 flags; /* rwIM3D_* */
     /* 0x04 */ RwMatrix *ltm;  /* the vertices' frame, or NULL */
     /* 0x08 */ RwUInt32 numVerts;
-    /* 0x0C */ RwIm3DVertex *objVerts;
+    /* 0x0C */ RxObjSpace3DVertex *objVerts;
     /* 0x10 */ RxCamSpace3DVertex *camVerts;     /* not used by the GameCube pipelines */
     /* 0x14 */ RwIm2DVertex *devVerts;           /* not used by the GameCube pipelines */
     /* 0x18 */ RxMeshStateVector *meshState;     /* not used by the GameCube pipelines */

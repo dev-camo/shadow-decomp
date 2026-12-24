@@ -28,10 +28,10 @@ UnkStaffRollFont_80342E00::UnkStaffRollFont_80342E00(const UnkStaffRollState_803
     m_texelV = 0.0f;
     for (u32 i = 0; i < 4; i++) {
         m_vertices[i].z = 0.1f;
-        m_vertices[i].emissiveColor.red = s_white.red;
-        m_vertices[i].emissiveColor.green = s_white.green;
-        m_vertices[i].emissiveColor.blue = s_white.blue;
-        m_vertices[i].emissiveColor.alpha = s_white.alpha;
+        m_vertices[i].r = s_white.red;
+        m_vertices[i].g = s_white.green;
+        m_vertices[i].b = s_white.blue;
+        m_vertices[i].a = s_white.alpha;
     }
     m_y = 0;
     m_x = 0;
@@ -46,10 +46,10 @@ void UnkStaffRollFont_80342E00::fn_80342DB8(int x, int y) {
 
 void UnkStaffRollFont_80342E00::fn_80342D7C(const RwRGBA *color) {
     for (u32 i = 0; i < 4; i++) {
-        m_vertices[i].emissiveColor.red = color->red;
-        m_vertices[i].emissiveColor.green = color->green;
-        m_vertices[i].emissiveColor.blue = color->blue;
-        m_vertices[i].emissiveColor.alpha = color->alpha;
+        m_vertices[i].r = color->red;
+        m_vertices[i].g = color->green;
+        m_vertices[i].b = color->blue;
+        m_vertices[i].a = color->alpha;
     }
 }
 
@@ -171,16 +171,16 @@ void UnkStaffRollFont_80342E00::fn_80342794(int x, int y, const char *text) {
 char *UnkStaffRollFont_80342E00::fn_803424B0(char *text) {
     switch (*text++) {
     case 'C': {
-        u32 alpha = m_vertices[0].emissiveColor.alpha;
+        u32 alpha = m_vertices[0].a;
         u8 red = ReadHexPair(text + 1);
         u8 green = ReadHexPair(text + 3);
         u8 blue = ReadHexPair(text + 5);
         text += 7;
         for (u32 i = 0; i < 4; i++) {
-            m_vertices[i].emissiveColor.red = red;
-            m_vertices[i].emissiveColor.green = green;
-            m_vertices[i].emissiveColor.blue = blue;
-            m_vertices[i].emissiveColor.alpha = alpha;
+            m_vertices[i].r = red;
+            m_vertices[i].g = green;
+            m_vertices[i].b = blue;
+            m_vertices[i].a = alpha;
         }
         break;
     }

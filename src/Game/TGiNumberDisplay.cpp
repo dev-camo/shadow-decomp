@@ -101,10 +101,10 @@ void TGiNumberDisplay::fn_800BCB7C(const Color *colors) {
 
     for (int i = 0; i < 12; i++) {
         for (int j = 0; j < 4; j++) {
-            m_vertices[i][j].emissiveColor.red = m_style.colors[j].red;
-            m_vertices[i][j].emissiveColor.green = m_style.colors[j].green;
-            m_vertices[i][j].emissiveColor.blue = m_style.colors[j].blue;
-            m_vertices[i][j].emissiveColor.alpha = m_style.colors[j].alpha;
+            m_vertices[i][j].r = m_style.colors[j].red;
+            m_vertices[i][j].g = m_style.colors[j].green;
+            m_vertices[i][j].b = m_style.colors[j].blue;
+            m_vertices[i][j].a = m_style.colors[j].alpha;
         }
     }
 }

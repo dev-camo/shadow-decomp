@@ -456,10 +456,10 @@ void UnkPalSel_803070B4::DrawQuad(const RwRect *screen, const RwRGBA *color, con
     s_quadVertices[3].u = u1;
     s_quadVertices[3].v = v1;
     for (int i = 0; i < 4; i++) {
-        s_quadVertices[i].emissiveColor.red = color->red;
-        s_quadVertices[i].emissiveColor.green = color->green;
-        s_quadVertices[i].emissiveColor.blue = color->blue;
-        s_quadVertices[i].emissiveColor.alpha = color->alpha;
+        s_quadVertices[i].r = color->red;
+        s_quadVertices[i].g = color->green;
+        s_quadVertices[i].b = color->blue;
+        s_quadVertices[i].a = color->alpha;
     }
     RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, s_quadVertices, 4);
 }

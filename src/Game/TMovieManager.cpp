@@ -271,10 +271,10 @@ void TMovieManager::UploadFrame(MwsfdFrmObj *frame) {
             m_vertices[i].z = nearZ;
             m_vertices[i].u = texCoords[i].x;
             m_vertices[i].v = texCoords[i].y;
-            m_vertices[i].emissiveColor.red = 255;
-            m_vertices[i].emissiveColor.green = 255;
-            m_vertices[i].emissiveColor.blue = 255;
-            m_vertices[i].emissiveColor.alpha = 255;
+            m_vertices[i].r = 255;
+            m_vertices[i].g = 255;
+            m_vertices[i].b = 255;
+            m_vertices[i].a = 255;
         }
         mwPlyFxSetOutBufSize(s_work.ply, s_currentRaster->stride, s_currentRaster->height);
     }

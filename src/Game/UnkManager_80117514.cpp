@@ -541,12 +541,18 @@ void UnkObject_802E5B74::fn_802E4C58() const {
         verts[i].x = static_cast<float>(pts[i][0]);
         verts[i].y = static_cast<float>(pts[i][1]);
         verts[i].z = nearZ;
-        verts[i].emissiveColor = s_topLeftEdgeColor;
+        verts[i].r = s_topLeftEdgeColor.red;
+        verts[i].g = s_topLeftEdgeColor.green;
+        verts[i].b = s_topLeftEdgeColor.blue;
+        verts[i].a = s_topLeftEdgeColor.alpha;
     }
     RwIm2DRenderPrimitive(rwPRIMTYPEPOLYLINE, &verts[0], 3);
 
     for (int i = 0; i < 5; ++i) {
-        verts[i].emissiveColor = s_bottomRightEdgeColor;
+        verts[i].r = s_bottomRightEdgeColor.red;
+        verts[i].g = s_bottomRightEdgeColor.green;
+        verts[i].b = s_bottomRightEdgeColor.blue;
+        verts[i].a = s_bottomRightEdgeColor.alpha;
     }
     RwIm2DRenderPrimitive(rwPRIMTYPEPOLYLINE, &verts[2], 3);
 }

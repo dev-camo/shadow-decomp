@@ -150,10 +150,10 @@ UnkEffectManagerRW3Data3C::UnkEffectManagerRW3Data3C(EffectManagerRW3 *manager,
     m_recipNearPlane = 1.0f / m_camera->nearPlane;
     for (int i = 0; i < 4; ++i) {
         m_quad[i].z = RwIm2DGetNearScreenZ();
-        m_quad[i].emissiveColor.red = 255;
-        m_quad[i].emissiveColor.green = 255;
-        m_quad[i].emissiveColor.blue = 255;
-        m_quad[i].emissiveColor.alpha = 255;
+        m_quad[i].r = 255;
+        m_quad[i].g = 255;
+        m_quad[i].b = 255;
+        m_quad[i].a = 255;
     }
     if (parameters != 0) {
         fn_804304B0(parameters);
@@ -407,10 +407,10 @@ void UnkEffectManagerRW3Data3C::fn_8042F800(float x, float y, float width, float
 void UnkEffectManagerRW3Data3C::Downsample(RwRaster *destination, RwRaster *source,
                                            unsigned char color) {
     for (int i = 0; i < 4; ++i) {
-        m_quad[i].emissiveColor.red = color;
-        m_quad[i].emissiveColor.green = color;
-        m_quad[i].emissiveColor.blue = color;
-        m_quad[i].emissiveColor.alpha = 255;
+        m_quad[i].r = color;
+        m_quad[i].g = color;
+        m_quad[i].b = color;
+        m_quad[i].a = 255;
     }
     if (source != 0 && RwCameraBeginUpdate(m_camera) != 0) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, source->parent);
@@ -423,10 +423,10 @@ void UnkEffectManagerRW3Data3C::Downsample(RwRaster *destination, RwRaster *sour
     }
     RwGameCubeCameraTextureFlush(destination, FALSE);
     for (int i = 0; i < 4; ++i) {
-        m_quad[i].emissiveColor.red = 255;
-        m_quad[i].emissiveColor.green = 255;
-        m_quad[i].emissiveColor.blue = 255;
-        m_quad[i].emissiveColor.alpha = 255;
+        m_quad[i].r = 255;
+        m_quad[i].g = 255;
+        m_quad[i].b = 255;
+        m_quad[i].a = 255;
     }
 }
 

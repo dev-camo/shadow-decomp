@@ -99,7 +99,10 @@ extern "C" void fn_800396D0(const RwRect *rect, const RwRGBA *color, RwRaster *r
         s_rectVertices[3].v = 1.0f;
     }
     for (RwInt32 i = 0; i < 4; i++) {
-        s_rectVertices[i].emissiveColor = *color;
+        s_rectVertices[i].r = color->red;
+        s_rectVertices[i].g = color->green;
+        s_rectVertices[i].b = color->blue;
+        s_rectVertices[i].a = color->alpha;
     }
 
     RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, s_rectVertices, 4);

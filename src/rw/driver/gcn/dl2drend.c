@@ -23,24 +23,10 @@ static f32 posMatrix[3][4] = {
 /* The projection in use before 2D rendering began */
 static f32 _rwDlProjectionMatrix[7];
 
-/* Writes a 2D vertex to the GX FIFO, with its texture coordinates when textured (inferred
- * helpers) */
-static void Im2DVertexTextured(RwIm2DVertex *vertex) {
-    GXPosition3f32(vertex->x, vertex->y, vertex->z);
-    GXColor4u8(vertex->emissiveColor.red, vertex->emissiveColor.green, vertex->emissiveColor.blue,
-               vertex->emissiveColor.alpha);
-    GXTexCoord2f32(vertex->u, vertex->v);
-}
-
-static void Im2DVertexUntextured(RwIm2DVertex *vertex) {
-    GXPosition3f32(vertex->x, vertex->y, vertex->z);
-    GXColor4u8(vertex->emissiveColor.red, vertex->emissiveColor.green, vertex->emissiveColor.blue,
-               vertex->emissiveColor.alpha);
-}
-
 /* Sets up GX for 2D vertices: their vertex format and color channels, texturing when a texture is
  * set, the frame buffer viewport and projection and the camera raster's offset */
 void _rw2DRenderPrimitiveInit(void) {
+    RwCamera *camera;
     RwRaster *raster;
 
     GXClearVtxDesc();
@@ -76,7 +62,8 @@ void _rw2DRenderPrimitiveInit(void) {
         GXSetViewport(0.0f, 0.0f, _RwDlRenderMode->fbWidth, _RwDlRenderMode->xfbHeight, 0.0f, 1.0f);
     }
 
-    raster = RwEngineInstance->curCamera->frameBuffer;
+    camera = RwEngineInstance->curCamera;
+    raster = camera->frameBuffer;
     projVector[1] = 2.0f / _RwDlRenderMode->fbWidth;
     projVector[3] = -2.0f / _RwDlRenderMode->xfbHeight;
     GXGetProjectionv(_rwDlProjectionMatrix);
@@ -91,7 +78,8 @@ void _rw2DRenderPrimitiveInit(void) {
 /* Restores GX after 2D vertices: the viewport and scissor of the camera's raster when it is a
  * subraster, and the projection */
 static void _rw2DRenderPrimativeTerm(void) {
-    RwRaster *raster = RwEngineInstance->curCamera->frameBuffer;
+    RwCamera *camera = RwEngineInstance->curCamera;
+    RwRaster *raster = camera->frameBuffer;
 
     if (raster != raster->parent) {
         if (_RwDlFSAA == 0) {
@@ -151,13 +139,13 @@ RwBool _rwDlIm2DRenderTriangle(RwIm2DVertex *verts, RwInt32 numVertices, RwInt32
     _rw2DRenderPrimitiveInit();
     GXBegin(GX_TRIANGLES, GX_VTXFMT0, 3);
     if (_RwDlTexture->raster != NULL) {
-        Im2DVertexTextured(dlVert0);
-        Im2DVertexTextured(dlVert1);
-        Im2DVertexTextured(dlVert2);
+        _rwDlSendVertexUV(dlVert0);
+        _rwDlSendVertexUV(dlVert1);
+        _rwDlSendVertexUV(dlVert2);
     } else {
-        Im2DVertexUntextured(dlVert0);
-        Im2DVertexUntextured(dlVert1);
-        Im2DVertexUntextured(dlVert2);
+        _rwDlSendVertex(dlVert0);
+        _rwDlSendVertex(dlVert1);
+        _rwDlSendVertex(dlVert2);
     }
     _rw2DRenderPrimativeTerm();
     return TRUE;
@@ -171,11 +159,11 @@ RwBool _rwDlIm2DRenderLine(RwIm2DVertex *verts, RwInt32 numVertices, RwInt32 ver
     _rw2DRenderPrimitiveInit();
     GXBegin(GX_LINES, GX_VTXFMT0, 2);
     if (_RwDlTexture->raster != NULL) {
-        Im2DVertexTextured(dlVert0);
-        Im2DVertexTextured(dlVert1);
+        _rwDlSendVertexUV(dlVert0);
+        _rwDlSendVertexUV(dlVert1);
     } else {
-        Im2DVertexUntextured(dlVert0);
-        Im2DVertexUntextured(dlVert1);
+        _rwDlSendVertex(dlVert0);
+        _rwDlSendVertex(dlVert1);
     }
     _rw2DRenderPrimativeTerm();
     return TRUE;
@@ -184,61 +172,62 @@ RwBool _rwDlIm2DRenderLine(RwIm2DVertex *verts, RwInt32 numVertices, RwInt32 ver
 /* Draws a primitive of 2D vertices */
 RwBool _rwDlIm2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts,
                                 RwInt32 numVertices) {
-    RwInt32 count;
-
     _rw2DRenderPrimitiveInit();
     GXBegin(_rwDlPrimConvTbl[primType], GX_VTXFMT0, numVertices);
     switch (primType) {
     case rwPRIMTYPEPOLYLINE:
     case rwPRIMTYPETRISTRIP:
     case rwPRIMTYPETRIFAN:
-        count = numVertices;
         if (_RwDlTexture->raster != NULL) {
-            while (count--) {
-                Im2DVertexTextured(verts);
+            while (numVertices--) {
+                _rwDlSendVertexUV(verts);
                 verts++;
             }
         } else {
-            while (count--) {
-                Im2DVertexUntextured(verts);
+            while (numVertices--) {
+                _rwDlSendVertex(verts);
                 verts++;
             }
         }
         break;
-    case rwPRIMTYPELINELIST:
-        count = numVertices >> 1;
+    case rwPRIMTYPELINELIST: {
+        RwInt32 numLines = numVertices >> 1;
+
         if (_RwDlTexture->raster != NULL) {
-            while (count--) {
-                Im2DVertexTextured(&verts[0]);
-                Im2DVertexTextured(&verts[1]);
+            while (numLines--) {
+                _rwDlSendVertexUV(&verts[0]);
+                _rwDlSendVertexUV(&verts[1]);
                 verts += 2;
             }
         } else {
-            while (count--) {
-                Im2DVertexUntextured(&verts[0]);
-                Im2DVertexUntextured(&verts[1]);
+            while (numLines--) {
+                _rwDlSendVertex(&verts[0]);
+                _rwDlSendVertex(&verts[1]);
                 verts += 2;
             }
         }
         break;
-    case rwPRIMTYPETRILIST:
-        count = numVertices / 3;
+    }
+    case rwPRIMTYPETRILIST: {
+        RwInt32 numTriangles = numVertices / 3;
+
         if (_RwDlTexture->raster != NULL) {
-            while (count--) {
-                Im2DVertexTextured(&verts[0]);
-                Im2DVertexTextured(&verts[1]);
-                Im2DVertexTextured(&verts[2]);
+            while (numTriangles--) {
+                _rwDlSendVertexUV(&verts[0]);
+                _rwDlSendVertexUV(&verts[1]);
+                _rwDlSendVertexUV(&verts[2]);
                 verts += 3;
             }
         } else {
-            while (count--) {
-                Im2DVertexUntextured(&verts[0]);
-                Im2DVertexUntextured(&verts[1]);
-                Im2DVertexUntextured(&verts[2]);
+            while (numTriangles--) {
+                _rwDlSendVertex(&verts[0]);
+                _rwDlSendVertex(&verts[1]);
+                _rwDlSendVertex(&verts[2]);
                 verts += 3;
             }
         }
         break;
+    }
     default:
         RWERRORCORE((E_RX_INVALIDPRIMTYPE));
         break;
@@ -251,61 +240,82 @@ RwBool _rwDlIm2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts,
 RwBool _rwDlIm2DRenderIndexedPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts,
                                        RwInt32 numVertices, RwImVertexIndex *indices,
                                        RwInt32 numIndices) {
-    RwInt32 count;
-
     _rw2DRenderPrimitiveInit();
     GXBegin(_rwDlPrimConvTbl[primType], GX_VTXFMT0, numIndices);
     switch (primType) {
     case rwPRIMTYPEPOLYLINE:
     case rwPRIMTYPETRISTRIP:
     case rwPRIMTYPETRIFAN:
-        count = numIndices;
         if (_RwDlTexture->raster != NULL) {
-            while (count--) {
-                Im2DVertexTextured(&verts[*indices]);
-                indices++;
+            while (numIndices--) {
+                RwIm2DVertex *curVert = &verts[*indices++];
+
+                _rwDlSendVertexUV(curVert);
             }
         } else {
-            while (count--) {
-                Im2DVertexUntextured(&verts[*indices]);
-                indices++;
+            while (numIndices--) {
+                RwIm2DVertex *curVert = &verts[*indices++];
+
+                _rwDlSendVertex(curVert);
             }
         }
         break;
-    case rwPRIMTYPELINELIST:
-        count = numIndices >> 1;
+    case rwPRIMTYPELINELIST: {
+        RwInt32 numLines = numIndices >> 1;
+
         if (_RwDlTexture->raster != NULL) {
-            while (count--) {
-                Im2DVertexTextured(&verts[indices[0]]);
-                Im2DVertexTextured(&verts[indices[1]]);
+            while (numLines--) {
+                RwIm2DVertex *curVert;
+
+                curVert = &verts[indices[0]];
+                _rwDlSendVertexUV(curVert);
+                curVert = &verts[indices[1]];
+                _rwDlSendVertexUV(curVert);
                 indices += 2;
             }
         } else {
-            while (count--) {
-                Im2DVertexUntextured(&verts[indices[0]]);
-                Im2DVertexUntextured(&verts[indices[1]]);
+            while (numLines--) {
+                RwIm2DVertex *curVert;
+
+                curVert = &verts[indices[0]];
+                _rwDlSendVertex(curVert);
+                curVert = &verts[indices[1]];
+                _rwDlSendVertex(curVert);
                 indices += 2;
             }
         }
         break;
-    case rwPRIMTYPETRILIST:
-        count = numIndices / 3;
+    }
+    case rwPRIMTYPETRILIST: {
+        RwInt32 numTriangles = numIndices / 3;
+
         if (_RwDlTexture->raster != NULL) {
-            while (count--) {
-                Im2DVertexTextured(&verts[indices[0]]);
-                Im2DVertexTextured(&verts[indices[1]]);
-                Im2DVertexTextured(&verts[indices[2]]);
+            while (numTriangles--) {
+                RwIm2DVertex *curVert;
+
+                curVert = &verts[indices[0]];
+                _rwDlSendVertexUV(curVert);
+                curVert = &verts[indices[1]];
+                _rwDlSendVertexUV(curVert);
+                curVert = &verts[indices[2]];
+                _rwDlSendVertexUV(curVert);
                 indices += 3;
             }
         } else {
-            while (count--) {
-                Im2DVertexUntextured(&verts[indices[0]]);
-                Im2DVertexUntextured(&verts[indices[1]]);
-                Im2DVertexUntextured(&verts[indices[2]]);
+            while (numTriangles--) {
+                RwIm2DVertex *curVert;
+
+                curVert = &verts[indices[0]];
+                _rwDlSendVertex(curVert);
+                curVert = &verts[indices[1]];
+                _rwDlSendVertex(curVert);
+                curVert = &verts[indices[2]];
+                _rwDlSendVertex(curVert);
                 indices += 3;
             }
         }
         break;
+    }
     default:
         RWERRORCORE((E_RX_INVALIDPRIMTYPE));
         break;

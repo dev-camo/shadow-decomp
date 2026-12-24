@@ -75,10 +75,10 @@ UnkEffectManagerRW3Data48::UnkEffectManagerRW3Data48(EffectManagerRW3 *manager,
     float nearZ = RwIm2DGetNearScreenZ();
     for (int i = 0; i < 4; ++i) {
         m_quad[i].z = nearZ;
-        m_quad[i].emissiveColor.red = 255;
-        m_quad[i].emissiveColor.green = 255;
-        m_quad[i].emissiveColor.blue = 255;
-        m_quad[i].emissiveColor.alpha = 255;
+        m_quad[i].r = 255;
+        m_quad[i].g = 255;
+        m_quad[i].b = 255;
+        m_quad[i].a = 255;
     }
     field_0xC4 = rect.w;
     field_0xC8 = rect.h;
@@ -179,10 +179,10 @@ void UnkEffectManagerRW3Data48::fn_804367E0() {
         for (int x = 0; x < m_parameters.field_0x8.field_0x0 + 1; ++x) {
             for (int i = 0; i < 2; ++i) {
                 vertex->z = nearZ;
-                vertex->emissiveColor.red = 0xFF;
-                vertex->emissiveColor.green = 0xFF;
-                vertex->emissiveColor.blue = 0xFF;
-                vertex->emissiveColor.alpha = 0xFF;
+                vertex->r = 0xFF;
+                vertex->g = 0xFF;
+                vertex->b = 0xFF;
+                vertex->a = 0xFF;
                 ++vertex;
             }
         }
@@ -363,10 +363,10 @@ void UnkEffectManagerRW3Data48::fn_8043597C() {
                 point = &m_grid[(i + k) * columns + x];
                 vertex->u = (u[1] - u[0]) * (point->x / field_0xCC) + u[0];
                 vertex->v = (v[1] - v[0]) * (point->y / field_0xD0) + v[0];
-                vertex->emissiveColor.red = 0xFF;
-                vertex->emissiveColor.green = 0xFF;
-                vertex->emissiveColor.blue = 0xFF;
-                vertex->emissiveColor.alpha = alpha;
+                vertex->r = 0xFF;
+                vertex->g = 0xFF;
+                vertex->b = 0xFF;
+                vertex->a = alpha;
                 ++vertex;
             }
         }
@@ -435,22 +435,22 @@ EffectShimmerRW3::EffectShimmerRW3(System::UnkEffectElementData10 *definition,
     m_quad[1].z = nearZ;
     m_quad[2].z = nearZ;
     m_quad[3].z = nearZ;
-    m_quad[0].emissiveColor.red = 0xFF;
-    m_quad[0].emissiveColor.green = 0xFF;
-    m_quad[0].emissiveColor.blue = 0xFF;
-    m_quad[0].emissiveColor.alpha = 0xFF;
-    m_quad[1].emissiveColor.red = 0xFF;
-    m_quad[1].emissiveColor.green = 0xFF;
-    m_quad[1].emissiveColor.blue = 0xFF;
-    m_quad[1].emissiveColor.alpha = 0xFF;
-    m_quad[2].emissiveColor.red = 0xFF;
-    m_quad[2].emissiveColor.green = 0xFF;
-    m_quad[2].emissiveColor.blue = 0xFF;
-    m_quad[2].emissiveColor.alpha = 0xFF;
-    m_quad[3].emissiveColor.red = 0xFF;
-    m_quad[3].emissiveColor.green = 0xFF;
-    m_quad[3].emissiveColor.blue = 0xFF;
-    m_quad[3].emissiveColor.alpha = 0xFF;
+    m_quad[0].r = 0xFF;
+    m_quad[0].g = 0xFF;
+    m_quad[0].b = 0xFF;
+    m_quad[0].a = 0xFF;
+    m_quad[1].r = 0xFF;
+    m_quad[1].g = 0xFF;
+    m_quad[1].b = 0xFF;
+    m_quad[1].a = 0xFF;
+    m_quad[2].r = 0xFF;
+    m_quad[2].g = 0xFF;
+    m_quad[2].b = 0xFF;
+    m_quad[2].a = 0xFF;
+    m_quad[3].r = 0xFF;
+    m_quad[3].g = 0xFF;
+    m_quad[3].b = 0xFF;
+    m_quad[3].a = 0xFF;
     m_phaseX = m_phaseY = 0.0f;
     m_gridCount = (field_0x108[0] + 1) * (field_0x108[1] + 1);
     m_grid = static_cast<RwV3d *>(system->Allocate(sizeof(RwV3d) * m_gridCount));
@@ -485,10 +485,10 @@ EffectShimmerRW3::EffectShimmerRW3(System::UnkEffectElementData10 *definition,
     m_size += sizeof(RwIm2DVertex) * m_vertexCount;
     for (i = 0; i < m_vertexCount; ++i) {
         m_vertices[i].z = nearZ;
-        m_vertices[i].emissiveColor.red = 0xFF;
-        m_vertices[i].emissiveColor.green = 0xFF;
-        m_vertices[i].emissiveColor.blue = 0xFF;
-        m_vertices[i].emissiveColor.alpha = 0xFF;
+        m_vertices[i].r = 0xFF;
+        m_vertices[i].g = 0xFF;
+        m_vertices[i].b = 0xFF;
+        m_vertices[i].a = 0xFF;
     }
     switch (m_parameters->type) {
     case 0:
@@ -731,10 +731,10 @@ void EffectShimmerRW3::Render() {
                         m_vertices[vertexIndex].y = wave.y * scale * falloff.x + point.y;
                     }
                     m_vertices[vertexIndex].z = depth;
-                    m_vertices[vertexIndex].emissiveColor.red = 0xFF;
-                    m_vertices[vertexIndex].emissiveColor.green = 0xFF;
-                    m_vertices[vertexIndex].emissiveColor.blue = 0xFF;
-                    m_vertices[vertexIndex].emissiveColor.alpha = alpha;
+                    m_vertices[vertexIndex].r = 0xFF;
+                    m_vertices[vertexIndex].g = 0xFF;
+                    m_vertices[vertexIndex].b = 0xFF;
+                    m_vertices[vertexIndex].a = alpha;
                 }
             }
         }
@@ -806,10 +806,10 @@ void EffectShimmerRW3::Render() {
                             m_grid[index].y * wave.x * scale * falloff.y * falloff.x + point.y;
                     }
                     m_vertices[vertexIndex].z = depth;
-                    m_vertices[vertexIndex].emissiveColor.red = 0xFF;
-                    m_vertices[vertexIndex].emissiveColor.green = 0xFF;
-                    m_vertices[vertexIndex].emissiveColor.blue = 0xFF;
-                    m_vertices[vertexIndex].emissiveColor.alpha = alpha;
+                    m_vertices[vertexIndex].r = 0xFF;
+                    m_vertices[vertexIndex].g = 0xFF;
+                    m_vertices[vertexIndex].b = 0xFF;
+                    m_vertices[vertexIndex].a = alpha;
                 }
             }
         }
