@@ -17,7 +17,7 @@
 //
 
 #include "boost/shared_ptr.hpp"
-#include <utility> // std::swap (this project's MSL headers declare it here, not in <algorithm>)
+#include <algorithm> // for std::swap
 
 namespace boost {
 
