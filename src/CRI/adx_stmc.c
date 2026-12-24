@@ -6,8 +6,8 @@
  *
  * ADXSTM_ExecFsSvr has its name from Xenoblade Chronicles. Inferred are the names of
  * adxstm_init_cnt, adxstm_lock, adxstm_unlock, adxstm_test_and_set, adxstm_enter and adxstm_leave,
- * and those of all functions adxstm_X that a public function ADXSTM_X calls. They follow ADXT and
- * ADXF, where the messages show such pairs of names. */
+ * and those of adxt_SetNumRetry and all functions adxstm_X that a public function ADXSTM_X calls.
+ * They follow ADXT and ADXF, where the messages show such pairs of names. */
 #include <string.h>
 
 #include "CRI/adx.h"
@@ -104,6 +104,7 @@ static Sint32 adxstm_GetFileLen(ADXSTM stm);
 static Sint32 adxstm_GetFileSct(ADXSTM stm);
 static void adxstm_SetPause(ADXSTM stm, Sint32 sw);
 static void adxstm_SetSj(ADXSTM stm, SJ sj);
+static void adxt_SetNumRetry(Sint32 num);
 static void adxstm_OpenCvfs(ADXSTM stm);
 
 /* (PS2 0x142808, 0x142820, 0x142838) */
@@ -124,6 +125,17 @@ static Sint32 adxstm_test_and_set(Sint32 *flag) {
 static void adxstm_enter(void) {}
 
 static void adxstm_leave(void) {}
+
+/* The number of controllers for ADXT. (PS2 0x142860) */
+void ADXT_SetupRtimeNumStm(Sint32 num) {
+    adxstmf_rtim_num = num;
+}
+
+/* The number of controllers for ADXF, which are the last ones. (PS2 0x142870) */
+void ADXT_SetupNrmlNumStm(Sint32 num) {
+    adxstmf_nrml_ofst = ADXSTM_MAX_OBJ - num;
+    adxstmf_nrml_num = num;
+}
 
 Sint32 ADXSTM_Init(void) {
     if (++adxstm_init_cnt == 1) {
@@ -811,6 +823,17 @@ static void adxstm_SetSj(ADXSTM stm, SJ sj) {
     stmf->buf_size = SJ_GetNumData(sj, SJ_LIN_FREE) + SJ_GetNumData(sj, SJ_LIN_DATA);
     ADXCRS_Unlock();
     stmf->minsize = stmf->maxsize = stmf->buf_size;
+}
+
+void ADXT_SetNumRetry(Sint32 num) {
+    ADXCRS_Enter();
+    adxt_SetNumRetry(num);
+    ADXCRS_Leave();
+}
+
+/* Sets how often a controller repeats a failed read (adxstmf_num_rtry). (PS2 0x1440D0) */
+static void adxt_SetNumRetry(Sint32 num) {
+    adxstmf_num_rtry = num;
 }
 
 /* (PS2 0x1441B0) */

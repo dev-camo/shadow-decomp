@@ -18,7 +18,7 @@
  * what nothing calls. Such a function is here only when
  * - another function here calls it,
  * - it has left something behind: its messages, its constants or their order, or a variable that
- *   nothing else sets or reads, or
+ *   nothing else sets or that nothing else reads, or
  * - a function that has left something behind calls it, or it only passes its call on to one.
  * Its code follows the PlayStation 2 release.
  */

@@ -3,7 +3,8 @@
  *
  * Most public functions take the lock and call a worker, the static function with the same name in
  * small letters. The names of sjmem_Create and of the workers for the chunks are known from
- * Xenoblade Chronicles; the others are inferred from them.
+ * Xenoblade Chronicles, those of sjmem_Init and sjmem_Finish from the client of MapleStory 2; the
+ * others are inferred from them.
  *
  * In the PS2 release SJMEM_GetNumData, SJMEM_GetBufPtr and SJMEM_GetBufSize have no worker, take no
  * lock and do not check the joint. The North American Xbox release has a worker for the first one,

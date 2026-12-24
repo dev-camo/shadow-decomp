@@ -6,7 +6,7 @@
  * adxt_InsertSilence and adxt_StopWithoutLsc are known from Xenoblade Chronicles. Inferred, after
  * those of their callers, are the names of adxt_DestroyAll, adxt_DiscardSmpl, adxt_GetTimeReal,
  * adxt_IsIbufSafety, adxt_SetAutoRcvr, adxt_SetCbDec, adxt_SetDefSvrFreq, adxt_SetLnkSw,
- * adxt_SetTimeOfst and adxt_TermSupply. */
+ * adxt_SetTimeMode, adxt_SetTimeOfst and adxt_TermSupply. */
 #include <string.h>
 
 #include "CRI/adx.h"
@@ -70,6 +70,7 @@ static void adxt_StartSj(ADXT adxt, SJ sj);
 static void adxt_StopWithoutLsc(ADXT adxt);
 static void adxt_Stop(ADXT adxt);
 static Sint32 adxt_GetStat(ADXT adxt);
+static void adxt_SetTimeMode(Sint32 mode);
 static void adxt_GetTimeSfreq2(ADXT adxt, Sint32 *ncount, Sint32 *tscale);
 void adxt_time_adjust_trap(void);
 void adxt_GetTime(ADXT adxt, Sint32 *ncount, Sint32 *tscale);
@@ -116,6 +117,11 @@ static Sint32 adxt_GetDecDtLen(ADXT adxt);
 static void adxt_SetCbDec(ADXT adxt, ADXB_DECODE_FUNC func, void *obj);
 static Sint32 adxt_InsertSilence(ADXT adxt, Sint32 nch, Sint32 nsmpl);
 static void adxt_SetKeyString(ADXT adxt, const Char8 *str);
+
+/* Sets how many sectors are loaded before playback starts. The name is inferred. (PS2 0x144680) */
+void ADXT_SetEosSct(Sint32 sct) {
+    adxstm_seteos_sct = sct;
+}
 
 ADXT ADXT_Create(Sint32 maxnch, void *work, Sint32 worksize) {
     ADXT ret;
@@ -220,6 +226,7 @@ ADXT adxt_Create(Sint32 maxnch, void *work, Sint32 worksize) {
     return adxt;
 }
 
+/* The PlayStation 2 release has a third function of this kind, for Dolby Digital (0x144C60). */
 void adxt_detach_ahx(ADXT adxt) {
     if (ahxdetachfunc != NULL) {
         ahxdetachfunc(adxt);
@@ -446,6 +453,23 @@ static Sint32 adxt_GetStat(ADXT adxt) {
         return -1;
     }
     return adxt->stat;
+}
+
+void ADXT_SetTimeMode(Sint32 mode) {
+    ADXCRS_Enter();
+    adxt_SetTimeMode(mode);
+    ADXCRS_Leave();
+}
+
+/* See adxt_time_mode. The screen is refreshed 59.94 times a second in mode 1 and 50 times in
+ * mode 2; each refresh counts 100 units. (PS2 0x145468) */
+static void adxt_SetTimeMode(Sint32 mode) {
+    if (mode == 1) {
+        adxt_time_unit = 5994;
+    } else if (mode == 2) {
+        adxt_time_unit = 5000;
+    }
+    adxt_time_mode = mode;
 }
 
 /* The time by the number of samples: decoded ones without those that still wait for the output, and
@@ -796,7 +820,7 @@ static Sint32 adxt_GetOutVol(ADXT adxt) {
 }
 
 /* With 1, ADXT_SetOutVol and ADXT_SetOutPan add the volume and the panning in the header. The name
- * is inferred, after the member. (PS2 0x146408) */
+ * is inferred, after the member. (PS2 0x146408, with a public function at 0x146390) */
 static void adxt_SetApplyDefFlag(ADXT adxt, Sint32 flag) {
     adxt->apply_def_flag = flag;
 }

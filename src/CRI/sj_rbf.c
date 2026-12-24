@@ -3,7 +3,8 @@
  *
  * Most public functions take the lock and call a worker, the static function with the same name in
  * small letters. The names of sjrbf_Create, sjrbf_Reset and the workers for the chunks are known
- * from Xenoblade Chronicles; the others are inferred from them.
+ * from Xenoblade Chronicles, those of sjrbf_Init and sjrbf_Finish from the client of MapleStory 2;
+ * the others are inferred from them.
  *
  * In the PS2 release SJRBF_GetUuid, SJRBF_EntryErrFunc, SJRBF_GetNumData, SJRBF_GetBufPtr,
  * SJRBF_GetBufSize, SJRBF_GetXtrSize, SJRBF_SetFlowCnt and SJRBF_GetFlowCnt have no worker, take no

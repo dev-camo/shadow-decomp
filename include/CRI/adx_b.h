@@ -186,6 +186,7 @@ void ADXB_EvokeExpandSte(ADXB adxb, Sint32 nblk);
 void ADXB_EvokeExpandMono(ADXB adxb, Sint32 nblk);
 void ADXB_SetCbDec(ADXB adxb, ADXB_DECODE_FUNC func, void *obj);
 void ADXB_SetExtString(ADXB adxb, const Char8 *str);
+void ADXB_SetDefExtString(const Char8 *str);
 Sint32 ADXB_GetDecNumSmpl(ADXB adxb);
 Sint32 ADXB_GetDecDtLen(ADXB adxb);
 void ADXB_Reset(ADXB adxb);
