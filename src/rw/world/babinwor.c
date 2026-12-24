@@ -65,7 +65,7 @@ static RwUInt32 lastSeenSectRightsPluginId;  /* world sector pipeline plugin */
 static RwUInt32 lastSeenSectExtraData;       /* world sector pipeline plugin data */
 
 /* Takes the next size bytes of a world's allocation */
-static inline RwUInt8 *WorldMemoryTake(RwUInt8 **memory, RwUInt32 size) {
+static inline RwUInt8 *BinaryWorldMalloc(RwUInt8 **memory, RwUInt32 size) {
     RwUInt8 *taken = *memory;
 
     *memory = taken + size;
@@ -175,7 +175,7 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
     }
     RwMemNative32(&header, sizeof(header));
 
-    sector = (RpWorldSector *)WorldMemoryTake(memory, sectorTKList.sizeOfStruct);
+    sector = (RpWorldSector *)BinaryWorldMalloc(memory, sectorTKList.sizeOfStruct);
     if (sector == NULL) {
         RPWORLDERROR((E_RW_NOMEM, sectorTKList.sizeOfStruct));
         return NULL;
@@ -202,7 +202,7 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
         if (header.numVertices != 0) {
             RwUInt32 vertexSize = header.numVertices * sizeof(RwV3d);
 
-            sector->vertices = (RwV3d *)WorldMemoryTake(memory, vertexSize);
+            sector->vertices = (RwV3d *)BinaryWorldMalloc(memory, vertexSize);
             if (sector->vertices == NULL) {
                 RPWORLDERROR((E_RW_NOMEM, vertexSize));
                 status = FALSE;
@@ -215,7 +215,7 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
             if (status && (format & rpWORLDNORMALS)) {
                 RwUInt32 normalSize = header.numVertices * sizeof(RpVertexNormal);
 
-                sector->normals = (RpVertexNormal *)WorldMemoryTake(memory, normalSize);
+                sector->normals = (RpVertexNormal *)BinaryWorldMalloc(memory, normalSize);
                 if (sector->normals == NULL) {
                     RPWORLDERROR((E_RW_NOMEM, normalSize));
                     status = FALSE;
@@ -228,7 +228,7 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
             if (status && (format & rpWORLDPRELIT)) {
                 RwUInt32 preLitSize = header.numVertices * sizeof(RwRGBA);
 
-                sector->preLitLum = (RwRGBA *)WorldMemoryTake(memory, preLitSize);
+                sector->preLitLum = (RwRGBA *)BinaryWorldMalloc(memory, preLitSize);
                 if (sector->preLitLum == NULL) {
                     RPWORLDERROR((E_RW_NOMEM, preLitSize));
                     status = FALSE;
@@ -242,7 +242,7 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
                 RwInt32 texCoordSize = sector->numVertices * sizeof(RwTexCoords);
 
                 for (i = 0; i < world->numTexCoordSets; i++) {
-                    sector->texCoords[i] = (RwTexCoords *)WorldMemoryTake(memory, texCoordSize);
+                    sector->texCoords[i] = (RwTexCoords *)BinaryWorldMalloc(memory, texCoordSize);
                     if (status && sector->texCoords[i] == NULL) {
                         RPWORLDERROR((E_RW_NOMEM, texCoordSize));
                         status = FALSE;
@@ -260,7 +260,7 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
         if (status && header.numTriangles != 0) {
             RwUInt32 triangleSize = header.numTriangles * sizeof(RpTriangle);
 
-            sector->triangles = (RpTriangle *)WorldMemoryTake(memory, triangleSize);
+            sector->triangles = (RpTriangle *)BinaryWorldMalloc(memory, triangleSize);
             if (sector->triangles == NULL) {
                 RPWORLDERROR((E_RW_NOMEM, triangleSize));
                 status = FALSE;
@@ -332,7 +332,7 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
     }
     RwMemNative32(&header, sizeof(header));
 
-    plane = (RpPlaneSector *)WorldMemoryTake(memory, sizeof(RpPlaneSector));
+    plane = (RpPlaneSector *)BinaryWorldMalloc(memory, sizeof(RpPlaneSector));
     if (plane == NULL) {
         RPWORLDERROR((E_RW_NOMEM, sizeof(RpPlaneSector)));
         return NULL;

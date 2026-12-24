@@ -246,12 +246,12 @@ static inline float VectorSqrtf(float x) {
 }
 
 /* Builds the square root table: for each value of the exponent's lowest bit and the top
- * mantissa bits, the bits of the root, less the exponent the lookup adds back (inferred).
+ * mantissa bits, the bits of the root, less the exponent the lookup adds back.
  *
  * Matching workaround: both builders reuse one result union and read its bits into a word
  * before subtracting the exponent bias. Subtracting directly from result.nUInt changes the
  * stack slots. Revisit if the original table conversion code becomes available. */
-static inline RwBool VectorSqrtTableCreate(void) {
+static inline RwBool SqrtTableCreate(void) {
     RwSplitBits *table = RwMalloc(rwSQRTTABLESIZE, rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
     RwSplitBits *entry;
     RwSplitBits value;
@@ -291,8 +291,8 @@ static inline RwBool VectorSqrtTableCreate(void) {
     return TRUE;
 }
 
-/* Builds the reciprocal square root table likewise (inferred) */
-static inline RwBool VectorInvSqrtTableCreate(void) {
+/* Builds the reciprocal square root table likewise */
+static inline RwBool InvSqrtTableCreate(void) {
     RwSplitBits *table = RwMalloc(rwSQRTTABLESIZE, rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
     RwSplitBits *entry;
     RwSplitBits value;
@@ -333,10 +333,10 @@ static inline RwBool VectorInvSqrtTableCreate(void) {
 
 void *_rwVectorOpen(void *instance, RwInt32 offset, RwInt32 size) {
     vectorModule.globalsOffset = offset;
-    if (!VectorSqrtTableCreate()) {
+    if (!SqrtTableCreate()) {
         return NULL;
     }
-    if (!VectorInvSqrtTableCreate()) {
+    if (!InvSqrtTableCreate()) {
         return NULL;
     }
     vectorModule.numInstances++;

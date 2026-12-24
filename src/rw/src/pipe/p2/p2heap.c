@@ -16,8 +16,8 @@
 #define rxHEAPSUPERBLOCKALIGNMENT 128
 
 /* Takes a new entry from the heap's free block table, growing the table when it is full; NULL if
- * it cannot grow (name inferred) */
-static inline rxHeapFreeBlock *HeapFreeBlockAlloc(RxHeap *heap) {
+ * it cannot grow */
+static inline rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap) {
     rxHeapFreeBlock *freeBlocks = heap->freeBlocks;
     RwUInt32 entriesUsed = heap->entriesUsed;
 
@@ -57,7 +57,7 @@ static inline rxHeapFreeBlock *HeapFreeBlockAlloc(RxHeap *heap) {
  * and chains it after the previous superblock's end header */
 static inline RwBool HeapSuperBlockReset(RxHeap *heap, rxHeapSuperBlockDescriptor *superBlock,
                                          rxHeapSuperBlockDescriptor *prevSuperBlock) {
-    rxHeapFreeBlock *freeEntry = HeapFreeBlockAlloc(heap);
+    rxHeapFreeBlock *freeEntry = HeapFreeBlocksNewEntry(heap);
 
     if (freeEntry != NULL) {
         rxHeapBlockHeader *first = superBlock->start;
@@ -136,7 +136,7 @@ void RxHeapFree(RxHeap *heap, void *ptr) {
             block->next->prev = block;
         }
     } else {
-        rxHeapFreeBlock *freeEntry = HeapFreeBlockAlloc(heap);
+        rxHeapFreeBlock *freeEntry = HeapFreeBlocksNewEntry(heap);
 
         if (freeEntry != NULL) {
             freeEntry->ptr = block;

@@ -537,10 +537,9 @@ RwBool ImageRegisterFormat(const RwChar *extension, RwImage *(*imageRead)(const 
     return TRUE;
 }
 
-/* Reads an image with the format registered for its extension, along the image path (inferred
- * helper: neither the game nor the E3 prototype has an out-of-line copy of it, so this unit emits
- * a function the original does not have) */
-static RwImage *ImageRead(const RwChar *imageName) {
+/* Reads an image with the format registered for its extension, along the image path. Only this file
+ * calls it, and the compiler expanded both calls; the linker dropped the function itself. */
+RwImage *RwImageRead(const RwChar *imageName) {
     const RwChar *searchStart;
     const RwChar *separator;
     const RwChar *extension;
@@ -584,11 +583,11 @@ static RwImage *ImageRead(const RwChar *imageName) {
 
 /* Reads an image and, when a mask is named, sets its alpha from the mask's brightest components */
 RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName) {
-    RwImage *image = ImageRead(imageName);
+    RwImage *image = RwImageRead(imageName);
 
     if (image != NULL) {
         if (maskName != NULL && maskName[0] != '\0') {
-            RwImage *mask = ImageRead(maskName);
+            RwImage *mask = RwImageRead(maskName);
 
             if (mask == NULL) {
                 RwImageDestroy(image);
@@ -675,8 +674,8 @@ static RwBool ImageConvertDepth(RwImage *destImage, const RwImage *sourceImage) 
 }
 
 /* Copies the palette and pixels between images of the same depth; it cannot fail
- * (inferred helper) */
-static inline RwBool ImageCopySameDepth(RwImage *destImage, const RwImage *sourceImage) {
+ * */
+static inline RwBool ImageStraightCopy(RwImage *destImage, const RwImage *sourceImage) {
     RwInt32 y;
     RwInt32 rowSize;
     const RwUInt8 *sourceRow;
@@ -701,7 +700,7 @@ static inline RwBool ImageCopySameDepth(RwImage *destImage, const RwImage *sourc
 /* Copies an image's pixels, palette and gamma correction to an image of the same size */
 RwImage *RwImageCopy(RwImage *destImage, const RwImage *sourceImage) {
     if (destImage->depth == sourceImage->depth) {
-        if (!ImageCopySameDepth(destImage, sourceImage)) {
+        if (!ImageStraightCopy(destImage, sourceImage)) {
             destImage = NULL;
         }
     } else if (!ImageConvertDepth(destImage, sourceImage)) {
@@ -724,8 +723,9 @@ RwImage *RwImageCopy(RwImage *destImage, const RwImage *sourceImage) {
     return destImage;
 }
 
-/* Gamma corrects colors through the gamma table; alpha is kept (inferred helper) */
-static inline void ImageGammaCorrectColors(RwRGBA *dest, const RwRGBA *source, RwInt32 numColors) {
+/* Gamma corrects colors through the gamma table; alpha is kept */
+static inline void _rwImageGammaCorrectArrayOfRGBA(RwRGBA *dest, const RwRGBA *source,
+                                                   RwInt32 numColors) {
     RwUInt8 *gammaTable = RWIMAGEGLOBAL(gammaTable);
 
     while (numColors--) {
@@ -749,7 +749,7 @@ RwImage *RwImageGammaCorrect(RwImage *image) {
             RWERRORCORE((E_RW_NULLP));
             return NULL;
         }
-        ImageGammaCorrectColors(palette, palette, numColors);
+        _rwImageGammaCorrectArrayOfRGBA(palette, palette, numColors);
         break;
     }
     case 32: {
@@ -763,7 +763,7 @@ RwImage *RwImageGammaCorrect(RwImage *image) {
             return NULL;
         }
         for (y = 0; y < height; y++) {
-            ImageGammaCorrectColors((RwRGBA *)row, (RwRGBA *)row, width);
+            _rwImageGammaCorrectArrayOfRGBA((RwRGBA *)row, (RwRGBA *)row, width);
             row += image->stride;
         }
         break;

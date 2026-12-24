@@ -48,8 +48,8 @@ RpMeshHeader *_rpMeshHeaderCreate(RwUInt32 size) {
     return RwMalloc(size, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
 }
 
-/* Destroys the build mesh free list (inferred) */
-static inline void MeshDestroyFreeList(void) {
+/* Destroys the build mesh free list */
+static inline void MeshFreeListsDestroy(void) {
     if (MeshStatic != NULL) {
         RwFreeListDestroy(MeshStatic);
         MeshStatic = NULL;
@@ -59,7 +59,7 @@ static inline void MeshDestroyFreeList(void) {
 /* engine plugin destructor: the last instance destroys the build mesh free list */
 void *_rpMeshClose(void *instance, RwInt32 offset, RwInt32 size) {
     if (--meshModule.numInstances == 0) {
-        MeshDestroyFreeList();
+        MeshFreeListsDestroy();
     }
     return instance;
 }
@@ -72,7 +72,7 @@ void *_rpMeshOpen(void *instance, RwInt32 offset, RwInt32 size) {
         MeshStatic =
             RwFreeListCreate(sizeof(RpBuildMesh), 50, 4, rwMEMHINTDUR_GLOBAL | rwID_MESHMODULE);
         if (MeshStatic == NULL) {
-            MeshDestroyFreeList();
+            MeshFreeListsDestroy();
             return NULL;
         }
     }

@@ -1891,6 +1891,7 @@ const RwChar *RwImageFindFileType(const RwChar *name);
 /* registers an extension's read and write functions (name inferred; stripped from retail) */
 RwBool ImageRegisterFormat(const RwChar *extension, RwImage *(*imageRead)(const RwChar *imageName),
                            RwImage *(*imageWrite)(RwImage *image, const RwChar *imageName));
+RwImage *RwImageRead(const RwChar *imageName);
 RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName);
 RwRGBA *RwRGBASetFromPixel(RwRGBA *rgbOut, RwUInt32 pixelValue, RwInt32 rasterFormat);
 RwImage *RwImageCopy(RwImage *destImage, const RwImage *sourceImage);

@@ -162,10 +162,10 @@ RwBool RwEngineClose(void) {
     return result;
 }
 
-/* Opens the engine on a device (inferred helper, inlined into RwEngineOpen): allocates the engine
+/* Opens the engine on a device (inlined into RwEngineOpen): allocates the engine
  * globals with their plugins' data and registers, opens and asks the device for its standard
  * functions. On failure the static engine globals are the instance again. */
-static inline RwBool EngineOpenOnDevice(RwDevice *device, RwEngineOpenParams *initParams) {
+static inline RwBool EngineOpen(RwDevice *device, RwEngineOpenParams *initParams) {
     RwGlobals *engine;
 
     RwEngineInstance = (RwGlobals *)RwMalloc(engineTKList.sizeOfStruct, rwMEMHINTDUR_GLOBAL);
@@ -206,7 +206,7 @@ RwBool RwEngineOpen(RwEngineOpenParams *initParams) {
 
             result = (device != NULL);
             if (result) {
-                result = EngineOpenOnDevice(device, initParams);
+                result = EngineOpen(device, initParams);
                 if (result) {
                     RwEngineInstance->engineStatus = rwENGINESTATUSOPENED;
                 }

@@ -19,8 +19,8 @@ void *_rxPTankGameCubeLightingCallback(void *object, RxGameCubePipeData *renderM
     return object;
 }
 
-/* Draws the active particles of a tank as quads with its kernel (inferred) */
-static inline void PTankDrawParticles(RpAtomic *atomic) {
+/* Draws the active particles of a tank as quads with its kernel */
+static inline void PTankGameCubeVtxRender(RpAtomic *atomic) {
     RpPTankAtomicExtPrv *ptank = PTANKEXT(atomic);
     RpGeometry *geometry = atomic->geometry;
     RpPTankData *ptankGlobal = &ptank->publicData;
@@ -167,6 +167,6 @@ RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RxGameCubePipeData *r
         _rwDlRenderStateSetZCompLoc(TRUE);
     }
 
-    PTankDrawParticles(atomic);
+    PTankGameCubeVtxRender(atomic);
     return atomic;
 }

@@ -20,7 +20,7 @@ static RwUInt32 splice[256];
 
 /* The tree index of a color: its components' high bits interleaved, red highest (inferred
  * helper) */
-static inline RwUInt32 PalQuantIndex(RwRGBA *color, RwInt32 shift) {
+static inline RwUInt32 GetOctAdr(RwRGBA *color, RwInt32 shift) {
     return (splice[color->red >> shift] << 3) | (splice[color->green >> shift] << 2) |
            (splice[color->blue >> shift] << 1) | splice[color->alpha >> shift];
 }
@@ -146,8 +146,8 @@ static _rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *palQuant, _rwPalQuantOctNo
     return AllocateToLeaf(palQuant, node->Branch.dir[index & 0xF], index >> 4, level - 1);
 }
 
-/* Adds a weighted color's low bits to its leaf (inferred helper) */
-static inline void PalQuantAddColor(_rwPalQuantLeafNode *leaf, RwRGBA *color, RwReal weight) {
+/* Adds a weighted color's low bits to its leaf */
+static inline void LeafAddPixel(_rwPalQuantLeafNode *leaf, RwRGBA *color, RwReal weight) {
     RwUInt8 mask;
     RwRGBAReal low;
 
@@ -192,8 +192,8 @@ void RwPalQuantAddImage(RwPalQuant *palQuant, RwImage *image, RwReal weight) {
                 color = &palette[*pixel];
                 level = QuantDepth;
                 leaf = AllocateToLeaf(palQuant, palQuant->root,
-                                      PalQuantIndex(color, PALQUANTCOMPONENTBITS - level), level);
-                PalQuantAddColor(&leaf->Leaf, color, weight);
+                                      GetOctAdr(color, PALQUANTCOMPONENTBITS - level), level);
+                LeafAddPixel(&leaf->Leaf, color, weight);
                 pixel++;
             }
             row += stride;
@@ -206,8 +206,8 @@ void RwPalQuantAddImage(RwPalQuant *palQuant, RwImage *image, RwReal weight) {
             while (columns-- != 0) {
                 level = QuantDepth;
                 leaf = AllocateToLeaf(palQuant, palQuant->root,
-                                      PalQuantIndex(rgba, PALQUANTCOMPONENTBITS - level), level);
-                PalQuantAddColor(&leaf->Leaf, rgba, weight);
+                                      GetOctAdr(rgba, PALQUANTCOMPONENTBITS - level), level);
+                LeafAddPixel(&leaf->Leaf, rgba, weight);
                 rgba++;
             }
             row += stride;
@@ -338,9 +338,9 @@ static void addvolume(_rwPalQuantOctNode *node, RwInt32 *corner, RwInt32 level,
     }
 }
 
-/* The statistics of a set (whole) without a subset (part) (inferred helper) */
-static inline void PalQuantSubtract(_rwPalQuantLeafNode *result, _rwPalQuantLeafNode *whole,
-                                    _rwPalQuantLeafNode *part) {
+/* The statistics of a set (whole) without a subset (part) */
+static inline void StatsSub(_rwPalQuantLeafNode *result, _rwPalQuantLeafNode *whole,
+                            _rwPalQuantLeafNode *part) {
     result->weight = whole->weight - part->weight;
     result->ac.red = whole->ac.red - part->ac.red;
     result->ac.green = whole->ac.green - part->ac.green;
@@ -395,7 +395,7 @@ static RwReal FindBestCut(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *box, RwI
         addvolume(root, corner, QuantDepth, &half, &inner);
 
         /* ...and of the upper half, the rest of the box */
-        PalQuantSubtract(&outer, whole, &inner);
+        StatsSub(&outer, whole, &inner);
 
         if (inner.weight == 0.0f) {
             lower = middle;
@@ -526,9 +526,9 @@ static RwUInt8 GetIndex(_rwPalQuantOctNode *node, RwUInt32 index, RwInt32 level)
     return GetIndex(node->Branch.dir[index & 0xF], index >> 4, level - 1);
 }
 
-/* The statistics of the colors in a box (inferred helper) */
-static inline void PalQuantBoxStats(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *box,
-                                    _rwPalQuantLeafNode *stats) {
+/* The statistics of the colors in a box */
+static inline void BoxStats(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *box,
+                            _rwPalQuantLeafNode *stats) {
     RwInt32 origin[4];
 
     origin[0] = 0;
@@ -539,9 +539,9 @@ static inline void PalQuantBoxStats(_rwPalQuantOctNode *root, _rwPalQuantRGBABox
     addvolume(root, origin, QuantDepth, box, stats);
 }
 
-/* Gives the leaves in a box a palette index (inferred helper) */
-static inline void PalQuantSetBoxIndex(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *box,
-                                       RwInt32 index) {
+/* Gives the leaves in a box a palette index */
+static inline void AssignPalIndex(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *box,
+                                  RwInt32 index) {
     RwInt32 origin[4];
 
     origin[0] = 0;
@@ -582,7 +582,7 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxColors, RwPalQuant 
         palQuant->Mcube[0].col1[1] = 1 << QuantDepth;
         palQuant->Mcube[0].col1[2] = 1 << QuantDepth;
         palQuant->Mcube[0].col1[3] = 1 << QuantDepth;
-        PalQuantBoxStats(palQuant->root, &palQuant->Mcube[0], &palQuant->Mvol[0]);
+        BoxStats(palQuant->root, &palQuant->Mcube[0], &palQuant->Mvol[0]);
         palQuant->Mvv[0] = palQuant->Mvol[0].var;
 
         /* ...and the box of most error is cut, the new box becoming box i, until there are
@@ -604,8 +604,8 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxColors, RwPalQuant 
 
             if (nCut(palQuant->root, &palQuant->Mvol[next], &palQuant->Mcube[next],
                      &palQuant->Mcube[i])) {
-                PalQuantBoxStats(palQuant->root, &palQuant->Mcube[next], &palQuant->Mvol[next]);
-                PalQuantBoxStats(palQuant->root, &palQuant->Mcube[i], &palQuant->Mvol[i]);
+                BoxStats(palQuant->root, &palQuant->Mcube[next], &palQuant->Mvol[next]);
+                BoxStats(palQuant->root, &palQuant->Mcube[i], &palQuant->Mvol[i]);
                 palQuant->Mvv[next] = palQuant->Mvol[next].var;
                 palQuant->Mvv[i] = palQuant->Mvol[i].var;
             } else {
@@ -617,7 +617,7 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxColors, RwPalQuant 
 
         /* Each box's leaves take its index, and the palette its mean color */
         for (i = 0; i < numColors; i++) {
-            PalQuantSetBoxIndex(palQuant->root, &palQuant->Mcube[i], i);
+            AssignPalIndex(palQuant->root, &palQuant->Mcube[i], i);
             RepresentativeColor(&palette[i], &palQuant->Mvol[i]);
         }
     }
@@ -653,9 +653,9 @@ void RwPalQuantMatchImage(RwUInt8 *pixels, RwInt32 stride, RwInt32 depth, RwBool
                 for (x = 0; x < width; x++) {
                     RwRGBA *color = &palette[*source++];
 
-                    index = GetIndex(palQuant->root,
-                                     PalQuantIndex(color, PALQUANTCOMPONENTBITS - QuantDepth),
-                                     QuantDepth);
+                    index =
+                        GetIndex(palQuant->root,
+                                 GetOctAdr(color, PALQUANTCOMPONENTBITS - QuantDepth), QuantDepth);
                     if (x & 1) {
                         *destination &= 0x0F;
                         *destination |= (index & 0x0F) << 4;
@@ -680,9 +680,9 @@ void RwPalQuantMatchImage(RwUInt8 *pixels, RwInt32 stride, RwInt32 depth, RwBool
                 for (x = 0; x < width; x++) {
                     RwRGBA *color = source++;
 
-                    index = GetIndex(palQuant->root,
-                                     PalQuantIndex(color, PALQUANTCOMPONENTBITS - QuantDepth),
-                                     QuantDepth);
+                    index =
+                        GetIndex(palQuant->root,
+                                 GetOctAdr(color, PALQUANTCOMPONENTBITS - QuantDepth), QuantDepth);
                     if (x & 1) {
                         *destination &= 0x0F;
                         *destination |= (index & 0x0F) << 4;
@@ -713,9 +713,9 @@ void RwPalQuantMatchImage(RwUInt8 *pixels, RwInt32 stride, RwInt32 depth, RwBool
                 while (width-- != 0) {
                     RwRGBA *color = &palette[*source++];
 
-                    index = GetIndex(palQuant->root,
-                                     PalQuantIndex(color, PALQUANTCOMPONENTBITS - QuantDepth),
-                                     QuantDepth);
+                    index =
+                        GetIndex(palQuant->root,
+                                 GetOctAdr(color, PALQUANTCOMPONENTBITS - QuantDepth), QuantDepth);
                     *destination++ = index;
                 }
                 sourceRow += sourceStride;
@@ -733,9 +733,9 @@ void RwPalQuantMatchImage(RwUInt8 *pixels, RwInt32 stride, RwInt32 depth, RwBool
                 while (width-- != 0) {
                     RwRGBA *color = source++;
 
-                    index = GetIndex(palQuant->root,
-                                     PalQuantIndex(color, PALQUANTCOMPONENTBITS - QuantDepth),
-                                     QuantDepth);
+                    index =
+                        GetIndex(palQuant->root,
+                                 GetOctAdr(color, PALQUANTCOMPONENTBITS - QuantDepth), QuantDepth);
                     *destination++ = index;
                 }
                 sourceRow += sourceStride;

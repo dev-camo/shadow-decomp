@@ -289,7 +289,7 @@ static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic) {
 }
 
 /* Removes an atomic's ties to world sectors */
-static inline void AtomicUntie(RpAtomic *atomic) {
+static inline void AtomicDestroyTies(RpAtomic *atomic) {
     RwLLLink *link = atomic->llWorldSectorsInAtomic.link.next;
     RwLLLink *end = &atomic->llWorldSectorsInAtomic.link;
 
@@ -311,7 +311,7 @@ static RpAtomic *WorldAtomicSync(RpAtomic *atomic) {
         RpWorld *world = ext->world;
 
         if (world != NULL) {
-            AtomicUntie(atomic);
+            AtomicDestroyTies(atomic);
             WorldAttachAtomicSphere(world, atomic);
         }
         return atomic;
@@ -342,7 +342,7 @@ static void *WorldDeInitAtomicExt(void *object, RwInt32 offset, RwInt32 size) {
     RpAtomic *atomic = object;
     RpWorldAtomicExt *ext = ATOMICEXT(atomic);
 
-    AtomicUntie(atomic);
+    AtomicDestroyTies(atomic);
     atomic->object.sync = ext->oldSync;
     return object;
 }
@@ -371,7 +371,7 @@ static void *WorldDeInitClumpExt(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* Removes a light's ties to world sectors */
-static inline void LightUntie(RpLight *light) {
+static inline void LightDestroyTies(RpLight *light) {
     RwLLLink *link = light->WorldSectorsInLight.link.next;
     RwLLLink *end = &light->WorldSectorsInLight.link;
 
@@ -405,7 +405,7 @@ static RpLight *WorldLightSync(RpLight *light) {
             RwV3d sup;
             RpSector *sector;
 
-            LightUntie(light);
+            LightDestroyTies(light);
             position = &RwFrameGetLTM(frame)->pos;
             inf = *position;
             sup = *position;
@@ -476,12 +476,12 @@ static void *WorldCopyLightExt(void *dstObject, const void *srcObject, RwInt32 o
 static void *WorldDeInitLightExt(void *object, RwInt32 offset, RwInt32 size) {
     RpLight *light = object;
 
-    LightUntie(light);
+    LightDestroyTies(light);
     return object;
 }
 
-/* Makes room for more sectors in a camera's frustum sector list (inferred) */
-static inline RwBool FrustumSectorsAddSpace(RpWorldCameraExt *ext, RwInt32 amount) {
+/* Makes room for more sectors in a camera's frustum sector list */
+static inline RwBool SectorsInFrustumAddSpace(RpWorldCameraExt *ext, RwInt32 amount) {
     RwInt32 bytes = (ext->space + amount) * sizeof(RpWorldSector *);
     RpWorldSector **sectors;
 
@@ -551,7 +551,7 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera) {
             }
             if (!outside) {
                 if (numSectors >= ext->space) {
-                    if (!FrustumSectorsAddSpace(ext, rpFRUSTUMSECTORGRANULARITY)) {
+                    if (!SectorsInFrustumAddSpace(ext, rpFRUSTUMSECTORGRANULARITY)) {
                         ext->position = numSectors;
                         return world;
                     }
@@ -818,7 +818,7 @@ RpWorld *RpWorldRemoveAtomic(RpWorld *world, RpAtomic *atomic) {
     if (atomic->repEntry != NULL) {
         RwResourcesFreeResEntry(atomic->repEntry);
     }
-    AtomicUntie(atomic);
+    AtomicDestroyTies(atomic);
     ext->world = NULL;
     return world;
 }
@@ -906,7 +906,7 @@ RpWorld *RpWorldAddLight(RpWorld *world, RpLight *light) {
 /* Removes a light from its world */
 RpWorld *RpWorldRemoveLight(RpWorld *world, RpLight *light) {
     LIGHTEXT(light)->world = NULL;
-    LightUntie(light);
+    LightDestroyTies(light);
     rwLinkListRemoveLLLink(&light->inWorld);
     return world;
 }

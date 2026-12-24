@@ -42,9 +42,8 @@ RwInt32 MatFXMaterialDataOffset;
 #define MATFXATOMICGETDATA(atomic) RWPLUGINOFFSET(RwBool, atomic, MatFXAtomicDataOffset)
 #define MATFXWORLDSECTORGETDATA(sector) RWPLUGINOFFSET(RwBool, sector, MatFXWorldSectorDataOffset)
 
-/* The slot of a material's effects that has an effect, or NULL (name inferred) */
-static inline MatFXEffectData *MatFXMaterialDataGetSlot(rpMatFXMaterialData *data,
-                                                        RpMatFXMaterialFlags flag) {
+/* The slot of a material's effects that has an effect, or NULL */
+static inline MatFXEffectData *MatFXGetData(rpMatFXMaterialData *data, RpMatFXMaterialFlags flag) {
     RwUInt8 i;
 
     for (i = 0; i < rpMATFXNUMSLOTS; i++) {
@@ -56,8 +55,8 @@ static inline MatFXEffectData *MatFXMaterialDataGetSlot(rpMatFXMaterialData *dat
 }
 
 /* A material's effects, made empty when it has none, or NULL when they cannot be allocated
- * (name inferred) */
-static inline rpMatFXMaterialData *MatFXMaterialDataCreate(RpMaterial *material) {
+ * */
+static inline rpMatFXMaterialData *MatFXMaterialGetData(RpMaterial *material) {
     rpMatFXMaterialData *data = *MATFXMATERIALGETDATA(material);
 
     if (data == NULL) {
@@ -107,9 +106,9 @@ static inline void MatFXMaterialDataClean(rpMatFXMaterialData *data) {
 }
 
 /* Writes the name of the bumped texture made from a base texture (or none) and a bump map texture:
- * the characters of the two textures' names interleaved, up to 30 of them (name inferred) */
-static inline void MatFXBumpedTextureName(RwChar *name, const RwTexture *baseTexture,
-                                          const RwTexture *bumpTexture) {
+ * the characters of the two textures' names interleaved, up to 30 of them */
+static inline void GenBumpedTextureName(RwChar *name, const RwTexture *baseTexture,
+                                        const RwTexture *bumpTexture) {
     const RwChar *names[2];
     RwInt32 count = 0;
     RwChar *out = name;
@@ -196,7 +195,7 @@ static void *MatFXMaterialCopy(void *dstObject, const void *srcObject, RwInt32 o
     if (srcData == NULL) {
         return NULL;
     }
-    dstData = MatFXMaterialDataCreate(dstMaterial);
+    dstData = MatFXMaterialGetData(dstMaterial);
     if (dstData == NULL) {
         return NULL;
     }
@@ -396,7 +395,7 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 length, void 
     RwUInt8 i;
 
     material = object;
-    data = MatFXMaterialDataCreate(material);
+    data = MatFXMaterialGetData(material);
 
     if (data == NULL) {
         return NULL;
@@ -703,7 +702,7 @@ RwTexture *_rpMatFXTextureMaskCreate(RwTexture *baseTexture, RwTexture *bumpText
     {
         RwChar name[rwTEXTUREBASENAMELENGTH] = {0};
 
-        MatFXBumpedTextureName(name, baseTexture, bumpTexture);
+        GenBumpedTextureName(name, baseTexture, bumpTexture);
         RwTextureSetName(texture, name);
     }
     return texture;
@@ -781,7 +780,7 @@ RpWorldSector *RpMatFXWorldSectorEnableEffects(RpWorldSector *worldSector) {
 
 /* Sets the effects, clearing the slots when they change; a dual pass blends by source alpha */
 RpMaterial *RpMatFXMaterialSetEffects(RpMaterial *material, RpMatFXMaterialFlags flags) {
-    rpMatFXMaterialData *data = MatFXMaterialDataCreate(material);
+    rpMatFXMaterialData *data = MatFXMaterialGetData(material);
 
     if (data == NULL) {
         return NULL;
@@ -833,8 +832,7 @@ RpMatFXMaterialFlags RpMatFXMaterialGetEffects(const RpMaterial *material) {
  * which is shared through the current texture dictionary */
 RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *texture) {
     MatFXBumpMapData *bumpMap =
-        &MatFXMaterialDataGetSlot(*MATFXMATERIALGETDATA(material), rpMATFXEFFECTBUMPMAP)
-             ->data.bumpMap;
+        &MatFXGetData(*MATFXMATERIALGETDATA(material), rpMATFXEFFECTBUMPMAP)->data.bumpMap;
     RwTexture *baseTexture;
 
     if (bumpMap->bumpTexture != NULL) {
@@ -862,7 +860,7 @@ RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *te
             RwChar name[rwTEXTUREBASENAMELENGTH] = {0};
             RwTexDictionary *dict;
 
-            MatFXBumpedTextureName(name, baseTexture, texture);
+            GenBumpedTextureName(name, baseTexture, texture);
 
             dict = RwTexDictionaryGetCurrent();
             bumpMap->texture = NULL;
@@ -890,8 +888,7 @@ RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *te
 }
 
 /* the slot of a material's effects with an effect */
-#define MATFXSLOT(material, flag)                                                                  \
-    (&MatFXMaterialDataGetSlot(*MATFXMATERIALGETDATA(material), flag)->data)
+#define MATFXSLOT(material, flag) (&MatFXGetData(*MATFXMATERIALGETDATA(material), flag)->data)
 
 RpMaterial *RpMatFXMaterialSetBumpMapFrame(RpMaterial *material, RwFrame *frame) {
     MATFXSLOT(material, rpMATFXEFFECTBUMPMAP)->bumpMap.frame = frame;

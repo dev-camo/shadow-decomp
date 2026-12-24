@@ -85,7 +85,7 @@ RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline) {
 
 /* Moves a pipeline's superblock to a new allocation of newSize bytes and rebases the pointers
  * into it */
-static inline RwBool PipelineSuperBlockRealloc(RxPipeline *pipeline, RwUInt32 newSize) {
+static inline RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize) {
     void *oldSuperBlock = pipeline->superBlock;
     void *newSuperBlock = RwRealloc(
         oldSuperBlock, newSize, rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL | rwID_PIPEMODULE);
@@ -315,7 +315,7 @@ static void PipelineTopSort(tagTopSortData *state, RwUInt32 nodeIndex) {
 }
 
 /* Counts, for each node of an unlocking pipeline, the outputs that lead to it */
-static inline void PipelineCountInputs(RxPipeline *pipeline) {
+static inline void PipelineTallyInputs(RxPipeline *pipeline) {
     RxPipelineNode *node;
     RwUInt32 i;
 
@@ -353,7 +353,7 @@ static inline RxPipeline *PipelineUnlockTopSort(RxPipeline *pipeline) {
     state.pipeline = pipeline;
     state.nodesArraySlot = 0;
 
-    PipelineCountInputs(pipeline);
+    PipelineTallyInputs(pipeline);
 
     if (pipeline->nodes[pipeline->entryPoint].topSortData->numIns != 0) {
         RWERRORCORE((E_RX_INVALIDENTRYPOINT));
@@ -380,7 +380,7 @@ static inline RxPipeline *PipelineUnlockTopSort(RxPipeline *pipeline) {
 
 /* The size of the nodes of a pipeline and their output arrays once packed; every node is counted
  * with the output count of the first one */
-static inline RwUInt32 PipelineCalcPackedSize(RxPipeline *pipeline) {
+static inline RwUInt32 CalcNodesOutputsCompactedMemSize(RxPipeline *pipeline) {
     RwUInt32 size;
     RwUInt32 i;
 
@@ -393,7 +393,7 @@ static inline RwUInt32 PipelineCalcPackedSize(RxPipeline *pipeline) {
 
 /* The size of what unlocking allocates from the bottom of the superblock and keeps: the cluster
  * tables, the per-node slot tables and private data, and the packet */
-static inline RwUInt32 PipelineCalcPersistentSize(RxPipeline *pipeline, RwUInt32 numClusters) {
+static inline RwUInt32 CalcUnlockPersistentMemSize(RxPipeline *pipeline, RwUInt32 numClusters) {
     RwUInt32 size = 0;
     RxPipelineNode *node;
     RwUInt32 i;
@@ -442,18 +442,18 @@ RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline) {
             numClusters = PipelineCalcNumUniqueClusters(pipeline);
             lockedSize = rxLOCKEDSUPERBLOCKSIZE();
             unlockedSize = sizeof(RxPipelineNodeTopSortData) * RXPIPELINEGLOBAL(maxNodesPerPipe);
-            unlockedSize += PipelineCalcPackedSize(pipeline);
+            unlockedSize += CalcNodesOutputsCompactedMemSize(pipeline);
             unlockedSize += pipeline->numNodes * sizeof(rxReq) +
                             pipeline->numNodes * numClusters * sizeof(RwReqEntry) +
                             pipeline->numNodes * numClusters * sizeof(RwScopeTrace);
-            unlockedSize += PipelineCalcPersistentSize(pipeline, numClusters);
+            unlockedSize += CalcUnlockPersistentMemSize(pipeline, numClusters);
 
             startSize = lockedSize;
             if (unlockedSize > startSize) {
                 startSize = unlockedSize;
             }
             if (startSize > pipeline->superBlockSize &&
-                !PipelineSuperBlockRealloc(pipeline, startSize)) {
+                !ReallocAndFixupSuperBlock(pipeline, startSize)) {
                 return NULL;
             }
 
@@ -503,7 +503,7 @@ RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline) {
 
             /* give back the unused end of the superblock, then initialise the nodes */
             endSize = gMemoryLimits.StalacMiteBase - (RwUInt8 *)pipeline->superBlock;
-            if (!PipelineSuperBlockRealloc(pipeline, endSize)) {
+            if (!ReallocAndFixupSuperBlock(pipeline, endSize)) {
                 goto relock;
             }
             for (i = 0; (RwUInt32)i < pipeline->numNodes; i++) {
@@ -590,7 +590,7 @@ RxPipeline *RxPipelineLock(RxPipeline *pipeline) {
         size = rxLOCKEDSUPERBLOCKSIZE();
 
         if (pipeline->nodes != NULL) {
-            if (size > pipeline->superBlockSize && !PipelineSuperBlockRealloc(pipeline, size)) {
+            if (size > pipeline->superBlockSize && !ReallocAndFixupSuperBlock(pipeline, size)) {
                 return NULL;
             }
             if (!LockPipelineExpandData(pipeline, pipeline)) {
@@ -664,7 +664,7 @@ RxPipelineNode *RxPipelineFindNodeByName(RxPipeline *pipeline, const RwChar *nam
 }
 
 /* A node's output by index, or NULL if it has no such output */
-static inline RwUInt32 *PipelineNodeOutput(RxPipelineNode *node, RwUInt32 index) {
+static inline RwUInt32 *RxPipelineNodeFindOutputByIndex(RxPipelineNode *node, RwUInt32 index) {
     if (node != NULL && node->nodeDef != NULL && index < node->numOutputs) {
         return &node->outputs[index];
     }
@@ -672,7 +672,7 @@ static inline RwUInt32 *PipelineNodeOutput(RxPipelineNode *node, RwUInt32 index)
 }
 
 /* A node that can be connected to, or NULL */
-static inline RxPipelineNode *PipelineNodeInput(RxPipelineNode *node) {
+static inline RxPipelineNode *RxPipelineNodeFindInput(RxPipelineNode *node) {
     if (node != NULL && node->nodeDef != NULL) {
         return node;
     }
@@ -713,8 +713,9 @@ RxPipeline *RxLockedPipeAddFragment(RxPipeline *pipeline, RwUInt32 *firstIndex,
                 if (!_NodeCreate(pipeline, node, def)) {
                     break;
                 }
-                if (prev != NULL && RxLockedPipeAddPath(pipeline, PipelineNodeOutput(prev, 0),
-                                                        PipelineNodeInput(node)) == NULL) {
+                if (prev != NULL &&
+                    RxLockedPipeAddPath(pipeline, RxPipelineNodeFindOutputByIndex(prev, 0),
+                                        RxPipelineNodeFindInput(node)) == NULL) {
                     PipelineNodeDestroy(node, pipeline);
                     break;
                 }
@@ -744,7 +745,7 @@ RxPipeline *RxLockedPipeAddFragment(RxPipeline *pipeline, RwUInt32 *firstIndex,
 }
 
 /* The index of a node of a pipeline, or -1 if it is not one of its nodes */
-static inline RwUInt32 PipelineNodeIndex(RxPipeline *pipeline, RxPipelineNode *node) {
+static inline RwUInt32 PipelineNode2Index(RxPipeline *pipeline, RxPipelineNode *node) {
     RwUInt32 index = node - pipeline->nodes;
 
     if (&pipeline->nodes[index] == node && index < pipeline->numNodes) {
@@ -758,7 +759,7 @@ static inline RwUInt32 PipelineNodeIndex(RxPipeline *pipeline, RxPipelineNode *n
 RxPipeline *RxLockedPipeAddPath(RxPipeline *pipeline, RwUInt32 *output, RxPipelineNode *input) {
     if (pipeline != NULL && pipeline->locked && output != NULL && *output == (RwUInt32)-1 &&
         input != NULL && input->nodeDef != NULL) {
-        RwUInt32 index = PipelineNodeIndex(pipeline, input);
+        RwUInt32 index = PipelineNode2Index(pipeline, input);
 
         if (index != (RwUInt32)-1) {
             *output = index;

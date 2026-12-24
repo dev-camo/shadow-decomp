@@ -207,9 +207,9 @@ RwBool RwStreamClose(RwStream *stream, void *data) {
     return result;
 }
 
-/* Sets up a memory stream to read or append to memory, or to write a new block (inferred) */
-static inline RwStream *StreamOpenMemory(RwStream *stream, RwStreamAccessType accessType,
-                                         const RwMemory *memory) {
+/* Sets up a memory stream to read or append to memory, or to write a new block */
+static inline RwStream *StreamMemoryInitialize(RwStream *stream, RwStreamAccessType accessType,
+                                               const RwMemory *memory) {
     RwStream *result = NULL;
 
     switch (accessType) {
@@ -238,10 +238,10 @@ static inline RwStream *StreamOpenMemory(RwStream *stream, RwStreamAccessType ac
     return result;
 }
 
-/* Initializes a stream of the type and access type from data (inferred); returns NULL when it
+/* Initializes a stream of the type and access type from data; returns NULL when it
  * cannot */
-static inline RwStream *StreamInitialize(RwStream *stream, RwStreamType type,
-                                         RwStreamAccessType accessType, const void *data) {
+static inline RwStream *_rwStreamInitialize(RwStream *stream, RwStreamType type,
+                                            RwStreamAccessType accessType, const void *data) {
     RwStream *result = NULL;
 
     if (stream == NULL) {
@@ -286,7 +286,7 @@ static inline RwStream *StreamInitialize(RwStream *stream, RwStreamType type,
         break;
     }
     case rwSTREAMMEMORY:
-        result = StreamOpenMemory(stream, accessType, (const RwMemory *)data);
+        result = StreamMemoryInitialize(stream, accessType, (const RwMemory *)data);
         break;
     case rwSTREAMCUSTOM:
         memcpy(&stream->Type.custom, data, sizeof(RwStreamCustom));
@@ -304,7 +304,7 @@ static inline RwStream *StreamInitialize(RwStream *stream, RwStreamType type,
 RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const void *data) {
     RwStream *stream =
         RwFreeListAlloc(RWSTREAMGLOBAL(streamFreeList), rwMEMHINTDUR_EVENT | rwID_STREAMMODULE);
-    if (StreamInitialize(stream, type, accessType, data) == NULL) {
+    if (_rwStreamInitialize(stream, type, accessType, data) == NULL) {
         RwFreeListFree(RWSTREAMGLOBAL(streamFreeList), stream);
         stream = NULL;
     }

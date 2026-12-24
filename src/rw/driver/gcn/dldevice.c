@@ -151,8 +151,8 @@ RwMatrix _RwDlInvCamLTM;
 
 /* Shows the next queued frame's position to the GPU: moves the FIFO breakpoint to the frame after
  * it (or disables it when the queue is empty), wakes threads waiting for the queue, and marks a
- * frame as drawn (after both halves of a double height frame) (inferred helper) */
-static inline void FrameQueueAdvance(void) {
+ * frame as drawn (after both halves of a double height frame) */
+static inline void _rwDlBreakNext(void) {
     static RwInt32 swap = 0; /* counts the halves of a frame drawn in two halves */
     RwInt32 next = (_RwDlFrameCurrent + 1) % _RwDlLatency;
 
@@ -178,7 +178,7 @@ static inline void FrameQueueAdvance(void) {
 /* The GX breakpoint callback: the GPU reached the end of a queued frame */
 static void _rwDlBreakPtCallback(void) {
     if (_RwGCFrameQueue[_RwDlFrameCurrent].XFBCopy != _RwGCXFBDisp) {
-        FrameQueueAdvance();
+        _rwDlBreakNext();
     } else {
         /* The frame's buffer is still shown; advance after the next retrace */
         _RwDlFrameWait = 1;
@@ -211,7 +211,7 @@ static void _rwDlVIPreRetraceCallback(u32 retraceCount) {
 /* The VI post-retrace callback: advances the frame queue that waited for a frame to be shown */
 static void _rwDlVIPostRetraceCallback(u32 retraceCount) {
     if (_RwDlFrameWait != 0 && _RwDlFrameGo != 0) {
-        FrameQueueAdvance();
+        _rwDlBreakNext();
         _RwDlFrameWait = 0;
     }
     _RwDlFrameGo = 0;
@@ -382,7 +382,8 @@ static inline RwBool DeviceStart(void) {
 
 /* Fills in the standard functions: the device's, and _rwDlNullStandard for the others (inferred
  * helper) */
-static inline RwBool DeviceStandards(RwStandardFunc *standardFunctions, RwInt32 numStandards) {
+static inline RwBool _rwDlDeviceSystemStandards(RwStandardFunc *standardFunctions,
+                                                RwInt32 numStandards) {
     RwStandard rwStandards[] = {
         {rwSTANDARDCAMERABEGINUPDATE, _rwDlCameraBeginUpdate},
         {rwSTANDARDCAMERAENDUPDATE, _rwDlCameraEndUpdate},
@@ -496,7 +497,7 @@ static RwBool _rwDlSystem(RwInt32 request, void *out, void *inOut, RwInt32 numIn
     case rwDEVICESYSTEMINITPIPELINE:
         return TRUE;
     case rwDEVICESYSTEMSTANDARDS:
-        return DeviceStandards((RwStandardFunc *)out, numIn);
+        return _rwDlDeviceSystemStandards((RwStandardFunc *)out, numIn);
     case rwDEVICESYSTEMGETMAXTEXTURESIZE:
         *(RwInt32 *)out = MAXTEXTURESIZE;
         return TRUE;
