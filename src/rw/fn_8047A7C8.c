@@ -46,31 +46,32 @@ void fn_8047A7F4(RtFileSystem *fileSystem) {
     RwFree(fileSystem->files);
 }
 
-RwInt32 fn_8047A824(RtFileSystem *fileSystem, RtFile *file, const RwChar *name, RwUInt32 mode) {
+RtFileSystemError fn_8047A824(RtFileSystem *fileSystem, RtFile *file, const RwChar *name,
+                              RwUInt32 mode) {
     RtGCNFile *gcnFile = (RtGCNFile *)file;
     RwChar path[rtGCNFSMAXPATH];
     const RwChar *devicePath;
 
-    if (mode & (RTFILE_MODE_WRITE | RTFILE_MODE_FLAG4 | RTFILE_MODE_FLAG8)) {
-        return RTFS_ERROR_BADMODE;
+    if (mode & (RTFILE_ACCESS_OPEN_WRITE | RTFILE_ACCESS_OPEN_CREATE | RTFILE_ACCESS_OPEN_APPEND)) {
+        return RTFS_ERROR_WRITEPROTECTED;
     }
     devicePath = _rtGetFileNameFromDeviceName(name);
     if (_rtFSBuildFileName(path, rtGCNFSMAXPATH, fileSystem->getPathPrefix(fileSystem), devicePath,
                            '/') == NULL) {
-        return RTFS_ERROR_PATHTOOLONG;
+        return RTFS_ERROR_FILENAMETOOLONG;
     }
     if (!DVDOpen(path, &gcnFile->fileInfo)) {
         return RTFS_ERROR_FILENOTFOUND;
     }
     file->status = RTFILE_STATUS_READY;
-    file->field_0x24 = 1;
+    file->error = RTFILE_ERROR_NOERROR;
     file->position.supportValue = 0;
     gcnFile->cacheValid = FALSE;
     gcnFile->cacheOffset = 0;
     file->length.supportValue = gcnFile->fileInfo.length;
-    if (mode & RTFILE_MODE_ASYNC) {
+    if (mode & RTFILE_ACCESS_OPEN_ASYNC) {
         file->field_0x18 = TRUE;
-        file->status = RTFILE_STATUS_PENDING;
+        file->status = RTFILE_STATUS_BUSY;
     } else {
         file->field_0x18 = FALSE;
         file->status = RTFILE_STATUS_READY;
@@ -81,7 +82,7 @@ RwInt32 fn_8047A824(RtFileSystem *fileSystem, RtFile *file, const RwChar *name, 
 
 void fn_8047A938(RtFile *file) {
     DVDClose(&((RtGCNFile *)file)->fileInfo);
-    file->status = RTFILE_STATUS_FREE;
+    file->status = RTFILE_STATUS_CLOSED;
 }
 
 void fn_8047A970(s32 result, DVDFileInfo *fileInfo) {
@@ -92,11 +93,11 @@ void fn_8047A970(s32 result, DVDFileInfo *fileInfo) {
  * anything else clears it. Returns FALSE while the drive is busy (name inferred) */
 static inline RwBool GCNFSUpdateDriveState(RtFileSystem *fileSystem, RwInt32 driveStatus) {
     if (driveStatus == DVD_STATE_BUSY) {
-        fileSystem->field_0x8 = 1;
+        fileSystem->status = RTFS_STATUS_NOTREADY;
         lbl_805EDE90 = RTGCNFS_ERROR_BUSY;
         return FALSE;
     }
-    fileSystem->field_0x8 = 2;
+    fileSystem->status = RTFS_STATUS_READY;
     lbl_805EDE90 = RTGCNFS_ERROR_NONE;
     return TRUE;
 }
@@ -114,7 +115,7 @@ RwInt32 fn_8047A978(RtGCNFile *file, void *buffer, RwInt32 length, RwInt32 offse
     /* the file's own mode decides; the async argument is not read */
     if (file->file.field_0x18) {
         if (started) {
-            file->file.status = RTFILE_STATUS_PENDING;
+            file->file.status = RTFILE_STATUS_BUSY;
             lbl_805EDE90 = RTGCNFS_ERROR_NONE;
             return alignedLength;
         }
@@ -127,31 +128,31 @@ RwInt32 fn_8047A978(RtGCNFile *file, void *buffer, RwInt32 length, RwInt32 offse
         switch (driveStatus) {
         case DVD_STATE_FATAL_ERROR:
             file->file.status = RTFILE_STATUS_ERROR;
-            fileSystem->field_0x8 = 7;
+            fileSystem->status = RTFS_STATUS_FATAL;
             lbl_805EDE90 = RTGCNFS_ERROR_FATAL;
             GCNFSError(fileSystem, RTGCNFS_ERROR_FATAL);
             break;
         case DVD_STATE_NO_DISK:
             file->file.status = RTFILE_STATUS_ERROR;
-            fileSystem->field_0x8 = 4;
+            fileSystem->status = RTFS_STATUS_NOMEDIA;
             lbl_805EDE90 = RTGCNFS_ERROR_NODISK;
             GCNFSError(fileSystem, RTGCNFS_ERROR_NODISK);
             break;
         case DVD_STATE_COVER_OPEN:
             file->file.status = RTFILE_STATUS_ERROR;
-            fileSystem->field_0x8 = 3;
+            fileSystem->status = RTFS_STATUS_DOOROPEN;
             lbl_805EDE90 = RTGCNFS_ERROR_COVEROPEN;
             GCNFSError(fileSystem, RTGCNFS_ERROR_COVEROPEN);
             break;
         case DVD_STATE_WRONG_DISK:
             file->file.status = RTFILE_STATUS_ERROR;
-            fileSystem->field_0x8 = 5;
+            fileSystem->status = RTFS_STATUS_WRONGMEDIA;
             lbl_805EDE90 = RTGCNFS_ERROR_WRONGDISK;
             GCNFSError(fileSystem, RTGCNFS_ERROR_WRONGDISK);
             break;
         case DVD_STATE_RETRY:
             file->file.status = RTFILE_STATUS_ERROR;
-            fileSystem->field_0x8 = 5;
+            fileSystem->status = RTFS_STATUS_WRONGMEDIA;
             lbl_805EDE90 = RTGCNFS_ERROR_RETRY;
             GCNFSError(fileSystem, RTGCNFS_ERROR_RETRY);
             break;
@@ -160,7 +161,7 @@ RwInt32 fn_8047A978(RtGCNFile *file, void *buffer, RwInt32 length, RwInt32 offse
                 /* Always busy here; the original keeps the shared helper's busy test */
                 GCNFSUpdateDriveState(fileSystem, driveStatus);
             } else {
-                file->file.status = RTFILE_STATUS_PENDING;
+                file->file.status = RTFILE_STATUS_BUSY;
                 lbl_805EDE90 = RTGCNFS_ERROR_NONE;
             }
             break;
@@ -204,7 +205,7 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
 
     file->initialPos.supportValue = file->position.supportValue;
     if (file->field_0x18) {
-        file->asyncStatus = RTFILE_ASYNC_READ;
+        file->outstandingFileOp = RTFS_FILEOP_READ;
     }
     if (length == 0) {
         return 0;
@@ -329,7 +330,7 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
     if (!file->field_0x18) {
         file->status = RTFILE_STATUS_READY;
     } else {
-        file->status = RTFILE_STATUS_PENDING;
+        file->status = RTFILE_STATUS_BUSY;
     }
     return length - remaining;
 }
@@ -338,11 +339,11 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
 
 /* The disc cannot be written */
 RwUInt32 fn_8047B050(RtFile *file, const void *buffer, RwUInt32 length) {
-    file->field_0x24 = 2;
+    file->error = RTFILE_ERROR_FILESYSTEM;
     return 0;
 }
 
-RtInt64 fn_8047B060(RtFile *file, RwInt32 offset, RwInt32 origin) {
+RtInt64 fn_8047B060(RtFile *file, RwInt32 offset, RtFileSeekMethod origin) {
     RtGCNFile *gcnFile = (RtGCNFile *)file;
 
     switch (origin) {
@@ -371,14 +372,14 @@ RtInt64 fn_8047B060(RtFile *file, RwInt32 offset, RwInt32 origin) {
     if (!file->field_0x18) {
         file->status = RTFILE_STATUS_READY;
     } else {
-        file->status = RTFILE_STATUS_PENDING;
+        file->status = RTFILE_STATUS_BUSY;
     }
     return file->position;
 }
 
 /* Polls the device for a pending operation, reporting device errors and completing the
  * operation once its command block is done; returns the file's status */
-RwInt32 fn_8047B154(RtFile *file, RwInt32 unused) {
+RtFileStatus fn_8047B154(RtFile *file, RwInt32 unused) {
     RtGCNFile *gcnFile = (RtGCNFile *)file;
     RtFileSystem *fileSystem = file->fileSystem;
     RwInt32 driveStatus = DVDGetDriveStatus();
@@ -420,7 +421,7 @@ RwInt32 fn_8047B154(RtFile *file, RwInt32 unused) {
             file->status = RTFILE_STATUS_READY;
             break;
         case DVD_STATE_BUSY:
-            file->status = RTFILE_STATUS_PENDING;
+            file->status = RTFILE_STATUS_BUSY;
             break;
         case DVD_STATE_CANCELED:
             file->status = RTFILE_STATUS_READY;
@@ -429,13 +430,13 @@ RwInt32 fn_8047B154(RtFile *file, RwInt32 unused) {
         case DVD_STATE_WAITING:
         case DVD_STATE_RETRY:
         default:
-            file->status = RTFILE_STATUS_PENDING;
+            file->status = RTFILE_STATUS_BUSY;
             break;
         }
         break;
     }
     if (file->field_0x18 && file->status == RTFILE_STATUS_READY) {
-        if (file->asyncStatus == RTFILE_ASYNC_READ) {
+        if (file->outstandingFileOp == RTFS_FILEOP_READ) {
             file->asyncResult =
                 (RwInt32)(file->position.supportValue - file->initialPos.supportValue);
         }
@@ -448,8 +449,8 @@ void fn_8047B384(RtFile *file) {
     DVDCancelAsync(&((RtGCNFile *)file)->fileInfo.cb, NULL);
 }
 
-RwInt32 fn_8047B3AC(RtFile *file) {
-    if (file->status != RTFILE_STATUS_FREE) {
+RtFileStatus fn_8047B3AC(RtFile *file) {
+    if (file->status != RTFILE_STATUS_CLOSED) {
         fn_8047B154(file, 0);
     }
     return file->status;

@@ -10,7 +10,7 @@ RwInt32 _rtFSInit(RtFileSystem *fileSystem, RwInt32 maxNbOpenFiles, const RwChar
 
     if (_rtFSManagerIsNewFSRegistrable()) {
         if (_rtFSManagerIsFSNameInUse(name)) {
-            return RTFS_ERROR_FSNAMEINUSE;
+            return RTFS_ERROR_FILESYSTEMNAMEINUSE;
         }
         rwstrcpy(fileSystem->name, name);
         fileSystem->maxNbOpenFiles = maxNbOpenFiles;
@@ -18,18 +18,18 @@ RwInt32 _rtFSInit(RtFileSystem *fileSystem, RwInt32 maxNbOpenFiles, const RwChar
         for (i = 0; i < maxNbOpenFiles; i++) {
             RtFile *file = fileSystem->getFile(fileSystem, i);
 
-            file->status = RTFILE_STATUS_FREE;
+            file->status = RTFILE_STATUS_CLOSED;
             file->field_0x18 = fileSystem->asyncMode;
         }
     } else {
-        return RTFS_ERROR_TOOMANYFS;
+        return RTFS_ERROR_TOOMANYFILESYSTEMS;
     }
     fileSystem->deviceName = NULL;
     result = RtFileSystemSetDeviceName(fileSystem, deviceName);
     if (result != RTFS_ERROR_NOERROR) {
         return result;
     }
-    fileSystem->field_0x8 = 2;
+    fileSystem->status = RTFS_STATUS_READY;
     fileSystem->registerNotify = NULL;
     fileSystem->unregisterNotify = NULL;
     return RTFS_ERROR_NOERROR;
@@ -84,7 +84,7 @@ RwChar *_rtFSBuildFileName(RwChar *buffer, RwInt32 bufferSize, const RwChar *pre
 }
 
 RwBool _rtFSFileExists(RtFileSystem *fileSystem, const RwChar *name) {
-    RtFile *file = _rtFSManagerFOpenOnFS(fileSystem, name, RTFILE_MODE_READ, NULL, NULL);
+    RtFile *file = _rtFSManagerFOpenOnFS(fileSystem, name, RTFILE_ACCESS_OPEN_READ, NULL, NULL);
 
     if (file != NULL) {
         fileSystem->fileClose(file);
@@ -124,7 +124,7 @@ RwInt32 RtFileSystemSetDeviceName(RtFileSystem *fileSystem, const RwChar *device
             RwMalloc(rwstrlen(deviceName) + 1, rwMEMHINTDUR_GLOBAL | rwID_FILESYSTEM);
         rwstrcpy(fileSystem->deviceName, deviceName);
     } else {
-        return RTFS_ERROR_DEVICENAMEINUSE;
+        return RTFS_ERROR_FILESYSTEMDEVICENAMEREGISTERED;
     }
     return RTFS_ERROR_NOERROR;
 }
@@ -145,20 +145,20 @@ void fn_804799C8(RtFile *file) {
          * (mr r6,r4) after the test for a position operation; separate locals for the operation
          * and the result move that copy or the register (at least 6 raw differing words, USA, in
          * every form tried). Revisit when the original form of the completion is found. */
-        RwInt32 value = file->asyncStatus;
+        RwInt32 value = file->outstandingFileOp;
 
-        if (value != RTFILE_ASYNC_IDLE && file->callBack != NULL) {
-            RwInt32 asyncStatus = value;
+        if (value != RTFS_FILEOP_NONE && file->callBack != NULL) {
+            RtFSFileOperation operation = value;
 
-            if (asyncStatus == RTFILE_ASYNC_SETPOSITION) {
+            if (operation == RTFS_FILEOP_SEEK) {
                 value = (RwInt32)file->position.supportValue;
             } else {
                 value = file->asyncResult;
             }
-            file->asyncStatus = RTFILE_ASYNC_IDLE;
-            file->callBack(file, value, file->status, asyncStatus, file->callBackData);
+            file->outstandingFileOp = RTFS_FILEOP_NONE;
+            file->callBack(file, value, file->status, operation, file->callBackData);
         } else {
-            file->asyncStatus = RTFILE_ASYNC_IDLE;
+            file->outstandingFileOp = RTFS_FILEOP_NONE;
         }
     }
 }

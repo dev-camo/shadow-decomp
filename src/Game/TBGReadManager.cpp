@@ -149,7 +149,7 @@ void TBGReadManager::Update(float dt) {
     SetLoading(true);
 
     UnkFileRequest_80045044 *request = &s_queues[queue]->request;
-    RtFile *file = RtFSManagerFOpen(request->path, RTFILE_MODE_READ, NULL, request);
+    RtFile *file = RtFSManagerFOpen(request->path, RTFILE_ACCESS_OPEN_READ, NULL, request);
     if (file != NULL) {
         if (request->data == NULL) {
             request->field_0x8 = static_cast<s32>(file->length.supportValue);

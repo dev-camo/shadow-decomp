@@ -19,53 +19,95 @@ typedef struct RtFileSystem RtFileSystem;
 /* The toolkit's plugin ID, for its memory hints (inferred) */
 #define rwID_FILESYSTEM 0x1BE
 
-/* The toolkit's results (inferred) */
-#define RTFS_ERROR_NOERROR 1
-#define RTFS_ERROR_TOOMANYFS 2       /* the manager has no room for another file system */
-#define RTFS_ERROR_FILENOTFOUND 3    /* a device could not find the file to open */
-#define RTFS_ERROR_BADMODE 4         /* a device cannot open the file in the requested mode */
-#define RTFS_ERROR_PATHTOOLONG 5     /* the path, with the device's prefix, is too long */
-#define RTFS_ERROR_FSNAMEINUSE 6     /* a file system of that name is registered */
-#define RTFS_ERROR_DEVICENAMEINUSE 7 /* a file system of that device name is registered */
+/* The errors of a file system */
+typedef enum RtFileSystemError {
+    RTFS_ERROR_NOERROR = 1,
+    RTFS_ERROR_TOOMANYFILESYSTEMS = 2,  /* the manager has no room for another file system */
+    RTFS_ERROR_FILENOTFOUND = 3,        /* a device could not find the file to open */
+    RTFS_ERROR_WRITEPROTECTED = 4,      /* a device cannot open the file in the requested mode */
+    RTFS_ERROR_FILENAMETOOLONG = 5,     /* the path, with the device's prefix, is too long */
+    RTFS_ERROR_FILESYSTEMNAMEINUSE = 6, /* a file system of that name is registered */
+    /* a file system of that device name is registered */
+    RTFS_ERROR_FILESYSTEMDEVICENAMEREGISTERED = 7,
+    RTFS_ERROR_TYPEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RtFileSystemError;
 
-/* The manager's errors, passed to its error callback (inferred) */
-#define RTFSM_ERROR_NOFILESYSTEM 4 /* opening a file without a file system */
-#define RTFSM_ERROR_TOOMANYFS 5    /* registering more file systems than it has room for */
-#define RTFSM_ERROR_FSNOTFOUND 6   /* no file system of that name or device */
-#define RTFSM_ERROR_FSREGISTERED 7 /* a file system of that name is registered */
-#define RTFSM_ERROR_NOFREEFILE 8   /* the file system has no free file */
+/* The errors of the file system manager, which its error callback gets */
+typedef enum RtFSManagerError {
+    RTFSM_ERROR_NOERROR = 1,
+    RTFSM_ERROR_INSTALL = 2,
+    RTFSM_ERROR_UNINSTALL = 3,
+    RTFSM_ERROR_INVALIDFS = 4,        /* opening a file without a file system */
+    RTFSM_ERROR_NOTREGISTRABLE = 5,   /* registering more file systems than it has room for */
+    RTFSM_ERROR_NOFS = 6,             /* no file system of that name or device */
+    RTFSM_ERROR_FSNAMEINUSE = 7,      /* a file system of that name is registered */
+    RTFSM_ERROR_TOOMANYOPENFILES = 8, /* the file system has no free file */
+    RTFSM_ERROR_TYPEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RtFSManagerError;
 
-/* A file's states (inferred) */
-#define RTFILE_STATUS_FREE 1    /* not open */
-#define RTFILE_STATUS_READY 2   /* open, with nothing pending */
-#define RTFILE_STATUS_PENDING 3 /* while an operation is pending */
-#define RTFILE_STATUS_ERROR 4   /* the last operation failed */
-#define RTFILE_STATUS_OPENING 5 /* taken by an open in progress */
+/* The states of a file system */
+typedef enum RtFileSystemStatus {
+    RTFS_STATUS_NOTREADY = 1,
+    RTFS_STATUS_READY = 2,
+    RTFS_STATUS_DOOROPEN = 3,
+    RTFS_STATUS_NOMEDIA = 4,
+    RTFS_STATUS_WRONGMEDIA = 5,
+    RTFS_STATUS_RETRYING = 6,
+    RTFS_STATUS_FATAL = 7,
+    RTFS_STATUS_TYPEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RtFileSystemStatus;
 
-/* A file's asynchronous operation states (inferred) */
-#define RTFILE_ASYNC_IDLE 1
-#define RTFILE_ASYNC_OPEN 2
-#define RTFILE_ASYNC_SETPOSITION 4 /* a seek; reports the new position when it completes */
-#define RTFILE_ASYNC_READ 5        /* a read; reports the bytes read when it completes */
+/* The states of a file */
+typedef enum RtFileStatus {
+    RTFILE_STATUS_CLOSED = 1,  /* not open */
+    RTFILE_STATUS_READY = 2,   /* open, with nothing pending */
+    RTFILE_STATUS_BUSY = 3,    /* while an operation is pending */
+    RTFILE_STATUS_ERROR = 4,   /* the last operation failed */
+    RTFILE_STATUS_OPENING = 5, /* taken by an open in progress */
+    RTFILE_STATUS_TYPEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RtFileStatus;
 
-/* The flags a file is opened with. Only the meanings of 4 and 8 are inferred and not established:
- * the "w", "a" and "r+" mode strings set them in combinations that do not fix their names. */
+/* The errors of a file */
+typedef enum RtFileError {
+    RTFILE_ERROR_NOERROR = 1,
+    RTFILE_ERROR_FILESYSTEM = 2,
+    RTFILE_ERROR_FILE = 3,
+    RTFILE_ERROR_DISKFULL = 4,
+    RTFILE_ERROR_TYPEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RtFileError;
+
+/* The asynchronous operations of a file */
+typedef enum RtFSFileOperation {
+    RTFS_FILEOP_NONE = 1,
+    RTFS_FILEOP_OPEN = 2,
+    RTFS_FILEOP_CLOSE = 3,
+    RTFS_FILEOP_SEEK = 4, /* a seek; reports the new position when it completes */
+    RTFS_FILEOP_READ = 5, /* a read; reports the bytes read when it completes */
+    RTFS_FILEOP_TYPEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RtFSFileOperation;
+
+/* The flags that a file is opened with */
 typedef enum RtFileAccessFlag {
-    RTFILE_MODE_READ = 0x1,
-    RTFILE_MODE_WRITE = 0x2,
-    RTFILE_MODE_FLAG4 = 0x4,
-    RTFILE_MODE_FLAG8 = 0x8,
-    RTFILE_MODE_ASYNC = 0x10 /* completion is reported to the file's callback */
+    RTFILE_ACCESS_OPEN_READ = 0x1,
+    RTFILE_ACCESS_OPEN_WRITE = 0x2,
+    RTFILE_ACCESS_OPEN_CREATE = 0x4,
+    RTFILE_ACCESS_OPEN_APPEND = 0x8,
+    RTFILE_ACCESS_OPEN_ASYNC = 0x10, /* completion is reported to the file's callback */
+    RTFILE_ACCESS_NO_BUFFERING = 0x20,
+    RTFILE_ACCESS_TYPEFORCEENUMSIZEINT = 0x7FFFFFFF
 } RtFileAccessFlag;
 
-/* The origins of a file system's set-position function (inferred) */
-#define RTFILE_POS_BEGIN 1
-#define RTFILE_POS_CURRENT 2
-#define RTFILE_POS_END 3
+/* The origins of a file system's set-position function */
+typedef enum RtFileSeekMethod {
+    RTFILE_POS_BEGIN = 1,
+    RTFILE_POS_CURRENT = 2,
+    RTFILE_POS_END = 3,
+    RTFILE_POS_TYPEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RtFileSeekMethod;
 
 /* Called when a file's asynchronous operation completes */
-typedef void (*RtFileCallBack)(RtFile *file, RwInt32 result, RwInt32 status, RwInt32 asyncStatus,
-                               void *data);
+typedef void (*RtFileCallBack)(RtFile *file, RwInt32 result, RwInt32 status,
+                               RtFSFileOperation operation, void *data);
 
 /* A 64-bit integer, or its two halves where a compiler has no such type. A file's position is an
  * aggregate in the original: fn_8047AC10 passes it to OSReport by copying its 8 bytes to the stack
@@ -84,13 +126,13 @@ CHECK_SIZEOF(RtInt64, 0x8);
 /* A file of a file system */
 struct RtFile {
     /* 0x00 */ RtInt64 length;
-    /* 0x08 */ RtInt64 position;    /* -1 when unknown */
-    /* 0x10 */ RtInt64 initialPos;  /* the position a read started at */
-    /* 0x18 */ RwBool field_0x18;   /* copied from its file system's asyncMode */
-    /* 0x1C */ RwInt32 priority;    /* of its device reads; 2 once opened */
-    /* 0x20 */ RwInt32 status;      /* RTFILE_STATUS_* */
-    /* 0x24 */ RwInt32 field_0x24;  /* 1 once opened, 2 after a refused write */
-    /* 0x28 */ RwInt32 asyncStatus; /* RTFILE_ASYNC_* */
+    /* 0x08 */ RtInt64 position;   /* -1 when unknown */
+    /* 0x10 */ RtInt64 initialPos; /* the position a read started at */
+    /* 0x18 */ RwBool field_0x18;  /* copied from its file system's asyncMode */
+    /* 0x1C */ RwInt32 priority;   /* of its device reads; 2 once opened */
+    /* 0x20 */ RtFileStatus status;
+    /* 0x24 */ RtFileError error; /* RTFILE_ERROR_FILESYSTEM after a refused write */
+    /* 0x28 */ RtFSFileOperation outstandingFileOp;
     /* 0x2C */ RwInt32 asyncResult; /* what an operation other than a seek reports */
     /* 0x30 */ RtFileCallBack callBack;
     /* 0x34 */ void *callBackData;
@@ -102,7 +144,7 @@ CHECK_SIZEOF(struct RtFile, 0x40);
 struct RtFileSystem {
     /* 0x00 */ RtFileSystem *next; /* in the manager's list */
     /* 0x04 */ RwInt32 maxNbOpenFiles;
-    /* 0x08 */ RwInt32 field_0x8;
+    /* 0x08 */ RtFileSystemStatus status;
     /* 0x0C */ RwChar *deviceName;
     /* 0x10 */ RwBool asyncMode; /* its files open asynchronously, reporting to their callbacks */
     /* 0x14 */ RtFile *(*getFile)(RtFileSystem *fileSystem, RwInt32 index);
@@ -110,17 +152,17 @@ struct RtFileSystem {
     /* 0x1C */ const RwChar *(*getPathPrefix)(RtFileSystem *fileSystem); /* put before paths */
     /* 0x20 */ void (*registerNotify)(RwChar *name);   /* told the name when registered */
     /* 0x24 */ void (*unregisterNotify)(RwChar *name); /* told the name when unregistered */
-    /* 0x28 */ RwInt32 (*fileOpen)(RtFileSystem *fileSystem, RtFile *file, const RwChar *name,
-                                   RwUInt32 mode);
+    /* 0x28 */ RtFileSystemError (*fileOpen)(RtFileSystem *fileSystem, RtFile *file,
+                                             const RwChar *name, RwUInt32 mode);
     /* 0x2C */ void (*fileClose)(RtFile *file);
     /* 0x30 */ RwUInt32 (*fileRead)(RtFile *file, void *buffer, RwUInt32 length);
     /* 0x34 */ RwUInt32 (*fileWrite)(RtFile *file, const void *buffer, RwUInt32 length);
     /* 0x38 */ RtInt64 (*fileSetPosition)(RtFile *file, RwInt32 offset,
-                                          RwInt32 origin);          /* the new position */
-    /* 0x3C */ RwInt32 (*fileUpdate)(RtFile *file, RwInt32 unused); /* polls; its status */
+                                          RtFileSeekMethod origin);      /* the new position */
+    /* 0x3C */ RtFileStatus (*fileUpdate)(RtFile *file, RwInt32 unused); /* polls; its status */
     /* 0x40 */ void (*fileAbort)(RtFile *file);
     /* 0x44 */ RwBool (*fileIsEOF)(RtFile *file);
-    /* 0x48 */ RwInt32 (*fileGetStatus)(RtFile *file);
+    /* 0x48 */ RtFileStatus (*fileGetStatus)(RtFile *file);
     /* 0x4C */ RwBool (*fileExists)(RtFileSystem *fileSystem, const RwChar *name);
     /* 0x50 */ RwChar name[8];
     /* 0x58 */ void *files; /* the implementation's array of its files */
@@ -155,8 +197,8 @@ typedef struct RtFSManager {
     /* 0x04 */ RwInt32 maxNbFS; /* 0 for no limit */
     /* 0x08 */ RwInt32 nbFS;
     /* 0x0C */ RwBool isInit;
-    /* 0x10 */ RwInt32 lastError;
-    /* 0x14 */ void (*errorCallBack)(RwInt32 error); /* RTFSM_ERROR_* */
+    /* 0x10 */ RtFSManagerError lastError;
+    /* 0x14 */ void (*errorCallBack)(RtFSManagerError error);
 } RtFSManager;
 CHECK_SIZEOF(RtFSManager, 0x18);
 
