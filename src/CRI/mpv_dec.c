@@ -130,9 +130,9 @@ Sint32 mpvdec_MotionSub(MPV mpv, MPV_MV *mv, Sint32 *vec, Sint32 *pred);
     if ((mpv)->ck.len - (q - (mpv)->ck.data) <= MPVDEC_REFILL_SIZE) {                              \
         SJCK rest;                                                                                 \
         SJ_SplitChunk(&(mpv)->ck, q - (mpv)->ck.data, &(mpv)->ck, &rest);                          \
-        SJ_PutChunk(sj, SJ_CK_FREE, &(mpv)->ck);                                                   \
-        SJ_UngetChunk(sj, SJ_CK_DATA, &rest);                                                      \
-        SJ_GetChunk(sj, SJ_CK_DATA, 0x7FFFFFFF, &(mpv)->ck);                                       \
+        SJ_PutChunk(sj, SJ_LIN_FREE, &(mpv)->ck);                                                  \
+        SJ_UngetChunk(sj, SJ_LIN_DATA, &rest);                                                     \
+        SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &(mpv)->ck);                                      \
         MPVDEC_START(mpv, bofs);                                                                   \
     }
 
@@ -143,8 +143,8 @@ Sint32 mpvdec_MotionSub(MPV mpv, MPV_MV *mv, Sint32 *vec, Sint32 *pred);
         SJCK rest;                                                                                 \
         q = (Uint8 *)(ptr - 2) + ((bitpos + 7) >> 3);                                              \
         SJ_SplitChunk(&(mpv)->ck, q - (mpv)->ck.data, &(mpv)->ck, &rest);                          \
-        SJ_PutChunk(sj, SJ_CK_FREE, &(mpv)->ck);                                                   \
-        SJ_UngetChunk(sj, SJ_CK_DATA, &rest);                                                      \
+        SJ_PutChunk(sj, SJ_LIN_FREE, &(mpv)->ck);                                                  \
+        SJ_UngetChunk(sj, SJ_LIN_DATA, &rest);                                                     \
     }
 
 /* Slice macroblock loop of a D picture (DC-only intra): address increments, intra DC decode,
@@ -163,7 +163,7 @@ Sint32 MPVDEC_DecDpicMb(MPV mpv, SJ sj) {
     Sint32 bofs;
     Uint8 *q;
 
-    SJ_GetChunk(sj, SJ_CK_DATA, 0x7FFFFFFF, &mpv->ck);
+    SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &mpv->ck);
     MPVDEC_START(mpv, mpv->bitofs);
     for (;;) {
         MPVBIT_PEEK(val, 23);
@@ -212,7 +212,7 @@ Sint32 MPVDEC_DecBpicMb(MPV mpv, SJ sj) {
     Uint8 *q;
 
     first = 1;
-    SJ_GetChunk(sj, SJ_CK_DATA, 0x7FFFFFFF, &mpv->ck);
+    SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &mpv->ck);
     MPVDEC_START(mpv, mpv->bitofs);
     for (;;) {
         MPVBIT_PEEK(val, 23);
@@ -360,7 +360,7 @@ Sint32 MPVDEC_DecPpicMb(MPV mpv, SJ sj) {
     Uint8 *q;
 
     first = 1;
-    SJ_GetChunk(sj, SJ_CK_DATA, 0x7FFFFFFF, &mpv->ck);
+    SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &mpv->ck);
     MPVDEC_START(mpv, mpv->bitofs);
     for (;;) {
         MPVBIT_PEEK(val, 23);
@@ -426,7 +426,7 @@ Sint32 MPVDEC_DecIpicMb(MPV mpv, SJ sj) {
     Sint32 bofs;
     Uint8 *q;
 
-    SJ_GetChunk(sj, SJ_CK_DATA, 0x7FFFFFFF, &mpv->ck);
+    SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &mpv->ck);
     MPVDEC_START(mpv, mpv->bitofs);
     for (;;) {
         MPVBIT_PEEK(val, 23);

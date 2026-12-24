@@ -15,8 +15,8 @@
 #define SFBUF_TR_NONE 9
 #define SFBUF_PRV_XSIZE 0x800
 
-static const SJUUID *sfbuf_sjmem_uuid;
-static const SJUUID *sfbuf_sjrbf_uuid;
+static const UUID *sfbuf_sjmem_uuid;
+static const UUID *sfbuf_sjrbf_uuid;
 
 /* The stream joint is a memory joint (UUID compare). (PS2 0x1A7D28) */
 static Bool sfbuf_IsSjmem(SJ sj) {
@@ -60,7 +60,7 @@ void SFBUF_GetFlowCnt(SJ sj, Sint32 *wcnt, Sint32 *rcnt) {
         *rcnt = SJRBF_GetFlowCnt(sj, 0, 1);
     } else if (sfbuf_IsSjmem(sj)) {
         *wcnt = SJMEM_GetBufSize(sj);
-        *rcnt = *wcnt - SJ_GetNumData(sj, SJ_CK_DATA);
+        *rcnt = *wcnt - SJ_GetNumData(sj, SJ_LIN_DATA);
     } else {
         *wcnt = 0;
         *rcnt = 0;
@@ -101,7 +101,7 @@ static Sint32 sfbuf_RingGetDataSizHn(SFBUF_HN *hn) {
     len2 = 0;
     sj = hn->w.u.ring.sup.sj;
     if (hn->w.used != 0 && sj != 0) {
-        sfbuf_PeekChunk(sj, SJ_CK_DATA, &ck1, &ck2);
+        sfbuf_PeekChunk(sj, SJ_LIN_DATA, &ck1, &ck2);
         len1 = ck1.len;
         len2 = ck2.len;
     }
@@ -190,7 +190,7 @@ Sint32 SFBUF_GetWTot(SFD sfd, Sint32 n) {
     wtot = hn->w.u.ring.wtot;
     rtot = hn->w.u.ring.rtot;
     if (wtot == 0 && rtot != 0) {
-        wtot = rtot + SJ_GetNumData(hn->w.u.ring.sup.sj, SJ_CK_DATA);
+        wtot = rtot + SJ_GetNumData(hn->w.u.ring.sup.sj, SJ_LIN_DATA);
     }
     if (wtot < 0) {
         wtot = 0x7FFFFFFF;
@@ -261,19 +261,19 @@ static inline Sint32 sfbuf_RingAddReadSub(SFD sfd, Sint32 n, Sint32 nbyte) {
     } else if (wk->used == 0 || sj == 0) {
         ret = 0;
     } else {
-        SJ_GetChunk(sj, SJ_CK_DATA, nbyte, &ck);
-        SJ_PutChunk(sj, SJ_CK_FREE, &ck);
+        SJ_GetChunk(sj, SJ_LIN_DATA, nbyte, &ck);
+        SJ_PutChunk(sj, SJ_LIN_FREE, &ck);
         if (ck.len < nbyte) {
             rest = nbyte - ck.len;
-            SJ_GetChunk(sj, SJ_CK_DATA, rest, &ck2);
-            SJ_PutChunk(sj, SJ_CK_FREE, &ck2);
+            SJ_GetChunk(sj, SJ_LIN_DATA, rest, &ck2);
+            SJ_PutChunk(sj, SJ_LIN_FREE, &ck2);
             if (ck2.len < rest) {
                 ret = SFLIB_SetErr(sfd, 0xFF00040B);
             }
         }
         if (n == 1) {
             sj2 = ring->sup.sj;
-            sfbuf_PeekChunk(sj2, SJ_CK_DATA, &ck1, &ckw);
+            sfbuf_PeekChunk(sj2, SJ_LIN_DATA, &ck1, &ckw);
             if ((ring->dlm_pos < ck1.data || ring->dlm_pos >= ck1.data + ck1.len) &&
                 (ring->dlm_pos < ckw.data || ring->dlm_pos >= ckw.data + ckw.len)) {
                 ring->dlm_pos = 0;
@@ -314,12 +314,12 @@ static inline Sint32 sfbuf_RingAddWriteSub(SFD sfd, Sint32 n, Sint32 nbyte) {
     } else if (wk->used == 0 || sj == 0) {
         ret = 0;
     } else {
-        SJ_GetChunk(sj, SJ_CK_FREE, nbyte, &ck);
-        SJ_PutChunk(sj, SJ_CK_DATA, &ck);
+        SJ_GetChunk(sj, SJ_LIN_FREE, nbyte, &ck);
+        SJ_PutChunk(sj, SJ_LIN_DATA, &ck);
         if (ck.len < nbyte) {
             rest = nbyte - ck.len;
-            SJ_GetChunk(sj, SJ_CK_FREE, rest, &ck2);
-            SJ_PutChunk(sj, SJ_CK_DATA, &ck2);
+            SJ_GetChunk(sj, SJ_LIN_FREE, rest, &ck2);
+            SJ_PutChunk(sj, SJ_LIN_DATA, &ck2);
             if (ck2.len < rest) {
                 ret = SFLIB_SetErr(sfd, 0xFF00040B);
             }
@@ -353,7 +353,7 @@ Sint32 SFBUF_RingGetRead(SFD sfd, Sint32 n, SFBUF_RINF *inf) {
     if (hn->w.used == 0 || sj == 0) {
         return 0;
     }
-    sfbuf_PeekChunk(sj, SJ_CK_DATA, &ck1, &ck2);
+    sfbuf_PeekChunk(sj, SJ_LIN_DATA, &ck1, &ck2);
     inf->ck1.data = ck1.data;
     inf->ck1.len = ck1.len;
     inf->ck2.data = ck2.data;
@@ -380,7 +380,7 @@ Sint32 SFBUF_RingGetWrite(SFD sfd, Sint32 n, SFBUF_RINF *inf) {
     if (hn->w.used == 0 || sj == 0) {
         return 0;
     }
-    sfbuf_PeekChunk(sj, SJ_CK_FREE, &ck1, &ck2);
+    sfbuf_PeekChunk(sj, SJ_LIN_FREE, &ck1, &ck2);
     inf->ck1.data = ck1.data;
     inf->ck1.len = ck1.len;
     inf->ck2.data = ck2.data;

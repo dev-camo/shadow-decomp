@@ -1,556 +1,595 @@
-/* CRI Stream Joint: ring buffer joint (sj_rbf.c, SJ/GC Ver.6.31). One buffer of bsize bytes
- * plus xsize extra bytes mirroring its start, so chunks crossing the wrap point stay
- * contiguous.
+/* CRI SJ (sj_rbf.c, SJ/GC Ver.6.31): the ring buffer as a joint. The buffer has bsize bytes. The
+ * xsize bytes behind it repeat its beginning, so that chunks across the end stay in one piece.
  *
- * Names, types and layout follow the RE4 GameCube decompilation of the same file. Each error
- * message is built from its code and a shared suffix; init/finish pair with the SJCRS init count.
- */
-#include "CRI/sj.h"
+ * Most public functions take the lock and call a worker, the static function with the same name in
+ * small letters. The names of sjrbf_Create, sjrbf_Reset and the workers for the chunks are known
+ * from Xenoblade Chronicles; the others are inferred from them.
+ *
+ * In the PS2 release SJRBF_GetUuid, SJRBF_EntryErrFunc, SJRBF_GetNumData, SJRBF_GetBufPtr,
+ * SJRBF_GetBufSize, SJRBF_GetXtrSize, SJRBF_SetFlowCnt and SJRBF_GetFlowCnt have no worker, take no
+ * lock and do not check the joint. The North American Xbox release has a worker for
+ * SJRBF_GetNumData, and the others check the joint themselves there, as they do here.
+ * (SJRBF_SetFlowCnt is not in it.) They may have had workers as well: the Xbox compiler expanded
+ * short ones. */
+#include <stddef.h>
 #include <string.h>
+
+#include "CRI/sj.h"
 #include "layout_check.h"
 
 #define SJRBF_MAX_OBJ 256
 
 typedef struct {
-    SJ_IF *vtbl;                            /* 0x00 */
-    Sint32 used;                            /* 0x04 */
-    const SJUUID *uuid;                     /* 0x08 */
-    Sint32 ndata;                           /* 0x0C data bytes in the buffer */
-    Sint32 nfree;                           /* 0x10 free bytes in the buffer */
-    Sint32 wrofs;                           /* 0x14 next free (write) position */
-    Sint32 rdofs;                           /* 0x18 next data (read) position */
-    Uint8 *buf;                             /* 0x1C */
-    Sint32 bsize;                           /* 0x20 */
-    Sint32 xsize;                           /* 0x24 extra bytes mirroring the buffer start */
-    Sint32 flow[2][2];                      /* 0x28 [id][0 = got, 1 = put] byte counters */
-    void (*errfunc)(void *obj, Char8 *msg); /* 0x38 */
-    void *errobj;                           /* 0x3C */
+    SJ_IF *vtbl;                              /* 0x00 */
+    Sint32 used;                              /* 0x04 */
+    const UUID *uuid;                         /* 0x08 */
+    Sint32 ndata;                             /* 0x0C data bytes in the buffer */
+    Sint32 nroom;                             /* 0x10 free bytes in the buffer */
+    Sint32 wpos;                              /* 0x14 next free (write) position */
+    Sint32 rpos;                              /* 0x18 next data (read) position */
+    Sint8 *buf;                               /* 0x1C */
+    Sint32 bsize;                             /* 0x20 */
+    Sint32 xsize;                             /* 0x24 extra bytes mirroring the buffer start */
+    Sint32 flow[2][2];                        /* 0x28 [id][0 = taken, 1 = put] byte counters */
+    void (*errfunc)(void *obj, Sint32 ecode); /* 0x38 */
+    void *errobj;                             /* 0x3C */
 } SJRBF_OBJ;
+
 CHECK_SIZEOF(SJRBF_OBJ, 0x40);
 
 /* build string: unreferenced, but kept in the original data */
 static const Char8 sj_build[] = "\nSJ/GC Ver.6.31 Build:Feb 28 2005 15:48:28\n";
 
-const SJUUID sjrbf_uuid = {{0x3B, 0x9A, 0x9E, 0x81, 0x0D, 0xBB, 0x11, 0xD2, 0xA6, 0xBF, 0x44, 0x45,
-                            0x53, 0x54, 0x00, 0x00}};
+static const UUID sjrbf_uuid = {
+    0x3B9A9E81, 0x0DBB, 0x11D2, {0xA6, 0xBF, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}};
 
-void SJRBF_Destroy(SJRBF_OBJ *sj);
-const SJUUID *SJRBF_GetUuid(SJRBF_OBJ *sj);
-void SJRBF_Reset(SJRBF_OBJ *sj);
-void SJRBF_GetChunk(SJRBF_OBJ *sj, Sint32 id, Sint32 nbyte, SJCK *ck);
-void SJRBF_UngetChunk(SJRBF_OBJ *sj, Sint32 id, SJCK *ck);
-void SJRBF_PutChunk(SJRBF_OBJ *sj, Sint32 id, SJCK *ck);
-Sint32 SJRBF_GetNumData(SJRBF_OBJ *sj, Sint32 id);
-Sint32 SJRBF_IsGetChunk(SJRBF_OBJ *sj, Sint32 id, Sint32 nbyte, Sint32 *rbyte);
-void SJRBF_EntryErrFunc(SJRBF_OBJ *sj, void (*func)(void *obj, Char8 *msg), void *obj);
-void SJRBF_Error(void *obj, Char8 *msg);
+void SJRBF_Destroy(SJ sj);
+
+const UUID *SJRBF_GetUuid(SJ sj);
+
+void SJRBF_Reset(SJ sj);
+
+void SJRBF_GetChunk(SJ sj, Sint32 id, Sint32 nbyte, SJCK *ck);
+
+void SJRBF_UngetChunk(SJ sj, Sint32 id, SJCK *ck);
+
+void SJRBF_PutChunk(SJ sj, Sint32 id, SJCK *ck);
+
+Sint32 SJRBF_GetNumData(SJ sj, Sint32 id);
+
+Sint32 SJRBF_IsGetChunk(SJ sj, Sint32 id, Sint32 nbyte, Sint32 *rbyte);
+
+void SJRBF_EntryErrFunc(SJ sj, void (*func)(void *obj, Sint32 ecode), void *obj);
 
 SJ_IF sjrbf_vtbl = {
-    0,
-    0,
-    0,
-    (void (*)(SJ))SJRBF_Destroy,
-    (const SJUUID *(*)(SJ))SJRBF_GetUuid,
-    (void (*)(SJ))SJRBF_Reset,
-    (void (*)(SJ, Sint32, Sint32, SJCK *))SJRBF_GetChunk,
-    (void (*)(SJ, Sint32, SJCK *))SJRBF_UngetChunk,
-    (void (*)(SJ, Sint32, SJCK *))SJRBF_PutChunk,
-    (Sint32 (*)(SJ, Sint32))SJRBF_GetNumData,
-    (Sint32 (*)(SJ, Sint32, Sint32, Sint32 *))SJRBF_IsGetChunk,
-    (void (*)(SJ, void (*)(void *, Char8 *), void *))SJRBF_EntryErrFunc,
+    NULL,
+    NULL,
+    NULL,
+    SJRBF_Destroy,
+    SJRBF_GetUuid,
+    SJRBF_Reset,
+    SJRBF_GetChunk,
+    SJRBF_UngetChunk,
+    SJRBF_PutChunk,
+    SJRBF_GetNumData,
+    SJRBF_IsGetChunk,
+    SJRBF_EntryErrFunc,
 };
 
 Sint32 sjrbf_init_cnt = 0;
-static SJRBF_OBJ sjrbf_obj[SJRBF_MAX_OBJ];
 
-/* Reports "<code> : <text>" through SJERR_CallErr. */
-#define SJRBF_ERR(code, text)                                                                      \
-    {                                                                                              \
-        Char8 msg[64];                                                                             \
-        strcpy(msg, code);                                                                         \
-        strcat(msg, text);                                                                         \
-        SJERR_CallErr(msg);                                                                        \
-    }
+SJRBF_OBJ sjrbf_obj[SJRBF_MAX_OBJ];
 
-#define SJRBF_CALL_ERR(sj)                                                                         \
-    if ((sj)->errfunc != 0) {                                                                      \
-        (sj)->errfunc((sj)->errobj, SJ_ERR_PRM);                                                   \
-    }
+static void sjrbf_Init(void);
+static void sjrbf_Finish(void);
+static SJRBF_OBJ *sjrbf_Create(Sint8 *buf, Sint32 bsize, Sint32 xsize);
+static void sjrbf_Destroy(SJRBF_OBJ *sjrbf);
+static void sjrbf_Reset(SJRBF_OBJ *sjrbf);
+static Sint32 sjrbf_GetNumData(SJRBF_OBJ *sjrbf, Sint32 id);
+static void sjrbf_GetChunk(SJRBF_OBJ *sjrbf, Sint32 id, Sint32 nbyte, SJCK *ck);
+static void sjrbf_PutChunk(SJRBF_OBJ *sjrbf, Sint32 id, SJCK *ck);
+static void sjrbf_UngetChunk(SJRBF_OBJ *sjrbf, Sint32 id, SJCK *ck);
+static Sint32 sjrbf_IsGetChunk(SJRBF_OBJ *sjrbf, Sint32 id, Sint32 nbyte, Sint32 *rbyte);
 
-/* Byte counters of one side: flow[id][0] = bytes taken with GetChunk, [1] = bytes returned with
- * PutChunk (debug/statistics). */
-Sint32 SJRBF_GetFlowCnt(SJ handle, Sint32 id, Sint32 dir) {
-    SJRBF_OBJ *sj = (SJRBF_OBJ *)handle;
-    Sint32 ret;
-
-    SJCRS_Lock();
-    if (sj == 0) {
-        SJRBF_ERR("E2004090229", " : NULL pointer is specified.");
-        ret = 0;
-    } else if (sj->used == 0) {
-        SJRBF_ERR("E2004090230", " : Specified handle is invalid.");
-        ret = 0;
-    } else {
-        ret = sj->flow[id][dir];
-    }
-    SJCRS_Unlock();
-    return ret;
+/* Default error callback of a joint: reports "SJRBF Error". */
+void SJRBF_Error(void *obj, Sint32 ecode) {
+    SJERR_CallErr("SJRBF Error");
 }
 
-/* Matching workaround: stand-in for a function the linker stripped from the game. The body is not
- * the original's. Its error codes E2004090227 and E2004090228 fall in the numbering gap between
- * those of the surviving functions and no surviving function uses them; storing the addresses
- * keeps the references. Without it these literals are missing from .rodata (measured by compiling
- * without it). Revisit when the stripped code is known. */
-static void sjrbf_RodataOrder(const Char8 **out) {
-    out[0] = "E2004090227";
-    out[1] = "E2004090228";
+/* Reports the two parts of a message as one (0x1567F0 in the PS2 release; the name is inferred). */
+static void sjrbf_CallErr(const Char8 *code, const Char8 *text) {
+    Char8 msg[64];
+
+    strcpy(msg, code);
+    strcat(msg, text);
+    SJERR_CallErr(msg);
 }
 
-/* The extra (mirror) area size in bytes. */
-Sint32 SJRBF_GetXtrSize(SJ handle) {
-    SJRBF_OBJ *sj = (SJRBF_OBJ *)handle;
-    Sint32 ret;
-
-    SJCRS_Lock();
-    if (sj == 0) {
-        SJRBF_ERR("E2004090225", " : NULL pointer is specified.");
-        ret = 0;
-    } else if (sj->used == 0) {
-        SJRBF_ERR("E2004090226", " : Specified handle is invalid.");
-        ret = 0;
-    } else {
-        ret = sj->xsize;
-    }
-    SJCRS_Unlock();
-    return ret;
-}
-
-/* The ring size in bytes. */
-Sint32 SJRBF_GetBufSize(SJ handle) {
-    SJRBF_OBJ *sj = (SJRBF_OBJ *)handle;
-    Sint32 ret;
-
-    SJCRS_Lock();
-    if (sj == 0) {
-        SJRBF_ERR("E2004090223", " : NULL pointer is specified.");
-        ret = 0;
-    } else if (sj->used == 0) {
-        SJRBF_ERR("E2004090224", " : Specified handle is invalid.");
-        ret = 0;
-    } else {
-        ret = sj->bsize;
-    }
-    SJCRS_Unlock();
-    return ret;
-}
-
-/* The ring buffer base; ADXSJD/AXRNA use it to turn chunk pointers into ring offsets. */
-void *SJRBF_GetBufPtr(SJ handle) {
-    SJRBF_OBJ *sj = (SJRBF_OBJ *)handle;
-    void *ret;
-
-    SJCRS_Lock();
-    if (sj == 0) {
-        SJRBF_ERR("E2004090221", " : NULL pointer is specified.");
-        ret = 0;
-    } else if (sj->used == 0) {
-        SJRBF_ERR("E2004090222", " : Specified handle is invalid.");
-        ret = 0;
-    } else {
-        ret = sj->buf;
-    }
-    SJCRS_Unlock();
-    return ret;
-}
-
-/* Whether a GetChunk of `nbyte` on side `id` would return the full amount; *rbyte gets the amount
- * actually available contiguously (bounded by the wrap point + mirror). */
-Sint32 SJRBF_IsGetChunk(SJRBF_OBJ *sj, Sint32 id, Sint32 nbyte, Sint32 *rbyte) {
-    Sint32 ret;
-    Sint32 n;
-
-    SJCRS_Lock();
-    if (sj == 0) {
-        SJRBF_ERR("E2004090217", " : NULL pointer is specified.");
-        ret = 0;
-    } else if (sj->used == 0) {
-        SJRBF_ERR("E2004090218", " : Specified handle is invalid.");
-        ret = 0;
-    } else {
-        if (id == SJ_CK_FREE) {
-            n = sj->bsize - sj->wrofs + sj->xsize;
-            if (sj->nfree < n) {
-                n = sj->nfree;
-            }
-            ret = nbyte;
-            if (n < nbyte) {
-                ret = n;
-            }
-        } else if (id == SJ_CK_DATA) {
-            n = sj->bsize - sj->rdofs + sj->xsize;
-            if (sj->ndata < n) {
-                n = sj->ndata;
-            }
-            ret = nbyte;
-            if (n < nbyte) {
-                ret = n;
-            }
-        } else {
-            ret = 0;
-            SJRBF_CALL_ERR(sj);
-        }
-        *rbyte = ret;
-        if (ret != nbyte) {
-            ret = 0;
-        } else {
-            ret = 1;
-        }
-    }
-    SJCRS_Unlock();
-    return ret;
-}
-
-/* Gives back the tail of the last GetChunk on side `id` (only the most recent chunk can be
- * ungotten: the chunk must end where the side's cursor now stands); rewinds the cursor and the
- * count. */
-void sjrbf_UngetChunk(SJRBF_OBJ *sj, Sint32 id, SJCK *ck) {
-    Sint32 ofs;
-    Sint32 pos;
-
-    if (sj == 0) {
-        SJRBF_ERR("E2004090215", " : NULL pointer is specified.");
-        return;
-    }
-    if (sj->used == 0) {
-        SJRBF_ERR("E2004090216", " : Specified handle is invalid.");
-        return;
-    }
-    if (sj->bsize == 0) {
-        SJRBF_ERR("E2004090220", " : Illegal buffer size.");
-        return;
-    }
-    if (ck->len <= 0 || ck->data == 0) {
-        return;
-    }
-    if (id == SJ_CK_FREE) {
-        ofs = (sj->wrofs + sj->bsize - ck->len) % sj->bsize;
-        pos = (ck->data - sj->buf) % sj->bsize;
-        if (ofs == pos) {
-            sj->wrofs = ofs;
-            sj->nfree += ck->len;
-        } else {
-            SJRBF_CALL_ERR(sj);
-        }
-        sj->flow[SJ_CK_FREE][0] -= ck->len;
-    } else if (id == SJ_CK_DATA) {
-        ofs = (sj->rdofs + sj->bsize - ck->len) % sj->bsize;
-        pos = (ck->data - sj->buf) % sj->bsize;
-        if (ofs == pos) {
-            sj->rdofs = ofs;
-            sj->ndata += ck->len;
-        } else {
-            SJRBF_CALL_ERR(sj);
-        }
-        sj->flow[SJ_CK_DATA][0] -= ck->len;
-    } else {
-        ck->len = 0;
-        ck->data = 0;
-        SJRBF_CALL_ERR(sj);
-    }
-}
-
-/* Locked wrapper of sjrbf_UngetChunk (SJCRS: interrupts off). */
-void SJRBF_UngetChunk(SJRBF_OBJ *sj, Sint32 id, SJCK *ck) {
-    SJCRS_Lock();
-    sjrbf_UngetChunk(sj, id, ck);
-    SJCRS_Unlock();
-}
-
-/* Hands a chunk to the other side: a DATA put makes the bytes readable (mirroring the bytes that
- * lie in the first xsize bytes to the tail copy, and bytes written past bsize back to the start), a
- * FREE put releases consumed bytes for writing. */
-void sjrbf_PutChunk(SJRBF_OBJ *sj, Sint32 id, SJCK *ck) {
-    Sint32 ofs;
-    Sint32 n;
-
-    if (sj == 0) {
-        SJRBF_ERR("E2004090213", " : NULL pointer is specified.");
-        return;
-    }
-    if (sj->used == 0) {
-        SJRBF_ERR("E2004090214", " : Specified handle is invalid.");
-        return;
-    }
-    if (ck->len <= 0 || ck->data == 0) {
-        return;
-    }
-    if (id == SJ_CK_DATA) {
-        /* data written into the first xsize bytes is mirrored behind the buffer end */
-        ofs = ck->data - sj->buf;
-        if (ofs < sj->xsize) {
-            n = sj->xsize - ofs;
-            if (ck->len < n) {
-                n = ck->len;
-            }
-            memcpy(&sj->buf[sj->bsize + ofs], ck->data, n);
-        }
-        /* data written into the extra area is mirrored to the buffer start */
-        ofs = (ck->data - sj->buf) + ck->len;
-        if (ofs > sj->bsize) {
-            n = ofs - sj->bsize;
-            if (ck->len < n) {
-                n = ck->len;
-            }
-            memcpy(sj->buf, sj->buf + (ofs - n), n);
-        }
-        sj->ndata += ck->len;
-        sj->flow[SJ_CK_DATA][1] += ck->len;
-    } else if (id == SJ_CK_FREE) {
-        sj->nfree += ck->len;
-        sj->flow[SJ_CK_FREE][1] += ck->len;
-    } else {
-        ck->len = 0;
-        ck->data = 0;
-        SJRBF_CALL_ERR(sj);
-    }
-}
-
-/* Locked wrapper of sjrbf_PutChunk. */
-void SJRBF_PutChunk(SJRBF_OBJ *sj, Sint32 id, SJCK *ck) {
-    SJCRS_Lock();
-    sjrbf_PutChunk(sj, id, ck);
-    SJCRS_Unlock();
-}
-
-/* Takes up to `nbyte` contiguous bytes from side `id` (FREE = writable space at wrofs, DATA =
- * readable bytes at rdofs); contiguous means up to the ring end plus the mirror area. Advances the
- * side's cursor and count; ck->len may be less than asked. */
-void sjrbf_GetChunk(SJRBF_OBJ *sj, Sint32 id, Sint32 nbyte, SJCK *ck) {
-    Sint32 n;
-
-    if (sj == 0) {
-        SJRBF_ERR("E2004090211", " : NULL pointer is specified.");
-        return;
-    }
-    if (sj->used == 0) {
-        SJRBF_ERR("E2004090212", " : Specified handle is invalid.");
-        return;
-    }
-    if (sj->bsize == 0) {
-        SJRBF_ERR("E2004090219", " : Illegal buffer size.");
-        return;
-    }
-    if (id == SJ_CK_FREE) {
-        n = sj->bsize - sj->wrofs + sj->xsize;
-        if (sj->nfree < n) {
-            n = sj->nfree;
-        }
-        ck->len = n;
-        if (ck->len < nbyte) {
-            nbyte = ck->len;
-        }
-        ck->len = nbyte;
-        ck->data = sj->buf + sj->wrofs;
-        sj->wrofs = (sj->wrofs + ck->len) % sj->bsize;
-        sj->nfree -= ck->len;
-        sj->flow[SJ_CK_FREE][0] += ck->len;
-    } else if (id == SJ_CK_DATA) {
-        n = sj->bsize - sj->rdofs + sj->xsize;
-        if (sj->ndata < n) {
-            n = sj->ndata;
-        }
-        ck->len = n;
-        if (ck->len < nbyte) {
-            nbyte = ck->len;
-        }
-        ck->len = nbyte;
-        ck->data = sj->buf + sj->rdofs;
-        sj->rdofs = (sj->rdofs + ck->len) % sj->bsize;
-        sj->ndata -= ck->len;
-        sj->flow[SJ_CK_DATA][0] += ck->len;
-    } else {
-        ck->len = 0;
-        ck->data = 0;
-        SJRBF_CALL_ERR(sj);
-    }
-}
-
-/* Locked wrapper of sjrbf_GetChunk. */
-void SJRBF_GetChunk(SJRBF_OBJ *sj, Sint32 id, Sint32 nbyte, SJCK *ck) {
-    SJCRS_Lock();
-    sjrbf_GetChunk(sj, id, nbyte, ck);
-    SJCRS_Unlock();
-}
-
-/* Bytes available on side `id` (DATA readable, FREE writable) in the whole ring. */
-Sint32 SJRBF_GetNumData(SJRBF_OBJ *sj, Sint32 id) {
-    Sint32 ret;
-
-    SJCRS_Lock();
-    if (sj == 0) {
-        SJRBF_ERR("E2004090209", " : NULL pointer is specified.");
-        ret = 0;
-    } else if (sj->used == 0) {
-        SJRBF_ERR("E2004090210", " : Specified handle is invalid.");
-        ret = 0;
-    } else if (id == SJ_CK_DATA) {
-        ret = sj->ndata;
-    } else if (id == SJ_CK_FREE) {
-        ret = sj->nfree;
-    } else {
-        SJRBF_CALL_ERR(sj);
-        ret = 0;
-    }
-    SJCRS_Unlock();
-    return ret;
-}
-
-/* Empties the ring: all bytes free, both cursors at 0, counters cleared.
- *
- * Matching workaround: as in sjmem_Reset, the two error reports are written out with a separate
- * message buffer each, declared in this order, instead of SJRBF_ERR. With SJRBF_ERR, or with the
- * buffers declared in the other order, SJRBF_Create and SJRBF_Reset differ in 6 words each (same
- * lengths): these buffers give the original's stack slots where sjrbf_Reset is inlined. Revisit
- * when the original macro shape is found.
- */
-static inline void sjrbf_Reset(SJRBF_OBJ *sj) {
-    Char8 msg_invalid[64];
-    Char8 msg_null[64];
-
-    if (sj == 0) {
-        strcpy(msg_null, "E2004090207");
-        strcat(msg_null, " : NULL pointer is specified.");
-        SJERR_CallErr(msg_null);
-    } else if (sj->used == 0) {
-        strcpy(msg_invalid, "E2004090208");
-        strcat(msg_invalid, " : Specified handle is invalid.");
-        SJERR_CallErr(msg_invalid);
-    } else {
-        sj->ndata = 0;
-        sj->nfree = sj->bsize;
-        sj->wrofs = 0;
-        sj->rdofs = 0;
-        sj->flow[0][0] = 0;
-        sj->flow[0][1] = 0;
-        sj->flow[1][0] = 0;
-        sj->flow[1][1] = 0;
-    }
-}
-
-/* Locked wrapper of sjrbf_Reset (ADXT_Stop / ADXRNA_SetPlaySw(0) reset their rings this way). */
-void SJRBF_Reset(SJRBF_OBJ *sj) {
-    SJCRS_Lock();
-    sjrbf_Reset(sj);
-    SJCRS_Unlock();
-}
-
-/* Replaces the per-joint error callback (default SJRBF_Error). */
-void SJRBF_EntryErrFunc(SJRBF_OBJ *sj, void (*func)(void *obj, Char8 *msg), void *obj) {
-    SJCRS_Lock();
-    if (sj == 0) {
-        SJRBF_ERR("E2004090205", " : NULL pointer is specified.");
-    } else if (sj->used == 0) {
-        SJRBF_ERR("E2004090206", " : Specified handle is invalid.");
-    } else {
-        sj->errfunc = func;
-        sj->errobj = obj;
-    }
-    SJCRS_Unlock();
-}
-
-/* The ring-buffer joint's class UUID. */
-const SJUUID *SJRBF_GetUuid(SJRBF_OBJ *sj) {
-    const SJUUID *ret;
-
-    SJCRS_Lock();
-    if (sj == 0) {
-        SJRBF_ERR("E2004090203", " : NULL pointer is specified.");
-        ret = 0;
-    } else if (sj->used == 0) {
-        SJRBF_ERR("E2004090204", " : Specified handle is invalid.");
-        ret = 0;
-    } else {
-        ret = sj->uuid;
-    }
-    SJCRS_Unlock();
-    return ret;
-}
-
-/* Clears the object (the caller owns the buffer memory). */
-void SJRBF_Destroy(SJRBF_OBJ *sj) {
-    SJCRS_Lock();
-    if (sj == 0) {
-        SJRBF_ERR("E2004090201", " : NULL pointer is specified.");
-    } else if (sj->used == 0) {
-        SJRBF_ERR("E2004090202", " : Specified handle is invalid.");
-    } else {
-        memset(sj, 0, sizeof(SJRBF_OBJ));
-        sj->used = 0;
-    }
-    SJCRS_Unlock();
-}
-
-/* Index of the first unused slot (256 = full). */
-static inline Sint32 sjrbf_SearchFreeObj(void) {
-    Sint32 i;
-
-    for (i = 0; i < SJRBF_MAX_OBJ; i++) {
-        if (sjrbf_obj[i].used == 0) {
-            break;
-        }
-    }
-    return i;
-}
-
-/* Creates a ring-buffer joint over the caller's `buf` (`bsize` bytes + `xsize` mirror bytes after
- * it), empty. */
-SJ SJRBF_Create(void *buf, Sint32 bsize, Sint32 xsize) {
-    SJRBF_OBJ *sj;
-    Sint32 i;
-
-    SJCRS_Lock();
-    i = sjrbf_SearchFreeObj();
-    if (i == SJRBF_MAX_OBJ) {
-        sj = 0;
-    } else {
-        sj = &sjrbf_obj[i];
-        sj->used = 1;
-        sj->vtbl = &sjrbf_vtbl;
-        sj->buf = buf;
-        sj->bsize = bsize;
-        sj->xsize = xsize;
-        sj->uuid = &sjrbf_uuid;
-        sj->errfunc = SJRBF_Error;
-        sj->errobj = sj;
-        sjrbf_Reset(sj);
-    }
-    SJCRS_Unlock();
-    return (SJ)sj;
-}
-
-/* Clears the object table on the last release. */
-void SJRBF_Finish(void) {
-    SJCRS_Lock();
-    if (--sjrbf_init_cnt == 0) {
-        memset(sjrbf_obj, 0, sizeof(sjrbf_obj));
-    }
-    SJCRS_Unlock();
-    SJCRS_Finish();
-}
-
-/* Clears the object table on the first init (called by ADXT_Init). */
+/* Clears the table on the first init. */
 void SJRBF_Init(void) {
     SJCRS_Init();
     SJCRS_Lock();
+    sjrbf_Init();
+    SJCRS_Unlock();
+}
+
+static void sjrbf_Init(void) {
     if (sjrbf_init_cnt == 0) {
         memset(sjrbf_obj, 0, sizeof(sjrbf_obj));
     }
     sjrbf_init_cnt++;
+}
+
+/* Clears the table on the last release. */
+void SJRBF_Finish(void) {
+    SJCRS_Lock();
+    sjrbf_Finish();
+    SJCRS_Unlock();
+    SJCRS_Finish();
+}
+
+static void sjrbf_Finish(void) {
+    if (--sjrbf_init_cnt == 0) {
+        memset(sjrbf_obj, 0, sizeof(sjrbf_obj));
+    }
+}
+
+/* Creates an empty ring over the caller's `buf`, which has `bsize` bytes plus `xsize` for the
+ * mirror. NULL when all slots are in use. */
+SJ SJRBF_Create(Sint8 *buf, Sint32 bsize, Sint32 xsize) {
+    SJRBF_OBJ *sjrbf;
+
+    SJCRS_Lock();
+    sjrbf = sjrbf_Create(buf, bsize, xsize);
+    SJCRS_Unlock();
+    return (SJ)sjrbf;
+}
+
+static SJRBF_OBJ *sjrbf_Create(Sint8 *buf, Sint32 bsize, Sint32 xsize) {
+    SJRBF_OBJ *sjrbf;
+    Sint32 i;
+
+    for (i = 0; i < SJRBF_MAX_OBJ; i++) {
+        if (!sjrbf_obj[i].used) {
+            break;
+        }
+    }
+    if (i == SJRBF_MAX_OBJ) {
+        return NULL;
+    }
+    sjrbf = &sjrbf_obj[i];
+    sjrbf->used = TRUE;
+    sjrbf->vtbl = &sjrbf_vtbl;
+    sjrbf->buf = buf;
+    sjrbf->bsize = bsize;
+    sjrbf->xsize = xsize;
+    sjrbf->uuid = &sjrbf_uuid;
+    sjrbf->errfunc = SJRBF_Error;
+    sjrbf->errobj = sjrbf;
+    sjrbf_Reset(sjrbf);
+    return sjrbf;
+}
+
+/* Frees the slot. The buffer belongs to the caller. */
+void SJRBF_Destroy(SJ sj) {
+    SJRBF_OBJ *sjrbf = (SJRBF_OBJ *)sj;
+
+    SJCRS_Lock();
+    sjrbf_Destroy(sjrbf);
     SJCRS_Unlock();
 }
 
-/* Default per-joint error callback: reports "SJRBF Error" through SJERR. */
-void SJRBF_Error(void *obj, Char8 *msg) {
-    SJERR_CallErr("SJRBF Error");
+static void sjrbf_Destroy(SJRBF_OBJ *sjrbf) {
+    if (sjrbf == NULL) {
+        sjrbf_CallErr("E2004090201", " : NULL pointer is specified.");
+        return;
+    }
+    if (!sjrbf->used) {
+        sjrbf_CallErr("E2004090202", " : Specified handle is invalid.");
+        return;
+    }
+    memset(sjrbf, 0, sizeof(SJRBF_OBJ));
+    sjrbf->used = FALSE;
+}
+
+/* The UUID that tells a ring buffer joint from the other kinds. */
+const UUID *SJRBF_GetUuid(SJ sj) {
+    SJRBF_OBJ *sjrbf = (SJRBF_OBJ *)sj;
+    const UUID *uuid;
+
+    SJCRS_Lock();
+    if (sjrbf == NULL) {
+        sjrbf_CallErr("E2004090203", " : NULL pointer is specified.");
+        uuid = NULL;
+    } else if (!sjrbf->used) {
+        sjrbf_CallErr("E2004090204", " : Specified handle is invalid.");
+        uuid = NULL;
+    } else {
+        uuid = sjrbf->uuid;
+    }
+    SJCRS_Unlock();
+    return uuid;
+}
+
+/* Replaces the error callback of the joint. */
+void SJRBF_EntryErrFunc(SJ sj, void (*func)(void *obj, Sint32 ecode), void *obj) {
+    SJRBF_OBJ *sjrbf = (SJRBF_OBJ *)sj;
+
+    SJCRS_Lock();
+    if (sjrbf == NULL) {
+        sjrbf_CallErr("E2004090205", " : NULL pointer is specified.");
+    } else if (!sjrbf->used) {
+        sjrbf_CallErr("E2004090206", " : Specified handle is invalid.");
+    } else {
+        sjrbf->errfunc = func;
+        sjrbf->errobj = obj;
+    }
+    SJCRS_Unlock();
+}
+
+/* Empties the ring: all bytes free, both positions at 0, counters cleared. */
+void SJRBF_Reset(SJ sj) {
+    SJRBF_OBJ *sjrbf = (SJRBF_OBJ *)sj;
+
+    SJCRS_Lock();
+    sjrbf_Reset(sjrbf);
+    SJCRS_Unlock();
+}
+
+static void sjrbf_Reset(SJRBF_OBJ *sjrbf) {
+    if (sjrbf == NULL) {
+        sjrbf_CallErr("E2004090207", " : NULL pointer is specified.");
+        return;
+    }
+    if (!sjrbf->used) {
+        sjrbf_CallErr("E2004090208", " : Specified handle is invalid.");
+        return;
+    }
+    sjrbf->ndata = 0;
+    sjrbf->nroom = sjrbf->bsize;
+    sjrbf->wpos = 0;
+    sjrbf->rpos = 0;
+    sjrbf->flow[SJ_LIN_FREE][0] = 0;
+    sjrbf->flow[SJ_LIN_FREE][1] = 0;
+    sjrbf->flow[SJ_LIN_DATA][0] = 0;
+    sjrbf->flow[SJ_LIN_DATA][1] = 0;
+}
+
+/* The bytes on one side of the whole ring: data to read or free space to write to. */
+Sint32 SJRBF_GetNumData(SJ sj, Sint32 id) {
+    SJRBF_OBJ *sjrbf = (SJRBF_OBJ *)sj;
+    Sint32 nbyte;
+
+    SJCRS_Lock();
+    nbyte = sjrbf_GetNumData(sjrbf, id);
+    SJCRS_Unlock();
+    return nbyte;
+}
+
+/* (0x32C780 in the North American Xbox release) */
+static Sint32 sjrbf_GetNumData(SJRBF_OBJ *sjrbf, Sint32 id) {
+    if (sjrbf == NULL) {
+        sjrbf_CallErr("E2004090209", " : NULL pointer is specified.");
+        return 0;
+    }
+    if (!sjrbf->used) {
+        sjrbf_CallErr("E2004090210", " : Specified handle is invalid.");
+        return 0;
+    }
+    if (id == SJ_LIN_DATA) {
+        return sjrbf->ndata;
+    }
+    if (id == SJ_LIN_FREE) {
+        return sjrbf->nroom;
+    }
+    if (sjrbf->errfunc != NULL) {
+        sjrbf->errfunc(sjrbf->errobj, SJ_ERR_PRM);
+    }
+    return 0;
+}
+
+/* Takes up to `nbyte` bytes in one piece from a side: free space at the write position or data at
+ * the read position. One piece reaches up to the end of the buffer plus the mirror, so ck->len can
+ * be less than was asked for. Moves the position on and lowers the side's count. */
+void SJRBF_GetChunk(SJ sj, Sint32 id, Sint32 nbyte, SJCK *ck) {
+    SJRBF_OBJ *sjrbf = (SJRBF_OBJ *)sj;
+
+    SJCRS_Lock();
+    sjrbf_GetChunk(sjrbf, id, nbyte, ck);
+    SJCRS_Unlock();
+}
+
+static void sjrbf_GetChunk(SJRBF_OBJ *sjrbf, Sint32 id, Sint32 nbyte, SJCK *ck) {
+    Sint32 len;
+
+    if (sjrbf == NULL) {
+        sjrbf_CallErr("E2004090211", " : NULL pointer is specified.");
+        return;
+    }
+    if (!sjrbf->used) {
+        sjrbf_CallErr("E2004090212", " : Specified handle is invalid.");
+        return;
+    }
+    if (sjrbf->bsize == 0) {
+        sjrbf_CallErr("E2004090219", " : Illegal buffer size.");
+        return;
+    }
+    if (id == SJ_LIN_FREE) {
+        len = sjrbf->bsize - sjrbf->wpos + sjrbf->xsize;
+        ck->len = (sjrbf->nroom < len) ? sjrbf->nroom : len;
+        ck->len = (ck->len < nbyte) ? ck->len : nbyte;
+        ck->data = sjrbf->buf + sjrbf->wpos;
+        sjrbf->wpos = (sjrbf->wpos + ck->len) % sjrbf->bsize;
+        sjrbf->nroom -= ck->len;
+        sjrbf->flow[SJ_LIN_FREE][0] += ck->len;
+    } else if (id == SJ_LIN_DATA) {
+        len = sjrbf->bsize - sjrbf->rpos + sjrbf->xsize;
+        ck->len = (sjrbf->ndata < len) ? sjrbf->ndata : len;
+        ck->len = (ck->len < nbyte) ? ck->len : nbyte;
+        ck->data = sjrbf->buf + sjrbf->rpos;
+        sjrbf->rpos = (sjrbf->rpos + ck->len) % sjrbf->bsize;
+        sjrbf->ndata -= ck->len;
+        sjrbf->flow[SJ_LIN_DATA][0] += ck->len;
+    } else {
+        ck->len = 0;
+        ck->data = NULL;
+        if (sjrbf->errfunc != NULL) {
+            sjrbf->errfunc(sjrbf->errobj, SJ_ERR_PRM);
+        }
+    }
+}
+
+/* Hands a chunk to a side: written bytes become data (and are copied to the mirror, or from the
+ * mirror to the start of the buffer), read bytes become free space. */
+void SJRBF_PutChunk(SJ sj, Sint32 id, SJCK *ck) {
+    SJRBF_OBJ *sjrbf = (SJRBF_OBJ *)sj;
+
+    SJCRS_Lock();
+    sjrbf_PutChunk(sjrbf, id, ck);
+    SJCRS_Unlock();
+}
+
+static void sjrbf_PutChunk(SJRBF_OBJ *sjrbf, Sint32 id, SJCK *ck) {
+    Sint32 ofs;
+    Sint32 len;
+
+    if (sjrbf == NULL) {
+        sjrbf_CallErr("E2004090213", " : NULL pointer is specified.");
+        return;
+    }
+    if (!sjrbf->used) {
+        sjrbf_CallErr("E2004090214", " : Specified handle is invalid.");
+        return;
+    }
+    if (ck->len <= 0 || ck->data == NULL) {
+        return;
+    }
+    if (id == SJ_LIN_DATA) {
+        /* what lies in the first xsize bytes is copied behind the end of the buffer */
+        ofs = ck->data - sjrbf->buf;
+        if (ofs < sjrbf->xsize) {
+            len = sjrbf->xsize - ofs;
+            if (ck->len < len) {
+                len = ck->len;
+            }
+            memcpy(&sjrbf->buf[sjrbf->bsize + ofs], ck->data, len);
+        }
+        /* what lies behind the end of the buffer is copied to its start */
+        ofs = (ck->data - sjrbf->buf) + ck->len;
+        if (ofs > sjrbf->bsize) {
+            len = ofs - sjrbf->bsize;
+            if (ck->len < len) {
+                len = ck->len;
+            }
+            memcpy(sjrbf->buf, sjrbf->buf + (ofs - len), len);
+        }
+        sjrbf->ndata += ck->len;
+        sjrbf->flow[SJ_LIN_DATA][1] += ck->len;
+    } else if (id == SJ_LIN_FREE) {
+        sjrbf->nroom += ck->len;
+        sjrbf->flow[SJ_LIN_FREE][1] += ck->len;
+    } else {
+        ck->len = 0;
+        ck->data = NULL;
+        if (sjrbf->errfunc != NULL) {
+            sjrbf->errfunc(sjrbf->errobj, SJ_ERR_PRM);
+        }
+    }
+}
+
+/* Gives the chunk taken last from a side back: it has to end at the side's position. */
+void SJRBF_UngetChunk(SJ sj, Sint32 id, SJCK *ck) {
+    SJRBF_OBJ *sjrbf = (SJRBF_OBJ *)sj;
+
+    SJCRS_Lock();
+    sjrbf_UngetChunk(sjrbf, id, ck);
+    SJCRS_Unlock();
+}
+
+static void sjrbf_UngetChunk(SJRBF_OBJ *sjrbf, Sint32 id, SJCK *ck) {
+    Sint32 ofs;
+
+    if (sjrbf == NULL) {
+        sjrbf_CallErr("E2004090215", " : NULL pointer is specified.");
+        return;
+    }
+    if (!sjrbf->used) {
+        sjrbf_CallErr("E2004090216", " : Specified handle is invalid.");
+        return;
+    }
+    if (sjrbf->bsize == 0) {
+        sjrbf_CallErr("E2004090220", " : Illegal buffer size.");
+        return;
+    }
+    if (ck->len <= 0 || ck->data == NULL) {
+        return;
+    }
+    if (id == SJ_LIN_FREE) {
+        ofs = (sjrbf->wpos + sjrbf->bsize - ck->len) % sjrbf->bsize;
+        if (ofs == (ck->data - sjrbf->buf) % sjrbf->bsize) {
+            sjrbf->wpos = ofs;
+            sjrbf->nroom += ck->len;
+        } else {
+            if (sjrbf->errfunc != NULL) {
+                sjrbf->errfunc(sjrbf->errobj, SJ_ERR_PRM);
+            }
+        }
+        sjrbf->flow[SJ_LIN_FREE][0] -= ck->len;
+    } else if (id == SJ_LIN_DATA) {
+        ofs = (sjrbf->rpos + sjrbf->bsize - ck->len) % sjrbf->bsize;
+        if (ofs == (ck->data - sjrbf->buf) % sjrbf->bsize) {
+            sjrbf->rpos = ofs;
+            sjrbf->ndata += ck->len;
+        } else {
+            if (sjrbf->errfunc != NULL) {
+                sjrbf->errfunc(sjrbf->errobj, SJ_ERR_PRM);
+            }
+        }
+        sjrbf->flow[SJ_LIN_DATA][0] -= ck->len;
+    } else {
+        ck->len = 0;
+        ck->data = NULL;
+        if (sjrbf->errfunc != NULL) {
+            sjrbf->errfunc(sjrbf->errobj, SJ_ERR_PRM);
+        }
+    }
+}
+
+/* Whether `nbyte` bytes can be taken from a side in one piece; *rbyte receives how many of them
+ * there are. */
+Sint32 SJRBF_IsGetChunk(SJ sj, Sint32 id, Sint32 nbyte, Sint32 *rbyte) {
+    SJRBF_OBJ *sjrbf = (SJRBF_OBJ *)sj;
+    Sint32 enough;
+
+    SJCRS_Lock();
+    enough = sjrbf_IsGetChunk(sjrbf, id, nbyte, rbyte);
+    SJCRS_Unlock();
+    return enough;
+}
+
+static Sint32 sjrbf_IsGetChunk(SJRBF_OBJ *sjrbf, Sint32 id, Sint32 nbyte, Sint32 *rbyte) {
+    Sint32 len;
+    Sint32 n;
+
+    if (sjrbf == NULL) {
+        sjrbf_CallErr("E2004090217", " : NULL pointer is specified.");
+        return FALSE;
+    }
+    if (!sjrbf->used) {
+        sjrbf_CallErr("E2004090218", " : Specified handle is invalid.");
+        return FALSE;
+    }
+    if (id == SJ_LIN_FREE) {
+        len = sjrbf->bsize - sjrbf->wpos + sjrbf->xsize;
+        n = (sjrbf->nroom < len) ? sjrbf->nroom : len;
+        n = (n < nbyte) ? n : nbyte;
+    } else if (id == SJ_LIN_DATA) {
+        len = sjrbf->bsize - sjrbf->rpos + sjrbf->xsize;
+        n = (sjrbf->ndata < len) ? sjrbf->ndata : len;
+        n = (n < nbyte) ? n : nbyte;
+    } else {
+        n = 0;
+        if (sjrbf->errfunc != NULL) {
+            sjrbf->errfunc(sjrbf->errobj, SJ_ERR_PRM);
+        }
+    }
+    *rbyte = n;
+    if (n != nbyte) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+/* The start of the buffer; adx_sjd.c turns chunk addresses into ring positions with it. */
+void *SJRBF_GetBufPtr(SJ sj) {
+    SJRBF_OBJ *sjrbf = (SJRBF_OBJ *)sj;
+    void *buf;
+
+    SJCRS_Lock();
+    if (sjrbf == NULL) {
+        sjrbf_CallErr("E2004090221", " : NULL pointer is specified.");
+        buf = NULL;
+    } else if (!sjrbf->used) {
+        sjrbf_CallErr("E2004090222", " : Specified handle is invalid.");
+        buf = NULL;
+    } else {
+        buf = sjrbf->buf;
+    }
+    SJCRS_Unlock();
+    return buf;
+}
+
+/* The size of the ring in bytes, without the mirror. */
+Sint32 SJRBF_GetBufSize(SJ sj) {
+    SJRBF_OBJ *sjrbf = (SJRBF_OBJ *)sj;
+    Sint32 bsize;
+
+    SJCRS_Lock();
+    if (sjrbf == NULL) {
+        sjrbf_CallErr("E2004090223", " : NULL pointer is specified.");
+        bsize = 0;
+    } else if (!sjrbf->used) {
+        sjrbf_CallErr("E2004090224", " : Specified handle is invalid.");
+        bsize = 0;
+    } else {
+        bsize = sjrbf->bsize;
+    }
+    SJCRS_Unlock();
+    return bsize;
+}
+
+/* The size of the mirror in bytes. */
+Sint32 SJRBF_GetXtrSize(SJ sj) {
+    SJRBF_OBJ *sjrbf = (SJRBF_OBJ *)sj;
+    Sint32 xsize;
+
+    SJCRS_Lock();
+    if (sjrbf == NULL) {
+        sjrbf_CallErr("E2004090225", " : NULL pointer is specified.");
+        xsize = 0;
+    } else if (!sjrbf->used) {
+        sjrbf_CallErr("E2004090226", " : Specified handle is invalid.");
+        xsize = 0;
+    } else {
+        xsize = sjrbf->xsize;
+    }
+    SJCRS_Unlock();
+    return xsize;
+}
+
+/* Sets a byte counter of a side; `dir` is 0 for the bytes taken and 1 for the bytes put.
+ *
+ * Nothing in this game calls this function (0x1573A8 in the PS2 release), so the linker dropped it,
+ * but the two error codes are still there; the checks follow the functions around it. */
+void SJRBF_SetFlowCnt(SJ sj, Sint32 id, Sint32 dir, Sint32 nbyte) {
+    SJRBF_OBJ *sjrbf = (SJRBF_OBJ *)sj;
+
+    SJCRS_Lock();
+    if (sjrbf == NULL) {
+        sjrbf_CallErr("E2004090227", " : NULL pointer is specified.");
+    } else if (!sjrbf->used) {
+        sjrbf_CallErr("E2004090228", " : Specified handle is invalid.");
+    } else {
+        sjrbf->flow[id][dir] = nbyte;
+    }
+    SJCRS_Unlock();
+}
+
+/* The counter that SJRBF_SetFlowCnt sets. */
+Sint32 SJRBF_GetFlowCnt(SJ sj, Sint32 id, Sint32 dir) {
+    SJRBF_OBJ *sjrbf = (SJRBF_OBJ *)sj;
+    Sint32 nbyte;
+
+    SJCRS_Lock();
+    if (sjrbf == NULL) {
+        sjrbf_CallErr("E2004090229", " : NULL pointer is specified.");
+        nbyte = 0;
+    } else if (!sjrbf->used) {
+        sjrbf_CallErr("E2004090230", " : Specified handle is invalid.");
+        nbyte = 0;
+    } else {
+        nbyte = sjrbf->flow[id][dir];
+    }
+    SJCRS_Unlock();
+    return nbyte;
 }

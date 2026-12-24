@@ -352,7 +352,7 @@ static inline Sint32 adxt_GetNumSmplObuf(ADXT adxt) {
         return -1;
     }
     if (adxt->sjo[0] != 0) {
-        return SJ_GetNumData(adxt->sjo[0], SJ_CK_DATA) / 2;
+        return SJ_GetNumData(adxt->sjo[0], SJ_LIN_DATA) / 2;
     }
     return 0;
 }
@@ -508,19 +508,19 @@ static inline Sint32 adxt_InsertSilence(ADXT adxt, Sint32 nch, Sint32 nsmpl) {
     }
     blksz = nch * 18;
     nbyte = nsmpl / 32 * blksz;
-    SJ_GetChunk(sji, SJ_CK_FREE, nbyte, &ck);
+    SJ_GetChunk(sji, SJ_LIN_FREE, nbyte, &ck);
     n1 = ck.len / blksz * blksz;
     memset(ck.data, 0, n1);
     SJ_SplitChunk(&ck, n1, &ck, &ck2);
-    SJ_PutChunk(sji, SJ_CK_DATA, &ck);
-    SJ_UngetChunk(sji, SJ_CK_FREE, &ck2);
+    SJ_PutChunk(sji, SJ_LIN_DATA, &ck);
+    SJ_UngetChunk(sji, SJ_LIN_FREE, &ck2);
     nbyte -= n1;
-    SJ_GetChunk(sji, SJ_CK_FREE, nbyte, &ck);
+    SJ_GetChunk(sji, SJ_LIN_FREE, nbyte, &ck);
     n2 = ck.len / blksz * blksz;
     memset(ck.data, 0, n2);
     SJ_SplitChunk(&ck, n2, &ck, &ck2);
-    SJ_PutChunk(sji, SJ_CK_DATA, &ck);
-    SJ_UngetChunk(sji, SJ_CK_FREE, &ck2);
+    SJ_PutChunk(sji, SJ_LIN_DATA, &ck);
+    SJ_UngetChunk(sji, SJ_LIN_FREE, &ck2);
     return (n1 + n2) / blksz * 32;
 }
 

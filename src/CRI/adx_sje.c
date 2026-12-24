@@ -215,12 +215,12 @@ static inline void adxsje_header_exec(ADXSJE sje) {
 
     sjo = sje->sjo;
     for (ch = 0; ch < sje->nch32; ch++) {
-        SJ_GetChunk(sje->sji[ch], SJ_CK_DATA, 2, &ck);
+        SJ_GetChunk(sje->sji[ch], SJ_LIN_DATA, 2, &ck);
         if (ck.len == 0) {
             break;
         }
         sje->first[ch] = sje->first2[ch] = *(Sint16 *)ck.data;
-        SJ_UngetChunk(sje->sji[ch], SJ_CK_DATA, &ck);
+        SJ_UngetChunk(sje->sji[ch], SJ_LIN_DATA, &ck);
     }
     if (ch < sje->nch32) {
         return;
@@ -302,14 +302,14 @@ void ADXSJE_Start(ADXSJE sje) {
         if (n <= 0) {
             continue;
         }
-        SJ_GetChunk(sje->sji[ch], SJ_CK_FREE, n, &ck);
+        SJ_GetChunk(sje->sji[ch], SJ_LIN_FREE, n, &ck);
         if (ck.len != n) {
-            SJ_UngetChunk(sje->sji[ch], SJ_CK_FREE, &ck);
+            SJ_UngetChunk(sje->sji[ch], SJ_LIN_FREE, &ck);
             for (;;) {
             }
         }
         memset(ck.data, 0, ck.len);
-        SJ_PutChunk(sje->sji[ch], SJ_CK_DATA, &ck);
+        SJ_PutChunk(sje->sji[ch], SJ_LIN_DATA, &ck);
     }
     sje->x28 = 0;
     sje->nbyte = 0;
@@ -462,12 +462,12 @@ void ADXSJE_Init(void) {
 static void adxsje_put(SJ sj, void *src, Sint32 len) {
     SJCK ck;
 
-    SJ_GetChunk(sj, SJ_CK_FREE, len, &ck);
+    SJ_GetChunk(sj, SJ_LIN_FREE, len, &ck);
     if (ck.len < len) {
-        SJ_UngetChunk(sj, SJ_CK_FREE, &ck);
+        SJ_UngetChunk(sj, SJ_LIN_FREE, &ck);
     } else {
         memcpy(ck.data, src, len);
-        SJ_PutChunk(sj, SJ_CK_DATA, &ck);
+        SJ_PutChunk(sj, SJ_LIN_DATA, &ck);
     }
 }
 
@@ -475,9 +475,9 @@ static void adxsje_put(SJ sj, void *src, Sint32 len) {
 static void adxsje_put16(SJ sj, void *src) {
     SJCK ck;
 
-    SJ_GetChunk(sj, SJ_CK_FREE, 2, &ck);
+    SJ_GetChunk(sj, SJ_LIN_FREE, 2, &ck);
     if (ck.len < 2) {
-        SJ_UngetChunk(sj, SJ_CK_FREE, &ck);
+        SJ_UngetChunk(sj, SJ_LIN_FREE, &ck);
     } else {
         /* Matching workaround: the write cursor `dp` and its unused post-increment keep the ck.data
          * load ahead of the value load (writing through ck.data or `*dp` alone swaps the order of
@@ -485,7 +485,7 @@ static void adxsje_put16(SJ sj, void *src) {
          * differ). Revisit when the original write idiom is found. */
         Sint16 *dp = (Sint16 *)ck.data;
         *dp++ = *(Sint16 *)src;
-        SJ_PutChunk(sj, SJ_CK_DATA, &ck);
+        SJ_PutChunk(sj, SJ_LIN_DATA, &ck);
     }
 }
 
@@ -510,9 +510,9 @@ static Sint32 adxsje_output_header(ADXSJE sje, SJ sjo) {
     Sint32 i;
 
     copylen = strlen(cri_str);
-    SJ_GetChunk(sjo, SJ_CK_FREE, 0x7FFFFFFF, &ck);
+    SJ_GetChunk(sjo, SJ_LIN_FREE, 0x7FFFFFFF, &ck);
     room = ck.len;
-    SJ_UngetChunk(sjo, SJ_CK_FREE, &ck);
+    SJ_UngetChunk(sjo, SJ_LIN_FREE, &ck);
     if (room < sje->hdrlen + 4) {
         return 0;
     }
@@ -645,7 +645,7 @@ Sint32 adxsje_write_end_code(ADXSJE sje) {
         padlen = (nbyte + sje->blksz + 0x7FF) / 0x800 * 0x800 - nbyte;
     }
     n = padlen - 4;
-    if (SJ_GetNumData(sjo, SJ_CK_FREE) < padlen) {
+    if (SJ_GetNumData(sjo, SJ_LIN_FREE) < padlen) {
         return 0;
     }
     v = 0x8001;
@@ -667,7 +667,7 @@ static Sint32 adxsje_read_pcm(ADXSJE sje, Sint16 **bufs, Sint32 n) {
     SJCK ck;
 
     for (ch = 0; ch < sje->nch32; ch++) {
-        cnt = SJ_GetNumData(sji[ch], SJ_CK_DATA) / sizeof(Sint16);
+        cnt = SJ_GetNumData(sji[ch], SJ_LIN_DATA) / sizeof(Sint16);
         if (cnt < n) {
             return 0;
         }
@@ -675,10 +675,10 @@ static Sint32 adxsje_read_pcm(ADXSJE sje, Sint16 **bufs, Sint32 n) {
     for (ch = 0; ch < sje->nch32; ch++) {
         cnt = 0;
         while (cnt < n) {
-            SJ_GetChunk(sji[ch], SJ_CK_DATA, n * 2, &ck);
+            SJ_GetChunk(sji[ch], SJ_LIN_DATA, n * 2, &ck);
             memcpy(bufs[ch] + cnt, ck.data, ck.len);
             cnt += (Sint16)(ck.len / sizeof(Sint16));
-            SJ_PutChunk(sji[ch], SJ_CK_FREE, &ck);
+            SJ_PutChunk(sji[ch], SJ_LIN_FREE, &ck);
         }
     }
     return cnt;
@@ -725,7 +725,7 @@ Sint32 adxsje_encode_data(ADXSJE sje) {
     sjo = sje->sjo;
     nbyte = 0;
     do {
-        if (SJ_GetNumData(sjo, SJ_CK_FREE) / 18 / sje->nch32 <= 0) {
+        if (SJ_GetNumData(sjo, SJ_LIN_FREE) / 18 / sje->nch32 <= 0) {
             break;
         }
         bufs[0] = sje->pcm[0];
@@ -928,9 +928,9 @@ Sint32 adxsje_write68(void *src, Sint32 unit, Sint32 n, SJ sj) {
     Sint32 nbyte = unit * n;
     Sint32 i;
 
-    SJ_GetChunk(sj, SJ_CK_FREE, nbyte, &ck);
+    SJ_GetChunk(sj, SJ_LIN_FREE, nbyte, &ck);
     if (ck.len < nbyte) {
-        SJ_UngetChunk(sj, SJ_CK_FREE, &ck);
+        SJ_UngetChunk(sj, SJ_LIN_FREE, &ck);
         return 0;
     }
     if (unit == 4) {
@@ -951,6 +951,6 @@ Sint32 adxsje_write68(void *src, Sint32 unit, Sint32 n, SJ sj) {
         for (;;) {
         }
     }
-    SJ_PutChunk(sj, SJ_CK_DATA, &ck);
+    SJ_PutChunk(sj, SJ_LIN_DATA, &ck);
     return n;
 }

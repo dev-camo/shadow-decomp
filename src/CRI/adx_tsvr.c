@@ -38,7 +38,7 @@ static inline void adxt_stat_playing(ADXT adxt) {
         nch = ADXSJD_GetNumChan(adxt->sjd);
         adxt_dbg_nch = nch;
         for (i = 0; i < nch; i++) {
-            adxt_dbg_ndt = SJ_GetNumData(adxt->sjo[i], SJ_CK_DATA);
+            adxt_dbg_ndt = SJ_GetNumData(adxt->sjo[i], SJ_LIN_DATA);
             if (adxt_dbg_ndt >= 0x40) {
                 break;
             }
@@ -92,9 +92,9 @@ static inline void adxt_stat_prep(ADXT adxt) {
         silenceBytes = adxt->maxdecsmpl * nch * 2;
         for (i = 0; i < nch; i++) {
             sj = adxt->sjo[i];
-            SJ_GetChunk(sj, SJ_CK_FREE, silenceBytes, &ck);
+            SJ_GetChunk(sj, SJ_LIN_FREE, silenceBytes, &ck);
             memset(ck.data, 0, ck.len);
-            SJ_PutChunk(sj, SJ_CK_DATA, &ck);
+            SJ_PutChunk(sj, SJ_LIN_DATA, &ck);
         }
     }
 }
@@ -290,12 +290,12 @@ void adxt_nlp_trap_entry(void *obj) {
         return;
     }
     secondOffset = 0;
-    SJ_GetChunk(sji, SJ_CK_DATA, 0x7FFFFFFF, &ck);
-    SJ_GetChunk(sji, SJ_CK_DATA, 0x7FFFFFFF, &ck2);
+    SJ_GetChunk(sji, SJ_LIN_DATA, 0x7FFFFFFF, &ck);
+    SJ_GetChunk(sji, SJ_LIN_DATA, 0x7FFFFFFF, &ck2);
     if (ADX_DecodeFooter(ck.data, ck.len, &offset) != 0) {
         ADXT_SetLnkSw(adxt, 0);
-        SJ_UngetChunk(sji, SJ_CK_DATA, &ck2);
-        SJ_UngetChunk(sji, SJ_CK_DATA, &ck);
+        SJ_UngetChunk(sji, SJ_LIN_DATA, &ck2);
+        SJ_UngetChunk(sji, SJ_LIN_DATA, &ck);
         return;
     }
     /* The first scan starts behind the footer, the second at the start of its chunk. Both positions
@@ -311,21 +311,21 @@ void adxt_nlp_trap_entry(void *obj) {
     firstSkip += offset;
     secondSkip += secondOffset;
     if (firstResult != 0 && secondResult != 0) {
-        SJ_UngetChunk(sji, SJ_CK_DATA, &ck2);
-        SJ_UngetChunk(sji, SJ_CK_DATA, &ck);
+        SJ_UngetChunk(sji, SJ_LIN_DATA, &ck2);
+        SJ_UngetChunk(sji, SJ_LIN_DATA, &ck);
         ADXT_SetLnkSw(adxt, 0);
         return;
     }
     if (firstResult == 0) {
-        SJ_UngetChunk(sji, SJ_CK_DATA, &ck2);
+        SJ_UngetChunk(sji, SJ_LIN_DATA, &ck2);
         SJ_SplitChunk(&ck, firstSkip, &ck, &ck3);
-        SJ_PutChunk(sji, SJ_CK_FREE, &ck);
-        SJ_UngetChunk(sji, SJ_CK_DATA, &ck3);
+        SJ_PutChunk(sji, SJ_LIN_FREE, &ck);
+        SJ_UngetChunk(sji, SJ_LIN_DATA, &ck3);
     } else {
-        SJ_PutChunk(sji, SJ_CK_FREE, &ck);
+        SJ_PutChunk(sji, SJ_LIN_FREE, &ck);
         SJ_SplitChunk(&ck2, secondSkip, &ck2, &ck4);
-        SJ_PutChunk(sji, SJ_CK_FREE, &ck2);
-        SJ_UngetChunk(sji, SJ_CK_DATA, &ck4);
+        SJ_PutChunk(sji, SJ_LIN_FREE, &ck2);
+        SJ_UngetChunk(sji, SJ_LIN_DATA, &ck4);
     }
     adxt->decsmpl += ADXSJD_GetDecNumSmpl(sjd);
     ADXSJD_Stop(sjd);
@@ -385,19 +385,19 @@ void adxt_trap_entry(void *obj) {
         ADXSJD_SetTrapNumSmpl(adxt->sjd, -1);
         return;
     }
-    SJ_GetChunk(sji, SJ_CK_DATA, adxt->lpendmod, &ck);
+    SJ_GetChunk(sji, SJ_LIN_DATA, adxt->lpendmod, &ck);
     if (ck.len < adxt->lpendmod) {
         ADXERR_CallErrFunc1("E8101201 adxt_trap_entry: not enough data");
     }
-    SJ_PutChunk(sji, SJ_CK_FREE, &ck);
+    SJ_PutChunk(sji, SJ_LIN_FREE, &ck);
     ADXSJD_SetTrapCnt(sjd, 0);
     ADXSJD_SetTrapNumSmpl(sjd, adxt->trapnsmpl = lpend - lpstart);
     ADXSJD_SetTrapDtLen(sjd, lpstartofst);
     ADXSJD_SetDecPos(sjd, lpstart);
     if (adxt->mode == 2) {
         SJ_Reset(sji);
-        SJ_GetChunk(sji, SJ_CK_DATA, lpstartofst, &ck);
-        SJ_PutChunk(sji, SJ_CK_FREE, &ck);
+        SJ_GetChunk(sji, SJ_LIN_DATA, lpstartofst, &ck);
+        SJ_PutChunk(sji, SJ_LIN_FREE, &ck);
     }
     ADXSJD_RestoreSnapshot(sjd);
     adxt->lpcnt++;

@@ -572,7 +572,7 @@ static Bool sfply_EnoughViData(SFD sfd) {
     SFBUF_RING *ring = &sfd->buf[sfd->tr[SFMPV_TR].bufin].u.ring;
     Sint32 ndata;
 
-    ndata = SJ_GetNumData(ring->sup.sj, SJ_CK_DATA);
+    ndata = SJ_GetNumData(ring->sup.sj, SJ_LIN_DATA);
     if (ndata >= ring->sup.size * 80 / 100 || ndata >= SFSET_GetCond(sfd, 0x46)) {
         return 1;
     }
@@ -584,7 +584,7 @@ static Bool sfply_EnoughAiData(SFD sfd) {
     SFBUF_RING *ring = &sfd->buf[sfd->tr[SFADXT_TR].bufin].u.ring;
     Sint32 ndata;
 
-    ndata = SJ_GetNumData(ring->sup.sj, SJ_CK_DATA);
+    ndata = SJ_GetNumData(ring->sup.sj, SJ_LIN_DATA);
     if (ndata >= ring->sup.size * 80 / 100) {
         return 1;
     }

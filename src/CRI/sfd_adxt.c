@@ -693,17 +693,17 @@ void sfadxt_CopyData(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte) {
 
     wk = SFADXT_WK(sfd);
     sj = wk->sj;
-    SJ_GetChunk(sj, SJ_CK_FREE, wk->para.bsize, &ck);
+    SJ_GetChunk(sj, SJ_LIN_FREE, wk->para.bsize, &ck);
     dst = ck.data;
     n = (len < ck.len) ? len : ck.len;
     n = (n < SFADXT_COPYMAX) ? n : SFADXT_COPYMAX;
     MEM_Copy(dst, data, n);
     if (n == 0) {
-        SJ_UngetChunk(sj, SJ_CK_FREE, &ck);
+        SJ_UngetChunk(sj, SJ_LIN_FREE, &ck);
     } else {
         SJ_SplitChunk(&ck, n, &ck, &ck2);
-        SJ_PutChunk(sj, SJ_CK_DATA, &ck);
-        SJ_UngetChunk(sj, SJ_CK_FREE, &ck2);
+        SJ_PutChunk(sj, SJ_LIN_DATA, &ck);
+        SJ_UngetChunk(sj, SJ_LIN_FREE, &ck2);
     }
     wk->totbyte += n;
     *nbyte = n;

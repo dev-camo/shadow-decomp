@@ -1,8 +1,23 @@
 #ifndef CRI_CRI_XPT_H
 #define CRI_CRI_XPT_H
 
-/* CRI basic types (cri_xpt.h in the CRI middleware SDK). 32-bit integers are long, which
- * matters for MWCC code generation.
+/* The basic types of CRI's library for sound (ADX) and movies (Sofdec).
+ *
+ * Where the names in src/CRI come from: the error messages in this game, the symbols in releases of
+ * other games (above all an unstripped PS2 binary of Sonic Heroes, which has an older version of
+ * the library), and the declarations in other decompilations; see docs/PROVENANCE.md. Names of
+ * functions and variables that are inferred are marked. Most names of constants and of members are
+ * ours.
+ *
+ * "PS2" with an address means the PlayStation 2 release of this game (SLUS-21261). It has the same
+ * versions of the library, compiled without automatic inlining, so that it still has the functions
+ * of a file one by one, in their original order. A file that differs there says so, as sj_mem.c and
+ * sj_rbf.c do.
+ *
+ * On the GameCube the compiler expanded short functions in their callers, and the linker dropped
+ * what nothing calls. Such a function is here when a function of this game contains or calls it, or
+ * when it has left something behind: its messages, its constants or their order, or a variable that
+ * nothing else sets. Its code follows the PlayStation 2 release.
  */
 typedef unsigned char Uint8;
 typedef signed char Sint8;

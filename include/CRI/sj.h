@@ -1,45 +1,50 @@
 #ifndef CRI_SJ_H
 #define CRI_SJ_H
 
-/* CRI stream joint (SJ) interface: a handle points to an object whose first word is its
- * interface table. Layout from sj_mem.c/sj_rbf.c and the RE4 GameCube decompilation.
- */
+/* CRI SJ, the stream joints (sj_*.c), through which all parts of the library pass their data on. A
+ * handle points to a record whose first word is the table of its functions. */
 #include "CRI/cri_xpt.h"
 #include "layout_check.h"
 
 typedef struct SJ_OBJ *SJ;
 
 typedef struct {
-    Uint8 *data; /* 0x00 */
+    Sint8 *data; /* 0x00 */
     Sint32 len;  /* 0x04 */
 } SJCK;
 CHECK_SIZEOF(SJCK, 0x8);
 
+typedef struct _UUID {
+    Uint32 Data1;   /* 0x00 */
+    Uint16 Data2;   /* 0x04 */
+    Uint16 Data3;   /* 0x06 */
+    Uint8 Data4[8]; /* 0x08 */
+} UUID;
+CHECK_SIZEOF(UUID, 0x10);
+
+/* the two sides of a joint: space to write to and data to read */
+#define SJ_LIN_FREE 0
+#define SJ_LIN_DATA 1
+
+/* SJ_GetChunk: all that is there */
+#define SJCK_LEN_MAX 0x7FFFFFFF
+
+/* error code of the error callback: a wrong argument */
+#define SJ_ERR_PRM (-3)
+
 typedef struct {
-    Uint8 data[16]; /* 0x00 */
-} SJUUID;
-CHECK_SIZEOF(SJUUID, 0x10);
-
-/* chunk ids */
-#define SJ_CK_FREE 0
-#define SJ_CK_DATA 1
-
-/* error code passed to the error callback in place of the message */
-#define SJ_ERR_PRM ((Char8 *)-3)
-
-typedef struct {
-    void *QueryInterface;                                                        /* 0x00 */
-    void *AddRef;                                                                /* 0x04 */
-    void *Release;                                                               /* 0x08 */
-    void (*Destroy)(SJ sj);                                                      /* 0x0C */
-    const SJUUID *(*GetUuid)(SJ sj);                                             /* 0x10 */
-    void (*Reset)(SJ sj);                                                        /* 0x14 */
-    void (*GetChunk)(SJ sj, Sint32 id, Sint32 nbyte, SJCK *ck);                  /* 0x18 */
-    void (*UngetChunk)(SJ sj, Sint32 id, SJCK *ck);                              /* 0x1C */
-    void (*PutChunk)(SJ sj, Sint32 id, SJCK *ck);                                /* 0x20 */
-    Sint32 (*GetNumData)(SJ sj, Sint32 id);                                      /* 0x24 */
-    Sint32 (*IsGetChunk)(SJ sj, Sint32 id, Sint32 nbyte, Sint32 *rbyte);         /* 0x28 */
-    void (*EntryErrFunc)(SJ sj, void (*func)(void *obj, Char8 *msg), void *obj); /* 0x2C */
+    void *QueryInterface;                                                          /* 0x00 */
+    void *AddRef;                                                                  /* 0x04 */
+    void *Release;                                                                 /* 0x08 */
+    void (*Destroy)(SJ sj);                                                        /* 0x0C */
+    const UUID *(*GetUuid)(SJ sj);                                                 /* 0x10 */
+    void (*Reset)(SJ sj);                                                          /* 0x14 */
+    void (*GetChunk)(SJ sj, Sint32 id, Sint32 nbyte, SJCK *ck);                    /* 0x18 */
+    void (*UngetChunk)(SJ sj, Sint32 id, SJCK *ck);                                /* 0x1C */
+    void (*PutChunk)(SJ sj, Sint32 id, SJCK *ck);                                  /* 0x20 */
+    Sint32 (*GetNumData)(SJ sj, Sint32 id);                                        /* 0x24 */
+    Sint32 (*IsGetChunk)(SJ sj, Sint32 id, Sint32 nbyte, Sint32 *rbyte);           /* 0x28 */
+    void (*EntryErrFunc)(SJ sj, void (*func)(void *obj, Sint32 ecode), void *obj); /* 0x2C */
 } SJ_IF;
 CHECK_SIZEOF(SJ_IF, 0x30);
 
@@ -62,6 +67,7 @@ extern "C" {
 
 /* sj_utl.c */
 void SJ_SplitChunk(SJCK *ck, Sint32 nbyte, SJCK *ck1, SJCK *ck2);
+void SJ_GetTagContent(Sint8 *tag, SJCK *cko);
 Sint8 *SJ_SearchTag(SJCK *cki, const Char8 *kw, const Char8 *endkw, SJCK *cko);
 
 /* sj_crs.c */
@@ -71,17 +77,21 @@ void SJCRS_Init(void);
 void SJCRS_Finish(void);
 
 /* sj_mem.c */
-SJ SJMEM_Create(void *buf, Sint32 bsize);
-Sint32 SJMEM_GetBufSize(SJ handle);
+SJ SJMEM_Create(Sint8 *data, Sint32 dtsize);
+void *SJMEM_GetBufPtr(SJ sj);
+Sint32 SJMEM_GetBufSize(SJ sj);
+void SJMEM_Error(void *obj, Sint32 ecode);
 void SJMEM_Init(void);
 void SJMEM_Finish(void);
 
 /* sj_rbf.c */
-SJ SJRBF_Create(void *buf, Sint32 bsize, Sint32 xsize);
-Sint32 SJRBF_GetFlowCnt(SJ handle, Sint32 id, Sint32 dir);
-Sint32 SJRBF_GetXtrSize(SJ handle);
-Sint32 SJRBF_GetBufSize(SJ handle);
-void *SJRBF_GetBufPtr(SJ handle);
+SJ SJRBF_Create(Sint8 *buf, Sint32 bsize, Sint32 xsize);
+Sint32 SJRBF_GetFlowCnt(SJ sj, Sint32 id, Sint32 dir);
+Sint32 SJRBF_GetXtrSize(SJ sj);
+void SJRBF_SetFlowCnt(SJ sj, Sint32 id, Sint32 dir, Sint32 nbyte);
+Sint32 SJRBF_GetBufSize(SJ sj);
+void *SJRBF_GetBufPtr(SJ sj);
+void SJRBF_Error(void *obj, Sint32 ecode);
 void SJRBF_Init(void);
 void SJRBF_Finish(void);
 

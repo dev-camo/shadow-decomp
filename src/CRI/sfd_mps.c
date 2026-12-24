@@ -420,21 +420,21 @@ static Sint32 sfmps_CopySj(SJ sj, Uint8 *data, Sint32 len) {
     SJCK ck2;
     SJCK ck1;
 
-    if (SJ_GetNumData(sj, SJ_CK_FREE) < len) {
+    if (SJ_GetNumData(sj, SJ_LIN_FREE) < len) {
         return 0;
     }
-    SJ_GetChunk(sj, SJ_CK_FREE, len, &ck1);
+    SJ_GetChunk(sj, SJ_LIN_FREE, len, &ck1);
     MEM_Copy(ck1.data, data, ck1.len);
-    SJ_PutChunk(sj, SJ_CK_DATA, &ck1);
+    SJ_PutChunk(sj, SJ_LIN_DATA, &ck1);
     if (ck1.len == 0) {
         return 0;
     }
     len -= ck1.len;
     data += ck1.len;
     if (len > 0) {
-        SJ_GetChunk(sj, SJ_CK_FREE, len, &ck2);
+        SJ_GetChunk(sj, SJ_LIN_FREE, len, &ck2);
         MEM_Copy(ck2.data, data, ck2.len);
-        SJ_PutChunk(sj, SJ_CK_DATA, &ck2);
+        SJ_PutChunk(sj, SJ_LIN_DATA, &ck2);
         if (ck2.len != len) {
             copy_sj_error++;
         }

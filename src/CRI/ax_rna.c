@@ -293,14 +293,14 @@ static void axrna_exec_trans(AXRNA rna) {
         if (rna->trans_busy[i] != 0) {
             continue;
         }
-        SJ_GetChunk(rna->sjrbf[i], SJ_CK_FREE, 0x2000, &free);
-        SJ_GetChunk(rna->sj[i], SJ_CK_DATA, free.len, &data);
+        SJ_GetChunk(rna->sjrbf[i], SJ_LIN_FREE, 0x2000, &free);
+        SJ_GetChunk(rna->sj[i], SJ_LIN_DATA, free.len, &data);
         n = AXRNA_MIN(data.len, free.len);
         n = (n / AXRNA_DMA_ALIGN) * AXRNA_DMA_ALIGN;
         SJ_SplitChunk(&free, n, &free, &free_rest);
-        SJ_UngetChunk(rna->sjrbf[i], SJ_CK_FREE, &free_rest);
+        SJ_UngetChunk(rna->sjrbf[i], SJ_LIN_FREE, &free_rest);
         SJ_SplitChunk(&data, n, &data, &data_rest);
-        SJ_UngetChunk(rna->sj[i], SJ_CK_DATA, &data_rest);
+        SJ_UngetChunk(rna->sj[i], SJ_LIN_DATA, &data_rest);
         if (n == 0) {
             return;
         }
@@ -333,10 +333,10 @@ static void axrna_exec_flash(AXRNA rna) {
             if (rna->flash_busy[i] != 0) {
                 continue;
             }
-            SJ_GetChunk(rna->sjrbf[i], SJ_CK_FREE, 0x2000, &zero);
+            SJ_GetChunk(rna->sjrbf[i], SJ_LIN_FREE, 0x2000, &zero);
             n = (zero.len / AXRNA_DMA_ALIGN) * AXRNA_DMA_ALIGN;
             SJ_SplitChunk(&zero, n, &zero, &zero_rest);
-            SJ_UngetChunk(rna->sjrbf[i], SJ_CK_FREE, &zero_rest);
+            SJ_UngetChunk(rna->sjrbf[i], SJ_LIN_FREE, &zero_rest);
             if (n == 0) {
                 return;
             }
@@ -380,7 +380,7 @@ void axrna_end_flash(u32 req) {
     rna = &axrna_obj[id / AXRNA_MAX_NCH];
     ch = id % AXRNA_MAX_NCH;
     if (rna->flash_busy[ch] == 1) {
-        SJ_PutChunk(rna->sjrbf[ch], SJ_CK_DATA, &rna->free_ck[ch]);
+        SJ_PutChunk(rna->sjrbf[ch], SJ_LIN_DATA, &rna->free_ck[ch]);
         rna->flash_busy[ch] = 0;
         if (ch == rna->nch - 1) {
             rna->flash_total += rna->flash_smpl;
@@ -399,8 +399,8 @@ void axrna_end_trans(u32 req) {
     rna = &axrna_obj[id / AXRNA_MAX_NCH];
     ch = id % AXRNA_MAX_NCH;
     if (rna->trans_busy[ch] == 1) {
-        SJ_PutChunk(rna->sj[ch], SJ_CK_FREE, &rna->trans_ck[ch]);
-        SJ_PutChunk(rna->sjrbf[ch], SJ_CK_DATA, &rna->free_ck[ch]);
+        SJ_PutChunk(rna->sj[ch], SJ_LIN_FREE, &rna->trans_ck[ch]);
+        SJ_PutChunk(rna->sjrbf[ch], SJ_LIN_DATA, &rna->free_ck[ch]);
         rna->trans_busy[ch] = 0;
         if (ch == rna->nch - 1) {
             rna->trans_total += rna->trans_smpl;
@@ -458,8 +458,8 @@ void axrna_update_play(AXRNA rna) {
     }
     nbyte = diff * sizeof(Sint16);
     for (i = 0; i < rna->nch; i++) {
-        SJ_GetChunk(rna->sjrbf[i], SJ_CK_DATA, nbyte, &ck);
-        SJ_PutChunk(rna->sjrbf[i], SJ_CK_FREE, &ck);
+        SJ_GetChunk(rna->sjrbf[i], SJ_LIN_DATA, nbyte, &ck);
+        SJ_PutChunk(rna->sjrbf[i], SJ_LIN_FREE, &ck);
     }
     rna->play_pos += diff;
     if (rna->play_pos >= AXRNA_BUF_NSMPL) {
@@ -472,7 +472,7 @@ Sint32 AXRNA_GetNumRoom(AXRNA rna) {
     if (rna == NULL) {
         return -1;
     }
-    return SJ_GetNumData(rna->sjrbf[rna->nch - 1], SJ_CK_FREE) / sizeof(Sint16);
+    return SJ_GetNumData(rna->sjrbf[rna->nch - 1], SJ_LIN_FREE) / sizeof(Sint16);
 }
 
 /* Samples queued in ARAM and not yet consumed by the DSP, minus the zero fill. */
@@ -482,7 +482,7 @@ Sint32 AXRNA_GetNumData(AXRNA rna) {
     if (rna == NULL) {
         return -1;
     }
-    n = AXRNA_BUF_NSMPL - SJ_GetNumData(rna->sjrbf[rna->nch - 1], SJ_CK_FREE) / sizeof(Sint16);
+    n = AXRNA_BUF_NSMPL - SJ_GetNumData(rna->sjrbf[rna->nch - 1], SJ_LIN_FREE) / sizeof(Sint16);
     n -= rna->flash_total;
     if (n < 0) {
         n = 0;
