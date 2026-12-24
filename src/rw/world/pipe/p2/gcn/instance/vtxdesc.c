@@ -84,23 +84,23 @@ void _rwGCNVertexDescSetElementAttr(rwVertexDescriptor *vtxDesc, rwGCNVertexAttr
 /* Sets texture coordinate set n's descriptor mode and counts the sets present */
 #define SETTEXCOORDDESC(n)                                                                         \
     do {                                                                                           \
-        RwUInt32 i;                                                                                \
-        RwUInt32 numTexCoords;                                                                     \
-                                                                                                   \
         SetField(&vtxDesc->VCDRegHI, 3 << (2 * (n)), type << (2 * (n)));                           \
         i = 8;                                                                                     \
-        numTexCoords = 0;                                                                          \
+        numTex = 0;                                                                                \
         while (i-- != 0) {                                                                         \
             if (vtxDesc->VCDRegHI & (3 << (i * 2))) {                                              \
-                numTexCoords++;                                                                    \
+                numTex++;                                                                          \
             }                                                                                      \
         }                                                                                          \
-        SetField(&vtxDesc->XFRegINVTXSPEC, 0xF0, numTexCoords << 4);                               \
+        SetField(&vtxDesc->XFRegINVTXSPEC, 0xF0, numTex << 4);                                     \
     } while (0)
 
 /* Sets how an attribute is sent (the VCD mode) and updates the XF attribute counts */
 void _rwGCNVertexDescSetElementDesc(rwVertexDescriptor *vtxDesc, rwGCNVertexAttribute attr,
                                     rwGCNAttrType type) {
+    RwUInt32 numTex;
+    RwUInt32 i;
+
     switch (attr) {
     case rwGCNVA_PNMTXIDX:
         SetField(&vtxDesc->VCDRegLO, 1, type);
@@ -119,59 +119,47 @@ void _rwGCNVertexDescSetElementDesc(rwVertexDescriptor *vtxDesc, rwGCNVertexAttr
         SetField(&vtxDesc->VCDRegLO, 0x600, type << 9);
         break;
     case rwGCNVA_NRM: {
-        RwUInt32 numNormals;
+        RwInt32 numNrm;
 
         SetField(&vtxDesc->VCDRegLO, 0x1800, type << 11);
-        numNormals = 0;
+        numNrm = 0;
         if (type != rwGCNAT_NONE) {
-            numNormals = 1;
+            numNrm = 1;
         }
-        SetField(&vtxDesc->XFRegINVTXSPEC, 0xC, numNormals << 2);
+        SetField(&vtxDesc->XFRegINVTXSPEC, 0xC, numNrm << 2);
         break;
     }
     case rwGCNVA_NBT: {
-        RwUInt32 numNormals;
+        RwInt32 numNrm;
 
         SetField(&vtxDesc->VCDRegLO, 0x1800, type << 11);
-        numNormals = 0;
+        numNrm = 0;
         if (type != rwGCNAT_NONE) {
-            numNormals = 2;
+            numNrm = 2;
         }
-        SetField(&vtxDesc->XFRegINVTXSPEC, 0xC, numNormals << 2);
+        SetField(&vtxDesc->XFRegINVTXSPEC, 0xC, numNrm << 2);
         break;
     }
     case rwGCNVA_CLR0:
     case rwGCNVA_CLR1: {
-        RwUInt32 numColors;
+        RwUInt32 numcols;
 
         /* (sic) the original's mask and shift for color 1 sit one bit below the bits 15-16 that
          * the count below tests: the mask is 0xC000 and the mode is shifted by 14 */
         SetField(&vtxDesc->VCDRegLO, 0x6000 << (attr - rwGCNVA_CLR0), type << (attr + 2));
-        numColors = 0;
+        numcols = 0;
         if (vtxDesc->VCDRegLO & 0x6000) {
-            numColors = 1;
+            numcols = 1;
         }
         if (vtxDesc->VCDRegLO & 0x18000) {
-            numColors++;
+            numcols++;
         }
-        SetField(&vtxDesc->XFRegINVTXSPEC, 3, numColors);
+        SetField(&vtxDesc->XFRegINVTXSPEC, 3, numcols);
         break;
     }
-    case rwGCNVA_TEX0: {
-        RwUInt32 numTexCoords;
-        RwUInt32 i;
-
-        SetField(&vtxDesc->VCDRegHI, 3, type);
-        i = 8;
-        numTexCoords = 0;
-        while (i-- != 0) {
-            if (vtxDesc->VCDRegHI & (3 << (i * 2))) {
-                numTexCoords++;
-            }
-        }
-        SetField(&vtxDesc->XFRegINVTXSPEC, 0xF0, numTexCoords << 4);
+    case rwGCNVA_TEX0:
+        SETTEXCOORDDESC(0);
         break;
-    }
     case rwGCNVA_TEX1:
         SETTEXCOORDDESC(1);
         break;

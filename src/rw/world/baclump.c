@@ -54,12 +54,12 @@ static RwUInt32 lastSeenExtraData;      /* atomic pipeline plugin data */
 static RwInt32 _rpClumpLightExtOffset;  /* light plugin offset of the clump data */
 static RwInt32 _rpClumpCameraExtOffset; /* camera plugin offset of the clump data */
 
-#define CLUMPLIGHTEXT(light) RWPLUGINOFFSET(RpClumpCameraExt, light, _rpClumpLightExtOffset)
+#define CLUMPLIGHTEXT(light) RWPLUGINOFFSET(RpClumpLightExt, light, _rpClumpLightExtOffset)
 #define CLUMPCAMERAEXT(camera) RWPLUGINOFFSET(RpClumpCameraExt, camera, _rpClumpCameraExtOffset)
 
 /* the light or camera of a clump list link */
 #define CLUMPLIGHTFROMLINK(link)                                                                   \
-    ((RpLight *)((RwUInt8 *)(link) - offsetof(RpClumpCameraExt, inClumpLink) -                     \
+    ((RpLight *)((RwUInt8 *)(link) - offsetof(RpClumpLightExt, inClumpLink) -                      \
                  _rpClumpLightExtOffset))
 #define CLUMPCAMERAFROMLINK(link)                                                                  \
     ((RwCamera *)((RwUInt8 *)(link) - offsetof(RpClumpCameraExt, inClumpLink) -                    \
@@ -68,9 +68,6 @@ static RwInt32 _rpClumpCameraExtOffset; /* camera plugin offset of the clump dat
 /* the atomic of a clump list link */
 #define CLUMPATOMICFROMLINK(link)                                                                  \
     ((RpAtomic *)((RwUInt8 *)(link) - offsetof(RpAtomic, inClumpLink)))
-
-RpClump *RpClumpRemoveLight(RpClump *clump, RpLight *light);
-RpClump *RpClumpRemoveCamera(RpClump *clump, RwCamera *camera);
 
 /* free list callbacks that destroy the clumps and atomics still in use when the module closes */
 static void ClumpTidyDestroyClump(void *object, void *data) {
@@ -161,7 +158,6 @@ static rpGeometryList *GeometryListStreamRead(RwStream *stream, rpGeometryList *
     RwInt32 i;
     RwUInt32 size;
     RwUInt32 version;
-    RpGeometry *geometry;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
         return NULL;
@@ -190,9 +186,7 @@ static rpGeometryList *GeometryListStreamRead(RwStream *stream, rpGeometryList *
                 return NULL;
             }
             if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
-                geometry = RpGeometryStreamRead(stream);
-                geomList->geometries[i] = geometry;
-                if (geometry == NULL) {
+                if ((geomList->geometries[i] = RpGeometryStreamRead(stream)) == NULL) {
                     GeometryListDeinitialize(geomList);
                     return NULL;
                 }
@@ -226,7 +220,7 @@ static void *ClumpDeInitCameraExt(void *object, RwInt32 offset, RwInt32 size) {
 
 /* light plugin constructor: not in a clump */
 static void *ClumpInitLightExt(void *object, RwInt32 offset, RwInt32 size) {
-    RpClumpCameraExt *lightExt = CLUMPLIGHTEXT(object);
+    RpClumpLightExt *lightExt = CLUMPLIGHTEXT(object);
 
     lightExt->inClumpLink.prev = NULL;
     lightExt->inClumpLink.next = NULL;
@@ -438,8 +432,6 @@ void *_rpClumpClose(void *instance, RwInt32 offset, RwInt32 size) {
 
 /* engine plugin constructor: the atomic and clump free lists */
 void *_rpClumpOpen(void *instance, RwInt32 offset, RwInt32 size) {
-    ClumpGlobals *globals;
-
     clumpModule.globalsOffset = offset;
     /* the memory hints are swapped in the original: the atomic free list carries the clump ID and
      * the clump free list the atomic ID */
@@ -450,12 +442,11 @@ void *_rpClumpOpen(void *instance, RwInt32 offset, RwInt32 size) {
         CLUMPGLOBAL(clumpFreeList) = RwFreeListCreateAndPreallocateSpace(
             clumpTKList.sizeOfStruct, _rpClumpFreeListBlockSize, 4, _rpClumpFreeListPreallocBlocks,
             &_rpClumpFreeList, rwMEMHINTDUR_GLOBAL | rwID_ATOMIC);
-        globals = CLUMPGLOBALS();
-        if (globals->clumpFreeList != NULL) {
+        if (CLUMPGLOBAL(clumpFreeList) != NULL) {
             clumpModule.numInstances++;
             return instance;
         }
-        RwFreeListDestroy(globals->atomicFreeList);
+        RwFreeListDestroy(CLUMPGLOBAL(atomicFreeList));
         CLUMPGLOBAL(atomicFreeList) = NULL;
     }
     return NULL;
@@ -755,14 +746,32 @@ RpClump *RpClumpAddAtomic(RpClump *clump, RpAtomic *atomic) {
     return clump;
 }
 
+/* Puts a light into a clump */
+RpClump *RpClumpAddLight(RpClump *clump, RpLight *light) {
+    RpClumpLightExt *lightExt = CLUMPLIGHTEXT(light);
+
+    rwLinkListAddLLLink(&clump->lightList, &lightExt->inClumpLink);
+    lightExt->clump = clump;
+    return clump;
+}
+
 /* Takes a light out of its clump */
 RpClump *RpClumpRemoveLight(RpClump *clump, RpLight *light) {
-    RpClumpCameraExt *lightExt = CLUMPLIGHTEXT(light);
+    RpClumpLightExt *lightExt = CLUMPLIGHTEXT(light);
 
     rwLinkListRemoveLLLink(&lightExt->inClumpLink);
     lightExt->inClumpLink.prev = NULL;
     lightExt->inClumpLink.next = NULL;
     lightExt->clump = NULL;
+    return clump;
+}
+
+/* Puts a camera into a clump */
+RpClump *RpClumpAddCamera(RpClump *clump, RwCamera *camera) {
+    RpClumpCameraExt *cameraExt = CLUMPCAMERAEXT(camera);
+
+    rwLinkListAddLLLink(&clump->cameraList, &cameraExt->inClumpLink);
+    cameraExt->clump = clump;
     return clump;
 }
 
@@ -849,14 +858,12 @@ RpClump *RpClumpStreamRead(RwStream *stream) {
                 RPWORLDERROR((E_RW_READ));
                 return NULL;
             }
-            rwLinkListAddLLLink(&clump->atomicList, &atom->inClumpLink);
-            atom->clump = clump;
+            RpClumpAddAtomic(clump, atom);
         }
 
         for (i = 0; i < cl.numLights; i++) {
             RpLight *light;
             RwInt32 frameIndex;
-            RpClumpCameraExt *extension;
 
             status = FALSE;
             if (RwStreamFindChunk(stream, rwID_STRUCT, NULL, NULL) &&
@@ -878,15 +885,12 @@ RpClump *RpClumpStreamRead(RwStream *stream) {
                 return NULL;
             }
             _rwObjectHasFrameSetFrame(light, fl.frames[frameIndex]);
-            extension = CLUMPLIGHTEXT(light);
-            rwLinkListAddLLLink(&clump->lightList, &extension->inClumpLink);
-            extension->clump = clump;
+            RpClumpAddLight(clump, light);
         }
 
         for (i = 0; i < cl.numCameras; i++) {
             RwCamera *camera;
             RwInt32 frameIndex;
-            RpClumpCameraExt *extension;
 
             status = FALSE;
             if (RwStreamFindChunk(stream, rwID_STRUCT, NULL, NULL) &&
@@ -908,9 +912,7 @@ RpClump *RpClumpStreamRead(RwStream *stream) {
                 return NULL;
             }
             _rwObjectHasFrameSetFrame(camera, fl.frames[frameIndex]);
-            extension = CLUMPCAMERAEXT(camera);
-            rwLinkListAddLLLink(&clump->cameraList, &extension->inClumpLink);
-            extension->clump = clump;
+            RpClumpAddCamera(clump, camera);
         }
 
         GeometryListDeinitialize(&gl);

@@ -29,11 +29,11 @@ typedef struct _rpMorphTarget {
 CHECK_SIZEOF(_rpMorphTarget, 0x18);
 
 /* A triangle as the stream stores it: two words, each with two 16-bit indices, the upper first */
-typedef union StreamTriangle {
-    RpTriangle triangle;
-    RwUInt32 words[2];
-} StreamTriangle;
-CHECK_SIZEOF(StreamTriangle, 0x8);
+typedef struct _rpTriangle {
+    /* 0x0 */ RwUInt32 vertex01;
+    /* 0x4 */ RwUInt32 vertex2Mat;
+} _rpTriangle;
+CHECK_SIZEOF(_rpTriangle, 0x8);
 
 static RwPluginRegistry geometryTKList = {sizeof(RpGeometry), sizeof(RpGeometry), 0, 0, NULL, NULL};
 
@@ -223,11 +223,11 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry) {
     RpBuildMesh *buildMesh;
     RpMeshHeader *newMesh;
     RwInt32 i;
+    RwInt32 numMaterials;
     RpTriangle *triangle;
     RpMaterial *material;
     RwUInt16 texIndex;
     RwUInt16 rasIndex;
-    RwUInt32 size;
     RwUInt16 pipIndex;
     RxPipeline *pipeline;
     RwTexture *texture;
@@ -237,11 +237,14 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry) {
         buildMesh = _rpBuildMeshCreate(geometry->numTriangles);
         if (buildMesh != NULL) {
 
-            if (geometry->matList.numMaterials > 0) {
-                size = geometry->matList.numMaterials * sizeof(void *);
-                textureArray = RwMalloc(size, rwMEMHINTDUR_FUNCTION | rwID_TEXTURE);
-                rasterArray = RwMalloc(size, rwMEMHINTDUR_FUNCTION | rwID_GEOMETRYMODULE);
-                pipelineArray = RwMalloc(size, rwMEMHINTDUR_FUNCTION | rwID_GEOMETRYMODULE);
+            numMaterials = geometry->matList.numMaterials;
+            if (numMaterials > 0) {
+                textureArray = RwMalloc(numMaterials * sizeof(RwTexture *),
+                                        rwMEMHINTDUR_FUNCTION | rwID_TEXTURE);
+                rasterArray = RwMalloc(numMaterials * sizeof(RwRaster *),
+                                       rwMEMHINTDUR_FUNCTION | rwID_GEOMETRYMODULE);
+                pipelineArray = RwMalloc(numMaterials * sizeof(RxPipeline *),
+                                         rwMEMHINTDUR_FUNCTION | rwID_GEOMETRYMODULE);
 
                 for (i = 0; i < geometry->numTriangles; i++) {
                     raster = NULL;
@@ -313,16 +316,11 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry) {
 /* Creates a geometry: the format's flags and texture coordinate sets, and one allocation for the
  * geometry, its prelit colours, texture coordinates and triangles; then one morph target */
 RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 format) {
+    RpGeometry *geometry;
     RwUInt8 *goffset;
     RwUInt32 gsize;
     RwUInt32 numTexCoordSets;
-    RwUInt32 native;
-    RwUInt32 flags;
-    RwUInt32 formatFlags;
-    RwUInt32 texCoordSetBits;
-    RpGeometry *geometry;
-    RwUInt32 i;
-    RwInt32 triangleIndex;
+    RwInt32 flags;
 
     if (numVerts < 0 || numVerts >= rpGEOMETRYMAXVERTICES || numTriangles < 0) {
         if (numVerts >= 0 && numVerts >= rpGEOMETRYMAXVERTICES) {
@@ -332,22 +330,17 @@ RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 fo
     }
 
     gsize = geometryTKList.sizeOfStruct;
-    formatFlags = format & 0xFF;
-    texCoordSetBits = format & 0xFF0000;
-    if (texCoordSetBits != 0) {
-        numTexCoordSets = texCoordSetBits >> 16;
-    } else if (format & rpGEOMETRYTEXTURED2) {
-        numTexCoordSets = 2;
-    } else {
-        numTexCoordSets = (format & rpGEOMETRYTEXTURED) ? 1 : 0;
-    }
+    flags = format & 0xFF;
+    numTexCoordSets = (format & 0xFF0000)              ? rpGEOMETRYTEXCOORDSETS(format)
+                      : (format & rpGEOMETRYTEXTURED2) ? 2
+                      : (format & rpGEOMETRYTEXTURED)  ? 1
+                                                       : 0;
     /* the texture flags follow the number of sets */
-    flags = (formatFlags & ~(rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) |
+    flags = (flags & ~(rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) |
             (numTexCoordSets == 1 ? rpGEOMETRYTEXTURED
                                   : (numTexCoordSets > 1 ? rpGEOMETRYTEXTURED2 : 0));
 
-    native = format & rpGEOMETRYNATIVE;
-    if (!native) {
+    if (!(format & rpGEOMETRYNATIVE)) {
         if (flags & rpGEOMETRYPRELIT) {
             gsize += numVerts * sizeof(RwRGBA);
         }
@@ -381,22 +374,26 @@ RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 fo
     geometry->flags = flags | (format & 0x0F000000);
     geometry->numVertices = numVerts;
 
-    if (!native) {
+    if (!(format & rpGEOMETRYNATIVE)) {
         goffset = (RwUInt8 *)geometry + geometryTKList.sizeOfStruct;
         if ((flags & rpGEOMETRYPRELIT) && numVerts != 0) {
             geometry->preLitLum = (RwRGBA *)goffset;
             goffset += numVerts * sizeof(RwRGBA);
         }
         if (numTexCoordSets != 0 && numVerts != 0) {
+            RwUInt32 i;
+
             for (i = 0; i < numTexCoordSets; i++) {
                 geometry->texCoords[i] = (RwTexCoords *)goffset;
                 goffset += numVerts * sizeof(RwTexCoords);
             }
         }
         if (numTriangles != 0) {
+            RwInt32 i;
+
             geometry->triangles = (RpTriangle *)goffset;
-            for (triangleIndex = 0; triangleIndex < numTriangles; triangleIndex++) {
-                geometry->triangles[triangleIndex].matIndex = 0xFFFF;
+            for (i = 0; i < numTriangles; i++) {
+                geometry->triangles[i].matIndex = 0xFFFF;
             }
         }
     }
@@ -497,28 +494,30 @@ RpGeometry *RpGeometryStreamRead(RwStream *stream) {
         }
 
         if (geometry->numTriangles != 0) {
-            StreamTriangle *srceTri;
-            RwInt32 numTris;
-            RwUInt32 size;
+            RpTriangle *destTri = geometry->triangles;
+            RwInt32 numTris = geometry->numTriangles;
+            RwUInt32 size = numTris * sizeof(RpTriangle);
+            RwUInt16 hi;
+            RwUInt16 lo;
 
-            srceTri = (StreamTriangle *)geometry->triangles;
-            numTris = geometry->numTriangles;
-            size = numTris * sizeof(RpTriangle);
-            if (size != RwStreamRead(stream, srceTri, size)) {
+            if (size != RwStreamRead(stream, destTri, size)) {
                 RpGeometryDestroy(geometry);
                 return NULL;
             }
-            RwMemNative32(srceTri, size);
+            RwMemNative32(destTri, size);
             while (numTris--) {
-                RwUInt32 word;
+                /* converted in place */
+                const _rpTriangle *srceTri = (const _rpTriangle *)destTri;
 
-                word = srceTri->words[0];
-                srceTri->triangle.vertIndex[0] = word >> 16;
-                srceTri->triangle.vertIndex[1] = word;
-                word = srceTri->words[1];
-                srceTri->triangle.vertIndex[2] = word >> 16;
-                srceTri->triangle.matIndex = word;
-                srceTri++;
+                hi = srceTri->vertex01 >> 16;
+                lo = srceTri->vertex01;
+                destTri->vertIndex[0] = hi;
+                destTri->vertIndex[1] = lo;
+                hi = srceTri->vertex2Mat >> 16;
+                lo = srceTri->vertex2Mat;
+                destTri->vertIndex[2] = hi;
+                destTri->matIndex = lo;
+                destTri++;
             }
         }
     }

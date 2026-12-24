@@ -4,7 +4,7 @@
 #include <string.h>
 
 /* The size of an element of the type */
-static inline RwUInt32 TypeGetSize(rwDataType type) {
+static RwUInt32 TypeGetSize(rwDataType type) {
     switch (type) {
     case rwDATATYPE_INT8:
         return 1;
@@ -30,7 +30,7 @@ static inline RwUInt32 TypeGetSize(rwDataType type) {
 }
 
 /* Whether two elements of the type are equal */
-static inline RwBool TypeCheckEqual(rwDataType type, void *a, void *b) {
+static RwBool TypeCheckEqual(rwDataType type, void *a, void *b) {
     switch (type) {
     case rwDATATYPE_INT8:
         return *(RwUInt8 *)a == *(RwUInt8 *)b;
@@ -59,11 +59,10 @@ static inline RwBool TypeCheckEqual(rwDataType type, void *a, void *b) {
     }
 }
 
-/* Remaps mesh indices into a stream's distinct values: an index is replaced by the earlier vertex it
- * duplicates, less the duplicates before that vertex.
- * The compiler expanded this function in IndexDataCreateRemapped. A debug build of another GameCube
- * game with this version of the library has it as a function of its own, with this name, these
- * parameters and these variables. */
+/* Remaps mesh indices into a stream's distinct values: an index is replaced by the earlier vertex
+ * it duplicates, less the duplicates before that vertex. The compiler expanded this function in
+ * IndexDataCreateRemapped. A debug build of another GameCube game with this version of the library
+ * has it as a function of its own, with this name, these parameters and these variables. */
 static void IndicesRemap(RxVertexIndex *dstIndexList, RxVertexIndex *srcIndexList, RwInt32 *map,
                          RwUInt32 numIndices) {
     RwUInt32 i;
@@ -89,21 +88,22 @@ static void IndicesRemap(RxVertexIndex *dstIndexList, RxVertexIndex *srcIndexLis
 rwGCNIndexDataRemapped *IndexDataCreateRemapped(rwGCNVtxDataMap *vtxDataMap,
                                                 rwGCNIndexData *indexData, RwUInt32 numEntries,
                                                 RwUInt32 numIndices) {
-    RwUInt32 size = numIndices * sizeof(RxVertexIndex);
-    RwUInt32 headerSize = numEntries * sizeof(rwGCNIndexDataRemapped);
-    rwGCNIndexDataRemapped *indexDataRemapped =
-        RwMalloc(headerSize + numEntries * size, rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE);
+    rwGCNIndexDataRemapped *indexDataRemapped;
     RwUInt32 offset;
+    RwUInt32 size;
     RwUInt32 i;
 
+    size = numEntries * sizeof(rwGCNIndexDataRemapped);
+    size += numEntries * (numIndices * sizeof(RxVertexIndex));
+    indexDataRemapped = RwMalloc(size, rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE);
     if (indexDataRemapped == NULL) {
         return NULL;
     }
     memset(indexDataRemapped, 0, numEntries * sizeof(rwGCNIndexDataRemapped));
-    offset = headerSize;
+    offset = numEntries * sizeof(rwGCNIndexDataRemapped);
     for (i = 0; i < numEntries; i++) {
         indexDataRemapped[i].indices = (RxVertexIndex *)((RwUInt8 *)indexDataRemapped + offset);
-        offset += size;
+        offset += numIndices * sizeof(RxVertexIndex);
     }
 
     for (i = 0; i < numEntries; i++) {
@@ -116,9 +116,8 @@ rwGCNIndexDataRemapped *IndexDataCreateRemapped(rwGCNVtxDataMap *vtxDataMap,
 /* Builds each stream's distinct values, in vertex order */
 rwGCNVtxDataRemapped *VertexDataCreateRemapped(rwGCNVtxDataMap *vtxDataMap, rwGCNVtxData *vtxData,
                                                RwUInt32 numEntries, RwUInt32 numVerts) {
-    size_t headerSize = numEntries * sizeof(rwGCNVtxDataRemapped);
     RwUInt32 i;
-    RwUInt32 size = headerSize;
+    RwUInt32 size = numEntries * sizeof(rwGCNVtxDataRemapped);
     RwUInt32 offset;
     rwGCNVtxDataRemapped *vtxDataRemapped;
 
@@ -129,26 +128,28 @@ rwGCNVtxDataRemapped *VertexDataCreateRemapped(rwGCNVtxDataMap *vtxDataMap, rwGC
     if (vtxDataRemapped == NULL) {
         return NULL;
     }
-    memset(vtxDataRemapped, 0, headerSize);
+    memset(vtxDataRemapped, 0, numEntries * sizeof(rwGCNVtxDataRemapped));
 
-    offset = headerSize;
+    offset = numEntries * sizeof(rwGCNVtxDataRemapped);
     for (i = 0; i < numEntries; i++) {
         vtxDataRemapped[i].data = (RwUInt8 *)vtxDataRemapped + offset;
         offset += vtxDataMap[i].num * TypeGetSize(vtxData[i].type);
     }
 
     for (i = 0; i < numEntries; i++) {
-        RwUInt32 elementSize = TypeGetSize(vtxData[i].type);
         RwUInt32 j;
-        RwUInt8 *srcData = vtxData[i].data;
-        RwUInt8 *dstData = vtxDataRemapped[i].data;
+        RwUInt8 *srcData;
+        RwUInt8 *dstData;
 
+        size = TypeGetSize(vtxData[i].type);
+        srcData = vtxData[i].data;
+        dstData = vtxDataRemapped[i].data;
         for (j = 0; j < numVerts; j++) {
             if (vtxDataMap[i].map[j] == -1) {
-                memcpy(dstData, srcData, elementSize);
-                dstData += elementSize;
+                memcpy(dstData, srcData, size);
+                dstData += size;
             }
-            srcData += elementSize;
+            srcData += size;
         }
         vtxDataRemapped[i].num = vtxDataMap[i].num;
     }
@@ -162,17 +163,17 @@ rwGCNVtxDataMap *VertexDataCreateMaps(rwGCNVtxData *vtxData, RwUInt32 numEntries
                                       RwUInt32 numVerts) {
     RwUInt32 offset;
     RwUInt32 count = numEntries * numVerts;
-    size_t headerSize = numEntries * sizeof(rwGCNVtxDataMap);
     RwUInt32 size;
     RwUInt32 i;
     rwGCNVtxDataMap *vtxDataMap =
-        RwMalloc(headerSize + count * sizeof(RwInt32), rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE);
+        RwMalloc(numEntries * sizeof(rwGCNVtxDataMap) + count * sizeof(RwInt32),
+                 rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE);
 
     if (vtxDataMap == NULL) {
         return NULL;
     }
-    memset(vtxDataMap, 0, headerSize);
-    offset = headerSize;
+    memset(vtxDataMap, 0, numEntries * sizeof(rwGCNVtxDataMap));
+    offset = numEntries * sizeof(rwGCNVtxDataMap);
     for (i = 0; i < count; i++) {
         ((RwInt32 *)(vtxDataMap + numEntries))[i] = -1;
     }
@@ -195,7 +196,7 @@ rwGCNVtxDataMap *VertexDataCreateMaps(rwGCNVtxData *vtxData, RwUInt32 numEntries
             for (k = j; k < numVerts; k++) {
                 RwUInt32 depSize;
                 RwBool equal;
-                RwInt32 dep;
+                RwInt8 dep;
                 RwInt8 depIndex;
 
                 if (j == k) {
@@ -216,11 +217,9 @@ rwGCNVtxDataMap *VertexDataCreateMaps(rwGCNVtxData *vtxData, RwUInt32 numEntries
                  * so the original order is kept. */
                 depSize = TypeGetSize(vtxData[depIndex].type);
                 while (depIndex >= 0) {
-                    rwGCNVtxData *dependentStream = &vtxData[depIndex];
-
-                    if (!TypeCheckEqual(dependentStream->type,
-                                        (RwUInt8 *)dependentStream->data + depSize * j,
-                                        (RwUInt8 *)dependentStream->data + depSize * k)) {
+                    if (!TypeCheckEqual(vtxData[depIndex].type,
+                                        (RwUInt8 *)vtxData[depIndex].data + depSize * j,
+                                        (RwUInt8 *)vtxData[depIndex].data + depSize * k)) {
                         equal = FALSE;
                         break;
                     }

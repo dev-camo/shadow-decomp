@@ -110,15 +110,15 @@ void *_rxGCAtomicDefaultLightingCallback(void *object, RxGameCubePipeData *pipeD
 static void _rxGCDefaultReinstance(RpGeometry *geometry, RxGameCubeVertexBuffer *vbHeader,
                                    struct _rxGameCubeAllInOneNodeData *nodeData) {
     RwUInt32 numVerts;
-    RwUInt32 geomFlags;
     RwUInt32 size;
-    RwInt32 index;
+    RwUInt32 geomFlags;
+    RwUInt32 count;
     RwUInt16 lockedFlags;
     RpGameCubeVtxFmt *vtxFmt;
 
     lockedFlags = geometry->lockedSinceLastInst;
     geomFlags = geometry->flags | rpGEOMETRYPOSITIONS;
-    index = 0;
+    count = 0;
     numVerts = geometry->numVertices;
     vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
 
@@ -129,21 +129,21 @@ static void _rxGCDefaultReinstance(RpGeometry *geometry, RxGameCubeVertexBuffer 
     if (geomFlags & rpGEOMETRYPOSITIONS) {
         if (lockedFlags & rpGEOMETRYLOCKVERTICES) {
             size = _rwGCNVtxFmtInstPos3D(vbHeader->attr[0].array, geometry->morphTarget->verts,
-                                         vtxFmt->pos, geometry->numVertices,
-                                         vbHeader->attr[0].stride, NULL, 1 << vtxFmt->posFrac);
+                                         vtxFmt->pos, 1 << vtxFmt->posFrac, geometry->numVertices,
+                                         vbHeader->attr[0].stride, NULL);
 
             DCFlushRange(vbHeader->attr[0].array, size);
         }
-        index = 1;
+        count = 1;
     }
     if (geomFlags & rpGEOMETRYNORMALS) {
         if (lockedFlags & rpGEOMETRYLOCKNORMALS) {
-            size = _rwGCNVtxFmtInstNrm(vbHeader->attr[index].array, geometry->morphTarget->normals,
+            size = _rwGCNVtxFmtInstNrm(vbHeader->attr[count].array, geometry->morphTarget->normals,
                                        vtxFmt->norm, geometry->numVertices,
-                                       vbHeader->attr[index].stride);
-            DCFlushRange(vbHeader->attr[index].array, size);
+                                       vbHeader->attr[count].stride);
+            DCFlushRange(vbHeader->attr[count].array, size);
         }
-        index++;
+        count++;
     }
     if (geomFlags & rpGEOMETRYPRELIT) {
         if (lockedFlags & rpGEOMETRYLOCKPRELIGHT) {
@@ -164,25 +164,24 @@ static void _rxGCDefaultReinstance(RpGeometry *geometry, RxGameCubeVertexBuffer 
                 vbHeader->flags &= ~rpGAMECUBEINSTANCEPRELITALPHA;
             }
 
-            size = _rwGCNVtxFmtInstClr(vbHeader->attr[index].array, geometry->preLitLum,
+            size = _rwGCNVtxFmtInstClr(vbHeader->attr[count].array, geometry->preLitLum,
                                        vtxFmt->preLight, geometry->numVertices,
-                                       vbHeader->attr[index].stride);
-            DCFlushRange(vbHeader->attr[index].array, size);
+                                       vbHeader->attr[count].stride);
+            DCFlushRange(vbHeader->attr[count].array, size);
         }
-        index++;
+        count++;
     }
     if (geomFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         RwInt32 i;
 
         for (i = 0; i < geometry->numTexCoordSets; i++) {
             if ((rpGEOMETRYLOCKTEXCOORDS1 << i) & lockedFlags) {
-                size =
-                    _rwGCNVtxFmtInstTex(vbHeader->attr[index].array, geometry->texCoords[i],
-                                        vtxFmt->texCoord[i], geometry->numVertices,
-                                        vbHeader->attr[index].stride, 1 << vtxFmt->texCoordFrac[i]);
-                DCFlushRange(vbHeader->attr[index].array, size);
+                size = _rwGCNVtxFmtInstTex(vbHeader->attr[count].array, geometry->texCoords[i],
+                                           vtxFmt->texCoord[i], 1 << vtxFmt->texCoordFrac[i],
+                                           geometry->numVertices, vbHeader->attr[count].stride);
+                DCFlushRange(vbHeader->attr[count].array, size);
             }
-            index++;
+            count++;
         }
     }
     GXInvalidateVtxCache();

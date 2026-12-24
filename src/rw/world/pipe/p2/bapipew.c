@@ -6,10 +6,8 @@
 RxPipeline *RpWorldSetDefaultSectorPipeline(RxPipeline *pipeline) {
     if (pipeline == NULL) {
         /* the platform's pipeline, else none (the original tests it with no other fallback) */
-        RxPipeline *platform = RXPIPELINEGLOBAL(platformWorldSectorPipeline);
-
-        if (platform != NULL) {
-            pipeline = platform;
+        if (RXPIPELINEGLOBAL(platformWorldSectorPipeline) != NULL) {
+            pipeline = RXPIPELINEGLOBAL(platformWorldSectorPipeline);
         } else {
             pipeline = NULL;
         }
@@ -22,10 +20,8 @@ RxPipeline *RpWorldSetDefaultSectorPipeline(RxPipeline *pipeline) {
 RxPipeline *RpAtomicSetDefaultPipeline(RxPipeline *pipeline) {
     if (pipeline == NULL) {
         /* the platform's pipeline, else none (the original tests it with no other fallback) */
-        RxPipeline *platform = RXPIPELINEGLOBAL(platformAtomicPipeline);
-
-        if (platform != NULL) {
-            pipeline = platform;
+        if (RXPIPELINEGLOBAL(platformAtomicPipeline) != NULL) {
+            pipeline = RXPIPELINEGLOBAL(platformAtomicPipeline);
         } else {
             pipeline = NULL;
         }

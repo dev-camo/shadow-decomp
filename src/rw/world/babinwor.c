@@ -137,10 +137,10 @@ RwInt32 _rpSizeSectRights(const void *obj, RwInt32 offset, RwInt32 size) {
 }
 
 /* Takes the next size bytes of a world's allocation */
-static RwUInt8 *BinaryWorldMalloc(RwUInt8 **binaryWorldMallocAddr, RwUInt32 size) {
-    RwUInt8 *pMemory = *binaryWorldMallocAddr;
+static void *BinaryWorldMalloc(RwUInt8 **binaryWorldMallocAddr, RwInt32 size) {
+    void *pMemory = *binaryWorldMallocAddr;
 
-    *binaryWorldMallocAddr = pMemory + size;
+    *binaryWorldMallocAddr += size;
     return pMemory;
 }
 
@@ -314,7 +314,6 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **binaryWo
     RpPlaneSectorChunkInfo ps;
     RwUInt32 size;
     RwUInt32 version;
-    RpSector *subTree;
     RwBool result = TRUE;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
@@ -355,10 +354,8 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **binaryWo
             result = FALSE;
         }
         if (result) {
-            subTree =
-                (RpSector *)WorldSectorStreamRead(stream, binaryWorldMallocAddr, world, flags);
-            planeSector->leftSubTree = subTree;
-            if (subTree == NULL) {
+            if ((planeSector->leftSubTree = (RpSector *)WorldSectorStreamRead(
+                     stream, binaryWorldMallocAddr, world, flags)) == NULL) {
                 result = FALSE;
             }
         }
@@ -371,10 +368,8 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **binaryWo
             result = FALSE;
         }
         if (result) {
-            subTree =
-                (RpSector *)PlaneSectorStreamRead(stream, binaryWorldMallocAddr, world, flags);
-            planeSector->leftSubTree = subTree;
-            if (subTree == NULL) {
+            if ((planeSector->leftSubTree = (RpSector *)PlaneSectorStreamRead(
+                     stream, binaryWorldMallocAddr, world, flags)) == NULL) {
                 result = FALSE;
             }
         }
@@ -390,10 +385,8 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **binaryWo
                 result = FALSE;
             }
             if (result) {
-                subTree =
-                    (RpSector *)WorldSectorStreamRead(stream, binaryWorldMallocAddr, world, flags);
-                planeSector->rightSubTree = subTree;
-                if (subTree == NULL) {
+                if ((planeSector->rightSubTree = (RpSector *)WorldSectorStreamRead(
+                         stream, binaryWorldMallocAddr, world, flags)) == NULL) {
                     result = FALSE;
                 }
             }
@@ -406,10 +399,8 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **binaryWo
                 result = FALSE;
             }
             if (result) {
-                subTree =
-                    (RpSector *)PlaneSectorStreamRead(stream, binaryWorldMallocAddr, world, flags);
-                planeSector->rightSubTree = subTree;
-                if (subTree == NULL) {
+                if ((planeSector->rightSubTree = (RpSector *)PlaneSectorStreamRead(
+                         stream, binaryWorldMallocAddr, world, flags)) == NULL) {
                     result = FALSE;
                 }
             }
@@ -432,29 +423,26 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **binaryWo
 
 /* Reads a world: the header sizes one allocation for the world, its sectors and their arrays */
 RpWorld *RpWorldStreamRead(RwStream *stream) {
-    RwUInt8 *binaryWorldMallocAddr;
-    RwUInt32 length;
-    RwUInt32 version;
-    RwUInt32 numTexCoordSets;
-    RpSector *rootSector;
-    RwInt32 texCoordSetBits;
-    RpWorldChunkInfo w;
     RpWorld *world;
+    RpWorldChunkInfo w;
+    RwInt32 i;
+    RwUInt8 *binaryWorldMallocAddr;
+    RwInt32 worldSize;
     RwUInt32 size;
     RwUInt32 worldVersion;
-    RwUInt32 format;
-    RpMaterial *mat;
-    RwInt32 i;
+    RwUInt32 version;
+    RwInt32 flags;
+    RwUInt32 numTexCoordSets;
 
-    if (!RwStreamFindChunk(stream, rwID_STRUCT, &length, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &worldVersion)) {
         return NULL;
     }
-    if (version < rwLIBRARYBASEVERSION || version > RW_STREAM_VERSION) {
+    if (worldVersion < rwLIBRARYBASEVERSION || worldVersion > RW_STREAM_VERSION) {
         RPWORLDERROR((E_RW_BADVERSION));
         return NULL;
     }
     memset(&w, 0, sizeof(w));
-    if (length != RwStreamRead(stream, &w, length)) {
+    if (size != RwStreamRead(stream, &w, size)) {
         return NULL;
     }
     /* old streams with collision sectors are not read */
@@ -464,45 +452,41 @@ RpWorld *RpWorldStreamRead(RwStream *stream) {
     }
     RwMemNative32(&w, sizeof(w));
 
-    size = worldTKList.sizeOfStruct;
-    size += w.numPlaneSectors * sizeof(RpPlaneSector);
-    size += w.numWorldSectors * sectorTKList.sizeOfStruct;
-    format = w.format;
-    texCoordSetBits = w.format & 0xFF0000;
-    if (texCoordSetBits != 0) {
-        numTexCoordSets = texCoordSetBits >> 16;
-    } else if (w.format & rpWORLDTEXTURED2) {
-        numTexCoordSets = 2;
-    } else {
-        numTexCoordSets = (w.format & rpWORLDTEXTURED) ? 1 : 0;
-    }
-    if (!(format & rpWORLDNATIVE)) {
-        size += w.numVertices * sizeof(RwV3d);
-        if (format & rpWORLDNORMALS) {
-            size += w.numVertices * sizeof(RpVertexNormal);
+    worldSize = worldTKList.sizeOfStruct;
+    worldSize += w.numPlaneSectors * sizeof(RpPlaneSector);
+    worldSize += w.numWorldSectors * sectorTKList.sizeOfStruct;
+    flags = w.format;
+    numTexCoordSets = (w.format & 0xFF0000)           ? rpWORLDTEXCOORDSETS(w.format)
+                      : (w.format & rpWORLDTEXTURED2) ? 2
+                      : (w.format & rpWORLDTEXTURED)  ? 1
+                                                      : 0;
+    if (!(flags & rpWORLDNATIVE)) {
+        worldSize += w.numVertices * sizeof(RwV3d);
+        if (flags & rpWORLDNORMALS) {
+            worldSize += w.numVertices * sizeof(RpVertexNormal);
         }
-        if (format & rpWORLDPRELIT) {
-            size += w.numVertices * sizeof(RwRGBA);
+        if (flags & rpWORLDPRELIT) {
+            worldSize += w.numVertices * sizeof(RwRGBA);
         }
         if (numTexCoordSets != 0) {
-            size += numTexCoordSets * w.numVertices * sizeof(RwTexCoords);
+            worldSize += numTexCoordSets * w.numVertices * sizeof(RwTexCoords);
         }
-        size += w.numTriangles * sizeof(RpTriangle);
+        worldSize += w.numTriangles * sizeof(RpTriangle);
     }
 
-    world = RwMalloc(size, rwMEMHINTDUR_EVENT | rwID_WORLD);
+    world = RwMalloc(worldSize, rwMEMHINTDUR_EVENT | rwID_WORLD);
     if (world == NULL) {
-        RPWORLDERROR((E_RW_NOMEM, size));
+        RPWORLDERROR((E_RW_NOMEM, worldSize));
         return NULL;
     }
-    memset(world, 0, size);
+    memset(world, 0, worldSize);
     binaryWorldMallocAddr = (RwUInt8 *)world + worldTKList.sizeOfStruct;
 
     RWOBJECTINITIALIZE(&world->object, rpWORLD, 0);
     world->object.privateFlags = rpWORLDSINGLEMALLOC;
-    _rpWorldRegisterWorld(world, size);
+    _rpWorldRegisterWorld(world, worldSize);
 
-    world->flags = format;
+    world->flags = flags;
     world->renderOrder = rpWORLDRENDERBACK2FRONT;
     world->worldOrigin.x = -1.0f * w.invWorldOrigin.x;
     world->worldOrigin.y = -1.0f * w.invWorldOrigin.y;
@@ -514,11 +498,11 @@ RpWorld *RpWorldStreamRead(RwStream *stream) {
     rwLinkListInitialize(&world->lightList);
     rwLinkListInitialize(&world->directionalLightList);
 
-    if (!RwStreamFindChunk(stream, rwID_MATLIST, NULL, &worldVersion)) {
+    if (!RwStreamFindChunk(stream, rwID_MATLIST, NULL, &version)) {
         RpWorldDestroy(world);
         return NULL;
     }
-    if (worldVersion < rwLIBRARYBASEVERSION || worldVersion > RW_STREAM_VERSION) {
+    if (version < rwLIBRARYBASEVERSION || version > RW_STREAM_VERSION) {
         RPWORLDERROR((E_RW_BADVERSION));
         RpWorldDestroy(world);
         return NULL;
@@ -529,36 +513,32 @@ RpWorld *RpWorldStreamRead(RwStream *stream) {
     }
 
     if (w.rootIsWorldSector) {
-        if (!RwStreamFindChunk(stream, rwID_ATOMICSECT, NULL, &worldVersion)) {
+        if (!RwStreamFindChunk(stream, rwID_ATOMICSECT, NULL, &version)) {
             RpWorldDestroy(world);
             return NULL;
         }
-        if (worldVersion < rwLIBRARYBASEVERSION || worldVersion > RW_STREAM_VERSION) {
+        if (version < rwLIBRARYBASEVERSION || version > RW_STREAM_VERSION) {
             RPWORLDERROR((E_RW_BADVERSION));
             RpWorldDestroy(world);
             return NULL;
         }
-        rootSector =
-            (RpSector *)WorldSectorStreamRead(stream, &binaryWorldMallocAddr, world, format);
-        world->rootSector = rootSector;
-        if (rootSector == NULL) {
+        if ((world->rootSector = (RpSector *)WorldSectorStreamRead(stream, &binaryWorldMallocAddr,
+                                                                   world, flags)) == NULL) {
             RpWorldDestroy(world);
             return NULL;
         }
     } else {
-        if (!RwStreamFindChunk(stream, rwID_PLANESECT, NULL, &worldVersion)) {
+        if (!RwStreamFindChunk(stream, rwID_PLANESECT, NULL, &version)) {
             RpWorldDestroy(world);
             return NULL;
         }
-        if (worldVersion < rwLIBRARYBASEVERSION || worldVersion > RW_STREAM_VERSION) {
+        if (version < rwLIBRARYBASEVERSION || version > RW_STREAM_VERSION) {
             RPWORLDERROR((E_RW_BADVERSION));
             RpWorldDestroy(world);
             return NULL;
         }
-        rootSector =
-            (RpSector *)PlaneSectorStreamRead(stream, &binaryWorldMallocAddr, world, format);
-        world->rootSector = rootSector;
-        if (rootSector == NULL) {
+        if ((world->rootSector = (RpSector *)PlaneSectorStreamRead(stream, &binaryWorldMallocAddr,
+                                                                   world, flags)) == NULL) {
             RpWorldDestroy(world);
             return NULL;
         }
@@ -572,9 +552,12 @@ RpWorld *RpWorldStreamRead(RwStream *stream) {
 
     /* set each textured material's texture again */
     for (i = 0; i < world->matList.numMaterials; i++) {
-        mat = world->matList.materials[i];
-        if (mat->texture != NULL) {
-            RpMaterialSetTexture(mat, mat->texture);
+        RwTexture *tex;
+        RpMaterial *mat = world->matList.materials[i];
+
+        tex = mat->texture;
+        if (tex != NULL) {
+            RpMaterialSetTexture(mat, tex);
         }
     }
 

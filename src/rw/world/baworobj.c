@@ -139,6 +139,17 @@ static void *WorldObjectClose(void *instance, RwInt32 offset, RwInt32 size) {
     return instance;
 }
 
+/* Frees a camera's list of the sectors in its view frustum */
+static RwBool SectorsInFrustumDeinitialise(RpWorldCameraExt *cameraExt) {
+    if (cameraExt->frustumSectors != NULL) {
+        RwFree(cameraExt->frustumSectors);
+    }
+    cameraExt->frustumSectors = NULL;
+    cameraExt->space = 0;
+    cameraExt->position = 0;
+    return TRUE;
+}
+
 /* Makes room for more sectors in a camera's frustum sector list */
 static RwBool SectorsInFrustumAddSpace(RpWorldCameraExt *cameraExt, RwInt32 nNum) {
     RpWorldSector **newFrustumSectors;
@@ -237,12 +248,7 @@ static void *WorldDeInitCameraExt(void *object, RwInt32 offset, RwInt32 size) {
     RpWorldCameraExt *cameraExt = CAMERAEXT(object);
     RwCamera *camera = object;
 
-    if (cameraExt->frustumSectors != NULL) {
-        RwFree(cameraExt->frustumSectors);
-    }
-    cameraExt->frustumSectors = NULL;
-    cameraExt->space = 0;
-    cameraExt->position = 0;
+    SectorsInFrustumDeinitialise(cameraExt);
     camera->beginUpdate = cameraExt->oldBeginUpdate;
     camera->endUpdate = cameraExt->oldEndUpdate;
     camera->object.sync = cameraExt->oldSync;
@@ -296,9 +302,7 @@ static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic) {
     spSect = world->rootSector;
 
     do {
-        RwInt32 type = spSect->type;
-
-        if (type < 0) {
+        if (spSect->type < 0) {
             RpTie *tie =
                 RwFreeListAlloc(WORLDOBJGLOBAL(tieFreeList), rwMEMHINTDUR_EVENT | rwID_WORLDMODULE);
 
@@ -311,12 +315,12 @@ static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic) {
         } else {
             RpPlaneSector *pspPlane = (RpPlaneSector *)spSect;
 
-            if (GETCOORD(inf, type) < pspPlane->leftValue) {
+            if (GETCOORD(inf, pspPlane->type) < pspPlane->leftValue) {
                 spSect = pspPlane->leftSubTree;
-                if (pspPlane->rightValue < GETCOORD(sup, type)) {
+                if (pspPlane->rightValue < GETCOORD(sup, pspPlane->type)) {
                     spaStack[++nStack] = pspPlane->rightSubTree;
                 }
-            } else if (pspPlane->rightValue < GETCOORD(sup, type)) {
+            } else if (pspPlane->rightValue < GETCOORD(sup, pspPlane->type)) {
                 spSect = pspPlane->rightSubTree;
             } else {
                 spSect = spaStack[nStack--];
@@ -407,31 +411,29 @@ static void LightDestroyTies(RpLight *light) {
 
 /* A light's frame sync: reties a positioned light to the sectors its sphere's box meets */
 static RpLight *WorldLightSync(RpLight *object) {
-    RpWorldLightExt *lightExt = LIGHTEXT(object);
+    RpLight *light = object;
+    RpWorldLightExt *lightExt = LIGHTEXT(light);
 
     if (lightExt->oldSync(object) != NULL) {
         RpWorld *world;
         RwFrame *lightFrame;
+        RpLightType type = RpLightGetType(light);
 
-        if (RpLightGetType(object) < rpLIGHTPOSITIONINGSTART) {
+        if (type < rpLIGHTPOSITIONINGSTART) {
             return object;
         }
         world = lightExt->world;
-        lightFrame = object->object.object.parent;
+        lightFrame = light->object.object.parent;
         if (world != NULL && lightFrame != NULL) {
-            RwInt32 type;
             RpSector *sect;
             RpSector *spaStack[rpWORLDMAXBSPDEPTH];
             RwInt32 nStack = 0;
-            const RwV3d *position;
             RwV3d inf;
             RwV3d sup;
-            RwReal radius = object->radius;
+            RwReal radius = light->radius;
 
-            LightDestroyTies(object);
-            position = &RwFrameGetLTM(lightFrame)->pos;
-            inf = *position;
-            sup = *position;
+            LightDestroyTies(light);
+            sup = inf = RwFrameGetLTM(lightFrame)->pos;
             sup.x += radius;
             sup.y += radius;
             sup.z += radius;
@@ -441,26 +443,25 @@ static RpLight *WorldLightSync(RpLight *object) {
             sect = world->rootSector;
 
             do {
-                type = sect->type;
-                if (type < 0) {
+                if (sect->type < 0) {
                     RpLightTie *tie = RwFreeListAlloc(WORLDOBJGLOBAL(lightTieFreeList),
                                                       rwMEMHINTDUR_EVENT | rwID_WORLDMODULE);
 
                     tie->sect = (RpWorldSector *)sect;
-                    tie->light = object;
+                    tie->light = light;
                     rwLinkListAddLLLink(&((RpWorldSector *)sect)->lightsInWorldSector,
                                         &tie->lightInWorldSector);
-                    rwLinkListAddLLLink(&object->WorldSectorsInLight, &tie->WorldSectorInLight);
+                    rwLinkListAddLLLink(&light->WorldSectorsInLight, &tie->WorldSectorInLight);
                     sect = spaStack[nStack--];
                 } else {
                     RpPlaneSector *pspPlane = (RpPlaneSector *)sect;
 
-                    if (GETCOORD(inf, type) < pspPlane->leftValue) {
+                    if (GETCOORD(inf, pspPlane->type) < pspPlane->leftValue) {
                         sect = pspPlane->leftSubTree;
-                        if (pspPlane->rightValue < GETCOORD(sup, type)) {
+                        if (pspPlane->rightValue < GETCOORD(sup, pspPlane->type)) {
                             spaStack[++nStack] = pspPlane->rightSubTree;
                         }
-                    } else if (pspPlane->rightValue < GETCOORD(sup, type)) {
+                    } else if (pspPlane->rightValue < GETCOORD(sup, pspPlane->type)) {
                         sect = pspPlane->rightSubTree;
                     } else {
                         sect = spaStack[nStack--];

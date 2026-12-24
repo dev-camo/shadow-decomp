@@ -222,7 +222,14 @@ struct RpClump {
 };
 CHECK_SIZEOF(struct RpClump, 0x2C);
 
-/* The clump plugin data of a light or camera (0xC bytes) */
+/* The clump plugin data of a light (0xC bytes) */
+typedef struct RpClumpLightExt {
+    /* 0x0 */ RpClump *clump;
+    /* 0x4 */ RwLLLink inClumpLink;
+} RpClumpLightExt;
+CHECK_SIZEOF(RpClumpLightExt, 0xC);
+
+/* The clump plugin data of a camera (0xC bytes) */
 typedef struct RpClumpCameraExt {
     /* 0x0 */ RpClump *clump;
     /* 0x4 */ RwLLLink inClumpLink;
@@ -587,6 +594,12 @@ RpLight *RpLightSetColor(RpLight *light, const RwRGBAReal *color);
 /* Sets the cone angle of a spot light: 0 to pi/2 radians, otherwise returns NULL. */
 RpLight *RpLightSetConeAngle(RpLight *light, RwReal angle);
 RpWorld *RpLightGetWorld(const RpLight *light);
+
+/* the lights and cameras of a clump */
+RpClump *RpClumpAddLight(RpClump *clump, RpLight *light);
+RpClump *RpClumpRemoveLight(RpClump *clump, RpLight *light);
+RpClump *RpClumpAddCamera(RpClump *clump, RwCamera *camera);
+RpClump *RpClumpRemoveCamera(RpClump *clump, RwCamera *camera);
 
 /* The geometries of a clump stream (8 bytes) */
 typedef struct rpGeometryList {
@@ -1030,7 +1043,7 @@ void _rwGCNDisplayListFill(rwVertexDescriptor *vtxDesc, RxGameCubeDisplayList *d
                            RwBool removeDegen, RwUInt32 stride, RwBool preserveWindingOrder,
                            RwUInt8 primTypeVAT, const RwV3d *posOrigin);
 void _rwGCNVertexBufferInitialize(rwVertexDescriptor *vtxDesc, RxGameCubeVertexBuffer *vtxBufHeader,
-                                  rwGCNVertexBufferData *vtxBufData, void *memory);
+                                  rwGCNVertexBufferData *vtxBufData, RwUInt8 *memory);
 /* cmpNrm: the normals are RpVertexNormal rather than RwV3d */
 void _rwGCNVertexBufferFill(rwVertexDescriptor *vtxDesc, RxGameCubeVertexBuffer *vtxBufHeader,
                             rwGCNVertexBufferData *vtxBufData, RwBool cmpNrm,
@@ -1055,16 +1068,11 @@ CHECK_SIZEOF(struct RxGameCubeVertexBuffer, 0x14);
 /* RxGameCubeVertexBuffer flags: the instanced prelit colours have alpha (inferred) */
 #define rpGAMECUBEINSTANCEPRELITALPHA 0x1
 
-/* The display list records of the meshes, which follow the instance's vertex descriptors.
- *
- * Matching workaround: written as the second descriptor's address plus the remaining descriptors.
- * The natural form &attr[numAttrArrays] changes the code of all five consumers
- * (_rpSkinMainResEntryCB, _rpSkinMatFXAtomicInstanceCallBack, _rpNativeRead,
- * _rxGCChannelMaterialSetup, TriStripNBTDataSetup8). It is right only while RxGameCubeVertexAttr
- * and RxGameCubeDisplayList have the same size (both 8 bytes, checked above). Revisit when the
- * instance record is mapped beyond its first descriptor. */
+/* The display list records of the meshes. They follow the instance's vertex descriptors, the first
+ * of which is part of the instance record. */
 #define RPGAMECUBEINSTANCEDISPLAYLISTS(instance)                                                   \
-    ((RxGameCubeDisplayList *)&(instance)->attr[1] + ((instance)->numAttrArrays - 1))
+    ((RxGameCubeDisplayList *)((RxGameCubeVertexAttr *)((instance) + 1) +                          \
+                               ((instance)->numAttrArrays - 1)))
 
 /* the next GX draw sync token. Volatile: every function that issues a token rereads it after
  * comparing it, which only a volatile object explains */
@@ -1088,7 +1096,7 @@ extern volatile RwUInt16 _RwDlTokenCurrent;
 /* the material color callback a render state needs (inferred) */
 typedef void (*RpGameCubeMaterialColorCallBack)(RwRGBAReal *ambient, RwRGBA *color,
                                                 RwReal ambientCoef);
-RpGameCubeMaterialColorCallBack _rwDlObjectRenderSetup(RwInt32 flags, RwUInt32 lightMask,
+RpGameCubeMaterialColorCallBack _rwDlObjectRenderSetup(RwUInt32 flags, RwUInt32 lightMask,
                                                        RwBool ambient, RwBool prelightAlpha);
 
 /* GameCube: what an all-in-one node passes to its callbacks: the instanced data, and what the
@@ -1171,7 +1179,7 @@ RxNodeDefinition *RxNodeDefinitionGetGameCubeAtomicAllInOne(void);
 /* loads the world's directional lights with the light flags into the mesh's hardware lights and
  * adds its ambient lights to the mesh's ambient colour */
 void _rwGCLightsGlobalEnable(RpLightFlag lightFlags, RxGameCubePipeData *pipeData);
-void _rwGCLightsLocalEnable(RpLight *light, RxGameCubePipeData *pipeData); /* adds a light */
+void _rwGCLightsLocalEnable(const RpLight *light, RxGameCubePipeData *pipeData); /* adds a light */
 
 /* GameCube instanced data */
 /* build the instanced data of a geometry in a resource entry of its owner, the atomic or the
@@ -1186,21 +1194,21 @@ void _rxGCInstanceMorphUpdate(RpGeometry *geometry, RxGameCubeVertexBuffer *vbHe
 /* write a stream into instanced data in a GX component type at a stride (0 for the component size)
  * and return the size written; positions are made relative to offset - fmod(offset, 1 / scale), the
  * offset truncated toward zero to a multiple of the fixed point step */
-RwUInt32 _rwGCNVtxFmtInstPos3D(void *mem, RwV3d *srcPosition, RwInt32 fmt, RwInt32 numVerts,
-                               RwUInt32 stride, const RwV3d *offset, RwReal scale);
-RwUInt32 _rwGCNVtxFmtInstNrm(void *mem, RwV3d *srcNormal, RwInt32 fmt, RwInt32 numVerts,
+RwUInt32 _rwGCNVtxFmtInstPos3D(RwUInt8 *mem, RwV3d *srcPosition, RwUInt32 fmt, RwReal scale,
+                               RwInt32 numVerts, RwUInt32 stride, const RwV3d *offset);
+RwUInt32 _rwGCNVtxFmtInstNrm(RwUInt8 *mem, RwV3d *srcNormal, RwUInt32 fmt, RwInt32 numVerts,
                              RwUInt32 stride);
-RwUInt32 _rwGCNVtxFmtInstNrmCmp(void *mem, RpVertexNormal *srcNormal, RwInt32 fmt, RwInt32 numVerts,
-                                RwUInt32 stride); /* from compressed normals */
+RwUInt32 _rwGCNVtxFmtInstNrmCmp(RwUInt8 *mem, RpVertexNormal *srcNormal, RwUInt32 fmt,
+                                RwInt32 numVerts, RwUInt32 stride); /* from compressed normals */
 /* normals of a format with binormals and tangents */
-RwUInt32 _rwGCNVtxFmtInstNBT(void *mem, RwV3d *srcNormal, RwInt32 fmt, RwInt32 numVerts,
+RwUInt32 _rwGCNVtxFmtInstNBT(RwUInt8 *mem, RwV3d *srcNormal, RwUInt32 fmt, RwInt32 numVerts,
                              RwUInt32 stride);
-RwUInt32 _rwGCNVtxFmtInstNBTCmp(void *mem, RpVertexNormal *srcNormal, RwInt32 fmt, RwInt32 numVerts,
-                                RwUInt32 stride);
-RwUInt32 _rwGCNVtxFmtInstClr(void *mem, RwRGBA *srcColor, RwInt32 fmt, RwInt32 numVerts,
+RwUInt32 _rwGCNVtxFmtInstNBTCmp(RwUInt8 *mem, RpVertexNormal *srcNormal, RwUInt32 fmt,
+                                RwInt32 numVerts, RwUInt32 stride);
+RwUInt32 _rwGCNVtxFmtInstClr(RwUInt8 *mem, RwRGBA *srcColor, RwUInt32 fmt, RwInt32 numVerts,
                              RwUInt32 stride);
-RwUInt32 _rwGCNVtxFmtInstTex(void *mem, RwTexCoords *srcTexCoord, RwInt32 fmt, RwInt32 numVerts,
-                             RwUInt32 stride, RwReal scale);
+RwUInt32 _rwGCNVtxFmtInstTex(RwUInt8 *mem, RwTexCoords *srcTexCoord, RwUInt32 fmt, RwReal scale,
+                             RwInt32 numVerts, RwUInt32 stride);
 
 /* GameCube render helpers */
 /* sets the vertex descriptors and formats for a vertex format and render mesh */

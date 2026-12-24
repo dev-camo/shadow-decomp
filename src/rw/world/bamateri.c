@@ -69,9 +69,8 @@ RwStream *_rpWriteMaterialRights(RwStream *s, RwInt32 length, const void *obj, R
 /* material rights stream size: only for a pipeline that a plugin owns */
 RwInt32 _rpSizeMaterialRights(const void *obj, RwInt32 offset, RwInt32 size) {
     const RpMaterial *mat = obj;
-    const RxPipeline *pipeline = mat->pipeline;
 
-    if (pipeline != NULL && pipeline->pluginId != 0) {
+    if (mat->pipeline != NULL && mat->pipeline->pluginId != 0) {
         return 8;
     }
     return 0;
