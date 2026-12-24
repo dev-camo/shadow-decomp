@@ -2,6 +2,7 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/StageSequencePlayOnce.h"
 #include "Game/StageManager.h"
+#include "Game/StageSequenceManager.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"

@@ -7,6 +7,70 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+/* 0x8-byte cutscene/stage entry queued by StageSequence::PlayFlashback (names inferred).
+ * When stageId == 0, PlayFlashback plays movie "E%04d.sfd" for eventId via StageMovie; otherwise
+ * it launches StageManager(stageId, false). */
+struct FlashbackEntry {
+    /* 0x0 */ s32 eventId; /* name inferred */
+    /* 0x4 */ s32 stageId; /* name inferred */
+};
+CHECK_SIZEOF(FlashbackEntry, 0x8);
+
+/* 0x204-byte fixed-capacity FIFO queue at lbl_80584720 + 0x24 used by StageSequence::PlayFlashback
+ * and StageAction::FlashbackAction (type and method names inferred; methods defined in
+ * Game/fn_803546C0.cpp). */
+struct FlashbackQueue {
+    /* Returns pointer to m_entries[0] when m_count != 0, or null when empty. */
+    FlashbackEntry *Front();
+    /* Removes m_entries[0] by shifting remaining entries down when m_count != 0 and returns a
+     * pointer to a function-local static initialized once from the first popped entry (or null
+     * when empty). */
+    FlashbackEntry *Pop();
+    /* Appends entry unchecked (caller must ensure m_count < 64). */
+    void Push(FlashbackEntry &entry);
+    void Clear();
+
+    /* 0x000 */ FlashbackEntry m_entries[64];
+    /* 0x200 */ s32 m_count;
+};
+CHECK_SIZEOF(FlashbackQueue, 0x204);
+
+/* The arguments of the stage sequences: the menus set them before they choose a sequence with
+ * StageSequence::Manager::SetNextMode (placeholder name after the address in USA (GUPE8P)). That
+ * the object belongs to Game/StageSequenceManager.cpp is inferred: its .bss lies between that of
+ * Game/DebugMissionClearCollision.cpp and Game/UnkRasterCache_802E0514.cpp, and in the PS2 release
+ * (SLUS-21261) it is at 0x9F87F0, between the variables of Game/BirdBase.cpp (0x9F87E0) and of
+ * Game/StageMovie.cpp (0x9F8A18).
+ *
+ * StageSequence::PlayOnce reads field_0x00, StageSequence::PlayEvent reads field_0x08,
+ * StageSequence::Play2POnce reads field_0x0C, StageSequence::Play2PThree reads field_0x10[0..2],
+ * StageSequence::PlayHard switches on field_0x20 (0 = new run, 1 = continue), and
+ * StageSequence::PlayFlashback uses m_flashbackQueue (0x24) and route index field_0x228. */
+struct UnkGlobal_80584720 {
+    /* Matching workaround: an inferred inline member (name inferred). The battle menu's getter in
+     * the argument stays a call (USA (GUPE8P) 0x802C0FC0), as the compiler leaves it when the whole
+     * statement is one inline call. Revisit when a release with a copy turns up. */
+    void SetField0x0C(s32 value) {
+        field_0x0C = value;
+    }
+
+    /* 0x000 */ s32 field_0x00;
+    /* Story-mode selection read by StageSequence::PlayStory (0 = new, 1 = continue, 2 = last
+     * story; meaning inferred). */
+    /* 0x004 */ s32 field_0x04;
+    /* 0x008 */ s32 field_0x08;
+    /* 0x00C */ s32 field_0x0C;
+    /* 0x010 */ s32 field_0x10[3];
+    /* 0x01C */ u8 field_0x1C[0x20 - 0x1C];
+    /* 0x020 */ s32 field_0x20;
+    /* 0x024 */ FlashbackQueue m_flashbackQueue; /* name inferred */
+    /* 0x228 */ s32 field_0x228;
+    /* 0x22C */ u8 field_0x22C[0x230 - 0x22C];
+};
+CHECK_SIZEOF(UnkGlobal_80584720, 0x230);
+
+extern UnkGlobal_80584720 lbl_80584720;
+
 namespace StageSequence {
 
 /* StageSequence::Manager (class name from RTTI, base GameSystem): 0x10-byte GameSystem that

@@ -12,6 +12,8 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkObject_801E59B8.h"
 
+UnkGlobal_80584720 lbl_80584720;
+
 namespace StageSequence {
 
 s32 Manager::s_nextMode = -1;

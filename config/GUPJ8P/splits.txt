@@ -5402,6 +5402,7 @@ Game/StageSequenceManager.cpp:
 	.text       start:0x802CE6BC end:0x802CFE7C
 	.rodata     start:0x80500EE0 end:0x80501500
 	.data       start:0x80558800 end:0x80558970
+	.bss        start:0x80584D48 end:0x80584F78
 	.sdata      start:0x805EC780 end:0x805EC820
 	.sbss       start:0x805F0C08 end:0x805F0C28
 
