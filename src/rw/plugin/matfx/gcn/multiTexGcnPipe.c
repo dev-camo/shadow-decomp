@@ -7,12 +7,6 @@
 #include <string.h>
 #include "layout_check.h"
 
-/* Texture matrix sources: the object's LTM, the camera's view, or (from 16) one of the engine's
- * projection frames (inferred) */
-#define rpMTGCNSOURCELTM 2
-#define rpMTGCNSOURCECAMERA 3
-#define rpMTGCNSOURCEFRAME0 16
-
 /* The colour channel of a TEV stage whose channel is one of the colour channels. The original loads
  * one of the two values after a branch (0x804A667C to 0x804A6688); for two integers the compiler
  * would compute 1 or 2 from the effect's flag. */
@@ -83,10 +77,10 @@ static inline RwBool GameCubeMTEffectSetupTevStage(RwUInt32 index, MTEffectGameC
 
 /* The matrix a texture matrix source projects from, combined with the object's LTM: a projection
  * frame's inverse LTM, the camera's view or the LTM itself; NULL for an unknown source */
-static RwMatrix *GetTexFrameMatrix(RwInt32 source, RwMatrix *ltm, RwMatrix *result) {
-    if (source >= rpMTGCNSOURCEFRAME0) {
+static RwMatrix *GetTexFrameMatrix(RpGameCubeTexFrameID source, RwMatrix *ltm, RwMatrix *result) {
+    if (source >= rpGAMECUBETEXFRAME_MISC0) {
         MTGameCubeGlobals *globals = MTGAMECUBEGLOBALS();
-        RwUInt32 index = source - rpMTGCNSOURCEFRAME0;
+        RwUInt32 index = source - rpGAMECUBETEXFRAME_MISC0;
         RwUInt32 numFrames = globals->numFrames;
         RwFrame **frames = globals->frames;
 
@@ -106,7 +100,7 @@ static RwMatrix *GetTexFrameMatrix(RwInt32 source, RwMatrix *ltm, RwMatrix *resu
         }
         RwMatrixSetIdentity(result);
         return result;
-    } else if (source == rpMTGCNSOURCECAMERA) {
+    } else if (source == rpGAMECUBETEXFRAME_CAMERA) {
         RwMatrix *matrix;
 
         if (ltm != NULL) {
@@ -116,7 +110,7 @@ static RwMatrix *GetTexFrameMatrix(RwInt32 source, RwMatrix *ltm, RwMatrix *resu
             matrix = &_RwDlInvCamLTM;
         }
         return matrix;
-    } else if (source == rpMTGCNSOURCELTM) {
+    } else if (source == rpGAMECUBETEXFRAME_WORLD) {
         if (ltm != NULL) {
             return ltm;
         }

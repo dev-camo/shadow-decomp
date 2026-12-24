@@ -168,7 +168,7 @@ void _rpSkinMatrixBlendUpdate(RwMatrix *matDst, const RpSkin *skin, const RwMatr
         RwMatrix *lastMatrix;
         RwMatrix inverseLTM;
 
-        if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
+        if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == rpSKINTYPETOON) {
             inverseLTM.flags = 0;
             RwMatrixInvert(&inverseLTM, ltm);
             lastMatrix = &inverseLTM;
@@ -186,7 +186,7 @@ void _rpSkinMatrixBlendUpdate(RwMatrix *matDst, const RpSkin *skin, const RwMatr
             RwMatrixMultiply(&matDst[skin->boneIds[i]], &tmpMatrix, lastMatrix);
         }
     } else if (hierarchy->flags & rpHANIMHIERARCHYLOCALSPACEMATRICES) {
-        if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
+        if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == rpSKINTYPETOON) {
             RwUInt32 i;
 
             for (i = 0; i < skin->numBoneIds; i++) {
@@ -206,7 +206,7 @@ void _rpSkinMatrixBlendUpdate(RwMatrix *matDst, const RpSkin *skin, const RwMatr
         RwMatrix *lastMatrix;
         RwMatrix inverseLTM;
 
-        if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
+        if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == rpSKINTYPETOON) {
             inverseLTM.flags = 0;
             RwMatrixInvert(&inverseLTM, ltm);
             lastMatrix = &inverseLTM;
@@ -394,7 +394,7 @@ void *_rpSkinInstanceCallback(void *object, RpGameCubeRenderMesh *pipeData) {
         resEntryOwner = &geometry->repEntry;
     }
 
-    if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
+    if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == rpSKINTYPETOON) {
         if (geometry->flags & rpGEOMETRYNATIVEINSTANCE) {
             if (_RwDlPreInstanceOptimize == 1) {
                 pipeData->repEntry =
@@ -426,7 +426,7 @@ void *_rpSkinAtomicReinstanceCallBack(void *object, RpGameCubeRenderMesh *pipeDa
     RpGeometry *geometry = atomic->geometry;
     RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
 
-    if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
+    if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == rpSKINTYPETOON) {
         void **positions;
         void **normals;
 
@@ -556,7 +556,7 @@ void *_rpSkinRenderCallback(void *object, RpGameCubeRenderMesh *pipeData) {
     _rwDlVtxFmtSetup(GAMECUBEVERTEXFORMAT(((RpAtomic *)object)->geometry), pipeData);
 
     skin = RpSkinGeometryGetSkin(((RpAtomic *)object)->geometry);
-    if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == SKINPIPELINETOON) {
+    if (skin->maxNumWeightsForVertex > 1 || skin->pipelineType == rpSKINTYPETOON) {
         _rwDlTransformSetup(ltm, (pipeData->geometryFlags & rpGEOMETRYNORMALS) ? TRUE : FALSE);
     } else {
         GXSetVtxDesc(GX_VA_PNMTXIDX, GX_DIRECT);

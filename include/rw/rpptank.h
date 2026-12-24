@@ -41,8 +41,11 @@ extern "C" {
 #define rpPTANKDFLAGARRAY 0x10000000     /* one array per stream */
 #define rpPTANKDFLAGSTRUCTURE 0x20000000 /* the streams interleaved per particle */
 
-/* lock flags */
-#define rpPTANKLOCKWRITE 0x40000000
+/* What a particle tank is locked for */
+typedef enum RpPTankLockFlags {
+    rpPTANKLOCKWRITE = 0x40000000,
+    rpPTANKLOCKREAD = 0x80000000
+} RpPTankLockFlags;
 
 /* Instance-callback dirty flags; names are inferred from the accompanying state writes. */
 #define rpPTANKIFLAGACTPCOUNT 0x800000
@@ -144,7 +147,7 @@ RpAtomic *_rpPTankAtomicCreateCustom(RwInt32 maxPCount, RwUInt32 dataFlags, RwUI
                                      RpPTankCallBacks *callbacks);
 RwBool RpPTankAtomicDestroy(RpAtomic *atomic);
 RwBool RpPTankAtomicLock(RpAtomic *atomic, RpPTankLockStruct *dst, RwUInt32 dataFlags,
-                         RwUInt32 lockFlags);
+                         RpPTankLockFlags lockFlags);
 RpAtomic *RpPTankAtomicUnlock(RpAtomic *atomic);
 
 /* the default callbacks (GameCube) */

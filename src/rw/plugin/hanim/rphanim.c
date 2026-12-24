@@ -195,7 +195,7 @@ static RwStream *HAnimRead(RwStream *stream, RwInt32 length, void *object, RwInt
     RpHAnimNodeInfo *pNodeInfo;
     RpHAnimHierarchy *pHierarchy;
     RpHAnimFrameExtension *frameExt = HANIMFRAME(object);
-    RwInt32 flags;
+    RpHAnimHierarchyFlag flags;
     RwInt32 maxInterpKeyFrameSize;
     void *ptr;
 
@@ -212,7 +212,7 @@ static RwStream *HAnimRead(RwStream *stream, RwInt32 length, void *object, RwInt
         return NULL;
     }
     if (numNodes > 0) {
-        if (RwStreamReadInt32(stream, &flags, sizeof(flags)) == NULL) {
+        if (RwStreamReadInt32(stream, (RwInt32 *)&flags, sizeof(flags)) == NULL) {
             return NULL;
         }
         if (RwStreamReadInt32(stream, &maxInterpKeyFrameSize, sizeof(maxInterpKeyFrameSize)) ==
@@ -292,7 +292,8 @@ RwBool RpHAnimPluginAttach(void) {
 
 /* Creates a hierarchy of numNodes nodes with the given node flags and IDs (either may be NULL) */
 RpHAnimHierarchy *RpHAnimHierarchyCreate(RwInt32 numNodes, RwUInt32 *nodeFlags, RwInt32 *nodeIDs,
-                                         RwInt32 flags, RwInt32 maxInterpKeyFrameSize) {
+                                         RpHAnimHierarchyFlag flags,
+                                         RwInt32 maxInterpKeyFrameSize) {
     void *ptr;
     RpHAnimHierarchy *pHierarchy;
     RwInt32 node;

@@ -21,11 +21,14 @@ extern "C" {
 #define rwMEMHINT_SKIN (rwMEMHINTDUR_EVENT | rpID_SKINPLUGIN)
 #define rwMEMHINT_SKINTEMP (rwMEMHINTDUR_FUNCTION | rpID_SKINPLUGIN)
 
-/* skin pipeline types (inferred) */
-#define SKINPIPELINEAUTO 0 /* chosen by whether the atomic has material effects */
-#define SKINPIPELINEGENERIC 1
-#define SKINPIPELINEMATFX 2
-#define SKINPIPELINETOON 3
+/* The skin pipelines */
+typedef enum RpSkinType {
+    rpNASKINTYPE = 0, /* chosen by whether the atomic has material effects */
+    rpSKINTYPEGENERIC = 1,
+    rpSKINTYPEMATFX = 2,
+    rpSKINTYPETOON = 3,
+    rpSKINTYPEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RpSkinType;
 
 /* the pipelines _rpSkinPipelinesCreate opens (inferred); the toon bit is passed but opens
  * nothing */
@@ -166,9 +169,9 @@ RwResEntry *_rwDlGeometrySkinInstanceFast(RpGeometry *geometry, void *owner,
 RpAtomic *_rpSkinMatFXAtomicInstanceCallBack(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
 RpAtomic *_rpSkinMatFXAtomicReinstanceCallBack(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
 RpAtomic *_rpSkinMatFXRenderCallback(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
-RwBool _rpSkinPipelinesCreate(RwUInt32 flags);                    /* opens the pipelines */
-RwBool _rpSkinPipelinesDestroy(void);                             /* closes the pipelines */
-RpAtomic *_rpSkinPipelinesAttach(RpAtomic *atomic, RwInt32 type); /* sets the skin pipeline */
+RwBool _rpSkinPipelinesCreate(RwUInt32 flags);                       /* opens the pipelines */
+RwBool _rpSkinPipelinesDestroy(void);                                /* closes the pipelines */
+RpAtomic *_rpSkinPipelinesAttach(RpAtomic *atomic, RpSkinType type); /* sets the skin pipeline */
 
 /* the skinning kernels (GameCube, hand-written assembly): the bone matrices, then the vertices with
  * up to two, three or four weights, positions alone or with normals */

@@ -9,8 +9,8 @@
 
 /* The addressing in a texture's filterAddressing word when both directions share one, else 0
  * (name inferred) */
-static inline RwUInt32 MatFXTextureAddressing(RwUInt32 filterAddressing) {
-    RwUInt32 addressing = 0;
+static inline RwTextureAddressMode MatFXTextureAddressing(RwUInt32 filterAddressing) {
+    RwTextureAddressMode addressing = rwTEXTUREADDRESSNATEXTUREADDRESS;
 
     if (((filterAddressing & rwTEXTUREADDRESSINGUMASK) >> 8) ==
         ((filterAddressing & rwTEXTUREADDRESSINGVMASK) >> 12)) {
@@ -43,7 +43,8 @@ RwInt32 MatFXMaterialDataOffset;
 #define MATFXWORLDSECTORGETDATA(sector) RWPLUGINOFFSET(RwBool, sector, MatFXWorldSectorDataOffset)
 
 /* The slot of a material's effects that has an effect, or NULL (name inferred) */
-static inline MatFXEffectData *MatFXMaterialDataGetSlot(rpMatFXMaterialData *data, RwInt32 flag) {
+static inline MatFXEffectData *MatFXMaterialDataGetSlot(rpMatFXMaterialData *data,
+                                                        RpMatFXMaterialFlags flag) {
     RwUInt8 i;
 
     for (i = 0; i < rpMATFXNUMSLOTS; i++) {
@@ -184,7 +185,7 @@ static void *MatFXMaterialCopy(void *dstObject, const void *srcObject, RwInt32 o
     const RpMaterial *srcMaterial;
     const rpMatFXMaterialData *srcData;
     RpMaterial *dstMaterial;
-    RwInt32 effectType;
+    RpMatFXMaterialFlags effectType;
     RwUInt8 i;
     rpMatFXMaterialData *dstData;
 
@@ -324,7 +325,7 @@ static RwStream *MatFXMaterialStreamWrite(RwStream *stream, RwInt32 length, cons
                                           RwInt32 offset, RwInt32 size) {
     const rpMatFXMaterialData *data = *MATFXMATERIALGETDATA(object);
     RwInt32 value;
-    RwInt32 flag;
+    RpMatFXMaterialFlags flag;
     RwReal coef;
     RwUInt8 i;
 
@@ -337,7 +338,7 @@ static RwStream *MatFXMaterialStreamWrite(RwStream *stream, RwInt32 length, cons
         const MatFXEffectData *effect = &data->data[i];
 
         flag = effect->flag;
-        if (RwStreamWriteInt32(stream, &flag, sizeof(flag)) == NULL) {
+        if (RwStreamWriteInt32(stream, (RwInt32 *)&flag, sizeof(flag)) == NULL) {
             return NULL;
         }
 
@@ -390,8 +391,8 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 length, void 
                                          RwInt32 offset, RwInt32 size) {
     RpMaterial *material;
     rpMatFXMaterialData *data;
-    RwInt32 flags;
-    RwInt32 flag;
+    RpMatFXMaterialFlags flags;
+    RpMatFXMaterialFlags flag;
     RwUInt8 i;
 
     material = object;
@@ -400,13 +401,13 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 length, void 
     if (data == NULL) {
         return NULL;
     }
-    if (RwStreamReadInt32(stream, &flags, sizeof(flags)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&flags, sizeof(flags)) == NULL) {
         return NULL;
     }
     RpMatFXMaterialSetEffects(material, flags);
 
     for (i = 0; i < rpMATFXNUMSLOTS; i++) {
-        if (RwStreamReadInt32(stream, &flag, sizeof(flag)) == NULL) {
+        if (RwStreamReadInt32(stream, (RwInt32 *)&flag, sizeof(flag)) == NULL) {
             return NULL;
         }
 
@@ -631,7 +632,7 @@ RwTexture *_rpMatFXTextureMaskCreate(RwTexture *baseTexture, RwTexture *bumpText
     RwInt32 rasterFormat;
     RwRaster *raster;
     RwTexture *texture;
-    RwUInt32 addressing;
+    RwTextureAddressMode addressing;
     RwTextureFilterMode filtering;
 
     bumpRaster = bumpTexture->raster;
@@ -779,7 +780,7 @@ RpWorldSector *RpMatFXWorldSectorEnableEffects(RpWorldSector *worldSector) {
 }
 
 /* Sets the effects, clearing the slots when they change; a dual pass blends by source alpha */
-RpMaterial *RpMatFXMaterialSetEffects(RpMaterial *material, RwInt32 flags) {
+RpMaterial *RpMatFXMaterialSetEffects(RpMaterial *material, RpMatFXMaterialFlags flags) {
     rpMatFXMaterialData *data = MatFXMaterialDataCreate(material);
 
     if (data == NULL) {
@@ -819,7 +820,7 @@ RpMaterial *RpMatFXMaterialSetEffects(RpMaterial *material, RwInt32 flags) {
     return material;
 }
 
-RwInt32 RpMatFXMaterialGetEffects(const RpMaterial *material) {
+RpMatFXMaterialFlags RpMatFXMaterialGetEffects(const RpMaterial *material) {
     const rpMatFXMaterialData *data = *MATFXMATERIALGETDATA(material);
 
     if (data == NULL) {

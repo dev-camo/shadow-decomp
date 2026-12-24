@@ -141,7 +141,7 @@ static RwStream *UserDataStreamRead(RpUserDataArray *userData, RwStream *stream)
             return NULL;
         }
     }
-    if (RwStreamReadInt32(stream, &userData->format, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&userData->format, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
     if (RwStreamReadInt32(stream, &userData->numElements, sizeof(RwInt32)) == NULL) {
@@ -211,7 +211,7 @@ static RwStream *UserDataStreamWrite(RpUserDataArray *userData, RwStream *stream
     if (length > 0 && RwStreamWrite(stream, userData->name, length) == NULL) {
         return NULL;
     }
-    if (RwStreamWriteInt32(stream, &userData->format, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, (RwInt32 *)&userData->format, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
     if (RwStreamWriteInt32(stream, &userData->numElements, sizeof(RwInt32)) == NULL) {
@@ -488,7 +488,7 @@ RwInt32 fn_80452C88(RpUserDataArray *array, RwInt32 index) {
     return ((RwInt32 *)array->data)[index];
 }
 
-RwInt32 RpUserDataGetFormatSize(RwInt32 format) {
+RwInt32 RpUserDataGetFormatSize(RpUserDataFormat format) {
     switch (format) {
     case rpINTUSERDATA:
         return sizeof(RwInt32);
