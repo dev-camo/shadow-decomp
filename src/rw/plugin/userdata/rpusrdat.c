@@ -21,24 +21,23 @@
         }                                                                                          \
     } while (0)
 
-/* The plugin's globals, declared in reverse address order (the compiler places them in .sbss
- * last first): the user data module's registration, then the plugin offsets of the user data list
- * and its stream extension per object type */
-RwModuleInfo userDataModule;
-static RwInt32 userDataTextureStreamOffset;
-static RwInt32 userDataTextureOffset;
-static RwInt32 userDataMaterialStreamOffset;
-static RwInt32 userDataMaterialOffset;
-static RwInt32 userDataLightStreamOffset;
-static RwInt32 userDataLightOffset;
-static RwInt32 userDataCameraStreamOffset;
-static RwInt32 userDataCameraOffset;
-static RwInt32 userDataFrameStreamOffset;
-static RwInt32 userDataFrameOffset;
-static RwInt32 userDataWorldSectorStreamOffset;
-static RwInt32 userDataWorldSectorOffset;
-static RwInt32 userDataGeometryStreamOffset;
-static RwInt32 userDataGeometryOffset;
+/* The plugin offsets of the user data list and of its stream extension, per object type */
+static RwInt32 userDataGeometryOffset = 0;
+static RwInt32 userDataGeometryStreamOffset = 0;
+static RwInt32 userDataWorldSectorOffset = 0;
+static RwInt32 userDataWorldSectorStreamOffset = 0;
+static RwInt32 userDataFrameOffset = 0;
+static RwInt32 userDataFrameStreamOffset = 0;
+static RwInt32 userDataCameraOffset = 0;
+static RwInt32 userDataCameraStreamOffset = 0;
+static RwInt32 userDataLightOffset = 0;
+static RwInt32 userDataLightStreamOffset = 0;
+static RwInt32 userDataMaterialOffset = 0;
+static RwInt32 userDataMaterialStreamOffset = 0;
+static RwInt32 userDataTextureOffset = 0;
+static RwInt32 userDataTextureStreamOffset = 0;
+
+RwModuleInfo userDataModule; /* the user data module's registration */
 
 #define USERDATALIST(object, offset) RWPLUGINOFFSET(RpUserDataList, object, offset)
 

@@ -38,6 +38,9 @@ CHECK_SIZEOF(ClumpGlobals, 0x8);
 static RwPluginRegistry atomicTKList = {sizeof(RpAtomic), sizeof(RpAtomic), 0, 0, NULL, NULL};
 static RwPluginRegistry clumpTKList = {sizeof(RpClump), sizeof(RpClump), 0, 0, NULL, NULL};
 
+static RwInt32 _rpClumpCameraExtOffset = 0; /* camera plugin offset of the clump data */
+static RwInt32 _rpClumpLightExtOffset = 0;  /* light plugin offset of the clump data */
+
 static RwFreeList _rpAtomicFreeList;
 static RwFreeList _rpClumpFreeList;
 
@@ -46,13 +49,10 @@ static RwInt32 _rpAtomicFreeListPreallocBlocks = 1; /* atomic free list blocks t
 static RwInt32 _rpClumpFreeListBlockSize = 128;     /* clump free list entries per block */
 static RwInt32 _rpClumpFreeListPreallocBlocks = 1;  /* clump free list blocks to preallocate */
 
-/* declared in reverse address order (the compiler places them in .sbss last first) */
 static RwModuleInfo clumpModule;
 /* atomic pipeline plugin, from the last atomic stream's rights */
 static RwUInt32 lastSeenRightsPluginId;
-static RwUInt32 lastSeenExtraData;      /* atomic pipeline plugin data */
-static RwInt32 _rpClumpLightExtOffset;  /* light plugin offset of the clump data */
-static RwInt32 _rpClumpCameraExtOffset; /* camera plugin offset of the clump data */
+static RwUInt32 lastSeenExtraData; /* atomic pipeline plugin data */
 
 #define CLUMPLIGHTEXT(light) RWPLUGINOFFSET(RpClumpLightExt, light, _rpClumpLightExtOffset)
 #define CLUMPCAMERAEXT(camera) RWPLUGINOFFSET(RpClumpCameraExt, camera, _rpClumpCameraExtOffset)

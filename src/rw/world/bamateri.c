@@ -34,7 +34,6 @@ static RwFreeList _rpMaterialFreeList;
 static RwInt32 _rpMaterialFreeListBlockSize = 256;    /* material free list entries per block */
 static RwInt32 _rpMaterialFreeListPreallocBlocks = 1; /* material free list blocks to preallocate */
 
-/* declared in reverse address order (the compiler places them in .sbss last first) */
 static RwModuleInfo materialModule;
 /* material pipeline plugin, from the last material stream's rights */
 static RwUInt32 lastSeenRightsPluginId;

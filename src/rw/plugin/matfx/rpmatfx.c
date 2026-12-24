@@ -26,17 +26,16 @@ typedef struct RwMatFXInfo {
 } RwMatFXInfo;
 CHECK_SIZEOF(RwMatFXInfo, 0xC);
 
+RwInt32 MatFXMaterialDataOffset = 0; /* material plugin offset */
 RwMatFXInfo MatFXInfo = {{0, 0}, NULL};
+static RwInt32 MatFXAtomicDataOffset = 0;      /* atomic plugin offset */
+static RwInt32 MatFXWorldSectorDataOffset = 0; /* world sector plugin offset */
+
 /* material data free list entries per block */
 static RwInt32 _rpMatFXMaterialDataFreeListBlockSize = 128;
 /* material data free list blocks to preallocate */
 static RwInt32 _rpMatFXMaterialDataFreeListPreallocBlocks = 1;
 static RwFreeList _rpMatFXMaterialDataFreeList;
-
-/* declared in reverse address order (the compiler places them in .sbss last first) */
-static RwInt32 MatFXWorldSectorDataOffset;
-static RwInt32 MatFXAtomicDataOffset; /* atomic plugin offset */
-RwInt32 MatFXMaterialDataOffset;
 
 /* The plugin data of an atomic: whether its material effects are rendered */
 typedef struct MatFXAtomicData {

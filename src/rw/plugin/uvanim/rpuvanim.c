@@ -10,9 +10,8 @@ RwModuleInfo lbl_805EDD88 = {0, 0};
 RwInt32 lbl_805EDD90 = 128; /* custom data free list entries per block */
 RwInt32 lbl_805EDD94 = 1;   /* custom data free list blocks to preallocate */
 
-/* declared in reverse address order (the compiler places them in .sbss last first) */
-RwInt32 lbl_805F149C;
-RwFreeList *lbl_805F1498; /* the custom data free list */
+RwFreeList *lbl_805F1498 = NULL; /* the custom data free list */
+RwInt32 lbl_805F149C = 0;        /* material plugin offset */
 
 const RwV3d lbl_8051BD40 = {-0.5f, -0.5f, 0.0f};
 const RwV3d lbl_8051BD4C = {0.5f, 0.5f, 0.0f};
