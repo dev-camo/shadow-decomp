@@ -603,10 +603,10 @@ void _rpDlMatFXMeshRender(RpMesh *mesh, RxGameCubeDisplayList *dList, void *obje
 
 /* Instances an atomic, with binormals and tangents in a vertex format that holds them when its
  * meshes' multi-texture effects need them */
-RpAtomic *_rpGCMatFXAtomicInstanceCallBack(RpAtomic *object, RxGameCubePipeData *pipeData) {
+void *_rpGCMatFXAtomicInstanceCallBack(void *object, RxGameCubePipeData *pipeData) {
     if (_rpGameCubeMTPipeDataQueryNBTs(pipeData)) {
         RwInt32 instOpt;
-        RpGeometry *geom = object->geometry;
+        RpGeometry *geom = ((RpAtomic *)object)->geometry;
         RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geom);
 
         if (vtxFmt == NULL) {
@@ -631,8 +631,9 @@ RpAtomic *_rpGCMatFXAtomicInstanceCallBack(RpAtomic *object, RxGameCubePipeData 
 
 /* Reinstances an atomic, rebuilding its binormals and tangents when its vertices, normals or
  * texture coordinates changed or it is morphing */
-RpAtomic *_rpGCMatFXAtomicReinstanceCallBack(RpAtomic *object, RxGameCubePipeData *pipeData) {
-    RpGeometry *geometry = object->geometry;
+void *_rpGCMatFXAtomicReinstanceCallBack(void *object, RxGameCubePipeData *pipeData) {
+    RpAtomic *atomic = object;
+    RpGeometry *geometry = atomic->geometry;
     RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
     RwBool regenNBTs = FALSE;
 
@@ -641,7 +642,7 @@ RpAtomic *_rpGCMatFXAtomicReinstanceCallBack(RpAtomic *object, RxGameCubePipeDat
             geometry->lockedSinceLastInst & (rpGEOMETRYLOCKPOLYGONS | rpGEOMETRYLOCKVERTICES |
                                              rpGEOMETRYLOCKNORMALS | rpGEOMETRYLOCKTEXCOORDS);
         RwUInt32 morph = geometry->numMorphTargets != 1 &&
-                         (object->interpolator.flags & rpINTERPOLATORDIRTYINSTANCE);
+                         (atomic->interpolator.flags & rpINTERPOLATORDIRTYINSTANCE);
         regenNBTs = locked || morph;
     }
     if (_rxGCAtomicDefaultReinstanceCallback(object, pipeData) == NULL) {
@@ -655,8 +656,7 @@ RpAtomic *_rpGCMatFXAtomicReinstanceCallBack(RpAtomic *object, RxGameCubePipeDat
 
 /* Instances a world sector, with binormals and tangents when the world's vertex format holds
  * them */
-RpWorldSector *_rpGCMatFXSectorInstanceCallBack(RpWorldSector *object,
-                                                RxGameCubePipeData *pipeData) {
+void *_rpGCMatFXSectorInstanceCallBack(void *object, RxGameCubePipeData *pipeData) {
     RpGameCubeVtxFmt *vtxFmt;
 
     if (_rxGCSectorDefaultInstanceCallback(object, pipeData) == NULL) {
@@ -664,7 +664,7 @@ RpWorldSector *_rpGCMatFXSectorInstanceCallBack(RpWorldSector *object,
     }
     vtxFmt = GAMECUBEWORLDVERTEXFORMAT(RwEngineInstance->curWorld);
     if (vtxFmt != NULL && vtxFmt->nbt != 0) {
-        RwUInt32 numVerts = object->numVertices;
+        RwUInt32 numVerts = ((RpWorldSector *)object)->numVertices;
 
         _rpGameCubeMTPipeDataCalcNBTs(pipeData, vtxFmt, numVerts);
     }
@@ -731,10 +731,10 @@ RwBool _rpMatFXPipelinesCreate(void) {
     _RpMatFXAtomicPipe = _rpDlAtomicPipelineCreate(
         rpID_MATFXPLUGIN, rpMATFXATOMICPIPELINE, _rpGCMatFXAtomicInstanceCallBack,
         _rpGCMatFXAtomicReinstanceCallBack, _rxGCAtomicDefaultLightingCallback,
-        (RpGameCubeRenderCallBack)_rpGCMatFXRenderCallback);
+        _rpGCMatFXRenderCallback);
     _RpMatFXWorldSectorPipe = _rpDlSectorPipelineCreate(
         rpID_MATFXPLUGIN, rpMATFXWORLDSECTORPIPELINE, _rpGCMatFXSectorInstanceCallBack, NULL,
-        _rxGCSectorDefaultLightingCallback, (RpGameCubeSectorCallBack)_rpGCMatFXRenderCallback);
+        _rxGCSectorDefaultLightingCallback, _rpGCMatFXRenderCallback);
     return TRUE;
 }
 

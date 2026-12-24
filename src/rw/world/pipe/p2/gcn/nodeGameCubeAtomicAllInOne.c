@@ -6,10 +6,10 @@
 
 /* Creates an atomic all-in-one pipeline: one node that calls the given callbacks */
 RxPipeline *_rpDlAtomicPipelineCreate(RwUInt32 id, RwUInt32 type,
-                                      RpGameCubeInstanceCallBack instance,
-                                      RpGameCubeInstanceCallBack reinstance,
-                                      RpGameCubeLightingCallBack lighting,
-                                      RpGameCubeRenderCallBack render) {
+                                      RxGameCubeAllInOneCallBack instance,
+                                      RxGameCubeAllInOneCallBack reinstance,
+                                      RxGameCubeAllInOneCallBack lighting,
+                                      RxGameCubeAllInOneCallBack render) {
     RxPipeline *pipe = RxPipelineCreate();
     RxPipeline *lpipe;
     RxNodeDefinition *nodeDfn;
@@ -23,10 +23,10 @@ RxPipeline *_rpDlAtomicPipelineCreate(RwUInt32 id, RwUInt32 type,
     RxLockedPipeUnlock(lpipe);
 
     node = RxPipelineFindNodeByName(pipe, nodeDfn->name, NULL, NULL);
-    _rxGameCubeAllInOneSetInstanceCallBack(node, (RxGameCubeAllInOneCallBack)instance);
-    _rxGameCubeAllInOneSetReinstanceCallBack(node, (RxGameCubeAllInOneCallBack)reinstance);
+    _rxGameCubeAllInOneSetInstanceCallBack(node, instance);
+    _rxGameCubeAllInOneSetReinstanceCallBack(node, reinstance);
     _rxGameCubeAllInOneSetLightingCallBack(node, lighting);
-    RxGameCubeAllInOneSetRenderCallBack(node, (RxGameCubeAllInOneCallBack)render);
+    RxGameCubeAllInOneSetRenderCallBack(node, render);
     return pipe;
 }
 
@@ -36,7 +36,7 @@ RxPipeline *_rpDlAtomicPipelineCreate(RwUInt32 id, RwUInt32 type,
  * to 1. */
 void *_rxGCAtomicDefaultLightingCallback(void *object, RxGameCubePipeData *pipeData) {
     RpAtomic *atomic = object;
-    RwUInt32 geometryFlags = atomic->geometry->flags;
+    RwInt32 flags = atomic->geometry->flags;
 
     pipeData->lightMask = 0;
     pipeData->ambientLightColor.red = 0.0f;
@@ -46,11 +46,9 @@ void *_rxGCAtomicDefaultLightingCallback(void *object, RxGameCubePipeData *pipeD
     pipeData->ambientLight = FALSE;
     pipeData->numLights = 0;
 
-    if ((geometryFlags & rpGEOMETRYLIGHT) && RwEngineInstance->curWorld != NULL) {
-        RwLLLink *endLight;
+    if ((flags & rpGEOMETRYLIGHT) && RwEngineInstance->curWorld != NULL) {
         RwLLLink *cur;
         RwLLLink *end;
-        RwLLLink *curLight;
 
         _rwGCLightsGlobalEnable(rpLIGHTLIGHTATOMICS, pipeData);
         RwEngineInstance->lightFrame++;
@@ -58,36 +56,32 @@ void *_rxGCAtomicDefaultLightingCallback(void *object, RxGameCubePipeData *pipeD
         end = &atomic->llWorldSectorsInAtomic.link;
         cur = end->next;
         while (cur != end) {
-            RpWorldSector *sector = TIEFROMATOMICLINK(cur)->worldSector;
-
-            endLight = &sector->lightsInWorldSector.link;
-            curLight = endLight->next;
+            RpTie *tpTie = TIEFROMATOMICLINK(cur);
+            RwLLLink *curLight = tpTie->worldSector->lightsInWorldSector.link.next;
+            RwLLLink *endLight = &tpTie->worldSector->lightsInWorldSector.link;
 
             while (curLight != endLight) {
-                RpLight *theLight = ((RpLightTie *)curLight)->light;
+                RpLightTie *lightTie = (RpLightTie *)curLight;
+                RpLight *theLight = lightTie->light;
 
                 if (theLight != NULL && theLight->lightFrame != RwEngineInstance->lightFrame &&
                     (theLight->object.object.flags & rpLIGHTLIGHTATOMICS)) {
-                    RwMatrix *ltm;
-                    RwSphere *sphere;
+                    const RwMatrix *matrixLight;
+                    const RwV3d *pos;
+                    const RwSphere *sphere;
                     RwV3d distanceVector;
+                    RwReal distanceSquare;
                     RwReal distanceCollision;
 
                     theLight->lightFrame = RwEngineInstance->lightFrame;
-                    ltm = RwFrameGetLTM(theLight->object.object.parent);
+                    matrixLight = RwFrameGetLTM(theLight->object.object.parent);
+                    pos = &matrixLight->pos;
                     sphere = RpAtomicGetWorldBoundingSphere(atomic);
-                    distanceVector.x = sphere->center.x - ltm->pos.x;
-                    distanceVector.y = sphere->center.y - ltm->pos.y;
-                    distanceVector.z = sphere->center.z - ltm->pos.z;
+                    RwV3dSub(&distanceVector, &sphere->center, pos);
+                    distanceSquare = RwV3dDotProduct(&distanceVector, &distanceVector);
                     distanceCollision = sphere->radius + theLight->radius;
-                    if (distanceVector.x * distanceVector.x + distanceVector.y * distanceVector.y +
-                            distanceVector.z * distanceVector.z <
-                        distanceCollision * distanceCollision) {
-                        /* Matching workaround: the light is read from the tie again instead of
-                         * passing `light`; with `light` _rxGCAtomicDefaultLightingCallback differs
-                         * by one word. Revisit when the original form of the lighting loop is
-                         * found. */
-                        _rwGCLightsLocalEnable(((RpLightTie *)curLight)->light, pipeData);
+                    if (distanceSquare < distanceCollision * distanceCollision) {
+                        _rwGCLightsLocalEnable(lightTie->light, pipeData);
                     }
                 }
                 curLight = curLight->next;
@@ -196,8 +190,9 @@ static void _rxGCDefaultReinstance(RpGeometry *geometry, RxGameCubeVertexBuffer 
 
 /* Rewrites the instanced data of an atomic whose geometry was locked, and of an atomic with
  * several morph targets whose interpolation changed, once the GPU is done with it */
-RpAtomic *_rxGCAtomicDefaultReinstanceCallback(RpAtomic *object, RxGameCubePipeData *pipeData) {
-    RpGeometry *geometry = object->geometry;
+void *_rxGCAtomicDefaultReinstanceCallback(void *object, RxGameCubePipeData *pipeData) {
+    RpAtomic *atomic = object;
+    RpGeometry *geometry = atomic->geometry;
     RxGameCubeVertexBuffer *vbHeader = (RxGameCubeVertexBuffer *)(pipeData->resEntry + 1);
 
     if (geometry->lockedSinceLastInst != 0) {
@@ -206,10 +201,10 @@ RpAtomic *_rxGCAtomicDefaultReinstanceCallback(RpAtomic *object, RxGameCubePipeD
         geometry->lockedSinceLastInst = 0;
     }
     if (geometry->numMorphTargets != 1 &&
-        (object->interpolator.flags & rpINTERPOLATORDIRTYINSTANCE)) {
+        (atomic->interpolator.flags & rpINTERPOLATORDIRTYINSTANCE)) {
         RPGAMECUBEWAITDRAWSYNC(vbHeader->token);
-        _rxGCInstanceMorphUpdate(geometry, vbHeader, &object->interpolator);
-        object->interpolator.flags &= ~rpINTERPOLATORDIRTYINSTANCE;
+        _rxGCInstanceMorphUpdate(geometry, vbHeader, &atomic->interpolator);
+        atomic->interpolator.flags &= ~rpINTERPOLATORDIRTYINSTANCE;
     }
     return object;
 }
@@ -318,7 +313,7 @@ static RwBool _rxGCAtomicAllInOnePipelineInit(RxPipelineNode *node) {
     _rxGameCubeAllInOneNodeData *nodeData = node->privateData;
 
     nodeData->instanceCallback = _rxGCAtomicDefaultInstanceCallback;
-    nodeData->reinstanceCallback = (RxGameCubeAllInOneCallBack)_rxGCAtomicDefaultReinstanceCallback;
+    nodeData->reinstanceCallback = _rxGCAtomicDefaultReinstanceCallback;
     nodeData->lightingCallback = _rxGCAtomicDefaultLightingCallback;
     nodeData->renderCallback = _rxGCDefaultRenderCallback;
     return TRUE;

@@ -203,9 +203,9 @@ RwResEntry *_rwDlGeometrySkinInstanceOptimized(RpGeometry *geometry, void *owner
 RwResEntry *_rwDlGeometrySkinInstanceFast(RpGeometry *geometry, void *owner,
                                           RwResEntry **resEntryOwner);
 /* the callbacks of the material effects pipeline: instance, reinstance and render */
-RpAtomic *_rpSkinMatFXAtomicInstanceCallBack(RpAtomic *object, RxGameCubePipeData *pipeData);
-RpAtomic *_rpSkinMatFXAtomicReinstanceCallBack(RpAtomic *object, RxGameCubePipeData *pipeData);
-RpAtomic *_rpSkinMatFXRenderCallback(RpAtomic *object, RxGameCubePipeData *pipeData);
+void *_rpSkinMatFXAtomicInstanceCallBack(void *object, RxGameCubePipeData *pipeData);
+void *_rpSkinMatFXAtomicReinstanceCallBack(void *object, RxGameCubePipeData *pipeData);
+void *_rpSkinMatFXRenderCallback(void *object, RxGameCubePipeData *pipeData);
 RwBool _rpSkinPipelinesCreate(RwUInt32 type);                        /* opens the pipelines */
 RwBool _rpSkinPipelinesDestroy(void);                                /* closes the pipelines */
 RpAtomic *_rpSkinPipelinesAttach(RpAtomic *atomic, RpSkinType type); /* sets the skin pipeline */

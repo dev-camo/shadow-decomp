@@ -8,10 +8,10 @@ RwBool _rpSkinPipelinesCreate(RwUInt32 type) {
     SkinGlobals *globals = &_rpSkinGlobals;
 
     if (type & SKINPIPELINEOPENGENERIC) {
-        globals->platform.pipelines[rpSKINTYPEGENERIC] = _rpDlAtomicPipelineCreate(
-            rpID_SKINPLUGIN, rpSKINTYPEGENERIC, (RpGameCubeInstanceCallBack)_rpSkinInstanceCallback,
-            (RpGameCubeInstanceCallBack)_rpSkinAtomicReinstanceCallBack,
-            _rxGCAtomicDefaultLightingCallback, (RpGameCubeRenderCallBack)_rpSkinRenderCallback);
+        globals->platform.pipelines[rpSKINTYPEGENERIC] =
+            _rpDlAtomicPipelineCreate(rpID_SKINPLUGIN, rpSKINTYPEGENERIC, _rpSkinInstanceCallback,
+                                      _rpSkinAtomicReinstanceCallBack,
+                                      _rxGCAtomicDefaultLightingCallback, _rpSkinRenderCallback);
     }
     if (type & SKINPIPELINEOPENMATFX) {
         globals->platform.pipelines[rpSKINTYPEMATFX] = _rpDlAtomicPipelineCreate(

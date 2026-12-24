@@ -1105,13 +1105,9 @@ typedef struct RxGameCubePipeData {
 } RxGameCubePipeData;
 CHECK_SIZEOF(RxGameCubePipeData, 0x2C);
 
-typedef RpAtomic *(*RpGameCubeInstanceCallBack)(RpAtomic *atomic, RxGameCubePipeData *renderMesh);
-typedef void *(*RpGameCubeLightingCallBack)(void *object, RxGameCubePipeData *renderMesh);
-typedef RpAtomic *(*RpGameCubeRenderCallBack)(RpAtomic *atomic, RxGameCubePipeData *renderMesh);
-
 /* GameCube: a callback of an all-in-one pipeline node, for the atomic or world sector being
- * rendered (inferred) */
-typedef void *(*RxGameCubeAllInOneCallBack)(void *object, RxGameCubePipeData *renderMesh);
+ * rendered (inferred). It returns the object, or NULL when it fails. */
+typedef void *(*RxGameCubeAllInOneCallBack)(void *object, RxGameCubePipeData *pipeData);
 
 /* GameCube: the private data of an all-in-one pipeline node */
 typedef struct _rxGameCubeAllInOneNodeData {
@@ -1141,18 +1137,14 @@ void *_rxGCDefaultRenderCallback(void *object, RxGameCubePipeData *pipeData);
  * entry's instanced data */
 void _rxGCResEntryWaitDone(RwResEntry *resEntry);
 
-typedef RpWorldSector *(*RpGameCubeSectorCallBack)(RpWorldSector *sector,
-                                                   RxGameCubePipeData *renderMesh);
-
 /* creates a world sector all-in-one pipeline */
-RxPipeline *_rpDlSectorPipelineCreate(RwUInt32 id, RwUInt32 type, RpGameCubeSectorCallBack instance,
-                                      RpGameCubeSectorCallBack reinstance,
-                                      RpGameCubeSectorCallBack lighting,
-                                      RpGameCubeSectorCallBack render);
-RpWorldSector *_rxGCSectorDefaultLightingCallback(RpWorldSector *object,
-                                                  RxGameCubePipeData *pipeData);
-RpWorldSector *_rxGCSectorDefaultInstanceCallback(RpWorldSector *sector,
-                                                  RxGameCubePipeData *pipeData);
+RxPipeline *_rpDlSectorPipelineCreate(RwUInt32 id, RwUInt32 type,
+                                      RxGameCubeAllInOneCallBack instance,
+                                      RxGameCubeAllInOneCallBack reinstance,
+                                      RxGameCubeAllInOneCallBack lighting,
+                                      RxGameCubeAllInOneCallBack render);
+void *_rxGCSectorDefaultLightingCallback(void *object, RxGameCubePipeData *pipeData);
+void *_rxGCSectorDefaultInstanceCallback(void *object, RxGameCubePipeData *pipeData);
 RxNodeDefinition *RxNodeDefinitionGetGameCubeWorldSectorAllInOne(void);
 /* build the instanced data of a world sector in a resource entry: with each stream's distinct
  * values (the two last parameters are not used), or with every stream indexed by vertex */
@@ -1166,13 +1158,13 @@ RwBool _rpDlLightPluginAttach(void); /* the light plugin attachment */
 /* creates an atomic all-in-one pipeline with the plugin's callbacks, which receive the atomic
  * being rendered */
 RxPipeline *_rpDlAtomicPipelineCreate(RwUInt32 id, RwUInt32 type,
-                                      RpGameCubeInstanceCallBack instance,
-                                      RpGameCubeInstanceCallBack reinstance,
-                                      RpGameCubeLightingCallBack lighting,
-                                      RpGameCubeRenderCallBack render);
+                                      RxGameCubeAllInOneCallBack instance,
+                                      RxGameCubeAllInOneCallBack reinstance,
+                                      RxGameCubeAllInOneCallBack lighting,
+                                      RxGameCubeAllInOneCallBack render);
 void *_rxGCAtomicDefaultLightingCallback(void *object, RxGameCubePipeData *pipeData);
 /* instances an atomic's vertices into its instanced data */
-RpAtomic *_rxGCAtomicDefaultReinstanceCallback(RpAtomic *object, RxGameCubePipeData *pipeData);
+void *_rxGCAtomicDefaultReinstanceCallback(void *object, RxGameCubePipeData *pipeData);
 RxNodeDefinition *RxNodeDefinitionGetGameCubeAtomicAllInOne(void);
 
 /* GameCube lights */

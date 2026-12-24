@@ -21,9 +21,9 @@ RwBool _rpCreatePlatformMaterialPipelines(void) {
 void _rpDestroyPlatformMaterialPipelines(void) {}
 
 RwBool _rpCreatePlatformWorldSectorPipelines(void) {
-    RxPipeline *pipe = _rpDlSectorPipelineCreate(
-        rwID_WORLDPLUGIN, 0, _rxGCSectorDefaultInstanceCallback, NULL,
-        _rxGCSectorDefaultLightingCallback, (RpGameCubeSectorCallBack)_rxGCDefaultRenderCallback);
+    RxPipeline *pipe =
+        _rpDlSectorPipelineCreate(rwID_WORLDPLUGIN, 0, _rxGCSectorDefaultInstanceCallback, NULL,
+                                  _rxGCSectorDefaultLightingCallback, _rxGCDefaultRenderCallback);
 
     if (pipe != NULL) {
         RXPIPELINEGLOBAL(platformWorldSectorPipeline) = pipe;
@@ -42,10 +42,10 @@ void _rpDestroyPlatformWorldSectorPipelines(void) {
 }
 
 RwBool _rpCreatePlatformAtomicPipelines(void) {
-    RxPipeline *pipe = _rpDlAtomicPipelineCreate(
-        rwID_WORLDPLUGIN, 0, (RpGameCubeInstanceCallBack)_rxGCAtomicDefaultInstanceCallback,
-        _rxGCAtomicDefaultReinstanceCallback, _rxGCAtomicDefaultLightingCallback,
-        (RpGameCubeRenderCallBack)_rxGCDefaultRenderCallback);
+    RxPipeline *pipe =
+        _rpDlAtomicPipelineCreate(rwID_WORLDPLUGIN, 0, _rxGCAtomicDefaultInstanceCallback,
+                                  _rxGCAtomicDefaultReinstanceCallback,
+                                  _rxGCAtomicDefaultLightingCallback, _rxGCDefaultRenderCallback);
 
     if (pipe != NULL) {
         RXPIPELINEGLOBAL(platformAtomicPipeline) = pipe;
