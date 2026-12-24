@@ -487,9 +487,7 @@ RpWorld *RpWorldStreamRead(RwStream *stream) {
 
     world->flags = flags;
     world->renderOrder = rpWORLDRENDERBACK2FRONT;
-    world->worldOrigin.x = -1.0f * w.invWorldOrigin.x;
-    world->worldOrigin.y = -1.0f * w.invWorldOrigin.y;
-    world->worldOrigin.z = -1.0f * w.invWorldOrigin.z;
+    RwV3dScale(&world->worldOrigin, &w.invWorldOrigin, -1.0f);
     world->numTexCoordSets = numTexCoordSets;
     world->rootSector = NULL;
     world->pipeline = NULL;

@@ -72,7 +72,7 @@ RwReal _rt2dGetTolerance(void) {
         v.z = 0.0f;
         RwV3dTransformVector(&v, &v, &Rt2dGlobals.inverseDeviceMatrix);
         Rt2dGlobals.pixelSizeValid = TRUE;
-        Rt2dGlobals.pixelSizeSq = v.x * v.x + v.y * v.y + v.z * v.z;
+        Rt2dGlobals.pixelSizeSq = RwV3dDotProduct(&v, &v);
     }
     return Rt2dGlobals.pixelSizeSq;
 }

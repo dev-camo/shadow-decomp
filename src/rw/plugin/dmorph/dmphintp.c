@@ -56,9 +56,8 @@ static RpAtomic *DMorphAtomicLinearBuild(RpAtomic *atomic) {
 
                             for (j = 0; j < (target->rle.code[run] & 0x7F);
                                  vertex++, j++, index++) {
-                                verts[vertex].x += delta * targetPositions[index].x;
-                                verts[vertex].y += delta * targetPositions[index].y;
-                                verts[vertex].z += delta * targetPositions[index].z;
+                                RwV3dIncrementScaled(&verts[vertex], &targetPositions[index],
+                                                     delta);
                             }
                         } else {
                             vertex += target->rle.code[run] & 0x7F;
@@ -72,9 +71,8 @@ static RpAtomic *DMorphAtomicLinearBuild(RpAtomic *atomic) {
 
                             for (j = 0; j < (target->rle.code[run] & 0x7F);
                                  vertex++, j++, index++) {
-                                normals[vertex].x += delta * targetNormals[index].x;
-                                normals[vertex].y += delta * targetNormals[index].y;
-                                normals[vertex].z += delta * targetNormals[index].z;
+                                RwV3dIncrementScaled(&normals[vertex], &targetNormals[index],
+                                                     delta);
                             }
                         } else {
                             vertex += target->rle.code[run] & 0x7F;

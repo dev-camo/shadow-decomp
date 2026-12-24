@@ -74,25 +74,17 @@ RwBool Rt2dBrushDestroy(Rt2dBrush *brush) {
         (o)->alpha = (i)->alpha;                                                                   \
     } while (0)
 
-#define RGBAREALSUB(o, a, b)                                                                       \
-    do {                                                                                           \
-        (o)->red = (a)->red - (b)->red;                                                            \
-        (o)->green = (a)->green - (b)->green;                                                      \
-        (o)->blue = (a)->blue - (b)->blue;                                                         \
-        (o)->alpha = (a)->alpha - (b)->alpha;                                                      \
-    } while (0)
-
 /* Sets the colours at the brush's corners: col3 and col2 at the top edge and col0 and col1 at the
  * bottom edge */
 Rt2dBrush *Rt2dBrushSetRGBA(Rt2dBrush *brush, RwRGBA *col0, RwRGBA *col1, RwRGBA *col2,
                             RwRGBA *col3) {
     RGBAREALFROMRGBA(&brush->top.col, col3);
     RGBAREALFROMRGBA(&brush->dtop.col, col2);
-    RGBAREALSUB(&brush->dtop.col, &brush->dtop.col, &brush->top.col);
+    RwRGBARealSub(&brush->dtop.col, &brush->dtop.col, &brush->top.col);
 
     RGBAREALFROMRGBA(&brush->bottom.col, col0);
     RGBAREALFROMRGBA(&brush->dbottom.col, col1);
-    RGBAREALSUB(&brush->dbottom.col, &brush->dbottom.col, &brush->bottom.col);
+    RwRGBARealSub(&brush->dbottom.col, &brush->dbottom.col, &brush->bottom.col);
 
     memcpy(&brush->colorCache, col3, sizeof(RwRGBA));
 
