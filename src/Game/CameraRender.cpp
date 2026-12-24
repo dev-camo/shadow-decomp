@@ -4,6 +4,7 @@
 #include "Game/CameraRender.h"
 #include "CRI/crimwsfd.h"
 #include "Game/TMovieManager.h"
+#include "Game/TPerfomance.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkRenderManager_800289B0.h"
 #include "Game/UnkSingleton_8000DCC0.h"
