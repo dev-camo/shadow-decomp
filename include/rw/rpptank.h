@@ -178,7 +178,7 @@ RwBool RpPTankPluginAttach(void);
 RpAtomic *RpPTankAtomicCreate(RwInt32 maxParticleNum, RwUInt32 dataFlags, RwUInt32 platFlags);
 RpAtomic *_rpPTankAtomicCreateCustom(RwInt32 maxParticleNum, RwUInt32 dataFlags, RwUInt32 platFlags,
                                      RpPTankCallBacks *callbacks);
-RwBool RpPTankAtomicDestroy(RpAtomic *ptank);
+void RpPTankAtomicDestroy(RpAtomic *ptank);
 RwBool RpPTankAtomicLock(RpAtomic *atomic, RpPTankLockStruct *dst, RwUInt32 dataFlags,
                          RpPTankLockFlags lockFlag);
 RpAtomic *RpPTankAtomicUnlock(RpAtomic *atomic);

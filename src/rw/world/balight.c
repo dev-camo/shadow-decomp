@@ -44,7 +44,7 @@ static void LightTidyDestroyLight(void *object, void *data) {
 }
 
 /* the light's frame sync: nothing to do */
-static void *LightSync(void *type) {
+static RwObjectHasFrame *LightSync(RwObjectHasFrame *type) {
     return type;
 }
 

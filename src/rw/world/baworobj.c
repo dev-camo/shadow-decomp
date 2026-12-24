@@ -192,17 +192,18 @@ static RwCamera *WorldCameraEndUpdate(RwCamera *camera) {
 static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera);
 
 /* A camera's frame sync: finds the sectors in its view frustum */
-static RwCamera *WorldCameraSync(RwCamera *object) {
+static RwObjectHasFrame *WorldCameraSync(RwObjectHasFrame *object) {
     RpWorldCameraExt *cameraExt = CAMERAEXT(object);
 
     if (cameraExt->oldSync(object) != NULL) {
+        RwCamera *camera = (RwCamera *)object;
         RpWorld *world = cameraExt->world;
 
         if (world != NULL) {
             RwBool (*HintRenderF2BFunc)(void *out, void *inOut, RwInt32 numIn) =
                 RwEngineInstance->stdFunc[rwSTANDARDHINTRENDERF2B];
 
-            WorldSyncCamera(world, object);
+            WorldSyncCamera(world, camera);
             HintRenderF2BFunc(NULL, NULL, world->renderOrder == rpWORLDRENDERFRONT2BACK);
         }
         return object;
@@ -221,7 +222,7 @@ static void *WorldInitCameraExt(void *object, RwInt32 offset, RwInt32 size) {
     cameraExt->oldBeginUpdate = camera->beginUpdate;
     cameraExt->oldEndUpdate = camera->endUpdate;
     cameraExt->oldSync = camera->object.sync;
-    camera->object.sync = (RwObjectHasFrameSyncFunction)WorldCameraSync;
+    camera->object.sync = WorldCameraSync;
     camera->beginUpdate = WorldCameraBeginUpdate;
     camera->endUpdate = WorldCameraEndUpdate;
     cameraExt->world = NULL;
@@ -330,15 +331,16 @@ static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic) {
 }
 
 /* An atomic's frame sync: reties it to the sectors it meets */
-static RpAtomic *WorldAtomicSync(RpAtomic *type) {
-    RpWorldAtomicExt *atomicExt = ATOMICEXT(type);
+static RwObjectHasFrame *WorldAtomicSync(RwObjectHasFrame *type) {
+    RpAtomic *atomic = (RpAtomic *)type;
+    RpWorldAtomicExt *atomicExt = ATOMICEXT(atomic);
 
     if (atomicExt->oldSync(type) != NULL) {
         RpWorld *world = atomicExt->world;
 
         if (world != NULL) {
-            AtomicDestroyTies(type);
-            WorldAttachAtomicSphere(world, type);
+            AtomicDestroyTies(atomic);
+            WorldAttachAtomicSphere(world, atomic);
         }
         return type;
     }
@@ -353,7 +355,7 @@ static void *WorldInitAtomicExt(void *object, RwInt32 offset, RwInt32 size) {
     atomicExt->world = NULL;
     atomic->renderFrame = RwEngineInstance->renderFrame - 1;
     atomicExt->oldSync = atomic->object.sync;
-    atomic->object.sync = (RwObjectHasFrameSyncFunction)WorldAtomicSync;
+    atomic->object.sync = WorldAtomicSync;
     return object;
 }
 
@@ -410,8 +412,8 @@ static void LightDestroyTies(RpLight *light) {
 }
 
 /* A light's frame sync: reties a positioned light to the sectors its sphere's box meets */
-static RpLight *WorldLightSync(RpLight *object) {
-    RpLight *light = object;
+static RwObjectHasFrame *WorldLightSync(RwObjectHasFrame *object) {
+    RpLight *light = (RpLight *)object;
     RpWorldLightExt *lightExt = LIGHTEXT(light);
 
     if (lightExt->oldSync(object) != NULL) {
@@ -482,7 +484,7 @@ static void *WorldInitLightExt(void *object, RwInt32 offset, RwInt32 size) {
 
     lightExt->world = NULL;
     lightExt->oldSync = light->object.sync;
-    light->object.sync = (RwObjectHasFrameSyncFunction)WorldLightSync;
+    light->object.sync = WorldLightSync;
     return object;
 }
 
@@ -828,7 +830,7 @@ RpWorld *RpWorldRemoveAtomic(RpWorld *world, RpAtomic *atomic) {
 }
 
 /* The world an atomic is in */
-RpWorld *RpAtomicGetWorld(RpAtomic *atomic) {
+RpWorld *RpAtomicGetWorld(const RpAtomic *atomic) {
     return ATOMICEXT(atomic)->world;
 }
 

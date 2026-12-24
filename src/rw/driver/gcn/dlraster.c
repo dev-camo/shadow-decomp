@@ -17,14 +17,14 @@ RwInt32 _RwGameCubeRasterExtOffset;
     RWPLUGINOFFSET(RwGameCubeRasterExtension, (raster)->parent, _RwGameCubeRasterExtOffset)
 
 /* Registers the raster plugin data */
-RwInt32 _rwDlRasterPluginAttach(void) {
-    return _RwGameCubeRasterExtOffset = RwRasterRegisterPlugin(sizeof(RwGameCubeRasterExtension),
-                                                               rwID_DEVICEMODULE, NULL, NULL, NULL);
+void _rwDlRasterPluginAttach(void) {
+    _RwGameCubeRasterExtOffset = RwRasterRegisterPlugin(sizeof(RwGameCubeRasterExtension),
+                                                        rwID_DEVICEMODULE, NULL, NULL, NULL);
 }
 
 /* The size of a raster's mip level in GX tiles, 32-byte aligned; the whole raster's size while it
  * is locked */
-static RwInt32 DlRasterGetMipLevelSize(RwRaster *raster, RwUInt8 mipLevel) {
+static RwUInt32 DlRasterGetMipLevelSize(RwRaster *raster, RwUInt8 mipLevel) {
     RwUInt32 width;
     RwUInt32 height;
     RwUInt32 size;
@@ -80,7 +80,7 @@ static RwUInt32 DlRasterGetMipLevelOffset(RwRaster *raster, RwUInt8 level) {
 }
 
 /* The size of all of a raster's mip levels */
-RwInt32 _rwDlRasterGetSize(RwRaster *raster) {
+RwUInt32 _rwDlRasterGetSize(RwRaster *raster) {
     RwInt32 size = 0;
     RwInt32 numMipLevels;
 
@@ -92,7 +92,7 @@ RwInt32 _rwDlRasterGetSize(RwRaster *raster) {
 }
 
 /* The stride of a raster's mip level in GX tiles */
-RwInt32 _rwDlRasterGetStride(RwRaster *raster, RwUInt8 level) {
+RwUInt32 _rwDlRasterGetStride(RwRaster *raster, RwUInt8 level) {
     RwUInt32 stride;
     RwInt32 width = raster->parent->width >> level;
 
@@ -145,7 +145,7 @@ RwBool _rwDlRasterGetNumMipLevels(void *mipLevels, void *rasterIn, RwInt32 numIn
 
 /* Copies linear pixels into GX texture tiles: 8x8 texel tiles of 4 bits, 8x4 of 8 bits, and 4x4 of
  * 16 bits or 32 bits (the alpha and red, then green and blue halves) */
-static void DlRasterTile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width, RwInt32 height,
+static void DlRasterTile(void *dstBuffer, void *srcBuffer, RwInt32 width, RwInt32 height,
                          RwInt32 depth, RwInt32 stride) {
     switch (depth) {
     case 4: {
@@ -153,7 +153,7 @@ static void DlRasterTile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width, 
         RwInt32 y;
 
         for (y = 0; y < height; y++) {
-            RwUInt8 *line = srcBuffer + y * stride;
+            RwUInt8 *line = (RwUInt8 *)srcBuffer + y * stride;
             RwInt32 tiles = tilesX * (y >> 3);
             RwInt32 tdy = (y & 7) << 3;
             RwInt32 x;
@@ -162,7 +162,7 @@ static void DlRasterTile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width, 
                 RwUInt32 numPixels = tdy + ((tiles + (x >> 3)) << 6);
                 RwUInt32 byteOffset = numPixels >> 1;
 
-                memcpy(dstBuffer + byteOffset, line + (x >> 1), 4);
+                memcpy((RwUInt8 *)dstBuffer + byteOffset, line + (x >> 1), 4);
             }
         }
         break;
@@ -172,7 +172,7 @@ static void DlRasterTile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width, 
         RwInt32 y;
 
         for (y = 0; y < height; y++) {
-            RwUInt8 *line = srcBuffer + y * stride;
+            RwUInt8 *line = (RwUInt8 *)srcBuffer + y * stride;
             RwInt32 tiles = tilesX * (y >> 2);
             RwInt32 tdy = (y & 3) << 3;
             RwInt32 x;
@@ -181,7 +181,7 @@ static void DlRasterTile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width, 
                 RwUInt32 numPixels = tdy + ((tiles + (x >> 3)) << 5);
                 RwUInt32 byteOffset = numPixels;
 
-                memcpy(dstBuffer + byteOffset, line + x, 8);
+                memcpy((RwUInt8 *)dstBuffer + byteOffset, line + x, 8);
             }
         }
         break;
@@ -191,7 +191,7 @@ static void DlRasterTile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width, 
         RwInt32 y;
 
         for (y = 0; y < height; y++) {
-            RwUInt16 *line = (RwUInt16 *)(srcBuffer + y * stride);
+            RwUInt16 *line = (RwUInt16 *)((RwUInt8 *)srcBuffer + y * stride);
             RwInt32 tiles = tilesX * (y >> 2);
             RwInt32 tdy = (y & 3) << 2;
             RwInt32 x;
@@ -200,7 +200,7 @@ static void DlRasterTile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width, 
                 RwUInt32 numPixels = tdy + ((tiles + (x >> 2)) << 4);
                 RwUInt32 byteOffset = numPixels << 1;
 
-                memcpy(dstBuffer + byteOffset, line + x, 8);
+                memcpy((RwUInt8 *)dstBuffer + byteOffset, line + x, 8);
             }
         }
         break;
@@ -210,7 +210,7 @@ static void DlRasterTile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width, 
         RwInt32 y;
 
         for (y = 0; y < height; y++) {
-            RwUInt8 *line = srcBuffer + y * stride;
+            RwUInt8 *line = (RwUInt8 *)srcBuffer + y * stride;
             RwInt32 tiles = tilesX * (y >> 2);
             RwInt32 tdy = (y & 3) << 2;
             RwInt32 x;
@@ -223,8 +223,8 @@ static void DlRasterTile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width, 
                     tb = (tiles + (x >> 2)) << 4;
                 }
                 index = (tb << 2) + ((tdy + (x & 3)) << 1);
-                *(RwUInt16 *)&dstBuffer[index] = ((RwUInt16 *)line)[x << 1];
-                *(RwUInt16 *)&dstBuffer[index + 32] = ((RwUInt16 *)line)[(x << 1) + 1];
+                *(RwUInt16 *)&((RwUInt8 *)dstBuffer)[index] = ((RwUInt16 *)line)[x << 1];
+                *(RwUInt16 *)&((RwUInt8 *)dstBuffer)[index + 32] = ((RwUInt16 *)line)[(x << 1) + 1];
             }
         }
         break;
@@ -237,7 +237,7 @@ static void DlRasterTile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width, 
 }
 
 /* Copies GX texture tiles into linear pixels: the inverse of DlRasterTile */
-static void DlRasterUntile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width, RwInt32 height,
+static void DlRasterUntile(void *dstBuffer, void *srcBuffer, RwInt32 width, RwInt32 height,
                            RwInt32 depth, RwInt32 stride) {
     switch (depth) {
     case 4: {
@@ -245,7 +245,7 @@ static void DlRasterUntile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width
         RwInt32 y;
 
         for (y = 0; y < height; y++) {
-            RwUInt8 *line = dstBuffer + y * stride;
+            RwUInt8 *line = (RwUInt8 *)dstBuffer + y * stride;
             RwInt32 tiles = tilesX * (y >> 3);
             RwInt32 tdy = (y & 7) << 3;
             RwInt32 x;
@@ -254,7 +254,7 @@ static void DlRasterUntile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width
                 RwUInt32 numPixels = tdy + ((tiles + (x >> 3)) << 6);
                 RwUInt32 byteOffset = numPixels >> 1;
 
-                memcpy(line + (x >> 1), srcBuffer + byteOffset, 4);
+                memcpy(line + (x >> 1), (RwUInt8 *)srcBuffer + byteOffset, 4);
             }
         }
         break;
@@ -264,7 +264,7 @@ static void DlRasterUntile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width
         RwInt32 y;
 
         for (y = 0; y < height; y++) {
-            RwUInt8 *line = dstBuffer + y * stride;
+            RwUInt8 *line = (RwUInt8 *)dstBuffer + y * stride;
             RwInt32 tiles = tilesX * (y >> 2);
             RwInt32 tdy = (y & 3) << 3;
             RwInt32 x;
@@ -273,7 +273,7 @@ static void DlRasterUntile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width
                 RwUInt32 numPixels = tdy + ((tiles + (x >> 3)) << 5);
                 RwUInt32 byteOffset = numPixels;
 
-                memcpy(line + x, srcBuffer + byteOffset, 8);
+                memcpy(line + x, (RwUInt8 *)srcBuffer + byteOffset, 8);
             }
         }
         break;
@@ -283,7 +283,7 @@ static void DlRasterUntile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width
         RwInt32 y;
 
         for (y = 0; y < height; y++) {
-            RwUInt16 *line = (RwUInt16 *)(dstBuffer + y * stride);
+            RwUInt16 *line = (RwUInt16 *)((RwUInt8 *)dstBuffer + y * stride);
             RwInt32 tiles = tilesX * (y >> 2);
             RwInt32 tdy = (y & 3) << 2;
             RwInt32 x;
@@ -292,7 +292,7 @@ static void DlRasterUntile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width
                 RwUInt32 numPixels = tdy + ((tiles + (x >> 2)) << 4);
                 RwUInt32 byteOffset = numPixels << 1;
 
-                memcpy(line + x, srcBuffer + byteOffset, 8);
+                memcpy(line + x, (RwUInt8 *)srcBuffer + byteOffset, 8);
             }
         }
         break;
@@ -302,7 +302,7 @@ static void DlRasterUntile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width
         RwInt32 y;
 
         for (y = 0; y < height; y++) {
-            RwUInt8 *line = dstBuffer + y * stride;
+            RwUInt8 *line = (RwUInt8 *)dstBuffer + y * stride;
             RwInt32 tiles = tilesX * (y >> 2);
             RwInt32 tdy = (y & 3) << 2;
             RwInt32 x;
@@ -315,8 +315,8 @@ static void DlRasterUntile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width
                     tb = (tiles + (x >> 2)) << 4;
                 }
                 index = (tb << 2) + ((tdy + (x & 3)) << 1);
-                ((RwUInt16 *)line)[x << 1] = *(RwUInt16 *)&srcBuffer[index];
-                ((RwUInt16 *)line)[(x << 1) + 1] = *(RwUInt16 *)&srcBuffer[index + 32];
+                ((RwUInt16 *)line)[x << 1] = *(RwUInt16 *)&((RwUInt8 *)srcBuffer)[index];
+                ((RwUInt16 *)line)[(x << 1) + 1] = *(RwUInt16 *)&((RwUInt8 *)srcBuffer)[index + 32];
             }
         }
         break;

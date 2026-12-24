@@ -83,14 +83,15 @@ static RwStream *StreamFileNameInitialize(RwStream *stream, RwStreamAccessType a
 
 /* Sets up a memory stream to read or append to memory, or to write a new block */
 static RwStream *StreamMemoryInitialize(RwStream *stream, RwStreamAccessType accessType,
-                                        const RwMemory *pData) {
+                                        const void *pData) {
     RwStream *result = NULL;
+    const RwMemory *mepMem = (const RwMemory *)pData;
 
     switch (accessType) {
     case rwSTREAMREAD:
         stream->Type.memory.position = 0;
-        stream->Type.memory.nSize = pData->length;
-        stream->Type.memory.memBlock = pData->start;
+        stream->Type.memory.nSize = mepMem->length;
+        stream->Type.memory.memBlock = mepMem->start;
         result = stream;
         break;
     case rwSTREAMWRITE:
@@ -100,9 +101,9 @@ static RwStream *StreamMemoryInitialize(RwStream *stream, RwStreamAccessType acc
         result = stream;
         break;
     case rwSTREAMAPPEND:
-        stream->Type.memory.position = pData->length;
-        stream->Type.memory.nSize = pData->length;
-        stream->Type.memory.memBlock = pData->start;
+        stream->Type.memory.position = mepMem->length;
+        stream->Type.memory.nSize = mepMem->length;
+        stream->Type.memory.memBlock = mepMem->start;
         result = stream;
         break;
     default:
@@ -139,7 +140,7 @@ RwStream *_rwStreamInitialize(RwStream *stream, RwBool rwOwned, RwStreamType typ
         result = StreamFileNameInitialize(stream, accessType, pData);
         break;
     case rwSTREAMMEMORY:
-        result = StreamMemoryInitialize(stream, accessType, (const RwMemory *)pData);
+        result = StreamMemoryInitialize(stream, accessType, pData);
         break;
     case rwSTREAMCUSTOM:
         result = StreamCustomInitialize(stream, pData);

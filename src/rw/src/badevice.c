@@ -143,7 +143,7 @@ RwUInt32 _rwGetNumEngineInstances(void) {
 }
 
 /* The library version: 3.7.0.2 */
-RwInt32 RwEngineGetVersion(void) {
+RwUInt32 RwEngineGetVersion(void) {
     return 0x37002;
 }
 

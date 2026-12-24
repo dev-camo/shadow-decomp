@@ -484,7 +484,7 @@ RpAtomic *RpAtomicClone(RpAtomic *atomic);
 RpAtomic *RpAtomicSetGeometry(RpAtomic *atomic, RpGeometry *geometry, RwUInt32 flags);
 RpAtomic *RpAtomicSetFrame(RpAtomic *atomic, RwFrame *frame);
 RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic); /* the world bounding sphere, updated */
-RpWorld *RpAtomicGetWorld(RpAtomic *atomic); /* the world the atomic is in, or NULL */
+RpWorld *RpAtomicGetWorld(const RpAtomic *atomic); /* the world the atomic is in, or NULL */
 /* brings an atomic's bounding sphere up to date with its morph targets */
 void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic);
 
@@ -661,13 +661,13 @@ RwBool _rpMeshDestroy(RpMeshHeader *mesh);
 RpBuildMesh *_rpBuildMeshCreate(RwUInt32 bufferSize);
 RwBool _rpBuildMeshDestroy(RpBuildMesh *mesh);
 /* adds a triangle with its material and the indices of its texture, raster and pipeline */
-RpBuildMesh *_rpBuildMeshAddTriangle(RpBuildMesh *mesh, RpMaterial *material, RwUInt16 vert1,
-                                     RwUInt16 vert2, RwUInt16 vert3, RwUInt16 matIndex,
+RpBuildMesh *_rpBuildMeshAddTriangle(RpBuildMesh *mesh, RpMaterial *material, RwInt32 vert1,
+                                     RwInt32 vert2, RwInt32 vert3, RwUInt16 matIndex,
                                      RwUInt16 textureIndex, RwUInt16 rasterIndex,
                                      RwUInt16 pipelineIndex);
 /* the mesh header of a built mesh, as triangle strips (flags rpGEOMETRYTRISTRIP) or a triangle
  * list; it destroys the build mesh */
-RpMeshHeader *_rpMeshOptimise(RpBuildMesh *buildMesh, RwUInt32 flags);
+RpMeshHeader *_rpMeshOptimise(RpBuildMesh *mesh, RwUInt32 flags);
 
 /* geometries */
 RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 format);
@@ -868,7 +868,7 @@ typedef struct rwGCNVtxDataMap {
 CHECK_SIZEOF(rwGCNVtxDataMap, 0x8);
 
 /* building instanced data from source streams */
-rwGCNVtxDataMap *VertexDataCreateMaps(rwGCNVtxData *vtxData, RwUInt32 numStreams,
+rwGCNVtxDataMap *VertexDataCreateMaps(rwGCNVtxData *vtxData, RwUInt32 numEntries,
                                       RwUInt32 numVerts);
 rwGCNVtxDataRemapped *VertexDataCreateRemapped(rwGCNVtxDataMap *vtxDataMap, rwGCNVtxData *vtxData,
                                                RwUInt32 numEntries, RwUInt32 numVerts);
@@ -914,13 +914,13 @@ typedef struct rwVertexDescriptor {
 CHECK_SIZEOF(rwVertexDescriptor, 0x20);
 
 /* the byte sizes of a vertex's attributes in a builder's format */
-RwUInt32 rwGCNPosGetSize(const rwVertexDescriptor *vtxDesc);                 /* position */
-RwUInt32 rwGCNNrmGetSize(const rwVertexDescriptor *vtxDesc);                 /* normal */
-RwUInt32 rwGCNClrGetSize(const rwVertexDescriptor *vtxDesc, RwUInt8 clrNum); /* colour */
+RwUInt32 rwGCNPosGetSize(rwVertexDescriptor *vtxDesc);                 /* position */
+RwUInt32 rwGCNNrmGetSize(rwVertexDescriptor *vtxDesc);                 /* normal */
+RwUInt32 rwGCNClrGetSize(rwVertexDescriptor *vtxDesc, RwUInt8 clrNum); /* colour */
 /* texture coordinates */
-RwUInt32 rwGCNTexGetSize(const rwVertexDescriptor *vtxDesc, RwUInt8 texNum);
+RwUInt32 rwGCNTexGetSize(rwVertexDescriptor *vtxDesc, RwUInt8 texNum);
 
-void _rwVertexDescriptorInit(rwVertexDescriptor *vtxDesc); /* initializes */
+rwVertexDescriptor *_rwVertexDescriptorInit(rwVertexDescriptor *vtxDesc); /* initializes */
 
 /* GameCube: the vertex attributes, with GX's values (GXAttr) */
 typedef enum rwGCNVertexAttribute {
@@ -991,7 +991,7 @@ typedef enum rwGCNAttrType {
 } rwGCNAttrType;
 
 /* starts */
-void _rwGCNVertexDescSetVAT(rwVertexDescriptor *vtxDesc, RwInt32 vat);
+void _rwGCNVertexDescSetVAT(rwVertexDescriptor *vtxDesc, RwUInt32 vat);
 /* sets an attribute's format */
 void _rwGCNVertexDescSetElementAttr(rwVertexDescriptor *vtxDesc, rwGCNVertexAttribute attr,
                                     rwGCNCompCnt cnt, rwGCNCompType fmt, RwUInt8 frac);
@@ -1027,13 +1027,13 @@ CHECK_SIZEOF(RxGameCubeDisplayList, 0x8);
 /* building GameCube instanced data and display lists */
 /* the vertex data header size */
 RwUInt32 _rwGCNVertexBufferHeaderGetSize(rwVertexDescriptor *vtxDesc);
-RwUInt32 _rwGCNDisplayListGetSize(const rwVertexDescriptor *vtxDesc, RwUInt32 numStrips,
+RwUInt32 _rwGCNDisplayListGetSize(rwVertexDescriptor *vtxDesc, RwUInt32 numStrips,
                                   RwUInt32 numIndices);
 RwUInt32 _rwGCNVertexBufferGetSize(rwVertexDescriptor *vtxDesc, rwGCNVertexBufferData *vtxBufData);
 void _rwGCNDisplayListInitialize(RxGameCubeDisplayList *displayList, RwInt32 meshIndex,
                                  RwUInt32 displayListSize, void *memory);
 /* the bytes of a vertex in a display list */
-RwUInt32 _rwGCNDisplayListGetStride(const rwVertexDescriptor *vtxDesc);
+RwUInt32 _rwGCNDisplayListGetStride(rwVertexDescriptor *vtxDesc);
 /* writes a mesh's display list. removeDegen: whether the indices are a triangle strip that is to be
  * split at its degenerate triangles; preserveWindingOrder: whether the strips keep the winding of
  * the triangles in it; primTypeVAT: the byte that starts each strip, the GX primitive with the
@@ -1230,7 +1230,7 @@ void RwGameCubeSetAlphaCompare(RwInt32 comp0, RwUInt8 ref0, RwInt32 op, RwInt32 
 
 /* sets and gets a texture's GX LOD parameters (inferred) */
 void RwGameCubeTextureSetLOD(RwTexture *texture, RwReal lodBias, RwBool biasClamp, RwBool edgeLod,
-                             RwInt32 maxAniso);
+                             RwUInt32 maxAniso);
 void fn_8049A6E4(RwTexture *texture, RwReal *lodBias, RwBool *biasClamp, RwBool *edgeLOD,
                  RwInt32 *maxAniso);
 
@@ -1259,8 +1259,8 @@ CHECK_SIZEOF(RwGameCubeRasterExtension, 0x34);
 /* The raster plugin data flag of pixel formats with alpha */
 #define rwGAMECUBERASTERHASALPHA 0x1
 
-extern RwInt32 _RwGameCubeRasterExtOffset;    /* raster plugin offset */
-RwInt32 _rwDlRasterGetSize(RwRaster *raster); /* the bytes of all its mip levels */
+extern RwInt32 _RwGameCubeRasterExtOffset;     /* raster plugin offset */
+RwUInt32 _rwDlRasterGetSize(RwRaster *raster); /* the bytes of all its mip levels */
 /* allocates its texels and palette */
 RwBool _rwDlTextureRasterCreate(RwRaster *raster, RwUInt8 numLods);
 

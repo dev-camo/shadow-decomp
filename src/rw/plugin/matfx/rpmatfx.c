@@ -681,7 +681,7 @@ static void GenBumpedTextureName(RwChar *bumpedTexName, const RwTexture *baseTex
 /* Makes the texture rendered for a bump map: the base texture (white without one) with the bump
  * map's brightness, resampled to the base texture's size, as its alpha. It takes the base
  * texture's filtering and addressing and both textures' names. */
-RwTexture *_rpMatFXTextureMaskCreate(RwTexture *baseTexture, RwTexture *maskTexture) {
+RwTexture *_rpMatFXTextureMaskCreate(const RwTexture *baseTexture, const RwTexture *maskTexture) {
     RwRaster *baseRaster;
     RwRaster *maskRaster;
     RwRaster *newRaster;

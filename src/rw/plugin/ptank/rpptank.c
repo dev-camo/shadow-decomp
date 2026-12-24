@@ -470,8 +470,8 @@ RpAtomic *_rpPTankAtomicCreateCustom(RwInt32 maxParticleNum, RwUInt32 dataFlags,
 }
 
 /* Destroys a tank atomic */
-RwBool RpPTankAtomicDestroy(RpAtomic *ptank) {
-    return RpAtomicDestroy(ptank);
+void RpPTankAtomicDestroy(RpAtomic *ptank) {
+    RpAtomicDestroy(ptank);
 }
 
 /* Locks one stream of a tank; locking for writing marks it for instancing */

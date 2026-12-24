@@ -17,7 +17,7 @@ typedef struct __rwMark {
 CHECK_SIZEOF(__rwMark, 0xC);
 
 /* Whether a chunk of this type holds other chunks */
-static RwBool ChunkIsComplex(const RwChunkHeaderInfo *chunkHeaderInfo) {
+static RwBool ChunkIsComplex(RwChunkHeaderInfo *chunkHeaderInfo) {
     RwBool result = FALSE;
 
     switch (chunkHeaderInfo->type) {

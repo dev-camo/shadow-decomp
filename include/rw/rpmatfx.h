@@ -106,7 +106,7 @@ RwStream *_rpMatFXStreamReadTexture(RwStream *stream, RwTexture **texture);
 RwUInt32 _rpMatFXStreamSizeTexture(const RwTexture *texture);
 
 /* makes the bumped texture of a bump map texture and a base texture (or none) */
-RwTexture *_rpMatFXTextureMaskCreate(RwTexture *baseTexture, RwTexture *maskTexture);
+RwTexture *_rpMatFXTextureMaskCreate(const RwTexture *baseTexture, const RwTexture *maskTexture);
 
 /* attaches the plugin, with the GameCube multi-texturing; TRUE on success */
 RwBool RpMatFXPluginAttach(void);
@@ -174,7 +174,8 @@ RpAtomic *_rpMatFXPipelineAtomicSetup(RpAtomic *atomic);
 RpWorldSector *_rpMatFXPipelineWorldSectorSetup(RpWorldSector *worldSector);
 RwBool _rpMatFXSetupDualRenderState(MatFXDualData *dualData, RwInt32 renderState);
 /* the bumped texture made from a bump map texture and the material's texture */
-RwTexture *_rpMatFXSetupBumpMapTexture(RwTexture *baseTexture, RwTexture *effectTexture);
+RwTexture *_rpMatFXSetupBumpMapTexture(const RwTexture *baseTexture,
+                                       const RwTexture *effectTexture);
 
 #define rpMTEFFECTNAMELENGTH 32
 #define rpMTEFFECTPATHLENGTH 256
@@ -768,12 +769,12 @@ RpMTEffect *RpGameCubeMTEffectCreate(RwUInt32 numTevStages, RwUInt32 numTexGens,
                                      RwUInt32 numIndStages, RwUInt32 numIndMtx);
 RpGameCubeMTConfig *RpGameCubeMTEffectGetConfig(RpMTEffect *effect); /* its GameCube data */
 /* unpacks a TEV stage's indirect setup */
-void RpGameCubeTevIndUnpack(RpGameCubeTevInd *data, const RwUInt32 *pkData);
+void RpGameCubeTevIndUnpack(RpGameCubeTevInd *data, RwUInt32 *pkData);
 RwBool _rpGameCubeMTPipePluginAttach(void); /* registers the GameCube engine plugin */
 
 /* renders a mesh with its material's GameCube multi-texture effect */
 void _rpGameCubeMTMeshRenderCallBack(RxGameCubeDisplayList *dList, RpMaterial *material,
-                                     RpAtomic *object, RxGameCubePipeData *pipeData,
+                                     void *object, RxGameCubePipeData *pipeData,
                                      RwMatrix *objectLTM);
 RwBool _rpMultiTexturePlatformPluginsAttach(void); /* attaches the GameCube multi-texturing */
 

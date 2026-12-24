@@ -260,7 +260,7 @@ RwInt32 RwFclose(void *fptr) {
     return 0;
 }
 
-RwUInt32 RwFread(void *addr, RwUInt32 size, RwUInt32 count, void *fptr) {
+size_t RwFread(void *addr, size_t size, size_t count, void *fptr) {
     RtFile *file = fptr;
     RtFileSystemFileFunctionTable *fileFuncs = &file->fileSystem->fsFileFunc;
     RwUInt32 bytesRead = fileFuncs->read(file, addr, size * count);
@@ -268,7 +268,7 @@ RwUInt32 RwFread(void *addr, RwUInt32 size, RwUInt32 count, void *fptr) {
     return bytesRead / size;
 }
 
-RwUInt32 RwFwrite(const void *addr, RwUInt32 size, RwUInt32 count, void *fptr) {
+size_t RwFwrite(const void *addr, size_t size, size_t count, void *fptr) {
     RtFile *file = fptr;
     RtFileSystemFileFunctionTable *fileFuncs = &file->fileSystem->fsFileFunc;
     RwUInt32 bytesWritten = fileFuncs->write(file, addr, size * count);
@@ -276,7 +276,7 @@ RwUInt32 RwFwrite(const void *addr, RwUInt32 size, RwUInt32 count, void *fptr) {
     return bytesWritten / size;
 }
 
-RwInt32 RwFseek(void *fptr, RwInt32 offset, RwInt32 origin) {
+RwInt32 RwFseek(void *fptr, long offset, RwInt32 origin) {
     RtFile *file = fptr;
     RtFileSystemFileFunctionTable *fileFuncs = &file->fileSystem->fsFileFunc;
 

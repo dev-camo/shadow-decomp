@@ -383,7 +383,7 @@ static RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera) {
 }
 
 /* Updates a camera when its frame moves: its view matrix, frustum and the frustum's bounding box */
-static void *CameraSync(void *type) {
+static RwObjectHasFrame *CameraSync(RwObjectHasFrame *type) {
     RwCamera *camera = (RwCamera *)type;
 
     if (camera->projectionType == rwPERSPECTIVE) {

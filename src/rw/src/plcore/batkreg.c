@@ -90,7 +90,7 @@ static void *PluginDefaultCopy(void *dstObject, const void *src, RwInt32 offset,
     return dstObject;
 }
 
-RwInt32 _rwPluginRegistryGetPluginOffset(RwPluginRegistry *reg, RwUInt32 pluginID) {
+RwInt32 _rwPluginRegistryGetPluginOffset(const RwPluginRegistry *reg, RwUInt32 pluginID) {
     RwPluginRegEntry *entry;
 
     for (entry = reg->firstRegEntry; entry != NULL; entry = entry->nextRegEntry) {

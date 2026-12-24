@@ -11,7 +11,7 @@ static void SetField(RwUInt32 *word, RwUInt32 mask, RwUInt32 value) {
 
 /* Clears a builder: the VAT A and B words start with the GX byte dequantization and vertex cache
  * enhancement bits set */
-void _rwVertexDescriptorInit(rwVertexDescriptor *vtxDesc) {
+rwVertexDescriptor *_rwVertexDescriptorInit(rwVertexDescriptor *vtxDesc) {
     vtxDesc->VATID = 0;
     vtxDesc->VATRegA = 0x40000000;
     vtxDesc->VATRegB = 0x80000000;
@@ -19,10 +19,11 @@ void _rwVertexDescriptorInit(rwVertexDescriptor *vtxDesc) {
     vtxDesc->VCDRegLO = 0;
     vtxDesc->VCDRegHI = 0;
     vtxDesc->XFRegINVTXSPEC = 0;
+    return vtxDesc;
 }
 
 /* Sets the GX vertex format the builder is for */
-void _rwGCNVertexDescSetVAT(rwVertexDescriptor *vtxDesc, RwInt32 vat) {
+void _rwGCNVertexDescSetVAT(rwVertexDescriptor *vtxDesc, RwUInt32 vat) {
     vtxDesc->VATID = vat;
 }
 
