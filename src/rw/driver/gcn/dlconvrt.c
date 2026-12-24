@@ -350,8 +350,8 @@ static void _rwDlImage32GetFromRaster(RwImage *image, RwRaster *raster) {
             unConvFn(&palette[y], paletteEntry);
         }
         for (y = 0; y < raster->height; y++) {
-            RwUInt8 *srcPixel;
             RwInt32 x;
+            RwUInt8 *srcPixel;
             RwRGBA *dstPixel;
 
             dstPixel = (RwRGBA *)(image->cpPixels + image->stride * y);
@@ -375,9 +375,9 @@ static void _rwDlImage32GetFromRaster(RwImage *image, RwRaster *raster) {
             unConvFn(&palette[y], paletteEntry);
         }
         for (y = 0; y < raster->height; y++) {
+            RwInt32 x;
             RwUInt8 *srcPixel = raster->cpPixels + raster->stride * y;
             RwRGBA *dstPixel = (RwRGBA *)(image->cpPixels + image->stride * y);
-            RwInt32 x;
 
             for (x = 0; x < raster->width; x++) {
                 *dstPixel = palette[*srcPixel];
@@ -388,14 +388,14 @@ static void _rwDlImage32GetFromRaster(RwImage *image, RwRaster *raster) {
         break;
     }
     case 16: {
-        RwInt32 y;
+        RwInt32 j;
 
-        for (y = 0; y < raster->height; y++) {
-            RwInt32 x;
-            RwUInt16 *srcPixel = (RwUInt16 *)(raster->cpPixels + raster->stride * y);
-            RwRGBA *dstPixel = (RwRGBA *)(image->cpPixels + image->stride * y);
+        for (j = 0; j < raster->height; j++) {
+            RwInt32 i;
+            RwUInt16 *srcPixel = (RwUInt16 *)(raster->cpPixels + raster->stride * j);
+            RwRGBA *dstPixel = (RwRGBA *)(image->cpPixels + image->stride * j);
 
-            for (x = 0; x < raster->width; x++) {
+            for (i = 0; i < raster->width; i++) {
                 unConvFn(dstPixel, *srcPixel);
                 dstPixel++;
                 srcPixel++;
@@ -772,10 +772,10 @@ RwBool _rwDlRasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 numIn) {
 /* The raster format that suits an image's colors: 4444 when any alpha is between 0x10 and 0xFE,
  * otherwise 1555 when any color is translucent and 565 when all are opaque, palettized for 4- and
  * 8-bit images */
-static RwInt32 _rwDlImageFindFormat(RwImage *image) {
+static RwUInt32 _rwDlImageFindFormat(RwImage *image) {
     RwInt32 depth = image->depth;
-    RwBool translucent = FALSE;
-    RwInt32 format;
+    RwUInt32 format;
+    RwBool mask = FALSE;
 
     if (depth == 4 || depth == 8) {
         RwInt32 width = image->width;
@@ -789,11 +789,9 @@ static RwInt32 _rwDlImageFindFormat(RwImage *image) {
             RwUInt8 *cpInCur = cpIn;
 
             for (x = 0; x < width; x++) {
-                RwUInt8 alpha = rpPal[*cpInCur].alpha;
-
-                if (alpha != 0xFF) {
-                    translucent = TRUE;
-                    if (alpha > 0xF) {
+                if (rpPal[*cpInCur].alpha != 0xFF) {
+                    mask = TRUE;
+                    if (rpPal[*cpInCur].alpha > 0xF) {
                         format = rwRASTERFORMAT4444;
                         if (depth == 4) {
                             format |= rwRASTERFORMATPAL4;
@@ -818,11 +816,9 @@ static RwInt32 _rwDlImageFindFormat(RwImage *image) {
             RwRGBA *rpInCur = (RwRGBA *)cpIn;
 
             for (x = 0; x < width; x++) {
-                RwUInt8 alpha = rpInCur->alpha;
-
-                if (alpha != 0xFF) {
-                    translucent = TRUE;
-                    if (alpha > 0xF) {
+                if (rpInCur->alpha != 0xFF) {
+                    mask = TRUE;
+                    if (rpInCur->alpha > 0xF) {
                         return rwRASTERFORMAT4444;
                     }
                 }
@@ -832,7 +828,7 @@ static RwInt32 _rwDlImageFindFormat(RwImage *image) {
         }
     }
 
-    format = translucent ? rwRASTERFORMAT1555 : rwRASTERFORMAT565;
+    format = mask ? rwRASTERFORMAT1555 : rwRASTERFORMAT565;
     if (depth == 4) {
         format |= rwRASTERFORMATPAL4;
     } else if (depth == 8) {
@@ -846,16 +842,14 @@ static RwInt32 _rwDlImageFindFormat(RwImage *image) {
 RwBool _rwDlImageFindRasterFormat(void *rasterIn, void *imageIn, RwInt32 flags) {
     RwRaster *raster = (RwRaster *)rasterIn;
     RwImage *image = (RwImage *)imageIn;
-    RwInt32 type = flags & rwRASTERTYPEMASK;
+    RwInt32 format;
 
-    raster->cType = type;
+    raster->cType = flags & rwRASTERTYPEMASK;
     raster->depth = 0;
-    switch (type) {
+    switch (flags & rwRASTERTYPEMASK) {
     case rwRASTERTYPENORMAL:
     case rwRASTERTYPETEXTURE:
-    case rwRASTERTYPECAMERATEXTURE: {
-        RwInt32 format;
-
+    case rwRASTERTYPECAMERATEXTURE:
         raster->width = (image->width > MAXRASTERSIZE) ? MAXRASTERSIZE : image->width;
         raster->height = (image->height > MAXRASTERSIZE) ? MAXRASTERSIZE : image->height;
         if (flags & rwRASTERFORMATMIPMAP) {
@@ -866,7 +860,6 @@ RwBool _rwDlImageFindRasterFormat(void *rasterIn, void *imageIn, RwInt32 flags) 
         raster->cFormat =
             (format | (flags & (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP))) >> 8;
         return TRUE;
-    }
     case rwRASTERTYPEZBUFFER:
     case rwRASTERTYPECAMERA:
         raster->cFormat = 0;

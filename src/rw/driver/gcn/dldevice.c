@@ -152,7 +152,7 @@ RwMatrix _RwDlInvCamLTM;
 /* Shows the next queued frame's position to the GPU: moves the FIFO breakpoint to the frame after
  * it (or disables it when the queue is empty), wakes threads waiting for the queue, and marks a
  * frame as drawn (after both halves of a double height frame) */
-static inline void _rwDlBreakNext(void) {
+static void _rwDlBreakNext(void) {
     static RwInt32 swap = 0; /* counts the halves of a frame drawn in two halves */
     RwInt32 nextFrame = (_RwDlFrameCurrent + 1) % _RwDlLatency;
 
@@ -223,8 +223,8 @@ static RwBool _rwDlNullStandard(void *out, void *inOut, RwInt32 in) {
 }
 
 /* Fills in the standard functions: the device's, and _rwDlNullStandard for the others */
-static inline RwBool _rwDlDeviceSystemStandards(RwStandardFunc *standardFunctions,
-                                                RwInt32 numStandardsFunctions) {
+static RwBool _rwDlDeviceSystemStandards(RwStandardFunc *standardFunctions,
+                                         RwInt32 numStandardsFunctions) {
     RwInt32 i;
     RwInt32 numDriverFunctions;
     RwStandard rwDlStandards[] = {
@@ -275,19 +275,12 @@ static inline RwBool _rwDlDeviceSystemStandards(RwStandardFunc *standardFunction
 /* Sets the render mode: the given one (and pixel format), or the TV format's default */
 static void _rwDlRenderModeSelect(GXRenderModeObj *renderMode, GXPixelFmt pixFmt) {
     if (renderMode != NULL) {
-        GXPixelFmt format;
-
         _RwGameCubeRenderModeObj = *renderMode;
         _RwDlRenderMode = &_RwGameCubeRenderModeObj;
         _RwGameCubeVideoMode = TVFORMATCUSTOM;
         /* Antialiasing needs the 16-bit pixel format */
-        if (_RwDlRenderMode->aa) {
-            format = GX_PF_RGB565_Z16;
-        } else {
-            format = pixFmt;
-        }
-        _RwDlPixelFormat = format;
-        _RwDlCurPixelFormat = format;
+        _RwDlPixelFormat = _RwDlRenderMode->aa ? GX_PF_RGB565_Z16 : pixFmt;
+        _RwDlCurPixelFormat = _RwDlPixelFormat;
         _RwDlVideoModes[3].width = _RwDlRenderMode->fbWidth;
         _RwDlVideoModes[3].height = _RwDlRenderMode->efbHeight;
         switch (pixFmt) {
@@ -324,81 +317,19 @@ static void _rwDlRenderModeSelect(GXRenderModeObj *renderMode, GXPixelFmt pixFmt
     }
 }
 
-/* Registers the device's plugins */
-RwBool _rwDeviceRegisterPlugin(void) {
-    _rwDlRasterPluginAttach();
-    _rwDlTexturePluginAttach();
-    return TRUE;
-}
+/* Sets VI and GX up for a render mode */
+static void _rwDlRenderModeInit(GXRenderModeObj *renderMode, GXPixelFmt pixFmt) {
+    VIConfigure(renderMode);
+    VISetBlack(TRUE);
+    VIFlush();
 
-/* Sets the viewport to the whole frame buffer, jittered for field rendering (inferred helper) */
-static inline void SetFrameBufferViewport(GXRenderModeObj *renderMode) {
+    /* The viewport is the whole frame buffer, jittered for field rendering */
     if (renderMode->field_rendering) {
         GXSetViewportJitter(0.0f, 0.0f, renderMode->fbWidth, renderMode->xfbHeight, 0.0f, 1.0f,
                             VIGetNextField() ^ 1);
     } else {
         GXSetViewport(0.0f, 0.0f, renderMode->fbWidth, renderMode->xfbHeight, 0.0f, 1.0f);
     }
-}
-
-/* Allocates the FIFO and the two external frame buffers (inferred helper) */
-static inline RwBool DeviceOpen(RwEngineOpenParams *openParams) {
-    RwGameCubeDeviceConfig *display = (RwGameCubeDeviceConfig *)openParams->displayID;
-    RwInt32 frameBufferSize;
-    RwInt32 frameBufferBytes;
-    RwUInt8 *first;
-    RwUInt8 *second;
-
-    if (display != NULL) {
-        _rwDlRenderModeSelect(display->renderMode, display->pixFmt);
-        _RwDlFifoSize = display->fifoSize;
-    } else {
-        _rwDlRenderModeSelect(NULL, _RwDlPixelFormat);
-    }
-
-    frameBufferSize = ((_RwDlRenderMode->fbWidth + 15) & 0xFFF0) * _RwDlRenderMode->xfbHeight;
-    frameBufferBytes = frameBufferSize * 2;
-    _RwDl_FIFO_XFB = RwMalloc(_RwDlFifoSize + frameBufferBytes * 2 + 31, rwMEMHINT_FRAMEBUFFERS);
-    _RwDlDefaultFifo = (void *)(((RwUInt32)_RwDl_FIFO_XFB + 31) & ~31);
-    DCInvalidateRange(_RwDlDefaultFifo, _RwDlFifoSize);
-    first = (RwUInt8 *)_RwDlDefaultFifo + _RwDlFifoSize;
-    second = first + frameBufferBytes;
-    _RwGCXFBDisp = first;
-    _RwGCXFB1 = first;
-    _RwGCXFB2 = second;
-    _RwGCXFBCopy = second;
-    return TRUE;
-}
-
-/* Initializes GX and VI for the render mode and installs the display callbacks (inferred helper) */
-static inline RwBool DeviceStart(void) {
-    static RwInt32 gxInit = 0; /* whether GX has been initialized */
-    GXRenderModeObj *renderMode;
-    RwInt32 pixelFormat;
-
-    if (gxInit == 0) {
-        _RwDlDefaultFifoObj = GXInit(_RwDlDefaultFifo, _RwDlFifoSize);
-        gxInit = 1;
-    } else {
-        GXFifoObj fifo;
-
-        GXInitFifoBase(&fifo, _RwDlDefaultFifo, _RwDlFifoSize);
-        GXSetCPUFifo(&fifo);
-        GXSetGPFifo(&fifo);
-        GXInitFifoBase(_RwDlDefaultFifoObj, _RwDlDefaultFifo, _RwDlFifoSize);
-        GXSetCPUFifo(_RwDlDefaultFifoObj);
-        GXSetGPFifo(_RwDlDefaultFifoObj);
-    }
-    while (GXReadDrawSync() != _RwDlTokenLastSeen) {
-        GXSetDrawSync(_RwDlTokenLastSeen);
-    }
-
-    renderMode = _RwDlRenderMode;
-    pixelFormat = _RwDlPixelFormat;
-    VIConfigure(renderMode);
-    VISetBlack(TRUE);
-    VIFlush();
-    SetFrameBufferViewport(renderMode);
     GXSetScissor(0, 0, renderMode->fbWidth, renderMode->efbHeight);
     GXSetScissorBoxOffset(0, 0);
     GXSetDispCopySrc(0, 0, renderMode->fbWidth, renderMode->efbHeight);
@@ -415,23 +346,24 @@ static inline RwBool DeviceStart(void) {
         _RwDlFSAA = 0;
     }
     GXSetFieldMode(renderMode->field_rendering, renderMode->xfbHeight < renderMode->viHeight);
-    GXSetPixelFmt(pixelFormat, GX_ZC_LINEAR);
+    GXSetPixelFmt(pixFmt, GX_ZC_LINEAR);
     _RwDlFirstFrame = 1;
-    VIWaitForRetrace();
-    if (_RwDlRenderMode->viTVmode & 1) {
-        VIWaitForRetrace();
-    }
-    GXSetDispCopyGamma(GX_GM_1_0);
-    _RwDlRetraceCount = _RwDlRetraceMinCount;
-    VISetPreRetraceCallback(_rwDlVIPreRetraceCallback);
-    VISetPostRetraceCallback(_rwDlVIPostRetraceCallback);
-    GXSetBreakPtCallback(_rwDlBreakPtCallback);
-    OSInitThreadQueue(&_RwDlWaitingDoneRender);
+}
+
+/* Registers the device's plugins */
+RwBool _rwDeviceRegisterPlugin(void) {
+    _rwDlRasterPluginAttach();
+    _rwDlTexturePluginAttach();
     return TRUE;
 }
 
 /* The device's system function */
 static RwBool _rwDlSystem(RwInt32 request, void *out, void *inOut, RwInt32 in) {
+    static RwInt32 gxInit = 0; /* whether GX has been initialized */
+    RwEngineOpenParams *initParams;
+    RwGameCubeDeviceConfig *deviceConfig;
+    RwUInt32 XFBSize;
+
     switch (request) {
     case rwDEVICESYSTEMUSEMODE:
         return in < 1;
@@ -470,7 +402,23 @@ static RwBool _rwDlSystem(RwInt32 request, void *out, void *inOut, RwInt32 in) {
         dgGGlobals.memFuncs = (RwMemoryFunctions *)inOut;
         return TRUE;
     case rwDEVICESYSTEMOPEN:
-        return DeviceOpen((RwEngineOpenParams *)inOut);
+        initParams = (RwEngineOpenParams *)inOut;
+        deviceConfig = (RwGameCubeDeviceConfig *)initParams->displayID;
+        if (deviceConfig != NULL) {
+            _rwDlRenderModeSelect(deviceConfig->renderMode, deviceConfig->pixFmt);
+            _RwDlFifoSize = deviceConfig->fifoSize;
+        } else {
+            _rwDlRenderModeSelect(NULL, _RwDlPixelFormat);
+        }
+
+        /* One allocation holds the FIFO and the two external frame buffers */
+        XFBSize = ((_RwDlRenderMode->fbWidth + 15) & 0xFFF0) * _RwDlRenderMode->xfbHeight * 2;
+        _RwDl_FIFO_XFB = RwMalloc(_RwDlFifoSize + XFBSize * 2 + 31, rwMEMHINT_FRAMEBUFFERS);
+        _RwDlDefaultFifo = (void *)OSRoundUp32B(_RwDl_FIFO_XFB);
+        DCInvalidateRange(_RwDlDefaultFifo, _RwDlFifoSize);
+        _RwGCXFBDisp = _RwGCXFB1 = (RwUInt8 *)_RwDlDefaultFifo + _RwDlFifoSize;
+        _RwGCXFBCopy = _RwGCXFB2 = (RwUInt8 *)_RwGCXFB1 + XFBSize;
+        return TRUE;
     case rwDEVICESYSTEMCLOSE:
         GXFlush();
         RwFree(_RwDl_FIFO_XFB);
@@ -482,7 +430,36 @@ static RwBool _rwDlSystem(RwInt32 request, void *out, void *inOut, RwInt32 in) {
         _RwDl_FIFO_XFB = NULL;
         return TRUE;
     case rwDEVICESYSTEMSTART:
-        return DeviceStart();
+        if (gxInit == 0) {
+            _RwDlDefaultFifoObj = GXInit(_RwDlDefaultFifo, _RwDlFifoSize);
+            gxInit = 1;
+        } else {
+            GXFifoObj tmpFIFO;
+
+            GXInitFifoBase(&tmpFIFO, _RwDlDefaultFifo, _RwDlFifoSize);
+            GXSetCPUFifo(&tmpFIFO);
+            GXSetGPFifo(&tmpFIFO);
+            GXInitFifoBase(_RwDlDefaultFifoObj, _RwDlDefaultFifo, _RwDlFifoSize);
+            GXSetCPUFifo(_RwDlDefaultFifoObj);
+            GXSetGPFifo(_RwDlDefaultFifoObj);
+        }
+        while (GXReadDrawSync() != _RwDlTokenLastSeen) {
+            GXSetDrawSync(_RwDlTokenLastSeen);
+        }
+
+        _rwDlRenderModeInit(_RwDlRenderMode, _RwDlPixelFormat);
+        VIWaitForRetrace();
+        if (_RwDlRenderMode->viTVmode & VI_NON_INTERLACE) {
+            VIWaitForRetrace();
+        }
+        GXSetDispCopyGamma(GX_GM_1_0);
+
+        _RwDlRetraceCount = _RwDlRetraceMinCount;
+        VISetPreRetraceCallback(_rwDlVIPreRetraceCallback);
+        VISetPostRetraceCallback(_rwDlVIPostRetraceCallback);
+        GXSetBreakPtCallback(_rwDlBreakPtCallback);
+        OSInitThreadQueue(&_RwDlWaitingDoneRender);
+        return TRUE;
     case rwDEVICESYSTEMFINALIZESTART:
         _rwDlRenderStateOpen();
         return TRUE;
@@ -514,12 +491,9 @@ static f32 projVector[7] = {GX_PERSPECTIVE, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f};
 /* Clears a camera's raster: by drawing a rectangle, or with the next frame buffer copy when
  * clearing with copies */
 RwBool _rwDlCameraClear(void *cameraIn, void *colorIn, RwInt32 clearFlags) {
-    RwCamera *camera = (RwCamera *)cameraIn;
-    RwRGBA *color = (RwRGBA *)colorIn;
-
     if (_RwDlCopyClear == 0) {
         RwRect rect;
-        RwRaster *raster = camera->frameBuffer;
+        RwRaster *raster = ((RwCamera *)cameraIn)->frameBuffer;
 
         if (_RwDlFSAA == 0) {
             rect.x = raster->nOffsetX;
@@ -532,11 +506,9 @@ RwBool _rwDlCameraClear(void *cameraIn, void *colorIn, RwInt32 clearFlags) {
             rect.w = raster->width;
             rect.h = raster->height * 2;
         }
-        _rwDlRasterCamera_ZClearRect(raster, &rect, color, clearFlags);
+        _rwDlRasterCamera_ZClearRect(raster, &rect, (RwRGBA *)colorIn, clearFlags);
     } else if (clearFlags & rwCAMERACLEARIMAGE) {
-        GXColor clearColor = *(GXColor *)color;
-
-        GXSetCopyClear(clearColor, 0xFFFFFF);
+        GXSetCopyClear(*(GXColor *)colorIn, 0xFFFFFF);
     }
     return TRUE;
 }
@@ -547,6 +519,10 @@ RwBool _rwDlCameraBeginUpdate(void *out, void *cameraIn, RwInt32 numIn) {
     RwCamera *camera = (RwCamera *)cameraIn;
     RwRaster *raster;
     RwMatrix viewoffset;
+    RwV3d *right = &viewoffset.right;
+    RwV3d *up = &viewoffset.up;
+    RwV3d *at = &viewoffset.at;
+    RwV3d *pos = &viewoffset.pos;
 
     GXSetCurrentGXThread();
     dgGGlobals.curCamera = camera;
@@ -554,18 +530,18 @@ RwBool _rwDlCameraBeginUpdate(void *out, void *cameraIn, RwInt32 numIn) {
     /* The camera's view offset as a matrix: unit right and up vectors, the view direction offset
      * by (-x, y) of the view offset and the position by (x, -y); the identity for a zero offset */
     viewoffset.flags = 0;
-    viewoffset.right.x = 1.0f;
-    viewoffset.right.y = 0.0f;
-    viewoffset.right.z = 0.0f;
-    viewoffset.up.x = 0.0f;
-    viewoffset.up.y = 1.0f;
-    viewoffset.up.z = 0.0f;
-    viewoffset.at.x = -camera->viewOffset.x;
-    viewoffset.at.y = camera->viewOffset.y;
-    viewoffset.at.z = 1.0f;
-    viewoffset.pos.x = camera->viewOffset.x;
-    viewoffset.pos.y = -camera->viewOffset.y;
-    viewoffset.pos.z = 0.0f;
+    right->x = 1.0f;
+    right->y = 0.0f;
+    right->z = 0.0f;
+    up->x = 0.0f;
+    up->y = 1.0f;
+    up->z = 0.0f;
+    at->x = -camera->viewOffset.x;
+    at->y = camera->viewOffset.y;
+    at->z = 1.0f;
+    pos->x = camera->viewOffset.x;
+    pos->y = -camera->viewOffset.y;
+    pos->z = 0.0f;
     _RwDlInvCamLTM.flags = rwMATRIXTYPEORTHONORMAL | rwMATRIXINTERNALIDENTITY;
     RwMatrixInvert(&_RwDlInvCamLTM, RwFrameGetLTM(RwCameraGetFrame(camera)));
     RwMatrixTransform(&_RwDlInvCamLTM, &viewoffset, rwCOMBINEPOSTCONCAT);
@@ -588,9 +564,10 @@ RwBool _rwDlCameraBeginUpdate(void *out, void *cameraIn, RwInt32 numIn) {
      * types with bit 0 or bit 2 set take this path too */
     if (raster->cType & rwRASTERTYPECAMERATEXTURE) {
         /* its pixel format has alpha when the raster has */
-        if (RWPLUGINOFFSET(RwGameCubeRasterExtension, raster->parent, _RwGameCubeRasterExtOffset)
-                ->flags &
-            rwGAMECUBERASTERHASALPHA) {
+        RwGameCubeRasterExtension *rasExt =
+            RWPLUGINOFFSET(RwGameCubeRasterExtension, raster->parent, _RwGameCubeRasterExtOffset);
+
+        if (rasExt->flags & rwGAMECUBERASTERHASALPHA) {
             if (_RwDlCurPixelFormat != GX_PF_RGBA6_Z24) {
                 GXSetPixelFmt(GX_PF_RGBA6_Z24, GX_ZC_LINEAR);
                 _RwDlCurPixelFormat = GX_PF_RGBA6_Z24;
@@ -661,23 +638,12 @@ RwBool _rwDlCameraEndUpdate(void *out, void *inOut, RwInt32 numIn) {
     return TRUE;
 }
 
-/* Whether the frame queue is full (inferred helper) */
-static inline RwBool FrameQueueFull(void) {
-    RwBool full = FALSE;
-
-    if (_RwDlFrameNew - _RwDlFrameCurrent == -1 ||
-        _RwDlLatency - 1 == _RwDlFrameNew - _RwDlFrameCurrent) {
-        full = TRUE;
-    }
-    return full;
-}
-
 /* Queues the frame copied to the next external frame buffer, ending at the FIFO's write position,
- * with the draw sync token when withToken is set, and enables the breakpoint at its end */
+ * with the draw sync token when withToken is set, and enables the breakpoint at its end. It uses
+ * the function's interruptsEnabled. */
 #define FRAMEQUEUEADD(writePointer, withToken)                                                     \
     do {                                                                                           \
-        BOOL enabled_ = OSDisableInterrupts();                                                     \
-                                                                                                   \
+        interruptsEnabled = OSDisableInterrupts();                                                 \
         _RwGCFrameQueue[_RwDlFrameNew].FIFOWritePtr = (writePointer);                              \
         _RwGCFrameQueue[_RwDlFrameNew].XFBCopy = _RwGCXFBCopy;                                     \
         if (withToken) {                                                                           \
@@ -687,7 +653,7 @@ static inline RwBool FrameQueueFull(void) {
         if (withToken) {                                                                           \
             _RwDlFrameTokenNew = (_RwDlFrameTokenNew + 1) % _RwDlLatency;                          \
         }                                                                                          \
-        OSRestoreInterrupts(enabled_);                                                             \
+        OSRestoreInterrupts(interruptsEnabled);                                                    \
                                                                                                    \
         if (_RwDlBreakPointEnabled == 0) {                                                         \
             _RwDlBreakPointEnabled = 1;                                                            \
@@ -695,31 +661,24 @@ static inline RwBool FrameQueueFull(void) {
         }                                                                                          \
     } while (0)
 
-/* Sets the draw sync token and moves to the next (inferred helper) */
-static inline void SetDrawSyncToken(void) {
-    GXSetDrawSync(_RwDlTokenCurrent);
-    _RwDlTokenCurrent = (_RwDlTokenCurrent + 1) % rwGAMECUBEMAXSYNCTOKEN;
-}
-
-/* Swaps the external frame buffer the next frame is copied to (inferred helper) */
-static inline void SwapCopyFrameBuffer(void) {
-    _RwGCXFBCopy = (_RwGCXFBCopy == _RwGCXFB1) ? _RwGCXFB2 : _RwGCXFB1;
-}
-
 /* Shows the frame: copies the frame buffer to the next external frame buffer and queues it to be
  * shown, waiting while the queue is full; a double height frame is copied in two halves */
 RwBool _rwDlRasterShowRaster(void *out, void *inOut, RwInt32 numIn) {
     void *tmpRead;
     void *tmpWrite;
     BOOL interruptsEnabled;
-    /* Matching workaround: volatile. The original stores the flag to the stack and reloads it at
-     * once before the compare, which the compiler only emits for a volatile object; without the
-     * qualifier _rwDlRasterShowRaster is 264 words against the original 269, 244 of them differing.
-     * Revisit when a source form without the qualifier reproduces the reload. */
+    /* Matching workaround: volatile. The original stores the flag to the stack and reads it back
+     * before the test, and in the debug build it lies on the stack too, unlike the function's other
+     * integers. Without the qualifier 246 of the 269 words differ. Revisit when a source form
+     * without it is found. */
     volatile RwBool waitFrame;
+    RwInt32 bufferOffset;
 
     interruptsEnabled = OSDisableInterrupts();
-    waitFrame = FrameQueueFull() != FALSE;
+    waitFrame = (_RwDlFrameNew - _RwDlFrameCurrent == -1 ||
+                 _RwDlLatency - 1 == _RwDlFrameNew - _RwDlFrameCurrent)
+                    ? TRUE
+                    : FALSE;
     if (waitFrame == TRUE) {
         OSSleepThread(&_RwDlWaitingDoneRender);
     }
@@ -730,35 +689,36 @@ RwBool _rwDlRasterShowRaster(void *out, void *inOut, RwInt32 numIn) {
         GXGetFifoPtrs(GXGetCPUFifo(), &tmpRead, &tmpWrite);
         FRAMEQUEUEADD(tmpWrite, TRUE);
         GXCopyDisp(_RwGCXFBCopy, (GXBool)_RwDlCopyClear);
-        SetDrawSyncToken();
+        GXSetDrawSync(_RwDlTokenCurrent);
+        _RwDlTokenCurrent = (_RwDlTokenCurrent + 1) % rwGAMECUBEMAXSYNCTOKEN;
         GXFlush();
-        SwapCopyFrameBuffer();
+        _RwGCXFBCopy = (_RwGCXFBCopy == _RwGCXFB1) ? _RwGCXFB2 : _RwGCXFB1;
     } else if (_RwDlFSAATop != 0) {
         /* The first half */
         GXFlush();
         GXGetFifoPtrs(GXGetCPUFifo(), &tmpRead, &tmpWrite);
         FRAMEQUEUEADD(tmpWrite, FALSE);
         GXCopyDisp(_RwGCXFBCopy, (GXBool)_RwDlCopyClear);
-        SetDrawSyncToken();
+        GXSetDrawSync(_RwDlTokenCurrent);
+        _RwDlTokenCurrent = (_RwDlTokenCurrent + 1) % rwGAMECUBEMAXSYNCTOKEN;
         GXFlush();
         _RwDlFSAATop = 0;
     } else {
         /* The second half, copied below the first */
-        RwInt32 width;
-
         GXFlush();
         GXGetFifoPtrs(GXGetCPUFifo(), &tmpRead, &tmpWrite);
         FRAMEQUEUEADD(tmpWrite, TRUE);
         GXSetCopyClamp(GX_CLAMP_BOTTOM);
         GXSetDispCopySrc(0, 2, _RwDlRenderMode->fbWidth, _RwDlRenderMode->efbHeight - 2);
-        width = (_RwDlRenderMode->fbWidth + 15) & 0xFFF0;
-        GXCopyDisp((RwUInt8 *)_RwGCXFBCopy + width * (_RwDlRenderMode->efbHeight - 2) * 2,
-                   (GXBool)_RwDlCopyClear);
-        SetDrawSyncToken();
+        bufferOffset =
+            ((_RwDlRenderMode->fbWidth + 15) & 0xFFF0) * (_RwDlRenderMode->efbHeight - 2) * 2;
+        GXCopyDisp((RwUInt8 *)_RwGCXFBCopy + bufferOffset, (GXBool)_RwDlCopyClear);
+        GXSetDrawSync(_RwDlTokenCurrent);
+        _RwDlTokenCurrent = (_RwDlTokenCurrent + 1) % rwGAMECUBEMAXSYNCTOKEN;
         GXSetCopyClamp(GX_CLAMP_TOP | GX_CLAMP_BOTTOM);
         GXSetDispCopySrc(0, 0, _RwDlRenderMode->fbWidth, _RwDlRenderMode->efbHeight);
         GXFlush();
-        SwapCopyFrameBuffer();
+        _RwGCXFBCopy = (_RwGCXFBCopy == _RwGCXFB1) ? _RwGCXFB2 : _RwGCXFB1;
         _RwDlFSAATop = 1;
     }
     return TRUE;
@@ -825,7 +785,7 @@ void _rwDlTransformSetup(RwMatrix *ltm, RwBool normals) {
 /* Copies the frame buffer behind a sub raster of a camera texture into the texture, halved with a
  * box filter when boxFilter is set */
 void RwGameCubeCameraTextureFlush(RwRaster *raster, RwBool boxFilter) {
-    RwInt32 offset;
+    RwUInt32 offset;
     RwRaster *dstParent = raster->parent;
     RwGameCubeRasterExtension *dstRasExt =
         RWPLUGINOFFSET(RwGameCubeRasterExtension, dstParent, _RwGameCubeRasterExtOffset);

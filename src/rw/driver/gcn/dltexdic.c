@@ -40,22 +40,21 @@ CHECK_SIZEOF(_rwDlNativeRaster, 0x10);
 /* Gets the stream size of a native texture: sizeIn is the size and textureIn the texture. A texture
  * without a raster is counted with the texture part only. */
 RwBool _rwDlNativeTextureGetSize(void *sizeIn, void *textureIn, RwInt32 numIn) {
-    RwInt32 *size = (RwInt32 *)sizeIn;
+    RwUInt32 size = rwCHUNKHEADERSIZE + sizeof(_rwDlNativeTexture);
     RwRaster *raster = ((RwTexture *)textureIn)->raster;
-    RwInt32 total;
 
     if (raster == NULL) {
-        *size = rwCHUNKHEADERSIZE + sizeof(_rwDlNativeTexture);
+        *(RwUInt32 *)sizeIn = size;
         return TRUE;
     }
 
-    total = rwCHUNKHEADERSIZE + sizeof(_rwDlNativeTexture) + sizeof(_rwDlNativeRaster);
+    size += sizeof(_rwDlNativeRaster);
     if (RwRasterGetFormat(raster) & rwRASTERFORMATPALMASK) {
-        total += PALETTESIZE(raster);
+        size += PALETTESIZE(raster);
     }
-    total += sizeof(RwUInt32);
-    total += _rwDlRasterGetSize(raster);
-    *size = total;
+    size += sizeof(RwUInt32);
+    size += _rwDlRasterGetSize(raster);
+    *(RwUInt32 *)sizeIn = size;
     return TRUE;
 }
 
@@ -150,7 +149,6 @@ RwBool _rwDlNativeTextureRead(void *streamIn, void *textureIn, RwInt32 numIn) {
     RwTexture *texture;
     RwRaster *raster;
     RwGameCubeRasterExtension *rasExt;
-    RwUInt32 paletteSize;
 
     if (!RwStreamFindChunk(streamIn, rwID_STRUCT, &length, &version)) {
         return FALSE;
@@ -185,14 +183,16 @@ RwBool _rwDlNativeTextureRead(void *streamIn, void *textureIn, RwInt32 numIn) {
     raster->cFlags &= ~rwRASTERDONTALLOCATE;
 
     if (RwRasterGetFormat(raster) & rwRASTERFORMATPALMASK) {
-        paletteSize = PALETTESIZE(raster);
-        if (RwStreamRead(streamIn, rasExt->palette, paletteSize) != paletteSize) {
+        RwUInt32 size = PALETTESIZE(raster);
+
+        if (RwStreamRead(streamIn, rasExt->palette, size) != size) {
             return FALSE;
         }
         DCFlushRange(rasExt->palette, PALETTESIZE(raster));
     }
 
-    /* The texels are read as they are, so the raster must not regenerate its mip levels meanwhile */
+    /* The texels are read as they are, so the raster must not regenerate its mip levels
+     * meanwhile */
     autoMipmap = raster->cFormat & (rwRASTERFORMATAUTOMIPMAP >> 8);
     raster->cFormat &= ~autoMipmap;
     if (RwStreamRead(streamIn, &size, sizeof(size)) != sizeof(size)) {
