@@ -183,9 +183,8 @@ Rt2dPath *_rt2dScratchPath(void) {
     return Rt2dGlobals.scratchPath;
 }
 
-/* Splits a cubic curve at its middle into two (name inferred; a function of its own in the PS2
- * release, 0x20F6F0) */
-static void CurveSplit(const RwV2d *bezier, RwV2d *left, RwV2d *right) {
+/* Splits a cubic curve at its middle into two */
+static void Bisect2d(const RwV2d *bezier, RwV2d *left, RwV2d *right) {
     RwV2d sum;
     RwV2d middle;
 
@@ -257,7 +256,7 @@ static void Flatten2d(Rt2dPath *path, const RwV2d *bezier, RwInt32 depth) {
             RwV2d left[4];
             RwV2d right[4];
 
-            CurveSplit(bezier, left, right);
+            Bisect2d(bezier, left, right);
             Flatten2d(path, left, depth);
             Flatten2d(path, right, depth);
         }

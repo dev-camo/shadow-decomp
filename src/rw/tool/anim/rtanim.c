@@ -47,7 +47,7 @@ RwBool RtAnimRegisterInterpolationScheme(RtAnimInterpolatorInfo *interpInfo) {
 }
 
 /* The registered scheme of a type */
-static RtAnimInterpolatorInfo *AnimGetInterpolatorInfo(RwInt32 typeID) {
+RtAnimInterpolatorInfo *RtAnimGetInterpolatorInfo(RwInt32 typeID) {
     RwInt32 i;
 
     for (i = 0; i < RtAnimInterpolatorInfoBlockNumEntries; i++) {
@@ -61,7 +61,7 @@ static RtAnimInterpolatorInfo *AnimGetInterpolatorInfo(RwInt32 typeID) {
 
 RtAnimAnimation *RtAnimAnimationCreate(RwInt32 typeID, RwInt32 numFrames, RwInt32 flags,
                                        RwReal duration) {
-    RtAnimInterpolatorInfo *interpInfo = AnimGetInterpolatorInfo(typeID);
+    RtAnimInterpolatorInfo *interpInfo = RtAnimGetInterpolatorInfo(typeID);
     RtAnimAnimation *animation;
 
     if (interpInfo == NULL) {
@@ -107,7 +107,7 @@ RtAnimAnimation *RtAnimAnimationStreamRead(RwStream *stream) {
     if (RwStreamReadInt32(stream, &typeID, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    interpInfo = AnimGetInterpolatorInfo(typeID);
+    interpInfo = RtAnimGetInterpolatorInfo(typeID);
     if (interpInfo == NULL) {
         return NULL;
     }

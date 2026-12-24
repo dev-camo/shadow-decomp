@@ -63,7 +63,7 @@ Every reconstructed file is still verified against this game's own executable.
 | [Heavy Iron DWARF Dumps](https://github.com/seilc/hidwarfs) (the Ratatouille GameCube prototype of January 18, 2006) | The names of source files, static functions and variables, the enumerations, and the names, parameters and types of functions that the compiler expanded in this game, reconstructed from the prototype's debug data |
 | [Ratatouille](https://github.com/seilc/rat), [The Incredibles](https://github.com/seilc/incredibles), [The Incredibles: Rise of the Underminer](https://github.com/seilc/rotu) and [The SpongeBob SquarePants Movie](https://github.com/bfbbdecomp/tssm) (GameCube) | The names of functions, data and source files: symbol maps of games with the same version of the library |
 | [Piglet's Big Game](https://github.com/tgsm/pbg) (GameCube), [Silent Hill: Shattered Memories](https://github.com/shdecompilations/silent-hill-shattered-memories-rearc) and [Burnout 3 and Burnout Revenge](https://github.com/u0rhs/burnout3-symbols) (PlayStation 2) | The names of functions, data and source files that those four games do not have: symbol lists of other games |
-| An unstripped PS2 binary of Sonic Heroes | The names of six functions that the other lists do not have |
+| An unstripped PS2 binary of Sonic Heroes | The names of seven functions that the other lists do not have |
 | [fdlibm](https://www.netlib.org/fdlibm/) via [newlib](https://github.com/mirror/newlib-cygwin/blob/master/newlib/libm/math/ef_acos.c) | The single-precision acos (`ef_acos.c`, float conversion by Ian Lance Taylor, Cygnus Support), adapted for the keyframe interpolation in `src/rw/plugin/hanim/stdkey.c`. Its notices are kept with the code |
 
 ## Boost
