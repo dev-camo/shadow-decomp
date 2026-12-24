@@ -134,30 +134,30 @@ typedef struct {
     Sint32 ctime_idx;        /* 0x168 */
     Sint32 ctime_que[SFCON_QUE_NUM]; /* 0x16C */
     Sint32 tot_sfreq;                /* 0x1EC (1) sampling frequency (ADXT_GetSfreq) */
-    Sint32 x1f0;                     /* 0x1F0 samples of the finished files (sfmpv_Concat) */
+    Sint32 concat_smpl;              /* 0x1F0 samples of the finished files (sfmpv_Concat) */
     Sint32 que_wr;                   /* 0x1F4 */
     Sint32 que_rd;                   /* 0x1F8 */
     Sint32 tot_que[SFCON_QUE_NUM];   /* 0x1FC */
     Sint32 vterm;                    /* 0x27C (-5) video end time */
     Sint32 vterm_unit;               /* 0x280 (1) */
-    Sint32 x284;                     /* 0x284 (-5) */
-    Sint32 x288;                     /* 0x288 (1) */
+    Sint32 dec_ftime;                /* 0x284 (-5) latest display time of a decoded frame */
+    Sint32 dec_ftunit;               /* 0x288 (1) its unit */
     Sint32 cur;                      /* 0x28C (-1) current time (SFTIM_GetTime) */
     Sint32 cur_unit;                 /* 0x290 (1) */
     Sint32 itime;                    /* 0x294 (-5) */
     Sint32 itime_min;                /* 0x298 (INT_MAX) */
     Sint32 itime_max;                /* 0x29C (0) */
-    Sint32 x2a0;                     /* 0x2A0 (INT_MAX) */
+    Sint32 itime_low;                /* 0x2A0 (INT_MAX) shortest interval; nothing reads it */
     Sint32 x2a4;                     /* 0x2A4 */
     Sint32 vsync;                    /* 0x2A8 vsync clock count */
     Sint32 speed;                    /* 0x2AC (1000) */
     Sint32 x2b0;                     /* 0x2B0 */
     Sint32 x2b4;                     /* 0x2B4 */
     Sint32 x2b8;                     /* 0x2B8 (1) */
-    Sint32 x2bc;                     /* 0x2BC (100) frame decision count */
-    Float32 x2c0;                    /* 0x2C0 (-1.0) frame time (ft) of the last decision count */
-    Sint32 x2c4;                     /* 0x2C4 last frame decision */
-    Float32 x2c8;                    /* 0x2C8 (-1.0) frame time (ft) of the last decided frame */
+    Sint32 gr_cnt;                   /* 0x2BC (100) frames that came clearly due since then */
+    Float32 gr_cntft;                /* 0x2C0 (-1.0) time of the frame counted last */
+    Sint32 gr_exec;                  /* 0x2C4 last decision within the tolerance */
+    Float32 gr_ft;                   /* 0x2C8 (-1.0) time of the frame that it was about */
     /* Matching workaround: volatile on vcnt, chg_base and ext_last. They are written on another
      * thread: SFD_VbIn runs as an SVM vsync server (the MW player registers MWSFSVR_VsyncThrdProc
      * with MWSFSVM_EntryIdVfunc), i.e. on the ADXM vsync thread; there sftim_HnVbIn updates vcnt
@@ -268,11 +268,11 @@ typedef struct {
     Sint32 pic_type;       /* 0x10 picatr.pic_type */
     Sint32 ftime;          /* 0x14 SFMPV_FRM.ftime */
     Sint32 tunit;          /* 0x18 SFMPV_FRM.tunit */
-    Sint32 x1c;            /* 0x1C SFD_CREPRM.x38 of the player */
+    Sint32 buffmt;         /* 0x1C SFD_CREPRM.buffmt */
     void *buf;             /* 0x20 SFMPV_FRM.buf */
     Sint32 errcnt;         /* 0x24 SFMPV_FRM.errcnt */
     Sint32 rcvcnt;         /* 0x28 SFMPV_FRM.rcvcnt */
-    Sint32 gopno;          /* 0x2C SFMPV_FRM.gopno */
+    Sint32 concat_cnt;     /* 0x2C SFMPV_FRM.concat_cnt */
     Sint32 time_per_file;  /* 0x30 SFMPV_FRM.time_per_file */
     Sint32 time;           /* 0x34 SFMPV_FRM.time */
     SFMPV_PICUSR *picusr;  /* 0x38 SFMPV_FRM.picusr */
@@ -351,6 +351,12 @@ CHECK_SIZEOF(SFBUF_WORK, 0x74);
 
 #define SFD_BUF_NUM 8
 
+/* SFD_CREPRM.buffmt and SFD_VFRM_INF.buffmt: how the decoder writes a frame. The names are
+ * inferred: the values are those of the player's MWSFD_BUFFMT_* (mwsfcre_ConvBufFmtFromMwsfd). */
+#define SFD_BUFFMT_MB_YCC420 1   /* YCC 4:2:0, one macroblock after the other */
+#define SFD_BUFFMT_MB_ARGB8888 2 /* RGB, one macroblock after the other */
+#define SFD_BUFFMT_PLN_YCC420 3  /* YCC 4:2:0 in three planes */
+
 /* Function indices of a transfer driver interface (SFD_TR_IF.functions), in table order. */
 typedef Sint32 (*SFD_TR_FUNC)();
 enum {
@@ -393,7 +399,7 @@ typedef struct {
     Sint32 bufout;            /* 0x14 SFBUF id written by this driver */
     Sint32 bufout2;           /* 0x18 */
     Sint32 bufout3;           /* 0x1C */
-    Sint32 x20;               /* 0x20 (-1) */
+    Sint32 endpos;            /* 0x20 (-1) bytes of the input up to and with its end code */
     Uint8 pad24[0x44 - 0x24]; /* 0x24 */
 } SFD_TR;
 CHECK_SIZEOF(SFD_TR, 0x44);
@@ -459,7 +465,7 @@ typedef struct {
     Sint32 tunit;         /* 0x3C */
     Sint32 errcnt;        /* 0x40 MPV_FRM.errcnt + tmpref_adj + those of the reference frames */
     Sint32 rcvcnt;        /* 0x44 MPV_FRM.rcvcnt + those of the reference frames */
-    Sint32 gopno;         /* 0x48 concatenation count when decoded */
+    Sint32 concat_cnt;    /* 0x48 files finished before its own in concatenated play */
     Sint32 time_per_file; /* 0x4C ttu.val */
     Sint32 time;          /* 0x50 ttu.val + concatenation time */
     SFMPV_PICUSR *picusr; /* 0x54 */
@@ -542,7 +548,7 @@ typedef struct {
     Sint32 termflg;               /* 0x07C decoder terminated */
     Sint32 gopstat;               /* 0x080 */
     Sint32 nskip;                 /* 0x084 frames skipped in a row */
-    Sint32 nconcat;               /* 0x088 sequence end codes passed */
+    Sint32 concat_cnt;            /* 0x088 files finished in concatenated play */
     MPV_PICATR picatr;            /* 0x08C attributes of the picture being decoded */
     Sint32 last_ngop;             /* 0x10C */
     Sint32 newgop;                /* 0x110 the picture starts a new GOP */
@@ -574,16 +580,16 @@ CHECK_OFFSETOF(SFMPV_WORK, rfbuf, 0x140);
 typedef struct {
     Sint32 ndecpic;   /* 0x00 decoded pictures (SFPLY_AddDecPic) */
     Sint32 nskippic;  /* 0x04 skipped pictures (SFPLY_AddSkipPic) */
-    Sint32 x08;       /* 0x08 */
-    Sint32 x0c;       /* 0x0C */
+    Sint32 dctcnt0;   /* 0x08 the two counters of MPV_GetDctCnt */
+    Sint32 dctcnt1;   /* 0x0C */
     Sint32 x10;       /* 0x10 empty B pictures (MPV_IsEmptyBpic in sfmpv_IsEmptyBpic) */
     Sint32 x14;       /* 0x14 empty P pictures (MPV_IsEmptyPpic in sfmpv_IsEmptyBpic) */
     Sint32 getcnt;    /* 0x18 frames taken by SFD_GetFrm */
     Sint32 relcnt;    /* 0x1C frames returned by SFD_RelFrm */
     Sint32 bpa;       /* 0x20 buffering pause active */
     Sint32 nbpa;      /* 0x24 buffering pauses so far */
-    Sint32 x28;       /* 0x28 set by sfmpv_DecodeOneUnit while only a start code is waiting */
-    Sint32 x2c;       /* 0x2C */
+    Sint32 vin_empty; /* 0x28 the video input holds a start code at most (sfmpv_DecodeOneUnit) */
+    Sint32 nofrm;     /* 0x2C no frame is free for the next picture (sfmpv_SetFrmPara) */
     Sint32 x30;       /* 0x30 */
     Sint64 s_flow;    /* 0x38 system stream ring: flow count (sfd_mps.c) */
     Sint64 s_byte;    /* 0x40 system stream bytes demultiplexed (sfd_mps.c) */
@@ -603,16 +609,6 @@ CHECK_SIZEOF(SFD_PLYINF, 0xA8);
 
 typedef void (*SFPLY_PICFN)(SFD sfd, Sint32 pic_type, SFD_PLYINF *inf);
 
-/* creation parameters of SFBUF_InitHn: the first 0x2C bytes of SFD_CREPRM */
-typedef struct {
-    Sint32 x00;     /* 0x00 */
-    Uint32 adr;     /* 0x04 work base */
-    Sint32 size[7]; /* 0x08 sizes of buffers 0..6 */
-    Sint32 x24;     /* 0x24 */
-    Sint32 unit;    /* 0x28 ring buffer 0 alignment */
-} SFBUF_PRM;
-CHECK_SIZEOF(SFBUF_PRM, 0x2C);
-
 /* readable / writable regions of a ring buffer (two chunks each, sfd_buf.c) */
 typedef struct {
     SJCK ck1;      /* 0x00 */
@@ -620,15 +616,6 @@ typedef struct {
     Sint32 rsv[3]; /* 0x10 */
 } SFBUF_RINF;
 CHECK_SIZEOF(SFBUF_RINF, 0x1C);
-
-/* creation parameters passed to SFTRN_InitHn: trif_tbl[n] is driver n's function table
- * (0 input, 1 system (SFMPS_TR), 2 video decoder (SFMPV_TR), 3 audio decoder (SFADXT_TR), 4/5
- * optional video/audio stage before the output, 6 video output (SFVOM_TR), 7 audio output
- * (SFAOAP_TR), 8 user output (SFUO_TR); see sftrn_BuildSystem) */
-typedef struct {
-    SFD_TR_IF **trif_tbl; /* 0x00 */
-} SFTRN_PRM;
-CHECK_SIZEOF(SFTRN_PRM, 0x4);
 
 /* the 15 driver interfaces known to the library (SFTRN_Init) */
 typedef struct {
@@ -711,8 +698,8 @@ CHECK_SIZEOF(SFSEE_SYSHD, 0x168);
 /* system stream analysis kept in the seek work (sfd_mps.c), SFSEE_WORK + 0x8A0 */
 typedef struct {
     Sint32 analyzed;   /* 0x00 */
-    Sint32 ncount;     /* 0x04 byte rate: pack-header mux_rate (50-byte/s units) * 50 */
-    Sint32 tscale;     /* 0x08 */
+    Sint32 byterate;   /* 0x04 mux_rate of the pack header * 50 */
+    Sint32 fixflg;     /* 0x08 fixed_flag of the system header */
     Sint32 nvid;       /* 0x0C video streams of the system header */
     Sint32 naud;       /* 0x10 audio streams */
     Sint32 x14;        /* 0x14 */
@@ -727,8 +714,8 @@ CHECK_SIZEOF(SFSEE_SHDR, 0x198);
 /* audio stream header analysis kept in the seek work (SFSEE_WORK.aud) */
 typedef struct {
     Sint32 analyzed; /* 0x00 header analysed (driver 3) */
-    Sint32 ncount;   /* 0x04 byte rate with tscale 1 (sfadxt_SetAdxtHd: sfreq * nch * 9 / 16) */
-    Sint32 tscale;   /* 0x08 */
+    Sint32 byterate; /* 0x04 sfreq * nch * 9 / 16: 18 bytes hold 32 samples */
+    Sint32 fixflg;   /* 0x08 1: the rate is constant */
     Sint32 nch;      /* 0x0C channels */
     Sint32 sfreq;    /* 0x10 sampling rate */
     Sint32 nsmpl;    /* 0x14 samples */
@@ -746,8 +733,8 @@ CHECK_SIZEOF(SFSEE_HDRDAT, 0x204);
 /* video stream header analysis kept in the seek work (SFSEE_WORK.vid) */
 typedef struct {
     Sint32 analyzed;  /* 0x00 video header analysed (driver 2) */
-    Sint32 ncount;    /* 0x04 */
-    Sint32 tscale;    /* 0x08 */
+    Sint32 byterate;  /* 0x04 bit_rate * 50; 0 when the rate is variable */
+    Sint32 fixflg;    /* 0x08 1: the rate is constant */
     SFTIM_TTU ttu;    /* 0x0C seek analysis time, copied into SFTIM_WORK.ttu0 by SFMPV_Seek */
     SFSEE_HDRDAT hdr; /* 0x38 */
 } SFSEE_VHDR;
@@ -756,12 +743,9 @@ CHECK_SIZEOF(SFSEE_VHDR, 0x23C);
 /* seek support work supplied by the user through SFD_EntrySeek (sfd_see.c); the header analysis
  * results of the video / audio streams are kept here, followed by the user-set totals */
 typedef struct {
-    Sint32 analyzed; /* 0x000 header analysis done (sfsee_ExecHeadAnaly) */
-    /* rate from the header analysis (sfsee_ExecHeadAnaly): a byte rate with a system stream, else
-     * copied from vid.ncount/aud.ncount (meaning unverified); sfsee_UpdateEByteRate falls back to
-     * it */
-    Sint32 ncount;               /* 0x004 */
-    Sint32 tscale;               /* 0x008 */
+    Sint32 analyzed;             /* 0x000 header analysis done (sfsee_ExecHeadAnaly) */
+    Sint32 hdr_byterate;         /* 0x004 the byte rate that the headers tell */
+    Sint32 hdr_fixflg;           /* 0x008 whether it is constant */
     SFHDS_FHD fhd;               /* 0x00C system header analysis */
     SFSEE_SHDR shdr;             /* 0x8A0 system stream analysis (sfd_mps.c), 0x198 bytes */
     Uint8 pada38[0xAD0 - 0xA38]; /* 0xA38 */
@@ -772,8 +756,8 @@ typedef struct {
     Sint32 fsize_est;            /* 0xDAC file size seen by the input driver */
     Sint32 tot_est;              /* 0xDB0 total time from the concatenation work */
     Sint32 tunit_est;            /* 0xDB4 */
-    Sint32 av_a;                 /* 0xDB8 */
-    Sint32 av_b;                 /* 0xDBC */
+    Sint32 vplay;                /* 0xDB8 the video plays (SFSEE_FixAvPlay) */
+    Sint32 aplay;                /* 0xDBC the audio plays */
     Sint32 xdc0;                 /* 0xDC0 */
     Sint32 fsize;                /* 0xDC4 SFD_SetFileSize */
     Sint32 tottime;              /* 0xDC8 SFD_SetTotTime */
@@ -784,9 +768,9 @@ typedef struct {
 CHECK_SIZEOF(SFSEE_WORK, 0xDD8);
 
 typedef struct {
-    Sint32 x00; /* 0x00 */
-    Sint32 pos; /* 0x04 requested seek position (-3: none) */
-    Sint32 x08; /* 0x08 */
+    Sint32 x00;  /* 0x00 */
+    Sint32 pos;  /* 0x04 requested seek position (-3: none) */
+    Sint32 unit; /* 0x08 its unit */
 } SFSEE_REQ;
 CHECK_SIZEOF(SFSEE_REQ, 0xC);
 
@@ -796,7 +780,7 @@ typedef struct {
     Sint32 xsize;    /* 0x04 ring buffer extra size */
     void *buf;       /* 0x08 ring buffer (32-byte aligned) */
     Sint32 maxnch;   /* 0x0C */
-    Sint32 x10;      /* 0x10 */
+    Sint32 maxsfreq; /* 0x10 48000 in this game; nothing reads it (name inferred) */
     Sint32 worksize; /* 0x14 */
     void *work;      /* 0x18 ADXT work (32-byte aligned) */
 } SFADXT_PARA;
@@ -829,20 +813,19 @@ typedef struct {
 } SFSEE_HN;
 CHECK_SIZEOF(SFSEE_HN, 0x10);
 
-/* creation parameters (SFD_Create, 0x44 bytes); the handle starts with a copy of them (sfd_ply.c).
- * The first 0x2C bytes are what sfd_buf.c reads as SFBUF_PRM. */
+/* creation parameters (SFD_Create, 0x44 bytes); the handle starts with a copy of them
+ * (sfd_ply.c) */
 typedef struct {
-    SFD_TR_IF **trif_tbl; /* 0x00 transfer driver tables, as SFTRN_PRM.trif_tbl */
-    Uint32 adr;           /* 0x04 buffer work base (aligned to 32 in place by sfply_InitHn) */
-    Sint32 size[7];       /* 0x08 sizes of buffers 0..6 */
-    Sint32 x24;           /* 0x24 */
-    Sint32 unit;          /* 0x28 ring buffer 0 alignment */
-    Sint32 x2c;           /* 0x2C */
-    Sint32 x30;           /* 0x30 */
-    Sint32 x34;           /* 0x34 */
-    Sint32 x38;           /* 0x38 */
-    void *hnwork;         /* 0x3C handle work (SFD_OBJ, aligned to 32) */
-    Sint32 hnwksiz;       /* 0x40 its size (>= 0x3660, SFD_HNWORK_MIN) */
+    SFD_TR_IF **trif_tbl;     /* 0x00 the transfer drivers, NULL for one that is not needed */
+    Uint32 adr;               /* 0x04 buffer work base (aligned to 32 in place by sfply_InitHn) */
+    Sint32 size[SFD_BUF_NUM]; /* 0x08 sizes of the buffers; that of SFBUF_UO is not used */
+    Sint32 unit;              /* 0x28 ring buffer 0 alignment */
+    Sint32 nfrm;              /* 0x2C frame buffers */
+    Sint32 width;             /* 0x30 largest picture */
+    Sint32 height;            /* 0x34 */
+    Sint32 buffmt;            /* 0x38 SFD_BUFFMT_* */
+    void *hnwork;             /* 0x3C handle work (SFD_OBJ, aligned to 32) */
+    Sint32 hnwksiz;           /* 0x40 its size (>= 0x3660, SFD_HNWORK_MIN) */
 } SFD_CREPRM;
 CHECK_SIZEOF(SFD_CREPRM, 0x44);
 
@@ -1075,7 +1058,7 @@ Sint32 SFTRN_GetPrepFlg(SFD sfd, Sint32 strm);
 void SFTRN_SetPrepFlg(SFD sfd, Sint32 strm, Sint32 flg);
 Sint32 SFTRN_CallTrtTrif(SFD sfd, Sint32 strm, Sint32 fn, Sint32 a, Sint32 b);
 Sint32 SFTRN_CallTrSetup(SFD sfd, Sint32 fn);
-Sint32 SFTRN_InitHn(SFD sfd, SFD_TR *tr, SFTRN_PRM *prm, Sint32 x);
+Sint32 SFTRN_InitHn(SFD sfd, SFD_TR *tr, SFD_CREPRM *prm, Sint32 x);
 Sint32 SFTRN_Finish(SFTRN_TRIF_TBL *tbl);
 Sint32 SFTRN_Init(SFTRN_TRIF_TBL *dst, SFTRN_TRIF_TBL *src);
 
@@ -1105,7 +1088,7 @@ void SFBUF_GetUoch(SFD sfd, Sint32 n, Sint32 chno, SFUO_CH *ch);
 void SFBUF_SetUoch(SFD sfd, Sint32 n, Sint32 chno, SFUO_CH *ch);
 Sint32 SFBUF_SetSupplySj(SFD sfd, SFBUF_SUP *sup);
 void SFBUF_DestroySj(SFD sfd);
-Sint32 SFBUF_InitHn(SFD sfd, SFBUF_WORK *wk, SFBUF_PRM *prm);
+Sint32 SFBUF_InitHn(SFD sfd, SFBUF_WORK *wk, SFD_CREPRM *prm);
 void SFBUF_Finish(void *work);
 void SFBUF_Init(void *work);
 
@@ -1185,7 +1168,7 @@ Sint32 SFD_SetByteRate(SFD sfd, Sint32 rate);
 Sint32 SFD_SetTotTime(SFD sfd, Sint32 tottime, Sint32 tunit);
 Sint32 SFD_SetFileSize(SFD sfd, Sint32 fsize);
 void SFSEE_ExecServer(SFD sfd);
-void SFSEE_FixAvPlay(SFD sfd, Sint32 a, Sint32 b);
+void SFSEE_FixAvPlay(SFD sfd, Sint32 vplay, Sint32 aplay);
 Sint32 SFD_EntrySeek(SFD sfd, SFSEE_WORK *wk);
 void SFSEE_InitHn(SFSEE_HN *see);
 

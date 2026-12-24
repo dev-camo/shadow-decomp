@@ -30,8 +30,8 @@ static void sfsee_UpdateEByteRate(SFD sfd) {
         wk->rate = UTY_MulDiv(fsize, tunit, tottime);
         return;
     }
-    if (wk->ncount > 0) {
-        wk->rate = wk->ncount;
+    if (wk->hdr_byterate > 0) {
+        wk->rate = wk->hdr_byterate;
         return;
     }
     if (fsize <= 0) {
@@ -45,7 +45,7 @@ static void sfsee_UpdateEByteRate(SFD sfd) {
         wk->rate = UTY_MulDiv(fsize, tunit, tottime);
         return;
     }
-    wk->rate = wk->ncount;
+    wk->rate = wk->hdr_byterate;
 }
 
 /* Requested seek position (sectors) into the seek work; ignored without a seek work. */
@@ -112,9 +112,9 @@ Sint32 SFD_SetFileSize(SFD sfd, Sint32 fsize) {
     return 0;
 }
 
-/* Sets the rate from the header analysis (SFSEE_WORK.ncount) once every enabled decoder's header is
- * analysed: a byte rate with a system stream (driver 1), else copied from vid.ncount/aud.ncount
- * (meaning unverified); sfsee_UpdateEByteRate falls back to it. */
+/* Sets the byte rate of the headers (SFSEE_WORK.hdr_byterate) once every enabled decoder's header
+ * is analysed: with a system stream (driver 1) its own, else that of the video or the audio;
+ * sfsee_UpdateEByteRate falls back to it. */
 static void sfsee_ExecHeadAnaly(SFD sfd) {
     SFSEE_WORK *wk;
     Sint32 use_audio;
@@ -123,8 +123,8 @@ static void sfsee_ExecHeadAnaly(SFD sfd) {
     Sint32 use_system;
     Sint32 fsize;
     Sint32 rate;
-    Sint32 ncount;
-    Sint32 tscale;
+    Sint32 byterate;
+    Sint32 fixflg;
 
     wk = sfd->see.wk;
     if (wk->analyzed != 0) {
@@ -165,27 +165,27 @@ static void sfsee_ExecHeadAnaly(SFD sfd) {
             fsize = wk->fsize;
             rate = wk->fhd.maxplylen_vid;
             if (fsize > 0 && rate > 0) {
-                ncount = UTY_MulDiv(fsize, 1000, rate);
+                byterate = UTY_MulDiv(fsize, 1000, rate);
             } else {
-                ncount = wk->fhd.byterate;
+                byterate = wk->fhd.byterate;
             }
         } else if (wk->fhd.valid != 0 && SFHDS_GetMuxVerNum(sfd) < 108) {
-            ncount = (wk->shdr.ncount * 2048) / 2018;
+            byterate = (wk->shdr.byterate * 2048) / 2018;
         } else {
-            ncount = wk->shdr.ncount;
+            byterate = wk->shdr.byterate;
         }
-        tscale = wk->shdr.tscale;
+        fixflg = wk->shdr.fixflg;
     } else if (use_video != 0) {
-        ncount = wk->vid.ncount;
-        tscale = wk->vid.tscale;
+        byterate = wk->vid.byterate;
+        fixflg = wk->vid.fixflg;
     } else if (use_audio != 0) {
-        ncount = wk->aud.ncount;
-        tscale = wk->aud.tscale;
+        byterate = wk->aud.byterate;
+        fixflg = wk->aud.fixflg;
     } else {
         return;
     }
-    wk->ncount = ncount;
-    wk->tscale = tscale;
+    wk->hdr_byterate = byterate;
+    wk->hdr_fixflg = fixflg;
     wk->analyzed = 1;
     sfsee_UpdateEByteRate(sfd);
 }
@@ -198,7 +198,7 @@ static Sint32 sfsee_GetInSjReadTot(SFD sfd) {
 
     tr = sfd->tr;
     out = &tr[sfd->buf[tr[0].bufout].out_tr];
-    v = out->x20;
+    v = out->endpos;
     if (v >= 0) {
         return v;
     }
@@ -259,18 +259,18 @@ void SFSEE_ExecServer(SFD sfd) {
 
 /* Records which of video/audio actually play (set once from sfply_StatPrep) for the seek
  * estimate. */
-void SFSEE_FixAvPlay(SFD sfd, Sint32 a, Sint32 b) {
+void SFSEE_FixAvPlay(SFD sfd, Sint32 vplay, Sint32 aplay) {
     SFSEE_WORK *wk;
 
     wk = sfd->see.wk;
     if (wk == 0) {
         return;
     }
-    if (wk->av_a < 0) {
-        wk->av_a = a;
+    if (wk->vplay < 0) {
+        wk->vplay = vplay;
     }
-    if (wk->av_b < 0) {
-        wk->av_b = b;
+    if (wk->aplay < 0) {
+        wk->aplay = aplay;
     }
 }
 
@@ -288,5 +288,5 @@ void SFSEE_InitHn(SFSEE_HN *see) {
     see->wk = 0;
     see->req.x00 = 0;
     see->req.pos = -3;
-    see->req.x08 = 1;
+    see->req.unit = 1;
 }

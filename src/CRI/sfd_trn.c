@@ -34,7 +34,8 @@ void SFTRN_SetPrepFlg(SFD sfd, Sint32 strm, Sint32 flg) {
 }
 
 /* Calls function `fn` of driver `strm` (e.g. SFD_TR_START, SFD_TR_STOP, SFD_TR_GET_WRITE,
- * SFD_TR_ADD_WRITE, SFD_TR_GET_READ, SFD_TR_ADD_READ) with two arguments; 0 when the slot is empty. */
+ * SFD_TR_ADD_WRITE, SFD_TR_GET_READ, SFD_TR_ADD_READ) with two arguments; 0 when the slot is
+ * empty. */
 Sint32 SFTRN_CallTrtTrif(SFD sfd, Sint32 strm, Sint32 fn, Sint32 a, Sint32 b) {
     SFD_TR_IF *trif;
 
@@ -189,7 +190,7 @@ static Sint32 sftrn_BuildAll(SFD sfd, SFD_TR_IF **tbl) {
 /* Fills the 9 driver slots from the creation table (no handle, flags cleared, buffer ids 8 = none)
  * and wires the buffers (error 0xFF000302 when nothing can be built). `x` is the second SFD_Create
  * argument, which sfply_InitHn passes on but this function never reads. */
-Sint32 SFTRN_InitHn(SFD sfd, SFD_TR *tr, SFTRN_PRM *prm, Sint32 x) {
+Sint32 SFTRN_InitHn(SFD sfd, SFD_TR *tr, SFD_CREPRM *prm, Sint32 x) {
     SFD_TR_IF **trif;
     SFD_TR_IF **tbl;
     SFD_TR_IF *f;
@@ -207,7 +208,7 @@ Sint32 SFTRN_InitHn(SFD sfd, SFD_TR *tr, SFTRN_PRM *prm, Sint32 x) {
         tr->bufout = 8;
         tr->bufout2 = 8;
         tr->bufout3 = 8;
-        tr->x20 = -1;
+        tr->endpos = -1;
     }
     if (sftrn_BuildAll(sfd, tbl) != 0) {
         return SFLIB_SetErr(sfd, 0xFF000302);

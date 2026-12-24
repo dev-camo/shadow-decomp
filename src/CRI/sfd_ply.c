@@ -462,15 +462,15 @@ static SFD sfply_InitHn(SFD_CREPRM *prm, Sint32 x) {
     UTY_MemsetDword(&hn->plyinf, 0, sizeof(SFD_PLYINF) / 4);
     hn->plyinf.ndecpic = 0;
     hn->plyinf.nskippic = 0;
-    hn->plyinf.x08 = 0;
-    hn->plyinf.x0c = 0;
+    hn->plyinf.dctcnt0 = 0;
+    hn->plyinf.dctcnt1 = 0;
     hn->plyinf.x10 = 0;
     hn->plyinf.getcnt = 0;
     hn->plyinf.relcnt = 0;
     hn->plyinf.bpa = 0;
     hn->plyinf.nbpa = 0;
-    hn->plyinf.x28 = 0;
-    hn->plyinf.x2c = 0;
+    hn->plyinf.vin_empty = 0;
+    hn->plyinf.nofrm = 0;
     hn->plyinf.x30 = 0;
     hn->plyinf.s_flow = 0;
     hn->plyinf.s_byte = 0;
@@ -499,10 +499,10 @@ static SFD sfply_InitHn(SFD_CREPRM *prm, Sint32 x) {
     MEM_Copy(hn->cond, SFLIB_libwork.cond, sizeof(hn->cond));
     MEM_Copy(hn->cond_def, SFLIB_libwork.cond, sizeof(hn->cond_def));
     SFTIM_InitHn(hn, SFD_TIM(hn));
-    if (SFBUF_InitHn(hn, hn->buf, (SFBUF_PRM *)prm) != 0) {
+    if (SFBUF_InitHn(hn, hn->buf, prm) != 0) {
         return 0;
     }
-    SFTRN_InitHn(hn, hn->tr, (SFTRN_PRM *)prm, x);
+    SFTRN_InitHn(hn, hn->tr, prm, x);
     SFSEE_InitHn(&hn->see);
     if (SFTRN_CallTrSetup(hn, SFD_TR_CREATE) != 0) {
         return 0;
@@ -616,7 +616,7 @@ static Bool sfply_IsBpaOn(SFD sfd) {
     if (sfply_IsAnyoneTerm(sfd)) {
         return 0;
     }
-    if (SFSET_GetCond(sfd, SFD_COND_VIDEO_ON) == 1 && sfd->plyinf.x28 == 0) {
+    if (SFSET_GetCond(sfd, SFD_COND_VIDEO_ON) == 1 && sfd->plyinf.vin_empty == 0) {
         return 0;
     }
     if (SFSET_GetCond(sfd, SFD_COND_AUDIO_ON) == 1 && SFBUF_RingGetDataSiz(sfd, 2) > 0) {
@@ -631,8 +631,8 @@ static Bool sfply_IsBpaOn(SFD sfd) {
         }
     }
     SFTIM_GetTime(sfd, &t, &u);
-    a = SFD_TIM(sfd)->x284;
-    b = SFD_TIM(sfd)->x288;
+    a = SFD_TIM(sfd)->dec_ftime;
+    b = SFD_TIM(sfd)->dec_ftunit;
     a -= UTY_MulDiv(SFSET_GetCond(sfd, 0x44), b, 1000000);
     if (t <= 0 || a <= 0) {
         return 0;
@@ -664,8 +664,8 @@ static Bool sfply_IsBpaOff(SFD sfd) {
         }
     }
     SFTIM_GetTime(sfd, &t, &u);
-    a = SFD_TIM(sfd)->x284;
-    b = SFD_TIM(sfd)->x288;
+    a = SFD_TIM(sfd)->dec_ftime;
+    b = SFD_TIM(sfd)->dec_ftunit;
     a -= UTY_MulDiv(SFSET_GetCond(sfd, 0x45), b, 1000000);
     if (SFD_CmpTime(t, u, a, b)) {
         return 1;

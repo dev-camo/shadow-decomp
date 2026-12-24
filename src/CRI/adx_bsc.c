@@ -304,7 +304,7 @@ Sint32 ADXB_DecodeHeaderAdx(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen) {
     return dlen;
 }
 
-/* For data without a header, when the handle allows that (field_0x9A): two channels with 48,000
+/* For data without a header, when the handle allows that (def_fmttype): two channels with 48,000
  * samples a second. */
 void ADXB_SetDefPrm(ADXB adxb) {
     adxb->hdcdflag = 1;
@@ -314,7 +314,7 @@ void ADXB_SetDefPrm(ADXB adxb) {
     adxb->total_nsmpl = 0x7FFFFFFF;
     adxb->blklen = 127;
     adxb->blknsmpl = 1024;
-    adxb->fmttype = adxb->field_0x9A;
+    adxb->fmttype = adxb->def_fmttype;
     adxb->dp.nch = adxb->nch;
     adxb->dp.blksize = adxb->blklen;
     adxb->dp.blknsmpl = adxb->blknsmpl;

@@ -135,7 +135,7 @@ CHECK_SIZEOF(MWSFD_YCCPLN, 0x18);
 typedef struct {
     /* 0x00 */ void *bufadr;        /* buf */
     /* 0x04 */ Sint32 frmid;        /* copy of fno, made by mwPlyGetCurFrm */
-    /* 0x08 */ Sint32 fmt;          /* x1c as 1, 2 or 3 */
+    /* 0x08 */ Sint32 fmt;          /* SFD_VFRM_INF.buffmt as 1, 2 or 3 */
     /* 0x0C */ Sint32 width;        /* width */
     /* 0x10 */ Sint32 height;       /* height */
     /* 0x14 */ Sint32 x_mb;         /* mb_width */
@@ -178,12 +178,12 @@ struct MWPLY_OBJ {
     /* 0x038 */ Sint32 x38;
     /* 0x03C */ SFD sfd;
     /* 0x040 */ ADXSTM stm;
-    /* 0x044 */ void *x44; /* ADXT handle of the SFD handle (SFD_GetTrHn), NULL when it has none */
+    /* 0x044 */ void *adxt; /* ADXT handle of the SFD handle (SFD_GetTrHn), NULL when it has none */
     /* 0x048 */ LSC lsc;
     /* 0x04C */ Sint32 compo_fix; /* component layout fixed at creation */
     /* 0x050 */ Sint32 compo;     /* component layout of the converter */
     /* 0x054 */ Sint32 noskip;    /* never skip frames to catch up */
-    /* 0x058 */ Sint32 x58;       /* size of the file stream joint's ring buffer, set at creation */
+    /* 0x058 */ Sint32 sjbsiz;    /* size of the file stream joint's ring buffer, set at creation */
     /* 0x05C */ Sint32 sleep_bdr; /* sleeping at the SVM idle border */
     /* 0x060 */ Sint32 mwply_svr_flg; /* the handle's server step is running */
     /* 0x064 */ Sint32 sfd_svr_flg;   /* SFD_ExecOne is running for the handle */

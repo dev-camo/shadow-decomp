@@ -267,7 +267,7 @@ static void mwsffrm_DecideFrmType(SFD_VFRM_INF *vfrm, Sint32 *ftype) {
     }
 }
 
-/* Buffer format (SFD_VFRM_INF.x1c to MWS_FRM.fmt, MwsfdBufFmt): 1, 2 or 3; everything else is 3.
+/* Buffer format (SFD_VFRM_INF.buffmt to MWS_FRM.fmt, MwsfdBufFmt): 1, 2 or 3; everything else is 3.
  * (PS2 0x19C800) */
 static inline Sint32 mwl_convBufFmtFromSFD(Sint32 ftype) {
     Sint32 ret;
@@ -349,7 +349,7 @@ static void mwl_convFrmInfFromSFD(MWPLY mwply, SFD_VFRM_INF *vfrm, MWS_FRM *frm)
 
     sfd = mwply->sfd;
     bufadr = vfrm->buf;
-    fmt = mwl_convBufFmtFromSFD(vfrm->x1c);
+    fmt = mwl_convBufFmtFromSFD(vfrm->buffmt);
     width = vfrm->width;
     height = vfrm->height;
     mb_width = vfrm->mb_width;
@@ -358,7 +358,7 @@ static void mwl_convFrmInfFromSFD(MWPLY mwply, SFD_VFRM_INF *vfrm, MWS_FRM *frm)
     x34 = vfrm->time;
     tunit = vfrm->tunit;
     x30 = vfrm->time_per_file;
-    gopno = vfrm->gopno;
+    gopno = vfrm->concat_cnt;
     x24 = vfrm->errcnt;
     x28 = vfrm->rcvcnt;
     if (SFD_GetFps(sfd, &fps) != 0) {
