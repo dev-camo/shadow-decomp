@@ -1409,15 +1409,7 @@ config.libs = [
             Object(Matching, "Game/StageSequencePlayHard.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkHitList_803555CC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvCsdEffect.cpp", cflags=cflags_game_cpp),
-            # All seven functions match in USA (GUPE8P). Six of the seven match in Japan
-            # (GUPJ8P) and PAL (GUPP8P): fn_80356260 has the original's instructions and
-            # branches there (where its set-1 branch also maps pads 4 and 5, 0x58 more bytes)
-            # but differs in 40 register words.
-            Object(
-                Matching if config.version == "GUPE8P" else NonMatching,
-                "Game/fn_803560C8.cpp",
-                cflags=cflags_game_cpp,
-            ),
+            Object(Matching, "Game/fn_803560C8.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectKage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggLastMechFeverRing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ManagerImpGc.cpp", cflags=cflags_game_cpp),
