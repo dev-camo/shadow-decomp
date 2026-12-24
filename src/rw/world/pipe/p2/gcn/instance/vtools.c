@@ -22,28 +22,27 @@ static RwInt32 FixedPointScale(RwUInt32 shift) {
 #endif
 
 /* Writes texture coordinate sets whose component type and scale occupy the same VAT word.
- * Matching workaround: the byte local matches the vertex format's texCoordType. Using the
- * component expression directly changes seven words per set. Revisit if the original
- * component type or texture coordinate writer is recovered. */
+ * Matching workaround: the byte local matches the vertex format's texCoord. Using the component
+ * expression directly changes seven words per set. Revisit if the original component type or
+ * texture coordinate writer is recovered. */
 #define WRITETEXCOORDS(n, compType, scale)                                                         \
     do {                                                                                           \
-        RwUInt32 type = (builder->vcd[1] >> (2 * (n))) & 3;                                        \
+        RwUInt32 type = (builder->VCDRegHI >> (2 * (n))) & 3;                                      \
                                                                                                    \
         if (GAMECUBEATTRIBUTEINDEXED(type)) {                                                      \
             RwUInt8 componentType = (compType);                                                    \
                                                                                                    \
-            _rwGCNVtxFmtInstTex(instance->vertexDescriptors[numDescriptors].data,                  \
-                                source->data[attribute], componentType,                            \
-                                source->numElements[attribute],                                    \
-                                instance->vertexDescriptors[numDescriptors].stride, (scale));      \
+            _rwGCNVtxFmtInstTex(instance->attr[numDescriptors].array, source->data[attribute],     \
+                                componentType, source->num[attribute],                             \
+                                instance->attr[numDescriptors].stride, (scale));                   \
             numDescriptors++;                                                                      \
         }                                                                                          \
     } while (0)
 
 /* Writes the arrays of the indexed attributes through their vertex descriptors; positions are
  * made relative to the origin */
-void _rwGCNVertexBufferFill(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *instance,
-                            RpGameCubeVertexSource *source, RwBool compressedNormals,
+void _rwGCNVertexBufferFill(rwVertexDescriptor *builder, RxGameCubeVertexBuffer *instance,
+                            rwGCNVertexBufferData *source, RwBool compressedNormals,
                             const RwV3d *origin) {
     RwInt32 numDescriptors = 0;
     RwUInt32 attribute;
@@ -51,50 +50,46 @@ void _rwGCNVertexBufferFill(RpGameCubeVertexDescBuilder *builder, RpGameCubeInst
     for (attribute = GX_VA_POS; attribute < GX_VA_TEX7 + 1; attribute++) {
         switch (attribute) {
         case GX_VA_POS: {
-            RwUInt32 type = (builder->vcd[0] >> 9) & 3;
+            RwUInt32 type = (builder->VCDRegLO >> 9) & 3;
 
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
-                RwUInt32 vat = builder->vat[0];
+                RwUInt32 vat = builder->VATRegA;
 
                 if ((vat & 1) == GX_POS_XYZ) {
-                    _rwGCNVtxFmtInstPos3D(instance->vertexDescriptors[numDescriptors].data,
+                    _rwGCNVtxFmtInstPos3D(instance->attr[numDescriptors].array,
                                           source->data[attribute], (vat >> 1) & 7,
-                                          source->numElements[attribute],
-                                          instance->vertexDescriptors[numDescriptors].stride,
-                                          origin, FixedPointScale((vat >> 4) & 0x1F));
+                                          source->num[attribute],
+                                          instance->attr[numDescriptors].stride, origin,
+                                          FixedPointScale((vat >> 4) & 0x1F));
                     numDescriptors++;
                 }
             }
             break;
         }
         case GX_VA_NRM: {
-            RwUInt32 type = (builder->vcd[0] >> 11) & 3;
+            RwUInt32 type = (builder->VCDRegLO >> 11) & 3;
 
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
-                RwUInt32 vat = builder->vat[0];
+                RwUInt32 vat = builder->VATRegA;
                 RwInt32 compType = (vat >> 10) & 7;
                 if (((vat >> 9) & 1) == GX_NRM_NBT) {
                     if (!compressedNormals) {
-                        _rwGCNVtxFmtInstNBT(instance->vertexDescriptors[numDescriptors].data,
-                                            source->data[attribute], compType,
-                                            source->numElements[attribute],
-                                            instance->vertexDescriptors[numDescriptors].stride);
+                        _rwGCNVtxFmtInstNBT(
+                            instance->attr[numDescriptors].array, source->data[attribute], compType,
+                            source->num[attribute], instance->attr[numDescriptors].stride);
                     } else {
-                        _rwGCNVtxFmtInstNBTCmp(instance->vertexDescriptors[numDescriptors].data,
-                                               source->data[attribute], compType,
-                                               source->numElements[attribute],
-                                               instance->vertexDescriptors[numDescriptors].stride);
+                        _rwGCNVtxFmtInstNBTCmp(
+                            instance->attr[numDescriptors].array, source->data[attribute], compType,
+                            source->num[attribute], instance->attr[numDescriptors].stride);
                     }
                 } else if (!compressedNormals) {
-                    _rwGCNVtxFmtInstNrm(instance->vertexDescriptors[numDescriptors].data,
-                                        source->data[attribute], compType,
-                                        source->numElements[attribute],
-                                        instance->vertexDescriptors[numDescriptors].stride);
+                    _rwGCNVtxFmtInstNrm(instance->attr[numDescriptors].array,
+                                        source->data[attribute], compType, source->num[attribute],
+                                        instance->attr[numDescriptors].stride);
                 } else {
-                    _rwGCNVtxFmtInstNrmCmp(instance->vertexDescriptors[numDescriptors].data,
-                                           source->data[attribute], compType,
-                                           source->numElements[attribute],
-                                           instance->vertexDescriptors[numDescriptors].stride);
+                    _rwGCNVtxFmtInstNrmCmp(
+                        instance->attr[numDescriptors].array, source->data[attribute], compType,
+                        source->num[attribute], instance->attr[numDescriptors].stride);
                 }
                 numDescriptors++;
             }
@@ -102,14 +97,12 @@ void _rwGCNVertexBufferFill(RpGameCubeVertexDescBuilder *builder, RpGameCubeInst
         }
         case GX_VA_CLR0:
         case GX_VA_CLR1: {
-            RwUInt32 type = (builder->vcd[0] >> ((attribute - GX_VA_CLR0) * 2 + 13)) & 3;
+            RwUInt32 type = (builder->VCDRegLO >> ((attribute - GX_VA_CLR0) * 2 + 13)) & 3;
 
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
-                _rwGCNVtxFmtInstClr(instance->vertexDescriptors[numDescriptors].data,
-                                    source->data[attribute],
-                                    (builder->vat[0] >> ((attribute - GX_VA_CLR0) * 4 + 14)) & 7,
-                                    source->numElements[attribute],
-                                    instance->vertexDescriptors[numDescriptors].stride);
+                _rwGCNVtxFmtInstClr(instance->attr[numDescriptors].array, source->data[attribute],
+                                    (builder->VATRegA >> ((attribute - GX_VA_CLR0) * 4 + 14)) & 7,
+                                    source->num[attribute], instance->attr[numDescriptors].stride);
                 numDescriptors++;
             }
             break;
@@ -117,48 +110,47 @@ void _rwGCNVertexBufferFill(RpGameCubeVertexDescBuilder *builder, RpGameCubeInst
         /* Except for sets 0 and 4 to 7 the original masks the scale instead of the fraction
          * field, (1 << (vat >> shift)) & 0x1F (sic). */
         case GX_VA_TEX0:
-            WRITETEXCOORDS(0, (builder->vat[0] >> 22) & 7,
-                           FixedPointScale((builder->vat[0] >> 25) & 0x1F));
+            WRITETEXCOORDS(0, (builder->VATRegA >> 22) & 7,
+                           FixedPointScale((builder->VATRegA >> 25) & 0x1F));
             break;
         case GX_VA_TEX1:
-            WRITETEXCOORDS(1, (builder->vat[1] >> 1) & 7,
-                           FixedPointScale(builder->vat[1] >> 4) & 0x1F);
+            WRITETEXCOORDS(1, (builder->VATRegB >> 1) & 7,
+                           FixedPointScale(builder->VATRegB >> 4) & 0x1F);
             break;
         case GX_VA_TEX2:
-            WRITETEXCOORDS(2, (builder->vat[1] >> 10) & 7,
-                           FixedPointScale(builder->vat[1] >> 13) & 0x1F);
+            WRITETEXCOORDS(2, (builder->VATRegB >> 10) & 7,
+                           FixedPointScale(builder->VATRegB >> 13) & 0x1F);
             break;
         case GX_VA_TEX3:
-            WRITETEXCOORDS(3, (builder->vat[1] >> 19) & 7,
-                           FixedPointScale(builder->vat[1] >> 22) & 0x1F);
+            WRITETEXCOORDS(3, (builder->VATRegB >> 19) & 7,
+                           FixedPointScale(builder->VATRegB >> 22) & 0x1F);
             break;
         case GX_VA_TEX4: {
             /* Matching workaround: only set 4 takes its type and scale from different VAT
              * words. Using WRITETEXCOORDS here changes eight instructions. Revisit with
              * the original texture coordinate writer. */
-            RwUInt32 type = (builder->vcd[1] >> 8) & 3;
+            RwUInt32 type = (builder->VCDRegHI >> 8) & 3;
 
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
-                _rwGCNVtxFmtInstTex(instance->vertexDescriptors[numDescriptors].data,
-                                    source->data[attribute], (builder->vat[1] >> 28) & 7,
-                                    source->numElements[attribute],
-                                    instance->vertexDescriptors[numDescriptors].stride,
-                                    FixedPointScale(builder->vat[2] & 0x1F));
+                _rwGCNVtxFmtInstTex(instance->attr[numDescriptors].array, source->data[attribute],
+                                    (builder->VATRegB >> 28) & 7, source->num[attribute],
+                                    instance->attr[numDescriptors].stride,
+                                    FixedPointScale(builder->VATRegC & 0x1F));
                 numDescriptors++;
             }
             break;
         }
         case GX_VA_TEX5:
-            WRITETEXCOORDS(5, (builder->vat[2] >> 6) & 7,
-                           FixedPointScale((builder->vat[2] >> 9) & 0x1F));
+            WRITETEXCOORDS(5, (builder->VATRegC >> 6) & 7,
+                           FixedPointScale((builder->VATRegC >> 9) & 0x1F));
             break;
         case GX_VA_TEX6:
-            WRITETEXCOORDS(6, (builder->vat[2] >> 15) & 7,
-                           FixedPointScale((builder->vat[2] >> 18) & 0x1F));
+            WRITETEXCOORDS(6, (builder->VATRegC >> 15) & 7,
+                           FixedPointScale((builder->VATRegC >> 18) & 0x1F));
             break;
         case GX_VA_TEX7:
-            WRITETEXCOORDS(7, (builder->vat[2] >> 24) & 7,
-                           FixedPointScale((builder->vat[2] >> 27) & 0x1F));
+            WRITETEXCOORDS(7, (builder->VATRegC >> 24) & 7,
+                           FixedPointScale((builder->VATRegC >> 27) & 0x1F));
             break;
         }
     }

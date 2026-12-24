@@ -8,12 +8,12 @@ static const GXColor OpaqueWhite = {255, 255, 255, 255};
 static const GXColor OpaqueBlack = {0, 0, 0, 255};
 
 /* The lighting callback of the tank pipeline: only tanks with normals are lit */
-void *_rxPTankGameCubeLightingCallback(void *object, RpGameCubeRenderMesh *renderMesh) {
-    if ((renderMesh->geometryFlags & rpGEOMETRYNORMALS) == rpGEOMETRYNORMALS) {
+void *_rxPTankGameCubeLightingCallback(void *object, RxGameCubePipeData *renderMesh) {
+    if ((renderMesh->flags & rpGEOMETRYNORMALS) == rpGEOMETRYNORMALS) {
         _rxGCAtomicDefaultLightingCallback(object, renderMesh);
     } else {
         renderMesh->lightMask = 0;
-        renderMesh->hasAmbient = FALSE;
+        renderMesh->ambientLight = FALSE;
         renderMesh->numLights = 0;
     }
     return object;
@@ -27,7 +27,7 @@ static inline void PTankDrawParticles(RpAtomic *atomic) {
     PTankKernel kernel = ptank->kernel;
     RwUInt16 count = ptank->actPCount;
     RwUInt32 platFlags = ptank->platFlags;
-    RpGameCubeVertexFormat *format;
+    RpGameCubeVtxFmt *format;
     register RwUInt32 gqr6; /* asm operands need registers */
     register RwUInt32 gqr7;
 
@@ -43,9 +43,9 @@ static inline void PTankDrawParticles(RpAtomic *atomic) {
         RwUInt8 quantizeType[5] = {4, 6, 5, 7, 0};
         RwUInt8 normalScale[5] = {0, 6, 0, 14, 0};
 
-        gqr6 = (format->posFrac << 8) | quantizeType[format->posType];
+        gqr6 = (format->posFrac << 8) | quantizeType[format->pos];
         gqr6 |= gqr6 << 16;
-        gqr7 = quantizeType[format->normalType] | (normalScale[format->normalType] << 8);
+        gqr7 = quantizeType[format->norm] | (normalScale[format->norm] << 8);
         gqr7 |= gqr7 << 16;
     }
     // clang-format off
@@ -60,11 +60,11 @@ static inline void PTankDrawParticles(RpAtomic *atomic) {
 
 /* The render callback of the tank pipeline: sets up GX for the tank's streams and runs its
  * particle kernel */
-RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
+RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RxGameCubePipeData *renderMesh) {
     GXColorSrc ambSrc;
     GXColorSrc matSrc;
     GXBool enable;
-    RpGameCubeVertexFormat *format;
+    RpGameCubeVtxFmt *format;
     RwUInt32 platFlags;
     RpPTankAtomicExtPrv *ptank;
     RwRGBA ambient;
@@ -77,21 +77,21 @@ RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RpGameCubeRenderMesh 
 
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, format->posType, format->posFrac);
-    if (renderMesh->geometryFlags & rpGEOMETRYNORMALS) {
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, format->pos, format->posFrac);
+    if (renderMesh->flags & rpGEOMETRYNORMALS) {
         GXSetVtxDesc(GX_VA_NRM, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_NRM_XYZ, format->normalType, 0);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_NRM_XYZ, format->norm, 0);
     }
-    if (renderMesh->geometryFlags & rpGEOMETRYPRELIT) {
+    if (renderMesh->flags & rpGEOMETRYPRELIT) {
         GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, format->colorType, 0);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, format->preLight, 0);
     }
-    if (renderMesh->geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
+    if (renderMesh->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, format->texCoordType[0],
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, format->texCoord[0],
                         format->texCoordFrac[0]);
     }
-    _rwDlTransformSetup(NULL, (renderMesh->geometryFlags >> 4) & 1);
+    _rwDlTransformSetup(NULL, (renderMesh->flags >> 4) & 1);
 
     /* RwRGBA and GXColor share their layout (four bytes, red first), so colors are passed as is */
     if (renderMesh->numLights > 0) {
@@ -102,8 +102,8 @@ RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RpGameCubeRenderMesh 
             ambSrc = GX_SRC_REG;
             if (platFlags & PTANKPLATFLAGCNSCOLOR) {
                 GXSetChanAmbColor(GX_COLOR0A0, *(GXColor *)&ptank->cColor);
-            } else if (renderMesh->hasAmbient) {
-                RwRGBAFromRwRGBAReal(&ambient, &renderMesh->ambientColor);
+            } else if (renderMesh->ambientLight) {
+                RwRGBAFromRwRGBAReal(&ambient, &renderMesh->ambientLightColor);
                 GXSetChanAmbColor(GX_COLOR0A0, *(GXColor *)&ambient);
             } else {
                 GXSetChanAmbColor(GX_COLOR0A0, OpaqueBlack);
@@ -121,8 +121,8 @@ RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RpGameCubeRenderMesh 
             matSrc = GX_SRC_VTX;
         } else {
             matSrc = GX_SRC_REG;
-            if (renderMesh->hasAmbient) {
-                RwRGBAFromRwRGBAReal(&ambient, &renderMesh->ambientColor);
+            if (renderMesh->ambientLight) {
+                RwRGBAFromRwRGBAReal(&ambient, &renderMesh->ambientLightColor);
                 GXSetChanMatColor(GX_COLOR0A0, *(GXColor *)&ambient);
             } else {
                 GXSetChanMatColor(GX_COLOR0A0, OpaqueBlack);
@@ -138,7 +138,7 @@ RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RpGameCubeRenderMesh 
                   GX_AF_NONE);
     GXSetNumTevStages(1);
 
-    if (renderMesh->geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
+    if (renderMesh->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         GXSetNumTexGens(1);
         GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
@@ -150,7 +150,7 @@ RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RpGameCubeRenderMesh 
     }
 
     meshHeader = renderMesh->meshHeader;
-    if (renderMesh->geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
+    if (renderMesh->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         texture = ((RpMesh *)(meshHeader + 1))->material->texture;
         _rwDlTextureSet(texture, 0);
         if (texture != NULL && texture->raster != NULL) {

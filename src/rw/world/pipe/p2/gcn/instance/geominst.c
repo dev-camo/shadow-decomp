@@ -14,8 +14,8 @@
 #define VERTEXNORMALCOMPONENT(component) ((1.0f / 128.0f) * (component))
 
 /* The byte size of a vertex position in a vertex descriptor builder's format */
-RwUInt32 rwGCNPosGetSize(const RpGameCubeVertexDescBuilder *builder) {
-    RwUInt32 vatA = builder->vat[0];
+RwUInt32 rwGCNPosGetSize(const rwVertexDescriptor *builder) {
+    RwUInt32 vatA = builder->VATRegA;
     RwUInt32 count = vatA & 1;
 
     if (count == GX_POS_XYZ) {
@@ -38,8 +38,8 @@ RwUInt32 rwGCNPosGetSize(const RpGameCubeVertexDescBuilder *builder) {
 }
 
 /* The byte size of a vertex normal in the format */
-RwUInt32 rwGCNNrmGetSize(const RpGameCubeVertexDescBuilder *builder) {
-    switch ((RwInt32)((builder->vat[0] >> 10) & 7)) {
+RwUInt32 rwGCNNrmGetSize(const rwVertexDescriptor *builder) {
+    switch ((RwInt32)((builder->VATRegA >> 10) & 7)) {
     case GX_S8:
         return 3;
     case GX_S16:
@@ -52,8 +52,8 @@ RwUInt32 rwGCNNrmGetSize(const RpGameCubeVertexDescBuilder *builder) {
 }
 
 /* The byte size of a vertex colour of the colour channel in the format */
-RwUInt32 rwGCNClrGetSize(const RpGameCubeVertexDescBuilder *builder, RwUInt8 channel) {
-    switch ((RwInt32)((builder->vat[0] >> (14 + channel * 4)) & 7)) {
+RwUInt32 rwGCNClrGetSize(const rwVertexDescriptor *builder, RwUInt8 channel) {
+    switch ((RwInt32)((builder->VATRegA >> (14 + channel * 4)) & 7)) {
     case GX_RGB565:
     case GX_RGBA4:
         return 2;
@@ -69,42 +69,42 @@ RwUInt32 rwGCNClrGetSize(const RpGameCubeVertexDescBuilder *builder, RwUInt8 cha
 }
 
 /* The byte size of a vertex texture coordinate of the set in the format */
-RwUInt32 rwGCNTexGetSize(const RpGameCubeVertexDescBuilder *builder, RwUInt8 set) {
+RwUInt32 rwGCNTexGetSize(const rwVertexDescriptor *builder, RwUInt8 set) {
     RwUInt32 count;
     RwInt32 type;
 
     switch (set) {
     case 0:
-        count = (builder->vat[0] >> 21) & 1;
-        type = (builder->vat[0] >> 22) & 7;
+        count = (builder->VATRegA >> 21) & 1;
+        type = (builder->VATRegA >> 22) & 7;
         break;
     case 1:
-        count = builder->vat[1] & 1;
-        type = (builder->vat[1] >> 1) & 7;
+        count = builder->VATRegB & 1;
+        type = (builder->VATRegB >> 1) & 7;
         break;
     case 2:
-        count = (builder->vat[1] >> 9) & 1;
-        type = (builder->vat[1] >> 10) & 7;
+        count = (builder->VATRegB >> 9) & 1;
+        type = (builder->VATRegB >> 10) & 7;
         break;
     case 3:
-        count = (builder->vat[1] >> 18) & 1;
-        type = (builder->vat[1] >> 19) & 7;
+        count = (builder->VATRegB >> 18) & 1;
+        type = (builder->VATRegB >> 19) & 7;
         break;
     case 4:
-        count = (builder->vat[1] >> 27) & 1;
-        type = (builder->vat[1] >> 28) & 7;
+        count = (builder->VATRegB >> 27) & 1;
+        type = (builder->VATRegB >> 28) & 7;
         break;
     case 5:
-        count = (builder->vat[2] >> 5) & 1;
-        type = (builder->vat[2] >> 6) & 7;
+        count = (builder->VATRegC >> 5) & 1;
+        type = (builder->VATRegC >> 6) & 7;
         break;
     case 6:
-        count = (builder->vat[2] >> 14) & 1;
-        type = (builder->vat[2] >> 15) & 7;
+        count = (builder->VATRegC >> 14) & 1;
+        type = (builder->VATRegC >> 15) & 7;
         break;
     case 7:
-        count = (builder->vat[2] >> 23) & 1;
-        type = (builder->vat[2] >> 24) & 7;
+        count = (builder->VATRegC >> 23) & 1;
+        type = (builder->VATRegC >> 24) & 7;
         break;
     default:
         return 0;

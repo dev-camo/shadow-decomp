@@ -22,7 +22,7 @@ class UnkVertexFormats_800144C8 {
     void AttachToClump(RpClump *clump, int index);
 
   private:
-    /* 0x00 */ RpGameCubeVertexFormat m_formats[2];
+    /* 0x00 */ RpGameCubeVtxFmt m_formats[2];
 };
 CHECK_SIZEOF(UnkVertexFormats_800144C8, 0x30);
 

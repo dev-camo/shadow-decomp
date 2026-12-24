@@ -86,9 +86,8 @@ static inline void IndicesRemap(RxVertexIndex *dstIndexList, RxVertexIndex *srcI
 }
 
 /* Remaps a mesh's indices into each stream's distinct values */
-rwGCNIndexDataRemapped *IndexDataCreateRemapped(RpGameCubeStreamRemap *remaps,
-                                                rwGCNIndexData *indices, RwUInt32 numStreams,
-                                                RwUInt32 numIndices) {
+rwGCNIndexDataRemapped *IndexDataCreateRemapped(rwGCNVtxDataMap *remaps, rwGCNIndexData *indices,
+                                                RwUInt32 numStreams, RwUInt32 numIndices) {
     RwUInt32 indicesSize = numIndices * sizeof(RxVertexIndex);
     RwUInt32 headerSize = numStreams * sizeof(rwGCNIndexDataRemapped);
     rwGCNIndexDataRemapped *remapped =
@@ -107,23 +106,22 @@ rwGCNIndexDataRemapped *IndexDataCreateRemapped(RpGameCubeStreamRemap *remaps,
     }
 
     for (i = 0; i < numStreams; i++) {
-        IndicesRemap(remapped[i].indices, indices[i].indices, remaps[i].remap, numIndices);
+        IndicesRemap(remapped[i].indices, indices[i].indices, remaps[i].map, numIndices);
     }
     return remapped;
 }
 
 /* Builds each stream's distinct values, in vertex order */
-RpGameCubeBuiltStream *VertexDataCreateRemapped(RpGameCubeStreamRemap *remaps,
-                                                RpGameCubeStreamSource *streams,
-                                                RwUInt32 numStreams, RwUInt32 numVertices) {
-    size_t headerSize = numStreams * sizeof(RpGameCubeBuiltStream);
+rwGCNVtxDataRemapped *VertexDataCreateRemapped(rwGCNVtxDataMap *remaps, rwGCNVtxData *streams,
+                                               RwUInt32 numStreams, RwUInt32 numVertices) {
+    size_t headerSize = numStreams * sizeof(rwGCNVtxDataRemapped);
     RwUInt32 size = headerSize;
-    RpGameCubeBuiltStream *built;
+    rwGCNVtxDataRemapped *built;
     RwUInt32 offset;
     RwUInt32 i;
 
     for (i = 0; i < numStreams; i++) {
-        size += remaps[i].numValues * TypeGetSize(streams[i].type);
+        size += remaps[i].num * TypeGetSize(streams[i].type);
     }
     built = RwMalloc(size, rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE);
     if (built == NULL) {
@@ -134,7 +132,7 @@ RpGameCubeBuiltStream *VertexDataCreateRemapped(RpGameCubeStreamRemap *remaps,
     offset = headerSize;
     for (i = 0; i < numStreams; i++) {
         built[i].data = (RwUInt8 *)built + offset;
-        offset += remaps[i].numValues * TypeGetSize(streams[i].type);
+        offset += remaps[i].num * TypeGetSize(streams[i].type);
     }
 
     for (i = 0; i < numStreams; i++) {
@@ -144,13 +142,13 @@ RpGameCubeBuiltStream *VertexDataCreateRemapped(RpGameCubeStreamRemap *remaps,
         RwUInt8 *destination = built[i].data;
 
         for (j = 0; j < numVertices; j++) {
-            if (remaps[i].remap[j] == -1) {
+            if (remaps[i].map[j] == -1) {
                 memcpy(destination, source, elementSize);
                 destination += elementSize;
             }
             source += elementSize;
         }
-        built[i].count = remaps[i].numValues;
+        built[i].num = remaps[i].num;
     }
     return built;
 }
@@ -158,12 +156,12 @@ RpGameCubeBuiltStream *VertexDataCreateRemapped(RpGameCubeStreamRemap *remaps,
 /* Finds the duplicate values of each stream: a vertex duplicates an earlier one when the stream
  * and each stream it depends on have equal values there. Each stream's remap gives the earlier
  * vertex, or -1 for a distinct value. */
-RpGameCubeStreamRemap *VertexDataCreateMaps(RpGameCubeStreamSource *streams, RwUInt32 numStreams,
-                                            RwUInt32 numVertices) {
+rwGCNVtxDataMap *VertexDataCreateMaps(rwGCNVtxData *streams, RwUInt32 numStreams,
+                                      RwUInt32 numVertices) {
     RwUInt32 numEntries = numStreams * numVertices;
-    size_t headerSize = numStreams * sizeof(RpGameCubeStreamRemap);
-    RpGameCubeStreamRemap *remaps = RwMalloc(headerSize + numEntries * sizeof(RwInt32),
-                                             rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE);
+    size_t headerSize = numStreams * sizeof(rwGCNVtxDataMap);
+    rwGCNVtxDataMap *remaps = RwMalloc(headerSize + numEntries * sizeof(RwInt32),
+                                       rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE);
     RwUInt32 offset;
     RwUInt32 i;
 
@@ -176,9 +174,9 @@ RpGameCubeStreamRemap *VertexDataCreateMaps(RpGameCubeStreamSource *streams, RwU
         ((RwInt32 *)(remaps + numStreams))[i] = -1;
     }
     for (i = 0; i < numStreams; i++) {
-        remaps[i].remap = (RwInt32 *)((RwUInt8 *)remaps + offset);
+        remaps[i].map = (RwInt32 *)((RwUInt8 *)remaps + offset);
         offset += numVertices * sizeof(RwInt32);
-        remaps[i].numValues = numVertices;
+        remaps[i].num = numVertices;
     }
 
     for (i = 0; i < numStreams; i++) {
@@ -188,7 +186,7 @@ RpGameCubeStreamRemap *VertexDataCreateMaps(RpGameCubeStreamSource *streams, RwU
         for (vertex = 0; vertex < numVertices; vertex++) {
             RwUInt32 other;
 
-            if (remaps[i].remap[vertex] != -1) {
+            if (remaps[i].map[vertex] != -1) {
                 continue;
             }
             for (other = vertex; other < numVertices; other++) {
@@ -209,14 +207,14 @@ RpGameCubeStreamRemap *VertexDataCreateMaps(RpGameCubeStreamSource *streams, RwU
                 /* the vertex is a duplicate only if its dependent streams are equal too */
                 equal = TRUE;
                 j = 0;
-                dependent = streams[i].dependencies[0];
+                dependent = streams[i].dep[0];
                 /* (sic) The size is read before the list end is tested, so it reads
                  * streams[-1] at the end of the list (unused then). Computing it inside the loop makes
                  * VertexDataCreateMaps 0x94 bytes shorter than the original (0x714 against 0x7A8),
                  * so the original order is kept. */
                 dependentSize = TypeGetSize(streams[dependent].type);
                 while (dependent >= 0) {
-                    RpGameCubeStreamSource *dependentStream = &streams[dependent];
+                    rwGCNVtxData *dependentStream = &streams[dependent];
 
                     if (!TypeCheckEqual(dependentStream->type,
                                         (RwUInt8 *)dependentStream->data + dependentSize * vertex,
@@ -225,12 +223,12 @@ RpGameCubeStreamRemap *VertexDataCreateMaps(RpGameCubeStreamSource *streams, RwU
                         break;
                     }
                     j++;
-                    dependent = streams[i].dependencies[j];
+                    dependent = streams[i].dep[j];
                     dependentSize = TypeGetSize(streams[dependent].type);
                 }
                 if (equal) {
-                    remaps[i].remap[other] = vertex;
-                    remaps[i].numValues--;
+                    remaps[i].map[other] = vertex;
+                    remaps[i].num--;
                 }
             }
         }

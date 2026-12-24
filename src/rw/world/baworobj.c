@@ -17,37 +17,38 @@
 #define rpLIGHTPOSITIONINGSTART 0x80
 
 /* The world data of a camera */
-typedef struct CameraExt {
+typedef struct RpWorldCameraExt {
     /* 0x00 */ RpWorldSector **frustumSectors; /* the sectors in its view frustum */
     /* 0x04 */ RwInt32 space;                  /* of the frustum sector list */
-    /* 0x08 */ RwInt32 numFrustumSectors;
+    /* 0x08 */ RwInt32 position;               /* the number of sectors in it */
     /* 0x0C */ RpWorld *world;
     /* 0x10 */ RwCameraBeginUpdateFunc oldBeginUpdate;
     /* 0x14 */ RwCameraEndUpdateFunc oldEndUpdate;
     /* 0x18 */ RwObjectHasFrameSyncFunction oldSync;
-} CameraExt;
-CHECK_SIZEOF(CameraExt, 0x1C);
+} RpWorldCameraExt;
+CHECK_SIZEOF(RpWorldCameraExt, 0x1C);
 
 /* The world data of an atomic */
-typedef struct AtomicExt {
+typedef struct RpWorldAtomicExt {
     /* 0x0 */ RpWorld *world;
     /* 0x4 */ RwObjectHasFrameSyncFunction oldSync;
-} AtomicExt;
-CHECK_SIZEOF(AtomicExt, 0x8);
+} RpWorldAtomicExt;
+CHECK_SIZEOF(RpWorldAtomicExt, 0x8);
 
 /* The world data of a clump */
-typedef struct ClumpExt {
+typedef struct RpWorldClumpExt {
     /* 0x0 */ RpWorld *world;
-    /* 0x4 */ RwInt32 field_0x4; /* the module's field_0x8 when the clump is created or added */
-} ClumpExt;
-CHECK_SIZEOF(ClumpExt, 0x8);
+    /* the module's field_0x8 when the clump is created or added */
+    /* 0x4 */ RwUInt32 clumpsInFrustumID;
+} RpWorldClumpExt;
+CHECK_SIZEOF(RpWorldClumpExt, 0x8);
 
 /* The world data of a light */
-typedef struct LightExt {
+typedef struct RpWorldLightExt {
     /* 0x0 */ RpWorld *world;
     /* 0x4 */ RwObjectHasFrameSyncFunction oldSync;
-} LightExt;
-CHECK_SIZEOF(LightExt, 0x8);
+} RpWorldLightExt;
+CHECK_SIZEOF(RpWorldLightExt, 0x8);
 
 /* The world object module's globals in the engine (0xC bytes) */
 typedef struct WorldObjGlobals {
@@ -60,10 +61,10 @@ CHECK_SIZEOF(WorldObjGlobals, 0xC);
 #define WORLDOBJGLOBAL(var)                                                                        \
     (RWPLUGINOFFSET(WorldObjGlobals, RwEngineInstance, worldObjModule.globalsOffset)->var)
 
-#define CAMERAEXT(camera) RWPLUGINOFFSET(CameraExt, camera, cameraExtOffset)
-#define ATOMICEXT(atomic) RWPLUGINOFFSET(AtomicExt, atomic, atomicExtOffset)
-#define CLUMPEXT(clump) RWPLUGINOFFSET(ClumpExt, clump, clumpExtOffset)
-#define LIGHTEXT(light) RWPLUGINOFFSET(LightExt, light, lightExtOffset)
+#define CAMERAEXT(camera) RWPLUGINOFFSET(RpWorldCameraExt, camera, cameraExtOffset)
+#define ATOMICEXT(atomic) RWPLUGINOFFSET(RpWorldAtomicExt, atomic, atomicExtOffset)
+#define CLUMPEXT(clump) RWPLUGINOFFSET(RpWorldClumpExt, clump, clumpExtOffset)
+#define LIGHTEXT(light) RWPLUGINOFFSET(RpWorldLightExt, light, lightExtOffset)
 
 /* The tie of a link in a light's sector list */
 #define LIGHTTIEFROMLINK(link)                                                                     \
@@ -140,7 +141,7 @@ static void *WorldObjectClose(void *instance, RwInt32 offset, RwInt32 size) {
 
 /* A camera's begin update: makes its world current and starts a render frame */
 static RwCamera *WorldCameraBeginUpdate(RwCamera *camera) {
-    CameraExt *ext = CAMERAEXT(camera);
+    RpWorldCameraExt *ext = CAMERAEXT(camera);
 
     RwEngineInstance->curWorld = ext->world;
     RwEngineInstance->renderFrame++;
@@ -149,7 +150,7 @@ static RwCamera *WorldCameraBeginUpdate(RwCamera *camera) {
 
 /* A camera's end update */
 static RwCamera *WorldCameraEndUpdate(RwCamera *camera) {
-    CameraExt *ext = CAMERAEXT(camera);
+    RpWorldCameraExt *ext = CAMERAEXT(camera);
 
     RwEngineInstance->curWorld = NULL;
     return ext->oldEndUpdate(camera);
@@ -159,7 +160,7 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera);
 
 /* A camera's frame sync: finds the sectors in its view frustum */
 static RwCamera *WorldCameraSync(RwCamera *camera) {
-    CameraExt *ext = CAMERAEXT(camera);
+    RpWorldCameraExt *ext = CAMERAEXT(camera);
 
     if (ext->oldSync(camera) != NULL) {
         RpWorld *world = ext->world;
@@ -179,11 +180,11 @@ static RwCamera *WorldCameraSync(RwCamera *camera) {
 /* camera plugin constructor: hooks the camera's updates and sync */
 static void *WorldInitCameraExt(void *object, RwInt32 offset, RwInt32 size) {
     RwCamera *camera = object;
-    CameraExt *ext = CAMERAEXT(camera);
+    RpWorldCameraExt *ext = CAMERAEXT(camera);
 
     ext->frustumSectors = NULL;
     ext->space = 0;
-    ext->numFrustumSectors = 0;
+    ext->position = 0;
     ext->oldBeginUpdate = camera->beginUpdate;
     ext->oldEndUpdate = camera->endUpdate;
     ext->oldSync = camera->object.sync;
@@ -197,12 +198,12 @@ static void *WorldInitCameraExt(void *object, RwInt32 offset, RwInt32 size) {
 /* camera plugin copy: the copy joins the original's world */
 static void *WorldCopyCameraExt(void *dstObject, const void *srcObject, RwInt32 offset,
                                 RwInt32 size) {
-    CameraExt *ext = CAMERAEXT(dstObject);
-    const CameraExt *srcExt = CAMERAEXT(srcObject);
+    RpWorldCameraExt *ext = CAMERAEXT(dstObject);
+    const RpWorldCameraExt *srcExt = CAMERAEXT(srcObject);
 
     ext->frustumSectors = NULL;
     ext->space = 0;
-    ext->numFrustumSectors = 0;
+    ext->position = 0;
     if (srcExt->world != NULL) {
         RpWorldAddCamera(srcExt->world, dstObject);
     }
@@ -212,14 +213,14 @@ static void *WorldCopyCameraExt(void *dstObject, const void *srcObject, RwInt32 
 /* camera plugin destructor: restores the camera's updates and sync */
 static void *WorldDeInitCameraExt(void *object, RwInt32 offset, RwInt32 size) {
     RwCamera *camera = object;
-    CameraExt *ext = CAMERAEXT(camera);
+    RpWorldCameraExt *ext = CAMERAEXT(camera);
 
     if (ext->frustumSectors != NULL) {
         RwFree(ext->frustumSectors);
     }
     ext->frustumSectors = NULL;
     ext->space = 0;
-    ext->numFrustumSectors = 0;
+    ext->position = 0;
     camera->beginUpdate = ext->oldBeginUpdate;
     camera->endUpdate = ext->oldEndUpdate;
     camera->object.sync = ext->oldSync;
@@ -304,7 +305,7 @@ static inline void AtomicUntie(RpAtomic *atomic) {
 
 /* An atomic's frame sync: reties it to the sectors it meets */
 static RpAtomic *WorldAtomicSync(RpAtomic *atomic) {
-    AtomicExt *ext = ATOMICEXT(atomic);
+    RpWorldAtomicExt *ext = ATOMICEXT(atomic);
 
     if (ext->oldSync(atomic) != NULL) {
         RpWorld *world = ext->world;
@@ -321,12 +322,12 @@ static RpAtomic *WorldAtomicSync(RpAtomic *atomic) {
 /* atomic plugin constructor: hooks the atomic's sync */
 static void *WorldInitAtomicExt(void *object, RwInt32 offset, RwInt32 size) {
     RpAtomic *atomic = object;
-    AtomicExt *ext = ATOMICEXT(atomic);
+    RpWorldAtomicExt *ext = ATOMICEXT(atomic);
 
     ext->world = NULL;
     atomic->renderFrame = RwEngineInstance->renderFrame - 1;
-    ext->oldSync = atomic->sync;
-    atomic->sync = (RwObjectHasFrameSyncFunction)WorldAtomicSync;
+    ext->oldSync = atomic->object.sync;
+    atomic->object.sync = (RwObjectHasFrameSyncFunction)WorldAtomicSync;
     return object;
 }
 
@@ -339,19 +340,19 @@ static void *WorldCopyAtomicExt(void *dstObject, const void *srcObject, RwInt32 
 /* atomic plugin destructor: unties the atomic and restores its sync */
 static void *WorldDeInitAtomicExt(void *object, RwInt32 offset, RwInt32 size) {
     RpAtomic *atomic = object;
-    AtomicExt *ext = ATOMICEXT(atomic);
+    RpWorldAtomicExt *ext = ATOMICEXT(atomic);
 
     AtomicUntie(atomic);
-    atomic->sync = ext->oldSync;
+    atomic->object.sync = ext->oldSync;
     return object;
 }
 
 /* clump plugin constructor */
 static void *WorldInitClumpExt(void *object, RwInt32 offset, RwInt32 size) {
-    ClumpExt *ext = CLUMPEXT(object);
+    RpWorldClumpExt *ext = CLUMPEXT(object);
 
     ext->world = NULL;
-    ext->field_0x4 = WORLDOBJGLOBAL(field_0x8);
+    ext->clumpsInFrustumID = WORLDOBJGLOBAL(field_0x8);
     return object;
 }
 
@@ -384,7 +385,7 @@ static inline void LightUntie(RpLight *light) {
 
 /* A light's frame sync: reties a positioned light to the sectors its sphere's box meets */
 static RpLight *WorldLightSync(RpLight *light) {
-    LightExt *ext = LIGHTEXT(light);
+    RpWorldLightExt *ext = LIGHTEXT(light);
 
     if (ext->oldSync(light) != NULL) {
         RpWorld *world;
@@ -394,7 +395,7 @@ static RpLight *WorldLightSync(RpLight *light) {
             return light;
         }
         world = ext->world;
-        frame = light->object.parent;
+        frame = light->object.object.parent;
         if (world != NULL && frame != NULL) {
             RwReal radius = light->radius;
             RpSector *sectorStack[rpWORLDMAXBSPDEPTH];
@@ -454,11 +455,11 @@ static RpLight *WorldLightSync(RpLight *light) {
 /* light plugin constructor: hooks the light's sync */
 static void *WorldInitLightExt(void *object, RwInt32 offset, RwInt32 size) {
     RpLight *light = object;
-    LightExt *ext = LIGHTEXT(light);
+    RpWorldLightExt *ext = LIGHTEXT(light);
 
     ext->world = NULL;
-    ext->oldSync = light->sync;
-    light->sync = (RwObjectHasFrameSyncFunction)WorldLightSync;
+    ext->oldSync = light->object.sync;
+    light->object.sync = (RwObjectHasFrameSyncFunction)WorldLightSync;
     return object;
 }
 
@@ -480,7 +481,7 @@ static void *WorldDeInitLightExt(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* Makes room for more sectors in a camera's frustum sector list (inferred) */
-static inline RwBool FrustumSectorsAddSpace(CameraExt *ext, RwInt32 amount) {
+static inline RwBool FrustumSectorsAddSpace(RpWorldCameraExt *ext, RwInt32 amount) {
     RwInt32 bytes = (ext->space + amount) * sizeof(RpWorldSector *);
     RpWorldSector **sectors;
 
@@ -508,7 +509,7 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera) {
     RwV3d inf;
     RwV3d sup;
     const RwFrustumPlane *frustumPlanes;
-    CameraExt *ext;
+    RpWorldCameraExt *ext;
     RwBool backToFront;
     RwInt32 depth = 0;
     RwInt32 numSectors = 0;
@@ -551,7 +552,7 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera) {
             if (!outside) {
                 if (numSectors >= ext->space) {
                     if (!FrustumSectorsAddSpace(ext, rpFRUSTUMSECTORGRANULARITY)) {
-                        ext->numFrustumSectors = numSectors;
+                        ext->position = numSectors;
                         return world;
                     }
                 }
@@ -583,7 +584,7 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera) {
             }
         }
     } while (depth >= 0);
-    ext->numFrustumSectors = numSectors;
+    ext->position = numSectors;
     return world;
 }
 
@@ -594,7 +595,7 @@ static RpAtomic *WorldAddClumpAtomic(RpAtomic *atomic, void *data) {
 }
 
 static RpAtomic *WorldRemoveClumpAtomic(RpAtomic *atomic, void *data) {
-    AtomicExt *ext = ATOMICEXT(atomic);
+    RpWorldAtomicExt *ext = ATOMICEXT(atomic);
 
     if (ext != NULL && data == ext->world) {
         RpWorldRemoveAtomic(data, atomic);
@@ -608,7 +609,7 @@ static RpLight *WorldAddClumpLight(RpLight *light, void *data) {
 }
 
 static RpLight *WorldRemoveClumpLight(RpLight *light, void *data) {
-    LightExt *ext = LIGHTEXT(light);
+    RpWorldLightExt *ext = LIGHTEXT(light);
 
     if (ext != NULL && data == ext->world) {
         RpWorldRemoveLight(data, light);
@@ -622,7 +623,7 @@ static RwCamera *WorldAddClumpCamera(RwCamera *camera, void *data) {
 }
 
 static RwCamera *WorldRemoveClumpCamera(RwCamera *camera, void *data) {
-    CameraExt *ext = CAMERAEXT(camera);
+    RpWorldCameraExt *ext = CAMERAEXT(camera);
 
     if (ext != NULL && data == ext->world) {
         RpWorldRemoveCamera(data, camera);
@@ -724,18 +725,20 @@ RwBool _rpWorldObjRegisterExtensions(void) {
                                             WorldObjectOpen, WorldObjectClose);
 
     cameraExtOffset =
-        RwCameraRegisterPlugin(sizeof(CameraExt), rwID_WORLDOBJMODULE, WorldInitCameraExt,
+        RwCameraRegisterPlugin(sizeof(RpWorldCameraExt), rwID_WORLDOBJMODULE, WorldInitCameraExt,
                                WorldDeInitCameraExt, WorldCopyCameraExt);
     result |= cameraExtOffset;
     atomicExtOffset =
-        RpAtomicRegisterPlugin(sizeof(AtomicExt), rwID_WORLDOBJMODULE, WorldInitAtomicExt,
+        RpAtomicRegisterPlugin(sizeof(RpWorldAtomicExt), rwID_WORLDOBJMODULE, WorldInitAtomicExt,
                                WorldDeInitAtomicExt, WorldCopyAtomicExt);
     result |= atomicExtOffset;
-    clumpExtOffset = RpClumpRegisterPlugin(sizeof(ClumpExt), rwID_WORLDOBJMODULE, WorldInitClumpExt,
-                                           WorldDeInitClumpExt, WorldCopyClumpExt);
+    clumpExtOffset =
+        RpClumpRegisterPlugin(sizeof(RpWorldClumpExt), rwID_WORLDOBJMODULE, WorldInitClumpExt,
+                              WorldDeInitClumpExt, WorldCopyClumpExt);
     result |= clumpExtOffset;
-    lightExtOffset = RpLightRegisterPlugin(sizeof(LightExt), rwID_WORLDOBJMODULE, WorldInitLightExt,
-                                           WorldDeInitLightExt, WorldCopyLightExt);
+    lightExtOffset =
+        RpLightRegisterPlugin(sizeof(RpWorldLightExt), rwID_WORLDOBJMODULE, WorldInitLightExt,
+                              WorldDeInitLightExt, WorldCopyLightExt);
     result |= lightExtOffset;
     result |= RpGeometryRegisterPlugin(0, rwID_BINMESHPLUGIN, NULL, NULL, NULL);
     result |= RpWorldSectorRegisterPlugin(0, rwID_BINMESHPLUGIN, NULL, NULL, NULL);
@@ -770,7 +773,7 @@ RwBool _rpWorldObjRegisterExtensions(void) {
 /* Adds a camera to a world */
 RpWorld *RpWorldAddCamera(RpWorld *world, RwCamera *camera) {
     RwFrame *frame = RwCameraGetFrame(camera);
-    CameraExt *ext = CAMERAEXT(camera);
+    RpWorldCameraExt *ext = CAMERAEXT(camera);
 
     if (frame != NULL) {
         RwFrameUpdateObjects(frame);
@@ -781,11 +784,11 @@ RpWorld *RpWorldAddCamera(RpWorld *world, RwCamera *camera) {
 
 /* Removes a camera from its world */
 RpWorld *RpWorldRemoveCamera(RpWorld *world, RwCamera *camera) {
-    CameraExt *ext = CAMERAEXT(camera);
+    RpWorldCameraExt *ext = CAMERAEXT(camera);
 
     if (ext->world != NULL) {
         ext->world = NULL;
-        ext->numFrustumSectors = 0;
+        ext->position = 0;
         return world;
     }
     return NULL;
@@ -798,8 +801,8 @@ RpWorld *RwCameraGetWorld(const RwCamera *camera) {
 
 /* Adds an atomic to a world */
 RpWorld *RpWorldAddAtomic(RpWorld *world, RpAtomic *atomic) {
-    RwFrame *frame = atomic->object.parent;
-    AtomicExt *ext = ATOMICEXT(atomic);
+    RwFrame *frame = atomic->object.object.parent;
+    RpWorldAtomicExt *ext = ATOMICEXT(atomic);
 
     if (frame != NULL) {
         RwFrameUpdateObjects(frame);
@@ -810,7 +813,7 @@ RpWorld *RpWorldAddAtomic(RpWorld *world, RpAtomic *atomic) {
 
 /* Removes an atomic from its world */
 RpWorld *RpWorldRemoveAtomic(RpWorld *world, RpAtomic *atomic) {
-    AtomicExt *ext = ATOMICEXT(atomic);
+    RpWorldAtomicExt *ext = ATOMICEXT(atomic);
 
     if (atomic->repEntry != NULL) {
         RwResourcesFreeResEntry(atomic->repEntry);
@@ -827,7 +830,7 @@ RpWorld *RpAtomicGetWorld(RpAtomic *atomic) {
 
 /* Adds a clump and its atomics, lights and cameras to a world */
 RpWorld *RpWorldAddClump(RpWorld *world, RpClump *clump) {
-    ClumpExt *ext = CLUMPEXT(clump);
+    RpWorldClumpExt *ext = CLUMPEXT(clump);
     RwFrame *frame = clump->object.parent;
 
     rwLinkListAddLLLink(&world->clumpList, &clump->inWorldLink);
@@ -840,13 +843,13 @@ RpWorld *RpWorldAddClump(RpWorld *world, RpClump *clump) {
         RwMatrixOptimize(&frame->modelling, NULL);
         RwFrameUpdateObjects(frame);
     }
-    ext->field_0x4 = WORLDOBJGLOBAL(field_0x8);
+    ext->clumpsInFrustumID = WORLDOBJGLOBAL(field_0x8);
     return world;
 }
 
 /* Removes a clump and its atomics, lights and cameras from its world */
 RpWorld *RpWorldRemoveClump(RpWorld *world, RpClump *clump) {
-    ClumpExt *ext = CLUMPEXT(clump);
+    RpWorldClumpExt *ext = CLUMPEXT(clump);
 
     if (ext->world != NULL) {
         ext->world->numClumpsInWorld--;
@@ -867,9 +870,9 @@ RpWorld *RpWorldRemoveClump(RpWorld *world, RpClump *clump) {
 /* Calls back for each world sector in a camera's view frustum until the callback returns NULL */
 RwCamera *RwCameraForAllSectorsInFrustum(RwCamera *camera, RpWorldSectorCallBack callBack,
                                          void *data) {
-    CameraExt *ext = CAMERAEXT(camera);
+    RpWorldCameraExt *ext = CAMERAEXT(camera);
     RpWorldSector **sectors = ext->frustumSectors;
-    RwInt32 numSectors = ext->numFrustumSectors;
+    RwInt32 numSectors = ext->position;
 
     while (numSectors != 0) {
         if (callBack(*sectors, data) == NULL) {
@@ -889,11 +892,11 @@ RpWorld *RpClumpGetWorld(const RpClump *clump) {
 /* Adds a light to a world: directional lights to one list, positioned ones to the other */
 RpWorld *RpWorldAddLight(RpWorld *world, RpLight *light) {
     LIGHTEXT(light)->world = world;
-    if (light->object.subType < rpLIGHTPOSITIONINGSTART) {
+    if (light->object.object.subType < rpLIGHTPOSITIONINGSTART) {
         rwLinkListAddLLLink(&world->directionalLightList, &light->inWorld);
     } else {
-        if (light->object.parent != NULL) {
-            RwFrameUpdateObjects(light->object.parent);
+        if (light->object.object.parent != NULL) {
+            RwFrameUpdateObjects(light->object.object.parent);
         }
         rwLinkListAddLLLink(&world->lightList, &light->inWorld);
     }

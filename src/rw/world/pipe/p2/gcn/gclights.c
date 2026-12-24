@@ -10,16 +10,16 @@
 
 /* The light plugin data: GX attenuation coefficients that replace the default attenuation when
  * enabled; nothing in the game enables them (inferred) */
-typedef struct LightAttenuation {
-    /* 0x00 */ RwUInt32 enabled; /* nonzero: use these coefficients */
-    /* 0x04 */ RwReal a0;        /* angle attenuation */
+typedef struct _rwDlLightExt {
+    /* 0x00 */ RwUInt32 flags; /* nonzero: use these coefficients */
+    /* 0x04 */ RwReal a0;      /* angle attenuation */
     /* 0x08 */ RwReal a1;
     /* 0x0C */ RwReal a2;
     /* 0x10 */ RwReal k0; /* distance attenuation */
     /* 0x14 */ RwReal k1;
     /* 0x18 */ RwReal k2;
-} LightAttenuation;
-CHECK_SIZEOF(LightAttenuation, 0x1C);
+} _rwDlLightExt;
+CHECK_SIZEOF(_rwDlLightExt, 0x1C);
 
 /* The light plugin module (8 bytes); only the plugin offset is used */
 typedef struct LightModule {
@@ -29,7 +29,7 @@ typedef struct LightModule {
 CHECK_SIZEOF(LightModule, 0x8);
 
 #define LIGHTATTENUATION(light)                                                                    \
-    RWPLUGINOFFSET(LightAttenuation, light, _RwDlLightExtOffset.attenuationOffset)
+    RWPLUGINOFFSET(_rwDlLightExt, light, _RwDlLightExtOffset.attenuationOffset)
 
 /* The light of a link in the world's directional light list */
 #define LIGHTFROMWORLDLINK(link) ((RpLight *)((RwUInt8 *)(link) - offsetof(RpLight, inWorld)))
@@ -51,14 +51,14 @@ static inline void LightInitColor(GXLightObj *lightObj, const RpLight *light) {
 
 /* Loads a directional light into a hardware light */
 static inline void LightLoadDirectional(const RpLight *light, RwInt32 index) {
-    RwMatrix *ltm = RwFrameGetLTM(light->object.parent);
-    LightAttenuation *attenuation;
+    RwMatrix *ltm = RwFrameGetLTM(light->object.object.parent);
+    _rwDlLightExt *attenuation;
     GXLightObj *lightObj;
     RwV3d direction;
 
     RwV3dTransformVector(&direction, &ltm->at, &_RwDlInvCamLTM);
     attenuation = LIGHTATTENUATION(light);
-    if (!attenuation->enabled) {
+    if (!attenuation->flags) {
         GXInitLightAttn(&_RwGCLightObjs[index], 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
     } else {
         GXInitLightAttn(&_RwGCLightObjs[index], attenuation->a0, attenuation->a1, attenuation->a2,
@@ -78,7 +78,7 @@ static inline void LightLoadDirectional(const RpLight *light, RwInt32 index) {
 /* Loads the world's directional lights with the given flags into the next hardware lights, and
  * adds its ambient lights to the ambient colour. Light directions and positions are transformed by
  * the current camera's view transform. */
-void _rwGCLightsGlobalEnable(RpLightFlag lightFlags, RpGameCubeRenderMesh *renderMesh) {
+void _rwGCLightsGlobalEnable(RpLightFlag lightFlags, RxGameCubePipeData *renderMesh) {
     /* RpLight flags are 8 bits wide */
     RwUInt8 flagMask = lightFlags;
     RpWorld *world = RwEngineInstance->curWorld;
@@ -88,16 +88,16 @@ void _rwGCLightsGlobalEnable(RpLightFlag lightFlags, RpGameCubeRenderMesh *rende
     while (link != end) {
         RpLight *light = LIGHTFROMWORLDLINK(link);
 
-        if (light != NULL && (light->object.flags & flagMask)) {
+        if (light != NULL && (light->object.object.flags & flagMask)) {
             if (RpLightGetType(light) == rpLIGHTDIRECTIONAL) {
                 LightLoadDirectional(light, renderMesh->numLights);
                 renderMesh->lightMask |= 1 << renderMesh->numLights;
                 renderMesh->numLights++;
             } else {
-                renderMesh->ambientColor.red += light->color.red;
-                renderMesh->ambientColor.green += light->color.green;
-                renderMesh->ambientColor.blue += light->color.blue;
-                renderMesh->hasAmbient = TRUE;
+                renderMesh->ambientLightColor.red += light->color.red;
+                renderMesh->ambientLightColor.green += light->color.green;
+                renderMesh->ambientLightColor.blue += light->color.blue;
+                renderMesh->ambientLight = TRUE;
             }
         }
         link = link->next;
@@ -105,13 +105,13 @@ void _rwGCLightsGlobalEnable(RpLightFlag lightFlags, RpGameCubeRenderMesh *rende
 }
 
 /* Loads a point or spot light into the next hardware light, while one is free */
-void _rwGCLightsLocalEnable(RpLight *light, RpGameCubeRenderMesh *renderMesh) {
+void _rwGCLightsLocalEnable(RpLight *light, RxGameCubePipeData *renderMesh) {
     if (renderMesh->numLights < rwGAMECUBEMAXLIGHTS) {
         GXColor color;
         RwMatrix *ltm;
         RwV3d direction;
         RwV3d position;
-        LightAttenuation *attenuation;
+        _rwDlLightExt *attenuation;
 
         /* Matching workaround: the colour is set by hand as in LightInitColor; calling that
          * function makes this one an instruction shorter than the original (0x3C4 against 0x3C8
@@ -123,18 +123,18 @@ void _rwGCLightsLocalEnable(RpLight *light, RpGameCubeRenderMesh *renderMesh) {
         color.a = 0;
         GXInitLightColor(&_RwGCLightObjs[renderMesh->numLights], color);
 
-        ltm = RwFrameGetLTM(light->object.parent);
+        ltm = RwFrameGetLTM(light->object.object.parent);
         RwV3dTransformPoint(&position, &ltm->pos, &_RwDlInvCamLTM);
         GXInitLightPos(&_RwGCLightObjs[renderMesh->numLights], -position.x, position.y,
                        -position.z);
 
         attenuation = LIGHTATTENUATION(light);
-        switch (light->object.subType) {
+        switch (light->object.object.subType) {
         case rpLIGHTDIRECTIONAL:
         case rpLIGHTAMBIENT:
             break;
         case rpLIGHTPOINT:
-            if (!attenuation->enabled) {
+            if (!attenuation->flags) {
                 GXInitLightAttnA(&_RwGCLightObjs[renderMesh->numLights], 1.0f, 0.0f, 0.0f);
                 GXInitLightDistAttn(&_RwGCLightObjs[renderMesh->numLights], 0.5f * light->radius,
                                     0.5f, GX_DA_MEDIUM);
@@ -148,7 +148,7 @@ void _rwGCLightsLocalEnable(RpLight *light, RpGameCubeRenderMesh *renderMesh) {
             RwV3dTransformVector(&direction, &ltm->at, &_RwDlInvCamLTM);
             GXInitLightDir(&_RwGCLightObjs[renderMesh->numLights], -direction.x, direction.y,
                            -direction.z);
-            if (!attenuation->enabled) {
+            if (!attenuation->flags) {
                 /* 57.29578 is degrees per radian: the cone angle is in radians */
                 GXInitLightSpot(&_RwGCLightObjs[renderMesh->numLights],
                                 57.29578f * RpLightGetConeAngle(light), GX_SP_FLAT);
@@ -164,7 +164,7 @@ void _rwGCLightsLocalEnable(RpLight *light, RpGameCubeRenderMesh *renderMesh) {
             RwV3dTransformVector(&direction, &ltm->at, &_RwDlInvCamLTM);
             GXInitLightDir(&_RwGCLightObjs[renderMesh->numLights], -direction.x, direction.y,
                            -direction.z);
-            if (!attenuation->enabled) {
+            if (!attenuation->flags) {
                 GXInitLightSpot(&_RwGCLightObjs[renderMesh->numLights],
                                 57.29578f * RpLightGetConeAngle(light), GX_SP_COS);
                 GXInitLightDistAttn(&_RwGCLightObjs[renderMesh->numLights], 0.5f * light->radius,
@@ -185,7 +185,7 @@ void _rwGCLightsLocalEnable(RpLight *light, RpGameCubeRenderMesh *renderMesh) {
 
 /* light plugin constructor, destructor and copy */
 static void *rwDlLightExtCnst(void *object, RwInt32 offset, RwInt32 size) {
-    LIGHTATTENUATION(object)->enabled = FALSE;
+    LIGHTATTENUATION(object)->flags = FALSE;
     return object;
 }
 
@@ -201,7 +201,7 @@ static void *rwDlLightExtCopy(void *dstObject, const void *srcObject, RwInt32 of
 /* Attaches the light plugin: TRUE on success */
 RwBool _rpDlLightPluginAttach(void) {
     _RwDlLightExtOffset.attenuationOffset =
-        RpLightRegisterPlugin(sizeof(LightAttenuation), rwID_LIGHTMODULE, rwDlLightExtCnst,
+        RpLightRegisterPlugin(sizeof(_rwDlLightExt), rwID_LIGHTMODULE, rwDlLightExtCnst,
                               rwDlLightExtDest, rwDlLightExtCopy);
     return _RwDlLightExtOffset.attenuationOffset >= 0;
 }

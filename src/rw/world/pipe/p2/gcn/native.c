@@ -18,17 +18,16 @@ static inline RwUInt32 _rpNativeSize(RwResEntry *resEntry) {
 /* size_t holds addresses here. It has pointer width on GameCube and ILP32, LP64 and LLP64 hosts. */
 
 /* Turns the offsets of the vertex data and of the display lists back into pointers */
-static inline void _rpNativeOffset2Pointer(RpGameCubeInstanceData *vbHeader,
-                                           RpGameCubeDisplayList *dList, RwUInt32 numMeshes) {
+static inline void _rpNativeOffset2Pointer(RxGameCubeVertexBuffer *vbHeader,
+                                           RxGameCubeDisplayList *dList, RwUInt32 numMeshes) {
     RwUInt32 i;
     RwUInt8 *baseAddress = (RwUInt8 *)(((size_t)(dList + numMeshes) + 31) & ~31);
 
-    for (i = 0; i < vbHeader->numVertexDescriptors; i++) {
-        vbHeader->vertexDescriptors[i].data =
-            baseAddress + (size_t)vbHeader->vertexDescriptors[i].data;
+    for (i = 0; i < vbHeader->numAttrArrays; i++) {
+        vbHeader->attr[i].array = baseAddress + (size_t)vbHeader->attr[i].array;
     }
     for (i = 0; i < numMeshes; i++) {
-        dList[i].data = baseAddress + (size_t)dList[i].data;
+        dList[i].displayList = baseAddress + (size_t)dList[i].displayList;
     }
 }
 
@@ -43,8 +42,8 @@ static void *_rpNativeRead(RwStream *stream, void *owner, RwResEntry **resEntryP
     RwUInt32 dlistSize;
     RwUInt32 resSize;
     RwPlatformID id;
-    RpGameCubeInstanceData *vbHeader;
-    RpGameCubeDisplayList *dList;
+    RxGameCubeVertexBuffer *vbHeader;
+    RxGameCubeDisplayList *dList;
     RwUInt8 *displayLists;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
@@ -69,7 +68,7 @@ static void *_rpNativeRead(RwStream *stream, void *owner, RwResEntry **resEntryP
 
     resSize = sizeof(RwResEntry) + headerSize + dlistSize + 31;
     *resEntryPointer = RwMalloc(resSize, rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE);
-    vbHeader = (RpGameCubeInstanceData *)(*resEntryPointer + 1);
+    vbHeader = (RxGameCubeVertexBuffer *)(*resEntryPointer + 1);
     if (RwStreamRead(stream, vbHeader, headerSize) != headerSize) {
         return NULL;
     }
@@ -87,7 +86,7 @@ static void *_rpNativeRead(RwStream *stream, void *owner, RwResEntry **resEntryP
     (*resEntryPointer)->size = size;
     (*resEntryPointer)->ownerRef = resEntryPointer;
     (*resEntryPointer)->destroyNotify = _rxGCResEntryWaitDone;
-    vbHeader->syncToken = _RwDlTokenCurrent;
+    vbHeader->token = _RwDlTokenCurrent;
     DCFlushRange(*resEntryPointer + 1, (*resEntryPointer)->size);
     GXInvalidateVtxCache();
     return owner;
@@ -100,8 +99,8 @@ static RwStream *_rpNativeWrite(RwStream *stream, RwResEntry *resEntry, RwUInt32
     RwUInt32 chunkSize;
     RwUInt32 headerSize;
     RwUInt32 dListSize;
-    RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(resEntry + 1);
-    RpGameCubeDisplayList *dList = RPGAMECUBEINSTANCEDISPLAYLISTS(vbHeader);
+    RxGameCubeVertexBuffer *vbHeader = (RxGameCubeVertexBuffer *)(resEntry + 1);
+    RxGameCubeDisplayList *dList = RPGAMECUBEINSTANCEDISPLAYLISTS(vbHeader);
     RwUInt8 *baseAddress;
     RwUInt32 i;
 
@@ -113,9 +112,9 @@ static RwStream *_rpNativeWrite(RwStream *stream, RwResEntry *resEntry, RwUInt32
     if (RwStreamWriteInt32(stream, (RwInt32 *)&id, sizeof(id)) == NULL) {
         return NULL;
     }
-    headerSize = sizeof(RpGameCubeInstanceData) +
-                 (vbHeader->numVertexDescriptors - 1) * sizeof(RpGameCubeVertexDescriptor) +
-                 numMeshes * sizeof(RpGameCubeDisplayList);
+    headerSize = sizeof(RxGameCubeVertexBuffer) +
+                 (vbHeader->numAttrArrays - 1) * sizeof(RxGameCubeVertexAttr) +
+                 numMeshes * sizeof(RxGameCubeDisplayList);
     if (RwStreamWriteInt32(stream, (RwInt32 *)&headerSize, sizeof(headerSize)) == NULL) {
         return NULL;
     }
@@ -129,18 +128,17 @@ static RwStream *_rpNativeWrite(RwStream *stream, RwResEntry *resEntry, RwUInt32
      * its two callers, which call it (USA (GUPE8P) 0x80465164, 0x80465240). Revisit if another
      * reason for these two calls is found. */
     baseAddress = (RwUInt8 *)(((size_t)(dList + numMeshes) + 31) & ~31);
-    for (i = 0; i < vbHeader->numVertexDescriptors; i++) {
-        vbHeader->vertexDescriptors[i].data =
-            (void *)((size_t)vbHeader->vertexDescriptors[i].data - (size_t)baseAddress);
+    for (i = 0; i < vbHeader->numAttrArrays; i++) {
+        vbHeader->attr[i].array = (void *)((size_t)vbHeader->attr[i].array - (size_t)baseAddress);
     }
     for (i = 0; i < numMeshes; i++) {
-        dList[i].data = (void *)((size_t)dList[i].data - (size_t)baseAddress);
+        dList[i].displayList = (void *)((size_t)dList[i].displayList - (size_t)baseAddress);
     }
     if (RwStreamWrite(stream, vbHeader, headerSize) == NULL) {
         return NULL;
     }
     _rpNativeOffset2Pointer(vbHeader, dList, numMeshes);
-    if (RwStreamWrite(stream, dList->data, dListSize) == NULL) {
+    if (RwStreamWrite(stream, dList->displayList, dListSize) == NULL) {
         return NULL;
     }
     DCFlushRange(resEntry + 1, resEntry->size);

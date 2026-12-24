@@ -23,17 +23,17 @@ CHECK_SIZEOF(FXStateCache, 0xC);
 /* declared in reverse address order (the compiler places them in .sbss last first) */
 static RxPipeline *_RpMatFXWorldSectorPipe; /* the world sector pipeline */
 static RxPipeline *_RpMatFXAtomicPipe;      /* the atomic pipeline */
-RpGameCubeVertexFormat *_rpGCMatFXVtxFmtNBT;
+RpGameCubeVtxFmt *_rpGCMatFXVtxFmtNBT;
 
 /* The compiler expanded the static inline functions of this file. A debug build of another GameCube
  * game with this version of the library has them as functions of their own, with these names,
  * parameters and variables. */
 
 /* Sets up the GX colour channel for a mesh's lighting */
-static inline void _rxGCChannelLightingSetup(RpGameCubeRenderMesh *pipeData) {
+static inline void _rxGCChannelLightingSetup(RxGameCubePipeData *pipeData) {
     static const GXColor opaqueWhite = {255, 255, 255, 255};
     static const GXColor opaqueBlack = {0, 0, 0, 255};
-    RwInt32 flags = pipeData->geometryFlags;
+    RwInt32 flags = pipeData->flags;
 
     if (pipeData->numLights > 0) {
         GXColorSrc ambColorSrc;
@@ -42,7 +42,7 @@ static inline void _rxGCChannelLightingSetup(RpGameCubeRenderMesh *pipeData) {
             ambColorSrc = GX_SRC_VTX;
         } else {
             ambColorSrc = GX_SRC_REG;
-            if (!pipeData->hasAmbient) {
+            if (!pipeData->ambientLight) {
                 GXSetChanAmbColor(GX_COLOR0A0, opaqueBlack);
             }
         }
@@ -63,7 +63,7 @@ static inline void _rxGCChannelLightingSetup(RpGameCubeRenderMesh *pipeData) {
                           GX_AF_NONE);
         }
     } else {
-        if (!pipeData->hasAmbient && !(flags & rpGEOMETRYMODULATEMATERIALCOLOR)) {
+        if (!pipeData->ambientLight && !(flags & rpGEOMETRYMODULATEMATERIALCOLOR)) {
             GXSetChanMatColor(GX_COLOR0A0, opaqueBlack);
         }
         GXSetNumChans(1);
@@ -75,14 +75,14 @@ static inline void _rxGCChannelLightingSetup(RpGameCubeRenderMesh *pipeData) {
 /* Sets the GX channel colours of a mesh for a material: with lights, the ambient light scaled by
  * the material's ambient coefficient and the material colour; without, the material colour lit by
  * the ambient light */
-static void _rxGCChannelMaterialSetup(RpGameCubeRenderMesh *pipeData, RpMaterial *material) {
+static void _rxGCChannelMaterialSetup(RxGameCubePipeData *pipeData, RpMaterial *material) {
     GXColor color;
     RwReal ambCoeff;
-    RwRGBAReal *ambColor = &pipeData->ambientColor;
+    RwRGBAReal *ambColor = &pipeData->ambientLightColor;
     RwRGBA *matColor = &material->color;
 
     if (pipeData->numLights > 0) {
-        if (pipeData->hasAmbient && !(pipeData->geometryFlags & rpGEOMETRYPRELIT)) {
+        if (pipeData->ambientLight && !(pipeData->flags & rpGEOMETRYPRELIT)) {
             ambCoeff = 255.0f * material->surfaceProps.ambient;
             color.a = 255;
             color.r = ambCoeff * ambColor->red;
@@ -90,17 +90,17 @@ static void _rxGCChannelMaterialSetup(RpGameCubeRenderMesh *pipeData, RpMaterial
             color.b = ambCoeff * ambColor->blue;
             GXSetChanAmbColor(GX_COLOR0A0, color);
         }
-        if (pipeData->geometryFlags & rpGEOMETRYMODULATEMATERIALCOLOR) {
+        if (pipeData->flags & rpGEOMETRYMODULATEMATERIALCOLOR) {
             /* an RwRGBA and a GXColor are both four bytes: red, green, blue, alpha */
             GXSetChanMatColor(GX_COLOR0A0, *(GXColor *)matColor);
         }
-    } else if (pipeData->geometryFlags & rpGEOMETRYPRELIT) {
-        if (pipeData->geometryFlags & rpGEOMETRYMODULATEMATERIALCOLOR) {
+    } else if (pipeData->flags & rpGEOMETRYPRELIT) {
+        if (pipeData->flags & rpGEOMETRYMODULATEMATERIALCOLOR) {
             GXSetChanMatColor(GX_COLOR0A0, *(GXColor *)matColor);
         }
-    } else if (pipeData->hasAmbient) {
+    } else if (pipeData->ambientLight) {
         ambCoeff = material->surfaceProps.ambient;
-        if (pipeData->geometryFlags & rpGEOMETRYMODULATEMATERIALCOLOR) {
+        if (pipeData->flags & rpGEOMETRYMODULATEMATERIALCOLOR) {
             color.r = matColor->red * (ambCoeff * ambColor->red);
             color.g = matColor->green * (ambCoeff * ambColor->green);
             color.b = matColor->blue * (ambCoeff * ambColor->blue);
@@ -114,7 +114,7 @@ static void _rxGCChannelMaterialSetup(RpGameCubeRenderMesh *pipeData, RpMaterial
             color.b = ambCoeff * ambColor->blue;
         }
         GXSetChanMatColor(GX_COLOR0A0, color);
-    } else if (pipeData->geometryFlags & rpGEOMETRYMODULATEMATERIALCOLOR) {
+    } else if (pipeData->flags & rpGEOMETRYMODULATEMATERIALCOLOR) {
         color.b = 0;
         color.g = 0;
         color.r = 0;
@@ -124,9 +124,9 @@ static void _rxGCChannelMaterialSetup(RpGameCubeRenderMesh *pipeData, RpMaterial
 }
 
 /* Sets up a single texture stage, modulating the texture or passing the colour through */
-static inline void _rxGCTevDefaultSetup(RpGameCubeRenderMesh *pipeData) {
+static inline void _rxGCTevDefaultSetup(RxGameCubePipeData *pipeData) {
     GXSetNumTevStages(1);
-    if (pipeData->geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
+    if (pipeData->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         GXSetNumTexGens(1);
         GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
@@ -215,8 +215,8 @@ static inline void SetSingleTextureWithAlphaComp(RwTexture *texture) {
     } while (0)
 
 /* Renders a mesh without material effects */
-static inline void MeshRenderStandard(RpMesh *mesh, RpGameCubeDisplayList *dList,
-                                      RpGameCubeRenderMesh *pipeData) {
+static inline void MeshRenderStandard(RpMesh *mesh, RxGameCubeDisplayList *dList,
+                                      RxGameCubePipeData *pipeData) {
     if (!FXStateCache.channelDefault) {
         _rxGCChannelLightingSetup(pipeData);
         FXStateCache.channelDefault = TRUE;
@@ -230,12 +230,12 @@ static inline void MeshRenderStandard(RpMesh *mesh, RpGameCubeDisplayList *dList
         FXStateCache.tevDefault = TRUE;
     }
     SetSingleTextureWithAlphaComp(mesh->material->texture);
-    GXCallDisplayList(dList->data, dList->size);
+    GXCallDisplayList(dList->displayList, dList->size);
 }
 
 /* Renders a mesh with its texture coordinates transformed */
-static inline void MeshRenderUVAnim(RpMesh *mesh, RpGameCubeDisplayList *dList,
-                                    RpGameCubeRenderMesh *pipeData) {
+static inline void MeshRenderUVAnim(RpMesh *mesh, RxGameCubeDisplayList *dList,
+                                    RxGameCubePipeData *pipeData) {
     MatFXUVAnimData *uvAnimData = &(*MATFXMATERIALGETDATA(mesh->material))->data[0].data.uvAnim;
     RwMatrix *matrix;
     Mtx mtx;
@@ -259,7 +259,7 @@ static inline void MeshRenderUVAnim(RpMesh *mesh, RpGameCubeDisplayList *dList,
         FXStateCache.tevDefault = FALSE;
     }
     SetSingleTextureWithAlphaComp(mesh->material->texture);
-    GXCallDisplayList(dList->data, dList->size);
+    GXCallDisplayList(dList->displayList, dList->size);
 }
 
 /* Renders a mesh with a second texture pass blended over it.
@@ -269,11 +269,11 @@ static inline void MeshRenderUVAnim(RpMesh *mesh, RpGameCubeDisplayList *dList,
  * expressions, without it 509, and up to 512 the compiler would expand the function in
  * _rpDlMatFXMeshRender, which calls it (0x804A47C4). Revisit if the function turns out to be longer
  * for another reason. */
-static void MeshRenderDual(RpMesh *mesh, RpGameCubeDisplayList *dList,
-                           RpGameCubeRenderMesh *pipeData) {
+static void MeshRenderDual(RpMesh *mesh, RxGameCubeDisplayList *dList,
+                           RxGameCubePipeData *pipeData) {
     RwBlendFunction srcBlend;
     RwBlendFunction dstBlend;
-    RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
+    RxGameCubeVertexBuffer *vbHeader = (RxGameCubeVertexBuffer *)(pipeData->resEntry + 1);
     MatFXDualData *dualData = &(*MATFXMATERIALGETDATA(mesh->material))->data[0].data.dual;
 
     if (!FXStateCache.channelDefault) {
@@ -289,30 +289,30 @@ static void MeshRenderDual(RpMesh *mesh, RpGameCubeDisplayList *dList,
         FXStateCache.tevDefault = TRUE;
     }
     SetSingleTextureWithAlphaComp(mesh->material->texture);
-    GXCallDisplayList(dList->data, dList->size);
+    GXCallDisplayList(dList->displayList, dList->size);
 
     RwRenderStateGet(rwRENDERSTATESRCBLEND, &srcBlend);
     RwRenderStateGet(rwRENDERSTATEDESTBLEND, &dstBlend);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)dualData->srcBlendMode);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)dualData->dstBlendMode);
-    if (pipeData->geometryFlags & rpGEOMETRYTEXTURED2) {
+    if (pipeData->flags & rpGEOMETRYTEXTURED2) {
         GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY);
         FXStateCache.tevDefault = FALSE;
     }
     SetSingleTextureWithAlphaComp(dualData->texture);
-    GXCallDisplayList(dList->data, dList->size);
+    GXCallDisplayList(dList->displayList, dList->size);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)srcBlend);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)dstBlend);
 }
 
 /* Renders a mesh with its base texture coordinates transformed, then a second texture pass with
  * its own transform */
-static void MeshRenderUVAnimDual(RpMesh *mesh, RpGameCubeDisplayList *dList,
-                                 RpGameCubeRenderMesh *pipeData) {
+static void MeshRenderUVAnimDual(RpMesh *mesh, RxGameCubeDisplayList *dList,
+                                 RxGameCubePipeData *pipeData) {
     RwBlendFunction srcBlend;
     RwBlendFunction dstBlend;
     /* not used, as in MeshRenderDual */
-    RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
+    RxGameCubeVertexBuffer *vbHeader = (RxGameCubeVertexBuffer *)(pipeData->resEntry + 1);
     MatFXDualData *dualData = &(*MATFXMATERIALGETDATA(mesh->material))->data[1].data.dual;
     MatFXUVAnimData *uvAnimData = &(*MATFXMATERIALGETDATA(mesh->material))->data[0].data.uvAnim;
     Mtx mtx;
@@ -334,10 +334,10 @@ static void MeshRenderUVAnimDual(RpMesh *mesh, RpGameCubeDisplayList *dList,
         GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
     }
     SetSingleTextureWithAlphaComp(mesh->material->texture);
-    GXCallDisplayList(dList->data, dList->size);
+    GXCallDisplayList(dList->displayList, dList->size);
 
     /* the second pass uses the second texture coordinates when the geometry has them */
-    if (pipeData->geometryFlags & rpGEOMETRYTEXTURED2) {
+    if (pipeData->flags & rpGEOMETRYTEXTURED2) {
         if (uvAnimData->dualTransform != NULL) {
             MATFXLOADUVTRANSFORM(mtx, uvAnimData->dualTransform);
             GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX1, GX_TEXMTX0);
@@ -359,7 +359,7 @@ static void MeshRenderUVAnimDual(RpMesh *mesh, RpGameCubeDisplayList *dList,
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)dualData->srcBlendMode);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)dualData->dstBlendMode);
     SetSingleTextureWithAlphaComp(dualData->texture);
-    GXCallDisplayList(dList->data, dList->size);
+    GXCallDisplayList(dList->displayList, dList->size);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)srcBlend);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)dstBlend);
 }
@@ -367,8 +367,8 @@ static void MeshRenderUVAnimDual(RpMesh *mesh, RpGameCubeDisplayList *dList,
 /* Renders a mesh, then its environment map added over it: the map is looked up by the vertex
  * normals in the space of the map's frame, scaled by its coefficient, and weighted by the frame
  * buffer alpha if the material asks for it */
-static void MeshRenderEnvMap(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *objectLTM,
-                             RpGameCubeRenderMesh *pipeData) {
+static void MeshRenderEnvMap(RpMesh *mesh, RxGameCubeDisplayList *dList, RwMatrix *objectLTM,
+                             RxGameCubePipeData *pipeData) {
     MatFXEnvMapData *envMapData = &(*MATFXMATERIALGETDATA(mesh->material))->data[0].data.envMap;
     RwBlendFunction srcBlend;
     RwBlendFunction dstBlend;
@@ -388,7 +388,7 @@ static void MeshRenderEnvMap(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatri
     }
     _rwDlTextureSet(mesh->material->texture, 0);
     _rwDlRenderStateSetZCompLoc(TRUE);
-    GXCallDisplayList(dList->data, dList->size);
+    GXCallDisplayList(dList->displayList, dList->size);
 
     RwRenderStateGet(rwRENDERSTATESRCBLEND, &srcBlend);
     RwRenderStateGet(rwRENDERSTATEDESTBLEND, &dstBlend);
@@ -426,7 +426,7 @@ static void MeshRenderEnvMap(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatri
 
     _rwDlTextureSet(envMapData->texture, 0);
     _rpGCMatFxEnvMatrixSetup(objectLTM, envMapData->frame);
-    GXCallDisplayList(dList->data, dList->size);
+    GXCallDisplayList(dList->displayList, dList->size);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)srcBlend);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)dstBlend);
 }
@@ -435,8 +435,8 @@ static void MeshRenderEnvMap(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatri
  * the bumped texture's alpha is looked up again with texture coordinates offset along the light
  * direction (an indirect stage) to shade the bumps, and the environment map is added weighted by
  * its coefficient or the frame buffer alpha */
-static void MeshRenderBumpMap(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *objectLTM,
-                              RpGameCubeRenderMesh *pipeData, RwBool envMap) {
+static void MeshRenderBumpMap(RpMesh *mesh, RxGameCubeDisplayList *dList, RwMatrix *objectLTM,
+                              RxGameCubePipeData *pipeData, RwBool envMap) {
     MatFXBumpMapData *bumpData = &(*MATFXMATERIALGETDATA(mesh->material))->data[0].data.bumpMap;
     Mtx bumpMtx;
     GXTevStageID i;
@@ -548,12 +548,12 @@ static void MeshRenderBumpMap(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatr
         GXSetTevAlphaOp(i, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     }
     GXSetNumTevStages(i + 1);
-    GXCallDisplayList(dList->data, dList->size);
+    GXCallDisplayList(dList->displayList, dList->size);
     GXSetTevDirect(indStage);
 }
 
-void _rpDlMatFXMeshRender(RpMesh *mesh, RpGameCubeDisplayList *dList, void *object, RwMatrix *ltm,
-                          RpGameCubeRenderMesh *pipeData) {
+void _rpDlMatFXMeshRender(RpMesh *mesh, RxGameCubeDisplayList *dList, void *object, RwMatrix *ltm,
+                          RxGameCubePipeData *pipeData) {
     RpMultiTexture *multiTexture = RpMaterialGetMultiTexture(mesh->material, rwID_GAMECUBE);
     rpMatFXMaterialData *matFXData;
 
@@ -603,11 +603,11 @@ void _rpDlMatFXMeshRender(RpMesh *mesh, RpGameCubeDisplayList *dList, void *obje
 
 /* Instances an atomic, with binormals and tangents in a vertex format that holds them when its
  * meshes' multi-texture effects need them */
-RpAtomic *_rpGCMatFXAtomicInstanceCallBack(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData) {
+RpAtomic *_rpGCMatFXAtomicInstanceCallBack(RpAtomic *atomic, RxGameCubePipeData *pipeData) {
     if (_rpGameCubeMTPipeDataQueryNBTs(pipeData)) {
         RwInt32 instOpt;
         RpGeometry *geom = atomic->geometry;
-        RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geom);
+        RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geom);
 
         if (vtxFmt == NULL) {
             RpGameCubeGeometrySetVtxFmt(geom, _rpGCMatFXVtxFmtNBT);
@@ -631,12 +631,12 @@ RpAtomic *_rpGCMatFXAtomicInstanceCallBack(RpAtomic *atomic, RpGameCubeRenderMes
 
 /* Reinstances an atomic, rebuilding its binormals and tangents when its vertices, normals or
  * texture coordinates changed or it is morphing */
-RpAtomic *_rpGCMatFXAtomicReinstanceCallBack(RpAtomic *atomic, RpGameCubeRenderMesh *pipeData) {
+RpAtomic *_rpGCMatFXAtomicReinstanceCallBack(RpAtomic *atomic, RxGameCubePipeData *pipeData) {
     RpGeometry *geometry = atomic->geometry;
-    RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
+    RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
     RwBool regenNBTs = FALSE;
 
-    if (vtxFmt != NULL && vtxFmt->normalNbt != 0 && (geometry->flags & rpGEOMETRYNORMALS)) {
+    if (vtxFmt != NULL && vtxFmt->nbt != 0 && (geometry->flags & rpGEOMETRYNORMALS)) {
         RwUInt32 locked =
             geometry->lockedSinceLastInst & (rpGEOMETRYLOCKPOLYGONS | rpGEOMETRYLOCKVERTICES |
                                              rpGEOMETRYLOCKNORMALS | rpGEOMETRYLOCKTEXCOORDS);
@@ -656,14 +656,14 @@ RpAtomic *_rpGCMatFXAtomicReinstanceCallBack(RpAtomic *atomic, RpGameCubeRenderM
 /* Instances a world sector, with binormals and tangents when the world's vertex format holds
  * them */
 RpWorldSector *_rpGCMatFXSectorInstanceCallBack(RpWorldSector *sector,
-                                                RpGameCubeRenderMesh *pipeData) {
-    RpGameCubeVertexFormat *vtxFmt;
+                                                RxGameCubePipeData *pipeData) {
+    RpGameCubeVtxFmt *vtxFmt;
 
     if (_rxGCSectorDefaultInstanceCallback(sector, pipeData) == NULL) {
         return NULL;
     }
     vtxFmt = GAMECUBEWORLDVERTEXFORMAT(RwEngineInstance->curWorld);
-    if (vtxFmt != NULL && vtxFmt->normalNbt != 0) {
+    if (vtxFmt != NULL && vtxFmt->nbt != 0) {
         RwUInt32 numVerts = sector->numVertices;
 
         _rpGameCubeMTPipeDataCalcNBTs(pipeData, vtxFmt, numVerts);
@@ -674,22 +674,22 @@ RpWorldSector *_rpGCMatFXSectorInstanceCallBack(RpWorldSector *sector,
 /* Renders an atomic's or world sector's meshes with their material effects. A world sector whose
  * positions are fixed point is drawn relative to its box's corner, truncated toward zero to a
  * multiple of the fixed point step (x - fmod(x, step)). */
-void *_rpGCMatFXRenderCallback(void *object, RpGameCubeRenderMesh *pipeData) {
+void *_rpGCMatFXRenderCallback(void *object, RxGameCubePipeData *pipeData) {
     RwInt32 numMeshes;
-    RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
-    RpGameCubeDisplayList *dList = RPGAMECUBEINSTANCEDISPLAYLISTS(vbHeader);
+    RxGameCubeVertexBuffer *vbHeader = (RxGameCubeVertexBuffer *)(pipeData->resEntry + 1);
+    RxGameCubeDisplayList *dList = RPGAMECUBEINSTANCEDISPLAYLISTS(vbHeader);
     RpMesh *mesh;
     RwMatrix *ltm;
-    RpGameCubeVertexFormat *vtxFmt;
+    RpGameCubeVtxFmt *vtxFmt;
     RwMatrix offsetMatrix;
 
-    vbHeader->syncToken = _RwDlTokenCurrent;
+    vbHeader->token = _RwDlTokenCurrent;
     if (((RwObject *)object)->type == rpATOMIC) {
-        ltm = RwFrameGetLTM(((RpAtomic *)object)->object.parent);
+        ltm = RwFrameGetLTM(((RpAtomic *)object)->object.object.parent);
         vtxFmt = GAMECUBEVERTEXFORMAT(((RpAtomic *)object)->geometry);
     } else {
         vtxFmt = GAMECUBEWORLDVERTEXFORMAT(RwEngineInstance->curWorld);
-        if (vtxFmt != NULL && vtxFmt->posType != rpF32) {
+        if (vtxFmt != NULL && vtxFmt->pos != rpF32) {
             RwReal scale;
             RwReal recipScale;
             RwV3d *inf;
@@ -708,7 +708,7 @@ void *_rpGCMatFXRenderCallback(void *object, RpGameCubeRenderMesh *pipeData) {
     }
 
     _rwDlVtxFmtSetup(vtxFmt, pipeData);
-    if (pipeData->geometryFlags & rpGEOMETRYNORMALS) {
+    if (pipeData->flags & rpGEOMETRYNORMALS) {
         _rwDlTransformSetup(ltm, TRUE);
     } else {
         _rwDlTransformSetup(ltm, FALSE);

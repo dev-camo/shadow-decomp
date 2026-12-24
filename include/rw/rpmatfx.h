@@ -158,16 +158,16 @@ const RpMaterial *RpMatFXMaterialGetUVTransformMatrices(const RpMaterial *materi
 /* GameCube rendering */
 void _rpDlMatFXStateCacheInit(void); /* resets the material effects render state */
 /* renders a mesh with material effects */
-void _rpDlMatFXMeshRender(RpMesh *mesh, RpGameCubeDisplayList *dList, void *object, RwMatrix *ltm,
-                          RpGameCubeRenderMesh *pipeData);
+void _rpDlMatFXMeshRender(RpMesh *mesh, RxGameCubeDisplayList *dList, void *object, RwMatrix *ltm,
+                          RxGameCubePipeData *pipeData);
 /* the vertex format of material effects geometries */
-extern RpGameCubeVertexFormat *_rpGCMatFXVtxFmtNBT;
+extern RpGameCubeVtxFmt *_rpGCMatFXVtxFmtNBT;
 /* builds the binormals and tangents of a skinned geometry's render mesh */
-void _rpGameCubeMTPipeDataCalcNBTs(RpGameCubeRenderMesh *pipeData, RpGameCubeVertexFormat *vtxFmt,
+void _rpGameCubeMTPipeDataCalcNBTs(RxGameCubePipeData *pipeData, RpGameCubeVtxFmt *vtxFmt,
                                    RwInt32 numVerts);
 /* whether any of a render mesh's materials has a GameCube multi-texture effect that needs
  * binormals and tangents */
-RwBool _rpGameCubeMTPipeDataQueryNBTs(RpGameCubeRenderMesh *pipeData);
+RwBool _rpGameCubeMTPipeDataQueryNBTs(RxGameCubePipeData *pipeData);
 
 /* platform pipelines and render setup */
 RwBool _rpMatFXPipelinesCreate(void);
@@ -731,7 +731,7 @@ CHECK_SIZEOF(MTEffectGameCubeIndirect, 0x20);
 /* A GameCube material's platform data: callbacks around rendering it with its effect (name
  * inferred) */
 typedef void (*MTGameCubeRenderCallBack)(RpMaterial *material, RpAtomic *atomic,
-                                         RpGameCubeRenderMesh *renderMesh, void *data);
+                                         RxGameCubePipeData *renderMesh, void *data);
 typedef struct MTGameCubeMaterialData {
     /* 0x0 */ MTGameCubeRenderCallBack preRender;
     /* 0x4 */ MTGameCubeRenderCallBack postRender;
@@ -750,8 +750,8 @@ void RpGameCubeTevIndUnpack(MTEffectGameCubeIndirect *indirect, const RwUInt32 *
 RwBool _rpGameCubeMTPipePluginAttach(void); /* registers the GameCube engine plugin */
 
 /* renders a mesh with its material's GameCube multi-texture effect */
-void _rpGameCubeMTMeshRenderCallBack(RpGameCubeDisplayList *displayList, RpMaterial *material,
-                                     RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh,
+void _rpGameCubeMTMeshRenderCallBack(RxGameCubeDisplayList *displayList, RpMaterial *material,
+                                     RpAtomic *atomic, RxGameCubePipeData *renderMesh,
                                      RwMatrix *ltm);
 RwBool _rpMultiTexturePlatformPluginsAttach(void); /* attaches the GameCube multi-texturing */
 

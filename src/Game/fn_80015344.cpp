@@ -211,7 +211,7 @@ static RwFrame *fn_80015470(RwFrame *frame, void *data) {
 
 static RpAtomic *fn_80015354(RpAtomic *atomic, void *data) {
     (void)data;
-    RwMatrix *ltm = RwFrameGetLTM(static_cast<RwFrame *>(atomic->object.parent));
+    RwMatrix *ltm = RwFrameGetLTM(RpAtomicGetFrame(atomic));
     RwV3dTransformPoint(&atomic->worldBoundingSphere.center, &atomic->boundingSphere.center, ltm);
 
     RwReal rightLenSq =

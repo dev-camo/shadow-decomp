@@ -195,9 +195,7 @@ CHECK_SIZEOF(RpInterpolator, 0x14);
 
 /* An atomic (0x70 bytes) */
 struct RpAtomic {
-    /* 0x00 */ RwObject object; /* the parent is the atomic's frame */
-    /* 0x08 */ RwLLLink lFrame; /* in the frame's object list */
-    /* 0x10 */ RwObjectHasFrameSyncFunction sync;
+    /* 0x00 */ RwObjectHasFrame object; /* its parent is the atomic's frame */
     /* 0x14 */ RwResEntry *repEntry;
     /* 0x18 */ RpGeometry *geometry;
     /* 0x1C */ RwSphere boundingSphere;
@@ -227,11 +225,11 @@ struct RpClump {
 CHECK_SIZEOF(struct RpClump, 0x2C);
 
 /* The clump plugin data of a light or camera (0xC bytes) */
-typedef struct RpClumpObjectExtension {
+typedef struct RpClumpCameraExt {
     /* 0x0 */ RpClump *clump;
     /* 0x4 */ RwLLLink inClumpLink;
-} RpClumpObjectExtension;
-CHECK_SIZEOF(RpClumpObjectExtension, 0xC);
+} RpClumpCameraExt;
+CHECK_SIZEOF(RpClumpCameraExt, 0xC);
 
 /* A node of a world's sector tree: a plane sector (type: the split axis as a byte offset into an
  * RwV3d) or, with a negative type, a world sector. */
@@ -492,6 +490,13 @@ void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic);
           : (void)0),                                                                              \
      &(atomic)->boundingSphere)
 
+/* The frame that an atomic is attached to */
+#define RpAtomicGetFrame(atomic) ((RwFrame *)(atomic)->object.object.parent)
+
+/* An atomic's flags, such as rpATOMICRENDER */
+#define RpAtomicGetFlags(atomic) ((atomic)->object.object.flags)
+#define RpAtomicSetFlags(atomic, newFlags) ((atomic)->object.object.flags = (RwUInt8)(newFlags))
+
 /* RpAtomicSetGeometry flags */
 #define rpATOMICSAMEBOUNDINGSPHERE 0x1
 
@@ -507,9 +512,7 @@ RpClump *RpClumpStreamRead(RwStream *stream);
 /* A light (0x40 bytes): its object subtype is the light type and its private flag says whether its
  * colour is white */
 typedef struct RpLight {
-    /* 0x00 */ RwObject object; /* the parent is the light's frame */
-    /* 0x08 */ RwLLLink lFrame;
-    /* 0x10 */ RwObjectHasFrameSyncFunction sync;
+    /* 0x00 */ RwObjectHasFrame object; /* its parent is the light's frame */
     /* 0x14 */ RwReal radius;
     /* 0x18 */ RwRGBAReal color;
     /* 0x28 */ RwReal minusCosAngle;
@@ -563,8 +566,8 @@ typedef enum RpLightType {
     rpLIGHTTYPEFORCEENUMSIZEINT = 0x7FFFFFFF
 } RpLightType;
 
-#define RpLightGetType(light) ((RpLightType)(light)->object.subType)
-#define RpLightGetFrame(light) ((RwFrame *)(light)->object.parent)
+#define RpLightGetType(light) ((RpLightType)(light)->object.object.subType)
+#define RpLightGetFrame(light) ((RwFrame *)(light)->object.object.parent)
 
 /* What a light lights */
 typedef enum RpLightFlag {
@@ -588,11 +591,11 @@ RpLight *RpLightSetConeAngle(RpLight *light, RwReal angle);
 RpWorld *RpLightGetWorld(const RpLight *light);
 
 /* The geometries of a clump stream (8 bytes) */
-typedef struct RpGeometryList {
+typedef struct rpGeometryList {
     /* 0x0 */ RpGeometry **geometries;
     /* 0x4 */ RwInt32 numGeoms;
-} RpGeometryList;
-CHECK_SIZEOF(RpGeometryList, 0x8);
+} rpGeometryList;
+CHECK_SIZEOF(rpGeometryList, 0x8);
 
 RpGeometry *RpGeometryStreamRead(RwStream *stream);
 RpGeometry *RpGeometryAddRef(RpGeometry *geometry); /* add a reference */
@@ -734,31 +737,31 @@ RwInt32 RpWorldRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCall
                                     RwPluginDataChunkGetSizeCallBack getSizeCB);
 
 /* GameCube: the vertex format of a geometry (0x18 bytes, reference counted), kept in the geometry
- * plugin data at _rpDlGeomVtxFmtOffset. The types are GX component types and the position and
- * texture coordinate fractions are GX fractional bits (inferred). */
-typedef struct RpGameCubeVertexFormat {
-    /* 0x00 */ RwUInt8 posType;
-    /* 0x01 */ RwUInt8 normalType;
-    /* 0x02 */ RwUInt8 texCoordType[8];
-    /* 0x0A */ RwUInt8 colorType;
-    /* 0x0B */ RwUInt8 field_0xB;
+ * plugin data at _rpDlGeomVtxFmtOffset. The types are GX component types (pos, norm, texCoord,
+ * preLight) and the position and texture coordinate fractions are GX fractional bits. */
+typedef struct RpGameCubeVtxFmt {
+    /* 0x00 */ RwUInt8 pos;
+    /* 0x01 */ RwUInt8 norm;
+    /* 0x02 */ RwUInt8 texCoord[8];
+    /* 0x0A */ RwUInt8 preLight;
+    /* 0x0B */ RwUInt8 format;
     /* 0x0C */ RwUInt8 posFrac;
-    /* 0x0D */ RwUInt8 normalNbt; /* nonzero: normals, binormals and tangents (inferred) */
+    /* 0x0D */ RwUInt8 nbt; /* nonzero: normals, binormals and tangents */
     /* 0x0E */ RwUInt8 texCoordFrac[8];
-    /* 0x16 */ RwUInt16 refCount;
-} RpGameCubeVertexFormat;
-CHECK_SIZEOF(RpGameCubeVertexFormat, 0x18);
+    /* 0x16 */ RwUInt16 refCnt;
+} RpGameCubeVtxFmt;
+CHECK_SIZEOF(RpGameCubeVtxFmt, 0x18);
 
 extern RwInt32 _rpDlGeomVtxFmtOffset; /* geometry plugin offset of the vertex format */
 
 #define GAMECUBEVERTEXFORMAT(geometry)                                                             \
-    (*RWPLUGINOFFSET(RpGameCubeVertexFormat *, geometry, _rpDlGeomVtxFmtOffset))
+    (*RWPLUGINOFFSET(RpGameCubeVtxFmt *, geometry, _rpDlGeomVtxFmtOffset))
 
 extern RwInt32 _rpDlWorldVtxFmtOffset; /* world plugin offset of the vertex format */
 
 /* the world plugin offset of a world's vertex format */
 #define GAMECUBEWORLDVERTEXFORMAT(world)                                                           \
-    (*RWPLUGINOFFSET(RpGameCubeVertexFormat *, world, _rpDlWorldVtxFmtOffset))
+    (*RWPLUGINOFFSET(RpGameCubeVtxFmt *, world, _rpDlWorldVtxFmtOffset))
 
 /* GameCube: the component types of a vertex format's positions, normals and texture coordinates */
 typedef enum RpGameCubeCompType {
@@ -782,41 +785,40 @@ typedef enum RpGameCubeColorCompType {
 } RpGameCubeColorCompType;
 
 /* vertex formats */
-RpGameCubeVertexFormat *RpGameCubeVtxFmtCreate(void);
-void RpGameCubeVtxFmtInit(RpGameCubeVertexFormat *fmt); /* initializes */
-void RpGameCubeVtxFmtSetPosition(RpGameCubeVertexFormat *fmt, RpGameCubeCompType type,
-                                 RwUInt8 frac);
-void RpGameCubeVtxFmtSetNormal(RpGameCubeVertexFormat *fmt, RpGameCubeCompType type, RwBool nbt);
+RpGameCubeVtxFmt *RpGameCubeVtxFmtCreate(void);
+void RpGameCubeVtxFmtInit(RpGameCubeVtxFmt *fmt); /* initializes */
+void RpGameCubeVtxFmtSetPosition(RpGameCubeVtxFmt *fmt, RpGameCubeCompType type, RwUInt8 frac);
+void RpGameCubeVtxFmtSetNormal(RpGameCubeVtxFmt *fmt, RpGameCubeCompType type, RwBool nbt);
 /* colors */
-void RpGameCubeVtxFmtSetPreLight(RpGameCubeVertexFormat *fmt, RpGameCubeColorCompType type);
+void RpGameCubeVtxFmtSetPreLight(RpGameCubeVtxFmt *fmt, RpGameCubeColorCompType type);
 /* texture coordinates */
-void RpGameCubeVtxFmtSetTexCoord(RpGameCubeVertexFormat *fmt, RwTextureCoordinateIndex index,
+void RpGameCubeVtxFmtSetTexCoord(RpGameCubeVtxFmt *fmt, RwTextureCoordinateIndex index,
                                  RpGameCubeCompType type, RwUInt8 frac);
-void RpGameCubeGeometrySetVtxFmt(RpGeometry *geometry, RpGameCubeVertexFormat *fmt); /* attach */
-void RpGameCubeVtxFmtDestroy(RpGameCubeVertexFormat *fmt);                           /* release */
+void RpGameCubeGeometrySetVtxFmt(RpGeometry *geometry, RpGameCubeVtxFmt *fmt); /* attach */
+void RpGameCubeVtxFmtDestroy(RpGameCubeVtxFmt *fmt);                           /* release */
 /* attaches the plugin that holds the formats of geometries and worlds: TRUE on success */
 RwBool _rpDlVtxFmtPluginAttach(void);
 
 /* GameCube: a vertex descriptor of instanced data: the buffer of one GX vertex attribute, the
  * attribute, its stride, and how it is sent (the GXSetVtxDesc mode); the component format comes
- * from the geometry's RpGameCubeVertexFormat */
-typedef struct RpGameCubeVertexDescriptor {
-    /* 0x0 */ void *data;
-    /* 0x4 */ RwUInt8 attribute; /* GX_VA_* */
+ * from the geometry's RpGameCubeVtxFmt */
+typedef struct RxGameCubeVertexAttr {
+    /* 0x0 */ void *array;
+    /* 0x4 */ RwUInt8 attr; /* GX_VA_* */
     /* 0x5 */ RwUInt8 stride;
-    /* 0x6 */ RwUInt8 type; /* GXAttrType: the descriptor mode, e.g. GX_INDEX8 or GX_INDEX16 */
-    /* 0x7 */ RwUInt8 field_0x7;
-} RpGameCubeVertexDescriptor;
-CHECK_SIZEOF(RpGameCubeVertexDescriptor, 0x8);
+    /* 0x6 */ RwUInt8 indexType; /* GXAttrType: the descriptor mode, e.g. GX_INDEX8 or GX_INDEX16 */
+    /* 0x7 */ RwUInt8 pad[1];
+} RxGameCubeVertexAttr;
+CHECK_SIZEOF(RxGameCubeVertexAttr, 0x8);
 
-typedef struct RpGameCubeInstanceData RpGameCubeInstanceData;
+typedef struct RxGameCubeVertexBuffer RxGameCubeVertexBuffer;
 
-/* GameCube: a built stream: its distinct values and their number (inferred) */
-typedef struct RpGameCubeBuiltStream {
+/* GameCube: a built stream: its distinct values and their number */
+typedef struct rwGCNVtxDataRemapped {
     /* 0x0 */ void *data;
-    /* 0x4 */ RwUInt32 count;
-} RpGameCubeBuiltStream;
-CHECK_SIZEOF(RpGameCubeBuiltStream, 0x8);
+    /* 0x4 */ RwUInt32 num;
+} rwGCNVtxDataRemapped;
+CHECK_SIZEOF(rwGCNVtxDataRemapped, 0x8);
 
 /* GameCube: the type of a source vertex stream's elements. The names are those of the debug build
  * of another GameCube game with this version of the library. */
@@ -836,28 +838,27 @@ typedef enum rwDataType {
 } rwDataType;
 
 /* GameCube: a source vertex stream for building instanced data: its data, the type of its elements,
- * and the other streams whose indices go with it (-1 ends the list) (inferred) */
-typedef struct RpGameCubeStreamSource {
+ * and the other streams whose indices go with it (-1 ends the list) */
+typedef struct rwGCNVtxData {
     /* 0x00 */ void *data;
     /* 0x04 */ rwDataType type;
-    /* 0x08 */ RwInt8 dependencies[16];
-} RpGameCubeStreamSource;
-CHECK_SIZEOF(RpGameCubeStreamSource, 0x18);
+    /* 0x08 */ RwInt8 dep[16];
+} rwGCNVtxData;
+CHECK_SIZEOF(rwGCNVtxData, 0x18);
 
 /* GameCube: the duplicate values of a source stream: for each vertex, the earlier vertex with an
- * equal value, or -1 for a distinct value, and the number of distinct values (inferred) */
-typedef struct RpGameCubeStreamRemap {
-    /* 0x0 */ RwInt32 *remap;
-    /* 0x4 */ RwUInt32 numValues;
-} RpGameCubeStreamRemap;
-CHECK_SIZEOF(RpGameCubeStreamRemap, 0x8);
+ * equal value, or -1 for a distinct value, and the number of distinct values */
+typedef struct rwGCNVtxDataMap {
+    /* 0x0 */ RwInt32 *map;
+    /* 0x4 */ RwUInt32 num;
+} rwGCNVtxDataMap;
+CHECK_SIZEOF(rwGCNVtxDataMap, 0x8);
 
 /* building instanced data from source streams */
-RpGameCubeStreamRemap *VertexDataCreateMaps(RpGameCubeStreamSource *streams, RwUInt32 numStreams,
-                                            RwUInt32 numVertices);
-RpGameCubeBuiltStream *VertexDataCreateRemapped(RpGameCubeStreamRemap *remaps,
-                                                RpGameCubeStreamSource *streams,
-                                                RwUInt32 numStreams, RwUInt32 numVertices);
+rwGCNVtxDataMap *VertexDataCreateMaps(rwGCNVtxData *streams, RwUInt32 numStreams,
+                                      RwUInt32 numVertices);
+rwGCNVtxDataRemapped *VertexDataCreateRemapped(rwGCNVtxDataMap *remaps, rwGCNVtxData *streams,
+                                               RwUInt32 numStreams, RwUInt32 numVertices);
 /* a stream's indices of a mesh, before and after they are remapped. A debug build of another
  * GameCube game with this version of the library has both records */
 typedef struct rwGCNIndexData {
@@ -871,39 +872,38 @@ typedef struct rwGCNIndexDataRemapped {
 CHECK_SIZEOF(rwGCNIndexDataRemapped, 0x4);
 
 /* each stream's indices into its built values for a mesh */
-rwGCNIndexDataRemapped *IndexDataCreateRemapped(RpGameCubeStreamRemap *remaps,
-                                                rwGCNIndexData *indices, RwUInt32 numStreams,
-                                                RwUInt32 numIndices);
+rwGCNIndexDataRemapped *IndexDataCreateRemapped(rwGCNVtxDataMap *remaps, rwGCNIndexData *indices,
+                                                RwUInt32 numStreams, RwUInt32 numIndices);
 /* counts the strips that a triangle strip is split into at its degenerate triangles, and the
  * indices in them; with preserveWindingOrder some degenerate triangles stay, so that every strip
  * keeps its winding */
 void _rwGCNTriStripGetStats(RxVertexIndex *indices, RwUInt32 numIndices, RwUInt32 *numStripsOut,
                             RwUInt32 *numIndicesOut, RwBool preserveWindingOrder);
-RpGameCubeVertexFormat *_rpGameCubeVtxFmtGetDefault(void); /* the default vertex format */
+RpGameCubeVtxFmt *_rpGameCubeVtxFmtGetDefault(void); /* the default vertex format */
 
-/* GameCube: a builder of GX vertex descriptors and formats (0x20 bytes, inferred); the vertex
- * attribute format and descriptor are kept in the layouts of the GX VAT A, B and C registers and
- * the VCD low and high registers */
-typedef struct RpGameCubeVertexDescBuilder {
-    /* 0x00 */ RwInt32 vertexFormat; /* GXVtxFmt */
-    /* 0x04 */ RwUInt32 vat[3];
-    /* 0x10 */ RwUInt32 vcd[2];
-    /* the colours, normals and texture coordinates of the GX XF vertex specification
-     * (inferred) */
-    /* 0x18 */ RwUInt32 xfSpecs;
-    /* 0x1C */ RwUInt8 numAttributes; /* the vertex descriptors the instanced data takes */
-    /* 0x1D */ RwUInt8 field_0x1D[0x3];
-} RpGameCubeVertexDescBuilder;
-CHECK_SIZEOF(RpGameCubeVertexDescBuilder, 0x20);
+/* GameCube: a builder of GX vertex descriptors and formats (0x20 bytes); the vertex attribute
+ * format and descriptor are kept in the layouts of the GX VAT A, B and C registers and the VCD low
+ * and high registers */
+typedef struct rwVertexDescriptor {
+    /* 0x00 */ RwUInt32 VATID; /* GXVtxFmt */
+    /* 0x04 */ RwUInt32 VATRegA;
+    /* 0x08 */ RwUInt32 VATRegB;
+    /* 0x0C */ RwUInt32 VATRegC;
+    /* 0x10 */ RwUInt32 VCDRegLO;
+    /* 0x14 */ RwUInt32 VCDRegHI;
+    /* 0x18 */ RwUInt32 XFRegINVTXSPEC; /* how many colours, normals and texture coordinates */
+    /* 0x1C */ RwUInt8 numAttrArrays;   /* the vertex descriptors the instanced data takes */
+    /* 0x1D */ RwUInt8 pad[0x3];
+} rwVertexDescriptor;
+CHECK_SIZEOF(rwVertexDescriptor, 0x20);
 
 /* the byte sizes of a vertex's attributes in a builder's format */
-RwUInt32 rwGCNPosGetSize(const RpGameCubeVertexDescBuilder *builder); /* position */
-RwUInt32 rwGCNNrmGetSize(const RpGameCubeVertexDescBuilder *builder); /* normal */
-RwUInt32 rwGCNClrGetSize(const RpGameCubeVertexDescBuilder *builder, RwUInt8 channel); /* colour */
-RwUInt32 rwGCNTexGetSize(const RpGameCubeVertexDescBuilder *builder,
-                         RwUInt8 set); /* texture coordinates */
+RwUInt32 rwGCNPosGetSize(const rwVertexDescriptor *builder);                  /* position */
+RwUInt32 rwGCNNrmGetSize(const rwVertexDescriptor *builder);                  /* normal */
+RwUInt32 rwGCNClrGetSize(const rwVertexDescriptor *builder, RwUInt8 channel); /* colour */
+RwUInt32 rwGCNTexGetSize(const rwVertexDescriptor *builder, RwUInt8 set); /* texture coordinates */
 
-void _rwVertexDescriptorInit(RpGameCubeVertexDescBuilder *builder); /* initializes */
+void _rwVertexDescriptorInit(rwVertexDescriptor *builder); /* initializes */
 
 /* GameCube: the vertex attributes, with GX's values (GXAttr) */
 typedef enum rwGCNVertexAttribute {
@@ -974,65 +974,62 @@ typedef enum rwGCNAttrType {
 } rwGCNAttrType;
 
 /* starts */
-void _rwGCNVertexDescSetVAT(RpGameCubeVertexDescBuilder *builder, RwInt32 vertexFormat);
+void _rwGCNVertexDescSetVAT(rwVertexDescriptor *builder, RwInt32 vertexFormat);
 /* sets an attribute's format */
-void _rwGCNVertexDescSetElementAttr(RpGameCubeVertexDescBuilder *builder,
-                                    rwGCNVertexAttribute attribute, rwGCNCompCnt count,
-                                    rwGCNCompType type, RwUInt8 frac);
+void _rwGCNVertexDescSetElementAttr(rwVertexDescriptor *builder, rwGCNVertexAttribute attribute,
+                                    rwGCNCompCnt count, rwGCNCompType type, RwUInt8 frac);
 /* sets an attribute's descriptor mode */
-void _rwGCNVertexDescSetElementDesc(RpGameCubeVertexDescBuilder *builder,
-                                    rwGCNVertexAttribute attribute, rwGCNAttrType mode);
+void _rwGCNVertexDescSetElementDesc(rwVertexDescriptor *builder, rwGCNVertexAttribute attribute,
+                                    rwGCNAttrType mode);
 /* finishes */
-void _rwGCNVertexDescSetNumIndexedAttr(RpGameCubeVertexDescBuilder *builder, RwUInt8 numAttributes);
+void _rwGCNVertexDescSetNumIndexedAttr(rwVertexDescriptor *builder, RwUInt8 numAttributes);
 
-/* GameCube: the source of a geometry's vertex attributes, indexed by GX attribute (inferred) */
-typedef struct RpGameCubeVertexSource {
-    /* 0x00 */ RwUInt32 numElements[26];
+/* GameCube: the source of a geometry's vertex attributes, indexed by GX attribute */
+typedef struct rwGCNVertexBufferData {
+    /* 0x00 */ RwUInt32 num[26];
     /* 0x68 */ void *data[26];
-} RpGameCubeVertexSource;
-CHECK_SIZEOF(RpGameCubeVertexSource, 0xD0);
+} rwGCNVertexBufferData;
+CHECK_SIZEOF(rwGCNVertexBufferData, 0xD0);
 
-/* GameCube: the indices of a mesh's vertex attributes, indexed by GX attribute (inferred) */
-typedef struct RpGameCubeIndexSource {
-    /* 0x00 */ void *indices[26];
-} RpGameCubeIndexSource;
-CHECK_SIZEOF(RpGameCubeIndexSource, 0x68);
+/* GameCube: the indices of a mesh's vertex attributes, indexed by GX attribute */
+typedef struct rwGCNDisplayListData {
+    /* 0x00 */ void *data[26];
+} rwGCNDisplayListData;
+CHECK_SIZEOF(rwGCNDisplayListData, 0x68);
 
-/* GameCube: a mesh's display list (inferred) */
-typedef struct RpGameCubeDisplayList {
-    /* 0x0 */ void *data;
+/* GameCube: a mesh's display list */
+typedef struct RxGameCubeDisplayList {
+    /* 0x0 */ void *displayList;
     /* 0x4 */ RwUInt32 size;
-} RpGameCubeDisplayList;
-CHECK_SIZEOF(RpGameCubeDisplayList, 0x8);
+} RxGameCubeDisplayList;
+CHECK_SIZEOF(RxGameCubeDisplayList, 0x8);
 
 /* Whether an attribute is sent as an index into an array */
 #define GAMECUBEATTRIBUTEINDEXED(type) ((type) == GX_INDEX8 || (type) == GX_INDEX16)
 
 /* building GameCube instanced data and display lists */
 /* the vertex data header size */
-RwUInt32 _rwGCNVertexBufferHeaderGetSize(RpGameCubeVertexDescBuilder *builder);
-RwUInt32 _rwGCNDisplayListGetSize(const RpGameCubeVertexDescBuilder *builder, RwUInt32 numStrips,
+RwUInt32 _rwGCNVertexBufferHeaderGetSize(rwVertexDescriptor *builder);
+RwUInt32 _rwGCNDisplayListGetSize(const rwVertexDescriptor *builder, RwUInt32 numStrips,
                                   RwUInt32 numIndices);
-RwUInt32 _rwGCNVertexBufferGetSize(RpGameCubeVertexDescBuilder *builder,
-                                   RpGameCubeVertexSource *source);
-void _rwGCNDisplayListInitialize(RpGameCubeDisplayList *displayList, RwInt32 meshIndex,
+RwUInt32 _rwGCNVertexBufferGetSize(rwVertexDescriptor *builder, rwGCNVertexBufferData *source);
+void _rwGCNDisplayListInitialize(RxGameCubeDisplayList *displayList, RwInt32 meshIndex,
                                  RwUInt32 size, void *data);
 /* the bytes of a vertex in a display list */
-RwUInt32 _rwGCNDisplayListGetStride(const RpGameCubeVertexDescBuilder *builder);
+RwUInt32 _rwGCNDisplayListGetStride(const rwVertexDescriptor *builder);
 /* writes a mesh's display list. removeDegen: whether the indices are a triangle strip that is to be
  * split at its degenerate triangles; preserveWindingOrder: whether the strips keep the winding of
  * the triangles in it; primTypeVAT: the byte that starts each strip, the GX primitive with the
  * vertex format in its low three bits (all callers pass format 0) */
-void _rwGCNDisplayListFill(RpGameCubeVertexDescBuilder *vtxDesc, RpGameCubeDisplayList *displayList,
-                           RpGameCubeIndexSource *displayListData, RwUInt32 numIndices,
+void _rwGCNDisplayListFill(rwVertexDescriptor *vtxDesc, RxGameCubeDisplayList *displayList,
+                           rwGCNDisplayListData *displayListData, RwUInt32 numIndices,
                            RwBool removeDegen, RwUInt32 stride, RwBool preserveWindingOrder,
                            RwUInt8 primTypeVAT, const RwV3d *posOrigin);
-void _rwGCNVertexBufferInitialize(RpGameCubeVertexDescBuilder *builder,
-                                  RpGameCubeInstanceData *instance, RpGameCubeVertexSource *source,
-                                  void *vertexData);
+void _rwGCNVertexBufferInitialize(rwVertexDescriptor *builder, RxGameCubeVertexBuffer *instance,
+                                  rwGCNVertexBufferData *source, void *vertexData);
 /* compressedNormals: the normals are RpVertexNormal rather than RwV3d */
-void _rwGCNVertexBufferFill(RpGameCubeVertexDescBuilder *builder, RpGameCubeInstanceData *instance,
-                            RpGameCubeVertexSource *source, RwBool compressedNormals,
+void _rwGCNVertexBufferFill(rwVertexDescriptor *builder, RxGameCubeVertexBuffer *instance,
+                            rwGCNVertexBufferData *source, RwBool compressedNormals,
                             const RwV3d *origin);
 /* the GX draw sync token last read back from GX, also stamped on instances and rasters. Volatile:
  * the token test (_rwDlTokenQueryDone) stores it and rereads it with no store in between, which
@@ -1041,30 +1038,29 @@ extern volatile RwUInt16 _RwDlTokenLastSeen;
 
 /* GameCube: the instanced data of a geometry that follows its resource entry: its vertex
  * descriptors, then a display list record per mesh after the variable descriptor table; only the
- * mapped members are used (inferred) */
-struct RpGameCubeInstanceData {
-    /* 0x00 */ RwUInt16 syncToken; /* GX draw sync token of the last draw */
-    /* 0x02 */ RwUInt16 serialNum; /* of the geometry's mesh header */
+ * mapped members are used */
+struct RxGameCubeVertexBuffer {
+    /* 0x00 */ RwUInt16 token;        /* GX draw sync token of the last draw */
+    /* 0x02 */ RwUInt16 serialNumber; /* of the geometry's mesh header */
     /* 0x04 */ RwUInt32 flags;
-    /* 0x08 */ RwInt32 numVertexDescriptors;
-    /* 0x0C */ RpGameCubeVertexDescriptor vertexDescriptors[1]; /* numVertexDescriptors entries */
+    /* 0x08 */ RwUInt32 numAttrArrays;
+    /* 0x0C */ RxGameCubeVertexAttr attr[1]; /* numAttrArrays entries */
 };
-CHECK_SIZEOF(struct RpGameCubeInstanceData, 0x14);
+CHECK_SIZEOF(struct RxGameCubeVertexBuffer, 0x14);
 
-/* RpGameCubeInstanceData flags: the instanced prelit colours have alpha (inferred) */
+/* RxGameCubeVertexBuffer flags: the instanced prelit colours have alpha (inferred) */
 #define rpGAMECUBEINSTANCEPRELITALPHA 0x1
 
 /* The display list records of the meshes, which follow the instance's vertex descriptors.
  *
  * Matching workaround: written as the second descriptor's address plus the remaining descriptors.
- * The natural form &vertexDescriptors[numVertexDescriptors] changes the code of all five
- * consumers (_rpSkinMainResEntryCB, _rpSkinMatFXAtomicInstanceCallBack, _rpNativeRead,
- * _rxGCChannelMaterialSetup, TriStripNBTDataSetup8). It is right only while
- * RpGameCubeVertexDescriptor and RpGameCubeDisplayList have the same size (both 8 bytes, checked
- * above). Revisit when the instance record is mapped beyond its first descriptor. */
+ * The natural form &attr[numAttrArrays] changes the code of all five consumers
+ * (_rpSkinMainResEntryCB, _rpSkinMatFXAtomicInstanceCallBack, _rpNativeRead,
+ * _rxGCChannelMaterialSetup, TriStripNBTDataSetup8). It is right only while RxGameCubeVertexAttr
+ * and RxGameCubeDisplayList have the same size (both 8 bytes, checked above). Revisit when the
+ * instance record is mapped beyond its first descriptor. */
 #define RPGAMECUBEINSTANCEDISPLAYLISTS(instance)                                                   \
-    ((RpGameCubeDisplayList *)&(instance)->vertexDescriptors[1] +                                  \
-     ((instance)->numVertexDescriptors - 1))
+    ((RxGameCubeDisplayList *)&(instance)->attr[1] + ((instance)->numAttrArrays - 1))
 
 /* the next GX draw sync token. Volatile: every function that issues a token rereads it after
  * comparing it, which only a volatile object explains */
@@ -1091,38 +1087,36 @@ typedef void (*RpGameCubeMaterialColorCallBack)(RwRGBAReal *ambient, RwRGBA *col
 RpGameCubeMaterialColorCallBack _rwDlObjectRenderSetup(RwInt32 geometryFlags, RwUInt32 lightMask,
                                                        RwBool hasAmbient, RwBool prelit);
 
-struct RxGameCubeAllInOneData;
-
 /* GameCube: what an all-in-one node passes to its callbacks: the instanced data, and what the
  * lighting callback leaves for the render callback */
-typedef struct RpGameCubeRenderMesh {
-    /* 0x00 */ RwResEntry *repEntry;
+typedef struct RxGameCubePipeData {
+    /* 0x00 */ RwResEntry *resEntry;
     /* 0x04 */ RpMeshHeader *meshHeader; /* of the geometry; its meshes follow it */
-    /* 0x08 */ RwInt32 geometryFlags;
-    /* 0x0C */ RwRGBAReal ambientColor; /* (inferred) */
-    /* 0x1C */ RwBool hasAmbient;       /* (inferred) */
+    /* 0x08 */ RwInt32 flags;
+    /* 0x0C */ RwRGBAReal ambientLightColor;
+    /* 0x1C */ RwBool ambientLight;
     /* 0x20 */ RwUInt32 lightMask;
     /* 0x24 */ RwInt32 numLights;
-    /* 0x28 */ struct RxGameCubeAllInOneData *nodeData; /* the node's callbacks */
-} RpGameCubeRenderMesh;
-CHECK_SIZEOF(RpGameCubeRenderMesh, 0x2C);
+    /* 0x28 */ void *nodeData; /* the node's callbacks: an _rxGameCubeAllInOneNodeData */
+} RxGameCubePipeData;
+CHECK_SIZEOF(RxGameCubePipeData, 0x2C);
 
-typedef RpAtomic *(*RpGameCubeInstanceCallBack)(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
-typedef void *(*RpGameCubeLightingCallBack)(void *object, RpGameCubeRenderMesh *renderMesh);
-typedef RpAtomic *(*RpGameCubeRenderCallBack)(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
+typedef RpAtomic *(*RpGameCubeInstanceCallBack)(RpAtomic *atomic, RxGameCubePipeData *renderMesh);
+typedef void *(*RpGameCubeLightingCallBack)(void *object, RxGameCubePipeData *renderMesh);
+typedef RpAtomic *(*RpGameCubeRenderCallBack)(RpAtomic *atomic, RxGameCubePipeData *renderMesh);
 
 /* GameCube: a callback of an all-in-one pipeline node, for the atomic or world sector being
  * rendered (inferred) */
-typedef void *(*RxGameCubeAllInOneCallBack)(void *object, RpGameCubeRenderMesh *renderMesh);
+typedef void *(*RxGameCubeAllInOneCallBack)(void *object, RxGameCubePipeData *renderMesh);
 
-/* GameCube: the private data of an all-in-one pipeline node (inferred) */
-typedef struct RxGameCubeAllInOneData {
-    /* 0x0 */ RxGameCubeAllInOneCallBack instanceCallBack;
-    /* 0x4 */ RxGameCubeAllInOneCallBack reinstanceCallBack;
-    /* 0x8 */ RxGameCubeAllInOneCallBack lightingCallBack;
-    /* 0xC */ RxGameCubeAllInOneCallBack renderCallBack;
-} RxGameCubeAllInOneData;
-CHECK_SIZEOF(RxGameCubeAllInOneData, 0x10);
+/* GameCube: the private data of an all-in-one pipeline node */
+typedef struct _rxGameCubeAllInOneNodeData {
+    /* 0x0 */ RxGameCubeAllInOneCallBack instanceCallback;
+    /* 0x4 */ RxGameCubeAllInOneCallBack reinstanceCallback;
+    /* 0x8 */ RxGameCubeAllInOneCallBack lightingCallback;
+    /* 0xC */ RxGameCubeAllInOneCallBack renderCallback;
+} _rxGameCubeAllInOneNodeData;
+CHECK_SIZEOF(_rxGameCubeAllInOneNodeData, 0x10);
 
 /* Calls one of an all-in-one node's callbacks if it is set: FALSE when it fails */
 #define RXGAMECUBEALLINONECALL(callBack, object, renderMesh)                                       \
@@ -1138,13 +1132,13 @@ void _rxGameCubeAllInOneSetLightingCallBack(RxPipelineNode *node,
 void RxGameCubeAllInOneSetRenderCallBack(RxPipelineNode *node, RxGameCubeAllInOneCallBack callback);
 
 /* the default render callback of atomics and world sectors */
-void *_rxGCDefaultRenderCallback(void *object, RpGameCubeRenderMesh *pipeData);
+void *_rxGCDefaultRenderCallback(void *object, RxGameCubePipeData *pipeData);
 /* the destroy callback of GameCube instanced data: waits until the GPU is done with the resource
  * entry's instanced data */
 void _rxGCResEntryWaitDone(RwResEntry *resEntry);
 
 typedef RpWorldSector *(*RpGameCubeSectorCallBack)(RpWorldSector *sector,
-                                                   RpGameCubeRenderMesh *renderMesh);
+                                                   RxGameCubePipeData *renderMesh);
 
 /* creates a world sector all-in-one pipeline */
 RxPipeline *_rpDlSectorPipelineCreate(RwUInt32 pluginID, RwUInt32 pluginData,
@@ -1153,9 +1147,9 @@ RxPipeline *_rpDlSectorPipelineCreate(RwUInt32 pluginID, RwUInt32 pluginData,
                                       RpGameCubeSectorCallBack lightingCallBack,
                                       RpGameCubeSectorCallBack renderCallBack);
 RpWorldSector *_rxGCSectorDefaultLightingCallback(RpWorldSector *sector,
-                                                  RpGameCubeRenderMesh *renderMesh);
+                                                  RxGameCubePipeData *renderMesh);
 RpWorldSector *_rxGCSectorDefaultInstanceCallback(RpWorldSector *sector,
-                                                  RpGameCubeRenderMesh *renderMesh);
+                                                  RxGameCubePipeData *renderMesh);
 RxNodeDefinition *RxNodeDefinitionGetGameCubeWorldSectorAllInOne(void);
 /* build the instanced data of a world sector in a resource entry: with each stream's distinct
  * values (the two last parameters are not used), or with every stream indexed by vertex */
@@ -1163,7 +1157,7 @@ RwResEntry *_rwDlWorldSectorInstanceOptimized(RpWorld *world, RpWorldSector *sec
                                               RwResEntry **resEntryOwner);
 RwResEntry *_rwDlWorldSectorInstanceFast(RpWorld *world, RpWorldSector *sector, void *owner,
                                          RwResEntry **resEntryOwner);
-void *_rxGCAtomicDefaultInstanceCallback(void *object, RpGameCubeRenderMesh *renderMesh);
+void *_rxGCAtomicDefaultInstanceCallback(void *object, RxGameCubePipeData *renderMesh);
 RwBool _rpDlLightPluginAttach(void); /* the light plugin attachment */
 
 /* creates an atomic all-in-one pipeline with the plugin's callbacks, which receive the atomic
@@ -1173,16 +1167,16 @@ RxPipeline *_rpDlAtomicPipelineCreate(RwUInt32 pluginID, RwUInt32 pluginData,
                                       RpGameCubeInstanceCallBack reinstanceCallBack,
                                       RpGameCubeLightingCallBack lightingCallBack,
                                       RpGameCubeRenderCallBack renderCallBack);
-void *_rxGCAtomicDefaultLightingCallback(void *object, RpGameCubeRenderMesh *renderMesh);
+void *_rxGCAtomicDefaultLightingCallback(void *object, RxGameCubePipeData *renderMesh);
 /* instances an atomic's vertices into its instanced data */
-RpAtomic *_rxGCAtomicDefaultReinstanceCallback(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
+RpAtomic *_rxGCAtomicDefaultReinstanceCallback(RpAtomic *atomic, RxGameCubePipeData *renderMesh);
 RxNodeDefinition *RxNodeDefinitionGetGameCubeAtomicAllInOne(void);
 
 /* GameCube lights */
 /* loads the world's directional lights with the light flags into the mesh's hardware lights and
  * adds its ambient lights to the mesh's ambient colour */
-void _rwGCLightsGlobalEnable(RpLightFlag lightFlags, RpGameCubeRenderMesh *renderMesh);
-void _rwGCLightsLocalEnable(RpLight *light, RpGameCubeRenderMesh *renderMesh); /* adds a light */
+void _rwGCLightsGlobalEnable(RpLightFlag lightFlags, RxGameCubePipeData *renderMesh);
+void _rwGCLightsLocalEnable(RpLight *light, RxGameCubePipeData *renderMesh); /* adds a light */
 
 /* GameCube instanced data */
 /* build the instanced data of a geometry in a resource entry of its owner, the atomic or the
@@ -1192,7 +1186,7 @@ RwResEntry *_rwDlGeometryInstanceOptimized(RpGeometry *geometry, void *owner,
 RwResEntry *_rwDlGeometryInstanceFast(RpGeometry *geometry, void *owner,
                                       RwResEntry **resEntryOwner);
 /* writes an atomic's interpolated morph targets into its instanced data */
-void _rxGCInstanceMorphUpdate(RpGeometry *geometry, RpGameCubeInstanceData *instance,
+void _rxGCInstanceMorphUpdate(RpGeometry *geometry, RxGameCubeVertexBuffer *instance,
                               RpInterpolator *interpolator);
 /* write a stream into instanced data in a GX component type at a stride (0 for the component size)
  * and return the size written; positions are made relative to origin - fmod(origin, 1 / scale),
@@ -1215,7 +1209,7 @@ RwUInt32 _rwGCNVtxFmtInstTex(void *data, RwTexCoords *texCoords, RwInt32 type, R
 
 /* GameCube render helpers */
 /* sets the vertex descriptors and formats for a vertex format and render mesh */
-void _rwDlVtxFmtSetup(RpGameCubeVertexFormat *fmt, RpGameCubeRenderMesh *pipeData);
+void _rwDlVtxFmtSetup(RpGameCubeVtxFmt *fmt, RxGameCubePipeData *pipeData);
 extern RwInt32 _RwDlPreInstanceOptimize;        /* the instancing optimisation mode */
 RwInt32 RxGameCubePreInstanceGetOptimize(void); /* returns it */
 void RxGameCubePreInstanceSetOptimize(RwInt32 optimize);

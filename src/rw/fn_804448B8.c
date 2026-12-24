@@ -24,15 +24,15 @@ void fn_80445C00(void *dst, const void *base, RwInt32 size, RwInt32 padding, RwI
  * freed: frees the vertex buffer the morphed streams are written to, or waits for the GPU when
  * there is none, and gives the instance back its base streams */
 void fn_804448B8(RwResEntry *repEntry) {
-    RpGameCubeInstanceData *instance = (RpGameCubeInstanceData *)(repEntry + 1);
+    RxGameCubeVertexBuffer *instance = (RxGameCubeVertexBuffer *)(repEntry + 1);
     void *owner;
     RpGeometry *geometry;
     RpDMorphGeometry *dmorphGeometry;
 
-    if (instance->vertexDescriptors[0].data != NULL) {
-        RwResourcesFreeResEntry(DMORPHVERTEXBUFFERENTRY(instance->vertexDescriptors[0].data));
+    if (instance->attr[0].array != NULL) {
+        RwResourcesFreeResEntry(DMORPHVERTEXBUFFERENTRY(instance->attr[0].array));
     } else {
-        RPGAMECUBEWAITDRAWSYNC(instance->syncToken);
+        RPGAMECUBEWAITDRAWSYNC(instance->token);
     }
 
     owner = repEntry->owner;
@@ -43,9 +43,9 @@ void fn_804448B8(RwResEntry *repEntry) {
         geometry = owner;
         dmorphGeometry = DMORPHGEOMETRY(geometry);
     }
-    instance->vertexDescriptors[0].data = dmorphGeometry->baseStreams[0];
+    instance->attr[0].array = dmorphGeometry->baseStreams[0];
     if (geometry->flags & rpGEOMETRYNORMALS) {
-        instance->vertexDescriptors[1].data = dmorphGeometry->baseStreams[1];
+        instance->attr[1].array = dmorphGeometry->baseStreams[1];
     }
     dmorphGeometry->baseStreams[0] = NULL;
 }
@@ -61,8 +61,8 @@ void fn_804449A4(RwResEntry *repEntry) {
  * base streams the first time, a buffer the GPU is still reading is replaced, and a new buffer is
  * allocated as a resource entry when there is none. Only the streams some target morphs get a
  * place in the buffer. */
-RwBool fn_80444A2C(RpAtomic *atomic, RpGameCubeInstanceData *instance,
-                   RpGameCubeRenderMesh *renderMesh, void **baseStreams, RwUInt32 geometryFlags,
+RwBool fn_80444A2C(RpAtomic *atomic, RxGameCubeVertexBuffer *instance,
+                   RxGameCubePipeData *renderMesh, void **baseStreams, RwUInt32 geometryFlags,
                    RwUInt32 targetFlags) {
     RwInt32 numVertices;
     RpGeometry *geometry;
@@ -77,67 +77,67 @@ RwBool fn_80444A2C(RpAtomic *atomic, RpGameCubeInstanceData *instance,
 
     geometry = atomic->geometry;
     numVertices = geometry->numVertices;
-    RwResourcesUseResEntry(renderMesh->repEntry);
-    renderMesh->repEntry->destroyNotify = fn_804448B8;
+    RwResourcesUseResEntry(renderMesh->resEntry);
+    renderMesh->resEntry->destroyNotify = fn_804448B8;
 
     if (baseStreams[0] == NULL) {
         index = 0;
-        baseStreams[index] = instance->vertexDescriptors[index].data;
-        instance->vertexDescriptors[index].data = NULL;
+        baseStreams[index] = instance->attr[index].array;
+        instance->attr[index].array = NULL;
         index++;
         if (geometryFlags & rpGEOMETRYNORMALS) {
             if (targetFlags & rpGEOMETRYNORMALS) {
-                baseStreams[index] = instance->vertexDescriptors[index].data;
+                baseStreams[index] = instance->attr[index].array;
             }
             index++;
         }
         if (geometryFlags & rpGEOMETRYPRELIT) {
             if (targetFlags & rpGEOMETRYPRELIT) {
-                baseStreams[index] = instance->vertexDescriptors[index].data;
+                baseStreams[index] = instance->attr[index].array;
             }
             index++;
         }
         if ((geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) &&
             (targetFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2))) {
-            baseStreams[index] = instance->vertexDescriptors[index].data;
+            baseStreams[index] = instance->attr[index].array;
         }
     }
 
     /* a buffer the GPU may still read is left to its entry */
-    if (instance->vertexDescriptors[0].data != NULL &&
-        !_rwDlTokenQueryDone(DMORPHVERTEXBUFFER(instance->vertexDescriptors[0].data)->syncToken)) {
-        DMORPHVERTEXBUFFERENTRY(instance->vertexDescriptors[0].data)->ownerRef = NULL;
-        instance->vertexDescriptors[0].data = NULL;
+    if (instance->attr[0].array != NULL &&
+        !_rwDlTokenQueryDone(DMORPHVERTEXBUFFER(instance->attr[0].array)->syncToken)) {
+        DMORPHVERTEXBUFFERENTRY(instance->attr[0].array)->ownerRef = NULL;
+        instance->attr[0].array = NULL;
     }
 
-    if (instance->vertexDescriptors[0].data == NULL) {
+    if (instance->attr[0].array == NULL) {
         /* the buffer header, then each morphed stream 32-byte aligned */
         index = 0;
-        sizes[index] = (instance->vertexDescriptors[index].stride * numVertices + 31) & ~31;
+        sizes[index] = (instance->attr[index].stride * numVertices + 31) & ~31;
         size = sizes[index] + 6;
         index++;
         if (geometryFlags & rpGEOMETRYNORMALS) {
             if (targetFlags & rpGEOMETRYNORMALS) {
-                sizes[index] = (instance->vertexDescriptors[index].stride * numVertices + 31) & ~31;
+                sizes[index] = (instance->attr[index].stride * numVertices + 31) & ~31;
                 size += sizes[index];
             }
             index++;
         }
         if (geometryFlags & rpGEOMETRYPRELIT) {
             if (targetFlags & rpGEOMETRYPRELIT) {
-                sizes[index] = (instance->vertexDescriptors[index].stride * numVertices + 31) & ~31;
+                sizes[index] = (instance->attr[index].stride * numVertices + 31) & ~31;
                 size += sizes[index];
             }
             index++;
         }
         if ((geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) &&
             (targetFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2))) {
-            sizes[index] = (instance->vertexDescriptors[index].stride * numVertices + 31) & ~31;
+            sizes[index] = (instance->attr[index].stride * numVertices + 31) & ~31;
             size += sizes[index];
         }
 
-        buffer = RwResourcesAllocateResEntry(
-            atomic, (RwResEntry **)&instance->vertexDescriptors[0].data, size, fn_804449A4);
+        buffer = RwResourcesAllocateResEntry(atomic, (RwResEntry **)&instance->attr[0].array, size,
+                                             fn_804449A4);
         if (geometry->numMorphTargets == 1) {
             ownerEntry = geometry->repEntry;
         } else {
@@ -152,15 +152,13 @@ RwBool fn_80444A2C(RpAtomic *atomic, RpGameCubeInstanceData *instance,
 
         index = 0;
         /* Use size_t for the address so alignment preserves the high bits on wider hosts. */
-        instance->vertexDescriptors[index].data =
-            (void *)(((size_t)instance->vertexDescriptors[index].data + sizeof(RwResEntry) + 6 +
-                      31) &
-                     ~31);
+        instance->attr[index].array =
+            (void *)(((size_t)instance->attr[index].array + sizeof(RwResEntry) + 6 + 31) & ~31);
         index++;
         if (geometryFlags & rpGEOMETRYNORMALS) {
             if (targetFlags & rpGEOMETRYNORMALS) {
-                instance->vertexDescriptors[index].data =
-                    (RwUInt8 *)instance->vertexDescriptors[index - 1].data + sizes[index - 1];
+                instance->attr[index].array =
+                    (RwUInt8 *)instance->attr[index - 1].array + sizes[index - 1];
 #ifndef SHADOW_MATCHING
                 previous = index;
 #endif
@@ -174,11 +172,11 @@ RwBool fn_80444A2C(RpAtomic *atomic, RpGameCubeInstanceData *instance,
         if (geometryFlags & rpGEOMETRYPRELIT) {
             if (targetFlags & rpGEOMETRYPRELIT) {
 #ifdef SHADOW_MATCHING
-                instance->vertexDescriptors[index].data =
-                    (RwUInt8 *)instance->vertexDescriptors[index - 1].data + sizes[index - 1];
+                instance->attr[index].array =
+                    (RwUInt8 *)instance->attr[index - 1].array + sizes[index - 1];
 #else
-                instance->vertexDescriptors[index].data =
-                    (RwUInt8 *)instance->vertexDescriptors[previous].data + sizes[previous];
+                instance->attr[index].array =
+                    (RwUInt8 *)instance->attr[previous].array + sizes[previous];
                 previous = index;
 #endif
             }
@@ -187,19 +185,19 @@ RwBool fn_80444A2C(RpAtomic *atomic, RpGameCubeInstanceData *instance,
         if ((geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) &&
             (targetFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2))) {
 #ifdef SHADOW_MATCHING
-            instance->vertexDescriptors[index].data =
-                (RwUInt8 *)instance->vertexDescriptors[index - 1].data + sizes[index - 1];
+            instance->attr[index].array =
+                (RwUInt8 *)instance->attr[index - 1].array + sizes[index - 1];
 #else
-            instance->vertexDescriptors[index].data =
-                (RwUInt8 *)instance->vertexDescriptors[previous].data + sizes[previous];
+            instance->attr[index].array =
+                (RwUInt8 *)instance->attr[previous].array + sizes[previous];
 #endif
         }
-        DMORPHVERTEXBUFFERENTRY(instance->vertexDescriptors[0].data) = buffer;
+        DMORPHVERTEXBUFFERENTRY(instance->attr[0].array) = buffer;
     } else {
-        RwResourcesUseResEntry(DMORPHVERTEXBUFFERENTRY(instance->vertexDescriptors[0].data));
+        RwResourcesUseResEntry(DMORPHVERTEXBUFFERENTRY(instance->attr[0].array));
     }
 
-    DMORPHVERTEXBUFFER(instance->vertexDescriptors[0].data)->syncToken = _RwDlTokenCurrent;
+    DMORPHVERTEXBUFFER(instance->attr[0].array)->syncToken = _RwDlTokenCurrent;
     return TRUE;
 }
 
@@ -212,7 +210,7 @@ RwBool fn_80444A2C(RpAtomic *atomic, RpGameCubeInstanceData *instance,
  * positions written out 27 words or more differ. The size goes through a local here: stored in both
  * branches, as below, 40 words of fn_80444E7C differ. Revisit if a build with these functions as
  * code of their own turns up. */
-static inline void PositionQuantization(RpGameCubeVertexFormat *format, RwInt32 *size) {
+static inline void PositionQuantization(RpGameCubeVtxFmt *format, RwInt32 *size) {
     register RwUInt32 gqr6 = 0; /* asm operands need registers */
     RwInt32 componentSize;
 
@@ -221,9 +219,9 @@ static inline void PositionQuantization(RpGameCubeVertexFormat *format, RwInt32 
         RwUInt8 quantizeType[5] = {4, 6, 5, 7, 0};
         RwUInt8 typeSize[5] = {1, 1, 2, 2, 4};
 
-        gqr6 = (format->posFrac << 8) | quantizeType[format->posType];
+        gqr6 = (format->posFrac << 8) | quantizeType[format->pos];
         gqr6 |= gqr6 << 16;
-        componentSize = typeSize[format->posType];
+        componentSize = typeSize[format->pos];
     } else {
         componentSize = 4;
     }
@@ -234,8 +232,7 @@ static inline void PositionQuantization(RpGameCubeVertexFormat *format, RwInt32 
 /* Sets GQR6 to the normals of a vertex format and hands back the bytes of a component and the bytes
  * that follow each normal, its binormal and tangent.
  * Matching workaround: inferred, see PositionQuantization. */
-static inline void NormalQuantization(RpGameCubeVertexFormat *format, RwInt32 *size,
-                                      RwInt32 *padding) {
+static inline void NormalQuantization(RpGameCubeVtxFmt *format, RwInt32 *size, RwInt32 *padding) {
     register RwUInt32 gqr6 = 0;
 
     if (format != NULL) {
@@ -244,10 +241,10 @@ static inline void NormalQuantization(RpGameCubeVertexFormat *format, RwInt32 *s
         RwUInt8 typeSize[5] = {1, 1, 2, 2, 4};
         RwUInt8 normalScale[5] = {0, 6, 0, 14, 0};
 
-        gqr6 = (normalScale[format->normalType] << 8) | quantizeType[format->normalType];
+        gqr6 = (normalScale[format->norm] << 8) | quantizeType[format->norm];
         gqr6 |= gqr6 << 16;
-        *size = typeSize[format->normalType];
-        *padding = format->normalNbt ? *size * 6 : 0;
+        *size = typeSize[format->norm];
+        *padding = format->nbt ? *size * 6 : 0;
     } else {
         *size = 4;
         *padding = 0;
@@ -259,11 +256,11 @@ static inline void NormalQuantization(RpGameCubeVertexFormat *format, RwInt32 *s
  * that some target morphs starts from the geometry's base stream; the first target with a nonzero
  * weight writes base + weight * delta, the others add their weighted deltas in place, and with no
  * such target the base stream is copied. */
-void *fn_80444E7C(void *object, RpGameCubeRenderMesh *renderMesh) {
+void *fn_80444E7C(void *object, RxGameCubePipeData *renderMesh) {
     RwInt32 atomicOffset; /* the atomic plugin offset, read once on entry */
     RpAtomic *atomic = object;
     RpDMorphGeometry *dmorphGeometry;
-    RpGameCubeInstanceData *instance;
+    RxGameCubeVertexBuffer *instance;
     RwInt32 numVertices;
     RwUInt32 targetFlags;
     RwReal weight;
@@ -287,7 +284,7 @@ void *fn_80444E7C(void *object, RpGameCubeRenderMesh *renderMesh) {
 
     /* the streams some target morphs; every target has positions */
     targetFlags = rpGEOMETRYPOSITIONS;
-    instance = (RpGameCubeInstanceData *)(renderMesh->repEntry + 1);
+    instance = (RxGameCubeVertexBuffer *)(renderMesh->resEntry + 1);
     geometryFlags = geometry->flags;
     for (i = 0; i < dmorphGeometry->numDMorphTargets; i++) {
         targetFlags |= dmorphGeometry->dmorphTargets[i].flags;
@@ -321,7 +318,7 @@ void *fn_80444E7C(void *object, RpGameCubeRenderMesh *renderMesh) {
                     weight = value;
                     rle = &target->rle;
                     deltas = target->positions;
-                    dst = instance->vertexDescriptors[index].data;
+                    dst = instance->attr[index].array;
                     if (first) {
                         fn_804459C0(dst, base, deltas, &weight, rle, size, 0);
                         first = FALSE;
@@ -332,7 +329,7 @@ void *fn_80444E7C(void *object, RpGameCubeRenderMesh *renderMesh) {
             }
         }
         if (first) {
-            fn_80445C00(instance->vertexDescriptors[index].data, base, size, 0, numVertices);
+            fn_80445C00(instance->attr[index].array, base, size, 0, numVertices);
         }
     }
 
@@ -359,7 +356,7 @@ void *fn_80444E7C(void *object, RpGameCubeRenderMesh *renderMesh) {
                     weight = value;
                     rle = &target->rle;
                     deltas = target->normals;
-                    dst = instance->vertexDescriptors[index].data;
+                    dst = instance->attr[index].array;
                     if (first) {
                         fn_804459C0(dst, base, deltas, &weight, rle, size, padding);
                         first = FALSE;
@@ -370,7 +367,7 @@ void *fn_80444E7C(void *object, RpGameCubeRenderMesh *renderMesh) {
             }
         }
         if (first) {
-            fn_80445C00(instance->vertexDescriptors[index].data, base, size, padding, numVertices);
+            fn_80445C00(instance->attr[index].array, base, size, padding, numVertices);
         }
     }
     if (geometryFlags & rpGEOMETRYNORMALS) {
@@ -393,7 +390,7 @@ void *fn_80444E7C(void *object, RpGameCubeRenderMesh *renderMesh) {
 
                     weight = value;
                     delta = target->preLitLum;
-                    dst = instance->vertexDescriptors[index].data;
+                    dst = instance->attr[index].array;
                     if (first) {
                         for (run = 0; run < target->rle.numCodeElements; run++) {
                             if (target->rle.code[run] & 0x80) {
@@ -438,7 +435,7 @@ void *fn_80444E7C(void *object, RpGameCubeRenderMesh *renderMesh) {
             }
         }
         if (first) {
-            RwRGBA *dst = instance->vertexDescriptors[index].data;
+            RwRGBA *dst = instance->attr[index].array;
 
             for (i = 0; i < numVertices; i++) {
                 *dst++ = *base++;
@@ -465,7 +462,7 @@ void *fn_80444E7C(void *object, RpGameCubeRenderMesh *renderMesh) {
 
                     weight = value;
                     delta = target->texCoords;
-                    dst = instance->vertexDescriptors[index].data;
+                    dst = instance->attr[index].array;
                     if (first) {
                         for (run = 0; run < target->rle.numCodeElements; run++) {
                             if (target->rle.code[run] & 0x80) {
@@ -504,7 +501,7 @@ void *fn_80444E7C(void *object, RpGameCubeRenderMesh *renderMesh) {
             }
         }
         if (first) {
-            RwTexCoords *dst = instance->vertexDescriptors[index].data;
+            RwTexCoords *dst = instance->attr[index].array;
 
             for (i = 0; i < numVertices; i++) {
                 *dst++ = *base++;
@@ -512,7 +509,7 @@ void *fn_80444E7C(void *object, RpGameCubeRenderMesh *renderMesh) {
         }
     }
 
-    buffer = DMORPHVERTEXBUFFERENTRY(instance->vertexDescriptors[0].data);
+    buffer = DMORPHVERTEXBUFFERENTRY(instance->attr[0].array);
     DCStoreRange(buffer + 1, buffer->size - 6);
     GXInvalidateVtxCache();
     return object;
@@ -520,7 +517,7 @@ void *fn_80444E7C(void *object, RpGameCubeRenderMesh *renderMesh) {
 
 /* Instance callback: instances the atomic with the optimised instancing mode turned off for
  * geometries instanced natively (inferred) */
-RpAtomic *fn_80445934(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
+RpAtomic *fn_80445934(RpAtomic *atomic, RxGameCubePipeData *renderMesh) {
     if (atomic->geometry->flags & rpGEOMETRYNATIVEINSTANCE) {
         RwInt32 mode = RxGameCubePreInstanceGetOptimize();
 
