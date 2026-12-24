@@ -7,8 +7,7 @@
 
 /* RenderWare skinning (plugin ID 0x116): the bone weights and indices of a geometry's vertices, the
  * matrices that take the skin to each bone, and the split of the skin's meshes into bone-limited
- * batches. The type and field names are inferred from the stream format and the code that uses
- * them. */
+ * batches. */
 
 #ifdef __cplusplus
 extern "C" {
@@ -57,65 +56,101 @@ typedef struct SkinSplitData {
 } SkinSplitData;
 CHECK_SIZEOF(SkinSplitData, 0x18);
 
-/* A skin (0x4C bytes) */
+/* The bones of a skin */
+typedef struct SkinBoneData {
+    /* 0x0 */ RwUInt32 numBones;
+    /* 0x4 */ RwUInt32 numUsedBones; /* the bones that some vertex uses */
+    /* 0x8 */ RwUInt8 *usedBoneList;
+    /* From the bind pose to each bone. 16-byte aligned when the core allocates the skin; 4-byte
+     * aligned in the native stream reader's single block */
+    /* 0xC */ RwMatrix *invBoneToSkinMat;
+} SkinBoneData;
+CHECK_SIZEOF(SkinBoneData, 0x10);
+
+/* The bones that move each vertex */
+typedef struct SkinVertexMaps {
+    /* 0x0 */ RwUInt32 maxWeights;     /* the most bones on one vertex */
+    /* 0x4 */ RwUInt32 *matrixIndices; /* four byte-sized bone indices per vertex */
+    /* 0x8 */ RwMatrixWeights *matrixWeights;
+} SkinVertexMaps;
+CHECK_SIZEOF(SkinVertexMaps, 0xC);
+
+/* GameCube: the instanced vertices of a skin's bind pose, and the weights and bone indices of each
+ * vertex as bytes, heaviest first */
+typedef struct SkinPlatformData {
+    /* 0x00 */ void *vertices;
+    /* 0x04 */ void *normals;
+    /* 0x08 */ RwUInt8 *weights;
+    /* 0x0C */ RwUInt8 *indices;
+    /* 0x10 */ RwUInt32 skinType; /* an RpSkinType: the pipeline that renders it */
+} SkinPlatformData;
+CHECK_SIZEOF(SkinPlatformData, 0x14);
+
+/* A skin */
 typedef struct RpSkin {
-    /* 0x00 */ RwUInt32 numBones;
-    /* 0x04 */ RwUInt32 numBoneIds; /* the bones that some vertex uses */
-    /* 0x08 */ RwUInt8 *boneIds;
-    /* 16-byte aligned when the core allocates the skin; 4-byte aligned in the native stream
-     * reader's single block */
-    /* 0x0C */ RwMatrix *skinToBoneMatrices;
-    /* 0x10 */ RwUInt32 maxNumWeightsForVertex;
-    /* 0x14 */ RwUInt32 *vertexBoneIndices; /* four byte-sized bone indices per vertex */
-    /* 0x18 */ RwMatrixWeights *vertexBoneWeights;
-    /* 0x1C */ void *positions;       /* GameCube: the instanced bind-pose positions (inferred) */
-    /* 0x20 */ void *normals;         /* and normals (inferred) */
-    /* 0x24 */ RwUInt8 *weights;      /* GameCube: the vertex weights as bytes, heaviest first */
-    /* 0x28 */ RwUInt8 *indices;      /* GameCube: the bone indices in the same order */
-    /* 0x2C */ RwUInt32 pipelineType; /* which skin pipeline renders it (inferred) */
+    /* 0x00 */ SkinBoneData boneData;
+    /* 0x10 */ SkinVertexMaps vertexMaps;
+    /* 0x1C */ SkinPlatformData platformData;
     /* 0x30 */ SkinSplitData skinSplitData;
-    /* 0x48 */ void *unaligned; /* the allocation of the bone ids, matrices, indices and weights */
+    /* 0x48 */ void *unaligned; /* the allocation of the bone list, matrices, indices and weights */
 } RpSkin;
 CHECK_SIZEOF(RpSkin, 0x4C);
 
-/* The skin data of an atomic (0xC bytes) */
+/* GameCube: the instanced vertices of the bind pose, for an atomic that has its own */
+typedef struct SkinAtomicPlatformData {
+    /* 0x0 */ void *vertices;
+    /* 0x4 */ void *normals;
+} SkinAtomicPlatformData;
+CHECK_SIZEOF(SkinAtomicPlatformData, 0x8);
+
+/* The skin data of an atomic */
 typedef struct SkinAtomicData {
     /* 0x0 */ RpHAnimHierarchy *hierarchy;
-    /* 0x4 */ void *positions; /* GameCube: the instanced bind-pose positions (inferred) */
-    /* 0x8 */ void *normals;
+    /* 0x4 */ SkinAtomicPlatformData platformData;
 } SkinAtomicData;
 CHECK_SIZEOF(SkinAtomicData, 0xC);
 
-/* The plugin's globals (0x40 bytes) */
+/* The matrices of the bones while a skin is rendered */
+typedef struct SkinMatrixCache {
+    /* 0x0 */ RwMatrix *aligned; /* 16-byte aligned, inside the allocation */
+    /* 0x4 */ void *unaligned;   /* the allocation */
+} SkinMatrixCache;
+CHECK_SIZEOF(SkinMatrixCache, 0x8);
+
+/* GameCube: the skin pipelines, by RpSkinType */
+typedef struct SkinGlobalPlatform {
+    /* 0x0 */ RxPipeline *pipelines[5];
+} SkinGlobalPlatform;
+CHECK_SIZEOF(SkinGlobalPlatform, 0x14);
+
+/* The plugin's globals */
 typedef struct SkinGlobals {
     /* 0x00 */ RwInt32 engineOffset;
     /* 0x04 */ RwInt32 atomicOffset;
     /* 0x08 */ RwInt32 geometryOffset;
-    /* 0x0C */ RwMatrix *matrixCache; /* 16-byte aligned, inside matrixCacheUnaligned */
-    /* 0x10 */ void *matrixCacheUnaligned;
-    /* 0x14 */ RwUInt32 field_0x14;
+    /* 0x0C */ SkinMatrixCache matrixCache;
+    /* 0x14 */ RwUInt32 numMatrices;
     /* 0x18 */ RwFreeList *freeList; /* RpSkin entries */
-    /* 0x1C */ RwUInt32 field_0x1C;
-    /* 0x20 */ RwInt32 numInstances;     /* engine plugin constructions */
-    /* 0x24 */ RxPipeline *pipelines[3]; /* by skin pipeline type (inferred) */
-    /* 0x30 */ RwUInt8 field_0x30[0x10];
+    /* 0x1C */ RwModuleInfo module;
+    /* 0x24 */ SkinGlobalPlatform platform;
+    /* 0x38 */ SkinSplitData *skinSplitData; /* no function of the game uses it */
 } SkinGlobals;
-CHECK_SIZEOF(SkinGlobals, 0x40);
+CHECK_SIZEOF(SkinGlobals, 0x3C);
 
 extern SkinGlobals _rpSkinGlobals;
 
 /* The streams and sizes the vertex skinning kernels work on */
-typedef struct SkinKernelParams {
-    /* 0x00 */ void *dstPositions;
+typedef struct SkinAsmData {
+    /* 0x00 */ void *dstVertices;
     /* 0x04 */ void *dstNormals;
-    /* 0x08 */ void *srcPositions;
+    /* 0x08 */ void *srcVertices;
     /* 0x0C */ void *srcNormals;
-    /* 0x10 */ RwInt32 positionSize; /* bytes per component */
-    /* 0x14 */ RwInt32 normalSize;
-    /* 0x18 */ RwInt32 nbtSize; /* bytes of a vertex's binormal and tangent, or 0 */
-    /* 0x1C */ RwInt32 numVertices;
-} SkinKernelParams;
-CHECK_SIZEOF(SkinKernelParams, 0x20);
+    /* 0x10 */ RwInt32 posSize; /* bytes per component */
+    /* 0x14 */ RwInt32 nrmSize;
+    /* 0x18 */ RwInt32 nrmSkip; /* bytes of a vertex's binormal and tangent, or 0 */
+    /* 0x1C */ RwInt32 numVerts;
+} SkinAsmData;
+CHECK_SIZEOF(SkinAsmData, 0x20);
 
 /* The header of an instanced vertex buffer: the GX draw sync token of its last use, then the
  * buffer's resource entry just before the 32-byte aligned vertices (inferred) */
@@ -177,12 +212,12 @@ RpAtomic *_rpSkinPipelinesAttach(RpAtomic *atomic, RpSkinType type); /* sets the
  * up to two, three or four weights, positions alone or with normals */
 void _rpSkinMatrixBlendUpdateASM(RwMatrix *matrices, RwMatrix *skinToBone, RwMatrix *boneMatrices,
                                  RwMatrix *toSkin, RwUInt8 *boneIds, RwUInt32 numBoneIds);
-void _rwDlSkinUpdate2WeightsP(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
-void _rwDlSkinUpdate2WeightsPN(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
-void _rwDlSkinUpdate3WeightsP(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
-void _rwDlSkinUpdate3WeightsPN(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
-void _rwDlSkinUpdate4WeightsP(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
-void _rwDlSkinUpdate4WeightsPN(RwMatrix *matrices, RpSkin *skin, SkinKernelParams *params);
+void _rwDlSkinUpdate2WeightsP(RwMatrix *matrices, RpSkin *skin, SkinAsmData *params);
+void _rwDlSkinUpdate2WeightsPN(RwMatrix *matrices, RpSkin *skin, SkinAsmData *params);
+void _rwDlSkinUpdate3WeightsP(RwMatrix *matrices, RpSkin *skin, SkinAsmData *params);
+void _rwDlSkinUpdate3WeightsPN(RwMatrix *matrices, RpSkin *skin, SkinAsmData *params);
+void _rwDlSkinUpdate4WeightsP(RwMatrix *matrices, RpSkin *skin, SkinAsmData *params);
+void _rwDlSkinUpdate4WeightsPN(RwMatrix *matrices, RpSkin *skin, SkinAsmData *params);
 
 #ifdef __cplusplus
 }

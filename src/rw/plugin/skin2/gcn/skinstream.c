@@ -10,22 +10,22 @@ RwInt32 _rpSkinGeometryNativeSize(const RpGeometry *geometry) {
     RpSkin *skin = RPSKINGEOMETRYGETDATA(geometry);
 
     /* the struct chunk header, the platform and the counts, then the used bones */
-    size = skin->numBoneIds + 20;
-    if (skin->maxNumWeightsForVertex > 1) {
-        size += geometry->numVertices * (skin->maxNumWeightsForVertex * 2);
+    size = skin->boneData.numUsedBones + 20;
+    if (skin->vertexMaps.maxWeights > 1) {
+        size += geometry->numVertices * (skin->vertexMaps.maxWeights * 2);
     }
-    size += skin->numBones * sizeof(RwMatrix);
-    if (skin->positions != NULL) {
+    size += skin->boneData.numBones * sizeof(RwMatrix);
+    if (skin->platformData.vertices != NULL) {
         RxGameCubeVertexBuffer *vbHeader = (RxGameCubeVertexBuffer *)(geometry->repEntry + 1);
 
         SKINVERTEXBUFFERENTRY(vbHeader->attr[0].array)->ownerRef = NULL;
-        vbHeader->attr[0].array = skin->positions;
+        vbHeader->attr[0].array = skin->platformData.vertices;
         if (geometry->flags & rpGEOMETRYNORMALS) {
-            vbHeader->attr[1].array = skin->normals;
+            vbHeader->attr[1].array = skin->platformData.normals;
         }
         geometry->repEntry->destroyNotify = _rxGCResEntryWaitDone;
-        skin->positions = NULL;
-        skin->normals = NULL;
+        skin->platformData.vertices = NULL;
+        skin->platformData.normals = NULL;
     }
     size += _rpSkinSplitDataStreamGetSize(skin);
     return size;
@@ -53,26 +53,26 @@ RwStream *_rpSkinGeometryNativeWrite(RwStream *stream, const RpGeometry *geometr
     numVertices = geometry->numVertices;
     skin = RPSKINGEOMETRYGETDATA(geometry);
     /* the byte lengths below use this count, read with the packed counts */
-    maxWeights = skin->maxNumWeightsForVertex;
-    skinInfo =
-        ((maxWeights & 0xFF) << 16) | ((skin->numBoneIds & 0xFF) << 8) | (skin->numBones & 0xFF);
+    maxWeights = skin->vertexMaps.maxWeights;
+    skinInfo = ((maxWeights & 0xFF) << 16) | ((skin->boneData.numUsedBones & 0xFF) << 8) |
+               (skin->boneData.numBones & 0xFF);
     if (RwStreamWriteInt32(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
         return NULL;
     }
-    if (RwStreamWrite(stream, skin->boneIds, skin->numBoneIds) == NULL) {
+    if (RwStreamWrite(stream, skin->boneData.usedBoneList, skin->boneData.numUsedBones) == NULL) {
         return NULL;
     }
-    if (skin->maxNumWeightsForVertex > 1) {
+    if (skin->vertexMaps.maxWeights > 1) {
         size = maxWeights * numVertices;
-        if (RwStreamWrite(stream, skin->indices, size) == NULL) {
+        if (RwStreamWrite(stream, skin->platformData.indices, size) == NULL) {
             return NULL;
         }
-        if (RwStreamWrite(stream, skin->weights, size) == NULL) {
+        if (RwStreamWrite(stream, skin->platformData.weights, size) == NULL) {
             return NULL;
         }
     }
-    if (RwStreamWrite(stream, skin->skinToBoneMatrices, skin->numBones * sizeof(RwMatrix)) ==
-        NULL) {
+    if (RwStreamWrite(stream, skin->boneData.invBoneToSkinMat,
+                      skin->boneData.numBones * sizeof(RwMatrix)) == NULL) {
         return NULL;
     }
     if (_rpSkinSplitDataStreamWrite(stream, skin) != NULL) {
@@ -109,50 +109,55 @@ RwStream *_rpSkinGeometryNativeRead(RwStream *stream, RpGeometry *geometry) {
     if (RwStreamReadInt32(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
         return NULL;
     }
-    skin->numBones = skinInfo & 0xFF;
-    skin->numBoneIds = (skinInfo >> 8) & 0xFF;
-    skin->maxNumWeightsForVertex = (skinInfo >> 16) & 0xFF;
+    skin->boneData.numBones = skinInfo & 0xFF;
+    skin->boneData.numUsedBones = (skinInfo >> 8) & 0xFF;
+    skin->vertexMaps.maxWeights = (skinInfo >> 16) & 0xFF;
     numVertices = geometry->numVertices;
 
     /* the rest of the chunk, after the platform and the counts */
     size -= 8;
-    if (skin->maxNumWeightsForVertex > 1) {
-        skin->weights = RwMalloc(size + 5, rwMEMHINT_SKIN);
-        skin->indices = skin->weights + skin->maxNumWeightsForVertex * numVertices;
-        skin->indices = (RwUInt8 *)(((RwUInt32)skin->indices + 3) & ~3);
-        skin->skinToBoneMatrices =
-            (RwMatrix *)(skin->indices + skin->maxNumWeightsForVertex * numVertices);
-        skin->skinToBoneMatrices = (RwMatrix *)(((RwUInt32)skin->skinToBoneMatrices + 3) & ~3);
-        skin->boneIds = (RwUInt8 *)(skin->skinToBoneMatrices + skin->numBones);
+    if (skin->vertexMaps.maxWeights > 1) {
+        skin->platformData.weights = RwMalloc(size + 5, rwMEMHINT_SKIN);
+        skin->platformData.indices =
+            skin->platformData.weights + skin->vertexMaps.maxWeights * numVertices;
+        skin->platformData.indices = (RwUInt8 *)(((RwUInt32)skin->platformData.indices + 3) & ~3);
+        skin->boneData.invBoneToSkinMat =
+            (RwMatrix *)(skin->platformData.indices + skin->vertexMaps.maxWeights * numVertices);
+        skin->boneData.invBoneToSkinMat =
+            (RwMatrix *)(((RwUInt32)skin->boneData.invBoneToSkinMat + 3) & ~3);
+        skin->boneData.usedBoneList =
+            (RwUInt8 *)(skin->boneData.invBoneToSkinMat + skin->boneData.numBones);
 
-        size = skin->numBoneIds;
-        if (RwStreamRead(stream, skin->boneIds, size) != size) {
+        size = skin->boneData.numUsedBones;
+        if (RwStreamRead(stream, skin->boneData.usedBoneList, size) != size) {
             return NULL;
         }
-        size = skin->maxNumWeightsForVertex * numVertices;
-        if (RwStreamRead(stream, skin->indices, size) != size) {
+        size = skin->vertexMaps.maxWeights * numVertices;
+        if (RwStreamRead(stream, skin->platformData.indices, size) != size) {
             return NULL;
         }
-        size = skin->maxNumWeightsForVertex * numVertices;
-        if (RwStreamRead(stream, skin->weights, size) != size) {
+        size = skin->vertexMaps.maxWeights * numVertices;
+        if (RwStreamRead(stream, skin->platformData.weights, size) != size) {
             return NULL;
         }
-        size = skin->numBones * sizeof(RwMatrix);
-        if (RwStreamRead(stream, skin->skinToBoneMatrices, size) != size) {
+        size = skin->boneData.numBones * sizeof(RwMatrix);
+        if (RwStreamRead(stream, skin->boneData.invBoneToSkinMat, size) != size) {
             return NULL;
         }
     } else {
-        skin->weights = RwMalloc(size + 3, rwMEMHINT_SKIN);
-        skin->skinToBoneMatrices = (RwMatrix *)skin->weights;
-        skin->skinToBoneMatrices = (RwMatrix *)(((RwUInt32)skin->skinToBoneMatrices + 3) & ~3);
-        skin->boneIds = (RwUInt8 *)(skin->skinToBoneMatrices + skin->numBones);
+        skin->platformData.weights = RwMalloc(size + 3, rwMEMHINT_SKIN);
+        skin->boneData.invBoneToSkinMat = (RwMatrix *)skin->platformData.weights;
+        skin->boneData.invBoneToSkinMat =
+            (RwMatrix *)(((RwUInt32)skin->boneData.invBoneToSkinMat + 3) & ~3);
+        skin->boneData.usedBoneList =
+            (RwUInt8 *)(skin->boneData.invBoneToSkinMat + skin->boneData.numBones);
 
-        size = skin->numBoneIds;
-        if (RwStreamRead(stream, skin->boneIds, size) != size) {
+        size = skin->boneData.numUsedBones;
+        if (RwStreamRead(stream, skin->boneData.usedBoneList, size) != size) {
             return NULL;
         }
-        size = skin->numBones * sizeof(RwMatrix);
-        if (RwStreamRead(stream, skin->skinToBoneMatrices, size) != size) {
+        size = skin->boneData.numBones * sizeof(RwMatrix);
+        if (RwStreamRead(stream, skin->boneData.invBoneToSkinMat, size) != size) {
             return NULL;
         }
     }
@@ -169,17 +174,17 @@ RwStream *_rpSkinGeometryNativeRead(RwStream *stream, RpGeometry *geometry) {
 RwInt32 _rpSkinAtomicNativeSize(const RpAtomic *atomic) {
     SkinAtomicData *atomicData = RPSKINATOMICGETDATA(atomic);
 
-    if (atomicData->positions != NULL) {
+    if (atomicData->platformData.vertices != NULL) {
         RxGameCubeVertexBuffer *vbHeader = (RxGameCubeVertexBuffer *)(atomic->repEntry + 1);
 
         SKINVERTEXBUFFERENTRY(vbHeader->attr[0].array)->ownerRef = NULL;
-        vbHeader->attr[0].array = atomicData->positions;
+        vbHeader->attr[0].array = atomicData->platformData.vertices;
         if (atomic->geometry->flags & rpGEOMETRYNORMALS) {
-            vbHeader->attr[1].array = atomicData->normals;
+            vbHeader->attr[1].array = atomicData->platformData.normals;
         }
         atomic->repEntry->destroyNotify = _rxGCResEntryWaitDone;
-        atomicData->positions = NULL;
-        atomicData->normals = NULL;
+        atomicData->platformData.vertices = NULL;
+        atomicData->platformData.normals = NULL;
     }
     return 0;
 }

@@ -59,14 +59,14 @@ static inline void SkinFindMaxWeights(RpSkin *skin, RwMatrixWeights *matrixWeigh
     RwUInt32 i;
     RwUInt32 j;
 
-    skin->maxNumWeightsForVertex = 1;
+    skin->vertexMaps.maxWeights = 1;
     for (i = 0; i < numVertices; i++) {
-        for (j = skin->maxNumWeightsForVertex; j < 4; j++) {
+        for (j = skin->vertexMaps.maxWeights; j < 4; j++) {
             if (((RwUInt32 *)&matrixWeights[i])[j] == 0) {
                 break;
             }
-            skin->maxNumWeightsForVertex++;
-            if (skin->maxNumWeightsForVertex == 4) {
+            skin->vertexMaps.maxWeights++;
+            if (skin->vertexMaps.maxWeights == 4) {
                 return;
             }
         }
@@ -83,7 +83,7 @@ static inline void SkinFindNumUsedBones(RpSkin *skin, RwUInt32 *indices, RwMatri
 
     *numUsedBones = 0;
     for (i = 0; i < numVertices; i++) {
-        for (j = 0; j < skin->maxNumWeightsForVertex; j++) {
+        for (j = 0; j < skin->vertexMaps.maxWeights; j++) {
             if (((RwUInt32 *)&weights[i])[j] != 0) {
                 RwUInt32 index = (indices[i] >> (j * 8)) & 0xFF;
                 RwBool newBone = TRUE;
@@ -118,30 +118,33 @@ static inline RwBool SkinCreateSkinData(RpSkin *skin, RwUInt32 numBones, RwUInt3
         return FALSE;
     }
     memset(skin->unaligned, 0, size);
-    skin->numBones = numBones;
-    skin->numBoneIds = numUsedBones;
-    skin->boneIds = skin->unaligned;
-    skin->skinToBoneMatrices = (RwMatrix *)(((RwUInt32)skin->boneIds + numUsedBones + 15) & ~15);
-    skin->vertexBoneIndices = (RwUInt32 *)(skin->skinToBoneMatrices + numBones);
-    skin->vertexBoneWeights = (RwMatrixWeights *)(skin->vertexBoneIndices + numVertices);
+    skin->boneData.numBones = numBones;
+    skin->boneData.numUsedBones = numUsedBones;
+    skin->boneData.usedBoneList = skin->unaligned;
+    skin->boneData.invBoneToSkinMat =
+        (RwMatrix *)(((RwUInt32)skin->boneData.usedBoneList + numUsedBones + 15) & ~15);
+    skin->vertexMaps.matrixIndices = (RwUInt32 *)(skin->boneData.invBoneToSkinMat + numBones);
+    skin->vertexMaps.matrixWeights =
+        (RwMatrixWeights *)(skin->vertexMaps.matrixIndices + numVertices);
 
     /* (sic) When the caller of SkinCreate passes the number of used bones, nothing has filled its
      * list, and this copies uninitialised bytes into the skin. The original does that, too. */
     if (usedBoneList != NULL && numUsedBones != 0) {
-        memcpy(skin->boneIds, usedBoneList, numUsedBones);
+        memcpy(skin->boneData.usedBoneList, usedBoneList, numUsedBones);
     }
     if (inverseMatrices != NULL) {
-        RwUInt32 iBone = skin->numBones;
+        RwUInt32 iBone = skin->boneData.numBones;
 
         while (iBone-- != 0) {
-            skin->skinToBoneMatrices[iBone] = inverseMatrices[iBone];
+            skin->boneData.invBoneToSkinMat[iBone] = inverseMatrices[iBone];
         }
     }
     if (vertexIndices != NULL) {
-        memcpy(skin->vertexBoneIndices, vertexIndices, numVertices * sizeof(RwUInt32));
+        memcpy(skin->vertexMaps.matrixIndices, vertexIndices, numVertices * sizeof(RwUInt32));
     }
     if (vertexWeights != NULL) {
-        memcpy(skin->vertexBoneWeights, vertexWeights, numVertices * sizeof(RwMatrixWeights));
+        memcpy(skin->vertexMaps.matrixWeights, vertexWeights,
+               numVertices * sizeof(RwMatrixWeights));
     }
     return TRUE;
 }
@@ -178,7 +181,7 @@ static void *SkinOpen(void *instance, RwInt32 offsetInObject, RwInt32 sizeInObje
     RwUInt32 pipes;
     RwUInt32 size;
 
-    if (_rpSkinGlobals.numInstances == 0) {
+    if (_rpSkinGlobals.module.numInstances == 0) {
         pipes = SKINPIPELINEOPENGENERIC;
         if (MatfxPluginIsAttached()) {
             pipes |= SKINPIPELINEOPENMATFX;
@@ -192,24 +195,25 @@ static void *SkinOpen(void *instance, RwInt32 offsetInObject, RwInt32 sizeInObje
             sizeof(RpSkin), _rpSkinFreeListBlockSize, 4, _rpSkinFreeListPreallocBlocks,
             &_rpSkinFreeList, rwMEMHINTDUR_GLOBAL | rpID_SKINPLUGIN);
         size = 256 * sizeof(RwMatrix) + 15;
-        _rpSkinGlobals.matrixCacheUnaligned = RwMalloc(size, rwMEMHINTDUR_GLOBAL | rpID_SKINPLUGIN);
-        memset(_rpSkinGlobals.matrixCacheUnaligned, 0, size);
-        _rpSkinGlobals.matrixCache =
-            (RwMatrix *)(((RwUInt32)_rpSkinGlobals.matrixCacheUnaligned + 15) & ~15);
+        _rpSkinGlobals.matrixCache.unaligned =
+            RwMalloc(size, rwMEMHINTDUR_GLOBAL | rpID_SKINPLUGIN);
+        memset(_rpSkinGlobals.matrixCache.unaligned, 0, size);
+        _rpSkinGlobals.matrixCache.aligned =
+            (RwMatrix *)(((RwUInt32)_rpSkinGlobals.matrixCache.unaligned + 15) & ~15);
     }
-    _rpSkinGlobals.numInstances++;
+    _rpSkinGlobals.module.numInstances++;
     return instance;
 }
 
 /* Engine plugin destructor: on last use, closes the pipelines and frees the free list and the
  * matrix cache */
 static void *SkinClose(void *instance, RwInt32 offset, RwInt32 size) {
-    if (--_rpSkinGlobals.numInstances == 0) {
+    if (--_rpSkinGlobals.module.numInstances == 0) {
         _rpSkinPipelinesDestroy();
         RwFreeListDestroy(_rpSkinGlobals.freeList);
         _rpSkinGlobals.freeList = NULL;
-        RwFree(_rpSkinGlobals.matrixCacheUnaligned);
-        _rpSkinGlobals.matrixCacheUnaligned = NULL;
+        RwFree(_rpSkinGlobals.matrixCache.unaligned);
+        _rpSkinGlobals.matrixCache.unaligned = NULL;
     }
     return instance;
 }
@@ -302,10 +306,10 @@ static RwInt32 SkinGeometrySize(const void *object, RwInt32 offset, RwInt32 size
             RwUInt32 numVertices = geometry->numVertices;
 
             size = sizeof(RwUInt32);
-            size += skin->numBoneIds;
+            size += skin->boneData.numUsedBones;
             size += numVertices * sizeof(RwUInt32);
             size += numVertices * sizeof(RwMatrixWeights);
-            size += skin->numBones * sizeof(RwMatrix);
+            size += skin->boneData.numBones * sizeof(RwMatrix);
             size += _rpSkinSplitDataStreamGetSize(skin);
         } else {
             size = _rpSkinGeometryNativeSize(geometry);
@@ -325,25 +329,27 @@ static RwStream *SkinGeometryWrite(RwStream *stream, RwInt32 length, const void 
 
     if (skin != NULL) {
         if (!(geometry->flags & rpGEOMETRYNATIVE)) {
-            skinInfo = ((skin->maxNumWeightsForVertex & 0xFF) << 16) |
-                       ((skin->numBoneIds & 0xFF) << 8) | (skin->numBones & 0xFF);
+            skinInfo = ((skin->vertexMaps.maxWeights & 0xFF) << 16) |
+                       ((skin->boneData.numUsedBones & 0xFF) << 8) |
+                       (skin->boneData.numBones & 0xFF);
             numVertices = geometry->numVertices;
             if (RwStreamWriteInt32(stream, (RwInt32 *)&skinInfo, sizeof(RwUInt32)) == NULL) {
                 return NULL;
             }
-            if (RwStreamWrite(stream, skin->boneIds, skin->numBoneIds) == NULL) {
+            if (RwStreamWrite(stream, skin->boneData.usedBoneList, skin->boneData.numUsedBones) ==
+                NULL) {
                 return NULL;
             }
-            if (RwStreamWriteInt32(stream, (RwInt32 *)skin->vertexBoneIndices,
+            if (RwStreamWriteInt32(stream, (RwInt32 *)skin->vertexMaps.matrixIndices,
                                    numVertices * sizeof(RwUInt32)) == NULL) {
                 return NULL;
             }
-            if (RwStreamWriteReal(stream, &skin->vertexBoneWeights->w0,
+            if (RwStreamWriteReal(stream, &skin->vertexMaps.matrixWeights->w0,
                                   numVertices * sizeof(RwMatrixWeights)) == NULL) {
                 return NULL;
             }
-            if (RwStreamWriteReal(stream, &skin->skinToBoneMatrices->right.x,
-                                  skin->numBones * sizeof(RwMatrix)) == NULL) {
+            if (RwStreamWriteReal(stream, &skin->boneData.invBoneToSkinMat->right.x,
+                                  skin->boneData.numBones * sizeof(RwMatrix)) == NULL) {
                 return NULL;
             }
             if (_rpSkinSplitDataStreamWrite(stream, skin) == NULL) {
@@ -379,20 +385,20 @@ static RwStream *SkinGeometryRead(RwStream *stream, RwInt32 length, void *object
         if (skin == NULL) {
             return NULL;
         }
-        if (numUsedBones != RwStreamRead(stream, skin->boneIds, numUsedBones)) {
+        if (numUsedBones != RwStreamRead(stream, skin->boneData.usedBoneList, numUsedBones)) {
             return NULL;
         }
-        if (RwStreamReadInt32(stream, (RwInt32 *)skin->vertexBoneIndices,
+        if (RwStreamReadInt32(stream, (RwInt32 *)skin->vertexMaps.matrixIndices,
                               numVertices * sizeof(RwUInt32)) == NULL) {
             return NULL;
         }
-        if (RwStreamReadReal(stream, &skin->vertexBoneWeights->w0,
+        if (RwStreamReadReal(stream, &skin->vertexMaps.matrixWeights->w0,
                              numVertices * sizeof(RwMatrixWeights)) == NULL) {
             return NULL;
         }
-        skin->maxNumWeightsForVertex = maxWeights;
-        if (RwStreamReadReal(stream, &skin->skinToBoneMatrices->right.x,
-                             skin->numBones * sizeof(RwMatrix)) == NULL) {
+        skin->vertexMaps.maxWeights = maxWeights;
+        if (RwStreamReadReal(stream, &skin->boneData.invBoneToSkinMat->right.x,
+                             skin->boneData.numBones * sizeof(RwMatrix)) == NULL) {
             return NULL;
         }
         if (_rpSkinSplitDataStreamRead(stream, skin) == NULL) {
@@ -426,28 +432,29 @@ static RwStream *SkinAtomicRead(RwStream *stream, RwInt32 length, void *object, 
         if (RwStreamSkip(stream, sizeof(RwUInt32)) == NULL) {
             return NULL;
         }
-        if (RwStreamReadInt32(stream, (RwInt32 *)skin->vertexBoneIndices,
+        if (RwStreamReadInt32(stream, (RwInt32 *)skin->vertexMaps.matrixIndices,
                               numVertices * sizeof(RwUInt32)) == NULL) {
             return NULL;
         }
-        if (RwStreamReadReal(stream, &skin->vertexBoneWeights->w0,
+        if (RwStreamReadReal(stream, &skin->vertexMaps.matrixWeights->w0,
                              numVertices * sizeof(RwMatrixWeights)) == NULL) {
             return NULL;
         }
-        for (iBone = 0; iBone < skin->numBones; iBone++) {
+        for (iBone = 0; iBone < skin->boneData.numBones; iBone++) {
             /* each matrix follows a bone's flags, index and parent */
             if (RwStreamSkip(stream, 12) == NULL) {
                 return NULL;
             }
-            if (RwStreamReadReal(stream, &skin->skinToBoneMatrices[iBone].right.x,
+            if (RwStreamReadReal(stream, &skin->boneData.invBoneToSkinMat[iBone].right.x,
                                  sizeof(RwMatrix)) == NULL) {
                 return NULL;
             }
         }
 
-        SkinFindMaxWeights(skin, skin->vertexBoneWeights, numVertices);
-        SkinFindNumUsedBones(skin, skin->vertexBoneIndices, skin->vertexBoneWeights, skin->boneIds,
-                             &skin->numBoneIds, numVertices);
+        SkinFindMaxWeights(skin, skin->vertexMaps.matrixWeights, numVertices);
+        SkinFindNumUsedBones(skin, skin->vertexMaps.matrixIndices, skin->vertexMaps.matrixWeights,
+                             skin->boneData.usedBoneList, &skin->boneData.numUsedBones,
+                             numVertices);
         RpSkinGeometrySetSkin(geometry, skin);
     } else if (RwStreamSkip(stream, sizeInObject) == NULL) {
         return NULL;
@@ -526,5 +533,5 @@ RpSkin *RpSkinDestroy(RpSkin *skin) {
 
 /* The bone indices of a skin's vertices */
 RwUInt32 *RpSkinGetVertexBoneIndices(RpSkin *skin) {
-    return skin->vertexBoneIndices;
+    return skin->vertexMaps.matrixIndices;
 }

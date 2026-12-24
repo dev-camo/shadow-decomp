@@ -360,7 +360,7 @@ static void WorldForAllTriIntsecLine(RpWorld *world, RpIntersection *intersectio
 static void WorldForAllTriIntsecBBox(RpWorld *world, RpIntersection *intersection,
                                      RpIntersectionCallBackWorldTriangle callback, void *data) {
     CollWorldBoxIt worldIt;
-    CollTreeBoxIt treeIt;
+    RpCollSectorBBoxIt treeIt;
     RpCollisionTriangle collTri;
 
     CollWorldBoxItStartMacro(&worldIt, world, &intersection->t.box);
@@ -380,7 +380,7 @@ static void WorldForAllTriIntsecBBox(RpWorld *world, RpIntersection *intersectio
         vertices = sector->vertices;
 
         CollTreeBoxItStartMacro(&treeIt, tree, &intersection->t.box, &intersection->t.box);
-        while (treeIt.top > treeIt.stack) {
+        while (treeIt.curr > treeIt.stack) {
             RwUInt16 start;
             RwUInt16 count;
             RwUInt16 i;
@@ -455,7 +455,7 @@ static void WorldForAllTriIntsecSphere(RpWorld *world, const RwSphere *sphere,
                                        RpIntersection *intersection,
                                        RpIntersectionCallBackWorldTriangle callback, void *data) {
     CollWorldBoxIt worldIt;
-    CollTreeBoxIt treeIt;
+    RpCollSectorBBoxIt treeIt;
     RpCollisionTriangle collTri;
     RwBBox box;
     RwBBox clipBox;
@@ -508,7 +508,7 @@ static void WorldForAllTriIntsecSphere(RpWorld *world, const RwSphere *sphere,
         vertices = sector->vertices;
 
         CollTreeBoxItStartMacro(&treeIt, tree, &box, &clipBox);
-        while (treeIt.top > treeIt.stack) {
+        while (treeIt.curr > treeIt.stack) {
             RwUInt16 start;
             RwUInt16 count;
             RwUInt16 i;

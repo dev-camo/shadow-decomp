@@ -6,8 +6,8 @@
 
 /* RenderWare particle tank (plugin ID 0x12F): an atomic that draws up to a maximum number of
  * particles from per-particle data streams or per-tank constants. The data flag values follow the
- * sizes of the streams they select (datasize); the type and field names are inferred from the
- * code that uses them. */
+ * sizes of the streams they select (datasize); the names of the flags are inferred from the code
+ * that uses them. */
 
 #ifdef __cplusplus
 extern "C" {
@@ -58,29 +58,46 @@ typedef struct RpPTankLockStruct {
 } RpPTankLockStruct;
 CHECK_SIZEOF(RpPTankLockStruct, 0x8);
 
-/* The streams of a tank (0x50 bytes) */
-typedef struct RpPTankData {
-    /* 0x00 */ void *data;
-    /* 0x04 */ RpPTankLockStruct dataPosition;
-    /* 0x0C */ RpPTankLockStruct dataMatrix;
-    /* 0x14 */ RpPTankLockStruct dataNormals;
-    /* 0x1C */ RpPTankLockStruct dataSize;
-    /* 0x24 */ RpPTankLockStruct dataColor;
-    /* 0x2C */ RpPTankLockStruct dataVtxColor;
-    /* 0x34 */ RpPTankLockStruct dataRotate;
-    /* 0x3C */ RpPTankLockStruct dataVtx2TexCoords;
-    /* 0x44 */ RpPTankLockStruct dataVtx4TexCoords;
-    /* 0x4C */ RwV3d *cameraAxes; /* the axes particles face while rendered (inferred) */
-} RpPTankData;
-CHECK_SIZEOF(RpPTankData, 0x50);
+/* The streams of a tank by their place in RpPTankData.clusters and in datasize. The names are
+ * inferred: each stream is called like its data flag (rpPTANKDFLAGPOSITION and so on). */
+#define PTANKCLUSTERPOSITION 0
+#define PTANKCLUSTERMATRIX 1
+#define PTANKCLUSTERNORMAL 2
+#define PTANKCLUSTERSIZE 3
+#define PTANKCLUSTERCOLOR 4
+#define PTANKCLUSTERVTXCOLOR 5
+#define PTANKCLUSTER2DROTATE 6
+#define PTANKCLUSTERVTX2TEXCOORDS 7
+#define PTANKCLUSTERVTX4TEXCOORDS 8
+#define PTANKNUMCLUSTERS 9
 
 /* How a tank's streams are laid out */
 typedef struct RpPTankFormatDescriptor {
     /* 0x0 */ RwInt32 numClusters;
     /* 0x4 */ RwInt32 stride; /* of the interleaved particle structure */
-    /* 0x8 */ RwUInt32 dataFlags;
+    /* 0x8 */ RwInt32 dataFlags;
 } RpPTankFormatDescriptor;
 CHECK_SIZEOF(RpPTankFormatDescriptor, 0xC);
+
+/* What the callbacks of a tank work on: its streams, the blending and the constants that all
+ * particles share where there is no stream */
+typedef struct RpPTankData {
+    /* 0x00 */ void *data;
+    /* 0x04 */ RpPTankLockStruct clusters[PTANKNUMCLUSTERS];
+    /* 0x4C */ void *userData; /* GameCube: the two axes of the particles' plane (inferred) */
+    /* 0x50 */ RpPTankFormatDescriptor format;
+    /* 0x5C */ RwUInt32 srcBlend;
+    /* 0x60 */ RwUInt32 dstBlend;
+    /* 0x64 */ RwBool vertexAlphaBlend;
+    /* 0x68 */ RwV2d cCenter;
+    /* 0x70 */ RwV2d cSize;
+    /* 0x78 */ RwReal cRotate;
+    /* 0x7C */ RwRGBA cColor;
+    /* 0x80 */ RwRGBA cVtxColor[4];
+    /* 0x90 */ RwTexCoords cUV[4];
+    /* 0xB0 */ RwMatrix cMatrix;
+} RpPTankData;
+CHECK_SIZEOF(RpPTankData, 0xF0);
 
 /* The callbacks that allocate, create, instance and render a tank */
 typedef void *(*RpPTankAllocCallBack)(RpPTankData *ptankGlobal, RwInt32 maxPCount,
@@ -103,35 +120,51 @@ CHECK_SIZEOF(RpPTankCallBacks, 0x10);
 /* A GameCube particle kernel: writes the vertices of count particles (hand-written assembly) */
 typedef void (*PTankKernel)(RwUInt16 count, RwUInt32 platFlags, RpPTankData *ptankGlobal);
 
-/* The tank of an atomic (0x138 bytes) */
+/* What the setup callback of a tank fills in for the callbacks that write the vertices of its
+ * particles: the attributes to write, where they go and the axes that the particles face. The
+ * GameCube has no such callbacks; one of its kernels writes everything. */
+typedef struct RpPTANKInstanceSetupData {
+    /* 0x00 */ RwBool instancePositions;
+    /* 0x04 */ RwBool instanceUVs;
+    /* 0x08 */ RwBool instanceColors;
+    /* 0x0C */ RwBool instanceNormals;
+    /* 0x10 */ RpPTankLockStruct positionOut;
+    /* 0x18 */ RpPTankLockStruct UVOut;
+    /* 0x20 */ RpPTankLockStruct colorsOut;
+    /* 0x28 */ RpPTankLockStruct normalsOut;
+    /* 0x30 */ RwV3d right;
+    /* 0x3C */ RwV3d up;
+} RpPTANKInstanceSetupData;
+CHECK_SIZEOF(RpPTANKInstanceSetupData, 0x48);
+
+/* The callbacks that instance a tank. The names of the types are inferred from the members of
+ * RpPTankAtomicExtPrv that hold them (insSetupCB, insPosCB and so on). */
+typedef void (*PTankInsSetupCallBack)(RpPTANKInstanceSetupData *setup, RpAtomic *atomic,
+                                      RpPTankData *ptankGlobal, RwInt32 actPCount,
+                                      RwUInt32 instFlags);
+typedef void (*PTankInsPosCallBack)(RpPTankLockStruct *dst, RwV3d *right, RwV3d *up,
+                                    RwInt32 actPCount, RpPTankData *ptankGlobal);
+typedef void (*PTankInsCallBack)(RpPTankLockStruct *dst, RwInt32 actPCount,
+                                 RpPTankData *ptankGlobal);
+
+/* The tank of an atomic */
 typedef struct RpPTankAtomicExtPrv {
-    /* 0x000 */ RwInt32 maxPCount;
-    /* 0x004 */ RwInt32 actPCount;
-    /* 0x008 */ RwUInt32 field_0x8;
-    /* 0x00C */ void *rawdata;
-    /* 0x010 */ RpAtomicCallBackRender defaultRenderCB;
-    /* 0x014 */ RpPTankCallBacks ptankCallBacks;
-    /* 0x024 */ RwUInt32 field_0x24;
-    /* 0x028 */ PTankKernel kernel;
-    /* 0x02C */ RwUInt32 field_0x2C;
-    /* 0x030 */ RwUInt32 field_0x30;
-    /* 0x034 */ RwUInt32 field_0x34;
-    /* 0x038 */ RwUInt32 field_0x38;
-    /* 0x03C */ RwUInt32 lockFlags; /* the streams locked for writing since the last unlock */
-    /* 0x040 */ RwUInt32 instFlags; /* the streams to instance before the next render */
-    /* 0x044 */ RwUInt32 platFlags;
-    /* 0x048 */ RpPTankData publicData;
-    /* 0x098 */ RpPTankFormatDescriptor format;
-    /* 0x0A4 */ RwInt32 srcBlend;
-    /* 0x0A8 */ RwInt32 dstBlend;
-    /* 0x0AC */ RwBool vertexAlphaBlend;
-    /* 0x0B0 */ RwV2d cCenter;
-    /* 0x0B8 */ RwV2d cSize;
-    /* 0x0C0 */ RwReal cRotate;
-    /* 0x0C4 */ RwRGBA cColor;
-    /* 0x0C8 */ RwRGBA cVtxColor[4];
-    /* 0x0D8 */ RwTexCoords cVtxUV[4];
-    /* 0x0F8 */ RwMatrix cMatrix;
+    /* 0x00 */ RwInt32 maxPCount;
+    /* 0x04 */ RwInt32 actPCount;
+    /* 0x08 */ RwBool isAStructure;
+    /* 0x0C */ void *rawdata;
+    /* 0x10 */ RpAtomicCallBackRender defaultRenderCB;
+    /* 0x14 */ RpPTankCallBacks ptankCallBacks;
+    /* 0x24 */ PTankInsSetupCallBack insSetupCB;
+    /* 0x28 */ PTankInsPosCallBack insPosCB; /* GameCube: the particle kernel (PTankKernel) */
+    /* 0x2C */ PTankInsCallBack insUVCB;
+    /* 0x30 */ PTankInsCallBack insColorsCB;
+    /* 0x34 */ PTankInsCallBack insNormalsCB;
+    /* 0x38 */ PTankInsSetupCallBack insEndingCB;
+    /* 0x3C */ RwUInt32 lockFlags; /* the streams locked for writing since the last unlock */
+    /* 0x40 */ RwUInt32 instFlags; /* the streams to instance before the next render */
+    /* 0x44 */ RwUInt32 platFlags;
+    /* 0x48 */ RpPTankData publicData;
 } RpPTankAtomicExtPrv;
 CHECK_SIZEOF(RpPTankAtomicExtPrv, 0x138);
 
@@ -169,10 +202,7 @@ void *PTankClose(void *object, RwInt32 offset, RwInt32 size);
 void *_rxPTankGameCubeLightingCallback(void *object, RxGameCubePipeData *renderMesh);
 RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RxGameCubePipeData *renderMesh);
 
-/* a tank constant, addressed from the tank's streams (RpPTankAtomicExtPrv.publicData) */
-#define PTANKCONSTANT(member) (RpPTankAtomicExtPrv.member - RpPTankAtomicExtPrv.publicData)
-
-/* a member of one of the two camera axes (RpPTankData.cameraAxes) */
+/* a member of one of the two axes of the particles' plane (RpPTankData.userData) */
 #define PTANKCAMERAAXIS(index, member) ((index) * sizeof(RwV3d) + RwV3d.member)
 
 /* the constants of the particle kernels (GameCube) */

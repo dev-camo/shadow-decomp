@@ -58,9 +58,9 @@ static RwBool ReconditionVertexIndexData(RpGeometry *geometry,
     }
 
     skin = RpSkinGeometryGetSkin(geometry);
-    if (skin->maxNumWeightsForVertex > 1) {
-        vtxData[numEntries].data = skin->indices;
-        switch (skin->maxNumWeightsForVertex) {
+    if (skin->vertexMaps.maxWeights > 1) {
+        vtxData[numEntries].data = skin->platformData.indices;
+        switch (skin->vertexMaps.maxWeights) {
         case 1:
             vtxData[numEntries].type = rwDATATYPE_INT8;
             break;
@@ -75,18 +75,18 @@ static RwBool ReconditionVertexIndexData(RpGeometry *geometry,
             break;
         }
     } else {
-        vtxData[numEntries].data = skin->vertexBoneIndices;
+        vtxData[numEntries].data = skin->vertexMaps.matrixIndices;
         vtxData[numEntries].type = rwDATATYPE_INT32;
     }
     vtxData[numEntries].dep[0] = -1;
     numEntries++;
-    if (skin->maxNumWeightsForVertex > 1) {
-        vtxData[numEntries].data = skin->weights;
+    if (skin->vertexMaps.maxWeights > 1) {
+        vtxData[numEntries].data = skin->platformData.weights;
         vtxData[numEntries].type = vtxData[numEntries - 1].type;
         vtxData[numEntries].dep[0] = -1;
         numEntries++;
     } else {
-        vtxData[numEntries].data = skin->vertexBoneWeights;
+        vtxData[numEntries].data = skin->vertexMaps.matrixWeights;
         vtxData[numEntries].type = rwDATATYPE_V4D;
         vtxData[numEntries].dep[0] = -1;
         numEntries++;
@@ -200,7 +200,7 @@ static rwVertexDescriptor *VtxDescInitOptimized(RpGeometry *geometry,
 
     _rwVertexDescriptorInit(&VtxDesc);
     _rwGCNVertexDescSetVAT(&VtxDesc, 0);
-    if (skin->maxNumWeightsForVertex == 1) {
+    if (skin->vertexMaps.maxWeights == 1) {
         _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_PNMTXIDX, rwGCNAT_DIRECT);
     }
     _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_POS, rwGCNCC_POS_XYZ, vtxFmt->pos,
@@ -357,8 +357,8 @@ static RwUInt16 *CreateMatrixIndexListOptimized(RpSkin *skin, RxVertexIndex *ind
     } else {
         indexList = RwMalloc(numIndices * sizeof(RwUInt16), rwMEMHINT_SKIN);
         for (j = 0; j < numIndices; j++) {
-            for (k = 0; k < skin->numBoneIds; k++) {
-                if (skin->boneIds[k] == (RwUInt8)matrixIndices[indices[j]]) {
+            for (k = 0; k < skin->boneData.numUsedBones; k++) {
+                if (skin->boneData.usedBoneList[k] == (RwUInt8)matrixIndices[indices[j]]) {
                     indexList[j] = k * 3;
                     break;
                 }
@@ -483,7 +483,7 @@ RwResEntry *_rwDlGeometrySkinInstanceOptimized(RpGeometry *geometry, void *owner
         displayListSize = _rwGCNDisplayListGetSize(vtxDesc, numStrips, numIndices);
         _rwGCNDisplayListInitialize(&displayLists[i], i, displayListSize, memory);
 
-        if (skin->maxNumWeightsForVertex > 1) {
+        if (skin->vertexMaps.maxWeights > 1) {
             IndexDataSetupOptimized(&displayListData, indexDataRemapped[i], geometry, NULL);
         } else {
             RwInt32 numElements;
@@ -521,7 +521,7 @@ RwResEntry *_rwDlGeometrySkinInstanceOptimized(RpGeometry *geometry, void *owner
 
     _rwGCNVertexBufferInitialize(vtxDesc, vbHeader, &vtxBufData, memory);
     _rwGCNVertexBufferFill(vtxDesc, vbHeader, &vtxBufData, FALSE, NULL);
-    if (skin->maxNumWeightsForVertex > 1) {
+    if (skin->vertexMaps.maxWeights > 1) {
         RwInt32 numElements;
         RwInt32 numTexCoords;
 
@@ -538,10 +538,10 @@ RwResEntry *_rwDlGeometrySkinInstanceOptimized(RpGeometry *geometry, void *owner
                 numElements++;
             }
         }
-        memcpy(skin->indices, vertexDataRemapped[numElements].data,
-               skin->maxNumWeightsForVertex * vertexDataRemapped[numElements].num);
-        memcpy(skin->weights, vertexDataRemapped[numElements + 1].data,
-               skin->maxNumWeightsForVertex * vertexDataRemapped[numElements + 1].num);
+        memcpy(skin->platformData.indices, vertexDataRemapped[numElements].data,
+               skin->vertexMaps.maxWeights * vertexDataRemapped[numElements].num);
+        memcpy(skin->platformData.weights, vertexDataRemapped[numElements + 1].data,
+               skin->vertexMaps.maxWeights * vertexDataRemapped[numElements + 1].num);
     }
     geometry->numVertices = vertexDataRemapped[0].num;
     DCFlushRange(vbHeader, size);
@@ -695,7 +695,7 @@ static RwUInt16 *CreateMatrixIndexList(RpSkin *skin, RpMesh *mesh, RwUInt32 mesh
         indexList = RwMalloc(mesh->numIndices * sizeof(RwUInt16), rwMEMHINT_SKIN);
         for (j = 0; j < mesh->numIndices; j++) {
             for (k = 0; k < 10; k++) {
-                if (boneMap[k] == (RwUInt8)skin->vertexBoneIndices[mesh->indices[j]]) {
+                if (boneMap[k] == (RwUInt8)skin->vertexMaps.matrixIndices[mesh->indices[j]]) {
                     indexList[j] = k * 3;
                     break;
                 }
@@ -704,8 +704,9 @@ static RwUInt16 *CreateMatrixIndexList(RpSkin *skin, RpMesh *mesh, RwUInt32 mesh
     } else {
         indexList = RwMalloc(mesh->numIndices * sizeof(RwUInt16), rwMEMHINT_SKIN);
         for (j = 0; j < mesh->numIndices; j++) {
-            for (k = 0; k < skin->numBoneIds; k++) {
-                if (skin->boneIds[k] == (RwUInt8)skin->vertexBoneIndices[mesh->indices[j]]) {
+            for (k = 0; k < skin->boneData.numUsedBones; k++) {
+                if (skin->boneData.usedBoneList[k] ==
+                    (RwUInt8)skin->vertexMaps.matrixIndices[mesh->indices[j]]) {
                     indexList[j] = k * 3;
                     break;
                 }

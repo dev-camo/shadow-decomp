@@ -41,33 +41,33 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
     RpAtomicSetFrame(m_atomic, m_frame);
     PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGACTPCOUNT;
     PTANKEXT(m_atomic)->actPCount = 0;
-    PTANKEXT(m_atomic)->vertexAlphaBlend = TRUE;
+    PTANKEXT(m_atomic)->publicData.vertexAlphaBlend = TRUE;
     switch (definition->field_0x50) {
     case 0:
         if ((m_definitionFlags & 4) != 0) {
-            PTANKEXT(m_atomic)->srcBlend = rwBLENDSRCALPHA;
-            PTANKEXT(m_atomic)->dstBlend = rwBLENDINVSRCALPHA;
+            PTANKEXT(m_atomic)->publicData.srcBlend = rwBLENDSRCALPHA;
+            PTANKEXT(m_atomic)->publicData.dstBlend = rwBLENDINVSRCALPHA;
             PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGBLENDSTATE;
         } else {
-            PTANKEXT(m_atomic)->srcBlend = rwBLENDONE;
-            PTANKEXT(m_atomic)->dstBlend = rwBLENDZERO;
+            PTANKEXT(m_atomic)->publicData.srcBlend = rwBLENDONE;
+            PTANKEXT(m_atomic)->publicData.dstBlend = rwBLENDZERO;
             PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGBLENDSTATE;
         }
         break;
     case 1:
         if ((m_definitionFlags & 4) != 0) {
-            PTANKEXT(m_atomic)->srcBlend = rwBLENDSRCALPHA;
-            PTANKEXT(m_atomic)->dstBlend = rwBLENDONE;
+            PTANKEXT(m_atomic)->publicData.srcBlend = rwBLENDSRCALPHA;
+            PTANKEXT(m_atomic)->publicData.dstBlend = rwBLENDONE;
             PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGBLENDSTATE;
         } else {
-            PTANKEXT(m_atomic)->srcBlend = rwBLENDONE;
-            PTANKEXT(m_atomic)->dstBlend = rwBLENDONE;
+            PTANKEXT(m_atomic)->publicData.srcBlend = rwBLENDONE;
+            PTANKEXT(m_atomic)->publicData.dstBlend = rwBLENDONE;
             PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGBLENDSTATE;
         }
         break;
     case 2:
-        PTANKEXT(m_atomic)->srcBlend = rwBLENDDESTCOLOR;
-        PTANKEXT(m_atomic)->dstBlend = rwBLENDZERO;
+        PTANKEXT(m_atomic)->publicData.srcBlend = rwBLENDDESTCOLOR;
+        PTANKEXT(m_atomic)->publicData.dstBlend = rwBLENDZERO;
         PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGBLENDSTATE;
         break;
     case 3:

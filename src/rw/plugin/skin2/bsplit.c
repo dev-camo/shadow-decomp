@@ -62,7 +62,8 @@ RwStream *_rpSkinSplitDataStreamWrite(RwStream *stream, const RpSkin *skin) {
         return NULL;
     }
     if (skin->skinSplitData.numMeshes != 0) {
-        streamSize = skin->numBones + skinSplitData->numMeshes * 2 + skinSplitData->numRLE * 2;
+        streamSize =
+            skin->boneData.numBones + skinSplitData->numMeshes * 2 + skinSplitData->numRLE * 2;
         if (RwStreamWrite(stream, skinSplitData->matrixRemapIndices, streamSize) == NULL) {
             return NULL;
         }
@@ -89,10 +90,12 @@ RwStream *_rpSkinSplitDataStreamRead(RwStream *stream, RpSkin *skin) {
     }
 
     if (numMeshes > 0) {
-        if (_rpSkinSplitDataCreate(skin, boneLimit, skin->numBones, numMeshes, numRLE) == NULL) {
+        if (_rpSkinSplitDataCreate(skin, boneLimit, skin->boneData.numBones, numMeshes, numRLE) ==
+            NULL) {
             return NULL;
         }
-        streamSize = skin->numBones + skinSplitData->numMeshes * 2 + skinSplitData->numRLE * 2;
+        streamSize =
+            skin->boneData.numBones + skinSplitData->numMeshes * 2 + skinSplitData->numRLE * 2;
         if (RwStreamRead(stream, skinSplitData->matrixRemapIndices, streamSize) == 0) {
             /* (sic) frees the split data itself rather than its block */
             RwFree(skinSplitData);
@@ -107,8 +110,8 @@ RwInt32 _rpSkinSplitDataStreamGetSize(const RpSkin *skin) {
     RwUInt32 streamSize = 3 * sizeof(RwInt32);
 
     if (skin->skinSplitData.numMeshes != 0) {
-        streamSize +=
-            skin->numBones + skin->skinSplitData.numMeshes * 2 + skin->skinSplitData.numRLE * 2;
+        streamSize += skin->boneData.numBones + skin->skinSplitData.numMeshes * 2 +
+                      skin->skinSplitData.numRLE * 2;
     }
     return streamSize;
 }

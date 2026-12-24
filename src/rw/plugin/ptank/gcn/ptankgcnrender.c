@@ -24,7 +24,7 @@ static inline void PTankDrawParticles(RpAtomic *atomic) {
     RpPTankAtomicExtPrv *ptank = PTANKEXT(atomic);
     RpGeometry *geometry = atomic->geometry;
     RpPTankData *ptankGlobal = &ptank->publicData;
-    PTankKernel kernel = ptank->kernel;
+    PTankKernel kernel = (PTankKernel)ptank->insPosCB;
     RwUInt16 count = ptank->actPCount;
     RwUInt32 platFlags = ptank->platFlags;
     RpGameCubeVtxFmt *format;
@@ -101,7 +101,7 @@ RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RxGameCubePipeData *r
         } else {
             ambSrc = GX_SRC_REG;
             if (platFlags & PTANKPLATFLAGCNSCOLOR) {
-                GXSetChanAmbColor(GX_COLOR0A0, *(GXColor *)&ptank->cColor);
+                GXSetChanAmbColor(GX_COLOR0A0, *(GXColor *)&ptank->publicData.cColor);
             } else if (renderMesh->ambientLight) {
                 RwRGBAFromRwRGBAReal(&ambient, &renderMesh->ambientLightColor);
                 GXSetChanAmbColor(GX_COLOR0A0, *(GXColor *)&ambient);
@@ -116,7 +116,7 @@ RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RxGameCubePipeData *r
         ambSrc = GX_SRC_REG;
         if (platFlags & PTANKPLATFLAGCNSCOLOR) {
             matSrc = GX_SRC_REG;
-            GXSetChanMatColor(GX_COLOR0A0, *(GXColor *)&ptank->cColor);
+            GXSetChanMatColor(GX_COLOR0A0, *(GXColor *)&ptank->publicData.cColor);
         } else if (platFlags & PTANKPLATFLAGCOLORSTREAMS) {
             matSrc = GX_SRC_VTX;
         } else {

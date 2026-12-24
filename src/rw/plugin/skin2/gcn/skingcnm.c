@@ -8,13 +8,13 @@ RwBool _rpSkinPipelinesCreate(RwUInt32 flags) {
     SkinGlobals *globals = &_rpSkinGlobals;
 
     if (flags & SKINPIPELINEOPENGENERIC) {
-        globals->pipelines[rpSKINTYPEGENERIC] = _rpDlAtomicPipelineCreate(
+        globals->platform.pipelines[rpSKINTYPEGENERIC] = _rpDlAtomicPipelineCreate(
             rpID_SKINPLUGIN, rpSKINTYPEGENERIC, (RpGameCubeInstanceCallBack)_rpSkinInstanceCallback,
             (RpGameCubeInstanceCallBack)_rpSkinAtomicReinstanceCallBack,
             _rxGCAtomicDefaultLightingCallback, (RpGameCubeRenderCallBack)_rpSkinRenderCallback);
     }
     if (flags & SKINPIPELINEOPENMATFX) {
-        globals->pipelines[rpSKINTYPEMATFX] = _rpDlAtomicPipelineCreate(
+        globals->platform.pipelines[rpSKINTYPEMATFX] = _rpDlAtomicPipelineCreate(
             rpID_SKINPLUGIN, rpSKINTYPEMATFX, _rpSkinMatFXAtomicInstanceCallBack,
             _rpSkinMatFXAtomicReinstanceCallBack, _rxGCAtomicDefaultLightingCallback,
             _rpSkinMatFXRenderCallback);
@@ -26,13 +26,13 @@ RwBool _rpSkinPipelinesCreate(RwUInt32 flags) {
 RwBool _rpSkinPipelinesDestroy(void) {
     SkinGlobals *globals = &_rpSkinGlobals;
 
-    if (globals->pipelines[rpSKINTYPEGENERIC] != NULL) {
-        _rxPipelineDestroy(globals->pipelines[rpSKINTYPEGENERIC]);
-        globals->pipelines[rpSKINTYPEGENERIC] = NULL;
+    if (globals->platform.pipelines[rpSKINTYPEGENERIC] != NULL) {
+        _rxPipelineDestroy(globals->platform.pipelines[rpSKINTYPEGENERIC]);
+        globals->platform.pipelines[rpSKINTYPEGENERIC] = NULL;
     }
-    if (globals->pipelines[rpSKINTYPEMATFX] != NULL) {
-        _rxPipelineDestroy(globals->pipelines[rpSKINTYPEMATFX]);
-        globals->pipelines[rpSKINTYPEMATFX] = NULL;
+    if (globals->platform.pipelines[rpSKINTYPEMATFX] != NULL) {
+        _rxPipelineDestroy(globals->platform.pipelines[rpSKINTYPEMATFX]);
+        globals->platform.pipelines[rpSKINTYPEMATFX] = NULL;
     }
     return TRUE;
 }
@@ -45,24 +45,24 @@ RpAtomic *_rpSkinPipelinesAttach(RpAtomic *atomic, RpSkinType type) {
 
     switch (type) {
     case rpSKINTYPEGENERIC:
-        skin->pipelineType = rpSKINTYPEGENERIC;
+        skin->platformData.skinType = rpSKINTYPEGENERIC;
         pipeline = rpSKINTYPEGENERIC;
         break;
     case rpSKINTYPEMATFX:
-        skin->pipelineType = rpSKINTYPEMATFX;
+        skin->platformData.skinType = rpSKINTYPEMATFX;
         pipeline = rpSKINTYPEMATFX;
         break;
     case rpNASKINTYPE:
     default:
         if (RpAtomicGetPluginOffset(rpID_MATFXPLUGIN) > 0 && RpMatFXAtomicQueryEffects(atomic)) {
-            skin->pipelineType = rpSKINTYPEMATFX;
+            skin->platformData.skinType = rpSKINTYPEMATFX;
             pipeline = rpSKINTYPEMATFX;
         } else {
-            skin->pipelineType = rpSKINTYPEGENERIC;
+            skin->platformData.skinType = rpSKINTYPEGENERIC;
             pipeline = rpSKINTYPEGENERIC;
         }
         break;
     }
-    atomic->pipeline = _rpSkinGlobals.pipelines[pipeline];
+    atomic->pipeline = _rpSkinGlobals.platform.pipelines[pipeline];
     return atomic;
 }

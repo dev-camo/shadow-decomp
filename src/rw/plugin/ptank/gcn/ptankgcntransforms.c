@@ -12,9 +12,8 @@
  * particle.
  *
  * All ten follow one scheme:
- * - They take the particle count, the tank's platform flags and its streams. The streams are the
- *   publicData member of the tank's RpPTankAtomicExtPrv, so the tank's constants (center, size,
- *   corner colors and texture coordinates) are read relative to it (PTANKCONSTANT).
+ * - They take the particle count, the tank's platform flags and its data (RpPTankData): the
+ *   streams and the constants (center, size, corner colors and texture coordinates).
  * - The condition register and the non-volatile registers are saved in a 0xE8-byte frame.
  * - The platform flags are tested once into condition fields: cr7 any colors
  *   (PTANKPLATFLAGCOLORSTREAMS), cr2 a color per particle (PTANKPLATFLAGCOLOR), cr1 a color per

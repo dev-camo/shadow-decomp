@@ -73,14 +73,19 @@ typedef enum RpIntersectType {
     rpINTERSECTTYPEFORCEENUMSIZEINT = 0x7FFFFFFF
 } RpIntersectType;
 
-/* An intersection primitive (0x1C bytes). */
+/* The shape of an intersection test, by its type */
+typedef union RpIntersectData {
+    RwLine line;
+    RwV3d point;
+    RwSphere sphere;
+    RwBBox box;
+    void *object;
+} RpIntersectData;
+CHECK_SIZEOF(RpIntersectData, 0x18);
+
+/* An intersection test */
 typedef struct RpIntersection {
-    /* 0x00 */ union {
-        RwLine line;
-        RwSphere sphere;
-        RwBBox box;
-        void *object;
-    } t;
+    /* 0x00 */ RpIntersectData t;
     /* 0x18 */ RpIntersectType type;
 } RpIntersection;
 CHECK_SIZEOF(RpIntersection, 0x1C);
@@ -104,22 +109,22 @@ CHECK_SIZEOF(CollWorldBoxIt, 0x120);
 
 /* A pending branch of a box walk of a collision tree, with the faces of the clip box that may cut
  * its triangles (bit 2 * axis: the low face, the next bit: the high face) */
-typedef struct CollTreeBoxEntry {
-    /* 0x0 */ RpCollSector *branch;
+typedef struct RpCollSectorBBoxItNodeInfo {
+    /* 0x0 */ RpCollSector *sector;
     /* 0x4 */ RwUInt32 clipFlags;
-} CollTreeBoxEntry;
-CHECK_SIZEOF(CollTreeBoxEntry, 0x8);
+} RpCollSectorBBoxItNodeInfo;
+CHECK_SIZEOF(RpCollSectorBBoxItNodeInfo, 0x8);
 
-/* A box walk of a collision tree (inferred) */
-typedef struct CollTreeBoxIt {
+/* A box walk of a collision tree */
+typedef struct RpCollSectorBBoxIt {
     /* 0x000 */ RpCollTree *tree;
-    /* 0x004 */ RwBBox box;     /* the branches that meet this box are visited */
-    /* 0x01C */ RwBBox clipBox; /* the triangles of a branch inside this box need no test */
-    /* 0x034 */ RpCollSector root;
-    /* 0x03C */ CollTreeBoxEntry stack[33];
-    /* 0x144 */ CollTreeBoxEntry *top;
-} CollTreeBoxIt;
-CHECK_SIZEOF(CollTreeBoxIt, 0x148);
+    /* 0x004 */ RwBBox bbox;     /* the branches that meet this box are visited */
+    /* 0x01C */ RwBBox clipBBox; /* the triangles of a branch inside this box need no test */
+    /* 0x034 */ RpCollSector dummy;
+    /* 0x03C */ RpCollSectorBBoxItNodeInfo stack[33];
+    /* 0x144 */ RpCollSectorBBoxItNodeInfo *curr;
+} RpCollSectorBBoxIt;
+CHECK_SIZEOF(RpCollSectorBBoxIt, 0x148);
 
 /* Matching workaround: the two starts are macros. As inline functions their RwBBox copies cost
  * too much for MWCC's C++ inliner (the implicit assignment operator counts at the inline depth
@@ -161,23 +166,23 @@ static inline void CollWorldBoxItNext(CollWorldBoxIt *it) {
             (collTree)->bbox.sup.y >= (searchBox)->inf.y &&                                        \
             (collTree)->bbox.sup.z >= (searchBox)->inf.z) {                                        \
             (it)->tree = (collTree);                                                               \
-            (it)->root.index = 0;                                                                  \
-            (it)->root.contents = 0xFF;                                                            \
+            (it)->dummy.index = 0;                                                                 \
+            (it)->dummy.contents = 0xFF;                                                           \
             if ((collTree)->numSplits == 0) {                                                      \
-                (it)->root.contents = (collTree)->numEntries;                                      \
+                (it)->dummy.contents = (collTree)->numEntries;                                     \
             }                                                                                      \
-            (it)->box = *(searchBox);                                                              \
-            (it)->clipBox = *(clip);                                                               \
-            (it)->stack[0].branch = &(it)->root;                                                   \
+            (it)->bbox = *(searchBox);                                                             \
+            (it)->clipBBox = *(clip);                                                              \
+            (it)->stack[0].sector = &(it)->dummy;                                                  \
             (it)->stack[0].clipFlags = (((collTree)->bbox.inf.x < (clip)->inf.x) ? 0x1 : 0) |      \
                                        (((collTree)->bbox.inf.y < (clip)->inf.y) ? 0x4 : 0) |      \
                                        (((collTree)->bbox.inf.z < (clip)->inf.z) ? 0x10 : 0) |     \
                                        (((collTree)->bbox.sup.x > (clip)->sup.x) ? 0x2 : 0) |      \
                                        (((collTree)->bbox.sup.y > (clip)->sup.y) ? 0x8 : 0) |      \
                                        (((collTree)->bbox.sup.z > (clip)->sup.z) ? 0x20 : 0);      \
-            (it)->top = &(it)->stack[1];                                                           \
+            (it)->curr = &(it)->stack[1];                                                          \
         } else {                                                                                   \
-            (it)->top = (it)->stack;                                                               \
+            (it)->curr = (it)->stack;                                                              \
         }                                                                                          \
     } while (0)
 
@@ -186,19 +191,19 @@ static inline void CollWorldBoxItNext(CollWorldBoxIt *it) {
  * left */
 #define CollTreeBoxItNextMacro(it, start, count, flagsOut)                                         \
     do {                                                                                           \
-        (it)->top--;                                                                               \
+        (it)->curr--;                                                                              \
         for (;;) {                                                                                 \
-            RpCollSector *branch_ = (it)->top->branch;                                             \
+            RpCollSector *branch_ = (it)->curr->sector;                                            \
             RpCollSplit *split_;                                                                   \
             RwUInt32 axis_;                                                                        \
                                                                                                    \
             if (branch_->contents != 0xFF) {                                                       \
                 (start) = branch_->index;                                                          \
-                (flagsOut) = (it)->top->clipFlags;                                                 \
+                (flagsOut) = (it)->curr->clipFlags;                                                \
                 (count) = branch_->contents;                                                       \
                 break;                                                                             \
             }                                                                                      \
-            if ((it)->top->clipFlags == 0) {                                                       \
+            if ((it)->curr->clipFlags == 0) {                                                      \
                 RpCollSector *first_;                                                              \
                 RpCollSector *last_;                                                               \
                                                                                                    \
@@ -219,20 +224,20 @@ static inline void CollWorldBoxItNext(CollWorldBoxIt *it) {
                                                                                                    \
             split_ = &(it)->tree->splits[branch_->index];                                          \
             axis_ = split_->leftSector.type & 0xC;                                                 \
-            if (split_->rightSector.value > RwV3dGetCoord((it)->box.sup, axis_)) {                 \
-                (it)->top->branch = &split_->leftSector;                                           \
+            if (split_->rightSector.value > RwV3dGetCoord((it)->bbox.sup, axis_)) {                \
+                (it)->curr->sector = &split_->leftSector;                                          \
                 continue;                                                                          \
             }                                                                                      \
-            (it)->top->branch = &split_->rightSector;                                              \
-            if (split_->leftSector.value >= RwV3dGetCoord((it)->box.inf, axis_)) {                 \
-                (it)->top++;                                                                       \
-                (it)->top->branch = &split_->leftSector;                                           \
-                (it)->top->clipFlags = (it)->top[-1].clipFlags;                                    \
-                if (split_->leftSector.value <= RwV3dGetCoord((it)->clipBox.sup, axis_)) {         \
-                    (it)->top->clipFlags &= ~(0x2 << (axis_ >> 1));                                \
+            (it)->curr->sector = &split_->rightSector;                                             \
+            if (split_->leftSector.value >= RwV3dGetCoord((it)->bbox.inf, axis_)) {                \
+                (it)->curr++;                                                                      \
+                (it)->curr->sector = &split_->leftSector;                                          \
+                (it)->curr->clipFlags = (it)->curr[-1].clipFlags;                                  \
+                if (split_->leftSector.value <= RwV3dGetCoord((it)->clipBBox.sup, axis_)) {        \
+                    (it)->curr->clipFlags &= ~(0x2 << (axis_ >> 1));                               \
                 }                                                                                  \
-                if (split_->rightSector.value >= RwV3dGetCoord((it)->clipBox.inf, axis_)) {        \
-                    (it)->top[-1].clipFlags &= ~(0x1 << (axis_ >> 1));                             \
+                if (split_->rightSector.value >= RwV3dGetCoord((it)->clipBBox.inf, axis_)) {       \
+                    (it)->curr[-1].clipFlags &= ~(0x1 << (axis_ >> 1));                            \
                 }                                                                                  \
             }                                                                                      \
         }                                                                                          \

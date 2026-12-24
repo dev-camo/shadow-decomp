@@ -6,9 +6,9 @@
  * saving it), and compute in paired singles with quantized loads and stores.
  *
  * The kernels share one scheme:
- * - matrices holds a matrix per bone, and skin->indices and skin->weights hold each vertex's bone
- *   indices and weights as bytes, heaviest first (_rpSkinCreate). Two of them are read as a
- *   halfword, four as a word and three byte by byte.
+ * - matrices holds a matrix per bone, and the skin's platformData holds each vertex's bone indices
+ *   and weights as bytes, heaviest first (_rpSkinCreate). Two of them are read as a halfword, four
+ *   as a word and three byte by byte.
  * - The caller sets GQR5 to load the weights as unsigned bytes scaled by 1/128, and GQR6 and GQR7
  *   to the position and normal formats, which serve both the source and the destination.
  * - A skinned position is the sum over the vertex's weights of weight * (position * matrix);
@@ -16,12 +16,12 @@
  *   weights are sorted.
  * - The stream pointers start one component back for the update-form loads and stores (psq_lux,
  *   psq_stux), which advance by a component and then by two for z. Each normal is followed by
- *   nbtSize bytes of binormal and tangent, which are skipped. */
+ *   nrmSkip bytes of binormal and tangent, which are skipped. */
 #include "rw/rpskin.h"
 
 /* Skins the positions of a geometry with up to two weights per vertex. */
 asm void _rwDlSkinUpdate2WeightsP(register RwMatrix *matrices, register RpSkin *skin,
-                                  register SkinKernelParams *params) {
+                                  register SkinAsmData *params) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the non-volatile registers it uses */
@@ -29,17 +29,17 @@ asm void _rwDlSkinUpdate2WeightsP(register RwMatrix *matrices, register RpSkin *
     stfd     f30, 0x8(r1)
     stfd     f31, 0x10(r1)
     /* nothing to do without vertices */
-    lwz      r0, SkinKernelParams.numVertices(params)
+    lwz      r0, SkinAsmData.numVerts(params)
     cmpwi    r0, 0
     mtctr    r0
     ble      done
     /* the positions, and the indices and weights as a halfword per vertex; r9 is twice the
      * component size and f30 zero */
-    lwz      r6, SkinKernelParams.dstPositions(params)
-    lwz      r7, SkinKernelParams.srcPositions(params)
-    lwz      r8, SkinKernelParams.positionSize(params)
-    lwz      r5, RpSkin.indices(skin)
-    lwz      r4, RpSkin.weights(skin)
+    lwz      r6, SkinAsmData.dstVertices(params)
+    lwz      r7, SkinAsmData.srcVertices(params)
+    lwz      r8, SkinAsmData.posSize(params)
+    lwz      r5, RpSkin.platformData.indices(skin)
+    lwz      r4, RpSkin.platformData.weights(skin)
     rotlwi   r9, r8, 1
     subf     r6, r8, r6
     subf     r7, r8, r7
@@ -110,7 +110,7 @@ done:
 
 /* Skins the positions and normals of a geometry with up to two weights per vertex. */
 asm void _rwDlSkinUpdate2WeightsPN(register RwMatrix *matrices, register RpSkin *skin,
-                                   register SkinKernelParams *params) {
+                                   register SkinAsmData *params) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the non-volatile registers it uses */
@@ -127,21 +127,21 @@ asm void _rwDlSkinUpdate2WeightsPN(register RwMatrix *matrices, register RpSkin 
     stfd     f30, 0x48(r1)
     stfd     f31, 0x50(r1)
     /* nothing to do without vertices */
-    lwz      r0, SkinKernelParams.numVertices(params)
+    lwz      r0, SkinAsmData.numVerts(params)
     cmpwi    r0, 0
     mtctr    r0
     ble      done
     /* the positions and normals, the binormal and tangent size, and the indices and weights as a
      * halfword per vertex; r30 and r31 are twice the component sizes and f13 zero */
-    lwz      r6, SkinKernelParams.dstPositions(params)
-    lwz      r7, SkinKernelParams.dstNormals(params)
-    lwz      r8, SkinKernelParams.srcPositions(params)
-    lwz      r9, SkinKernelParams.srcNormals(params)
-    lwz      r10, SkinKernelParams.positionSize(params)
-    lwz      r11, SkinKernelParams.normalSize(params)
-    lwz      r12, SkinKernelParams.nbtSize(params)
-    lwz      r5, RpSkin.indices(skin)
-    lwz      r4, RpSkin.weights(skin)
+    lwz      r6, SkinAsmData.dstVertices(params)
+    lwz      r7, SkinAsmData.dstNormals(params)
+    lwz      r8, SkinAsmData.srcVertices(params)
+    lwz      r9, SkinAsmData.srcNormals(params)
+    lwz      r10, SkinAsmData.posSize(params)
+    lwz      r11, SkinAsmData.nrmSize(params)
+    lwz      r12, SkinAsmData.nrmSkip(params)
+    lwz      r5, RpSkin.platformData.indices(skin)
+    lwz      r4, RpSkin.platformData.weights(skin)
     rotlwi   r30, r10, 1
     rotlwi   r31, r11, 1
     subi     r5, r5, 0x2
@@ -247,7 +247,7 @@ done:
 
 /* Skins the positions of a geometry with up to three weights per vertex. */
 asm void _rwDlSkinUpdate3WeightsP(register RwMatrix *matrices, register RpSkin *skin,
-                                  register SkinKernelParams *params) {
+                                  register SkinAsmData *params) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the non-volatile registers it uses */
@@ -255,17 +255,17 @@ asm void _rwDlSkinUpdate3WeightsP(register RwMatrix *matrices, register RpSkin *
     stfd     f30, 0x8(r1)
     stfd     f31, 0x10(r1)
     /* nothing to do without vertices */
-    lwz      r0, SkinKernelParams.numVertices(params)
+    lwz      r0, SkinAsmData.numVerts(params)
     cmpwi    r0, 0
     mtctr    r0
     ble      done
     /* the positions, and the indices and weights as three bytes per vertex; r9 is twice the
      * component size */
-    lwz      r6, SkinKernelParams.dstPositions(params)
-    lwz      r7, SkinKernelParams.srcPositions(params)
-    lwz      r8, SkinKernelParams.positionSize(params)
-    lwz      r5, RpSkin.indices(skin)
-    lwz      r4, RpSkin.weights(skin)
+    lwz      r6, SkinAsmData.dstVertices(params)
+    lwz      r7, SkinAsmData.srcVertices(params)
+    lwz      r8, SkinAsmData.posSize(params)
+    lwz      r5, RpSkin.platformData.indices(skin)
+    lwz      r4, RpSkin.platformData.weights(skin)
     rotlwi   r9, r8, 1
     subi     r5, r5, 0x1
     subi     r4, r4, 0x1
@@ -359,7 +359,7 @@ done:
 
 /* Skins the positions and normals of a geometry with up to three weights per vertex. */
 asm void _rwDlSkinUpdate3WeightsPN(register RwMatrix *matrices, register RpSkin *skin,
-                                   register SkinKernelParams *params) {
+                                   register SkinAsmData *params) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the non-volatile registers it uses; f24 is used too but is not saved */
@@ -377,21 +377,21 @@ asm void _rwDlSkinUpdate3WeightsPN(register RwMatrix *matrices, register RpSkin 
     stfd     f30, 0x48(r1)
     stfd     f31, 0x50(r1)
     /* nothing to do without vertices */
-    lwz      r0, SkinKernelParams.numVertices(params)
+    lwz      r0, SkinAsmData.numVerts(params)
     cmpwi    r0, 0
     mtctr    r0
     ble      done
     /* the positions and normals, the binormal and tangent size, and the indices and weights as
      * three bytes per vertex; r27 and r28 are twice the component sizes */
-    lwz      r6, SkinKernelParams.dstPositions(params)
-    lwz      r7, SkinKernelParams.dstNormals(params)
-    lwz      r8, SkinKernelParams.srcPositions(params)
-    lwz      r9, SkinKernelParams.srcNormals(params)
-    lwz      r10, SkinKernelParams.positionSize(params)
-    lwz      r11, SkinKernelParams.normalSize(params)
-    lwz      r12, SkinKernelParams.nbtSize(params)
-    lwz      r5, RpSkin.indices(skin)
-    lwz      r4, RpSkin.weights(skin)
+    lwz      r6, SkinAsmData.dstVertices(params)
+    lwz      r7, SkinAsmData.dstNormals(params)
+    lwz      r8, SkinAsmData.srcVertices(params)
+    lwz      r9, SkinAsmData.srcNormals(params)
+    lwz      r10, SkinAsmData.posSize(params)
+    lwz      r11, SkinAsmData.nrmSize(params)
+    lwz      r12, SkinAsmData.nrmSkip(params)
+    lwz      r5, RpSkin.platformData.indices(skin)
+    lwz      r4, RpSkin.platformData.weights(skin)
     rotlwi   r27, r10, 1
     rotlwi   r28, r11, 1
     subi     r5, r5, 0x1
@@ -530,7 +530,7 @@ done:
 
 /* Skins the positions of a geometry with up to four weights per vertex. */
 asm void _rwDlSkinUpdate4WeightsP(register RwMatrix *matrices, register RpSkin *skin,
-                                  register SkinKernelParams *params) {
+                                  register SkinAsmData *params) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the non-volatile registers it uses */
@@ -538,17 +538,17 @@ asm void _rwDlSkinUpdate4WeightsP(register RwMatrix *matrices, register RpSkin *
     stfd     f30, 0x8(r1)
     stfd     f31, 0x10(r1)
     /* nothing to do without vertices */
-    lwz      r0, SkinKernelParams.numVertices(params)
+    lwz      r0, SkinAsmData.numVerts(params)
     cmpwi    r0, 0
     mtctr    r0
     ble      done
     /* the positions, and the indices and weights as a word per vertex; r9 is twice the component
      * size */
-    lwz      r6, SkinKernelParams.dstPositions(params)
-    lwz      r7, SkinKernelParams.srcPositions(params)
-    lwz      r8, SkinKernelParams.positionSize(params)
-    lwz      r5, RpSkin.indices(skin)
-    lwz      r4, RpSkin.weights(skin)
+    lwz      r6, SkinAsmData.dstVertices(params)
+    lwz      r7, SkinAsmData.srcVertices(params)
+    lwz      r8, SkinAsmData.posSize(params)
+    lwz      r5, RpSkin.platformData.indices(skin)
+    lwz      r4, RpSkin.platformData.weights(skin)
     rotlwi   r9, r8, 1
     subi     r5, r5, 0x4
     subi     r4, r4, 0x2
@@ -659,7 +659,7 @@ done:
 
 /* Skins the positions and normals of a geometry with up to four weights per vertex. */
 asm void _rwDlSkinUpdate4WeightsPN(register RwMatrix *matrices, register RpSkin *skin,
-                                   register SkinKernelParams *params) {
+                                   register SkinAsmData *params) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the non-volatile registers it uses; f24 is used too but is not saved */
@@ -675,21 +675,21 @@ asm void _rwDlSkinUpdate4WeightsPN(register RwMatrix *matrices, register RpSkin 
     stfd     f30, 0x40(r1)
     stfd     f31, 0x48(r1)
     /* nothing to do without vertices */
-    lwz      r0, SkinKernelParams.numVertices(params)
+    lwz      r0, SkinAsmData.numVerts(params)
     cmpwi    r0, 0
     mtctr    r0
     ble      done
     /* the positions and normals, the binormal and tangent size, and the indices and weights as a
      * word per vertex; r29 and r30 are twice the component sizes */
-    lwz      r6, SkinKernelParams.dstPositions(params)
-    lwz      r7, SkinKernelParams.dstNormals(params)
-    lwz      r8, SkinKernelParams.srcPositions(params)
-    lwz      r9, SkinKernelParams.srcNormals(params)
-    lwz      r10, SkinKernelParams.positionSize(params)
-    lwz      r11, SkinKernelParams.normalSize(params)
-    lwz      r12, SkinKernelParams.nbtSize(params)
-    lwz      r5, RpSkin.indices(skin)
-    lwz      r4, RpSkin.weights(skin)
+    lwz      r6, SkinAsmData.dstVertices(params)
+    lwz      r7, SkinAsmData.dstNormals(params)
+    lwz      r8, SkinAsmData.srcVertices(params)
+    lwz      r9, SkinAsmData.srcNormals(params)
+    lwz      r10, SkinAsmData.posSize(params)
+    lwz      r11, SkinAsmData.nrmSize(params)
+    lwz      r12, SkinAsmData.nrmSkip(params)
+    lwz      r5, RpSkin.platformData.indices(skin)
+    lwz      r4, RpSkin.platformData.weights(skin)
     rotlwi   r29, r10, 1
     rotlwi   r30, r11, 1
     subi     r5, r5, 0x4
