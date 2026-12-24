@@ -3,10 +3,7 @@
 #include "rw/rpskin.h"
 #include <string.h>
 
-/* Allocates the split data of a skin. The compiler expanded this function in
- * _rpSkinSplitDataStreamRead. A debug build of another GameCube game with this version of the
- * library has it as a function of its own, with this name and these parameters. It is not static
- * there; this game has no copy of it. */
+/* Allocates the split data of a skin. */
 RpSkin *_rpSkinSplitDataCreate(RpSkin *skin, RwUInt32 boneLimit, RwUInt32 numMatrices,
                                RwUInt32 numMeshes, RwUInt32 numRLE) {
     RwUInt32 size;

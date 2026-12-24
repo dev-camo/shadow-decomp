@@ -142,11 +142,7 @@ RtCharset *RtCharsetGetDesc(RtCharset *charSet, RtCharsetDesc *desc) {
 }
 
 /* Draws one character of the font as palette indices: 1 for its pixels, 0 for the rest of its cell.
- * Returns the font's rows for the next character.
- *
- * The compiler expanded this function in the next one, and that one in RtCharsetSetColors. A debug
- * build of another GameCube game with this version of the library has both as functions of their
- * own, with these names, parameters and variables. */
+ * Returns the font's rows for the next character. */
 static const RwUInt8 *CharsetGlyphSet(const RwUInt8 *charBitsIn, RtCharsetDesc *desc,
                                       RwUInt8 *charRow, RwInt32 stride) {
     RwUInt8 charPixels;
@@ -225,8 +221,6 @@ RtCharset *RtCharsetSetColors(RtCharset *charSet, const RwRGBA *foreGround,
     return result;
 }
 
-/* Only the next function calls this one. The compiler expanded it there, and the linker dropped its
- * own copy. */
 RwBool RtCharsetDestroy(RtCharset *charSet) {
     if (charSet != NULL) {
         RwRasterDestroy(charSet);

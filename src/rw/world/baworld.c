@@ -1,8 +1,6 @@
 /* RenderWare worlds: the world module, its list of worlds, rendering world sectors with their
  * atomics, sector bounding boxes, building and destroying sector meshes and sector trees, creating
- * and destroying worlds, iteration, plugin registration and attaching the world plugins. A debug
- * build of another GameCube game with this version of the library has these functions, except for
- * RpWorldForAllMaterials, in baworld.c. */
+ * and destroying worlds, iteration, plugin registration and attaching the world plugins. */
 #include "rw/rpworld.h"
 #include <stddef.h>
 #include <string.h>
@@ -56,10 +54,7 @@ static RpWorldSector *WorldFindSector(RpWorldSector *sector, void *data) {
     return sector;
 }
 
-/* Renders each atomic of a world sector that is visible and not yet rendered this frame.
- * The compiler expanded this function in WorldSectorRender. A debug build of another GameCube game
- * with this version of the library has it as a function of its own, with this name and this
- * parameter. */
+/* Renders each atomic of a world sector that is visible and not yet rendered this frame. */
 static void WorldSectorRenderAtomics(RpWorldSector *worldSector) {
     RwLLLink *cur = worldSector->collAtomicsInWorldSector.link.next;
     RwLLLink *end = &worldSector->collAtomicsInWorldSector.link;
@@ -398,10 +393,7 @@ void _rpWorldRegisterWorld(RpWorld *world, RwUInt32 memorySize) {
     }
 }
 
-/* Takes a world off the world list.
- * The compiler expanded this function and the next one in RpWorldDestroy. A debug build of another
- * GameCube game with this version of the library has both as functions of their own, with these
- * names and parameters. They are not static there; this game has no copy of them. */
+/* Takes a world off the world list. */
 void _rpWorldUnregisterWorld(RpWorld *world) {
     RwLLLink *cur = WORLDGLOBAL(worldList).link.next;
     RwLLLink *end = &WORLDGLOBAL(worldList).link;

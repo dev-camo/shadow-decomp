@@ -197,9 +197,7 @@ static RpMesh *SortPolygonsInTriListMesh(RpMesh *mesh, RpMeshHeader *meshHeader,
 }
 
 /* Finds the edge that another triangle added from v2 to v1, or adds the one from v1 to v2 for the
- * triangle tri. The compiler expanded this function in TriStripBinEntryArrayCreate. A debug build
- * of another GameCube game with this version of the library has it as a function of its own, with
- * this name and these parameters. */
+ * triangle tri. */
 static Edge *TriStripAddEdge(RwFreeList *edgeFreeList, Edge **edgelist, RxVertexIndex v1,
                              RxVertexIndex v2, RwUInt32 tri, TriBinEntry **binEntryArray) {
     Edge *temp = *edgelist;
@@ -224,10 +222,7 @@ static Edge *TriStripAddEdge(RwFreeList *edgeFreeList, Edge **edgelist, RxVertex
     return newEdge;
 }
 
-/* Frees the bin entries of TriStripBinEntryArrayCreate and their edges; the result is always NULL.
- * The compiler expanded this function in TriStripStripTris. The North American Xbox release has it
- * as a function of its own (0x002D4EF0). A debug build of another GameCube game with this version
- * of the library has it as a function of its own, too, with this name and these parameters. */
+/* Frees the bin entries of TriStripBinEntryArrayCreate and their edges; always returns NULL. */
 static TriBinEntry **TriStripBinEntryArrayDestroy(RwUInt32 numTris,
                                                   MeshOpFreeLists *meshOpFreeLists, Edge *edge,
                                                   TriBinEntry **binEntryArray) {
@@ -288,9 +283,7 @@ static TriBinEntry **TriStripBinEntryArrayCreate(RwUInt32 numTris, MeshOpFreeLis
 #define TRISTRIPEDGEJOINS(edge, a, b)                                                              \
     (((edge)->v1 == (a) && (edge)->v2 == (b)) || ((edge)->v1 == (b) && (edge)->v2 == (a)))
 
-/* The edge of a triangle that joins two vertices, or NULL. The compiler expanded this function in
- * TriStripFollow. A debug build of another GameCube game with this version of the library has it as
- * a function of its own, with this name and these parameters. */
+/* The edge of a triangle that joins two vertices, or NULL. */
 static Edge *TriStripGetTriEdge(TriBinEntry *binEntry, RxVertexIndex v1, RxVertexIndex v2) {
     if (TRISTRIPEDGEJOINS(binEntry->edge[0], v1, v2)) {
         return binEntry->edge[0];
@@ -379,7 +372,7 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
     Edge *otherEdge = NULL;
     /* No code sets these two flags, but the tests below have them as their third operands: the
      * results pass through a second register (USA (GUPE8P): r12 to r11 at 0x8045D63C, r8 to r9 at
-     * 0x8045D774). The debug build named above has both variables. */
+     * 0x8045D774). The debug build has both variables. */
     RwBool nextIsLast = FALSE;
     RwBool otherIsLast = FALSE;
     RwBool turnResult;

@@ -60,9 +60,7 @@ static RwBool TypeCheckEqual(rwDataType type, void *a, void *b) {
 }
 
 /* Remaps mesh indices into a stream's distinct values: an index is replaced by the earlier vertex
- * it duplicates, less the duplicates before that vertex. The compiler expanded this function in
- * IndexDataCreateRemapped. A debug build of another GameCube game with this version of the library
- * has it as a function of its own, with this name, these parameters and these variables. */
+ * it duplicates, less the duplicates before that vertex. */
 static void IndicesRemap(RxVertexIndex *dstIndexList, RxVertexIndex *srcIndexList, RwInt32 *map,
                          RwUInt32 numIndices) {
     RwUInt32 i;

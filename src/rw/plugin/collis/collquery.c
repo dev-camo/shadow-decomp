@@ -29,8 +29,7 @@ typedef struct CollWorldLineIt {
 } CollWorldLineIt;
 CHECK_SIZEOF(CollWorldLineIt, 0x340);
 
-/* The same for a collision tree. The names of these two records and of their members are those of a
- * debug build of another GameCube game with this version of the library. */
+/* The same for a collision tree. */
 typedef struct RpCollSectorLineItNodeInfo {
     /* 0x0 */ RpCollSector *sector;
     /* 0x4 */ RwReal pa;

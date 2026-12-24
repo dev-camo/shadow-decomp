@@ -17,9 +17,7 @@ typedef struct RpCollTreeStreamHeader {
 CHECK_SIZEOF(RpCollTreeStreamHeader, 0x24);
 
 /* Allocates a tree with room for numSplits splits and, with rpCOLLTREE_TRIANGLEMAP, a triangle map
- * after it. The compiler expanded this function where it is used. A debug build of another GameCube
- * game with this version of the library has it as a function of its own, with this name and these
- * parameters. It is not static there; this game has no copy of it. */
+ * after it. */
 RpCollTree *_rpCollTreeCreate(RwUInt16 numEntries, RwUInt16 numSplits, RwBBox *bbox,
                               RwUInt32 flags) {
     RwUInt32 size;

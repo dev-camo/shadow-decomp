@@ -1,6 +1,5 @@
 /* RenderWare GameCube morph targets: writing an atomic's interpolated positions and normals into
- * its instanced data with quantized paired-single loads and stores. The names are those of a
- * debug build of another GameCube game with this version of the library. */
+ * its instanced data with quantized paired-single loads and stores. */
 #include "rw/rpworld.h"
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
@@ -12,9 +11,7 @@ static asm void _rwDlV3dInterp(register void *dst, register const RwV3d *start,
 
 /* Sets the GQR6 store setting for positions in a vertex format (their quantization type, and their
  * fraction bits in bits 8-13), or for floats without a format, and stores the component size in
- * *outSize.
- * The compiler expanded this function and the next one in _rxGCInstanceMorphUpdate. The debug build
- * has both as functions of their own, with these names, parameters and variables. */
+ * *outSize. */
 static void _rwDlV3dInterpPosGQRSetup(RpGameCubeVtxFmt *fmt, RwUInt32 *outSize) {
     /* GX component type to paired-single quantization type, and the component sizes */
     static RwUInt8 vtxFmtTypeConvTable[5] = {4, 6, 5, 7, 0};

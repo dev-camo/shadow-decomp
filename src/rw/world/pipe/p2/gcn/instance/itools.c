@@ -1,7 +1,6 @@
 /* RenderWare GameCube display list filling: splitting a mesh's indices into triangle strips at
  * degenerate triangles, and writing a mesh's display list: a 3-byte header per strip followed by
- * each vertex's attributes, as indices or as direct data. The names of the parameters and variables
- * are those of a debug build of another GameCube game with this version of the library. */
+ * each vertex's attributes, as indices or as direct data. */
 #include "rw/rpworld.h"
 #include <dolphin/gx.h>
 
@@ -55,10 +54,7 @@ void _rwGCNTriStripGetStats(RxVertexIndex *indices, RwUInt32 numIndices, RwUInt3
     }
 }
 
-/* Writes indices of a GX index type at a stride. The compiler expanded this function in
- * _rwGCNInstanceIndices. A debug build of another GameCube game with this version of the library
- * has it as a function of its own, with this name and these parameters. It is not static there;
- * this game has no copy of it. */
+/* Writes indices of a GX index type at a stride. */
 void _rwGCNInstanceIndicesCopy(RxVertexIndex *indices, RwUInt32 numIndices, RwUInt32 stride,
                                RwUInt32 indexType, void *memory) {
     if (indexType == GX_INDEX8) {

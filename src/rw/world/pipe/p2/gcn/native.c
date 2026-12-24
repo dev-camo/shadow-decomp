@@ -23,10 +23,7 @@ static void _rpNativeOffset2Pointer(RxGameCubeVertexBuffer *vbHeader, RxGameCube
 
 /* The size of a resource entry's native data chunk: the chunk's header, the platform and the sizes
  * of the two parts of the data, then the parts themselves. The entry's own size has 31 bytes more,
- * for the alignment of the second part.
- * The compiler expanded this function and the next one where they are used. A debug build of
- * another GameCube game with this version of the library has both as functions of their own, with
- * these names and parameters. */
+ * for the alignment of the second part. */
 static RwUInt32 _rpNativeSize(RwResEntry *resEntry) {
     return rwCHUNKHEADERSIZE + 3 * sizeof(RwInt32) + resEntry->size - 31;
 }

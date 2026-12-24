@@ -24,12 +24,6 @@ RpGameCubeVtxFmt *_rpGCMatFXVtxFmtNBT = NULL;
 static RxPipeline *_RpMatFXAtomicPipe = NULL;      /* the atomic pipeline */
 static RxPipeline *_RpMatFXWorldSectorPipe = NULL; /* the world sector pipeline */
 
-/* The compiler expanded six of this file's static functions where they are called:
- * _rxGCChannelLightingSetup, _rxGCTevDefaultSetup, ProjectionMatrixInit,
- * SetSingleTextureWithAlphaComp, MeshRenderStandard and MeshRenderUVAnim. A debug build of another
- * GameCube game with this version of the library has them as functions of their own, with these
- * names, parameters and variables. */
-
 /* Sets up the GX colour channel for a mesh's lighting */
 static void _rxGCChannelLightingSetup(RxGameCubePipeData *pipeData) {
     static const GXColor opaqueWhite = {255, 255, 255, 255};
@@ -176,10 +170,7 @@ static void ProjectionMatrixInit(Mtx texMtx, RwMatrix *objectLTM, RwFrame *frame
     texMtx[1][3] = offset;
 }
 
-/* Loads the texture matrix of an environment map. The game does not contain this function: its one
- * call here is expanded, and the linker leaves out a function that nothing calls. The debug build
- * has it at this place, as a global function, and so the literals -0.5f and 0.5f stand before the
- * other renderers' literals in .sdata2 (USA (GUPE8P) 0x805FB468). */
+/* Loads the texture matrix of an environment map. */
 void _rpGCMatFxEnvMatrixSetup(RwMatrix *objectLTM, RwFrame *frame) {
     Mtx texMtx;
 

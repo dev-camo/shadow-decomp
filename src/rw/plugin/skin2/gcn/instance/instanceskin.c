@@ -244,10 +244,8 @@ static rwVertexDescriptor *VtxDescInitOptimized(RpGeometry *geometry,
     return &VtxDesc;
 }
 
-/* Sets the source of a geometry's vertex attributes: its remapped streams. A debug build of another
- * GameCube game with this version of the library has it as a function of its own, with this name
- * and these parameters. The same holds for the three functions below that fill in a source. Each of
- * the four looks the vertex format up again without using it. */
+/* Sets the source of a geometry's vertex attributes: its remapped streams. Like the three functions
+ * below that fill in a source, it looks the vertex format up again without using it. */
 static void VertexDataSetupOptimized(rwGCNVertexBufferData *vtxBufferData,
                                      rwGCNVtxDataRemapped *vtxDataRemapped, RpGeometry *geometry) {
     RwUInt32 numElements;
