@@ -14,12 +14,12 @@ RwInt32 _rtFSInit(RtFileSystem *fileSystem, RwInt32 maxNbOpenFiles, const RwChar
         }
         rwstrcpy(fileSystem->name, name);
         fileSystem->maxNbOpenFiles = maxNbOpenFiles;
-        fileSystem->asyncMode = FALSE;
+        fileSystem->defaultToAsync = FALSE;
         for (i = 0; i < maxNbOpenFiles; i++) {
-            RtFile *file = fileSystem->getFile(fileSystem, i);
+            RtFile *file = fileSystem->fsGetObject(fileSystem, i);
 
             file->status = RTFILE_STATUS_CLOSED;
-            file->field_0x18 = fileSystem->asyncMode;
+            file->isAsync = fileSystem->defaultToAsync;
         }
     } else {
         return RTFS_ERROR_TOOMANYFILESYSTEMS;
@@ -30,8 +30,8 @@ RwInt32 _rtFSInit(RtFileSystem *fileSystem, RwInt32 maxNbOpenFiles, const RwChar
         return result;
     }
     fileSystem->status = RTFS_STATUS_READY;
-    fileSystem->registerNotify = NULL;
-    fileSystem->unregisterNotify = NULL;
+    fileSystem->CallBacks.registerCallBack = NULL;
+    fileSystem->CallBacks.unregisterCallBack = NULL;
     return RTFS_ERROR_NOERROR;
 }
 
@@ -87,7 +87,7 @@ RwBool _rtFSFileExists(RtFileSystem *fileSystem, const RwChar *name) {
     RtFile *file = _rtFSManagerFOpenOnFS(fileSystem, name, RTFILE_ACCESS_OPEN_READ, NULL, NULL);
 
     if (file != NULL) {
-        fileSystem->fileClose(file);
+        fileSystem->fsFileFunc.close(file);
         return TRUE;
     }
     return FALSE;
@@ -103,13 +103,13 @@ RwBool _rtFSIsEOF(RtFile *file) {
 void _rtFileSystemTriggerCallBack(RtFileSystem *fileSystem, RwInt32 notification) {
     switch (notification) {
     case RTFS_NOTIFY_REGISTER:
-        if (fileSystem->registerNotify != NULL) {
-            fileSystem->registerNotify(fileSystem->name);
+        if (fileSystem->CallBacks.registerCallBack != NULL) {
+            fileSystem->CallBacks.registerCallBack(fileSystem->name);
         }
         break;
     case RTFS_NOTIFY_UNREGISTER:
-        if (fileSystem->unregisterNotify != NULL) {
-            fileSystem->unregisterNotify(fileSystem->name);
+        if (fileSystem->CallBacks.unregisterCallBack != NULL) {
+            fileSystem->CallBacks.unregisterCallBack(fileSystem->name);
         }
         break;
     }
@@ -129,16 +129,16 @@ RwInt32 RtFileSystemSetDeviceName(RtFileSystem *fileSystem, const RwChar *device
     return RTFS_ERROR_NOERROR;
 }
 
-void fn_804799B8(RtFileSystem *fileSystem, RwBool asyncMode) {
-    fileSystem->asyncMode = asyncMode;
+void fn_804799B8(RtFileSystem *fileSystem, RwBool defaultToAsync) {
+    fileSystem->defaultToAsync = defaultToAsync;
 }
 
 RwBool fn_804799C0(RtFileSystem *fileSystem) {
-    return fileSystem->asyncMode;
+    return fileSystem->defaultToAsync;
 }
 
 void fn_804799C8(RtFile *file) {
-    if (file != NULL && file->field_0x18) {
+    if (file != NULL && file->isAsync) {
         /* Matching workaround: one local holds first the operation that completed, then its
          * result, and the operation is copied for the callback. The original keeps the operation
          * in the result's register (r4) and copies it to the callback's argument register
@@ -147,16 +147,16 @@ void fn_804799C8(RtFile *file) {
          * every form tried). Revisit when the original form of the completion is found. */
         RwInt32 value = file->outstandingFileOp;
 
-        if (value != RTFS_FILEOP_NONE && file->callBack != NULL) {
+        if (value != RTFS_FILEOP_NONE && file->outstandingCB != NULL) {
             RtFSFileOperation operation = value;
 
             if (operation == RTFS_FILEOP_SEEK) {
                 value = (RwInt32)file->position.supportValue;
             } else {
-                value = file->asyncResult;
+                value = file->outstandingSize;
             }
             file->outstandingFileOp = RTFS_FILEOP_NONE;
-            file->callBack(file, value, file->status, operation, file->callBackData);
+            file->outstandingCB(file, value, file->status, operation, file->outstandingCBData);
         } else {
             file->outstandingFileOp = RTFS_FILEOP_NONE;
         }

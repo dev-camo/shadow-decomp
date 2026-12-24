@@ -26,24 +26,26 @@ volatile RwInt32 lbl_805EDE90 = RTGCNFS_ERROR_NONE;
 
 /* Tells the file system's error callback of a device state */
 static inline void GCNFSError(RtFileSystem *fileSystem, RwInt32 error) {
-    if (fileSystem->errorCallBack != NULL) {
-        fileSystem->errorCallBack(error, fileSystem->errorCallBackData);
+    RtGCNFileSystem *gcnFileSystem = (RtGCNFileSystem *)fileSystem;
+
+    if (gcnFileSystem->errorCallBack != NULL) {
+        gcnFileSystem->errorCallBack(error, gcnFileSystem->errorCallBackData);
     }
 }
 
-RtFile *fn_8047A7C8(RtFileSystem *fileSystem, RwInt32 index) {
-    if ((RwUInt32)index < (RwUInt32)fileSystem->maxNbOpenFiles) {
-        return &((RtGCNFile *)fileSystem->files)[index].file;
+RtFile *fn_8047A7C8(RtFileSystem *fileSystem, RwUInt32 index) {
+    if (index < (RwUInt32)fileSystem->maxNbOpenFiles) {
+        return &((RtGCNFileSystem *)fileSystem)->files[index].file;
     }
     return NULL;
 }
 
-const RwChar *fn_8047A7EC(RtFileSystem *fileSystem) {
+RwChar *fn_8047A7EC(RtFileSystem *fileSystem) {
     return "";
 }
 
 void fn_8047A7F4(RtFileSystem *fileSystem) {
-    RwFree(fileSystem->files);
+    RwFree(((RtGCNFileSystem *)fileSystem)->files);
 }
 
 RtFileSystemError fn_8047A824(RtFileSystem *fileSystem, RtFile *file, const RwChar *name,
@@ -56,8 +58,8 @@ RtFileSystemError fn_8047A824(RtFileSystem *fileSystem, RtFile *file, const RwCh
         return RTFS_ERROR_WRITEPROTECTED;
     }
     devicePath = _rtGetFileNameFromDeviceName(name);
-    if (_rtFSBuildFileName(path, rtGCNFSMAXPATH, fileSystem->getPathPrefix(fileSystem), devicePath,
-                           '/') == NULL) {
+    if (_rtFSBuildFileName(path, rtGCNFSMAXPATH, fileSystem->fsGetDeviceName(fileSystem),
+                           devicePath, '/') == NULL) {
         return RTFS_ERROR_FILENAMETOOLONG;
     }
     if (!DVDOpen(path, &gcnFile->fileInfo)) {
@@ -70,10 +72,10 @@ RtFileSystemError fn_8047A824(RtFileSystem *fileSystem, RtFile *file, const RwCh
     gcnFile->cacheOffset = 0;
     file->length.supportValue = gcnFile->fileInfo.length;
     if (mode & RTFILE_ACCESS_OPEN_ASYNC) {
-        file->field_0x18 = TRUE;
+        file->isAsync = TRUE;
         file->status = RTFILE_STATUS_BUSY;
     } else {
-        file->field_0x18 = FALSE;
+        file->isAsync = FALSE;
         file->status = RTFILE_STATUS_READY;
     }
     file->priority = 2;
@@ -113,7 +115,7 @@ RwInt32 fn_8047A978(RtGCNFile *file, void *buffer, RwInt32 length, RwInt32 offse
                                     file->file.priority);
 
     /* the file's own mode decides; the async argument is not read */
-    if (file->file.field_0x18) {
+    if (file->file.isAsync) {
         if (started) {
             file->file.status = RTFILE_STATUS_BUSY;
             lbl_805EDE90 = RTGCNFS_ERROR_NONE;
@@ -204,7 +206,7 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
     RwInt32 numFailed = 0;
 
     file->initialPos.supportValue = file->position.supportValue;
-    if (file->field_0x18) {
+    if (file->isAsync) {
         file->outstandingFileOp = RTFS_FILEOP_READ;
     }
     if (length == 0) {
@@ -212,7 +214,7 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
     }
     if (file->position.supportValue + length > file->length.supportValue) {
         length = (RwUInt32)(file->length.supportValue - file->position.supportValue);
-        if (file->field_0x18) {
+        if (file->isAsync) {
             length = rtGCNFSBLOCKALIGN(length);
         }
     }
@@ -224,13 +226,13 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
     /* size_t has pointer width on GameCube and the supported hosts. */
     bufferMisalign = (size_t)buffer & 31;
     positionMisalign = (RwInt32)file->position.supportValue & 31;
-    if (file->field_0x18) {
+    if (file->isAsync) {
         RwInt32 lengthMisalign = remaining % 32;
 
         if (bufferMisalign == 0 && positionMisalign == 0 && lengthMisalign == 0) {
             while (remaining > 0 && numFailed < 1) {
                 remaining = fn_8047A978(GCNFILE(file), buffer, remaining,
-                                        (RwInt32)file->position.supportValue, file->field_0x18);
+                                        (RwInt32)file->position.supportValue, file->isAsync);
                 if (remaining > 0) {
                     file->position.supportValue += remaining;
                     remaining = 0;
@@ -274,7 +276,7 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
         if (bufferMisalign == 0 && positionMisalign == 0 && remaining >= 32) {
             numBytes = remaining & ~31;
             numBytes = fn_8047A978(GCNFILE(file), buffer, numBytes,
-                                   (RwInt32)file->position.supportValue, file->field_0x18);
+                                   (RwInt32)file->position.supportValue, file->isAsync);
             if (numBytes > 0) {
                 remaining -= numBytes;
                 file->position.supportValue += numBytes;
@@ -285,7 +287,7 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
             } else {
                 numFailed++;
             }
-        } else if (file->field_0x18) {
+        } else if (file->isAsync) {
             OSReport("Error: Unaligned async read failed\n");
             return 0;
         } else if (GCNFILE(file)->cacheValid == TRUE) {
@@ -317,7 +319,7 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
                 numBytes = alignedLength - blockStart;
             }
             numBytes = fn_8047A978(GCNFILE(file), GCNFILE(file)->cache, numBytes, blockStart,
-                                   file->field_0x18);
+                                   file->isAsync);
             if (numBytes > 0) {
                 GCNFILE(file)->cacheOffset = positionMisalign;
                 numFailed = 0;
@@ -327,7 +329,7 @@ RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length) {
             }
         }
     }
-    if (!file->field_0x18) {
+    if (!file->isAsync) {
         file->status = RTFILE_STATUS_READY;
     } else {
         file->status = RTFILE_STATUS_BUSY;
@@ -369,7 +371,7 @@ RtInt64 fn_8047B060(RtFile *file, RwInt32 offset, RtFileSeekMethod origin) {
         gcnFile->cacheOffset = 0;
         break;
     }
-    if (!file->field_0x18) {
+    if (!file->isAsync) {
         file->status = RTFILE_STATUS_READY;
     } else {
         file->status = RTFILE_STATUS_BUSY;
@@ -435,9 +437,9 @@ RtFileStatus fn_8047B154(RtFile *file, RwInt32 unused) {
         }
         break;
     }
-    if (file->field_0x18 && file->status == RTFILE_STATUS_READY) {
+    if (file->isAsync && file->status == RTFILE_STATUS_READY) {
         if (file->outstandingFileOp == RTFS_FILEOP_READ) {
-            file->asyncResult =
+            file->outstandingSize =
                 (RwInt32)(file->position.supportValue - file->initialPos.supportValue);
         }
         fn_804799C8(file);
@@ -445,8 +447,8 @@ RtFileStatus fn_8047B154(RtFile *file, RwInt32 unused) {
     return file->status;
 }
 
-void fn_8047B384(RtFile *file) {
-    DVDCancelAsync(&((RtGCNFile *)file)->fileInfo.cb, NULL);
+RwBool fn_8047B384(RtFile *file) {
+    return DVDCancelAsync(&((RtGCNFile *)file)->fileInfo.cb, NULL);
 }
 
 RtFileStatus fn_8047B3AC(RtFile *file) {
@@ -462,41 +464,42 @@ RwBool fn_8047B3EC(RtFileSystem *fileSystem, const RwChar *name) {
 
 RtFileSystem *fn_8047B40C(RwInt32 maxNbOpenFiles, RwUInt8 *cacheBuffers, RwInt32 cacheSize,
                           const RwChar *deviceName, const RwChar *name) {
-    RtFileSystem *fileSystem;
+    RtGCNFileSystem *gcnFileSystem;
     RwInt32 i;
     RtGCNFile *files;
 
     if (RtFSManagerGetFileSystemFromName(name) != NULL) {
         return NULL;
     }
-    fileSystem = RwMalloc(sizeof(RtFileSystem), rwMEMHINTDUR_GLOBAL | rwID_FILESYSTEM);
-    fileSystem->getFile = fn_8047A7C8;
-    fileSystem->close = fn_8047A7F4;
-    fileSystem->getPathPrefix = fn_8047A7EC;
-    fileSystem->fileOpen = fn_8047A824;
-    fileSystem->fileClose = fn_8047A938;
-    fileSystem->fileRead = fn_8047AC10;
-    fileSystem->fileWrite = fn_8047B050;
-    fileSystem->fileSetPosition = fn_8047B060;
-    fileSystem->fileUpdate = fn_8047B154;
-    fileSystem->fileAbort = fn_8047B384;
-    fileSystem->fileIsEOF = _rtFSIsEOF;
-    fileSystem->fileGetStatus = fn_8047B3AC;
-    fileSystem->fileExists = fn_8047B3EC;
-    fileSystem->files =
+    gcnFileSystem = RwMalloc(sizeof(RtGCNFileSystem), rwMEMHINTDUR_GLOBAL | rwID_FILESYSTEM);
+    gcnFileSystem->fileSystem.fsGetObject = fn_8047A7C8;
+    gcnFileSystem->fileSystem.fsClose = fn_8047A7F4;
+    gcnFileSystem->fileSystem.fsGetDeviceName = fn_8047A7EC;
+    gcnFileSystem->fileSystem.fsFileFunc.open = fn_8047A824;
+    gcnFileSystem->fileSystem.fsFileFunc.close = fn_8047A938;
+    gcnFileSystem->fileSystem.fsFileFunc.read = fn_8047AC10;
+    gcnFileSystem->fileSystem.fsFileFunc.write = fn_8047B050;
+    gcnFileSystem->fileSystem.fsFileFunc.setPosition = fn_8047B060;
+    gcnFileSystem->fileSystem.fsFileFunc.sync = fn_8047B154;
+    gcnFileSystem->fileSystem.fsFileFunc.abort = fn_8047B384;
+    gcnFileSystem->fileSystem.fsFileFunc.isEOF = _rtFSIsEOF;
+    gcnFileSystem->fileSystem.fsFileFunc.getStatus = fn_8047B3AC;
+    gcnFileSystem->fileSystem.fsFileFunc.fExists = fn_8047B3EC;
+    gcnFileSystem->files =
         RwCalloc(maxNbOpenFiles, sizeof(RtGCNFile), rwMEMHINTDUR_GLOBAL | rwID_FILESYSTEM);
-    files = fileSystem->files;
+    files = gcnFileSystem->files;
     for (i = 0; i < maxNbOpenFiles; i++) {
-        files[i].file.fileSystem = fileSystem;
+        files[i].file.fileSystem = &gcnFileSystem->fileSystem;
         files[i].cache = cacheBuffers + i * cacheSize;
         files[i].cacheSize = cacheSize;
         files[i].cacheValid = FALSE;
         files[i].cacheOffset = 0;
     }
-    if (_rtFSInit(fileSystem, maxNbOpenFiles, name, deviceName) != RTFS_ERROR_NOERROR) {
-        RwFree(fileSystem->files);
-        RwFree(fileSystem);
+    if (_rtFSInit(&gcnFileSystem->fileSystem, maxNbOpenFiles, name, deviceName) !=
+        RTFS_ERROR_NOERROR) {
+        RwFree(gcnFileSystem->files);
+        RwFree(gcnFileSystem);
         return NULL;
     }
-    return fileSystem;
+    return &gcnFileSystem->fileSystem;
 }
