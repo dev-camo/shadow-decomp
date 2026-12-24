@@ -31,9 +31,9 @@ class UnkProgressiveSel_80332E7C {
     /* Copies the input of the first element whose word at 0x28 is 0 into input. Returns whether
      * one was found. */
     static BOOL ReadInput(Fn8040DD24State *input);
-    inline void SwitchVideoMode();
-    inline void DrawQuestion();
-    inline void DrawResult();
+    void SwitchVideoMode();
+    void DrawQuestion();
+    void DrawResult();
 
     /* The parameters the engine was opened with; the screen reopens it with them. */
     /* 0x00 */ RwEngineOpenParams *m_openParams;
@@ -57,10 +57,6 @@ class UnkProgressiveSel_80332E7C {
     /* 0x20 */ BOOL m_screenReady;
 
   private:
-    /* 255.0f, which scales m_alpha to a text alpha (name inferred; defined at the end of
-     * Game/fn_80332918.cpp). */
-    static const float s_colorScale;
-
     /* Copying is disabled (inferred; no copy is found). */
     UnkProgressiveSel_80332E7C(const UnkProgressiveSel_80332E7C &);
     UnkProgressiveSel_80332E7C &operator=(const UnkProgressiveSel_80332E7C &);
