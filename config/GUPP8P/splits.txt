@@ -2408,6 +2408,8 @@ Game/GadgetCrash3D.cpp:
 
 Game/fn_8015F5D8.cpp:
 	.text       start:0x8015F9BC end:0x8015FBA0
+	.data       start:0x8052C1A0 end:0x8052C620
+	.sbss       start:0x805F02B0 end:0x805F02B8
 
 Game/GadgetModelInfo.cpp:
 	.text       start:0x8015FBA0 end:0x80165B54
