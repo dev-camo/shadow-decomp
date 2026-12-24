@@ -10,8 +10,7 @@
  * environment mapping, a second texture pass, texture coordinate transforms), rendered for the
  * atomics and world sectors that enable them; and multi-texturing, a per-platform set of textures
  * on a material (plugin ID 0x12C) rendered by a named multi-texture effect, which effect
- * dictionaries keep. Names follow RenderWare's conventions; those that the stream format, plugin
- * IDs and code do not establish are inferred. */
+ * dictionaries keep. rwcore.h says where the names come from. */
 
 #ifdef __cplusplus
 extern "C" {

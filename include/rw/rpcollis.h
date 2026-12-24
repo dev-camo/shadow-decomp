@@ -6,8 +6,8 @@
 #include "layout_check.h"
 
 /* The RenderWare collision plugin (plugin ID 0x11D): a tree that splits the triangles of a
- * geometry or world sector along the axes, read and written as chunk 0x2C. The type and field
- * names are inferred from the stream format and the code that uses them. */
+ * geometry or world sector along the axes, read and written as chunk 0x2C. rwcore.h says where the
+ * names come from. */
 
 #ifdef __cplusplus
 extern "C" {

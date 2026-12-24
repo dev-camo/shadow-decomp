@@ -5,9 +5,8 @@
 #include "layout_check.h"
 
 /* RenderWare animation toolkit: interpolation schemes, keyframe animations and the interpolators
- * that play them. The type and field names follow the RenderWare 3 RtAnim toolkit, whose layout
- * and behaviour the code matches (inferred). The hierarchical and UV animation plugins register
- * their keyframe schemes with it. */
+ * that play them. The hierarchical and UV animation plugins register their keyframe schemes with
+ * it. rwcore.h says where the names come from. */
 
 #ifdef __cplusplus
 extern "C" {

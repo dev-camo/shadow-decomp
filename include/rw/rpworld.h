@@ -10,9 +10,7 @@
 #endif
 #include "layout_check.h"
 
-/* RenderWare world objects; only the members used by recovered code are mapped. Type and member
- * names follow RenderWare's conventions where the layout and the code correspond and are inferred
- * from the code that uses them otherwise. */
+/* RenderWare world objects. rwcore.h says where the names come from. */
 
 #ifdef __cplusplus
 extern "C" {

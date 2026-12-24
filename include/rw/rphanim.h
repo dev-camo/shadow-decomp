@@ -5,8 +5,8 @@
 #include "layout_check.h"
 
 /* RenderWare hierarchical animation (plugin ID 0x11E): the standard keyframes and the hierarchies
- * they animate; the animations and interpolators come from the animation toolkit. The type and
- * field names are inferred from the stream format and the code that uses them. */
+ * they animate; the animations and interpolators come from the animation toolkit. rwcore.h says
+ * where the names come from. */
 
 #ifdef __cplusplus
 extern "C" {

@@ -6,8 +6,7 @@
 
 /* RenderWare user data (plugin ID 0x11F): named arrays of integers, reals or strings that the
  * plugin keeps for geometries, world sectors, frames, cameras, lights, materials and textures and
- * carries through their streams. A debug build of another GameCube game with this version of the
- * library has the two records with these names and members. */
+ * carries through their streams. rwcore.h says where the names come from. */
 
 #ifdef __cplusplus
 extern "C" {
