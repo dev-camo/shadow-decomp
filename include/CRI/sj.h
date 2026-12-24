@@ -71,29 +71,29 @@ void SJ_GetTagContent(Sint8 *tag, SJCK *cko);
 Sint8 *SJ_SearchTag(SJCK *cki, const Char8 *kw, const Char8 *endkw, SJCK *cko);
 
 /* sj_crs.c */
-void SJCRS_Lock(void);
-void SJCRS_Unlock(void);
 void SJCRS_Init(void);
 void SJCRS_Finish(void);
+void SJCRS_Lock(void);
+void SJCRS_Unlock(void);
 
 /* sj_mem.c */
-SJ SJMEM_Create(Sint8 *data, Sint32 dtsize);
-void *SJMEM_GetBufPtr(SJ sj);
-Sint32 SJMEM_GetBufSize(SJ sj);
 void SJMEM_Error(void *obj, Sint32 ecode);
 void SJMEM_Init(void);
 void SJMEM_Finish(void);
+SJ SJMEM_Create(Sint8 *data, Sint32 dtsize);
+void *SJMEM_GetBufPtr(SJ sj);
+Sint32 SJMEM_GetBufSize(SJ sj);
 
 /* sj_rbf.c */
-SJ SJRBF_Create(Sint8 *buf, Sint32 bsize, Sint32 xsize);
-Sint32 SJRBF_GetFlowCnt(SJ sj, Sint32 id, Sint32 dir);
-Sint32 SJRBF_GetXtrSize(SJ sj);
-void SJRBF_SetFlowCnt(SJ sj, Sint32 id, Sint32 dir, Sint32 nbyte);
-Sint32 SJRBF_GetBufSize(SJ sj);
-void *SJRBF_GetBufPtr(SJ sj);
 void SJRBF_Error(void *obj, Sint32 ecode);
 void SJRBF_Init(void);
 void SJRBF_Finish(void);
+SJ SJRBF_Create(Sint8 *buf, Sint32 bsize, Sint32 xsize);
+void *SJRBF_GetBufPtr(SJ sj);
+Sint32 SJRBF_GetBufSize(SJ sj);
+Sint32 SJRBF_GetXtrSize(SJ sj);
+void SJRBF_SetFlowCnt(SJ sj, Sint32 id, Sint32 dir, Sint32 nbyte);
+Sint32 SJRBF_GetFlowCnt(SJ sj, Sint32 id, Sint32 dir);
 
 /* sj_err.c */
 void SJERR_CallErr(Char8 *msg);

@@ -17,8 +17,8 @@ typedef struct {
 } UTY_GQR;
 CHECK_SIZEOF(UTY_GQR, 0x20);
 
-void UTY_PopGqr(UTY_GQR *gqr);
 void UTY_PushGqr(UTY_GQR *gqr);
+void UTY_PopGqr(UTY_GQR *gqr);
 
 /* memcpyd.c: copies ndw 32-bit words (the body works on Uint32 words with an unsigned count) */
 void UTY_MemcpyDword(Uint32 *dst, Uint32 *src, Uint32 ndw);
@@ -36,12 +36,12 @@ Sint64 UTY_MulDivRound64(Sint64 a, Sint64 b, Sint64 c);
 Bool UTY_CmpTime(Sint32 cnt1, Sint32 tscl1, Sint32 cnt2, Sint32 tscl2);
 
 /* uty_tmr.c: the PowerPC time base as the profiling clock */
-Sint64 UTY_GetTmrUnit(void);
-void UTY_SetTmrUnit(Sint64 unit);
-Bool UTY_IsTmrVoid(void);
-Sint64 UTY_GetTmr(void);
-void UTY_FinishTmr(void);
 void UTY_InitTmr(Sint32 ch);
+void UTY_FinishTmr(void);
+Sint64 UTY_GetTmr(void);
+Bool UTY_IsTmrVoid(void);
+void UTY_SetTmrUnit(Sint64 unit);
+Sint64 UTY_GetTmrUnit(void);
 
 /* mcp_not.c: the portable memory copy over memcpy */
 void MEM_Copy(void *dst, const void *src, Uint32 nbytes);

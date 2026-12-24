@@ -28,13 +28,13 @@ typedef struct {
 CHECK_SIZEOF(DCT_PA, 0x54);
 
 /* dct_fsri.c */
-void DCT_FsriTransCbp(DCT_PA *pa);
-void DCT_FsriTrans6Blk(DCT_PA *pa);
-void DCT_FsriInitScanTbl(const Sint8 *seq, Sint8 *scan);
-void DCT_FsriSetGqr(void);
-void DCT_FsriInitPa(DCT_PA *pa);
-void DCT_FsriInitScaleTbl(Float32 *tbl);
 void DCT_FsriInit(void);
+void DCT_FsriInitScaleTbl(Float32 *tbl);
+void DCT_FsriInitPa(DCT_PA *pa);
+void DCT_FsriSetGqr(void);
+void DCT_FsriTrans6Blk(DCT_PA *pa);
+void DCT_FsriTransCbp(DCT_PA *pa);
+void DCT_FsriInitScanTbl(const Sint8 *seq, Sint8 *scan);
 
 /* dct_ac.c: double-precision reference transform */
 void DCT_AcInit(void);

@@ -238,7 +238,7 @@ CHECK_SIZEOF(SFMPV_PICUSR, 0x8);
 typedef struct {
     Sint64 pts;                         /* 0x00 SFMPV_FRM.pts */
     Sint32 picture_structure;           /* 0x08 MPV_PSTRUCT_* */
-    Sint32 chroma_format;               /* 0x0C 1: 4:2:0 */
+    Sint32 chroma_format;               /* 0x0C 1: 4:2:0, 2: 4:2:2, 3: 4:4:4 */
     Sint32 bit_rate;                    /* 0x10 in units of 400 bits per second */
     Sint32 vbv_buffer_size;             /* 0x14 in units of 2048 bytes */
     Sint16 display_horizontal_size;     /* 0x18 */
@@ -1144,23 +1144,23 @@ extern SFLIB_WORK SFLIB_libwork;
 extern SFD sfd_hn_last;
 
 /* sfd_lib.c */
-void SFLIB_UnlockCs(Sint32 *cs);
-void SFLIB_LockCs(Sint32 *cs);
-Sint32 SFLIB_CheckHn(SFD sfd);
-Sint32 SFD_SetErrFn(SFD sfd, void (*fn)(void *obj, Sint32 code), void *obj);
-Sint32 SFLIB_SetErr(SFD sfd, Sint32 code);
-void SFLIB_InitErrInf(SFLIB_ERRINF *err);
-Sint32 SFD_Finish(void);
-Sint32 SFD_Init(SFD_INIT_PRM *prm);
 Bool SFD_IsVersionCompatible(const Char8 *version, Sint32 hnsize);
+Sint32 SFD_Init(SFD_INIT_PRM *prm);
+Sint32 SFD_Finish(void);
+void SFLIB_InitErrInf(SFLIB_ERRINF *err);
+Sint32 SFLIB_SetErr(SFD sfd, Sint32 code);
+Sint32 SFD_SetErrFn(SFD sfd, void (*fn)(void *obj, Sint32 code), void *obj);
+Sint32 SFLIB_CheckHn(SFD sfd);
+void SFLIB_LockCs(Sint32 *cs);
+void SFLIB_UnlockCs(Sint32 *cs);
 
 /* sfd_set.c */
-Sint32 SFSET_GetCond(SFD sfd, Sint32 id);
-Sint32 SFD_GetCond(SFD sfd, Sint32 id, Sint32 *val);
-void SFSET_SetCond(SFD sfd, Sint32 id, Sint32 val);
-Sint32 SFD_SetCond(SFD sfd, Sint32 id, Sint32 val);
-Sint32 SFD_GetTrHn(SFD sfd, Sint32 strm, void **hn);
 Sint32 SFD_GetHnStat(SFD sfd);
+Sint32 SFD_SetCond(SFD sfd, Sint32 id, Sint32 val);
+void SFSET_SetCond(SFD sfd, Sint32 id, Sint32 val);
+Sint32 SFD_GetCond(SFD sfd, Sint32 id, Sint32 *val);
+Sint32 SFSET_GetCond(SFD sfd, Sint32 id);
+Sint32 SFD_GetTrHn(SFD sfd, Sint32 strm, void **hn);
 
 /* sfd_ply.c */
 /* default conditions; one entry longer than the SFD_COND_NUM copied into each handle */
@@ -1194,170 +1194,170 @@ void SFPLY_AddDecPic(SFD sfd, Sint32 n, Sint32 pic_type);
 Sint32 SFD_SetUsrSj(SFD sfd, Sint32 chno, SJ sj, void (*fn)(SFD sfd, Sint32 chno));
 
 /* sfd_pl2.c */
-Sint32 SFD_SetSpeed(SFD sfd, Sint32 speed);
-Sint32 SFPL2_Standby(SFD sfd);
-Sint32 SFD_Standby(SFD sfd);
-Sint32 SFPL2_Pause(SFD sfd, Sint32 sw);
 Sint32 SFD_Pause(SFD sfd, Sint32 sw);
+Sint32 SFPL2_Pause(SFD sfd, Sint32 sw);
+Sint32 SFD_Standby(SFD sfd);
+Sint32 SFPL2_Standby(SFD sfd);
+Sint32 SFD_SetSpeed(SFD sfd, Sint32 speed);
 
 /* sfd_trn.c */
-Sint32 SFTRN_IsSetup(SFD sfd, Sint32 strm);
-Sint32 SFTRN_GetTermFlg(SFD sfd, Sint32 strm);
-void SFTRN_SetTermFlg(SFD sfd, Sint32 strm, Sint32 flg);
-Sint32 SFTRN_GetPrepFlg(SFD sfd, Sint32 strm);
-void SFTRN_SetPrepFlg(SFD sfd, Sint32 strm, Sint32 flg);
-Sint32 SFTRN_CallTrtTrif(SFD sfd, Sint32 strm, Sint32 fn, Sint32 a, Sint32 b);
-Sint32 SFTRN_CallTrSetup(SFD sfd, Sint32 fn);
-Sint32 SFTRN_InitHn(SFD sfd, SFD_TR *tr, SFD_CREPRM *prm, Sint32 x);
-Sint32 SFTRN_Finish(SFTRN_TRIF_TBL *tbl);
 Sint32 SFTRN_Init(SFTRN_TRIF_TBL *dst, SFTRN_TRIF_TBL *src);
+Sint32 SFTRN_Finish(SFTRN_TRIF_TBL *tbl);
+Sint32 SFTRN_InitHn(SFD sfd, SFD_TR *tr, SFD_CREPRM *prm, Sint32 x);
+Sint32 SFTRN_CallTrSetup(SFD sfd, Sint32 fn);
+Sint32 SFTRN_CallTrtTrif(SFD sfd, Sint32 strm, Sint32 fn, Sint32 a, Sint32 b);
+void SFTRN_SetPrepFlg(SFD sfd, Sint32 strm, Sint32 flg);
+Sint32 SFTRN_GetPrepFlg(SFD sfd, Sint32 strm);
+void SFTRN_SetTermFlg(SFD sfd, Sint32 strm, Sint32 flg);
+Sint32 SFTRN_GetTermFlg(SFD sfd, Sint32 strm);
+Sint32 SFTRN_IsSetup(SFD sfd, Sint32 strm);
 
 /* sfd_buf.c */
-Sint64 SFBUF_UpdateFlowCnt(Sint64 cnt, Uint32 pos);
-void SFBUF_GetFlowCnt(SJ sj, Sint32 *wcnt, Sint32 *rcnt);
-Sint32 SFBUF_RingGetDataSiz(SFD sfd, Sint32 n);
-Sint32 SFBUF_GetRingBufSiz(SFD sfd, Sint32 n);
-Sint32 SFBUF_GetTermFlg(SFD sfd, Sint32 n);
-void SFBUF_SetTermFlg(SFD sfd, Sint32 n, Sint32 flg);
-Sint32 SFBUF_GetPrepFlg(SFD sfd, Sint32 n);
-void SFBUF_SetPrepFlg(SFD sfd, Sint32 n, Sint32 flg);
-Sint32 SFBUF_VfrmAddRead(SFD sfd, Sint32 n, void *frm, Sint32 arg);
-Sint32 SFBUF_VfrmGetRead(SFD sfd, Sint32 n, void **frm, Sint32 arg);
-Sint32 SFBUF_RingGetSj(SFD sfd, Sint32 n, SJ *sj);
-Sint32 SFBUF_GetWTot(SFD sfd, Sint32 n);
-Sint32 SFBUF_GetRTot(SFD sfd, Sint32 n);
-Sint32 SFBUF_RingAddRead(SFD sfd, Sint32 n, Sint32 nbyte);
+void SFBUF_Init(void *work);
+void SFBUF_Finish(void *work);
+Sint32 SFBUF_InitHn(SFD sfd, SFBUF_WORK *wk, SFD_CREPRM *prm);
+void SFBUF_DestroySj(SFD sfd);
+Sint32 SFBUF_SetSupplySj(SFD sfd, SFBUF_SUP *sup);
+void SFBUF_SetUoch(SFD sfd, Sint32 n, Sint32 chno, SFUO_CH *ch);
+void SFBUF_GetUoch(SFD sfd, Sint32 n, Sint32 chno, SFUO_CH *ch);
+Sint32 SFBUF_RingGetWrite(SFD sfd, Sint32 n, SFBUF_RINF *inf);
+Sint32 SFBUF_RingGetRead(SFD sfd, Sint32 n, SFBUF_RINF *inf);
 Sint32 SFBUF_RingAddWrite(SFD sfd, Sint32 n, Sint32 nbyte,
                           Sint32 rsv); /* rsv: SFBUF_RINF.rsv[1] of the caller, unused */
-Sint32 SFBUF_RingGetRead(SFD sfd, Sint32 n, SFBUF_RINF *inf);
-Sint32 SFBUF_RingGetWrite(SFD sfd, Sint32 n, SFBUF_RINF *inf);
-void SFBUF_AddRtotSj(SFD sfd, Sint32 n, Sint32 nbyte);
-void SFBUF_RingSetDlm(SFD sfd, Sint32 n, Sint8 *pos, Sint8 *end);
+Sint32 SFBUF_RingAddRead(SFD sfd, Sint32 n, Sint32 nbyte);
 void SFBUF_RingGetDlm(SFD sfd, Sint32 n, Sint8 **pos, Sint8 **end);
-void SFBUF_GetUoch(SFD sfd, Sint32 n, Sint32 chno, SFUO_CH *ch);
-void SFBUF_SetUoch(SFD sfd, Sint32 n, Sint32 chno, SFUO_CH *ch);
-Sint32 SFBUF_SetSupplySj(SFD sfd, SFBUF_SUP *sup);
-void SFBUF_DestroySj(SFD sfd);
-Sint32 SFBUF_InitHn(SFD sfd, SFBUF_WORK *wk, SFD_CREPRM *prm);
-void SFBUF_Finish(void *work);
-void SFBUF_Init(void *work);
+void SFBUF_RingSetDlm(SFD sfd, Sint32 n, Sint8 *pos, Sint8 *end);
+Sint32 SFBUF_GetRingBufSiz(SFD sfd, Sint32 n);
+Sint32 SFBUF_GetRTot(SFD sfd, Sint32 n);
+Sint32 SFBUF_GetWTot(SFD sfd, Sint32 n);
+Sint32 SFBUF_RingGetSj(SFD sfd, Sint32 n, SJ *sj);
+void SFBUF_AddRtotSj(SFD sfd, Sint32 n, Sint32 nbyte);
+Sint32 SFBUF_VfrmGetRead(SFD sfd, Sint32 n, void **frm, Sint32 arg);
+Sint32 SFBUF_VfrmAddRead(SFD sfd, Sint32 n, void *frm, Sint32 arg);
+void SFBUF_SetPrepFlg(SFD sfd, Sint32 n, Sint32 flg);
+Sint32 SFBUF_GetPrepFlg(SFD sfd, Sint32 n);
+void SFBUF_SetTermFlg(SFD sfd, Sint32 n, Sint32 flg);
+Sint32 SFBUF_GetTermFlg(SFD sfd, Sint32 n);
+Sint32 SFBUF_RingGetDataSiz(SFD sfd, Sint32 n);
+void SFBUF_GetFlowCnt(SJ sj, Sint32 *wcnt, Sint32 *rcnt);
+Sint64 SFBUF_UpdateFlowCnt(Sint64 cnt, Uint32 pos);
 
 /* sfd_hds.c */
-Sint32 SFHDS_GetColType(SFD sfd);
-Sint32 SFHDS_GetMuxVerNum(SFD sfd);
-void SFHDS_ProcessHdr(SFHDS_FHD *fhd);
-void SFHDS_ReprocessHdr(SFD sfd);
-Bool SFHDS_IsSfdHeader(void *data, Sint32 size);
-Bool SFHDS_SetHdr(SFD sfd, Sint32 type, Uint8 *data, Sint32 size, Sint32 *result);
-void SFHDS_FinishFhd(SFHDS_FHD *fhd);
-void SFHDS_InitFhd(SFHDS_FHD *fhd);
-void SFHDS_Finish(void);
 void SFHDS_Init(void);
+void SFHDS_Finish(void);
+void SFHDS_InitFhd(SFHDS_FHD *fhd);
+void SFHDS_FinishFhd(SFHDS_FHD *fhd);
+Bool SFHDS_SetHdr(SFD sfd, Sint32 type, Uint8 *data, Sint32 size, Sint32 *result);
+Bool SFHDS_IsSfdHeader(void *data, Sint32 size);
+void SFHDS_ReprocessHdr(SFD sfd);
+void SFHDS_ProcessHdr(SFHDS_FHD *fhd);
+Sint32 SFHDS_GetMuxVerNum(SFD sfd);
+Sint32 SFHDS_GetColType(SFD sfd);
 
 /* sfd_mps.c */
-Sint32 SFMPS_GetConcatCnt(SFD sfd);
 Sint32 SFD_SetElementOutSj(SFD sfd, Sint32 stmid, SJ sj, void (*fn)(void *obj, Sint32 stmid),
                            void *obj);
+Sint32 SFMPS_GetConcatCnt(SFD sfd);
 
 /* sfd_mpv.c */
+void SFD_SetMpvParaTbl(SFMPV_PARA *para, void **rfb, void **ta);
+void SFD_CalcYccPlane(void *buf, Sint32 width, Sint32 height, MPV_RFB *rfb);
+Sint32 SFD_SetMpvCond(SFD sfd, Sint32 id, Sint32 val);
 Sint32 SFMPV_SaveCond(SFD sfd, void *buf, Uint32 size);
 void SFMPV_RestoreCond(SFD sfd, void *buf, Sint32 n);
 Sint32 SFD_SetPicUsrBuf(SFD sfd, Uint8 *buf, Sint32 num, Sint32 siz);
-Sint32 SFD_SetMpvCond(SFD sfd, Sint32 id, Sint32 val);
-void SFD_CalcYccPlane(void *buf, Sint32 width, Sint32 height, MPV_RFB *rfb);
-void SFD_SetMpvParaTbl(SFMPV_PARA *para, void **rfb, void **ta);
 
 /* sfd_mpvf.c */
-Sint32 SFD_GetNumRemainFrm(SFD sfd);
+SFMPV_FRM *SFMPVF_SearchFrmObj(SFD sfd, SFD_VFRM_INF *inf);
+SFMPV_FRM *SFMPVF_SearchFrmObjFromId(SFD sfd, Sint32 frmid);
+SFD_VFRM *SFMPVF_SearchVfrmData(SFD sfd, SFMPV_FRM *frm);
+void SFMPVF_TermDec(SFD sfd);
+Sint32 SFMPVF_IsTermDec(SFD sfd);
+void SFMPVF_SetGopStat(SFD sfd, Sint32 stat);
+Sint32 SFMPVF_GetNumFrm(SFD sfd);
+SFMPV_FRM *SFMPVF_AllocFrm(SFD sfd);
+void SFMPVF_FreeFrm(SFMPV_FRM *frm);
+void SFMPVF_StbyFrm(SFMPV_FRM *frm);
+void SFMPVF_RefStbyFrm(SFMPV_FRM *frm);
+void SFMPVF_EndDrawFrm(SFMPV_FRM *frm);
+void SFMPVF_EndRefFrm(SFMPV_FRM *frm);
+SFMPV_FRM *SFMPVF_HoldFrm(SFD sfd);
 void SFD_GetNextPicUsr(SFD sfd, void **buf, Sint32 *len);
+Sint32 SFD_GetNumRemainFrm(SFD sfd);
 Bool SFD_IsNextFrmReady(SFD sfd);
 Sint32 SFMPVF_GetNewFrmId(SFD sfd);
-SFMPV_FRM *SFMPVF_HoldFrm(SFD sfd);
-void SFMPVF_EndRefFrm(SFMPV_FRM *frm);
-void SFMPVF_EndDrawFrm(SFMPV_FRM *frm);
-void SFMPVF_RefStbyFrm(SFMPV_FRM *frm);
-void SFMPVF_StbyFrm(SFMPV_FRM *frm);
-void SFMPVF_FreeFrm(SFMPV_FRM *frm);
-SFMPV_FRM *SFMPVF_AllocFrm(SFD sfd);
-Sint32 SFMPVF_GetNumFrm(SFD sfd);
-void SFMPVF_SetGopStat(SFD sfd, Sint32 stat);
-Sint32 SFMPVF_IsTermDec(SFD sfd);
-void SFMPVF_TermDec(SFD sfd);
-SFD_VFRM *SFMPVF_SearchVfrmData(SFD sfd, SFMPV_FRM *frm);
-SFMPV_FRM *SFMPVF_SearchFrmObjFromId(SFD sfd, Sint32 frmid);
-SFMPV_FRM *SFMPVF_SearchFrmObj(SFD sfd, SFD_VFRM_INF *inf);
 
 /* sfd_aoap.c */
-void SFAOAP_SetSpeed(SFD sfd, Sint32 speed);
-Sint32 SFD_GetOutVol(SFD sfd);
 void SFD_SetOutVol(SFD sfd, Sint32 vol);
+Sint32 SFD_GetOutVol(SFD sfd);
+void SFAOAP_SetSpeed(SFD sfd, Sint32 speed);
 
 /* sfd_adxt.c */
 extern Sint32 sfadxt_stat;
 void SFD_SetAdxtPara(SFADXT_PARA *para);
 
 /* sfd_pts.c */
-Sint32 SFPTS_IsPtsQueFull(SFD sfd, Sint32 strm);
+void SFPTS_InitPtsQue(SFPTS_QUE *que);
+Sint32 SFD_SetVideoPts(SFD sfd, void *buf, Sint32 size);
 Sint32 SFPTS_WritePtsQue(SFD sfd, Sint32 strm, SFPTS_ENT *in, Sint32 *full);
 Sint32 SFPTS_ReadPtsQue(SFD sfd, Sint32 strm, Uint32 pos, SFPTS_ENT *out);
-Sint32 SFD_SetVideoPts(SFD sfd, void *buf, Sint32 size);
-void SFPTS_InitPtsQue(SFPTS_QUE *que);
+Sint32 SFPTS_IsPtsQueFull(SFD sfd, Sint32 strm);
 
 /* The analysis of a file for the creation of a handle. The game has no code of the file it is
  * in. */
 void SFD_AnalyCreInf(Sint8 *buf, Sint32 bsize, SFD_CREINF *creinf);
 
 /* sfd_con.c */
+Sint32 SFD_SetConcatPlay(SFD sfd);
+Sint32 SFCON_IsEndcodeSkip(SFD sfd);
+Sint32 SFCON_IsSystemEndcodeSkip(SFD sfd);
+Sint32 SFCON_IsVideoEndcodeSkip(SFD sfd);
+void SFCON_UpdateConcatTime(SFD sfd, Sint32 t);
 Sint32 SFCON_WriteTotSmplQue(SFD sfd, Sint32 val, Sint32 sfreq);
 Sint32 SFCON_ReadTotSmplQue(SFD sfd, Sint32 *val, Sint32 *sfreq);
-void SFCON_UpdateConcatTime(SFD sfd, Sint32 t);
-Sint32 SFCON_IsVideoEndcodeSkip(SFD sfd);
-Sint32 SFCON_IsSystemEndcodeSkip(SFD sfd);
-Sint32 SFCON_IsEndcodeSkip(SFD sfd);
-Sint32 SFD_SetConcatPlay(SFD sfd);
 
 /* sfd_see.c */
-Sint32 SFD_SetSeekPos(SFD sfd, Sint32 pos);
-Sint32 SFD_SetByteRate(SFD sfd, Sint32 rate);
-Sint32 SFD_SetTotTime(SFD sfd, Sint32 tottime, Sint32 tunit);
-Sint32 SFD_SetFileSize(SFD sfd, Sint32 fsize);
-void SFSEE_ExecServer(SFD sfd);
-void SFSEE_FixAvPlay(SFD sfd, Sint32 vplay, Sint32 aplay);
-Sint32 SFD_EntrySeek(SFD sfd, SFSEE_WORK *wk);
 void SFSEE_InitHn(SFSEE_HN *see);
+Sint32 SFD_EntrySeek(SFD sfd, SFSEE_WORK *wk);
+void SFSEE_FixAvPlay(SFD sfd, Sint32 vplay, Sint32 aplay);
+void SFSEE_ExecServer(SFD sfd);
+Sint32 SFD_SetFileSize(SFD sfd, Sint32 fsize);
+Sint32 SFD_SetTotTime(SFD sfd, Sint32 tottime, Sint32 tunit);
+Sint32 SFD_SetByteRate(SFD sfd, Sint32 rate);
+Sint32 SFD_SetSeekPos(SFD sfd, Sint32 pos);
 
 /* sfd_tim.c */
-void SFTIM_SetSpeed(SFD sfd, Sint32 speed);
-Sint32 SFTIM_GetSpeed(SFD sfd);
-Sint32 SFTIM_GetNextItime(SFTIM tim, Sint32 t);
-void SFTIM_UpdateItime(SFTIM tim, Sint32 t);
-Bool SFTIM_IsVideoTerm(SFD sfd);
+void SFTIM_Init(SFTIM_LIB *lib, Sint32 vrate);
+void SFTIM_Finish(SFTIM_LIB *lib); /* empty; the library finish SFD_Finish calls it */
+void SFTIM_InitHn(SFD sfd, SFTIM tim);
+void SFTIM_InitTtu(SFTIM_TTU *ttu, Sint32 val);
 void SFTIM_InitTcode(SFTIM_TC *tc);
-void SFTIM_IsExecTime(SFD sfd, Sint32 ftime, Sint32 tunit, Bool *isexec, Sint32 adj);
-Bool SFTIM_IsGetFrmTimeTunit(SFD sfd, Sint32 ftime, Sint32 tunit);
-Bool SFTIM_IsGetFrmTime(SFD sfd, SFD_VFRM_INF *inf);
-Sint32 SFD_GetFps(SFD sfd, Sint32 *fps);
-void SFTIM_GetTimeOneFrmVideo(SFD sfd, Sint32 *ncount, Sint32 *tscale);
-void SFTIM_Pause(SFD sfd, Sint32 sw);
-void SFTIM_SetTimeFn(SFD sfd, SFTIM_FN fn, Sint32 type);
-Sint32 SFD_SetExtClockFn(SFD sfd, SFTIM_FN fn, Sint32 wrap, void *obj);
-Sint32 SFD_SetUsrTimeFn(SFD sfd, SFTIM_FN fn);
-Sint32 SFD_CmpTime(Sint32 a, Sint32 aunit, Sint32 b, Sint32 bunit);
-Sint32 SFD_SetUsrIsSkipFn(SFD sfd, SFTIM_ISSKIPFN fn);
-Bool SFTIM_ChkRegularTime(SFD sfd, Sint32 *ncount, Sint32 *tscale);
+void SFTIM_UpdateItime(SFTIM tim, Sint32 t);
+Sint32 SFTIM_GetNextItime(SFTIM tim, Sint32 t);
+void SFTIM_VbIn(void);
+Bool SFTIM_IsStagnant(SFD sfd);
+Sint32 SFTIM_GetAudioStartSample(SFTIM tim, Sint32 sfreq);
+Sint32 SFTIM_GetVideoStartSample(SFTIM tim, Sint32 sfreq, Sint32 *ofstflg);
+void SFTIM_SetStartTime(SFTIM tim, Sint32 smpl, Sint32 sfreq);
+Sint32 SFTIM_GetTimeSub(SFD sfd, Sint32 *ncount, Sint32 *tscale);
 Sint32 SFTIM_GetTime(SFD sfd, Sint32 *ncount, Sint32 *tscale);
 Sint32 SFTIM_GetNowTime(SFD sfd, Sint32 *ncount, Sint32 *tscale);
-Sint32 SFTIM_GetTimeSub(SFD sfd, Sint32 *ncount, Sint32 *tscale);
-void SFTIM_SetStartTime(SFTIM tim, Sint32 smpl, Sint32 sfreq);
-Sint32 SFTIM_GetVideoStartSample(SFTIM tim, Sint32 sfreq, Sint32 *ofstflg);
-Sint32 SFTIM_GetAudioStartSample(SFTIM tim, Sint32 sfreq);
-Bool SFTIM_IsStagnant(SFD sfd);
-void SFTIM_VbIn(void);
-void SFTIM_InitTtu(SFTIM_TTU *ttu, Sint32 val);
+Bool SFTIM_ChkRegularTime(SFD sfd, Sint32 *ncount, Sint32 *tscale);
+Sint32 SFD_SetUsrIsSkipFn(SFD sfd, SFTIM_ISSKIPFN fn);
+Sint32 SFD_CmpTime(Sint32 a, Sint32 aunit, Sint32 b, Sint32 bunit);
+Sint32 SFD_SetUsrTimeFn(SFD sfd, SFTIM_FN fn);
+Sint32 SFD_SetExtClockFn(SFD sfd, SFTIM_FN fn, Sint32 wrap, void *obj);
+void SFTIM_SetTimeFn(SFD sfd, SFTIM_FN fn, Sint32 type);
 void SFTIM_Tc2Time(SFTIM_TC *tc, Sint32 *ncount, Sint32 *tscale);
-void SFTIM_InitHn(SFD sfd, SFTIM tim);
-void SFTIM_Finish(SFTIM_LIB *lib); /* empty; the library finish SFD_Finish calls it */
-void SFTIM_Init(SFTIM_LIB *lib, Sint32 vrate);
+void SFTIM_Pause(SFD sfd, Sint32 sw);
+void SFTIM_GetTimeOneFrmVideo(SFD sfd, Sint32 *ncount, Sint32 *tscale);
+Sint32 SFD_GetFps(SFD sfd, Sint32 *fps);
+Bool SFTIM_IsGetFrmTime(SFD sfd, SFD_VFRM_INF *inf);
+Bool SFTIM_IsGetFrmTimeTunit(SFD sfd, Sint32 ftime, Sint32 tunit);
+void SFTIM_IsExecTime(SFD sfd, Sint32 ftime, Sint32 tunit, Bool *isexec, Sint32 adj);
+Bool SFTIM_IsVideoTerm(SFD sfd);
+void SFTIM_SetSpeed(SFD sfd, Sint32 speed);
+Sint32 SFTIM_GetSpeed(SFD sfd);
 
 /* sfd_tmr.c */
 /* The clock for measurements (the time base, the last handle's external clock, or the vsync count)

@@ -65,7 +65,7 @@ typedef struct {
     Sint32 ngop;              /* 0x30 GOP headers seen */
     Sint32 nseq;              /* 0x34 sequence headers seen */
     Sint32 picture_structure; /* 0x38 MPV_PSTRUCT_* */
-    Sint32 chroma_format;     /* 0x3C 1: 4:2:0 */
+    Sint32 chroma_format;     /* 0x3C 1: 4:2:0, 2: 4:2:2, 3: 4:4:4 */
     Sint32 chromapos_h;       /* 0x40 1: between two luma samples (MPEG-1), 0: on one (MPEG-2) */
     Sint32 chromapos_v;       /* 0x44 the same for the rows; 1 in both */
     Sint32 bit_rate;          /* 0x48 in units of 400 bits per second */
@@ -392,9 +392,9 @@ CHECK_SIZEOF(MPV_IXA, 0x1C60);
 #define MPV_ERR_INVALID_HN 0xFF030200
 
 /* mpv_deli.c */
-Sint8 *MPV_SearchDelim(Sint8 *p, Sint32 n, Sint32 mask);
 Sint32 MPV_CheckDelim(void *ptr);
 Sint8 *MPV_BsearchDelim(Sint8 *p, Sint32 n, Sint32 mask);
+Sint8 *MPV_SearchDelim(Sint8 *p, Sint32 n, Sint32 mask);
 
 /* mpv_vlc.c: VLC decode tables used by the slice decoder (mpv_dec.c) */
 extern Sint16 *mpvvlc_mbai_i_0;
@@ -423,13 +423,13 @@ extern Sint8 *mpvvlc2_y_dcsiz;
 extern Sint8 *mpvvlc2_c_dcsiz;
 
 /* mpv_emp.c */
-Sint32 MPV_IsEmptyPpic(Sint8 *buf, Sint32 nbyte, Sint32 nmb);
 Sint32 MPV_IsEmptyBpic(Sint8 *buf, Sint32 nbyte, Sint32 nmb);
+Sint32 MPV_IsEmptyPpic(Sint8 *buf, Sint32 nbyte, Sint32 nmb);
 
 /* mpv_frm.c */
-Sint32 MPV_SkipFrmSj(MPV hn, SJ sj);
-Sint32 MPV_DecodeFrmSj(MPV hn, SJ sj, MPV_FRM *frm);
 void MPVFRM_Init(void);
+Sint32 MPV_DecodeFrmSj(MPV hn, SJ sj, MPV_FRM *frm);
+Sint32 MPV_SkipFrmSj(MPV hn, SJ sj);
 
 /* mpv_hdec.c */
 void MPVHDEC_Init(void);
@@ -445,42 +445,42 @@ Sint32 MPV_MoveChunk(SJ sj, Sint32 id, Sint32 nbyte);
 /* mpv_umc.c */
 void MPVUMC_Init(void);
 void MPVUMC_Finish(void);
-void MPVUMC_SetGqr(void);
 void MPVUMC_InitOutRfb(MPV_OBJ *mpv);
 void MPVUMC_EndOfFrame(MPV_OBJ *mpv);
-void MPVUMC_BpicSkipped(MPV_OBJ *mpv, Sint32 n);
-void MPVUMC_PpicSkipped(MPV_OBJ *mpv, Sint32 n);
-void MPVUMC_BiDirect(MPV_OBJ *mpv);
-void MPVUMC_Backward(MPV_OBJ *mpv);
-void MPVUMC_Forward(MPV_OBJ *mpv);
+void MPVUMC_SetGqr(void);
 void MPVUMC_Intra(MPV_OBJ *mpv);
+void MPVUMC_Forward(MPV_OBJ *mpv);
+void MPVUMC_Backward(MPV_OBJ *mpv);
+void MPVUMC_BiDirect(MPV_OBJ *mpv);
+void MPVUMC_PpicSkipped(MPV_OBJ *mpv, Sint32 n);
+void MPVUMC_BpicSkipped(MPV_OBJ *mpv, Sint32 n);
 
 /* mpv_dec.c */
-Sint32 MPVDEC_DecDpicMb(MPV_OBJ *mpv, SJ sj);
-Sint32 MPVDEC_DecBpicMb(MPV_OBJ *mpv, SJ sj);
-void MPVDEC_ResetDc(MPV_OBJ *mpv);
-void MPVDEC_ResetMv(MPV_MV *mv);
-Sint32 MPVDEC_DecPpicMb(MPV_OBJ *mpv, SJ sj);
-Sint32 MPVDEC_DecIpicMb(MPV_OBJ *mpv, SJ sj);
 Sint32 MPVDEC_CheckVersion(const Char8 *ver, Sint32 objsiz, Sint32 picatrsiz);
+Sint32 MPVDEC_DecIpicMb(MPV_OBJ *mpv, SJ sj);
+Sint32 MPVDEC_DecPpicMb(MPV_OBJ *mpv, SJ sj);
+void MPVDEC_ResetMv(MPV_MV *mv);
+void MPVDEC_ResetDc(MPV_OBJ *mpv);
+Sint32 MPVDEC_DecBpicMb(MPV_OBJ *mpv, SJ sj);
+Sint32 MPVDEC_DecDpicMb(MPV_OBJ *mpv, SJ sj);
 
 /* mpv_cdec.c */
-Sint32 MPVCDEC_NintraBlocks(MPV_OBJ *mpv);
-Sint32 MPVCDEC_IntraBlocks(MPV_OBJ *mpv);
 void MPVCDEC_InitFrm(MPV_OBJ *mpv);
+Sint32 MPVCDEC_IntraBlocks(MPV_OBJ *mpv);
+Sint32 MPVCDEC_NintraBlocks(MPV_OBJ *mpv);
 
 /* mpv_vlc.c */
 Sint32 MPVVLC_IsVlcSizErr(void);
 void MPVVLC_Init(Uint8 *vlc, MPV_IXA *ixa);
 
 /* mpv_m2v.c: MPEG-2 decoder stub */
-Sint32 MPVM2V_DecodeFrm(MPV_OBJ *mpv, SJ sj, MPV_FRM *frm);
-Sint32 MPVM2V_DecodePicAtr(MPV_OBJ *mpv, SJ sj);
-void MPVM2V_SetCond(MPV_OBJ *mpv, Sint32 id, Sint32 val);
-void MPVM2V_Destroy(MPV_OBJ *mpv);
-void *MPVM2V_Create(MPV_OBJ *mpv);
-void MPVM2V_Finish(void);
 void MPVM2V_Init(void);
+void MPVM2V_Finish(void);
+void *MPVM2V_Create(MPV_OBJ *mpv);
+void MPVM2V_Destroy(MPV_OBJ *mpv);
+void MPVM2V_SetCond(MPV_OBJ *mpv, Sint32 id, Sint32 val);
+Sint32 MPVM2V_DecodePicAtr(MPV_OBJ *mpv, SJ sj);
+Sint32 MPVM2V_DecodeFrm(MPV_OBJ *mpv, SJ sj, MPV_FRM *frm);
 
 /* mpv_lib.c */
 const Char8 *MPV_GetVersionStr(void);
@@ -497,10 +497,10 @@ Sint32 MPV_GetCond(MPV hn, Sint32 id, Sint32 *val);
 Sint32 MPVLIB_CheckHn(MPV_OBJ *mpv);
 
 /* mpv_get.c */
-Sint32 MPV_GetBitRate(MPV hn, Sint32 *bitrate);
-Sint32 MPV_GetLinkFlg(MPV hn, Sint32 *flg1, Sint32 *flg2);
-Sint32 MPV_GetVbvBufSiz(MPV hn, Sint32 *bufsiz, Sint32 *delay, Sint32 *delay_byte);
 Sint32 MPV_GetPicAtr(MPV hn, MPV_PICATR *picatr);
+Sint32 MPV_GetBitRate(MPV hn, Sint32 *bitrate);
+Sint32 MPV_GetVbvBufSiz(MPV hn, Sint32 *bufsiz, Sint32 *delay, Sint32 *delay_byte);
+Sint32 MPV_GetLinkFlg(MPV hn, Sint32 *flg1, Sint32 *flg2);
 
 /* mpv_err.c */
 void MPVERR_Init(void);
@@ -512,19 +512,19 @@ Sint32 MPVERR_SetCode(MPV_OBJ *mpv, Sint32 code);
 void MPVBDEC_Init(MPV_IXA *ixa);
 
 /* mpvabdec.c: block coefficient decoders */
-Sint32 MPVABDEC_NintraBlock(MPV_OBJ *mpv, MPV_BLKPRM *prm);
-Sint32 MPVABDEC_IntraBlock(MPV_OBJ *mpv, MPV_BLKPRM *prm);
 Sint32 MPVABDEC_IntraBlockDc11(MPV_OBJ *mpv, MPV_BLKPRM *prm);
+Sint32 MPVABDEC_IntraBlock(MPV_OBJ *mpv, MPV_BLKPRM *prm);
+Sint32 MPVABDEC_NintraBlock(MPV_OBJ *mpv, MPV_BLKPRM *prm);
 
 /* mpv_bdec.c: default intra quantiser matrix and zigzag scan */
 extern Uint8 mpvbdec_dfl_iqm[64];
 extern Sint8 mpvbdec_zigzag[64];
 
 /* mpv_cmc.c */
-void MPVCMC_SetCcnt(MPV_OBJ *mpv);
-void MPVCMC_InitMcOiRt(MPV_OBJ *mpv);
-void MPVCMC_InitObj(MPV_OBJ *mpv);
 void MPVCMC_Init(void);
+void MPVCMC_InitObj(MPV_OBJ *mpv);
+void MPVCMC_InitMcOiRt(MPV_OBJ *mpv);
+void MPVCMC_SetCcnt(MPV_OBJ *mpv);
 
 /* mpv_mc.c, mpv_mcy.c: motion compensation kernels */
 void MPVMC08_Init(MPVMC *mc);
