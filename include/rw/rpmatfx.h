@@ -37,14 +37,13 @@ typedef enum RpMatFXMaterialFlags {
     rpMATFXFORCEENUMSIZEINT = 0x7FFFFFFF
 } RpMatFXMaterialFlags;
 
-/* A bump map: the texture, the texture with the bumps in its alpha that is rendered, the frame of
- * the light direction and the bumpiness (stored negated) */
+/* A bump map */
 typedef struct MatFXBumpMapData {
-    /* 0x00 */ RwFrame *frame;
-    /* 0x04 */ RwTexture *bumpedTexture;
-    /* 0x08 */ RwTexture *texture;
-    /* 0x0C */ RwReal coef;
-    /* 0x10 */ RwReal invBumpWidth; /* 1 / the bumped texture's width */
+    /* 0x00 */ RwFrame *frame;         /* of the light direction */
+    /* 0x04 */ RwTexture *texture;     /* rendered: the base texture with the bumps in its alpha */
+    /* 0x08 */ RwTexture *bumpTexture; /* the bumps that texture is made from */
+    /* 0x0C */ RwReal coef;            /* the bumpiness, negated */
+    /* 0x10 */ RwReal invBumpWidth;    /* 1 / the width of texture */
 } MatFXBumpMapData;
 CHECK_SIZEOF(MatFXBumpMapData, 0x14);
 
@@ -252,23 +251,23 @@ RpMTEffect *RpMTEffectAddRef(RpMTEffect *effect); /* adds a reference */
 #define rpMULTITEXTUREMAXTEXTURES 8
 
 /* A platform's multi-texture material plugin */
-typedef struct rpMultiTexturePlatform {
+typedef struct rpMultiTextureRegEntry {
     /* 0x00 */ RwPlatformID platformID;
-    /* 0x04 */ RwUInt32 pluginID; /* 0 while the platform has none */
-    /* 0x08 */ RwInt32 offset;    /* of a material's texture set for the platform */
-    /* 0x0C */ RwUInt32 dataSize; /* the bytes of platform data after each texture set */
-} rpMultiTexturePlatform;
-CHECK_SIZEOF(rpMultiTexturePlatform, 0x10);
+    /* 0x04 */ RwUInt32 pluginID;       /* 0 while the platform has none */
+    /* 0x08 */ RwUInt32 materialOffset; /* of a material's texture set for the platform */
+    /* 0x0C */ RwUInt32 extensionSize;  /* the bytes of platform data after each texture set */
+} rpMultiTextureRegEntry;
+CHECK_SIZEOF(rpMultiTextureRegEntry, 0x10);
 
 /* A material's textures for a platform and the effect that renders them; the platform's data
  * follows it */
 typedef struct RpMultiTexture {
-    /* 0x00 */ rpMultiTexturePlatform *platform;
+    /* 0x00 */ rpMultiTextureRegEntry *regEntry;
     /* 0x04 */ RwUInt32 numTextures;
     /* 0x08 */ RwTexture *textures[rpMULTITEXTUREMAXTEXTURES];
-    /* 0x28 */ RwUInt8 coords[rpMULTITEXTUREMAXTEXTURES]; /* each texture's coordinate set */
+    /* 0x28 */ RwUInt8 coordMap[rpMULTITEXTUREMAXTEXTURES]; /* each texture's coordinate set */
     /* 0x30 */ RpMTEffect *effect;
-    /* 0x34 */ void *platformData; /* NULL for none */
+    /* 0x34 */ void *extension; /* NULL for none */
 } RpMultiTexture;
 CHECK_SIZEOF(RpMultiTexture, 0x38);
 
@@ -615,107 +614,128 @@ typedef enum RpGXIndTexScale {
 #define rpMTGCNTEXMTX2X4 0x1         /* loaded as GX_MTX2x4, else GX_MTX3x4 */
 #define rpMTGCNTEXMTXTRANSLATION 0x2 /* keeps the source's translation */
 
-/* A texture coordinate generator of a GameCube effect (GXSetTexCoordGen2) (name inferred) */
-typedef struct MTEffectGameCubeTexGen {
+/* A texture coordinate generator of a GameCube effect (GXSetTexCoordGen2) */
+typedef struct RpGameCubeTexGen {
     /* 0x00 */ RwUInt32 flags; /* rpMTGCNDISABLED, rpMTGCNTEXGEN* */
     /* 0x04 */ RpGXTexGenType func;
-    /* 0x08 */ RpGXTexGenSrc src; /* texture coordinates follow the material's sets */
+    /* 0x08 */ RpGXTexGenSrc srcParam; /* texture coordinates follow the material's sets */
     /* 0x0C */ RwUInt32 mtx;
     /* 0x10 */ RwUInt32 postMtx;
     /* 0x14 */ RwUInt16 scaleS;
     /* 0x16 */ RwUInt16 scaleT;
-} MTEffectGameCubeTexGen;
-CHECK_SIZEOF(MTEffectGameCubeTexGen, 0x18);
+} RpGameCubeTexGen;
+CHECK_SIZEOF(RpGameCubeTexGen, 0x18);
 
-/* A TEV stage of a GameCube effect (name inferred) */
-typedef struct MTEffectGameCubeTevStage {
-    /* 0x00 */ RwUInt32 colorIn[4]; /* GXTevColorArg */
-    /* 0x10 */ RwUInt32 alphaIn[4]; /* GXTevAlphaArg */
-    /* 0x20 */ RwUInt32 colorOp;
-    /* 0x24 */ RwUInt32 colorBias;
-    /* 0x28 */ RwUInt32 colorScale;
+/* How a TEV stage of a GameCube effect combines colours and alphas: the four inputs of each, the
+ * operation, the register that takes the result and the constant colour and alpha */
+typedef struct RpGameCubeTevOp {
+    /* 0x00 */ RpGXTevColorArg colorA;
+    /* 0x04 */ RpGXTevColorArg colorB;
+    /* 0x08 */ RpGXTevColorArg colorC;
+    /* 0x0C */ RpGXTevColorArg colorD;
+    /* 0x10 */ RpGXTevAlphaArg alphaA;
+    /* 0x14 */ RpGXTevAlphaArg alphaB;
+    /* 0x18 */ RpGXTevAlphaArg alphaC;
+    /* 0x1C */ RpGXTevAlphaArg alphaD;
+    /* 0x20 */ RpGXTevOp colorOp;
+    /* 0x24 */ RpGXTevBias colorBias;
+    /* 0x28 */ RpGXTevScale colorScale;
     /* 0x2C */ RwUInt8 colorClamp;
-    /* 0x30 */ RwUInt32 colorOut;
-    /* 0x34 */ RwUInt32 alphaOp;
-    /* 0x38 */ RwUInt32 alphaBias;
-    /* 0x3C */ RwUInt32 alphaScale;
+    /* 0x30 */ RpGXTevRegID colorOutReg;
+    /* 0x34 */ RpGXTevOp alphaOp;
+    /* 0x38 */ RpGXTevBias alphaBias;
+    /* 0x3C */ RpGXTevScale alphaScale;
     /* 0x40 */ RwUInt8 alphaClamp;
-    /* 0x44 */ RwUInt32 alphaOut;
-    /* 0x48 */ RwUInt32 kColorSel;
-    /* 0x4C */ RwUInt32 kAlphaSel;
-    /* 0x50 */ RpGXTexCoordID texCoord;
-    /* 0x54 */ RpGXTexMapID texMap;
-    /* 0x58 */ RpGXChannelID color;
+    /* 0x44 */ RpGXTevRegID alphaOutReg;
+    /* 0x48 */ RpGXTevKColorSel colorSel;
+    /* 0x4C */ RpGXTevKAlphaSel alphaSel;
+} RpGameCubeTevOp;
+CHECK_SIZEOF(RpGameCubeTevOp, 0x50);
+
+/* A TEV stage of a GameCube effect */
+typedef struct RpGameCubeTevStage {
+    /* 0x00 */ RpGameCubeTevOp op;
+    /* 0x50 */ RpGXTexCoordID texCoordID;
+    /* 0x54 */ RpGXTexMapID texMapID;
+    /* 0x58 */ RpGXChannelID channelID;
     /* 0x5C */ RwUInt32 flags;    /* rpMTGCNDISABLED */
     /* 0x60 */ RwUInt32 indirect; /* the packed indirect stage setup, or 0 for a direct stage */
-} MTEffectGameCubeTevStage;
-CHECK_SIZEOF(MTEffectGameCubeTevStage, 0x64);
+} RpGameCubeTevStage;
+CHECK_SIZEOF(RpGameCubeTevStage, 0x64);
 
-/* A texture matrix of a GameCube effect, applied after the matrix of its source (name inferred) */
-typedef struct MTEffectGameCubeTexMtx {
-    /* 0x00 */ RwUInt32 id;
-    /* 0x04 */ RpGameCubeTexFrameID source; /* see GetTexFrameMatrix */
-    /* 0x08 */ RwUInt32 flags;              /* rpMTGCNTEXMTX* */
-    /* 0x0C */ Mtx matrix;
-} MTEffectGameCubeTexMtx;
-CHECK_SIZEOF(MTEffectGameCubeTexMtx, 0x3C);
+/* A texture matrix of a GameCube effect, applied after the matrix of its source */
+typedef struct RpGameCubeTexMtx {
+    /* 0x00 */ RwUInt32 offset;
+    /* 0x04 */ RpGameCubeTexFrameID refFrame; /* see GetTexFrameMatrix */
+    /* 0x08 */ RwUInt32 flags;                /* rpMTGCNTEXMTX* */
+    /* 0x0C */ RwReal data[3][4];
+} RpGameCubeTexMtx;
+CHECK_SIZEOF(RpGameCubeTexMtx, 0x3C);
 
-/* An indirect texture matrix of a GameCube effect, applied after the matrix of its source (name
- * inferred) */
-typedef struct MTEffectGameCubeIndMtx {
+/* An indirect texture matrix of a GameCube effect, applied after the matrix of its source */
+typedef struct RpGameCubeIndMtx {
     /* 0x00 */ RpGXIndTexMtxID id;
-    /* 0x04 */ RpGameCubeTexFrameID source;
+    /* 0x04 */ RpGameCubeTexFrameID refFrame;
     /* 0x08 */ RwUInt32 flags;
-    /* 0x0C */ RwReal offset[2][3];
-    /* 0x24 */ RwInt32 scaleExp;
-} MTEffectGameCubeIndMtx;
-CHECK_SIZEOF(MTEffectGameCubeIndMtx, 0x28);
+    /* 0x0C */ RwReal data[2][3];
+    /* 0x24 */ RwInt32 scale;
+} RpGameCubeIndMtx;
+CHECK_SIZEOF(RpGameCubeIndMtx, 0x28);
 
-/* An indirect texture stage of a GameCube effect (name inferred) */
-typedef struct MTEffectGameCubeIndStage {
+/* An indirect texture stage of a GameCube effect */
+typedef struct RpGameCubeIndStage {
     /* 0x00 */ RwUInt32 flags; /* rpMTGCNDISABLED */
-    /* 0x04 */ RpGXTexCoordID texCoord;
-    /* 0x08 */ RpGXTexMapID texMap;
+    /* 0x04 */ RpGXTexCoordID texCoordID;
+    /* 0x08 */ RpGXTexMapID texMapID;
     /* 0x0C */ RpGXIndTexScale scaleS;
     /* 0x10 */ RpGXIndTexScale scaleT;
-} MTEffectGameCubeIndStage;
-CHECK_SIZEOF(MTEffectGameCubeIndStage, 0x14);
+} RpGameCubeIndStage;
+CHECK_SIZEOF(RpGameCubeIndStage, 0x14);
 
-/* The GameCube data of a multi-texture effect (name inferred): the GX state it renders with. The
- * arrays follow the effect, which a GameCube effect is allocated with. */
-typedef struct MTEffectGameCube {
-    /* 0x00 */ RwUInt32 flags;     /* rpMTGCNEFFECT* */
-    /* 0x04 */ RwUInt8 maxTexGens; /* the arrays' sizes */
-    /* 0x05 */ RwUInt8 maxTevStages;
-    /* 0x06 */ RwUInt8 maxTexMtx;
-    /* 0x07 */ RwUInt8 maxIndStages;
-    /* 0x08 */ RwUInt8 maxIndMtx;
+/* GameCube: the colour of a TEV register, which may lie outside a byte's range (GXColorS10) */
+typedef struct RpGXColorS10 {
+    /* 0x0 */ RwInt16 r;
+    /* 0x2 */ RwInt16 g;
+    /* 0x4 */ RwInt16 b;
+    /* 0x6 */ RwInt16 a;
+} RpGXColorS10;
+CHECK_SIZEOF(RpGXColorS10, 0x8);
+
+/* The GameCube data of a multi-texture effect: the GX state it renders with. The arrays follow the
+ * effect, which a GameCube effect is allocated with. */
+typedef struct RpGameCubeMTConfig {
+    /* 0x00 */ RwUInt32 flags;        /* rpMTGCNEFFECT* */
+    /* 0x04 */ RwUInt8 maxNumTexGens; /* the arrays' sizes */
+    /* 0x05 */ RwUInt8 maxNumTevStages;
+    /* 0x06 */ RwUInt8 maxNumTexMtx;
+    /* 0x07 */ RwUInt8 maxNumIndStages;
+    /* 0x08 */ RwUInt8 maxNumIndMtx;
     /* 0x09 */ RwUInt8 numTexGens;
     /* 0x0A */ RwUInt8 numTevStages;
     /* 0x0B */ RwUInt8 numTexMtx;
     /* 0x0C */ RwUInt8 numIndStages;
     /* 0x0D */ RwUInt8 numIndMtx;
-    /* 0x0E */ GXColorS10 tevColors[4]; /* registers 0 to 2, then the previous register */
-    /* 0x2E */ GXColor kColors[4];
-    /* 0x40 */ MTEffectGameCubeTexMtx *texMtx;
-    /* 0x44 */ MTEffectGameCubeTexGen *texGens;
-    /* 0x48 */ MTEffectGameCubeIndMtx *indMtx;
-    /* 0x4C */ MTEffectGameCubeIndStage *indStages;
-    /* 0x50 */ MTEffectGameCubeTevStage *tevStages;
+    /* 0x0E */ RpGXColorS10 reg[4]; /* registers 0 to 2, then the previous register */
+    /* 0x2E */ RwRGBA kreg[4];      /* the constant colours */
+    /* 0x40 */ RpGameCubeTexMtx *texMtx;
+    /* 0x44 */ RpGameCubeTexGen *texGens;
+    /* 0x48 */ RpGameCubeIndMtx *indMtx;
+    /* 0x4C */ RpGameCubeIndStage *indStages;
+    /* 0x50 */ RpGameCubeTevStage *tevStages;
     /* 0x54 */ RwBlendFunction srcBlend;
-    /* 0x58 */ RwBlendFunction dstBlend;
-} MTEffectGameCube;
-CHECK_SIZEOF(MTEffectGameCube, 0x5C);
+    /* 0x58 */ RwBlendFunction destBlend;
+} RpGameCubeMTConfig;
+CHECK_SIZEOF(RpGameCubeMTConfig, 0x5C);
 
 /* A GameCube multi-texture effect (name inferred) */
 typedef struct RpMTEffectGameCube {
     /* 0x00 */ RpMTEffect effect;
-    /* 0x30 */ MTEffectGameCube data;
+    /* 0x30 */ RpGameCubeMTConfig data;
 } RpMTEffectGameCube;
 CHECK_SIZEOF(RpMTEffectGameCube, 0x8C);
 
-/* The fields of a TEV stage's packed indirect setup (GXSetTevIndirect) (name inferred) */
-typedef struct MTEffectGameCubeIndirect {
+/* The fields of a TEV stage's packed indirect setup (GXSetTevIndirect) */
+typedef struct RpGameCubeTevInd {
     /* 0x00 */ RpGXIndTexStageID indStage;
     /* 0x04 */ RpGXIndTexFormat format;
     /* 0x08 */ RpGXIndTexBiasSel biasSel;
@@ -725,28 +745,29 @@ typedef struct MTEffectGameCubeIndirect {
     /* 0x18 */ RwUInt8 addPrev;
     /* 0x19 */ RwUInt8 utcLod;
     /* 0x1C */ RpGXIndTexAlphaSel alphaSel;
-} MTEffectGameCubeIndirect;
-CHECK_SIZEOF(MTEffectGameCubeIndirect, 0x20);
+} RpGameCubeTevInd;
+CHECK_SIZEOF(RpGameCubeTevInd, 0x20);
 
-/* A GameCube material's platform data: callbacks around rendering it with its effect (name
- * inferred) */
+/* Called before or after a material is rendered with its GameCube effect (name inferred) */
 typedef void (*MTGameCubeRenderCallBack)(RpMaterial *material, RpAtomic *atomic,
                                          RxGameCubePipeData *renderMesh, void *data);
-typedef struct MTGameCubeMaterialData {
-    /* 0x0 */ MTGameCubeRenderCallBack preRender;
-    /* 0x4 */ MTGameCubeRenderCallBack postRender;
-    /* 0x8 */ void *data;
-} MTGameCubeMaterialData;
-CHECK_SIZEOF(MTGameCubeMaterialData, 0xC);
+
+/* The GameCube data of a multi-texture material */
+typedef struct rpMultiTextureGameCubeExt {
+    /* 0x0 */ MTGameCubeRenderCallBack preRenderCallBack;
+    /* 0x4 */ MTGameCubeRenderCallBack postRenderCallBack;
+    /* 0x8 */ void *callBackData;
+} rpMultiTextureGameCubeExt;
+CHECK_SIZEOF(rpMultiTextureGameCubeExt, 0xC);
 
 /* GameCube multi-texture effects */
 RwBool _rpGameCubeMTDataPluginAttach(void); /* registers the GameCube effect callbacks */
 /* creates a GameCube effect with room for the stages, generators and matrices */
 RpMTEffect *RpGameCubeMTEffectCreate(RwUInt32 numTevStages, RwUInt32 numTexGens, RwUInt32 numTexMtx,
                                      RwUInt32 numIndStages, RwUInt32 numIndMtx);
-MTEffectGameCube *RpGameCubeMTEffectGetConfig(RpMTEffect *effect); /* its GameCube data */
+RpGameCubeMTConfig *RpGameCubeMTEffectGetConfig(RpMTEffect *effect); /* its GameCube data */
 /* unpacks a TEV stage's indirect setup */
-void RpGameCubeTevIndUnpack(MTEffectGameCubeIndirect *indirect, const RwUInt32 *packed);
+void RpGameCubeTevIndUnpack(RpGameCubeTevInd *indirect, const RwUInt32 *packed);
 RwBool _rpGameCubeMTPipePluginAttach(void); /* registers the GameCube engine plugin */
 
 /* renders a mesh with its material's GameCube multi-texture effect */

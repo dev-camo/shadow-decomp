@@ -622,7 +622,7 @@ UnkWorld_80020D40::fn_8001EE0C(RpWorld *rpWorld, RwSphere *sphere, RwV3d *motion
     bool resting = false;
     RwBBox box;
     CollWorldBoxIt worldIt;
-    CollTreeBoxIt treeIt;
+    RpCollSectorBBoxIt treeIt;
 
     SweptSphereBBox(&box, &sphere->center, motion, radius);
     CollWorldBoxItStartMacro(&worldIt, rpWorld, &box);
@@ -642,7 +642,7 @@ UnkWorld_80020D40::fn_8001EE0C(RpWorld *rpWorld, RwSphere *sphere, RwV3d *motion
         bool sectorHit = false;
 
         CollTreeBoxItStartMacro(&treeIt, tree, &box, &box);
-        while (treeIt.top > treeIt.stack) {
+        while (treeIt.curr > treeIt.stack) {
             RwUInt16 start;
             RwUInt16 count;
             RwUInt16 i;

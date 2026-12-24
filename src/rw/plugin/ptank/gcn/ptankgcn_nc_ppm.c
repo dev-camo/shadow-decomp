@@ -68,44 +68,44 @@ asm void _rpPTankGameCubeAsmVtxRender_NC_PPM(register RwUInt16 count, register R
     cmplwi   cr1, r14, 0
     /* the matrices; f0 = (0.5, 1) */
     lwz      r12, _rwPNumber1
-    lwz      r23, RpPTankData.dataMatrix.data(ptankGlobal)
-    lwz      r19, RpPTankData.dataMatrix.stride(ptankGlobal)
+    lwz      r23, RpPTankData.clusters[PTANKCLUSTERMATRIX].data(ptankGlobal)
+    lwz      r19, RpPTankData.clusters[PTANKCLUSTERMATRIX].stride(ptankGlobal)
     psq_l    f0, 0(r12), 1, 0
     /* colors: one per particle, one per corner, or the constant four */
     beq      cr7, texcoords
     beq      cr2, colors_per_vertex
-    lwz      r24, RpPTankData.dataColor.data(ptankGlobal)
-    lwz      r20, RpPTankData.dataColor.stride(ptankGlobal)
+    lwz      r24, RpPTankData.clusters[PTANKCLUSTERCOLOR].data(ptankGlobal)
+    lwz      r20, RpPTankData.clusters[PTANKCLUSTERCOLOR].stride(ptankGlobal)
     b        texcoords
 colors_per_vertex:
     beq+     cr1, colors_constant
-    lwz      r24, RpPTankData.dataVtxColor.data(ptankGlobal)
-    lwz      r20, RpPTankData.dataVtxColor.stride(ptankGlobal)
+    lwz      r24, RpPTankData.clusters[PTANKCLUSTERVTXCOLOR].data(ptankGlobal)
+    lwz      r20, RpPTankData.clusters[PTANKCLUSTERVTXCOLOR].stride(ptankGlobal)
     b        texcoords
 colors_constant:
     cmplwi   r10, 0
     beq+     texcoords
-    lwz      r31, PTANKCONSTANT(cVtxColor[0])(ptankGlobal)
-    lwz      r30, PTANKCONSTANT(cVtxColor[1])(ptankGlobal)
-    lwz      r29, PTANKCONSTANT(cVtxColor[2])(ptankGlobal)
-    lwz      r28, PTANKCONSTANT(cVtxColor[3])(ptankGlobal)
+    lwz      r31, RpPTankData.cVtxColor[0](ptankGlobal)
+    lwz      r30, RpPTankData.cVtxColor[1](ptankGlobal)
+    lwz      r29, RpPTankData.cVtxColor[2](ptankGlobal)
+    lwz      r28, RpPTankData.cVtxColor[3](ptankGlobal)
     /* texture coordinates: two or four per particle, or the constant two or four */
 texcoords:
     beq+     cr6, normals
     beq+     cr4, texcoords_per_vertex
-    lwz      r25, RpPTankData.dataVtx2TexCoords.data(ptankGlobal)
-    lwz      r21, RpPTankData.dataVtx2TexCoords.stride(ptankGlobal)
+    lwz      r25, RpPTankData.clusters[PTANKCLUSTERVTX2TEXCOORDS].data(ptankGlobal)
+    lwz      r21, RpPTankData.clusters[PTANKCLUSTERVTX2TEXCOORDS].stride(ptankGlobal)
     b        normals
 texcoords_per_vertex:
     beq+     cr3, texcoords_constant2
-    lwz      r25, RpPTankData.dataVtx4TexCoords.data(ptankGlobal)
-    lwz      r21, RpPTankData.dataVtx4TexCoords.stride(ptankGlobal)
+    lwz      r25, RpPTankData.clusters[PTANKCLUSTERVTX4TEXCOORDS].data(ptankGlobal)
+    lwz      r21, RpPTankData.clusters[PTANKCLUSTERVTX4TEXCOORDS].stride(ptankGlobal)
     b        normals
 texcoords_constant2:
     cmplwi   r8, 0
     beq+     texcoords_constant4
-    psq_l    f23, PTANKCONSTANT(cVtxUV[0])(ptankGlobal), 0, 0
-    psq_l    f21, PTANKCONSTANT(cVtxUV[1])(ptankGlobal), 0, 0
+    psq_l    f23, RpPTankData.cUV[0](ptankGlobal), 0, 0
+    psq_l    f21, RpPTankData.cUV[1](ptankGlobal), 0, 0
     nop
     nop
     ps_merge01 f22, f23, f21
@@ -114,15 +114,15 @@ texcoords_constant2:
 texcoords_constant4:
     cmplwi   r9, 0
     beq      normals
-    psq_l    f23, PTANKCONSTANT(cVtxUV[0])(ptankGlobal), 0, 0
-    psq_l    f22, PTANKCONSTANT(cVtxUV[1])(ptankGlobal), 0, 0
-    psq_l    f21, PTANKCONSTANT(cVtxUV[2])(ptankGlobal), 0, 0
-    psq_l    f20, PTANKCONSTANT(cVtxUV[3])(ptankGlobal), 0, 0
+    psq_l    f23, RpPTankData.cUV[0](ptankGlobal), 0, 0
+    psq_l    f22, RpPTankData.cUV[1](ptankGlobal), 0, 0
+    psq_l    f21, RpPTankData.cUV[2](ptankGlobal), 0, 0
+    psq_l    f20, RpPTankData.cUV[3](ptankGlobal), 0, 0
     /* normals: one per particle */
 normals:
     beq+     cr5, setup_done
-    lwz      r26, RpPTankData.dataNormals.data(ptankGlobal)
-    lwz      r22, RpPTankData.dataNormals.stride(ptankGlobal)
+    lwz      r26, RpPTankData.clusters[PTANKCLUSTERNORMAL].data(ptankGlobal)
+    lwz      r22, RpPTankData.clusters[PTANKCLUSTERNORMAL].stride(ptankGlobal)
     /* the vertex FIFO; nothing to do without particles */
 setup_done:
     cmpwi    count, 0

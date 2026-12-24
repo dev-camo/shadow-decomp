@@ -6,7 +6,7 @@ RwBool _rpMultiTexturePlatformPluginsAttach(void) {
         return FALSE;
     }
     if (_rpMaterialRegisterMultiTexturePlugin(rwID_GAMECUBE, rpID_GCNMATPLUGIN,
-                                              sizeof(MTGameCubeMaterialData)) == FALSE) {
+                                              sizeof(rpMultiTextureGameCubeExt)) == FALSE) {
         return FALSE;
     }
     if (_rpGameCubeMTDataPluginAttach() == FALSE) {

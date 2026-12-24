@@ -370,7 +370,7 @@ static void CalcMeshNBTs(RxGameCubeVertexBuffer *vbHeader, RxGameCubeDisplayList
 /* Whether a GameCube effect's texture coordinate generator uses binormals or tangents: it
  * generates from them or bump maps (name inferred) */
 #define MTGCNTEXGENNEEDSNBT(texGen)                                                                \
-    ((texGen)->src == GX_TG_BINRM || (texGen)->src == GX_TG_TANGENT ||                             \
+    ((texGen)->srcParam == GX_TG_BINRM || (texGen)->srcParam == GX_TG_TANGENT ||                   \
      ((texGen)->func >= GX_TG_BUMP0 && (texGen)->func <= GX_TG_BUMP7))
 
 /* Marks the binormals of numVerts normals of the component type unbuilt, counting with i (name
@@ -417,11 +417,11 @@ void _rpGameCubeMTPipeDataCalcNBTs(RxGameCubePipeData *pipeData, RpGameCubeVtxFm
 
         if (multiTexture != NULL && multiTexture->effect != NULL &&
             multiTexture->effect->platformID == rwID_GAMECUBE) {
-            MTEffectGameCube *config = RpGameCubeMTEffectGetConfig(multiTexture->effect);
+            RpGameCubeMTConfig *config = RpGameCubeMTEffectGetConfig(multiTexture->effect);
             RwInt32 j;
 
             for (j = 0; j < config->numTexGens; j++) {
-                MTEffectGameCubeTexGen *texGen = &config->texGens[j];
+                RpGameCubeTexGen *texGen = &config->texGens[j];
 
                 if (MTGCNTEXGENNEEDSNBT(texGen)) {
                     CalcMeshNBTs(vbHeader, dList, vtxFmt);
@@ -447,11 +447,11 @@ RwBool _rpGameCubeMTPipeDataQueryNBTs(RxGameCubePipeData *pipeData) {
 
         if (multiTexture != NULL && multiTexture->effect != NULL &&
             multiTexture->effect->platformID == rwID_GAMECUBE) {
-            MTEffectGameCube *config = RpGameCubeMTEffectGetConfig(multiTexture->effect);
+            RpGameCubeMTConfig *config = RpGameCubeMTEffectGetConfig(multiTexture->effect);
             RwInt32 j;
 
             for (j = 0; j < config->numTexGens; j++) {
-                MTEffectGameCubeTexGen *texGen = &config->texGens[j];
+                RpGameCubeTexGen *texGen = &config->texGens[j];
 
                 if (MTGCNTEXGENNEEDSNBT(texGen)) {
                     return TRUE;

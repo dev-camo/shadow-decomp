@@ -36,7 +36,7 @@ RpAtomic *_rpSkinMatFXAtomicReinstanceCallBack(RpAtomic *atomic, RxGameCubePipeD
     }
     geometry = atomic->geometry;
     format = GAMECUBEVERTEXFORMAT(geometry);
-    if (RpSkinGeometryGetSkin(geometry)->maxNumWeightsForVertex > 1 && format != NULL &&
+    if (RpSkinGeometryGetSkin(geometry)->vertexMaps.maxWeights > 1 && format != NULL &&
         format->nbt != 0 && (geometry->flags & rpGEOMETRYNORMALS)) {
         _rpGameCubeMTPipeDataCalcNBTs(renderMesh, format, geometry->numVertices);
     }
@@ -62,17 +62,17 @@ RpAtomic *_rpSkinMatFXRenderCallback(RpAtomic *atomic, RxGameCubePipeData *rende
     _rwDlVtxFmtSetup(GAMECUBEVERTEXFORMAT(atomic->geometry), renderMesh);
 
     skin = RpSkinGeometryGetSkin(atomic->geometry);
-    if (skin->maxNumWeightsForVertex > 1) {
+    if (skin->vertexMaps.maxWeights > 1) {
         _rwDlTransformSetup(ltm, (renderMesh->flags & rpGEOMETRYNORMALS) != 0);
     } else {
         GXSetVtxDesc(GX_VA_PNMTXIDX, GX_DIRECT);
     }
 
     /* rigid skins load all their bone matrices up front */
-    if (skin->maxNumWeightsForVertex == 1 && skin->skinSplitData.numMeshes == 0) {
-        for (i = 0, index = 0; i < skin->numBoneIds; index += 3, i++) {
-            _rpSkinLoadMatrix(&_rpSkinGlobals.matrixCache[skin->boneIds[i]], index,
-                              (renderMesh->flags & rpGEOMETRYNORMALS) != 0);
+    if (skin->vertexMaps.maxWeights == 1 && skin->skinSplitData.numMeshes == 0) {
+        for (i = 0, index = 0; i < skin->boneData.numUsedBones; index += 3, i++) {
+            _rpSkinLoadMatrix(&_rpSkinGlobals.matrixCache.aligned[skin->boneData.usedBoneList[i]],
+                              index, (renderMesh->flags & rpGEOMETRYNORMALS) != 0);
         }
     }
 
@@ -80,7 +80,7 @@ RpAtomic *_rpSkinMatFXRenderCallback(RpAtomic *atomic, RxGameCubePipeData *rende
     numMeshes = meshHeader->numMeshes;
     mesh = (RpMesh *)(meshHeader + 1);
     while (numMeshes-- != 0) {
-        if (skin->maxNumWeightsForVertex == 1 && skin->skinSplitData.numMeshes != 0) {
+        if (skin->vertexMaps.maxWeights == 1 && skin->skinSplitData.numMeshes != 0) {
             _rpSkinLoadMatrixPalette(skin, renderMesh->meshHeader->numMeshes - (numMeshes + 1),
                                      (renderMesh->flags & rpGEOMETRYNORMALS) != 0);
         }

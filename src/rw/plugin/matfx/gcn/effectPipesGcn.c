@@ -451,7 +451,7 @@ static void MeshRenderBumpMap(RpMesh *mesh, RxGameCubeDisplayList *dList, RwMatr
         FXStateCache.channelMaterial = mesh->material;
     }
     FXStateCache.tevDefault = FALSE;
-    _rwDlTextureSet(bumpData->bumpedTexture, 0);
+    _rwDlTextureSet(bumpData->texture, 0);
     _rwDlRenderStateSetZCompLoc(TRUE);
 
     /* offsets of the bump lookup: the light direction scaled to the bumpiness in texels */

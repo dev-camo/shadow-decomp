@@ -20,13 +20,13 @@ static inline RwTextureAddressMode MatFXTextureAddressing(RwUInt32 filterAddress
 }
 
 /* The plugin's globals (inferred) */
-typedef struct rpMatFXGlobals {
-    /* 0x0 */ RwModuleInfo module;
-    /* 0x8 */ RwFreeList *freeList; /* of rpMatFXMaterialData */
-} rpMatFXGlobals;
-CHECK_SIZEOF(rpMatFXGlobals, 0xC);
+typedef struct RwMatFXInfo {
+    /* 0x0 */ RwModuleInfo Module;
+    /* 0x8 */ RwFreeList *MaterialData; /* of rpMatFXMaterialData */
+} RwMatFXInfo;
+CHECK_SIZEOF(RwMatFXInfo, 0xC);
 
-rpMatFXGlobals MatFXInfo = {{0, 0}, NULL};
+RwMatFXInfo MatFXInfo = {{0, 0}, NULL};
 /* material data free list entries per block */
 static RwInt32 _rpMatFXMaterialDataFreeListBlockSize = 128;
 /* material data free list blocks to preallocate */
@@ -61,7 +61,7 @@ static inline rpMatFXMaterialData *MatFXMaterialDataCreate(RpMaterial *material)
     rpMatFXMaterialData *data = *MATFXMATERIALGETDATA(material);
 
     if (data == NULL) {
-        data = RwFreeListAlloc(MatFXInfo.freeList, rwMEMHINT_MATFX);
+        data = RwFreeListAlloc(MatFXInfo.MaterialData, rwMEMHINT_MATFX);
         if (data == NULL) {
             return NULL;
         }
@@ -80,11 +80,11 @@ static inline void MatFXMaterialDataClean(rpMatFXMaterialData *data) {
         effect = &data->data[i];
         switch (effect->flag) {
         case rpMATFXEFFECTBUMPMAP:
-            if (effect->data.bumpMap.bumpedTexture != NULL) {
-                RwTextureDestroy(effect->data.bumpMap.bumpedTexture);
-            }
             if (effect->data.bumpMap.texture != NULL) {
                 RwTextureDestroy(effect->data.bumpMap.texture);
+            }
+            if (effect->data.bumpMap.bumpTexture != NULL) {
+                RwTextureDestroy(effect->data.bumpMap.bumpTexture);
             }
             break;
         case rpMATFXEFFECTENVMAP:
@@ -133,30 +133,30 @@ static inline void MatFXBumpedTextureName(RwChar *name, const RwTexture *baseTex
 }
 
 static void *MatFXClose(void *instance, RwInt32 offset, RwInt32 size) {
-    if (--MatFXInfo.module.numInstances == 0) {
+    if (--MatFXInfo.Module.numInstances == 0) {
         _rpMatFXPipelinesDestroy();
     }
-    if (MatFXInfo.freeList != NULL) {
-        RwFreeListDestroy(MatFXInfo.freeList);
-        MatFXInfo.freeList = NULL;
+    if (MatFXInfo.MaterialData != NULL) {
+        RwFreeListDestroy(MatFXInfo.MaterialData);
+        MatFXInfo.MaterialData = NULL;
     }
     return instance;
 }
 
 static void *MatFXOpen(void *instance, RwInt32 offset, RwInt32 size) {
-    if (MatFXInfo.module.numInstances == 0) {
-        MatFXInfo.freeList = RwFreeListCreateAndPreallocateSpace(
+    if (MatFXInfo.Module.numInstances == 0) {
+        MatFXInfo.MaterialData = RwFreeListCreateAndPreallocateSpace(
             sizeof(rpMatFXMaterialData), _rpMatFXMaterialDataFreeListBlockSize, 4,
             _rpMatFXMaterialDataFreeListPreallocBlocks, &_rpMatFXMaterialDataFreeList,
             rwMEMHINTDUR_GLOBAL | rpID_MATFXPLUGIN);
-        if (MatFXInfo.freeList == NULL) {
+        if (MatFXInfo.MaterialData == NULL) {
             return NULL;
         }
         if (!_rpMatFXPipelinesCreate()) {
             return NULL;
         }
     }
-    MatFXInfo.module.numInstances++;
+    MatFXInfo.Module.numInstances++;
     return instance;
 }
 
@@ -170,7 +170,7 @@ static void *MatFXMaterialDestructor(void *object, RwInt32 offset, RwInt32 size)
 
     if (data != NULL) {
         MatFXMaterialDataClean(data);
-        RwFreeListFree(MatFXInfo.freeList, data);
+        RwFreeListFree(MatFXInfo.MaterialData, data);
         *MATFXMATERIALGETDATA(object) = NULL;
     }
     return object;
@@ -217,13 +217,13 @@ static void *MatFXMaterialCopy(void *dstObject, const void *srcObject, RwInt32 o
 
             RpMatFXMaterialSetBumpMapFrame(dstMaterial, frame);
             RpMatFXMaterialSetBumpMapCoefficient(dstMaterial, coef);
-            dstBump->bumpedTexture = srcBump->bumpedTexture;
             dstBump->texture = srcBump->texture;
-            if (dstBump->bumpedTexture != NULL) {
-                dstBump->bumpedTexture->refCount++;
-            }
+            dstBump->bumpTexture = srcBump->bumpTexture;
             if (dstBump->texture != NULL) {
                 dstBump->texture->refCount++;
+            }
+            if (dstBump->bumpTexture != NULL) {
+                dstBump->bumpTexture->refCount++;
             }
             break;
         }
@@ -348,10 +348,10 @@ static RwStream *MatFXMaterialStreamWrite(RwStream *stream, RwInt32 length, cons
             if (RwStreamWriteReal(stream, &coef, sizeof(coef)) == NULL) {
                 return NULL;
             }
-            if (_rpMatFXStreamWriteTexture(stream, effect->data.bumpMap.bumpedTexture) == NULL) {
+            if (_rpMatFXStreamWriteTexture(stream, effect->data.bumpMap.texture) == NULL) {
                 return NULL;
             }
-            if (_rpMatFXStreamWriteTexture(stream, effect->data.bumpMap.texture) == NULL) {
+            if (_rpMatFXStreamWriteTexture(stream, effect->data.bumpMap.bumpTexture) == NULL) {
                 return NULL;
             }
             break;
@@ -433,16 +433,16 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 length, void 
 
             /* without the bumped texture, it is made again from the texture */
             if (bumpedTexture != NULL) {
-                effect->data.bumpMap.bumpedTexture = bumpedTexture;
-                effect->data.bumpMap.texture = texture;
+                effect->data.bumpMap.texture = bumpedTexture;
+                effect->data.bumpMap.bumpTexture = texture;
                 effect->data.bumpMap.invBumpWidth =
-                    1.0f / effect->data.bumpMap.bumpedTexture->raster->width;
+                    1.0f / effect->data.bumpMap.texture->raster->width;
             } else if (texture != NULL) {
                 RpMatFXMaterialSetBumpMapTexture(material, texture);
                 RwTextureDestroy(texture);
             } else {
-                effect->data.bumpMap.bumpedTexture = NULL;
                 effect->data.bumpMap.texture = NULL;
+                effect->data.bumpMap.bumpTexture = NULL;
             }
             RpMatFXMaterialSetBumpMapCoefficient(material, coef);
             break;
@@ -512,8 +512,8 @@ static RwInt32 MatFXMaterialStreamGetSize(const void *object, RwInt32 offset, Rw
         switch (effect->flag) {
         case rpMATFXEFFECTBUMPMAP:
             streamSize += sizeof(RwReal);
-            streamSize += _rpMatFXStreamSizeTexture(effect->data.bumpMap.bumpedTexture);
             streamSize += _rpMatFXStreamSizeTexture(effect->data.bumpMap.texture);
+            streamSize += _rpMatFXStreamSizeTexture(effect->data.bumpMap.bumpTexture);
             break;
         case rpMATFXEFFECTENVMAP:
             streamSize += sizeof(RwReal) + sizeof(RwBool);
@@ -837,21 +837,21 @@ RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *te
              ->data.bumpMap;
     RwTexture *baseTexture;
 
+    if (bumpMap->bumpTexture != NULL) {
+        RwTextureDestroy(bumpMap->bumpTexture);
+        bumpMap->bumpTexture = NULL;
+    }
     if (bumpMap->texture != NULL) {
         RwTextureDestroy(bumpMap->texture);
         bumpMap->texture = NULL;
-    }
-    if (bumpMap->bumpedTexture != NULL) {
-        RwTextureDestroy(bumpMap->bumpedTexture);
-        bumpMap->bumpedTexture = NULL;
         bumpMap->invBumpWidth = 0.0f;
     }
 
     if (texture != NULL) {
         RwBool unsized;
 
-        bumpMap->texture = texture;
-        bumpMap->texture->refCount++;
+        bumpMap->bumpTexture = texture;
+        bumpMap->bumpTexture->refCount++;
 
         baseTexture = material->texture;
         unsized = texture->raster->width == 0;
@@ -865,22 +865,22 @@ RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *te
             MatFXBumpedTextureName(name, baseTexture, texture);
 
             dict = RwTexDictionaryGetCurrent();
-            bumpMap->bumpedTexture = NULL;
+            bumpMap->texture = NULL;
             if (dict != NULL) {
-                bumpMap->bumpedTexture = RwTexDictionaryFindNamedTexture(dict, name);
+                bumpMap->texture = RwTexDictionaryFindNamedTexture(dict, name);
             }
-            if (bumpMap->bumpedTexture == NULL) {
-                bumpMap->bumpedTexture = _rpMatFXSetupBumpMapTexture(baseTexture, texture);
-                if (bumpMap->bumpedTexture == NULL) {
+            if (bumpMap->texture == NULL) {
+                bumpMap->texture = _rpMatFXSetupBumpMapTexture(baseTexture, texture);
+                if (bumpMap->texture == NULL) {
                     return NULL;
                 }
                 if (dict != NULL) {
-                    RwTexDictionaryAddTexture(dict, bumpMap->bumpedTexture);
+                    RwTexDictionaryAddTexture(dict, bumpMap->texture);
                 }
             } else {
-                bumpMap->bumpedTexture->refCount++;
+                bumpMap->texture->refCount++;
             }
-            bumpMap->invBumpWidth = 1.0f / bumpMap->bumpedTexture->raster->width;
+            bumpMap->invBumpWidth = 1.0f / bumpMap->texture->raster->width;
         }
     } else {
         /* the material must have a texture here: a NULL one is dereferenced, as in the original */
@@ -904,7 +904,7 @@ RpMaterial *RpMatFXMaterialSetBumpMapCoefficient(RpMaterial *material, RwReal co
 }
 
 RwTexture *RpMatFXMaterialGetBumpMapTexture(const RpMaterial *material) {
-    return MATFXSLOT(material, rpMATFXEFFECTBUMPMAP)->bumpMap.texture;
+    return MATFXSLOT(material, rpMATFXEFFECTBUMPMAP)->bumpMap.bumpTexture;
 }
 
 RwFrame *RpMatFXMaterialGetBumpMapFrame(const RpMaterial *material) {

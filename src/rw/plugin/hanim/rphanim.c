@@ -8,10 +8,9 @@
 
 #define rwMEMHINT_HANIM (rwMEMHINTDUR_EVENT | rpID_HANIMPLUGIN)
 
-/* The plugin's globals. A debug build of another GameCube game with this version of the library has
- * the record with this name; its name for frameOffset is engineOffset. */
+/* The plugin's globals */
 typedef struct RpHAnimAtomicGlobalVars {
-    /* 0x0 */ RwInt32 frameOffset;       /* frame plugin offset */
+    /* 0x0 */ RwInt32 engineOffset;      /* frame plugin offset */
     /* 0x4 */ RwFreeList *HAnimFreeList; /* RpHAnimHierarchy entries */
 } RpHAnimAtomicGlobalVars;
 CHECK_SIZEOF(RpHAnimAtomicGlobalVars, 0x8);
@@ -23,7 +22,7 @@ static RwInt32 _rpHAnimHierarchyFreeListBlockSize = 128; /* hierarchies per free
 static RwInt32 _rpHAnimHierarchyFreeListPreallocBlocks = 1;
 
 #define HANIMFRAME(frame)                                                                          \
-    RWPLUGINOFFSET(RpHAnimFrameExtension, frame, RpHAnimAtomicGlobals.frameOffset)
+    RWPLUGINOFFSET(RpHAnimFrameExtension, frame, RpHAnimAtomicGlobals.engineOffset)
 
 /* Finds the nodes of hierarchy that belong to frame and its descendants (an RwFrame callback) */
 static RwFrame *HAnimFramesLinkToHierarchy(RwFrame *frame, void *data) {
@@ -283,11 +282,11 @@ RwBool RpHAnimPluginAttach(void) {
     if (RwEngineRegisterPlugin(0, rpID_HANIMPLUGIN, HAnimOpen, HAnimClose) < 0) {
         return FALSE;
     }
-    RpHAnimAtomicGlobals.frameOffset =
+    RpHAnimAtomicGlobals.engineOffset =
         RwFrameRegisterPlugin(sizeof(RpHAnimFrameExtension), rpID_HANIMPLUGIN, HAnimConstructor,
                               HAnimDestructor, HAnimCopy);
     success = RwFrameRegisterPluginStream(rpID_HANIMPLUGIN, HAnimRead, HAnimWrite, HAnimSize);
-    return success >= 0 && RpHAnimAtomicGlobals.frameOffset >= 0;
+    return success >= 0 && RpHAnimAtomicGlobals.engineOffset >= 0;
 }
 
 /* Creates a hierarchy of numNodes nodes with the given node flags and IDs (either may be NULL) */
