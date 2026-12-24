@@ -1,70 +1,69 @@
-/* CRI Sofdec memory input driver (sfd_mem.c, SFD_tr_in_mem): transfer driver slot 0 of every player
- * in this game. It has no data source of its own: the input buffer (SFBUF ring 0/1/2) is supplied
- * through a stream joint (SFD_SetSupplySj), so the driver only marks the buffer prepared each
- * server pass and forwards GetWrite/AddWrite to the ring for callers that push data by hand. */
+/* CRI Sofdec (sfd_mem.c): the driver for input from memory (SFD_tr_in_mem). The data come through a
+ * joint that the user sets (SFD_SetSupplySj), so this driver only declares the buffer ready, and
+ * passes the calls for writing by hand on to the ring buffer. */
 #include "CRI/sfd.h"
 
-/* No seek support (0). */
-Sint32 SFMEM_Seek(void) {
+static Sint32 SFMEM_Init(void) {
     return 0;
 }
 
-/* Not an output driver: error 0xFF000501. */
-Sint32 SFMEM_AddRead(SFD sfd) {
-    return SFLIB_SetErr(sfd, 0xFF000501);
-}
-
-/* Not an output driver: error 0xFF000501. */
-Sint32 SFMEM_GetRead(SFD sfd) {
-    return SFLIB_SetErr(sfd, 0xFF000501);
-}
-
-/* Commits `a` bytes written into the input ring (SFBUF_RingAddWrite). */
-Sint32 SFMEM_AddWrite(SFD sfd, Sint32 a, Sint32 b) {
-    return SFBUF_RingAddWrite(sfd, sfd->tr[0].bufout, a, b);
-}
-
-/* Writable region of the input ring (SFBUF_RingGetWrite). */
-Sint32 SFMEM_GetWrite(SFD sfd, SFBUF_RINF *a) {
-    return SFBUF_RingGetWrite(sfd, sfd->tr[0].bufout, a);
-}
-
-Sint32 SFMEM_Pause(void) {
-    return 0;
-}
-
-Sint32 SFMEM_Stop(void) {
-    return 0;
-}
-
-Sint32 SFMEM_Start(void) {
-    return 0;
-}
-
-Sint32 SFMEM_Standby(void) {
-    return 0;
-}
-
-Sint32 SFMEM_Destroy(void) {
-    return 0;
-}
-
-Sint32 SFMEM_Create(void) {
+static Sint32 SFMEM_Finish(void) {
     return 0;
 }
 
 /* Each pass marks the input buffer as prepared; the caller-supplied stream joint provides the
  * data. */
-Sint32 SFMEM_ExecServer(SFD sfd) {
-    SFBUF_SetPrepFlg(sfd, sfd->tr[0].bufout, 1);
+static Sint32 SFMEM_ExecServer(SFD sfd) {
+    SFBUF_SetPrepFlg(sfd, sfd->tr[SFMEM_TR].bufout[0], 1);
     return 0;
 }
 
-Sint32 SFMEM_Finish(void) {
+static Sint32 SFMEM_Create(void) {
     return 0;
 }
 
-Sint32 SFMEM_Init(void) {
+static Sint32 SFMEM_Destroy(void) {
+    return 0;
+}
+
+static Sint32 SFMEM_Standby(void) {
+    return 0;
+}
+
+static Sint32 SFMEM_Start(void) {
+    return 0;
+}
+
+static Sint32 SFMEM_Stop(void) {
+    return 0;
+}
+
+static Sint32 SFMEM_Pause(void) {
+    return 0;
+}
+
+/* Writable region of the input ring (SFBUF_RingGetWrite). */
+static Sint32 SFMEM_GetWrite(SFD sfd, SFBUF_RINF *a) {
+    return SFBUF_RingGetWrite(sfd, sfd->tr[SFMEM_TR].bufout[0], a);
+}
+
+/* Commits `a` bytes written into the input ring (SFBUF_RingAddWrite). */
+static Sint32 SFMEM_AddWrite(SFD sfd, Sint32 a, Sint32 b) {
+    return SFBUF_RingAddWrite(sfd, sfd->tr[SFMEM_TR].bufout[0], a, b);
+}
+
+/* Not an output driver: error 0xFF000501. */
+static Sint32 SFMEM_GetRead(SFD sfd) {
+    return SFLIB_SetErr(sfd, 0xFF000501);
+}
+
+/* Not an output driver: error 0xFF000501. */
+static Sint32 SFMEM_AddRead(SFD sfd) {
+    return SFLIB_SetErr(sfd, 0xFF000501);
+}
+
+/* No seek support (0). */
+static Sint32 SFMEM_Seek(void) {
     return 0;
 }
 

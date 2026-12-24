@@ -1,7 +1,7 @@
 #ifndef CRI_SFH_H
 #define CRI_SFH_H
 
-/* CRI Sofdec file header analyser (sfh_main.c) interface, as used by sfd_hds.c. */
+/* CRI SFH, the header of a Sofdec file (sfh_main.c). */
 
 #include "CRI/cri_xpt.h"
 
@@ -11,6 +11,7 @@ typedef struct SFH_OBJ *SFH;
 extern "C" {
 #endif
 
+const Char8 *SFH_GetSbverStr(void);
 void SFH_Init(Sint32 num, void *work);
 /* library finish: drops an init reference */
 void SFH_Finish(void);
@@ -19,6 +20,7 @@ void SFH_Destroy(SFH sfh);
 Bool SFH_IsSfdHeader(SFH sfh, Sint32 *flag);
 Bool SFH_IsExistStmId(SFH sfh, Uint8 id, Sint32 *flag);
 Bool SFH_IsEffFtrInf(SFH sfh, Uint8 id, Sint32 *flag);
+Bool SFH_AnlyHdrToolInf(SFH sfh, Char8 *buf);
 Bool SFH_AnlyHdrToolVer(SFH sfh, Sint32 *major, Sint32 *minor);
 Bool SFH_AnlyHdrSiz(SFH sfh, Sint32 *val);
 Bool SFH_AnlyPackType(SFH sfh, Sint32 *val);

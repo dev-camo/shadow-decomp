@@ -1,6 +1,4 @@
-/* CRI UTY_MemsetDword (memsetd.c): word fill, 16-way unrolled, used for the Sofdec handle clears.
- * Body from the RE4 GameCube decompilation of the same file.
- */
+/* CRI UTY (memsetd.c): fills words, 16 at a time. */
 #include "CRI/cri_xpt.h"
 #include "CRI/uty.h"
 

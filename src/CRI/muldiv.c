@@ -1,7 +1,4 @@
-/* CRI UTY_MulDiv (muldiv.c): a * b / c in 64-bit intermediate, the time unit conversion of the
- * Sofdec clock (saturates on c == 0).
- * Body from the RE4 GameCube decompilation of the same file.
- */
+/* CRI UTY (muldiv.c): a * b / c with 64 bits in between. */
 #include "CRI/cri_xpt.h"
 #include "CRI/uty.h"
 

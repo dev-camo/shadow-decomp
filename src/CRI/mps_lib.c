@@ -1,10 +1,6 @@
-/* CRI Sofdec MPEG system stream demultiplexer: handle management (mps_lib.c).
- * Bodies from the RE4 GameCube decompilation of the same file.
- *
- * The name of mpslib_SearchFreeHn is from an unstripped PS2 binary of Sonic Heroes. The function
- * exists only as an inline expansion here; the PlayStation 2 release of this game (SLUS-21261) has
- * it out of line (0x195978).
- */
+/* CRI MPS (mps_lib.c, MPS/GC Ver.1.924): the handles of the decoder for MPEG-1 system streams. */
+#include <stddef.h>
+
 #include "CRI/cri_xpt.h"
 #include "CRI/mps.h"
 #include "CRI/uty.h"
@@ -12,173 +8,63 @@
 const Char8 MPSLIB_version_str[] =
     "\nCRI MPS/GC Ver.1.924 Build:Feb 28 2005 19:36:08\n\0Append: MW2407 GC20Apr2004Patch2\n";
 
-static MPS mpslib_hn_last;
-static const Char8 *cri_verstr_ptr;
 MPSLIB_WORK *MPSLIB_libwork;
-/* unreferenced: MWCC still emits it, after the referenced statics (.bss 0x10, the target's fourth word) */
-static Sint32 mpslib_init_cnt;
+static const Char8 *cri_verstr_ptr;
+static MPS mpslib_hn_last;
 
-/* Static handle check used inside this file. The public MPSLIB_CheckHn repeats the check instead of
- * calling this copy; MPSLIB_SetErr wraps mpslib_SetErr. */
-static Sint32 mpslib_CheckHn(MPS mps) {
-    mpslib_hn_last = mps;
-    if (mps == 0) {
-        return -1;
+static Sint32 mpslib_InitLibWork(Sint32 num_hn, void *work);
+static void mpslib_InitErr(MPS_ERRINF *errinf);
+static void mpslib_SetErrSub(MPS_ERRINF *errinf, Sint32 code);
+static void mpslib_SetErrFnSub(MPS_ERRINF *errinf, void (*func)(void *obj, Sint32 code), void *obj);
+static MPS mpslib_SearchFreeHn(void);
+static MPS mpslib_InitHn(MPS mps);
+static void mpslib_InitPack(MPS_PACKHD *packhd);
+static void mpslib_InitSys(MPS_SYSHD *syshd);
+static void mpslib_InitPket(MPS_PKETHD *pkethd);
+
+/* (PS2 0x195590) */
+const Char8 *MPS_GetVersionStr(void) {
+    return MPSLIB_version_str;
+}
+
+/* Starts the library with a work area for num_hn handles. Never returns on a machine with the other
+ * byte order. */
+Sint32 MPS_Init(Sint32 num_hn, void *work) {
+    static const Uint32 test_wrok = 0x01020304;
+    Sint32 ret;
+
+    cri_verstr_ptr = MPS_GetVersionStr();
+    if (*(const Uint8 *)&test_wrok != 1) {
+        for (;;) {
+            ((void (*)(void))-1)();
+        }
     }
-    if (mps->used == MPS_HN_FREE) {
-        return -1;
+    ret = mpslib_InitLibWork(num_hn, work);
+    if (ret != 0) {
+        return ret;
     }
+    MPSDEC_Init();
+    MPSGET_Init();
     return 0;
 }
 
-/* Matching workaround: stand-in for a function the linker stripped from the game. The body is not
- * the original's. It refers to cri_verstr_ptr before the error functions below refer to
- * MPSLIB_libwork; storing the address keeps the reference. Without it the .bss objects land in the
- * first-reference order of the surviving functions and the code that pools their addresses changes
- * (measured by compiling without it). Revisit when the stripped code is known. */
-static void mpslib_BssOrder(void **out) {
-    out[0] = &cri_verstr_ptr;
-}
-
-/* Library-level error: records the code and calls the library error callback with it. */
-static Sint32 mpslib_SetLibErr(Sint32 code) {
-    MPSLIB_WORK *lw;
-
-    lw = MPSLIB_libwork;
-    lw->errcode = code;
-    if (code != 0 && lw->errfn != 0) {
-        lw->errfn(lw->errobj, code);
-    }
-    return code;
-}
-
-/* Records an error code on the handle (or the library) and calls the matching error callback; the
- * SFD demux driver's callback turns it into an SFD error. */
-static Sint32 mpslib_SetErr(MPS mps, Sint32 code) {
-    MPSLIB_WORK *lw;
-
-    if (mps == 0) {
-        lw = MPSLIB_libwork;
-        lw->errcode = code;
-        if (code != 0 && lw->errfn != 0) {
-            lw->errfn(lw->errobj, code);
-        }
-    } else {
-        mps->errcode = code;
-        if (code != 0 && mps->errfn != 0) {
-            mps->errfn(mps->errobj, code);
-        }
-    }
-    return code;
-}
-
-/* Frees the parser handle. */
-Sint32 MPS_Destroy(MPS mps) {
-    if (mpslib_CheckHn(mps) != 0) {
-        return mpslib_SetLibErr(0xFF020103);
-    }
-    mps->used = MPS_HN_FREE;
-    return 0;
-}
-
-/* First free handle of the library work, 0 when all are used. */
-static MPS mpslib_SearchFreeHn(void) {
-    MPSLIB_WORK *lw;
+/* (PS2 0x195618) */
+static Sint32 mpslib_InitLibWork(Sint32 num_hn, void *work) {
     MPS mps;
     Sint32 i;
 
-    lw = MPSLIB_libwork;
-    mps = lw->hn;
-    for (i = 0; i < lw->num_hn; i++) {
-        if (mps->used == MPS_HN_FREE) {
-            return mps;
-        }
-        mps++;
+    MPSLIB_libwork = (MPSLIB_WORK *)work;
+    UTY_MemsetDword(work, 0, (sizeof(MPSLIB_WORK) + (num_hn - 1) * sizeof(MPS_OBJ)) / 4);
+    mpslib_InitErr(&MPSLIB_libwork->errinf);
+    MPSLIB_libwork->num_hn = num_hn;
+    mps = MPSLIB_libwork->hn;
+    for (i = 0; i < num_hn; i++) {
+        mps[i].used = MPS_HN_FREE;
     }
     return 0;
 }
 
-/* Takes a free handle: cleared, headers marked "not seen" (-1), MPEG-1 header decoder installed. */
-MPS MPS_Create(void) {
-    MPS mps;
-    Sint32 i;
-
-    mps = mpslib_SearchFreeHn();
-    if (mps == 0) {
-        return 0;
-    }
-    UTY_MemsetDword(mps, 0, sizeof(MPS_OBJ) / 4);
-    mps->used = MPS_HN_USED;
-    mps->errfn = 0;
-    mps->errobj = 0;
-    mps->errcode = 0;
-    mps->x10 = 2;
-    mps->packhd.scr = -1;
-    mps->packhd.rsv = -1;
-    mps->packhd.mux_rate = -1;
-    for (i = 0; i < 8; i++) {
-        mps->last_syshd.raw[i] = -1;
-    }
-    for (i = 0; i < 8; i++) {
-        mps->syshd[0].raw[i] = -1;
-    }
-    for (i = 0; i < 8; i++) {
-        mps->syshd[1].raw[i] = -1;
-    }
-    for (i = 0; i < 8; i++) {
-        mps->syshd[2].raw[i] = -1;
-    }
-    mps->pkethd.pts = -1;
-    mps->pkethd.dts = -1;
-    for (i = 0; i < 6; i++) {
-        mps->pkethd.raw[i] = -1;
-    }
-    mps->xd0 = 0;
-    mps->dechd_func = MPSDEC_DecHdMpeg1;
-    mps->xd8 = 0;
-    mps->xdc = 0;
-    mps->xe0 = 0;
-    mps->sysfn = 0;
-    mps->sysobj = 0;
-    return mps;
-}
-
-/* -1 for a 0 or free handle; records it in mpslib_hn_last. */
-Sint32 MPSLIB_CheckHn(MPS mps) {
-    mpslib_hn_last = mps;
-    if (mps == 0) {
-        return -1;
-    }
-    if (mps->used == MPS_HN_FREE) {
-        return -1;
-    }
-    return 0;
-}
-
-/* Installs the error callback library-wide (mps 0) or per handle. */
-Sint32 MPS_SetErrFn(MPS mps, void (*fn)(void *obj, Sint32 code), void *obj) {
-    MPSLIB_WORK *lw;
-
-    if (mps == 0) {
-        lw = MPSLIB_libwork;
-        lw->errfn = fn;
-        lw->errobj = obj;
-    } else {
-        if (mpslib_CheckHn(mps) != 0) {
-            return mpslib_SetLibErr(0xFF020101);
-        }
-        mps->errfn = fn;
-        mps->errobj = obj;
-    }
-    return 0;
-}
-
-/* Public error report (mpslib_SetErr). */
-Sint32 MPSLIB_SetErr(MPS mps, Sint32 code) {
-    return mpslib_SetErr(mps, code);
-}
-
-/* Destroys every used handle and finishes the sub-modules. */
+/* Destroys the handles that are in use. */
 void MPS_Finish(void) {
     MPSLIB_WORK *lw;
     MPS mps;
@@ -198,42 +84,154 @@ void MPS_Finish(void) {
     MPSGET_Finish();
 }
 
-/* Clears the handle table. Inlined into MPS_Init; its always-zero status and the caller's check
- * account for the dead branch pair the original keeps after the loop. */
-static Sint32 mpslib_ClrHn(MPS hn, Sint32 num) {
-    Sint32 i;
+/* (PS2 0x195720) */
+static void mpslib_InitErr(MPS_ERRINF *errinf) {
+    MPSLIB_InitErrInf(errinf);
+}
 
-    for (i = 0; i < num; i++) {
-        hn[i].used = MPS_HN_FREE;
+/* (PS2 0x195738) */
+void MPSLIB_InitErrInf(MPS_ERRINF *errinf) {
+    errinf->func = NULL;
+    errinf->obj = NULL;
+    errinf->code = 0;
+}
+
+/* Notes an error of the handle, or of the library when mps is NULL, and calls the callback. Returns
+ * the code. */
+Sint32 MPSLIB_SetErr(MPS mps, Sint32 code) {
+    if (mps == NULL) {
+        mpslib_SetErrSub(&MPSLIB_libwork->errinf, code);
+    } else {
+        mpslib_SetErrSub(&mps->errinf, code);
+    }
+    return code;
+}
+
+/* (PS2 0x195798) */
+static void mpslib_SetErrSub(MPS_ERRINF *errinf, Sint32 code) {
+    errinf->code = code;
+    if (code != 0 && errinf->func != NULL) {
+        errinf->func(errinf->obj, code);
+    }
+}
+
+/* Sets the error callback of a handle, or of the library when mps is NULL. */
+Sint32 MPS_SetErrFn(MPS mps, void (*func)(void *obj, Sint32 code), void *obj) {
+    if (mps == NULL) {
+        mpslib_SetErrFnSub(&MPSLIB_libwork->errinf, func, obj);
+    } else {
+        if (MPSLIB_CheckHn(mps) != 0) {
+            return MPSLIB_SetErr(NULL, 0xFF020101);
+        }
+        mpslib_SetErrFnSub(&mps->errinf, func, obj);
     }
     return 0;
 }
 
-/* Library init in the caller's work: endianness self-check (spins on little-endian), header +
- * `num_hn` handles all free. */
-Sint32 MPS_Init(Sint32 num_hn, void *work) {
-    static const Uint32 test_wrok = 0x01020304;
-    MPSLIB_WORK *lw;
-    Sint32 ret;
+static void mpslib_SetErrFnSub(MPS_ERRINF *errinf, void (*func)(void *obj, Sint32 code),
+                               void *obj) {
+    errinf->func = func;
+    errinf->obj = obj;
+}
 
-    cri_verstr_ptr = MPSLIB_version_str;
-    if (*(const Uint8 *)&test_wrok != 1) {
-        for (;;) {
-            ((void (*)(void))-1)();
-        }
+/* Returns -1 for NULL and for a handle that is not in use. */
+Sint32 MPSLIB_CheckHn(MPS mps) {
+    mpslib_hn_last = mps;
+    if (mps == NULL) {
+        return -1;
     }
-    MPSLIB_libwork = (MPSLIB_WORK *)work;
-    UTY_MemsetDword(work, 0, (sizeof(MPSLIB_WORK) + (num_hn - 1) * sizeof(MPS_OBJ)) / 4);
+    if (mps->used == MPS_HN_FREE) {
+        return -1;
+    }
+    return 0;
+}
+
+MPS MPS_Create(void) {
+    MPS mps;
+
+    mps = mpslib_SearchFreeHn();
+    if (mps == NULL) {
+        return NULL;
+    }
+    return mpslib_InitHn(mps);
+}
+
+/* (PS2 0x195978) */
+static MPS mpslib_SearchFreeHn(void) {
+    MPSLIB_WORK *lw;
+    MPS mps;
+    Sint32 i;
+
     lw = MPSLIB_libwork;
-    lw->errfn = 0;
-    lw->errobj = 0;
-    lw->errcode = 0;
-    MPSLIB_libwork->num_hn = num_hn;
-    ret = mpslib_ClrHn(MPSLIB_libwork->hn, num_hn);
-    if (ret != 0) {
-        return ret;
+    mps = lw->hn;
+    for (i = 0; i < lw->num_hn; i++) {
+        if (mps->used == MPS_HN_FREE) {
+            return mps;
+        }
+        mps++;
     }
-    MPSDEC_Init();
-    MPSGET_Init();
+    return NULL;
+}
+
+/* A new handle has no headers yet and decodes those of MPEG-1. (PS2 0x1959D0) */
+static MPS mpslib_InitHn(MPS mps) {
+    Sint32 i;
+
+    UTY_MemsetDword(mps, 0, sizeof(MPS_OBJ) / 4);
+    mps->used = MPS_HN_USED;
+    mpslib_InitErr(&mps->errinf);
+    mps->pketlen_field = 2;
+    mpslib_InitPack(&mps->packhd);
+    mpslib_InitSys(&mps->last_syshd);
+    for (i = 0; i < 3; i++) {
+        mpslib_InitSys(&mps->syshd[i]);
+    }
+    mpslib_InitPket(&mps->pkethd);
+    mps->xd0 = 0;
+    mps->dechd_func = MPSDEC_DecHdMpeg1;
+    mps->xd8 = 0;
+    mps->xdc = 0;
+    mps->xe0 = 0;
+    mps->sysfn = NULL;
+    mps->sysobj = NULL;
+    return mps;
+}
+
+/* -1 in the headers: none seen (PS2 0x195A70) */
+static void mpslib_InitPack(MPS_PACKHD *packhd) {
+    packhd->scr = -1;
+    packhd->mpeg1 = -1;
+    packhd->mux_rate = -1;
+}
+
+/* (PS2 0x195A88) */
+static void mpslib_InitSys(MPS_SYSHD *syshd) {
+    syshd->header_length = -1;
+    syshd->rate_bound = -1;
+    syshd->audio_bound = -1;
+    syshd->video_bound = -1;
+    syshd->fixed_flag = -1;
+    syshd->CSPS_flag = -1;
+    syshd->system_audio_lock_flag = -1;
+    syshd->system_video_lock_flag = -1;
+}
+
+/* (PS2 0x195AB0) */
+static void mpslib_InitPket(MPS_PKETHD *pkethd) {
+    pkethd->pts = -1;
+    pkethd->dts = -1;
+    pkethd->stream_id = -1;
+    pkethd->type = -1;
+    pkethd->idx = -1;
+    pkethd->packet_length = -1;
+    pkethd->STD_buffer_size = -1;
+    pkethd->datalen = -1;
+}
+
+Sint32 MPS_Destroy(MPS mps) {
+    if (MPSLIB_CheckHn(mps) != 0) {
+        return MPSLIB_SetErr(NULL, 0xFF020103);
+    }
+    mps->used = MPS_HN_FREE;
     return 0;
 }
