@@ -3,15 +3,12 @@
  * order (deferred inlining emits functions last-defined first). Function names are placeholders
  * unless stated.
  *
- * Matching workaround: FrameRotationAxes.h and TNumEdit.h come first, for data that no code here
- * reads: .rodata starts with the axes of the one and the class names of the other. The linker drops
- * the other RTTI data of TNumEdit.h, as in the original. Revisit when the source of this data is
- * known.
- *
- * Not matching, only in Update: the original also has 0x28 zero bytes in front of the axes (USA
- * 0x804C3C90, Japan (GUPJ8P) 0x804C4328, PAL (GUPP8P) 0x804C4D60), which no code reads and whose
- * source is unknown. Without them the song names stand 0x28 bytes lower, which changes the four
- * instructions that address one. */
+ * Matching workaround: EffectLauncher.h, FrameRotationAxes.h and TNumEdit.h come first, for data
+ * that no code here reads: .rodata starts with the zero templates of ToRwV3d.h and of
+ * EffectLauncher.h, which includes it (0x28 bytes at USA 0x804C3C90), the axes and the class names
+ * of TNumEdit.h. The linker drops the other RTTI data of TNumEdit.h, as in the original. Revisit
+ * when the source of this data is known. */
+#include "Game/EffectLauncher.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/TNumEdit.h"
 #include "Game/TPjsEventActionManager.h"

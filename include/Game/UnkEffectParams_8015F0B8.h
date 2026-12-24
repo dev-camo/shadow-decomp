@@ -1,6 +1,11 @@
 #ifndef GAME_UNKEFFECTPARAMS_8015F0B8_H
 #define GAME_UNKEFFECTPARAMS_8015F0B8_H
 
+/* Nothing in this header uses EffectLauncher.h. The include is inferred: the two files that call
+ * fn_8015D93C and keep their whole .rodata, FleetHolder.cpp and DefenseSystem.cpp, have the zero
+ * template of EffectLauncher.h (USA (GUPE8P) 0x804B67E8 and 0x804F0F70), and so have the nine such
+ * files of the E3 2005 prototype (G9SJ8P). */
+#include "Game/EffectLauncher.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>

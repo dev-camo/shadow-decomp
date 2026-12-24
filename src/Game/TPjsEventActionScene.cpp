@@ -3,11 +3,11 @@
  * address order (deferred inlining emits functions last-defined first). Function names are
  * placeholders unless stated.
  *
- * Matching workaround: FrameRotationAxes.h comes first, for its axes alone: .rodata starts with
- * them, in front of the texts. Not matching, only in fn_801717BC: the original also has 0x1C zero
- * bytes in front of the axes and 0xC behind them (USA 0x804C3668 and 0x804C36A8), which no code
- * reads and whose source is unknown. Without them the texts stand 0x28 bytes lower, which changes
- * the five instructions that address one. Revisit when the source of the zero bytes is known. */
+ * Matching workaround: ToRwV3d.h and FrameRotationAxes.h come first, for data that no code here
+ * reads: .rodata starts with the zero templates of the one and the axes of the other (USA
+ * 0x804C3668 and 0x804C3684), in front of the zero template of EffectLauncher.h (0x804C36A8) and
+ * the texts. Revisit when the source of this data is known. */
+#include "Game/ToRwV3d.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/TPjsEventActionScene.h"
 #include "Game/FrameEffectPool.h"

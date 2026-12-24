@@ -1,12 +1,14 @@
 /* EggPawn, the EGG_PAWN enemy, and its base EggPawnBase (class names from RTTI); original filename
  * unknown. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-/* The unit's .rodata has the type names that CharaColliBaseCharInfo.h and TNumEdit.h produce, in
- * that order, after 0x28 zero bytes at its start (USA 0x804C60C8-0x804C616C); its .data starts
- * with their RTTI base lists (0x8052BF00-0x8052BF30) and its .sdata with the RTTI records of
- * CharaColliBase and TNumEdit. Matching workaround: the headers' stand-in inline functions (see
- * TNumEdit.h) emit that data; nothing else in this file uses the two headers. Revisit when the
+/* The unit's .rodata starts with the zero templates of ToRwV3d.h and of EffectLauncher.h, which
+ * includes it (0x28 bytes at USA (GUPE8P) 0x804C60A0), and the type names that
+ * CharaColliBaseCharInfo.h and TNumEdit.h produce, in that order (0x804C60C8-0x804C616C); its
+ * .data starts with their RTTI base lists (0x8052BF00-0x8052BF30) and its .sdata with the RTTI
+ * records of CharaColliBase and TNumEdit. Matching workaround: nothing in this file uses the three
+ * headers; their stand-in inline functions (see TNumEdit.h) emit that data. Revisit when the
  * original inline functions or their real callers are recovered. */
+#include "Game/EffectLauncher.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TNumEdit.h"
 #include "Game/EggPawn.h"

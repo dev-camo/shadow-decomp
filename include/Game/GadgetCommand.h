@@ -2,7 +2,7 @@
 #define GAME_GADGETCOMMAND_H
 
 #include "Game/CharCommand.h"
-#include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

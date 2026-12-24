@@ -814,16 +814,12 @@ config.libs = [
             Object(Matching, "Game/fn_80165770.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetParticleCtrl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8016F67C.cpp", cflags=cflags_game_cpp),
-            # 19 of 20 functions match: fn_801717BC differs only in five offsets of its texts (see
-            # the source).
-            Object(NonMatching, "Game/TPjsEventActionScene.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/TPjsEventActionScene.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_80171B38.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80171FE0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80172560.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TPjsEventActionData.cpp", cflags=cflags_game_cpp),
-            # 10 of 11 functions match: Update differs only in four offsets of its texts (see the
-            # source).
-            Object(NonMatching, "Game/TPjsEventActionManager.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/TPjsEventActionManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkManager_80170D8C.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80174234.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TPjsEventFolder.cpp", cflags=cflags_game_cpp),
@@ -1213,18 +1209,7 @@ config.libs = [
             Object(Matching, "Game/FootingBreak.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecBarrier.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecBomb.cpp", cflags=cflags_game_cpp),
-            # All 49 functions have identical instructions apart from 14 raw differing words, all
-            # immediate offsets into .rodata (6 in the preload hook 0x802647B8, 8 in the
-            # constructor 0x802655E0), and the other sections match once the linker-discarded weak
-            # and local copies are set aside. The original's .rodata has 0x28 unreferenced zero
-            # bytes this object does not: 0x1C at its start, in front of the three axes of
-            # FrameRotationAxes.h and the TNumEdit names, as in CircusPole, and 12 after the
-            # CharaColliBase name. The axes and the strings after them sit 0x1C or 0x28 lower here.
-            # That moves those 14 offsets, the targets of the code relocations into that part of
-            # .rodata (they reach the same data, e.g. OnDraw's pair at .text+0x142/0x14A reaches
-            # .rodata+0x230 in the original and .rodata+0x208 here) and the .rodata addends of four
-            # data relocations (the descriptor name, two RTTI names and s_name).
-            Object(NonMatching, "Game/ElecCoreWall.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ElecCoreWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecSearchLight.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecSecurityCode.cpp", cflags=cflags_game_cpp),
             Object(
@@ -1250,24 +1235,8 @@ config.libs = [
             Object(Matching, "Game/Footing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Elevator.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FootingMovable.cpp", cflags=cflags_game_cpp),
-            # Word by word against the split original object (USA, Japan and PAL alike), with the
-            # linker-discarded weak and local copies set aside: 56 of the 58 functions have
-            # identical words and relocations. The preload hook (0x8014BD6C, USA) and the constructor (0x8014CB98)
-            # differ in 3 words each, all immediate offsets into .rodata: the original's .rodata has
-            # 0x1C unreferenced zero bytes after the three axes of FrameRotationAxes.h, between the
-            # TNumEditFloat and CharaColliBaseCharInfo names, and 12 zero bytes after the
-            # CharaColliBase name, which this object does not have (as in ElecCoreWall), so the
-            # strings after them sit 0x1C or 0x28 lower here, which also moves the .rodata addends
-            # of the data relocations to them. In .data the original keeps the discarded weak
-            # vtables between the kept base-class lists as zero-filled holes, as in Spring.
-            Object(NonMatching, "Game/StretchGrass.cpp", cflags=cflags_game_cpp),
-            # 95 of the 96 functions have identical instruction words and relocations in USA, Japan
-            # and PAL. The original's .rodata has two blocks of zero bytes that this object lacks, of
-            # unknown source: 16 bytes after ToRwV3d's zero template and 12 bytes after the
-            # CharaColliBase type name (USA 0x804C15EC and 0x804C166C). They move the later strings by
-            # 0x1C, so the FireBall constructor differs in the 3 words that address its strings from
-            # the unit's .rodata base.
-            Object(NonMatching, "Game/Vine.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/StretchGrass.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Vine.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecBar.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SuperComputer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801F42C8.cpp", cflags=cflags_game_cpp),
@@ -1369,11 +1338,7 @@ config.libs = [
             Object(Matching, "Game/WeaponLaserRifle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ScatteringWeapon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DefenseShield.cpp", cflags=cflags_game_cpp),
-            # 72 of 73 functions match. fn_8022440C differs only in the offsets of the two
-            # break-model records and of the model's file name: the original's .rodata has two blocks
-            # of zero bytes, 0x1C after the TNumEdit type names and 0xC after the CharaColliBase
-            # name, and their source is not known.
-            Object(NonMatching, "Game/DefenseSystem.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/DefenseSystem.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponReflector.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponSplitter.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponVacuumPod.cpp", cflags=cflags_game_cpp),
@@ -1510,22 +1475,7 @@ config.libs = [
             # (170 functions: the enemy headers' inline members for EggPawn's vtable, EggPawnBase,
             # EggPawn and EnemyTemplate<EggPawnBase, EggPawnAI> with 34 adjustment thunks) and its
             # data, the .sbss from the enemy headers' function-local statics at 0x805EF340 on.
-            # Normal builds link the original object. In USA, Japan (GUPJ8P) and PAL (GUPP8P) a
-            # diagnostic link drops 25 weak functions and the data that only they use. The functions
-            # are boost's smart pointer and count members, std::exception and boost::bad_weak_ptr
-            # members, Vector3's copy constructor and assignment, the bit-flag Set and the
-            # accessors of the task and resource managers. The weak vtables of std::exception,
-            # boost::bad_weak_ptr and boost::detail::sp_counted_base leave zero-filled holes in
-            # .data. The other discarded data consists of the last two classes' type records, the
-            # CharaColliBaseCharInfo and three TNumEdit records at the start of .sdata, 17
-            # destructor records for the shared AI states, the statics of three singletons with
-            # their destructor records, and std::string's empty character. With those copies set
-            # aside, the 170 functions are in the original's order and have identical instructions
-            # and relocation targets, except for 5 words of GetLabel (0x8017D810) that hold offsets
-            # into .rodata. The original's .rodata starts with 0x28 zero bytes that nothing here
-            # produces (type unknown, no code reads them), so every string and table is 0x28 lower
-            # in this build. The other relocation differences follow from the discarded data above.
-            Object(NonMatching, "Game/EggPawn.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EggPawn.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggPawnAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkWingLargeAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkWingSmallAI.cpp", cflags=cflags_game_cpp),
@@ -1537,16 +1487,8 @@ config.libs = [
             Object(Matching, "Game/GunRobotAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunSoldierAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SoldierCommonAI.cpp", cflags=cflags_game_cpp),
-            # One function differs: the movement (USA (GUPE8P) 0x8018B12C) addresses the rotation axes
-            # 0x10 bytes lower. The original's .rodata starts with 0x1C zero bytes, and ToRwV3d.h's
-            # template accounts for the first 0xC of them only.
-            Object(NonMatching, "Game/BkLarva.cpp", cflags=cflags_game_cpp),
-            # BkSoldier: 162 of 163 functions match in USA (GUPE8P), in the original's order.
-            # fn_8018CAF4 differs in five of its 215 words, all offsets into .rodata: the original
-            # has 0x1C zero bytes after the TNumEdit type names, as in GunRobot, and 0xC after the
-            # three axes of FrameRotationAxes.h, which nothing here produces. With them added for a
-            # test, the file links to the original image.
-            Object(NonMatching, "Game/BkSoldier.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BkLarva.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BkSoldier.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkWingLarge.cpp", cflags=cflags_game_cpp),
             # Matches once the definitions that the linker discards are set aside: weak function
             # copies (among them the destructors of EnemyFlyerCommon, TEnemyCommonBase,
@@ -1562,20 +1504,11 @@ config.libs = [
             Object(Matching, "Game/BkWorm.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/FlyerCommonBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunBeetle.cpp", cflags=cflags_game_cpp),
-            # GunRobot: 83 of 84 functions match in USA (GUPE8P), in the original's order. GetLabel
-            # differs in five of its 171 words, all offsets into .rodata: the original has 0x1C zero
-            # bytes after the TNumEdit type names and 0xC after the CharaColliBase name that nothing
-            # here produces, so the strings after them are 0x28 lower in this build. With both
-            # blocks added for a test, the file links to the original image.
-            Object(NonMatching, "Game/GunRobot.cpp", cflags=cflags_game_cpp),
-            # GunSoldier: 84 of 85 functions match in USA (GUPE8P), in the original's order.
-            # fn_80196EA8 differs in four of its 213 words, all offsets into .rodata: the original
-            # has 0x1C zero bytes after the TNumEdit type names, as in GunRobot, that nothing here
-            # produces. With them added for a test, this file and BkSoldier link to the original
-            # image. Both are needed for that: the linker keeps BkSoldier's copies of the vtables
-            # that both files compile and leaves the space of the others here (0x730 bytes at
-            # 0x805390D4).
-            Object(NonMatching, "Game/GunSoldier.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GunRobot.cpp", cflags=cflags_game_cpp),
+            # Links only together with BkSoldier.cpp: the linker keeps that file's copies of the
+            # vtables that both compile and leaves the space of the others empty here (0x730 bytes
+            # at USA (GUPE8P) 0x805390D4).
+            Object(Matching, "Game/GunSoldier.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801989D4.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AttackObject.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyWalkerAI.cpp", cflags=cflags_game_cpp),
@@ -1700,9 +1633,8 @@ config.libs = [
             Object(Matching, "Game/PlayerExecuter.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x800CBC1C-0x800D216C
             # (255 functions) with its .ctors, .rodata, .data, .bss, .sdata, .sbss and .sdata2.
-            # 253 of the functions match in every region; the first comment of the source says what
-            # differs in the constructors of EggCannon and EggCannonBullet. The normal link uses the
-            # original object.
+            # The functions match. The first comment of the source says what keeps the file from
+            # linking: the places of three functions, one string and one constant.
             Object(NonMatching, "Game/FleetHolder.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PowerDeviceCage.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PowerDeviceNaked.cpp", cflags=cflags_game_cpp),
@@ -1713,28 +1645,7 @@ config.libs = [
             Object(Matching, "Game/FireRing.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Monster.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/MonsterControl.cpp", cflags=cflags_game_cpp),
-            # 58 of the 59 functions have identical instruction words and relocation types and are
-            # in the original's order. The GongCSD constructor differs in 3 words, the offsets of
-            # three strings from the unit's .rodata base: the original's .rodata has two blocks of
-            # zero bytes, 0x1C after the TNumEdit type names and 0xC after the CharaColliBase name,
-            # that this object does not have, which moves "PR0302RINGANM" and "Scene_0000" by 0x28;
-            # "csdBase.h" is also 0x28 earlier: the shared reference destructor emits the original's
-            # 0x20-byte deallocation error string. The original's .rodata also has strings that this
-            # object lacks: "csdRCObject.h", the type names of the RCPtr holders of unsigned char
-            # and CTexList, their CFunctorBase names and CResourceBase<Chao::CSD::Project>. The
-            # nested CScene CFunctorBase precedes its holder name, as in the original; the CBase
-            # name is also present. The holder's CBase base list is present. The functor's CBase
-            # association remains inferred from the native name-pool order. This object has type
-            # records, base lists and weak/local copies absent from the original unit (TNumEdit,
-            # CharaColliBase, std::exception, boost::bad_weak_ptr, sp_counted_base, the boost
-            # placeholders _2 to _9). It also emits weak copies of the 0x198 RCPtr<CScene>
-            # destructor, the 56-byte reference-copy constructor, counted-reference Assign,
-            # CMemoryAlloc::FreeObject and four bit-flag members. Weak CScene holder/CFunctorBase
-            # destructors and their tables are also emitted, with CBase, holder and CFunctorBase
-            # type records. Source .rodata is 1219 bytes versus 1264 native bytes; .data is 532
-            # versus 248. The object comparison still matches 96 data bytes. Normal links use the
-            # original object.
-            Object(NonMatching, "Game/Gong.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/Gong.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ShootingGameBalloon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ShootingGameManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggLastMechAIState.cpp", cflags=cflags_guarded),
@@ -2022,7 +1933,7 @@ config.libs = [
             Object(Matching, "Game/BossTarget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossAfterCtrl.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AudioGCN.cpp", cflags=cflags_game_cpp),
-            Object(NonMatching, "Game/StageManager.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/StageManager.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/UnkManager_80079808.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossCharaColli.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraTargetInfo.cpp", cflags=cflags_game_cpp),
