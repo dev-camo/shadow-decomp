@@ -132,7 +132,7 @@ void _rwDlTextureSet(RwTexture *texture, RwInt32 index) {
     raster = texture->raster;
     texExt = TEXTUREEXT(texture);
     rasExt = RWPLUGINOFFSET(RwGameCubeRasterExtension, raster->parent, _RwGameCubeRasterExtOffset);
-    rasExt->token = _RwDlTokenCurrent;
+    rasExt->token = _rwDlTokenGetCurrent();
 
     if (RwRasterGetFormat(raster) & rwRASTERFORMATPALMASK) {
         if (texExt->flags & rwGAMECUBETEXTURENOTBUILT) {

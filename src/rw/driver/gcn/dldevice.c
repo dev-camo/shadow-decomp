@@ -647,7 +647,7 @@ RwBool _rwDlCameraEndUpdate(void *out, void *inOut, RwInt32 numIn) {
         _RwGCFrameQueue[_RwDlFrameNew].FIFOWritePtr = (writePointer);                              \
         _RwGCFrameQueue[_RwDlFrameNew].XFBCopy = _RwGCXFBCopy;                                     \
         if (withToken) {                                                                           \
-            _RwDlFrameSwap[_RwDlFrameTokenNew] = _RwDlTokenCurrent;                                \
+            _RwDlFrameSwap[_RwDlFrameTokenNew] = _rwDlTokenGetCurrent();                           \
         }                                                                                          \
         _RwDlFrameNew = (_RwDlFrameNew + 1) % _RwDlLatency;                                        \
         if (withToken) {                                                                           \
@@ -689,8 +689,7 @@ RwBool _rwDlRasterShowRaster(void *out, void *inOut, RwInt32 numIn) {
         GXGetFifoPtrs(GXGetCPUFifo(), &tmpRead, &tmpWrite);
         FRAMEQUEUEADD(tmpWrite, TRUE);
         GXCopyDisp(_RwGCXFBCopy, (GXBool)_RwDlCopyClear);
-        GXSetDrawSync(_RwDlTokenCurrent);
-        _RwDlTokenCurrent = (_RwDlTokenCurrent + 1) % rwGAMECUBEMAXSYNCTOKEN;
+        _rwDlTokenSendNew();
         GXFlush();
         _RwGCXFBCopy = (_RwGCXFBCopy == _RwGCXFB1) ? _RwGCXFB2 : _RwGCXFB1;
     } else if (_RwDlFSAATop != 0) {
@@ -699,8 +698,7 @@ RwBool _rwDlRasterShowRaster(void *out, void *inOut, RwInt32 numIn) {
         GXGetFifoPtrs(GXGetCPUFifo(), &tmpRead, &tmpWrite);
         FRAMEQUEUEADD(tmpWrite, FALSE);
         GXCopyDisp(_RwGCXFBCopy, (GXBool)_RwDlCopyClear);
-        GXSetDrawSync(_RwDlTokenCurrent);
-        _RwDlTokenCurrent = (_RwDlTokenCurrent + 1) % rwGAMECUBEMAXSYNCTOKEN;
+        _rwDlTokenSendNew();
         GXFlush();
         _RwDlFSAATop = 0;
     } else {
@@ -713,8 +711,7 @@ RwBool _rwDlRasterShowRaster(void *out, void *inOut, RwInt32 numIn) {
         bufferOffset =
             ((_RwDlRenderMode->fbWidth + 15) & 0xFFF0) * (_RwDlRenderMode->efbHeight - 2) * 2;
         GXCopyDisp((RwUInt8 *)_RwGCXFBCopy + bufferOffset, (GXBool)_RwDlCopyClear);
-        GXSetDrawSync(_RwDlTokenCurrent);
-        _RwDlTokenCurrent = (_RwDlTokenCurrent + 1) % rwGAMECUBEMAXSYNCTOKEN;
+        _rwDlTokenSendNew();
         GXSetCopyClamp(GX_CLAMP_TOP | GX_CLAMP_BOTTOM);
         GXSetDispCopySrc(0, 0, _RwDlRenderMode->fbWidth, _RwDlRenderMode->efbHeight);
         GXFlush();

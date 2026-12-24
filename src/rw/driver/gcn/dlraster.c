@@ -422,7 +422,7 @@ RwBool _rwDlRasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode) {
         if (accessMode & rwRASTERLOCKWRITE) {
             raster->privateFlags |= rwRASTERPIXELLOCKEDWRITE;
             parentRaster->privateFlags |= rwRASTERPIXELLOCKEDWRITE;
-            RPGAMECUBEWAITDRAWSYNC(rasExt->token);
+            _rwDlTokenWaitDone(rasExt->token);
         }
         if (accessMode & rwRASTERLOCKRAW) {
             raster->privateFlags |= rwRASTERPIXELLOCKEDRAW;
@@ -842,7 +842,7 @@ RwBool _rwDlRasterDestroy(void *out, void *rasterIn, RwInt32 numIn) {
             RwGameCubeRasterExtension *rasExt =
                 RWPLUGINOFFSET(RwGameCubeRasterExtension, raster, _RwGameCubeRasterExtOffset);
 
-            RPGAMECUBEWAITDRAWSYNC(rasExt->token);
+            _rwDlTokenWaitDone(rasExt->token);
             if (_RwDlTexture != NULL && raster == _RwDlTexture->raster) {
                 _rwDlTextureSetRaster(_RwDlTexture, NULL, 0);
             }

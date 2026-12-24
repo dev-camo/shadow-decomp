@@ -17,7 +17,7 @@ static void _rpSkinMainResEntryCB(RwResEntry *resEntry) {
     RpGeometry *geom;
     RwUInt32 flags;
 
-    RPGAMECUBEWAITDRAWSYNC(vbHeader->token);
+    _rwDlTokenWaitDone(vbHeader->token);
     if (vbHeader->attr[0].array != NULL) {
         RwResourcesFreeResEntry(SKINVERTEXBUFFERENTRY(vbHeader->attr[0].array));
     }
@@ -48,7 +48,7 @@ static void _rpSkinMainResEntryCB(RwResEntry *resEntry) {
 
 /* Destroys an instanced vertex buffer once the GPU is done with it */
 static void _rpSkinResEntryWaitDone(RwResEntry *resEntry) {
-    RPGAMECUBEWAITDRAWSYNC(((SkinVertexBuffer *)(resEntry + 1))->syncToken);
+    _rwDlTokenWaitDone(((SkinVertexBuffer *)(resEntry + 1))->syncToken);
 }
 
 /* Prepares the vertex buffers that the skin is computed into: the bind-pose buffers move to the
@@ -145,7 +145,7 @@ RwBool _rpSkinVertexBuffersUpdate(RpSkin *skin, RpAtomic *atomic, RxGameCubeVert
         RwResourcesUseResEntry(SKINVERTEXBUFFERENTRY(vbHeader->attr[0].array));
     }
 
-    SKINVERTEXBUFFER(vbHeader->attr[0].array)->syncToken = _RwDlTokenCurrent;
+    SKINVERTEXBUFFER(vbHeader->attr[0].array)->syncToken = _rwDlTokenGetCurrent();
     return TRUE;
 }
 
@@ -548,7 +548,7 @@ void *_rpSkinRenderCallback(void *object, RxGameCubePipeData *pipeData) {
     RwUInt32 i;
 
     dList = RPGAMECUBEINSTANCEDISPLAYLISTS(vbHeader);
-    vbHeader->token = _RwDlTokenCurrent;
+    vbHeader->token = _rwDlTokenGetCurrent();
     ltm = RwFrameGetLTM(((RpAtomic *)object)->object.object.parent);
     _rwDlVtxFmtSetup(GAMECUBEVERTEXFORMAT(((RpAtomic *)object)->geometry), pipeData);
 

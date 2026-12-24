@@ -341,6 +341,12 @@ typedef enum RwTextureCoordinateIndex {
     ((RwTextureAddressMode)(((texture)->filterAddressing & rwTEXTUREADDRESSINGUMASK) >> 8))
 #define RwTextureGetAddressingV(texture)                                                           \
     ((RwTextureAddressMode)(((texture)->filterAddressing & rwTEXTUREADDRESSINGVMASK) >> 12))
+/* The addressing of both directions, or rwTEXTUREADDRESSNATEXTUREADDRESS when they differ */
+#define RwTextureGetAddressing(texture)                                                            \
+    ((((texture)->filterAddressing & rwTEXTUREADDRESSINGUMASK) >> 8) ==                            \
+             (((texture)->filterAddressing & rwTEXTUREADDRESSINGVMASK) >> 12)                      \
+         ? RwTextureGetAddressingV(texture)                                                        \
+         : rwTEXTUREADDRESSNATEXTUREADDRESS)
 
 /* The pixel formats of rasters, and the flags for palettes and mipmaps */
 typedef enum RwRasterFormat {
@@ -2238,12 +2244,41 @@ RwBool _rwDlRasterGetNumMipLevels(void *mipLevels, void *rasterIn, RwInt32 numIn
 RwBool _rwDlNativeTextureWrite(void *streamIn, void *textureIn, RwInt32 numIn);
 RwBool _rwDlNativeTextureRead(void *streamIn, void *textureIn, RwInt32 numIn);
 
+/* The GX draw sync tokens: resource entries and rasters note the token of the draw that last used
+ * them. Tokens wrap below the maximum. Both variables are volatile: the functions that issue a
+ * token reread the current one after comparing it, and the token test stores the one it read back
+ * and rereads it, with no other store in between. */
+#define rwGAMECUBEMAXSYNCTOKEN 0xE000
+extern volatile RwUInt16 _RwDlTokenLastSeen; /* read back from GX; new entries start with it */
+extern volatile RwUInt16 _RwDlTokenCurrent;  /* the next one to be issued */
+
+RwBool _rwDlTokenQueryDone(RwUInt16 token); /* whether the GPU has passed a token */
+
+/* The other three are functions of the debug build and macros here */
+#define _rwDlTokenGetCurrent() (_RwDlTokenCurrent)
+
+#define _rwDlTokenSendNew()                                                                        \
+    do {                                                                                           \
+        GXSetDrawSync(_RwDlTokenCurrent);                                                          \
+        _RwDlTokenCurrent = (_RwDlTokenCurrent + 1) % rwGAMECUBEMAXSYNCTOKEN;                      \
+    } while (0)
+
+/* Waits until the GPU is done with the draw that used a token, first issuing it if it is the
+ * current one */
+#define _rwDlTokenWaitDone(token)                                                                  \
+    do {                                                                                           \
+        if ((token) == _RwDlTokenCurrent) {                                                        \
+            _rwDlTokenSendNew();                                                                   \
+        }                                                                                          \
+        while (!_rwDlTokenQueryDone(token)) {                                                      \
+        }                                                                                          \
+    } while (0)
+
 /* GameCube device driver functions in later units */
 RwBool _rwDlSetRenderState(RwRenderState state, void *param);
 RwBool _rwDlGetRenderState(RwRenderState state, void *param);
-void _rwDlRasterPluginAttach(void);         /* registers the raster plugin */
-void _rwDlTexturePluginAttach(void);        /* registers the texture plugin */
-RwBool _rwDlTokenQueryDone(RwUInt16 token); /* whether the GPU has passed a draw sync token */
+void _rwDlRasterPluginAttach(void);  /* registers the raster plugin */
+void _rwDlTexturePluginAttach(void); /* registers the texture plugin */
 void _rwDlRasterCamera_ZClearRect(RwRaster *raster, RwRect *rect, RwRGBA *color,
                                   RwInt32 clearFlags); /* clears a raster rectangle */
 void _rwDlRenderStateOpen(void);                       /* finishes starting the device */

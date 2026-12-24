@@ -32,7 +32,7 @@ void fn_804448B8(RwResEntry *repEntry) {
     if (instance->attr[0].array != NULL) {
         RwResourcesFreeResEntry(DMORPHVERTEXBUFFERENTRY(instance->attr[0].array));
     } else {
-        RPGAMECUBEWAITDRAWSYNC(instance->token);
+        _rwDlTokenWaitDone(instance->token);
     }
 
     owner = repEntry->owner;
@@ -54,7 +54,7 @@ void fn_804448B8(RwResEntry *repEntry) {
 void fn_804449A4(RwResEntry *repEntry) {
     DMorphVertexBuffer *buffer = (DMorphVertexBuffer *)(repEntry + 1);
 
-    RPGAMECUBEWAITDRAWSYNC(buffer->syncToken);
+    _rwDlTokenWaitDone(buffer->syncToken);
 }
 
 /* Prepares the vertex buffer the morphed streams are written to: the instance's streams become the
@@ -196,7 +196,7 @@ RwBool fn_80444A2C(RpAtomic *atomic, RxGameCubeVertexBuffer *instance, RxGameCub
         RwResourcesUseResEntry(DMORPHVERTEXBUFFERENTRY(instance->attr[0].array));
     }
 
-    DMORPHVERTEXBUFFER(instance->attr[0].array)->syncToken = _RwDlTokenCurrent;
+    DMORPHVERTEXBUFFER(instance->attr[0].array)->syncToken = _rwDlTokenGetCurrent();
     return TRUE;
 }
 

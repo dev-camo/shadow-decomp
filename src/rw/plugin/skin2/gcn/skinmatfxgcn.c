@@ -59,7 +59,7 @@ void *_rpSkinMatFXRenderCallback(void *object, RxGameCubePipeData *pipeData) {
     RwUInt32 i;
 
     dList = RPGAMECUBEINSTANCEDISPLAYLISTS(vbHeader);
-    vbHeader->token = _RwDlTokenCurrent;
+    vbHeader->token = _rwDlTokenGetCurrent();
     meshHeader = ((RpAtomic *)object)->geometry->mesh;
     ltm = RwFrameGetLTM(((RpAtomic *)object)->object.object.parent);
     _rwDlVtxFmtSetup(GAMECUBEVERTEXFORMAT(((RpAtomic *)object)->geometry), pipeData);

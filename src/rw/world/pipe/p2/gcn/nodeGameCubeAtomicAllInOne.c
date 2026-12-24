@@ -195,13 +195,13 @@ void *_rxGCAtomicDefaultReinstanceCallback(void *object, RxGameCubePipeData *pip
     RxGameCubeVertexBuffer *vbHeader = (RxGameCubeVertexBuffer *)(pipeData->resEntry + 1);
 
     if (geometry->lockedSinceLastInst != 0) {
-        RPGAMECUBEWAITDRAWSYNC(vbHeader->token);
+        _rwDlTokenWaitDone(vbHeader->token);
         _rxGCDefaultReinstance(geometry, vbHeader, pipeData->nodeData);
         geometry->lockedSinceLastInst = 0;
     }
     if (geometry->numMorphTargets != 1 &&
         (atomic->interpolator.flags & rpINTERPOLATORDIRTYINSTANCE)) {
-        RPGAMECUBEWAITDRAWSYNC(vbHeader->token);
+        _rwDlTokenWaitDone(vbHeader->token);
         _rxGCInstanceMorphUpdate(geometry, vbHeader, &atomic->interpolator);
         atomic->interpolator.flags &= ~rpINTERPOLATORDIRTYINSTANCE;
     }
