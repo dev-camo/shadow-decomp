@@ -2074,12 +2074,12 @@ struct _GXRenderModeObj;
 extern struct _GXRenderModeObj *_RwDlRenderMode; /* the render mode of the frame buffer */
 /* The display the engine is opened with: the render mode (NULL for the TV format's default), the
  * pixel format and the FIFO size (inferred). RwEngineOpenParams::displayID points to one. */
-typedef struct GameCubeDisplay {
-    /* 0x0 */ struct _GXRenderModeObj *renderMode;
-    /* 0x4 */ RwInt32 pixelFormat;
-    /* 0x8 */ RwInt32 fifoSize;
-} GameCubeDisplay;
-CHECK_SIZEOF(GameCubeDisplay, 0xC);
+typedef struct RwGameCubeDeviceConfig {
+    /* 0x0 */ void *renderMode; /* a GXRenderModeObj */
+    /* 0x4 */ RwInt32 pixFmt;   /* a GXPixelFmt */
+    /* 0x8 */ RwUInt32 fifoSize;
+} RwGameCubeDeviceConfig;
+CHECK_SIZEOF(RwGameCubeDeviceConfig, 0xC);
 extern RwInt32 _RwDlFSAA;           /* non-zero while subraster viewports are at double height */
 extern RwInt32 _RwDlHalfHeight;     /* a frame buffer line that scissor boxes are split at */
 extern RwInt32 _RwDlFSAATop;        /* selects which side of that line scissor boxes cover */

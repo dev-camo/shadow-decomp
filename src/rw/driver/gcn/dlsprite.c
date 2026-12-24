@@ -159,7 +159,7 @@ static void _rwDlRasterRenderQuad(RwRaster *raster, RwRect *rect, RwBool scaled,
     }
 
     GXSetCullMode(_RwDlStateCache.cullMode - 1);
-    _rwDlSetRenderStateSrcDestBlend(_RwDlStateCache.srcBlend, _RwDlStateCache.destBlend);
+    _rwDlSetRenderStateSrcDestBlend(_RwDlStateCache.srcBlend, _RwDlStateCache.dstBlend);
     _rwDlSetRenderState(rwRENDERSTATEFOGENABLE, (void *)fogEnable);
     _rwDlSetRenderState(rwRENDERSTATETEXTUREFILTER, (void *)filter);
     _rwDlSetRenderState(rwRENDERSTATETEXTUREADDRESSU, (void *)addressU);
@@ -269,7 +269,8 @@ static void _rwDlRasterCamera_ZClearRectInit(RwRaster *raster) {
         /* the original compares the frame buffer's pixel format (_RwDlPixelFormat) here, not the
          * format currently set (_RwDlCurPixelFormat) that it updates and that
          * _rwDlCameraBeginUpdate compares */
-        if (RWPLUGINOFFSET(RwGameCubeRasterExt, raster->parent, _RwGameCubeRasterExtOffset)->flags &
+        if (RWPLUGINOFFSET(RwGameCubeRasterExtension, raster->parent, _RwGameCubeRasterExtOffset)
+                ->flags &
             rwGAMECUBERASTERHASALPHA) {
             if (_RwDlPixelFormat != GX_PF_RGBA6_Z24) {
                 GXSetPixelFmt(GX_PF_RGBA6_Z24, GX_ZC_LINEAR);
@@ -366,7 +367,7 @@ void _rwDlRasterCamera_ZClearRect(RwRaster *raster, RwRect *rect, RwRGBA *color,
     if (fogEnabled) {
         _rwDlRenderStateFogEnable(TRUE);
     }
-    _rwDlSetRenderStateSrcDestBlend(_RwDlStateCache.srcBlend, _RwDlStateCache.destBlend);
+    _rwDlSetRenderStateSrcDestBlend(_RwDlStateCache.srcBlend, _RwDlStateCache.dstBlend);
     GXSetZMode(GX_TRUE, _RwDlStateCache.zCompare, _RwDlStateCache.zWriteEnable);
     GXSetCullMode(_RwDlStateCache.cullMode - 1);
     GXSetColorUpdate(GX_TRUE);

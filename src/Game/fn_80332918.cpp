@@ -212,7 +212,8 @@ void UnkProgressiveSel_80332E7C::SwitchVideoMode() {
     }
     RwEngineStop();
     RwEngineClose();
-    GameCubeDisplay *display = static_cast<GameCubeDisplay *>(m_openParams->displayID);
+    RwGameCubeDeviceConfig *display =
+        static_cast<RwGameCubeDeviceConfig *>(m_openParams->displayID);
     if (m_selection == 0) {
         display->renderMode = &GXNtsc480Prog;
     } else {

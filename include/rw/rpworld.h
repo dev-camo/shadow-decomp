@@ -1237,27 +1237,27 @@ void RwGameCubeTextureSetLOD(RwTexture *texture, RwReal lodBias, RwBool biasClam
 void fn_8049A6E4(RwTexture *texture, RwReal *lodBias, RwBool *biasClamp, RwBool *edgeLOD,
                  RwInt32 *maxAniso);
 
-/* The GameCube raster plugin data (0x34 bytes; names inferred): the palette's TLUT object, the GX
- * texture and TLUT formats, the flags (bit 0: the pixel format has alpha), the allocated memory and
- * the 32-byte aligned texels and palette within it, the texels of the locked mip level and the
- * linear buffer it is converted through, the texture cache region, the draw sync token of the last
- * use, the highest mip level (0xFF while unknown) and the locked mip level (0xFF while unlocked) */
-typedef struct RwGameCubeRasterExt {
-    /* 0x00 */ GXTlutObj tlutObj;
-    /* 0x0C */ RwUInt32 texFormat;  /* GXTexFmt */
-    /* 0x10 */ RwUInt32 tlutFormat; /* GXTlutFmt */
+/* The GameCube raster plugin data (0x34 bytes): the palette's TLUT object, the GX texture and TLUT
+ * formats, the flags (bit 0: the pixel format has alpha), the allocated memory and the 32-byte
+ * aligned texels and palette within it, the texels of the locked mip level and the linear buffer it
+ * is converted through, the texture cache region, the draw sync token of the last use, the highest
+ * mip level (0xFF while unknown) and the locked mip level (0xFF while unlocked) */
+typedef struct RwGameCubeRasterExtension {
+    /* 0x00 */ RwUInt32 tlutObj[3]; /* a GXTlutObj */
+    /* 0x0C */ RwUInt32 format;     /* GXTexFmt */
+    /* 0x10 */ RwUInt32 tlutFmt;    /* GXTlutFmt */
     /* 0x14 */ RwUInt32 flags;
-    /* 0x18 */ void *memory;
-    /* 0x1C */ RwUInt8 *texels;
-    /* 0x20 */ RwUInt16 *palette;
-    /* 0x24 */ RwUInt8 *lockedTexels;
-    /* 0x28 */ RwUInt8 *lockBuffer;
-    /* 0x2C */ GXTexRegion *texRegion;
-    /* 0x30 */ RwUInt16 syncToken;
-    /* 0x32 */ RwUInt8 maxLevel;
-    /* 0x33 */ RwUInt8 lockedLevel;
-} RwGameCubeRasterExt;
-CHECK_SIZEOF(RwGameCubeRasterExt, 0x34);
+    /* 0x18 */ RwUInt8 *memory;
+    /* 0x1C */ RwUInt8 *pixels;
+    /* 0x20 */ RwUInt8 *palette;
+    /* 0x24 */ RwUInt8 *lockedPixels;
+    /* 0x28 */ RwUInt8 *lockedBuffer;
+    /* 0x2C */ void *region; /* a GXTexRegion */
+    /* 0x30 */ RwUInt16 token;
+    /* 0x32 */ RwUInt8 maxLOD;
+    /* 0x33 */ RwUInt8 lockedMipLevel;
+} RwGameCubeRasterExtension;
+CHECK_SIZEOF(RwGameCubeRasterExtension, 0x34);
 
 /* The raster plugin data flag of pixel formats with alpha */
 #define rwGAMECUBERASTERHASALPHA 0x1
@@ -1267,14 +1267,14 @@ RwInt32 _rwDlRasterGetSize(RwRaster *raster); /* the bytes of all its mip levels
 /* allocates its texels and palette */
 RwBool _rwDlTextureRasterCreate(RwRaster *raster, RwUInt8 numLevels);
 
-/* The GameCube texture plugin data (0x24 bytes; names inferred): the GX texture object built from
- * the texture's raster, and flags. The low 16 bits of the flags keep the filter mode and addressing
- * the object was built with, so a texture is rebuilt when they change. */
-typedef struct RwGameCubeTextureExt {
-    /* 0x00 */ GXTexObj texObj;
+/* The GameCube texture plugin data (0x24 bytes): the GX texture object built from the texture's
+ * raster, and flags. The low 16 bits of the flags keep the filter mode and addressing the object
+ * was built with, so a texture is rebuilt when they change. */
+typedef struct _rwDlTextureExt {
+    /* 0x00 */ RwUInt32 texObj[8]; /* a GXTexObj */
     /* 0x20 */ RwUInt32 flags;
-} RwGameCubeTextureExt;
-CHECK_SIZEOF(RwGameCubeTextureExt, 0x24);
+} _rwDlTextureExt;
+CHECK_SIZEOF(_rwDlTextureExt, 0x24);
 
 /* Texture plugin data flags (inferred names): the filter mode and addressing the texture object was
  * built with; the texture object has not been built yet (set by the plugin constructor, cleared by
@@ -1285,38 +1285,39 @@ CHECK_SIZEOF(RwGameCubeTextureExt, 0x24);
 #define rwGAMECUBETEXTURENOTBUILT 0x01000000
 #define rwGAMECUBETEXTUREPRELOADED 0x02000000
 
-/* The GameCube device's render state cache (0x50 bytes; names inferred): the depth test and write
- * and depth compare, the cull mode, the fog (enabled, type, packed and GX colors, whether its end
- * was given, and its start, end, near and far), the blend factors, whether alpha testing is off for
- * opaque drawing, and the alpha compare (both comparisons, the operation and both references, and
+/* The GameCube device's render state cache (0x50 bytes): the depth test and write and depth
+ * compare, the cull mode, the fog (enabled, type, packed and GX colors, whether its end was given,
+ * and its start, end, near and far), the blend factors, whether the depth test comes before
+ * texturing, and the alpha compare (both comparisons, the operation and both references, and
  * whether it was set directly) */
-typedef struct RwGameCubeRenderState {
+typedef struct _rwDlStateCache {
     /* 0x00 */ RwBool zWriteEnable;
     /* 0x04 */ RwBool zTestEnable;
-    /* 0x08 */ RwInt32 zCompare; /* GXCompare */
+    /* 0x08 */ GXCompare zCompare;
     /* 0x0C */ RwCullMode cullMode;
     /* 0x10 */ RwBool fogEnable;
     /* 0x14 */ RwFogType fogType;
-    /* 0x18 */ RwUInt32 fogColor;
-    /* 0x1C */ GXColor fogColorGX;
-    /* 0x20 */ RwBool fogEndSet;
-    /* 0x24 */ RwReal fogStart;
-    /* 0x28 */ RwReal fogEnd;
-    /* 0x2C */ RwReal fogNear;
-    /* 0x30 */ RwReal fogFar;
+    /* 0x18 */ RwUInt32 packedFogColor;
+    /* 0x1C */ RwRGBA fogColor;
+    /* 0x20 */ RwBool userFarFogPlane;
+    /* 0x24 */ RwReal nearFogPlane;
+    /* 0x28 */ RwReal farFogPlane;
+    /* 0x2C */ RwReal nearPlane;
+    /* 0x30 */ RwReal farPlane;
     /* 0x34 */ RwBlendFunction srcBlend;
-    /* 0x38 */ RwBlendFunction destBlend;
-    /* 0x3C */ RwBool opaque;
-    /* 0x40 */ RwInt32 alphaComp0; /* GXCompare */
-    /* 0x44 */ RwInt32 alphaComp1; /* GXCompare */
-    /* 0x48 */ RwInt32 alphaOp;    /* GXAlphaOp */
-    /* 0x4C */ RwUInt8 alphaRef0;
-    /* 0x4D */ RwUInt8 alphaRef1;
-    /* 0x4E */ RwUInt8 alphaCompareSet;
-} RwGameCubeRenderState;
-CHECK_SIZEOF(RwGameCubeRenderState, 0x50);
+    /* 0x38 */ RwBlendFunction dstBlend;
+    /* 0x3C */ RwBool zBeforeTex;
+    /* 0x40 */ RwInt32 comp0; /* GXCompare */
+    /* 0x44 */ RwInt32 comp1; /* GXCompare */
+    /* 0x48 */ RwInt32 op;    /* GXAlphaOp */
+    /* 0x4C */ RwUInt8 ref0;
+    /* 0x4D */ RwUInt8 ref1;
+    /* 0x4E */ RwUInt8 userDefined;
+    /* 0x4F */ RwUInt8 pad[1];
+} _rwDlStateCache;
+CHECK_SIZEOF(_rwDlStateCache, 0x50);
 
-extern RwGameCubeRenderState _RwDlStateCache; /* the render state cache */
+extern _rwDlStateCache _RwDlStateCache; /* the render state cache */
 
 #ifdef __cplusplus
 }

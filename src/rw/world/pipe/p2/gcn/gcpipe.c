@@ -70,8 +70,8 @@ void *_rxGCDefaultRenderCallback(void *object, RpGameCubeRenderMesh *pipeData) {
 
             _rwDlTextureSet(texture, 0);
             if (texture != NULL && texture->raster != NULL) {
-                RwGameCubeRasterExt *rasExt = RWPLUGINOFFSET(
-                    RwGameCubeRasterExt, texture->raster->parent, _RwGameCubeRasterExtOffset);
+                RwGameCubeRasterExtension *rasExt = RWPLUGINOFFSET(
+                    RwGameCubeRasterExtension, texture->raster->parent, _RwGameCubeRasterExtOffset);
 
                 _rwDlRenderStateSetZCompLoc((rasExt->flags & rwGAMECUBERASTERHASALPHA) ? FALSE
                                                                                        : TRUE);

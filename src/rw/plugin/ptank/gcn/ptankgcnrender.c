@@ -155,7 +155,7 @@ RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RpGameCubeRenderMesh 
         _rwDlTextureSet(texture, 0);
         if (texture != NULL && texture->raster != NULL) {
             _rwDlRenderStateSetZCompLoc(
-                (RWPLUGINOFFSET(RwGameCubeRasterExt, texture->raster->parent,
+                (RWPLUGINOFFSET(RwGameCubeRasterExtension, texture->raster->parent,
                                 _RwGameCubeRasterExtOffset)
                      ->flags &
                  1) ^

@@ -202,8 +202,7 @@ void UnkManager_8003A840::SetRenderState(u32 flags, RpWorld *world) {
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-        RwGameCubeSetAlphaCompare(GX_GREATER, 200, GX_AOP_AND, GX_ALWAYS,
-                                  _RwDlStateCache.alphaRef1);
+        RwGameCubeSetAlphaCompare(GX_GREATER, 200, GX_AOP_AND, GX_ALWAYS, _RwDlStateCache.ref1);
         _rwDlRenderStateSetZCompLoc(FALSE);
     } else if (flags & 0x400) {
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
@@ -217,7 +216,7 @@ void UnkManager_8003A840::SetRenderState(u32 flags, RpWorld *world) {
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-        RwGameCubeSetAlphaCompare(GX_GREATER, 1, GX_AOP_AND, GX_ALWAYS, _RwDlStateCache.alphaRef1);
+        RwGameCubeSetAlphaCompare(GX_GREATER, 1, GX_AOP_AND, GX_ALWAYS, _RwDlStateCache.ref1);
         _rwDlRenderStateSetZCompLoc(FALSE);
     }
     if (flags & 0x8) {

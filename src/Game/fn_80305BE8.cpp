@@ -311,7 +311,8 @@ void UnkPalSel_803070B4::SwitchVideoMode(int mode, BOOL standard) {
     DestroyTexture();
     RwEngineStop();
     RwEngineClose();
-    GameCubeDisplay *display = static_cast<GameCubeDisplay *>(m_params.openParams->displayID);
+    RwGameCubeDeviceConfig *display =
+        static_cast<RwGameCubeDeviceConfig *>(m_params.openParams->displayID);
     if (mode == m_params.mode50Hz) {
         if (standard) {
             display->renderMode = &GXPal528IntDf;
