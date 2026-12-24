@@ -256,7 +256,7 @@ class EggMecaCtrlUnit_Bomb : public EggMecaCtrlUnit {
     void fn_802A1380(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void fn_802A137C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void fn_802A13E4();
-    void fn_802A1288(float *position, float *velocity, const float *acceleration, float drag,
+    void fn_802A1288(float &position, float &velocity, const float &acceleration, float drag,
                      float duration);
 
     /* 0x0C */ Vector3 m_center;
@@ -306,7 +306,7 @@ class EggMecaCtrlUnit_RollUpper : public EggMecaCtrlUnit {
     virtual ~EggMecaCtrlUnit_RollUpper();
     virtual bool Update(float arg);
     void fn_802A09D0(_stMtnCallbackParam &param);
-    void fn_802A08A0(float *angle, float *velocity, const float *acceleration, float drag,
+    void fn_802A08A0(float &angle, float &velocity, const float &acceleration, float drag,
                      float duration);
     float fn_802A0828(float target, float current, float step);
 

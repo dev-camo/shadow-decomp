@@ -23911,7 +23911,7 @@ __ct<8CharInfo>__Q25boost19weak_ptr<8CharInfo>FRCQ25boost21shared_ptr<8CharInfo>
 __ct<Q36Effect6System13EffectElement>__Q25boost43shared_ptr<Q36Effect6System13EffectElement>FRCQ25boost41weak_ptr<Q36Effect6System13EffectElement> = .text:0x802A07A4; // type:function size:0x44 scope:local
 __ct<Q412SonicteamUSA6System6Effect19EffectLaunchInfoUSA>__Q25boost46shared_ptr<Q36Effect6System16EffectLaunchInfo>FRCQ25boost63shared_ptr<Q412SonicteamUSA6System6Effect19EffectLaunchInfoUSA> = .text:0x802A07E8; // type:function size:0x40 scope:local
 fn_802A0828__25EggMecaCtrlUnit_RollUpperFfff = .text:0x802A0828; // type:function size:0x78
-fn_802A08A0__25EggMecaCtrlUnit_RollUpperFPfPfPCfff = .text:0x802A08A0; // type:function size:0x130
+fn_802A08A0__25EggMecaCtrlUnit_RollUpperFRfRfRCfff = .text:0x802A08A0; // type:function size:0x130
 fn_802A09D0__25EggMecaCtrlUnit_RollUpperFR19_stMtnCallbackParam = .text:0x802A09D0; // type:function size:0x1E4
 Update__25EggMecaCtrlUnit_RollUpperFf = .text:0x802A0BB4; // type:function size:0xC
 __dt__25EggMecaCtrlUnit_RollUpperFv = .text:0x802A0BC0; // type:function size:0x11C
@@ -23930,7 +23930,7 @@ __ct__25EggMecaCtrlUnit_RollUpperFP15EggMecaVarParam = .text:0x802A0FC0; // type
 __ct<Q35boost3_bi169bind_t<v,Q35boost4_mfi57mf1<v,25EggMecaCtrlUnit_RollUpper,R19_stMtnCallbackParam>,Q35boost3_bi72list2<Q35boost3_bi35value<P25EggMecaCtrlUnit_RollUpper>,Q25boost6arg<1>>>>__Q25boost78function1<v,R19_stMtnCallbackParam,Q23std34allocator<Q25boost13function_base>>FQ35boost3_bi169bind_t<v,Q35boost4_mfi57mf1<v,25EggMecaCtrlUnit_RollUpper,R19_stMtnCallbackParam>,Q35boost3_bi72list2<Q35boost3_bi35value<P25EggMecaCtrlUnit_RollUpper>,Q25boost6arg<1>>> = .text:0x802A1128; // type:function size:0x74 scope:local
 assign_to<Q35boost3_bi169bind_t<v,Q35boost4_mfi57mf1<v,25EggMecaCtrlUnit_RollUpper,R19_stMtnCallbackParam>,Q35boost3_bi72list2<Q35boost3_bi35value<P25EggMecaCtrlUnit_RollUpper>,Q25boost6arg<1>>>>__Q25boost78function1<v,R19_stMtnCallbackParam,Q23std34allocator<Q25boost13function_base>>FQ35boost3_bi169bind_t<v,Q35boost4_mfi57mf1<v,25EggMecaCtrlUnit_RollUpper,R19_stMtnCallbackParam>,Q35boost3_bi72list2<Q35boost3_bi35value<P25EggMecaCtrlUnit_RollUpper>,Q25boost6arg<1>>> = .text:0x802A119C; // type:function size:0x5C scope:local
 assign_to<Q35boost3_bi169bind_t<v,Q35boost4_mfi57mf1<v,25EggMecaCtrlUnit_RollUpper,R19_stMtnCallbackParam>,Q35boost3_bi72list2<Q35boost3_bi35value<P25EggMecaCtrlUnit_RollUpper>,Q25boost6arg<1>>>>__Q25boost78function1<v,R19_stMtnCallbackParam,Q23std34allocator<Q25boost13function_base>>FQ35boost3_bi169bind_t<v,Q35boost4_mfi57mf1<v,25EggMecaCtrlUnit_RollUpper,R19_stMtnCallbackParam>,Q35boost3_bi72list2<Q35boost3_bi35value<P25EggMecaCtrlUnit_RollUpper>,Q25boost6arg<1>>>Q45boost6detail8function16function_obj_tag = .text:0x802A11F8; // type:function size:0x90 scope:local
-fn_802A1288__20EggMecaCtrlUnit_BombFPfPfPCfff = .text:0x802A1288; // type:function size:0xF4
+fn_802A1288__20EggMecaCtrlUnit_BombFRfRfRCfff = .text:0x802A1288; // type:function size:0xF4
 fn_802A137C__20EggMecaCtrlUnit_BombFRQ412SonicteamUSA6System10CharaColli19AttackCallbackParam = .text:0x802A137C; // type:function size:0x4
 fn_802A1380__20EggMecaCtrlUnit_BombFRQ412SonicteamUSA6System10CharaColli19AttackCallbackParam = .text:0x802A1380; // type:function size:0x64
 fn_802A13E4__20EggMecaCtrlUnit_BombFv = .text:0x802A13E4; // type:function size:0x70
@@ -60671,7 +60671,7 @@ __RTTI__Q35boost3_bi202bind_t<v,Q35boost4_mfi91mf1<v,24EggMecaCtrlUnit_IronBall,
 __RTTI__Q35boost3_bi196bind_t<v,Q35boost4_mfi88mf1<v,21EggMecaCtrlUnit_Laser,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam>,Q35boost3_bi68list2<Q35boost3_bi31value<P21EggMecaCtrlUnit_Laser>,Q25boost6arg<1>>> = .sdata:0x805EB7E8; // type:object size:0x8 scope:local data:4byte
 __RTTI__Q35boost3_bi194bind_t<v,Q35boost4_mfi87mf1<v,20EggMecaCtrlUnit_Bomb,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam>,Q35boost3_bi67list2<Q35boost3_bi30value<P20EggMecaCtrlUnit_Bomb>,Q25boost6arg<1>>> = .sdata:0x805EB7F0; // type:object size:0x8 scope:local data:4byte
 __RTTI__Q35boost3_bi169bind_t<v,Q35boost4_mfi57mf1<v,25EggMecaCtrlUnit_RollUpper,R19_stMtnCallbackParam>,Q35boost3_bi72list2<Q35boost3_bi35value<P25EggMecaCtrlUnit_RollUpper>,Q25boost6arg<1>>> = .sdata:0x805EB7F8; // type:object size:0x8 scope:local data:4byte
-noAcceleration = .sdata:0x805EB800; // type:object size:0x4 scope:local
+@1916 = .sdata:0x805EB800; // type:object size:0x4 scope:local
 __RTTI__Q35boost3_bi204bind_t<v,Q35boost4_mfi92mf1<v,25EggMecaCtrlUnit_ShockWave,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam>,Q35boost3_bi72list2<Q35boost3_bi35value<P25EggMecaCtrlUnit_ShockWave>,Q25boost6arg<1>>> = .sdata:0x805EB804; // type:object size:0x8 scope:local data:4byte
 __RTTI__12BossCtrlUnit = .sdata:0x805EB80C; // type:object size:0x8 scope:local
 __RTTI__15EggMecaCtrlUnit = .sdata:0x805EB814; // type:object size:0x8 scope:local
