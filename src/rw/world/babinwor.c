@@ -19,7 +19,7 @@ typedef union OldTriangle {
 CHECK_SIZEOF(OldTriangle, 0x8);
 
 /* The stream header of a world (0x40 bytes) */
-typedef struct WorldChunk {
+typedef struct RpWorldChunkInfo {
     /* 0x00 */ RwBool rootIsWorldSector;
     /* 0x04 */ RwV3d invWorldOrigin;
     /* 0x10 */ RwInt32 numTriangles;
@@ -29,31 +29,31 @@ typedef struct WorldChunk {
     /* 0x20 */ RwInt32 colSectorSize; /* only in old streams */
     /* 0x24 */ RwInt32 format;        /* the world's flags */
     /* 0x28 */ RwBBox boundingBox;
-} WorldChunk;
-CHECK_SIZEOF(WorldChunk, 0x40);
+} RpWorldChunkInfo;
+CHECK_SIZEOF(RpWorldChunkInfo, 0x40);
 
 /* The stream header of a plane sector (0x18 bytes) */
-typedef struct PlaneSectorChunk {
+typedef struct RpPlaneSectorChunkInfo {
     /* 0x00 */ RwInt32 type;
     /* 0x04 */ RwReal value;
     /* 0x08 */ RwBool leftIsWorldSector;
     /* 0x0C */ RwBool rightIsWorldSector;
     /* 0x10 */ RwReal leftValue;
     /* 0x14 */ RwReal rightValue;
-} PlaneSectorChunk;
-CHECK_SIZEOF(PlaneSectorChunk, 0x18);
+} RpPlaneSectorChunkInfo;
+CHECK_SIZEOF(RpPlaneSectorChunkInfo, 0x18);
 
 /* The stream header of a world sector (0x2C bytes) */
-typedef struct WorldSectorChunk {
+typedef struct RpWorldChunkInfoSector {
     /* 0x00 */ RwInt32 matListWindowBase;
     /* 0x04 */ RwInt32 numTriangles;
     /* 0x08 */ RwInt32 numVertices;
     /* 0x0C */ RwV3d inf;
     /* 0x18 */ RwV3d sup;
-    /* 0x24 */ RwInt32 field_0x24;
-    /* 0x28 */ RwInt32 field_0x28;
-} WorldSectorChunk;
-CHECK_SIZEOF(WorldSectorChunk, 0x2C);
+    /* 0x24 */ RwInt32 collSectorPresent;
+    /* 0x28 */ RwInt32 unused;
+} RpWorldChunkInfoSector;
+CHECK_SIZEOF(RpWorldChunkInfoSector, 0x2C);
 
 /* the world stream module's registration, then the rights read from the last world and world
  * sector streams: the plugin that owns the pipeline and its data, declared in reverse address order
@@ -158,7 +158,7 @@ RwInt32 _rpSizeSectRights(const void *object, RwInt32 offset, RwInt32 size) {
 static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **memory, RpWorld *world,
                                             RwInt32 format) {
     RwUInt32 version;
-    WorldSectorChunk header;
+    RpWorldChunkInfoSector header;
     RpWorldSector *sector;
     RwBool status = TRUE;
     RwInt32 i;
@@ -315,7 +315,7 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
     RwUInt32 length;
     RwUInt32 version;
     RpSector *subTree;
-    PlaneSectorChunk header;
+    RpPlaneSectorChunkInfo header;
     RpPlaneSector *plane;
     RwBool status = TRUE;
 
@@ -436,7 +436,7 @@ RpWorld *RpWorldStreamRead(RwStream *stream) {
     RwUInt32 numTexCoordSets;
     RpSector *rootSector;
     RwInt32 texCoordSetBits;
-    WorldChunk header;
+    RpWorldChunkInfo header;
     RpWorld *world;
     RwUInt32 size;
     RwUInt32 chunkVersion;

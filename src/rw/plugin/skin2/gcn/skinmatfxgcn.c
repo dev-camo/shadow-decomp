@@ -5,7 +5,7 @@
 #include <dolphin/gx.h>
 
 /* Instances a skinned geometry for the material effects pipeline */
-RpAtomic *_rpSkinMatFXAtomicInstanceCallBack(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
+RpAtomic *_rpSkinMatFXAtomicInstanceCallBack(RpAtomic *atomic, RxGameCubePipeData *renderMesh) {
     RwInt32 mode;
 
     if (_rpGameCubeMTPipeDataQueryNBTs(renderMesh)) {
@@ -27,9 +27,9 @@ RpAtomic *_rpSkinMatFXAtomicInstanceCallBack(RpAtomic *atomic, RpGameCubeRenderM
 
 /* Reinstances a skinned geometry for the material effects pipeline, rebuilding the material effects
  * data of geometries with binormals and tangents */
-RpAtomic *_rpSkinMatFXAtomicReinstanceCallBack(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
+RpAtomic *_rpSkinMatFXAtomicReinstanceCallBack(RpAtomic *atomic, RxGameCubePipeData *renderMesh) {
     RpGeometry *geometry;
-    RpGameCubeVertexFormat *format;
+    RpGameCubeVtxFmt *format;
 
     if (_rpSkinAtomicReinstanceCallBack(atomic, renderMesh) == NULL) {
         return NULL;
@@ -37,16 +37,16 @@ RpAtomic *_rpSkinMatFXAtomicReinstanceCallBack(RpAtomic *atomic, RpGameCubeRende
     geometry = atomic->geometry;
     format = GAMECUBEVERTEXFORMAT(geometry);
     if (RpSkinGeometryGetSkin(geometry)->maxNumWeightsForVertex > 1 && format != NULL &&
-        format->normalNbt != 0 && (geometry->flags & rpGEOMETRYNORMALS)) {
+        format->nbt != 0 && (geometry->flags & rpGEOMETRYNORMALS)) {
         _rpGameCubeMTPipeDataCalcNBTs(renderMesh, format, geometry->numVertices);
     }
     return atomic;
 }
 
 /* Renders a skinned atomic with material effects */
-RpAtomic *_rpSkinMatFXRenderCallback(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
-    RpGameCubeInstanceData *instance = (RpGameCubeInstanceData *)(renderMesh->repEntry + 1);
-    RpGameCubeDisplayList *displayList;
+RpAtomic *_rpSkinMatFXRenderCallback(RpAtomic *atomic, RxGameCubePipeData *renderMesh) {
+    RxGameCubeVertexBuffer *instance = (RxGameCubeVertexBuffer *)(renderMesh->resEntry + 1);
+    RxGameCubeDisplayList *displayList;
     RpMeshHeader *meshHeader;
     RpSkin *skin;
     RwMatrix *ltm;
@@ -56,14 +56,14 @@ RpAtomic *_rpSkinMatFXRenderCallback(RpAtomic *atomic, RpGameCubeRenderMesh *ren
     RwUInt32 i;
 
     displayList = RPGAMECUBEINSTANCEDISPLAYLISTS(instance);
-    instance->syncToken = _RwDlTokenCurrent;
+    instance->token = _RwDlTokenCurrent;
     meshHeader = atomic->geometry->mesh;
-    ltm = RwFrameGetLTM(atomic->object.parent);
+    ltm = RwFrameGetLTM(atomic->object.object.parent);
     _rwDlVtxFmtSetup(GAMECUBEVERTEXFORMAT(atomic->geometry), renderMesh);
 
     skin = RpSkinGeometryGetSkin(atomic->geometry);
     if (skin->maxNumWeightsForVertex > 1) {
-        _rwDlTransformSetup(ltm, (renderMesh->geometryFlags & rpGEOMETRYNORMALS) != 0);
+        _rwDlTransformSetup(ltm, (renderMesh->flags & rpGEOMETRYNORMALS) != 0);
     } else {
         GXSetVtxDesc(GX_VA_PNMTXIDX, GX_DIRECT);
     }
@@ -72,7 +72,7 @@ RpAtomic *_rpSkinMatFXRenderCallback(RpAtomic *atomic, RpGameCubeRenderMesh *ren
     if (skin->maxNumWeightsForVertex == 1 && skin->skinSplitData.numMeshes == 0) {
         for (i = 0, index = 0; i < skin->numBoneIds; index += 3, i++) {
             _rpSkinLoadMatrix(&_rpSkinGlobals.matrixCache[skin->boneIds[i]], index,
-                              (renderMesh->geometryFlags & rpGEOMETRYNORMALS) != 0);
+                              (renderMesh->flags & rpGEOMETRYNORMALS) != 0);
         }
     }
 
@@ -82,7 +82,7 @@ RpAtomic *_rpSkinMatFXRenderCallback(RpAtomic *atomic, RpGameCubeRenderMesh *ren
     while (numMeshes-- != 0) {
         if (skin->maxNumWeightsForVertex == 1 && skin->skinSplitData.numMeshes != 0) {
             _rpSkinLoadMatrixPalette(skin, renderMesh->meshHeader->numMeshes - (numMeshes + 1),
-                                     (renderMesh->geometryFlags & rpGEOMETRYNORMALS) != 0);
+                                     (renderMesh->flags & rpGEOMETRYNORMALS) != 0);
         }
         _rpDlMatFXMeshRender(mesh, displayList, atomic, ltm, renderMesh);
         displayList++;

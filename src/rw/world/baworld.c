@@ -68,7 +68,7 @@ static inline void WorldSectorRenderAtomics(RpWorldSector *worldSector) {
         RpTie *tie = (RpTie *)cur;
         RpAtomic *atomic = tie->apAtom;
 
-        if ((atomic->object.flags & rpATOMICRENDER) &&
+        if ((atomic->object.object.flags & rpATOMICRENDER) &&
             atomic->renderFrame != RwEngineInstance->renderFrame) {
             const RwSphere *atomicBoundingSphere = RpAtomicGetWorldBoundingSphere(atomic);
 

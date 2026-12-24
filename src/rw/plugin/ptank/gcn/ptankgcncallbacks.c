@@ -104,7 +104,7 @@ RwBool _rpPTankGameCubeCreateCallBack(RpAtomic *atomic, RpPTankData *ptankGlobal
                                       RwUInt32 dataFlags, RwUInt32 platFlags) {
     RpGeometry *geometry;
     RwUInt32 geometryFlags;
-    RpGameCubeVertexFormat *format;
+    RpGameCubeVtxFmt *format;
     RpMaterial *material;
     RwSurfaceProperties surfaceProps;
     RpTriangle triangle;

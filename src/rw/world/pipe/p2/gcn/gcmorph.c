@@ -15,15 +15,15 @@ static asm void _rwDlV3dInterp(register void *dst, register const RwV3d *start,
  * *outSize.
  * The compiler expanded this function and the next one in _rxGCInstanceMorphUpdate. The debug build
  * has both as functions of their own, with these names, parameters and variables. */
-static inline void _rwDlV3dInterpPosGQRSetup(RpGameCubeVertexFormat *fmt, RwUInt32 *outSize) {
+static inline void _rwDlV3dInterpPosGQRSetup(RpGameCubeVtxFmt *fmt, RwUInt32 *outSize) {
     /* GX component type to paired-single quantization type, and the component sizes */
     static RwUInt8 vtxFmtTypeConvTable[5] = {4, 6, 5, 7, 0};
     static RwUInt8 vtxFmtSizeConvTable[5] = {1, 1, 2, 2, 4};
     register RwUInt32 gqr = 0; /* an asm operand needs a register */
 
     if (fmt != NULL) {
-        gqr = vtxFmtTypeConvTable[fmt->posType] | (fmt->posFrac << 8);
-        *outSize = vtxFmtSizeConvTable[fmt->posType];
+        gqr = vtxFmtTypeConvTable[fmt->pos] | (fmt->posFrac << 8);
+        *outSize = vtxFmtSizeConvTable[fmt->pos];
     } else {
         *outSize = 4;
     }
@@ -33,7 +33,7 @@ static inline void _rwDlV3dInterpPosGQRSetup(RpGameCubeVertexFormat *fmt, RwUInt
 /* Sets the GQR6 store setting for normals in a vertex format (the quantization type of its normals,
  * and their scale in bits 8-13), or for floats without a format. Stores the component size in
  * *outSize and the size of what follows each normal in *outSkip. */
-static inline void _rwDlV3dInterpNormGQRSetup(RpGameCubeVertexFormat *fmt, RwUInt32 *outSize,
+static inline void _rwDlV3dInterpNormGQRSetup(RpGameCubeVtxFmt *fmt, RwUInt32 *outSize,
                                               RwInt32 *outSkip) {
     register RwUInt32 gqr = 0;
 
@@ -42,10 +42,10 @@ static inline void _rwDlV3dInterpNormGQRSetup(RpGameCubeVertexFormat *fmt, RwUIn
         RwUInt8 vtxFmtSizeConvTable[5] = {1, 1, 2, 2, 4};
         RwUInt8 vtxFmtNormConvTable[5] = {0, 6, 0, 14, 0};
 
-        gqr = (vtxFmtNormConvTable[fmt->normalType] << 8) | vtxFmtTypeConvTable[fmt->normalType];
-        *outSize = vtxFmtSizeConvTable[fmt->normalType];
+        gqr = (vtxFmtNormConvTable[fmt->norm] << 8) | vtxFmtTypeConvTable[fmt->norm];
+        *outSize = vtxFmtSizeConvTable[fmt->norm];
         /* binormals and tangents follow each normal */
-        *outSkip = fmt->normalNbt ? *outSize * 6 : 0;
+        *outSkip = fmt->nbt ? *outSize * 6 : 0;
     } else {
         *outSize = 4;
         *outSkip = 0;
@@ -55,27 +55,26 @@ static inline void _rwDlV3dInterpNormGQRSetup(RpGameCubeVertexFormat *fmt, RwUIn
 
 /* Writes an atomic's positions, and its normals, interpolated between its interpolator's start
  * and end morph targets into its instanced data, in the vertex format's component types */
-void _rxGCInstanceMorphUpdate(RpGeometry *geometry, RpGameCubeInstanceData *instance,
+void _rxGCInstanceMorphUpdate(RpGeometry *geometry, RxGameCubeVertexBuffer *instance,
                               RpInterpolator *interpolator) {
     RwUInt32 size;
-    void *data = instance->vertexDescriptors[0].data;
+    void *data = instance->attr[0].array;
     RpMorphTarget *start = &geometry->morphTarget[interpolator->startMorphTarget];
     RpMorphTarget *end = &geometry->morphTarget[interpolator->endMorphTarget];
     RwReal t = interpolator->recipTime * interpolator->position;
 
     _rwDlV3dInterpPosGQRSetup(GAMECUBEVERTEXFORMAT(geometry), &size);
     _rwDlV3dInterp(data, start->verts, end->verts, &t, geometry->numVertices, 4, size, 0);
-    DCFlushRange(instance->vertexDescriptors[0].data, geometry->numVertices * (size * 3));
+    DCFlushRange(instance->attr[0].array, geometry->numVertices * (size * 3));
 
     if (geometry->flags & rpGEOMETRYNORMALS) {
-        void *normals = instance->vertexDescriptors[1].data;
+        void *normals = instance->attr[1].array;
         RwInt32 padding;
 
         _rwDlV3dInterpNormGQRSetup(GAMECUBEVERTEXFORMAT(geometry), &size, &padding);
         _rwDlV3dInterp(normals, start->normals, end->normals, &t, geometry->numVertices, 4, size,
                        padding);
-        DCFlushRange(instance->vertexDescriptors[1].data,
-                     geometry->numVertices * (padding + size * 3));
+        DCFlushRange(instance->attr[1].array, geometry->numVertices * (padding + size * 3));
     }
     GXInvalidateVtxCache();
 }

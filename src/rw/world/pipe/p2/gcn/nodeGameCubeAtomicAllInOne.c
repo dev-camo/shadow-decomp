@@ -34,16 +34,16 @@ RxPipeline *_rpDlAtomicPipelineCreate(RwUInt32 pluginID, RwUInt32 pluginData,
  * light atomics, then by each local light that lights atomics in the sectors the atomic is in and
  * whose range reaches the atomic's bounding sphere, once per light. The ambient colour is clamped
  * to 1. */
-void *_rxGCAtomicDefaultLightingCallback(void *object, RpGameCubeRenderMesh *renderMesh) {
+void *_rxGCAtomicDefaultLightingCallback(void *object, RxGameCubePipeData *renderMesh) {
     RpAtomic *atomic = object;
     RwUInt32 geometryFlags = atomic->geometry->flags;
 
     renderMesh->lightMask = 0;
-    renderMesh->ambientColor.red = 0.0f;
-    renderMesh->ambientColor.green = 0.0f;
-    renderMesh->ambientColor.blue = 0.0f;
-    renderMesh->ambientColor.alpha = 1.0f;
-    renderMesh->hasAmbient = FALSE;
+    renderMesh->ambientLightColor.red = 0.0f;
+    renderMesh->ambientLightColor.green = 0.0f;
+    renderMesh->ambientLightColor.blue = 0.0f;
+    renderMesh->ambientLightColor.alpha = 1.0f;
+    renderMesh->ambientLight = FALSE;
     renderMesh->numLights = 0;
 
     if ((geometryFlags & rpGEOMETRYLIGHT) && RwEngineInstance->curWorld != NULL) {
@@ -67,14 +67,14 @@ void *_rxGCAtomicDefaultLightingCallback(void *object, RpGameCubeRenderMesh *ren
                 RpLight *light = ((RpLightTie *)lightLink)->light;
 
                 if (light != NULL && light->lightFrame != RwEngineInstance->lightFrame &&
-                    (light->object.flags & rpLIGHTLIGHTATOMICS)) {
+                    (light->object.object.flags & rpLIGHTLIGHTATOMICS)) {
                     RwMatrix *ltm;
                     RwSphere *sphere;
                     RwV3d delta;
                     RwReal reach;
 
                     light->lightFrame = RwEngineInstance->lightFrame;
-                    ltm = RwFrameGetLTM(light->object.parent);
+                    ltm = RwFrameGetLTM(light->object.object.parent);
                     sphere = RpAtomicGetWorldBoundingSphere(atomic);
                     delta.x = sphere->center.x - ltm->pos.x;
                     delta.y = sphere->center.y - ltm->pos.y;
@@ -94,15 +94,15 @@ void *_rxGCAtomicDefaultLightingCallback(void *object, RpGameCubeRenderMesh *ren
         }
     }
 
-    if (renderMesh->hasAmbient) {
-        if (renderMesh->ambientColor.red > 1.0f) {
-            renderMesh->ambientColor.red = 1.0f;
+    if (renderMesh->ambientLight) {
+        if (renderMesh->ambientLightColor.red > 1.0f) {
+            renderMesh->ambientLightColor.red = 1.0f;
         }
-        if (renderMesh->ambientColor.green > 1.0f) {
-            renderMesh->ambientColor.green = 1.0f;
+        if (renderMesh->ambientLightColor.green > 1.0f) {
+            renderMesh->ambientLightColor.green = 1.0f;
         }
-        if (renderMesh->ambientColor.blue > 1.0f) {
-            renderMesh->ambientColor.blue = 1.0f;
+        if (renderMesh->ambientLightColor.blue > 1.0f) {
+            renderMesh->ambientLightColor.blue = 1.0f;
         }
     }
     return object;
@@ -111,14 +111,14 @@ void *_rxGCAtomicDefaultLightingCallback(void *object, RpGameCubeRenderMesh *ren
 /* Writes the locked vertex streams of a geometry's first morph target into its instanced data, in
  * the order of the vertex descriptors: positions, normals, prelit colours, then texture
  * coordinates. The node data is not used. */
-static void _rxGCDefaultReinstance(RpGeometry *geometry, RpGameCubeInstanceData *instance,
-                                   struct RxGameCubeAllInOneData *nodeData) {
+static void _rxGCDefaultReinstance(RpGeometry *geometry, RxGameCubeVertexBuffer *instance,
+                                   struct _rxGameCubeAllInOneNodeData *nodeData) {
     RwUInt32 numVertices;
     RwUInt32 flags;
     RwUInt32 size;
     RwInt32 index;
     RwUInt16 locked;
-    RpGameCubeVertexFormat *format;
+    RpGameCubeVtxFmt *format;
 
     locked = geometry->lockedSinceLastInst;
     flags = geometry->flags | rpGEOMETRYPOSITIONS;
@@ -132,22 +132,20 @@ static void _rxGCDefaultReinstance(RpGeometry *geometry, RpGameCubeInstanceData 
 
     if (flags & rpGEOMETRYPOSITIONS) {
         if (locked & rpGEOMETRYLOCKVERTICES) {
-            size = _rwGCNVtxFmtInstPos3D(
-                instance->vertexDescriptors[0].data, geometry->morphTarget->verts, format->posType,
-                geometry->numVertices, instance->vertexDescriptors[0].stride, NULL,
-                1 << format->posFrac);
+            size = _rwGCNVtxFmtInstPos3D(instance->attr[0].array, geometry->morphTarget->verts,
+                                         format->pos, geometry->numVertices,
+                                         instance->attr[0].stride, NULL, 1 << format->posFrac);
 
-            DCFlushRange(instance->vertexDescriptors[0].data, size);
+            DCFlushRange(instance->attr[0].array, size);
         }
         index = 1;
     }
     if (flags & rpGEOMETRYNORMALS) {
         if (locked & rpGEOMETRYLOCKNORMALS) {
-            size = _rwGCNVtxFmtInstNrm(instance->vertexDescriptors[index].data,
-                                       geometry->morphTarget->normals, format->normalType,
-                                       geometry->numVertices,
-                                       instance->vertexDescriptors[index].stride);
-            DCFlushRange(instance->vertexDescriptors[index].data, size);
+            size = _rwGCNVtxFmtInstNrm(instance->attr[index].array, geometry->morphTarget->normals,
+                                       format->norm, geometry->numVertices,
+                                       instance->attr[index].stride);
+            DCFlushRange(instance->attr[index].array, size);
         }
         index++;
     }
@@ -164,16 +162,16 @@ static void _rxGCDefaultReinstance(RpGeometry *geometry, RpGameCubeInstanceData 
                         break;
                     }
                 }
-            } else if (format->colorType > rpRGBX8) {
+            } else if (format->preLight > rpRGBX8) {
                 instance->flags |= rpGAMECUBEINSTANCEPRELITALPHA;
             } else {
                 instance->flags &= ~rpGAMECUBEINSTANCEPRELITALPHA;
             }
 
-            size = _rwGCNVtxFmtInstClr(instance->vertexDescriptors[index].data, geometry->preLitLum,
-                                       format->colorType, geometry->numVertices,
-                                       instance->vertexDescriptors[index].stride);
-            DCFlushRange(instance->vertexDescriptors[index].data, size);
+            size = _rwGCNVtxFmtInstClr(instance->attr[index].array, geometry->preLitLum,
+                                       format->preLight, geometry->numVertices,
+                                       instance->attr[index].stride);
+            DCFlushRange(instance->attr[index].array, size);
         }
         index++;
     }
@@ -182,11 +180,11 @@ static void _rxGCDefaultReinstance(RpGeometry *geometry, RpGameCubeInstanceData 
 
         for (i = 0; i < geometry->numTexCoordSets; i++) {
             if ((rpGEOMETRYLOCKTEXCOORDS1 << i) & locked) {
-                size = _rwGCNVtxFmtInstTex(
-                    instance->vertexDescriptors[index].data, geometry->texCoords[i],
-                    format->texCoordType[i], geometry->numVertices,
-                    instance->vertexDescriptors[index].stride, 1 << format->texCoordFrac[i]);
-                DCFlushRange(instance->vertexDescriptors[index].data, size);
+                size =
+                    _rwGCNVtxFmtInstTex(instance->attr[index].array, geometry->texCoords[i],
+                                        format->texCoord[i], geometry->numVertices,
+                                        instance->attr[index].stride, 1 << format->texCoordFrac[i]);
+                DCFlushRange(instance->attr[index].array, size);
             }
             index++;
         }
@@ -196,18 +194,18 @@ static void _rxGCDefaultReinstance(RpGeometry *geometry, RpGameCubeInstanceData 
 
 /* Rewrites the instanced data of an atomic whose geometry was locked, and of an atomic with
  * several morph targets whose interpolation changed, once the GPU is done with it */
-RpAtomic *_rxGCAtomicDefaultReinstanceCallback(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh) {
+RpAtomic *_rxGCAtomicDefaultReinstanceCallback(RpAtomic *atomic, RxGameCubePipeData *renderMesh) {
     RpGeometry *geometry = atomic->geometry;
-    RpGameCubeInstanceData *instance = (RpGameCubeInstanceData *)(renderMesh->repEntry + 1);
+    RxGameCubeVertexBuffer *instance = (RxGameCubeVertexBuffer *)(renderMesh->resEntry + 1);
 
     if (geometry->lockedSinceLastInst != 0) {
-        RPGAMECUBEWAITDRAWSYNC(instance->syncToken);
+        RPGAMECUBEWAITDRAWSYNC(instance->token);
         _rxGCDefaultReinstance(geometry, instance, renderMesh->nodeData);
         geometry->lockedSinceLastInst = 0;
     }
     if (geometry->numMorphTargets != 1 &&
         (atomic->interpolator.flags & rpINTERPOLATORDIRTYINSTANCE)) {
-        RPGAMECUBEWAITDRAWSYNC(instance->syncToken);
+        RPGAMECUBEWAITDRAWSYNC(instance->token);
         _rxGCInstanceMorphUpdate(geometry, instance, &atomic->interpolator);
         atomic->interpolator.flags &= ~rpINTERPOLATORDIRTYINSTANCE;
     }
@@ -216,7 +214,7 @@ RpAtomic *_rxGCAtomicDefaultReinstanceCallback(RpAtomic *atomic, RpGameCubeRende
 
 /* Creates the instanced data of an atomic's geometry, owned by the atomic when it has several
  * morph targets */
-void *_rxGCAtomicDefaultInstanceCallback(void *object, RpGameCubeRenderMesh *renderMesh) {
+void *_rxGCAtomicDefaultInstanceCallback(void *object, RxGameCubePipeData *renderMesh) {
     RpAtomic *atomic = object;
     RpGeometry *geometry = atomic->geometry;
     void *owner;
@@ -232,12 +230,12 @@ void *_rxGCAtomicDefaultInstanceCallback(void *object, RpGameCubeRenderMesh *ren
 
     if (geometry->flags & rpGEOMETRYNATIVEINSTANCE) {
         if (_RwDlPreInstanceOptimize == 1) {
-            renderMesh->repEntry = _rwDlGeometryInstanceOptimized(geometry, owner, ownerRef);
+            renderMesh->resEntry = _rwDlGeometryInstanceOptimized(geometry, owner, ownerRef);
         } else {
-            renderMesh->repEntry = _rwDlGeometryInstanceFast(geometry, owner, ownerRef);
+            renderMesh->resEntry = _rwDlGeometryInstanceFast(geometry, owner, ownerRef);
         }
     } else {
-        renderMesh->repEntry = _rwDlGeometryInstanceFast(geometry, owner, ownerRef);
+        renderMesh->resEntry = _rwDlGeometryInstanceFast(geometry, owner, ownerRef);
     }
     geometry->lockedSinceLastInst = 0;
     return object;
@@ -247,9 +245,9 @@ void *_rxGCAtomicDefaultInstanceCallback(void *object, RpGameCubeRenderMesh *ren
  * existing instanced data, then lights and renders it */
 static RwBool _rxGCAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *params) {
     RpAtomic *atomic = params->dataParam;
-    RxGameCubeAllInOneData *nodeData = self->privateData;
+    _rxGameCubeAllInOneNodeData *nodeData = self->privateData;
     RpGeometry *geometry;
-    RpGameCubeRenderMesh renderMesh;
+    RxGameCubePipeData renderMesh;
 
     geometry = atomic->geometry;
     renderMesh.nodeData = nodeData;
@@ -267,47 +265,47 @@ static RwBool _rxGCAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNode
         }
 
         if (geometry->numMorphTargets != 1) {
-            renderMesh.repEntry = atomic->repEntry;
+            renderMesh.resEntry = atomic->repEntry;
         } else {
-            renderMesh.repEntry = geometry->repEntry;
+            renderMesh.resEntry = geometry->repEntry;
         }
         renderMesh.meshHeader = geometry->mesh;
-        renderMesh.geometryFlags = geometry->flags;
+        renderMesh.flags = geometry->flags;
 
         /* instanced data of an older mesh is destroyed */
-        if (renderMesh.repEntry != NULL &&
-            ((RpGameCubeInstanceData *)(renderMesh.repEntry + 1))->serialNum !=
+        if (renderMesh.resEntry != NULL &&
+            ((RxGameCubeVertexBuffer *)(renderMesh.resEntry + 1))->serialNumber !=
                 meshHeader->serialNum) {
-            RwResourcesFreeResEntry(renderMesh.repEntry);
-            renderMesh.repEntry = NULL;
+            RwResourcesFreeResEntry(renderMesh.resEntry);
+            renderMesh.resEntry = NULL;
         }
 
-        if (renderMesh.repEntry != NULL) {
-            if (!RXGAMECUBEALLINONECALL(nodeData->reinstanceCallBack, atomic, &renderMesh)) {
+        if (renderMesh.resEntry != NULL) {
+            if (!RXGAMECUBEALLINONECALL(nodeData->reinstanceCallback, atomic, &renderMesh)) {
                 return FALSE;
             }
-            RwResourcesUseResEntry(renderMesh.repEntry);
+            RwResourcesUseResEntry(renderMesh.resEntry);
         } else {
-            if (!RXGAMECUBEALLINONECALL(nodeData->instanceCallBack, atomic, &renderMesh)) {
+            if (!RXGAMECUBEALLINONECALL(nodeData->instanceCallback, atomic, &renderMesh)) {
                 return FALSE;
             }
-            if (!RXGAMECUBEALLINONECALL(nodeData->reinstanceCallBack, atomic, &renderMesh)) {
+            if (!RXGAMECUBEALLINONECALL(nodeData->reinstanceCallback, atomic, &renderMesh)) {
                 return FALSE;
             }
         }
     } else {
-        renderMesh.repEntry = geometry->repEntry;
+        renderMesh.resEntry = geometry->repEntry;
         renderMesh.meshHeader = geometry->mesh;
-        renderMesh.geometryFlags = geometry->flags;
-        if (!RXGAMECUBEALLINONECALL(nodeData->reinstanceCallBack, atomic, &renderMesh)) {
+        renderMesh.flags = geometry->flags;
+        if (!RXGAMECUBEALLINONECALL(nodeData->reinstanceCallback, atomic, &renderMesh)) {
             return FALSE;
         }
     }
 
-    if (!RXGAMECUBEALLINONECALL(nodeData->lightingCallBack, atomic, &renderMesh)) {
+    if (!RXGAMECUBEALLINONECALL(nodeData->lightingCallback, atomic, &renderMesh)) {
         return FALSE;
     }
-    if (!RXGAMECUBEALLINONECALL(nodeData->renderCallBack, atomic, &renderMesh)) {
+    if (!RXGAMECUBEALLINONECALL(nodeData->renderCallback, atomic, &renderMesh)) {
         return FALSE;
     }
     return TRUE;
@@ -315,12 +313,12 @@ static RwBool _rxGCAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNode
 
 /* Installs the default callbacks in a new atomic all-in-one node */
 static RwBool _rxGCAtomicAllInOnePipelineInit(RxPipelineNode *self) {
-    RxGameCubeAllInOneData *nodeData = self->privateData;
+    _rxGameCubeAllInOneNodeData *nodeData = self->privateData;
 
-    nodeData->instanceCallBack = _rxGCAtomicDefaultInstanceCallback;
-    nodeData->reinstanceCallBack = (RxGameCubeAllInOneCallBack)_rxGCAtomicDefaultReinstanceCallback;
-    nodeData->lightingCallBack = _rxGCAtomicDefaultLightingCallback;
-    nodeData->renderCallBack = _rxGCDefaultRenderCallback;
+    nodeData->instanceCallback = _rxGCAtomicDefaultInstanceCallback;
+    nodeData->reinstanceCallback = (RxGameCubeAllInOneCallBack)_rxGCAtomicDefaultReinstanceCallback;
+    nodeData->lightingCallback = _rxGCAtomicDefaultLightingCallback;
+    nodeData->renderCallback = _rxGCDefaultRenderCallback;
     return TRUE;
 }
 
@@ -331,7 +329,7 @@ RxNodeDefinition *RxNodeDefinitionGetGameCubeAtomicAllInOne(void) {
         lbl_8056D8B0,
         {_rxGCAtomicAllInOneNode, NULL, NULL, _rxGCAtomicAllInOnePipelineInit, NULL, NULL, NULL},
         {0, NULL, NULL, 0, NULL},
-        sizeof(RxGameCubeAllInOneData),
+        sizeof(_rxGameCubeAllInOneNodeData),
         rxNODEDEFCONST,
         0,
     };

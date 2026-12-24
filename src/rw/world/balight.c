@@ -10,15 +10,15 @@
 #define rwSTREAMLIGHTCONEVERSION 0x30300
 
 /* The stream header of a light (0x18 bytes) */
-typedef struct LightChunk {
+typedef struct RpLightChunkInfo {
     /* 0x00 */ RwReal radius;
     /* 0x04 */ RwReal red;
     /* 0x08 */ RwReal green;
     /* 0x0C */ RwReal blue;
     /* 0x10 */ RwReal minusCosAngle;
     /* 0x14 */ RwUInt32 typeAndFlags; /* the type in bits 16-23, the flags in the low byte */
-} LightChunk;
-CHECK_SIZEOF(LightChunk, 0x18);
+} RpLightChunkInfo;
+CHECK_SIZEOF(RpLightChunkInfo, 0x18);
 
 /* The light module's globals in the engine (inferred) */
 typedef struct LightGlobals {
@@ -50,7 +50,7 @@ static void *LightSync(void *object) {
 
 /* Sets a light's radius */
 RpLight *RpLightSetRadius(RpLight *light, RwReal radius) {
-    RwFrame *frame = light->object.parent;
+    RwFrame *frame = light->object.object.parent;
 
     light->radius = radius;
     if (frame != NULL) {
@@ -63,9 +63,9 @@ RpLight *RpLightSetRadius(RpLight *light, RwReal radius) {
 RpLight *RpLightSetColor(RpLight *light, const RwRGBAReal *color) {
     light->color = *color;
     if (light->color.red == light->color.green && light->color.red == light->color.blue) {
-        light->object.privateFlags = rpLIGHTPRIVATENOCHROMA;
+        light->object.object.privateFlags = rpLIGHTPRIVATENOCHROMA;
     } else {
-        light->object.privateFlags = 0;
+        light->object.object.privateFlags = 0;
     }
     return light;
 }
@@ -104,7 +104,7 @@ RwInt32 RpLightRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCall
 RpLight *RpLightStreamRead(RwStream *stream) {
     RwUInt32 length;
     RwUInt32 version;
-    LightChunk header;
+    RpLightChunkInfo header;
     RpLight *light;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &length, &version)) {
@@ -133,11 +133,11 @@ RpLight *RpLightStreamRead(RwStream *stream) {
             light->minusCosAngle = header.minusCosAngle;
         }
         if (light->color.red == light->color.green && light->color.red == light->color.blue) {
-            light->object.privateFlags = rpLIGHTPRIVATENOCHROMA;
+            light->object.object.privateFlags = rpLIGHTPRIVATENOCHROMA;
         } else {
-            light->object.privateFlags = 0;
+            light->object.object.privateFlags = 0;
         }
-        light->object.flags = header.typeAndFlags;
+        light->object.object.flags = header.typeAndFlags;
 
         if (_rwPluginRegistryReadDataChunks(&lightTKList, stream, light) == NULL) {
             return NULL;
@@ -161,20 +161,20 @@ RpLight *RpLightCreate(RwInt32 type) {
     if (light == NULL) {
         return NULL;
     }
-    RWOBJECTINITIALIZE(&light->object, rpLIGHT, type);
-    light->sync = LightSync;
+    RWOBJECTINITIALIZE(&light->object.object, rpLIGHT, type);
+    light->object.sync = LightSync;
     light->radius = 0.0f;
     light->minusCosAngle = 0.0f;
     light->color.red = 1.0f;
     light->color.green = 1.0f;
     light->color.blue = 1.0f;
     light->color.alpha = 1.0f;
-    light->object.privateFlags = rpLIGHTPRIVATENOCHROMA;
+    light->object.object.privateFlags = rpLIGHTPRIVATENOCHROMA;
     rwLinkListInitialize(&light->WorldSectorsInLight);
     light->inWorld.prev = NULL;
     light->inWorld.next = NULL;
     light->lightFrame = RwEngineInstance->lightFrame - 1;
-    light->object.flags = rpLIGHTLIGHTATOMICS | rpLIGHTLIGHTWORLD;
+    light->object.object.flags = rpLIGHTLIGHTATOMICS | rpLIGHTLIGHTWORLD;
     _rwPluginRegistryInitObject(&lightTKList, light);
     return light;
 }

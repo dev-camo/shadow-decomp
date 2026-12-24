@@ -103,8 +103,8 @@ static RpAtomic *fn_80039398(RpAtomic *atomic, void *data) {
 
 /* Clears the render flag of the atomic unless it has the flag lbl_805F1A88. */
 static RpAtomic *fn_80039380(RpAtomic *atomic, void *data) {
-    if (!(atomic->object.flags & lbl_805F1A88)) {
-        atomic->object.flags &= ~rpATOMICRENDER;
+    if (!(RpAtomicGetFlags(atomic) & lbl_805F1A88)) {
+        RpAtomicSetFlags(atomic, RpAtomicGetFlags(atomic) & ~rpATOMICRENDER);
     }
     return atomic;
 }
@@ -129,7 +129,7 @@ static inline RwFrame *GetNextChild(RwFrame *frame, RwFrame *child) {
  * must have a geometry (not checked). */
 static RpAtomic *fn_80039288(RpAtomic *atomic, void *data) {
     RwFrame *frame = static_cast<RwFrame *>(data);
-    RwFrame *atomicFrame = static_cast<RwFrame *>(atomic->object.parent);
+    RwFrame *atomicFrame = RpAtomicGetFrame(atomic);
     RpGeometry *geometry = atomic->geometry;
     RpSkin *skin = RpSkinGeometryGetSkin(geometry);
     if (skin != NULL) {
@@ -147,21 +147,21 @@ static RpAtomic *fn_80039288(RpAtomic *atomic, void *data) {
 #endif
                 if (*boneIndices++ == s_boneIndex || *boneIndices++ == s_boneIndex ||
                     *boneIndices++ == s_boneIndex || *boneIndices++ == s_boneIndex) {
-                    atomic->object.flags &= ~rpATOMICRENDER;
+                    RpAtomicSetFlags(atomic, RpAtomicGetFlags(atomic) & ~rpATOMICRENDER);
                     break;
                 }
             }
         }
     } else if (frame == atomicFrame || GetNextChild(frame, atomicFrame) != NULL) {
-        atomic->object.flags &= ~rpATOMICRENDER;
+        RpAtomicSetFlags(atomic, RpAtomicGetFlags(atomic) & ~rpATOMICRENDER);
     }
     return atomic;
 }
 
 /* Sets the render flag of the atomic unless it has the flag lbl_805F1A88. */
 static RpAtomic *fn_80039270(RpAtomic *atomic, void *data) {
-    if (!(atomic->object.flags & lbl_805F1A88)) {
-        atomic->object.flags |= rpATOMICRENDER;
+    if (!(RpAtomicGetFlags(atomic) & lbl_805F1A88)) {
+        RpAtomicSetFlags(atomic, RpAtomicGetFlags(atomic) | rpATOMICRENDER);
     }
     return atomic;
 }
@@ -171,7 +171,7 @@ static RpAtomic *fn_80039270(RpAtomic *atomic, void *data) {
  * must have a geometry (not checked). */
 static RpAtomic *fn_80039178(RpAtomic *atomic, void *data) {
     RwFrame *frame = static_cast<RwFrame *>(data);
-    RwFrame *atomicFrame = static_cast<RwFrame *>(atomic->object.parent);
+    RwFrame *atomicFrame = RpAtomicGetFrame(atomic);
     RpGeometry *geometry = atomic->geometry;
     RpSkin *skin = RpSkinGeometryGetSkin(geometry);
     if (skin != NULL) {
@@ -189,13 +189,13 @@ static RpAtomic *fn_80039178(RpAtomic *atomic, void *data) {
 #endif
                 if (*boneIndices++ == s_boneIndex || *boneIndices++ == s_boneIndex ||
                     *boneIndices++ == s_boneIndex || *boneIndices++ == s_boneIndex) {
-                    atomic->object.flags |= rpATOMICRENDER;
+                    RpAtomicSetFlags(atomic, RpAtomicGetFlags(atomic) | rpATOMICRENDER);
                     break;
                 }
             }
         }
     } else if (frame == atomicFrame || GetNextChild(frame, atomicFrame) != NULL) {
-        atomic->object.flags |= rpATOMICRENDER;
+        RpAtomicSetFlags(atomic, RpAtomicGetFlags(atomic) | rpATOMICRENDER);
     }
     return atomic;
 }

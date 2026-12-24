@@ -68,11 +68,11 @@ static RpAtomic *fn_80167944(RpAtomic *atomic, void *data) {
             bool incomplete = entry.category == -1 || entry.id == -1 || entry.flag == -1;
             if (!incomplete) {
                 if (!(entry.flag & 2)) {
-                    RwUInt32 flags = atomic->object.flags & ~rpATOMICRENDER;
+                    RwUInt32 flags = RpAtomicGetFlags(atomic) & ~rpATOMICRENDER;
                     flags |= lbl_805F1A88;
-                    atomic->object.flags = flags;
+                    RpAtomicSetFlags(atomic, flags);
                 }
-                RwFrame *frame = static_cast<RwFrame *>(atomic->object.parent);
+                RwFrame *frame = RpAtomicGetFrame(atomic);
                 copyFrameMatrix(entry.matrix, frame);
                 entry.frame = frame;
                 entries->push_back(entry);

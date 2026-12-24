@@ -18,21 +18,21 @@
 #define INDEXTYPE(count) ((count) >= 255 ? rwGCNAT_INDEX16 : rwGCNAT_INDEX8)
 
 /* the vertex descriptor of the geometry that is being instanced */
-static RpGameCubeVertexDescBuilder VtxDesc;
+static rwVertexDescriptor VtxDesc;
 
 /* Builds the distinct values of a geometry's vertex streams and each mesh's indices into them.
  * Returns TRUE on success. */
 static RwBool ReconditionVertexIndexData(RpGeometry *geometry,
-                                         RpGameCubeBuiltStream **vertexDataRemapped,
+                                         rwGCNVtxDataRemapped **vertexDataRemapped,
                                          rwGCNIndexDataRemapped ***indexDataRemapped) {
-    RpGameCubeStreamSource vtxData[16];
-    RpGameCubeStreamRemap *vertexDataMaps;
+    rwGCNVtxData vtxData[16];
+    rwGCNVtxDataMap *vertexDataMaps;
     rwGCNIndexData *indexData;
     RpMorphTarget *morphTarget;
     RwInt32 numEntries;
     RwInt32 numMeshes;
     RwInt32 i;
-    RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
+    RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
 
     if (vtxFmt == NULL) {
         vtxFmt = _rpGameCubeVtxFmtGetDefault();
@@ -42,25 +42,25 @@ static RwBool ReconditionVertexIndexData(RpGeometry *geometry,
     numEntries = 0;
     vtxData[numEntries].data = morphTarget->verts;
     vtxData[numEntries].type = rwDATATYPE_V3D;
-    vtxData[numEntries].dependencies[0] = -1;
+    vtxData[numEntries].dep[0] = -1;
     numEntries++;
     if (geometry->flags & rpGEOMETRYNORMALS) {
         vtxData[numEntries].data = morphTarget->normals;
         vtxData[numEntries].type = rwDATATYPE_V3D;
-        vtxData[numEntries].dependencies[0] = -1;
+        vtxData[numEntries].dep[0] = -1;
         numEntries++;
     }
     if (geometry->flags & rpGEOMETRYPRELIT) {
         vtxData[numEntries].data = geometry->preLitLum;
         vtxData[numEntries].type = rwDATATYPE_INT32;
-        vtxData[numEntries].dependencies[0] = -1;
+        vtxData[numEntries].dep[0] = -1;
         numEntries++;
     }
     if (geometry->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         for (i = 0; i < geometry->numTexCoordSets; i++) {
             vtxData[numEntries].data = geometry->texCoords[i];
             vtxData[numEntries].type = rwDATATYPE_V2D;
-            vtxData[numEntries].dependencies[0] = -1;
+            vtxData[numEntries].dep[0] = -1;
             numEntries++;
         }
     }
@@ -123,10 +123,10 @@ static RwBool ReconditionVertexIndexData(RpGeometry *geometry,
 
 /* Describes a geometry's vertices to GX: positions, normals (or normals, binormals and tangents),
  * prelit colours and texture coordinates, each indexed into its distinct values */
-static RpGameCubeVertexDescBuilder *
-VtxDescInitOptimized(RpGeometry *geometry, RpGameCubeBuiltStream *vertexDataRemapped) {
+static rwVertexDescriptor *VtxDescInitOptimized(RpGeometry *geometry,
+                                                rwGCNVtxDataRemapped *vertexDataRemapped) {
     RwUInt32 numAttr;
-    RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
+    RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
     RwInt32 j;
 
     if (vtxFmt == NULL) {
@@ -135,41 +135,39 @@ VtxDescInitOptimized(RpGeometry *geometry, RpGameCubeBuiltStream *vertexDataRema
 
     _rwVertexDescriptorInit(&VtxDesc);
     _rwGCNVertexDescSetVAT(&VtxDesc, 0);
-    _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_POS, rwGCNCC_POS_XYZ, vtxFmt->posType,
+    _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_POS, rwGCNCC_POS_XYZ, vtxFmt->pos,
                                    vtxFmt->posFrac);
     numAttr = 0;
     _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_POS,
-                                   INDEXTYPE(vertexDataRemapped[numAttr].count));
+                                   INDEXTYPE(vertexDataRemapped[numAttr].num));
     numAttr++;
 
     if (geometry->flags & rpGEOMETRYNORMALS) {
-        if (vtxFmt->normalNbt != 0) {
-            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_NBT, rwGCNCC_NRM_NBT,
-                                           vtxFmt->normalType, 0);
+        if (vtxFmt->nbt != 0) {
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_NBT, rwGCNCC_NRM_NBT, vtxFmt->norm, 0);
             _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_NBT,
-                                           INDEXTYPE(vertexDataRemapped[numAttr].count));
+                                           INDEXTYPE(vertexDataRemapped[numAttr].num));
         } else {
-            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_NRM, rwGCNCC_NRM_XYZ,
-                                           vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_NRM, rwGCNCC_NRM_XYZ, vtxFmt->norm, 0);
             _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_NRM,
-                                           INDEXTYPE(vertexDataRemapped[numAttr].count));
+                                           INDEXTYPE(vertexDataRemapped[numAttr].num));
         }
         numAttr++;
     }
     if (geometry->flags & rpGEOMETRYPRELIT) {
         _rwGCNVertexDescSetElementAttr(
-            &VtxDesc, rwGCNVA_CLR0,
-            vtxFmt->colorType > rpRGBX8 ? rwGCNCC_CLR_RGBA : rwGCNCC_CLR_RGB, vtxFmt->colorType, 0);
+            &VtxDesc, rwGCNVA_CLR0, vtxFmt->preLight > rpRGBX8 ? rwGCNCC_CLR_RGBA : rwGCNCC_CLR_RGB,
+            vtxFmt->preLight, 0);
         _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_CLR0,
-                                       INDEXTYPE(vertexDataRemapped[numAttr].count));
+                                       INDEXTYPE(vertexDataRemapped[numAttr].num));
         numAttr++;
     }
     if (geometry->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         for (j = 0; j < geometry->numTexCoordSets; j++) {
             _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_TEX0 + j, rwGCNCC_TEX_ST,
-                                           vtxFmt->texCoordType[j], vtxFmt->texCoordFrac[j]);
+                                           vtxFmt->texCoord[j], vtxFmt->texCoordFrac[j]);
             _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_TEX0 + j,
-                                           INDEXTYPE(vertexDataRemapped[numAttr].count));
+                                           INDEXTYPE(vertexDataRemapped[numAttr].num));
             numAttr++;
         }
     }
@@ -182,13 +180,13 @@ VtxDescInitOptimized(RpGeometry *geometry, RpGameCubeBuiltStream *vertexDataRema
  * function and the three like it look the vertex format up without using it (calls at USA (GUPE8P)
  * 0x8046B7F8, 0x8046BC60, 0x8046C10C and 0x8046C3C4), and so does ReconditionVertexIndexData
  * (0x8046B140). */
-static inline void VertexDataSetupOptimized(RpGameCubeVertexSource *vtxBufferData,
-                                            RpGameCubeBuiltStream *vtxDataRemapped,
+static inline void VertexDataSetupOptimized(rwGCNVertexBufferData *vtxBufferData,
+                                            rwGCNVtxDataRemapped *vtxDataRemapped,
                                             RpGeometry *geometry) {
     RwUInt32 numElements;
     RwUInt32 flags = geometry->flags;
     RwUInt8 numTexCoords = geometry->numTexCoordSets;
-    RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
+    RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
     RwUInt32 i;
 
     if (vtxFmt == NULL) {
@@ -196,22 +194,22 @@ static inline void VertexDataSetupOptimized(RpGameCubeVertexSource *vtxBufferDat
     }
 
     numElements = 0;
-    vtxBufferData->numElements[GX_VA_POS] = vtxDataRemapped[numElements].count;
+    vtxBufferData->num[GX_VA_POS] = vtxDataRemapped[numElements].num;
     vtxBufferData->data[GX_VA_POS] = vtxDataRemapped[numElements].data;
     numElements++;
     if (flags & rpGEOMETRYNORMALS) {
-        vtxBufferData->numElements[GX_VA_NRM] = vtxDataRemapped[numElements].count;
+        vtxBufferData->num[GX_VA_NRM] = vtxDataRemapped[numElements].num;
         vtxBufferData->data[GX_VA_NRM] = vtxDataRemapped[numElements].data;
         numElements++;
     }
     if (flags & rpGEOMETRYPRELIT) {
-        vtxBufferData->numElements[GX_VA_CLR0] = vtxDataRemapped[numElements].count;
+        vtxBufferData->num[GX_VA_CLR0] = vtxDataRemapped[numElements].num;
         vtxBufferData->data[GX_VA_CLR0] = vtxDataRemapped[numElements].data;
         numElements++;
     }
     if (flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         for (i = 0; i < numTexCoords; i++) {
-            vtxBufferData->numElements[GX_VA_TEX0 + i] = vtxDataRemapped[numElements].count;
+            vtxBufferData->num[GX_VA_TEX0 + i] = vtxDataRemapped[numElements].num;
             vtxBufferData->data[GX_VA_TEX0 + i] = vtxDataRemapped[numElements].data;
             numElements++;
         }
@@ -219,13 +217,13 @@ static inline void VertexDataSetupOptimized(RpGameCubeVertexSource *vtxBufferDat
 }
 
 /* Sets where a display list's indices come from: a mesh's remapped indices for each stream */
-static inline void IndexDataSetupOptimized(RpGameCubeIndexSource *indexBufferData,
+static inline void IndexDataSetupOptimized(rwGCNDisplayListData *indexBufferData,
                                            rwGCNIndexDataRemapped *indexDataRemapped,
                                            RpGeometry *geometry) {
     RwUInt32 numElements;
     RwUInt32 flags = geometry->flags;
     RwUInt8 numTexCoords = geometry->numTexCoordSets;
-    RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
+    RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
     RwUInt32 i;
 
     if (vtxFmt == NULL) {
@@ -233,19 +231,19 @@ static inline void IndexDataSetupOptimized(RpGameCubeIndexSource *indexBufferDat
     }
 
     numElements = 0;
-    indexBufferData->indices[GX_VA_POS] = indexDataRemapped[numElements].indices;
+    indexBufferData->data[GX_VA_POS] = indexDataRemapped[numElements].indices;
     numElements++;
     if (flags & rpGEOMETRYNORMALS) {
-        indexBufferData->indices[GX_VA_NRM] = indexDataRemapped[numElements].indices;
+        indexBufferData->data[GX_VA_NRM] = indexDataRemapped[numElements].indices;
         numElements++;
     }
     if (flags & rpGEOMETRYPRELIT) {
-        indexBufferData->indices[GX_VA_CLR0] = indexDataRemapped[numElements].indices;
+        indexBufferData->data[GX_VA_CLR0] = indexDataRemapped[numElements].indices;
         numElements++;
     }
     if (flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         for (i = 0; i < numTexCoords; i++) {
-            indexBufferData->indices[GX_VA_TEX0 + i] = indexDataRemapped[numElements].indices;
+            indexBufferData->data[GX_VA_TEX0 + i] = indexDataRemapped[numElements].indices;
             numElements++;
         }
     }
@@ -262,12 +260,12 @@ RwResEntry *_rwDlGeometryInstanceOptimized(RpGeometry *geometry, void *owner,
     RwUInt32 vBufferSize;
     RwResEntry *resEntry;
     void *memory;
-    RpGameCubeInstanceData *vbHeader;
-    RpGameCubeDisplayList *displayLists;
-    RpGameCubeBuiltStream *vertexDataRemapped;
+    RxGameCubeVertexBuffer *vbHeader;
+    RxGameCubeDisplayList *displayLists;
+    rwGCNVtxDataRemapped *vertexDataRemapped;
     rwGCNIndexDataRemapped **indexDataRemapped;
-    RpGameCubeVertexDescBuilder *vtxDesc;
-    RpGameCubeVertexSource vtxBufData;
+    rwVertexDescriptor *vtxDesc;
+    rwGCNVertexBufferData vtxBufData;
     RwUInt8 primTypeVAT;
     RwUInt32 numStrips;
     RwUInt32 numIndices;
@@ -278,7 +276,7 @@ RwResEntry *_rwDlGeometryInstanceOptimized(RpGeometry *geometry, void *owner,
 
     /* the vertex buffer's header, the display list records, then the display lists */
     vBufferHeaderSize = _rwGCNVertexBufferHeaderGetSize(vtxDesc);
-    displayListSize = geometry->mesh->numMeshes * sizeof(RpGameCubeDisplayList);
+    displayListSize = geometry->mesh->numMeshes * sizeof(RxGameCubeDisplayList);
     size = vBufferHeaderSize + displayListSize;
     /* room to align the display list data to 32 bytes */
     size += 31;
@@ -313,13 +311,13 @@ RwResEntry *_rwDlGeometryInstanceOptimized(RpGeometry *geometry, void *owner,
     memory = resEntry + 1;
     memset(memory, 0, size);
     vbHeader = memory;
-    vbHeader->syncToken = _RwDlTokenLastSeen;
-    vbHeader->serialNum = geometry->mesh->serialNum;
+    vbHeader->token = _RwDlTokenLastSeen;
+    vbHeader->serialNumber = geometry->mesh->serialNum;
     vbHeader->flags = 0;
     /* whether the prelit colours have alpha: from the vertex format, or without one from whether
      * any vertex is translucent */
     if (geometry->flags & rpGEOMETRYPRELIT) {
-        RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
+        RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
 
         if (vtxFmt == NULL) {
             RwInt32 i;
@@ -331,7 +329,7 @@ RwResEntry *_rwDlGeometryInstanceOptimized(RpGeometry *geometry, void *owner,
                     break;
                 }
             }
-        } else if (vtxFmt->colorType > rpRGBX8) {
+        } else if (vtxFmt->preLight > rpRGBX8) {
             vbHeader->flags |= rpGAMECUBEINSTANCEPRELITALPHA;
         } else {
             vbHeader->flags &= ~rpGAMECUBEINSTANCEPRELITALPHA;
@@ -345,7 +343,7 @@ RwResEntry *_rwDlGeometryInstanceOptimized(RpGeometry *geometry, void *owner,
     for (i = 0; i < geometry->mesh->numMeshes; i++) {
         RwUInt32 displayListstride;
         RwUInt32 displayListSize;
-        RpGameCubeIndexSource displayListData;
+        rwGCNDisplayListData displayListData;
 
         if (geometry->flags & rpGEOMETRYTRISTRIP) {
             _rwGCNTriStripGetStats(indexDataRemapped[i][0].indices,
@@ -381,10 +379,10 @@ RwResEntry *_rwDlGeometryInstanceOptimized(RpGeometry *geometry, void *owner,
 }
 
 /* Describes a geometry's vertices to GX with every attribute indexed by vertex */
-static RpGameCubeVertexDescBuilder *VtxDescInitFast(RpGeometry *geometry) {
+static rwVertexDescriptor *VtxDescInitFast(RpGeometry *geometry) {
     RwUInt32 numAttr;
     RwUInt32 numVerts = geometry->numVertices;
-    RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
+    RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
     RwInt32 j;
 
     if (vtxFmt == NULL) {
@@ -393,35 +391,33 @@ static RpGameCubeVertexDescBuilder *VtxDescInitFast(RpGeometry *geometry) {
 
     _rwVertexDescriptorInit(&VtxDesc);
     _rwGCNVertexDescSetVAT(&VtxDesc, 0);
-    _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_POS, rwGCNCC_POS_XYZ, vtxFmt->posType,
+    _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_POS, rwGCNCC_POS_XYZ, vtxFmt->pos,
                                    vtxFmt->posFrac);
     numAttr = 0;
     _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_POS, INDEXTYPE(numVerts));
     numAttr++;
 
     if (geometry->flags & rpGEOMETRYNORMALS) {
-        if (vtxFmt->normalNbt != 0) {
-            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_NBT, rwGCNCC_NRM_NBT,
-                                           vtxFmt->normalType, 0);
+        if (vtxFmt->nbt != 0) {
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_NBT, rwGCNCC_NRM_NBT, vtxFmt->norm, 0);
             _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_NBT, INDEXTYPE(numVerts));
         } else {
-            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_NRM, rwGCNCC_NRM_XYZ,
-                                           vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_NRM, rwGCNCC_NRM_XYZ, vtxFmt->norm, 0);
             _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_NRM, INDEXTYPE(numVerts));
         }
         numAttr++;
     }
     if (geometry->flags & rpGEOMETRYPRELIT) {
         _rwGCNVertexDescSetElementAttr(
-            &VtxDesc, rwGCNVA_CLR0,
-            vtxFmt->colorType > rpRGBX8 ? rwGCNCC_CLR_RGBA : rwGCNCC_CLR_RGB, vtxFmt->colorType, 0);
+            &VtxDesc, rwGCNVA_CLR0, vtxFmt->preLight > rpRGBX8 ? rwGCNCC_CLR_RGBA : rwGCNCC_CLR_RGB,
+            vtxFmt->preLight, 0);
         _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_CLR0, INDEXTYPE(numVerts));
         numAttr++;
     }
     if (geometry->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         for (j = 0; j < geometry->numTexCoordSets; j++) {
             _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_TEX0 + j, rwGCNCC_TEX_ST,
-                                           vtxFmt->texCoordType[j], vtxFmt->texCoordFrac[j]);
+                                           vtxFmt->texCoord[j], vtxFmt->texCoordFrac[j]);
             _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_TEX0 + j, INDEXTYPE(numVerts));
             numAttr++;
         }
@@ -434,11 +430,10 @@ static RpGameCubeVertexDescBuilder *VtxDescInitFast(RpGeometry *geometry) {
 /* Sets where the vertex buffer's elements come from: the geometry's own arrays. The debug build has
  * numElements here too. Nothing reads it; that it is counted, as in VertexDataSetupOptimized, is
  * inferred. */
-static inline void VertexDataFastSetup(RpGameCubeVertexSource *vtxBufferData,
-                                       RpGeometry *geometry) {
+static inline void VertexDataFastSetup(rwGCNVertexBufferData *vtxBufferData, RpGeometry *geometry) {
     RwUInt32 numElements;
     RpMorphTarget *morphTarget;
-    RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
+    RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
     RwInt32 i;
 
     if (vtxFmt == NULL) {
@@ -447,22 +442,22 @@ static inline void VertexDataFastSetup(RpGameCubeVertexSource *vtxBufferData,
 
     numElements = 0;
     morphTarget = geometry->morphTarget;
-    vtxBufferData->numElements[GX_VA_POS] = geometry->numVertices;
+    vtxBufferData->num[GX_VA_POS] = geometry->numVertices;
     vtxBufferData->data[GX_VA_POS] = morphTarget->verts;
     numElements++;
     if (geometry->flags & rpGEOMETRYNORMALS) {
-        vtxBufferData->numElements[GX_VA_NRM] = geometry->numVertices;
+        vtxBufferData->num[GX_VA_NRM] = geometry->numVertices;
         vtxBufferData->data[GX_VA_NRM] = morphTarget->normals;
         numElements++;
     }
     if (geometry->flags & rpGEOMETRYPRELIT) {
-        vtxBufferData->numElements[GX_VA_CLR0] = geometry->numVertices;
+        vtxBufferData->num[GX_VA_CLR0] = geometry->numVertices;
         vtxBufferData->data[GX_VA_CLR0] = geometry->preLitLum;
         numElements++;
     }
     if (geometry->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         for (i = 0; i < geometry->numTexCoordSets; i++) {
-            vtxBufferData->numElements[GX_VA_TEX0 + i] = geometry->numVertices;
+            vtxBufferData->num[GX_VA_TEX0 + i] = geometry->numVertices;
             vtxBufferData->data[GX_VA_TEX0 + i] = geometry->texCoords[i];
             numElements++;
         }
@@ -470,25 +465,25 @@ static inline void VertexDataFastSetup(RpGameCubeVertexSource *vtxBufferData,
 }
 
 /* Sets where a display list's indices come from: the mesh's own indices for every stream */
-static inline void IndexDataSetupFast(RpGameCubeIndexSource *indexBufferData,
-                                      RxVertexIndex *indices, RpGeometry *geometry) {
-    RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
+static inline void IndexDataSetupFast(rwGCNDisplayListData *indexBufferData, RxVertexIndex *indices,
+                                      RpGeometry *geometry) {
+    RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
     RwInt32 i;
 
     if (vtxFmt == NULL) {
         vtxFmt = _rpGameCubeVtxFmtGetDefault();
     }
 
-    indexBufferData->indices[GX_VA_POS] = indices;
+    indexBufferData->data[GX_VA_POS] = indices;
     if (geometry->flags & rpGEOMETRYNORMALS) {
-        indexBufferData->indices[GX_VA_NRM] = indices;
+        indexBufferData->data[GX_VA_NRM] = indices;
     }
     if (geometry->flags & rpGEOMETRYPRELIT) {
-        indexBufferData->indices[GX_VA_CLR0] = indices;
+        indexBufferData->data[GX_VA_CLR0] = indices;
     }
     if (geometry->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         for (i = 0; i < geometry->numTexCoordSets; i++) {
-            indexBufferData->indices[GX_VA_TEX0 + i] = indices;
+            indexBufferData->data[GX_VA_TEX0 + i] = indices;
         }
     }
 }
@@ -505,10 +500,10 @@ RwResEntry *_rwDlGeometryInstanceFast(RpGeometry *geometry, void *owner,
     RwUInt32 vBufferSize;
     RwResEntry *resEntry;
     void *memory;
-    RpGameCubeInstanceData *vbHeader;
-    RpGameCubeDisplayList *displayLists;
-    RpGameCubeVertexDescBuilder *vtxDesc;
-    RpGameCubeVertexSource vtxBufData;
+    RxGameCubeVertexBuffer *vbHeader;
+    RxGameCubeDisplayList *displayLists;
+    rwVertexDescriptor *vtxDesc;
+    rwGCNVertexBufferData vtxBufData;
     RwUInt8 primTypeVAT;
     RwUInt32 numIndices;
 
@@ -517,7 +512,7 @@ RwResEntry *_rwDlGeometryInstanceFast(RpGeometry *geometry, void *owner,
 
     /* the vertex buffer's header, the display list records, then the display lists */
     vBufferHeaderSize = _rwGCNVertexBufferHeaderGetSize(vtxDesc);
-    displayListSize = geometry->mesh->numMeshes * sizeof(RpGameCubeDisplayList);
+    displayListSize = geometry->mesh->numMeshes * sizeof(RxGameCubeDisplayList);
     size = vBufferHeaderSize + displayListSize;
     /* room to align the display list data to 32 bytes */
     size += 31;
@@ -549,13 +544,13 @@ RwResEntry *_rwDlGeometryInstanceFast(RpGeometry *geometry, void *owner,
     memory = resEntry + 1;
     memset(memory, 0, size);
     vbHeader = memory;
-    vbHeader->syncToken = _RwDlTokenLastSeen;
-    vbHeader->serialNum = geometry->mesh->serialNum;
+    vbHeader->token = _RwDlTokenLastSeen;
+    vbHeader->serialNumber = geometry->mesh->serialNum;
     vbHeader->flags = 0;
     /* whether the prelit colours have alpha: from the vertex format, or without one from whether
      * any vertex is translucent */
     if (geometry->flags & rpGEOMETRYPRELIT) {
-        RpGameCubeVertexFormat *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
+        RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
 
         if (vtxFmt == NULL) {
             RwInt32 i;
@@ -567,7 +562,7 @@ RwResEntry *_rwDlGeometryInstanceFast(RpGeometry *geometry, void *owner,
                     break;
                 }
             }
-        } else if (vtxFmt->colorType > rpRGBX8) {
+        } else if (vtxFmt->preLight > rpRGBX8) {
             vbHeader->flags |= rpGAMECUBEINSTANCEPRELITALPHA;
         } else {
             vbHeader->flags &= ~rpGAMECUBEINSTANCEPRELITALPHA;
@@ -580,7 +575,7 @@ RwResEntry *_rwDlGeometryInstanceFast(RpGeometry *geometry, void *owner,
     memory = (void *)OSRoundUp32B(memory);
     for (i = 0; i < geometry->mesh->numMeshes; i++) {
         RwUInt32 displayListSize;
-        RpGameCubeIndexSource displayListData;
+        rwGCNDisplayListData displayListData;
 
         numIndices = MESHES(geometry->mesh)[i].numIndices;
         displayListSize = _rwGCNDisplayListGetSize(vtxDesc, 1, numIndices);

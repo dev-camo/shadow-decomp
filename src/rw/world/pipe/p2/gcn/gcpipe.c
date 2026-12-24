@@ -7,34 +7,34 @@
 RwInt32 _RwDlPreInstanceOptimize = 1; /* the instancing optimisation mode */
 
 void _rxGCResEntryWaitDone(RwResEntry *resEntry) {
-    RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(resEntry + 1);
+    RxGameCubeVertexBuffer *vbHeader = (RxGameCubeVertexBuffer *)(resEntry + 1);
 
-    RPGAMECUBEWAITDRAWSYNC(vbHeader->syncToken);
+    RPGAMECUBEWAITDRAWSYNC(vbHeader->token);
 }
 
 /* Renders an atomic's or world sector's meshes from their display lists. A world sector whose
  * positions are fixed point is drawn relative to its box's corner, truncated toward zero to a
  * multiple of the fixed point step (x - fmod(x, step)). */
-void *_rxGCDefaultRenderCallback(void *object, RpGameCubeRenderMesh *pipeData) {
+void *_rxGCDefaultRenderCallback(void *object, RxGameCubePipeData *pipeData) {
     RwUInt32 numMeshes;
-    RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
-    RpGameCubeVertexDescriptor *vAttr = vbHeader->vertexDescriptors;
-    RpGameCubeDisplayList *dList = (RpGameCubeDisplayList *)&vAttr[vbHeader->numVertexDescriptors];
+    RxGameCubeVertexBuffer *vbHeader = (RxGameCubeVertexBuffer *)(pipeData->resEntry + 1);
+    RxGameCubeVertexAttr *vAttr = vbHeader->attr;
+    RxGameCubeDisplayList *dList = (RxGameCubeDisplayList *)&vAttr[vbHeader->numAttrArrays];
     RpMesh *mesh;
     RwMatrix *ltm;
-    RpGameCubeVertexFormat *vtxFmt;
+    RpGameCubeVtxFmt *vtxFmt;
     RpGameCubeMaterialColorCallBack matFunc;
     RwMatrix offsetMatrix;
 
-    vbHeader->syncToken = _RwDlTokenCurrent;
+    vbHeader->token = _RwDlTokenCurrent;
     if (((RwObject *)object)->type == rpATOMIC) {
         RpAtomic *atomic = object;
 
-        ltm = RwFrameGetLTM(atomic->object.parent);
+        ltm = RwFrameGetLTM(atomic->object.object.parent);
         vtxFmt = GAMECUBEVERTEXFORMAT(atomic->geometry);
     } else {
         vtxFmt = GAMECUBEWORLDVERTEXFORMAT(RwEngineInstance->curWorld);
-        if (vtxFmt != NULL && vtxFmt->posType != rpF32) {
+        if (vtxFmt != NULL && vtxFmt->pos != rpF32) {
             RwReal scale;
             RwReal recipScale;
             RwV3d *inf;
@@ -53,18 +53,17 @@ void *_rxGCDefaultRenderCallback(void *object, RpGameCubeRenderMesh *pipeData) {
     }
 
     _rwDlVtxFmtSetup(vtxFmt, pipeData);
-    if (pipeData->geometryFlags & rpGEOMETRYNORMALS) {
+    if (pipeData->flags & rpGEOMETRYNORMALS) {
         _rwDlTransformSetup(ltm, TRUE);
     } else {
         _rwDlTransformSetup(ltm, FALSE);
     }
-    matFunc =
-        _rwDlObjectRenderSetup(pipeData->geometryFlags, pipeData->lightMask, pipeData->hasAmbient,
-                               vbHeader->flags & rpGAMECUBEINSTANCEPRELITALPHA);
+    matFunc = _rwDlObjectRenderSetup(pipeData->flags, pipeData->lightMask, pipeData->ambientLight,
+                                     vbHeader->flags & rpGAMECUBEINSTANCEPRELITALPHA);
     numMeshes = pipeData->meshHeader->numMeshes;
     mesh = (RpMesh *)(pipeData->meshHeader + 1);
 
-    if (pipeData->geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
+    if (pipeData->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         while (numMeshes-- != 0) {
             RwTexture *texture = mesh->material->texture;
 
@@ -79,10 +78,10 @@ void *_rxGCDefaultRenderCallback(void *object, RpGameCubeRenderMesh *pipeData) {
                 _rwDlRenderStateSetZCompLoc(TRUE);
             }
             if (matFunc != NULL) {
-                matFunc(&pipeData->ambientColor, &mesh->material->color,
+                matFunc(&pipeData->ambientLightColor, &mesh->material->color,
                         mesh->material->surfaceProps.ambient);
             }
-            GXCallDisplayList(dList->data, dList->size);
+            GXCallDisplayList(dList->displayList, dList->size);
             dList++;
             mesh++;
         }
@@ -90,10 +89,10 @@ void *_rxGCDefaultRenderCallback(void *object, RpGameCubeRenderMesh *pipeData) {
         _rwDlRenderStateSetZCompLoc(TRUE);
         while (numMeshes-- != 0) {
             if (matFunc != NULL) {
-                matFunc(&pipeData->ambientColor, &mesh->material->color,
+                matFunc(&pipeData->ambientLightColor, &mesh->material->color,
                         mesh->material->surfaceProps.ambient);
             }
-            GXCallDisplayList(dList->data, dList->size);
+            GXCallDisplayList(dList->displayList, dList->size);
             dList++;
             mesh++;
         }
@@ -103,30 +102,30 @@ void *_rxGCDefaultRenderCallback(void *object, RpGameCubeRenderMesh *pipeData) {
 
 void _rxGameCubeAllInOneSetInstanceCallBack(RxPipelineNode *node,
                                             RxGameCubeAllInOneCallBack callback) {
-    RxGameCubeAllInOneData *nodeData = (RxGameCubeAllInOneData *)node->privateData;
+    _rxGameCubeAllInOneNodeData *nodeData = (_rxGameCubeAllInOneNodeData *)node->privateData;
 
-    nodeData->instanceCallBack = callback;
+    nodeData->instanceCallback = callback;
 }
 
 void _rxGameCubeAllInOneSetReinstanceCallBack(RxPipelineNode *node,
                                               RxGameCubeAllInOneCallBack callback) {
-    RxGameCubeAllInOneData *nodeData = (RxGameCubeAllInOneData *)node->privateData;
+    _rxGameCubeAllInOneNodeData *nodeData = (_rxGameCubeAllInOneNodeData *)node->privateData;
 
-    nodeData->reinstanceCallBack = callback;
+    nodeData->reinstanceCallback = callback;
 }
 
 void _rxGameCubeAllInOneSetLightingCallBack(RxPipelineNode *node,
                                             RxGameCubeAllInOneCallBack callback) {
-    RxGameCubeAllInOneData *nodeData = (RxGameCubeAllInOneData *)node->privateData;
+    _rxGameCubeAllInOneNodeData *nodeData = (_rxGameCubeAllInOneNodeData *)node->privateData;
 
-    nodeData->lightingCallBack = callback;
+    nodeData->lightingCallback = callback;
 }
 
 void RxGameCubeAllInOneSetRenderCallBack(RxPipelineNode *node,
                                          RxGameCubeAllInOneCallBack callback) {
-    RxGameCubeAllInOneData *nodeData = (RxGameCubeAllInOneData *)node->privateData;
+    _rxGameCubeAllInOneNodeData *nodeData = (_rxGameCubeAllInOneNodeData *)node->privateData;
 
-    nodeData->renderCallBack = callback;
+    nodeData->renderCallback = callback;
 }
 
 void RxGameCubePreInstanceSetOptimize(RwInt32 optimize) {

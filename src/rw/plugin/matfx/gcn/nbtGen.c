@@ -188,7 +188,7 @@ static inline void TriListNBTDataSetup16(_rwDlNBTDataTag *nbtData, RwUInt8 *indi
 /* Sets GQR5, GQR6 and GQR7 for the positions, normals and texture coordinates of a vertex format,
  * or for floats without a format, and stores the sizes of their components. The old GQR5 goes to
  * *gqr5Val. */
-static inline void CalcNBTSetup(RpGameCubeVertexFormat *vtxFmt, RwUInt8 *posSize, RwUInt8 *nrmSize,
+static inline void CalcNBTSetup(RpGameCubeVtxFmt *vtxFmt, RwUInt8 *posSize, RwUInt8 *nrmSize,
                                 RwUInt8 *texSize, RwUInt32 *gqr5Val) {
     register RwUInt32 tmpReg; /* asm operands need registers */
     register RwUInt32 posGQR;
@@ -203,16 +203,15 @@ static inline void CalcNBTSetup(RpGameCubeVertexFormat *vtxFmt, RwUInt8 *posSize
         RwUInt8 vtxFmtSizeConvTable[5] = {1, 1, 2, 2, 4};
         RwUInt8 vtxFmtNormFracTable[5] = {0, 6, 0, 14, 0};
 
-        posGQR = (vtxFmt->posFrac << 8) | vtxFmtTypeConvTable[vtxFmt->posType];
+        posGQR = (vtxFmt->posFrac << 8) | vtxFmtTypeConvTable[vtxFmt->pos];
         posGQR |= posGQR << 16;
-        *posSize = vtxFmtSizeConvTable[vtxFmt->posType];
-        nrmGQR = (vtxFmtNormFracTable[vtxFmt->normalType] << 8) |
-                 vtxFmtTypeConvTable[vtxFmt->normalType];
+        *posSize = vtxFmtSizeConvTable[vtxFmt->pos];
+        nrmGQR = (vtxFmtNormFracTable[vtxFmt->norm] << 8) | vtxFmtTypeConvTable[vtxFmt->norm];
         nrmGQR |= nrmGQR << 16;
-        *nrmSize = vtxFmtSizeConvTable[vtxFmt->normalType];
-        texGQR = (vtxFmt->texCoordFrac[0] << 8) | vtxFmtTypeConvTable[vtxFmt->texCoordType[0]];
+        *nrmSize = vtxFmtSizeConvTable[vtxFmt->norm];
+        texGQR = (vtxFmt->texCoordFrac[0] << 8) | vtxFmtTypeConvTable[vtxFmt->texCoord[0]];
         texGQR |= texGQR << 16;
-        *texSize = vtxFmtSizeConvTable[vtxFmt->texCoordType[0]];
+        *texSize = vtxFmtSizeConvTable[vtxFmt->texCoord[0]];
     } else {
         posGQR = 0;
         *posSize = sizeof(RwReal);
@@ -262,7 +261,7 @@ static inline void CalcNBTRestore(RwUInt32 gqr5Val) {
         bytesProcessed += 3;                                                                       \
         numVertices = *(RwUInt16 *)(dListData + 1);                                                \
         dListData += 3;                                                                            \
-        if (vbHeader->vertexDescriptors[0].type == GX_INDEX16) {                                   \
+        if (vbHeader->attr[0].indexType == GX_INDEX16) {                                           \
             for (i = 0; i < numVertices; i++) {                                                    \
                 RwUInt16 index = *(RwUInt16 *)(dListData + stride * i);                            \
                 component value = ((component *)nbt)[index * 9 + 3];                               \
@@ -293,8 +292,8 @@ static inline void CalcNBTRestore(RwUInt32 gqr5Val) {
 
 /* Builds the binormals and tangents of the vertices of a mesh's display list that are still
  * marked unbuilt */
-static void CalcMeshNBTs(RpGameCubeInstanceData *vbHeader, RpGameCubeDisplayList *dList,
-                         RpGameCubeVertexFormat *vtxFmt) {
+static void CalcMeshNBTs(RxGameCubeVertexBuffer *vbHeader, RxGameCubeDisplayList *dList,
+                         RpGameCubeVtxFmt *vtxFmt) {
     RwUInt32 i;
     RwUInt32 gqr5Val; /* GQR5 is restored after the display list */
     RwUInt32 bytesProcessed;
@@ -307,15 +306,15 @@ static void CalcMeshNBTs(RpGameCubeInstanceData *vbHeader, RpGameCubeDisplayList
     RwUInt16 numVertices;
     RwUInt8 opCode;
 
-    pos = vbHeader->vertexDescriptors[0].data;
-    nbt = vbHeader->vertexDescriptors[1].data;
-    for (i = 2; vbHeader->vertexDescriptors[i].attribute != GX_VA_TEX0; i++) {
+    pos = vbHeader->attr[0].array;
+    nbt = vbHeader->attr[1].array;
+    for (i = 2; vbHeader->attr[i].attr != GX_VA_TEX0; i++) {
     }
-    uvs = vbHeader->vertexDescriptors[i].data;
+    uvs = vbHeader->attr[i].array;
 
     stride = 0;
-    for (i = 0; i < vbHeader->numVertexDescriptors; i++) {
-        if (vbHeader->vertexDescriptors[i].type == GX_INDEX16) {
+    for (i = 0; i < vbHeader->numAttrArrays; i++) {
+        if (vbHeader->attr[i].indexType == GX_INDEX16) {
             stride += 2;
         } else {
             stride += 1;
@@ -325,15 +324,15 @@ static void CalcMeshNBTs(RpGameCubeInstanceData *vbHeader, RpGameCubeDisplayList
     CalcNBTSetup(vtxFmt, &nbtData.posCompSize, &nbtData.nrmCompSize, &nbtData.texCompSize,
                  &gqr5Val);
 
-    dListData = dList->data;
+    dListData = dList->displayList;
     bytesProcessed = 0;
     opCode = *dListData;
     if (opCode == GX_TRIANGLESTRIP) {
         if (vtxFmt != NULL) {
-            if (vtxFmt->normalType == rpS8) {
+            if (vtxFmt->norm == rpS8) {
                 MTNBTBUILDPRIMITIVES(RwUInt8, rpMTNBTUNBUILTS8, rpMTNBTUNBUILTS8,
                                      TriStripNBTDataSetup16, TriStripNBTDataSetup8);
-            } else if (vtxFmt->normalType == rpS16) {
+            } else if (vtxFmt->norm == rpS16) {
                 /* with 8-bit indices this compares with the float marker, which a 16-bit
                  * binormal never equals, so no vertex is built */
                 MTNBTBUILDPRIMITIVES(RwUInt16, rpMTNBTUNBUILTS16, rpMTNBTUNBUILTREAL,
@@ -348,10 +347,10 @@ static void CalcMeshNBTs(RpGameCubeInstanceData *vbHeader, RpGameCubeDisplayList
         }
     } else {
         if (vtxFmt != NULL) {
-            if (vtxFmt->normalType == rpS8) {
+            if (vtxFmt->norm == rpS8) {
                 MTNBTBUILDPRIMITIVES(RwUInt8, rpMTNBTUNBUILTS8, rpMTNBTUNBUILTS8,
                                      TriListNBTDataSetup16, TriListNBTDataSetup8);
-            } else if (vtxFmt->normalType == rpS16) {
+            } else if (vtxFmt->norm == rpS16) {
                 /* the float marker again, as for the strips */
                 MTNBTBUILDPRIMITIVES(RwUInt16, rpMTNBTUNBUILTS16, rpMTNBTUNBUILTREAL,
                                      TriListNBTDataSetup16, TriListNBTDataSetup8);
@@ -389,10 +388,10 @@ static void CalcMeshNBTs(RpGameCubeInstanceData *vbHeader, RpGameCubeDisplayList
 
 /* Builds the binormals and tangents of the meshes whose materials have a GameCube multi-texture
  * effect that needs them */
-void _rpGameCubeMTPipeDataCalcNBTs(RpGameCubeRenderMesh *pipeData, RpGameCubeVertexFormat *vtxFmt,
+void _rpGameCubeMTPipeDataCalcNBTs(RxGameCubePipeData *pipeData, RpGameCubeVtxFmt *vtxFmt,
                                    RwInt32 numVerts) {
-    RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
-    RpGameCubeDisplayList *dList;
+    RxGameCubeVertexBuffer *vbHeader = (RxGameCubeVertexBuffer *)(pipeData->resEntry + 1);
+    RxGameCubeDisplayList *dList;
     RpMeshHeader *meshHeader = pipeData->meshHeader;
     RpMesh *mesh;
     RwInt32 i;
@@ -401,19 +400,15 @@ void _rpGameCubeMTPipeDataCalcNBTs(RpGameCubeRenderMesh *pipeData, RpGameCubeVer
 
     /* mark every vertex's binormal unbuilt */
     if (vtxFmt != NULL) {
-        if (vtxFmt->normalType == rpS8) {
-            MTNBTMARKUNBUILT(RwUInt8, vbHeader->vertexDescriptors[1].data, numVerts,
-                             rpMTNBTUNBUILTS8, i);
-        } else if (vtxFmt->normalType == rpS16) {
-            MTNBTMARKUNBUILT(RwUInt16, vbHeader->vertexDescriptors[1].data, numVerts,
-                             rpMTNBTUNBUILTS16, i);
+        if (vtxFmt->norm == rpS8) {
+            MTNBTMARKUNBUILT(RwUInt8, vbHeader->attr[1].array, numVerts, rpMTNBTUNBUILTS8, i);
+        } else if (vtxFmt->norm == rpS16) {
+            MTNBTMARKUNBUILT(RwUInt16, vbHeader->attr[1].array, numVerts, rpMTNBTUNBUILTS16, i);
         } else {
-            MTNBTMARKUNBUILT(RwReal, vbHeader->vertexDescriptors[1].data, numVerts,
-                             rpMTNBTUNBUILTREAL, i);
+            MTNBTMARKUNBUILT(RwReal, vbHeader->attr[1].array, numVerts, rpMTNBTUNBUILTREAL, i);
         }
     } else {
-        MTNBTMARKUNBUILT(RwReal, vbHeader->vertexDescriptors[1].data, numVerts, rpMTNBTUNBUILTREAL,
-                         i);
+        MTNBTMARKUNBUILT(RwReal, vbHeader->attr[1].array, numVerts, rpMTNBTUNBUILTREAL, i);
     }
 
     mesh = (RpMesh *)(meshHeader + 1);
@@ -438,12 +433,11 @@ void _rpGameCubeMTPipeDataCalcNBTs(RpGameCubeRenderMesh *pipeData, RpGameCubeVer
         mesh++;
     }
 
-    DCFlushRange(vbHeader->vertexDescriptors[1].data,
-                 numVerts * vbHeader->vertexDescriptors[1].stride);
+    DCFlushRange(vbHeader->attr[1].array, numVerts * vbHeader->attr[1].stride);
     GXInvalidateVtxCache();
 }
 
-RwBool _rpGameCubeMTPipeDataQueryNBTs(RpGameCubeRenderMesh *pipeData) {
+RwBool _rpGameCubeMTPipeDataQueryNBTs(RxGameCubePipeData *pipeData) {
     RpMeshHeader *meshHeader = pipeData->meshHeader;
     RpMesh *mesh = (RpMesh *)(meshHeader + 1);
     RwInt32 i;

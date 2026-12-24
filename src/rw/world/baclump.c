@@ -9,21 +9,21 @@
 #define E_RW_ATOMICNOFRAME 0x5 /* cloning an atomic without a frame (inferred) */
 
 /* The stream header of a clump (0xC bytes) */
-typedef struct ClumpChunk {
+typedef struct RpClumpChunkInfo {
     /* 0x0 */ RwInt32 numAtomics;
     /* 0x4 */ RwInt32 numLights;
     /* 0x8 */ RwInt32 numCameras;
-} ClumpChunk;
-CHECK_SIZEOF(ClumpChunk, 0xC);
+} RpClumpChunkInfo;
+CHECK_SIZEOF(RpClumpChunkInfo, 0xC);
 
 /* The stream header of an atomic (0x10 bytes) */
-typedef struct AtomicChunk {
+typedef struct rpAtomicBinary {
     /* 0x0 */ RwInt32 frameIndex;
     /* 0x4 */ RwInt32 geomIndex;
     /* 0x8 */ RwInt32 flags;
     /* 0xC */ RwInt32 unused;
-} AtomicChunk;
-CHECK_SIZEOF(AtomicChunk, 0x10);
+} rpAtomicBinary;
+CHECK_SIZEOF(rpAtomicBinary, 0x10);
 
 /* The clump module's globals in the engine (inferred) */
 typedef struct ClumpGlobals {
@@ -54,16 +54,15 @@ static RwUInt32 lastSeenExtraData;      /* atomic pipeline plugin data */
 static RwInt32 _rpClumpLightExtOffset;  /* light plugin offset of the clump data */
 static RwInt32 _rpClumpCameraExtOffset; /* camera plugin offset of the clump data */
 
-#define CLUMPLIGHTEXT(light) RWPLUGINOFFSET(RpClumpObjectExtension, light, _rpClumpLightExtOffset)
-#define CLUMPCAMERAEXT(camera)                                                                     \
-    RWPLUGINOFFSET(RpClumpObjectExtension, camera, _rpClumpCameraExtOffset)
+#define CLUMPLIGHTEXT(light) RWPLUGINOFFSET(RpClumpCameraExt, light, _rpClumpLightExtOffset)
+#define CLUMPCAMERAEXT(camera) RWPLUGINOFFSET(RpClumpCameraExt, camera, _rpClumpCameraExtOffset)
 
 /* the light or camera of a clump list link */
 #define CLUMPLIGHTFROMLINK(link)                                                                   \
-    ((RpLight *)((RwUInt8 *)(link) - offsetof(RpClumpObjectExtension, inClumpLink) -               \
+    ((RpLight *)((RwUInt8 *)(link) - offsetof(RpClumpCameraExt, inClumpLink) -                     \
                  _rpClumpLightExtOffset))
 #define CLUMPCAMERAFROMLINK(link)                                                                  \
-    ((RwCamera *)((RwUInt8 *)(link) - offsetof(RpClumpObjectExtension, inClumpLink) -              \
+    ((RwCamera *)((RwUInt8 *)(link) - offsetof(RpClumpCameraExt, inClumpLink) -                    \
                   _rpClumpCameraExtOffset))
 
 /* the atomic of a clump list link */
@@ -129,7 +128,7 @@ static void *AtomicSync(void *object) {
     if (atomic->interpolator.flags & rpINTERPOLATORDIRTYSPHERE) {
         _rpAtomicResyncInterpolatedSphere(atomic);
     }
-    atomic->object.privateFlags |= rpATOMICSPHEREDIRTY;
+    atomic->object.object.privateFlags |= rpATOMICSPHEREDIRTY;
     return atomic;
 }
 
@@ -147,7 +146,7 @@ RpAtomic *AtomicDefaultRenderCallBack(RpAtomic *atomic) {
 }
 
 /* Destroys the geometries of a geometry list and frees it */
-static inline void GeometryListDeinitialize(RpGeometryList *geomList) {
+static inline void GeometryListDeinitialize(rpGeometryList *geomList) {
     RwInt32 i;
 
     for (i = 0; i < geomList->numGeoms; i++) {
@@ -160,7 +159,7 @@ static inline void GeometryListDeinitialize(RpGeometryList *geomList) {
 }
 
 /* Reads the geometries of a clump stream */
-static RpGeometryList *GeometryListStreamRead(RwStream *stream, RpGeometryList *geomList) {
+static rpGeometryList *GeometryListStreamRead(RwStream *stream, rpGeometryList *geomList) {
     RwInt32 numGeoms;
     RwUInt32 length;
     RwUInt32 version;
@@ -215,7 +214,7 @@ static RpGeometryList *GeometryListStreamRead(RwStream *stream, RpGeometryList *
 
 /* camera plugin constructor: not in a clump */
 static void *ClumpInitCameraExt(void *object, RwInt32 offset, RwInt32 size) {
-    RpClumpObjectExtension *extension = CLUMPCAMERAEXT(object);
+    RpClumpCameraExt *extension = CLUMPCAMERAEXT(object);
 
     extension->inClumpLink.prev = NULL;
     extension->inClumpLink.next = NULL;
@@ -230,7 +229,7 @@ static void *ClumpDeInitCameraExt(void *object, RwInt32 offset, RwInt32 size) {
 
 /* light plugin constructor: not in a clump */
 static void *ClumpInitLightExt(void *object, RwInt32 offset, RwInt32 size) {
-    RpClumpObjectExtension *extension = CLUMPLIGHTEXT(object);
+    RpClumpCameraExt *extension = CLUMPLIGHTEXT(object);
 
     extension->inClumpLink.prev = NULL;
     extension->inClumpLink.next = NULL;
@@ -251,11 +250,11 @@ static RpClump *ClumpCallBack(RpClump *clump, void *data) {
 /* Reads an atomic: its header, its frame and geometry from the clump's lists (or its own
  * geometry), then its plugin data and rights */
 static RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *frameList,
-                                       RpGeometryList *geomList) {
+                                       rpGeometryList *geomList) {
     RwUInt32 length;
     RwUInt32 version;
     RwBool status;
-    AtomicChunk header;
+    rpAtomicBinary header;
     RpAtomic *atomic;
     RpGeometry *geometry;
 
@@ -276,7 +275,7 @@ static RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *frameList,
         if (atomic == NULL) {
             return NULL;
         }
-        atomic->object.flags = header.flags;
+        atomic->object.object.flags = header.flags;
         if (frameList->numFrames != 0) {
             RpAtomicSetFrame(atomic, frameList->frames[header.frameIndex]);
         }
@@ -370,7 +369,7 @@ void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic) {
             atomic->boundingSphere.center.z + start->boundingSphere.center.z;
     }
     interpolator->flags &= ~rpINTERPOLATORDIRTYSPHERE;
-    atomic->object.privateFlags |= rpATOMICSPHEREDIRTY;
+    atomic->object.object.privateFlags |= rpATOMICSPHEREDIRTY;
 }
 
 /* The largest of three values */
@@ -379,7 +378,7 @@ void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic) {
 
 /* Brings an atomic's world bounding sphere up to date with its frame and returns it */
 RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic) {
-    RwFrame *frame = atomic->object.parent;
+    RwFrame *frame = atomic->object.object.parent;
     RwMatrix *ltm;
     RwReal rightLength2;
     RwReal upLength2;
@@ -388,7 +387,7 @@ RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic) {
     if (atomic->interpolator.flags & rpINTERPOLATORDIRTYSPHERE) {
         _rpAtomicResyncInterpolatedSphere(atomic);
     }
-    if (RwFrameDirty(frame) || (atomic->object.privateFlags & rpATOMICSPHEREDIRTY)) {
+    if (RwFrameDirty(frame) || (atomic->object.object.privateFlags & rpATOMICSPHEREDIRTY)) {
         ltm = RwFrameGetLTM(frame);
         RwV3dTransformPoint(&atomic->worldBoundingSphere.center, &atomic->boundingSphere.center,
                             ltm);
@@ -404,7 +403,7 @@ RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic) {
         } else {
             atomic->worldBoundingSphere.radius = atomic->boundingSphere.radius;
         }
-        atomic->object.privateFlags &= ~rpATOMICSPHEREDIRTY;
+        atomic->object.object.privateFlags &= ~rpATOMICSPHEREDIRTY;
     }
     return &atomic->worldBoundingSphere;
 }
@@ -449,11 +448,11 @@ void *_rpClumpOpen(void *instance, RwInt32 offset, RwInt32 size) {
 /* Registers the clump plugin data of cameras and lights */
 RwBool _rpClumpRegisterExtensions(void) {
     _rpClumpCameraExtOffset = RwCameraRegisterPlugin(
-        sizeof(RpClumpObjectExtension), rwID_CLUMP, ClumpInitCameraExt, ClumpDeInitCameraExt, NULL);
+        sizeof(RpClumpCameraExt), rwID_CLUMP, ClumpInitCameraExt, ClumpDeInitCameraExt, NULL);
     if (_rpClumpCameraExtOffset < 0) {
         return FALSE;
     }
-    _rpClumpLightExtOffset = RpLightRegisterPlugin(sizeof(RpClumpObjectExtension), rwID_CLUMP,
+    _rpClumpLightExtOffset = RpLightRegisterPlugin(sizeof(RpClumpCameraExt), rwID_CLUMP,
                                                    ClumpInitLightExt, ClumpDeInitLightExt, NULL);
     if (_rpClumpLightExtOffset < 0) {
         return FALSE;
@@ -470,8 +469,8 @@ RpClump *RpClumpRender(RpClump *clump) {
 
     while (cur != end) {
         atomic = CLUMPATOMICFROMLINK(cur);
-        if (atomic->object.flags & rpATOMICRENDER) {
-            RwFrameGetLTM(atomic->object.parent);
+        if (atomic->object.object.flags & rpATOMICRENDER) {
+            RwFrameGetLTM(atomic->object.object.parent);
             if (atomic->renderCallBack(atomic) == NULL) {
                 result = NULL;
             }
@@ -552,11 +551,11 @@ RpAtomic *RpAtomicCreate(void) {
         return NULL;
     }
 
-    RWOBJECTINITIALIZE(&atomic->object, rpATOMIC, 0);
-    atomic->sync = AtomicSync;
+    RWOBJECTINITIALIZE(&atomic->object.object, rpATOMIC, 0);
+    atomic->object.sync = AtomicSync;
     atomic->repEntry = NULL;
-    atomic->object.flags = rpATOMICCOLLISIONTEST | rpATOMICRENDER;
-    atomic->object.privateFlags = rpATOMICSPHEREDIRTY;
+    atomic->object.object.flags = rpATOMICCOLLISIONTEST | rpATOMICRENDER;
+    atomic->object.object.privateFlags = rpATOMICSPHEREDIRTY;
     RpAtomicSetFrame(atomic, NULL);
 
     atomic->geometry = NULL;
@@ -601,7 +600,7 @@ RpAtomic *RpAtomicSetGeometry(RpAtomic *atomic, RpGeometry *geometry, RwUInt32 f
             if (geometry != NULL) {
                 atomic->boundingSphere = geometry->morphTarget[0].boundingSphere;
             }
-            frame = atomic->object.parent;
+            frame = atomic->object.object.parent;
             if (frame != NULL && RpAtomicGetWorld(atomic)) {
                 RwFrameUpdateObjects(frame);
             }
@@ -629,8 +628,9 @@ static inline RpAtomic *AtomicClone(RpAtomic *atomic) {
     if (newAtomic == NULL) {
         return NULL;
     }
-    RWOBJECTCOPY(&newAtomic->object, &atomic->object);
-    newAtomic->object.flags = atomic->object.flags; /* stored again, as in the original */
+    RWOBJECTCOPY(&newAtomic->object.object, &atomic->object.object);
+    /* stored again, as in the original */
+    newAtomic->object.object.flags = atomic->object.object.flags;
     RpAtomicSetFrame(newAtomic, NULL);
     RpAtomicSetGeometry(newAtomic, atomic->geometry, 0);
     newAtomic->boundingSphere = atomic->boundingSphere;
@@ -664,7 +664,7 @@ static inline RpAtomic *ClumpCloneAtomic(RpAtomic *atomic, void *data) {
         cloneData->cloned = FALSE;
         return NULL;
     }
-    frame = atomic->object.parent;
+    frame = atomic->object.object.parent;
     if (frame != NULL) {
         /* the clone of the atomic's frame, which the cloned hierarchy keeps in its root */
         RpAtomicSetFrame(newAtomic, frame->root);
@@ -765,7 +765,7 @@ RpClump *RpClumpAddAtomic(RpClump *clump, RpAtomic *atomic) {
 
 /* Takes a light out of its clump */
 RpClump *RpClumpRemoveLight(RpClump *clump, RpLight *light) {
-    RpClumpObjectExtension *extension = CLUMPLIGHTEXT(light);
+    RpClumpCameraExt *extension = CLUMPLIGHTEXT(light);
 
     rwLinkListRemoveLLLink(&extension->inClumpLink);
     extension->inClumpLink.prev = NULL;
@@ -776,7 +776,7 @@ RpClump *RpClumpRemoveLight(RpClump *clump, RpLight *light) {
 
 /* Takes a camera out of its clump */
 RpClump *RpClumpRemoveCamera(RpClump *clump, RwCamera *camera) {
-    RpClumpObjectExtension *extension = CLUMPCAMERAEXT(camera);
+    RpClumpCameraExt *extension = CLUMPCAMERAEXT(camera);
 
     rwLinkListRemoveLLLink(&extension->inClumpLink);
     extension->inClumpLink.prev = NULL;
@@ -793,12 +793,12 @@ RpClump *RpClumpStreamRead(RwStream *stream) {
     RwUInt32 chunkVersion;
     RwInt32 lightFrameIndex;
     RwInt32 cameraFrameIndex;
-    ClumpChunk header;
+    RpClumpChunkInfo header;
     RpClump *clump;
     RpAtomic *atomic;
     RpLight *light;
     RwCamera *camera;
-    RpClumpObjectExtension *extension;
+    RpClumpCameraExt *extension;
     RwBool status;
     RwInt32 i;
 
@@ -808,7 +808,7 @@ RpClump *RpClumpStreamRead(RwStream *stream) {
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
         rwFrameList frameList;
-        RpGeometryList geomList;
+        rpGeometryList geomList;
 
         status = RwStreamRead(stream, &header, sizeof(header)) == sizeof(header);
         if (!status) {
@@ -969,6 +969,6 @@ RwInt32 RpAtomicGetPluginOffset(RwUInt32 pluginID) {
 
 RpAtomic *RpAtomicSetFrame(RpAtomic *atomic, RwFrame *frame) {
     _rwObjectHasFrameSetFrame(atomic, frame);
-    atomic->object.privateFlags |= rpATOMICSPHEREDIRTY;
+    atomic->object.object.privateFlags |= rpATOMICSPHEREDIRTY;
     return atomic;
 }

@@ -12,21 +12,21 @@
 #define rpGEOMETRYMAXVERTICES 0x10000
 
 /* The stream header of a geometry (0x10 bytes) */
-typedef struct GeometryChunk {
-    /* 0x0 */ RwUInt32 format;
+typedef struct RpGeometryChunkInfo {
+    /* 0x0 */ RwInt32 format;
     /* 0x4 */ RwInt32 numTriangles;
     /* 0x8 */ RwInt32 numVertices;
     /* 0xC */ RwInt32 numMorphTargets;
-} GeometryChunk;
-CHECK_SIZEOF(GeometryChunk, 0x10);
+} RpGeometryChunkInfo;
+CHECK_SIZEOF(RpGeometryChunkInfo, 0x10);
 
 /* The stream header of a morph target (0x18 bytes) */
-typedef struct MorphTargetChunk {
+typedef struct _rpMorphTarget {
     /* 0x00 */ RwSphere boundingSphere;
     /* 0x10 */ RwBool pointsPresent;
     /* 0x14 */ RwBool normalsPresent;
-} MorphTargetChunk;
-CHECK_SIZEOF(MorphTargetChunk, 0x18);
+} _rpMorphTarget;
+CHECK_SIZEOF(_rpMorphTarget, 0x18);
 
 /* A triangle as the stream stores it: two words, each with two 16-bit indices, the upper first */
 typedef union StreamTriangle {
@@ -453,7 +453,7 @@ RwInt32 RpGeometryRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadC
  * native), its morph targets, its material list and plugin data, then builds its mesh */
 RpGeometry *RpGeometryStreamRead(RwStream *stream) {
     RpGeometry *geometry;
-    GeometryChunk header;
+    RpGeometryChunkInfo header;
     RwUInt32 version;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, NULL, &version)) {
@@ -531,7 +531,7 @@ RpGeometry *RpGeometryStreamRead(RwStream *stream) {
         RwInt32 i;
 
         for (i = 0; i < geometry->numMorphTargets; i++) {
-            MorphTargetChunk morphTargetHeader;
+            _rpMorphTarget morphTargetHeader;
             RpMorphTarget *morphTarget = &geometry->morphTarget[i];
 
             if (RwStreamRead(stream, &morphTargetHeader, sizeof(morphTargetHeader)) !=

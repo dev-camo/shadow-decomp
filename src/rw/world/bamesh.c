@@ -18,19 +18,19 @@
      ((type) == rpWORLD && !(((const RpWorld *)(object))->flags & rpWORLDNATIVE)))
 
 /* The stream header of a mesh header (0xC bytes) */
-typedef struct BinMeshHeader {
+typedef struct binMeshHeader {
     /* 0x0 */ RwUInt32 flags;
     /* 0x4 */ RwUInt32 numMeshes;
     /* 0x8 */ RwUInt32 totalIndicesInMesh;
-} BinMeshHeader;
-CHECK_SIZEOF(BinMeshHeader, 0xC);
+} binMeshHeader;
+CHECK_SIZEOF(binMeshHeader, 0xC);
 
 /* The stream header of a mesh (8 bytes) */
-typedef struct BinMesh {
+typedef struct binMesh {
     /* 0x0 */ RwUInt32 numIndices;
     /* 0x4 */ RwInt32 matIndex;
-} BinMesh;
-CHECK_SIZEOF(BinMesh, 0x8);
+} binMesh;
+CHECK_SIZEOF(binMesh, 0x8);
 
 /* The build mesh free list (inferred).
  *
@@ -193,8 +193,8 @@ RpMeshHeader *_rpMeshHeaderForAllMeshes(RpMeshHeader *meshHeader, RpMeshCallBack
 /* Writes a mesh header and its meshes; the indices only when they are not instanced */
 RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStream *stream,
                        const RpMaterialList *matList) {
-    BinMeshHeader binMeshHeader;
-    BinMesh binMesh;
+    binMeshHeader bmh;
+    binMesh bm;
     RwUInt32 buffer[rpMESHINDEXBUFFERSIZE];
     RwUInt32 count;
     RwUInt32 type;
@@ -203,10 +203,10 @@ RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStr
     RwUInt32 remaining;
     const RxVertexIndex *indices;
 
-    binMeshHeader.flags = meshHeader->flags;
-    binMeshHeader.numMeshes = meshHeader->numMeshes;
-    binMeshHeader.totalIndicesInMesh = meshHeader->totalIndicesInMesh;
-    if (RwStreamWriteInt32(stream, (RwInt32 *)&binMeshHeader, sizeof(binMeshHeader)) == NULL) {
+    bmh.flags = meshHeader->flags;
+    bmh.numMeshes = meshHeader->numMeshes;
+    bmh.totalIndicesInMesh = meshHeader->totalIndicesInMesh;
+    if (RwStreamWriteInt32(stream, (RwInt32 *)&bmh, sizeof(bmh)) == NULL) {
         return NULL;
     }
 
@@ -214,12 +214,12 @@ RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStr
     mesh = (const RpMesh *)(meshHeader + 1);
     type = ((const RwObject *)object)->type;
     while (numMeshes--) {
-        binMesh.numIndices = mesh->numIndices;
-        binMesh.matIndex = _rpMaterialListFindMaterialIndex(matList, mesh->material);
-        if (binMesh.matIndex < 0) {
-            binMesh.matIndex = 0;
+        bm.numIndices = mesh->numIndices;
+        bm.matIndex = _rpMaterialListFindMaterialIndex(matList, mesh->material);
+        if (bm.matIndex < 0) {
+            bm.matIndex = 0;
         }
-        if (RwStreamWriteInt32(stream, (RwInt32 *)&binMesh, sizeof(binMesh)) == NULL) {
+        if (RwStreamWriteInt32(stream, (RwInt32 *)&bm, sizeof(bm)) == NULL) {
             return NULL;
         }
 
@@ -247,8 +247,8 @@ RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStr
 
 /* Reads a mesh header and its meshes, which follow it, with their indices after them */
 RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterialList *matList) {
-    BinMeshHeader binMeshHeader;
-    BinMesh binMesh;
+    binMeshHeader bmh;
+    binMesh bm;
     RwUInt32 buffer[rpMESHINDEXBUFFERSIZE];
     RwUInt32 size;
     RpMeshHeader *meshHeader;
@@ -259,35 +259,35 @@ RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterial
     RwUInt32 remaining;
     RxVertexIndex *indices;
 
-    if (RwStreamReadInt32(stream, (RwInt32 *)&binMeshHeader, sizeof(binMeshHeader)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&bmh, sizeof(bmh)) == NULL) {
         return NULL;
     }
 
     /* 16 bytes for each mesh, 4 more than an RpMesh */
-    size = sizeof(RpMeshHeader) + binMeshHeader.numMeshes * 16;
+    size = sizeof(RpMeshHeader) + bmh.numMeshes * 16;
     if (rpMESHINDEXED(((const RwObject *)object)->type, object)) {
-        size += binMeshHeader.totalIndicesInMesh * sizeof(RxVertexIndex);
+        size += bmh.totalIndicesInMesh * sizeof(RxVertexIndex);
     }
     meshHeader = RwMalloc(size, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
     if (meshHeader != NULL) {
         mesh = (RpMesh *)(meshHeader + 1);
-        indices = (RxVertexIndex *)(mesh + binMeshHeader.numMeshes);
+        indices = (RxVertexIndex *)(mesh + bmh.numMeshes);
         type = ((const RwObject *)object)->type;
 
-        meshHeader->flags = binMeshHeader.flags;
-        meshHeader->numMeshes = binMeshHeader.numMeshes;
+        meshHeader->flags = bmh.flags;
+        meshHeader->numMeshes = bmh.numMeshes;
         meshHeader->serialNum = RPMESHGLOBAL(nextSerialNum);
-        meshHeader->totalIndicesInMesh = binMeshHeader.totalIndicesInMesh;
+        meshHeader->totalIndicesInMesh = bmh.totalIndicesInMesh;
         meshHeader->firstMeshOffset = 0;
         RPMESHGLOBAL(nextSerialNum)++;
 
         numMeshes = meshHeader->numMeshes;
         while (numMeshes--) {
-            if (RwStreamReadInt32(stream, (RwInt32 *)&binMesh, sizeof(binMesh)) == NULL) {
+            if (RwStreamReadInt32(stream, (RwInt32 *)&bm, sizeof(bm)) == NULL) {
                 return NULL;
             }
-            mesh->numIndices = binMesh.numIndices;
-            mesh->material = _rpMaterialListGetMaterial(matList, binMesh.matIndex);
+            mesh->numIndices = bm.numIndices;
+            mesh->material = _rpMaterialListGetMaterial(matList, bm.matIndex);
             mesh->indices = indices;
 
             if (rpMESHINDEXED(type, object)) {
@@ -315,9 +315,9 @@ RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterial
 /* The stream size of a mesh header and its meshes */
 RwInt32 _rpMeshSize(const RpMeshHeader *meshHeader, const void *object) {
     if (rpMESHNATIVE(((const RwObject *)object)->type, object)) {
-        return sizeof(BinMeshHeader) + meshHeader->numMeshes * sizeof(BinMesh);
+        return sizeof(binMeshHeader) + meshHeader->numMeshes * sizeof(binMesh);
     }
-    return sizeof(BinMeshHeader) + meshHeader->numMeshes * sizeof(BinMesh) +
+    return sizeof(binMeshHeader) + meshHeader->numMeshes * sizeof(binMesh) +
            meshHeader->totalIndicesInMesh * sizeof(RwUInt32);
 }
 

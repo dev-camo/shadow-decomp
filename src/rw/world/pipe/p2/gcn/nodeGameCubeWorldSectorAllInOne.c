@@ -32,13 +32,13 @@ RxPipeline *_rpDlSectorPipelineCreate(RwUInt32 pluginID, RwUInt32 pluginData,
  * that light the world, then by each local light in the sector that lights the world. The ambient
  * colour is clamped to 1. */
 RpWorldSector *_rxGCSectorDefaultLightingCallback(RpWorldSector *sector,
-                                                  RpGameCubeRenderMesh *renderMesh) {
+                                                  RxGameCubePipeData *renderMesh) {
     renderMesh->lightMask = 0;
-    renderMesh->ambientColor.red = 0.0f;
-    renderMesh->ambientColor.green = 0.0f;
-    renderMesh->ambientColor.blue = 0.0f;
-    renderMesh->ambientColor.alpha = 1.0f;
-    renderMesh->hasAmbient = FALSE;
+    renderMesh->ambientLightColor.red = 0.0f;
+    renderMesh->ambientLightColor.green = 0.0f;
+    renderMesh->ambientLightColor.blue = 0.0f;
+    renderMesh->ambientLightColor.alpha = 1.0f;
+    renderMesh->ambientLight = FALSE;
     renderMesh->numLights = 0;
 
     if (((RpWorld *)RwEngineInstance->curWorld)->flags & rpWORLDLIGHT) {
@@ -53,22 +53,22 @@ RpWorldSector *_rxGCSectorDefaultLightingCallback(RpWorldSector *sector,
         while (link != end) {
             RpLight *light = ((RpLightTie *)link)->light;
 
-            if (light != NULL && (light->object.flags & rpLIGHTLIGHTWORLD)) {
+            if (light != NULL && (light->object.object.flags & rpLIGHTLIGHTWORLD)) {
                 _rwGCLightsLocalEnable(light, renderMesh);
             }
             link = link->next;
         }
     }
 
-    if (renderMesh->hasAmbient) {
-        if (renderMesh->ambientColor.red > 1.0f) {
-            renderMesh->ambientColor.red = 1.0f;
+    if (renderMesh->ambientLight) {
+        if (renderMesh->ambientLightColor.red > 1.0f) {
+            renderMesh->ambientLightColor.red = 1.0f;
         }
-        if (renderMesh->ambientColor.green > 1.0f) {
-            renderMesh->ambientColor.green = 1.0f;
+        if (renderMesh->ambientLightColor.green > 1.0f) {
+            renderMesh->ambientLightColor.green = 1.0f;
         }
-        if (renderMesh->ambientColor.blue > 1.0f) {
-            renderMesh->ambientColor.blue = 1.0f;
+        if (renderMesh->ambientLightColor.blue > 1.0f) {
+            renderMesh->ambientLightColor.blue = 1.0f;
         }
     }
     return sector;
@@ -77,20 +77,20 @@ RpWorldSector *_rxGCSectorDefaultLightingCallback(RpWorldSector *sector,
 /* Creates the instanced data of a world sector, owned by the sector. The sector is passed on as
  * the generic object the all-in-one callbacks receive. */
 RpWorldSector *_rxGCSectorDefaultInstanceCallback(RpWorldSector *sector,
-                                                  RpGameCubeRenderMesh *renderMesh) {
+                                                  RxGameCubePipeData *renderMesh) {
     void *object = sector;
     RpWorld *world = RwEngineInstance->curWorld;
 
     if (world->flags & rpWORLDNATIVEINSTANCE) {
         if (_RwDlPreInstanceOptimize == 1) {
-            renderMesh->repEntry = _rwDlWorldSectorInstanceOptimized(
+            renderMesh->resEntry = _rwDlWorldSectorInstanceOptimized(
                 world, object, object, &((RpWorldSector *)object)->repEntry);
         } else {
-            renderMesh->repEntry = _rwDlWorldSectorInstanceFast(
+            renderMesh->resEntry = _rwDlWorldSectorInstanceFast(
                 world, object, object, &((RpWorldSector *)object)->repEntry);
         }
     } else {
-        renderMesh->repEntry = _rwDlWorldSectorInstanceFast(world, object, object,
+        renderMesh->resEntry = _rwDlWorldSectorInstanceFast(world, object, object,
                                                             &((RpWorldSector *)object)->repEntry);
     }
     return sector;
@@ -101,9 +101,9 @@ RpWorldSector *_rxGCSectorDefaultInstanceCallback(RpWorldSector *sector,
 static RwBool _rxGCWorldSectorAllInOneNode(RxPipelineNode *self,
                                            const RxPipelineNodeParam *params) {
     RpWorldSector *sector = params->dataParam;
-    RxGameCubeAllInOneData *nodeData = self->privateData;
+    _rxGameCubeAllInOneNodeData *nodeData = self->privateData;
     RpWorld *world;
-    RpGameCubeRenderMesh renderMesh;
+    RxGameCubePipeData renderMesh;
 
     renderMesh.nodeData = nodeData;
     world = RwEngineInstance->curWorld;
@@ -118,33 +118,33 @@ static RwBool _rxGCWorldSectorAllInOneNode(RxPipelineNode *self,
             return TRUE;
         }
 
-        renderMesh.repEntry = sector->repEntry;
+        renderMesh.resEntry = sector->repEntry;
         renderMesh.meshHeader = meshHeader;
-        renderMesh.geometryFlags = world->flags;
+        renderMesh.flags = world->flags;
 
         /* instanced data of an older mesh is destroyed */
-        if (renderMesh.repEntry != NULL &&
-            ((RpGameCubeInstanceData *)(renderMesh.repEntry + 1))->serialNum !=
+        if (renderMesh.resEntry != NULL &&
+            ((RxGameCubeVertexBuffer *)(renderMesh.resEntry + 1))->serialNumber !=
                 meshHeader->serialNum) {
-            RwResourcesFreeResEntry(renderMesh.repEntry);
-            renderMesh.repEntry = NULL;
+            RwResourcesFreeResEntry(renderMesh.resEntry);
+            renderMesh.resEntry = NULL;
         }
 
-        if (renderMesh.repEntry != NULL) {
-            RwResourcesUseResEntry(renderMesh.repEntry);
-        } else if (!RXGAMECUBEALLINONECALL(nodeData->instanceCallBack, sector, &renderMesh)) {
+        if (renderMesh.resEntry != NULL) {
+            RwResourcesUseResEntry(renderMesh.resEntry);
+        } else if (!RXGAMECUBEALLINONECALL(nodeData->instanceCallback, sector, &renderMesh)) {
             return FALSE;
         }
     } else {
-        renderMesh.repEntry = sector->repEntry;
+        renderMesh.resEntry = sector->repEntry;
         renderMesh.meshHeader = sector->mesh;
-        renderMesh.geometryFlags = world->flags;
+        renderMesh.flags = world->flags;
     }
 
-    if (!RXGAMECUBEALLINONECALL(nodeData->lightingCallBack, sector, &renderMesh)) {
+    if (!RXGAMECUBEALLINONECALL(nodeData->lightingCallback, sector, &renderMesh)) {
         return FALSE;
     }
-    if (!RXGAMECUBEALLINONECALL(nodeData->renderCallBack, sector, &renderMesh)) {
+    if (!RXGAMECUBEALLINONECALL(nodeData->renderCallback, sector, &renderMesh)) {
         return FALSE;
     }
     return TRUE;
@@ -153,12 +153,12 @@ static RwBool _rxGCWorldSectorAllInOneNode(RxPipelineNode *self,
 /* Installs the default callbacks in a new world sector all-in-one node; world sectors are not
  * reinstanced */
 static RwBool _rxGCWorldSectorAllInOnePipelineInit(RxPipelineNode *self) {
-    RxGameCubeAllInOneData *nodeData = self->privateData;
+    _rxGameCubeAllInOneNodeData *nodeData = self->privateData;
 
-    nodeData->instanceCallBack = (RxGameCubeAllInOneCallBack)_rxGCSectorDefaultInstanceCallback;
-    nodeData->reinstanceCallBack = NULL;
-    nodeData->lightingCallBack = (RxGameCubeAllInOneCallBack)_rxGCSectorDefaultLightingCallback;
-    nodeData->renderCallBack = _rxGCDefaultRenderCallback;
+    nodeData->instanceCallback = (RxGameCubeAllInOneCallBack)_rxGCSectorDefaultInstanceCallback;
+    nodeData->reinstanceCallback = NULL;
+    nodeData->lightingCallback = (RxGameCubeAllInOneCallBack)_rxGCSectorDefaultLightingCallback;
+    nodeData->renderCallback = _rxGCDefaultRenderCallback;
     return TRUE;
 }
 
@@ -171,7 +171,7 @@ RxNodeDefinition *RxNodeDefinitionGetGameCubeWorldSectorAllInOne(void) {
         {_rxGCWorldSectorAllInOneNode, NULL, NULL, _rxGCWorldSectorAllInOnePipelineInit, NULL, NULL,
          NULL},
         {0, NULL, NULL, 0, NULL},
-        sizeof(RxGameCubeAllInOneData),
+        sizeof(_rxGameCubeAllInOneNodeData),
         rxNODEDEFCONST,
         0,
     };

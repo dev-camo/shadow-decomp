@@ -319,8 +319,8 @@ static inline void _rpGameCubeMTEffectClean(RpMTEffect *effect) {
     }
 }
 
-void _rpGameCubeMTMeshRenderCallBack(RpGameCubeDisplayList *displayList, RpMaterial *material,
-                                     RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh,
+void _rpGameCubeMTMeshRenderCallBack(RxGameCubeDisplayList *displayList, RpMaterial *material,
+                                     RpAtomic *atomic, RxGameCubePipeData *renderMesh,
                                      RwMatrix *ltm) {
     RpMultiTexture *multiTexture = RpMaterialGetMultiTexture(material, rwID_GAMECUBE);
     MTGameCubeMaterialData *materialData = multiTexture->platformData;
@@ -340,10 +340,10 @@ void _rpGameCubeMTMeshRenderCallBack(RpGameCubeDisplayList *displayList, RpMater
     if (multiTexture->effect != NULL) {
         _rpGameCubeMTEffectSend(multiTexture->effect, multiTexture->numTextures,
                                 multiTexture->coords, ltm);
-        GXCallDisplayList(displayList->data, displayList->size);
+        GXCallDisplayList(displayList->displayList, displayList->size);
         _rpGameCubeMTEffectClean(multiTexture->effect);
     } else {
-        GXCallDisplayList(displayList->data, displayList->size);
+        GXCallDisplayList(displayList->displayList, displayList->size);
     }
 
     if (materialData->postRender != NULL) {

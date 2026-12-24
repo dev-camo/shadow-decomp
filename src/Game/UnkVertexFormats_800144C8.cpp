@@ -6,7 +6,7 @@
 static RpAtomic *AttachFormat(RpAtomic *atomic, void *format);
 
 UnkVertexFormats_800144C8::UnkVertexFormats_800144C8() {
-    RpGameCubeVertexFormat *format = &m_formats[0];
+    RpGameCubeVtxFmt *format = &m_formats[0];
     RpGameCubeVtxFmtInit(format);
     RpGameCubeVtxFmtSetPosition(format, rpF32, 6);
     RpGameCubeVtxFmtSetNormal(format, rpS8, 0);
@@ -32,6 +32,6 @@ void UnkVertexFormats_800144C8::AttachToClump(RpClump *clump, int index) {
 /* The atomic callback of AttachToClump: attaches format to the atomic's geometry, which it does
  * not check for null (name inferred). */
 static RpAtomic *AttachFormat(RpAtomic *atomic, void *format) {
-    RpGameCubeGeometrySetVtxFmt(atomic->geometry, static_cast<RpGameCubeVertexFormat *>(format));
+    RpGameCubeGeometrySetVtxFmt(atomic->geometry, static_cast<RpGameCubeVtxFmt *>(format));
     return atomic;
 }

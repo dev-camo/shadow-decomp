@@ -16,12 +16,12 @@ RwInt32 _rpSkinGeometryNativeSize(const RpGeometry *geometry) {
     }
     size += skin->numBones * sizeof(RwMatrix);
     if (skin->positions != NULL) {
-        RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(geometry->repEntry + 1);
+        RxGameCubeVertexBuffer *vbHeader = (RxGameCubeVertexBuffer *)(geometry->repEntry + 1);
 
-        SKINVERTEXBUFFERENTRY(vbHeader->vertexDescriptors[0].data)->ownerRef = NULL;
-        vbHeader->vertexDescriptors[0].data = skin->positions;
+        SKINVERTEXBUFFERENTRY(vbHeader->attr[0].array)->ownerRef = NULL;
+        vbHeader->attr[0].array = skin->positions;
         if (geometry->flags & rpGEOMETRYNORMALS) {
-            vbHeader->vertexDescriptors[1].data = skin->normals;
+            vbHeader->attr[1].array = skin->normals;
         }
         geometry->repEntry->destroyNotify = _rxGCResEntryWaitDone;
         skin->positions = NULL;
@@ -170,12 +170,12 @@ RwInt32 _rpSkinAtomicNativeSize(const RpAtomic *atomic) {
     SkinAtomicData *atomicData = RPSKINATOMICGETDATA(atomic);
 
     if (atomicData->positions != NULL) {
-        RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(atomic->repEntry + 1);
+        RxGameCubeVertexBuffer *vbHeader = (RxGameCubeVertexBuffer *)(atomic->repEntry + 1);
 
-        SKINVERTEXBUFFERENTRY(vbHeader->vertexDescriptors[0].data)->ownerRef = NULL;
-        vbHeader->vertexDescriptors[0].data = atomicData->positions;
+        SKINVERTEXBUFFERENTRY(vbHeader->attr[0].array)->ownerRef = NULL;
+        vbHeader->attr[0].array = atomicData->positions;
         if (atomic->geometry->flags & rpGEOMETRYNORMALS) {
-            vbHeader->vertexDescriptors[1].data = atomicData->normals;
+            vbHeader->attr[1].array = atomicData->normals;
         }
         atomic->repEntry->destroyNotify = _rxGCResEntryWaitDone;
         atomicData->positions = NULL;

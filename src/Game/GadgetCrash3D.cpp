@@ -516,7 +516,7 @@ void TObjEffCrash3DR::Update(float) {
 /* The atomic callback of the TObjEffCrash3DR constructor: stops at the atomic whose frame is
  * frame and keeps it in lbl_805EF200. */
 static RpAtomic *fn_8015E17C(RpAtomic *atomic, void *frame) {
-    if (atomic->object.parent == frame) {
+    if (RpAtomicGetFrame(atomic) == frame) {
         lbl_805EF200 = atomic;
         return 0;
     }
@@ -677,14 +677,14 @@ void TObjEffCrash3DRChildObj::Update(float) {
         }
         if (field_0x64 <= 0.0f || m_time <= 0) {
             m_state = 3;
-            m_atomic->object.flags &= ~rpATOMICRENDER;
+            RpAtomicSetFlags(m_atomic, RpAtomicGetFlags(m_atomic) & ~rpATOMICRENDER);
             m_time = 0;
         }
         if (m_state == 2) {
             if (m_time & 2) {
-                m_atomic->object.flags &= ~rpATOMICRENDER;
+                RpAtomicSetFlags(m_atomic, RpAtomicGetFlags(m_atomic) & ~rpATOMICRENDER);
             } else {
-                m_atomic->object.flags |= rpATOMICRENDER;
+                RpAtomicSetFlags(m_atomic, RpAtomicGetFlags(m_atomic) | rpATOMICRENDER);
             }
         }
         fn_8015DC68();

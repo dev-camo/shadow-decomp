@@ -166,8 +166,8 @@ void *PTankOpen(void *object, RwInt32 offset, RwInt32 size);
 void *PTankClose(void *object, RwInt32 offset, RwInt32 size);
 
 /* the lighting and render callbacks of the tank pipeline (GameCube) */
-void *_rxPTankGameCubeLightingCallback(void *object, RpGameCubeRenderMesh *renderMesh);
-RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
+void *_rxPTankGameCubeLightingCallback(void *object, RxGameCubePipeData *renderMesh);
+RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RxGameCubePipeData *renderMesh);
 
 /* a tank constant, addressed from the tank's streams (RpPTankAtomicExtPrv.publicData) */
 #define PTANKCONSTANT(member) (RpPTankAtomicExtPrv.member - RpPTankAtomicExtPrv.publicData)

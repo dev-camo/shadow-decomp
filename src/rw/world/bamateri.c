@@ -5,14 +5,14 @@
 #include "layout_check.h"
 
 /* The stream header of a material (0x1C bytes) */
-typedef struct MaterialChunk {
+typedef struct RpMaterialChunkInfo {
     /* 0x00 */ RwInt32 flags;
     /* 0x04 */ RwRGBA color; /* bytes, not converted */
     /* 0x08 */ RwInt32 unused;
     /* 0x0C */ RwBool textured;
     /* 0x10 */ RwSurfaceProperties surfaceProps;
-} MaterialChunk;
-CHECK_SIZEOF(MaterialChunk, 0x1C);
+} RpMaterialChunkInfo;
+CHECK_SIZEOF(RpMaterialChunkInfo, 0x1C);
 
 /* The material module's globals in the engine (inferred) */
 typedef struct MaterialGlobals {
@@ -167,7 +167,7 @@ RwInt32 RpMaterialRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadC
 RpMaterial *RpMaterialStreamRead(RwStream *stream) {
     RwUInt32 length;
     RwUInt32 version;
-    MaterialChunk header;
+    RpMaterialChunkInfo header;
     RwRGBA color;
     RpMaterial *material;
 

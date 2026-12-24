@@ -145,9 +145,9 @@ RpSkin *RpSkinDestroy(RpSkin *skin);
 RwUInt32 *RpSkinGetVertexBoneIndices(RpSkin *skin);
 
 /* GameCube */
-void *_rpSkinInstanceCallback(void *object, RpGameCubeRenderMesh *pipeData);
-void *_rpSkinAtomicReinstanceCallBack(void *object, RpGameCubeRenderMesh *pipeData);
-void *_rpSkinRenderCallback(void *object, RpGameCubeRenderMesh *pipeData);
+void *_rpSkinInstanceCallback(void *object, RxGameCubePipeData *pipeData);
+void *_rpSkinAtomicReinstanceCallBack(void *object, RxGameCubePipeData *pipeData);
+void *_rpSkinRenderCallback(void *object, RxGameCubePipeData *pipeData);
 /* loads a bone matrix into the GX position (and normal) matrix at index */
 void _rpSkinLoadMatrix(RwMatrix *matrix, RwUInt32 index, RwBool normals);
 /* loads the bone matrices of a split mesh */
@@ -166,9 +166,9 @@ RwResEntry *_rwDlGeometrySkinInstanceOptimized(RpGeometry *geometry, void *owner
 RwResEntry *_rwDlGeometrySkinInstanceFast(RpGeometry *geometry, void *owner,
                                           RwResEntry **resEntryOwner);
 /* the callbacks of the material effects pipeline: instance, reinstance and render */
-RpAtomic *_rpSkinMatFXAtomicInstanceCallBack(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
-RpAtomic *_rpSkinMatFXAtomicReinstanceCallBack(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
-RpAtomic *_rpSkinMatFXRenderCallback(RpAtomic *atomic, RpGameCubeRenderMesh *renderMesh);
+RpAtomic *_rpSkinMatFXAtomicInstanceCallBack(RpAtomic *atomic, RxGameCubePipeData *renderMesh);
+RpAtomic *_rpSkinMatFXAtomicReinstanceCallBack(RpAtomic *atomic, RxGameCubePipeData *renderMesh);
+RpAtomic *_rpSkinMatFXRenderCallback(RpAtomic *atomic, RxGameCubePipeData *renderMesh);
 RwBool _rpSkinPipelinesCreate(RwUInt32 flags);                       /* opens the pipelines */
 RwBool _rpSkinPipelinesDestroy(void);                                /* closes the pipelines */
 RpAtomic *_rpSkinPipelinesAttach(RpAtomic *atomic, RpSkinType type); /* sets the skin pipeline */
