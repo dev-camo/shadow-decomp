@@ -6,6 +6,7 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/EffectElement.h"
+#include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/AngleConversion.h"
 #include "Game/MissionClearCollision.h"

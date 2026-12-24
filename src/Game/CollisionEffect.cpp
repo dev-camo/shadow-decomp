@@ -1,5 +1,6 @@
 #include "Game/CollisionEffect.h"
 #include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerEffect.h"
 #include "Game/SharedConstants.h"

@@ -13,6 +13,7 @@
 #include "Game/ArkLaser.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkSoundManager_80053164.h"

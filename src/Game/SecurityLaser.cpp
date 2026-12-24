@@ -8,6 +8,7 @@
  * .rodata (alphabetical order would reverse them). */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetStageData.h"
 #include "Game/SecurityLaser.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"

@@ -13,6 +13,7 @@
 #include "Game/BlackDoomVarParam.h"
 #include "Game/BossCtrl.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/EffectLauncher.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PJSLauncher.h"
 #include "Game/ResourceOneFile.h"

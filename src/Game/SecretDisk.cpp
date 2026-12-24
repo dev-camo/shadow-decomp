@@ -6,7 +6,7 @@
  * from the boost headers. */
 #include "Game/SecretDisk.h"
 #include "Game/CharInfo.h"
-#include "Game/EffectElement.h"
+#include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"

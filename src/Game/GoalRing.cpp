@@ -6,6 +6,8 @@
  * the boost headers. */
 #include "Game/GoalRing.h"
 #include "Game/CharInfo.h"
+#include "Game/EffectLauncher.h"
+#include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"

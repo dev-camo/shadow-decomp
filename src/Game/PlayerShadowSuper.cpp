@@ -2,13 +2,13 @@
  * address order (deferred inlining emits a file's functions last-defined first). Member names of
  * UnkSuperObject_8027EFC4 are inferred from their bodies. */
 #include "Game/PlayerShadowSuper.h"
+#include "Game/EffectLauncher.h"
 #include "Game/MinMax.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerOption.h"
 #include "Game/PlayerWeaponBase.h"
-#include "Game/PJSLauncher.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkGlobal_8057D6A0.h"

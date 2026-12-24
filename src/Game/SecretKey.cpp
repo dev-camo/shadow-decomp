@@ -7,6 +7,7 @@
  * from the boost headers. */
 #include "Game/SecretKey.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_800CB69C.h"

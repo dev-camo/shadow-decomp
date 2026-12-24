@@ -12,7 +12,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
-#include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/MinMax.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWorldProbe_80021FE4.h"

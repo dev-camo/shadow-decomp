@@ -2,6 +2,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/SetParticle.h"
+#include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
 

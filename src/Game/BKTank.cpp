@@ -24,6 +24,7 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
+#include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/Target.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"

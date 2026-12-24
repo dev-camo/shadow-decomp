@@ -7,6 +7,7 @@
  * emits functions last-defined first). */
 #include "Game/BossCtrl.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/EffectLauncher.h"
 #include "Game/EggMeca310.h"
 #include "Game/EggMecaCtrlUnit.h"
 #include "Game/EggMecaVarParam.h"

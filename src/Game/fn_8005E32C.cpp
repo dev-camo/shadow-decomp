@@ -7,6 +7,7 @@
 #include "Game/fn_8005E418.h"
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 
 void fn_8005E528(void) {}

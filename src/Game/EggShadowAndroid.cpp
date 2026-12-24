@@ -6,6 +6,7 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/EnemyCharInfo.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"

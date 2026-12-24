@@ -4,6 +4,7 @@
 #include "Game/WalkerModel.h"
 
 #include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/TVehicleBase.h"
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"

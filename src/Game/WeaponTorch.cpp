@@ -10,6 +10,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/EffLocusMultiVtx.h"
 #include "Game/EffectElement.h"
+#include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Task.h"

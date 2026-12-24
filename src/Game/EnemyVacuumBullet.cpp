@@ -4,7 +4,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/EnemyVacuumBullet.h"
-#include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/EnemyVacuumObject.h"
 #include "Game/MetersToUnits.h"
 #include "Game/ThrowObject.h"

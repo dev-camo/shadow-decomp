@@ -5,7 +5,7 @@
 #include "Game/ChaosSpear.h"
 #include "Game/BulletChaosSpear.h"
 #include "Game/CharInfo.h"
-#include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/MinMax.h"
 #include "Game/UnkParams_80051D10.h"

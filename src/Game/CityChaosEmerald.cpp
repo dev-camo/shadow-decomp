@@ -7,7 +7,7 @@
  * come from the boost headers. */
 #include "Game/CityChaosEmerald.h"
 #include "Game/CharInfo.h"
-#include "Game/EffectElement.h"
+#include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_800CB69C.h"

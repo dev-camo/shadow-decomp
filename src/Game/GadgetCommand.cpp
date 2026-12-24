@@ -4,6 +4,7 @@
  * first). */
 #include "Game/GadgetCommand.h"
 #include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/fn_8040_vector_types.h"
 
 boost::weak_ptr<Effect::System::EffectElement> fn_8015D7DC(const Vector3 *position,

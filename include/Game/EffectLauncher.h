@@ -1,0 +1,58 @@
+#ifndef GAME_EFFECTLAUNCHER_H
+#define GAME_EFFECTLAUNCHER_H
+
+/* The effects that the game creates from a table of four launchers (EffectLauncher.cpp). Each
+ * launcher has one effect file: 0 the common effects, 1 those of the boss Diablon, 2 those of
+ * Super Shadow, 3 those of the boss of the stage. No function checks index. */
+#include "Game/EffectElement.h"
+#include "Game/fn_8040_vector_types.h"
+#include "boost/shared_ptr.hpp"
+#include "boost/weak_ptr.hpp"
+
+namespace Effect {
+namespace PJS {
+class Launcher;
+} // namespace PJS
+} // namespace Effect
+
+extern "C" {
+/* Creates launcher index with fn_80304F40 if the table does not have it yet, and counts one more
+ * user. For launcher 3 it does nothing in stages that are not boss stages (0x1C-0x2C). */
+void fn_801D2DE8(int index);
+/* Counts one user less. The last one takes the launcher out of the table. */
+void fn_801D2D14(int index);
+/* The launcher, or an empty pointer when nobody uses it. */
+boost::shared_ptr<Effect::PJS::Launcher> fn_801D2CA4(int index);
+/* Whether the launcher is there and has its file (fn_803052B4). */
+bool fn_801D2C64(int index);
+
+/* Each of the next functions creates effect id with launcher index, by the function of
+ * PJSLauncher.h that its comment names, and returns it. The pointer is empty when no effect was
+ * created. timeScale may be null. */
+
+/* fn_80305900: the effect follows matrix. */
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2C28(int index, const Matrix34 *matrix,
+                                                           int id, const float *timeScale);
+/* fn_803057EC: the effect follows translation and rotation. */
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2BEC(int index, const Vector3 *translation,
+                                                           const Vector3 *rotation, int id,
+                                                           const float *timeScale);
+/* fn_803056F8: the effect has no place yet. */
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2BB0(int index, int id,
+                                                           const float *timeScale);
+/* fn_803055F8: at a copy of matrix. */
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2B74(int index, const Matrix34 *matrix,
+                                                           int id, const float *timeScale);
+/* fn_803054D0: at position, turned by rotation. */
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2B38(int index, const Vector3 *position,
+                                                           const UnkRotation3 *rotation, int id,
+                                                           const float *timeScale);
+/* fn_8030536C: at position, turned by the angles of the opposite of direction. position is a
+ * reference (inferred): TEnemyVacuumBullet::OnHit (USA (GUPE8P) 0x8028CD6C) passes the vector that
+ * ThrowObject::GetPosition returns by value straight to the call, without a copy. */
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2AFC(int index, const Vector3 &position,
+                                                           const Vector3 *direction, int id,
+                                                           const float *timeScale);
+}
+
+#endif

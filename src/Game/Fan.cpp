@@ -17,6 +17,7 @@
 #include "Game/Fan.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
+#include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCommands.h"
