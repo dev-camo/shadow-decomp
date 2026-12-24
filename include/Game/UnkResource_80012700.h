@@ -120,7 +120,7 @@ struct UnkCrashEntry_802086C0 {
     /* 0x28 */ float angleY;
     /* 0x2C */ float angleZ;
     /* 0x30 */ s32 field_0x30;
-    /* 0x34 */ s32 kind; /* selects the part's render manager entry */
+    /* 0x34 */ s32 kind; /* selects the part's entry of the light table */
     /* 0x38 */ u32
         field_0x38; /* bit 0: attached to a parent; bit 1: the clump's data selects its world */
     /* 0x3C */ s32 id;

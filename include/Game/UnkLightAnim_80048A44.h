@@ -1,7 +1,7 @@
 #ifndef GAME_UNKLIGHTANIM_80048A44_H
 #define GAME_UNKLIGHTANIM_80048A44_H
 
-#include "Game/UnkRenderManager_800289B0.h"
+#include "Game/CLIGHT.h"
 #include "rw/rwcore.h"
 #include <cstring>
 #include <dolphin/types.h>
@@ -110,8 +110,8 @@ class UnkLightMotionValue_80048D3C {
      * position of a TYPE_POSITION value, of a light's description (USA (GUPE8P) 0x80048D3C) or of
      * a lighting entry (0x80048DF4). The entry's angles are copied whatever the type, so its
      * values must be of TYPE_ANGLES. (The const parameters are inferred.) */
-    void SetFromLight(const UnkLightParams_80047848 *params);
-    void SetFromEntry(const UnkLightEntry_80047F34 *entry);
+    void SetFromLight(const RP_LightInfo *params);
+    void SetFromEntry(const REGLIGHT_STRUCT *entry);
 
     /* 0x0 */ s32 m_type;
     /* 0x4 */ UnkLightMotionValues_80048D3C *m_values;
@@ -128,11 +128,11 @@ void fn_80010EE0(UnkLightMotionValue_80048D3C *value, const UnkCameraMotion_8001
                  f32 time);
 }
 
-/* Plays a light motion on a light of UnkRenderManager_800289B0 or on the directional colour and
- * angles of one of its lighting entries (placeholder name, after its constructor; it has no
- * RTTI; member and function names inferred). The .SNN loader (Game/fn_8022873C.cpp) creates one
- * for entry 0. The motion is the data of a light file's "NSML" chunk, which fn_80011B7C advances
- * as it does a camera motion. */
+/* Plays a light motion on a light of CLIGHT or on the directional colour and angles of one of its
+ * lighting entries (placeholder name, after its constructor; it has no RTTI; member and function
+ * names inferred). The .SNN loader (Game/fn_8022873C.cpp) creates one for entry 0. The motion is
+ * the data of a light file's "NSML" chunk, which fn_80011B7C advances as it does a camera
+ * motion. */
 class UnkLightAnim_80048A44 {
   public:
     /* What the animation sets (names inferred from Update). */
@@ -170,7 +170,7 @@ class UnkLightAnim_80048A44 {
      * returns its result (nonzero when the motion reached an end; the return type is inferred),
      * then sets what the kind names from the values. It does not check whether the constructor
      * found the entry or the light: m_index is used as it is, including the -1 of a failed
-     * AddLight. */
+     * CreateSpecialLight. */
     s32 Update(f32 step);
 
     /* 0x00 */ Kind m_kind;

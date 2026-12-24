@@ -17,7 +17,7 @@
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
-#include "Game/UnkRenderManager_800289B0.h"
+#include "Game/CLIGHT.h"
 #include "Game/GadgetMultiTrigerManager.h"
 #include "Game/fn_801A1FA0.h"
 #include "Game/NpcManage.h"
@@ -104,7 +104,7 @@ void ContinueAction::fn_8017458C() {
 #if !defined(VERSION_GUPE8P)
             MissionManager::Instance()->fn_8016DF7C();
 #endif
-            UnkRenderManagerSingleton_800289B0::Instance()->ClearSlots();
+            CLIGHT::Instance()->ClearNumPlayer();
             const UnkRecord_80176C3C *record =
                 UnkObject_800B74B4::Instance()->FindRecord(lbl_8057D6A0.field_0xA8.field_0x0);
             if (record != 0 && record->field_0x10 != 0) {

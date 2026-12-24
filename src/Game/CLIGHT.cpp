@@ -1,8 +1,8 @@
-/* The render manager's lights and lighting entries (USA (GUPE8P) 0x80047780..0x8004883C; original
- * file name unknown, named after the manager's placeholder class). Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first). The out-of-line copy of
- * ApplySelectedEntry (0x800477BC) follows RestoreDefaultEntry, the first function that calls it. */
-#include "Game/UnkRenderManager_800289B0.h"
+/* The scene's lights and the table of their settings (USA (GUPE8P) 0x80047780..0x8004883C; original
+ * file name unknown, named after its class). Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). The out-of-line copy of SetLightCurrent
+ * (0x800477BC) follows SetLightDefault, the first function that calls it. */
+#include "Game/CLIGHT.h"
 #include "Game/CreateEmptyWorld.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/fn_80043C58.h"
@@ -10,50 +10,52 @@
 #include <cstdio>
 #include <cstring>
 
-/* A light of the manager (placeholder name, after its constructor; it has no RTTI; member and
- * function names inferred): a RenderWare light, which has a frame of its own unless it is the
- * ambient light, and the values last set on it. */
-class UnkLight_80047D10 {
+/* One of the scene's lights: a RenderWare light, which has a frame of its own unless it is the
+ * ambient light, and the values last set on it. The class has no RTTI; its name and those of its
+ * functions, and the names of the five objects below it, are known from the binary of Sonic Heroes
+ * that Game/CLIGHT.h names; the member names are inferred. */
+class RP_Light {
   public:
     /* Creates the light of the scene's light index: the ambient light for 0, the directional
      * light for 1, none for the others. */
-    UnkLight_80047D10(s8 index);
-    /* Creates a light from params; index is the manager's slot. */
-    UnkLight_80047D10(s8 index, UnkLightParams_80047848 *params);
-    ~UnkLight_80047D10();
+    RP_Light(s8 index);
+    /* Creates a light from info; index is its place among the scene's lights. */
+    RP_Light(s8 index, RP_LightInfo *info);
+    ~RP_Light();
 
     /* Replace the RenderWare light with a new one of type and return it, or return NULL when the
-     * light or its frame cannot be created. Create(type) also returns NULL, keeping the light it
-     * has, when type is out of range; Create(params) does not check params->type. */
-    RpLight *Create(s8 type);
-    RpLight *Create(UnkLightParams_80047848 *params);
+     * light or its frame cannot be created. CreateLight also returns NULL, keeping the light it
+     * has, when type is out of range; CreateLightFromTable does not check info->type. */
+    RpLight *CreateLight(s8 type);
+    RpLight *CreateLightFromTable(RP_LightInfo *info);
     /* Sets the light's colour; false without a light. */
     bool SetColor(RwRGBAReal *color);
 
     /* The functions below are expanded where they are called. */
     /* Removes the light from its world, destroys its frame and the light, and sets m_type to -1.
      * m_light keeps pointing to the destroyed light. */
-    void Destroy();
+    void DestroyLight();
     /* The setters return false, changing nothing, without a light or for a type that does not
      * use the value. A point light is placed at m_position; the other lights are turned by
      * m_angleX about the x axis, then by m_angleY about the y axis, and moved to m_position,
      * except the directional light, which is only turned. */
     bool SetPosition(RwV3d *position);
-    bool SetAngles(f32 angleX, f32 angleY);
+    bool SetAngle(f32 angleX, f32 angleY);
     bool SetRadius(f32 radius);
     bool SetConeAngle(f32 angle);
-    /* Remove the light from the world it is in, if any; AddToWorld then adds it to world and
+    /* Remove the light from the world it is in, if any; Enable then adds it to world and
      * records world in m_world. Both do nothing without a light. */
-    void RemoveFromWorld();
-    void AddToWorld(RpWorld *world);
+    void Disable();
+    void Enable(RpWorld *world);
 
-    /* UnkLightType_80047D10; -1 before a light is created and after Destroy. */
+    /* UnkLightType_80047D10; -1 before a light is created and after DestroyLight. */
     /* 0x00 */ s8 m_type;
     /* 0x01 */ s8 m_index;
-    /* Set to 3 by both constructors; not read by any recovered function. */
-    /* 0x04 */ s32 field_0x4;
+    /* Set by both constructors; not read by any recovered function. In Sonic Heroes
+     * RP_Light::SetFlag stores the flags of the RenderWare light here. */
+    /* 0x04 */ RwUInt32 m_flag;
     /* 0x08 */ RpLight *m_light;
-    /* Set by UnkRenderManager_800289B0::AddLightToWorld; not read by any recovered function. */
+    /* Set by CLIGHT::Enable; not read by any recovered function. */
     /* 0x0C */ RpWorld *m_world;
     /* 0x10 */ u8 field_0x10[4];
     /* 0x14 */ RwRGBAReal m_color;
@@ -63,25 +65,25 @@ class UnkLight_80047D10 {
     /* 0x38 */ f32 m_radius;
     /* 0x3C */ f32 m_coneAngle;
 };
-CHECK_SIZEOF(UnkLight_80047D10, 0x40);
+CHECK_SIZEOF(RP_Light, 0x40);
 
-static RwV3d s_xAxis = {1.0f, 0.0f, 0.0f};
-static RwV3d s_yAxis = {0.0f, 1.0f, 0.0f};
+static RwV3d Xaxis = {1.0f, 0.0f, 0.0f};
+static RwV3d Yaxis = {0.0f, 1.0f, 0.0f};
 
-/* The entries that ResetEntries copies: dim grey ambient light with a white directional light,
+/* The entries that InitRegTable copies: dim grey ambient light with a white directional light,
  * and for entry 16 white ambient light alone. */
-static UnkLightEntry_80047F34 s_defaultEntry = {
+static REGLIGHT_STRUCT NormalLight = {
     {0.4f, 0.4f, 0.4f, 0.2f}, {1.0f, 1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 1.0f}, {0, 0}};
-static UnkLightEntry_80047F34 s_lastEntry = {
+static REGLIGHT_STRUCT IgnoreLight = {
     {1.0f, 1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0, 0}};
 
 /* The RenderWare light type of each UnkLightType_80047D10, sign-extended when it is passed on:
  * RpLightCreate keeps only the low byte. */
-static s8 s_rwLightTypes[UNK_LIGHT_TYPE_COUNT] = {
+static s8 RPLightType[UNK_LIGHT_TYPE_COUNT] = {
     rpLIGHTAMBIENT, rpLIGHTDIRECTIONAL, static_cast<s8>(rpLIGHTPOINT), static_cast<s8>(rpLIGHTSPOT),
     static_cast<s8>(rpLIGHTSPOTSOFT)};
 
-inline void UnkLight_80047D10::Destroy() {
+inline void RP_Light::DestroyLight() {
     if (m_light != NULL) {
         RpWorld *world = RpLightGetWorld(m_light);
         RwFrame *frame = RpLightGetFrame(m_light);
@@ -97,7 +99,7 @@ inline void UnkLight_80047D10::Destroy() {
     m_type = -1;
 }
 
-inline bool UnkLight_80047D10::SetPosition(RwV3d *position) {
+inline bool RP_Light::SetPosition(RwV3d *position) {
     if (m_light == NULL) {
         return false;
     }
@@ -115,14 +117,14 @@ inline bool UnkLight_80047D10::SetPosition(RwV3d *position) {
     if (m_type == UNK_LIGHT_POINT) {
         RwFrameTranslate(frame, pos, rwCOMBINEREPLACE);
     } else {
-        RwFrameRotate(frame, &s_xAxis, m_angleX, rwCOMBINEREPLACE);
-        RwFrameRotate(frame, &s_yAxis, m_angleY, rwCOMBINEPOSTCONCAT);
+        RwFrameRotate(frame, &Xaxis, m_angleX, rwCOMBINEREPLACE);
+        RwFrameRotate(frame, &Yaxis, m_angleY, rwCOMBINEPOSTCONCAT);
         RwFrameTranslate(frame, pos, rwCOMBINEPOSTCONCAT);
     }
     return true;
 }
 
-inline bool UnkLight_80047D10::SetAngles(f32 angleX, f32 angleY) {
+inline bool RP_Light::SetAngle(f32 angleX, f32 angleY) {
     if (m_light == NULL) {
         return false;
     }
@@ -132,15 +134,15 @@ inline bool UnkLight_80047D10::SetAngles(f32 angleX, f32 angleY) {
     m_angleX = angleX;
     m_angleY = angleY;
     RwFrame *frame = RpLightGetFrame(m_light);
-    RwFrameRotate(frame, &s_xAxis, angleX, rwCOMBINEREPLACE);
-    RwFrameRotate(frame, &s_yAxis, angleY, rwCOMBINEPOSTCONCAT);
+    RwFrameRotate(frame, &Xaxis, angleX, rwCOMBINEREPLACE);
+    RwFrameRotate(frame, &Yaxis, angleY, rwCOMBINEPOSTCONCAT);
     if (m_type != UNK_LIGHT_DIRECTIONAL) {
         RwFrameTranslate(frame, &m_position, rwCOMBINEPOSTCONCAT);
     }
     return true;
 }
 
-inline bool UnkLight_80047D10::SetRadius(f32 radius) {
+inline bool RP_Light::SetRadius(f32 radius) {
     if (m_light == NULL) {
         return false;
     }
@@ -152,7 +154,7 @@ inline bool UnkLight_80047D10::SetRadius(f32 radius) {
     return true;
 }
 
-inline bool UnkLight_80047D10::SetConeAngle(f32 angle) {
+inline bool RP_Light::SetConeAngle(f32 angle) {
     if (m_light == NULL) {
         return false;
     }
@@ -164,7 +166,7 @@ inline bool UnkLight_80047D10::SetConeAngle(f32 angle) {
     return false;
 }
 
-inline void UnkLight_80047D10::RemoveFromWorld() {
+inline void RP_Light::Disable() {
     if (m_light != NULL) {
         RpWorld *world = RpLightGetWorld(m_light);
         if (world != NULL) {
@@ -173,7 +175,7 @@ inline void UnkLight_80047D10::RemoveFromWorld() {
     }
 }
 
-inline void UnkLight_80047D10::AddToWorld(RpWorld *world) {
+inline void RP_Light::Enable(RpWorld *world) {
     if (m_light != NULL) {
         RpWorld *oldWorld = RpLightGetWorld(m_light);
         if (oldWorld != NULL) {
@@ -184,53 +186,53 @@ inline void UnkLight_80047D10::AddToWorld(RpWorld *world) {
     }
 }
 
-UnkRenderManager_800289B0::UnkRenderManager_800289B0() {
+CLIGHT::CLIGHT() {
     m_world = CreateEmptyWorld();
 }
 
-UnkRenderManager_800289B0::~UnkRenderManager_800289B0() {
+CLIGHT::~CLIGHT() {
     if (m_world != NULL) {
         RpWorldDestroy(m_world);
     }
 }
 
-bool UnkRenderManager_800289B0::LoadStageLights(int stage) {
+bool CLIGHT::LoadStageLights(int stage) {
     char path[32];
 
     /* Unchecked: the 32 bytes hold the path for a stage number of up to seven characters. */
     sprintf(path, "stg%04d/stg%04d_light.bin", stage, stage);
-    if (LoadLightFile(NULL, path)) {
-        /* LoadLightFile has filled m_entries itself, so this check (USA (GUPE8P) 0x8004875C, and
+    if (LoadLightData(NULL, path)) {
+        /* LoadLightData has filled m_regTable itself, so this check (USA (GUPE8P) 0x8004875C, and
          * 0x46AD74 in the PS2 release (SLUS-21261)) always skips the copy.
          *
          * Matching workaround: the local entries stands in for what the original compared, which is
-         * not known. If m_entries is compared with itself, the compiler drops the comparison and
+         * not known. If m_regTable is compared with itself, the compiler drops the comparison and
          * 16 of 32 words differ. An inline function that copies the table to a destination other
          * than the table itself gives the same object when it is called with the table, but no copy
          * of one is known. Revisit if the original's statement is found. */
-        UnkLightEntry_80047F34 *entries = m_entries;
-        if (entries != m_entries) {
-            memcpy(entries, m_entries, sizeof(UnkLightEntry_80047F34) * FILE_ENTRY_COUNT);
+        REGLIGHT_STRUCT *entries = m_regTable;
+        if (entries != m_regTable) {
+            memcpy(entries, m_regTable, sizeof(REGLIGHT_STRUCT) * FILE_ENTRY_COUNT);
         }
         return true;
     }
     return false;
 }
 
-bool UnkRenderManager_800289B0::LoadLightFile(UnkLightEntry_80047F34 *entries, const char *path) {
+bool CLIGHT::LoadLightData(REGLIGHT_STRUCT *entries, char *path) {
     u32 size;
 
     if (entries == NULL) {
-        entries = m_entries;
+        entries = m_regTable;
     }
     void *data = UnkFileManager_800371D8::Instance()->Load(path, &size);
     if (data != NULL) {
-        if (size >= sizeof(UnkLightEntry_80047F34) * FILE_ENTRY_COUNT) {
-            memcpy(entries, data, sizeof(UnkLightEntry_80047F34) * FILE_ENTRY_COUNT);
+        if (size >= sizeof(REGLIGHT_STRUCT) * FILE_ENTRY_COUNT) {
+            memcpy(entries, data, sizeof(REGLIGHT_STRUCT) * FILE_ENTRY_COUNT);
             fn_80043C58(entries, "xxxxxxxxxxxii", FILE_ENTRY_COUNT);
         } else {
             memcpy(entries, data, size);
-            fn_80043C58(entries, "xxxxxxxxxxxii", size / sizeof(UnkLightEntry_80047F34));
+            fn_80043C58(entries, "xxxxxxxxxxxii", size / sizeof(REGLIGHT_STRUCT));
         }
         fn_80049B34(data);
         return true;
@@ -238,41 +240,41 @@ bool UnkRenderManager_800289B0::LoadLightFile(UnkLightEntry_80047F34 *entries, c
     return false;
 }
 
-bool UnkRenderManager_800289B0::CreateLights() {
-    UnkLight_80047D10 *light = new UnkLight_80047D10(UNK_LIGHT_AMBIENT);
+bool CLIGHT::CreateRegularLight() {
+    RP_Light *light = new RP_Light(UNK_LIGHT_AMBIENT);
     if (light != NULL) {
         m_lights[0] = light;
     } else {
         return false;
     }
 
-    light = new UnkLight_80047D10(UNK_LIGHT_DIRECTIONAL);
+    light = new RP_Light(UNK_LIGHT_DIRECTIONAL);
     if (light != NULL) {
         m_lights[1] = light;
     } else {
-        RemoveLight(0);
+        DestroyLight(0);
         return false;
     }
 
-    m_defaultEntry = 4;
-    SelectEntry(m_defaultEntry);
-    ApplySelectedEntry();
-    ClearSlots();
-    SetWorld(NULL);
+    m_defaultNum = 4;
+    SetCurrentNum(m_defaultNum);
+    SetLightCurrent();
+    ClearNumPlayer();
+    ChangeWorld(NULL);
     return true;
 }
 
-void UnkRenderManager_800289B0::ClearSlots() {
+void CLIGHT::ClearNumPlayer() {
     for (u8 i = 0; i < 2; i++) {
-        m_slotEntries[i] = 0;
-        field_0x459[i] = 0;
+        m_currentNumPlayer[i] = 0;
+        m_defaultNumPlayer[i] = 0;
     }
 }
 
-s8 UnkRenderManager_800289B0::AddLight(UnkLightParams_80047848 *params) {
+s8 CLIGHT::CreateSpecialLight(RP_LightInfo *info) {
     for (s8 i = 2; i < LIGHT_COUNT; i++) {
         if (m_lights[i] == NULL) {
-            UnkLight_80047D10 *light = new UnkLight_80047D10(i, params);
+            RP_Light *light = new RP_Light(i, info);
             if (light != NULL) {
                 m_lights[i] = light;
                 return i;
@@ -283,157 +285,158 @@ s8 UnkRenderManager_800289B0::AddLight(UnkLightParams_80047848 *params) {
     return -1;
 }
 
-void UnkRenderManager_800289B0::RemoveLight(s8 index) {
+void CLIGHT::DestroyLight(s8 index) {
     if (m_lights[index] != NULL) {
         delete m_lights[index];
         m_lights[index] = NULL;
     }
 }
 
-void UnkRenderManager_800289B0::RemoveSceneLights() {
-    RemoveLight(0);
-    RemoveLight(1);
+void CLIGHT::DestroyRegularLight() {
+    DestroyLight(0);
+    DestroyLight(1);
 }
 
-void UnkRenderManager_800289B0::RemoveAddedLights() {
+void CLIGHT::DestroyAllSPLight() {
     for (s8 i = 2; i < LIGHT_COUNT; i++) {
-        RemoveLight(i);
+        DestroyLight(i);
     }
 }
 
-void UnkRenderManager_800289B0::SelectEntry(s8 index) {
+void CLIGHT::SetCurrentNum(s8 index) {
     if (index < 0 || index >= ENTRY_COUNT) {
         return;
     }
-    m_selectedEntry = index;
+    m_currentNum = index;
 }
 
-void UnkRenderManager_800289B0::ApplyEntry(s8 index) {
-    if (index != m_appliedEntry) {
-        UnkLightEntry_80047F34 *entry = &m_entries[index];
-        SetLightColor(0, &entry->ambient);
-        SetLightColor(1, &entry->directional);
-        SetLightAngles(1, entry->angle[0], entry->angle[1]);
-        m_appliedEntry = index;
+void CLIGHT::SetLightRegular(s8 index) {
+    if (index != m_appliedNum) {
+        REGLIGHT_STRUCT *entry = &m_regTable[index];
+        SetColor(0, &entry->ambient);
+        SetColor(1, &entry->directional);
+        SetAngle(1, entry->angle[0], entry->angle[1]);
+        m_appliedNum = index;
     }
 }
 
-void UnkRenderManager_800289B0::SetEntryDirectional(s8 index, RwRGBAReal *color) {
-    m_entries[index].directional = *color;
+void CLIGHT::SetRegTableColor(s8 index, RwRGBAReal *color) {
+    m_regTable[index].directional = *color;
 }
 
-void UnkRenderManager_800289B0::SetEntryAngles(s8 index, f32 angleX, f32 angleY) {
-    m_entries[index].angle[0] = static_cast<s32>(angleX);
-    m_entries[index].angle[1] = static_cast<s32>(angleY);
+void CLIGHT::SetRegTableAngle(s8 index, f32 angleX, f32 angleY) {
+    m_regTable[index].angle[0] = static_cast<s32>(angleX);
+    m_regTable[index].angle[1] = static_cast<s32>(angleY);
 }
 
-bool UnkRenderManager_800289B0::SetLightColor(s8 index, RwRGBAReal *color) {
-    UnkLight_80047D10 *light = m_lights[index];
+bool CLIGHT::SetColor(s8 index, RwRGBAReal *color) {
+    RP_Light *light = m_lights[index];
     if (light != NULL) {
         return light->SetColor(color);
     }
     return false;
 }
 
-bool UnkRenderManager_800289B0::SetLightAngles(s8 index, f32 angleX, f32 angleY) {
-    UnkLight_80047D10 *light = m_lights[index];
+bool CLIGHT::SetAngle(s8 index, f32 angleX, f32 angleY) {
+    RP_Light *light = m_lights[index];
     if (light != NULL) {
-        return light->SetAngles(angleX, angleY);
+        return light->SetAngle(angleX, angleY);
     }
     return false;
 }
 
-bool UnkRenderManager_800289B0::SetLightPosition(s8 index, RwV3d *position) {
-    UnkLight_80047D10 *light = m_lights[index];
+bool CLIGHT::SetPosition(s8 index, RwV3d *position) {
+    RP_Light *light = m_lights[index];
     if (light != NULL) {
         return light->SetPosition(position);
     }
     return false;
 }
 
-void UnkRenderManager_800289B0::ResetEntries() {
+void CLIGHT::InitRegTable() {
     for (s8 i = 0; i < ENTRY_COUNT; i++) {
         if (i == ENTRY_COUNT - 1) {
-            m_entries[i] = s_lastEntry;
+            m_regTable[i] = IgnoreLight;
         } else {
-            m_entries[i] = s_defaultEntry;
+            m_regTable[i] = NormalLight;
         }
     }
 }
 
-void UnkRenderManager_800289B0::AddLightToWorld(s8 index, RpWorld *world) {
-    UnkLight_80047D10 *light = m_lights[index];
+void CLIGHT::Enable(s8 index, RpWorld *world) {
+    RP_Light *light = m_lights[index];
     if (light != NULL) {
-        light->AddToWorld(world);
+        light->Enable(world);
     }
 }
 
-void UnkRenderManager_800289B0::RemoveLightFromWorld(s8 index) {
-    UnkLight_80047D10 *light = m_lights[index];
+void CLIGHT::Disable(s8 index) {
+    RP_Light *light = m_lights[index];
     if (light != NULL) {
-        light->RemoveFromWorld();
+        light->Disable();
     }
 }
 
-void UnkRenderManager_800289B0::SetWorld(RpWorld *world) {
+void CLIGHT::ChangeWorld(RpWorld *world) {
     for (s8 i = 0; i < LIGHT_COUNT; i++) {
         if (world == NULL) {
-            RemoveLightFromWorld(i);
+            Disable(i);
         } else {
-            AddLightToWorld(i, world);
-            RestoreDefaultEntry();
+            Enable(i, world);
+            SetLightDefault();
         }
     }
 }
 
-void UnkRenderManager_800289B0::SetSlotEntry(s8 slot, s8 index) {
+void CLIGHT::SetCurrentNumPlayer(s8 player, s8 index) {
     if (index < 0 || index >= ENTRY_COUNT) {
         return;
     }
-    m_slotEntries[slot] = index;
+    m_currentNumPlayer[player] = index;
 }
 
-UnkLight_80047D10::UnkLight_80047D10(s8 index) {
+RP_Light::RP_Light(s8 index) {
     m_index = index;
     m_type = -1;
     m_light = NULL;
     if (m_index == UNK_LIGHT_AMBIENT) {
-        Create(UNK_LIGHT_AMBIENT);
+        CreateLight(UNK_LIGHT_AMBIENT);
     } else if (m_index == UNK_LIGHT_DIRECTIONAL) {
-        Create(UNK_LIGHT_DIRECTIONAL);
+        CreateLight(UNK_LIGHT_DIRECTIONAL);
     }
-    field_0x4 = 3;
+    m_flag = rpLIGHTLIGHTATOMICS | rpLIGHTLIGHTWORLD;
 }
 
-UnkLight_80047D10::UnkLight_80047D10(s8 index, UnkLightParams_80047848 *params) {
+RP_Light::RP_Light(s8 index, RP_LightInfo *info) {
     m_index = index;
     m_type = -1;
     m_light = NULL;
-    Create(params);
-    field_0x4 = 3;
+    CreateLightFromTable(info);
+    m_flag = rpLIGHTLIGHTATOMICS | rpLIGHTLIGHTWORLD;
 }
 
-UnkLight_80047D10::~UnkLight_80047D10() {
+RP_Light::~RP_Light() {
     if (m_light != NULL) {
-        Destroy();
+        DestroyLight();
     }
 }
 
-RpLight *UnkLight_80047D10::Create(s8 type) {
+RpLight *RP_Light::CreateLight(s8 type) {
     if (type >= UNK_LIGHT_TYPE_COUNT || type < 0) {
         return NULL;
     }
     if (m_light != NULL) {
-        Destroy();
+        DestroyLight();
     }
-    m_light = RpLightCreate(s_rwLightTypes[type]);
+    m_light = RpLightCreate(RPLightType[type]);
     if (m_light != NULL) {
         if (type != UNK_LIGHT_AMBIENT) {
             RwFrame *frame = RwFrameCreate();
             if (frame == NULL) {
-                //! @bug Destroy leaves m_light pointing to the destroyed light, and the caller keeps
-                //! the object: the members that test m_light, except SetConeAngle, use it again.
-                Destroy();
+                //! @bug DestroyLight leaves m_light pointing to the destroyed light, and the caller
+                //! keeps the object: the members that test m_light, except SetConeAngle, use it
+                //! again.
+                DestroyLight();
                 return NULL;
             }
             _rwObjectHasFrameSetFrame(m_light, frame);
@@ -444,34 +447,35 @@ RpLight *UnkLight_80047D10::Create(s8 type) {
     return NULL;
 }
 
-RpLight *UnkLight_80047D10::Create(UnkLightParams_80047848 *params) {
+RpLight *RP_Light::CreateLightFromTable(RP_LightInfo *info) {
     if (m_light != NULL) {
-        Destroy();
+        DestroyLight();
     }
-    m_light = RpLightCreate(s_rwLightTypes[params->type]);
+    m_light = RpLightCreate(RPLightType[info->type]);
     if (m_light != NULL) {
-        if (params->type != UNK_LIGHT_AMBIENT) {
+        if (info->type != UNK_LIGHT_AMBIENT) {
             RwFrame *frame = RwFrameCreate();
             if (frame == NULL) {
-                //! @bug Destroy leaves m_light pointing to the destroyed light, and the caller keeps
-                //! the object: the members that test m_light, except SetConeAngle, use it again.
-                Destroy();
+                //! @bug DestroyLight leaves m_light pointing to the destroyed light, and the caller
+                //! keeps the object: the members that test m_light, except SetConeAngle, use it
+                //! again.
+                DestroyLight();
                 return NULL;
             }
             _rwObjectHasFrameSetFrame(m_light, frame);
         }
-        m_type = params->type;
-        SetColor(&params->color);
-        SetPosition(&params->position);
-        SetAngles(params->angleX, params->angleY);
-        SetRadius(params->radius);
-        SetConeAngle(params->coneAngle);
+        m_type = info->type;
+        SetColor(&info->color);
+        SetPosition(&info->position);
+        SetAngle(info->angleX, info->angleY);
+        SetRadius(info->radius);
+        SetConeAngle(info->coneAngle);
         return m_light;
     }
     return NULL;
 }
 
-bool UnkLight_80047D10::SetColor(RwRGBAReal *color) {
+bool RP_Light::SetColor(RwRGBAReal *color) {
     if (m_light != NULL) {
         RwRGBAReal *lightColor = &m_color;
         *lightColor = *color;
@@ -482,7 +486,7 @@ bool UnkLight_80047D10::SetColor(RwRGBAReal *color) {
     return true;
 }
 
-void UnkRenderManager_800289B0::RestoreDefaultEntry() {
-    SelectEntry(m_defaultEntry);
-    ApplySelectedEntry();
+void CLIGHT::SetLightDefault() {
+    SetCurrentNum(m_defaultNum);
+    SetLightCurrent();
 }

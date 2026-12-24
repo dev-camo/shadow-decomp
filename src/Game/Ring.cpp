@@ -24,7 +24,7 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkRenderManager_800289B0.h"
+#include "Game/CLIGHT.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -455,8 +455,8 @@ void Ring::OnDraw(RednerDrawArgs &args) {
     RwSphere sphere;
 
     sphere.radius = 5.0f;
-    UnkRenderManagerSingleton_800289B0::Instance()->SelectEntry(5);
-    UnkRenderManagerSingleton_800289B0::Instance()->ApplySelectedEntry();
+    CLIGHT::Instance()->SetCurrentNum(5);
+    CLIGHT::Instance()->SetLightCurrent();
 
     for (int i = 0; i < m_count; i++) {
         if (m_rings[i].m_flags.Test(1)) {
@@ -482,7 +482,7 @@ void Ring::OnDraw(RednerDrawArgs &args) {
         }
     }
 
-    UnkRenderManagerSingleton_800289B0::Instance()->RestoreDefaultEntry();
+    CLIGHT::Instance()->SetLightDefault();
 }
 
 /* A VacuumCommand (id 0x14) or a UseCommand (id 0xD) whose weak pointer (m_target, field_0x1C)

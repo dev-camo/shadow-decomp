@@ -30,7 +30,7 @@ class UnkVolumeShadowManager_80028AE8 {
 
     /* Draws the shadows when the drawing is enabled and the effect system is the USA one with a
      * camera: removes the finished shadows, gives the others the grey colour of the parameters,
-     * adds the camera to the render manager's world, draws every shadow in two camera updates
+     * adds the camera to CLIGHT's world, draws every shadow in two camera updates
      * around the manager's volume-shadow steps, and composes the result. m_manager must be live. */
     void Render();
     UnkRecord_8002893C fn_80028AE8();
