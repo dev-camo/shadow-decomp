@@ -31,9 +31,9 @@ RxNodeDefinition *RxNodeDefinitionGetGameCubeImmInstance(void) {
 }
 
 /* Sets the vertex format (positions, colours and, with rwIM3D_VERTEXUV, texture coordinates),
- * unlit vertex colour channels and one TEV stage, textured or not, for the pool's vertices */
-static void Im3DSetVertexFormat(rwIm3DPool *pool) {
-    _rwDlTransformSetup(pool->stash.ltm, FALSE);
+ * unlit vertex colour channels and one TEV stage, textured or not, for the stash's vertices */
+static void _rw3DRenderPrimitiveInit(_rwIm3DPoolStash *stash) {
+    _rwDlTransformSetup(stash->ltm, FALSE);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
@@ -45,7 +45,7 @@ static void Im3DSetVertexFormat(rwIm3DPool *pool) {
                   GX_AF_NONE);
     GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE,
                   GX_AF_NONE);
-    if (pool->stash.flags & rwIM3D_VERTEXUV) {
+    if (stash->flags & rwIM3D_VERTEXUV) {
         GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
         GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
@@ -60,142 +60,157 @@ static void Im3DSetVertexFormat(rwIm3DPool *pool) {
     }
 }
 
-/* Sends a vertex's position and colour, and its texture coordinates for the textured format */
-static void Im3DSendVertex(RwIm3DVertex *vertex) {
-    GXPosition3f32(vertex->x, vertex->y, vertex->z);
-    GXColor4u8(vertex->r, vertex->g, vertex->b, vertex->a);
-}
-
-static void Im3DSendVertexUV(RwIm3DVertex *vertex) {
-    GXPosition3f32(vertex->x, vertex->y, vertex->z);
-    GXColor4u8(vertex->r, vertex->g, vertex->b, vertex->a);
-    GXTexCoord2f32(vertex->u, vertex->v);
-}
-
 /* Renders the pool's vertices as its primitive */
 static RwBool DlSubmitNode(RxPipelineNode *self, const RxPipelineNodeParam *params) {
-    rwIm3DPool *pool = _rwDlImmPool;
-    RwIm3DVertex *verts = pool->elements;
-    RwUInt16 count;
+    RxObjSpace3DVertex *verts = _rwDlImmPool->elements;
+    _rwIm3DPoolStash *stash = &_rwDlImmPool->stash;
 
-    if (pool->stash.indices != NULL) {
-        RwImVertexIndex *indices = pool->stash.indices;
+    if (stash->indices != NULL) {
+        RwImVertexIndex *indices = stash->indices;
 
-        Im3DSetVertexFormat(pool);
-        GXBegin(_rwDlPrimConvTbl[pool->stash.primType], GX_VTXFMT0, pool->stash.numIndices);
-        switch (pool->stash.primType) {
+        _rw3DRenderPrimitiveInit(stash);
+        GXBegin(_rwDlPrimConvTbl[stash->primType], GX_VTXFMT0, stash->numIndices);
+        switch (stash->primType) {
         case rwPRIMTYPETRISTRIP:
         case rwPRIMTYPETRIFAN:
-        case rwPRIMTYPEPOLYLINE:
-            count = pool->stash.numIndices;
-            if (pool->stash.flags & rwIM3D_VERTEXUV) {
-                while (count--) {
-                    RwIm3DVertex *vert = &verts[*indices++];
+        case rwPRIMTYPEPOLYLINE: {
+            RwUInt16 numVertices = stash->numIndices;
 
-                    Im3DSendVertexUV(vert);
+            if (stash->flags & rwIM3D_VERTEXUV) {
+                while (numVertices--) {
+                    RxObjSpace3DVertex *vert = &verts[*indices++];
+
+                    _rwDlSendVertexUV(vert);
                 }
             } else {
-                while (count--) {
-                    RwIm3DVertex *vert = &verts[*indices++];
+                while (numVertices--) {
+                    RxObjSpace3DVertex *vert = &verts[*indices++];
 
-                    Im3DSendVertex(vert);
+                    _rwDlSendVertex(vert);
                 }
             }
             break;
-        case rwPRIMTYPETRILIST:
-            count = pool->stash.numIndices / 3;
-            if (pool->stash.flags & rwIM3D_VERTEXUV) {
-                while (count--) {
-                    Im3DSendVertexUV(&verts[indices[0]]);
-                    Im3DSendVertexUV(&verts[indices[1]]);
-                    Im3DSendVertexUV(&verts[indices[2]]);
+        }
+        case rwPRIMTYPETRILIST: {
+            RwUInt16 numTriangles = stash->numIndices / 3;
+
+            if (stash->flags & rwIM3D_VERTEXUV) {
+                while (numTriangles--) {
+                    RxObjSpace3DVertex *vert;
+
+                    vert = &verts[indices[0]];
+                    _rwDlSendVertexUV(vert);
+                    vert = &verts[indices[1]];
+                    _rwDlSendVertexUV(vert);
+                    vert = &verts[indices[2]];
+                    _rwDlSendVertexUV(vert);
                     indices += 3;
                 }
             } else {
-                while (count--) {
-                    Im3DSendVertex(&verts[indices[0]]);
-                    Im3DSendVertex(&verts[indices[1]]);
-                    Im3DSendVertex(&verts[indices[2]]);
+                while (numTriangles--) {
+                    RxObjSpace3DVertex *vert;
+
+                    vert = &verts[indices[0]];
+                    _rwDlSendVertex(vert);
+                    vert = &verts[indices[1]];
+                    _rwDlSendVertex(vert);
+                    vert = &verts[indices[2]];
+                    _rwDlSendVertex(vert);
                     indices += 3;
                 }
             }
             break;
-        case rwPRIMTYPELINELIST:
-            count = pool->stash.numIndices >> 1;
-            if (pool->stash.flags & rwIM3D_VERTEXUV) {
-                while (count--) {
-                    Im3DSendVertexUV(&verts[indices[0]]);
-                    Im3DSendVertexUV(&verts[indices[1]]);
+        }
+        case rwPRIMTYPELINELIST: {
+            RwUInt16 numLines = stash->numIndices >> 1;
+
+            if (stash->flags & rwIM3D_VERTEXUV) {
+                while (numLines--) {
+                    RxObjSpace3DVertex *vert;
+
+                    vert = &verts[indices[0]];
+                    _rwDlSendVertexUV(vert);
+                    vert = &verts[indices[1]];
+                    _rwDlSendVertexUV(vert);
                     indices += 2;
                 }
             } else {
-                while (count--) {
-                    Im3DSendVertex(&verts[indices[0]]);
-                    Im3DSendVertex(&verts[indices[1]]);
+                while (numLines--) {
+                    RxObjSpace3DVertex *vert;
+
+                    vert = &verts[indices[0]];
+                    _rwDlSendVertex(vert);
+                    vert = &verts[indices[1]];
+                    _rwDlSendVertex(vert);
                     indices += 2;
                 }
             }
             break;
+        }
         default:
             RWERRORCORE((E_RX_INVALIDPRIMTYPE));
             break;
         }
     } else {
-        Im3DSetVertexFormat(pool);
-        /* this branch reads the vertex count through the pool pointer each time, as the original
-         * does */
-        GXBegin(_rwDlPrimConvTbl[pool->stash.primType], GX_VTXFMT0, _rwDlImmPool->numElements);
-        switch (pool->stash.primType) {
+        _rw3DRenderPrimitiveInit(stash);
+        GXBegin(_rwDlPrimConvTbl[stash->primType], GX_VTXFMT0, _rwDlImmPool->numElements);
+        switch (stash->primType) {
         case rwPRIMTYPETRISTRIP:
         case rwPRIMTYPETRIFAN:
-        case rwPRIMTYPEPOLYLINE:
-            count = _rwDlImmPool->numElements;
-            if (pool->stash.flags & rwIM3D_VERTEXUV) {
-                while (count--) {
-                    Im3DSendVertexUV(verts);
+        case rwPRIMTYPEPOLYLINE: {
+            RwUInt16 numVertices = _rwDlImmPool->numElements;
+
+            if (stash->flags & rwIM3D_VERTEXUV) {
+                while (numVertices--) {
+                    _rwDlSendVertexUV(verts);
                     verts++;
                 }
             } else {
-                while (count--) {
-                    Im3DSendVertex(verts);
+                while (numVertices--) {
+                    _rwDlSendVertex(verts);
                     verts++;
                 }
             }
             break;
-        case rwPRIMTYPETRILIST:
-            count = _rwDlImmPool->numElements / 3;
-            if (pool->stash.flags & rwIM3D_VERTEXUV) {
-                while (count--) {
-                    Im3DSendVertexUV(&verts[0]);
-                    Im3DSendVertexUV(&verts[1]);
-                    Im3DSendVertexUV(&verts[2]);
+        }
+        case rwPRIMTYPETRILIST: {
+            RwUInt16 numTriangles = _rwDlImmPool->numElements / 3;
+
+            if (stash->flags & rwIM3D_VERTEXUV) {
+                while (numTriangles--) {
+                    _rwDlSendVertexUV(&verts[0]);
+                    _rwDlSendVertexUV(&verts[1]);
+                    _rwDlSendVertexUV(&verts[2]);
                     verts += 3;
                 }
             } else {
-                while (count--) {
-                    Im3DSendVertex(&verts[0]);
-                    Im3DSendVertex(&verts[1]);
-                    Im3DSendVertex(&verts[2]);
+                while (numTriangles--) {
+                    _rwDlSendVertex(&verts[0]);
+                    _rwDlSendVertex(&verts[1]);
+                    _rwDlSendVertex(&verts[2]);
                     verts += 3;
                 }
             }
             break;
-        case rwPRIMTYPELINELIST:
-            count = _rwDlImmPool->numElements >> 1;
-            if (pool->stash.flags & rwIM3D_VERTEXUV) {
-                while (count--) {
-                    Im3DSendVertexUV(&verts[0]);
-                    Im3DSendVertexUV(&verts[1]);
+        }
+        case rwPRIMTYPELINELIST: {
+            RwUInt16 numLines = _rwDlImmPool->numElements >> 1;
+
+            if (stash->flags & rwIM3D_VERTEXUV) {
+                while (numLines--) {
+                    _rwDlSendVertexUV(&verts[0]);
+                    _rwDlSendVertexUV(&verts[1]);
                     verts += 2;
                 }
             } else {
-                while (count--) {
-                    Im3DSendVertex(&verts[0]);
-                    Im3DSendVertex(&verts[1]);
+                while (numLines--) {
+                    _rwDlSendVertex(&verts[0]);
+                    _rwDlSendVertex(&verts[1]);
                     verts += 2;
                 }
             }
             break;
+        }
         default:
             RWERRORCORE((E_RX_INVALIDPRIMTYPE));
             break;

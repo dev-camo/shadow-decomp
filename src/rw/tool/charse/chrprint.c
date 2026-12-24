@@ -114,10 +114,10 @@ static RwInt32 CharsetProcessString(const RwChar *string, RwUInt32 count, RtChar
             for (k = 0; k < 4; k++) {
                 RwIm2DVertexSetRecipCameraZ(&vertices[numQuads * 4 + k], recipZ);
                 vertices[numQuads * 4 + k].z = nearZ;
-                vertices[numQuads * 4 + k].emissiveColor.red = 255;
-                vertices[numQuads * 4 + k].emissiveColor.green = 255;
-                vertices[numQuads * 4 + k].emissiveColor.blue = 255;
-                vertices[numQuads * 4 + k].emissiveColor.alpha = 255;
+                vertices[numQuads * 4 + k].r = 255;
+                vertices[numQuads * 4 + k].g = 255;
+                vertices[numQuads * 4 + k].b = 255;
+                vertices[numQuads * 4 + k].a = 255;
             }
 
             firstIndex = baseIndex + numQuads * 4;

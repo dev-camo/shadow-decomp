@@ -134,10 +134,10 @@ void UnkManager_80044254::Draw() {
         RwUInt32 alpha = 255.0f * m_logoAlpha;
 
         for (int i = 0; i < 4; i++) {
-            m_logoVertices[i].emissiveColor.red = 255;
-            m_logoVertices[i].emissiveColor.green = 255;
-            m_logoVertices[i].emissiveColor.blue = 255;
-            m_logoVertices[i].emissiveColor.alpha = alpha;
+            m_logoVertices[i].r = 255;
+            m_logoVertices[i].g = 255;
+            m_logoVertices[i].b = 255;
+            m_logoVertices[i].a = alpha;
         }
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_logoRaster);
         RwIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, m_logoVertices, 4);
@@ -214,18 +214,18 @@ UnkManager_80044254::UnkManager_80044254()
             m_vertices[index].x = x;
             m_vertices[index].y = y;
             m_vertices[index].z = 0.1f;
-            m_vertices[index].emissiveColor.red = m_color.red;
-            m_vertices[index].emissiveColor.green = m_color.green;
-            m_vertices[index].emissiveColor.blue = m_color.blue;
-            m_vertices[index].emissiveColor.alpha = alpha;
+            m_vertices[index].r = m_color.red;
+            m_vertices[index].g = m_color.green;
+            m_vertices[index].b = m_color.blue;
+            m_vertices[index].a = alpha;
             index++;
             m_vertices[index].x = x + width;
             m_vertices[index].y = y;
             m_vertices[index].z = 0.1f;
-            m_vertices[index].emissiveColor.red = m_color.red;
-            m_vertices[index].emissiveColor.green = m_color.green;
-            m_vertices[index].emissiveColor.blue = m_color.blue;
-            m_vertices[index].emissiveColor.alpha = alpha;
+            m_vertices[index].r = m_color.red;
+            m_vertices[index].g = m_color.green;
+            m_vertices[index].b = m_color.blue;
+            m_vertices[index].a = alpha;
             index++;
             y += 480.0f;
         }
@@ -241,10 +241,10 @@ UnkManager_80044254::UnkManager_80044254()
         m_logoVertices[i].z = 0.1f;
         m_logoVertices[i].u = s_logoUVs[i].x;
         m_logoVertices[i].v = s_logoUVs[i].y;
-        m_logoVertices[i].emissiveColor.red = 255;
-        m_logoVertices[i].emissiveColor.green = 255;
-        m_logoVertices[i].emissiveColor.blue = 255;
-        m_logoVertices[i].emissiveColor.alpha = 0;
+        m_logoVertices[i].r = 255;
+        m_logoVertices[i].g = 255;
+        m_logoVertices[i].b = 255;
+        m_logoVertices[i].a = 0;
     }
 
     LoadLogo();
@@ -261,10 +261,10 @@ void UnkManager_80044254::UpdateVertexColors() {
     RwInt32 alpha = 255.0f * m_alpha;
 
     for (int i = 0; i < 40; i++) {
-        m_vertices[i].emissiveColor.red = m_color.red;
-        m_vertices[i].emissiveColor.green = m_color.green;
-        m_vertices[i].emissiveColor.blue = m_color.blue;
-        m_vertices[i].emissiveColor.alpha = alpha;
+        m_vertices[i].r = m_color.red;
+        m_vertices[i].g = m_color.green;
+        m_vertices[i].b = m_color.blue;
+        m_vertices[i].a = alpha;
     }
 }
 

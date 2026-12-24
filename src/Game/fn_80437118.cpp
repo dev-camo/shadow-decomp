@@ -129,10 +129,10 @@ void UnkEffectManagerRW3Data4C::fn_804372A8(unsigned char flag, int count, const
         return;
     }
     for (int i = 0; i < 4; ++i) {
-        m_vertices[i].emissiveColor.red = 255;
-        m_vertices[i].emissiveColor.green = 255;
-        m_vertices[i].emissiveColor.blue = 255;
-        m_vertices[i].emissiveColor.alpha = 255;
+        m_vertices[i].r = 255;
+        m_vertices[i].g = 255;
+        m_vertices[i].b = 255;
+        m_vertices[i].a = 255;
     }
     RwGameCubeCameraTextureFlush(field_0x68, FALSE);
     if (RwCameraBeginUpdate(m_camera) != 0) {
@@ -157,10 +157,10 @@ void UnkEffectManagerRW3Data4C::fn_804372A8(unsigned char flag, int count, const
     }
     int alpha = color.alpha;
     for (int i = 0; i < 4; ++i) {
-        m_vertices[i].emissiveColor.red = color.red;
-        m_vertices[i].emissiveColor.green = color.green;
-        m_vertices[i].emissiveColor.blue = color.blue;
-        m_vertices[i].emissiveColor.alpha = alpha;
+        m_vertices[i].r = color.red;
+        m_vertices[i].g = color.green;
+        m_vertices[i].b = color.blue;
+        m_vertices[i].a = alpha;
     }
     if (RwCameraBeginUpdate(m_camera) != 0) {
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, field_0x68->parent);

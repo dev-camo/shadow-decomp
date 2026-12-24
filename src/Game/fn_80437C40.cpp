@@ -66,22 +66,22 @@ UnkEffectManagerRW3Data44::UnkEffectManagerRW3Data44(EffectManagerRW3 *manager,
     m_vertices[1].z = RwIm2DGetNearScreenZ();
     m_vertices[2].z = RwIm2DGetNearScreenZ();
     m_vertices[3].z = RwIm2DGetNearScreenZ();
-    m_vertices[0].emissiveColor.red = 0xFF;
-    m_vertices[0].emissiveColor.green = 0xFF;
-    m_vertices[0].emissiveColor.blue = 0xFF;
-    m_vertices[0].emissiveColor.alpha = 0xFF;
-    m_vertices[1].emissiveColor.red = 0xFF;
-    m_vertices[1].emissiveColor.green = 0xFF;
-    m_vertices[1].emissiveColor.blue = 0xFF;
-    m_vertices[1].emissiveColor.alpha = 0xFF;
-    m_vertices[2].emissiveColor.red = 0xFF;
-    m_vertices[2].emissiveColor.green = 0xFF;
-    m_vertices[2].emissiveColor.blue = 0xFF;
-    m_vertices[2].emissiveColor.alpha = 0xFF;
-    m_vertices[3].emissiveColor.red = 0xFF;
-    m_vertices[3].emissiveColor.green = 0xFF;
-    m_vertices[3].emissiveColor.blue = 0xFF;
-    m_vertices[3].emissiveColor.alpha = 0xFF;
+    m_vertices[0].r = 0xFF;
+    m_vertices[0].g = 0xFF;
+    m_vertices[0].b = 0xFF;
+    m_vertices[0].a = 0xFF;
+    m_vertices[1].r = 0xFF;
+    m_vertices[1].g = 0xFF;
+    m_vertices[1].b = 0xFF;
+    m_vertices[1].a = 0xFF;
+    m_vertices[2].r = 0xFF;
+    m_vertices[2].g = 0xFF;
+    m_vertices[2].b = 0xFF;
+    m_vertices[2].a = 0xFF;
+    m_vertices[3].r = 0xFF;
+    m_vertices[3].g = 0xFF;
+    m_vertices[3].b = 0xFF;
+    m_vertices[3].a = 0xFF;
     if (parameters != 0) {
         fn_804386B0(parameters);
     }
@@ -169,22 +169,22 @@ void UnkEffectManagerRW3Data44::fn_80437C40() {
                         m_parameters.field_0x3.green != 0xFF ||
                         m_parameters.field_0x3.blue != 0xFF) {
                         RwGameCubeCameraTextureFlush(m_raster, FALSE);
-                        m_vertices[0].emissiveColor.red = m_parameters.field_0x3.red;
-                        m_vertices[0].emissiveColor.green = m_parameters.field_0x3.green;
-                        m_vertices[0].emissiveColor.blue = m_parameters.field_0x3.blue;
-                        m_vertices[0].emissiveColor.alpha = m_parameters.field_0x3.alpha;
-                        m_vertices[1].emissiveColor.red = m_parameters.field_0x3.red;
-                        m_vertices[1].emissiveColor.green = m_parameters.field_0x3.green;
-                        m_vertices[1].emissiveColor.blue = m_parameters.field_0x3.blue;
-                        m_vertices[1].emissiveColor.alpha = m_parameters.field_0x3.alpha;
-                        m_vertices[2].emissiveColor.red = m_parameters.field_0x3.red;
-                        m_vertices[2].emissiveColor.green = m_parameters.field_0x3.green;
-                        m_vertices[2].emissiveColor.blue = m_parameters.field_0x3.blue;
-                        m_vertices[2].emissiveColor.alpha = m_parameters.field_0x3.alpha;
-                        m_vertices[3].emissiveColor.red = m_parameters.field_0x3.red;
-                        m_vertices[3].emissiveColor.green = m_parameters.field_0x3.green;
-                        m_vertices[3].emissiveColor.blue = m_parameters.field_0x3.blue;
-                        m_vertices[3].emissiveColor.alpha = m_parameters.field_0x3.alpha;
+                        m_vertices[0].r = m_parameters.field_0x3.red;
+                        m_vertices[0].g = m_parameters.field_0x3.green;
+                        m_vertices[0].b = m_parameters.field_0x3.blue;
+                        m_vertices[0].a = m_parameters.field_0x3.alpha;
+                        m_vertices[1].r = m_parameters.field_0x3.red;
+                        m_vertices[1].g = m_parameters.field_0x3.green;
+                        m_vertices[1].b = m_parameters.field_0x3.blue;
+                        m_vertices[1].a = m_parameters.field_0x3.alpha;
+                        m_vertices[2].r = m_parameters.field_0x3.red;
+                        m_vertices[2].g = m_parameters.field_0x3.green;
+                        m_vertices[2].b = m_parameters.field_0x3.blue;
+                        m_vertices[2].a = m_parameters.field_0x3.alpha;
+                        m_vertices[3].r = m_parameters.field_0x3.red;
+                        m_vertices[3].g = m_parameters.field_0x3.green;
+                        m_vertices[3].b = m_parameters.field_0x3.blue;
+                        m_vertices[3].a = m_parameters.field_0x3.alpha;
                         if (RwCameraBeginUpdate(camera)) {
                             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, m_raster->parent);
                             RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
@@ -199,22 +199,22 @@ void UnkEffectManagerRW3Data44::fn_80437C40() {
                         }
                     }
                     if (m_parameters.field_0x7.alpha != 0) {
-                        m_vertices[0].emissiveColor.red = m_parameters.field_0x7.red;
-                        m_vertices[0].emissiveColor.green = m_parameters.field_0x7.green;
-                        m_vertices[0].emissiveColor.blue = m_parameters.field_0x7.blue;
-                        m_vertices[0].emissiveColor.alpha = m_parameters.field_0x7.alpha;
-                        m_vertices[1].emissiveColor.red = m_parameters.field_0x7.red;
-                        m_vertices[1].emissiveColor.green = m_parameters.field_0x7.green;
-                        m_vertices[1].emissiveColor.blue = m_parameters.field_0x7.blue;
-                        m_vertices[1].emissiveColor.alpha = m_parameters.field_0x7.alpha;
-                        m_vertices[2].emissiveColor.red = m_parameters.field_0x7.red;
-                        m_vertices[2].emissiveColor.green = m_parameters.field_0x7.green;
-                        m_vertices[2].emissiveColor.blue = m_parameters.field_0x7.blue;
-                        m_vertices[2].emissiveColor.alpha = m_parameters.field_0x7.alpha;
-                        m_vertices[3].emissiveColor.red = m_parameters.field_0x7.red;
-                        m_vertices[3].emissiveColor.green = m_parameters.field_0x7.green;
-                        m_vertices[3].emissiveColor.blue = m_parameters.field_0x7.blue;
-                        m_vertices[3].emissiveColor.alpha = m_parameters.field_0x7.alpha;
+                        m_vertices[0].r = m_parameters.field_0x7.red;
+                        m_vertices[0].g = m_parameters.field_0x7.green;
+                        m_vertices[0].b = m_parameters.field_0x7.blue;
+                        m_vertices[0].a = m_parameters.field_0x7.alpha;
+                        m_vertices[1].r = m_parameters.field_0x7.red;
+                        m_vertices[1].g = m_parameters.field_0x7.green;
+                        m_vertices[1].b = m_parameters.field_0x7.blue;
+                        m_vertices[1].a = m_parameters.field_0x7.alpha;
+                        m_vertices[2].r = m_parameters.field_0x7.red;
+                        m_vertices[2].g = m_parameters.field_0x7.green;
+                        m_vertices[2].b = m_parameters.field_0x7.blue;
+                        m_vertices[2].a = m_parameters.field_0x7.alpha;
+                        m_vertices[3].r = m_parameters.field_0x7.red;
+                        m_vertices[3].g = m_parameters.field_0x7.green;
+                        m_vertices[3].b = m_parameters.field_0x7.blue;
+                        m_vertices[3].a = m_parameters.field_0x7.alpha;
                         if (RwCameraBeginUpdate(camera)) {
                             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
                             RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
@@ -225,22 +225,22 @@ void UnkEffectManagerRW3Data44::fn_80437C40() {
                     }
                 }
                 if (m_parameters.field_0x1 != 0) {
-                    m_vertices[0].emissiveColor.red = 0xFF;
-                    m_vertices[0].emissiveColor.green = 0xFF;
-                    m_vertices[0].emissiveColor.blue = 0xFF;
-                    m_vertices[0].emissiveColor.alpha = 0xFF;
-                    m_vertices[1].emissiveColor.red = 0xFF;
-                    m_vertices[1].emissiveColor.green = 0xFF;
-                    m_vertices[1].emissiveColor.blue = 0xFF;
-                    m_vertices[1].emissiveColor.alpha = 0xFF;
-                    m_vertices[2].emissiveColor.red = 0xFF;
-                    m_vertices[2].emissiveColor.green = 0xFF;
-                    m_vertices[2].emissiveColor.blue = 0xFF;
-                    m_vertices[2].emissiveColor.alpha = 0xFF;
-                    m_vertices[3].emissiveColor.red = 0xFF;
-                    m_vertices[3].emissiveColor.green = 0xFF;
-                    m_vertices[3].emissiveColor.blue = 0xFF;
-                    m_vertices[3].emissiveColor.alpha = 0xFF;
+                    m_vertices[0].r = 0xFF;
+                    m_vertices[0].g = 0xFF;
+                    m_vertices[0].b = 0xFF;
+                    m_vertices[0].a = 0xFF;
+                    m_vertices[1].r = 0xFF;
+                    m_vertices[1].g = 0xFF;
+                    m_vertices[1].b = 0xFF;
+                    m_vertices[1].a = 0xFF;
+                    m_vertices[2].r = 0xFF;
+                    m_vertices[2].g = 0xFF;
+                    m_vertices[2].b = 0xFF;
+                    m_vertices[2].a = 0xFF;
+                    m_vertices[3].r = 0xFF;
+                    m_vertices[3].g = 0xFF;
+                    m_vertices[3].b = 0xFF;
+                    m_vertices[3].a = 0xFF;
                     if (RwCameraBeginUpdate(camera)) {
                         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
                         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDINVDESTCOLOR);

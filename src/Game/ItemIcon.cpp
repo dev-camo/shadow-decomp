@@ -143,10 +143,10 @@ void Icon::Draw(RednerDrawArgs &) {
     }
 
     for (int i = 0; i < 4; i++) {
-        s_vertices[i].emissiveColor.red = color.field_0x1;
-        s_vertices[i].emissiveColor.green = color.field_0x2;
-        s_vertices[i].emissiveColor.blue = color.field_0x3;
-        s_vertices[i].emissiveColor.alpha = color.field_0x0;
+        s_vertices[i].r = color.field_0x1;
+        s_vertices[i].g = color.field_0x2;
+        s_vertices[i].b = color.field_0x3;
+        s_vertices[i].a = color.field_0x0;
         s_vertices[i].x = 24.0f * s_corners[i][0] + x;
         s_vertices[i].y = 24.0f * s_corners[i][1] + y;
     }
