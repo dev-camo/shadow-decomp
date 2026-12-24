@@ -60,20 +60,21 @@ void *_rxPTankGameCubeLightingCallback(void *object, RxGameCubePipeData *pipeDat
 
 /* The render callback of the tank pipeline: sets up GX for the tank's streams and runs its
  * particle kernel */
-RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *object, RxGameCubePipeData *pipeData) {
+void *_rxPTankGameCubeRenderCallBack(void *object, RxGameCubePipeData *pipeData) {
     RwRGBA ambient;
     RpMeshHeader *meshHeader;
     GXColorSrc chanAmbSrc;
     GXColorSrc chanMatSrc;
     GXBool lightingEnable;
     RwUInt32 flags;
+    RpAtomic *atomic = object;
     RpPTankAtomicExtPrv *pTankPrvData;
     RpGameCubeVtxFmt *fmt;
     RwTexture *texture;
 
-    pTankPrvData = PTANKEXT(object);
+    pTankPrvData = PTANKEXT(atomic);
     flags = pTankPrvData->platFlags;
-    fmt = GAMECUBEVERTEXFORMAT(object->geometry);
+    fmt = GAMECUBEVERTEXFORMAT(atomic->geometry);
 
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -167,6 +168,6 @@ RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *object, RxGameCubePipeData *p
         _rwDlRenderStateSetZCompLoc(TRUE);
     }
 
-    PTankGameCubeVtxRender(object);
+    PTankGameCubeVtxRender(atomic);
     return object;
 }

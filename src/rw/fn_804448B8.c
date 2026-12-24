@@ -61,9 +61,8 @@ void fn_804449A4(RwResEntry *repEntry) {
  * base streams the first time, a buffer the GPU is still reading is replaced, and a new buffer is
  * allocated as a resource entry when there is none. Only the streams some target morphs get a
  * place in the buffer. */
-RwBool fn_80444A2C(RpAtomic *atomic, RxGameCubeVertexBuffer *instance,
-                   RxGameCubePipeData *renderMesh, void **baseStreams, RwUInt32 geometryFlags,
-                   RwUInt32 targetFlags) {
+RwBool fn_80444A2C(RpAtomic *atomic, RxGameCubeVertexBuffer *instance, RxGameCubePipeData *pipeData,
+                   void **baseStreams, RwUInt32 geometryFlags, RwUInt32 targetFlags) {
     RwInt32 numVertices;
     RpGeometry *geometry;
     RwUInt32 sizes[4];
@@ -77,8 +76,8 @@ RwBool fn_80444A2C(RpAtomic *atomic, RxGameCubeVertexBuffer *instance,
 
     geometry = atomic->geometry;
     numVertices = geometry->numVertices;
-    RwResourcesUseResEntry(renderMesh->resEntry);
-    renderMesh->resEntry->destroyNotify = fn_804448B8;
+    RwResourcesUseResEntry(pipeData->resEntry);
+    pipeData->resEntry->destroyNotify = fn_804448B8;
 
     if (baseStreams[0] == NULL) {
         index = 0;
@@ -256,7 +255,7 @@ static void NormalQuantization(RpGameCubeVtxFmt *format, RwInt32 *size, RwInt32 
  * that some target morphs starts from the geometry's base stream; the first target with a nonzero
  * weight writes base + weight * delta, the others add their weighted deltas in place, and with no
  * such target the base stream is copied. */
-void *fn_80444E7C(void *object, RxGameCubePipeData *renderMesh) {
+void *fn_80444E7C(void *object, RxGameCubePipeData *pipeData) {
     RwInt32 atomicOffset; /* the atomic plugin offset, read once on entry */
     RpAtomic *atomic = object;
     RpDMorphGeometry *dmorphGeometry;
@@ -284,13 +283,13 @@ void *fn_80444E7C(void *object, RxGameCubePipeData *renderMesh) {
 
     /* the streams some target morphs; every target has positions */
     targetFlags = rpGEOMETRYPOSITIONS;
-    instance = (RxGameCubeVertexBuffer *)(renderMesh->resEntry + 1);
+    instance = (RxGameCubeVertexBuffer *)(pipeData->resEntry + 1);
     geometryFlags = geometry->flags;
     for (i = 0; i < dmorphGeometry->numDMorphTargets; i++) {
         targetFlags |= dmorphGeometry->dmorphTargets[i].flags;
     }
 
-    if (!fn_80444A2C(atomic, instance, renderMesh, dmorphGeometry->baseStreams, geometryFlags,
+    if (!fn_80444A2C(atomic, instance, pipeData, dmorphGeometry->baseStreams, geometryFlags,
                      targetFlags)) {
         return NULL;
     }
@@ -517,21 +516,21 @@ void *fn_80444E7C(void *object, RxGameCubePipeData *renderMesh) {
 
 /* Instance callback: instances the atomic with the optimised instancing mode turned off for
  * geometries instanced natively (inferred) */
-RpAtomic *fn_80445934(RpAtomic *atomic, RxGameCubePipeData *renderMesh) {
-    if (atomic->geometry->flags & rpGEOMETRYNATIVEINSTANCE) {
+void *fn_80445934(void *object, RxGameCubePipeData *pipeData) {
+    if (((RpAtomic *)object)->geometry->flags & rpGEOMETRYNATIVEINSTANCE) {
         RwInt32 mode = RxGameCubePreInstanceGetOptimize();
 
         if (mode == 1) {
             RxGameCubePreInstanceSetOptimize(0);
         }
-        _rxGCAtomicDefaultInstanceCallback(atomic, renderMesh);
+        _rxGCAtomicDefaultInstanceCallback(object, pipeData);
         if (mode == 1) {
             RxGameCubePreInstanceSetOptimize(1);
         }
     } else {
-        _rxGCAtomicDefaultInstanceCallback(atomic, renderMesh);
+        _rxGCAtomicDefaultInstanceCallback(object, pipeData);
     }
-    return atomic;
+    return object;
 }
 
 /* Applies the first target with a nonzero weight to a stream: for each run of the target's run-
@@ -759,11 +758,9 @@ vertex:
 
 /* Creates the delta morph pipeline */
 RwBool fn_80445C38(RwInt32 pluginData) {
-    /* fn_80444E7C and _rxGCDefaultRenderCallback take an untyped object, so their types are cast to
-     * the callbacks' */
-    RxPipeline *pipeline = _rpDlAtomicPipelineCreate(
-        rpID_DMORPHPLUGIN, pluginData, fn_80445934, (RpGameCubeInstanceCallBack)fn_80444E7C,
-        _rxGCAtomicDefaultLightingCallback, (RpGameCubeRenderCallBack)_rxGCDefaultRenderCallback);
+    RxPipeline *pipeline =
+        _rpDlAtomicPipelineCreate(rpID_DMORPHPLUGIN, pluginData, fn_80445934, fn_80444E7C,
+                                  _rxGCAtomicDefaultLightingCallback, _rxGCDefaultRenderCallback);
 
     if (pipeline == NULL) {
         return FALSE;

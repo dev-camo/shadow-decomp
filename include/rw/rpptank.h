@@ -199,7 +199,7 @@ void *PTankClose(void *object, RwInt32 offset, RwInt32 size);
 
 /* the lighting and render callbacks of the tank pipeline (GameCube) */
 void *_rxPTankGameCubeLightingCallback(void *object, RxGameCubePipeData *pipeData);
-RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *object, RxGameCubePipeData *pipeData);
+void *_rxPTankGameCubeRenderCallBack(void *object, RxGameCubePipeData *pipeData);
 
 /* a member of one of the two axes of the particles' plane (RpPTankData.userData) */
 #define PTANKCAMERAAXIS(index, member) ((index) * sizeof(RwV3d) + RwV3d.member)
