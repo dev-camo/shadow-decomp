@@ -69,8 +69,8 @@ static void mpvhdec_BssOrder(void **out) {
         SJCK rest;                                                                                 \
         MPVHDEC_BYTEPOS(q, bitpos);                                                                \
         SJ_SplitChunk(&(mpv)->ck, q - (mpv)->ck.data, &(mpv)->ck, &rest);                          \
-        SJ_PutChunk(sj, SJ_CK_FREE, &(mpv)->ck);                                                   \
-        SJ_UngetChunk(sj, SJ_CK_DATA, &rest);                                                      \
+        SJ_PutChunk(sj, SJ_LIN_FREE, &(mpv)->ck);                                                  \
+        SJ_UngetChunk(sj, SJ_LIN_DATA, &rest);                                                     \
     }
 
 /* Slice header: quantiser scale and extra information bits, then the picture type's macroblock
@@ -86,7 +86,7 @@ static void mpvhdec_DecSlice(MPV mpv, SJ sj) {
     Uint8 *q;
     SJCK rest;
 
-    SJ_GetChunk(sj, SJ_CK_DATA, 0x7FFFFFFF, &mpv->ck);
+    SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &mpv->ck);
     MPVBIT_INIT(mpv->ck.data);
     MPVBIT_GET32(val);
     row = (val & 0xFF) - 1;
@@ -112,8 +112,8 @@ static void mpvhdec_DecSlice(MPV mpv, SJ sj) {
     mpv->bitofs = bitpos & 7;
     MPVHDEC_BYTEPOS(q, bitpos - mpv->bitofs);
     SJ_SplitChunk(&mpv->ck, q - mpv->ck.data, &mpv->ck, &rest);
-    SJ_PutChunk(sj, SJ_CK_FREE, &mpv->ck);
-    SJ_UngetChunk(sj, SJ_CK_DATA, &rest);
+    SJ_PutChunk(sj, SJ_LIN_FREE, &mpv->ck);
+    SJ_UngetChunk(sj, SJ_LIN_DATA, &rest);
     mpv->dec_mbs_func(mpv, sj);
 }
 
@@ -123,10 +123,10 @@ Sint32 MPV_MoveChunk(SJ sj, Sint32 id, Sint32 nbyte) {
     SJCK ck;
     Sint32 dst;
 
-    if (id == SJ_CK_FREE) {
-        dst = SJ_CK_DATA;
+    if (id == SJ_LIN_FREE) {
+        dst = SJ_LIN_DATA;
     } else {
-        dst = SJ_CK_FREE;
+        dst = SJ_LIN_FREE;
     }
     SJ_GetChunk(sj, id, nbyte, &ck);
     SJ_PutChunk(sj, dst, &ck);
@@ -146,23 +146,23 @@ static inline Sint32 mpvhdec_GoNextDelim(SJ sj) {
     Uint8 *p;
 
     for (;;) {
-        SJ_GetChunk(sj, SJ_CK_DATA, 0x7FFFFFFF, &ck);
+        SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &ck);
         if (ck.len < 4) {
-            SJ_UngetChunk(sj, SJ_CK_DATA, &ck);
+            SJ_UngetChunk(sj, SJ_LIN_DATA, &ck);
             delim = 0;
             break;
         }
         p = (Uint8 *)MPV_SearchDelim((Sint8 *)ck.data, ck.len, -1);
         if (p == NULL) {
             SJ_SplitChunk(&ck, ck.len - 3, &ck, &rest);
-            SJ_PutChunk(sj, SJ_CK_FREE, &ck);
-            SJ_UngetChunk(sj, SJ_CK_DATA, &rest);
+            SJ_PutChunk(sj, SJ_LIN_FREE, &ck);
+            SJ_UngetChunk(sj, SJ_LIN_DATA, &rest);
             continue;
         }
         delim = MPV_CheckDelim(p);
         SJ_SplitChunk(&ck, p - ck.data, &ck, &rest);
-        SJ_PutChunk(sj, SJ_CK_FREE, &ck);
-        SJ_UngetChunk(sj, SJ_CK_DATA, &rest);
+        SJ_PutChunk(sj, SJ_LIN_FREE, &ck);
+        SJ_UngetChunk(sj, SJ_LIN_DATA, &rest);
         break;
     }
     return delim;
@@ -200,7 +200,7 @@ static inline Sint32 mpvhdec_NextDelim(MPV mpv, SJ sj, Sint32 mask) {
             ret = 0;
             break;
         }
-        if (MPV_MoveChunk(sj, SJ_CK_DATA, 4) != 4) {
+        if (MPV_MoveChunk(sj, SJ_LIN_DATA, 4) != 4) {
             break;
         }
     }
@@ -221,8 +221,8 @@ Sint32 MPVHDEC_DecPicture(MPV mpv, SJ sj) {
         if (ret != 0) {
             return MPVERR_SetCode(mpv, ret);
         }
-        SJ_GetChunk(sj, SJ_CK_DATA, 0x7FFFFFFF, &ck);
-        SJ_UngetChunk(sj, SJ_CK_DATA, &ck);
+        SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &ck);
+        SJ_UngetChunk(sj, SJ_LIN_DATA, &ck);
         if (ck.len < 4) {
             break;
         }
@@ -248,23 +248,23 @@ Sint32 MPV_GoNextDelimSj(SJ sj) {
     Uint8 *p;
 
     for (;;) {
-        SJ_GetChunk(sj, SJ_CK_DATA, 0x7FFFFFFF, &ck);
+        SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &ck);
         if (ck.len < 4) {
-            SJ_UngetChunk(sj, SJ_CK_DATA, &ck);
+            SJ_UngetChunk(sj, SJ_LIN_DATA, &ck);
             delim = 0;
             break;
         }
         p = (Uint8 *)MPV_SearchDelim((Sint8 *)ck.data, ck.len, -1);
         if (p == NULL) {
             SJ_SplitChunk(&ck, ck.len - 3, &ck, &rest);
-            SJ_PutChunk(sj, SJ_CK_FREE, &ck);
-            SJ_UngetChunk(sj, SJ_CK_DATA, &rest);
+            SJ_PutChunk(sj, SJ_LIN_FREE, &ck);
+            SJ_UngetChunk(sj, SJ_LIN_DATA, &rest);
             continue;
         }
         delim = MPV_CheckDelim(p);
         SJ_SplitChunk(&ck, p - ck.data, &ck, &rest);
-        SJ_PutChunk(sj, SJ_CK_FREE, &ck);
-        SJ_UngetChunk(sj, SJ_CK_DATA, &rest);
+        SJ_PutChunk(sj, SJ_LIN_FREE, &ck);
+        SJ_UngetChunk(sj, SJ_LIN_DATA, &rest);
         break;
     }
     return delim;
@@ -362,13 +362,13 @@ Sint32 mpvhdec_AnalyUd(MPV mpv, Uint8 *buf, Sint32 len) {
     }
     sj = mpv->usr[type].sj;
     if (sj != NULL) {
-        SJ_GetChunk(sj, SJ_CK_FREE, n, &ck);
+        SJ_GetChunk(sj, SJ_LIN_FREE, n, &ck);
         memcpy(ck.data, buf, ck.len);
-        SJ_PutChunk(sj, SJ_CK_DATA, &ck);
+        SJ_PutChunk(sj, SJ_LIN_DATA, &ck);
         if (ck.len < n) {
-            SJ_GetChunk(sj, SJ_CK_FREE, n - ck.len, &ck2);
+            SJ_GetChunk(sj, SJ_LIN_FREE, n - ck.len, &ck2);
             memcpy(ck2.data, buf + ck.len, ck2.len);
-            SJ_PutChunk(sj, SJ_CK_DATA, &ck2);
+            SJ_PutChunk(sj, SJ_LIN_DATA, &ck2);
         }
         if (mpv->usr[type].func != NULL) {
             mpv->usr[type].func(mpv->usr[type].obj, type);
@@ -405,7 +405,7 @@ Sint32 mpvhdec_DecPscSj(MPV mpv, SJ sj) {
     Uint8 *q;
 
     mpv->hdrtype = MPVHDEC_HDR_PIC;
-    SJ_GetChunk(sj, SJ_CK_DATA, 0x7FFFFFFF, &mpv->ck);
+    SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &mpv->ck);
     MPVBIT_INIT(mpv->ck.data);
     MPVBIT_GET32(val);
     MPVBIT_GET(mpv->picatr.temp_ref, 10);
@@ -479,7 +479,7 @@ static Sint32 mpvhdec_DecGscSj(MPV mpv, SJ sj) {
     mpv->x1398 = 0;
     mpv->x139c = 0;
     mpv->picatr.x68 = 0;
-    SJ_GetChunk(sj, SJ_CK_DATA, 0x7FFFFFFF, &mpv->ck);
+    SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &mpv->ck);
     MPVBIT_INIT(mpv->ck.data);
     MPVBIT_GET32(val);
     MPVBIT_GET(tc, 25);
@@ -512,7 +512,7 @@ Sint32 mpvhdec_DecShcSj(MPV mpv, SJ sj) {
     mpv->x1398 = 0;
     mpv->x139c = 0;
     mpv->picatr.x68 = 0;
-    SJ_GetChunk(sj, SJ_CK_DATA, 0x7FFFFFFF, &mpv->ck);
+    SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &mpv->ck);
     MPVBIT_INIT(mpv->ck.data);
     MPVBIT_GET32(val);
     MPVBIT_GET(mpv->picatr.width, 12);
@@ -564,7 +564,7 @@ Sint32 MPV_DecodePicAtr(MPV mpv, SJCK *ck, Sint32 *used) {
         return -1;
     }
     ret = MPV_DecodePicAtrSj(mpv, sj);
-    *used = ck->len - SJ_GetNumData(sj, SJ_CK_DATA);
+    *used = ck->len - SJ_GetNumData(sj, SJ_LIN_DATA);
     SJ_Destroy(sj);
     return ret;
 }
@@ -614,12 +614,12 @@ static inline void mpvhdec_DecEscSj(MPV mpv, SJ sj) {
     Uint8 *q;
     SJCK rest;
 
-    SJ_GetChunk(sj, SJ_CK_DATA, 0x7FFFFFFF, &mpv->ck);
+    SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &mpv->ck);
     MPVHDEC_SETPOS(mpv->ck.data);
     MPVHDEC_AFTER_SC(q);
     SJ_SplitChunk(&mpv->ck, q - mpv->ck.data, &mpv->ck, &rest);
-    SJ_PutChunk(sj, SJ_CK_FREE, &mpv->ck);
-    SJ_UngetChunk(sj, SJ_CK_DATA, &rest);
+    SJ_PutChunk(sj, SJ_LIN_FREE, &mpv->ck);
+    SJ_UngetChunk(sj, SJ_LIN_DATA, &rest);
     mpvhdec_GoNextDelim(sj);
 }
 
@@ -631,13 +631,13 @@ static inline void mpvhdec_DecUdscSj(MPV mpv, SJ sj) {
     Uint8 *q;
     SJCK rest;
 
-    SJ_GetChunk(sj, SJ_CK_DATA, 0x7FFFFFFF, &mpv->ck);
+    SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &mpv->ck);
     MPVHDEC_SETPOS(mpv->ck.data);
     mpvhdec_AnalyUd(mpv, mpv->ck.data, mpv->ck.len);
     MPVHDEC_AFTER_SC(q);
     SJ_SplitChunk(&mpv->ck, q - mpv->ck.data, &mpv->ck, &rest);
-    SJ_PutChunk(sj, SJ_CK_FREE, &mpv->ck);
-    SJ_UngetChunk(sj, SJ_CK_DATA, &rest);
+    SJ_PutChunk(sj, SJ_LIN_FREE, &mpv->ck);
+    SJ_UngetChunk(sj, SJ_LIN_DATA, &rest);
     mpvhdec_GoNextDelim(sj);
 }
 
@@ -659,8 +659,8 @@ Sint32 MPV_DecodePicAtrSj(void *hn, SJ sj) {
         return MPVERR_SetCode(NULL, 0xFF03020C);
     }
     mpv->picusr_len = 0;
-    SJ_GetChunk(sj, SJ_CK_DATA, 0x7FFFFFFF, &ck);
-    SJ_UngetChunk(sj, SJ_CK_DATA, &ck);
+    SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &ck);
+    SJ_UngetChunk(sj, SJ_LIN_DATA, &ck);
     data = (Sint8 *)ck.data;
     len = ck.len;
     if (mpvhdec_GetCodec(mpv, data, len) == 2) {
@@ -671,8 +671,8 @@ Sint32 MPV_DecodePicAtrSj(void *hn, SJ sj) {
         if (ret != 0) {
             return MPVERR_SetCode(mpv, ret);
         }
-        SJ_GetChunk(sj, SJ_CK_DATA, 0x7FFFFFFF, &ck2);
-        SJ_UngetChunk(sj, SJ_CK_DATA, &ck2);
+        SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &ck2);
+        SJ_UngetChunk(sj, SJ_LIN_DATA, &ck2);
         if (ck2.len < 4) {
             delim = 0;
         } else {

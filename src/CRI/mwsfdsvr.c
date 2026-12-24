@@ -116,7 +116,7 @@ Sint32 mwSfdExecDecSvrHndl(MWPLY mwply) {
             sfdstat = SFD_GetHnStat(mwply->sfd);
             sststat = MWSST_GetStat(sst);
             if (sfdstat == SFD_STAT_STBY &&
-                (sststat == 2 || SJ_GetNumData(sst->sj, SJ_CK_DATA) == 0)) {
+                (sststat == 2 || SJ_GetNumData(sst->sj, SJ_LIN_DATA) == 0)) {
                 mwsfd_StartPlay(mwply);
                 if (mwply->pause_flg == 0) {
                     MWSST_Pause(sst, 0);

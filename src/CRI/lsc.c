@@ -51,7 +51,7 @@ LSC LSC_Create(SJ sj) {
     } else {
         lsc->sj = sj;
         lsc->stat = LSC_STAT_STOP;
-        lsc->bufsize = SJ_GetNumData(sj, SJ_CK_FREE) + SJ_GetNumData(sj, SJ_CK_DATA);
+        lsc->bufsize = SJ_GetNumData(sj, SJ_LIN_FREE) + SJ_GetNumData(sj, SJ_LIN_DATA);
         lsc->min_val = lsc->bufsize * 8 / 10;
         for (i = 0; i < LSC_MAX_ENTRY; i++) {
             lsc->tbl[i].stat = LSC_ENT_WAIT;

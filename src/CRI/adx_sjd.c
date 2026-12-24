@@ -212,14 +212,14 @@ void adxsjd_decode_prep(ADXSJD sjd) {
 
     sji = sjd->sji;
     adxb = sjd->adxb;
-    SJ_GetChunk(sji, SJ_CK_DATA, 0xC800, &ck);
+    SJ_GetChunk(sji, SJ_LIN_DATA, 0xC800, &ck);
     for (i = 0; i < ck.len; i++) {
         if (((Sint8 *)ck.data)[i] != 0) {
             break;
         }
     }
     if (i % 2 == 1) {
-        SJ_UngetChunk(sji, SJ_CK_DATA, &ck);
+        SJ_UngetChunk(sji, SJ_LIN_DATA, &ck);
         if (ADXB_GetIgnoreHdrErr() == 0) {
             ADXERR_CallErrFunc2("E04102501 adxsjd_decode_prep: ", "The data alignment is illegal.");
         }
@@ -227,14 +227,14 @@ void adxsjd_decode_prep(ADXSJD sjd) {
         return;
     }
     SJ_SplitChunk(&ck, i, &ck2, &ck);
-    SJ_PutChunk(sji, SJ_CK_FREE, &ck2);
+    SJ_PutChunk(sji, SJ_LIN_FREE, &ck2);
     if (ck.len < 16) {
-        SJ_UngetChunk(sji, SJ_CK_DATA, &ck);
+        SJ_UngetChunk(sji, SJ_LIN_DATA, &ck);
         return;
     }
     hdrlen = ADXB_DecodeHeader(adxb, ck.data, ck.len);
     if (hdrlen == 0 || hdrlen > ck.len) {
-        SJ_UngetChunk(sji, SJ_CK_DATA, &ck);
+        SJ_UngetChunk(sji, SJ_LIN_DATA, &ck);
         return;
     }
     if (hdrlen < 0) {
@@ -242,7 +242,7 @@ void adxsjd_decode_prep(ADXSJD sjd) {
             ADXB_SetDefPrm(adxb);
             hdrlen = 0;
         } else {
-            SJ_UngetChunk(sji, SJ_CK_DATA, &ck);
+            SJ_UngetChunk(sji, SJ_LIN_DATA, &ck);
             if (ADXB_GetIgnoreHdrErr() == 0) {
                 ADXERR_CallErrFunc2("E03010901 ADXB_DecodeHeader: ",
                                     "Can not decode this file format.");
@@ -260,11 +260,11 @@ void adxsjd_decode_prep(ADXSJD sjd) {
     }
     fmt = ADXB_GetFormat(adxb);
     if (ADXSJD_IS_RAW_FMT(fmt)) {
-        SJ_UngetChunk(sji, SJ_CK_DATA, &ck);
+        SJ_UngetChunk(sji, SJ_LIN_DATA, &ck);
     } else {
         SJ_SplitChunk(&ck, hdrlen, &ck, &ck2);
-        SJ_PutChunk(sji, SJ_CK_FREE, &ck);
-        SJ_UngetChunk(sji, SJ_CK_DATA, &ck2);
+        SJ_PutChunk(sji, SJ_LIN_FREE, &ck);
+        SJ_UngetChunk(sji, SJ_LIN_DATA, &ck2);
     }
     if (adxb->xdc != 0 && pl2setsfreqfunc != 0) {
         pl2setsfreqfunc(adxb, adxb->sfreq);
@@ -281,7 +281,7 @@ Sint16 *adxsjd_get_wr(void *obj, Sint32 *pos, Sint32 *nsmpl, Sint32 *trap) {
 
     sjo0 = s->sjo[0];
     for (i = 0; i < ADXB_GetNumChan(s->adxb); i++) {
-        SJ_GetChunk(s->sjo[i], SJ_CK_FREE, 0x4000, &s->outck[i]);
+        SJ_GetChunk(s->sjo[i], SJ_LIN_FREE, 0x4000, &s->outck[i]);
     }
     *pos = (s->outck[0].data - (Uint8 *)SJRBF_GetBufPtr(sjo0)) / 2;
     n = s->maxdecsmpl;
@@ -314,28 +314,28 @@ void adxsjd_decexec_start(ADXSJD sjd) {
         sjd->trapfn(sjd->trapobj);
     }
     if (sjd->au == 1) {
-        if (SJ_GetNumData(sji, SJ_CK_DATA) == 0) {
+        if (SJ_GetNumData(sji, SJ_LIN_DATA) == 0) {
             sjd->stat = ADXSJD_STAT_END;
             return;
         }
     }
-    SJ_GetChunk(sji, SJ_CK_DATA, 0x7FFFFFFF, &sjd->inck);
+    SJ_GetChunk(sji, SJ_LIN_DATA, 0x7FFFFFFF, &sjd->inck);
     if (ADXB_GetFormat(adxb) == ADXB_TYPE_ADX && sjd->inck.len >= 4 &&
         (Uint16)(*(Sint16 *)sjd->inck.data) == 0x8001) {
         sjd->stat = ADXSJD_STAT_END;
         if (ADX_DecodeFooter(sjd->inck.data, sjd->inck.len, &ftrlen) == 0) {
             if (ftrlen > sjd->inck.len) {
-                SJ_UngetChunk(sji, SJ_CK_DATA, &sjd->inck);
+                SJ_UngetChunk(sji, SJ_LIN_DATA, &sjd->inck);
                 return;
             }
             SJ_SplitChunk(&sjd->inck, ftrlen, &sjd->inck, &ck2);
-            SJ_PutChunk(sji, SJ_CK_FREE, &sjd->inck);
-            SJ_UngetChunk(sji, SJ_CK_DATA, &ck2);
+            SJ_PutChunk(sji, SJ_LIN_FREE, &sjd->inck);
+            SJ_UngetChunk(sji, SJ_LIN_DATA, &ck2);
         }
         if (sjd->lnksw != 0) {
             /* skip the zero padding up to the next linked file */
             for (;;) {
-                SJ_GetChunk(sji, SJ_CK_DATA, 0x7FFFFFFF, &sjd->inck);
+                SJ_GetChunk(sji, SJ_LIN_DATA, 0x7FFFFFFF, &sjd->inck);
                 if (sjd->inck.len == 0) {
                     return;
                 }
@@ -346,8 +346,8 @@ void adxsjd_decexec_start(ADXSJD sjd) {
                     }
                 }
                 SJ_SplitChunk(&sjd->inck, i, &sjd->inck, &ck2);
-                SJ_PutChunk(sji, SJ_CK_FREE, &sjd->inck);
-                SJ_UngetChunk(sji, SJ_CK_DATA, &ck2);
+                SJ_PutChunk(sji, SJ_LIN_FREE, &sjd->inck);
+                SJ_UngetChunk(sji, SJ_LIN_DATA, &ck2);
                 if (i < len) {
                     break;
                 }
@@ -357,17 +357,17 @@ void adxsjd_decexec_start(ADXSJD sjd) {
     }
     if (sjd->decpos >= ADXB_GetTotalNumSmpl(sjd->adxb)) {
         sjd->stat = ADXSJD_STAT_END;
-        SJ_UngetChunk(sji, SJ_CK_DATA, &sjd->inck);
+        SJ_UngetChunk(sji, SJ_LIN_DATA, &sjd->inck);
         return;
     }
     blksmpl = ADXB_GetBlkSmpl(sjd->adxb);
-    n = SJ_GetNumData(sjd->sjo[0], SJ_CK_FREE);
+    n = SJ_GetNumData(sjd->sjo[0], SJ_LIN_FREE);
     if (n / 2 < blksmpl) {
-        SJ_UngetChunk(sji, SJ_CK_DATA, &sjd->inck);
+        SJ_UngetChunk(sji, SJ_LIN_DATA, &sjd->inck);
         return;
     }
     if (ADXB_GetFormat(adxb) == ADXB_TYPE_AHX) {
-        SJ_UngetChunk(sji, SJ_CK_DATA, &sjd->inck);
+        SJ_UngetChunk(sji, SJ_LIN_DATA, &sjd->inck);
     }
     ADXB_EntryData(adxb, (Sint16 *)sjd->inck.data, sjd->inck.len);
     ADXB_Start(adxb);
@@ -394,20 +394,20 @@ static void adxsjd_skip_out(ADXSJD sjd) {
     ADXCRS_Lock();
     nbyte = sjd->skip_nsmpl * 2;
     for (i = 0; i < sjd->nch; i++) {
-        SJ_GetChunk(sjd->sjo[i], SJ_CK_DATA, 0x7FFFFFFF, &ck);
+        SJ_GetChunk(sjd->sjo[i], SJ_LIN_DATA, 0x7FFFFFFF, &ck);
         n = ck.len;
         if (nbyte < n) {
             n = nbyte;
         }
         nbyte = n;
-        SJ_UngetChunk(sjd->sjo[i], SJ_CK_DATA, &ck);
+        SJ_UngetChunk(sjd->sjo[i], SJ_LIN_DATA, &ck);
     }
     nsmpl = nbyte / 2;
     nbyte = nsmpl * 2;
     if (nbyte > 0) {
         for (i = 0; i < sjd->nch; i++) {
-            SJ_GetChunk(sjd->sjo[i], SJ_CK_DATA, nbyte, &ck);
-            SJ_PutChunk(sjd->sjo[i], SJ_CK_FREE, &ck);
+            SJ_GetChunk(sjd->sjo[i], SJ_LIN_DATA, nbyte, &ck);
+            SJ_PutChunk(sjd->sjo[i], SJ_LIN_FREE, &ck);
         }
         sjd->skip_nsmpl -= nsmpl;
     }
@@ -481,15 +481,15 @@ static void adxsjd_decexec_end(ADXSJD sjd) {
         rem = nsmpl;
     }
     SJ_SplitChunk(&sjd->inck, nbyte, &ck1, &ck2);
-    SJ_PutChunk(sji, SJ_CK_FREE, &ck1);
-    SJ_UngetChunk(sji, SJ_CK_DATA, &ck2);
+    SJ_PutChunk(sji, SJ_LIN_FREE, &ck1);
+    SJ_UngetChunk(sji, SJ_LIN_DATA, &ck2);
     for (i = 0; i < ADXB_GetNumChan(sjd->adxb); i++) {
         SJ_SplitChunk(&sjd->outck[i], rem * 2, &ck1, &ck2);
         if (sjd->outfn != 0) {
             sjd->outfn(sjd->outobj, i, ck1.data, ck1.len);
         }
-        SJ_PutChunk(sjd->sjo[i], SJ_CK_DATA, &ck1);
-        SJ_UngetChunk(sjd->sjo[i], SJ_CK_FREE, &ck2);
+        SJ_PutChunk(sjd->sjo[i], SJ_LIN_DATA, &ck1);
+        SJ_UngetChunk(sjd->sjo[i], SJ_LIN_FREE, &ck2);
     }
     sjd->dec_nsmpl += rem;
     sjd->dec_nbyte += nbyte;
@@ -513,21 +513,21 @@ static void adxsjd_pad_out(ADXSJD sjd) {
     ADXCRS_Lock();
     nbyte = sjd->pad_nsmpl * 2;
     for (i = 0; i < sjd->nch; i++) {
-        SJ_GetChunk(sjd->sjo[i], SJ_CK_FREE, 0x7FFFFFFF, &ck);
+        SJ_GetChunk(sjd->sjo[i], SJ_LIN_FREE, 0x7FFFFFFF, &ck);
         n = ck.len;
         if (nbyte < n) {
             n = nbyte;
         }
         nbyte = n;
-        SJ_UngetChunk(sjd->sjo[i], SJ_CK_FREE, &ck);
+        SJ_UngetChunk(sjd->sjo[i], SJ_LIN_FREE, &ck);
     }
     nsmpl = nbyte / 2;
     nbyte = nsmpl * 2;
     if (nbyte > 0) {
         for (i = 0; i < sjd->nch; i++) {
-            SJ_GetChunk(sjd->sjo[i], SJ_CK_FREE, nbyte, &ck);
+            SJ_GetChunk(sjd->sjo[i], SJ_LIN_FREE, nbyte, &ck);
             memset(ck.data, 0, nbyte);
-            SJ_PutChunk(sjd->sjo[i], SJ_CK_DATA, &ck);
+            SJ_PutChunk(sjd->sjo[i], SJ_LIN_DATA, &ck);
         }
         sjd->pad_nsmpl -= nsmpl;
     }

@@ -945,14 +945,14 @@ static inline void sfmpv_DiscardSec(SFD sfd, SJ sj) {
     SJCK ck;
 
     for (;;) {
-        SJ_GetChunk(sj, SJ_CK_DATA, 4, &ck);
+        SJ_GetChunk(sj, SJ_LIN_DATA, 4, &ck);
         if (ck.len != 4 || MPV_CheckDelim(ck.data) != MPV_DLM_END) {
             break;
         }
-        SJ_PutChunk(sj, SJ_CK_FREE, &ck);
+        SJ_PutChunk(sj, SJ_LIN_FREE, &ck);
         sfmpv_AddRtotSj(sfd, 4);
     }
-    SJ_UngetChunk(sj, SJ_CK_DATA, &ck);
+    SJ_UngetChunk(sj, SJ_LIN_DATA, &ck);
 }
 
 /* Whether the unit at the head of the input ends the stream: a sequence end code, or only the start

@@ -267,6 +267,22 @@ msl_includes = [
     "-i src/PowerPC_EABI_Support/Runtime/Inc",
 ]
 
+# CRI middleware: C with its constants and strings in .rodata. Short functions are expanded without
+# the keyword. Inlining is deferred: the compiler writes the functions of a file from the last to
+# the first, and the variables of .bss the same way. The PS2 release has the functions of these
+# files in the order of the sources, which shows the setting. MSL's headers come before those of
+# include/libc: four files have the static constants of the sqrtf in MSL's <math.h>.
+cflags_cri = [
+    *cflags_base,
+    *msl_includes,
+    "-i include/libc",
+    "-sdata 0",
+    "-sdata2 0",
+    "-str readonly",
+    "-use_lmw_stmw on",
+    "-inline auto,deferred",
+]
+
 # Game C++: the original carries MWCC RTTI type infos for its classes and is optimized for size
 # (saving register pairs with stmw/lmw). Small functions are inlined whether or not they are marked
 # inline, but only those whose bodies call no other function that could be inlined (level=1): a
@@ -3198,7 +3214,9 @@ config.libs = [
         # CRI middleware units that are identical and split in every region.
         "lib": "CRI",
         "mw_version": config.linker_version,
-        "cflags": cflags_game,
+        # The files below that do not name cflags_cri still have to be brought into the order of the
+        # original. Some of them use Uint8 pointers where the headers have Sint8 pointers by now.
+        "cflags": [*cflags_game, "-relax_pointers"],
         "objects": [
             Object(
                 Matching,
@@ -4476,67 +4494,12 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            Object(
-                Matching,
-                "CRI/sj_crs.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            # The two-part error messages need the readonly string pool.
-            Object(
-                Matching,
-                "CRI/sj_mem.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/sj_rbf.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/sj_uni.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/sj_utl.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/sj_err.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/sj_crs.c", cflags=cflags_cri),
+            Object(Matching, "CRI/sj_mem.c", cflags=cflags_cri),
+            Object(Matching, "CRI/sj_rbf.c", cflags=cflags_cri),
+            Object(Matching, "CRI/sj_uni.c", cflags=cflags_cri),
+            Object(Matching, "CRI/sj_utl.c", cflags=cflags_cri),
+            Object(Matching, "CRI/sj_err.c", cflags=cflags_cri),
             Object(
                 Matching,
                 "CRI/svm.c",

@@ -99,7 +99,7 @@ static void mwsftag_GetAinfFromSj(MWPLY mwply) {
     Sint32 ndata;
 
     sj = mwply->ainf_sj;
-    ndata = SJ_GetNumData(sj, SJ_CK_DATA);
+    ndata = SJ_GetNumData(sj, SJ_LIN_DATA);
     if (ndata == 0) {
         mwply->tag_ptr = NULL;
         mwply->tag_size = 0;
@@ -119,8 +119,8 @@ static void mwsftag_GetAinfFromSj(MWPLY mwply) {
         mwply->tag_ptr = mwply->addinf_buf;
         mwply->tag_size = out.len;
         mwply->tag_flg = 1;
-        SJ_GetChunk(sj, SJ_CK_DATA, 0x7FFFFFFF, &rd);
-        SJ_PutChunk(sj, SJ_CK_FREE, &rd);
+        SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &rd);
+        SJ_PutChunk(sj, SJ_LIN_FREE, &rd);
         SJ_Reset(sj);
     } else {
         mwply->tag_ptr = out.data;

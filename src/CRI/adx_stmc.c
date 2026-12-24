@@ -77,7 +77,7 @@ void adxstmf_stat_exec(ADXSTM stm);
 void ADXSTM_SetSj(ADXSTM stm, SJ sj) {
     stm->sj = sj;
     ADXCRS_Lock();
-    stm->buf_size = SJ_GetNumData(sj, SJ_CK_FREE) + SJ_GetNumData(sj, SJ_CK_DATA);
+    stm->buf_size = SJ_GetNumData(sj, SJ_LIN_FREE) + SJ_GetNumData(sj, SJ_LIN_DATA);
     ADXCRS_Unlock();
     stm->rd_min = stm->rd_max = stm->buf_size;
 }
@@ -238,8 +238,8 @@ void adxstmf_stat_exec(ADXSTM stm) {
             SVM_Unlock();
             nbyte = stm->rd_nsct << ADXSTM_SCT_SHIFT;
             SJ_SplitChunk(&stm->ck, nbyte, &ck1, &ck2);
-            SJ_PutChunk(sj, SJ_CK_DATA, &ck1);
-            SJ_UngetChunk(sj, SJ_CK_FREE, &ck2);
+            SJ_PutChunk(sj, SJ_LIN_DATA, &ck1);
+            SJ_UngetChunk(sj, SJ_LIN_FREE, &ck2);
             stm->pos += stm->rd_nsct;
             stm->rd_byte += nbyte;
             stm->ck.data = 0;
@@ -258,7 +258,7 @@ void adxstmf_stat_exec(ADXSTM stm) {
         } else if (fstat == CVFS_STAT_ERROR) {
             stm->rd_flg = 0;
             SVM_Unlock();
-            SJ_UngetChunk(sj, SJ_CK_FREE, &stm->ck);
+            SJ_UngetChunk(sj, SJ_LIN_FREE, &stm->ck);
             stm->ck.data = 0;
             stm->ck.len = 0;
             adxstmf_retry(stm);
@@ -286,11 +286,11 @@ void adxstmf_stat_exec(ADXSTM stm) {
         adxstm_sj_internal_error_cnt++;
         return;
     }
-    if (stm->buf_size - SJ_GetNumData(sj, SJ_CK_FREE) >= stm->rd_min) {
+    if (stm->buf_size - SJ_GetNumData(sj, SJ_LIN_FREE) >= stm->rd_min) {
         stm->rd_flg = 0;
         return;
     }
-    SJ_GetChunk(sj, SJ_CK_FREE, stm->rd_max, &ck);
+    SJ_GetChunk(sj, SJ_LIN_FREE, stm->rd_max, &ck);
     n = ck.len / ADXSTM_SCT_SIZE;
     n = ADXSTM_MIN(n, stm->eos_nsct - stm->pos);
     n = ADXSTM_MIN(n, stm->nsct - stm->pos);
@@ -307,7 +307,7 @@ void adxstmf_stat_exec(ADXSTM stm) {
     stm->ck.data = ck.data;
     stm->ck.len = ck.len;
     if (stm->rd_nsct <= 0) {
-        SJ_UngetChunk(sj, SJ_CK_FREE, &stm->ck);
+        SJ_UngetChunk(sj, SJ_LIN_FREE, &stm->ck);
         stm->ck.data = 0;
         stm->ck.len = 0;
         stm->rd_flg = 0;
@@ -550,7 +550,7 @@ static inline ADXSTM adxstmf_create(SJ sj, Sint32 ofst, Sint32 num, Sint32 rtim)
     stm->lim_nsct = ADXSTM_NSCT_INF;
     stm->eos_nsct = stm->nsct;
     if (stm->sj != 0) {
-        stm->buf_size = SJ_GetNumData(sj, SJ_CK_FREE) + SJ_GetNumData(sj, SJ_CK_DATA);
+        stm->buf_size = SJ_GetNumData(sj, SJ_LIN_FREE) + SJ_GetNumData(sj, SJ_LIN_DATA);
         stm->rd_min = stm->rd_max = stm->buf_size;
     }
     stm->pause = 0;

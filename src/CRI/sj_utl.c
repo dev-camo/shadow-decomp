@@ -1,7 +1,13 @@
-/* CRI stream-joint utilities (sj_utl.c). Signatures from the CRI SJ header (sj.h). */
+/* CRI SJ (sj_utl.c): divides chunks and reads tagged records. A record starts with 0x10 bytes: the
+ * tag (seven characters and a zero) and the length of the data behind them (seven hexadecimal
+ * digits and a zero). */
+#include <stddef.h>
 #include <string.h>
 
 #include "CRI/sj.h"
+
+#define SJ_TAG_LEN_OFS 8
+#define SJ_TAG_SIZE 0x10
 
 /* ASCII hexadecimal digits map to their numeric values ('0'..'9' to 0..9, 'A'..'F' and 'a'..'f' to
  * 10..15); all other entries are zero. The table has 112 entries, so characters above 'o' are not
@@ -18,51 +24,8 @@ Uint32 sj_hexstr_to_val_tbl[112] = {
 };
 // clang-format on
 
-/* Reads a record length through the hex lookup table (inferred helper name). The original uses
- * signed byte indices without a range check. */
-static inline Uint32 read_length(const Sint8 *record) {
-    Uint32 length;
-
-    length = sj_hexstr_to_val_tbl[record[8]];
-    length = (length << 4) + sj_hexstr_to_val_tbl[record[9]];
-    length = (length << 4) + sj_hexstr_to_val_tbl[record[10]];
-    length = (length << 4) + sj_hexstr_to_val_tbl[record[11]];
-    length = (length << 4) + sj_hexstr_to_val_tbl[record[12]];
-    length = (length << 4) + sj_hexstr_to_val_tbl[record[13]];
-    length = (length << 4) + sj_hexstr_to_val_tbl[record[14]];
-    return length;
-}
-
-/* Finds the record tagged `kw` in the chunk (a record is a 7-character tag at +0, its data length
- * as 7 hex digits at +8 and the data at +0x10); *cko gets the record's data. Stops at a record
- * tagged `endkw`. Returns the record, or 0. */
-Sint8 *SJ_SearchTag(SJCK *cki, const Char8 *kw, const Char8 *endkw, SJCK *cko) {
-    Uint8 *cursor;
-    Uint8 *end;
-
-    cko->data = 0;
-    cko->len = 0;
-    end = cki->data + cki->len;
-    cursor = cki->data;
-    while (cursor < end) {
-        if (strncmp((const char *)cursor, kw, 7) == 0) {
-            cko->data = cursor + 0x10;
-            cko->len = read_length((const Sint8 *)cursor);
-            break;
-        }
-        if (endkw != 0 && strncmp((const char *)cursor, endkw, 7) == 0) {
-            return 0;
-        }
-        cursor += read_length((const Sint8 *)cursor) + 0x10;
-    }
-    if (cursor < end) {
-        return (Sint8 *)cursor;
-    }
-    return 0;
-}
-
-/* Splits *ck at nbyte: *ck1 gets the first nbyte bytes (or all of it), *ck2 the rest (data 0 when
- * empty). ck may alias ck1 or ck2. */
+/* Splits a chunk: *ck1 gets its first `nbyte` bytes (or all of them), *ck2 the rest. `ck` may be
+ * the same record as `ck1` or `ck2`. */
 void SJ_SplitChunk(SJCK *ck, Sint32 nbyte, SJCK *ck1, SJCK *ck2) {
     *ck1 = *ck;
     ck2->len = ck1->len;
@@ -71,8 +34,54 @@ void SJ_SplitChunk(SJCK *ck, Sint32 nbyte, SJCK *ck1, SJCK *ck2) {
     }
     ck2->len -= ck1->len;
     if (ck2->len == 0) {
-        ck2->data = 0;
+        ck2->data = NULL;
     } else {
         ck2->data = ck1->data + ck1->len;
     }
+}
+
+/* The value of a number written as seven hexadecimal digits. */
+Sint32 sj_hexstr_to_val(const Char8 *str) {
+    Sint32 val;
+
+    val = sj_hexstr_to_val_tbl[str[0]];
+    val = (val << 4) + sj_hexstr_to_val_tbl[str[1]];
+    val = (val << 4) + sj_hexstr_to_val_tbl[str[2]];
+    val = (val << 4) + sj_hexstr_to_val_tbl[str[3]];
+    val = (val << 4) + sj_hexstr_to_val_tbl[str[4]];
+    val = (val << 4) + sj_hexstr_to_val_tbl[str[5]];
+    val = (val << 4) + sj_hexstr_to_val_tbl[str[6]];
+    return val;
+}
+
+/* Gives the data of a tagged record. */
+void SJ_GetTagContent(Sint8 *tag, SJCK *cko) {
+    cko->data = &tag[SJ_TAG_SIZE];
+    cko->len = sj_hexstr_to_val((Char8 *)&tag[SJ_TAG_LEN_OFS]);
+}
+
+/* Finds the record tagged `kw` in the chunk; *cko receives its data. The search ends at a record
+ * tagged `endkw` (NULL: none). Returns the record, or NULL. */
+Sint8 *SJ_SearchTag(SJCK *cki, const Char8 *kw, const Char8 *endkw, SJCK *cko) {
+    Sint8 *tag;
+    Sint8 *end;
+
+    cko->data = NULL;
+    cko->len = 0;
+    end = cki->data + cki->len;
+    tag = cki->data;
+    while (tag < end) {
+        if (strncmp((Char8 *)tag, kw, 7) == 0) {
+            SJ_GetTagContent(tag, cko);
+            break;
+        }
+        if (endkw != NULL && strncmp((Char8 *)tag, endkw, 7) == 0) {
+            return NULL;
+        }
+        tag += sj_hexstr_to_val((Char8 *)&tag[SJ_TAG_LEN_OFS]) + SJ_TAG_SIZE;
+    }
+    if (tag < end) {
+        return tag;
+    }
+    return NULL;
 }
