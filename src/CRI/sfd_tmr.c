@@ -1,23 +1,22 @@
-/* CRI Sofdec timer code (sfd_tmr.c): the profiling clock read by the player, and the sum / min /
- * max / count statistics of 64-bit timer deltas kept per handle for the server steps
- * (SFD_OBJ.tsum[]).
+/* CRI Sofdec (sfd_tmr.c): the clock for measurements, and the sum, minimum, maximum and number of
+ * the measured times (SFD_TMRINF).
  *
- * The statistics bodies are from the RE4 GameCube decompilation of the same file. The unit is
- * built with deferred inlining, which emits the functions in reverse source order: that is why
- * fn_803FEA5C is defined before fn_803FE96C, which expands it (its result is unused).
- */
+ * The names of SFTMR_GetTmr and SFTMR_GetTmrUnit are known from Xenoblade Chronicles, that of
+ * sftmr_unit is inferred. */
+#include <stddef.h>
+
 #include "CRI/sfd.h"
 #include "CRI/uty.h"
 
 #define SFTMR_MAX(a, b) ((a) > (b) ? (a) : (b))
 
-/* Clock units per second of the last clock read (name inferred); 0 until the first read. */
+/* Clock units per second of the last clock read; 0 until the first read. */
 static Sint64 sftmr_unit;
 
 /* Reads the clock and records its units per second. Without a usable UTY timer the clock is the
  * external clock source of the last handle, or else the vsync count x 1000 in units of the refresh
  * rate x 1000 per second. */
-Sint64 fn_803FEA5C(void) {
+Sint64 SFTMR_GetTmr(void) {
     SFD hn;
     Sint32 count;
     Sint32 unit;
@@ -27,7 +26,7 @@ Sint64 fn_803FEA5C(void) {
         return UTY_GetTmr();
     }
     hn = sfd_hn_last;
-    if (hn != 0 && hn->stat != SFD_STAT_NONE && SFD_TIM(hn)->extfn != 0) {
+    if (hn != NULL && hn->stat != SFD_STAT_NONE && SFD_TIM(hn)->extfn != NULL) {
         SFD_TIM(hn)->extfn(SFD_TIM(hn)->ext_obj, &count, &unit);
         sftmr_unit = unit;
         return count;
@@ -37,9 +36,9 @@ Sint64 fn_803FEA5C(void) {
 }
 
 /* Clock units per second; reads the clock once to find them. */
-Sint64 fn_803FE96C(void) {
+Sint64 SFTMR_GetTmrUnit(void) {
     if (sftmr_unit == 0) {
-        fn_803FEA5C();
+        SFTMR_GetTmr();
     }
     return sftmr_unit;
 }

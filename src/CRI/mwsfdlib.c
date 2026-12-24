@@ -207,7 +207,7 @@ static Sint32 mwPlySfdInit(Sint32 vfreq1000) {
 
     sfdprm = mwsfd_initsfdpara;
     sfdprm.prm1 = vfreq1000;
-    if (SFD_IsVersionCompatible("1.958", SFD_VERSION) != TRUE) {
+    if (SFD_IsVersionCompatible("1.958", sizeof(SFD_OBJ)) != TRUE) {
         MWSFSVM_Error("E011081 mwPlySfdInit: Not compatible SFD Version.");
         ret = -1;
     } else if (SFD_Init(&sfdprm) != 0) {

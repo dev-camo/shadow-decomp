@@ -1,5 +1,4 @@
-/* CRI UTY_CmpTime (cmptime.c): the count/scale time comparison used by every Sofdec timing
- * decision. Body from the RE4 GameCube decompilation of the same file. */
+/* CRI UTY (cmptime.c): compares two times that are given as a count and a scale. */
 #include "CRI/cri_xpt.h"
 #include "CRI/uty.h"
 

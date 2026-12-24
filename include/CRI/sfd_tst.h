@@ -56,6 +56,7 @@ typedef SFTST_WORK *SFTST;
 
 void SFTST_Create(SFTST tst);
 void SFTST_Calc(SFTST tst, SFTST_TIME *mt, SFTST_TIME *hlp, SFTST_TIME *out);
+void SFDEB_InitTst(Char8 *buf, Sint32 siz);
 void SFTST_GoNextFrame(SFTST tst, SFTST_TIME *frm);
 void SFTST_SetAdjFlg(SFTST tst, Sint32 flg);
 void SFTST_Pause(SFTST tst, Sint32 sw);

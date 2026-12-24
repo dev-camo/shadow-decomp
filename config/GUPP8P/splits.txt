@@ -8135,10 +8135,10 @@ CRI/sfd_mpvf.c:
 	.text       start:0x803F999C end:0x803FA0F8
 
 CRI/sfd_pl2.c:
-	.text       start:0x803FA0F8 end:0x803FA528
+	.text       start:0x803FA0F8 end:0x803FA578
 
 CRI/sfd_ply.c:
-	.text       start:0x803FA528 end:0x803FC4D8
+	.text       start:0x803FA578 end:0x803FC4D8
 	.rodata     start:0x80519888 end:0x80519A20
 	.data       start:0x8056AD70 end:0x8056AD90
 	.bss        start:0x805DE748 end:0x805DE758

@@ -1,348 +1,112 @@
-/* CRI Sofdec: file header (SFD header packet) analysis and storage (sfd_hds.c). The 0x800-byte raw
- * header handed in by the input driver is parsed through the SFH analyser into SFHDS_FHD.
- *
- * The static functions exist only as inline expansions here. The PlayStation 2 release (SLUS-21261)
- * has the same Sofdec version compiled without automatic inlining and keeps sfhds_AnlyUsedStmid and
- * sfhds_ReadLong as functions of their own; "PS2" at the end of a comment gives the address there.
- * Their names and that of SFHDS_Finish are from an unstripped PS2 binary of Sonic Heroes. That game
- * has an older version of this file with its functions in the same order. sfhds_GetVerNum and
- * sfhds_SetHdrPkt have no counterpart there; their names are inferred. */
+/* CRI Sofdec (sfd_hds.c): the header of a movie file: has the 0x800 bytes of the header packet read
+ * by SFH and keeps the values in SFHDS_FHD. */
 #include "CRI/sfd.h"
 #include "CRI/sfh.h"
+
+#include <stddef.h>
 
 #define SFHDS_SFH_NUM 0x20
 #define SFHDS_SFH_WORK_SIZE 0x204
 
+/* kinds of streams (SFHDS_SetHdr) */
+#define SFHDS_STMTYPE_PRVATE2 2
+
+/* stream ids, and the start code of a private stream 2 packet */
+#define SFHDS_STMID_PRVATE1 0xBD
+#define SFHDS_STMID_PRVATE2 0xBF
+#define SFHDS_STMID_AUDIO_MIN 0xC0
+#define SFHDS_STMID_AUDIO_MAX 0xDF
+#define SFHDS_STMID_VIDEO_MIN 0xE0
+#define SFHDS_STMID_VIDEO_MAX 0xEF
+#define SFHDS_PRVATE2_STARTCODE (0x100 | SFHDS_STMID_PRVATE2)
+
+/* lengths of a pack header and of the two forms of a private stream 2 packet header */
+#define SFHDS_PACKHD_LEN 12
+#define SFHDS_PKETHD_LEN 6
+#define SFHDS_PKETHD_EXTRA_LEN 2
+
 typedef void (*SFHDS_HDRCB)(void *obj, Uint8 *data, Sint32 size);
+
+/* the analyser's queries: about the file, and about one of its streams */
+typedef Bool (*SFHDS_NFUNC)(SFH sfh, Sint32 *val);
+typedef Bool (*SFHDS_SFUNC)(SFH sfh, Uint8 stmid, Sint32 *val);
 
 static Uint8 sfhds_sfhlib_work[SFHDS_SFH_WORK_SIZE];
 
-/* Matching workaround: a macro instead of a static helper (sfhds_GetHd in the PlayStation 2
- * release, 0x1A9338). The seek work's copy of the file header (0 unless the seek work is attached
- * and no concatenation is going on); the original has no out-of-line copy and a static helper
- * would be kept out of line by the dont_inline regions below. Written as the nested conditional
- * because `a || b ? 0 : x` changes the code (SFHDS_ReprocessHdr 188 bytes instead of 172). Revisit
- * when the original unit's inline settings are known. */
-#define SFHDS_GET_SEE_FHD(sfd)                                                                     \
-    ((sfd)->see.wk == 0 ? 0 : SFMPS_GetConcatCnt(sfd) > 0 ? 0 : &(sfd)->see.wk->fhd)
+static Bool sfhds_IsPrvate2PketStart(const Uint8 *p);
+static Sint32 sfhds_ReadLong(const Uint8 *p);
+static Sint32 sfhds_SetHdrRaw(SFD sfd, Uint8 *data, Sint32 size);
+static void sfhds_SetHdrSeek(SFD sfd);
+static void sfhds_CopyFhd(SFHDS_FHD *dst, const SFHDS_FHD *src);
+static SFHDS_FHD *sfhds_GetHd(SFD sfd);
+static void sfhds_DoProcessHdr(SFH sfh, SFHDS_FHD *fhd);
+static void sfhds_AnlyHead(SFH sfh, SFHDS_FHD *fhd);
+static void sfhds_AnlySys(SFH sfh, SFHDS_SYS *sys);
+static Sint32 sfhds_AnlyUsedStmid(SFH sfh, Sint32 first, Sint32 last);
+static void sfhds_AnlyAudio(SFH sfh, Sint32 stmid, SFHDS_AUD *aud);
+static void sfhds_AnlyVideo(SFH sfh, Sint32 stmid, SFHDS_VID *vid);
+static Sint32 sfhds_CallN(SFH sfh, SFHDS_NFUNC func);
+static Sint32 sfhds_CallS(SFH sfh, Sint32 stmid, SFHDS_SFUNC func);
+static void sfhds_SetMvInf(SFD sfd);
 
-/* Colour type from the Sofdec header's video feature block (3 = needs colour-space conversion), -1
- * when no header / no features. */
-Sint32 SFHDS_GetColType(SFD sfd) {
-    SFHDS_FHD *fhd = &sfd->fhd;
-    SFHDS_VID *vid = &fhd->vid;
-
-    if (fhd->valid == 0) {
-        return -1;
-    }
-    if (vid->ftr_eff != 0) {
-        return vid->ftr_coltype;
-    }
-    return -1;
+/* Library init: gives the SFH analyser the work for its 32 objects. */
+void SFHDS_Init(void) {
+    SFH_Init(SFHDS_SFH_NUM, sfhds_sfhlib_work);
 }
 
-/* muxer tool version as one number (1.10 -> 110) */
-static Sint32 sfhds_GetVerNum(SFHDS_FHD *fhd) {
-    return fhd->ver_major * 100 + fhd->ver_minor;
+/* Library finish: finishes the SFH analyser. */
+void SFHDS_Finish(void) {
+    SFH_Finish();
 }
 
-/* Muxer tool version of the analysed header as major*100+minor, 0 when unknown. */
-Sint32 SFHDS_GetMuxVerNum(SFD sfd) {
-    if (sfd->fhd.valid != 0) {
-        return sfhds_GetVerNum(&sfd->fhd);
+/* Clears the header analysis (handle creation). */
+void SFHDS_InitFhd(SFHDS_FHD *fhd) {
+    fhd->valid = FALSE;
+    fhd->ver_major = 0;
+    fhd->ver_minor = 0;
+    fhd->byterate = 0;
+    fhd->rawsiz = 0;
+}
+
+/* Invalidates the header analysis (handle reset). */
+void SFHDS_FinishFhd(SFHDS_FHD *fhd) {
+    fhd->valid = FALSE;
+    fhd->byterate = 0;
+    fhd->rawsiz = 0;
+}
+
+/* Takes the payload of a packet; returns TRUE when it is a Sofdec header. *result is 1 only when
+ * the header is newly stored. The buffer has to contain the packet header (6 bytes, 8 with the two
+ * extra ones) and the pack header (12 bytes) in front of data. */
+Bool SFHDS_SetHdr(SFD sfd, Sint32 type, Uint8 *data, Sint32 size, Sint32 *result) {
+    *result = 0;
+    if (type != SFHDS_STMTYPE_PRVATE2) {
+        return FALSE;
     }
-    return 0;
-}
-
-/* first stream id in [first, last] present in the header, 0 when none (PS2 0x1A9690) */
-static Sint32 sfhds_AnlyUsedStmid(SFH sfh, Sint32 first, Sint32 last, Sint32 *exist) {
-    Sint32 id;
-
-    for (id = first; id <= last; id++) {
-        if (SFH_IsExistStmId(sfh, id, exist) && *exist != 0) {
-            return id;
+    data -= SFHDS_PKETHD_LEN;
+    size += SFHDS_PKETHD_LEN;
+    if (!sfhds_IsPrvate2PketStart(data)) {
+        data -= SFHDS_PKETHD_EXTRA_LEN;
+        size += SFHDS_PKETHD_EXTRA_LEN;
+        if (!sfhds_IsPrvate2PketStart(data)) {
+            return FALSE;
         }
     }
-    return 0;
+    data -= SFHDS_PACKHD_LEN;
+    size += SFHDS_PACKHD_LEN;
+    if (!SFHDS_IsSfdHeader(data, size)) {
+        return FALSE;
+    }
+    *result = sfhds_SetHdrRaw(sfd, data, size);
+    return TRUE;
 }
 
-void sfhds_DoProcessHdr(SFH sfh, SFHDS_FHD *fhd) {
-    Sint32 ver;
-    Sint32 is_sfd;
-    Sint32 rate;
-    Sint32 major;
-    Sint32 minor;
-    Sint32 ex_prv1;
-    Sint32 ex_prv2;
-    Sint32 ex_aud;
-    Sint32 ex_vid;
-    Sint32 eff;
-    Sint32 hdrsiz;
-    Sint32 packtype;
-    Sint32 pketsizlen;
-    Sint32 packsiz;
-    Sint32 numtot;
-    Sint32 numaud;
-    Sint32 numvid;
-    Sint32 numprv;
-    Sint32 maxplyaud;
-    Sint32 maxplyvid;
-    Sint32 maxfrm;
-    Sint32 acodec;
-    Sint32 layer;
-    Sint32 chnum;
-    Sint32 smphz;
-    Sint32 vcodec;
-    Sint32 bitrate;
-    Sint32 picrate;
-    Sint32 coltype;
-    Sint32 pictype;
-    Sint32 fixflg;
-    Sint32 shcfixflg;
-    Sint32 expand;
-    Sint32 gopn;
-    Sint32 gopm;
-    Sint32 id;
-    Sint32 v_vcodec;
-    Sint32 v_bitrate;
-    Sint32 v_picrate;
-    Sint32 v_coltype;
-    Sint32 v_pictype;
-    Sint32 v_fixflg;
-    Sint32 v_shcfixflg;
-    Sint32 v_expand;
-    Sint32 v_gopn;
-    Sint32 v_gopm;
-
-    if (SFH_IsSfdHeader(sfh, &is_sfd) == 0) {
-        is_sfd = 0;
-    }
-    if (is_sfd == 0) {
-        return;
-    }
-
-    if (SFH_AnlyHdrToolVer(sfh, &major, &minor) == 0) {
-        major = 0;
-        minor = 0;
-    }
-    fhd->ver_major = major;
-    fhd->ver_minor = minor;
-    ver = sfhds_GetVerNum(fhd);
-
-    if (SFH_AnlyByteRate(sfh, &rate) == 0) {
-        rate = 0;
-    }
-    if (ver < 110) {
-        rate = -rate;
-    }
-    fhd->byterate = rate;
-
-    fhd->hdrsiz = (SFH_AnlyHdrSiz(sfh, &hdrsiz) == 0) ? -1 : hdrsiz;
-    fhd->packtype = (SFH_AnlyPackType(sfh, &packtype) == 0) ? -1 : packtype;
-    fhd->pketsizlen = (SFH_AnlyPketSizLen(sfh, &pketsizlen) == 0) ? -1 : pketsizlen;
-    if (fhd->pketsizlen == -1) {
-        fhd->pketsizlen = 2;
-    }
-    fhd->packsiz = (SFH_AnlyPackSiz(sfh, &packsiz) == 0) ? -1 : packsiz;
-    fhd->numelem_tot = (SFH_AnlyNumElemTot(sfh, &numtot) == 0) ? -1 : numtot;
-    fhd->numelem_aud = (SFH_AnlyNumElemAud(sfh, &numaud) == 0) ? -1 : numaud;
-    fhd->numelem_vid = (SFH_AnlyNumElemVid(sfh, &numvid) == 0) ? -1 : numvid;
-    fhd->numelem_prv = (SFH_AnlyNumElemPrv(sfh, &numprv) == 0) ? -1 : numprv;
-    fhd->maxplylen_aud = (SFH_AnlyMaxPlyLenAud(sfh, &maxplyaud) == 0) ? -1 : maxplyaud;
-    fhd->maxplylen_vid = (SFH_AnlyMaxPlyLenVid(sfh, &maxplyvid) == 0) ? -1 : maxplyvid;
-    fhd->maxfrmnum = (SFH_AnlyMaxFrmNum(sfh, &maxfrm) == 0) ? -1 : maxfrm;
-
-    if (SFH_IsExistStmId(sfh, 0xBD, &ex_prv1) && ex_prv1 != 0) {
-        id = 0xBD;
-    } else {
-        id = 0;
-    }
-    fhd->stmid_prv1 = id;
-    if (SFH_IsExistStmId(sfh, 0xBF, &ex_prv2) && ex_prv2 != 0) {
-        id = 0xBF;
-    } else {
-        id = 0;
-    }
-    fhd->stmid_prv2 = id;
-    fhd->stmid_aud = sfhds_AnlyUsedStmid(sfh, 0xC0, 0xDF, &ex_aud);
-    fhd->stmid_vid = sfhds_AnlyUsedStmid(sfh, 0xE0, 0xEF, &ex_vid);
-
-    id = fhd->stmid_aud;
-    if (id != 0) {
-        fhd->aud.codec = (SFH_AnlyElemCodecAud(sfh, id, &acodec) == 0) ? -1 : acodec;
-        fhd->aud.layer = (SFH_AnlyElemLayer(sfh, id, &layer) == 0) ? -1 : layer;
-        fhd->aud.chnum = (SFH_AnlyElemChNum(sfh, id, &chnum) == 0) ? -1 : chnum;
-        fhd->aud.smphz = (SFH_AnlyElemSmpHz(sfh, id, &smphz) == 0) ? -1 : smphz;
-    }
-
-    id = fhd->stmid_vid;
-    if (SFH_AnlyElemCodecVid(sfh, id, &vcodec) == 0) {
-        v_vcodec = -1;
-    } else {
-        v_vcodec = vcodec;
-    }
-    fhd->vid.codec = v_vcodec;
-    if (SFH_AnlyElemBitRate(sfh, id, &bitrate) == 0) {
-        v_bitrate = -1;
-    } else {
-        v_bitrate = bitrate;
-    }
-    fhd->vid.bitrate = v_bitrate;
-    if (SFH_AnlyElemPicSz(sfh, id, &fhd->vid.picw, &fhd->vid.pich) == 0) {
-        fhd->vid.picw = -1;
-        fhd->vid.pich = -1;
-    }
-    if (SFH_AnlyElemPicRate(sfh, id, &picrate) == 0) {
-        v_picrate = -1;
-    } else {
-        v_picrate = picrate;
-    }
-    fhd->vid.picrate = v_picrate;
-    if (SFH_IsEffFtrInf(sfh, id, &eff) == 0) {
-        eff = 0;
-    }
-    fhd->vid.ftr_eff = (eff != 0);
-    if (eff != 0) {
-        /* each feature value goes through a v_ temporary in if/else form: conditional expressions
-         * change sfhds_DoProcessHdr by 111 words */
-        if (SFH_AnlyFtrColType(sfh, id, &coltype) == 0) {
-            v_coltype = -1;
-        } else {
-            v_coltype = coltype;
-        }
-        fhd->vid.ftr_coltype = v_coltype;
-        if (SFH_AnlyFtrPicType(sfh, id, &pictype) == 0) {
-            v_pictype = -1;
-        } else {
-            v_pictype = pictype;
-        }
-        fhd->vid.ftr_pictype = v_pictype;
-        if (SFH_AnlyFtrFixFlg(sfh, id, &fixflg) == 0) {
-            v_fixflg = -1;
-        } else {
-            v_fixflg = fixflg;
-        }
-        fhd->vid.ftr_fixflg = v_fixflg;
-        if (SFH_AnlyFtrShcFixFlg(sfh, id, &shcfixflg) == 0) {
-            v_shcfixflg = -1;
-        } else {
-            v_shcfixflg = shcfixflg;
-        }
-        fhd->vid.ftr_shcfixflg = v_shcfixflg;
-        if (SFH_AnlyFtrExpand(sfh, id, &expand) == 0) {
-            v_expand = -1;
-        } else {
-            v_expand = expand;
-        }
-        fhd->vid.ftr_expand = v_expand;
-        if (SFH_AnlyFtrGopN(sfh, id, &gopn) == 0) {
-            v_gopn = -1;
-        } else {
-            v_gopn = gopn;
-        }
-        fhd->vid.ftr_gopn = v_gopn;
-        if (SFH_AnlyFtrGopM(sfh, id, &gopm) == 0) {
-            v_gopm = -1;
-        } else {
-            v_gopm = gopm;
-        }
-        fhd->vid.ftr_gopm = v_gopm;
-    }
-    fhd->valid = 1;
+/* Whether a private stream 2 packet starts at p. (PS2 0x1A9048) */
+static Bool sfhds_IsPrvate2PketStart(const Uint8 *p) {
+    return sfhds_ReadLong(p) == SFHDS_PRVATE2_STARTCODE;
 }
 
-/* Matching workaround: #pragma dont_inline around SFHDS_ProcessHdr and sfhds_SetHdrRaw. Without it
- * they are inlined into their callers (with both regions removed SFHDS_ReprocessHdr is 208 bytes
- * instead of 172, sfhds_SetHdrRaw 352 instead of 324, SFHDS_SetHdr 548 instead of 280). Revisit
- * when the original unit's inline settings are known. */
-#pragma dont_inline on
-/* Parses the raw 0x800-byte header packet through the SFH analyser into the SFHDS_FHD fields
- * (stream counts and ids, audio codec/rate/channels, video size/rate/bitrate, feature block). */
-void SFHDS_ProcessHdr(SFHDS_FHD *fhd) {
-    SFH sfh;
-
-    sfh = SFH_Create(fhd->raw, fhd->rawsiz);
-    if (sfh != 0) {
-        sfhds_DoProcessHdr(sfh, fhd);
-        SFH_Destroy(sfh);
-    }
-}
-#pragma dont_inline off
-
-/* Re-parses the header kept in the seek work (after a reset) into the handle and refreshes the
- * element counts. */
-void SFHDS_ReprocessHdr(SFD sfd) {
-    SFHDS_FHD *src;
-
-    src = SFHDS_GET_SEE_FHD(sfd);
-    if (src != 0) {
-        sfd->fhd = *src;
-        SFHDS_ProcessHdr(&sfd->fhd);
-        sfd->numelem_aud = sfd->fhd.numelem_aud;
-        sfd->numelem_vid = sfd->fhd.numelem_vid;
-        sfd->numelem_prv = sfd->fhd.numelem_prv;
-    }
-}
-
-/* Matching workaround: as above (dont_inline). */
-#pragma dont_inline on
-/* A Sofdec header packet arrived from the demuxer: calls the header callback (cond 0x4B/0x4C:
- * the MW player's mwsffrm_AnalySofdecHeader), and on the first header copies up to 0x800 bytes
- * into the handle, parses it, publishes the element counts and mirrors it into the seek work. 1
- * = consumed. */
-Sint32 sfhds_SetHdrRaw(SFD sfd, Uint8 *data, Sint32 size) {
-    SFHDS_HDRCB cbfn;
-    void *cbobj;
-    Sint32 n;
-    SFHDS_FHD *dst;
-
-    cbfn = (SFHDS_HDRCB)SFSET_GetCond(sfd, SFD_COND_HDRCB_FN);
-    cbobj = (void *)SFSET_GetCond(sfd, SFD_COND_HDRCB_OBJ);
-    if (cbfn != 0) {
-        cbfn(cbobj, data, size);
-    }
-    if (sfd->fhd.valid != 0) {
-        return 0;
-    }
-    n = SFHDS_RAW_SIZE;
-    if (size < SFHDS_RAW_SIZE) {
-        n = size;
-    }
-    MEM_Copy(sfd->fhd.raw, data, n);
-    sfd->fhd.rawsiz = n;
-    SFHDS_ProcessHdr(&sfd->fhd);
-    sfd->numelem_aud = sfd->fhd.numelem_aud;
-    sfd->numelem_vid = sfd->fhd.numelem_vid;
-    sfd->numelem_prv = sfd->fhd.numelem_prv;
-    dst = SFHDS_GET_SEE_FHD(sfd);
-    if (dst != 0) {
-        *dst = sfd->fhd;
-    }
-    return 1;
-}
-#pragma dont_inline off
-
-/* Whether the bytes are a Sofdec header packet (SFH_IsSfdHeader on a temporary analyser). Stripped
- * from the game; its copy inlined into SFHDS_SetHdr verifies the body. */
-Bool SFHDS_IsSfdHeader(void *data, Sint32 size) {
-    SFH sfh;
-    Sint32 flag;
-
-    sfh = SFH_Create(data, size);
-    if (sfh == 0) {
-        return 0;
-    }
-    if (SFH_IsSfdHeader(sfh, &flag) == 0) {
-        flag = 0;
-    }
-    SFH_Destroy(sfh);
-    return flag;
-}
-
-#define SFHDS_STARTCODE_PRV2 0x1BF
-
-/* Read four bytes in stream order. Accumulate in an unsigned word so the high bit can be set.
- * (PS2 0x1A9070) */
+/* Reads four bytes, the most significant one first. (PS2 0x1A9070) */
 static Sint32 sfhds_ReadLong(const Uint8 *p) {
     Uint32 code;
 
@@ -356,59 +120,262 @@ static Sint32 sfhds_ReadLong(const Uint8 *p) {
     return (Sint32)code;
 }
 
-/* Include the 12-byte pack header before the private stream 2 start code. */
-static Bool sfhds_SetHdrPkt(SFD sfd, Uint8 *p, Sint32 len, Sint32 *result) {
-    if (SFHDS_IsSfdHeader(p - 12, len + 12) == 0) {
+/* Whether the bytes are a Sofdec header packet. (PS2 0x1A90A0) */
+Bool SFHDS_IsSfdHeader(void *data, Sint32 size) {
+    SFH sfh;
+    Bool flag;
+
+    sfh = SFH_Create(data, size);
+    if (sfh == NULL) {
+        return FALSE;
+    }
+    if (!SFH_IsSfdHeader(sfh, &flag)) {
+        flag = FALSE;
+    }
+    SFH_Destroy(sfh);
+    return flag;
+}
+
+/* Gives a Sofdec header packet to the user's callback (conditions 0x4B and 0x4C; the movie player's
+ * mwsffrm_AnalySofdecHeader). The first header is also kept and analysed. Returns 1 when the header
+ * is newly stored. */
+static Sint32 sfhds_SetHdrRaw(SFD sfd, Uint8 *data, Sint32 size) {
+    SFHDS_HDRCB cbfn;
+    void *cbobj;
+    Sint32 rawsiz;
+
+    cbfn = (SFHDS_HDRCB)SFSET_GetCond(sfd, SFD_COND_HDRCB_FN);
+    cbobj = (void *)SFSET_GetCond(sfd, SFD_COND_HDRCB_OBJ);
+    if (cbfn != NULL) {
+        cbfn(cbobj, data, size);
+    }
+    if (sfd->fhd.valid) {
         return 0;
     }
-    *result = sfhds_SetHdrRaw(sfd, p - 12, len + 12);
+    rawsiz = (size < SFHDS_RAW_SIZE) ? size : SFHDS_RAW_SIZE;
+    MEM_Copy(sfd->fhd.raw, data, rawsiz);
+    sfd->fhd.rawsiz = rawsiz;
+    SFHDS_ProcessHdr(&sfd->fhd);
+    sfhds_SetMvInf(sfd);
+    sfhds_SetHdrSeek(sfd);
     return 1;
 }
 
-/* Returns true for a Sofdec header. The caller supplies a writable result, set to 1 only when
- * the header is newly stored. For private stream 2, data starts at the payload and the same
- * buffer must contain the preceding 6- or 8-byte packet header and 12-byte pack header. The
- * full length including both headers must fit in Sint32. */
-Bool SFHDS_SetHdr(SFD sfd, Sint32 type, Uint8 *data, Sint32 size, Sint32 *result) {
-    *result = 0;
-    if (type != 2) {
-        return 0;
+/* Keeps a copy of the header analysis for the seek function. (PS2 0x1A91C0) */
+static void sfhds_SetHdrSeek(SFD sfd) {
+    SFHDS_FHD *seekhd;
+
+    seekhd = sfhds_GetHd(sfd);
+    if (seekhd != NULL) {
+        sfhds_CopyFhd(seekhd, &sfd->fhd);
     }
-    /* Try the short packet header first, then the one with two extra length bytes. */
-    data -= 6;
-    size += 6;
-    if (sfhds_ReadLong(data) != SFHDS_STARTCODE_PRV2) {
-        data -= 2;
-        size += 2;
-        if (sfhds_ReadLong(data) != SFHDS_STARTCODE_PRV2) {
-            return 0;
+}
+
+/* Copies a header analysis. (PS2 0x1A9200) */
+static void sfhds_CopyFhd(SFHDS_FHD *dst, const SFHDS_FHD *src) {
+    *dst = *src;
+}
+
+/* After a reset: takes the header back from the seek function's copy and analyses it again. */
+void SFHDS_ReprocessHdr(SFD sfd) {
+    SFHDS_FHD *seekhd;
+
+    seekhd = sfhds_GetHd(sfd);
+    if (seekhd != NULL) {
+        sfhds_CopyFhd(&sfd->fhd, seekhd);
+        SFHDS_ProcessHdr(&sfd->fhd);
+        sfhds_SetMvInf(sfd);
+    }
+}
+
+/* Returns the seek function's copy of the header analysis, NULL when seeking is not set up or when
+ * concatenated files are played. (PS2 0x1A9338) */
+static SFHDS_FHD *sfhds_GetHd(SFD sfd) {
+    if (sfd->see.wk == NULL) {
+        return NULL;
+    }
+    if (SFMPS_GetConcatCnt(sfd) > 0) {
+        return NULL;
+    }
+    return &sfd->see.wk->fhd;
+}
+
+/* Analyses the header packet that fhd holds. */
+void SFHDS_ProcessHdr(SFHDS_FHD *fhd) {
+    SFH sfh;
+
+    sfh = SFH_Create(fhd->raw, fhd->rawsiz);
+    if (sfh != NULL) {
+        sfhds_DoProcessHdr(sfh, fhd);
+        SFH_Destroy(sfh);
+    }
+}
+
+/* Reads everything the player needs from the header. */
+static void sfhds_DoProcessHdr(SFH sfh, SFHDS_FHD *fhd) {
+    Bool is_sfd;
+    Sint32 rate;
+    Sint32 major;
+    Sint32 minor;
+    Sint32 ver;
+
+    if (!SFH_IsSfdHeader(sfh, &is_sfd)) {
+        is_sfd = FALSE;
+    }
+    if (!is_sfd) {
+        return;
+    }
+
+    if (!SFH_AnlyHdrToolVer(sfh, &major, &minor)) {
+        major = 0;
+        minor = 0;
+    }
+    fhd->ver_major = major;
+    fhd->ver_minor = minor;
+    ver = fhd->ver_major * 100 + fhd->ver_minor;
+
+    if (!SFH_AnlyByteRate(sfh, &rate)) {
+        rate = 0;
+    }
+    if (ver < 110) {
+        rate = -rate;
+    }
+    fhd->byterate = rate;
+
+    sfhds_AnlyHead(sfh, fhd);
+    sfhds_AnlySys(sfh, &fhd->sys);
+
+    fhd->stmid_prv1 = sfhds_AnlyUsedStmid(sfh, SFHDS_STMID_PRVATE1, SFHDS_STMID_PRVATE1);
+    fhd->stmid_prv2 = sfhds_AnlyUsedStmid(sfh, SFHDS_STMID_PRVATE2, SFHDS_STMID_PRVATE2);
+    fhd->stmid_aud = sfhds_AnlyUsedStmid(sfh, SFHDS_STMID_AUDIO_MIN, SFHDS_STMID_AUDIO_MAX);
+    fhd->stmid_vid = sfhds_AnlyUsedStmid(sfh, SFHDS_STMID_VIDEO_MIN, SFHDS_STMID_VIDEO_MAX);
+
+    sfhds_AnlyAudio(sfh, fhd->stmid_aud, &fhd->aud);
+    sfhds_AnlyVideo(sfh, fhd->stmid_vid, &fhd->vid);
+    fhd->valid = TRUE;
+}
+
+/* Reads the sizes of the header and of the packs. (PS2 0x1A9548) */
+static void sfhds_AnlyHead(SFH sfh, SFHDS_FHD *fhd) {
+    fhd->hdrsiz = sfhds_CallN(sfh, SFH_AnlyHdrSiz);
+    fhd->packtype = sfhds_CallN(sfh, SFH_AnlyPackType);
+    fhd->pketsizlen = sfhds_CallN(sfh, SFH_AnlyPketSizLen);
+    if (fhd->pketsizlen == -1) {
+        fhd->pketsizlen = 2;
+    }
+    fhd->packsiz = sfhds_CallN(sfh, SFH_AnlyPackSiz);
+}
+
+/* Reads the numbers and maximum lengths of the streams. (PS2 0x1A95D8) */
+static void sfhds_AnlySys(SFH sfh, SFHDS_SYS *sys) {
+    sys->numelem_tot = sfhds_CallN(sfh, SFH_AnlyNumElemTot);
+    sys->numelem_aud = sfhds_CallN(sfh, SFH_AnlyNumElemAud);
+    sys->numelem_vid = sfhds_CallN(sfh, SFH_AnlyNumElemVid);
+    sys->numelem_prv = sfhds_CallN(sfh, SFH_AnlyNumElemPrv);
+    sys->maxplylen_aud = sfhds_CallN(sfh, SFH_AnlyMaxPlyLenAud);
+    sys->maxplylen_vid = sfhds_CallN(sfh, SFH_AnlyMaxPlyLenVid);
+    sys->maxfrmnum = sfhds_CallN(sfh, SFH_AnlyMaxFrmNum);
+}
+
+/* Returns the first stream id between first and last that the header lists, 0 when there is none.
+ * (PS2 0x1A9690) */
+static Sint32 sfhds_AnlyUsedStmid(SFH sfh, Sint32 first, Sint32 last) {
+    Sint32 stmid;
+    Bool exist;
+
+    for (stmid = first; stmid <= last; stmid++) {
+        if (SFH_IsExistStmId(sfh, stmid, &exist) && exist) {
+            return stmid;
         }
     }
-    return sfhds_SetHdrPkt(sfd, data, size, result);
+    return 0;
 }
 
-/* Invalidates the header analysis (handle reset). */
-void SFHDS_FinishFhd(SFHDS_FHD *fhd) {
-    fhd->valid = 0;
-    fhd->byterate = 0;
-    fhd->rawsiz = 0;
+/* Reads the format of an audio stream. (PS2 0x1A9708) */
+static void sfhds_AnlyAudio(SFH sfh, Sint32 stmid, SFHDS_AUD *aud) {
+    if (stmid == 0) {
+        return;
+    }
+    aud->codec = sfhds_CallS(sfh, stmid, SFH_AnlyElemCodecAud);
+    aud->layer = sfhds_CallS(sfh, stmid, SFH_AnlyElemLayer);
+    aud->chnum = sfhds_CallS(sfh, stmid, SFH_AnlyElemChNum);
+    aud->smphz = sfhds_CallS(sfh, stmid, SFH_AnlyElemSmpHz);
 }
 
-/* Clears the header analysis (handle creation). */
-void SFHDS_InitFhd(SFHDS_FHD *fhd) {
-    fhd->valid = 0;
-    fhd->ver_major = 0;
-    fhd->ver_minor = 0;
-    fhd->byterate = 0;
-    fhd->rawsiz = 0;
+/* Reads the format of a video stream and, if there is one, its block of features.
+ * (PS2 0x1A97A0) */
+static void sfhds_AnlyVideo(SFH sfh, Sint32 stmid, SFHDS_VID *vid) {
+    Bool eff;
+
+    vid->codec = sfhds_CallS(sfh, stmid, SFH_AnlyElemCodecVid);
+    vid->bitrate = sfhds_CallS(sfh, stmid, SFH_AnlyElemBitRate);
+    if (!SFH_AnlyElemPicSz(sfh, stmid, &vid->picw, &vid->pich)) {
+        vid->picw = -1;
+        vid->pich = -1;
+    }
+    vid->picrate = sfhds_CallS(sfh, stmid, SFH_AnlyElemPicRate);
+
+    if (!SFH_IsEffFtrInf(sfh, stmid, &eff)) {
+        eff = FALSE;
+    }
+    vid->ftr_eff = (eff != FALSE);
+    if (eff) {
+        vid->ftr_coltype = sfhds_CallS(sfh, stmid, SFH_AnlyFtrColType);
+        vid->ftr_pictype = sfhds_CallS(sfh, stmid, SFH_AnlyFtrPicType);
+        vid->ftr_fixflg = sfhds_CallS(sfh, stmid, SFH_AnlyFtrFixFlg);
+        vid->ftr_shcfixflg = sfhds_CallS(sfh, stmid, SFH_AnlyFtrShcFixFlg);
+        vid->ftr_expand = sfhds_CallS(sfh, stmid, SFH_AnlyFtrExpand);
+        vid->ftr_gopn = sfhds_CallS(sfh, stmid, SFH_AnlyFtrGopN);
+        vid->ftr_gopm = sfhds_CallS(sfh, stmid, SFH_AnlyFtrGopM);
+    }
 }
 
-/* Library finish: finishes the SFH analyser. */
-void SFHDS_Finish(void) {
-    SFH_Finish();
+/* Makes a query about the file; -1 when the header does not tell. (PS2 0x1A9938) */
+static Sint32 sfhds_CallN(SFH sfh, SFHDS_NFUNC func) {
+    Sint32 val;
+
+    return (func(sfh, &val) == FALSE) ? -1 : val;
 }
 
-/* Library init: gives the SFH analyser its 32 objects' work. */
-void SFHDS_Init(void) {
-    SFH_Init(SFHDS_SFH_NUM, sfhds_sfhlib_work);
+/* Makes a query about a stream; -1 when the header does not tell. (PS2 0x1A9970) */
+static Sint32 sfhds_CallS(SFH sfh, Sint32 stmid, SFHDS_SFUNC func) {
+    Sint32 val;
+
+    return (func(sfh, stmid, &val) == FALSE) ? -1 : val;
+}
+
+/* Publishes the numbers of streams. (PS2 0x1A99A8) */
+static void sfhds_SetMvInf(SFD sfd) {
+    SFHDS_SYS *sys = &sfd->fhd.sys;
+    SFD_MVINF *mvinf = &sfd->mvinf;
+
+    mvinf->numelem_aud = sys->numelem_aud;
+    mvinf->numelem_vid = sys->numelem_vid;
+    mvinf->numelem_prv = sys->numelem_prv;
+}
+
+/* Returns the version of the tool that made the file as one number (1.10: 110), 0 without a
+ * header. */
+Sint32 SFHDS_GetMuxVerNum(SFD sfd) {
+    SFHDS_FHD *fhd = &sfd->fhd;
+
+    if (!fhd->valid) {
+        return 0;
+    }
+    return fhd->ver_major * 100 + fhd->ver_minor;
+}
+
+/* Returns the colour type of the video stream (3: needs a conversion of the colour space), -1 when
+ * the header does not tell. */
+Sint32 SFHDS_GetColType(SFD sfd) {
+    SFHDS_FHD *fhd = &sfd->fhd;
+    SFHDS_VID *vid = &fhd->vid;
+
+    if (!fhd->valid) {
+        return -1;
+    }
+    if (!vid->ftr_eff) {
+        return -1;
+    }
+    return vid->ftr_coltype;
 }

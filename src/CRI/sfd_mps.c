@@ -1,18 +1,10 @@
-/* CRI Sofdec: MPEG system stream driver (sfd_mps.c). Transfer driver SFMPS_TR: takes the muxed
- * stream out of ring buffer 0, demultiplexes it through an MPS handle and copies the packet
- * payloads into the video (buf 1), audio (buf 2) and private/user-output (buf 7) buffers or user
- * element stream joints.
+/* CRI Sofdec (sfd_mps.c): the driver for the system stream (SFD_tr_sd_mps). It takes the stream
+ * from buffer 0, reads its headers with MPS and copies the packets into the buffers for the video
+ * (1), the sound (2) and the user output (7), or into joints of the user.
  *
- * Bodies from the RE4 GameCube decompilation; this game's buffer view starts at 0x1310.
- *
- * Most static functions exist only as inline expansions here. The PlayStation 2 release
- * (SLUS-21261) has the same Sofdec version compiled without automatic inlining and keeps them as
- * functions of their own; "PS2" at the end of a comment gives the address there. Their names are
- * from an unstripped PS2 binary of Sonic Heroes. That game has an older version of this file with
- * these functions in the same order.
- *
- * Seven have no such counterpart; their names are inferred: sfmps_ClrOutSj, sfmps_CopyUoch,
- * sfmps_IsVideoHead, sfmps_TermIfInTerm, sfmps_IsInTerm, sfmps_CheckEndCode and sfmps_Decode. */
+ * The names of sfmps_SetSystemFn, sfmps_TermIfInTerm and sfmps_UpdateFlow are inferred. */
+#include <stddef.h>
+
 #include "CRI/cri_xpt.h"
 #include "CRI/sfd.h"
 #include "CRI/mps.h"
@@ -34,42 +26,135 @@
 #define SFMPS_ERR_PKETLEN 0xFF000D0E
 #define SFD_ERR_SETELEMOUTSJ 0xFF000171
 
-/* MPS_DecHd flags */
-#define MPS_DECHD_SYSHD 0x00020000
-#define MPS_DECHD_PKET 0x00040000
-#define MPS_DECHD_END 0x00080000
-
-/* packet header type field (MPS_PKETHD.raw[MPS_PKT_TYPE]) */
-#define SFMPS_PKT_AUDIO 0
-#define SFMPS_PKT_VIDEO 1
-#define SFMPS_PKT_PRIVATE 2
-#define SFMPS_PKT_PADDING 3
-
 #define INT64_MAX_VAL 0x7FFFFFFFFFFFFFFF
 
 typedef Sint32 (*SFMPS_COPYFN)(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 pts);
-typedef void (*SFMPS_UOCB)(void *obj, Sint32 chno);
 
-static Sint32 copy_sj_error;
 static Uint8 sfmps_libwork[0x10 + SFMPS_NUM_HN * sizeof(MPS_OBJ)];
+Sint32 copy_sj_error;
 
 #define SFMPS_WK(sfd) ((SFMPS_WORK *)(sfd)->tr[SFMPS_TR].hn)
 #define SFMPS_MPS(sfd) (SFMPS_WK(sfd)->mps)
 
-Sint32 SFMPS_Init(void);
-Sint32 SFMPS_Finish(void);
+static Sint32 SFMPS_Init(void);
+
+static Sint32 SFMPS_Finish(void);
+
 static Sint32 SFMPS_ExecServer(SFD sfd);
-Sint32 SFMPS_Create(SFD sfd);
-Sint32 SFMPS_Destroy(SFD sfd);
-Sint32 SFMPS_Standby(SFD sfd);
-Sint32 SFMPS_Start(SFD sfd);
-Sint32 SFMPS_Stop(SFD sfd);
-Sint32 SFMPS_Pause(SFD sfd);
-Sint32 SFMPS_GetWrite(SFD sfd);
-Sint32 SFMPS_AddWrite(SFD sfd);
-Sint32 SFMPS_GetRead(SFD sfd);
-Sint32 SFMPS_AddRead(SFD sfd);
+
+static Sint32 SFMPS_Create(SFD sfd);
+
+static Sint32 SFMPS_Destroy(SFD sfd);
+
+static Sint32 SFMPS_Standby(SFD sfd);
+
+static Sint32 SFMPS_Start(SFD sfd);
+
+static Sint32 SFMPS_Stop(SFD sfd);
+
+static Sint32 SFMPS_Pause(SFD sfd);
+
+static Sint32 SFMPS_GetWrite(SFD sfd);
+
+static Sint32 SFMPS_AddWrite(SFD sfd);
+
+static Sint32 SFMPS_GetRead(SFD sfd);
+
+static Sint32 SFMPS_AddRead(SFD sfd);
+
 static Sint32 SFMPS_Seek(SFD sfd);
+
+static Sint32 sfmps_ChkFatal(void);
+
+static Sint32 sfmps_ExecServerSub(SFD sfd);
+
+static void sfmps_SetSystemFn(SFD sfd);
+
+static Sint32 sfmps_DecodeSomeUnit(SFD sfd);
+
+static Sint32 sfmps_RingGetRead(SFD sfd, Uint8 **data, Sint32 *len, Sint32 *total);
+
+static Sint32 sfmps_RingAddRead(SFD sfd, Sint32 nbyte);
+
+static Sint32 sfmps_DecodeOneUnit(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte, Sint32 *nskip,
+                                  Sint32 total);
+
+static void sfmps_SkipNext(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nskip);
+
+static Bool sfmps_IsZero(const Sint8 *p, Sint32 n);
+
+static Bool sfmps_IsEndOfRingBuf(SFD sfd, const Uint8 *end);
+
+static SFBUF_SUP *sfmps_GetSupSj(SFD sfd);
+
+static Sint32 sfmps_CopyPketData(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte, Sint32 *result);
+
+static Sint32 sfmps_CopyElemOutSj(SJ sj, void (*fn)(void *obj, Sint32 stmid), void *obj,
+                                  Sint32 stmid, Uint8 *data, Sint32 len);
+
+static Sint32 sfmps_CopyAudio(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 pts);
+
+static Sint32 sfmps_CopyVideo(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 pts);
+
+static Sint32 sfmps_AutoVchPlay(SFD sfd, Sint32 stmid);
+
+static Sint32 sfmps_CopyPrvate(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 pts);
+
+static Sint32 sfmps_CopyUsrSj(SFD sfd, Sint32 chno, Uint8 *data, Sint32 len);
+
+static Sint32 sfmps_CopySj(SJ sj, Uint8 *data, Sint32 len);
+
+static Sint32 sfmps_ExecCopySj(SJ sj, Uint8 *data, Sint32 len);
+
+static Sint32 sfmps_CopyPadding(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 pts);
+
+static Sint32 sfmps_CopyDstBuft(SFD sfd, Sint32 buf, Uint8 *data, Sint32 len, Sint64 pts);
+
+static void sfmps_SetTermDst(SFD sfd);
+
+static Sint32 sfmps_GetTermDst(SFD sfd);
+
+static void sfmps_Concat(SFD sfd);
+
+static Bool sfmps_ChkSupply(SFD sfd, Uint8 *data, Sint32 len, Sint32 total);
+
+static Bool sfmps_IsEffectiveEndcode(SFD sfd, Sint32 delim);
+
+static void sfmps_TermIfInTerm(SFD sfd, Sint32 *term);
+
+static void sfmps_ProcPrep(SFD sfd);
+
+static void sfmps_ChkPrepFlg(SFD sfd);
+
+static Sint32 sfmps_GetPrepDst(SFD sfd);
+
+static void sfmps_SetPrepDst(SFD sfd, Sint32 flg);
+
+static Bool sfmps_IsPrepEnd(SFD sfd);
+
+static void sfmps_AdjustAvPlay(SFD sfd);
+
+static void sfmps_GetStmNum(SFD sfd, Sint32 *naud, Sint32 *nvid);
+
+static void sfmps_SetMvInf(SFD sfd);
+
+static void sfmps_SetMpsHd(SFD sfd);
+
+static void sfmps_SetMpsRaw(SFD sfd, MPS mps, Uint8 *data, Sint32 len);
+
+static void sfmps_UpdateFlow(SFD sfd, Sint32 nbyte, Sint32 nskip);
+
+static void sfmps_InitInf(SFMPS_WORK *wk);
+
+static void sfmps_ErrFn(void *obj, Sint32 code);
+
+static Sint32 sfmps_DestroySub(MPS mps);
+
+static void sfmps_SetCustomPketLen(SFD sfd);
+
+static Sint32 sfmps_ReprocessHdr(SFD sfd, SFMPS_WORK *wk, SFSEE_SHDR *shdr);
+
+static SFSEE_SHDR *sfmps_GetHd(SFD sfd);
 
 const SFD_TR_IF SFD_tr_sd_mps = {{
     SFMPS_Init,
@@ -88,502 +173,372 @@ const SFD_TR_IF SFD_tr_sd_mps = {{
     SFMPS_Seek,
 }};
 
-/* Program end codes passed so far in concatenated play (0 in a single-file movie). */
-Sint32 SFMPS_GetConcatCnt(SFD sfd) {
-    return SFMPS_WK(sfd)->concat_cnt;
-}
+static const SFMPS_COPYFN sfmps_CopyPketFn[4] = {
+    sfmps_CopyAudio,
+    sfmps_CopyVideo,
+    sfmps_CopyPrvate,
+    sfmps_CopyPadding,
+};
 
-/* the seek work's system stream analysis, when a seek work is attached and no concatenation
- * happened (PS2 0x1AC028) */
-static SFSEE_SHDR *sfmps_GetHd(SFD sfd) {
-    SFSEE_WORK *wk = sfd->see.wk;
-
-    if (wk == 0) {
-        return 0;
-    }
-    if (SFMPS_GetConcatCnt(sfd) > 0) {
-        return 0;
-    }
-    return &wk->shdr;
-}
-
-/* Seek support: re-feeds the saved pack/system headers to the MPS parser and restores the first
- * stream ids / SCR base / minimum PTS from the seek work; no-op without a seek work. */
-static Sint32 SFMPS_Seek(SFD sfd) {
-    Sint32 ret1, ret2;
-    SFSEE_SHDR *shdr = sfmps_GetHd(sfd);
-    SFSEE_SYSHD *sh;
-    MPS mps;
+/* Registers a stream joint that receives the raw payload of element stream `stmid` (0xBC..0xFF)
+ * instead of the internal buffers, with a notification callback (side audio streams). */
+Sint32 SFD_SetElementOutSj(SFD sfd, Sint32 stmid, SJ sj, void (*fn)(void *obj, Sint32 stmid),
+                           void *obj) {
     SFMPS_WORK *wk;
-    Sint32 len, flags;
-    Sint32 ret;
 
-    if (shdr == 0) {
-        return 0;
+    if (SFLIB_CheckHn(sfd) != 0) {
+        return SFLIB_SetErr(NULL, SFD_ERR_SETELEMOUTSJ);
     }
-    if (shdr->analyzed == 0) {
+    if (stmid < SFMPS_STMID_MIN || stmid > SFMPS_STMID_MAX) {
         return 0;
     }
     wk = SFMPS_WK(sfd);
-    SFHDS_ReprocessHdr(sfd);
-    sh = &shdr->syshd;
-    mps = wk->mps;
-    ret1 = MPS_DecHd(mps, sh->data[0], sh->len[0], &len, &flags);
-    ret2 = MPS_DecHd(mps, sh->data[1], sh->len[1], &len, &flags);
-    if (ret1 != 0 || ret2 != 0) {
-        ret = SFLIB_SetErr(sfd, SFMPS_ERR_SEEK);
-    } else {
-        ret = 0;
+    wk->outfn = fn;
+    wk->outobj = obj;
+    wk->outsj[stmid - SFMPS_STMID_MIN] = sj;
+    return 0;
+}
+
+/* Library init: checks the work size (spins on a mismatch) and initialises the MPS parser with 8
+ * handles. */
+static Sint32 SFMPS_Init(void) {
+    if (sfmps_ChkFatal() != 0) {
+        for (;;) {
+        }
     }
+    if (MPS_Init(SFMPS_NUM_HN, sfmps_libwork) != 0) {
+        return SFLIB_SetErr(NULL, SFMPS_ERR_INIT);
+    }
+    copy_sj_error = 0;
+    return 0;
+}
+
+/* The driver's work has to fit into its place in the handle. */
+static Sint32 sfmps_ChkFatal(void) {
+    Sint32 wksize = sizeof(SFMPS_WORK);
+
+    if (wksize > SFMPS_WORK_MAX) {
+        return SFLIB_SetErr(NULL, SFMPS_ERR_WORKSIZE);
+    }
+    return 0;
+}
+
+/* Library finish: MPS parser. */
+static Sint32 SFMPS_Finish(void) {
+    MPS_Finish();
+    return 0;
+}
+
+/* Driver ExecServer (SFD_tr_sd_mps interface entry 2). */
+static Sint32 SFMPS_ExecServer(SFD sfd) {
+    return sfmps_ExecServerSub(sfd);
+}
+
+/* Demux pass, unless all outputs have terminated. */
+static Sint32 sfmps_ExecServerSub(SFD sfd) {
+    Sint32 ret;
+
+    if (sfmps_GetTermDst(sfd) == 1) {
+        return 0;
+    }
+    sfmps_SetSystemFn(sfd);
+    ret = sfmps_DecodeSomeUnit(sfd);
+    if (sfd->stat == SFD_STAT_PREP) {
+        sfmps_ProcPrep(sfd);
+    }
+    return ret;
+}
+
+/* Hands the user's system-header callback (conds SFD_COND_SYSFN/SYSOBJ) to the parser. */
+static void sfmps_SetSystemFn(SFD sfd) {
+    MPS mps = SFMPS_MPS(sfd);
+
+    MPS_SetSystemFn(mps, (MPS_SYSTEMFN)SFSET_GetCond(sfd, SFD_COND_SYSFN),
+                    (void *)SFSET_GetCond(sfd, SFD_COND_SYSOBJ));
+}
+
+/* Decodes units until the input ring runs dry or an output is full. */
+static Sint32 sfmps_DecodeSomeUnit(SFD sfd) {
+    Sint32 ret;
+    Uint8 *data;
+    Sint32 tot;
+    Sint32 len;
+    Sint32 total;
+    Sint32 skiptot;
+    Sint32 nbyte;
+    Sint32 nskip;
+
+    ret = 0;
+    skiptot = 0;
+    tot = 0;
+    while (tot < 0x7FFFFFFF) {
+        ret = sfmps_RingGetRead(sfd, &data, &len, &total);
+        if (ret != 0) {
+            break;
+        }
+        ret = sfmps_DecodeOneUnit(sfd, data, len, &nbyte, &nskip, total);
+        if (ret != 0) {
+            break;
+        }
+        if (nbyte == 0) {
+            break;
+        }
+        ret = sfmps_RingAddRead(sfd, nbyte);
+        if (ret != 0) {
+            break;
+        }
+        skiptot += nskip;
+        tot += nbyte;
+    }
+    sfmps_UpdateFlow(sfd, tot, skiptot);
+    return ret;
+}
+
+/* The readable region of the input ring buffer: its first part and the length of both. */
+static Sint32 sfmps_RingGetRead(SFD sfd, Uint8 **data, Sint32 *len, Sint32 *total) {
+    SFBUF_RINF inf;
+    Sint32 ret;
+
+    ret = SFBUF_RingGetRead(sfd, sfd->tr[SFMPS_TR].bufin, &inf);
     if (ret != 0) {
         return ret;
     }
-    wk->first_vid = shdr->stmid_vid;
-    wk->first_aud = shdr->stmid_aud;
-    SFD_TIM(sfd)->pts_base = shdr->pts_base;
-    wk->pts_min = shdr->pts_min;
+    *len = inf.ck1.len;
+    *total = inf.ck1.len + inf.ck2.len;
+    *data = (Uint8 *)inf.ck1.data;
     return 0;
 }
 
-/* Not supported: error SFMPS_ERR_NOTSUPPORTED. */
-Sint32 SFMPS_AddRead(SFD sfd) {
-    return SFLIB_SetErr(sfd, SFMPS_ERR_NOTSUPPORTED);
-}
+/* Consumes `nbyte` bytes of the system input ring. */
+static Sint32 sfmps_RingAddRead(SFD sfd, Sint32 nbyte) {
+    Sint32 err;
+    Sint32 ret;
 
-/* Not supported: error SFMPS_ERR_NOTSUPPORTED. */
-Sint32 SFMPS_GetRead(SFD sfd) {
-    return SFLIB_SetErr(sfd, SFMPS_ERR_NOTSUPPORTED);
-}
-
-/* Not supported: error SFMPS_ERR_NOTSUPPORTED. */
-Sint32 SFMPS_AddWrite(SFD sfd) {
-    return SFLIB_SetErr(sfd, SFMPS_ERR_NOTSUPPORTED);
-}
-
-/* Not supported: error SFMPS_ERR_NOTSUPPORTED. */
-Sint32 SFMPS_GetWrite(SFD sfd) {
-    return SFLIB_SetErr(sfd, SFMPS_ERR_NOTSUPPORTED);
-}
-
-Sint32 SFMPS_Pause(SFD sfd) {
-    return 0;
-}
-
-Sint32 SFMPS_Stop(SFD sfd) {
-    return 0;
-}
-
-Sint32 SFMPS_Start(SFD sfd) {
-    return 0;
-}
-
-Sint32 SFMPS_Standby(SFD sfd) {
-    return 0;
-}
-
-/* Destroys the MPS parser handle. */
-Sint32 SFMPS_Destroy(SFD sfd) {
-    if (MPS_Destroy(SFMPS_MPS(sfd)) != 0) {
-        return SFLIB_SetErr(sfd, SFMPS_ERR_DESTROY);
+    err = SFBUF_RingAddRead(sfd, sfd->tr[SFMPS_TR].bufin, nbyte);
+    ret = 0;
+    if (err != 0) {
+        ret = err;
     }
-    return 0;
+    return ret;
 }
 
-/* MPS parser errors -> the handle's SFLIB_SetErr. */
-void sfmps_ErrFn(void *obj, Sint32 code) {
-    SFLIB_SetErr(obj, code);
-}
-
-/* No user element output joints (stream ids 0xBC..0xFF). */
-static void sfmps_ClrOutSj(SFMPS_WORK *wk) {
-    int i;
-
-    for (i = 0; i < SFMPS_OUTSJ_NUM; i++) {
-        wk->outsj[i] = 0;
-    }
-}
-
-/* Driver Create: resets the demux work (no streams seen, PTS minimum unknown, no end code) and
- * creates the MPS parser with sfmps_ErrFn as its error callback. */
-Sint32 SFMPS_Create(SFD sfd) {
-    SFMPS_WORK *wk = &sfd->mps;
+/* Decode one unit from the input ring. The system driver and its MPS handle must be live.
+ * len is the readable span at data and total includes the next span across the wrap. The
+ * caller supplies separate counters for the bytes consumed and the bytes skipped. */
+static Sint32 sfmps_DecodeOneUnit(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte, Sint32 *nskip,
+                                  Sint32 total) {
+    Sint32 ret = 0;
+    SFMPS_WORK *wk;
     MPS mps;
+    Sint32 delim;
+    Sint32 flags;
+    Sint32 hdrlen;
+    Sint32 copied;
+    Sint32 cres;
+    Sint32 term;
 
-    sfd->tr[SFMPS_TR].hn = wk;
-    wk->mps = 0;
-    wk->nvid = 0;
-    wk->naud = 0;
-    wk->pts_min = INT64_MAX_VAL;
-    wk->pts_min2 = INT64_MAX_VAL;
-    wk->concat_cnt = 0;
-    wk->last_vid = 0x7FFFFFFF;
-    wk->last_aud = 0x7FFFFFFF;
-    wk->first_vid = -1;
-    wk->first_aud = -1;
-    wk->cur_vid = -1;
-    wk->cur_aud = -1;
-    wk->endcode = 0;
-    sfmps_ClrOutSj(wk);
-    wk->outfn = 0;
-    wk->outobj = 0;
-    wk->skip = -1;
-    mps = MPS_Create();
-    if (mps == 0) {
-        return SFLIB_SetErr(0, SFMPS_ERR_CREATE);
+    *nskip = *nbyte = 0;
+    wk = SFMPS_WK(sfd);
+    mps = wk->mps;
+    if (!sfmps_ChkSupply(sfd, data, len, total)) {
+        return 0;
     }
-    if (MPS_SetErrFn(mps, sfmps_ErrFn, sfd) != 0) {
-        MPS_Destroy(mps);
-        return SFLIB_SetErr(0, SFMPS_ERR_SETERRFN);
+    if (len >= 4) {
+        delim = MPS_CheckDelim(data);
+    } else {
+        delim = 0;
     }
-    wk->mps = mps;
-    return 0;
+    MPS_SetPsMapFn(mps, (void *)SFSET_GetCond(sfd, SFD_COND_PSMAPFN),
+                   (void *)SFSET_GetCond(sfd, SFD_COND_PSMAPOBJ));
+    MPS_SetPesFn(mps, (MPS_PESFN)SFSET_GetCond(sfd, SFD_COND_PESFN),
+                 (void *)SFSET_GetCond(sfd, SFD_COND_PESOBJ));
+    if (MPS_DecHd(mps, data, len, &hdrlen, &flags) != 0) {
+        ret = SFLIB_SetErr(sfd, SFMPS_ERR_DECHD);
+    }
+    if (flags & MPS_DELIM_SYSHD) {
+        sfmps_SetMpsRaw(sfd, mps, data, len);
+    }
+    if (flags == MPS_DELIM_END && SFCON_IsEndcodeSkip(sfd) != 0) {
+        sfmps_Concat(sfd);
+        *nbyte = 4;
+        wk->skip = 4;
+    } else if (flags == MPS_DELIM_END && SFCON_IsSystemEndcodeSkip(sfd) != 0) {
+        *nbyte = 4;
+        wk->skip = 4;
+    } else if (delim == 0) {
+        sfmps_SkipNext(sfd, data, len, nskip);
+        *nbyte = *nskip;
+        if (*nskip > 0 && wk->skip >= 0) {
+            if (wk->skip >= sfd->prm.unit) {
+                wk->skip += *nskip;
+            } else if (wk->skip + *nskip > sfd->prm.unit) {
+                *nskip = *nskip - (sfd->prm.unit - wk->skip);
+                wk->skip = sfd->prm.unit + *nskip;
+            } else {
+                wk->skip += *nskip;
+                *nskip = 0;
+            }
+        }
+    } else if (!(flags & MPS_DELIM_PKET)) {
+        sfmps_TermIfInTerm(sfd, &term);
+        if (term == 0 && len > sfd->prm.unit) {
+            if (hdrlen > 0) {
+                *nbyte = hdrlen;
+                *nskip = hdrlen;
+            } else {
+                *nbyte = 1;
+                *nskip = 1;
+            }
+        }
+    } else {
+        data += hdrlen;
+        len -= hdrlen;
+        ret = sfmps_CopyPketData(sfd, data, len, &copied, &cres);
+        if (cres == 1) {
+            *nbyte = hdrlen + copied;
+        }
+        wk->skip = -1;
+    }
+    return ret;
 }
 
-/* Stream counts from the three system headers. (PS2 0x1AB930, which gets the handle, reads the
- * headers into a buffer of its own and also returns both counts through pointers) */
-static void sfmps_GetStmNum(SFMPS_WORK *wk, MPS_SYSHD *hd) {
-    MPS mps = wk->mps;
-    Sint32 naud = 0, nvid = 0;
+/* Skip a zero-filled read unit only with three more bytes available. Otherwise scan for
+ * a pack, packet or program end. A system header alone does not stop this scan. The input
+ * unit is positive and unit + 3 must fit in Sint32. Sonic Adventure 2 has an older version
+ * without the scan, called sfmps_SkipZeroPack. */
+static void sfmps_SkipNext(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nskip) {
+    Sint32 unit;
+    Sint32 delim;
+    Sint32 skipped;
+
+    *nskip = 0;
+    unit = sfd->prm.unit;
+    if (len >= unit + 3 && sfmps_IsZero((const Sint8 *)data, unit)) {
+        *nskip = unit;
+        return;
+    }
+
+    skipped = 0;
+    while (len >= 4) {
+        delim = MPS_CheckDelim(data) & (MPS_DELIM_PACK | MPS_DELIM_PKET | MPS_DELIM_END);
+        if (delim != 0) {
+            *nskip = skipped;
+            return;
+        }
+        skipped++;
+        data++;
+        len--;
+    }
+    if (len > 0 && len < 4 && sfmps_IsEndOfRingBuf(sfd, data + len)) {
+        skipped += len;
+    }
+    *nskip = skipped;
+}
+
+/* all bytes of a possible padding unit are zero */
+static Bool sfmps_IsZero(const Sint8 *p, Sint32 n) {
     Sint32 i;
 
-    for (i = 0; i < 3; i++) {
-        MPS_GetSysHd(mps, hd, i);
-        naud = (naud > hd->raw[2]) ? naud : hd->raw[2];
-        nvid = (nvid > hd->raw[3]) ? nvid : hd->raw[3];
-    }
-    wk->naud = naud;
-    wk->nvid = nvid;
-}
-
-/* Fills the seek-work header. (PS2 0x1ABA78) */
-static inline void sfmps_SetMpsHd(SFD sfd) {
-    SFMPS_WORK *w;
-    SFSEE_SHDR *shdr;
-
-    shdr = sfmps_GetHd(sfd);
-    if (shdr != 0) {
-        w = SFMPS_WK(sfd);
-        if (w->pts_min2 != INT64_MAX_VAL) {
-            SFD_TIM(sfd)->as_pts = w->pts_min2 - shdr->pts_min;
-            if (shdr->analyzed == 0) {
-                shdr->byterate = sfd->vid.x18 * 50;
-                shdr->fixflg = sfd->vid.x1c;
-                shdr->nvid = w->nvid;
-                shdr->naud = w->naud;
-                shdr->pts_base = SFD_TIM(sfd)->pts_base;
-                shdr->pts_min = w->pts_min;
-                shdr->stmid_vid = w->first_vid;
-                shdr->stmid_aud = w->first_aud;
-            }
+    for (i = 0; i < n; i++) {
+        if (*p++ != 0) {
+            return FALSE;
         }
     }
+    return TRUE;
 }
 
-/* PREP-state bookkeeping each pass: marks the three output buffers prepared once the input ring
- * holds cond 0x16 bytes (or its whole size), records the mux rate and
- * whether the system header calls it fixed, publishes the stream counts, auto-disables audio/video
- * whose element buffer never received data, and fills the seek work's system analysis. */
-static void sfmps_ProcPrep(SFD sfd) {
-    MPS mps;
-    SFMPS_WORK *wk;
-    MPS_SYSHD hd;
-    MPS_SYSHD syshd;
-    MPS_PACKHD packhd;
-    Sint32 prep1, prep2, prep3;
-    SFBUF_HN *hn;
-    Sint32 size;
-    Sint32 need;
+/* Whether the data ends at the end of the ring's memory. A memory buffer with either extension
+ * field set keeps the tail for the next read. */
+static Bool sfmps_IsEndOfRingBuf(SFD sfd, const Uint8 *end) {
+    SFBUF_SUP *sup = sfmps_GetSupSj(sfd);
 
-    sfmps_GetStmNum(SFMPS_WK(sfd), &hd);
-    prep1 = SFBUF_GetPrepFlg(sfd, sfd->tr[SFMPS_TR].bufout2);
-    prep2 = SFBUF_GetPrepFlg(sfd, sfd->tr[SFMPS_TR].bufout);
-    prep3 = SFBUF_GetPrepFlg(sfd, sfd->tr[SFMPS_TR].bufout3);
-    if ((prep1 | prep2 | prep3) != 1) {
-        if (SFBUF_GetPrepFlg(sfd, sfd->tr[SFMPS_TR].bufin) == 1) {
-            size = sfd->prm.size[0];
-            need = sfd->cond[SFD_COND_PREPSIZE];
-            hn = SFBUF_GET_HN(sfd, sfd->tr[SFMPS_TR].bufin);
-            if (size <= 0) {
-                size = hn->w.u.ring.sup.size;
-            }
-            if (size <= 0) {
-                size = need;
-            }
-            if (size < need) {
-                need = size;
-            }
-            if (SFBUF_GetWTot(sfd, 0) >= need) {
-                SFBUF_SetPrepFlg(sfd, sfd->tr[SFMPS_TR].bufout2, 1);
-                SFBUF_SetPrepFlg(sfd, sfd->tr[SFMPS_TR].bufout, 1);
-                SFBUF_SetPrepFlg(sfd, sfd->tr[SFMPS_TR].bufout3, 1);
-            }
-        }
-    }
-    wk = SFMPS_WK(sfd);
-    mps = wk->mps;
-    MPS_GetPackHd(mps, &packhd);
-    if (packhd.mux_rate != -1 && packhd.mux_rate > 0) {
-        sfd->vid.x18 = packhd.mux_rate;
-    }
-    MPS_GetSysHd(mps, &syshd, 1);
-    if (syshd.raw[4] != -1) {
-        sfd->vid.x1c = syshd.raw[4];
-    }
-    if (sfd->numelem_aud == -1) {
-        sfd->numelem_aud = wk->naud;
-    }
-    if (sfd->numelem_vid == -1) {
-        sfd->numelem_vid = wk->nvid;
-    }
-    wk = SFMPS_WK(sfd);
-    /* Auto-off: a stream with a zero bound in the system headers and nothing written to its
-     * buffer by the time the other stream's output driver is prepared is switched off (audio
-     * waits for the video output, video for the audio output). */
-    if (SFSET_GetCond(sfd, SFD_COND_AUDIO_ON) != 0 &&
-        SFSET_GetCond(sfd, SFD_COND_AUDIO_AUTO_OFF) != 0 && SFBUF_GetWTot(sfd, 2) == 0 &&
-        wk->naud == 0 && SFTRN_GetPrepFlg(sfd, SFVOM_TR) != 0) {
-        SFSET_SetCond(sfd, SFD_COND_AUDIO_ON, 0);
-    }
-    if (SFSET_GetCond(sfd, SFD_COND_VIDEO_ON) != 0 &&
-        SFSET_GetCond(sfd, SFD_COND_VIDEO_AUTO_OFF) != 0 && SFBUF_GetWTot(sfd, 1) == 0 &&
-        wk->nvid == 0 && SFTRN_GetPrepFlg(sfd, SFAOAP_TR) != 0) {
-        SFSET_SetCond(sfd, SFD_COND_VIDEO_ON, 0);
-    }
-    sfmps_SetMpsHd(sfd);
-}
-
-/* copies a packet payload into ring buffer `buf`, registering its PTS */
-Sint32 sfmps_CopyDstBuft(SFD sfd, Sint32 buf, Uint8 *data, Sint32 len, Sint64 pts) {
-    SFBUF_RINF inf;
-    SFPTS_ENT ent;
-    SFPTS_ENT ent2;
-    Sint32 full;
-    Sint32 ret;
-    Uint8 *p1;
-    Sint32 n1;
-    Uint8 *p2;
-    Sint32 rsv;
-
-    ret = SFBUF_RingGetWrite(sfd, buf, &inf);
-    if (ret != 0) {
-        return ret;
-    }
-    p1 = inf.ck1.data;
-    n1 = inf.ck1.len;
-    p2 = inf.ck2.data;
-    rsv = inf.rsv[1];
-    if (len > n1 + inf.ck2.len) {
-        return 0;
-    }
-    if (buf == 1) {
-        if (pts >= 0) {
-            if (SFPTS_IsPtsQueFull(sfd, buf) != 0) {
-                return 0;
-            }
-            ent.pts = pts;
-            ent.pos = (Uint32)p1;
-            ent.len = len;
-            ret = SFPTS_WritePtsQue(sfd, buf, &ent, &full);
-            if (ret != 0) {
-                return ret;
-            }
-        }
-    } else if (buf == 2) {
-        if (SFPLY_SetPtsInfo != 0) {
-            ent2.pts = pts;
-            ent2.pos = len;
-            if (SFPLY_SetPtsInfo(&SFD_TIM(sfd)->ptsm, &ent2) == -1) {
-                return 0;
-            }
-        }
-    }
-    if (len <= n1) {
-        MEM_Copy(p1, data, len);
-    } else {
-        MEM_Copy(p1, data, n1);
-        MEM_Copy(p2, data + n1, len - n1);
-    }
-    ret = SFBUF_RingAddWrite(sfd, buf, len, rsv);
-    if (ret != 0) {
-        return ret;
-    }
-    return 1;
-}
-
-/* Padding stream packets are dropped (always consumed). */
-Sint32 sfmps_CopyPadding(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 pts) {
-    return 1;
-}
-
-/* copies `len` bytes into a user stream joint; the whole payload has to fit (PS2 0x1AB080) */
-static Sint32 sfmps_CopySj(SJ sj, Uint8 *data, Sint32 len) {
-    SJCK ck2;
-    SJCK ck1;
-
-    if (SJ_GetNumData(sj, SJ_LIN_FREE) < len) {
-        return 0;
-    }
-    SJ_GetChunk(sj, SJ_LIN_FREE, len, &ck1);
-    MEM_Copy(ck1.data, data, ck1.len);
-    SJ_PutChunk(sj, SJ_LIN_DATA, &ck1);
-    if (ck1.len == 0) {
-        return 0;
-    }
-    len -= ck1.len;
-    data += ck1.len;
-    if (len > 0) {
-        SJ_GetChunk(sj, SJ_LIN_FREE, len, &ck2);
-        MEM_Copy(ck2.data, data, ck2.len);
-        SJ_PutChunk(sj, SJ_LIN_DATA, &ck2);
-        if (ck2.len != len) {
-            copy_sj_error++;
-        }
-    }
-    return 1;
-}
-
-/* copies a private packet into the user-output channel `chno` and reports it */
-static Sint32 sfmps_CopyUoch(SFD sfd, Sint32 chno, Uint8 *data, Sint32 len) {
-    SFUO_CH ch;
-    SFMPS_UOCB fn1;
-    SFMPS_UOCB fn2;
-    void *obj;
-    Sint32 ret;
-
-    SFBUF_GetUoch(sfd, sfd->tr[SFMPS_TR].bufout3, chno, &ch);
-    fn1 = (SFMPS_UOCB)ch.prm;
-    fn2 = (SFMPS_UOCB)ch.rsv1;
-    obj = (void *)ch.rsv2;
-    if (ch.sj == 0) {
-        return 1;
-    }
-    ret = sfmps_CopySj(ch.sj, data, len);
-    if (ret == 1) {
-        if (fn1 != 0) {
-            fn1(sfd, chno);
-        }
-        if (fn2 != 0) {
-            fn2(obj, chno);
-        }
-    }
-    return ret;
-}
-
-/* Copies a private payload to user-output channel `chno` if the handle has a user output buffer.
- * (PS2 0x1AAFA8) */
-static Sint32 sfmps_CopyUsrSj(SFD sfd, Sint32 chno, Uint8 *data, Sint32 len) {
-    if (sfd->tr[SFMPS_TR].bufout3 == 8) {
-        return 1;
-    }
-    return sfmps_CopyUoch(sfd, chno, data, len);
-}
-
-/* Private stream 1/2 packet: a Sofdec header packet goes to the header analyser (SFHDS_SetHdr; when
- * flagged also to user channel 0 with its 0x12-byte packet header), any other private payload to
- * the user output channel of its stream id (the MW player's additional-info ring). */
-Sint32 sfmps_CopyPrvate(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 pts) {
-    Sint32 result;
-    Sint32 ret;
-
-    if (SFHDS_SetHdr(sfd, stmid, data, len, &result)) {
-        if (result != 0) {
-            data -= 0x12;
-            len += 0x12;
-            sfmps_CopyUsrSj(sfd, 0, data, len);
-        }
-        return 1;
-    }
-    ret = sfmps_CopyUsrSj(sfd, stmid, data, len);
-    return ret;
-}
-
-/* sequence header / GOP start code at the head of a video packet */
-static Bool sfmps_IsVideoHead(Uint8 *data, Sint32 len) {
-    Sint8 *p = (Sint8 *)data;
-    Uint8 c;
-
-    if (len < 4) {
+    if (sup->kind == 0 && (sup->xsize != 0 || sup->x14 != 0)) {
         return FALSE;
     }
-    if ((Uint8)p[0] != 0) {
-        return FALSE;
-    }
-    if ((Uint8)p[1] != 0) {
-        return FALSE;
-    }
-    if ((Uint8)p[2] != 1) {
-        return FALSE;
-    }
-    c = p[3];
-    if (c == 0xB3) {
+    if ((Uint32)end == sup->ofst + sup->size) {
         return TRUE;
     }
-    return (c == 0xB8);
+    return FALSE;
 }
 
-/* Video packet: when video is on, selects the video stream on the first packet (cond 0x1D/0x1E
- * policy), drops packets of other video streams, and copies the payload into the video ring (buf 1)
- * with its PTS. */
-Sint32 sfmps_CopyVideo(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 pts) {
-    SFMPS_WORK *wk;
-    SFMPS_WORK *w;
-    MPS_SYSHD hd;
-    Sint32 sel;
-    Sint32 cur;
-    Bool chg;
+/* The memory or stream joint behind the input buffer. */
+static SFBUF_SUP *sfmps_GetSupSj(SFD sfd) {
+    SFBUF_WORK *bufs = sfd->buf;
 
-    if (SFSET_GetCond(sfd, SFD_COND_VIDEO_ON) == 0) {
-        return 1;
-    }
+    return &bufs[sfd->tr[SFMPS_TR].bufin].u.ring.sup;
+}
+
+/* copies the payload of the packet whose header was just decoded */
+static Sint32 sfmps_CopyPketData(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte, Sint32 *result) {
+    Sint32 ret = 0;
+    SFMPS_WORK *wk;
+    MPS_PKETHD hd;
+    Sint32 stmid;
+    Sint32 type;
+    Sint32 idx;
+    Sint32 plen;
+    Sint64 pts;
+    SJ sj;
+
+    *nbyte = 0;
+    *result = 0;
     wk = SFMPS_WK(sfd);
-    if (wk->cur_vid == -1) {
-        switch (SFSET_GetCond(sfd, SFD_COND_VID_SELECT)) {
-        case 1:
-            sel = stmid;
-            break;
-        case 2:
-            w = SFMPS_WK(sfd);
-            sfmps_GetStmNum(w, &hd);
-            if (w->nvid >= 2) {
-                sel = 2;
-            } else {
-                sel = stmid;
-            }
-            break;
-        case 0:
-        default:
-            sel = stmid;
-            break;
-        }
-        wk->cur_vid = sel;
+    if (MPS_GetPketHd(wk->mps, &hd) != 0) {
+        ret = SFLIB_SetErr(sfd, SFMPS_ERR_PKETHD);
     }
-    if (wk->first_vid == -1) {
-        wk->first_vid = stmid;
+    plen = hd.datalen;
+    stmid = hd.stream_id;
+    type = hd.type;
+    idx = hd.idx;
+    pts = hd.pts;
+    if (plen < 0) {
+        return SFLIB_SetErr(sfd, SFMPS_ERR_PKETLEN);
     }
-    cur = SFSET_GetCond(sfd, SFD_COND_VID_STMID);
-    if (cur != -1) {
-        if (SFSET_GetCond(sfd, SFD_COND_STMID_STRICT) != 0) {
-            chg = (stmid < wk->last_vid);
-        } else {
-            chg = (stmid == wk->first_vid);
-        }
-        if (chg && wk->cur_vid != cur) {
-            if (sfmps_IsVideoHead(data, len)) {
-                wk->cur_vid = cur;
-            }
-        }
+    if (plen == 0) {
+        *nbyte = 0;
+        *result = 1;
+        return 0;
     }
-    wk->last_vid = stmid;
-    if (wk->cur_vid != stmid) {
-        return 1;
+    if (len < plen) {
+        sfmps_TermIfInTerm(sfd, NULL);
+        return 0;
     }
-    return sfmps_CopyDstBuft(sfd, sfd->tr[SFMPS_TR].bufout, data, len, pts);
+    sj = wk->outsj[stmid - SFMPS_STMID_MIN];
+    if (sj != NULL) {
+        *result = sfmps_CopyElemOutSj(sj, wk->outfn, wk->outobj, stmid, data, plen);
+    } else {
+        *result = sfmps_CopyPketFn[type](sfd, idx, data, plen, pts);
+    }
+    switch (*result) {
+    case 1:
+        *nbyte = plen;
+        break;
+    case 0:
+        break;
+    default:
+        ret = *result;
+        break;
+    }
+    return ret;
+}
+
+/* Copies a payload into the joint that SFD_SetElementOutSj registered, and reports it. */
+static Sint32 sfmps_CopyElemOutSj(SJ sj, void (*fn)(void *obj, Sint32 stmid), void *obj,
+                                  Sint32 stmid, Uint8 *data, Sint32 len) {
+    Sint32 ret;
+
+    ret = sfmps_CopySj(sj, data, len);
+    if (ret == 1 && fn != NULL) {
+        fn(obj, stmid);
+    }
+    return ret;
 }
 
 /* Audio packet: when audio is on, selects the audio stream (cond 0x1F..), drops other streams,
  * tracks the minimum audio PTS (start alignment) and copies the payload into the audio ring (buf
  * 2). */
-Sint32 sfmps_CopyAudio(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 pts) {
+static Sint32 sfmps_CopyAudio(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 pts) {
+    SFD_TR *tr = &sfd->tr[SFMPS_TR];
     SFMPS_WORK *wk;
     Sint32 cur;
     Bool chg;
@@ -592,7 +547,7 @@ Sint32 sfmps_CopyAudio(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 pt
     if (SFSET_GetCond(sfd, SFD_COND_AUDIO_ON) == 0) {
         return 1;
     }
-    wk = SFMPS_WK(sfd);
+    wk = (SFMPS_WORK *)tr->hn;
     if (wk->cur_aud == -1) {
         wk->cur_aud = stmid;
     }
@@ -626,186 +581,291 @@ Sint32 sfmps_CopyAudio(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 pt
         }
         wk->pts_min2 = min;
     }
-    return sfmps_CopyDstBuft(sfd, sfd->tr[SFMPS_TR].bufout2, data, len, pts);
+    return sfmps_CopyDstBuft(sfd, tr->bufout[1], data, len, pts);
 }
 
-const SFMPS_COPYFN sfmps_CopyPketFn[4] = {
-    sfmps_CopyAudio,
-    sfmps_CopyVideo,
-    sfmps_CopyPrvate,
-    sfmps_CopyPadding,
-};
-
-/* All three output buffers terminate when the input buffer has. (PS2 0x1AB330, which gets a second
- * argument and passes it on to 0x1B3030 after setting the three flags) */
-static void sfmps_SetTermDst(SFD sfd) {
-    SFBUF_SetTermFlg(sfd, sfd->tr[SFMPS_TR].bufout2, 1);
-    SFBUF_SetTermFlg(sfd, sfd->tr[SFMPS_TR].bufout, 1);
-    SFBUF_SetTermFlg(sfd, sfd->tr[SFMPS_TR].bufout3, 1);
-}
-
-/* If the system input ring terminated, terminates the three output buffers; *term reports it.
- * (PS2 0x1AB5C0) */
-static void sfmps_TermIfInTerm(SFD sfd, Sint32 *term) {
-    Sint32 t;
-
-    if (SFBUF_GetTermFlg(sfd, sfd->tr[SFMPS_TR].bufin) == 1) {
-        sfmps_SetTermDst(sfd);
-        t = 1;
-    } else {
-        t = 0;
+/* Whether a video packet starts with a sequence header (00 00 01 B3) or a group of pictures (00 00
+ * 01 B8).
+ *
+ * Matching workaround: the function is inferred, its name too. Each test sets the result on its
+ * own, as the returns of an expanded function do; the tests in one condition share one branch. No
+ * release keeps a copy, the PlayStation 2 one has it expanded as well. Revisit if a release with
+ * the function turns up. */
+static Bool sfmps_IsVideoHead(const Sint8 *p, Sint32 len) {
+    if (len < 4) {
+        return FALSE;
     }
-    if (term != 0) {
-        *term = t;
+    if ((Uint8)p[0] != 0) {
+        return FALSE;
     }
+    if ((Uint8)p[1] != 0) {
+        return FALSE;
+    }
+    if ((Uint8)p[2] != 1) {
+        return FALSE;
+    }
+    if ((Uint8)p[3] == 0xB3) {
+        return TRUE;
+    }
+    return (Uint8)p[3] == 0xB8;
 }
 
-/* copies the payload of the packet whose header was just decoded */
-Sint32 sfmps_CopyPketData(void *obj, Uint8 *data, Sint32 len, Sint32 *nbyte, Sint32 *result) {
+/* Video packet: when video is on, selects the video stream on the first packet (cond 0x1D/0x1E
+ * policy), drops packets of other video streams, and copies the payload into the video ring (buf 1)
+ * with its PTS. */
+static Sint32 sfmps_CopyVideo(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 pts) {
+    SFD_TR *tr = &sfd->tr[SFMPS_TR];
     SFMPS_WORK *wk;
-    SFD sfd;
-    MPS_PKETHD hd;
-    Sint32 ret;
-    Sint32 stmid, type, idx, plen;
-    Sint64 pts;
-    SJ sj;
-    void *outobj;
-    void (*fn)(void *obj, Sint32 stmid);
-    Sint32 res;
+    Sint32 cur;
+    Bool chg;
 
-    sfd = obj;
-    *nbyte = 0;
-    *result = 0;
-    ret = 0;
-    wk = SFMPS_WK(sfd);
-    if (MPS_GetPketHd(wk->mps, &hd) != 0) {
-        ret = SFLIB_SetErr(sfd, SFMPS_ERR_PKETHD);
+    if (SFSET_GetCond(sfd, SFD_COND_VIDEO_ON) == 0) {
+        return 1;
     }
-    plen = hd.raw[MPS_PKT_PAYLOAD];
-    stmid = hd.raw[MPS_PKT_STMID];
-    type = hd.raw[MPS_PKT_TYPE];
-    idx = hd.raw[MPS_PKT_IDX];
-    pts = hd.pts;
-    if (plen < 0) {
-        return SFLIB_SetErr(sfd, SFMPS_ERR_PKETLEN);
+    wk = (SFMPS_WORK *)tr->hn;
+    if (wk->cur_vid == -1) {
+        wk->cur_vid = sfmps_AutoVchPlay(sfd, stmid);
     }
-    if (plen == 0) {
-        *nbyte = 0;
-        *result = 1;
-        return 0;
+    if (wk->first_vid == -1) {
+        wk->first_vid = stmid;
     }
-    if (len < plen) {
-        sfmps_TermIfInTerm(sfd, 0);
-        return 0;
-    }
-    sj = wk->outsj[stmid - SFMPS_STMID_MIN];
-    if (sj != 0) {
-        outobj = wk->outobj;
-        fn = wk->outfn;
-        res = sfmps_CopySj(sj, data, plen);
-        if (res == 1 && fn != 0) {
-            fn(outobj, stmid);
+    cur = SFSET_GetCond(sfd, SFD_COND_VID_STMID);
+    if (cur != -1) {
+        if (SFSET_GetCond(sfd, SFD_COND_STMID_STRICT) != 0) {
+            chg = (stmid < wk->last_vid);
+        } else {
+            chg = (stmid == wk->first_vid);
         }
-        *result = res;
-    } else {
-        *result = sfmps_CopyPketFn[type](sfd, idx, data, plen, pts);
+        if (chg && wk->cur_vid != cur) {
+            if (sfmps_IsVideoHead((const Sint8 *)data, len)) {
+                wk->cur_vid = cur;
+            }
+        }
     }
-    switch (*result) {
+    wk->last_vid = stmid;
+    if (wk->cur_vid != stmid) {
+        return 1;
+    }
+    return sfmps_CopyDstBuft(sfd, tr->bufout[0], data, len, pts);
+}
+
+/* The video stream to play when the user has not chosen one: the first (cond 0x3B 0 or 1), or the
+ * third when there are several (2). */
+static Sint32 sfmps_AutoVchPlay(SFD sfd, Sint32 stmid) {
+    Sint32 naud;
+    Sint32 nvid;
+    Sint32 ret;
+
+    switch (SFSET_GetCond(sfd, SFD_COND_VID_SELECT)) {
     case 1:
-        *nbyte = plen;
+        ret = stmid;
+        break;
+    case 2:
+        sfmps_GetStmNum(sfd, &naud, &nvid);
+        if (nvid >= 2) {
+            ret = 2;
+        } else {
+            ret = stmid;
+        }
         break;
     case 0:
-        break;
     default:
-        ret = *result;
+        ret = stmid;
         break;
     }
     return ret;
 }
 
-/* the input buffer's terminate flag (terminating the outputs when set) */
-static Sint32 sfmps_IsInTerm(SFD sfd) {
-    Sint32 term;
+/* Private stream 1/2 packet: a Sofdec header packet goes to the header analyser (SFHDS_SetHdr; when
+ * flagged also to user channel 0 with its 0x12-byte packet header), any other private payload to
+ * the user output channel of its stream id (the MW player's additional-info ring). */
+static Sint32 sfmps_CopyPrvate(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 pts) {
+    Sint32 result;
+    Sint32 ret;
 
-    sfmps_TermIfInTerm(sfd, &term);
-    return term;
+    if (SFHDS_SetHdr(sfd, stmid, data, len, &result)) {
+        sfmps_SetCustomPketLen(sfd);
+        if (result != 0) {
+            data -= 0x12;
+            len += 0x12;
+            sfmps_CopyUsrSj(sfd, 0, data, len);
+        }
+        return 1;
+    }
+    ret = sfmps_CopyUsrSj(sfd, stmid, data, len);
+    return ret;
 }
 
-/* all bytes of a possible padding unit are zero (PS2 0x1AA888) */
-static Bool sfmps_IsZero(const Sint8 *p, Sint32 n) {
-    Sint32 i;
+/* Copies a private payload to user-output channel `chno`, if the handle has a user output buffer
+ * and the channel a stream joint, and reports it. */
+static Sint32 sfmps_CopyUsrSj(SFD sfd, Sint32 chno, Uint8 *data, Sint32 len) {
+    SFUO_CH ch;
+    SJ sj;
+    void (*usrfn)(SFD sfd, Sint32 chno);
+    void (*sysfn)(void *obj, Sint32 chno);
+    void *sysobj;
+    Sint32 ret;
+    Sint32 buf = sfd->tr[SFMPS_TR].bufout[2];
 
-    for (i = 0; i < n; i++) {
-        if (*p++ != 0) {
-            return FALSE;
+    if (buf == SFD_BUF_NUM) {
+        return 1;
+    }
+    SFBUF_GetUoch(sfd, buf, chno, &ch);
+    sj = ch.sj;
+    usrfn = ch.usrfn;
+    sysfn = ch.sysfn;
+    sysobj = ch.sysobj;
+    if (sj == NULL) {
+        return 1;
+    }
+    ret = sfmps_CopySj(sj, data, len);
+    if (ret == 1) {
+        if (usrfn != NULL) {
+            usrfn(sfd, chno);
+        }
+        if (sysfn != NULL) {
+            sysfn(sysobj, chno);
         }
     }
-    return TRUE;
+    return ret;
 }
 
-/* Whether the data ends at the end of the ring's memory. A memory buffer with either extension
- * field set keeps the tail for the next read. The function of the PlayStation 2 release gets the
- * end address in place of p and len. (PS2 0x1AA8C8) */
-static inline Bool sfmps_IsEndOfRingBuf(SFD sfd, const Uint8 *p, Sint32 len) {
-    SFBUF_HN *hn;
-    Bool ok;
+/* copies `len` bytes into a user stream joint; the whole payload has to fit */
+static Sint32 sfmps_CopySj(SJ sj, Uint8 *data, Sint32 len) {
+    Sint32 n;
 
-    hn = SFBUF_GET_HN(sfd, sfd->tr[SFMPS_TR].bufin);
-    if (hn->w.u.ring.sup.kind == 0 && (hn->w.u.ring.sup.xsize != 0 || hn->w.u.ring.sup.x14 != 0)) {
-        ok = FALSE;
-    } else if ((Uint32)(p + len) == hn->w.u.ring.sup.ofst + hn->w.u.ring.sup.size) {
-        ok = TRUE;
+    if (SJ_GetNumData(sj, SJ_LIN_FREE) < len) {
+        return 0;
+    }
+    n = sfmps_ExecCopySj(sj, data, len);
+    if (n == 0) {
+        return 0;
+    }
+    len -= n;
+    data += n;
+    if (len > 0) {
+        n = sfmps_ExecCopySj(sj, data, len);
+        if (n != len) {
+            copy_sj_error++;
+        }
+    }
+    return 1;
+}
+
+/* Copies as much as the next free chunk holds, and returns how much. */
+static Sint32 sfmps_ExecCopySj(SJ sj, Uint8 *data, Sint32 len) {
+    SJCK ck;
+
+    SJ_GetChunk(sj, SJ_LIN_FREE, len, &ck);
+    MEM_Copy(ck.data, data, ck.len);
+    SJ_PutChunk(sj, SJ_LIN_DATA, &ck);
+    return ck.len;
+}
+
+/* Padding stream packets are dropped (always consumed). */
+static Sint32 sfmps_CopyPadding(SFD sfd, Sint32 stmid, Uint8 *data, Sint32 len, Sint64 pts) {
+    return 1;
+}
+
+/* Copies the data of a packet into the ring buffer buf and notes its time stamp. */
+static Sint32 sfmps_CopyDstBuft(SFD sfd, Sint32 buf, Uint8 *data, Sint32 len, Sint64 pts) {
+    SFBUF_RINF inf;
+    SFPTS_ENT ent;
+    SFPTS_ENT ent2;
+    Sint32 full;
+    Sint32 ret;
+    Sint8 *p1;
+    Sint32 n1;
+    Sint8 *p2;
+    Sint32 rsv;
+
+    ret = SFBUF_RingGetWrite(sfd, buf, &inf);
+    if (ret != 0) {
+        return ret;
+    }
+    p1 = inf.ck1.data;
+    n1 = inf.ck1.len;
+    p2 = inf.ck2.data;
+    rsv = inf.rsv[1];
+    if (len > n1 + inf.ck2.len) {
+        return 0;
+    }
+    if (buf == 1) {
+        if (pts >= 0) {
+            if (SFPTS_IsPtsQueFull(sfd, buf) != 0) {
+                return 0;
+            }
+            ent.pts = pts;
+            ent.pos = (Uint32)p1;
+            ent.len = len;
+            ret = SFPTS_WritePtsQue(sfd, buf, &ent, &full);
+            if (ret != 0) {
+                return ret;
+            }
+        }
+    } else if (buf == 2) {
+        if (SFPLY_SetPtsInfo != NULL) {
+            ent2.pts = pts;
+            ent2.pos = len;
+            if (SFPLY_SetPtsInfo(&SFD_TIM(sfd)->ptsm, &ent2) == -1) {
+                return 0;
+            }
+        }
+    }
+    if (len <= n1) {
+        MEM_Copy(p1, data, len);
     } else {
-        ok = FALSE;
+        MEM_Copy(p1, data, n1);
+        MEM_Copy(p2, data + n1, len - n1);
     }
-    return ok;
+    ret = SFBUF_RingAddWrite(sfd, buf, len, rsv);
+    if (ret != 0) {
+        return ret;
+    }
+    return 1;
 }
 
-/* Skip a zero-filled read unit only with three more bytes available. Otherwise scan for
- * a pack, packet or program end. A system header alone does not stop this scan. The input
- * unit is positive and unit + 3 must fit in Sint32. Sonic Adventure 2 has an older version
- * without the scan, called sfmps_SkipZeroPack. (PS2 0x1AA7A8) */
-static inline void sfmps_SkipNext(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nskip) {
-    Sint32 skipped;
-    Sint32 unit;
+/* All three output buffers terminate when the input buffer has. (PS2 0x1AB330, which gets a second
+ * argument and passes it on to 0x1B3030 after setting the three flags) */
+static void sfmps_SetTermDst(SFD sfd) {
+    SFD_TR *tr = &sfd->tr[SFMPS_TR];
 
-    unit = sfd->prm.unit;
-    if (len >= unit + 3 && sfmps_IsZero((const Sint8 *)data, unit)) {
-        *nskip = unit;
-        return;
-    }
-
-    skipped = 0;
-    while (len >= 4) {
-        if (MPS_CheckDelim(data) & (MPS_DELIM_PACK | MPS_DELIM_PKET | MPS_DELIM_END)) {
-            *nskip = skipped;
-            return;
-        }
-        skipped++;
-        data++;
-        len--;
-    }
-    if (len > 0 && len < 4 && sfmps_IsEndOfRingBuf(sfd, data, len)) {
-        skipped += len;
-    }
-    *nskip = skipped;
+    SFBUF_SetTermFlg(sfd, tr->bufout[1], 1);
+    SFBUF_SetTermFlg(sfd, tr->bufout[0], 1);
+    SFBUF_SetTermFlg(sfd, tr->bufout[2], 1);
 }
 
-/* Matching workaround: check for an end code in a separate helper (name and boundary
- * inferred). The first one records the position just past it. A partial or unrecognised
- * code leaves the flag alone. Restoring the previous in-place check changes ten words of
- * the decoder. In the PlayStation 2 release this code is the start of sfmps_ChkSupply
- * (0x1AB428), which goes on with the tests that follow the call here. Revisit with that
- * function. */
-static inline Sint32 sfmps_CheckEndCode(SFD sfd, SFMPS_WORK *wk, Uint8 *data, Sint32 len) {
+/* 1 when all three output buffers have terminated. */
+static Sint32 sfmps_GetTermDst(SFD sfd) {
+    SFD_TR *tr = &sfd->tr[SFMPS_TR];
+    Sint32 aud;
+    Sint32 vid;
+    Sint32 uo;
+
+    aud = SFBUF_GetTermFlg(sfd, tr->bufout[1]);
+    vid = SFBUF_GetTermFlg(sfd, tr->bufout[0]);
+    uo = SFBUF_GetTermFlg(sfd, tr->bufout[2]);
+    return aud & vid & uo;
+}
+
+static void sfmps_Concat(SFD sfd) {
+    SFMPS_WK(sfd)->concat_cnt++;
+}
+
+/* Whether there is a unit to decode. The first end code records the position just past it; a
+ * partial or unrecognised code leaves the flag alone. */
+static Bool sfmps_ChkSupply(SFD sfd, Uint8 *data, Sint32 len, Sint32 total) {
+    SFD_TR *tr = &sfd->tr[SFMPS_TR];
+    SFMPS_WORK *wk = (SFMPS_WORK *)tr->hn;
+    Sint32 bufin = tr->bufin;
     Sint32 delim;
-    Sint32 bufin = sfd->tr[SFMPS_TR].bufin;
+    Sint32 term;
 
     if (len >= 4) {
         delim = MPS_CheckDelim(data);
         if (delim == MPS_DELIM_END) {
-            if (sfd->tr[SFMPS_TR].endpos < 0) {
-                sfd->tr[SFMPS_TR].endpos = SFBUF_GetRTot(sfd, bufin) + 4;
+            if (tr->endpos < 0) {
+                tr->endpos = SFBUF_GetRTot(sfd, bufin) + 4;
             }
             wk->endcode = 1;
         } else if (delim != 0) {
@@ -814,13 +874,217 @@ static inline Sint32 sfmps_CheckEndCode(SFD sfd, SFMPS_WORK *wk, Uint8 *data, Si
     } else {
         delim = 0;
     }
-    return delim;
+    if (sfmps_IsEffectiveEndcode(sfd, delim)) {
+        sfmps_SetTermDst(sfd);
+        return FALSE;
+    }
+    if (total < 4) {
+        sfmps_TermIfInTerm(sfd, &term);
+        if (term != 0) {
+            return FALSE;
+        }
+    }
+    if (len < 0x40) {
+        if (delim == MPS_DELIM_PACK || delim == MPS_DELIM_PKET) {
+            sfmps_TermIfInTerm(sfd, NULL);
+            return FALSE;
+        }
+        return TRUE;
+    }
+    return TRUE;
+}
+
+/* An end code that ends the stream: one that concatenated play does not skip. */
+static Bool sfmps_IsEffectiveEndcode(SFD sfd, Sint32 delim) {
+    if (delim != MPS_DELIM_END) {
+        return FALSE;
+    }
+    if (SFCON_IsEndcodeSkip(sfd) != 0 || SFCON_IsSystemEndcodeSkip(sfd) != 0) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+/* If the system input ring terminated, terminates the three output buffers; *term reports it. */
+static void sfmps_TermIfInTerm(SFD sfd, Sint32 *term) {
+    SFD_TR *tr = &sfd->tr[SFMPS_TR];
+    Sint32 flg;
+
+    if (SFBUF_GetTermFlg(sfd, tr->bufin) == 1) {
+        sfmps_SetTermDst(sfd);
+        flg = 1;
+    } else {
+        flg = 0;
+    }
+    if (term != NULL) {
+        *term = flg;
+    }
+}
+
+/* PREP-state bookkeeping each pass. */
+static void sfmps_ProcPrep(SFD sfd) {
+    Sint32 naud;
+    Sint32 nvid;
+
+    sfmps_GetStmNum(sfd, &naud, &nvid);
+    sfmps_ChkPrepFlg(sfd);
+    sfmps_SetMvInf(sfd);
+    sfmps_AdjustAvPlay(sfd);
+    sfmps_SetMpsHd(sfd);
+}
+
+/* Marks the three output buffers prepared once the input ring holds enough. */
+static void sfmps_ChkPrepFlg(SFD sfd) {
+    Sint32 bufin;
+
+    if (sfmps_GetPrepDst(sfd) == 1) {
+        return;
+    }
+    bufin = sfd->tr[SFMPS_TR].bufin;
+    if (SFBUF_GetPrepFlg(sfd, bufin) != 1) {
+        return;
+    }
+    if (sfmps_IsPrepEnd(sfd)) {
+        sfmps_SetPrepDst(sfd, 1);
+    }
+}
+
+/* 1 when an output buffer is prepared. */
+static Sint32 sfmps_GetPrepDst(SFD sfd) {
+    SFD_TR *tr = &sfd->tr[SFMPS_TR];
+    Sint32 aud;
+    Sint32 vid;
+    Sint32 uo;
+
+    aud = SFBUF_GetPrepFlg(sfd, tr->bufout[1]);
+    vid = SFBUF_GetPrepFlg(sfd, tr->bufout[0]);
+    uo = SFBUF_GetPrepFlg(sfd, tr->bufout[2]);
+    return aud | vid | uo;
+}
+
+static void sfmps_SetPrepDst(SFD sfd, Sint32 flg) {
+    SFD_TR *tr = &sfd->tr[SFMPS_TR];
+
+    SFBUF_SetPrepFlg(sfd, tr->bufout[1], flg);
+    SFBUF_SetPrepFlg(sfd, tr->bufout[0], flg);
+    SFBUF_SetPrepFlg(sfd, tr->bufout[2], flg);
+}
+
+/* The input ring has received cond 0x16 bytes, or its whole size when that is less. */
+static Bool sfmps_IsPrepEnd(SFD sfd) {
+    SFBUF_SUP *sup = sfmps_GetSupSj(sfd);
+    Sint32 size = sfd->prm.size[0];
+    Sint32 need = sfd->cond[SFD_COND_PREPSIZE];
+
+    if (size <= 0) {
+        size = sup->size;
+    }
+    if (size <= 0) {
+        size = need;
+    }
+    if (size < need) {
+        need = size;
+    }
+    return SFBUF_GetWTot(sfd, SFBUF_SYSTEM) >= need;
+}
+
+/* Auto-off: a stream with a zero bound in the system headers and nothing written to its
+ * buffer by the time the other stream's output driver is prepared is switched off (audio
+ * waits for the video output, video for the audio output). */
+static void sfmps_AdjustAvPlay(SFD sfd) {
+    SFMPS_WORK *wk = SFMPS_WK(sfd);
+
+    if (SFSET_GetCond(sfd, SFD_COND_AUDIO_ON) != 0 &&
+        SFSET_GetCond(sfd, SFD_COND_AUDIO_AUTO_OFF) != 0 && SFBUF_GetWTot(sfd, SFBUF_AUDIO) == 0 &&
+        wk->naud == 0 && SFTRN_GetPrepFlg(sfd, SFVOM_TR) != 0) {
+        SFSET_SetCond(sfd, SFD_COND_AUDIO_ON, 0);
+    }
+    if (SFSET_GetCond(sfd, SFD_COND_VIDEO_ON) != 0 &&
+        SFSET_GetCond(sfd, SFD_COND_VIDEO_AUTO_OFF) != 0 && SFBUF_GetWTot(sfd, SFBUF_VIDEO) == 0 &&
+        wk->nvid == 0 && SFTRN_GetPrepFlg(sfd, SFAOAP_TR) != 0) {
+        SFSET_SetCond(sfd, SFD_COND_VIDEO_ON, 0);
+    }
+}
+
+/* Stream counts from the three system headers. (PS2 0x1AB930) */
+static void sfmps_GetStmNum(SFD sfd, Sint32 *naud, Sint32 *nvid) {
+    SFMPS_WORK *wk = SFMPS_WK(sfd);
+    MPS mps = wk->mps;
+    MPS_SYSHD hd;
+    Sint32 a = 0;
+    Sint32 v = 0;
+    Sint32 i;
+
+    for (i = 0; i < 3; i++) {
+        MPS_GetSysHd(mps, &hd, i);
+        a = (a > hd.audio_bound) ? a : hd.audio_bound;
+        v = (v > hd.video_bound) ? v : hd.video_bound;
+    }
+    wk->naud = a;
+    wk->nvid = v;
+    *naud = wk->naud;
+    *nvid = wk->nvid;
+}
+
+/* Records the mux rate and whether the system header calls it fixed, and publishes the stream
+ * counts. */
+static void sfmps_SetMvInf(SFD sfd) {
+    SFMPS_WORK *wk = SFMPS_WK(sfd);
+    MPS mps = wk->mps;
+    SFD_MVINF *mvinf = &sfd->mvinf;
+    MPS_PACKHD packhd;
+    MPS_SYSHD syshd;
+
+    MPS_GetPackHd(mps, &packhd);
+    if (packhd.mux_rate != -1 && packhd.mux_rate > 0) {
+        mvinf->mux_rate = packhd.mux_rate;
+    }
+    MPS_GetSysHd(mps, &syshd, 1);
+    if (syshd.fixed_flag != -1) {
+        mvinf->fixflg = syshd.fixed_flag;
+    }
+    if (mvinf->numelem_aud == -1) {
+        mvinf->numelem_aud = wk->naud;
+    }
+    if (mvinf->numelem_vid == -1) {
+        mvinf->numelem_vid = wk->nvid;
+    }
+}
+
+/* Fills the seek work's system stream analysis. */
+static void sfmps_SetMpsHd(SFD sfd) {
+    SFMPS_WORK *wk;
+    SFSEE_SHDR *shdr;
+    SFTIM_WORK *tim;
+    SFD_MVINF *mvinf;
+
+    shdr = sfmps_GetHd(sfd);
+    if (shdr == NULL) {
+        return;
+    }
+    wk = SFMPS_WK(sfd);
+    if (wk->pts_min2 == INT64_MAX_VAL) {
+        return;
+    }
+    tim = SFD_TIM(sfd);
+    mvinf = &sfd->mvinf;
+    tim->as_pts = wk->pts_min2 - shdr->pts_min;
+    if (shdr->analyzed == 0) {
+        shdr->byterate = mvinf->mux_rate * 50;
+        shdr->fixflg = mvinf->fixflg;
+        shdr->nvid = wk->nvid;
+        shdr->naud = wk->naud;
+        shdr->pts_base = tim->pts_base;
+        shdr->pts_min = wk->pts_min;
+        shdr->stmid_vid = wk->first_vid;
+        shdr->stmid_aud = wk->first_aud;
+    }
 }
 
 /* Save a raw system header for seeking. Prefer the video row when both bounds are set.
  * SFMPS_Seek feeds the video and audio rows back to the parser in that order. The name
- * and grouping follow Sonic Adventure 2, with this version's 0xB0-byte rows. (PS2 0x1ABB30) */
-static inline void sfmps_SetMpsRaw(SFD sfd, MPS mps, Uint8 *data, Sint32 len) {
+ * and grouping follow Sonic Adventure 2, with this version's 0xB0-byte rows. */
+static void sfmps_SetMpsRaw(SFD sfd, MPS mps, Uint8 *data, Sint32 len) {
     SFSEE_SHDR *shdr;
     SFSEE_SYSHD *saved;
     MPS_SYSHD syshd;
@@ -828,16 +1092,16 @@ static inline void sfmps_SetMpsRaw(SFD sfd, MPS mps, Uint8 *data, Sint32 len) {
     Sint32 copySize;
 
     shdr = sfmps_GetHd(sfd);
-    if (shdr == 0 || shdr->analyzed != 0) {
+    if (shdr == NULL || shdr->analyzed != 0) {
         return;
     }
     saved = &shdr->syshd;
     MPS_GetLastSysHd(mps, &syshd);
     copySize = (len < (Sint32)sizeof(saved->data[0])) ? len : (Sint32)sizeof(saved->data[0]);
-    if (syshd.raw[3] > 0) {
+    if (syshd.video_bound > 0) {
         saved->len[0] = copySize;
         destination = saved->data[0];
-    } else if (syshd.raw[2] > 0) {
+    } else if (syshd.audio_bound > 0) {
         saved->len[1] = copySize;
         destination = saved->data[1];
     } else {
@@ -846,266 +1110,183 @@ static inline void sfmps_SetMpsRaw(SFD sfd, MPS mps, Uint8 *data, Sint32 len) {
     MEM_Copy(destination, data, copySize);
 }
 
-/* Decode one unit from the input ring. The system driver and its MPS handle must be live.
- * len is the readable span at data and total includes the next span across the wrap. The
- * caller supplies separate counters for the bytes consumed and the bytes skipped. */
-Sint32 sfmps_DecodeOneUnit(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte, Sint32 *nskip,
-                           Sint32 total) {
-    Sint32 delim;
-    Sint32 ret = 0;
-    SFMPS_WORK *wk;
-    MPS mps;
-    Sint32 flags;
-    Sint32 hdrlen;
-    Sint32 copied;
-    Sint32 cres;
-    Sint32 term2;
-    Bool go;
+/* Adds a pass to the counters of the system stream, when its buffer has a stream joint. */
+static void sfmps_UpdateFlow(SFD sfd, Sint32 nbyte, Sint32 nskip) {
+    SJ sj = sfd->buf[SFBUF_SYSTEM].u.ring.sup.sj;
+    Sint32 wcnt;
+    Sint32 rcnt;
 
-    *nskip = *nbyte = 0;
-    wk = SFMPS_WK(sfd);
-    mps = wk->mps;
-    delim = sfmps_CheckEndCode(sfd, wk, data, len);
-    if (delim != MPS_DELIM_END) {
-        go = FALSE;
-    } else if (SFCON_IsEndcodeSkip(sfd) != 0 || SFCON_IsSystemEndcodeSkip(sfd) != 0) {
-        go = FALSE;
-    } else {
-        go = TRUE;
+    if (sj == NULL) {
+        return;
     }
-    if (go) {
-        sfmps_SetTermDst(sfd);
-        go = FALSE;
-    } else if (total < 4 && sfmps_IsInTerm(sfd)) {
-        go = FALSE;
-    } else if (len < 0x40) {
-        if (delim == MPS_DELIM_PACK || delim == MPS_DELIM_PKET) {
-            sfmps_TermIfInTerm(sfd, 0);
-            go = FALSE;
-        } else {
-            go = TRUE;
-        }
-    } else {
-        go = TRUE;
-    }
-    if (!go) {
-        return 0;
-    }
-    if (len >= 4) {
-        delim = MPS_CheckDelim(data);
-    } else {
-        delim = 0;
-    }
-    MPS_SetPsMapFn(mps, (void *)SFSET_GetCond(sfd, SFD_COND_PSMAPFN),
-                   (void *)SFSET_GetCond(sfd, SFD_COND_PSMAPOBJ));
-    MPS_SetPesFn(mps, (void *)SFSET_GetCond(sfd, SFD_COND_PESFN),
-                 (void *)SFSET_GetCond(sfd, SFD_COND_PESOBJ));
-    if (MPS_DecHd(mps, data, len, &hdrlen, &flags) != 0) {
-        ret = SFLIB_SetErr(sfd, SFMPS_ERR_DECHD);
-    }
-    if (flags & MPS_DECHD_SYSHD) {
-        sfmps_SetMpsRaw(sfd, mps, data, len);
-    }
-    if (flags == MPS_DELIM_END && SFCON_IsEndcodeSkip(sfd) != 0) {
-        SFMPS_WK(sfd)->concat_cnt++;
-        *nbyte = 4;
-        wk->skip = 4;
-    } else if (flags == MPS_DELIM_END && SFCON_IsSystemEndcodeSkip(sfd) != 0) {
-        *nbyte = 4;
-        wk->skip = 4;
-    } else if (delim == 0) {
-        *nskip = 0;
-        sfmps_SkipNext(sfd, data, len, nskip);
-        *nbyte = *nskip;
-        if (*nskip > 0 && wk->skip >= 0) {
-            if (wk->skip >= sfd->prm.unit) {
-                wk->skip += *nskip;
-            } else if (wk->skip + *nskip > sfd->prm.unit) {
-                *nskip = *nskip - (sfd->prm.unit - wk->skip);
-                wk->skip = sfd->prm.unit + *nskip;
-            } else {
-                wk->skip += *nskip;
-                *nskip = 0;
-            }
-        }
-    } else if (!(flags & MPS_DECHD_PKET)) {
-        sfmps_TermIfInTerm(sfd, &term2);
-        if (term2 == 0 && len > sfd->prm.unit) {
-            if (hdrlen > 0) {
-                *nbyte = hdrlen;
-                *nskip = hdrlen;
-            } else {
-                *nbyte = 1;
-                *nskip = 1;
-            }
-        }
-    } else {
-        data += hdrlen;
-        len -= hdrlen;
-        ret = sfmps_CopyPketData(sfd, data, len, &copied, &cres);
-        if (cres == 1) {
-            *nbyte = hdrlen + copied;
-        }
-        wk->skip = -1;
-    }
-    return ret;
+    SFBUF_GetFlowCnt(sj, &wcnt, &rcnt);
+    sfd->plyinf.system.supplied = SFBUF_UpdateFlowCnt(sfd->plyinf.system.supplied, wcnt);
+    sfd->plyinf.system.consumed += nbyte;
+    sfd->plyinf.system.discarded += nskip;
 }
 
-/* the readable region of the input ring buffer (PS2 0x1AA3B0) */
-static Sint32 sfmps_RingGetRead(SFD sfd, Uint8 **data, Sint32 *len, Sint32 *total) {
-    SFBUF_RINF inf;
+/* Driver Create: resets the demux work and creates the MPS parser with sfmps_ErrFn as its error
+ * callback. */
+static Sint32 SFMPS_Create(SFD sfd) {
+    SFMPS_WORK *wk = &sfd->mps;
+    MPS mps;
+
+    sfd->tr[SFMPS_TR].hn = wk;
+    sfmps_InitInf(wk);
+    mps = MPS_Create();
+    if (mps == NULL) {
+        return SFLIB_SetErr(NULL, SFMPS_ERR_CREATE);
+    }
+    if (MPS_SetErrFn(mps, sfmps_ErrFn, sfd) != 0) {
+        sfmps_DestroySub(mps);
+        return SFLIB_SetErr(NULL, SFMPS_ERR_SETERRFN);
+    }
+    wk->mps = mps;
+    return 0;
+}
+
+/* No streams seen, PTS minimum unknown, no end code, no user element output joints. */
+static void sfmps_InitInf(SFMPS_WORK *wk) {
+    int i;
+
+    wk->mps = NULL;
+    wk->nvid = 0;
+    wk->naud = 0;
+    wk->pts_min = INT64_MAX_VAL;
+    wk->pts_min2 = INT64_MAX_VAL;
+    wk->concat_cnt = 0;
+    wk->last_vid = 0x7FFFFFFF;
+    wk->last_aud = 0x7FFFFFFF;
+    wk->first_vid = -1;
+    wk->first_aud = -1;
+    wk->cur_vid = -1;
+    wk->cur_aud = -1;
+    wk->endcode = 0;
+    for (i = 0; i < SFMPS_OUTSJ_NUM; i++) {
+        wk->outsj[i] = NULL;
+    }
+    wk->outfn = NULL;
+    wk->outobj = NULL;
+    wk->skip = -1;
+}
+
+/* MPS parser errors -> the handle's SFLIB_SetErr. */
+static void sfmps_ErrFn(void *obj, Sint32 code) {
+    SFLIB_SetErr(obj, code);
+}
+
+/* Destroys the MPS parser handle. */
+static Sint32 SFMPS_Destroy(SFD sfd) {
+    if (sfmps_DestroySub(SFMPS_MPS(sfd)) != 0) {
+        return SFLIB_SetErr(sfd, SFMPS_ERR_DESTROY);
+    }
+    return 0;
+}
+
+static Sint32 sfmps_DestroySub(MPS mps) {
+    return MPS_Destroy(mps);
+}
+
+static Sint32 SFMPS_Standby(SFD sfd) {
+    return 0;
+}
+
+static Sint32 SFMPS_Start(SFD sfd) {
+    return 0;
+}
+
+static Sint32 SFMPS_Stop(SFD sfd) {
+    return 0;
+}
+
+static Sint32 SFMPS_Pause(SFD sfd) {
+    return 0;
+}
+
+/* Not supported: error SFMPS_ERR_NOTSUPPORTED. */
+static Sint32 SFMPS_GetWrite(SFD sfd) {
+    return SFLIB_SetErr(sfd, SFMPS_ERR_NOTSUPPORTED);
+}
+
+/* Not supported: error SFMPS_ERR_NOTSUPPORTED. */
+static Sint32 SFMPS_AddWrite(SFD sfd) {
+    return SFLIB_SetErr(sfd, SFMPS_ERR_NOTSUPPORTED);
+}
+
+/* Not supported: error SFMPS_ERR_NOTSUPPORTED. */
+static Sint32 SFMPS_GetRead(SFD sfd) {
+    return SFLIB_SetErr(sfd, SFMPS_ERR_NOTSUPPORTED);
+}
+
+/* Not supported: error SFMPS_ERR_NOTSUPPORTED. */
+static Sint32 SFMPS_AddRead(SFD sfd) {
+    return SFLIB_SetErr(sfd, SFMPS_ERR_NOTSUPPORTED);
+}
+
+/* Seek support: re-feeds the saved pack/system headers to the MPS parser and restores the first
+ * stream ids / SCR base / minimum PTS from the seek work; no-op without a seek work. */
+static Sint32 SFMPS_Seek(SFD sfd) {
+    SFSEE_SHDR *shdr = sfmps_GetHd(sfd);
+    SFMPS_WORK *wk;
     Sint32 ret;
 
-    ret = SFBUF_RingGetRead(sfd, sfd->tr[SFMPS_TR].bufin, &inf);
+    if (shdr == NULL) {
+        return 0;
+    }
+    if (shdr->analyzed == 0) {
+        return 0;
+    }
+    wk = SFMPS_WK(sfd);
+    SFHDS_ReprocessHdr(sfd);
+    sfmps_SetCustomPketLen(sfd);
+    ret = sfmps_ReprocessHdr(sfd, wk, shdr);
     if (ret != 0) {
         return ret;
     }
-    *len = inf.ck1.len;
-    *data = inf.ck1.data;
-    *total = *len + inf.ck2.len;
+    wk->first_vid = shdr->stmid_vid;
+    wk->first_aud = shdr->stmid_aud;
+    SFD_TIM(sfd)->pts_base = shdr->pts_base;
+    wk->pts_min = shdr->pts_min;
     return 0;
 }
 
-/* Parses one unit (pack header / system header / packet) at `data` through the MPS parser and
- * dispatches its payload; *nbyte consumed, *nskip garbage skipped. */
-static Sint32 sfmps_Decode(SFD sfd, Uint8 *data, Sint32 len, Sint32 *nbyte, Sint32 *nskip,
-                           Sint32 total) {
-    return sfmps_DecodeOneUnit(sfd, data, len, nbyte, nskip, total);
-}
+/* Called for each new header; does nothing in this version of the library. (PS2 0x1ABF80) */
+static void sfmps_SetCustomPketLen(SFD sfd) {}
 
-/* Consumes `nbyte` bytes of the system input ring. (PS2 0x1AA470) */
-static Sint32 sfmps_RingAddRead(SFD sfd, Sint32 nbyte) {
-    Sint32 r;
-    Sint32 ret;
-
-    r = SFBUF_RingAddRead(sfd, sfd->tr[SFMPS_TR].bufin, nbyte);
-    ret = 0;
-    if (r != 0) {
-        ret = r;
-    }
-    return ret;
-}
-
-/* Server loop; `len` is the caller's local, passed by address. In the PlayStation 2 release the
- * caller calls sfmps_ProcPrep, after this function. (PS2 0x1AA2B8) */
-static Sint32 sfmps_DecodeSomeUnit(SFD sfd, Sint32 *len) {
-    Sint32 wcnt, rcnt;
-    Sint32 nbyte, nskip;
-    Sint32 limit;
-    Sint32 ret;
-    Uint8 *data;
-    Sint32 tot;
-    Sint32 total;
-    Sint32 skiptot;
-
-    ret = 0;
-    skiptot = 0;
-    tot = 0;
-    limit = 0x7FFFFFFF;
-    while (tot < limit) {
-        ret = sfmps_RingGetRead(sfd, &data, len, &total);
-        if (ret != 0) {
-            break;
-        }
-        ret = sfmps_Decode(sfd, data, *len, &nbyte, &nskip, total);
-        if (ret != 0) {
-            break;
-        }
-        if (nbyte == 0) {
-            break;
-        }
-        ret = sfmps_RingAddRead(sfd, nbyte);
-        if (ret != 0) {
-            break;
-        }
-        skiptot += nskip;
-        tot += nbyte;
-    }
-    if (sfd->buf[0].u.ring.sup.sj != 0) {
-        SFBUF_GetFlowCnt(sfd->buf[0].u.ring.sup.sj, &wcnt, &rcnt);
-        sfd->plyinf.s_flow = SFBUF_UpdateFlowCnt(sfd->plyinf.s_flow, wcnt);
-        sfd->plyinf.s_byte += tot;
-        sfd->plyinf.s_skip += skiptot;
-    }
-    if (sfd->stat == SFD_STAT_PREP) {
-        sfmps_ProcPrep(sfd);
-    }
-    return ret;
-}
-
-/* Demux pass: unless all outputs terminated, installs the user system-header callback (conds
- * SFD_COND_SYSFN/SYSOBJ) and runs the decode loop over the input ring, updating the 64-bit flow /
- * byte / skip counters and, in PREP, sfmps_ProcPrep. */
-Sint32 sfmps_ExecServerSub(SFD sfd) {
-    Sint32 term1, term2, term3;
+/* Feeds the saved headers, video first, to the parser. */
+static Sint32 sfmps_ReprocessHdr(SFD sfd, SFMPS_WORK *wk, SFSEE_SHDR *shdr) {
     MPS mps;
+    SFSEE_SYSHD *syshd;
+    Sint32 flags;
     Sint32 len;
+    Sint32 ret1;
+    Sint32 ret2;
 
-    term1 = SFBUF_GetTermFlg(sfd, sfd->tr[SFMPS_TR].bufout2);
-    term2 = SFBUF_GetTermFlg(sfd, sfd->tr[SFMPS_TR].bufout);
-    term3 = SFBUF_GetTermFlg(sfd, sfd->tr[SFMPS_TR].bufout3);
-    if ((term1 & term2 & term3) == 1) {
-        return 0;
+    syshd = &shdr->syshd;
+    mps = wk->mps;
+    ret1 = MPS_DecHd(mps, syshd->data[0], syshd->len[0], &len, &flags);
+    ret2 = MPS_DecHd(mps, syshd->data[1], syshd->len[1], &len, &flags);
+    if (ret1 != 0 || ret2 != 0) {
+        return SFLIB_SetErr(sfd, SFMPS_ERR_SEEK);
     }
-    mps = SFMPS_MPS(sfd);
-    MPS_SetSystemFn(mps, (void *)SFSET_GetCond(sfd, SFD_COND_SYSFN),
-                    (void *)SFSET_GetCond(sfd, SFD_COND_SYSOBJ));
-    return sfmps_DecodeSomeUnit(sfd, &len);
-}
-
-/* Matching workaround: #pragma dont_inline around SFMPS_ExecServer. The original calls
- * sfmps_ExecServerSub out of line; without the pragma it is inlined here (476 bytes instead of
- * 32). Revisit when the original unit's inline settings are known. */
-#pragma dont_inline on
-/* Driver ExecServer (SFD_tr_sd_mps interface entry 2). */
-static Sint32 SFMPS_ExecServer(SFD sfd) {
-    return sfmps_ExecServerSub(sfd);
-}
-#pragma dont_inline off
-
-/* Library finish: MPS parser. */
-Sint32 SFMPS_Finish(void) {
-    MPS_Finish();
     return 0;
 }
 
-/* Library init: checks the work size (spins on a mismatch) and initialises the MPS parser with 8
- * handles. */
-Sint32 SFMPS_Init(void) {
-    Sint32 ret;
-    Sint32 wksize = sizeof(SFMPS_WORK);
+/* the seek work's system stream analysis, when a seek work is attached and no concatenation
+ * happened */
+static SFSEE_SHDR *sfmps_GetHd(SFD sfd) {
+    SFSEE_WORK *wk = sfd->see.wk;
 
-    if (wksize > SFMPS_WORK_MAX) {
-        ret = SFLIB_SetErr(0, SFMPS_ERR_WORKSIZE);
-    } else {
-        ret = 0;
+    if (wk == NULL) {
+        return NULL;
     }
-    if (ret != 0) {
-        for (;;) {
-        }
+    if (SFMPS_GetConcatCnt(sfd) > 0) {
+        return NULL;
     }
-    if (MPS_Init(SFMPS_NUM_HN, sfmps_libwork) != 0) {
-        return SFLIB_SetErr(0, SFMPS_ERR_INIT);
-    }
-    copy_sj_error = 0;
-    return 0;
+    return &wk->shdr;
 }
 
-/* Registers a stream joint that receives the raw payload of element stream `stmid` (0xBC..0xFF)
- * instead of the internal buffers, with a notification callback (side audio streams). */
-Sint32 SFD_SetElementOutSj(SFD sfd, Sint32 stmid, SJ sj, void (*fn)(void *obj, Sint32 stmid),
-                           void *obj) {
-    SFMPS_WORK *wk;
-
-    if (SFLIB_CheckHn(sfd) != 0) {
-        return SFLIB_SetErr(0, SFD_ERR_SETELEMOUTSJ);
-    }
-    if (stmid < SFMPS_STMID_MIN || stmid > SFMPS_STMID_MAX) {
-        return 0;
-    }
-    wk = SFMPS_WK(sfd);
-    wk->outfn = fn;
-    wk->outobj = obj;
-    wk->outsj[stmid - SFMPS_STMID_MIN] = sj;
-    return 0;
+/* Program end codes passed so far in concatenated play (0 in a single-file movie). */
+Sint32 SFMPS_GetConcatCnt(SFD sfd) {
+    return SFMPS_WK(sfd)->concat_cnt;
 }

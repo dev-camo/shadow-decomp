@@ -1,173 +1,1069 @@
-/* CRI Sofdec: player front end (sfd_ply.c). Handle creation / destruction, the state machine run by
- * SFD_ExecOne (stop -> prep -> standby -> play), the buffering pause and the reset that re-creates
- * a handle in place while keeping the user's settings.
+/* CRI Sofdec (sfd_ply.c): creates and destroys handles, runs their states (SFD_ExecOne: stop,
+ * preparation, standby, playback), pauses while the buffers fill, and resets a handle, which keeps
+ * the user's settings.
  *
- * Most static functions exist only as inline expansions here. The PlayStation 2 release
- * (SLUS-21261) has the same Sofdec version compiled without automatic inlining and keeps them as
- * functions of their own; "PS2" at the end of a comment gives the address there. Their names and
- * those of SFD_GetWritePtr and SFD_AddWritePtr are from an unstripped PS2 binary of Sonic Heroes.
- * That game has an older version of this file with these functions in the same order.
- * sfply_LockFrmAccess and sfply_IsHnSvrWait have no counterpart there; their names are inferred. */
+ * The names of sfply_InitFlowCnt, SFPLY_CalcAverageFps, SFD_GetFrmWithId, SFD_RelFrmById and
+ * sfply_LockFrmAccess are inferred. */
+#include <stddef.h>
+
 #include "CRI/sfd.h"
 #include "CRI/uty.h"
 #include "layout_check.h"
 
-/* stat is one of STOP..PLAYING */
-#define SFD_STAT_IS_ACTIVE(stat)                                                                   \
-    ((Uint32)((stat) - SFD_STAT_STOP) <= SFD_STAT_PLAYING - SFD_STAT_STOP)
+SFPLY_PTSRESET_FN SFPLY_ResetPtsm;
+SFPLY_PTSINFO_FN SFPLY_SetPtsInfo;
+Sint32 sfply_last_hnctrl_wksiz;
+
+/* The states in which a handle has work to do. */
+#define SFPLY_IS_ACTIVE(stat)                                                                      \
+    ((stat) == SFD_STAT_STOP || (stat) == SFD_STAT_PREP || (stat) == SFD_STAT_STBY ||              \
+     (stat) == SFD_STAT_PLAYING)
+
+#define SFPLY_COND_DFL_END 0x5A5A5A5A
 #define SFD_HNWORK_MIN 0x3660
 #define SFD_HNCTRL_WKSIZ_MAX 0x6CC0
 
-/* playing and not paused by the user or the buffering pause */
-#define SFPLY_IS_PLAYING(sfd)                                                                      \
-    ((sfd)->stat == SFD_STAT_PLAYING && (sfd)->pause_sw != 1 && (sfd)->plyinf.bpa != 1)
-
 void (*SFPLY_recordgetfrm)(SFD sfd, void *frm);
-Sint32 sfply_last_hnctrl_wksiz;
-SFPLY_PTSINFO_FN SFPLY_SetPtsInfo;
-SFPLY_PTSRESET_FN SFPLY_ResetPtsm;
 
-/* default conditions (100) + the guard word checked by SFPLY_Init */
-const Sint32 SFPLY_cond_dfl[101] = {
-    1,      1,      1,        1,     1,      1,      1,          0,  0, 0, 0,  0,     1,
-    1,      0,      1,        0,     1,      -3,     1,          -4, 1, 0, 3,  4096,  0,
-    1,      60,     1,        -1,    -1,     0,      0,          0,  0, 0, 0,  0,     1,
-    0,      -30000, -14000,   8000,  59940,  4000,   4000,       41, 0, 0, 0,  0,     5,
-    0,      5,      35820000, 0,     0,      0,      0x7FFFFFFF, 0,  0, 1, 10, 16683, 200000,
-    -16683, -16683, 1,        66732, 133464, 512000, 1,          1,  0, 0, 0,  0,     0,
-    0,      1,      1,        -1,    -1,     0,      0,          0,  0, 0, 0,  0,     0,
-    0,      0,      0,        0,     0,      0,      0x5A5A5A5A, 0,  0, 0,
+/* The default conditions, by number. SFPLY_COND_DFL_END marks the end of those in use. */
+const Sint32 SFPLY_cond_dfl[SFD_COND_NUM + 1] = {
+    1,                  /* SFD_COND_ERR_RECOVER */
+    1,                  /* SFD_COND_MPV_COND2 */
+    1,                  /* SFD_COND_DEC_IPIC */
+    1,                  /* SFD_COND_DEC_PPIC */
+    1,                  /* SFD_COND_DEC_BPIC */
+    1,                  /* SFD_COND_VIDEO_ON */
+    1,                  /* SFD_COND_AUDIO_ON */
+    0,                  /* SFD_COND_DEC_EMPTY_BPIC */
+    0,                  /* SFD_COND_KEEP_SUP */
+    0,                  /* 0x09 */
+    0,                  /* 0x0A */
+    0,                  /* 0x0B */
+    1,                  /* 0x0C */
+    1,                  /* 0x0D */
+    0,                  /* SFD_COND_IGNORE_TIME */
+    SFD_SYNCMODE_VSYNC, /* SFD_COND_SYNCMODE */
+    0,                  /* 0x10 */
+    1,                  /* 0x11 */
+    -3,                 /* 0x12 */
+    1,                  /* 0x13 */
+    SFD_ETIME_NONE,     /* SFD_COND_ETIME */
+    1,                  /* SFD_COND_ETIME_UNIT */
+    0,                  /* SFD_COND_PREPSIZE */
+    3,                  /* SFD_COND_NUM_PREP_FRM */
+    4096,               /* 0x18 */
+    SFD_ETRG_BOTH,      /* SFD_COND_ETRG */
+    1,                  /* SFD_COND_ADXT_ERR */
+    60,                 /* SFD_COND_SVRFREQ */
+    1,                  /* SFD_COND_Y16 */
+    -1,                 /* SFD_COND_VID_STMID */
+    -1,                 /* SFD_COND_AUD_STMID */
+    0,                  /* 0x1F */
+    0,                  /* 0x20 */
+    0,                  /* 0x21 */
+    0,                  /* 0x22 */
+    0,                  /* 0x23 */
+    0,                  /* SFD_COND_DEC_EXEC_CB */
+    0,                  /* SFD_COND_DEC_SKIP_CB */
+    1,                  /* SFD_COND_MAX_SKIP */
+    0,                  /* SFD_COND_NEVER_SKIP */
+    -30000,             /* 0x28 */
+    -14000,             /* 0x29 */
+    8000,               /* SFD_COND_DTIME */
+    59940,              /* SFD_COND_DTIME_UNIT */
+    4000,               /* SFD_COND_GETFRM_TIMING */
+    4000,               /* SFD_COND_START_WAIT */
+    41,                 /* SFD_COND_TIME_TOLERANCE */
+    0,                  /* SFD_COND_HEAD_ANALY */
+    0,                  /* SFD_COND_SEEK_GOP_DLM */
+    0,                  /* SFD_COND_CONCAT */
+    0,                  /* 0x32 */
+    5,                  /* SFD_COND_STAGNANT_SEC */
+    0,                  /* SFD_COND_REFORM_TC */
+    5,                  /* SFD_COND_TCERR_SEC */
+    35820000,           /* SFD_COND_LIMIT_TIME: 9 hours and 57 minutes */
+    0,                  /* SFD_COND_STMID_STRICT */
+    0,                  /* SFD_COND_SYSTEM_ENDCODE_SKIP */
+    0,                  /* SFD_COND_VIDEO_ENDCODE_SKIP */
+    0x7FFFFFFF,         /* 0x3A */
+    0,                  /* SFD_COND_VID_SELECT */
+    0,                  /* SFD_COND_USE_VBVSIZ */
+    1,                  /* SFD_COND_TMR_TYPE */
+    10,                 /* SFD_COND_TST_MOVAVE_RANGE */
+    16683,              /* SFD_COND_TST_TOLERANCE */
+    200000,             /* SFD_COND_TST_EXCESS_ERR */
+    -16683,             /* SFD_COND_TST_ADJ_START */
+    -16683,             /* SFD_COND_TST_ADJ_POFF */
+    1,                  /* SFD_COND_BPA */
+    66732,              /* SFD_COND_BPA_ON_LIMIT */
+    133464,             /* SFD_COND_BPA_OFF_LIMIT */
+    512000,             /* SFD_COND_ENOUGH_VIDATA */
+    1,                  /* SFD_COND_UPDATE_TIME_AUTO */
+    1,                  /* SFD_COND_TST_FLG */
+    0,                  /* SFD_COND_BROKEN_LINK */
+    0,                  /* 0x4A */
+    0,                  /* SFD_COND_HDRCB_FN */
+    0,                  /* SFD_COND_HDRCB_OBJ */
+    0,                  /* SFD_COND_SEQHDRCB_FN */
+    0,                  /* SFD_COND_SEQHDRCB_OBJ */
+    1,                  /* SFD_COND_VIDEO_AUTO_OFF */
+    1,                  /* SFD_COND_AUDIO_AUTO_OFF */
+    -1,                 /* 0x51 */
+    -1,                 /* 0x52 */
+    0,                  /* 0x53 */
+    0,                  /* 0x54 */
+    0,                  /* SFD_COND_SYSFN */
+    0,                  /* SFD_COND_SYSOBJ */
+    0,                  /* SFD_COND_PSMAPFN */
+    0,                  /* SFD_COND_PSMAPOBJ */
+    0,                  /* 0x59 */
+    0,                  /* 0x5A */
+    0,                  /* SFD_COND_PESFN */
+    0,                  /* SFD_COND_PESOBJ */
+    0,                  /* SFD_COND_HDRDAT_ADR */
+    0,                  /* SFD_COND_HDRDAT_SIZE */
+    0,                  /* SFD_COND_SIZECB_FN */
+    0,                  /* 0x60 */
+    SFPLY_COND_DFL_END, /* 0x61 */
+    0,                  /* 0x62 */
+    0,                  /* 0x63 */
+    0,                  /* 0x64 */
 };
 
-/* Returns the pause switch. Named by the error its only caller prints for any value other than
- * 0 or 1: "Invalid value of SFD_GetPaStat". */
-Sint32 SFD_GetPaStat(SFD sfd) {
-    if (SFLIB_CheckHn(sfd) != 0) {
-        SFLIB_SetErr(0, 0xFF000141);
-        return 0;
-    }
-    return sfd->pause_sw;
+static void sfply_ChkCondDfl(void);
+static void sfply_ExecOne(SFD sfd);
+static void sfply_ExecOneSub(SFD sfd);
+static Sint32 sfply_TrExecServer(SFD sfd);
+static Sint32 sfply_StatStop(SFD sfd);
+static Sint32 sfply_StatPrep(SFD sfd);
+static Bool sfply_IsPrepEnd(SFD sfd);
+static void sfply_AdjustPrepEnd(SFD sfd);
+static void sfply_FixAvPlay(SFD sfd);
+static void sfply_AdjustSyncMode(SFD sfd);
+static void sfply_AdjustEtrg(SFD sfd);
+static Sint32 sfply_StatStby(SFD sfd);
+static Sint32 sfply_StatPlay(SFD sfd);
+static Sint32 sfply_StatFin(SFD sfd);
+static Bool sfply_IsStartSync(SFD sfd);
+static Sint32 sfply_ChkBpa(SFD sfd);
+static Bool sfply_IsBpaOn(SFD sfd);
+static Bool sfply_IsBpaOff(SFD sfd);
+static Bool sfply_IsAnyoneTerm(SFD sfd);
+static Bool sfply_EnoughViData(SFD sfd);
+static Bool sfply_EnoughAiData(SFD sfd);
+static Sint32 sfply_ChkFin(SFD sfd);
+static Bool sfply_IsEtime(SFD sfd);
+static Bool sfply_IsEtrg(SFD sfd);
+static Bool sfply_IsStagnant(SFD sfd);
+static Bool sfply_IsPlayTimeAutoStop(SFD sfd);
+static Sint32 sfply_Fin(SFD sfd);
+static Sint32 sfply_ChkCrePara(SFD_CREPRM *prm);
+static Sint32 sfply_SearchFreeHn(void);
+static SFD sfply_InitHn(SFD_CREPRM *prm, Sint32 x);
+static void sfply_InitMvInf(SFD_MVINF *mvinf);
+static void sfply_InitPlyInf(SFD_PLYINF *plyinf);
+static void sfply_InitFlowCnt(SFD_FLOWCNT *flowcnt);
+static void sfply_InitTmrInf(SFD_TMRINF *tmrinf);
+static Sint32 sfply_TrCreate(SFD sfd);
+static Sint32 sfply_TrDestroy(SFD sfd);
+static Sint32 sfply_Start(SFD sfd);
+static Sint32 sfply_TrStart(SFD sfd);
+static Sint32 sfply_TrStop(SFD sfd);
+static Sint32 sfply_ResetHn(SFD sfd);
+static Sint32 sfply_LockFrmAccess(SFD sfd, Sint32 frmaccess);
+
+void SFPLY_Init(void) {
+    sfply_ChkCondDfl();
+    SFPLY_recordgetfrm = NULL;
 }
 
-/* Tells the input driver where its data comes from: a memory range or a stream joint (the player's
- * file ring fed by ADXSTM). MWSFCRE_SetSupplySj calls it at every start. */
-Sint32 SFD_SetSupplySj(SFD sfd, SFBUF_SUP *sup) {
-    if (SFLIB_CheckHn(sfd) != 0) {
-        return SFLIB_SetErr(0, 0xFF000139);
+/* The table of the default conditions has to be complete. (sic) The marker is at 97, not at 96, in
+ * the PlayStation 2 release, too: the check always fails, and the first error code of the library
+ * is always 0xFF000201. Nothing else comes of it. (PS2 0x1B3980) */
+static void sfply_ChkCondDfl(void) {
+    if (SFPLY_cond_dfl[96] != SFPLY_COND_DFL_END) {
+        SFLIB_SetErr(NULL, 0xFF000201);
     }
-    return SFBUF_SetSupplySj(sfd, sup);
 }
 
-/* Writable region of the input buffer. Stripped from the game; its copies inlined into
- * sfply_ResetHn verify the body. (PS2 0x1B56A0) */
-Sint32 SFD_GetWritePtr(SFD sfd, SFBUF_RINF *inf) {
-    if (SFLIB_CheckHn(sfd) != 0) {
-        return SFLIB_SetErr(0, 0xFF000134);
-    }
-    return SFTRN_CallTrtTrif(sfd, 0, SFD_TR_GET_WRITE, (Sint32)inf, 0);
+/* Vsync tick for the SFD clock (SFTIM_VbIn). The MW player registers a callback that calls it with
+ * MWSFSVM_EntryIdVfunc, so it runs as an SVM vsync server on the ADXM vsync thread. */
+void SFD_VbIn(void) {
+    SFTIM_VbIn();
 }
 
-/* Hands nbyte bytes at adr to the input driver (driver function 10). Stripped from the game; its
- * copy inlined into sfply_ResetHn verifies the body. (PS2 0x1B5710) */
-Sint32 SFD_AddWritePtr(SFD sfd, Sint32 adr, Sint32 nbyte) {
-    if (SFLIB_CheckHn(sfd) != 0) {
-        return SFLIB_SetErr(0, 0xFF000135);
+/* The handle has nothing to do: its state is not an active one or nothing changed. */
+Bool SFD_IsHnSvrWait(SFD sfd) {
+    Sint32 stat = sfd->stat;
+
+    if (!SFPLY_IS_ACTIVE(stat)) {
+        return TRUE;
     }
-    return SFTRN_CallTrtTrif(sfd, 0, SFD_TR_ADD_WRITE, adr, nbyte);
+    if (sfd->chg_flg != 0) {
+        return FALSE;
+    }
+    return TRUE;
 }
 
-/* The first frame access claims sfd->x58 (0 -> 1); any other value is error 0xFF000207
- * (inferred). (PS2 0x1B5BF0) */
-static inline Sint32 sfply_LockFrmAccess(SFD sfd) {
-    if (sfd->x58 == 0) {
-        sfd->x58 = 1;
-        return 0;
-    }
-    if (sfd->x58 == 1) {
-        return 0;
-    }
-    return SFLIB_SetErr(sfd, 0xFF000207);
-}
+/* No handle has anything to do (drives the MW player's idle hook). */
+Bool SFD_IsSvrWait(void) {
+    SFD *hn = SFLIB_libwork.hn;
+    Sint32 i;
+    SFD sfd;
 
-/* Returns a decoded frame to the video output driver (SFVOM_TR, AddRead) and counts the release
- * while a frame is out (relcnt catches up with getcnt); mwPlyRelCurFrm. */
-Sint32 SFD_RelFrm(SFD sfd, void *frm) {
-    Sint32 ret;
-
-    if (SFLIB_CheckHn(sfd) != 0) {
-        return SFLIB_SetErr(0, 0xFF000137);
-    }
-    ret = sfply_LockFrmAccess(sfd);
-    if (ret != 0) {
-        return ret;
-    }
-    if (sfd->plyinf.relcnt < sfd->plyinf.getcnt) {
-        sfd->plyinf.relcnt++;
-    }
-    return SFTRN_CallTrtTrif(sfd, SFVOM_TR, SFD_TR_ADD_READ, (Sint32)frm, 0);
-}
-
-/* Asks the selected video output driver (SFVOM_TR, GetRead) for the next frame; *frm = 0 when it
- * returns none. Counts the frame when none is out (recording the time of the first) and calls
- * the optional record hook. */
-Sint32 SFD_GetFrm(SFD sfd, void **frm) {
-    Sint32 ret;
-
-    *frm = 0;
-    if (SFLIB_CheckHn(sfd) != 0) {
-        return SFLIB_SetErr(0, 0xFF000136);
-    }
-    ret = sfply_LockFrmAccess(sfd);
-    if (ret != 0) {
-        return ret;
-    }
-    ret = SFTRN_CallTrtTrif(sfd, SFVOM_TR, SFD_TR_GET_READ, (Sint32)frm, 0);
-    if (*frm != 0 && sfd->plyinf.getcnt == sfd->plyinf.relcnt) {
-        if (sfd->plyinf.getcnt == 0) {
-            sfd->frmstat.t0 = fn_803FEA5C();
+    for (i = 0; i < SFD_HN_MAX; i++) {
+        sfd = hn[i];
+        if (SFLIB_CheckHn(sfd) == 0 && !SFD_IsHnSvrWait(sfd)) {
+            return FALSE;
         }
-        sfd->plyinf.getcnt++;
     }
-    if (SFPLY_recordgetfrm != 0) {
-        SFPLY_recordgetfrm(sfd, *frm);
-    }
-    return ret;
+    return TRUE;
 }
 
-/* Matching workaround: stand-in for the stripped SFPLY_GetLastHnCtrlWkSiz and SFPLY_SetPtsmFn. The
- * body is not the original's. It refers to these three .bss objects in storage order right after
- * SFD_GetFrm's SFPLY_recordgetfrm; storing the addresses keeps the references. Without it the .bss
- * objects land in the first-reference order of the surviving functions (measured by compiling
- * without it). Revisit when the stripped code is known. */
-static void sfply_BssOrder(void **out) {
-    out[0] = &sfply_last_hnctrl_wksiz;
-    out[1] = &SFPLY_SetPtsInfo;
-    out[2] = &SFPLY_ResetPtsm;
-}
-
-/* Declares the input finished: sets the terminate flag on the input driver's output buffer so the
- * demuxer/decoders drain and the play ends (linked play, stream-joint starts). */
-Sint32 SFD_TermSupply(SFD sfd) {
-    Sint32 buf;
-
+/* The server of one handle. The MW player's decode server calls it each frame. */
+Sint32 SFD_ExecOne(SFD sfd) {
     if (SFLIB_CheckHn(sfd) != 0) {
-        /* original: reports the same code as SFD_AddWritePtr */
-        return SFLIB_SetErr(0, 0xFF000135);
+        return SFLIB_SetErr(NULL, 0xFF000138);
     }
-    buf = sfd->tr[0].bufout;
-    if (SFBUF_GetTermFlg(sfd, buf) == 1) {
-        return 0;
-    }
-    SFBUF_SetTermFlg(sfd, buf, 1);
-    sfd->chg_flg = 1;
+    sfply_ExecOne(sfd);
     return 0;
 }
 
-static SFD sfply_InitHn(SFD_CREPRM *prm, Sint32 x);
+/* One step of a handle, if anything changed: runs the drivers' servers and then the state's
+ * function, which returns the next state. The time of the step goes to the timer information. */
+static void sfply_ExecOne(SFD sfd) {
+    Sint64 start;
+    Sint32 stat;
 
-/* re-create the handle in place, keeping the user settings (callbacks, speed, seek work, PTS
- * work) */
-Sint32 sfply_ResetHn(SFD sfd) {
+    stat = sfd->stat;
+    if (!SFPLY_IS_ACTIVE(stat)) {
+        return;
+    }
+    if (sfd->chg_flg == 0) {
+        return;
+    }
+    sfd->chg_flg = 0;
+    start = SFTMR_GetTmr();
+    if (stat == SFD_STAT_PREP || stat == SFD_STAT_STBY || stat == SFD_STAT_PLAYING) {
+        sfply_ExecOneSub(sfd);
+    }
+    stat = sfd->stat;
+    switch (stat) {
+    case SFD_STAT_NONE:
+        break;
+    case SFD_STAT_STOP:
+        stat = sfply_StatStop(sfd);
+        break;
+    case SFD_STAT_PREP:
+        stat = sfply_StatPrep(sfd);
+        break;
+    case SFD_STAT_STBY:
+        stat = sfply_StatStby(sfd);
+        break;
+    case SFD_STAT_PLAYING:
+        stat = sfply_StatPlay(sfd);
+        break;
+    case SFD_STAT_PLAYEND:
+        stat = sfply_StatFin(sfd);
+        break;
+    }
+    sfd->stat = stat;
+    SFTMR_AddTsum(&sfd->tmrinf.svr, SFTMR_GetTmr() - start);
+}
+
+/* (PS2 0x1B3C50) */
+static void sfply_ExecOneSub(SFD sfd) {
+    sfply_TrExecServer(sfd);
+    SFSEE_ExecServer(sfd);
+}
+
+/* (PS2 0x1B3C78) */
+static Sint32 sfply_TrExecServer(SFD sfd) {
+    return SFTRN_CallTrSetup(sfd, SFD_TR_EXEC_SERVER);
+}
+
+/* Any request but the one to stop starts the preparation. (PS2 0x1B3C90) */
+static Sint32 sfply_StatStop(SFD sfd) {
+    Sint32 stat = sfd->stat;
+
+    switch (sfd->req) {
+    case SFD_REQ_PREP:
+    case SFD_REQ_STBY:
+    case SFD_REQ_START:
+    case SFD_REQ_END:
+        stat = SFD_STAT_PREP;
+        break;
+    }
+    return stat;
+}
+
+/* The preparation ends when both selected streams are prepared. */
+static Sint32 sfply_StatPrep(SFD sfd) {
+    Sint32 req;
+    Sint32 stat;
+
+    stat = sfd->stat;
+    req = sfd->req;
+    if (!sfply_IsPrepEnd(sfd)) {
+        return stat;
+    }
+    sfply_AdjustPrepEnd(sfd);
+    switch (req) {
+    case SFD_REQ_PREP:
+        stat = SFD_STAT_PREP;
+        break;
+    case SFD_REQ_STBY:
+        stat = SFD_STAT_STBY;
+        break;
+    case SFD_REQ_START:
+    case SFD_REQ_END:
+        if (sfply_IsStartSync(sfd)) {
+            sfply_TrStart(sfd);
+            stat = SFD_STAT_PLAYING;
+        } else {
+            stat = SFD_STAT_STBY;
+        }
+        break;
+    }
+    return stat;
+}
+
+/* The outputs of both selected streams are prepared, or their streams have ended already.
+ * (PS2 0x1B3D80) */
+static Bool sfply_IsPrepEnd(SFD sfd) {
+    Bool vprep;
+    Bool aprep;
+    Bool prep;
+    Bool term;
+
+    if (SFSET_GetCond(sfd, SFD_COND_VIDEO_ON) == 0) {
+        vprep = TRUE;
+    } else {
+        prep = SFTRN_GetPrepFlg(sfd, SFVOM_TR);
+        term = SFTRN_GetTermFlg(sfd, SFVOM_TR);
+        vprep = prep | term;
+    }
+    if (SFSET_GetCond(sfd, SFD_COND_AUDIO_ON) == 0) {
+        aprep = TRUE;
+    } else {
+        prep = SFTRN_GetPrepFlg(sfd, SFAOAP_TR);
+        term = SFTRN_GetTermFlg(sfd, SFAOAP_TR);
+        aprep = prep | term;
+    }
+    if (vprep == 0 || aprep == 0) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+/* Now it is known which streams the input has: adjusts the conditions that depend on it.
+ * (PS2 0x1B3E30) */
+static void sfply_AdjustPrepEnd(SFD sfd) {
+    sfply_FixAvPlay(sfd);
+    sfply_AdjustSyncMode(sfd);
+    sfply_AdjustEtrg(sfd);
+}
+
+/* Switches a selected stream off when no data of it came. (PS2 0x1B3E60) */
+static void sfply_FixAvPlay(SFD sfd) {
+    Sint32 *cond = sfd->cond;
+
+    if (cond[SFD_COND_VIDEO_ON] == 1 && SFBUF_GetWTot(sfd, SFBUF_VIDEO) == 0 &&
+        SFBUF_GetRTot(sfd, SFBUF_VIDEO) == 0) {
+        cond[SFD_COND_VIDEO_ON] = 0;
+    }
+    if (cond[SFD_COND_AUDIO_ON] == 1 && SFBUF_GetWTot(sfd, SFBUF_AUDIO) == 0 &&
+        SFBUF_GetRTot(sfd, SFBUF_AUDIO) == 0) {
+        cond[SFD_COND_AUDIO_ON] = 0;
+    }
+    SFSEE_FixAvPlay(sfd, cond[SFD_COND_VIDEO_ON], cond[SFD_COND_AUDIO_ON]);
+}
+
+/* The clock (SFD_COND_SYNCMODE) cannot be that of a stream that is switched off.
+ * (PS2 0x1B3F08) */
+static void sfply_AdjustSyncMode(SFD sfd) {
+    Sint32 *cond = sfd->cond;
+
+    if (cond[SFD_COND_AUDIO_ON] == 0 && cond[SFD_COND_SYNCMODE] == SFD_SYNCMODE_AUDIO) {
+        SFSET_SetCond(sfd, SFD_COND_SYNCMODE, SFD_SYNCMODE_VSYNC);
+    }
+    if (cond[SFD_COND_VIDEO_ON] == 0 && cond[SFD_COND_SYNCMODE] == SFD_SYNCMODE_VSYNC) {
+        SFSET_SetCond(sfd, SFD_COND_SYNCMODE, SFD_SYNCMODE_AUDIO);
+    }
+}
+
+/* Decides which streams have to end for the playback to end (SFD_COND_ETRG).
+ * (PS2 0x1B3F90) */
+static void sfply_AdjustEtrg(SFD sfd) {
+    Sint32 *cond = sfd->cond;
+    Sint32 sel;
+    Sint32 etrg;
+
+    sel = 0;
+    if (cond[SFD_COND_AUDIO_ON] == 1) {
+        sel |= 1;
+    }
+    if (cond[SFD_COND_VIDEO_ON] == 1) {
+        sel |= 2;
+    }
+    switch (sel) {
+    case 1:
+        etrg = SFD_ETRG_AUDIO;
+        break;
+    case 2:
+        etrg = SFD_ETRG_VIDEO;
+        break;
+    case 3:
+        etrg = SFSET_GetCond(sfd, SFD_COND_ETRG);
+        if (etrg == SFD_ETRG_BOTH) {
+            if (UTY_IsTmrVoid() || SFSET_GetCond(sfd, SFD_COND_TST_FLG) == 0) {
+                etrg = SFD_ETRG_EITHER;
+            }
+        }
+        break;
+    default:
+        etrg = SFD_ETRG_EITHER;
+        break;
+    }
+    SFSET_SetCond(sfd, SFD_COND_ETRG, etrg);
+}
+
+/* Waits for the request to start and for the start condition. (PS2 0x1B4058) */
+static Sint32 sfply_StatStby(SFD sfd) {
+    Sint32 stat = sfd->stat;
+
+    switch (sfd->req) {
+    case SFD_REQ_PREP:
+        stat = SFD_STAT_PREP;
+        break;
+    case SFD_REQ_STBY:
+        stat = SFD_STAT_STBY;
+        break;
+    case SFD_REQ_START:
+    case SFD_REQ_END:
+        if (sfply_IsStartSync(sfd)) {
+            sfply_TrStart(sfd);
+            stat = SFD_STAT_PLAYING;
+        }
+        break;
+    }
+    return stat;
+}
+
+/* Playback: looks whether it ends, and whether it has to wait for data. */
+static Sint32 sfply_StatPlay(SFD sfd) {
+    Sint32 stat;
+
+    if (sfply_ChkFin(sfd) != 0) {
+        return sfd->stat;
+    }
+    if (sfply_ChkBpa(sfd) != 0) {
+        return sfd->stat;
+    }
+    stat = sfd->stat;
+    switch (sfd->req) {
+    case SFD_REQ_PREP:
+    case SFD_REQ_STBY:
+    case SFD_REQ_START:
+        break;
+    case SFD_REQ_END:
+        stat = SFD_STAT_PLAYEND;
+        break;
+    }
+    return stat;
+}
+
+/* (PS2 0x1B4168) */
+static Sint32 sfply_StatFin(SFD sfd) {
+    return sfd->stat;
+}
+
+/* The playback may start. With SFD_COND_IGNORE_TIME the vsyncs of SFD_COND_START_WAIT have to pass
+ * first. (PS2 0x1B4170) */
+static Bool sfply_IsStartSync(SFD sfd) {
+    Sint32 *cond = sfd->cond;
+    SFTIM_WORK *tim = &sfd->tim;
+
+    if (cond[SFD_COND_IGNORE_TIME] == 0) {
+        return TRUE;
+    }
+    if (cond[SFD_COND_VIDEO_ON] == 0) {
+        return TRUE;
+    }
+    if (tim->x2b0 != 0) {
+        return TRUE;
+    }
+    if (tim->vcnt >= cond[SFD_COND_START_WAIT]) {
+        return TRUE;
+    }
+    if (sfply_IsEtrg(sfd)) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* Starts and ends the pause of the playback while there is too little data. (PS2 0x1B41D8) */
+static Sint32 sfply_ChkBpa(SFD sfd) {
+    SFD_PLYINF *plyinf = &sfd->plyinf;
+    Sint32 cs;
+    Sint32 err;
+
+    SFLIB_LockCs(&cs);
+    err = 0;
+    if (plyinf->bpa == 0) {
+        if (sfply_IsBpaOn(sfd)) {
+            plyinf->bpa = 1;
+            plyinf->nbpa++;
+            err = SFPL2_Pause(sfd, 1);
+        }
+    } else {
+        if (sfply_IsBpaOff(sfd)) {
+            plyinf->bpa = 0;
+            err = SFPL2_Pause(sfd, 0);
+        }
+    }
+    SFLIB_UnlockCs(&cs);
+    return err;
+}
+
+/* The playback has run out of data: neither the audio nor the system buffer has any, the video
+ * buffer has too little, and the clock has come close to the time of the decoded data. */
+static Bool sfply_IsBpaOn(SFD sfd) {
+    SFTIM_WORK *tim = SFD_TIM(sfd);
+    Sint32 time;
+    Sint32 tunit;
+    Sint32 limit;
+    Sint32 limit_tunit;
+
+    if (SFSET_GetCond(sfd, SFD_COND_BPA) == 0) {
+        return FALSE;
+    }
+    if (SFSET_GetCond(sfd, SFD_COND_SYNCMODE) == SFD_SYNCMODE_NONE) {
+        return FALSE;
+    }
+    if (sfd->pause_sw != 0) {
+        return FALSE;
+    }
+    if (sfd->stat != SFD_STAT_PLAYING) {
+        return FALSE;
+    }
+    if (sfply_IsAnyoneTerm(sfd)) {
+        return FALSE;
+    }
+    if (SFSET_GetCond(sfd, SFD_COND_VIDEO_ON) == 1 && sfd->plyinf.vin_empty == 0) {
+        return FALSE;
+    }
+    if (SFSET_GetCond(sfd, SFD_COND_AUDIO_ON) == 1 && SFBUF_RingGetDataSiz(sfd, SFBUF_AUDIO) > 0) {
+        return FALSE;
+    }
+    if (SFTRN_IsSetup(sfd, SFMPS_TR) && SFBUF_RingGetDataSiz(sfd, SFBUF_SYSTEM) > 0) {
+        return FALSE;
+    }
+    if (SFSET_GetCond(sfd, SFD_COND_VIDEO_ON) == 1) {
+        if (sfply_EnoughViData(sfd)) {
+            return FALSE;
+        }
+    }
+    SFTIM_GetTime(sfd, &time, &tunit);
+    limit = tim->dec_ftime;
+    limit_tunit = tim->dec_ftunit;
+    limit -= UTY_MulDiv(SFSET_GetCond(sfd, SFD_COND_BPA_ON_LIMIT), limit_tunit, 1000000);
+    if (time <= 0 || limit <= 0) {
+        return FALSE;
+    }
+    if (SFD_CmpTime(time, tunit, limit, limit_tunit)) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+/* A stream has ended, there is enough data again, or the clock is far enough behind the time of the
+ * decoded data. (PS2 0x1B4408) */
+static Bool sfply_IsBpaOff(SFD sfd) {
+    SFTIM_WORK *tim = SFD_TIM(sfd);
+    Sint32 time;
+    Sint32 tunit;
+    Sint32 limit;
+    Sint32 limit_tunit;
+
+    if (sfply_IsAnyoneTerm(sfd)) {
+        return TRUE;
+    }
+    if (SFSET_GetCond(sfd, SFD_COND_VIDEO_ON) == 1) {
+        if (sfply_EnoughViData(sfd)) {
+            return TRUE;
+        }
+    }
+    if (SFSET_GetCond(sfd, SFD_COND_AUDIO_ON) == 1) {
+        if (sfply_EnoughAiData(sfd)) {
+            return TRUE;
+        }
+    }
+    SFTIM_GetTime(sfd, &time, &tunit);
+    limit = tim->dec_ftime;
+    limit_tunit = tim->dec_ftunit;
+    limit -= UTY_MulDiv(SFSET_GetCond(sfd, SFD_COND_BPA_OFF_LIMIT), limit_tunit, 1000000);
+    if (SFD_CmpTime(time, tunit, limit, limit_tunit)) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* A selected output or one of the buffers has reached its end. (PS2 0x1B44E8) */
+static Bool sfply_IsAnyoneTerm(SFD sfd) {
+    Sint32 i;
+
+    if (SFSET_GetCond(sfd, SFD_COND_VIDEO_ON) && SFTRN_GetTermFlg(sfd, SFVOM_TR)) {
+        return TRUE;
+    }
+    if (SFSET_GetCond(sfd, SFD_COND_AUDIO_ON) && SFTRN_GetTermFlg(sfd, SFAOAP_TR)) {
+        return TRUE;
+    }
+    for (i = 0; i < SFD_BUF_NUM; i++) {
+        if (SFBUF_GetTermFlg(sfd, i)) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+/* The video decoder's input buffer is filled to 80 % or has the amount of SFD_COND_ENOUGH_VIDATA.
+ * (PS2 0x1B4588) */
+static Bool sfply_EnoughViData(SFD sfd) {
+    SFBUF_RING *ring = &sfd->buf[sfd->tr[SFMPV_TR].bufin].u.ring;
+    Sint32 ndata;
+
+    ndata = SJ_GetNumData(ring->sup.sj, SJ_LIN_DATA);
+    if (ndata >= ring->sup.size * 80 / 100 || ndata >= SFSET_GetCond(sfd, SFD_COND_ENOUGH_VIDATA)) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* The audio decoder's input buffer is filled to 80 %. (PS2 0x1B4640) */
+static Bool sfply_EnoughAiData(SFD sfd) {
+    SFBUF_RING *ring = &sfd->buf[sfd->tr[SFADXT_TR].bufin].u.ring;
+    Sint32 ndata;
+
+    ndata = SJ_GetNumData(ring->sup.sj, SJ_LIN_DATA);
+    if (ndata >= ring->sup.size * 80 / 100) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* Ends the playback at the user's end time, at the end of the streams, when the clock stands still
+ * and at the automatic stop time. (PS2 0x1B46C0) */
+static Sint32 sfply_ChkFin(SFD sfd) {
+    if (sfply_IsEtime(sfd) || sfply_IsEtrg(sfd) || sfply_IsStagnant(sfd) ||
+        sfply_IsPlayTimeAutoStop(sfd)) {
+        return sfply_Fin(sfd);
+    }
+    return 0;
+}
+
+/* The user's end time (SFD_COND_ETIME) is reached. (PS2 0x1B4730) */
+static Bool sfply_IsEtime(SFD sfd) {
+    Sint32 *cond = sfd->cond;
+    Sint32 time;
+    Sint32 tunit;
+    Sint32 etime = cond[SFD_COND_ETIME];
+    Sint32 etime_tunit = cond[SFD_COND_ETIME_UNIT];
+
+    if (etime == SFD_ETIME_NONE) {
+        return FALSE;
+    }
+    SFTIM_GetTime(sfd, &time, &tunit);
+    if (time < 0) {
+        return FALSE;
+    }
+    if (UTY_CmpTime(time, tunit, etime, etime_tunit) != 0) {
+        return FALSE;
+    }
+    return TRUE;
+}
+
+/* The streams have ended whose end is the end of the playback (SFD_COND_ETRG). (PS2 0x1B47A0) */
+static Bool sfply_IsEtrg(SFD sfd) {
+    Sint32 *cond = sfd->cond;
+    Bool vterm;
+    Bool aterm;
+    Bool etrg;
+
+    if (cond[SFD_COND_AUDIO_ON] == 0 && cond[SFD_COND_VIDEO_ON] == 0) {
+        return TRUE;
+    }
+    etrg = FALSE;
+    vterm = SFTRN_GetTermFlg(sfd, SFVOM_TR);
+    aterm = SFTRN_GetTermFlg(sfd, SFAOAP_TR);
+    switch (SFSET_GetCond(sfd, SFD_COND_ETRG)) {
+    case SFD_ETRG_AUDIO:
+        etrg = aterm;
+        break;
+    case SFD_ETRG_VIDEO:
+        etrg = vterm;
+        break;
+    case SFD_ETRG_EITHER:
+        etrg = aterm | vterm;
+        break;
+    case SFD_ETRG_BOTH:
+        etrg = aterm & vterm;
+        break;
+    }
+    return etrg;
+}
+
+/* The clock stands still although nothing is paused. (PS2 0x1B4868) */
+static Bool sfply_IsStagnant(SFD sfd) {
+    SFD_PLYINF *plyinf = &sfd->plyinf;
+
+    if (sfd->stat != SFD_STAT_PLAYING || sfd->pause_sw == 1 || plyinf->bpa == 1) {
+        return FALSE;
+    }
+    if (SFTIM_IsStagnant(sfd)) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* The clock has reached the automatic stop time (SFD_COND_LIMIT_TIME).
+ * (PS2 0x1B48C0) */
+static Bool sfply_IsPlayTimeAutoStop(SFD sfd) {
+    SFD_PLYINF *plyinf = &sfd->plyinf;
+    Sint32 time;
+    Sint32 tunit;
+
+    if (sfd->stat != SFD_STAT_PLAYING || sfd->pause_sw == 1 || plyinf->bpa == 1) {
+        return FALSE;
+    }
+    if (SFTIM_GetTimeSub(sfd, &time, &tunit) != 0) {
+        return FALSE;
+    }
+    if (time < 0) {
+        return FALSE;
+    }
+    if (SFD_CmpTime(SFSET_GetCond(sfd, SFD_COND_LIMIT_TIME), 1000, time, tunit)) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* Stops the outputs and requests the end state. (PS2 0x1B4950) */
+static Sint32 sfply_Fin(SFD sfd) {
+    Sint32 err;
+
+    err = sfply_TrStop(sfd);
+    if (err != 0) {
+        return err;
+    }
+    sfd->req = SFD_REQ_END;
+    SFPLY_CalcAverageFps(sfd);
+    return 0;
+}
+
+/* Creates a handle in the memory of the parameters. The MW player calls it in mwsfcre_CreateSfd. */
+SFD SFD_Create(SFD_CREPRM *prm, Sint32 x) {
+    SFD *hn = SFLIB_libwork.hn;
+    SFD sfd;
+    Sint32 no;
+
+    if (sfply_ChkCrePara(prm) != 0) {
+        return NULL;
+    }
+    no = sfply_SearchFreeHn();
+    if (no == -1) {
+        SFLIB_SetErr(NULL, 0xFF000206);
+        return NULL;
+    }
+    sfd = sfply_InitHn(prm, x);
+    hn[no] = sfd;
+    return sfd;
+}
+
+/* (PS2 0x1B4AE8) */
+static Sint32 sfply_ChkCrePara(SFD_CREPRM *prm) {
+    if (prm->adr == 0) {
+        return SFLIB_SetErr(NULL, 0xFF000204);
+    }
+    if ((Uint32)prm->hnwksiz < SFD_HNWORK_MIN) {
+        return SFLIB_SetErr(NULL, 0xFF000205);
+    }
+    return 0;
+}
+
+/* (PS2 0x1B4B50) */
+static Sint32 sfply_SearchFreeHn(void) {
+    SFD *hn = SFLIB_libwork.hn;
+    Sint32 i;
+
+    for (i = 0; i < SFD_HN_MAX; i++) {
+        if (hn[i] == NULL) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/* Builds a handle at the first 32-byte boundary of the work area: a copy of the creation
+ * parameters, the library's conditions, and the work of the clock, of the 8 buffers, of the 9
+ * drivers and of the seek support. All handles need work areas of the same size. */
+static SFD sfply_InitHn(SFD_CREPRM *prm, Sint32 x) {
+    void *work = prm->hnwork;
+    Sint32 wksiz = prm->hnwksiz;
+    Uint32 ndword = (Uint32)wksiz / 4;
+    SFD sfd;
+
+    if (work == NULL) {
+        return NULL;
+    }
+    if (wksiz <= 0 || (Uint32)wksiz > SFD_HNCTRL_WKSIZ_MAX) {
+        return NULL;
+    }
+    if (sfply_last_hnctrl_wksiz != 0 && sfply_last_hnctrl_wksiz != wksiz) {
+        return NULL;
+    }
+    sfply_last_hnctrl_wksiz = wksiz;
+    UTY_MemsetDword(work, 0, ndword);
+    sfd = (SFD)(((Uint32)work + 31) & ~31);
+    sfd->stat = sfd->req = SFD_STAT_NONE; /* SFD_REQ_NONE is 0 as well */
+    prm->adr = (prm->adr + 31) & ~31;
+    sfd->prm = *prm;
+    sfd->chg_flg = 1;
+    sfd->pause_sw = 0;
+    sfd->pause_cnt = 0;
+    sfd->frmaccess = SFD_FRMACCESS_NONE;
+    sfd->next_frmid = 0;
+    SFHDS_InitFhd(&sfd->fhd);
+    sfply_InitMvInf(&sfd->mvinf);
+    sfply_InitPlyInf(&sfd->plyinf);
+    sfply_InitTmrInf(&sfd->tmrinf);
+    SFLIB_InitErrInf(&sfd->err);
+    MEM_Copy(sfd->cond, SFLIB_libwork.cond, sizeof(sfd->cond));
+    MEM_Copy(sfd->cond_def, SFLIB_libwork.cond, sizeof(sfd->cond_def));
+    SFTIM_InitHn(sfd, &sfd->tim);
+    if (SFBUF_InitHn(sfd, sfd->buf, prm) != 0) {
+        return NULL;
+    }
+    SFTRN_InitHn(sfd, sfd->tr, prm, x);
+    SFSEE_InitHn(&sfd->see);
+    if (sfply_TrCreate(sfd) != 0) {
+        return NULL;
+    }
+    sfd->req = SFD_REQ_STOP;
+    sfd->stat = SFD_STAT_STOP;
+    return sfd;
+}
+
+/* (PS2 0x1B4DC0) */
+static void sfply_InitMvInf(SFD_MVINF *mvinf) {
+    UTY_MemsetDword(mvinf, 0, sizeof(*mvinf) / 4);
+    mvinf->width = 0;
+    mvinf->height = 0;
+    mvinf->mb_width = 0;
+    mvinf->mb_height = 0;
+    mvinf->bitrate = 0;
+    mvinf->picrate = 0;
+    mvinf->mux_rate = 0;
+    mvinf->fixflg = 1;
+    mvinf->vbvbufsiz = 0;
+    mvinf->numelem_aud = -1;
+    mvinf->numelem_vid = -1;
+    mvinf->numelem_prv = -1;
+}
+
+/* (PS2 0x1B4E28) */
+static void sfply_InitPlyInf(SFD_PLYINF *plyinf) {
+    UTY_MemsetDword(plyinf, 0, sizeof(*plyinf) / 4);
+    plyinf->ndecpic = 0;
+    plyinf->nskippic = 0;
+    plyinf->dctcnt0 = 0;
+    plyinf->dctcnt1 = 0;
+    plyinf->nskipemptyb = 0;
+    plyinf->getcnt = 0;
+    plyinf->relcnt = 0;
+    plyinf->bpa = 0;
+    plyinf->nbpa = 0;
+    plyinf->vin_empty = 0;
+    plyinf->nofrm = 0;
+    plyinf->x30 = 0;
+    sfply_InitFlowCnt(&plyinf->system);
+    sfply_InitFlowCnt(&plyinf->video);
+    sfply_InitFlowCnt(&plyinf->audio);
+    sfply_InitFlowCnt(&plyinf->adxtin);
+}
+
+/* (PS2 0x1B4EA0) */
+static void sfply_InitFlowCnt(SFD_FLOWCNT *flowcnt) {
+    flowcnt->supplied = 0;
+    flowcnt->consumed = 0;
+    flowcnt->discarded = 0;
+}
+
+/* (PS2 0x1B4EB0) */
+static void sfply_InitTmrInf(SFD_TMRINF *tmrinf) {
+    Sint32 i;
+
+    UTY_MemsetDword(tmrinf, 0, sizeof(*tmrinf) / 4);
+    for (i = 0; i < 5; i++) {
+        SFTMR_InitTsum(&tmrinf->dec[i]);
+    }
+    SFTMR_InitTsum(&tmrinf->svr);
+    tmrinf->start = 0;
+    tmrinf->end = 0;
+    tmrinf->tunit = 0;
+    tmrinf->nfrm = 0;
+    tmrinf->average_fps = 0.0f;
+}
+
+/* Counts decoded pictures and calls the function of SFD_COND_DEC_EXEC_CB. */
+void SFPLY_AddDecPic(SFD sfd, Sint32 n, Sint32 pic_type) {
+    SFD_PLYINF *plyinf = &sfd->plyinf;
+    SFPLY_PICFN func;
+
+    plyinf->ndecpic += n;
+    func = (SFPLY_PICFN)SFSET_GetCond(sfd, SFD_COND_DEC_EXEC_CB);
+    if (func != NULL) {
+        func(sfd, pic_type, plyinf);
+    }
+}
+
+/* Counts skipped pictures and calls the function of SFD_COND_DEC_SKIP_CB. */
+void SFPLY_AddSkipPic(SFD sfd, Sint32 n, Sint32 pic_type) {
+    SFD_PLYINF *plyinf = &sfd->plyinf;
+    SFPLY_PICFN func;
+
+    plyinf->nskippic += n;
+    func = (SFPLY_PICFN)SFSET_GetCond(sfd, SFD_COND_DEC_SKIP_CB);
+    if (func != NULL) {
+        func(sfd, pic_type, plyinf);
+    }
+}
+
+/* (PS2 0x1B4FF8) */
+static Sint32 sfply_TrCreate(SFD sfd) {
+    return SFTRN_CallTrSetup(sfd, SFD_TR_CREATE);
+}
+
+/* Returns the error of the drivers, which mwsfdcre.c looks at. */
+Sint32 SFD_Destroy(SFD sfd) {
+    SFD *hn;
+    Sint32 err;
+    Sint32 i;
+
+    if (SFLIB_CheckHn(sfd) != 0) {
+        return SFLIB_SetErr(NULL, 0xFF000131);
+    }
+    SFPLY_Stop(sfd);
+    SFHDS_FinishFhd(&sfd->fhd);
+    SFBUF_DestroySj(sfd);
+    err = sfply_TrDestroy(sfd);
+    hn = SFLIB_libwork.hn;
+    for (i = 0; i < SFD_HN_MAX; i++) {
+        if (hn[i] == sfd) {
+            hn[i] = NULL;
+        }
+    }
+    return err;
+}
+
+/* (PS2 0x1B50B0) */
+static Sint32 sfply_TrDestroy(SFD sfd) {
+    sfd->stat = SFD_STAT_NONE;
+    sfd->req = SFD_REQ_NONE;
+    return SFTRN_CallTrSetup(sfd, SFD_TR_DESTROY);
+}
+
+/* Requests the playback. The states up to it follow as the streams are prepared. With
+ * SFD_COND_HEAD_ANALY the request goes to the standby state only. */
+Sint32 SFD_Start(SFD sfd) {
+    Sint32 err;
+
+    if (SFLIB_CheckHn(sfd) != 0) {
+        return SFLIB_SetErr(NULL, 0xFF000132);
+    }
+    if (SFSET_GetCond(sfd, SFD_COND_HEAD_ANALY) == 1) {
+        err = SFPL2_Standby(sfd);
+    } else {
+        err = sfply_Start(sfd);
+    }
+    sfd->chg_flg = 1;
+    return err;
+}
+
+/* (PS2 0x1B5158) */
+static Sint32 sfply_Start(SFD sfd) {
+    sfd->req = SFD_REQ_START;
+    return 0;
+}
+
+/* (PS2 0x1B5168) */
+static Sint32 sfply_TrStart(SFD sfd) {
+    return SFTRN_CallTrtTrif(sfd, SFAOAP_TR, SFD_TR_START, 0, 0);
+}
+
+Sint32 SFD_Stop(SFD sfd) {
+    Sint32 err;
+
+    if (SFLIB_CheckHn(sfd) != 0) {
+        return SFLIB_SetErr(NULL, 0xFF000133);
+    }
+    err = SFPLY_Stop(sfd);
+    sfd->chg_flg = 1;
+    return err;
+}
+
+/* Stops the outputs and sets the handle up again, so that it is ready for the next start. The seek
+ * support uses it as well in the PlayStation 2 release. (PS2 0x1B51E8) */
+Sint32 SFPLY_Stop(SFD sfd) {
+    Sint32 err;
+
+    if (sfd->stat == SFD_STAT_STOP) {
+        return 0;
+    }
+    err = sfply_TrStop(sfd);
+    if (err != 0) {
+        return err;
+    }
+    sfd->req = SFD_REQ_NONE;
+    sfd->stat = SFD_STAT_NONE;
+    SFPLY_SetResetFlg(1);
+    err = sfply_ResetHn(sfd);
+    SFPLY_SetResetFlg(0);
+    if (err != 0) {
+        return err;
+    }
+    return 0;
+}
+
+/* (PS2 0x1B5250) */
+void SFPLY_SetResetFlg(Sint32 flg) {
+    SFLIB_libwork.resetpara.flg = flg;
+}
+
+/* A handle is being set up again: the drivers' create and destroy functions keep some of their
+ * settings then. */
+Sint32 SFPLY_GetResetFlg(void) {
+    return SFLIB_libwork.resetpara.flg;
+}
+
+/* (PS2 0x1B5270) */
+static Sint32 sfply_TrStop(SFD sfd) {
+    Sint32 err;
+
+    if (sfd->stat == SFD_STAT_PLAYING) {
+        err = SFTRN_CallTrtTrif(sfd, SFAOAP_TR, SFD_TR_STOP, 0, 0);
+        if (err != 0) {
+            return err;
+        }
+    }
+    sfd->stat = SFD_STAT_STOP;
+    sfd->req = SFD_REQ_STOP;
+    return 0;
+}
+
+/* Destroys the handle and creates it again in the same memory; what the user has set is kept: the
+ * conditions, the callbacks, the speed, the seek work and the PTS work. */
+static Sint32 sfply_ResetHn(SFD sfd) {
     Sint32 nmpv;
     SFD_CREPRM prm;
     Sint32 cond[SFD_COND_NUM];
@@ -190,12 +1086,13 @@ Sint32 sfply_ResetHn(SFD sfd) {
     Sint32 tottime;
     Sint32 tunit;
     Sint32 seekpos;
+    SFPTS_QUE *ptsque;
     SFPTS_ENT *ptsent;
     Sint32 ptssiz;
     Sint32 ret;
 
     prm = sfd->prm;
-    keepsup = sfd->cond[8];
+    keepsup = sfd->cond[SFD_COND_KEEP_SUP];
     if (keepsup) {
         SFD_GetWritePtr(sfd, &inf);
         supadr = inf.rsv[1];
@@ -204,15 +1101,15 @@ Sint32 sfply_ResetHn(SFD sfd) {
     SFBUF_DestroySj(sfd);
     errobj = sfd->err.obj;
     errfn = sfd->err.fn;
-    usrtimefn = SFD_TIM(sfd)->timefn[4];
-    extfn = SFD_TIM(sfd)->extfn;
-    extwrap = SFD_TIM(sfd)->ext_wrap;
-    extobj = SFD_TIM(sfd)->ext_obj;
-    isskipfn = SFD_TIM(sfd)->isskipfn;
-    speed = SFD_TIM(sfd)->speed;
-    ptsm = SFD_TIM(sfd)->ptsm;
+    usrtimefn = sfd->tim.timefn[SFD_SYNCMODE_USRTIME];
+    extfn = sfd->tim.extfn;
+    extwrap = sfd->tim.ext_wrap;
+    extobj = sfd->tim.ext_obj;
+    isskipfn = sfd->tim.isskipfn;
+    speed = sfd->tim.speed;
+    ptsm = sfd->tim.ptsm;
     see = sfd->see.wk;
-    if (see != 0) {
+    if (see != NULL) {
         byterate = see->byterate;
         fsize = see->fsize;
         tottime = see->tottime;
@@ -225,19 +1122,18 @@ Sint32 sfply_ResetHn(SFD sfd) {
         fsize = 0;
         byterate = 0;
     }
-    ptssiz = sfd->buf[1].u.ring.ptsque.num * sizeof(SFPTS_ENT);
-    ptsent = sfd->buf[1].u.ring.ptsque.ent;
+    ptsque = &sfd->buf[SFBUF_VIDEO].u.ring.ptsque;
+    ptsent = ptsque->ent;
+    ptssiz = ptsque->num * sizeof(SFPTS_ENT);
     nmpv = SFMPV_SaveCond(sfd, mpvcond, sizeof(mpvcond));
-    sfd->stat = SFD_STAT_NONE;
-    sfd->req = SFD_REQ_NONE;
-    ret = SFTRN_CallTrSetup(sfd, SFD_TR_DESTROY);
+    ret = sfply_TrDestroy(sfd);
     if (ret != 0) {
         return ret;
     }
     MEM_Copy(cond, sfd->cond_def, sizeof(cond));
     sfd = sfply_InitHn(&prm, 0);
-    if (sfd == 0) {
-        return SFLIB_SetErr(0, 0xFF000202);
+    if (sfd == NULL) {
+        return SFLIB_SetErr(NULL, 0xFF000202);
     }
     MEM_Copy(sfd->cond, cond, sizeof(cond));
     MEM_Copy(sfd->cond_def, cond, sizeof(cond));
@@ -253,842 +1149,189 @@ Sint32 sfply_ResetHn(SFD sfd) {
         }
         SFD_TermSupply(sfd);
     }
-    if (errfn != 0) {
+    if (errfn != NULL) {
         SFD_SetErrFn(sfd, errfn, errobj);
     }
-    if (usrtimefn != 0) {
+    if (usrtimefn != NULL) {
         SFD_SetUsrTimeFn(sfd, usrtimefn);
     }
-    if (extfn != 0) {
+    if (extfn != NULL) {
         SFD_SetExtClockFn(sfd, extfn, extwrap, extobj);
     }
-    if (isskipfn != 0) {
+    if (isskipfn != NULL) {
         SFD_SetUsrIsSkipFn(sfd, isskipfn);
     }
     if (speed != 1000) {
         SFD_SetSpeed(sfd, speed);
     }
-    if (ptsm.x00 != 0) {
-        SFD_TIM(sfd)->ptsm = ptsm;
-        if (SFPLY_ResetPtsm != 0) {
+    if (ptsm.x00 != NULL) {
+        sfd->tim.ptsm = ptsm;
+        if (SFPLY_ResetPtsm != NULL) {
             SFPLY_ResetPtsm(&ptsm);
         }
     }
-    if (see != 0) {
+    if (see != NULL) {
         SFD_EntrySeek(sfd, see);
         SFD_SetByteRate(sfd, byterate);
         SFD_SetFileSize(sfd, fsize);
         SFD_SetTotTime(sfd, tottime, tunit);
         SFD_SetSeekPos(sfd, seekpos);
     }
-    if (ptsent != 0) {
+    if (ptsent != NULL) {
         SFD_SetVideoPts(sfd, ptsent, ptssiz);
     }
     return 0;
 }
 
-/* 1 while SFPLY_Stop is re-creating a handle (the drivers' Destroy/Create see it). */
-Sint32 SFPLY_GetResetFlg(void) {
-    return SFLIB_libwork.x1fc;
+/* Writable region of the input buffer. (PS2 0x1B56A0) */
+Sint32 SFD_GetWritePtr(SFD sfd, SFBUF_RINF *inf) {
+    if (SFLIB_CheckHn(sfd) != 0) {
+        return SFLIB_SetErr(NULL, 0xFF000134);
+    }
+    return SFTRN_CallTrtTrif(sfd, SFMEM_TR, SFD_TR_GET_WRITE, (Sint32)inf, 0);
 }
 
-/* stop the output drivers of a playing handle (PS2 0x1B5270) */
-static Sint32 sfply_TrStop(SFD sfd) {
-    Sint32 ret;
-
-    if (sfd->stat == SFD_STAT_PLAYING) {
-        ret = SFTRN_CallTrtTrif(sfd, SFAOAP_TR, SFD_TR_STOP, 0, 0);
-        if (ret != 0) {
-            return ret;
-        }
+/* Hands nbyte bytes at adr to the input driver. (PS2 0x1B5710) */
+Sint32 SFD_AddWritePtr(SFD sfd, Sint32 adr, Sint32 nbyte) {
+    if (SFLIB_CheckHn(sfd) != 0) {
+        return SFLIB_SetErr(NULL, 0xFF000135);
     }
-    sfd->stat = SFD_STAT_STOP;
-    sfd->req = SFD_REQ_STOP;
-    return 0;
+    return SFTRN_CallTrtTrif(sfd, SFMEM_TR, SFD_TR_ADD_WRITE, adr, nbyte);
 }
 
-/* Stops and resets the handle. In the PlayStation 2 release this function is not static: SFD_Seek
- * of the seek support calls it, too. (PS2 0x1B51E8) */
-static Sint32 SFPLY_Stop(SFD sfd) {
-    Sint32 ret;
-
-    if (sfd->stat == SFD_STAT_STOP) {
-        return 0;
-    }
-    ret = sfply_TrStop(sfd);
-    if (ret != 0) {
-        return ret;
-    }
-    sfd->req = SFD_REQ_NONE;
-    sfd->stat = SFD_STAT_NONE;
-    SFLIB_libwork.x1fc = 1;
-    ret = sfply_ResetHn(sfd);
-    SFLIB_libwork.x1fc = 0;
-    if (ret != 0) {
-        return ret;
-    }
-    return 0;
-}
-
-/* Stops the handle: stops the output drivers, then re-creates the handle in place with its settings
- * kept (sfply_ResetHn) so it is ready for the next start. Requests a state update. */
-Sint32 SFD_Stop(SFD sfd) {
-    Sint32 ret;
+/* Declares the input finished: sets the terminate flag on the input driver's output buffer so the
+ * demuxer/decoders drain and the play ends (linked play, stream-joint starts). */
+Sint32 SFD_TermSupply(SFD sfd) {
+    Sint32 buf;
 
     if (SFLIB_CheckHn(sfd) != 0) {
-        return SFLIB_SetErr(0, 0xFF000133);
+        /* original: reports the same code as SFD_AddWritePtr */
+        return SFLIB_SetErr(NULL, 0xFF000135);
     }
-    ret = SFPLY_Stop(sfd);
+    buf = sfd->tr[SFMEM_TR].bufout[0];
+    if (SFBUF_GetTermFlg(sfd, buf) == 1) {
+        return 0;
+    }
+    SFBUF_SetTermFlg(sfd, buf, 1);
     sfd->chg_flg = 1;
-    return ret;
+    return 0;
 }
 
-/* Requests playback (req START): the state machine goes PREP -> STBY -> PLAYING as the streams are
- * prepared. With cond 0x2F equal to 1, only a standby request (SFPL2_Standby) is made instead. */
-Sint32 SFD_Start(SFD sfd) {
-    Sint32 ret;
+/* The average frame rate from the first frame to now. The library's SFD_GetTmrInf, which this game
+ * does not use, calls it as well. (PS2 0x1B5840) */
+void SFPLY_CalcAverageFps(SFD sfd) {
+    sfd->tmrinf.end = SFTMR_GetTmr();
+    sfd->tmrinf.tunit = SFTMR_GetTmrUnit();
+    sfd->tmrinf.nfrm = sfd->plyinf.getcnt;
+    if (sfd->tmrinf.end - sfd->tmrinf.start != 0) {
+        sfd->tmrinf.average_fps = (Float32)(sfd->tmrinf.nfrm * sfd->tmrinf.tunit) /
+                                  (Float32)(sfd->tmrinf.end - sfd->tmrinf.start);
+    }
+}
 
+/* Asks the selected video output driver for the next frame. The frame also gets an id, with which
+ * SFD_RelFrmById gives it back, so that several frames can be out at the same time. Returns FALSE
+ * when there is no frame. The name is inferred. (PS2 0x1B58C8) */
+Bool SFD_GetFrmWithId(SFD sfd, Sint32 *frmid, SFD_VFRM_INF **frm) {
+    *frm = NULL;
+    *frmid = -1;
     if (SFLIB_CheckHn(sfd) != 0) {
-        return SFLIB_SetErr(0, 0xFF000132);
+        SFLIB_SetErr(NULL, 0xFF00013A);
+        return FALSE;
     }
-    if (SFSET_GetCond(sfd, 0x2F) == 1) {
-        ret = SFPL2_Standby(sfd);
-    } else {
-        sfd->req = SFD_REQ_START;
-        ret = 0;
+    if (sfply_LockFrmAccess(sfd, SFD_FRMACCESS_ID) != 0) {
+        return FALSE;
     }
-    sfd->chg_flg = 1;
-    return ret;
+    SFTRN_CallTrtTrif(sfd, SFVOM_TR, SFD_TR_GET_READ, (Sint32)frm, (Sint32)frmid);
+    if (SFPLY_recordgetfrm != NULL) {
+        SFPLY_recordgetfrm(sfd, *frm);
+    }
+    if (*frm == NULL) {
+        return FALSE;
+    }
+    if (sfd->plyinf.getcnt == 0) {
+        sfd->tmrinf.start = SFTMR_GetTmr();
+    }
+    sfd->plyinf.getcnt++;
+    return TRUE;
 }
 
-/* Returns SFTRN_CallTrSetup's result (mwsfdcre checks it). */
-Sint32 SFD_Destroy(SFD sfd) {
-    SFD *tbl;
-    Sint32 i;
-    Sint32 ret;
-
+/* Gives the frame with the id of SFD_GetFrmWithId back. The name is inferred. (PS2 0x1B59B0) */
+void SFD_RelFrmById(SFD sfd, Sint32 frmid) {
     if (SFLIB_CheckHn(sfd) != 0) {
-        return SFLIB_SetErr(0, 0xFF000131);
-    }
-    SFPLY_Stop(sfd);
-    SFHDS_FinishFhd(&sfd->fhd);
-    SFBUF_DestroySj(sfd);
-    sfd->stat = SFD_STAT_NONE;
-    sfd->req = SFD_REQ_NONE;
-    ret = SFTRN_CallTrSetup(sfd, SFD_TR_DESTROY);
-    tbl = SFLIB_libwork.hn;
-    for (i = 0; i < SFD_HN_MAX; i++, tbl++) {
-        if (*tbl == sfd) {
-            *tbl = 0;
-        }
-    }
-    return ret;
-}
-
-/* Counts `n` skipped pictures in the player information and calls the optional hook (cond 0x25). */
-void SFPLY_AddSkipPic(SFD sfd, Sint32 n, Sint32 pic_type) {
-    SFPLY_PICFN fn;
-    SFD_PLYINF *inf = &sfd->plyinf;
-
-    inf->nskippic += n;
-    fn = (SFPLY_PICFN)SFSET_GetCond(sfd, 0x25);
-    if (fn != 0) {
-        fn(sfd, pic_type, inf);
-    }
-}
-
-/* Counts `n` decoded pictures and calls the optional hook (cond 0x24). */
-void SFPLY_AddDecPic(SFD sfd, Sint32 n, Sint32 pic_type) {
-    SFPLY_PICFN fn;
-    SFD_PLYINF *inf = &sfd->plyinf;
-
-    inf->ndecpic += n;
-    fn = (SFPLY_PICFN)SFSET_GetCond(sfd, 0x24);
-    if (fn != 0) {
-        fn(sfd, pic_type, inf);
-    }
-}
-
-/* Builds a handle in the caller's 32-byte-aligned work: copies the creation parameters, resets the
- * header analysis, stream info, player information, timers and error info, copies the library
- * default conditions, initialises the timing work, the 8 buffers (SFBUF_InitHn), the 9
- * transfer-driver slots and the seek work, then runs every driver's Create (fn 3). State STOP. 0 on
- * a bad work size (all handles must use the same size). */
-static SFD sfply_InitHn(SFD_CREPRM *prm, Sint32 x) {
-    SFD hn;
-    Sint32 i;
-    Sint32 wksiz;
-    Uint32 ndw;
-    SFTMR_TSUM *ts;
-    void *work;
-
-    work = prm->hnwork;
-    wksiz = prm->hnwksiz;
-    ndw = (Uint32)wksiz >> 2;
-    if (work == 0) {
-        return 0;
-    }
-    if (wksiz <= 0 || (Uint32)wksiz > SFD_HNCTRL_WKSIZ_MAX) {
-        return 0;
-    }
-    if (sfply_last_hnctrl_wksiz != 0 && sfply_last_hnctrl_wksiz != wksiz) {
-        return 0;
-    }
-    sfply_last_hnctrl_wksiz = wksiz;
-    UTY_MemsetDword(work, 0, ndw);
-    hn = (SFD)(((Uint32)work + 31) & ~31);
-    hn->stat = hn->req = SFD_STAT_NONE; /* SFD_REQ_NONE is also 0 */
-    prm->adr = (prm->adr + 31) & ~31;
-    hn->prm = *prm;
-    hn->chg_flg = 1;
-    hn->pause_sw = 0;
-    hn->pause_cnt = 0;
-    hn->x58 = 0;
-    hn->x5c = 0;
-    SFHDS_InitFhd(&hn->fhd);
-    UTY_MemsetDword(&hn->vid, 0, 0x10);
-    hn->vid.width = 0;
-    hn->vid.height = 0;
-    hn->vid.mb_width = 0;
-    hn->vid.mb_height = 0;
-    hn->vid.bitrate = 0;
-    hn->vid.picrate = 0;
-    hn->vid.x18 = 0;
-    hn->vid.x1c = 1;
-    hn->vid.vbvbufsiz = 0;
-    hn->numelem_aud = -1;
-    hn->numelem_vid = -1;
-    hn->numelem_prv = -1;
-    UTY_MemsetDword(&hn->plyinf, 0, sizeof(SFD_PLYINF) / 4);
-    hn->plyinf.ndecpic = 0;
-    hn->plyinf.nskippic = 0;
-    hn->plyinf.dctcnt0 = 0;
-    hn->plyinf.dctcnt1 = 0;
-    hn->plyinf.x10 = 0;
-    hn->plyinf.getcnt = 0;
-    hn->plyinf.relcnt = 0;
-    hn->plyinf.bpa = 0;
-    hn->plyinf.nbpa = 0;
-    hn->plyinf.vin_empty = 0;
-    hn->plyinf.nofrm = 0;
-    hn->plyinf.x30 = 0;
-    hn->plyinf.s_flow = 0;
-    hn->plyinf.s_byte = 0;
-    hn->plyinf.s_skip = 0;
-    hn->plyinf.v_flow = 0;
-    hn->plyinf.v_byte = 0;
-    hn->plyinf.v_skip = 0;
-    hn->plyinf.a_in_wcnt = 0;
-    hn->plyinf.a_in_rcnt = 0;
-    hn->plyinf.a_byte = 0;
-    hn->plyinf.a_sj_wcnt = 0;
-    hn->plyinf.a_sj_rcnt = 0;
-    hn->plyinf.x90 = 0;
-    /* clears tsum[] and the frame statistics behind it in one call */
-    UTY_MemsetDword(hn->tsum, 0, (sizeof(hn->tsum) + sizeof(hn->frmstat)) / 4);
-    for (i = 0, ts = hn->tsum; i < 5; i++, ts++) {
-        SFTMR_InitTsum(ts);
-    }
-    SFTMR_InitTsum(&hn->tsum[5]);
-    hn->frmstat.t0 = 0;
-    hn->frmstat.t1 = 0;
-    hn->frmstat.tunit = 0;
-    hn->frmstat.nfrm = 0;
-    hn->frmstat.rate = 0.0f;
-    SFLIB_InitErrInf(&hn->err);
-    MEM_Copy(hn->cond, SFLIB_libwork.cond, sizeof(hn->cond));
-    MEM_Copy(hn->cond_def, SFLIB_libwork.cond, sizeof(hn->cond_def));
-    SFTIM_InitHn(hn, SFD_TIM(hn));
-    if (SFBUF_InitHn(hn, hn->buf, prm) != 0) {
-        return 0;
-    }
-    SFTRN_InitHn(hn, hn->tr, prm, x);
-    SFSEE_InitHn(&hn->see);
-    if (SFTRN_CallTrSetup(hn, SFD_TR_CREATE) != 0) {
-        return 0;
-    }
-    hn->req = SFD_REQ_STOP;
-    hn->stat = SFD_STAT_STOP;
-    return hn;
-}
-
-/* First free slot of the 8 handle pointers, -1 when full. (PS2 0x1B4B50) */
-static Sint32 sfply_SearchFreeHn(SFD *tbl) {
-    Sint32 i;
-
-    for (i = 0; i < SFD_HN_MAX; i++) {
-        if (tbl[i] == 0) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-/* Public creation: validates the buffer base and handle work size (>= 0x3660), takes a slot and
- * builds the handle (sfply_InitHn). The MW player calls it from mwsfcre_CreateSfd. */
-SFD SFD_Create(SFD_CREPRM *prm, Sint32 x) {
-    Sint32 id;
-    SFD *tbl = SFLIB_libwork.hn;
-    Sint32 ret;
-
-    if (prm->adr == 0) {
-        ret = SFLIB_SetErr(0, 0xFF000204);
-    } else if ((Uint32)prm->hnwksiz < SFD_HNWORK_MIN) {
-        ret = SFLIB_SetErr(0, 0xFF000205);
-    } else {
-        ret = 0;
-    }
-    if (ret != 0) {
-        return 0;
-    }
-    id = sfply_SearchFreeHn(tbl);
-    if (id == -1) {
-        SFLIB_SetErr(0, 0xFF000206);
-        return 0;
-    }
-    return tbl[id] = sfply_InitHn(prm, x);
-}
-
-/* a stream or buffer reached its end (PS2 0x1B44E8) */
-static Bool sfply_IsAnyoneTerm(SFD sfd) {
-    Sint32 i;
-
-    if (SFSET_GetCond(sfd, SFD_COND_VIDEO_ON) && SFTRN_GetTermFlg(sfd, SFVOM_TR)) {
-        return 1;
-    }
-    if (SFSET_GetCond(sfd, SFD_COND_AUDIO_ON) && SFTRN_GetTermFlg(sfd, SFAOAP_TR)) {
-        return 1;
-    }
-    for (i = 0; i < SFD_BUF_NUM; i++) {
-        if (SFBUF_GetTermFlg(sfd, i)) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-/* the video input ring holds 80% of its size or the configured amount (PS2 0x1B4588) */
-static Bool sfply_EnoughViData(SFD sfd) {
-    SFBUF_RING *ring = &sfd->buf[sfd->tr[SFMPV_TR].bufin].u.ring;
-    Sint32 ndata;
-
-    ndata = SJ_GetNumData(ring->sup.sj, SJ_LIN_DATA);
-    if (ndata >= ring->sup.size * 80 / 100 || ndata >= SFSET_GetCond(sfd, 0x46)) {
-        return 1;
-    }
-    return 0;
-}
-
-/* The audio input ring holds >= 80% of its size. (PS2 0x1B4640) */
-static Bool sfply_EnoughAiData(SFD sfd) {
-    SFBUF_RING *ring = &sfd->buf[sfd->tr[SFADXT_TR].bufin].u.ring;
-    Sint32 ndata;
-
-    ndata = SJ_GetNumData(ring->sup.sj, SJ_LIN_DATA);
-    if (ndata >= ring->sup.size * 80 / 100) {
-        return 1;
-    }
-    return 0;
-}
-
-/* start a buffering pause? Written in the same if/return form as sfply_IsBpaOff. The original
- * calls this function from sfply_StatPlay; with one statement fewer (`return SFD_CmpTime(...) ==
- * 0`) it is small enough for -inline auto and is inlined there (sfply_StatPlay 2152 bytes instead
- * of 1504). */
-static Bool sfply_IsBpaOn(SFD sfd) {
-    Sint32 t;
-    Sint32 u;
-    Sint32 a;
-    Sint32 b;
-
-    if (SFSET_GetCond(sfd, 0x43) == 0) {
-        return 0;
-    }
-    if (SFSET_GetCond(sfd, 0xF) == 0) {
-        return 0;
-    }
-    if (sfd->pause_sw != 0) {
-        return 0;
-    }
-    if (sfd->stat != SFD_STAT_PLAYING) {
-        return 0;
-    }
-    if (sfply_IsAnyoneTerm(sfd)) {
-        return 0;
-    }
-    if (SFSET_GetCond(sfd, SFD_COND_VIDEO_ON) == 1 && sfd->plyinf.vin_empty == 0) {
-        return 0;
-    }
-    if (SFSET_GetCond(sfd, SFD_COND_AUDIO_ON) == 1 && SFBUF_RingGetDataSiz(sfd, 2) > 0) {
-        return 0;
-    }
-    if (SFTRN_IsSetup(sfd, SFMPS_TR) && SFBUF_RingGetDataSiz(sfd, 0) > 0) {
-        return 0;
-    }
-    if (SFSET_GetCond(sfd, SFD_COND_VIDEO_ON) == 1) {
-        if (sfply_EnoughViData(sfd)) {
-            return 0;
-        }
-    }
-    SFTIM_GetTime(sfd, &t, &u);
-    a = SFD_TIM(sfd)->dec_ftime;
-    b = SFD_TIM(sfd)->dec_ftunit;
-    a -= UTY_MulDiv(SFSET_GetCond(sfd, 0x44), b, 1000000);
-    if (t <= 0 || a <= 0) {
-        return 0;
-    }
-    if (SFD_CmpTime(t, u, a, b)) {
-        return 0;
-    }
-    return 1;
-}
-
-/* end a buffering pause? (PS2 0x1B4408) */
-static Bool sfply_IsBpaOff(SFD sfd) {
-    Sint32 t;
-    Sint32 u;
-    Sint32 a;
-    Sint32 b;
-
-    if (sfply_IsAnyoneTerm(sfd)) {
-        return 1;
-    }
-    if (SFSET_GetCond(sfd, SFD_COND_VIDEO_ON) == 1) {
-        if (sfply_EnoughViData(sfd)) {
-            return 1;
-        }
-    }
-    if (SFSET_GetCond(sfd, SFD_COND_AUDIO_ON) == 1) {
-        if (sfply_EnoughAiData(sfd)) {
-            return 1;
-        }
-    }
-    SFTIM_GetTime(sfd, &t, &u);
-    a = SFD_TIM(sfd)->dec_ftime;
-    b = SFD_TIM(sfd)->dec_ftunit;
-    a -= UTY_MulDiv(SFSET_GetCond(sfd, 0x45), b, 1000000);
-    if (SFD_CmpTime(t, u, a, b)) {
-        return 1;
-    }
-    return 0;
-}
-
-/* the user's end time was reached (PS2 0x1B4730) */
-static Bool sfply_IsEtime(SFD sfd) {
-    Sint32 t;
-    Sint32 u;
-    Sint32 ec;
-    Sint32 eu;
-
-    ec = sfd->cond[20];
-    eu = sfd->cond[21];
-    if (ec == -4) {
-        return 0;
-    }
-    SFTIM_GetTime(sfd, &t, &u);
-    if (t < 0) {
-        return 0;
-    }
-    if (UTY_CmpTime(t, u, ec, eu) != 0) {
-        return 0;
-    }
-    return 1;
-}
-
-/* all the streams selected by the termination mode (cond 0x19) ended (PS2 0x1B47A0) */
-static Bool sfply_IsEtrg(SFD sfd) {
-    Sint32 vterm;
-    Sint32 aterm;
-    Bool term;
-
-    if (sfd->cond[SFD_COND_AUDIO_ON] == 0 && sfd->cond[SFD_COND_VIDEO_ON] == 0) {
-        return 1;
-    }
-    term = 0;
-    vterm = SFTRN_GetTermFlg(sfd, SFVOM_TR);
-    aterm = SFTRN_GetTermFlg(sfd, SFAOAP_TR);
-    switch (SFSET_GetCond(sfd, 0x19)) {
-    case 1:
-        term = aterm;
-        break;
-    case 2:
-        term = vterm;
-        break;
-    case 3:
-        term = aterm | vterm;
-        break;
-    case 0:
-        term = aterm & vterm;
-        break;
-    }
-    return term;
-}
-
-/* Playing and the clock has not advanced for too long (SFTIM_IsStagnant) -> the play is ended.
- * (PS2 0x1B4868) */
-static Bool sfply_IsStagnant(SFD sfd) {
-    if (!SFPLY_IS_PLAYING(sfd)) {
-        return 0;
-    }
-    if (SFTIM_IsStagnant(sfd)) {
-        return 1;
-    }
-    return 0;
-}
-
-/* the clock ran past the configured stop time (PS2 0x1B48C0) */
-static Bool sfply_IsPlayTimeAutoStop(SFD sfd) {
-    Sint32 t;
-    Sint32 u;
-
-    if (!SFPLY_IS_PLAYING(sfd)) {
-        return 0;
-    }
-    if (SFTIM_GetTimeSub(sfd, &t, &u) != 0) {
-        return 0;
-    }
-    if (t < 0) {
-        return 0;
-    }
-    if (SFD_CmpTime(SFSET_GetCond(sfd, 0x36), 1000, t, u)) {
-        return 1;
-    }
-    return 0;
-}
-
-/* the standby state may start playing (PS2 0x1B4170) */
-static Bool sfply_IsStartSync(SFD sfd) {
-    if (sfd->cond[14] == 0) {
-        return 1;
-    }
-    if (sfd->cond[SFD_COND_VIDEO_ON] == 0) {
-        return 1;
-    }
-    if (SFD_TIM(sfd)->x2b0 != 0) {
-        return 1;
-    }
-    if (SFD_TIM(sfd)->vcnt >= sfd->cond[45]) {
-        return 1;
-    }
-    if (sfply_IsEtrg(sfd)) {
-        return 1;
-    }
-    return 0;
-}
-
-/* playback ended: stop the outputs and request the end state (PS2 0x1B4950) */
-static Sint32 sfply_Fin(SFD sfd) {
-    Sint32 ret;
-
-    ret = sfply_TrStop(sfd);
-    if (ret != 0) {
-        return ret;
-    }
-    sfd->req = SFD_REQ_END;
-    sfd->frmstat.t1 = fn_803FEA5C();
-    sfd->frmstat.tunit = fn_803FE96C();
-    sfd->frmstat.nfrm = sfd->plyinf.getcnt;
-    if (sfd->frmstat.t1 - sfd->frmstat.t0 != 0) {
-        sfd->frmstat.rate = (Float32)(sfd->frmstat.nfrm * sfd->frmstat.tunit) /
-                            (Float32)(sfd->frmstat.t1 - sfd->frmstat.t0);
-    }
-    return 0;
-}
-
-/* PLAYING state step: ends the play at the user end time, when all selected streams terminated, on
- * a stagnant clock or past the stop time; toggles the buffering pause (bpa) when the input runs dry
- * /refills (pausing audio and clock through SFPL2_Pause); req END -> PLAYEND. */
-Sint32 sfply_StatPlay(SFD sfd) {
-    Sint32 cs;
-    Sint32 ret;
-    Sint32 stat;
-
-    if (sfply_IsEtime(sfd) || sfply_IsEtrg(sfd) || sfply_IsStagnant(sfd) ||
-        sfply_IsPlayTimeAutoStop(sfd)) {
-        ret = sfply_Fin(sfd);
-    } else {
-        ret = 0;
-    }
-    if (ret != 0) {
-        return sfd->stat;
-    }
-    SFLIB_LockCs(&cs);
-    ret = 0;
-    if (sfd->plyinf.bpa == 0) {
-        if (sfply_IsBpaOn(sfd)) {
-            sfd->plyinf.bpa = 1;
-            sfd->plyinf.nbpa++;
-            ret = SFPL2_Pause(sfd, 1);
-        }
-    } else if (sfply_IsBpaOff(sfd)) {
-        sfd->plyinf.bpa = 0;
-        ret = SFPL2_Pause(sfd, 0);
-    }
-    SFLIB_UnlockCs(&cs);
-    if (ret != 0) {
-        return sfd->stat;
-    }
-    stat = sfd->stat;
-    switch (sfd->req) {
-    case SFD_REQ_START:
-        break;
-    case SFD_REQ_END:
-        stat = SFD_STAT_PLAYEND;
-        break;
-    }
-    return stat;
-}
-
-/* both selected streams are prepared (or ended) (PS2 0x1B3D80) */
-static Bool sfply_IsPrepEnd(SFD sfd) {
-    Bool vprep;
-    Bool aprep;
-    Bool prep;
-    Bool term;
-
-    if (SFSET_GetCond(sfd, SFD_COND_VIDEO_ON) == 0) {
-        vprep = 1;
-    } else {
-        prep = SFTRN_GetPrepFlg(sfd, SFVOM_TR);
-        term = SFTRN_GetTermFlg(sfd, SFVOM_TR);
-        vprep = prep | term;
-    }
-    if (SFSET_GetCond(sfd, SFD_COND_AUDIO_ON) == 0) {
-        aprep = 1;
-    } else {
-        prep = SFTRN_GetPrepFlg(sfd, SFAOAP_TR);
-        term = SFTRN_GetTermFlg(sfd, SFAOAP_TR);
-        aprep = prep | term;
-    }
-    if (vprep == 0 || aprep == 0) {
-        return 0;
-    }
-    return 1;
-}
-
-/* PREP state step: once both selected streams are prepared, drops a stream that produced no data at
- * all (cond 5 video / 6 audio), fixes the clock source (cond 15: 1 video, 2 audio) and the
- * termination mode (cond 0x19) from what is present, then STBY or, if startable, starts the output
- * drivers (fn 6) and goes PLAYING. */
-static Sint32 sfply_StatPrep(SFD sfd) {
-    Sint32 req;
-    Sint32 stat;
-    Sint32 mode;
-    Sint32 sel;
-
-    stat = sfd->stat;
-    req = sfd->req;
-    if (!sfply_IsPrepEnd(sfd)) {
-        return stat;
-    }
-    if (sfd->cond[SFD_COND_VIDEO_ON] == 1 && SFBUF_GetWTot(sfd, 1) == 0 &&
-        SFBUF_GetRTot(sfd, 1) == 0) {
-        sfd->cond[SFD_COND_VIDEO_ON] = 0;
-    }
-    if (sfd->cond[SFD_COND_AUDIO_ON] == 1 && SFBUF_GetWTot(sfd, 2) == 0 &&
-        SFBUF_GetRTot(sfd, 2) == 0) {
-        sfd->cond[SFD_COND_AUDIO_ON] = 0;
-    }
-    SFSEE_FixAvPlay(sfd, sfd->cond[SFD_COND_VIDEO_ON], sfd->cond[SFD_COND_AUDIO_ON]);
-    if (sfd->cond[SFD_COND_AUDIO_ON] == 0 && sfd->cond[15] == 2) {
-        SFSET_SetCond(sfd, 15, 1);
-    }
-    if (sfd->cond[SFD_COND_VIDEO_ON] == 0 && sfd->cond[15] == 1) {
-        SFSET_SetCond(sfd, 15, 2);
-    }
-    sel = 0;
-    if (sfd->cond[SFD_COND_AUDIO_ON] == 1) {
-        sel |= 1;
-    }
-    if (sfd->cond[SFD_COND_VIDEO_ON] == 1) {
-        sel |= 2;
-    }
-    switch (sel) {
-    case 1:
-        mode = 1;
-        break;
-    case 2:
-        mode = 2;
-        break;
-    case 3:
-        mode = SFSET_GetCond(sfd, 0x19);
-        if (mode == 0) {
-            if (UTY_IsTmrVoid() || SFSET_GetCond(sfd, 0x48) == 0) {
-                mode = 3;
-            }
-        }
-        break;
-    default:
-        mode = 3;
-        break;
-    }
-    SFSET_SetCond(sfd, 0x19, mode);
-    switch (req) {
-    case SFD_REQ_PREP:
-        stat = SFD_STAT_PREP;
-        break;
-    case SFD_REQ_STBY:
-        stat = SFD_STAT_STBY;
-        break;
-    case SFD_REQ_START:
-    case SFD_REQ_END:
-        if (sfply_IsStartSync(sfd)) {
-            SFTRN_CallTrtTrif(sfd, SFAOAP_TR, SFD_TR_START, 0, 0);
-            stat = SFD_STAT_PLAYING;
-        } else {
-            stat = SFD_STAT_STBY;
-        }
-        break;
-    }
-    return stat;
-}
-
-/* standby: wait for the start request and the start condition (PS2 0x1B4058) */
-static Sint32 sfply_StatStby(SFD sfd, Sint32 stat) {
-    switch (sfd->req) {
-    case SFD_REQ_PREP:
-        stat = SFD_STAT_PREP;
-        break;
-    case SFD_REQ_STBY:
-        stat = SFD_STAT_STBY;
-        break;
-    case SFD_REQ_START:
-    case SFD_REQ_END:
-        if (sfply_IsStartSync(sfd)) {
-            SFTRN_CallTrtTrif(sfd, SFAOAP_TR, SFD_TR_START, 0, 0);
-            stat = SFD_STAT_PLAYING;
-        }
-        break;
-    }
-    return stat;
-}
-
-/* One server step of a handle (only when a control change or driver flagged chg_flg): runs every
- * driver's ExecServer (fn 2) and the seek server in PREP/STBY/PLAYING, then the state transition
- * (STOP -> PREP on any request, PREP, STBY, PLAYING steps); times the step in tsum[5]. */
-void sfply_ExecOne(SFD sfd) {
-    Sint64 t0;
-    Sint64 t1;
-    Sint32 stat;
-
-    stat = sfd->stat;
-    if (!SFD_STAT_IS_ACTIVE(stat)) {
+        SFLIB_SetErr(NULL, 0xFF00013B);
         return;
     }
-    if (sfd->chg_flg == 0) {
+    if (sfply_LockFrmAccess(sfd, SFD_FRMACCESS_ID) != 0) {
         return;
     }
-    sfd->chg_flg = 0;
-    t0 = fn_803FEA5C();
-    if (stat == SFD_STAT_PREP || stat == SFD_STAT_STBY || stat == SFD_STAT_PLAYING) {
-        SFTRN_CallTrSetup(sfd, SFD_TR_EXEC_SERVER);
-        SFSEE_ExecServer(sfd);
-    }
-    stat = sfd->stat;
-    switch (stat) {
-    case SFD_STAT_STOP:
-        switch (sfd->req) {
-        case SFD_REQ_PREP:
-        case SFD_REQ_STBY:
-        case SFD_REQ_START:
-        case SFD_REQ_END:
-            stat = SFD_STAT_PREP;
-            break;
-        }
-        break;
-    case SFD_STAT_PREP:
-        stat = sfply_StatPrep(sfd);
-        break;
-    case SFD_STAT_STBY:
-        stat = sfply_StatStby(sfd, stat);
-        break;
-    case SFD_STAT_PLAYING:
-        stat = sfply_StatPlay(sfd);
-        break;
-    /* Matching workaround: each idle state keeps the current state in an arm of its own. The
-     * original's jump table has separate entries for states 0, 5 and 6 that all branch to the
-     * common store; MWCC builds a table only for at least nine case ranges, so states 5 and 6
-     * need distinct arms, and arms without a statement (fall-through or a bare break) merge into
-     * the switch exit: no table, sfply_ExecOne 624 bytes instead of 608 (134 differing words) and
-     * the 28-byte table in .data missing. The re-reads compile to nothing. Revisit if the
-     * original's arm contents are found. */
-    case 5:
-        stat = sfd->stat;
-        break;
-    case SFD_STAT_PLAYEND:
-        stat = sfd->stat;
-        break;
-    case SFD_STAT_NONE:
-        stat = sfd->stat;
-        break;
-    }
-    sfd->stat = stat;
-    t1 = fn_803FEA5C();
-    SFTMR_AddTsum(&sfd->tsum[5], t1 - t0);
+    sfd->plyinf.relcnt++;
+    SFTRN_CallTrtTrif(sfd, SFVOM_TR, SFD_TR_ADD_READ, 0, frmid);
 }
 
-/* Public server entry: validates the handle and runs sfply_ExecOne. Called per handle from the MW
- * player's decode server each frame. */
-Sint32 SFD_ExecOne(SFD sfd) {
+/* Asks the selected video output driver (SFVOM_TR, GetRead) for the next frame; *frm = 0 when it
+ * returns none. Counts the frame when none is out (recording the time of the first) and calls
+ * the optional record hook. */
+Sint32 SFD_GetFrm(SFD sfd, SFD_VFRM_INF **frm) {
+    Sint32 ret;
+
+    *frm = NULL;
     if (SFLIB_CheckHn(sfd) != 0) {
-        return SFLIB_SetErr(0, 0xFF000138);
+        return SFLIB_SetErr(NULL, 0xFF000136);
     }
-    sfply_ExecOne(sfd);
-    return 0;
+    ret = sfply_LockFrmAccess(sfd, SFD_FRMACCESS_SINGLE);
+    if (ret != 0) {
+        return ret;
+    }
+    ret = SFTRN_CallTrtTrif(sfd, SFVOM_TR, SFD_TR_GET_READ, (Sint32)frm, 0);
+    if (*frm != NULL && sfd->plyinf.getcnt == sfd->plyinf.relcnt) {
+        if (sfd->plyinf.getcnt == 0) {
+            sfd->tmrinf.start = SFTMR_GetTmr();
+        }
+        sfd->plyinf.getcnt++;
+    }
+    if (SFPLY_recordgetfrm != NULL) {
+        SFPLY_recordgetfrm(sfd, *frm);
+    }
+    return ret;
 }
 
-/* the handle has nothing to do until the next control change (a second copy of SFD_IsHnSvrWait,
- * which SFD_IsSvrWait calls in the PlayStation 2 release) */
-static Bool sfply_IsHnSvrWait(SFD sfd) {
-    Sint32 stat = sfd->stat;
+/* Returns a decoded frame to the video output driver (SFVOM_TR, AddRead) and counts the release
+ * while a frame is out (relcnt catches up with getcnt); mwPlyRelCurFrm. */
+Sint32 SFD_RelFrm(SFD sfd, SFD_VFRM_INF *frm) {
+    Sint32 ret;
 
-    if (!SFD_STAT_IS_ACTIVE(stat)) {
-        return 1;
+    if (SFLIB_CheckHn(sfd) != 0) {
+        return SFLIB_SetErr(NULL, 0xFF000137);
     }
-    if (sfd->chg_flg != 0) {
+    ret = sfply_LockFrmAccess(sfd, SFD_FRMACCESS_SINGLE);
+    if (ret != 0) {
+        return ret;
+    }
+    if (sfd->plyinf.relcnt < sfd->plyinf.getcnt) {
+        sfd->plyinf.relcnt++;
+    }
+    return SFTRN_CallTrtTrif(sfd, SFVOM_TR, SFD_TR_ADD_READ, (Sint32)frm, 0);
+}
+
+/* The first access to a frame decides with which pair of functions the frames of the handle are
+ * taken; the other pair is refused from then on. (PS2 0x1B5BF0) */
+static Sint32 sfply_LockFrmAccess(SFD sfd, Sint32 frmaccess) {
+    if (sfd->frmaccess == SFD_FRMACCESS_NONE) {
+        sfd->frmaccess = frmaccess;
         return 0;
     }
-    return 1;
-}
-
-/* 1 when no handle has pending work (drives the MW player's idle hook). */
-Bool SFD_IsSvrWait(void) {
-    SFD *tbl = SFLIB_libwork.hn;
-    Sint32 i;
-    SFD sfd;
-
-    for (i = 0; i < SFD_HN_MAX; i++, tbl++) {
-        sfd = *tbl;
-        if (SFLIB_CheckHn(sfd) != 0) {
-            continue;
-        }
-        if (!sfply_IsHnSvrWait(sfd)) {
-            return 0;
-        }
+    if (sfd->frmaccess == frmaccess) {
+        return 0;
     }
-    return 1;
+    return SFLIB_SetErr(sfd, 0xFF000207);
 }
 
-/* 1 when this handle has nothing to do (inactive state or no change flagged). */
-Bool SFD_IsHnSvrWait(SFD sfd) {
-    /* SFD_STAT_IS_ACTIVE negated, written out: the macro form changes this function by 6 words */
-    if ((Uint32)(sfd->stat - SFD_STAT_STOP) > SFD_STAT_PLAYING - SFD_STAT_STOP) {
-        return 1;
+/* Tells the input driver where its data comes from: a memory range or a stream joint (the player's
+ * file ring fed by ADXSTM). MWSFCRE_SetSupplySj calls it at every start. */
+Sint32 SFD_SetSupplySj(SFD sfd, SFBUF_SUP *sup) {
+    if (SFLIB_CheckHn(sfd) != 0) {
+        return SFLIB_SetErr(NULL, 0xFF000139);
     }
-    return sfd->chg_flg == 0;
-}
-
-/* Vsync tick for the SFD clock (SFTIM_VbIn). The MW player registers a callback that calls it with
- * MWSFSVM_EntryIdVfunc, so it runs as an SVM vsync server on the ADXM vsync thread. */
-void SFD_VbIn(void) {
-    SFTIM_VbIn();
-}
-
-/* Library init check: the default condition table's guard word (0x5A5A5A5A at index 96) must be
- * intact; clears the get-frame record hook. */
-void SFPLY_Init(void) {
-    if (SFPLY_cond_dfl[96] != 0x5A5A5A5A) {
-        SFLIB_SetErr(0, 0xFF000201);
-    }
-    SFPLY_recordgetfrm = 0;
+    return SFBUF_SetSupplySj(sfd, sup);
 }

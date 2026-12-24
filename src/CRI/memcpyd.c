@@ -1,6 +1,4 @@
-/* CRI UTY_MemcpyDword (memcpyd.c): word copy, 16-way unrolled, used for the MPV table setup.
- * Body from the RE4 GameCube decompilation of the same file.
- */
+/* CRI UTY (memcpyd.c): copies words, 16 at a time. */
 #include "CRI/uty.h"
 
 /* Copies `ndw` 32-bit words. */

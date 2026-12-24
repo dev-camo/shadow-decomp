@@ -49,7 +49,7 @@ static const SFD_TR_IF *const mwsfd_vonlysfd_trsetup[SFD_TR_NUM] = {
  * buffers. The const tables are passed through the shared runtime interface; these sites remove
  * their const qualification without changing their readonly storage. */
 static SFD_CREPRM mwsfd_sfdmps_crepara = {
-    (SFD_TR_IF **)mwsfd_mps_trsetup,            /* trif_tbl */
+    (const SFD_TR_IF **)mwsfd_mps_trsetup,      /* trif_tbl */
     0,                                          /* adr, set at creation */
     {0x10000, 0x50800, 0x12000, 0, 0, 0, 0, 0}, /* size */
     0x800,                                      /* unit */
@@ -61,7 +61,7 @@ static SFD_CREPRM mwsfd_sfdmps_crepara = {
     0,                                          /* hnwksiz */
 };
 static SFD_CREPRM mwsfd_sfdmpv_crepara = {
-    (SFD_TR_IF **)mwsfd_mpv_trsetup,            /* trif_tbl */
+    (const SFD_TR_IF **)mwsfd_mpv_trsetup,      /* trif_tbl */
     0,                                          /* adr, set at creation */
     {0x10000, 0x50800, 0x12000, 0, 0, 0, 0, 0}, /* size */
     0x800,                                      /* unit */
@@ -73,7 +73,7 @@ static SFD_CREPRM mwsfd_sfdmpv_crepara = {
     0,                                          /* hnwksiz */
 };
 static SFD_CREPRM mwsfd_vonlysfd_crepara = {
-    (SFD_TR_IF **)mwsfd_vonlysfd_trsetup,       /* trif_tbl */
+    (const SFD_TR_IF **)mwsfd_vonlysfd_trsetup, /* trif_tbl */
     0,                                          /* adr, set at creation */
     {0x10000, 0x50800, 0x12000, 0, 0, 0, 0, 0}, /* size */
     0x800,                                      /* unit */

@@ -5,27 +5,6 @@
  */
 #include "CRI/uty.h"
 
-/* Restores GQR2..GQR7 from the save block. */
-void UTY_PopGqr(UTY_GQR *gqr) {
-    register Uint32 g2 = gqr->gqr[2];
-    register Uint32 g3 = gqr->gqr[3];
-    register Uint32 g4 = gqr->gqr[4];
-    register Uint32 g5 = gqr->gqr[5];
-    register Uint32 g6 = gqr->gqr[6];
-    register Uint32 g7 = gqr->gqr[7];
-
-    // clang-format off
-    asm {
-        mtspr GQR2, g2
-        mtspr GQR3, g3
-        mtspr GQR4, g4
-        mtspr GQR5, g5
-        mtspr GQR6, g6
-        mtspr GQR7, g7
-    }
-    // clang-format on
-}
-
 /* Saves GQR2..GQR7 into the save block. */
 void UTY_PushGqr(UTY_GQR *gqr) {
     register Uint32 g2;
@@ -51,4 +30,25 @@ void UTY_PushGqr(UTY_GQR *gqr) {
     gqr->gqr[5] = g5;
     gqr->gqr[6] = g6;
     gqr->gqr[7] = g7;
+}
+
+/* Restores GQR2..GQR7 from the save block. */
+void UTY_PopGqr(UTY_GQR *gqr) {
+    register Uint32 g2 = gqr->gqr[2];
+    register Uint32 g3 = gqr->gqr[3];
+    register Uint32 g4 = gqr->gqr[4];
+    register Uint32 g5 = gqr->gqr[5];
+    register Uint32 g6 = gqr->gqr[6];
+    register Uint32 g7 = gqr->gqr[7];
+
+    // clang-format off
+    asm {
+        mtspr GQR2, g2
+        mtspr GQR3, g3
+        mtspr GQR4, g4
+        mtspr GQR5, g5
+        mtspr GQR6, g6
+        mtspr GQR7, g7
+    }
+    // clang-format on
 }

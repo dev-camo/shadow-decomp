@@ -1,182 +1,102 @@
-/* CRI Sofdec transfer driver table (sfd_trn.c, SFTRN): the 9 driver slots of a handle (0 input,
- * 1 system demux, 2 video decoder, 3 audio decoder, 4/5 filters, 6 video out, 7 audio out, 8 user
- * output), each an SFD_TR_IF function table, and the wiring of the 8 SFBUF buffers between them
- * (buffer n: in_tr writes, out_tr reads). SFTRN_CallTrSetup / CallTrtTrif dispatch the driver
- * functions by index.
- *
- * Source from the RE4 GameCube decompilation with this game's SFD_OBJ layout.
- */
+/* CRI Sofdec (sfd_trn.c): the drivers of a handle, the buffers that connect them (one driver writes
+ * a buffer, another one reads it), and the calls of a driver's functions by their number. */
+#include <stddef.h>
+
 #include "CRI/sfd.h"
 
 #define SFTRN_TRIF_NUM 15
 
-/* Whether driver slot `strm` has a driver (0 input, 1 system, 2 video, 3 audio, 6 video out, 7
- * audio out, 8 user output). */
-Sint32 SFTRN_IsSetup(SFD sfd, Sint32 strm) {
-    return sfd->tr[strm].trif != 0;
+static Sint32 sftrn_CallTrEntry(const SFD_TR_IF **trif, Sint32 fn);
+static void sftrn_InitTrData(SFD_TR *tr, const SFD_TR_IF *trif);
+static Sint32 sftrn_BuildAll(SFD sfd, const SFD_TR_IF **trif);
+static void sftrn_BuildSystem(SFD sfd, const SFD_TR_IF **trif);
+static void sftrn_BuildVideo(SFD sfd, const SFD_TR_IF **trif);
+static void sftrn_BuildAudio(SFD sfd, const SFD_TR_IF **trif);
+static void sftrn_BuildUsr(SFD sfd, const SFD_TR_IF **trif);
+static void sftrn_ConnTrnBuf0(SFD sfd, Sint32 trn, Sint32 buf);
+static void sftrn_ConnTrnBufV(SFD sfd, Sint32 trn, Sint32 buf);
+static void sftrn_ConnTrnBufA(SFD sfd, Sint32 trn, Sint32 buf);
+static void sftrn_ConnTrnBufU(SFD sfd, Sint32 trn, Sint32 buf);
+static void sftrn_ConnTrnBuf(SFD sfd, Sint32 trn, Sint32 n, Sint32 buf);
+static void sftrn_ConnBufTrn(SFD sfd, Sint32 buf, Sint32 trn);
+
+Sint32 SFTRN_Init(SFTRN_TRIF_TBL *dst, SFTRN_TRIF_TBL *src) {
+    *dst = *src;
+    return sftrn_CallTrEntry(src->tbl, SFD_TR_INIT);
 }
 
-/* Per-driver flags: termflg marks the end of the stream, prepflg that the driver is prepared. */
-Sint32 SFTRN_GetTermFlg(SFD sfd, Sint32 strm) {
-    return sfd->tr[strm].termflg;
+Sint32 SFTRN_Finish(SFTRN_TRIF_TBL *tbl) {
+    return sftrn_CallTrEntry(tbl->tbl, SFD_TR_FINISH);
 }
 
-void SFTRN_SetTermFlg(SFD sfd, Sint32 strm, Sint32 flg) {
-    sfd->tr[strm].termflg = flg;
-}
-
-Sint32 SFTRN_GetPrepFlg(SFD sfd, Sint32 strm) {
-    return sfd->tr[strm].prepflg;
-}
-
-void SFTRN_SetPrepFlg(SFD sfd, Sint32 strm, Sint32 flg) {
-    sfd->tr[strm].prepflg = flg;
-}
-
-/* Calls function `fn` of driver `strm` (e.g. SFD_TR_START, SFD_TR_STOP, SFD_TR_GET_WRITE,
- * SFD_TR_ADD_WRITE, SFD_TR_GET_READ, SFD_TR_ADD_READ) with two arguments; 0 when the slot is
- * empty. */
-Sint32 SFTRN_CallTrtTrif(SFD sfd, Sint32 strm, Sint32 fn, Sint32 a, Sint32 b) {
-    SFD_TR_IF *trif;
-
-    trif = sfd->tr[strm].trif;
-    if (trif == 0) {
-        return 0;
-    }
-    return trif->functions[fn](sfd, a, b, 0);
-}
-
-/* Calls function `fn` (SFD_TR_EXEC_SERVER, SFD_TR_CREATE, SFD_TR_DESTROY) on every installed driver
- * in slot order, stopping at the first error. */
-Sint32 SFTRN_CallTrSetup(SFD sfd, Sint32 fn) {
-    Sint32 i;
-    SFD_TR *tr;
+/* Calls a function of every driver in the library's table until one fails. (PS2 0x1B93C8) */
+static Sint32 sftrn_CallTrEntry(const SFD_TR_IF **trif, Sint32 fn) {
     Sint32 ret;
+    Sint32 i;
 
     ret = 0;
-    tr = sfd->tr;
-    for (i = 0; i < SFD_TR_NUM; i++, tr++) {
-        if (tr->trif != 0) {
-            ret = tr->trif->functions[fn](sfd, 0, 0, 0);
-            if (ret != 0) {
-                break;
-            }
+    for (i = 0; i < SFTRN_TRIF_NUM; i++) {
+        if (trif[i] == NULL) {
+            break;
+        }
+        ret = trif[i]->functions[fn](0, 0, 0, 0);
+        if (ret != 0) {
+            break;
         }
     }
     return ret;
 }
 
-/* Wires the buffers of a program-stream layout: input -> buf 0 -> MPS demux (tr 1) -> buf 1 ->
- * video decoder (tr 2) -> buf 3 -> [video filter tr 4 -> buf 5 ->] video out (tr 6); tr 1 -> buf 2
- * -> audio decoder (tr 3) -> buf 4 -> [audio filter tr 5 -> buf 6 ->] audio out (tr 7); tr 1 -> buf
- * 7 -> user output (tr 8). Disables video/audio (cond 5/6) when the decoder is absent. */
-void sftrn_BuildSystem(SFD sfd, SFD_TR_IF **tbl) {
-    sfd->buf[0].out_tr = 1;
-    sfd->tr[1].bufin = 0;
-    if (tbl[2] != 0) {
-        sfd->tr[1].bufout = 1;
-        sfd->buf[1].in_tr = 1;
-        sfd->buf[1].out_tr = 2;
-        sfd->tr[2].bufin = 1;
-        sfd->tr[2].bufout = 3;
-        sfd->buf[3].in_tr = 2;
-        if (tbl[4] != 0) {
-            sfd->buf[3].out_tr = 4;
-            sfd->tr[4].bufin = 3;
-            sfd->tr[4].bufout = 5;
-            sfd->buf[5].in_tr = 4;
-            sfd->buf[5].out_tr = 6;
-            sfd->tr[6].bufin = 5;
-        } else {
-            sfd->buf[3].out_tr = 6;
-            sfd->tr[6].bufin = 3;
-        }
-    } else {
-        SFSET_SetCond(sfd, SFD_COND_VIDEO_ON, 0);
-        sfd->cond_def[SFD_COND_VIDEO_ON] = 0;
+/* `x` is the second SFD_Create argument, which sfply_InitHn passes on but this function never
+ * reads. */
+Sint32 SFTRN_InitHn(SFD sfd, SFD_TR *tr, SFD_CREPRM *prm, Sint32 x) {
+    const SFD_TR_IF **trif = prm->trif_tbl;
+    Sint32 i;
+
+    for (i = 0; i < SFD_TR_NUM; i++) {
+        tr[i].hn = NULL;
+        sftrn_InitTrData(&tr[i], trif[i]);
     }
-    if (tbl[3] != 0) {
-        sfd->tr[1].bufout2 = 2;
-        sfd->buf[2].in_tr = 1;
-        sfd->buf[2].out_tr = 3;
-        sfd->tr[3].bufin = 2;
-        sfd->tr[3].bufout = 4;
-        sfd->buf[4].in_tr = 3;
-        if (tbl[5] != 0) {
-            sfd->buf[4].out_tr = 5;
-            sfd->tr[5].bufin = 4;
-            sfd->tr[5].bufout = 6;
-            sfd->buf[6].in_tr = 5;
-            sfd->buf[6].out_tr = 7;
-            sfd->tr[7].bufin = 6;
-        } else {
-            sfd->buf[4].out_tr = 7;
-            sfd->tr[7].bufin = 4;
-        }
-    } else {
-        SFSET_SetCond(sfd, SFD_COND_AUDIO_ON, 0);
-        sfd->cond_def[SFD_COND_AUDIO_ON] = 0;
+    if (sftrn_BuildAll(sfd, trif) != 0) {
+        return SFLIB_SetErr(sfd, 0xFF000302);
     }
-    if (tbl[8] != 0) {
-        sfd->tr[1].bufout3 = 7;
-        sfd->buf[7].in_tr = 1;
-        sfd->buf[7].out_tr = 8;
-        sfd->tr[8].bufin = 7;
-    }
+    return 0;
 }
 
-/* Chooses the wiring from the driver table: with a system driver the full demux graph, else an
- * elementary video-only, audio-only or user-output-only chain. -1 when no usable driver exists. */
-static Sint32 sftrn_BuildAll(SFD sfd, SFD_TR_IF **tbl) {
-    if (tbl[1] != 0) {
-        sfd->tr[0].bufout = 0;
-        sfd->buf[0].in_tr = 0;
-        sftrn_BuildSystem(sfd, tbl);
-    } else if (tbl[2] != 0) {
-        sfd->tr[0].bufout = 1;
-        sfd->buf[1].in_tr = 0;
-        sfd->buf[1].out_tr = 2;
-        sfd->tr[2].bufin = 1;
-        sfd->tr[2].bufout = 3;
-        sfd->buf[3].in_tr = 2;
-        if (tbl[4] != 0) {
-            sfd->buf[3].out_tr = 4;
-            sfd->tr[4].bufin = 3;
-            sfd->tr[4].bufout = 5;
-            sfd->buf[5].in_tr = 4;
-            sfd->buf[5].out_tr = 6;
-            sfd->tr[6].bufin = 5;
-        } else {
-            sfd->buf[3].out_tr = 6;
-            sfd->tr[6].bufin = 3;
-        }
+/* (PS2 0x1B9500) */
+static void sftrn_InitTrData(SFD_TR *tr, const SFD_TR_IF *trif) {
+    Sint32 i;
+
+    tr->termflg = 0;
+    tr->prepflg = 0;
+    tr->trif = trif;
+    tr->bufin = SFD_BUF_NUM; /* none */
+    for (i = 0; i < 3; i++) {
+        tr->bufout[i] = SFD_BUF_NUM;
+    }
+    tr->endpos = -1;
+}
+
+/* Connects the drivers and their buffers. The input fills the buffer of the first driver there is:
+ * that of the system stream, or, for a movie with nothing else, the video's, the sound's or the
+ * user's. Returns -1 when there is none. */
+static Sint32 sftrn_BuildAll(SFD sfd, const SFD_TR_IF **trif) {
+    if (trif[SFMPS_TR] != NULL) {
+        sftrn_ConnTrnBuf0(sfd, SFMEM_TR, SFBUF_SYSTEM);
+        sftrn_BuildSystem(sfd, trif);
+    } else if (trif[SFMPV_TR] != NULL) {
+        sftrn_ConnTrnBuf0(sfd, SFMEM_TR, SFBUF_VIDEO);
+        sftrn_BuildVideo(sfd, trif);
         SFSET_SetCond(sfd, SFD_COND_AUDIO_ON, 0);
         sfd->cond_def[SFD_COND_AUDIO_ON] = 0;
-    } else if (tbl[3] != 0) {
-        sfd->tr[0].bufout = 2;
-        sfd->buf[2].in_tr = 0;
-        sfd->buf[2].out_tr = 3;
-        sfd->tr[3].bufin = 2;
-        sfd->tr[3].bufout = 4;
-        sfd->buf[4].in_tr = 3;
-        if (tbl[5] != 0) {
-            sfd->buf[4].out_tr = 5;
-            sfd->tr[5].bufin = 4;
-            sfd->tr[5].bufout = 6;
-            sfd->buf[6].in_tr = 5;
-            sfd->buf[6].out_tr = 7;
-            sfd->tr[7].bufin = 6;
-        } else {
-            sfd->buf[4].out_tr = 7;
-            sfd->tr[7].bufin = 4;
-        }
+    } else if (trif[SFADXT_TR] != NULL) {
+        sftrn_ConnTrnBuf0(sfd, SFMEM_TR, SFBUF_AUDIO);
+        sftrn_BuildAudio(sfd, trif);
         SFSET_SetCond(sfd, SFD_COND_VIDEO_ON, 0);
         sfd->cond_def[SFD_COND_VIDEO_ON] = 0;
-    } else if (tbl[8] != 0) {
-        sfd->tr[0].bufout = 7;
-        sfd->buf[7].in_tr = 0;
-        sfd->buf[7].out_tr = 8;
-        sfd->tr[8].bufin = 7;
+    } else if (trif[SFUO_TR] != NULL) {
+        sftrn_ConnTrnBuf0(sfd, SFMEM_TR, SFBUF_UO);
+        sftrn_BuildUsr(sfd, trif);
         SFSET_SetCond(sfd, SFD_COND_AUDIO_ON, 0);
         SFSET_SetCond(sfd, SFD_COND_VIDEO_ON, 0);
         sfd->cond_def[SFD_COND_AUDIO_ON] = 0;
@@ -187,87 +107,142 @@ static Sint32 sftrn_BuildAll(SFD sfd, SFD_TR_IF **tbl) {
     return 0;
 }
 
-/* Fills the 9 driver slots from the creation table (no handle, flags cleared, buffer ids 8 = none)
- * and wires the buffers (error 0xFF000302 when nothing can be built). `x` is the second SFD_Create
- * argument, which sfply_InitHn passes on but this function never reads. */
-Sint32 SFTRN_InitHn(SFD sfd, SFD_TR *tr, SFD_CREPRM *prm, Sint32 x) {
-    SFD_TR_IF **trif;
-    SFD_TR_IF **tbl;
-    SFD_TR_IF *f;
-    Sint32 i;
-
-    tbl = prm->trif_tbl;
-    trif = tbl;
-    for (i = 0; i < SFD_TR_NUM; i++, tr++, trif++) {
-        tr->hn = 0;
-        f = *trif;
-        tr->termflg = 0;
-        tr->prepflg = 0;
-        tr->trif = f;
-        tr->bufin = 8;
-        tr->bufout = 8;
-        tr->bufout2 = 8;
-        tr->bufout3 = 8;
-        tr->endpos = -1;
+/* The system stream's driver divides the stream among the others. Video or sound without a driver
+ * is switched off. */
+static void sftrn_BuildSystem(SFD sfd, const SFD_TR_IF **trif) {
+    sftrn_ConnBufTrn(sfd, SFBUF_SYSTEM, SFMPS_TR);
+    if (trif[SFMPV_TR] != NULL) {
+        sftrn_ConnTrnBufV(sfd, SFMPS_TR, SFBUF_VIDEO);
+        sftrn_BuildVideo(sfd, trif);
+    } else {
+        SFSET_SetCond(sfd, SFD_COND_VIDEO_ON, 0);
+        sfd->cond_def[SFD_COND_VIDEO_ON] = 0;
     }
-    if (sftrn_BuildAll(sfd, tbl) != 0) {
-        return SFLIB_SetErr(sfd, 0xFF000302);
+    if (trif[SFADXT_TR] != NULL) {
+        sftrn_ConnTrnBufA(sfd, SFMPS_TR, SFBUF_AUDIO);
+        sftrn_BuildAudio(sfd, trif);
+    } else {
+        SFSET_SetCond(sfd, SFD_COND_AUDIO_ON, 0);
+        sfd->cond_def[SFD_COND_AUDIO_ON] = 0;
     }
-    return 0;
+    if (trif[SFUO_TR] != NULL) {
+        sftrn_ConnTrnBufU(sfd, SFMPS_TR, SFBUF_UO);
+        sftrn_BuildUsr(sfd, trif);
+    }
 }
 
-/* Runs Init on every driver interface of the table until a 0 entry. */
-static Sint32 sftrn_CallInit(const SFD_TR_IF **p, Sint32 ret) {
-    const SFD_TR_IF *trif;
-    Sint32 i;
-
-    for (i = 0; i < SFTRN_TRIF_NUM; i++, p++) {
-        trif = *p;
-        if (trif == 0) {
-            break;
-        }
-        ret = trif->functions[SFD_TR_INIT](0, 0, 0, 0);
-        if (ret != 0) {
-            break;
-        }
+/* From the video's buffer to the decoder, through the filter if there is one, and to the output.
+ * (PS2 0x1B9758) */
+static void sftrn_BuildVideo(SFD sfd, const SFD_TR_IF **trif) {
+    sftrn_ConnBufTrn(sfd, SFBUF_VIDEO, SFMPV_TR);
+    sftrn_ConnTrnBuf0(sfd, SFMPV_TR, SFBUF_VFRM);
+    if (trif[SFVFLT_TR] != NULL) {
+        sftrn_ConnBufTrn(sfd, SFBUF_VFRM, SFVFLT_TR);
+        sftrn_ConnTrnBuf0(sfd, SFVFLT_TR, SFBUF_VFLT);
+        sftrn_ConnBufTrn(sfd, SFBUF_VFLT, SFVOM_TR);
+    } else {
+        sftrn_ConnBufTrn(sfd, SFBUF_VFRM, SFVOM_TR);
     }
-    return ret;
 }
 
-/* Calls Finish of every driver in a table until one fails. The name and that of sftrn_CallInit are
- * inferred: the PlayStation 2 release (SLUS-21261) has one function for both, sftrn_CallTrEntry
- * (0x1B93C8), which gets the number of the driver function. */
-static Sint32 sftrn_CallFinish(const SFD_TR_IF **p, Sint32 ret) {
-    const SFD_TR_IF *trif;
-    Sint32 i;
-
-    for (i = 0; i < SFTRN_TRIF_NUM; i++, p++) {
-        trif = *p;
-        if (trif == 0) {
-            break;
-        }
-        ret = trif->functions[SFD_TR_FINISH](0, 0, 0, 0);
-        if (ret != 0) {
-            break;
-        }
+/* (PS2 0x1B97F8) */
+static void sftrn_BuildAudio(SFD sfd, const SFD_TR_IF **trif) {
+    sftrn_ConnBufTrn(sfd, SFBUF_AUDIO, SFADXT_TR);
+    sftrn_ConnTrnBuf0(sfd, SFADXT_TR, SFBUF_AOUT);
+    if (trif[SFAFLT_TR] != NULL) {
+        sftrn_ConnBufTrn(sfd, SFBUF_AOUT, SFAFLT_TR);
+        sftrn_ConnTrnBuf0(sfd, SFAFLT_TR, SFBUF_AFLT);
+        sftrn_ConnBufTrn(sfd, SFBUF_AFLT, SFAOAP_TR);
+    } else {
+        sftrn_ConnBufTrn(sfd, SFBUF_AOUT, SFAOAP_TR);
     }
-    return ret;
 }
 
-/* Library shutdown of the transfer drivers. */
-Sint32 SFTRN_Finish(SFTRN_TRIF_TBL *tbl) {
+/* (PS2 0x1B9898) */
+static void sftrn_BuildUsr(SFD sfd, const SFD_TR_IF **trif) {
+    sftrn_ConnBufTrn(sfd, SFBUF_UO, SFUO_TR);
+}
+
+/* (PS2 0x1B98B8) */
+static void sftrn_ConnTrnBuf0(SFD sfd, Sint32 trn, Sint32 buf) {
+    sftrn_ConnTrnBuf(sfd, trn, 0, buf);
+}
+
+/* (PS2 0x1B98D8) */
+static void sftrn_ConnTrnBufV(SFD sfd, Sint32 trn, Sint32 buf) {
+    sftrn_ConnTrnBuf(sfd, trn, 0, buf);
+}
+
+/* (PS2 0x1B98F8) */
+static void sftrn_ConnTrnBufA(SFD sfd, Sint32 trn, Sint32 buf) {
+    sftrn_ConnTrnBuf(sfd, trn, 1, buf);
+}
+
+/* (PS2 0x1B9918) */
+static void sftrn_ConnTrnBufU(SFD sfd, Sint32 trn, Sint32 buf) {
+    sftrn_ConnTrnBuf(sfd, trn, 2, buf);
+}
+
+/* Driver trn writes its n-th output to buffer buf. (PS2 0x1B9938) */
+static void sftrn_ConnTrnBuf(SFD sfd, Sint32 trn, Sint32 n, Sint32 buf) {
+    sfd->tr[trn].bufout[n] = buf;
+    sfd->buf[buf].in_tr = trn;
+}
+
+/* Driver trn reads buffer buf. (PS2 0x1B9978) */
+static void sftrn_ConnBufTrn(SFD sfd, Sint32 buf, Sint32 trn) {
+    sfd->buf[buf].out_tr = trn;
+    sfd->tr[trn].bufin = buf;
+}
+
+/* Calls a function of every driver of the handle until one fails. */
+Sint32 SFTRN_CallTrSetup(SFD sfd, Sint32 fn) {
+    Sint32 i;
+    SFD_TR *tr;
     Sint32 ret;
 
     ret = 0;
-    ret = sftrn_CallFinish(tbl->tbl, ret);
+    tr = sfd->tr;
+    for (i = 0; i < SFD_TR_NUM; i++, tr++) {
+        if (tr->trif != NULL) {
+            ret = tr->trif->functions[fn](sfd, 0, 0, 0);
+            if (ret != 0) {
+                break;
+            }
+        }
+    }
     return ret;
 }
 
-Sint32 SFTRN_Init(SFTRN_TRIF_TBL *dst, SFTRN_TRIF_TBL *src) {
-    Sint32 ret;
+/* Calls a function of one driver; returns 0 when the handle does not have the driver. */
+Sint32 SFTRN_CallTrtTrif(SFD sfd, Sint32 strm, Sint32 fn, Sint32 a, Sint32 b) {
+    const SFD_TR_IF *trif;
 
-    ret = 0;
-    *dst = *src;
-    ret = sftrn_CallInit(src->tbl, ret);
-    return ret;
+    trif = sfd->tr[strm].trif;
+    if (trif == NULL) {
+        return 0;
+    }
+    return trif->functions[fn](sfd, a, b, 0);
+}
+
+void SFTRN_SetPrepFlg(SFD sfd, Sint32 strm, Sint32 flg) {
+    sfd->tr[strm].prepflg = flg;
+}
+
+Sint32 SFTRN_GetPrepFlg(SFD sfd, Sint32 strm) {
+    return sfd->tr[strm].prepflg;
+}
+
+void SFTRN_SetTermFlg(SFD sfd, Sint32 strm, Sint32 flg) {
+    sfd->tr[strm].termflg = flg;
+}
+
+/* Per-driver flags: termflg marks the end of the stream, prepflg that the driver is prepared. */
+Sint32 SFTRN_GetTermFlg(SFD sfd, Sint32 strm) {
+    return sfd->tr[strm].termflg;
+}
+
+/* Whether the handle has the driver. */
+Sint32 SFTRN_IsSetup(SFD sfd, Sint32 strm) {
+    return sfd->tr[strm].trif != NULL;
 }

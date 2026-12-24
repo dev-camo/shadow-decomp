@@ -37,6 +37,7 @@ Bool UTY_CmpTime(Sint32 cnt1, Sint32 tscl1, Sint32 cnt2, Sint32 tscl2);
 
 /* uty_tmr.c: the PowerPC time base as the profiling clock */
 Sint64 UTY_GetTmrUnit(void);
+void UTY_SetTmrUnit(Sint64 unit);
 Bool UTY_IsTmrVoid(void);
 Sint64 UTY_GetTmr(void);
 void UTY_FinishTmr(void);

@@ -1,6 +1,4 @@
-/* CRI UTY_MulDivRound64 (muldivr.c): 64-bit a * b / c rounded to nearest, sign handled separately.
- * Body from the RE4 GameCube decompilation of the same file.
- */
+/* CRI UTY (muldivr.c): a * b / c with 64 bits, rounded to the nearest value. */
 #include "CRI/cri_xpt.h"
 #include "CRI/uty.h"
 
