@@ -28,20 +28,9 @@ CHECK_SIZEOF(rwCameraGlobals, 0x4);
  * a point on it, and its closest corner flags */
 #define FRUSTUMPLANEFROMEDGES(frustumPlane, edgeA, edgeB, point)                                   \
     do {                                                                                           \
-        RwReal recip_;                                                                             \
-                                                                                                   \
-        (frustumPlane)->plane.normal.x = (edgeA).y * (edgeB).z - (edgeA).z * (edgeB).y;            \
-        (frustumPlane)->plane.normal.y = (edgeA).z * (edgeB).x - (edgeA).x * (edgeB).z;            \
-        (frustumPlane)->plane.normal.z = (edgeA).x * (edgeB).y - (edgeA).y * (edgeB).x;            \
-        recip_ = _rwInvSqrt((frustumPlane)->plane.normal.x * (frustumPlane)->plane.normal.x +      \
-                            (frustumPlane)->plane.normal.y * (frustumPlane)->plane.normal.y +      \
-                            (frustumPlane)->plane.normal.z * (frustumPlane)->plane.normal.z);      \
-        (frustumPlane)->plane.normal.x *= recip_;                                                  \
-        (frustumPlane)->plane.normal.y *= recip_;                                                  \
-        (frustumPlane)->plane.normal.z *= recip_;                                                  \
-        (frustumPlane)->plane.distance = (point).x * (frustumPlane)->plane.normal.x +              \
-                                         (point).y * (frustumPlane)->plane.normal.y +              \
-                                         (point).z * (frustumPlane)->plane.normal.z;               \
+        RwV3dCrossProduct(&(frustumPlane)->plane.normal, edgeA, edgeB);                            \
+        RwV3dNormalizeRecip(recip, &(frustumPlane)->plane.normal, &(frustumPlane)->plane.normal);  \
+        (frustumPlane)->plane.distance = RwV3dDotProduct(point, &(frustumPlane)->plane.normal);    \
         FRUSTUMPLANESETCLOSEST(frustumPlane);                                                      \
     } while (0)
 
@@ -69,12 +58,15 @@ static RwModuleInfo cameraModule;
 
 /* Sets the depth scale and shift that map a camera's reciprocal depth (or depth, for a parallel
  * camera) into the device's depth range, just inside it */
-static void CameraUpdateZShiftScale(RwCamera *camera) {
+static RwCamera *CameraUpdateZShiftScale(RwCamera *camera) {
     RwReal zOutInf = RwEngineInstance->dOpenDevice.zBufferNear;
     RwReal zOutSup = RwEngineInstance->dOpenDevice.zBufferFar;
     RwReal zInInf;
     RwReal zInSup;
     RwReal zScale;
+    RwReal zShift;
+    RwReal zInWid;
+    RwReal zOutWid;
     RwReal zDelta;
 
     switch (camera->projectionType) {
@@ -92,9 +84,13 @@ static void CameraUpdateZShiftScale(RwCamera *camera) {
     zDelta = 0.0001f * (zOutSup - zOutInf);
     zOutSup -= zDelta;
     zOutInf += zDelta;
-    zScale = (zOutSup - zOutInf) / (zInSup - zInInf);
+    zOutWid = zOutSup - zOutInf;
+    zInWid = zInSup - zInInf;
+    zScale = zOutWid / zInWid;
+    zShift = 0.5f * ((zOutSup + zOutInf) - zScale * (zInSup + zInInf));
     camera->zScale = zScale;
-    camera->zShift = 0.5f * ((zOutSup + zOutInf) - zScale * (zInSup + zInInf));
+    camera->zShift = zShift;
+    return camera;
 }
 
 /* The perspective frustum's corners in the world, near then far, and its planes: far, near, then
@@ -106,6 +102,7 @@ static void CameraBuildPerspClipPlanes(RwCamera *camera) {
     RwV3d vUp;
     RwV3d vCOP;
     RwMatrix *cameraLTM = &RwCameraGetFrame(camera)->ltm;
+    RwReal recip;
     RwReal scale;
     RwInt32 i;
     RwV3d *frustumVerts = camera->frustumCorners;
@@ -196,11 +193,11 @@ static void CameraBuildPerspClipPlanes(RwCamera *camera) {
     vTmp2.x = frustumVerts[6].x - frustumVerts[5].x;
     vTmp2.y = frustumVerts[6].y - frustumVerts[5].y;
     vTmp2.z = frustumVerts[6].z - frustumVerts[5].z;
-    FRUSTUMPLANEFROMEDGES(&frustumPlanes[2], vTmp, vTmp2, frustumVerts[1]);
+    FRUSTUMPLANEFROMEDGES(&frustumPlanes[2], &vTmp, &vTmp2, &frustumVerts[1]);
     vTmp2.x = frustumVerts[4].x - frustumVerts[5].x;
     vTmp2.y = frustumVerts[4].y - frustumVerts[5].y;
     vTmp2.z = frustumVerts[4].z - frustumVerts[5].z;
-    FRUSTUMPLANEFROMEDGES(&frustumPlanes[3], vTmp2, vTmp, frustumVerts[1]);
+    FRUSTUMPLANEFROMEDGES(&frustumPlanes[3], &vTmp2, &vTmp, &frustumVerts[1]);
 
     vTmp.x = frustumVerts[3].x - frustumVerts[7].x;
     vTmp.y = frustumVerts[3].y - frustumVerts[7].y;
@@ -208,11 +205,11 @@ static void CameraBuildPerspClipPlanes(RwCamera *camera) {
     vTmp2.x = frustumVerts[4].x - frustumVerts[7].x;
     vTmp2.y = frustumVerts[4].y - frustumVerts[7].y;
     vTmp2.z = frustumVerts[4].z - frustumVerts[7].z;
-    FRUSTUMPLANEFROMEDGES(&frustumPlanes[4], vTmp, vTmp2, frustumVerts[3]);
+    FRUSTUMPLANEFROMEDGES(&frustumPlanes[4], &vTmp, &vTmp2, &frustumVerts[3]);
     vTmp2.x = frustumVerts[6].x - frustumVerts[7].x;
     vTmp2.y = frustumVerts[6].y - frustumVerts[7].y;
     vTmp2.z = frustumVerts[6].z - frustumVerts[7].z;
-    FRUSTUMPLANEFROMEDGES(&frustumPlanes[5], vTmp2, vTmp, frustumVerts[3]);
+    FRUSTUMPLANEFROMEDGES(&frustumPlanes[5], &vTmp2, &vTmp, &frustumVerts[3]);
 }
 
 /* The perspective view matrix: from the world into the camera's view, with the view window and
@@ -276,8 +273,10 @@ static void CameraBuildParallelClipPlanes(RwCamera *camera) {
     RwReal offset;
     RwV3d vTmp;
     RwV3d vTmp2;
+    RwReal recip;
     RwV3d *frustumVerts = camera->frustumCorners;
     RwMatrix *cameraLTM = &RwCameraGetFrame(camera)->ltm;
+    RwFrustumPlane *frustumPlanes = camera->frustumPlanes;
 
     width = camera->viewWindow.x;
     height = camera->viewWindow.y;
@@ -309,15 +308,14 @@ static void CameraBuildParallelClipPlanes(RwCamera *camera) {
     RwV3dTransformPoints(frustumVerts, frustumVerts, 8, cameraLTM);
 
     /* The far plane faces along the view, through the far corners */
-    camera->frustumPlanes[0].plane.normal = cameraLTM->at;
-    camera->frustumPlanes[0].plane.distance =
-        frustumVerts[4].x * camera->frustumPlanes[0].plane.normal.x +
-        frustumVerts[4].y * camera->frustumPlanes[0].plane.normal.y +
-        frustumVerts[4].z * camera->frustumPlanes[0].plane.normal.z;
-    FRUSTUMPLANESETCLOSEST(&camera->frustumPlanes[0]);
+    frustumPlanes[0].plane.normal = cameraLTM->at;
+    frustumPlanes[0].plane.distance = frustumVerts[4].x * frustumPlanes[0].plane.normal.x +
+                                      frustumVerts[4].y * frustumPlanes[0].plane.normal.y +
+                                      frustumVerts[4].z * frustumPlanes[0].plane.normal.z;
+    FRUSTUMPLANESETCLOSEST(&frustumPlanes[0]);
 
     /* The near plane faces back, through the near corners */
-    FRUSTUMPLANEOPPOSITE(&camera->frustumPlanes[1], &camera->frustumPlanes[0], frustumVerts[0]);
+    FRUSTUMPLANEOPPOSITE(&frustumPlanes[1], &frustumPlanes[0], frustumVerts[0]);
 
     /* Two sides from the far plane's second corner, and the two opposite sides */
     vTmp.x = frustumVerts[1].x - frustumVerts[5].x;
@@ -326,13 +324,13 @@ static void CameraBuildParallelClipPlanes(RwCamera *camera) {
     vTmp2.x = frustumVerts[6].x - frustumVerts[5].x;
     vTmp2.y = frustumVerts[6].y - frustumVerts[5].y;
     vTmp2.z = frustumVerts[6].z - frustumVerts[5].z;
-    FRUSTUMPLANEFROMEDGES(&camera->frustumPlanes[2], vTmp, vTmp2, frustumVerts[1]);
+    FRUSTUMPLANEFROMEDGES(&frustumPlanes[2], &vTmp, &vTmp2, &frustumVerts[1]);
     vTmp2.x = frustumVerts[4].x - frustumVerts[5].x;
     vTmp2.y = frustumVerts[4].y - frustumVerts[5].y;
     vTmp2.z = frustumVerts[4].z - frustumVerts[5].z;
-    FRUSTUMPLANEFROMEDGES(&camera->frustumPlanes[3], vTmp2, vTmp, frustumVerts[1]);
-    FRUSTUMPLANEOPPOSITE(&camera->frustumPlanes[4], &camera->frustumPlanes[2], frustumVerts[3]);
-    FRUSTUMPLANEOPPOSITE(&camera->frustumPlanes[5], &camera->frustumPlanes[3], frustumVerts[3]);
+    FRUSTUMPLANEFROMEDGES(&frustumPlanes[3], &vTmp2, &vTmp, &frustumVerts[1]);
+    FRUSTUMPLANEOPPOSITE(&frustumPlanes[4], &frustumPlanes[2], frustumVerts[3]);
+    FRUSTUMPLANEOPPOSITE(&frustumPlanes[5], &frustumPlanes[3], frustumVerts[3]);
 }
 
 /* The parallel view matrix: from the world into the camera's view, with the view window and
@@ -401,7 +399,10 @@ static void *CameraSync(void *type) {
 
 /* The default end of a camera update: the device's, after which no camera is current */
 static RwCamera *CameraEndUpdate(RwCamera *camera) {
-    if (RwEngineInstance->stdFunc[rwSTANDARDCAMERAENDUPDATE](NULL, camera, 0)) {
+    RwStandardFunc CameraEndUpdateFunc;
+
+    CameraEndUpdateFunc = RwEngineInstance->stdFunc[rwSTANDARDCAMERAENDUPDATE];
+    if (CameraEndUpdateFunc(NULL, camera, 0)) {
         RwEngineInstance->curCamera = NULL;
         return camera;
     }
@@ -411,9 +412,12 @@ static RwCamera *CameraEndUpdate(RwCamera *camera) {
 /* The default start of a camera update: the camera is current, dirty frames are synchronized,
  * then the device's */
 static RwCamera *CameraBeginUpdate(RwCamera *camera) {
+    RwStandardFunc CameraBeginUpdateFunc;
+
     RwEngineInstance->curCamera = camera;
     _rwFrameSyncDirty();
-    if (RwEngineInstance->stdFunc[rwSTANDARDCAMERABEGINUPDATE](NULL, camera, 0)) {
+    CameraBeginUpdateFunc = RwEngineInstance->stdFunc[rwSTANDARDCAMERABEGINUPDATE];
+    if (CameraBeginUpdateFunc(NULL, camera, 0)) {
         _rwPipeInitForCamera(camera);
         return camera;
     }
@@ -451,27 +455,36 @@ RwCamera *RwCameraBeginUpdate(RwCamera *camera) {
 }
 
 RwCamera *RwCameraSetViewOffset(RwCamera *camera, const RwV2d *offset) {
+    RwFrame *frame;
+
     camera->viewOffset = *offset;
-    if (RwCameraGetFrame(camera) != NULL) {
-        RwFrameUpdateObjects(RwCameraGetFrame(camera));
+    frame = RwCameraGetFrame(camera);
+    if (frame != NULL) {
+        RwFrameUpdateObjects(frame);
     }
     return camera;
 }
 
 RwCamera *RwCameraSetNearClipPlane(RwCamera *camera, RwReal nearClip) {
+    RwFrame *frame;
+
     camera->nearPlane = nearClip;
     CameraUpdateZShiftScale(camera);
-    if (RwCameraGetFrame(camera) != NULL) {
-        RwFrameUpdateObjects(RwCameraGetFrame(camera));
+    frame = RwCameraGetFrame(camera);
+    if (frame != NULL) {
+        RwFrameUpdateObjects(frame);
     }
     return camera;
 }
 
 RwCamera *RwCameraSetFarClipPlane(RwCamera *camera, RwReal farClip) {
+    RwFrame *frame;
+
     camera->farPlane = farClip;
     CameraUpdateZShiftScale(camera);
-    if (RwCameraGetFrame(camera) != NULL) {
-        RwFrameUpdateObjects(RwCameraGetFrame(camera));
+    frame = RwCameraGetFrame(camera);
+    if (frame != NULL) {
+        RwFrameUpdateObjects(frame);
     }
     return camera;
 }
@@ -503,7 +516,10 @@ RwFrustumTestResult RwCameraFrustumTestSphere(const RwCamera *camera, const RwSp
 
 /* Clears a camera's rasters with the device */
 RwCamera *RwCameraClear(RwCamera *camera, RwRGBA *color, RwInt32 clearMode) {
-    if (RwEngineInstance->stdFunc[rwSTANDARDCAMERACLEAR](camera, color, clearMode)) {
+    RwStandardFunc CameraClearFunc;
+
+    CameraClearFunc = RwEngineInstance->stdFunc[rwSTANDARDCAMERACLEAR];
+    if (CameraClearFunc(camera, color, clearMode)) {
         return camera;
     }
     return NULL;
@@ -518,12 +534,15 @@ RwCamera *RwCameraShowRaster(RwCamera *camera, void *dev, RwUInt32 flags) {
 }
 
 RwCamera *RwCameraSetProjection(RwCamera *camera, RwCameraProjection projection) {
+    RwFrame *frame;
+
     switch (projection) {
     case rwPERSPECTIVE:
     case rwPARALLEL:
         camera->projectionType = projection;
-        if (RwCameraGetFrame(camera) != NULL) {
-            RwFrameUpdateObjects(RwCameraGetFrame(camera));
+        frame = RwCameraGetFrame(camera);
+        if (frame != NULL) {
+            RwFrameUpdateObjects(frame);
         }
         CameraUpdateZShiftScale(camera);
         return camera;
@@ -534,11 +553,14 @@ RwCamera *RwCameraSetProjection(RwCamera *camera, RwCameraProjection projection)
 }
 
 RwCamera *RwCameraSetViewWindow(RwCamera *camera, const RwV2d *viewWindow) {
+    RwFrame *frame;
+
     camera->viewWindow = *viewWindow;
     camera->recipViewWindow.x = 1.0f / camera->viewWindow.x;
     camera->recipViewWindow.y = 1.0f / camera->viewWindow.y;
-    if (RwCameraGetFrame(camera) != NULL) {
-        RwFrameUpdateObjects(RwCameraGetFrame(camera));
+    frame = RwCameraGetFrame(camera);
+    if (frame != NULL) {
+        RwFrameUpdateObjects(frame);
     }
     return camera;
 }

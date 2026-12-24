@@ -287,6 +287,20 @@ typedef enum RwCullMode {
     rwCULLMODEFORCEENUMSIZEINT = 0x7FFFFFFF
 } RwCullMode;
 
+/* The comparison of an alpha test: the state of rwRENDERSTATEALPHATESTFUNCTION */
+typedef enum RwAlphaTestFunction {
+    rwALPHATESTFUNCTIONNAALPHATESTFUNCTION = 0,
+    rwALPHATESTFUNCTIONNEVER = 1,
+    rwALPHATESTFUNCTIONLESS = 2,
+    rwALPHATESTFUNCTIONEQUAL = 3,
+    rwALPHATESTFUNCTIONLESSEQUAL = 4,
+    rwALPHATESTFUNCTIONGREATER = 5,
+    rwALPHATESTFUNCTIONNOTEQUAL = 6,
+    rwALPHATESTFUNCTIONGREATEREQUAL = 7,
+    rwALPHATESTFUNCTIONALWAYS = 8,
+    rwALPHATESTFUNCTIONFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwAlphaTestFunction;
+
 /* A set of texture coordinates, counted from 1 */
 typedef enum RwTextureCoordinateIndex {
     rwNARWTEXTURECOORDINATEINDEX = 0,
@@ -940,17 +954,17 @@ CHECK_SIZEOF(RwPluginRegEntry, 0x3C);
 /* plugin registries */
 /* each returns the registry, or NULL on failure */
 /* constructs the plugins' data */
-RwPluginRegistry *_rwPluginRegistryInitObject(const RwPluginRegistry *reg, void *object);
+const RwPluginRegistry *_rwPluginRegistryInitObject(const RwPluginRegistry *reg, void *object);
 /* reads an object's plugin data chunks */
-RwPluginRegistry *_rwPluginRegistryReadDataChunks(RwPluginRegistry *reg, RwStream *stream,
-                                                  void *object);
+const RwPluginRegistry *_rwPluginRegistryReadDataChunks(const RwPluginRegistry *reg,
+                                                        RwStream *stream, void *object);
 /* calls the rights callback of the plugin with the ID */
-RwPluginRegistry *_rwPluginRegistryInvokeRights(const RwPluginRegistry *reg, RwUInt32 id, void *obj,
-                                                RwUInt32 extraData);
+const RwPluginRegistry *_rwPluginRegistryInvokeRights(const RwPluginRegistry *reg, RwUInt32 id,
+                                                      void *obj, RwUInt32 extraData);
 /* destructs and copies the plugins' data */
-RwPluginRegistry *_rwPluginRegistryDeInitObject(const RwPluginRegistry *reg, void *object);
-RwPluginRegistry *_rwPluginRegistryCopyObject(const RwPluginRegistry *reg, void *dstObject,
-                                              const void *srcObject);
+const RwPluginRegistry *_rwPluginRegistryDeInitObject(const RwPluginRegistry *reg, void *object);
+const RwPluginRegistry *_rwPluginRegistryCopyObject(const RwPluginRegistry *reg, void *dstObject,
+                                                    const void *srcObject);
 /* registering plugins: the plugin's offset in the object (or stream), or -1 */
 RwInt32 _rwPluginRegistryAddPlugin(RwPluginRegistry *reg, RwInt32 size, RwUInt32 pluginID,
                                    RwPluginObjectConstructor constructCB,
@@ -1698,6 +1712,15 @@ RwReal RwV3dLength(const RwV3d *in);                /* the length of a vector */
         (out)->z = (ina)->x * (inb)->y - (ina)->y * (inb)->x;                                      \
     } while (0)
 #define RwV3dDotProduct(ina, inb) ((ina)->x * (inb)->x + (ina)->y * (inb)->y + (ina)->z * (inb)->z)
+/* Normalizes a vector and sets recip to the reciprocal of its length. Name inferred: that debug
+ * build has the steps in place too, with length2 once for each. */
+#define RwV3dNormalizeRecip(recip, out, in)                                                        \
+    do {                                                                                           \
+        RwReal length2 = RwV3dDotProduct(in, in);                                                  \
+                                                                                                   \
+        (recip) = _rwInvSqrt(length2);                                                             \
+        RwV3dScale(out, in, recip);                                                                \
+    } while (0)
 
 /* whether a triangle meets a box */
 RwBool RtIntersectionBBoxTriangle(const RwBBox *bbox, const RwV3d *v0, const RwV3d *v1,

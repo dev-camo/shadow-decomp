@@ -20,48 +20,72 @@ typedef struct tagStackEntry {
 } tagStackEntry;
 CHECK_SIZEOF(tagStackEntry, 0xC);
 
-/* Swaps two records word by word */
-#define SORTSWAP(a, b, size)                                                                       \
+/* Swaps two records of elementSize bytes word by word */
+#define SORTSWAP(l, r, elementSize)                                                                \
     do {                                                                                           \
-        RwUInt32 *wordA_ = (RwUInt32 *)(a);                                                        \
-        RwUInt32 *wordB_ = (RwUInt32 *)(b);                                                        \
-        RwUInt32 remaining_;                                                                       \
+        RwUInt8 *_l = (RwUInt8 *)(l);                                                              \
+        RwUInt8 *_r = (RwUInt8 *)(r);                                                              \
+        RwUInt32 _elementSize = (elementSize);                                                     \
                                                                                                    \
-        for (remaining_ = (size); remaining_ >= sizeof(RwUInt32);                                  \
-             remaining_ -= sizeof(RwUInt32)) {                                                     \
-            RwUInt32 temp_ = *wordB_;                                                              \
+        while (_elementSize >= sizeof(RwUInt32)) {                                                 \
+            RwUInt32 t0 = *(RwUInt32 *)_l;                                                         \
+            RwUInt32 t1 = *(RwUInt32 *)_r;                                                         \
                                                                                                    \
-            *wordB_ = *wordA_;                                                                     \
-            *wordA_ = temp_;                                                                       \
-            wordA_++;                                                                              \
-            wordB_++;                                                                              \
+            *(RwUInt32 *)_r = t0;                                                                  \
+            *(RwUInt32 *)_l = t1;                                                                  \
+            _l += sizeof(RwUInt32);                                                                \
+            _r += sizeof(RwUInt32);                                                                \
+            _elementSize -= sizeof(RwUInt32);                                                      \
         }                                                                                          \
     } while (0)
+
+/* Keeps a range for later */
+#define SORTPUSH(first, last, keyBit)                                                              \
+    do {                                                                                           \
+        stackptr->l = (first);                                                                     \
+        stackptr->r = (last);                                                                      \
+        stackptr->bit = (keyBit);                                                                  \
+        stackptr++;                                                                                \
+    } while (0)
+
+/* The position of the highest bit that is set in un, or -1 when none is */
+static RwUInt32 _msbitpos(RwUInt32 un) {
+    RwUInt32 pos;
+
+    if (un != 0) {
+        pos = 0;
+        while ((un >>= 1) != 0) {
+            pos++;
+        }
+    } else {
+        pos = (RwUInt32)-1;
+    }
+    return pos;
+}
 
 /* Radix exchange sort of the records from first to last (inclusive) on the key bits from bit
  * down: records with the bit clear move before those with it set, then both halves are sorted
  * on the next bit. Ranges smaller than SORTMINRANGE records are left unsorted. */
 static void _repartition(RwUInt8 *l, RwUInt8 *r, RwUInt32 elementSize, RwUInt32 elementKeyOffset,
                          RwUInt32 partitioningBit) {
-    RwUInt32 minRange = elementSize * SORTMINRANGE;
     tagStackEntry stack[SORTMAXRANGES];
-    tagStackEntry *stackptr;
+    tagStackEntry *stackptr = stack;
 
-    stack[0].l = l;
-    stack[0].r = r;
-    stack[0].bit = partitioningBit;
-    stackptr = &stack[1];
+    SORTPUSH(l, r, partitioningBit);
     do {
         stackptr--;
         l = stackptr->l;
         r = stackptr->r;
         partitioningBit = stackptr->bit;
-        for (;;) {
-            RwUInt8 *start = l;
-            RwUInt8 *end = r;
+
+        do {
+            RwUInt8 *savel = l;
+            RwUInt8 *saver = r;
+            RwUInt8 *defer_l;
+            RwUInt8 *defer_r;
 
             /* move the records with the bit set to the end */
-            for (;;) {
+            do {
                 while (!(SORTKEY(l, elementKeyOffset) & partitioningBit)) {
                     l += elementSize;
                     if (l > r) {
@@ -77,10 +101,8 @@ static void _repartition(RwUInt8 *l, RwUInt8 *r, RwUInt32 elementSize, RwUInt32 
                 SORTSWAP(l, r, elementSize);
                 l += elementSize;
                 r -= elementSize;
-                if (l > r) {
-                    break;
-                }
-            }
+            } while (l <= r);
+
         partitioned:
             partitioningBit >>= 1;
             if (partitioningBit == 0) {
@@ -88,18 +110,14 @@ static void _repartition(RwUInt8 *l, RwUInt8 *r, RwUInt32 elementSize, RwUInt32 
             }
 
             /* keep the upper part for later and go on with the lower one */
-            if (end >= r + elementSize + minRange) {
-                stackptr->l = r + elementSize;
-                stackptr->r = end;
-                stackptr->bit = partitioningBit;
-                stackptr++;
+            defer_l = r + elementSize;
+            defer_r = saver;
+            if (defer_r >= defer_l + elementSize * SORTMINRANGE) {
+                SORTPUSH(defer_l, defer_r, partitioningBit);
             }
             r = l - elementSize;
-            l = start;
-            if (r < start + minRange) {
-                break;
-            }
-        }
+            l = savel;
+        } while (r >= l + elementSize * SORTMINRANGE);
     } while (stackptr != stack);
 }
 
@@ -134,18 +152,8 @@ void _rx_rxRadixExchangeSort(void *elements, RwUInt32 numElements, RwUInt32 elem
                              RwUInt32 elementKeyOffset, RwUInt32 keyLo, RwUInt32 keyHi) {
     if (elements != NULL && elementKeyOffset + sizeof(RwUInt32) <= elementSize && keyLo < keyHi) {
         if (numElements > SORTMINRANGE) {
-            RwInt32 topBit; /* of keyHi; the radix sort starts at this bit */
-
-            if (keyHi != 0) {
-                topBit = 0;
-                while ((keyHi >>= 1) != 0) {
-                    topBit++;
-                }
-            } else {
-                topBit = -1;
-            }
             _repartition(elements, (RwUInt8 *)elements + (numElements - 1) * elementSize,
-                         elementSize, elementKeyOffset, 1 << topBit);
+                         elementSize, elementKeyOffset, 1 << _msbitpos(keyHi));
         }
 
         if (numElements > 1) {

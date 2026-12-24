@@ -27,23 +27,21 @@ void *RwIm3DTransform(RwIm3DVertex *pVerts, RwUInt32 numVerts, RwMatrix *ltm, Rw
 }
 
 RwBool RwIm3DEnd(void) {
-    rwImmediGlobals *globals =
-        RWPLUGINOFFSET(rwImmediGlobals, RwEngineInstance, _rwIm3DModule.globalsOffset);
+    RwBool im3dactive = RWIMMEDIGLOBAL(curPool).elements != NULL;
 
-    if (globals->curPool.elements == NULL) {
+    if (!im3dactive) {
         return FALSE;
     }
-    memset(&globals->curPool, 0, sizeof(rwIm3DPool));
+    memset(&RWIMMEDIGLOBAL(curPool), 0, sizeof(rwIm3DPool));
     return TRUE;
 }
 
 RwBool RwIm3DRenderIndexedPrimitive(RwPrimitiveType primType, RwImVertexIndex *indices,
                                     RwInt32 numIndices) {
-    rwImmediGlobals *globals =
-        RWPLUGINOFFSET(rwImmediGlobals, RwEngineInstance, _rwIm3DModule.globalsOffset);
+    RwBool im3dactive = RWIMMEDIGLOBAL(curPool).elements != NULL;
 
-    if (globals->curPool.elements != NULL) {
-        _rwIm3DPoolStash *stash = &globals->curPool.stash;
+    if (im3dactive) {
+        _rwIm3DPoolStash *stash = &RWIMMEDIGLOBAL(curPool).stash;
 
         stash->pipeline = NULL;
         stash->primType = primType;

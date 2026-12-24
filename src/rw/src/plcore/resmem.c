@@ -30,6 +30,29 @@ typedef struct rwResHeapHeader {
 } rwResHeapHeader;
 CHECK_SIZEOF(rwResHeapHeader, 0x8);
 
+/* Cuts a block down to size bytes; the rest becomes a free block, together with the block after it
+ * when that is free */
+static void splitBlock(rwResHeapBlockHeader *block, RwUInt32 size) {
+    rwResHeapBlockHeader *newBlock =
+        (rwResHeapBlockHeader *)((RwUInt8 *)block + size + sizeof(rwResHeapBlockHeader));
+
+    if (block->next != NULL && (~block->next->flags & rwRESHEAP_BLOCKUSED)) {
+        newBlock->next = block->next->next;
+        newBlock->size = block->next->size + (block->size - size);
+    } else {
+        newBlock->next = block->next;
+        newBlock->size = block->size - size - sizeof(rwResHeapBlockHeader);
+    }
+    block->next = newBlock;
+    newBlock->flags = 0;
+    newBlock->prev = block;
+    if (newBlock->next != NULL) {
+        newBlock->next->prev = newBlock;
+    }
+    block->size = size;
+    newBlock->heap = block->heap;
+}
+
 /* Initializes a heap of size bytes at resHeap: one free block fills the aligned buffer */
 RwBool _rwResHeapInit(void *resHeap, RwUInt32 size) {
     rwResHeapHeader *heapInfo = (rwResHeapHeader *)resHeap;
@@ -60,16 +83,14 @@ RwBool _rwResHeapClose(void *heap) {
 /* Frees a block, merging it with free neighbours */
 void _rwResHeapFree(void *memory) {
     rwResHeapBlockHeader *block = (rwResHeapBlockHeader *)memory - 1;
-    rwResHeapHeader *heap;
     rwResHeapBlockHeader *prevBlock;
     rwResHeapBlockHeader *nextBlock;
 
     block->flags = 0;
-    heap = block->heap;
     prevBlock = block->prev;
     nextBlock = block->next;
-    if (heap->firstFreeBlock == NULL || block < heap->firstFreeBlock) {
-        heap->firstFreeBlock = block;
+    if (block->heap->firstFreeBlock == NULL || block < block->heap->firstFreeBlock) {
+        block->heap->firstFreeBlock = block;
     }
 
     if (prevBlock != NULL && (~prevBlock->flags & rwRESHEAP_BLOCKUSED)) {
@@ -109,26 +130,7 @@ void *_rwResHeapAlloc(void *resHeap, RwUInt32 size) {
 
     /* Splits the block when what is left can hold a header and a block */
     if (targetBlock->size > size + 2 * sizeof(rwResHeapBlockHeader)) {
-        rwResHeapBlockHeader *next = targetBlock->next;
-        rwResHeapBlockHeader *rest =
-            (rwResHeapBlockHeader *)((RwUInt8 *)targetBlock + size + sizeof(rwResHeapBlockHeader));
-
-        if (next != NULL && (~next->flags & rwRESHEAP_BLOCKUSED)) {
-            /* The rest takes in the free block after it */
-            rest->next = next->next;
-            rest->size = targetBlock->next->size + (targetBlock->size - size);
-        } else {
-            rest->next = next;
-            rest->size = targetBlock->size - size - sizeof(rwResHeapBlockHeader);
-        }
-        targetBlock->next = rest;
-        rest->flags = 0;
-        rest->prev = targetBlock;
-        if (rest->next != NULL) {
-            rest->next->prev = rest;
-        }
-        targetBlock->size = size;
-        rest->heap = targetBlock->heap;
+        splitBlock(targetBlock, size);
     }
 
     if (targetBlock == heapInfo->firstFreeBlock) {

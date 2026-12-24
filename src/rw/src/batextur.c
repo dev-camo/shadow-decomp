@@ -76,18 +76,22 @@ static RwFreeList _rwTexDictionaryFreeList; /* the texture dictionary free list 
 static RwModuleInfo textureModule;
 static RwTexDictionary *dummyTexDict; /* the dictionary created when the module opens */
 
+/* The hexadecimal digit of a mip level from 1 to 15, or '\0' for the others */
+static RwChar CalculateIndexCharacter(RwUInt8 mipLevel) {
+    static const RwChar character[] = "0123456789abcdef";
+    RwChar result;
+
+    result = (mipLevel > 0 && mipLevel < 16) ? character[mipLevel] : '\0';
+    return result;
+}
+
 /* The default mip level names: the image file names with "m" and the level in hex added */
 static RwBool TextureDefaultMipmapName(RwChar *name, RwChar *maskName, RwUInt8 mipLevel,
                                        RwInt32 format) {
-    static const RwChar character[] = "0123456789abcdef";
     RwChar mipCharacterString[3];
-    RwBool hasDigit = FALSE;
 
     mipCharacterString[0] = 'm';
-    if (mipLevel != 0 && mipLevel < 16) {
-        hasDigit = TRUE;
-    }
-    mipCharacterString[1] = hasDigit ? character[mipLevel] : '\0';
+    mipCharacterString[1] = CalculateIndexCharacter(mipLevel);
     mipCharacterString[2] = '\0';
     if (mipCharacterString[1] != '\0') {
         rwstrcat(name, mipCharacterString);
@@ -103,21 +107,19 @@ static RwBool PalettizeImage(RwImage **image, RwInt32 depth) {
     RwRGBA palette[256];
     RwImage *palImage;
     RwPalQuant palQuant;
-    RwInt32 numColors;
 
     if (!RwPalQuantInit(&palQuant)) {
         return FALSE;
     }
     RwPalQuantAddImage(&palQuant, *image, 1.0f);
-    numColors = 1 << depth;
-    RwPalQuantResolvePalette(palette, numColors, &palQuant);
+    RwPalQuantResolvePalette(palette, 1 << depth, &palQuant);
 
     palImage = RwImageCreate((*image)->width, (*image)->height, depth);
     if (palImage != NULL) {
         RwImageAllocatePixels(palImage);
         RwPalQuantMatchImage(palImage->cpPixels, palImage->stride, palImage->depth, FALSE,
                              &palQuant, *image);
-        memcpy(palImage->palette, palette, numColors * sizeof(RwRGBA));
+        memcpy(palImage->palette, palette, (1 << depth) * sizeof(RwRGBA));
         RwImageDestroy(*image);
         *image = palImage;
     } else {
@@ -135,13 +137,13 @@ static RwBool PalettizeMipmaps(RwRGBA *MipPalette, RwImage *sourceImage, RwImage
     RwInt32 mipLevel;
     RwInt32 i;
     RwPalQuant palQuant;
+    RwUInt32 *pal1;
+    RwUInt32 *pal2;
 
     if (mipArray[0]->palette != NULL) {
         for (mipLevel = 1; mipLevel < totalMipLevels; mipLevel++) {
-            RwUInt32 *pal1 = (RwUInt32 *)mipArray[0]->palette;
-            RwUInt32 *pal2 = (RwUInt32 *)mipArray[mipLevel]->palette;
-
-            /* (inferred) the original marks a difference with an index past any image count */
+            pal1 = (RwUInt32 *)mipArray[0]->palette;
+            pal2 = (RwUInt32 *)mipArray[mipLevel]->palette;
             if (pal1 == NULL || pal2 == NULL) {
                 mipLevel = 64;
                 break;
@@ -195,21 +197,21 @@ static RwImage *TextureImageReadAndSize(const RwChar *name, const RwChar *maskNa
                                         RwInt32 *rasterDepth, RwInt32 *rasterFlags) {
     RwChar mipName[rwTEXTUREFILENAMELENGTH];
     RwChar mipmaskName[rwTEXTUREFILENAMELENGTH];
-    const RwChar *extension;
+    const RwChar *filenameExt;
+    const RwChar *masknameExt;
     RwImage *image;
-    RwImage *other; /* the image being replaced, then its replacement */
 
     TEXTURECOPYSTRING(mipName, name, rwTEXTUREFILENAMELENGTH);
-    extension = RwImageFindFileType(name);
-    if (extension != NULL) {
-        rwstrcat(mipName, extension);
+    filenameExt = RwImageFindFileType(name);
+    if (filenameExt != NULL) {
+        rwstrcat(mipName, filenameExt);
     }
     mipmaskName[0] = '\0';
     if (maskName != NULL && maskName[0] != '\0') {
         TEXTURECOPYSTRING(mipmaskName, maskName, rwTEXTUREFILENAMELENGTH);
-        extension = RwImageFindFileType(maskName);
-        if (extension != NULL) {
-            rwstrcat(mipmaskName, extension);
+        masknameExt = RwImageFindFileType(maskName);
+        if (masknameExt != NULL) {
+            rwstrcat(mipmaskName, masknameExt);
         }
     }
 
@@ -227,40 +229,39 @@ static RwImage *TextureImageReadAndSize(const RwChar *name, const RwChar *maskNa
     }
 
     if (image->width != *rasterWidth || image->height != *rasterHeight) {
-        RwInt32 originalDepth;
-
-        other = image;
-        originalDepth = other->depth;
+        RwImage *resampledImage;
+        RwImage *origImage = image;
+        RwInt32 originalDepth = origImage->depth;
 
         if (originalDepth != 32) {
             /* A 32-bit copy is resampled */
             image = RwImageCreate(image->width, image->height, 32);
             if (image == NULL) {
-                RwImageDestroy(other);
+                RwImageDestroy(origImage);
                 return NULL;
             }
             if (RwImageAllocatePixels(image) == NULL) {
                 RwImageDestroy(image);
-                RwImageDestroy(other);
+                RwImageDestroy(origImage);
                 return NULL;
             }
-            RwImageCopy(image, other);
-            RwImageDestroy(other);
+            RwImageCopy(image, origImage);
+            RwImageDestroy(origImage);
         }
 
-        other = RwImageCreate(*rasterWidth, *rasterHeight, 32);
-        if (other == NULL) {
+        resampledImage = RwImageCreate(*rasterWidth, *rasterHeight, 32);
+        if (resampledImage == NULL) {
             RwImageDestroy(image);
             return NULL;
         }
-        if (RwImageAllocatePixels(other) == NULL) {
-            RwImageDestroy(other);
+        if (RwImageAllocatePixels(resampledImage) == NULL) {
+            RwImageDestroy(resampledImage);
             RwImageDestroy(image);
             return NULL;
         }
-        RwImageResample(other, image);
+        RwImageResample(resampledImage, image);
         RwImageDestroy(image);
-        image = other;
+        image = resampledImage;
 
         /* The original has a call for each depth */
         if (originalDepth == 4) {
@@ -613,19 +614,22 @@ static RwBool StringCompare(const RwChar *cpA, const RwChar *cpB) {
 
 /* The default texture find: in the current dictionary, else in every dictionary */
 static RwTexture *TextureDefaultFind(const RwChar *name) {
-    rwTextureGlobals *globals =
-        RWPLUGINOFFSET(rwTextureGlobals, RwEngineInstance, textureModule.globalsOffset);
+    RwTexDictionary *dict = RWTEXTUREGLOBAL(currentTexDict);
     RwTexture *result;
     RwLLLink *cur;
+    RwLLLink *end;
 
-    if (globals->currentTexDict != NULL) {
-        return RwTexDictionaryFindNamedTexture(globals->currentTexDict, name);
+    if (dict != NULL) {
+        return RwTexDictionaryFindNamedTexture(dict, name);
     }
-    for (cur = globals->texDictList.link.next; cur != &globals->texDictList.link; cur = cur->next) {
+    cur = RWTEXTUREGLOBAL(texDictList).link.next;
+    end = &RWTEXTUREGLOBAL(texDictList).link;
+    while (cur != end) {
         result = RwTexDictionaryFindNamedTexture(DICTFROMLINK(cur), name);
         if (result != NULL) {
             return result;
         }
+        cur = cur->next;
     }
     return NULL;
 }
@@ -775,15 +779,19 @@ RwTexture *RwTexDictionaryAddTexture(RwTexDictionary *dict, RwTexture *texture) 
 
 RwTexture *RwTexDictionaryFindNamedTexture(RwTexDictionary *dict, const RwChar *name) {
     RwTexture *result;
-    RwLLLink *cur = dict->texturesInDict.link.next;
-    RwLLLink *end = &dict->texturesInDict.link;
+    RwLLLink *cur;
+    RwLLLink *end;
 
-    for (; cur != end; cur = cur->next) {
+    cur = dict->texturesInDict.link.next;
+    end = &dict->texturesInDict.link;
+    while (cur != end) {
         result = TEXTUREFROMDICTLINK(cur);
-        /* name is an array inside the texture, so this test is always true; the original makes it */
+        /* name is an array inside the texture, so this test is always true; the original makes
+         * it */
         if (result->name != NULL && StringCompare(result->name, name)) {
             return result;
         }
+        cur = cur->next;
     }
     return NULL;
 }
@@ -799,10 +807,8 @@ RwTexDictionary *RwTexDictionaryGetCurrent(void) {
 
 RwBool RwTextureGenerateMipmapName(RwChar *name, RwChar *maskName, RwUInt8 mipLevel,
                                    RwInt32 format) {
-    RwTextureCallBackMipmapName callBack = RWTEXTUREGLOBAL(mipmapNameCallBack);
-
-    if (callBack != NULL) {
-        return callBack(name, maskName, mipLevel, format);
+    if (RWTEXTUREGLOBAL(mipmapNameCallBack) != NULL) {
+        return RWTEXTUREGLOBAL(mipmapNameCallBack)(name, maskName, mipLevel, format);
     }
     return FALSE;
 }

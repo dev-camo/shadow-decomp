@@ -131,15 +131,8 @@ RwBool RwFrameDirty(RwFrame *frame) {
 }
 
 /* Creates a frame: an identity modelling matrix and LTM, the root of its own hierarchy */
-RwFrame *RwFrameCreate(void) {
-    RwFrame *frame;
-
-    frame = (RwFrame *)RwFreeListAlloc(RWFRAMEGLOBAL(frameFreeList),
-                                       rwMEMHINTDUR_EVENT | rwID_FRAMELIST);
-    if (frame == NULL) {
-        return NULL;
-    }
-
+/* Sets up a new frame: identity matrices, no parent and no children */
+static void rwFrameInternalInit(RwFrame *frame) {
     RWOBJECTINITIALIZE(&frame->object, rwFRAME, 0);
     rwLinkListInitialize(&frame->objectList);
 
@@ -151,18 +144,29 @@ RwFrame *RwFrameCreate(void) {
     frame->child = NULL;
     frame->next = NULL;
     frame->root = frame;
+}
 
+RwFrame *RwFrameCreate(void) {
+    RwFrame *frame;
+
+    frame = (RwFrame *)RwFreeListAlloc(RWFRAMEGLOBAL(frameFreeList),
+                                       rwMEMHINTDUR_EVENT | rwID_FRAMELIST);
+    if (frame == NULL) {
+        return NULL;
+    }
+
+    rwFrameInternalInit(frame);
     _rwPluginRegistryInitObject(&frameTKList, frame);
     return frame;
 }
 
-/* Destroys a frame: it leaves its parent and the dirty list, and its children's parent pointers
- * are cleared. The children's cached root pointers, and their descendants', are left unchanged. */
-RwBool RwFrameDestroy(RwFrame *frame) {
+/* Takes a frame out of its hierarchy and the dirty list. Its children's parent pointers are
+ * cleared; their cached root pointers, and their descendants', are left unchanged. */
+static void _rwFrameInternalDeInit(RwFrame *frame) {
+    RwFrame *parent = (RwFrame *)frame->object.parent;
     RwFrame *child;
 
-    _rwPluginRegistryDeInitObject(&frameTKList, frame);
-    if (frame->object.parent != NULL) {
+    if (parent != NULL) {
         RwFrameRemoveChild(frame);
     }
     if (frame->object.privateFlags &
@@ -172,6 +176,12 @@ RwBool RwFrameDestroy(RwFrame *frame) {
     for (child = frame->child; child != NULL; child = child->next) {
         child->object.parent = NULL;
     }
+}
+
+/* Destroys a frame, without its children */
+RwBool RwFrameDestroy(RwFrame *frame) {
+    _rwPluginRegistryDeInitObject(&frameTKList, frame);
+    _rwFrameInternalDeInit(frame);
     RwFreeListFree(RWFRAMEGLOBAL(frameFreeList), frame);
     return TRUE;
 }
@@ -272,11 +282,10 @@ RwFrame *RwFrameAddChild(RwFrame *parent, RwFrame *child) {
 
 /* Removes a frame from its parent's children; it becomes the dirty root of its own hierarchy */
 RwFrame *RwFrameRemoveChild(RwFrame *child) {
-    RwFrame *parent = (RwFrame *)child->object.parent;
-    RwFrame *curFrame = parent->child;
+    RwFrame *curFrame = ((RwFrame *)child->object.parent)->child;
 
     if (curFrame == child) {
-        parent->child = child->next;
+        ((RwFrame *)child->object.parent)->child = child->next;
     } else {
         while (curFrame->next != child) {
             curFrame = curFrame->next;

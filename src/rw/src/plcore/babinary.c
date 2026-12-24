@@ -9,16 +9,14 @@
 #define rwSTREAMCONVERTBUFFER 0x100
 
 /* A chunk header as it is stored in a stream */
-typedef struct rwChunkHeader {
-    RwUInt32 type;
-    RwUInt32 length;
-    RwUInt32 libraryID; /* the version and build number */
-} rwChunkHeader;
-CHECK_SIZEOF(rwChunkHeader, 0xC);
+typedef struct __rwMark {
+    /* 0x0 */ RwUInt32 type;
+    /* 0x4 */ RwUInt32 length;
+    /* 0x8 */ RwUInt32 libraryID; /* the version and build number */
+} __rwMark;
+CHECK_SIZEOF(__rwMark, 0xC);
 
-/* Whether a chunk of this type holds other chunks. The result is set in each case and returned
- * once: with a return in each case the compiler inlines this function into its callers, which
- * call it out of line in the original. */
+/* Whether a chunk of this type holds other chunks */
 static RwBool ChunkIsComplex(const RwChunkHeaderInfo *chunkHeaderInfo) {
     RwBool result = FALSE;
 
@@ -84,27 +82,10 @@ static RwBool ChunkIsComplex(const RwChunkHeaderInfo *chunkHeaderInfo) {
     return result;
 }
 
-/* Decodes a stored chunk header's library ID into its version and build number */
-#define CHUNKHEADERDECODE(header, info)                                                            \
-    do {                                                                                           \
-        (info).type = (header).type;                                                               \
-        (info).length = (header).length;                                                           \
-        if (!((header).libraryID & 0xFFFF0000)) {                                                  \
-            /* an old library ID is the version alone */                                           \
-            (info).version = (header).libraryID << 8;                                              \
-            (info).buildNum = 0;                                                                   \
-        } else {                                                                                   \
-            (info).version = ((((header).libraryID >> 14) & 0x3FF00) + 0x30000) |                  \
-                             (((header).libraryID >> 16) & 0x3F);                                  \
-            (info).buildNum = (header).libraryID & 0xFFFF;                                         \
-        }                                                                                          \
-        (info).isComplex = ChunkIsComplex(&(info));                                                \
-    } while (0)
-
 RwBool _rwStreamReadChunkHeader(RwStream *stream, RwUInt32 *type, RwUInt32 *length,
                                 RwUInt32 *version, RwUInt32 *buildNum) {
     RwBool status;
-    rwChunkHeader mark;
+    __rwMark mark;
     RwChunkHeaderInfo chunkHdrInfo;
 
     status = RwStreamRead(stream, &mark, sizeof(mark)) == sizeof(mark);
@@ -113,7 +94,20 @@ RwBool _rwStreamReadChunkHeader(RwStream *stream, RwUInt32 *type, RwUInt32 *leng
         return FALSE;
     }
     RwMemNative32(&mark, sizeof(mark));
-    CHUNKHEADERDECODE(mark, chunkHdrInfo);
+
+    chunkHdrInfo.type = mark.type;
+    chunkHdrInfo.length = mark.length;
+    if (!(mark.libraryID & 0xFFFF0000)) {
+        /* an old library ID is the version alone */
+        chunkHdrInfo.version = mark.libraryID << 8;
+        chunkHdrInfo.buildNum = 0;
+    } else {
+        chunkHdrInfo.version =
+            (((mark.libraryID >> 14) & 0x3FF00) + 0x30000) | ((mark.libraryID >> 16) & 0x3F);
+        chunkHdrInfo.buildNum = mark.libraryID & 0xFFFF;
+    }
+    chunkHdrInfo.isComplex = ChunkIsComplex(&chunkHdrInfo);
+
     if (type != NULL) {
         *type = chunkHdrInfo.type;
     }
@@ -131,7 +125,8 @@ RwBool _rwStreamReadChunkHeader(RwStream *stream, RwUInt32 *type, RwUInt32 *leng
 
 RwStream *_rwStreamWriteVersionedChunkHeader(RwStream *stream, RwInt32 type, RwInt32 size,
                                              RwUInt32 version, RwUInt32 buildNum) {
-    rwChunkHeader mark;
+    __rwMark mark;
+    RwStream *streamRet;
 
     mark.type = type;
     mark.length = size;
@@ -140,7 +135,8 @@ RwStream *_rwStreamWriteVersionedChunkHeader(RwStream *stream, RwInt32 type, RwI
     mark.libraryID =
         (((version - 0x30000) << 14) & 0xFFC00000) | ((version & 0x3F) << 16) | (buildNum & 0xFFFF);
     RwMemLittleEndian32(&mark, sizeof(mark));
-    return RwStreamWrite(stream, &mark, sizeof(mark));
+    streamRet = RwStreamWrite(stream, &mark, sizeof(mark));
+    return streamRet;
 }
 
 /* Finds the next chunk of a type, skipping others; refuses chunks of unsupported versions */

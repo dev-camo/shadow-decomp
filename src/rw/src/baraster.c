@@ -64,15 +64,15 @@ RwUInt8 *RwRasterLockPalette(RwRaster *raster, RwInt32 lockMode) {
     RwUInt8 *palettePtr;
 
     /* (sic) for a normal or texture raster, the device function _rwDlRasterLockPalette returns TRUE
-     * without setting palette when the raster is not its own parent or its palette is already
+     * without setting palettePtr when the raster is not its own parent or its palette is already
      * locked, so this returns an unset pointer; other raster types take the failure path. Matching
      * workaround: setting it adds a store, so only portable builds start from NULL. See
      * cflags_game_guarded. */
 #ifndef SHADOW_MATCHING
-    palette = NULL;
+    palettePtr = NULL;
 #endif
     if (RwEngineInstance->stdFunc[rwSTANDARDRASTERLOCKPALETTE](&palettePtr, raster, lockMode)) {
-        /* cppcheck-suppress uninitvar ; palette can be unset, see above */
+        /* cppcheck-suppress uninitvar ; palettePtr can be unset, see above */
         return palettePtr;
     }
     return NULL;
