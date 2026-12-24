@@ -3,11 +3,12 @@
  * specification. */
 #include "rw/rpworld.h"
 
-/* Replaces the bits of a register word under a mask with a value */
-static void SetField(RwUInt32 *word, RwUInt32 mask, RwUInt32 value) {
-    *word &= ~mask;
-    *word |= mask & value;
-}
+/* Replaces the bits of word that mask covers with those of value */
+#define SETFIELD(word, mask, value)                                                                \
+    do {                                                                                           \
+        (word) &= ~(mask);                                                                         \
+        (word) |= (mask) & (value);                                                                \
+    } while (0)
 
 /* Clears a builder: the VAT A and B words start with the GX byte dequantization and vertex cache
  * enhancement bits set */
@@ -33,14 +34,14 @@ void _rwGCNVertexDescSetElementAttr(rwVertexDescriptor *vtxDesc, rwGCNVertexAttr
                                     rwGCNCompCnt cnt, rwGCNCompType fmt, RwUInt8 frac) {
     switch (attr) {
     case rwGCNVA_POS:
-        SetField(&vtxDesc->VATRegA, 0x1FF, cnt | (fmt << 1) | (frac << 4));
+        SETFIELD(vtxDesc->VATRegA, 0x1FF, cnt | (fmt << 1) | (frac << 4));
         break;
     case rwGCNVA_NRM:
-        SetField(&vtxDesc->VATRegA, 0x1E00, (cnt << 9) | (fmt << 10));
+        SETFIELD(vtxDesc->VATRegA, 0x1E00, (cnt << 9) | (fmt << 10));
         vtxDesc->VATRegA &= ~0x80000000;
         break;
     case rwGCNVA_NBT:
-        SetField(&vtxDesc->VATRegA, 0x1E00, (cnt << 9) | (fmt << 10));
+        SETFIELD(vtxDesc->VATRegA, 0x1E00, (cnt << 9) | (fmt << 10));
         /* the normal index 3 bit */
         if (cnt == rwGCNCC_NRM_NBT3) {
             vtxDesc->VATRegA |= 0x80000000;
@@ -49,35 +50,35 @@ void _rwGCNVertexDescSetElementAttr(rwVertexDescriptor *vtxDesc, rwGCNVertexAttr
         }
         break;
     case rwGCNVA_CLR0:
-        SetField(&vtxDesc->VATRegA, 0x1E000, (cnt << 13) | (fmt << 14));
+        SETFIELD(vtxDesc->VATRegA, 0x1E000, (cnt << 13) | (fmt << 14));
         break;
     case rwGCNVA_CLR1:
-        SetField(&vtxDesc->VATRegA, 0x1E0000, (cnt << 17) | (fmt << 18));
+        SETFIELD(vtxDesc->VATRegA, 0x1E0000, (cnt << 17) | (fmt << 18));
         break;
     case rwGCNVA_TEX0:
-        SetField(&vtxDesc->VATRegA, 0x3FE00000, (cnt << 21) | (fmt << 22) | (frac << 25));
+        SETFIELD(vtxDesc->VATRegA, 0x3FE00000, (cnt << 21) | (fmt << 22) | (frac << 25));
         break;
     case rwGCNVA_TEX1:
-        SetField(&vtxDesc->VATRegB, 0x1FF, cnt | (fmt << 1) | (frac << 4));
+        SETFIELD(vtxDesc->VATRegB, 0x1FF, cnt | (fmt << 1) | (frac << 4));
         break;
     case rwGCNVA_TEX2:
-        SetField(&vtxDesc->VATRegB, 0x3FE00, (cnt << 9) | (fmt << 10) | (frac << 13));
+        SETFIELD(vtxDesc->VATRegB, 0x3FE00, (cnt << 9) | (fmt << 10) | (frac << 13));
         break;
     case rwGCNVA_TEX3:
-        SetField(&vtxDesc->VATRegB, 0xFFC0000, (cnt << 18) | (fmt << 19) | (frac << 22));
+        SETFIELD(vtxDesc->VATRegB, 0xFFC0000, (cnt << 18) | (fmt << 19) | (frac << 22));
         break;
     case rwGCNVA_TEX4:
-        SetField(&vtxDesc->VATRegB, 0xF0000000, (cnt << 27) | (fmt << 28));
-        SetField(&vtxDesc->VATRegC, 0x1F, frac);
+        SETFIELD(vtxDesc->VATRegB, 0xF0000000, (cnt << 27) | (fmt << 28));
+        SETFIELD(vtxDesc->VATRegC, 0x1F, frac);
         break;
     case rwGCNVA_TEX5:
-        SetField(&vtxDesc->VATRegC, 0x3FE0, (cnt << 5) | (fmt << 6) | (frac << 9));
+        SETFIELD(vtxDesc->VATRegC, 0x3FE0, (cnt << 5) | (fmt << 6) | (frac << 9));
         break;
     case rwGCNVA_TEX6:
-        SetField(&vtxDesc->VATRegC, 0x7FC000, (cnt << 14) | (fmt << 15) | (frac << 18));
+        SETFIELD(vtxDesc->VATRegC, 0x7FC000, (cnt << 14) | (fmt << 15) | (frac << 18));
         break;
     case rwGCNVA_TEX7:
-        SetField(&vtxDesc->VATRegC, 0xFF800000, (cnt << 23) | (fmt << 24) | (frac << 27));
+        SETFIELD(vtxDesc->VATRegC, 0xFF800000, (cnt << 23) | (fmt << 24) | (frac << 27));
         break;
     }
 }
@@ -85,7 +86,7 @@ void _rwGCNVertexDescSetElementAttr(rwVertexDescriptor *vtxDesc, rwGCNVertexAttr
 /* Sets texture coordinate set n's descriptor mode and counts the sets present */
 #define SETTEXCOORDDESC(n)                                                                         \
     do {                                                                                           \
-        SetField(&vtxDesc->VCDRegHI, 3 << (2 * (n)), type << (2 * (n)));                           \
+        SETFIELD(vtxDesc->VCDRegHI, 3 << (2 * (n)), type << (2 * (n)));                            \
         i = 8;                                                                                     \
         numTex = 0;                                                                                \
         while (i-- != 0) {                                                                         \
@@ -93,7 +94,7 @@ void _rwGCNVertexDescSetElementAttr(rwVertexDescriptor *vtxDesc, rwGCNVertexAttr
                 numTex++;                                                                          \
             }                                                                                      \
         }                                                                                          \
-        SetField(&vtxDesc->XFRegINVTXSPEC, 0xF0, numTex << 4);                                     \
+        SETFIELD(vtxDesc->XFRegINVTXSPEC, 0xF0, numTex << 4);                                      \
     } while (0)
 
 /* Sets how an attribute is sent (the VCD mode) and updates the XF attribute counts */
@@ -104,7 +105,7 @@ void _rwGCNVertexDescSetElementDesc(rwVertexDescriptor *vtxDesc, rwGCNVertexAttr
 
     switch (attr) {
     case rwGCNVA_PNMTXIDX:
-        SetField(&vtxDesc->VCDRegLO, 1, type);
+        SETFIELD(vtxDesc->VCDRegLO, 1, type);
         break;
     case rwGCNVA_TEX0MTXIDX:
     case rwGCNVA_TEX1MTXIDX:
@@ -114,31 +115,31 @@ void _rwGCNVertexDescSetElementDesc(rwVertexDescriptor *vtxDesc, rwGCNVertexAttr
     case rwGCNVA_TEX5MTXIDX:
     case rwGCNVA_TEX6MTXIDX:
     case rwGCNVA_TEX7MTXIDX:
-        SetField(&vtxDesc->VCDRegLO, 2 << (attr - 1), type << attr);
+        SETFIELD(vtxDesc->VCDRegLO, 2u << (attr - 1), type << attr);
         break;
     case rwGCNVA_POS:
-        SetField(&vtxDesc->VCDRegLO, 0x600, type << 9);
+        SETFIELD(vtxDesc->VCDRegLO, 0x600, type << 9);
         break;
     case rwGCNVA_NRM: {
         RwInt32 numNrm;
 
-        SetField(&vtxDesc->VCDRegLO, 0x1800, type << 11);
+        SETFIELD(vtxDesc->VCDRegLO, 0x1800, type << 11);
         numNrm = 0;
         if (type != rwGCNAT_NONE) {
             numNrm = 1;
         }
-        SetField(&vtxDesc->XFRegINVTXSPEC, 0xC, numNrm << 2);
+        SETFIELD(vtxDesc->XFRegINVTXSPEC, 0xC, numNrm << 2);
         break;
     }
     case rwGCNVA_NBT: {
         RwInt32 numNrm;
 
-        SetField(&vtxDesc->VCDRegLO, 0x1800, type << 11);
+        SETFIELD(vtxDesc->VCDRegLO, 0x1800, type << 11);
         numNrm = 0;
         if (type != rwGCNAT_NONE) {
             numNrm = 2;
         }
-        SetField(&vtxDesc->XFRegINVTXSPEC, 0xC, numNrm << 2);
+        SETFIELD(vtxDesc->XFRegINVTXSPEC, 0xC, numNrm << 2);
         break;
     }
     case rwGCNVA_CLR0:
@@ -147,7 +148,7 @@ void _rwGCNVertexDescSetElementDesc(rwVertexDescriptor *vtxDesc, rwGCNVertexAttr
 
         /* (sic) the original's mask and shift for color 1 sit one bit below the bits 15-16 that
          * the count below tests: the mask is 0xC000 and the mode is shifted by 14 */
-        SetField(&vtxDesc->VCDRegLO, 0x6000 << (attr - rwGCNVA_CLR0), type << (attr + 2));
+        SETFIELD(vtxDesc->VCDRegLO, 0x6000u << (attr - rwGCNVA_CLR0), type << (attr + 2));
         numcols = 0;
         if (vtxDesc->VCDRegLO & 0x6000) {
             numcols = 1;
@@ -155,7 +156,7 @@ void _rwGCNVertexDescSetElementDesc(rwVertexDescriptor *vtxDesc, rwGCNVertexAttr
         if (vtxDesc->VCDRegLO & 0x18000) {
             numcols++;
         }
-        SetField(&vtxDesc->XFRegINVTXSPEC, 3, numcols);
+        SETFIELD(vtxDesc->XFRegINVTXSPEC, 3, numcols);
         break;
     }
     case rwGCNVA_TEX0:

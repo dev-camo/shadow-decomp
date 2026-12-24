@@ -677,7 +677,7 @@ void *_rpGCMatFXRenderCallback(void *object, RxGameCubePipeData *pipeData) {
     RpGameCubeVtxFmt *vtxFmt;
     RwMatrix offsetMatrix;
 
-    vbHeader->token = _RwDlTokenCurrent;
+    vbHeader->token = _rwDlTokenGetCurrent();
     if (((RwObject *)object)->type == rpATOMIC) {
         ltm = RwFrameGetLTM(((RpAtomic *)object)->object.object.parent);
         vtxFmt = GAMECUBEVERTEXFORMAT(((RpAtomic *)object)->geometry);

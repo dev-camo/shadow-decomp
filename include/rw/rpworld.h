@@ -1048,11 +1048,6 @@ void _rwGCNVertexBufferInitialize(rwVertexDescriptor *vtxDesc, RxGameCubeVertexB
 void _rwGCNVertexBufferFill(rwVertexDescriptor *vtxDesc, RxGameCubeVertexBuffer *vtxBufHeader,
                             rwGCNVertexBufferData *vtxBufData, RwBool cmpNrm,
                             const RwV3d *posOrigin);
-/* the GX draw sync token last read back from GX, also stamped on instances and rasters. Volatile:
- * the token test (_rwDlTokenQueryDone) stores it and rereads it with no store in between, which
- * only a volatile object explains */
-extern volatile RwUInt16 _RwDlTokenLastSeen;
-
 /* GameCube: the instanced data of a geometry that follows its resource entry: its vertex
  * descriptors, then a display list record per mesh after the variable descriptor table; only the
  * mapped members are used */
@@ -1073,25 +1068,6 @@ CHECK_SIZEOF(struct RxGameCubeVertexBuffer, 0x14);
 #define RPGAMECUBEINSTANCEDISPLAYLISTS(instance)                                                   \
     ((RxGameCubeDisplayList *)((RxGameCubeVertexAttr *)((instance) + 1) +                          \
                                ((instance)->numAttrArrays - 1)))
-
-/* the next GX draw sync token. Volatile: every function that issues a token rereads it after
- * comparing it, which only a volatile object explains */
-extern volatile RwUInt16 _RwDlTokenCurrent;
-
-/* GX draw sync tokens wrap below this */
-#define rwGAMECUBEMAXSYNCTOKEN 0xE000
-
-/* Waits until the GPU is done with the draw that used a sync token, first issuing the token if it
- * is the current one */
-#define RPGAMECUBEWAITDRAWSYNC(syncToken)                                                          \
-    do {                                                                                           \
-        if ((syncToken) == _RwDlTokenCurrent) {                                                    \
-            GXSetDrawSync(_RwDlTokenCurrent);                                                      \
-            _RwDlTokenCurrent = (_RwDlTokenCurrent + 1) % rwGAMECUBEMAXSYNCTOKEN;                  \
-        }                                                                                          \
-        while (!_rwDlTokenQueryDone(syncToken)) {                                                  \
-        }                                                                                          \
-    } while (0)
 
 /* the material color callback a render state needs (inferred) */
 typedef void (*RpGameCubeMaterialColorCallBack)(RwRGBAReal *ambient, RwRGBA *color,

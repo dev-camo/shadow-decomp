@@ -4,7 +4,6 @@
 
 volatile RwUInt16 _RwDlTokenLastSeen;
 
-/* The next draw sync token (declared volatile in rpworld.h) */
 volatile RwUInt16 _RwDlTokenCurrent = 1;
 
 /* Whether the GPU has passed the draw that issued token. Tokens are issued in increasing order from

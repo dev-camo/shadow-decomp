@@ -7,18 +7,6 @@
 
 #define rwMEMHINT_MATFX (rwMEMHINTDUR_EVENT | rpID_MATFXPLUGIN)
 
-/* The addressing in a texture's filterAddressing word when both directions share one, else 0
- * (name inferred) */
-static RwTextureAddressMode MatFXTextureAddressing(RwUInt32 filterAddressing) {
-    RwTextureAddressMode addressing = rwTEXTUREADDRESSNATEXTUREADDRESS;
-
-    if (((filterAddressing & rwTEXTUREADDRESSINGUMASK) >> 8) ==
-        ((filterAddressing & rwTEXTUREADDRESSINGVMASK) >> 12)) {
-        addressing = (filterAddressing & rwTEXTUREADDRESSINGVMASK) >> 12;
-    }
-    return addressing;
-}
-
 /* The plugin's globals (inferred) */
 typedef struct RwMatFXInfo {
     /* 0x0 */ RwModuleInfo Module;
@@ -750,10 +738,10 @@ RwTexture *_rpMatFXTextureMaskCreate(const RwTexture *baseTexture, const RwTextu
 
     if (baseTexture != NULL) {
         filterMode = RwTextureGetFilterMode(baseTexture);
-        addrsMode = MatFXTextureAddressing(baseTexture->filterAddressing);
+        addrsMode = RwTextureGetAddressing(baseTexture);
     } else {
         filterMode = RwTextureGetFilterMode(maskTexture);
-        addrsMode = MatFXTextureAddressing(maskTexture->filterAddressing);
+        addrsMode = RwTextureGetAddressing(maskTexture);
     }
     RwTextureSetAddressing(result, addrsMode);
     RwTextureSetFilterMode(result, filterMode);

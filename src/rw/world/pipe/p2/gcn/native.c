@@ -86,7 +86,7 @@ static void *_rpNativeRead(RwStream *stream, void *owner, RwResEntry **resEntryP
     (*resEntryPointer)->size = size;
     (*resEntryPointer)->ownerRef = resEntryPointer;
     (*resEntryPointer)->destroyNotify = _rxGCResEntryWaitDone;
-    vbHeader->token = _RwDlTokenCurrent;
+    vbHeader->token = _rwDlTokenGetCurrent();
     DCFlushRange(*resEntryPointer + 1, (*resEntryPointer)->size);
     GXInvalidateVtxCache();
     return owner;

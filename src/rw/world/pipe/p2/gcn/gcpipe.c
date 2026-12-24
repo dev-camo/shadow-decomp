@@ -9,7 +9,7 @@ RwInt32 _RwDlPreInstanceOptimize = 1; /* the instancing optimisation mode */
 void _rxGCResEntryWaitDone(RwResEntry *resEntry) {
     RxGameCubeVertexBuffer *vbHeader = (RxGameCubeVertexBuffer *)(resEntry + 1);
 
-    RPGAMECUBEWAITDRAWSYNC(vbHeader->token);
+    _rwDlTokenWaitDone(vbHeader->token);
 }
 
 /* Renders an atomic's or world sector's meshes from their display lists. A world sector whose
@@ -26,7 +26,7 @@ void *_rxGCDefaultRenderCallback(void *object, RxGameCubePipeData *pipeData) {
     RpGameCubeMaterialColorCallBack matFunc;
     RwMatrix offsetMatrix;
 
-    vbHeader->token = _RwDlTokenCurrent;
+    vbHeader->token = _rwDlTokenGetCurrent();
     if (((RwObject *)object)->type == rpATOMIC) {
         RpAtomic *atomic = object;
 
