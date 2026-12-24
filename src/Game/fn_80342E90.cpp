@@ -1,7 +1,7 @@
 #include "Game/fn_80342E90.h"
 #include "Game/TMovieManager.h"
+#include "Game/UnkManager_801D3140.h"
 #include "Game/UnkObject_800BB74C.h"
-#include "Game/fn_8025D280.h"
 #include "rw/rwcore.h"
 
 /* The event number of each movie; the files are "E<number>.sfd", and the last one is the opening

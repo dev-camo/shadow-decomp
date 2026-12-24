@@ -4,7 +4,6 @@
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/fn_80050BA0.h"
-#include "Game/fn_8025D280.h"
 #include <cstring>
 
 static const EventMovie s_eventMovieBit0 = {1001, 0};

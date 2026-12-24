@@ -89,22 +89,14 @@ bool Phase::Impl::BuildQueue() {
     s32 curStage = 5;
 
     while (prevStage != -2) {
-        fn_8025D6FC(Sonicteam::System::Singleton<
-                    UnkManager_801D3140,
-                    Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance());
+        fn_8025D6FC(UnkManager_801D3140::Instance());
         s32 savedBranch = UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x68;
         UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x68 = branch;
-        fn_8025D504(Sonicteam::System::Singleton<
-                        UnkManager_801D3140,
-                        Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-                    prevStage, curStage);
+        fn_8025D504(UnkManager_801D3140::Instance(), prevStage, curStage);
         UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x68 = savedBranch;
 
         UnkEntry_801D3140 ev;
-        while (fn_8025D41C(Sonicteam::System::Singleton<
-                               UnkManager_801D3140,
-                               Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-                           &ev, 2, true)) {
+        while (fn_8025D41C(UnkManager_801D3140::Instance(), &ev, 2, true)) {
             FlashbackEntry item;
             item.eventId = ev.movie.eventId;
             item.stageId = ev.movie.stageId;

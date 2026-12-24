@@ -9,6 +9,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetCharCollision.h"
+#include "Game/Singleton.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -39,11 +40,12 @@ CHECK_SIZEOF(LightColliMasterTask, 0x28);
 
 /* The object shared by the LIGHT_COLI gadgets and their master task (placeholder name: the binary
  * does not name the class; the member and function names are inferred). The one instance is
- * reached through Sonicteam::System::Singleton; its constructor is at USA (GUPE8P) 0x801EEA70.
- * The header has no inline accessor of its own: in the game-data file (Game/fn_801E5840.cpp),
- * which first expands Singleton's accessor for this class, the accessor's statics follow the
- * order of the calls, which an inline header function naming the accessor would change. */
-class UnkLightColliManager_801EEA70 {
+ * reached through Singleton's accessor; its constructor is at USA (GUPE8P) 0x801EEA70. The header
+ * has no inline function that calls the accessor: in the game-data file (Game/fn_801E5840.cpp),
+ * which first expands the accessor for this class, its statics follow the order of the calls,
+ * which such a function would change. */
+class UnkLightColliManager_801EEA70
+    : public Sonicteam::System::Singleton<UnkLightColliManager_801EEA70> {
   public:
     UnkLightColliManager_801EEA70();
 

@@ -3,6 +3,7 @@
 
 #include <dolphin/types.h>
 #include <vector>
+#include "Game/Singleton.h"
 #include "layout_check.h"
 
 /* An event movie and the stage that follows it (name and field names inferred: the stage
@@ -23,8 +24,9 @@ struct UnkEntry_801D3140 {
 CHECK_SIZEOF(UnkEntry_801D3140, 0xC);
 
 /* 0xC-byte singleton container holding a std::vector<UnkEntry_801D3140> reserved to 16 entries
- * (placeholder name; original class name unknown). */
-class UnkManager_801D3140 {
+ * (placeholder name; original class name unknown). Its instance pointer is in the .sbss of
+ * Game/fn_80174234.cpp (USA (GUPE8P) 0x805EF2C8), which only calls fn_8025D280. */
+class UnkManager_801D3140 : public Sonicteam::System::Singleton<UnkManager_801D3140> {
   public:
     UnkManager_801D3140() {
         m_entries.reserve(0x10);
@@ -53,6 +55,10 @@ bool fn_8025D41C(UnkManager_801D3140 *manager, UnkEntry_801D3140 *outEntry, int 
 /* Returns whether fn_8025D41C finds an entry in the manager with no output, filter 0 and no pop
  * (USA 0x8025DD20; behaviour from its body). */
 bool fn_8025DD20(void);
+/* Returns the bit that records event movie eventId in the save data's set of watched movies, or -1
+ * when the movie has none (meaning inferred from its callers in Game/StageMovie.cpp and
+ * Game/fn_80342E90.cpp). */
+int fn_8025D280(s32 eventId);
 }
 
 #endif

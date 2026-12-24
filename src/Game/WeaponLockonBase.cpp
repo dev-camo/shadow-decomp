@@ -379,7 +379,7 @@ void LockonBaseImpl::SetDebugColor(const UnkDebugColor_802E0E84 &color) {
 
 void LockonBaseImpl::DefaultSearch() {
     boost::shared_ptr<TargetSearchList> searchList;
-    searchList.reset(UnkTargetManagerSingleton_80060058::Instance()->CreateSearchList());
+    searchList.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
     Vector3 dir = (m_ray.end - m_ray.start).Normalized();
     searchList->KeepFlags(0x1800);
     /* cos(20 degrees): keep targets within a 20-degree cone about the search ray. */

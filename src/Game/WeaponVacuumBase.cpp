@@ -124,7 +124,7 @@ boost::weak_ptr<Target> WeaponVacuumBase::fn_80239604(float radius) {
     position -= direction * MetersToUnits(1.0f);
 
     boost::shared_ptr<TargetSearchList> searchList;
-    searchList.reset(UnkTargetManagerSingleton_80060058::Instance()->CreateSearchList());
+    searchList.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
     /* The cone is 60 degrees wide on each side (cosine 0.5) while bit 1 of field_0x38 is set,
      * otherwise 30 degrees (cosine 0.866025). */
     if (field_0x38.Test(1)) {

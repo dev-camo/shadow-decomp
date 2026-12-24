@@ -2,6 +2,7 @@
 #define GAME_TBGREADMANAGER_H
 
 #include <dolphin/types.h>
+#include "Game/Singleton.h"
 #include "Game/Task.h"
 #include "Game/Thread.h"
 #include "Game/UnkFileManager_800371D8.h"
@@ -86,5 +87,16 @@ class TFileControlAsycManager : public Task {
     /* 0x44 */ TBGRead *m_thread;
 };
 CHECK_SIZEOF(TFileControlAsycManager, 0x48);
+
+/* A static object of 0x30 zero bytes without a constructor (placeholder name after its accessor,
+ * USA (GUPE8P) 0x801E6488). Only fn_801E59C4 reaches it, which creates the game's singletons, so
+ * nothing but the size is known. That the class belongs in this header is inferred: its instance
+ * pointer is the .sbss of Game/UnkFileManager_800371D8.cpp (USA 0x805EE130), the first file that
+ * includes it (see Game/Singleton.h). */
+class UnkObject_801E6488 : public Sonicteam::System::Singleton<UnkObject_801E6488> {
+  public:
+    /* 0x0 */ u8 field_0x0[0x30];
+};
+CHECK_SIZEOF(UnkObject_801E6488, 0x30);
 
 #endif

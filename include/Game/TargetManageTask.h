@@ -102,10 +102,9 @@ class TargetSearchList {
 };
 CHECK_SIZEOF(TargetSearchList, 0x14);
 
-/* The target manager that UnkTargetManagerSingleton_80060058::Instance() returns (placeholder
- * class name: it has no RTTI). It is a function-local static inside CreateStatic::Create,
- * constructed on the first call. */
-class UnkTargetManager_80060058 {
+/* The target manager (placeholder class name: it has no RTTI), whose one instance Instance()
+ * constructs on the first call. */
+class UnkTargetManager_80060058 : public Sonicteam::System::Singleton<UnkTargetManager_80060058> {
   public:
     UnkTargetManager_80060058();
     ~UnkTargetManager_80060058();
@@ -128,10 +127,6 @@ class UnkTargetManager_80060058 {
     UnkTargetManager_80060058 &operator=(const UnkTargetManager_80060058 &);
 };
 CHECK_SIZEOF(UnkTargetManager_80060058, 0x14);
-
-typedef Sonicteam::System::Singleton<UnkTargetManager_80060058,
-                                     Sonicteam::System::CreateStatic<UnkTargetManager_80060058> >
-    UnkTargetManagerSingleton_80060058;
 
 extern "C" {
 /* Creates the task under parent (behaviour from its body). */

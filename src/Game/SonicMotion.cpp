@@ -13,6 +13,15 @@
 #include "Game/NpcHand.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
+/* Matching workaround: nothing in this file uses the player manager. The first copy of its instance
+ * pointer (USA (GUPE8P) 0x805EE2E8) and that of the default parameters (0x805EE2F0, see
+ * Game/NpcControlNoControl.cpp) stand between the .sbss of Game/WeaponStickBase.cpp and that of
+ * Game/NpcControlRestartFollow.cpp (0x805EE2F8). Seven files without other .sbss are linked there.
+ * The .sbss of a file starts at a multiple of 8, so the pointers come from two of the seven, which
+ * include the classes (see Game/Singleton.h). That this file has the first pointer is inferred: it
+ * is the first of the NPC files, and Game/Npc.cpp uses the manager. Revisit if something shows
+ * which file it is. */
+#include "Game/UnkManager_80074194.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80038E84.h"

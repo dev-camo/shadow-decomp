@@ -24,11 +24,11 @@ Vector3 LineTarget::fn_801E73EC(const Vector3 *point) {
  * target manager. */
 extern "C" void fn_801E2C0C(LineTarget *target) {
     delete target;
-    fn_801E7A20(UnkTargetManagerSingleton_80060058::Instance());
+    fn_801E7A20(UnkTargetManager_80060058::Instance());
 }
 
 extern "C" boost::shared_ptr<LineTarget> fn_801E29D8(boost::weak_ptr<CharInfo> info, int arg1) {
     boost::shared_ptr<LineTarget> target(new LineTarget(info, arg1), fn_801E2C0C);
-    fn_801E7AF4(UnkTargetManagerSingleton_80060058::Instance(), target);
+    fn_801E7AF4(UnkTargetManager_80060058::Instance(), target);
     return target;
 }

@@ -43,10 +43,7 @@ void StageTriggerEventTask::Update(float dt) {
 }
 
 bool fn_8025DD20() {
-    if (fn_8025D41C(Sonicteam::System::Singleton<
-                        UnkManager_801D3140,
-                        Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-                    0, 0, false)) {
+    if (fn_8025D41C(UnkManager_801D3140::Instance(), 0, 0, false)) {
         return true;
     }
     return false;
@@ -54,10 +51,7 @@ bool fn_8025DD20() {
 
 bool fn_8025DBC0(UnkManager_80178678 *manager, int filter) {
     UnkEntry_801D3140 entry;
-    if (fn_8025D41C(Sonicteam::System::Singleton<
-                        UnkManager_801D3140,
-                        Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-                    &entry, filter, true)) {
+    if (fn_8025D41C(UnkManager_801D3140::Instance(), &entry, filter, true)) {
         UnkManager_80074470::Instance()->fn_80175EEC(4, false);
         sprintf(s_eventPath, "event/event%04d_sceneA.one", entry.movie.eventId);
         UnkFileManager_800371D8 *files = UnkFileManager_800371D8::Instance();

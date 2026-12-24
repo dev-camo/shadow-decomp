@@ -99,7 +99,7 @@ float PlayerTargetBase::fn_80206AD4() {
 
 boost::weak_ptr<Target> PlayerTargetBase::fn_80206814(const Vector3 &direction) {
     boost::shared_ptr<TargetSearchList> list;
-    list.reset(UnkTargetManagerSingleton_80060058::Instance()->CreateSearchList());
+    list.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
     list->KeepFlags(0x400);
     list->ExcludeTarget(m_target);
     if (!m_owner->field_0xA8.Test(0x25)) {
@@ -132,7 +132,7 @@ boost::weak_ptr<Target> PlayerTargetBase::fn_802065D8(const Vector3 &position,
                                                       const Vector3 &direction, u32 mask,
                                                       float coneLimit) {
     boost::shared_ptr<TargetSearchList> list;
-    list.reset(UnkTargetManagerSingleton_80060058::Instance()->CreateSearchList());
+    list.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
     list->KeepFlags(mask);
     list->ExcludeTarget(m_target);
     list->KeepInCone(position, direction, coneLimit);

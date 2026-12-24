@@ -135,6 +135,7 @@ Game/ResourceOneFile.cpp:
 
 Game/fn_800150FC.cpp:
 	.text       start:0x800150FC end:0x80015344
+	.sbss       start:0x805EE5F8 end:0x805EE600
 
 Game/fn_80015344.cpp:
 	.text       start:0x80015344 end:0x80015B60
@@ -427,6 +428,7 @@ Game/Fade.cpp:
 Game/UnkFileManager_800371D8.cpp:
 	.text       start:0x80044E5C end:0x800452C8
 	.sdata      start:0x805E3E70 end:0x805E3E78
+	.sbss       start:0x805EE730 end:0x805EE738
 	.sdata2     start:0x805F21B8 end:0x805F21C0
 
 Game/TBGReadManager.cpp:
@@ -596,6 +598,7 @@ Game/fn_80051AB4.c:
 Game/fn_80051AC8.cpp:
 	.text       start:0x80051BB4 end:0x8005232C
 	.data       start:0x8051DDC0 end:0x8051DEE0
+	.sbss       start:0x805EE800 end:0x805EE808
 	.sdata2     start:0x805F2378 end:0x805F2380
 
 Game/BulletBase.cpp:
@@ -743,6 +746,7 @@ Game/SonicMotion.cpp:
 	.rodata     start:0x804AF048 end:0x804AF2A8
 	.data       start:0x80520150 end:0x805202B8
 	.sdata      start:0x805E4470 end:0x805E4498
+	.sbss       start:0x805EE8E8 end:0x805EE8F0
 	.sdata2     start:0x805F2958 end:0x805F2978
 
 Game/NpcControlNoControl.cpp:
@@ -750,6 +754,7 @@ Game/NpcControlNoControl.cpp:
 	.rodata     start:0x804AF2A8 end:0x804AF308
 	.data       start:0x805202B8 end:0x80520300
 	.sdata      start:0x805E4498 end:0x805E44B0
+	.sbss       start:0x805EE8F0 end:0x805EE8F8
 
 Game/NpcControlRestartFollow.cpp:
 	.text       start:0x8006D354 end:0x8006DF20
@@ -2562,6 +2567,7 @@ Game/TPjsEventActionManager.cpp:
 	.rodata     start:0x804C4328 end:0x804C4448
 	.data       start:0x8052C108 end:0x8052C1C8
 	.sdata      start:0x805E6E60 end:0x805E6E80
+	.sbss       start:0x805EF8C8 end:0x805EF8D0
 	.sdata2     start:0x805F53C8 end:0x805F53E0
 	.bss        start:0x805808C0 end:0x805808E0
 
@@ -2572,6 +2578,7 @@ Game/UnkManager_80170D8C.cpp:
 
 Game/fn_80174234.cpp:
 	.text       start:0x801745DC end:0x80174810
+	.sbss       start:0x805EF8D0 end:0x805EF8D8
 
 Game/TPjsEventFolder.cpp:
 	.text       start:0x80174810 end:0x801748AC

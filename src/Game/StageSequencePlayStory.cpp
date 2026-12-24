@@ -121,24 +121,16 @@ bool Phase::Impl::UnkSlot1() {
 }
 
 void Phase::Impl::QueueTransitionEvents() {
-    fn_8025D38C(
-        Sonicteam::System::Singleton<
-            UnkManager_801D3140, Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-        0);
-    fn_8025D504(
-        Sonicteam::System::Singleton<
-            UnkManager_801D3140, Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-        UnkObject_800B74B4::Instance()->FindIndex(m_prevStageId),
-        UnkObject_800B74B4::Instance()->FindIndex(m_nextStageId));
+    fn_8025D38C(UnkManager_801D3140::Instance(), 0);
+    fn_8025D504(UnkManager_801D3140::Instance(),
+                UnkObject_800B74B4::Instance()->FindIndex(m_prevStageId),
+                UnkObject_800B74B4::Instance()->FindIndex(m_nextStageId));
 }
 
 bool Phase::Impl::UpdatePreEvents() {
     if (m_stage.get() == 0) {
         UnkEntry_801D3140 entry;
-        if (fn_8025D41C(Sonicteam::System::Singleton<
-                            UnkManager_801D3140,
-                            Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-                        &entry, 0, false) &&
+        if (fn_8025D41C(UnkManager_801D3140::Instance(), &entry, 0, false) &&
             entry.movie.stageId != m_nextStageId) {
             if (entry.movie.stageId > 0) {
                 m_stage =
@@ -147,10 +139,7 @@ bool Phase::Impl::UpdatePreEvents() {
                 char path[0x20];
                 std::sprintf(path, "E%04d.sfd", entry.movie.eventId);
                 m_stage = boost::shared_ptr<StageBase::Base>(new StageMovie(path));
-                fn_8025D41C(Sonicteam::System::Singleton<
-                                UnkManager_801D3140,
-                                Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-                            &entry, 0, true);
+                fn_8025D41C(UnkManager_801D3140::Instance(), &entry, 0, true);
             }
         } else {
             m_stage = boost::shared_ptr<StageBase::Base>(new StageRouteDisplay(m_nextStageId));
@@ -260,20 +249,11 @@ bool Phase::Impl::AdvanceStage(int status) {
 bool Phase::Impl::UpdatePostEvents() {
     if (m_stage.get() == 0) {
         if (m_skipNextFlag) {
-            fn_8025D38C(Sonicteam::System::Singleton<
-                            UnkManager_801D3140,
-                            Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-                        1);
+            fn_8025D38C(UnkManager_801D3140::Instance(), 1);
         }
         UnkEntry_801D3140 entry;
-        if (fn_8025D41C(Sonicteam::System::Singleton<
-                            UnkManager_801D3140,
-                            Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-                        &entry, 1, false)) {
-            fn_8025D38C(Sonicteam::System::Singleton<
-                            UnkManager_801D3140,
-                            Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-                        0);
+        if (fn_8025D41C(UnkManager_801D3140::Instance(), &entry, 1, false)) {
+            fn_8025D38C(UnkManager_801D3140::Instance(), 0);
             if (entry.movie.stageId > 0) {
                 m_stage =
                     boost::shared_ptr<StageBase::Base>(new StageManager(entry.movie.stageId, true));
@@ -281,10 +261,7 @@ bool Phase::Impl::UpdatePostEvents() {
                 char path[0x20];
                 std::sprintf(path, "E%04d.sfd", entry.movie.eventId);
                 m_stage = boost::shared_ptr<StageBase::Base>(new StageMovie(path));
-                fn_8025D41C(Sonicteam::System::Singleton<
-                                UnkManager_801D3140,
-                                Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-                            &entry, 0, true);
+                fn_8025D41C(UnkManager_801D3140::Instance(), &entry, 0, true);
                 if (entry.movie.eventId == 0x2009) {
                     m_skipNextFlag = true;
                 }
