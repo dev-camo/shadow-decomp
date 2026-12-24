@@ -14,6 +14,10 @@
  * of a file one by one, in their original order. A file that differs there says so, as sj_mem.c and
  * sj_rbf.c do.
  *
+ * "Xbox" with an address means the North American Xbox release. Its compiler expanded short
+ * functions as well, but it kept some that the GameCube version does not have. It is the witness
+ * for the files of the MPEG decoder that the PlayStation 2 release has in a version of its own.
+ *
  * On the GameCube the compiler expanded short functions in their callers, and the linker dropped
  * what nothing calls. Such a function is here only when
  * - another function here calls it,

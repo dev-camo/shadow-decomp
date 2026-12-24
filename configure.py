@@ -3301,139 +3301,19 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            Object(
-                Matching,
-                "CRI/mpv_deli.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/mpv_emp.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/mpv_err.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/mpv_frm.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/mpv_get.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/mpv_bdec.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/mpv_cdec.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/mpv_dec.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/mpv_hdec.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/mpv_lib.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/mpv_mc.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            # Matching workaround: -inline auto,deferred. The table generators are emitted in reverse
-            # source order. Revisit if the original unit's compiler flags are found.
-            Object(
-                Matching,
-                "CRI/mpv_vlc.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                    "-inline auto,deferred",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/mpvabdec.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/mpv_deli.c", cflags=cflags_cri),
+            Object(Matching, "CRI/mpv_emp.c", cflags=cflags_cri),
+            Object(Matching, "CRI/mpv_err.c", cflags=cflags_cri),
+            Object(Matching, "CRI/mpv_frm.c", cflags=cflags_cri),
+            Object(Matching, "CRI/mpv_get.c", cflags=cflags_cri),
+            Object(Matching, "CRI/mpv_bdec.c", cflags=cflags_cri),
+            Object(Matching, "CRI/mpv_cdec.c", cflags=cflags_cri),
+            Object(Matching, "CRI/mpv_dec.c", cflags=cflags_cri),
+            Object(Matching, "CRI/mpv_hdec.c", cflags=cflags_cri),
+            Object(Matching, "CRI/mpv_lib.c", cflags=cflags_cri),
+            Object(Matching, "CRI/mpv_mc.c", cflags=cflags_cri),
+            Object(Matching, "CRI/mpv_vlc.c", cflags=cflags_cri),
+            Object(Matching, "CRI/mpvabdec.c", cflags=cflags_cri),
             Object(
                 Matching,
                 "CRI/muldiv.c",
@@ -3555,43 +3435,9 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            # Matching workaround: MSL's <math.h> in place of include/libc. MSL's inline sqrtf has
-            # static double constants: they are the first, weak .rodata objects, and with them MWCC
-            # loads DCT_AcInit's double literals each with its own lis/lfd pair instead of through
-            # one pooled .rodata base. include/libc's sqrtf has no static constants (with it
-            # DCT_AcInit differs in 59 of 64 words). Revisit when include/libc/math.h's sqrtf gets
-            # the static constants for every unit that includes it.
-            Object(
-                Matching,
-                "CRI/dct_ac.c",
-                cflags=[*cflags_base, *msl_includes],
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/dct_ver.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/dct_fsri.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/dct_ac.c", cflags=cflags_cri),
+            Object(Matching, "CRI/dct_ver.c", cflags=cflags_cri),
+            Object(Matching, "CRI/dct_fsri.c", cflags=cflags_cri),
             Object(Matching, "CRI/rna_err.c", cflags=cflags_cri),
             Object(
                 Matching,
@@ -3844,26 +3690,8 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            Object(
-                Matching,
-                "CRI/mcp_not.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/mpv_m2v.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/mcp_not.c", cflags=cflags_cri),
+            Object(Matching, "CRI/mpv_m2v.c", cflags=cflags_cri),
             Object(
                 Matching,
                 "CRI/mwsfdsee.c",
@@ -3876,16 +3704,7 @@ config.libs = [
             ),
             Object(Matching, "CRI/rna_crs.c", cflags=cflags_cri),
             Object(Matching, "CRI/ax_rna.c", cflags=cflags_cri),
-            Object(
-                Matching,
-                "CRI/mpv_cmc.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/mpv_cmc.c", cflags=cflags_cri),
             Object(
                 Matching,
                 "CRI/sfd_con.c",
@@ -4092,26 +3911,8 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            Object(
-                Matching,
-                "CRI/mpv_umc.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/mpv_mcy.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/mpv_umc.c", cflags=cflags_cri),
+            Object(Matching, "CRI/mpv_mcy.c", cflags=cflags_cri),
             Object(Matching, "CRI/lsc_err.c", cflags=cflags_cri),
             Object(Matching, "CRI/lsc_crs.c", cflags=cflags_cri),
             Object(Matching, "CRI/lsc.c", cflags=cflags_cri),

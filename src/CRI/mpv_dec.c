@@ -1,10 +1,7 @@
-/* CRI Sofdec MPV slice decoder (mpv_dec.c): the macroblock layer of a slice for I, P, B and D
- * pictures. The slice data is read with the MPVBIT macros (mpv_bit.h); the reader state is saved
- * in the MPV object while the coefficient and motion compensation callbacks run. Once at most
- * MPVDEC_REFILL_SIZE bytes of the chunk remain, the consumed part is returned to the stream joint
- * and reading continues in the next chunk.
- * Bodies from the RE4 GameCube decompilation of the same file.
- */
+/* CRI MPV (mpv_dec.c): decodes the macroblocks of a slice for I, P, B and D pictures. The bit
+ * reader (mpv_bit.h) is saved in the handle while the functions for coefficients and motion
+ * compensation run. When at most MPVDEC_REFILL_SIZE bytes of a chunk are left, the used part goes
+ * back to the joint, and the decoder goes on in the next chunk. */
 #include <string.h>
 
 #include "CRI/cri_xpt.h"
@@ -16,10 +13,10 @@
 
 #define MPVDEC_REFILL_SIZE 0x800
 
-Sint32 mpvdec_MotionSub(MPV mpv, MPV_MV *mv, Sint32 *vec, Sint32 *pred);
+static Sint32 mpvdec_MotionSub(MPV_OBJ *mpv, MPV_MV *mv, Sint32 *vec, Sint32 *pred);
 
-/* predictor resets: open-coded in the B picture loop; the P picture loop and the header decoder
- * call MPVDEC_ResetDc and MPVDEC_ResetMv below (inlined into the P picture loop) */
+/* The same as MPVDEC_ResetDc and MPVDEC_ResetMv below. The loop for B pictures uses these macros,
+ * the loop for P pictures and the header decoder call the functions. */
 #define MPVDEC_RESET_DC(mpv)                                                                       \
     (mpv)->dcpred[0] = 0x400;                                                                      \
     (mpv)->dcpred[2] = 0x400;                                                                      \
@@ -30,18 +27,6 @@ Sint32 mpvdec_MotionSub(MPV mpv, MPV_MV *mv, Sint32 *vec, Sint32 *pred);
     (mv)->pred[1] = 0;                                                                             \
     (mv)->vec[0] = 0;                                                                              \
     (mv)->vec[1] = 0
-
-#define MPVDEC_SAVE(mpv)                                                                           \
-    (mpv)->bbuf = bbuf;                                                                            \
-    (mpv)->nbuf = nbuf;                                                                            \
-    (mpv)->bitpos = bitpos;                                                                        \
-    (mpv)->bitptr = ptr
-
-#define MPVDEC_LOAD(mpv)                                                                           \
-    bbuf = (mpv)->bbuf;                                                                            \
-    nbuf = (mpv)->nbuf;                                                                            \
-    bitpos = (mpv)->bitpos;                                                                        \
-    ptr = (mpv)->bitptr
 
 /* start reading the slice data of the chunk at bit offset `ofs` */
 #define MPVDEC_START(mpv, ofs)                                                                     \
@@ -124,7 +109,7 @@ Sint32 mpvdec_MotionSub(MPV mpv, MPV_MV *mv, Sint32 *vec, Sint32 *pred);
  * with the rest */
 #define MPVDEC_REFILL(mpv, sj)                                                                     \
     bofs = bitpos & 7;                                                                             \
-    q = (Uint8 *)ptr;                                                                              \
+    q = (Sint8 *)ptr;                                                                              \
     q += (bitpos - bofs + 7) >> 3;                                                                 \
     q -= 8;                                                                                        \
     if ((mpv)->ck.len - (q - (mpv)->ck.data) <= MPVDEC_REFILL_SIZE) {                              \
@@ -132,7 +117,7 @@ Sint32 mpvdec_MotionSub(MPV mpv, MPV_MV *mv, Sint32 *vec, Sint32 *pred);
         SJ_SplitChunk(&(mpv)->ck, q - (mpv)->ck.data, &(mpv)->ck, &rest);                          \
         SJ_PutChunk(sj, SJ_LIN_FREE, &(mpv)->ck);                                                  \
         SJ_UngetChunk(sj, SJ_LIN_DATA, &rest);                                                     \
-        SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &(mpv)->ck);                                      \
+        SJ_GetChunk(sj, SJ_LIN_DATA, SJCK_LEN_MAX, &(mpv)->ck);                                    \
         MPVDEC_START(mpv, bofs);                                                                   \
     }
 
@@ -141,15 +126,29 @@ Sint32 mpvdec_MotionSub(MPV mpv, MPV_MV *mv, Sint32 *vec, Sint32 *pred);
 #define MPVDEC_END(mpv, sj)                                                                        \
     {                                                                                              \
         SJCK rest;                                                                                 \
-        q = (Uint8 *)(ptr - 2) + ((bitpos + 7) >> 3);                                              \
+        q = (Sint8 *)(ptr - 2) + ((bitpos + 7) >> 3);                                              \
         SJ_SplitChunk(&(mpv)->ck, q - (mpv)->ck.data, &(mpv)->ck, &rest);                          \
         SJ_PutChunk(sj, SJ_LIN_FREE, &(mpv)->ck);                                                  \
         SJ_UngetChunk(sj, SJ_LIN_DATA, &rest);                                                     \
     }
 
-/* Slice macroblock loop of a D picture (DC-only intra): address increments, intra DC decode,
- * output of each macroblock until the slice's 23 zero bits. */
-Sint32 MPVDEC_DecDpicMb(MPV mpv, SJ sj) {
+/* Library/header compatibility: version string "1.958" and the MPV_OBJ / MPV_PICATR sizes. */
+Sint32 MPVDEC_CheckVersion(const Char8 *ver, Sint32 objsiz, Sint32 picatrsiz) {
+    if (strcmp("1.958", ver) != 0) {
+        return -1;
+    }
+    if (objsiz != sizeof(MPV_OBJ)) {
+        return -1;
+    }
+    if (picatrsiz != sizeof(MPV_PICATR)) {
+        return -1;
+    }
+    return 0;
+}
+
+/* Slice macroblock loop of an I picture: address increment, optional quantiser scale, intra block
+ * decode and intra output; ends at the slice's 23 zero bits. */
+Sint32 MPVDEC_DecIpicMb(MPV_OBJ *mpv, SJ sj) {
     Sint32 bitpos;
     Uint32 bbuf;
     Uint32 nbuf;
@@ -161,9 +160,9 @@ Sint32 MPVDEC_DecDpicMb(MPV mpv, SJ sj) {
     Uint32 n;
     Sint32 mba0;
     Sint32 bofs;
-    Uint8 *q;
+    Sint8 *q;
 
-    SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &mpv->ck);
+    SJ_GetChunk(sj, SJ_LIN_DATA, SJCK_LEN_MAX, &mpv->ck);
     MPVDEC_START(mpv, mpv->bitofs);
     for (;;) {
         MPVBIT_PEEK(val, 23);
@@ -174,27 +173,21 @@ Sint32 MPVDEC_DecDpicMb(MPV mpv, SJ sj) {
         if (n == MPVDEC_ERR) {
             break;
         }
-        MPVDEC_SAVE(mpv);
+        MPVDEC_QUANT(mpv);
+        MPVBIT_SAVE(mpv);
         mpv->intra_blocks(mpv);
         mpv->mc_intra_func(mpv);
         MPVDEC_MBCB(mpv);
-        MPVDEC_LOAD(mpv);
-        MPVBIT_GET1(val);
-        if (val != 1) {
-            break;
-        }
+        MPVBIT_LOAD(mpv);
         MPVDEC_REFILL(mpv, sj);
     }
     MPVDEC_END(mpv, sj);
     return MPV_GoNextDelimSj(sj);
 }
 
-/* Slice macroblock loop of a B picture: macroblock_type (intra / forward / backward /
- * interpolated / quant / pattern), both motion vectors with their predictors, coded block pattern,
- * coefficient decode and the two-reference motion compensation; skipped macroblocks repeat the last
- * vectors. */
-Sint32 MPVDEC_DecBpicMb(MPV mpv, SJ sj) {
-    void (*mc)(MPV mpv); /* motion compensation of the macroblock type */
+/* Slice macroblock loop of a P picture: macroblock_type, forward vector with predictor, coded block
+ * pattern, coefficients and forward motion compensation; skipped macroblocks copy the reference. */
+Sint32 MPVDEC_DecPpicMb(MPV_OBJ *mpv, SJ sj) {
     Sint32 bitpos;
     Uint32 bbuf;
     Uint32 nbuf;
@@ -209,62 +202,52 @@ Sint32 MPVDEC_DecBpicMb(MPV mpv, SJ sj) {
     Sint32 bofs;
     Sint32 ret;
     Sint32 ret2;
-    Uint8 *q;
+    Sint8 *q;
 
     first = 1;
-    SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &mpv->ck);
+    SJ_GetChunk(sj, SJ_LIN_DATA, SJCK_LEN_MAX, &mpv->ck);
     MPVDEC_START(mpv, mpv->bitofs);
     for (;;) {
         MPVBIT_PEEK(val, 23);
         if (val == 0) {
             break;
         }
-        MPVDEC_MBAI(mpv, mpvvlc_mbai_b_0, mpvvlc_mbai_b_1, 11, 7);
+        MPVDEC_MBAI(mpv, mpvvlc_mbai_p_0, mpvvlc_mbai_p_1, 11, 7);
         if (n == MPVDEC_ERR) {
             break;
         }
         if (first == 0 && n > 1) {
             mpv->skip_func(mpv, n);
-            MPVDEC_RESET_DC(mpv);
+            MPVDEC_ResetMv(&mpv->fwd);
+            MPVDEC_ResetDc(mpv);
         }
-        MPVDEC_MBTYPE(mpv, mpvvlc_b_mbtype, 6);
+        MPVDEC_MBTYPE(mpv, mpvvlc_p_mbtype, 5);
         MPVDEC_QUANT(mpv);
         if (mpv->mbtype & MPV_MBT_FORWARD) {
-            MPVDEC_SAVE(mpv);
+            MPVBIT_SAVE(mpv);
             ret = mpvdec_MotionSub(mpv, &mpv->fwd, &mpv->fwd.vec[0], &mpv->fwd.pred[0]);
             ret2 = mpvdec_MotionSub(mpv, &mpv->fwd, &mpv->fwd.vec[1], &mpv->fwd.pred[1]);
-            MPVDEC_LOAD(mpv);
+            MPVBIT_LOAD(mpv);
             if (ret | ret2) {
                 break;
             }
-        }
-        if (mpv->mbtype & MPV_MBT_BACKWARD) {
-            MPVDEC_SAVE(mpv);
-            ret = mpvdec_MotionSub(mpv, &mpv->bwd, &mpv->bwd.vec[0], &mpv->bwd.pred[0]);
-            ret2 = mpvdec_MotionSub(mpv, &mpv->bwd, &mpv->bwd.vec[1], &mpv->bwd.pred[1]);
-            MPVDEC_LOAD(mpv);
-            if (ret | ret2) {
-                break;
-            }
+        } else {
+            MPVDEC_ResetMv(&mpv->fwd);
         }
         MPVDEC_CBP(mpv);
-        MPVDEC_SAVE(mpv);
+        MPVBIT_SAVE(mpv);
         if (mpv->mbtype & MPV_MBT_INTRA) {
             mpv->intra_blocks(mpv);
             mpv->mc_intra_func(mpv);
-            MPVDEC_RESET_MV(&mpv->fwd);
-            MPVDEC_RESET_MV(&mpv->bwd);
         } else {
-            mc = mpv->mc_func[(mpv->mbtype & (MPV_MBT_FORWARD | MPV_MBT_BACKWARD)) >> 2];
-            mpv->mc_func[0] = mc;
             if (mpv->cbp_code != 0) {
                 mpv->nintra_blocks(mpv);
             }
-            mc(mpv);
-            MPVDEC_RESET_DC(mpv);
+            mpv->mc_func[2](mpv);
+            MPVDEC_ResetDc(mpv);
         }
         MPVDEC_MBCB(mpv);
-        MPVDEC_LOAD(mpv);
+        MPVBIT_LOAD(mpv);
         MPVDEC_REFILL(mpv, sj);
         first = 0;
     }
@@ -272,8 +255,19 @@ Sint32 MPVDEC_DecBpicMb(MPV mpv, SJ sj) {
     return MPV_GoNextDelimSj(sj);
 }
 
+/* Resets a motion vector predictor pair (slice start, skipped macroblocks and macroblocks without
+ * a forward vector). */
+void MPVDEC_ResetMv(MPV_MV *mv) {
+    MPVDEC_RESET_MV(mv);
+}
+
+/* Resets the three intra DC predictors (slice start, non-intra macroblock). */
+void MPVDEC_ResetDc(MPV_OBJ *mpv) {
+    MPVDEC_RESET_DC(mpv);
+}
+
 /* one motion vector component; returns -1 on an invalid code */
-Sint32 mpvdec_MotionSub(MPV mpv, MPV_MV *mv, Sint32 *vec, Sint32 *pred) {
+static Sint32 mpvdec_MotionSub(MPV_OBJ *mpv, MPV_MV *mv, Sint32 *vec, Sint32 *pred) {
     Sint32 bitpos;
     Uint32 bbuf;
     Uint32 nbuf;
@@ -289,7 +283,7 @@ Sint32 mpvdec_MotionSub(MPV mpv, MPV_MV *mv, Sint32 *vec, Sint32 *pred) {
     Sint32 delta;
 
     ret = 0;
-    MPVDEC_LOAD(mpv);
+    MPVBIT_LOAD(mpv);
     r_size = mv->r_size;
     shift = mv->shift;
     MPVBIT_PEEK(code, 11);
@@ -325,24 +319,16 @@ Sint32 mpvdec_MotionSub(MPV mpv, MPV_MV *mv, Sint32 *vec, Sint32 *pred) {
             *vec <<= 1;
         }
     }
-    MPVDEC_SAVE(mpv);
+    MPVBIT_SAVE(mpv);
     return ret;
 }
 
-/* Resets the three intra DC predictors (slice start, non-intra macroblock). */
-void MPVDEC_ResetDc(MPV mpv) {
-    MPVDEC_RESET_DC(mpv);
-}
-
-/* Resets a motion vector predictor pair (slice start, skipped macroblocks and macroblocks without
- * a forward vector). */
-void MPVDEC_ResetMv(MPV_MV *mv) {
-    MPVDEC_RESET_MV(mv);
-}
-
-/* Slice macroblock loop of a P picture: macroblock_type, forward vector with predictor, coded block
- * pattern, coefficients and forward motion compensation; skipped macroblocks copy the reference. */
-Sint32 MPVDEC_DecPpicMb(MPV mpv, SJ sj) {
+/* Slice macroblock loop of a B picture: macroblock_type (intra / forward / backward /
+ * interpolated / quant / pattern), both motion vectors with their predictors, coded block pattern,
+ * coefficient decode and the two-reference motion compensation; skipped macroblocks repeat the last
+ * vectors. */
+Sint32 MPVDEC_DecBpicMb(MPV_OBJ *mpv, SJ sj) {
+    void (*mc)(MPV_OBJ *mpv); /* motion compensation of the macroblock type */
     Sint32 bitpos;
     Uint32 bbuf;
     Uint32 nbuf;
@@ -357,52 +343,62 @@ Sint32 MPVDEC_DecPpicMb(MPV mpv, SJ sj) {
     Sint32 bofs;
     Sint32 ret;
     Sint32 ret2;
-    Uint8 *q;
+    Sint8 *q;
 
     first = 1;
-    SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &mpv->ck);
+    SJ_GetChunk(sj, SJ_LIN_DATA, SJCK_LEN_MAX, &mpv->ck);
     MPVDEC_START(mpv, mpv->bitofs);
     for (;;) {
         MPVBIT_PEEK(val, 23);
         if (val == 0) {
             break;
         }
-        MPVDEC_MBAI(mpv, mpvvlc_mbai_p_0, mpvvlc_mbai_p_1, 11, 7);
+        MPVDEC_MBAI(mpv, mpvvlc_mbai_b_0, mpvvlc_mbai_b_1, 11, 7);
         if (n == MPVDEC_ERR) {
             break;
         }
         if (first == 0 && n > 1) {
             mpv->skip_func(mpv, n);
-            MPVDEC_ResetMv(&mpv->fwd);
-            MPVDEC_ResetDc(mpv);
+            MPVDEC_RESET_DC(mpv);
         }
-        MPVDEC_MBTYPE(mpv, mpvvlc_p_mbtype, 5);
+        MPVDEC_MBTYPE(mpv, mpvvlc_b_mbtype, 6);
         MPVDEC_QUANT(mpv);
         if (mpv->mbtype & MPV_MBT_FORWARD) {
-            MPVDEC_SAVE(mpv);
+            MPVBIT_SAVE(mpv);
             ret = mpvdec_MotionSub(mpv, &mpv->fwd, &mpv->fwd.vec[0], &mpv->fwd.pred[0]);
             ret2 = mpvdec_MotionSub(mpv, &mpv->fwd, &mpv->fwd.vec[1], &mpv->fwd.pred[1]);
-            MPVDEC_LOAD(mpv);
+            MPVBIT_LOAD(mpv);
             if (ret | ret2) {
                 break;
             }
-        } else {
-            MPVDEC_ResetMv(&mpv->fwd);
+        }
+        if (mpv->mbtype & MPV_MBT_BACKWARD) {
+            MPVBIT_SAVE(mpv);
+            ret = mpvdec_MotionSub(mpv, &mpv->bwd, &mpv->bwd.vec[0], &mpv->bwd.pred[0]);
+            ret2 = mpvdec_MotionSub(mpv, &mpv->bwd, &mpv->bwd.vec[1], &mpv->bwd.pred[1]);
+            MPVBIT_LOAD(mpv);
+            if (ret | ret2) {
+                break;
+            }
         }
         MPVDEC_CBP(mpv);
-        MPVDEC_SAVE(mpv);
+        MPVBIT_SAVE(mpv);
         if (mpv->mbtype & MPV_MBT_INTRA) {
             mpv->intra_blocks(mpv);
             mpv->mc_intra_func(mpv);
+            MPVDEC_RESET_MV(&mpv->fwd);
+            MPVDEC_RESET_MV(&mpv->bwd);
         } else {
+            mc = mpv->mc_func[(mpv->mbtype & (MPV_MBT_FORWARD | MPV_MBT_BACKWARD)) >> 2];
+            mpv->mc_func[0] = mc;
             if (mpv->cbp_code != 0) {
                 mpv->nintra_blocks(mpv);
             }
-            mpv->mc_func[2](mpv);
-            MPVDEC_ResetDc(mpv);
+            mc(mpv);
+            MPVDEC_RESET_DC(mpv);
         }
         MPVDEC_MBCB(mpv);
-        MPVDEC_LOAD(mpv);
+        MPVBIT_LOAD(mpv);
         MPVDEC_REFILL(mpv, sj);
         first = 0;
     }
@@ -410,9 +406,9 @@ Sint32 MPVDEC_DecPpicMb(MPV mpv, SJ sj) {
     return MPV_GoNextDelimSj(sj);
 }
 
-/* Slice macroblock loop of an I picture: address increment, optional quantiser scale, intra block
- * decode and intra output; ends at the slice's 23 zero bits. */
-Sint32 MPVDEC_DecIpicMb(MPV mpv, SJ sj) {
+/* Slice macroblock loop of a D picture (DC-only intra): address increments, intra DC decode,
+ * output of each macroblock until the slice's 23 zero bits. */
+Sint32 MPVDEC_DecDpicMb(MPV_OBJ *mpv, SJ sj) {
     Sint32 bitpos;
     Uint32 bbuf;
     Uint32 nbuf;
@@ -424,9 +420,9 @@ Sint32 MPVDEC_DecIpicMb(MPV mpv, SJ sj) {
     Uint32 n;
     Sint32 mba0;
     Sint32 bofs;
-    Uint8 *q;
+    Sint8 *q;
 
-    SJ_GetChunk(sj, SJ_LIN_DATA, 0x7FFFFFFF, &mpv->ck);
+    SJ_GetChunk(sj, SJ_LIN_DATA, SJCK_LEN_MAX, &mpv->ck);
     MPVDEC_START(mpv, mpv->bitofs);
     for (;;) {
         MPVBIT_PEEK(val, 23);
@@ -437,28 +433,17 @@ Sint32 MPVDEC_DecIpicMb(MPV mpv, SJ sj) {
         if (n == MPVDEC_ERR) {
             break;
         }
-        MPVDEC_QUANT(mpv);
-        MPVDEC_SAVE(mpv);
+        MPVBIT_SAVE(mpv);
         mpv->intra_blocks(mpv);
         mpv->mc_intra_func(mpv);
         MPVDEC_MBCB(mpv);
-        MPVDEC_LOAD(mpv);
+        MPVBIT_LOAD(mpv);
+        MPVBIT_GET1(val);
+        if (val != 1) {
+            break;
+        }
         MPVDEC_REFILL(mpv, sj);
     }
     MPVDEC_END(mpv, sj);
     return MPV_GoNextDelimSj(sj);
-}
-
-/* Library/header compatibility: version string "1.958" and the MPV_OBJ / MPV_PICATR sizes. */
-Sint32 MPVDEC_CheckVersion(const Char8 *ver, Sint32 objsiz, Sint32 picatrsiz) {
-    if (strcmp("1.958", ver) != 0) {
-        return -1;
-    }
-    if (objsiz != sizeof(MPV_OBJ)) {
-        return -1;
-    }
-    if (picatrsiz != sizeof(MPV_PICATR)) {
-        return -1;
-    }
-    return 0;
 }

@@ -1,19 +1,21 @@
-/* CRI Sofdec MPEG video decoder: VLC lookup tables (mpv_vlc.c). The tables are generated at
- * MPVVLC_Init time into static .bss arrays; the run/level tables are then copied into the shared
- * table area (MPV_IXA vlc block) when one is given. Compiled with `-inline auto,deferred`: the
- * functions are emitted in reverse source order and the .bss order follows the reversed
- * code-generation order (see the unit's extra_cflags in configure.py).
+/* CRI MPV (mpv_vlc.c): the tables for the variable-length codes. MPVVLC_Init makes them, and copies
+ * the smaller ones into the memory that all handles share (MPV_IXA), when there is one.
  *
- * Entry formats (all Sint16 unless noted):
+ * The client of MapleStory 2 has all functions of this file. The GameCube compiler expanded those
+ * that only call others for one group of tables, such as mpvvlc_InitMbai, and those that set the
+ * pointers of the decoders.
+ *
+ * The entries (Sint16 unless noted):
  *   run/level (Uint32):        (len << 16) | (level << 8) | run
+ *   run/level, long codes:     (level << 8) | run
  *   DC size (Sint8):           (size << 4) | len
- *   coded block pattern:       (cbp << 8) | len, bits 15/14 repeat the two chrominance bits
+ *   coded block pattern:       (cbp << 8) | len, bits 15 and 14 repeat the two chroma bits
  *   motion code:               (len << 8) | (Uint8)code, 0x7F = invalid
  *   macroblock_type:           (type << 8) | len
  *   macroblock_address_inc:    (type << 10) | (inc << 4) | len
- *                              (inc 34 stuffing, 35 escape, 36 error)
- * Bodies from the RE4 GameCube decompilation of the same file.
- */
+ *                              (inc 34: stuffing, 35: escape, 36: error) */
+#include <stddef.h>
+
 #include "CRI/cri_xpt.h"
 #include "CRI/mpv.h"
 #include "CRI/uty.h"
@@ -21,6 +23,7 @@
 #define MPVVLC_VLC_AREA_SIZE 0x5B0
 
 #define RL(len, level, run) (((len) << 16) | ((level) << 8) | (run))
+#define LEVRUN(level, run) (((level) << 8) | (run))
 /* packed table entries; DCSIZ fills Sint8 tables and CBP Sint16 tables, so both narrow
  * explicitly */
 #define DCSIZ(size, len) ((Sint8)(((size) << 4) | (len)))
@@ -30,30 +33,37 @@
 #define MBAI(type, inc, len) (((type) << 10) | ((inc) << 4) | (len))
 
 /* run/level tables of the fixed-length code groups (rodata, copied into the VLC area) */
-const Uint32 mpvvlt_run_level_0c[8] = {
-    0x12011101, 0x10010F01, 0x03060210, 0x020F020E, 0x020D020C, 0x020B011F, 0x011E011D, 0x011C011B,
+static const Sint16 mpvvlt_run_level_0c[16] = {
+    LEVRUN(18, 1), LEVRUN(17, 1), LEVRUN(16, 1), LEVRUN(15, 1), LEVRUN(3, 6),  LEVRUN(2, 16),
+    LEVRUN(2, 15), LEVRUN(2, 14), LEVRUN(2, 13), LEVRUN(2, 12), LEVRUN(2, 11), LEVRUN(1, 31),
+    LEVRUN(1, 30), LEVRUN(1, 29), LEVRUN(1, 28), LEVRUN(1, 27),
 };
-const Uint32 mpvvlt_run_level_0b[8] = {
-    0x28002700, 0x26002500, 0x24002300, 0x22002100, 0x20000E01, 0x0D010C01, 0x0B010A01, 0x09010801,
+static const Sint16 mpvvlt_run_level_0b[16] = {
+    LEVRUN(40, 0), LEVRUN(39, 0), LEVRUN(38, 0), LEVRUN(37, 0), LEVRUN(36, 0), LEVRUN(35, 0),
+    LEVRUN(34, 0), LEVRUN(33, 0), LEVRUN(32, 0), LEVRUN(14, 1), LEVRUN(13, 1), LEVRUN(12, 1),
+    LEVRUN(11, 1), LEVRUN(10, 1), LEVRUN(9, 1),  LEVRUN(8, 1),
 };
-const Uint32 mpvvlt_run_level_0a[8] = {
-    0x1F001E00, 0x1D001C00, 0x1B001A00, 0x19001800, 0x17001600, 0x15001400, 0x13001200, 0x11001000,
+static const Sint16 mpvvlt_run_level_0a[16] = {
+    LEVRUN(31, 0), LEVRUN(30, 0), LEVRUN(29, 0), LEVRUN(28, 0), LEVRUN(27, 0), LEVRUN(26, 0),
+    LEVRUN(25, 0), LEVRUN(24, 0), LEVRUN(23, 0), LEVRUN(22, 0), LEVRUN(21, 0), LEVRUN(20, 0),
+    LEVRUN(19, 0), LEVRUN(18, 0), LEVRUN(17, 0), LEVRUN(16, 0),
 };
-const Uint32 mpvvlt_run_level_1[8] = {
-    0x020A0209, 0x03050403, 0x05020701, 0x06010F00, 0x0E000D00, 0x0C00011A, 0x01190118, 0x01170116,
+static const Sint16 mpvvlt_run_level_1[16] = {
+    LEVRUN(2, 10), LEVRUN(2, 9),  LEVRUN(3, 5),  LEVRUN(4, 3),  LEVRUN(5, 2),  LEVRUN(7, 1),
+    LEVRUN(6, 1),  LEVRUN(15, 0), LEVRUN(14, 0), LEVRUN(13, 0), LEVRUN(12, 0), LEVRUN(1, 26),
+    LEVRUN(1, 25), LEVRUN(1, 24), LEVRUN(1, 23), LEVRUN(1, 22),
 };
-const Uint32 mpvvlt_run_level_2[8] = {
-    0x0B000208, 0x03040A00, 0x04020207, 0x01150114, 0x09000113, 0x01120501, 0x03030800, 0x02060111,
+static const Sint16 mpvvlt_run_level_2[16] = {
+    LEVRUN(11, 0), LEVRUN(2, 8),  LEVRUN(3, 4), LEVRUN(10, 0), LEVRUN(4, 2),  LEVRUN(2, 7),
+    LEVRUN(1, 21), LEVRUN(1, 20), LEVRUN(9, 0), LEVRUN(1, 19), LEVRUN(1, 18), LEVRUN(5, 1),
+    LEVRUN(3, 3),  LEVRUN(8, 0),  LEVRUN(2, 6), LEVRUN(1, 17),
 };
-const Uint32 mpvvlt_run_level_4[4] = {
-    0x01100205,
-    0x07000302,
-    0x0401010F,
-    0x010E0204,
+static const Sint16 mpvvlt_run_level_4[8] = {
+    LEVRUN(1, 16), LEVRUN(2, 5),  LEVRUN(7, 0),  LEVRUN(3, 2),
+    LEVRUN(4, 1),  LEVRUN(1, 15), LEVRUN(1, 14), LEVRUN(2, 4),
 };
 
-/* table pointers used by the decoders (point into the VLC area once MPVVLC_Init got one); under
- * `deferred` the .bss is laid out in reverse declaration order */
+/* the tables that the decoders use: those of this file or their copies */
 Sint16 *mpvvlc_mbai_i_0;
 Sint16 *mpvvlc_mbai_i_1;
 Sint16 *mpvvlc_mbai_p_0;
@@ -69,48 +79,56 @@ Sint8 *mpvvlc_y_dcsiz;
 Sint8 *mpvvlc_c_dcsiz;
 Sint8 *mpvvlc2_y_dcsiz;
 Sint8 *mpvvlc2_c_dcsiz;
-Uint32 *mpvvlc_run_level_0c;
-Uint32 *mpvvlc_run_level_0b;
-Uint32 *mpvvlc_run_level_0a;
-Uint32 *mpvvlc_run_level_1;
-Uint32 *mpvvlc_run_level_2;
-Uint32 *mpvvlc_run_level_4;
+Sint16 *mpvvlc_run_level_0c;
+Sint16 *mpvvlc_run_level_0b;
+Sint16 *mpvvlc_run_level_0a;
+Sint16 *mpvvlc_run_level_1;
+Sint16 *mpvvlc_run_level_2;
+Sint16 *mpvvlc_run_level_4;
 Uint32 *mpvvlc_run_level_8;
 
 static Sint16 mpvvlt_mbai_i_0[0x100];
-Sint16 mpvvlt_mbai_i_1[0x40];
+static Sint16 mpvvlt_mbai_i_1[0x40];
 static Sint16 mpvvlt_mbai_p_0[0x80];
 static Sint16 mpvvlt_mbai_p_1[0x20];
 static Sint16 mpvvlt_mbai_b_0[0x80];
-Sint16 mpvvlt_mbai_b_1[0x20];
+static Sint16 mpvvlt_mbai_b_1[0x20];
 static Sint16 mpvvlt_p_mbtype[0x20];
 static Sint16 mpvvlt_b_mbtype[0x40];
-Sint16 mpvvlt_motion_0[0x80];
-Sint16 mpvvlt_motion_1[0x20];
-Sint16 mpvvlt_cbp[0x200];
+static Sint16 mpvvlt_motion_0[0x80];
+static Sint16 mpvvlt_motion_1[0x20];
+static Sint16 mpvvlt_cbp[0x200];
 static Sint8 mpvvlt_y_dcsiz[0x80];
 static Sint8 mpvvlt_c_dcsiz[0x80];
 static Sint8 mpvvlt2_y_dcsiz[0x400];
-Sint8 mpvvlt2_c_dcsiz[0x400];
-Uint32 mpvvlt_run_level_8[0x80];
+static Sint8 mpvvlt2_c_dcsiz[0x400];
+static Uint32 mpvvlt_run_level_8[0x80];
 
+static void mpvvlc_InitMbai(void);
 static void mpvvlc_InitMbaiIpic(void);
-void mpvvlc_InitMbaiPpic(void);
+static void mpvvlc_InitMbaiPpic(void);
 static void mpvvlc_InitMbaiBpic(void);
-void mpvvlc_InitMbTypePpic(void);
-void mpvvlc_InitMbTypeBpic(void);
+static void mpvvlc_InitMbType(void);
+static void mpvvlc_InitMbTypePpic(void);
+static void mpvvlc_InitMbTypeBpic(void);
 static void mpvvlc_InitMotion(void);
-Sint16 *mpvvlc_InitCbpSub1(Sint16 *p);
-static Sint16 *mpvvlc_InitCbpSub2(Sint16 *p);
 static void mpvvlc_InitCbp(void);
-void mpvvlc_InitDcSizY(void);
+static Sint16 *mpvvlc_InitCbpSub1(Sint16 *p);
+static Sint16 *mpvvlc_InitCbpSub2(Sint16 *p);
+static void mpvvlc_InitDcSiz(void);
+static void mpvvlc_InitDcSizY(void);
 static void mpvvlc_InitDcSizC(void);
-void mpvvlc2_InitDcSizY(void);
-void mpvvlc2_InitDcSizC(void);
-void mpvvlc_InitIntRunLevel(void);
+static void mpvvlc2_InitDcSizY(void);
+static void mpvvlc2_InitDcSizC(void);
+static void mpvvlc_InitIntRunLevel(void);
+static void mpvvlc_SetDflPtr(void);
+static void mpvvlc_SetupVlc(Uint8 *vlc);
+static Uint8 *mpvvlc_SetVlcRunLevel(Uint8 *p);
+static Uint8 *mpvvlc_SetVlcDcSiz(Uint8 *p);
+static Uint8 *mpvvlc_SetVlcMotion(Uint8 *p);
+static Uint8 *mpvvlc_SetVlcMbType(Uint8 *p);
 
-/* Compile-time check that the run/level, DC size, motion and macroblock type tables fit the 0x5B0
- * byte VLC area of the shared table block. */
+/* Whether the tables that mpvvlc_SetupVlc copies are too large for their area. */
 Sint32 MPVVLC_IsVlcSizErr(void) {
     Sint32 siz;
     Sint32 sz = sizeof(Sint16);
@@ -127,116 +145,47 @@ Sint32 MPVVLC_IsVlcSizErr(void) {
     return siz < 0;
 }
 
-/* Generates every VLC lookup table (macroblock address increment per picture type, macroblock type,
- * motion codes, coded block pattern, DC sizes, run/level) and copies the run/level tables into the
- * shared area `vlc` when one is given. */
+/* Makes all tables. vlc is the area for the copies of the smaller ones, or NULL. */
 void MPVVLC_Init(Uint8 *vlc, MPV_IXA *ixa) {
+    mpvvlc_InitMbai();
+    mpvvlc_InitMbType();
+    mpvvlc_InitMotion();
+    mpvvlc_InitCbp();
+    mpvvlc_InitDcSiz();
+    mpvvlc_InitIntRunLevel();
+    mpvvlc_SetDflPtr();
+    if (vlc != NULL) {
+        mpvvlc_SetupVlc(vlc);
+    }
+}
+
+static void mpvvlc_InitMbai(void) {
     mpvvlc_InitMbaiIpic();
     mpvvlc_InitMbaiPpic();
     mpvvlc_InitMbaiBpic();
-    mpvvlc_InitMbTypePpic();
-    mpvvlc_InitMbTypeBpic();
-    mpvvlc_InitMotion();
-    mpvvlc_InitCbp();
-    mpvvlc_InitDcSizY();
-    mpvvlc_InitDcSizC();
-    mpvvlc2_InitDcSizY();
-    mpvvlc2_InitDcSizC();
-    mpvvlc_InitIntRunLevel();
-
-    mpvvlc_mbai_i_0 = mpvvlt_mbai_i_0;
-    mpvvlc_mbai_i_1 = mpvvlt_mbai_i_1;
-    mpvvlc_mbai_p_0 = mpvvlt_mbai_p_0;
-    mpvvlc_mbai_p_1 = mpvvlt_mbai_p_1;
-    mpvvlc_mbai_b_0 = mpvvlt_mbai_b_0;
-    mpvvlc_mbai_b_1 = mpvvlt_mbai_b_1;
-    mpvvlc_p_mbtype = mpvvlt_p_mbtype;
-    mpvvlc_b_mbtype = mpvvlt_b_mbtype;
-    mpvvlc_motion_0 = mpvvlt_motion_0;
-    mpvvlc_motion_1 = mpvvlt_motion_1;
-    mpvvlc_cbp = mpvvlt_cbp;
-    mpvvlc_y_dcsiz = mpvvlt_y_dcsiz;
-    mpvvlc_c_dcsiz = mpvvlt_c_dcsiz;
-    mpvvlc2_y_dcsiz = mpvvlt2_y_dcsiz;
-    mpvvlc2_c_dcsiz = mpvvlt2_c_dcsiz;
-    mpvvlc_run_level_0c = (Uint32 *)mpvvlt_run_level_0c;
-    mpvvlc_run_level_0b = (Uint32 *)mpvvlt_run_level_0b;
-    mpvvlc_run_level_0a = (Uint32 *)mpvvlt_run_level_0a;
-    mpvvlc_run_level_1 = (Uint32 *)mpvvlt_run_level_1;
-    mpvvlc_run_level_2 = (Uint32 *)mpvvlt_run_level_2;
-    mpvvlc_run_level_4 = (Uint32 *)mpvvlt_run_level_4;
-    mpvvlc_run_level_8 = mpvvlt_run_level_8;
-
-    if (vlc != 0) {
-        Uint8 *p;
-        Uint8 *rl;
-
-        /* the run/level tables from the end of the area downwards */
-        p = vlc + MPVVLC_VLC_AREA_SIZE;
-        p -= sizeof(mpvvlt_run_level_8);
-        mpvvlc_run_level_8 = (Uint32 *)p;
-        UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_run_level_8, sizeof(mpvvlt_run_level_8) / 4);
-        p -= sizeof(mpvvlt_run_level_4);
-        mpvvlc_run_level_4 = (Uint32 *)p;
-        UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_run_level_4, sizeof(mpvvlt_run_level_4) / 4);
-        p -= sizeof(mpvvlt_run_level_2);
-        mpvvlc_run_level_2 = (Uint32 *)p;
-        UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_run_level_2, sizeof(mpvvlt_run_level_2) / 4);
-        p -= sizeof(mpvvlt_run_level_1);
-        mpvvlc_run_level_1 = (Uint32 *)p;
-        UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_run_level_1, sizeof(mpvvlt_run_level_1) / 4);
-        p -= sizeof(mpvvlt_run_level_0a);
-        mpvvlc_run_level_0a = (Uint32 *)p;
-        UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_run_level_0a,
-                        sizeof(mpvvlt_run_level_0a) / 4);
-        p -= sizeof(mpvvlt_run_level_0b);
-        mpvvlc_run_level_0b = (Uint32 *)p;
-        UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_run_level_0b,
-                        sizeof(mpvvlt_run_level_0b) / 4);
-        p -= sizeof(mpvvlt_run_level_0c);
-        mpvvlc_run_level_0c = (Uint32 *)p;
-        UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_run_level_0c,
-                        sizeof(mpvvlt_run_level_0c) / 4);
-        /* the VLC tables below them (offsets from the run/level area) */
-        rl = p;
-        p -= sizeof(mpvvlt_y_dcsiz);
-        mpvvlc_y_dcsiz = (Sint8 *)p;
-        UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_y_dcsiz, sizeof(mpvvlt_y_dcsiz) / 4);
-        p = rl - (sizeof(mpvvlt_y_dcsiz) + sizeof(mpvvlt_c_dcsiz));
-        mpvvlc_c_dcsiz = (Sint8 *)p;
-        UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_c_dcsiz, sizeof(mpvvlt_c_dcsiz) / 4);
-        p = rl - (sizeof(mpvvlt_y_dcsiz) + sizeof(mpvvlt_c_dcsiz) + sizeof(mpvvlt_motion_0));
-        mpvvlc_motion_0 = (Sint16 *)p;
-        UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_motion_0, sizeof(mpvvlt_motion_0) / 4);
-        p = rl - (sizeof(mpvvlt_y_dcsiz) + sizeof(mpvvlt_c_dcsiz) + sizeof(mpvvlt_motion_0) +
-                  sizeof(mpvvlt_motion_1));
-        mpvvlc_motion_1 = (Sint16 *)p;
-        UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_motion_1, sizeof(mpvvlt_motion_1) / 4);
-        p = rl - (sizeof(mpvvlt_y_dcsiz) + sizeof(mpvvlt_c_dcsiz) + sizeof(mpvvlt_motion_0) +
-                  sizeof(mpvvlt_motion_1) + sizeof(mpvvlt_p_mbtype));
-        mpvvlc_p_mbtype = (Sint16 *)p;
-        UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_p_mbtype, sizeof(mpvvlt_p_mbtype) / 4);
-        p = rl - (sizeof(mpvvlt_y_dcsiz) + sizeof(mpvvlt_c_dcsiz) + sizeof(mpvvlt_motion_0) +
-                  sizeof(mpvvlt_motion_1) + sizeof(mpvvlt_p_mbtype) + sizeof(mpvvlt_b_mbtype));
-        mpvvlc_b_mbtype = (Sint16 *)p;
-        UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_b_mbtype, sizeof(mpvvlt_b_mbtype) / 4);
-    }
 }
+
+/* The next n entries of a table: the value v. Rows with a single entry are loops, too: written as
+ * stores they would make mpvvlc_InitMbTypePpic small enough to be expanded in MPVVLC_Init. */
+#define MPVVLC_SET(v, n)                                                                           \
+    {                                                                                              \
+        Sint32 i;                                                                                  \
+        for (i = 0; i < (n); i++) {                                                                \
+            *p++ = (v);                                                                            \
+        }                                                                                          \
+    }
 
 /* I picture: the increments of one code length `len`; `n` entries per macroblock_type ('1' intra,
  * '01' intra+quant) */
 #define MPVVLC_SET_MBAI_I(kmax, kmin, len, n)                                                      \
     {                                                                                              \
         Sint32 k;                                                                                  \
-        Sint32 i;                                                                                  \
         Sint16 v;                                                                                  \
         for (k = (kmax); k >= (kmin); k--) {                                                       \
             v = MBAI(MPV_MBT_INTRA | MPV_MBT_QUANT, k, (len) + 2);                                 \
-            for (i = 0; i < (n); i++)                                                              \
-                *p++ = v;                                                                          \
+            MPVVLC_SET(v, n);                                                                      \
             v = MBAI(MPV_MBT_INTRA, k, (len) + 1);                                                 \
-            for (i = 0; i < (n); i++)                                                              \
-                *p++ = v;                                                                          \
+            MPVVLC_SET(v, n);                                                                      \
         }                                                                                          \
     }
 
@@ -244,27 +193,20 @@ void MPVVLC_Init(Uint8 *vlc, MPV_IXA *ixa) {
  * halves. */
 static void mpvvlc_InitMbaiIpic(void) {
     Sint16 *p;
-    Sint32 i;
 
     p = mpvvlt_mbai_i_0;
-    for (i = 0; i < 16; i++)
-        *p++ = MBAI(0, MPV_MBAI_ERROR, 0);
-    for (i = 0; i < 2; i++)
-        *p++ = MBAI(0, MPV_MBAI_ESCAPE, 11);
-    for (i = 0; i < 12; i++)
-        *p++ = MBAI(0, MPV_MBAI_ERROR, 0);
-    for (i = 0; i < 2; i++)
-        *p++ = MBAI(0, MPV_MBAI_STUFFING, 11);
-    for (i = 0; i < 16; i++)
-        *p++ = MBAI(0, MPV_MBAI_ERROR, 0);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_ERROR, 0), 16);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_ESCAPE, 11), 2);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_ERROR, 0), 12);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_STUFFING, 11), 2);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_ERROR, 0), 16);
     MPVVLC_SET_MBAI_I(33, 22, 11, 1);
     MPVVLC_SET_MBAI_I(21, 16, 10, 2);
     MPVVLC_SET_MBAI_I(15, 10, 8, 8);
     MPVVLC_SET_MBAI_I(9, 8, 7, 16);
 
     p = mpvvlt_mbai_i_1;
-    for (i = 0; i < 4; i++)
-        *p++ = MBAI(0, MPV_MBAI_ERROR, 0);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_ERROR, 0), 4);
     MPVVLC_SET_MBAI_I(7, 6, 5, 1);
     MPVVLC_SET_MBAI_I(5, 4, 4, 2);
     MPVVLC_SET_MBAI_I(3, 2, 3, 4);
@@ -281,79 +223,64 @@ static void mpvvlc_InitMbaiIpic(void) {
     {                                                                                              \
         Sint32 k;                                                                                  \
         for (k = (kmax); k >= (kmin); k--) {                                                       \
-            *p++ = MBAI(0, k, (len));                                                              \
+            MPVVLC_SET(MBAI(0, k, (len)), 1);                                                      \
         }                                                                                          \
     }
 #define MPVVLC_SET_MBAI_P1(kmax, kmin, len)                                                        \
     {                                                                                              \
         Sint32 k;                                                                                  \
         for (k = (kmax); k >= (kmin); k--) {                                                       \
-            *p++ = MBAI(0, k, (len));                                                              \
-            *p++ = MBAI(MBT_P_MCPAT, k, (len) + 1);                                                \
+            MPVVLC_SET(MBAI(0, k, (len)), 1);                                                      \
+            MPVVLC_SET(MBAI(MBT_P_MCPAT, k, (len) + 1), 1);                                        \
         }                                                                                          \
     }
 #define MPVVLC_SET_MBAI_P2(kmax, kmin, len)                                                        \
     {                                                                                              \
         Sint32 k;                                                                                  \
-        Sint32 i;                                                                                  \
         for (k = (kmax); k >= (kmin); k--) {                                                       \
-            *p++ = MBAI(0, k, (len));                                                              \
-            *p++ = MBAI(MBT_P_PAT, k, (len) + 2);                                                  \
-            for (i = 0; i < 2; i++)                                                                \
-                *p++ = MBAI(MBT_P_MCPAT, k, (len) + 1);                                            \
+            MPVVLC_SET(MBAI(0, k, (len)), 1);                                                      \
+            MPVVLC_SET(MBAI(MBT_P_PAT, k, (len) + 2), 1);                                          \
+            MPVVLC_SET(MBAI(MBT_P_MCPAT, k, (len) + 1), 2);                                        \
         }                                                                                          \
     }
 #define MPVVLC_SET_MBAI_P3(kmax, kmin, len)                                                        \
     {                                                                                              \
         Sint32 k;                                                                                  \
-        Sint32 i;                                                                                  \
         for (k = (kmax); k >= (kmin); k--) {                                                       \
-            *p++ = MBAI(0, k, (len));                                                              \
-            *p++ = MBAI(MBT_P_MC, k, (len) + 3);                                                   \
-            for (i = 0; i < 2; i++)                                                                \
-                *p++ = MBAI(MBT_P_PAT, k, (len) + 2);                                              \
-            for (i = 0; i < 4; i++)                                                                \
-                *p++ = MBAI(MBT_P_MCPAT, k, (len) + 1);                                            \
+            MPVVLC_SET(MBAI(0, k, (len)), 1);                                                      \
+            MPVVLC_SET(MBAI(MBT_P_MC, k, (len) + 3), 1);                                           \
+            MPVVLC_SET(MBAI(MBT_P_PAT, k, (len) + 2), 2);                                          \
+            MPVVLC_SET(MBAI(MBT_P_MCPAT, k, (len) + 1), 4);                                        \
         }                                                                                          \
     }
 #define MPVVLC_SET_MBAI_P4(kmax, kmin, len)                                                        \
     {                                                                                              \
         Sint32 k;                                                                                  \
-        Sint32 i;                                                                                  \
         for (k = (kmax); k >= (kmin); k--) {                                                       \
-            for (i = 0; i < 2; i++)                                                                \
-                *p++ = MBAI(0, k, (len));                                                          \
-            for (i = 0; i < 2; i++)                                                                \
-                *p++ = MBAI(MBT_P_MC, k, (len) + 3);                                               \
-            for (i = 0; i < 4; i++)                                                                \
-                *p++ = MBAI(MBT_P_PAT, k, (len) + 2);                                              \
-            for (i = 0; i < 8; i++)                                                                \
-                *p++ = MBAI(MBT_P_MCPAT, k, (len) + 1);                                            \
+            MPVVLC_SET(MBAI(0, k, (len)), 2);                                                      \
+            MPVVLC_SET(MBAI(MBT_P_MC, k, (len) + 3), 2);                                           \
+            MPVVLC_SET(MBAI(MBT_P_PAT, k, (len) + 2), 4);                                          \
+            MPVVLC_SET(MBAI(MBT_P_MCPAT, k, (len) + 1), 8);                                        \
         }                                                                                          \
     }
 
 /* macroblock_address_increment table for P pictures. */
-void mpvvlc_InitMbaiPpic(void) {
+static void mpvvlc_InitMbaiPpic(void) {
     Sint16 *p;
-    Sint32 i;
 
     p = mpvvlt_mbai_p_0;
-    for (i = 0; i < 8; i++)
-        *p++ = MBAI(0, MPV_MBAI_ERROR, 0);
-    *p++ = MBAI(0, MPV_MBAI_ESCAPE, 11);
-    for (i = 0; i < 6; i++)
-        *p++ = MBAI(0, MPV_MBAI_ERROR, 0);
-    *p++ = MBAI(0, MPV_MBAI_STUFFING, 11);
-    for (i = 0; i < 8; i++)
-        *p++ = MBAI(0, MPV_MBAI_ERROR, 0);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_ERROR, 0), 8);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_ESCAPE, 11), 1);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_ERROR, 0), 6);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_STUFFING, 11), 1);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_ERROR, 0), 8);
     MPVVLC_SET_MBAI_P0(33, 22, 11);
     MPVVLC_SET_MBAI_P1(21, 16, 10);
     MPVVLC_SET_MBAI_P3(15, 10, 8);
     MPVVLC_SET_MBAI_P4(9, 8, 7);
 
     p = mpvvlt_mbai_p_1;
-    for (i = 0; i < 2; i++)
-        *p++ = MBAI(0, MPV_MBAI_ERROR, 0);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_ERROR, 0), 2);
     MPVVLC_SET_MBAI_P0(7, 6, 5);
     MPVVLC_SET_MBAI_P1(5, 4, 4);
     MPVVLC_SET_MBAI_P2(3, 2, 3);
@@ -374,336 +301,157 @@ void mpvvlc_InitMbaiPpic(void) {
     {                                                                                              \
         Sint32 k;                                                                                  \
         for (k = (kmax); k >= (kmin); k--) {                                                       \
-            *p++ = MBAI(0, k, (len));                                                              \
+            MPVVLC_SET(MBAI(0, k, (len)), 1);                                                      \
         }                                                                                          \
     }
 #define MPVVLC_SET_MBAI_B1(kmax, kmin, len)                                                        \
     {                                                                                              \
         Sint32 k;                                                                                  \
-        Sint32 i;                                                                                  \
         for (k = (kmax); k >= (kmin); k--) {                                                       \
-            for (i = 0; i < 2; i++)                                                                \
-                *p++ = MBAI(0, k, (len));                                                          \
+            MPVVLC_SET(MBAI(0, k, (len)), 2);                                                      \
         }                                                                                          \
     }
 #define MPVVLC_SET_MBAI_B2(kmax, kmin, len)                                                        \
     {                                                                                              \
         Sint32 k;                                                                                  \
-        Sint32 i;                                                                                  \
         for (k = (kmax); k >= (kmin); k--) {                                                       \
-            for (i = 0; i < 2; i++)                                                                \
-                *p++ = MBAI(0, k, (len));                                                          \
-            *p++ = MBAI(MBT_B_BI, k, (len) + 2);                                                   \
-            *p++ = MBAI(MBT_B_BIPAT, k, (len) + 2);                                                \
+            MPVVLC_SET(MBAI(0, k, (len)), 2);                                                      \
+            MPVVLC_SET(MBAI(MBT_B_BI, k, (len) + 2), 1);                                           \
+            MPVVLC_SET(MBAI(MBT_B_BIPAT, k, (len) + 2), 1);                                        \
         }                                                                                          \
     }
 #define MPVVLC_SET_MBAI_B3(kmax, kmin, len)                                                        \
     {                                                                                              \
         Sint32 k;                                                                                  \
-        Sint32 i;                                                                                  \
         for (k = (kmax); k >= (kmin); k--) {                                                       \
-            for (i = 0; i < 2; i++)                                                                \
-                *p++ = MBAI(0, k, (len));                                                          \
-            *p++ = MBAI(MBT_B_BWD, k, (len) + 3);                                                  \
-            *p++ = MBAI(MBT_B_BWDPAT, k, (len) + 3);                                               \
-            for (i = 0; i < 2; i++)                                                                \
-                *p++ = MBAI(MBT_B_BI, k, (len) + 2);                                               \
-            for (i = 0; i < 2; i++)                                                                \
-                *p++ = MBAI(MBT_B_BIPAT, k, (len) + 2);                                            \
+            MPVVLC_SET(MBAI(0, k, (len)), 2);                                                      \
+            MPVVLC_SET(MBAI(MBT_B_BWD, k, (len) + 3), 1);                                          \
+            MPVVLC_SET(MBAI(MBT_B_BWDPAT, k, (len) + 3), 1);                                       \
+            MPVVLC_SET(MBAI(MBT_B_BI, k, (len) + 2), 2);                                           \
+            MPVVLC_SET(MBAI(MBT_B_BIPAT, k, (len) + 2), 2);                                        \
         }                                                                                          \
     }
 #define MPVVLC_SET_MBAI_B4(kmax, kmin, len)                                                        \
     {                                                                                              \
         Sint32 k;                                                                                  \
-        Sint32 i;                                                                                  \
         for (k = (kmax); k >= (kmin); k--) {                                                       \
-            for (i = 0; i < 2; i++)                                                                \
-                *p++ = MBAI(0, k, (len));                                                          \
-            *p++ = MBAI(MBT_B_FWD, k, (len) + 4);                                                  \
-            *p++ = MBAI(MBT_B_FWDPAT, k, (len) + 4);                                               \
-            for (i = 0; i < 2; i++)                                                                \
-                *p++ = MBAI(MBT_B_BWD, k, (len) + 3);                                              \
-            for (i = 0; i < 2; i++)                                                                \
-                *p++ = MBAI(MBT_B_BWDPAT, k, (len) + 3);                                           \
-            for (i = 0; i < 4; i++)                                                                \
-                *p++ = MBAI(MBT_B_BI, k, (len) + 2);                                               \
-            for (i = 0; i < 4; i++)                                                                \
-                *p++ = MBAI(MBT_B_BIPAT, k, (len) + 2);                                            \
+            MPVVLC_SET(MBAI(0, k, (len)), 2);                                                      \
+            MPVVLC_SET(MBAI(MBT_B_FWD, k, (len) + 4), 1);                                          \
+            MPVVLC_SET(MBAI(MBT_B_FWDPAT, k, (len) + 4), 1);                                       \
+            MPVVLC_SET(MBAI(MBT_B_BWD, k, (len) + 3), 2);                                          \
+            MPVVLC_SET(MBAI(MBT_B_BWDPAT, k, (len) + 3), 2);                                       \
+            MPVVLC_SET(MBAI(MBT_B_BI, k, (len) + 2), 4);                                           \
+            MPVVLC_SET(MBAI(MBT_B_BIPAT, k, (len) + 2), 4);                                        \
         }                                                                                          \
     }
 
 /* macroblock_address_increment table for B pictures. */
 static void mpvvlc_InitMbaiBpic(void) {
     Sint16 *p;
-    Sint32 i;
 
     p = mpvvlt_mbai_b_0;
-    for (i = 0; i < 8; i++)
-        *p++ = MBAI(0, MPV_MBAI_ERROR, 0);
-    *p++ = MBAI(0, MPV_MBAI_ESCAPE, 11);
-    for (i = 0; i < 6; i++)
-        *p++ = MBAI(0, MPV_MBAI_ERROR, 0);
-    *p++ = MBAI(0, MPV_MBAI_STUFFING, 11);
-    for (i = 0; i < 8; i++)
-        *p++ = MBAI(0, MPV_MBAI_ERROR, 0);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_ERROR, 0), 8);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_ESCAPE, 11), 1);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_ERROR, 0), 6);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_STUFFING, 11), 1);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_ERROR, 0), 8);
     MPVVLC_SET_MBAI_B0(33, 22, 11);
     MPVVLC_SET_MBAI_B1(21, 16, 10);
     MPVVLC_SET_MBAI_B3(15, 10, 8);
     MPVVLC_SET_MBAI_B4(9, 8, 7);
 
     p = mpvvlt_mbai_b_1;
-    for (i = 0; i < 2; i++)
-        *p++ = MBAI(0, MPV_MBAI_ERROR, 0);
+    MPVVLC_SET(MBAI(0, MPV_MBAI_ERROR, 0), 2);
     MPVVLC_SET_MBAI_B0(7, 6, 5);
     MPVVLC_SET_MBAI_B1(5, 4, 4);
     MPVVLC_SET_MBAI_B2(3, 2, 3);
     MPVVLC_SET_MBAI_B4(1, 1, 1);
 }
 
-/* macroblock_type table for P pictures (B.2b), 5-bit look-ahead.
- * Matching workaround: dont_inline. The original calls this function out of line although it is
- * small enough for the auto-inliner; without the pragma MPVVLC_Init expands it (180 words
- * instead of 139) and an out-of-line copy remains. Revisit when the original's inline settings are
- * known. */
-#pragma dont_inline on
-void mpvvlc_InitMbTypePpic(void) {
+static void mpvvlc_InitMbType(void) {
+    mpvvlc_InitMbTypePpic();
+    mpvvlc_InitMbTypeBpic();
+}
+
+/* macroblock_type table for P pictures (B.2b), 5-bit look-ahead */
+static void mpvvlc_InitMbTypePpic(void) {
     Sint16 *p;
-    Sint32 i;
 
     p = mpvvlt_p_mbtype;
-    *p++ = MBTYPE(MPV_MBT_INTRA | MPV_MBT_QUANT, 6);
-    *p++ = MBTYPE(MPV_MBT_PATTERN | MPV_MBT_QUANT, 5);
-    *p++ = MBTYPE(MPV_MBT_FORWARD | MPV_MBT_PATTERN | MPV_MBT_QUANT, 5);
-    *p++ = MBTYPE(MPV_MBT_INTRA, 5);
-    for (i = 0; i < 4; i++)
-        *p++ = MBTYPE(MPV_MBT_FORWARD, 3);
-    for (i = 0; i < 8; i++)
-        *p++ = MBTYPE(MPV_MBT_PATTERN, 2);
-    for (i = 0; i < 16; i++)
-        *p++ = MBTYPE(MPV_MBT_FORWARD | MPV_MBT_PATTERN, 1);
+    MPVVLC_SET(MBTYPE(MPV_MBT_INTRA | MPV_MBT_QUANT, 6), 1);
+    MPVVLC_SET(MBTYPE(MPV_MBT_PATTERN | MPV_MBT_QUANT, 5), 1);
+    MPVVLC_SET(MBTYPE(MPV_MBT_FORWARD | MPV_MBT_PATTERN | MPV_MBT_QUANT, 5), 1);
+    MPVVLC_SET(MBTYPE(MPV_MBT_INTRA, 5), 1);
+    MPVVLC_SET(MBTYPE(MPV_MBT_FORWARD, 3), 4);
+    MPVVLC_SET(MBTYPE(MPV_MBT_PATTERN, 2), 8);
+    MPVVLC_SET(MBTYPE(MPV_MBT_FORWARD | MPV_MBT_PATTERN, 1), 16);
 }
-#pragma dont_inline off
 
 /* B picture macroblock_type, 6-bit look-ahead */
-void mpvvlc_InitMbTypeBpic(void) {
+static void mpvvlc_InitMbTypeBpic(void) {
     Sint16 *p;
-    Sint32 i;
 
     p = mpvvlt_b_mbtype;
-    *p++ = MBTYPE(0x1F, 0);
-    *p++ = MBTYPE(MPV_MBT_INTRA | MPV_MBT_QUANT, 6);
-    *p++ = MBTYPE(MPV_MBT_BACKWARD | MPV_MBT_PATTERN | MPV_MBT_QUANT, 6);
-    *p++ = MBTYPE(MPV_MBT_FORWARD | MPV_MBT_PATTERN | MPV_MBT_QUANT, 6);
-    for (i = 0; i < 2; i++)
-        *p++ = MBTYPE(MPV_MBT_FORWARD | MPV_MBT_BACKWARD | MPV_MBT_PATTERN | MPV_MBT_QUANT, 5);
-    for (i = 0; i < 2; i++)
-        *p++ = MBTYPE(MPV_MBT_INTRA, 5);
-    for (i = 0; i < 4; i++)
-        *p++ = MBTYPE(MPV_MBT_FORWARD, 4);
-    for (i = 0; i < 4; i++)
-        *p++ = MBTYPE(MPV_MBT_FORWARD | MPV_MBT_PATTERN, 4);
-    for (i = 0; i < 8; i++)
-        *p++ = MBTYPE(MPV_MBT_BACKWARD, 3);
-    for (i = 0; i < 8; i++)
-        *p++ = MBTYPE(MPV_MBT_BACKWARD | MPV_MBT_PATTERN, 3);
-    for (i = 0; i < 16; i++)
-        *p++ = MBTYPE(MPV_MBT_FORWARD | MPV_MBT_BACKWARD, 2);
-    for (i = 0; i < 16; i++)
-        *p++ = MBTYPE(MPV_MBT_FORWARD | MPV_MBT_BACKWARD | MPV_MBT_PATTERN, 2);
+    MPVVLC_SET(MBTYPE(0x1F, 0), 1);
+    MPVVLC_SET(MBTYPE(MPV_MBT_INTRA | MPV_MBT_QUANT, 6), 1);
+    MPVVLC_SET(MBTYPE(MPV_MBT_BACKWARD | MPV_MBT_PATTERN | MPV_MBT_QUANT, 6), 1);
+    MPVVLC_SET(MBTYPE(MPV_MBT_FORWARD | MPV_MBT_PATTERN | MPV_MBT_QUANT, 6), 1);
+    MPVVLC_SET(MBTYPE(MPV_MBT_FORWARD | MPV_MBT_BACKWARD | MPV_MBT_PATTERN | MPV_MBT_QUANT, 5), 2);
+    MPVVLC_SET(MBTYPE(MPV_MBT_INTRA, 5), 2);
+    MPVVLC_SET(MBTYPE(MPV_MBT_FORWARD, 4), 4);
+    MPVVLC_SET(MBTYPE(MPV_MBT_FORWARD | MPV_MBT_PATTERN, 4), 4);
+    MPVVLC_SET(MBTYPE(MPV_MBT_BACKWARD, 3), 8);
+    MPVVLC_SET(MBTYPE(MPV_MBT_BACKWARD | MPV_MBT_PATTERN, 3), 8);
+    MPVVLC_SET(MBTYPE(MPV_MBT_FORWARD | MPV_MBT_BACKWARD, 2), 16);
+    MPVVLC_SET(MBTYPE(MPV_MBT_FORWARD | MPV_MBT_BACKWARD | MPV_MBT_PATTERN, 2), 16);
 }
 
 /* the +-code pairs of one motion_code length: n entries each */
 #define MPVVLC_SET_MOTION(len, kmax, kmin, n)                                                      \
     {                                                                                              \
         Sint32 k;                                                                                  \
-        Sint32 i;                                                                                  \
         Sint16 v;                                                                                  \
         for (k = (kmax); k >= (kmin); k--) {                                                       \
             v = MV(len, k);                                                                        \
-            for (i = 0; i < (n); i++)                                                              \
-                *p++ = v;                                                                          \
+            MPVVLC_SET(v, n);                                                                      \
             v = MV(len, -k);                                                                       \
-            for (i = 0; i < (n); i++)                                                              \
-                *p++ = v;                                                                          \
+            MPVVLC_SET(v, n);                                                                      \
         }                                                                                          \
     }
 
-/* the codes of one motion_code length without a negative half: n entries each (used for code 0).
- * Matching workaround: the row of code 0 is written as this loop over the single code k = 0. A
- * plain 16-entry loop (also with the value in a local) gives mpvvlc_InitMotion 245 words instead of
- * the original's 247, 55 of them differing. Revisit when the original macro for this row is known.
- */
+/* The codes of one motion_code length without a negative half: n entries each. The only one is code
+ * 0. The original has the loop over the codes here as well: with a plain row of 16 entries
+ * mpvvlc_InitMotion is two instructions shorter. */
 #define MPVVLC_SET_MOTION1(len, kmax, kmin, n)                                                     \
     {                                                                                              \
         Sint32 k;                                                                                  \
-        Sint32 i;                                                                                  \
         Sint16 v;                                                                                  \
         for (k = (kmax); k >= (kmin); k--) {                                                       \
             v = MV(len, k);                                                                        \
-            for (i = 0; i < (n); i++)                                                              \
-                *p++ = v;                                                                          \
+            MPVVLC_SET(v, n);                                                                      \
         }                                                                                          \
     }
 
 /* motion_code: 11-bit look-ahead, table 0 for codes with four leading zeros */
 static void mpvvlc_InitMotion(void) {
     Sint16 *p;
-    Sint32 i;
 
     p = mpvvlt_motion_0;
-    for (i = 0; i < 24; i++)
-        *p++ = 0x7F;
+    MPVVLC_SET(0x7F, 24);
     MPVVLC_SET_MOTION(11, 16, 11, 1);
     MPVVLC_SET_MOTION(10, 10, 8, 2);
     MPVVLC_SET_MOTION(8, 7, 5, 8);
     MPVVLC_SET_MOTION(7, 4, 4, 16);
 
     p = mpvvlt_motion_1;
-    for (i = 0; i < 2; i++)
-        *p++ = 0x7F;
+    MPVVLC_SET(0x7F, 2);
     MPVVLC_SET_MOTION(5, 3, 3, 1);
     MPVVLC_SET_MOTION(4, 2, 2, 2);
     MPVVLC_SET_MOTION(3, 1, 1, 4);
     MPVVLC_SET_MOTION1(1, 0, 0, 16);
 }
 
-/* coded_block_pattern, 9-bit look-ahead: the 64 entries of the codes with three leading zeros */
-Sint16 *mpvvlc_InitCbpSub1(Sint16 *p) {
-    Sint32 i;
-
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(0, 0);
-    *p++ = CBP(39, 9);
-    *p++ = CBP(27, 9);
-    *p++ = CBP(59, 9);
-    *p++ = CBP(55, 9);
-    *p++ = CBP(47, 9);
-    *p++ = CBP(31, 9);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(58, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(54, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(46, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(30, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(57, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(53, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(45, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(29, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(38, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(26, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(37, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(25, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(43, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(23, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(51, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(15, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(42, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(22, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(50, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(14, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(41, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(21, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(49, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(13, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(35, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(19, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(11, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = CBP(7, 8);
-    return p;
-}
-
-/* the remaining 448 entries (codes 001... to 111...) */
-static Sint16 *mpvvlc_InitCbpSub2(Sint16 *p) {
-    Sint32 i;
-
-    for (i = 0; i < 4; i++)
-        *p++ = CBP(34, 7);
-    for (i = 0; i < 4; i++)
-        *p++ = CBP(18, 7);
-    for (i = 0; i < 4; i++)
-        *p++ = CBP(10, 7);
-    for (i = 0; i < 4; i++)
-        *p++ = CBP(6, 7);
-    for (i = 0; i < 4; i++)
-        *p++ = CBP(33, 7);
-    for (i = 0; i < 4; i++)
-        *p++ = CBP(17, 7);
-    for (i = 0; i < 4; i++)
-        *p++ = CBP(9, 7);
-    for (i = 0; i < 4; i++)
-        *p++ = CBP(5, 7);
-    for (i = 0; i < 8; i++)
-        *p++ = CBP(63, 6);
-    for (i = 0; i < 8; i++)
-        *p++ = CBP(3, 6);
-    for (i = 0; i < 8; i++)
-        *p++ = CBP(36, 6);
-    for (i = 0; i < 8; i++)
-        *p++ = CBP(24, 6);
-    for (i = 0; i < 16; i++)
-        *p++ = CBP(62, 5);
-    for (i = 0; i < 16; i++)
-        *p++ = CBP(2, 5);
-    for (i = 0; i < 16; i++)
-        *p++ = CBP(61, 5);
-    for (i = 0; i < 16; i++)
-        *p++ = CBP(1, 5);
-    for (i = 0; i < 16; i++)
-        *p++ = CBP(56, 5);
-    for (i = 0; i < 16; i++)
-        *p++ = CBP(52, 5);
-    for (i = 0; i < 16; i++)
-        *p++ = CBP(44, 5);
-    for (i = 0; i < 16; i++)
-        *p++ = CBP(28, 5);
-    for (i = 0; i < 16; i++)
-        *p++ = CBP(40, 5);
-    for (i = 0; i < 16; i++)
-        *p++ = CBP(20, 5);
-    for (i = 0; i < 16; i++)
-        *p++ = CBP(48, 5);
-    for (i = 0; i < 16; i++)
-        *p++ = CBP(12, 5);
-    for (i = 0; i < 32; i++)
-        *p++ = CBP(32, 4);
-    for (i = 0; i < 32; i++)
-        *p++ = CBP(16, 4);
-    for (i = 0; i < 32; i++)
-        *p++ = CBP(8, 4);
-    for (i = 0; i < 32; i++)
-        *p++ = CBP(4, 4);
-    for (i = 0; i < 64; i++)
-        *p++ = CBP(60, 3);
-    return p;
-}
-
-/* coded_block_pattern table (B.3) with the two chrominance bits repeated in bits 15/14. */
+/* coded_block_pattern table (B.3) with the two chrominance bits repeated in bits 15/14 */
 static void mpvvlc_InitCbp(void) {
     Sint16 *p;
 
@@ -711,162 +459,278 @@ static void mpvvlc_InitCbp(void) {
     mpvvlc_InitCbpSub2(p);
 }
 
+/* coded_block_pattern, 9-bit look-ahead: the 64 entries of the codes with three leading zeros */
+static Sint16 *mpvvlc_InitCbpSub1(Sint16 *p) {
+    MPVVLC_SET(CBP(0, 0), 2);
+    MPVVLC_SET(CBP(39, 9), 1);
+    MPVVLC_SET(CBP(27, 9), 1);
+    MPVVLC_SET(CBP(59, 9), 1);
+    MPVVLC_SET(CBP(55, 9), 1);
+    MPVVLC_SET(CBP(47, 9), 1);
+    MPVVLC_SET(CBP(31, 9), 1);
+    MPVVLC_SET(CBP(58, 8), 2);
+    MPVVLC_SET(CBP(54, 8), 2);
+    MPVVLC_SET(CBP(46, 8), 2);
+    MPVVLC_SET(CBP(30, 8), 2);
+    MPVVLC_SET(CBP(57, 8), 2);
+    MPVVLC_SET(CBP(53, 8), 2);
+    MPVVLC_SET(CBP(45, 8), 2);
+    MPVVLC_SET(CBP(29, 8), 2);
+    MPVVLC_SET(CBP(38, 8), 2);
+    MPVVLC_SET(CBP(26, 8), 2);
+    MPVVLC_SET(CBP(37, 8), 2);
+    MPVVLC_SET(CBP(25, 8), 2);
+    MPVVLC_SET(CBP(43, 8), 2);
+    MPVVLC_SET(CBP(23, 8), 2);
+    MPVVLC_SET(CBP(51, 8), 2);
+    MPVVLC_SET(CBP(15, 8), 2);
+    MPVVLC_SET(CBP(42, 8), 2);
+    MPVVLC_SET(CBP(22, 8), 2);
+    MPVVLC_SET(CBP(50, 8), 2);
+    MPVVLC_SET(CBP(14, 8), 2);
+    MPVVLC_SET(CBP(41, 8), 2);
+    MPVVLC_SET(CBP(21, 8), 2);
+    MPVVLC_SET(CBP(49, 8), 2);
+    MPVVLC_SET(CBP(13, 8), 2);
+    MPVVLC_SET(CBP(35, 8), 2);
+    MPVVLC_SET(CBP(19, 8), 2);
+    MPVVLC_SET(CBP(11, 8), 2);
+    MPVVLC_SET(CBP(7, 8), 2);
+    return p;
+}
+
+/* the remaining 448 entries (codes 001... to 111...) */
+static Sint16 *mpvvlc_InitCbpSub2(Sint16 *p) {
+    MPVVLC_SET(CBP(34, 7), 4);
+    MPVVLC_SET(CBP(18, 7), 4);
+    MPVVLC_SET(CBP(10, 7), 4);
+    MPVVLC_SET(CBP(6, 7), 4);
+    MPVVLC_SET(CBP(33, 7), 4);
+    MPVVLC_SET(CBP(17, 7), 4);
+    MPVVLC_SET(CBP(9, 7), 4);
+    MPVVLC_SET(CBP(5, 7), 4);
+    MPVVLC_SET(CBP(63, 6), 8);
+    MPVVLC_SET(CBP(3, 6), 8);
+    MPVVLC_SET(CBP(36, 6), 8);
+    MPVVLC_SET(CBP(24, 6), 8);
+    MPVVLC_SET(CBP(62, 5), 16);
+    MPVVLC_SET(CBP(2, 5), 16);
+    MPVVLC_SET(CBP(61, 5), 16);
+    MPVVLC_SET(CBP(1, 5), 16);
+    MPVVLC_SET(CBP(56, 5), 16);
+    MPVVLC_SET(CBP(52, 5), 16);
+    MPVVLC_SET(CBP(44, 5), 16);
+    MPVVLC_SET(CBP(28, 5), 16);
+    MPVVLC_SET(CBP(40, 5), 16);
+    MPVVLC_SET(CBP(20, 5), 16);
+    MPVVLC_SET(CBP(48, 5), 16);
+    MPVVLC_SET(CBP(12, 5), 16);
+    MPVVLC_SET(CBP(32, 4), 32);
+    MPVVLC_SET(CBP(16, 4), 32);
+    MPVVLC_SET(CBP(8, 4), 32);
+    MPVVLC_SET(CBP(4, 4), 32);
+    MPVVLC_SET(CBP(60, 3), 64);
+    return p;
+}
+
+static void mpvvlc_InitDcSiz(void) {
+    mpvvlc_InitDcSizY();
+    mpvvlc_InitDcSizC();
+    mpvvlc2_InitDcSizY();
+    mpvvlc2_InitDcSizC();
+}
+
 /* dct_dc_size_luminance, 7-bit look-ahead */
-void mpvvlc_InitDcSizY(void) {
+static void mpvvlc_InitDcSizY(void) {
     Sint8 *p;
-    Sint32 i;
 
     p = mpvvlt_y_dcsiz;
-    for (i = 0; i < 32; i++)
-        *p++ = DCSIZ(1, 2);
-    for (i = 0; i < 32; i++)
-        *p++ = DCSIZ(2, 2);
-    for (i = 0; i < 16; i++)
-        *p++ = DCSIZ(0, 3);
-    for (i = 0; i < 16; i++)
-        *p++ = DCSIZ(3, 3);
-    for (i = 0; i < 16; i++)
-        *p++ = DCSIZ(4, 3);
-    for (i = 0; i < 8; i++)
-        *p++ = DCSIZ(5, 4);
-    for (i = 0; i < 4; i++)
-        *p++ = DCSIZ(6, 5);
-    for (i = 0; i < 2; i++)
-        *p++ = DCSIZ(7, 6);
-    for (i = 0; i < 2; i++)
-        *p++ = DCSIZ(8, 7);
+    MPVVLC_SET(DCSIZ(1, 2), 32);
+    MPVVLC_SET(DCSIZ(2, 2), 32);
+    MPVVLC_SET(DCSIZ(0, 3), 16);
+    MPVVLC_SET(DCSIZ(3, 3), 16);
+    MPVVLC_SET(DCSIZ(4, 3), 16);
+    MPVVLC_SET(DCSIZ(5, 4), 8);
+    MPVVLC_SET(DCSIZ(6, 5), 4);
+    MPVVLC_SET(DCSIZ(7, 6), 2);
+    MPVVLC_SET(DCSIZ(8, 7), 2);
 }
 
 /* dct_dc_size_chrominance, 7-bit look-ahead */
 static void mpvvlc_InitDcSizC(void) {
     Sint8 *p;
-    Sint32 i;
 
     p = mpvvlt_c_dcsiz;
-    for (i = 0; i < 32; i++)
-        *p++ = DCSIZ(0, 2);
-    for (i = 0; i < 32; i++)
-        *p++ = DCSIZ(1, 2);
-    for (i = 0; i < 32; i++)
-        *p++ = DCSIZ(2, 2);
-    for (i = 0; i < 16; i++)
-        *p++ = DCSIZ(3, 3);
-    for (i = 0; i < 8; i++)
-        *p++ = DCSIZ(4, 4);
-    for (i = 0; i < 4; i++)
-        *p++ = DCSIZ(5, 5);
-    for (i = 0; i < 2; i++)
-        *p++ = DCSIZ(6, 6);
-    *p++ = DCSIZ(7, 7);
-    *p++ = DCSIZ(8, 8);
+    MPVVLC_SET(DCSIZ(0, 2), 32);
+    MPVVLC_SET(DCSIZ(1, 2), 32);
+    MPVVLC_SET(DCSIZ(2, 2), 32);
+    MPVVLC_SET(DCSIZ(3, 3), 16);
+    MPVVLC_SET(DCSIZ(4, 4), 8);
+    MPVVLC_SET(DCSIZ(5, 5), 4);
+    MPVVLC_SET(DCSIZ(6, 6), 2);
+    MPVVLC_SET(DCSIZ(7, 7), 1);
+    MPVVLC_SET(DCSIZ(8, 8), 1);
 }
 
 /* MPEG-2 dct_dc_size_luminance, 10-bit look-ahead (sizes up to 11) */
-void mpvvlc2_InitDcSizY(void) {
+static void mpvvlc2_InitDcSizY(void) {
     Sint8 *p;
-    Sint32 i;
 
     p = mpvvlt2_y_dcsiz;
-    for (i = 0; i < 256; i++)
-        *p++ = DCSIZ(1, 2);
-    for (i = 0; i < 256; i++)
-        *p++ = DCSIZ(2, 2);
-    for (i = 0; i < 128; i++)
-        *p++ = DCSIZ(0, 3);
-    for (i = 0; i < 128; i++)
-        *p++ = DCSIZ(3, 3);
-    for (i = 0; i < 128; i++)
-        *p++ = DCSIZ(4, 3);
-    for (i = 0; i < 64; i++)
-        *p++ = DCSIZ(5, 4);
-    for (i = 0; i < 32; i++)
-        *p++ = DCSIZ(6, 5);
-    for (i = 0; i < 16; i++)
-        *p++ = DCSIZ(7, 6);
-    for (i = 0; i < 8; i++)
-        *p++ = DCSIZ(8, 7);
-    for (i = 0; i < 4; i++)
-        *p++ = DCSIZ(9, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = DCSIZ(10, 9);
-    for (i = 0; i < 2; i++)
-        *p++ = DCSIZ(11, 9);
+    MPVVLC_SET(DCSIZ(1, 2), 256);
+    MPVVLC_SET(DCSIZ(2, 2), 256);
+    MPVVLC_SET(DCSIZ(0, 3), 128);
+    MPVVLC_SET(DCSIZ(3, 3), 128);
+    MPVVLC_SET(DCSIZ(4, 3), 128);
+    MPVVLC_SET(DCSIZ(5, 4), 64);
+    MPVVLC_SET(DCSIZ(6, 5), 32);
+    MPVVLC_SET(DCSIZ(7, 6), 16);
+    MPVVLC_SET(DCSIZ(8, 7), 8);
+    MPVVLC_SET(DCSIZ(9, 8), 4);
+    MPVVLC_SET(DCSIZ(10, 9), 2);
+    MPVVLC_SET(DCSIZ(11, 9), 2);
 }
 
 /* MPEG-2 dct_dc_size_chrominance, 10-bit look-ahead */
-void mpvvlc2_InitDcSizC(void) {
+static void mpvvlc2_InitDcSizC(void) {
     Sint8 *p;
-    Sint32 i;
 
     p = mpvvlt2_c_dcsiz;
-    for (i = 0; i < 256; i++)
-        *p++ = DCSIZ(0, 2);
-    for (i = 0; i < 256; i++)
-        *p++ = DCSIZ(1, 2);
-    for (i = 0; i < 256; i++)
-        *p++ = DCSIZ(2, 2);
-    for (i = 0; i < 128; i++)
-        *p++ = DCSIZ(3, 3);
-    for (i = 0; i < 64; i++)
-        *p++ = DCSIZ(4, 4);
-    for (i = 0; i < 32; i++)
-        *p++ = DCSIZ(5, 5);
-    for (i = 0; i < 16; i++)
-        *p++ = DCSIZ(6, 6);
-    for (i = 0; i < 8; i++)
-        *p++ = DCSIZ(7, 7);
-    for (i = 0; i < 4; i++)
-        *p++ = DCSIZ(8, 8);
-    for (i = 0; i < 2; i++)
-        *p++ = DCSIZ(9, 9);
-    *p++ = DCSIZ(10, 10);
-    *p++ = DCSIZ(11, 10);
+    MPVVLC_SET(DCSIZ(0, 2), 256);
+    MPVVLC_SET(DCSIZ(1, 2), 256);
+    MPVVLC_SET(DCSIZ(2, 2), 256);
+    MPVVLC_SET(DCSIZ(3, 3), 128);
+    MPVVLC_SET(DCSIZ(4, 4), 64);
+    MPVVLC_SET(DCSIZ(5, 5), 32);
+    MPVVLC_SET(DCSIZ(6, 6), 16);
+    MPVVLC_SET(DCSIZ(7, 7), 8);
+    MPVVLC_SET(DCSIZ(8, 8), 4);
+    MPVVLC_SET(DCSIZ(9, 9), 2);
+    MPVVLC_SET(DCSIZ(10, 10), 1);
+    MPVVLC_SET(DCSIZ(11, 10), 1);
 }
 
 /* dct_coefficient run/level codes up to 8 bits (8-bit look-ahead; 0x4040 = escape) */
-void mpvvlc_InitIntRunLevel(void) {
+static void mpvvlc_InitIntRunLevel(void) {
     Uint32 *p;
-    Sint32 i;
 
     p = mpvvlt_run_level_8;
-    for (i = 0; i < 4; i++)
-        *p++ = RL(0, 0, 0);
-    for (i = 0; i < 4; i++)
-        *p++ = RL(6, 0x40, 0x40);
-    for (i = 0; i < 2; i++)
-        *p++ = RL(8, 2, 2);
-    for (i = 0; i < 2; i++)
-        *p++ = RL(8, 1, 9);
-    for (i = 0; i < 2; i++)
-        *p++ = RL(8, 4, 0);
-    for (i = 0; i < 2; i++)
-        *p++ = RL(8, 1, 8);
-    for (i = 0; i < 4; i++)
-        *p++ = RL(7, 1, 7);
-    for (i = 0; i < 4; i++)
-        *p++ = RL(7, 1, 6);
-    for (i = 0; i < 4; i++)
-        *p++ = RL(7, 2, 1);
-    for (i = 0; i < 4; i++)
-        *p++ = RL(7, 1, 5);
-    *p++ = RL(9, 1, 13);
-    *p++ = RL(9, 6, 0);
-    *p++ = RL(9, 1, 12);
-    *p++ = RL(9, 1, 11);
-    *p++ = RL(9, 2, 3);
-    *p++ = RL(9, 3, 1);
-    *p++ = RL(9, 5, 0);
-    *p++ = RL(9, 1, 10);
-    for (i = 0; i < 8; i++)
-        *p++ = RL(6, 3, 0);
-    for (i = 0; i < 8; i++)
-        *p++ = RL(6, 1, 4);
-    for (i = 0; i < 8; i++)
-        *p++ = RL(6, 1, 3);
-    for (i = 0; i < 16; i++)
-        *p++ = RL(5, 2, 0);
-    for (i = 0; i < 16; i++)
-        *p++ = RL(5, 1, 2);
-    for (i = 0; i < 32; i++)
-        *p++ = RL(4, 1, 1);
+    MPVVLC_SET(RL(0, 0, 0), 4);
+    MPVVLC_SET(RL(6, 0x40, MPV_RUN_ESCAPE), 4);
+    MPVVLC_SET(RL(8, 2, 2), 2);
+    MPVVLC_SET(RL(8, 1, 9), 2);
+    MPVVLC_SET(RL(8, 4, 0), 2);
+    MPVVLC_SET(RL(8, 1, 8), 2);
+    MPVVLC_SET(RL(7, 1, 7), 4);
+    MPVVLC_SET(RL(7, 1, 6), 4);
+    MPVVLC_SET(RL(7, 2, 1), 4);
+    MPVVLC_SET(RL(7, 1, 5), 4);
+    MPVVLC_SET(RL(9, 1, 13), 1);
+    MPVVLC_SET(RL(9, 6, 0), 1);
+    MPVVLC_SET(RL(9, 1, 12), 1);
+    MPVVLC_SET(RL(9, 1, 11), 1);
+    MPVVLC_SET(RL(9, 2, 3), 1);
+    MPVVLC_SET(RL(9, 3, 1), 1);
+    MPVVLC_SET(RL(9, 5, 0), 1);
+    MPVVLC_SET(RL(9, 1, 10), 1);
+    MPVVLC_SET(RL(6, 3, 0), 8);
+    MPVVLC_SET(RL(6, 1, 4), 8);
+    MPVVLC_SET(RL(6, 1, 3), 8);
+    MPVVLC_SET(RL(5, 2, 0), 16);
+    MPVVLC_SET(RL(5, 1, 2), 16);
+    MPVVLC_SET(RL(4, 1, 1), 32);
+}
+
+/* Lets the decoders use the tables of this file. */
+static void mpvvlc_SetDflPtr(void) {
+    mpvvlc_mbai_i_0 = mpvvlt_mbai_i_0;
+    mpvvlc_mbai_i_1 = mpvvlt_mbai_i_1;
+    mpvvlc_mbai_p_0 = mpvvlt_mbai_p_0;
+    mpvvlc_mbai_p_1 = mpvvlt_mbai_p_1;
+    mpvvlc_mbai_b_0 = mpvvlt_mbai_b_0;
+    mpvvlc_mbai_b_1 = mpvvlt_mbai_b_1;
+    mpvvlc_p_mbtype = mpvvlt_p_mbtype;
+    mpvvlc_b_mbtype = mpvvlt_b_mbtype;
+    mpvvlc_motion_0 = mpvvlt_motion_0;
+    mpvvlc_motion_1 = mpvvlt_motion_1;
+    mpvvlc_cbp = mpvvlt_cbp;
+    mpvvlc_y_dcsiz = mpvvlt_y_dcsiz;
+    mpvvlc_c_dcsiz = mpvvlt_c_dcsiz;
+    mpvvlc2_y_dcsiz = mpvvlt2_y_dcsiz;
+    mpvvlc2_c_dcsiz = mpvvlt2_c_dcsiz;
+    mpvvlc_run_level_0c = (Sint16 *)mpvvlt_run_level_0c;
+    mpvvlc_run_level_0b = (Sint16 *)mpvvlt_run_level_0b;
+    mpvvlc_run_level_0a = (Sint16 *)mpvvlt_run_level_0a;
+    mpvvlc_run_level_1 = (Sint16 *)mpvvlt_run_level_1;
+    mpvvlc_run_level_2 = (Sint16 *)mpvvlt_run_level_2;
+    mpvvlc_run_level_4 = (Sint16 *)mpvvlt_run_level_4;
+    mpvvlc_run_level_8 = mpvvlt_run_level_8;
+}
+
+/* Copies the smaller tables into the area vlc, from its end downwards, and lets the decoders use
+ * the copies. (Xbox 0x35A890) */
+static void mpvvlc_SetupVlc(Uint8 *vlc) {
+    Uint8 *p;
+
+    p = mpvvlc_SetVlcRunLevel(vlc + MPVVLC_VLC_AREA_SIZE);
+    p = mpvvlc_SetVlcDcSiz(p);
+    p = mpvvlc_SetVlcMotion(p);
+    mpvvlc_SetVlcMbType(p);
+}
+
+/* This function and the next three put their tables below p and return the lowest address.
+ * (Xbox 0x35A7E0) */
+static Uint8 *mpvvlc_SetVlcRunLevel(Uint8 *p) {
+    p -= sizeof(mpvvlt_run_level_8);
+    mpvvlc_run_level_8 = (Uint32 *)p;
+    UTY_MemcpyDword((Uint32 *)p, mpvvlt_run_level_8, sizeof(mpvvlt_run_level_8) / 4);
+    p -= sizeof(mpvvlt_run_level_4);
+    mpvvlc_run_level_4 = (Sint16 *)p;
+    UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_run_level_4, sizeof(mpvvlt_run_level_4) / 4);
+    p -= sizeof(mpvvlt_run_level_2);
+    mpvvlc_run_level_2 = (Sint16 *)p;
+    UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_run_level_2, sizeof(mpvvlt_run_level_2) / 4);
+    p -= sizeof(mpvvlt_run_level_1);
+    mpvvlc_run_level_1 = (Sint16 *)p;
+    UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_run_level_1, sizeof(mpvvlt_run_level_1) / 4);
+    p -= sizeof(mpvvlt_run_level_0a);
+    mpvvlc_run_level_0a = (Sint16 *)p;
+    UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_run_level_0a, sizeof(mpvvlt_run_level_0a) / 4);
+    p -= sizeof(mpvvlt_run_level_0b);
+    mpvvlc_run_level_0b = (Sint16 *)p;
+    UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_run_level_0b, sizeof(mpvvlt_run_level_0b) / 4);
+    p -= sizeof(mpvvlt_run_level_0c);
+    mpvvlc_run_level_0c = (Sint16 *)p;
+    UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_run_level_0c, sizeof(mpvvlt_run_level_0c) / 4);
+    return p;
+}
+
+static Uint8 *mpvvlc_SetVlcDcSiz(Uint8 *p) {
+    p -= sizeof(mpvvlt_y_dcsiz);
+    mpvvlc_y_dcsiz = (Sint8 *)p;
+    UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_y_dcsiz, sizeof(mpvvlt_y_dcsiz) / 4);
+    p -= sizeof(mpvvlt_c_dcsiz);
+    mpvvlc_c_dcsiz = (Sint8 *)p;
+    UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_c_dcsiz, sizeof(mpvvlt_c_dcsiz) / 4);
+    return p;
+}
+
+static Uint8 *mpvvlc_SetVlcMotion(Uint8 *p) {
+    p -= sizeof(mpvvlt_motion_0);
+    mpvvlc_motion_0 = (Sint16 *)p;
+    UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_motion_0, sizeof(mpvvlt_motion_0) / 4);
+    p -= sizeof(mpvvlt_motion_1);
+    mpvvlc_motion_1 = (Sint16 *)p;
+    UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_motion_1, sizeof(mpvvlt_motion_1) / 4);
+    return p;
+}
+
+static Uint8 *mpvvlc_SetVlcMbType(Uint8 *p) {
+    p -= sizeof(mpvvlt_p_mbtype);
+    mpvvlc_p_mbtype = (Sint16 *)p;
+    UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_p_mbtype, sizeof(mpvvlt_p_mbtype) / 4);
+    p -= sizeof(mpvvlt_b_mbtype);
+    mpvvlc_b_mbtype = (Sint16 *)p;
+    UTY_MemcpyDword((Uint32 *)p, (Uint32 *)mpvvlt_b_mbtype, sizeof(mpvvlt_b_mbtype) / 4);
+    return p;
 }

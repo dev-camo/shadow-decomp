@@ -38,6 +38,7 @@ void DCT_FsriInit(void);
 
 /* dct_ac.c: double-precision reference transform */
 void DCT_AcInit(void);
+void DCT_AcFdctDouble(Float64 *in, Float64 *out);
 void DCT_AcIdctDouble(Float64 *in, Float64 *out);
 
 /* dct_ver.c */

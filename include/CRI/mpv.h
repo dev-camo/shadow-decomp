@@ -1,11 +1,7 @@
 #ifndef CRI_MPV_H
 #define CRI_MPV_H
 
-/* CRI Sofdec MPEG video decoder (MPV) object layout. Names follow the RE4 GameCube decompilation
- * of MPV 1.933; offsets are this game's MPV 1.958 layout, measured from its MPV code (one more
- * IDCT function pointer at 0x2E8, the motion compensation buffer starting at 0x3A0, and three
- * words after the user data fields).
- */
+/* CRI MPV (mpv_*.c, mpvabdec.c): the decoder for MPEG-1 video. */
 
 #include "CRI/cri_xpt.h"
 #include "CRI/dct.h"
@@ -113,12 +109,16 @@ CHECK_SIZEOF(MPV_FRM, 0x30);
 
 /* run/level VLC table selector (mpv_bdec.c) */
 typedef struct {
-    Uint32 *tbl; /* 0x00 */
+    Sint16 *tbl; /* 0x00 */
     Sint32 bits; /* 0x04 */
 } MPV_RUNLEVEL;
 CHECK_SIZEOF(MPV_RUNLEVEL, 0x8);
 
-typedef struct MPV_OBJ *MPV;
+typedef struct MPV_OBJ MPV_OBJ;
+
+/* The handle that the callers of the library get: an MPV_OBJ. MPV_DecodeFrmSj, MPV_SkipFrmSj and
+ * MPV_DecodePicAtrSj show that it is untyped: they convert it in a local. */
+typedef void *MPV;
 
 /* buffers of the motion compensation work (mpvlib_InitHn; name inferred) */
 typedef struct {
@@ -163,7 +163,7 @@ typedef struct {
 } MPV_BLKPRM;
 CHECK_SIZEOF(MPV_BLKPRM, 0x34);
 
-typedef Sint32 (*MPV_BLKDEC_FUNC)(MPV mpv, MPV_BLKPRM *prm);
+typedef Sint32 (*MPV_BLKDEC_FUNC)(MPV_OBJ *mpv, MPV_BLKPRM *prm);
 
 /* motion vector parameters of one direction (mpv_hdec.c picture header, MPVDEC_ResetMv) */
 typedef struct {
@@ -185,20 +185,20 @@ typedef struct {
 } MPV_USRSJ;
 CHECK_SIZEOF(MPV_USRSJ, 0xC);
 
-typedef struct MPV_OBJ {
+struct MPV_OBJ {
     Uint32 bbuf;         /* 0x000 bit reader state saved around the block decoders */
     Uint32 nbuf;         /* 0x004 */
     Sint32 bitpos;       /* 0x008 */
     Uint32 *bitptr;      /* 0x00C */
     Uint32 *rl_8;        /* 0x010 run/level VLC tables (mpv_lib.c) */
-    Uint32 *rl_4;        /* 0x014 */
-    Uint32 *rl_2;        /* 0x018 */
-    Uint32 *rl_1;        /* 0x01C */
-    Uint32 *rl_0a;       /* 0x020 */
-    Uint32 *rl_0b;       /* 0x024 */
-    Uint32 *rl_0c;       /* 0x028 */
+    Sint16 *rl_4;        /* 0x014 */
+    Sint16 *rl_2;        /* 0x018 */
+    Sint16 *rl_1;        /* 0x01C */
+    Sint16 *rl_0a;       /* 0x020 */
+    Sint16 *rl_0b;       /* 0x024 */
+    Sint16 *rl_0c;       /* 0x028 */
     Sint8 *zigzag_tbl;   /* 0x02C */
-    Uint16 *bitmsk_tbl;  /* 0x030 */
+    Sint16 *bitmsk_tbl;  /* 0x030 */
     Float32 *scale_tbl;  /* 0x034 */
     Uint8 *group_tbl_p;  /* 0x038 */
     void *rl_p;          /* 0x03C */
@@ -222,21 +222,21 @@ typedef struct MPV_OBJ {
     Sint32 linkflg1;     /* 0x2B4 closed_gop */
     Sint32 linkflg2;     /* 0x2B8 broken_link */
     Sint32 vbv_delay;    /* 0x2BC */
-    Sint32 (*dec_mbs_func)(MPV mpv, SJ sj); /* 0x2C0 slice macroblock decoder of the picture type */
-    void (*skip_func)(MPV mpv, Sint32 n);   /* 0x2C4 n: macroblock address increment */
-    Sint32 (*intra_blocks)(MPV mpv);        /* 0x2C8 */
-    Sint32 (*nintra_blocks)(MPV mpv);       /* 0x2CC */
-    void (*mc_intra_func)(MPV mpv);         /* 0x2D0 */
-    void (*mc_func[4])(MPV mpv); /* 0x2D4 [0] current, [1] backward, [2] forward, [3] both */
-    void (*x2e4)(DCT_PA *pa);    /* 0x2E4 IDCT of an intra macroblock (DCT_FsriTrans6Blk) */
-    void (*x2e8)(DCT_PA *pa);    /* 0x2E8 IDCT of the coded blocks (DCT_FsriTransCbp) */
-    Sint32 qscale;               /* 0x2EC */
-    MPV_MV fwd;                  /* 0x2F0 */
-    MPV_MV bwd;                  /* 0x314 */
-    Sint32 mb_addr;              /* 0x338 macroblock address */
-    Sint32 mb_y;                 /* 0x33C */
-    Sint32 mb_x;                 /* 0x340 */
-    Sint32 mb_last;              /* 0x344 mb_width * mb_height - 1 */
+    Sint32 (*dec_mbs_func)(MPV_OBJ *mpv, SJ sj); /* 0x2C0 decodes the macroblocks of a slice */
+    void (*skip_func)(MPV_OBJ *mpv, Sint32 n);   /* 0x2C4 n: macroblock address increment */
+    Sint32 (*intra_blocks)(MPV_OBJ *mpv);        /* 0x2C8 */
+    Sint32 (*nintra_blocks)(MPV_OBJ *mpv);       /* 0x2CC */
+    void (*mc_intra_func)(MPV_OBJ *mpv);         /* 0x2D0 */
+    void (*mc_func[4])(MPV_OBJ *mpv); /* 0x2D4 [0] current, [1] backward, [2] forward, [3] both */
+    void (*x2e4)(DCT_PA *pa);         /* 0x2E4 IDCT of an intra macroblock (DCT_FsriTrans6Blk) */
+    void (*x2e8)(DCT_PA *pa);         /* 0x2E8 IDCT of the coded blocks (DCT_FsriTransCbp) */
+    Sint32 qscale;                    /* 0x2EC */
+    MPV_MV fwd;                       /* 0x2F0 */
+    MPV_MV bwd;                       /* 0x314 */
+    Sint32 mb_addr;                   /* 0x338 macroblock address */
+    Sint32 mb_y;                      /* 0x33C */
+    Sint32 mb_x;                      /* 0x340 */
+    Sint32 mb_last;                   /* 0x344 mb_width * mb_height - 1 */
     Sint32 mbtype; /* 0x348 macroblock_type flags (1 intra, 2 pattern, 4 bwd, 8 fwd, 0x10 quant) */
     Sint32 cbp_code;             /* 0x34C coded block pattern */
     Sint32 dcpred[3];            /* 0x350 */
@@ -270,7 +270,7 @@ typedef struct MPV_OBJ {
     Sint32 x1398;                /* 0x1398 I/P pictures since the last GOP or sequence header */
     Sint32 x139c;                /* 0x139C other pictures since then or the last I/P picture */
     Sint32 x13a0;                /* 0x13A0 */
-} MPV_OBJ;
+};
 /* The library exports this size as mpvlib_siz_mpvobj, and MPV_Init passes it as an immediate to
  * MPVDEC_CheckVersion; handles are 0x13C0 apart. */
 CHECK_SIZEOF(MPV_OBJ, 0x13A4);
@@ -278,7 +278,7 @@ CHECK_SIZEOF(MPV_OBJ, 0x13A4);
 /* shared table area behind the handle array (MPV_Init; mpvlib_siz_mpvixa, 0x1C60 bytes) */
 typedef struct {
     Uint8 pad0[0x1100];         /* 0x0000 */
-    Uint16 bitmsk[16];          /* 0x1100 */
+    Sint16 bitmsk[16];          /* 0x1100 */
     Sint8 zigzag[64];           /* 0x1120 */
     Float32 scale[64];          /* 0x1160 dequantisation scale per coefficient */
     Uint8 group_tbl[32];        /* 0x1260 */
@@ -300,6 +300,12 @@ CHECK_SIZEOF(MPV_IXA, 0x1C60);
 /* classes that bound a picture: picture, GOP, sequence header and sequence end */
 #define MPV_DLM_PIC_BOUND (MPV_DLM_PIC | MPV_DLM_GOP | MPV_DLM_SEQ | MPV_DLM_END)
 
+/* picture_coding_type */
+#define MPV_PTYPE_I 1
+#define MPV_PTYPE_P 2
+#define MPV_PTYPE_B 3
+#define MPV_PTYPE_D 4
+
 /* macroblock_type flags as the VLC tables (mpv_vlc.c) store them */
 #define MPV_MBT_INTRA 0x01
 #define MPV_MBT_PATTERN 0x02
@@ -311,6 +317,45 @@ CHECK_SIZEOF(MPV_IXA, 0x1C60);
 #define MPV_MBAI_STUFFING 34
 #define MPV_MBAI_ESCAPE 35
 #define MPV_MBAI_ERROR 36
+/* the run of the escape code in the run/level table */
+#define MPV_RUN_ESCAPE 0x40
+
+/* clears a block of 8x8 coefficients, two at a time, and moves p behind it */
+#define MPV_CLR_BLK(p)                                                                             \
+    do {                                                                                           \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+        *(p)++ = 0.0;                                                                              \
+    } while (0)
 
 #define MPV_ERR_INVALID_HN 0xFF030200
 
@@ -333,12 +378,12 @@ extern Sint16 *mpvvlc_motion_0;
 extern Sint16 *mpvvlc_motion_1;
 /* mpv_vlc.c: run/level decode tables used by the block decoder (mpv_bdec.c) */
 extern Uint32 *mpvvlc_run_level_8;
-extern Uint32 *mpvvlc_run_level_0a;
-extern Uint32 *mpvvlc_run_level_0b;
-extern Uint32 *mpvvlc_run_level_0c;
-extern Uint32 *mpvvlc_run_level_1;
-extern Uint32 *mpvvlc_run_level_2;
-extern Uint32 *mpvvlc_run_level_4;
+extern Sint16 *mpvvlc_run_level_0a;
+extern Sint16 *mpvvlc_run_level_0b;
+extern Sint16 *mpvvlc_run_level_0c;
+extern Sint16 *mpvvlc_run_level_1;
+extern Sint16 *mpvvlc_run_level_2;
+extern Sint16 *mpvvlc_run_level_4;
 /* mpv_vlc.c: intra DC size tables (8 bit and 11 bit DC precision) */
 extern Sint8 *mpvvlc_y_dcsiz;
 extern Sint8 *mpvvlc_c_dcsiz;
@@ -349,30 +394,20 @@ extern Sint8 *mpvvlc2_c_dcsiz;
 Sint32 MPV_IsEmptyPpic(Sint8 *buf, Sint32 nbyte, Sint32 nmb);
 Sint32 MPV_IsEmptyBpic(Sint8 *buf, Sint32 nbyte, Sint32 nmb);
 
-/* mpv_lib.c */
-Sint32 MPVLIB_CheckHn(MPV_OBJ *mpv);
-
-/* mpv_err.c */
-Sint32 MPVERR_SetCode(MPV_OBJ *mpv, Sint32 code);
-
 /* mpv_frm.c */
-Sint32 MPV_SkipFrmSj(void *hn, SJ sj);
-Sint32 MPV_DecodeFrmSj(void *hn, SJ sj, MPV_FRM *frm);
+Sint32 MPV_SkipFrmSj(MPV hn, SJ sj);
+Sint32 MPV_DecodeFrmSj(MPV hn, SJ sj, MPV_FRM *frm);
 void MPVFRM_Init(void);
 
 /* mpv_hdec.c */
 void MPVHDEC_Init(void);
-void MPV_SetUsrSj(MPV mpv, Sint32 id, SJ sj, void (*func)(void *obj, Sint32 id), void *obj);
-void MPV_SetPicUsrBuf(MPV mpv, Uint8 *buf, Sint32 bufsiz);
-void MPV_GetPicUsr(MPV mpv, Uint8 **buf, Sint32 *len);
-Sint32 MPV_DecodePicAtrSj(void *hn, SJ sj);
-Sint32 MPV_DecodePicAtr(MPV mpv, SJCK *ck, Sint32 *used);
-Sint32 mpvhdec_DecShcSj(MPV mpv, SJ sj);
-Sint32 mpvhdec_DecPscSj(MPV mpv, SJ sj);
-Sint32 mpvhdec_AnalyUd(MPV mpv, Uint8 *buf, Sint32 len);
-Sint32 mpvhdec_DecSeqUdsc(MPV mpv, Char8 *buf, Sint32 len);
+void MPV_SetUsrSj(MPV hn, Sint32 id, SJ sj, void (*func)(void *obj, Sint32 id), void *obj);
+void MPV_SetPicUsrBuf(MPV hn, Uint8 *buf, Sint32 bufsiz);
+void MPV_GetPicUsr(MPV hn, Uint8 **buf, Sint32 *len);
+Sint32 MPV_DecodePicAtrSj(MPV hn, SJ sj);
+Sint32 MPV_DecodePicAtr(MPV hn, SJCK *ck, Sint32 *used);
 Sint32 MPV_GoNextDelimSj(SJ sj);
-Sint32 MPVHDEC_DecPicture(MPV mpv, SJ sj);
+Sint32 MPVHDEC_DecPicture(MPV_OBJ *mpv, SJ sj);
 Sint32 MPV_MoveChunk(SJ sj, Sint32 id, Sint32 nbyte);
 
 /* mpv_umc.c */
@@ -381,26 +416,26 @@ void MPVUMC_Finish(void);
 void MPVUMC_SetGqr(void);
 void MPVUMC_InitOutRfb(MPV_OBJ *mpv);
 void MPVUMC_EndOfFrame(MPV_OBJ *mpv);
-void MPVUMC_BpicSkipped(MPV mpv, Sint32 n);
-void MPVUMC_PpicSkipped(MPV mpv, Sint32 n);
-void MPVUMC_BiDirect(MPV mpv);
-void MPVUMC_Backward(MPV mpv);
-void MPVUMC_Forward(MPV mpv);
-void MPVUMC_Intra(MPV mpv);
+void MPVUMC_BpicSkipped(MPV_OBJ *mpv, Sint32 n);
+void MPVUMC_PpicSkipped(MPV_OBJ *mpv, Sint32 n);
+void MPVUMC_BiDirect(MPV_OBJ *mpv);
+void MPVUMC_Backward(MPV_OBJ *mpv);
+void MPVUMC_Forward(MPV_OBJ *mpv);
+void MPVUMC_Intra(MPV_OBJ *mpv);
 
 /* mpv_dec.c */
-Sint32 MPVDEC_DecDpicMb(MPV mpv, SJ sj);
-Sint32 MPVDEC_DecBpicMb(MPV mpv, SJ sj);
-void MPVDEC_ResetDc(MPV mpv);
+Sint32 MPVDEC_DecDpicMb(MPV_OBJ *mpv, SJ sj);
+Sint32 MPVDEC_DecBpicMb(MPV_OBJ *mpv, SJ sj);
+void MPVDEC_ResetDc(MPV_OBJ *mpv);
 void MPVDEC_ResetMv(MPV_MV *mv);
-Sint32 MPVDEC_DecPpicMb(MPV mpv, SJ sj);
-Sint32 MPVDEC_DecIpicMb(MPV mpv, SJ sj);
+Sint32 MPVDEC_DecPpicMb(MPV_OBJ *mpv, SJ sj);
+Sint32 MPVDEC_DecIpicMb(MPV_OBJ *mpv, SJ sj);
 Sint32 MPVDEC_CheckVersion(const Char8 *ver, Sint32 objsiz, Sint32 picatrsiz);
 
 /* mpv_cdec.c */
-Sint32 MPVCDEC_NintraBlocks(MPV mpv);
-Sint32 MPVCDEC_IntraBlocks(MPV mpv);
-void MPVCDEC_InitFrm(MPV mpv);
+Sint32 MPVCDEC_NintraBlocks(MPV_OBJ *mpv);
+Sint32 MPVCDEC_IntraBlocks(MPV_OBJ *mpv);
+void MPVCDEC_InitFrm(MPV_OBJ *mpv);
 
 /* mpv_vlc.c */
 Sint32 MPVVLC_IsVlcSizErr(void);
@@ -416,39 +451,44 @@ void MPVM2V_Finish(void);
 void MPVM2V_Init(void);
 
 /* mpv_lib.c */
+const Char8 *MPV_GetVersionStr(void);
 Sint32 MPV_Init(Sint32 nhn, void *work);
+Uint32 MPVLIB_ConvIix(Uint32 adr);
+Uint32 MPVLIB_ConvOix(Uint32 adr);
 void MPV_Finish(void);
 MPV MPV_Create(void);
-MPV mpvlib_InitHn(MPV mpv);
-void MPV_GetDctCnt(MPV mpv, Sint32 *cnt0, Sint32 *cnt1);
-Sint32 MPV_Destroy(MPV mpv);
+void MPV_GetDctCnt(MPV hn, Sint32 *cnt0, Sint32 *cnt1);
+Sint32 MPV_Destroy(MPV hn);
 void MPV_MbCbFn(void);
-Sint32 MPV_SetCond(MPV mpv, Sint32 id, Sint32 val);
-Sint32 MPV_GetCond(MPV mpv, Sint32 id, Sint32 *val);
-Sint32 MPV_GetBitRate(MPV mpv, Sint32 *bitrate);
-Sint32 MPV_GetLinkFlg(MPV mpv, Sint32 *flg1, Sint32 *flg2);
-Sint32 MPV_GetVbvBufSiz(MPV mpv, Sint32 *bufsiz, Sint32 *delay, Sint32 *delay_byte);
-Sint32 MPV_GetPicAtr(MPV mpv, MPV_PICATR *picatr);
+Sint32 MPV_SetCond(MPV hn, Sint32 id, Sint32 val);
+Sint32 MPV_GetCond(MPV hn, Sint32 id, Sint32 *val);
+Sint32 MPVLIB_CheckHn(MPV_OBJ *mpv);
+
+/* mpv_get.c */
+Sint32 MPV_GetBitRate(MPV hn, Sint32 *bitrate);
+Sint32 MPV_GetLinkFlg(MPV hn, Sint32 *flg1, Sint32 *flg2);
+Sint32 MPV_GetVbvBufSiz(MPV hn, Sint32 *bufsiz, Sint32 *delay, Sint32 *delay_byte);
+Sint32 MPV_GetPicAtr(MPV hn, MPV_PICATR *picatr);
 
 /* mpv_err.c */
-void MPVERR_InitErrInf(MPVERR_INF *inf);
 void MPVERR_Init(void);
-Sint32 MPV_SetErrFunc(MPV mpv, void (*func)(void *obj, Sint32 code), void *obj);
+void MPVERR_InitErrInf(MPVERR_INF *inf);
+Sint32 MPV_SetErrFunc(MPV hn, void (*func)(void *obj, Sint32 code), void *obj);
+Sint32 MPVERR_SetCode(MPV_OBJ *mpv, Sint32 code);
 
 /* mpv_bdec.c */
 void MPVBDEC_Init(MPV_IXA *ixa);
 
 /* mpvabdec.c: block coefficient decoders */
-Sint32 MPVABDEC_NintraBlock(MPV mpv, MPV_BLKPRM *prm);
-Sint32 MPVABDEC_IntraBlock(MPV mpv, MPV_BLKPRM *prm);
-Sint32 MPVABDEC_IntraBlockDc11(MPV mpv, MPV_BLKPRM *prm);
+Sint32 MPVABDEC_NintraBlock(MPV_OBJ *mpv, MPV_BLKPRM *prm);
+Sint32 MPVABDEC_IntraBlock(MPV_OBJ *mpv, MPV_BLKPRM *prm);
+Sint32 MPVABDEC_IntraBlockDc11(MPV_OBJ *mpv, MPV_BLKPRM *prm);
 
 /* mpv_bdec.c: default intra quantiser matrix and zigzag scan */
 extern Uint8 mpvbdec_dfl_iqm[64];
 extern Sint8 mpvbdec_zigzag[64];
 
 /* mpv_cmc.c */
-extern void (*mpvcmc_oneref[8])(MPVMC *mc);
 void MPVCMC_SetCcnt(MPV_OBJ *mpv);
 void MPVCMC_InitMcOiRt(MPV_OBJ *mpv);
 void MPVCMC_InitObj(MPV_OBJ *mpv);

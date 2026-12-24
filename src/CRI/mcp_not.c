@@ -1,7 +1,4 @@
-/* CRI memory copy (mcp_not.c): the portable MEM_Copy over the C library memcpy.
- *
- * Source from the RE4 GameCube decompilation, unchanged.
- */
+/* CRI UTY (mcp_not.c): the memory copy for consoles without one of their own: memcpy. */
 #include <string.h>
 
 #include "CRI/cri_xpt.h"
