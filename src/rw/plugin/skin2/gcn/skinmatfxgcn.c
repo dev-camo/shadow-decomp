@@ -49,14 +49,13 @@ void *_rpSkinMatFXAtomicReinstanceCallBack(void *object, RxGameCubePipeData *pip
 
 /* Renders a skinned atomic with material effects */
 void *_rpSkinMatFXRenderCallback(void *object, RxGameCubePipeData *pipeData) {
+    RwInt32 numMeshes;
     RxGameCubeVertexBuffer *vbHeader = (RxGameCubeVertexBuffer *)(pipeData->resEntry + 1);
     RxGameCubeDisplayList *dList;
     RpMeshHeader *meshHeader;
+    RpMesh *mesh;
     RpSkin *skin;
     RwMatrix *ltm;
-    RpMesh *mesh;
-    RwInt32 numMeshes;
-    RwUInt32 index;
     RwUInt32 i;
 
     dList = RPGAMECUBEINSTANCEDISPLAYLISTS(vbHeader);
@@ -74,9 +73,9 @@ void *_rpSkinMatFXRenderCallback(void *object, RxGameCubePipeData *pipeData) {
 
     /* rigid skins load all their bone matrices up front */
     if (skin->vertexMaps.maxWeights == 1 && skin->skinSplitData.numMeshes == 0) {
-        for (i = 0, index = 0; i < skin->boneData.numUsedBones; index += 3, i++) {
+        for (i = 0; i < skin->boneData.numUsedBones; i++) {
             _rpSkinLoadMatrix(&_rpSkinGlobals.matrixCache.aligned[skin->boneData.usedBoneList[i]],
-                              index, (pipeData->flags & rpGEOMETRYNORMALS) != 0);
+                              i * 3, (pipeData->flags & rpGEOMETRYNORMALS) != 0);
         }
     }
 

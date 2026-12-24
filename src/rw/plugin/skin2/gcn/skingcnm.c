@@ -5,16 +5,16 @@
 
 /* Opens the skin pipelines for the plugins present (flags: SKINPIPELINEOPEN*) */
 RwBool _rpSkinPipelinesCreate(RwUInt32 type) {
-    SkinGlobals *globals = &_rpSkinGlobals;
+    RxPipeline **pipelines = _rpSkinGlobals.platform.pipelines;
 
     if (type & SKINPIPELINEOPENGENERIC) {
-        globals->platform.pipelines[rpSKINTYPEGENERIC] =
+        pipelines[rpSKINTYPEGENERIC] =
             _rpDlAtomicPipelineCreate(rpID_SKINPLUGIN, rpSKINTYPEGENERIC, _rpSkinInstanceCallback,
                                       _rpSkinAtomicReinstanceCallBack,
                                       _rxGCAtomicDefaultLightingCallback, _rpSkinRenderCallback);
     }
     if (type & SKINPIPELINEOPENMATFX) {
-        globals->platform.pipelines[rpSKINTYPEMATFX] = _rpDlAtomicPipelineCreate(
+        pipelines[rpSKINTYPEMATFX] = _rpDlAtomicPipelineCreate(
             rpID_SKINPLUGIN, rpSKINTYPEMATFX, _rpSkinMatFXAtomicInstanceCallBack,
             _rpSkinMatFXAtomicReinstanceCallBack, _rxGCAtomicDefaultLightingCallback,
             _rpSkinMatFXRenderCallback);
@@ -24,15 +24,15 @@ RwBool _rpSkinPipelinesCreate(RwUInt32 type) {
 
 /* Closes the skin pipelines */
 RwBool _rpSkinPipelinesDestroy(void) {
-    SkinGlobals *globals = &_rpSkinGlobals;
+    RxPipeline **pipelines = _rpSkinGlobals.platform.pipelines;
 
-    if (globals->platform.pipelines[rpSKINTYPEGENERIC] != NULL) {
-        _rxPipelineDestroy(globals->platform.pipelines[rpSKINTYPEGENERIC]);
-        globals->platform.pipelines[rpSKINTYPEGENERIC] = NULL;
+    if (pipelines[rpSKINTYPEGENERIC] != NULL) {
+        _rxPipelineDestroy(pipelines[rpSKINTYPEGENERIC]);
+        pipelines[rpSKINTYPEGENERIC] = NULL;
     }
-    if (globals->platform.pipelines[rpSKINTYPEMATFX] != NULL) {
-        _rxPipelineDestroy(globals->platform.pipelines[rpSKINTYPEMATFX]);
-        globals->platform.pipelines[rpSKINTYPEMATFX] = NULL;
+    if (pipelines[rpSKINTYPEMATFX] != NULL) {
+        _rxPipelineDestroy(pipelines[rpSKINTYPEMATFX]);
+        pipelines[rpSKINTYPEMATFX] = NULL;
     }
     return TRUE;
 }

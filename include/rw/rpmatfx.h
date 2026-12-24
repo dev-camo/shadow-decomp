@@ -274,7 +274,7 @@ CHECK_SIZEOF(RpMultiTexture, 0x38);
 
 /* multi-texturing */
 RwBool _rpMultiTexturePluginAttach(void);
-/* registers a platform's material plugin with platform data of size bytes */
+/* registers a platform's material plugin with extensionSize bytes of platform data */
 RwBool _rpMaterialRegisterMultiTexturePlugin(RwPlatformID platformID, RwUInt32 pluginID,
                                              RwUInt32 extensionSize);
 RpMultiTexture *RpMultiTextureSetEffect(RpMultiTexture *multiTexture, RpMTEffect *effect);

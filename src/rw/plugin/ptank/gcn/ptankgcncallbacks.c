@@ -11,7 +11,7 @@ RpPTankCallBacks defaultCB = {NULL, _rpPTankGameCubeCreateCallBack,
 /* Chooses the particle kernel and the platform flags for the tank's data flags */
 static void PTankGameCubeSetupRenderCallback(RpAtomic *atomic) {
     RpPTankAtomicExtPrv *pTankPrvData = PTANKEXT(atomic);
-    RwUInt32 renderFlags = 0;
+    RwInt32 renderFlags = 0;
 
     pTankPrvData->insSetupCB = NULL;
     pTankPrvData->insPosCB = NULL;
@@ -180,39 +180,39 @@ RwBool _rpPTankGameCubeInstanceCallBack(RpAtomic *atomic, RpPTankData *pTankData
  * states */
 RwBool _rpPTankGameCubeRenderCallBack(RpAtomic *atomic, RpPTankData *pTankData, RwInt32 actPCount) {
     RpPTankAtomicExtPrv *pTankPrvData = PTANKEXT(atomic);
+    PTankRenderData renderData;
     RwBlendFunction srcBlend;
     RwBlendFunction dstBlend;
     RwInt32 format = pTankPrvData->publicData.format.dataFlags;
-    RwV3d axes[2];
-    RwMatrix *camLTM;
-    RwReal sinA;
-    RwReal cosA;
-    RwReal negSin;
 
     if ((format & rpPTANKDFLAGCNSMATRIX) == rpPTANKDFLAGCNSMATRIX) {
-        axes[0] = pTankPrvData->publicData.cMatrix.right;
-        axes[1] = pTankPrvData->publicData.cMatrix.up;
+        renderData.invRight = pTankPrvData->publicData.cMatrix.right;
+        renderData.invUp = pTankPrvData->publicData.cMatrix.up;
     } else {
-        camLTM = RwFrameGetLTM(RwCameraGetFrame(RwEngineInstance->curCamera));
+        const RwV3d *right;
+        const RwV3d *up;
+        RwMatrix *camLTM = RwFrameGetLTM(RwCameraGetFrame(RwEngineInstance->curCamera));
+
+        right = &camLTM->right;
+        up = &camLTM->up;
         if ((format & rpPTANKDFLAGCNS2DROTATE) == rpPTANKDFLAGCNS2DROTATE) {
-            sinA = sin(pTankPrvData->publicData.cRotate);
-            cosA = cos(pTankPrvData->publicData.cRotate);
-            negSin = -sinA;
-            axes[0].x = cosA * camLTM->right.x + negSin * camLTM->up.x;
-            axes[0].y = cosA * camLTM->right.y + negSin * camLTM->up.y;
-            axes[0].z = cosA * camLTM->right.z + negSin * camLTM->up.z;
-            axes[1].x = sinA * camLTM->right.x + cosA * camLTM->up.x;
-            axes[1].y = sinA * camLTM->right.y + cosA * camLTM->up.y;
-            axes[1].z = sinA * camLTM->right.z + cosA * camLTM->up.z;
+            RwReal sinA = sin(pTankPrvData->publicData.cRotate);
+            RwReal cosA = cos(pTankPrvData->publicData.cRotate);
+            RwReal negSin = -sinA;
+
+            renderData.invRight.x = cosA * right->x + negSin * up->x;
+            renderData.invRight.y = cosA * right->y + negSin * up->y;
+            renderData.invRight.z = cosA * right->z + negSin * up->z;
+            renderData.invUp.x = sinA * right->x + cosA * up->x;
+            renderData.invUp.y = sinA * right->y + cosA * up->y;
+            renderData.invUp.z = sinA * right->z + cosA * up->z;
         } else {
-            axes[0] = camLTM->right;
-            axes[1] = camLTM->up;
+            renderData.invRight = *right;
+            renderData.invUp = *up;
         }
     }
-    axes[1].x = -1.0f * axes[1].x;
-    axes[1].y = -1.0f * axes[1].y;
-    axes[1].z = -1.0f * axes[1].z;
-    pTankPrvData->publicData.userData = axes;
+    RwV3dScale(&renderData.invUp, &renderData.invUp, -1.0f);
+    pTankPrvData->publicData.userData = &renderData;
 
     if (pTankPrvData->publicData.vertexAlphaBlend) {
         RwRenderStateGet(rwRENDERSTATESRCBLEND, &srcBlend);

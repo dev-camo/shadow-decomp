@@ -210,10 +210,10 @@ RtFileSystem *RtFSManagerGetDefaultFileSystem(void) {
 
 /* Opens a file with a standard access mode string */
 void *RwFopen(const RwChar *name, const RwChar *access) {
+    RtFile *file;
     RtFileAccessFlag flags = 0;
     RwBool plus = FALSE;
     RwBool bin = FALSE;
-    RtFileSystem *fileSystem;
 
     if (strstr(access, "+") != NULL) {
         plus = TRUE;
@@ -245,57 +245,54 @@ void *RwFopen(const RwChar *name, const RwChar *access) {
             flags |= RTFILE_ACCESS_OPEN_CREATE;
         }
     }
-    fileSystem = RtFSManagerGetFileSystemFromFileName(name);
-    if (fileSystem != NULL) {
-        return _rtFSManagerFOpenOnFS(fileSystem, name, flags, NULL, NULL);
-    }
-    return NULL;
+    file = RtFSManagerFOpen(name, flags, NULL, NULL);
+    return file;
 }
 
 RwInt32 RwFclose(void *fptr) {
-    RtFileSystem *fileSystem;
     RtFile *file = fptr;
+    RtFileSystemFileFunctionTable *fileFuncs = &file->fileSystem->fsFileFunc;
 
-    fileSystem = file->fileSystem;
     OSDisableInterrupts();
     file->status = RTFILE_STATUS_CLOSED;
-    fileSystem->fsFileFunc.close(file);
+    fileFuncs->close(file);
     OSEnableInterrupts();
     return 0;
 }
 
 RwUInt32 RwFread(void *addr, RwUInt32 size, RwUInt32 count, void *fptr) {
     RtFile *file = fptr;
-    RwUInt32 bytesRead = file->fileSystem->fsFileFunc.read(file, addr, size * count);
+    RtFileSystemFileFunctionTable *fileFuncs = &file->fileSystem->fsFileFunc;
+    RwUInt32 bytesRead = fileFuncs->read(file, addr, size * count);
 
     return bytesRead / size;
 }
 
 RwUInt32 RwFwrite(const void *addr, RwUInt32 size, RwUInt32 count, void *fptr) {
     RtFile *file = fptr;
-    RwUInt32 bytesWritten = file->fileSystem->fsFileFunc.write(file, addr, size * count);
+    RtFileSystemFileFunctionTable *fileFuncs = &file->fileSystem->fsFileFunc;
+    RwUInt32 bytesWritten = fileFuncs->write(file, addr, size * count);
 
     return bytesWritten / size;
 }
 
 RwInt32 RwFseek(void *fptr, RwInt32 offset, RwInt32 origin) {
-    RtFileSystem *fileSystem;
     RtFile *file = fptr;
+    RtFileSystemFileFunctionTable *fileFuncs = &file->fileSystem->fsFileFunc;
 
-    fileSystem = file->fileSystem;
     if (file->isAsync) {
         file->outstandingFileOp = RTFS_FILEOP_SEEK;
         file->status = RTFILE_STATUS_BUSY;
     }
     switch (origin) {
     case SEEK_CUR:
-        fileSystem->fsFileFunc.setPosition(file, offset, RTFILE_POS_CURRENT);
+        fileFuncs->setPosition(file, offset, RTFILE_POS_CURRENT);
         break;
     case SEEK_END:
-        fileSystem->fsFileFunc.setPosition(file, offset, RTFILE_POS_END);
+        fileFuncs->setPosition(file, offset, RTFILE_POS_END);
         break;
     case SEEK_SET:
-        fileSystem->fsFileFunc.setPosition(file, offset, RTFILE_POS_BEGIN);
+        fileFuncs->setPosition(file, offset, RTFILE_POS_BEGIN);
         break;
     default:
         return -1;

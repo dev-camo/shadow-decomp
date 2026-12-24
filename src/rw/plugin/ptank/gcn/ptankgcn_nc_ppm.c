@@ -4,8 +4,8 @@
 
 /* Writes the particles of a tank with a matrix per particle: each is the quad spanned by half its
  * matrix's right and up axes around its matrix's position. */
-asm void _rpPTankGameCubeAsmVtxRender_NC_PPM(register RwUInt16 count, register RwUInt32 platFlags,
-                                             register RpPTankData *ptankGlobal) {
+asm void _rpPTankGameCubeAsmVtxRender_NC_PPM(register RwInt32 actPCount, register RwUInt32 flags,
+                                             register RpPTankData *pTankData) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the condition register and the non-volatile registers */
@@ -48,17 +48,17 @@ asm void _rpPTankGameCubeAsmVtxRender_NC_PPM(register RwUInt16 count, register R
     stfd     f29, 0xd0(r1)
     stfd     f30, 0xd8(r1)
     stfd     f31, 0xe0(r1)
-    /* the stream selections of platFlags, tested once for the whole loop */
-    rlwinm   r8, platFlags, 0, 9, 9
-    rlwinm   r9, platFlags, 0, 8, 8
-    rlwinm   r10, platFlags, 0, 13, 13
-    rlwinm   r11, platFlags, 0, 13, 15
-    rlwinm   r12, platFlags, 0, 15, 15
-    rlwinm   r14, platFlags, 0, 14, 14
-    rlwinm   r15, platFlags, 0, 8, 11
-    rlwinm   r16, platFlags, 0, 11, 11
-    rlwinm   r17, platFlags, 0, 10, 10
-    rlwinm   r18, platFlags, 0, 7, 7
+    /* the stream selections of flags, tested once for the whole loop */
+    rlwinm   r8, flags, 0, 9, 9
+    rlwinm   r9, flags, 0, 8, 8
+    rlwinm   r10, flags, 0, 13, 13
+    rlwinm   r11, flags, 0, 13, 15
+    rlwinm   r12, flags, 0, 15, 15
+    rlwinm   r14, flags, 0, 14, 14
+    rlwinm   r15, flags, 0, 8, 11
+    rlwinm   r16, flags, 0, 11, 11
+    rlwinm   r17, flags, 0, 10, 10
+    rlwinm   r18, flags, 0, 7, 7
     cmplwi   cr7, r11, 0
     cmplwi   cr6, r15, 0
     cmplwi   cr5, r18, 0
@@ -68,44 +68,44 @@ asm void _rpPTankGameCubeAsmVtxRender_NC_PPM(register RwUInt16 count, register R
     cmplwi   cr1, r14, 0
     /* the matrices; f0 = (0.5, 1) */
     lwz      r12, _rwPNumber1
-    lwz      r23, RpPTankData.clusters[PTANKCLUSTERMATRIX].data(ptankGlobal)
-    lwz      r19, RpPTankData.clusters[PTANKCLUSTERMATRIX].stride(ptankGlobal)
+    lwz      r23, RpPTankData.clusters[PTANKCLUSTERMATRIX].data(pTankData)
+    lwz      r19, RpPTankData.clusters[PTANKCLUSTERMATRIX].stride(pTankData)
     psq_l    f0, 0(r12), 1, 0
     /* colors: one per particle, one per corner, or the constant four */
     beq      cr7, texcoords
     beq      cr2, colors_per_vertex
-    lwz      r24, RpPTankData.clusters[PTANKCLUSTERCOLOR].data(ptankGlobal)
-    lwz      r20, RpPTankData.clusters[PTANKCLUSTERCOLOR].stride(ptankGlobal)
+    lwz      r24, RpPTankData.clusters[PTANKCLUSTERCOLOR].data(pTankData)
+    lwz      r20, RpPTankData.clusters[PTANKCLUSTERCOLOR].stride(pTankData)
     b        texcoords
 colors_per_vertex:
     beq+     cr1, colors_constant
-    lwz      r24, RpPTankData.clusters[PTANKCLUSTERVTXCOLOR].data(ptankGlobal)
-    lwz      r20, RpPTankData.clusters[PTANKCLUSTERVTXCOLOR].stride(ptankGlobal)
+    lwz      r24, RpPTankData.clusters[PTANKCLUSTERVTXCOLOR].data(pTankData)
+    lwz      r20, RpPTankData.clusters[PTANKCLUSTERVTXCOLOR].stride(pTankData)
     b        texcoords
 colors_constant:
     cmplwi   r10, 0
     beq+     texcoords
-    lwz      r31, RpPTankData.cVtxColor[0](ptankGlobal)
-    lwz      r30, RpPTankData.cVtxColor[1](ptankGlobal)
-    lwz      r29, RpPTankData.cVtxColor[2](ptankGlobal)
-    lwz      r28, RpPTankData.cVtxColor[3](ptankGlobal)
+    lwz      r31, RpPTankData.cVtxColor[0](pTankData)
+    lwz      r30, RpPTankData.cVtxColor[1](pTankData)
+    lwz      r29, RpPTankData.cVtxColor[2](pTankData)
+    lwz      r28, RpPTankData.cVtxColor[3](pTankData)
     /* texture coordinates: two or four per particle, or the constant two or four */
 texcoords:
     beq+     cr6, normals
     beq+     cr4, texcoords_per_vertex
-    lwz      r25, RpPTankData.clusters[PTANKCLUSTERVTX2TEXCOORDS].data(ptankGlobal)
-    lwz      r21, RpPTankData.clusters[PTANKCLUSTERVTX2TEXCOORDS].stride(ptankGlobal)
+    lwz      r25, RpPTankData.clusters[PTANKCLUSTERVTX2TEXCOORDS].data(pTankData)
+    lwz      r21, RpPTankData.clusters[PTANKCLUSTERVTX2TEXCOORDS].stride(pTankData)
     b        normals
 texcoords_per_vertex:
     beq+     cr3, texcoords_constant2
-    lwz      r25, RpPTankData.clusters[PTANKCLUSTERVTX4TEXCOORDS].data(ptankGlobal)
-    lwz      r21, RpPTankData.clusters[PTANKCLUSTERVTX4TEXCOORDS].stride(ptankGlobal)
+    lwz      r25, RpPTankData.clusters[PTANKCLUSTERVTX4TEXCOORDS].data(pTankData)
+    lwz      r21, RpPTankData.clusters[PTANKCLUSTERVTX4TEXCOORDS].stride(pTankData)
     b        normals
 texcoords_constant2:
     cmplwi   r8, 0
     beq+     texcoords_constant4
-    psq_l    f23, RpPTankData.cUV[0](ptankGlobal), 0, 0
-    psq_l    f21, RpPTankData.cUV[1](ptankGlobal), 0, 0
+    psq_l    f23, RpPTankData.cUV[0](pTankData), 0, 0
+    psq_l    f21, RpPTankData.cUV[1](pTankData), 0, 0
     nop
     nop
     ps_merge01 f22, f23, f21
@@ -114,20 +114,20 @@ texcoords_constant2:
 texcoords_constant4:
     cmplwi   r9, 0
     beq      normals
-    psq_l    f23, RpPTankData.cUV[0](ptankGlobal), 0, 0
-    psq_l    f22, RpPTankData.cUV[1](ptankGlobal), 0, 0
-    psq_l    f21, RpPTankData.cUV[2](ptankGlobal), 0, 0
-    psq_l    f20, RpPTankData.cUV[3](ptankGlobal), 0, 0
+    psq_l    f23, RpPTankData.cUV[0](pTankData), 0, 0
+    psq_l    f22, RpPTankData.cUV[1](pTankData), 0, 0
+    psq_l    f21, RpPTankData.cUV[2](pTankData), 0, 0
+    psq_l    f20, RpPTankData.cUV[3](pTankData), 0, 0
     /* normals: one per particle */
 normals:
     beq+     cr5, setup_done
-    lwz      r26, RpPTankData.clusters[PTANKCLUSTERNORMAL].data(ptankGlobal)
-    lwz      r22, RpPTankData.clusters[PTANKCLUSTERNORMAL].stride(ptankGlobal)
+    lwz      r26, RpPTankData.clusters[PTANKCLUSTERNORMAL].data(pTankData)
+    lwz      r22, RpPTankData.clusters[PTANKCLUSTERNORMAL].stride(pTankData)
     /* the vertex FIFO; nothing to do without particles */
 setup_done:
-    cmpwi    count, 0
+    cmpwi    actPCount, 0
     lwz      r27, _rwFifo
-    mtctr    count
+    mtctr    actPCount
     ble      done
 particle:
     /* r = right / 2 and u = up / 2; the corners are pos - r + u, pos + r + u, pos + r - u and pos -

@@ -50,76 +50,6 @@ typedef struct RpCollSectorLineIt {
 } RpCollSectorLineIt;
 CHECK_SIZEOF(RpCollSectorLineIt, 0x1CC);
 
-/* Moves to the next world sector the line may meet, pushing the far side of each split the line
- * crosses; call while there are entries left */
-static inline void CollWorldLineItNext(CollWorldLineIt *it) {
-    it->curr--;
-    while (it->curr->sector->type >= 0) {
-        RpPlaneSector *plane = (RpPlaneSector *)it->curr->sector;
-        /* the line's coordinates along the split axis at the walk's two parameters, and the
-         * split's two extents widened by the tolerance */
-        RwReal leftHi;
-        RwReal rightLo;
-        RwReal tolerance;
-        RwReal p0;
-        RwReal p1;
-        RwReal lineDelta;
-        RwReal lineStart;
-
-        lineStart = RwV3dGetCoord(it->start, plane->type);
-        lineDelta = RwV3dGetCoord(it->delta, plane->type);
-        p1 = it->curr->pb * lineDelta + lineStart;
-        p0 = it->curr->pa * lineDelta + lineStart;
-        tolerance = RwV3dGetCoord(it->padding, plane->type);
-        rightLo = plane->rightValue - tolerance;
-        leftHi = plane->leftValue + tolerance;
-
-        if (lineDelta > 0.0f) {
-            if (rightLo > p1) {
-                it->curr->sector = plane->leftSubTree;
-            } else if (leftHi < p0) {
-                it->curr->sector = plane->rightSubTree;
-            } else {
-                RwReal recip;
-
-                it->curr++;
-                recip = RwV3dGetCoord(it->recip, plane->type);
-                it->curr->sector = plane->leftSubTree;
-                it->curr->pa = it->curr[-1].pa;
-                it->curr->pb = it->curr[-1].pb;
-                if (leftHi < p1) {
-                    it->curr->pb += recip * (leftHi - p1);
-                }
-                it->curr[-1].sector = plane->rightSubTree;
-                if (rightLo > p0) {
-                    it->curr[-1].pa += recip * (rightLo - p0);
-                }
-            }
-        } else {
-            if (leftHi < p1) {
-                it->curr->sector = plane->rightSubTree;
-            } else if (rightLo > p0) {
-                it->curr->sector = plane->leftSubTree;
-            } else {
-                RwReal recip;
-
-                it->curr++;
-                recip = RwV3dGetCoord(it->recip, plane->type);
-                it->curr->sector = plane->rightSubTree;
-                it->curr->pa = it->curr[-1].pa;
-                it->curr->pb = it->curr[-1].pb;
-                if (rightLo > p1) {
-                    it->curr->pb += recip * (rightLo - p1);
-                }
-                it->curr[-1].sector = plane->leftSubTree;
-                if (leftHi < p0) {
-                    it->curr[-1].pa += recip * (leftHi - p0);
-                }
-            }
-        }
-    }
-}
-
 /* Calls callback for the triangles of a world that a line meets, with the distance along the line
  * (0 at its start, 1 at its end); stops when callback returns NULL */
 static void WorldForAllTriIntsecLine(RpWorld *world, RpIntersection *intersection,
@@ -156,7 +86,70 @@ static void WorldForAllTriIntsecLine(RpWorld *world, RpIntersection *intersectio
         RpTriangle *triangles;
         RwV3d *vertices;
 
-        CollWorldLineItNext(&worldIt);
+        /* move to the next world sector the line may meet, pushing the far side of each split the
+         * line crosses */
+        worldIt.curr--;
+        while (worldIt.curr->sector->type >= 0) {
+            RpPlaneSector *plane = (RpPlaneSector *)worldIt.curr->sector;
+            /* the line's coordinates along the split axis at the walk's two parameters, and the
+             * split's two extents widened by the tolerance */
+            RwReal lineStart;
+            RwReal lineDelta;
+            RwReal p1;
+            RwReal p0;
+            RwReal tolerance;
+            RwReal rightLo;
+            RwReal leftHi;
+            RwReal recip;
+
+            lineStart = RwV3dGetCoord(worldIt.start, plane->type);
+            lineDelta = RwV3dGetCoord(worldIt.delta, plane->type);
+            p1 = worldIt.curr->pb * lineDelta + lineStart;
+            p0 = worldIt.curr->pa * lineDelta + lineStart;
+            tolerance = RwV3dGetCoord(worldIt.padding, plane->type);
+            rightLo = plane->rightValue - tolerance;
+            leftHi = plane->leftValue + tolerance;
+
+            if (lineDelta > 0.0f) {
+                if (rightLo > p1) {
+                    worldIt.curr->sector = plane->leftSubTree;
+                } else if (leftHi < p0) {
+                    worldIt.curr->sector = plane->rightSubTree;
+                } else {
+                    worldIt.curr++;
+                    recip = RwV3dGetCoord(worldIt.recip, plane->type);
+                    worldIt.curr->sector = plane->leftSubTree;
+                    worldIt.curr->pa = worldIt.curr[-1].pa;
+                    worldIt.curr->pb = worldIt.curr[-1].pb;
+                    if (leftHi < p1) {
+                        worldIt.curr->pb += recip * (leftHi - p1);
+                    }
+                    worldIt.curr[-1].sector = plane->rightSubTree;
+                    if (rightLo > p0) {
+                        worldIt.curr[-1].pa += recip * (rightLo - p0);
+                    }
+                }
+            } else {
+                if (leftHi < p1) {
+                    worldIt.curr->sector = plane->rightSubTree;
+                } else if (rightLo > p0) {
+                    worldIt.curr->sector = plane->leftSubTree;
+                } else {
+                    worldIt.curr++;
+                    recip = RwV3dGetCoord(worldIt.recip, plane->type);
+                    worldIt.curr->sector = plane->rightSubTree;
+                    worldIt.curr->pa = worldIt.curr[-1].pa;
+                    worldIt.curr->pb = worldIt.curr[-1].pb;
+                    if (rightLo > p1) {
+                        worldIt.curr->pb += recip * (rightLo - p1);
+                    }
+                    worldIt.curr[-1].sector = plane->leftSubTree;
+                    if (leftHi < p0) {
+                        worldIt.curr[-1].pa += recip * (leftHi - p0);
+                    }
+                }
+            }
+        }
         sector = (RpWorldSector *)worldIt.curr->sector;
         tree = RWPLUGINOFFSET(RpCollisionData, sector, _rpCollisionWorldSectorDataOffset)->tree;
         if (tree == NULL) {
