@@ -32,9 +32,9 @@
 #include "boost/checked_delete.hpp"
 #include "boost/throw_exception.hpp"
 #include "boost/detail/shared_count.hpp"
+#include <algorithm> // for std::swap
 #include <functional>
 #include <typeinfo>
-#include <utility> // std::swap (this project's MSL headers declare it here, not in <algorithm>)
 
 namespace boost {
 
