@@ -1,6 +1,7 @@
 /* csdmNode.cpp (original name from the library's allocation calls): the node of a scene element
  * (csdm.h). Names without native evidence are inferred. Definitions are in reverse address order
- * (deferred inlining emits the last definition first). */
+ * (deferred inlining emits the last definition first). The allocation passes the original's line
+ * number (see csdBase.h). */
 #include <new>
 #include "Game/CSD/csdmNode.h"
 #include "Game/CSD/Animation.h"

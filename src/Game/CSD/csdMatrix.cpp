@@ -1,7 +1,7 @@
 /* csdMatrix.cpp (original name from allocation calls): the scene matrix stack. Function,
  * variable and helper names are inferred. Definitions are in reverse address order (deferred
  * inlining emits them reversed). The stack starts at s_identity; transformations read s_pSource
- * and write s_pTarget. */
+ * and write s_pTarget. The allocations pass the original's line numbers (see csdBase.h). */
 #include "Game/CSD/csdBase.h"
 #include "Game/CSD/Matrix.h"
 #include <cmath>

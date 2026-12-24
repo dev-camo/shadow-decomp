@@ -1,7 +1,7 @@
 /* csdMotionPalette.cpp (original name from the library's allocation calls): builds the runtime
  * entries of a scene's layers (MotionPalette.h) from the scene's file data. Function names are
  * inferred. Definitions are in reverse address order (deferred inlining emits the last definition
- * first). */
+ * first). The allocations pass the original's line numbers (see csdBase.h). */
 #include "Game/CSD/MotionPalette.h"
 #include "Game/CSD/Screen.h"
 #include "Game/CSD/csdAccess.h"

@@ -1,6 +1,7 @@
 /* csdLoader.cpp (the name in the library's allocation calls): reads a project's file data.
  * Function, variable and helper names are inferred. Definitions are in reverse address order
- * (deferred inlining emits the last definition first). */
+ * (deferred inlining emits the last definition first). The allocations pass the original's line
+ * numbers (see csdBase.h). */
 #include "Game/CSD/csdLoader.h"
 #include "Game/CSD/ByteOrder.h"
 #include "Game/CSD/CPlatform.h"

@@ -1,6 +1,7 @@
 /* csdmScene.cpp (original name from the library's allocation calls): the scene. With deferred
  * inlining the compiler generates the last definition first, so the definitions are in reverse
  * address order. A scene does not own its observers; its destructor only ends the connections.
+ * The allocations pass the original's line numbers (see csdBase.h).
  *
  * The original file also held functions that the linker stripped from the game. GC/2.7 places its
  * copy of an inline function behind the first function that uses it, so the copies that no

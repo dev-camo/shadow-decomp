@@ -1,6 +1,6 @@
 /* csdmProject.cpp (original name from the library's allocation calls): a project's file, textures
  * and scenes. Definitions are in reverse address order (deferred inlining emits the last definition
- * first).
+ * first). The allocations pass the original's line numbers (see csdBase.h).
  *
  * The original file also held functions that the linker stripped from the game. GC/2.7 places its
  * copy of an inline function behind the first function that uses it, so the copies that no
