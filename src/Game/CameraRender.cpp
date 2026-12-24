@@ -2,7 +2,7 @@
  * CameraRender (file name inferred from the class names). Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 #include "Game/CameraRender.h"
-#include "CRI/mwsfd.h"
+#include "CRI/crimwsfd.h"
 #include "Game/TMovieManager.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkRenderManager_800289B0.h"

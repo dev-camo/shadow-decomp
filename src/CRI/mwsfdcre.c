@@ -1,25 +1,7 @@
-/* CRI Sofdec MW player creation and destruction (mwsfdcre.c): the creation of the SFD handle, the
- * converter and the other parts of a player, the work they are carved from, and their destruction.
+/* CRI Sofdec MW player (mwsfdcre.c): creates and destroys players: divides the work and makes the
+ * decoder, the converter and the other parts of a player.
  *
- * The functions, their structure and most names follow the Resident Evil 4 GameCube decompilation
- * of the same file. This version differs from it in the player handle layout, in the creation
- * checks (the frame pool limit) and in the order of the functions. Of the static functions only
- * mwsfcre_CreateSfd exists outside of inline expansions here. The PlayStation 2 release
- * (SLUS-21261) has the same Sofdec version compiled without automatic inlining and keeps all of
- * them as functions of their own, in this order; "PS2" at the end of a comment gives the address
- * there.
- *
- * The names of the static functions are from an unstripped PS2 binary of Sonic Heroes. That game
- * has an older version of this file with its functions in the same order. mwsfcre_IsUseAdxt and
- * mwsfcre_DestroyPly have no counterpart there and inferred names.
- *
- * The unit is compiled with deferred inlining, so the functions are defined in the reverse of their
- * order in .text. In .bss the two variables with an initialiser come first, the others in the
- * reverse of their order here.
- *
- * The original object also held functions that the linker removed. mwPlySetFrmBuf and
- * mwPlyAttachPicUsrBuf are written after the code of the PlayStation 2 release; mwPlyGetHdrInf is
- * represented by a stand-in. */
+ * The name of mwsfcre_IsUseAdxt is inferred. */
 #include <string.h>
 
 #include "CRI/mwsfd.h"
@@ -84,11 +66,13 @@ static SFD_CREPRM mwsfd_vonlysfd_crepara = {
     NULL,                                       /* hnwork */
     0,                                          /* hnwksiz */
 };
-static SFMPV_PARA mwsfd_mpvpara = {0xC0, 0xF0, 0x160, 0x1E0, 0, 0x160, 0x1E0, 4, 0};
+static SFMPV_PARA mwsfd_mpvpara = {0xC0, 0xF0, 0x160, 0x1E0, NULL, 0x160, 0x1E0, 4, NULL};
 static SFADXT_PARA mwsfd_adxtpara = {0x5DCC, 0x120, NULL, 2, 0xBB80, 0xC1C0, NULL};
+
+/* the size of a pack in the files to be played */
 static Sint32 mwsfd_packsize = 0x800;
 
-/* user-supplied frame buffers (mwPlySetFrmBuf): their number, 0 for none, and their size */
+/* user-supplied frame buffers (mwPlySetDecodeOutBuf): their number, 0 for none, and their size */
 static Sint32 mwsfdcre_bufnum = 0;
 static Sint32 mwsfdcre_bufsize = 0;
 
@@ -104,54 +88,56 @@ static Sint32 adxwk;         /* ADXT work */
 static Sint32 adxibuf;       /* ADXT input ring buffer */
 
 /* user-supplied frame buffers: two reference frames, then the decoded frames */
-static void *mwsfdcre_bufptr[16];
+static Uint8 *mwsfdcre_bufptr[16];
 
-static Sint32 mwsfcre_ConvBufFmtFromMwsfd(Sint32 buffmt);
+static Sint32 mwsfcre_ConvBufFmtFromMwsfd(MwsfdBufFmt buffmt);
 static Bool mwsfcre_IsUseAdxt(Sint32 ftype);
-static void mwsfcre_SetupInnerPicUsrBuf(MWPLY mwply, void *buf, Sint32 bsize, Sint32 usize);
-static Sint32 mwsfcre_IsOkUsrMalloc(MWSFD_CRPRM *cprm);
-static void mwsfcre_InitMemMng(MWPLY mwply, MWSFD_CRPRM *cprm);
-static Bool mwsfcre_IsOkCprm(MWSFD_CRPRM *cprm);
-static void mwsfcre_DestroyPly(MWPLY mwply);
-static void *MWSFD_Malloc(MWPLY mwply, Sint32 size);
-static void *mwsfcre_OrgMalloc(MWPLY mwply, Sint32 size);
+static void mwsfcre_SetupInnerPicUsrBuf(MWPLY_OBJ *mwply, void *buf, Sint32 bsize, Sint32 usize);
+static Sint32 mwsfcre_IsOkUsrMalloc(MwsfdCrePrm *cprm);
+static void mwsfcre_InitMemMng(MWPLY_OBJ *mwply, MwsfdCrePrm *cprm);
+static Sint32 mwsfcre_MallocCompoWork(MWPLY_OBJ *mwply);
+static Bool mwsfcre_IsOkCprm(MwsfdCrePrm *cprm);
+static Sint32 mwsfcre_DecideFtypeByHdrInf(SFD_CREINF *creinf);
+static Bool mwsfdcre_IsPlayableByHdrInf(MwsfdHdrInf *hdrinf);
+void *MWSFD_Malloc(MWPLY_OBJ *mwply, Sint32 size);
+static void *mwsfcre_OrgMalloc(MWPLY_OBJ *mwply, Sint32 size);
 static void *mwsfcre_UsrMalloc(Sint32 size);
-static void mwsfcre_OrgFree(MWPLY mwply, void *ptr);
+static void mwsfcre_OrgFree(MWPLY_OBJ *mwply, void *ptr);
 static void mwsfcre_UsrFree(void *ptr);
-static void mwsfcre_AllFree(MWPLY mwply);
-static void mwsfcre_IncMallocCnt(MWPLY mwply);
-static void mwsfcre_DecMallocCnt(MWPLY mwply);
-static Sint32 mwsfcre_GetMallocCnt(MWPLY mwply);
+static void mwsfcre_AllFree(MWPLY_OBJ *mwply);
+static void mwsfcre_IncMallocCnt(MWPLY_OBJ *mwply);
+static void mwsfcre_DecMallocCnt(MWPLY_OBJ *mwply);
+static Sint32 mwsfcre_GetMallocCnt(MWPLY_OBJ *mwply);
 
 /* Component buffer sizes of a file type, from the creation parameters: the file stream joint ring
- * buffer (nsec seconds of the maximum bit rate, in whole 2048-byte sectors), the system, video and
+ * buffer (a second of data for each stream, in whole 2048-byte sectors), the system, video and
  * audio input buffers and the ADXT buffers. (PS2 0x19A0D8) */
-static void mwsfcre_CalcWorkStmBuf(MWSFD_CRPRM *cprm, Sint32 *sjbsiz, Sint32 *sibsiz,
+static void mwsfcre_CalcWorkStmBuf(MwsfdCrePrm *cprm, Sint32 *sjbsiz, Sint32 *sibsiz,
                                    Sint32 *vibsiz, Sint32 *aibsiz, Sint32 *adxibsiz,
                                    Sint32 *adxwksiz) {
-    Sint32 mode = cprm->mode;
-    Sint32 nsec = cprm->nsec;
+    Sint32 ftype = cprm->ftype;
+    Sint32 max_stm = cprm->max_stm;
     Sint32 bps = cprm->max_bps;
 
-    if (nsec <= 0) {
-        nsec = 1;
+    if (max_stm <= 0) {
+        max_stm = 1;
     }
-    if (mode == MWSFD_FTYPE_MPV) {
-        *sjbsiz = nsec * (bps / 8 / 0x800 * 0x800);
+    if (ftype == MWSFD_FTYPE_MPV) {
+        *sjbsiz = max_stm * (bps / 8 / 0x800 * 0x800);
         *sibsiz = 0;
         *vibsiz = 0;
         *aibsiz = 0;
         *adxibsiz = 0;
         *adxwksiz = 0;
-    } else if (mode == MWSFD_FTYPE_VONLYSFD) {
-        *sjbsiz = nsec * (bps / 8 / 0x800 * 0x800);
+    } else if (ftype == MWSFD_FTYPE_VONLYSFD) {
+        *sjbsiz = max_stm * (bps / 8 / 0x800 * 0x800);
         *sibsiz = 0;
         *vibsiz = bps / 8 / 0x800 * 0x800 / 2 + 0x800;
         *aibsiz = 0;
         *adxibsiz = 0;
         *adxwksiz = 0;
     } else {
-        *sjbsiz = nsec * (bps / 8 / 0x800 * 0x800);
+        *sjbsiz = max_stm * (bps / 8 / 0x800 * 0x800);
         *sibsiz = 0;
         *vibsiz = bps / 8 / 0x800 * 0x800 / 2 + 0x800;
         *aibsiz = 0x5DCC;
@@ -162,7 +148,7 @@ static void mwsfcre_CalcWorkStmBuf(MWSFD_CRPRM *cprm, Sint32 *sjbsiz, Sint32 *si
 
 /* Maximum picture size and the size of its chroma planes: half the picture, the width rounded up to
  * 32 bytes. (PS2 0x19A1C0) */
-static void mwsfcre_CalcFrmRes(MWSFD_CRPRM *cprm, Sint32 *width, Sint32 *height, Sint32 *cwidth,
+static void mwsfcre_CalcFrmRes(MwsfdCrePrm *cprm, Sint32 *width, Sint32 *height, Sint32 *cwidth,
                                Sint32 *cheight) {
     Sint32 w = cprm->max_width;
     Sint32 h = cprm->max_height;
@@ -175,7 +161,7 @@ static void mwsfcre_CalcFrmRes(MWSFD_CRPRM *cprm, Sint32 *width, Sint32 *height,
 
 /* Sizes of the two reference frame buffers and of the decoded frame buffers that come from the
  * component work: none when the user supplied frame buffers. (PS2 0x19A210) */
-static void mwsfcre_CalcWorkFrmBuf(MWSFD_CRPRM *cprm, Sint32 *rfbsiz, Sint32 *tabsiz) {
+static void mwsfcre_CalcWorkFrmBuf(MwsfdCrePrm *cprm, Sint32 *rfbsiz, Sint32 *tabsiz) {
     Sint32 width;
     Sint32 height;
     Sint32 cwidth;
@@ -199,25 +185,25 @@ static void mwsfcre_CalcWorkFrmBuf(MWSFD_CRPRM *cprm, Sint32 *rfbsiz, Sint32 *ta
 
 /* Converts the creation buffer format to the SFD frame buffer format (0 and 3 are planar).
  * (PS2 0x19A310) */
-static Sint32 mwsfcre_ConvBufFmtFromMwsfd(Sint32 buffmt) {
+static Sint32 mwsfcre_ConvBufFmtFromMwsfd(MwsfdBufFmt buffmt) {
     Sint32 fmt;
 
     switch (buffmt) {
-    case 0:
-        fmt = 3;
+    case MWSFD_BUFFMT_DEFAULT:
+        fmt = SFD_BUFFMT_PLN_YCC420;
         break;
-    case 1:
-        fmt = 1;
+    case MWSFD_BUFFMT_MB_YCC420:
+        fmt = SFD_BUFFMT_MB_YCC420;
         break;
-    case 2:
-        fmt = 2;
+    case MWSFD_BUFFMT_MB_ARGB8888:
+        fmt = SFD_BUFFMT_MB_ARGB8888;
         break;
-    case 3:
-        fmt = 3;
+    case MWSFD_BUFFMT_PLN_YCC420:
+        fmt = SFD_BUFFMT_PLN_YCC420;
         break;
     default:
         MWSFSVM_Error("E206011: MwsfdCrePrm: illigal buffmt.");
-        fmt = 3;
+        fmt = SFD_BUFFMT_PLN_YCC420;
         break;
     }
     return fmt;
@@ -225,7 +211,7 @@ static Sint32 mwsfcre_ConvBufFmtFromMwsfd(Sint32 buffmt) {
 
 /* Sizes of the SFD handle work and of a block of unknown use (0x700; the PlayStation 2 release sets
  * 0x100 and 0x600 through two pointers); returns their sum. cprm is not used. (PS2 0x19A360) */
-static Sint32 mwsfcre_CalcWorkCtrl(MWSFD_CRPRM *cprm, Sint32 *hnwksiz, Sint32 *xwksiz) {
+static Sint32 mwsfcre_CalcWorkCtrl(MwsfdCrePrm *cprm, Sint32 *hnwksiz, Sint32 *xwksiz) {
     *hnwksiz = MWSFD_HNWORK_SIZE;
     *xwksiz = 0x700;
     return *hnwksiz + *xwksiz;
@@ -237,7 +223,7 @@ static Sint32 mwsfcre_GetMaxFname(void) {
 }
 
 /* Component work mwsfcre_CreateSfd takes. (PS2 0x19A398) */
-Sint32 mwPlyCalcWorkSfd(MWSFD_CRPRM *cprm) {
+Sint32 mwPlyCalcWorkSfd(MwsfdCrePrm *cprm) {
     Sint32 sjbsiz;
     Sint32 sibsiz;
     Sint32 vibsiz;
@@ -261,9 +247,9 @@ Sint32 mwPlyCalcWorkSfd(MWSFD_CRPRM *cprm) {
            hnsiz + fnamesiz;
 }
 
-/* Work of the frame converter handle plus, for a layout that uses it, the additional-info ring.
+/* Work of the frame converter handle plus, for a mode that uses it, the additional-info ring.
  * (PS2 0x19A450) */
-static Sint32 mwPlyCalcWorkCompo(MWSFD_CRPRM *cprm) {
+Sint32 mwPlyCalcWorkCompo(MwsfdCrePrm *cprm) {
     Sint32 size = MWSFSFX_CalcHnWorkSiz(cprm->max_width, cprm->max_height);
 
     if (MWSFTAG_IsUseAinfSj(cprm) == TRUE) {
@@ -274,7 +260,7 @@ static Sint32 mwPlyCalcWorkCompo(MWSFD_CRPRM *cprm) {
 
 /* Total component work a player of the creation parameters needs: the SFD buffers plus the frame
  * converter. The caller allocates this much and passes it back as cprm->work. (PS2 0x19A4A8) */
-Sint32 mwPlyCalcWorkCprmSfd(MWSFD_CRPRM *cprm) {
+Sint32 mwPlyCalcWorkCprmSfd(MwsfdCrePrm *cprm) {
     Sint32 sfdsiz;
     Sint32 sfxsiz;
 
@@ -287,23 +273,24 @@ Sint32 mwPlyCalcWorkCprmSfd(MWSFD_CRPRM *cprm) {
     return sfdsiz + sfxsiz;
 }
 
-/* Makes the players created next use the caller's frame buffers instead of component work. The
- * linker removed it from the game; written after the PlayStation 2 release. (PS2 0x19A508) */
-void mwPlySetFrmBuf(Sint32 num, Sint32 size, void **buf) {
+/* Makes the players created next use the caller's frame buffers instead of component work. CRI's
+ * header for a later version mentions this function as one that the creation parameters have
+ * replaced. (PS2 0x19A508) */
+void mwPlySetDecodeOutBuf(Sint32 bufnum, Sint32 bufsize, Uint8 **bufptr) {
     Sint32 i;
 
-    mwsfdcre_bufnum = num;
-    mwsfdcre_bufsize = size;
-    /* (sic) num is not checked against the 16 entries. */
-    for (i = 0; i < num; i++) {
-        mwsfdcre_bufptr[i] = buf[i];
+    mwsfdcre_bufnum = bufnum;
+    mwsfdcre_bufsize = bufsize;
+    /* (sic) bufnum is not checked against the 16 entries. */
+    for (i = 0; i < bufnum; i++) {
+        mwsfdcre_bufptr[i] = bufptr[i];
     }
 }
 
 /* Tells the SFD handle where the stream joint of the play gets its data: the memory buffer of a
  * play from memory (kind 1), the ring buffer of the file stream joint (kind 0), or the supply
  * given with the joint. (PS2 0x19A558) */
-void MWSFCRE_SetSupplySj(MWPLY mwply) {
+void MWSFCRE_SetSupplySj(MWPLY_OBJ *mwply) {
     SFBUF_SUP sup;
     SJ sj = mwply->sji;
     SFD sfd = mwply->sfd;
@@ -321,9 +308,9 @@ void MWSFCRE_SetSupplySj(MWPLY mwply) {
     } else if (sj == mwply->file_sj) {
         sup.kind = 0;
         sup.sj = sj;
-        sup.ofst = mwply->x1c4;
-        sup.size = mwply->flow_nsct;
-        sup.xsize = mwply->x1cc;
+        sup.ofst = mwply->sisj_adr;
+        sup.size = mwply->sisj_size;
+        sup.xsize = mwply->sisj_xsize;
         sup.x14 = 0;
     } else {
         sup.kind = mwply->sup_kind;
@@ -342,7 +329,7 @@ void MWSFCRE_SetSupplySj(MWPLY mwply) {
 /* Takes the two reference frame buffers: user frame buffers 0 and 1 or two component allocations.
  * Returns 0, or -1 when a buffer is missing. The two sizes are equal here, but both are tested; the
  * PlayStation 2 release has a different size for each. (PS2 0x19A628) */
-Sint32 mwsfcre_MallocRfb(MWPLY mwply, MWSFD_CRPRM *cprm, void **rfbbuf) {
+static Sint32 mwsfcre_MallocRfb(MWPLY_OBJ *mwply, MwsfdCrePrm *cprm, void **rfbbuf) {
     Sint32 ret = 0;
     Sint32 fsize[2];
 
@@ -369,7 +356,7 @@ Sint32 mwsfcre_MallocRfb(MWPLY mwply, MWSFD_CRPRM *cprm, void **rfbbuf) {
 
 /* Takes the decoded frame buffers: user frame buffers 2.. or one component allocation per frame.
  * Returns 0, or -1 when a buffer is missing. (PS2 0x19A738) */
-static Sint32 mwsfcre_MallocTab(MWPLY mwply, MWSFD_CRPRM *cprm, void **frmtbl) {
+static Sint32 mwsfcre_MallocTab(MWPLY_OBJ *mwply, MwsfdCrePrm *cprm, void **frmtbl) {
     Sint32 width;
     Sint32 height;
     Sint32 nfrm;
@@ -409,8 +396,8 @@ static Sint32 mwsfcre_MallocTab(MWPLY mwply, MWSFD_CRPRM *cprm, void **frmtbl) {
 /* Creates the SFD decoder handle of a player: decides the component buffer sizes, takes them from
  * the component work and fills in the creation parameters of the file type. NULL on failure.
  * (PS2 0x19A8A0) */
-static SFD mwsfcre_CreateSfd(MWPLY mwply, MWSFD_CRPRM *cprm) {
-    Sint32 mode = cprm->mode;
+static SFD mwsfcre_CreateSfd(MWPLY_OBJ *mwply, MwsfdCrePrm *cprm) {
+    Sint32 ftype = cprm->ftype;
     void *adxibuf_p;
     void *adxwk_p;
     Sint32 nfrm = cprm->nfrm_pool_wk;
@@ -445,7 +432,7 @@ static SFD mwsfcre_CreateSfd(MWPLY mwply, MWSFD_CRPRM *cprm) {
     cwk2 = MWSFD_Malloc(mwply, sjb + 0x40);
     rfbret = mwsfcre_MallocRfb(mwply, cprm, rfbbuf);
     frmret = mwsfcre_MallocTab(mwply, cprm, frmtbl);
-    if (mwsfcre_IsUseAdxt(mode) == TRUE) {
+    if (mwsfcre_IsUseAdxt(ftype) == TRUE) {
         adxibuf_p = MWSFD_Malloc(mwply, adxibuf);
         adxwk_p = MWSFD_Malloc(mwply, adxwk);
     } else {
@@ -463,7 +450,7 @@ static SFD mwsfcre_CreateSfd(MWPLY mwply, MWSFD_CRPRM *cprm) {
         mwsfcre_AllFree(mwply);
         return NULL;
     }
-    if (mwsfcre_IsUseAdxt(mode) == TRUE) {
+    if (mwsfcre_IsUseAdxt(ftype) == TRUE) {
         if (adxibuf_p == NULL || adxwk_p == NULL) {
             MWSFSVM_Error("E4041301: not enough work");
             mwsfcre_AllFree(mwply);
@@ -476,34 +463,40 @@ static SFD mwsfcre_CreateSfd(MWPLY mwply, MWSFD_CRPRM *cprm) {
     mwsfd_mpvpara.cheight = ch;
     mwsfd_mpvpara.width = w;
     mwsfd_mpvpara.height = h;
-    mwsfd_mpvpara.rfb_base = 0;
+    mwsfd_mpvpara.rfb_base = NULL;
     mwsfd_mpvpara.max_width = w;
     mwsfd_mpvpara.max_height = h;
     mwsfd_mpvpara.nfrm = nfrm;
-    mwsfd_mpvpara.ta_base = 0;
+    mwsfd_mpvpara.ta_base = NULL;
     mwsfd_adxtpara.buf = adxibuf_p;
     mwsfd_adxtpara.work = adxwk_p;
-    switch (mode) {
+    switch (ftype) {
     case MWSFD_FTYPE_SFD:
         crepara = mwsfd_sfdmps_crepara;
-        mwply->x1c4 = mwsfd_sisjadr;
-        mwply->flow_nsct = sjb - mwsfd_packsize;
-        mwply->x1cc = mwsfd_packsize;
+        mwply->sisj_adr = mwsfd_sisjadr;
+        mwply->sisj_size = sjb - mwsfd_packsize;
+        mwply->sisj_xsize = mwsfd_packsize;
         break;
     case MWSFD_FTYPE_MPV:
         crepara = mwsfd_sfdmpv_crepara;
-        mwply->x1c4 = mwsfd_sisjadr;
-        mwply->flow_nsct = sjb - 0x800;
-        mwply->x1cc = 0x800;
+        mwply->sisj_adr = mwsfd_sisjadr;
+        mwply->sisj_size = sjb - 0x800;
+        mwply->sisj_xsize = 0x800;
         break;
     case MWSFD_FTYPE_VONLYSFD:
         crepara = mwsfd_vonlysfd_crepara;
-        mwply->x1c4 = mwsfd_sisjadr;
-        mwply->flow_nsct = sjb - mwsfd_packsize;
-        mwply->x1cc = mwsfd_packsize;
+        mwply->sisj_adr = mwsfd_sisjadr;
+        mwply->sisj_size = sjb - mwsfd_packsize;
+        mwply->sisj_xsize = mwsfd_packsize;
         break;
     default:
-        /* (sic) For any other type trif_tbl, size[3] to size[6] and x24 stay uninitialised. */
+        /* (sic) For any other type the original goes on with trif_tbl and size[3] to size[7]
+         * unset. */
+#ifndef SHADOW_MATCHING
+        MWSFLIB_SetErrCode(-0x131);
+        MWSFSVM_Error("E20010703C mwPlyCreateSofdec: create error");
+        return NULL;
+#endif
         break;
     }
     crepara.unit = mwsfd_packsize;
@@ -522,7 +515,7 @@ static SFD mwsfcre_CreateSfd(MWPLY mwply, MWSFD_CRPRM *cprm) {
     crepara.hnwork = hnwork_p;
     crepara.hnwksiz = hnwksiz;
     SFD_SetMpvParaTbl(&mwsfd_mpvpara, rfbbuf, frmtbl);
-    switch (mode) {
+    switch (ftype) {
     case MWSFD_FTYPE_SFD:
         SFD_SetAdxtPara(&mwsfd_adxtpara);
         break;
@@ -566,7 +559,7 @@ static Bool mwsfcre_IsUseAdxt(Sint32 ftype) {
 }
 
 /* Makes a block of component work the player's picture user data buffer. (PS2 0x19B030) */
-static void mwsfcre_SetupInnerPicUsrBuf(MWPLY mwply, void *buf, Sint32 bsize, Sint32 usize) {
+static void mwsfcre_SetupInnerPicUsrBuf(MWPLY_OBJ *mwply, void *buf, Sint32 bsize, Sint32 usize) {
     MWSFD_PICUSR *picusr = &mwply->picusr;
 
     picusr->buf = buf;
@@ -577,7 +570,7 @@ static void mwsfcre_SetupInnerPicUsrBuf(MWPLY mwply, void *buf, Sint32 bsize, Si
 
 /* Gives the SFD handle the player's picture user data buffer (at creation, and again in
  * MWSFCRE_ResetSfdHn). (PS2 0x19B048) */
-static void mwsfcre_AttachPicUsrBuf(MWPLY mwply) {
+static void mwsfcre_AttachPicUsrBuf(MWPLY_OBJ *mwply) {
     MWSFD_PICUSR *picusr;
     Uint8 *buf;
     Sint32 usize;
@@ -604,64 +597,66 @@ static void mwsfcre_AttachPicUsrBuf(MWPLY mwply) {
  * linker removed it from the game except for its error text; written after the PlayStation 2
  * release, with the buffer count of mwsfcre_AttachPicUsrBuf (that release has one more).
  * (PS2 0x19B130) */
-void mwPlyAttachPicUsrBuf(MWPLY mwply, void *buf, Sint32 bsize, Sint32 usize) {
-    MWSFD_PICUSR *picusr = &mwply->user_picusr;
+void mwPlyAttachPicUsrBuf(MWPLY mwply, void *bufptr, Sint32 bufsize, Sint32 size1pic) {
+    MWPLY_OBJ *obj = mwply;
+    MWSFD_PICUSR *picusr = &obj->user_picusr;
 
-    if (buf == NULL) {
+    if (bufptr == NULL) {
         picusr->buf = NULL;
         picusr->bsize = 0;
         picusr->usize = 0;
-        mwply->picusr_ptr = &mwply->picusr;
+        obj->picusr_ptr = &obj->picusr;
     } else {
-        if (bsize < (mwply->prm.nfrm_pool_wk + 3) * usize) {
+        if (bufsize < (obj->prm.nfrm_pool_wk + 3) * size1pic) {
             MWSFSVM_Error("E02120503: mwPlyAttachPicUsrBuf(): bufsize is short.");
             return;
         }
-        picusr->buf = buf;
-        picusr->bsize = bsize;
-        picusr->usize = usize;
-        mwply->picusr_ptr = picusr;
+        picusr->buf = bufptr;
+        picusr->bsize = bufsize;
+        picusr->usize = size1pic;
+        obj->picusr_ptr = picusr;
     }
-    mwsfcre_AttachPicUsrBuf(mwply);
+    mwsfcre_AttachPicUsrBuf(obj);
 }
 
 /* Destroys the SFD handle. (PS2 0x19B1A8) */
-static void MWSFCRE_DestroySfd(SFD sfd) {
+void MWSFCRE_DestroySfd(SFD sfd) {
     if (SFD_Destroy(sfd) != 0) {
         MWSFLIB_SetErrCode(-0x132);
         MWSFSVM_Error("E20010703E MWSFCRE_DestroySfd: ");
     }
 }
 
-/* Sets the conditions of a new SFD handle. Three of them (0x2D, 0x2C and 0x2A) take the library's
- * frame pool size scaled by its x08 setting and by 1000, rounded to the nearest integer. cprm is
- * not used. (PS2 0x19B1F0) */
-static void MWSFCRE_SetCondSfd(MWPLY mwply, MWSFD_CRPRM *cprm, Sint32 x08, Sint32 npool) {
+/* Sets the conditions of a new SFD handle. Three of them (0x2D, 0x2C and 0x2A) take the delay of a
+ * picture in thousandths of a vsync, rounded to the nearest integer. cprm is not used.
+ * (PS2 0x19B1F0) */
+void MWSFCRE_SetCondSfd(MWPLY_OBJ *mwply, MwsfdCrePrm *cprm, Sint32 disp_cycle,
+                        Sint32 disp_latency) {
     SFD sfd = mwply->sfd;
     Float32 ftime;
     Sint32 itime;
     Sint32 cond;
 
-    SFD_SetCond(sfd, 8, 0);
-    SFD_SetCond(sfd, 1, 1);
-    SFD_SetCond(sfd, 0, 0);
-    SFD_SetCond(sfd, 0x17, 4);
-    ftime = (Float32)(x08 * npool * 1000) + 0.5f;
+    SFD_SetCond(sfd, SFD_COND_KEEP_SUP, 0);
+    SFD_SetCond(sfd, SFD_COND_MPV_COND2, 1);
+    SFD_SetCond(sfd, SFD_COND_ERR_RECOVER, 0);
+    SFD_SetCond(sfd, SFD_COND_NUM_PREP_FRM, 4);
+    ftime = (Float32)(disp_cycle * disp_latency * 1000) + 0.5f;
     itime = (Sint32)ftime;
     cond = ((Float32)itime > ftime) ? itime - 1 : itime;
-    SFD_SetCond(sfd, 0x2D, cond);
-    SFD_SetCond(sfd, 0x2C, cond);
-    SFD_SetCond(sfd, 0x2A, cond);
-    SFD_SetCond(sfd, 0xF, 2);
-    SFD_SetCond(sfd, 0x33, 0);
-    SFD_SetCond(sfd, 0xE, 0);
-    SFD_SetCond(sfd, 0x1C, 0);
-    SFD_SetMpvCond(sfd, 5, 0);
+    SFD_SetCond(sfd, SFD_COND_START_WAIT, cond);
+    SFD_SetCond(sfd, SFD_COND_GETFRM_TIMING, cond);
+    SFD_SetCond(sfd, SFD_COND_DTIME, cond);
+    SFD_SetCond(sfd, SFD_COND_SYNCMODE, SFD_SYNCMODE_AUDIO);
+    SFD_SetCond(sfd, SFD_COND_STAGNANT_SEC, 0);
+    SFD_SetCond(sfd, SFD_COND_IGNORE_TIME, 0);
+    SFD_SetCond(sfd, SFD_COND_Y16, 0);
+    SFD_SetMpvCond(sfd, MPV_COND_ADJUST_Y16, 0);
 }
 
 /* Stops the SFD handle, installs the player's error function in it again and gives it the
  * picture user data buffer again, for a new play; 0, or -1 when that fails. (PS2 0x19B340) */
-Sint32 MWSFCRE_ResetSfdHn(MWPLY mwply) {
+Sint32 MWSFCRE_ResetSfdHn(MWPLY_OBJ *mwply) {
     SFD sfd;
 
     sfd = mwply->sfd;
@@ -682,8 +677,8 @@ Sint32 MWSFCRE_ResetSfdHn(MWPLY mwply) {
 }
 
 /* Creates the stream joint of the file stream on its ring buffer. (PS2 0x19B3D8) */
-static SJ mwsfcre_CreateSj(MWPLY mwply) {
-    return SJRBF_Create((void *)mwply->x1c4, mwply->flow_nsct, mwply->x1cc);
+static SJ mwsfcre_CreateSj(MWPLY_OBJ *mwply) {
+    return SJRBF_Create((void *)mwply->sisj_adr, mwply->sisj_size, mwply->sisj_xsize);
 }
 
 /* Creates a player handle from the creation parameters: takes one of the eight MWPLY slots, builds
@@ -691,9 +686,9 @@ static SJ mwsfcre_CreateSj(MWPLY mwply) {
  * creates the file and memory stream joints, the stream controller and load scheduler that feed the
  * file joint, the frame converter and the additional-info joint, and installs the Sofdec header
  * callback. Returns NULL with an error message on any failure. (PS2 0x19B400) */
-MWPLY mwPlyCreateSofdec(MWSFD_CRPRM *cprm) {
+MWPLY mwPlyCreateSofdec(MwsfdCrePrm *cprm) {
     MWSFD_LIBWORK *lw;
-    MWPLY mwply;
+    MWPLY_OBJ *mwply;
     SFD sfd;
     Sint32 sibsiz;
     Sint32 vibsiz;
@@ -738,30 +733,30 @@ MWPLY mwPlyCreateSofdec(MWSFD_CRPRM *cprm) {
     mwply->sfd = sfd;
     if (mwply->sfd == NULL) {
         MWSFSVM_Error("E2012 mwPlyCreate:can't create SFD");
-        mwSfdDestroy(mwply);
+        mwPlyDestroy(mwply);
         return NULL;
     }
     mwsfcre_AttachPicUsrBuf(mwply);
     mwsfcre_CalcWorkStmBuf(cprm, &sjbsiz, &sibsiz, &vibsiz, &aibsiz, &adxibsiz, &adxwksiz);
-    MWSFCRE_SetCondSfd(mwply, cprm, lw->x08, lw->nfrm_pool);
+    MWSFCRE_SetCondSfd(mwply, cprm, lw->iprm.disp_cycle, lw->iprm.disp_latency);
     mwply->file_sj = mwsfcre_CreateSj(mwply);
     if (mwply->file_sj == NULL) {
         MWSFSVM_Error("E2013 mwPlyCreate:can't create SJ");
-        mwSfdDestroy(mwply);
+        mwPlyDestroy(mwply);
         return NULL;
     }
     mwply->mem_sj = SJMEM_Create(NULL, 0);
     if (mwply->mem_sj == NULL) {
         MWSFSVM_Error("E2020 mwPlyCreate:can't create SJ");
-        mwSfdDestroy(mwply);
+        mwPlyDestroy(mwply);
         return NULL;
     }
     mwply->sjbsiz = sjbsiz;
     mwply->x38 = 1;
     mwply->dec_svr_flg = 0;
     mwply->stat = MWSFD_STAT_STOP;
-    mwply->compo_fix = cprm->compo;
-    mwply->compo = cprm->compo;
+    mwply->compo_fix = cprm->compo_mode;
+    mwply->compo = cprm->compo_mode;
     if (SFD_GetTrHn(sfd, SFADXT_TR, &mwply->adxt) != 0) {
         mwply->adxt = NULL;
     }
@@ -773,11 +768,11 @@ MWPLY mwPlyCreateSofdec(MWSFD_CRPRM *cprm) {
     mwply->sleep_bdr = 0;
     MWSFSVR_SetHnMwplySvrFlg(mwply, 0);
     MWSFSVR_SetHnSfdSvrFlg(mwply, 0);
-    mwply->noskip = 1;
+    mwply->frmsync = MWSFD_FRMSYNC_NONE;
     mwply->nskipdisp = 0;
     mwply->stm = MWSTM_Create(mwply->file_sj);
     if (mwply->stm == NULL) {
-        mwSfdDestroy(mwply);
+        mwPlyDestroy(mwply);
         return NULL;
     }
     MWSFPLY_SetFlowLimit(mwply);
@@ -785,21 +780,21 @@ MWPLY mwPlyCreateSofdec(MWSFD_CRPRM *cprm) {
     mwply->x74 = 0;
     LSC_SetStmHndl(mwply->lsc, mwply->stm);
     if (mwsfcre_MallocCompoWork(mwply) == -1) {
-        mwSfdDestroy(mwply);
+        mwPlyDestroy(mwply);
         return NULL;
     }
     sfx = MWSFSFX_Create(mwply->sfx_wk, mwply->sfx_wksiz, cprm->max_width, cprm->max_height);
     if (sfx == NULL) {
         MWSFSVM_Error("E201185: can't create SfxHn");
-        mwSfdDestroy(mwply);
+        mwPlyDestroy(mwply);
         return NULL;
     }
     mwply->sfx = sfx;
-    MWSFSFX_SetCompoMode(mwply, mwply->prm.compo);
+    MWSFSFX_SetCompoMode(mwply, mwply->prm.compo_mode);
     mwply->ainf_sj = MWSFTAG_CreateAinfSj(mwply);
     if (MWSFTAG_SetAinfSj(mwply) != 0) {
         MWSFSVM_Error("E201212 mwPlyCreate: can't set AddInfSJ");
-        mwSfdDestroy(mwply);
+        mwPlyDestroy(mwply);
         return NULL;
     }
     MWSFTAG_InitTagInf(mwply);
@@ -811,7 +806,7 @@ MWPLY mwPlyCreateSofdec(MWSFD_CRPRM *cprm) {
 
 /* -1 when the component work has to come from the library callbacks and one is not registered.
  * (PS2 0x19B788) */
-static Sint32 mwsfcre_IsOkUsrMalloc(MWSFD_CRPRM *cprm) {
+static Sint32 mwsfcre_IsOkUsrMalloc(MwsfdCrePrm *cprm) {
     MWSFD_LIBWORK *lw = MWSFLIB_GetLibWorkPtr();
     Sint32 ret = 0;
 
@@ -826,9 +821,9 @@ static Sint32 mwsfcre_IsOkUsrMalloc(MWSFD_CRPRM *cprm) {
     return ret;
 }
 
-/* Starts the component allocator on the caller's work (MWSFD_CRPRM.work / wksize): nothing used, no
+/* Starts the component allocator on the caller's work (MwsfdCrePrm.work / wksize): nothing used, no
  * blocks recorded. (PS2 0x19B7D8) */
-static void mwsfcre_InitMemMng(MWPLY mwply, MWSFD_CRPRM *cprm) {
+static void mwsfcre_InitMemMng(MWPLY_OBJ *mwply, MwsfdCrePrm *cprm) {
     MWSFD_CWK *cwk = &mwply->cwk;
     Sint32 i;
 
@@ -844,10 +839,10 @@ static void mwsfcre_InitMemMng(MWPLY mwply, MWSFD_CRPRM *cprm) {
 
 /* Checks the creation parameters: only the frame buffer formats 0 (default) and 3 (planar YCC
  * 4:2:0) are accepted, and the frame pool is limited to 14 frames. (PS2 0x19B830) */
-static Bool mwsfcre_IsOkCprm(MWSFD_CRPRM *cprm) {
+static Bool mwsfcre_IsOkCprm(MwsfdCrePrm *cprm) {
     Bool ret = TRUE;
 
-    if (cprm->buffmt != 0 && cprm->buffmt != 3) {
+    if (cprm->buffmt != MWSFD_BUFFMT_DEFAULT && cprm->buffmt != MWSFD_BUFFMT_PLN_YCC420) {
         MWSFSVM_Error("E3012102: Buffer format is invalid.");
         ret = FALSE;
     }
@@ -858,10 +853,10 @@ static Bool mwsfcre_IsOkCprm(MWSFD_CRPRM *cprm) {
     return ret;
 }
 
-/* Takes the work of the frame converter handle and, for a layout that uses it, the buffer of the
+/* Takes the work of the frame converter handle and, for a mode that uses it, the buffer of the
  * additional-info stream joint; -1 when the component work is too short. (PS2 0x19B8B8) */
-Sint32 mwsfcre_MallocCompoWork(MWPLY mwply) {
-    MWSFD_CRPRM *prm = &mwply->prm;
+static Sint32 mwsfcre_MallocCompoWork(MWPLY_OBJ *mwply) {
+    MwsfdCrePrm *prm = &mwply->prm;
     Sint32 size;
     void *wk;
 
@@ -890,70 +885,120 @@ Sint32 mwsfcre_MallocCompoWork(MWPLY mwply) {
     return 0;
 }
 
-/* Destroys the player. (PS2 0x19B980)
- *
- * Matching workaround: void * handle parameter with a typed local. In each of the seven expansions
- * in mwPlyCreateSofdec the original copies the handle to a second register (mr r30,r29), which the
- * conversion to the handle type gives; with an MWPLY parameter the copies are missing. Revisit when
- * the original declaration is known. */
-void mwSfdDestroy(void *hn) {
-    MWPLY mwply = hn;
-
-    mwsfcre_DestroyPly(mwply);
+/* Destroys the player. (PS2 0x19B980) */
+void mwPlyDestroy(MWPLY mwply) {
+    mwSfdDestroy(mwply);
 }
 
 /* Destroys the parts of the player: the decoder, the converter, the load scheduler, the stream
  * controller and the stream joints, then returns the component work and clears the handle.
  * (PS2 0x19B998) */
-static void mwsfcre_DestroyPly(MWPLY mwply) {
-    if (mwply == NULL) {
+void mwSfdDestroy(MWPLY mwply) {
+    MWPLY_OBJ *obj = mwply;
+
+    if (obj == NULL) {
         return;
     }
     mwSfdStopDec(mwply);
-    mwply->used = 0;
-    MWSFTAG_DestroyAinfSj(mwply);
-    if (mwply->sfx != NULL) {
-        MWSFSFX_Destroy(mwply->sfx);
+    obj->used = 0;
+    MWSFTAG_DestroyAinfSj(obj);
+    if (obj->sfx != NULL) {
+        MWSFSFX_Destroy(obj->sfx);
     }
-    if (mwply->lsc != NULL) {
-        LSC_Destroy(mwply->lsc);
+    if (obj->lsc != NULL) {
+        LSC_Destroy(obj->lsc);
     }
-    if (mwply->stm != NULL) {
-        MWSTM_Destroy(mwply->stm);
+    if (obj->stm != NULL) {
+        MWSTM_Destroy(obj->stm);
     }
-    if (mwply->file_sj != NULL) {
-        SJ_Destroy(mwply->file_sj);
+    if (obj->file_sj != NULL) {
+        SJ_Destroy(obj->file_sj);
     }
-    if (mwply->mem_sj != NULL) {
-        SJ_Destroy(mwply->mem_sj);
+    if (obj->mem_sj != NULL) {
+        SJ_Destroy(obj->mem_sj);
     }
-    if (mwply->sfd != NULL) {
-        MWSFCRE_DestroySfd(mwply->sfd);
+    if (obj->sfd != NULL) {
+        MWSFCRE_DestroySfd(obj->sfd);
     }
-    MWSST_Destroy(&mwply->sst);
-    mwsfcre_AllFree(mwply);
-    if (mwsfcre_GetMallocCnt(mwply) != 0) {
+    MWSST_Destroy(&obj->sst);
+    mwsfcre_AllFree(obj);
+    if (mwsfcre_GetMallocCnt(obj) != 0) {
         MWSFSVM_Error("E2053005: forgot free.");
     }
-    memset(mwply, 0, sizeof(MWPLY_OBJ));
-    mwply->used = 0;
+    memset(obj, 0, sizeof(MWPLY_OBJ));
+    obj->used = 0;
 }
 
-/* Matching workaround: stand-in for mwPlyGetHdrInf, which the linker removed from the game. Only
- * its two error texts remain in the original, between the component work allocator's text and the
- * destruction text. The PlayStation 2 release has the whole function, but two functions it calls to
- * analyse the stream (0x1A8210 and 0x19CF18; SFD_AnalyCreInf and MWSFFRM_AnalyTotalFrmNum in the
- * Resident Evil 4 version) are not in this game, and their records are not recovered. Revisit when
- * they are. (PS2 0x19BBC8) */
-static void mwsfdcre_StrippedGetHdrInf(void) {
-    MWSFSVM_Error("E204161: mwPlyGetHdrInf(): NULL pointer");
-    MWSFSVM_Error("E204162: mwPlyGetHdrInf(): bufsize error");
+/* For the players that are created from now on. (PS2 0x19BAA8) */
+void mwPlySetPackSize(Sint32 packsize) {
+    mwsfd_packsize = packsize;
+}
+
+/* Describes the movie whose file starts with the bsize bytes at buf; hdrinf->playable is FALSE when
+ * the player cannot play it. *hdrinf is cleared before the pointer is tested, as in the
+ * PlayStation 2 release. (PS2 0x19BBC8) */
+void mwPlyGetHdrInf(Sint8 *buf, Sint32 bsize, MwsfdHdrInf *hdrinf) {
+    MwsfdHdrInf inf;
+    SFD_CREINF creinf;
+
+    memset(&inf, 0, sizeof(MwsfdHdrInf));
+    memset(hdrinf, 0, sizeof(MwsfdHdrInf));
+    if (buf == NULL || hdrinf == NULL) {
+        MWSFSVM_Error("E204161: mwPlyGetHdrInf(): NULL pointer");
+        return;
+    }
+    if (bsize <= 0) {
+        MWSFSVM_Error("E204162: mwPlyGetHdrInf(): bufsize error");
+        return;
+    }
+    SFD_AnalyCreInf(buf, bsize, &creinf);
+    if (creinf.creatable != TRUE || creinf.avail != TRUE) {
+        *hdrinf = inf;
+        hdrinf->playable = FALSE;
+        return;
+    }
+    inf.ftype = mwsfcre_DecideFtypeByHdrInf(&creinf);
+    inf.width = creinf.width;
+    inf.height = creinf.height;
+    inf.fps = creinf.picrate;
+    inf.a_sfreq = creinf.sfreq;
+    inf.a_nch = creinf.nch;
+    MWSFFRM_AnalyTotalFrmNum(buf, bsize, &inf);
+    inf.playable = mwsfdcre_IsPlayableByHdrInf(&inf);
+    *hdrinf = inf;
+}
+
+/* The file type for the drivers that the file needs, 0 when the player has none for it.
+ * (PS2 0x19BD88) */
+static Sint32 mwsfcre_DecideFtypeByHdrInf(SFD_CREINF *creinf) {
+    Sint32 ftype = 0;
+
+    if (creinf->sd == NULL) {
+        if (creinf->vd != NULL && creinf->ad == NULL) {
+            ftype = MWSFD_FTYPE_MPV;
+        }
+    } else {
+        if (creinf->ad != NULL) {
+            ftype = MWSFD_FTYPE_SFD;
+        } else {
+            ftype = MWSFD_FTYPE_VONLYSFD;
+        }
+    }
+    return ftype;
+}
+
+/* Whether the player can play such a file. No code of this function is left in this game. The
+ * condition is that of the GameCube version in Resident Evil 4. The PlayStation 2 release (PS2
+ * 0x19BDD8) also refuses files with only a video stream and sampling rates other than 6, 12, 24 and
+ * 48 kHz. */
+static Bool mwsfdcre_IsPlayableByHdrInf(MwsfdHdrInf *hdrinf) {
+    return hdrinf->ftype != 0;
 }
 
 /* Takes size bytes of component work: from the user work when one was given, else through the
  * library's allocator callback. Every block is remembered so that it can be given back.
  * (PS2 0x19BE98) */
-static void *MWSFD_Malloc(MWPLY mwply, Sint32 size) {
+void *MWSFD_Malloc(MWPLY_OBJ *mwply, Sint32 size) {
     void *ptr;
 
     if (mwply->cwk_cnt >= MWSFD_CWK_NUM) {
@@ -976,7 +1021,7 @@ static void *MWSFD_Malloc(MWPLY mwply, Sint32 size) {
 }
 
 /* Takes size bytes of the user work, NULL when it is used up. (PS2 0x19BF38) */
-static void *mwsfcre_OrgMalloc(MWPLY mwply, Sint32 size) {
+static void *mwsfcre_OrgMalloc(MWPLY_OBJ *mwply, Sint32 size) {
     MWSFD_CWK *cwk = &mwply->cwk;
     void *ptr;
 
@@ -998,7 +1043,7 @@ static void *mwsfcre_UsrMalloc(Sint32 size) {
 }
 
 /* Gives back one block of component work. (PS2 0x19BFA8) */
-static void MWSFD_Free(MWPLY mwply, void *ptr) {
+void MWSFD_Free(MWPLY_OBJ *mwply, void *ptr) {
     if (mwply->cwk.buf != NULL) {
         mwsfcre_OrgFree(mwply, ptr);
     } else {
@@ -1008,7 +1053,7 @@ static void MWSFD_Free(MWPLY mwply, void *ptr) {
 }
 
 /* A block of the user work: nothing to free. (PS2 0x19BFF8) */
-static void mwsfcre_OrgFree(MWPLY mwply, void *ptr) {}
+static void mwsfcre_OrgFree(MWPLY_OBJ *mwply, void *ptr) {}
 
 /* Gives a block back through the release callback. (PS2 0x19C000) */
 static void mwsfcre_UsrFree(void *ptr) {
@@ -1018,7 +1063,7 @@ static void mwsfcre_UsrFree(void *ptr) {
 }
 
 /* Gives back every block of component work the player holds, the last one first. (PS2 0x19C038) */
-static void mwsfcre_AllFree(MWPLY mwply) {
+static void mwsfcre_AllFree(MWPLY_OBJ *mwply) {
     Sint32 i;
     void *ptr;
 
@@ -1032,14 +1077,14 @@ static void mwsfcre_AllFree(MWPLY mwply) {
 }
 
 /* The number of blocks the player holds. (PS2 0x19C098, 0x19C0A8 and 0x19C0B8) */
-static void mwsfcre_IncMallocCnt(MWPLY mwply) {
+static void mwsfcre_IncMallocCnt(MWPLY_OBJ *mwply) {
     mwply->cwk_cnt++;
 }
 
-static void mwsfcre_DecMallocCnt(MWPLY mwply) {
+static void mwsfcre_DecMallocCnt(MWPLY_OBJ *mwply) {
     mwply->cwk_cnt--;
 }
 
-static Sint32 mwsfcre_GetMallocCnt(MWPLY mwply) {
+static Sint32 mwsfcre_GetMallocCnt(MWPLY_OBJ *mwply) {
     return mwply->cwk_cnt;
 }

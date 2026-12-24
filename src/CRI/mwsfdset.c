@@ -1,51 +1,53 @@
-/* CRI Sofdec MW player handle accessors (mwsfdset.c): the SFD handle, conditions, flow limits and
- * the audio volume and state queries of a player handle.
+/* CRI Sofdec MW player (mwsfdset.c): settings and values of a player.
  *
- * Names follow the RE4 GameCube decompilation of the same file, except the ones the error messages
- * give (mwPlyGetOutVol, mwPlySetOutVol, mwPlyGetStat).
- *
- * Compiled with -inline auto,deferred: with deferred inlining the accessors inline
- * MWSFD_IsEnableHndl even where it is defined after them, and the functions are emitted in reverse
- * definition order.
- */
+ * The PlayStation 2 release has about sixty more functions in this file. The linker drops the
+ * messages of this file together with the functions, so this game only shows that a function behind
+ * mwPlyGetOutVol calls mwPlyGetSfdHn: the compiler wrote that function's message first. */
+#include <stddef.h>
+
 #include "CRI/mwsfd.h"
 #include "CRI/mwsfdsvm.h"
 #include "CRI/mwstm.h"
 
-/* The SFD handle of a player handle (0 for an invalid handle). */
-SFD mwPlyGetSfdHn(MWPLY mwply) {
+/* The decoder's handle, NULL for an invalid player handle. (PS2 0x19EFF8) */
+void *mwPlyGetSfdHn(MWPLY mwply) {
+    MWPLY_OBJ *obj = mwply;
+
     if (MWSFD_IsEnableHndl(mwply) != TRUE) {
         MWSFSVM_Error("E1122640: mwPlyGetSfdHn: handle is invalid.");
-        return 0;
+        return NULL;
     }
-    return mwply->sfd;
+    return obj->sfd;
 }
 
-/* Sets an SFD condition on the player's decoder (library-wide defaults without a handle). */
-void MWSFD_SetCond(MWPLY mwply, Sint32 id, Sint32 val) {
-    SFD_SetCond((mwply != 0) ? mwply->sfd : 0, id, val);
+/* Sets a condition of the player's decoder, without a handle the default for all.
+ * (PS2 0x19F4B8) */
+void MWSFD_SetCond(MWPLY_OBJ *mwply, Sint32 id, Sint32 val) {
+    SFD_SetCond((mwply != NULL) ? mwply->sfd : NULL, id, val);
 }
 
-/* Refill limits of the stream controller and the load scheduler. Both consumers use the values as
- * byte counts (ADXSTM_SetBufSize, and LSC_SetFlowLimit checks them against the scheduler buffer
- * size) although the parameters and MWPLY::flow_nsct are named for sectors. */
-void MWSFD_SetFlowLimit(MWPLY mwply, Sint32 min_nsct, Sint32 max_nsct) {
-    MWSTM_SetFlowLimit(mwply->stm, min_nsct, max_nsct);
-    MWSFLSC_SetFlowLimit(mwply, min_nsct);
+/* The stream controller and the load scheduler load when the joint has less than min bytes; the
+ * stream controller loads no more than max bytes at once. (PS2 0x19F518) */
+void MWSFD_SetFlowLimit(MWPLY_OBJ *mwply, Sint32 min, Sint32 max) {
+    MWSTM_SetFlowLimit(mwply->stm, min, max);
+    MWSFLSC_SetFlowLimit(mwply, min);
 }
 
-/* Non-NULL and in use. */
+/* Whether the handle is in use. (PS2 0x19F5C0) */
 Bool MWSFD_IsEnableHndl(MWPLY mwply) {
-    if (mwply == 0) {
+    MWPLY_OBJ *obj = mwply;
+
+    if (obj == NULL) {
         return FALSE;
     }
-    return mwply->used;
+    return obj->used;
 }
 
 /* State of the player: stop, prep, playing, play end or error; while the player thinks it is
  * playing the SFD state decides (playing or play end: playing, negative: error, otherwise still
- * preparing). */
-Sint32 mwPlyGetStat(MWPLY mwply) {
+ * preparing). (PS2 0x19F668) */
+MwsfdStat mwPlyGetStat(MWPLY mwply) {
+    MWPLY_OBJ *obj = mwply;
     Sint32 stat;
     Sint32 sfdstat;
 
@@ -54,9 +56,9 @@ Sint32 mwPlyGetStat(MWPLY mwply) {
         MWSFSVM_Error("W2004 mwPlyGetStat: handle is invalid");
         return MWSFD_STAT_STOP;
     }
-    stat = mwply->stat;
+    stat = obj->stat;
     if (stat == MWSFD_STAT_PLAYING) {
-        sfdstat = SFD_GetHnStat(mwply->sfd);
+        sfdstat = SFD_GetHnStat(obj->sfd);
         if (sfdstat == SFD_STAT_PLAYING || sfdstat == SFD_STAT_PLAYEND) {
             return MWSFD_STAT_PLAYING;
         }
@@ -68,38 +70,34 @@ Sint32 mwPlyGetStat(MWPLY mwply) {
     return stat;
 }
 
-/* Audio volume (1/10 dB) of the main and the side audio stream.
- * Matching workaround: the handle is taken as void * and tested before the conversion to MWPLY.
- * Testing the converted MWPLY changes mwPlySetOutVol by 28 words (120 bytes instead of 124) and
- * mwPlyGetOutVol by 38 words. Revisit when the original public prototype is known. */
-void mwPlySetOutVol(void *hn, Sint32 vol) {
-    MWPLY mwply = hn;
+/* Sets the volume of the main and the side audio stream in 1/10 dB. (PS2 0x19FB90) */
+void mwPlySetOutVol(MWPLY mwply, Sint32 vol) {
+    MWPLY_OBJ *obj = mwply;
 
-    if (MWSFD_IsEnableHndl(hn) != TRUE) {
+    if (MWSFD_IsEnableHndl(mwply) != TRUE) {
         MWSFSVM_Error("E1122605 mwPlySetOutVol: handle is invalid.");
         return;
     }
-    MWSFRNA_SetOutVol(mwply, vol);
-    MWSST_SetOutVol(&mwply->sst, vol);
+    MWSFRNA_SetOutVol(obj, vol);
+    MWSST_SetOutVol(&obj->sst, vol);
 }
 
-/* Audio volume of the main audio stream, or the side stream's when the main volume is 0 (0 dB)
- * and the two differ (0 without an SFD handle). Matching workaround: the handle is taken as void *
- * and tested before the conversion, as in mwPlySetOutVol. */
-Sint32 mwPlyGetOutVol(void *hn) {
-    MWPLY mwply = hn;
+/* The volume of the main audio stream, or the side stream's when the main one has 0 dB.
+ * (PS2 0x19FC00) */
+Sint32 mwPlyGetOutVol(MWPLY mwply) {
+    MWPLY_OBJ *obj = mwply;
     Sint32 vol;
     Sint32 sstvol;
 
-    if (MWSFD_IsEnableHndl(hn) != TRUE) {
+    if (MWSFD_IsEnableHndl(mwply) != TRUE) {
         MWSFSVM_Error("E1122606 mwPlyGetOutVol: handle is invalid.");
         return 0;
     }
-    if (mwply->sfd == 0) {
+    if (obj->sfd == NULL) {
         return 0;
     }
-    vol = MWSFRNA_GetOutVol(mwply);
-    sstvol = MWSST_GetOutVol(&mwply->sst);
+    vol = MWSFRNA_GetOutVol(obj);
+    sstvol = MWSST_GetOutVol(&obj->sst);
     if (vol == sstvol) {
         return vol;
     }
@@ -109,11 +107,22 @@ Sint32 mwPlyGetOutVol(void *hn) {
     return sstvol;
 }
 
-/* Matching workaround: stand-in for a function the linker stripped from the game. The body is not
- * the original's. The original pools mwPlyGetSfdHn's error text first; this never-called function
- * uses the same text and, defined last, is emitted first (reverse definition order). Without it
- * the literals land in the first-use order of the surviving functions (measured by compiling
- * without it). Revisit when the stripped code is known. */
-static void mwsfdset_Stripped(void) {
-    MWSFSVM_Error("E1122640: mwPlyGetSfdHn: handle is invalid.");
+/* Whether the decoder skips empty B pictures. (PS2 0x19FEC0) */
+void mwPlySetEmptyBpicSkip(MWPLY mwply, Bool sw) {
+    if (MWSFD_IsEnableHndl(mwply) != TRUE) {
+        MWSFSVM_Error("E1122627: mwPlySetEmptyBpicSkip: handle is invalid.");
+        return;
+    }
+    SFD_SetCond(mwPlyGetSfdHn(mwply), SFD_COND_DEC_EMPTY_BPIC, sw != TRUE);
+}
+
+/* The stream joint that the decoder reads the file from. (PS2 0x19FF40) */
+SJ mwPlyGetInputSj(MWPLY mwply) {
+    MWPLY_OBJ *obj = mwply;
+
+    if (MWSFD_IsEnableHndl(mwply) != TRUE) {
+        MWSFSVM_Error("E1122624: mwPlyGetInputSj: handle is invalid.");
+        return NULL;
+    }
+    return obj->file_sj;
 }

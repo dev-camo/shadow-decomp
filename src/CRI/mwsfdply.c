@@ -1,156 +1,103 @@
-/* CRI Sofdec MW player start, stop and pause (mwsfdply.c): the end-of-file notice to the decoder,
- * the stream flow limits, pausing and stopping the decoder, and starting a play from a file.
+/* CRI Sofdec MW player (mwsfdply.c): starts the playback of a file, of a file in a partition, of
+ * memory or of a joint, stops it and pauses it. A public function mwPlyX calls its worker mwSfdX
+ * and stands directly in front of it.
  *
- * Names follow the RE4 GameCube decompilation of the same file, where the functions come in this
- * order. This version names the pause function after its error messages (mwPlyPause) and keeps the
- * decoder stop (mwSfdStopDec) and the pause state query (mwPlyIsPause) in the linked executable;
- * the start from a stream joint or from memory and the stop with a handle check were removed by the
- * linker. The name of mwPlyIsPause is from an unstripped PS2 binary of Sonic Heroes.
- *
- * The original object also held functions the linker removed. Their error texts remain in
- * .rodata between the surviving functions' texts, which fixes the order of the definitions
- * below; the stand-ins that reproduce them are marked.
- */
+ * Results are kept in locals before they are tested: with the calls in the conditions, mwPlyStartSj
+ * would be small enough to be expanded in mwPlyStartAfs and mwPlyStartFnameRange, which would move
+ * the messages. */
 #include <stdio.h>
 #include <string.h>
 
+#include "CRI/adx_f.h"
 #include "CRI/mwsfd.h"
 #include "CRI/mwsfdsvm.h"
 #include "CRI/mwstm.h"
+#include "CRI/sj.h"
 
-/* Matching workaround: stand-in for mwPlyStartFnameRange, which the linker removed. Only the
- * order of its error texts is known, from the literals that stay in .rodata (the file name
- * length message is the one the file start shares with it); the body is not the original's.
- * Never called. The same holds for each stand-in below. Revisit when the stripped code is
- * known. */
-static void mwsfply_StrippedStartFnameRange(Uint32 ofst, Uint32 nsct) {
-    Char8 buf[32];
+static void mw_sfd_start_ex(MWPLY_OBJ *mwply);
+static void mwsfd_InitForStart(MWPLY_OBJ *mwply);
+void mwSfdStartMem(MWPLY mwply, void *addr, Sint32 len);
+void mwSfdStartSj(MWPLY mwply, SJ sj);
+void mwSfdStop(MWPLY mwply);
+void MWSFPLY_RecordFname(MWPLY_OBJ *mwply, const Char8 *fname);
+void MWSFPLY_ReqStartFname(MWPLY_OBJ *mwply, const Char8 *fname);
+void MWSFPLY_ReqStartFnameRange(MWPLY_OBJ *mwply, const Char8 *fname, Sint32 ofst, Sint32 nsct);
+void MWSFPLY_ReqStartAfs(MWPLY_OBJ *mwply, Sint32 patid, Sint32 fid);
 
-    MWSFSVM_Error("E407021: mwPlyStartFnameRange: handle is invalid.");
-    MWSFSVM_Error("E407022: mwPlyStartFnameRange: fname is NULL.");
-    MWSFSVM_Error("E211121: filename is longer.");
-    sprintf(buf, "%08x.%08x", ofst, nsct);
-    MWSFSVM_Error("E211151: ADXF_GetFnameRangeEx() faild.");
-}
+/* Puts the decoder in standby; -0x137 when it cannot. */
+Sint32 mwPlySfdStandby(MWPLY mwply) {
+    MWPLY_OBJ *obj = mwply;
+    Sint32 err;
 
-/* Ends the SFD supply once the file stream controller has read its whole range. */
-void mwPlyChkSupply(MWPLY mwply) {
-    ADXSTM stm = mwply->stm;
-    SFD sfd = mwply->sfd;
-
-    if (stm != 0 && MWSTM_GetStat(stm) == ADXSTM_STAT_END) {
-        SFD_TermSupply(sfd);
-    }
-}
-
-/* Passes MWSFD_SetFlowLimit 80% of the player's flow limit (flow_nsct) and the limit itself. */
-void MWSFPLY_SetFlowLimit(MWPLY mwply) {
-    Sint32 max_nsct = mwply->flow_nsct;
-
-    MWSFD_SetFlowLimit(mwply, (Sint32)(max_nsct * 0.8), max_nsct);
-}
-
-/* Matching workaround: stand-in, as above, for mwPlyStartAfs. */
-static void mwsfply_StrippedStartAfs(void) {
-    MWSFSVM_Error("E1122638: mwPlyStartAfs: handle is invalid.");
-}
-
-/* Pauses or resumes the decoder and the side audio stream. With the pause border set and mode 1
- * it first sleeps the decode server when the audio is on, or when that condition cannot be read.
- *
- * Matching workaround: the handle is taken as void * and converted to a typed local, as in
- * mwPlySetOutVol. With a typed parameter the handle and the pause switch exchange registers (16
- * differing words). Revisit when the original public prototype is known. */
-void mwPlyPause(void *hn, Sint32 sw) {
-    MWPLY mwply = hn;
-    SFD sfd;
-    Sint32 val;
-
-    if (MWSFD_IsEnableHndl(mwply) != TRUE) {
-        MWSFSVM_Error("E1122604 mwPlyPause; handle is invalid.");
-        return;
-    }
-    sfd = mwply->sfd;
-    if (mwply->pause_flg == 0 && sw == 0) {
-        return;
-    }
-    if (MWSFD_GetPauseBdr() == 1 && mwply->prm.mode == MWSFD_FTYPE_SFD) {
-        if (SFD_GetCond(sfd, SFD_COND_AUDIO_ON, &val) == 0) {
-            if (val == 1) {
-                mwlSfdSleepDecSvr(mwply);
-            }
-        } else {
-            mwlSfdSleepDecSvr(mwply);
-        }
-    }
-    if (SFD_Pause(sfd, sw) != 0) {
-        MWSFLIB_SetErrCode(-0x136);
-        MWSFSVM_Error("E2007 mwPlyPause; can't pause (%s)", (sw == 1) ? "ON" : "OFF");
-    }
-    MWSST_Pause(&mwply->sst, sw);
-    mwply->pause_flg = sw;
-}
-
-/* Matching workaround: stand-in, as above, for mwSfdStop. */
-static void mwsfply_StrippedSfdStop(void) {
-    MWSFSVM_Error("E1122602 mwSfdStop: handle is invalid.");
-}
-
-/* Stops the decoder side of the handle: the decoder, the side audio stream, the file stream
- * controller and the load scheduler. */
-void mwSfdStopDec(MWPLY mwply) {
-    SFD sfd = mwply->sfd;
-
-    if (sfd != NULL) {
-        mwlSfdSleepDecSvr(mwply);
-        mwply->stat = MWSFD_STAT_STOP;
-        mwply->sfd = NULL;
-        if (SFD_Stop(sfd) != 0) {
-            MWSFLIB_SetErrCode(-0x134);
-            MWSFSVM_Error("E2003 mwSfdStop:can't stop SFD");
-        }
-        mwply->sfd = sfd;
-        MWSST_Stop(&mwply->sst);
-        mwply->x2a0 = 0;
-        if (mwply->stm != NULL) {
-            MWSTM_ReqStop(mwply->stm);
-        }
-        if (mwply->lsc != NULL) {
-            LSC_Stop(mwply->lsc);
-        }
-    }
-}
-
-/* Puts the decoder in standby. */
-static inline void mwPlySfdStandby(MWPLY mwply) {
-    if (SFD_Standby(mwply->sfd) != 0) {
+    err = SFD_Standby(obj->sfd);
+    if (err != 0) {
         MWSFLIB_SetErrCode(-0x137);
         MWSFSVM_Error("E20010703F mwPlySfdStandby: ");
+        return -0x137;
     }
+    return 0;
+}
+
+/* Starts the decoder once it is in standby; -0x133 when it cannot. */
+Sint32 mwPlySfdStart(MWPLY mwply) {
+    MWPLY_OBJ *obj = mwply;
+    Sint32 err;
+
+    err = SFD_Start(obj->sfd);
+    if (err != 0) {
+        MWSFLIB_SetErrCode(-0x133);
+        MWSFSVM_Error("E20010703G mwPlySfdStart: ");
+        return -0x133;
+    }
+    return 0;
+}
+
+/* Whether the decoder is paused. An unknown state is reported and counts as not paused. */
+Bool mwPlyIsPause(MWPLY mwply) {
+    MWPLY_OBJ *obj = mwply;
+    Sint32 stat;
+
+    if (obj->sfd == NULL) {
+        return FALSE;
+    }
+    stat = SFD_GetPaStat(obj->sfd);
+    switch (stat) {
+    case 1:
+        return TRUE;
+    case 0:
+        return FALSE;
+    default:
+        MWSFSVM_Error("E10821A : Invalid value of SFD_GetPaStat : %d", stat);
+        break;
+    }
+    return FALSE;
 }
 
 /* Prepares the handle for a new play: resets the decoder handle and the additional information
  * stream joint, puts the decoder in standby and the side audio stream in pause, and marks the
  * play as preparing. Stops early, with the play state untouched, when a reset fails. */
-static inline void mw_sfd_start_ex(MWPLY mwply) {
-    /* The original makes this call here and does not use the result. */
-    MWSFLIB_GetLibWorkPtr();
-    if (mwply->sfd != NULL) {
-        if (MWSFCRE_ResetSfdHn(mwply) != 0) {
+static void mw_sfd_start_ex(MWPLY_OBJ *mwply) {
+    MWSFD_LIBWORK *libwork = MWSFLIB_GetLibWorkPtr(); /* unused, in the PS2 release as well */
+    SFD sfd = mwply->sfd;
+    Sint32 err;
+
+    if (sfd != NULL) {
+        err = MWSFCRE_ResetSfdHn(mwply);
+        if (err != 0) {
             MWSFSVM_Error("E0203263: mw_sfd_start_ex: RESET failed.");
             return;
         }
         MWSST_Reset(mwply);
         MWSFTAG_ResetAinfSj(mwply);
-        if (MWSFTAG_SetAinfSj(mwply) != 0) {
+        err = MWSFTAG_SetAinfSj(mwply);
+        if (err != 0) {
             MWSFSVM_Error("E201213 mw_sfd_start_ex: can't set AddInfSJ");
             return;
         }
         MWSFTAG_InitTagInf(mwply);
         MWSFFRM_InitSfhInfTable(mwply);
     }
-    mwply->ngetfrm = 0;
-    mwply->nrelfrm = 0;
+    mwsfd_InitForStart(mwply);
     mwPlySfdStandby(mwply);
     mwPlyPause(mwply, mwply->pause_flg);
     MWSST_Pause(&mwply->sst, 1);
@@ -161,52 +108,18 @@ static inline void mw_sfd_start_ex(MWPLY mwply) {
     mwply->frmapi = 0;
 }
 
-/* Matching workaround: stand-ins, as above, for the start from a stream joint (mwPlyStartSj,
- * which shares the start step with the file start) and the start from memory (mwPlyStartMem). */
-static void mwsfply_StrippedStartSj(MWPLY mwply) {
-    MWSFSVM_Error("E1122609 mwPlyStartSj: handle is invalid.");
-    mw_sfd_start_ex(mwply);
+static void mwsfd_InitForStart(MWPLY_OBJ *mwply) {
+    mwply->ngetfrm = 0;
+    mwply->nrelfrm = 0;
 }
 
-static void mwsfply_StrippedStartMem(void) {
-    MWSFSVM_Error("E1122610 mwPlyStartMem: handle is invalid.");
-    MWSFSVM_Error("E4111701 mwPlyStartMem: can't play file type MPV. Use memory file system(MFS).");
+void mwPlyStartFname(MWPLY mwply, const Char8 *fname) {
+    mwSfdStartFname(mwply, fname);
 }
 
-/* Starts a play from a file: stops the previous play, prepares the handle, takes over the file
- * name and asks the decode server to start the file stream. */
-void mwSfdStartFnameSub(MWPLY mwply, const Char8 *fname, Sint32 ofst, Sint32 nsct) {
-    mwply->sji = mwply->file_sj;
-    mwSfdStopDec(mwply);
-    mw_sfd_start_ex(mwply);
-    if ((Sint32)strlen(fname) > mwply->fname_siz) {
-        MWSFSVM_Error("E211121: filename is longer.");
-        strncpy(mwply->fname, fname, mwply->fname_siz);
-    } else {
-        strcpy(mwply->fname, fname);
-    }
-    mwply->dir = NULL;
-    mwply->ofst = 0;
-    mwply->nsct = ADXSTM_NSCT_INF;
-    mwply->stm_start_req = 1;
-    MWSFSEE_StartFnameSub1(mwply, ofst, nsct);
-    MWSFSEE_StartFnameSub2(mwply, ofst, nsct);
-}
-
-/* Matching workaround: #pragma dont_inline around mwSfdStartFname. Without it mwSfdStartFnameSub
- * is expanded into mwSfdStartFname and that into mwPlyStartFname (0x30C bytes each instead of
- * 0x84 and 0x20), although mwPlyPause and mwSfdStopDec are expanded into mwSfdStartFnameSub.
- * The pragma gives the same object as compiling the unit with -inline auto,level=2 (inlining two
- * calls deep) and no pragma; that flag does not fit the library as a whole (mwsfdsfx.c, sfd_mps.c
- * and mwsfdsvr.c change with it). Revisit when the original unit's inline settings are known. */
-#pragma dont_inline on
-
-/* Starts a play of the whole file fname.
- *
- * Matching workaround: the handle is taken as void *, as in mwPlyPause. With a typed parameter
- * the handle and the file name exchange registers (5 differing words). */
-void mwSfdStartFname(void *hn, const Char8 *fname) {
-    MWPLY mwply = hn;
+/* Starts a play of the whole file fname. */
+void mwSfdStartFname(MWPLY mwply, const Char8 *fname) {
+    MWPLY_OBJ *obj = mwply;
 
     if (MWSFD_IsEnableHndl(mwply) != TRUE) {
         MWSFSVM_Error("E1122601: mwPlyStartFname: handle is invalid.");
@@ -216,41 +129,249 @@ void mwSfdStartFname(void *hn, const Char8 *fname) {
         MWSFSVM_Error("E10915C: mwPlyStartFname: fname is NULL.");
         return;
     }
-    mwSfdStartFnameSub(mwply, fname, 0, -1);
-}
-#pragma dont_inline off
-
-/* The name is inferred from the error text above: the entry the game calls. */
-void mwPlyStartFname(MWPLY mwply, const Char8 *fname) {
-    mwSfdStartFname(mwply, fname);
+    mwSfdStartFnameSub(obj, fname, 0, -1);
 }
 
-/* Whether the decoder is paused: 0 or 1; other states are reported and 0. */
-Sint32 mwPlyIsPause(MWPLY mwply) {
-    Sint32 stat;
-
-    if (mwply->sfd == NULL) {
-        return 0;
-    }
-    stat = SFD_GetPaStat(mwply->sfd);
-    switch (stat) {
-    case 1:
-        return 1;
-    case 0:
-        return 0;
-    default:
-        MWSFSVM_Error("E10821A : Invalid value of SFD_GetPaStat : %d", stat);
-        break;
-    }
-    return 0;
+/* Starts a play from a file: stops the previous play, prepares the handle, takes over the file
+ * name and asks the decode server to start the file stream. */
+void mwSfdStartFnameSub(MWPLY_OBJ *mwply, const Char8 *fname, Sint32 ofst, Sint32 nsct) {
+    mwply->sji = mwply->file_sj;
+    mwSfdStopDec(mwply);
+    mw_sfd_start_ex(mwply);
+    MWSFPLY_ReqStartFname(mwply, fname);
+    MWSFSEE_StartFnameSub1(mwply, ofst, nsct);
+    MWSFSEE_StartFnameSub2(mwply, ofst, nsct);
 }
 
-/* Starts the decoder once it is in standby; -0x133 when it cannot. */
-Sint32 mwPlySfdStart(MWPLY mwply) {
-    if (SFD_Start(mwply->sfd) != 0) {
-        MWSFLIB_SetErrCode(-0x133);
-        MWSFSVM_Error("E20010703G mwPlySfdStart: ");
-        return -0x133;
+void mwPlyStartMem(MWPLY mwply, void *addr, Sint32 len) {
+    mwSfdStartMem(mwply, addr, len);
+}
+
+/* Starts a play of the len bytes at addr. (PS2 0x19E2D8) */
+void mwSfdStartMem(MWPLY mwply, void *addr, Sint32 len) {
+    MWPLY_OBJ *obj = mwply;
+    SJ sj;
+
+    if (MWSFD_IsEnableHndl(mwply) != TRUE) {
+        MWSFSVM_Error("E1122610 mwPlyStartMem: handle is invalid.");
+        return;
     }
-    return 0;
+    if (obj->prm.ftype == MWSFD_FTYPE_MPV) {
+        MWSFSVM_Error(
+            "E4111701 mwPlyStartMem: can't play file type MPV. Use memory file system(MFS).");
+        return;
+    }
+    mwSfdStopDec(mwply);
+    SJ_Destroy(obj->mem_sj);
+    sj = SJMEM_Create(addr, len);
+    obj->mem_sj = sj;
+    obj->mem_buf = addr;
+    obj->mem_size = len;
+    obj->sji = sj;
+    mw_sfd_start_ex(obj);
+    MWSFCRE_SetSupplySj(obj);
+}
+
+void mwPlyStartSj(MWPLY mwply, SJ sji) {
+    mwSfdStartSj(mwply, sji);
+}
+
+/* Starts a play of what the caller writes into the stream joint sj. (PS2 0x19E3C8) */
+void mwSfdStartSj(MWPLY mwply, SJ sj) {
+    MWPLY_OBJ *obj = mwply;
+
+    if (MWSFD_IsEnableHndl(mwply) != TRUE) {
+        MWSFSVM_Error("E1122609 mwPlyStartSj: handle is invalid.");
+        return;
+    }
+    mwSfdStopDec(mwply);
+    obj->sji = sj;
+    obj->sup_kind = 2;
+    obj->sup_ofst = 0;
+    obj->sup_size = 0;
+    obj->sup_xsize = 0;
+    mw_sfd_start_ex(obj);
+    MWSFCRE_SetSupplySj(obj);
+}
+
+/* Stops the decoder side of the handle: the decoder, the side audio stream, the file stream
+ * controller and the load scheduler. */
+void mwSfdStopDec(MWPLY mwply) {
+    MWPLY_OBJ *obj = mwply;
+    SFD sfd = obj->sfd;
+    ADXSTM stm;
+    LSC lsc;
+    Sint32 err;
+
+    if (sfd != NULL) {
+        mwlSfdSleepDecSvr(obj);
+        obj->stat = MWSFD_STAT_STOP;
+        obj->sfd = NULL;
+        err = SFD_Stop(sfd);
+        if (err != 0) {
+            MWSFLIB_SetErrCode(-0x134);
+            MWSFSVM_Error("E2003 mwSfdStop:can't stop SFD");
+        }
+        obj->sfd = sfd;
+        MWSST_Stop(&obj->sst);
+        obj->x2a0 = 0;
+        stm = obj->stm;
+        if (stm != NULL) {
+            MWSTM_ReqStop(stm);
+        }
+        lsc = obj->lsc;
+        if (lsc != NULL) {
+            LSC_Stop(lsc);
+        }
+    }
+}
+
+void mwPlyStop(MWPLY mwply) {
+    mwSfdStop(mwply);
+}
+
+/* Stops the play and ends a chain of linked streams. (PS2 0x19E510) */
+void mwSfdStop(MWPLY mwply) {
+    MWPLY_OBJ *obj = mwply;
+
+    if (MWSFD_IsEnableHndl(mwply) != TRUE) {
+        MWSFSVM_Error("E1122602 mwSfdStop: handle is invalid.");
+        return;
+    }
+    mwSfdStopDec(mwply);
+    mwPlyLinkStm(mwply, 0);
+    obj->x74 = 0;
+    LSC_Stop(obj->lsc);
+}
+
+/* Pauses or resumes the decoder and the side audio stream. With the pause border set and a Sofdec
+ * stream it first sleeps the decode server when the audio is on, or when that condition cannot be
+ * read. */
+void mwPlyPause(MWPLY mwply, Sint32 sw) {
+    MWPLY_OBJ *obj = mwply;
+    SFD sfd;
+    Sint32 val;
+    Sint32 err;
+
+    if (MWSFD_IsEnableHndl(mwply) != TRUE) {
+        MWSFSVM_Error("E1122604 mwPlyPause; handle is invalid.");
+        return;
+    }
+    sfd = obj->sfd;
+    if (obj->pause_flg == 0 && sw == 0) {
+        return;
+    }
+    if (MWSFD_GetPauseBdr() == 1 && obj->prm.ftype == MWSFD_FTYPE_SFD) {
+        err = SFD_GetCond(sfd, SFD_COND_AUDIO_ON, &val);
+        if (err == 0) {
+            if (val == 1) {
+                mwlSfdSleepDecSvr(obj);
+            }
+        } else {
+            mwlSfdSleepDecSvr(obj);
+        }
+    }
+    err = SFD_Pause(sfd, sw);
+    if (err != 0) {
+        MWSFLIB_SetErrCode(-0x136);
+        MWSFSVM_Error("E2007 mwPlyPause; can't pause (%s)", (sw == 1) ? "ON" : "OFF");
+    }
+    MWSST_Pause(&obj->sst, sw);
+    obj->pause_flg = sw;
+}
+
+/* Starts a play of file fid of the partition patid. (PS2 0x19E6A0) */
+void mwPlyStartAfs(MWPLY mwply, Sint32 patid, Sint32 fid) {
+    MWPLY_OBJ *obj = mwply;
+
+    if (MWSFD_IsEnableHndl(mwply) != TRUE) {
+        MWSFSVM_Error("E1122638: mwPlyStartAfs: handle is invalid.");
+        return;
+    }
+    mwPlyStartSj(mwply, mwPlyGetInputSj(mwply));
+    MWSFPLY_ReqStartAfs(obj, patid, fid);
+}
+
+/* Keeps the input buffer filled to at least 80%. */
+void MWSFPLY_SetFlowLimit(MWPLY_OBJ *mwply) {
+    Sint32 max = mwply->sisj_size;
+
+    MWSFD_SetFlowLimit(mwply, (Sint32)(max * 0.8), max);
+}
+
+/* Ends the SFD supply once the file stream controller has read its whole range. */
+void mwPlyChkSupply(MWPLY mwply) {
+    MWPLY_OBJ *obj = mwply;
+    ADXSTM stm = obj->stm;
+    SFD sfd = obj->sfd;
+
+    if (stm != NULL && MWSTM_GetStat(stm) == ADXSTM_STAT_END) {
+        SFD_TermSupply(sfd);
+    }
+}
+
+/* Takes over the file name, cut to the player's buffer. */
+void MWSFPLY_RecordFname(MWPLY_OBJ *mwply, const Char8 *fname) {
+    if ((Sint32)strlen(fname) > mwply->fname_siz) {
+        MWSFSVM_Error("E211121: filename is longer.");
+        strncpy(mwply->fname, fname, mwply->fname_siz);
+    } else {
+        strcpy(mwply->fname, fname);
+    }
+}
+
+/* Asks the server to start the file stream with the whole file fname. */
+void MWSFPLY_ReqStartFname(MWPLY_OBJ *mwply, const Char8 *fname) {
+    MWSFPLY_ReqStartFnameRange(mwply, fname, 0, ADXSTM_NSCT_INF);
+}
+
+/* Asks the server to start the file stream with nsct sectors of the file fname from sector ofst
+ * on. (name inferred) */
+void MWSFPLY_ReqStartFnameRange(MWPLY_OBJ *mwply, const Char8 *fname, Sint32 ofst, Sint32 nsct) {
+    MWSFPLY_RecordFname(mwply, fname);
+    mwply->dir = NULL;
+    mwply->ofst = ofst;
+    mwply->nsct = nsct;
+    mwply->stm_start_req = 1;
+}
+
+/* Asks the server to start the file stream with file fid of the partition patid. (PS2 0x19E8C0) */
+void MWSFPLY_ReqStartAfs(MWPLY_OBJ *mwply, Sint32 patid, Sint32 fid) {
+    void *dir;
+    Sint32 ofst;
+    Sint32 nsct;
+
+    if (ADXF_GetFnameRangeEx(patid, fid, mwply->fname, &dir, &ofst, &nsct) != 0) {
+        MWSFSVM_Error("E211151: ADXF_GetFnameRangeEx() faild.");
+        return;
+    }
+    mwply->dir = dir;
+    mwply->ofst = ofst;
+    mwply->nsct = nsct;
+    mwply->stm_start_req = 1;
+}
+
+/* Starts a play of the len bytes at addr through the memory file system, whose file names consist
+ * of an address and a number of sectors. (PS2 0x19E938, name inferred) */
+void mwPlyStartMfs(MWPLY mwply, void *addr, Sint32 len) {
+    Char8 fname[32];
+
+    sprintf(fname, "%08x.%08x", addr, (len + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE);
+    mwPlyStartFname(mwply, fname);
+}
+
+/* Starts a play of nsct sectors of the file fname from sector ofst on. (PS2 0x19E988) */
+void mwPlyStartFnameRange(MWPLY mwply, const Char8 *fname, Sint32 offset_sct, Sint32 range_sct) {
+    MWPLY_OBJ *obj = mwply;
+
+    if (MWSFD_IsEnableHndl(mwply) != TRUE) {
+        MWSFSVM_Error("E407021: mwPlyStartFnameRange: handle is invalid.");
+        return;
+    }
+    if (fname == NULL) {
+        MWSFSVM_Error("E407022: mwPlyStartFnameRange: fname is NULL.");
+        return;
+    }
+    mwPlyStartSj(mwply, mwPlyGetInputSj(mwply));
+    MWSFPLY_ReqStartFnameRange(obj, fname, offset_sct, range_sct);
 }

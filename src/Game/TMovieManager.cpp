@@ -3,7 +3,7 @@
  * PAL (GUPP8P) 0x800361D8-0x80037380, where the constructor and destructor also save and restore
  * the frame-wait flag). Definitions are in reverse address order (-inline deferred). */
 #include "Game/TMovieManager.h"
-#include "CRI/mwsfd.h"
+#include "CRI/crimwsfd.h"
 /* Matching workaround: nothing here uses this header; it is included for its three axes, which
  * the original has at the start of this file's .rodata (USA (GUPE8P) 0x804AB0F8). The header the
  * original file got them from is not known. Revisit when it is found. */
@@ -22,11 +22,11 @@
 /* The player and the parameters it was created with (placeholder name; one static instance). */
 struct UnkMovieWork_80571188 {
     /* 0x000 */ MWPLY ply;
-    /* 0x004 */ MWSFD_INIT_PRM initParam;
-    /* 0x024 */ MWSFD_CRPRM createParam;
-    /* 0x054 */ Sint32 stat;   /* the player state the task saw last, while playing */
-    /* 0x058 */ MWS_FRM frame; /* a copy of the last frame, like TMovieManager::m_frame */
-    /* 0x0E8 */ void *work;    /* the player's work area, allocated with fn_80049B90 */
+    /* 0x004 */ MwsfdInitPrm initParam;
+    /* 0x024 */ MwsfdCrePrm createParam;
+    /* 0x054 */ MwsfdStat stat;    /* the player state the task saw last, while playing */
+    /* 0x058 */ MwsfdFrmObj frame; /* a copy of the last frame, like TMovieManager::m_frame */
+    /* 0x0E8 */ void *work;        /* the player's work area, allocated with fn_80049B90 */
     /* 0x0EC */ char path[0x20];
     /* 0x10C */ s32 field_0x10C;   /* cleared by fn_8003727C, otherwise unused here */
     /* 0x110 */ s32 field_0x110;   /* set to 1 by fn_8003727C, otherwise unused here */
@@ -38,21 +38,21 @@ CHECK_SIZEOF(UnkMovieWork_80571188, 0x120);
 /* What each size mode asks of the player (placeholder name; member names inferred). The first
  * seven words are copied into the player's creation parameters. */
 struct UnkMovieSizeMode_804AB138 {
-    /* 0x00 */ Sint32 compo;
+    /* 0x00 */ Sint32 compoMode;
     /* 0x04 */ Sint32 ftype;
     /* 0x08 */ Sint32 maxBps;
     /* 0x0C */ Sint32 maxWidth;
     /* 0x10 */ Sint32 maxHeight;
     /* 0x14 */ Sint32 nfrmPoolWk;
-    /* 0x18 */ Sint32 nsec;
+    /* 0x18 */ Sint32 maxStm;
     /* 0x1C */ Sint32 rasterCount; /* how many textures of TMovieManager::m_rasters are used */
 };
 CHECK_SIZEOF(UnkMovieSizeMode_804AB138, 0x20);
 
 static const UnkMovieSizeMode_804AB138 s_sizeModes[3] = {
-    {0x11, MWSFD_FTYPE_SFD, 3500000, 640, 480, 2, 2, 1},
-    {0x11, MWSFD_FTYPE_SFD, 3000000, 256, 256, 2, 1, 1},
-    {0x11, MWSFD_FTYPE_SFD, 2000000, 128, 128, 2, 1, 1},
+    {MWSFD_COMPO_OPAQ, MWSFD_FTYPE_SFD, 3500000, 640, 480, 2, 2, 1},
+    {MWSFD_COMPO_OPAQ, MWSFD_FTYPE_SFD, 3000000, 256, 256, 2, 1, 1},
+    {MWSFD_COMPO_OPAQ, MWSFD_FTYPE_SFD, 2000000, 128, 128, 2, 1, 1},
 };
 
 static const char *s_name = "TMovieManager";
@@ -89,20 +89,20 @@ bool fn_8003727C(Task *parent, int refreshMode) {
     s_work.field_0x110 = 1;
     s_work.field_0x10C = 0;
     s_work.path[0] = '\0';
-    MWSFD_INIT_PRM *initParam = &s_work.initParam;
+    MwsfdInitPrm *initParam = &s_work.initParam;
     memset(initParam, 0, sizeof(*initParam));
     switch (refreshMode) {
     case 1:
-        initParam->vfreq = 50.0f;
+        initParam->vhz = 50.0f;
         break;
     default:
-        initParam->vfreq = 59.94f;
+        initParam->vhz = 59.94f;
         break;
     }
     s_refreshMode = refreshMode;
-    initParam->x04 = 1;
-    initParam->nfrm_pool = 1;
-    initParam->x0c = 0;
+    initParam->disp_cycle = 1;
+    initParam->disp_latency = 1;
+    initParam->dec_svr = MWSFD_DEC_SVR_IDLE;
     mwPlyInitSfdFx(initParam);
     s_parentTask = parent;
     lbl_805EE0B0 = NULL;
@@ -145,17 +145,17 @@ bool fn_80036E78(const char *path, int sizeMode, TMovieManagerCallback callback,
     }
 
     s_sizeMode = sizeMode;
-    MWSFD_CRPRM *createParam = &s_work.createParam;
+    MwsfdCrePrm *createParam = &s_work.createParam;
     memset(createParam, 0, sizeof(*createParam));
-    createParam->compo = s_sizeModes[s_sizeMode].compo;
-    createParam->mode = s_sizeModes[s_sizeMode].ftype;
+    createParam->compo_mode = s_sizeModes[s_sizeMode].compoMode;
+    createParam->ftype = s_sizeModes[s_sizeMode].ftype;
     createParam->max_bps = s_sizeModes[s_sizeMode].maxBps;
     createParam->max_width = s_sizeModes[s_sizeMode].maxWidth;
     createParam->max_height = s_sizeModes[s_sizeMode].maxHeight;
     createParam->nfrm_pool_wk = s_sizeModes[s_sizeMode].nfrmPoolWk;
-    createParam->nsec = s_sizeModes[s_sizeMode].nsec;
+    createParam->max_stm = s_sizeModes[s_sizeMode].maxStm;
     createParam->wksize = mwPlyCalcWorkCprmSfd(createParam);
-    createParam->work = fn_80049B90(createParam->wksize, 1);
+    createParam->work = (Sint8 *)fn_80049B90(createParam->wksize, 1);
     if (createParam->work == NULL) {
         return false;
     }
@@ -180,7 +180,7 @@ TMovieManager::~TMovieManager() {
     if (m_callback != NULL) {
         m_callback(m_callbackArg);
     }
-    mwSfdDestroy(s_work.ply);
+    mwPlyDestroy(s_work.ply);
     s_work.ply = NULL;
     fn_80049B34(s_work.work);
     for (int i = 0; i < s_sizeModes[s_sizeMode].rasterCount; i++) {
@@ -200,7 +200,7 @@ TMovieManager::~TMovieManager() {
 }
 
 void TMovieManager::Update(float dt) {
-    MWS_FRM frame;
+    MwsfdFrmObj frame;
     mwPlyGetCurFrm(s_work.ply, &frame);
     if (frame.bufadr != NULL) {
         UploadFrame(&frame);
@@ -208,7 +208,7 @@ void TMovieManager::Update(float dt) {
         mwPlyRelCurFrm(s_work.ply);
         m_frame = frame;
     }
-    Sint32 stat = mwPlyGetStat(s_work.ply);
+    MwsfdStat stat = mwPlyGetStat(s_work.ply);
     if ((stat == MWSFD_STAT_PLAYEND || stat == MWSFD_STAT_ERROR) && m_finishAtEnd) {
         Finish();
     } else {
@@ -234,7 +234,7 @@ static inline int RoundUpToPowerOfTwo(int value) {
  * original). The frame's width and height must be positive: otherwise the texture size is 0 and the
  * texture coordinates divide by zero. The rasterCount of each size mode is 1, so the modulo below
  * never divides by zero. */
-void TMovieManager::UploadFrame(MWS_FRM *frame) {
+void TMovieManager::UploadFrame(MwsfdFrmObj *frame) {
     if (s_currentRaster == NULL) {
         int textureWidth = RoundUpToPowerOfTwo(frame->width);
         int textureHeight = RoundUpToPowerOfTwo(frame->height);
@@ -274,14 +274,14 @@ void TMovieManager::UploadFrame(MWS_FRM *frame) {
             m_vertices[i].emissiveColor.blue = 255;
             m_vertices[i].emissiveColor.alpha = 255;
         }
-        MWSFSFX_SetOutBufSize(s_work.ply, s_currentRaster->stride, s_currentRaster->height);
+        mwPlyFxSetOutBufSize(s_work.ply, s_currentRaster->stride, s_currentRaster->height);
     }
     if (s_currentRaster != NULL) {
         m_rasterIndex = (m_rasterIndex + 1) % s_sizeModes[s_sizeMode].rasterCount;
         s_currentRaster = m_rasters[m_rasterIndex];
         RwUInt8 *pixels = RwRasterLock(s_currentRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKRAW);
         if (pixels != NULL) {
-            fn_80408680(s_work.ply, frame, pixels);
+            mwPlyFxCnvFrmARGB8888(s_work.ply, frame, pixels);
             RwRasterUnlock(s_currentRaster);
         }
     }
@@ -322,7 +322,7 @@ bool fn_80036570(int x, int y, float scaleX, float scaleY) {
 
 /* The player's output volume runs from -960 (silent) to 0 (full) in steps of 0.1 dB. */
 float fn_80036464(float volume) {
-    Sint32 stat = mwPlyGetStat(s_work.ply);
+    MwsfdStat stat = mwPlyGetStat(s_work.ply);
     if (stat != MWSFD_STAT_PLAYEND && stat != MWSFD_STAT_ERROR) {
         Sint32 previous = mwPlyGetOutVol(s_work.ply);
         if (volume == 0.0f) {
@@ -341,9 +341,9 @@ float fn_80036464(float volume) {
 
 void fn_8003636C(void) {
     if (lbl_805EE0B0 != NULL) {
-        Sint32 stat = mwPlyGetStat(s_work.ply);
+        MwsfdStat stat = mwPlyGetStat(s_work.ply);
         if (stat != MWSFD_STAT_PLAYEND && stat != MWSFD_STAT_ERROR &&
-            mwPlyIsPause(s_work.ply) == 0) {
+            mwPlyIsPause(s_work.ply) == FALSE) {
             mwPlyPause(s_work.ply, 1);
             s_savedVolume = fn_80036464(0.0f);
         }
@@ -352,9 +352,9 @@ void fn_8003636C(void) {
 
 void fn_80036244(void) {
     if (lbl_805EE0B0 != NULL) {
-        Sint32 stat = mwPlyGetStat(s_work.ply);
+        MwsfdStat stat = mwPlyGetStat(s_work.ply);
         if (stat != MWSFD_STAT_PLAYEND && stat != MWSFD_STAT_ERROR &&
-            mwPlyIsPause(s_work.ply) != 0) {
+            mwPlyIsPause(s_work.ply) != FALSE) {
             mwPlyPause(s_work.ply, 0);
             fn_80036464(s_savedVolume);
         }
@@ -363,9 +363,9 @@ void fn_80036244(void) {
 
 BOOL fn_800361D8(void) {
     if (lbl_805EE0B0 != NULL) {
-        Sint32 stat = mwPlyGetStat(s_work.ply);
+        MwsfdStat stat = mwPlyGetStat(s_work.ply);
         if (stat != MWSFD_STAT_PLAYEND && stat != MWSFD_STAT_ERROR &&
-            mwPlyIsPause(s_work.ply) != 0) {
+            mwPlyIsPause(s_work.ply) != FALSE) {
             return TRUE;
         }
     }

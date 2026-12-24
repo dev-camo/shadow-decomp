@@ -1,13 +1,15 @@
-/* CRI Sofdec MW player resource save/restore hooks (mwsfdrsc.c): the player calls mwPlySaveRsc
- * before it waits for the idle server border and mwPlyRestoreRsc after it. Both are empty on the
- * GameCube.
- *
- * Names follow the RE4 GameCube decompilation of the same file, whose two empty functions come in
- * this order. */
+/* CRI Sofdec MW player (mwsfdrsc.c): what a console has to do when the player waits. */
+#include "CRI/adx.h"
+#include "CRI/mwsfd.h"
 #include "CRI/mwsfdrsc.h"
 
-/* No-op on GameCube. */
-void mwPlyRestoreRsc(void) {}
+/* Lets the threads for the idle time work until the next vertical sync. */
+void mwPlySwitchToIdle(void) {
+    ADXM_WaitVsync();
+}
 
-/* No-op on GameCube. */
+/* The player calls these two before and after it waits for the end of the idle server. The GameCube
+ * has nothing to save. */
 void mwPlySaveRsc(void) {}
+
+void mwPlyRestoreRsc(void) {}
