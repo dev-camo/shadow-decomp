@@ -1,7 +1,6 @@
 /* RenderWare hierarchical animation plugin (plugin ID 0x11E): the hierarchy data the plugin keeps
  * in frames, its stream format, the hierarchies themselves (created from a free list), and the
- * registration of the standard keyframe scheme. A debug build of another GameCube game with this
- * version of the library has most of these functions in rphanim.c. */
+ * registration of the standard keyframe scheme. */
 #include "rw/rphanim.h"
 #include <string.h>
 #include "layout_check.h"

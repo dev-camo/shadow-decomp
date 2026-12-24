@@ -1,8 +1,6 @@
 /* RenderWare GameCube instancing of world sectors, the counterpart of
  * rw/world/pipe/p2/gcn/instance/instancegeom.c: with each stream's distinct values indexed
- * separately (optimized), or with every stream indexed by vertex (fast). A debug build of another
- * GameCube game with this version of the library has the four small static functions, which this
- * compiler expanded, as functions of their own, with these names and parameters. */
+ * separately (optimized), or with every stream indexed by vertex (fast). */
 #include "rw/rpworld.h"
 #include <dolphin/gx.h>
 #include <dolphin/os.h>

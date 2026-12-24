@@ -453,8 +453,7 @@ static RwChar *ImageAttempRead(RwChar *pathname, void *data) {
     return pathname;
 }
 
-/* Reads an image with the format registered for its extension, along the image path. Only this file
- * calls it, and the compiler expanded both calls; the linker dropped the function itself. */
+/* Reads an image with the format registered for its extension, along the image path. */
 RwImage *RwImageRead(const RwChar *imageName) {
     const RwChar *lastSeparator;
     const RwChar *testSeparator;

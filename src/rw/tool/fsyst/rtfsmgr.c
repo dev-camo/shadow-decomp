@@ -1,7 +1,6 @@
 /* RenderWare file system manager: the registered file systems, finding them by name and by the
  * device name a path starts with, opening files on them, and the file functions RenderWare reads
- * and writes through. A debug build of another GameCube game with this version of the library has
- * the file functions, except for the line reader, in rtfsmgr.c. */
+ * and writes through. */
 #include "rw/rtfsyst.h"
 #include <dolphin/os.h>
 #include <string.h>
@@ -47,9 +46,7 @@ void fn_80479A80(void) {
     }
 }
 
-/* Reports an error to the manager's error callback. The compiler expanded this function; a debug
- * build of another GameCube game with this version of the library has it as a function of its own,
- * with this name and an integer as its result. What the result says is inferred. */
+/* Reports an error to the manager's error callback. What the result says is inferred. */
 static RwBool TkFSManagerTriggerErrorCallBack(RtFSManagerError err) {
     if (fsm.CallBacks.errorCallBack != NULL) {
         fsm.CallBacks.errorCallBack(err);

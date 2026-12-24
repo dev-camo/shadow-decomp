@@ -32,10 +32,7 @@ RpMaterialList *_rpMaterialListInitialize(RpMaterialList *matList) {
     return matList;
 }
 
-/* Allocates a list's slots. The compiler expanded this function in _rpMaterialListAppendMaterial,
- * and with it in _rpMaterialListStreamRead. A debug build of another GameCube game with this
- * version of the library has it as a function of its own, with this name and this parameter; it is
- * not static there. This game has no copy of it. */
+/* Allocates a list's slots. */
 RpMaterial **_rpMaterialListAlloc(RwUInt32 count) {
     RpMaterial **result;
     RwUInt32 memSize;
@@ -49,10 +46,7 @@ RpMaterial *_rpMaterialListGetMaterial(const RpMaterialList *matList, RwInt32 ma
     return matList->materials[matIndex];
 }
 
-/* Makes room for at least size materials. The compiler expanded this function in
- * _rpMaterialListStreamRead. A debug build of another GameCube game with this version of the
- * library has it as a function of its own, with this name and these parameters; it is not static
- * there. This game has no copy of it. */
+/* Makes room for at least size materials. */
 RpMaterialList *_rpMaterialListSetSize(RpMaterialList *matList, RwInt32 size) {
     if (matList->space < size) {
         RpMaterial **materials;

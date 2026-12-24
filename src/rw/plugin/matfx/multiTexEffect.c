@@ -9,9 +9,6 @@
 /* the chunk an effect file holds an effect in (inferred) */
 #define rwID_MTEFFECT 0x20
 
-/* The names and members of this file's records are those of a debug build of another GameCube game
- * with this version of the library. */
-
 /* The multi-texture effect callbacks registered for a platform */
 typedef struct EffectRegEntry {
     /* 0x00 */ RwPlatformID platformID;
@@ -194,10 +191,7 @@ RpMTEffect *RpMTEffectDictRemoveEffect(RpMTEffect *effect) {
     return effect;
 }
 
-/* Finds an effect in a dictionary by name.
- * The compiler expanded this function and the next one in RpMTEffectFind. The debug build has both
- * as functions of their own, with these names, parameters and variables. They are not static there;
- * this game has no copy of them. */
+/* Finds an effect in a dictionary by name. */
 RpMTEffect *RpMTEffectDictFindNamedEffect(const RpMTEffectDict *dict, const RwChar *name) {
     Iterator iter;
     RpPtrMTEffect PtrMTEffect;

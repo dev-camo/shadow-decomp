@@ -833,8 +833,7 @@ typedef struct rwGCNVtxDataRemapped {
 } rwGCNVtxDataRemapped;
 CHECK_SIZEOF(rwGCNVtxDataRemapped, 0x8);
 
-/* GameCube: the type of a source vertex stream's elements. The names are those of the debug build
- * of another GameCube game with this version of the library. */
+/* GameCube: the type of a source vertex stream's elements. */
 typedef enum rwDataType {
     rwNADATATYPE = 0,
     rwDATATYPE_INT8 = 1,
@@ -872,8 +871,7 @@ rwGCNVtxDataMap *VertexDataCreateMaps(rwGCNVtxData *vtxData, RwUInt32 numEntries
                                       RwUInt32 numVerts);
 rwGCNVtxDataRemapped *VertexDataCreateRemapped(rwGCNVtxDataMap *vtxDataMap, rwGCNVtxData *vtxData,
                                                RwUInt32 numEntries, RwUInt32 numVerts);
-/* a stream's indices of a mesh, before and after they are remapped. A debug build of another
- * GameCube game with this version of the library has both records */
+/* a stream's indices of a mesh, before and after they are remapped */
 typedef struct rwGCNIndexData {
     /* 0x0 */ RxVertexIndex *indices;
 } rwGCNIndexData;

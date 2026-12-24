@@ -284,10 +284,7 @@ RpMTEffect *_rpGameCubeMTEffectSend(RpMTEffect *effect, RwUInt32 numTextures, Rw
     return effect;
 }
 
-/* Undoes what an effect set and later rendering does not set itself.
- * The compiler expanded this function in _rpGameCubeMTMeshRenderCallBack. A debug build of another
- * GameCube game with this version of the library has it as a function of its own, with this name,
- * parameter and variables. */
+/* Undoes what an effect set and later rendering does not set itself. */
 static void _rpGameCubeMTEffectClean(RpMTEffect *effect) {
     RpGameCubeMTConfig *config = RpGameCubeMTEffectGetConfig(effect);
     RwInt32 i;

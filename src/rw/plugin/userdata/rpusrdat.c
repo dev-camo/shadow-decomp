@@ -1,7 +1,6 @@
 /* RenderWare user data plugin (plugin ID 0x11F): the user data arrays of geometries, world sectors,
  * frames, cameras, lights, materials and textures, their streams and accessors, and the attachment
- * of the plugin. A debug build of another GameCube game with this version of the library has most
- * of these functions in rpusrdat.c. */
+ * of the plugin. */
 #include "rw/rpusrdat.h"
 #include <string.h>
 #include "layout_check.h"
@@ -52,12 +51,6 @@ static void *UserDataClose(void *instance, RwInt32 offset, RwInt32 size) {
     userDataModule.numInstances--;
     return instance;
 }
-
-/* The compiler expanded most of the static functions for an array and for a list of arrays in their
- * callers. A debug build of another GameCube game with this version of the library has each of them
- * as a function of its own, with these names, parameters and variables. The PS2 release
- * (SLUS-21261) keeps the array copy (0x001E1538) and the list's stream size (0x001E1CA0) as
- * functions. */
 
 /* Frees a user data array's name, strings and data */
 static void UserDataDestruct(RpUserDataArray *userData) {

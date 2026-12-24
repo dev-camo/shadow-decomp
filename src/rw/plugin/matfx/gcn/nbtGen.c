@@ -12,10 +12,7 @@
 #define rpMTNBTUNBUILTREAL 3.4028235e38f /* the largest float */
 
 /* The vertices of a triangle that builds the binormal and tangent of its first vertex, in the
- * vertex format's component types.
- * A debug build of another GameCube game with this version of the library has this record and the
- * static functions that the compiler expanded in CalcMeshNBTs, with these names, parameters and
- * variables. */
+ * vertex format's component types. */
 typedef struct _rwDlNBTDataTag {
     /* 0x00 */ void *pos0;
     /* 0x04 */ void *pos1;

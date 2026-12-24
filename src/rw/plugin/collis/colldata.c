@@ -126,10 +126,7 @@ static RwStream *CollisionDataStreamRead(RwStream *stream, RwInt32 length, void 
     return NULL;
 }
 
-/* Attaches the plugin to geometries: the extension and its stream callbacks.
- * The compiler expanded this function and the next one in RpCollisionPluginAttach. A debug build of
- * another GameCube game with this version of the library has both as functions of their own, with
- * these names. */
+/* Attaches the plugin to geometries: the extension and its stream callbacks. */
 static RwBool CollisionGeometryPluginAttach(void) {
     RwBool result;
     RwInt32 offset;
