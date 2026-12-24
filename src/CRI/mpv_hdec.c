@@ -100,21 +100,23 @@ void MPV_SetUsrSj(MPV hn, Sint32 id, SJ sj, void (*func)(void *obj, Sint32 id), 
 /* Buffer that receives the user data of each picture header. */
 void MPV_SetPicUsrBuf(MPV hn, Uint8 *buf, Sint32 bufsiz) {
     MPV_OBJ *mpv = hn;
+    MPV_PICUSR *picusr = &mpv->picusr;
 
-    mpv->picusr_buf = buf;
-    mpv->picusr_bufsiz = bufsiz;
-    mpv->picusr_len = 0;
+    picusr->buf = buf;
+    picusr->bufsiz = bufsiz;
+    picusr->len = 0;
 }
 
 /* The user data of the last picture header (buffer and length). */
 void MPV_GetPicUsr(MPV hn, Uint8 **buf, Sint32 *len) {
     MPV_OBJ *mpv = hn;
+    MPV_PICUSR *picusr = &mpv->picusr;
 
     if (buf != NULL) {
-        *buf = mpv->picusr_buf;
+        *buf = picusr->buf;
     }
     if (len != NULL) {
-        *len = mpv->picusr_len;
+        *len = picusr->len;
     }
 }
 
@@ -134,7 +136,7 @@ Sint32 MPV_DecodePicAtrSj(MPV hn, SJ sj) {
     if (MPVLIB_CheckHn(mpv) != 0) {
         return MPVERR_SetCode(NULL, 0xFF03020C);
     }
-    mpv->picusr_len = 0;
+    mpv->picusr.len = 0;
     hdr = 0;
     SJ_GetChunk(sj, SJ_LIN_DATA, SJCK_LEN_MAX, &ck);
     SJ_UngetChunk(sj, SJ_LIN_DATA, &ck);
@@ -241,6 +243,7 @@ static Sint32 mpvhdec_GetCodec(MPV_OBJ *mpv, SJCK *ck) {
  * standard, when they are absent, are a table for intra blocks and 16 for the others.
  */
 static Sint32 mpvhdec_DecShcSj(MPV_OBJ *mpv, SJ sj) {
+    MPV_PICATR *picatr = &mpv->picatr;
     Sint32 bitpos;
     Uint32 bbuf;
     Uint32 *ptr;
@@ -250,18 +253,18 @@ static Sint32 mpvhdec_DecShcSj(MPV_OBJ *mpv, SJ sj) {
     Sint8 *q;
 
     mpv->hdrtype = MPVHDEC_HDR_SEQ;
-    mpv->picatr.nseq++;
+    picatr->nseq++;
     mpv->refcnt = 0;
     mpv->bcnt = 0;
-    mpv->picatr.disp_order = 0;
+    picatr->disp_order = 0;
     SJ_GetChunk(sj, SJ_LIN_DATA, SJCK_LEN_MAX, &mpv->ck);
     MPVBIT_INIT(mpv->ck.data);
     MPVBIT_GET32(val);
-    MPVBIT_GET(mpv->picatr.width, 12);
-    MPVBIT_GET(mpv->picatr.height, 12);
+    MPVBIT_GET(picatr->width, 12);
+    MPVBIT_GET(picatr->height, 12);
     MPVBIT_GET(mpv->aspect, 4);
     MPVBIT_GET(val, 4);
-    mpv->picatr.frame_rate = val;
+    picatr->frame_rate = val;
     MPVBIT_GET(mpv->bitrate, 18);
     MPVBIT_SKIP(1);
     MPVBIT_GET(mpv->vbv_size, 10);
@@ -284,13 +287,13 @@ static Sint32 mpvhdec_DecShcSj(MPV_OBJ *mpv, SJ sj) {
     } else {
         UTY_MemsetDword(mpv->nintra_iqm, 0x10101010, 16);
     }
-    mpv->picatr.mb_width = (mpv->picatr.width + 15) >> 4;
-    mpv->picatr.mb_height = (mpv->picatr.height + 15) >> 4;
-    mpv->mb_last = mpv->picatr.mb_height * mpv->picatr.mb_width - 1;
-    mpv->picatr.bit_rate = mpv->bitrate;
-    mpv->picatr.vbv_buffer_size = mpv->vbv_size;
-    mpv->picatr.aspect_ratio_information = mpv->aspect;
-    mpv->picatr.constrained_parameters_flag = mpv->constrained;
+    picatr->mb_width = (picatr->width + 15) >> 4;
+    picatr->mb_height = (picatr->height + 15) >> 4;
+    mpv->mb_last = picatr->mb_height * picatr->mb_width - 1;
+    picatr->bit_rate = mpv->bitrate;
+    picatr->vbv_buffer_size = mpv->vbv_size;
+    picatr->aspect_ratio_information = mpv->aspect;
+    picatr->constrained_parameters_flag = mpv->constrained;
     MPVHDEC_FLUSH(mpv, sj);
     return 0;
 }
@@ -299,6 +302,7 @@ static Sint32 mpvhdec_DecShcSj(MPV_OBJ *mpv, SJ sj) {
  * broken_link.
  */
 static Sint32 mpvhdec_DecGscSj(MPV_OBJ *mpv, SJ sj) {
+    MPV_PICATR *picatr = &mpv->picatr;
     Sint32 bitpos;
     Uint32 bbuf;
     Uint32 *ptr;
@@ -308,19 +312,19 @@ static Sint32 mpvhdec_DecGscSj(MPV_OBJ *mpv, SJ sj) {
     Sint8 *q;
 
     mpv->hdrtype = MPVHDEC_HDR_GOP;
-    mpv->picatr.ngop++;
+    picatr->ngop++;
     mpv->refcnt = 0;
     mpv->bcnt = 0;
-    mpv->picatr.disp_order = 0;
+    picatr->disp_order = 0;
     SJ_GetChunk(sj, SJ_LIN_DATA, SJCK_LEN_MAX, &mpv->ck);
     MPVBIT_INIT(mpv->ck.data);
     MPVBIT_GET32(val);
     MPVBIT_GET(tc, 25);
-    mpv->picatr.tc_pic = tc & 0x3F;
-    mpv->picatr.tc_sec = (tc >> 6) & 0x3F;
-    mpv->picatr.tc_min = (tc >> 13) & 0x3F;
-    mpv->picatr.tc_hour = (tc >> 19) & 0x1F;
-    mpv->picatr.tc_drop = tc >> 24;
+    picatr->tc_pic = tc & 0x3F;
+    picatr->tc_sec = (tc >> 6) & 0x3F;
+    picatr->tc_min = (tc >> 13) & 0x3F;
+    picatr->tc_hour = (tc >> 19) & 0x1F;
+    picatr->tc_drop = tc >> 24;
     MPVBIT_GET1(mpv->linkflg1);
     MPVBIT_GET1(mpv->linkflg2);
     MPVHDEC_FLUSH(mpv, sj);
@@ -332,14 +336,17 @@ static Sint32 mpvhdec_DecGscSj(MPV_OBJ *mpv, SJ sj) {
  * then skips the extra information bytes.
  */
 static Sint32 mpvhdec_DecPscSj(MPV_OBJ *mpv, SJ sj) {
+    MPV_PICATR *picatr = &mpv->picatr;
+    MPV_MV *fwd = &mpv->fwd;
+    MPV_MV *bwd = &mpv->bwd;
     Sint32 bitpos;
     Uint32 bbuf;
     Uint32 *ptr;
     Uint32 nbuf;
     Uint32 val;
     Sint32 type;
-    Sint32 c6;
-    Sint32 c4;
+    Sint32 mb_fmt; /* the buffer has one macroblock after the other, not three planes */
+    Sint32 ipic_only;
     Sint32 r_size;
     Sint8 *q;
 
@@ -347,43 +354,43 @@ static Sint32 mpvhdec_DecPscSj(MPV_OBJ *mpv, SJ sj) {
     SJ_GetChunk(sj, SJ_LIN_DATA, SJCK_LEN_MAX, &mpv->ck);
     MPVBIT_INIT(mpv->ck.data);
     MPVBIT_GET32(val);
-    MPVBIT_GET(mpv->picatr.temp_ref, 10);
+    MPVBIT_GET(picatr->temp_ref, 10);
     MPVBIT_GET(val, 3);
-    mpv->picatr.pic_type = val;
+    picatr->pic_type = val;
     MPVBIT_GET(mpv->vbv_delay, 16);
-    type = mpv->picatr.pic_type;
+    type = picatr->pic_type;
     if (type == MPV_PTYPE_I || type == MPV_PTYPE_P) {
         mpv->refcnt++;
         mpv->bcnt = 0;
-        mpv->picatr.disp_order = mpv->refcnt << 16;
+        picatr->disp_order = mpv->refcnt << 16;
     } else {
         mpv->bcnt++;
-        mpv->picatr.disp_order = ((mpv->refcnt - 1) << 16) | mpv->bcnt;
+        picatr->disp_order = ((mpv->refcnt - 1) << 16) | mpv->bcnt;
     }
     if (type == MPV_PTYPE_P || type == MPV_PTYPE_B) {
-        MPVBIT_GET1(mpv->fwd.full_pel);
+        MPVBIT_GET1(fwd->full_pel);
         MPVBIT_GET(r_size, 3);
-        mpv->fwd.r_size = --r_size;
-        mpv->fwd.shift = 27 - r_size;
-        mpv->fwd.f = 1 << r_size;
+        fwd->r_size = --r_size;
+        fwd->shift = 27 - r_size;
+        fwd->f = 1 << r_size;
     }
     if (type == MPV_PTYPE_B) {
-        MPVBIT_GET1(mpv->bwd.full_pel);
+        MPVBIT_GET1(bwd->full_pel);
         MPVBIT_GET(r_size, 3);
-        mpv->bwd.r_size = --r_size;
-        mpv->bwd.shift = 27 - r_size;
-        mpv->bwd.f = 1 << r_size;
+        bwd->r_size = --r_size;
+        bwd->shift = 27 - r_size;
+        bwd->f = 1 << r_size;
     }
-    c6 = (mpv->cond[MPV_COND_BUFFMT] == MPV_BUFFMT_PLN_YCC420) ? 0 : 1;
-    c4 = mpv->cond[MPV_COND_IPIC_ONLY];
+    mb_fmt = (mpv->cond[MPV_COND_BUFFMT] == MPV_BUFFMT_PLN_YCC420) ? 0 : 1;
+    ipic_only = mpv->cond[MPV_COND_IPIC_ONLY];
     mpv->intra_blocks = MPVCDEC_IntraBlocks;
     mpv->nintra_blocks = MPVCDEC_NintraBlocks;
     mpv->dec_mbs_func = dec_mbs_func[type];
-    mpv->skip_func = skip_func[c6][type];
-    mpv->mc_intra_func = mc_intra_func[c4][c6][type];
-    mpv->mc_func[1] = mc_backward_func[c6][type];
-    mpv->mc_func[2] = mc_forward_func[c6][type];
-    mpv->mc_func[3] = mc_bidirect_func[c6][type];
+    mpv->skip_func = skip_func[mb_fmt][type];
+    mpv->mc_intra_func = mc_intra_func[ipic_only][mb_fmt][type];
+    mpv->mc_func[1] = mc_backward_func[mb_fmt][type];
+    mpv->mc_func[2] = mc_forward_func[mb_fmt][type];
+    mpv->mc_func[3] = mc_bidirect_func[mb_fmt][type];
     mpv->mc_func[0] = mpv->mc_func[2];
     for (;;) {
         val = bbuf >> 31;
@@ -481,13 +488,13 @@ static Sint32 mpvhdec_AnalyUd(MPV_OBJ *mpv, Sint8 *buf, Sint32 len) {
             mpv->usr[type].func(mpv->usr[type].obj, type);
         }
     }
-    if (type == MPVHDEC_HDR_PIC && mpv->picusr_buf != NULL) {
-        siz = mpv->picusr_bufsiz;
+    if (type == MPVHDEC_HDR_PIC && mpv->picusr.buf != NULL) {
+        siz = mpv->picusr.bufsiz;
         if (n < siz) {
             siz = n;
         }
-        mpv->picusr_len = siz;
-        memcpy(mpv->picusr_buf, buf, mpv->picusr_len);
+        mpv->picusr.len = siz;
+        memcpy(mpv->picusr.buf, buf, mpv->picusr.len);
     }
     if (ret2 != 0) {
         return ret2;
@@ -617,21 +624,22 @@ Sint32 MPVHDEC_DecPicture(MPV_OBJ *mpv, SJ sj) {
  * MPV_COND_ERR_RECOVER it ends the search.
  * (PS2 0x198928) */
 static Sint32 mpvhdec_RecoverSj(MPV_OBJ *mpv, Sint32 mask, SJ sj) {
+    MPVERR_INF *errinf = &mpv->errinf;
     Sint32 ret;
     Sint32 delim;
-    Sint32 c1;
+    Sint32 recover;
 
-    c1 = mpv->cond[MPV_COND_ERR_RECOVER];
+    recover = mpv->cond[MPV_COND_ERR_RECOVER];
     if (mpv->errflg != 0) {
         mpv->errflg = 0;
         mpv->nerr++;
-        mpv->errinf.errcnt++;
-        if (c1 == 0) {
+        errinf->errcnt++;
+        if (recover == 0) {
             return -2;
         }
-        mpv->errinf.rcvcnt++;
+        errinf->rcvcnt++;
     }
-    if (c1 == 0) {
+    if (recover == 0) {
         ret = -2;
     } else {
         ret = -3;
