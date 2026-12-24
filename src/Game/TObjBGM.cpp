@@ -713,8 +713,8 @@ void TObjBGM::fn_801D71EC() {
         return;
     }
     switch (field_0x3C) {
-    case ADXT_ISTAT_STOP:
-    case ADXT_ISTAT_PLAYEND:
+    case ADXT_STAT_STOP:
+    case ADXT_STAT_PLAYEND:
         break;
     default:
         fn_801D7128();
@@ -791,7 +791,7 @@ void TObjBGM::Update(float) {
             }
         }
         field_0x3C = ADXT_GetStat(m_adxt);
-        if (field_0x3C == ADXT_ISTAT_ERROR) {
+        if (field_0x3C == ADXT_STAT_ERROR) {
             fn_801D7128();
             ADXT_ClearErrCode(m_adxt);
         }
@@ -811,7 +811,7 @@ void TObjBGM::Update(float) {
         if (field_0x2A == 2 && field_0x4C) {
             field_0x4C->fn_801D6914();
         }
-        if (field_0x3C == ADXT_ISTAT_STOP || field_0x3C == ADXT_ISTAT_PLAYEND) {
+        if (field_0x3C == ADXT_STAT_STOP || field_0x3C == ADXT_STAT_PLAYEND) {
             field_0x29 = 0;
             if (field_0x28 == 1) {
                 if (field_0x2A == 1) {
@@ -944,7 +944,7 @@ void TObjSERIF::Update(float) {
         break;
     case 1:
         field_0x34 = ADXT_GetStat(m_adxt);
-        if (field_0x34 == ADXT_ISTAT_STOP || field_0x34 == ADXT_ISTAT_PLAYEND) {
+        if (field_0x34 == ADXT_STAT_STOP || field_0x34 == ADXT_STAT_PLAYEND) {
             field_0x2C = -1;
             field_0x30 = -1;
             field_0x2A = -1;

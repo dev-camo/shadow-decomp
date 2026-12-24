@@ -127,6 +127,7 @@ ADX_BASIC adxb_obj[ADXB_MAX_OBJ];
 
 static Sint32 adxb_get_key(ADXB adxb, Uint8 major, Uint8 minor, Sint32 nsmpl, Sint16 *k0,
                            Sint16 *km, Sint16 *ka);
+static void adxb_CallCbDec(ADXB adxb);
 
 /* 0: ADXSJD reports a header that it cannot decode. (PS2 0x134B20; the name is inferred, after
  * ADXB_GetDecErrMode) */
@@ -595,7 +596,7 @@ void ADXB_EvokeExpandSte(ADXB adxb, Sint32 nblk) {
 }
 
 /* Starts to decode nblk mono blocks into both rings, where ADXB_ExecOneAdx encodes them as Dolby
- * Pro Logic II afterwards. The name is inferred. (PS2 0x135868) */
+ * Pro Logic II afterwards. (PS2 0x135868) */
 void ADXB_EvokeExpandPl2(ADXB adxb, Sint32 nblk) {
     AdxDecPara *dp = &adxb->dp;
     ADXPD xpd;
@@ -751,14 +752,8 @@ void ADXB_ExecOneAdx(ADXB adxb) {
     }
 }
 
-/* Does one step. The callback gets the number of bytes of input that were used since the last call
- * and the number of bytes put out. */
+/* Does one step. */
 void ADXB_ExecHndl(ADXB adxb) {
-    Sint32 nsmpl;
-    Sint32 nbyte;
-    Sint32 cur;
-    Sint32 last;
-
     if (adxb->fmttype == ADXB_TYPE_ADX) {
         ADXB_ExecOneAdx(adxb);
     } else if (adxb->fmttype == ADXB_TYPE_AHX) {
@@ -773,14 +768,21 @@ void ADXB_ExecHndl(ADXB adxb) {
         ADXB_ExecOneWav(adxb);
     }
     if (adxb->cb_func != NULL) {
-        nsmpl = adxb->total_decsmpl;
-        last = adxb->cb_nbyte;
-        cur = adxb->total_decdtlen;
-        nbyte = cur - last;
-        if (nbyte < 0) {
-            nbyte = (0x7FFFFFFF - last) + cur;
-        }
-        adxb->cb_func(adxb->cb_obj, nbyte, adxb->nch * (nsmpl * 2));
-        adxb->cb_nbyte = adxb->total_decdtlen;
+        adxb_CallCbDec(adxb);
     }
+}
+
+/* The callback gets the number of bytes of input that were used since the last call and the number
+ * of bytes put out. The name is inferred, after ADXB_SetCbDec. (PS2 0x135E48) */
+static void adxb_CallCbDec(ADXB adxb) {
+    Sint32 nbyte;
+    Sint32 nsmpl;
+
+    nsmpl = adxb->total_decsmpl;
+    nbyte = adxb->total_decdtlen - adxb->cb_nbyte;
+    if (nbyte < 0) {
+        nbyte = 0x7FFFFFFF - adxb->cb_nbyte + adxb->total_decdtlen;
+    }
+    adxb->cb_func(adxb->cb_obj, nbyte, nsmpl * 2 * adxb->nch);
+    adxb->cb_nbyte = adxb->total_decdtlen;
 }

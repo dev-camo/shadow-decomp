@@ -3620,216 +3620,36 @@ config.libs = [
             ),
             Object(Matching, "CRI/adx_bahx.c", cflags=cflags_cri),
             Object(Matching, "CRI/adx_baif.c", cflags=cflags_cri),
-            Object(
-                Matching,
-                "CRI/adx_amp.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/adx_amp.c", cflags=cflags_cri),
             Object(Matching, "CRI/adx_bau.c", cflags=cflags_cri),
             Object(Matching, "CRI/adx_bsc.c", cflags=cflags_cri),
             Object(Matching, "CRI/adx_bsps.c", cflags=cflags_cri),
             Object(Matching, "CRI/adx_bwav.c", cflags=cflags_cri),
-            # Matching workaround: -inline auto,deferred. MWCC then emits the functions (and lays out .bss) in
-            # reverse order, as the original has them; revisit when the original unit's flags are found.
-            Object(
-                Matching,
-                "CRI/adx_crs.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                    "-inline auto,deferred",
-                ],
-            ),
+            Object(Matching, "CRI/adx_crs.c", cflags=cflags_cri),
             Object(Matching, "CRI/adx_dcd.c", cflags=cflags_cri),
-            Object(
-                Matching,
-                "CRI/adx_errs.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/adx_fsvr.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/adx_gc.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/adx_inis.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/adx_insh.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/adx_errs.c", cflags=cflags_cri),
+            Object(Matching, "CRI/adx_fsvr.c", cflags=cflags_cri),
+            Object(Matching, "CRI/adx_gc.c", cflags=cflags_cri),
+            Object(Matching, "CRI/adx_inis.c", cflags=cflags_cri),
+            Object(Matching, "CRI/adx_insh.c", cflags=cflags_cri),
             Object(Matching, "CRI/adx_rnaa.c", cflags=cflags_cri),
-            Object(
-                Matching,
-                "CRI/adx_mgc.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/adx_sugc.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/adx_mgc.c", cflags=cflags_cri),
+            Object(Matching, "CRI/adx_sugc.c", cflags=cflags_cri),
             Object(Matching, "CRI/adx_dcd3.c", cflags=cflags_cri),
             Object(Matching, "CRI/adx_dcd5.c", cflags=cflags_cri),
-            Object(
-                Matching,
-                "CRI/adx_fini.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/adx_fcch.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            # Matching workaround: -inline noauto, so only the functions declared inline are expanded; revisit
-            # when the original unit's flags are found.
-            Object(
-                Matching,
-                "CRI/adx_fs.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                    "-inline noauto",
-                ],
-            ),
+            Object(Matching, "CRI/adx_fini.c", cflags=cflags_cri),
+            Object(Matching, "CRI/adx_fcch.c", cflags=cflags_cri),
+            Object(Matching, "CRI/adx_fs.c", cflags=cflags_cri),
             Object(Matching, "CRI/cfg_lib.c", cflags=cflags_cri),
             Object(Matching, "CRI/cri_cvfs.c", cflags=cflags_cri),
             Object(Matching, "CRI/adx_xpnd.c", cflags=cflags_cri),
-            # Matching workaround: -inline auto,deferred. MWCC then emits the functions (and lays out .bss) in
-            # reverse order, as the original has them; revisit when the original unit's flags are found.
-            Object(
-                Matching,
-                "CRI/adx_lsc.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                    "-inline auto,deferred",
-                ],
-            ),
+            Object(Matching, "CRI/adx_lsc.c", cflags=cflags_cri),
             Object(Matching, "CRI/adx_sje.c", cflags=cflags_cri),
-            # Matching workaround: -inline noauto, so only the helpers declared inline are expanded; revisit
-            # when the original unit's flags are found.
-            Object(
-                Matching,
-                "CRI/adx_stmc.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                    "-inline noauto",
-                ],
-            ),
-            # Matching workaround: -inline auto,deferred. MWCC then emits the functions (and lays out .bss) in
-            # reverse order, as the original has them; revisit when the original unit's flags are found.
-            Object(
-                Matching,
-                "CRI/adx_tlk.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                    "-inline auto,deferred",
-                ],
-            ),
-            # Matching workaround: -inline auto,deferred. MWCC then emits the functions (and lays out .bss) in
-            # reverse order, as the original has them; revisit when the original unit's flags are found.
-            Object(
-                Matching,
-                "CRI/adx_tlk2.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                    "-inline auto,deferred",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/adx_tsvr.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/adx_sfa.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/adx_stmc.c", cflags=cflags_cri),
+            Object(Matching, "CRI/adx_tlk.c", cflags=cflags_cri),
+            Object(Matching, "CRI/adx_tlk2.c", cflags=cflags_cri),
+            Object(Matching, "CRI/adx_tsvr.c", cflags=cflags_cri),
+            Object(Matching, "CRI/adx_sfa.c", cflags=cflags_cri),
             Object(Matching, "CRI/adx_sjd.c", cflags=cflags_cri),
             Object(
                 Matching,

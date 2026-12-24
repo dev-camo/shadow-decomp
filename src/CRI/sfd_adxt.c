@@ -113,7 +113,7 @@ static inline Bool sfadxt_IsEndDecinfo(ADXT adxt) {
     Sint32 stat;
 
     stat = ADXT_GetStat(adxt);
-    if (stat == ADXT_ISTAT_STOP || stat == ADXT_ISTAT_DECINFO) {
+    if (stat == ADXT_STAT_STOP || stat == ADXT_STAT_DECINFO) {
         return FALSE;
     }
     return TRUE;
@@ -121,7 +121,7 @@ static inline Bool sfadxt_IsEndDecinfo(ADXT adxt) {
 
 /* The ADXT is in its PLAYING state. (PS2 0x1A5138) */
 static inline Bool sfadxt_IsPrepEnd(ADXT adxt) {
-    if (ADXT_GetStat(adxt) == ADXT_ISTAT_PLAYING) {
+    if (ADXT_GetStat(adxt) == ADXT_STAT_PLAYING) {
         return TRUE;
     }
     return FALSE;
@@ -842,10 +842,10 @@ static inline void sfadxt_ChkTermFlg(SFD sfd, Sint32 len) {
         SFLIB_SetErr(sfd, 0xFF000C07);
         break;
     }
-    if (stat == ADXT_ISTAT_PLAYEND_WAIT || stat == ADXT_ISTAT_PLAYEND) {
+    if (stat == ADXT_STAT_DECEND || stat == ADXT_STAT_PLAYEND) {
         SFTST_SetAdjFlg(tst, 0);
     }
-    if (stat == ADXT_ISTAT_PLAYEND || adxterr != 0) {
+    if (stat == ADXT_STAT_PLAYEND || adxterr != 0) {
         SFBUF_SetTermFlg(sfd, sfd->tr[SFADXT_TR].bufout, 1);
     }
     if (SFBUF_GetTermFlg(sfd, sfd->tr[SFADXT_TR].bufin) == 1 && len == 0) {

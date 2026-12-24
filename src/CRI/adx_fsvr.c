@@ -1,22 +1,26 @@
-/* CRI ADXT file-system server (adx_fsvr.c): one pass of the data-loading side of the pipeline (CVFS
- * device servers, ADX stream controllers, ADX file handles). Called from the SVM file-system
- * callback (adxt_exec_fssvr) once per game frame; the phase counter adxt_fssvr_enter_cnt rejects
- * re-entry from a callback.
- *
- * Body from the RE4 GameCube decompilation. The public entry wraps the worker in
- * ADXCRS_Enter/ADXCRS_Leave, and the CVFS server runs through adx_stmc.c's fn_803BF934. */
+/* CRI ADXT (adx_fsvr.c): the server that loads the files. */
 #include "CRI/adx.h"
 #include "CRI/adx_f.h"
 #include "CRI/adx_stm.h"
 #include "CRI/adx_t.h"
 
-Sint32 adxt_fssvr_enter_cnt;
-Sint32 adxt_fssvr_exec_cnt;
+/* the part of ADXT_ExecFsSvr that is running */
+Sint32 adxt_fssvr_enter_cnt = 0;
 
-/* Runs the CVFS server (DVD reads), the stream controllers (refill the ring buffers), the file
- * handles and the stream controllers/CVFS again, recording the phase in adxt_fssvr_enter_cnt.
- */
-static inline void adxt_ExecFsSvr(void) {
+/* unused in this game; the name is inferred */
+Sint32 adxt_fssvr_exec_cnt = 0;
+
+static void adxt_ExecFsSvr(void);
+
+void ADXT_ExecFsSvr(void) {
+    ADXCRS_Enter();
+    adxt_ExecFsSvr();
+    ADXCRS_Leave();
+}
+
+/* Does nothing when a callback calls it. The PlayStation 2 release (SLUS-21261) has parts 2 and 8
+ * as well, for its own file system. */
+static void adxt_ExecFsSvr(void) {
     ADXCRS_Lock();
     if (adxt_fssvr_enter_cnt != 0) {
         ADXCRS_Unlock();
@@ -25,7 +29,7 @@ static inline void adxt_ExecFsSvr(void) {
     adxt_fssvr_enter_cnt = 1;
     ADXCRS_Unlock();
     adxt_fssvr_enter_cnt = 3;
-    fn_803BF934();
+    ADXSTM_ExecFsSvr();
     adxt_fssvr_enter_cnt = 4;
     ADXSTM_ExecServer();
     adxt_fssvr_enter_cnt = 5;
@@ -33,12 +37,6 @@ static inline void adxt_ExecFsSvr(void) {
     adxt_fssvr_enter_cnt = 6;
     ADXSTM_ExecServer();
     adxt_fssvr_enter_cnt = 7;
-    fn_803BF934();
+    ADXSTM_ExecFsSvr();
     adxt_fssvr_enter_cnt = 0;
-}
-
-void ADXT_ExecFsSvr(void) {
-    ADXCRS_Enter();
-    adxt_ExecFsSvr();
-    ADXCRS_Leave();
 }

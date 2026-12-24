@@ -1,15 +1,11 @@
-/* CRI ADX manager for GameCube (adx_mgc.c, ADXGC Ver.1.30): the ADXM_* front end. It runs the SVM
- * server groups on OS threads: a vsync thread and a file-system thread driven by the retrace, a
- * mwidle thread that runs the SVM mwidle servers and is resumed on every vsync, and a "safe"
- * thread that only spins, counting. ADXM_ExecMain runs the SVM main server from the game's
- * own thread.
+/* CRI ADX manager for the GameCube (adx_mgc.c, ADXGC Ver.1.30): runs the servers of the library
+ * (svm.c) in threads of their own and provides the lock that the library uses.
  *
- * Structure and the ADXM_* and adxm_* names follow the RE4 GameCube decompilation of the same file.
- * The names of the thread entry points, the SVM callbacks and adxm_mwidle_sleep_cb are those of the
- * Sonic Heroes and Mortal Kombat: Deception decompilations (see docs/PROVENANCE.md), whose builds
- * have them as global symbols in the same order and with the same sizes. The symbols of Street
- * Fighter III: 3rd Strike for the PlayStation 2 have the entry points and the border callback under
- * these names, too. */
+ * The vsync and the fs thread run once for each refresh of the screen. The mwidle thread does the
+ * decoding: it goes to sleep when nothing is left to do, and the vsync thread wakes it up. The safe
+ * thread runs only while somebody has the lock; it does nothing but count, and so keeps the threads
+ * with a lower priority from running. The servers of the main group are run by the game
+ * (ADXM_ExecMain). */
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
 
@@ -21,186 +17,142 @@
 #define ADXM_STACK_SIZE 0x2000
 #define ADXM_SAFE_STACK_SIZE 0x1000
 
-/* Number of OSResumeThread attempts before the mwidle border is declared unreachable. */
+/* number of attempts to get the mwidle thread to its border */
 #define ADXM_BORDER_RETRY 200000000
 
 typedef struct {
     void (*func)(void *obj);
     void *obj;
 } ADXM_CB;
+
 CHECK_SIZEOF(ADXM_CB, 8);
 
-/* Matching workaround: as in adx_sugc.c, the pointer is volatile and ADXM_SetupThrd reads it
- * without using the value. */
+/* volatile: ADXM_SetupThrd reads this pointer without using it, here and in the PlayStation 2
+ * release (SLUS-21261, 0x13D1A0). */
 const Char8 *const volatile adxgc_build = "\nADXGC Ver.1.30 Build:Feb 28 2005 15:49:04\n";
 
-void (*adxgc_exec_svr)(void);
-static Sint32 adxm_init_level;
-/* The lock level and the safe thread's counter and run flag are shared with the other threads.
- * Plain variables compile differently: the spin loop in adxm_safe_proc then keeps the counter
- * in a register and never re-reads the flag, and the unlock callback reuses the decremented
- * value instead of reading it back. */
-static volatile Sint32 adxm_lock_level;
-static Sint32 adxm_goto_border_flag;
-static volatile Sint32 adxm_safe_cnt;
-static Sint32 adxm_vsync_cnt;
-static Sint32 adxm_fs_cnt;
-static Sint32 adxm_mwidle_cnt;
-static Sint32 adxm_mwidle_exec_flag;
-static Sint32 adxm_x24;
-static OSThread *adxm_main_thread;
-OSThread adxm_mwidle_thread;
-OSThread adxm_vsync_thread;
-static OSThread adxm_fs_thread;
-OSThread adxm_safe_thread;
-static Sint32 adxm_cur_prio;
-static Sint32 adxm_set_prio;
-/* Each thread runs while its run flag is 1 and sets its end flag when it leaves its loop, so these
- * are shared with the other threads too. With plain flags ADXM_SetupThrd loads the 0 it stores
- * before the 1 instead of after it. */
-volatile Sint32 adxm_fs_end;
-static volatile Sint32 adxm_fs_act;
-static volatile Sint32 adxm_vsync_end;
-static volatile Sint32 adxm_vsync_act;
-static volatile Sint32 adxm_mwidle_end;
-volatile Sint32 adxm_mwidle_act;
-volatile Sint32 adxm_safe_end;
-volatile Sint32 adxm_safe_act;
-static Uint8 adxm_stack_mwidle[ADXM_STACK_SIZE];
-Uint8 adxm_stack_fs[ADXM_STACK_SIZE];
-Uint8 adxm_stack_vsync[ADXM_STACK_SIZE];
-static Uint8 adxm_stack_safe[ADXM_SAFE_STACK_SIZE];
+void (*adxgc_exec_svr)(void) = NULL; /* nothing here uses it */
+Sint32 adxm_init_level = 0;
+static ADXM_TPRM adxm_save_tprm = {0};
 
-ADXM_TPRM adxm_save_tprm = {0};
-/* Callback run when the mwidle thread suspends itself and after each vsync tick while the mwidle
- * thread is alive (nothing in this executable sets it). */
+/* volatile: adxm_unlock loads the new value again before it tests it */
+volatile Sint32 adxm_lock_level = 0;
+Sint32 adxm_goto_border_flag = 0;
+/* volatile: adxm_safe_proc loads and stores it in every round */
+volatile Sint32 adxm_safe_cnt = 0;
+Sint32 adxm_vsync_cnt = 0;
+Sint32 adxm_fs_cnt = 0;
+Sint32 adxm_mwidle_cnt = 0;
+Sint32 adxm_mwidle_exec_flag = 0;
+static Sint32 adxm_x24 = 0; /* nothing uses it; the name is made up */
+
+/* called when the mwidle thread goes to sleep and when the vsync thread has woken it up */
 ADXM_CB adxm_mwidle_sleep_cb = {0};
 
-void adxm_mwidle_proc(void);
-void adxm_fs_proc(void);
-void adxm_vsync_proc(void);
-void adxm_safe_proc(void);
-void adxm_goto_mwidle_border(void *obj);
+static Uint8 adxm_stack_safe[ADXM_SAFE_STACK_SIZE];
+static Uint8 adxm_stack_vsync[ADXM_STACK_SIZE];
+static Uint8 adxm_stack_fs[ADXM_STACK_SIZE];
+static Uint8 adxm_stack_mwidle[ADXM_STACK_SIZE];
+
+/* A thread runs as long as its first flag is 1 and sets the second one when it ends. The function
+ * that ends the threads (ADXM_ShutdownThrd) is not in this game. volatile: shared by the
+ * threads. */
+volatile Sint32 adxm_safe_act;
+volatile Sint32 adxm_safe_end;
+volatile Sint32 adxm_mwidle_act;
+volatile Sint32 adxm_mwidle_end;
+volatile Sint32 adxm_vsync_act;
+volatile Sint32 adxm_vsync_end;
+volatile Sint32 adxm_fs_act;
+volatile Sint32 adxm_fs_end;
+
+Sint32 adxm_set_prio;
+Sint32 adxm_cur_prio;
+OSThread adxm_safe_thread;
+OSThread adxm_fs_thread;
+OSThread adxm_vsync_thread;
+OSThread adxm_mwidle_thread;
+OSThread *adxm_main_thread;
+
 void adxm_lock(void *obj);
 void adxm_unlock(void *obj);
+void adxm_goto_mwidle_border(void *obj);
+void adxm_safe_proc(void);
+void adxm_vsync_proc(void);
+void adxm_fs_proc(void);
+void adxm_mwidle_proc(void);
 
-/* Matching workaround: stand-in for stripped ADXM code. The body is not the original's. MWCC lays
- * out .bss in order of first use, and the original layout has these statics first used ahead of
- * ADXM_SetupThrd (adxgc_exec_svr, adxm_mwidle_exec_flag and adxm_x24 are used by no surviving
- * function). Never called; the linker discards it. Without it the .bss objects land in the
- * first-reference order of the surviving functions and the code that pools their addresses changes
- * (measured by compiling without it). Revisit when the stripped code is known. */
-static void adxm_BssOrder(void) {
-    adxgc_exec_svr = NULL;
-    adxm_init_level = 0;
-    adxm_lock_level = 0;
-    adxm_goto_border_flag = 0;
-    adxm_safe_cnt = 0;
-    adxm_vsync_cnt = 0;
-    adxm_fs_cnt = 0;
-    adxm_mwidle_cnt = 0;
-    adxm_mwidle_exec_flag = 0;
-    adxm_x24 = 0;
-    adxm_main_thread = NULL;
-    adxm_mwidle_thread.state = 0;
-    adxm_vsync_thread.state = 0;
-    adxm_fs_thread.state = 0;
-    adxm_safe_thread.state = 0;
-    adxm_cur_prio = 0;
-    adxm_set_prio = 0;
-    adxm_fs_end = 0;
-    adxm_fs_act = 0;
-    adxm_vsync_end = 0;
-    adxm_vsync_act = 0;
-    adxm_mwidle_end = 0;
-    adxm_mwidle_act = 0;
-    adxm_safe_end = 0;
-    adxm_safe_act = 0;
-    adxm_stack_mwidle[0] = 0;
-    adxm_stack_fs[0] = 0;
-    adxm_stack_vsync[0] = 0;
+void ADXM_WaitVsync(void) {
+    VIWaitForRetrace();
 }
 
-/* Starts the server threads once (every call counts a level): the saved priorities come from tprm
- * (six entries) or the defaults, the vsync, fs and mwidle threads are resumed and
- * the SVM lock, unlock and border callbacks are installed. */
-void ADXM_SetupThrd(ADXM_TPRM *tprm) {
-    adxgc_build;
-    if (adxm_init_level == 0) {
-        SVM_Init();
-        SVM_SetCbLock(adxm_lock, NULL);
-        SVM_SetCbUnlock(adxm_unlock, NULL);
-        if (tprm == NULL) {
-            adxm_save_tprm.x10 = 16;
-            adxm_save_tprm.lock = 1;
-            adxm_save_tprm.safe = 8;
-            adxm_save_tprm.vsync = 12;
-            adxm_save_tprm.fs = 14;
-            adxm_save_tprm.mwidle = 24;
-        } else {
-            adxm_save_tprm = *tprm;
-        }
-        OSCreateThread(&adxm_safe_thread, (void *(*)(void *))adxm_safe_proc, NULL,
-                       adxm_stack_safe + ADXM_SAFE_STACK_SIZE, ADXM_SAFE_STACK_SIZE,
-                       adxm_save_tprm.safe, OS_THREAD_ATTR_DETACH);
-        OSCreateThread(&adxm_vsync_thread, (void *(*)(void *))adxm_vsync_proc, NULL,
-                       adxm_stack_vsync + ADXM_STACK_SIZE, ADXM_STACK_SIZE, adxm_save_tprm.vsync,
-                       OS_THREAD_ATTR_DETACH);
-        OSCreateThread(&adxm_fs_thread, (void *(*)(void *))adxm_fs_proc, NULL,
-                       adxm_stack_fs + ADXM_STACK_SIZE, ADXM_STACK_SIZE, adxm_save_tprm.fs,
-                       OS_THREAD_ATTR_DETACH);
-        OSCreateThread(&adxm_mwidle_thread, (void *(*)(void *))adxm_mwidle_proc, NULL,
-                       adxm_stack_mwidle + ADXM_STACK_SIZE, ADXM_STACK_SIZE, adxm_save_tprm.mwidle,
-                       OS_THREAD_ATTR_DETACH);
-        adxm_main_thread = OSGetCurrentThread();
-        adxm_fs_act = 1;
-        adxm_mwidle_act = 1;
-        adxm_vsync_act = 1;
-        adxm_safe_act = 1;
-        adxm_fs_end = 0;
-        adxm_mwidle_end = 0;
-        adxm_vsync_end = 0;
-        adxm_safe_end = 0;
+/* Runs the servers of the main group; the game has to call this function regularly. */
+Sint32 ADXM_ExecMain(void) {
+    return SVM_ExecSvrMain();
+}
+
+/* The library's lock: gives the thread that takes it a priority above that of the others and starts
+ * the safe thread. */
+void adxm_lock(void *obj) {
+    BOOL enabled;
+    OSThread *thread;
+    Sint32 prio;
+
+    if (adxm_lock_level == 0) {
+        enabled = OSDisableInterrupts();
+        OSDisableScheduler();
+        adxm_set_prio = 1;
+        thread = OSGetCurrentThread();
+        prio = OSGetThreadPriority(thread);
+        OSSetThreadPriority(thread, adxm_save_tprm.prio_lock);
+        adxm_cur_prio = prio;
         adxm_set_prio = 0;
-        OSResumeThread(&adxm_vsync_thread);
-        OSResumeThread(&adxm_fs_thread);
-        OSResumeThread(&adxm_mwidle_thread);
-        SVM_SetCbBdr(SVM_SVTYPE_MWIDLE, adxm_goto_mwidle_border, NULL);
+        OSEnableScheduler();
+        OSRestoreInterrupts(enabled);
+        OSResumeThread(&adxm_safe_thread);
     }
-    adxm_init_level++;
+    adxm_lock_level++;
 }
 
-/* mwidle thread: runs the SVM mwidle servers and, once they have nothing left to do (or a border
- * was requested), calls the sleep callback and suspends itself until the next vsync. */
-void adxm_mwidle_proc(void) {
-    while (adxm_mwidle_act == 1) {
-        adxm_mwidle_cnt++;
-        if (SVM_ExecSvrMwIdle() == 0 || adxm_goto_border_flag == 1) {
-            if (adxm_goto_border_flag == 1) {
-                adxm_goto_border_flag = 0;
-                OSSetThreadPriority(&adxm_mwidle_thread, adxm_save_tprm.mwidle);
-            }
-            if (adxm_mwidle_sleep_cb.func != NULL) {
-                adxm_mwidle_sleep_cb.func(adxm_mwidle_sleep_cb.obj);
-            }
-            OSSuspendThread(&adxm_mwidle_thread);
+void adxm_unlock(void *obj) {
+    OSThread *thread;
+
+    adxm_lock_level--;
+    if (adxm_lock_level == 0) {
+        thread = OSGetCurrentThread();
+        OSSuspendThread(&adxm_safe_thread);
+        OSSetThreadPriority(thread, adxm_cur_prio);
+    }
+}
+
+/* Waits until the mwidle thread is between two passes over its servers. */
+void adxm_goto_mwidle_border(void *obj) {
+    Sint32 i;
+
+    if (adxm_mwidle_end == 1) {
+        return;
+    }
+    adxm_goto_border_flag = 1;
+    OSSetThreadPriority(&adxm_mwidle_thread, adxm_save_tprm.prio_lock);
+    for (i = 0; i < ADXM_BORDER_RETRY; i++) {
+        OSResumeThread(&adxm_mwidle_thread);
+        if (adxm_goto_border_flag == 0) {
+            break;
         }
     }
-    adxm_mwidle_end = 1;
-}
-
-/* fs thread: one SVM file-system server pass per retrace. */
-void adxm_fs_proc(void) {
-    while (adxm_fs_act == 1) {
-        VIWaitForRetrace();
-        adxm_fs_cnt++;
-        SVM_ExecSvrFs();
+    if (i == ADXM_BORDER_RETRY) {
+        SVM_CallErr1("1060102: Internal Error: adxm_goto_mwidle_border");
     }
-    adxm_fs_end = 1;
+    OSSetThreadPriority(&adxm_mwidle_thread, adxm_save_tprm.prio_mwidle);
 }
 
-/* vsync thread: counts the retrace for ADXT and the SVM vsync servers, then wakes the mwidle thread
- * and calls the sleep callback. */
+void adxm_safe_proc(void) {
+    while (adxm_safe_act == 1) {
+        adxm_safe_cnt++;
+    }
+    adxm_safe_end = 1;
+}
+
 void adxm_vsync_proc(void) {
     while (adxm_vsync_act == 1) {
         VIWaitForRetrace();
@@ -217,79 +169,76 @@ void adxm_vsync_proc(void) {
     adxm_vsync_end = 1;
 }
 
-/* safe thread: spins, counting, at the safe priority (8 by default). */
-void adxm_safe_proc(void) {
-    while (adxm_safe_act == 1) {
-        adxm_safe_cnt++;
+void adxm_fs_proc(void) {
+    while (adxm_fs_act == 1) {
+        VIWaitForRetrace();
+        adxm_fs_cnt++;
+        SVM_ExecSvrFs();
     }
-    adxm_safe_end = 1;
+    adxm_fs_end = 1;
 }
 
-/* SVM border callback: raises the mwidle thread to the lock priority and resumes it until it has
- * passed its border (it clears the flag), then restores its priority. */
-void adxm_goto_mwidle_border(void *obj) {
-    Sint32 i;
-
-    if (adxm_mwidle_end == 1) {
-        return;
-    }
-    adxm_goto_border_flag = 1;
-    OSSetThreadPriority(&adxm_mwidle_thread, adxm_save_tprm.lock);
-    for (i = 0; i < ADXM_BORDER_RETRY; i++) {
-        OSResumeThread(&adxm_mwidle_thread);
-        if (adxm_goto_border_flag == 0) {
-            break;
+void adxm_mwidle_proc(void) {
+    while (adxm_mwidle_act == 1) {
+        adxm_mwidle_cnt++;
+        if (SVM_ExecSvrMwIdle() == 0 || adxm_goto_border_flag == 1) {
+            if (adxm_goto_border_flag == 1) {
+                adxm_goto_border_flag = 0;
+                OSSetThreadPriority(&adxm_mwidle_thread, adxm_save_tprm.prio_mwidle);
+            }
+            if (adxm_mwidle_sleep_cb.func != NULL) {
+                adxm_mwidle_sleep_cb.func(adxm_mwidle_sleep_cb.obj);
+            }
+            OSSuspendThread(&adxm_mwidle_thread);
         }
     }
-    if (i == ADXM_BORDER_RETRY) {
-        SVM_CallErr1("1060102: Internal Error: adxm_goto_mwidle_border");
-    }
-    OSSetThreadPriority(&adxm_mwidle_thread, adxm_save_tprm.mwidle);
+    adxm_mwidle_end = 1;
 }
 
-/* SVM unlock callback: the last unlock suspends the safe thread and restores the caller's
- * priority. */
-void adxm_unlock(void *obj) {
-    OSThread *thread;
-
-    adxm_lock_level--;
-    if (adxm_lock_level == 0) {
-        thread = OSGetCurrentThread();
-        OSSuspendThread(&adxm_safe_thread);
-        OSSetThreadPriority(thread, adxm_cur_prio);
-    }
+/* The only function that sets adxm_mwidle_sleep_cb. Nothing in this game calls it, so the linker
+ * dropped it. */
+void ADXM_SetCbSleepMwIdle(void (*func)(void *obj), void *obj) {
+    adxm_mwidle_sleep_cb.func = func;
+    adxm_mwidle_sleep_cb.obj = obj;
 }
 
-/* SVM lock callback: the first lock raises the caller to the lock priority (with interrupts and
- * the scheduler off, so the priority is saved atomically) and resumes the safe thread. */
-void adxm_lock(void *obj) {
-    BOOL enabled;
-    OSThread *thread;
-    Sint32 prio;
-
-    if (adxm_lock_level == 0) {
-        enabled = OSDisableInterrupts();
-        OSDisableScheduler();
-        adxm_set_prio = 1;
-        thread = OSGetCurrentThread();
-        prio = OSGetThreadPriority(thread);
-        OSSetThreadPriority(thread, adxm_save_tprm.lock);
-        adxm_cur_prio = prio;
+/* Starts the threads. tprm can be NULL. */
+void ADXM_SetupThrd(ADXM_TPRM *tprm) {
+    adxgc_build;
+    if (adxm_init_level == 0) {
+        SVM_Init();
+        SVM_SetCbLock(adxm_lock, NULL);
+        SVM_SetCbUnlock(adxm_unlock, NULL);
+        if (tprm == NULL) {
+            adxm_save_tprm.prio_main = 16;
+            adxm_save_tprm.prio_lock = 1;
+            adxm_save_tprm.prio_safe = 8;
+            adxm_save_tprm.prio_vsync = 12;
+            adxm_save_tprm.prio_fs = 14;
+            adxm_save_tprm.prio_mwidle = 24;
+        } else {
+            adxm_save_tprm = *tprm;
+        }
+        OSCreateThread(&adxm_safe_thread, (void *(*)(void *))adxm_safe_proc, NULL,
+                       adxm_stack_safe + ADXM_SAFE_STACK_SIZE, ADXM_SAFE_STACK_SIZE,
+                       adxm_save_tprm.prio_safe, OS_THREAD_ATTR_DETACH);
+        OSCreateThread(&adxm_vsync_thread, (void *(*)(void *))adxm_vsync_proc, NULL,
+                       adxm_stack_vsync + ADXM_STACK_SIZE, ADXM_STACK_SIZE,
+                       adxm_save_tprm.prio_vsync, OS_THREAD_ATTR_DETACH);
+        OSCreateThread(&adxm_fs_thread, (void *(*)(void *))adxm_fs_proc, NULL,
+                       adxm_stack_fs + ADXM_STACK_SIZE, ADXM_STACK_SIZE, adxm_save_tprm.prio_fs,
+                       OS_THREAD_ATTR_DETACH);
+        OSCreateThread(&adxm_mwidle_thread, (void *(*)(void *))adxm_mwidle_proc, NULL,
+                       adxm_stack_mwidle + ADXM_STACK_SIZE, ADXM_STACK_SIZE,
+                       adxm_save_tprm.prio_mwidle, OS_THREAD_ATTR_DETACH);
+        adxm_main_thread = OSGetCurrentThread();
+        adxm_safe_act = adxm_vsync_act = adxm_mwidle_act = adxm_fs_act = 1;
+        adxm_safe_end = adxm_vsync_end = adxm_mwidle_end = adxm_fs_end = 0;
         adxm_set_prio = 0;
-        OSEnableScheduler();
-        OSRestoreInterrupts(enabled);
-        OSResumeThread(&adxm_safe_thread);
+        OSResumeThread(&adxm_vsync_thread);
+        OSResumeThread(&adxm_fs_thread);
+        OSResumeThread(&adxm_mwidle_thread);
+        SVM_SetCbBdr(SVM_SVTYPE_MWIDLE, adxm_goto_mwidle_border, NULL);
     }
-    adxm_lock_level++;
-}
-
-/* Runs the SVM main server group: the ADX talk, file and scheduler servers and the Sofdec
- * player. */
-void ADXM_ExecMain(void) {
-    SVM_ExecSvrMain();
-}
-
-/* Waits for the next retrace. */
-void ADXM_WaitVsync(void) {
-    VIWaitForRetrace();
+    adxm_init_level++;
 }
