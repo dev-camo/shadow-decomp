@@ -8,15 +8,14 @@ RwBool _rpSkinPipelinesCreate(RwUInt32 flags) {
     SkinGlobals *globals = &_rpSkinGlobals;
 
     if (flags & SKINPIPELINEOPENGENERIC) {
-        globals->pipelines[SKINPIPELINEGENERIC] = _rpDlAtomicPipelineCreate(
-            rpID_SKINPLUGIN, SKINPIPELINEGENERIC,
-            (RpGameCubeInstanceCallBack)_rpSkinInstanceCallback,
+        globals->pipelines[rpSKINTYPEGENERIC] = _rpDlAtomicPipelineCreate(
+            rpID_SKINPLUGIN, rpSKINTYPEGENERIC, (RpGameCubeInstanceCallBack)_rpSkinInstanceCallback,
             (RpGameCubeInstanceCallBack)_rpSkinAtomicReinstanceCallBack,
             _rxGCAtomicDefaultLightingCallback, (RpGameCubeRenderCallBack)_rpSkinRenderCallback);
     }
     if (flags & SKINPIPELINEOPENMATFX) {
-        globals->pipelines[SKINPIPELINEMATFX] = _rpDlAtomicPipelineCreate(
-            rpID_SKINPLUGIN, SKINPIPELINEMATFX, _rpSkinMatFXAtomicInstanceCallBack,
+        globals->pipelines[rpSKINTYPEMATFX] = _rpDlAtomicPipelineCreate(
+            rpID_SKINPLUGIN, rpSKINTYPEMATFX, _rpSkinMatFXAtomicInstanceCallBack,
             _rpSkinMatFXAtomicReinstanceCallBack, _rxGCAtomicDefaultLightingCallback,
             _rpSkinMatFXRenderCallback);
     }
@@ -27,40 +26,40 @@ RwBool _rpSkinPipelinesCreate(RwUInt32 flags) {
 RwBool _rpSkinPipelinesDestroy(void) {
     SkinGlobals *globals = &_rpSkinGlobals;
 
-    if (globals->pipelines[SKINPIPELINEGENERIC] != NULL) {
-        _rxPipelineDestroy(globals->pipelines[SKINPIPELINEGENERIC]);
-        globals->pipelines[SKINPIPELINEGENERIC] = NULL;
+    if (globals->pipelines[rpSKINTYPEGENERIC] != NULL) {
+        _rxPipelineDestroy(globals->pipelines[rpSKINTYPEGENERIC]);
+        globals->pipelines[rpSKINTYPEGENERIC] = NULL;
     }
-    if (globals->pipelines[SKINPIPELINEMATFX] != NULL) {
-        _rxPipelineDestroy(globals->pipelines[SKINPIPELINEMATFX]);
-        globals->pipelines[SKINPIPELINEMATFX] = NULL;
+    if (globals->pipelines[rpSKINTYPEMATFX] != NULL) {
+        _rxPipelineDestroy(globals->pipelines[rpSKINTYPEMATFX]);
+        globals->pipelines[rpSKINTYPEMATFX] = NULL;
     }
     return TRUE;
 }
 
 /* Puts a skinned atomic in a skin pipeline: the given type, or by whether it has material
  * effects */
-RpAtomic *_rpSkinPipelinesAttach(RpAtomic *atomic, RwInt32 type) {
+RpAtomic *_rpSkinPipelinesAttach(RpAtomic *atomic, RpSkinType type) {
     RpSkin *skin = RpSkinGeometryGetSkin(atomic->geometry);
     RwInt32 pipeline;
 
     switch (type) {
-    case SKINPIPELINEGENERIC:
-        skin->pipelineType = SKINPIPELINEGENERIC;
-        pipeline = SKINPIPELINEGENERIC;
+    case rpSKINTYPEGENERIC:
+        skin->pipelineType = rpSKINTYPEGENERIC;
+        pipeline = rpSKINTYPEGENERIC;
         break;
-    case SKINPIPELINEMATFX:
-        skin->pipelineType = SKINPIPELINEMATFX;
-        pipeline = SKINPIPELINEMATFX;
+    case rpSKINTYPEMATFX:
+        skin->pipelineType = rpSKINTYPEMATFX;
+        pipeline = rpSKINTYPEMATFX;
         break;
-    case SKINPIPELINEAUTO:
+    case rpNASKINTYPE:
     default:
         if (RpAtomicGetPluginOffset(rpID_MATFXPLUGIN) > 0 && RpMatFXAtomicQueryEffects(atomic)) {
-            skin->pipelineType = SKINPIPELINEMATFX;
-            pipeline = SKINPIPELINEMATFX;
+            skin->pipelineType = rpSKINTYPEMATFX;
+            pipeline = rpSKINTYPEMATFX;
         } else {
-            skin->pipelineType = SKINPIPELINEGENERIC;
-            pipeline = SKINPIPELINEGENERIC;
+            skin->pipelineType = rpSKINTYPEGENERIC;
+            pipeline = rpSKINTYPEGENERIC;
         }
         break;
     }

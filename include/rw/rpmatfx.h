@@ -24,13 +24,18 @@ extern "C" {
 #define rpMTNUMPLATFORMS 10
 
 /* The effects of a material (RpMatFXMaterialSetEffects), and the effect of each of its two slots */
-#define rpMATFXEFFECTNULL 0
-#define rpMATFXEFFECTBUMPMAP 1
-#define rpMATFXEFFECTENVMAP 2
-#define rpMATFXEFFECTBUMPENVMAP 3 /* a bump map slot, then an environment map slot */
-#define rpMATFXEFFECTDUAL 4
-#define rpMATFXEFFECTUVTRANSFORM 5
-#define rpMATFXEFFECTDUALUVTRANSFORM 6 /* a texture coordinate transform slot, then a dual slot */
+typedef enum RpMatFXMaterialFlags {
+    rpMATFXEFFECTNULL = 0,
+    rpMATFXEFFECTBUMPMAP = 1,
+    rpMATFXEFFECTENVMAP = 2,
+    rpMATFXEFFECTBUMPENVMAP = 3, /* a bump map slot, then an environment map slot */
+    rpMATFXEFFECTDUAL = 4,
+    rpMATFXEFFECTUVTRANSFORM = 5,
+    rpMATFXEFFECTDUALUVTRANSFORM = 6, /* a texture coordinate transform slot, then a dual slot */
+    rpMATFXEFFECTMAX = 7,
+    rpMATFXNUMEFFECTS = 6,
+    rpMATFXFORCEENUMSIZEINT = 0x7FFFFFFF
+} RpMatFXMaterialFlags;
 
 /* A bump map: the texture, the texture with the bumps in its alpha that is rendered, the frame of
  * the light direction and the bumpiness (stored negated) */
@@ -78,7 +83,7 @@ CHECK_SIZEOF(MatFXEffectUnion, 0x14);
 /* One effect slot of a material */
 typedef struct MatFXEffectData {
     /* 0x00 */ MatFXEffectUnion data;
-    /* 0x14 */ RwInt32 flag; /* the slot's effect: rpMATFXEFFECT* */
+    /* 0x14 */ RpMatFXMaterialFlags flag; /* the slot's effect */
 } MatFXEffectData;
 CHECK_SIZEOF(MatFXEffectData, 0x18);
 
@@ -87,7 +92,7 @@ CHECK_SIZEOF(MatFXEffectData, 0x18);
 /* The material effects of a material (from a free list) */
 typedef struct rpMatFXMaterialData {
     /* 0x00 */ MatFXEffectData data[rpMATFXNUMSLOTS];
-    /* 0x30 */ RwInt32 flags; /* the material's effects: rpMATFXEFFECT* */
+    /* 0x30 */ RpMatFXMaterialFlags flags; /* the material's effects */
 } rpMatFXMaterialData;
 CHECK_SIZEOF(rpMatFXMaterialData, 0x34);
 
@@ -115,8 +120,8 @@ RwBool RpMatFXAtomicQueryEffects(RpAtomic *atomic);     /* whether an atomic has
 RpWorldSector *RpMatFXWorldSectorEnableEffects(RpWorldSector *worldSector);
 
 /* materials */
-RpMaterial *RpMatFXMaterialSetEffects(RpMaterial *material, RwInt32 flags);
-RwInt32 RpMatFXMaterialGetEffects(const RpMaterial *material);
+RpMaterial *RpMatFXMaterialSetEffects(RpMaterial *material, RpMatFXMaterialFlags flags);
+RpMatFXMaterialFlags RpMatFXMaterialGetEffects(const RpMaterial *material);
 /* the bump map */
 RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *texture);
 RpMaterial *RpMatFXMaterialSetBumpMapFrame(RpMaterial *material, RwFrame *frame);
@@ -286,6 +291,311 @@ RpMultiTexture *RpMaterialGetMultiTexture(const RpMaterial *material, RwPlatform
 
 #define rpID_GCNMATPLUGIN 0x129
 
+/* GameCube: the frames whose matrix a texture matrix of an effect is combined with */
+typedef enum RpGameCubeTexFrameID {
+    rpGAMECUBETEXFRAME_NONE = 0,
+    rpGAMECUBETEXFRAME_OBJECT = 1,
+    rpGAMECUBETEXFRAME_WORLD = 2,  /* the object's LTM */
+    rpGAMECUBETEXFRAME_CAMERA = 3, /* the camera's view */
+    rpGAMECUBETEXFRAME_MISC0 = 16, /* the first of the engine plugin's frames */
+    rpGAMECUBETEXFRAME_MISC1 = 17,
+    rpGAMECUBETEXFRAME_MISC2 = 18,
+    rpGAMECUBETEXFRAME_MISC3 = 19,
+    rpGAMECUBETEXFRAME_MISCMAX = 47,
+    rpGAMECUBETEXFRAME_FORCEENUMSIZEINT = 0x7FFFFFFF
+} RpGameCubeTexFrameID;
+
+/* GameCube: the kinds of texture coordinate generator, with GX's values (GXTexGenType) */
+typedef enum RpGXTexGenType {
+    rpGX_TG_MTX3x4 = 0,
+    rpGX_TG_MTX2x4 = 1,
+    rpGX_TG_BUMP0 = 2,
+    rpGX_TG_BUMP1 = 3,
+    rpGX_TG_BUMP2 = 4,
+    rpGX_TG_BUMP3 = 5,
+    rpGX_TG_BUMP4 = 6,
+    rpGX_TG_BUMP5 = 7,
+    rpGX_TG_BUMP6 = 8,
+    rpGX_TG_BUMP7 = 9,
+    rpGX_TG_SRTG = 10
+} RpGXTexGenType;
+
+/* GameCube: the sources of texture coordinate generators, with GX's values (GXTexGenSrc) */
+typedef enum RpGXTexGenSrc {
+    rpGX_TG_POS = 0,
+    rpGX_TG_NRM = 1,
+    rpGX_TG_BINRM = 2,
+    rpGX_TG_TANGENT = 3,
+    rpGX_TG_TEX0 = 4,
+    rpGX_TG_TEX1 = 5,
+    rpGX_TG_TEX2 = 6,
+    rpGX_TG_TEX3 = 7,
+    rpGX_TG_TEX4 = 8,
+    rpGX_TG_TEX5 = 9,
+    rpGX_TG_TEX6 = 10,
+    rpGX_TG_TEX7 = 11,
+    rpGX_TG_TEXCOORD0 = 12,
+    rpGX_TG_TEXCOORD1 = 13,
+    rpGX_TG_TEXCOORD2 = 14,
+    rpGX_TG_TEXCOORD3 = 15,
+    rpGX_TG_TEXCOORD4 = 16,
+    rpGX_TG_TEXCOORD5 = 17,
+    rpGX_TG_TEXCOORD6 = 18,
+    rpGX_TG_COLOR0 = 19,
+    rpGX_TG_COLOR1 = 20
+} RpGXTexGenSrc;
+
+/* GameCube: the texture coordinates, with GX's values (GXTexCoordID) */
+typedef enum RpGXTexCoordID {
+    rpGX_TEXCOORD0 = 0,
+    rpGX_TEXCOORD1 = 1,
+    rpGX_TEXCOORD2 = 2,
+    rpGX_TEXCOORD3 = 3,
+    rpGX_TEXCOORD4 = 4,
+    rpGX_TEXCOORD5 = 5,
+    rpGX_TEXCOORD6 = 6,
+    rpGX_TEXCOORD7 = 7,
+    rpGX_MAX_TEXCOORD = 8,
+    rpGX_TEXCOORD_NULL = 255
+} RpGXTexCoordID;
+
+/* GameCube: the texture maps, with GX's values (GXTexMapID) */
+typedef enum RpGXTexMapID {
+    rpGX_TEXMAP0 = 0,
+    rpGX_TEXMAP1 = 1,
+    rpGX_TEXMAP2 = 2,
+    rpGX_TEXMAP3 = 3,
+    rpGX_TEXMAP4 = 4,
+    rpGX_TEXMAP5 = 5,
+    rpGX_TEXMAP6 = 6,
+    rpGX_TEXMAP7 = 7,
+    rpGX_MAX_TEXMAP = 8,
+    rpGX_TEXMAP_NULL = 255,
+    rpGX_TEX_DISABLE = 256
+} RpGXTexMapID;
+
+/* GameCube: the colour channels, with GX's values (GXChannelID) */
+typedef enum RpGXChannelID {
+    rpGX_COLOR0 = 0,
+    rpGX_COLOR1 = 1,
+    rpGX_ALPHA0 = 2,
+    rpGX_ALPHA1 = 3,
+    rpGX_COLOR0A0 = 4,
+    rpGX_COLOR1A1 = 5,
+    rpGX_COLOR_ZERO = 6,
+    rpGX_ALPHA_BUMP = 7,
+    rpGX_ALPHA_BUMPN = 8,
+    rpGX_COLOR_NULL = 255
+} RpGXChannelID;
+
+/* GameCube: the colour inputs of a TEV stage, with GX's values (GXTevColorArg) */
+typedef enum RpGXTevColorArg {
+    rpGX_CC_CPREV = 0,
+    rpGX_CC_APREV = 1,
+    rpGX_CC_C0 = 2,
+    rpGX_CC_A0 = 3,
+    rpGX_CC_C1 = 4,
+    rpGX_CC_A1 = 5,
+    rpGX_CC_C2 = 6,
+    rpGX_CC_A2 = 7,
+    rpGX_CC_TEXC = 8,
+    rpGX_CC_TEXA = 9,
+    rpGX_CC_RASC = 10,
+    rpGX_CC_RASA = 11,
+    rpGX_CC_ONE = 12,
+    rpGX_CC_HALF = 13,
+    rpGX_CC_KONST = 14,
+    rpGX_CC_ZERO = 15
+} RpGXTevColorArg;
+
+/* GameCube: the alpha inputs of a TEV stage, with GX's values (GXTevAlphaArg) */
+typedef enum RpGXTevAlphaArg {
+    rpGX_CA_APREV = 0,
+    rpGX_CA_A0 = 1,
+    rpGX_CA_A1 = 2,
+    rpGX_CA_A2 = 3,
+    rpGX_CA_TEXA = 4,
+    rpGX_CA_RASA = 5,
+    rpGX_CA_KONST = 6,
+    rpGX_CA_ZERO = 7
+} RpGXTevAlphaArg;
+
+/* GameCube: the operations of a TEV stage, with GX's values (GXTevOp) */
+typedef enum RpGXTevOp {
+    rpGX_TEV_ADD = 0,
+    rpGX_TEV_SUB = 1,
+    rpGX_TEV_COMP_R8_GT = 8,
+    rpGX_TEV_COMP_R8_EQ = 9,
+    rpGX_TEV_COMP_GR16_GT = 10,
+    rpGX_TEV_COMP_GR16_EQ = 11,
+    rpGX_TEV_COMP_BGR24_GT = 12,
+    rpGX_TEV_COMP_BGR24_EQ = 13,
+    rpGX_TEV_COMP_RGB8_GT = 14,
+    rpGX_TEV_COMP_RGB8_EQ = 15,
+    rpGX_TEV_COMP_A8_GT = 14,
+    rpGX_TEV_COMP_A8_EQ = 15
+} RpGXTevOp;
+
+/* GameCube: what a TEV stage adds, with GX's values (GXTevBias) */
+typedef enum RpGXTevBias {
+    rpGX_TB_ZERO = 0,
+    rpGX_TB_ADDHALF = 1,
+    rpGX_TB_SUBHALF = 2,
+    rpGX_MAX_TEVBIAS = 3
+} RpGXTevBias;
+
+/* GameCube: what a TEV stage scales by, with GX's values (GXTevScale) */
+typedef enum RpGXTevScale {
+    rpGX_CS_SCALE_1 = 0,
+    rpGX_CS_SCALE_2 = 1,
+    rpGX_CS_SCALE_4 = 2,
+    rpGX_CS_DIVIDE_2 = 3,
+    rpGX_MAX_TEVSCALE = 4
+} RpGXTevScale;
+
+/* GameCube: the TEV registers, with GX's values (GXTevRegID) */
+typedef enum RpGXTevRegID {
+    rpGX_TEVPREV = 0,
+    rpGX_TEVREG0 = 1,
+    rpGX_TEVREG1 = 2,
+    rpGX_TEVREG2 = 3,
+    rpGX_MAX_TEVREG = 4
+} RpGXTevRegID;
+
+/* GameCube: the constant colours of a TEV stage, with GX's values (GXTevKColorSel) */
+typedef enum RpGXTevKColorSel {
+    rpGX_TEV_KCSEL_1 = 0,
+    rpGX_TEV_KCSEL_7_8 = 1,
+    rpGX_TEV_KCSEL_3_4 = 2,
+    rpGX_TEV_KCSEL_5_8 = 3,
+    rpGX_TEV_KCSEL_1_2 = 4,
+    rpGX_TEV_KCSEL_3_8 = 5,
+    rpGX_TEV_KCSEL_1_4 = 6,
+    rpGX_TEV_KCSEL_1_8 = 7,
+    rpGX_TEV_KCSEL_K0 = 12,
+    rpGX_TEV_KCSEL_K1 = 13,
+    rpGX_TEV_KCSEL_K2 = 14,
+    rpGX_TEV_KCSEL_K3 = 15,
+    rpGX_TEV_KCSEL_K0_R = 16,
+    rpGX_TEV_KCSEL_K1_R = 17,
+    rpGX_TEV_KCSEL_K2_R = 18,
+    rpGX_TEV_KCSEL_K3_R = 19,
+    rpGX_TEV_KCSEL_K0_G = 20,
+    rpGX_TEV_KCSEL_K1_G = 21,
+    rpGX_TEV_KCSEL_K2_G = 22,
+    rpGX_TEV_KCSEL_K3_G = 23,
+    rpGX_TEV_KCSEL_K0_B = 24,
+    rpGX_TEV_KCSEL_K1_B = 25,
+    rpGX_TEV_KCSEL_K2_B = 26,
+    rpGX_TEV_KCSEL_K3_B = 27,
+    rpGX_TEV_KCSEL_K0_A = 28,
+    rpGX_TEV_KCSEL_K1_A = 29,
+    rpGX_TEV_KCSEL_K2_A = 30,
+    rpGX_TEV_KCSEL_K3_A = 31
+} RpGXTevKColorSel;
+
+/* GameCube: the constant alphas of a TEV stage, with GX's values (GXTevKAlphaSel) */
+typedef enum RpGXTevKAlphaSel {
+    rpGX_TEV_KASEL_1 = 0,
+    rpGX_TEV_KASEL_7_8 = 1,
+    rpGX_TEV_KASEL_3_4 = 2,
+    rpGX_TEV_KASEL_5_8 = 3,
+    rpGX_TEV_KASEL_1_2 = 4,
+    rpGX_TEV_KASEL_3_8 = 5,
+    rpGX_TEV_KASEL_1_4 = 6,
+    rpGX_TEV_KASEL_1_8 = 7,
+    rpGX_TEV_KASEL_K0_R = 16,
+    rpGX_TEV_KASEL_K1_R = 17,
+    rpGX_TEV_KASEL_K2_R = 18,
+    rpGX_TEV_KASEL_K3_R = 19,
+    rpGX_TEV_KASEL_K0_G = 20,
+    rpGX_TEV_KASEL_K1_G = 21,
+    rpGX_TEV_KASEL_K2_G = 22,
+    rpGX_TEV_KASEL_K3_G = 23,
+    rpGX_TEV_KASEL_K0_B = 24,
+    rpGX_TEV_KASEL_K1_B = 25,
+    rpGX_TEV_KASEL_K2_B = 26,
+    rpGX_TEV_KASEL_K3_B = 27,
+    rpGX_TEV_KASEL_K0_A = 28,
+    rpGX_TEV_KASEL_K1_A = 29,
+    rpGX_TEV_KASEL_K2_A = 30,
+    rpGX_TEV_KASEL_K3_A = 31
+} RpGXTevKAlphaSel;
+
+/* GameCube: the indirect stages, with GX's values (GXIndTexStageID) */
+typedef enum RpGXIndTexStageID {
+    rpGX_INDTEXSTAGE0 = 0,
+    rpGX_INDTEXSTAGE1 = 1,
+    rpGX_INDTEXSTAGE2 = 2,
+    rpGX_INDTEXSTAGE3 = 3
+} RpGXIndTexStageID;
+
+/* GameCube: the formats of indirect textures, with GX's values (GXIndTexFormat) */
+typedef enum RpGXIndTexFormat {
+    rpGX_ITF_8 = 0,
+    rpGX_ITF_5 = 1,
+    rpGX_ITF_4 = 2,
+    rpGX_ITF_3 = 3
+} RpGXIndTexFormat;
+
+/* GameCube: the components that an indirect stage biases, with GX's values (GXIndTexBiasSel) */
+typedef enum RpGXIndTexBiasSel {
+    rpGX_ITB_NONE = 0,
+    rpGX_ITB_S = 1,
+    rpGX_ITB_T = 2,
+    rpGX_ITB_ST = 3,
+    rpGX_ITB_U = 4,
+    rpGX_ITB_SU = 5,
+    rpGX_ITB_TU = 6,
+    rpGX_ITB_STU = 7
+} RpGXIndTexBiasSel;
+
+/* GameCube: the indirect texture matrices, with GX's values (GXIndTexMtxID) */
+typedef enum RpGXIndTexMtxID {
+    rpGX_ITM_OFF = 0,
+    rpGX_ITM_0 = 1,
+    rpGX_ITM_1 = 2,
+    rpGX_ITM_2 = 3,
+    rpGX_ITM_S0 = 5,
+    rpGX_ITM_S1 = 6,
+    rpGX_ITM_S2 = 7,
+    rpGX_ITM_T0 = 9,
+    rpGX_ITM_T1 = 10,
+    rpGX_ITM_T2 = 11
+} RpGXIndTexMtxID;
+
+/* GameCube: how an indirect stage wraps coordinates, with GX's values (GXIndTexWrap) */
+typedef enum RpGXIndTexWrap {
+    rpGX_ITW_OFF = 0,
+    rpGX_ITW_256 = 1,
+    rpGX_ITW_128 = 2,
+    rpGX_ITW_64 = 3,
+    rpGX_ITW_32 = 4,
+    rpGX_ITW_16 = 5,
+    rpGX_ITW_0 = 6
+} RpGXIndTexWrap;
+
+/* GameCube: the component that is an indirect stage's alpha, with GX's values (GXIndTexAlphaSel) */
+typedef enum RpGXIndTexAlphaSel {
+    rpGX_ITBA_OFF = 0,
+    rpGX_ITBA_S = 1,
+    rpGX_ITBA_T = 2,
+    rpGX_ITBA_U = 3
+} RpGXIndTexAlphaSel;
+
+/* GameCube: the scales of indirect texture coordinates, with GX's values (GXIndTexScale) */
+typedef enum RpGXIndTexScale {
+    rpGX_ITS_1 = 0,
+    rpGX_ITS_2 = 1,
+    rpGX_ITS_4 = 2,
+    rpGX_ITS_8 = 3,
+    rpGX_ITS_16 = 4,
+    rpGX_ITS_32 = 5,
+    rpGX_ITS_64 = 6,
+    rpGX_ITS_128 = 7,
+    rpGX_ITS_256 = 8
+} RpGXIndTexScale;
+
 /* GameCube multi-texture effect flags (inferred) */
 #define rpMTGCNEFFECTTEVCOLORS 0x01 /* sets the TEV colour registers */
 #define rpMTGCNEFFECTKCOLORS 0x02   /* sets the TEV constant colours */
@@ -308,8 +618,8 @@ RpMultiTexture *RpMaterialGetMultiTexture(const RpMaterial *material, RwPlatform
 /* A texture coordinate generator of a GameCube effect (GXSetTexCoordGen2) (name inferred) */
 typedef struct MTEffectGameCubeTexGen {
     /* 0x00 */ RwUInt32 flags; /* rpMTGCNDISABLED, rpMTGCNTEXGEN* */
-    /* 0x04 */ GXTexGenType func;
-    /* 0x08 */ GXTexGenSrc src; /* texture coordinates follow the material's sets */
+    /* 0x04 */ RpGXTexGenType func;
+    /* 0x08 */ RpGXTexGenSrc src; /* texture coordinates follow the material's sets */
     /* 0x0C */ RwUInt32 mtx;
     /* 0x10 */ RwUInt32 postMtx;
     /* 0x14 */ RwUInt16 scaleS;
@@ -333,9 +643,9 @@ typedef struct MTEffectGameCubeTevStage {
     /* 0x44 */ RwUInt32 alphaOut;
     /* 0x48 */ RwUInt32 kColorSel;
     /* 0x4C */ RwUInt32 kAlphaSel;
-    /* 0x50 */ RwUInt32 texCoord;
-    /* 0x54 */ RwUInt32 texMap;
-    /* 0x58 */ GXChannelID color;
+    /* 0x50 */ RpGXTexCoordID texCoord;
+    /* 0x54 */ RpGXTexMapID texMap;
+    /* 0x58 */ RpGXChannelID color;
     /* 0x5C */ RwUInt32 flags;    /* rpMTGCNDISABLED */
     /* 0x60 */ RwUInt32 indirect; /* the packed indirect stage setup, or 0 for a direct stage */
 } MTEffectGameCubeTevStage;
@@ -344,8 +654,8 @@ CHECK_SIZEOF(MTEffectGameCubeTevStage, 0x64);
 /* A texture matrix of a GameCube effect, applied after the matrix of its source (name inferred) */
 typedef struct MTEffectGameCubeTexMtx {
     /* 0x00 */ RwUInt32 id;
-    /* 0x04 */ RwInt32 source; /* see GetTexFrameMatrix */
-    /* 0x08 */ RwUInt32 flags; /* rpMTGCNTEXMTX* */
+    /* 0x04 */ RpGameCubeTexFrameID source; /* see GetTexFrameMatrix */
+    /* 0x08 */ RwUInt32 flags;              /* rpMTGCNTEXMTX* */
     /* 0x0C */ Mtx matrix;
 } MTEffectGameCubeTexMtx;
 CHECK_SIZEOF(MTEffectGameCubeTexMtx, 0x3C);
@@ -353,8 +663,8 @@ CHECK_SIZEOF(MTEffectGameCubeTexMtx, 0x3C);
 /* An indirect texture matrix of a GameCube effect, applied after the matrix of its source (name
  * inferred) */
 typedef struct MTEffectGameCubeIndMtx {
-    /* 0x00 */ RwUInt32 id;
-    /* 0x04 */ RwInt32 source;
+    /* 0x00 */ RpGXIndTexMtxID id;
+    /* 0x04 */ RpGameCubeTexFrameID source;
     /* 0x08 */ RwUInt32 flags;
     /* 0x0C */ RwReal offset[2][3];
     /* 0x24 */ RwInt32 scaleExp;
@@ -364,10 +674,10 @@ CHECK_SIZEOF(MTEffectGameCubeIndMtx, 0x28);
 /* An indirect texture stage of a GameCube effect (name inferred) */
 typedef struct MTEffectGameCubeIndStage {
     /* 0x00 */ RwUInt32 flags; /* rpMTGCNDISABLED */
-    /* 0x04 */ RwUInt32 texCoord;
-    /* 0x08 */ RwUInt32 texMap;
-    /* 0x0C */ RwUInt32 scaleS;
-    /* 0x10 */ RwUInt32 scaleT;
+    /* 0x04 */ RpGXTexCoordID texCoord;
+    /* 0x08 */ RpGXTexMapID texMap;
+    /* 0x0C */ RpGXIndTexScale scaleS;
+    /* 0x10 */ RpGXIndTexScale scaleT;
 } MTEffectGameCubeIndStage;
 CHECK_SIZEOF(MTEffectGameCubeIndStage, 0x14);
 
@@ -406,15 +716,15 @@ CHECK_SIZEOF(RpMTEffectGameCube, 0x8C);
 
 /* The fields of a TEV stage's packed indirect setup (GXSetTevIndirect) (name inferred) */
 typedef struct MTEffectGameCubeIndirect {
-    /* 0x00 */ RwUInt32 indStage;
-    /* 0x04 */ RwUInt32 format;
-    /* 0x08 */ RwUInt32 biasSel;
-    /* 0x0C */ RwUInt32 matrixSel;
-    /* 0x10 */ RwUInt32 wrapS;
-    /* 0x14 */ RwUInt32 wrapT;
+    /* 0x00 */ RpGXIndTexStageID indStage;
+    /* 0x04 */ RpGXIndTexFormat format;
+    /* 0x08 */ RpGXIndTexBiasSel biasSel;
+    /* 0x0C */ RpGXIndTexMtxID matrixSel;
+    /* 0x10 */ RpGXIndTexWrap wrapS;
+    /* 0x14 */ RpGXIndTexWrap wrapT;
     /* 0x18 */ RwUInt8 addPrev;
     /* 0x19 */ RwUInt8 utcLod;
-    /* 0x1C */ RwUInt32 alphaSel;
+    /* 0x1C */ RpGXIndTexAlphaSel alphaSel;
 } MTEffectGameCubeIndirect;
 CHECK_SIZEOF(MTEffectGameCubeIndirect, 0x20);
 

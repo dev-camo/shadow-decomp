@@ -44,10 +44,15 @@ CHECK_SIZEOF(RpHAnimInterpFrame, 0x24);
 /* the ID the plugin's keyframe scheme is registered under with the animation toolkit (inferred) */
 #define rpHANIMSTDKEYFRAMETYPEID 0x1
 
-/* RpHAnimHierarchy flags */
-#define rpHANIMHIERARCHYSUBHIERARCHY 0x1 /* shares its parent's matrices and node data */
-#define rpHANIMHIERARCHYNOMATRICES 0x2
-#define rpHANIMHIERARCHYLOCALSPACEMATRICES 0x4000 /* (inferred) the matrices are in local space */
+/* The flags of a hierarchy */
+typedef enum RpHAnimHierarchyFlag {
+    rpHANIMHIERARCHYSUBHIERARCHY = 0x1, /* shares its parent's matrices and node data */
+    rpHANIMHIERARCHYNOMATRICES = 0x2,
+    rpHANIMHIERARCHYUPDATEMODELLINGMATRICES = 0x1000,
+    rpHANIMHIERARCHYUPDATELTMS = 0x2000,
+    rpHANIMHIERARCHYLOCALSPACEMATRICES = 0x4000, /* the matrices are in local space */
+    rpHANIMHIERARCHYFLAGFORCEENUMSIZEINT = 0x7FFFFFFF
+} RpHAnimHierarchyFlag;
 
 /* A node of a hierarchy (0x10 bytes) */
 typedef struct RpHAnimNodeInfo {
@@ -81,7 +86,7 @@ CHECK_SIZEOF(RpHAnimFrameExtension, 0x8);
 
 /* hierarchies */
 RpHAnimHierarchy *RpHAnimHierarchyCreate(RwInt32 numNodes, RwUInt32 *nodeFlags, RwInt32 *nodeIDs,
-                                         RwInt32 flags, RwInt32 maxInterpKeyFrameSize);
+                                         RpHAnimHierarchyFlag flags, RwInt32 maxInterpKeyFrameSize);
 RpHAnimHierarchy *RpHAnimHierarchyDestroy(RpHAnimHierarchy *hierarchy);
 /* attaches to the frames by ID */
 RpHAnimHierarchy *RpHAnimHierarchyAttach(RpHAnimHierarchy *hierarchy);

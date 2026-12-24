@@ -26,18 +26,19 @@ static inline RwBool ToonPluginIsAttached(void) {
 
 /* Puts a skinned atomic in the skin pipeline of a type, or in the generic one when the plugin that
  * the type needs is not attached */
-static inline RpAtomic *SkinAtomicAttachBestPipeForAttachedPlugins(RpAtomic *atomic, RwInt32 type) {
-    if (!MatfxPluginIsAttached() && type == SKINPIPELINEMATFX) {
-        type = SKINPIPELINEGENERIC;
-    } else if (!ToonPluginIsAttached() && type == SKINPIPELINETOON) {
-        type = SKINPIPELINEGENERIC;
+static inline RpAtomic *SkinAtomicAttachBestPipeForAttachedPlugins(RpAtomic *atomic,
+                                                                   RpSkinType type) {
+    if (!MatfxPluginIsAttached() && type == rpSKINTYPEMATFX) {
+        type = rpSKINTYPEGENERIC;
+    } else if (!ToonPluginIsAttached() && type == rpSKINTYPETOON) {
+        type = rpSKINTYPEGENERIC;
     }
     return _rpSkinPipelinesAttach(atomic, type);
 }
 
 /* Puts an atomic whose geometry has a skin in the skin pipeline of a type (no caller uses the
  * result, so what an atomic without a skin gives is inferred) */
-static inline RpAtomic *SkinAtomicSetup(RpAtomic *atomic, RwInt32 type) {
+static inline RpAtomic *SkinAtomicSetup(RpAtomic *atomic, RpSkinType type) {
     RpGeometry *geometry = atomic->geometry;
     RpSkin *skin;
     RpAtomic *success = NULL;
@@ -270,12 +271,12 @@ static void *SkinAtomicCopy(void *dstObject, const void *srcObject, RwInt32 offs
 
 /* Puts a loaded skinned atomic in the skin pipeline that suits its other plugins */
 static RwBool SkinAtomicAlways(void *object, RwInt32 offset, RwInt32 size) {
-    RwInt32 type = SKINPIPELINEGENERIC;
+    RpSkinType type = rpSKINTYPEGENERIC;
     RpAtomic *atomic = object;
 
     if (MatfxPluginIsAttached() &&
         *RWPLUGINOFFSET(RwUInt8, atomic, RpAtomicGetPluginOffset(rpID_MATFXPLUGIN)) != 0) {
-        type = SKINPIPELINEMATFX;
+        type = rpSKINTYPEMATFX;
     }
     SkinAtomicSetup(atomic, type);
     return TRUE;
@@ -284,7 +285,7 @@ static RwBool SkinAtomicAlways(void *object, RwInt32 offset, RwInt32 size) {
 /* Puts a loaded skinned atomic in the skin pipeline given by its rights */
 static RwBool SkinAtomicRights(void *object, RwInt32 offset, RwInt32 size, RwUInt32 extraData) {
     RpAtomic *atomic = object;
-    RwInt32 type = extraData;
+    RpSkinType type = extraData;
 
     SkinAtomicSetup(atomic, type);
     return TRUE;

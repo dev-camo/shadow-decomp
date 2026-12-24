@@ -460,7 +460,7 @@ RwBool RpPTankAtomicDestroy(RpAtomic *atomic) {
 
 /* Locks one stream of a tank; locking for writing marks it for instancing */
 RwBool RpPTankAtomicLock(RpAtomic *atomic, RpPTankLockStruct *dst, RwUInt32 dataFlags,
-                         RwUInt32 lockFlags) {
+                         RpPTankLockFlags lockFlags) {
     RpPTankAtomicExtPrv *ptank = PTANKEXT(atomic);
 
     if ((ptank->format.dataFlags & dataFlags) == 0) {
