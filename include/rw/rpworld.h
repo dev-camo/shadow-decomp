@@ -42,9 +42,13 @@ extern "C" {
 /* the deepest sector tree that the tree walks handle */
 #define rpWORLDMAXBSPDEPTH 64
 
-/* world render orders */
-#define rpWORLDRENDERFRONT2BACK 1
-#define rpWORLDRENDERBACK2FRONT 2
+/* The orders in which the sectors of a world are rendered */
+typedef enum RpWorldRenderOrder {
+    rpWORLDRENDERNARENDERORDER = 0,
+    rpWORLDRENDERFRONT2BACK = 1,
+    rpWORLDRENDERBACK2FRONT = 2,
+    rpWORLDRENDERORDERFORCEENUMSIZEINT = 0x7FFFFFFF
+} RpWorldRenderOrder;
 
 /* A coordinate of a vector, by its byte offset (a plane sector's type) */
 #define GETCOORD(vector, offset) (*(RwReal *)((RwUInt8 *)&(vector) + (offset)))
@@ -311,7 +315,7 @@ typedef RpWorldSector *(*RpWorldSectorCallBackRender)(RpWorldSector *sector);
 typedef struct RpWorld {
     /* 0x00 */ RwObject object;
     /* 0x08 */ RwUInt32 flags; /* rpWORLD* */
-    /* 0x0C */ RwInt32 renderOrder;
+    /* 0x0C */ RpWorldRenderOrder renderOrder;
     /* 0x10 */ RpMaterialList matList;
     /* 0x1C */ RpSector *rootSector;
     /* 0x20 */ RwInt32 numTexCoordSets;
@@ -562,15 +566,19 @@ typedef enum RpLightType {
     rpLIGHTAMBIENT = 2,
     rpLIGHTPOINT = 0x80,
     rpLIGHTSPOT = 0x81,
-    rpLIGHTSPOTSOFT = 0x82
+    rpLIGHTSPOTSOFT = 0x82,
+    rpLIGHTTYPEFORCEENUMSIZEINT = 0x7FFFFFFF
 } RpLightType;
 
 #define RpLightGetType(light) ((RpLightType)(light)->object.subType)
 #define RpLightGetFrame(light) ((RwFrame *)(light)->object.parent)
 
-/* RpLight flags */
-#define rpLIGHTLIGHTATOMICS 0x1
-#define rpLIGHTLIGHTWORLD 0x2
+/* What a light lights */
+typedef enum RpLightFlag {
+    rpLIGHTLIGHTATOMICS = 0x1,
+    rpLIGHTLIGHTWORLD = 0x2,
+    rpLIGHTFLAGFORCEENUMSIZEINT = 0x7FFFFFFF
+} RpLightFlag;
 
 #define rpLIGHTPRIVATENOCHROMA 0x1 /* the colour is white or grey */
 
@@ -817,8 +825,8 @@ typedef struct RpGameCubeBuiltStream {
 } RpGameCubeBuiltStream;
 CHECK_SIZEOF(RpGameCubeBuiltStream, 0x8);
 
-/* GameCube: the type of a source vertex stream's elements. The names are those of the debug build of
- * another GameCube game with this version of the library. */
+/* GameCube: the type of a source vertex stream's elements. The names are those of the debug build
+ * of another GameCube game with this version of the library. */
 typedef enum rwDataType {
     rwNADATATYPE = 0,
     rwDATATYPE_INT8 = 1,
@@ -830,7 +838,8 @@ typedef enum rwDataType {
     rwDATATYPE_V2D = 7,
     rwDATATYPE_V3D = 8,
     rwDATATYPE_V4D = 9,
-    rwDATATYPE_RGBA = 10
+    rwDATATYPE_RGBA = 10,
+    rwDATATYPE_FORCEENUMSIZEINT = 0x7FFFFFFF
 } rwDataType;
 
 /* GameCube: a source vertex stream for building instanced data: its data, the type of its elements,
@@ -902,13 +911,84 @@ RwUInt32 rwGCNTexGetSize(const RpGameCubeVertexDescBuilder *builder,
                          RwUInt8 set); /* texture coordinates */
 
 void _rwVertexDescriptorInit(RpGameCubeVertexDescBuilder *builder); /* initializes */
+
+/* GameCube: the vertex attributes, with GX's values (GXAttr) */
+typedef enum rwGCNVertexAttribute {
+    rwGCNVA_PNMTXIDX = 0,
+    rwGCNVA_TEX0MTXIDX = 1,
+    rwGCNVA_TEX1MTXIDX = 2,
+    rwGCNVA_TEX2MTXIDX = 3,
+    rwGCNVA_TEX3MTXIDX = 4,
+    rwGCNVA_TEX4MTXIDX = 5,
+    rwGCNVA_TEX5MTXIDX = 6,
+    rwGCNVA_TEX6MTXIDX = 7,
+    rwGCNVA_TEX7MTXIDX = 8,
+    rwGCNVA_POS = 9,
+    rwGCNVA_NRM = 10,
+    rwGCNVA_CLR0 = 11,
+    rwGCNVA_CLR1 = 12,
+    rwGCNVA_TEX0 = 13,
+    rwGCNVA_TEX1 = 14,
+    rwGCNVA_TEX2 = 15,
+    rwGCNVA_TEX3 = 16,
+    rwGCNVA_TEX4 = 17,
+    rwGCNVA_TEX5 = 18,
+    rwGCNVA_TEX6 = 19,
+    rwGCNVA_TEX7 = 20,
+    rwGCNVA_NBT = 25,
+    rwGCNVA_MAX_ATTR = 26,
+    rwGCNVA_NULL = 255,
+    rwGCNVA_MAX_ENUM = 0x7FFFFFFF
+} rwGCNVertexAttribute;
+
+/* GameCube: the component counts of a vertex attribute, with GX's values (GXCompCnt) */
+typedef enum rwGCNCompCnt {
+    rwGCNCC_POS_XY = 0,
+    rwGCNCC_POS_XYZ = 1,
+    rwGCNCC_NRM_XYZ = 0,
+    rwGCNCC_NRM_NBT = 1,
+    rwGCNCC_NRM_NBT3 = 2,
+    rwGCNCC_CLR_RGB = 0,
+    rwGCNCC_CLR_RGBA = 1,
+    rwGCNCC_TEX_S = 0,
+    rwGCNCC_TEX_ST = 1,
+    rwGCNCC_MAX_ENUM = 0x7FFFFFFF
+} rwGCNCompCnt;
+
+/* GameCube: the component types of a vertex attribute, with GX's values (GXCompType) */
+typedef enum rwGCNCompType {
+    rwGCNCT_U8 = 0,
+    rwGCNCT_S8 = 1,
+    rwGCNCT_U16 = 2,
+    rwGCNCT_S16 = 3,
+    rwGCNCT_F32 = 4,
+    rwGCNCT_RGB565 = 0,
+    rwGCNCT_RGB8 = 1,
+    rwGCNCT_RGBX8 = 2,
+    rwGCNCT_RGBA4 = 3,
+    rwGCNCT_RGBA6 = 4,
+    rwGCNCT_RGBA8 = 5,
+    rwGCNCT_MAX_ENUM = 0x7FFFFFFF
+} rwGCNCompType;
+
+/* GameCube: how a vertex attribute is sent, with GX's values (GXAttrType) */
+typedef enum rwGCNAttrType {
+    rwGCNAT_NONE = 0,
+    rwGCNAT_DIRECT = 1,
+    rwGCNAT_INDEX8 = 2,
+    rwGCNAT_INDEX16 = 3,
+    rwGCNAT_MAX_ENUM = 0x7FFFFFFF
+} rwGCNAttrType;
+
 /* starts */
 void _rwGCNVertexDescSetVAT(RpGameCubeVertexDescBuilder *builder, RwInt32 vertexFormat);
-void _rwGCNVertexDescSetElementAttr(RpGameCubeVertexDescBuilder *builder, RwInt32 attribute,
-                                    RwInt32 count, RwInt32 type,
-                                    RwUInt8 frac); /* sets an attribute's format */
-void _rwGCNVertexDescSetElementDesc(RpGameCubeVertexDescBuilder *builder, RwInt32 attribute,
-                                    RwInt32 mode); /* sets an attribute's descriptor mode */
+/* sets an attribute's format */
+void _rwGCNVertexDescSetElementAttr(RpGameCubeVertexDescBuilder *builder,
+                                    rwGCNVertexAttribute attribute, rwGCNCompCnt count,
+                                    rwGCNCompType type, RwUInt8 frac);
+/* sets an attribute's descriptor mode */
+void _rwGCNVertexDescSetElementDesc(RpGameCubeVertexDescBuilder *builder,
+                                    rwGCNVertexAttribute attribute, rwGCNAttrType mode);
 /* finishes */
 void _rwGCNVertexDescSetNumIndexedAttr(RpGameCubeVertexDescBuilder *builder, RwUInt8 numAttributes);
 
@@ -1108,7 +1188,7 @@ RxNodeDefinition *RxNodeDefinitionGetGameCubeAtomicAllInOne(void);
 /* GameCube lights */
 /* loads the world's directional lights with the light flags into the mesh's hardware lights and
  * adds its ambient lights to the mesh's ambient colour */
-void _rwGCLightsGlobalEnable(RwUInt32 lightFlags, RpGameCubeRenderMesh *renderMesh);
+void _rwGCLightsGlobalEnable(RpLightFlag lightFlags, RpGameCubeRenderMesh *renderMesh);
 void _rwGCLightsLocalEnable(RpLight *light, RpGameCubeRenderMesh *renderMesh); /* adds a light */
 
 /* GameCube instanced data */

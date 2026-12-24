@@ -34,7 +34,7 @@ void *_rxGCDefaultRenderCallback(void *object, RpGameCubeRenderMesh *pipeData) {
         vtxFmt = GAMECUBEVERTEXFORMAT(atomic->geometry);
     } else {
         vtxFmt = GAMECUBEWORLDVERTEXFORMAT(RwEngineInstance->curWorld);
-        if (vtxFmt != NULL && vtxFmt->posType != GX_F32) {
+        if (vtxFmt != NULL && vtxFmt->posType != rpF32) {
             RwReal scale;
             RwReal recipScale;
             RwV3d *inf;

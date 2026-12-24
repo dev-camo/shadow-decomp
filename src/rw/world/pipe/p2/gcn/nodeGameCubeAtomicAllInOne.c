@@ -164,7 +164,7 @@ static void _rxGCDefaultReinstance(RpGeometry *geometry, RpGameCubeInstanceData 
                         break;
                     }
                 }
-            } else if (format->colorType > GX_RGBX8) {
+            } else if (format->colorType > rpRGBX8) {
                 instance->flags |= rpGAMECUBEINSTANCEPRELITALPHA;
             } else {
                 instance->flags &= ~rpGAMECUBEINSTANCEPRELITALPHA;

@@ -78,7 +78,7 @@ static inline void LightLoadDirectional(const RpLight *light, RwInt32 index) {
 /* Loads the world's directional lights with the given flags into the next hardware lights, and
  * adds its ambient lights to the ambient colour. Light directions and positions are transformed by
  * the current camera's view transform. */
-void _rwGCLightsGlobalEnable(RwUInt32 lightFlags, RpGameCubeRenderMesh *renderMesh) {
+void _rwGCLightsGlobalEnable(RpLightFlag lightFlags, RpGameCubeRenderMesh *renderMesh) {
     /* RpLight flags are 8 bits wide */
     RwUInt8 flagMask = lightFlags;
     RpWorld *world = RwEngineInstance->curWorld;
