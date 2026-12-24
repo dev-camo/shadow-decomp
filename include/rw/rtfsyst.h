@@ -5,9 +5,7 @@
 #include "layout_check.h"
 
 /* RenderWare file system toolkit: file systems registered with a manager under a name and a
- * device name, and the files they open. The type names follow the RenderWare 3 RtFileSystem
- * toolkit; the member names are inferred from the code that uses them unless noted, and only the
- * members used so far are mapped. */
+ * device name, and the files they open. */
 
 #ifdef __cplusplus
 extern "C" {
@@ -105,15 +103,14 @@ typedef enum RtFileSeekMethod {
     RTFILE_POS_TYPEFORCEENUMSIZEINT = 0x7FFFFFFF
 } RtFileSeekMethod;
 
-/* Called when a file's asynchronous operation completes */
-typedef void (*RtFileCallBack)(RtFile *file, RwInt32 result, RwInt32 status,
+/* Called when a file's asynchronous operation completes (name of the type inferred) */
+typedef void (*RtFileCallBack)(void *file, RwUInt32 result, RwUInt32 status,
                                RtFSFileOperation operation, void *data);
 
 /* A 64-bit integer, or its two halves where a compiler has no such type. A file's position is an
  * aggregate in the original: fn_8047AC10 passes it to OSReport by copying its 8 bytes to the stack
  * and passing their address (USA (GUPE8P) 0x8047ADC0), which this compiler does not do for a 64-bit
- * integer. The type is that of a debug build of another GameCube game with this version of the
- * library, and so are the names of the members of RtFile that have it. */
+ * integer. */
 typedef union RtInt64 {
     /* 0x0 */ RwInt64 supportValue;
     struct _rtInt64 {
@@ -128,50 +125,59 @@ struct RtFile {
     /* 0x00 */ RtInt64 length;
     /* 0x08 */ RtInt64 position;   /* -1 when unknown */
     /* 0x10 */ RtInt64 initialPos; /* the position a read started at */
-    /* 0x18 */ RwBool field_0x18;  /* copied from its file system's asyncMode */
+    /* 0x18 */ RwBool isAsync;     /* copied from its file system's defaultToAsync */
     /* 0x1C */ RwInt32 priority;   /* of its device reads; 2 once opened */
     /* 0x20 */ RtFileStatus status;
     /* 0x24 */ RtFileError error; /* RTFILE_ERROR_FILESYSTEM after a refused write */
     /* 0x28 */ RtFSFileOperation outstandingFileOp;
-    /* 0x2C */ RwInt32 asyncResult; /* what an operation other than a seek reports */
-    /* 0x30 */ RtFileCallBack callBack;
-    /* 0x34 */ void *callBackData;
+    /* 0x2C */ RwUInt32 outstandingSize; /* what an operation other than a seek reports */
+    /* 0x30 */ RtFileCallBack outstandingCB;
+    /* 0x34 */ void *outstandingCBData;
     /* 0x38 */ RtFileSystem *fileSystem;
 };
 CHECK_SIZEOF(struct RtFile, 0x40);
 
-/* A file system (0x64 bytes) */
+/* What a file system calls when it is registered and unregistered, with its name */
+typedef struct rtFileSystemCallBacks {
+    /* 0x0 */ void (*registerCallBack)(RwChar *name);
+    /* 0x4 */ void (*unregisterCallBack)(RwChar *name);
+} rtFileSystemCallBacks;
+CHECK_SIZEOF(rtFileSystemCallBacks, 0x8);
+
+/* The file functions of a file system */
+typedef struct RtFileSystemFileFunctionTable {
+    /* 0x00 */ RtFileSystemError (*open)(RtFileSystem *fileSystem, RtFile *file, const RwChar *name,
+                                         RwUInt32 mode);
+    /* 0x04 */ void (*close)(RtFile *file);
+    /* 0x08 */ RwUInt32 (*read)(RtFile *file, void *buffer, RwUInt32 length);
+    /* 0x0C */ RwUInt32 (*write)(RtFile *file, const void *buffer, RwUInt32 length);
+    /* returns the new position */
+    /* 0x10 */ RtInt64 (*setPosition)(RtFile *file, RwInt32 offset, RtFileSeekMethod origin);
+    /* polls a file and returns its status */
+    /* 0x14 */ RtFileStatus (*sync)(RtFile *file, RwInt32 unused);
+    /* 0x18 */ RwBool (*abort)(RtFile *file);
+    /* 0x1C */ RwBool (*isEOF)(RtFile *file);
+    /* 0x20 */ RtFileStatus (*getStatus)(RtFile *file);
+    /* 0x24 */ RwBool (*fExists)(RtFileSystem *fileSystem, const RwChar *name);
+} RtFileSystemFileFunctionTable;
+CHECK_SIZEOF(RtFileSystemFileFunctionTable, 0x28);
+
+/* A file system; the record of a platform's file system starts with it */
 struct RtFileSystem {
-    /* 0x00 */ RtFileSystem *next; /* in the manager's list */
+    /* 0x00 */ RwSLLink *next; /* the next file system of the manager's list */
     /* 0x04 */ RwInt32 maxNbOpenFiles;
     /* 0x08 */ RtFileSystemStatus status;
     /* 0x0C */ RwChar *deviceName;
-    /* 0x10 */ RwBool asyncMode; /* its files open asynchronously, reporting to their callbacks */
-    /* 0x14 */ RtFile *(*getFile)(RtFileSystem *fileSystem, RwInt32 index);
-    /* 0x18 */ void (*close)(RtFileSystem *fileSystem);
-    /* 0x1C */ const RwChar *(*getPathPrefix)(RtFileSystem *fileSystem); /* put before paths */
-    /* 0x20 */ void (*registerNotify)(RwChar *name);   /* told the name when registered */
-    /* 0x24 */ void (*unregisterNotify)(RwChar *name); /* told the name when unregistered */
-    /* 0x28 */ RtFileSystemError (*fileOpen)(RtFileSystem *fileSystem, RtFile *file,
-                                             const RwChar *name, RwUInt32 mode);
-    /* 0x2C */ void (*fileClose)(RtFile *file);
-    /* 0x30 */ RwUInt32 (*fileRead)(RtFile *file, void *buffer, RwUInt32 length);
-    /* 0x34 */ RwUInt32 (*fileWrite)(RtFile *file, const void *buffer, RwUInt32 length);
-    /* 0x38 */ RtInt64 (*fileSetPosition)(RtFile *file, RwInt32 offset,
-                                          RtFileSeekMethod origin);      /* the new position */
-    /* 0x3C */ RtFileStatus (*fileUpdate)(RtFile *file, RwInt32 unused); /* polls; its status */
-    /* 0x40 */ void (*fileAbort)(RtFile *file);
-    /* 0x44 */ RwBool (*fileIsEOF)(RtFile *file);
-    /* 0x48 */ RtFileStatus (*fileGetStatus)(RtFile *file);
-    /* 0x4C */ RwBool (*fileExists)(RtFileSystem *fileSystem, const RwChar *name);
-    /* 0x50 */ RwChar name[8];
-    /* 0x58 */ void *files; /* the implementation's array of its files */
-    /* Told of device errors. The return type is inferred: the game's callback (fn_8032BD7C)
-     * returns TRUE, and the library ignores the value. */
-    /* 0x5C */ RwBool (*errorCallBack)(RwInt32 error, void *data);
-    /* 0x60 */ void *errorCallBackData;
+    /* files open asynchronously, reporting to their callbacks */
+    /* 0x10 */ RwBool defaultToAsync;
+    /* 0x14 */ RtFile *(*fsGetObject)(RtFileSystem *fileSystem, RwUInt32 index);
+    /* 0x18 */ void (*fsClose)(RtFileSystem *fileSystem);
+    /* 0x1C */ RwChar *(*fsGetDeviceName)(RtFileSystem *fileSystem); /* put before paths */
+    /* 0x20 */ rtFileSystemCallBacks CallBacks;
+    /* 0x28 */ RtFileSystemFileFunctionTable fsFileFunc;
+    /* 0x50 */ RwChar name[5];
 };
-CHECK_SIZEOF(struct RtFileSystem, 0x64);
+CHECK_SIZEOF(struct RtFileSystem, 0x58);
 
 /* The notifications of a file system (inferred) */
 #define RTFS_NOTIFY_REGISTER 1
@@ -187,18 +193,24 @@ RwBool _rtFSFileExists(RtFileSystem *fileSystem, const RwChar *name);
 RwBool _rtFSIsEOF(RtFile *file); /* whether at its end */
 void _rtFileSystemTriggerCallBack(RtFileSystem *fileSystem, RwInt32 notification);
 RwInt32 RtFileSystemSetDeviceName(RtFileSystem *fileSystem, const RwChar *deviceName);
-void fn_804799B8(RtFileSystem *fileSystem, RwBool asyncMode); /* sets asyncMode */
-RwBool fn_804799C0(RtFileSystem *fileSystem);                 /* gets asyncMode */
+void fn_804799B8(RtFileSystem *fileSystem, RwBool defaultToAsync); /* sets defaultToAsync */
+RwBool fn_804799C0(RtFileSystem *fileSystem);                      /* gets defaultToAsync */
 void fn_804799C8(RtFile *file); /* completes an asynchronous operation */
 
-/* The file system manager (0x18 bytes) */
+/* What the file system manager calls */
+typedef struct FSManagerCallBacks {
+    /* 0x0 */ void (*errorCallBack)(RtFSManagerError error);
+} FSManagerCallBacks;
+CHECK_SIZEOF(FSManagerCallBacks, 0x4);
+
+/* The file system manager */
 typedef struct RtFSManager {
-    /* 0x00 */ RtFileSystem *fileSystems;
+    /* 0x00 */ RwSingleList fs; /* the registered file systems */
     /* 0x04 */ RwInt32 maxNbFS; /* 0 for no limit */
-    /* 0x08 */ RwInt32 nbFS;
-    /* 0x0C */ RwBool isInit;
+    /* 0x08 */ RwInt32 curNbFS;
+    /* 0x0C */ RwBool isOpened;
     /* 0x10 */ RtFSManagerError lastError;
-    /* 0x14 */ void (*errorCallBack)(RtFSManagerError error);
+    /* 0x14 */ FSManagerCallBacks CallBacks;
 } RtFSManager;
 CHECK_SIZEOF(RtFSManager, 0x18);
 

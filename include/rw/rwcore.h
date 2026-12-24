@@ -455,6 +455,18 @@ typedef struct RwLinkList {
 } RwLinkList;
 CHECK_SIZEOF(RwLinkList, 0x8);
 
+/* A link of a singly linked list */
+typedef struct RwSLLink {
+    /* 0x0 */ struct RwSLLink *next;
+} RwSLLink;
+CHECK_SIZEOF(RwSLLink, 0x4);
+
+/* A singly linked list: its link points to the first entry, and the last entry's to NULL */
+typedef struct RwSingleList {
+    /* 0x0 */ RwSLLink link;
+} RwSingleList;
+CHECK_SIZEOF(RwSingleList, 0x4);
+
 /* A device's standard function (RwStandard): out, inOut and numIn depend on the function */
 typedef RwBool (*RwStandardFunc)(void *out, void *inOut, RwInt32 numIn);
 

@@ -139,7 +139,7 @@ int fn_8005114C(void) {
     fs = fn_8047B40C(4, lbl_80573CE0, 0x800, deviceName, fileSystemName);
     if (fs != 0) {
         fn_8032CCFC();
-        fs->errorCallBack = fn_8032BD7C;
+        ((RtGCNFileSystem *)fs)->errorCallBack = fn_8032BD7C;
         if (!RtFSManagerRegister(fs)) {
             return 0;
         }

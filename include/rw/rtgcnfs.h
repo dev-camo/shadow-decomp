@@ -6,8 +6,8 @@
 #include "layout_check.h"
 
 /* The RenderWare file system on the GameCube disc: files read through the DVD library, each with
- * a read cache for reads that are not 32-byte aligned. The type and member names are inferred from
- * the code that uses them. */
+ * a read cache for reads that are not 32-byte aligned. The names of the types and of their members
+ * are inferred from the code that uses them. */
 
 #ifdef __cplusplus
 extern "C" {
@@ -25,6 +25,17 @@ typedef struct RtGCNFile {
 } RtGCNFile;
 CHECK_SIZEOF(RtGCNFile, 0x90);
 
+/* The file system on the disc */
+typedef struct RtGCNFileSystem {
+    /* 0x00 */ RtFileSystem fileSystem;
+    /* 0x58 */ RtGCNFile *files; /* maxNbOpenFiles of them */
+    /* Told of device errors. The return type is inferred: the game's callback (fn_8032BD7C)
+     * returns TRUE, and the library ignores the value. */
+    /* 0x5C */ RwBool (*errorCallBack)(RwInt32 error, void *data);
+    /* 0x60 */ void *errorCallBackData;
+} RtGCNFileSystem;
+CHECK_SIZEOF(RtGCNFileSystem, 0x64);
+
 /* The last device state the file system met, which its error callback is told (inferred) */
 #define RTGCNFS_ERROR_NONE 1
 #define RTGCNFS_ERROR_FATAL 2
@@ -38,9 +49,9 @@ CHECK_SIZEOF(RtGCNFile, 0x90);
 extern volatile RwInt32 lbl_805EDE90; /* RTGCNFS_ERROR_*, initially none */
 
 /* the disc file system (inferred) */
-RtFile *fn_8047A7C8(RtFileSystem *fileSystem, RwInt32 index); /* a file */
-const RwChar *fn_8047A7EC(RtFileSystem *fileSystem);          /* the path prefix */
-void fn_8047A7F4(RtFileSystem *fileSystem);                   /* closes */
+RtFile *fn_8047A7C8(RtFileSystem *fileSystem, RwUInt32 index); /* a file */
+RwChar *fn_8047A7EC(RtFileSystem *fileSystem);                 /* the path prefix */
+void fn_8047A7F4(RtFileSystem *fileSystem);                    /* closes */
 RtFileSystemError fn_8047A824(RtFileSystem *fileSystem, RtFile *file, const RwChar *name,
                               RwUInt32 mode);        /* opens a file */
 void fn_8047A938(RtFile *file);                      /* closes a file */
@@ -52,7 +63,7 @@ RwUInt32 fn_8047B050(RtFile *file, const void *buffer, RwUInt32 length);    /* w
 RtInt64 fn_8047B060(RtFile *file, RwInt32 offset, RtFileSeekMethod origin); /* sets the position */
 RtFileStatus fn_8047B154(RtFile *file,
                          RwInt32 unused); /* polls a file; the second argument is not read */
-void fn_8047B384(RtFile *file);           /* aborts a read */
+RwBool fn_8047B384(RtFile *file);         /* aborts a read */
 RtFileStatus fn_8047B3AC(RtFile *file);   /* a file's status */
 RwBool fn_8047B3EC(RtFileSystem *fileSystem, const RwChar *name); /* whether a file exists */
 RtFileSystem *fn_8047B40C(RwInt32 maxNbOpenFiles, RwUInt8 *cacheBuffers, RwInt32 cacheSize,

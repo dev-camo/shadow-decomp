@@ -6,8 +6,7 @@
 #include <dolphin/os.h>
 #include <string.h>
 
-/* The longest device name a path may start with, its colon included (the exact size is not
- * established; the original's stack frames fit any size from 97 to 108 bytes) */
+/* The longest device name a path may start with, its colon and terminator included */
 #define rtFSMANAGERMAXDEVICENAME 100
 
 /* The origins of the standard seek (no project header defines them) */
@@ -19,45 +18,45 @@ static RtFSManager fsm;
 static RtFileSystem *defaultFileSystem;
 
 RwBool RtFSManagerOpen(RwInt32 maxNbFS) {
-    fsm.nbFS = 0;
+    fsm.curNbFS = 0;
     fsm.maxNbFS = maxNbFS;
-    fsm.errorCallBack = NULL;
+    fsm.CallBacks.errorCallBack = NULL;
     defaultFileSystem = NULL;
-    fsm.fileSystems = NULL;
-    fsm.isInit = TRUE;
+    fsm.fs.link.next = NULL;
+    fsm.isOpened = TRUE;
     return TRUE;
 }
 
 void fn_80479A80(void) {
-    if (fsm.isInit == TRUE) {
+    if (fsm.isOpened == TRUE) {
         RtFileSystem *next;
-        RtFileSystem *fileSystem = fsm.fileSystems;
+        RtFileSystem *fileSystem = (RtFileSystem *)fsm.fs.link.next;
 
         while (fileSystem != NULL) {
-            next = fileSystem->next;
+            next = (RtFileSystem *)fileSystem->next;
 
-            fileSystem->close(fileSystem);
+            fileSystem->fsClose(fileSystem);
             RwFree(fileSystem->deviceName);
             fileSystem->deviceName = NULL;
             _rtFileSystemTriggerCallBack(fileSystem, RTFS_NOTIFY_UNREGISTER);
             RwFree(fileSystem);
             fileSystem = next;
         }
-        fsm.isInit = FALSE;
-        fsm.nbFS = 0;
+        fsm.isOpened = FALSE;
+        fsm.curNbFS = 0;
     }
 }
 
 /* Reports an error to the manager's error callback */
 #define RTFSMERROR(error)                                                                          \
     do {                                                                                           \
-        if (fsm.errorCallBack != NULL) {                                                           \
-            fsm.errorCallBack(error);                                                              \
+        if (fsm.CallBacks.errorCallBack != NULL) {                                                 \
+            fsm.CallBacks.errorCallBack(error);                                                    \
         }                                                                                          \
     } while (0)
 
 RwBool _rtFSManagerIsNewFSRegistrable(void) {
-    if (fsm.maxNbFS > 0 && fsm.nbFS + 1 > fsm.maxNbFS) {
+    if (fsm.maxNbFS > 0 && fsm.curNbFS + 1 > fsm.maxNbFS) {
         RTFSMERROR(RTFSM_ERROR_NOTREGISTRABLE);
         return FALSE;
     }
@@ -68,9 +67,9 @@ RwBool RtFSManagerRegister(RtFileSystem *fileSystem) {
     if (_rtFSManagerIsNewFSRegistrable()) {
         if (RtFSManagerGetFileSystemFromName(fileSystem->name) == NULL) {
             _rtFileSystemTriggerCallBack(fileSystem, RTFS_NOTIFY_REGISTER);
-            fileSystem->next = fsm.fileSystems;
-            fsm.fileSystems = fileSystem;
-            fsm.nbFS++;
+            fileSystem->next = fsm.fs.link.next;
+            fsm.fs.link.next = (RwSLLink *)fileSystem;
+            fsm.curNbFS++;
             return TRUE;
         }
         return FALSE;
@@ -81,7 +80,8 @@ RwBool RtFSManagerRegister(RtFileSystem *fileSystem) {
 RtFileSystem *RtFSManagerGetFileSystemFromName(const RwChar *name) {
     RtFileSystem *fileSystem;
 
-    for (fileSystem = fsm.fileSystems; fileSystem != NULL; fileSystem = fileSystem->next) {
+    for (fileSystem = (RtFileSystem *)fsm.fs.link.next; fileSystem != NULL;
+         fileSystem = (RtFileSystem *)fileSystem->next) {
         if (rwstrcmp(fileSystem->name, name) == 0) {
             return fileSystem;
         }
@@ -108,7 +108,7 @@ RtFile *_rtFSManagerFOpenOnFS(RtFileSystem *fileSystem, const RwChar *name, RtFi
         /* take a free file before anything else can */
         OSDisableInterrupts();
         for (i = 0; i < fileSystem->maxNbOpenFiles; i++) {
-            RtFile *candidate = fileSystem->getFile(fileSystem, i);
+            RtFile *candidate = fileSystem->fsGetObject(fileSystem, i);
 
             if (candidate->status == RTFILE_STATUS_CLOSED) {
                 file = candidate;
@@ -123,18 +123,18 @@ RtFile *_rtFSManagerFOpenOnFS(RtFileSystem *fileSystem, const RwChar *name, RtFi
             RTFSMERROR(RTFSM_ERROR_TOOMANYOPENFILES);
             return NULL;
         }
-        if ((mode & RTFILE_ACCESS_OPEN_ASYNC) || file->field_0x18) {
+        if ((mode & RTFILE_ACCESS_OPEN_ASYNC) || file->isAsync) {
             file->outstandingFileOp = RTFS_FILEOP_OPEN;
-            file->callBack = callBack;
-            file->callBackData = callBackData;
+            file->outstandingCB = callBack;
+            file->outstandingCBData = callBackData;
         }
-        if (fileSystem->asyncMode) {
+        if (fileSystem->defaultToAsync) {
             mode |= RTFILE_ACCESS_OPEN_ASYNC;
             file->outstandingFileOp = RTFS_FILEOP_OPEN;
-            file->callBack = callBack;
-            file->callBackData = callBackData;
+            file->outstandingCB = callBack;
+            file->outstandingCBData = callBackData;
         }
-        if (fileSystem->fileOpen(fileSystem, file, name, mode) != RTFS_ERROR_NOERROR) {
+        if (fileSystem->fsFileFunc.open(fileSystem, file, name, mode) != RTFS_ERROR_NOERROR) {
             file->status = RTFILE_STATUS_CLOSED;
             file = NULL;
         }
@@ -164,7 +164,8 @@ RtFSManager *_rtGetFSManager(void) {
 RtFileSystem *_rtGetFileSystemFromDeviceName(const RwChar *deviceName) {
     RtFileSystem *fileSystem;
 
-    for (fileSystem = fsm.fileSystems; fileSystem != NULL; fileSystem = fileSystem->next) {
+    for (fileSystem = (RtFileSystem *)fsm.fs.link.next; fileSystem != NULL;
+         fileSystem = (RtFileSystem *)fileSystem->next) {
         if (rwstricmp(deviceName, fileSystem->deviceName) == 0) {
             return fileSystem;
         }
@@ -173,7 +174,7 @@ RtFileSystem *_rtGetFileSystemFromDeviceName(const RwChar *deviceName) {
 }
 
 RtFileSystem *RtFSManagerGetFileSystemFromFileName(const RwChar *path) {
-    if (fsm.nbFS != 0) {
+    if (fsm.curNbFS != 0) {
         RwUInt32 length = rwstrlen(path);
         RwChar deviceName[rtFSMANAGERMAXDEVICENAME];
         RwUInt32 i;
@@ -257,21 +258,21 @@ RwInt32 RwFclose(void *fptr) {
     fileSystem = file->fileSystem;
     OSDisableInterrupts();
     file->status = RTFILE_STATUS_CLOSED;
-    fileSystem->fileClose(file);
+    fileSystem->fsFileFunc.close(file);
     OSEnableInterrupts();
     return 0;
 }
 
 RwUInt32 RwFread(void *buffer, RwUInt32 size, RwUInt32 count, void *fptr) {
     RtFile *file = fptr;
-    RwUInt32 bytesRead = file->fileSystem->fileRead(file, buffer, size * count);
+    RwUInt32 bytesRead = file->fileSystem->fsFileFunc.read(file, buffer, size * count);
 
     return bytesRead / size;
 }
 
 RwUInt32 RwFwrite(const void *buffer, RwUInt32 size, RwUInt32 count, void *fptr) {
     RtFile *file = fptr;
-    RwUInt32 bytesWritten = file->fileSystem->fileWrite(file, buffer, size * count);
+    RwUInt32 bytesWritten = file->fileSystem->fsFileFunc.write(file, buffer, size * count);
 
     return bytesWritten / size;
 }
@@ -281,19 +282,19 @@ RwInt32 RwFseek(void *fptr, RwInt32 offset, RwInt32 origin) {
     RtFile *file = fptr;
 
     fileSystem = file->fileSystem;
-    if (file->field_0x18) {
+    if (file->isAsync) {
         file->outstandingFileOp = RTFS_FILEOP_SEEK;
         file->status = RTFILE_STATUS_BUSY;
     }
     switch (origin) {
     case SEEK_CUR:
-        fileSystem->fileSetPosition(file, offset, RTFILE_POS_CURRENT);
+        fileSystem->fsFileFunc.setPosition(file, offset, RTFILE_POS_CURRENT);
         break;
     case SEEK_END:
-        fileSystem->fileSetPosition(file, offset, RTFILE_POS_END);
+        fileSystem->fsFileFunc.setPosition(file, offset, RTFILE_POS_END);
         break;
     case SEEK_SET:
-        fileSystem->fileSetPosition(file, offset, RTFILE_POS_BEGIN);
+        fileSystem->fsFileFunc.setPosition(file, offset, RTFILE_POS_BEGIN);
         break;
     default:
         return -1;
@@ -343,7 +344,7 @@ RwChar *fn_8047A518(RwChar *buffer, RwInt32 maxLen, void *fptr) {
 RwBool RwFeof(void *fptr) {
     RtFile *file = fptr;
 
-    return file->fileSystem->fileIsEOF(file);
+    return file->fileSystem->fsFileFunc.isEOF(file);
 }
 
 RwBool RwFexist(const RwChar *name) {
@@ -352,7 +353,7 @@ RwBool RwFexist(const RwChar *name) {
     if (fileSystem == NULL) {
         return FALSE;
     }
-    return fileSystem->fileExists(fileSystem, name);
+    return fileSystem->fsFileFunc.fExists(fileSystem, name);
 }
 
 RwInt32 RwFtell(void *fptr) {
