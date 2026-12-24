@@ -2467,6 +2467,9 @@ Game/fn_8016EEC0.cpp:
 	.text       start:0x8016EEC0 end:0x8016F280
 	.sdata      start:0x805E6808 end:0x805E6810
 
+Game/lbl_805F4BF0.cpp:
+	.sdata2     start:0x805F4BF0 end:0x805F4BF8
+
 Game/fn_8016F280.cpp:
 	.text       start:0x8016F280 end:0x8016F67C
 	.sdata2     start:0x805F4BF8 end:0x805F4C10
@@ -4526,6 +4529,9 @@ Game/HeavyDogCtrlUnit.cpp:
 	.sdata      start:0x805EA1D8 end:0x805EA290
 	.sbss       start:0x805EFF98 end:0x805EFFA8
 	.sdata2     start:0x805F7518 end:0x805F7558
+
+Game/lbl_805F7558.cpp:
+	.sdata2     start:0x805F7558 end:0x805F7560
 
 Game/HeavyDog0410.cpp:
 	.text       start:0x8024E104 end:0x8024F37C
@@ -8460,6 +8466,9 @@ Game/fn_8040ABC8.cpp:
 	.rodata     start:0x8051A2B0 end:0x8051A2E8
 	.data       start:0x80569E60 end:0x80569E98
 	.sdata      start:0x805EDD10 end:0x805EDD20
+
+Game/lbl_805FAD38.cpp:
+	.sdata2     start:0x805FAD38 end:0x805FAD40
 
 Game/fn_8040B034.cpp:
 	extab       start:0x8000577C end:0x800057EC

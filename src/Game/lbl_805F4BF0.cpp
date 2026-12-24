@@ -1,0 +1,9 @@
+/* The value 30000.0f, which its readers convert to an integer (see SharedConstants.h). The
+ * original file's name is unknown.
+ *
+ * That the constant had a file of its own is inferred. In USA (GUPE8P) it lies between the data of
+ * MissionManagerTask.cpp and fn_8016F280.cpp (0x805F4BF0), in the PS2 release (SLUS-21261) behind
+ * that of CityLaserHolder.cpp (0x813F10), and no file with code is linked at both places. */
+#include "Game/SharedConstants.h"
+
+const float lbl_805F4BF0 = 30000.0f;

@@ -1380,6 +1380,7 @@ config.libs = [
             Object(Matching, "Game/MissionManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/RingMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8016EEC0.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/lbl_805F4BF0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_8016F280.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TimerCountMission.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TimerGoalMission.cpp", cflags=cflags_game_cpp),
@@ -1687,6 +1688,7 @@ config.libs = [
             Object(Matching, "Game/HeavyDogCtrlUnit.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/HeavyDog0510ModeCtrlUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyDog0510.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/lbl_805F7558.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyDog0410.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeavyDog0410ModeCtrlUnit.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DevilDoomCtrlUnit.cpp", cflags=cflags_guarded),
@@ -1972,6 +1974,7 @@ config.libs = [
                 cflags=cflags_game_cpp,
                 extra_cflags=["-Cpp_exceptions on"],
             ),
+            Object(Matching, "Game/lbl_805FAD38.cpp", cflags=cflags_game_cpp),
             # The math classes: matrix, matrix stack, plane, quaternion, random numbers and vectors.
             Object(Matching, "Game/fn_8040B034.cpp", cflags=cflags_library_guarded),
             # Matching workaround: extab_padding writes the original's two padding bytes of the
@@ -2748,6 +2751,9 @@ USA_TEXT_START_ADDRESSES = read_text_start_addresses(
 # address places them: data that several files share or that no function defines.
 GAME_UNITS_WITHOUT_USA_TEXT = {
     "Game/DiablonParam.cpp",
+    "Game/lbl_805F4BF0.cpp",
+    "Game/lbl_805F7558.cpp",
+    "Game/lbl_805FAD38.cpp",
 }
 
 
