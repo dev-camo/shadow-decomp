@@ -1,121 +1,120 @@
-/* CRI LSC per-handle server (lsc_svr.c): moves each scheduler's queue head through
- * wait -> loading -> done against the ADX stream controller's state. Names and layout follow
- * the RE4 GameCube decompilation of the same file.
- */
-
+/* CRI LSC (lsc_svr.c): the server of the load scheduler. */
 #include <string.h>
 
 #include "CRI/lsc.h"
 
-/* Byte sum of a file name (compared with the sum taken at entry time). */
-static inline Uint32 lsc_CalcSum(Char8 *fname) {
+/* Has the stream controller load the next file. The caller of LSC_EntryFileRange keeps the name:
+ * when it is another one by now, the file is not loaded, and the message comes again with each
+ * call. */
+void lsc_StatWait(LSC lsc) {
+    LSC_SINFO *sinfo;
+    Char8 *fname;
     Uint32 len;
     Uint32 sum;
-    Sint32 i;
+    Uint32 i;
 
-    len = strlen(fname);
-    sum = 0;
-    for (i = 0; i < len; i++) {
-        sum += (Uint8)fname[i];
+    sinfo = &lsc->sinfo[lsc->rpos];
+    if (lsc->nstm > 0) {
+        ADXSTM_StopNw(lsc->fp);
+        ADXSTM_ReleaseFileNw(lsc->fp);
+        fname = sinfo->fname;
+        len = strlen(fname);
+        sum = 0;
+        for (i = 0; i < len; i++) {
+            sum += (Uint8)fname[i];
+        }
+        if (sum != sinfo->fname_sum) {
+            LSC_CallErrFunc("E0013: '%s' is different from entry file name.(LSC_ExecServer)\n",
+                            sinfo->fname);
+            return;
+        }
+        ADXSTM_BindFileNw(lsc->fp, sinfo->fname, sinfo->dir, sinfo->ofst, sinfo->fsct);
+        ADXSTM_SetEos(lsc->fp, sinfo->fsct);
+        lsc->fsct = sinfo->fsct;
+        sinfo->rdsct = 0;
+        lsc->rdflg = 0;
+        /* (sic) always true */
+        if (lsc->rdflg == 0) {
+            ADXSTM_SetBufSize(lsc->fp, lsc->bufmin, lsc->bsize);
+            ADXSTM_Seek(lsc->fp, 0);
+            ADXSTM_Start(lsc->fp);
+            lsc->rdflg = 1;
+        }
+        sinfo->stat = LSC_STM_STAT_READ;
     }
-    return sum;
 }
 
-/* Retires the finished head entry: pops it, calls the status callback and goes PREP when the queue
- * is empty; with loop_flag the same range is re-queued at the tail. */
-static inline void lsc_NextEntry(LSC_OBJ *lsc) {
-    LSC_ENTRY *ent;
-    Char8 *fname = 0;
-    void *dir = 0;
-    Sint32 ofst = 0;
-    Sint32 nsct = 0;
+void lsc_StatRead(LSC lsc) {
+    LSC_SINFO *sinfo;
 
-    if (lsc->stm != 0) {
-        if (lsc->loop_flag == 1) {
-            ent = &lsc->tbl[lsc->rd_idx];
-            fname = ent->fname;
-            dir = ent->dir;
-            ofst = ent->ofst;
-            nsct = ent->nsct;
+    if (lsc->fp == NULL) {
+        LSC_CallErrFunc("E0007: lsc->fp=NULL\n");
+        return;
+    }
+    sinfo = &lsc->sinfo[lsc->rpos];
+    switch (ADXSTM_GetStat(lsc->fp)) {
+    case ADXSTM_STAT_ERROR:
+        lsc->stat = LSC_STAT_ERR;
+        break;
+    case ADXSTM_STAT_EXEC:
+        sinfo->rdsct = ADXSTM_Tell(lsc->fp);
+        break;
+    case ADXSTM_STAT_END:
+        sinfo->rdsct = lsc->fsct;
+        sinfo->stat = LSC_STM_STAT_END;
+        break;
+    }
+}
+
+/* Takes the loaded file off the list, or puts it at the end again (LSC_SetLpFlg). */
+void lsc_StatEnd(LSC lsc) {
+    Char8 *fname;
+    void *dir;
+    Sint32 ofst;
+    Sint32 nsct;
+    LSC_SINFO *sinfo;
+
+    fname = NULL;
+    dir = NULL;
+    ofst = 0;
+    nsct = 0;
+    if (lsc->fp != NULL) {
+        if (lsc->lpflg == 1) {
+            sinfo = &lsc->sinfo[lsc->rpos];
+            fname = sinfo->fname;
+            dir = sinfo->dir;
+            ofst = sinfo->ofst;
+            nsct = sinfo->fsct;
         }
-        lsc->num_stm--;
-        lsc->rd_idx = (lsc->rd_idx + 1) % LSC_MAX_ENTRY;
-        if (lsc->num_stm <= 0) {
+        lsc->nstm--;
+        lsc->rpos = (lsc->rpos + 1) % LSC_STM_MAX;
+        if (lsc->nstm <= 0) {
             LSC_CallStatFunc();
-            lsc->stat = LSC_STAT_PREP;
+            lsc->stat = LSC_STAT_WAIT;
         }
-        if (lsc->loop_flag == 1) {
+        if (lsc->lpflg == 1) {
             LSC_EntryFileRange(lsc, fname, dir, ofst, nsct);
         }
     }
 }
 
-/* Per-scheduler step: tracks the loading entry through the stream controller (EXEC -> pos, END ->
- * done, ERROR -> LSC_STAT_ERROR), retires a done entry, and starts the next waiting entry by
- * re-binding the controller to its file range (no-wait), arming the end-of-stream at its length and
- * starting it with this scheduler's refill policy. */
-void lsc_ExecHndl(LSC_OBJ *lsc) {
-    LSC_ENTRY *ent;
-    Uint32 sum;
-
-    if (lsc->pause_flag == 1) {
+void lsc_ExecHndl(LSC lsc) {
+    if (lsc->pause == TRUE) {
         return;
     }
     if (lsc->stat != LSC_STAT_EXEC) {
         return;
     }
-    if (lsc->num_stm <= 0) {
+    if (lsc->nstm <= 0) {
         return;
     }
-
-    if (lsc->tbl[lsc->rd_idx].stat == LSC_ENT_LOADING) {
-        if (lsc->stm == 0) {
-            LSC_CallErrFunc("E0007: lsc->fp=NULL\n");
-        } else {
-            ent = &lsc->tbl[lsc->rd_idx];
-            switch (ADXSTM_GetStat(lsc->stm)) {
-            case ADXSTM_STAT_ERROR:
-                lsc->stat = LSC_STAT_ERROR;
-                break;
-            case ADXSTM_STAT_EXEC:
-                ent->pos = ADXSTM_Tell(lsc->stm);
-                break;
-            case ADXSTM_STAT_END:
-                ent->pos = lsc->cur_nsct;
-                ent->stat = LSC_ENT_DONE;
-                break;
-            }
-        }
+    if (lsc->sinfo[lsc->rpos].stat == LSC_STM_STAT_READ) {
+        lsc_StatRead(lsc);
     }
-
-    if (lsc->tbl[lsc->rd_idx].stat == LSC_ENT_DONE) {
-        lsc_NextEntry(lsc);
+    if (lsc->sinfo[lsc->rpos].stat == LSC_STM_STAT_END) {
+        lsc_StatEnd(lsc);
     }
-
-    if (lsc->tbl[lsc->rd_idx].stat == LSC_ENT_WAIT) {
-        ent = &lsc->tbl[lsc->rd_idx];
-        if (lsc->num_stm > 0) {
-            ADXSTM_StopNw(lsc->stm);
-            ADXSTM_ReleaseFileNw(lsc->stm);
-            sum = lsc_CalcSum(ent->fname);
-            if (sum != ent->fname_sum) {
-                LSC_CallErrFunc("E0013: '%s' is different from entry file name.(LSC_ExecServer)\n",
-                                ent->fname);
-            } else {
-                ADXSTM_BindFileNw(lsc->stm, ent->fname, ent->dir, ent->ofst, ent->nsct);
-                ADXSTM_SetEos(lsc->stm, ent->nsct);
-                lsc->cur_nsct = ent->nsct;
-                ent->pos = 0;
-                lsc->stm_start = 0;
-                /* Original quirk: the flag stored just above is tested again. */
-                if (lsc->stm_start == 0) {
-                    ADXSTM_SetBufSize(lsc->stm, lsc->min_val, lsc->bufsize);
-                    ADXSTM_Seek(lsc->stm, 0);
-                    ADXSTM_Start(lsc->stm);
-                    lsc->stm_start = 1;
-                }
-                ent->stat = LSC_ENT_LOADING;
-            }
-        }
+    if (lsc->sinfo[lsc->rpos].stat == LSC_STM_STAT_WAIT) {
+        lsc_StatWait(lsc);
     }
 }

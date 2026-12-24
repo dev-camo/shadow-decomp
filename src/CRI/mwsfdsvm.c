@@ -50,7 +50,7 @@ void MWSFSVM_DeleteMainFunc(void) {
 
 /* Registers the player's server as an SVM main server. */
 void MWSFSVM_EntryMainFunc(Sint32 (*func)(void *obj), void *obj, const Char8 *name) {
-    mwg_main_fid = SVM_SetCbSvr(SVM_SVTYPE_MAIN, func, obj, name);
+    mwg_main_fid = SVM_SetCbSvrWithString(SVM_SVTYPE_MAIN, func, obj, name);
 }
 
 /* Unregisters the idle-type server. */
@@ -60,7 +60,7 @@ void MWSFSVM_DeleteIdleFunc(void) {
 
 /* Registers the idle-thread server (SVM mwidle type). */
 void MWSFSVM_EntryIdleFunc(Sint32 (*func)(void *obj), void *obj, const Char8 *name) {
-    mwg_idle_fid = SVM_SetCbSvr(SVM_SVTYPE_MWIDLE, func, obj, name);
+    mwg_idle_fid = SVM_SetCbSvrWithString(SVM_SVTYPE_MWIDLE, func, obj, name);
 }
 
 /* Unregisters the vsync-type server. */
@@ -70,7 +70,7 @@ void MWSFSVM_DeleteVfunc(void) {
 
 /* Registers the vsync server in the fixed slot `id`. */
 void MWSFSVM_EntryIdVfunc(Sint32 id, Sint32 (*func)(void *obj), void *obj, const Char8 *name) {
-    SVM_SetCbSvrId(SVM_SVTYPE_VSYNC, id, func, obj, name);
+    SVM_SetCbSvrIdWithString(SVM_SVTYPE_VSYNC, id, func, obj, name);
     mwg_vsync_fid = id;
 }
 

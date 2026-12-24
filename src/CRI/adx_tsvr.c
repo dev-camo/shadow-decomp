@@ -138,7 +138,7 @@ void adxt_ExecHndl(ADXT adxt) {
         adxt->errcode = -1;
         adxt->stat = ADXT_ISTAT_ERROR;
     }
-    if (adxt->lsc != NULL && LSC_GetStat(adxt->lsc) == LSC_STAT_ERROR) {
+    if (adxt->lsc != NULL && LSC_GetStat(adxt->lsc) == LSC_STAT_ERR) {
         adxt->errcode = -1;
         adxt->stat = ADXT_ISTAT_ERROR;
     }
