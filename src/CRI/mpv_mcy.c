@@ -1,10 +1,8 @@
-/* CRI Sofdec MPEG video: 16x16 block motion compensation, "tuned C" versions. One reference block
- * is copied (1p), horizontally (H2) / vertically (V2) / four-point (4p) half-pel averaged into the
- * word-packed destination (four 8x8 blocks: rows 0-7 into blocks 0/1 at d[0]/d[1] and d[16]/d[17],
- * rows 8-15 into blocks 2/3 after the +0x40 step); the source alignment selects the load strategy.
- * Bodies from the RE4 GameCube decompilation, except the order of the loads and sums in the
- * four-point loop. The row words/bytes are read into variables before the stores (each byte is
- * loaded once) and the 16-row loops keep the `i == 7` block step. */
+/* CRI MPV (mpv_mcy.c): the motion compensation for blocks of 16x16, as in mpv_mc.c. The destination
+ * is four blocks of 8x8: rows 0 to 7 go into blocks 0 and 1 (d[0], d[1] and d[16], d[17]), rows 8
+ * to 15 into blocks 2 and 3, 0x40 bytes further on. */
+#include <stddef.h>
+
 #include "CRI/cri_xpt.h"
 #include "CRI/mpv.h"
 
@@ -13,357 +11,19 @@
     ((((p0) << 22) & 0xFF000000) | (((p1) << 14) & 0x00FF0000) | (((p2) << 6) & 0x0000FF00) |      \
      (((p3) >> 2) & 0x000000FF))
 
-/* byte-wise rounded average of two packed words through the mask variables m1 (0xFEFEFEFE) and m2
- * (0x01010101); the xor is computed inside the macro (one shared temporary per pair, as in the
- * original) */
+/* byte-wise rounded average of two packed words; m1 is 0xFEFEFEFE and m2 is 0x01010101 */
 #define MPVMC16_AVG2X(w, a, m1, m2)                                                                \
     (((w) & (a)) + ((((w) ^ (a)) & (m1)) >> 1) + (((w) ^ (a)) & (m2)))
 
-/* 16x16 luma block, half-pel in both directions: rounded 2x2 averages into the four 8x8 output
- * blocks. */
-void MPVMC16_OneRef4p_TuneC(MPVMC *mc) {
-    /* Three rotating pixel pairs (pixel k lives in pair k % 3): pixel k + 2 is loaded before the
-     * sum of pixels k and k + 1. The sums p0..p7 are reused for both halves. */
-    Uint8 a0, b0, a1, b1, a2, b2;
-    Uint32 p0, p1, p2, p3, p4, p5, p6, p7;
-    Sint32 i;
-    Sint32 stride;
-    Uint8 *s0;
-    Uint8 *s1;
-    Uint32 *d;
+/* The table is all NULL in this build: no generic (non-tuned) kernels are installed. */
+static void (*const mpvmc16_oneref1p_func_table[4])(MPVMC *mc) = {NULL, NULL, NULL, NULL};
 
-    stride = mc->stride;
-    s0 = mc->src;
-    s1 = mc->src2;
-    d = mc->dst;
-    for (i = 0; i < 16; i++) {
-        __dcbt(s1, stride);
-        a0 = s0[0];
-        b0 = s1[0];
-        a1 = s0[1];
-        b1 = s1[1];
-        a2 = s0[2];
-        b2 = s1[2];
-        p0 = a0 + a1 + b0 + b1 + 2;
-        a0 = s0[3];
-        b0 = s1[3];
-        p1 = a1 + a2 + b1 + b2 + 2;
-        a1 = s0[4];
-        b1 = s1[4];
-        p2 = a2 + a0 + b2 + b0 + 2;
-        a2 = s0[5];
-        b2 = s1[5];
-        p3 = a0 + a1 + b0 + b1 + 2;
-        a0 = s0[6];
-        b0 = s1[6];
-        p4 = a1 + a2 + b1 + b2 + 2;
-        a1 = s0[7];
-        b1 = s1[7];
-        p5 = a2 + a0 + b2 + b0 + 2;
-        a2 = s0[8];
-        b2 = s1[8];
-        p6 = a0 + a1 + b0 + b1 + 2;
-        a0 = s0[9];
-        b0 = s1[9];
-        p7 = a1 + a2 + b1 + b2 + 2;
-        d[0] = MPVMC16_AVG4(p0, p1, p2, p3);
-        d[1] = MPVMC16_AVG4(p4, p5, p6, p7);
-        a1 = s0[10];
-        b1 = s1[10];
-        p0 = a2 + a0 + b2 + b0 + 2;
-        a2 = s0[11];
-        b2 = s1[11];
-        p1 = a0 + a1 + b0 + b1 + 2;
-        a0 = s0[12];
-        b0 = s1[12];
-        p2 = a1 + a2 + b1 + b2 + 2;
-        a1 = s0[13];
-        b1 = s1[13];
-        p3 = a2 + a0 + b2 + b0 + 2;
-        a2 = s0[14];
-        b2 = s1[14];
-        p4 = a0 + a1 + b0 + b1 + 2;
-        a0 = s0[15];
-        b0 = s1[15];
-        p5 = a1 + a2 + b1 + b2 + 2;
-        a1 = s0[16];
-        b1 = s1[16];
-        p6 = a2 + a0 + b2 + b0 + 2;
-        p7 = a0 + a1 + b0 + b1 + 2;
-        d[16] = MPVMC16_AVG4(p0, p1, p2, p3);
-        d[17] = MPVMC16_AVG4(p4, p5, p6, p7);
-        s0 += stride;
-        s1 += stride;
-        d += 2;
-        if (i == 7) {
-            d += 16;
-        }
-    }
-}
-
-/* 16x16 luma block, horizontal half-pel average. */
-void MPVMC16_OneRefH2_TuneC(MPVMC *mc) {
-    Sint32 i;
-    Uint8 *s = mc->src;
-    Sint32 stride = mc->stride;
-    Uint32 *d = mc->dst;
-    Uint32 a3, w0, a0, w1, a1, w2, a2, w3, v0, v1, v2, v3, v4;
-    Uint32 m1 = 0xFEFEFEFE;
-    Uint32 m2 = 0x01010101;
-
-    switch ((Uint32)s & 3) {
-    case 0:
-        for (i = 0; i < 16; i++) {
-            __dcbt(s, stride);
-            w0 = ((Uint32 *)s)[0];
-            w1 = ((Uint32 *)s)[1];
-            w2 = ((Uint32 *)s)[2];
-            w3 = ((Uint32 *)s)[3];
-            a0 = (w0 << 8) | (w1 >> 24);
-            a1 = (w1 << 8) | (w2 >> 24);
-            a2 = (w2 << 8) | (w3 >> 24);
-            a3 = s[16];
-            a3 = (w3 << 8) | a3;
-            d[0] = MPVMC16_AVG2X(w0, a0, m1, m2);
-            d[1] = MPVMC16_AVG2X(w1, a1, m1, m2);
-            d[16] = MPVMC16_AVG2X(w2, a2, m1, m2);
-            d[17] = MPVMC16_AVG2X(w3, a3, m1, m2);
-            s += stride;
-            d += 2;
-            if (i == 7) {
-                d += 16;
-            }
-        }
-        break;
-    case 1:
-        s -= 1;
-        for (i = 0; i < 16; i++) {
-            __dcbt(s, stride);
-            v0 = ((Uint32 *)s)[0];
-            v1 = ((Uint32 *)s)[1];
-            v3 = ((Uint32 *)s)[3];
-            v2 = ((Uint32 *)s)[2];
-            v4 = ((Uint32 *)s)[4];
-            w2 = (v0 << 8) | (v1 >> 24);
-            a2 = (v0 << 16) | (v1 >> 16);
-            d[0] = MPVMC16_AVG2X(w2, a2, m1, m2);
-            w3 = (v1 << 8) | (v2 >> 24);
-            a1 = (v1 << 16) | (v2 >> 16);
-            d[1] = MPVMC16_AVG2X(w3, a1, m1, m2);
-            w0 = (v2 << 8) | (v3 >> 24);
-            a0 = (v2 << 16) | (v3 >> 16);
-            d[16] = MPVMC16_AVG2X(w0, a0, m1, m2);
-            w1 = (v3 << 8) | (v4 >> 24);
-            a1 = (v3 << 16) | (v4 >> 16);
-            d[17] = MPVMC16_AVG2X(w1, a1, m1, m2);
-            s += stride;
-            d += 2;
-            if (i == 7) {
-                d += 16;
-            }
-        }
-        break;
-    case 2:
-        s -= 2;
-        for (i = 0; i < 16; i++) {
-            __dcbt(s, stride);
-            v0 = ((Uint32 *)s)[0];
-            v1 = ((Uint32 *)s)[1];
-            v2 = ((Uint32 *)s)[2];
-            v3 = ((Uint32 *)s)[3];
-            v4 = ((Uint32 *)s)[4];
-            w2 = (v0 << 16) | (v1 >> 16);
-            a2 = (v0 << 24) | (v1 >> 8);
-            d[0] = MPVMC16_AVG2X(w2, a2, m1, m2);
-            w3 = (v1 << 16) | (v2 >> 16);
-            a1 = (v1 << 24) | (v2 >> 8);
-            d[1] = MPVMC16_AVG2X(w3, a1, m1, m2);
-            w0 = (v2 << 16) | (v3 >> 16);
-            a0 = (v2 << 24) | (v3 >> 8);
-            d[16] = MPVMC16_AVG2X(w0, a0, m1, m2);
-            w1 = (v3 << 16) | (v4 >> 16);
-            a1 = (v3 << 24) | (v4 >> 8);
-            d[17] = MPVMC16_AVG2X(w1, a1, m1, m2);
-            s += stride;
-            d += 2;
-            if (i == 7) {
-                d += 16;
-            }
-        }
-        break;
-    case 3:
-        s -= 3;
-        for (i = 0; i < 16; i++) {
-            __dcbt(s, stride);
-            w0 = ((Uint32 *)s)[0];
-            a0 = ((Uint32 *)s)[1];
-            a1 = ((Uint32 *)s)[2];
-            a2 = ((Uint32 *)s)[3];
-            a3 = ((Uint32 *)s)[4];
-            w0 = (w0 << 24) | (a0 >> 8);
-            w1 = (a0 << 24) | (a1 >> 8);
-            w2 = (a1 << 24) | (a2 >> 8);
-            w3 = (a2 << 24) | (a3 >> 8);
-            d[0] = MPVMC16_AVG2X(w0, a0, m1, m2);
-            d[1] = MPVMC16_AVG2X(w1, a1, m1, m2);
-            d[16] = MPVMC16_AVG2X(w2, a2, m1, m2);
-            d[17] = MPVMC16_AVG2X(w3, a3, m1, m2);
-            s += stride;
-            d += 2;
-            if (i == 7) {
-                d += 16;
-            }
-        }
-        break;
-    }
-}
-
-/* 16x16 luma block, vertical half-pel average. */
-void MPVMC16_OneRefV2_TuneC(MPVMC *mc) {
-    Uint32 *d;
-    Uint8 *s0;
-    Uint8 *s1;
-    Sint32 stride;
-    Sint32 i;
-    Uint32 w0, a0, w1, a1, w2, a2, w3, a3, p4, q4;
-    Uint32 m1 = 0xFEFEFEFE;
-    Uint32 m2 = 0x01010101;
-
-    s1 = mc->src2;
-    s0 = mc->src;
-    d = mc->dst;
-    stride = mc->stride;
-    __dcbt(s1, 0);
-    switch ((Uint32)s0 & 3) {
-    case 0:
-        for (i = 0; i < 16; i++) {
-            __dcbt(s1, stride);
-            w0 = ((Uint32 *)s0)[0];
-            a0 = ((Uint32 *)s1)[0];
-            w1 = ((Uint32 *)s0)[1];
-            a1 = ((Uint32 *)s1)[1];
-            w2 = ((Uint32 *)s0)[2];
-            a2 = ((Uint32 *)s1)[2];
-            w3 = ((Uint32 *)s0)[3];
-            a3 = ((Uint32 *)s1)[3];
-            d[0] = MPVMC16_AVG2X(w0, a0, m1, m2);
-            d[1] = MPVMC16_AVG2X(w1, a1, m1, m2);
-            d[16] = MPVMC16_AVG2X(w2, a2, m1, m2);
-            d[17] = MPVMC16_AVG2X(w3, a3, m1, m2);
-            s0 += stride;
-            s1 += stride;
-            d += 2;
-            if (i == 7) {
-                d += 16;
-            }
-        }
-        break;
-    case 1:
-        s0 -= 1;
-        s1 -= 1;
-        for (i = 0; i < 16; i++) {
-            __dcbt(s1, stride);
-            w1 = ((Uint32 *)s0)[1];
-            a1 = ((Uint32 *)s1)[1];
-            w2 = ((Uint32 *)s0)[2];
-            a2 = ((Uint32 *)s1)[2];
-            w3 = ((Uint32 *)s0)[3];
-            a3 = ((Uint32 *)s1)[3];
-            p4 = s0[16];
-            q4 = s1[16];
-            w0 = ((Uint32 *)s0)[0];
-            s0 += stride;
-            a0 = ((Uint32 *)s1)[0];
-            s1 += stride;
-            w0 = (w0 << 8) | (w1 >> 24);
-            a0 = (a0 << 8) | (a1 >> 24);
-            w1 = (w1 << 8) | (w2 >> 24);
-            a1 = (a1 << 8) | (a2 >> 24);
-            w2 = (w2 << 8) | (w3 >> 24);
-            a2 = (a2 << 8) | (a3 >> 24);
-            p4 = (w3 << 8) | p4;
-            q4 = (a3 << 8) | q4;
-            d[0] = MPVMC16_AVG2X(w0, a0, m1, m2);
-            d[1] = MPVMC16_AVG2X(w1, a1, m1, m2);
-            d[16] = MPVMC16_AVG2X(w2, a2, m1, m2);
-            d[17] = MPVMC16_AVG2X(p4, q4, m1, m2);
-            d += 2;
-            if (i == 7) {
-                d += 16;
-            }
-        }
-        break;
-    case 2:
-        s0 -= 2;
-        s1 -= 2;
-        for (i = 0; i < 16; i++) {
-            __dcbt(s1, stride);
-            w1 = ((Uint32 *)s0)[1];
-            a1 = ((Uint32 *)s1)[1];
-            w2 = ((Uint32 *)s0)[2];
-            a2 = ((Uint32 *)s1)[2];
-            w3 = ((Uint32 *)s0)[3];
-            p4 = *(Uint16 *)(s0 + 16);
-            a3 = ((Uint32 *)s1)[3];
-            q4 = *(Uint16 *)(s1 + 16);
-            w0 = ((Uint32 *)s0)[0];
-            s0 += stride;
-            a0 = ((Uint32 *)s1)[0];
-            s1 += stride;
-            w0 = (w0 << 16) | (w1 >> 16);
-            a0 = (a0 << 16) | (a1 >> 16);
-            w1 = (w1 << 16) | (w2 >> 16);
-            a1 = (a1 << 16) | (a2 >> 16);
-            w2 = (w2 << 16) | (w3 >> 16);
-            a2 = (a2 << 16) | (a3 >> 16);
-            p4 = (w3 << 16) | p4;
-            q4 = (a3 << 16) | q4;
-            d[0] = MPVMC16_AVG2X(w0, a0, m1, m2);
-            d[1] = MPVMC16_AVG2X(w1, a1, m1, m2);
-            d[16] = MPVMC16_AVG2X(w2, a2, m1, m2);
-            d[17] = MPVMC16_AVG2X(p4, q4, m1, m2);
-            d += 2;
-            if (i == 7) {
-                d += 16;
-            }
-        }
-        break;
-    case 3:
-        s0 -= 3;
-        s1 -= 3;
-        for (i = 0; i < 16; i++) {
-            __dcbt(s1, stride);
-            w1 = ((Uint32 *)s0)[1];
-            a1 = ((Uint32 *)s1)[1];
-            w2 = ((Uint32 *)s0)[2];
-            a2 = ((Uint32 *)s1)[2];
-            w3 = ((Uint32 *)s0)[3];
-            p4 = ((Uint32 *)s0)[4];
-            a3 = ((Uint32 *)s1)[3];
-            q4 = ((Uint32 *)s1)[4];
-            w0 = ((Uint32 *)s0)[0];
-            s0 += stride;
-            a0 = ((Uint32 *)s1)[0];
-            s1 += stride;
-            w0 = (w0 << 24) | (w1 >> 8);
-            a0 = (a0 << 24) | (a1 >> 8);
-            w1 = (w1 << 24) | (w2 >> 8);
-            a1 = (a1 << 24) | (a2 >> 8);
-            w2 = (w2 << 24) | (w3 >> 8);
-            a2 = (a2 << 24) | (a3 >> 8);
-            p4 = (w3 << 24) | (p4 >> 8);
-            q4 = (a3 << 24) | (q4 >> 8);
-            d[0] = MPVMC16_AVG2X(w0, a0, m1, m2);
-            d[1] = MPVMC16_AVG2X(w1, a1, m1, m2);
-            d[16] = MPVMC16_AVG2X(w2, a2, m1, m2);
-            d[17] = MPVMC16_AVG2X(p4, q4, m1, m2);
-            d += 2;
-            if (i == 7) {
-                d += 16;
-            }
-        }
-        break;
-    }
+/* Fills the handle's 16x16 kernel slots (from the generic table, which is all NULL). */
+void MPVMC16_Init(MPVMC *mc) {
+    mc->oneref16[0] = mpvmc16_oneref1p_func_table[0];
+    mc->oneref16[1] = mpvmc16_oneref1p_func_table[1];
+    mc->oneref16[2] = mpvmc16_oneref1p_func_table[2];
+    mc->oneref16[3] = mpvmc16_oneref1p_func_table[3];
 }
 
 /* 16x16 luma block, full-pel: straight copy of 16 rows into the four output blocks (alignment
@@ -597,13 +257,349 @@ void MPVMC16_OneRef1p_TuneC(MPVMC *mc) {
     }
 }
 
-/* The table is all NULL in this build: no generic (non-tuned) kernels are installed. */
-void (*const mpvmc16_oneref1p_func_table[4])(MPVMC *mc) = {0, 0, 0, 0};
+/* 16x16 luma block, vertical half-pel average. */
+void MPVMC16_OneRefV2_TuneC(MPVMC *mc) {
+    Uint32 *d;
+    Uint8 *s0;
+    Uint8 *s1;
+    Sint32 stride;
+    Sint32 i;
+    Uint32 w0, a0, w1, a1, w2, a2, w3, a3, p4, q4;
+    Uint32 m1 = 0xFEFEFEFE;
+    Uint32 m2 = 0x01010101;
 
-/* Fills the handle's 16x16 kernel slots (from the generic table, which is all NULL). */
-void MPVMC16_Init(MPVMC *mc) {
-    mc->oneref16[0] = mpvmc16_oneref1p_func_table[0];
-    mc->oneref16[1] = mpvmc16_oneref1p_func_table[1];
-    mc->oneref16[2] = mpvmc16_oneref1p_func_table[2];
-    mc->oneref16[3] = mpvmc16_oneref1p_func_table[3];
+    s1 = mc->src2;
+    s0 = mc->src;
+    d = mc->dst;
+    stride = mc->stride;
+    __dcbt(s1, 0);
+    switch ((Uint32)s0 & 3) {
+    case 0:
+        for (i = 0; i < 16; i++) {
+            __dcbt(s1, stride);
+            w0 = ((Uint32 *)s0)[0];
+            a0 = ((Uint32 *)s1)[0];
+            w1 = ((Uint32 *)s0)[1];
+            a1 = ((Uint32 *)s1)[1];
+            w2 = ((Uint32 *)s0)[2];
+            a2 = ((Uint32 *)s1)[2];
+            w3 = ((Uint32 *)s0)[3];
+            a3 = ((Uint32 *)s1)[3];
+            d[0] = MPVMC16_AVG2X(w0, a0, m1, m2);
+            d[1] = MPVMC16_AVG2X(w1, a1, m1, m2);
+            d[16] = MPVMC16_AVG2X(w2, a2, m1, m2);
+            d[17] = MPVMC16_AVG2X(w3, a3, m1, m2);
+            s0 += stride;
+            s1 += stride;
+            d += 2;
+            if (i == 7) {
+                d += 16;
+            }
+        }
+        break;
+    case 1:
+        s0 -= 1;
+        s1 -= 1;
+        for (i = 0; i < 16; i++) {
+            __dcbt(s1, stride);
+            w1 = ((Uint32 *)s0)[1];
+            a1 = ((Uint32 *)s1)[1];
+            w2 = ((Uint32 *)s0)[2];
+            a2 = ((Uint32 *)s1)[2];
+            w3 = ((Uint32 *)s0)[3];
+            a3 = ((Uint32 *)s1)[3];
+            p4 = s0[16];
+            q4 = s1[16];
+            w0 = ((Uint32 *)s0)[0];
+            s0 += stride;
+            a0 = ((Uint32 *)s1)[0];
+            s1 += stride;
+            w0 = (w0 << 8) | (w1 >> 24);
+            a0 = (a0 << 8) | (a1 >> 24);
+            w1 = (w1 << 8) | (w2 >> 24);
+            a1 = (a1 << 8) | (a2 >> 24);
+            w2 = (w2 << 8) | (w3 >> 24);
+            a2 = (a2 << 8) | (a3 >> 24);
+            p4 = (w3 << 8) | p4;
+            q4 = (a3 << 8) | q4;
+            d[0] = MPVMC16_AVG2X(w0, a0, m1, m2);
+            d[1] = MPVMC16_AVG2X(w1, a1, m1, m2);
+            d[16] = MPVMC16_AVG2X(w2, a2, m1, m2);
+            d[17] = MPVMC16_AVG2X(p4, q4, m1, m2);
+            d += 2;
+            if (i == 7) {
+                d += 16;
+            }
+        }
+        break;
+    case 2:
+        s0 -= 2;
+        s1 -= 2;
+        for (i = 0; i < 16; i++) {
+            __dcbt(s1, stride);
+            w1 = ((Uint32 *)s0)[1];
+            a1 = ((Uint32 *)s1)[1];
+            w2 = ((Uint32 *)s0)[2];
+            a2 = ((Uint32 *)s1)[2];
+            w3 = ((Uint32 *)s0)[3];
+            p4 = *(Uint16 *)(s0 + 16);
+            a3 = ((Uint32 *)s1)[3];
+            q4 = *(Uint16 *)(s1 + 16);
+            w0 = ((Uint32 *)s0)[0];
+            s0 += stride;
+            a0 = ((Uint32 *)s1)[0];
+            s1 += stride;
+            w0 = (w0 << 16) | (w1 >> 16);
+            a0 = (a0 << 16) | (a1 >> 16);
+            w1 = (w1 << 16) | (w2 >> 16);
+            a1 = (a1 << 16) | (a2 >> 16);
+            w2 = (w2 << 16) | (w3 >> 16);
+            a2 = (a2 << 16) | (a3 >> 16);
+            p4 = (w3 << 16) | p4;
+            q4 = (a3 << 16) | q4;
+            d[0] = MPVMC16_AVG2X(w0, a0, m1, m2);
+            d[1] = MPVMC16_AVG2X(w1, a1, m1, m2);
+            d[16] = MPVMC16_AVG2X(w2, a2, m1, m2);
+            d[17] = MPVMC16_AVG2X(p4, q4, m1, m2);
+            d += 2;
+            if (i == 7) {
+                d += 16;
+            }
+        }
+        break;
+    case 3:
+        s0 -= 3;
+        s1 -= 3;
+        for (i = 0; i < 16; i++) {
+            __dcbt(s1, stride);
+            w1 = ((Uint32 *)s0)[1];
+            a1 = ((Uint32 *)s1)[1];
+            w2 = ((Uint32 *)s0)[2];
+            a2 = ((Uint32 *)s1)[2];
+            w3 = ((Uint32 *)s0)[3];
+            p4 = ((Uint32 *)s0)[4];
+            a3 = ((Uint32 *)s1)[3];
+            q4 = ((Uint32 *)s1)[4];
+            w0 = ((Uint32 *)s0)[0];
+            s0 += stride;
+            a0 = ((Uint32 *)s1)[0];
+            s1 += stride;
+            w0 = (w0 << 24) | (w1 >> 8);
+            a0 = (a0 << 24) | (a1 >> 8);
+            w1 = (w1 << 24) | (w2 >> 8);
+            a1 = (a1 << 24) | (a2 >> 8);
+            w2 = (w2 << 24) | (w3 >> 8);
+            a2 = (a2 << 24) | (a3 >> 8);
+            p4 = (w3 << 24) | (p4 >> 8);
+            q4 = (a3 << 24) | (q4 >> 8);
+            d[0] = MPVMC16_AVG2X(w0, a0, m1, m2);
+            d[1] = MPVMC16_AVG2X(w1, a1, m1, m2);
+            d[16] = MPVMC16_AVG2X(w2, a2, m1, m2);
+            d[17] = MPVMC16_AVG2X(p4, q4, m1, m2);
+            d += 2;
+            if (i == 7) {
+                d += 16;
+            }
+        }
+        break;
+    }
+}
+
+/* 16x16 luma block, horizontal half-pel average. */
+void MPVMC16_OneRefH2_TuneC(MPVMC *mc) {
+    Sint32 i;
+    Uint8 *s = mc->src;
+    Sint32 stride = mc->stride;
+    Uint32 *d = mc->dst;
+    Uint32 a3, w0, a0, w1, a1, w2, a2, w3, v0, v1, v2, v3, v4;
+    Uint32 m1 = 0xFEFEFEFE;
+    Uint32 m2 = 0x01010101;
+
+    switch ((Uint32)s & 3) {
+    case 0:
+        for (i = 0; i < 16; i++) {
+            __dcbt(s, stride);
+            w0 = ((Uint32 *)s)[0];
+            w1 = ((Uint32 *)s)[1];
+            w2 = ((Uint32 *)s)[2];
+            w3 = ((Uint32 *)s)[3];
+            a0 = (w0 << 8) | (w1 >> 24);
+            a1 = (w1 << 8) | (w2 >> 24);
+            a2 = (w2 << 8) | (w3 >> 24);
+            a3 = s[16];
+            a3 = (w3 << 8) | a3;
+            d[0] = MPVMC16_AVG2X(w0, a0, m1, m2);
+            d[1] = MPVMC16_AVG2X(w1, a1, m1, m2);
+            d[16] = MPVMC16_AVG2X(w2, a2, m1, m2);
+            d[17] = MPVMC16_AVG2X(w3, a3, m1, m2);
+            s += stride;
+            d += 2;
+            if (i == 7) {
+                d += 16;
+            }
+        }
+        break;
+    case 1:
+        s -= 1;
+        for (i = 0; i < 16; i++) {
+            __dcbt(s, stride);
+            v0 = ((Uint32 *)s)[0];
+            v1 = ((Uint32 *)s)[1];
+            v3 = ((Uint32 *)s)[3];
+            v2 = ((Uint32 *)s)[2];
+            v4 = ((Uint32 *)s)[4];
+            w2 = (v0 << 8) | (v1 >> 24);
+            a2 = (v0 << 16) | (v1 >> 16);
+            d[0] = MPVMC16_AVG2X(w2, a2, m1, m2);
+            w3 = (v1 << 8) | (v2 >> 24);
+            a1 = (v1 << 16) | (v2 >> 16);
+            d[1] = MPVMC16_AVG2X(w3, a1, m1, m2);
+            w0 = (v2 << 8) | (v3 >> 24);
+            a0 = (v2 << 16) | (v3 >> 16);
+            d[16] = MPVMC16_AVG2X(w0, a0, m1, m2);
+            w1 = (v3 << 8) | (v4 >> 24);
+            a1 = (v3 << 16) | (v4 >> 16);
+            d[17] = MPVMC16_AVG2X(w1, a1, m1, m2);
+            s += stride;
+            d += 2;
+            if (i == 7) {
+                d += 16;
+            }
+        }
+        break;
+    case 2:
+        s -= 2;
+        for (i = 0; i < 16; i++) {
+            __dcbt(s, stride);
+            v0 = ((Uint32 *)s)[0];
+            v1 = ((Uint32 *)s)[1];
+            v2 = ((Uint32 *)s)[2];
+            v3 = ((Uint32 *)s)[3];
+            v4 = ((Uint32 *)s)[4];
+            w2 = (v0 << 16) | (v1 >> 16);
+            a2 = (v0 << 24) | (v1 >> 8);
+            d[0] = MPVMC16_AVG2X(w2, a2, m1, m2);
+            w3 = (v1 << 16) | (v2 >> 16);
+            a1 = (v1 << 24) | (v2 >> 8);
+            d[1] = MPVMC16_AVG2X(w3, a1, m1, m2);
+            w0 = (v2 << 16) | (v3 >> 16);
+            a0 = (v2 << 24) | (v3 >> 8);
+            d[16] = MPVMC16_AVG2X(w0, a0, m1, m2);
+            w1 = (v3 << 16) | (v4 >> 16);
+            a1 = (v3 << 24) | (v4 >> 8);
+            d[17] = MPVMC16_AVG2X(w1, a1, m1, m2);
+            s += stride;
+            d += 2;
+            if (i == 7) {
+                d += 16;
+            }
+        }
+        break;
+    case 3:
+        s -= 3;
+        for (i = 0; i < 16; i++) {
+            __dcbt(s, stride);
+            w0 = ((Uint32 *)s)[0];
+            a0 = ((Uint32 *)s)[1];
+            a1 = ((Uint32 *)s)[2];
+            a2 = ((Uint32 *)s)[3];
+            a3 = ((Uint32 *)s)[4];
+            w0 = (w0 << 24) | (a0 >> 8);
+            w1 = (a0 << 24) | (a1 >> 8);
+            w2 = (a1 << 24) | (a2 >> 8);
+            w3 = (a2 << 24) | (a3 >> 8);
+            d[0] = MPVMC16_AVG2X(w0, a0, m1, m2);
+            d[1] = MPVMC16_AVG2X(w1, a1, m1, m2);
+            d[16] = MPVMC16_AVG2X(w2, a2, m1, m2);
+            d[17] = MPVMC16_AVG2X(w3, a3, m1, m2);
+            s += stride;
+            d += 2;
+            if (i == 7) {
+                d += 16;
+            }
+        }
+        break;
+    }
+}
+
+/* 16x16 luma block, half-pel in both directions: rounded 2x2 averages into the four 8x8 output
+ * blocks. */
+void MPVMC16_OneRef4p_TuneC(MPVMC *mc) {
+    /* Three rotating pixel pairs (pixel k lives in pair k % 3): pixel k + 2 is loaded before the
+     * sum of pixels k and k + 1. The sums p0..p7 are reused for both halves. */
+    Uint8 a0, b0, a1, b1, a2, b2;
+    Uint32 p0, p1, p2, p3, p4, p5, p6, p7;
+    Sint32 i;
+    Sint32 stride;
+    Uint8 *s0;
+    Uint8 *s1;
+    Uint32 *d;
+
+    stride = mc->stride;
+    s0 = mc->src;
+    s1 = mc->src2;
+    d = mc->dst;
+    for (i = 0; i < 16; i++) {
+        __dcbt(s1, stride);
+        a0 = s0[0];
+        b0 = s1[0];
+        a1 = s0[1];
+        b1 = s1[1];
+        a2 = s0[2];
+        b2 = s1[2];
+        p0 = a0 + a1 + b0 + b1 + 2;
+        a0 = s0[3];
+        b0 = s1[3];
+        p1 = a1 + a2 + b1 + b2 + 2;
+        a1 = s0[4];
+        b1 = s1[4];
+        p2 = a2 + a0 + b2 + b0 + 2;
+        a2 = s0[5];
+        b2 = s1[5];
+        p3 = a0 + a1 + b0 + b1 + 2;
+        a0 = s0[6];
+        b0 = s1[6];
+        p4 = a1 + a2 + b1 + b2 + 2;
+        a1 = s0[7];
+        b1 = s1[7];
+        p5 = a2 + a0 + b2 + b0 + 2;
+        a2 = s0[8];
+        b2 = s1[8];
+        p6 = a0 + a1 + b0 + b1 + 2;
+        a0 = s0[9];
+        b0 = s1[9];
+        p7 = a1 + a2 + b1 + b2 + 2;
+        d[0] = MPVMC16_AVG4(p0, p1, p2, p3);
+        d[1] = MPVMC16_AVG4(p4, p5, p6, p7);
+        a1 = s0[10];
+        b1 = s1[10];
+        p0 = a2 + a0 + b2 + b0 + 2;
+        a2 = s0[11];
+        b2 = s1[11];
+        p1 = a0 + a1 + b0 + b1 + 2;
+        a0 = s0[12];
+        b0 = s1[12];
+        p2 = a1 + a2 + b1 + b2 + 2;
+        a1 = s0[13];
+        b1 = s1[13];
+        p3 = a2 + a0 + b2 + b0 + 2;
+        a2 = s0[14];
+        b2 = s1[14];
+        p4 = a0 + a1 + b0 + b1 + 2;
+        a0 = s0[15];
+        b0 = s1[15];
+        p5 = a1 + a2 + b1 + b2 + 2;
+        a1 = s0[16];
+        b1 = s1[16];
+        p6 = a2 + a0 + b2 + b0 + 2;
+        p7 = a0 + a1 + b0 + b1 + 2;
+        d[16] = MPVMC16_AVG4(p0, p1, p2, p3);
+        d[17] = MPVMC16_AVG4(p4, p5, p6, p7);
+        s0 += stride;
+        s1 += stride;
+        d += 2;
+        if (i == 7) {
+            d += 16;
+        }
+    }
 }

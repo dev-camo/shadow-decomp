@@ -1,7 +1,5 @@
-/* Sofdec MPEG video: block decoder tables (zigzag scan, default intra quantiser matrix, run/level
- * VLC table pointers) set up in the decoder object
- * Bodies from the RE4 GameCube decompilation of the same file.
- */
+/* CRI MPV (mpv_bdec.c): enters the tables for the block decoder into a handle: the zigzag order,
+ * the default quantiser matrix and the tables of the variable-length codes. */
 #include <string.h>
 
 #include "CRI/cri_xpt.h"
@@ -9,9 +7,9 @@
 #include "CRI/mpv.h"
 #include "CRI/uty.h"
 
-static const Uint16 mpvbdec_bitmsk[16] = {
-    0xFFFF, 0x7FFF, 0x3FFF, 0x1FFF, 0x0FFF, 0x07FF, 0x03FF, 0x01FF,
-    0x00FF, 0x007F, 0x003F, 0x001F, 0x000F, 0x0007, 0x0003, 0x0001,
+static const Sint16 mpvbdec_bitmsk[16] = {
+    (Sint16)0xFFFF, 0x7FFF, 0x3FFF, 0x1FFF, 0x0FFF, 0x07FF, 0x03FF, 0x01FF,
+    0x00FF,         0x007F, 0x003F, 0x001F, 0x000F, 0x0007, 0x0003, 0x0001,
 };
 
 static const Sint8 zigzag2seq[64] = {
@@ -30,26 +28,17 @@ static const Uint8 group_tbl[32] = {
     5, 4, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
 
-Uint8 mpvbdec_dfl_iqm[64];
 Sint8 mpvbdec_zigzag[64];
+Uint8 mpvbdec_dfl_iqm[64];
 
-/* Matching workaround: order-only stand-in for a stripped function (its body is unknown). MWCC
- * places .bss objects in order of first reference, so this never-called function refers to
- * mpvbdec_dfl_iqm before any other code does. Returning the address keeps the reference. Revisit
- * when the stripped function is known. */
-static Uint8 *mpvbdec_BssOrder(void) {
-    return mpvbdec_dfl_iqm;
-}
+static void mpvbdec_SetupIxa(MPV_IXA *ixa);
 
-/* Block decoder tables in the shared table area: the default MPEG-1 intra quantiser matrix
- * (org_iqm, raster order) permuted into the IDCT's coefficient order (DCT_FsriInitScanTbl), the
- * zigzag scan mapped to that order, and the bit masks the coefficient decoder uses. */
+/* Brings the zigzag order and the default matrix into the order in which the inverse transform has
+ * its coefficients (DCT_FsriInitScanTbl). */
 void MPVBDEC_Init(MPV_IXA *ixa) {
     Sint8 seq[64];
     Sint8 scan[64];
     Sint32 i;
-    Sint8 *zigzag;
-    Uint16 *bitmsk;
 
     for (i = 0; i < 64; i++) {
         seq[i] = i;
@@ -59,25 +48,33 @@ void MPVBDEC_Init(MPV_IXA *ixa) {
         mpvbdec_zigzag[i] = scan[zigzag2seq[i]];
         mpvbdec_dfl_iqm[scan[i]] = org_iqm[i];
     }
+    mpvbdec_SetupIxa(ixa);
+}
+
+/* Enters the tables into the memory that all handles share. (Xbox 0x3663F0) */
+static void mpvbdec_SetupIxa(MPV_IXA *ixa) {
+    Sint8 *zigzag;
+    Sint16 *bitmsk;
+
     zigzag = ixa->zigzag;
-    if (zigzag != 0) {
+    if (zigzag != NULL) {
         UTY_MemcpyDword((Uint32 *)zigzag, (Uint32 *)mpvbdec_zigzag, sizeof(mpvbdec_zigzag) / 4);
     }
     bitmsk = ixa->bitmsk;
-    if (bitmsk != 0) {
+    if (bitmsk != NULL) {
         UTY_MemcpyDword((Uint32 *)bitmsk, (Uint32 *)mpvbdec_bitmsk, sizeof(mpvbdec_bitmsk) / 4);
     }
     memcpy(ixa->group_tbl, group_tbl, sizeof(group_tbl));
-    ixa->rl[0].tbl = mpvvlc_run_level_4 - 4;
+    ixa->rl[0].tbl = mpvvlc_run_level_4 - 8;
     ixa->rl[0].bits = 21;
-    ixa->rl[1].tbl = mpvvlc_run_level_2 - 8;
+    ixa->rl[1].tbl = mpvvlc_run_level_2 - 16;
     ixa->rl[1].bits = 19;
-    ixa->rl[2].tbl = mpvvlc_run_level_1 - 8;
+    ixa->rl[2].tbl = mpvvlc_run_level_1 - 16;
     ixa->rl[2].bits = 18;
-    ixa->rl[3].tbl = mpvvlc_run_level_0a - 8;
+    ixa->rl[3].tbl = mpvvlc_run_level_0a - 16;
     ixa->rl[3].bits = 17;
-    ixa->rl[4].tbl = mpvvlc_run_level_0b - 8;
+    ixa->rl[4].tbl = mpvvlc_run_level_0b - 16;
     ixa->rl[4].bits = 16;
-    ixa->rl[5].tbl = mpvvlc_run_level_0c - 8;
+    ixa->rl[5].tbl = mpvvlc_run_level_0c - 16;
     ixa->rl[5].bits = 15;
 }

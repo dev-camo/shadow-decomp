@@ -1,89 +1,26 @@
-/* CRI Sofdec MPV macroblock coefficient decode (mpv_cdec.c): runs the intra or non-intra block
- * decoder over the six 8x8 blocks of a macroblock, then the IDCT installed in the handle.
- * Bodies from the RE4 GameCube decompilation of the same file; this version calls the IDCT through
- * the handle (x2e4, x2e8) instead of directly.
- */
+/* CRI MPV (mpv_cdec.c): decodes the six blocks of a macroblock and calls the inverse transform that
+ * is set in the handle. */
 #include "CRI/mpv.h"
 
 #define MPVCDEC_NBLK 6
 
-/* Clears one 8x8 block (0x100 bytes) with 32 8-byte stores through a stepping cursor. */
-static inline void mpvcdec_ClearBlk(Float64 **cur) {
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-    *(*cur)++ = 0.0;
-}
-
-/* Non-intra macroblock: for each of the 6 blocks flagged in the coded block pattern runs the
- * non-intra coefficient decoder (nintra_func) into blk[i] with the non-intra matrix and the
- * current qscale; then the IDCT of the coded blocks (x2e8). */
-Sint32 MPVCDEC_NintraBlocks(MPV mpv) {
-    Sint32 msk;
-    Sint32 i;
-    MPV_BLKPRM *prm;
-    DCT_PA *pa;
-
-    pa = &mpv->dctpa;
-    prm = &mpv->blkprm;
-    prm->qscale = mpv->qscale;
-    prm->iqm = mpv->nintra_iqm;
-    prm->nintra = 1;
-    msk = mpv->cbp_code << 2;
-    pa->cbp_msk = msk;
-    for (i = 0; i < MPVCDEC_NBLK; i++) {
-        if (msk < 0) {
-            prm->dst = mpv->blk[i];
-            pa->cbp[i] = mpv->nintra_func(mpv, prm);
-        }
-        msk <<= 1;
-    }
-    mpv->x2e8(pa);
-    return 0;
-}
+/* Nothing per frame. */
+void MPVCDEC_InitFrm(MPV_OBJ *mpv) {}
 
 /* Intra macroblock: clears the 6 coefficient blocks, decodes all six with the intra decoder
  * (intra_func, DC prediction per component, intra matrix) and runs the IDCT on all six (x2e4). */
-Sint32 MPVCDEC_IntraBlocks(MPV mpv) {
+Sint32 MPVCDEC_IntraBlocks(MPV_OBJ *mpv) {
     MPV_BLKPRM *prm;
     DCT_PA *pa;
     Float64 *cur;
 
     cur = (Float64 *)mpv->blk[0];
-    mpvcdec_ClearBlk(&cur);
-    mpvcdec_ClearBlk(&cur);
-    mpvcdec_ClearBlk(&cur);
-    mpvcdec_ClearBlk(&cur);
-    mpvcdec_ClearBlk(&cur);
-    mpvcdec_ClearBlk(&cur);
+    MPV_CLR_BLK(cur);
+    MPV_CLR_BLK(cur);
+    MPV_CLR_BLK(cur);
+    MPV_CLR_BLK(cur);
+    MPV_CLR_BLK(cur);
+    MPV_CLR_BLK(cur);
     prm = &mpv->blkprm;
     pa = &mpv->dctpa;
     prm->qscale = mpv->qscale;
@@ -110,5 +47,29 @@ Sint32 MPVCDEC_IntraBlocks(MPV mpv) {
     return 0;
 }
 
-/* Nothing per frame. */
-void MPVCDEC_InitFrm(MPV mpv) {}
+/* Non-intra macroblock: for each of the 6 blocks flagged in the coded block pattern runs the
+ * non-intra coefficient decoder (nintra_func) into blk[i] with the non-intra matrix and the
+ * current qscale; then the IDCT of the coded blocks (x2e8). */
+Sint32 MPVCDEC_NintraBlocks(MPV_OBJ *mpv) {
+    Sint32 msk;
+    Sint32 i;
+    MPV_BLKPRM *prm;
+    DCT_PA *pa;
+
+    pa = &mpv->dctpa;
+    prm = &mpv->blkprm;
+    prm->qscale = mpv->qscale;
+    prm->iqm = mpv->nintra_iqm;
+    prm->nintra = 1;
+    msk = mpv->cbp_code << 2;
+    pa->cbp_msk = msk;
+    for (i = 0; i < MPVCDEC_NBLK; i++) {
+        if (msk < 0) {
+            prm->dst = mpv->blk[i];
+            pa->cbp[i] = mpv->nintra_func(mpv, prm);
+        }
+        msk <<= 1;
+    }
+    mpv->x2e8(pa);
+    return 0;
+}

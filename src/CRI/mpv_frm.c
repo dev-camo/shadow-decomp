@@ -1,53 +1,23 @@
-/* CRI Sofdec MPV frame entry points (mpv_frm.c): MPV_DecodeFrmSj decodes one picture from a stream
- * joint into the frame buffers described by MPV_FRM, MPV_SkipFrmSj skips to the next picture, GOP,
- * sequence header or sequence end code. The graphics quantisation registers are saved and set for
- * the paired-single motion compensation and IDCT kernels around the decode.
- * Bodies from the RE4 GameCube decompilation of the same file.
- */
+/* CRI MPV (mpv_frm.c): decodes a picture from a joint into the buffers of an MPV_FRM, or skips to
+ * the next picture, GOP, sequence header or end code. Meanwhile the quantisation registers have the
+ * values that the paired-single code needs. */
+#include <stddef.h>
+
 #include "CRI/dct.h"
 #include "CRI/mpv.h"
+#include "CRI/sj.h"
 #include "CRI/uty.h"
 
-/* Matching workaround: MPV_SkipFrmSj and MPV_DecodeFrmSj (like MPV_DecodePicAtrSj in mpv_hdec.c)
- * take the handle as void * and convert it to MPV_OBJ in a local. With an MPV_OBJ * parameter they
- * differ in 9 and 50 words (MPV_DecodePicAtrSj in 98): the handle and the stream joint are
- * allocated to other registers. Revisit when the original handle type is known. */
-
-/* Advances the stream joint past the current picture: consumes start codes until one of the
- * MPV_DLM_PIC_BOUND classes is reached. Error 0xFF030305 if the data ends first.
- */
-Sint32 MPV_SkipFrmSj(void *hn, SJ sj) {
-    MPV_OBJ *mpv = hn;
-    Sint32 code;
-    Sint32 delim;
-
-    if (MPVLIB_CheckHn(mpv) != 0) {
-        return MPVERR_SetCode(0, 0xFF03020A);
-    }
-    code = 0xFF030305;
-    for (;;) {
-        delim = MPV_GoNextDelimSj(sj);
-        if (delim == 0) {
-            break;
-        }
-        if (delim & MPV_DLM_PIC_BOUND) {
-            code = 0;
-            break;
-        }
-        if (MPV_MoveChunk(sj, 1, 4) != 4) {
-            break;
-        }
-    }
-    return MPVERR_SetCode(mpv, code);
-}
+/* Nothing to initialise. */
+void MPVFRM_Init(void) {}
 
 /* Decodes the picture at the front of sj into frm's buffers: saves and sets the GQRs, initialises
  * the output reference planes and the motion compensation block tables, runs the picture header
  * and slice decoder, then returns the picture attributes and the picture counts of the call in
  * *frm.
- * MPEG-2 streams go to the M2V decoder, which this library does not contain.
- */
-Sint32 MPV_DecodeFrmSj(void *hn, SJ sj, MPV_FRM *frm) {
+ * MPEG-2 streams go to the M2V decoder, which this library does not contain. (sic) In that case the
+ * GQRs are not restored. */
+Sint32 MPV_DecodeFrmSj(MPV hn, SJ sj, MPV_FRM *frm) {
     MPV_OBJ *mpv = hn;
     UTY_GQR gqr;
     Sint32 n0c;
@@ -55,7 +25,7 @@ Sint32 MPV_DecodeFrmSj(void *hn, SJ sj, MPV_FRM *frm) {
     Sint32 ret;
 
     if (MPVLIB_CheckHn(mpv) != 0) {
-        return MPVERR_SetCode(0, 0xFF030209);
+        return MPVERR_SetCode(NULL, 0xFF030209);
     }
     UTY_PushGqr(&gqr);
     MPVUMC_SetGqr();
@@ -79,5 +49,30 @@ Sint32 MPV_DecodeFrmSj(void *hn, SJ sj, MPV_FRM *frm) {
     return ret;
 }
 
-/* Nothing to initialise. */
-void MPVFRM_Init(void) {}
+/* Advances the stream joint past the current picture: consumes start codes until one of the
+ * MPV_DLM_PIC_BOUND classes is reached. Error 0xFF030305 if the data ends first.
+ */
+Sint32 MPV_SkipFrmSj(MPV hn, SJ sj) {
+    MPV_OBJ *mpv = hn;
+    Sint32 code;
+    Sint32 delim;
+
+    if (MPVLIB_CheckHn(mpv) != 0) {
+        return MPVERR_SetCode(NULL, 0xFF03020A);
+    }
+    code = 0xFF030305;
+    for (;;) {
+        delim = MPV_GoNextDelimSj(sj);
+        if (delim == 0) {
+            break;
+        }
+        if (delim & MPV_DLM_PIC_BOUND) {
+            code = 0;
+            break;
+        }
+        if (MPV_MoveChunk(sj, SJ_LIN_DATA, 4) != 4) {
+            break;
+        }
+    }
+    return MPVERR_SetCode(mpv, code);
+}

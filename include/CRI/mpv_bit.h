@@ -3,10 +3,9 @@
 
 #include "CRI/cri_xpt.h"
 
-/* CRI Sofdec MPV bit reader used by the picture and slice parsers (mpv_emp.c, mpv_dec.c): a
- * two-word window kept in the caller's locals `bbuf` (current 32 bits, left-aligned), `nbuf` (next
- * word), `bitpos` (bits of `bbuf` consumed) and `ptr` (the word after `nbuf`).
- */
+/* The bit reader of the video decoder (mpv_emp.c, mpv_dec.c, mpv_hdec.c, mpvabdec.c). It keeps its
+ * state in locals of the function: `bbuf` has the current 32 bits, `bitpos` says how many of them
+ * are used, `nbuf` has the next 32 bits, and `ptr` points behind them. */
 
 #define MPVBIT_INIT(buf)                                                                           \
     do {                                                                                           \
@@ -22,6 +21,14 @@
         val = bbuf >> (32 - (n));                                                                  \
         if (bitpos > 32 - (n)) {                                                                   \
             val |= nbuf >> (64 - (n) - bitpos);                                                    \
+        }                                                                                          \
+    } while (0)
+
+#define MPVBIT_PEEK32(val)                                                                         \
+    do {                                                                                           \
+        val = bbuf;                                                                                \
+        if (bitpos != 0) {                                                                         \
+            val |= nbuf >> (32 - bitpos);                                                          \
         }                                                                                          \
     } while (0)
 
@@ -81,6 +88,23 @@
             bbuf <<= 1;                                                                            \
             bitpos++;                                                                              \
         }                                                                                          \
+    } while (0)
+
+/* the state goes through the handle when another function reads on */
+#define MPVBIT_SAVE(mpv)                                                                           \
+    do {                                                                                           \
+        (mpv)->bbuf = bbuf;                                                                        \
+        (mpv)->nbuf = nbuf;                                                                        \
+        (mpv)->bitpos = bitpos;                                                                    \
+        (mpv)->bitptr = ptr;                                                                       \
+    } while (0)
+
+#define MPVBIT_LOAD(mpv)                                                                           \
+    do {                                                                                           \
+        bbuf = (mpv)->bbuf;                                                                        \
+        nbuf = (mpv)->nbuf;                                                                        \
+        bitpos = (mpv)->bitpos;                                                                    \
+        ptr = (mpv)->bitptr;                                                                       \
     } while (0)
 
 /* current byte position (rounded up to the next byte boundary) */

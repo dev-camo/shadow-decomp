@@ -1,11 +1,12 @@
-/* CRI Sofdec MPEG video: 8x8 block motion compensation, "tuned C" versions (mpv_mc.c). One
- * reference block is copied (1p), horizontally (H2) / vertically (V2) / four-point (4p) half-pel
- * averaged into the word-packed destination; the source alignment selects the load strategy.
- * mpv_mcy.c holds the 16x16 counterparts. The 1p copies are hand-written assembly inside the C
- * switch: they use update-form indexed loads (lfdux, lwzux), which MWCC does not emit from C, and
- * the fourth row of the 3/7 case prefetches one stride ahead where the other rows prefetch two.
- * Bodies from the RE4 GameCube decompilation of the same file, except the H2 body.
- */
+/* CRI MPV (mpv_mc.c): the motion compensation for blocks of 8x8: copies a block of the reference
+ * picture (1p) or takes the average of two (H2: horizontal, V2: vertical) or four (4p) neighbouring
+ * pixels. The alignment of the source decides how it is loaded.
+ *
+ * The copies are assembly inside the C switch, because they use loads that the compiler does not
+ * emit (lfdux, lwzux). The fourth row for the alignments 3 and 7 prefetches one line ahead where
+ * the other rows prefetch two. */
+#include <stddef.h>
+
 #include "CRI/cri_xpt.h"
 #include "CRI/mpv.h"
 
@@ -36,257 +37,15 @@
 #define MPVMC08_W(p, n) (*(Uint32 *)((Uint8 *)(p) + (n)))
 #define MPVMC08_H(p, n) (*(Uint16 *)((Uint8 *)(p) + (n)))
 
-/* 8x8 block, half-pel in both directions: each output byte is the rounded average of a 2x2
- * reference neighbourhood, written as four packed bytes per word. */
-void MPVMC08_OneRef4p_TuneC(MPVMC *mc) {
-    /* three rotating pixel pairs (pixel k in pair k % 3) */
-    Sint32 i;
-    Sint32 stride;
-    Uint8 *s0;
-    Uint8 *s1;
-    Uint32 *d;
-    Uint8 a0, b0, a1, b1, a2, b2;
-    Uint32 p0, p1, p2, p3, p4, p5, p6, p7;
+/* The table is all NULL in this build: no generic (non-tuned) kernels are installed. */
+static void (*const mpvmc_oneref1p_func_table[4])(MPVMC *mc) = {NULL, NULL, NULL, NULL};
 
-    stride = mc->stride;
-    s0 = mc->src;
-    s1 = mc->src2;
-    d = mc->dst;
-    for (i = 0; i < 8; i++) {
-        a0 = s0[0];
-        b0 = s1[0];
-        __dcbt(s1, stride);
-        a1 = s0[1];
-        b1 = s1[1];
-        a2 = s0[2];
-        b2 = s1[2];
-        p0 = a0 + a1 + b0 + b1 + 2;
-        a0 = s0[3];
-        b0 = s1[3];
-        p1 = a1 + a2 + b1 + b2 + 2;
-        a1 = s0[4];
-        b1 = s1[4];
-        p2 = a2 + a0 + b2 + b0 + 2;
-        a2 = s0[5];
-        b2 = s1[5];
-        p3 = a0 + a1 + b0 + b1 + 2;
-        a0 = s0[6];
-        b0 = s1[6];
-        p4 = a1 + a2 + b1 + b2 + 2;
-        a1 = s0[7];
-        b1 = s1[7];
-        p5 = a2 + a0 + b2 + b0 + 2;
-        a2 = s0[8];
-        b2 = s1[8];
-        p6 = a0 + a1 + b0 + b1 + 2;
-        p7 = a1 + a2 + b1 + b2 + 2;
-        d[0] = MPVMC08_AVG4(p0, p1, p2, p3);
-        d[1] = MPVMC08_AVG4(p4, p5, p6, p7);
-        s0 += stride;
-        s1 += stride;
-        d += 2;
-    }
-}
-
-/* 8x8 block, horizontal half-pel average. w0 and w1 are the eight pixels of a row, a0 and a1 the
- * eight that start one pixel further right; the words are read aligned and shifted into place.
- *
- * Matching workaround: dcbt and the inserts are assembly statements, and the average is worked out
- * in place, one operation per statement. Inferred: the original is C with such statements in its
- * loops, as the compiler unrolled the loops to two rows per pass and ordered the two rows of case 1
- * differently (0x803DAA98, 0x803DAB08). dcbt is one of the statements: a statement with a side
- * effect makes the compiler load the two masks once, at entry (0x803DA970). The inserts are others:
- * written in C, each leaves a second instruction that takes part in the scheduling, and the loads
- * and inserts of cases 2 and 3 come in another order (0x803DAB90, 0x803DAC98). The average as one
- * expression (MPVMC08_AVG2) makes the function 1,028 bytes long instead of 1,004. Revisit if a form
- * in C gives the same order. */
-void MPVMC08_OneRefH2_TuneC(MPVMC *mc) {
-    Sint32 i;
-    Uint32 *d = mc->dst;
-    register Uint8 *s = mc->src;
-    register Sint32 stride = mc->stride;
-    register Uint32 w2, w0, a0, w1, a1;
-    Uint32 x0, x1;
-    Uint32 m1 = 0xFEFEFEFE;
-    Uint32 m2 = 0x01010101;
-
-    switch ((Uint32)s & 3) {
-    case 0:
-        for (i = 0; i < 8; i++) {
-            asm { dcbt s, stride }
-            w0 = MPVMC08_W(s, 0);
-            w1 = MPVMC08_W(s, 4);
-            a1 = s[8];
-            a0 = w0 << 8;
-            MPVMC08_RLWIMI(a0, w1, 8, 24, 31);
-            MPVMC08_RLWIMI(a1, w1, 8, 0, 23);
-            MPVMC08_AVG2_IN_PLACE(w0, a0, x0, m1, m2);
-            MPVMC08_AVG2_IN_PLACE(w1, a1, x1, m1, m2);
-            d[0] = w0;
-            d[1] = w1;
-            s += stride;
-            d += 2;
-        }
-        break;
-    case 1:
-        s -= 1;
-        for (i = 0; i < 8; i++) {
-            asm { dcbt s, stride }
-            w1 = MPVMC08_W(s, 4);
-            a0 = MPVMC08_W(s, 0);
-            a1 = MPVMC08_H(s, 8);
-            w0 = w1 >> 24;
-            MPVMC08_RLWIMI(w0, a0, 8, 0, 23);
-            MPVMC08_RLWIMI(a0, w1, 0, 0, 15);
-            a0 = __rlwinm(a0, 16, 0, 31); /* swaps the halves */
-            MPVMC08_RLWIMI(a1, w1, 16, 0, 15);
-            w1 <<= 8;
-            MPVMC08_RLWIMI(w1, a1, 24, 24, 31);
-            MPVMC08_AVG2_IN_PLACE(w0, a0, x0, m1, m2);
-            MPVMC08_AVG2_IN_PLACE(w1, a1, x1, m1, m2);
-            d[0] = w0;
-            d[1] = w1;
-            s += stride;
-            d += 2;
-        }
-        break;
-    case 2:
-        s -= 2;
-        for (i = 0; i < 8; i++) {
-            asm { dcbt s, stride }
-            w0 = MPVMC08_W(s, 0);
-            w1 = MPVMC08_W(s, 4);
-            w2 = MPVMC08_W(s, 8);
-            a0 = w0 << 24;
-            MPVMC08_RLWIMI(a0, w1, 24, 8, 31);
-            w0 <<= 16;
-            MPVMC08_RLWIMI(w0, w1, 16, 16, 31);
-            a1 = w1 << 24;
-            MPVMC08_RLWIMI(a1, w2, 24, 8, 31);
-            w1 <<= 16;
-            MPVMC08_RLWIMI(w1, w2, 16, 16, 31);
-            MPVMC08_AVG2_IN_PLACE(w0, a0, x0, m1, m2);
-            MPVMC08_AVG2_IN_PLACE(w1, a1, x1, m1, m2);
-            d[0] = w0;
-            d[1] = w1;
-            s += stride;
-            d += 2;
-        }
-        break;
-    case 3:
-        s -= 3;
-        for (i = 0; i < 8; i++) {
-            asm { dcbt s, stride }
-            a0 = MPVMC08_W(s, 4);
-            w0 = __lwbrx(s, 0);
-            a1 = MPVMC08_W(s, 8);
-            MPVMC08_RLWIMI(w0, a0, 24, 8, 31);
-            w1 = a0 << 24;
-            MPVMC08_RLWIMI(w1, a1, 24, 8, 31);
-            MPVMC08_AVG2_IN_PLACE(w0, a0, x0, m1, m2);
-            MPVMC08_AVG2_IN_PLACE(w1, a1, x1, m1, m2);
-            d[0] = w0;
-            d[1] = w1;
-            s += stride;
-            d += 2;
-        }
-        break;
-    }
-}
-
-/* 8x8 block, vertical half-pel: byte-wise average of each row with the next. */
-void MPVMC08_OneRefV2_TuneC(MPVMC *mc) {
-    Sint32 i;
-    Uint32 *d;
-    Uint8 *s0;
-    Uint8 *s1;
-    Sint32 stride;
-    Uint32 w0, a0, w1, a1, w2, a2;
-    Uint32 m1 = 0xFEFEFEFE;
-    Uint32 m2 = 0x01010101;
-
-    s0 = mc->src;
-    s1 = mc->src2;
-    d = mc->dst;
-    stride = mc->stride;
-    switch ((Uint32)s0 & 3) {
-    case 0:
-        for (i = 0; i < 8; i++) {
-            w0 = MPVMC08_W(s0, 0);
-            a0 = MPVMC08_W(s1, 0);
-            w1 = MPVMC08_W(s0, 4);
-            a1 = MPVMC08_W(s1, 4);
-            d[0] = MPVMC08_AVG2(w0, a0, w0 ^ a0, m1, m2);
-            d[1] = MPVMC08_AVG2(w1, a1, w1 ^ a1, m1, m2);
-            s0 += stride;
-            s1 += stride;
-            d += 2;
-        }
-        break;
-    case 1:
-        s0 -= 1;
-        s1 -= 1;
-        for (i = 0; i < 8; i++) {
-            w1 = MPVMC08_W(s0, 4);
-            a1 = MPVMC08_W(s1, 4);
-            w0 = MPVMC08_W(s0, 0);
-            w2 = s0[8];
-            s0 += stride;
-            a0 = MPVMC08_W(s1, 0);
-            a2 = s1[8];
-            s1 += stride;
-            w0 = (w0 << 8) | (w1 >> 24);
-            a0 = (a0 << 8) | (a1 >> 24);
-            w2 = (w1 << 8) | w2;
-            a2 = (a1 << 8) | a2;
-            d[0] = MPVMC08_AVG2(w0, a0, w0 ^ a0, m1, m2);
-            d[1] = MPVMC08_AVG2(w2, a2, w2 ^ a2, m1, m2);
-            d += 2;
-        }
-        break;
-    case 2:
-        s0 -= 2;
-        s1 -= 2;
-        for (i = 0; i < 8; i++) {
-            w1 = MPVMC08_W(s0, 4);
-            a1 = MPVMC08_W(s1, 4);
-            w0 = MPVMC08_W(s0, 0);
-            w2 = MPVMC08_H(s0, 8);
-            s0 += stride;
-            a0 = MPVMC08_W(s1, 0);
-            a2 = MPVMC08_H(s1, 8);
-            s1 += stride;
-            w0 = (w0 << 16) | (w1 >> 16);
-            a0 = (a0 << 16) | (a1 >> 16);
-            w2 = (w1 << 16) | w2;
-            a2 = (a1 << 16) | a2;
-            d[0] = MPVMC08_AVG2(w0, a0, w0 ^ a0, m1, m2);
-            d[1] = MPVMC08_AVG2(w2, a2, w2 ^ a2, m1, m2);
-            d += 2;
-        }
-        break;
-    case 3:
-        s0 -= 3;
-        s1 -= 3;
-        for (i = 0; i < 8; i++) {
-            w1 = MPVMC08_W(s0, 4);
-            a1 = MPVMC08_W(s1, 4);
-            w0 = MPVMC08_W(s0, 0);
-            w2 = MPVMC08_W(s0, 8);
-            s0 += stride;
-            a0 = MPVMC08_W(s1, 0);
-            a2 = MPVMC08_W(s1, 8);
-            s1 += stride;
-            w0 = (w0 << 24) | (w1 >> 8);
-            a0 = (a0 << 24) | (a1 >> 8);
-            w2 = (w1 << 24) | (w2 >> 8);
-            a2 = (a1 << 24) | (a2 >> 8);
-            d[0] = MPVMC08_AVG2(w0, a0, w0 ^ a0, m1, m2);
-            d[1] = MPVMC08_AVG2(w2, a2, w2 ^ a2, m1, m2);
-            d += 2;
-        }
-        break;
-    }
+/* Fills the handle's 8x8 kernel slots (from the generic table, which is all NULL). */
+void MPVMC08_Init(MPVMC *mc) {
+    mc->oneref08[0] = mpvmc_oneref1p_func_table[0];
+    mc->oneref08[1] = mpvmc_oneref1p_func_table[1];
+    mc->oneref08[2] = mpvmc_oneref1p_func_table[2];
+    mc->oneref08[3] = mpvmc_oneref1p_func_table[3];
 }
 
 /* 8x8 block, full-pel: copies eight rows (hand-written assembly per source alignment; r3 holds
@@ -606,7 +365,6 @@ row_pair:
         stw r8, 0x34(d)
         stw r9, 0x38(d)
         stw r11, 0x3c(d)
-
         }
         // clang-format on
         break;
@@ -614,13 +372,255 @@ row_pair:
     }
 }
 
-/* The table is all NULL in this build: no generic (non-tuned) kernels are installed. */
-void (*const mpvmc_oneref1p_func_table[4])(MPVMC *mc) = {0, 0, 0, 0};
+/* 8x8 block, vertical half-pel: byte-wise average of each row with the next. */
+void MPVMC08_OneRefV2_TuneC(MPVMC *mc) {
+    Sint32 i;
+    Uint32 *d;
+    Uint8 *s0;
+    Uint8 *s1;
+    Sint32 stride;
+    Uint32 w0, a0, w1, a1, w2, a2;
+    Uint32 m1 = 0xFEFEFEFE;
+    Uint32 m2 = 0x01010101;
 
-/* Fills the handle's 8x8 kernel slots (from the generic table, which is all NULL). */
-void MPVMC08_Init(MPVMC *mc) {
-    mc->oneref08[0] = mpvmc_oneref1p_func_table[0];
-    mc->oneref08[1] = mpvmc_oneref1p_func_table[1];
-    mc->oneref08[2] = mpvmc_oneref1p_func_table[2];
-    mc->oneref08[3] = mpvmc_oneref1p_func_table[3];
+    s0 = mc->src;
+    s1 = mc->src2;
+    d = mc->dst;
+    stride = mc->stride;
+    switch ((Uint32)s0 & 3) {
+    case 0:
+        for (i = 0; i < 8; i++) {
+            w0 = MPVMC08_W(s0, 0);
+            a0 = MPVMC08_W(s1, 0);
+            w1 = MPVMC08_W(s0, 4);
+            a1 = MPVMC08_W(s1, 4);
+            d[0] = MPVMC08_AVG2(w0, a0, w0 ^ a0, m1, m2);
+            d[1] = MPVMC08_AVG2(w1, a1, w1 ^ a1, m1, m2);
+            s0 += stride;
+            s1 += stride;
+            d += 2;
+        }
+        break;
+    case 1:
+        s0 -= 1;
+        s1 -= 1;
+        for (i = 0; i < 8; i++) {
+            w1 = MPVMC08_W(s0, 4);
+            a1 = MPVMC08_W(s1, 4);
+            w0 = MPVMC08_W(s0, 0);
+            w2 = s0[8];
+            s0 += stride;
+            a0 = MPVMC08_W(s1, 0);
+            a2 = s1[8];
+            s1 += stride;
+            w0 = (w0 << 8) | (w1 >> 24);
+            a0 = (a0 << 8) | (a1 >> 24);
+            w2 = (w1 << 8) | w2;
+            a2 = (a1 << 8) | a2;
+            d[0] = MPVMC08_AVG2(w0, a0, w0 ^ a0, m1, m2);
+            d[1] = MPVMC08_AVG2(w2, a2, w2 ^ a2, m1, m2);
+            d += 2;
+        }
+        break;
+    case 2:
+        s0 -= 2;
+        s1 -= 2;
+        for (i = 0; i < 8; i++) {
+            w1 = MPVMC08_W(s0, 4);
+            a1 = MPVMC08_W(s1, 4);
+            w0 = MPVMC08_W(s0, 0);
+            w2 = MPVMC08_H(s0, 8);
+            s0 += stride;
+            a0 = MPVMC08_W(s1, 0);
+            a2 = MPVMC08_H(s1, 8);
+            s1 += stride;
+            w0 = (w0 << 16) | (w1 >> 16);
+            a0 = (a0 << 16) | (a1 >> 16);
+            w2 = (w1 << 16) | w2;
+            a2 = (a1 << 16) | a2;
+            d[0] = MPVMC08_AVG2(w0, a0, w0 ^ a0, m1, m2);
+            d[1] = MPVMC08_AVG2(w2, a2, w2 ^ a2, m1, m2);
+            d += 2;
+        }
+        break;
+    case 3:
+        s0 -= 3;
+        s1 -= 3;
+        for (i = 0; i < 8; i++) {
+            w1 = MPVMC08_W(s0, 4);
+            a1 = MPVMC08_W(s1, 4);
+            w0 = MPVMC08_W(s0, 0);
+            w2 = MPVMC08_W(s0, 8);
+            s0 += stride;
+            a0 = MPVMC08_W(s1, 0);
+            a2 = MPVMC08_W(s1, 8);
+            s1 += stride;
+            w0 = (w0 << 24) | (w1 >> 8);
+            a0 = (a0 << 24) | (a1 >> 8);
+            w2 = (w1 << 24) | (w2 >> 8);
+            a2 = (a1 << 24) | (a2 >> 8);
+            d[0] = MPVMC08_AVG2(w0, a0, w0 ^ a0, m1, m2);
+            d[1] = MPVMC08_AVG2(w2, a2, w2 ^ a2, m1, m2);
+            d += 2;
+        }
+        break;
+    }
+}
+
+/* 8x8 block, horizontal half-pel average. w0 and w1 are the eight pixels of a row, a0 and a1 the
+ * eight that start one pixel further right; the words are read aligned and shifted into place.
+ *
+ * Matching workaround: dcbt and the inserts are assembly statements, and the average is worked out
+ * in place, one operation per statement. Inferred: the original is C with such statements in its
+ * loops, as the compiler unrolled the loops to two rows per pass and ordered the two rows of case 1
+ * differently (0x803DAA98, 0x803DAB08). dcbt is one of the statements: a statement with a side
+ * effect makes the compiler load the two masks once, at entry (0x803DA970). The inserts are others:
+ * written in C, each leaves a second instruction that takes part in the scheduling, and the loads
+ * and inserts of cases 2 and 3 come in another order (0x803DAB90, 0x803DAC98). The average as one
+ * expression (MPVMC08_AVG2) makes the function 1,028 bytes long instead of 1,004. Revisit if a form
+ * in C gives the same order. */
+void MPVMC08_OneRefH2_TuneC(MPVMC *mc) {
+    Sint32 i;
+    Uint32 *d = mc->dst;
+    register Uint8 *s = mc->src;
+    register Sint32 stride = mc->stride;
+    register Uint32 w2, w0, a0, w1, a1;
+    Uint32 x0, x1;
+    Uint32 m1 = 0xFEFEFEFE;
+    Uint32 m2 = 0x01010101;
+
+    switch ((Uint32)s & 3) {
+    case 0:
+        for (i = 0; i < 8; i++) {
+            asm { dcbt s, stride }
+            w0 = MPVMC08_W(s, 0);
+            w1 = MPVMC08_W(s, 4);
+            a1 = s[8];
+            a0 = w0 << 8;
+            MPVMC08_RLWIMI(a0, w1, 8, 24, 31);
+            MPVMC08_RLWIMI(a1, w1, 8, 0, 23);
+            MPVMC08_AVG2_IN_PLACE(w0, a0, x0, m1, m2);
+            MPVMC08_AVG2_IN_PLACE(w1, a1, x1, m1, m2);
+            d[0] = w0;
+            d[1] = w1;
+            s += stride;
+            d += 2;
+        }
+        break;
+    case 1:
+        s -= 1;
+        for (i = 0; i < 8; i++) {
+            asm { dcbt s, stride }
+            w1 = MPVMC08_W(s, 4);
+            a0 = MPVMC08_W(s, 0);
+            a1 = MPVMC08_H(s, 8);
+            w0 = w1 >> 24;
+            MPVMC08_RLWIMI(w0, a0, 8, 0, 23);
+            MPVMC08_RLWIMI(a0, w1, 0, 0, 15);
+            a0 = __rlwinm(a0, 16, 0, 31); /* swaps the halves */
+            MPVMC08_RLWIMI(a1, w1, 16, 0, 15);
+            w1 <<= 8;
+            MPVMC08_RLWIMI(w1, a1, 24, 24, 31);
+            MPVMC08_AVG2_IN_PLACE(w0, a0, x0, m1, m2);
+            MPVMC08_AVG2_IN_PLACE(w1, a1, x1, m1, m2);
+            d[0] = w0;
+            d[1] = w1;
+            s += stride;
+            d += 2;
+        }
+        break;
+    case 2:
+        s -= 2;
+        for (i = 0; i < 8; i++) {
+            asm { dcbt s, stride }
+            w0 = MPVMC08_W(s, 0);
+            w1 = MPVMC08_W(s, 4);
+            w2 = MPVMC08_W(s, 8);
+            a0 = w0 << 24;
+            MPVMC08_RLWIMI(a0, w1, 24, 8, 31);
+            w0 <<= 16;
+            MPVMC08_RLWIMI(w0, w1, 16, 16, 31);
+            a1 = w1 << 24;
+            MPVMC08_RLWIMI(a1, w2, 24, 8, 31);
+            w1 <<= 16;
+            MPVMC08_RLWIMI(w1, w2, 16, 16, 31);
+            MPVMC08_AVG2_IN_PLACE(w0, a0, x0, m1, m2);
+            MPVMC08_AVG2_IN_PLACE(w1, a1, x1, m1, m2);
+            d[0] = w0;
+            d[1] = w1;
+            s += stride;
+            d += 2;
+        }
+        break;
+    case 3:
+        s -= 3;
+        for (i = 0; i < 8; i++) {
+            asm { dcbt s, stride }
+            a0 = MPVMC08_W(s, 4);
+            w0 = __lwbrx(s, 0);
+            a1 = MPVMC08_W(s, 8);
+            MPVMC08_RLWIMI(w0, a0, 24, 8, 31);
+            w1 = a0 << 24;
+            MPVMC08_RLWIMI(w1, a1, 24, 8, 31);
+            MPVMC08_AVG2_IN_PLACE(w0, a0, x0, m1, m2);
+            MPVMC08_AVG2_IN_PLACE(w1, a1, x1, m1, m2);
+            d[0] = w0;
+            d[1] = w1;
+            s += stride;
+            d += 2;
+        }
+        break;
+    }
+}
+
+/* 8x8 block, half-pel in both directions: each output byte is the rounded average of a 2x2
+ * reference neighbourhood, written as four packed bytes per word. */
+void MPVMC08_OneRef4p_TuneC(MPVMC *mc) {
+    /* three rotating pixel pairs (pixel k in pair k % 3) */
+    Sint32 i;
+    Sint32 stride;
+    Uint8 *s0;
+    Uint8 *s1;
+    Uint32 *d;
+    Uint8 a0, b0, a1, b1, a2, b2;
+    Uint32 p0, p1, p2, p3, p4, p5, p6, p7;
+
+    stride = mc->stride;
+    s0 = mc->src;
+    s1 = mc->src2;
+    d = mc->dst;
+    for (i = 0; i < 8; i++) {
+        a0 = s0[0];
+        b0 = s1[0];
+        __dcbt(s1, stride);
+        a1 = s0[1];
+        b1 = s1[1];
+        a2 = s0[2];
+        b2 = s1[2];
+        p0 = a0 + a1 + b0 + b1 + 2;
+        a0 = s0[3];
+        b0 = s1[3];
+        p1 = a1 + a2 + b1 + b2 + 2;
+        a1 = s0[4];
+        b1 = s1[4];
+        p2 = a2 + a0 + b2 + b0 + 2;
+        a2 = s0[5];
+        b2 = s1[5];
+        p3 = a0 + a1 + b0 + b1 + 2;
+        a0 = s0[6];
+        b0 = s1[6];
+        p4 = a1 + a2 + b1 + b2 + 2;
+        a1 = s0[7];
+        b1 = s1[7];
+        p5 = a2 + a0 + b2 + b0 + 2;
+        a2 = s0[8];
+        b2 = s1[8];
+        p6 = a0 + a1 + b0 + b1 + 2;
+        p7 = a1 + a2 + b1 + b2 + 2;
+        d[0] = MPVMC08_AVG4(p0, p1, p2, p3);
+        d[1] = MPVMC08_AVG4(p4, p5, p6, p7);
+        s0 += stride;
+        s1 += stride;
+        d += 2;
+    }
 }

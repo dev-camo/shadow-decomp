@@ -1,6 +1,4 @@
-/* CRI DCT library version (dct_ver.c, "CRI DCT/GC Ver.1.951").
- * Body from the RE4 GameCube decompilation of the same file.
- */
+/* CRI DCT (dct_ver.c, DCT/GC Ver.1.951): the version string. */
 #include "CRI/dct.h"
 
 const Char8 DCT_version_str[] =

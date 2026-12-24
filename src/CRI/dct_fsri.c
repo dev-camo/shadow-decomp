@@ -1,11 +1,8 @@
-/* CRI DCT library, paired-single IDCT (dct_fsri.c): the 8x8 inverse DCT of the six blocks of a
- * macroblock for the MPV decoder. Blocks with only a DC coefficient are filled directly; the others
- * go through a separable paired-single kernel (row pass into the work buffer, column pass stored as
- * 16-bit values through GQR7). The kernels are hand-written paired-single assembly inside the C
- * function. The coefficients arrive pre-scaled (DCT_FsriInitScaleTbl) and with two rows of a block
- * interleaved into one 16-entry row (DCT_FsriInitScanTbl), the order the kernel loads in pairs.
- * Body from the RE4 GameCube decompilation of the same file.
- */
+/* CRI DCT (dct_fsri.c): the inverse transform of the six blocks of a macroblock with paired
+ * singles. A block that only has a DC coefficient is filled directly. For the others the kernel,
+ * which is assembly, transforms the rows into a work buffer and then the columns, which GQR7 stores
+ * as 16-bit values. The coefficients arrive scaled (DCT_FsriInitScaleTbl) and in the order in which
+ * the kernel loads them: two rows of a block in one row of 16 (DCT_FsriInitScanTbl). */
 #include <string.h>
 
 #include "CRI/cri_xpt.h"
@@ -13,7 +10,7 @@
 
 /* Kernel multipliers, each in both halves of a pair: sqrt(2), 1/cos(3pi/8), 1/cos(pi/8) and
  * 2cos(3pi/8); then the +0.5 and -0.5 pairs that ps_sel picks by sign to round the results. */
-Float32 B0TableOrg[12] = {
+static Float32 B0TableOrg[12] = {
     1.4142135381698608f,
     1.4142135381698608f,
     2.613126039505005f,
@@ -28,21 +25,142 @@ Float32 B0TableOrg[12] = {
     -0.5f,
 };
 
-Float32 PreIDCT[64][64];
-Float64 sfsd_scale_tbl[64];
-const Char8 *dctfsri_version_dummy;
+static const Char8 *dctfsri_version_dummy;
+static Float64 sfsd_scale_tbl[64];
+static Float32 PreIDCT[64][64];
 
 static const Float64 scale8[8] = {
     0.3535533905932738, 0.4903926402016152, 0.46193976625564337, 0.4157348061512726,
     0.3535533905932738, 0.2777851165098011, 0.1913417161825449,  0.09754516100806414,
 };
 
+static void initScaleTbl(void);
+static void initSparseTbl(void);
+static int seq2dctfsir(int i);
+static void DCT_FsriTransCore(DCT_PA *pa, Sint32 cbp);
+
+void DCT_FsriInit(void) {
+    dctfsri_version_dummy = DCT_GetVerStr();
+    initScaleTbl();
+    initSparseTbl();
+}
+
+/* The scale of a coefficient is the product of the scales of its row and of its column. (Xbox
+ * 0x35A990; the name is known from Mortal Kombat: Deception) */
+static void initScaleTbl(void) {
+    Sint32 i;
+    Sint32 j;
+
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 8; j++) {
+            sfsd_scale_tbl[i * 8 + j] = scale8[i] * scale8[j];
+        }
+    }
+}
+
+/* Writes sfsd_scale_tbl to tbl in single precision and interleaved order. */
+void DCT_FsriInitScaleTbl(Float32 *tbl) {
+    int i;
+
+    for (i = 0; i < 64; i++) {
+        tbl[seq2dctfsir(i)] = (Float32)sfsd_scale_tbl[i];
+    }
+}
+
+/* Clears a DCT parameter block. */
+void DCT_FsriInitPa(DCT_PA *pa) {
+    memset(pa, 0, sizeof(DCT_PA));
+}
+
+/* Fills PreIDCT: row seq2dctfsir(n) holds the double-precision reference IDCT of a block whose only
+ * coefficient is n, set to 1 / sfsd_scale_tbl[n]. Nothing in this file reads the table. */
+static void initSparseTbl(void) {
+    Float64 in[64];
+    Float64 out[64];
+    int n;
+
+    memset(PreIDCT, 0, sizeof(PreIDCT));
+    DCT_AcInit();
+    for (n = 0; n < 64; n++) {
+        int k;
+        for (k = 0; k < 64; k++) {
+            if (k == n) {
+                in[k] = 1.0 / sfsd_scale_tbl[k];
+            } else {
+                in[k] = 0.0;
+            }
+        }
+        DCT_AcIdctDouble(in, out);
+        for (k = 0; k < 64; k++) {
+            PreIDCT[seq2dctfsir(n)][k] = (Float32)out[k];
+        }
+    }
+}
+
+/* Sets GQR7 to signed 16-bit loads and stores, scale 0 (the column pass stores through it). */
+void DCT_FsriSetGqr(void) {
+    // clang-format off
+    asm {
+        li r0, 0x7
+        oris r0, r0, 0x7
+        mtspr GQR7, r0
+    }
+    // clang-format on
+}
+
+/* IDCT of all six blocks (intra macroblocks). */
+void DCT_FsriTrans6Blk(DCT_PA *pa) {
+    DCT_FsriTransCore(pa, -1);
+}
+
+/* IDCT of the blocks flagged in the coded block pattern (non-intra macroblocks). */
+void DCT_FsriTransCbp(DCT_PA *pa) {
+    DCT_FsriTransCore(pa, pa->cbp_msk);
+}
+
+/* Maps each raster position in seq to its interleaved position. */
+void DCT_FsriInitScanTbl(const Sint8 *seq, Sint8 *scan) {
+    int i;
+
+    for (i = 0; i < 64; i++) {
+        scan[i] = (Sint8)seq2dctfsir(seq[i]);
+    }
+}
+
+/* Interleaved position of coefficient i (raster order): rows 2m and 2m+1 of a block become one
+ * 16-entry row, the even row in the even slots. An out-of-range position hangs. (sic) for the
+ * name, which is from the MapleStory 2 client.
+ *
+ * Matching workaround: row and col start as i and are changed in place. With row = i / 8 or
+ * col = i % 8 the compiler takes the calculation out of the inner loop of initSparseTbl, where the
+ * original has it. Revisit when another reason for that is found. */
+static int seq2dctfsir(int i) {
+    int row = i;
+    int col = i;
+    int n;
+
+    row /= 8;
+    col %= 8;
+    if (row % 2 == 0) {
+        col *= 2;
+    } else {
+        row--;
+        col = col * 2 + 1;
+    }
+    n = col + row * 8;
+    if (n < 0 || n >= 256) {
+        for (;;) {
+        }
+    }
+    return n;
+}
+
 /* IDCT of the macroblock's blocks selected by `cbp` (block 0 in the sign bit, -1 = all six).
  * DC-only blocks are filled with their rounded DC value; the others go through the paired-single
  * row pass into the work buffer and the column pass, stored as 16-bit values through GQR7 into
  * the output blocks of the DCT parameter block.
  */
-void DCT_FsriTransCore(DCT_PA *pa, Sint32 cbp) {
+static void DCT_FsriTransCore(DCT_PA *pa, Sint32 cbp) {
     register Sint8 *flg = pa->cbp;
     register Float32 *blk;
     register Sint16 **tbl;
@@ -244,115 +362,4 @@ col_loop:
         tbl++;
         flg++;
     }
-}
-
-/* Interleaved position of coefficient i (raster order): rows 2m and 2m+1 of a block become one
- * 16-entry row, the even row in the even slots. An out-of-range position hangs. (name inferred) */
-static inline int dctfsri_Idx(int i) {
-    int q = i / 8;
-    int r = i % 8;
-    int n;
-
-    if (q % 2 == 0) {
-        r *= 2;
-    } else {
-        q--;
-        r = r * 2 + 1;
-    }
-    n = r + q * 8;
-    if (n < 0 || n >= 256) {
-        for (;;) {
-        }
-    }
-    return n;
-}
-
-/* Maps each raster position in seq to its interleaved position. */
-void DCT_FsriInitScanTbl(const Sint8 *seq, Sint8 *scan) {
-    int i;
-
-    for (i = 0; i < 64; i++) {
-        scan[i] = (Sint8)dctfsri_Idx(seq[i]);
-    }
-}
-
-/* IDCT of the blocks flagged in the coded block pattern (non-intra macroblocks). */
-void DCT_FsriTransCbp(DCT_PA *pa) {
-    DCT_FsriTransCore(pa, pa->cbp_msk);
-}
-
-/* IDCT of all six blocks (intra macroblocks). */
-void DCT_FsriTrans6Blk(DCT_PA *pa) {
-    DCT_FsriTransCore(pa, -1);
-}
-
-/* Sets GQR7 to signed 16-bit loads and stores, scale 0 (the column pass stores through it). */
-void DCT_FsriSetGqr(void) {
-    // clang-format off
-    asm {
-        li r0, 0x7
-        oris r0, r0, 0x7
-        mtspr GQR7, r0
-    }
-    // clang-format on
-}
-
-/* Fills PreIDCT: row Idx(n) holds the double-precision reference IDCT of a block whose only
- * coefficient is n, set to 1 / sfsd_scale_tbl[n]. Nothing in this file reads the table.
- *
- * Matching workaround: opt_loop_invariants off. The original recomputes the row index
- * dctfsri_Idx(n) for every stored element; by default MWCC hoists it out of the inner loop
- * (initSparseTbl 143 words instead of the original's 148, 75 of them differing). Revisit when the
- * original's compiler flags or loop form are known. */
-#pragma opt_loop_invariants off
-void initSparseTbl(void) {
-    Float64 in[64];
-    Float64 out[64];
-    int n;
-
-    memset(PreIDCT, 0, sizeof(PreIDCT));
-    DCT_AcInit();
-    for (n = 0; n < 64; n++) {
-        int k;
-        for (k = 0; k < 64; k++) {
-            if (k == n) {
-                in[k] = 1.0 / sfsd_scale_tbl[k];
-            } else {
-                in[k] = 0.0;
-            }
-        }
-        DCT_AcIdctDouble(in, out);
-        for (k = 0; k < 64; k++) {
-            PreIDCT[dctfsri_Idx(n)][k] = (Float32)out[k];
-        }
-    }
-}
-#pragma opt_loop_invariants reset
-
-/* Clears a DCT parameter block. */
-void DCT_FsriInitPa(DCT_PA *pa) {
-    memset(pa, 0, sizeof(DCT_PA));
-}
-
-/* Writes sfsd_scale_tbl to tbl in single precision and interleaved order. */
-void DCT_FsriInitScaleTbl(Float32 *tbl) {
-    int i;
-
-    for (i = 0; i < 64; i++) {
-        tbl[dctfsri_Idx(i)] = (Float32)sfsd_scale_tbl[i];
-    }
-}
-
-/* Library init: the 8x8 separable scale table (scale8 outer product) and the PreIDCT table. */
-void DCT_FsriInit(void) {
-    Sint32 i;
-    Sint32 j;
-
-    dctfsri_version_dummy = DCT_GetVerStr();
-    for (i = 0; i < 8; i++) {
-        for (j = 0; j < 8; j++) {
-            sfsd_scale_tbl[i * 8 + j] = scale8[i] * scale8[j];
-        }
-    }
-    initSparseTbl();
 }
