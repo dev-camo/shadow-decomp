@@ -330,8 +330,8 @@ void _rpGameCubeMTMeshRenderCallBack(RpGameCubeDisplayList *displayList, RpMater
                                      RwMatrix *ltm) {
     RpMultiTexture *multiTexture = RpMaterialGetMultiTexture(material, rwID_GAMECUBE);
     MTGameCubeMaterialData *materialData = multiTexture->platformData;
-    RwInt32 srcBlend;
-    RwInt32 dstBlend;
+    RwBlendFunction srcBlend;
+    RwBlendFunction dstBlend;
     RwInt32 i;
 
     RwRenderStateGet(rwRENDERSTATESRCBLEND, &srcBlend);

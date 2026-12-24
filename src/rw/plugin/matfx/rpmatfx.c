@@ -242,8 +242,8 @@ static void *MatFXMaterialCopy(void *dstObject, const void *srcObject, RwInt32 o
         }
         case rpMATFXEFFECTDUAL: {
             RwTexture *texture = RpMatFXMaterialGetDualTexture(srcMaterial);
-            RwInt32 srcBlendMode;
-            RwInt32 dstBlendMode;
+            RwBlendFunction srcBlendMode;
+            RwBlendFunction dstBlendMode;
 
             RpMatFXMaterialGetDualBlendModes(srcMaterial, &srcBlendMode, &dstBlendMode);
             if (texture != NULL) {
@@ -471,9 +471,9 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 length, void 
         }
         case rpMATFXEFFECTDUAL: {
             RwTexture *texture = NULL;
-            RwInt32 blendModes[2]; /* source, destination */
+            RwBlendFunction blendModes[2]; /* source, destination */
 
-            if (RwStreamReadInt32(stream, blendModes, sizeof(blendModes)) == NULL) {
+            if (RwStreamReadInt32(stream, (RwInt32 *)blendModes, sizeof(blendModes)) == NULL) {
                 return NULL;
             }
             if (_rpMatFXStreamReadTexture(stream, &texture) == NULL) {
@@ -632,7 +632,7 @@ RwTexture *_rpMatFXTextureMaskCreate(RwTexture *baseTexture, RwTexture *bumpText
     RwRaster *raster;
     RwTexture *texture;
     RwUInt32 addressing;
-    RwUInt32 filtering;
+    RwTextureFilterMode filtering;
 
     bumpRaster = bumpTexture->raster;
     baseRaster = NULL;
@@ -972,8 +972,8 @@ RpMaterial *RpMatFXMaterialSetDualTexture(RpMaterial *material, RwTexture *textu
     return material;
 }
 
-RpMaterial *RpMatFXMaterialSetDualBlendModes(RpMaterial *material, RwInt32 srcBlendMode,
-                                             RwInt32 dstBlendMode) {
+RpMaterial *RpMatFXMaterialSetDualBlendModes(RpMaterial *material, RwBlendFunction srcBlendMode,
+                                             RwBlendFunction dstBlendMode) {
     MatFXDualData *dual = &MATFXSLOT(material, rpMATFXEFFECTDUAL)->dual;
 
     dual->srcBlendMode = srcBlendMode;
@@ -988,7 +988,8 @@ RwTexture *RpMatFXMaterialGetDualTexture(const RpMaterial *material) {
 }
 
 const RpMaterial *RpMatFXMaterialGetDualBlendModes(const RpMaterial *material,
-                                                   RwInt32 *srcBlendMode, RwInt32 *dstBlendMode) {
+                                                   RwBlendFunction *srcBlendMode,
+                                                   RwBlendFunction *dstBlendMode) {
     const MatFXDualData *dual = &MATFXSLOT(material, rpMATFXEFFECTDUAL)->dual;
 
     *srcBlendMode = dual->srcBlendMode;

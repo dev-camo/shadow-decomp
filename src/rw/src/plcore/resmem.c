@@ -6,13 +6,19 @@
 /* Blocks and their headers are 32-byte aligned */
 #define rwRESHEAPALIGNMENT 32
 
+/* The flags of a block */
+typedef enum rwResHeapBlockFlags {
+    rwRESHEAP_BLOCKUSED = 0x1,
+    rwRESHEAPFLAGFORCEENUMSIZEINT = 0x7FFFFFFF
+} rwResHeapBlockFlags;
+
 /* A block's header (0x20 bytes) */
 typedef struct RwResHeapBlock {
     /* 0x00 */ struct RwResHeap *heap;
     /* 0x04 */ struct RwResHeapBlock *next;
     /* 0x08 */ struct RwResHeapBlock *prev;
-    /* 0x0C */ RwUInt32 size; /* the bytes after the header */
-    /* 0x10 */ RwUInt32 used; /* bit 0: the block is allocated */
+    /* 0x0C */ RwUInt32 size;            /* the bytes after the header */
+    /* 0x10 */ rwResHeapBlockFlags used; /* bit 0: the block is allocated */
     /* 0x14 */ RwUInt8 pad[0xC];
 } RwResHeapBlock;
 CHECK_SIZEOF(RwResHeapBlock, 0x20);
@@ -128,6 +134,6 @@ void *_rwResHeapAlloc(void *heap, RwUInt32 size) {
             resHeap->freeBlocks = resHeap->freeBlocks->next;
         } while (resHeap->freeBlocks != NULL && (resHeap->freeBlocks->used & 1));
     }
-    block->used = 1;
+    block->used = rwRESHEAP_BLOCKUSED;
     return block + 1;
 }

@@ -94,9 +94,9 @@ static void _rwDlRasterRenderQuadInit(RwRect *rect) {
 static void _rwDlRasterRenderQuad(RwRaster *raster, RwRect *rect, RwBool scaled, RwBool blend) {
     RwRaster *parent = raster->parent;
     RwInt32 fogEnable;
-    RwInt32 filter;
-    RwInt32 addressU;
-    RwInt32 addressV;
+    RwTextureFilterMode filter;
+    RwTextureAddressMode addressU;
+    RwTextureAddressMode addressV;
     RwRaster *textureRaster;
     RwReal invWidth;
     RwReal invHeight;

@@ -271,8 +271,8 @@ static inline void MeshRenderUVAnim(RpMesh *mesh, RpGameCubeDisplayList *dList,
  * for another reason. */
 static void MeshRenderDual(RpMesh *mesh, RpGameCubeDisplayList *dList,
                            RpGameCubeRenderMesh *pipeData) {
-    RwInt32 srcBlend;
-    RwInt32 dstBlend;
+    RwBlendFunction srcBlend;
+    RwBlendFunction dstBlend;
     RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
     MatFXDualData *dualData = &(*MATFXMATERIALGETDATA(mesh->material))->data[0].data.dual;
 
@@ -309,8 +309,8 @@ static void MeshRenderDual(RpMesh *mesh, RpGameCubeDisplayList *dList,
  * its own transform */
 static void MeshRenderUVAnimDual(RpMesh *mesh, RpGameCubeDisplayList *dList,
                                  RpGameCubeRenderMesh *pipeData) {
-    RwInt32 srcBlend;
-    RwInt32 dstBlend;
+    RwBlendFunction srcBlend;
+    RwBlendFunction dstBlend;
     /* not used, as in MeshRenderDual */
     RpGameCubeInstanceData *vbHeader = (RpGameCubeInstanceData *)(pipeData->repEntry + 1);
     MatFXDualData *dualData = &(*MATFXMATERIALGETDATA(mesh->material))->data[1].data.dual;
@@ -370,8 +370,8 @@ static void MeshRenderUVAnimDual(RpMesh *mesh, RpGameCubeDisplayList *dList,
 static void MeshRenderEnvMap(RpMesh *mesh, RpGameCubeDisplayList *dList, RwMatrix *objectLTM,
                              RpGameCubeRenderMesh *pipeData) {
     MatFXEnvMapData *envMapData = &(*MATFXMATERIALGETDATA(mesh->material))->data[0].data.envMap;
-    RwInt32 srcBlend;
-    RwInt32 dstBlend;
+    RwBlendFunction srcBlend;
+    RwBlendFunction dstBlend;
     GXColor shiney = {255, 255, 255, 255};
 
     if (!FXStateCache.channelDefault) {

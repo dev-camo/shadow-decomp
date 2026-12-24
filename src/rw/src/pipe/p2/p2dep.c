@@ -72,7 +72,7 @@ static void _PropDownElimPath(RxPipeline *pipeline, RxPipelineNode *node,
                 if (node->outputs[i] != (RwUInt32)-1) {
                     RxOutputSpec *output = &node->nodeDef->io.outputs[i];
                     RwUInt32 index = _IoSpecSearch4Cluster(io, clusterDef);
-                    RwInt32 valid;
+                    RxClusterValid valid;
 
                     if (index == (RwUInt32)-1) {
                         valid = output->allOtherClusters;
@@ -186,7 +186,7 @@ static RwUInt32 _PropagateDependenciesAndKillDeadPaths(RxPipeline *pipeline) {
                     rxReqEntry *nextEntry = ReqGetEntry(next->topSortData->req, j);
                     RxClusterDefinition *clusterDef = nextEntry->clusterDef;
                     RwUInt32 index = _IoSpecSearch4Cluster(&nodeDef->io, clusterDef);
-                    RwInt32 valid;
+                    RxClusterValid valid;
 
                     if (index == (RwUInt32)-1) {
                         valid = output->allOtherClusters;
@@ -270,7 +270,7 @@ static RwUInt32 _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields(RxPi
                 for (j = 0; j < next->topSortData->req->numReqs; j++) {
                     rxReqEntry *nextEntry = ReqGetEntry(next->topSortData->req, j);
                     RwUInt32 index = _IoSpecSearch4Cluster(io, nextEntry->clusterDef);
-                    RwInt32 valid;
+                    RxClusterValid valid;
 
                     if (index == (RwUInt32)-1) {
                         valid = output->allOtherClusters;

@@ -110,9 +110,19 @@ typedef char RwChar;
 #define rwMEMHINTDUR_GLOBAL 0x40000
 #define rwMEMHINTFLAG_RESIZABLE 0x1000000
 
-/* the platforms platform-specific data is for */
-typedef RwInt32 RwPlatformID;
-#define rwID_GAMECUBE 6
+/* The platforms that platform-specific data is for */
+typedef enum RwPlatformID {
+    rwID_PCD3D7 = 1,
+    rwID_PCOGL = 2,
+    rwID_MAC = 3,
+    rwID_PS2 = 4,
+    rwID_XBOX = 5,
+    rwID_GAMECUBE = 6,
+    rwID_SOFTRAS = 7,
+    rwID_PCD3D8 = 8,
+    rwID_PCD3D9 = 9,
+    rwPLATFROMIDFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwPlatformID;
 
 /* Errors the core reports with its plugin ID. Names marked inferred are inferred from where the
  * codes are reported. */
@@ -162,6 +172,119 @@ typedef RwInt32 RwPlatformID;
 
 typedef struct RwFreeList RwFreeList;
 
+/* The kinds of primitive */
+typedef enum RwPrimitiveType {
+    rwPRIMTYPENAPRIMTYPE = 0,
+    rwPRIMTYPELINELIST = 1,
+    rwPRIMTYPEPOLYLINE = 2,
+    rwPRIMTYPETRILIST = 3,
+    rwPRIMTYPETRISTRIP = 4,
+    rwPRIMTYPETRIFAN = 5,
+    rwPRIMTYPEPOINTLIST = 6,
+    rwPRIMITIVETYPEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwPrimitiveType;
+
+typedef struct RwCamera RwCamera;
+
+/* The render states (RwRenderStateSet/RwRenderStateGet) */
+typedef enum RwRenderState {
+    rwRENDERSTATENARENDERSTATE = 0,
+    rwRENDERSTATETEXTURERASTER = 1,
+    rwRENDERSTATETEXTUREADDRESS = 2,
+    rwRENDERSTATETEXTUREADDRESSU = 3,
+    rwRENDERSTATETEXTUREADDRESSV = 4,
+    rwRENDERSTATETEXTUREPERSPECTIVE = 5,
+    rwRENDERSTATEZTESTENABLE = 6,
+    rwRENDERSTATESHADEMODE = 7,
+    rwRENDERSTATEZWRITEENABLE = 8,
+    rwRENDERSTATETEXTUREFILTER = 9,
+    rwRENDERSTATESRCBLEND = 10,
+    rwRENDERSTATEDESTBLEND = 11,
+    rwRENDERSTATEVERTEXALPHAENABLE = 12,
+    rwRENDERSTATEBORDERCOLOR = 13,
+    rwRENDERSTATEFOGENABLE = 14,
+    rwRENDERSTATEFOGCOLOR = 15,
+    rwRENDERSTATEFOGTYPE = 16,
+    rwRENDERSTATEFOGDENSITY = 17,
+    rwRENDERSTATECULLMODE = 20,
+    rwRENDERSTATESTENCILENABLE = 21,
+    rwRENDERSTATESTENCILFAIL = 22,
+    rwRENDERSTATESTENCILZFAIL = 23,
+    rwRENDERSTATESTENCILPASS = 24,
+    rwRENDERSTATESTENCILFUNCTION = 25,
+    rwRENDERSTATESTENCILFUNCTIONREF = 26,
+    rwRENDERSTATESTENCILFUNCTIONMASK = 27,
+    rwRENDERSTATESTENCILFUNCTIONWRITEMASK = 28,
+    rwRENDERSTATEALPHATESTFUNCTION = 29,
+    rwRENDERSTATEALPHATESTFUNCTIONREF = 30,
+    rwRENDERSTATEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwRenderState;
+
+/* How a texture is filtered (rwRENDERSTATETEXTUREFILTER) */
+typedef enum RwTextureFilterMode {
+    rwFILTERNAFILTERMODE = 0,
+    rwFILTERNEAREST = 1,
+    rwFILTERLINEAR = 2,
+    rwFILTERMIPNEAREST = 3,
+    rwFILTERMIPLINEAR = 4,
+    rwFILTERLINEARMIPNEAREST = 5,
+    rwFILTERLINEARMIPLINEAR = 6,
+    rwTEXTUREFILTERMODEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwTextureFilterMode;
+
+/* What a texture shows beyond its edges (rwRENDERSTATETEXTUREADDRESS) */
+typedef enum RwTextureAddressMode {
+    rwTEXTUREADDRESSNATEXTUREADDRESS = 0,
+    rwTEXTUREADDRESSWRAP = 1,
+    rwTEXTUREADDRESSMIRROR = 2,
+    rwTEXTUREADDRESSCLAMP = 3,
+    rwTEXTUREADDRESSBORDER = 4,
+    rwTEXTUREADDRESSMODEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwTextureAddressMode;
+
+/* How a triangle gets its colour from its vertices (rwRENDERSTATESHADEMODE) */
+typedef enum RwShadeMode {
+    rwSHADEMODENASHADEMODE = 0,
+    rwSHADEMODEFLAT = 1,
+    rwSHADEMODEGOURAUD = 2,
+    rwSHADEMODEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwShadeMode;
+
+/* How the fog grows with the distance (rwRENDERSTATEFOGTYPE) */
+typedef enum RwFogType {
+    rwFOGTYPENAFOGTYPE = 0,
+    rwFOGTYPELINEAR = 1,
+    rwFOGTYPEEXPONENTIAL = 2,
+    rwFOGTYPEEXPONENTIAL2 = 3,
+    rwFOGTYPEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwFogType;
+
+/* The factors of the blended colours (rwRENDERSTATESRCBLEND, rwRENDERSTATEDESTBLEND) */
+typedef enum RwBlendFunction {
+    rwBLENDNABLEND = 0,
+    rwBLENDZERO = 1,
+    rwBLENDONE = 2,
+    rwBLENDSRCCOLOR = 3,
+    rwBLENDINVSRCCOLOR = 4,
+    rwBLENDSRCALPHA = 5,
+    rwBLENDINVSRCALPHA = 6,
+    rwBLENDDESTALPHA = 7,
+    rwBLENDINVDESTALPHA = 8,
+    rwBLENDDESTCOLOR = 9,
+    rwBLENDINVDESTCOLOR = 10,
+    rwBLENDSRCALPHASAT = 11,
+    rwBLENDFUNCTIONFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwBlendFunction;
+
+/* Which triangles are left out (rwRENDERSTATECULLMODE) */
+typedef enum RwCullMode {
+    rwCULLMODENACULLMODE = 0,
+    rwCULLMODECULLNONE = 1,
+    rwCULLMODECULLBACK = 2,
+    rwCULLMODECULLFRONT = 3,
+    rwCULLMODEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwCullMode;
+
 /* A set of texture coordinates, counted from 1 */
 typedef enum RwTextureCoordinateIndex {
     rwNARWTEXTURECOORDINATEINDEX = 0,
@@ -176,82 +299,18 @@ typedef enum RwTextureCoordinateIndex {
     rwTEXTURECOORDINATEINDEXFORCEENUMSIZEINT = 0x7FFFFFFF
 } RwTextureCoordinateIndex;
 
-/* RwPrimitiveType */
-#define rwPRIMTYPENAPRIMTYPE 0
-#define rwPRIMTYPELINELIST 1
-#define rwPRIMTYPEPOLYLINE 2
-#define rwPRIMTYPETRILIST 3
-#define rwPRIMTYPETRISTRIP 4
-#define rwPRIMTYPETRIFAN 5
-#define rwPRIMTYPEPOINTLIST 6
-typedef struct RwCamera RwCamera;
-
-/* render states (RwRenderStateSet/RwRenderStateGet) */
-#define rwRENDERSTATETEXTURERASTER 1
-#define rwRENDERSTATETEXTUREADDRESS 2
-#define rwRENDERSTATETEXTUREADDRESSU 3
-#define rwRENDERSTATETEXTUREADDRESSV 4
-#define rwRENDERSTATETEXTUREPERSPECTIVE 5
-#define rwRENDERSTATEZTESTENABLE 6
-#define rwRENDERSTATESHADEMODE 7
-#define rwRENDERSTATEZWRITEENABLE 8
-#define rwRENDERSTATETEXTUREFILTER 9
-#define rwRENDERSTATESRCBLEND 10
-#define rwRENDERSTATEDESTBLEND 11
-#define rwRENDERSTATEVERTEXALPHAENABLE 12
-#define rwRENDERSTATEBORDERCOLOR 13
-#define rwRENDERSTATEFOGENABLE 14
-#define rwRENDERSTATEFOGCOLOR 15
-#define rwRENDERSTATEFOGTYPE 16
-#define rwRENDERSTATEFOGDENSITY 17
-#define rwRENDERSTATECULLMODE 20
-#define rwRENDERSTATEALPHATESTFUNCTION 29
-#define rwRENDERSTATEALPHATESTFUNCTIONREF 30
-
-/* render state values */
-#define rwFILTERNAFILTERMODE 0
-#define rwFILTERNEAREST 1
-#define rwFILTERLINEAR 2
-#define rwFILTERMIPNEAREST 3
-#define rwFILTERMIPLINEAR 4
-#define rwFILTERLINEARMIPNEAREST 5
-#define rwFILTERLINEARMIPLINEAR 6
-#define rwTEXTUREADDRESSWRAP 1
-#define rwTEXTUREADDRESSMIRROR 2
-#define rwTEXTUREADDRESSCLAMP 3
-#define rwTEXTUREADDRESSBORDER 4
-#define rwSHADEMODEFLAT 1
-#define rwSHADEMODEGOURAUD 2
-#define rwFOGTYPENAFOGTYPE 0
-#define rwFOGTYPELINEAR 1
-#define rwBLENDZERO 1
-#define rwBLENDONE 2
-#define rwBLENDSRCCOLOR 3
-#define rwBLENDINVSRCCOLOR 4
-#define rwBLENDSRCALPHA 5
-#define rwBLENDINVSRCALPHA 6
-#define rwBLENDDESTALPHA 7
-#define rwBLENDINVDESTALPHA 8
-#define rwBLENDDESTCOLOR 9
-#define rwBLENDINVDESTCOLOR 10
-#define rwBLENDSRCALPHASAT 11
-#define rwCULLMODECULLNONE 1
-#define rwCULLMODECULLBACK 2
-#define rwCULLMODECULLFRONT 3
-
 /* a texture's filter mode and addressing in its filterAddressing word */
 #define rwTEXTUREFILTERMODEMASK 0x000000FF
 #define rwTEXTUREADDRESSINGUMASK 0x00000F00
 #define rwTEXTUREADDRESSINGVMASK 0x0000F000
 #define rwTEXTUREADDRESSINGMASK 0x0000FF00
 
-/* A texture's filter mode and addressing; the getters return the (int-sized) RenderWare enum
- * values, so they compare signed */
+/* A texture's filter mode and addressing */
 #define RwTextureSetFilterMode(texture, filtering)                                                 \
     ((texture)->filterAddressing = ((texture)->filterAddressing & ~rwTEXTUREFILTERMODEMASK) |      \
                                    ((filtering) & rwTEXTUREFILTERMODEMASK))
 #define RwTextureGetFilterMode(texture)                                                            \
-    ((RwInt32)((texture)->filterAddressing & rwTEXTUREFILTERMODEMASK))
+    ((RwTextureFilterMode)((texture)->filterAddressing & rwTEXTUREFILTERMODEMASK))
 #define RwTextureSetAddressing(texture, addressing)                                                \
     ((texture)->filterAddressing = ((texture)->filterAddressing & ~rwTEXTUREADDRESSINGMASK) |      \
                                    ((((addressing) << 8) & rwTEXTUREADDRESSINGUMASK) |             \
@@ -263,29 +322,33 @@ typedef struct RwCamera RwCamera;
     ((texture)->filterAddressing = ((texture)->filterAddressing & ~rwTEXTUREADDRESSINGVMASK) |     \
                                    (((addressing) << 12) & rwTEXTUREADDRESSINGVMASK))
 #define RwTextureGetAddressingU(texture)                                                           \
-    ((RwInt32)(((texture)->filterAddressing & rwTEXTUREADDRESSINGUMASK) >> 8))
+    ((RwTextureAddressMode)(((texture)->filterAddressing & rwTEXTUREADDRESSINGUMASK) >> 8))
 #define RwTextureGetAddressingV(texture)                                                           \
-    ((RwInt32)(((texture)->filterAddressing & rwTEXTUREADDRESSINGVMASK) >> 12))
+    ((RwTextureAddressMode)(((texture)->filterAddressing & rwTEXTUREADDRESSINGVMASK) >> 12))
 
-/* raster formats */
-#define rwRASTERFORMATDEFAULT 0x0000
-#define rwRASTERFORMAT1555 0x0100
-#define rwRASTERFORMAT565 0x0200
-#define rwRASTERFORMAT4444 0x0300
-#define rwRASTERFORMATLUM8 0x0400
-#define rwRASTERFORMAT8888 0x0500
-#define rwRASTERFORMAT888 0x0600
-#define rwRASTERFORMAT16 0x0700
-#define rwRASTERFORMAT24 0x0800
-#define rwRASTERFORMAT32 0x0900
-#define rwRASTERFORMAT555 0x0A00
-#define rwRASTERFORMATPIXELFORMATMASK 0x0F00
-#define rwRASTERFORMATAUTOMIPMAP 0x1000
-#define rwRASTERFORMATPAL8 0x2000
-#define rwRASTERFORMATPAL4 0x4000
-#define rwRASTERFORMATMIPMAP 0x8000
+/* The pixel formats of rasters, and the flags for palettes and mipmaps */
+typedef enum RwRasterFormat {
+    rwRASTERFORMATDEFAULT = 0x0000,
+    rwRASTERFORMAT1555 = 0x0100,
+    rwRASTERFORMAT565 = 0x0200,
+    rwRASTERFORMAT4444 = 0x0300,
+    rwRASTERFORMATLUM8 = 0x0400,
+    rwRASTERFORMAT8888 = 0x0500,
+    rwRASTERFORMAT888 = 0x0600,
+    rwRASTERFORMAT16 = 0x0700,
+    rwRASTERFORMAT24 = 0x0800,
+    rwRASTERFORMAT32 = 0x0900,
+    rwRASTERFORMAT555 = 0x0A00,
+    rwRASTERFORMATAUTOMIPMAP = 0x1000,
+    rwRASTERFORMATPAL8 = 0x2000,
+    rwRASTERFORMATPAL4 = 0x4000,
+    rwRASTERFORMATMIPMAP = 0x8000,
+    rwRASTERFORMATPIXELFORMATMASK = 0x0F00,
+    rwRASTERFORMATMASK = 0xFF00,
+    rwRASTERFORMATFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwRasterFormat;
+
 #define rwRASTERFORMATPALMASK (rwRASTERFORMATPAL8 | rwRASTERFORMATPAL4)
-#define rwRASTERFORMATMASK 0xFF00
 
 /* the raster flag of rasters created without their own pixels */
 #define rwRASTERDONTALLOCATE 0x80
@@ -329,21 +392,21 @@ typedef struct RwDevice {
     /* 0x04 */ RwBool (*fpSystem)(RwInt32 request, void *out, void *inOut, RwInt32 numIn);
     /* 0x08 */ RwReal zBufferNear; /* the screen depth of 2D immediate mode vertices */
     /* 0x0C */ RwReal zBufferFar;
-    /* 0x10 */ RwBool (*fpRenderStateSet)(RwInt32 state, void *value);
-    /* 0x14 */ RwBool (*fpRenderStateGet)(RwInt32 state, void *value);
+    /* 0x10 */ RwBool (*fpRenderStateSet)(RwRenderState state, void *value);
+    /* 0x14 */ RwBool (*fpRenderStateGet)(RwRenderState state, void *value);
     /* 0x18 */ RwBool (*fpIm2DRenderLine)(RwIm2DVertex *vertices, RwInt32 numVertices,
                                           RwInt32 vert1, RwInt32 vert2);
     /* 0x1C */ RwBool (*fpIm2DRenderTriangle)(RwIm2DVertex *vertices, RwInt32 numVertices,
                                               RwInt32 vert1, RwInt32 vert2, RwInt32 vert3);
-    /* 0x20 */ RwBool (*fpIm2DRenderPrimitive)(RwInt32 primType, RwIm2DVertex *vertices,
+    /* 0x20 */ RwBool (*fpIm2DRenderPrimitive)(RwPrimitiveType primType, RwIm2DVertex *vertices,
                                                RwInt32 numVertices);
-    /* 0x24 */ RwBool (*fpIm2DRenderIndexedPrimitive)(RwInt32 primType, RwIm2DVertex *vertices,
-                                                      RwInt32 numVertices, RwUInt16 *indices,
-                                                      RwInt32 numIndices);
+    /* 0x24 */ RwBool (*fpIm2DRenderIndexedPrimitive)(RwPrimitiveType primType,
+                                                      RwIm2DVertex *vertices, RwInt32 numVertices,
+                                                      RwUInt16 *indices, RwInt32 numIndices);
     /* 0x28 */ RwBool (*fpIm3DRenderLine)(RwInt32 vert1, RwInt32 vert2);
     /* 0x2C */ RwBool (*fpIm3DRenderTriangle)(RwInt32 vert1, RwInt32 vert2, RwInt32 vert3);
-    /* 0x30 */ RwBool (*fpIm3DRenderPrimitive)(RwInt32 primType);
-    /* 0x34 */ RwBool (*fpIm3DRenderIndexedPrimitive)(RwInt32 primType, RwUInt16 *indices,
+    /* 0x30 */ RwBool (*fpIm3DRenderPrimitive)(RwPrimitiveType primType);
+    /* 0x34 */ RwBool (*fpIm3DRenderIndexedPrimitive)(RwPrimitiveType primType, RwUInt16 *indices,
                                                       RwInt32 numIndices);
 } RwDevice;
 CHECK_SIZEOF(RwDevice, 0x38);
@@ -448,6 +511,15 @@ typedef RwBool (*RwStandardFunc)(void *out, void *inOut, RwInt32 numIn);
 #define rwSTANDARDRASTERGETMIPLEVELS 28
 #define rwSTANDARDNUMOFSTANDARD 29 /* the number of standard functions */
 
+/* The engine's status */
+typedef enum RwEngineStatus {
+    rwENGINESTATUSIDLE = 0,    /* not initialized */
+    rwENGINESTATUSINITED = 1,  /* initialized; can be opened */
+    rwENGINESTATUSOPENED = 2,  /* opened on a device; can be started */
+    rwENGINESTATUSSTARTED = 3, /* started; can render */
+    rwENGINESTATUSFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwEngineStatus;
+
 /* The engine globals; only the current camera and world, the frame counters, the open device's
  * near screen depth, render state and 2D indexed primitive functions, the standard functions,
  * the dirty frames, the string, memory and free list functions and the engine status are
@@ -466,7 +538,7 @@ typedef struct RwGlobals {
     /* 0x118 */ void *(*rwfreelistalloc)(RwFreeList *freeList, RwUInt32 hint);
     /* 0x11C */ RwFreeList *(*rwfreelistfree)(RwFreeList *freeList, void *mem);
     /* 0x120 */ RwUInt8 field_0x120[0x4];
-    /* 0x124 */ RwInt32 engineStatus;      /* rwENGINESTATUS* */
+    /* 0x124 */ RwEngineStatus engineStatus;
     /* 0x128 */ RwUInt32 resArenaInitSize; /* the bytes of the resources heap (inferred) */
 } RwGlobals;
 CHECK_SIZEOF(RwGlobals, 0x12C);
@@ -753,12 +825,20 @@ typedef RwCamera *(*RwCameraEndUpdateFunc)(RwCamera *camera);
 #define rwCAMERACLEARIMAGE 0x1
 #define rwCAMERACLEARZ 0x2
 
+/* The projections of a camera */
+typedef enum RwCameraProjection {
+    rwNACAMERAPROJECTION = 0,
+    rwPERSPECTIVE = 1,
+    rwPARALLEL = 2,
+    rwCAMERAPROJECTIONFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwCameraProjection;
+
 /* A camera; only the members in use are mapped */
 struct RwCamera {
     /* 0x000 */ RwObject object; /* the parent is the camera's frame */
     /* 0x008 */ RwLLLink lFrame;
     /* 0x010 */ RwObjectHasFrameSyncFunction sync;
-    /* 0x014 */ RwInt32 projectionType;
+    /* 0x014 */ RwCameraProjection projectionType;
     /* 0x018 */ RwCameraBeginUpdateFunc beginUpdate;
     /* 0x01C */ RwCameraEndUpdateFunc endUpdate;
     /* 0x020 */ RwMatrix viewMatrix; /* from the world into the camera's view */
@@ -933,28 +1013,40 @@ CHECK_SIZEOF(RxClusterDefinition, 0x10);
 
 /* What a node requires of a cluster on input */
 typedef enum RxClusterValidityReq {
-    rxCLREQ_DONTWANT,
-    rxCLREQ_REQUIRED,
-    rxCLREQ_OPTIONAL
+    rxCLREQ_DONTWANT = 0,
+    rxCLREQ_REQUIRED = 1,
+    rxCLREQ_OPTIONAL = 2,
+    rxCLUSTERVALIDITYREQFORCEENUMSIZEINT = 0x7FFFFFFF
 } RxClusterValidityReq;
 
-/* What becomes of a cluster on one of a node's outputs (RxClusterValid) */
-#define rxCLVALID_NOCHANGE 0
-#define rxCLVALID_VALID 1
-#define rxCLVALID_INVALID 2
+/* What becomes of a cluster on one of a node's outputs */
+typedef enum RxClusterValid {
+    rxCLVALID_NOCHANGE = 0,
+    rxCLVALID_VALID = 1,
+    rxCLVALID_INVALID = 2,
+    rxCLUSTERVALIDFORCEENUMSIZEINT = 0x7FFFFFFF
+} RxClusterValid;
 
 /* One of a node's outputs: the state of its clusters of interest, and of all other clusters */
 typedef struct RxOutputSpec {
     /* 0x0 */ RwChar *name;
-    /* 0x4 */ RwInt32 *outputClusters; /* rxCLVALID_* per cluster of interest */
-    /* 0x8 */ RwInt32 allOtherClusters;
+    /* 0x4 */ RxClusterValid *outputClusters; /* per cluster of interest */
+    /* 0x8 */ RxClusterValid allOtherClusters;
 } RxOutputSpec;
 CHECK_SIZEOF(RxOutputSpec, 0xC);
+
+/* Whether a node needs a cluster to be there even when no earlier node creates it */
+typedef enum RxClusterForcePresent {
+    rxCLALLOWABSENT = 0,
+    rxCLFORCEPRESENT = 1,
+    rxCLUSTERFORCEPRESENTFORCEENUMSIZEINT = 0x7FFFFFFF
+} RxClusterForcePresent;
 
 /* A cluster a node is interested in */
 typedef struct RxClusterRef {
     /* 0x0 */ RxClusterDefinition *clusterDef;
-    /* 0x4 */ RwBool forcePresent; /* create the cluster even when no earlier node does */
+    /* create the cluster even when no earlier node does */
+    /* 0x4 */ RxClusterForcePresent forcePresent;
     /* 0x8 */ RwUInt32 reserved;
 } RxClusterRef;
 CHECK_SIZEOF(RxClusterRef, 0xC);
@@ -1040,9 +1132,12 @@ typedef struct RxNodeMethods {
 } RxNodeMethods;
 CHECK_SIZEOF(RxNodeMethods, 0x1C);
 
-/* RxNodeDefEditable */
-#define rxNODEDEFCONST FALSE
-#define rxNODEDEFEDITABLE TRUE
+/* Whether pipelines may change their copy of a node definition */
+typedef enum RxNodeDefEditable {
+    rxNODEDEFCONST = 0,
+    rxNODEDEFEDITABLE = 1,
+    rxNODEDEFEDITABLEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RxNodeDefEditable;
 
 /* The definition of a pipeline node */
 struct RxNodeDefinition {
@@ -1050,8 +1145,8 @@ struct RxNodeDefinition {
     /* 0x04 */ RxNodeMethods nodeMethods;
     /* 0x20 */ RxIoSpec io;
     /* 0x34 */ RwUInt32 pipelineNodePrivateDataSize;
-    /* 0x38 */ RwBool editable;       /* rxNODEDEF*: whether the definition was allocated */
-    /* 0x3C */ RwInt32 InputPipesCnt; /* the unlocked pipelines that use it */
+    /* 0x38 */ RxNodeDefEditable editable; /* whether the definition was allocated */
+    /* 0x3C */ RwInt32 InputPipesCnt;      /* the unlocked pipelines that use it */
 };
 CHECK_SIZEOF(struct RxNodeDefinition, 0x40);
 
@@ -1087,11 +1182,14 @@ struct RxPipelineNode {
 };
 CHECK_SIZEOF(struct RxPipelineNode, 0x28);
 
-/* The state of a pipeline's embedded packet (rxEmbeddedPacketState) */
-#define rxPKST_PACKETLESS 0 /* not created */
-#define rxPKST_UNUSED 1     /* created and destroyed */
-#define rxPKST_INUSE 2      /* created and not yet destroyed */
-#define rxPKST_PENDING 3    /* dispatched and not yet fetched */
+/* The state of a pipeline's embedded packet */
+typedef enum rxEmbeddedPacketState {
+    rxPKST_PACKETLESS = 0, /* not created */
+    rxPKST_UNUSED = 1,     /* created and destroyed */
+    rxPKST_INUSE = 2,      /* created and not yet destroyed */
+    rxPKST_PENDING = 3,    /* dispatched and not yet fetched */
+    rxEMBEDDEDPACKETSTATEFORCEENUMSIZEINT = 0x7FFFFFFF
+} rxEmbeddedPacketState;
 
 /* The pipeline being executed and its node */
 typedef struct RxExecutionContext {
@@ -1117,7 +1215,7 @@ struct RxPipeline {
     /* 0x04 */ RwUInt32 numNodes;
     /* 0x08 */ RxPipelineNode *nodes;
     /* 0x0C */ RwUInt32 packetNumClusterSlots;
-    /* 0x10 */ RwInt32 embeddedPacketState; /* rxPKST_* */
+    /* 0x10 */ rxEmbeddedPacketState embeddedPacketState;
     /* 0x14 */ RxPacket *embeddedPacket;
     /* 0x18 */ RwUInt32 numInputRequirements;
     /* 0x1C */ RxPipelineRequiresCluster *inputRequirements;
@@ -1139,15 +1237,15 @@ CHECK_SIZEOF(struct RxPipeline, 0x34);
 /* A complete set of the render states that pipelines render with */
 typedef struct RxRenderStateVector {
     /* 0x00 */ RwUInt32 Flags; /* rxRENDERSTATEFLAG_* */
-    /* 0x04 */ RwInt32 ShadeMode;
-    /* 0x08 */ RwInt32 SrcBlend;
-    /* 0x0C */ RwInt32 DestBlend;
+    /* 0x04 */ RwShadeMode ShadeMode;
+    /* 0x08 */ RwBlendFunction SrcBlend;
+    /* 0x0C */ RwBlendFunction DestBlend;
     /* 0x10 */ RwRaster *TextureRaster;
-    /* 0x14 */ RwInt32 AddressModeU;
-    /* 0x18 */ RwInt32 AddressModeV;
-    /* 0x1C */ RwInt32 FilterMode;
+    /* 0x14 */ RwTextureAddressMode AddressModeU;
+    /* 0x18 */ RwTextureAddressMode AddressModeV;
+    /* 0x1C */ RwTextureFilterMode FilterMode;
     /* 0x20 */ RwRGBA BorderColor;
-    /* 0x24 */ RwInt32 FogType;
+    /* 0x24 */ RwFogType FogType;
     /* 0x28 */ RwRGBA FogColor;
 } RxRenderStateVector;
 CHECK_SIZEOF(RxRenderStateVector, 0x2C);
@@ -1301,6 +1399,13 @@ void *_rwResHeapAlloc(void *heap, RwUInt32 size); /* allocates a heap block */
 
 typedef struct RwTexDictionary RwTexDictionary;
 
+/* What the chunk of a texture says about it */
+typedef enum RwTextureStreamFlags {
+    rwNATEXTURESTREAMFLAG = 0,
+    rwTEXTURESTREAMFLAGSUSERMIPMAPS = 1, /* its mipmaps were not generated */
+    rwTEXTURESTREAMFLAGSFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwTextureStreamFlags;
+
 /* A texture: its raster, the dictionary it is in, its names, filtering and addressing, and its
  * reference count (0x58 bytes) */
 typedef struct RwTexture {
@@ -1371,25 +1476,25 @@ RwMatrix *RwMatrixOptimize(RwMatrix *matrix, const RwMatrixTolerance *tolerance)
         (m)->flags |= rwMATRIXINTERNALIDENTITY | rwMATRIXTYPEORTHONORMAL;                          \
     } while (0)
 
-/* how a matrix operation combines with the matrix (inferred) */
-#define rwCOMBINEREPLACE 0
-#define rwCOMBINEPRECONCAT 1
-#define rwCOMBINEPOSTCONCAT 2
-
-/* camera projections */
-#define rwPERSPECTIVE 1
-#define rwPARALLEL 2
+/* How a matrix operation combines with the matrix */
+typedef enum RwOpCombineType {
+    rwCOMBINEREPLACE = 0,
+    rwCOMBINEPRECONCAT = 1,
+    rwCOMBINEPOSTCONCAT = 2,
+    rwOPCOMBINETYPEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwOpCombineType;
 
 /* matrices */
 RwMatrix *RwMatrixCreate(void);
 RwBool RwMatrixDestroy(RwMatrix *matrix);
 RwMatrix *RwMatrixUpdate(RwMatrix *matrix); /* clears the identity and orthonormal flags */
-RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwInt32 combine);
-RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwInt32 combine);
+RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwOpCombineType combine);
+RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType combine);
 RwMatrix *RwMatrixMultiply(RwMatrix *dst, const RwMatrix *matrixA, const RwMatrix *matrixB);
 RwMatrix *RwMatrixInvert(RwMatrix *dst, const RwMatrix *matrix);
-RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle, RwInt32 combine);
-RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwInt32 combine);
+RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle,
+                         RwOpCombineType combine);
+RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwOpCombineType combine);
 RwReal _rwMatrixDeterminant(const RwMatrix *matrix);
 RwReal _rwMatrixOrthogonalError(const RwMatrix *matrix);
 RwReal _rwMatrixNormalError(const RwMatrix *matrix);
@@ -1398,8 +1503,9 @@ void *_rwMatrixOpen(void *instance, RwInt32 offset, RwInt32 size);  /* opens the
 /* sets the default tolerance */
 RwBool RwEngineSetMatrixTolerances(const RwMatrixTolerance *tolerance);
 RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *matrix);
-RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAxis, RwInt32 combine,
-                                           RwReal oneMinusCosine, RwReal sine);
+RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAxis,
+                                           RwReal oneMinusCosine, RwReal sine,
+                                           RwOpCombineType combine);
 
 typedef struct RwSphere {
     /* 0x0 */ RwV3d center;
@@ -1438,16 +1544,24 @@ RwStream *RwStreamReadReal(RwStream *stream, RwReal *reals, RwUInt32 size);
 RwStream *RwStreamReadInt32(RwStream *stream, RwInt32 *ints, RwUInt32 size);
 RwStream *RwStreamReadChunkHeaderInfo(RwStream *stream, RwChunkHeaderInfo *chunkHeaderInfo);
 
-/* RwStreamType */
-#define rwSTREAMFILE 1     /* an open file */
-#define rwSTREAMFILENAME 2 /* a file the stream opens by name */
-#define rwSTREAMMEMORY 3
-#define rwSTREAMCUSTOM 4
+/* What a stream reads from or writes to */
+typedef enum RwStreamType {
+    rwNASTREAM = 0,
+    rwSTREAMFILE = 1,     /* an open file */
+    rwSTREAMFILENAME = 2, /* a file the stream opens by name */
+    rwSTREAMMEMORY = 3,
+    rwSTREAMCUSTOM = 4,
+    rwSTREAMTYPEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwStreamType;
 
-/* RwStreamAccessType */
-#define rwSTREAMREAD 1
-#define rwSTREAMWRITE 2
-#define rwSTREAMAPPEND 3
+/* What a stream is opened for */
+typedef enum RwStreamAccessType {
+    rwNASTREAMACCESS = 0,
+    rwSTREAMREAD = 1,
+    rwSTREAMWRITE = 2,
+    rwSTREAMAPPEND = 3,
+    rwSTREAMACCESSTYPEFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwStreamAccessType;
 
 /* A block of memory a memory stream reads, or receives what one wrote */
 typedef struct RwMemory {
@@ -1476,8 +1590,8 @@ CHECK_SIZEOF(RwStreamCustom, 0x14);
 
 /* A stream (0x24 bytes) */
 struct RwStream {
-    /* 0x00 */ RwInt32 type;       /* RwStreamType */
-    /* 0x04 */ RwInt32 accessType; /* RwStreamAccessType */
+    /* 0x00 */ RwStreamType type;
+    /* 0x04 */ RwStreamAccessType accessType;
     /* 0x08 */ RwInt32 position;
     /* 0x0C */ union {
         RwStreamMemory memory;
@@ -1493,7 +1607,7 @@ RwStream *RwStreamWrite(RwStream *stream, const void *buffer, RwUInt32 length);
 RwStream *RwStreamSkip(RwStream *stream, RwUInt32 offset);
 /* close; data receives a written memory block */
 RwBool RwStreamClose(RwStream *stream, void *data);
-RwStream *RwStreamOpen(RwInt32 type, RwInt32 accessType, const void *data);
+RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const void *data);
 
 /* frames */
 RwMatrix *RwFrameGetLTM(RwFrame *frame); /* the local-to-world matrix */
@@ -1513,8 +1627,15 @@ RwBool RtIntersectionBBoxTriangle(const RwBBox *box, const RwV3d *v0, const RwV3
 RwBool RtIntersectionSphereTriangle(const RwSphere *sphere, const RwV3d *v0, const RwV3d *v1,
                                     const RwV3d *v2, RwV3d *normal, RwReal *distance);
 
-/* Classifies a sphere against a camera's frustum: outside (0), crossing (1), inside (2). */
-RwInt32 RwCameraFrustumTestSphere(const RwCamera *camera, const RwSphere *sphere);
+/* Where a sphere is with regard to a camera's view frustum */
+typedef enum RwFrustumTestResult {
+    rwSPHEREOUTSIDE = 0,
+    rwSPHEREBOUNDARY = 1,
+    rwSPHEREINSIDE = 2,
+    rwFRUSTUMTESTRESULTFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwFrustumTestResult;
+
+RwFrustumTestResult RwCameraFrustumTestSphere(const RwCamera *camera, const RwSphere *sphere);
 
 /* free lists */
 void _rwFreeListEnable(RwBool preallocate); /* whether free lists may preallocate blocks */
@@ -1527,24 +1648,32 @@ RwBool RwFreeListDestroy(RwFreeList *freeList);
 void *_rwFreeListAllocReal(RwFreeList *freeList, RwUInt32 hint);  /* allocates an entry */
 RwFreeList *_rwFreeListFreeReal(RwFreeList *freeList, void *mem); /* frees an entry */
 
-/* The engine's status (RwEngineStatus) */
-#define rwENGINESTATUSIDLE 0    /* not initialized */
-#define rwENGINESTATUSINITED 1  /* initialized; can be opened */
-#define rwENGINESTATUSOPENED 2  /* opened on a device; can be started */
-#define rwENGINESTATUSSTARTED 3 /* started; can render */
-
 /* The parameters an engine is opened with */
 typedef struct RwEngineOpenParams {
     /* 0x0 */ void *displayID; /* the device's display (inferred) */
 } RwEngineOpenParams;
 CHECK_SIZEOF(RwEngineOpenParams, 0x4);
 
+/* The flags of a video mode */
+typedef enum RwVideoModeFlag {
+    rwVIDEOMODEEXCLUSIVE = 0x1,
+    rwVIDEOMODEINTERLACE = 0x2,
+    rwVIDEOMODEFFINTERLACE = 0x4,
+    rwVIDEOMODE_PS2_FSAASHRINKBLIT = 0x100,
+    rwVIDEOMODE_PS2_FSAAREADCIRCUIT = 0x200,
+    rwVIDEOMODE_XBOX_WIDESCREEN = 0x100,
+    rwVIDEOMODE_XBOX_PROGRESSIVE = 0x200,
+    rwVIDEOMODE_XBOX_FIELD = 0x400,
+    rwVIDEOMODE_XBOX_10X11PIXELASPECT = 0x800,
+    rwVIDEOMODEFLAGFORCEENUMSIZEINT = 0x7FFFFFFF
+} RwVideoModeFlag;
+
 /* A video mode (0x18 bytes) */
 typedef struct RwVideoMode {
     /* 0x00 */ RwInt32 width;
     /* 0x04 */ RwInt32 height;
     /* 0x08 */ RwInt32 depth;
-    /* 0x0C */ RwInt32 flags; /* rwVIDEOMODE* */
+    /* 0x0C */ RwVideoModeFlag flags;
     /* 0x10 */ RwInt32 refRate;
     /* 0x14 */ RwInt32 format;
 } RwVideoMode;
@@ -1620,10 +1749,10 @@ RwFrame *RwFrameRemoveChild(RwFrame *oldChild); /* removes a child from its pare
 RwFrame *
 RwFrameForAllChildren(RwFrame *frame, RwFrameCallBack callBack,
                       void *data); /* calls a function for each child, until it returns NULL */
-RwFrame *RwFrameTranslate(RwFrame *frame, const RwV3d *translation, RwInt32 combine);
-RwFrame *RwFrameScale(RwFrame *frame, const RwV3d *scale, RwInt32 combine);
-RwFrame *RwFrameTransform(RwFrame *frame, const RwMatrix *transform, RwInt32 combine);
-RwFrame *RwFrameRotate(RwFrame *frame, const RwV3d *axis, RwReal angle, RwInt32 combine);
+RwFrame *RwFrameTranslate(RwFrame *frame, const RwV3d *translation, RwOpCombineType combine);
+RwFrame *RwFrameScale(RwFrame *frame, const RwV3d *scale, RwOpCombineType combine);
+RwFrame *RwFrameTransform(RwFrame *frame, const RwMatrix *transform, RwOpCombineType combine);
+RwFrame *RwFrameRotate(RwFrame *frame, const RwV3d *axis, RwReal angle, RwOpCombineType combine);
 RwFrame *RwFrameSetIdentity(RwFrame *frame);  /* sets the modelling matrix to the identity */
 void _rwFrameSyncHierarchyLTM(RwFrame *root); /* synchronizes a dirty hierarchy's LTMs */
 
@@ -1940,9 +2069,9 @@ RwBool _rwDlIm2DRenderLine(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 
                            RwInt32 vert2); /* draws a line */
 RwBool _rwDlIm2DRenderTriangle(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1,
                                RwInt32 vert2, RwInt32 vert3); /* draws a triangle */
-RwBool _rwDlIm2DRenderPrimitive(RwInt32 primType, RwIm2DVertex *vertices,
+RwBool _rwDlIm2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *vertices,
                                 RwInt32 numVertices); /* draws a primitive */
-RwBool _rwDlIm2DRenderIndexedPrimitive(RwInt32 primType, RwIm2DVertex *vertices,
+RwBool _rwDlIm2DRenderIndexedPrimitive(RwPrimitiveType primType, RwIm2DVertex *vertices,
                                        RwInt32 numVertices, RwImVertexIndex *indices,
                                        RwInt32 numIndices); /* draws an indexed primitive */
 
@@ -1978,8 +2107,8 @@ RwBool _rwDlNativeTextureWrite(void *stream, void *inOut, RwInt32 numIn);
 RwBool _rwDlNativeTextureRead(void *stream, void *inOut, RwInt32 numIn);
 
 /* GameCube device driver functions in later units */
-RwBool _rwDlSetRenderState(RwInt32 state, void *value);
-RwBool _rwDlGetRenderState(RwInt32 state, void *value);
+RwBool _rwDlSetRenderState(RwRenderState state, void *value);
+RwBool _rwDlGetRenderState(RwRenderState state, void *value);
 RwInt32 _rwDlRasterPluginAttach(void);      /* registers the raster plugin; returns its offset */
 RwInt32 _rwDlTexturePluginAttach(void);     /* registers the texture plugin; returns its offset */
 RwBool _rwDlTokenQueryDone(RwUInt16 token); /* whether the GPU has passed a draw sync token */
@@ -2007,7 +2136,7 @@ typedef struct rwIm3DPoolStash {
     /* 0x18 */ void *meshState;   /* not used by the GameCube pipelines */
     /* 0x1C */ void *renderState; /* not used by the GameCube pipelines */
     /* 0x20 */ RxPipeline *pipeline;
-    /* 0x24 */ RwInt32 primType; /* rwPRIMTYPE* */
+    /* 0x24 */ RwPrimitiveType primType;
     /* 0x28 */ RwImVertexIndex *indices;
     /* 0x2C */ RwUInt32 numIndices;
 } rwIm3DPoolStash;
@@ -2053,12 +2182,14 @@ extern RwModuleInfo _rwIm3DModule; /* the immediate module */
 /* transforms vertices for the render functions below; NULL on failure */
 void *RwIm3DTransform(RwIm3DVertex *vertices, RwUInt32 numVertices, RwMatrix *ltm, RwUInt32 flags);
 RwBool RwIm3DEnd(void); /* ends the transform */
-RwBool RwIm3DRenderIndexedPrimitive(RwInt32 primType, RwImVertexIndex *indices, RwInt32 numIndices);
-RwBool RwIm3DRenderPrimitive(RwInt32 primType); /* renders the transformed vertices in order */
+RwBool RwIm3DRenderIndexedPrimitive(RwPrimitiveType primType, RwImVertexIndex *indices,
+                                    RwInt32 numIndices);
+/* renders the transformed vertices in order */
+RwBool RwIm3DRenderPrimitive(RwPrimitiveType primType);
 /* set the transform pipeline and a primitive type's render pipeline; NULL restores the
  * platform's. They return the pipeline set, or NULL */
 RxPipeline *RwIm3DSetTransformPipeline(RxPipeline *pipeline);
-RxPipeline *RwIm3DSetRenderPipeline(RxPipeline *pipeline, RwInt32 primType);
+RxPipeline *RwIm3DSetRenderPipeline(RxPipeline *pipeline, RwPrimitiveType primType);
 
 /* the GameCube Im3D pipelines: create and destroy the transform pipeline and the
  * render pipelines; the creators return FALSE on failure */
@@ -2087,7 +2218,7 @@ RwCamera *RwCameraSetViewWindow(RwCamera *camera, const RwV2d *viewWindow);
 RwCamera *RwCameraSetViewOffset(RwCamera *camera, const RwV2d *offset);
 RwCamera *RwCameraSetNearClipPlane(RwCamera *camera, RwReal nearPlane);
 RwCamera *RwCameraSetFarClipPlane(RwCamera *camera, RwReal farPlane);
-RwCamera *RwCameraSetProjection(RwCamera *camera, RwInt32 projection);
+RwCamera *RwCameraSetProjection(RwCamera *camera, RwCameraProjection projection);
 RwInt32 RwCameraRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
                                      RwPluginDataChunkWriteCallBack writeCB,
                                      RwPluginDataChunkGetSizeCallBack getSizeCB);

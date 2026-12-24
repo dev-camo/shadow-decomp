@@ -357,8 +357,9 @@ RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *matrix) {
 }
 
 /* Rotates a matrix about a unit axis, given one minus the cosine and the sine of the angle */
-RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAxis, RwInt32 combine,
-                                           RwReal oneMinusCosine, RwReal sine) {
+RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAxis,
+                                           RwReal oneMinusCosine, RwReal sine,
+                                           RwOpCombineType combine) {
     RwMatrix rotation;
     RwMatrix result;
     RwV3d diagonal;
@@ -418,7 +419,8 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
 }
 
 /* Rotates a matrix about an axis by an angle in degrees */
-RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle, RwInt32 combine) {
+RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle,
+                         RwOpCombineType combine) {
     RwReal radians = 0.017453292f * angle;
     RwReal recipLength = _rwInvSqrt(axis->x * axis->x + axis->y * axis->y + axis->z * axis->z);
     RwV3d unitAxis;
@@ -426,8 +428,8 @@ RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle, RwIn
     unitAxis.x = axis->x * recipLength;
     unitAxis.y = axis->y * recipLength;
     unitAxis.z = axis->z * recipLength;
-    RwMatrixRotateOneMinusCosineSine(matrix, &unitAxis, combine, 1.0f - (RwReal)cos(radians),
-                                     (RwReal)sin(radians));
+    RwMatrixRotateOneMinusCosineSine(matrix, &unitAxis, 1.0f - (RwReal)cos(radians),
+                                     (RwReal)sin(radians), combine);
     return matrix;
 }
 
@@ -505,7 +507,7 @@ RwMatrix *RwMatrixInvert(RwMatrix *dst, const RwMatrix *matrix) {
     return dst;
 }
 
-RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwInt32 combine) {
+RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType combine) {
     switch (combine) {
     case rwCOMBINEREPLACE:
         RwMatrixSetIdentity(matrix);
@@ -548,7 +550,7 @@ RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwInt32 combine) {
     return matrix;
 }
 
-RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwInt32 combine) {
+RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwOpCombineType combine) {
     switch (combine) {
     case rwCOMBINEREPLACE:
         RwMatrixSetIdentity(matrix);
@@ -579,7 +581,7 @@ RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwInt32 
     return matrix;
 }
 
-RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwInt32 combine) {
+RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwOpCombineType combine) {
     switch (combine) {
     case rwCOMBINEREPLACE:
         *matrix = *transform;

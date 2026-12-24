@@ -10,9 +10,6 @@
 #include <dolphin/vi.h>
 #include "layout_check.h"
 
-/* video modes */
-#define rwVIDEOMODEEXCLUSIVE 0x1
-
 /* The TV format of a custom render mode */
 #define TVFORMATCUSTOM 42
 

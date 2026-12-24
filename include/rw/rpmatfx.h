@@ -55,8 +55,8 @@ CHECK_SIZEOF(MatFXEnvMapData, 0x10);
 /* A second texture pass and how it blends with the first */
 typedef struct MatFXDualData {
     /* 0x00 */ RwTexture *texture;
-    /* 0x04 */ RwInt32 srcBlendMode; /* rwBLEND* */
-    /* 0x08 */ RwInt32 dstBlendMode;
+    /* 0x04 */ RwBlendFunction srcBlendMode;
+    /* 0x08 */ RwBlendFunction dstBlendMode;
 } MatFXDualData;
 CHECK_SIZEOF(MatFXDualData, 0xC);
 
@@ -137,11 +137,12 @@ RwBool RpMatFXMaterialGetEnvMapFrameBufferAlpha(const RpMaterial *material);
 RwReal RpMatFXMaterialGetEnvMapCoefficient(const RpMaterial *material);
 /* the dual pass */
 RpMaterial *RpMatFXMaterialSetDualTexture(RpMaterial *material, RwTexture *texture);
-RpMaterial *RpMatFXMaterialSetDualBlendModes(RpMaterial *material, RwInt32 srcBlendMode,
-                                             RwInt32 dstBlendMode);
+RpMaterial *RpMatFXMaterialSetDualBlendModes(RpMaterial *material, RwBlendFunction srcBlendMode,
+                                             RwBlendFunction dstBlendMode);
 RwTexture *RpMatFXMaterialGetDualTexture(const RpMaterial *material);
 const RpMaterial *RpMatFXMaterialGetDualBlendModes(const RpMaterial *material,
-                                                   RwInt32 *srcBlendMode, RwInt32 *dstBlendMode);
+                                                   RwBlendFunction *srcBlendMode,
+                                                   RwBlendFunction *dstBlendMode);
 /* the texture coordinate transforms */
 RpMaterial *RpMatFXMaterialSetUVTransformMatrices(RpMaterial *material, RwMatrix *baseTransform,
                                                   RwMatrix *dualTransform);
@@ -391,8 +392,8 @@ typedef struct MTEffectGameCube {
     /* 0x48 */ MTEffectGameCubeIndMtx *indMtx;
     /* 0x4C */ MTEffectGameCubeIndStage *indStages;
     /* 0x50 */ MTEffectGameCubeTevStage *tevStages;
-    /* 0x54 */ RwInt32 srcBlend; /* rwBLEND* */
-    /* 0x58 */ RwInt32 dstBlend;
+    /* 0x54 */ RwBlendFunction srcBlend;
+    /* 0x58 */ RwBlendFunction dstBlend;
 } MTEffectGameCube;
 CHECK_SIZEOF(MTEffectGameCube, 0x5C);
 

@@ -462,10 +462,10 @@ void PierrotBall::fn_8028AD78(const Matrix34 &matrix) {
         transform.pad1 = 0;
         transform.flags = 0;
         RwMatrixUpdate(&transform);
-        RwFrameTransform(frame, &transform, 0);
+        RwFrameTransform(frame, &transform, rwCOMBINEREPLACE);
         float scale = field_0x2C / 12.0f;
         RwV3d scaling = {scale, scale, scale};
-        RwFrameScale(frame, &scaling, 1);
+        RwFrameScale(frame, &scaling, rwCOMBINEPRECONCAT);
         RwFrameUpdateObjects(frame);
     }
 }

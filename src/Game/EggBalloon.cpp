@@ -255,9 +255,9 @@ void SetEggBalloon::UpdateModelMatrix() {
     }
 
     for (int i = 0; i < 6; i++) {
-        fn_800E9CEC(m_aimFrames[i], 0, m_angles[i].y);
-        fn_800E9C64(m_aimFrames[i], 2, m_angles[i].x);
-        RwFrameTransform(m_aimFrames[i], &m_aimMatrices[i], 2);
+        fn_800E9CEC(m_aimFrames[i], rwCOMBINEREPLACE, m_angles[i].y);
+        fn_800E9C64(m_aimFrames[i], rwCOMBINEPOSTCONCAT, m_angles[i].x);
+        RwFrameTransform(m_aimFrames[i], &m_aimMatrices[i], rwCOMBINEPOSTCONCAT);
     }
 
     if (field_0x24.get() != 0) {

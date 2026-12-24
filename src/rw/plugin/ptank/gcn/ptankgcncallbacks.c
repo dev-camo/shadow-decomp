@@ -183,8 +183,8 @@ RwBool _rpPTankGameCubeRenderCallBack(RpAtomic *atomic, RpPTankData *ptankGlobal
     RwReal sinRotate;
     RwReal cosRotate;
     RwReal negSin;
-    RwInt32 srcBlend;
-    RwInt32 dstBlend;
+    RwBlendFunction srcBlend;
+    RwBlendFunction dstBlend;
 
     if ((dataFlags & rpPTANKDFLAGCNSMATRIX) == rpPTANKDFLAGCNSMATRIX) {
         axes[0] = ptank->cMatrix.right;
