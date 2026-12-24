@@ -6,7 +6,7 @@
 #include "Game/TMovieManager.h"
 #include "Game/TPerfomance.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkRenderManager_800289B0.h"
+#include "Game/CLIGHT.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/fn_8003A840.h"
 #include "rw/rpworld.h"
@@ -32,12 +32,12 @@ void CameraRender::fn_801D01B4() {
 }
 
 /* Requires UnkSingleton_8000DCC0 to hold a live camera: the camera is used without a null check.
- * The render manager's world is optional. When the manager has a world, adds the camera to it. Then
- * begins the camera's update and calls fn_801D01B4, with or without a world. Then, again only when
- * there is a world, sets rpWORLDNORMALS and rpWORLDLIGHT in the world's flags and passes the world
- * to the render manager's SetWorld. */
+ * CLIGHT's world is optional. When there is one, adds the camera to it. Then begins the camera's
+ * update and calls fn_801D01B4, with or without a world. Then, again only when there is a world,
+ * sets rpWORLDNORMALS and rpWORLDLIGHT in the world's flags and passes the world to
+ * CLIGHT::ChangeWorld. */
 void CameraRender::Update(float dt) {
-    RpWorld *world = UnkRenderManagerSingleton_800289B0::Instance()->m_world;
+    RpWorld *world = CLIGHT::Instance()->m_world;
 
     if (world != 0) {
         RpWorldAddCamera(world, UnkSingleton_8000DCC0::Instance()->field_0x0);
@@ -47,7 +47,7 @@ void CameraRender::Update(float dt) {
 
     if (world != 0) {
         world->flags |= rpWORLDNORMALS | rpWORLDLIGHT;
-        UnkRenderManagerSingleton_800289B0::Instance()->SetWorld(world);
+        CLIGHT::Instance()->ChangeWorld(world);
     }
 }
 
@@ -58,12 +58,12 @@ CameraRenderClose::CameraRenderClose(Task *parent) : Task(parent) {
 }
 
 /* Requires UnkSingleton_8000DCC0 to hold a live camera (used without a null check). Ends the
- * camera's update before the world is checked, then removes the camera from the render manager's
+ * camera's update before the world is checked, then removes the camera from CLIGHT's
  * world only when there is one. */
 void CameraRenderClose::Update(float dt) {
     RwCameraEndUpdate(UnkSingleton_8000DCC0::Instance()->field_0x0);
 
-    RpWorld *world = UnkRenderManagerSingleton_800289B0::Instance()->m_world;
+    RpWorld *world = CLIGHT::Instance()->m_world;
     if (world != 0) {
         RpWorldRemoveCamera(world, UnkSingleton_8000DCC0::Instance()->field_0x0);
     }

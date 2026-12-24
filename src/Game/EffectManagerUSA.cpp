@@ -8,7 +8,7 @@
 #include "Game/EffectManagerUSA.h"
 #include "Game/EffectSystemUSA.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/UnkRenderManager_800289B0.h"
+#include "Game/CLIGHT.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/UnkVolumeShadowManager_80028AE8.h"
@@ -132,11 +132,11 @@ void UnkVolumeShadowManager_80028AE8::Render() {
         it++;
     }
 
-    RpWorld *world = UnkRenderManagerSingleton_800289B0::Instance()->m_world;
+    RpWorld *world = CLIGHT::Instance()->m_world;
     if (world != 0) {
         RpWorldAddCamera(world, UnkSingleton_8000DCC0::Instance()->field_0x0);
         world->flags |= rpWORLDNORMALS | rpWORLDLIGHT;
-        UnkRenderManagerSingleton_800289B0::Instance()->SetWorld(world);
+        CLIGHT::Instance()->ChangeWorld(world);
     }
 
     m_manager->BeginVolumeShadows();

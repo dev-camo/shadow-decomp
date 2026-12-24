@@ -4,7 +4,7 @@
  * (USA (GUPE8P) 0x80038120..0x80039528; original file name unknown). Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/UnkAtomicData_80037E0C.h"
-#include "Game/UnkRenderManager_800289B0.h"
+#include "Game/CLIGHT.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/fn_80027D5C.h"
 #include "Game/fn_80037A80.h"
@@ -413,20 +413,20 @@ extern "C" void fn_80038B18(RpClump *clump) {
     RpClumpForAllAtomics(clump, fn_80038B44, NULL);
 }
 
-/* The render callback that fn_80038A24 installs: selects and applies the render manager entry
- * that the link keeps, then calls the render callback that the link keeps. Like the colour render
- * callbacks below, it does not check the link: the game's atomic plugin must be registered
+/* The render callback that fn_80038A24 installs: selects and applies the entry of the light table
+ * (CLIGHT) that the link keeps, then calls the render callback that the link keeps. Like the colour
+ * render callbacks below, it does not check the link: the game's atomic plugin must be registered
  * (fn_80037D04 returns null otherwise). */
 static RpAtomic *fn_80038AB8(RpAtomic *atomic) {
     UnkAtomicRenderLink_80037D04 *link = fn_80037D04(atomic);
-    UnkRenderManagerSingleton_800289B0::Instance()->SelectEntry(
+    CLIGHT::Instance()->SetCurrentNum(
         static_cast<RwInt32>(reinterpret_cast<std::intptr_t>(link->data)));
-    UnkRenderManagerSingleton_800289B0::Instance()->ApplySelectedEntry();
+    CLIGHT::Instance()->SetLightCurrent();
     link->renderCallBack(atomic);
     return atomic;
 }
 
-/* Keeps data, a render manager entry, in the atomic's link and installs fn_80038AB8, keeping
+/* Keeps data, an index of the light table, in the atomic's link and installs fn_80038AB8, keeping
  * the render callback it replaces (or the link's callback when fn_80038AB8 is already
  * installed). The link is not checked when fn_80038AB8 is already installed. */
 static RpAtomic *fn_80038A24(RpAtomic *atomic, void *data) {
@@ -510,8 +510,8 @@ static RpAtomic *fn_800386C4(RpAtomic *atomic) {
     Unk801A35ACParameters *parameters = static_cast<Unk801A35ACParameters *>(link->data);
     RpGeometry *geometry = NULL;
     if (parameters != NULL) {
-        UnkRenderManagerSingleton_800289B0::Instance()->SelectEntry(parameters->field_0x24);
-        UnkRenderManagerSingleton_800289B0::Instance()->ApplySelectedEntry();
+        CLIGHT::Instance()->SetCurrentNum(parameters->field_0x24);
+        CLIGHT::Instance()->SetLightCurrent();
         geometry = atomic->geometry;
         if (geometry != NULL) {
             s_savedColorCount = 0;
@@ -567,8 +567,8 @@ static RpAtomic *fn_800384F4(RpAtomic *atomic) {
     RpGeometry *geometry = NULL;
     s_envMapCoefficient = -1.0f;
     if (parameters != NULL) {
-        UnkRenderManagerSingleton_800289B0::Instance()->SelectEntry(parameters->field_0x24);
-        UnkRenderManagerSingleton_800289B0::Instance()->ApplySelectedEntry();
+        CLIGHT::Instance()->SetCurrentNum(parameters->field_0x24);
+        CLIGHT::Instance()->SetLightCurrent();
         geometry = atomic->geometry;
         if (geometry != NULL) {
             s_savedColorCount = 0;
@@ -606,8 +606,8 @@ static RpAtomic *fn_800383B4(RpAtomic *atomic) {
     Unk801A35ACParameters *parameters = static_cast<Unk801A35ACParameters *>(link->data);
     RpGeometry *geometry = NULL;
     if (parameters != NULL) {
-        UnkRenderManagerSingleton_800289B0::Instance()->SelectEntry(parameters->field_0x24);
-        UnkRenderManagerSingleton_800289B0::Instance()->ApplySelectedEntry();
+        CLIGHT::Instance()->SetCurrentNum(parameters->field_0x24);
+        CLIGHT::Instance()->SetLightCurrent();
         geometry = atomic->geometry;
         if (geometry != NULL) {
             s_savedColorCount = 0;
@@ -630,8 +630,8 @@ static RpAtomic *fn_800382DC(RpAtomic *atomic) {
     RpGeometry *geometry = NULL;
     s_envMapCoefficient = -1.0f;
     if (parameters != NULL) {
-        UnkRenderManagerSingleton_800289B0::Instance()->SelectEntry(parameters->field_0x24);
-        UnkRenderManagerSingleton_800289B0::Instance()->ApplySelectedEntry();
+        CLIGHT::Instance()->SetCurrentNum(parameters->field_0x24);
+        CLIGHT::Instance()->SetLightCurrent();
         geometry = atomic->geometry;
         if (geometry != NULL) {
             s_savedColorCount = 0;

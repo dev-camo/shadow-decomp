@@ -17,7 +17,7 @@
 #include "Game/TTextureChangeManager.h"
 #include "Game/UnkManager_80014B90.h"
 #include "Game/UnkObject_80014534.h"
-#include "Game/UnkRenderManager_800289B0.h"
+#include "Game/CLIGHT.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/fn_8003815C.h"
 #include "Game/TaskManager.h"
@@ -162,8 +162,8 @@ void UnkManager_8003A840::Render(RwCamera *camera, int index) {
     }
 }
 
-/* Flag 0x1 lights the world: it sets rpWORLDNORMALS and rpWORLDLIGHT and passes the world to the
- * render manager (without it the two flags are cleared and no world is passed). The first of
+/* Flag 0x1 lights the world: it sets rpWORLDNORMALS and rpWORLDLIGHT and passes the world to
+ * CLIGHT::ChangeWorld (without it the two flags are cleared and no world is passed). The first of
  * 0x40, 0x80, 0x100, 0x800 and 0x400 that is set selects the blending, depth and alpha test
  * states, and otherwise opaque states apply. Flag 0x8 selects linear texture filtering, 0x10
  * turns culling off and 0x4 enables fog when field_0x1809 is set. */
@@ -172,10 +172,10 @@ void UnkManager_8003A840::SetRenderState(u32 flags, RpWorld *world) {
         RwUInt32 worldFlags = world->flags;
         if (flags & 0x1) {
             world->flags = worldFlags | rpWORLDNORMALS | rpWORLDLIGHT;
-            UnkRenderManagerSingleton_800289B0::Instance()->SetWorld(world);
+            CLIGHT::Instance()->ChangeWorld(world);
         } else {
             world->flags = worldFlags & ~(rpWORLDNORMALS | rpWORLDLIGHT);
-            UnkRenderManagerSingleton_800289B0::Instance()->SetWorld(NULL);
+            CLIGHT::Instance()->ChangeWorld(NULL);
         }
     }
     if (flags & 0x40) {

@@ -90,7 +90,7 @@
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/UnkRegistry_801DE414.h"
-#include "Game/UnkRenderManager_800289B0.h"
+#include "Game/CLIGHT.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/UnkSoundList_801D3CC8.h"
@@ -149,7 +149,7 @@ extern "C" void fn_801E59C4(void) {
     UnkManagerSingleton_80170D8C::Instance();
     UnkFogData_8016A4C8::Instance();
     UnkCarResources::Instance();
-    UnkRenderManagerSingleton_800289B0::Instance();
+    CLIGHT::Instance();
     UnkLightColliManager_801EEA70::Instance();
     TTextureChangeManagerSingleton::Instance();
     fn_802E05A8();

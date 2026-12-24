@@ -9,7 +9,7 @@
  * the two includes the header: one of two collision files (0x800266D4-0x800273E4) or, more likely,
  * one of the seven effect files (0x800273E4-0x800288D8). That it is this one is inferred. Revisit
  * if something shows which file it is. */
-#include "Game/UnkRenderManager_800289B0.h"
+#include "Game/CLIGHT.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/fn_8040_random.h"
 #include <cstring>

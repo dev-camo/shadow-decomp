@@ -471,7 +471,7 @@ Game/LandManager.cpp:
 	.sbss       start:0x805EE168 end:0x805EE170
 	.sdata2     start:0x805F1BB0 end:0x805F1C38
 
-Game/UnkRenderManager_800289B0.cpp:
+Game/CLIGHT.cpp:
 	.text       start:0x80047780 end:0x8004883C
 	.rodata     start:0x804ABAA8 end:0x804ABAD8
 	.data       start:0x8051D3F8 end:0x8051D478

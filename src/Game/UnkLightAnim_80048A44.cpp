@@ -1,11 +1,11 @@
-/* The light animations that play a light motion on the render manager's lights and lighting
+/* The light animations that play a light motion on the scene's lights and the light table's
  * entries (USA (GUPE8P) 0x8004883C..0x80048E90; original file name unknown, named after the
  * animation's placeholder class). Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include "Game/UnkLightAnim_80048A44.h"
 #include "Game/CameraModeUser.h"
 
-void UnkLightMotionValue_80048D3C::SetFromEntry(const UnkLightEntry_80047F34 *entry) {
+void UnkLightMotionValue_80048D3C::SetFromEntry(const REGLIGHT_STRUCT *entry) {
     UnkLightMotionAngles_80048D3C *values = static_cast<UnkLightMotionAngles_80048D3C *>(m_values);
 
     values->m_color = entry->directional;
@@ -13,7 +13,7 @@ void UnkLightMotionValue_80048D3C::SetFromEntry(const UnkLightEntry_80047F34 *en
     values->m_angle[1] = entry->angle[1] * 32768 / 180.0f;
 }
 
-void UnkLightMotionValue_80048D3C::SetFromLight(const UnkLightParams_80047848 *params) {
+void UnkLightMotionValue_80048D3C::SetFromLight(const RP_LightInfo *params) {
     m_values->m_color = params->color;
 
     switch (m_type) {
@@ -53,30 +53,29 @@ UnkLightAnim_80048A44::UnkLightAnim_80048A44(const UnkCameraMotion_80012510 *mot
     field_0xC = field_0x10 = field_0x14 = 0.0f;
 
     if (m_kind == KIND_ENTRY) {
-        if (m_index < 0 || m_index >= UnkRenderManager_800289B0::FILE_ENTRY_COUNT) {
+        if (m_index < 0 || m_index >= CLIGHT::FILE_ENTRY_COUNT) {
             return;
         }
         /* Light 1 is the scene's directional light. */
-        if (UnkRenderManagerSingleton_800289B0::Instance()->GetLight(1) == NULL) {
+        if (CLIGHT::Instance()->GetLight(1) == NULL) {
             return;
         }
-        m_value->SetFromEntry(UnkRenderManagerSingleton_800289B0::Instance()->GetEntry(m_index));
+        m_value->SetFromEntry(CLIGHT::Instance()->GetRegTable(m_index));
     } else {
         s8 lightTypes[3] = {UNK_LIGHT_DIRECTIONAL, UNK_LIGHT_DIRECTIONAL, UNK_LIGHT_POINT};
 
         if (m_index < 0) {
-            UnkLightParams_80047848 params;
+            RP_LightInfo params;
             memset(&params, 0, sizeof(params));
             params.type = lightTypes[m_kind];
-            if ((m_index = UnkRenderManagerSingleton_800289B0::Instance()->AddLight(&params)) < 0) {
+            if ((m_index = CLIGHT::Instance()->CreateSpecialLight(&params)) < 0) {
                 return;
             }
         } else {
-            if (UnkRenderManagerSingleton_800289B0::Instance()->GetLight(m_index) == NULL) {
+            if (CLIGHT::Instance()->GetLight(m_index) == NULL) {
                 return;
             }
-            UnkLightParams_80047848 *params =
-                UnkRenderManagerSingleton_800289B0::Instance()->GetLightParams(m_index);
+            RP_LightInfo *params = CLIGHT::Instance()->GetLightInfo(m_index);
             if (lightTypes[m_kind] != params->type) {
                 return;
             }
@@ -111,28 +110,24 @@ s32 UnkLightAnim_80048A44::Update(f32 step) {
     case KIND_ENTRY: {
         UnkLightMotionAngles_80048D3C *angles =
             static_cast<UnkLightMotionAngles_80048D3C *>(values);
-        UnkRenderManagerSingleton_800289B0::Instance()->SetEntryDirectional(m_index,
-                                                                            &angles->m_color);
-        UnkRenderManagerSingleton_800289B0::Instance()->SetEntryAngles(
-            m_index, 180.0f * angles->m_angle[0] / 32768.0f,
-            180.0f * angles->m_angle[1] / 32768.0f);
+        CLIGHT::Instance()->SetRegTableColor(m_index, &angles->m_color);
+        CLIGHT::Instance()->SetRegTableAngle(m_index, 180.0f * angles->m_angle[0] / 32768.0f,
+                                             180.0f * angles->m_angle[1] / 32768.0f);
         break;
     }
     case KIND_DIRECTIONAL: {
         UnkLightMotionAngles_80048D3C *angles =
             static_cast<UnkLightMotionAngles_80048D3C *>(values);
-        UnkRenderManagerSingleton_800289B0::Instance()->SetLightColor(m_index, &angles->m_color);
-        UnkRenderManagerSingleton_800289B0::Instance()->SetLightAngles(
-            m_index, 180.0f * angles->m_angle[0] / 32768.0f,
-            180.0f * angles->m_angle[1] / 32768.0f);
+        CLIGHT::Instance()->SetColor(m_index, &angles->m_color);
+        CLIGHT::Instance()->SetAngle(m_index, 180.0f * angles->m_angle[0] / 32768.0f,
+                                     180.0f * angles->m_angle[1] / 32768.0f);
         break;
     }
     case KIND_POINT: {
         UnkLightMotionPosition_80048D3C *point =
             static_cast<UnkLightMotionPosition_80048D3C *>(values);
-        UnkRenderManagerSingleton_800289B0::Instance()->SetLightColor(m_index, &point->m_color);
-        UnkRenderManagerSingleton_800289B0::Instance()->SetLightPosition(m_index,
-                                                                         &point->m_position);
+        CLIGHT::Instance()->SetColor(m_index, &point->m_color);
+        CLIGHT::Instance()->SetPosition(m_index, &point->m_position);
         break;
     }
     }

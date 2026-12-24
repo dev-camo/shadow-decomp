@@ -24,7 +24,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/Singleton.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkRenderManager_800289B0.h"
+#include "Game/CLIGHT.h"
 #include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -324,8 +324,7 @@ LightColliMasterTask::~LightColliMasterTask() {
 
     for (entry = manager->m_currentLights.begin(); entry != manager->m_currentLights.end();
          entry++) {
-        UnkRenderManagerSingleton_800289B0::Instance()->SetSlotEntry(
-            0, manager->GetDefaultLight(entry->first));
+        CLIGHT::Instance()->SetCurrentNumPlayer(0, manager->GetDefaultLight(entry->first));
     }
 
     UnkLightColliManager_801EEA70::Instance()->m_masterTask = 0;

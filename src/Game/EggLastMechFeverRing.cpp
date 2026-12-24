@@ -15,7 +15,7 @@
 #include "Game/GadgetCommand.h"
 #include "Game/ScatteringRing.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkRenderManager_800289B0.h"
+#include "Game/CLIGHT.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -163,8 +163,8 @@ void EggLastMechFeverRing::OnDraw(RednerDrawArgs &args) {
     RwSphere sphere;
 
     sphere.radius = lbl_805F3CB0;
-    UnkRenderManagerSingleton_800289B0::Instance()->SelectEntry(5);
-    UnkRenderManagerSingleton_800289B0::Instance()->ApplySelectedEntry();
+    CLIGHT::Instance()->SetCurrentNum(5);
+    CLIGHT::Instance()->SetLightCurrent();
 
     if (m_param.clump != 0) {
         sphere.center.x = m_param.position.x;
@@ -180,7 +180,7 @@ void EggLastMechFeverRing::OnDraw(RednerDrawArgs &args) {
         }
     }
 
-    UnkRenderManagerSingleton_800289B0::Instance()->RestoreDefaultEntry();
+    CLIGHT::Instance()->SetLightDefault();
 }
 
 EggLastMechFeverRingGenerator::EggLastMechFeverRingGenerator(Task *parent,

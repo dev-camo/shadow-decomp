@@ -28,8 +28,8 @@ extern "C" void fn_800379E8(RpClump *clump, float value);
 extern "C" void fn_80038B18(RpClump *clump);
 
 /* Installs on each atomic of clump a render callback (USA (GUPE8P) 0x80038AB8) that selects and
- * applies the render manager entry value (UnkRenderManager_800289B0::SelectEntry and
- * ApplySelectedEntry) before it calls the render callback it replaced (behaviour from its body). */
+ * applies entry value of the light table (CLIGHT::SetCurrentNum and SetLightCurrent) before it
+ * calls the render callback it replaced (behaviour from its body). */
 extern "C" void fn_800389F8(RpClump *clump, int value);
 
 /* Registers the game's 0x20-byte plugin (ID 0x1FF) with RpAtomicRegisterPlugin and its stream

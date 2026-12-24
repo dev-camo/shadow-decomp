@@ -24,7 +24,7 @@
 #include "Game/UnkAtomicData_80037E0C.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkRegistry_8010A458.h"
-#include "Game/UnkRenderManager_800289B0.h"
+#include "Game/CLIGHT.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80411714_resource_groups.h"
@@ -45,22 +45,22 @@ static const char *s_textureDictionary = "STG_GDT.TXD";
 static const int s_ownerWords[] = {0, 1, 2};
 static const int s_probeArguments[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11};
 
-/* The render manager entry of each part kind (the word at 0x34 of a part's entry). */
-static const int s_partRenderEntries[] = {4, 5, 6, 7, 0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15};
+/* The entry of the light table (CLIGHT) of each part kind (the word at 0x34 of a part's entry). */
+static const int s_partLightEntries[] = {4, 5, 6, 7, 0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15};
 
 /* The world of each part group (the word at 0x30 of a part's entry). */
 static const int s_groupWorlds[] = {6, 4, 2, 5, 1, 9, 8, 4, 11, 11, 13, 14, 12, 0};
 
 /* The three words a model part keeps in the game data of each of its atomics (placeholder name):
- * the render manager entry that the part's render callback selects (-1 for none), the part's
+ * the entry of the light table that the part's render callback selects (-1 for none), the part's
  * resource entry and its colour state. The plugin keeps three 32-bit words (fn_80037D80 copies
  * them, the stream callbacks save them); this view names them. Two of them are pointers, so the
  * view only fits targets with 32-bit pointers: a 64-bit port needs the plugin to keep these
  * members itself. */
 struct UnkModelAtomicParams {
-    UnkModelAtomicParams() : renderEntry(-1), entry(0), state(0) {}
+    UnkModelAtomicParams() : lightEntry(-1), entry(0), state(0) {}
 
-    /* 0x0 */ int renderEntry;
+    /* 0x0 */ int lightEntry;
     /* 0x4 */ const UnkCrashEntry_802086C0 *entry;
     /* 0x8 */ UnkModelAtomicState *state;
 };
@@ -99,16 +99,16 @@ static RpMaterial *fn_801643B4(RpMaterial *material, void *data) {
     return material;
 }
 
-/* The render callback of a model part: selects the part's render manager entry and, by bits 0 to
- * 2 of the part's colour state, applies its colour or its alpha to the materials before calling
+/* The render callback of a model part: selects the part's entry of the light table and, by bits 0
+ * to 2 of the part's colour state, applies its colour or its alpha to the materials before calling
  * the atomic's own render callback (behaviour from its body). */
 static RpAtomic *fn_801641EC(RpAtomic *atomic) {
     UnkModelAtomicParams *params = reinterpret_cast<UnkModelAtomicParams *>(fn_80037D5C(atomic));
     if (params != 0) {
-        if (params->renderEntry != -1) {
-            UnkRenderManager_800289B0 *manager = UnkRenderManagerSingleton_800289B0::Instance();
-            manager->SelectEntry(params->renderEntry);
-            UnkRenderManagerSingleton_800289B0::Instance()->ApplySelectedEntry();
+        if (params->lightEntry != -1) {
+            CLIGHT *light = CLIGHT::Instance();
+            light->SetCurrentNum(params->lightEntry);
+            CLIGHT::Instance()->SetLightCurrent();
         }
         if (params->state != 0) {
             if (params->state->flags.Test(2)) {
@@ -513,7 +513,7 @@ bool GadgetModelInfo::CreateModelSub(int index, bool arg1) {
 
         UnkModelAtomicParams params;
         params.entry = part.field_0x10;
-        params.renderEntry = s_partRenderEntries[part.field_0x10->kind];
+        params.lightEntry = s_partLightEntries[part.field_0x10->kind];
         RpClumpForAllAtomics(part.field_0x0, fn_80164168, &params);
         RpClumpForAllAtomics(part.field_0x0, fn_80164128, part.field_0x1C);
 

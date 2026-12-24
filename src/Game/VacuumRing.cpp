@@ -8,7 +8,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Render.h"
-#include "Game/UnkRenderManager_800289B0.h"
+#include "Game/CLIGHT.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_80238A78.h"
@@ -80,8 +80,8 @@ void Ring::fn_80238180() {
 }
 
 void Ring::OnDraw(RednerDrawArgs &args) {
-    UnkRenderManagerSingleton_800289B0::Instance()->SelectEntry(5);
-    UnkRenderManagerSingleton_800289B0::Instance()->ApplySelectedEntry();
+    CLIGHT::Instance()->SetCurrentNum(5);
+    CLIGHT::Instance()->SetLightCurrent();
 
     Vector3 position = fn_802382B0();
     float angle = fn_80238248().y;
@@ -100,7 +100,7 @@ void Ring::OnDraw(RednerDrawArgs &args) {
         RpClumpRender(m_clump);
     }
 
-    UnkRenderManagerSingleton_800289B0::Instance()->RestoreDefaultEntry();
+    CLIGHT::Instance()->SetLightDefault();
 }
 
 } // namespace

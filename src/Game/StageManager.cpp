@@ -76,7 +76,7 @@
 #include "Game/UnkManager_80178678.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
 #include "Game/UnkTable_8040E61C.h"
-#include "Game/UnkRenderManager_800289B0.h"
+#include "Game/CLIGHT.h"
 #include "Game/TaskManager.h"
 
 #include <cstdio>
@@ -543,20 +543,18 @@ extern "C" void fn_8017743C(StageManager *manager) {
     }
 }
 
-/* Reloads the render manager's lights for the current stage (behaviour from its body). */
+/* Loads the lights of the current stage (behaviour from its body). */
 void StageManager::fn_801773E4() {
-    UnkRenderManagerSingleton_800289B0::Instance()->m_appliedEntry = -1;
-    UnkRenderManagerSingleton_800289B0::Instance()->ResetEntries();
-    UnkRenderManagerSingleton_800289B0::Instance()->LoadStageLights(
-        lbl_8057D6A0.field_0xA8.GetStageId());
-    UnkRenderManagerSingleton_800289B0::Instance()->CreateLights();
+    CLIGHT::Instance()->m_appliedNum = -1;
+    CLIGHT::Instance()->InitRegTable();
+    CLIGHT::Instance()->LoadStageLights(lbl_8057D6A0.field_0xA8.GetStageId());
+    CLIGHT::Instance()->CreateRegularLight();
 }
 
-/* Removes the scene's lights and any lights added on top of them from the render manager
- * (behaviour from its body). */
+/* Destroys the scene's lights (behaviour from its body). */
 void StageManager::fn_801773AC() {
-    UnkRenderManager_800289B0 *renderManager = UnkRenderManagerSingleton_800289B0::Instance();
+    CLIGHT *light = CLIGHT::Instance();
 
-    renderManager->RemoveSceneLights();
-    renderManager->RemoveAddedLights();
+    light->DestroyRegularLight();
+    light->DestroyAllSPLight();
 }

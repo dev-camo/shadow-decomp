@@ -80,8 +80,8 @@ struct Unk801A35ACParameters {
 
     /* 0x00 */ RwRGBAReal field_0x0;
     /* 0x10 */ float field_0x10[5]; /* Inferred grouping: two alpha factors, then RGB factors. */
-    /* The render manager entry that the colour render callbacks of Game/fn_80038120.cpp select.
-     * Unsigned: they load it with lbz and sign-extend it for SelectEntry's s8 argument. */
+    /* The entry of the light table that the colour render callbacks of Game/fn_80038120.cpp select.
+     * Unsigned: they load it with lbz and sign-extend it for SetCurrentNum's s8 argument. */
     /* 0x24 */ unsigned char field_0x24;
     /* 0x28 */ float field_0x28;
 };
