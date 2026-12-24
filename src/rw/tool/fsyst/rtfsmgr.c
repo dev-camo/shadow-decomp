@@ -47,17 +47,20 @@ void fn_80479A80(void) {
     }
 }
 
-/* Reports an error to the manager's error callback */
-#define RTFSMERROR(error)                                                                          \
-    do {                                                                                           \
-        if (fsm.CallBacks.errorCallBack != NULL) {                                                 \
-            fsm.CallBacks.errorCallBack(error);                                                    \
-        }                                                                                          \
-    } while (0)
+/* Reports an error to the manager's error callback. The compiler expanded this function; a debug
+ * build of another GameCube game with this version of the library has it as a function of its own,
+ * with this name and an integer as its result. What the result says is inferred. */
+static inline RwBool TkFSManagerTriggerErrorCallBack(RtFSManagerError err) {
+    if (fsm.CallBacks.errorCallBack != NULL) {
+        fsm.CallBacks.errorCallBack(err);
+        return TRUE;
+    }
+    return FALSE;
+}
 
 RwBool _rtFSManagerIsNewFSRegistrable(void) {
     if (fsm.maxNbFS > 0 && fsm.curNbFS + 1 > fsm.maxNbFS) {
-        RTFSMERROR(RTFSM_ERROR_NOTREGISTRABLE);
+        TkFSManagerTriggerErrorCallBack(RTFSM_ERROR_NOTREGISTRABLE);
         return FALSE;
     }
     return TRUE;
@@ -86,13 +89,13 @@ RtFileSystem *RtFSManagerGetFileSystemFromName(const RwChar *name) {
             return fileSystem;
         }
     }
-    RTFSMERROR(RTFSM_ERROR_NOFS);
+    TkFSManagerTriggerErrorCallBack(RTFSM_ERROR_NOFS);
     return NULL;
 }
 
 RwBool _rtFSManagerIsFSNameInUse(const RwChar *name) {
     if (RtFSManagerGetFileSystemFromName(name) != NULL) {
-        RTFSMERROR(RTFSM_ERROR_FSNAMEINUSE);
+        TkFSManagerTriggerErrorCallBack(RTFSM_ERROR_FSNAMEINUSE);
         return TRUE;
     }
     return FALSE;
@@ -120,7 +123,7 @@ RtFile *_rtFSManagerFOpenOnFS(RtFileSystem *fileSystem, const RwChar *name, RtFi
 
         if (file == NULL) {
             _rtGetFSManager()->lastError = RTFSM_ERROR_TOOMANYOPENFILES;
-            RTFSMERROR(RTFSM_ERROR_TOOMANYOPENFILES);
+            TkFSManagerTriggerErrorCallBack(RTFSM_ERROR_TOOMANYOPENFILES);
             return NULL;
         }
         if ((mode & RTFILE_ACCESS_OPEN_ASYNC) || file->isAsync) {
@@ -143,7 +146,7 @@ RtFile *_rtFSManagerFOpenOnFS(RtFileSystem *fileSystem, const RwChar *name, RtFi
         }
         return file;
     }
-    RTFSMERROR(RTFSM_ERROR_INVALIDFS);
+    TkFSManagerTriggerErrorCallBack(RTFSM_ERROR_INVALIDFS);
     return NULL;
 }
 
@@ -195,7 +198,7 @@ RtFileSystem *RtFSManagerGetFileSystemFromFileName(const RwChar *path) {
             return defaultFileSystem;
         }
     }
-    RTFSMERROR(RTFSM_ERROR_NOFS);
+    TkFSManagerTriggerErrorCallBack(RTFSM_ERROR_NOFS);
     return NULL;
 }
 
