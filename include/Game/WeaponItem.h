@@ -140,7 +140,9 @@ struct UnkWeaponDescription_8005B9D4 {
     /* 0x1C */ int field_0x1C;   /* returned by fn_8005B984 */
     /* 0x20 */ int field_0x20;   /* fn_8005B954 returns its low 16 bits */
     /* 0x24 */ float field_0x24; /* returned by fn_8005B92C */
-    /* 0x28 */ float field_0x28; /* returned by fn_8005B904 */
+    /* Returned by fn_8005B904. The name is the text with which the debug editor of the E3 2005
+     * prototype (G9SJ8P) shows it for three weapons (0x8040AEE0, for example). */
+    /* 0x28 */ float shootReaction;
     /* 0x2C */ float field_0x2C; /* returned by fn_8005B8DC */
 };
 CHECK_SIZEOF(UnkWeaponDescription_8005B9D4, 0x30);

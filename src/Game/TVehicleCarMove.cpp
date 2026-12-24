@@ -30,11 +30,13 @@
 #include "Game/TVehicleCamera.h"
 #include "Game/TVehicleCar.h"
 #include "Game/UnkGlobal_8057D6A0.h"
+#include "Game/UnkManager_80074470.h"
 #include "Game/TBlockManage.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
+#include "Game/VariableEditor.h"
 #include "Game/VehicleAttack.h"
 #include "Game/VehicleEffect.h"
 #include "Game/fn_80038E84.h"
@@ -133,9 +135,19 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                         UnkBitFlags_80014E04 *flags, float radius, Vector3 *ground,
                         Vector3 *hitPoint);
 
-/* The attack list pool's destructor record precedes this unreferenced vector
- * (placeholder name and type). */
-static Vector3 lbl_80581074;
+/* Matching workaround: stands for a class that this file includes. Which one is unknown. The
+ * file's .bss also holds the stage action manager's static object and the record of its destructor,
+ * and the record lies in front of the vectors below (USA (GUPE8P) 0x80581074), although no function
+ * here calls the manager's accessor. A file gets both when a member function defined in a class
+ * calls the accessor, even if that function is never used (UnkSoundManagerUser.h is the same case,
+ * and Singleton.h says why the linker keeps these copies). The class and its method are inferred.
+ * Revisit when the header is found. */
+class UnkStageActionManagerUser {
+  public:
+    static UnkManager_80074470 *GetStageActionManager() {
+        return UnkManager_80074470::Instance();
+    }
+};
 
 /* The three vectors of each car type's parameter record (placeholder names). */
 static Vector3 s_vector_80581080(0.0f, 16.0f, 0.0f);
@@ -176,10 +188,6 @@ static UnkCarMoveParam_8053BAF0 s_params[4] = {
      0.01f},
 };
 // clang-format on
-
-/* How far each hit pushes the sphere out along the hit's vector (name inferred, as in
- * Game/fn_801BFB70.cpp). */
-static const float s_hitSeparation = MetersToUnits(0.002f);
 
 /* Writable floats of the file (.sdata, USA (GUPE8P) 0x805E8578-0x805E85B8; meanings unknown). */
 static float lbl_805E8578 = 0.006667f;
@@ -1659,6 +1667,20 @@ int TVehicleCarMove::fn_801BA558(int type) {
     return 0;
 }
 
+/* Matching workaround: stands in for a function that the linker removed. It registered at least one
+ * float with the debug editor, because the type names of VariableBasic<float> and its bases, their
+ * lists of base classes and the space of its virtual table are in this file (USA (GUPE8P)
+ * 0x804CE738, 0x8053BE84, 0x8053BEA4). It stood between fn_801BABF8 and fn_801B9CA8, because the
+ * constant 0.1f lies between the constants of these two (0x805F5A8C). The value, its name and its
+ * limits are unknown. The variable floats at the start of this file are likely candidates. The E3
+ * 2005 prototype (G9SJ8P) has the names at the same place (0x8042D004) and no such function either.
+ * Revisit if a build that keeps it turns up. */
+void UnkDeadStripped_801BA558(Sonicteam::Gindows::Utility::VariableEditor::VariableGroup *group,
+                              const char *name, float *value, float minimum, float maximum) {
+    using namespace Sonicteam::Gindows::Utility::VariableEditor;
+    group->Add(new VariableBasic<float>(name, value, minimum, maximum, 0.1f));
+}
+
 static bool IsProbeTarget(const UnkProbeFilterRecord *record) {
     const UnkProbeContext_801B9ADC *context =
         reinterpret_cast<const UnkProbeContext_801B9ADC *>(record->context);
@@ -1677,6 +1699,10 @@ static bool IsProbeTarget(const UnkProbeFilterRecord *record) {
     }
     return (record->flags & mask) != 0;
 }
+
+/* How far each hit pushes the sphere out along the hit's vector (name inferred, as in
+ * Game/fn_801BFB70.cpp). */
+static const float s_hitSeparation = MetersToUnits(0.002f);
 
 /* The car's version of the vehicles' sphere sweep fn_801BFFD8 (Game/fn_801BFB70.cpp; behaviour
  * inferred, as there): it moves a sphere of the given radius from position along movement, pass
