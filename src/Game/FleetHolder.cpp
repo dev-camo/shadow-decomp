@@ -1,17 +1,19 @@
 /* FleetHolder (class name from RTTI); original filename unknown. The definitions are in the
  * original's order: this compiler writes a file's functions last to first, and the strings at USA
  * (GUPE8P) 0x804B684C-0x804B6BC4 follow the source.
- * Not matching: the original's .rodata has 0x1C zero bytes before the first string and 0xC before
- * the tables (0x804B6728 and 0x804B67E8), from initialisers that nothing reads. The constructors of
- * EggCannonBullet and EggCannon (99.98%) address their strings from the start of the section, so
- * their offsets differ by 0x28. The constant 100.0f is also created earlier than here
- * (0x805F3140), by code that the linker removed. */
+ * Not matching: the functions match, but three stand in another place than here: the constructor
+ * of EggFleetData (0x800CE430), the destructor of EggCannon (0x800CEF6C) and at() of the vector of
+ * cannons (0x800D11C4). The last one's text "vector::at index out of range" (0x804B6EE8) therefore
+ * comes here in front of the names of the three boost::checked_deleter types. The constant 100.0f
+ * is also created earlier than here (0x805F3140), by code that the linker removed. */
 /* Matching workaround: CharaColliBaseCharInfo.h and TNumEdit.h are included for the RTTI data that
  * their never-called stand-in functions emit (see TNumEdit.h). CharaColliBaseCharInfo.h comes
  * first, in the order the names appear at the start of the unit's .rodata (USA (GUPE8P)
  * 0x804B6744 SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo, then CharaColliBase, then
- * the TNumEdit names at 0x804B67B4). Revisit when the original inline functions behind that data
- * are found. */
+ * the TNumEdit names at 0x804B67B4). The zero bytes in front of the names and behind them
+ * (0x804B6728 and 0x804B67E8) are the templates of ToRwV3d.h, which CharaColliBaseCharInfo.h
+ * includes through RangeBase.h, and of EffectLauncher.h, which UnkEffectParams_8015F0B8.h includes.
+ * Revisit when the original inline functions behind that data are found. */
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TNumEdit.h"
 #include "Game/FleetHolder.h"

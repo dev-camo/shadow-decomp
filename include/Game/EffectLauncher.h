@@ -4,10 +4,27 @@
 /* The effects that the game creates from a table of four launchers (EffectLauncher.cpp). Each
  * launcher has one effect file: 0 the common effects, 1 those of the boss Diablon, 2 those of
  * Super Shadow, 3 those of the boss of the stage. No function checks index. */
+#include "Game/ToRwV3d.h"
 #include "Game/EffectElement.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
+
+/* Matching workaround: an unused inline function that stands for an unknown one, like
+ * UnkToRwSphere in Game/ToRwV3d.h (which explains how such a function shows in .rodata). Its name,
+ * its parameters and what it does are made up; the size of the aggregate it initializes is known.
+ * 13 of the 25 files with UnkToRwSphere's template have 0xC more zero bytes that no code reads
+ * (Game/Vine.cpp at USA (GUPE8P) 0x804C166C, Japan (GUPJ8P) 0x804C1D04 and PAL (GUPP8P)
+ * 0x804C273C), always behind the 0x1C bytes of ToRwV3d.h, which this header therefore includes.
+ * That they belong to this header is inferred from what the files do. Seven of the 13 call the
+ * functions below, call those of the gadgets that create an effect (fn_80168C48, fn_8015D93C) or
+ * keep smart pointers to effects; none of the 39 other files that keep their whole .rodata does.
+ * In the E3 2005 prototype (G9SJ8P) it is 16 of 30 files and none of 29. Revisit if the function or
+ * its header is found. */
+inline RwV3d UnkToRwV3d(const Vector3 *vector) {
+    RwV3d result = {vector->x, vector->y, vector->z};
+    return result;
+}
 
 namespace Effect {
 namespace PJS {

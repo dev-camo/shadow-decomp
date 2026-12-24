@@ -2,9 +2,12 @@
  * inferred from the class. Method names marked "(name inferred)" in the header are not original.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-/* The unit's .rodata starts with the type names that TNumEdit.h and CharaColliBaseCharInfo.h
- * produce, in that order (see those headers). The headers also add RTTI records and base lists of
- * TNumEdit and CharaColliBase to .data and .sdata that the original unit does not have.
+/* The unit's .rodata starts with what these headers produce, in this order: the type names of
+ * TNumEdit.h, the zero templates of ToRwV3d.h (USA (GUPE8P) 0x804F0EE4), which
+ * CharaColliBaseCharInfo.h includes through RangeBase.h, the type names of the latter and the zero
+ * template of EffectLauncher.h (0x804F0F70), which UnkEffectParams_8015F0B8.h includes. The first
+ * two also add RTTI records and base lists of TNumEdit and CharaColliBase to .data and .sdata,
+ * which the linker drops.
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
  * data; revisit when the original inline functions or their real callers are recovered. */
 #include "Game/TNumEdit.h"

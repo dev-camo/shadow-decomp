@@ -7,7 +7,7 @@
 #include "Game/EnemyWalker.h"
 #include "Game/GunRobotAI.h"
 #include "Game/EnemyTemplate.h"
-#include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/EnemyWeapon.h"
 #include "Game/UnkEnemySetData.h"
 #include "Game/fn_8040_vector_types.h"

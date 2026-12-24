@@ -1,14 +1,12 @@
 /* BkLarvaGenerator, its base SetEnemyBase, and BkLarva, the BK_LARVA enemy (class names from the
  * names their constructors store); original filename unknown. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-/* The unit's .rodata starts with what four headers produce, in this order: 0xC of the 0x1C zero
- * bytes at USA (GUPE8P) 0x804C8380 (the template of ToRwV3d.h; the source of the other 0x10 is not
- * known), the type names of CharaColliBaseCharInfo.h and TNumEdit.h, and FrameRotationAxes.h's
- * three axes (see those headers).
- * Matching workaround: ToRwV3d.h is included only for its template; nothing here calls its
- * function. The headers' stand-in inline functions (see TNumEdit.h) emit the type names; revisit
- * when the original inline functions or their real callers are recovered. */
-#include "Game/ToRwV3d.h"
+/* The unit's .rodata starts with what these headers produce, in this order: the zero templates of
+ * ToRwV3d.h (USA (GUPE8P) 0x804C8380), which CharaColliBaseCharInfo.h includes through
+ * RangeBase.h, the type names of CharaColliBaseCharInfo.h and TNumEdit.h, FrameRotationAxes.h's
+ * three axes and the zero template of EffectLauncher.h (0x804C8464).
+ * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit the type
+ * names; revisit when the original inline functions or their real callers are recovered. */
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TNumEdit.h"
 #include "Game/FrameRotationAxes.h"
@@ -18,6 +16,7 @@
 #include "Game/AttackCallback.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
+#include "Game/EffectLauncher.h"
 #include "Game/EnemyCharInfo.h"
 #include "Game/EnemyDispCommon.h"
 #include "Game/EnemyDispFunc.h"
@@ -53,6 +52,12 @@
 #include <cmath>
 #include <cstring>
 #include <cstdio>
+
+_stMtnPlayWork *BkLarvaGenerator::s_motions[5];
+
+int BkLarvaGenerator::s_count;
+
+u32 BkLarvaGenerator::s_motionFrame;
 
 const char *BkLarva::s_name = "BkLarva";
 
@@ -475,12 +480,6 @@ void BkLarva::fn_8018A41C(SonicteamUSA::System::CharaColli::AttackCallbackParam 
 }
 
 const char *BkLarvaGenerator::s_name = "BkLarvaGenerator";
-
-_stMtnPlayWork *BkLarvaGenerator::s_motions[5];
-
-int BkLarvaGenerator::s_count;
-
-u32 BkLarvaGenerator::s_motionFrame;
 
 BkLarvaGenerator::BkLarvaGenerator(Task *parent, UnkGadgetOwner_800C9CD0 *owner)
     : SetEnemyBase(parent, owner), field_0x13C(20.0f), field_0x140(0), m_soundCount(0) {

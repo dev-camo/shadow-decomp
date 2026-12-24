@@ -11,14 +11,19 @@
  * The callbacks it hands to the draw layer and the handle target are boost::function objects built
  * with boost::bind(&ElecCoreWall::method, this, _1); their manager, invoker and copy functions come
  * from the boost headers. */
-/* FrameRotationAxes.h comes first and TNumEdit.h before CharaColliBaseCharInfo.h: the unit's
- * .rodata has the axes, then the TNumEdit names, then the CharaColliBase names (alphabetical
- * order would give the opposite). */
+/* ToRwV3d.h and FrameRotationAxes.h come first and TNumEdit.h before CharaColliBaseCharInfo.h: the
+ * unit's .rodata has the zero templates of the first, the axes, the TNumEdit names and the
+ * CharaColliBase names, in that order (alphabetical order would give another).
+ * Matching workaround: ToRwV3d.h and EffectLauncher.h are included only for their zero templates
+ * (USA (GUPE8P) 0x804F59E0 and 0x804F5AC4). Revisit when the headers from which the original has
+ * them are found. */
+#include "Game/ToRwV3d.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/ElecCoreWall.h"
 #include "Game/CharInfo.h"
+#include "Game/EffectLauncher.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkResource_80012700.h"

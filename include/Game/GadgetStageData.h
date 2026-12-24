@@ -1,7 +1,7 @@
 #ifndef GAME_GADGETSTAGEDATA_H
 #define GAME_GADGETSTAGEDATA_H
 
-#include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"

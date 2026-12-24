@@ -1,10 +1,13 @@
 /* BkSoldier, the BK_SOLDIER enemy, and its base BkSoldierBase (class names from RTTI); original
  * filename unknown. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-/* The unit's .rodata starts with the type names that TNumEdit.h and CharaColliBaseCharInfo.h
- * produce, in that order, followed by FrameRotationAxes.h's three axes (see those headers).
- * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
- * data; revisit when the original inline functions or their real callers are recovered. */
+/* The unit's .rodata starts with what these headers produce, in this order: the type names of
+ * TNumEdit.h, the zero templates of ToRwV3d.h (USA (GUPE8P) 0x804C882C), which
+ * CharaColliBaseCharInfo.h includes through RangeBase.h, the type names of the latter,
+ * FrameRotationAxes.h's three axes and the zero template of EffectLauncher.h (0x804C88DC).
+ * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit the type
+ * names, and EffectLauncher.h is included only for its zero template. Revisit when the original
+ * inline functions or their real callers are recovered. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/FrameRotationAxes.h"
@@ -15,6 +18,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharInfo.h"
+#include "Game/EffectLauncher.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/EnemyCharInfo.h"

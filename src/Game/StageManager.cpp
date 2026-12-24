@@ -1,13 +1,11 @@
 /* Matching workaround: CharaColliBaseCharInfo.h and TNumEdit.h come first because the original's
  * .rodata starts with the RTTI names of CharaColliBase, CharaColliBaseCharInfo and the TNumEdit
  * classes, which these headers emit (as in BulletCannon and CircusPole). Their RTTI records are
- * unreferenced and the linker drops them, as in the original. Not reproduced: 0x1C zero bytes in
- * front of those names and 12 after the TNumEdit names (also seen in CircusPole and ElecCoreWall),
- * so the later .rodata offsets sit lower than the original's. Revisit when the source of the zero
- * bytes is known.
+ * unreferenced and the linker drops them, as in the original. The zero bytes in front of those
+ * names and behind them (USA (GUPE8P) 0x804C5CD0 and 0x804C5D90) are the templates of ToRwV3d.h,
+ * which CharaColliBaseCharInfo.h includes through RangeBase.h, and of EffectLauncher.h. Revisit
+ * when the original inline functions or their real callers are recovered.
  *
- * Not matching: the missing 0x28 bytes shift the string offsets in fn_801774B4 (three words) and
- * fn_801775B0 (eight words).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/CharaColliBaseCharInfo.h"
