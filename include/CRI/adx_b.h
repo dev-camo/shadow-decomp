@@ -155,79 +155,79 @@ extern "C" {
 #endif
 
 /* adx_xpnd.c */
-void ADXPD_ExecHndl(ADXPD xpd);
-Sint32 ADXPD_GetNumBlk(ADXPD xpd);
-void ADXPD_Reset(ADXPD xpd);
-void ADXPD_Stop(ADXPD xpd);
-void ADXPD_Start(ADXPD xpd);
-Sint32 ADXPD_EntryPl2(ADXPD xpd, Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *obuf_r);
-Sint32 ADXPD_EntrySte(ADXPD xpd, Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *obuf_r);
-Sint32 ADXPD_EntryMono(ADXPD xpd, Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *obuf_r);
-Sint32 ADXPD_GetStat(ADXPD xpd);
-void ADXPD_Destroy(ADXPD xpd);
-void ADXPD_GetExtPrm(ADXPD xpd, Sint16 *key, Sint16 *km, Sint16 *ka);
-void ADXPD_SetExtPrm(ADXPD xpd, Sint16 key, Sint16 km, Sint16 ka);
-void ADXPD_GetDly(ADXPD xpd, Sint16 *idly, Sint16 *idly2);
-void ADXPD_SetDly(ADXPD xpd, Sint16 *idly, Sint16 *idly2);
-void ADXPD_SetCoef(ADXPD xpd, Sint32 sfreq, Sint32 cof);
-ADXPD ADXPD_Create(void);
 void ADXPD_Init(void);
+ADXPD ADXPD_Create(void);
+void ADXPD_SetCoef(ADXPD xpd, Sint32 sfreq, Sint32 cof);
+void ADXPD_SetDly(ADXPD xpd, Sint16 *idly, Sint16 *idly2);
+void ADXPD_GetDly(ADXPD xpd, Sint16 *idly, Sint16 *idly2);
+void ADXPD_SetExtPrm(ADXPD xpd, Sint16 key, Sint16 km, Sint16 ka);
+void ADXPD_GetExtPrm(ADXPD xpd, Sint16 *key, Sint16 *km, Sint16 *ka);
+void ADXPD_Destroy(ADXPD xpd);
+Sint32 ADXPD_GetStat(ADXPD xpd);
+Sint32 ADXPD_EntryMono(ADXPD xpd, Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *obuf_r);
+Sint32 ADXPD_EntrySte(ADXPD xpd, Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *obuf_r);
+Sint32 ADXPD_EntryPl2(ADXPD xpd, Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *obuf_r);
+void ADXPD_Start(ADXPD xpd);
+void ADXPD_Stop(ADXPD xpd);
+void ADXPD_Reset(ADXPD xpd);
+Sint32 ADXPD_GetNumBlk(ADXPD xpd);
+void ADXPD_ExecHndl(ADXPD xpd);
 
 /* adx_bsc.c */
-void ADXB_ExecHndl(ADXB adxb);
-void ADXB_ExecOneAdx(ADXB adxb);
-void ADXB_EvokeDecode(ADXB adxb);
-void ADXB_EndDecode(ADXB adxb);
-void ADXB_CopyExtraBufMono(Sint16 *obuf, Sint32 obsize, Sint32 obdist, Sint32 nxsmpl);
-void ADXB_CopyExtraBufSte(Sint16 *obuf, Sint32 obsize, Sint32 obdist, Sint32 nxsmpl);
-void memcpy2(Sint16 *dst, const Sint16 *src, Sint32 nword);
-void ADXB_EvokeExpandPl2(ADXB adxb, Sint32 nblk);
-void ADXB_EvokeExpandSte(ADXB adxb, Sint32 nblk);
-void ADXB_EvokeExpandMono(ADXB adxb, Sint32 nblk);
-void ADXB_SetCbDec(ADXB adxb, ADXB_DECODE_FUNC func, void *obj);
-void ADXB_SetExtString(ADXB adxb, const Char8 *str);
-void ADXB_SetDefExtString(const Char8 *str);
-Sint32 ADXB_GetDecNumSmpl(ADXB adxb);
-Sint32 ADXB_GetDecDtLen(ADXB adxb);
-void ADXB_Reset(ADXB adxb);
-void ADXB_Stop(ADXB adxb);
-void ADXB_Start(ADXB adxb);
-void ADXB_EntryData(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen);
-Sint32 ADXB_GetStat(ADXB adxb);
-void ADXB_RestoreSnapshot(ADXB adxb);
-void ADXB_TakeSnapshot(ADXB adxb);
-Sint16 ADXB_GetDefPan(ADXB adxb, Sint32 chno);
-Sint16 ADXB_GetDefOutVol(ADXB adxb);
-Sint32 ADXB_GetAinfLen(ADXB adxb);
-Sint32 ADXB_GetLpEndOfst(ADXB adxb);
-Sint32 ADXB_GetLpEndPos(ADXB adxb);
-Sint32 ADXB_GetLpStartOfst(ADXB adxb);
-Sint32 ADXB_GetLpStartPos(ADXB adxb);
-Sint32 ADXB_GetNumLoop(ADXB adxb);
-Sint32 ADXB_GetTotalNumSmpl(ADXB adxb);
-Sint32 ADXB_GetBlkSmpl(ADXB adxb);
-Sint32 ADXB_GetOutBps(ADXB adxb);
-Sint32 ADXB_GetFmtBps(ADXB adxb);
-Sint32 ADXB_GetNumChan(ADXB adxb);
-Sint32 ADXB_GetSfreq(ADXB adxb);
-Sint32 ADXB_GetFormat(ADXB adxb);
-Sint16 *ADXB_GetPcmBuf(ADXB adxb);
-void ADXB_EntryGetWrFunc(ADXB adxb, ADXB_GETWR_FUNC func, void *obj);
-Sint32 ADXB_DecodeHeader(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen);
-void ADXB_SetDefPrm(ADXB adxb);
-Sint32 ADXB_DecodeHeaderAdx(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen);
-void ADXB_Destroy(ADXB adxb);
+void ADXB_SetDecErrMode(Sint32 mode);
+Sint32 ADXB_GetDecErrMode(void);
+void ADXB_Init(void);
 void ADXB_ClearAinf(ADXB adxb);
 ADXB ADXB_Create(Sint32 maxnch, Sint16 *obuf, Sint32 bsize, Sint32 bdist);
-void ADXB_Init(void);
-Sint32 ADXB_GetDecErrMode(void);
-void ADXB_SetDecErrMode(Sint32 mode);
+void ADXB_Destroy(ADXB adxb);
+Sint32 ADXB_DecodeHeaderAdx(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen);
+void ADXB_SetDefPrm(ADXB adxb);
+Sint32 ADXB_DecodeHeader(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen);
+void ADXB_EntryGetWrFunc(ADXB adxb, ADXB_GETWR_FUNC func, void *obj);
+Sint16 *ADXB_GetPcmBuf(ADXB adxb);
+Sint32 ADXB_GetFormat(ADXB adxb);
+Sint32 ADXB_GetSfreq(ADXB adxb);
+Sint32 ADXB_GetNumChan(ADXB adxb);
+Sint32 ADXB_GetFmtBps(ADXB adxb);
+Sint32 ADXB_GetOutBps(ADXB adxb);
+Sint32 ADXB_GetBlkSmpl(ADXB adxb);
+Sint32 ADXB_GetTotalNumSmpl(ADXB adxb);
+Sint32 ADXB_GetNumLoop(ADXB adxb);
+Sint32 ADXB_GetLpStartPos(ADXB adxb);
+Sint32 ADXB_GetLpStartOfst(ADXB adxb);
+Sint32 ADXB_GetLpEndPos(ADXB adxb);
+Sint32 ADXB_GetLpEndOfst(ADXB adxb);
+Sint32 ADXB_GetAinfLen(ADXB adxb);
+Sint16 ADXB_GetDefOutVol(ADXB adxb);
+Sint16 ADXB_GetDefPan(ADXB adxb, Sint32 chno);
+void ADXB_TakeSnapshot(ADXB adxb);
+void ADXB_RestoreSnapshot(ADXB adxb);
+void ADXB_SetExtString(ADXB adxb, const Char8 *str);
+void ADXB_SetDefExtString(const Char8 *str);
+Sint32 ADXB_GetStat(ADXB adxb);
+void ADXB_EntryData(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen);
+void ADXB_Start(ADXB adxb);
+void ADXB_Stop(ADXB adxb);
+void ADXB_Reset(ADXB adxb);
+Sint32 ADXB_GetDecDtLen(ADXB adxb);
+Sint32 ADXB_GetDecNumSmpl(ADXB adxb);
+void ADXB_SetCbDec(ADXB adxb, ADXB_DECODE_FUNC func, void *obj);
+void ADXB_EvokeExpandMono(ADXB adxb, Sint32 nblk);
+void ADXB_EvokeExpandSte(ADXB adxb, Sint32 nblk);
+void ADXB_EvokeExpandPl2(ADXB adxb, Sint32 nblk);
+void ADXB_EvokeDecode(ADXB adxb);
+void memcpy2(Sint16 *dst, const Sint16 *src, Sint32 nword);
+void ADXB_CopyExtraBufSte(Sint16 *obuf, Sint32 obsize, Sint32 obdist, Sint32 nxsmpl);
+void ADXB_CopyExtraBufMono(Sint16 *obuf, Sint32 obsize, Sint32 obdist, Sint32 nxsmpl);
+void ADXB_EndDecode(ADXB adxb);
+void ADXB_ExecOneAdx(ADXB adxb);
+void ADXB_ExecHndl(ADXB adxb);
 
 /* adx_bahx.c */
-void ADXB_AhxTermSupply(ADXB adxb);
-void ADXB_ExecOneAhx(ADXB adxb);
-void ADXB_SetAhxDecSmpl(ADXB adxb, Sint32 nsmpl);
 void ADXB_SetAhxInSj(ADXB adxb, SJ sji);
+void ADXB_SetAhxDecSmpl(ADXB adxb, Sint32 nsmpl);
+void ADXB_ExecOneAhx(ADXB adxb);
+void ADXB_AhxTermSupply(ADXB adxb);
 
 /* adx_bwav.c, adx_baif.c, adx_bau.c */
 void ADXB_ExecOneWav(ADXB adxb);
@@ -258,12 +258,12 @@ void ADXB_ExecOneAu8(ADXB adxb);
 void ADXB_ExecOneAuUlaw(ADXB adxb);
 
 /* adx_bsps.c */
-Sint32 ADXB_CheckSpsd(Sint8 *ibuf);
-void ADXB_ExecOneSpsd(ADXB adxb);
-Sint32 ADXB_DecodeHeaderSpsd(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen);
 Sint32 ADX_DecodeInfoSpsd(Sint8 *ibuf, Sint32 ibuflen, Sint16 *dlen, Sint8 *code, Sint8 *bps,
                           Sint8 *blksize, Sint8 *nch, Sint32 *sfreq, Sint32 *total_nsmpl,
                           Sint32 *nsmpl_blk, Sint16 *cdc);
+Sint32 ADXB_DecodeHeaderSpsd(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen);
+void ADXB_ExecOneSpsd(ADXB adxb);
+Sint32 ADXB_CheckSpsd(Sint8 *ibuf);
 
 #ifdef __cplusplus
 }

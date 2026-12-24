@@ -31,7 +31,8 @@ struct RNARES_OBJ rnares_obj[RNARES_MAX_OBJ];
 /* Matching workaround: gives a buffer its part of the ARAM. No copy of this function is known, it
  * is inferred: about 770 forms of RNARES_Init with this code in its loop (for and while loops, an
  * index or a pointer, locals in all orders) have other registers or another loop. The number's type
- * is signed because the counter's is not: with equal types the loop differs, too. */
+ * is signed because the counter's is not: with equal types the loop differs, too. Revisit if a
+ * release with the function turns up. */
 static void rnares_InitBuf(RNARES res, Sint32 no) {
     res->buf = (rnares_aram_ptr + no * RNARES_BUF_SIZE) / 2;
     res->size = RNARES_BUF_SIZE / 2;

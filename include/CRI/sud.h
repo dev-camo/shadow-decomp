@@ -10,12 +10,12 @@
 extern "C" {
 #endif
 
-Sint32 SUD_GetSudDatSize(void *sud);
-void SUD_SearchSudDat(Uint8 *dat, Sint32 size, void **sud, Sint32 *sudsize);
-Bool SUD_AnalyTypeCcs(Uint8 *dat, Sint32 size);
-Bool SUD_AnalyTypeDivField(Uint8 *dat, Sint32 size);
-void SUD_Finish(void);
 void SUD_Init(void);
+void SUD_Finish(void);
+Bool SUD_AnalyTypeDivField(Uint8 *dat, Sint32 size);
+Bool SUD_AnalyTypeCcs(Uint8 *dat, Sint32 size);
+void SUD_SearchSudDat(Uint8 *dat, Sint32 size, void **sud, Sint32 *sudsize);
+Sint32 SUD_GetSudDatSize(void *sud);
 
 #ifdef __cplusplus
 }

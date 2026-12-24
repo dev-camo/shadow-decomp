@@ -101,8 +101,8 @@ void LSC_SetLpFlg(LSC lsc, Sint32 flg);
 void lsc_ExecHndl(LSC lsc);
 
 /* lsc_err.c */
-void LSC_CallErrFunc(Char8 *fmt, ...);
 void LSC_EntryErrFunc(LSC_ERRFN errfn, void *obj);
+void LSC_CallErrFunc(Char8 *fmt, ...);
 
 /* lsc_crs.c */
 void LSC_LockCrs(LSC_CRS *crs);

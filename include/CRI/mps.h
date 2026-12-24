@@ -153,21 +153,21 @@ Sint32 MPS_Destroy(MPS mps);
 Sint32 MPS_CheckDelim(Uint8 *p);
 
 /* mps_dec.c */
-Sint32 MPSDEC_DecHdMpeg1(MPS mps, Uint8 *adr, Sint32 len, Sint32 *used, Sint32 *flags);
-Sint32 MPS_DecHd(MPS mps, Uint8 *adr, Sint32 len, Sint32 *used, Sint32 *flags);
-void MPS_SetPesFn(MPS mps, MPS_PESFN fn, void *obj);
-void MPS_SetPsMapFn(MPS mps, void *fn, void *obj);
-void MPS_SetSystemFn(MPS mps, MPS_SYSTEMFN fn, void *obj);
-void MPSDEC_Finish(void);
 void MPSDEC_Init(void);
+void MPSDEC_Finish(void);
+void MPS_SetSystemFn(MPS mps, MPS_SYSTEMFN fn, void *obj);
+void MPS_SetPsMapFn(MPS mps, void *fn, void *obj);
+void MPS_SetPesFn(MPS mps, MPS_PESFN fn, void *obj);
+Sint32 MPS_DecHd(MPS mps, Uint8 *adr, Sint32 len, Sint32 *used, Sint32 *flags);
+Sint32 MPSDEC_DecHdMpeg1(MPS mps, Uint8 *adr, Sint32 len, Sint32 *used, Sint32 *flags);
 
 /* mps_get.c */
-Sint32 MPS_GetPketHd(MPS mps, MPS_PKETHD *hd);
-Sint32 MPS_GetLastSysHd(MPS mps, MPS_SYSHD *hd);
-Sint32 MPS_GetSysHd(MPS mps, MPS_SYSHD *hd, Sint32 no);
-Sint32 MPS_GetPackHd(MPS mps, MPS_PACKHD *hd);
-void MPSGET_Finish(void);
 void MPSGET_Init(void);
+void MPSGET_Finish(void);
+Sint32 MPS_GetPackHd(MPS mps, MPS_PACKHD *hd);
+Sint32 MPS_GetSysHd(MPS mps, MPS_SYSHD *hd, Sint32 no);
+Sint32 MPS_GetLastSysHd(MPS mps, MPS_SYSHD *hd);
+Sint32 MPS_GetPketHd(MPS mps, MPS_PKETHD *hd);
 
 #ifdef __cplusplus
 }

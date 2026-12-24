@@ -55,17 +55,17 @@ CHECK_SIZEOF(SFTST_WORK, 0x1C0);
 typedef SFTST_WORK *SFTST;
 
 void SFTST_Create(SFTST tst);
+void SFTST_SetTstFlg(SFTST tst, Sint32 flg);
+void SFTST_SetTolerance(SFTST tst, SFTST_TIME *t);
+void SFTST_SetExcessErr(SFTST tst, SFTST_TIME *t);
+void SFTST_SetAdjStart(SFTST tst, SFTST_TIME *t);
+void SFTST_SetAdjPoff(SFTST tst, SFTST_TIME *t);
+void SFTST_SetMovaveRange(SFTST tst, Sint32 range);
+void SFTST_Pause(SFTST tst, Sint32 sw);
+void SFTST_SetAdjFlg(SFTST tst, Sint32 flg);
+void SFTST_GoNextFrame(SFTST tst, SFTST_TIME *frm);
 void SFTST_Calc(SFTST tst, SFTST_TIME *mt, SFTST_TIME *hlp, SFTST_TIME *out);
 void SFDEB_InitTst(Char8 *buf, Sint32 siz);
-void SFTST_GoNextFrame(SFTST tst, SFTST_TIME *frm);
-void SFTST_SetAdjFlg(SFTST tst, Sint32 flg);
-void SFTST_Pause(SFTST tst, Sint32 sw);
-void SFTST_SetMovaveRange(SFTST tst, Sint32 range);
-void SFTST_SetAdjPoff(SFTST tst, SFTST_TIME *t);
-void SFTST_SetAdjStart(SFTST tst, SFTST_TIME *t);
-void SFTST_SetExcessErr(SFTST tst, SFTST_TIME *t);
-void SFTST_SetTolerance(SFTST tst, SFTST_TIME *t);
-void SFTST_SetTstFlg(SFTST tst, Sint32 flg);
 
 #ifdef __cplusplus
 }

@@ -36,10 +36,10 @@ void ADXCRS_Enter(void);
 void ADXCRS_Leave(void);
 
 /* adx_mgc.c */
-void ADXM_SetupThrd(ADXM_TPRM *tprm);
-void ADXM_SetCbSleepMwIdle(void (*func)(void *obj), void *obj);
-Sint32 ADXM_ExecMain(void);
 void ADXM_WaitVsync(void);
+Sint32 ADXM_ExecMain(void);
+void ADXM_SetCbSleepMwIdle(void (*func)(void *obj), void *obj);
+void ADXM_SetupThrd(ADXM_TPRM *tprm);
 
 /* adx_sugc.c */
 void ADXGC_SetupDvdFs(ADXGC_DVDFS_PRM *prm);
