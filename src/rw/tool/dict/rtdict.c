@@ -1,5 +1,11 @@
 /* RenderWare dictionary toolkit: dictionary schemas, their current dictionary, finding entries by
- * name, and reading and destroying dictionaries. */
+ * name, and reading and destroying dictionaries.
+ *
+ * The compiler expanded RtDictSchemaAddDict, RtDictSchemaRemoveDict, _rtDictSchemaInitDict,
+ * RtDictDeinit, RtDictAddEntry and RtDictSchemaCreateDict where they are called. All six are
+ * functions of their own in the PS2 release (SLUS-21261), at 0x21EB80, 0x21EBD0, 0x21F3D8,
+ * 0x21F468, 0x21F0F8 and 0x21EAD8. _rtDictSchemaInitDict has its name from the symbols of Silent
+ * Hill: Shattered Memories; the names of the other five are inferred. */
 #include "rw/rtdict.h"
 
 /* The toolkit's error plugin ID (inferred) */
@@ -30,6 +36,35 @@ RwBool RtDictSchemaDestruct(RtDictSchema *schema) {
     return TRUE;
 }
 
+/* Adds a dictionary to its schema's list */
+RtDictSchema *RtDictSchemaAddDict(RtDictSchema *schema, RtDict *dict) {
+    RtDict **slot =
+        _rwSListGetNewEntry(schema->dictionaries, rwMEMHINTDUR_EVENT | schema->dictChunkType);
+
+    if (slot == NULL) {
+        return NULL;
+    }
+    *slot = dict;
+    return schema;
+}
+
+/* Removes a dictionary from its schema's list, moving the last one into its place; NULL if the list
+ * does not have it */
+RtDictSchema *RtDictSchemaRemoveDict(RtDictSchema *schema, RtDict *dict) {
+    RtDict **slot = _rwSListGetBegin(schema->dictionaries);
+    RtDict **end = _rwSListGetEnd(schema->dictionaries);
+
+    for (; slot != end; slot++) {
+        if (dict == *slot) {
+            *slot = *(RtDict **)_rwSListGetEntry(schema->dictionaries,
+                                                 _rwSListGetNumEntries(schema->dictionaries) - 1);
+            _rwSListDestroyEndEntries(schema->dictionaries, 1);
+            return schema;
+        }
+    }
+    return NULL;
+}
+
 RtDict *RtDictSchemaGetCurrentDict(RtDictSchema *schema) {
     return schema->current;
 }
@@ -37,6 +72,40 @@ RtDict *RtDictSchemaGetCurrentDict(RtDictSchema *schema) {
 RtDictSchema *RtDictSchemaSetCurrentDict(RtDictSchema *schema, RtDict *dict) {
     schema->current = dict;
     return schema;
+}
+
+/* Sets up a new dictionary of a schema and adds it to the schema's list */
+RtDict *_rtDictSchemaInitDict(RtDictSchema *schema, RtDict *dict) {
+    dict->entries = _rwSListCreate(sizeof(void *), rwMEMHINTDUR_EVENT | schema->dictChunkType);
+    if (dict->entries == NULL) {
+        return NULL;
+    }
+    dict->schema = schema;
+    if (RtDictSchemaAddDict(schema, dict) == NULL) {
+        _rwSListDestroy(dict->entries);
+        return NULL;
+    }
+    return dict;
+}
+
+/* Releases the entries of a dictionary and destroys their list */
+RwBool RtDictDeinit(RtDict *dict) {
+    void **end = _rwSListGetEnd(dict->entries);
+    void **entry = _rwSListGetBegin(dict->entries);
+
+    while (entry != end) {
+        dict->schema->destroyCB(*entry++);
+    }
+    _rwSListDestroy(dict->entries);
+    return TRUE;
+}
+
+/* Adds an entry to a dictionary, which takes a reference to it */
+RtDict *RtDictAddEntry(RtDict *dict, void *entry) {
+    *(void **)_rwSListGetNewEntry(dict->entries, rwMEMHINTDUR_EVENT | dict->schema->dictChunkType) =
+        entry;
+    dict->schema->addRefCB(entry);
+    return dict;
 }
 
 void *RtDictFindNamedEntry(RtDict *dict, const RwChar *name) {
@@ -54,87 +123,30 @@ void *RtDictFindNamedEntry(RtDict *dict, const RwChar *name) {
     return NULL;
 }
 
-/* Adds a dictionary to its schema's list */
-static RtDictSchema *DictSchemaAddDict(RtDictSchema *schema, RtDict *dict) {
-    RtDict **slot =
-        _rwSListGetNewEntry(schema->dictionaries, rwMEMHINTDUR_EVENT | schema->dictChunkType);
-
-    if (slot == NULL) {
-        return NULL;
+/* Destroys a dictionary, releasing its entries */
+RwBool RtDictDestroy(RtDict *dict) {
+    if (dict == dict->schema->current) {
+        dict->schema->current = NULL;
     }
-    *slot = dict;
-    return schema;
+    RtDictSchemaRemoveDict(dict->schema, dict);
+    RtDictDeinit(dict);
+    RwFree(dict);
+    return TRUE;
 }
 
-/* Removes a dictionary from its schema's list, moving the last one into its place */
-static RtDictSchema *DictSchemaRemoveDict(RtDictSchema *schema, RtDict *dict) {
-    RtDict **slot = _rwSListGetBegin(schema->dictionaries);
-    RtDict **end = _rwSListGetEnd(schema->dictionaries);
-
-    for (; slot != end; slot++) {
-        if (dict == *slot) {
-            *slot = *(RtDict **)_rwSListGetEntry(schema->dictionaries,
-                                                 _rwSListGetNumEntries(schema->dictionaries) - 1);
-            _rwSListDestroyEndEntries(schema->dictionaries, 1);
-            break;
-        }
-    }
-    return schema;
-}
-
-/* Sets up a new dictionary of a schema and adds it to the schema's list */
-static RtDict *DictInit(RtDict *dict, RtDictSchema *schema) {
-    dict->entries = _rwSListCreate(sizeof(void *), rwMEMHINTDUR_EVENT | schema->dictChunkType);
-    if (dict->entries == NULL) {
-        return NULL;
-    }
-    dict->schema = schema;
-    if (DictSchemaAddDict(schema, dict) == NULL) {
-        _rwSListDestroy(dict->entries);
-        return NULL;
-    }
-    return dict;
-}
-
-static RtDict *DictSchemaCreateDict(RtDictSchema *schema) {
+/* Creates an empty dictionary of a schema */
+RtDict *RtDictSchemaCreateDict(RtDictSchema *schema) {
     RtDict *dict = RwMalloc(sizeof(RtDict), rwMEMHINTDUR_EVENT | schema->dictChunkType);
 
     if (dict == NULL) {
         RWERROR((E_RW_NOMEM, sizeof(RtDict)));
         return NULL;
     }
-    if (DictInit(dict, schema) == NULL) {
+    if (_rtDictSchemaInitDict(schema, dict) == NULL) {
         RwFree(dict);
         return NULL;
     }
     return dict;
-}
-
-/* Adds an entry to a dictionary, which takes a reference to it */
-static RtDict *DictAddEntry(RtDict *dict, void *entry) {
-    *(void **)_rwSListGetNewEntry(dict->entries, rwMEMHINTDUR_EVENT | dict->schema->dictChunkType) =
-        entry;
-    dict->schema->addRefCB(entry);
-    return dict;
-}
-
-/* Destroys a dictionary, releasing its entries */
-RwBool RtDictDestroy(RtDict *dict) {
-    void **end;
-    void **entry;
-
-    if (dict == dict->schema->current) {
-        dict->schema->current = NULL;
-    }
-    DictSchemaRemoveDict(dict->schema, dict);
-    end = _rwSListGetEnd(dict->entries);
-    entry = _rwSListGetBegin(dict->entries);
-    while (entry != end) {
-        dict->schema->destroyCB(*entry++);
-    }
-    _rwSListDestroy(dict->entries);
-    RwFree(dict);
-    return TRUE;
 }
 
 /* Reads a dictionary and its entries from a stream, after its chunk header */
@@ -155,7 +167,7 @@ RtDict *RtDictSchemaStreamReadDict(RtDictSchema *schema, RwStream *stream) {
     }
     RwMemNative32(&numEntries, sizeof(RwUInt32));
 
-    dict = DictSchemaCreateDict(schema);
+    dict = RtDictSchemaCreateDict(schema);
     if (dict == NULL) {
         return NULL;
     }
@@ -167,7 +179,7 @@ RtDict *RtDictSchemaStreamReadDict(RtDictSchema *schema, RwStream *stream) {
             RtDictDestroy(dict);
             return NULL;
         }
-        DictAddEntry(dict, entry);
+        RtDictAddEntry(dict, entry);
         /* the dictionary now holds the only needed reference */
         schema->destroyCB(entry);
     }

@@ -52,11 +52,17 @@ CHECK_SIZEOF(struct RtDict, 0x8);
 /* dictionaries */
 RtDictSchema *RtDictSchemaInit(RtDictSchema *schema);
 RwBool RtDictSchemaDestruct(RtDictSchema *schema);
+RtDictSchema *RtDictSchemaAddDict(RtDictSchema *schema, RtDict *dict);
+RtDictSchema *RtDictSchemaRemoveDict(RtDictSchema *schema, RtDict *dict);
 RtDict *RtDictSchemaGetCurrentDict(RtDictSchema *schema); /* the current dictionary */
 /* sets the current dictionary */
 RtDictSchema *RtDictSchemaSetCurrentDict(RtDictSchema *schema, RtDict *dict);
+RtDict *_rtDictSchemaInitDict(RtDictSchema *schema, RtDict *dict);
+RwBool RtDictDeinit(RtDict *dict);
+RtDict *RtDictAddEntry(RtDict *dict, void *entry);
 void *RtDictFindNamedEntry(RtDict *dict, const RwChar *name); /* the entry of that name, or NULL */
 RwBool RtDictDestroy(RtDict *dict);
+RtDict *RtDictSchemaCreateDict(RtDictSchema *schema);
 RtDict *RtDictSchemaStreamReadDict(RtDictSchema *schema, RwStream *stream);
 
 #ifdef __cplusplus
