@@ -1,6 +1,6 @@
 /* RenderWare GameCube raster rendering and clearing: drawing a raster into the raster context (the
- * camera's frame buffer) as a textured quad, and clearing a rectangle of a raster, either by drawing
- * a quad into the frame buffer and Z buffer or by writing the pixels of a locked raster. */
+ * camera's frame buffer) as a textured quad, and clearing a rectangle of a raster, either by
+ * drawing a quad into the frame buffer and Z buffer or by writing the pixels of a locked raster. */
 #include "rw/rpworld.h"
 #include <dolphin/gx.h>
 #include <dolphin/vi.h>
@@ -21,7 +21,6 @@ static void _rwDlRasterRenderQuadInit(RwRect *rect) {
         {0.0f, 1.0f, 0.0f, 0.5f},
         {0.0f, 0.0f, -1.0f, 0.0f},
     };
-    GXRenderModeObj *renderMode;
 
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -39,12 +38,11 @@ static void _rwDlRasterRenderQuadInit(RwRect *rect) {
     GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE,
                   GX_AF_NONE);
 
-    renderMode = _RwDlRenderMode;
-    if (renderMode->field_rendering) {
-        GXSetViewportJitter(0.0f, 0.0f, renderMode->fbWidth, renderMode->xfbHeight, 0.0f, 1.0f,
-                            VIGetNextField() ^ 1);
+    if (_RwDlRenderMode->field_rendering) {
+        GXSetViewportJitter(0.0f, 0.0f, _RwDlRenderMode->fbWidth, _RwDlRenderMode->xfbHeight, 0.0f,
+                            1.0f, VIGetNextField() ^ 1);
     } else {
-        GXSetViewport(0.0f, 0.0f, renderMode->fbWidth, renderMode->xfbHeight, 0.0f, 1.0f);
+        GXSetViewport(0.0f, 0.0f, _RwDlRenderMode->fbWidth, _RwDlRenderMode->xfbHeight, 0.0f, 1.0f);
     }
 
     if (_RwDlFSAA == 0) {
@@ -252,7 +250,6 @@ static void _rwDlRasterCamera_ZClearRectInit(RwRaster *raster) {
         {0.0f, 1.0f, 0.0f, 0.5f},
         {0.0f, 0.0f, -1.0f, 0.0f},
     };
-    GXRenderModeObj *renderMode;
 
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -268,12 +265,13 @@ static void _rwDlRasterCamera_ZClearRectInit(RwRaster *raster) {
                   GX_AF_NONE);
 
     if (raster->cType == rwRASTERTYPECAMERATEXTURE) {
+        RwGameCubeRasterExtension *rasExt =
+            RWPLUGINOFFSET(RwGameCubeRasterExtension, raster->parent, _RwGameCubeRasterExtOffset);
+
         /* the original compares the frame buffer's pixel format (_RwDlPixelFormat) here, not the
          * format currently set (_RwDlCurPixelFormat) that it updates and that
          * _rwDlCameraBeginUpdate compares */
-        if (RWPLUGINOFFSET(RwGameCubeRasterExtension, raster->parent, _RwGameCubeRasterExtOffset)
-                ->flags &
-            rwGAMECUBERASTERHASALPHA) {
+        if (rasExt->flags & rwGAMECUBERASTERHASALPHA) {
             if (_RwDlPixelFormat != GX_PF_RGBA6_Z24) {
                 GXSetPixelFmt(GX_PF_RGBA6_Z24, GX_ZC_LINEAR);
                 _RwDlCurPixelFormat = GX_PF_RGBA6_Z24;
@@ -292,12 +290,12 @@ static void _rwDlRasterCamera_ZClearRectInit(RwRaster *raster) {
             _RwDlCurPixelFormat = _RwDlPixelFormat;
         }
 
-        renderMode = _RwDlRenderMode;
-        if (renderMode->field_rendering) {
-            GXSetViewportJitter(0.0f, 0.0f, renderMode->fbWidth, renderMode->xfbHeight, 0.0f, 1.0f,
-                                VIGetNextField() ^ 1);
+        if (_RwDlRenderMode->field_rendering) {
+            GXSetViewportJitter(0.0f, 0.0f, _RwDlRenderMode->fbWidth, _RwDlRenderMode->xfbHeight,
+                                0.0f, 1.0f, VIGetNextField() ^ 1);
         } else {
-            GXSetViewport(0.0f, 0.0f, renderMode->fbWidth, renderMode->xfbHeight, 0.0f, 1.0f);
+            GXSetViewport(0.0f, 0.0f, _RwDlRenderMode->fbWidth, _RwDlRenderMode->xfbHeight, 0.0f,
+                          1.0f);
         }
 
         if (_RwDlFSAA == 0) {

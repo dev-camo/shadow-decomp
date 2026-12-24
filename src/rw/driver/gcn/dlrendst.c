@@ -224,6 +224,11 @@ static RwBool _rwDlRenderStateFogType(RwFogType fogType) {
     return TRUE;
 }
 
+/* The fog density cannot be set; fog is linear only here */
+static RwBool _rwDlRenderStateFogDensity(void) {
+    return FALSE;
+}
+
 /* Sets the 2D immediate mode texture's addressing; there is no border addressing */
 static RwBool _rwDlRenderStateTextureAddress(RwTextureAddressMode addressMode) {
     if (addressMode == rwTEXTUREADDRESSBORDER) {
@@ -248,6 +253,20 @@ static RwBool _rwDlRenderStateTextureAddressV(RwTextureAddressMode addressMode) 
         return FALSE;
     }
     RwTextureSetAddressingV(_RwDlTexture, addressMode);
+    return TRUE;
+}
+
+/* Sets the 2D immediate mode texture's filter mode */
+static RwBool _rwDlRenderStateTextureFilter(RwTextureFilterMode filterMode) {
+    RwTextureSetFilterMode(_RwDlTexture, filterMode);
+    return TRUE;
+}
+
+/* Sets the 2D immediate mode texture's raster */
+static RwBool _rwDlRenderStateTextureRaster(RwRaster *raster) {
+    if (raster != _RwDlTexture->raster) {
+        _rwDlTextureSetRaster(_RwDlTexture, raster, 0);
+    }
     return TRUE;
 }
 
@@ -276,6 +295,36 @@ void _rwDlTextureRasterFlush(void) {
 
         _rwDlRenderStateSetZCompLoc((rasExt->flags & rwGAMECUBERASTERHASALPHA) ? FALSE : TRUE);
     }
+}
+
+/* Enables or disables writing the depth */
+static RwBool _rwDlRenderStateZWriteEnable(RwBool enable) {
+    if (enable) {
+        if (!_RwDlStateCache.zWriteEnable) {
+            GXSetZMode(GX_TRUE, _RwDlStateCache.zCompare, GX_TRUE);
+            _RwDlStateCache.zWriteEnable = TRUE;
+        }
+    } else if (_RwDlStateCache.zWriteEnable) {
+        GXSetZMode(GX_TRUE, _RwDlStateCache.zCompare, GX_FALSE);
+        _RwDlStateCache.zWriteEnable = FALSE;
+    }
+    return TRUE;
+}
+
+/* Enables or disables the depth test */
+static RwBool _rwDlRenderStateZTestEnable(RwBool enable) {
+    if (enable) {
+        if (!_RwDlStateCache.zTestEnable) {
+            GXSetZMode(GX_TRUE, GX_LEQUAL, _RwDlStateCache.zWriteEnable);
+            _RwDlStateCache.zCompare = GX_LEQUAL;
+            _RwDlStateCache.zTestEnable = TRUE;
+        }
+    } else if (_RwDlStateCache.zTestEnable) {
+        GXSetZMode(GX_TRUE, GX_ALWAYS, _RwDlStateCache.zWriteEnable);
+        _RwDlStateCache.zCompare = GX_ALWAYS;
+        _RwDlStateCache.zTestEnable = FALSE;
+    }
+    return TRUE;
 }
 
 /* Sets the GX blend mode for RenderWare's source and destination blend functions */
@@ -333,124 +382,109 @@ static RwBool _rwDlRenderStateDstBlend(RwBlendFunction dstBlend) {
     return TRUE;
 }
 
+/* Sets the cull mode */
+static RwBool _rwDlRenderStateCullMode(RwCullMode cullMode) {
+    if (cullMode != _RwDlStateCache.cullMode) {
+        GXSetCullMode(cullMode - 1);
+        _RwDlStateCache.cullMode = cullMode;
+    }
+    return TRUE;
+}
+
+/* Sets the alpha test function: a single comparison */
+static RwBool rwDlRenderStateAlphaTestFunction(RwAlphaTestFunction function) {
+    if (_RwDlStateCache.userDefined) {
+        if (_RwDlStateCache.zBeforeTex != TRUE) {
+            GXSetAlphaCompare(function - 1, _RwDlStateCache.ref0, GX_AOP_AND, GX_ALWAYS, 0);
+        }
+        _RwDlStateCache.comp0 = function - 1;
+        _RwDlStateCache.op = GX_AOP_AND;
+        _RwDlStateCache.comp1 = GX_ALWAYS;
+        _RwDlStateCache.ref1 = 0;
+    } else if (function - 1 != _RwDlStateCache.comp0) {
+        if (_RwDlStateCache.zBeforeTex != TRUE) {
+            GXSetAlphaCompare(function - 1, _RwDlStateCache.ref0, _RwDlStateCache.op,
+                              _RwDlStateCache.comp1, _RwDlStateCache.ref1);
+        }
+        _RwDlStateCache.comp0 = function - 1;
+    }
+    return TRUE;
+}
+
+/* Sets the alpha test's reference value */
+static RwBool rwDlRenderStateAlphaTestFunctionRef(RwInt32 ref) {
+    if (ref != _RwDlStateCache.ref0) {
+        if (_RwDlStateCache.zBeforeTex != TRUE) {
+            GXSetAlphaCompare(_RwDlStateCache.comp0, ref, _RwDlStateCache.op, _RwDlStateCache.comp1,
+                              _RwDlStateCache.ref1);
+        }
+        _RwDlStateCache.ref0 = ref;
+    }
+    return TRUE;
+}
+
 /* Sets a render state */
 RwBool _rwDlSetRenderState(RwRenderState state, void *param) {
-    RwInt32 intValue = (RwInt32)param;
     RwBool result = FALSE;
 
     switch (state) {
     case rwRENDERSTATEFOGENABLE:
-        _rwDlRenderStateFogEnable(intValue);
+        _rwDlRenderStateFogEnable((RwBool)param);
         result = TRUE;
         break;
     case rwRENDERSTATEFOGCOLOR:
-        result = _rwDlRenderStateFogColor(intValue);
+        result = _rwDlRenderStateFogColor((RwUInt32)param);
         break;
     case rwRENDERSTATEFOGTYPE:
-        result = _rwDlRenderStateFogType(intValue);
+        result = _rwDlRenderStateFogType((RwFogType)param);
         break;
     case rwRENDERSTATEFOGDENSITY:
-        result = FALSE;
+        result = _rwDlRenderStateFogDensity();
         break;
     case rwRENDERSTATETEXTUREADDRESS:
-        result = _rwDlRenderStateTextureAddress(intValue);
+        result = _rwDlRenderStateTextureAddress((RwTextureAddressMode)param);
         break;
     case rwRENDERSTATETEXTUREADDRESSU:
-        result = _rwDlRenderStateTextureAddressU(intValue);
+        result = _rwDlRenderStateTextureAddressU((RwTextureAddressMode)param);
         break;
     case rwRENDERSTATETEXTUREADDRESSV:
-        result = _rwDlRenderStateTextureAddressV(intValue);
+        result = _rwDlRenderStateTextureAddressV((RwTextureAddressMode)param);
         break;
     case rwRENDERSTATETEXTUREFILTER:
-        RwTextureSetFilterMode(_RwDlTexture, intValue);
-        result = TRUE;
+        result = _rwDlRenderStateTextureFilter((RwTextureFilterMode)param);
         break;
     case rwRENDERSTATETEXTURERASTER:
-        if ((RwRaster *)intValue != _RwDlTexture->raster) {
-            _rwDlTextureSetRaster(_RwDlTexture, (RwRaster *)intValue, 0);
-        }
-        result = TRUE;
+        result = _rwDlRenderStateTextureRaster((RwRaster *)param);
         break;
     case rwRENDERSTATEZWRITEENABLE:
-        if (intValue) {
-            if (!_RwDlStateCache.zWriteEnable) {
-                GXSetZMode(GX_TRUE, _RwDlStateCache.zCompare, GX_TRUE);
-                _RwDlStateCache.zWriteEnable = TRUE;
-            }
-        } else if (_RwDlStateCache.zWriteEnable) {
-            GXSetZMode(GX_TRUE, _RwDlStateCache.zCompare, GX_FALSE);
-            _RwDlStateCache.zWriteEnable = FALSE;
-        }
-        result = TRUE;
+        result = _rwDlRenderStateZWriteEnable((RwBool)param);
         break;
     case rwRENDERSTATEZTESTENABLE:
-        if (intValue) {
-            if (!_RwDlStateCache.zTestEnable) {
-                GXSetZMode(GX_TRUE, GX_LEQUAL, _RwDlStateCache.zWriteEnable);
-                _RwDlStateCache.zCompare = GX_LEQUAL;
-                _RwDlStateCache.zTestEnable = TRUE;
-            }
-        } else if (_RwDlStateCache.zTestEnable) {
-            GXSetZMode(GX_TRUE, GX_ALWAYS, _RwDlStateCache.zWriteEnable);
-            _RwDlStateCache.zCompare = GX_ALWAYS;
-            _RwDlStateCache.zTestEnable = FALSE;
-        }
-        result = TRUE;
+        result = _rwDlRenderStateZTestEnable((RwBool)param);
         break;
     case rwRENDERSTATESRCBLEND:
-        result = _rwDlRenderStateSrcBlend(intValue);
+        result = _rwDlRenderStateSrcBlend((RwBlendFunction)param);
         break;
     case rwRENDERSTATEDESTBLEND:
-        result = _rwDlRenderStateDstBlend(intValue);
+        result = _rwDlRenderStateDstBlend((RwBlendFunction)param);
         break;
     case rwRENDERSTATESHADEMODE:
-        result = intValue == rwSHADEMODEGOURAUD;
+        result = (RwShadeMode)param == rwSHADEMODEGOURAUD;
         break;
     case rwRENDERSTATEBORDERCOLOR:
         result = FALSE;
         break;
     case rwRENDERSTATETEXTUREPERSPECTIVE:
-        result = intValue;
+        result = (RwBool)param;
         break;
     case rwRENDERSTATECULLMODE:
-        if (intValue != _RwDlStateCache.cullMode) {
-            GXSetCullMode(intValue - 1);
-            _RwDlStateCache.cullMode = intValue;
-        }
-        result = TRUE;
+        result = _rwDlRenderStateCullMode((RwCullMode)param);
         break;
     case rwRENDERSTATEALPHATESTFUNCTION:
-        if (_RwDlStateCache.userDefined) {
-            /* Back to a single comparison */
-            if (_RwDlStateCache.zBeforeTex != TRUE) {
-                GXSetAlphaCompare(intValue - 1, _RwDlStateCache.ref0, GX_AOP_AND, GX_ALWAYS, 0);
-            }
-            _RwDlStateCache.comp0 = intValue - 1;
-            _RwDlStateCache.op = GX_AOP_AND;
-            _RwDlStateCache.comp1 = GX_ALWAYS;
-            _RwDlStateCache.ref1 = 0;
-        } else {
-            RwInt32 compare = intValue - 1;
-
-            if (compare != _RwDlStateCache.comp0) {
-                if (_RwDlStateCache.zBeforeTex != TRUE) {
-                    GXSetAlphaCompare(compare, _RwDlStateCache.ref0, _RwDlStateCache.op,
-                                      _RwDlStateCache.comp1, _RwDlStateCache.ref1);
-                }
-                _RwDlStateCache.comp0 = compare;
-            }
-        }
-        result = TRUE;
+        result = rwDlRenderStateAlphaTestFunction((RwAlphaTestFunction)param);
         break;
     case rwRENDERSTATEALPHATESTFUNCTIONREF:
-        if (intValue != _RwDlStateCache.ref0) {
-            if (_RwDlStateCache.zBeforeTex != TRUE) {
-                GXSetAlphaCompare(_RwDlStateCache.comp0, intValue, _RwDlStateCache.op,
-                                  _RwDlStateCache.comp1, _RwDlStateCache.ref1);
-            }
-            _RwDlStateCache.ref0 = intValue;
-        }
-        result = TRUE;
+        result = rwDlRenderStateAlphaTestFunctionRef((RwInt32)param);
         break;
     }
     return result;

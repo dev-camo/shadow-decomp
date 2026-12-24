@@ -1,5 +1,5 @@
-/* RenderWare GameCube driver: the texture plugin, which keeps a GX texture object for every texture,
- * setting textures on GX texture maps, and a texture's GX LOD parameters. */
+/* RenderWare GameCube driver: the texture plugin, which keeps a GX texture object for every
+ * texture, setting textures on GX texture maps, and a texture's GX LOD parameters. */
 #include "rw/rpworld.h"
 #include <dolphin/gx.h>
 
@@ -70,16 +70,15 @@ RwInt32 _rwDlTexturePluginAttach(void) {
 }
 
 /* Builds a texture's GX texture object from its raster with the given LOD parameters, recording
- * the filter mode and addressing it was built with. tlut is the TLUT name of a palettized texture
+ * the filter mode and addressing it was built with. name is the TLUT name of a palettized texture
  * that does not keep its own. */
-static void _rwGameCubeTextureSetLOD(RwTexture *texture, RwUInt32 tlut, RwReal lodBias,
-                                     RwBool biasClamp, RwBool edgeLod, RwInt32 name) {
+static void _rwGameCubeTextureSetLOD(RwTexture *texture, RwInt32 name, RwReal lodBias,
+                                     RwBool biasClamp, RwBool edgeLod, RwUInt32 maxAniso) {
     RwRaster *raster = texture->raster;
     _rwDlTextureExt *texExt = TEXTUREEXT(texture);
     RwGameCubeRasterExtension *rasExt =
         RWPLUGINOFFSET(RwGameCubeRasterExtension, raster->parent, _RwGameCubeRasterExtOffset);
     RwInt32 format = RwRasterGetFormat(raster);
-    RwInt32 filter;
     GXTexFilter minTexFilter;
     GXTexFilter magTexFilter;
 
@@ -90,17 +89,17 @@ static void _rwGameCubeTextureSetLOD(RwTexture *texture, RwUInt32 tlut, RwReal l
                        (format & rwRASTERFORMATMIPMAP) ? GX_TRUE : GX_FALSE,
                        (texExt->flags & rwGAMECUBETEXTUREPRELOADED)
                            ? GXGetTexObjTlut((GXTexObj *)texExt->texObj)
-                           : tlut);
+                           : name);
 
         /* palettized textures do not interpolate between mip levels: the filter modes that do use
          * the filters of rwFILTERMIPLINEAR */
-        filter = RwTextureGetFilterMode(texture);
-        if (filter == rwFILTERLINEARMIPLINEAR || filter == rwFILTERLINEARMIPNEAREST) {
+        if (RwTextureGetFilterMode(texture) == rwFILTERLINEARMIPLINEAR ||
+            RwTextureGetFilterMode(texture) == rwFILTERLINEARMIPNEAREST) {
             minTexFilter = _RwDlFilterModeConvTable[rwFILTERMIPLINEAR][0];
             magTexFilter = _RwDlFilterModeConvTable[rwFILTERMIPLINEAR][1];
         } else {
-            minTexFilter = _RwDlFilterModeConvTable[filter][0];
-            magTexFilter = _RwDlFilterModeConvTable[filter][1];
+            minTexFilter = _RwDlFilterModeConvTable[RwTextureGetFilterMode(texture)][0];
+            magTexFilter = _RwDlFilterModeConvTable[RwTextureGetFilterMode(texture)][1];
         }
     } else {
         GXInitTexObj((GXTexObj *)texExt->texObj, rasExt->pixels, raster->width, raster->height,
@@ -112,7 +111,7 @@ static void _rwGameCubeTextureSetLOD(RwTexture *texture, RwUInt32 tlut, RwReal l
     }
 
     GXInitTexObjLOD((GXTexObj *)texExt->texObj, minTexFilter, magTexFilter, 0.0f, rasExt->maxLOD,
-                    lodBias, biasClamp, edgeLod, name);
+                    lodBias, biasClamp, edgeLod, maxAniso);
     texExt->flags = ((texExt->flags & ~rwGAMECUBETEXTUREFILTERADDRESSINGMASK) |
                      (texture->filterAddressing & rwGAMECUBETEXTUREFILTERADDRESSINGMASK)) &
                     ~rwGAMECUBETEXTURENOTBUILT;

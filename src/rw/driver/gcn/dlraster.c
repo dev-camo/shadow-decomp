@@ -25,7 +25,7 @@ RwInt32 _rwDlRasterPluginAttach(void) {
 /* The size of a raster's mip level in GX tiles, 32-byte aligned; the whole raster's size while it
  * is locked */
 static RwInt32 DlRasterGetMipLevelSize(RwRaster *raster, RwUInt8 mipLevel) {
-    RwInt32 width;
+    RwUInt32 width;
     RwUInt32 height;
     RwUInt32 size;
     RwRaster *parent = raster->parent;
@@ -34,17 +34,10 @@ static RwInt32 DlRasterGetMipLevelSize(RwRaster *raster, RwUInt8 mipLevel) {
         width = parent->width;
         height = parent->height;
     } else {
-        RwInt32 levelWidth = parent->width >> mipLevel;
-        RwUInt32 levelHeight = parent->height >> mipLevel;
-
-        width = 1;
-        if (levelWidth != 0) {
-            width = levelWidth;
-        }
-        height = 1;
-        if (levelHeight != 0) {
-            height = levelHeight;
-        }
+        width = parent->width >> mipLevel;
+        height = parent->height >> mipLevel;
+        width = width != 0 ? width : 1;
+        height = height != 0 ? height : 1;
     }
 
     switch (raster->depth) {
@@ -76,6 +69,16 @@ static RwInt32 DlRasterGetMipLevelSize(RwRaster *raster, RwUInt8 mipLevel) {
     return (size + 31) & ~31;
 }
 
+/* The offset of a mip level in a raster's texels, which hold the larger levels first */
+static RwUInt32 DlRasterGetMipLevelOffset(RwRaster *raster, RwUInt8 level) {
+    RwUInt32 offset = 0;
+
+    while (level--) {
+        offset += DlRasterGetMipLevelSize(raster, level);
+    }
+    return offset;
+}
+
 /* The size of all of a raster's mip levels */
 RwInt32 _rwDlRasterGetSize(RwRaster *raster) {
     RwInt32 size = 0;
@@ -90,46 +93,52 @@ RwInt32 _rwDlRasterGetSize(RwRaster *raster) {
 
 /* The stride of a raster's mip level in GX tiles */
 RwInt32 _rwDlRasterGetStride(RwRaster *raster, RwUInt8 level) {
-    RwInt32 levelWidth = raster->parent->width >> level;
-    RwInt32 width = (levelWidth != 0) ? levelWidth : 1;
+    RwUInt32 stride;
+    RwInt32 width = raster->parent->width >> level;
 
+    width = width != 0 ? width : 1;
     switch (raster->depth) {
     case 4:
-        return ((width + 7) & ~7) >> 1;
+        stride = ((width + 7) & ~7) >> 1;
+        break;
     case 8:
-        return (width + 7) & ~7;
+        stride = (width + 7) & ~7;
+        break;
     case 16:
-        return ((width + 3) & ~3) << 1;
+        stride = ((width + 3) & ~3) << 1;
+        break;
     case 32:
-        return ((width + 3) & ~3) << 2;
+        stride = ((width + 3) & ~3) << 2;
+        break;
     case 24:
     default:
         RWERRORCORE((E_RW_INVRASTERDEPTH));
         return 0;
     }
+    return stride;
+}
+
+/* The number of mip levels of a raster: down to one texel when it is mipmapped, else one */
+static RwUInt8 DlRasterFindNumMipLevels(RwRaster *raster) {
+    if (RwRasterGetFormat(raster) & rwRASTERFORMATMIPMAP) {
+        if (raster->width > raster->height) {
+            return (RwUInt8)_rwDlFindMSB(raster->width) + 1;
+        } else {
+            return (RwUInt8)_rwDlFindMSB(raster->height) + 1;
+        }
+    } else {
+        return 1;
+    }
 }
 
 /* Gives the number of a raster's mip levels: mipLevels is the number and rasterIn the raster */
 RwBool _rwDlRasterGetNumMipLevels(void *mipLevels, void *rasterIn, RwInt32 numIn) {
-    RwInt32 *numLevels = (RwInt32 *)mipLevels;
-    RwRaster *raster = (RwRaster *)rasterIn;
-    RwUInt8 maxLevel = RASTEREXT(raster)->maxLOD;
+    RwGameCubeRasterExtension *rasExt = RASTEREXT((RwRaster *)rasterIn);
 
-    if (maxLevel != 0xFF) {
-        *numLevels = maxLevel + 1;
+    if (rasExt->maxLOD != 0xFF) {
+        *(RwInt32 *)mipLevels = rasExt->maxLOD + 1;
     } else {
-        RwUInt8 count;
-
-        if (RwRasterGetFormat(raster) & rwRASTERFORMATMIPMAP) {
-            if (raster->width > raster->height) {
-                count = (RwUInt8)_rwDlFindMSB(raster->width) + 1;
-            } else {
-                count = (RwUInt8)_rwDlFindMSB(raster->height) + 1;
-            }
-        } else {
-            count = 1;
-        }
-        *numLevels = count;
+        *(RwInt32 *)mipLevels = DlRasterFindNumMipLevels((RwRaster *)rasterIn);
     }
     return TRUE;
 }
@@ -150,8 +159,10 @@ static void DlRasterTile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width, 
             RwInt32 x;
 
             for (x = 0; x < width; x += 8) {
-                memcpy(dstBuffer + ((RwUInt32)(tdy + ((tiles + (x >> 3)) << 6)) >> 1),
-                       line + (x >> 1), 4);
+                RwUInt32 numPixels = tdy + ((tiles + (x >> 3)) << 6);
+                RwUInt32 byteOffset = numPixels >> 1;
+
+                memcpy(dstBuffer + byteOffset, line + (x >> 1), 4);
             }
         }
         break;
@@ -167,7 +178,10 @@ static void DlRasterTile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width, 
             RwInt32 x;
 
             for (x = 0; x < width; x += 8) {
-                memcpy(dstBuffer + (tdy + ((tiles + (x >> 3)) << 5)), line + x, 8);
+                RwUInt32 numPixels = tdy + ((tiles + (x >> 3)) << 5);
+                RwUInt32 byteOffset = numPixels;
+
+                memcpy(dstBuffer + byteOffset, line + x, 8);
             }
         }
         break;
@@ -177,13 +191,16 @@ static void DlRasterTile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width, 
         RwInt32 y;
 
         for (y = 0; y < height; y++) {
-            RwUInt8 *line = srcBuffer + y * stride;
+            RwUInt16 *line = (RwUInt16 *)(srcBuffer + y * stride);
             RwInt32 tiles = tilesX * (y >> 2);
             RwInt32 tdy = (y & 3) << 2;
             RwInt32 x;
 
             for (x = 0; x < width; x += 4) {
-                memcpy(dstBuffer + ((tdy + ((tiles + (x >> 2)) << 4)) << 1), line + (x << 1), 8);
+                RwUInt32 numPixels = tdy + ((tiles + (x >> 2)) << 4);
+                RwUInt32 byteOffset = numPixels << 1;
+
+                memcpy(dstBuffer + byteOffset, line + x, 8);
             }
         }
         break;
@@ -193,21 +210,21 @@ static void DlRasterTile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width, 
         RwInt32 y;
 
         for (y = 0; y < height; y++) {
-            RwUInt16 *line = (RwUInt16 *)(srcBuffer + y * stride);
+            RwUInt8 *line = srcBuffer + y * stride;
             RwInt32 tiles = tilesX * (y >> 2);
             RwInt32 tdy = (y & 3) << 2;
             RwInt32 x;
-            RwInt32 tileOffset = 0;
+            RwUInt32 tb = 0;
 
             for (x = 0; x < width; x++) {
-                RwInt32 offset;
+                RwUInt32 index;
 
                 if ((x & 3) == 0) {
-                    tileOffset = (tiles + (x >> 2)) << 4;
+                    tb = (tiles + (x >> 2)) << 4;
                 }
-                offset = (tileOffset << 2) + ((tdy + (x & 3)) << 1);
-                *(RwUInt16 *)&dstBuffer[offset] = line[x << 1];
-                *(RwUInt16 *)&dstBuffer[offset + 32] = line[(x << 1) + 1];
+                index = (tb << 2) + ((tdy + (x & 3)) << 1);
+                *(RwUInt16 *)&dstBuffer[index] = ((RwUInt16 *)line)[x << 1];
+                *(RwUInt16 *)&dstBuffer[index + 32] = ((RwUInt16 *)line)[(x << 1) + 1];
             }
         }
         break;
@@ -234,8 +251,10 @@ static void DlRasterUntile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width
             RwInt32 x;
 
             for (x = 0; x < width; x += 8) {
-                memcpy(line + (x >> 1),
-                       srcBuffer + ((RwUInt32)(tdy + ((tiles + (x >> 3)) << 6)) >> 1), 4);
+                RwUInt32 numPixels = tdy + ((tiles + (x >> 3)) << 6);
+                RwUInt32 byteOffset = numPixels >> 1;
+
+                memcpy(line + (x >> 1), srcBuffer + byteOffset, 4);
             }
         }
         break;
@@ -251,7 +270,10 @@ static void DlRasterUntile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width
             RwInt32 x;
 
             for (x = 0; x < width; x += 8) {
-                memcpy(line + x, srcBuffer + (tdy + ((tiles + (x >> 3)) << 5)), 8);
+                RwUInt32 numPixels = tdy + ((tiles + (x >> 3)) << 5);
+                RwUInt32 byteOffset = numPixels;
+
+                memcpy(line + x, srcBuffer + byteOffset, 8);
             }
         }
         break;
@@ -261,13 +283,16 @@ static void DlRasterUntile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width
         RwInt32 y;
 
         for (y = 0; y < height; y++) {
-            RwUInt8 *line = dstBuffer + y * stride;
+            RwUInt16 *line = (RwUInt16 *)(dstBuffer + y * stride);
             RwInt32 tiles = tilesX * (y >> 2);
             RwInt32 tdy = (y & 3) << 2;
             RwInt32 x;
 
             for (x = 0; x < width; x += 4) {
-                memcpy(line + (x << 1), srcBuffer + ((tdy + ((tiles + (x >> 2)) << 4)) << 1), 8);
+                RwUInt32 numPixels = tdy + ((tiles + (x >> 2)) << 4);
+                RwUInt32 byteOffset = numPixels << 1;
+
+                memcpy(line + x, srcBuffer + byteOffset, 8);
             }
         }
         break;
@@ -277,21 +302,21 @@ static void DlRasterUntile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width
         RwInt32 y;
 
         for (y = 0; y < height; y++) {
-            RwUInt16 *line = (RwUInt16 *)(dstBuffer + y * stride);
+            RwUInt8 *line = dstBuffer + y * stride;
             RwInt32 tiles = tilesX * (y >> 2);
             RwInt32 tdy = (y & 3) << 2;
             RwInt32 x;
-            RwInt32 tileOffset = 0;
+            RwUInt32 tb = 0;
 
             for (x = 0; x < width; x++) {
-                RwInt32 offset;
+                RwUInt32 index;
 
                 if ((x & 3) == 0) {
-                    tileOffset = (tiles + (x >> 2)) << 4;
+                    tb = (tiles + (x >> 2)) << 4;
                 }
-                offset = (tileOffset << 2) + ((tdy + (x & 3)) << 1);
-                line[x << 1] = *(RwUInt16 *)&srcBuffer[offset];
-                line[(x << 1) + 1] = *(RwUInt16 *)&srcBuffer[offset + 32];
+                index = (tb << 2) + ((tdy + (x & 3)) << 1);
+                ((RwUInt16 *)line)[x << 1] = *(RwUInt16 *)&srcBuffer[index];
+                ((RwUInt16 *)line)[(x << 1) + 1] = *(RwUInt16 *)&srcBuffer[index + 32];
             }
         }
         break;
@@ -307,19 +332,14 @@ static void DlRasterUntile(RwUInt8 *dstBuffer, RwUInt8 *srcBuffer, RwInt32 width
  * lock mode with the level above it. Without rwRASTERLOCKRAW the level is converted through a
  * linear buffer */
 RwBool _rwDlRasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode) {
-    RwInt32 pitch;
-    RwInt32 lockMode;
-    RwInt32 raw;
-    RwUInt32 offset;
-    RwRaster *raster;
+    RwUInt8 **pixels = (RwUInt8 **)pixelsIn;
+    RwRaster *raster = (RwRaster *)rasterIn;
     RwRaster *parentRaster;
     RwGameCubeRasterExtension *rasExt;
-    RwUInt8 i;
     RwUInt8 *lockedPixels;
+    RwInt32 pitch;
     RwUInt8 mipLevel;
 
-    raster = (RwRaster *)rasterIn;
-    lockMode = accessMode;
     mipLevel = (accessMode >> 8) & 0xFF;
     parentRaster = raster->parent;
     rasExt = RWPLUGINOFFSET(RwGameCubeRasterExtension, parentRaster, _RwGameCubeRasterExtOffset);
@@ -328,20 +348,13 @@ RwBool _rwDlRasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode) {
     case rwRASTERTYPENORMAL:
     case rwRASTERTYPETEXTURE:
     case rwRASTERTYPECAMERATEXTURE: {
-        /* The level's texels follow the larger levels' */
-        i = mipLevel;
-        offset = 0;
-        while (i--) {
-            offset += DlRasterGetMipLevelSize(raster, i);
-        }
-        lockedPixels = rasExt->pixels + offset;
+        lockedPixels = rasExt->pixels + DlRasterGetMipLevelOffset(raster, mipLevel);
         pitch = _rwDlRasterGetStride(raster, mipLevel);
 
-        raw = lockMode & rwRASTERLOCKRAW;
-        if (!raw) {
-            RwInt32 levelHeight = parentRaster->height >> mipLevel;
-            RwInt32 height = levelHeight != 0 ? levelHeight : 1;
+        if (!(accessMode & rwRASTERLOCKRAW)) {
+            RwInt32 height = parentRaster->height >> mipLevel;
 
+            height = height != 0 ? height : 1;
             rasExt->lockedBuffer = RwMalloc(pitch * height, rwMEMHINT_RASTER);
             if (rasExt->lockedBuffer == NULL) {
                 return FALSE;
@@ -349,20 +362,21 @@ RwBool _rwDlRasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode) {
         }
 
         if (parentRaster == raster) {
-            RwInt32 levelWidth = raster->width >> mipLevel;
-            RwInt32 levelHeight = raster->height >> mipLevel;
-            RwInt32 width = levelWidth != 0 ? levelWidth : 1;
-            RwInt32 height = levelHeight != 0 ? levelHeight : 1;
+            RwInt32 width = raster->width >> mipLevel;
+            RwInt32 height = raster->height >> mipLevel;
+
+            width = width != 0 ? width : 1;
+            height = height != 0 ? height : 1;
             raster->originalWidth = raster->width;
             raster->originalHeight = raster->height;
             raster->width = width;
             raster->height = height;
-            if (!raw) {
+            if (!(accessMode & rwRASTERLOCKRAW)) {
                 raster->cpPixels = rasExt->lockedBuffer;
             } else {
                 raster->cpPixels = lockedPixels;
             }
-        } else if (!raw) {
+        } else if (!(accessMode & rwRASTERLOCKRAW)) {
             switch (raster->depth) {
             case 4:
                 raster->cpPixels =
@@ -394,23 +408,23 @@ RwBool _rwDlRasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode) {
         raster->stride = pitch;
         rasExt->lockedMipLevel = mipLevel;
 
-        if (lockMode & rwRASTERLOCKREAD) {
+        if (accessMode & rwRASTERLOCKREAD) {
             if ((raster->cType & rwRASTERTYPEMASK) == rwRASTERTYPECAMERATEXTURE) {
                 DCFlushRange(rasExt->lockedPixels, DlRasterGetMipLevelSize(raster, mipLevel));
             }
             raster->privateFlags |= rwRASTERPIXELLOCKEDREAD;
             parentRaster->privateFlags |= rwRASTERPIXELLOCKEDREAD;
-            if (!raw) {
+            if (!(accessMode & rwRASTERLOCKRAW)) {
                 DlRasterUntile(rasExt->lockedBuffer, rasExt->lockedPixels, parentRaster->width,
                                parentRaster->height, raster->depth, raster->stride);
             }
         }
-        if (lockMode & rwRASTERLOCKWRITE) {
+        if (accessMode & rwRASTERLOCKWRITE) {
             raster->privateFlags |= rwRASTERPIXELLOCKEDWRITE;
             parentRaster->privateFlags |= rwRASTERPIXELLOCKEDWRITE;
             RPGAMECUBEWAITDRAWSYNC(rasExt->token);
         }
-        if (raw) {
+        if (accessMode & rwRASTERLOCKRAW) {
             raster->privateFlags |= rwRASTERPIXELLOCKEDRAW;
             parentRaster->privateFlags |= rwRASTERPIXELLOCKEDRAW;
         }
@@ -421,7 +435,7 @@ RwBool _rwDlRasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode) {
         RWERRORCORE((E_RW_INVRASTERLOCKREQ));
         return FALSE;
     }
-    *(RwUInt8 **)pixelsIn = raster->cpPixels;
+    *pixels = raster->cpPixels;
     return TRUE;
 }
 
@@ -728,38 +742,36 @@ static RwBool DlGetRasterFormat(RwRaster *raster, RwInt32 flags) {
 
 /* Allocates the texels (and the palette) of a raster with a number of mip levels */
 RwBool _rwDlTextureRasterCreate(RwRaster *raster, RwUInt8 numLods) {
-    RwInt32 size = 0;
+    RwUInt32 rasterSize;
     RwGameCubeRasterExtension *rasExt =
         RWPLUGINOFFSET(RwGameCubeRasterExtension, raster, _RwGameCubeRasterExtOffset);
-    RwInt32 levels;
 
     rasExt->maxLOD = numLods - 1;
-    _rwDlRasterGetNumMipLevels(&levels, raster, 0);
-    while (levels--) {
-        size += DlRasterGetMipLevelSize(raster, levels);
-    }
+    rasterSize = _rwDlRasterGetSize(raster);
 
     if (RwRasterGetFormat(raster) & rwRASTERFORMATPALMASK) {
-        RwInt32 allocSize = size + (1 << raster->depth) * 2 + 31;
+        RwUInt32 tmpRasterSize;
+        RwUInt32 paletteSize = (1 << raster->depth) * 2;
 
-        rasExt->memory = RwMalloc(allocSize, rwMEMHINT_RASTER);
+        tmpRasterSize = rasterSize + paletteSize + 31;
+        rasExt->memory = RwMalloc(tmpRasterSize, rwMEMHINT_RASTER);
         if (rasExt->memory == NULL) {
-            RWERRORCORE((E_RW_NOMEM, allocSize));
+            RWERRORCORE((E_RW_NOMEM, tmpRasterSize));
             return FALSE;
         }
         rasExt->pixels = (RwUInt8 *)(((RwUInt32)rasExt->memory + 31) & ~31);
-        rasExt->palette = rasExt->pixels + size;
+        rasExt->palette = rasExt->pixels + rasterSize;
         GXInitTlutObj((GXTlutObj *)rasExt->tlutObj, rasExt->palette, rasExt->tlutFmt,
                       1 << raster->depth);
     } else {
-        rasExt->memory = RwMalloc(size + 31, rwMEMHINT_RASTER);
+        rasExt->memory = RwMalloc(rasterSize + 31, rwMEMHINT_RASTER);
         if (rasExt->memory == NULL) {
-            RWERRORCORE((E_RW_NOMEM, size + 31));
+            RWERRORCORE((E_RW_NOMEM, rasterSize + 31));
             return FALSE;
         }
         rasExt->pixels = (RwUInt8 *)(((RwUInt32)rasExt->memory + 31) & ~31);
         if (raster->cType == rwRASTERTYPECAMERATEXTURE) {
-            DCInvalidateRange(rasExt->pixels, size);
+            DCInvalidateRange(rasExt->pixels, rasterSize);
         }
     }
     return TRUE;
@@ -794,18 +806,7 @@ RwBool _rwDlRasterCreate(void *out, void *rasterIn, RwInt32 flags) {
         case rwRASTERTYPETEXTURE:
         case rwRASTERTYPECAMERATEXTURE:
             if (!(raster->cFlags & rwRASTERDONTALLOCATE)) {
-                RwUInt8 numLevels;
-
-                if (RwRasterGetFormat(raster) & rwRASTERFORMATMIPMAP) {
-                    if (raster->width > raster->height) {
-                        numLevels = (RwUInt8)_rwDlFindMSB(raster->width) + 1;
-                    } else {
-                        numLevels = (RwUInt8)_rwDlFindMSB(raster->height) + 1;
-                    }
-                } else {
-                    numLevels = 1;
-                }
-                if (!_rwDlTextureRasterCreate(raster, numLevels)) {
+                if (!_rwDlTextureRasterCreate(raster, DlRasterFindNumMipLevels(raster))) {
                     RWERRORCORE((E_RW_DEBUGMESSAGE, "Failed to create surface for texture"));
                     return FALSE;
                 }

@@ -18,13 +18,19 @@ static RwUInt32 QuantDepth = 6;
  * into a tree index */
 static RwUInt32 splice[256];
 
+/* Weights the red and blue of a color for color distances */
+static void ToMatchSpace(RwRGBAReal *col) {
+    col->red *= PALQUANTREDWEIGHT;
+    col->blue *= PALQUANTBLUEWEIGHT;
+}
+
 /* Turns weighted red and blue back into plain components */
 static void FromMatchSpace(RwRGBAReal *ms) {
     ms->red /= PALQUANTREDWEIGHT;
     ms->blue /= PALQUANTBLUEWEIGHT;
 }
 
-static void InitLeaf(_rwPalQuantLeafNode *Leaf) {
+static _rwPalQuantLeafNode *InitLeaf(_rwPalQuantLeafNode *Leaf) {
     Leaf->palIndex = 0;
     Leaf->weight = 0.0f;
     Leaf->ac.red = 0.0f;
@@ -32,6 +38,7 @@ static void InitLeaf(_rwPalQuantLeafNode *Leaf) {
     Leaf->ac.blue = 0.0f;
     Leaf->ac.alpha = 0.0f;
     Leaf->var = 0.0f;
+    return Leaf;
 }
 
 /* Adds a weighted color's low bits to its leaf */
@@ -46,8 +53,7 @@ static void LeafAddPixel(_rwPalQuantLeafNode *leaf, RwRGBA *color, RwReal weight
     offset.blue = color->blue & mask;
     offset.alpha = color->alpha & mask;
     RwRGBARealFromRwRGBA(&rColor, &offset);
-    rColor.red *= PALQUANTREDWEIGHT;
-    rColor.blue *= PALQUANTBLUEWEIGHT;
+    ToMatchSpace(&rColor);
     leaf->weight += weight;
     leaf->var += weight * (rColor.red * rColor.red + rColor.green * rColor.green +
                            rColor.blue * rColor.blue + rColor.alpha * rColor.alpha);
@@ -70,8 +76,7 @@ static void LeafCalcStats(_rwPalQuantLeafNode *leaf, RwRGBA *origin) {
     rColor.green = (1.0f / 255.0f) * (RwReal)origin->green;
     rColor.blue = (1.0f / 255.0f) * (RwReal)origin->blue;
     rColor.alpha = (1.0f / 255.0f) * (RwReal)origin->alpha;
-    rColor.red *= PALQUANTREDWEIGHT;
-    rColor.blue *= PALQUANTBLUEWEIGHT;
+    ToMatchSpace(&rColor);
     RwRGBARealScale(&rColor, &rColor, leaf->weight);
     leaf->ac.red += rColor.red;
     leaf->ac.green += rColor.green;
@@ -103,7 +108,7 @@ static void StatsAdd(_rwPalQuantLeafNode *combined, _rwPalQuantLeafNode *set1,
     combined->weight = set1->weight + set2->weight;
 }
 
-/* The statistics of a set (whole) without a subset (part) */
+/* The statistics of a set (whole) without a subset of it */
 static void StatsSub(_rwPalQuantLeafNode *remainder, _rwPalQuantLeafNode *whole,
                      _rwPalQuantLeafNode *subset) {
     remainder->weight = whole->weight - subset->weight;
@@ -160,12 +165,13 @@ static void RepresentativeColor(RwRGBA *rgb, _rwPalQuantLeafNode *node) {
     }
 }
 
-static void InitBranch(_rwPalQuantBranchNode *Branch) {
+static _rwPalQuantBranchNode *InitBranch(_rwPalQuantBranchNode *Branch) {
     RwInt32 i;
 
     for (i = 0; i < 16; i++) {
         Branch->dir[i] = NULL;
     }
+    return Branch;
 }
 
 /* The tree index of a color: its components' high bits interleaved, red highest */
@@ -379,16 +385,17 @@ static void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth,
 }
 
 /* The statistics of the colors in a box */
-static void BoxStats(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube,
-                     _rwPalQuantLeafNode *stats) {
+static _rwPalQuantLeafNode *BoxStats(_rwPalQuantLeafNode *Vol, _rwPalQuantOctNode *root,
+                                     _rwPalQuantRGBABox *cube) {
     RwInt32 origin[4];
 
     origin[0] = 0;
     origin[1] = 0;
     origin[2] = 0;
     origin[3] = 0;
-    InitLeaf(stats);
-    addvolume(root, origin, QuantDepth, cube, stats);
+    InitLeaf(Vol);
+    addvolume(root, origin, QuantDepth, cube, Vol);
+    return Vol;
 }
 
 /* Searches one axis of a box for the cut that leaves the least error in its two halves; returns
@@ -398,7 +405,6 @@ static RwReal FindBestCut(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube, Rw
     _rwPalQuantRGBABox leftcube;
     _rwPalQuantLeafNode left;
     _rwPalQuantLeafNode right;
-    RwInt32 corner[4];
     RwReal minsum = whole->var;
     RwReal sumvar;
     RwInt32 i;
@@ -413,12 +419,7 @@ static RwReal FindBestCut(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube, Rw
 
         /* The statistics of the lower half... */
         leftcube.col1[chn] = i;
-        corner[0] = 0;
-        corner[1] = 0;
-        corner[2] = 0;
-        corner[3] = 0;
-        InitLeaf(&left);
-        addvolume(root, corner, QuantDepth, &leftcube, &left);
+        BoxStats(&left, root, &leftcube);
 
         /* ...and of the upper half, the rest of the box */
         StatsSub(&right, whole, &left);
@@ -465,12 +466,8 @@ static RwBool nCut(_rwPalQuantOctNode *root, _rwPalQuantLeafNode *whole, _rwPalQ
     }
 
     if (minvar[best] < whole->var) {
-        RwUInt8 cutValue;
-
         *set2 = *set1;
-        cutValue = cuts[best];
-        set2->col0[best] = cutValue;
-        set1->col1[best] = cutValue;
+        set1->col1[best] = set2->col0[best] = (RwUInt8)cuts[best];
         return TRUE;
     }
     return FALSE;
@@ -582,7 +579,7 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxcols, RwPalQuant *p
         pq->Mcube[0].col1[1] = 1 << QuantDepth;
         pq->Mcube[0].col1[2] = 1 << QuantDepth;
         pq->Mcube[0].col1[3] = 1 << QuantDepth;
-        BoxStats(pq->root, &pq->Mcube[0], &pq->Mvol[0]);
+        BoxStats(&pq->Mvol[0], pq->root, &pq->Mcube[0]);
         pq->Mvv[0] = pq->Mvol[0].var;
 
         /* ...and the box of most error is cut, the new box becoming box i, until there are
@@ -603,8 +600,8 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxcols, RwPalQuant *p
             }
 
             if (nCut(pq->root, &pq->Mvol[nextsplit], &pq->Mcube[nextsplit], &pq->Mcube[i])) {
-                BoxStats(pq->root, &pq->Mcube[nextsplit], &pq->Mvol[nextsplit]);
-                BoxStats(pq->root, &pq->Mcube[i], &pq->Mvol[i]);
+                BoxStats(&pq->Mvol[nextsplit], pq->root, &pq->Mcube[nextsplit]);
+                BoxStats(&pq->Mvol[i], pq->root, &pq->Mcube[i]);
                 pq->Mvv[nextsplit] = pq->Mvol[nextsplit].var;
                 pq->Mvv[i] = pq->Mvol[i].var;
             } else {
