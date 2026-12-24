@@ -4,11 +4,6 @@
 #include <math.h>
 #include "layout_check.h"
 
-/* Matching workaround: both tables start at one, also the numerator of the reciprocal.
- * A plain float folds into the literal pool after zero. The split-bits constant (name
- * inferred) keeps the original order. Revisit if the original constants are identified. */
-static const RwSplitBits s_one = {1.0f};
-
 /* Each table has an entry for each of the 4096 values the top 11 mantissa bits and the lowest
  * exponent bit can take; an entry is the mantissa and the low exponent bits of the result */
 #define rwSQRTTABLEENTRIES 0x1000
@@ -48,89 +43,99 @@ static inline float VectorSqrtf(float x) {
 #endif
 }
 
-/* Builds the square root table: for each value of the exponent's lowest bit and the top
- * mantissa bits, the bits of the root, less the exponent the lookup adds back.
- *
- * Matching workaround: both builders reuse one result union and read its bits into a word
- * before subtracting the exponent bias. Subtracting directly from result.nUInt changes the
- * stack slots. Revisit if the original table conversion code becomes available. */
-static inline RwBool SqrtTableCreate(void) {
-    RwSplitBits *table = RwMalloc(rwSQRTTABLESIZE, rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
-    RwSplitBits *entry;
-    RwSplitBits value;
-    RwSplitBits result;
-    RwInt32 i;
+/* The table functions are not declared inline: the compiler expands them in _rwVectorOpen and
+ * _rwVectorClose, but it also generates them here, before the functions that use 0.0f, and so the
+ * file's constants start with the tables' 1.0f as in the original. The linker drops these
+ * copies. */
 
-    if (table == NULL) {
+/* Frees the square root table */
+static void SqrtTableDestroy(void) {
+    if (RWVECTORGLOBAL(SqrtTab) != NULL) {
+        RwFree(RWVECTORGLOBAL(SqrtTab));
+        RWVECTORGLOBAL(SqrtTab) = NULL;
+    }
+}
+
+/* Builds the square root table: for each value of the exponent's lowest bit and the top mantissa
+ * bits, the bits of the root, less the exponent that the lookup adds back. The roots of [2, 4) come
+ * first, those of [1, 2) in the second half.
+ *
+ * The original reads the root's bits through one member of the union and writes them through the
+ * other, which gives both values a stack slot of their own; which member it reads is not known. */
+static RwBool SqrtTableCreate(void) {
+    RwUInt32 i;
+    RwSplitBits *SqrtTab2to4;
+    RwSplitBits *SqrtTab1to2;
+    RwSplitBits spIn;
+    RwSplitBits spOut;
+
+    SqrtTab2to4 = RwMalloc(rwSQRTTABLESIZE, rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
+    if (SqrtTab2to4 == NULL) {
         RWERRORCORE((E_RW_NOMEM, rwSQRTTABLESIZE));
         return FALSE;
     }
+    SqrtTab1to2 = SqrtTab2to4 + rwSQRTTABLEENTRIES / 2;
 
-    /* [1, 2) goes in the second half and [2, 4) in the first */
-    value.nReal = s_one.nReal;
-    entry = table + rwSQRTTABLEENTRIES / 2;
+    spIn.nReal = 1.0f;
     for (i = 0; i < rwSQRTTABLEENTRIES / 2; i++) {
-        RwUInt32 bits;
-
-        result.nReal = VectorSqrtf(value.nReal);
-        bits = result.nUInt;
-        result.nUInt = bits - 0x1FC00000;
-        entry->nUInt = result.nUInt;
-        entry++;
-        value.nUInt += 0x1000;
+        spOut.nReal = VectorSqrtf(spIn.nReal);
+        /* cppcheck-suppress overlappingWriteUnion ; the difference is computed before the store */
+        spOut.nInt = spOut.nUInt - 0x1FC00000;
+        SqrtTab1to2[i].nUInt = spOut.nUInt;
+        spIn.nUInt += 0x1000;
     }
-    entry = table;
     for (i = 0; i < rwSQRTTABLEENTRIES / 2; i++) {
-        RwUInt32 bits;
-
-        result.nReal = VectorSqrtf(value.nReal);
-        bits = result.nUInt;
-        result.nUInt = bits - 0x20000000;
-        entry->nUInt = result.nUInt;
-        entry++;
-        value.nUInt += 0x1000;
+        spOut.nReal = VectorSqrtf(spIn.nReal);
+        /* cppcheck-suppress overlappingWriteUnion ; as above */
+        spOut.nInt = spOut.nUInt - 0x20000000;
+        SqrtTab2to4[i].nUInt = spOut.nUInt;
+        spIn.nUInt += 0x1000;
     }
-    RWVECTORGLOBAL(SqrtTab) = table;
+
+    RWVECTORGLOBAL(SqrtTab) = SqrtTab2to4;
     return TRUE;
 }
 
-/* Builds the reciprocal square root table likewise */
-static inline RwBool InvSqrtTableCreate(void) {
-    RwSplitBits *table = RwMalloc(rwSQRTTABLESIZE, rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
-    RwSplitBits *entry;
-    RwSplitBits value;
-    RwSplitBits result;
-    RwInt32 i;
+/* Frees the reciprocal square root table */
+static void InvSqrtTableDestroy(void) {
+    if (RWVECTORGLOBAL(InvSqrtTab) != NULL) {
+        RwFree(RWVECTORGLOBAL(InvSqrtTab));
+        RWVECTORGLOBAL(InvSqrtTab) = NULL;
+    }
+}
 
-    if (table == NULL) {
+/* Builds the reciprocal square root table likewise */
+static RwBool InvSqrtTableCreate(void) {
+    RwUInt32 i;
+    RwSplitBits *InvSqrtTab1to2;
+    RwSplitBits *InvSqrtTab2to4;
+    RwSplitBits spIn;
+    RwSplitBits spOut;
+
+    InvSqrtTab2to4 = RwMalloc(rwSQRTTABLESIZE, rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
+    if (InvSqrtTab2to4 == NULL) {
         RWERRORCORE((E_RW_NOMEM, rwSQRTTABLESIZE));
         return FALSE;
     }
+    InvSqrtTab1to2 = InvSqrtTab2to4 + rwSQRTTABLEENTRIES / 2;
 
-    value.nReal = s_one.nReal;
-    entry = table + rwSQRTTABLEENTRIES / 2;
+    spIn.nReal = 1.0f;
     for (i = 0; i < rwSQRTTABLEENTRIES / 2; i++) {
-        RwUInt32 bits;
-
-        result.nReal = s_one.nReal / VectorSqrtf(value.nReal);
-        bits = result.nUInt;
-        result.nUInt = bits - 0x20000000;
-        entry->nUInt = result.nUInt;
-        entry++;
-        value.nUInt += 0x1000;
+        spOut.nReal = 1.0f / VectorSqrtf(spIn.nReal);
+        /* cppcheck-suppress overlappingWriteUnion ; as above */
+        spOut.nInt = spOut.nUInt - 0x20000000;
+        InvSqrtTab1to2[i].nUInt = spOut.nUInt;
+        spIn.nUInt += 0x1000;
     }
-    entry = table;
     for (i = 0; i < rwSQRTTABLEENTRIES / 2; i++) {
-        RwUInt32 bits;
-
-        result.nReal = s_one.nReal / VectorSqrtf(value.nReal);
-        bits = result.nUInt;
-        result.nUInt = bits - 0x1FC00000;
-        entry->nUInt = result.nUInt;
-        entry++;
-        value.nUInt += 0x1000;
+        spOut.nReal = 1.0f / VectorSqrtf(spIn.nReal);
+        /* cppcheck-suppress overlappingWriteUnion ; as above */
+        spOut.nInt = spOut.nUInt - 0x1FC00000;
+        InvSqrtTab2to4[i].nUInt = spOut.nUInt;
+        spIn.nUInt += 0x1000;
     }
-    RWVECTORGLOBAL(InvSqrtTab) = table;
+
+    RWVECTORGLOBAL(InvSqrtTab) = InvSqrtTab2to4;
     return TRUE;
 }
 
@@ -321,14 +326,8 @@ RwV3d *RwV3dTransformVector(RwV3d *vectorOut, const RwV3d *vectorIn, const RwMat
 #endif
 
 void *_rwVectorClose(void *instance, RwInt32 offset, RwInt32 size) {
-    if (RWVECTORGLOBAL(InvSqrtTab) != NULL) {
-        RwFree(RWVECTORGLOBAL(InvSqrtTab));
-        RWVECTORGLOBAL(InvSqrtTab) = NULL;
-    }
-    if (RWVECTORGLOBAL(SqrtTab) != NULL) {
-        RwFree(RWVECTORGLOBAL(SqrtTab));
-        RWVECTORGLOBAL(SqrtTab) = NULL;
-    }
+    InvSqrtTableDestroy();
+    SqrtTableDestroy();
     vectorModule.numInstances--;
     return instance;
 }

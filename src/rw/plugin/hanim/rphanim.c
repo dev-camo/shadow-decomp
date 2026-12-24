@@ -55,13 +55,11 @@ static void *HAnimOpen(void *instance, RwInt32 offset, RwInt32 size) {
     interpInfo.typeID = rpHANIMSTDKEYFRAMETYPEID;
     interpInfo.interpKeyFrameSize = sizeof(RpHAnimInterpFrame);
     interpInfo.animKeyFrameSize = sizeof(RpHAnimKeyFrame);
-    /* the toolkit passes the scheme's frames untyped */
-    interpInfo.keyFrameApplyCB = (RtAnimKeyFrameApplyCallBack)RpHAnimKeyFrameApply;
-    interpInfo.keyFrameBlendCB = (RtAnimKeyFrameBlendCallBack)RpHAnimKeyFrameBlend;
-    interpInfo.keyFrameInterpolateCB =
-        (RtAnimKeyFrameInterpolateCallBack)RpHAnimKeyFrameInterpolate;
-    interpInfo.keyFrameAddCB = (RtAnimKeyFrameAddCallBack)RpHAnimKeyFrameAdd;
-    interpInfo.keyFrameMulRecipCB = (RtAnimKeyFrameMulRecipCallBack)RpHAnimKeyFrameMulRecip;
+    interpInfo.keyFrameApplyCB = RpHAnimKeyFrameApply;
+    interpInfo.keyFrameBlendCB = RpHAnimKeyFrameBlend;
+    interpInfo.keyFrameInterpolateCB = RpHAnimKeyFrameInterpolate;
+    interpInfo.keyFrameAddCB = RpHAnimKeyFrameAdd;
+    interpInfo.keyFrameMulRecipCB = RpHAnimKeyFrameMulRecip;
     interpInfo.keyFrameStreamReadCB = RpHAnimKeyFrameStreamRead;
     interpInfo.keyFrameStreamWriteCB = RpHAnimKeyFrameStreamWrite;
     interpInfo.keyFrameStreamGetSizeCB = RpHAnimKeyFrameStreamGetSize;

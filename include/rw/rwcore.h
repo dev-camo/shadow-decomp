@@ -1656,6 +1656,49 @@ RwReal _rwInvSqrt(RwReal num);                      /* 1 / sqrt(x) */
 RwReal RwV3dNormalize(RwV3d *out, const RwV3d *in); /* normalizes, returning the length */
 RwReal RwV3dLength(const RwV3d *in);                /* the length of a vector */
 
+/* Vector arithmetic. The debug build that the names come from (see the top of this file) has
+ * functions for it; this build has the steps in place, so they are macros, which evaluate their
+ * arguments more than once: with functions, which evaluate them once, fn_800221A8 and fn_80024AC8
+ * (USA (GUPE8P)) are 37 and 60 instructions shorter than the original. out may be an operand of all
+ * but the cross product. */
+#define RwV3dAdd(out, ina, inb)                                                                    \
+    do {                                                                                           \
+        (out)->x = (ina)->x + (inb)->x;                                                            \
+        (out)->y = (ina)->y + (inb)->y;                                                            \
+        (out)->z = (ina)->z + (inb)->z;                                                            \
+    } while (0)
+#define RwV3dSub(out, ina, inb)                                                                    \
+    do {                                                                                           \
+        (out)->x = (ina)->x - (inb)->x;                                                            \
+        (out)->y = (ina)->y - (inb)->y;                                                            \
+        (out)->z = (ina)->z - (inb)->z;                                                            \
+    } while (0)
+#define RwV3dScale(out, in, scalar)                                                                \
+    do {                                                                                           \
+        (out)->x = (in)->x * (scalar);                                                             \
+        (out)->y = (in)->y * (scalar);                                                             \
+        (out)->z = (in)->z * (scalar);                                                             \
+    } while (0)
+#define RwV3dNegate(out, in)                                                                       \
+    do {                                                                                           \
+        (out)->x = -(in)->x;                                                                       \
+        (out)->y = -(in)->y;                                                                       \
+        (out)->z = -(in)->z;                                                                       \
+    } while (0)
+#define RwV3dIncrementScaled(out, in, scalar)                                                      \
+    do {                                                                                           \
+        (out)->x += (in)->x * (scalar);                                                            \
+        (out)->y += (in)->y * (scalar);                                                            \
+        (out)->z += (in)->z * (scalar);                                                            \
+    } while (0)
+#define RwV3dCrossProduct(out, ina, inb)                                                           \
+    do {                                                                                           \
+        (out)->x = (ina)->y * (inb)->z - (ina)->z * (inb)->y;                                      \
+        (out)->y = (ina)->z * (inb)->x - (ina)->x * (inb)->z;                                      \
+        (out)->z = (ina)->x * (inb)->y - (ina)->y * (inb)->x;                                      \
+    } while (0)
+#define RwV3dDotProduct(ina, inb) ((ina)->x * (inb)->x + (ina)->y * (inb)->y + (ina)->z * (inb)->z)
+
 /* whether a triangle meets a box */
 RwBool RtIntersectionBBoxTriangle(const RwBBox *bbox, const RwV3d *v0, const RwV3d *v1,
                                   const RwV3d *v2);
