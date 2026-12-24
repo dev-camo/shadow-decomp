@@ -87,6 +87,10 @@ class CLIGHT : public Sonicteam::System::Singleton<CLIGHT> {
     /* Reads the light file at path into entries, or into m_regTable when entries is null: at most
      * 16 entries, fewer when the file is shorter. Returns false when the file cannot be read. */
     bool LoadLightData(REGLIGHT_STRUCT *entries, char *path);
+    /* Copies 16 entries from data to the start of the table; null stands for the table itself, with
+     * which nothing is copied. Expanded in LoadStageLights, where the comparison of the table with
+     * itself is left of it (USA (GUPE8P) 0x8004875C, PS2 release (SLUS-21261) 0x46AD74). */
+    void AssignData(REGLIGHT_STRUCT *data);
     /* Creates the ambient and the directional light, selects entry 4 as the default and applies it,
      * clears the players' entries and removes the lights from any world. Returns false, keeping no
      * light, when either light cannot be allocated. */
@@ -102,6 +106,13 @@ class CLIGHT : public Sonicteam::System::Singleton<CLIGHT> {
     void DestroyRegularLight();
     /* Deletes lights 2 to 7. */
     void DestroyAllSPLight();
+    /* Deletes all lights. Expanded in StageManager::fn_801773AC: in the PS2 release the accessor
+     * stays a call there (0x2F9C18), as it does in the object expression of an expanded function
+     * only; the next function (0x2F9C50) has it expanded. */
+    void DestroyAllLight() {
+        DestroyRegularLight();
+        DestroyAllSPLight();
+    }
     /* Selects entry index when it lies in 0..16. */
     void SetCurrentNum(s8 index);
     /* Unless entry index is the one applied last, sets the colours of lights 0 and 1 and the
@@ -111,8 +122,8 @@ class CLIGHT : public Sonicteam::System::Singleton<CLIGHT> {
     void SetRegTableColor(s8 index, RwRGBAReal *color);
     /* Sets the angles of entry index, truncated to whole degrees (index is not checked). */
     void SetRegTableAngle(s8 index, f32 angleX, f32 angleY);
-    /* The functions below pass a call to light index (index is not checked) and return false when
-     * there is no such light or the light rejects the call. */
+    /* The next three functions pass a call to light index (index is not checked) and return false
+     * when there is no such light or the light rejects the call. */
     bool SetColor(s8 index, RwRGBAReal *color);
     bool SetAngle(s8 index, f32 angleX, f32 angleY);
     bool SetPosition(s8 index, RwV3d *position);
@@ -128,8 +139,28 @@ class CLIGHT : public Sonicteam::System::Singleton<CLIGHT> {
     /* Stores index as the entry of player when it lies in 0..16 (player is not checked). Called for
      * player 0 by LightColli. */
     void SetCurrentNumPlayer(s8 player, s8 index);
-    /* Selects the default entry and applies it. */
-    void SetLightDefault();
+    /* Goes back to the default entry and to all lights in their worlds, after drawing with
+     * IgnoreLight.
+     *
+     * This function and the next two, which it calls, are not in this game's executables: nothing
+     * else calls them, and the linker drops them. They are in the binary of Sonic Heroes,
+     * EndIgnoreLight as one of the last functions of the file. That it was there in this game too
+     * shows in the place of SetLightDefault's copy (USA (GUPE8P) 0x80047780): the compiler puts it
+     * behind the first function that calls it, and in front of it no function of this file is left.
+     * (world is not used.) */
+    void EndIgnoreLight(RpWorld *world);
+    /* Puts every light back into the world that Enable put it into last (RP_Light::m_world, which
+     * no constructor sets). */
+    void RestoreAll();
+    /* Sets the flags (RpLightFlag) of light index, if any (index is not checked). */
+    void SetFlag(s8 index, RwUInt32 flag);
+
+    /* Selects the default entry and applies it. The files that draw call a copy of it, but in the
+     * PS2 release it is expanded in them (0x351598 to 0x3515B0, for example). */
+    void SetLightDefault() {
+        SetCurrentNum(m_defaultNum);
+        SetLightCurrent();
+    }
 
     /* Applies the entry that SetCurrentNum selected. */
     void SetLightCurrent() {
@@ -140,8 +171,10 @@ class CLIGHT : public Sonicteam::System::Singleton<CLIGHT> {
      * Matching workaround: three inferred inline members (names inferred); no release has a copy.
      * UnkLightAnim_80048A44's constructor reads the index before it calls Instance() (USA (GUPE8P)
      * 0x80048C1C, 0x80048C44 and 0x80048CC0), as the compiler does for the argument of an inline
-     * function but not in the plain form, an index of the array itself. Revisit when a release with
-     * copies turns up. */
+     * function but not in the plain form, an index of the array itself. The PS2 release
+     * (SLUS-21261) reads it first as well (0x46B234, 0x46B284 and 0x46B2C8), and in front of
+     * GetLight Instance() stays a call there (0x46B214 and 0x46B2A0), as it does in front of an
+     * expanded function only. Revisit when a release with copies turns up. */
     RP_Light *GetLight(int index) {
         return m_lights[index];
     }
