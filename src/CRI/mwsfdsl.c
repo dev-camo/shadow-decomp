@@ -15,5 +15,5 @@ void MWSFLSC_SetFlowLimit(MWPLY mwply, Sint32 nsct) {
 
 /* Whether the load scheduler is in its error state. */
 Bool MWSFLSC_IsFsStatErr(LSC lsc) {
-    return LSC_GetStat(lsc) == LSC_STAT_ERROR;
+    return LSC_GetStat(lsc) == LSC_STAT_ERR;
 }

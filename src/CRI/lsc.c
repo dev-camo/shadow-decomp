@@ -1,32 +1,23 @@
-/* CRI LSC load scheduler (lsc.c, LSC/GC Ver.2.22): queues up to 16 file ranges on one ADX
- * stream controller so several files stream back to back into one ring buffer.
+/* CRI LSC (lsc.c): the functions of the load scheduler.
  *
- * Function order and names follow the newer CRI lsc.c in the Street Fighter III 3rd Strike
- * decompilation; bodies follow the RE4 and Mortal Kombat: Deception GameCube decompilations.
- * The file is compiled with deferred inlining, so MWCC emits the functions in reverse order
- * (LSC_SetLpFlg first) and Stop/Start/Destroy inline the functions they call. Each function has
- * its own error code, numbered in source order (E2005012801..22); the functions behind codes 08
- * and 11..18 and 21 are stripped from the game and represented by literal-order stand-ins.
- */
-
+ * Nothing in this game calls LSC_Pause, LSC_GetStmId, LSC_GetStmFname, LSC_GetStmStat,
+ * LSC_GetStmRdSct, LSC_GetFlowLimit or LSC_EntryChgStatFunc, so the linker dropped them. The
+ * messages of the first six are still there, and so are the variables that the last one sets. */
 #include <string.h>
 
 #include "CRI/lsc.h"
 
-/* Status callback installed by LSC_EntryChgStatFunc (not present in this game). With deferred
- * inlining MWCC lays out .bss in reverse declaration order, so these are declared last-first.
- */
-void *lsc_stat_obj2;
-void *lsc_stat_obj1;
-void (*lsc_stat_func)(void *obj1, void *obj2);
+LSC_STATFN lsc_stat_func = NULL;
+void *lsc_stat_obj1 = NULL;
+void *lsc_stat_obj2 = NULL;
 
-/* First unused scheduler, null when all 32 are in use. */
-static inline LSC lsc_Alloc(void) {
-    LSC lsc = 0;
+LSC lsc_Alloc(void) {
+    LSC lsc;
     Sint32 i;
 
-    for (i = 0; i < LSC_MAX_OBJ; i++) {
-        if (lsc_obj[i].used == 0) {
+    lsc = NULL;
+    for (i = 0; i < LSC_OBJ_MAX; i++) {
+        if (lsc_obj[i].used == FALSE) {
             lsc = &lsc_obj[i];
             break;
         }
@@ -34,236 +25,307 @@ static inline LSC lsc_Alloc(void) {
     return lsc;
 }
 
-/* Creates a scheduler feeding stream joint sj; the refill threshold is 80% of its size. */
 LSC LSC_Create(SJ sj) {
     LSC lsc;
-    Sint32 msk;
+    LSC_CRS crs;
     Sint32 i;
 
-    if (sj == 0) {
+    if (sj == NULL) {
         LSC_CallErrFunc("E2005012801: Illigal parameter=sj (LSC_Create)\n");
-        return 0;
+        return NULL;
     }
-    LSC_LockCrs(&msk);
+    LSC_LockCrs(&crs);
     lsc = lsc_Alloc();
-    if (lsc == 0) {
+    if (lsc == NULL) {
         LSC_CallErrFunc("E2005012802: Not enough instance (LSC_Create)\n");
     } else {
         lsc->sj = sj;
         lsc->stat = LSC_STAT_STOP;
-        lsc->bufsize = SJ_GetNumData(sj, SJ_LIN_FREE) + SJ_GetNumData(sj, SJ_LIN_DATA);
-        lsc->min_val = lsc->bufsize * 8 / 10;
-        for (i = 0; i < LSC_MAX_ENTRY; i++) {
-            lsc->tbl[i].stat = LSC_ENT_WAIT;
+        lsc->bsize = SJ_GetNumData(sj, SJ_LIN_FREE) + SJ_GetNumData(sj, SJ_LIN_DATA);
+        lsc->bufmin = lsc->bsize * 8 / 10;
+        for (i = 0; i < LSC_STM_MAX; i++) {
+            lsc->sinfo[i].stat = LSC_STM_STAT_WAIT;
         }
-        lsc->used = 1;
+        lsc->used = TRUE;
     }
-    LSC_UnlockCrs(&msk);
+    LSC_UnlockCrs(&crs);
     return lsc;
 }
 
-/* Stops and clears the scheduler. */
 void LSC_Destroy(LSC lsc) {
-    if (lsc != 0) {
+    if (lsc != NULL) {
         LSC_Stop(lsc);
-        lsc->used = 0;
+        lsc->used = FALSE;
         memset(lsc, 0, sizeof(LSC_OBJ));
     }
 }
 
-/* The ADX stream controller the scheduler drives. */
 void LSC_SetStmHndl(LSC lsc, ADXSTM stm) {
-    lsc->stm = stm;
+    lsc->fp = stm;
 }
 
-/* Queues a file range after the previous entries and returns its id (-1 when the queue is
- * full); the file name is checksummed so a changed string is detected at load time.
- */
+/* Puts nsct sectors of a file, from ofst on, at the end of the list and returns a number for them,
+ * or -1 when the list is full. The name has to stay where it is until the file is loaded,
+ * unchanged: see lsc_StatWait. */
 Sint32 LSC_EntryFileRange(LSC lsc, Char8 *fname, void *dir, Sint32 ofst, Sint32 nsct) {
-    LSC_ENTRY *ent;
-    Sint32 id;
+    LSC_SINFO *sinfo;
+    Sint32 sid;
+    Sint32 pre_sid;
     Uint32 len;
     Uint32 i;
-    Uint32 prev;
 
-    if (lsc == 0) {
+    if (lsc == NULL) {
         LSC_CallErrFunc("E2005012803: Illigal parameter lsc=NULL\n");
         return -1;
     }
-    if (lsc->num_stm >= LSC_MAX_ENTRY) {
+    if (lsc->nstm >= LSC_STM_MAX) {
         return -1;
     }
-    if (fname == 0) {
+    if (fname == NULL) {
         LSC_CallErrFunc("E2005012804: Illigal parameter fname=%s\n", fname);
         return -1;
     }
-    prev = lsc->tbl[(lsc->wr_idx + (LSC_MAX_ENTRY - 1)) % LSC_MAX_ENTRY].id;
-    id = (prev == LSC_ID_MAX) ? 0 : prev + 1;
-    ent = &lsc->tbl[lsc->wr_idx];
-    ent->id = id;
-    ent->fname = fname;
-    len = strlen(fname);
-    ent->fname_sum = 0;
-    for (i = 0; i < len; i++) {
-        ent->fname_sum += (Uint8)fname[i];
+    pre_sid = lsc->sinfo[(lsc->wpos + (LSC_STM_MAX - 1)) % LSC_STM_MAX].sid;
+    if (pre_sid == 0x7FFFFFFF) {
+        sid = 0;
+    } else {
+        sid = pre_sid + 1;
     }
-    ent->ofst = ofst;
-    ent->nsct = nsct;
-    ent->dir = dir;
-    ent->stat = LSC_ENT_WAIT;
-    ent->pos = 0;
-    lsc->num_stm++;
-    lsc->wr_idx = (lsc->wr_idx + 1) % LSC_MAX_ENTRY;
-    if (lsc->stat == LSC_STAT_PREP) {
+    sinfo = &lsc->sinfo[lsc->wpos];
+    sinfo->sid = sid;
+    sinfo->fname = fname;
+    len = strlen(fname);
+    sinfo->fname_sum = 0;
+    for (i = 0; i < len; i++) {
+        sinfo->fname_sum += (Uint8)fname[i];
+    }
+    sinfo->ofst = ofst;
+    sinfo->fsct = nsct;
+    sinfo->dir = dir;
+    sinfo->stat = LSC_STM_STAT_WAIT;
+    sinfo->rdsct = 0;
+    lsc->nstm++;
+    lsc->wpos = (lsc->wpos + 1) % LSC_STM_MAX;
+    if (lsc->stat == LSC_STAT_WAIT) {
         lsc->stat = LSC_STAT_EXEC;
     }
-    return id;
+    return sid;
 }
 
-/* Empties the queue of a stopped scheduler. */
+/* Empties the list, if the scheduler is stopped. */
 void LSC_ResetEntry(LSC lsc) {
-    if (lsc == 0) {
+    if (lsc == NULL) {
         LSC_CallErrFunc("E2005012805: Illigal parameter lsc=NULL\n");
         return;
     }
     if (lsc->stat == LSC_STAT_STOP) {
-        lsc->wr_idx = 0;
-        lsc->rd_idx = 0;
-        lsc->num_stm = 0;
+        lsc->wpos = 0;
+        lsc->rpos = 0;
+        lsc->nstm = 0;
     }
 }
 
-/* Restarts the scheduler: EXEC when entries are queued, PREP otherwise. */
 void LSC_Start(LSC lsc) {
-    Sint32 msk;
+    LSC_CRS crs;
 
-    if (lsc == 0) {
+    if (lsc == NULL) {
         LSC_CallErrFunc("E2005012806: Illigal parameter lsc=NULL\n");
         return;
     }
-    LSC_LockCrs(&msk);
+    LSC_LockCrs(&crs);
     if (lsc->stat != LSC_STAT_STOP) {
         LSC_Stop(lsc);
     }
-    if (lsc->num_stm > 0) {
+    if (lsc->nstm > 0) {
         lsc->stat = LSC_STAT_EXEC;
     } else {
-        lsc->stat = LSC_STAT_PREP;
+        lsc->stat = LSC_STAT_WAIT;
     }
-    LSC_UnlockCrs(&msk);
+    LSC_UnlockCrs(&crs);
 }
 
-/* Stops the stream controller if this scheduler started it and clears the queue. */
 void LSC_Stop(LSC lsc) {
-    if (lsc == 0) {
+    if (lsc == NULL) {
         LSC_CallErrFunc("E2005012807: Illigal parameter lsc=NULL\n");
         return;
     }
     if (lsc->stat != LSC_STAT_STOP) {
         lsc->stat = LSC_STAT_STOP;
-        if (lsc->stm != 0 && lsc->stm_start == 1) {
-            ADXSTM_Stop(lsc->stm);
-            lsc->stm_start = 0;
+        if (lsc->fp != NULL && lsc->rdflg == 1) {
+            ADXSTM_Stop(lsc->fp);
+            lsc->rdflg = 0;
         }
-        lsc->cur_nsct = 0;
+        lsc->fsct = 0;
         LSC_ResetEntry(lsc);
-        lsc->x34 = 0;
+        lsc->errcnt = 0;
     }
 }
 
-/* Matching workaround: stand-in for a function the linker stripped from the game. The body is not
- * the original's. Its error code E2005012808 falls in the numbering gap of the surviving functions
- * and no surviving function uses its message; storing the address keeps the reference. Without it
- * the message is missing from .rodata (measured by compiling without it). Revisit when the
- * stripped code is known. */
-static void lsc_RodataOrder08(const Char8 **out) {
-    out[0] = "E2005012808: Illigal parameter lsc=NULL\n";
+/* sw: 1 pauses, anything else goes on. (PS2 0x151CA0) */
+void LSC_Pause(LSC lsc, Sint32 sw) {
+    if (lsc == NULL) {
+        LSC_CallErrFunc("E2005012808: Illigal parameter lsc=NULL\n");
+        return;
+    }
+    if (sw == 1) {
+        lsc->pause = TRUE;
+    } else {
+        lsc->pause = FALSE;
+    }
 }
 
-/* Scheduler server pass: lsc_ExecHndl on every live scheduler, under the lock. */
 void LSC_ExecServer(void) {
-    Sint32 msk;
+    LSC_CRS crs;
     LSC lsc;
     Sint32 i;
 
-    LSC_LockCrs(&msk);
-    for (i = 0; i < LSC_MAX_OBJ; i++) {
+    LSC_LockCrs(&crs);
+    for (i = 0; i < LSC_OBJ_MAX; i++) {
         lsc = &lsc_obj[i];
-        if (lsc->used == 1) {
+        if (lsc->used == TRUE) {
             lsc_ExecHndl(lsc);
         }
     }
-    LSC_UnlockCrs(&msk);
+    LSC_UnlockCrs(&crs);
 }
 
-/* Scheduler state (LSC_STAT_*). */
+/* LSC_STAT_* */
 Sint32 LSC_GetStat(LSC lsc) {
-    if (lsc == 0) {
+    if (lsc == NULL) {
         LSC_CallErrFunc("E2005012809: Illigal parameter lsc=NULL\n");
         return -1;
     }
     return lsc->stat;
 }
 
-/* Entries still queued (including the one loading). */
+/* Number of files that are not loaded yet. */
 Sint32 LSC_GetNumStm(LSC lsc) {
-    if (lsc == 0) {
+    if (lsc == NULL) {
         LSC_CallErrFunc("E2005012810: Illigal parameter lsc=NULL\n");
         return -1;
     }
-    return lsc->num_stm;
+    return lsc->nstm;
 }
 
-/* Matching workaround: stand-in for four functions the linker stripped from the game. The body is
- * not the original's. Their error codes E2005012811..18 fall in the numbering gap and no surviving
- * function uses their messages. Deferred inlining emits the four last-first, so this never-called
- * function refers to their message pairs in that order; storing the addresses keeps the
- * references. Without it these literals are missing from .rodata (measured by compiling without
- * it). Revisit when the stripped code is known. */
-static void lsc_RodataOrder11(const Char8 **out) {
-    out[0] = "E2005012817: Illigal parameter lsc=NULL\n";
-    out[1] = "E2005012818: Can not find stream ID =%d\n";
-    out[2] = "E2005012815: Illigal parameter lsc=NULL\n";
-    out[3] = "E2005012816: Can not find stream ID =%d\n";
-    out[4] = "E2005012813: Illigal parameter lsc=NULL\n";
-    out[5] = "E2005012814: Can not find stream ID =%d\n";
-    out[6] = "E2005012811: Illigal parameter lsc=NULL\n";
-    out[7] = "E2005012812: Illigal parameter no=%d\n";
+/* The number (see LSC_EntryFileRange) of a file in the list. (PS2 0x151DA0) */
+Sint32 LSC_GetStmId(LSC lsc, Sint32 no) {
+    if (lsc == NULL) {
+        LSC_CallErrFunc("E2005012811: Illigal parameter lsc=NULL\n");
+        return -1;
+    }
+    if (no < 0 || no >= lsc->nstm) {
+        LSC_CallErrFunc("E2005012812: Illigal parameter no=%d\n", no);
+        return -1;
+    }
+    return lsc->sinfo[(lsc->rpos + no) % LSC_STM_MAX].sid;
 }
 
-/* Refill threshold for the stream controller. */
+/* (PS2 0x151E30) */
+Char8 *LSC_GetStmFname(LSC lsc, Sint32 sid) {
+    Sint32 i;
+
+    if (lsc == NULL) {
+        LSC_CallErrFunc("E2005012813: Illigal parameter lsc=NULL\n");
+        return NULL;
+    }
+    for (i = 0; i < LSC_STM_MAX; i++) {
+        if (lsc->sinfo[i].sid == sid) {
+            break;
+        }
+    }
+    if (i == LSC_STM_MAX) {
+        LSC_CallErrFunc("E2005012814: Can not find stream ID =%d\n", sid);
+        return NULL;
+    }
+    return lsc->sinfo[i].fname;
+}
+
+/* LSC_STM_STAT_* (PS2 0x151EC8) */
+Sint32 LSC_GetStmStat(LSC lsc, Sint32 sid) {
+    Sint32 i;
+
+    if (lsc == NULL) {
+        LSC_CallErrFunc("E2005012815: Illigal parameter lsc=NULL\n");
+        return -1;
+    }
+    for (i = 0; i < LSC_STM_MAX; i++) {
+        if (lsc->sinfo[i].sid == sid) {
+            break;
+        }
+    }
+    if (i == LSC_STM_MAX) {
+        LSC_CallErrFunc("E2005012816: Can not find stream ID =%d\n", sid);
+        return -1;
+    }
+    return lsc->sinfo[i].stat;
+}
+
+/* Sectors loaded. (PS2 0x151F60) */
+Sint32 LSC_GetStmRdSct(LSC lsc, Sint32 sid) {
+    Sint32 i;
+
+    if (lsc == NULL) {
+        LSC_CallErrFunc("E2005012817: Illigal parameter lsc=NULL\n");
+        return 0;
+    }
+    for (i = 0; i < LSC_STM_MAX; i++) {
+        if (lsc->sinfo[i].sid == sid) {
+            break;
+        }
+    }
+    if (i == LSC_STM_MAX) {
+        LSC_CallErrFunc("E2005012818: Can not find stream ID =%d\n", sid);
+        return 0;
+    }
+    return lsc->sinfo[i].rdsct;
+}
+
+/* Loads when the joint has less than min_val bytes. */
 void LSC_SetFlowLimit(LSC lsc, Sint32 min_val) {
-    if (lsc == 0) {
+    if (lsc == NULL) {
         LSC_CallErrFunc("E2005012819: Illigal parameter lsc=NULL\n");
         return;
     }
-    if (min_val < 0 || min_val > lsc->bufsize) {
-        LSC_CallErrFunc("E2005012820: Illigal parameter min_val=%d\n", (int)min_val);
+    if (min_val < 0 || min_val > lsc->bsize) {
+        LSC_CallErrFunc("E2005012820: Illigal parameter min_val=%d\n", min_val);
         return;
     }
-    lsc->min_val = min_val;
+    lsc->bufmin = min_val;
 }
 
-/* Matching workaround: stand-in for a function the linker stripped from the game. The body is not
- * the original's. Its error code E2005012821 falls in the numbering gap and no surviving function
- * uses its message; storing the address keeps the reference. Without it the message is missing
- * from .rodata (measured by compiling without it). Revisit when the stripped code is known. */
-static void lsc_RodataOrder21(const Char8 **out) {
-    out[0] = "E2005012821: Illigal parameter lsc=NULL\n";
+/* (PS2 0x152060) */
+Sint32 LSC_GetFlowLimit(LSC lsc) {
+    if (lsc == NULL) {
+        LSC_CallErrFunc("E2005012821: Illigal parameter lsc=NULL\n");
+        return -1;
+    }
+    return lsc->bufmin;
 }
 
-/* Calls the status callback when a scheduler's queue runs empty. */
+/* The function is called when the last file is loaded. (PS2 0x152090) */
+void LSC_EntryChgStatFunc(LSC_STATFN statfn, void *obj1, void *obj2) {
+    if (statfn == NULL) {
+        lsc_stat_func = NULL;
+        lsc_stat_obj1 = NULL;
+        lsc_stat_obj2 = NULL;
+    } else {
+        lsc_stat_func = statfn;
+        lsc_stat_obj1 = obj1;
+        lsc_stat_obj2 = obj2;
+    }
+}
+
 void LSC_CallStatFunc(void) {
-    if (lsc_stat_func != 0) {
+    if (lsc_stat_func != NULL) {
         lsc_stat_func(lsc_stat_obj1, lsc_stat_obj2);
     }
 }
 
-/* Sets whether the scheduler requeues each finished range (loop playback). */
+/* flg: 1 loads the files of the list again and again. */
 void LSC_SetLpFlg(LSC lsc, Sint32 flg) {
-    if (lsc == 0) {
+    if (lsc == NULL) {
         LSC_CallErrFunc("E2005012822: Illigal parameter lsc=NULL\n");
         return;
     }
-    lsc->loop_flag = flg;
+    lsc->lpflg = flg;
 }

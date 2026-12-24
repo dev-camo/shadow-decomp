@@ -90,9 +90,9 @@ void ADXT_Init(void) {
         ADXRNA_EntryErrFunc(adxini_rnaerr_cbfn, 0);
         LSC_EntryErrFunc(adxini_lscerr_cbfn, 0);
         memset(adxt_obj, 0, sizeof(adxt_obj));
-        SVM_SetCbSvrId(2, 1, adxt_exec_tsvr, 0, "adxt_exec_tsvr");
-        adxt_svr_fs_id = SVM_SetCbSvr(4, adxt_exec_fssvr, 0, "adxt_exec_fssvr");
-        adxt_svr_main_id = SVM_SetCbSvr(5, adxt_exec_main_thrd, 0, "adxt_exec_main_thrd");
+        SVM_SetCbSvrIdWithString(2, 1, adxt_exec_tsvr, 0, "adxt_exec_tsvr");
+        adxt_svr_fs_id = SVM_SetCbSvrWithString(4, adxt_exec_fssvr, 0, "adxt_exec_fssvr");
+        adxt_svr_main_id = SVM_SetCbSvrWithString(5, adxt_exec_main_thrd, 0, "adxt_exec_main_thrd");
         adxt_vsync_cnt = 0;
         adxt_output_mono_flag = 0;
         ADXT_SetDefSvrFreq(60);

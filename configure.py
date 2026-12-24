@@ -4463,53 +4463,18 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            Object(Matching, "CRI/lsc_err.c", extra_cflags=["-sdata 0"]),
-            Object(Matching, "CRI/lsc_crs.c"),
-            # Matching workaround: -inline auto,deferred. MWCC then emits the functions (and lays out .bss) in
-            # reverse order, as the original has them; revisit when the original unit's flags are found.
-            Object(
-                Matching,
-                "CRI/lsc.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                    "-inline auto,deferred",
-                ],
-            ),
-            # The build string lives in .rodata (-str readonly).
-            Object(
-                Matching,
-                "CRI/lsc_ini.c",
-                extra_cflags=["-sdata 0", "-sdata2 0", "-str readonly"],
-            ),
-            Object(
-                Matching,
-                "CRI/lsc_svr.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/lsc_err.c", cflags=cflags_cri),
+            Object(Matching, "CRI/lsc_crs.c", cflags=cflags_cri),
+            Object(Matching, "CRI/lsc.c", cflags=cflags_cri),
+            Object(Matching, "CRI/lsc_ini.c", cflags=cflags_cri),
+            Object(Matching, "CRI/lsc_svr.c", cflags=cflags_cri),
             Object(Matching, "CRI/sj_crs.c", cflags=cflags_cri),
             Object(Matching, "CRI/sj_mem.c", cflags=cflags_cri),
             Object(Matching, "CRI/sj_rbf.c", cflags=cflags_cri),
             Object(Matching, "CRI/sj_uni.c", cflags=cflags_cri),
             Object(Matching, "CRI/sj_utl.c", cflags=cflags_cri),
             Object(Matching, "CRI/sj_err.c", cflags=cflags_cri),
-            Object(
-                Matching,
-                "CRI/svm.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/svm.c", cflags=cflags_cri),
             # Const pointer data stays out of small data (-sdata2 0).
             Object(
                 Matching,
