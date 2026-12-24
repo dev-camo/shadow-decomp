@@ -132,7 +132,7 @@ void ADXF_Ocbi(void *addr, Uint32 nbyte);
 /* adx_fs.c */
 Sint32 ADXF_LoadPartitionNw(Sint32 ptid, const Char8 *fname, void *dir, void *ptinfo);
 Sint32 ADXF_GetPtStat(Sint32 ptid);
-ADXF ADXF_Open(const Char8 *fname, void *dir);
+ADXF ADXF_Open(const Char8 *fname, void *atr);
 void ADXF_CloseAll(void);
 Sint32 ADXF_ReadSj32(ADXF adxf, Sint32 nsct, SJ sj);
 Sint32 ADXF_StopNw(ADXF adxf);

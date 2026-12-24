@@ -70,8 +70,7 @@ static void sfxzmv_InitLibWork(void);
 static SFXZ_OBJ *sfxzmv_SearchFreeHn(void);
 static void sfxzmv_InitHn(SFXZ_OBJ *sfxz);
 static void sfxzmv_SetTagGrp(SFXZ_OBJ *sfxz);
-static void sfxzmv_GetZfrmInf(SFXZ_OBJ *sfxz, const Char8 *tag, const Char8 *endtag, Sint8 **ptr,
-                              Sint32 *len);
+static void sfxzmv_GetZfrmInf(SFXZ_OBJ *sfxz, Char8 *tag, Char8 *endtag, Sint8 **ptr, Sint32 *len);
 static void sfxzmv_MakeCnvZTbl(SFXZ_OBJ *sfxz, Uint32 zorg_min, Uint32 zorg_max, void *tbl);
 static void sfxzmv_MakeOrgZ32Tbl(SFXZ_OBJ *sfxz, Uint32 zorg_min, Uint32 zorg_max, Uint32 *tbl);
 static void sfxzmv_MakeOrgZ32TblByCCIR(SFXZ_OBJ *sfxz, Uint32 zorg_min, Uint32 zorg_max,
@@ -209,8 +208,7 @@ void SFXZ_GetZfrmRange(SFXZ_OBJ *sfxz, Sint32 frmno, Uint32 *zorg_min, Uint32 *z
 }
 
 /* Looks for a tag in the "ZMVFRM" information. */
-static void sfxzmv_GetZfrmInf(SFXZ_OBJ *sfxz, const Char8 *tag, const Char8 *endtag, Sint8 **ptr,
-                              Sint32 *len) {
+static void sfxzmv_GetZfrmInf(SFXZ_OBJ *sfxz, Char8 *tag, Char8 *endtag, Sint8 **ptr, Sint32 *len) {
     SJCK inf;
     SJCK out;
 

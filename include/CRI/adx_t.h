@@ -187,12 +187,12 @@ Sint32 ADXT_GetOutPan(ADXT adxt, Sint32 ch);
 void ADXT_SetOutVol(ADXT adxt, Sint32 vol);
 Sint32 ADXT_GetOutVol(ADXT adxt);
 void ADXT_SetSvrFreq(ADXT adxt, Sint32 freq);
-void ADXT_SetReloadTime(ADXT adxt, Float32 time, Sint32 nch, Sint32 sfreq);
+void ADXT_SetReloadTime(ADXT adxt, float time, Sint32 nch, Sint32 sfreq);
 void ADXT_ResetReloadTime(ADXT adxt);
 void ADXT_SetReloadSct(ADXT adxt, Sint32 minsct);
 Sint32 ADXT_GetNumSctIbuf(ADXT adxt);
 Sint32 ADXT_GetNumSmplObuf(ADXT adxt, Sint32 chno);
-Float32 ADXT_GetIbufRemainTime(ADXT adxt);
+float ADXT_GetIbufRemainTime(ADXT adxt);
 Sint32 ADXT_IsIbufSafety(ADXT adxt);
 void ADXT_SetAutoRcvr(ADXT adxt, Sint32 rmode);
 Sint32 ADXT_IsCompleted(ADXT adxt);
@@ -213,12 +213,12 @@ void ADXT_SetTimeOfst(ADXT adxt, Sint32 ofst);
 void ADXT_SetLnkSw(ADXT adxt, Sint32 sw);
 Sint32 ADXT_GetDecNumSmpl(ADXT adxt);
 Sint32 ADXT_GetDecDtLen(ADXT adxt);
-void ADXT_SetCbDec(ADXT adxt, ADXB_DECODE_FUNC func, void *obj);
-Bool ADXT_IsHeader(Sint8 *adr, Sint32 siz, Sint32 *hdrsiz);
-Bool ADXT_IsEndcode(Sint8 *adr, Sint32 siz, Sint32 *endsiz);
+void ADXT_SetCbDec(ADXT adxt, void (*func)(void *obj, Sint32 ibyte, Sint32 obyte), void *obj);
+Sint32 ADXT_IsHeader(Sint8 *adr, Sint32 siz, Sint32 *hdrsiz);
+Sint32 ADXT_IsEndcode(Sint8 *adr, Sint32 siz, Sint32 *endsiz);
 Sint32 ADXT_InsertSilence(ADXT adxt, Sint32 nch, Sint32 nsmpl);
 void ADXT_SetOutputMono(Sint32 flag);
-void ADXT_SetKeyString(ADXT adxt, const Char8 *str);
+void ADXT_SetKeyString(ADXT adxt, Char8 *str);
 
 /* adx_tlk2.c */
 void ADXT_StartAfs(ADXT adxt, Sint32 patid, Sint32 fid);
@@ -233,12 +233,12 @@ void SFA_Finish(void);
 
 /* adx_lsc.c */
 void ADXT_EntryFname(ADXT adxt, Char8 *fname);
-void ADXT_EntryFnameRange(ADXT adxt, Char8 *fname, Sint32 ofst, Sint32 nsct);
+void ADXT_EntryFnameRange(ADXT adxt, Char8 *fname, Sint32 ofst_sct, Sint32 range_sct);
 void ADXT_EntryAfs(ADXT adxt, Sint32 patid, Sint32 fid);
 void ADXT_StartSeamless(ADXT adxt);
 void ADXT_SetSeamlessLp(ADXT adxt, Sint32 flg);
 void ADXT_StartFnameLp(ADXT adxt, Char8 *fname);
-void ADXT_StartFnameRangeLp(ADXT adxt, Char8 *fname, Sint32 ofst, Sint32 nsct);
+void ADXT_StartFnameRangeLp(ADXT adxt, Char8 *fname, Sint32 ofst_sct, Sint32 range_sct);
 void ADXT_StartAfsLp(ADXT adxt, Sint32 patid, Sint32 fid);
 void ADXT_ReleaseSeamless(ADXT adxt);
 Sint32 ADXT_GetNumFiles(ADXT adxt);

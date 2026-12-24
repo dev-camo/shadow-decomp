@@ -20,12 +20,12 @@
 #include "CRI/sj.h"
 
 static void adxt_EntryFname(ADXT adxt, Char8 *fname);
-static void adxt_EntryFnameRange(ADXT adxt, Char8 *fname, Sint32 ofst, Sint32 nsct);
+static void adxt_EntryFnameRange(ADXT adxt, Char8 *fname, Sint32 ofst_sct, Sint32 range_sct);
 static void adxt_EntryAfs(ADXT adxt, Sint32 patid, Sint32 fid);
 static void adxt_StartSeamless(ADXT adxt);
 static void adxt_SetSeamlessLp(ADXT adxt, Sint32 flg);
 static void adxt_StartFnameLp(ADXT adxt, Char8 *fname);
-static void adxt_StartFnameRangeLp(ADXT adxt, Char8 *fname, Sint32 ofst, Sint32 nsct);
+static void adxt_StartFnameRangeLp(ADXT adxt, Char8 *fname, Sint32 ofst_sct, Sint32 range_sct);
 static void adxt_StartAfsLp(ADXT adxt, Sint32 patid, Sint32 fid);
 static Sint32 adxt_GetNumFiles(ADXT adxt);
 static void adxt_ResetEntry(ADXT adxt);
@@ -43,14 +43,14 @@ static void adxt_EntryFname(ADXT adxt, Char8 *fname) {
 }
 
 /* (PS2 0x13BB78) */
-void ADXT_EntryFnameRange(ADXT adxt, Char8 *fname, Sint32 ofst, Sint32 nsct) {
+void ADXT_EntryFnameRange(ADXT adxt, Char8 *fname, Sint32 ofst_sct, Sint32 range_sct) {
     ADXCRS_Enter();
-    adxt_EntryFnameRange(adxt, fname, ofst, nsct);
+    adxt_EntryFnameRange(adxt, fname, ofst_sct, range_sct);
     ADXCRS_Leave();
 }
 
-/* Enters nsct sectors of a file from ofst on. (PS2 0x13BBD8) */
-static void adxt_EntryFnameRange(ADXT adxt, Char8 *fname, Sint32 ofst, Sint32 nsct) {
+/* Enters range_sct sectors of a file from sector ofst_sct on. (PS2 0x13BBD8) */
+static void adxt_EntryFnameRange(ADXT adxt, Char8 *fname, Sint32 ofst_sct, Sint32 range_sct) {
     LSC lsc;
 
     lsc = adxt->lsc;
@@ -58,7 +58,7 @@ static void adxt_EntryFnameRange(ADXT adxt, Char8 *fname, Sint32 ofst, Sint32 ns
         ADXERR_CallErrFunc1("E02080848 adxt_EntryFnameRange: parameter error");
         return;
     }
-    if (LSC_EntryFileRange(lsc, fname, NULL, ofst, nsct) < 0) {
+    if (LSC_EntryFileRange(lsc, fname, NULL, ofst_sct, range_sct) < 0) {
         ADXERR_CallErrFunc2("E4063001:Can't entry file ", fname);
     }
 }
@@ -145,14 +145,14 @@ static void adxt_StartFnameLp(ADXT adxt, Char8 *fname) {
 }
 
 /* (PS2 0x13BF10) */
-void ADXT_StartFnameRangeLp(ADXT adxt, Char8 *fname, Sint32 ofst, Sint32 nsct) {
+void ADXT_StartFnameRangeLp(ADXT adxt, Char8 *fname, Sint32 ofst_sct, Sint32 range_sct) {
     ADXCRS_Enter();
-    adxt_StartFnameRangeLp(adxt, fname, ofst, nsct);
+    adxt_StartFnameRangeLp(adxt, fname, ofst_sct, range_sct);
     ADXCRS_Leave();
 }
 
 /* Plays the sectors of a file again and again. (PS2 0x13BF70) */
-static void adxt_StartFnameRangeLp(ADXT adxt, Char8 *fname, Sint32 ofst, Sint32 nsct) {
+static void adxt_StartFnameRangeLp(ADXT adxt, Char8 *fname, Sint32 ofst_sct, Sint32 range_sct) {
     LSC lsc;
 
     if (adxt == NULL || fname == NULL) {
@@ -161,7 +161,7 @@ static void adxt_StartFnameRangeLp(ADXT adxt, Char8 *fname, Sint32 ofst, Sint32 
     }
     lsc = adxt->lsc;
     LSC_Stop(lsc);
-    adxt_EntryFnameRange(adxt, fname, ofst, nsct);
+    adxt_EntryFnameRange(adxt, fname, ofst_sct, range_sct);
     LSC_SetLpFlg(lsc, 1);
     adxt_StartSeamless(adxt);
 }

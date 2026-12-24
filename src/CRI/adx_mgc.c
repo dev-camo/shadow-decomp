@@ -197,8 +197,8 @@ void adxm_mwidle_proc(void) {
 
 /* The only function that sets adxm_mwidle_sleep_cb. Nothing in this game calls it, so the linker
  * dropped it. */
-void ADXM_SetCbSleepMwIdle(void (*func)(void *obj), void *obj) {
-    adxm_mwidle_sleep_cb.func = func;
+void ADXM_SetCbSleepMwIdle(void (*fn)(void *obj), void *obj) {
+    adxm_mwidle_sleep_cb.func = fn;
     adxm_mwidle_sleep_cb.obj = obj;
 }
 

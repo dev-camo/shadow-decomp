@@ -36,7 +36,7 @@ Sint32 adxf_GetPtStatEx(Sint32 ptid);
 ADXF adxf_AllocAdxFs(void);
 ADXF adxf_CreateAdxFs(void);
 Sint32 adxf_SetFileInfoEx(ADXF adxf, const Char8 *fname, void *dir);
-ADXF adxf_Open(const Char8 *fname, void *dir);
+ADXF adxf_Open(const Char8 *fname, void *atr);
 Sint32 adxf_SetFileInfoRange(ADXF adxf, const Char8 *fname, void *dir, Sint32 ofst, Sint32 fnsct);
 ADXF adxf_OpenRange(const Char8 *fname, void *dir, Sint32 ofst, Sint32 fnsct);
 Sint32 adxf_SetAfsFileInfo(ADXF adxf, Sint32 ptid, Sint32 flid);
@@ -400,26 +400,26 @@ Sint32 adxf_SetFileInfoEx(ADXF adxf, const Char8 *fname, void *dir) {
     return ADXF_ERR_OK;
 }
 
-ADXF ADXF_Open(const Char8 *fname, void *dir) {
+ADXF ADXF_Open(const Char8 *fname, void *atr) {
     ADXF adxf;
 
     ADXCRS_Enter();
-    adxf = adxf_Open(fname, dir);
+    adxf = adxf_Open(fname, atr);
     ADXCRS_Leave();
     return adxf;
 }
 
 /* (PS2 0x139D08) */
-ADXF adxf_Open(const Char8 *fname, void *dir) {
+ADXF adxf_Open(const Char8 *fname, void *atr) {
     ADXF adxf;
 
-    adxf_SetCmdHstry(ADXF_CMD_OPEN, 0, (Sint32)fname, (Sint32)dir, -1);
+    adxf_SetCmdHstry(ADXF_CMD_OPEN, 0, (Sint32)fname, (Sint32)atr, -1);
     adxf = adxf_CreateAdxFs();
-    if (adxf != NULL && adxf_SetFileInfoEx(adxf, fname, dir) < 0) {
+    if (adxf != NULL && adxf_SetFileInfoEx(adxf, fname, atr) < 0) {
         adxf_Close(adxf);
         adxf = NULL;
     }
-    adxf_SetCmdHstry(ADXF_CMD_OPEN, 1, (Sint32)fname, (Sint32)dir, -1);
+    adxf_SetCmdHstry(ADXF_CMD_OPEN, 1, (Sint32)fname, (Sint32)atr, -1);
     return adxf;
 }
 
