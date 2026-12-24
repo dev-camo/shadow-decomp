@@ -84,20 +84,17 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001AF0C(boost::shared_ptr<P
             }
         }
     }
-    return path->field_0x34.size() != 0 || path->field_0x40.size() != 0;
+    return path->field_0x34.size() > 0 || path->field_0x40.size() > 0;
 }
 
 void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A830(boost::shared_ptr<PathData> from,
                                                              boost::shared_ptr<PathData> to,
                                                              bool fromStart, bool toStart) {
     if (fromStart) {
-        if (from->field_0x34.size() != 0) {
+        if (from->field_0x34.size() > 0) {
             field_0x38 = 1;
         }
-        bool toLinked = true;
-        if (to->field_0x34.size() == 0 && to->field_0x40.size() == 0) {
-            toLinked = false;
-        }
+        bool toLinked = to->field_0x34.size() > 0 || to->field_0x40.size() > 0;
         if (toStart) {
             to->field_0x34.fn_8001AE40(from, true, toStart);
             from->field_0x34.fn_8001AE40(to, true, toStart);
@@ -130,13 +127,10 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::fn_8001A830(boost::shared_ptr<P
             }
         }
     } else {
-        if (from->field_0x40.size() != 0) {
+        if (from->field_0x40.size() > 0) {
             field_0x38 = 1;
         }
-        bool toLinked = true;
-        if (to->field_0x34.size() == 0 && to->field_0x40.size() == 0) {
-            toLinked = false;
-        }
+        bool toLinked = to->field_0x34.size() > 0 || to->field_0x40.size() > 0;
         /* Original behaviour (USA 0x8001A830, Japan 0x8001A830, PAL 0x8001A830): unlike the
          * fromStart branch above, the !fromStart branch appends to to->field_0x40 when toStart
          * is true and to->field_0x34 when toStart is false (unexplained whether an original

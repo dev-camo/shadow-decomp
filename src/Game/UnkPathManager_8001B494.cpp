@@ -31,8 +31,8 @@ void UnkPathManager_8001B494::fn_8001E2DC(PathCtrl *path) {
          * (disc ID GUPP8P, 0x8001EA04) and the North American Xbox release (0x48078) test the first
          * size and fetch the path data again for the second one. What stood in the block was
          * compiled out of all three. Revisit when a build that keeps it turns up. */
-        if (path->fn_80016B48()->field_0x34.size() != 0 ||
-            path->fn_80016B48()->field_0x40.size() != 0) {
+        if (path->fn_80016B48()->field_0x34.size() > 0 ||
+            path->fn_80016B48()->field_0x40.size() > 0) {
         }
         delete path->fn_80016B48();
     }
@@ -222,7 +222,7 @@ UnkPathLink_80017E2C *UnkPathManager_8001B494::fn_8001D514(UnkPathPoints_80016AA
                     link = *it;
                 }
                 /* Joined at both ends: nothing more to join. */
-                if (data->field_0x34.size() != 0 && data->field_0x40.size() != 0) {
+                if (data->field_0x34.size() > 0 && data->field_0x40.size() > 0) {
                     break;
                 }
             }

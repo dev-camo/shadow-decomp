@@ -310,8 +310,8 @@ bool PathCtrl::fn_800174C4() {
     u32 index = fn_80016AAC();
     if (index == fn_80016B48()->GetPointCount() - 2 ||
         index == fn_80016B48()->GetPointCount() - 1) {
-        if ((field_0x54 && fn_80016B48()->field_0x34.size() != 0) ||
-            (!field_0x54 && fn_80016B48()->field_0x40.size() != 0)) {
+        if ((field_0x54 && fn_80016B48()->field_0x34.size() > 0) ||
+            (!field_0x54 && fn_80016B48()->field_0x40.size() > 0)) {
             u8 reversed;
             m_data = fn_80017B48(&reversed);
             if (m_data.expired()) {
@@ -341,8 +341,8 @@ bool PathCtrl::fn_800170B8() {
         return true;
     }
     if (fn_80016AAC() == 0) {
-        if ((!field_0x54 && fn_80016B48()->field_0x34.size() != 0) ||
-            (field_0x54 && fn_80016B48()->field_0x40.size() != 0)) {
+        if ((!field_0x54 && fn_80016B48()->field_0x34.size() > 0) ||
+            (field_0x54 && fn_80016B48()->field_0x40.size() > 0)) {
             u8 reversed;
             m_data = fn_80017D7C(&reversed);
             field_0x54 = field_0x54 ^ reversed;
@@ -380,7 +380,7 @@ float PathCtrl::fn_80016FB8() {
     PathData *current = fn_80016B48();
     u32 currentIndex = fn_80016AAC();
     if (currentIndex == current->GetPointCount() - 1) {
-        if (fn_80016B48()->field_0x40.size() != 0) {
+        if (fn_80016B48()->field_0x40.size() > 0) {
             index = 0;
             data = fn_80017A9C();
         } else {
