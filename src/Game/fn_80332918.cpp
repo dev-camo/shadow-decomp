@@ -108,103 +108,6 @@ void UnkProgressiveSel_80332E7C::Execute(RwEngineOpenParams *openParams) {
     s_isProgressive = FALSE;
 }
 
-/* Reopens the engine in the selected video mode, closing and restoring the disc error screen's
- * drawing setup around it when it is in place. */
-inline void UnkProgressiveSel_80332E7C::SwitchVideoMode() {
-    if (m_screenReady) {
-        fn_8032C0F4();
-    }
-    RwEngineStop();
-    RwEngineClose();
-    GameCubeDisplay *display = static_cast<GameCubeDisplay *>(m_openParams->displayID);
-    if (m_selection == 0) {
-        display->renderMode = &GXNtsc480Prog;
-    } else {
-        display->renderMode = &GXNtsc480IntDf;
-    }
-    fn_80051850(9, NULL);
-    RwEngineOpen(m_openParams);
-    RwEngineStart();
-    if (m_screenReady) {
-        fn_8032C190();
-    }
-    fn_8032BAF8();
-    SISetSamplingRate(0);
-}
-
-/* Draws the question with the two answers; the highlighted one is yellow. */
-inline void UnkProgressiveSel_80332E7C::DrawQuestion() {
-    const u8 alpha = s_colorScale * m_alpha;
-    const char *questions[] = {
-        "Do you want to display the game in\n"
-        "Progressive Mode?",
-        /* プログレッシブモードで表示しますか？ */
-        "\x83\x76\x83\x8D\x83\x4F\x83\x8C\x83\x62\x83\x56\x83\x75\x83\x82\x81\x5B\x83\x68\x82\xC5"
-        "\x95\x5C\x8E\xA6\x82\xB5\x82\xDC\x82\xB7\x82\xA9\x81\x48",
-    };
-    const char *yes[] = {
-        "Yes",
-        /* はい */
-        "\x82\xCD\x82\xA2",
-    };
-    const char *no[] = {
-        "No",
-        /* いいえ */
-        "\x82\xA2\x82\xA2\x82\xA6",
-    };
-    const char *question = questions[m_fontEncode];
-    const char *yesText = yes[m_fontEncode];
-    const char *noText = no[m_fontEncode];
-    u32 white = 0xFFFFFF00 | alpha;
-    u32 yellow = 0xFFFF0000 | alpha;
-    u32 yesColor;
-    u32 noColor;
-
-    fn_8032CC84();
-    fn_8032C8CC(question, white, 0, -70);
-    if (m_selection == 1) {
-        yesColor = white;
-        noColor = yellow;
-    } else {
-        yesColor = yellow;
-        noColor = white;
-    }
-    fn_8032C8CC(yesText, yesColor, -100, 50);
-    fn_8032C8CC(noText, noColor, 100, 50);
-    fn_8032CC30();
-}
-
-/* Draws the mode the screen was set to. */
-inline void UnkProgressiveSel_80332E7C::DrawResult() {
-    const u8 alpha = s_colorScale * m_alpha;
-    const char *progressive[] = {
-        "Screen has been set to\n"
-        "Progressive Mode.",
-        /* 画面表示モードはプログレッシブモード / にセットされました。 */
-        "\x89\xE6\x96\xCA\x95\x5C\x8E\xA6\x83\x82\x81\x5B\x83\x68\x82\xCD\x83\x76\x83\x8D\x83\x4F"
-        "\x83\x8C\x83\x62\x83\x56\x83\x75\x83\x82\x81\x5B\x83\x68\n"
-        "\x82\xC9\x83\x5A\x83\x62\x83\x67\x82\xB3\x82\xEA\x82\xDC\x82\xB5\x82\xBD\x81\x42",
-    };
-    const char *interlaced[] = {
-        "Progressive Mode has been turned off.",
-        /* 画面表示モードはインターレースモード / にセットされました。 */
-        "\x89\xE6\x96\xCA\x95\x5C\x8E\xA6\x83\x82\x81\x5B\x83\x68\x82\xCD\x83\x43\x83\x93\x83\x5E"
-        "\x81\x5B\x83\x8C\x81\x5B\x83\x58\x83\x82\x81\x5B\x83\x68\n"
-        "\x82\xC9\x83\x5A\x83\x62\x83\x67\x82\xB3\x82\xEA\x82\xDC\x82\xB5\x82\xBD\x81\x42",
-    };
-    u32 white = 0xFFFFFF00 | alpha;
-    const char *text;
-
-    fn_8032CC84();
-    if (m_selection == 1) {
-        text = interlaced[m_fontEncode];
-    } else {
-        text = progressive[m_fontEncode];
-    }
-    fn_8032C8CC(text, white, 0, 0);
-    fn_8032CC30();
-}
-
 BOOL UnkProgressiveSel_80332E7C::Run() {
     if (!m_skipQuestion) {
         m_fontEncode = OSGetFontEncode();
@@ -294,8 +197,106 @@ BOOL UnkProgressiveSel_80332E7C::Update() {
     return TRUE;
 }
 
-/* Matching workaround: defined after all of its uses. Both uses load this object (USA .sdata2
- * 0x805F9F28), which lies before the literals of Update. When this compiler has read the
- * definition first, it folds the value into each use as a literal of the function. Revisit if
- * the original's form of the constant is identified. */
-const float UnkProgressiveSel_80332E7C::s_colorScale = 255.0f;
+/* Matching workaround: the three functions below are inferred, their names included. Run and Update
+ * contain their code, SwitchVideoMode's both of them. No release has a copy; the linker removes
+ * those that this file makes. That a function with the constant 255.0f stands behind Update follows
+ * from the constant's place in front of Update's own (USA (GUPE8P) 0x805F9F28), because the
+ * compiler generates the last function of a file first. Revisit when a release with a copy turns
+ * up. */
+
+/* Reopens the engine in the selected video mode, closing and restoring the disc error screen's
+ * drawing setup around it when it is in place. */
+void UnkProgressiveSel_80332E7C::SwitchVideoMode() {
+    if (m_screenReady) {
+        fn_8032C0F4();
+    }
+    RwEngineStop();
+    RwEngineClose();
+    GameCubeDisplay *display = static_cast<GameCubeDisplay *>(m_openParams->displayID);
+    if (m_selection == 0) {
+        display->renderMode = &GXNtsc480Prog;
+    } else {
+        display->renderMode = &GXNtsc480IntDf;
+    }
+    fn_80051850(9, NULL);
+    RwEngineOpen(m_openParams);
+    RwEngineStart();
+    if (m_screenReady) {
+        fn_8032C190();
+    }
+    fn_8032BAF8();
+    SISetSamplingRate(0);
+}
+
+/* Draws the question with the two answers; the highlighted one is yellow. */
+void UnkProgressiveSel_80332E7C::DrawQuestion() {
+    const u8 alpha = 255.0f * m_alpha;
+    const char *questions[] = {
+        "Do you want to display the game in\n"
+        "Progressive Mode?",
+        /* プログレッシブモードで表示しますか？ */
+        "\x83\x76\x83\x8D\x83\x4F\x83\x8C\x83\x62\x83\x56\x83\x75\x83\x82\x81\x5B\x83\x68\x82\xC5"
+        "\x95\x5C\x8E\xA6\x82\xB5\x82\xDC\x82\xB7\x82\xA9\x81\x48",
+    };
+    const char *yes[] = {
+        "Yes",
+        /* はい */
+        "\x82\xCD\x82\xA2",
+    };
+    const char *no[] = {
+        "No",
+        /* いいえ */
+        "\x82\xA2\x82\xA2\x82\xA6",
+    };
+    const char *question = questions[m_fontEncode];
+    const char *yesText = yes[m_fontEncode];
+    const char *noText = no[m_fontEncode];
+    u32 white = 0xFFFFFF00 | alpha;
+    u32 yellow = 0xFFFF0000 | alpha;
+    u32 yesColor;
+    u32 noColor;
+
+    fn_8032CC84();
+    fn_8032C8CC(question, white, 0, -70);
+    if (m_selection == 1) {
+        yesColor = white;
+        noColor = yellow;
+    } else {
+        yesColor = yellow;
+        noColor = white;
+    }
+    fn_8032C8CC(yesText, yesColor, -100, 50);
+    fn_8032C8CC(noText, noColor, 100, 50);
+    fn_8032CC30();
+}
+
+/* Draws the mode the screen was set to. */
+void UnkProgressiveSel_80332E7C::DrawResult() {
+    const u8 alpha = 255.0f * m_alpha;
+    const char *progressive[] = {
+        "Screen has been set to\n"
+        "Progressive Mode.",
+        /* 画面表示モードはプログレッシブモード / にセットされました。 */
+        "\x89\xE6\x96\xCA\x95\x5C\x8E\xA6\x83\x82\x81\x5B\x83\x68\x82\xCD\x83\x76\x83\x8D\x83\x4F"
+        "\x83\x8C\x83\x62\x83\x56\x83\x75\x83\x82\x81\x5B\x83\x68\n"
+        "\x82\xC9\x83\x5A\x83\x62\x83\x67\x82\xB3\x82\xEA\x82\xDC\x82\xB5\x82\xBD\x81\x42",
+    };
+    const char *interlaced[] = {
+        "Progressive Mode has been turned off.",
+        /* 画面表示モードはインターレースモード / にセットされました。 */
+        "\x89\xE6\x96\xCA\x95\x5C\x8E\xA6\x83\x82\x81\x5B\x83\x68\x82\xCD\x83\x43\x83\x93\x83\x5E"
+        "\x81\x5B\x83\x8C\x81\x5B\x83\x58\x83\x82\x81\x5B\x83\x68\n"
+        "\x82\xC9\x83\x5A\x83\x62\x83\x67\x82\xB3\x82\xEA\x82\xDC\x82\xB5\x82\xBD\x81\x42",
+    };
+    u32 white = 0xFFFFFF00 | alpha;
+    const char *text;
+
+    fn_8032CC84();
+    if (m_selection == 1) {
+        text = interlaced[m_fontEncode];
+    } else {
+        text = progressive[m_fontEncode];
+    }
+    fn_8032C8CC(text, white, 0, 0);
+    fn_8032CC30();
+}
