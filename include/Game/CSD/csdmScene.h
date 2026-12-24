@@ -136,8 +136,8 @@ struct SceneNodeKey : public CBase {
     SceneNodeKey(s32 layerIndex, s32 elementIndex) : layer(layerIndex), element(elementIndex) {}
     SceneNodeKey(const SceneNodeKey &other) : layer(other.layer), element(other.element) {}
 
-    /* Orders by layer, then by element. Inferred as an inline member: the map's value_compare calls
-     * std::less out of line, which GC/2.7 does only for an inline function that calls another. */
+    /* Orders by layer, then by element. A member function with one argument in the North American
+     * Xbox release (0x2BCB20). */
     bool operator<(const SceneNodeKey &other) const {
         if (layer == other.layer) {
             return element < other.element;

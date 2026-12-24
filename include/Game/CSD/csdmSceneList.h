@@ -13,10 +13,9 @@ namespace Chao {
 namespace CSD {
 
 /* The key of the maps that hold scenes by name: the scene's own string, not a copy (class and
- * member names inferred). That the key is a class with an ordering of its own follows from two
- * things in the original. CSceneList::GetScene (USA (GUPE8P) 0x8036F470) builds a key from its
- * argument in a temporary. And the maps' value_compare calls std::less out of line, which GC/2.7
- * does only for an inline function that itself calls one, here operator<. */
+ * member names inferred). CSceneList::GetScene (USA (GUPE8P) 0x8036F470) builds a key from its
+ * argument in a temporary, and in the North American Xbox release operator< is a member function
+ * with one argument (0x2B7510), which std::less calls. */
 class SceneName {
   public:
     SceneName(const char *text) : m_text(text) {}
