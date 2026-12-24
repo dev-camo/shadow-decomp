@@ -586,7 +586,7 @@ static void sfbuf_InitAringBuf(SFBUF_WORK *wk, Uint8 **adr, Sint32 *size) {
 }
 
 /* Lays the eight buffers out back to back from prm->adr: adr[i] is the start of buffer i. */
-Sint32 SFBUF_InitHn(SFD sfd, SFBUF_WORK *wk, SFBUF_PRM *prm) {
+Sint32 SFBUF_InitHn(SFD sfd, SFBUF_WORK *wk, SFD_CREPRM *prm) {
     Uint8 *adr[SFD_BUF_NUM];
     Sint32 xsize;
     Sint32 err;

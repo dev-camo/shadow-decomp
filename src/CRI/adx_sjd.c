@@ -231,7 +231,7 @@ void adxsjd_decode_prep(ADXSJD sjd) {
         return;
     }
     if (len < 0) {
-        if (adxb->field_0x9A != 0) {
+        if (adxb->def_fmttype != 0) {
             ADXB_SetDefPrm(adxb);
             len = 0;
         } else {

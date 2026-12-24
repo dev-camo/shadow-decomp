@@ -49,43 +49,40 @@ static const SFD_TR_IF *const mwsfd_vonlysfd_trsetup[SFD_TR_NUM] = {
  * buffers. The const tables are passed through the shared runtime interface; these sites remove
  * their const qualification without changing their readonly storage. */
 static SFD_CREPRM mwsfd_sfdmps_crepara = {
-    (SFD_TR_IF **)mwsfd_mps_trsetup,         /* trif_tbl */
-    0,                                       /* adr, set at creation */
-    {0x10000, 0x50800, 0x12000, 0, 0, 0, 0}, /* size */
-    0,                                       /* x24 */
-    0x800,                                   /* unit */
-    3,                                       /* x2c */
-    0,                                       /* x30 */
-    0,                                       /* x34 */
-    3,                                       /* x38 */
-    NULL,                                    /* hnwork */
-    0,                                       /* hnwksiz */
+    (SFD_TR_IF **)mwsfd_mps_trsetup,            /* trif_tbl */
+    0,                                          /* adr, set at creation */
+    {0x10000, 0x50800, 0x12000, 0, 0, 0, 0, 0}, /* size */
+    0x800,                                      /* unit */
+    3,                                          /* nfrm */
+    0,                                          /* width */
+    0,                                          /* height */
+    SFD_BUFFMT_PLN_YCC420,                      /* buffmt */
+    NULL,                                       /* hnwork */
+    0,                                          /* hnwksiz */
 };
 static SFD_CREPRM mwsfd_sfdmpv_crepara = {
-    (SFD_TR_IF **)mwsfd_mpv_trsetup,         /* trif_tbl */
-    0,                                       /* adr, set at creation */
-    {0x10000, 0x50800, 0x12000, 0, 0, 0, 0}, /* size */
-    0,                                       /* x24 */
-    0x800,                                   /* unit */
-    3,                                       /* x2c */
-    0,                                       /* x30 */
-    0,                                       /* x34 */
-    3,                                       /* x38 */
-    NULL,                                    /* hnwork */
-    0,                                       /* hnwksiz */
+    (SFD_TR_IF **)mwsfd_mpv_trsetup,            /* trif_tbl */
+    0,                                          /* adr, set at creation */
+    {0x10000, 0x50800, 0x12000, 0, 0, 0, 0, 0}, /* size */
+    0x800,                                      /* unit */
+    3,                                          /* nfrm */
+    0,                                          /* width */
+    0,                                          /* height */
+    SFD_BUFFMT_PLN_YCC420,                      /* buffmt */
+    NULL,                                       /* hnwork */
+    0,                                          /* hnwksiz */
 };
 static SFD_CREPRM mwsfd_vonlysfd_crepara = {
-    (SFD_TR_IF **)mwsfd_vonlysfd_trsetup,    /* trif_tbl */
-    0,                                       /* adr, set at creation */
-    {0x10000, 0x50800, 0x12000, 0, 0, 0, 0}, /* size */
-    0,                                       /* x24 */
-    0x800,                                   /* unit */
-    3,                                       /* x2c */
-    0,                                       /* x30 */
-    0,                                       /* x34 */
-    3,                                       /* x38 */
-    NULL,                                    /* hnwork */
-    0,                                       /* hnwksiz */
+    (SFD_TR_IF **)mwsfd_vonlysfd_trsetup,       /* trif_tbl */
+    0,                                          /* adr, set at creation */
+    {0x10000, 0x50800, 0x12000, 0, 0, 0, 0, 0}, /* size */
+    0x800,                                      /* unit */
+    3,                                          /* nfrm */
+    0,                                          /* width */
+    0,                                          /* height */
+    SFD_BUFFMT_PLN_YCC420,                      /* buffmt */
+    NULL,                                       /* hnwork */
+    0,                                          /* hnwksiz */
 };
 static SFMPV_PARA mwsfd_mpvpara = {0xC0, 0xF0, 0x160, 0x1E0, 0, 0x160, 0x1E0, 4, 0};
 static SFADXT_PARA mwsfd_adxtpara = {0x5DCC, 0x120, NULL, 2, 0xBB80, 0xC1C0, NULL};
@@ -518,10 +515,10 @@ static SFD mwsfcre_CreateSfd(MWPLY mwply, MWSFD_CRPRM *cprm) {
     crepara.size[0] = sib;
     crepara.size[1] = vib;
     crepara.size[2] = aib;
-    crepara.x2c = nfrm;
-    crepara.x30 = width;
-    crepara.x34 = height;
-    crepara.x38 = fmt;
+    crepara.nfrm = nfrm;
+    crepara.width = width;
+    crepara.height = height;
+    crepara.buffmt = fmt;
     crepara.hnwork = hnwork_p;
     crepara.hnwksiz = hnwksiz;
     SFD_SetMpvParaTbl(&mwsfd_mpvpara, rfbbuf, frmtbl);
@@ -759,14 +756,14 @@ MWPLY mwPlyCreateSofdec(MWSFD_CRPRM *cprm) {
         mwSfdDestroy(mwply);
         return NULL;
     }
-    mwply->x58 = sjbsiz;
+    mwply->sjbsiz = sjbsiz;
     mwply->x38 = 1;
     mwply->dec_svr_flg = 0;
     mwply->stat = MWSFD_STAT_STOP;
     mwply->compo_fix = cprm->compo;
     mwply->compo = cprm->compo;
-    if (SFD_GetTrHn(sfd, SFADXT_TR, &mwply->x44) != 0) {
-        mwply->x44 = NULL;
+    if (SFD_GetTrHn(sfd, SFADXT_TR, &mwply->adxt) != 0) {
+        mwply->adxt = NULL;
     }
     mwply->x6c = 1;
     mwply->linkstm = 0;

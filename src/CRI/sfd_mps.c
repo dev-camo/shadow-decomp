@@ -266,8 +266,8 @@ static inline void sfmps_SetMpsHd(SFD sfd) {
         if (w->pts_min2 != INT64_MAX_VAL) {
             SFD_TIM(sfd)->as_pts = w->pts_min2 - shdr->pts_min;
             if (shdr->analyzed == 0) {
-                shdr->ncount = sfd->vid.x18 * 50;
-                shdr->tscale = sfd->vid.x1c;
+                shdr->byterate = sfd->vid.x18 * 50;
+                shdr->fixflg = sfd->vid.x1c;
                 shdr->nvid = w->nvid;
                 shdr->naud = w->naud;
                 shdr->pts_base = SFD_TIM(sfd)->pts_base;
@@ -280,9 +280,9 @@ static inline void sfmps_SetMpsHd(SFD sfd) {
 }
 
 /* PREP-state bookkeeping each pass: marks the three output buffers prepared once the input ring
- * holds cond 0x16 bytes (or its whole size), records mux rate and system-header rate scale,
- * publishes the stream counts, auto-disables audio/video whose element buffer never received data,
- * and fills the seek work's system analysis. */
+ * holds cond 0x16 bytes (or its whole size), records the mux rate and
+ * whether the system header calls it fixed, publishes the stream counts, auto-disables audio/video
+ * whose element buffer never received data, and fills the seek work's system analysis. */
 static void sfmps_ProcPrep(SFD sfd) {
     MPS mps;
     SFMPS_WORK *wk;
@@ -804,8 +804,8 @@ static inline Sint32 sfmps_CheckEndCode(SFD sfd, SFMPS_WORK *wk, Uint8 *data, Si
     if (len >= 4) {
         delim = MPS_CheckDelim(data);
         if (delim == MPS_DELIM_END) {
-            if (sfd->tr[SFMPS_TR].x20 < 0) {
-                sfd->tr[SFMPS_TR].x20 = SFBUF_GetRTot(sfd, bufin) + 4;
+            if (sfd->tr[SFMPS_TR].endpos < 0) {
+                sfd->tr[SFMPS_TR].endpos = SFBUF_GetRTot(sfd, bufin) + 4;
             }
             wk->endcode = 1;
         } else if (delim != 0) {

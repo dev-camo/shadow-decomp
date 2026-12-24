@@ -124,7 +124,7 @@ typedef struct _adx_intbuf {
     Sint32 total_decsmpl;      /* 0x90 samples of the last step */
     Sint32 total_decdtlen;     /* 0x94 input bytes of the last step */
     Sint16 fmttype;            /* 0x98 ADXB_TYPE_* */
-    Sint16 field_0x9A;         /* 0x9A fmttype of data without a header; 0: not allowed */
+    Sint16 def_fmttype;        /* 0x9A fmttype of data without a header; 0: not allowed */
     Sint16 cdctype;            /* 0x9C encoding within the type */
     Uint8 pad9e[2];            /* 0x9E */
     Sint16 key[3];             /* 0xA0 key, km and ka for encrypted files */

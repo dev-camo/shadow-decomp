@@ -275,7 +275,7 @@ static inline Sint32 sfmpv_SetPicUsrBuf(SFD sfd, void *buf, Sint32 num, Sint32 s
         sfmpv_InitPicUsr(pu);
         return 0;
     }
-    if (num < sfd->prm.x2c + 3) {
+    if (num < sfd->prm.nfrm + 3) {
         return SFLIB_SetErr(sfd, SFMPV_ERR_PICUSR);
     }
     pu->buf = p;
@@ -403,24 +403,24 @@ static inline Bool sfmpv_IsVbvEnough(SFD sfd) {
 }
 
 /* Whether there are enough frames to start playing: as many as the smaller of condition 0x17 and
- * prm.x2c (prm.x2c alone when condition 0x17 is -1). With frame ids, frames handed out count as
+ * prm.nfrm (prm.nfrm alone when condition 0x17 is -1). With frame ids, frames handed out count as
  * well. (PS2 0x1ACB70) */
 static inline Bool sfmpv_IsPrepFrmEnough(SFD sfd) {
     Sint32 limit = sfd->cond[0x17];
-    Sint32 x2c = sfd->prm.x2c;
-    Sint32 nfrm;
+    Sint32 nfrm = sfd->prm.nfrm;
+    Sint32 nready;
 
     if (limit == -1) {
-        limit = x2c;
+        limit = nfrm;
     }
-    if (x2c < limit) {
-        limit = x2c;
+    if (nfrm < limit) {
+        limit = nfrm;
     }
-    nfrm = SFMPVF_GetNumFrm(sfd);
+    nready = SFMPVF_GetNumFrm(sfd);
     if (sfd->x58 == 2) {
-        nfrm += sfd->plyinf.getcnt;
+        nready += sfd->plyinf.getcnt;
     }
-    if (nfrm >= limit) {
+    if (nready >= limit) {
         return TRUE;
     }
     return FALSE;
@@ -981,15 +981,15 @@ static inline void sfmpv_PeekChnk(SFD sfd, SJCK *ck) {
 }
 
 /* At a sequence end code, each when not set yet: records the total read from the video input ring
- * up to the end of the code in the transfer record (x20) and takes ttu1 as the total time.
+ * up to the end of the code in the transfer record (endpos) and takes ttu1 as the total time.
  * (PS2 0x1AD950) */
 static inline void sfmpv_FixedForSeek(SFD sfd) {
     SFTIM_WORK *tim = SFD_TIM(sfd);
     SFTIM_TTU *tot = &tim->tot;
     Sint32 bufin = sfd->tr[SFMPV_TR].bufin;
 
-    if (sfd->tr[SFMPV_TR].x20 < 0) {
-        sfd->tr[SFMPV_TR].x20 = SFBUF_GetRTot(sfd, bufin) + 4;
+    if (sfd->tr[SFMPV_TR].endpos < 0) {
+        sfd->tr[SFMPV_TR].endpos = SFBUF_GetRTot(sfd, bufin) + 4;
     }
     if (tot->val < 0) {
         *tot = tim->ttu1;
@@ -1014,7 +1014,7 @@ Sint32 sfmpv_DecodeOneUnit(SFD sfd, Sint32 size, Sint32 mask, Sint32 partial, Si
     *more = 0;
     wk = SFMPV_WK(sfd);
     bufin = sfd->tr[SFMPV_TR].bufin;
-    sfd->plyinf.x28 = 0;
+    sfd->plyinf.vin_empty = 0;
     if (wk->dlmmask != MPV_DLM_PIC_BOUND || wk->dlmwait == 0) {
         mask &= MPV_DLM_PIC_BOUND;
     }
@@ -1041,7 +1041,7 @@ Sint32 sfmpv_DecodeOneUnit(SFD sfd, Sint32 size, Sint32 mask, Sint32 partial, Si
     } else if (partial == 0 && sfmpv_IsTerm(sfd, size, mask)) {
         SFMPVF_TermDec(sfd);
     } else if (partial == 0 && size <= 4) {
-        sfd->plyinf.x28 = 1;
+        sfd->plyinf.vin_empty = 1;
     } else if (mask & (MPV_DLM_SEQ | MPV_DLM_GOP | MPV_DLM_PIC)) {
         sfmpv_PeekChnk(sfd, &ck);
         ret = sfmpv_DecodePicAtr(sfd, &ck, sj, mask, &result);
@@ -1149,8 +1149,8 @@ static inline Sint32 sfmpv_CalcAudioTotTime(SFD sfd) {
         return -1;
     }
     tunit = tim->ttu0.unit;
-    tim->x1f0 += total;
-    diff = UTY_MulDiv(tim->x1f0, tunit, sfreq) - tim->ctime;
+    tim->concat_smpl += total;
+    diff = UTY_MulDiv(tim->concat_smpl, tunit, sfreq) - tim->ctime;
     if (diff < 0) {
         diff = 0;
     }
@@ -1175,7 +1175,7 @@ static inline Sint32 sfmpv_ConcatSub(SFD sfd) {
     }
     if (diff > 0) {
         SFCON_UpdateConcatTime(sfd, diff);
-        wk->nconcat++;
+        wk->concat_cnt++;
     }
     SFTIM_InitTtu(&tim->ttu0, 0x7FFFFFFF);
     SFTIM_InitTtu(&tim->ttu1, -1);
@@ -1365,7 +1365,7 @@ static inline SFSEE_VHDR *sfmpv_GetHd(SFD sfd) {
     if (see == 0) {
         return 0;
     }
-    if (wk->nconcat > 0) {
+    if (wk->concat_cnt > 0) {
         return 0;
     }
     return &see->vid;
@@ -1389,11 +1389,11 @@ static inline void sfmpv_SetMpvHd(SFD sfd, Sint32 bitrate, SJCK *ck) {
     dat->len = SFMPV_MIN(ck->len, (Sint32)sizeof(dat->data));
     MEM_Copy(dat->data, ck->data, dat->len);
     if (bitrate == SFMPV_BITRATE_VARIABLE) {
-        vhdr->ncount = 0;
-        vhdr->tscale = 0;
+        vhdr->byterate = 0;
+        vhdr->fixflg = 0;
     } else {
-        vhdr->ncount = bitrate * 50;
-        vhdr->tscale = 1;
+        vhdr->byterate = bitrate * 50;
+        vhdr->fixflg = 1;
     }
     vhdr->ttu = tim->ttu0;
     vhdr->analyzed = 1;
@@ -1505,7 +1505,7 @@ Sint32 sfmpv_DecodePicAtr(SFD sfd, SJCK *ck, SJ sj, Sint32 mask, Sint32 *result)
     }
     if (picatr->pic_type == 1) {
         wk->tmpref_adj = 0;
-    } else if (sfd->prm.x38 == 3 && wk->ref[1] != 0) {
+    } else if (sfd->prm.buffmt == SFD_BUFFMT_PLN_YCC420 && wk->ref[1] != 0) {
         tmpref = wk->ref[1]->picatr.temp_ref;
         if (picatr->pic_type == 2) {
             if (picatr->temp_ref < tmpref && tmpref < 0x200) {
@@ -1560,9 +1560,9 @@ static inline void sfmpv_SetFrmTime(SFD sfd, SFMPV_FRM *frm) {
     frm->ftime = tim->ctime + (frm->ttu.val - tim->vofst.val);
     frm->time_per_file = frm->ttu.val;
     frm->time = frm->ttu.val + tim->ctime;
-    if (tim->x284 < frm->ftime) {
-        tim->x284 = frm->ftime;
-        tim->x288 = frm->tunit;
+    if (tim->dec_ftime < frm->ftime) {
+        tim->dec_ftime = frm->ftime;
+        tim->dec_ftunit = frm->tunit;
     }
 }
 
@@ -1784,7 +1784,7 @@ static inline void sfmpv_InitFrmObj(SFMPV_FRM *frm, void **buf, Sint32 n) {
         frm->tunit = 1;
         frm->errcnt = 0;
         frm->rcvcnt = 0;
-        frm->gopno = 0;
+        frm->concat_cnt = 0;
         frm->time_per_file = 0;
         frm->time = 0;
         frm->x58 = -1;
@@ -1848,7 +1848,7 @@ Sint32 sfmpv_ChkBufSiz(SFD sfd, SFD_VIDINF *vid) {
 
     SFMPV_CALC_YCC_PLANE(wk->rfb_adr[0], width, height, &wk->rfbuf[0]);
     SFMPV_CALC_YCC_PLANE(wk->rfb_adr[1], width, height, &wk->rfbuf[1]);
-    if (sfd->prm.x38 == 3) {
+    if (sfd->prm.buffmt == SFD_BUFFMT_PLN_YCC420) {
         /* two frames are kept as the reference pictures */
         num = SFMPV_MIN(n, SFMPV_FRM_NUM - 2);
         wk->nfrm = num + 2;
@@ -1915,7 +1915,7 @@ static inline Bool sfmpv_IsSeekSkip(SFD sfd) {
     if (vofst->valid != 0) {
         return FALSE;
     }
-    if (UTY_CmpTime(sfd->see.req.pos, sfd->see.req.x08, ttu->val, ttu->unit) != 0) {
+    if (UTY_CmpTime(sfd->see.req.pos, sfd->see.req.unit, ttu->val, ttu->unit) != 0) {
         return FALSE;
     }
     return TRUE;
@@ -2122,9 +2122,9 @@ static inline void sfmpv_SetFrmTtu(SFD sfd, SFMPV_FRM *frm) {
 
 /* The error and recovery counts of the reference frames a P or B picture is predicted from, those
  * of a B picture added up; 0 for other pictures and when no decoded frames are kept as the
- * reference pictures (prm.x38 other than 3). (PS2 0x1B0068) */
+ * reference pictures (prm.buffmt other than SFD_BUFFMT_PLN_YCC420). (PS2 0x1B0068) */
 static inline void sfmpv_GetRefCnt(SFD sfd, SFMPV_WORK *wk, Sint32 *errcnt, Sint32 *rcvcnt) {
-    if (sfd->prm.x38 == 3) {
+    if (sfd->prm.buffmt == SFD_BUFFMT_PLN_YCC420) {
         switch (wk->picatr.pic_type) {
         case 1:
         default:
@@ -2191,7 +2191,7 @@ Sint32 sfmpv_DecodeFrm(SFD sfd, SJ sj) {
     if (flow > 0) {
         SFMPVF_SetGopStat(sfd, 0);
         sfmpv_SetFrmTtu(sfd, frm);
-        frm->gopno = wk->nconcat;
+        frm->concat_cnt = wk->concat_cnt;
         frm->errcnt = para.errcnt + ref_errcnt + wk->tmpref_adj;
         frm->rcvcnt = para.rcvcnt + ref_rcvcnt;
         if (picatr->picture_structure != MPV_PSTRUCT_FRAME && wk->pendfrm == 0) {
@@ -2202,12 +2202,13 @@ Sint32 sfmpv_DecodeFrm(SFD sfd, SJ sj) {
         wk->skipret = 0;
         wk->dlmwait = 0;
         if (wk->pendfrm == 0) {
-            if (sfd->prm.x38 == 3 && (picatr->pic_type == 1 || picatr->pic_type == 2)) {
+            if (sfd->prm.buffmt == SFD_BUFFMT_PLN_YCC420 &&
+                (picatr->pic_type == 1 || picatr->pic_type == 2)) {
                 SFMPVF_RefStbyFrm(frm);
             } else {
                 SFMPVF_StbyFrm(frm);
             }
-            MPV_GetDctCnt(mpv, &sfd->plyinf.x08, &sfd->plyinf.x0c);
+            MPV_GetDctCnt(mpv, &sfd->plyinf.dctcnt0, &sfd->plyinf.dctcnt1);
             wk->nskip = 0;
         }
         SFPLY_AddDecPic(sfd, 1, picatr->pic_type);
@@ -2233,13 +2234,13 @@ Sint32 sfmpv_SetFrmPara(SFD sfd, MPV_PICATR *picatr, MPV_FRM *para, SFMPV_FRM **
     } else {
         *frm = SFMPVF_AllocFrm(sfd);
         if (*frm == 0) {
-            sfd->plyinf.x2c = 1;
+            sfd->plyinf.nofrm = 1;
             return -1;
         }
     }
     (*frm)->picatr = *picatr;
     (*frm)->pts = wk->pts;
-    if (sfd->prm.x38 == 3) {
+    if (sfd->prm.buffmt == SFD_BUFFMT_PLN_YCC420) {
         if ((picatr->pic_type == 1 || picatr->pic_type == 2) && wk->pendfrm == 0) {
             SFMPVF_EndRefFrm(wk->ref[0]);
             wk->ref[0] = wk->ref[1];
@@ -2263,7 +2264,7 @@ Sint32 sfmpv_SetFrmPara(SFD sfd, MPV_PICATR *picatr, MPV_FRM *para, SFMPV_FRM **
     para->picatr = &(*frm)->picatr;
     para->errcnt = 0;
     para->rcvcnt = 0;
-    sfd->plyinf.x2c = 0;
+    sfd->plyinf.nofrm = 0;
     return 0;
 }
 
@@ -2358,7 +2359,7 @@ static Sint32 SFMPV_Create(SFD sfd) {
     }
     MPV_SetCond(hn, 1, SFSET_GetCond(sfd, 0));
     MPV_SetCond(hn, 2, SFSET_GetCond(sfd, 1));
-    MPV_SetCond(hn, 6, sfd->prm.x38);
+    MPV_SetCond(hn, 6, sfd->prm.buffmt);
     wk->mpv = hn;
     if (SFPLY_GetResetFlg() != 0) {
         sfmpv_SetPicUsrBuf(sfd, sfmpv_picusr_pbuf, sfmpv_picusr_bufnum, sfmpv_picusr_buf1siz);
@@ -2426,7 +2427,7 @@ Sint32 sfmpv_InitInf(SFD sfd, SFMPV_WORK *wk) {
     wk->tmpref_adj = 0;
     sfmpv_InitFrmObj(wk->frm, wk->ta_adr, SFMPV_FRM_NUM);
     wk->nskip = 0;
-    wk->nconcat = 0;
+    wk->concat_cnt = 0;
     sfmpv_InitPicAtr(&wk->picatr);
     wk->last_ngop = -1;
     wk->newgop = 0;
@@ -2555,11 +2556,11 @@ void sfmpv_SetFrmInf(SFD sfd, SFMPV_FRM *frm, SFD_VFRM_INF **out) {
     (*out)->pic_type = frm->picatr.pic_type;
     (*out)->ftime = frm->ftime;
     (*out)->tunit = frm->tunit;
-    (*out)->x1c = sfd->prm.x38;
+    (*out)->buffmt = sfd->prm.buffmt;
     (*out)->buf = frm->buf;
     (*out)->errcnt = frm->errcnt;
     (*out)->rcvcnt = frm->rcvcnt;
-    (*out)->gopno = frm->gopno;
+    (*out)->concat_cnt = frm->concat_cnt;
     (*out)->time_per_file = frm->time_per_file;
     (*out)->time = frm->time;
     (*out)->picusr = frm->picusr;

@@ -24,10 +24,10 @@ static Bool sfmpvf_IsChkFirst(SFMPV_FRM *a, SFMPV_FRM *b) {
     if (b == 0) {
         return TRUE;
     }
-    if (a->gopno < b->gopno) {
+    if (a->concat_cnt < b->concat_cnt) {
         return TRUE;
     }
-    if (a->gopno > b->gopno) {
+    if (a->concat_cnt > b->concat_cnt) {
         return FALSE;
     }
     if (a->picatr.nseq < b->picatr.nseq) {

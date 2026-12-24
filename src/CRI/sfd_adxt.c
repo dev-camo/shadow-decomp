@@ -868,8 +868,8 @@ static inline void sfadxt_SetAdxtHd(SFD sfd) {
             ahdr->sfreq = ADXT_GetSfreq(adxt);
             ahdr->nsmpl = ADXT_GetNumSmpl(adxt);
             ahdr->nch = ADXT_GetNumChan(adxt);
-            ahdr->ncount = ahdr->sfreq * ahdr->nch * 9 / 16;
-            ahdr->tscale = 1;
+            ahdr->byterate = ahdr->sfreq * ahdr->nch * 9 / 16;
+            ahdr->fixflg = 1;
             ahdr->analyzed = 1;
         }
     }
@@ -941,7 +941,7 @@ void SFD_SetAdxtPara(SFADXT_PARA *para) {
     sfadxt_para.xsize = para->xsize;
     sfadxt_para.buf = (void *)(((Uint32)para->buf + 31) & ~31);
     sfadxt_para.maxnch = para->maxnch;
-    sfadxt_para.x10 = para->x10;
+    sfadxt_para.maxsfreq = para->maxsfreq;
     sfadxt_para.worksize = para->worksize;
     sfadxt_para.work = (void *)(((Uint32)para->work + 31) & ~31);
 }

@@ -152,28 +152,28 @@ static inline Bool SFTIM_IsExecTime(SFD sfd, Sint32 ftime, Sint32 tunit) {
                 ret = FALSE;
             } else if (ct - tol >= ft) {
                 ret = TRUE;
-                if (tim->x2c8 != ft) {
-                    if (tim->x2c0 != ft) {
-                        tim->x2c0 = ft;
-                        tim->x2bc++;
+                if (tim->gr_ft != ft) {
+                    if (tim->gr_cntft != ft) {
+                        tim->gr_cntft = ft;
+                        tim->gr_cnt++;
                     }
                 }
             } else {
-                cnt = tim->x2bc;
+                cnt = tim->gr_cnt;
                 fast = 0;
                 if (lib->vrate == 59940 && sfd->vid.picrate <= 2 && tim->speed == 1000) {
                     fast = 1;
                 }
                 if (cnt <= (fast != 0)) {
-                    ret = tim->x2c4;
+                    ret = tim->gr_exec;
                 } else if (ct < ft) {
                     ret = FALSE;
                 } else {
                     ret = TRUE;
                 }
-                tim->x2bc = 0;
-                tim->x2c4 = ret;
-                tim->x2c8 = ft;
+                tim->gr_cnt = 0;
+                tim->gr_exec = ret;
+                tim->gr_ft = ft;
             }
         } else {
             if (ft <= ct) {
@@ -713,7 +713,7 @@ void SFTIM_UpdateItime(SFTIM tim, Sint32 t) {
     }
     tim->itime = t;
     tim->itime_max = (tim->itime_max > d) ? tim->itime_max : d;
-    tim->x2a0 = (tim->x2a0 < d) ? tim->x2a0 : d;
+    tim->itime_low = (tim->itime_low < d) ? tim->itime_low : d;
     mn = tim->itime_min;
     if (mn == SFTIM_INTMAX) {
         tim->itime_min = d;
@@ -785,7 +785,7 @@ void SFTIM_InitHn(SFD sfd, SFTIM tim) {
         tim->ctime_que[i] = 0;
     }
     tim->tot_sfreq = 1;
-    tim->x1f0 = 0;
+    tim->concat_smpl = 0;
     tim->que_wr = 0;
     tim->que_rd = 0;
     for (i = 0; i < SFCON_QUE_NUM; i++) {
@@ -793,24 +793,24 @@ void SFTIM_InitHn(SFD sfd, SFTIM tim) {
     }
     tim->vterm = SFTIM_NONE;
     tim->vterm_unit = 1;
-    tim->x284 = SFTIM_NONE;
-    tim->x288 = 1;
+    tim->dec_ftime = SFTIM_NONE;
+    tim->dec_ftunit = 1;
     tim->cur = -1;
     tim->cur_unit = 1;
     tim->itime = SFTIM_NONE;
     tim->itime_min = SFTIM_INTMAX;
     tim->itime_max = 0;
-    tim->x2a0 = SFTIM_INTMAX;
+    tim->itime_low = SFTIM_INTMAX;
     tim->x2a4 = 0;
     tim->vsync = 0;
     tim->speed = 1000;
     tim->x2b0 = 0;
     tim->x2b4 = 0;
     tim->x2b8 = 1;
-    tim->x2bc = 100;
-    tim->x2c0 = -1.0f;
-    tim->x2c4 = 0;
-    tim->x2c8 = -1.0f;
+    tim->gr_cnt = 100;
+    tim->gr_cntft = -1.0f;
+    tim->gr_exec = 0;
+    tim->gr_ft = -1.0f;
     tim->vcnt = -1;
     tim->chg_base = tim->vsync;
     tim->extfn = 0;
