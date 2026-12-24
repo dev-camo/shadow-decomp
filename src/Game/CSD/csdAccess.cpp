@@ -1,6 +1,7 @@
 /* csdAccess.cpp (original name from the library's allocation calls): the lookups in a project's
  * file data (csdAccess.h). Function, variable and helper names are inferred. Definitions are in
- * reverse address order (deferred inlining emits the last definition first). */
+ * reverse address order (deferred inlining emits the last definition first). The allocations pass
+ * the original's line numbers (see csdBase.h). */
 #include "Game/CSD/csdAccess.h"
 #include "Game/CSD/Matrix.h"
 #include "Game/CSD/csdBase.h"

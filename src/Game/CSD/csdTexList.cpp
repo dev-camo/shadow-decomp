@@ -1,6 +1,7 @@
 /* csdTexList.cpp (original name from the library's allocation calls): the texture-list base class
  * and the registry of texture-list types. Function names are inferred. Definitions are in reverse
- * address order (deferred inlining emits the last definition first). */
+ * address order (deferred inlining emits the last definition first). The allocation passes the
+ * original's line number (see csdBase.h). */
 #include "Game/CSD/CTexList.h"
 #include "Game/CSD/CFileSystem.h"
 #include <cstring>
