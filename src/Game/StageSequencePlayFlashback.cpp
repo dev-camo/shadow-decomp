@@ -12,6 +12,7 @@
 #include "Game/fn_803560C8.h"
 #include "boost/shared_ptr.hpp"
 #include "Game/StageMovie.h"
+#include "Game/StageSequenceManager.h"
 #include <dolphin/types.h>
 #include <cstdio>
 #include "layout_check.h"
