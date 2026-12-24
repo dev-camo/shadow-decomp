@@ -89,12 +89,12 @@ static Sint32 adxt_GetOutVol(ADXT adxt);
 static void adxt_SetApplyDefFlag(ADXT adxt, Sint32 flag);
 static void adxt_SetDefSvrFreq(Sint32 freq);
 static void adxt_SetSvrFreq(ADXT adxt, Sint32 freq);
-static void adxt_SetReloadTime(ADXT adxt, Float32 time, Sint32 nch, Sint32 sfreq);
+static void adxt_SetReloadTime(ADXT adxt, float time, Sint32 nch, Sint32 sfreq);
 static void adxt_ResetReloadTime(ADXT adxt);
 static void adxt_SetReloadSct(ADXT adxt, Sint32 minsct);
 static Sint32 adxt_GetNumSctIbuf(ADXT adxt);
 static Sint32 adxt_GetNumSmplObuf(ADXT adxt, Sint32 chno);
-static Float32 adxt_GetIbufRemainTime(ADXT adxt);
+static float adxt_GetIbufRemainTime(ADXT adxt);
 static Sint32 adxt_IsIbufSafety(ADXT adxt);
 static void adxt_SetAutoRcvr(ADXT adxt, Sint32 rmode);
 static Sint32 adxt_IsCompleted(ADXT adxt);
@@ -116,7 +116,7 @@ static Sint32 adxt_GetDecNumSmpl(ADXT adxt);
 static Sint32 adxt_GetDecDtLen(ADXT adxt);
 static void adxt_SetCbDec(ADXT adxt, ADXB_DECODE_FUNC func, void *obj);
 static Sint32 adxt_InsertSilence(ADXT adxt, Sint32 nch, Sint32 nsmpl);
-static void adxt_SetKeyString(ADXT adxt, const Char8 *str);
+static void adxt_SetKeyString(ADXT adxt, Char8 *str);
 
 /* Sets how many sectors are loaded before playback starts. The name is inferred. (PS2 0x144680) */
 void ADXT_SetEosSct(Sint32 sct) {
@@ -854,7 +854,7 @@ static void adxt_SetSvrFreq(ADXT adxt, Sint32 freq) {
     adxt_last_svrfreq = freq;
 }
 
-void ADXT_SetReloadTime(ADXT adxt, Float32 time, Sint32 nch, Sint32 sfreq) {
+void ADXT_SetReloadTime(ADXT adxt, float time, Sint32 nch, Sint32 sfreq) {
     ADXCRS_Enter();
     adxt_SetReloadTime(adxt, time, nch, sfreq);
     ADXCRS_Leave();
@@ -862,7 +862,7 @@ void ADXT_SetReloadTime(ADXT adxt, Float32 time, Sint32 nch, Sint32 sfreq) {
 
 /* Loads again when less than time seconds of sound with nch channels and sfreq samples a second are
  * left. (PS2 0x146538) */
-static void adxt_SetReloadTime(ADXT adxt, Float32 time, Sint32 nch, Sint32 sfreq) {
+static void adxt_SetReloadTime(ADXT adxt, float time, Sint32 nch, Sint32 sfreq) {
     Sint32 nsct;
 
     if (adxt == NULL) {
@@ -954,8 +954,8 @@ static Sint32 adxt_GetNumSmplObuf(ADXT adxt, Sint32 chno) {
     return 0;
 }
 
-Float32 ADXT_GetIbufRemainTime(ADXT adxt) {
-    Float32 ret;
+float ADXT_GetIbufRemainTime(ADXT adxt) {
+    float ret;
 
     ADXCRS_Enter();
     ret = adxt_GetIbufRemainTime(adxt);
@@ -964,10 +964,10 @@ Float32 ADXT_GetIbufRemainTime(ADXT adxt) {
 }
 
 /* Playing time in seconds of the data that waits for the decoder. (PS2 0x1468C0) */
-static Float32 adxt_GetIbufRemainTime(ADXT adxt) {
+static float adxt_GetIbufRemainTime(ADXT adxt) {
     Sint32 nbyte;
     Sint32 nch;
-    Float32 time = 0.0f;
+    float time = 0.0f;
 
     if (adxt == NULL) {
         ADXERR_CallErrFunc1("E02080835 adxt_GetIbufRemainTime: parameter error");
@@ -1361,7 +1361,7 @@ static Sint32 adxt_GetDecDtLen(ADXT adxt) {
     return ADXSJD_GetDecDtLen(adxt->sjd);
 }
 
-void ADXT_SetCbDec(ADXT adxt, ADXB_DECODE_FUNC func, void *obj) {
+void ADXT_SetCbDec(ADXT adxt, void (*func)(void *obj, Sint32 ibyte, Sint32 obyte), void *obj) {
     ADXCRS_Enter();
     adxt_SetCbDec(adxt, func, obj);
     ADXCRS_Leave();
@@ -1377,7 +1377,7 @@ static void adxt_SetCbDec(ADXT adxt, ADXB_DECODE_FUNC func, void *obj) {
 }
 
 /* Whether ADX data begins at adr. *hdrsiz gets the length of the header. */
-Bool ADXT_IsHeader(Sint8 *adr, Sint32 siz, Sint32 *hdrsiz) {
+Sint32 ADXT_IsHeader(Sint8 *adr, Sint32 siz, Sint32 *hdrsiz) {
     Sint16 dlen;
     Sint8 code;
     Sint8 bps;
@@ -1402,7 +1402,7 @@ Bool ADXT_IsHeader(Sint8 *adr, Sint32 siz, Sint32 *hdrsiz) {
 }
 
 /* Whether the end of ADX data begins at adr. *endsiz gets the size of the rest. */
-Bool ADXT_IsEndcode(Sint8 *adr, Sint32 siz, Sint32 *endsiz) {
+Sint32 ADXT_IsEndcode(Sint8 *adr, Sint32 siz, Sint32 *endsiz) {
     if (siz < 2) {
         return FALSE;
     }
@@ -1474,14 +1474,14 @@ void ADXT_SetOutputMono(Sint32 flag) {
     }
 }
 
-void ADXT_SetKeyString(ADXT adxt, const Char8 *str) {
+void ADXT_SetKeyString(ADXT adxt, Char8 *str) {
     ADXCRS_Enter();
     adxt_SetKeyString(adxt, str);
     ADXCRS_Leave();
 }
 
 /* Sets the string that the keys of an encrypted file are made from. (PS2 0x147BE0) */
-static void adxt_SetKeyString(ADXT adxt, const Char8 *str) {
+static void adxt_SetKeyString(ADXT adxt, Char8 *str) {
     if (adxt == NULL) {
         ADXERR_CallErrFunc1("E02080860 adxt_SetKeyString: parameter error");
         return;

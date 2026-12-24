@@ -62,7 +62,7 @@ void SJ_GetTagContent(Sint8 *tag, SJCK *cko) {
 
 /* Finds the record tagged `kw` in the chunk; *cko receives its data. The search ends at a record
  * tagged `endkw` (NULL: none). Returns the record, or NULL. */
-Sint8 *SJ_SearchTag(SJCK *cki, const Char8 *kw, const Char8 *endkw, SJCK *cko) {
+Sint8 *SJ_SearchTag(SJCK *cki, Char8 *kw, Char8 *endkw, SJCK *cko) {
     Sint8 *tag;
     Sint8 *end;
 

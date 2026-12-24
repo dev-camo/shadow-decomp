@@ -74,7 +74,7 @@ SJMEM_OBJ sjmem_obj[SJMEM_MAX_OBJ];
 
 static void sjmem_Init(void);
 static void sjmem_Finish(void);
-static SJMEM_OBJ *sjmem_Create(Sint8 *data, Sint32 dtsize);
+static SJMEM_OBJ *sjmem_Create(Sint8 *data, Sint32 bsize);
 static void sjmem_Destroy(SJMEM_OBJ *sjmem);
 static const UUID *sjmem_GetUuid(SJMEM_OBJ *sjmem);
 static void sjmem_EntryErrFunc(SJMEM_OBJ *sjmem, void (*func)(void *obj, Sint32 ecode), void *obj);
@@ -128,18 +128,18 @@ static void sjmem_Finish(void) {
     }
 }
 
-/* Creates a read-only joint that presents the `dtsize` bytes at `data` (used for ADX data in
+/* Creates a read-only joint that presents the `bsize` bytes at `data` (used for ADX data in
  * memory and for the dummy inputs of the SFA header insertion). NULL when all slots are in use. */
-SJ SJMEM_Create(Sint8 *data, Sint32 dtsize) {
+SJ SJMEM_Create(Sint8 *data, Sint32 bsize) {
     SJMEM_OBJ *sjmem;
 
     SJCRS_Lock();
-    sjmem = sjmem_Create(data, dtsize);
+    sjmem = sjmem_Create(data, bsize);
     SJCRS_Unlock();
     return (SJ)sjmem;
 }
 
-static SJMEM_OBJ *sjmem_Create(Sint8 *data, Sint32 dtsize) {
+static SJMEM_OBJ *sjmem_Create(Sint8 *data, Sint32 bsize) {
     SJMEM_OBJ *sjmem;
     Sint32 i;
 
@@ -155,7 +155,7 @@ static SJMEM_OBJ *sjmem_Create(Sint8 *data, Sint32 dtsize) {
     sjmem->used = TRUE;
     sjmem->vtbl = &sjmem_vtbl;
     sjmem->buf = data;
-    sjmem->bsize = dtsize;
+    sjmem->bsize = bsize;
     sjmem->uuid = &sjmem_uuid;
     sjmem->errfunc = SJMEM_Error;
     sjmem->errobj = sjmem;

@@ -11,7 +11,7 @@
 #include "CRI/adx_t.h"
 
 static void adxt_StartAfs(ADXT adxt, Sint32 patid, Sint32 fid);
-static void adxt_StartFnameRange(ADXT adxt, Char8 *fname, Sint32 ofst, Sint32 nsct);
+static void adxt_StartFnameRange(ADXT adxt, Char8 *fname, Sint32 ofst_sct, Sint32 range_sct);
 static void adxt_StartFname(ADXT adxt, Char8 *fname);
 
 void ADXT_StartAfs(ADXT adxt, Sint32 patid, Sint32 fid) {
@@ -53,8 +53,8 @@ static void adxt_StartAfs(ADXT adxt, Sint32 patid, Sint32 fid) {
     ADXT_SetLnkSw(adxt, 0);
 }
 
-/* Plays nsct sectors of a file from ofst on. (PS2 0x147E98) */
-static void adxt_StartFnameRange(ADXT adxt, Char8 *fname, Sint32 ofst, Sint32 nsct) {
+/* Plays range_sct sectors of a file from sector ofst_sct on. (PS2 0x147E98) */
+static void adxt_StartFnameRange(ADXT adxt, Char8 *fname, Sint32 ofst_sct, Sint32 range_sct) {
     if (adxt == NULL || fname == NULL) {
         ADXERR_CallErrFunc1("E02080807 adxt_StartFnameRange: parameter error");
         return;
@@ -63,8 +63,8 @@ static void adxt_StartFnameRange(ADXT adxt, Char8 *fname, Sint32 ofst, Sint32 ns
     strcpy(adxt->fnamebuf, fname);
     adxt->stm_fname = adxt->fnamebuf;
     adxt->stm_dir = NULL;
-    adxt->stm_ofst = ofst;
-    adxt->stm_nsct = nsct;
+    adxt->stm_ofst = ofst_sct;
+    adxt->stm_nsct = range_sct;
     adxt->stat = ADXT_STAT_DECINFO;
     adxt->stmstart = 1;
     adxt->pmode = ADXT_PMODE_FNAME;
