@@ -3474,16 +3474,7 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            Object(
-                Matching,
-                "CRI/rna_res.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/rna_res.c", cflags=cflags_cri),
             Object(
                 Matching,
                 "CRI/sfx_set.c",
@@ -3601,16 +3592,7 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            Object(
-                Matching,
-                "CRI/rna_err.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/rna_err.c", cflags=cflags_cri),
             Object(
                 Matching,
                 "CRI/sfd_pl2.c",
@@ -3716,16 +3698,7 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            Object(
-                Matching,
-                "CRI/adx_rnaa.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/adx_rnaa.c", cflags=cflags_cri),
             Object(
                 Matching,
                 "CRI/adx_mgc.c",
@@ -4081,26 +4054,8 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            Object(
-                Matching,
-                "CRI/rna_crs.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/ax_rna.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/rna_crs.c", cflags=cflags_cri),
+            Object(Matching, "CRI/ax_rna.c", cflags=cflags_cri),
             Object(
                 Matching,
                 "CRI/mpv_cmc.c",

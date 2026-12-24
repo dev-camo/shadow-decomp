@@ -1,25 +1,21 @@
-/* CRI RNA (renderer) error reporting (rna_err.c): message buffer and callback, chained to the ADX
- * error callback by ADXT_Init.
- * Bodies from the RE4 GameCube decompilation of the same file.
- */
-#include "CRI/adx_rna.h"
-#include "CRI/cri_xpt.h"
+/* CRI RNA, the sound output for the GameCube (rna_err.c): its error messages. ADXT_Init passes a
+ * function that hands them on to those of the ADX library. */
 #include <string.h>
 
-static void (*rnaerr_func)(void *obj, Char8 *msg) = 0;
-static void *rnaerr_obj = 0;
-static Char8 rnaerr_msg[256];
+#include "CRI/adx_rna.h"
 
-/* Copies the message and calls the registered callback. */
-void RNAERR_CallErrFunc(Char8 *msg) {
-    strncpy(rnaerr_msg, msg, 255);
-    if (rnaerr_func != 0) {
-        rnaerr_func(rnaerr_obj, rnaerr_msg);
-    }
-}
+void (*rnaerr_func)(void *obj, Char8 *msg) = NULL;
+void *rnaerr_obj = NULL;
+Char8 rnaerr_msg[256];
 
-/* Registers the callback (func(obj, msg)). */
 void RNAERR_EntryErrFunc(void (*func)(void *obj, Char8 *msg), void *obj) {
     rnaerr_func = func;
     rnaerr_obj = obj;
+}
+
+void RNAERR_CallErrFunc(Char8 *msg) {
+    strncpy(rnaerr_msg, msg, sizeof(rnaerr_msg) - 1);
+    if (rnaerr_func != NULL) {
+        rnaerr_func(rnaerr_obj, rnaerr_msg);
+    }
 }
