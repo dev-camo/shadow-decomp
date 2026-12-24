@@ -413,9 +413,10 @@ static MPV_OBJ *mpvlib_InitHn(MPV_OBJ *mpv) {
 /* The two block counters of the handle's IDCT parameter block. */
 void MPV_GetDctCnt(MPV hn, Sint32 *cnt0, Sint32 *cnt1) {
     MPV_OBJ *mpv = hn;
+    DCT_PA *dctpa = &mpv->dctpa;
 
-    *cnt0 = mpv->dctpa.cnt0;
-    *cnt1 = mpv->dctpa.cnt1;
+    *cnt0 = dctpa->cnt0;
+    *cnt1 = dctpa->cnt1;
 }
 
 Sint32 MPV_Destroy(MPV hn) {

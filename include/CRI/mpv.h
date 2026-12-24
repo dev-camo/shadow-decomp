@@ -193,6 +193,14 @@ typedef struct {
 } MPV_USRSJ;
 CHECK_SIZEOF(MPV_USRSJ, 0xC);
 
+/* buffer for the user data of a picture (MPV_SetPicUsrBuf; name inferred) */
+typedef struct {
+    Uint8 *buf;    /* 0x0 */
+    Sint32 bufsiz; /* 0x4 */
+    Sint32 len;    /* 0x8 */
+} MPV_PICUSR;
+CHECK_SIZEOF(MPV_PICUSR, 0xC);
+
 struct MPV_OBJ {
     Uint32 bbuf;         /* 0x000 bit reader state saved around the block decoders */
     Uint32 nbuf;         /* 0x004 */
@@ -271,9 +279,7 @@ struct MPV_OBJ {
     void *m2v;                   /* 0x1350 */
     Sint32 hdrtype;              /* 0x1354 header being decoded: 1 sequence, 2 GOP, 3 picture */
     MPV_USRSJ usr[4];            /* 0x1358 */
-    Uint8 *picusr_buf;           /* 0x1388 */
-    Sint32 picusr_bufsiz;        /* 0x138C */
-    Sint32 picusr_len;           /* 0x1390 */
+    MPV_PICUSR picusr;           /* 0x1388 */
     Sint32 x1394;                /* 0x1394 */
     Sint32 refcnt;               /* 0x1398 I and P pictures since the last GOP or sequence header */
     Sint32 bcnt;                 /* 0x139C other pictures since then or the last I or P picture */
