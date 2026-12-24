@@ -42,9 +42,6 @@ Sint64 UTY_GetTmr(void);
 void UTY_FinishTmr(void);
 void UTY_InitTmr(Sint32 ch);
 
-/* Game/fn_803CC9D0.c: looks a configuration entry up by key (the table and the name are unknown) */
-int fn_803CC9D0(const char *key, unsigned int *output_word);
-
 /* mcp_not.c: the portable memory copy over memcpy */
 void MEM_Copy(void *dst, const void *src, Uint32 nbytes);
 
