@@ -58,7 +58,7 @@ void fn_80479A80(void) {
 
 RwBool _rtFSManagerIsNewFSRegistrable(void) {
     if (fsm.maxNbFS > 0 && fsm.nbFS + 1 > fsm.maxNbFS) {
-        RTFSMERROR(RTFSM_ERROR_TOOMANYFS);
+        RTFSMERROR(RTFSM_ERROR_NOTREGISTRABLE);
         return FALSE;
     }
     return TRUE;
@@ -86,13 +86,13 @@ RtFileSystem *RtFSManagerGetFileSystemFromName(const RwChar *name) {
             return fileSystem;
         }
     }
-    RTFSMERROR(RTFSM_ERROR_FSNOTFOUND);
+    RTFSMERROR(RTFSM_ERROR_NOFS);
     return NULL;
 }
 
 RwBool _rtFSManagerIsFSNameInUse(const RwChar *name) {
     if (RtFSManagerGetFileSystemFromName(name) != NULL) {
-        RTFSMERROR(RTFSM_ERROR_FSREGISTERED);
+        RTFSMERROR(RTFSM_ERROR_FSNAMEINUSE);
         return TRUE;
     }
     return FALSE;
@@ -110,7 +110,7 @@ RtFile *_rtFSManagerFOpenOnFS(RtFileSystem *fileSystem, const RwChar *name, RtFi
         for (i = 0; i < fileSystem->maxNbOpenFiles; i++) {
             RtFile *candidate = fileSystem->getFile(fileSystem, i);
 
-            if (candidate->status == RTFILE_STATUS_FREE) {
+            if (candidate->status == RTFILE_STATUS_CLOSED) {
                 file = candidate;
                 candidate->status = RTFILE_STATUS_OPENING;
                 break;
@@ -119,23 +119,23 @@ RtFile *_rtFSManagerFOpenOnFS(RtFileSystem *fileSystem, const RwChar *name, RtFi
         OSEnableInterrupts();
 
         if (file == NULL) {
-            _rtGetFSManager()->lastError = RTFSM_ERROR_NOFREEFILE;
-            RTFSMERROR(RTFSM_ERROR_NOFREEFILE);
+            _rtGetFSManager()->lastError = RTFSM_ERROR_TOOMANYOPENFILES;
+            RTFSMERROR(RTFSM_ERROR_TOOMANYOPENFILES);
             return NULL;
         }
-        if ((mode & RTFILE_MODE_ASYNC) || file->field_0x18) {
-            file->asyncStatus = RTFILE_ASYNC_OPEN;
+        if ((mode & RTFILE_ACCESS_OPEN_ASYNC) || file->field_0x18) {
+            file->outstandingFileOp = RTFS_FILEOP_OPEN;
             file->callBack = callBack;
             file->callBackData = callBackData;
         }
         if (fileSystem->asyncMode) {
-            mode |= RTFILE_MODE_ASYNC;
-            file->asyncStatus = RTFILE_ASYNC_OPEN;
+            mode |= RTFILE_ACCESS_OPEN_ASYNC;
+            file->outstandingFileOp = RTFS_FILEOP_OPEN;
             file->callBack = callBack;
             file->callBackData = callBackData;
         }
         if (fileSystem->fileOpen(fileSystem, file, name, mode) != RTFS_ERROR_NOERROR) {
-            file->status = RTFILE_STATUS_FREE;
+            file->status = RTFILE_STATUS_CLOSED;
             file = NULL;
         }
         if (file != NULL) {
@@ -143,7 +143,7 @@ RtFile *_rtFSManagerFOpenOnFS(RtFileSystem *fileSystem, const RwChar *name, RtFi
         }
         return file;
     }
-    RTFSMERROR(RTFSM_ERROR_NOFILESYSTEM);
+    RTFSMERROR(RTFSM_ERROR_INVALIDFS);
     return NULL;
 }
 
@@ -194,7 +194,7 @@ RtFileSystem *RtFSManagerGetFileSystemFromFileName(const RwChar *path) {
             return defaultFileSystem;
         }
     }
-    RTFSMERROR(RTFSM_ERROR_FSNOTFOUND);
+    RTFSMERROR(RTFSM_ERROR_NOFS);
     return NULL;
 }
 
@@ -220,27 +220,27 @@ void *RwFopen(const RwChar *name, const RwChar *access) {
         binary = TRUE;
     }
     if (strstr(access, "r") != NULL) {
-        mode |= RTFILE_MODE_READ;
+        mode |= RTFILE_ACCESS_OPEN_READ;
         if (update) {
-            mode |= RTFILE_MODE_WRITE;
-            mode |= RTFILE_MODE_FLAG8;
+            mode |= RTFILE_ACCESS_OPEN_WRITE;
+            mode |= RTFILE_ACCESS_OPEN_APPEND;
         }
     }
     if (strstr(access, "w") != NULL) {
-        mode |= RTFILE_MODE_WRITE;
-        mode |= RTFILE_MODE_FLAG4;
+        mode |= RTFILE_ACCESS_OPEN_WRITE;
+        mode |= RTFILE_ACCESS_OPEN_CREATE;
         if (update) {
-            mode |= RTFILE_MODE_READ;
+            mode |= RTFILE_ACCESS_OPEN_READ;
         }
     }
     if (strstr(access, "a") != NULL) {
-        mode |= RTFILE_MODE_WRITE;
-        mode |= RTFILE_MODE_FLAG8;
+        mode |= RTFILE_ACCESS_OPEN_WRITE;
+        mode |= RTFILE_ACCESS_OPEN_APPEND;
         if (update) {
-            mode |= RTFILE_MODE_READ;
+            mode |= RTFILE_ACCESS_OPEN_READ;
         }
         if (binary) {
-            mode |= RTFILE_MODE_FLAG4;
+            mode |= RTFILE_ACCESS_OPEN_CREATE;
         }
     }
     fileSystem = RtFSManagerGetFileSystemFromFileName(name);
@@ -256,7 +256,7 @@ RwInt32 RwFclose(void *fptr) {
 
     fileSystem = file->fileSystem;
     OSDisableInterrupts();
-    file->status = RTFILE_STATUS_FREE;
+    file->status = RTFILE_STATUS_CLOSED;
     fileSystem->fileClose(file);
     OSEnableInterrupts();
     return 0;
@@ -282,8 +282,8 @@ RwInt32 RwFseek(void *fptr, RwInt32 offset, RwInt32 origin) {
 
     fileSystem = file->fileSystem;
     if (file->field_0x18) {
-        file->asyncStatus = RTFILE_ASYNC_SETPOSITION;
-        file->status = RTFILE_STATUS_PENDING;
+        file->outstandingFileOp = RTFS_FILEOP_SEEK;
+        file->status = RTFILE_STATUS_BUSY;
     }
     switch (origin) {
     case SEEK_CUR:

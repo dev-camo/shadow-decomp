@@ -41,19 +41,19 @@ extern volatile RwInt32 lbl_805EDE90; /* RTGCNFS_ERROR_*, initially none */
 RtFile *fn_8047A7C8(RtFileSystem *fileSystem, RwInt32 index); /* a file */
 const RwChar *fn_8047A7EC(RtFileSystem *fileSystem);          /* the path prefix */
 void fn_8047A7F4(RtFileSystem *fileSystem);                   /* closes */
-RwInt32 fn_8047A824(RtFileSystem *fileSystem, RtFile *file, const RwChar *name,
-                    RwUInt32 mode);                  /* opens a file */
+RtFileSystemError fn_8047A824(RtFileSystem *fileSystem, RtFile *file, const RwChar *name,
+                              RwUInt32 mode);        /* opens a file */
 void fn_8047A938(RtFile *file);                      /* closes a file */
 void fn_8047A970(s32 result, DVDFileInfo *fileInfo); /* a read's callback */
 RwInt32 fn_8047A978(RtGCNFile *file, void *buffer, RwInt32 length, RwInt32 offset,
-                    RwBool async);                                       /* reads the device */
-RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length);       /* reads a file */
-RwUInt32 fn_8047B050(RtFile *file, const void *buffer, RwUInt32 length); /* writes a file */
-RtInt64 fn_8047B060(RtFile *file, RwInt32 offset, RwInt32 origin);       /* sets the position */
-RwInt32 fn_8047B154(RtFile *file,
-                    RwInt32 unused); /* polls a file; the second argument is not read */
-void fn_8047B384(RtFile *file);      /* aborts a read */
-RwInt32 fn_8047B3AC(RtFile *file);   /* a file's status */
+                    RwBool async);                                          /* reads the device */
+RwUInt32 fn_8047AC10(RtFile *file, void *buffer, RwUInt32 length);          /* reads a file */
+RwUInt32 fn_8047B050(RtFile *file, const void *buffer, RwUInt32 length);    /* writes a file */
+RtInt64 fn_8047B060(RtFile *file, RwInt32 offset, RtFileSeekMethod origin); /* sets the position */
+RtFileStatus fn_8047B154(RtFile *file,
+                         RwInt32 unused); /* polls a file; the second argument is not read */
+void fn_8047B384(RtFile *file);           /* aborts a read */
+RtFileStatus fn_8047B3AC(RtFile *file);   /* a file's status */
 RwBool fn_8047B3EC(RtFileSystem *fileSystem, const RwChar *name); /* whether a file exists */
 RtFileSystem *fn_8047B40C(RwInt32 maxNbOpenFiles, RwUInt8 *cacheBuffers, RwInt32 cacheSize,
                           const RwChar *deviceName, const RwChar *name); /* creates */
