@@ -4,6 +4,10 @@ hash: 118ef49ebd45b371b6f514e0e1b6d1ba7cf12904
 symbols: config/GUPE8P/symbols.txt
 splits: config/GUPE8P/splits.txt
 mw_comment_version: 11
+# Every object in the data has its type in symbols.txt. With the detection on, the toolkit would turn
+# the labels of the virtual tables that the linker dropped into objects, and `dtk dol diff` would
+# look for them in the linked file.
+detect_objects: false
 add_relocations:
 # The debugger's exception vectors (MetroTRK/__exception.s). Their code is only reached through the
 # processor's vectors, so the analysis does not find what it refers to.
