@@ -3211,26 +3211,8 @@ config.libs = [
         # original. Some of them use Uint8 pointers where the headers have Sint8 pointers by now.
         "cflags": [*cflags_game, "-relax_pointers"],
         "objects": [
-            Object(
-                Matching,
-                "CRI/cftcoladj.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/cft_lib.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/cftcoladj.c", cflags=cflags_cri),
+            Object(Matching, "CRI/cft_lib.c", cflags=cflags_cri),
             Object(Matching, "CRI/cmptime.c", cflags=cflags_cri),
             Object(Matching, "CRI/memcpyd.c", cflags=cflags_cri),
             Object(Matching, "CRI/memsetd.c", cflags=cflags_cri),
@@ -3256,76 +3238,13 @@ config.libs = [
             Object(Matching, "CRI/muldivr.c", cflags=cflags_cri),
             Object(Matching, "CRI/uty_tmr.c", cflags=cflags_cri),
             Object(Matching, "CRI/rna_res.c", cflags=cflags_cri),
-            Object(
-                Matching,
-                "CRI/sfx_set.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/sfx_cnv.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/sfx_inf.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/sfx_lib.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/sfx_alp.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/sfx_zmv.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/sfx_sud.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/sfx_set.c", cflags=cflags_cri),
+            Object(Matching, "CRI/sfx_cnv.c", cflags=cflags_cri),
+            Object(Matching, "CRI/sfx_inf.c", cflags=cflags_cri),
+            Object(Matching, "CRI/sfx_lib.c", cflags=cflags_cri),
+            Object(Matching, "CRI/sfx_alp.c", cflags=cflags_cri),
+            Object(Matching, "CRI/sfx_zmv.c", cflags=cflags_cri),
+            Object(Matching, "CRI/sfx_sud.c", cflags=cflags_cri),
             Object(Matching, "CRI/sud_lib.c", cflags=cflags_cri),
             Object(Matching, "CRI/dct_ac.c", cflags=cflags_cri),
             Object(Matching, "CRI/dct_ver.c", cflags=cflags_cri),
@@ -3503,32 +3422,8 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            # Matching workaround: -inline auto,deferred. MWCC then emits the functions (and lays out .bss) in
-            # reverse order, as the original has them; revisit when the original unit's flags are found.
-            Object(
-                Matching,
-                "CRI/cftyp422_ppc.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                    "-inline auto,deferred",
-                ],
-            ),
-            # Matching workaround: -inline auto,deferred. MWCC emits the functions (and lays out .bss) in
-            # reverse source order. Revisit if the original unit's compiler flags are found.
-            Object(
-                Matching,
-                "CRI/cftfx.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                    "-inline auto,deferred",
-                ],
-            ),
+            Object(Matching, "CRI/cftyp422_ppc.c", cflags=cflags_cri),
+            Object(Matching, "CRI/cftfx.c", cflags=cflags_cri),
             Object(
                 Matching,
                 "CRI/mwsfdrsc.c",

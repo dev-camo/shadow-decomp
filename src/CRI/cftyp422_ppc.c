@@ -1,41 +1,40 @@
-/* CRI Sofdec ARGB8888 conversion of YCC 4:2:0 planar frames (cftyp422_ppc.c): the alpha table
- * makers registered with the SFX converter, the paired-single converters into RGBA8 4x4 tiles,
- * the converter entry that picks the plain or the table-driven one, and the initialiser of the
- * static YCC to RGB tables.
- *
- * File, function and table names follow RE4's GameCube symbols, whose functions of these names
- * come in the same order with the same roles; all but CFT_Ycc420plnToArgb8888 (which takes the
- * SFX frame records here, as CFT_Ycc420plnToA256V in cftfx.c does) and
- * CFT_Ycc420plnToArgb8888Init also have the same sizes.
- *
- * Built with -inline auto,deferred like cftfx.c: the compiler emits the functions and lays out
- * .bss in reverse order of their definitions.
+/* CRI CFT (cftyp422_ppc.c): converts frames from YCC 4:2:0 to ARGB8888 (GX_TF_RGBA8, tiles of 4x4
+ * pixels) with paired singles, directly or through a table, and makes the tables with alpha values.
  */
 #include <stddef.h>
 
 #include "CRI/cft.h"
 
+static void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *dst);
+static void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *dst,
+                                          const Uint8 *tbl);
+
 /* Tables of the static converter, the luma gain and the green and blue contribution of Cb and the
  * red and green contribution of Cr, and gqr_save, where both paired-single converters keep GQR4
- * during a conversion. In reverse order these give the original layout: gqr_save at 0, cr_r at 4,
- * cr_g at 0x404, cb_b at 0x804, cb_g at 0xC04 and the 32-byte aligned y at 0x1020. */
+ * during a conversion. */
 Float32 y[256] __attribute__((aligned(32)));
 static Float32 cb_g[256];
-Float32 cb_b[256];
-Float32 cr_g[256];
-Float32 cr_r[256];
-Uint32 gqr_save;
+static Float32 cb_b[256];
+static Float32 cr_g[256];
+static Float32 cr_r[256];
+static Uint32 gqr_save;
 
 /* Clamps a luma ramp value to 0..255. */
 #define CFT_CLIP255(x) ((x) < 0.0f ? 0.0f : ((x) > 255.0f ? 255.0f : (x)))
 
 /* Fills the static tables of the paired-single converters: 1.164 * (i - 16) for luma; 1.596 and
- * -0.813 (Cr), -0.392 and 2.017 (Cb) times (i - 128). */
+ * -0.813 (Cr), -0.392 and 2.017 (Cb) times (i - 128).
+ *
+ * Matching workaround: each product goes through the variable v. With the products written into
+ * the stores the loop is short enough for the compiler to unroll it, but the original's (at
+ * 0x80409D70) is not unrolled. One variable for each table, or one for the converted offset, gives
+ * other registers.
+ * Revisit if a form without the variable gives the original code. */
 void CFT_Ycc420plnToArgb8888Init(void) {
     Sint32 i;
     Sint32 luma;
     Sint32 chroma;
-    Float32 v; /* with the products written into the stores the compiler unrolls the loop */
+    Float32 v;
     Float32 *py = y;
     Float32 *pcb_g = cb_g;
     Float32 *pcb_b = cb_b;
@@ -58,8 +57,8 @@ void CFT_Ycc420plnToArgb8888Init(void) {
     }
 }
 
-/* Converter registered with SFX_SetCnvFn: copies the planes and the output record of the frames
- * and runs the converter that uses the conversion table when the argument block has one. */
+/* Converter registered with SFX_SetCnvFrmCbFunc: copies the planes and the output record of the
+ * frames and runs the converter that uses the conversion table when the argument block has one. */
 void CFT_Ycc420plnToArgb8888(const SFX_FRM *frm, const SFX_FRM *dstfrm, const SFX_CNVARG *arg) {
     CFT_YCC420PLN src;
     CFT_ARGBDST dst;
@@ -105,13 +104,12 @@ void CFT_Ycc420plnToArgb8888(const SFX_FRM *frm, const SFX_FRM *dstfrm, const SF
  * the converters are 338 and 311 words instead of 370 and 322. Revisit if a form with __dcbz gives
  * the original code.
  *
- * Matching workaround: the asm statements name f1 and f2 for the two luma pairs of a pixel row. The
- * original writes these two registers only with the ps_merge11 of the luma values (first at
- * 0x80409360 in the table-driven and at 0x80409908 in the static converter), and the variables take
- * f0, f3, f4 and so on in the order of their declaration. With a variable for each pair the
- * compiler uses the two registers for later sums as well and saves 12 registers instead of 14
- * (table-driven) and 9 instead of 11 (static). Revisit if a form with variables gives the original
- * registers.
+ * The asm statements name f1 and f2 for the two luma pairs of a pixel row, as those in mpv_umc.c
+ * name f0 to f8. The original writes these two registers only with the ps_merge11 of the luma
+ * values (first at 0x80409360 in the table-driven and at 0x80409908 in the static converter), and
+ * the variables take f0, f3, f4 and so on in the order of their declaration. If the pairs were
+ * variables too, the compiler would use their registers for later sums as well and would save 12
+ * registers instead of 14 (table-driven) and 9 instead of 11 (static).
  *
  * The tile counts (ywidth / 4 tiles per tile row, height / 4 tile rows) and the output skip of
  * (pitch - ywidth) / 4 tiles after each tile row are signed divisions. The plane strides are
@@ -121,7 +119,7 @@ void CFT_Ycc420plnToArgb8888(const SFX_FRM *frm, const SFX_FRM *dstfrm, const SF
  * is not read: the Cr plane is stepped with the Cb stride. */
 
 /* Converter with the static tables of CFT_Ycc420plnToArgb8888Init and alpha 255. */
-void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *dst) {
+static void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *dst) {
     /* table values of the four luma samples of a row and of the two chroma samples of a row */
     register Float32 l0, l1, l2, l3;
     register Float32 cb_b0, cb_b1, cr_r0, cr_r1, cr_g0, cb_g0, cr_g1, cb_g1;
@@ -435,8 +433,8 @@ void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *d
  * first, then 256 Cb and 256 Cr entries. The luma value is the red member of the Y entry and the
  * alpha its alpha member; Cr contributes its red and green members, Cb its green and blue
  * members. */
-void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *dst,
-                                   const Uint8 *tbl) {
+static void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *dst,
+                                          const Uint8 *tbl) {
     /* table values of the four luma samples of a row (alpha and luma) and of the two chroma
      * samples of a row */
     register Float32 a0, a1, a2, a3, l0, l1, l2, l3;
@@ -767,10 +765,10 @@ void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *
 
 /* The table makers fill tbl with 256 CFT_ARGBENT entries each for Y, Cb and Cr. */
 
-/* Table maker registered with SFX_SetMakeLumiFn: the Cb and Cr entries, and the luma entries with
- * the BT.601 gain and an alpha ramp over the luma values lo..hi. mode (the alpha object's
- * lumi.mode) selects the direction of the ramp: 1 makes the alpha fall from 255 to 0 over the
- * range, any other value makes it rise from 0 to 255. */
+/* Table maker registered with SFX_SetMakeLumiTableCbFunc: the Cb and Cr entries, and the luma
+ * entries with the BT.601 gain and an alpha ramp over the luma values lo..hi. mode (the alpha
+ * object's lumi.mode) selects the direction of the ramp: 1 makes the alpha fall from 255 to 0 over
+ * the range, any other value makes it rise from 0 to 255. */
 void CFT_MakeArgb8888AlpLumiTbl(Sint32 mode, Sint32 lo, Sint32 hi, void *tbl) {
     CFT_ARGBENT *ytbl = tbl;
     CFT_ARGBENT *cbtbl = ytbl + 256;
@@ -817,10 +815,10 @@ void CFT_MakeArgb8888AlpLumiTbl(Sint32 mode, Sint32 lo, Sint32 hi, void *tbl) {
     }
 }
 
-/* Table maker registered with SFX_SetMakeAlp3110Fn: the Cb and Cr entries, and luma entries in
- * three bands with the alpha levels alp0, alp1 and alp2. The colour channels of a luma value i
- * get 0.0 for 0..8, 0.5 + (i - 16) * 255 / 110 (0.5 below 16) for 9..133, and the falling ramp
- * 0.5 + (251 - i) * 255 / 110 (0.5 above 251) for 134..255. */
+/* Table maker registered with SFX_SetMakeAlp3110TableCbFunc: the Cb and Cr entries, and luma
+ * entries in three bands with the alpha levels alp0, alp1 and alp2. The colour channels of a luma
+ * value i get 0.0 for 0..8, 0.5 + (i - 16) * 255 / 110 (0.5 below 16) for 9..133, and the falling
+ * ramp 0.5 + (251 - i) * 255 / 110 (0.5 above 251) for 134..255. */
 void CFT_MakeArgb8888Alp3110Tbl(void *tbl, Uint8 alp0, Uint8 alp1, Uint8 alp2) {
     CFT_ARGBENT *ytbl = tbl;
     CFT_ARGBENT *cbtbl = ytbl + 256;
@@ -859,8 +857,8 @@ void CFT_MakeArgb8888Alp3110Tbl(void *tbl, Uint8 alp0, Uint8 alp1, Uint8 alp2) {
     }
 }
 
-/* Table maker registered with SFX_SetMakeAlp3211Fn: the Cb and Cr entries, and luma entries in
- * three bands with the alpha levels alp0, alp1 and alp2. The colour channels of a luma value i
+/* Table maker registered with SFX_SetMakeAlp3TableCbFunc: the Cb and Cr entries, and luma entries
+ * in three bands with the alpha levels alp0, alp1 and alp2. The colour channels of a luma value i
  * get the expanded value of luma 0, 0.5 - 16 * 255 / 219, for 0..47, 0.5 + (i - 68) * 255 / 55
  * (0.5 below 68) for 48..129, and the falling ramp 0.5 + (247 - i) * 255 / 111 (0.5 above 247) for
  * 130..255.
