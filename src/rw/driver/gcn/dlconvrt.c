@@ -511,8 +511,8 @@ static RwImage *_rwDolphinPalettizeImage(RwImage *image, RwInt32 depth) {
 /* Copies an image into a locked 4-bit raster, palettizing 8- and 32-bit images; the palette is
  * written when the locked mip level is the first */
 static void _rwDlRasterPalletized4SetFromImage(RwRaster *raster, RwImage *image) {
-    RwGameCubeRasterExt *rasterExt =
-        RWPLUGINOFFSET(RwGameCubeRasterExt, raster->parent, _RwGameCubeRasterExtOffset);
+    RwGameCubeRasterExtension *rasterExt =
+        RWPLUGINOFFSET(RwGameCubeRasterExtension, raster->parent, _RwGameCubeRasterExtOffset);
     PixelPackFunc pack = RasterPackFunc(raster);
 
     switch (image->depth) {
@@ -530,7 +530,7 @@ static void _rwDlRasterPalletized4SetFromImage(RwRaster *raster, RwImage *image)
                 destination++;
             }
         }
-        if (rasterExt->lockedLevel == 0) {
+        if (rasterExt->lockedMipLevel == 0) {
             RwUInt16 *palette = (RwUInt16 *)raster->palette;
             RwInt32 i;
 
@@ -564,8 +564,8 @@ static void _rwDlRasterPalletized8SetFromImage(RwRaster *raster, RwImage *image)
     case 4:
     case 8: {
         RwInt32 y;
-        RwGameCubeRasterExt *rasterExt =
-            RWPLUGINOFFSET(RwGameCubeRasterExt, raster->parent, _RwGameCubeRasterExtOffset);
+        RwGameCubeRasterExtension *rasterExt =
+            RWPLUGINOFFSET(RwGameCubeRasterExtension, raster->parent, _RwGameCubeRasterExtOffset);
 
         for (y = 0; y < raster->height; y++) {
             RwUInt8 *source = image->cpPixels + image->stride * y;
@@ -578,7 +578,7 @@ static void _rwDlRasterPalletized8SetFromImage(RwRaster *raster, RwImage *image)
                 source++;
             }
         }
-        if (rasterExt->lockedLevel == 0) {
+        if (rasterExt->lockedMipLevel == 0) {
             RwUInt16 *palette = (RwUInt16 *)raster->palette;
             RwInt32 i;
 

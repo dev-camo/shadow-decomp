@@ -6,7 +6,7 @@
 #include <string.h>
 
 /* The render state cache */
-RwGameCubeRenderState _RwDlStateCache;
+_rwDlStateCache _RwDlStateCache;
 
 /* The texture 2D immediate mode draws with and a white 4x4 raster (inferred use); declared in
  * reverse address order, as .sbss is laid out */
@@ -30,32 +30,32 @@ void _rwDlRenderStateOpen(void) {
 
     _RwDlStateCache.fogEnable = FALSE;
     _RwDlStateCache.fogType = rwFOGTYPELINEAR;
-    _RwDlStateCache.fogColor = 0;
-    _RwDlStateCache.fogColorGX.r = 0;
-    _RwDlStateCache.fogColorGX.g = 0;
-    _RwDlStateCache.fogColorGX.b = 0;
-    _RwDlStateCache.fogColorGX.a = 0;
-    _RwDlStateCache.fogStart = 5.0f;
-    _RwDlStateCache.fogEnd = 10.0f;
-    _RwDlStateCache.fogNear = 0.05f;
-    _RwDlStateCache.fogFar = 10.0f;
-    _RwDlStateCache.fogEndSet = FALSE;
+    _RwDlStateCache.packedFogColor = 0;
+    _RwDlStateCache.fogColor.red = 0;
+    _RwDlStateCache.fogColor.green = 0;
+    _RwDlStateCache.fogColor.blue = 0;
+    _RwDlStateCache.fogColor.alpha = 0;
+    _RwDlStateCache.nearFogPlane = 5.0f;
+    _RwDlStateCache.farFogPlane = 10.0f;
+    _RwDlStateCache.nearPlane = 0.05f;
+    _RwDlStateCache.farPlane = 10.0f;
+    _RwDlStateCache.userFarFogPlane = FALSE;
     _RwDlStateCache.zWriteEnable = TRUE;
     _RwDlStateCache.zTestEnable = TRUE;
-    _RwDlStateCache.opaque = TRUE;
+    _RwDlStateCache.zBeforeTex = TRUE;
     _RwDlStateCache.srcBlend = rwBLENDSRCALPHA;
-    _RwDlStateCache.destBlend = rwBLENDINVSRCALPHA;
+    _RwDlStateCache.dstBlend = rwBLENDINVSRCALPHA;
     _RwDlStateCache.cullMode = rwCULLMODECULLBACK;
     _RwDlStateCache.zCompare = GX_LEQUAL;
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetZCompLoc(GX_TRUE);
 
-    _RwDlStateCache.alphaComp0 = GX_GREATER;
-    _RwDlStateCache.alphaRef0 = 0;
-    _RwDlStateCache.alphaOp = GX_AOP_AND;
-    _RwDlStateCache.alphaComp1 = GX_ALWAYS;
-    _RwDlStateCache.alphaRef1 = 0;
-    _RwDlStateCache.alphaCompareSet = FALSE;
+    _RwDlStateCache.comp0 = GX_GREATER;
+    _RwDlStateCache.ref0 = 0;
+    _RwDlStateCache.op = GX_AOP_AND;
+    _RwDlStateCache.comp1 = GX_ALWAYS;
+    _RwDlStateCache.ref1 = 0;
+    _RwDlStateCache.userDefined = FALSE;
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXSetCullMode(GX_CULL_FRONT);
@@ -106,7 +106,7 @@ RwBool _rwDlGetRenderState(RwRenderState state, void *value) {
         *(RwInt32 *)value = _RwDlStateCache.fogType;
         return TRUE;
     case rwRENDERSTATEFOGCOLOR:
-        *(RwUInt32 *)value = _RwDlStateCache.fogColor;
+        *(RwUInt32 *)value = _RwDlStateCache.packedFogColor;
         return TRUE;
     case rwRENDERSTATEFOGDENSITY:
         return FALSE;
@@ -138,7 +138,7 @@ RwBool _rwDlGetRenderState(RwRenderState state, void *value) {
         *(RwInt32 *)value = _RwDlStateCache.srcBlend;
         return TRUE;
     case rwRENDERSTATEDESTBLEND:
-        *(RwInt32 *)value = _RwDlStateCache.destBlend;
+        *(RwInt32 *)value = _RwDlStateCache.dstBlend;
         return TRUE;
     case rwRENDERSTATESHADEMODE:
         *(RwInt32 *)value = rwSHADEMODEGOURAUD;
@@ -153,14 +153,14 @@ RwBool _rwDlGetRenderState(RwRenderState state, void *value) {
         return TRUE;
     case rwRENDERSTATEALPHATESTFUNCTION:
         /* Only a single comparison is a RenderWare alpha test function */
-        if (_RwDlStateCache.alphaOp == GX_AOP_AND && _RwDlStateCache.alphaComp1 == GX_ALWAYS) {
-            *(RwInt32 *)value = _RwDlStateCache.alphaComp0 + 1;
+        if (_RwDlStateCache.op == GX_AOP_AND && _RwDlStateCache.comp1 == GX_ALWAYS) {
+            *(RwInt32 *)value = _RwDlStateCache.comp0 + 1;
         } else {
             *(RwInt32 *)value = 0;
         }
         return TRUE;
     case rwRENDERSTATEALPHATESTFUNCTIONREF:
-        *(RwInt32 *)value = _RwDlStateCache.alphaRef0;
+        *(RwInt32 *)value = _RwDlStateCache.ref0;
         return TRUE;
     }
     return FALSE;
@@ -173,20 +173,20 @@ RwBool _rwDlRenderStateFogEnable(RwBool enable) {
             RwCamera *camera = RwEngineInstance->curCamera;
 
             if (camera != NULL) {
-                if (!_RwDlStateCache.fogEndSet) {
-                    _RwDlStateCache.fogEnd = camera->farPlane;
+                if (!_RwDlStateCache.userFarFogPlane) {
+                    _RwDlStateCache.farFogPlane = camera->farPlane;
                 }
-                _RwDlStateCache.fogStart = camera->fogPlane;
-                _RwDlStateCache.fogNear = camera->nearPlane;
-                _RwDlStateCache.fogFar = camera->farPlane;
+                _RwDlStateCache.nearFogPlane = camera->fogPlane;
+                _RwDlStateCache.nearPlane = camera->nearPlane;
+                _RwDlStateCache.farPlane = camera->farPlane;
             }
-            GXSetFog(_RwDlFogConvTable[_RwDlStateCache.fogType], _RwDlStateCache.fogStart,
-                     _RwDlStateCache.fogEnd, _RwDlStateCache.fogNear, _RwDlStateCache.fogFar,
-                     _RwDlStateCache.fogColorGX);
+            GXSetFog(_RwDlFogConvTable[_RwDlStateCache.fogType], _RwDlStateCache.nearFogPlane,
+                     _RwDlStateCache.farFogPlane, _RwDlStateCache.nearPlane,
+                     _RwDlStateCache.farPlane, *(GXColor *)&_RwDlStateCache.fogColor);
             _RwDlStateCache.fogEnable = TRUE;
         }
     } else if (_RwDlStateCache.fogEnable) {
-        GXSetFog(GX_FOG_NONE, 5.0f, 10.0f, 0.05f, 10.0f, _RwDlStateCache.fogColorGX);
+        GXSetFog(GX_FOG_NONE, 5.0f, 10.0f, 0.05f, 10.0f, *(GXColor *)&_RwDlStateCache.fogColor);
         _RwDlStateCache.fogEnable = FALSE;
     }
     return TRUE;
@@ -194,27 +194,26 @@ RwBool _rwDlRenderStateFogEnable(RwBool enable) {
 
 /* Turns alpha testing off for opaque drawing, or back to the cached alpha compare */
 void _rwDlRenderStateSetZCompLoc(RwBool opaque) {
-    if (_RwDlStateCache.opaque != opaque) {
+    if (_RwDlStateCache.zBeforeTex != opaque) {
         if (opaque == TRUE) {
             GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
         } else {
-            GXSetAlphaCompare(_RwDlStateCache.alphaComp0, _RwDlStateCache.alphaRef0,
-                              _RwDlStateCache.alphaOp, _RwDlStateCache.alphaComp1,
-                              _RwDlStateCache.alphaRef1);
+            GXSetAlphaCompare(_RwDlStateCache.comp0, _RwDlStateCache.ref0, _RwDlStateCache.op,
+                              _RwDlStateCache.comp1, _RwDlStateCache.ref1);
         }
         GXSetZCompLoc(opaque);
-        _RwDlStateCache.opaque = opaque;
+        _RwDlStateCache.zBeforeTex = opaque;
     }
 }
 
 /* Sets up the 2D immediate mode texture, testing alpha only when its raster has alpha */
 void _rwDlTextureRasterFlush(void) {
-    RwGameCubeRasterExt *rasterExt;
+    RwGameCubeRasterExtension *rasterExt;
 
     if (_RwDlTexture->raster != NULL) {
         _rwDlTextureSet(_RwDlTexture, 0);
-        rasterExt =
-            RWPLUGINOFFSET(RwGameCubeRasterExt, _RwDlTexture->raster, _RwGameCubeRasterExtOffset);
+        rasterExt = RWPLUGINOFFSET(RwGameCubeRasterExtension, _RwDlTexture->raster,
+                                   _RwGameCubeRasterExtOffset);
 
         _rwDlRenderStateSetZCompLoc((rasterExt->flags & rwGAMECUBERASTERHASALPHA) ? FALSE : TRUE);
     }
@@ -228,16 +227,16 @@ void _rwDlSetRenderStateSrcDestBlend(RwBlendFunction srcBlend, RwBlendFunction d
 
 /* Sets the fog color from a packed ARGB color (inferred) */
 static inline RwBool SetFogColor(RwUInt32 color) {
-    if (color != _RwDlStateCache.fogColor) {
+    if (color != _RwDlStateCache.packedFogColor) {
         RwCamera *camera = RwEngineInstance->curCamera;
 
-        _RwDlStateCache.fogColorGX.a = color >> 24;
-        _RwDlStateCache.fogColorGX.r = (color >> 16) & 0xFF;
-        _RwDlStateCache.fogColorGX.g = (color >> 8) & 0xFF;
-        _RwDlStateCache.fogColorGX.b = color;
+        _RwDlStateCache.fogColor.alpha = color >> 24;
+        _RwDlStateCache.fogColor.red = (color >> 16) & 0xFF;
+        _RwDlStateCache.fogColor.green = (color >> 8) & 0xFF;
+        _RwDlStateCache.fogColor.blue = color;
         GXSetFog(_RwDlFogConvTable[_RwDlStateCache.fogType], camera->fogPlane, camera->farPlane,
-                 camera->nearPlane, camera->farPlane, _RwDlStateCache.fogColorGX);
-        _RwDlStateCache.fogColor = color;
+                 camera->nearPlane, camera->farPlane, *(GXColor *)&_RwDlStateCache.fogColor);
+        _RwDlStateCache.packedFogColor = color;
     }
     return TRUE;
 }
@@ -251,7 +250,7 @@ static inline RwBool SetFogType(RwFogType type) {
             RwCamera *camera = RwEngineInstance->curCamera;
 
             GXSetFog(_RwDlFogConvTable[type], camera->fogPlane, camera->farPlane, camera->nearPlane,
-                     camera->farPlane, _RwDlStateCache.fogColorGX);
+                     camera->farPlane, *(GXColor *)&_RwDlStateCache.fogColor);
             _RwDlStateCache.fogType = type;
         }
     }
@@ -298,7 +297,7 @@ static inline RwBool SetSrcBlend(RwBlendFunction blend) {
         case rwBLENDDESTCOLOR:
         case rwBLENDINVDESTCOLOR:
             GXSetBlendMode(GX_BM_BLEND, _RwDlBlendConvTable[blend],
-                           _RwDlBlendConvTable[_RwDlStateCache.destBlend], GX_LO_CLEAR);
+                           _RwDlBlendConvTable[_RwDlStateCache.dstBlend], GX_LO_CLEAR);
             _RwDlStateCache.srcBlend = blend;
             break;
         case rwBLENDSRCALPHASAT:
@@ -311,7 +310,7 @@ static inline RwBool SetSrcBlend(RwBlendFunction blend) {
 
 /* Sets the destination blend function; only those GX has as destination factors (inferred) */
 static inline RwBool SetDestBlend(RwBlendFunction blend) {
-    if (blend != _RwDlStateCache.destBlend) {
+    if (blend != _RwDlStateCache.dstBlend) {
         switch (blend) {
         case rwBLENDZERO:
         case rwBLENDONE:
@@ -323,7 +322,7 @@ static inline RwBool SetDestBlend(RwBlendFunction blend) {
         case rwBLENDINVDESTALPHA:
             GXSetBlendMode(GX_BM_BLEND, _RwDlBlendConvTable[_RwDlStateCache.srcBlend],
                            _RwDlBlendConvTable[blend], GX_LO_CLEAR);
-            _RwDlStateCache.destBlend = blend;
+            _RwDlStateCache.dstBlend = blend;
             break;
         case rwBLENDDESTCOLOR:
         case rwBLENDINVDESTCOLOR:
@@ -421,36 +420,35 @@ RwBool _rwDlSetRenderState(RwRenderState state, void *value) {
         result = TRUE;
         break;
     case rwRENDERSTATEALPHATESTFUNCTION:
-        if (_RwDlStateCache.alphaCompareSet) {
+        if (_RwDlStateCache.userDefined) {
             /* Back to a single comparison */
-            if (_RwDlStateCache.opaque != TRUE) {
-                GXSetAlphaCompare(intValue - 1, _RwDlStateCache.alphaRef0, GX_AOP_AND, GX_ALWAYS,
-                                  0);
+            if (_RwDlStateCache.zBeforeTex != TRUE) {
+                GXSetAlphaCompare(intValue - 1, _RwDlStateCache.ref0, GX_AOP_AND, GX_ALWAYS, 0);
             }
-            _RwDlStateCache.alphaComp0 = intValue - 1;
-            _RwDlStateCache.alphaOp = GX_AOP_AND;
-            _RwDlStateCache.alphaComp1 = GX_ALWAYS;
-            _RwDlStateCache.alphaRef1 = 0;
+            _RwDlStateCache.comp0 = intValue - 1;
+            _RwDlStateCache.op = GX_AOP_AND;
+            _RwDlStateCache.comp1 = GX_ALWAYS;
+            _RwDlStateCache.ref1 = 0;
         } else {
             RwInt32 compare = intValue - 1;
 
-            if (compare != _RwDlStateCache.alphaComp0) {
-                if (_RwDlStateCache.opaque != TRUE) {
-                    GXSetAlphaCompare(compare, _RwDlStateCache.alphaRef0, _RwDlStateCache.alphaOp,
-                                      _RwDlStateCache.alphaComp1, _RwDlStateCache.alphaRef1);
+            if (compare != _RwDlStateCache.comp0) {
+                if (_RwDlStateCache.zBeforeTex != TRUE) {
+                    GXSetAlphaCompare(compare, _RwDlStateCache.ref0, _RwDlStateCache.op,
+                                      _RwDlStateCache.comp1, _RwDlStateCache.ref1);
                 }
-                _RwDlStateCache.alphaComp0 = compare;
+                _RwDlStateCache.comp0 = compare;
             }
         }
         result = TRUE;
         break;
     case rwRENDERSTATEALPHATESTFUNCTIONREF:
-        if (intValue != _RwDlStateCache.alphaRef0) {
-            if (_RwDlStateCache.opaque != TRUE) {
-                GXSetAlphaCompare(_RwDlStateCache.alphaComp0, intValue, _RwDlStateCache.alphaOp,
-                                  _RwDlStateCache.alphaComp1, _RwDlStateCache.alphaRef1);
+        if (intValue != _RwDlStateCache.ref0) {
+            if (_RwDlStateCache.zBeforeTex != TRUE) {
+                GXSetAlphaCompare(_RwDlStateCache.comp0, intValue, _RwDlStateCache.op,
+                                  _RwDlStateCache.comp1, _RwDlStateCache.ref1);
             }
-            _RwDlStateCache.alphaRef0 = intValue;
+            _RwDlStateCache.ref0 = intValue;
         }
         result = TRUE;
         break;
@@ -462,15 +460,14 @@ RwBool _rwDlSetRenderState(RwRenderState state, void *value) {
  * (as in the original) */
 void RwGameCubeSetAlphaCompare(RwInt32 comp0, RwUInt8 ref0, RwInt32 op, RwInt32 comp1,
                                RwUInt8 ref1) {
-    if (_RwDlStateCache.opaque != TRUE) {
-        GXSetAlphaCompare(_RwDlStateCache.alphaComp0, _RwDlStateCache.alphaRef0,
-                          _RwDlStateCache.alphaOp, _RwDlStateCache.alphaComp1,
-                          _RwDlStateCache.alphaRef1);
+    if (_RwDlStateCache.zBeforeTex != TRUE) {
+        GXSetAlphaCompare(_RwDlStateCache.comp0, _RwDlStateCache.ref0, _RwDlStateCache.op,
+                          _RwDlStateCache.comp1, _RwDlStateCache.ref1);
     }
-    _RwDlStateCache.alphaComp0 = comp0;
-    _RwDlStateCache.alphaRef0 = ref0;
-    _RwDlStateCache.alphaOp = op;
-    _RwDlStateCache.alphaComp1 = comp1;
-    _RwDlStateCache.alphaRef1 = ref1;
-    _RwDlStateCache.alphaCompareSet = TRUE;
+    _RwDlStateCache.comp0 = comp0;
+    _RwDlStateCache.ref0 = ref0;
+    _RwDlStateCache.op = op;
+    _RwDlStateCache.comp1 = comp1;
+    _RwDlStateCache.ref1 = ref1;
+    _RwDlStateCache.userDefined = TRUE;
 }
