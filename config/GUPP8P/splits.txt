@@ -2367,6 +2367,7 @@ Game/Gadget.cpp:
 
 Game/fn_8015AA84.cpp:
 	.text       start:0x8015AE68 end:0x8015BCA8
+	.sdata2     start:0x805F5B28 end:0x805F5B30
 
 Game/GadgetCharCollision.cpp:
 	.text       start:0x8015BCA8 end:0x8015CF6C

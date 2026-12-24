@@ -8,6 +8,7 @@
  * Each walk takes the collision object of every hit, and for each one that still locks, the
  * character info that fn_800C4568 finds for it; a hit is skipped when either does not lock. */
 #include "Game/CharInfo.h"
+#include "Game/Gadget.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -15,6 +16,10 @@
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResultList;
+
+/* That this belongs here is inferred: its .sdata2 (USA (GUPE8P) 0x805F4A80) lies between those of
+ * Gadget.cpp and GadgetCharCollision.cpp, and this file is the only one linked between the two. */
+const s16 lbl_805F4A80 = 2;
 
 extern "C" void fn_8015B70C(ColliDetectArgs *args, ColliHitCallback callback, void *context,
                             s32 value) {
