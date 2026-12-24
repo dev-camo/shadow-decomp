@@ -163,7 +163,11 @@ static void *DMorphAtomicDtor(void *object, RwInt32 offset, RwInt32 size) {
     return object;
 }
 
-/* Allocates the zeroed weights of an atomic, one per target of its geometry, in its plugin data */
+/* Allocates the zeroed weights of an atomic, one per target of its geometry, in its plugin data.
+ * Matching workaround: an inferred function. The compiler expanded it in its two callers, whose
+ * code still tests the atomic or NULL that it returns, in the PS2 release (SLUS-21261) too. Written
+ * out in RpDMorphAtomicSetAnimation, the code differs by 78 words. Revisit if a build turns up that
+ * has it as code of its own. */
 static RpAtomic *DMorphAtomicCreateValues(RpAtomic *atomic) {
     RpDMorphAtomic *dmorphAtomic = DMORPHATOMIC(atomic);
     RwInt32 size = RpDMorphGeometryGetNumDMorphTargets(atomic->geometry) * sizeof(RwReal);
@@ -269,7 +273,9 @@ RwReal *RpDMorphAtomicGetDMorphValues(RpAtomic *atomic) {
     return dmorphAtomic->values;
 }
 
-/* Allocates the animation state of an atomic */
+/* Allocates the animation state of an atomic. Matching workaround: inferred like
+ * DMorphAtomicCreateValues; written out in RpDMorphAtomicSetAnimation, the code differs by 123
+ * words. Revisit it together with that one. */
 static RpAtomic *DMorphAtomicCreateInterpolator(RpAtomic *atomic) {
     RwUInt32 numDMorphTargets = RpDMorphGeometryGetNumDMorphTargets(atomic->geometry);
     RwInt32 size = numDMorphTargets * (sizeof(RwReal) + sizeof(RpDMorphFrame *)) +
