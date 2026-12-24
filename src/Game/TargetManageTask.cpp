@@ -219,7 +219,7 @@ static void DrawTarget(boost::weak_ptr<Target> target) {
 }
 
 void TargetManageTask::Update(float dt) {
-    UnkTargetManager_80060058 *manager = UnkTargetManagerSingleton_80060058::Instance();
+    UnkTargetManager_80060058 *manager = UnkTargetManager_80060058::Instance();
     if (manager->m_debugDraw) {
         std::for_each(manager->m_list.m_targets.begin(), manager->m_list.m_targets.end(),
                       DrawTarget);

@@ -29,9 +29,7 @@ bool Advertise::UnkSlot1() {
         fn_802062FC(&lbl_8057D6A0.field_0xCC);
         break;
     }
-    fn_8025D6FC(Sonicteam::System::Singleton<
-                UnkManager_801D3140,
-                Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance());
+    fn_8025D6FC(UnkManager_801D3140::Instance());
     return true;
 }
 

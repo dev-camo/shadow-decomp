@@ -12,6 +12,13 @@
 #include "Game/FrameRotationAxes.h"
 #include "Game/TNumEdit.h"
 #include "Game/TPjsEventActionManager.h"
+/* Matching workaround: nothing in this file uses the next header. The first copy of its class's
+ * instance pointer (UnkObject_801DDE9C, USA (GUPE8P) 0x805EF2C0) stands behind the .sbss of
+ * Game/TPjsEventActionData.cpp and in front of the pointer that Game/fn_80174234.cpp has
+ * (0x805EF2C8). This file and Game/UnkManager_80170D8C.cpp are linked between those two, so one of
+ * them includes the class (see Game/Singleton.h). That it is this one is inferred. Revisit if
+ * something shows which file it is. */
+#include "Game/DeltaMorphAnimManagerTask.h"
 #include "Game/Singleton.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkPackList_801702E4.h"

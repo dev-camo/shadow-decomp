@@ -199,7 +199,7 @@ ControlGun::ReflectToTarget(Weapon::Bullet::LaserReflectEventArgs &hit) {
 
     {
         boost::shared_ptr<TargetSearchList> searchList(
-            UnkTargetManagerSingleton_80060058::Instance()->CreateSearchList());
+            UnkTargetManager_80060058::Instance()->CreateSearchList());
         searchList->KeepFlags(0x800);
         searchList->KeepInCone(hit.hit.field_0x0, direction, 0.0f);
         searchList->ExcludeCharacter(hit.hit.field_0x24);

@@ -4,6 +4,9 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetCharInfo.h"
+/* Nothing here uses LightColli.h. The file's .sbss is the instance pointer of its manager class
+ * (USA (GUPE8P) 0x805EF208), so the original file includes the class (see Game/Singleton.h). */
+#include "Game/LightColli.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 

@@ -11,7 +11,6 @@
  * differences on .rodata (0x5D vs 0x60), .bss (0x81C vs 0x820) and .sdata (0x4 vs 0x8). The link
  * discards the object's other definitions: the accessors and statics of the singletons it uses. */
 #include "Game/TMessageDisp.h"
-#include "Game/TGameDefaultParam.h"
 #include "Game/TMovieManager.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkFilePath_80051810.h"

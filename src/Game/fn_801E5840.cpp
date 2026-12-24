@@ -35,6 +35,7 @@
 #include "Game/StageAction.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/StageTitleTask.h"
+#include "Game/TBGReadManager.h"
 #include "Game/TFogSet.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TPjsCsd.h"
@@ -119,25 +120,14 @@
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
-/* The classes of two static objects that only fn_801E59C4 reaches, through their accessors (USA
- * 0x801E5C8C and 0x801E6488). No other code uses the objects, so nothing but their size is
- * known. */
-
-/* No constructor: the static object is zero-filled storage (placeholder name after its
- * accessor). */
+/* The class of a static object that only fn_801E59C4 reaches, through its accessor (USA
+ * 0x801E5C8C). It has no constructor, and the object is zero-filled storage of which nothing but
+ * the size is known (placeholder name after the accessor). */
 class UnkObject_801E5C8C {
   public:
     /* 0x0 */ u8 field_0x0[0x8];
 };
 CHECK_SIZEOF(UnkObject_801E5C8C, 0x8);
-
-/* No constructor: the static object is zero-filled storage (placeholder name after its
- * accessor). */
-class UnkObject_801E6488 {
-  public:
-    /* 0x0 */ u8 field_0x0[0x30];
-};
-CHECK_SIZEOF(UnkObject_801E6488, 0x30);
 
 extern "C" void fn_801E59C4(void) {
     UnkManager_80074194::Instance();
@@ -160,8 +150,7 @@ extern "C" void fn_801E59C4(void) {
     UnkFogData_8016A4C8::Instance();
     UnkCarResources::Instance();
     UnkRenderManagerSingleton_800289B0::Instance();
-    Singleton<UnkLightColliManager_801EEA70,
-              CreateStatic<UnkLightColliManager_801EEA70> >::Instance();
+    UnkLightColliManager_801EEA70::Instance();
     UnkManagerSingleton_80013BC4::Instance();
     fn_802E05A8();
     ProbeWorldSingleton::Instance();
@@ -180,7 +169,7 @@ extern "C" void fn_801E59C4(void) {
     UnkManagerSingleton_80014B90::Instance();
     UnkManager_8003A840::Instance();
     TOneFileAsyncManagerSingleton::Instance();
-    Singleton<UnkObject_801E6488, CreateStatic<UnkObject_801E6488> >::Instance();
+    UnkObject_801E6488::Instance();
     UnkManager_80009548::Instance();
     UnkSingleton_8000DCC0::Instance();
     UnkVertexFormatsSingleton_800144C8::Instance();
@@ -195,7 +184,7 @@ extern "C" void fn_801E59C4(void) {
               CreateStatic<UnkCharCommandManager_8009978C> >::Instance();
     CharInfoTableSingleton::Instance();
     UnkObject_801E68A4::Instance();
-    Singleton<UnkObject_801DDE9C, CreateStatic<UnkObject_801DDE9C> >::Instance();
+    UnkObject_801DDE9C::Instance();
     UnkRegistry_801DE414Singleton::Instance();
     Singleton<UnkFileIndex_801E2878, CreateStatic<UnkFileIndex_801E2878> >::Instance();
     TGameDefaultParam::Instance();
@@ -206,7 +195,7 @@ extern "C" void fn_801E59C4(void) {
     UnkLayerManager_80046178::Instance();
     UnkObject_800BB74C::Instance();
     UnkObject_801E59B8::Instance();
-    UnkTargetManagerSingleton_80060058::Instance();
+    UnkTargetManager_80060058::Instance();
     UnkTaskManager_8001C4F8::Instance();
     UnkRegistry_8010A458::Instance();
     Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance();
@@ -235,15 +224,14 @@ extern "C" void fn_801E59C4(void) {
     UnkManager_80079808::Instance();
     UnkManager_80178678::Instance();
     UnkObject_801723E0::Instance();
-    Singleton<UnkManager_801D3140, CreateStatic<UnkManager_801D3140> >::Instance();
+    UnkManager_801D3140::Instance();
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance();
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance();
     UnkManagerSingleton_80170D8C::Instance();
     UnkItemDisplaySingleton_8009B6A0::Instance();
     UnkFogData_8016A4C8::Instance();
     SwitchCounterSingleton::Instance();
-    Singleton<UnkLightColliManager_801EEA70,
-              CreateStatic<UnkLightColliManager_801EEA70> >::Instance();
+    UnkLightColliManager_801EEA70::Instance();
     Singleton<UnkObject_8025BEEC, CreateStatic<UnkObject_8025BEEC> >::Instance();
     UnkManager_8006D6A8::Instance();
     Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance();

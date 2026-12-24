@@ -119,27 +119,15 @@ void GoalAction::fn_8017458C() {
             } else if ((UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x8) != 0) {
                 eventId = 0x39E;
             } else if ((record->field_0x8 & 0x1) != 0) {
-                eventId = fn_8025D2C4(
-                    Sonicteam::System::Singleton<
-                        UnkManager_801D3140,
-                        Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-                    bossEvent);
+                eventId = fn_8025D2C4(UnkManager_801D3140::Instance(), bossEvent);
             } else {
                 switch (m_missionType) {
                 case MISSION_DARK:
                 case MISSION_HERO:
-                    eventId = fn_8025D2C4(
-                        Sonicteam::System::Singleton<
-                            UnkManager_801D3140,
-                            Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-                        missionEvent);
+                    eventId = fn_8025D2C4(UnkManager_801D3140::Instance(), missionEvent);
                     break;
                 case MISSION_NORMAL:
-                    eventId = fn_8025D2C4(
-                        Sonicteam::System::Singleton<
-                            UnkManager_801D3140,
-                            Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-                        0xE);
+                    eventId = fn_8025D2C4(UnkManager_801D3140::Instance(), 0xE);
                     break;
                 }
             }
@@ -254,11 +242,7 @@ void GoalAction::fn_8017458C() {
             fn_80173878(1.0f, 0, 1);
             if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
                 UnkEntry_801D3140 entry;
-                if (fn_8025D41C(
-                        Sonicteam::System::Singleton<
-                            UnkManager_801D3140,
-                            Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-                        &entry, 1, false) &&
+                if (fn_8025D41C(UnkManager_801D3140::Instance(), &entry, 1, false) &&
                     entry.movie.stageId == lbl_8057D6A0.field_0xA8.field_0x0) {
                     m_state = 7;
                     m_timer = 0;
@@ -276,10 +260,7 @@ void GoalAction::fn_8017458C() {
             fn_80204874(&s_black);
             fn_80173878(1.0f, 0, 1);
             UnkEntry_801D3140 entry;
-            if (fn_8025D41C(Sonicteam::System::Singleton<
-                                UnkManager_801D3140,
-                                Sonicteam::System::CreateStatic<UnkManager_801D3140> >::Instance(),
-                            &entry, 1, false) &&
+            if (fn_8025D41C(UnkManager_801D3140::Instance(), &entry, 1, false) &&
                 entry.movie.stageId == lbl_8057D6A0.field_0xA8.field_0x0) {
                 m_state = 7;
                 m_timer = 0;

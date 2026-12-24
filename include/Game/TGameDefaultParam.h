@@ -170,8 +170,4 @@ class TGameDefaultParam : public Sonicteam::System::Singleton<TGameDefaultParam>
  * the declared members end at 0x2E08. */
 CHECK_SIZEOF(TGameDefaultParam, 0x2E08);
 
-/* The text language that the LANGUAGE key also stores at 0x58 of lbl_8057D6A0 (placeholder name;
- * defined in another file). */
-extern s32 lbl_805EE180;
-
 #endif

@@ -156,7 +156,7 @@ void UnkPlayerShadowTargetImpl_800B7538::SearchTargets() {
     m_weaponTarget.reset();
 
     boost::shared_ptr<TargetSearchList> searchList;
-    searchList.reset(UnkTargetManagerSingleton_80060058::Instance()->CreateSearchList());
+    searchList.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
     searchList->KeepInCone(m_owner->m_position, forward, 0.0f);
     searchList->ExcludeTarget(m_parent->fn_80206574());
     searchList->KeepFacing(m_owner->m_position);

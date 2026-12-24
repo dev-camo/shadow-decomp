@@ -425,6 +425,10 @@ CHECK_SIZEOF(UnkGlobal_8057D6A0, 0x150);
 
 extern UnkGlobal_8057D6A0 lbl_8057D6A0;
 
+/* The text language that the LANGUAGE key of the default parameters also stores at 0x58 of
+ * lbl_8057D6A0 (placeholder name; defined in another file). */
+extern s32 lbl_805EE180;
+
 /* The language suffixes "_JP", "_EN", "_FR", "_SP", "_GE" and "_IT" (USA (GUPE8P) .data
  * 0x8051D528; name and defining file unknown), indexed by UnkLanguage. */
 extern const char *lbl_8051D528[6];
