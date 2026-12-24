@@ -52,7 +52,7 @@
 #include "Game/fn_803560C8.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/UnkTaskManager_8001C4F8.h"
-#include "CRI/mwsfd.h"
+#include "CRI/crimwsfd.h"
 #include "layout_check.h"
 #include "rw/rpuvanim.h"
 #include "rw/rt2d.h"

@@ -1,7 +1,7 @@
 #ifndef GAME_TMOVIEMANAGER_H
 #define GAME_TMOVIEMANAGER_H
 
-#include "CRI/mwsfd.h"
+#include "CRI/crimwsfd.h"
 #include "Game/Task.h"
 #include "rw/rwcore.h"
 #include <dolphin/types.h>
@@ -29,7 +29,7 @@ class TMovieManager : public Task {
 
     /* Creates the texture ring on the first frame, then decodes frame into the next texture (name
      * inferred, USA 0x800367A8). frame must be a frame mwPlyGetCurFrm returned (unchecked). */
-    void UploadFrame(MWS_FRM *frame);
+    void UploadFrame(MwsfdFrmObj *frame);
 
     /* 0x028 */ RwRaster *m_rasters[2]; /* the texture ring; the size mode says how many are used */
     /* 0x030 */ RwIm2DVertex m_vertices[4]; /* the screen quad as a triangle strip */
@@ -41,7 +41,8 @@ class TMovieManager : public Task {
     /* 0x0A0 */ u8 m_savedNoFrameWait;      /* name inferred */
     /* 0x0A1 */ u8 field_0xA1[0xA8 - 0xA1]; /* not accessed in this file */
 #endif
-    /* 0x0A0 (USA) / 0x0A8 (JP/PAL) */ MWS_FRM m_frame; /* the last frame shown (name inferred) */
+    /* the last frame shown (name inferred) */
+    /* 0x0A0 (USA) / 0x0A8 (JP/PAL) */ MwsfdFrmObj m_frame;
 };
 /* The size fn_80036E78 allocates (0x8003714C in USA). */
 #if defined(VERSION_GUPE8P)

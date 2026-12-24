@@ -5,8 +5,8 @@
 #include "CRI/cri_xpt.h"
 
 /* Types of servers. The names follow those of the functions that run them (SVM_ExecSvrVsync and so
- * on); the library has such functions for 0 (Vint), 1 (UsrVsync), 3 (Uhigh) and 7 (UsrIdle) as
- * well. */
+ * on); the library has such functions for 1 (UsrVsync), 3 (Uhigh) and 7 (UsrIdle) as well. */
+#define SVM_SVTYPE_VINT 0
 #define SVM_SVTYPE_VSYNC 2
 #define SVM_SVTYPE_FS 4
 #define SVM_SVTYPE_MAIN 5
@@ -16,10 +16,10 @@
 extern "C" {
 #endif
 
-void SVM_Init(void);
-void SVM_Finish(void);
 void SVM_Lock(void);
 void SVM_Unlock(void);
+void SVM_Init(void);
+void SVM_Finish(void);
 Sint32 SVM_TestAndSet(Sint32 *flag);
 
 void SVM_CallErr(const Char8 *fmt, ...);
@@ -29,9 +29,9 @@ void SVM_ItoA2(Sint32 val, Sint32 val2, Char8 *str, Sint32 len);
 
 Sint32 SVM_SetCbSvrWithString(Sint32 svtype, Sint32 (*func)(void *obj), void *obj,
                               const Char8 *name);
+void SVM_DelCbSvr(Sint32 svtype, Sint32 id);
 void SVM_SetCbSvrIdWithString(Sint32 svtype, Sint32 id, Sint32 (*func)(void *obj), void *obj,
                               const Char8 *name);
-void SVM_DelCbSvr(Sint32 svtype, Sint32 id);
 void SVM_SetCbBdr(Sint32 svtype, void (*func)(void *obj), void *obj);
 void SVM_GotoSvrBorder(Sint32 svtype);
 void SVM_SetCbErr(void (*func)(void *obj, Char8 *msg), void *obj);

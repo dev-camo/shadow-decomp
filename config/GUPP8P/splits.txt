@@ -8215,10 +8215,7 @@ CRI/mwsfdrna.c:
 	.text       start:0x8040405C end:0x804040A4
 
 CRI/mwsfdrsc.c:
-	.text       start:0x804040A4 end:0x804040AC
-
-CRI/fn_8040305C.c:
-	.text       start:0x804040AC end:0x804040CC
+	.text       start:0x804040A4 end:0x804040CC
 
 CRI/mwsfdsl.c:
 	.text       start:0x804040CC end:0x80404124
@@ -8265,7 +8262,7 @@ CRI/mwsfdsst.c:
 	.text       start:0x80409098 end:0x804096D0
 	.data       start:0x8056AEF0 end:0x8056AEF8
 
-CRI/fn_80408680.c:
+CRI/mwsfx_ARGB8888PLN.c:
 	.text       start:0x804096D0 end:0x80409790
 
 CRI/cftyp422_ppc.c:

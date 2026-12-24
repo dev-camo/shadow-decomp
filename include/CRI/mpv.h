@@ -31,7 +31,7 @@ CHECK_SIZEOF(MPVCMC_OUTBLK, 0x34);
  * errors that MPV_OBJ.errflg shows, the pictures that end before their last macroblock, and the
  * handle's pic_errcnt after each picture; rcvcnt counts how often the decoder went on after an
  * error. The two have the names that this game's movie test prints next to the values they give
- * the frame (MWS_FRM). */
+ * the frame (MwsfdFrmObj). */
 typedef struct {
     void (*func)(void *obj, Sint32 code); /* 0x00 */
     void *obj;                            /* 0x04 */
