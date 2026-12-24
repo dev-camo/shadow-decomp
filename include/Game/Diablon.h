@@ -139,8 +139,6 @@ struct UnkDiablonParams_80558710 {
      * which the target must lie (role inferred). */
     /* 0xE0 */ float field_0xE0;
 };
-/* The three tables are 0xE4 bytes apart; the third is followed by 4 zero bytes of padding before
- * the 8-aligned vtable at 0x805589C0. */
 CHECK_SIZEOF(Boss::Diablon::UnkDiablonParams_80558710, 0xE4);
 
 /* Boss::Diablon::Diablon (class name from RTTI, with CharInfo as its only base): the boss's
@@ -251,8 +249,8 @@ void fn_802D9664(Boss::Diablon::Diablon *diablon, s32 amount);
 boost::shared_ptr<Boss::Diablon::Diablon>
 fn_802D9B18(Task *parent, s32 resourceKey, const Boss::Diablon::UnkDiablonParams_80558710 *params);
 
-/* The three parameter tables that DiablonSetData chooses from by stage (0xE4, 0xE4 and 0xE8
- * bytes; only the view above is declared). */
+/* The three parameter records (DiablonParam.cpp) that DiablonSetData and Boss Sonic choose from by
+ * stage. */
 extern Boss::Diablon::UnkDiablonParams_80558710 lbl_80558710;
 extern Boss::Diablon::UnkDiablonParams_80558710 lbl_805587F4;
 extern Boss::Diablon::UnkDiablonParams_80558710 lbl_805588D8;

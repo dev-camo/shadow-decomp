@@ -5494,6 +5494,9 @@ Game/DiablonDesireBase.cpp:
 	.data       start:0x805597F8 end:0x80559818
 	.sdata      start:0x805ED458 end:0x805ED468
 
+Game/DiablonParam.cpp:
+	.data       start:0x80559818 end:0x80559AC8
+
 Game/DiablonPartsBase.cpp:
 	.text       start:0x802D6474 end:0x802D676C
 	.rodata     start:0x80502A50 end:0x80502A70

@@ -1338,6 +1338,7 @@ config.libs = [
             Object(Matching, "Game/ArkCannon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonBehaviorBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonDesireBase.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/DiablonParam.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonPartsBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonPartsBody.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DiablonPartsCharge.cpp", cflags=cflags_game_cpp),
@@ -2743,6 +2744,12 @@ USA_TEXT_START_ADDRESSES = read_text_start_addresses(
     Path("config") / "GUPE8P" / "splits.txt"
 )
 
+# Files of the game (core game code) that have no code in the USA splits, so that no
+# address places them: data that several files share or that no function defines.
+GAME_UNITS_WITHOUT_USA_TEXT = {
+    "Game/DiablonParam.cpp",
+}
+
 
 def categorize_object(unit_name: str) -> List[str]:
     """Return the progress categories of a unit from its unit name.
@@ -2774,7 +2781,7 @@ def categorize_object(unit_name: str) -> List[str]:
             return ["game", "stlib"]
         if GCAX_ADDRESS_RANGE[0] <= address < GCAX_ADDRESS_RANGE[1]:
             return ["game", "gcax"]
-    else:
+    elif unit_name not in GAME_UNITS_WITHOUT_USA_TEXT:
         # Without a USA .text start (a misspelt unit name or a unit absent from the USA
         # splits) the unit cannot be checked against the ranges above, so it falls back
         # to "game". Warn so a middleware unit is not misfiled silently.
