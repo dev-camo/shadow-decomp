@@ -84,7 +84,7 @@ CHECK_SIZEOF(RpPTankFormatDescriptor, 0xC);
 typedef struct RpPTankData {
     /* 0x00 */ void *data;
     /* 0x04 */ RpPTankLockStruct clusters[PTANKNUMCLUSTERS];
-    /* 0x4C */ void *userData; /* GameCube: the two axes of the particles' plane (inferred) */
+    /* 0x4C */ void *userData; /* GameCube: PTankRenderData while the tank is rendered */
     /* 0x50 */ RpPTankFormatDescriptor format;
     /* 0x5C */ RwUInt32 srcBlend;
     /* 0x60 */ RwUInt32 dstBlend;
@@ -117,8 +117,8 @@ typedef struct RpPTankCallBacks {
 } RpPTankCallBacks;
 CHECK_SIZEOF(RpPTankCallBacks, 0x10);
 
-/* A GameCube particle kernel: writes the vertices of count particles (hand-written assembly) */
-typedef void (*PTankKernel)(RwUInt16 count, RwUInt32 platFlags, RpPTankData *ptankGlobal);
+/* A GameCube particle kernel: writes the vertices of actPCount particles (hand-written assembly) */
+typedef void (*PTankKernel)(RwInt32 actPCount, RwUInt32 flags, RpPTankData *pTankData);
 
 /* What the setup callback of a tank fills in for the callbacks that write the vertices of its
  * particles: the attributes to write, where they go and the axes that the particles face. The
@@ -201,8 +201,13 @@ void *PTankClose(void *object, RwInt32 offset, RwInt32 size);
 void *_rxPTankGameCubeLightingCallback(void *object, RxGameCubePipeData *pipeData);
 void *_rxPTankGameCubeRenderCallBack(void *object, RxGameCubePipeData *pipeData);
 
-/* a member of one of the two axes of the particles' plane (RpPTankData.userData) */
-#define PTANKCAMERAAXIS(index, member) ((index) * sizeof(RwV3d) + RwV3d.member)
+/* what the default render callback gives the particle kernels in RpPTankData.userData (GameCube):
+ * the axes of the particles' plane, the second one inverted */
+typedef struct PTankRenderData {
+    /* 0x00 */ RwV3d invRight;
+    /* 0x0C */ RwV3d invUp;
+} PTankRenderData;
+CHECK_SIZEOF(PTankRenderData, 0x18);
 
 /* the constants of the particle kernels (GameCube) */
 extern const RwUInt32 _rwFifo;    /* the address of the GX vertex FIFO */
@@ -213,26 +218,24 @@ extern const RwReal *_rwConst;    /* the constants of the sine and cosine */
  * matrix per particle, no per-particle matrix, size or rotation (the constant size or the constant
  * matrix), a size per particle, a rotation per particle with the constant size, and a rotation and
  * a size per particle */
-void _rpPTankGameCubeAsmVtxRender_NC_PPM(RwUInt16 count, RwUInt32 platFlags,
-                                         RpPTankData *ptankGlobal);
-void _rpPTankGameCubeAsmVtxRender_CC_PPM(RwUInt16 count, RwUInt32 platFlags,
-                                         RpPTankData *ptankGlobal);
-void _rpPTankGameCubeAsmVtxRender_NC_CS_NR(RwUInt16 count, RwUInt32 platFlags,
-                                           RpPTankData *ptankGlobal);
-void _rpPTankGameCubeAsmVtxRender_CC_CS_NR(RwUInt16 count, RwUInt32 platFlags,
-                                           RpPTankData *ptankGlobal);
-void _rpPTankGameCubeAsmVtxRender_NC_PPS_NR(RwUInt16 count, RwUInt32 platFlags,
-                                            RpPTankData *ptankGlobal);
-void _rpPTankGameCubeAsmVtxRender_CC_PPS_NR(RwUInt16 count, RwUInt32 platFlags,
-                                            RpPTankData *ptankGlobal);
-void _rpPTankGameCubeAsmVtxRender_NC_CS_PPR(RwUInt16 count, RwUInt32 platFlags,
-                                            RpPTankData *ptankGlobal);
-void _rpPTankGameCubeAsmVtxRender_CC_CS_PPR(RwUInt16 count, RwUInt32 platFlags,
-                                            RpPTankData *ptankGlobal);
-void _rpPTankGameCubeAsmVtxRender_NC_PPS_PPR(RwUInt16 count, RwUInt32 platFlags,
-                                             RpPTankData *ptankGlobal);
-void _rpPTankGameCubeAsmVtxRender_CC_PPS_PPR(RwUInt16 count, RwUInt32 platFlags,
-                                             RpPTankData *ptankGlobal);
+void _rpPTankGameCubeAsmVtxRender_NC_PPM(RwInt32 actPCount, RwUInt32 flags, RpPTankData *pTankData);
+void _rpPTankGameCubeAsmVtxRender_CC_PPM(RwInt32 actPCount, RwUInt32 flags, RpPTankData *pTankData);
+void _rpPTankGameCubeAsmVtxRender_NC_CS_NR(RwInt32 actPCount, RwUInt32 flags,
+                                           RpPTankData *pTankData);
+void _rpPTankGameCubeAsmVtxRender_CC_CS_NR(RwInt32 actPCount, RwUInt32 flags,
+                                           RpPTankData *pTankData);
+void _rpPTankGameCubeAsmVtxRender_NC_PPS_NR(RwInt32 actPCount, RwUInt32 flags,
+                                            RpPTankData *pTankData);
+void _rpPTankGameCubeAsmVtxRender_CC_PPS_NR(RwInt32 actPCount, RwUInt32 flags,
+                                            RpPTankData *pTankData);
+void _rpPTankGameCubeAsmVtxRender_NC_CS_PPR(RwInt32 actPCount, RwUInt32 flags,
+                                            RpPTankData *pTankData);
+void _rpPTankGameCubeAsmVtxRender_CC_CS_PPR(RwInt32 actPCount, RwUInt32 flags,
+                                            RpPTankData *pTankData);
+void _rpPTankGameCubeAsmVtxRender_NC_PPS_PPR(RwInt32 actPCount, RwUInt32 flags,
+                                             RpPTankData *pTankData);
+void _rpPTankGameCubeAsmVtxRender_CC_PPS_PPR(RwInt32 actPCount, RwUInt32 flags,
+                                             RpPTankData *pTankData);
 
 /* GameCube platform flags: the kernel, the texture coordinate and color sources and normals */
 

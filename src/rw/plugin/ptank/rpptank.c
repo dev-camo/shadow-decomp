@@ -23,17 +23,15 @@ static void *PTankAtomicInit(void *object, RwInt32 offset, RwInt32 size) {
 
 /* Atomic plugin destructor */
 static void *PTankAtomicDestruct(void *object, RwInt32 offset, RwInt32 size) {
-    RpAtomic *atomic = object;
-
-    if (PTANKEXT(atomic) != NULL) {
-        RpMaterialSetTexture(atomic->geometry->matList.materials[0], NULL);
-        if (PTANKEXT(atomic)->rawdata != NULL) {
-            RwFree(PTANKEXT(atomic)->rawdata);
+    if (PTANKEXT(object) != NULL) {
+        RpMaterialSetTexture(((RpAtomic *)object)->geometry->matList.materials[0], NULL);
+        if (PTANKEXT(object)->rawdata != NULL) {
+            RwFree(PTANKEXT(object)->rawdata);
         }
-        RwFree(PTANKEXT(atomic));
-        PTANKEXT(atomic) = NULL;
+        RwFree(PTANKEXT(object));
+        PTANKEXT(object) = NULL;
     }
-    return atomic;
+    return object;
 }
 
 /* Attaches the plugin */
@@ -62,9 +60,9 @@ static RwBool rpPTankAStructAlloc(RpPTankAtomicExtPrv *ptankGlobal, RwUInt32 dat
     RwInt32 gotVtxColor = (dataFlags & rpPTANKDFLAGVTXCOLOR) != 0;
     RwInt32 gotVtx2TexCoords = (dataFlags & rpPTANKDFLAGVTX2TEXCOORDS) != 0;
     RwInt32 gotVtx4TexCoords = (dataFlags & rpPTANKDFLAGVTX4TEXCOORDS) != 0;
-    RwInt32 size = 0;
+    RwUInt32 size = 0;
+    RwUInt32 tmpSize;
     RwUInt8 *data;
-    RwInt32 offset;
     RwUInt8 *alignedData;
 
     ptankGlobal->publicData.format.dataFlags &= ~rpPTANKDFLAGSTREAMS;
@@ -121,54 +119,56 @@ static RwBool rpPTankAStructAlloc(RpPTankAtomicExtPrv *ptankGlobal, RwUInt32 dat
     data = RwMalloc(size + 16, rwMEMHINT_PTANK);
     if (data != NULL) {
         alignedData = (RwUInt8 *)(((RwUInt32)data + 15) & ~15);
-        offset = 0;
+        tmpSize = 0;
 
         if (gotPosition == TRUE) {
             ptankGlobal->publicData.clusters[PTANKCLUSTERPOSITION].data = alignedData;
             ptankGlobal->publicData.clusters[PTANKCLUSTERPOSITION].stride = sizeof(RwV3d);
-            offset += datasize[PTANKCLUSTERPOSITION] * ptankGlobal->maxPCount;
+            tmpSize += datasize[PTANKCLUSTERPOSITION] * ptankGlobal->maxPCount;
         }
         if (gotMatrix == TRUE) {
-            ptankGlobal->publicData.clusters[PTANKCLUSTERMATRIX].data = alignedData + offset;
+            ptankGlobal->publicData.clusters[PTANKCLUSTERMATRIX].data = alignedData + tmpSize;
             ptankGlobal->publicData.clusters[PTANKCLUSTERMATRIX].stride = sizeof(RwMatrix);
-            offset += datasize[PTANKCLUSTERMATRIX] * ptankGlobal->maxPCount;
+            tmpSize += datasize[PTANKCLUSTERMATRIX] * ptankGlobal->maxPCount;
         }
         if (gotNormal == TRUE) {
-            ptankGlobal->publicData.clusters[PTANKCLUSTERNORMAL].data = alignedData + offset;
+            ptankGlobal->publicData.clusters[PTANKCLUSTERNORMAL].data = alignedData + tmpSize;
             ptankGlobal->publicData.clusters[PTANKCLUSTERNORMAL].stride = sizeof(RwV3d);
-            offset += datasize[PTANKCLUSTERNORMAL] * ptankGlobal->maxPCount;
+            tmpSize += datasize[PTANKCLUSTERNORMAL] * ptankGlobal->maxPCount;
         }
         if (gotSize == TRUE) {
-            ptankGlobal->publicData.clusters[PTANKCLUSTERSIZE].data = alignedData + offset;
+            ptankGlobal->publicData.clusters[PTANKCLUSTERSIZE].data = alignedData + tmpSize;
             ptankGlobal->publicData.clusters[PTANKCLUSTERSIZE].stride = sizeof(RwV2d);
-            offset += datasize[PTANKCLUSTERSIZE] * ptankGlobal->maxPCount;
+            tmpSize += datasize[PTANKCLUSTERSIZE] * ptankGlobal->maxPCount;
         }
         if (gotColor == TRUE) {
-            ptankGlobal->publicData.clusters[PTANKCLUSTERCOLOR].data = alignedData + offset;
+            ptankGlobal->publicData.clusters[PTANKCLUSTERCOLOR].data = alignedData + tmpSize;
             ptankGlobal->publicData.clusters[PTANKCLUSTERCOLOR].stride = sizeof(RwRGBA);
-            offset += datasize[PTANKCLUSTERCOLOR] * ptankGlobal->maxPCount;
+            tmpSize += datasize[PTANKCLUSTERCOLOR] * ptankGlobal->maxPCount;
         }
         if (gotVtxColor == TRUE) {
-            ptankGlobal->publicData.clusters[PTANKCLUSTERVTXCOLOR].data = alignedData + offset;
+            ptankGlobal->publicData.clusters[PTANKCLUSTERVTXCOLOR].data = alignedData + tmpSize;
             ptankGlobal->publicData.clusters[PTANKCLUSTERVTXCOLOR].stride = 4 * sizeof(RwRGBA);
-            offset += datasize[PTANKCLUSTERVTXCOLOR] * ptankGlobal->maxPCount;
+            tmpSize += datasize[PTANKCLUSTERVTXCOLOR] * ptankGlobal->maxPCount;
         }
         if (got2DRotate == TRUE) {
-            ptankGlobal->publicData.clusters[PTANKCLUSTER2DROTATE].data = alignedData + offset;
+            ptankGlobal->publicData.clusters[PTANKCLUSTER2DROTATE].data = alignedData + tmpSize;
             ptankGlobal->publicData.clusters[PTANKCLUSTER2DROTATE].stride = sizeof(RwReal);
-            offset += datasize[PTANKCLUSTER2DROTATE] * ptankGlobal->maxPCount;
+            tmpSize += datasize[PTANKCLUSTER2DROTATE] * ptankGlobal->maxPCount;
         }
         if (gotVtx2TexCoords == TRUE) {
-            ptankGlobal->publicData.clusters[PTANKCLUSTERVTX2TEXCOORDS].data = alignedData + offset;
+            ptankGlobal->publicData.clusters[PTANKCLUSTERVTX2TEXCOORDS].data =
+                alignedData + tmpSize;
             ptankGlobal->publicData.clusters[PTANKCLUSTERVTX2TEXCOORDS].stride =
                 2 * sizeof(RwTexCoords);
-            offset += datasize[PTANKCLUSTERVTX2TEXCOORDS] * ptankGlobal->maxPCount;
+            tmpSize += datasize[PTANKCLUSTERVTX2TEXCOORDS] * ptankGlobal->maxPCount;
         }
         if (gotVtx4TexCoords == TRUE) {
-            ptankGlobal->publicData.clusters[PTANKCLUSTERVTX4TEXCOORDS].data = alignedData + offset;
+            ptankGlobal->publicData.clusters[PTANKCLUSTERVTX4TEXCOORDS].data =
+                alignedData + tmpSize;
             ptankGlobal->publicData.clusters[PTANKCLUSTERVTX4TEXCOORDS].stride =
                 4 * sizeof(RwTexCoords);
-            offset += datasize[PTANKCLUSTERVTX4TEXCOORDS] * ptankGlobal->maxPCount;
+            tmpSize += datasize[PTANKCLUSTERVTX4TEXCOORDS] * ptankGlobal->maxPCount;
         }
 
         ptankGlobal->publicData.format.stride = 0;
@@ -191,9 +191,9 @@ static RwBool rpPTankSStructAlloc(RpPTankAtomicExtPrv *ptankGlobal, RwUInt32 dat
     RwInt32 gotVtxColor = (dataFlags & rpPTANKDFLAGVTXCOLOR) != 0;
     RwInt32 gotVtx2TexCoords = (dataFlags & rpPTANKDFLAGVTX2TEXCOORDS) != 0;
     RwInt32 gotVtx4TexCoords = (dataFlags & rpPTANKDFLAGVTX4TEXCOORDS) != 0;
-    RwInt32 stride = 0;
+    RwUInt32 size = 0;
+    RwUInt32 tmpSize;
     RwUInt8 *data;
-    RwInt32 offset;
     RwUInt8 *alignedData;
 
     ptankGlobal->publicData.format.dataFlags &= ~rpPTANKDFLAGSTREAMS;
@@ -201,115 +201,117 @@ static RwBool rpPTankSStructAlloc(RpPTankAtomicExtPrv *ptankGlobal, RwUInt32 dat
 
     if (gotPosition == TRUE) {
         ptankGlobal->publicData.format.numClusters++;
-        stride += datasize[PTANKCLUSTERPOSITION];
+        size += datasize[PTANKCLUSTERPOSITION];
         ptankGlobal->publicData.format.dataFlags |= rpPTANKDFLAGPOSITION;
     }
     if (gotMatrix == TRUE) {
         ptankGlobal->publicData.format.numClusters++;
-        stride += datasize[PTANKCLUSTERMATRIX];
+        size += datasize[PTANKCLUSTERMATRIX];
         ptankGlobal->publicData.format.dataFlags |= rpPTANKDFLAGMATRIX;
     }
     if (gotNormal == TRUE) {
         ptankGlobal->publicData.format.numClusters++;
-        stride += datasize[PTANKCLUSTERNORMAL];
+        size += datasize[PTANKCLUSTERNORMAL];
         ptankGlobal->publicData.format.dataFlags |= rpPTANKDFLAGNORMAL;
     }
     if (gotSize == TRUE) {
         ptankGlobal->publicData.format.numClusters++;
-        stride += datasize[PTANKCLUSTERSIZE];
+        size += datasize[PTANKCLUSTERSIZE];
         ptankGlobal->publicData.format.dataFlags |= rpPTANKDFLAGSIZE;
     }
     if (gotColor == TRUE) {
         ptankGlobal->publicData.format.numClusters++;
-        stride += datasize[PTANKCLUSTERCOLOR];
+        size += datasize[PTANKCLUSTERCOLOR];
         ptankGlobal->publicData.format.dataFlags |= rpPTANKDFLAGCOLOR;
     }
     if (gotVtxColor == TRUE) {
         ptankGlobal->publicData.format.numClusters++;
-        stride += datasize[PTANKCLUSTERVTXCOLOR];
+        size += datasize[PTANKCLUSTERVTXCOLOR];
         ptankGlobal->publicData.format.dataFlags |= rpPTANKDFLAGVTXCOLOR;
     }
     if (got2DRotate == TRUE) {
         ptankGlobal->publicData.format.numClusters++;
-        stride += datasize[PTANKCLUSTER2DROTATE];
+        size += datasize[PTANKCLUSTER2DROTATE];
         ptankGlobal->publicData.format.dataFlags |= rpPTANKDFLAG2DROTATE;
     }
     if (gotVtx2TexCoords == TRUE) {
         ptankGlobal->publicData.format.numClusters++;
-        stride += datasize[PTANKCLUSTERVTX2TEXCOORDS];
+        size += datasize[PTANKCLUSTERVTX2TEXCOORDS];
         ptankGlobal->publicData.format.dataFlags |= rpPTANKDFLAGVTX2TEXCOORDS;
     }
     if (gotVtx4TexCoords == TRUE) {
         ptankGlobal->publicData.format.numClusters++;
-        stride += datasize[PTANKCLUSTERVTX4TEXCOORDS];
+        size += datasize[PTANKCLUSTERVTX4TEXCOORDS];
         ptankGlobal->publicData.format.dataFlags |= rpPTANKDFLAGVTX4TEXCOORDS;
     }
 
     /* matrices are read as words */
     if (gotMatrix) {
-        stride = (stride + 3) & ~3;
+        size = (size + 3) & ~3;
     }
-    ptankGlobal->publicData.format.stride = stride;
+    ptankGlobal->publicData.format.stride = size;
 
     /* 16 bytes of slack to align the structures */
-    data = RwMalloc(stride * ptankGlobal->maxPCount + 16, rwMEMHINTDUR_EVENT);
+    data = RwMalloc(size * ptankGlobal->maxPCount + 16, rwMEMHINTDUR_EVENT);
     if (data != NULL) {
         alignedData = (RwUInt8 *)(((RwUInt32)data + 15) & ~15);
-        offset = 0;
+        tmpSize = 0;
 
         if (gotPosition == TRUE) {
             ptankGlobal->publicData.clusters[PTANKCLUSTERPOSITION].data = alignedData;
             ptankGlobal->publicData.clusters[PTANKCLUSTERPOSITION].stride =
                 ptankGlobal->publicData.format.stride;
-            offset = datasize[PTANKCLUSTERPOSITION];
+            tmpSize = datasize[PTANKCLUSTERPOSITION];
         }
         if (gotMatrix == TRUE) {
-            ptankGlobal->publicData.clusters[PTANKCLUSTERMATRIX].data = alignedData + offset;
+            ptankGlobal->publicData.clusters[PTANKCLUSTERMATRIX].data = alignedData + tmpSize;
             ptankGlobal->publicData.clusters[PTANKCLUSTERMATRIX].stride =
                 ptankGlobal->publicData.format.stride;
-            offset += datasize[PTANKCLUSTERMATRIX];
+            tmpSize += datasize[PTANKCLUSTERMATRIX];
         }
         if (gotNormal == TRUE) {
-            ptankGlobal->publicData.clusters[PTANKCLUSTERNORMAL].data = alignedData + offset;
+            ptankGlobal->publicData.clusters[PTANKCLUSTERNORMAL].data = alignedData + tmpSize;
             ptankGlobal->publicData.clusters[PTANKCLUSTERNORMAL].stride =
                 ptankGlobal->publicData.format.stride;
-            offset += datasize[PTANKCLUSTERNORMAL];
+            tmpSize += datasize[PTANKCLUSTERNORMAL];
         }
         if (gotSize == TRUE) {
-            ptankGlobal->publicData.clusters[PTANKCLUSTERSIZE].data = alignedData + offset;
+            ptankGlobal->publicData.clusters[PTANKCLUSTERSIZE].data = alignedData + tmpSize;
             ptankGlobal->publicData.clusters[PTANKCLUSTERSIZE].stride =
                 ptankGlobal->publicData.format.stride;
-            offset += datasize[PTANKCLUSTERSIZE];
+            tmpSize += datasize[PTANKCLUSTERSIZE];
         }
         if (gotColor == TRUE) {
-            ptankGlobal->publicData.clusters[PTANKCLUSTERCOLOR].data = alignedData + offset;
+            ptankGlobal->publicData.clusters[PTANKCLUSTERCOLOR].data = alignedData + tmpSize;
             ptankGlobal->publicData.clusters[PTANKCLUSTERCOLOR].stride =
                 ptankGlobal->publicData.format.stride;
-            offset += datasize[PTANKCLUSTERCOLOR];
+            tmpSize += datasize[PTANKCLUSTERCOLOR];
         }
         if (gotVtxColor == TRUE) {
-            ptankGlobal->publicData.clusters[PTANKCLUSTERVTXCOLOR].data = alignedData + offset;
+            ptankGlobal->publicData.clusters[PTANKCLUSTERVTXCOLOR].data = alignedData + tmpSize;
             ptankGlobal->publicData.clusters[PTANKCLUSTERVTXCOLOR].stride =
                 ptankGlobal->publicData.format.stride;
-            offset += datasize[PTANKCLUSTERVTXCOLOR];
+            tmpSize += datasize[PTANKCLUSTERVTXCOLOR];
         }
         if (got2DRotate == TRUE) {
-            ptankGlobal->publicData.clusters[PTANKCLUSTER2DROTATE].data = alignedData + offset;
+            ptankGlobal->publicData.clusters[PTANKCLUSTER2DROTATE].data = alignedData + tmpSize;
             ptankGlobal->publicData.clusters[PTANKCLUSTER2DROTATE].stride =
                 ptankGlobal->publicData.format.stride;
-            offset += datasize[PTANKCLUSTER2DROTATE];
+            tmpSize += datasize[PTANKCLUSTER2DROTATE];
         }
         if (gotVtx2TexCoords == TRUE) {
-            ptankGlobal->publicData.clusters[PTANKCLUSTERVTX2TEXCOORDS].data = alignedData + offset;
+            ptankGlobal->publicData.clusters[PTANKCLUSTERVTX2TEXCOORDS].data =
+                alignedData + tmpSize;
             ptankGlobal->publicData.clusters[PTANKCLUSTERVTX2TEXCOORDS].stride =
                 ptankGlobal->publicData.format.stride;
-            offset += datasize[PTANKCLUSTERVTX2TEXCOORDS];
+            tmpSize += datasize[PTANKCLUSTERVTX2TEXCOORDS];
         }
         if (gotVtx4TexCoords == TRUE) {
-            ptankGlobal->publicData.clusters[PTANKCLUSTERVTX4TEXCOORDS].data = alignedData + offset;
+            ptankGlobal->publicData.clusters[PTANKCLUSTERVTX4TEXCOORDS].data =
+                alignedData + tmpSize;
             ptankGlobal->publicData.clusters[PTANKCLUSTERVTX4TEXCOORDS].stride =
                 ptankGlobal->publicData.format.stride;
-            offset += datasize[PTANKCLUSTERVTX4TEXCOORDS];
+            tmpSize += datasize[PTANKCLUSTERVTX4TEXCOORDS];
         }
 
         ptankGlobal->rawdata = data;
@@ -318,9 +320,9 @@ static RwBool rpPTankSStructAlloc(RpPTankAtomicExtPrv *ptankGlobal, RwUInt32 dat
     return result;
 }
 
-/* Resolves conflicting data flags: a matrix replaces the position, size and rotation, and the layout
- * defaults to interleaved. A stream with its constant also set leaves only that constant flag: the
- * mask keeps the flag rather than clearing it. */
+/* Resolves conflicting data flags: a matrix replaces the position, size and rotation, and the
+ * layout defaults to interleaved. A stream with its constant also set leaves only that constant
+ * flag: the mask keeps the flag rather than clearing it. */
 static RwUInt32 rpPTankValidateFlag(RwUInt32 dataFlags) {
     RwInt32 gotPosition = (dataFlags & rpPTANKDFLAGPOSITION) != 0;
     RwInt32 gotSize = (dataFlags & rpPTANKDFLAGSIZE) != 0;
@@ -475,9 +477,9 @@ RwBool RpPTankAtomicDestroy(RpAtomic *ptank) {
 /* Locks one stream of a tank; locking for writing marks it for instancing */
 RwBool RpPTankAtomicLock(RpAtomic *atomic, RpPTankLockStruct *dst, RwUInt32 dataFlags,
                          RpPTankLockFlags lockFlag) {
-    RpPTankAtomicExtPrv *ptank = PTANKEXT(atomic);
+    RpPTankData *ptankGlobal = &PTANKEXT(atomic)->publicData;
 
-    if ((ptank->publicData.format.dataFlags & dataFlags) == 0) {
+    if ((ptankGlobal->format.dataFlags & dataFlags) == 0) {
         dst->data = NULL;
         dst->stride = 0;
         return FALSE;
@@ -485,36 +487,36 @@ RwBool RpPTankAtomicLock(RpAtomic *atomic, RpPTankLockStruct *dst, RwUInt32 data
 
     switch (dataFlags) {
     case rpPTANKDFLAGPOSITION:
-        *dst = ptank->publicData.clusters[PTANKCLUSTERPOSITION];
+        *dst = ptankGlobal->clusters[PTANKCLUSTERPOSITION];
         break;
     case rpPTANKDFLAGCOLOR:
-        *dst = ptank->publicData.clusters[PTANKCLUSTERCOLOR];
+        *dst = ptankGlobal->clusters[PTANKCLUSTERCOLOR];
         break;
     case rpPTANKDFLAGSIZE:
-        *dst = ptank->publicData.clusters[PTANKCLUSTERSIZE];
+        *dst = ptankGlobal->clusters[PTANKCLUSTERSIZE];
         break;
     case rpPTANKDFLAGMATRIX:
-        *dst = ptank->publicData.clusters[PTANKCLUSTERMATRIX];
+        *dst = ptankGlobal->clusters[PTANKCLUSTERMATRIX];
         break;
     case rpPTANKDFLAGNORMAL:
-        *dst = ptank->publicData.clusters[PTANKCLUSTERNORMAL];
+        *dst = ptankGlobal->clusters[PTANKCLUSTERNORMAL];
         break;
     case rpPTANKDFLAG2DROTATE:
-        *dst = ptank->publicData.clusters[PTANKCLUSTER2DROTATE];
+        *dst = ptankGlobal->clusters[PTANKCLUSTER2DROTATE];
         break;
     case rpPTANKDFLAGVTXCOLOR:
-        *dst = ptank->publicData.clusters[PTANKCLUSTERVTXCOLOR];
+        *dst = ptankGlobal->clusters[PTANKCLUSTERVTXCOLOR];
         break;
     case rpPTANKDFLAGVTX2TEXCOORDS:
-        *dst = ptank->publicData.clusters[PTANKCLUSTERVTX2TEXCOORDS];
+        *dst = ptankGlobal->clusters[PTANKCLUSTERVTX2TEXCOORDS];
         break;
     case rpPTANKDFLAGVTX4TEXCOORDS:
-        *dst = ptank->publicData.clusters[PTANKCLUSTERVTX4TEXCOORDS];
+        *dst = ptankGlobal->clusters[PTANKCLUSTERVTX4TEXCOORDS];
         break;
     }
 
-    if (ptank->publicData.format.stride != 0) {
-        dst->stride = ptank->publicData.format.stride;
+    if (ptankGlobal->format.stride != 0) {
+        dst->stride = ptankGlobal->format.stride;
     }
 
     if (dst->data != NULL && (lockFlag & rpPTANKLOCKWRITE) == rpPTANKLOCKWRITE) {

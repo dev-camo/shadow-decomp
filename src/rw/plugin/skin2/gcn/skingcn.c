@@ -48,9 +48,7 @@ static void _rpSkinMainResEntryCB(RwResEntry *resEntry) {
 
 /* Destroys an instanced vertex buffer once the GPU is done with it */
 static void _rpSkinResEntryWaitDone(RwResEntry *resEntry) {
-    SkinVertexBuffer *buffer = (SkinVertexBuffer *)(resEntry + 1);
-
-    RPGAMECUBEWAITDRAWSYNC(buffer->syncToken);
+    RPGAMECUBEWAITDRAWSYNC(((SkinVertexBuffer *)(resEntry + 1))->syncToken);
 }
 
 /* Prepares the vertex buffers that the skin is computed into: the bind-pose buffers move to the

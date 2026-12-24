@@ -131,45 +131,34 @@ void RpHAnimKeyFrameBlend(void *pVoidOut, void *pVoidIn1, void *pVoidIn2, RwReal
 /* Reads the keyframes of an animation: each is its time, rotation and translation, then the byte
  * offset of the frame it follows */
 RtAnimAnimation *RpHAnimKeyFrameStreamRead(RwStream *stream, RtAnimAnimation *pAnimation) {
-    RpHAnimKeyFrame *frame;
     RwInt32 i;
-    RpHAnimKeyFrame *frames;
+    RwInt32 temp;
+    RpHAnimKeyFrame *pFrames = (RpHAnimKeyFrame *)pAnimation->pFrames;
 
-    frames = pAnimation->pFrames;
-    frame = frames;
-
-    for (i = 0; i < pAnimation->numFrames; i++, frame++) {
-        RwUInt32 prevOffset;
-
-        if (RwStreamReadReal(stream, &frame->time, 8 * sizeof(RwReal)) == NULL) {
+    for (i = 0; i < pAnimation->numFrames; i++) {
+        if (RwStreamReadReal(stream, &pFrames[i].time, 8 * sizeof(RwReal)) == NULL) {
             return NULL;
         }
-        if (RwStreamReadInt32(stream, (RwInt32 *)&prevOffset, sizeof(prevOffset)) == NULL) {
+        if (RwStreamReadInt32(stream, &temp, sizeof(temp)) == NULL) {
             return NULL;
         }
-        frame->prevFrame = &frames[prevOffset / sizeof(RpHAnimKeyFrame)];
+        pFrames[i].prevFrame = &pFrames[temp / sizeof(RpHAnimKeyFrame)];
     }
     return pAnimation;
 }
 
 /* Writes the keyframes of an animation */
 RwBool RpHAnimKeyFrameStreamWrite(const RtAnimAnimation *pAnimation, RwStream *stream) {
-    RwInt32 numFrames;
-    RpHAnimKeyFrame *frame;
     RwInt32 i;
-    RpHAnimKeyFrame *frames;
+    RwInt32 temp;
+    RpHAnimKeyFrame *pFrames = (RpHAnimKeyFrame *)pAnimation->pFrames;
 
-    frames = pAnimation->pFrames;
-    frame = frames;
-    numFrames = pAnimation->numFrames;
-    for (i = 0; i < numFrames; frame++, i++) {
-        RwInt32 prevOffset;
-
-        if (RwStreamWriteReal(stream, &frame->time, 8 * sizeof(RwReal)) == NULL) {
+    for (i = 0; i < pAnimation->numFrames; i++) {
+        if (RwStreamWriteReal(stream, &pFrames[i].time, 8 * sizeof(RwReal)) == NULL) {
             return FALSE;
         }
-        prevOffset = (RwUInt8 *)frame->prevFrame - (RwUInt8 *)frames;
-        if (RwStreamWriteInt32(stream, &prevOffset, sizeof(prevOffset)) == NULL) {
+        temp = (RwUInt8 *)pFrames[i].prevFrame - (RwUInt8 *)pFrames;
+        if (RwStreamWriteInt32(stream, &temp, sizeof(temp)) == NULL) {
             return FALSE;
         }
     }

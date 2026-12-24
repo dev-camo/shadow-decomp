@@ -1,5 +1,6 @@
-/* RenderWare delta morph plugin (plugin ID 0x122), atomic part: the delta morph weights of an atomic,
- * the render callback that applies them to the geometry, and the delta morph animation player. */
+/* RenderWare delta morph plugin (plugin ID 0x122), atomic part: the delta morph weights of an
+ * atomic, the render callback that applies them to the geometry, and the delta morph animation
+ * player. */
 #include "rw/rpdmorph.h"
 #include <string.h>
 
@@ -205,7 +206,8 @@ static void *DMorphAtomicCopy(void *dstObject, const void *srcObject, RwInt32 of
     return dstObject;
 }
 
-/* atomic stream callback run on every load: installs the render callback of delta morphed atomics */
+/* atomic stream callback run on every load: installs the render callback of delta morphed
+ * atomics */
 static RwBool DMorphAtomicAlways(void *object, RwInt32 offset, RwInt32 size) {
     RpAtomic *atomic = object;
 

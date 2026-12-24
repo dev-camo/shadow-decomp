@@ -381,61 +381,58 @@ RwBool _rpGameCubeMTDataPluginAttach(void) {
 
 RpMTEffect *RpGameCubeMTEffectCreate(RwUInt32 numTevStages, RwUInt32 numTexGens, RwUInt32 numTexMtx,
                                      RwUInt32 numIndStages, RwUInt32 numIndMtx) {
-    RwInt32 tevStagesSize = numTevStages * sizeof(RpGameCubeTevStage);
-    RwInt32 texMtxSize = numTexMtx * sizeof(RpGameCubeTexMtx);
-    RwInt32 texGensSize = numTexGens * sizeof(RpGameCubeTexGen);
-    RwInt32 indMtxSize = numIndMtx * sizeof(RpGameCubeIndMtx);
-    RwInt32 indStagesSize = numIndStages * sizeof(RpGameCubeIndStage);
-    RpMTEffectGameCube *effect;
-    RwInt32 size;
+    RpMTEffect *effect;
+    RpGameCubeMTConfig *config;
+    RwUInt32 size;
     RwUInt8 *offsetData;
 
-    size = sizeof(RpMTEffectGameCube) + texGensSize;
-    size = ALIGN4(size) + tevStagesSize;
-    size = ALIGN4(size) + indStagesSize;
-    size = ALIGN4(size) + texMtxSize;
-    size = ALIGN4(size) + indMtxSize;
+    size = sizeof(RpMTEffectGameCube) + numTexGens * sizeof(RpGameCubeTexGen);
+    size = ALIGN4(size) + numTevStages * sizeof(RpGameCubeTevStage);
+    size = ALIGN4(size) + numIndStages * sizeof(RpGameCubeIndStage);
+    size = ALIGN4(size) + numTexMtx * sizeof(RpGameCubeTexMtx);
+    size = ALIGN4(size) + numIndMtx * sizeof(RpGameCubeIndMtx);
     size = ALIGN4(size);
-    effect = RwMalloc(size, rwMEMHINT_GCNMTEFFECT);
+    effect = (RpMTEffect *)RwMalloc(size, rwMEMHINT_GCNMTEFFECT);
     if (effect == NULL) {
         RWERRORPLUGIN(rpID_MATFXPLUGIN, (E_RW_NOMEM, size));
         return NULL;
     }
     memset(effect, 0, size);
-    _rpMTEffectInit(&effect->effect, rwID_GAMECUBE);
+    _rpMTEffectInit(effect, rwID_GAMECUBE);
 
-    effect->data.maxNumTevStages = numTevStages;
-    effect->data.maxNumTexGens = numTexGens;
-    effect->data.maxNumIndStages = numIndStages;
-    effect->data.maxNumTexMtx = numTexMtx;
-    effect->data.maxNumIndMtx = numIndMtx;
-    effect->data.numTevStages = effect->data.maxNumTevStages;
-    effect->data.numTexGens = effect->data.maxNumTexGens;
-    effect->data.numIndStages = effect->data.maxNumIndStages;
-    effect->data.numTexMtx = effect->data.maxNumTexMtx;
-    effect->data.numIndMtx = effect->data.maxNumIndMtx;
+    config = &((RpMTEffectGameCube *)effect)->data;
+    config->maxNumTevStages = numTevStages;
+    config->maxNumTexGens = numTexGens;
+    config->maxNumIndStages = numIndStages;
+    config->maxNumTexMtx = numTexMtx;
+    config->maxNumIndMtx = numIndMtx;
+    config->numTevStages = config->maxNumTevStages;
+    config->numTexGens = config->maxNumTexGens;
+    config->numIndStages = config->maxNumIndStages;
+    config->numTexMtx = config->maxNumTexMtx;
+    config->numIndMtx = config->maxNumIndMtx;
 
-    offsetData = (RwUInt8 *)(effect + 1);
+    offsetData = (RwUInt8 *)effect + sizeof(RpMTEffectGameCube);
     if (numTexMtx != 0) {
-        effect->data.texMtx = (RpGameCubeTexMtx *)offsetData;
-        offsetData += texMtxSize;
+        config->texMtx = (RpGameCubeTexMtx *)offsetData;
+        offsetData += numTexMtx * sizeof(RpGameCubeTexMtx);
     }
     if (numTexGens != 0) {
-        effect->data.texGens = (RpGameCubeTexGen *)offsetData;
-        offsetData += texGensSize;
+        config->texGens = (RpGameCubeTexGen *)offsetData;
+        offsetData += numTexGens * sizeof(RpGameCubeTexGen);
     }
     if (numIndMtx != 0) {
-        effect->data.indMtx = (RpGameCubeIndMtx *)offsetData;
-        offsetData += indMtxSize;
+        config->indMtx = (RpGameCubeIndMtx *)offsetData;
+        offsetData += numIndMtx * sizeof(RpGameCubeIndMtx);
     }
     if (numIndStages != 0) {
-        effect->data.indStages = (RpGameCubeIndStage *)offsetData;
-        offsetData += indStagesSize;
+        config->indStages = (RpGameCubeIndStage *)offsetData;
+        offsetData += numIndStages * sizeof(RpGameCubeIndStage);
     }
     if (numTevStages != 0) {
-        effect->data.tevStages = (RpGameCubeTevStage *)offsetData;
+        config->tevStages = (RpGameCubeTevStage *)offsetData;
     }
-    return &effect->effect;
+    return effect;
 }
 
 RpGameCubeMTConfig *RpGameCubeMTEffectGetConfig(RpMTEffect *effect) {

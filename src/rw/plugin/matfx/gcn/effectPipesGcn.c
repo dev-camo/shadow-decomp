@@ -25,9 +25,11 @@ static RxPipeline *_RpMatFXWorldSectorPipe; /* the world sector pipeline */
 static RxPipeline *_RpMatFXAtomicPipe;      /* the atomic pipeline */
 RpGameCubeVtxFmt *_rpGCMatFXVtxFmtNBT;
 
-/* The compiler expanded some of this file's static functions where they are called, so the image
- * does not have them. A debug build of another GameCube game with this version of the library has
- * them as functions of their own, with these names, parameters and variables. */
+/* The compiler expanded six of this file's static functions where they are called:
+ * _rxGCChannelLightingSetup, _rxGCTevDefaultSetup, ProjectionMatrixInit,
+ * SetSingleTextureWithAlphaComp, MeshRenderStandard and MeshRenderUVAnim. A debug build of another
+ * GameCube game with this version of the library has them as functions of their own, with these
+ * names, parameters and variables. */
 
 /* Sets up the GX colour channel for a mesh's lighting */
 static void _rxGCChannelLightingSetup(RxGameCubePipeData *pipeData) {
@@ -402,17 +404,10 @@ static void MeshRenderEnvMap(RpMesh *mesh, RxGameCubeDisplayList *dList, RwMatri
     GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_CLAMP,
                   GX_AF_NONE);
     if (envMapData->coef < 1.0f) {
-        RwUInt8 intensity = 255.9f * envMapData->coef;
-
+        shiney.r = shiney.g = shiney.b = 255.9f * envMapData->coef;
         shiney.a = 255;
-        shiney.b = intensity;
-        shiney.g = intensity;
-        shiney.r = intensity;
     } else {
-        shiney.a = 255;
-        shiney.b = 255;
-        shiney.g = 255;
-        shiney.r = 255;
+        shiney.r = shiney.g = shiney.b = shiney.a = 255;
     }
     GXSetChanMatColor(GX_COLOR0A0, shiney);
     GXSetNumTexGens(1);

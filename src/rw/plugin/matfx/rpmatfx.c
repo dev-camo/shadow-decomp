@@ -38,17 +38,43 @@ static RwInt32 MatFXWorldSectorDataOffset;
 static RwInt32 MatFXAtomicDataOffset; /* atomic plugin offset */
 RwInt32 MatFXMaterialDataOffset;
 
-/* the plugin data of an atomic and of a world sector: whether its material effects are rendered */
-#define MATFXATOMICGETDATA(atomic) RWPLUGINOFFSET(RwBool, atomic, MatFXAtomicDataOffset)
-#define MATFXWORLDSECTORGETDATA(sector) RWPLUGINOFFSET(RwBool, sector, MatFXWorldSectorDataOffset)
+/* The plugin data of an atomic: whether its material effects are rendered */
+typedef struct MatFXAtomicData {
+    /* 0x0 */ RwBool enabled;
+} MatFXAtomicData;
+CHECK_SIZEOF(MatFXAtomicData, 0x4);
 
-/* The slot of a material's effects that has an effect, or NULL */
-static MatFXEffectData *MatFXGetData(rpMatFXMaterialData *material, RpMatFXMaterialFlags flags) {
+/* The plugin data of a world sector: whether its material effects are rendered */
+typedef struct MatFXWorldSectorData {
+    /* 0x0 */ RwBool enabled;
+} MatFXWorldSectorData;
+CHECK_SIZEOF(MatFXWorldSectorData, 0x4);
+
+#define MATFXATOMICGETDATA(atomic) RWPLUGINOFFSET(MatFXAtomicData, atomic, MatFXAtomicDataOffset)
+#define MATFXWORLDSECTORGETDATA(sector)                                                            \
+    RWPLUGINOFFSET(MatFXWorldSectorData, sector, MatFXWorldSectorDataOffset)
+
+/* The data of an effect of a material, or NULL when the material has not got it */
+static MatFXEffectUnion *MatFXGetData(RpMaterial *material, RpMatFXMaterialFlags flags) {
+    rpMatFXMaterialData *materialData = *MATFXMATERIALGETDATA(material);
     RwUInt8 pass;
 
     for (pass = 0; pass < rpMATFXNUMSLOTS; pass++) {
-        if (material->data[pass].flag == flags) {
-            return &material->data[pass];
+        if (materialData->data[pass].flag == flags) {
+            return &materialData->data[pass].data;
+        }
+    }
+    return NULL;
+}
+
+static const MatFXEffectUnion *MatFXGetConstData(const RpMaterial *material,
+                                                 RpMatFXMaterialFlags flags) {
+    const rpMatFXMaterialData *materialData = *MATFXMATERIALGETDATA(material);
+    RwUInt8 pass;
+
+    for (pass = 0; pass < rpMATFXNUMSLOTS; pass++) {
+        if (materialData->data[pass].flag == flags) {
+            return &materialData->data[pass].data;
         }
     }
     return NULL;
@@ -88,38 +114,49 @@ static void *MatFXMaterialConstructor(void *object, RwInt32 offset, RwInt32 size
 }
 
 /* Releases the textures of a material's effects and clears them */
-static void MatFXMaterialDataClean(rpMatFXMaterialData *materialData) {
-    MatFXEffectData *effect;
+static rpMatFXMaterialData *MatFXMaterialDataClean(rpMatFXMaterialData *materialData) {
     RwUInt8 pass;
 
     for (pass = 0; pass < rpMATFXNUMSLOTS; pass++) {
-        effect = &materialData->data[pass];
-        switch (effect->flag) {
-        case rpMATFXEFFECTBUMPMAP:
-            if (effect->data.bumpMap.texture != NULL) {
-                RwTextureDestroy(effect->data.bumpMap.texture);
+        switch (materialData->data[pass].flag) {
+        case rpMATFXEFFECTBUMPMAP: {
+            MatFXBumpMapData *bumpMapData = &materialData->data[pass].data.bumpMap;
+
+            if (bumpMapData->texture != NULL) {
+                RwTextureDestroy(bumpMapData->texture);
             }
-            if (effect->data.bumpMap.bumpTexture != NULL) {
-                RwTextureDestroy(effect->data.bumpMap.bumpTexture);
-            }
-            break;
-        case rpMATFXEFFECTENVMAP:
-            if (effect->data.envMap.texture != NULL) {
-                RwTextureDestroy(effect->data.envMap.texture);
+            if (bumpMapData->bumpTexture != NULL) {
+                RwTextureDestroy(bumpMapData->bumpTexture);
             }
             break;
-        case rpMATFXEFFECTDUAL:
-            if (effect->data.dual.texture != NULL) {
-                RwTextureDestroy(effect->data.dual.texture);
+        }
+        case rpMATFXEFFECTENVMAP: {
+            MatFXEnvMapData *envMapData = &materialData->data[pass].data.envMap;
+
+            if (envMapData->texture != NULL) {
+                RwTextureDestroy(envMapData->texture);
             }
             break;
-        case rpMATFXEFFECTUVTRANSFORM:
-            effect->data.uvAnim.baseTransform = NULL;
-            effect->data.uvAnim.dualTransform = NULL;
+        }
+        case rpMATFXEFFECTDUAL: {
+            MatFXDualData *dualData = &materialData->data[pass].data.dual;
+
+            if (dualData->texture != NULL) {
+                RwTextureDestroy(dualData->texture);
+            }
             break;
+        }
+        case rpMATFXEFFECTUVTRANSFORM: {
+            MatFXUVAnimData *uvAnimData = &materialData->data[pass].data.uvAnim;
+
+            uvAnimData->baseTransform = NULL;
+            uvAnimData->dualTransform = NULL;
+            break;
+        }
         }
     }
     memset(materialData, 0, sizeof(rpMatFXMaterialData));
+    return materialData;
 }
 
 static void *MatFXMaterialDestructor(void *object, RwInt32 offset, RwInt32 size) {
@@ -475,33 +512,34 @@ static RwStream *MatFXMaterialStreamRead(RwStream *stream, RwInt32 binaryLength,
 
 static RwInt32 MatFXMaterialStreamGetSize(const void *object, RwInt32 offset,
                                           RwInt32 sizeInObject) {
-    const MatFXEffectData *effect;
+    const RpMaterial *material = object;
     const rpMatFXMaterialData *materialData;
     RwInt32 size;
     RwUInt8 pass;
 
-    materialData = *MATFXMATERIALGETDATA(object);
+    materialData = *MATFXMATERIALGETDATA(material);
     if (materialData == NULL || materialData->flags == rpMATFXEFFECTNULL) {
         return 0;
     }
 
     size = sizeof(RwInt32);
     for (pass = 0; pass < rpMATFXNUMSLOTS; pass++) {
-        effect = &materialData->data[pass];
+        RpMatFXMaterialFlags effect = materialData->data[pass].flag;
+
         size += sizeof(RwInt32);
-        switch (effect->flag) {
+        switch (effect) {
         case rpMATFXEFFECTBUMPMAP:
             size += sizeof(RwReal);
-            size += _rpMatFXStreamSizeTexture(effect->data.bumpMap.texture);
-            size += _rpMatFXStreamSizeTexture(effect->data.bumpMap.bumpTexture);
+            size += _rpMatFXStreamSizeTexture(materialData->data[pass].data.bumpMap.texture);
+            size += _rpMatFXStreamSizeTexture(materialData->data[pass].data.bumpMap.bumpTexture);
             break;
         case rpMATFXEFFECTENVMAP:
             size += sizeof(RwReal) + sizeof(RwBool);
-            size += _rpMatFXStreamSizeTexture(effect->data.envMap.texture);
+            size += _rpMatFXStreamSizeTexture(materialData->data[pass].data.envMap.texture);
             break;
         case rpMATFXEFFECTDUAL:
             size += sizeof(RwInt32) + sizeof(RwInt32);
-            size += _rpMatFXStreamSizeTexture(effect->data.dual.texture);
+            size += _rpMatFXStreamSizeTexture(materialData->data[pass].data.dual.texture);
             break;
         case rpMATFXEFFECTUVTRANSFORM:
             break;
@@ -511,25 +549,33 @@ static RwInt32 MatFXMaterialStreamGetSize(const void *object, RwInt32 offset,
 }
 
 static void *MatFXAtomicConstructor(void *object, RwInt32 offset, RwInt32 size) {
-    *MATFXATOMICGETDATA(object) = FALSE;
+    MatFXAtomicData *atomicData = MATFXATOMICGETDATA(object);
+
+    atomicData->enabled = FALSE;
     return object;
 }
 
 static void *MatFXAtomicDestructor(void *object, RwInt32 offset, RwInt32 size) {
-    *MATFXATOMICGETDATA(object) = FALSE;
+    MatFXAtomicData *atomicData = MATFXATOMICGETDATA(object);
+
+    atomicData->enabled = FALSE;
     return object;
 }
 
 static void *MatFXAtomicCopy(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
-    if (*MATFXATOMICGETDATA(srcObject)) {
-        *MATFXATOMICGETDATA(dstObject) = TRUE;
+    const MatFXAtomicData *srcAtomicData = MATFXATOMICGETDATA(srcObject);
+    MatFXAtomicData *dstAtomicData = MATFXATOMICGETDATA(dstObject);
+
+    if (srcAtomicData->enabled) {
+        dstAtomicData->enabled = TRUE;
     }
     return dstObject;
 }
 
 static RwStream *MatFXAtomicStreamWrite(RwStream *stream, RwInt32 binaryLength, const void *object,
                                         RwInt32 offset, RwInt32 size) {
-    RwBool temp = *MATFXATOMICGETDATA(object);
+    const MatFXAtomicData *atomicData = MATFXATOMICGETDATA(object);
+    RwBool temp = atomicData->enabled;
 
     return RwStreamWriteInt32(stream, &temp, sizeof(temp));
 }
@@ -548,31 +594,42 @@ static RwStream *MatFXAtomicStreamRead(RwStream *stream, RwInt32 binaryLength, v
 }
 
 static RwInt32 MatFXAtomicStreamGetSize(const void *object, RwInt32 offset, RwInt32 size) {
-    return *MATFXATOMICGETDATA(object) == FALSE ? 0 : sizeof(RwBool);
+    const MatFXAtomicData *atomicData = MATFXATOMICGETDATA(object);
+
+    return atomicData->enabled == FALSE ? 0 : sizeof(RwBool);
 }
 
 static void *MatFXWorldSectorConstructor(void *object, RwInt32 offset, RwInt32 size) {
-    *MATFXWORLDSECTORGETDATA(object) = FALSE;
+    MatFXWorldSectorData *worldSectorData = MATFXWORLDSECTORGETDATA(object);
+
+    worldSectorData->enabled = FALSE;
     return object;
 }
 
 static void *MatFXWorldSectorDestructor(void *object, RwInt32 offset, RwInt32 size) {
-    *MATFXWORLDSECTORGETDATA(object) = FALSE;
+    MatFXWorldSectorData *worldSectorData = MATFXWORLDSECTORGETDATA(object);
+
+    worldSectorData->enabled = FALSE;
     return object;
 }
 
 static void *MatFXWorldSectorCopy(void *dstObject, const void *srcObject, RwInt32 offset,
                                   RwInt32 size) {
-    if (*MATFXWORLDSECTORGETDATA(srcObject)) {
-        *MATFXWORLDSECTORGETDATA(dstObject) = TRUE;
+    const MatFXWorldSectorData *srcWorldSectorData = MATFXWORLDSECTORGETDATA(srcObject);
+    MatFXWorldSectorData *dstWorldSectorData = MATFXWORLDSECTORGETDATA(dstObject);
+
+    if (srcWorldSectorData->enabled) {
+        dstWorldSectorData->enabled = TRUE;
     }
     return dstObject;
 }
 
 static RwStream *MatFXWorldSectorStreamWrite(RwStream *stream, RwInt32 binaryLength,
                                              const void *object, RwInt32 offset, RwInt32 size) {
-    RwBool temp = *MATFXWORLDSECTORGETDATA(object);
+    RwBool temp;
+    const MatFXWorldSectorData *sectorData = MATFXWORLDSECTORGETDATA(object);
 
+    temp = sectorData->enabled;
     return RwStreamWriteInt32(stream, &temp, sizeof(temp));
 }
 
@@ -590,7 +647,9 @@ static RwStream *MatFXWorldSectorStreamRead(RwStream *stream, RwInt32 binaryLeng
 }
 
 static RwInt32 MatFXWorldSectorStreamGetSize(const void *object, RwInt32 offset, RwInt32 size) {
-    return *MATFXWORLDSECTORGETDATA(object) == FALSE ? 0 : sizeof(RwBool);
+    const MatFXWorldSectorData *sectorData = MATFXWORLDSECTORGETDATA(object);
+
+    return sectorData->enabled == FALSE ? 0 : sizeof(RwBool);
 }
 
 /* Writes the name of the bumped texture made from a base texture (or none) and a bump map texture:
@@ -757,29 +816,31 @@ RwBool RpMatFXPluginAttach(void) {
 }
 
 RpAtomic *RpMatFXAtomicEnableEffects(RpAtomic *atomic) {
-    RwBool *enabled = MATFXATOMICGETDATA(atomic);
+    MatFXAtomicData *atomicData = MATFXATOMICGETDATA(atomic);
 
-    if (!*enabled) {
+    if (!atomicData->enabled) {
         if (_rpMatFXPipelineAtomicSetup(atomic) == NULL) {
             return NULL;
         }
-        *enabled = TRUE;
+        atomicData->enabled = TRUE;
     }
     return atomic;
 }
 
 RwBool RpMatFXAtomicQueryEffects(RpAtomic *atomic) {
-    return *MATFXATOMICGETDATA(atomic);
+    const MatFXAtomicData *atomicData = MATFXATOMICGETDATA(atomic);
+
+    return atomicData->enabled;
 }
 
 RpWorldSector *RpMatFXWorldSectorEnableEffects(RpWorldSector *worldSector) {
-    RwBool *enabled = MATFXWORLDSECTORGETDATA(worldSector);
+    MatFXWorldSectorData *worldSectorData = MATFXWORLDSECTORGETDATA(worldSector);
 
-    if (!*enabled) {
+    if (!worldSectorData->enabled) {
         if (_rpMatFXPipelineWorldSectorSetup(worldSector) == NULL) {
             return NULL;
         }
-        *enabled = TRUE;
+        worldSectorData->enabled = TRUE;
     }
     return worldSector;
 }
@@ -838,8 +899,7 @@ RpMatFXMaterialFlags RpMatFXMaterialGetEffects(const RpMaterial *material) {
 /* Sets the bump map texture, and the bumped texture made from it and the material's texture,
  * which is shared through the current texture dictionary */
 RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *bumpTexture) {
-    MatFXBumpMapData *bumpMapData =
-        &MatFXGetData(*MATFXMATERIALGETDATA(material), rpMATFXEFFECTBUMPMAP)->data.bumpMap;
+    MatFXBumpMapData *bumpMapData = &MatFXGetData(material, rpMATFXEFFECTBUMPMAP)->bumpMap;
 
     if (bumpMapData->bumpTexture != NULL) {
         RwTextureDestroy(bumpMapData->bumpTexture);
@@ -903,33 +963,43 @@ RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *bu
     return material;
 }
 
-/* the slot of a material's effects with an effect */
-#define MATFXSLOT(material, flag) (&MatFXGetData(*MATFXMATERIALGETDATA(material), flag)->data)
-
 RpMaterial *RpMatFXMaterialSetBumpMapFrame(RpMaterial *material, RwFrame *frame) {
-    MATFXSLOT(material, rpMATFXEFFECTBUMPMAP)->bumpMap.frame = frame;
+    MatFXBumpMapData *bumpMapData = &MatFXGetData(material, rpMATFXEFFECTBUMPMAP)->bumpMap;
+
+    bumpMapData->frame = frame;
     return material;
 }
 
 RpMaterial *RpMatFXMaterialSetBumpMapCoefficient(RpMaterial *material, RwReal coef) {
-    MATFXSLOT(material, rpMATFXEFFECTBUMPMAP)->bumpMap.coef = -coef;
+    MatFXBumpMapData *bumpMapData = &MatFXGetData(material, rpMATFXEFFECTBUMPMAP)->bumpMap;
+
+    bumpMapData->coef = -coef;
     return material;
 }
 
 RwTexture *RpMatFXMaterialGetBumpMapTexture(const RpMaterial *material) {
-    return MATFXSLOT(material, rpMATFXEFFECTBUMPMAP)->bumpMap.bumpTexture;
+    const MatFXBumpMapData *bumpMapData =
+        &MatFXGetConstData(material, rpMATFXEFFECTBUMPMAP)->bumpMap;
+
+    return bumpMapData->bumpTexture;
 }
 
 RwFrame *RpMatFXMaterialGetBumpMapFrame(const RpMaterial *material) {
-    return MATFXSLOT(material, rpMATFXEFFECTBUMPMAP)->bumpMap.frame;
+    const MatFXBumpMapData *bumpMapData =
+        &MatFXGetConstData(material, rpMATFXEFFECTBUMPMAP)->bumpMap;
+
+    return bumpMapData->frame;
 }
 
 RwReal RpMatFXMaterialGetBumpMapCoefficient(const RpMaterial *material) {
-    return -MATFXSLOT(material, rpMATFXEFFECTBUMPMAP)->bumpMap.coef;
+    const MatFXBumpMapData *bumpMapData =
+        &MatFXGetConstData(material, rpMATFXEFFECTBUMPMAP)->bumpMap;
+
+    return -bumpMapData->coef;
 }
 
 RpMaterial *RpMatFXMaterialSetEnvMapTexture(RpMaterial *material, RwTexture *texture) {
-    MatFXEnvMapData *envMapData = &MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap;
+    MatFXEnvMapData *envMapData = &MatFXGetData(material, rpMATFXEFFECTENVMAP)->envMap;
 
     texture->refCount++;
     if (envMapData->texture != NULL) {
@@ -941,39 +1011,53 @@ RpMaterial *RpMatFXMaterialSetEnvMapTexture(RpMaterial *material, RwTexture *tex
 }
 
 RpMaterial *RpMatFXMaterialSetEnvMapFrame(RpMaterial *material, RwFrame *frame) {
-    MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap.frame = frame;
+    MatFXEnvMapData *envMapData = &MatFXGetData(material, rpMATFXEFFECTENVMAP)->envMap;
+
+    envMapData->frame = frame;
     return material;
 }
 
 RpMaterial *RpMatFXMaterialSetEnvMapFrameBufferAlpha(RpMaterial *material,
                                                      RwBool useFrameBufferAlpha) {
-    MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap.useFrameBufferAlpha = useFrameBufferAlpha;
+    MatFXEnvMapData *envMapData = &MatFXGetData(material, rpMATFXEFFECTENVMAP)->envMap;
+
+    envMapData->useFrameBufferAlpha = useFrameBufferAlpha;
     return material;
 }
 
 RpMaterial *RpMatFXMaterialSetEnvMapCoefficient(RpMaterial *material, RwReal coef) {
-    MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap.coef = coef;
+    MatFXEnvMapData *envMapData = &MatFXGetData(material, rpMATFXEFFECTENVMAP)->envMap;
+
+    envMapData->coef = coef;
     return material;
 }
 
 RwTexture *RpMatFXMaterialGetEnvMapTexture(const RpMaterial *material) {
-    return MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap.texture;
+    const MatFXEnvMapData *envMapData = &MatFXGetConstData(material, rpMATFXEFFECTENVMAP)->envMap;
+
+    return envMapData->texture;
 }
 
 RwFrame *RpMatFXMaterialGetEnvMapFrame(const RpMaterial *material) {
-    return MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap.frame;
+    const MatFXEnvMapData *envMapData = &MatFXGetConstData(material, rpMATFXEFFECTENVMAP)->envMap;
+
+    return envMapData->frame;
 }
 
 RwBool RpMatFXMaterialGetEnvMapFrameBufferAlpha(const RpMaterial *material) {
-    return MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap.useFrameBufferAlpha;
+    const MatFXEnvMapData *envMapData = &MatFXGetConstData(material, rpMATFXEFFECTENVMAP)->envMap;
+
+    return envMapData->useFrameBufferAlpha;
 }
 
 RwReal RpMatFXMaterialGetEnvMapCoefficient(const RpMaterial *material) {
-    return MATFXSLOT(material, rpMATFXEFFECTENVMAP)->envMap.coef;
+    const MatFXEnvMapData *envMapData = &MatFXGetConstData(material, rpMATFXEFFECTENVMAP)->envMap;
+
+    return envMapData->coef;
 }
 
 RpMaterial *RpMatFXMaterialSetDualTexture(RpMaterial *material, RwTexture *texture) {
-    MatFXDualData *dualData = &MATFXSLOT(material, rpMATFXEFFECTDUAL)->dual;
+    MatFXDualData *dualData = &MatFXGetData(material, rpMATFXEFFECTDUAL)->dual;
 
     texture->refCount++;
     if (dualData->texture != NULL) {
@@ -988,7 +1072,7 @@ RpMaterial *RpMatFXMaterialSetDualTexture(RpMaterial *material, RwTexture *textu
 
 RpMaterial *RpMatFXMaterialSetDualBlendModes(RpMaterial *material, RwBlendFunction srcBlendMode,
                                              RwBlendFunction dstBlendMode) {
-    MatFXDualData *dualData = &MATFXSLOT(material, rpMATFXEFFECTDUAL)->dual;
+    MatFXDualData *dualData = &MatFXGetData(material, rpMATFXEFFECTDUAL)->dual;
 
     dualData->srcBlendMode = srcBlendMode;
     dualData->dstBlendMode = dstBlendMode;
@@ -998,13 +1082,15 @@ RpMaterial *RpMatFXMaterialSetDualBlendModes(RpMaterial *material, RwBlendFuncti
 }
 
 RwTexture *RpMatFXMaterialGetDualTexture(const RpMaterial *material) {
-    return MATFXSLOT(material, rpMATFXEFFECTDUAL)->dual.texture;
+    const MatFXDualData *dualData = &MatFXGetConstData(material, rpMATFXEFFECTDUAL)->dual;
+
+    return dualData->texture;
 }
 
 const RpMaterial *RpMatFXMaterialGetDualBlendModes(const RpMaterial *material,
                                                    RwBlendFunction *srcBlendMode,
                                                    RwBlendFunction *dstBlendMode) {
-    const MatFXDualData *dualData = &MATFXSLOT(material, rpMATFXEFFECTDUAL)->dual;
+    const MatFXDualData *dualData = &MatFXGetConstData(material, rpMATFXEFFECTDUAL)->dual;
 
     *srcBlendMode = dualData->srcBlendMode;
     *dstBlendMode = dualData->dstBlendMode;
@@ -1013,7 +1099,7 @@ const RpMaterial *RpMatFXMaterialGetDualBlendModes(const RpMaterial *material,
 
 RpMaterial *RpMatFXMaterialSetUVTransformMatrices(RpMaterial *material, RwMatrix *baseTransform,
                                                   RwMatrix *dualTransform) {
-    MatFXUVAnimData *uvAnimData = &MATFXSLOT(material, rpMATFXEFFECTUVTRANSFORM)->uvAnim;
+    MatFXUVAnimData *uvAnimData = &MatFXGetData(material, rpMATFXEFFECTUVTRANSFORM)->uvAnim;
 
     uvAnimData->baseTransform = baseTransform;
     uvAnimData->dualTransform = dualTransform;
@@ -1023,7 +1109,8 @@ RpMaterial *RpMatFXMaterialSetUVTransformMatrices(RpMaterial *material, RwMatrix
 const RpMaterial *RpMatFXMaterialGetUVTransformMatrices(const RpMaterial *material,
                                                         RwMatrix **baseTransform,
                                                         RwMatrix **dualTransform) {
-    const MatFXUVAnimData *uvAnimData = &MATFXSLOT(material, rpMATFXEFFECTUVTRANSFORM)->uvAnim;
+    const MatFXUVAnimData *uvAnimData =
+        &MatFXGetConstData(material, rpMATFXEFFECTUVTRANSFORM)->uvAnim;
 
     if (baseTransform != NULL) {
         *baseTransform = uvAnimData->baseTransform;

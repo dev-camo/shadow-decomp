@@ -10,9 +10,11 @@ static RwFreeList _rpSkinFreeList;
 static RwInt32 _rpSkinFreeListBlockSize = 20;     /* skins per free list block */
 static RwInt32 _rpSkinFreeListPreallocBlocks = 1; /* free list blocks allocated up front */
 
-/* The compiler expanded some of this file's static functions where they are called, so the image
- * does not have them. A debug build of another GameCube game with this version of the library has
- * each of them as a function of its own, with this name and these parameters. */
+/* The compiler expanded seven of this file's static functions in their callers:
+ * MatfxPluginIsAttached, ToonPluginIsAttached, SkinAtomicAttachBestPipeForAttachedPlugins,
+ * SkinAtomicSetup, SkinCreateSkinData, SkinFindMaxWeights and SkinFindNumUsedBones. A debug build
+ * of another GameCube game with this version of the library has each of them as a function of its
+ * own, with this name and these parameters. */
 
 /* Whether the material effects plugin is attached to the engine */
 static RwBool MatfxPluginIsAttached(void) {

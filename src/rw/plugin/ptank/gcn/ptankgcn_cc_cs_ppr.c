@@ -6,9 +6,8 @@
 /* Writes the particles of a tank with a rotation per particle, the constant size and a center: as
  * _rpPTankGameCubeAsmVtxRender_NC_CS_PPR, with each quad moved back by the tank's center along its
  * rotated axes. */
-asm void _rpPTankGameCubeAsmVtxRender_CC_CS_PPR(register RwUInt16 count,
-                                                register RwUInt32 platFlags,
-                                                register RpPTankData *ptankGlobal) {
+asm void _rpPTankGameCubeAsmVtxRender_CC_CS_PPR(register RwInt32 actPCount, register RwUInt32 flags,
+                                                register RpPTankData *pTankData) {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     /* save the condition register and the non-volatile registers */
@@ -51,17 +50,17 @@ asm void _rpPTankGameCubeAsmVtxRender_CC_CS_PPR(register RwUInt16 count,
     stfd     f29, 0xd0(r1)
     stfd     f30, 0xd8(r1)
     stfd     f31, 0xe0(r1)
-    /* the stream selections of platFlags, tested once for the whole loop */
-    rlwinm   r8, platFlags, 0, 9, 9
-    rlwinm   r9, platFlags, 0, 8, 8
-    rlwinm   r10, platFlags, 0, 13, 13
-    rlwinm   r11, platFlags, 0, 13, 15
-    rlwinm   r12, platFlags, 0, 15, 15
-    rlwinm   r14, platFlags, 0, 14, 14
-    rlwinm   r15, platFlags, 0, 8, 11
-    rlwinm   r16, platFlags, 0, 11, 11
-    rlwinm   r17, platFlags, 0, 10, 10
-    rlwinm   r18, platFlags, 0, 7, 7
+    /* the stream selections of flags, tested once for the whole loop */
+    rlwinm   r8, flags, 0, 9, 9
+    rlwinm   r9, flags, 0, 8, 8
+    rlwinm   r10, flags, 0, 13, 13
+    rlwinm   r11, flags, 0, 13, 15
+    rlwinm   r12, flags, 0, 15, 15
+    rlwinm   r14, flags, 0, 14, 14
+    rlwinm   r15, flags, 0, 8, 11
+    rlwinm   r16, flags, 0, 11, 11
+    rlwinm   r17, flags, 0, 10, 10
+    rlwinm   r18, flags, 0, 7, 7
     cmplwi   cr7, r11, 0
     cmplwi   cr6, r15, 0
     cmplwi   cr5, r18, 0
@@ -72,18 +71,18 @@ asm void _rpPTankGameCubeAsmVtxRender_CC_CS_PPR(register RwUInt16 count,
     /* f1 = half the size, f0 = -center, the positions and angles, and the sine constants in
      * f10-f13 */
     lwz      r12, _rwPNumber1
-    lwz      r11, RpPTankData.userData(ptankGlobal)
+    lwz      r11, RpPTankData.userData(pTankData)
     lwz      r14, _rwConst
     psq_l    f0, 0(r12), 1, 0
-    psq_l    f1, RpPTankData.cSize(ptankGlobal), 0, 0
-    lwz      r23, RpPTankData.clusters[PTANKCLUSTERPOSITION].data(ptankGlobal)
-    lwz      r19, RpPTankData.clusters[PTANKCLUSTERPOSITION].stride(ptankGlobal)
-    lwz      r18, RpPTankData.clusters[PTANKCLUSTERSIZE].data(ptankGlobal)
-    lwz      r17, RpPTankData.clusters[PTANKCLUSTERSIZE].stride(ptankGlobal)
-    lwz      r16, RpPTankData.clusters[PTANKCLUSTER2DROTATE].data(ptankGlobal)
-    lwz      r15, RpPTankData.clusters[PTANKCLUSTER2DROTATE].stride(ptankGlobal)
+    psq_l    f1, RpPTankData.cSize(pTankData), 0, 0
+    lwz      r23, RpPTankData.clusters[PTANKCLUSTERPOSITION].data(pTankData)
+    lwz      r19, RpPTankData.clusters[PTANKCLUSTERPOSITION].stride(pTankData)
+    lwz      r18, RpPTankData.clusters[PTANKCLUSTERSIZE].data(pTankData)
+    lwz      r17, RpPTankData.clusters[PTANKCLUSTERSIZE].stride(pTankData)
+    lwz      r16, RpPTankData.clusters[PTANKCLUSTER2DROTATE].data(pTankData)
+    lwz      r15, RpPTankData.clusters[PTANKCLUSTER2DROTATE].stride(pTankData)
     ps_muls0 f1, f1, f0
-    psq_l    f0, RpPTankData.cCenter(ptankGlobal), 0, 0
+    psq_l    f0, RpPTankData.cCenter(pTankData), 0, 0
     psq_l    f10, 0(r14), 0, 0
     psq_l    f11, 0x8(r14), 0, 0
     psq_l    f12, 0x10(r14), 0, 0
@@ -92,38 +91,38 @@ asm void _rpPTankGameCubeAsmVtxRender_CC_CS_PPR(register RwUInt16 count,
     /* colors: one per particle, one per corner, or the constant four */
     beq      cr7, texcoords
     beq      cr2, colors_per_vertex
-    lwz      r24, RpPTankData.clusters[PTANKCLUSTERCOLOR].data(ptankGlobal)
-    lwz      r20, RpPTankData.clusters[PTANKCLUSTERCOLOR].stride(ptankGlobal)
+    lwz      r24, RpPTankData.clusters[PTANKCLUSTERCOLOR].data(pTankData)
+    lwz      r20, RpPTankData.clusters[PTANKCLUSTERCOLOR].stride(pTankData)
     b        texcoords
 colors_per_vertex:
     beq+     cr1, colors_constant
-    lwz      r24, RpPTankData.clusters[PTANKCLUSTERVTXCOLOR].data(ptankGlobal)
-    lwz      r20, RpPTankData.clusters[PTANKCLUSTERVTXCOLOR].stride(ptankGlobal)
+    lwz      r24, RpPTankData.clusters[PTANKCLUSTERVTXCOLOR].data(pTankData)
+    lwz      r20, RpPTankData.clusters[PTANKCLUSTERVTXCOLOR].stride(pTankData)
     b        texcoords
 colors_constant:
     cmplwi   r10, 0
     beq+     texcoords
-    lwz      r31, RpPTankData.cVtxColor[0](ptankGlobal)
-    lwz      r30, RpPTankData.cVtxColor[1](ptankGlobal)
-    lwz      r29, RpPTankData.cVtxColor[2](ptankGlobal)
-    lwz      r28, RpPTankData.cVtxColor[3](ptankGlobal)
+    lwz      r31, RpPTankData.cVtxColor[0](pTankData)
+    lwz      r30, RpPTankData.cVtxColor[1](pTankData)
+    lwz      r29, RpPTankData.cVtxColor[2](pTankData)
+    lwz      r28, RpPTankData.cVtxColor[3](pTankData)
     /* texture coordinates: two or four per particle, or the constant two or four */
 texcoords:
     beq+     cr6, normals
     beq+     cr4, texcoords_per_vertex
-    lwz      r25, RpPTankData.clusters[PTANKCLUSTERVTX2TEXCOORDS].data(ptankGlobal)
-    lwz      r21, RpPTankData.clusters[PTANKCLUSTERVTX2TEXCOORDS].stride(ptankGlobal)
+    lwz      r25, RpPTankData.clusters[PTANKCLUSTERVTX2TEXCOORDS].data(pTankData)
+    lwz      r21, RpPTankData.clusters[PTANKCLUSTERVTX2TEXCOORDS].stride(pTankData)
     b        normals
 texcoords_per_vertex:
     beq+     cr3, texcoords_constant2
-    lwz      r25, RpPTankData.clusters[PTANKCLUSTERVTX4TEXCOORDS].data(ptankGlobal)
-    lwz      r21, RpPTankData.clusters[PTANKCLUSTERVTX4TEXCOORDS].stride(ptankGlobal)
+    lwz      r25, RpPTankData.clusters[PTANKCLUSTERVTX4TEXCOORDS].data(pTankData)
+    lwz      r21, RpPTankData.clusters[PTANKCLUSTERVTX4TEXCOORDS].stride(pTankData)
     b        normals
 texcoords_constant2:
     cmplwi   r8, 0
     beq+     texcoords_constant4
-    psq_l    f23, RpPTankData.cUV[0](ptankGlobal), 0, 0
-    psq_l    f21, RpPTankData.cUV[1](ptankGlobal), 0, 0
+    psq_l    f23, RpPTankData.cUV[0](pTankData), 0, 0
+    psq_l    f21, RpPTankData.cUV[1](pTankData), 0, 0
     nop
     nop
     ps_merge01 f22, f23, f21
@@ -132,20 +131,20 @@ texcoords_constant2:
 texcoords_constant4:
     cmplwi   r9, 0
     beq      normals
-    psq_l    f23, RpPTankData.cUV[0](ptankGlobal), 0, 0
-    psq_l    f22, RpPTankData.cUV[1](ptankGlobal), 0, 0
-    psq_l    f21, RpPTankData.cUV[2](ptankGlobal), 0, 0
-    psq_l    f20, RpPTankData.cUV[3](ptankGlobal), 0, 0
+    psq_l    f23, RpPTankData.cUV[0](pTankData), 0, 0
+    psq_l    f22, RpPTankData.cUV[1](pTankData), 0, 0
+    psq_l    f21, RpPTankData.cUV[2](pTankData), 0, 0
+    psq_l    f20, RpPTankData.cUV[3](pTankData), 0, 0
     /* normals: one per particle */
 normals:
     beq+     cr5, setup_done
-    lwz      r26, RpPTankData.clusters[PTANKCLUSTERNORMAL].data(ptankGlobal)
-    lwz      r22, RpPTankData.clusters[PTANKCLUSTERNORMAL].stride(ptankGlobal)
+    lwz      r26, RpPTankData.clusters[PTANKCLUSTERNORMAL].data(pTankData)
+    lwz      r22, RpPTankData.clusters[PTANKCLUSTERNORMAL].stride(pTankData)
     /* the vertex FIFO; nothing to do without particles */
 setup_done:
-    cmpwi    count, 0
+    cmpwi    actPCount, 0
     lwz      r27, _rwFifo
-    mtctr    count
+    mtctr    actPCount
     ble      done
 particle:
     /* the sine and cosine of the particle's angle a: f17 = (a, a - pi/2), wrapped into [-pi, pi] by
@@ -154,11 +153,11 @@ particle:
     ps_neg   f14, f10
     nop
     ps_madds0 f17, f12, f17, f11
-    psq_l    f9, PTANKCAMERAAXIS(0, x)(r11), 0, 0
-    psq_l    f8, PTANKCAMERAAXIS(0, z)(r11), 1, 0
+    psq_l    f9, PTankRenderData.invRight.x(r11), 0, 0
+    psq_l    f8, PTankRenderData.invRight.z(r11), 1, 0
     ps_sel   f16, f17, f14, f10
-    psq_l    f7, PTANKCAMERAAXIS(1, x)(r11), 0, 0
-    psq_l    f6, PTANKCAMERAAXIS(1, z)(r11), 1, 0
+    psq_l    f7, PTankRenderData.invUp.x(r11), 0, 0
+    psq_l    f6, PTankRenderData.invUp.z(r11), 1, 0
     ps_add   f17, f17, f16
     nop
     nop
@@ -169,7 +168,7 @@ particle:
     psq_l    f19, RwV3d.x(r23), 0, 0
     psq_l    f18, RwV3d.z(r23), 1, 0
     ps_mul   f17, f16, f17
-    /* the rotated axes r = axes[0] * cos a - axes[1] * sin a and u = axes[0] * sin a + axes[1] *
+    /* the rotated axes r = invRight * cos a - invUp * sin a and u = invRight * sin a + invUp *
      * cos a; pos -= center.x * r + center.y * u; r *= size.x / 2 and u *= size.y / 2; the corners
      * are pos - (r + u), pos + (r - u), pos + (r + u) and pos - (r - u) */
     ps_neg   f5, f7

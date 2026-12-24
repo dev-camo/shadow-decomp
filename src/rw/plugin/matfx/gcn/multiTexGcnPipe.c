@@ -82,10 +82,9 @@ static RwMatrix *GetTexFrameMatrix(RpGameCubeTexFrameID refFrame, RwMatrix *obje
     RwMatrix *matrix;
 
     if (refFrame >= rpGAMECUBETEXFRAME_MISC0) {
-        MTGameCubeGlobals *globals = MTGAMECUBEGLOBALS();
         RwUInt32 index = refFrame - rpGAMECUBETEXFRAME_MISC0;
-        RwUInt32 numFrames = globals->numFrames;
-        RwFrame **frames = globals->frames;
+        RwUInt32 numFrames = MTGAMECUBEGLOBALS()->numFrames;
+        RwFrame **frames = MTGAMECUBEGLOBALS()->frames;
 
         if (index < numFrames && frames != NULL && frames[index] != NULL) {
             if (objectLTM != NULL) {
