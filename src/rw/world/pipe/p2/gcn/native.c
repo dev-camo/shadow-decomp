@@ -54,7 +54,7 @@ static void *_rpNativeRead(RwStream *stream, void *owner, RwResEntry **resEntryP
         RPWORLDERROR((E_RW_BADVERSION));
         return NULL;
     }
-    if (RwStreamReadInt32(stream, &id, sizeof(id)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&id, sizeof(id)) == NULL) {
         return NULL;
     }
     if (id != rwID_GAMECUBE) {
@@ -110,7 +110,7 @@ static RwStream *_rpNativeWrite(RwStream *stream, RwResEntry *resEntry, RwUInt32
                                            RW_STREAM_BUILD) == NULL) {
         return NULL;
     }
-    if (RwStreamWriteInt32(stream, &id, sizeof(id)) == NULL) {
+    if (RwStreamWriteInt32(stream, (RwInt32 *)&id, sizeof(id)) == NULL) {
         return NULL;
     }
     headerSize = sizeof(RpGameCubeInstanceData) +

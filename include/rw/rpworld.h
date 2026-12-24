@@ -1154,7 +1154,7 @@ void _rwDlRenderStateSetZCompLoc(RwBool opaque); /* sets alpha compare for opaqu
 void _rwDlTextureCacheInit(void);                /* called when the device starts */
 RwBool _rwDlRenderStateFogEnable(RwBool enable); /* enables or disables fog */
 /* sets the GX blend mode */
-void _rwDlSetRenderStateSrcDestBlend(RwInt32 srcBlend, RwInt32 destBlend);
+void _rwDlSetRenderStateSrcDestBlend(RwBlendFunction srcBlend, RwBlendFunction destBlend);
 void RwGameCubeSetAlphaCompare(RwInt32 comp0, RwUInt8 ref0, RwInt32 op, RwInt32 comp1,
                                RwUInt8 ref1); /* sets the alpha compare directly */
 
@@ -1221,9 +1221,9 @@ typedef struct RwGameCubeRenderState {
     /* 0x00 */ RwBool zWriteEnable;
     /* 0x04 */ RwBool zTestEnable;
     /* 0x08 */ RwInt32 zCompare; /* GXCompare */
-    /* 0x0C */ RwInt32 cullMode;
+    /* 0x0C */ RwCullMode cullMode;
     /* 0x10 */ RwBool fogEnable;
-    /* 0x14 */ RwInt32 fogType;
+    /* 0x14 */ RwFogType fogType;
     /* 0x18 */ RwUInt32 fogColor;
     /* 0x1C */ GXColor fogColorGX;
     /* 0x20 */ RwBool fogEndSet;
@@ -1231,8 +1231,8 @@ typedef struct RwGameCubeRenderState {
     /* 0x28 */ RwReal fogEnd;
     /* 0x2C */ RwReal fogNear;
     /* 0x30 */ RwReal fogFar;
-    /* 0x34 */ RwInt32 srcBlend;
-    /* 0x38 */ RwInt32 destBlend;
+    /* 0x34 */ RwBlendFunction srcBlend;
+    /* 0x38 */ RwBlendFunction destBlend;
     /* 0x3C */ RwBool opaque;
     /* 0x40 */ RwInt32 alphaComp0; /* GXCompare */
     /* 0x44 */ RwInt32 alphaComp1; /* GXCompare */

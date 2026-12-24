@@ -124,7 +124,7 @@ template <class T> class TOneFileAsync : public Task {
             return false;
         case 2:
             m_mem.start = static_cast<RwUInt8 *>(m_buf);
-            m_stream = RwStreamOpen(3, 1, &m_mem);
+            m_stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &m_mem);
             ReadStream(m_texDict);
             m_state = 4;
             break;

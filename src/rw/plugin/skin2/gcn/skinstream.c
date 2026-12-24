@@ -46,7 +46,7 @@ RwStream *_rpSkinGeometryNativeWrite(RwStream *stream, const RpGeometry *geometr
                                            RW_STREAM_VERSION, RW_STREAM_BUILD) == NULL) {
         return NULL;
     }
-    if (RwStreamWriteInt32(stream, &id, sizeof(RwInt32)) == NULL) {
+    if (RwStreamWriteInt32(stream, (RwInt32 *)&id, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
 
@@ -97,7 +97,7 @@ RwStream *_rpSkinGeometryNativeRead(RwStream *stream, RpGeometry *geometry) {
         RWERRORPLUGIN(rpID_SKINPLUGIN, (E_RW_BADVERSION));
         return NULL;
     }
-    if (RwStreamReadInt32(stream, &id, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(stream, (RwInt32 *)&id, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
     if (id != rwID_GAMECUBE) {

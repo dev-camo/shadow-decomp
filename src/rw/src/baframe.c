@@ -305,25 +305,25 @@ RwFrame *RwFrameForAllChildren(RwFrame *frame, RwFrameCallBack callBack, void *d
     return frame;
 }
 
-RwFrame *RwFrameTranslate(RwFrame *frame, const RwV3d *translation, RwInt32 combine) {
+RwFrame *RwFrameTranslate(RwFrame *frame, const RwV3d *translation, RwOpCombineType combine) {
     RwMatrixTranslate(&frame->modelling, translation, combine);
     RwFrameUpdateObjects(frame);
     return frame;
 }
 
-RwFrame *RwFrameScale(RwFrame *frame, const RwV3d *scale, RwInt32 combine) {
+RwFrame *RwFrameScale(RwFrame *frame, const RwV3d *scale, RwOpCombineType combine) {
     RwMatrixScale(&frame->modelling, scale, combine);
     RwFrameUpdateObjects(frame);
     return frame;
 }
 
-RwFrame *RwFrameTransform(RwFrame *frame, const RwMatrix *transform, RwInt32 combine) {
+RwFrame *RwFrameTransform(RwFrame *frame, const RwMatrix *transform, RwOpCombineType combine) {
     RwMatrixTransform(&frame->modelling, transform, combine);
     RwFrameUpdateObjects(frame);
     return frame;
 }
 
-RwFrame *RwFrameRotate(RwFrame *frame, const RwV3d *axis, RwReal angle, RwInt32 combine) {
+RwFrame *RwFrameRotate(RwFrame *frame, const RwV3d *axis, RwReal angle, RwOpCombineType combine) {
     RwMatrixRotate(&frame->modelling, axis, angle, combine);
     RwFrameUpdateObjects(frame);
     return frame;

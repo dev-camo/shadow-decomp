@@ -208,7 +208,7 @@ RwBool RwStreamClose(RwStream *stream, void *data) {
 }
 
 /* Sets up a memory stream to read or append to memory, or to write a new block (inferred) */
-static inline RwStream *StreamOpenMemory(RwStream *stream, RwInt32 accessType,
+static inline RwStream *StreamOpenMemory(RwStream *stream, RwStreamAccessType accessType,
                                          const RwMemory *memory) {
     RwStream *result = NULL;
 
@@ -240,8 +240,8 @@ static inline RwStream *StreamOpenMemory(RwStream *stream, RwInt32 accessType,
 
 /* Initializes a stream of the type and access type from data (inferred); returns NULL when it
  * cannot */
-static inline RwStream *StreamInitialize(RwStream *stream, RwInt32 type, RwInt32 accessType,
-                                         const void *data) {
+static inline RwStream *StreamInitialize(RwStream *stream, RwStreamType type,
+                                         RwStreamAccessType accessType, const void *data) {
     RwStream *result = NULL;
 
     if (stream == NULL) {
@@ -301,7 +301,7 @@ static inline RwStream *StreamInitialize(RwStream *stream, RwInt32 type, RwInt32
 
 /* Opens a stream: data is a file, a file name, the RwMemory to read or NULL, or the
  * RwStreamCustom */
-RwStream *RwStreamOpen(RwInt32 type, RwInt32 accessType, const void *data) {
+RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const void *data) {
     RwStream *stream =
         RwFreeListAlloc(RWSTREAMGLOBAL(streamFreeList), rwMEMHINTDUR_EVENT | rwID_STREAMMODULE);
     if (StreamInitialize(stream, type, accessType, data) == NULL) {

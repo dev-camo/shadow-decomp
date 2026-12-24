@@ -37,7 +37,7 @@ RwBool RwIm3DEnd(void) {
     return TRUE;
 }
 
-RwBool RwIm3DRenderIndexedPrimitive(RwInt32 primType, RwImVertexIndex *indices,
+RwBool RwIm3DRenderIndexedPrimitive(RwPrimitiveType primType, RwImVertexIndex *indices,
                                     RwInt32 numIndices) {
     rwImmediGlobals *globals =
         RWPLUGINOFFSET(rwImmediGlobals, RwEngineInstance, _rwIm3DModule.globalsOffset);
@@ -83,7 +83,7 @@ RwBool RwIm3DRenderIndexedPrimitive(RwInt32 primType, RwImVertexIndex *indices,
     return FALSE;
 }
 
-RwBool RwIm3DRenderPrimitive(RwInt32 primType) {
+RwBool RwIm3DRenderPrimitive(RwPrimitiveType primType) {
     RwBool active = RWIMMEDIGLOBAL(curPool.elements) != NULL;
 
     RxHeapGetGlobalHeap(); /* the original fetches the pipeline heap here and ignores it */
@@ -139,7 +139,7 @@ RxPipeline *RwIm3DSetTransformPipeline(RxPipeline *pipeline) {
 /* NULL restores the platform's pipeline. For the triangle strip, line list, polyline and point
  * list types the original reads the returned pipeline back from the platform's slot; the value is
  * the same. */
-RxPipeline *RwIm3DSetRenderPipeline(RxPipeline *pipeline, RwInt32 primType) {
+RxPipeline *RwIm3DSetRenderPipeline(RxPipeline *pipeline, RwPrimitiveType primType) {
     if (pipeline != NULL) {
         switch (primType) {
         case rwPRIMTYPETRILIST:

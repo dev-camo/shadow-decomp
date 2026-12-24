@@ -97,7 +97,7 @@ void _rwDlRenderStateClose(void) {
 }
 
 /* Gets a render state */
-RwBool _rwDlGetRenderState(RwInt32 state, void *value) {
+RwBool _rwDlGetRenderState(RwRenderState state, void *value) {
     switch (state) {
     case rwRENDERSTATEFOGENABLE:
         *(RwInt32 *)value = _RwDlStateCache.fogEnable;
@@ -221,7 +221,7 @@ void _rwDlTextureRasterFlush(void) {
 }
 
 /* Sets the GX blend mode for RenderWare's source and destination blend functions */
-void _rwDlSetRenderStateSrcDestBlend(RwInt32 srcBlend, RwInt32 destBlend) {
+void _rwDlSetRenderStateSrcDestBlend(RwBlendFunction srcBlend, RwBlendFunction destBlend) {
     GXSetBlendMode(GX_BM_BLEND, _RwDlBlendConvTable[srcBlend], _RwDlBlendConvTable[destBlend],
                    GX_LO_CLEAR);
 }
@@ -243,7 +243,7 @@ static inline RwBool SetFogColor(RwUInt32 color) {
 }
 
 /* Sets the fog type; GX fog here is linear only (inferred) */
-static inline RwBool SetFogType(RwInt32 type) {
+static inline RwBool SetFogType(RwFogType type) {
     if (type != _RwDlStateCache.fogType) {
         if (type != rwFOGTYPELINEAR) {
             return FALSE;
@@ -259,7 +259,7 @@ static inline RwBool SetFogType(RwInt32 type) {
 }
 
 /* Sets the 2D immediate mode texture's addressing; there is no border addressing (inferred) */
-static inline RwBool SetTextureAddress(RwInt32 addressing) {
+static inline RwBool SetTextureAddress(RwTextureAddressMode addressing) {
     if (addressing == rwTEXTUREADDRESSBORDER) {
         return FALSE;
     }
@@ -268,7 +268,7 @@ static inline RwBool SetTextureAddress(RwInt32 addressing) {
 }
 
 /* Sets the 2D immediate mode texture's U addressing (inferred) */
-static inline RwBool SetTextureAddressU(RwInt32 addressing) {
+static inline RwBool SetTextureAddressU(RwTextureAddressMode addressing) {
     if (addressing == rwTEXTUREADDRESSBORDER) {
         return FALSE;
     }
@@ -277,7 +277,7 @@ static inline RwBool SetTextureAddressU(RwInt32 addressing) {
 }
 
 /* Sets the 2D immediate mode texture's V addressing (inferred) */
-static inline RwBool SetTextureAddressV(RwInt32 addressing) {
+static inline RwBool SetTextureAddressV(RwTextureAddressMode addressing) {
     if (addressing == rwTEXTUREADDRESSBORDER) {
         return FALSE;
     }
@@ -286,7 +286,7 @@ static inline RwBool SetTextureAddressV(RwInt32 addressing) {
 }
 
 /* Sets the source blend function; only those GX has as source factors (inferred) */
-static inline RwBool SetSrcBlend(RwInt32 blend) {
+static inline RwBool SetSrcBlend(RwBlendFunction blend) {
     if (blend != _RwDlStateCache.srcBlend) {
         switch (blend) {
         case rwBLENDZERO:
@@ -310,7 +310,7 @@ static inline RwBool SetSrcBlend(RwInt32 blend) {
 }
 
 /* Sets the destination blend function; only those GX has as destination factors (inferred) */
-static inline RwBool SetDestBlend(RwInt32 blend) {
+static inline RwBool SetDestBlend(RwBlendFunction blend) {
     if (blend != _RwDlStateCache.destBlend) {
         switch (blend) {
         case rwBLENDZERO:
@@ -335,7 +335,7 @@ static inline RwBool SetDestBlend(RwInt32 blend) {
 }
 
 /* Sets a render state */
-RwBool _rwDlSetRenderState(RwInt32 state, void *value) {
+RwBool _rwDlSetRenderState(RwRenderState state, void *value) {
     RwInt32 intValue = (RwInt32)value;
     RwBool result = FALSE;
 

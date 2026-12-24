@@ -26,23 +26,23 @@ static const RwV3d s_zAxis = {0.0f, 0.0f, 1.0f};
 
 /* Rotates the frame about the x axis by angle radians, with the combine operation combine
  * (behaviour inferred from the sine and cosine it computes and the matrix rotation it calls). */
-extern "C" inline void fn_800E9C64(RwFrame *frame, int combine, float angle) {
-    RwMatrixRotateOneMinusCosineSine(&frame->modelling, &s_xAxis, combine, 1.0f - std::cos(angle),
-                                     std::sin(angle));
+extern "C" inline void fn_800E9C64(RwFrame *frame, RwOpCombineType combine, float angle) {
+    RwMatrixRotateOneMinusCosineSine(&frame->modelling, &s_xAxis, 1.0f - std::cos(angle),
+                                     std::sin(angle), combine);
     RwFrameUpdateObjects(frame);
 }
 
 /* As fn_800E9C64, about the y axis. */
-extern "C" inline void fn_800E9CEC(RwFrame *frame, int combine, float angle) {
-    RwMatrixRotateOneMinusCosineSine(&frame->modelling, &s_yAxis, combine, 1.0f - std::cos(angle),
-                                     std::sin(angle));
+extern "C" inline void fn_800E9CEC(RwFrame *frame, RwOpCombineType combine, float angle) {
+    RwMatrixRotateOneMinusCosineSine(&frame->modelling, &s_yAxis, 1.0f - std::cos(angle),
+                                     std::sin(angle), combine);
     RwFrameUpdateObjects(frame);
 }
 
 /* As fn_800E9C64, about the z axis. */
-extern "C" inline void fn_80109AF8(RwFrame *frame, int combine, float angle) {
-    RwMatrixRotateOneMinusCosineSine(&frame->modelling, &s_zAxis, combine, 1.0f - std::cos(angle),
-                                     std::sin(angle));
+extern "C" inline void fn_80109AF8(RwFrame *frame, RwOpCombineType combine, float angle) {
+    RwMatrixRotateOneMinusCosineSine(&frame->modelling, &s_zAxis, 1.0f - std::cos(angle),
+                                     std::sin(angle), combine);
     RwFrameUpdateObjects(frame);
 }
 
@@ -50,19 +50,19 @@ extern "C" inline void fn_80109AF8(RwFrame *frame, int combine, float angle) {
  * the x, y or z axis by angle radians with the combine operation combine, without a frame to
  * update. Vehicle::TVehicleCarMove's file has the only copies, right after fn_801BDFA8 (USA
  * (GUPE8P) 0x801BE7B0, 0x801BE730 and 0x801BE830). */
-extern "C" inline void fn_801BE7B0(RwMatrix *matrix, int combine, float angle) {
-    RwMatrixRotateOneMinusCosineSine(matrix, &s_xAxis, combine, 1.0f - std::cos(angle),
-                                     std::sin(angle));
+extern "C" inline void fn_801BE7B0(RwMatrix *matrix, RwOpCombineType combine, float angle) {
+    RwMatrixRotateOneMinusCosineSine(matrix, &s_xAxis, 1.0f - std::cos(angle), std::sin(angle),
+                                     combine);
 }
 
-extern "C" inline void fn_801BE730(RwMatrix *matrix, int combine, float angle) {
-    RwMatrixRotateOneMinusCosineSine(matrix, &s_yAxis, combine, 1.0f - std::cos(angle),
-                                     std::sin(angle));
+extern "C" inline void fn_801BE730(RwMatrix *matrix, RwOpCombineType combine, float angle) {
+    RwMatrixRotateOneMinusCosineSine(matrix, &s_yAxis, 1.0f - std::cos(angle), std::sin(angle),
+                                     combine);
 }
 
-extern "C" inline void fn_801BE830(RwMatrix *matrix, int combine, float angle) {
-    RwMatrixRotateOneMinusCosineSine(matrix, &s_zAxis, combine, 1.0f - std::cos(angle),
-                                     std::sin(angle));
+extern "C" inline void fn_801BE830(RwMatrix *matrix, RwOpCombineType combine, float angle) {
+    RwMatrixRotateOneMinusCosineSine(matrix, &s_zAxis, 1.0f - std::cos(angle), std::sin(angle),
+                                     combine);
 }
 
 #endif

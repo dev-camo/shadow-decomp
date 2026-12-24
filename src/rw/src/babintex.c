@@ -13,6 +13,13 @@ typedef struct rwStreamTexDictionary {
 } rwStreamTexDictionary;
 CHECK_SIZEOF(rwStreamTexDictionary, 0x4);
 
+/* The data of a texture's chunk: its filtering and addressing, and in bits 16 to 23 its
+ * RwTextureStreamFlags */
+typedef struct _rwStreamTexture {
+    /* 0x0 */ RwUInt32 filterAndAddress;
+} _rwStreamTexture;
+CHECK_SIZEOF(_rwStreamTexture, 0x4);
+
 /* Registers a texture plugin's stream chunk callbacks */
 RwInt32 RwTextureRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
                                       RwPluginDataChunkWriteCallBack writeCB,
@@ -32,28 +39,27 @@ RwUInt32 RwTextureStreamGetSize(const RwTexture *texture) {
 
 /* Writes a texture chunk: its flags, name and mask, and its plugins' data */
 const RwTexture *RwTextureStreamWrite(const RwTexture *texture, RwStream *stream) {
-    RwUInt32 flags;
-    RwUInt8 userMipmaps;
+    RwTextureStreamFlags flags;
+    _rwStreamTexture texFiltAddr;
 
     if (!_rwStreamWriteVersionedChunkHeader(stream, rwID_TEXTURE, RwTextureStreamGetSize(texture),
                                             RW_STREAM_VERSION, RW_STREAM_BUILD)) {
         return NULL;
     }
-    if (!_rwStreamWriteVersionedChunkHeader(stream, rwID_STRUCT, sizeof(flags), RW_STREAM_VERSION,
-                                            RW_STREAM_BUILD)) {
+    if (!_rwStreamWriteVersionedChunkHeader(stream, rwID_STRUCT, sizeof(texFiltAddr),
+                                            RW_STREAM_VERSION, RW_STREAM_BUILD)) {
         return NULL;
     }
     if (texture->raster != NULL && !(texture->raster->cFormat & (rwRASTERFORMATAUTOMIPMAP >> 8))) {
-        userMipmaps = 1;
+        flags = rwTEXTURESTREAMFLAGSUSERMIPMAPS;
     } else {
-        userMipmaps = 0;
+        flags = rwNATEXTURESTREAMFLAG;
     }
-    /* A texture's flags in a stream: its filtering and addressing, and from bit 16 up whether its
-     * mipmaps were not generated (inferred) */
-    flags = (texture->filterAddressing & (rwTEXTUREFILTERMODEMASK | rwTEXTUREADDRESSINGMASK)) |
-            (userMipmaps << 16);
-    RwMemLittleEndian32(&flags, sizeof(flags));
-    if (!RwStreamWrite(stream, &flags, sizeof(flags))) {
+    texFiltAddr.filterAndAddress =
+        (texture->filterAddressing & (rwTEXTUREFILTERMODEMASK | rwTEXTUREADDRESSINGMASK)) |
+        ((flags & 0xFF) << 16);
+    RwMemLittleEndian32(&texFiltAddr, sizeof(texFiltAddr));
+    if (!RwStreamWrite(stream, &texFiltAddr, sizeof(texFiltAddr))) {
         return NULL;
     }
     if (!_rwStringStreamWrite(texture->name, stream)) {
@@ -73,43 +79,41 @@ const RwTexture *RwTextureStreamWrite(const RwTexture *texture, RwStream *stream
 RwTexture *RwTextureStreamRead(RwStream *stream) {
     RwUInt32 size;
     RwUInt32 version;
-    RwUInt32 flags;
+    _rwStreamTexture texFiltAddr;
     RwChar name[rwTEXTURENAMEBUFFERLENGTH];
     RwChar mask[rwTEXTURENAMEBUFFERLENGTH];
-    RwInt32 filterMode;
+    RwTextureFilterMode filtering;
     RwBool mipmapping;
     RwBool autoMipmapping;
     RwTexture *texture;
-    RwUInt32 addressingU;
-    RwUInt32 mipmapFlags;
+    RwTextureAddressMode addressingU;
+    RwTextureStreamFlags flags;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
-        memset(&flags, 0, sizeof(flags));
-        if (size != RwStreamRead(stream, &flags, size)) {
+        memset(&texFiltAddr, 0, sizeof(texFiltAddr));
+        if (size != RwStreamRead(stream, &texFiltAddr, size)) {
             return NULL;
         }
-        RwMemNative32(&flags, sizeof(flags));
+        RwMemNative32(&texFiltAddr, sizeof(texFiltAddr));
 
-        filterMode = flags & rwTEXTUREFILTERMODEMASK;
-        addressingU = (flags >> 8) & (rwTEXTUREADDRESSINGUMASK >> 8);
+        filtering = texFiltAddr.filterAndAddress & rwTEXTUREFILTERMODEMASK;
+        addressingU = (texFiltAddr.filterAndAddress >> 8) & (rwTEXTUREADDRESSINGUMASK >> 8);
 
         /* Without a V addressing mode, V uses U's */
-        if (((flags >> 12) & (rwTEXTUREADDRESSINGVMASK >> 12)) == 0) {
-            flags |= (addressingU << 12) & rwTEXTUREADDRESSINGVMASK;
+        if (((texFiltAddr.filterAndAddress >> 12) & (rwTEXTUREADDRESSINGVMASK >> 12)) == 0) {
+            texFiltAddr.filterAndAddress |= (addressingU << 12) & rwTEXTUREADDRESSINGVMASK;
         }
-        /* Bits 16 to 23 of the stream flags: bit 0 of them is set when the texture's mipmaps were
-         * not generated (inferred; see the writer RwTextureStreamWrite) */
-        mipmapFlags = (flags >> 16) & 0xFF;
+        flags = (texFiltAddr.filterAndAddress >> 16) & 0xFF;
 
         mipmapping = RwTextureGetMipmapping();
         autoMipmapping = RwTextureGetAutoMipmapping();
-        if (filterMode == rwFILTERMIPNEAREST || filterMode == rwFILTERMIPLINEAR ||
-            filterMode == rwFILTERLINEARMIPNEAREST || filterMode == rwFILTERLINEARMIPLINEAR) {
+        if (filtering == rwFILTERMIPNEAREST || filtering == rwFILTERMIPLINEAR ||
+            filtering == rwFILTERLINEARMIPNEAREST || filtering == rwFILTERLINEARMIPLINEAR) {
             RwTextureSetMipmapping(TRUE);
-            if (mipmapFlags & 1) {
+            if (flags & rwTEXTURESTREAMFLAGSUSERMIPMAPS) {
                 RwTextureSetAutoMipmapping(FALSE);
             } else {
                 RwTextureSetAutoMipmapping(TRUE);
@@ -142,7 +146,8 @@ RwTexture *RwTextureStreamRead(RwStream *stream) {
 
         /* A texture already loaded keeps its flags and plugins' data */
         if (texture->refCount == 1) {
-            texture->filterAddressing = flags & (rwTEXTUREFILTERMODEMASK | rwTEXTUREADDRESSINGMASK);
+            texture->filterAddressing =
+                texFiltAddr.filterAndAddress & (rwTEXTUREFILTERMODEMASK | rwTEXTUREADDRESSINGMASK);
             if (!_rwPluginRegistryReadDataChunks(&textureTKList, stream, texture)) {
                 return NULL;
             }

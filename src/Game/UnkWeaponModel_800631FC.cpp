@@ -300,7 +300,7 @@ void UnkModel_8006465C::UpdateParts(float dt, float motionSpeed) {
                     scale.x = part->m_scale.x;
                     scale.y = part->m_scale.y;
                     scale.z = part->m_scale.z;
-                    RwMatrixScale(modelling, &scale, 1);
+                    RwMatrixScale(modelling, &scale, rwCOMBINEPRECONCAT);
                 }
                 RwFrameUpdateObjects(part->m_clumpFrame);
             }

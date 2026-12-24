@@ -183,7 +183,8 @@ RwBool _rwDlIm2DRenderLine(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 
 }
 
 /* Draws a primitive of 2D vertices */
-RwBool _rwDlIm2DRenderPrimitive(RwInt32 primType, RwIm2DVertex *vertices, RwInt32 numVertices) {
+RwBool _rwDlIm2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *vertices,
+                                RwInt32 numVertices) {
     RwInt32 count;
 
     _rw2DRenderPrimitiveInit();
@@ -248,7 +249,7 @@ RwBool _rwDlIm2DRenderPrimitive(RwInt32 primType, RwIm2DVertex *vertices, RwInt3
 }
 
 /* Draws an indexed primitive of 2D vertices */
-RwBool _rwDlIm2DRenderIndexedPrimitive(RwInt32 primType, RwIm2DVertex *vertices,
+RwBool _rwDlIm2DRenderIndexedPrimitive(RwPrimitiveType primType, RwIm2DVertex *vertices,
                                        RwInt32 numVertices, RwImVertexIndex *indices,
                                        RwInt32 numIndices) {
     RwInt32 count;

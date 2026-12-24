@@ -472,10 +472,10 @@ RwCamera *RwCameraSetFarClipPlane(RwCamera *camera, RwReal farPlane) {
     return camera;
 }
 
-/* Whether a sphere is outside (0), crossing (1) or inside (2) a camera's frustum */
-RwInt32 RwCameraFrustumTestSphere(const RwCamera *camera, const RwSphere *sphere) {
+/* Whether a sphere is outside, crossing or inside a camera's frustum */
+RwFrustumTestResult RwCameraFrustumTestSphere(const RwCamera *camera, const RwSphere *sphere) {
     const RwFrustumPlane *frustumPlane = camera->frustumPlanes;
-    RwInt32 result = 2;
+    RwFrustumTestResult result = rwSPHEREINSIDE;
     RwInt32 numPlanes = 6;
 
     while (numPlanes--) {
@@ -487,10 +487,10 @@ RwInt32 RwCameraFrustumTestSphere(const RwCamera *camera, const RwSphere *sphere
         distance -= frustumPlane->plane.distance;
 
         if (distance > sphere->radius) {
-            return 0;
+            return rwSPHEREOUTSIDE;
         }
         if (distance > -sphere->radius) {
-            result = 1;
+            result = rwSPHEREBOUNDARY;
         }
         frustumPlane++;
     }
@@ -513,7 +513,7 @@ RwCamera *RwCameraShowRaster(RwCamera *camera, void *device, RwUInt32 flags) {
     return NULL;
 }
 
-RwCamera *RwCameraSetProjection(RwCamera *camera, RwInt32 projection) {
+RwCamera *RwCameraSetProjection(RwCamera *camera, RwCameraProjection projection) {
     switch (projection) {
     case rwPERSPECTIVE:
     case rwPARALLEL:
