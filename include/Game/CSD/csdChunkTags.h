@@ -3,10 +3,11 @@
 
 #include <dolphin/types.h>
 
-/* The four-character tags of the library's project file format. They are variables that the
- * library's RenderWare initialisation (InitLibraryRW) fills in as multi-character constants;
- * the names are the addresses in the USA release and the values are given with each. The file
- * name is not an original one. */
+/* The four-character tags of the library's project file format (fn_80361CF8.cpp). They are
+ * variables that the library's RenderWare initialisation (InitLibraryRW) fills in as
+ * multi-character constants. The first letters differ by platform: the PS2 release (SLUS-21261)
+ * has "NSIF" and "NSTL" for "NGIF" and "NGTL". The names are the addresses in USA (GUPE8P) and the
+ * values are given with each. The file name is not an original one. */
 extern u32 lbl_805859E0; /* "NGIF", the first word of a project file */
 extern u32 lbl_805859E4; /* "NGTL" */
 extern u32 lbl_805859E8; /* "NGOB" */

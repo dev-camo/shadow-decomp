@@ -6940,7 +6940,7 @@ Game/CSD/fn_80361A24.cpp:
 
 Game/CSD/fn_80361CF8.cpp:
 	.text       start:0x80361CF8 end:0x80361F30
-	.bss        start:0x80585A18 end:0x80585A20
+	.bss        start:0x805859E0 end:0x80585A20
 
 Game/CSD/csdTexList.cpp:
 	.text       start:0x80361F30 end:0x80362BD4
