@@ -43,8 +43,8 @@ void _rwDlVtxFmtSetup(RpGameCubeVertexFormat *fmt, RpGameCubeRenderMesh *pipeDat
     }
     if (pipeData->geometryFlags & rpGEOMETRYPRELIT) {
         GXSetVtxDesc(GX_VA_CLR0, vbHeader->vertexDescriptors[count].type);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0,
-                        fmt->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB, fmt->colorType, 0);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, fmt->colorType > rpRGBX8 ? GX_CLR_RGBA : GX_CLR_RGB,
+                        fmt->colorType, 0);
         GXSetArray(GX_VA_CLR0, vbHeader->vertexDescriptors[count].data,
                    vbHeader->vertexDescriptors[count].stride);
         count++;
@@ -147,12 +147,12 @@ void RpGameCubeVtxFmtSetPreLight(RpGameCubeVertexFormat *fmt, RpGameCubeColorCom
 void RpGameCubeVtxFmtInit(RpGameCubeVertexFormat *fmt) {
     RwInt32 i;
 
-    fmt->posType = GX_F32;
-    fmt->normalType = GX_F32;
+    fmt->posType = rpF32;
+    fmt->normalType = rpF32;
     for (i = 0; i < 8; i++) {
-        fmt->texCoordType[i] = GX_F32;
+        fmt->texCoordType[i] = rpF32;
     }
-    fmt->colorType = GX_RGBA8;
+    fmt->colorType = rpRGBA8;
     fmt->field_0xB = 1;
     fmt->posFrac = 0;
     for (i = 0; i < 8; i++) {

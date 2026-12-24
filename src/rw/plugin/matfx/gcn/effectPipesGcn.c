@@ -689,7 +689,7 @@ void *_rpGCMatFXRenderCallback(void *object, RpGameCubeRenderMesh *pipeData) {
         vtxFmt = GAMECUBEVERTEXFORMAT(((RpAtomic *)object)->geometry);
     } else {
         vtxFmt = GAMECUBEWORLDVERTEXFORMAT(RwEngineInstance->curWorld);
-        if (vtxFmt != NULL && vtxFmt->posType != GX_F32) {
+        if (vtxFmt != NULL && vtxFmt->posType != rpF32) {
             RwReal scale;
             RwReal recipScale;
             RwV3d *inf;

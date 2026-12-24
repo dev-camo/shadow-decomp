@@ -2,7 +2,6 @@
  * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/UnkVertexFormats_800144C8.h"
-#include <dolphin/gx/GXEnum.h>
 
 static RpAtomic *AttachFormat(RpAtomic *atomic, void *format);
 

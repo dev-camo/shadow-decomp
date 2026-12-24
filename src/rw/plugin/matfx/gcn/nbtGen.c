@@ -330,10 +330,10 @@ static void CalcMeshNBTs(RpGameCubeInstanceData *vbHeader, RpGameCubeDisplayList
     opCode = *dListData;
     if (opCode == GX_TRIANGLESTRIP) {
         if (vtxFmt != NULL) {
-            if (vtxFmt->normalType == GX_S8) {
+            if (vtxFmt->normalType == rpS8) {
                 MTNBTBUILDPRIMITIVES(RwUInt8, rpMTNBTUNBUILTS8, rpMTNBTUNBUILTS8,
                                      TriStripNBTDataSetup16, TriStripNBTDataSetup8);
-            } else if (vtxFmt->normalType == GX_S16) {
+            } else if (vtxFmt->normalType == rpS16) {
                 /* with 8-bit indices this compares with the float marker, which a 16-bit
                  * binormal never equals, so no vertex is built */
                 MTNBTBUILDPRIMITIVES(RwUInt16, rpMTNBTUNBUILTS16, rpMTNBTUNBUILTREAL,
@@ -348,10 +348,10 @@ static void CalcMeshNBTs(RpGameCubeInstanceData *vbHeader, RpGameCubeDisplayList
         }
     } else {
         if (vtxFmt != NULL) {
-            if (vtxFmt->normalType == GX_S8) {
+            if (vtxFmt->normalType == rpS8) {
                 MTNBTBUILDPRIMITIVES(RwUInt8, rpMTNBTUNBUILTS8, rpMTNBTUNBUILTS8,
                                      TriListNBTDataSetup16, TriListNBTDataSetup8);
-            } else if (vtxFmt->normalType == GX_S16) {
+            } else if (vtxFmt->normalType == rpS16) {
                 /* the float marker again, as for the strips */
                 MTNBTBUILDPRIMITIVES(RwUInt16, rpMTNBTUNBUILTS16, rpMTNBTUNBUILTREAL,
                                      TriListNBTDataSetup16, TriListNBTDataSetup8);
@@ -401,10 +401,10 @@ void _rpGameCubeMTPipeDataCalcNBTs(RpGameCubeRenderMesh *pipeData, RpGameCubeVer
 
     /* mark every vertex's binormal unbuilt */
     if (vtxFmt != NULL) {
-        if (vtxFmt->normalType == GX_S8) {
+        if (vtxFmt->normalType == rpS8) {
             MTNBTMARKUNBUILT(RwUInt8, vbHeader->vertexDescriptors[1].data, numVerts,
                              rpMTNBTUNBUILTS8, i);
-        } else if (vtxFmt->normalType == GX_S16) {
+        } else if (vtxFmt->normalType == rpS16) {
             MTNBTMARKUNBUILT(RwUInt16, vbHeader->vertexDescriptors[1].data, numVerts,
                              rpMTNBTUNBUILTS16, i);
         } else {

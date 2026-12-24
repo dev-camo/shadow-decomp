@@ -181,7 +181,7 @@ static RwBool ReconditionVertexIndexData(RpGeometry *geometry,
 static RpGameCubeVertexDescBuilder VtxDesc;
 
 /* The GX index type for a stream with count distinct values */
-#define SKININDEXTYPE(count) ((count) >= 255 ? GX_INDEX16 : GX_INDEX8)
+#define SKININDEXTYPE(count) ((count) >= 255 ? rwGCNAT_INDEX16 : rwGCNAT_INDEX8)
 
 /* Describes a skinned geometry's vertices to GX: a matrix index for rigid skins, then indexed
  * positions, normals (or normals, binormals and tangents), prelit colors and texture coordinates
@@ -201,40 +201,42 @@ VtxDescInitOptimized(RpGeometry *geometry, RpGameCubeBuiltStream *vertexDataRema
     _rwVertexDescriptorInit(&VtxDesc);
     _rwGCNVertexDescSetVAT(&VtxDesc, 0);
     if (skin->maxNumWeightsForVertex == 1) {
-        _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_PNMTXIDX, GX_DIRECT);
+        _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_PNMTXIDX, rwGCNAT_DIRECT);
     }
-    _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType,
+    _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_POS, rwGCNCC_POS_XYZ, vtxFmt->posType,
                                    vtxFmt->posFrac);
     numAttr = 0;
-    _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_POS,
+    _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_POS,
                                    SKININDEXTYPE(vertexDataRemapped[numAttr].count));
     numAttr++;
 
     if (geometry->flags & rpGEOMETRYNORMALS) {
         if (vtxFmt->normalNbt != 0) {
-            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType, 0);
-            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_NBT,
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_NBT, rwGCNCC_NRM_NBT,
+                                           vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_NBT,
                                            SKININDEXTYPE(vertexDataRemapped[numAttr].count));
         } else {
-            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType, 0);
-            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_NRM,
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_NRM, rwGCNCC_NRM_XYZ,
+                                           vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_NRM,
                                            SKININDEXTYPE(vertexDataRemapped[numAttr].count));
         }
         numAttr++;
     }
     if (geometry->flags & rpGEOMETRYPRELIT) {
-        _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_CLR0,
-                                       vtxFmt->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB,
-                                       vtxFmt->colorType, 0);
-        _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_CLR0,
+        _rwGCNVertexDescSetElementAttr(
+            &VtxDesc, rwGCNVA_CLR0,
+            vtxFmt->colorType > rpRGBX8 ? rwGCNCC_CLR_RGBA : rwGCNCC_CLR_RGB, vtxFmt->colorType, 0);
+        _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_CLR0,
                                        SKININDEXTYPE(vertexDataRemapped[numAttr].count));
         numAttr++;
     }
     if (geometry->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         for (j = 0; j < geometry->numTexCoordSets; j++) {
-            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_TEX0 + j, GX_TEX_ST,
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_TEX0 + j, rwGCNCC_TEX_ST,
                                            vtxFmt->texCoordType[j], vtxFmt->texCoordFrac[j]);
-            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_TEX0 + j,
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_TEX0 + j,
                                            SKININDEXTYPE(vertexDataRemapped[numAttr].count));
             numAttr++;
         }
@@ -452,7 +454,7 @@ RwResEntry *_rwDlGeometrySkinInstanceOptimized(RpGeometry *geometry, void *owner
                     break;
                 }
             }
-        } else if (vtxFmt->colorType > GX_RGBX8) {
+        } else if (vtxFmt->colorType > rpRGBX8) {
             vbHeader->flags |= rpGAMECUBEINSTANCEPRELITALPHA;
         } else {
             vbHeader->flags &= ~rpGAMECUBEINSTANCEPRELITALPHA;
@@ -569,34 +571,36 @@ static RpGameCubeVertexDescBuilder *VtxDescInitFast(RpGeometry *geometry) {
 
     _rwVertexDescriptorInit(&VtxDesc);
     _rwGCNVertexDescSetVAT(&VtxDesc, 0);
-    _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_PNMTXIDX, GX_DIRECT);
-    _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType,
+    _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_PNMTXIDX, rwGCNAT_DIRECT);
+    _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_POS, rwGCNCC_POS_XYZ, vtxFmt->posType,
                                    vtxFmt->posFrac);
-    _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_POS, SKININDEXTYPE(numVerts));
+    _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_POS, SKININDEXTYPE(numVerts));
     numAttr = 1;
 
     if (geometry->flags & rpGEOMETRYNORMALS) {
         if (vtxFmt->normalNbt != 0) {
-            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType, 0);
-            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_NBT, SKININDEXTYPE(numVerts));
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_NBT, rwGCNCC_NRM_NBT,
+                                           vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_NBT, SKININDEXTYPE(numVerts));
         } else {
-            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType, 0);
-            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_NRM, SKININDEXTYPE(numVerts));
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_NRM, rwGCNCC_NRM_XYZ,
+                                           vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_NRM, SKININDEXTYPE(numVerts));
         }
         numAttr = 2;
     }
     if (geometry->flags & rpGEOMETRYPRELIT) {
-        _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_CLR0,
-                                       vtxFmt->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB,
-                                       vtxFmt->colorType, 0);
-        _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_CLR0, SKININDEXTYPE(numVerts));
+        _rwGCNVertexDescSetElementAttr(
+            &VtxDesc, rwGCNVA_CLR0,
+            vtxFmt->colorType > rpRGBX8 ? rwGCNCC_CLR_RGBA : rwGCNCC_CLR_RGB, vtxFmt->colorType, 0);
+        _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_CLR0, SKININDEXTYPE(numVerts));
         numAttr++;
     }
     if (geometry->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         for (j = 0; j < geometry->numTexCoordSets; j++) {
-            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_TEX0 + j, GX_TEX_ST,
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_TEX0 + j, rwGCNCC_TEX_ST,
                                            vtxFmt->texCoordType[j], vtxFmt->texCoordFrac[j]);
-            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_TEX0 + j, SKININDEXTYPE(numVerts));
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_TEX0 + j, SKININDEXTYPE(numVerts));
             numAttr++;
         }
     }
@@ -789,7 +793,7 @@ RwResEntry *_rwDlGeometrySkinInstanceFast(RpGeometry *geometry, void *owner,
                     break;
                 }
             }
-        } else if (vtxFmt->colorType > GX_RGBX8) {
+        } else if (vtxFmt->colorType > rpRGBX8) {
             vbHeader->flags |= rpGAMECUBEINSTANCEPRELITALPHA;
         } else {
             vbHeader->flags &= ~rpGAMECUBEINSTANCEPRELITALPHA;

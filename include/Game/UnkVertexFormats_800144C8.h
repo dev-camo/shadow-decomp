@@ -10,8 +10,7 @@
  * is the static object that the accessor, a Singleton<T, CreateStatic<T> >::Instance copy in
  * Game/ResourceOneFile.cpp, creates on first use. Both formats have 32-bit float positions,
  * signed 8-bit normals, one set of 32-bit float texture coordinates with 6 fractional bits and
- * RGBA4 colours; the first
- * also gives its positions 6 fractional bits (the GX types are inferred, as in Rw). */
+ * RGBA4 colours; the first also gives its positions 6 fractional bits. */
 class UnkVertexFormats_800144C8 {
   public:
     UnkVertexFormats_800144C8();

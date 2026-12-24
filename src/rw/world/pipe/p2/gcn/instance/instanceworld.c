@@ -16,7 +16,7 @@
 #define MESHES(header) ((RpMesh *)((header) + 1))
 
 /* The GX index type for a stream with count distinct values */
-#define INDEXTYPE(count) ((count) >= 255 ? GX_INDEX16 : GX_INDEX8)
+#define INDEXTYPE(count) ((count) >= 255 ? rwGCNAT_INDEX16 : rwGCNAT_INDEX8)
 
 /* the vertex descriptor of the world sector that is being instanced */
 static RpGameCubeVertexDescBuilder VtxDesc;
@@ -138,38 +138,40 @@ VtxDescInitOptimized(RpWorld *world, RpGameCubeBuiltStream *vertexDataRemapped) 
 
     _rwVertexDescriptorInit(&VtxDesc);
     _rwGCNVertexDescSetVAT(&VtxDesc, 0);
-    _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType,
+    _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_POS, rwGCNCC_POS_XYZ, vtxFmt->posType,
                                    vtxFmt->posFrac);
     numAttr = 0;
-    _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_POS,
+    _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_POS,
                                    INDEXTYPE(vertexDataRemapped[numAttr].count));
     numAttr++;
 
     if (world->flags & rpWORLDNORMALS) {
         if (vtxFmt->normalNbt != 0) {
-            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType, 0);
-            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_NBT,
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_NBT, rwGCNCC_NRM_NBT,
+                                           vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_NBT,
                                            INDEXTYPE(vertexDataRemapped[numAttr].count));
         } else {
-            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType, 0);
-            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_NRM,
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_NRM, rwGCNCC_NRM_XYZ,
+                                           vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_NRM,
                                            INDEXTYPE(vertexDataRemapped[numAttr].count));
         }
         numAttr++;
     }
     if (world->flags & rpWORLDPRELIT) {
-        _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_CLR0,
-                                       vtxFmt->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB,
-                                       vtxFmt->colorType, 0);
-        _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_CLR0,
+        _rwGCNVertexDescSetElementAttr(
+            &VtxDesc, rwGCNVA_CLR0,
+            vtxFmt->colorType > rpRGBX8 ? rwGCNCC_CLR_RGBA : rwGCNCC_CLR_RGB, vtxFmt->colorType, 0);
+        _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_CLR0,
                                        INDEXTYPE(vertexDataRemapped[numAttr].count));
         numAttr++;
     }
     if (world->flags & (rpWORLDTEXTURED | rpWORLDTEXTURED2)) {
         for (j = 0; j < world->numTexCoordSets; j++) {
-            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_TEX0 + j, GX_TEX_ST,
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_TEX0 + j, rwGCNCC_TEX_ST,
                                            vtxFmt->texCoordType[j], vtxFmt->texCoordFrac[j]);
-            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_TEX0 + j,
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_TEX0 + j,
                                            INDEXTYPE(vertexDataRemapped[numAttr].count));
             numAttr++;
         }
@@ -334,7 +336,7 @@ RwResEntry *_rwDlWorldSectorInstanceOptimized(RpWorld *world, RpWorldSector *sec
                     break;
                 }
             }
-        } else if (vtxFmt->colorType > GX_RGBX8) {
+        } else if (vtxFmt->colorType > rpRGBX8) {
             vbHeader->flags |= rpGAMECUBEINSTANCEPRELITALPHA;
         } else {
             vbHeader->flags &= ~rpGAMECUBEINSTANCEPRELITALPHA;
@@ -398,34 +400,36 @@ static RpGameCubeVertexDescBuilder *VtxDescInitFast(RpWorld *world, RpWorldSecto
 
     _rwVertexDescriptorInit(&VtxDesc);
     _rwGCNVertexDescSetVAT(&VtxDesc, 0);
-    _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_POS, GX_POS_XYZ, vtxFmt->posType,
+    _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_POS, rwGCNCC_POS_XYZ, vtxFmt->posType,
                                    vtxFmt->posFrac);
     numAttr = 0;
-    _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_POS, INDEXTYPE(numVerts));
+    _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_POS, INDEXTYPE(numVerts));
     numAttr++;
 
     if (world->flags & rpWORLDNORMALS) {
         if (vtxFmt->normalNbt != 0) {
-            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_NBT, GX_NRM_NBT, vtxFmt->normalType, 0);
-            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_NBT, INDEXTYPE(numVerts));
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_NBT, rwGCNCC_NRM_NBT,
+                                           vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_NBT, INDEXTYPE(numVerts));
         } else {
-            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_NRM, GX_NRM_XYZ, vtxFmt->normalType, 0);
-            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_NRM, INDEXTYPE(numVerts));
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_NRM, rwGCNCC_NRM_XYZ,
+                                           vtxFmt->normalType, 0);
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_NRM, INDEXTYPE(numVerts));
         }
         numAttr++;
     }
     if (world->flags & rpWORLDPRELIT) {
-        _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_CLR0,
-                                       vtxFmt->colorType > GX_RGBX8 ? GX_CLR_RGBA : GX_CLR_RGB,
-                                       vtxFmt->colorType, 0);
-        _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_CLR0, INDEXTYPE(numVerts));
+        _rwGCNVertexDescSetElementAttr(
+            &VtxDesc, rwGCNVA_CLR0,
+            vtxFmt->colorType > rpRGBX8 ? rwGCNCC_CLR_RGBA : rwGCNCC_CLR_RGB, vtxFmt->colorType, 0);
+        _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_CLR0, INDEXTYPE(numVerts));
         numAttr++;
     }
     if (world->flags & (rpWORLDTEXTURED | rpWORLDTEXTURED2)) {
         for (j = 0; j < world->numTexCoordSets; j++) {
-            _rwGCNVertexDescSetElementAttr(&VtxDesc, GX_VA_TEX0 + j, GX_TEX_ST,
+            _rwGCNVertexDescSetElementAttr(&VtxDesc, rwGCNVA_TEX0 + j, rwGCNCC_TEX_ST,
                                            vtxFmt->texCoordType[j], vtxFmt->texCoordFrac[j]);
-            _rwGCNVertexDescSetElementDesc(&VtxDesc, GX_VA_TEX0 + j, INDEXTYPE(numVerts));
+            _rwGCNVertexDescSetElementDesc(&VtxDesc, rwGCNVA_TEX0 + j, INDEXTYPE(numVerts));
             numAttr++;
         }
     }
@@ -567,7 +571,7 @@ RwResEntry *_rwDlWorldSectorInstanceFast(RpWorld *world, RpWorldSector *sector, 
                     break;
                 }
             }
-        } else if (vtxFmt->colorType > GX_RGBX8) {
+        } else if (vtxFmt->colorType > rpRGBX8) {
             vbHeader->flags |= rpGAMECUBEINSTANCEPRELITALPHA;
         } else {
             vbHeader->flags &= ~rpGAMECUBEINSTANCEPRELITALPHA;
