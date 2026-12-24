@@ -383,9 +383,9 @@ void Flee::Execute(EggLastMech *mech) {
     mech->field_0x24 = (destination - mech->m_position).Normalized() * speed;
     mech->field_0x24 -= mech->field_0x18;
     if (mech->field_0x124) {
-        fn_8029EB5C(mech, mech->m_position - direction, 4.0f);
+        mech->fn_8029EB5C(mech->m_position - direction, 4.0f);
     } else {
-        fn_8029EB5C(mech, mech->m_position + direction, 4.0f);
+        mech->fn_8029EB5C(mech->m_position + direction, 4.0f);
     }
 }
 
@@ -440,7 +440,7 @@ void Pursuit::Execute(EggLastMech *mech) {
     float speed = mech->field_0xAC;
     mech->field_0x24 = (destination - mech->m_position).Normalized() * speed;
     mech->field_0x24 -= mech->field_0x18;
-    fn_8029EB5C(mech, mech->m_position + direction, -1.0f);
+    mech->fn_8029EB5C(mech->m_position + direction, -1.0f);
 }
 
 void Pursuit::Exit(EggLastMech *mech) {

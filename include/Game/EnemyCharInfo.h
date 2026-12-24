@@ -3,8 +3,12 @@
 
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/fn_8000A950_near_zero.h"
+#include "Game/fn_8012773C.h"
+#include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
+#include <cmath>
 
 /* Original RTTI name, with CharInfo as its only base: the character info of an enemy
  * (Enemy::m_charInfo). Its constructor (0x801A0280; fn_801A0030 allocates 0xBC bytes for it)
@@ -30,6 +34,54 @@ class EnemyCharInfo : public CharInfo {
      * the handler only when it is set (0x8019FED0; behaviour from its body, name a placeholder).
      * fn_801DC980 calls it for a command of type 0x1A. */
     void fn_8019FED0(CharCommand *command);
+
+    /* The two functions below turn the character towards the position target, by at most turnSpeed
+     * times fn_8019FFE0's result; a negative turnSpeed stands for field_0xB4. They are inline
+     * members: the PS2 release (SLUS-21261) expands them where they are called, fn_8029EB5C in the
+     * files of EggShadowAndroid's AI (0x555598) and of EggLastMech's states (0x60DE14, 0x60E240 and
+     * 0x60E37C) and fn_8029E488 in the former (0x554EDC). The North American Xbox release has a
+     * copy of each (0x110E30 and 0x12D0C0), which gets the character in ecx, as member functions
+     * do there.
+     * Both copy the difference once more before they use it, in the PS2 release too (its calls of
+     * the copy constructor are at 0x554EC8, 0x555578, 0x60DDF4, 0x60E220 and 0x60E35C). The
+     * spelling of that copy is inferred. */
+
+    /* Turns m_rotation.y and returns whether it is within 0.0001 of target's direction then
+     * (USA (GUPE8P) 0x8029EB5C; behaviour from its body, name a placeholder). */
+    bool fn_8029EB5C(const Vector3 &target, float turnSpeed) {
+        Vector3 direction = Vector3(target - m_position);
+        float yaw = std::atan2(-direction.x, -direction.z);
+        float speed = (turnSpeed < 0.0f ? field_0xB4 : turnSpeed) * fn_8019FFE0();
+        m_rotation.y = fn_8012773C(yaw, m_rotation.y, speed);
+        if (fn_801C455C(yaw, m_rotation.y)) {
+            return true;
+        }
+        return false;
+    }
+    /* Turns m_rotation.y to the direction's yaw, m_rotation.x to its pitch (fn_8040F760), limited
+     * to field_0xB8 either way, and m_rotation.z to 0. Returns whether the yaw and the pitch are
+     * within 0.0001 of these angles then (USA (GUPE8P) 0x8029E488; behaviour from its body, name a
+     * placeholder). */
+    bool fn_8029E488(const Vector3 &target, float turnSpeed) {
+        Vector3 direction = Vector3(target - m_position);
+        Vector2 angles = fn_8040F760(direction);
+        float speed = (turnSpeed < 0.0f ? field_0xB4 : turnSpeed) * fn_8019FFE0();
+        if (angles.x > field_0xB8) {
+            angles.x = field_0xB8;
+        } else if (angles.x < -field_0xB8) {
+            angles.x = -field_0xB8;
+        }
+        m_rotation.y = fn_8012773C(angles.y, m_rotation.y, speed);
+        m_rotation.x = fn_8012773C(angles.x, m_rotation.x, speed);
+        m_rotation.z = fn_8012773C(0.0f, m_rotation.z, speed);
+        if (!fn_801C455C(angles.y, m_rotation.y)) {
+            return false;
+        }
+        if (fn_801C455C(angles.x, m_rotation.x)) {
+            return true;
+        }
+        return false;
+    }
 
     /* 0x64 */ boost::shared_ptr<CharCommandUnit> field_0x64;
     /* The constructor copies the position here; EggLastMech's update copies it here before it
@@ -63,20 +115,5 @@ CHECK_SIZEOF(EnemyCharInfo, 0xBC);
 /* Returns a new EnemyCharInfo built with arg0 (0x801A0030; behaviour from its body, name a
  * placeholder). */
 extern "C" boost::shared_ptr<EnemyCharInfo> fn_801A0030(int arg0);
-
-/* Turns chara's m_rotation.y toward the direction of target with fn_8012773C, by at most turnSpeed
- * times fn_8019FFE0's result (field_0xB4 instead of a negative turnSpeed), and returns whether the
- * angle is within 0.0001 of that direction (fn_801C455C) (USA (GUPE8P) 0x8029EB5C; behaviour from
- * its body, name a placeholder). The boss's AI states pass 4 or -1, and the EggShadowAndroid AI's Jump
- * state (0x8029E820) passes its target's position and 10. */
-extern "C" bool fn_8029EB5C(EnemyCharInfo *chara, const Vector3 &target, float turnSpeed);
-
-/* Turns chara toward target about two axes: m_rotation.y toward the direction's yaw and
- * m_rotation.x toward its pitch (fn_8040F760) limited to field_0xB8 either way, with m_rotation.z
- * going to 0, each by at most turnSpeed times fn_8019FFE0's result (field_0xB4 instead of a
- * negative turnSpeed). Returns whether the yaw and the limited pitch are both within 0.0001 of the
- * new angles (USA (GUPE8P) 0x8029E488; behaviour from its body, name a placeholder). The
- * EggShadowAndroid AI's RejectHoming state passes its target's position and 10. */
-extern "C" bool fn_8029E488(EnemyCharInfo *chara, const Vector3 &target, float turnSpeed);
 
 #endif
