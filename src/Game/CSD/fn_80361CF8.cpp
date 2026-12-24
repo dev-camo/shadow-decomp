@@ -1,10 +1,30 @@
-/* The Chao::CSD platform hooks: the current CPlatform, its Begin/End nesting and the message
- * functions built on its Print. The original file name is unknown. Definitions are in reverse
- * address order (deferred inlining emits the last definition first). */
+/* The Chao::CSD platform hooks: the current CPlatform, its Begin/End nesting, the message functions
+ * built on its Print, and the tags of the platform's project files. The original file name is
+ * unknown. Definitions are in reverse address order (deferred inlining emits the last definition
+ * first). */
 #include "Game/CSD/csdBase.h"
+#include "Game/CSD/csdChunkTags.h"
 #include "Game/CSD/CPlatform.h"
 #include <cstdarg>
 #include <cstdio>
+
+/* That the tags belong to this file is inferred. They lie directly in front of s_pPlatform in USA
+ * (GUPE8P) and in the PS2 release (SLUS-21261, 0x893890), where the variables of InitLibraryRW
+ * separate them from those of the file before. */
+u32 lbl_805859E0;
+u32 lbl_805859E4;
+u32 lbl_805859E8;
+u32 lbl_805859EC;
+u32 lbl_805859F0;
+u32 lbl_805859F4;
+u32 lbl_805859F8;
+u32 lbl_805859FC;
+u32 lbl_80585A00;
+u32 lbl_80585A04;
+u32 lbl_80585A08;
+u32 lbl_80585A0C;
+u32 lbl_80585A10;
+u32 lbl_80585A14;
 
 namespace Chao {
 namespace CSD {
