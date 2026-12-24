@@ -170,7 +170,7 @@ extern "C" float fn_8005B92C(int type) {
 extern "C" float fn_8005B904(int type) {
     const UnkWeaponDescription_8005B9D4 *desc = lbl_8051DF38[type].desc;
     if (desc != 0) {
-        return desc->field_0x28;
+        return desc->shootReaction;
     }
     return 0.0f;
 }

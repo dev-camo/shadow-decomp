@@ -165,8 +165,8 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
     void CreateCharInfo();
     void CreateCollision();
     void SetupModel(int kind);
-    /* Counts the fuse down by dt (not while the stage's pause byte is set) once the bomb has
-     * started; returns whether it has run out. */
+    /* Counts the fuse down by dt (not while play is stopped) once the bomb has started; returns
+     * whether it has run out. */
     bool UpdateTimer(float dt);
     void UpdateColor();
     /* Moves the bomb under gravity, turns it by m_spin and sweeps it through the collision. */

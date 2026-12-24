@@ -3229,7 +3229,7 @@ Game/TVehicleCarMove.cpp:
 	.ctors      start:0x804AA3F8 end:0x804AA3FC
 	.rodata     start:0x804CEA08 end:0x804CEEB8
 	.data       start:0x8053C148 end:0x8053C598
-	.bss        start:0x805816E8 end:0x80581790
+	.bss        start:0x805816E8 end:0x80581958
 	.sdata      start:0x805E8B70 end:0x805E8C20
 	.sbss       start:0x805EFE50 end:0x805EFE70
 	.sdata2     start:0x805F6088 end:0x805F6148

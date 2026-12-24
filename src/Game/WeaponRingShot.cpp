@@ -8,6 +8,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/UnkWeaponModel_800631FC.h"
+#include "Game/VariableEditor.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_8005E418.h"
@@ -135,6 +136,24 @@ void RingShot::Initialize() {
     fn_8006B50C(0x6A, 0);
     fn_80051CC8(kRingShotBulletKind);
     fn_8005B760(kRingShotType);
+}
+
+/* Matching workaround: stands in for a function that the linker removed. That it was in this file
+ * is inferred. Game/TVehicleCarMove.cpp has kept the space of VariableBasic<float>'s virtual table
+ * (USA (GUPE8P) 0x8053BEA4) without its contents, so an earlier file in the link order had the copy
+ * that the linker chose and then dropped. In the E3 2005 prototype (G9SJ8P) four of the earlier
+ * files use the class. Three of them (BulletCannon, BulletHoming and WeaponRocketLauncher) keep all
+ * of their .data in the released game, and the class is not in it. The fourth is this file: in the
+ * prototype, Initialize ends with this code (0x80081604-0x80081680), and 0x800844F4 returns the
+ * weapons' group. Revisit if a build that keeps the function turns up. */
+void UnkDeadStripped_8006480C(Sonicteam::Gindows::Utility::VariableEditor::VariableGroup *weapons) {
+    using namespace Sonicteam::Gindows::Utility::VariableEditor;
+    VariableGroup *group = new VariableGroup(RingShot::s_name);
+    if (group != 0) {
+        weapons->Add(group);
+        group->Add(new VariableBasic<float>("ShootReaction", &g_ringShotDescription.shootReaction,
+                                            0.0f, 1.0f, 0.0625f));
+    }
 }
 
 void RingShot::Finalize() {
