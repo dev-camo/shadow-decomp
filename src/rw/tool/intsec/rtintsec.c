@@ -31,25 +31,6 @@
         }                                                                                          \
     } while (0)
 
-/* The dot product of two 3D vectors */
-#define V3DDOT(a, b) ((a).x * (b).x + (a).y * (b).y + (a).z * (b).z)
-
-/* The difference of two 3D vectors */
-#define V3DSUB(out, a, b)                                                                          \
-    do {                                                                                           \
-        (out).x = (a).x - (b).x;                                                                   \
-        (out).y = (a).y - (b).y;                                                                   \
-        (out).z = (a).z - (b).z;                                                                   \
-    } while (0)
-
-/* The product of a 3D vector and a factor */
-#define V3DSCALE(out, a, factor)                                                                   \
-    do {                                                                                           \
-        (out).x = (a).x * (factor);                                                                \
-        (out).y = (a).y * (factor);                                                                \
-        (out).z = (a).z * (factor);                                                                \
-    } while (0)
-
 RwBool RtIntersectionSphereTriangle(const RwSphere *sphere, const RwV3d *v0, const RwV3d *v1,
                                     const RwV3d *v2, RwV3d *normal, RwReal *distance) {
     /* These are the variables of the debug build. It has none for the squared distances of the
@@ -69,30 +50,26 @@ RwBool RtIntersectionSphereTriangle(const RwSphere *sphere, const RwV3d *v0, con
     RwReal length2;
     RwReal factor;
 
-    V3DSUB(vc0, *v0, sphere->center);
-    V3DSUB(vc1, *v1, sphere->center);
-    V3DSUB(vc2, *v2, sphere->center);
+    RwV3dSub(&vc0, v0, &sphere->center);
+    RwV3dSub(&vc1, v1, &sphere->center);
+    RwV3dSub(&vc2, v2, &sphere->center);
 
     SPHEREAXISREJECT(vc0.x, vc1.x, vc2.x, sphere->radius);
     SPHEREAXISREJECT(vc0.y, vc1.y, vc2.y, sphere->radius);
     SPHEREAXISREJECT(vc0.z, vc1.z, vc2.z, sphere->radius);
 
-    V3DSUB(vTmp, *v1, *v0);
-    V3DSUB(vTmp2, *v2, *v0);
-    normal->x = vTmp.y * vTmp2.z - vTmp.z * vTmp2.y;
-    normal->y = vTmp.z * vTmp2.x - vTmp.x * vTmp2.z;
-    normal->z = vTmp.x * vTmp2.y - vTmp.y * vTmp2.x;
-    length2 = V3DDOT(*normal, *normal);
+    RwV3dSub(&vTmp, v1, v0);
+    RwV3dSub(&vTmp2, v2, v0);
+    RwV3dCrossProduct(normal, &vTmp, &vTmp2);
+    length2 = RwV3dDotProduct(normal, normal);
     if (length2 <= 0.0f) {
         /* a degenerate triangle */
         return FALSE;
     }
     factor = _rwInvSqrt(length2);
-    normal->x *= factor;
-    normal->y *= factor;
-    normal->z *= factor;
+    RwV3dScale(normal, normal, factor);
 
-    distToPlane = V3DDOT(vc0, *normal);
+    distToPlane = RwV3dDotProduct(&vc0, normal);
     if (distToPlane < -sphere->radius || distToPlane > sphere->radius) {
         return FALSE;
     }
@@ -100,15 +77,15 @@ RwBool RtIntersectionSphereTriangle(const RwSphere *sphere, const RwV3d *v0, con
 
     /* a vertex inside the sphere; x, y and z are the squared distances of the three vertices */
     sphereRadiusSquared = sphere->radius * sphere->radius;
-    vN.x = V3DDOT(vc0, vc0);
+    vN.x = RwV3dDotProduct(&vc0, &vc0);
     if (vN.x <= sphereRadiusSquared) {
         return TRUE;
     }
-    vN.y = V3DDOT(vc1, vc1);
+    vN.y = RwV3dDotProduct(&vc1, &vc1);
     if (vN.y <= sphereRadiusSquared) {
         return TRUE;
     }
-    vN.z = V3DDOT(vc2, vc2);
+    vN.z = RwV3dDotProduct(&vc2, &vc2);
     if (vN.z <= sphereRadiusSquared) {
         return TRUE;
     }
@@ -116,46 +93,46 @@ RwBool RtIntersectionSphereTriangle(const RwSphere *sphere, const RwV3d *v0, con
     /* the triangle lies beyond its vertex closest to the center */
     if (vN.x < vN.y) {
         if (vN.z < vN.x) {
-            if (V3DDOT(vc2, vc0) > vN.z && V3DDOT(vc2, vc1) > vN.z) {
+            if (RwV3dDotProduct(&vc2, &vc0) > vN.z && RwV3dDotProduct(&vc2, &vc1) > vN.z) {
                 return FALSE;
             }
-        } else if (V3DDOT(vc0, vc1) > vN.x && V3DDOT(vc0, vc2) > vN.x) {
+        } else if (RwV3dDotProduct(&vc0, &vc1) > vN.x && RwV3dDotProduct(&vc0, &vc2) > vN.x) {
             return FALSE;
         }
     } else if (vN.z < vN.y) {
-        if (V3DDOT(vc2, vc0) > vN.z && V3DDOT(vc2, vc1) > vN.z) {
+        if (RwV3dDotProduct(&vc2, &vc0) > vN.z && RwV3dDotProduct(&vc2, &vc1) > vN.z) {
             return FALSE;
         }
-    } else if (V3DDOT(vc1, vc0) > vN.y && V3DDOT(vc1, vc2) > vN.y) {
+    } else if (RwV3dDotProduct(&vc1, &vc0) > vN.y && RwV3dDotProduct(&vc1, &vc2) > vN.y) {
         return FALSE;
     }
 
     /* the point of an edge's line closest to the center lies outside the sphere, and the third
      * vertex lies beyond that point, seen from the center */
-    V3DSUB(vAtoB, vc1, vc0);
-    factor = V3DDOT(vAtoB, vc0) / V3DDOT(vAtoB, vAtoB);
-    V3DSCALE(vN, vAtoB, factor);
-    V3DSUB(vN, vc0, vN);
-    nDotN = V3DDOT(vN, vN);
-    if (nDotN > sphereRadiusSquared && nDotN < V3DDOT(vN, vc2)) {
+    RwV3dSub(&vAtoB, &vc1, &vc0);
+    factor = RwV3dDotProduct(&vAtoB, &vc0) / RwV3dDotProduct(&vAtoB, &vAtoB);
+    RwV3dScale(&vN, &vAtoB, factor);
+    RwV3dSub(&vN, &vc0, &vN);
+    nDotN = RwV3dDotProduct(&vN, &vN);
+    if (nDotN > sphereRadiusSquared && nDotN < RwV3dDotProduct(&vN, &vc2)) {
         return FALSE;
     }
 
-    V3DSUB(vAtoB, vc2, vc1);
-    factor = V3DDOT(vAtoB, vc1) / V3DDOT(vAtoB, vAtoB);
-    V3DSCALE(vN, vAtoB, factor);
-    V3DSUB(vN, vc1, vN);
-    nDotN = V3DDOT(vN, vN);
-    if (nDotN > sphereRadiusSquared && nDotN < V3DDOT(vN, vc0)) {
+    RwV3dSub(&vAtoB, &vc2, &vc1);
+    factor = RwV3dDotProduct(&vAtoB, &vc1) / RwV3dDotProduct(&vAtoB, &vAtoB);
+    RwV3dScale(&vN, &vAtoB, factor);
+    RwV3dSub(&vN, &vc1, &vN);
+    nDotN = RwV3dDotProduct(&vN, &vN);
+    if (nDotN > sphereRadiusSquared && nDotN < RwV3dDotProduct(&vN, &vc0)) {
         return FALSE;
     }
 
-    V3DSUB(vAtoB, vc0, vc2);
-    factor = V3DDOT(vAtoB, vc2) / V3DDOT(vAtoB, vAtoB);
-    V3DSCALE(vN, vAtoB, factor);
-    V3DSUB(vN, vc2, vN);
-    nDotN = V3DDOT(vN, vN);
-    if (nDotN > sphereRadiusSquared && nDotN < V3DDOT(vN, vc1)) {
+    RwV3dSub(&vAtoB, &vc0, &vc2);
+    factor = RwV3dDotProduct(&vAtoB, &vc2) / RwV3dDotProduct(&vAtoB, &vAtoB);
+    RwV3dScale(&vN, &vAtoB, factor);
+    RwV3dSub(&vN, &vc2, &vN);
+    nDotN = RwV3dDotProduct(&vN, &vN);
+    if (nDotN > sphereRadiusSquared && nDotN < RwV3dDotProduct(&vN, &vc1)) {
         return FALSE;
     }
     return TRUE;
@@ -212,15 +189,9 @@ RwBool RtIntersectionSphereTriangle(const RwSphere *sphere, const RwV3d *v0, con
             RwV3d fromInf_;                                                                        \
             RwV3d fromSup_;                                                                        \
                                                                                                    \
-            delta_.x = (end)->x - (start)->x;                                                      \
-            delta_.y = (end)->y - (start)->y;                                                      \
-            delta_.z = (end)->z - (start)->z;                                                      \
-            fromInf_.x = (start)->x - bbox->inf.x;                                                 \
-            fromInf_.y = (start)->y - bbox->inf.y;                                                 \
-            fromInf_.z = (start)->z - bbox->inf.z;                                                 \
-            fromSup_.x = (start)->x - bbox->sup.x;                                                 \
-            fromSup_.y = (start)->y - bbox->sup.y;                                                 \
-            fromSup_.z = (start)->z - bbox->sup.z;                                                 \
+            RwV3dSub(&delta_, end, start);                                                         \
+            RwV3dSub(&fromInf_, start, &bbox->inf);                                                \
+            RwV3dSub(&fromSup_, start, &bbox->sup);                                                \
             if (crossed_ & BBOXOUTX_SUP) {                                                         \
                 BBOXFACECROSSING(fromSup_.x, delta_.x, delta_.y, fromSup_.y, fromInf_.y, delta_.z, \
                                  fromSup_.z, fromInf_.z);                                          \
@@ -305,12 +276,8 @@ RwBool RtIntersectionBBoxTriangle(const RwBBox *bbox, const RwV3d *v0, const RwV
     edge1.x = v1->x - v0->x;
     edge1.y = v1->y - v0->y;
     edge1.z = v1->z - v0->z;
-    edge2.x = v2->x - v0->x;
-    edge2.y = v2->y - v0->y;
-    edge2.z = v2->z - v0->z;
-    normal.x = edge1.y * edge2.z - edge1.z * edge2.y;
-    normal.y = edge1.z * edge2.x - edge1.x * edge2.z;
-    normal.z = edge1.x * edge2.y - edge1.y * edge2.x;
+    RwV3dSub(&edge2, v2, v0);
+    RwV3dCrossProduct(&normal, &edge1, &edge2);
     direction.x = bbox->sup.x - bbox->inf.x;
     origin.x = bbox->inf.x - v0->x;
     normalXBits = REALBITS(normal.x);
@@ -328,28 +295,24 @@ RwBool RtIntersectionBBoxTriangle(const RwBBox *bbox, const RwV3d *v0, const RwV
         direction.z = bbox->sup.z - bbox->inf.z;
         origin.z = bbox->inf.z - v0->z;
     }
-    det = -V3DDOT(direction, normal);
-    t = V3DDOT(origin, normal);
+    det = -RwV3dDotProduct(&direction, &normal);
+    t = RwV3dDotProduct(&origin, &normal);
     if (det < 0.0f) {
         if (0.0f > t && t > det) {
-            q.x = origin.y * direction.z - origin.z * direction.y;
-            q.y = origin.z * direction.x - origin.x * direction.z;
-            q.z = origin.x * direction.y - origin.y * direction.x;
-            u = V3DDOT(edge2, q);
+            RwV3dCrossProduct(&q, &origin, &direction);
+            u = RwV3dDotProduct(&edge2, &q);
             if (0.0f > u && u > det) {
-                v = -V3DDOT(edge1, q);
+                v = -RwV3dDotProduct(&edge1, &q);
                 if (0.0f > v && u + v > det) {
                     return TRUE;
                 }
             }
         }
     } else if (0.0f < t && t < det) {
-        q.x = origin.y * direction.z - origin.z * direction.y;
-        q.y = origin.z * direction.x - origin.x * direction.z;
-        q.z = origin.x * direction.y - origin.y * direction.x;
-        u = V3DDOT(edge2, q);
+        RwV3dCrossProduct(&q, &origin, &direction);
+        u = RwV3dDotProduct(&edge2, &q);
         if (0.0f < u && u < det) {
-            v = -V3DDOT(edge1, q);
+            v = -RwV3dDotProduct(&edge1, &q);
             if (0.0f < v && u + v < det) {
                 return TRUE;
             }

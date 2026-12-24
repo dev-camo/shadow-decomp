@@ -37,12 +37,8 @@ CHECK_SIZEOF(rwCameraGlobals, 0x4);
 /* Sets a frustum plane opposite another, through a point */
 #define FRUSTUMPLANEOPPOSITE(frustumPlane, other, point)                                           \
     do {                                                                                           \
-        (frustumPlane)->plane.normal.x = -(other)->plane.normal.x;                                 \
-        (frustumPlane)->plane.normal.y = -(other)->plane.normal.y;                                 \
-        (frustumPlane)->plane.normal.z = -(other)->plane.normal.z;                                 \
-        (frustumPlane)->plane.distance = (point).x * (frustumPlane)->plane.normal.x +              \
-                                         (point).y * (frustumPlane)->plane.normal.y +              \
-                                         (point).z * (frustumPlane)->plane.normal.z;               \
+        RwV3dNegate(&(frustumPlane)->plane.normal, &(other)->plane.normal);                        \
+        (frustumPlane)->plane.distance = RwV3dDotProduct(point, &(frustumPlane)->plane.normal);    \
         FRUSTUMPLANESETCLOSEST(frustumPlane);                                                      \
     } while (0)
 
@@ -110,46 +106,26 @@ static void CameraBuildPerspClipPlanes(RwCamera *camera) {
 
     /* The centre of projection relative to the camera: the view offset along right and up */
     scale = -camera->viewOffset.x;
-    vCOP.x = cameraLTM->right.x * scale;
-    vCOP.y = cameraLTM->right.y * scale;
-    vCOP.z = cameraLTM->right.z * scale;
-    vCOP.x += cameraLTM->up.x * camera->viewOffset.y;
-    vCOP.y += cameraLTM->up.y * camera->viewOffset.y;
-    vCOP.z += cameraLTM->up.z * camera->viewOffset.y;
+    RwV3dScale(&vCOP, &cameraLTM->right, scale);
+    RwV3dIncrementScaled(&vCOP, &cameraLTM->up, camera->viewOffset.y);
 
     /* The corners of the view window, a unit along the view direction */
     vRight.x = cameraLTM->right.x * camera->viewWindow.x;
     vRight.y = cameraLTM->right.y * camera->viewWindow.x;
     vRight.z = cameraLTM->right.z * camera->viewWindow.x;
-    vTmp.x = cameraLTM->at.x + vRight.x;
-    vTmp.y = cameraLTM->at.y + vRight.y;
-    vTmp.z = cameraLTM->at.z + vRight.z;
+    RwV3dAdd(&vTmp, &cameraLTM->at, &vRight);
 
-    vUp.x = cameraLTM->up.x * camera->viewWindow.y;
-    vUp.y = cameraLTM->up.y * camera->viewWindow.y;
-    vUp.z = cameraLTM->up.z * camera->viewWindow.y;
-    vTmp.x += vUp.x;
-    vTmp.y += vUp.y;
-    vTmp.z += vUp.z;
+    RwV3dScale(&vUp, &cameraLTM->up, camera->viewWindow.y);
+    RwV3dAdd(&vTmp, &vTmp, &vUp);
 
-    vRight.x = 2.0f * vRight.x;
-    vRight.y = 2.0f * vRight.y;
-    vRight.z = 2.0f * vRight.z;
-    vUp.x = 2.0f * vUp.x;
-    vUp.y = 2.0f * vUp.y;
-    vUp.z = 2.0f * vUp.z;
+    RwV3dScale(&vRight, &vRight, 2.0f);
+    RwV3dScale(&vUp, &vUp, 2.0f);
     frustumVerts[0] = vTmp;
-    vTmp.x -= vRight.x;
-    vTmp.y -= vRight.y;
-    vTmp.z -= vRight.z;
+    RwV3dSub(&vTmp, &vTmp, &vRight);
     frustumVerts[1] = vTmp;
-    vTmp.x -= vUp.x;
-    vTmp.y -= vUp.y;
-    vTmp.z -= vUp.z;
+    RwV3dSub(&vTmp, &vTmp, &vUp);
     frustumVerts[2] = vTmp;
-    vTmp.x += vRight.x;
-    vTmp.y += vRight.y;
-    vTmp.z += vRight.z;
+    RwV3dAdd(&vTmp, &vTmp, &vRight);
     frustumVerts[3] = vTmp;
 
     /* Each corner at the near and far planes, from the centre of projection */
@@ -157,58 +133,34 @@ static void CameraBuildPerspClipPlanes(RwCamera *camera) {
         RwV3d *target;
 
         target = &frustumVerts[i];
-        vTmp.x = target->x - vCOP.x;
-        vTmp.y = target->y - vCOP.y;
-        vTmp.z = target->z - vCOP.z;
-        target->x = vCOP.x + cameraLTM->pos.x;
-        target->y = vCOP.y + cameraLTM->pos.y;
-        target->z = vCOP.z + cameraLTM->pos.z;
-        target->x += vTmp.x * camera->nearPlane;
-        target->y += vTmp.y * camera->nearPlane;
-        target->z += vTmp.z * camera->nearPlane;
+        RwV3dSub(&vTmp, target, &vCOP);
+        RwV3dAdd(target, &vCOP, &cameraLTM->pos);
+        RwV3dIncrementScaled(target, &vTmp, camera->nearPlane);
 
         target = &frustumVerts[4 + i];
-        target->x = vCOP.x + cameraLTM->pos.x;
-        target->y = vCOP.y + cameraLTM->pos.y;
-        target->z = vCOP.z + cameraLTM->pos.z;
-        target->x += vTmp.x * camera->farPlane;
-        target->y += vTmp.y * camera->farPlane;
-        target->z += vTmp.z * camera->farPlane;
+        RwV3dAdd(target, &vCOP, &cameraLTM->pos);
+        RwV3dIncrementScaled(target, &vTmp, camera->farPlane);
     }
 
     /* The far plane faces along the view, through the far corners */
     frustumPlanes[0].plane.normal = cameraLTM->at;
-    frustumPlanes[0].plane.distance = frustumVerts[4].x * cameraLTM->at.x +
-                                      frustumVerts[4].y * cameraLTM->at.y +
-                                      frustumVerts[4].z * cameraLTM->at.z;
+    frustumPlanes[0].plane.distance = RwV3dDotProduct(&frustumVerts[4], &cameraLTM->at);
     FRUSTUMPLANESETCLOSEST(&frustumPlanes[0]);
 
     /* The near plane faces back, through the near corners */
-    FRUSTUMPLANEOPPOSITE(&frustumPlanes[1], &frustumPlanes[0], frustumVerts[0]);
+    FRUSTUMPLANEOPPOSITE(&frustumPlanes[1], &frustumPlanes[0], &frustumVerts[0]);
 
     /* The sides, through the corners about the far plane's second and fourth corners */
-    vTmp.x = frustumVerts[1].x - frustumVerts[5].x;
-    vTmp.y = frustumVerts[1].y - frustumVerts[5].y;
-    vTmp.z = frustumVerts[1].z - frustumVerts[5].z;
-    vTmp2.x = frustumVerts[6].x - frustumVerts[5].x;
-    vTmp2.y = frustumVerts[6].y - frustumVerts[5].y;
-    vTmp2.z = frustumVerts[6].z - frustumVerts[5].z;
+    RwV3dSub(&vTmp, &frustumVerts[1], &frustumVerts[5]);
+    RwV3dSub(&vTmp2, &frustumVerts[6], &frustumVerts[5]);
     FRUSTUMPLANEFROMEDGES(&frustumPlanes[2], &vTmp, &vTmp2, &frustumVerts[1]);
-    vTmp2.x = frustumVerts[4].x - frustumVerts[5].x;
-    vTmp2.y = frustumVerts[4].y - frustumVerts[5].y;
-    vTmp2.z = frustumVerts[4].z - frustumVerts[5].z;
+    RwV3dSub(&vTmp2, &frustumVerts[4], &frustumVerts[5]);
     FRUSTUMPLANEFROMEDGES(&frustumPlanes[3], &vTmp2, &vTmp, &frustumVerts[1]);
 
-    vTmp.x = frustumVerts[3].x - frustumVerts[7].x;
-    vTmp.y = frustumVerts[3].y - frustumVerts[7].y;
-    vTmp.z = frustumVerts[3].z - frustumVerts[7].z;
-    vTmp2.x = frustumVerts[4].x - frustumVerts[7].x;
-    vTmp2.y = frustumVerts[4].y - frustumVerts[7].y;
-    vTmp2.z = frustumVerts[4].z - frustumVerts[7].z;
+    RwV3dSub(&vTmp, &frustumVerts[3], &frustumVerts[7]);
+    RwV3dSub(&vTmp2, &frustumVerts[4], &frustumVerts[7]);
     FRUSTUMPLANEFROMEDGES(&frustumPlanes[4], &vTmp, &vTmp2, &frustumVerts[3]);
-    vTmp2.x = frustumVerts[6].x - frustumVerts[7].x;
-    vTmp2.y = frustumVerts[6].y - frustumVerts[7].y;
-    vTmp2.z = frustumVerts[6].z - frustumVerts[7].z;
+    RwV3dSub(&vTmp2, &frustumVerts[6], &frustumVerts[7]);
     FRUSTUMPLANEFROMEDGES(&frustumPlanes[5], &vTmp2, &vTmp, &frustumVerts[3]);
 }
 
@@ -221,41 +173,28 @@ static RwCamera *CameraBuildPerspViewMatrix(RwCamera *camera) {
     RwMatrix *viewMatrix = &camera->viewMatrix;
 
     scale = camera->recipViewWindow.x * -0.5f;
-    vVector.x = cameraLTM->right.x * scale;
-    vVector.y = cameraLTM->right.y * scale;
-    vVector.z = cameraLTM->right.z * scale;
+    RwV3dScale(&vVector, &cameraLTM->right, scale);
     /* scale now holds the shift along the view direction */
     scale = 0.5f - scale * camera->viewOffset.x;
-    vVector.x += cameraLTM->at.x * scale;
-    vVector.y += cameraLTM->at.y * scale;
-    vVector.z += cameraLTM->at.z * scale;
+    RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
     viewMatrix->right.x = vVector.x;
     viewMatrix->up.x = vVector.y;
     viewMatrix->at.x = vVector.z;
-    viewMatrix->pos.x =
-        0.5f - (scale + (cameraLTM->pos.x * vVector.x + cameraLTM->pos.y * vVector.y +
-                         cameraLTM->pos.z * vVector.z));
+    viewMatrix->pos.x = 0.5f - (scale + RwV3dDotProduct(&cameraLTM->pos, &vVector));
 
     scale = camera->recipViewWindow.y * -0.5f;
-    vVector.x = cameraLTM->up.x * scale;
-    vVector.y = cameraLTM->up.y * scale;
-    vVector.z = cameraLTM->up.z * scale;
+    RwV3dScale(&vVector, &cameraLTM->up, scale);
     scale = 0.5f + scale * camera->viewOffset.y;
-    vVector.x += cameraLTM->at.x * scale;
-    vVector.y += cameraLTM->at.y * scale;
-    vVector.z += cameraLTM->at.z * scale;
+    RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
     viewMatrix->right.y = vVector.x;
     viewMatrix->up.y = vVector.y;
     viewMatrix->at.y = vVector.z;
-    viewMatrix->pos.y =
-        0.5f - (scale + (cameraLTM->pos.x * vVector.x + cameraLTM->pos.y * vVector.y +
-                         cameraLTM->pos.z * vVector.z));
+    viewMatrix->pos.y = 0.5f - (scale + RwV3dDotProduct(&cameraLTM->pos, &vVector));
 
     viewMatrix->right.z = cameraLTM->at.x;
     viewMatrix->up.z = cameraLTM->at.y;
     viewMatrix->at.z = cameraLTM->at.z;
-    viewMatrix->pos.z = -(cameraLTM->pos.x * cameraLTM->at.x + cameraLTM->pos.y * cameraLTM->at.y +
-                          cameraLTM->pos.z * cameraLTM->at.z);
+    viewMatrix->pos.z = -RwV3dDotProduct(&cameraLTM->pos, &cameraLTM->at);
 
     RwMatrixOptimize(viewMatrix, NULL);
     return camera;
@@ -309,28 +248,21 @@ static void CameraBuildParallelClipPlanes(RwCamera *camera) {
 
     /* The far plane faces along the view, through the far corners */
     frustumPlanes[0].plane.normal = cameraLTM->at;
-    frustumPlanes[0].plane.distance = frustumVerts[4].x * frustumPlanes[0].plane.normal.x +
-                                      frustumVerts[4].y * frustumPlanes[0].plane.normal.y +
-                                      frustumVerts[4].z * frustumPlanes[0].plane.normal.z;
+    frustumPlanes[0].plane.distance =
+        RwV3dDotProduct(&frustumVerts[4], &frustumPlanes[0].plane.normal);
     FRUSTUMPLANESETCLOSEST(&frustumPlanes[0]);
 
     /* The near plane faces back, through the near corners */
-    FRUSTUMPLANEOPPOSITE(&frustumPlanes[1], &frustumPlanes[0], frustumVerts[0]);
+    FRUSTUMPLANEOPPOSITE(&frustumPlanes[1], &frustumPlanes[0], &frustumVerts[0]);
 
     /* Two sides from the far plane's second corner, and the two opposite sides */
-    vTmp.x = frustumVerts[1].x - frustumVerts[5].x;
-    vTmp.y = frustumVerts[1].y - frustumVerts[5].y;
-    vTmp.z = frustumVerts[1].z - frustumVerts[5].z;
-    vTmp2.x = frustumVerts[6].x - frustumVerts[5].x;
-    vTmp2.y = frustumVerts[6].y - frustumVerts[5].y;
-    vTmp2.z = frustumVerts[6].z - frustumVerts[5].z;
+    RwV3dSub(&vTmp, &frustumVerts[1], &frustumVerts[5]);
+    RwV3dSub(&vTmp2, &frustumVerts[6], &frustumVerts[5]);
     FRUSTUMPLANEFROMEDGES(&frustumPlanes[2], &vTmp, &vTmp2, &frustumVerts[1]);
-    vTmp2.x = frustumVerts[4].x - frustumVerts[5].x;
-    vTmp2.y = frustumVerts[4].y - frustumVerts[5].y;
-    vTmp2.z = frustumVerts[4].z - frustumVerts[5].z;
+    RwV3dSub(&vTmp2, &frustumVerts[4], &frustumVerts[5]);
     FRUSTUMPLANEFROMEDGES(&frustumPlanes[3], &vTmp2, &vTmp, &frustumVerts[1]);
-    FRUSTUMPLANEOPPOSITE(&frustumPlanes[4], &frustumPlanes[2], frustumVerts[3]);
-    FRUSTUMPLANEOPPOSITE(&frustumPlanes[5], &frustumPlanes[3], frustumVerts[3]);
+    FRUSTUMPLANEOPPOSITE(&frustumPlanes[4], &frustumPlanes[2], &frustumVerts[3]);
+    FRUSTUMPLANEOPPOSITE(&frustumPlanes[5], &frustumPlanes[3], &frustumVerts[3]);
 }
 
 /* The parallel view matrix: from the world into the camera's view, with the view window and
@@ -342,41 +274,28 @@ static RwCamera *CameraBuildParallelViewMatrix(RwCamera *camera) {
     RwMatrix *viewMatrix = &camera->viewMatrix;
 
     scale = camera->recipViewWindow.x * -0.5f;
-    vVector.x = cameraLTM->right.x * scale;
-    vVector.y = cameraLTM->right.y * scale;
-    vVector.z = cameraLTM->right.z * scale;
+    RwV3dScale(&vVector, &cameraLTM->right, scale);
     /* scale now holds the shift along the view direction */
     scale = -(scale * camera->viewOffset.x);
-    vVector.x += cameraLTM->at.x * scale;
-    vVector.y += cameraLTM->at.y * scale;
-    vVector.z += cameraLTM->at.z * scale;
+    RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
     viewMatrix->right.x = vVector.x;
     viewMatrix->up.x = vVector.y;
     viewMatrix->at.x = vVector.z;
-    viewMatrix->pos.x =
-        0.5f - (scale + (cameraLTM->pos.x * vVector.x + cameraLTM->pos.y * vVector.y +
-                         cameraLTM->pos.z * vVector.z));
+    viewMatrix->pos.x = 0.5f - (scale + RwV3dDotProduct(&cameraLTM->pos, &vVector));
 
     scale = camera->recipViewWindow.y * -0.5f;
-    vVector.x = cameraLTM->up.x * scale;
-    vVector.y = cameraLTM->up.y * scale;
-    vVector.z = cameraLTM->up.z * scale;
+    RwV3dScale(&vVector, &cameraLTM->up, scale);
     scale = scale * camera->viewOffset.y;
-    vVector.x += cameraLTM->at.x * scale;
-    vVector.y += cameraLTM->at.y * scale;
-    vVector.z += cameraLTM->at.z * scale;
+    RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
     viewMatrix->right.y = vVector.x;
     viewMatrix->up.y = vVector.y;
     viewMatrix->at.y = vVector.z;
-    viewMatrix->pos.y =
-        0.5f - (scale + (cameraLTM->pos.x * vVector.x + cameraLTM->pos.y * vVector.y +
-                         cameraLTM->pos.z * vVector.z));
+    viewMatrix->pos.y = 0.5f - (scale + RwV3dDotProduct(&cameraLTM->pos, &vVector));
 
     viewMatrix->right.z = cameraLTM->at.x;
     viewMatrix->up.z = cameraLTM->at.y;
     viewMatrix->at.z = cameraLTM->at.z;
-    viewMatrix->pos.z = -(cameraLTM->pos.x * cameraLTM->at.x + cameraLTM->pos.y * cameraLTM->at.y +
-                          cameraLTM->pos.z * cameraLTM->at.z);
+    viewMatrix->pos.z = -RwV3dDotProduct(&cameraLTM->pos, &cameraLTM->at);
 
     RwMatrixOptimize(viewMatrix, NULL);
     return camera;
@@ -498,9 +417,7 @@ RwFrustumTestResult RwCameraFrustumTestSphere(const RwCamera *camera, const RwSp
     while (numPlanes--) {
         RwReal nDot;
 
-        nDot = sphere->center.x * frustumPlane->plane.normal.x +
-               sphere->center.y * frustumPlane->plane.normal.y +
-               sphere->center.z * frustumPlane->plane.normal.z;
+        nDot = RwV3dDotProduct(&sphere->center, &frustumPlane->plane.normal);
         nDot -= frustumPlane->plane.distance;
 
         if (nDot > sphere->radius) {

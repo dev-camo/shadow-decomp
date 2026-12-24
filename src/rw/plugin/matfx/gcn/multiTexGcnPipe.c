@@ -209,12 +209,12 @@ RpMTEffect *_rpGameCubeMTEffectSend(RpMTEffect *effect, RwUInt32 numTextures, Rw
             const RwV3d *u = (const RwV3d *)indMtx->data[0];
             const RwV3d *v = (const RwV3d *)indMtx->data[1];
 
-            mtx[0][0] = u->x * matrix->right.x + u->y * matrix->right.y + u->z * matrix->right.z;
-            mtx[0][1] = u->x * matrix->up.x + u->y * matrix->up.y + u->z * matrix->up.z;
-            mtx[0][2] = u->x * matrix->at.x + u->y * matrix->at.y + u->z * matrix->at.z;
-            mtx[1][0] = v->x * matrix->right.x + v->y * matrix->right.y + v->z * matrix->right.z;
-            mtx[1][1] = v->x * matrix->up.x + v->y * matrix->up.y + v->z * matrix->up.z;
-            mtx[1][2] = v->x * matrix->at.x + v->y * matrix->at.y + v->z * matrix->at.z;
+            mtx[0][0] = RwV3dDotProduct(u, &matrix->right);
+            mtx[0][1] = RwV3dDotProduct(u, &matrix->up);
+            mtx[0][2] = RwV3dDotProduct(u, &matrix->at);
+            mtx[1][0] = RwV3dDotProduct(v, &matrix->right);
+            mtx[1][1] = RwV3dDotProduct(v, &matrix->up);
+            mtx[1][2] = RwV3dDotProduct(v, &matrix->at);
             pMtx = mtx;
         } else {
             pMtx = indMtx->data;

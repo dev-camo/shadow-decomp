@@ -142,14 +142,12 @@ static RwBool InvSqrtTableCreate(void) {
 /* Normalizes a vector, returning its length; a zero length reports an error */
 RwReal RwV3dNormalize(RwV3d *out, const RwV3d *in) {
     RwReal length;
-    RwReal length2 = in->x * in->x + in->y * in->y + in->z * in->z;
+    RwReal length2 = RwV3dDotProduct(in, in);
     RwReal recip;
 
     length = _rwSqrt(length2);
     recip = _rwInvSqrt(length2);
-    out->x = in->x * recip;
-    out->y = in->y * recip;
-    out->z = in->z * recip;
+    RwV3dScale(out, in, recip);
     if (length <= 0.0f) {
         RWERRORCORE((E_RW_ZEROLENGTH));
     }
@@ -157,7 +155,7 @@ RwReal RwV3dNormalize(RwV3d *out, const RwV3d *in) {
 }
 
 RwReal RwV3dLength(const RwV3d *in) {
-    return _rwSqrt(in->x * in->x + in->y * in->y + in->z * in->z);
+    return _rwSqrt(RwV3dDotProduct(in, in));
 }
 
 /* The square root, looked up from the exponent and the top mantissa bits */

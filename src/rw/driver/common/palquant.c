@@ -72,16 +72,10 @@ static void LeafCalcStats(_rwPalQuantLeafNode *leaf, RwRGBA *origin) {
     if (leaf->var < 0.0f) {
         leaf->var = 0.0f;
     }
-    rColor.red = (1.0f / 255.0f) * (RwReal)origin->red;
-    rColor.green = (1.0f / 255.0f) * (RwReal)origin->green;
-    rColor.blue = (1.0f / 255.0f) * (RwReal)origin->blue;
-    rColor.alpha = (1.0f / 255.0f) * (RwReal)origin->alpha;
+    RwRGBARealFromRwRGBA(&rColor, origin);
     ToMatchSpace(&rColor);
     RwRGBARealScale(&rColor, &rColor, leaf->weight);
-    leaf->ac.red += rColor.red;
-    leaf->ac.green += rColor.green;
-    leaf->ac.blue += rColor.blue;
-    leaf->ac.alpha += rColor.alpha;
+    RwRGBARealAdd(&leaf->ac, &leaf->ac, &rColor);
 }
 
 /* Merges two leaves' statistics; the error gains the cost of merging their means */
@@ -96,10 +90,7 @@ static void StatsAdd(_rwPalQuantLeafNode *combined, _rwPalQuantLeafNode *set1,
 
         RwRGBARealScale(&c1, &set1->ac, recipWeight1);
         RwRGBARealScale(&c2, &set2->ac, recipWeight2);
-        c1.red -= c2.red;
-        c1.green -= c2.green;
-        c1.blue -= c2.blue;
-        c1.alpha -= c2.alpha;
+        RwRGBARealSub(&c1, &c1, &c2);
         combined->var +=
             (c1.red * c1.red + c1.green * c1.green + c1.blue * c1.blue + c1.alpha * c1.alpha) /
             (recipWeight1 + recipWeight2);
@@ -112,10 +103,7 @@ static void StatsAdd(_rwPalQuantLeafNode *combined, _rwPalQuantLeafNode *set1,
 static void StatsSub(_rwPalQuantLeafNode *remainder, _rwPalQuantLeafNode *whole,
                      _rwPalQuantLeafNode *subset) {
     remainder->weight = whole->weight - subset->weight;
-    remainder->ac.red = whole->ac.red - subset->ac.red;
-    remainder->ac.green = whole->ac.green - subset->ac.green;
-    remainder->ac.blue = whole->ac.blue - subset->ac.blue;
-    remainder->ac.alpha = whole->ac.alpha - subset->ac.alpha;
+    RwRGBARealSub(&remainder->ac, &whole->ac, &subset->ac);
     remainder->var = whole->var - subset->var;
     if (remainder->weight > 0.0f && subset->weight > 0.0f) {
         RwRGBAReal c1;
@@ -125,10 +113,7 @@ static void StatsSub(_rwPalQuantLeafNode *remainder, _rwPalQuantLeafNode *whole,
 
         RwRGBARealScale(&c1, &subset->ac, recipWeight1);
         RwRGBARealScale(&c2, &remainder->ac, recipWeight2);
-        c1.red -= c2.red;
-        c1.green -= c2.green;
-        c1.blue -= c2.blue;
-        c1.alpha -= c2.alpha;
+        RwRGBARealSub(&c1, &c1, &c2);
         remainder->var -=
             (c1.red * c1.red + c1.green * c1.green + c1.blue * c1.blue + c1.alpha * c1.alpha) /
             (recipWeight1 + recipWeight2);

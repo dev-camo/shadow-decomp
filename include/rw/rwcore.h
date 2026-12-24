@@ -703,45 +703,52 @@ typedef struct RwRGBAReal {
 } RwRGBAReal;
 CHECK_SIZEOF(RwRGBAReal, 0x10);
 
-/* converts a color with components 0 to 1 to bytes, rounding */
-#define RwRGBAFromRwRGBAReal(o, i)                                                                 \
+/* Converts a color with components 0 to 1 to bytes, rounding */
+#define RwRGBAFromRwRGBAReal(result, source)                                                       \
     do {                                                                                           \
-        RwInt32 rounded_;                                                                          \
-        rounded_ = (RwInt32)((i)->red * 255.0f + 0.5f);                                            \
-        (o)->red = (RwUInt8)rounded_;                                                              \
-        rounded_ = (RwInt32)((i)->green * 255.0f + 0.5f);                                          \
-        (o)->green = (RwUInt8)rounded_;                                                            \
-        rounded_ = (RwInt32)((i)->blue * 255.0f + 0.5f);                                           \
-        (o)->blue = (RwUInt8)rounded_;                                                             \
-        rounded_ = (RwInt32)((i)->alpha * 255.0f + 0.5f);                                          \
-        (o)->alpha = (RwUInt8)rounded_;                                                            \
+        RwInt32 quantize;                                                                          \
+                                                                                                   \
+        quantize = (RwInt32)((source)->red * 255.0f + 0.5f);                                       \
+        (result)->red = (RwUInt8)quantize;                                                         \
+        quantize = (RwInt32)((source)->green * 255.0f + 0.5f);                                     \
+        (result)->green = (RwUInt8)quantize;                                                       \
+        quantize = (RwInt32)((source)->blue * 255.0f + 0.5f);                                      \
+        (result)->blue = (RwUInt8)quantize;                                                        \
+        quantize = (RwInt32)((source)->alpha * 255.0f + 0.5f);                                     \
+        (result)->alpha = (RwUInt8)quantize;                                                       \
     } while (0)
 
-/* converts a color with byte components to components 0 to 1 */
-#define RwRGBARealFromRwRGBA(o, i)                                                                 \
+/* Converts a color with byte components to components 0 to 1 */
+#define RwRGBARealFromRwRGBA(result, source)                                                       \
     do {                                                                                           \
-        (o)->red = (RwReal)(i)->red * (1.0f / 255.0f);                                             \
-        (o)->green = (RwReal)(i)->green * (1.0f / 255.0f);                                         \
-        (o)->blue = (RwReal)(i)->blue * (1.0f / 255.0f);                                           \
-        (o)->alpha = (RwReal)(i)->alpha * (1.0f / 255.0f);                                         \
+        (result)->red = (RwReal)(source)->red * (1.0f / 255.0f);                                   \
+        (result)->green = (RwReal)(source)->green * (1.0f / 255.0f);                               \
+        (result)->blue = (RwReal)(source)->blue * (1.0f / 255.0f);                                 \
+        (result)->alpha = (RwReal)(source)->alpha * (1.0f / 255.0f);                               \
     } while (0)
 
-/* o = a * scale, by component */
-#define RwRGBARealScale(o, a, scale)                                                               \
+#define RwRGBARealScale(result, source, scalar)                                                    \
     do {                                                                                           \
-        (o)->red = (a)->red * (scale);                                                             \
-        (o)->green = (a)->green * (scale);                                                         \
-        (o)->blue = (a)->blue * (scale);                                                           \
-        (o)->alpha = (a)->alpha * (scale);                                                         \
+        (result)->red = (source)->red * (scalar);                                                  \
+        (result)->green = (source)->green * (scalar);                                              \
+        (result)->blue = (source)->blue * (scalar);                                                \
+        (result)->alpha = (source)->alpha * (scalar);                                              \
     } while (0)
 
-/* o = a + b, by component */
-#define RwRGBARealAdd(o, a, b)                                                                     \
+#define RwRGBARealAdd(result, source1, source2)                                                    \
     do {                                                                                           \
-        (o)->red = (a)->red + (b)->red;                                                            \
-        (o)->green = (a)->green + (b)->green;                                                      \
-        (o)->blue = (a)->blue + (b)->blue;                                                         \
-        (o)->alpha = (a)->alpha + (b)->alpha;                                                      \
+        (result)->red = (source1)->red + (source2)->red;                                           \
+        (result)->green = (source1)->green + (source2)->green;                                     \
+        (result)->blue = (source1)->blue + (source2)->blue;                                        \
+        (result)->alpha = (source1)->alpha + (source2)->alpha;                                     \
+    } while (0)
+
+#define RwRGBARealSub(result, source1, source2)                                                    \
+    do {                                                                                           \
+        (result)->red = (source1)->red - (source2)->red;                                           \
+        (result)->green = (source1)->green - (source2)->green;                                     \
+        (result)->blue = (source1)->blue - (source2)->blue;                                        \
+        (result)->alpha = (source1)->alpha - (source2)->alpha;                                     \
     } while (0)
 
 /* A 16.16 fixed point number */

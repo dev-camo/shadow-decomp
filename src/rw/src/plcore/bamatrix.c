@@ -68,11 +68,11 @@ static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src) {
     if (vOuter.x > 0.0f) {
         if (vOuter.y > 0.0f) {
             if (vOuter.z > 0.0f) {
-                vInner.x = up.x * at.x + up.y * at.y + up.z * at.z;
+                vInner.x = RwV3dDotProduct(&up, &at);
                 vInner.x = RwRealAbs(vInner.x);
-                vInner.y = at.x * right.x + at.y * right.y + at.z * right.z;
+                vInner.y = RwV3dDotProduct(&at, &right);
                 vInner.y = RwRealAbs(vInner.y);
-                vInner.z = right.x * up.x + right.y * up.y + right.z * up.z;
+                vInner.z = RwV3dDotProduct(&right, &up);
                 vInner.z = RwRealAbs(vInner.z);
                 if (vInner.x < vInner.y) {
                     if (vInner.x < vInner.z) {
@@ -109,13 +109,9 @@ static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src) {
         vpW = &right;
     }
 
-    vpW->x = vpU->y * vpV->z - vpU->z * vpV->y;
-    vpW->y = vpU->z * vpV->x - vpU->x * vpV->z;
-    vpW->z = vpU->x * vpV->y - vpU->y * vpV->x;
+    RwV3dCrossProduct(vpW, vpU, vpV);
     RwV3dNormalizeRecip(recip, vpW, vpW);
-    vpV->x = vpW->y * vpU->z - vpW->z * vpU->y;
-    vpV->y = vpW->z * vpU->x - vpW->x * vpU->z;
-    vpV->z = vpW->x * vpU->y - vpW->y * vpU->x;
+    RwV3dCrossProduct(vpV, vpW, vpU);
     RwV3dNormalizeRecip(recip, vpV, vpV);
 
     dst->right = right;
@@ -138,10 +134,9 @@ static RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src)
     dst->at.x = src->right.z;
     dst->at.y = src->up.z;
     dst->at.z = src->at.z;
-    dst->pos.x =
-        -(src->pos.x * src->right.x + src->pos.y * src->right.y + src->pos.z * src->right.z);
-    dst->pos.y = -(src->pos.x * src->up.x + src->pos.y * src->up.y + src->pos.z * src->up.z);
-    dst->pos.z = -(src->pos.x * src->at.x + src->pos.y * src->at.y + src->pos.z * src->at.z);
+    dst->pos.x = -RwV3dDotProduct(&src->pos, &src->right);
+    dst->pos.y = -RwV3dDotProduct(&src->pos, &src->up);
+    dst->pos.z = -RwV3dDotProduct(&src->pos, &src->at);
     dst->flags = rwMATRIXTYPEORTHONORMAL;
     return dst;
 }
@@ -182,11 +177,9 @@ static RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src) {
 RwReal _rwMatrixDeterminant(const RwMatrix *matrix) {
     RwV3d cross;
 
-    cross.x = matrix->up.y * matrix->at.z - matrix->up.z * matrix->at.y;
-    cross.y = matrix->up.z * matrix->at.x - matrix->up.x * matrix->at.z;
-    cross.z = matrix->up.x * matrix->at.y - matrix->up.y * matrix->at.x;
+    RwV3dCrossProduct(&cross, &matrix->up, &matrix->at);
 
-    return cross.x * matrix->right.x + cross.y * matrix->right.y + cross.z * matrix->right.z;
+    return RwV3dDotProduct(&cross, &matrix->right);
 }
 
 /* The sum of the squared dot products of the matrix's axes */
@@ -196,11 +189,11 @@ RwReal _rwMatrixOrthogonalError(const RwMatrix *matrix) {
     const RwV3d *mz = &matrix->at;
     RwV3d dot;
 
-    dot.x = my->x * mz->x + my->y * mz->y + my->z * mz->z;
-    dot.y = mz->x * mx->x + mz->y * mx->y + mz->z * mx->z;
-    dot.z = mx->x * my->x + mx->y * my->y + mx->z * my->z;
+    dot.x = RwV3dDotProduct(my, mz);
+    dot.y = RwV3dDotProduct(mz, mx);
+    dot.z = RwV3dDotProduct(mx, my);
 
-    return dot.x * dot.x + dot.y * dot.y + dot.z * dot.z;
+    return RwV3dDotProduct(&dot, &dot);
 }
 
 /* The sum of the squared errors of the matrix's axis lengths squared from one */
@@ -210,11 +203,11 @@ RwReal _rwMatrixNormalError(const RwMatrix *matrix) {
     const RwV3d *z = &matrix->at;
     RwV3d dot;
 
-    dot.x = x->x * x->x + x->y * x->y + x->z * x->z - 1.0f;
-    dot.y = y->x * y->x + y->y * y->y + y->z * y->z - 1.0f;
-    dot.z = z->x * z->x + z->y * z->y + z->z * z->z - 1.0f;
+    dot.x = RwV3dDotProduct(x, x) - 1.0f;
+    dot.y = RwV3dDotProduct(y, y) - 1.0f;
+    dot.z = RwV3dDotProduct(z, z) - 1.0f;
 
-    return dot.x * dot.x + dot.y * dot.y + dot.z * dot.z;
+    return RwV3dDotProduct(&dot, &dot);
 }
 
 /* The deviation of a matrix from the identity: the squared deviations of each axis and
@@ -238,7 +231,7 @@ RwReal _rwMatrixIdentityError(const RwMatrix *matrix) {
     error_z = mz->z - 1.0f;
     error_z = mz->x * mz->x + mz->y * mz->y + error_z * error_z;
 
-    error_w = mw->x * mw->x + mw->y * mw->y + mw->z * mw->z;
+    error_w = RwV3dDotProduct(mw, mw);
 
     return error_x + error_y + error_z + error_w;
 }
@@ -404,20 +397,14 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
     vLeading.x = 1.0f - unitAxis->x * unitAxis->x;
     vLeading.y = 1.0f - unitAxis->y * unitAxis->y;
     vLeading.z = 1.0f - unitAxis->z * unitAxis->z;
-    vLeading.x *= oneMinusCosine;
-    vLeading.y *= oneMinusCosine;
-    vLeading.z *= oneMinusCosine;
+    RwV3dScale(&vLeading, &vLeading, oneMinusCosine);
 
     vScaled.x = unitAxis->y * unitAxis->z;
     vScaled.y = unitAxis->z * unitAxis->x;
     vScaled.z = unitAxis->x * unitAxis->y;
-    vScaled.x *= oneMinusCosine;
-    vScaled.y *= oneMinusCosine;
-    vScaled.z *= oneMinusCosine;
+    RwV3dScale(&vScaled, &vScaled, oneMinusCosine);
 
-    vCrossed.x = unitAxis->x * sine;
-    vCrossed.y = unitAxis->y * sine;
-    vCrossed.z = unitAxis->z * sine;
+    RwV3dScale(&vCrossed, unitAxis, sine);
 
     mRotate.right.x = 1.0f - vLeading.x;
     mRotate.right.y = vScaled.z + vCrossed.z;
@@ -494,12 +481,8 @@ RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType co
         matrix->right.x *= scale->x;
         matrix->right.y *= scale->x;
         matrix->right.z *= scale->x;
-        matrix->up.x *= scale->y;
-        matrix->up.y *= scale->y;
-        matrix->up.z *= scale->y;
-        matrix->at.x *= scale->z;
-        matrix->at.y *= scale->z;
-        matrix->at.z *= scale->z;
+        RwV3dScale(&matrix->up, &matrix->up, scale->y);
+        RwV3dScale(&matrix->at, &matrix->at, scale->z);
         break;
     case rwCOMBINEPOSTCONCAT:
         matrix->right.x *= scale->x;
@@ -542,9 +525,7 @@ RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwOpComb
                          translation->z * matrix->at.z;
         break;
     case rwCOMBINEPOSTCONCAT:
-        matrix->pos.x += translation->x;
-        matrix->pos.y += translation->y;
-        matrix->pos.z += translation->z;
+        RwV3dAdd(&matrix->pos, &matrix->pos, translation);
         break;
     default:
         RWERRORCORE((E_RW_BADPARAM, "Invalid combination type"));

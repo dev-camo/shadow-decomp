@@ -544,9 +544,7 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera) {
                 vCorner.x = base[plpPlanes[i].closestX].x;
                 vCorner.y = base[plpPlanes[i].closestY].y;
                 vCorner.z = base[plpPlanes[i].closestZ].z;
-                sbSide.nReal = vCorner.x * plpPlanes[i].plane.normal.x +
-                               vCorner.y * plpPlanes[i].plane.normal.y +
-                               vCorner.z * plpPlanes[i].plane.normal.z -
+                sbSide.nReal = RwV3dDotProduct(&vCorner, &plpPlanes[i].plane.normal) -
                                plpPlanes[i].plane.distance;
 
                 outside = sbSide.nInt > 0;

@@ -59,9 +59,7 @@ static void WorldForAllTriIntsecLine(RpWorld *world, RpIntersection *intersectio
     RpCollisionTriangle collTri;
 
     worldIt.start = intersection->t.line.start;
-    worldIt.delta.x = intersection->t.line.end.x - intersection->t.line.start.x;
-    worldIt.delta.y = intersection->t.line.end.y - intersection->t.line.start.y;
-    worldIt.delta.z = intersection->t.line.end.z - intersection->t.line.start.z;
+    RwV3dSub(&worldIt.delta, &intersection->t.line.end, &intersection->t.line.start);
     worldIt.recip.x = (0.0f != worldIt.delta.x) ? 1.0f / worldIt.delta.x : 0.0f;
     worldIt.recip.y = (0.0f != worldIt.delta.y) ? 1.0f / worldIt.delta.y : 0.0f;
     worldIt.recip.z = (0.0f != worldIt.delta.z) ? 1.0f / worldIt.delta.z : 0.0f;
@@ -71,9 +69,7 @@ static void WorldForAllTriIntsecLine(RpWorld *world, RpIntersection *intersectio
         RwRealMax2(RwRealAbs(intersection->t.line.start.y), RwRealAbs(intersection->t.line.end.y));
     worldIt.padding.z =
         RwRealMax2(RwRealAbs(intersection->t.line.start.z), RwRealAbs(intersection->t.line.end.z));
-    worldIt.padding.x = 1e-6f * worldIt.padding.x;
-    worldIt.padding.y = 1e-6f * worldIt.padding.y;
-    worldIt.padding.z = 1e-6f * worldIt.padding.z;
+    RwV3dScale(&worldIt.padding, &worldIt.padding, 1e-6f);
 
     worldIt.stack[0].sector = world->rootSector;
     worldIt.stack[0].pa = 0.0f;
@@ -272,16 +268,10 @@ static void WorldForAllTriIntsecLine(RpWorld *world, RpIntersection *intersectio
                 v2 = &vertices[triangle->vertIndex[2]];
 
                 /* the line-triangle test of RenderWare's intersection toolkit */
-                edge1.x = v1->x - v0->x;
-                edge1.y = v1->y - v0->y;
-                edge1.z = v1->z - v0->z;
-                edge2.x = v2->x - v0->x;
-                edge2.y = v2->y - v0->y;
-                edge2.z = v2->z - v0->z;
-                pVec.x = worldIt.delta.y * edge2.z - worldIt.delta.z * edge2.y;
-                pVec.y = worldIt.delta.z * edge2.x - worldIt.delta.x * edge2.z;
-                pVec.z = worldIt.delta.x * edge2.y - worldIt.delta.y * edge2.x;
-                det = edge1.x * pVec.x + edge1.y * pVec.y + edge1.z * pVec.z;
+                RwV3dSub(&edge1, v1, v0);
+                RwV3dSub(&edge2, v2, v0);
+                RwV3dCrossProduct(&pVec, &worldIt.delta, &edge2);
+                det = RwV3dDotProduct(&edge1, &pVec);
                 result = det > 1e-8f;
                 if (result) {
                     RwReal lo;
@@ -290,22 +280,17 @@ static void WorldForAllTriIntsecLine(RpWorld *world, RpIntersection *intersectio
 
                     lo = -det * 1e-5f;
                     hi = det - lo;
-                    tVec.x = worldIt.start.x - v0->x;
-                    tVec.y = worldIt.start.y - v0->y;
-                    tVec.z = worldIt.start.z - v0->z;
-                    u = tVec.x * pVec.x + tVec.y * pVec.y + tVec.z * pVec.z;
+                    RwV3dSub(&tVec, &worldIt.start, v0);
+                    u = RwV3dDotProduct(&tVec, &pVec);
                     result = (u >= lo) && (u <= hi);
                     if (result) {
                         RwReal v;
 
-                        qVec.x = tVec.y * edge1.z - tVec.z * edge1.y;
-                        qVec.y = tVec.z * edge1.x - tVec.x * edge1.z;
-                        qVec.z = tVec.x * edge1.y - tVec.y * edge1.x;
-                        v = worldIt.delta.x * qVec.x + worldIt.delta.y * qVec.y +
-                            worldIt.delta.z * qVec.z;
+                        RwV3dCrossProduct(&qVec, &tVec, &edge1);
+                        v = RwV3dDotProduct(&worldIt.delta, &qVec);
                         result = (v >= lo) && (u + v <= hi);
                         if (result) {
-                            distance = edge2.x * qVec.x + edge2.y * qVec.y + edge2.z * qVec.z;
+                            distance = RwV3dDotProduct(&edge2, &qVec);
                             result = (distance >= lo) && (distance <= hi);
                             if (result) {
                                 distance /= det;
@@ -324,21 +309,11 @@ static void WorldForAllTriIntsecLine(RpWorld *world, RpIntersection *intersectio
                     collTri.vertices[0] = v0;
                     collTri.vertices[1] = v1;
                     collTri.vertices[2] = v2;
-                    a.x = v1->x - v0->x;
-                    a.y = v1->y - v0->y;
-                    a.z = v1->z - v0->z;
-                    b.x = v2->x - v0->x;
-                    b.y = v2->y - v0->y;
-                    b.z = v2->z - v0->z;
-                    collTri.normal.x = a.y * b.z - a.z * b.y;
-                    collTri.normal.y = a.z * b.x - a.x * b.z;
-                    collTri.normal.z = a.x * b.y - a.y * b.x;
-                    recipLength = _rwInvSqrt(collTri.normal.x * collTri.normal.x +
-                                             collTri.normal.y * collTri.normal.y +
-                                             collTri.normal.z * collTri.normal.z);
-                    collTri.normal.x *= recipLength;
-                    collTri.normal.y *= recipLength;
-                    collTri.normal.z *= recipLength;
+                    RwV3dSub(&a, v1, v0);
+                    RwV3dSub(&b, v2, v0);
+                    RwV3dCrossProduct(&collTri.normal, &a, &b);
+                    recipLength = _rwInvSqrt(RwV3dDotProduct(&collTri.normal, &collTri.normal));
+                    RwV3dScale(&collTri.normal, &collTri.normal, recipLength);
                     if (callback(intersection, sector, &collTri, distance, data) == NULL) {
                         return;
                     }
@@ -407,21 +382,11 @@ static void WorldForAllTriIntsecBBox(RpWorld *world, RpIntersection *intersectio
                 collTri.vertices[0] = v0;
                 collTri.vertices[1] = v1;
                 collTri.vertices[2] = v2;
-                a.x = v1->x - v0->x;
-                a.y = v1->y - v0->y;
-                a.z = v1->z - v0->z;
-                b.x = v2->x - v0->x;
-                b.y = v2->y - v0->y;
-                b.z = v2->z - v0->z;
-                collTri.normal.x = a.y * b.z - a.z * b.y;
-                collTri.normal.y = a.z * b.x - a.x * b.z;
-                collTri.normal.z = a.x * b.y - a.y * b.x;
-                recipLength = _rwInvSqrt(collTri.normal.x * collTri.normal.x +
-                                         collTri.normal.y * collTri.normal.y +
-                                         collTri.normal.z * collTri.normal.z);
-                collTri.normal.x *= recipLength;
-                collTri.normal.y *= recipLength;
-                collTri.normal.z *= recipLength;
+                RwV3dSub(&a, v1, v0);
+                RwV3dSub(&b, v2, v0);
+                RwV3dCrossProduct(&collTri.normal, &a, &b);
+                recipLength = _rwInvSqrt(RwV3dDotProduct(&collTri.normal, &collTri.normal));
+                RwV3dScale(&collTri.normal, &collTri.normal, recipLength);
                 if (callback(intersection, sector, &collTri, 0.0f, data) == NULL) {
                     return;
                 }
@@ -528,26 +493,13 @@ static void WorldForAllTriIntsecSphere(RpWorld *world, const RwSphere *sphere,
                     RwReal recipLength;
                     RwV3d offset;
 
-                    a.x = v1->x - v0->x;
-                    a.y = v1->y - v0->y;
-                    a.z = v1->z - v0->z;
-                    b.x = v2->x - v0->x;
-                    b.y = v2->y - v0->y;
-                    b.z = v2->z - v0->z;
-                    collTri.normal.x = a.y * b.z - a.z * b.y;
-                    collTri.normal.y = a.z * b.x - a.x * b.z;
-                    collTri.normal.z = a.x * b.y - a.y * b.x;
-                    recipLength = _rwInvSqrt(collTri.normal.x * collTri.normal.x +
-                                             collTri.normal.y * collTri.normal.y +
-                                             collTri.normal.z * collTri.normal.z);
-                    collTri.normal.x *= recipLength;
-                    collTri.normal.y *= recipLength;
-                    collTri.normal.z *= recipLength;
-                    offset.x = sphere->center.x - v0->x;
-                    offset.y = sphere->center.y - v0->y;
-                    offset.z = sphere->center.z - v0->z;
-                    distance = offset.x * collTri.normal.x + offset.y * collTri.normal.y +
-                               offset.z * collTri.normal.z;
+                    RwV3dSub(&a, v1, v0);
+                    RwV3dSub(&b, v2, v0);
+                    RwV3dCrossProduct(&collTri.normal, &a, &b);
+                    recipLength = _rwInvSqrt(RwV3dDotProduct(&collTri.normal, &collTri.normal));
+                    RwV3dScale(&collTri.normal, &collTri.normal, recipLength);
+                    RwV3dSub(&offset, &sphere->center, v0);
+                    distance = RwV3dDotProduct(&offset, &collTri.normal);
                 } else if (!RtIntersectionSphereTriangle(sphere, v0, v1, v2, &collTri.normal,
                                                          &distance)) {
                     continue;

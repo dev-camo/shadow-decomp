@@ -361,21 +361,11 @@ void _rpAtomicResyncInterpolatedSphere(RpAtomic *atomic) {
         atomic->boundingSphere.radius = startMorphTarget->boundingSphere.radius +
                                         scale * (endMorphTarget->boundingSphere.radius -
                                                  startMorphTarget->boundingSphere.radius);
-        atomic->boundingSphere.center.x =
-            endMorphTarget->boundingSphere.center.x - startMorphTarget->boundingSphere.center.x;
-        atomic->boundingSphere.center.y =
-            endMorphTarget->boundingSphere.center.y - startMorphTarget->boundingSphere.center.y;
-        atomic->boundingSphere.center.z =
-            endMorphTarget->boundingSphere.center.z - startMorphTarget->boundingSphere.center.z;
-        atomic->boundingSphere.center.x = atomic->boundingSphere.center.x * scale;
-        atomic->boundingSphere.center.y = atomic->boundingSphere.center.y * scale;
-        atomic->boundingSphere.center.z = atomic->boundingSphere.center.z * scale;
-        atomic->boundingSphere.center.x =
-            atomic->boundingSphere.center.x + startMorphTarget->boundingSphere.center.x;
-        atomic->boundingSphere.center.y =
-            atomic->boundingSphere.center.y + startMorphTarget->boundingSphere.center.y;
-        atomic->boundingSphere.center.z =
-            atomic->boundingSphere.center.z + startMorphTarget->boundingSphere.center.z;
+        RwV3dSub(&atomic->boundingSphere.center, &endMorphTarget->boundingSphere.center,
+                 &startMorphTarget->boundingSphere.center);
+        RwV3dScale(&atomic->boundingSphere.center, &atomic->boundingSphere.center, scale);
+        RwV3dAdd(&atomic->boundingSphere.center, &atomic->boundingSphere.center,
+                 &startMorphTarget->boundingSphere.center);
     }
     interpolator->flags &= ~rpINTERPOLATORDIRTYSPHERE;
     atomic->object.object.privateFlags |= rpATOMICSPHEREDIRTY;
@@ -402,12 +392,9 @@ RwSphere *RpAtomicGetWorldBoundingSphere(RpAtomic *atomic) {
                             matrix);
         if ((matrix->flags & rwMATRIXTYPEORTHONORMAL) != rwMATRIXTYPEORTHONORMAL) {
             /* a scaled frame scales the radius by its longest axis */
-            atomicXScale2 = matrix->right.x * matrix->right.x + matrix->right.y * matrix->right.y +
-                            matrix->right.z * matrix->right.z;
-            atomicYScale2 = matrix->up.x * matrix->up.x + matrix->up.y * matrix->up.y +
-                            matrix->up.z * matrix->up.z;
-            atomicZScale2 = matrix->at.x * matrix->at.x + matrix->at.y * matrix->at.y +
-                            matrix->at.z * matrix->at.z;
+            atomicXScale2 = RwV3dDotProduct(&matrix->right, &matrix->right);
+            atomicYScale2 = RwV3dDotProduct(&matrix->up, &matrix->up);
+            atomicZScale2 = RwV3dDotProduct(&matrix->at, &matrix->at);
             atomic->worldBoundingSphere.radius =
                 atomic->boundingSphere.radius *
                 _rwSqrt(RwRealMax3(atomicXScale2, atomicYScale2, atomicZScale2));
