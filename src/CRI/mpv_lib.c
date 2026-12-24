@@ -46,7 +46,23 @@ const Char8 MPVLIB_version_str[] =
     "\nCRI MPV/GC Ver.1.958 Build:Feb 28 2005 19:36:10\n\0Append: MW2407 GC20Apr2004Patch2\n";
 
 static const Sint32 mpvlib_cond_dfl[MPVLIB_COND_NUM + 1] = {
-    0, 1, 1, 0, 0, 0, 3, 0x7FFFFFFF, (Sint32)MPV_MbCbFn, 0, 0, 0, 0, 0, 0, 0, MPVLIB_COND_GUARD,
+    0,                     /* 0 */
+    1,                     /* MPV_COND_ERR_RECOVER */
+    1,                     /* 2 */
+    0,                     /* MPV_COND_FAST_HALFPEL */
+    0,                     /* MPV_COND_IPIC_ONLY */
+    0,                     /* MPV_COND_ADJUST_Y16 */
+    MPV_BUFFMT_PLN_YCC420, /* MPV_COND_BUFFMT */
+    0x7FFFFFFF,            /* MPV_COND_MBCB_INTERVAL */
+    (Sint32)MPV_MbCbFn,    /* MPV_COND_MBCB_FN */
+    0,                     /* MPV_COND_MBCB_OBJ */
+    0,                     /* 10 */
+    0,                     /* 11 */
+    0,                     /* 12 */
+    0,                     /* 13 */
+    0,                     /* 14 */
+    0,                     /* 15 */
+    MPVLIB_COND_GUARD,
 };
 
 const Sint32 mpvlib_siz_mpvwork = sizeof(MPVLIB_WORK);
@@ -385,7 +401,7 @@ static MPV_OBJ *mpvlib_InitHn(MPV_OBJ *mpv) {
     mpv->dcprec = 0;
     mpv->intra_func = MPVABDEC_IntraBlock;
     mpv->nintra_func = MPVABDEC_NintraBlock;
-    mpv->x1344 = mpv->cond[7];
+    mpv->mbcb_cnt = mpv->cond[MPV_COND_MBCB_INTERVAL];
     for (i = 0; i < 4; i++) {
         MPV_SetUsrSj(mpv, i, NULL, NULL, NULL);
     }

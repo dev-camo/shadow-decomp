@@ -18,7 +18,8 @@ typedef struct {
 } MPVCMC_REF;
 CHECK_SIZEOF(MPVCMC_REF, 0x8);
 
-/* an output block table: chroma block count (-1: none) and the six block descriptors */
+/* An output block table: a count that is set (MPVCMC_SetCcnt) but not read in this game, and the
+ * six block descriptors. */
 typedef struct {
     Sint32 ccnt;      /* 0x00 */
     MPVCMC_REF oi[6]; /* 0x04 */
@@ -217,7 +218,7 @@ struct MPV_OBJ {
     MPVCMC_OUTBLK ob;    /* 0x154 */
     Sint32 stat;         /* 0x188 */
     Sint32 x18c;         /* 0x18C */
-    Sint32 cond[16];     /* 0x190 [3] diagonal half-pel by V2 (mpv_umc), [5] chroma (mpv_cmc) */
+    Sint32 cond[16];     /* 0x190 MPV_COND_* */
     MPV_PICATR picatr;   /* 0x1D0 */
     MPVERR_INF errinf;   /* 0x250 */
     MPV_FRM frm;         /* 0x264 */
@@ -264,7 +265,7 @@ struct MPV_OBJ {
     MPV_BLKDEC_FUNC intra_func;  /* 0x1338 */
     MPV_BLKDEC_FUNC nintra_func; /* 0x133C */
     Sint32 x1340;                /* 0x1340 */
-    Sint32 x1344;                /* 0x1344 copy of cond[7] */
+    Sint32 mbcb_cnt;             /* 0x1344 macroblocks until the call of MPV_COND_MBCB_FN */
     Sint8 *dctbl_y;              /* 0x1348 intra DC size tables */
     Sint8 *dctbl_c;              /* 0x134C */
     void *m2v;                   /* 0x1350 */
@@ -306,6 +307,25 @@ CHECK_SIZEOF(MPV_IXA, 0x1C60);
 #define MPV_DLM_END 0x80
 /* classes that bound a picture: picture, GOP, sequence header and sequence end */
 #define MPV_DLM_PIC_BOUND (MPV_DLM_PIC | MPV_DLM_GOP | MPV_DLM_SEQ | MPV_DLM_END)
+
+/* The numbers of a decoder handle's conditions (MPV_SetCond). The names are inferred. 3 to 5 follow
+ * the functions of CRI's player that set them: mwPlySetFastHalfpel, mwPlySetIpicOnly and
+ * mwPlySetAdjustY16. Only the PlayStation 2 release has these functions, and an unstripped PS2
+ * binary of Sonic Heroes has their names. The other names follow what the code does with the
+ * condition. A number that is missing here has no use in this game. */
+#define MPV_COND_ERR_RECOVER 1 /* after an error, go on at the next start code */
+/* 1: diagonal half-pel vectors take the function for vertical ones (mpvumc_InitOneRef) */
+#define MPV_COND_FAST_HALFPEL 3
+/* selects the function for intra macroblocks; both functions are the same here */
+#define MPV_COND_IPIC_ONLY 4
+#define MPV_COND_ADJUST_Y16 5 /* has no effect here, see MPVCMC_SetCcnt */
+#define MPV_COND_BUFFMT 6     /* kind of picture buffer, the same numbers as SFD_BUFFMT_* (sfd.h) */
+/* function to call after every so many macroblocks, and its argument */
+#define MPV_COND_MBCB_INTERVAL 7
+#define MPV_COND_MBCB_FN 8
+#define MPV_COND_MBCB_OBJ 9
+
+#define MPV_BUFFMT_PLN_YCC420 3 /* MPV_COND_BUFFMT */
 
 /* picture_coding_type */
 #define MPV_PTYPE_I 1

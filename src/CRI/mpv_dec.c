@@ -98,11 +98,11 @@ static Sint32 mpvdec_MotionSub(MPV_OBJ *mpv, MPV_MV *mv, Sint32 *vec, Sint32 *pr
         (mpv)->cbp_code = 0;                                                                       \
     }
 
-/* the per-macroblock callback (cond[8](cond[9]) every cond[7] macroblocks) */
+/* calls the function of MPV_COND_MBCB_FN after every MPV_COND_MBCB_INTERVAL macroblocks */
 #define MPVDEC_MBCB(mpv)                                                                           \
-    if (--(mpv)->x1344 <= 0) {                                                                     \
-        (mpv)->x1344 = (mpv)->cond[7];                                                             \
-        ((void (*)(Sint32))(mpv)->cond[8])((mpv)->cond[9]);                                        \
+    if (--(mpv)->mbcb_cnt <= 0) {                                                                  \
+        (mpv)->mbcb_cnt = (mpv)->cond[MPV_COND_MBCB_INTERVAL];                                     \
+        ((void (*)(Sint32))(mpv)->cond[MPV_COND_MBCB_FN])((mpv)->cond[MPV_COND_MBCB_OBJ]);         \
     }
 
 /* once at most MPVDEC_REFILL_SIZE bytes of the chunk remain, return the consumed part and go on

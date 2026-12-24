@@ -11,8 +11,8 @@
 
 typedef void (*MPVUMC_MCFUNC)(MPVMC *mc);
 
-/* the functions for a block by [cond[3]][vertical half][horizontal half]: 8x8 for chroma, 16x16 for
- * luma */
+/* the functions for a block by [MPV_COND_FAST_HALFPEL][vertical half][horizontal half]: 8x8 for
+ * chroma, 16x16 for luma */
 static MPVUMC_MCFUNC mpvumc_oneref[2][2][2];
 static MPVUMC_MCFUNC mpvumc_oneref_y[2][2][2];
 
@@ -223,8 +223,8 @@ void MPVUMC_Init(void) {
     mpvumc_InitOneRef();
 }
 
-/* The half-pel kernel tables of both block sizes; with cond[3] set the four-point entry is
- * replaced by the vertical kernel. */
+/* The half-pel kernel tables of both block sizes; with MPV_COND_FAST_HALFPEL the
+ * four-point entry is replaced by the vertical kernel. */
 static void mpvumc_InitOneRef(void) {
     mpvumc_oneref[0][0][0] = MPVMC08_OneRef1p_TuneC;
     mpvumc_oneref[0][0][1] = MPVMC08_OneRefH2_TuneC;
@@ -382,7 +382,7 @@ void MPVUMC_BiDirect(MPV_OBJ *mpv) {
 static void mpvumc_OneReadMb(MPV_OBJ *mpv, Uint8 *dst, Sint32 *ofs, MPV_RFB *rfb, MPV_MV *mv) {
     Sint32 cpitch = rfb->cpitch;
     Sint32 ypitch = rfb->ypitch;
-    Sint32 mode = mpv->cond[3];
+    Sint32 mode = mpv->cond[MPV_COND_FAST_HALFPEL];
     Sint32 vx;
     Sint32 vy;
     Sint32 cpos;

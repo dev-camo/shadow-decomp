@@ -29,8 +29,8 @@ static MPVHDEC_MCFUNC mc_intra_func[2][2][5];
 static MPVHDEC_MCFUNC mc_forward_func[2][5];
 static MPVHDEC_MCFUNC mc_backward_func[2][5];
 
-/* motion compensation functions by [cond[6] != 3][picture type], the intra ones also by cond[4]
- * (MPVHDEC_Init) */
+/* motion compensation functions by [MPV_COND_BUFFMT != MPV_BUFFMT_PLN_YCC420][picture type],
+ * the intra ones also by MPV_COND_IPIC_ONLY (MPVHDEC_Init) */
 static MPVHDEC_MCFUNC mc_bidirect_func[2][5];
 
 /* Byte position of the first bit not yet read after `nbit` bits of the window (rounded up to a
@@ -374,8 +374,8 @@ static Sint32 mpvhdec_DecPscSj(MPV_OBJ *mpv, SJ sj) {
         mpv->bwd.shift = 27 - r_size;
         mpv->bwd.f = 1 << r_size;
     }
-    c6 = (mpv->cond[6] == 3) ? 0 : 1;
-    c4 = mpv->cond[4];
+    c6 = (mpv->cond[MPV_COND_BUFFMT] == MPV_BUFFMT_PLN_YCC420) ? 0 : 1;
+    c4 = mpv->cond[MPV_COND_IPIC_ONLY];
     mpv->intra_blocks = MPVCDEC_IntraBlocks;
     mpv->nintra_blocks = MPVCDEC_NintraBlocks;
     mpv->dec_mbs_func = dec_mbs_func[type];
@@ -586,7 +586,7 @@ Sint32 MPVHDEC_DecPicture(MPV_OBJ *mpv, SJ sj) {
     SJCK ck;
     Sint32 ret;
 
-    mpv->x1344 = mpv->cond[7];
+    mpv->mbcb_cnt = mpv->cond[MPV_COND_MBCB_INTERVAL];
     mpv->pic_errcnt = 0;
     do {
         ret = mpvhdec_RecoverSj(mpv, -1, sj);
@@ -612,16 +612,16 @@ Sint32 MPVHDEC_DecPicture(MPV_OBJ *mpv, SJ sj) {
     return 0;
 }
 
-/* Goes on to the next start code of a class in `mask`. Returns 0 when there is one, otherwise -2
- * (cond[1] == 0) or -3. An error that errflg shows is counted first, and with cond[1] == 0 it ends
- * the search.
+/* Goes on to the next start code of a class in `mask`. Returns 0 when there is one, otherwise -2,
+ * or -3 with MPV_COND_ERR_RECOVER. An error that errflg shows is counted first, and without
+ * MPV_COND_ERR_RECOVER it ends the search.
  * (PS2 0x198928) */
 static Sint32 mpvhdec_RecoverSj(MPV_OBJ *mpv, Sint32 mask, SJ sj) {
     Sint32 ret;
     Sint32 delim;
     Sint32 c1;
 
-    c1 = mpv->cond[1];
+    c1 = mpv->cond[MPV_COND_ERR_RECOVER];
     if (mpv->errflg != 0) {
         mpv->errflg = 0;
         mpv->nerr++;
