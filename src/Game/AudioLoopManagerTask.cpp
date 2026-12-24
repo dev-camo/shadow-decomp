@@ -43,21 +43,27 @@ UnkSoundList_801D3CC8::~UnkSoundList_801D3CC8() {
 }
 
 /* Bit 0x1 of a handle's field_0xB selects a position, and bit 0x4 the kept pointer over the copy;
- * a handle without bit 0x1 is passed with a null position. */
+ * a handle without bit 0x1 is passed with a null position. The handle is read through a reference
+ * to const: otherwise the compiler sign-extends field_0xA in front of each call, while the original
+ * passes the byte as it is (USA (GUPE8P) 0x801D4304). */
 void UnkSoundList_801D3CC8::fn_801D42B0(float) {
     for (std::list<UnkSoundHandle_801D3DC8>::iterator it = field_0x4.begin(); it != field_0x4.end();
          ++it) {
-        if (it->field_0xB & 1) {
-            if (it->field_0xB & 4) {
-                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), it->field_0x4,
-                            it->field_0x18, it->field_0x0, it->field_0x8, it->field_0xA, 2);
+        const UnkSoundHandle_801D3DC8 &handle = *it;
+
+        if (handle.field_0xB & 1) {
+            if (handle.field_0xB & 4) {
+                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), handle.field_0x4,
+                            handle.field_0x18, handle.field_0x0, handle.field_0x8, handle.field_0xA,
+                            2);
             } else {
-                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), it->field_0x4,
-                            &it->field_0xC, it->field_0x0, it->field_0x8, it->field_0xA, 2);
+                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), handle.field_0x4,
+                            &handle.field_0xC, handle.field_0x0, handle.field_0x8, handle.field_0xA,
+                            2);
             }
         } else {
-            fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), it->field_0x4, 0,
-                        it->field_0x0, it->field_0x8, it->field_0xA, 2);
+            fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), handle.field_0x4, 0,
+                        handle.field_0x0, handle.field_0x8, handle.field_0xA, 2);
         }
     }
 }

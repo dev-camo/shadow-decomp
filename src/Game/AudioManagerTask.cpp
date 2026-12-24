@@ -535,7 +535,7 @@ bool fn_801D54F4(UnkSoundManager_80053164 *manager, u16 id, const Vector3 *posit
 
 /* See fn_801D54F4 for the separate lookup ID. */
 bool fn_801D53C4(UnkSoundManager_80053164 *manager, u16 id, const Vector3 *position,
-                 const void *owner, const u16 arg4, s8 arg5, const s16 arg6) {
+                 const void *owner, const u16 arg4, const s8 arg5, const s16 arg6) {
     const u32 lookupId = id;
     if (lookupId == 0xFFFF) {
         return false;
