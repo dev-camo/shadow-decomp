@@ -7,7 +7,7 @@
 
 /* RenderWare skinning (plugin ID 0x116): the bone weights and indices of a geometry's vertices, the
  * matrices that take the skin to each bone, and the split of the skin's meshes into bone-limited
- * batches. */
+ * batches. rwcore.h says where the names come from. */
 
 #ifdef __cplusplus
 extern "C" {

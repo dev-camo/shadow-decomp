@@ -5,7 +5,7 @@
 #include "layout_check.h"
 
 /* RenderWare file system toolkit: file systems registered with a manager under a name and a
- * device name, and the files they open. */
+ * device name, and the files they open. rwcore.h says where the names come from. */
 
 #ifdef __cplusplus
 extern "C" {

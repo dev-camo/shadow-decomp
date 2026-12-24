@@ -12,14 +12,16 @@
 #include "layout_check.h"
 
 /* RenderWare Graphics 3.7 (stream chunk version 0x37002), linked into the game. Only what the
- * recovered RenderWare code uses is declared. Type and member names follow RenderWare's
- * conventions where the layout and the code correspond and are inferred from the code that uses
- * them otherwise. The functions and the global data have their original names where public sources
- * give them: the debug information of another GameCube game with this version of the library
+ * recovered RenderWare code uses is declared.
+ *
+ * This holds for the library's other headers and its source files too: records, their members,
+ * enumerations, functions and global data have their original names where public sources give them:
+ * the debug information of another GameCube game with this version of the library
  * (github.com/seilc/hidwarfs, the Ratatouille prototype of January 18, 2006), the symbol maps of
  * such games (seilc/rat, seilc/incredibles, seilc/rotu and bfbbdecomp/tssm) and, for what these
- * lack, symbol lists of other games. README.md credits all of them. The rest keeps placeholder
- * names. */
+ * lack, symbol lists of other games. docs/PROVENANCE.md credits all of them. The names of macros,
+ * of callback types and of the records that these sources lack follow RenderWare's conventions or
+ * are inferred from the code that uses them. Other functions and data keep placeholder names. */
 
 #ifdef __cplusplus
 extern "C" {

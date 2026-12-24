@@ -5,8 +5,7 @@
 #include "layout_check.h"
 
 /* RenderWare character set toolkit: a raster holding a built-in bitmap font, and printing strings
- * with it as 2D immediate mode quads. The two records below and their members have the names of a
- * debug build of another GameCube game with this version of the library. */
+ * with it as 2D immediate mode quads. rwcore.h says where the names come from. */
 
 #ifdef __cplusplus
 extern "C" {
