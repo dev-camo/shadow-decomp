@@ -1,17 +1,6 @@
 /* SaveCycle::MessageDrawTask (class name from RTTI, task name "SaveMessageDrawTask") and
  * UnkManager_80117514 (placeholder file/class name; original filename unknown). Definitions are
- * in reverse address order (-inline deferred).
- *
- * NonMatching in all three regions (GUPE8P, GUPJ8P, GUPP8P):
- * - fn_802E5220 differs in 6 words in its two entry->field_0x20 == 1 pad-bit tests (addi + lwzx
- *   via UnkObject_80051734::GetElement where the original emits add + lwz 0x30). The other 18
- *   functions match 100%.
- * - In .rodata the type name "SaveCycle::MessageDrawTask" stands in front of the task name
- *   "SaveMessageDrawTask" here and behind it in the original (USA 0x80506F2C).
- * - This object also carries linker-discarded weak template instantiations absent from the
- *   original object: boost::weak_ptr/shared_ptr/bad_weak_ptr/std::exception and the
- *   Singleton<UnkManager_80117514> and Singleton<UnkObject_80051734> accessors/statics, plus the
- *   two weak <cmath> sqrtf doubles at the start of .sdata2 (pulled in by FrameRotationAxes.h). */
+ * in reverse address order (-inline deferred). */
 #include "Game/UnkManager_80117514.h"
 
 /* Matching workaround: nothing here uses these two headers; they are included for the three axes
@@ -34,13 +23,28 @@
 #include "rw/rt2d.h"
 #include "rw/rwcore.h"
 
+typedef Sonicteam::System::Singleton<UnkManager_80117514,
+                                     Sonicteam::System::CreateStatic<UnkManager_80117514> >
+    UnkManagerSingleton_80117514;
+
+extern "C" {
+void fn_802E5570(UnkManager_80117514 *manager);
+void fn_802E56D4(UnkManager_80117514 *manager);
+}
+
 namespace SaveCycle {
 
 class MessageDrawTask : public Task {
   public:
-    MessageDrawTask(Task *parent);
-    virtual ~MessageDrawTask();
-    virtual void Update();
+    MessageDrawTask(Task *parent) : Task(parent) {
+        m_name = "SaveMessageDrawTask";
+        SetUpdateWhilePaused();
+    }
+    virtual ~MessageDrawTask() {}
+    virtual void Update(float dt) {
+        fn_802E56D4(UnkManagerSingleton_80117514::Instance());
+        fn_802E5570(UnkManagerSingleton_80117514::Instance());
+    }
 };
 CHECK_SIZEOF(MessageDrawTask, 0x28);
 
@@ -48,8 +52,22 @@ CHECK_SIZEOF(MessageDrawTask, 0x28);
 
 class UnkObject_802E5B74 {
   public:
-    UnkObject_802E5B74();
-    ~UnkObject_802E5B74();
+    UnkObject_802E5B74()
+        : field_0x8(-1), field_0xC(-2), field_0x14(0), field_0x18(0.0f), field_0x1C(0),
+          field_0x20(0.0f), field_0x24(0.0f), field_0x28(NULL), field_0x2C(1) {}
+
+    ~UnkObject_802E5B74() {
+        if (field_0x28 != NULL) {
+            field_0x28->Finish();
+            field_0x28 = NULL;
+        }
+    }
+
+    void fn_802E5220();
+    void UpdateFade();
+    void fn_802E4F60();
+    void fn_802E4C58() const;
+    void Reset();
 
     /* 0x00 */ boost::weak_ptr<TMessageDisp> m_message;
     /* 0x08 */ s32 field_0x8;
@@ -177,38 +195,8 @@ static RwRGBA s_borderColor = {0x10, 0x10, 0x80, 0xDC};
 static RwRGBA s_topLeftEdgeColor = {0x00, 0x00, 0x10, 0xDC};
 static RwRGBA s_bottomRightEdgeColor = {0x30, 0x30, 0xC8, 0xDC};
 
-typedef Sonicteam::System::Singleton<UnkManager_80117514,
-                                     Sonicteam::System::CreateStatic<UnkManager_80117514> >
-    UnkManagerSingleton_80117514;
-
-extern "C" {
-void fn_802E4C58(const UnkObject_802E5B74 *state);
-void fn_802E4F60(UnkObject_802E5B74 *state);
-void fn_802E5220(UnkObject_802E5B74 *state);
-void fn_802E5570(UnkManager_80117514 *manager);
-void fn_802E56D4(UnkManager_80117514 *manager);
-}
-
-void SaveCycle::MessageDrawTask::Update() {
-    fn_802E56D4(UnkManagerSingleton_80117514::Instance());
-    fn_802E5570(UnkManagerSingleton_80117514::Instance());
-}
-
-SaveCycle::MessageDrawTask::~MessageDrawTask() {}
-
-UnkObject_802E5B74::UnkObject_802E5B74()
-    : field_0x8(-1), field_0xC(-2), field_0x14(0), field_0x18(0.0f), field_0x1C(0),
-      field_0x20(0.0f), field_0x24(0.0f), field_0x28(NULL), field_0x2C(1) {}
-
 UnkManager_80117514::UnkManager_80117514() {
     field_0x0 = new UnkObject_802E5B74();
-}
-
-UnkObject_802E5B74::~UnkObject_802E5B74() {
-    if (field_0x28 != NULL) {
-        field_0x28->Finish();
-        field_0x28 = NULL;
-    }
 }
 
 UnkManager_80117514::~UnkManager_80117514() {
@@ -216,11 +204,6 @@ UnkManager_80117514::~UnkManager_80117514() {
         delete field_0x0;
         field_0x0 = NULL;
     }
-}
-
-SaveCycle::MessageDrawTask::MessageDrawTask(Task *parent) : Task(parent) {
-    m_name = "SaveMessageDrawTask";
-    SetUpdateWhilePaused();
 }
 
 extern "C" void fn_802E59A0(UnkManager_80117514 *manager) {
@@ -241,15 +224,7 @@ extern "C" void fn_802E5958(UnkManager_80117514 *manager) {
 
 extern "C" int fn_802E58B4(UnkManager_80117514 *manager, int id, int arg2, int arg3) {
     int result = 0;
-    if (id >= 0x45 && id <= 0x48) {
-        manager->field_0x0->field_0x8 = id;
-        manager->field_0x0->field_0x30 = arg2;
-        manager->field_0x0->field_0x34 = arg3;
-    } else if (manager->field_0x0->field_0x8 != manager->field_0x0->field_0xC) {
-        manager->field_0x0->field_0x8 = id;
-        manager->field_0x0->field_0x30 = arg2;
-        manager->field_0x0->field_0x34 = arg3;
-    }
+    fn_802E585C(manager, id, arg2, arg3);
 
     const UnkSaveMessageEntry *entry = &s_entries[id];
     if (entry->field_0x4 > 0 || entry->field_0x20 != 0) {
@@ -275,12 +250,7 @@ extern "C" void fn_802E585C(UnkManager_80117514 *manager, int id, int arg2, int 
 }
 
 extern "C" void fn_802E582C(UnkManager_80117514 *manager) {
-    UnkObject_802E5B74 *state = manager->field_0x0;
-    state->field_0x8 = -1;
-    state->field_0xC = -2;
-    state->field_0x2C = 1;
-    state->field_0x18 = 0.0f;
-    state->field_0x1C = 0;
+    manager->field_0x0->Reset();
 }
 
 extern "C" bool fn_802E5810(UnkManager_80117514 *manager) {
@@ -288,53 +258,13 @@ extern "C" bool fn_802E5810(UnkManager_80117514 *manager) {
 }
 
 extern "C" void fn_802E56D4(UnkManager_80117514 *manager) {
-    fn_802E5220(manager->field_0x0);
-    UnkObject_802E5B74 *state = manager->field_0x0;
-    if (state->field_0x2C == 0) {
-        if (state->field_0x24 <= 0.5f && state->field_0x18 <= 0.0f) {
-            return;
-        }
-        if (state->field_0x18 < 1.0f) {
-#if defined(VERSION_GUPE8P)
-            float dt = lbl_8057D6A0.field_0xC.field_0x14;
-#else
-            float dt = lbl_8057D6A0.field_0xC.field_0xC;
-#endif
-            if (dt <= 0.0f) {
-                dt = 1.0f / 60.0f;
-            }
-            state->field_0x18 += dt / 0.3f;
-            if (state->field_0x18 > 1.0f) {
-                state->field_0x18 = 1.0f;
-            }
-        }
-    } else {
-        if (state->field_0x1C <= 0) {
-            if (state->field_0x18 > 0.0f) {
-#if defined(VERSION_GUPE8P)
-                float dt = lbl_8057D6A0.field_0xC.field_0x14;
-#else
-                float dt = lbl_8057D6A0.field_0xC.field_0xC;
-#endif
-                if (dt <= 0.0f) {
-                    dt = 1.0f / 60.0f;
-                }
-                state->field_0x18 -= dt / 0.3f;
-                if (state->field_0x18 < 0.0f) {
-                    state->field_0x18 = 0.0f;
-                }
-            } else {
-                state->field_0xC = -2;
-            }
-        } else {
-            state->field_0x1C--;
-        }
-    }
+    manager->field_0x0->fn_802E5220();
+    manager->field_0x0->UpdateFade();
 }
 
 extern "C" void fn_802E5570(UnkManager_80117514 *manager) {
     if (manager->field_0x0->field_0x18 > 0.0f) {
-        fn_802E4C58(manager->field_0x0);
+        manager->field_0x0->fn_802E4C58();
     }
 
     if (manager->field_0x0->field_0x8 >= 0) {
@@ -367,20 +297,20 @@ extern "C" void fn_802E5570(UnkManager_80117514 *manager) {
         }
     }
 
-    fn_802E4F60(manager->field_0x0);
+    manager->field_0x0->fn_802E4F60();
     manager->field_0x0->field_0x8 = -1;
 }
 
-extern "C" void fn_802E5220(UnkObject_802E5B74 *state) {
-    if (state->field_0x18 < 1.0f || state->field_0x8 < 0 || state->field_0x2C != 0) {
+void UnkObject_802E5B74::fn_802E5220() {
+    if (field_0x18 < 1.0f || field_0x8 < 0 || field_0x2C != 0) {
         return;
     }
 
-    const UnkSaveMessageEntry *entry = &s_entries[state->field_0xC];
-    state->field_0x14 = 0;
+    const UnkSaveMessageEntry *entry = &s_entries[field_0xC];
+    field_0x14 = 0;
     if (entry->field_0x4 > 0) {
-        if (fn_80356260(1, state->field_0x30)) {
-            state->field_0x14 = entry->field_0x1C[state->field_0x10];
+        if (fn_80356260(1, field_0x30)) {
+            field_0x14 = entry->field_0x1C[field_0x10];
             fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE003, 0, NULL);
         } else if (entry->field_0xC != 0 && entry->field_0x4 > 1) {
             u32 masks[2][4] = {
@@ -388,42 +318,84 @@ extern "C" void fn_802E5220(UnkObject_802E5B74 *state) {
                 {0x00040040, 0x00080080, 0, 0},
             };
             if (UnkObjectSingleton_80051734::Instance()->TestPadMask(
-                    state->field_0x30, masks[entry->field_0xC - 1][0])) {
-                if (--state->field_0x10 < 0) {
-                    state->field_0x10 = 0;
+                    field_0x30, masks[entry->field_0xC - 1][0])) {
+                if (--field_0x10 < 0) {
+                    field_0x10 = 0;
                 } else {
                     fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, NULL);
                 }
             } else if (UnkObjectSingleton_80051734::Instance()->TestPadMask(
-                           state->field_0x30, masks[entry->field_0xC - 1][1])) {
-                if (++state->field_0x10 >= entry->field_0x4) {
-                    state->field_0x10 = entry->field_0x4 - 1;
+                           field_0x30, masks[entry->field_0xC - 1][1])) {
+                if (++field_0x10 >= entry->field_0x4) {
+                    field_0x10 = entry->field_0x4 - 1;
                 } else {
                     fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, NULL);
                 }
             }
         }
     } else if (entry->field_0x20 == 1) {
-        if ((UnkObjectSingleton_80051734::Instance()->GetElement(state->field_0x30).field_0x8 &
-             1) == 1) {
-            state->field_0x14 = entry->field_0x1C[0];
+        if ((UnkObjectSingleton_80051734::Instance()->GetPressedButtons(field_0x30) & 1) == 1) {
+            field_0x14 = entry->field_0x1C[0];
             fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE003, 0, NULL);
-        } else if ((UnkObjectSingleton_80051734::Instance()
-                        ->GetElement(state->field_0x30)
-                        .field_0x8 &
-                    2) == 2) {
-            state->field_0x14 = entry->field_0x1C[1];
+        } else if ((UnkObjectSingleton_80051734::Instance()->GetPressedButtons(field_0x30) & 2) ==
+                   2) {
+            field_0x14 = entry->field_0x1C[1];
             fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE004, 0, NULL);
         }
     } else if (entry->field_0x20 == 2) {
-        if (fn_80356260(0, state->field_0x30)) {
-            state->field_0x14 = entry->field_0x1C[0];
+        if (fn_80356260(0, field_0x30)) {
+            field_0x14 = entry->field_0x1C[0];
             fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE003, 0, NULL);
         }
     }
 }
 
-extern "C" void fn_802E4F60(UnkObject_802E5B74 *state) {
+/* Moves the message's fade on (name inferred). While the message is shown (field_0x2C is 0) it
+ * fades in within 0.3 seconds, once the delay in field_0x24 is over. Otherwise it waits field_0x1C
+ * calls, fades out and gives the message up. The compiler expanded it in fn_802E56D4; the PS2
+ * release (SLUS-21261) has it at 0x60A820 and the North American Xbox release at 0x2A5720. */
+void UnkObject_802E5B74::UpdateFade() {
+    if (field_0x2C == 0) {
+        if (field_0x24 <= 0.5f && field_0x18 <= 0.0f) {
+            return;
+        }
+        if (field_0x18 < 1.0f) {
+#if defined(VERSION_GUPE8P)
+            float dt = lbl_8057D6A0.field_0xC.field_0x14;
+#else
+            float dt = lbl_8057D6A0.field_0xC.field_0xC;
+#endif
+            if (dt <= 0.0f) {
+                dt = 1.0f / 60.0f;
+            }
+            field_0x18 += dt / 0.3f;
+            if (field_0x18 > 1.0f) {
+                field_0x18 = 1.0f;
+            }
+        }
+    } else if (field_0x1C <= 0) {
+        if (field_0x18 > 0.0f) {
+#if defined(VERSION_GUPE8P)
+            float dt = lbl_8057D6A0.field_0xC.field_0x14;
+#else
+            float dt = lbl_8057D6A0.field_0xC.field_0xC;
+#endif
+            if (dt <= 0.0f) {
+                dt = 1.0f / 60.0f;
+            }
+            field_0x18 -= dt / 0.3f;
+            if (field_0x18 < 0.0f) {
+                field_0x18 = 0.0f;
+            }
+        } else {
+            field_0xC = -2;
+        }
+    } else {
+        field_0x1C--;
+    }
+}
+
+void UnkObject_802E5B74::fn_802E4F60() {
 #if defined(VERSION_GUPE8P)
     float dt = (lbl_8057D6A0.field_0xC.field_0x14 <= 1.0f / 60.0f)
                    ? (1.0f / 60.0f)
@@ -433,16 +405,16 @@ extern "C" void fn_802E4F60(UnkObject_802E5B74 *state) {
                    ? (1.0f / 60.0f)
                    : lbl_8057D6A0.field_0xC.field_0xC;
 #endif
-    state->field_0x24 += dt;
-    if (state->field_0x18 < 1.0f || state->field_0xC < 0) {
+    field_0x24 += dt;
+    if (field_0x18 < 1.0f || field_0xC < 0) {
         return;
     }
-    state->field_0x20 -= dt;
+    field_0x20 -= dt;
 
-    boost::shared_ptr<TMessageDisp> message = state->m_message.lock();
+    boost::shared_ptr<TMessageDisp> message = m_message.lock();
     if (message.get() != NULL) {
         Rt2dBrush *brush = message->m_brush;
-        const UnkSaveMessageEntry *entry = &s_entries[state->field_0xC];
+        const UnkSaveMessageEntry *entry = &s_entries[field_0xC];
         Rt2dBrushSetRGBA(brush, &s_textColor, &s_textColor, &s_textColor, &s_textColor);
         message->field_0x70 = 2;
         message->field_0x64 = 0.05f;
@@ -494,7 +466,7 @@ extern "C" void fn_802E4F60(UnkObject_802E5B74 *state) {
             }
 
             for (s32 i = 0; i < entry->field_0x4; ++i) {
-                if (i != state->field_0x10) {
+                if (i != field_0x10) {
                     Rt2dBrushSetRGBA(brush, &s_unselectedColor, &s_unselectedColor,
                                      &s_unselectedColor, &s_unselectedColor);
                 } else {
@@ -510,8 +482,8 @@ extern "C" void fn_802E4F60(UnkObject_802E5B74 *state) {
     }
 }
 
-extern "C" void fn_802E4C58(const UnkObject_802E5B74 *state) {
-    s32 width = static_cast<u32>(299.0f * state->field_0x18);
+void UnkObject_802E5B74::fn_802E4C58() const {
+    s32 width = static_cast<u32>(299.0f * field_0x18);
     s32 left = 0x140 - width;
     s32 top = 0x46;
     s32 height = 0x14A;
@@ -565,4 +537,18 @@ extern "C" void fn_802E4C58(const UnkObject_802E5B74 *state) {
         verts[i].emissiveColor = s_bottomRightEdgeColor;
     }
     RwIm2DRenderPrimitive(rwPRIMTYPEPOLYLINE, &verts[2], 3);
+}
+
+/* Matching workaround: an inferred function (name inferred) that the compiler expanded in
+ * fn_802E582C; no release has a copy. fn_802E582C loads the pointer to the state once, while its
+ * neighbours load it for every member (the PS2 release (SLUS-21261, 0x60B050) and the North
+ * American Xbox release (0x2A5BC0) do the same), and 0.0f is the first constant of the file (USA
+ * (GUPE8P) 0x805F9168), so the file's last function used it. With these statements in fn_802E582C
+ * it stands behind the 0.2f of fn_802E4F60. Revisit if a build that keeps the function turns up. */
+void UnkObject_802E5B74::Reset() {
+    field_0x8 = -1;
+    field_0xC = -2;
+    field_0x2C = 1;
+    field_0x18 = 0.0f;
+    field_0x1C = 0;
 }
