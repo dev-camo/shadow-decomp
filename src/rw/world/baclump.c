@@ -622,7 +622,7 @@ RwBool RpAtomicDestroy(RpAtomic *atomic) {
 
 /* Clones an atomic: its object flags, geometry, bounding sphere, render callback, pipeline,
  * interpolator and plugin data, without a frame */
-static inline RpAtomic *AtomicClone(RpAtomic *atomic) {
+static inline RpAtomic *RpAtomicClone(RpAtomic *atomic) {
     RpAtomic *newAtomic = RpAtomicCreate();
 
     if (newAtomic == NULL) {
@@ -657,7 +657,7 @@ CHECK_SIZEOF(ClumpCloneData, 0xC);
  * functions. */
 static inline RpAtomic *ClumpCloneAtomic(RpAtomic *atomic, void *data) {
     ClumpCloneData *cloneData = data;
-    RpAtomic *newAtomic = AtomicClone(atomic);
+    RpAtomic *newAtomic = RpAtomicClone(atomic);
     RwFrame *frame;
 
     if (newAtomic == NULL) {
@@ -726,18 +726,18 @@ RpClump *RpClumpCreate(void) {
 /* clump destroy callbacks for its atomics, lights and cameras.
  * Matching workaround: declared inline for the reason given at ClumpCloneAtomic, with the same
  * revisit trigger. */
-static inline RpAtomic *ClumpDestroyAtomic(RpAtomic *atomic, void *data) {
+static inline RpAtomic *DestroyClumpAtomic(RpAtomic *atomic, void *data) {
     RpAtomicDestroy(atomic);
     return atomic;
 }
 
-static inline RpLight *ClumpDestroyLight(RpLight *light, void *data) {
+static inline RpLight *DestroyClumpLight(RpLight *light, void *data) {
     RpClumpRemoveLight(CLUMPLIGHTEXT(light)->clump, light);
     RpLightDestroy(light);
     return light;
 }
 
-static inline RwCamera *ClumpDestroyCamera(RwCamera *camera, void *data) {
+static inline RwCamera *DestroyClumpCamera(RwCamera *camera, void *data) {
     RpClumpRemoveCamera(CLUMPCAMERAEXT(camera)->clump, camera);
     RwCameraDestroy(camera);
     return camera;
@@ -746,9 +746,9 @@ static inline RwCamera *ClumpDestroyCamera(RwCamera *camera, void *data) {
 /* Destroys a clump with its atomics, lights, cameras and frame hierarchy */
 RwBool RpClumpDestroy(RpClump *clump) {
     _rwPluginRegistryDeInitObject(&clumpTKList, clump);
-    RpClumpForAllAtomics(clump, ClumpDestroyAtomic, NULL);
-    RpClumpForAllLights(clump, ClumpDestroyLight, NULL);
-    RpClumpForAllCameras(clump, ClumpDestroyCamera, NULL);
+    RpClumpForAllAtomics(clump, DestroyClumpAtomic, NULL);
+    RpClumpForAllLights(clump, DestroyClumpLight, NULL);
+    RpClumpForAllCameras(clump, DestroyClumpCamera, NULL);
 
     if (clump->object.parent != NULL) {
         RwFrameDestroyHierarchy(clump->object.parent);

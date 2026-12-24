@@ -156,7 +156,7 @@ const RwChar *_rwStringStreamWrite(const RwChar *string, RwStream *stream) {
 }
 
 /* Reads the characters of a string chunk into string, or into a new string when it is NULL */
-static inline RwChar *StringReadNarrow(RwChar *string, RwStream *stream, RwUInt32 length) {
+static inline RwChar *StringStreamRead(RwChar *string, RwStream *stream, RwUInt32 length) {
     RwChar buffer[rwSTRINGREADCHUNK];
     RwChar *dst;
 
@@ -186,7 +186,7 @@ static inline RwChar *StringReadNarrow(RwChar *string, RwStream *stream, RwUInt3
 
 /* Reads a Unicode string chunk's characters into string, keeping the low byte of each, or into a
  * new string when it is NULL */
-static inline RwChar *StringReadUnicode(RwChar *string, RwStream *stream, RwUInt32 length) {
+static inline RwChar *UnicodeStringStreamRead(RwChar *string, RwStream *stream, RwUInt32 length) {
     RwUInt16 buffer[rwUNICODESTRINGREADCHUNK / sizeof(RwUInt16)];
     RwChar *dst;
     RwBool allocated = FALSE;
@@ -236,10 +236,10 @@ RwChar *_rwStringStreamFindAndRead(RwChar *string, RwStream *stream) {
             return NULL;
         }
         if (type == rwID_STRING) {
-            return StringReadNarrow(string, stream, length);
+            return StringStreamRead(string, stream, length);
         }
         if (type == rwID_UNICODESTRING) {
-            return StringReadUnicode(string, stream, length);
+            return UnicodeStringStreamRead(string, stream, length);
         }
         if (!RwStreamSkip(stream, length)) {
             return NULL;

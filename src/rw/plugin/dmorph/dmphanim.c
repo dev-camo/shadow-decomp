@@ -6,7 +6,7 @@
 #define rwMEMHINT_DMORPHANIMATION (rwMEMHINTDUR_EVENT | rwID_DMORPHANIMATION)
 
 /* Allocates an animation with numDMorphTargets empty frame lists after it */
-static inline RpDMorphAnimation *DMorphAnimationCreate(RwInt32 numDMorphTargets) {
+static inline RpDMorphAnimation *RpDMorphAnimationCreate(RwInt32 numDMorphTargets) {
     RpDMorphAnimation *animation;
     RwInt32 size = numDMorphTargets * sizeof(RpDMorphFrameList) + sizeof(RpDMorphAnimation);
     RwUInt32 i;
@@ -28,8 +28,8 @@ static inline RpDMorphAnimation *DMorphAnimationCreate(RwInt32 numDMorphTargets)
 }
 
 /* Allocates numFrames unlinked frames for the frame list of target index */
-static inline RpDMorphAnimation *DMorphAnimationCreateFrames(RpDMorphAnimation *animation,
-                                                             RwUInt32 index, RwUInt32 numFrames) {
+static inline RpDMorphAnimation *RpDMorphAnimationCreateFrames(RpDMorphAnimation *animation,
+                                                               RwUInt32 index, RwUInt32 numFrames) {
     RpDMorphFrameList *frameList = &animation->frameLists[index];
     RwInt32 size = numFrames * sizeof(RpDMorphFrame);
     RwUInt32 i;
@@ -86,7 +86,7 @@ RpDMorphAnimation *RpDMorphAnimationStreamRead(RwStream *stream) {
         RWERRORPLUGIN(rpID_DMORPHPLUGIN, (E_RW_BADVERSION));
         return NULL;
     }
-    animation = DMorphAnimationCreate(numDMorphTargets);
+    animation = RpDMorphAnimationCreate(numDMorphTargets);
     if (animation == NULL) {
         return NULL;
     }
@@ -102,7 +102,7 @@ RpDMorphAnimation *RpDMorphAnimationStreamRead(RwStream *stream) {
         if (numFrames == 0) {
             continue;
         }
-        if (DMorphAnimationCreateFrames(animation, i, numFrames) == NULL) {
+        if (RpDMorphAnimationCreateFrames(animation, i, numFrames) == NULL) {
             return NULL;
         }
         frame = animation->frameLists[i].frames;

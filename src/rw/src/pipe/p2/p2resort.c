@@ -105,8 +105,8 @@ static void _repartition(RwUInt8 *first, RwUInt8 *last, RwUInt32 size, RwUInt32 
 
 /* Insertion sort of count records whose first record has the smallest key, which stops
  * every search for a record's place */
-static inline void SortInsertion(RwUInt8 *record, RwUInt32 count, RwUInt32 size,
-                                 RwUInt32 keyOffset) {
+static inline void _insertionsort(RwUInt8 *record, RwUInt32 count, RwUInt32 size,
+                                  RwUInt32 keyOffset) {
     /* Matching workaround: from the second record on, the loop advances and counts down in its
      * condition. Measured in _rx_rxRadixExchangeSort (190 words in every form): the closest
      * alternative, for (record += size; --count != 0; record += size), differs in 4 words (a
@@ -174,7 +174,7 @@ void _rx_rxRadixExchangeSort(void *base, RwUInt32 numElements, RwUInt32 elementS
                 SORTSWAP(base, (RwUInt8 *)base + minIndex * elementSize, elementSize);
             }
 
-            SortInsertion(base, numElements, elementSize, keyOffset);
+            _insertionsort(base, numElements, elementSize, keyOffset);
         }
     }
 }

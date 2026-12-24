@@ -215,9 +215,9 @@ RwBool RwEngineSetMatrixTolerances(const RwMatrixTolerance *tolerance) {
     return TRUE;
 }
 
-/* The deviation of a matrix from the identity (inferred): the squared deviations of each axis and
+/* The deviation of a matrix from the identity: the squared deviations of each axis and
  * of the position, summed */
-static inline RwReal MatrixIdentityError(const RwMatrix *matrix) {
+static inline RwReal _rwMatrixIdentityError(const RwMatrix *matrix) {
     const RwV3d *right = &matrix->right;
     const RwV3d *up = &matrix->up;
     const RwV3d *at = &matrix->at;
@@ -254,7 +254,7 @@ RwMatrix *RwMatrixOptimize(RwMatrix *matrix, const RwMatrixTolerance *tolerance)
 
     isNormal = tolerance->Normal >= _rwMatrixNormalError(matrix);
     isOrthogonal = tolerance->Orthogonal >= _rwMatrixOrthogonalError(matrix);
-    isIdentity = isNormal && isOrthogonal && tolerance->Identity >= MatrixIdentityError(matrix);
+    isIdentity = isNormal && isOrthogonal && tolerance->Identity >= _rwMatrixIdentityError(matrix);
 
     flags = matrix->flags;
     if (isNormal) {

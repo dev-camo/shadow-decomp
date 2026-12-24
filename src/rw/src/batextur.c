@@ -702,8 +702,8 @@ RwTexture *RwTextureCreate(RwRaster *raster) {
     return texture;
 }
 
-/* Frees a texture whose last reference was released, with its raster (inferred) */
-static inline RwBool TextureFree(RwTexture *texture) {
+/* Frees a texture whose last reference was released, with its raster */
+static inline RwBool TextureAnnihilate(RwTexture *texture) {
     /* The plugins see the texture referenced while they are deinitialized */
     texture->refCount++;
     _rwPluginRegistryDeInitObject(&textureTKList, texture);
@@ -725,7 +725,7 @@ RwBool RwTextureDestroy(RwTexture *texture) {
 
     texture->refCount--;
     if (texture->refCount <= 0) {
-        result = TextureFree(texture);
+        result = TextureAnnihilate(texture);
     }
     return result;
 }
@@ -751,7 +751,7 @@ RwTexture *RwTexDictionaryAddTexture(RwTexDictionary *dict, RwTexture *texture) 
 }
 
 /* Whether two texture names are the same, ignoring case */
-static inline RwBool TextureNamesMatch(const RwChar *name1, const RwChar *name2) {
+static inline RwBool StringCompare(const RwChar *name1, const RwChar *name2) {
     while (*name1 != '\0' && *name2 != '\0') {
         RwChar char1 = *name1;
         RwChar char2 = *name2;
@@ -782,7 +782,7 @@ RwTexture *RwTexDictionaryFindNamedTexture(RwTexDictionary *dict, const RwChar *
         RwTexture *texture = TEXTUREFROMDICTLINK(link);
 
         /* name is an array inside the texture, so this test is always true; the original makes it */
-        if (texture->name != NULL && TextureNamesMatch(texture->name, name)) {
+        if (texture->name != NULL && StringCompare(texture->name, name)) {
             return texture;
         }
     }

@@ -208,11 +208,11 @@ void *_rwFreeListAllocReal(RwFreeList *freeList, RwUInt32 hint) {
     return entry;
 }
 
-/* Whether no entry of a block is in use (inferred helper; _rwFreeListFreeReal contains its loop).
+/* Whether no entry of a block is in use (_rwFreeListFreeReal contains its loop).
  * Matching workaround: declared inline. As a plain static function it links to the same DOL bytes,
  * because its unused out-of-line copy is dropped at link; inline only keeps that copy out of the
  * per-object comparison. Revisit when that comparison ignores unreferenced local functions. */
-static inline RwBool FreeListBlockUnused(RwUInt8 *bitmap, RwUInt32 heapSize) {
+static inline RwBool FreeListBlockIsEmpty(RwUInt8 *bitmap, RwUInt32 heapSize) {
     RwUInt32 i;
     RwUInt32 used = 0;
 
@@ -250,7 +250,7 @@ RwFreeList *_rwFreeListFreeReal(RwFreeList *freeList, void *mem) {
             bitmap[byteIndex] &= (RwUInt8)~mask;
 
             if (freeList->flags & rwFREELISTFLAG_FREEBLOCKS) {
-                if (FreeListBlockUnused(bitmap, heapSize)) {
+                if (FreeListBlockIsEmpty(bitmap, heapSize)) {
                     rwLinkListRemoveLLLink(block);
                     RwFree(block);
                 }
@@ -328,9 +328,9 @@ static void *HCalloc(size_t numObj, size_t sizeObj, RwUInt32 hint) {
     return calloc(numObj, sizeObj);
 }
 
-/* Opens free lists (inferred): the list of them and the free list of free lists, which is not in
+/* Opens free lists: the list of them and the free list of free lists, which is not in
  * that list */
-static inline RwBool FreeListsOpen(void) {
+static inline RwBool _rwFreeListModuleOpen(void) {
     rwLinkListInitialize(&_freeListList);
     _freeListModuleOpen = TRUE;
     _masterFreeListPtr =
@@ -346,7 +346,7 @@ static inline RwBool FreeListsOpen(void) {
 
 /* Opens free lists and sets the engine's memory functions */
 RwBool _rwMemoryOpen(const RwMemoryFunctions *memFuncs) {
-    if (!FreeListsOpen()) {
+    if (!_rwFreeListModuleOpen()) {
         return FALSE;
     }
 

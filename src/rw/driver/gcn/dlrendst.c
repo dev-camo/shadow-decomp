@@ -225,8 +225,8 @@ void _rwDlSetRenderStateSrcDestBlend(RwBlendFunction srcBlend, RwBlendFunction d
                    GX_LO_CLEAR);
 }
 
-/* Sets the fog color from a packed ARGB color (inferred) */
-static inline RwBool SetFogColor(RwUInt32 color) {
+/* Sets the fog color from a packed ARGB color */
+static inline RwBool _rwDlRenderStateFogColor(RwUInt32 color) {
     if (color != _RwDlStateCache.packedFogColor) {
         RwCamera *camera = RwEngineInstance->curCamera;
 
@@ -241,8 +241,8 @@ static inline RwBool SetFogColor(RwUInt32 color) {
     return TRUE;
 }
 
-/* Sets the fog type; GX fog here is linear only (inferred) */
-static inline RwBool SetFogType(RwFogType type) {
+/* Sets the fog type; GX fog here is linear only */
+static inline RwBool _rwDlRenderStateFogType(RwFogType type) {
     if (type != _RwDlStateCache.fogType) {
         if (type != rwFOGTYPELINEAR) {
             return FALSE;
@@ -257,8 +257,8 @@ static inline RwBool SetFogType(RwFogType type) {
     return TRUE;
 }
 
-/* Sets the 2D immediate mode texture's addressing; there is no border addressing (inferred) */
-static inline RwBool SetTextureAddress(RwTextureAddressMode addressing) {
+/* Sets the 2D immediate mode texture's addressing; there is no border addressing */
+static inline RwBool _rwDlRenderStateTextureAddress(RwTextureAddressMode addressing) {
     if (addressing == rwTEXTUREADDRESSBORDER) {
         return FALSE;
     }
@@ -266,8 +266,8 @@ static inline RwBool SetTextureAddress(RwTextureAddressMode addressing) {
     return TRUE;
 }
 
-/* Sets the 2D immediate mode texture's U addressing (inferred) */
-static inline RwBool SetTextureAddressU(RwTextureAddressMode addressing) {
+/* Sets the 2D immediate mode texture's U addressing */
+static inline RwBool _rwDlRenderStateTextureAddressU(RwTextureAddressMode addressing) {
     if (addressing == rwTEXTUREADDRESSBORDER) {
         return FALSE;
     }
@@ -275,8 +275,8 @@ static inline RwBool SetTextureAddressU(RwTextureAddressMode addressing) {
     return TRUE;
 }
 
-/* Sets the 2D immediate mode texture's V addressing (inferred) */
-static inline RwBool SetTextureAddressV(RwTextureAddressMode addressing) {
+/* Sets the 2D immediate mode texture's V addressing */
+static inline RwBool _rwDlRenderStateTextureAddressV(RwTextureAddressMode addressing) {
     if (addressing == rwTEXTUREADDRESSBORDER) {
         return FALSE;
     }
@@ -284,8 +284,8 @@ static inline RwBool SetTextureAddressV(RwTextureAddressMode addressing) {
     return TRUE;
 }
 
-/* Sets the source blend function; only those GX has as source factors (inferred) */
-static inline RwBool SetSrcBlend(RwBlendFunction blend) {
+/* Sets the source blend function; only those GX has as source factors */
+static inline RwBool _rwDlRenderStateSrcBlend(RwBlendFunction blend) {
     if (blend != _RwDlStateCache.srcBlend) {
         switch (blend) {
         case rwBLENDZERO:
@@ -308,8 +308,8 @@ static inline RwBool SetSrcBlend(RwBlendFunction blend) {
     return TRUE;
 }
 
-/* Sets the destination blend function; only those GX has as destination factors (inferred) */
-static inline RwBool SetDestBlend(RwBlendFunction blend) {
+/* Sets the destination blend function; only those GX has as destination factors */
+static inline RwBool _rwDlRenderStateDstBlend(RwBlendFunction blend) {
     if (blend != _RwDlStateCache.dstBlend) {
         switch (blend) {
         case rwBLENDZERO:
@@ -344,22 +344,22 @@ RwBool _rwDlSetRenderState(RwRenderState state, void *value) {
         result = TRUE;
         break;
     case rwRENDERSTATEFOGCOLOR:
-        result = SetFogColor(intValue);
+        result = _rwDlRenderStateFogColor(intValue);
         break;
     case rwRENDERSTATEFOGTYPE:
-        result = SetFogType(intValue);
+        result = _rwDlRenderStateFogType(intValue);
         break;
     case rwRENDERSTATEFOGDENSITY:
         result = FALSE;
         break;
     case rwRENDERSTATETEXTUREADDRESS:
-        result = SetTextureAddress(intValue);
+        result = _rwDlRenderStateTextureAddress(intValue);
         break;
     case rwRENDERSTATETEXTUREADDRESSU:
-        result = SetTextureAddressU(intValue);
+        result = _rwDlRenderStateTextureAddressU(intValue);
         break;
     case rwRENDERSTATETEXTUREADDRESSV:
-        result = SetTextureAddressV(intValue);
+        result = _rwDlRenderStateTextureAddressV(intValue);
         break;
     case rwRENDERSTATETEXTUREFILTER:
         RwTextureSetFilterMode(_RwDlTexture, intValue);
@@ -398,10 +398,10 @@ RwBool _rwDlSetRenderState(RwRenderState state, void *value) {
         result = TRUE;
         break;
     case rwRENDERSTATESRCBLEND:
-        result = SetSrcBlend(intValue);
+        result = _rwDlRenderStateSrcBlend(intValue);
         break;
     case rwRENDERSTATEDESTBLEND:
-        result = SetDestBlend(intValue);
+        result = _rwDlRenderStateDstBlend(intValue);
         break;
     case rwRENDERSTATESHADEMODE:
         result = intValue == rwSHADEMODEGOURAUD;

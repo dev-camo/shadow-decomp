@@ -196,8 +196,8 @@ RwBool _rwDlPixelToRGB(void *out, void *inOut, RwInt32 numIn) {
     return TRUE;
 }
 
-/* The unpacking function of a raster's pixel format (inferred helper) */
-static inline PixelUnpackFunc RasterUnpackFunc(RwRaster *raster) {
+/* The unpacking function of a raster's pixel format */
+static inline PixelUnpackFunc _rwDlSelectUnconvertFn(RwRaster *raster) {
     PixelUnpackFunc unpack = NULL;
 
     switch (RwRasterGetFormat(raster) & rwRASTERFORMATPIXELFORMATMASK) {
@@ -229,8 +229,8 @@ static inline PixelUnpackFunc RasterUnpackFunc(RwRaster *raster) {
     return unpack;
 }
 
-/* The packing function of a raster's pixel format (inferred helper) */
-static inline PixelPackFunc RasterPackFunc(RwRaster *raster) {
+/* The packing function of a raster's pixel format */
+static inline PixelPackFunc _rwDlSelectConvertFn(RwRaster *raster) {
     PixelPackFunc pack = NULL;
 
     switch (RwRasterGetFormat(raster) & rwRASTERFORMATPIXELFORMATMASK) {
@@ -262,7 +262,7 @@ static inline PixelPackFunc RasterPackFunc(RwRaster *raster) {
 
 /* Copies a locked raster into a 4-bit image: only 4-bit rasters can be */
 static void _rwDlImage4GetFromRaster(RwImage *image, RwRaster *raster) {
-    PixelUnpackFunc unpack = RasterUnpackFunc(raster);
+    PixelUnpackFunc unpack = _rwDlSelectUnconvertFn(raster);
 
     switch (raster->depth) {
     case 4: {
@@ -301,7 +301,7 @@ static void _rwDlImage4GetFromRaster(RwImage *image, RwRaster *raster) {
 
 /* Copies a locked raster into an 8-bit image: only 4- and 8-bit rasters can be */
 static void _rwDlImage8GetFromRaster(RwImage *image, RwRaster *raster) {
-    PixelUnpackFunc unpack = RasterUnpackFunc(raster);
+    PixelUnpackFunc unpack = _rwDlSelectUnconvertFn(raster);
 
     switch (raster->depth) {
     case 4: {
@@ -359,7 +359,7 @@ static void _rwDlImage8GetFromRaster(RwImage *image, RwRaster *raster) {
 
 /* Copies a locked raster into a 32-bit image */
 static void _rwDlImage32GetFromRaster(RwImage *image, RwRaster *raster) {
-    PixelUnpackFunc unpack = RasterUnpackFunc(raster);
+    PixelUnpackFunc unpack = _rwDlSelectUnconvertFn(raster);
     RwRGBA palette256[256];
     RwRGBA palette16[16];
 
@@ -513,7 +513,7 @@ static RwImage *_rwDolphinPalettizeImage(RwImage *image, RwInt32 depth) {
 static void _rwDlRasterPalletized4SetFromImage(RwRaster *raster, RwImage *image) {
     RwGameCubeRasterExtension *rasterExt =
         RWPLUGINOFFSET(RwGameCubeRasterExtension, raster->parent, _RwGameCubeRasterExtOffset);
-    PixelPackFunc pack = RasterPackFunc(raster);
+    PixelPackFunc pack = _rwDlSelectConvertFn(raster);
 
     switch (image->depth) {
     case 4: {
@@ -558,7 +558,7 @@ static void _rwDlRasterPalletized4SetFromImage(RwRaster *raster, RwImage *image)
 
 /* Copies an image into a locked 8-bit raster, palettizing 32-bit images */
 static void _rwDlRasterPalletized8SetFromImage(RwRaster *raster, RwImage *image) {
-    PixelPackFunc pack = RasterPackFunc(raster);
+    PixelPackFunc pack = _rwDlSelectConvertFn(raster);
 
     switch (image->depth) {
     case 4:
@@ -605,7 +605,7 @@ static void _rwDlRasterPalletized8SetFromImage(RwRaster *raster, RwImage *image)
 
 /* Copies an image into a locked 16-bit raster */
 static void _rwDlRaster16SetFromImage(RwRaster *raster, RwImage *image) {
-    PixelPackFunc pack = RasterPackFunc(raster);
+    PixelPackFunc pack = _rwDlSelectConvertFn(raster);
     RwUInt16 palette[256];
 
     switch (image->depth) {
@@ -654,7 +654,7 @@ static void _rwDlRaster16SetFromImage(RwRaster *raster, RwImage *image) {
 
 /* Copies an image into a locked 32-bit raster */
 static void _rwDlRaster32SetFromImage(RwRaster *raster, RwImage *image) {
-    PixelPackFunc pack = RasterPackFunc(raster);
+    PixelPackFunc pack = _rwDlSelectConvertFn(raster);
     RwUInt32 palette[256];
 
     switch (image->depth) {

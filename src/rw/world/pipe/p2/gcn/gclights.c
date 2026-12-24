@@ -50,7 +50,7 @@ static inline void LightInitColor(GXLightObj *lightObj, const RpLight *light) {
 }
 
 /* Loads a directional light into a hardware light */
-static inline void LightLoadDirectional(const RpLight *light, RwInt32 index) {
+static inline void _rpGCHWLightingApplyDirectionalLight(const RpLight *light, RwInt32 index) {
     RwMatrix *ltm = RwFrameGetLTM(light->object.object.parent);
     _rwDlLightExt *attenuation;
     GXLightObj *lightObj;
@@ -90,7 +90,7 @@ void _rwGCLightsGlobalEnable(RpLightFlag lightFlags, RxGameCubePipeData *renderM
 
         if (light != NULL && (light->object.object.flags & flagMask)) {
             if (RpLightGetType(light) == rpLIGHTDIRECTIONAL) {
-                LightLoadDirectional(light, renderMesh->numLights);
+                _rpGCHWLightingApplyDirectionalLight(light, renderMesh->numLights);
                 renderMesh->lightMask |= 1 << renderMesh->numLights;
                 renderMesh->numLights++;
             } else {
