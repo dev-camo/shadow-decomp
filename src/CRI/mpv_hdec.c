@@ -251,9 +251,9 @@ static Sint32 mpvhdec_DecShcSj(MPV_OBJ *mpv, SJ sj) {
 
     mpv->hdrtype = MPVHDEC_HDR_SEQ;
     mpv->picatr.nseq++;
-    mpv->x1398 = 0;
-    mpv->x139c = 0;
-    mpv->picatr.x68 = 0;
+    mpv->refcnt = 0;
+    mpv->bcnt = 0;
+    mpv->picatr.disp_order = 0;
     SJ_GetChunk(sj, SJ_LIN_DATA, SJCK_LEN_MAX, &mpv->ck);
     MPVBIT_INIT(mpv->ck.data);
     MPVBIT_GET32(val);
@@ -287,10 +287,10 @@ static Sint32 mpvhdec_DecShcSj(MPV_OBJ *mpv, SJ sj) {
     mpv->picatr.mb_width = (mpv->picatr.width + 15) >> 4;
     mpv->picatr.mb_height = (mpv->picatr.height + 15) >> 4;
     mpv->mb_last = mpv->picatr.mb_height * mpv->picatr.mb_width - 1;
-    mpv->picatr.bitrate = mpv->bitrate;
-    mpv->picatr.vbv_size = mpv->vbv_size;
-    mpv->picatr.aspect = mpv->aspect;
-    mpv->picatr.constrained = mpv->constrained;
+    mpv->picatr.bit_rate = mpv->bitrate;
+    mpv->picatr.vbv_buffer_size = mpv->vbv_size;
+    mpv->picatr.aspect_ratio_information = mpv->aspect;
+    mpv->picatr.constrained_parameters_flag = mpv->constrained;
     MPVHDEC_FLUSH(mpv, sj);
     return 0;
 }
@@ -309,9 +309,9 @@ static Sint32 mpvhdec_DecGscSj(MPV_OBJ *mpv, SJ sj) {
 
     mpv->hdrtype = MPVHDEC_HDR_GOP;
     mpv->picatr.ngop++;
-    mpv->x1398 = 0;
-    mpv->x139c = 0;
-    mpv->picatr.x68 = 0;
+    mpv->refcnt = 0;
+    mpv->bcnt = 0;
+    mpv->picatr.disp_order = 0;
     SJ_GetChunk(sj, SJ_LIN_DATA, SJCK_LEN_MAX, &mpv->ck);
     MPVBIT_INIT(mpv->ck.data);
     MPVBIT_GET32(val);
@@ -353,12 +353,12 @@ static Sint32 mpvhdec_DecPscSj(MPV_OBJ *mpv, SJ sj) {
     MPVBIT_GET(mpv->vbv_delay, 16);
     type = mpv->picatr.pic_type;
     if (type == MPV_PTYPE_I || type == MPV_PTYPE_P) {
-        mpv->x1398++;
-        mpv->x139c = 0;
-        mpv->picatr.x68 = mpv->x1398 << 16;
+        mpv->refcnt++;
+        mpv->bcnt = 0;
+        mpv->picatr.disp_order = mpv->refcnt << 16;
     } else {
-        mpv->x139c++;
-        mpv->picatr.x68 = ((mpv->x1398 - 1) << 16) | mpv->x139c;
+        mpv->bcnt++;
+        mpv->picatr.disp_order = ((mpv->refcnt - 1) << 16) | mpv->bcnt;
     }
     if (type == MPV_PTYPE_P || type == MPV_PTYPE_B) {
         MPVBIT_GET1(mpv->fwd.full_pel);
@@ -587,7 +587,7 @@ Sint32 MPVHDEC_DecPicture(MPV_OBJ *mpv, SJ sj) {
     Sint32 ret;
 
     mpv->x1344 = mpv->cond[7];
-    mpv->x13a0 = 0;
+    mpv->pic_errcnt = 0;
     do {
         ret = mpvhdec_RecoverSj(mpv, -1, sj);
         if (ret != 0) {
@@ -604,16 +604,17 @@ Sint32 MPVHDEC_DecPicture(MPV_OBJ *mpv, SJ sj) {
         mpvhdec_DecSlice(mpv, sj);
     } while (mpv->mb_addr < mpv->mb_last);
     if (mpv->mb_addr != mpv->mb_last) {
-        mpv->errinf.x0c++;
+        mpv->errinf.errcnt++;
     }
-    if (mpv->x13a0 != 0) {
-        mpv->errinf.x0c += mpv->x13a0;
+    if (mpv->pic_errcnt != 0) {
+        mpv->errinf.errcnt += mpv->pic_errcnt;
     }
     return 0;
 }
 
-/* Counts a finished picture, then skips to the next start code of a class in `mask`. Returns 0
- * when one is found, otherwise -2 (cond[1] == 0; inferred: single picture mode) or -3.
+/* Goes on to the next start code of a class in `mask`. Returns 0 when there is one, otherwise -2
+ * (cond[1] == 0) or -3. An error that errflg shows is counted first, and with cond[1] == 0 it ends
+ * the search.
  * (PS2 0x198928) */
 static Sint32 mpvhdec_RecoverSj(MPV_OBJ *mpv, Sint32 mask, SJ sj) {
     Sint32 ret;
@@ -621,14 +622,14 @@ static Sint32 mpvhdec_RecoverSj(MPV_OBJ *mpv, Sint32 mask, SJ sj) {
     Sint32 c1;
 
     c1 = mpv->cond[1];
-    if (mpv->pic_done != 0) {
-        mpv->pic_done = 0;
-        mpv->npic++;
-        mpv->errinf.x0c++;
+    if (mpv->errflg != 0) {
+        mpv->errflg = 0;
+        mpv->nerr++;
+        mpv->errinf.errcnt++;
         if (c1 == 0) {
             return -2;
         }
-        mpv->errinf.x10++;
+        mpv->errinf.rcvcnt++;
     }
     if (c1 == 0) {
         ret = -2;

@@ -932,7 +932,7 @@ static inline Sint32 sfmpv_SkipFrm(SFD sfd, SJ sj) {
     if (err != 0) {
         return err;
     }
-    if (wk->picatr.x58 == 0) {
+    if (wk->picatr.second_field == 0) {
         wk->skipret = 1;
     }
     SFPLY_AddSkipPic(sfd, 1, wk->picatr.pic_type);
@@ -1089,7 +1089,7 @@ static inline void sfmpv_NextTc(SFTIM_TC *src, SFTIM_TC *dst) {
 
     type = src->type;
     fps = sfmpv_fps_round[type];
-    fields = src->x1c + src->field;
+    fields = src->rptfld + src->field;
     frames = src->frm + src->frm2 + 1;
     frames += fields / 2;
     field = fields % 2;
@@ -1295,14 +1295,14 @@ static inline Bool sfmpv_DetectTcErr(SFD sfd, MPV_PICATR *picatr) {
 
 /* Once condition 0x34 is set, replaces the current time code by the one sfmpv_DoReformTc works out
  * (from the PTS, or counted on from the last one). The condition is set here by a picture with a
- * PTS, before any GOP header or with picture attribute x57 nonzero, and by a new GOP whose time
- * code does not follow on from the last. (PS2 0x1AE770) */
+ * PTS, before any GOP header or with repeat_first_field nonzero (-1 for MPEG-1, which does not have
+ * it), and by a new GOP whose time code does not follow on from the last. (PS2 0x1AE770) */
 static inline void sfmpv_ReformTc(SFD sfd, MPV_PICATR *picatr, Sint64 pts, Sint32 newgop) {
     Sint32 reform;
 
     reform = SFSET_GetCond(sfd, 0x34);
     if (reform == 0) {
-        if (pts >= 0 || picatr->ngop == 0 || picatr->x57 != 0 ||
+        if (pts >= 0 || picatr->ngop == 0 || picatr->repeat_first_field != 0 ||
             (newgop != 0 && sfmpv_DetectTcErr(sfd, picatr))) {
             SFSET_SetCond(sfd, 0x34, 1);
             reform = 1;
@@ -1558,8 +1558,8 @@ static inline void sfmpv_SetFrmTime(SFD sfd, SFMPV_FRM *frm) {
 
     frm->tunit = frm->ttu.unit;
     frm->ftime = tim->ctime + (frm->ttu.val - tim->vofst.val);
-    frm->x4c = frm->ttu.val;
-    frm->x50 = frm->ttu.val + tim->ctime;
+    frm->time_per_file = frm->ttu.val;
+    frm->time = frm->ttu.val + tim->ctime;
     if (tim->x284 < frm->ftime) {
         tim->x284 = frm->ftime;
         tim->x288 = frm->tunit;
@@ -1567,7 +1567,7 @@ static inline void sfmpv_SetFrmTime(SFD sfd, SFMPV_FRM *frm) {
 }
 
 /* The time code of a picture: the GOP time code of its attributes with the temporal reference as
- * frm2 and the repeated fields as x1c. (PS2 0x1AEF40) */
+ * frm2 and the fields shown again as rptfld. (PS2 0x1AEF40) */
 static inline void sfmpv_ReadTcode(MPV_PICATR *picatr, SFTIM_TC *tc) {
     tc->type = picatr->frame_rate;
     tc->drop = picatr->tc_drop;
@@ -1576,7 +1576,7 @@ static inline void sfmpv_ReadTcode(MPV_PICATR *picatr, SFTIM_TC *tc) {
     tc->sec = picatr->tc_sec;
     tc->frm = picatr->tc_pic;
     tc->frm2 = picatr->temp_ref;
-    tc->x1c = picatr->x54;
+    tc->rptfld = picatr->rptfld;
     tc->field = 0;
 }
 
@@ -1634,7 +1634,7 @@ static void sfmpv_CalcRepeatField(SFD sfd, MPV_PICATR *picatr, Sint32 newgop) {
     }
 
     idx = picatr->temp_ref % 64;
-    rfld[idx].rpt = tim->tc.x1c;
+    rfld[idx].rpt = tim->tc.rptfld;
     if (newgop != 0) {
         rfld[idx].acc = 0;
     } else if (picatr->temp_ref == 0 && rfld[0].acc == -1) {
@@ -1782,11 +1782,11 @@ static inline void sfmpv_InitFrmObj(SFMPV_FRM *frm, void **buf, Sint32 n) {
         frm->buf = buf[i];
         frm->ftime = 0;
         frm->tunit = 1;
-        frm->x40 = 0;
-        frm->x44 = 0;
+        frm->errcnt = 0;
+        frm->rcvcnt = 0;
         frm->gopno = 0;
-        frm->x4c = 0;
-        frm->x50 = 0;
+        frm->time_per_file = 0;
+        frm->time = 0;
         frm->x58 = -1;
         sfmpv_InitPicAtr(&frm->picatr);
     }
@@ -2065,7 +2065,7 @@ Bool sfmpv_IsSkip(SFD sfd, SJCK *ck) {
     if (SFSET_GetCond(sfd, 0x27) == 1) {
         return FALSE;
     }
-    if (picatr->x58 != 0) {
+    if (picatr->second_field != 0) {
         return wk->skipret;
     }
     pic_type = picatr->pic_type;
@@ -2120,29 +2120,29 @@ static inline void sfmpv_SetFrmTtu(SFD sfd, SFMPV_FRM *frm) {
     sfmpv_SetFrmTime(sfd, frm);
 }
 
-/* The counts x40 and x44 of the reference frames a P or B picture is predicted from, those of a B
- * picture added up; 0 for other pictures and when no decoded frames are kept as the reference
- * pictures (prm.x38 other than 3). (PS2 0x1B0068) */
-static inline void sfmpv_GetRefCnt(SFD sfd, SFMPV_WORK *wk, Sint32 *x40, Sint32 *x44) {
+/* The error and recovery counts of the reference frames a P or B picture is predicted from, those
+ * of a B picture added up; 0 for other pictures and when no decoded frames are kept as the
+ * reference pictures (prm.x38 other than 3). (PS2 0x1B0068) */
+static inline void sfmpv_GetRefCnt(SFD sfd, SFMPV_WORK *wk, Sint32 *errcnt, Sint32 *rcvcnt) {
     if (sfd->prm.x38 == 3) {
         switch (wk->picatr.pic_type) {
         case 1:
         default:
-            *x40 = 0;
-            *x44 = 0;
+            *errcnt = 0;
+            *rcvcnt = 0;
             break;
         case 2:
-            *x40 = wk->ref[0]->x40;
-            *x44 = wk->ref[0]->x44;
+            *errcnt = wk->ref[0]->errcnt;
+            *rcvcnt = wk->ref[0]->rcvcnt;
             break;
         case 3:
-            *x40 = wk->ref[0]->x40 + wk->ref[1]->x40;
-            *x44 = wk->ref[0]->x44 + wk->ref[1]->x44;
+            *errcnt = wk->ref[0]->errcnt + wk->ref[1]->errcnt;
+            *rcvcnt = wk->ref[0]->rcvcnt + wk->ref[1]->rcvcnt;
             break;
         }
     } else {
-        *x40 = 0;
-        *x44 = 0;
+        *errcnt = 0;
+        *rcvcnt = 0;
     }
 }
 
@@ -2154,17 +2154,16 @@ static inline void sfmpv_CopyPicUsrInf(SFMPV_PICUSR *dst, SFMPV_PICUSR *src) {
 
 /* Decodes one picture from the stream joint into a frame: sets up the frame, runs the decoder, adds
  * decode time and MPV-reported counters to the statistics. If data was consumed, it completes the
- * frame (display time, counts, state). With picture attribute x38 other than 3, the first picture
- * decoded into a frame leaves it pending and the next one completes it. Returns an error code, 0
- * when there is none. */
+ * frame (display time, counts, state). Of two field pictures, the first leaves the frame pending
+ * and the second completes it. Returns an error code, 0 when there is none. */
 Sint32 sfmpv_DecodeFrm(SFD sfd, SJ sj) {
     SFMPV_WORK *wk = SFMPV_WK(sfd);
     MPV mpv = wk->mpv;
     MPV_PICATR *picatr = &wk->picatr;
     MPV_FRM para;
     SFMPV_FRM *frm;
-    Sint32 ref_x40;
-    Sint32 ref_x44;
+    Sint32 ref_errcnt;
+    Sint32 ref_rcvcnt;
     Sint64 start;
     Sint32 flow;
     Sint32 result;
@@ -2173,7 +2172,7 @@ Sint32 sfmpv_DecodeFrm(SFD sfd, SJ sj) {
     if (sfmpv_SetFrmPara(sfd, picatr, &para, &frm) != 0) {
         return 0;
     }
-    sfmpv_GetRefCnt(sfd, wk, &ref_x40, &ref_x44);
+    sfmpv_GetRefCnt(sfd, wk, &ref_errcnt, &ref_rcvcnt);
     sfmpv_CopyPicUsrInf(frm->picusr, &wk->picusr.cur);
     sfmpv_SetStartTtu(sfd);
     start = fn_803FEA5C();
@@ -2181,8 +2180,8 @@ Sint32 sfmpv_DecodeFrm(SFD sfd, SJ sj) {
     result = MPV_DecodeFrmSj(mpv, sj, &para);
     flow = SJRBF_GetFlowCnt(sj, 0, 1) - flow;
     SFTMR_AddTsum(&sfd->tsum[picatr->pic_type], fn_803FEA5C() - start);
-    sfd->err.x0c += para.x28;
-    sfd->err.x10 += para.x2c;
+    sfd->err.errcnt += para.errcnt;
+    sfd->err.rcvcnt += para.rcvcnt;
     err = sfmpv_ChkMpvErr(sfd, result, flow, SFMPV_ERR_DECODE);
     sfmpv_AddRtotSj(sfd, flow);
     if (err != 0) {
@@ -2193,9 +2192,9 @@ Sint32 sfmpv_DecodeFrm(SFD sfd, SJ sj) {
         SFMPVF_SetGopStat(sfd, 0);
         sfmpv_SetFrmTtu(sfd, frm);
         frm->gopno = wk->nconcat;
-        frm->x40 = para.x28 + ref_x40 + wk->tmpref_adj;
-        frm->x44 = para.x2c + ref_x44;
-        if (picatr->x38 != 3 && wk->pendfrm == 0) {
+        frm->errcnt = para.errcnt + ref_errcnt + wk->tmpref_adj;
+        frm->rcvcnt = para.rcvcnt + ref_rcvcnt;
+        if (picatr->picture_structure != MPV_PSTRUCT_FRAME && wk->pendfrm == 0) {
             wk->pendfrm = frm;
         } else {
             wk->pendfrm = 0;
@@ -2262,8 +2261,8 @@ Sint32 sfmpv_SetFrmPara(SFD sfd, MPV_PICATR *picatr, MPV_FRM *para, SFMPV_FRM **
     }
     para->buf = (*frm)->buf;
     para->picatr = &(*frm)->picatr;
-    para->x28 = 0;
-    para->x2c = 0;
+    para->errcnt = 0;
+    para->rcvcnt = 0;
     sfd->plyinf.x2c = 0;
     return 0;
 }
@@ -2558,41 +2557,41 @@ void sfmpv_SetFrmInf(SFD sfd, SFMPV_FRM *frm, SFD_VFRM_INF **out) {
     (*out)->tunit = frm->tunit;
     (*out)->x1c = sfd->prm.x38;
     (*out)->buf = frm->buf;
-    (*out)->x24 = frm->x40;
-    (*out)->x28 = frm->x44;
+    (*out)->errcnt = frm->errcnt;
+    (*out)->rcvcnt = frm->rcvcnt;
     (*out)->gopno = frm->gopno;
-    (*out)->x30 = frm->x4c;
-    (*out)->x34 = frm->x50;
+    (*out)->time_per_file = frm->time_per_file;
+    (*out)->time = frm->time;
     (*out)->picusr = frm->picusr;
-    (*out)->x3c = frm->picatr.x40;
-    (*out)->x40 = frm->picatr.x44;
-    if (frm->picatr.x40 == 0) {
-        (*out)->x48 = 2;
+    (*out)->chromapos_h = frm->picatr.chromapos_h;
+    (*out)->chromapos_v = frm->picatr.chromapos_v;
+    if (frm->picatr.chromapos_h == 0) {
+        (*out)->frmcodec.videocodec = SFD_VIDEOCODEC_M2V;
     } else {
-        (*out)->x48 = 1;
+        (*out)->frmcodec.videocodec = SFD_VIDEOCODEC_M1V;
     }
-    (*out)->pts = frm->pts;
-    (*out)->x58 = frm->picatr.x38;
-    (*out)->x5c = frm->picatr.x3c;
-    (*out)->bitrate = frm->picatr.bitrate;
-    (*out)->vbv_size = frm->picatr.vbv_size;
-    (*out)->x68 = frm->picatr.x50;
-    (*out)->x6a = frm->picatr.x52;
-    (*out)->x6c = frm->picatr.x55;
-    (*out)->x6d = frm->picatr.x56;
-    (*out)->x6e = frm->picatr.x57;
-    (*out)->aspect = frm->picatr.aspect;
-    (*out)->constrained = frm->picatr.constrained;
-    (*out)->x71 = frm->picatr.x5b;
-    (*out)->x72 = frm->picatr.x5c;
-    (*out)->x73 = frm->picatr.x5d;
-    (*out)->x74 = frm->picatr.x5e;
-    (*out)->x75 = frm->picatr.x5f;
-    (*out)->x76 = frm->picatr.x60;
-    (*out)->x77 = frm->picatr.x61;
-    (*out)->x78 = frm->picatr.x62;
-    (*out)->x79 = frm->picatr.x63;
-    (*out)->x7a = frm->picatr.x64;
+    (*out)->frmcodec.frmm2v.pts = frm->pts;
+    (*out)->frmcodec.frmm2v.picture_structure = frm->picatr.picture_structure;
+    (*out)->frmcodec.frmm2v.chroma_format = frm->picatr.chroma_format;
+    (*out)->frmcodec.frmm2v.bit_rate = frm->picatr.bit_rate;
+    (*out)->frmcodec.frmm2v.vbv_buffer_size = frm->picatr.vbv_buffer_size;
+    (*out)->frmcodec.frmm2v.display_horizontal_size = frm->picatr.display_horizontal_size;
+    (*out)->frmcodec.frmm2v.display_vertical_size = frm->picatr.display_vertical_size;
+    (*out)->frmcodec.frmm2v.progressive_frame = frm->picatr.progressive_frame;
+    (*out)->frmcodec.frmm2v.top_field_first = frm->picatr.top_field_first;
+    (*out)->frmcodec.frmm2v.repeat_first_field = frm->picatr.repeat_first_field;
+    (*out)->frmcodec.frmm2v.aspect_ratio_information = frm->picatr.aspect_ratio_information;
+    (*out)->frmcodec.frmm2v.constrained_parameters_flag = frm->picatr.constrained_parameters_flag;
+    (*out)->frmcodec.frmm2v.frame_rate_extension_n = frm->picatr.frame_rate_extension_n;
+    (*out)->frmcodec.frmm2v.frame_rate_extension_d = frm->picatr.frame_rate_extension_d;
+    (*out)->frmcodec.frmm2v.profile_and_level_indication = frm->picatr.profile_and_level_indication;
+    (*out)->frmcodec.frmm2v.progressive_sequence = frm->picatr.progressive_sequence;
+    (*out)->frmcodec.frmm2v.low_delay = frm->picatr.low_delay;
+    (*out)->frmcodec.frmm2v.video_format = frm->picatr.video_format;
+    (*out)->frmcodec.frmm2v.colour_description = frm->picatr.colour_description;
+    (*out)->frmcodec.frmm2v.colour_primaries = frm->picatr.colour_primaries;
+    (*out)->frmcodec.frmm2v.transfer_characteristics = frm->picatr.transfer_characteristics;
+    (*out)->frmcodec.frmm2v.matrix_coefficients = frm->picatr.matrix_coefficients;
 }
 
 /* The frame record that holds the information handed to the application. The player is not used;

@@ -392,21 +392,21 @@ void MWSFSFX_CnvFrmInfToSfx(MWPLY mwply, MWS_FRM *frm, SFX_SRCFRM *src) {
     src->field_0x58 = 0;
     src->field_0x5C = 0;
     val = 3;
-    switch (mwply->pic_struct) {
-    case 1:
+    switch (mwply->picture_structure) {
+    case MPV_PSTRUCT_TOP:
         val = 1;
         break;
-    case 2:
+    case MPV_PSTRUCT_BOTTOM:
         val = 2;
         break;
-    case 3:
+    case MPV_PSTRUCT_FRAME:
         val = 3;
         break;
     default:
         MWSFSVM_Error(mwsfsfx_msg_pic_struct);
         break;
     }
-    src->pic_struct = val;
+    src->picture_structure = val;
     val = 1;
     switch (mwply->chroma_format) {
     case 1:
@@ -423,9 +423,9 @@ void MWSFSFX_CnvFrmInfToSfx(MWPLY mwply, MWS_FRM *frm, SFX_SRCFRM *src) {
         break;
     }
     src->chroma_format = val;
-    src->field_0x68 = mwply->x90;
-    src->field_0x6C = mwply->x94;
-    src->field_0x70 = mwply->x98;
+    src->progressive_frame = mwply->progressive_frame;
+    src->top_field_first = mwply->top_field_first;
+    src->repeat_first_field = mwply->repeat_first_field;
     val = 1;
     switch (mwply->chromapos_h) {
     case 0:

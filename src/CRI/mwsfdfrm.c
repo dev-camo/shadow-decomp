@@ -244,20 +244,20 @@ void mwPlyCalcYccPlane(void *buf, Sint32 width, Sint32 height, MWSFD_YCCPLN *out
     out->crwidth = rfb.cpitch;
 }
 
-/* Frame type from the picture structure (SFD_VFRM_INF.x58): 2 for field pictures and for frame
- * pictures with x6c 0, else 0. Not declared inline: as a static inline function its error text is
- * pooled after mwl_convPtypeFromSFD's. In the PlayStation 2 release this function returns the type
- * and has the caller's test for field division, too. (PS2 0x19C8A8) */
+/* Frame type from the picture structure: 2 for field pictures and for frame pictures that are not
+ * progressive, else 0. Not declared inline: as a static inline function its error text is pooled
+ * after mwl_convPtypeFromSFD's. In the PlayStation 2 release this function returns the type and has
+ * the caller's test for field division, too. (PS2 0x19C8A8) */
 static void mwsffrm_DecideFrmType(SFD_VFRM_INF *vfrm, Sint32 *ftype) {
     *ftype = 0;
-    switch (vfrm->x58) {
-    case 3:
-        if (vfrm->x6c == 0) {
+    switch (vfrm->frmcodec.frmm2v.picture_structure) {
+    case MPV_PSTRUCT_FRAME:
+        if (vfrm->frmcodec.frmm2v.progressive_frame == 0) {
             *ftype = 2;
         }
         break;
-    case 1:
-    case 2:
+    case MPV_PSTRUCT_TOP:
+    case MPV_PSTRUCT_BOTTOM:
         *ftype = 2;
         break;
     case 0:
@@ -355,12 +355,12 @@ static void mwl_convFrmInfFromSFD(MWPLY mwply, SFD_VFRM_INF *vfrm, MWS_FRM *frm)
     mb_width = vfrm->mb_width;
     mb_height = vfrm->mb_height;
     ptype = mwl_convPtypeFromSFD(vfrm->pic_type);
-    x34 = vfrm->x34;
+    x34 = vfrm->time;
     tunit = vfrm->tunit;
-    x30 = vfrm->x30;
+    x30 = vfrm->time_per_file;
     gopno = vfrm->gopno;
-    x24 = vfrm->x24;
-    x28 = vfrm->x28;
+    x24 = vfrm->errcnt;
+    x28 = vfrm->rcvcnt;
     if (SFD_GetFps(sfd, &fps) != 0) {
         MWSFSVM_Error("E201301: MWSFD: GetFps failed.");
     }
@@ -426,7 +426,7 @@ static void mwl_convFrmInfFromSFD(MWPLY mwply, SFD_VFRM_INF *vfrm, MWS_FRM *frm)
         ftype = 2;
     }
     frm->ftype = ftype;
-    memcpy(frm->ext, &vfrm->x48, sizeof(frm->ext));
+    memcpy(&frm->frmcodec, &vfrm->frmcodec, sizeof(frm->frmcodec));
 }
 
 /* Hands out the next decoded frame (bufadr NULL when there is none), first skipping frames that
@@ -484,13 +484,13 @@ void mwPlyGetCurFrm(void *obj, void *frmobj) {
          * bytes instead of 0x220 and 48 words differ. Revisit with the original SFD_GetFrm
          * prototype. */
         inf = vfrm;
-        mwply->pic_struct = inf->x58;
-        mwply->chroma_format = inf->x5c;
-        mwply->x90 = inf->x6c;
-        mwply->x94 = inf->x6d;
-        mwply->x98 = inf->x6e;
-        mwply->chromapos_h = inf->x3c;
-        mwply->chromapos_v = inf->x40;
+        mwply->picture_structure = inf->frmcodec.frmm2v.picture_structure;
+        mwply->chroma_format = inf->frmcodec.frmm2v.chroma_format;
+        mwply->progressive_frame = inf->frmcodec.frmm2v.progressive_frame;
+        mwply->top_field_first = inf->frmcodec.frmm2v.top_field_first;
+        mwply->repeat_first_field = inf->frmcodec.frmm2v.repeat_first_field;
+        mwply->chromapos_h = inf->chromapos_h;
+        mwply->chromapos_v = inf->chromapos_v;
         mwply->xa4 = 0;
         mwl_convFrmInfFromSFD(mwply, vfrm, frm);
         frm->frmid = frm->fno;

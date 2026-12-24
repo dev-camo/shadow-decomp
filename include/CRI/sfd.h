@@ -71,15 +71,15 @@ typedef Sint32 (*SFTIM_FN)(SFD sfd, Sint32 *ncount, Sint32 *tscale);
 
 /* timecode as the user passes it to SFD_Tc2Time (0x20 bytes) */
 typedef struct {
-    Sint32 type;  /* 0x00 frame rate (index into SFTIM_prate) */
-    Sint32 drop;  /* 0x04 drop frame */
-    Sint32 hour;  /* 0x08 */
-    Sint32 min;   /* 0x0C */
-    Sint32 sec;   /* 0x10 */
-    Sint32 frm;   /* 0x14 */
-    Sint32 frm2;  /* 0x18 added to frm */
-    Sint16 x1c;   /* 0x1C repeated fields of the picture (MPV_PICATR.x54, sfd_mpv.c) */
-    Sint16 field; /* 0x1E half frame */
+    Sint32 type;   /* 0x00 frame rate (index into SFTIM_prate) */
+    Sint32 drop;   /* 0x04 drop frame */
+    Sint32 hour;   /* 0x08 */
+    Sint32 min;    /* 0x0C */
+    Sint32 sec;    /* 0x10 */
+    Sint32 frm;    /* 0x14 */
+    Sint32 frm2;   /* 0x18 added to frm */
+    Sint16 rptfld; /* 0x1C MPV_PICATR.rptfld */
+    Sint16 field;  /* 0x1E half frame */
 } SFTIM_TC;
 CHECK_SIZEOF(SFTIM_TC, 0x20);
 
@@ -216,60 +216,75 @@ typedef struct {
 } SFMPV_PICUSR;
 CHECK_SIZEOF(SFMPV_PICUSR, 0x8);
 
+/* SFD_FRMCODEC.videocodec, numbered like CRI's MWSFD_VIDEOCODEC_* of the player */
+#define SFD_VIDEOCODEC_M1V 1 /* MPEG-1 */
+#define SFD_VIDEOCODEC_M2V 2 /* MPEG-2 */
+
+/* What the MPEG stream tells about a frame. The members have the names, the order and the types
+ * that CRI's header of the player gives them in the application's frame record; the names are those
+ * of the syntax elements. All but pts come from MPV_PICATR. */
+typedef struct {
+    Sint64 pts;                         /* 0x00 SFMPV_FRM.pts */
+    Sint32 picture_structure;           /* 0x08 MPV_PSTRUCT_* */
+    Sint32 chroma_format;               /* 0x0C 1: 4:2:0 */
+    Sint32 bit_rate;                    /* 0x10 in units of 400 bits per second */
+    Sint32 vbv_buffer_size;             /* 0x14 in units of 2048 bytes */
+    Sint16 display_horizontal_size;     /* 0x18 */
+    Sint16 display_vertical_size;       /* 0x1A */
+    Sint8 progressive_frame;            /* 0x1C */
+    Sint8 top_field_first;              /* 0x1D */
+    Sint8 repeat_first_field;           /* 0x1E */
+    Sint8 aspect_ratio_information;     /* 0x1F */
+    Sint8 constrained_parameters_flag;  /* 0x20 */
+    Sint8 frame_rate_extension_n;       /* 0x21 */
+    Sint8 frame_rate_extension_d;       /* 0x22 */
+    Uint8 profile_and_level_indication; /* 0x23 */
+    Sint8 progressive_sequence;         /* 0x24 */
+    Sint8 low_delay;                    /* 0x25 */
+    Sint8 video_format;                 /* 0x26 */
+    Sint8 colour_description;           /* 0x27 */
+    Uint8 colour_primaries;             /* 0x28 */
+    Uint8 transfer_characteristics;     /* 0x29 */
+    Uint8 matrix_coefficients;          /* 0x2A */
+} SFD_FRMM2V;
+CHECK_SIZEOF(SFD_FRMM2V, 0x30);
+
+/* The codec of a frame and what its stream tells. The names of this record and of SFD_FRMM2V are
+ * inferred, the members' names are CRI's. */
+typedef struct {
+    Sint32 videocodec; /* 0x00 SFD_VIDEOCODEC_* */
+    SFD_FRMM2V frmm2v; /* 0x08 */
+} SFD_FRMCODEC;
+CHECK_SIZEOF(SFD_FRMCODEC, 0x38);
+
 /* per-frame picture information handed to the user (0x80 bytes), filled in from the decoded frame
  * (SFMPV_FRM) and its picture attributes (MPV_PICATR) by sfmpv_SetFrmInf; the notes name the
  * source field */
 typedef struct {
-    Sint32 width;             /* 0x00 picatr.width */
-    Sint32 height;            /* 0x04 picatr.height */
-    Sint32 mb_width;          /* 0x08 picatr.mb_width */
-    Sint32 mb_height;         /* 0x0C picatr.mb_height */
-    Sint32 pic_type;          /* 0x10 picatr.pic_type */
-    Sint32 ftime;             /* 0x14 SFMPV_FRM.ftime */
-    Sint32 tunit;             /* 0x18 SFMPV_FRM.tunit */
-    Sint32 x1c;               /* 0x1C SFD_CREPRM.x38 of the player */
-    void *buf;                /* 0x20 SFMPV_FRM.buf */
-    Sint32 x24;               /* 0x24 SFMPV_FRM.x40 */
-    Sint32 x28;               /* 0x28 SFMPV_FRM.x44 */
-    Sint32 gopno;             /* 0x2C SFMPV_FRM.gopno */
-    Sint32 x30;               /* 0x30 SFMPV_FRM.x4c */
-    Sint32 x34;               /* 0x34 SFMPV_FRM.x50 */
-    SFMPV_PICUSR *picusr;     /* 0x38 SFMPV_FRM.picusr */
-    Sint32 x3c;               /* 0x3C picatr.x40 */
-    Sint32 x40;               /* 0x40 picatr.x44 */
-    Sint32 x44;               /* 0x44 */
-    Sint32 x48;               /* 0x48 2 when x3c is 0, otherwise 1 */
-    Sint32 x4c;               /* 0x4C */
-    Sint64 pts;               /* 0x50 SFMPV_FRM.pts */
-    Sint32 x58;               /* 0x58 picatr.x38 */
-    Sint32 x5c;               /* 0x5C picatr.x3c */
-    Sint32 bitrate;           /* 0x60 picatr.bitrate */
-    Sint32 vbv_size;          /* 0x64 picatr.vbv_size */
-    Sint16 x68;               /* 0x68 picatr.x50 */
-    Sint16 x6a;               /* 0x6A picatr.x52 */
-    Sint8 x6c;                /* 0x6C picatr.x55 */
-    Sint8 x6d;                /* 0x6D picatr.x56 */
-    Sint8 x6e;                /* 0x6E picatr.x57 */
-    Uint8 aspect;             /* 0x6F picatr.aspect */
-    Uint8 constrained;        /* 0x70 picatr.constrained */
-    Uint8 x71;                /* 0x71 picatr.x5b */
-    Uint8 x72;                /* 0x72 picatr.x5c */
-    Uint8 x73;                /* 0x73 picatr.x5d */
-    Sint8 x74;                /* 0x74 picatr.x5e */
-    Sint8 x75;                /* 0x75 picatr.x5f */
-    Sint8 x76;                /* 0x76 picatr.x60 */
-    Uint8 x77;                /* 0x77 picatr.x61 */
-    Uint8 x78;                /* 0x78 picatr.x62 */
-    Uint8 x79;                /* 0x79 picatr.x63 */
-    Uint8 x7a;                /* 0x7A picatr.x64 */
-    Uint8 pad7B[0x80 - 0x7B]; /* 0x7B */
+    Sint32 width;          /* 0x00 picatr.width */
+    Sint32 height;         /* 0x04 picatr.height */
+    Sint32 mb_width;       /* 0x08 picatr.mb_width */
+    Sint32 mb_height;      /* 0x0C picatr.mb_height */
+    Sint32 pic_type;       /* 0x10 picatr.pic_type */
+    Sint32 ftime;          /* 0x14 SFMPV_FRM.ftime */
+    Sint32 tunit;          /* 0x18 SFMPV_FRM.tunit */
+    Sint32 x1c;            /* 0x1C SFD_CREPRM.x38 of the player */
+    void *buf;             /* 0x20 SFMPV_FRM.buf */
+    Sint32 errcnt;         /* 0x24 SFMPV_FRM.errcnt */
+    Sint32 rcvcnt;         /* 0x28 SFMPV_FRM.rcvcnt */
+    Sint32 gopno;          /* 0x2C SFMPV_FRM.gopno */
+    Sint32 time_per_file;  /* 0x30 SFMPV_FRM.time_per_file */
+    Sint32 time;           /* 0x34 SFMPV_FRM.time */
+    SFMPV_PICUSR *picusr;  /* 0x38 SFMPV_FRM.picusr */
+    Sint32 chromapos_h;    /* 0x3C picatr.chromapos_h */
+    Sint32 chromapos_v;    /* 0x40 picatr.chromapos_v */
+    SFD_FRMCODEC frmcodec; /* 0x48 */
 } SFD_VFRM_INF;
 CHECK_SIZEOF(SFD_VFRM_INF, 0x80);
 
 /* video frame slot (0x88 bytes), SFD_OBJ + 0x16B0 + n * 0x88; slot n pairs with SFMPV frame n */
 typedef struct {
     Sint32 used;      /* 0x00 set by sfmpv_SetFrmInf (SFMPV_GetRead), cleared by SFMPV_AddRead */
-    Sint32 x04;       /* 0x04 */
     SFD_VFRM_INF inf; /* 0x08 */
 } SFD_VFRM;
 CHECK_SIZEOF(SFD_VFRM, 0x88);
@@ -442,14 +457,14 @@ typedef struct {
     SFTIM_TTU ttu;        /* 0x0C display time (ttu.tc: GOP time code + temporal reference) */
     Sint32 ftime;         /* 0x38 */
     Sint32 tunit;         /* 0x3C */
-    Sint32 x40;           /* 0x40 reference-frame x40 sum + tmpref_adj + MPV_FRM.x28 */
-    Sint32 x44;           /* 0x44 reference-frame x44 sum + MPV_FRM.x2c */
+    Sint32 errcnt;        /* 0x40 MPV_FRM.errcnt + tmpref_adj + those of the reference frames */
+    Sint32 rcvcnt;        /* 0x44 MPV_FRM.rcvcnt + those of the reference frames */
     Sint32 gopno;         /* 0x48 concatenation count when decoded */
-    Sint32 x4c;           /* 0x4C ttu.val */
-    Sint32 x50;           /* 0x50 ttu.val + concatenation time */
+    Sint32 time_per_file; /* 0x4C ttu.val */
+    Sint32 time;          /* 0x50 ttu.val + concatenation time */
     SFMPV_PICUSR *picusr; /* 0x54 */
     Sint32 x58;           /* 0x58 id from SFMPV_GetRead (frame ids), -1 when released for drawing */
-    MPV_PICATR picatr;    /* 0x5C picture attributes (x68: ordering key of sfmpvf_IsChkFirst) */
+    MPV_PICATR picatr;    /* 0x5C picture attributes (disp_order: key of sfmpvf_IsChkFirst) */
     Sint64 pts;           /* 0xE0 */
 } SFMPV_FRM;
 CHECK_SIZEOF(SFMPV_FRM, 0xE8);
@@ -626,8 +641,8 @@ typedef struct {
     void (*fn)(void *obj, Sint32 code); /* 0x00 */
     void *obj;                          /* 0x04 */
     Sint32 code;                        /* 0x08 first error code */
-    Sint32 x0c;                         /* 0x0C accumulated MPV_DecodeFrmSj x28 counter */
-    Sint32 x10;                         /* 0x10 accumulated MPV_DecodeFrmSj x2c counter */
+    Sint32 errcnt;                      /* 0x0C sum of MPV_FRM.errcnt */
+    Sint32 rcvcnt;                      /* 0x10 sum of MPV_FRM.rcvcnt */
 } SFLIB_ERRINF;
 CHECK_SIZEOF(SFLIB_ERRINF, 0x14);
 

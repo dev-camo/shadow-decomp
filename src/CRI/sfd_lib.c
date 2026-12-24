@@ -92,8 +92,8 @@ void SFLIB_InitErrInf(SFLIB_ERRINF *err) {
     err->fn = 0;
     err->obj = 0;
     err->code = 0;
-    err->x0c = 0;
-    err->x10 = 0;
+    err->errcnt = 0;
+    err->rcvcnt = 0;
 }
 
 /* Passes a driver init result through (nonzero = error). */

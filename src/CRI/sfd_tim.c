@@ -741,7 +741,7 @@ void SFTIM_InitTtu(SFTIM_TTU *ttu, Sint32 val) {
     ttu->tc.sec = 0;
     ttu->tc.frm = 0;
     ttu->tc.frm2 = 0;
-    ttu->tc.x1c = 0;
+    ttu->tc.rptfld = 0;
     ttu->tc.field = 0;
     ttu->val = val;
     ttu->unit = 1;
@@ -766,7 +766,7 @@ void SFTIM_InitHn(SFD sfd, SFTIM tim) {
     tim->tc.sec = 0;
     tim->tc.frm = 0;
     tim->tc.frm2 = 0;
-    tim->tc.x1c = 0;
+    tim->tc.rptfld = 0;
     tim->tc.field = 0;
     SFTIM_InitTtu(&tim->ttu3, 0);
     SFTIM_InitTtu(&tim->ttu0, SFTIM_INTMAX);

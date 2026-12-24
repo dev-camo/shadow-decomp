@@ -42,7 +42,7 @@ static Bool sfmpvf_IsChkFirst(SFMPV_FRM *a, SFMPV_FRM *b) {
     if (a->picatr.ngop > b->picatr.ngop) {
         return FALSE;
     }
-    if (a->picatr.x68 < b->picatr.x68) {
+    if (a->picatr.disp_order < b->picatr.disp_order) {
         return TRUE;
     }
     return FALSE;
