@@ -24,7 +24,10 @@
  * original declaration is found. */
 volatile RwInt32 lbl_805EDE90 = RTGCNFS_ERROR_NONE;
 
-/* Tells the file system's error callback of a device state */
+/* Tells the file system's error callback of a device state. Matching workaround: an inferred
+ * function, which the compiler expanded everywhere. fn_8047B154 reads the state before it tests the
+ * callback, as it does for the argument of a call; with its calls written out it differs by 15
+ * words. Revisit if a build turns up that has it as code of its own. */
 static void GCNFSError(RtFileSystem *fileSystem, RwInt32 error) {
     RtGCNFileSystem *gcnFileSystem = (RtGCNFileSystem *)fileSystem;
 
@@ -92,7 +95,10 @@ void fn_8047A970(s32 result, DVDFileInfo *fileInfo) {
 }
 
 /* Records the drive state while recovering from an error: busy sets the busy error state,
- * anything else clears it. Returns FALSE while the drive is busy (name inferred) */
+ * anything else clears it. Returns FALSE while the drive is busy. Matching workaround: an inferred
+ * function, which the compiler expanded in both callers. fn_8047A978 calls it only when the drive
+ * is busy, and its code still has the test; written out in fn_8047B154, the code differs by 62
+ * words. Revisit if a build turns up that has it as code of its own. */
 static RwBool GCNFSUpdateDriveState(RtFileSystem *fileSystem, RwInt32 driveStatus) {
     if (driveStatus == DVD_STATE_BUSY) {
         fileSystem->status = RTFS_STATUS_NOTREADY;
@@ -160,7 +166,6 @@ RwInt32 fn_8047A978(RtGCNFile *file, void *buffer, RwInt32 length, RwInt32 offse
             break;
         case DVD_STATE_BUSY:
             if (lbl_805EDE90 != RTGCNFS_ERROR_NONE || file->file.status == RTFILE_STATUS_ERROR) {
-                /* Always busy here; the original keeps the shared helper's busy test */
                 GCNFSUpdateDriveState(fileSystem, driveStatus);
             } else {
                 file->file.status = RTFILE_STATUS_BUSY;

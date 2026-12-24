@@ -245,7 +245,11 @@ static RwStream *UVAnimWrite(RwStream *stream, RwInt32 length, const void *objec
 }
 
 /* Creates a one-node linear animation that holds the identity for two keyframes, standing in for
- * an animation missing from the dictionary */
+ * an animation missing from the dictionary. Matching workaround: an inferred function. The code of
+ * UVAnimRead contains it twice, and so does UVAnimReadNamed in the PS2 release (SLUS-21261), where
+ * each copy has a matrix and a map of its own. Written out in UVAnimReadNamed, it makes that
+ * function too long to be expanded in UVAnimRead; with both written out there, 135 of the 185 words
+ * of UVAnimRead differ. Revisit if a build turns up that has it as code of its own. */
 static RtAnimAnimation *UVAnimCreateIdentity(const RwChar *name) {
     RwUInt32 nodeToUVChannelMap[1] = {0};
     RtAnimAnimation *animation;
@@ -265,17 +269,36 @@ static RtAnimAnimation *UVAnimCreateIdentity(const RwChar *name) {
     return animation;
 }
 
-/* material stream read: finds each named animation in the current dictionary, or stands in an
- * identity animation for it, and plays it in its slot */
+/* Reads an animation's name and finds the animation in the current dictionary, or stands in an
+ * identity animation for it (name inferred; a function of its own in the PS2 release, 0x1E3CA0) */
+static RwStream *UVAnimReadNamed(RwStream *stream, RtAnimAnimation **animation) {
+    RwChar name[rpUVANIMNAMELENGTH];
+    RtDict *dict;
+
+    if (RwStreamRead(stream, name, rpUVANIMNAMELENGTH) == 0) {
+        return NULL;
+    }
+    dict = RtDictSchemaGetCurrentDict(&lbl_8056D748);
+    if (dict != NULL) {
+        *animation = RtDictFindNamedEntry(dict, name);
+        if (*animation != NULL) {
+            RpUVAnimAddRef(*animation);
+        } else {
+            *animation = UVAnimCreateIdentity(name);
+        }
+    } else {
+        *animation = UVAnimCreateIdentity(name);
+    }
+    return *animation == NULL ? NULL : stream;
+}
+
+/* material stream read: plays each named animation in its slot */
 static RwStream *UVAnimRead(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
                             RwInt32 size) {
     RpUVAnimMaterialExtension *extension = RPUVANIMMATERIALGETEXT(object);
-    RwChar name[rpUVANIMNAMELENGTH];
-    RtAnimAnimation *animation;
-    RwStream *result;
-    RtDict *dict;
-    RtAnimInterpolator *interp;
     RwInt32 slots;
+    RtAnimAnimation *animation;
+    RtAnimInterpolator *interp;
     RwUInt32 i;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, NULL, NULL) ||
@@ -284,38 +307,19 @@ static RwStream *UVAnimRead(RwStream *stream, RwInt32 length, void *object, RwIn
     }
 
     for (i = 0; i < rpUVANIMMAXSLOTS; i++) {
-        if (!(slots & (1 << i))) {
-            continue;
-        }
-
-        if (RwStreamRead(stream, name, rpUVANIMNAMELENGTH) == 0) {
-            result = NULL;
-        } else {
-            dict = RtDictSchemaGetCurrentDict(&lbl_8056D748);
-            if (dict != NULL) {
-                animation = RtDictFindNamedEntry(dict, name);
-                if (animation != NULL) {
-                    RpUVAnimAddRef(animation);
-                } else {
-                    animation = UVAnimCreateIdentity(name);
-                }
-            } else {
-                animation = UVAnimCreateIdentity(name);
-            }
-            result = animation == NULL ? NULL : stream;
-        }
-        if (result == NULL) {
-            return NULL;
-        }
-
-        if (animation != NULL) {
-            interp = RtAnimInterpolatorCreate(RtAnimAnimationGetNumNodes(animation),
-                                              animation->interpInfo->interpKeyFrameSize);
-            extension->interp[i] = interp;
-            if (interp == NULL ||
-                !RtAnimInterpolatorSetCurrentAnim(extension->interp[i], animation)) {
-                RpUVAnimDestroy(animation);
+        if (slots & (1 << i)) {
+            if (UVAnimReadNamed(stream, &animation) == NULL) {
                 return NULL;
+            }
+            if (animation != NULL) {
+                interp = RtAnimInterpolatorCreate(RtAnimAnimationGetNumNodes(animation),
+                                                  animation->interpInfo->interpKeyFrameSize);
+                extension->interp[i] = interp;
+                if (interp == NULL ||
+                    !RtAnimInterpolatorSetCurrentAnim(extension->interp[i], animation)) {
+                    RpUVAnimDestroy(animation);
+                    return NULL;
+                }
             }
         }
     }

@@ -816,7 +816,8 @@ static Rt2dFont *FontCreate(void) {
     return font;
 }
 
-/* Reads the outline characters of a font stream: each one's width and optional path */
+/* Reads the outline characters of a font stream: each one's width and optional path (name inferred;
+ * a function of its own in the PS2 release (SLUS-21261), 0x20B6F8) */
 static Rt2dFont *FontStreamReadOutlines(Rt2dFont *font, RwStream *stream) {
     rt2dCharRect *charRect = _rwSListGetArray(font->charRects);
     RwInt32 i;

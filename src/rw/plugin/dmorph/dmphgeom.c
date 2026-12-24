@@ -5,13 +5,12 @@
 
 RwInt32 rpDMorphGeometryDataOffset;
 
-/* The size of a vertex in a target's vertex data */
-static RwUInt32 DMorphTargetVertexSize(RwUInt32 flags) {
-    return ((flags & rpDMORPHTARGETPOSITIONS) ? sizeof(RwV3d) : 0) +
-           ((flags & rpDMORPHTARGETNORMALS) ? sizeof(RwV3d) : 0) +
-           ((flags & rpDMORPHTARGETPRELIT) ? sizeof(RwRGBA) : 0) +
-           ((flags & rpDMORPHTARGETTEXCOORDS) ? sizeof(RwTexCoords) : 0);
-}
+/* The size of a vertex in a target's vertex data (name inferred) */
+#define DMorphTargetVertexSize(flags)                                                              \
+    ((((flags) & rpDMORPHTARGETPOSITIONS) ? sizeof(RwV3d) : 0) +                                   \
+     (((flags) & rpDMORPHTARGETNORMALS) ? sizeof(RwV3d) : 0) +                                     \
+     (((flags) & rpDMORPHTARGETPRELIT) ? sizeof(RwRGBA) : 0) +                                     \
+     (((flags) & rpDMORPHTARGETTEXCOORDS) ? sizeof(RwTexCoords) : 0))
 
 /* geometry plugin constructor */
 static void *DMorphGeometryCtor(void *object, RwInt32 offset, RwInt32 size) {

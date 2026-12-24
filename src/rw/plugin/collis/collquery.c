@@ -79,8 +79,8 @@ static void WorldForAllTriIntsecLine(RpWorld *world, RpIntersection *intersectio
     while (worldIt.curr > worldIt.stack) {
         RpWorldSector *sector;
         RpCollTree *tree;
-        RpTriangle *triangles;
-        RwV3d *vertices;
+        RpTriangle *tris;
+        RwV3d *verts;
 
         /* move to the next world sector the line may meet, pushing the far side of each split the
          * line crosses */
@@ -89,59 +89,58 @@ static void WorldForAllTriIntsecLine(RpWorld *world, RpIntersection *intersectio
             RpPlaneSector *plane = (RpPlaneSector *)worldIt.curr->sector;
             /* the line's coordinates along the split axis at the walk's two parameters, and the
              * split's two extents widened by the tolerance */
-            RwReal lineStart;
-            RwReal lineDelta;
-            RwReal p1;
-            RwReal p0;
-            RwReal tolerance;
-            RwReal rightLo;
-            RwReal leftHi;
-            RwReal recip;
+            RwReal del;
+            RwReal sta;
+            RwReal end;
+            RwReal rec;
+            RwReal pad;
+            RwReal padLo;
+            RwReal padHi;
 
-            lineStart = RwV3dGetCoord(worldIt.start, plane->type);
-            lineDelta = RwV3dGetCoord(worldIt.delta, plane->type);
-            p1 = worldIt.curr->pb * lineDelta + lineStart;
-            p0 = worldIt.curr->pa * lineDelta + lineStart;
-            tolerance = RwV3dGetCoord(worldIt.padding, plane->type);
-            rightLo = plane->rightValue - tolerance;
-            leftHi = plane->leftValue + tolerance;
+            del = RwV3dGetCoord(worldIt.delta, plane->type);
+            sta = RwV3dGetCoord(worldIt.start, plane->type);
+            end = worldIt.curr->pb * del + sta;
+            sta = worldIt.curr->pa * del + sta;
+            pad = RwV3dGetCoord(worldIt.padding, plane->type);
+            padLo = plane->rightValue - pad;
+            padHi = plane->leftValue + pad;
 
-            if (lineDelta > 0.0f) {
-                if (rightLo > p1) {
+            if (del > 0.0f) {
+                if (padLo > end) {
                     worldIt.curr->sector = plane->leftSubTree;
-                } else if (leftHi < p0) {
+                } else if (padHi < sta) {
                     worldIt.curr->sector = plane->rightSubTree;
                 } else {
                     worldIt.curr++;
-                    recip = RwV3dGetCoord(worldIt.recip, plane->type);
+                    rec = RwV3dGetCoord(worldIt.recip, plane->type);
                     worldIt.curr->sector = plane->leftSubTree;
                     worldIt.curr->pa = worldIt.curr[-1].pa;
                     worldIt.curr->pb = worldIt.curr[-1].pb;
-                    if (leftHi < p1) {
-                        worldIt.curr->pb += recip * (leftHi - p1);
+                    if (padHi < end) {
+                        worldIt.curr->pb += rec * (padHi - end);
                     }
                     worldIt.curr[-1].sector = plane->rightSubTree;
-                    if (rightLo > p0) {
-                        worldIt.curr[-1].pa += recip * (rightLo - p0);
+                    if (padLo > sta) {
+                        worldIt.curr[-1].pa += rec * (padLo - sta);
                     }
                 }
             } else {
-                if (leftHi < p1) {
+                if (padHi < end) {
                     worldIt.curr->sector = plane->rightSubTree;
-                } else if (rightLo > p0) {
+                } else if (padLo > sta) {
                     worldIt.curr->sector = plane->leftSubTree;
                 } else {
                     worldIt.curr++;
-                    recip = RwV3dGetCoord(worldIt.recip, plane->type);
+                    rec = RwV3dGetCoord(worldIt.recip, plane->type);
                     worldIt.curr->sector = plane->rightSubTree;
                     worldIt.curr->pa = worldIt.curr[-1].pa;
                     worldIt.curr->pb = worldIt.curr[-1].pb;
-                    if (rightLo > p1) {
-                        worldIt.curr->pb += recip * (rightLo - p1);
+                    if (padLo > end) {
+                        worldIt.curr->pb += rec * (padLo - end);
                     }
                     worldIt.curr[-1].sector = plane->leftSubTree;
-                    if (leftHi < p0) {
-                        worldIt.curr[-1].pa += recip * (leftHi - p0);
+                    if (padHi < sta) {
+                        worldIt.curr[-1].pa += rec * (padHi - sta);
                     }
                 }
             }
@@ -151,8 +150,8 @@ static void WorldForAllTriIntsecLine(RpWorld *world, RpIntersection *intersectio
         if (tree == NULL) {
             continue;
         }
-        triangles = sector->triangles;
-        vertices = sector->vertices;
+        tris = sector->triangles;
+        verts = sector->vertices;
 
         treeIt.tree = tree;
         treeIt.dummy.index = 0;
@@ -183,61 +182,60 @@ static void WorldForAllTriIntsecLine(RpWorld *world, RpIntersection *intersectio
             /* cppcheck-suppress uninitvar ; each stack entry is set before it is read */
             while ((branch = (curr = treeIt.curr)->sector)->contents == 0xFF) {
                 RpCollSplit *split;
-                RwReal lineStart;
-                RwReal lineDelta;
-                RwReal p1;
-                RwReal p0;
-                RwReal tolerance;
-                RwReal rightLo;
-                RwReal leftHi;
-                RwReal recip;
+                RwReal del;
+                RwReal sta;
+                RwReal end;
+                RwReal rec;
+                RwReal pad;
+                RwReal padLo;
+                RwReal padHi;
 
                 split = &treeIt.tree->splits[branch->index];
                 axis = split->leftSector.type & 0xC;
-                lineStart = RwV3dGetCoord(treeIt.start, axis);
-                lineDelta = RwV3dGetCoord(treeIt.delta, axis);
-                p1 = curr->pb * lineDelta + lineStart;
-                p0 = curr->pa * lineDelta + lineStart;
-                tolerance = RwV3dGetCoord(treeIt.padding, axis);
-                rightLo = split->rightSector.value - tolerance;
-                leftHi = split->leftSector.value + tolerance;
+                del = RwV3dGetCoord(treeIt.delta, axis);
+                sta = RwV3dGetCoord(treeIt.start, axis);
+                end = curr->pb * del + sta;
+                sta = curr->pa * del + sta;
+                pad = RwV3dGetCoord(treeIt.padding, axis);
+                padLo = split->rightSector.value - pad;
+                padHi = split->leftSector.value + pad;
 
-                if (lineDelta > 0.0f) {
-                    if (rightLo > p1) {
+                if (del > 0.0f) {
+                    if (padLo > end) {
                         curr->sector = &split->leftSector;
-                    } else if (leftHi < p0) {
+                    } else if (padHi < sta) {
                         curr->sector = &split->rightSector;
                     } else {
                         treeIt.curr++;
-                        recip = RwV3dGetCoord(treeIt.recip, axis);
+                        rec = RwV3dGetCoord(treeIt.recip, axis);
                         treeIt.curr->sector = &split->leftSector;
                         treeIt.curr->pa = treeIt.curr[-1].pa;
                         treeIt.curr->pb = treeIt.curr[-1].pb;
-                        if (leftHi < p1) {
-                            treeIt.curr->pb += recip * (leftHi - p1);
+                        if (padHi < end) {
+                            treeIt.curr->pb += rec * (padHi - end);
                         }
                         treeIt.curr[-1].sector = &split->rightSector;
-                        if (rightLo > p0) {
-                            treeIt.curr[-1].pa += recip * (rightLo - p0);
+                        if (padLo > sta) {
+                            treeIt.curr[-1].pa += rec * (padLo - sta);
                         }
                     }
                 } else {
-                    if (leftHi < p1) {
+                    if (padHi < end) {
                         curr->sector = &split->rightSector;
-                    } else if (rightLo > p0) {
+                    } else if (padLo > sta) {
                         curr->sector = &split->leftSector;
                     } else {
                         treeIt.curr++;
-                        recip = RwV3dGetCoord(treeIt.recip, axis);
+                        rec = RwV3dGetCoord(treeIt.recip, axis);
                         treeIt.curr->sector = &split->rightSector;
                         treeIt.curr->pa = treeIt.curr[-1].pa;
                         treeIt.curr->pb = treeIt.curr[-1].pb;
-                        if (rightLo > p1) {
-                            treeIt.curr->pb += recip * (rightLo - p1);
+                        if (padLo > end) {
+                            treeIt.curr->pb += rec * (padLo - end);
                         }
                         treeIt.curr[-1].sector = &split->leftSector;
-                        if (leftHi < p0) {
-                            treeIt.curr[-1].pa += recip * (leftHi - p0);
+                        if (padHi < sta) {
+                            treeIt.curr[-1].pa += rec * (padHi - sta);
                         }
                     }
                 }
@@ -247,8 +245,8 @@ static void WorldForAllTriIntsecLine(RpWorld *world, RpIntersection *intersectio
             start = branch->index;
             count = branch->contents;
             for (i = start; i < start + count; i++) {
-                RwInt32 triIndex;
-                RpTriangle *triangle;
+                RwInt32 index;
+                RpTriangle *tri;
                 RwV3d *v0;
                 RwV3d *v1;
                 RwV3d *v2;
@@ -258,14 +256,14 @@ static void WorldForAllTriIntsecLine(RpWorld *world, RpIntersection *intersectio
                 RwV3d pVec;
                 RwV3d qVec;
                 RwReal det;
-                RwReal distance;
+                RwReal dist;
                 RwBool result;
 
-                triIndex = (tree->map != NULL) ? tree->map[i] : i;
-                triangle = &triangles[triIndex];
-                v0 = &vertices[triangle->vertIndex[0]];
-                v1 = &vertices[triangle->vertIndex[1]];
-                v2 = &vertices[triangle->vertIndex[2]];
+                index = (tree->map != NULL) ? tree->map[i] : i;
+                tri = &tris[index];
+                v0 = &verts[tri->vertIndex[0]];
+                v1 = &verts[tri->vertIndex[1]];
+                v2 = &verts[tri->vertIndex[2]];
 
                 /* the line-triangle test of RenderWare's intersection toolkit */
                 RwV3dSub(&edge1, v1, v0);
@@ -290,31 +288,33 @@ static void WorldForAllTriIntsecLine(RpWorld *world, RpIntersection *intersectio
                         v = RwV3dDotProduct(&worldIt.delta, &qVec);
                         result = (v >= lo) && (u + v <= hi);
                         if (result) {
-                            distance = RwV3dDotProduct(&edge2, &qVec);
-                            result = (distance >= lo) && (distance <= hi);
+                            dist = RwV3dDotProduct(&edge2, &qVec);
+                            result = (dist >= lo) && (dist <= hi);
                             if (result) {
-                                distance /= det;
+                                dist /= det;
                             }
                         }
                     }
                 }
 
                 if (result) {
-                    RwV3d a;
-                    RwV3d b;
+                    RwV3d vTmp;
+                    RwV3d vTmp2;
                     RwReal recipLength;
+                    RwReal lengthSq;
 
                     collTri.point = *v0;
-                    collTri.index = triIndex;
+                    collTri.index = index;
                     collTri.vertices[0] = v0;
                     collTri.vertices[1] = v1;
                     collTri.vertices[2] = v2;
-                    RwV3dSub(&a, v1, v0);
-                    RwV3dSub(&b, v2, v0);
-                    RwV3dCrossProduct(&collTri.normal, &a, &b);
-                    recipLength = _rwInvSqrt(RwV3dDotProduct(&collTri.normal, &collTri.normal));
+                    RwV3dSub(&vTmp, v1, v0);
+                    RwV3dSub(&vTmp2, v2, v0);
+                    RwV3dCrossProduct(&collTri.normal, &vTmp, &vTmp2);
+                    lengthSq = RwV3dDotProduct(&collTri.normal, &collTri.normal);
+                    recipLength = _rwInvSqrt(lengthSq);
                     RwV3dScale(&collTri.normal, &collTri.normal, recipLength);
-                    if (callback(intersection, sector, &collTri, distance, data) == NULL) {
+                    if (callback(intersection, sector, &collTri, dist, data) == NULL) {
                         return;
                     }
                 }
@@ -335,8 +335,8 @@ static void WorldForAllTriIntsecBBox(RpWorld *world, RpIntersection *intersectio
     while (worldIt.top > worldIt.stack) {
         RpWorldSector *sector;
         RpCollTree *tree;
-        RpTriangle *triangles;
-        RwV3d *vertices;
+        RpTriangle *tris;
+        RwV3d *verts;
 
         CollWorldBoxItNext(&worldIt);
         sector = (RpWorldSector *)*worldIt.top;
@@ -344,48 +344,49 @@ static void WorldForAllTriIntsecBBox(RpWorld *world, RpIntersection *intersectio
         if (tree == NULL) {
             continue;
         }
-        triangles = sector->triangles;
-        vertices = sector->vertices;
+        tris = sector->triangles;
+        verts = sector->vertices;
 
         CollTreeBoxItStartMacro(&treeIt, tree, &intersection->t.box, &intersection->t.box);
         while (treeIt.curr > treeIt.stack) {
             RwUInt16 start;
             RwUInt16 count;
             RwUInt16 i;
-            RwUInt32 clipFlags;
+            RwUInt32 clip;
 
-            CollTreeBoxItNextMacro(&treeIt, start, count, clipFlags);
+            CollTreeBoxItNextMacro(&treeIt, start, count, clip);
 
             /* the triangles; those of a branch inside the clip box need no test */
             for (i = start; i < start + count; i++) {
-                RwInt32 triIndex;
-                RpTriangle *triangle;
+                RwInt32 index;
+                RpTriangle *tri;
                 RwV3d *v0;
                 RwV3d *v1;
                 RwV3d *v2;
-                RwV3d a;
-                RwV3d b;
+                RwV3d vTmp;
+                RwV3d vTmp2;
                 RwReal recipLength;
+                RwReal lengthSq;
 
-                triIndex = (tree->map != NULL) ? tree->map[i] : i;
-                triangle = &triangles[triIndex];
-                v0 = &vertices[triangle->vertIndex[0]];
-                v1 = &vertices[triangle->vertIndex[1]];
-                v2 = &vertices[triangle->vertIndex[2]];
-                if (clipFlags != 0 &&
-                    !RtIntersectionBBoxTriangle(&intersection->t.box, v0, v1, v2)) {
+                index = (tree->map != NULL) ? tree->map[i] : i;
+                tri = &tris[index];
+                v0 = &verts[tri->vertIndex[0]];
+                v1 = &verts[tri->vertIndex[1]];
+                v2 = &verts[tri->vertIndex[2]];
+                if (clip != 0 && !RtIntersectionBBoxTriangle(&intersection->t.box, v0, v1, v2)) {
                     continue;
                 }
 
                 collTri.point = *v0;
-                collTri.index = triIndex;
+                collTri.index = index;
                 collTri.vertices[0] = v0;
                 collTri.vertices[1] = v1;
                 collTri.vertices[2] = v2;
-                RwV3dSub(&a, v1, v0);
-                RwV3dSub(&b, v2, v0);
-                RwV3dCrossProduct(&collTri.normal, &a, &b);
-                recipLength = _rwInvSqrt(RwV3dDotProduct(&collTri.normal, &collTri.normal));
+                RwV3dSub(&vTmp, v1, v0);
+                RwV3dSub(&vTmp2, v2, v0);
+                RwV3dCrossProduct(&collTri.normal, &vTmp, &vTmp2);
+                lengthSq = RwV3dDotProduct(&collTri.normal, &collTri.normal);
+                recipLength = _rwInvSqrt(lengthSq);
                 RwV3dScale(&collTri.normal, &collTri.normal, recipLength);
                 if (callback(intersection, sector, &collTri, 0.0f, data) == NULL) {
                     return;
@@ -393,18 +394,6 @@ static void WorldForAllTriIntsecBBox(RpWorld *world, RpIntersection *intersectio
             }
         }
     }
-}
-
-/* The box around center that reaches radius along each axis */
-static void CollBBoxAround(RwBBox *box, const RwV3d *center, RwReal radius) {
-    box->sup = *center;
-    box->inf = *center;
-    box->inf.x -= radius;
-    box->inf.y -= radius;
-    box->inf.z -= radius;
-    box->sup.x += radius;
-    box->sup.y += radius;
-    box->sup.z += radius;
 }
 
 /* Calls callback for the triangles of a world that meet a sphere, with the distance of the sphere's
@@ -415,29 +404,41 @@ static void WorldForAllTriIntsecSphere(RpWorld *world, const RwSphere *sphere,
     CollWorldBoxIt worldIt;
     RpCollSectorBBoxIt treeIt;
     RpCollisionTriangle collTri;
-    RwBBox box;
-    RwBBox clipBox;
-    RwV3d center;
-    RwReal distance;
+    RwBBox bbox;
+    RwBBox innerBBox;
+    RwReal dist;
     RwReal recipRadius;
-    RwReal clipRadius;
+    RwReal innerSize;
 
     /* the sphere's bounding box, and a box inside the sphere (the cube in it, made a little
      * smaller): triangles inside it need no test */
-    center = sphere->center;
     recipRadius = 1.0f / sphere->radius;
-    clipRadius = 0.57f * sphere->radius;
-    CollBBoxAround(&box, &center, sphere->radius);
-    CollBBoxAround(&clipBox, &center, clipRadius);
+    innerSize = 0.57f * sphere->radius;
+    bbox.sup = sphere->center;
+    bbox.inf = sphere->center;
+    bbox.inf.x -= sphere->radius;
+    bbox.inf.y -= sphere->radius;
+    bbox.inf.z -= sphere->radius;
+    bbox.sup.x += sphere->radius;
+    bbox.sup.y += sphere->radius;
+    bbox.sup.z += sphere->radius;
+    innerBBox.sup = sphere->center;
+    innerBBox.inf = sphere->center;
+    innerBBox.inf.x -= innerSize;
+    innerBBox.inf.y -= innerSize;
+    innerBBox.inf.z -= innerSize;
+    innerBBox.sup.x += innerSize;
+    innerBBox.sup.y += innerSize;
+    innerBBox.sup.z += innerSize;
 
-    CollWorldBoxItStartMacro(&worldIt, world, &box);
+    CollWorldBoxItStartMacro(&worldIt, world, &bbox);
     while (worldIt.top > worldIt.stack) {
         RpWorldSector *sector;
         RpCollTree *tree;
-        RpTriangle *triangles;
-        RwV3d *vertices;
+        RpTriangle *tris;
+        RwV3d *verts;
         RwReal axisDistance;
-        RwReal distance2;
+        RwReal distSq;
 
         CollWorldBoxItNext(&worldIt);
         sector = (RpWorldSector *)*worldIt.top;
@@ -450,68 +451,70 @@ static void WorldForAllTriIntsecSphere(RpWorld *world, const RwSphere *sphere,
         axisDistance = (sphere->center.x < tree->bbox.inf.x)   ? tree->bbox.inf.x - sphere->center.x
                        : (sphere->center.x > tree->bbox.sup.x) ? sphere->center.x - tree->bbox.sup.x
                                                                : 0.0f;
-        distance2 = axisDistance * axisDistance;
+        distSq = axisDistance * axisDistance;
         axisDistance = (sphere->center.y < tree->bbox.inf.y)   ? tree->bbox.inf.y - sphere->center.y
                        : (sphere->center.y > tree->bbox.sup.y) ? sphere->center.y - tree->bbox.sup.y
                                                                : 0.0f;
-        distance2 += axisDistance * axisDistance;
+        distSq += axisDistance * axisDistance;
         axisDistance = (sphere->center.z < tree->bbox.inf.z)   ? tree->bbox.inf.z - sphere->center.z
                        : (sphere->center.z > tree->bbox.sup.z) ? sphere->center.z - tree->bbox.sup.z
                                                                : 0.0f;
-        distance2 += axisDistance * axisDistance;
-        if (!(distance2 <= sphere->radius * sphere->radius)) {
+        distSq += axisDistance * axisDistance;
+        if (!(distSq <= sphere->radius * sphere->radius)) {
             continue;
         }
-        triangles = sector->triangles;
-        vertices = sector->vertices;
+        tris = sector->triangles;
+        verts = sector->vertices;
 
-        CollTreeBoxItStartMacro(&treeIt, tree, &box, &clipBox);
+        CollTreeBoxItStartMacro(&treeIt, tree, &bbox, &innerBBox);
         while (treeIt.curr > treeIt.stack) {
             RwUInt16 start;
             RwUInt16 count;
             RwUInt16 i;
-            RwUInt32 clipFlags;
+            RwUInt32 clip;
 
-            CollTreeBoxItNextMacro(&treeIt, start, count, clipFlags);
+            CollTreeBoxItNextMacro(&treeIt, start, count, clip);
 
             /* the triangles; those of a branch inside the clip box are inside the sphere */
             for (i = start; i < start + count; i++) {
-                RwInt32 triIndex;
-                RpTriangle *triangle;
+                RwInt32 index;
+                RpTriangle *tri;
                 RwV3d *v0;
                 RwV3d *v1;
                 RwV3d *v2;
 
-                triIndex = (tree->map != NULL) ? tree->map[i] : i;
-                triangle = &triangles[triIndex];
-                v0 = &vertices[triangle->vertIndex[0]];
-                v1 = &vertices[triangle->vertIndex[1]];
-                v2 = &vertices[triangle->vertIndex[2]];
-                if (clipFlags == 0) {
-                    RwV3d a;
-                    RwV3d b;
+                index = (tree->map != NULL) ? tree->map[i] : i;
+                tri = &tris[index];
+                v0 = &verts[tri->vertIndex[0]];
+                v1 = &verts[tri->vertIndex[1]];
+                v2 = &verts[tri->vertIndex[2]];
+                if (clip == 0) {
+                    RwV3d vTmp;
+                    RwV3d vTmp2;
                     RwReal recipLength;
+                    RwReal lengthSq;
                     RwV3d offset;
 
-                    RwV3dSub(&a, v1, v0);
-                    RwV3dSub(&b, v2, v0);
-                    RwV3dCrossProduct(&collTri.normal, &a, &b);
-                    recipLength = _rwInvSqrt(RwV3dDotProduct(&collTri.normal, &collTri.normal));
+                    RwV3dSub(&vTmp, v1, v0);
+                    RwV3dSub(&vTmp2, v2, v0);
+                    RwV3dCrossProduct(&collTri.normal, &vTmp, &vTmp2);
+                    lengthSq = RwV3dDotProduct(&collTri.normal, &collTri.normal);
+                    recipLength = _rwInvSqrt(lengthSq);
                     RwV3dScale(&collTri.normal, &collTri.normal, recipLength);
                     RwV3dSub(&offset, &sphere->center, v0);
-                    distance = RwV3dDotProduct(&offset, &collTri.normal);
+                    dist = RwV3dDotProduct(&offset, &collTri.normal);
                 } else if (!RtIntersectionSphereTriangle(sphere, v0, v1, v2, &collTri.normal,
-                                                         &distance)) {
+                                                         &dist)) {
                     continue;
                 }
 
-                distance *= recipRadius;
+                dist *= recipRadius;
                 collTri.point = *v0;
-                collTri.index = triIndex;
+                collTri.index = index;
                 collTri.vertices[0] = v0;
                 collTri.vertices[1] = v1;
                 collTri.vertices[2] = v2;
-                if (callback(intersection, sector, &collTri, distance, data) == NULL) {
+                if (callback(intersection, sector, &collTri, dist, data) == NULL) {
                     return;
                 }
             }
