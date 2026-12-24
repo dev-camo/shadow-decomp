@@ -553,8 +553,5 @@ void StageManager::fn_801773E4() {
 
 /* Destroys the scene's lights (behaviour from its body). */
 void StageManager::fn_801773AC() {
-    CLIGHT *light = CLIGHT::Instance();
-
-    light->DestroyRegularLight();
-    light->DestroyAllSPLight();
+    CLIGHT::Instance()->DestroyAllLight();
 }

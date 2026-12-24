@@ -47,15 +47,17 @@ class RP_Light {
      * records world in m_world. Both do nothing without a light. */
     void Disable();
     void Enable(RpWorld *world);
+    /* Sets the flags (RpLightFlag) of the RenderWare light; false without a light. */
+    bool SetFlag(RwUInt32 flag);
 
     /* UnkLightType_80047D10; -1 before a light is created and after DestroyLight. */
     /* 0x00 */ s8 m_type;
     /* 0x01 */ s8 m_index;
-    /* Set by both constructors; not read by any recovered function. In Sonic Heroes
-     * RP_Light::SetFlag stores the flags of the RenderWare light here. */
+    /* The flags (RpLightFlag) that SetFlag gave the RenderWare light last. Both constructors set
+     * the two flags here, without passing them on. */
     /* 0x04 */ RwUInt32 m_flag;
     /* 0x08 */ RpLight *m_light;
-    /* Set by CLIGHT::Enable; not read by any recovered function. */
+    /* The world that Enable put the light into last, for CLIGHT::RestoreAll. */
     /* 0x0C */ RpWorld *m_world;
     /* 0x10 */ u8 field_0x10[4];
     /* 0x14 */ RwRGBAReal m_color;
@@ -186,6 +188,15 @@ inline void RP_Light::Enable(RpWorld *world) {
     }
 }
 
+inline bool RP_Light::SetFlag(RwUInt32 flag) {
+    if (m_light == NULL) {
+        return false;
+    }
+    m_flag = flag;
+    m_light->object.object.flags = m_flag;
+    return true;
+}
+
 CLIGHT::CLIGHT() {
     m_world = CreateEmptyWorld();
 }
@@ -202,18 +213,8 @@ bool CLIGHT::LoadStageLights(int stage) {
     /* Unchecked: the 32 bytes hold the path for a stage number of up to seven characters. */
     sprintf(path, "stg%04d/stg%04d_light.bin", stage, stage);
     if (LoadLightData(NULL, path)) {
-        /* LoadLightData has filled m_regTable itself, so this check (USA (GUPE8P) 0x8004875C, and
-         * 0x46AD74 in the PS2 release (SLUS-21261)) always skips the copy.
-         *
-         * Matching workaround: the local entries stands in for what the original compared, which is
-         * not known. If m_regTable is compared with itself, the compiler drops the comparison and
-         * 16 of 32 words differ. An inline function that copies the table to a destination other
-         * than the table itself gives the same object when it is called with the table, but no copy
-         * of one is known. Revisit if the original's statement is found. */
-        REGLIGHT_STRUCT *entries = m_regTable;
-        if (entries != m_regTable) {
-            memcpy(entries, m_regTable, sizeof(REGLIGHT_STRUCT) * FILE_ENTRY_COUNT);
-        }
+        /* LoadLightData has filled m_regTable itself, so this copies nothing. */
+        AssignData(NULL);
         return true;
     }
     return false;
@@ -238,6 +239,15 @@ bool CLIGHT::LoadLightData(REGLIGHT_STRUCT *entries, char *path) {
         return true;
     }
     return false;
+}
+
+inline void CLIGHT::AssignData(REGLIGHT_STRUCT *data) {
+    if (data == NULL) {
+        data = m_regTable;
+    }
+    if (data != m_regTable) {
+        memcpy(m_regTable, data, sizeof(REGLIGHT_STRUCT) * FILE_ENTRY_COUNT);
+    }
 }
 
 bool CLIGHT::CreateRegularLight() {
@@ -370,6 +380,15 @@ void CLIGHT::Enable(s8 index, RpWorld *world) {
     }
 }
 
+void CLIGHT::RestoreAll() {
+    for (s8 i = 0; i < LIGHT_COUNT; i++) {
+        RP_Light *light = m_lights[i];
+        if (light != NULL) {
+            light->Enable(light->m_world);
+        }
+    }
+}
+
 void CLIGHT::Disable(s8 index) {
     RP_Light *light = m_lights[index];
     if (light != NULL) {
@@ -486,7 +505,15 @@ bool RP_Light::SetColor(RwRGBAReal *color) {
     return true;
 }
 
-void CLIGHT::SetLightDefault() {
-    SetCurrentNum(m_defaultNum);
-    SetLightCurrent();
+void CLIGHT::SetFlag(s8 index, RwUInt32 flag) {
+    RP_Light *light = m_lights[index];
+    if (light != NULL) {
+        light->SetFlag(flag);
+    }
+}
+
+void CLIGHT::EndIgnoreLight(RpWorld *world) {
+    SetLightDefault();
+    SetFlag(0, rpLIGHTLIGHTATOMICS | rpLIGHTLIGHTWORLD);
+    RestoreAll();
 }
