@@ -3,6 +3,7 @@
  * end that file, so they belong to a file of their own. Each passes the frame time scale
  * lbl_8057D6A0.field_0xC.field_0x18 to its effect creator. */
 #include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/EnemyDispCommon.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/fn_8040_vector_types.h"

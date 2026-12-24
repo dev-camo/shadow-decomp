@@ -9,6 +9,7 @@
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/BossCtrl.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/EffectLauncher.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/HeavyDog0410.h"
 #include "Game/HeavyDog0410CtrlUnit.h"

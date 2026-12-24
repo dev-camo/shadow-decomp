@@ -44,7 +44,7 @@
 #include "Game/ActStageController.h"
 #include "Game/Gadget.h"
 #include "Game/IAudio.h"
-#include "Game/PJSLauncher.h"
+#include "Game/EffectLauncher.h"
 #include "Game/TGameInfomation.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkCharCommandManager_8009978C.h"

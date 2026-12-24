@@ -9,6 +9,7 @@
 #include "Game/CSD/csdmScene.h"
 #include "Game/DebugDisp.h"
 #include "Game/DeltaMorphAnimManagerTask.h"
+#include "Game/EffectLauncher.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/EffectSystemUSA.h"
 #include "Game/GamePeripheralTask.h"

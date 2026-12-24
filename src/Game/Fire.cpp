@@ -13,6 +13,7 @@
 #include "Game/Fire.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkTaskManager_8001C4F8.h"

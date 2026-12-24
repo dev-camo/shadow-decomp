@@ -22,6 +22,7 @@
 #include "Game/DiablonPartsChargeMeter.h"
 #include "Game/DiablonPartsHead.h"
 #include "Game/DiablonPartsShoulder.h"
+#include "Game/EffectLauncher.h"
 #include "Game/EggLastMech.h"
 #include "Game/MaterialBlink.h"
 #include "Game/MetersToUnits.h"

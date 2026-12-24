@@ -14,7 +14,7 @@
 #include "Game/Bomb.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
-#include "Game/EffectElement.h"
+#include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"

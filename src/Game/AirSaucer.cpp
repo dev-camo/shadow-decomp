@@ -11,7 +11,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/BirdBase.h"
 #include "Game/CharInfo.h"
-#include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"

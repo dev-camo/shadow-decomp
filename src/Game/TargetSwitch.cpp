@@ -9,7 +9,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
-#include "Game/EffectElement.h"
+#include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkSoundManager_80053164.h"

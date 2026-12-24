@@ -16,6 +16,7 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/GadgetCharInfo.h"
+#include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkBitFlags_80014E04.h"

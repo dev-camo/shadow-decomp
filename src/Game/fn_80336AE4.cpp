@@ -2,6 +2,7 @@
  * a placeholder (its first function's address): its code and read-only data follow
  * Game/MaterialBlink.cpp's (USA (GUPE8P) 0x80336AE4 and 0x8050FD68). */
 #include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/EggLastMech.h"
 #include "Game/UnkEffectFileData.h"
 #include "Game/UnkSoundManager_80053164.h"

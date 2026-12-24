@@ -10,13 +10,13 @@
  * data; revisit when the original inline functions or their real callers are recovered. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCommand.h"
 #include "Game/Ring.h"
 #include <cmath>
 #include "Game/AngleConversion.h"
 #include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
-#include "Game/EffectElement.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"

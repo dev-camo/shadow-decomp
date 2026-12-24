@@ -8,6 +8,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/HeavyDogCtrlUnit.h"
 #include "Game/HeavyDogVarParam.h"

@@ -3,7 +3,7 @@
  * first). */
 #include "Game/SecretDoor.h"
 #include "Game/CharInfo.h"
-#include "Game/EffectElement.h"
+#include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkSoundManager_80053164.h"

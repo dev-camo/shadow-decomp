@@ -10,6 +10,7 @@
  * data; revisit when the original inline functions or their real callers are recovered. */
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCommand.h"
 #include "Game/PoisonGas.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"

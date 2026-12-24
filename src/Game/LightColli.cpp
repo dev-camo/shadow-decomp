@@ -16,6 +16,7 @@
 #include "Game/TNumEdit.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "boost/bind.hpp"
+#include "Game/GadgetStageData.h"
 #include "Game/LightColli.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/DebugDisp.h"

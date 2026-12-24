@@ -5,6 +5,8 @@
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/fn_80038E84.h"
+#include "Game/GadgetCommand.h"
+#include "Game/GadgetStageData.h"
 #include "rw/rpusrdat.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"

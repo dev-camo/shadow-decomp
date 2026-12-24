@@ -25,6 +25,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CommonBomb.h"
 #include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PickupCharInfo.h"
 #include "Game/PlayerBase.h"

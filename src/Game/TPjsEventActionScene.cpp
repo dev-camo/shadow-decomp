@@ -19,7 +19,7 @@
 #include "Game/UnkArchive_8004CA28.h"
 #include "Game/fn_8004E85C.h"
 #include "Game/TGameDefaultParam.h"
-#include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkManager_80170D8C.h"

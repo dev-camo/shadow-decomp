@@ -2,7 +2,7 @@
  * Effect::PJS::Launcher). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). All table accessors assume index is in [0, 3] without bounds
  * checking, matching the original 4-entry tables. */
-#include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/PJSLauncher.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 
@@ -90,34 +90,35 @@ bool fn_801D2C64(int index) {
     }
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2C28(int arg0, const Matrix34 *matrix, int id,
-                                                           const float *timeScale) {
-    return fn_80305900(s_launchers[arg0].get(), matrix, id, timeScale);
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2C28(int index, const Matrix34 *matrix,
+                                                           int id, const float *timeScale) {
+    return fn_80305900(s_launchers[index].get(), matrix, id, timeScale);
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2BEC(int arg0, const Vector3 *translation,
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2BEC(int index, const Vector3 *translation,
                                                            const Vector3 *rotation, int id,
                                                            const float *timeScale) {
-    return fn_803057EC(s_launchers[arg0].get(), translation, rotation, id, timeScale);
+    return fn_803057EC(s_launchers[index].get(), translation, rotation, id, timeScale);
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2BB0(int arg0, int id,
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2BB0(int index, int id,
                                                            const float *timeScale) {
-    return fn_803056F8(s_launchers[arg0].get(), id, timeScale);
+    return fn_803056F8(s_launchers[index].get(), id, timeScale);
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2B74(int arg0, const Matrix34 *matrix, int id,
-                                                           const float *timeScale) {
-    return fn_803055F8(s_launchers[arg0].get(), matrix, id, timeScale);
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2B74(int index, const Matrix34 *matrix,
+                                                           int id, const float *timeScale) {
+    return fn_803055F8(s_launchers[index].get(), matrix, id, timeScale);
 }
 
-boost::weak_ptr<Effect::System::EffectElement> fn_801D2B38(int arg0, const Vector3 *position,
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2B38(int index, const Vector3 *position,
                                                            const UnkRotation3 *rotation, int id,
                                                            const float *timeScale) {
-    return fn_803054D0(s_launchers[arg0].get(), position, rotation, id, timeScale);
+    return fn_803054D0(s_launchers[index].get(), position, rotation, id, timeScale);
 }
 
-boost::weak_ptr<Effect::System::EffectElement>
-fn_801D2AFC(int arg0, const Vector3 &position, const Vector3 *vector, int id, const float *arg4) {
-    return fn_8030536C(s_launchers[arg0].get(), &position, vector, id, arg4);
+boost::weak_ptr<Effect::System::EffectElement> fn_801D2AFC(int index, const Vector3 &position,
+                                                           const Vector3 *direction, int id,
+                                                           const float *timeScale) {
+    return fn_8030536C(s_launchers[index].get(), &position, direction, id, timeScale);
 }

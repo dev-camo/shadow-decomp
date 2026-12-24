@@ -9,6 +9,7 @@
  * first). */
 #include "Game/BossCtrl.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/EffectLauncher.h"
 #include "Game/EggMeca511.h"
 #include "Game/EggMecaCtrlUnit.h"
 #include "Game/EggMecaVarParam.h"

@@ -1,7 +1,7 @@
 /* Stage callbacks that the stage table (Game/fn_80176BE4.cpp) points to. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). The file boundary is
  * inferred: the original file may also hold the code that follows (USA (GUPE8P) 0x80286ED4 on). */
-#include "Game/PJSLauncher.h"
+#include "Game/EffectLauncher.h"
 #include "Game/PlayerEffect.h"
 #include "Game/UnkManager_80078C88.h"
 #include "Game/UnkObject_800B74B4.h"

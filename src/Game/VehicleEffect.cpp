@@ -5,6 +5,7 @@
 #include "Game/VehicleEffect.h"
 #include "Game/BirdBase.h"
 #include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/TVehicleBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "boost/weak_ptr.hpp"

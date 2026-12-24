@@ -11,7 +11,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
-#include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Task.h"
 #include "Game/UnkWorld_80021B08.h"

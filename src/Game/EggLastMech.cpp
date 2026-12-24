@@ -23,7 +23,7 @@
 #include "Game/EggLastMechCamera.h"
 #include "Game/BossForceClear.h"
 #include "Game/CharCommand.h"
-#include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/Enemy.h"
 #include "Game/EnemyDispFunc.h"
 #include "Game/Gadget.h"

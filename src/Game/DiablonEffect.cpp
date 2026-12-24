@@ -2,6 +2,7 @@
  * from the class. The methods below are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/DiablonEffect.h"
+#include "Game/EffectLauncher.h"
 #include "Game/PJSLauncher.h"
 
 namespace Boss {

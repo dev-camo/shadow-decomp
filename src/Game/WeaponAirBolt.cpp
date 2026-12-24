@@ -4,7 +4,7 @@
 #include "Game/WeaponAirBolt.h"
 #include "Game/AngleConversion.h"
 #include "Game/DebugDisp.h"
-#include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSoundManager_80053164.h"
 #include "Game/fn_8040_vector_types.h"

@@ -10,13 +10,13 @@
  * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
  * data; revisit when the original inline functions or their real callers are recovered. */
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/GadgetCommand.h"
 #include "Game/TNumEdit.h"
 #include "Game/ScatteringRing.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
-#include "Game/EffectElement.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkRenderManager_800289B0.h"

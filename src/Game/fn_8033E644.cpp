@@ -10,7 +10,7 @@
  * live when any debris entry is present; UnkSoundManagerSingleton_80053164::Instance() must return
  * a live sound manager when a sound record is found. */
 #include "Game/fn_8033E644.h"
-#include "Game/EffectElement.h"
+#include "Game/GadgetCommand.h"
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkResource_80012700.h"

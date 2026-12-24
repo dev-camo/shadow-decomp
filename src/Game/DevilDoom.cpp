@@ -13,6 +13,7 @@
 #include "Game/DevilDoom.h"
 #include "Game/DevilDoomCtrlUnit.h"
 #include "Game/DevilDoomVarParam.h"
+#include "Game/EffectLauncher.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PJSLauncher.h"
 #include "Game/ResourceOneFile.h"

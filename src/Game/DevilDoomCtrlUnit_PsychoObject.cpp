@@ -9,6 +9,7 @@
 #include "Game/DevilDoomCtrlUnit.h"
 #include "Game/DevilDoomVarParam.h"
 #include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerManage.h"

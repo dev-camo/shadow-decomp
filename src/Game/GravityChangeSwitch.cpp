@@ -8,6 +8,7 @@
 #include "Game/GravityChangeSwitch.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
+#include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkGravity_80293928.h"
 #include "Game/UnkManager_800CB69C.h"

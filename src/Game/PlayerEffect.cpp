@@ -8,6 +8,7 @@
 #include "Game/fn_801D3838.h"
 #include "Game/CameraModeUser.h"
 #include "Game/EffectElement.h"
+#include "Game/EffectLauncher.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/ExternalCameraRequest.h"
 #include "Game/Player.h"

@@ -19,7 +19,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
-#include "Game/EffectElement.h"
+#include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"

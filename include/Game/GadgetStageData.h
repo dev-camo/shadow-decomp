@@ -1,7 +1,10 @@
 #ifndef GAME_GADGETSTAGEDATA_H
 #define GAME_GADGETSTAGEDATA_H
 
+#include "Game/EffectElement.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/fn_8040_vector_types.h"
+#include "boost/weak_ptr.hpp"
 
 /* The set-object types "GadgetStageDataStart" and "GadgetStageDataEnd" (names from their records),
  * whose hooks load and release the current stage's gadget and effect files. The set-object type
@@ -25,6 +28,23 @@ void fn_80168FF4(void);
 void fn_80168FF0(void);
 void fn_80168E64(void);
 void fn_80168D68(void);
+
+/* The next three functions create effect id with the stage's launch info, clear its ELEMENT_FLAG_4
+ * and return it. The pointer is empty when no effect was created (behaviour from their bodies). */
+
+/* At position, turned by the angles of the opposite of direction. */
+boost::weak_ptr<Effect::System::EffectElement> fn_80168C48(const Vector3 *position,
+                                                           const Vector3 *direction, int id);
+/* At position, turned by rotation. */
+boost::weak_ptr<Effect::System::EffectElement> fn_80168B38(const Vector3 *position,
+                                                           const UnkRotation3 *rotation, int id);
+/* With matrix as its base transform (fn_80425E68). The const reference is inferred: the BK_TANK
+ * gadget passes the matrix that BKTank::SetBKTank::GetNodeMatrix returns by value in place at its
+ * eight calls (four in Update, four in OnAttack). A pointer parameter needs a name for that result:
+ * a named matrix adds a copy of it at each call (three instructions more), and a named reference to
+ * it sets up the two arguments in the other order (two words differ at each call) (both
+ * measured). */
+boost::weak_ptr<Effect::System::EffectElement> fn_80168A50(const Matrix34 &matrix, int id);
 }
 
 #endif
