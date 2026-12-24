@@ -73,37 +73,45 @@ static RwChar *StrLwr(RwChar *s) {
     return s;
 }
 
+/* A pointer to characters that are constant for one user and not for the other */
+typedef union RwPtrChar {
+    RwChar *ptrChar;
+    const RwChar *constptrChar;
+} RwPtrChar;
+
 /* The first occurrence of a character in a string, or NULL */
 static RwChar *StrChr(const RwChar *s, RwInt32 c) {
-    const RwChar *found = NULL;
+    RwPtrChar result;
     RwChar match = (RwChar)c;
     RwChar ch;
 
+    result.constptrChar = NULL;
     do {
         ch = *s;
         if (ch == match) {
-            found = s;
+            result.constptrChar = s;
             break;
         }
         s++;
     } while (ch != '\0');
-    return (RwChar *)found;
+    return result.ptrChar;
 }
 
 /* The last occurrence of a character in a string, or NULL */
 static RwChar *StrRChr(const RwChar *s, RwInt32 c) {
-    const RwChar *found = NULL;
+    RwPtrChar result;
     RwChar match = (RwChar)c;
     RwChar ch;
 
+    result.constptrChar = NULL;
     do {
         ch = *s;
         if (ch == match) {
-            found = s;
+            result.constptrChar = s;
         }
         s++;
     } while (ch != '\0');
-    return (RwChar *)found;
+    return result.ptrChar;
 }
 
 /* Sets the engine's string functions: the C library's, with the engine's own case-insensitive
@@ -160,7 +168,7 @@ const RwChar *_rwStringStreamWrite(const RwChar *string, RwStream *stream) {
 /* Reads the characters of a string chunk into nativeString, or into a new string when it is NULL */
 static RwChar *StringStreamRead(RwChar *nativeString, RwStream *stream, RwUInt32 length) {
     RwChar multiByteString[rwSTRINGREADCHUNK];
-    RwChar *dst;
+    RwChar *baseString;
 
     if (nativeString == NULL) {
         nativeString = RwMalloc(length * sizeof(RwChar), rwMEMHINTDUR_EVENT | rwID_STRING);
@@ -169,7 +177,7 @@ static RwChar *StringStreamRead(RwChar *nativeString, RwStream *stream, RwUInt32
             return NULL;
         }
     }
-    dst = nativeString;
+    baseString = nativeString;
     while (length != 0) {
         RwUInt32 bytesToRead = (length > rwSTRINGREADCHUNK) ? rwSTRINGREADCHUNK : length;
         RwUInt32 i;
@@ -179,9 +187,9 @@ static RwChar *StringStreamRead(RwChar *nativeString, RwStream *stream, RwUInt32
         }
         length -= bytesToRead;
         for (i = 0; i < bytesToRead; i++) {
-            dst[i] = multiByteString[i];
+            baseString[i] = multiByteString[i];
         }
-        dst += bytesToRead;
+        baseString += bytesToRead;
     }
     return nativeString;
 }
@@ -230,10 +238,10 @@ RwChar *_rwStringStreamFindAndRead(RwChar *string, RwStream *stream) {
     RwUInt32 type;
     RwUInt32 length;
     RwUInt32 version;
+    RwBool valid;
 
     while (_rwStreamReadChunkHeader(stream, &type, &length, &version, NULL)) {
-        const RwBool valid = version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION;
-
+        valid = version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION;
         if (!valid) {
             RWERRORCORE((E_RW_BADVERSION));
             return NULL;

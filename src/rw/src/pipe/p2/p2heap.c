@@ -53,6 +53,15 @@ static rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap) {
     return freeBlocks;
 }
 
+/* Removes an entry from the table of free blocks by moving the last entry into its place */
+static void HeapFreeBlocksDeleteEntry(RxHeap *heap, rxHeapFreeBlock *freeEntry) {
+    if (&heap->freeBlocks[heap->entriesUsed - 1] != freeEntry) {
+        *freeEntry = heap->freeBlocks[heap->entriesUsed - 1];
+        freeEntry->ptr->freeEntry = freeEntry;
+    }
+    heap->entriesUsed--;
+}
+
 /* Allocates a superblock of size bytes; its descriptor sits before its aligned start */
 static rxHeapSuperBlockDescriptor *HeapSuperBlockCreate(RwUInt32 size) {
     rxHeapSuperBlockDescriptor *superBlock =
@@ -125,16 +134,8 @@ void RxHeapFree(RxHeap *heap, void *block) {
 
     if (mergeBack) {
         if (mergeFwd) {
-            /* the three become the previous block: drop the next block's table entry by moving
-             * the last entry into its place */
-            rxHeapFreeBlock *lastEntry = &heap->freeBlocks[heap->entriesUsed - 1];
-            rxHeapFreeBlock *nextEntry = blockHdr->next->freeEntry;
-
-            if (lastEntry != nextEntry) {
-                *nextEntry = heap->freeBlocks[heap->entriesUsed - 1];
-                nextEntry->ptr->freeEntry = nextEntry;
-            }
-            heap->entriesUsed--;
+            /* the three become the previous block */
+            HeapFreeBlocksDeleteEntry(heap, blockHdr->next->freeEntry);
 
             blockHdr->prev->size +=
                 blockHdr->size + blockHdr->next->size + 2 * sizeof(rxHeapBlockHeader);

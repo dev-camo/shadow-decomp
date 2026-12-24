@@ -2,6 +2,12 @@
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
+/* The stream header of a frame list */
+typedef struct _rwStreamFrameList {
+    /* 0x0 */ RwInt32 numFrames;
+} _rwStreamFrameList;
+CHECK_SIZEOF(_rwStreamFrameList, 0x4);
+
 /* A frame's stream data (0x38 bytes) */
 typedef struct _rwStreamFrame {
     /* 0x00 */ RwV3d right;
@@ -35,7 +41,7 @@ rwFrameList *_rwFrameListDeinitialize(rwFrameList *frameList) {
 /* Reads a frame list: its structure chunk with each frame's matrix and parent, then each frame's
  * plugins' data */
 rwFrameList *_rwFrameListStreamRead(RwStream *stream, rwFrameList *frameList) {
-    RwInt32 numFrames;
+    _rwStreamFrameList fl;
     RwInt32 i;
     RwUInt32 size;
     RwUInt32 version;
@@ -44,19 +50,19 @@ rwFrameList *_rwFrameListStreamRead(RwStream *stream, rwFrameList *frameList) {
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
-        if (RwStreamRead(stream, &numFrames, sizeof(numFrames)) != sizeof(numFrames)) {
+        if (RwStreamRead(stream, &fl, sizeof(fl)) != sizeof(fl)) {
             return NULL;
         }
-        RwMemNative32(&numFrames, sizeof(numFrames));
-        frameList->numFrames = numFrames;
+        RwMemNative32(&fl, sizeof(fl));
+        frameList->numFrames = fl.numFrames;
         frameList->frames =
-            RwMalloc(numFrames * sizeof(RwFrame *), rwMEMHINTDUR_EVENT | rwID_FRAMELIST);
+            RwMalloc(fl.numFrames * sizeof(RwFrame *), rwMEMHINTDUR_EVENT | rwID_FRAMELIST);
         if (frameList->frames == NULL) {
-            RWERRORCORE((E_RW_NOMEM, numFrames * sizeof(RwFrame *)));
+            RWERRORCORE((E_RW_NOMEM, fl.numFrames * sizeof(RwFrame *)));
             return NULL;
         }
 
-        for (i = 0; i < numFrames; i++) {
+        for (i = 0; i < fl.numFrames; i++) {
             _rwStreamFrame f;
             RwFrame *frame;
             RwMatrix *mat;
@@ -100,7 +106,7 @@ rwFrameList *_rwFrameListStreamRead(RwStream *stream, rwFrameList *frameList) {
         return NULL;
     }
 
-    for (i = 0; i < numFrames; i++) {
+    for (i = 0; i < fl.numFrames; i++) {
         RwFrame *frame = frameList->frames[i];
 
         if (_rwPluginRegistryReadDataChunks(&frameTKList, stream, frame) == NULL) {

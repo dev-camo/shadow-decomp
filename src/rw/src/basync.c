@@ -30,9 +30,8 @@ static void FrameSyncHierarchyRecurse(RwFrame *frame, RwInt32 flags) {
         RwInt32 accumflags = flags | frame->object.privateFlags;
 
         if (accumflags & rwFRAMEPRIVATESUBTREESYNCLTM) {
-            RwFrame *parent = (RwFrame *)frame->object.parent;
-
-            RwMatrixMultiply(&frame->ltm, &frame->modelling, &parent->ltm);
+            RwMatrixMultiply(&frame->ltm, &frame->modelling,
+                             &((RwFrame *)frame->object.parent)->ltm);
         }
         FRAMESYNCOBJECTS(frame);
         frame->object.privateFlags &=
@@ -54,17 +53,15 @@ static void FrameSyncHierarchyRecurseNoLTM(RwFrame *frame) {
 
 /* Synchronizes a dirty hierarchy from its root */
 static void FrameSyncHierarchy(RwFrame *frame) {
-    RwUInt8 oldFlags = frame->object.privateFlags;
+    RwInt32 oldFlags = frame->object.privateFlags;
 
     if (oldFlags & rwFRAMEPRIVATEHIERARCHYSYNCLTM) {
-        RwUInt8 rootFlags = oldFlags & rwFRAMEPRIVATESUBTREESYNCLTM;
-
         /* The root's LTM is its modelling matrix */
-        if (rootFlags) {
+        if (oldFlags & rwFRAMEPRIVATESUBTREESYNCLTM) {
             frame->ltm = frame->modelling;
         }
         FRAMESYNCOBJECTS(frame);
-        FrameSyncHierarchyRecurse(frame->child, rootFlags);
+        FrameSyncHierarchyRecurse(frame->child, oldFlags & rwFRAMEPRIVATESUBTREESYNCLTM);
     } else {
         FRAMESYNCOBJECTS(frame);
         FrameSyncHierarchyRecurseNoLTM(frame->child);
@@ -108,7 +105,7 @@ static void FrameSyncHierarchyLTMRecurse(RwFrame *frame, RwInt32 flags) {
 }
 
 void _rwFrameSyncHierarchyLTM(RwFrame *frame) {
-    RwUInt8 oldFlags = frame->object.privateFlags;
+    RwInt32 oldFlags = frame->object.privateFlags;
 
     if (oldFlags & rwFRAMEPRIVATESUBTREESYNCLTM) {
         frame->ltm = frame->modelling;

@@ -1,10 +1,13 @@
 /* RenderWare plugin registries: the stream chunks of the plugins' data in objects. */
 #include "rw/rwcore.h"
 
-/* The registry entry of a plugin, or NULL */
-static RwPluginRegEntry *PluginRegistryFindEntry(const RwPluginRegistry *registry,
-                                                 RwUInt32 pluginID) {
-    RwPluginRegEntry *entry = registry->firstRegEntry;
+/* Sets a plugin's stream chunk callbacks; returns the plugin's offset, or -1 when it is not
+ * registered */
+RwInt32 _rwPluginRegistryAddPluginStream(RwPluginRegistry *reg, RwUInt32 pluginID,
+                                         RwPluginDataChunkReadCallBack readCB,
+                                         RwPluginDataChunkWriteCallBack writeCB,
+                                         RwPluginDataChunkGetSizeCallBack getSizeCB) {
+    RwPluginRegEntry *entry = reg->firstRegEntry;
 
     while (entry != NULL) {
         if (entry->pluginID == pluginID) {
@@ -12,17 +15,6 @@ static RwPluginRegEntry *PluginRegistryFindEntry(const RwPluginRegistry *registr
         }
         entry = entry->nextRegEntry;
     }
-    return entry;
-}
-
-/* Sets a plugin's stream chunk callbacks; returns the plugin's offset, or -1 when it is not
- * registered */
-RwInt32 _rwPluginRegistryAddPluginStream(RwPluginRegistry *reg, RwUInt32 pluginID,
-                                         RwPluginDataChunkReadCallBack readCB,
-                                         RwPluginDataChunkWriteCallBack writeCB,
-                                         RwPluginDataChunkGetSizeCallBack getSizeCB) {
-    RwPluginRegEntry *entry = PluginRegistryFindEntry(reg, pluginID);
-
     if (entry != NULL) {
         entry->readCB = readCB;
         entry->writeCB = writeCB;
@@ -35,8 +27,14 @@ RwInt32 _rwPluginRegistryAddPluginStream(RwPluginRegistry *reg, RwUInt32 pluginI
 /* Sets the callback a plugin gets after an object's plugin chunks are read */
 RwInt32 _rwPluginRegistryAddPlgnStrmlwysCB(RwPluginRegistry *reg, RwUInt32 pluginID,
                                            RwPluginDataChunkAlwaysCallBack alwaysCB) {
-    RwPluginRegEntry *entry = PluginRegistryFindEntry(reg, pluginID);
+    RwPluginRegEntry *entry = reg->firstRegEntry;
 
+    while (entry != NULL) {
+        if (entry->pluginID == pluginID) {
+            break;
+        }
+        entry = entry->nextRegEntry;
+    }
     if (entry != NULL) {
         entry->alwaysCB = alwaysCB;
         return entry->offset;
@@ -47,8 +45,14 @@ RwInt32 _rwPluginRegistryAddPlgnStrmlwysCB(RwPluginRegistry *reg, RwUInt32 plugi
 /* Sets a plugin's rights callback */
 RwInt32 _rwPluginRegistryAddPlgnStrmRightsCB(RwPluginRegistry *reg, RwUInt32 pluginID,
                                              RwPluginDataChunkRightsCallBack rightsCB) {
-    RwPluginRegEntry *entry = PluginRegistryFindEntry(reg, pluginID);
+    RwPluginRegEntry *entry = reg->firstRegEntry;
 
+    while (entry != NULL) {
+        if (entry->pluginID == pluginID) {
+            break;
+        }
+        entry = entry->nextRegEntry;
+    }
     if (entry != NULL) {
         entry->rightsCB = rightsCB;
         return entry->offset;
@@ -58,8 +62,8 @@ RwInt32 _rwPluginRegistryAddPlgnStrmRightsCB(RwPluginRegistry *reg, RwUInt32 plu
 
 /* Reads an object's extension chunk: each plugin's chunk goes to its read callback, or is
  * skipped; then each plugin's always callback is called */
-RwPluginRegistry *_rwPluginRegistryReadDataChunks(RwPluginRegistry *reg, RwStream *stream,
-                                                  void *object) {
+const RwPluginRegistry *_rwPluginRegistryReadDataChunks(const RwPluginRegistry *reg,
+                                                        RwStream *stream, void *object) {
     RwUInt32 length;
     RwUInt32 version;
 
@@ -76,10 +80,6 @@ RwPluginRegistry *_rwPluginRegistryReadDataChunks(RwPluginRegistry *reg, RwStrea
             if (!_rwStreamReadChunkHeader(stream, &readType, &readLength, NULL, NULL)) {
                 return NULL;
             }
-            /* Matching workaround: the search is written out instead of calling
-             * PluginRegistryFindEntry, with which two loads in _rwPluginRegistryReadDataChunks (lwz
-             * r7,16(r31) and lwz r3,12(r1)) swap order. Revisit when the original's form of the
-             * search is found. */
             entry = reg->firstRegEntry;
             while (entry != NULL) {
                 if (entry->pluginID == readType) {
@@ -108,13 +108,19 @@ RwPluginRegistry *_rwPluginRegistryReadDataChunks(RwPluginRegistry *reg, RwStrea
     return NULL;
 }
 
-RwPluginRegistry *_rwPluginRegistryInvokeRights(const RwPluginRegistry *reg, RwUInt32 id, void *obj,
-                                                RwUInt32 extraData) {
-    RwPluginRegEntry *entry = PluginRegistryFindEntry(reg, id);
+const RwPluginRegistry *_rwPluginRegistryInvokeRights(const RwPluginRegistry *reg, RwUInt32 id,
+                                                      void *obj, RwUInt32 extraData) {
+    RwPluginRegEntry *entry = reg->firstRegEntry;
 
+    while (entry != NULL) {
+        if (entry->pluginID == id) {
+            break;
+        }
+        entry = entry->nextRegEntry;
+    }
     if (entry != NULL && entry->rightsCB != NULL) {
         if (entry->rightsCB(obj, entry->offset, entry->size, extraData)) {
-            return (RwPluginRegistry *)reg;
+            return reg;
         }
         return NULL;
     }

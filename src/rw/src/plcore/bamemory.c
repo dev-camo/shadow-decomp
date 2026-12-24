@@ -53,6 +53,23 @@ static RwBool _rwFreeListModuleOpen(void) {
     return TRUE;
 }
 
+/* Destroys all free lists, then the free list of free lists */
+static void _rwFreeListModuleClose(void) {
+    RwFreeList *freeList;
+    RwLLLink *link = _freeListList.link.next;
+    RwLLLink *lastLink = &_freeListList.link;
+
+    while (link != lastLink) {
+        freeList = FREELISTFROMLINK(link);
+        RwFreeListDestroy(freeList);
+        link = _freeListList.link.next;
+        lastLink = &_freeListList.link;
+    }
+    RwFreeListDestroy(_masterFreeListPtr);
+    _masterFreeListPtr = NULL;
+    _freeListModuleOpen = FALSE;
+}
+
 static void _RwFreeListFree(RwFreeList *freeList);
 
 /* Creates a free list, or initializes freeList when it is not NULL, with blocks
@@ -224,11 +241,8 @@ void *_rwFreeListAllocReal(RwFreeList *freeList, RwUInt32 hint) {
     return freeEntry;
 }
 
-/* Whether no entry of a block is in use (_rwFreeListFreeReal contains its loop).
- * Matching workaround: declared inline. As a plain static function it links to the same DOL bytes,
- * because its unused out-of-line copy is dropped at link; inline only keeps that copy out of the
- * per-object comparison. Revisit when that comparison ignores unreferenced local functions. */
-static inline RwBool FreeListBlockIsEmpty(RwUInt8 *heap, RwUInt32 heapEntries) {
+/* Whether no entry of a block is in use */
+static RwBool FreeListBlockIsEmpty(RwUInt8 *heap, RwUInt32 heapEntries) {
     RwUInt32 i;
     RwUInt32 sum = 0;
 
@@ -362,21 +376,9 @@ RwBool _rwMemoryOpen(const RwMemoryFunctions *memFuncs) {
     return TRUE;
 }
 
-/* Destroys all free lists, then the free list of free lists */
+/* Closes free lists */
 void _rwMemoryClose(void) {
-    RwLLLink *link = _freeListList.link.next;
-    RwLLLink *end = &_freeListList.link;
-
-    while (link != end) {
-        RwFreeList *freeList = FREELISTFROMLINK(link);
-
-        RwFreeListDestroy(freeList);
-        link = _freeListList.link.next;
-        end = &_freeListList.link;
-    }
-    RwFreeListDestroy(_masterFreeListPtr);
-    _masterFreeListPtr = NULL;
-    _freeListModuleOpen = FALSE;
+    _rwFreeListModuleClose();
 }
 
 RwMemoryFunctions *RwOsGetMemoryInterface(void) {

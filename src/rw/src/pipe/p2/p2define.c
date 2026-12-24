@@ -51,31 +51,31 @@ void *StalacMiteAlloc(RwUInt32 size) {
 }
 
 RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline) {
-    RwUInt32 lastAddress;
-    RwUInt32 newAddress;
+    RxClusterDefinition *lastAddress;
+    RxClusterDefinition *newAddress;
     RwUInt32 numUniqueClusters;
     RwUInt32 i;
     RwUInt32 j;
 
     numUniqueClusters = 0;
-    newAddress = 0;
+    newAddress = NULL;
 
     /* count the distinct cluster definitions by finding them in increasing address order */
     for (;;) {
         lastAddress = newAddress;
-        newAddress = (RwUInt32)-1;
+        newAddress = (RxClusterDefinition *)-1;
         for (i = 0; i < pipeline->numNodes; i++) {
             RxNodeDefinition *nodeDef = pipeline->nodes[i].nodeDef;
 
             for (j = 0; j < nodeDef->io.numClustersOfInterest; j++) {
-                RwUInt32 address = (RwUInt32)nodeDef->io.clustersOfInterest[j].clusterDef;
+                RxClusterDefinition *address = nodeDef->io.clustersOfInterest[j].clusterDef;
 
                 if (address > lastAddress && address < newAddress) {
                     newAddress = address;
                 }
             }
         }
-        if (newAddress == (RwUInt32)-1) {
+        if (newAddress == (RxClusterDefinition *)-1) {
             break;
         }
         numUniqueClusters++;
@@ -83,9 +83,13 @@ RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline) {
     return numUniqueClusters;
 }
 
+/* Moves a pointer into the superblock by diff bytes, unless it is NULL */
+#define REBASEPOINTER(pointer, type, diff)                                                         \
+    ((pointer) != NULL ? ((pointer) = (type *)((RwUInt8 *)(pointer) + (diff))) : NULL)
+
 /* Moves a pipeline's superblock to a new allocation of newSize bytes and rebases the pointers
  * into it */
-static inline RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize) {
+static RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize) {
     void *oldBlock = pipeline->superBlock;
     void *newBlock = RwRealloc(oldBlock, newSize,
                                rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL | rwID_PIPEMODULE);
@@ -98,37 +102,15 @@ static inline RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 ne
         pipeline->superBlock = newBlock;
         pipeline->superBlockSize = newSize;
         pipeline->nodes = pipeline->superBlock;
-        if (pipeline->embeddedPacket != NULL) {
-            pipeline->embeddedPacket = (RxPacket *)((RwUInt8 *)pipeline->embeddedPacket + diff);
-        }
-        if (pipeline->inputRequirements != NULL) {
-            pipeline->inputRequirements =
-                (RxPipelineRequiresCluster *)((RwUInt8 *)pipeline->inputRequirements + diff);
-        }
+        REBASEPOINTER(pipeline->embeddedPacket, RxPacket, diff);
+        REBASEPOINTER(pipeline->inputRequirements, RxPipelineRequiresCluster, diff);
         for (i = 0; i < numNodes; i++) {
-            if (pipeline->nodes[i].outputs != NULL) {
-                pipeline->nodes[i].outputs =
-                    (RwUInt32 *)((RwUInt8 *)pipeline->nodes[i].outputs + diff);
-            }
-            if (pipeline->nodes[i].slotClusterRefs != NULL) {
-                pipeline->nodes[i].slotClusterRefs =
-                    (RxPipelineCluster **)((RwUInt8 *)pipeline->nodes[i].slotClusterRefs + diff);
-            }
-            if (pipeline->nodes[i].slotsContinue != NULL) {
-                pipeline->nodes[i].slotsContinue =
-                    (RwUInt32 *)((RwUInt8 *)pipeline->nodes[i].slotsContinue + diff);
-            }
-            if (pipeline->nodes[i].privateData != NULL) {
-                pipeline->nodes[i].privateData = (RwUInt8 *)pipeline->nodes[i].privateData + diff;
-            }
-            if (pipeline->nodes[i].inputToClusterSlot != NULL) {
-                pipeline->nodes[i].inputToClusterSlot =
-                    (RwUInt32 *)((RwUInt8 *)pipeline->nodes[i].inputToClusterSlot + diff);
-            }
-            if (pipeline->nodes[i].topSortData != NULL) {
-                pipeline->nodes[i].topSortData =
-                    (RxPipelineNodeTopSortData *)((RwUInt8 *)pipeline->nodes[i].topSortData + diff);
-            }
+            REBASEPOINTER(pipeline->nodes[i].outputs, RwUInt32, diff);
+            REBASEPOINTER(pipeline->nodes[i].slotClusterRefs, RxPipelineCluster *, diff);
+            REBASEPOINTER(pipeline->nodes[i].slotsContinue, RwUInt32, diff);
+            REBASEPOINTER(pipeline->nodes[i].privateData, void, diff);
+            REBASEPOINTER(pipeline->nodes[i].inputToClusterSlot, RwUInt32, diff);
+            REBASEPOINTER(pipeline->nodes[i].topSortData, RxPipelineNodeTopSortData, diff);
         }
     } else {
         RWERRORCORE((E_RW_NOMEM, newSize));
@@ -225,13 +207,11 @@ static RwUInt32 CalcUnlockPersistentMemSize(RxPipeline *pipeline, RwUInt32 numCl
 static RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition *nodespec) {
     RxPipelineNodeTopSortData *topSortData;
     RwUInt32 *outputs;
-    RwBool result;
-    RwUInt32 numOutputs = nodespec->io.numOutputs;
-
-    result = TRUE;
+    RwBool result = TRUE;
+    RwUInt32 n = nodespec->io.numOutputs;
 
     memset(node, 0, sizeof(RxPipelineNode));
-    if (numOutputs > RXNODEMAXOUTPUTS) {
+    if (n > RXNODEMAXOUTPUTS) {
         RWERRORCORE((E_RX_NODETOOMANYOUTPUTS));
         result = FALSE;
     }
@@ -240,20 +220,18 @@ static RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefi
         result = FALSE;
     }
     /* the output count is the value tested against the pipeline's node limit */
-    if (numOutputs >= RXPIPELINEGLOBAL(maxNodesPerPipe)) {
+    if (n >= RXPIPELINEGLOBAL(maxNodesPerPipe)) {
         RWERRORCORE((E_RX_PIPELINETOOMANYNODES));
         result = FALSE;
     }
 
     if (result) {
-        RwUInt32 i;
-
         /* the node's output array follows the node slots */
         outputs = (RwUInt32 *)(pipeline->nodes + RXPIPELINEGLOBAL(maxNodesPerPipe));
         outputs += pipeline->numNodes * RXNODEMAXOUTPUTS;
         node->outputs = outputs;
-        node->numOutputs = numOutputs;
-        for (i = 0; i < node->numOutputs; i++) {
+        node->numOutputs = n;
+        for (n = 0; n < node->numOutputs; n++) {
             *outputs = (RwUInt32)-1;
             outputs++;
         }
@@ -293,7 +271,7 @@ static void PipelineTallyInputs(RxPipeline *pipeline) {
     nodes = &pipeline->nodes[0];
     for (i = 0; i < pipeline->numNodes; i++) {
         if (nodes->nodeDef != NULL && nodes->numOutputs != 0) {
-            RwUInt32 count = nodes->numOutputs;
+            RwInt32 j = nodes->numOutputs;
             RwUInt32 *outputs = &nodes->outputs[0];
 
             do {
@@ -301,7 +279,7 @@ static void PipelineTallyInputs(RxPipeline *pipeline) {
                     pipeline->nodes[*outputs].topSortData->numIns++;
                 }
                 outputs++;
-            } while (--count);
+            } while (--j);
         }
         nodes++;
     }

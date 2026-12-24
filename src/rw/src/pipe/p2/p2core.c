@@ -148,9 +148,19 @@ RxHeap *RxHeapGetGlobalHeap(void) {
     return _rxHeapGlobal;
 }
 
-RxPipeline *RxPipelineExecute(RxPipeline *pipeline, void *data, RwBool heapReset) {
+/* Runs a node; a failure becomes the pipeline's exit code */
+static void ExecuteNode(RxPipeline *_pipeline, RxPipelineNode *_node,
+                        RxPipelineNodeParam *_params) {
     RwUInt32 exitCode;
+    const RxNodeDefinition *nodeDef = _node->nodeDef;
 
+    exitCode = nodeDef->nodeMethods.nodeBody(_node, _params);
+    if (exitCode == FALSE) {
+        _rxExecCtxGlobal.exitCode = exitCode;
+    }
+}
+
+RxPipeline *RxPipelineExecute(RxPipeline *pipeline, void *data, RwBool heapReset) {
     if (heapReset) {
         RxHeapReset(_rxHeapGlobal);
     }
@@ -160,11 +170,7 @@ RxPipeline *RxPipelineExecute(RxPipeline *pipeline, void *data, RwBool heapReset
     _rxExecCtxGlobal.params.dataParam = data;
     _rxExecCtxGlobal.params.heap = _rxHeapGlobal;
     pipeline->embeddedPacketState = rxPKST_PACKETLESS;
-    exitCode = pipeline->nodes[0].nodeDef->nodeMethods.nodeBody(&pipeline->nodes[0],
-                                                                &_rxExecCtxGlobal.params);
-    if (exitCode == FALSE) {
-        _rxExecCtxGlobal.exitCode = exitCode;
-    }
+    ExecuteNode(pipeline, &pipeline->nodes[0], &_rxExecCtxGlobal.params);
 
     /* destroy a packet the nodes left behind */
     if (pipeline->embeddedPacketState > rxPKST_UNUSED) {

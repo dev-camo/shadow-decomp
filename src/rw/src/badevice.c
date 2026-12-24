@@ -23,6 +23,44 @@ static RwGlobals staticGlobals;
 RwGlobals *RwEngineInstance;
 static RwUInt32 engineInstancesOpened; /* the number of engine instances */
 
+/* Registers the core library's modules as plugins of the engine; returns whether all could be. Each
+ * offset is negative if its registration failed. */
+static RwBool CorePluginAttach(void) {
+    RwInt32 state;
+
+    state = _rwPluginRegistryAddPlugin(&engineTKList, 8, rwID_ERRORMODULE, _rwErrorOpen,
+                                       _rwErrorClose, NULL);
+    state |= _rwPluginRegistryAddPlugin(&engineTKList, 8, rwID_VECTORMODULE, _rwVectorOpen,
+                                        _rwVectorClose, NULL);
+    state |= _rwPluginRegistryAddPlugin(&engineTKList, 0, rwID_COLORMODULE, _rwColorOpen,
+                                        _rwColorClose, NULL);
+    state |= _rwPluginRegistryAddPlugin(&engineTKList, 0x18, rwID_MATRIXMODULE, _rwMatrixOpen,
+                                        _rwMatrixClose, NULL);
+    state |= _rwPluginRegistryAddPlugin(&engineTKList, 4, rwID_FRAMEMODULE, _rwFrameOpen,
+                                        _rwFrameClose, NULL);
+    state |= _rwPluginRegistryAddPlugin(&engineTKList, 4, rwID_STREAMMODULE, _rwStreamModuleOpen,
+                                        _rwStreamModuleClose, NULL);
+    state |= _rwPluginRegistryAddPlugin(&engineTKList, 4, rwID_CAMERAMODULE, _rwCameraOpen,
+                                        _rwCameraClose, NULL);
+    state |= _rwPluginRegistryAddPlugin(&engineTKList, 0x220, rwID_IMAGEMODULE, _rwImageOpen,
+                                        _rwImageClose, NULL);
+    state |= _rwPluginRegistryAddPlugin(&engineTKList, 0x64, rwID_RASTERMODULE, _rwRasterOpen,
+                                        _rwRasterClose, NULL);
+    state |= _rwPluginRegistryAddPlugin(&engineTKList, 0x34, rwID_TEXTUREMODULE, _rwTextureOpen,
+                                        _rwTextureClose, NULL);
+    state |= _rwPluginRegistryAddPlugin(&engineTKList, sizeof(rwPipeGlobals), rwID_PIPEMODULE,
+                                        _rwRenderPipelineOpen, _rwRenderPipelineClose, NULL);
+    state |= _rwPluginRegistryAddPlugin(&engineTKList, 4, rwID_CHUNKGROUPMODULE, _rwChunkGroupOpen,
+                                        _rwChunkGroupClose, NULL);
+    state |= _rwPipeAttach();
+    state |= _rwPluginRegistryAddPlugin(&engineTKList, 0x74, rwID_IMMEDIATEMODULE, _rwIm3DOpen,
+                                        _rwIm3DClose, NULL);
+    state |= _rwPluginRegistryAddPlugin(&engineTKList, sizeof(rwResources), rwID_RESOURCESMODULE,
+                                        _rwResourcesOpen, _rwResourcesClose, NULL);
+
+    return state >= 0;
+}
+
 /* Allocates a free list entry with the memory functions, when free lists are disabled */
 static void *MallocWrapper(RwFreeList *fl, RwUInt32 hint) {
     return RwMalloc(fl->entrySize, hint);
@@ -38,12 +76,12 @@ static RwFreeList *FreeWrapper(RwFreeList *fl, void *pData) {
  * globals with their plugins' data and registers, opens and asks the device for its standard
  * functions. On failure the static engine globals are the instance again. */
 static RwBool EngineOpen(RwDevice *device, RwEngineOpenParams *initParams) {
-    RwGlobals *engine;
+    void *instance;
 
     RwEngineInstance = (RwGlobals *)RwMalloc(engineTKList.sizeOfStruct, rwMEMHINTDUR_GLOBAL);
-    engine = RwEngineInstance;
-    if (engine != NULL) {
-        memcpy(engine, &staticGlobals, sizeof(RwGlobals));
+    instance = RwEngineInstance;
+    if (instance != NULL) {
+        memcpy(instance, &staticGlobals, sizeof(RwGlobals));
         _rwDeviceSystemRequest(device, rwDEVICESYSTEMREGISTER, &RwEngineInstance->dOpenDevice,
                                &RwEngineInstance->memoryFuncs, 0);
         if (_rwDeviceSystemRequest(device, rwDEVICESYSTEMOPEN, NULL, initParams, 0)) {
@@ -53,8 +91,8 @@ static RwBool EngineOpen(RwDevice *device, RwEngineOpenParams *initParams) {
             return TRUE;
         }
         RwEngineInstance = &staticGlobals;
-        memcpy(RwEngineInstance, engine, sizeof(RwGlobals));
-        RwFree(engine);
+        memcpy(RwEngineInstance, instance, sizeof(RwGlobals));
+        RwFree(instance);
         return FALSE;
     }
     RwEngineInstance = &staticGlobals;
@@ -174,15 +212,15 @@ RwBool RwEngineStart(void) {
 /* Closes an opened engine: the device closes, and the engine globals go back to the static copy */
 RwBool RwEngineClose(void) {
     RwBool result;
+    RwDevice *target = &RwEngineInstance->dOpenDevice;
 
-    result =
-        _rwDeviceSystemRequest(&RwEngineInstance->dOpenDevice, rwDEVICESYSTEMCLOSE, NULL, NULL, 0);
+    result = _rwDeviceSystemRequest(target, rwDEVICESYSTEMCLOSE, NULL, NULL, 0);
     if (result) {
-        RwGlobals *engine = RwEngineInstance;
+        void *instance = RwEngineInstance;
 
         RwEngineInstance = &staticGlobals;
-        memcpy(RwEngineInstance, engine, sizeof(RwGlobals));
-        RwFree(engine);
+        memcpy(RwEngineInstance, instance, sizeof(RwGlobals));
+        RwFree(instance);
         engineInstancesOpened--;
         RwEngineInstance->engineStatus = rwENGINESTATUSINITED;
     }
@@ -256,44 +294,7 @@ RwBool RwEngineInit(const RwMemoryFunctions *memFuncs, RwUInt32 openFlags, RwUIn
             if (result) {
                 result = _rwPluginRegistryOpen();
                 if (result) {
-                    /* Each offset is negative if its registration failed */
-                    RwInt32 offsets;
-
-                    offsets = _rwPluginRegistryAddPlugin(&engineTKList, 8, rwID_ERRORMODULE,
-                                                         _rwErrorOpen, _rwErrorClose, NULL);
-                    offsets |= _rwPluginRegistryAddPlugin(&engineTKList, 8, rwID_VECTORMODULE,
-                                                          _rwVectorOpen, _rwVectorClose, NULL);
-                    offsets |= _rwPluginRegistryAddPlugin(&engineTKList, 0, rwID_COLORMODULE,
-                                                          _rwColorOpen, _rwColorClose, NULL);
-                    offsets |= _rwPluginRegistryAddPlugin(&engineTKList, 0x18, rwID_MATRIXMODULE,
-                                                          _rwMatrixOpen, _rwMatrixClose, NULL);
-                    offsets |= _rwPluginRegistryAddPlugin(&engineTKList, 4, rwID_FRAMEMODULE,
-                                                          _rwFrameOpen, _rwFrameClose, NULL);
-                    offsets |=
-                        _rwPluginRegistryAddPlugin(&engineTKList, 4, rwID_STREAMMODULE,
-                                                   _rwStreamModuleOpen, _rwStreamModuleClose, NULL);
-                    offsets |= _rwPluginRegistryAddPlugin(&engineTKList, 4, rwID_CAMERAMODULE,
-                                                          _rwCameraOpen, _rwCameraClose, NULL);
-                    offsets |= _rwPluginRegistryAddPlugin(&engineTKList, 0x220, rwID_IMAGEMODULE,
-                                                          _rwImageOpen, _rwImageClose, NULL);
-                    offsets |= _rwPluginRegistryAddPlugin(&engineTKList, 0x64, rwID_RASTERMODULE,
-                                                          _rwRasterOpen, _rwRasterClose, NULL);
-                    offsets |= _rwPluginRegistryAddPlugin(&engineTKList, 0x34, rwID_TEXTUREMODULE,
-                                                          _rwTextureOpen, _rwTextureClose, NULL);
-                    offsets |= _rwPluginRegistryAddPlugin(&engineTKList, sizeof(rwPipeGlobals),
-                                                          rwID_PIPEMODULE, _rwRenderPipelineOpen,
-                                                          _rwRenderPipelineClose, NULL);
-                    offsets |=
-                        _rwPluginRegistryAddPlugin(&engineTKList, 4, rwID_CHUNKGROUPMODULE,
-                                                   _rwChunkGroupOpen, _rwChunkGroupClose, NULL);
-                    offsets |= _rwPipeAttach();
-                    offsets |= _rwPluginRegistryAddPlugin(&engineTKList, 0x74, rwID_IMMEDIATEMODULE,
-                                                          _rwIm3DOpen, _rwIm3DClose, NULL);
-                    offsets |= _rwPluginRegistryAddPlugin(&engineTKList, sizeof(rwResources),
-                                                          rwID_RESOURCESMODULE, _rwResourcesOpen,
-                                                          _rwResourcesClose, NULL);
-
-                    result = !(offsets < 0);
+                    result = CorePluginAttach();
                     if (result) {
                         result = _rwDeviceRegisterPlugin();
                         if (result) {

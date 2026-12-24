@@ -6,11 +6,14 @@ RxExecutionContext _rxExecCtxGlobal;
 /* Destroys a packet: frees the heap data of each of its clusters that has any and empties them,
  * and marks its pipeline's embedded packet unused */
 void _rxPacketDestroy(RxPacket *packet) {
+    RxPipeline *pipeline = packet->pipeline;
     RwUInt32 n;
-    RxCluster *cl = packet->clusters;
+    RxCluster *cl;
 
-    packet->pipeline->embeddedPacketState = rxPKST_UNUSED;
+    pipeline->embeddedPacketState = rxPKST_UNUSED;
+
     n = packet->numClusters;
+    cl = packet->clusters;
     do {
         if (cl->clusterRef != NULL) {
             if (cl->data != NULL && !(cl->flags & rxCLFLAGS_EXTERNAL)) {

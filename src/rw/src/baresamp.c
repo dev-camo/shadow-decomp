@@ -7,39 +7,39 @@
  * how much of them the span covers */
 static void ImageResampleGetSpan(const RwImage *_image, RwFixed _nStartX, RwFixed _nEndX,
                                  RwFixed _nY, RwRGBAReal *_rrpCol) {
-    RwReal nArea = (RwReal)(_nEndX - _nStartX) * (1.0f / 65536.0f);
+    RwReal nArea;
     RwReal nScale;
-    const RwRGBA *rpSpan = (const RwRGBA *)(_image->cpPixels + (_nY >> 16) * _image->stride);
-    const RwRGBA *pixel = rpSpan + (_nStartX >> 16);
-    RwInt32 x = _nStartX >> 16; /* the first pixel, then each pixel covered completely */
-    RwInt32 endX = _nEndX >> 16;
+    RwRGBA *rpSpan;
+    RwRGBAReal rrAdd;
+    RwFixed nPos;
 
-    if (x == endX) {
-        RwRGBARealFromRwRGBA(_rrpCol, pixel);
+    nArea = (RwReal)(_nEndX - _nStartX) * (1.0f / 65536.0f);
+    rpSpan = (RwRGBA *)(_image->cpPixels + (_nY >> 16) * _image->stride) + (_nStartX >> 16);
+
+    if ((_nStartX >> 16) == (_nEndX >> 16)) {
+        RwRGBARealFromRwRGBA(_rrpCol, rpSpan);
         RwRGBARealScale(_rrpCol, _rrpCol, nArea);
     } else {
-        RwFixed nextX = (x + 1) << 16;
-        RwRGBAReal rrAdd;
-        RwReal weight;
+        nPos = ((_nStartX >> 16) + 1) << 16;
 
         /* The first pixel, covered from _nStartX */
-        RwRGBARealFromRwRGBA(_rrpCol, pixel);
-        weight = (RwReal)(nextX - _nStartX) * (1.0f / 65536.0f);
-        RwRGBARealScale(_rrpCol, _rrpCol, weight);
-        pixel++;
+        RwRGBARealFromRwRGBA(_rrpCol, rpSpan);
+        nScale = (RwReal)(nPos - _nStartX) * (1.0f / 65536.0f);
+        RwRGBARealScale(_rrpCol, _rrpCol, nScale);
+        rpSpan++;
 
         /* The pixels covered completely */
-        for (x = nextX >> 16; x != endX; x++) {
-            RwRGBARealFromRwRGBA(&rrAdd, pixel);
+        while ((nPos >> 16) != (_nEndX >> 16)) {
+            RwRGBARealFromRwRGBA(&rrAdd, rpSpan);
             RwRGBARealAdd(_rrpCol, _rrpCol, &rrAdd);
-            nextX += 1 << 16;
-            pixel++;
+            nPos += 1 << 16;
+            rpSpan++;
         }
 
         /* The last pixel, covered up to _nEndX */
-        RwRGBARealFromRwRGBA(&rrAdd, pixel);
-        weight = (RwReal)(_nEndX - nextX) * (1.0f / 65536.0f);
-        RwRGBARealScale(&rrAdd, &rrAdd, weight);
+        RwRGBARealFromRwRGBA(&rrAdd, rpSpan);
+        nScale = (RwReal)(_nEndX - nPos) * (1.0f / 65536.0f);
+        RwRGBARealScale(&rrAdd, &rrAdd, nScale);
         RwRGBARealAdd(_rrpCol, _rrpCol, &rrAdd);
     }
 
@@ -52,35 +52,35 @@ static void ImageResampleGetSpan(const RwImage *_image, RwFixed _nStartX, RwFixe
  * weighing the edge rows by how much of them it covers */
 static void ImageResampleGetAvgPixel(const RwImage *_image, RwFixed _nXStart, RwFixed _nXEnd,
                                      RwFixed _nYStart, RwFixed __nYEnd, RwRGBAReal *_rrpCol) {
-    RwReal nArea = (RwReal)(__nYEnd - _nYStart) * (1.0f / 65536.0f);
+    RwReal nArea;
     RwReal nScale;
-    RwInt32 row = _nYStart >> 16; /* the first row, then each row covered completely */
-    RwInt32 endY = __nYEnd >> 16;
+    RwRGBAReal rrAdd;
+    RwFixed nPos;
 
-    if (row == endY) {
+    nArea = (RwReal)(__nYEnd - _nYStart) * (1.0f / 65536.0f);
+
+    if ((_nYStart >> 16) == (__nYEnd >> 16)) {
         ImageResampleGetSpan(_image, _nXStart, _nXEnd, _nYStart, _rrpCol);
         RwRGBARealScale(_rrpCol, _rrpCol, nArea);
     } else {
-        RwRGBAReal rrAdd;
-        RwReal weight;
-        RwFixed nextY = (row + 1) << 16;
+        nPos = ((_nYStart >> 16) + 1) << 16;
 
         /* The first row, covered from _nYStart */
         ImageResampleGetSpan(_image, _nXStart, _nXEnd, _nYStart, _rrpCol);
-        weight = (RwReal)(nextY - _nYStart) * (1.0f / 65536.0f);
-        RwRGBARealScale(_rrpCol, _rrpCol, weight);
+        nScale = (RwReal)(nPos - _nYStart) * (1.0f / 65536.0f);
+        RwRGBARealScale(_rrpCol, _rrpCol, nScale);
 
         /* The rows covered completely */
-        for (row = nextY >> 16; row != endY; row++) {
-            ImageResampleGetSpan(_image, _nXStart, _nXEnd, nextY, &rrAdd);
-            nextY += 1 << 16;
+        while ((nPos >> 16) != (__nYEnd >> 16)) {
+            ImageResampleGetSpan(_image, _nXStart, _nXEnd, nPos, &rrAdd);
             RwRGBARealAdd(_rrpCol, &rrAdd, _rrpCol);
+            nPos += 1 << 16;
         }
 
         /* The last row, covered up to __nYEnd */
-        ImageResampleGetSpan(_image, _nXStart, _nXEnd, nextY, &rrAdd);
-        weight = (RwReal)(__nYEnd - nextY) * (1.0f / 65536.0f);
-        RwRGBARealScale(&rrAdd, &rrAdd, weight);
+        ImageResampleGetSpan(_image, _nXStart, _nXEnd, nPos, &rrAdd);
+        nScale = (RwReal)(__nYEnd - nPos) * (1.0f / 65536.0f);
+        RwRGBARealScale(&rrAdd, &rrAdd, nScale);
         RwRGBARealAdd(_rrpCol, _rrpCol, &rrAdd);
     }
 

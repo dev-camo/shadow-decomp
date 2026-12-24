@@ -47,15 +47,6 @@ static void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatri
                     matA->pos.z * matB->at.z + matB->pos.z;
 }
 
-/* Normalizes a vector with the reciprocal of its length; returns the reciprocal */
-#define NORMALIZEV3D(v, recip)                                                                     \
-    do {                                                                                           \
-        (recip) = _rwInvSqrt((v).x * (v).x + (v).y * (v).y + (v).z * (v).z);                       \
-        (v).x *= (recip);                                                                          \
-        (v).y *= (recip);                                                                          \
-        (v).z *= (recip);                                                                          \
-    } while (0)
-
 /* Orthonormalizes a matrix: normalizes its axes, keeps the two closest to perpendicular (or the
  * ones that are not degenerate) and rebuilds the third from them */
 static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src) {
@@ -63,31 +54,28 @@ static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src) {
     RwV3d up = src->up;
     RwV3d at = src->at;
     RwV3d pos = src->pos;
-    RwReal recipRight;
-    RwReal recipUp;
-    RwReal recipAt;
     RwV3d *vpU;
     RwV3d *vpV;
     RwV3d *vpW;
+    RwV3d vInner;
+    RwV3d vOuter;
     RwReal recip;
 
-    NORMALIZEV3D(right, recipRight);
-    NORMALIZEV3D(up, recipUp);
-    NORMALIZEV3D(at, recipAt);
+    RwV3dNormalizeRecip(vOuter.x, &right, &right);
+    RwV3dNormalizeRecip(vOuter.y, &up, &up);
+    RwV3dNormalizeRecip(vOuter.z, &at, &at);
 
-    if (recipRight > 0.0f) {
-        if (recipUp > 0.0f) {
-            if (recipAt > 0.0f) {
-                RwV3d dot;
-
-                dot.x = up.x * at.x + up.y * at.y + up.z * at.z;
-                dot.x = RwRealAbs(dot.x);
-                dot.y = at.x * right.x + at.y * right.y + at.z * right.z;
-                dot.y = RwRealAbs(dot.y);
-                dot.z = right.x * up.x + right.y * up.y + right.z * up.z;
-                dot.z = RwRealAbs(dot.z);
-                if (dot.x < dot.y) {
-                    if (dot.x < dot.z) {
+    if (vOuter.x > 0.0f) {
+        if (vOuter.y > 0.0f) {
+            if (vOuter.z > 0.0f) {
+                vInner.x = up.x * at.x + up.y * at.y + up.z * at.z;
+                vInner.x = RwRealAbs(vInner.x);
+                vInner.y = at.x * right.x + at.y * right.y + at.z * right.z;
+                vInner.y = RwRealAbs(vInner.y);
+                vInner.z = right.x * up.x + right.y * up.y + right.z * up.z;
+                vInner.z = RwRealAbs(vInner.z);
+                if (vInner.x < vInner.y) {
+                    if (vInner.x < vInner.z) {
                         vpU = &up;
                         vpV = &at;
                         vpW = &right;
@@ -96,7 +84,7 @@ static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src) {
                         vpV = &up;
                         vpW = &at;
                     }
-                } else if (dot.y < dot.z) {
+                } else if (vInner.y < vInner.z) {
                     vpU = &at;
                     vpV = &right;
                     vpW = &up;
@@ -124,11 +112,11 @@ static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src) {
     vpW->x = vpU->y * vpV->z - vpU->z * vpV->y;
     vpW->y = vpU->z * vpV->x - vpU->x * vpV->z;
     vpW->z = vpU->x * vpV->y - vpU->y * vpV->x;
-    NORMALIZEV3D(*vpW, recip);
+    RwV3dNormalizeRecip(recip, vpW, vpW);
     vpV->x = vpW->y * vpU->z - vpW->z * vpU->y;
     vpV->y = vpW->z * vpU->x - vpW->x * vpU->z;
     vpV->z = vpW->x * vpU->y - vpW->y * vpU->x;
-    NORMALIZEV3D(*vpV, recip);
+    RwV3dNormalizeRecip(recip, vpV, vpV);
 
     dst->right = right;
     dst->up = up;
@@ -469,14 +457,15 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
 RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle,
                          RwOpCombineType combineOp) {
     RwV3d unitAxis;
+    RwReal sinVal;
+    RwReal oneMinusCosVal;
     RwReal radians = 0.017453292f * angle;
-    RwReal recip = _rwInvSqrt(axis->x * axis->x + axis->y * axis->y + axis->z * axis->z);
+    RwReal recip;
 
-    unitAxis.x = axis->x * recip;
-    unitAxis.y = axis->y * recip;
-    unitAxis.z = axis->z * recip;
-    RwMatrixRotateOneMinusCosineSine(matrix, &unitAxis, 1.0f - (RwReal)cos(radians),
-                                     (RwReal)sin(radians), combineOp);
+    RwV3dNormalizeRecip(recip, &unitAxis, axis);
+    sinVal = (RwReal)sin(radians);
+    oneMinusCosVal = 1.0f - (RwReal)cos(radians);
+    RwMatrixRotateOneMinusCosineSine(matrix, &unitAxis, oneMinusCosVal, sinVal, combineOp);
     return matrix;
 }
 

@@ -78,14 +78,10 @@ RwBool RwResourcesFreeResEntry(RwResEntry *entry) {
 /* Starts a frame: the entries used last frame join those used before it, and the emptied list
  * collects the entries used this frame */
 void _rwResourcesPurge(void) {
-    rwResources *globals =
-        RWPLUGINOFFSET(rwResources, RwEngineInstance, resourcesModule.globalsOffset);
-    RwLinkList *usedEntries;
-    RwLinkList *freeEntries;
+    RwLinkList *usedEntries = RWRESOURCESGLOBAL(usedEntries);
+    RwLinkList *freeEntries = RWRESOURCESGLOBAL(freeEntries);
     RwLLLink *first;
 
-    freeEntries = globals->freeEntries;
-    usedEntries = globals->usedEntries;
     first = freeEntries->link.next;
 
     if (first != &freeEntries->link) {
@@ -120,11 +116,13 @@ void _rwResourcesPurge(void) {
  * it fits; ownerRef, when not NULL, is set to the entry and cleared when it is freed */
 RwResEntry *RwResourcesAllocateResEntry(void *owner, RwResEntry **ownerRef, RwInt32 size,
                                         RwResEntryDestroyNotify destroyNotify) {
-    RwLLLink *oldestUsed;
+    RwResEntry *entry;
     RwBool exhaustedOptions = FALSE;
+    RwLLLink *cur;
+    RwLLLink *end;
 
     while (!exhaustedOptions) {
-        RwResEntry *entry = _rwResHeapAlloc(RWRESOURCESGLOBAL(memHeap), size + sizeof(RwResEntry));
+        entry = _rwResHeapAlloc(RWRESOURCESGLOBAL(memHeap), size + sizeof(RwResEntry));
 
         if (entry != NULL) {
             entry->link.next = RWRESOURCESGLOBAL(usedEntries)->link.next;
@@ -141,20 +139,21 @@ RwResEntry *RwResourcesAllocateResEntry(void *owner, RwResEntry **ownerRef, RwIn
             }
             return entry;
         } else {
-            rwResources *globals =
-                RWPLUGINOFFSET(rwResources, RwEngineInstance, resourcesModule.globalsOffset);
+            cur = RWRESOURCESGLOBAL(freeEntries)->link.prev;
+            end = &RWRESOURCESGLOBAL(freeEntries)->link;
 
-            if (globals->freeEntries->link.prev != &globals->freeEntries->link) {
+            if (cur != end) {
                 /* The least recently used entry from before this frame */
-                RwResEntry *oldest = (RwResEntry *)globals->freeEntries->link.prev;
-
-                RwResourcesFreeResEntry(oldest);
+                entry = (RwResEntry *)cur;
+                RwResourcesFreeResEntry(entry);
             } else {
                 /* The least recently used entry from this frame */
-                oldestUsed = globals->usedEntries->link.prev;
-                if (oldestUsed != &globals->usedEntries->link) {
-                    globals->reusageSize += ((RwResEntry *)oldestUsed)->size;
-                    RwResourcesFreeResEntry((RwResEntry *)oldestUsed);
+                cur = RWRESOURCESGLOBAL(usedEntries)->link.prev;
+                end = &RWRESOURCESGLOBAL(usedEntries)->link;
+                if (cur != end) {
+                    entry = (RwResEntry *)cur;
+                    RWRESOURCESGLOBAL(reusageSize) += entry->size;
+                    RwResourcesFreeResEntry(entry);
                 } else {
                     exhaustedOptions = TRUE;
                 }

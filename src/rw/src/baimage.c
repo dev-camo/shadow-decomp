@@ -146,6 +146,29 @@ void *_rwImageClose(void *instance, RwInt32 offset, RwInt32 size) {
     return instance;
 }
 
+/* The scratch memory, grown to at least size bytes; NULL when it cannot grow */
+static RwChar *ImageGetScratchMem(RwInt32 size) {
+    if (size > RWIMAGEGLOBAL(scratchMemSize)) {
+        RwChar *newBuf;
+
+        if (RWIMAGEGLOBAL(scratchMem) != NULL) {
+            newBuf =
+                (RwChar *)RwRealloc(RWIMAGEGLOBAL(scratchMem), size,
+                                    rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL | rwID_IMAGE);
+        } else {
+            newBuf = (RwChar *)RwMalloc(size,
+                                        rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL | rwID_IMAGE);
+        }
+        if (newBuf == NULL) {
+            RWERRORCORE((E_RW_NOMEM, size));
+            return NULL;
+        }
+        RWIMAGEGLOBAL(scratchMem) = newBuf;
+        RWIMAGEGLOBAL(scratchMemSize) = size;
+    }
+    return RWIMAGEGLOBAL(scratchMem);
+}
+
 /* Gamma corrects colors through the gamma table; alpha is kept */
 void _rwImageGammaCorrectArrayOfRGBA(RwRGBA *rgbaOut, RwRGBA *rgbaIn, RwInt32 numEls) {
     RwUInt8 *gammaTab = RWIMAGEGLOBAL(gammaTable);
@@ -191,17 +214,14 @@ RwBool RwImageDestroy(RwImage *image) {
 /* Allocates an image's pixels, with rows padded to 4 bytes, and a palette after them for a 4 or
  * 8-bit image */
 RwImage *RwImageAllocatePixels(RwImage *image) {
-    /* The original compares the depth unsigned */
     RwUInt32 imageDepth = image->depth;
-    RwBool imagePalette = FALSE;
-    RwInt32 paletteSize;
-    RwInt32 pixelsSize;
-    RwInt32 totalSize;
+    RwBool imagePalette;
+    RwUInt32 paletteSize;
+    RwUInt32 pixelsSize;
+    RwUInt32 totalSize;
 
-    if (imageDepth == 4 || imageDepth == 8) {
-        imagePalette = TRUE;
-    }
-    paletteSize = imagePalette ? (1 << image->depth) * (RwInt32)sizeof(RwRGBA) : 0;
+    imagePalette = imageDepth == 4 || imageDepth == 8;
+    paletteSize = imagePalette ? (1 << imageDepth) * sizeof(RwRGBA) : 0;
 
     image->stride = (image->depth + 7) >> 3;
     image->stride *= image->width;
@@ -237,16 +257,15 @@ RwImage *RwImageMakeMask(RwImage *image) {
         RwRGBA *rpPal = image->palette;
 
         for (i = 0; i < palSize; i++) {
-            RwRGBA *rpCur = &rpPal[i];
-            RwInt32 nOpacity = rpCur->red;
+            RwInt32 nOpacity = rpPal[i].red;
 
-            if (rpCur->green > nOpacity) {
-                nOpacity = rpCur->green;
+            if (rpPal[i].green > nOpacity) {
+                nOpacity = rpPal[i].green;
             }
-            if (rpCur->blue > nOpacity) {
-                nOpacity = rpCur->blue;
+            if (rpPal[i].blue > nOpacity) {
+                nOpacity = rpPal[i].blue;
             }
-            rpCur->alpha = (RwUInt8)nOpacity;
+            rpPal[i].alpha = (RwUInt8)nOpacity;
         }
         break;
     }
@@ -254,11 +273,10 @@ RwImage *RwImageMakeMask(RwImage *image) {
         RwUInt8 *cpSpan = image->cpPixels;
 
         for (i = 0; i < image->height; i++) {
-            RwRGBA *pixels = (RwRGBA *)cpSpan;
             RwInt32 j;
 
             for (j = 0; j < image->width; j++) {
-                RwRGBA *rpCur = &pixels[j];
+                RwRGBA *rpCur = &((RwRGBA *)cpSpan)[j];
                 RwInt32 nOpacity = rpCur->red;
 
                 if (rpCur->green > nOpacity) {
@@ -287,11 +305,10 @@ RwImage *RwImageApplyMask(RwImage *image, const RwImage *mask) {
     switch (image->depth) {
     case 4:
     case 8: {
-        /* Matching workaround: tempImage is a const pointer. With a mutable one the compiler
-         * swaps it with the width in r30/r31 (60 words). Revisit if the image allocation or pixel
-         * helpers change. */
-        RwImage *const tempImage = RwImageCreate(image->width, image->height, image->depth);
+        RwImage *tempImage;
 
+        /* keep a copy of the image, turn it into a 32-bit one and copy the pixels back */
+        tempImage = RwImageCreate(image->width, image->height, image->depth);
         if (tempImage == NULL) {
             return NULL;
         }
@@ -375,52 +392,18 @@ const RwChar *RwImageSetPath(const RwChar *path) {
     return path;
 }
 
-/* Sets result to the scratch memory, grown to at least size bytes, or NULL when it cannot grow
- * (inferred helper).
- *
- * Matching workaround: a macro, not a static inline function. As an inline function returning the
- * memory, the helper makes ImagePathForAllFullNames 208 words against the original 206, 33 of them
- * differing, and moves the functions after it. Revisit when the original's form of the helper is
- * found. */
-#define IMAGESCRATCH(result, sizeVar, size)                                                        \
-    do {                                                                                           \
-        (sizeVar) = (size);                                                                        \
-                                                                                                   \
-        if ((sizeVar) > RWIMAGEGLOBAL(scratchMemSize)) {                                           \
-            RwChar *mem_;                                                                          \
-                                                                                                   \
-            if (RWIMAGEGLOBAL(scratchMem) != NULL) {                                               \
-                mem_ = (RwChar *)RwRealloc(RWIMAGEGLOBAL(scratchMem), (sizeVar),                   \
-                                           rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL |         \
-                                               rwID_IMAGE);                                        \
-            } else {                                                                               \
-                mem_ = (RwChar *)RwMalloc((sizeVar), rwMEMHINTFLAG_RESIZABLE |                     \
-                                                         rwMEMHINTDUR_GLOBAL | rwID_IMAGE);        \
-            }                                                                                      \
-            if (mem_ == NULL) {                                                                    \
-                RWERRORCORE((E_RW_NOMEM, (sizeVar)));                                              \
-                (result) = NULL;                                                                   \
-                break;                                                                             \
-            }                                                                                      \
-            RWIMAGEGLOBAL(scratchMem) = mem_;                                                      \
-            RWIMAGEGLOBAL(scratchMemSize) = (sizeVar);                                             \
-        }                                                                                          \
-        (result) = RWIMAGEGLOBAL(scratchMem);                                                      \
-    } while (0)
-
 /* Calls a function with the paths of a file name: the name itself when it is absolute or there is
  * no image path, else the name in each directory of the image path until the function returns
  * NULL. extraBytes is room left after the name. Returns NULL when out of memory, else the name. */
 static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes,
                                               ImagePathCallBack callBack, void *data) {
     RwInt32 pathsize;
+    RwChar *fullname;
     const RwChar *pathElement = RWIMAGEGLOBAL(imagePath);
 
     if (_rwpathisabsolute(filename) || pathElement == NULL || pathElement[0] == '\0') {
-        RwChar *fullname;
-
-        IMAGESCRATCH(fullname, pathsize, rwstrlen(filename) + extraBytes);
-
+        pathsize = rwstrlen(filename) + extraBytes;
+        fullname = ImageGetScratchMem(pathsize);
         if (fullname == NULL) {
             return NULL;
         }
@@ -430,7 +413,6 @@ static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 ex
         while (pathElement != NULL && pathElement[0] != '\0') {
             const RwChar *nextPathElement;
             RwInt32 pathElementLength;
-            RwChar *fullname;
 
             /* The original looks for the separator twice */
             rwstrchr(pathElement, ';');
@@ -442,7 +424,8 @@ static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 ex
                 pathElementLength = rwstrlen(pathElement);
             }
 
-            IMAGESCRATCH(fullname, pathsize, pathElementLength + rwstrlen(filename) + extraBytes);
+            pathsize = pathElementLength + rwstrlen(filename) + extraBytes;
+            fullname = ImageGetScratchMem(pathsize);
             if (fullname == NULL) {
                 return NULL;
             }
@@ -741,7 +724,7 @@ RwImage *RwImageGammaCorrect(RwImage *image) {
     case 4:
     case 8: {
         RwRGBA *pal = image->palette;
-        RwInt32 palSize = 1 << image->depth;
+        RwUInt32 palSize = 1 << image->depth;
 
         if (pal == NULL) {
             RWERRORCORE((E_RW_NULLP));
