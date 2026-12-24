@@ -1138,7 +1138,7 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
         break;
     }
     case 1: {
-        fn_802A1288(&m_distance, &m_velocity, &m_eggMecaParam->m_params.field_0xD4,
+        fn_802A1288(m_distance, m_velocity, m_eggMecaParam->m_params.field_0xD4,
                     m_eggMecaParam->m_params.field_0xD8, lbl_8057D6A0.field_0xC.field_0x14);
         if (m_eggMecaParam->m_params.field_0xC8 < m_distance) {
             m_request = 2;
@@ -1188,17 +1188,17 @@ void EggMecaCtrlUnit_Bomb::fn_802A137C(AttackCallbackParam &param) {}
 
 /* The one-dimensional form of fn_804103E8: advances a position and a velocity by duration under
  * a constant acceleration and a drag coefficient. */
-void EggMecaCtrlUnit_Bomb::fn_802A1288(float *position, float *velocity, const float *acceleration,
+void EggMecaCtrlUnit_Bomb::fn_802A1288(float &position, float &velocity, const float &acceleration,
                                        float drag, float duration) {
     if (drag <= 0.0f) {
-        *position = *position + *velocity * duration + duration * (*acceleration * duration) / 2.0f;
-        *velocity = *velocity + *acceleration * duration;
+        position = position + velocity * duration + duration * (acceleration * duration) / 2.0f;
+        velocity = velocity + acceleration * duration;
     } else {
         float decay = 1.0f / static_cast<float>(std::pow(2.7182817f, drag * duration));
         float inverseDrag = 1.0f / drag;
-        *position = *position + *acceleration * inverseDrag * duration +
-                    (drag * *velocity - *acceleration) * inverseDrag * inverseDrag * (1.0f - decay);
-        *velocity = *acceleration * inverseDrag + (*velocity - *acceleration * inverseDrag) * decay;
+        position = position + acceleration * inverseDrag * duration +
+                   (drag * velocity - acceleration) * inverseDrag * inverseDrag * (1.0f - decay);
+        velocity = acceleration * inverseDrag + (velocity - acceleration * inverseDrag) * decay;
     }
 }
 
@@ -1228,26 +1228,16 @@ bool EggMecaCtrlUnit_RollUpper::Update(float arg) {
     return false;
 }
 
-/*
- * The acceleration while the turn coasts down (name inferred).
- * Matching workaround: explicit_zero_data keeps this zero-initialised static in .sdata, where the
- * original has it (USA (GUPE8P) 0x805EB800); a plain definition is emitted in .sbss. Revisit if the
- * original declaration is found.
- */
-#pragma explicit_zero_data on
-static float noAcceleration = 0.0f;
-#pragma explicit_zero_data reset
-
 void EggMecaCtrlUnit_RollUpper::fn_802A09D0(_stMtnCallbackParam &param) {
     Matrix34 matrix;
     fn_80016370(&matrix, param.matrix);
     if (m_eggMecaParam->field_0x249) {
-        fn_802A08A0(&m_angle, &m_angularVelocity, &m_eggMecaParam->m_params.field_0xB4,
+        fn_802A08A0(m_angle, m_angularVelocity, m_eggMecaParam->m_params.field_0xB4,
                     m_eggMecaParam->m_params.field_0xB8, m_duration);
     } else if (m_angularVelocity != 0.0f) {
         if (m_angularVelocity > m_eggMecaParam->m_params.field_0xBC) {
-            fn_802A08A0(&m_angle, &m_angularVelocity, &noAcceleration,
-                        m_eggMecaParam->m_params.field_0xB8, m_duration);
+            fn_802A08A0(m_angle, m_angularVelocity, 0.0f, m_eggMecaParam->m_params.field_0xB8,
+                        m_duration);
         } else {
             m_angle = fn_802A0828(0.0f, m_angle, m_angularVelocity * m_duration);
             if (m_angle == 0.0f) {
@@ -1276,19 +1266,19 @@ void EggMecaCtrlUnit_RollUpper::fn_802A09D0(_stMtnCallbackParam &param) {
  * returns it wrapped to [-pi, pi]) after each step.
  * //! @bug Both branches discard the wrapped angle that fn_8040E99C returns, so the angle is never
  * wrapped. */
-void EggMecaCtrlUnit_RollUpper::fn_802A08A0(float *angle, float *velocity,
-                                            const float *acceleration, float drag, float duration) {
+void EggMecaCtrlUnit_RollUpper::fn_802A08A0(float &angle, float &velocity,
+                                            const float &acceleration, float drag, float duration) {
     if (drag <= 0.0f) {
-        *angle = *angle + *velocity * duration + duration * (*acceleration * duration) / 2.0f;
-        fn_8040E99C(*angle);
-        *velocity = *velocity + *acceleration * duration;
+        angle = angle + velocity * duration + duration * (acceleration * duration) / 2.0f;
+        fn_8040E99C(angle);
+        velocity = velocity + acceleration * duration;
     } else {
         float decay = 1.0f / static_cast<float>(std::pow(2.7182817f, drag * duration));
         float inverseDrag = 1.0f / drag;
-        *angle = *angle + *acceleration * inverseDrag * duration +
-                 (drag * *velocity - *acceleration) * inverseDrag * inverseDrag * (1.0f - decay);
-        fn_8040E99C(*angle);
-        *velocity = *acceleration * inverseDrag + (*velocity - *acceleration * inverseDrag) * decay;
+        angle = angle + acceleration * inverseDrag * duration +
+                (drag * velocity - acceleration) * inverseDrag * inverseDrag * (1.0f - decay);
+        fn_8040E99C(angle);
+        velocity = acceleration * inverseDrag + (velocity - acceleration * inverseDrag) * decay;
     }
 }
 
