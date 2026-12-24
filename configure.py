@@ -1534,6 +1534,8 @@ config.libs = [
             Object(Matching, "Game/StageActionResult2PAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/StageActionSaveAction.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealSynopsis.cpp", cflags=cflags_guarded),
+            # Only the images of Japan and PAL have a part of this file.
+            Object(Matching, "Game/PadStatusChecker.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdvRealStaffRoll.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_803424B0.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80342E90.cpp", cflags=cflags_game_cpp),
@@ -2748,9 +2750,11 @@ USA_TEXT_START_ADDRESSES = read_text_start_addresses(
 )
 
 # Files of the game (core game code) that have no code in the USA splits, so that no
-# address places them: data that several files share or that no function defines.
+# address places them: data that several files share or that no function defines, and
+# code that only Japan and PAL have.
 GAME_UNITS_WITHOUT_USA_TEXT = {
     "Game/DiablonParam.cpp",
+    "Game/PadStatusChecker.cpp",
     "Game/lbl_805F4BF0.cpp",
     "Game/lbl_805F7558.cpp",
     "Game/lbl_805FAD38.cpp",

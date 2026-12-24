@@ -47,11 +47,4 @@ void fn_802E597C(UnkManager_80117514 *manager, const boost::weak_ptr<TMessageDis
 void fn_802E59A0(UnkManager_80117514 *manager);
 }
 
-#if !defined(VERSION_GUPE8P)
-/* Japan and PAL only (0x80342284 in Japan, 0x80342AB0 in PAL; the USA build has no copy): returns
- * the word at 0x2C of each of two objects that two static pointers hold, or 0 for a null pointer,
- * combined with a bitwise or (behaviour inferred from its body; meaning unknown). */
-extern "C" int fn_80342284(void);
-#endif
-
 #endif

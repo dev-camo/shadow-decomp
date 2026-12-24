@@ -14,6 +14,7 @@
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/PadStatusChecker.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkGadgetOwner_800C9CD0.h"
 #include "Game/UnkGlobal_8057D6A0.h"
@@ -253,8 +254,7 @@ ManagerTask::~ManagerTask() {
     }
 
     if (UnkManager_80074470::Instance()->field_0x8 != 6) {
-        /* Japan and PAL test fn_80342284 here; the USA build has no copy of that function and tests
-         * fn_802E5810 instead. */
+        /* Japan and PAL test the pads' messages here, USA the message manager's fade. */
 #if defined(VERSION_GUPE8P)
         if (fn_802E5810(
                 Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance())) {

@@ -6627,6 +6627,10 @@ Game/AdvRealSynopsis.cpp:
 	.sdata      start:0x805EDE08 end:0x805EDE28
 	.sdata2     start:0x805FA7D0 end:0x805FA810
 
+Game/PadStatusChecker.cpp:
+	.text       start:0x80342284 end:0x803422B0
+	.sbss       start:0x805F1368 end:0x805F1370
+
 Game/AdvRealStaffRoll.cpp:
 	.text       start:0x803422B0 end:0x80342A8C
 	.rodata     start:0x80511538 end:0x80511608
