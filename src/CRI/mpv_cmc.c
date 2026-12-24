@@ -35,7 +35,7 @@ static void mpvcmc_InitMcOiTa(MPV_OBJ *mpv) {
     Sint32 ccnt;
     Sint32 i;
 
-    if (mpv->cond[5] == 0) {
+    if (mpv->cond[MPV_COND_ADJUST_Y16] == 0) {
         ccnt = -1;
     } else {
         ccnt = 4;
@@ -59,7 +59,7 @@ void MPVCMC_InitMcOiRt(MPV_OBJ *mpv) {
     Sint32 w;
     Sint32 h;
 
-    if (mpv->cond[5] == 0) {
+    if (mpv->cond[MPV_COND_ADJUST_Y16] == 0) {
         ccnt = -1;
     } else {
         ccnt = 4;
@@ -75,13 +75,12 @@ void MPVCMC_InitMcOiRt(MPV_OBJ *mpv) {
     }
 }
 
-/* Chroma block count for the output block tables: 4 when motion compensation writes chroma
- * (cond[5]), -1 otherwise.
- */
+/* Sets the count of both output block tables for MPV_COND_ADJUST_Y16: 4, the number of luma blocks,
+ * or -1. Nothing in this game reads it. */
 void MPVCMC_SetCcnt(MPV_OBJ *mpv) {
     Sint32 ccnt;
 
-    if (mpv->cond[5] == 0) {
+    if (mpv->cond[MPV_COND_ADJUST_Y16] == 0) {
         ccnt = -1;
     } else {
         ccnt = 4;
