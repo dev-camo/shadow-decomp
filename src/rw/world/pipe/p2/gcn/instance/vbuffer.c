@@ -16,8 +16,7 @@ RwUInt32 _rwGCNVertexBufferHeaderGetSize(rwVertexDescriptor *vtxDesc) {
  * register */
 #define TEXCOORDARRAYBYTES(size, n)                                                                \
     do {                                                                                           \
-        RwUInt32 type = (vtxDesc->VCDRegHI >> (2 * (n))) & 3;                                      \
-                                                                                                   \
+        type = (vtxDesc->VCDRegHI >> (2 * (n))) & 3;                                               \
         if (GAMECUBEATTRIBUTEINDEXED(type)) {                                                      \
             (size) += ARRAYBYTES(vtxBufData->num[i] * rwGCNTexGetSize(vtxDesc, i - GX_VA_TEX0));   \
         }                                                                                          \
@@ -28,20 +27,21 @@ RwUInt32 _rwGCNVertexBufferGetSize(rwVertexDescriptor *vtxDesc, rwGCNVertexBuffe
     RwUInt32 i;
     RwUInt32 type;
     RwUInt32 size = 0;
+    RwUInt32 cnt;
 
     for (i = GX_VA_POS; i < GX_VA_TEX7 + 1; i++) {
         switch (i) {
-        case GX_VA_POS: {
+        case GX_VA_POS:
             type = (vtxDesc->VCDRegLO >> 9) & 3;
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
                 size += ARRAYBYTES(vtxBufData->num[i] * rwGCNPosGetSize(vtxDesc));
             }
             break;
-        }
-        case GX_VA_NRM: {
+        case GX_VA_NRM:
             type = (vtxDesc->VCDRegLO >> 11) & 3;
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
-                if (((vtxDesc->VATRegA >> 9) & 1) == GX_NRM_NBT) {
+                cnt = (vtxDesc->VATRegA >> 9) & 1;
+                if (cnt == GX_NRM_NBT) {
                     /* normals, binormals and tangents */
                     size += ARRAYBYTES(vtxBufData->num[GX_VA_NRM] * rwGCNNrmGetSize(vtxDesc) * 3);
                 } else {
@@ -49,15 +49,13 @@ RwUInt32 _rwGCNVertexBufferGetSize(rwVertexDescriptor *vtxDesc, rwGCNVertexBuffe
                 }
             }
             break;
-        }
         case GX_VA_CLR0:
-        case GX_VA_CLR1: {
+        case GX_VA_CLR1:
             type = (vtxDesc->VCDRegLO >> ((i - GX_VA_CLR0) * 2 + 13)) & 3;
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
                 size += ARRAYBYTES(vtxBufData->num[i] * rwGCNClrGetSize(vtxDesc, i - GX_VA_CLR0));
             }
             break;
-        }
         case GX_VA_TEX0:
             TEXCOORDARRAYBYTES(size, 0);
             break;
@@ -90,7 +88,7 @@ RwUInt32 _rwGCNVertexBufferGetSize(rwVertexDescriptor *vtxDesc, rwGCNVertexBuffe
 /* Sets the next vertex descriptor to an attribute array of elements of the given size */
 #define SETDESCRIPTOR(elementSize, type)                                                           \
     do {                                                                                           \
-        vtxBufHeader->attr[count].array = data;                                                    \
+        vtxBufHeader->attr[count].array = mem;                                                     \
         vtxBufHeader->attr[count].attr = i;                                                        \
         vtxBufHeader->attr[count].stride = (elementSize);                                          \
         vtxBufHeader->attr[count].indexType = (type);                                              \
@@ -99,11 +97,9 @@ RwUInt32 _rwGCNVertexBufferGetSize(rwVertexDescriptor *vtxDesc, rwGCNVertexBuffe
 /* Sets the vertex descriptor of texture coordinate set n's array */
 #define TEXCOORDDESCRIPTOR(n)                                                                      \
     do {                                                                                           \
-        RwUInt32 type = (vtxDesc->VCDRegHI >> (2 * (n))) & 3;                                      \
-                                                                                                   \
+        type = (vtxDesc->VCDRegHI >> (2 * (n))) & 3;                                               \
         if (GAMECUBEATTRIBUTEINDEXED(type)) {                                                      \
-            RwUInt32 size = rwGCNTexGetSize(vtxDesc, i - GX_VA_TEX0);                              \
-                                                                                                   \
+            size = rwGCNTexGetSize(vtxDesc, i - GX_VA_TEX0);                                       \
             SETDESCRIPTOR(size, type);                                                             \
             count++;                                                                               \
             offset += ARRAYBYTES(size * vtxBufData->num[i]);                                       \
@@ -113,60 +109,54 @@ RwUInt32 _rwGCNVertexBufferGetSize(rwVertexDescriptor *vtxDesc, rwGCNVertexBuffe
 /* Lays out the arrays of the indexed attributes in the vertex data, each rounded up to 32 bytes,
  * and sets a vertex descriptor for each */
 void _rwGCNVertexBufferInitialize(rwVertexDescriptor *vtxDesc, RxGameCubeVertexBuffer *vtxBufHeader,
-                                  rwGCNVertexBufferData *vtxBufData, void *memory) {
-    RwInt32 count = 0;
+                                  rwGCNVertexBufferData *vtxBufData, RwUInt8 *memory) {
+    RwUInt32 count = 0;
     RwUInt32 offset = 0;
     RwUInt32 i;
+    RwUInt32 type;
+    RwUInt32 size;
+    RwUInt8 *mem;
+    RwUInt32 cnt;
 
     for (i = GX_VA_POS; i < GX_VA_TEX7 + 1; i++) {
-        void *data = (RwUInt8 *)memory + offset;
-
+        mem = memory + offset;
         switch (i) {
-        case GX_VA_POS: {
-            RwUInt32 type = (vtxDesc->VCDRegLO >> 9) & 3;
-
+        case GX_VA_POS:
+            type = (vtxDesc->VCDRegLO >> 9) & 3;
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
-                RwUInt32 size = rwGCNPosGetSize(vtxDesc);
-
+                size = rwGCNPosGetSize(vtxDesc);
                 SETDESCRIPTOR(size, type);
                 count++;
                 offset += ARRAYBYTES(size * vtxBufData->num[i]);
             }
             break;
-        }
-        case GX_VA_NRM: {
-            RwUInt32 type = (vtxDesc->VCDRegLO >> 11) & 3;
-
+        case GX_VA_NRM:
+            type = (vtxDesc->VCDRegLO >> 11) & 3;
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
-                if (((vtxDesc->VATRegA >> 9) & 1) == GX_NRM_NBT) {
+                cnt = (vtxDesc->VATRegA >> 9) & 1;
+                if (cnt == GX_NRM_NBT) {
                     /* normals, binormals and tangents */
-                    RwUInt32 size = rwGCNNrmGetSize(vtxDesc) * 3;
-
+                    size = rwGCNNrmGetSize(vtxDesc) * 3;
                     SETDESCRIPTOR(size, type);
                     offset += ARRAYBYTES(size * vtxBufData->num[GX_VA_NRM]);
                 } else {
-                    RwUInt32 size = rwGCNNrmGetSize(vtxDesc);
-
+                    size = rwGCNNrmGetSize(vtxDesc);
                     SETDESCRIPTOR(size, type);
                     offset += ARRAYBYTES(size * vtxBufData->num[GX_VA_NRM]);
                 }
                 count++;
             }
             break;
-        }
         case GX_VA_CLR0:
-        case GX_VA_CLR1: {
-            RwUInt32 type = (vtxDesc->VCDRegLO >> ((i - GX_VA_CLR0) * 2 + 13)) & 3;
-
+        case GX_VA_CLR1:
+            type = (vtxDesc->VCDRegLO >> ((i - GX_VA_CLR0) * 2 + 13)) & 3;
             if (GAMECUBEATTRIBUTEINDEXED(type)) {
-                RwUInt32 size = rwGCNClrGetSize(vtxDesc, i - GX_VA_CLR0);
-
+                size = rwGCNClrGetSize(vtxDesc, i - GX_VA_CLR0);
                 SETDESCRIPTOR(size, type);
                 count++;
                 offset += ARRAYBYTES(size * vtxBufData->num[i]);
             }
             break;
-        }
         case GX_VA_TEX0:
             TEXCOORDDESCRIPTOR(0);
             break;

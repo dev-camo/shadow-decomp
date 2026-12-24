@@ -82,9 +82,8 @@ static void MatFunc6(RwRGBAReal *ambientColor, RwRGBA *color, RwReal ambientCoef
 /* Sets up the GX colour channels and TEV stages for a mesh with the geometry flags, the hardware
  * lights in lightMask, whether it has ambient light and whether its prelit colours have alpha.
  * Returns the callback that sets each material's colour, or NULL. */
-RpGameCubeMaterialColorCallBack _rwDlObjectRenderSetup(RwInt32 flags, RwUInt32 lightMask,
+RpGameCubeMaterialColorCallBack _rwDlObjectRenderSetup(RwUInt32 flags, RwUInt32 lightMask,
                                                        RwBool ambient, RwBool prelightAlpha) {
-    RwUInt32 textured = flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2);
     RpGameCubeMaterialColorCallBack matFunc = NULL;
     GXBool chanLightingColEnable;
     GXBool chanLightingAlpEnable;
@@ -94,10 +93,8 @@ RpGameCubeMaterialColorCallBack _rwDlObjectRenderSetup(RwInt32 flags, RwUInt32 l
     GXColorSrc chanAmbAlpSrc;
     RwUInt8 numTevStages;
 
-    if (textured) {
-        RwUInt32 prelit = flags & rpGEOMETRYPRELIT;
-
-        if (prelit && ambient == TRUE) {
+    if (flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
+        if ((flags & rpGEOMETRYPRELIT) && ambient == TRUE) {
             if (lightMask != 0) {
                 if (flags & rpGEOMETRYMODULATEMATERIALCOLOR) {
                     matFunc = MatFunc1;
@@ -147,7 +144,7 @@ RpGameCubeMaterialColorCallBack _rwDlObjectRenderSetup(RwInt32 flags, RwUInt32 l
                     chanMatColSrc = GX_SRC_REG;
                     chanMatAlpSrc = GX_SRC_REG;
                     chanLightingColEnable = GX_TRUE;
-                    if (prelit) {
+                    if (flags & rpGEOMETRYPRELIT) {
                         chanAmbColSrc = GX_SRC_VTX;
                         if (prelightAlpha == TRUE) {
                             chanAmbAlpSrc = GX_SRC_VTX;
@@ -170,7 +167,7 @@ RpGameCubeMaterialColorCallBack _rwDlObjectRenderSetup(RwInt32 flags, RwUInt32 l
                     chanMatAlpSrc = GX_SRC_REG;
                     GXSetChanMatColor(GX_COLOR0A0, OpaqueWhite);
                     chanLightingColEnable = GX_TRUE;
-                    if (prelit) {
+                    if (flags & rpGEOMETRYPRELIT) {
                         chanAmbColSrc = GX_SRC_VTX;
                         if (prelightAlpha == TRUE) {
                             chanAmbAlpSrc = GX_SRC_VTX;
@@ -190,7 +187,7 @@ RpGameCubeMaterialColorCallBack _rwDlObjectRenderSetup(RwInt32 flags, RwUInt32 l
                 chanMatColSrc = GX_SRC_REG;
                 chanMatAlpSrc = GX_SRC_REG;
                 chanLightingColEnable = GX_TRUE;
-                if (prelit) {
+                if (flags & rpGEOMETRYPRELIT) {
                     chanAmbColSrc = GX_SRC_VTX;
                     if (prelightAlpha == TRUE) {
                         chanAmbAlpSrc = GX_SRC_VTX;
@@ -209,7 +206,7 @@ RpGameCubeMaterialColorCallBack _rwDlObjectRenderSetup(RwInt32 flags, RwUInt32 l
                     matFunc = MatFunc4;
                 }
             } else {
-                if (prelit) {
+                if (flags & rpGEOMETRYPRELIT) {
                     chanMatColSrc = GX_SRC_VTX;
                     if (prelightAlpha == TRUE) {
                         chanMatAlpSrc = GX_SRC_VTX;
@@ -298,7 +295,7 @@ RpGameCubeMaterialColorCallBack _rwDlObjectRenderSetup(RwInt32 flags, RwUInt32 l
         GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
         GXSetNumTexGens(1);
         GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-    } else if (textured) {
+    } else if (flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
         GXSetNumTexGens(1);
         GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);

@@ -32,23 +32,30 @@ typedef struct binMesh {
 } binMesh;
 CHECK_SIZEOF(binMesh, 0x8);
 
-/* The build mesh free list (inferred).
- *
- * Matching workaround: explicit_zero_data keeps this zero-initialised pointer in .sdata, where the
- * original symbol is (0x805EDDC0); without it the pointer is emitted in .sbss. Revisit when the
- * original declaration is found. */
-#pragma explicit_zero_data on
-static RwFreeList *MeshStatic = NULL;
-#pragma explicit_zero_data reset
+typedef struct RpMeshStatic {
+    RwFreeList *BuildMeshFreeList; /* the free list of build meshes */
+} RpMeshStatic;
+
+static RpMeshStatic MeshStatic = {NULL};
 
 RwModuleInfo meshModule;
 
 /* Destroys the build mesh free list */
 static void MeshFreeListsDestroy(void) {
-    if (MeshStatic != NULL) {
-        RwFreeListDestroy(MeshStatic);
-        MeshStatic = NULL;
+    if (MeshStatic.BuildMeshFreeList != NULL) {
+        RwFreeListDestroy(MeshStatic.BuildMeshFreeList);
+        MeshStatic.BuildMeshFreeList = NULL;
     }
+}
+
+/* Creates the free list of build meshes; returns whether it could */
+static RwBool MeshFreeListsCreate(void) {
+    RwBool result;
+
+    MeshStatic.BuildMeshFreeList =
+        RwFreeListCreate(sizeof(RpBuildMesh), 50, 4, rwMEMHINTDUR_GLOBAL | rwID_MESHMODULE);
+    result = MeshStatic.BuildMeshFreeList != NULL;
+    return result;
 }
 
 /* Allocates a mesh header of size bytes, with its meshes */
@@ -69,9 +76,7 @@ void *_rpMeshClose(void *instance, RwInt32 offset, RwInt32 size) {
 void *_rpMeshOpen(void *instance, RwInt32 offset, RwInt32 size) {
     meshModule.globalsOffset = offset;
     if (meshModule.numInstances == 0) {
-        MeshStatic =
-            RwFreeListCreate(sizeof(RpBuildMesh), 50, 4, rwMEMHINTDUR_GLOBAL | rwID_MESHMODULE);
-        if (MeshStatic == NULL) {
+        if (!MeshFreeListsCreate()) {
             MeshFreeListsDestroy();
             return NULL;
         }
@@ -97,7 +102,8 @@ void *_rpMeshOpen(void *instance, RwInt32 offset, RwInt32 size) {
 
 /* Creates a build mesh with room for bufferSize triangles */
 RpBuildMesh *_rpBuildMeshCreate(RwUInt32 bufferSize) {
-    RpBuildMesh *mesh = RwFreeListAlloc(MeshStatic, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
+    RpBuildMesh *mesh =
+        RwFreeListAlloc(MeshStatic.BuildMeshFreeList, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
 
     if (mesh != NULL) {
         mesh->numTriangles = 0;
@@ -107,7 +113,7 @@ RpBuildMesh *_rpBuildMeshCreate(RwUInt32 bufferSize) {
             mesh->meshTriangles =
                 RwMalloc(size, rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
             if (mesh->meshTriangles == NULL) {
-                RwFreeListFree(MeshStatic, mesh);
+                RwFreeListFree(MeshStatic.BuildMeshFreeList, mesh);
                 RPWORLDERROR((E_RW_NOMEM, size));
                 return NULL;
             }
@@ -127,7 +133,7 @@ RwBool _rpBuildMeshDestroy(RpBuildMesh *mesh) {
         RwFree(mesh->meshTriangles);
         mesh->meshTriangles = NULL;
     }
-    RwFreeListFree(MeshStatic, mesh);
+    RwFreeListFree(MeshStatic.BuildMeshFreeList, mesh);
     return TRUE;
 }
 
@@ -195,7 +201,6 @@ RpMeshHeader *_rpMeshHeaderForAllMeshes(RpMeshHeader *meshHeader, RpMeshCallBack
 RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStream *stream,
                        const RpMaterialList *matList) {
     binMeshHeader bmh;
-    RwUInt32 type;
     RwUInt32 numMeshes;
     const RpMesh *mesh;
 
@@ -208,7 +213,6 @@ RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStr
 
     numMeshes = meshHeader->numMeshes;
     mesh = (const RpMesh *)(meshHeader + 1);
-    type = ((const RwObject *)object)->type;
     while (numMeshes--) {
         binMesh bm;
 
@@ -221,7 +225,7 @@ RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStr
             return NULL;
         }
 
-        if (rpMESHINDEXED(type, object)) {
+        if (rpMESHINDEXED(((const RwObject *)object)->type, object)) {
             RwUInt32 numIndices = mesh->numIndices;
             const RxVertexIndex *meshIndices = mesh->indices;
 

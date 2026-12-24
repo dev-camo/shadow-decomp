@@ -218,7 +218,7 @@ static void WriteHeaders(RxVertexIndex *posIndices, RwUInt32 numIndices, RwBool 
         if (type == GX_DIRECT) {                                                                   \
             fmt = (componentType);                                                                 \
             scale = (fixedPointScale);                                                             \
-            _rwGCNVtxFmtInstTex(memory, displayListData->data[i], fmt, numIndices, stride, scale); \
+            _rwGCNVtxFmtInstTex(memory, displayListData->data[i], fmt, scale, numIndices, stride); \
             (offset) += rwGCNTexGetSize(vtxDesc, n);                                               \
         } else {                                                                                   \
             FILLINDEXED(offset, type);                                                             \
@@ -272,8 +272,8 @@ void _rwGCNDisplayListFill(rwVertexDescriptor *vtxDesc, RxGameCubeDisplayList *d
                     RwUInt32 fmt = (vtxDesc->VATRegA >> 1) & 7;
                     RwReal scale = 1 << ((vtxDesc->VATRegA >> 4) & 0x1F);
 
-                    _rwGCNVtxFmtInstPos3D(memory, displayListData->data[i], fmt, numIndices, stride,
-                                          posOrigin, scale);
+                    _rwGCNVtxFmtInstPos3D(memory, displayListData->data[i], fmt, scale, numIndices,
+                                          stride, posOrigin);
                     offset += rwGCNPosGetSize(vtxDesc);
                 }
             } else {
@@ -332,8 +332,8 @@ void _rwGCNDisplayListFill(rwVertexDescriptor *vtxDesc, RxGameCubeDisplayList *d
             if (type == GX_DIRECT) {
                 scale = 1 << ((vtxDesc->VATRegA >> 25) & 0x1F);
                 fmt = (vtxDesc->VATRegA >> 22) & 7;
-                _rwGCNVtxFmtInstTex(memory, displayListData->data[i], fmt, numIndices, stride,
-                                    scale);
+                _rwGCNVtxFmtInstTex(memory, displayListData->data[i], fmt, scale, numIndices,
+                                    stride);
                 offset += rwGCNTexGetSize(vtxDesc, 0);
             } else {
                 FILLINDEXED(offset, type);
