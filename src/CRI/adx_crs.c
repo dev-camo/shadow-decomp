@@ -1,47 +1,38 @@
-/* CRI ADX critical section (adx_crs.c): the ADX layer's lock/unlock mapped onto the SVM lock
- * callbacks, plus the enter/leave hooks around the public ADXF/ADXT entries (empty here).
- *
- * Functions, order and variable names from The World Ends With You's CRI adx_crs.c. The file is
- * compiled with deferred inlining, so the functions are emitted in reverse order.
- */
+/* CRI ADXCRS (adx_crs.c): the lock of the ADX library. It is the server manager's lock (svm.c). */
 #include "CRI/adx.h"
 #include "CRI/svm.h"
 
-Sint32 adxcrs_msk = 0;
-/* Matching workaround: volatile, read from the original bytes: ADXCRS_Init and ADXCRS_Finish store
- * the updated count and load it again before the compare. Declared plain, the compare fuses with
- * the update and the functions are 11 and 10 instructions instead of 12. Revisit when the original
- * declaration is found. */
+Sint32 adxcrs_lvl = 0; /* set back by the first and the last user, not used otherwise */
+
+/* number of users (name inferred)
+ * volatile: ADXCRS_Init and ADXCRS_Finish load the new count again before they test it, in the
+ * PlayStation 2 release (SLUS-21261, 0x136B68 and 0x136B98) as well. */
 volatile Sint32 adxcrs_cnt = 0;
 
-/* Counts an ADX user; the first one clears the interrupt mask. */
 void ADXCRS_Init(void) {
     adxcrs_cnt++;
     if (adxcrs_cnt == 1) {
-        adxcrs_msk = 0;
+        adxcrs_lvl = 0;
     }
 }
 
-/* Releases an ADX user; the last one clears the interrupt mask. */
 void ADXCRS_Finish(void) {
     adxcrs_cnt--;
     if (adxcrs_cnt == 0) {
-        adxcrs_msk = 0;
+        adxcrs_lvl = 0;
     }
 }
 
-/* Enters the ADX critical section (SVM lock). */
 void ADXCRS_Lock(void) {
     SVM_Lock();
 }
 
-/* Leaves the ADX critical section (SVM unlock). */
 void ADXCRS_Unlock(void) {
     SVM_Unlock();
 }
 
-/* Hook before a public entry; empty in this build. */
+/* The public functions call these two at their start and at their end. They do nothing in this
+ * version. */
 void ADXCRS_Enter(void) {}
 
-/* Hook after a public entry; empty in this build. */
 void ADXCRS_Leave(void) {}

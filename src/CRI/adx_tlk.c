@@ -1,106 +1,316 @@
-/* CRI ADXT (ADX talk) handle API (adx_tlk.c, ADXT Ver.9.44): creation/destruction of the stream
- * playback handles over the ADX work layout, start/stop, pause, volume/pan/balance, status and time
- * queries, the sample-time bookkeeping used for the vsync-based time mode, silence insertion and
- * the header/end code tests.
+/* CRI ADXT (adx_tlk.c): the handles for the playback of ADX sound. Most public functions call a
+ * function of their own between ADXCRS_Enter and ADXCRS_Leave; that one checks the arguments and
+ * does the work.
  *
- * Source from the RE4 GameCube decompilation. Most public ADXT_* entries run an adxt_* worker (the
- * names in its error messages) between ADXCRS_Enter and ADXCRS_Leave. ADXT_GetTimeReal's name is
- * inferred. The file is compiled with deferred inlining: .text is the reverse of this file, the
- * literals follow codegen order and .bss is in reverse declaration order.
- *
- * Several public entries are stripped from the game, so their bodies are unknown; only their
- * error messages and constants remain in .rodata, between those of the kept functions. MWCC
- * places literals in order of first use, so never-called stand-ins at their positions refer to
- * them in that order (storing the values keeps the references). Because codegen runs backwards
- * through the file, a stand-in for several adjacent entries lists the last entry's literals
- * first. */
+ * The messages name most functions of that kind. The names of adxt_ExecServer, adxt_GetTimeSfreq2,
+ * adxt_InsertSilence and adxt_StopWithoutLsc are known from Xenoblade Chronicles. Inferred, after
+ * those of their callers, are the names of adxt_DestroyAll, adxt_DiscardSmpl, adxt_GetTimeReal,
+ * adxt_IsIbufSafety, adxt_SetAutoRcvr, adxt_SetCbDec, adxt_SetDefSvrFreq, adxt_SetLnkSw,
+ * adxt_SetTimeOfst and adxt_TermSupply. */
 #include <string.h>
 
 #include "CRI/adx.h"
 #include "CRI/adx_amp.h"
 #include "CRI/adx_dcd.h"
+#include "CRI/adx_f.h"
 #include "CRI/adx_rna.h"
 #include "CRI/adx_stm.h"
 #include "CRI/adx_t.h"
 #include "CRI/lsc.h"
 #include "CRI/sj.h"
 
-/* work layout of one handle: per channel, an output ring joint of 0x2000 usable 16-bit samples plus
- * 0x60 extra (0x2060 samples, 0x40C0 bytes); 0x3060 samples per channel are reserved in total, the
- * remaining 0x1000 samples per channel being the legacy renderer allowance that starts at byte offset
- * maxnch * 0x40C0; then the file stream ring (the rest, in sectors) */
-#define ADXT_OBUF_NSMPL 0x3060
-#define ADXT_OBUF_BSIZE 0x2000
-#define ADXT_OBUF_STRIDE 0x2060
-#define ADXT_RNA_WORK 0x40C0
-#define ADXT_IBUF_XSIZE 0x24
+/* sets the time at the last start or pause to ncount / tscale seconds */
+#define ADXT_SET_TIME_POS(adxt, ncount, tscale)                                                    \
+    (adxt)->tvofst = (Uint32)((Float32)adxt_time_unit * ((Float32)(ncount) / (Float32)(tscale)))
 
-/* the vsync-based time position in adxt_time_unit units from the current sample time */
-#define ADXT_SET_TIME_POS(adxt, nc, ts)                                                            \
-    (adxt)->x9c = (Uint32)((Float32)adxt_time_unit * ((Float32)(nc) / (Float32)(ts)))
+/* sectors that are loaded before playback starts */
+Sint32 adxstm_seteos_sct = ADXT_PREP_RDSCT;
 
-/* (.bss is the reverse of this order) */
-/* used only by the stripped ADXT_GetMvTime; kept for the .bss layout */
-static Float32 adxt_mviop_f;
-Sint32 adxt_mviop_d;
-static Sint32 adxt_mvtmp_d;
-Sint32 adxt_time_unit;
-static Float32 adxt_diff_av;
-Sint32 adxt_fileid_buf[4];
-Sint32 adxt_svrcnt_hndl;
-Sint32 adxt_svrcnt_adxstm;
-Sint32 adxt_svrcnt_adxf;
-Sint32 adxt_svrcnt_rna;
-Sint32 adxt_svrcnt_sjd;
-Sint32 adxt_svrcnt;
-static Sint32 adxt_time_adjust_cnt;
-void (*pl2detachfunc)(ADXT adxt);
-void (*ahxdetachfunc)(ADXT adxt);
-static Sint32 adxt_last_svrfreq;
-Sint32 adxt_def_svrfreq;
-Sint32 adxt_tsvr_enter_cnt;
-Sint32 adxt_time_mode;
+/* 0: the time comes from the number of samples played; 1, 2: from the screen's refreshes, in units
+ * of 1 / adxt_time_unit seconds */
+Sint32 adxt_time_mode = 0;
 
-static Sint32 adxstm_seteos_sct = 25;
+/* the part of ADXT_ExecServer that is running */
+Sint32 adxt_tsvr_enter_cnt = 0;
+
+Sint32 adxt_def_svrfreq = 0;
+Sint32 adxt_last_svrfreq = 0;
+
+/* the libraries for AHX and Dolby Pro Logic II put their functions here; this game does not have
+ * them */
+void (*ahxdetachfunc)(ADXT adxt) = NULL;
+void (*pl2detachfunc)(ADXT adxt) = NULL;
+
+/* how often adxt_GetTime has set the time of the refreshes to that of the samples; it counts only
+ * while adxt_time_adjust_sw is 1 */
+Sint32 adxt_time_adjust_cnt = 0;
 Uint32 adxt_time_adjust_sw = 1;
 
-static inline Sint32 adxt_GetOutBalance(ADXT adxt);
-static inline void adxt_SetOutBalance(ADXT adxt, Sint32 bal);
-static inline Sint32 adxt_InsertSilence(ADXT adxt, Sint32 nch, Sint32 nsmpl);
-static inline Sint32 adxt_GetDecNumSmpl(ADXT adxt);
-static inline void adxt_SetLnkSw(ADXT adxt, Sint32 sw);
-static inline void adxt_SetTimeOfst(ADXT adxt, Sint32 ofst);
-static inline Sint32 adxt_DiscardSmpl(ADXT adxt, Sint32 nsmpl);
-static inline void adxt_TermSupply(ADXT adxt);
-static inline void adxt_Pause(ADXT adxt, Sint32 sw);
-static inline void adxt_ClearErrCode(ADXT adxt);
-static inline Sint32 adxt_GetErrCode(ADXT adxt);
-static inline void adxt_ExecServer(void);
-static inline void adxt_SetAutoRcvr(ADXT adxt, Sint32 sw);
-static inline Sint32 adxt_GetNumSmplObuf(ADXT adxt);
-static inline void adxt_SetSvrFreq(ADXT adxt, Sint32 freq);
-static inline void adxt_SetDefSvrFreq(Sint32 freq);
-static inline Sint32 adxt_GetOutVol(ADXT adxt);
-static inline void adxt_SetOutVol(ADXT adxt, Sint32 vol);
-static inline Sint32 adxt_GetOutPan(ADXT adxt, Sint32 ch);
-static inline void adxt_SetOutPan(ADXT adxt, Sint32 ch, Sint32 pan);
-static inline Sint32 adxt_GetNumChan(ADXT adxt);
-static inline Sint32 adxt_GetSfreq(ADXT adxt);
-static inline Sint32 adxt_GetNumSmpl(ADXT adxt);
-static inline Sint32 adxt_GetTimeReal(ADXT adxt);
-void adxt_GetTime(ADXT adxt, Sint32 *ncount, Sint32 *tscale);
-static inline Sint32 adxt_GetStat(ADXT adxt);
-static inline void adxt_Stop(ADXT adxt);
-static inline void adxt_StopWithoutLsc(ADXT adxt);
-static inline void adxt_StartSj(ADXT adxt, SJ sj);
-static inline void adxt_DestroyAll(void);
-void adxt_Destroy(ADXT adxt);
-ADXT adxt_Create(Sint32 maxnch, void *work, Sint32 worksize);
-static inline void adxt_get_smpl_time(ADXT adxt, Sint32 *ncount, Sint32 *tscale);
-void adxt_start_sj(ADXT adxt, SJ sj);
+/* The rest is unused in this game, except adxt_time_unit and adxt_diff_av, which holds the
+ * difference between the two times in milliseconds. */
+Sint32 adxt_svrcnt = 0;
+Sint32 adxt_svrcnt_sjd = 0;
+Sint32 adxt_svrcnt_rna = 0;
+Sint32 adxt_svrcnt_adxf = 0;
+Sint32 adxt_svrcnt_adxstm = 0;
+Sint32 adxt_svrcnt_hndl = 0;
+Float32 adxt_mviop_f;
+Sint32 adxt_mviop_d;
+Sint32 adxt_mvtmp_d;
+Sint32 adxt_time_unit;
+Float32 adxt_diff_av;
+static Sint32 adxt_fileid_buf[4];
 
-/* Destroys every live handle (ADXT_Finish). */
-static inline void adxt_DestroyAll(void) {
+ADXT adxt_Create(Sint32 maxnch, void *work, Sint32 worksize);
+void adxt_detach_ahx(ADXT adxt);
+void adxt_detach_pl2(ADXT adxt);
+void adxt_Destroy(ADXT adxt);
+static void adxt_DestroyAll(void);
+static void adxt_StartSj(ADXT adxt, SJ sj);
+static void adxt_StopWithoutLsc(ADXT adxt);
+static void adxt_Stop(ADXT adxt);
+static Sint32 adxt_GetStat(ADXT adxt);
+static void adxt_GetTimeSfreq2(ADXT adxt, Sint32 *ncount, Sint32 *tscale);
+void adxt_time_adjust_trap(void);
+void adxt_GetTime(ADXT adxt, Sint32 *ncount, Sint32 *tscale);
+static Sint32 adxt_GetTimeReal(ADXT adxt);
+static Sint32 adxt_GetNumSmpl(ADXT adxt);
+static Sint32 adxt_GetSfreq(ADXT adxt);
+static Sint32 adxt_GetNumChan(ADXT adxt);
+static Sint32 adxt_GetHdrLen(ADXT adxt);
+static Sint32 adxt_GetFmtBps(ADXT adxt);
+static void adxt_SetOutPan(ADXT adxt, Sint32 ch, Sint32 pan);
+static Sint32 adxt_GetOutPan(ADXT adxt, Sint32 ch);
+static void adxt_SetOutBalance(ADXT adxt, Sint32 bal);
+static Sint32 adxt_GetOutBalance(ADXT adxt);
+static void adxt_SetOutVol(ADXT adxt, Sint32 vol);
+static Sint32 adxt_GetOutVol(ADXT adxt);
+static void adxt_SetApplyDefFlag(ADXT adxt, Sint32 flag);
+static void adxt_SetDefSvrFreq(Sint32 freq);
+static void adxt_SetSvrFreq(ADXT adxt, Sint32 freq);
+static void adxt_SetReloadTime(ADXT adxt, Float32 time, Sint32 nch, Sint32 sfreq);
+static void adxt_ResetReloadTime(ADXT adxt);
+static void adxt_SetReloadSct(ADXT adxt, Sint32 minsct);
+static Sint32 adxt_GetNumSctIbuf(ADXT adxt);
+static Sint32 adxt_GetNumSmplObuf(ADXT adxt, Sint32 chno);
+static Float32 adxt_GetIbufRemainTime(ADXT adxt);
+static Sint32 adxt_IsIbufSafety(ADXT adxt);
+static void adxt_SetAutoRcvr(ADXT adxt, Sint32 rmode);
+static Sint32 adxt_IsCompleted(ADXT adxt);
+static void adxt_ExecServer(void);
+static Sint32 adxt_GetErrCode(ADXT adxt);
+static void adxt_ClearErrCode(ADXT adxt);
+static Sint32 adxt_GetLpCnt(ADXT adxt);
+static void adxt_SetLpFlg(ADXT adxt, Sint32 flg);
+static SJ adxt_GetInputSj(ADXT adxt);
+static void adxt_SetWaitPlayStart(ADXT adxt, Sint32 flg);
+static Sint32 adxt_IsReadyPlayStart(ADXT adxt);
+static void adxt_Pause(ADXT adxt, Sint32 sw);
+static Sint32 adxt_GetStatPause(ADXT adxt);
+static void adxt_TermSupply(ADXT adxt);
+static Sint32 adxt_DiscardSmpl(ADXT adxt, Sint32 nsmpl);
+static void adxt_SetTimeOfst(ADXT adxt, Sint32 ofst);
+static void adxt_SetLnkSw(ADXT adxt, Sint32 sw);
+static Sint32 adxt_GetDecNumSmpl(ADXT adxt);
+static Sint32 adxt_GetDecDtLen(ADXT adxt);
+static void adxt_SetCbDec(ADXT adxt, ADXB_DECODE_FUNC func, void *obj);
+static Sint32 adxt_InsertSilence(ADXT adxt, Sint32 nch, Sint32 nsmpl);
+static void adxt_SetKeyString(ADXT adxt, const Char8 *str);
+
+ADXT ADXT_Create(Sint32 maxnch, void *work, Sint32 worksize) {
+    ADXT ret;
+
+    ADXCRS_Enter();
+    ret = adxt_Create(maxnch, work, worksize);
+    ADXCRS_Leave();
+    return ret;
+}
+
+/* Null with bad arguments, when all handles are in use or when the work area is too small. It holds
+ * the output buffers of the channels, room for the sound output, which does not use it, and the
+ * buffer for the file. */
+ADXT adxt_Create(Sint32 maxnch, void *work, Sint32 worksize) {
+    ADXT adxt;
+    Sint32 i;
+    Sint8 *wk64 = (Sint8 *)(((Uint32)work + ADXT_MIN_BUFDATA - 1) & ~(ADXT_MIN_BUFDATA - 1));
+    Sint32 wk64size = worksize - ((Sint32)wk64 - (Sint32)work);
+    Sint32 obufbytes;
+
+    if (maxnch < 0 || work == NULL || worksize < 0) {
+        ADXERR_CallErrFunc1("E02080804 adxt_Create: parameter error");
+        return NULL;
+    }
+    for (i = 0; i < ADXT_MAX_OBJ; i++) {
+        if (adxt_obj[i].used == 0) {
+            break;
+        }
+    }
+    if (i == ADXT_MAX_OBJ) {
+        ADXERR_CallErrFunc1("E03100801 adxt_Create: Too many handles.\n");
+        return NULL;
+    }
+    adxt = &adxt_obj[i];
+    memset(adxt, 0, sizeof(ADX_TALK));
+    adxt->maxnch = maxnch;
+    obufbytes = ADXT_CALC_OBUFSIZE(maxnch);
+    adxt->ibuf = wk64 + obufbytes;
+    adxt->ibuflen =
+        (wk64size - obufbytes - ADXT_IBUF_XLEN - ADXF_FNAME_MAX) / ADXT_SCT_SIZE * ADXT_SCT_SIZE;
+    adxt->ibufxlen = ADXT_IBUF_XLEN;
+    adxt->fnamebuf = (Char8 *)&adxt->ibuf[adxt->ibuflen + adxt->ibufxlen];
+    adxt->obuf = (Sint16 *)wk64;
+    adxt->obufsize = ADXT_OBUF_SIZE;
+    adxt->obufdist = ADXT_OBUF_DIST;
+    adxt->sji = NULL;
+    adxt->sjf = SJRBF_Create(adxt->ibuf, adxt->ibuflen, adxt->ibufxlen);
+    if (adxt->sjf == NULL) {
+        adxt_Destroy(adxt);
+        return NULL;
+    }
+    if ((adxt->stm = ADXSTM_Create(adxt->sjf, 0)) == NULL) {
+        adxt_Destroy(adxt);
+        return NULL;
+    }
+    for (i = 0; i < maxnch; i++) {
+        adxt->sjo[i] = SJRBF_Create((Sint8 *)&adxt->obuf[adxt->obufdist * i], adxt->obufsize * 2,
+                                    (adxt->obufdist - adxt->obufsize) * 2);
+        if (adxt->sjo[i] == NULL) {
+            adxt_Destroy(adxt);
+            return NULL;
+        }
+    }
+    if ((adxt->sjd = ADXSJD_Create(adxt->sjf, maxnch, adxt->sjo)) == NULL) {
+        adxt_Destroy(adxt);
+        return NULL;
+    }
+    if ((adxt->rna = ADXRNA_Create(adxt->sjo, maxnch,
+                                   wk64 + ADXT_OBUF_DIST * sizeof(Sint16) * maxnch)) == NULL) {
+        adxt_Destroy(adxt);
+        return NULL;
+    }
+    if ((adxt->lsc = LSC_Create(adxt->sjf)) == NULL) {
+        adxt_Destroy(adxt);
+        return NULL;
+    }
+    LSC_SetStmHndl(adxt->lsc, adxt->stm);
+    ADXCRS_Lock();
+    adxt->svrfreq = adxt_def_svrfreq;
+    adxt->maxsct = adxt->ibuflen / ADXT_SCT_SIZE;
+    adxt->minsct = (Sint16)(0.85f * (Float32)adxt->maxsct);
+    adxt->outvol = ADXT_DEF_OUTVOL;
+    for (i = 0; i < maxnch; i++) {
+        adxt->outpan[i] = ADXT_PAN_AUTO;
+    }
+    adxt->outbal = 0;
+    adxt->lpflg = 1;
+    adxt->trp = 0;
+    adxt->wpos = 0;
+    adxt->mofst = 0;
+    adxt->ercode = ADXT_ERR_OK;
+    adxt->edecpos = 0;
+    adxt->edeccnt = 0;
+    adxt->eshrtcnt = 0;
+    adxt->autorcvr = ADXT_RMODE_STOP;
+    adxt->pause_flag = 0;
+    adxt->time_ofst = 0;
+    adxt_SetLnkSw(adxt, 0);
+    adxt_SetApplyDefFlag(adxt, 1);
+    adxt->used = 1;
+    ADXCRS_Unlock();
+    return adxt;
+}
+
+void adxt_detach_ahx(ADXT adxt) {
+    if (ahxdetachfunc != NULL) {
+        ahxdetachfunc(adxt);
+    }
+}
+
+void adxt_detach_pl2(ADXT adxt) {
+    if (pl2detachfunc != NULL) {
+        pl2detachfunc(adxt);
+    }
+}
+
+void ADXT_Destroy(ADXT adxt) {
+    ADXCRS_Enter();
+    adxt_Destroy(adxt);
+    ADXCRS_Leave();
+}
+
+void adxt_Destroy(ADXT adxt) {
+    Sint32 i;
+
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080805 adxt_Destroy: parameter error");
+        return;
+    }
+    adxt_detach_ahx(adxt);
+    adxt_detach_pl2(adxt);
+    if (adxt->used == 1) {
+        adxt_Stop(adxt);
+    }
+    if (adxt->rna != NULL) {
+        ADXRNA rna = adxt->rna;
+        adxt->rna = NULL;
+        ADXRNA_Destroy(rna);
+    }
+    if (adxt->sjd != NULL) {
+        ADXSJD sjd = adxt->sjd;
+        adxt->sjd = NULL;
+        ADXSJD_Destroy(sjd);
+    }
+    if (adxt->stm != NULL) {
+        ADXSTM stm = adxt->stm;
+        adxt->stm = NULL;
+        ADXSTM_EntryEosFunc(stm, NULL, NULL);
+        ADXSTM_Destroy(stm);
+    }
+    if (adxt->lsc != NULL) {
+        LSC lsc = adxt->lsc;
+        adxt->lsc = NULL;
+        LSC_Destroy(lsc);
+    }
+    ADXCRS_Lock();
+    if (adxt->sjf != NULL) {
+        SJ sj = adxt->sjf;
+        adxt->sjf = NULL;
+        SJ_Destroy(sj);
+    }
+    for (i = 0; i < adxt->maxnch; i++) {
+        if (adxt->sjo[i] != NULL) {
+            SJ sj = adxt->sjo[i];
+            adxt->sjo[i] = NULL;
+            SJ_Destroy(sj);
+        }
+        if (adxt->ampsji[i] != NULL) {
+            SJ sj = adxt->ampsji[i];
+            adxt->ampsji[i] = NULL;
+            SJ_Destroy(sj);
+        }
+        if (adxt->ampsjo[i] != NULL) {
+            SJ sj = adxt->ampsjo[i];
+            adxt->ampsjo[i] = NULL;
+            SJ_Destroy(sj);
+        }
+    }
+    if (adxt->amp != NULL) {
+        ADXAMP amp = adxt->amp;
+        adxt->amp = NULL;
+        ADXAMP_Destroy(amp);
+    }
+    memset(adxt, 0, sizeof(ADX_TALK));
+    adxt->used = 0;
+    ADXCRS_Unlock();
+}
+
+void ADXT_DestroyAll(void) {
+    ADXCRS_Enter();
+    adxt_DestroyAll();
+    ADXCRS_Leave();
+}
+
+static void adxt_DestroyAll(void) {
     Sint32 i;
 
     for (i = 0; i < ADXT_MAX_OBJ; i++) {
@@ -110,60 +320,109 @@ static inline void adxt_DestroyAll(void) {
     }
 }
 
-/* Starts playback from a caller-supplied stream joint (mode 3, no file stream): the decoder reads
- * the ADX data the caller puts into `sj`, linked playback is enabled. This is how the Sofdec player
- * feeds the movie's audio track (sfd_adxt.c). */
-static inline void adxt_StartSj(ADXT adxt, SJ sj) {
-    if (adxt == 0 || sj == 0) {
+/* Starts the decoder with the data of the stream joint sj. */
+void adxt_start_sj(ADXT adxt, SJ sj) {
+    Sint32 i;
+
+    for (i = 0; i < adxt->maxnch; i++) {
+        SJ_Reset(adxt->sjo[i]);
+    }
+    ADXSJD_SetInSj(adxt->sjd, sj);
+    adxt->sji = sj;
+    ADXSJD_Start(adxt->sjd);
+    adxt->stat = ADXT_STAT_DECINFO;
+    adxt->lpcnt = 0;
+    adxt->pstready_flag = 0;
+    adxt->lesct = ADXSTM_EOS_INF;
+    adxt->trpnsmpl = -1;
+    adxt->tvofst = 0;
+    adxt->decofst = 0;
+    adxt->svcnt = adxt_vsync_cnt;
+    adxt->lpoffpos = 0;
+    if (adxt->amp != NULL) {
+        ADXAMP_Start(adxt->amp);
+    }
+}
+
+/* Starts to load a file, or nsct sectors of it from ofst on, and to decode it. */
+void adxt_start_stm(ADXT adxt, void *fname, void *dir, Sint32 ofst, Sint32 nsct) {
+    ADXSTM_SetBufSize(adxt->stm, adxt->minsct * ADXT_SCT_SIZE, adxt->maxsct * ADXT_SCT_SIZE);
+    ADXSTM_SetEos(adxt->stm, adxstm_seteos_sct);
+    ADXSTM_EntryEosFunc(adxt->stm, NULL, NULL);
+    ADXSTM_Seek(adxt->stm, 0);
+    ADXSTM_StopNw(adxt->stm);
+    ADXSTM_ReleaseFileNw(adxt->stm);
+    ADXSTM_BindFileNw(adxt->stm, fname, dir, ofst, nsct);
+    ADXSTM_Start(adxt->stm);
+    adxt_start_sj(adxt, adxt->sjf);
+}
+
+void ADXT_StartSj(ADXT adxt, SJ sj) {
+    ADXCRS_Enter();
+    adxt_StartSj(adxt, sj);
+    ADXCRS_Leave();
+}
+
+static void adxt_StartSj(ADXT adxt, SJ sj) {
+    if (adxt == NULL || sj == NULL) {
         ADXERR_CallErrFunc1("E02080812 adxt_StartSj: parameter error");
         return;
     }
     adxt_Stop(adxt);
     ADXCRS_Lock();
     adxt_start_sj(adxt, sj);
-    adxt->mode = 3;
+    adxt->pmode = ADXT_PMODE_SJ;
     adxt_SetLnkSw(adxt, 1);
     ADXCRS_Unlock();
 }
 
-/* Stops the renderer and the decoder without touching the load scheduler (destroys a memory input
- * joint) and returns the handle to STOP. */
-static inline void adxt_StopWithoutLsc(ADXT adxt) {
+void ADXT_StopWithoutLsc(ADXT adxt) {
+    ADXCRS_Enter();
+    adxt_StopWithoutLsc(adxt);
+    ADXCRS_Leave();
+}
+
+/* Leaves the list of files alone, which ADXT_Stop stops as well. The stream joint of a playback
+ * from memory belongs to the handle, so it goes. */
+static void adxt_StopWithoutLsc(ADXT adxt) {
     SJ sj;
 
     ADXCRS_Lock();
     ADXRNA_SetTransSw(adxt->rna, 0);
     ADXRNA_SetPlaySw(adxt->rna, 0);
     ADXSJD_Stop(adxt->sjd);
-    if (adxt->mode == 2 && adxt->sji != 0) {
+    if (adxt->pmode == ADXT_PMODE_MEM && adxt->sji != NULL) {
         sj = adxt->sji;
-        adxt->sji = 0;
+        adxt->sji = NULL;
         SJ_Destroy(sj);
     }
-    if (adxt->amp != 0) {
+    if (adxt->amp != NULL) {
         ADXAMP_Stop(adxt->amp);
     }
-    adxt->sji = 0;
-    adxt->stat = ADXT_ISTAT_STOP;
+    adxt->sji = NULL;
+    adxt->stat = ADXT_STAT_STOP;
     adxt->stmstart = 0;
     ADXCRS_Unlock();
 }
 
-/* Stops playback: releases the file binding, stops the load scheduler (mode 4), the renderer's
- * transfer and voices and the decoder, destroys a memory-source stream joint (mode 2) and returns
- * the handle to ADXT_ISTAT_STOP. */
-static inline void adxt_Stop(ADXT adxt) {
-    if (adxt == 0) {
+void ADXT_Stop(ADXT adxt) {
+    ADXCRS_Enter();
+    adxt_Stop(adxt);
+    ADXCRS_Leave();
+}
+
+static void adxt_Stop(ADXT adxt) {
+    if (adxt == NULL) {
         ADXERR_CallErrFunc1("E02080813 adxt_Stop: parameter error");
         return;
     }
-    if (adxt->stm != 0) {
+    if (adxt->stm != NULL) {
         ADXSTM_ReleaseFileNw(adxt->stm);
     }
     ADXCRS_Lock();
-    if (adxt->mode == 4) {
+    if (adxt->pmode == ADXT_PMODE_SLFILE) {
         LSC_Stop(adxt->lsc);
-        if (adxt->sji != 0) {
+        if (adxt->sji != NULL) {
             SJ_Reset(adxt->sji);
         }
     }
@@ -171,108 +430,268 @@ static inline void adxt_Stop(ADXT adxt) {
     ADXCRS_Unlock();
 }
 
-/* Public handle state: 0 stop, 1 decinfo, 2 prep, 3 playing, 4 playend-wait, 5 playend, 6 error
- * (ADXT_ISTAT_*); -1 for a 0 handle. */
-static inline Sint32 adxt_GetStat(ADXT adxt) {
-    if (adxt == 0) {
+Sint32 ADXT_GetStat(ADXT adxt) {
+    Sint32 ret;
+
+    ADXCRS_Enter();
+    ret = adxt_GetStat(adxt);
+    ADXCRS_Leave();
+    return ret;
+}
+
+/* ADXT_STAT_* */
+static Sint32 adxt_GetStat(ADXT adxt) {
+    if (adxt == NULL) {
         ADXERR_CallErrFunc1("E02080814 adxt_GetStat: parameter error");
         return -1;
     }
     return adxt->stat;
 }
 
-/* the decoded sample count and its rate: samples handed to the decoder minus what is still
- * waiting in the renderer and the output stream joint, plus the earlier linked files */
-static inline void adxt_get_smpl_time(ADXT adxt, Sint32 *ncount, Sint32 *tscale) {
-    Sint32 dec;
+/* The time by the number of samples: decoded ones without those that still wait for the output, and
+ * those of the files in front of this one. */
+static void adxt_GetTimeSfreq2(ADXT adxt, Sint32 *ncount, Sint32 *tscale) {
+    Sint32 nsmpl;
 
-    if (adxt->stat == ADXT_ISTAT_PLAYING || adxt->stat == ADXT_ISTAT_PLAYEND_WAIT) {
+    if (adxt->stat == ADXT_STAT_PLAYING || adxt->stat == ADXT_STAT_DECEND) {
         *tscale = ADXSJD_GetSfreq(adxt->sjd);
-        dec = ADXSJD_GetDecNumSmpl(adxt->sjd);
+        nsmpl = ADXSJD_GetDecNumSmpl(adxt->sjd);
         *ncount =
-            adxt->decsmpl + (dec - (ADXRNA_GetNumData(adxt->rna) + adxt_GetNumSmplObuf(adxt)));
-    } else if (adxt->stat == ADXT_ISTAT_PLAYEND) {
+            adxt->decofst + (nsmpl - (ADXRNA_GetNumData(adxt->rna) + adxt_GetNumSmplObuf(adxt, 0)));
+    } else if (adxt->stat == ADXT_STAT_PLAYEND) {
         *ncount = ADXSJD_GetTotalNumSmpl(adxt->sjd);
         *tscale = ADXSJD_GetSfreq(adxt->sjd);
         *ncount = *ncount * (16 / ADXSJD_GetOutBps(adxt->sjd));
-        *ncount = *ncount + adxt->decsmpl;
+        *ncount = *ncount + adxt->decofst;
     } else {
         *ncount = 0;
         *tscale = 1;
     }
-    *ncount = *ncount + adxt->timeofst;
+    *ncount = *ncount + adxt->time_ofst;
     if (*ncount < 0) {
         *ncount = 0;
     }
 }
 
-/* Playback time in 1/100 s (name inferred). */
-static inline Sint32 adxt_GetTimeReal(ADXT adxt) {
-    Sint32 nc;
-    Sint32 ts;
-
-    adxt_GetTime(adxt, &nc, &ts);
-    return (Sint32)(100.0f * ((Float32)nc / (Float32)ts));
+void adxt_time_adjust_trap(void) {
+    adxt_time_adjust_cnt++;
 }
 
-/* Total sample count of the stream once the header is known (stat >= PREP), else 0. */
-static inline Sint32 adxt_GetNumSmpl(ADXT adxt) {
-    if (adxt == 0) {
+void ADXT_GetTime(ADXT adxt, Sint32 *ncount, Sint32 *tscale) {
+    ADXCRS_Enter();
+    adxt_GetTime(adxt, ncount, tscale);
+    ADXCRS_Leave();
+}
+
+/* The time is *ncount / *tscale seconds. If it comes from the refreshes of the screen and is more
+ * than 60 milliseconds away from that of the samples, it is set to the latter for the next call. */
+void adxt_GetTime(ADXT adxt, Sint32 *ncount, Sint32 *tscale) {
+    Sint32 ncount0;
+    Sint32 tscale0;
+    Sint32 tmode;
+    Float32 diff;
+
+    if (adxt == NULL || ncount == NULL || tscale == NULL) {
+        ADXERR_CallErrFunc1("E02080815 adxt_GetTime: parameter error");
+        return;
+    }
+    if (adxt_time_mode == 0) {
+        adxt_GetTimeSfreq2(adxt, ncount, tscale);
+        return;
+    }
+    adxt_diff_av = 0.0f;
+    if (adxt->stat == ADXT_STAT_PLAYING || adxt->stat == ADXT_STAT_DECEND) {
+        if (adxt->pause_flag == 0) {
+            *ncount = adxt->tvofst + (adxt_vsync_cnt - adxt->svcnt) * 100;
+        } else {
+            *ncount = adxt->tvofst;
+        }
+        adxt_GetTimeSfreq2(adxt, &ncount0, &tscale0);
+        diff = 1000.0f *
+               ((Float32)ncount0 / (Float32)tscale0 - (Float32)*ncount / (Float32)adxt_time_unit);
+        adxt_diff_av = diff;
+        if (diff > 60.0f || diff < -60.0f) {
+            if (adxt_time_adjust_sw == 1) {
+                tmode = adxt_time_mode;
+                adxt_time_mode = 0;
+                adxt_GetTime(adxt, &ncount0, &tscale0);
+                adxt_time_mode = tmode;
+                adxt_time_adjust_trap();
+            }
+            ADXT_SET_TIME_POS(adxt, ncount0, tscale0);
+            adxt->svcnt = adxt_vsync_cnt;
+        }
+    } else if (adxt->stat == ADXT_STAT_PLAYEND) {
+        ncount0 = ADXSJD_GetTotalNumSmpl(adxt->sjd);
+        tscale0 = ADXSJD_GetSfreq(adxt->sjd);
+        ncount0 = ncount0 * (16 / ADXSJD_GetOutBps(adxt->sjd));
+        *ncount = (Sint32)((Float32)adxt_time_unit * ((Float32)ncount0 / (Float32)tscale0));
+        *ncount += adxt->tvofst + 1;
+    } else {
+        *ncount = 0;
+    }
+    *ncount = *ncount + adxt->time_ofst;
+    *tscale = adxt_time_unit;
+}
+
+Sint32 ADXT_GetTimeReal(ADXT adxt) {
+    Sint32 ret;
+
+    ADXCRS_Enter();
+    ret = adxt_GetTimeReal(adxt);
+    ADXCRS_Leave();
+    return ret;
+}
+
+/* In hundredths of a second. */
+static Sint32 adxt_GetTimeReal(ADXT adxt) {
+    Sint32 time;
+    Sint32 tunit;
+
+    /* (sic) Without a handle adxt_GetTime only reports the error, and the original divides two
+     * unset values. */
+#ifndef SHADOW_MATCHING
+    time = 0;
+    tunit = 1;
+#endif
+    adxt_GetTime(adxt, &time, &tunit);
+    return (Sint32)(100.0f * ((Float32)time / (Float32)tunit));
+}
+
+Sint32 ADXT_GetNumSmpl(ADXT adxt) {
+    Sint32 ret;
+
+    ADXCRS_Enter();
+    ret = adxt_GetNumSmpl(adxt);
+    ADXCRS_Leave();
+    return ret;
+}
+
+/* Number of samples of each channel; 0 before the header is read. */
+static Sint32 adxt_GetNumSmpl(ADXT adxt) {
+    if (adxt == NULL) {
         ADXERR_CallErrFunc1("E02080817 adxt_GetNumSmpl: parameter error");
         return -1;
     }
-    if (adxt->stat >= ADXT_ISTAT_PREP) {
+    if (adxt->stat >= ADXT_STAT_PREP) {
         return ADXSJD_GetTotalNumSmpl(adxt->sjd);
     }
     return 0;
 }
 
-/* Sampling rate of the stream in Hz once the header is known, else 0. */
-static inline Sint32 adxt_GetSfreq(ADXT adxt) {
-    if (adxt == 0) {
+Sint32 ADXT_GetSfreq(ADXT adxt) {
+    Sint32 ret;
+
+    ADXCRS_Enter();
+    ret = adxt_GetSfreq(adxt);
+    ADXCRS_Leave();
+    return ret;
+}
+
+/* 0 before the header is read. */
+static Sint32 adxt_GetSfreq(ADXT adxt) {
+    if (adxt == NULL) {
         ADXERR_CallErrFunc1("E02080819 adxt_GetSfreq: parameter error");
         return -1;
     }
-    if (adxt->stat >= ADXT_ISTAT_PREP) {
+    if (adxt->stat >= ADXT_STAT_PREP) {
         return ADXSJD_GetSfreq(adxt->sjd);
     }
     return 0;
 }
 
-/* Channel count of the stream once the header is known, else 0. */
-static inline Sint32 adxt_GetNumChan(ADXT adxt) {
-    if (adxt == 0) {
+Sint32 ADXT_GetNumChan(ADXT adxt) {
+    Sint32 ret;
+
+    ADXCRS_Enter();
+    ret = adxt_GetNumChan(adxt);
+    ADXCRS_Leave();
+    return ret;
+}
+
+/* 0 before the header is read. */
+static Sint32 adxt_GetNumChan(ADXT adxt) {
+    if (adxt == NULL) {
         ADXERR_CallErrFunc1("E02080820 adxt_GetNumChan: parameter error");
         return -1;
     }
-    if (adxt->stat >= ADXT_ISTAT_PREP) {
+    if (adxt->stat >= ADXT_STAT_PREP) {
         return ADXSJD_GetNumChan(adxt->sjd);
     }
     return 0;
 }
 
-/* pan: -128 = default (the stream's own, +-15 for stereo), else the value plus the stream's;
- * everything centred when the output is mono */
-static inline void adxt_SetOutPan(ADXT adxt, Sint32 ch, Sint32 pan) {
+Sint32 ADXT_GetHdrLen(ADXT adxt) {
+    Sint32 ret;
+
+    ADXCRS_Enter();
+    ret = adxt_GetHdrLen(adxt);
+    ADXCRS_Leave();
+    return ret;
+}
+
+/* 0 before the header is read. (PS2 0x145CF0) */
+static Sint32 adxt_GetHdrLen(ADXT adxt) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080822 adxt_GetHdrLen: parameter error");
+        return -1;
+    }
+    if (adxt->stat >= ADXT_STAT_PREP) {
+        return ADXSJD_GetHdrLen(adxt->sjd);
+    }
+    return 0;
+}
+
+Sint32 ADXT_GetFmtBps(ADXT adxt) {
+    Sint32 ret;
+
+    ADXCRS_Enter();
+    ret = adxt_GetFmtBps(adxt);
+    ADXCRS_Leave();
+    return ret;
+}
+
+/* Bits per sample of the data; 0 before the header is read. (PS2 0x145D78) */
+static Sint32 adxt_GetFmtBps(ADXT adxt) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080821 adxt_GetFmtBps: parameter error");
+        return -1;
+    }
+    if (adxt->stat >= ADXT_STAT_PREP) {
+        return ADXSJD_GetFmtBps(adxt->sjd);
+    }
+    return 0;
+}
+
+void ADXT_SetOutPan(ADXT adxt, Sint32 ch, Sint32 pan) {
+    ADXCRS_Enter();
+    adxt_SetOutPan(adxt, ch, pan);
+    ADXCRS_Leave();
+}
+
+/* ADXT_PAN_*. The panning in the header is added, and with mono output everything is in the
+ * middle.
+ * (sic) The panning is stored before the number of the channel is checked. */
+static void adxt_SetOutPan(ADXT adxt, Sint32 ch, Sint32 pan) {
     Sint32 defpan;
     Sint32 p;
 
-    if (adxt == 0) {
+    if (adxt == NULL) {
         ADXERR_CallErrFunc1("E02080825 adxt_SetOutPan: parameter error");
         return;
     }
-    if (adxt->xa9 == 1) {
+    if (adxt->apply_def_flag == 1) {
         defpan = ADXSJD_GetDefPan(adxt->sjd, ch);
-        if (defpan == -128) {
+        if (defpan == ADXT_PAN_AUTO) {
             defpan = 0;
         }
     } else {
         defpan = 0;
     }
     if (adxt_output_mono_flag == 0) {
-        if (pan == -128) {
+        if (pan == ADXT_PAN_AUTO) {
             if (ADXSJD_GetNumChan(adxt->sjd) == 2) {
-                p = (ch == 0) ? -15 : 15;
+                p = (ch == 0) ? ADXT_PAN_LEFT : ADXT_PAN_RIGHT;
             } else {
                 p = 0;
             }
@@ -291,26 +710,67 @@ static inline void adxt_SetOutPan(ADXT adxt, Sint32 ch, Sint32 pan) {
     }
 }
 
-/* The pan last set for channel `ch` (-15..15, -128 = the stream default). */
-static inline Sint32 adxt_GetOutPan(ADXT adxt, Sint32 ch) {
-    if (adxt == 0) {
+Sint32 ADXT_GetOutPan(ADXT adxt, Sint32 ch) {
+    Sint32 ret;
+
+    ADXCRS_Enter();
+    ret = adxt_GetOutPan(adxt, ch);
+    ADXCRS_Leave();
+    return ret;
+}
+
+static Sint32 adxt_GetOutPan(ADXT adxt, Sint32 ch) {
+    if (adxt == NULL) {
         ADXERR_CallErrFunc1("E02080826 adxt_GetOutPan: parameter error");
         return 0;
     }
     return adxt->outpan[ch];
 }
 
-/* Sets the output volume in 1/10 dB (0 = full, down to -999) and pushes it, plus the stream's own
- * AINF default volume, to the renderer. */
-static inline void adxt_SetOutVol(ADXT adxt, Sint32 vol) {
+/* -15 to 15; with mono output the balance is in the middle. */
+static void adxt_SetOutBalance(ADXT adxt, Sint32 bal) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080870 adxt_SetOutBalance: parameter error");
+        return;
+    }
+    if (bal < -15) {
+        adxt->outbal = -15;
+    } else if (bal > 15) {
+        adxt->outbal = 15;
+    } else {
+        adxt->outbal = bal;
+    }
+    if (adxt_output_mono_flag == 0) {
+        ADXRNA_SetOutBalance(adxt->rna, adxt->outbal);
+    } else {
+        ADXRNA_SetOutBalance(adxt->rna, -128);
+    }
+}
+
+static Sint32 adxt_GetOutBalance(ADXT adxt) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080871 adxt_GetOutBalance: parameter error");
+        return 0;
+    }
+    return adxt->outbal;
+}
+
+void ADXT_SetOutVol(ADXT adxt, Sint32 vol) {
+    ADXCRS_Enter();
+    adxt_SetOutVol(adxt, vol);
+    ADXCRS_Leave();
+}
+
+/* In tenths of a decibel, 0 to -999. The volume in the header is added. */
+static void adxt_SetOutVol(ADXT adxt, Sint32 vol) {
     Sint32 defvol;
 
-    if (adxt == 0) {
+    if (adxt == NULL) {
         ADXERR_CallErrFunc1("E02080823 adxt_SetOutVol: parameter error");
         return;
     }
     adxt->outvol = vol;
-    if (adxt->xa9 == 1) {
+    if (adxt->apply_def_flag == 1) {
         defvol = ADXSJD_GetDefOutVol(adxt->sjd);
     } else {
         defvol = 0;
@@ -318,26 +778,51 @@ static inline void adxt_SetOutVol(ADXT adxt, Sint32 vol) {
     ADXRNA_SetOutVol(adxt->rna, adxt->outvol + defvol);
 }
 
-/* The volume last set with ADXT_SetOutVol. */
-static inline Sint32 adxt_GetOutVol(ADXT adxt) {
-    if (adxt == 0) {
+Sint32 ADXT_GetOutVol(ADXT adxt) {
+    Sint32 ret;
+
+    ADXCRS_Enter();
+    ret = adxt_GetOutVol(adxt);
+    ADXCRS_Leave();
+    return ret;
+}
+
+static Sint32 adxt_GetOutVol(ADXT adxt) {
+    if (adxt == NULL) {
         ADXERR_CallErrFunc1("E02080824 adxt_GetOutVol: parameter error");
         return 0;
     }
     return adxt->outvol;
 }
 
-/* Sets the assumed server call rate (Hz) used when sizing the per-call decode step of new handles
- * (ADXT_Init sets 60). */
-static inline void adxt_SetDefSvrFreq(Sint32 freq) {
+/* With 1, ADXT_SetOutVol and ADXT_SetOutPan add the volume and the panning in the header. The name
+ * is inferred, after the member. (PS2 0x146408) */
+static void adxt_SetApplyDefFlag(ADXT adxt, Sint32 flag) {
+    adxt->apply_def_flag = flag;
+}
+
+void ADXT_SetDefSvrFreq(Sint32 freq) {
+    ADXCRS_Enter();
+    adxt_SetDefSvrFreq(freq);
+    ADXCRS_Leave();
+}
+
+/* The number of calls of the server per second for new handles. */
+static void adxt_SetDefSvrFreq(Sint32 freq) {
     adxt_def_svrfreq = freq;
     adxt_last_svrfreq = freq;
 }
 
-/* Per-handle server call rate (Hz); adxt_stat_decinfo derives maxdecsmpl = sfreq / svrfreq from
- * it. */
-static inline void adxt_SetSvrFreq(ADXT adxt, Sint32 freq) {
-    if (adxt == 0) {
+void ADXT_SetSvrFreq(ADXT adxt, Sint32 freq) {
+    ADXCRS_Enter();
+    adxt_SetSvrFreq(adxt, freq);
+    ADXCRS_Leave();
+}
+
+/* The number of calls of the server per second decides how much one call decodes. It must not be 0
+ * (adxt_stat_decinfo). */
+static void adxt_SetSvrFreq(ADXT adxt, Sint32 freq) {
+    if (adxt == NULL) {
         ADXERR_CallErrFunc1("E02080840 adxt_SetSvrFreq: parameter error");
         return;
     }
@@ -345,27 +830,191 @@ static inline void adxt_SetSvrFreq(ADXT adxt, Sint32 freq) {
     adxt_last_svrfreq = freq;
 }
 
-/* samples waiting in the first output stream joint (16-bit) */
-static inline Sint32 adxt_GetNumSmplObuf(ADXT adxt) {
-    if (adxt == 0) {
-        ADXERR_CallErrFunc1("E02080837 adxt_GetNumSmplObuf: parameter error");
+void ADXT_SetReloadTime(ADXT adxt, Float32 time, Sint32 nch, Sint32 sfreq) {
+    ADXCRS_Enter();
+    adxt_SetReloadTime(adxt, time, nch, sfreq);
+    ADXCRS_Leave();
+}
+
+/* Loads again when less than time seconds of sound with nch channels and sfreq samples a second are
+ * left. (PS2 0x146538) */
+static void adxt_SetReloadTime(ADXT adxt, Float32 time, Sint32 nch, Sint32 sfreq) {
+    Sint32 nsct;
+
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080838 adxt_SetReloadTime: parameter error");
+        return;
+    }
+    nsct = (Sint32)(time * (Float32)sfreq) / 32 * nch * 18 / ADXT_SCT_SIZE;
+    adxt->minsct = nsct < adxt->maxsct ? nsct : adxt->maxsct;
+    if (adxt->stm != NULL) {
+        ADXSTM_SetBufSize(adxt->stm, adxt->minsct * ADXT_SCT_SIZE, adxt->maxsct * ADXT_SCT_SIZE);
+    }
+}
+
+void ADXT_ResetReloadTime(ADXT adxt) {
+    ADXCRS_Enter();
+    adxt_ResetReloadTime(adxt);
+    ADXCRS_Leave();
+}
+
+/* Loads again when less than 85 % of the buffer is left, as adxt_Create sets it. (PS2 0x146618) */
+static void adxt_ResetReloadTime(ADXT adxt) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E03111501 adxt_ResetReloadTime: parameter error");
+        return;
+    }
+    adxt->minsct = (Sint16)(0.85f * (Float32)adxt->maxsct);
+    if (adxt->stm != NULL) {
+        ADXSTM_SetBufSize(adxt->stm, adxt->minsct * ADXT_SCT_SIZE, adxt->maxsct * ADXT_SCT_SIZE);
+    }
+}
+
+void ADXT_SetReloadSct(ADXT adxt, Sint32 minsct) {
+    ADXCRS_Enter();
+    adxt_SetReloadSct(adxt, minsct);
+    ADXCRS_Leave();
+}
+
+/* Loads again when less than minsct sectors are left. (PS2 0x1466D8) */
+static void adxt_SetReloadSct(ADXT adxt, Sint32 minsct) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080839 adxt_SetReloadSct: parameter error");
+        return;
+    }
+    adxt->minsct = minsct;
+    if (adxt->stm != NULL) {
+        ADXSTM_SetBufSize(adxt->stm, adxt->minsct * ADXT_SCT_SIZE, adxt->maxsct * ADXT_SCT_SIZE);
+    }
+}
+
+Sint32 ADXT_GetNumSctIbuf(ADXT adxt) {
+    Sint32 ret;
+
+    ADXCRS_Enter();
+    ret = adxt_GetNumSctIbuf(adxt);
+    ADXCRS_Leave();
+    return ret;
+}
+
+/* Number of sectors that wait for the decoder. (PS2 0x146770) */
+static Sint32 adxt_GetNumSctIbuf(ADXT adxt) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080834 adxt_GetNumSctIbuf: parameter error");
         return -1;
     }
-    if (adxt->sjo[0] != 0) {
-        return SJ_GetNumData(adxt->sjo[0], SJ_LIN_DATA) / 2;
+    if (adxt->sji != NULL) {
+        return SJ_GetNumData(adxt->sji, SJ_LIN_DATA) / ADXT_SCT_SIZE;
     }
     return 0;
 }
 
-/* Automatic recovery switch: when set, a stream underrun restarts the renderer instead of
- * stopping. */
-static inline void adxt_SetAutoRcvr(ADXT adxt, Sint32 sw) {
-    adxt->autorcvr = sw;
+Sint32 ADXT_GetNumSmplObuf(ADXT adxt, Sint32 chno) {
+    Sint32 ret;
+
+    ADXCRS_Enter();
+    ret = adxt_GetNumSmplObuf(adxt, chno);
+    ADXCRS_Leave();
+    return ret;
 }
 
-/* decoders, handles, renderer; the phase counter keeps a nested call (a callback calling the
- * server) out */
-static inline void adxt_ExecServer(void) {
+/* Number of samples of a channel that wait for the output. */
+static Sint32 adxt_GetNumSmplObuf(ADXT adxt, Sint32 chno) {
+    if (adxt == NULL || chno < 0) {
+        ADXERR_CallErrFunc1("E02080837 adxt_GetNumSmplObuf: parameter error");
+        return -1;
+    }
+    if (adxt->sjo[chno] != NULL) {
+        return SJ_GetNumData(adxt->sjo[chno], SJ_LIN_DATA) / 2;
+    }
+    return 0;
+}
+
+Float32 ADXT_GetIbufRemainTime(ADXT adxt) {
+    Float32 ret;
+
+    ADXCRS_Enter();
+    ret = adxt_GetIbufRemainTime(adxt);
+    ADXCRS_Leave();
+    return ret;
+}
+
+/* Playing time in seconds of the data that waits for the decoder. (PS2 0x1468C0) */
+static Float32 adxt_GetIbufRemainTime(ADXT adxt) {
+    Sint32 nbyte;
+    Sint32 nch;
+    Float32 time = 0.0f;
+
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080835 adxt_GetIbufRemainTime: parameter error");
+        return -1.0f;
+    }
+    if (adxt_GetStat(adxt) >= ADXT_STAT_PREP && adxt->sji != NULL) {
+        nbyte = SJ_GetNumData(adxt->sji, SJ_LIN_DATA);
+        nch = adxt_GetNumChan(adxt);
+        time = (Float32)(nbyte / (nch * 18) * 32) / (Float32)adxt_GetSfreq(adxt);
+    }
+    return time;
+}
+
+Sint32 ADXT_IsIbufSafety(ADXT adxt) {
+    Sint32 ret;
+
+    ADXCRS_Enter();
+    ret = adxt_IsIbufSafety(adxt);
+    ADXCRS_Leave();
+    return ret;
+}
+
+/* Whether there is so much data that nothing has to be loaded. (PS2 0x1469E0) */
+static Sint32 adxt_IsIbufSafety(ADXT adxt) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080836 ADXT_IsIbufSafety: parameter error");
+        return -1;
+    }
+    if (adxt->sji != NULL) {
+        return SJ_GetNumData(adxt->sji, SJ_LIN_DATA) >= adxt->minsct * ADXT_SCT_SIZE;
+    }
+    return 0;
+}
+
+void ADXT_SetAutoRcvr(ADXT adxt, Sint32 rmode) {
+    ADXCRS_Enter();
+    adxt_SetAutoRcvr(adxt, rmode);
+    ADXCRS_Leave();
+}
+
+/* ADXT_RMODE_* */
+static void adxt_SetAutoRcvr(ADXT adxt, Sint32 rmode) {
+    adxt->autorcvr = rmode;
+}
+
+Sint32 ADXT_IsCompleted(ADXT adxt) {
+    Sint32 ret;
+
+    ADXCRS_Enter();
+    ret = adxt_IsCompleted(adxt);
+    ADXCRS_Leave();
+    return ret;
+}
+
+/* (PS2 0x146AD0) */
+static Sint32 adxt_IsCompleted(ADXT adxt) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080802 adxt_IsCompleted: parameter error");
+        return -1;
+    }
+    return adxt->stat == ADXT_STAT_PLAYEND;
+}
+
+void ADXT_ExecServer(void) {
+    ADXCRS_Enter();
+    adxt_ExecServer();
+    ADXCRS_Leave();
+}
+
+/* Does nothing when a callback calls it. */
+static void adxt_ExecServer(void) {
     Sint32 i;
 
     ADXCRS_Lock();
@@ -387,612 +1036,6 @@ static inline void adxt_ExecServer(void) {
     adxt_tsvr_enter_cnt = 0;
 }
 
-/* Error code of the handle (-1 after a stream controller / load scheduler error), 0 if none. */
-static inline Sint32 adxt_GetErrCode(ADXT adxt) {
-    if (adxt == 0) {
-        ADXERR_CallErrFunc1("E02080843 adxt_GetErrCode: parameter error");
-        return -1;
-    }
-    return adxt->errcode;
-}
-
-static inline void adxt_ClearErrCode(ADXT adxt) {
-    if (adxt == 0) {
-        ADXERR_CallErrFunc1("E02080844 adxt_ClearErrCode: parameter error");
-        return;
-    }
-    adxt->errcode = 0;
-    adxt->x64 = 0;
-    adxt->x68 = 0;
-    adxt->x6a = 0;
-}
-
-/* Pause (sw 1) / resume (sw 0): stops or restarts the AX renderer voices and rebases the vsync time
- * position so ADXT_GetTime stays continuous. */
-static inline void adxt_Pause(ADXT adxt, Sint32 sw) {
-    Sint32 stat;
-    Sint32 mode;
-    Sint32 nc;
-    Sint32 ts;
-
-    if (adxt == 0) {
-        ADXERR_CallErrFunc1("E02080846 adxt_Pause: parameter error");
-        return;
-    }
-    stat = adxt->stat;
-    if (sw == adxt->x72) {
-        return;
-    }
-    ADXCRS_Lock();
-    adxt->x72 = sw;
-    if (stat == ADXT_ISTAT_PLAYING || stat == ADXT_ISTAT_PLAYEND_WAIT) {
-        if (sw == 1) {
-            ADXRNA_SetPlaySw(adxt->rna, 0);
-        } else {
-            ADXRNA_SetPlaySw(adxt->rna, 1);
-            adxt->startvsync = adxt_vsync_cnt;
-        }
-        mode = adxt_time_mode;
-        adxt_time_mode = 0;
-        adxt_GetTime(adxt, &nc, &ts);
-        adxt_time_mode = mode;
-        ADXT_SET_TIME_POS(adxt, nc, ts);
-    }
-    ADXCRS_Unlock();
-}
-
-/* Tells the decoder that no more input data will arrive (end of a memory / stream-joint source). */
-static inline void adxt_TermSupply(ADXT adxt) {
-    ADXSJD_TermSupply(adxt->sjd);
-}
-
-/* drop nsmpl samples of renderer data (while paused); the server is run once so the decoder
- * refills, then the time position is resynchronised */
-static inline Sint32 adxt_DiscardSmpl(ADXT adxt, Sint32 nsmpl) {
-    Sint32 n;
-    Sint32 mode;
-    Sint32 nc;
-    Sint32 ts;
-
-    if (adxt->x72 == 0) {
-        return 0;
-    }
-    n = ADXRNA_DiscardData(adxt->rna, nsmpl);
-    ADXT_ExecServer();
-    mode = adxt_time_mode;
-    adxt_time_mode = 0;
-    adxt_GetTime(adxt, &nc, &ts);
-    adxt_time_mode = mode;
-    ADXT_SET_TIME_POS(adxt, nc, ts);
-    adxt->startvsync = adxt_vsync_cnt;
-    return n;
-}
-
-/* Offset in samples added to every ADXT_GetTime result (the Sofdec player uses it to align the
- * audio clock with the video's first PTS). */
-static inline void adxt_SetTimeOfst(ADXT adxt, Sint32 ofst) {
-    adxt->timeofst = ofst;
-}
-
-/* Linked-file switch: after an ADX end code the decoder continues with the next concatenated stream
- * instead of finishing (forwarded to the ADXSJD). */
-static inline void adxt_SetLnkSw(ADXT adxt, Sint32 sw) {
-    adxt->lnksw = sw;
-    if (adxt->sjd != 0) {
-        ADXSJD_SetLnkSw(adxt->sjd, sw);
-    }
-}
-
-static inline Sint32 adxt_GetDecNumSmpl(ADXT adxt) {
-    if (adxt == 0) {
-        ADXERR_CallErrFunc1("E02080818 adxt_GetDecNumSmpl: parameter error");
-        return -1;
-    }
-    return ADXSJD_GetDecNumSmpl(adxt->sjd);
-}
-
-/* put nsmpl samples of zero ADX blocks (18 bytes per channel per 32 samples) in front of the
- * decoder input, in two pieces around the ring buffer wrap; returns the samples inserted */
-static inline Sint32 adxt_InsertSilence(ADXT adxt, Sint32 nch, Sint32 nsmpl) {
-    Sint32 blksz;
-    Sint32 nbyte;
-    SJ sji;
-    Sint32 n2;
-    Sint32 n1;
-    SJCK ck;
-    SJCK ck2;
-
-    sji = adxt->sji;
-    if (adxt->sji == 0) {
-        return 0;
-    }
-    blksz = nch * 18;
-    nbyte = nsmpl / 32 * blksz;
-    SJ_GetChunk(sji, SJ_LIN_FREE, nbyte, &ck);
-    n1 = ck.len / blksz * blksz;
-    memset(ck.data, 0, n1);
-    SJ_SplitChunk(&ck, n1, &ck, &ck2);
-    SJ_PutChunk(sji, SJ_LIN_DATA, &ck);
-    SJ_UngetChunk(sji, SJ_LIN_FREE, &ck2);
-    nbyte -= n1;
-    SJ_GetChunk(sji, SJ_LIN_FREE, nbyte, &ck);
-    n2 = ck.len / blksz * blksz;
-    memset(ck.data, 0, n2);
-    SJ_SplitChunk(&ck, n2, &ck, &ck2);
-    SJ_PutChunk(sji, SJ_LIN_DATA, &ck);
-    SJ_UngetChunk(sji, SJ_LIN_FREE, &ck2);
-    return (n1 + n2) / blksz * 32;
-}
-
-/* balance: -15..15, centred when the output is mono */
-static inline void adxt_SetOutBalance(ADXT adxt, Sint32 bal) {
-    if (adxt == 0) {
-        ADXERR_CallErrFunc1("E02080870 adxt_SetOutBalance: parameter error");
-        return;
-    }
-    if (bal < -15) {
-        adxt->outbal = -15;
-    } else if (bal > 15) {
-        adxt->outbal = 15;
-    } else {
-        adxt->outbal = bal;
-    }
-    if (adxt_output_mono_flag == 0) {
-        ADXRNA_SetOutBalance(adxt->rna, adxt->outbal);
-    } else {
-        ADXRNA_SetOutBalance(adxt->rna, -128);
-    }
-}
-
-/* The balance last set with adxt_SetOutBalance. */
-static inline Sint32 adxt_GetOutBalance(ADXT adxt) {
-    if (adxt == 0) {
-        ADXERR_CallErrFunc1("E02080871 adxt_GetOutBalance: parameter error");
-        return 0;
-    }
-    return adxt->outbal;
-}
-
-ADXT ADXT_Create(Sint32 maxnch, void *work, Sint32 worksize) {
-    ADXT ret;
-
-    ADXCRS_Enter();
-    ret = adxt_Create(maxnch, work, worksize);
-    ADXCRS_Leave();
-    return ret;
-}
-
-/* Allocates a stream playback handle for up to `maxnch` channels inside the caller's `work` buffer
- * (64-byte aligned): the decoder output rings (0x2060 samples each, 0x3060 reserved per channel
- * with the legacy renderer allowance; the AX renderer ignores its work pointer) and the file stream
- * ring (the rest, in 2 KiB sectors; reload threshold 85% of it). Builds the
- * stream joints, the ADXSTM stream controller, the ADXSJD decoder, the ADXRNA renderer and an LSC
- * scheduler. Returns 0 (with an error message) if no slot is free or the parameters are bad. */
-ADXT adxt_Create(Sint32 maxnch, void *work, Sint32 worksize) {
-    ADXT adxt;
-    Sint32 i;
-    Uint8 *wk = (Uint8 *)(((Uint32)work + 63) & ~63);
-    Sint32 wksize = worksize - ((Sint32)wk - (Sint32)work);
-    Sint32 obufbytes;
-
-    if (maxnch < 0 || work == 0 || worksize < 0) {
-        ADXERR_CallErrFunc1("E02080804 adxt_Create: parameter error");
-        return 0;
-    }
-    for (i = 0; i < ADXT_MAX_OBJ; i++) {
-        if (adxt_obj[i].used == 0) {
-            break;
-        }
-    }
-    if (i == ADXT_MAX_OBJ) {
-        ADXERR_CallErrFunc1("E03100801 adxt_Create: Too many handles.\n");
-        return 0;
-    }
-    adxt = &adxt_obj[i];
-    memset(adxt, 0, sizeof(ADXT_OBJ));
-    adxt->maxnch = maxnch;
-    obufbytes = (maxnch * ADXT_OBUF_NSMPL) << 1;
-    adxt->ibuf = wk + obufbytes;
-    adxt->ibufsize = (wksize - obufbytes - 0x124) / ADXT_SCT_SIZE * ADXT_SCT_SIZE;
-    adxt->ibufxsize = ADXT_IBUF_XSIZE;
-    adxt->wkend = adxt->ibufsize + adxt->ibufxsize + adxt->ibuf;
-    adxt->obuf = wk;
-    adxt->obufsize = ADXT_OBUF_BSIZE;
-    adxt->obufstride = ADXT_OBUF_STRIDE;
-    adxt->sji = 0;
-    adxt->sjf = SJRBF_Create(adxt->ibuf, adxt->ibufsize, adxt->ibufxsize);
-    if (adxt->sjf == 0) {
-        adxt_Destroy(adxt);
-        return 0;
-    }
-    if ((adxt->stm = ADXSTM_Create(adxt->sjf, 0)) == 0) {
-        adxt_Destroy(adxt);
-        return 0;
-    }
-    for (i = 0; i < maxnch; i++) {
-        adxt->sjo[i] = SJRBF_Create(adxt->obuf + adxt->obufstride * i * 2, adxt->obufsize * 2,
-                                    (adxt->obufstride - adxt->obufsize) * 2);
-        if (adxt->sjo[i] == 0) {
-            adxt_Destroy(adxt);
-            return 0;
-        }
-    }
-    if ((adxt->sjd = ADXSJD_Create(adxt->sjf, maxnch, adxt->sjo)) == 0) {
-        adxt_Destroy(adxt);
-        return 0;
-    }
-    if ((adxt->rna = ADXRNA_Create(adxt->sjo, maxnch, wk + maxnch * ADXT_RNA_WORK)) == 0) {
-        adxt_Destroy(adxt);
-        return 0;
-    }
-    if ((adxt->lsc = LSC_Create(adxt->sjf)) == 0) {
-        adxt_Destroy(adxt);
-        return 0;
-    }
-    LSC_SetStmHndl(adxt->lsc, adxt->stm);
-    ADXCRS_Lock();
-    adxt->svrfreq = adxt_def_svrfreq;
-    adxt->ibuf_nsct = adxt->ibufsize / ADXT_SCT_SIZE;
-    adxt->reload_nsct = (Sint16)(0.85f * (Float32)adxt->ibuf_nsct);
-    adxt->outvol = 0;
-    for (i = 0; i < maxnch; i++) {
-        adxt->outpan[i] = -128;
-    }
-    adxt->outbal = 0;
-    adxt->lpsw = 1;
-    adxt->x54 = 0;
-    adxt->x58 = 0;
-    adxt->x5c = 0;
-    adxt->errcode = 0;
-    adxt->x64 = 0;
-    adxt->x68 = 0;
-    adxt->x6a = 0;
-    adxt->autorcvr = 1;
-    adxt->x72 = 0;
-    adxt->timeofst = 0;
-    adxt_SetLnkSw(adxt, 0);
-    adxt->xa9 = 1;
-    adxt->used = 1;
-    ADXCRS_Unlock();
-    return adxt;
-}
-
-void ADXT_Destroy(ADXT adxt) {
-    ADXCRS_Enter();
-    adxt_Destroy(adxt);
-    ADXCRS_Leave();
-}
-
-/* Stops the stream, detaches the AHX / Pro Logic II extensions if any, releases the stream
- * controller, the decoder, the renderer and every stream joint, and frees the adxt_obj slot. */
-void adxt_Destroy(ADXT adxt) {
-    ADXSTM stm;
-    Sint32 i;
-    SJ sj;
-
-    if (adxt == 0) {
-        ADXERR_CallErrFunc1("E02080805 adxt_Destroy: parameter error");
-        return;
-    }
-    if (ahxdetachfunc != 0) {
-        ahxdetachfunc(adxt);
-    }
-    if (pl2detachfunc != 0) {
-        pl2detachfunc(adxt);
-    }
-    if (adxt->used == 1) {
-        adxt_Stop(adxt);
-    }
-    if (adxt->rna != 0) {
-        AXRNA rna = adxt->rna;
-        adxt->rna = 0;
-        ADXRNA_Destroy(rna);
-    }
-    if (adxt->sjd != 0) {
-        ADXSJD sjd = adxt->sjd;
-        adxt->sjd = 0;
-        ADXSJD_Destroy(sjd);
-    }
-    stm = adxt->stm;
-    if (stm != 0) {
-        adxt->stm = 0;
-        ADXSTM_EntryEosFunc(stm, 0, 0);
-        ADXSTM_Destroy(stm);
-    }
-    if (adxt->lsc != 0) {
-        LSC lsc = adxt->lsc;
-        adxt->lsc = 0;
-        LSC_Destroy(lsc);
-    }
-    ADXCRS_Lock();
-    if (adxt->sjf != 0) {
-        sj = adxt->sjf;
-        adxt->sjf = 0;
-        SJ_Destroy(sj);
-    }
-    for (i = 0; i < adxt->maxnch; i++) {
-        if (adxt->sjo[i] != 0) {
-            sj = adxt->sjo[i];
-            adxt->sjo[i] = 0;
-            SJ_Destroy(sj);
-        }
-        if (adxt->sjx[i] != 0) {
-            sj = adxt->sjx[i];
-            adxt->sjx[i] = 0;
-            SJ_Destroy(sj);
-        }
-        if (adxt->sjy[i] != 0) {
-            sj = adxt->sjy[i];
-            adxt->sjy[i] = 0;
-            SJ_Destroy(sj);
-        }
-    }
-    if (adxt->amp != 0) {
-        ADXAMP amp = adxt->amp;
-        adxt->amp = 0;
-        ADXAMP_Destroy(amp);
-    }
-    memset(adxt, 0, sizeof(ADXT_OBJ));
-    adxt->used = 0;
-    ADXCRS_Unlock();
-}
-
-void ADXT_DestroyAll(void) {
-    ADXCRS_Enter();
-    adxt_DestroyAll();
-    ADXCRS_Leave();
-}
-
-/* Starts the decoder on the input stream joint sj (shared by the file stream and SJ starts). */
-void adxt_start_sj(ADXT adxt, SJ sj) {
-    Sint32 i;
-
-    for (i = 0; i < adxt->maxnch; i++) {
-        SJ_Reset(adxt->sjo[i]);
-    }
-    ADXSJD_SetInSj(adxt->sjd, sj);
-    adxt->sji = sj;
-    ADXSJD_Start(adxt->sjd);
-    adxt->stat = ADXT_ISTAT_DECINFO;
-    adxt->lpcnt = 0;
-    adxt->x71 = 0;
-    adxt->lpendsct = 0x7FFFFFFF;
-    adxt->trapnsmpl = -1;
-    adxt->x9c = 0;
-    adxt->decsmpl = 0;
-    adxt->startvsync = adxt_vsync_cnt;
-    adxt->xc0 = 0;
-    if (adxt->amp != 0) {
-        ADXAMP_Start(adxt->amp);
-    }
-}
-
-/* Starts file playback: sizes the stream ring (reload threshold / total, sectors -> bytes), sets
- * the end-of-stream lead (adxstm_seteos_sct sectors), rewinds and binds the file range (`ofst`,
- * `nsct` sectors, no-wait) on the ADXSTM, starts the transfer and the decoder on the file stream
- * joint. */
-void adxt_start_stm(ADXT adxt, void *fname, void *dir, Sint32 ofst, Sint32 nsct) {
-    ADXSTM_SetBufSize(adxt->stm, adxt->reload_nsct * ADXT_SCT_SIZE,
-                      adxt->ibuf_nsct * ADXT_SCT_SIZE);
-    ADXSTM_SetEos(adxt->stm, adxstm_seteos_sct);
-    ADXSTM_EntryEosFunc(adxt->stm, 0, 0);
-    ADXSTM_Seek(adxt->stm, 0);
-    ADXSTM_StopNw(adxt->stm);
-    ADXSTM_ReleaseFileNw(adxt->stm);
-    ADXSTM_BindFileNw(adxt->stm, fname, dir, ofst, nsct);
-    ADXSTM_Start(adxt->stm);
-    adxt_start_sj(adxt, adxt->sjf);
-}
-
-void ADXT_StartSj(ADXT adxt, SJ sj) {
-    ADXCRS_Enter();
-    adxt_StartSj(adxt, sj);
-    ADXCRS_Leave();
-}
-
-void ADXT_StopWithoutLsc(ADXT adxt) {
-    ADXCRS_Enter();
-    adxt_StopWithoutLsc(adxt);
-    ADXCRS_Leave();
-}
-
-void ADXT_Stop(ADXT adxt) {
-    ADXCRS_Enter();
-    adxt_Stop(adxt);
-    ADXCRS_Leave();
-}
-
-Sint32 ADXT_GetStat(ADXT adxt) {
-    Sint32 ret;
-
-    ADXCRS_Enter();
-    ret = adxt_GetStat(adxt);
-    ADXCRS_Leave();
-    return ret;
-}
-
-void ADXT_GetTime(ADXT adxt, Sint32 *ncount, Sint32 *tscale) {
-    ADXCRS_Enter();
-    adxt_GetTime(adxt, ncount, tscale);
-    ADXCRS_Leave();
-}
-
-/* Playback time, stored in *ncount / *tscale: sample mode (adxt_time_mode 0) gives
- * decoded-and-rendered samples over the sampling rate; vsync mode counts vsyncs since start in
- * adxt_time_unit units and resynchronises to the sample time when they drift more than 60 ms apart
- * (adxt_time_adjust_cnt). The Sofdec player uses this to slave the video clock to the audio. */
-void adxt_GetTime(ADXT adxt, Sint32 *ncount, Sint32 *tscale) {
-    Sint32 nc;
-    Sint32 ts;
-    Sint32 mode;
-    Float32 diff;
-
-    if (adxt == 0 || ncount == 0 || tscale == 0) {
-        ADXERR_CallErrFunc1("E02080815 adxt_GetTime: parameter error");
-        return;
-    }
-    if (adxt_time_mode == 0) {
-        adxt_get_smpl_time(adxt, ncount, tscale);
-        return;
-    }
-    adxt_diff_av = 0.0f;
-    if (adxt->stat == ADXT_ISTAT_PLAYING || adxt->stat == ADXT_ISTAT_PLAYEND_WAIT) {
-        if (adxt->x72 == 0) {
-            *ncount = adxt->x9c + (adxt_vsync_cnt - adxt->startvsync) * 100;
-        } else {
-            *ncount = adxt->x9c;
-        }
-        adxt_get_smpl_time(adxt, &nc, &ts);
-        diff = 1000.0f * ((Float32)nc / (Float32)ts - (Float32)*ncount / (Float32)adxt_time_unit);
-        adxt_diff_av = diff;
-        if (diff > 60.0f || diff < -60.0f) {
-            if (adxt_time_adjust_sw == 1) {
-                mode = adxt_time_mode;
-                adxt_time_mode = 0;
-                adxt_GetTime(adxt, &nc, &ts);
-                adxt_time_mode = mode;
-                adxt_time_adjust_cnt++;
-            }
-            ADXT_SET_TIME_POS(adxt, nc, ts);
-            adxt->startvsync = adxt_vsync_cnt;
-        }
-    } else if (adxt->stat == ADXT_ISTAT_PLAYEND) {
-        nc = ADXSJD_GetTotalNumSmpl(adxt->sjd);
-        ts = ADXSJD_GetSfreq(adxt->sjd);
-        nc = nc * (16 / ADXSJD_GetOutBps(adxt->sjd));
-        *ncount = (Sint32)((Float32)adxt_time_unit * ((Float32)nc / (Float32)ts));
-        *ncount += adxt->x9c + 1;
-    } else {
-        *ncount = 0;
-    }
-    *ncount = *ncount + adxt->timeofst;
-    *tscale = adxt_time_unit;
-}
-
-Sint32 ADXT_GetTimeReal(ADXT adxt) {
-    Sint32 ret;
-
-    ADXCRS_Enter();
-    ret = adxt_GetTimeReal(adxt);
-    ADXCRS_Leave();
-    return ret;
-}
-
-Sint32 ADXT_GetNumSmpl(ADXT adxt) {
-    Sint32 ret;
-
-    ADXCRS_Enter();
-    ret = adxt_GetNumSmpl(adxt);
-    ADXCRS_Leave();
-    return ret;
-}
-
-/* Matching workaround: stand-in for the stripped ADXT_GetHdrLen and ADXT_GetFmtBps (see the file
- * comment). The body is not the original's. No surviving function uses their messages. Without it
- * these literals are missing from .rodata (measured by compiling without it). Revisit when the
- * stripped code is known. */
-static void adxt_RodataOrderHdr(const Char8 **msg) {
-    msg[0] = "E02080821 adxt_GetFmtBps: parameter error";
-    msg[1] = "E02080822 adxt_GetHdrLen: parameter error";
-}
-
-Sint32 ADXT_GetSfreq(ADXT adxt) {
-    Sint32 ret;
-
-    ADXCRS_Enter();
-    ret = adxt_GetSfreq(adxt);
-    ADXCRS_Leave();
-    return ret;
-}
-
-Sint32 ADXT_GetNumChan(ADXT adxt) {
-    Sint32 ret;
-
-    ADXCRS_Enter();
-    ret = adxt_GetNumChan(adxt);
-    ADXCRS_Leave();
-    return ret;
-}
-
-void ADXT_SetOutPan(ADXT adxt, Sint32 ch, Sint32 pan) {
-    ADXCRS_Enter();
-    adxt_SetOutPan(adxt, ch, pan);
-    ADXCRS_Leave();
-}
-
-Sint32 ADXT_GetOutPan(ADXT adxt, Sint32 ch) {
-    Sint32 ret;
-
-    ADXCRS_Enter();
-    ret = adxt_GetOutPan(adxt, ch);
-    ADXCRS_Leave();
-    return ret;
-}
-
-void ADXT_SetOutVol(ADXT adxt, Sint32 vol) {
-    ADXCRS_Enter();
-    adxt_SetOutVol(adxt, vol);
-    ADXCRS_Leave();
-}
-
-Sint32 ADXT_GetOutVol(ADXT adxt) {
-    Sint32 ret;
-
-    ADXCRS_Enter();
-    ret = adxt_GetOutVol(adxt);
-    ADXCRS_Leave();
-    return ret;
-}
-
-void ADXT_SetDefSvrFreq(Sint32 freq) {
-    ADXCRS_Enter();
-    adxt_SetDefSvrFreq(freq);
-    ADXCRS_Leave();
-}
-
-void ADXT_SetSvrFreq(ADXT adxt, Sint32 freq) {
-    ADXCRS_Enter();
-    adxt_SetSvrFreq(adxt, freq);
-    ADXCRS_Leave();
-}
-
-/* Matching workaround: stand-in for the stripped ADXT_SetReloadTime, ADXT_ResetReloadTime,
- * ADXT_SetReloadSct, ADXT_GetNumSctIbuf, ADXT_GetNumSmplObuf, ADXT_GetIbufRemainTime,
- * ADXT_IsIbufSafety and ADXT_IsCompleted (see the file comment). The body is not the original's.
- * The adxt_GetStat, adxt_GetNumChan, adxt_GetSfreq and adxt_GetNumSmplObuf messages and the 0.0
- * and 0.85 constants are also used by surviving functions and are first used here; no surviving
- * function uses the other messages or -1.0. Without it those are missing from .rodata and the
- * shared ones are out of the first-use order (measured by compiling without it). Revisit when the
- * stripped code is known. */
-static void adxt_RodataOrderIbuf(const Char8 **msg, Float32 *val) {
-    msg[0] = "E02080802 adxt_IsCompleted: parameter error";
-    msg[1] = "E02080836 ADXT_IsIbufSafety: parameter error";
-    val[0] = 0.0f;
-    msg[2] = "E02080835 adxt_GetIbufRemainTime: parameter error";
-    val[1] = -1.0f;
-    msg[3] = "E02080814 adxt_GetStat: parameter error";
-    msg[4] = "E02080820 adxt_GetNumChan: parameter error";
-    msg[5] = "E02080819 adxt_GetSfreq: parameter error";
-    msg[6] = "E02080837 adxt_GetNumSmplObuf: parameter error";
-    msg[7] = "E02080834 adxt_GetNumSctIbuf: parameter error";
-    msg[8] = "E02080839 adxt_SetReloadSct: parameter error";
-    msg[9] = "E03111501 adxt_ResetReloadTime: parameter error";
-    val[2] = 0.85f;
-    msg[10] = "E02080838 adxt_SetReloadTime: parameter error";
-}
-
-void ADXT_SetAutoRcvr(ADXT adxt, Sint32 sw) {
-    ADXCRS_Enter();
-    adxt_SetAutoRcvr(adxt, sw);
-    ADXCRS_Leave();
-}
-
-void ADXT_ExecServer(void) {
-    ADXCRS_Enter();
-    adxt_ExecServer();
-    ADXCRS_Leave();
-}
-
 Sint32 ADXT_GetErrCode(ADXT adxt) {
     Sint32 ret;
 
@@ -1002,22 +1045,134 @@ Sint32 ADXT_GetErrCode(ADXT adxt) {
     return ret;
 }
 
+/* ADXT_ERR_* */
+static Sint32 adxt_GetErrCode(ADXT adxt) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080843 adxt_GetErrCode: parameter error");
+        return -1;
+    }
+    return adxt->ercode;
+}
+
 void ADXT_ClearErrCode(ADXT adxt) {
     ADXCRS_Enter();
     adxt_ClearErrCode(adxt);
     ADXCRS_Leave();
 }
 
-/* Matching workaround: stand-in for the stripped ADXT_GetLpCnt, ADXT_SetLpFlg, ADXT_GetInputSj,
- * ADXT_SetWaitPlayStart and ADXT_IsReadyPlayStart (see the file comment). The body is not the
- * original's. No surviving function uses their messages. Without it these literals are missing
- * from .rodata (measured by compiling without it). Revisit when the stripped code is known. */
-static void adxt_RodataOrderPlayStart(const Char8 **msg) {
-    msg[0] = "E02080831 adxt_IsReadyPlayStart: parameter error";
-    msg[1] = "E02080830 adxt_SetWaitPlayStart: parameter error";
-    msg[2] = "E02080833 adxt_GetInputSj: parameter error";
-    msg[3] = "E02080828 adxt_SetLpFlg: parameter error";
-    msg[4] = "E02080829 adxt_GetLpCnt: parameter error";
+static void adxt_ClearErrCode(ADXT adxt) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080844 adxt_ClearErrCode: parameter error");
+        return;
+    }
+    adxt->ercode = ADXT_ERR_OK;
+    adxt->edecpos = 0;
+    adxt->edeccnt = 0;
+    adxt->eshrtcnt = 0;
+}
+
+Sint32 ADXT_GetLpCnt(ADXT adxt) {
+    Sint32 ret;
+
+    ADXCRS_Enter();
+    ret = adxt_GetLpCnt(adxt);
+    ADXCRS_Leave();
+    return ret;
+}
+
+/* How often the loop was played. (PS2 0x146D70) */
+static Sint32 adxt_GetLpCnt(ADXT adxt) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080829 adxt_GetLpCnt: parameter error");
+        return -1;
+    }
+    return adxt->lpcnt;
+}
+
+void ADXT_SetLpFlg(ADXT adxt, Sint32 flg) {
+    ADXCRS_Enter();
+    adxt_SetLpFlg(adxt, flg);
+    ADXCRS_Leave();
+}
+
+/* Switches the loop on or off. When it is off, playback goes on behind the end of the loop that is
+ * being loaded, so that place is kept. (PS2 0x146DE0) */
+static void adxt_SetLpFlg(ADXT adxt, Sint32 flg) {
+    Sint32 pos;
+    Sint32 lpstart;
+    Sint32 lplen;
+
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080828 adxt_SetLpFlg: parameter error");
+        return;
+    }
+    adxt->lpflg = flg;
+    pos = 0;
+    if (adxt->sji != NULL) {
+        pos = SJ_GetNumData(adxt->sji, SJ_LIN_DATA);
+    }
+    pos += ADXSJD_GetDecDtLen(adxt->sjd);
+    lpstart =
+        (ADXSJD_GetLpStartOfst(adxt->sjd) + ADXT_SCT_SIZE - 1) / ADXT_SCT_SIZE * ADXT_SCT_SIZE;
+    lplen = (ADXSJD_GetLpEndOfst(adxt->sjd) + ADXT_SCT_SIZE - 1) / ADXT_SCT_SIZE * ADXT_SCT_SIZE -
+            lpstart;
+    if (lplen <= 0) {
+        adxt->lpoffpos = 0;
+    } else {
+        adxt->lpoffpos = lpstart + (pos - lpstart) / lplen * lplen;
+    }
+}
+
+SJ ADXT_GetInputSj(ADXT adxt) {
+    SJ ret;
+
+    ADXCRS_Enter();
+    ret = adxt_GetInputSj(adxt);
+    ADXCRS_Leave();
+    return ret;
+}
+
+/* (PS2 0x146F20) */
+static SJ adxt_GetInputSj(ADXT adxt) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080833 adxt_GetInputSj: parameter error");
+        return NULL;
+    }
+    return adxt->sji;
+}
+
+void ADXT_SetWaitPlayStart(ADXT adxt, Sint32 flg) {
+    ADXCRS_Enter();
+    adxt_SetWaitPlayStart(adxt, flg);
+    ADXCRS_Leave();
+}
+
+/* On: playback waits when enough is decoded to start (adxt_IsReadyPlayStart), until this is off
+ * again. (PS2 0x146F90) */
+static void adxt_SetWaitPlayStart(ADXT adxt, Sint32 flg) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080830 adxt_SetWaitPlayStart: parameter error");
+        return;
+    }
+    adxt->pstwait_flag = flg;
+}
+
+Sint32 ADXT_IsReadyPlayStart(ADXT adxt) {
+    Sint32 ret;
+
+    ADXCRS_Enter();
+    ret = adxt_IsReadyPlayStart(adxt);
+    ADXCRS_Leave();
+    return ret;
+}
+
+/* (PS2 0x146FF8) */
+static Sint32 adxt_IsReadyPlayStart(ADXT adxt) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080831 adxt_IsReadyPlayStart: parameter error");
+        return -1;
+    }
+    return adxt->pstready_flag;
 }
 
 void ADXT_Pause(ADXT adxt, Sint32 sw) {
@@ -1026,24 +1181,70 @@ void ADXT_Pause(ADXT adxt, Sint32 sw) {
     ADXCRS_Leave();
 }
 
-/* Matching workaround: stand-in for the stripped ADXT_GetStatPause (see the file comment). The
- * body is not the original's. No surviving function uses its message. Without it the message is
- * missing from .rodata (measured by compiling without it). Revisit when the stripped code is
- * known. */
-static void adxt_RodataOrderStatPause(const Char8 **msg) {
-    msg[0] = "E02080847 adxt_GetStatPause: parameter error";
+static void adxt_Pause(ADXT adxt, Sint32 sw) {
+    Sint32 stat;
+    Sint32 tmode;
+    Sint32 ncount;
+    Sint32 tscale;
+
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080846 adxt_Pause: parameter error");
+        return;
+    }
+    stat = adxt->stat;
+    if (sw == adxt->pause_flag) {
+        return;
+    }
+    ADXCRS_Lock();
+    adxt->pause_flag = sw;
+    if (stat == ADXT_STAT_PLAYING || stat == ADXT_STAT_DECEND) {
+        if (sw == 1) {
+            ADXRNA_SetPlaySw(adxt->rna, 0);
+        } else {
+            ADXRNA_SetPlaySw(adxt->rna, 1);
+            adxt->svcnt = adxt_vsync_cnt;
+        }
+        tmode = adxt_time_mode;
+        adxt_time_mode = 0;
+        adxt_GetTime(adxt, &ncount, &tscale);
+        adxt_time_mode = tmode;
+        ADXT_SET_TIME_POS(adxt, ncount, tscale);
+    }
+    ADXCRS_Unlock();
 }
 
-/* Pitch transpose is not supported by the AX renderer: no-op kept for the API. */
-void ADXT_SetTranspose(ADXT adxt, Sint32 oct, Sint32 cent) {}
+Sint32 ADXT_GetStatPause(ADXT adxt) {
+    Sint32 ret;
 
-/* No-op (see ADXT_SetTranspose). */
-void ADXT_GetTranspose(ADXT adxt, Sint32 *oct, Sint32 *cent) {}
+    ADXCRS_Enter();
+    ret = adxt_GetStatPause(adxt);
+    ADXCRS_Leave();
+    return ret;
+}
+
+/* (PS2 0x1471D0) */
+static Sint32 adxt_GetStatPause(ADXT adxt) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080847 adxt_GetStatPause: parameter error");
+        return 0;
+    }
+    return adxt->pause_flag;
+}
+
+/* The GameCube version cannot change the pitch. */
+void ADXT_SetTranspose(ADXT adxt, Sint32 transps, Sint32 detune) {}
+
+void ADXT_GetTranspose(ADXT adxt, Sint32 *transps, Sint32 *detune) {}
 
 void ADXT_TermSupply(ADXT adxt) {
     ADXCRS_Enter();
     adxt_TermSupply(adxt);
     ADXCRS_Leave();
+}
+
+/* No more data comes. */
+static void adxt_TermSupply(ADXT adxt) {
+    ADXSJD_TermSupply(adxt->sjd);
 }
 
 Sint32 ADXT_DiscardSmpl(ADXT adxt, Sint32 nsmpl) {
@@ -1055,16 +1256,50 @@ Sint32 ADXT_DiscardSmpl(ADXT adxt, Sint32 nsmpl) {
     return ret;
 }
 
+/* Drops nsmpl samples of each channel during a pause and returns how many it has dropped. */
+static Sint32 adxt_DiscardSmpl(ADXT adxt, Sint32 nsmpl) {
+    Sint32 nd;
+    Sint32 tmode;
+    Sint32 ncount;
+    Sint32 tscale;
+
+    if (adxt->pause_flag == 0) {
+        return 0;
+    }
+    nd = ADXRNA_DiscardData(adxt->rna, nsmpl);
+    ADXT_ExecServer();
+    tmode = adxt_time_mode;
+    adxt_time_mode = 0;
+    adxt_GetTime(adxt, &ncount, &tscale);
+    adxt_time_mode = tmode;
+    ADXT_SET_TIME_POS(adxt, ncount, tscale);
+    adxt->svcnt = adxt_vsync_cnt;
+    return nd;
+}
+
 void ADXT_SetTimeOfst(ADXT adxt, Sint32 ofst) {
     ADXCRS_Enter();
     adxt_SetTimeOfst(adxt, ofst);
     ADXCRS_Leave();
 }
 
+/* Number of samples that is added to the time. */
+static void adxt_SetTimeOfst(ADXT adxt, Sint32 ofst) {
+    adxt->time_ofst = ofst;
+}
+
 void ADXT_SetLnkSw(ADXT adxt, Sint32 sw) {
     ADXCRS_Enter();
     adxt_SetLnkSw(adxt, sw);
     ADXCRS_Leave();
+}
+
+/* On: the data consists of several files, and playback goes on behind the end of each. */
+static void adxt_SetLnkSw(ADXT adxt, Sint32 sw) {
+    adxt->lnkflg = sw;
+    if (adxt->sjd != NULL) {
+        ADXSJD_SetLnkSw(adxt->sjd, sw);
+    }
 }
 
 Sint32 ADXT_GetDecNumSmpl(ADXT adxt) {
@@ -1076,51 +1311,82 @@ Sint32 ADXT_GetDecNumSmpl(ADXT adxt) {
     return ret;
 }
 
-/* Matching workaround: stand-in for the stripped ADXT_GetDecDtLen and ADXT_SetCbDec (see the file
- * comment). The body is not the original's. No surviving function uses their messages. Without it
- * these literals are missing from .rodata (measured by compiling without it). Revisit when the
- * stripped code is known. */
-static void adxt_RodataOrderDecDtLen(const Char8 **msg) {
-    msg[0] = "E04041902 ADXT_SetCbDec: parameter error";
-    msg[1] = "E04041901 adxt_GetDecDtLen: parameter error";
+static Sint32 adxt_GetDecNumSmpl(ADXT adxt) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080818 adxt_GetDecNumSmpl: parameter error");
+        return -1;
+    }
+    return ADXSJD_GetDecNumSmpl(adxt->sjd);
 }
 
-/* True if `data` starts with an ADX header (magic 0x8000) whose info decodes; returns its length in
- * *hdrsiz. Used by the Sofdec audio demuxer to find the start of an ADX track. */
-Bool ADXT_IsHeader(Uint8 *data, Sint32 size, Sint32 *hdrsiz) {
-    Sint16 hdrlen;
-    Sint8 fmt;
+Sint32 ADXT_GetDecDtLen(ADXT adxt) {
+    Sint32 ret;
+
+    ADXCRS_Enter();
+    ret = adxt_GetDecDtLen(adxt);
+    ADXCRS_Leave();
+    return ret;
+}
+
+/* Number of bytes that have been decoded. (PS2 0x147758) */
+static Sint32 adxt_GetDecDtLen(ADXT adxt) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E04041901 adxt_GetDecDtLen: parameter error");
+        return -1;
+    }
+    return ADXSJD_GetDecDtLen(adxt->sjd);
+}
+
+void ADXT_SetCbDec(ADXT adxt, ADXB_DECODE_FUNC func, void *obj) {
+    ADXCRS_Enter();
+    adxt_SetCbDec(adxt, func, obj);
+    ADXCRS_Leave();
+}
+
+/* Sets a function that gets the size of the input and the output of each step. (PS2 0x1477E0) */
+static void adxt_SetCbDec(ADXT adxt, ADXB_DECODE_FUNC func, void *obj) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E04041902 ADXT_SetCbDec: parameter error");
+        return;
+    }
+    ADXSJD_SetCbDec(adxt->sjd, func, obj);
+}
+
+/* Whether ADX data begins at adr. *hdrsiz gets the length of the header. */
+Bool ADXT_IsHeader(Sint8 *adr, Sint32 siz, Sint32 *hdrsiz) {
+    Sint16 dlen;
+    Sint8 code;
     Sint8 bps;
-    Sint8 blksiz;
+    Sint8 blksize;
     Sint8 nch;
     Sint32 sfreq;
-    Sint32 nsmpl;
-    Sint32 blksmpl;
+    Sint32 total_nsmpl;
+    Sint32 nsmpl_blk;
 
-    if (size < 2) {
-        return 0;
+    if (siz < 2) {
+        return FALSE;
     }
-    if (*(Uint16 *)data != 0x8000) {
-        return 0;
+    if (*(Uint16 *)adr != ADX_HDR) {
+        return FALSE;
     }
-    if (ADX_DecodeInfo(data, size, &hdrlen, &fmt, &bps, &blksiz, &nch, &sfreq, &nsmpl, &blksmpl) <
-        0) {
-        return 0;
+    if (ADX_DecodeInfo(adr, siz, &dlen, &code, &bps, &blksize, &nch, &sfreq, &total_nsmpl,
+                       &nsmpl_blk) < 0) {
+        return FALSE;
     }
-    *hdrsiz = hdrlen;
-    return 1;
+    *hdrsiz = dlen;
+    return TRUE;
 }
 
-/* True if `data` starts with an ADX end code (magic 0x8001); *ecsiz gets the remaining size. */
-Bool ADXT_IsEndcode(Uint8 *data, Sint32 size, Sint32 *ecsiz) {
-    if (size < 2) {
-        return 0;
+/* Whether the end of ADX data begins at adr. *endsiz gets the size of the rest. */
+Bool ADXT_IsEndcode(Sint8 *adr, Sint32 siz, Sint32 *endsiz) {
+    if (siz < 2) {
+        return FALSE;
     }
-    if (*(Uint16 *)data != 0x8001) {
-        return 0;
+    if (*(Uint16 *)adr != ADX_FOOTER) {
+        return FALSE;
     }
-    *ecsiz = size;
-    return 1;
+    *endsiz = siz;
+    return TRUE;
 }
 
 Sint32 ADXT_InsertSilence(ADXT adxt, Sint32 nch, Sint32 nsmpl) {
@@ -1132,7 +1398,41 @@ Sint32 ADXT_InsertSilence(ADXT adxt, Sint32 nch, Sint32 nsmpl) {
     return ret;
 }
 
-/* mono output switch: every live handle's pan and balance are re-applied */
+/* Puts blocks with silence, nsmpl samples of each of the nch channels, in front of the decoder and
+ * returns the number of samples. The place for them may be in two parts, at the end and at the
+ * start of the buffer. nch must not be 0. */
+static Sint32 adxt_InsertSilence(ADXT adxt, Sint32 nch, Sint32 nsmpl) {
+    Sint32 blklen;
+    Sint32 nbyte;
+    SJ sj;
+    Sint32 nbyte2;
+    Sint32 nbyte1;
+    SJCK ck;
+    SJCK ck2;
+
+    sj = adxt->sji;
+    if (sj == NULL) {
+        return 0;
+    }
+    blklen = nch * 18;
+    nbyte = nsmpl / 32 * blklen;
+    SJ_GetChunk(sj, SJ_LIN_FREE, nbyte, &ck);
+    nbyte1 = ck.len / blklen * blklen;
+    memset(ck.data, 0, nbyte1);
+    SJ_SplitChunk(&ck, nbyte1, &ck, &ck2);
+    SJ_PutChunk(sj, SJ_LIN_DATA, &ck);
+    SJ_UngetChunk(sj, SJ_LIN_FREE, &ck2);
+    nbyte -= nbyte1;
+    SJ_GetChunk(sj, SJ_LIN_FREE, nbyte, &ck);
+    nbyte2 = ck.len / blklen * blklen;
+    memset(ck.data, 0, nbyte2);
+    SJ_SplitChunk(&ck, nbyte2, &ck, &ck2);
+    SJ_PutChunk(sj, SJ_LIN_DATA, &ck);
+    SJ_UngetChunk(sj, SJ_LIN_FREE, &ck2);
+    return (nbyte1 + nbyte2) / blklen * 32;
+}
+
+/* Mono output for all handles. */
 void ADXT_SetOutputMono(Sint32 flag) {
     Sint32 i;
     Sint32 ch;
@@ -1150,10 +1450,17 @@ void ADXT_SetOutputMono(Sint32 flag) {
     }
 }
 
-/* Matching workaround: stand-in for the stripped ADXT_SetKeyString (see the file comment). The
- * body is not the original's. No surviving function uses its message. Without it the message is
- * missing from .rodata (measured by compiling without it). Revisit when the stripped code is
- * known. */
-static void adxt_RodataOrderKeyString(const Char8 **msg) {
-    msg[0] = "E02080860 adxt_SetKeyString: parameter error";
+void ADXT_SetKeyString(ADXT adxt, const Char8 *str) {
+    ADXCRS_Enter();
+    adxt_SetKeyString(adxt, str);
+    ADXCRS_Leave();
+}
+
+/* Sets the string that the keys of an encrypted file are made from. (PS2 0x147BE0) */
+static void adxt_SetKeyString(ADXT adxt, const Char8 *str) {
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080860 adxt_SetKeyString: parameter error");
+        return;
+    }
+    ADXSJD_SetExtString(adxt->sjd, str);
 }

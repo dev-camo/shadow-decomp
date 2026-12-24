@@ -1,47 +1,18 @@
-/* CRI ADXT file starts (adx_tlk2.c, ADXT Ver.9.44): playback of a named file or of a file inside an
- * AFS archive through the handle's stream controller.
+/* CRI ADXT (adx_tlk2.c): starts the playback of a file.
  *
- * Functions from Street Fighter III 3rd Strike's (PS2) adx_tlk2.c. Ver.9.44 wraps the public
- * entries in ADXCRS_Enter/ADXCRS_Leave around adxt_* workers and starts a named file as a full
- * range. The file is compiled with deferred inlining, so the functions are emitted in reverse
- * order. */
+ * The original file also has ADXT_StartFnameRange and the functions that play from memory. This
+ * game keeps nothing of them.
+ *
+ * The name of adxt_StartFname is inferred from that of ADXT_StartFname. */
 #include <string.h>
 
 #include "CRI/adx.h"
 #include "CRI/adx_f.h"
 #include "CRI/adx_t.h"
 
-/* Starts an AFS file: looks up patid/fid, then the next server pass opens the range. */
-static inline void adxt_StartAfs(ADXT adxt, Sint32 patid, Sint32 fid) {
-    Char8 error[16];
-    Sint32 ofst;
-    Sint32 fnsct;
-    void *dir;
-
-    if (adxt == 0) {
-        ADXERR_CallErrFunc1("E02080811 adxt_StartAfs: parameter error");
-        return;
-    }
-    ADXT_Stop(adxt);
-    if (ADXF_GetFnameRangeEx(patid, fid, (Char8 *)adxt->wkend, &dir, &ofst, &fnsct) != 0) {
-        return;
-    }
-    if (adxt->stm == 0) {
-        ADXERR_ItoA2(patid, fid, error, 16);
-        ADXERR_CallErrFunc2("E8101202 adxt_StartAfs: can't open ", error);
-        adxt->errcode = -1;
-        adxt->stat = ADXT_ISTAT_ERROR;
-        return;
-    }
-    adxt->stm_fname = adxt->wkend;
-    adxt->stm_dir = dir;
-    adxt->stm_ofst = ofst;
-    adxt->stm_nsct = fnsct;
-    adxt->stat = ADXT_ISTAT_DECINFO;
-    adxt->stmstart = 1;
-    adxt->mode = 1;
-    ADXT_SetLnkSw(adxt, 0);
-}
+static void adxt_StartAfs(ADXT adxt, Sint32 patid, Sint32 fid);
+static void adxt_StartFnameRange(ADXT adxt, Char8 *fname, Sint32 ofst, Sint32 nsct);
+static void adxt_StartFname(ADXT adxt, Char8 *fname);
 
 void ADXT_StartAfs(ADXT adxt, Sint32 patid, Sint32 fid) {
     ADXCRS_Enter();
@@ -49,28 +20,64 @@ void ADXT_StartAfs(ADXT adxt, Sint32 patid, Sint32 fid) {
     ADXCRS_Leave();
 }
 
-/* Starts a sector range of a named file; the name is copied into the handle's work area. */
-static inline void adxt_StartFnameRange(ADXT adxt, Char8 *fname, void *dir, Sint32 ofst,
-                                        Sint32 nsct) {
-    if (adxt == 0 || fname == 0) {
+/* Plays file fid of the archive that is loaded as partition patid. The next call of the server
+ * opens the file (adxt_stat_decinfo). (PS2 0x147D40) */
+static void adxt_StartAfs(ADXT adxt, Sint32 patid, Sint32 fid) {
+    Char8 msg[16];
+    Sint32 ofst;
+    Sint32 nsct;
+    void *dir;
+
+    if (adxt == NULL) {
+        ADXERR_CallErrFunc1("E02080811 adxt_StartAfs: parameter error");
+        return;
+    }
+    ADXT_Stop(adxt);
+    if (ADXF_GetFnameRangeEx(patid, fid, adxt->fnamebuf, &dir, &ofst, &nsct) != 0) {
+        return;
+    }
+    if (adxt->stm == NULL) {
+        ADXERR_ItoA2(patid, fid, msg, 16);
+        ADXERR_CallErrFunc2("E8101202 adxt_StartAfs: can't open ", msg);
+        adxt->ercode = ADXT_ERR_SHRTBUF;
+        adxt->stat = ADXT_STAT_ERROR;
+        return;
+    }
+    adxt->stm_fname = adxt->fnamebuf;
+    adxt->stm_dir = dir;
+    adxt->stm_ofst = ofst;
+    adxt->stm_nsct = nsct;
+    adxt->stat = ADXT_STAT_DECINFO;
+    adxt->stmstart = 1;
+    adxt->pmode = ADXT_PMODE_AFS;
+    ADXT_SetLnkSw(adxt, 0);
+}
+
+/* Plays nsct sectors of a file from ofst on. (PS2 0x147E98) */
+static void adxt_StartFnameRange(ADXT adxt, Char8 *fname, Sint32 ofst, Sint32 nsct) {
+    if (adxt == NULL || fname == NULL) {
         ADXERR_CallErrFunc1("E02080807 adxt_StartFnameRange: parameter error");
         return;
     }
     ADXT_Stop(adxt);
-    strcpy((Char8 *)adxt->wkend, fname);
-    adxt->stm_fname = adxt->wkend;
-    adxt->stm_dir = dir;
+    strcpy(adxt->fnamebuf, fname);
+    adxt->stm_fname = adxt->fnamebuf;
+    adxt->stm_dir = NULL;
     adxt->stm_ofst = ofst;
     adxt->stm_nsct = nsct;
-    adxt->stat = ADXT_ISTAT_DECINFO;
+    adxt->stat = ADXT_STAT_DECINFO;
     adxt->stmstart = 1;
-    adxt->mode = 0;
+    adxt->pmode = ADXT_PMODE_FNAME;
     ADXT_SetLnkSw(adxt, 0);
 }
 
-/* Starts a whole named file. */
 void ADXT_StartFname(ADXT adxt, Char8 *fname) {
     ADXCRS_Enter();
-    adxt_StartFnameRange(adxt, fname, 0, 0, ADXSTM_NSCT_INF);
+    adxt_StartFname(adxt, fname);
     ADXCRS_Leave();
+}
+
+/* (PS2 0x147F90) */
+static void adxt_StartFname(ADXT adxt, Char8 *fname) {
+    adxt_StartFnameRange(adxt, fname, 0, ADXSTM_NSCT_INF);
 }

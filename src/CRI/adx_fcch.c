@@ -1,11 +1,9 @@
-/* CRI ADXF cache control (adx_fcch.c): the data-cache invalidate the file layer applies to a
- * buffer before the DVD DMA writes into it. Name from the RE4 decompilation.
- */
+/* CRI ADXF (adx_fcch.c): takes a buffer that the disc drive is going to write out of the data
+ * cache. The function is named after the SH-4's instruction for this. */
 #include <dolphin/os.h>
 
-#include "CRI/cri_xpt.h"
+#include "CRI/adx_f.h"
 
-/* Invalidates the data cache over the DMA target range. */
-void ADXF_Ocbi(void *addr, Uint32 nbytes) {
-    DCInvalidateRange(addr, nbytes);
+void ADXF_Ocbi(void *addr, Uint32 nbyte) {
+    DCInvalidateRange(addr, nbyte);
 }

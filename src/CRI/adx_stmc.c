@@ -1,15 +1,13 @@
-/* CRI ADX stream controller (adx_stmc.c, ADXSTM): keeps one file range flowing from the CVFS into a
- * ring-buffer stream joint. A controller is bound to a file (name, device, sector offset/count),
- * started, and then every file-server pass issues one asynchronous sector read when the ring is
- * below its refill level and publishes completed reads as DATA chunks. Bind/release/stop requests
- * are deferred to the server pass so the callers never block on the DVD; the blocking variants pump
- * ADXT_ExecFsSvr until the request has settled. 40 controllers: 24 real-time (ADXT streams), 16
- * normal (ADXF files).
+/* CRI ADXT (adx_stmc.c): the stream controller. It loads a file or a part of it, sector by sector,
+ * into a stream joint. The server (ADXSTM_ExecServer) does all the work: it opens and closes the
+ * files, asks the file system for the next sectors when the joint has little data, and passes on
+ * what has arrived. The functions with "Nw" in their name only leave a request for it, the others
+ * call it until that is done.
  *
- * Source from the RE4 GameCube decompilation, structured after The World Ends With You's
- * adx_stmc.c (public ADXSTM_* entries over adxstm_* workers). The file is compiled with
- * -inline noauto: only the `inline` helpers are expanded.
- */
+ * ADXSTM_ExecFsSvr has its name from Xenoblade Chronicles. Inferred are the names of
+ * adxstm_init_cnt, adxstm_lock, adxstm_unlock, adxstm_test_and_set, adxstm_enter and adxstm_leave,
+ * and those of all functions adxstm_X that a public function ADXSTM_X calls. They follow ADXT and
+ * ADXF, where the messages show such pairs of names. */
 #include <string.h>
 
 #include "CRI/adx.h"
@@ -21,570 +19,819 @@
 #include "layout_check.h"
 
 #define ADXSTM_MAX_OBJ 40
-#define ADXSTM_SCT_SHIFT 11
 #define ADXSTM_SCT_SIZE 2048
 #define ADXSTM_MIN(a, b) ((a) < (b) ? (a) : (b))
 
-typedef struct ADXSTM_OBJ {
-    Sint8 used;                  /* 0x00 */
-    Sint8 stat;                  /* 0x01 */
-    Sint8 rd_flg;                /* 0x02 read request outstanding */
-    Sint8 rtim;                  /* 0x03 real-time slot */
-    SJ sj;                       /* 0x04 */
-    CVFS fs;                     /* 0x08 */
-    Sint32 ofst;                 /* 0x0C file offset (sectors) */
-    Sint32 fsize;                /* 0x10 bytes */
-    Sint32 nsct;                 /* 0x14 */
-    Sint32 rd_max;               /* 0x18 chunk request size */
-    Sint32 rd_min;               /* 0x1C buffer level below which reads are issued */
-    Sint32 rd_nsct;              /* 0x20 sectors of the outstanding request */
-    SJCK ck;                     /* 0x24 */
-    Sint32 rd_lim;               /* 0x2C sectors per request */
-    Sint32 eos_nsct;             /* 0x30 */
-    Sint32 rd_byte;              /* 0x34 total bytes read */
-    void (*eos_func)(void *obj); /* 0x38 */
-    void *eos_obj;               /* 0x3C */
-    Sint32 buf_size;             /* 0x40 */
-    Sint8 pause;                 /* 0x44 ADXSTM_SetPause */
-    Sint8 bind_req;              /* 0x45 */
-    Sint8 release_req;           /* 0x46 */
-    Sint8 start_req;             /* 0x47 */
-    Sint8 stop_req;              /* 0x48 */
-    Sint8 bound;                 /* 0x49 */
-    Uint8 pad4a[2];              /* 0x4A */
-    Sint32 rtry_cnt;             /* 0x4C */
-    const Char8 *fname;          /* 0x50 */
-    void *dir;                   /* 0x54 */
-    Sint32 pos;                  /* 0x58 */
-    Uint32 lim_nsct;             /* 0x5C */
-} ADXSTM_OBJ;
-CHECK_SIZEOF(ADXSTM_OBJ, 0x60);
+/* The names of rtim, fnsct and the members behind eosobj are inferred. */
+typedef struct _adxstm_file {
+    Sint8 used;                 /* 0x00 */
+    Sint8 stat;                 /* 0x01 ADXSTM_STAT_* */
+    Sint8 rdflg;                /* 0x02 a read request is running */
+    Sint8 rtim;                 /* 0x03 real-time slot (inferred) */
+    SJ sj;                      /* 0x04 */
+    CVFS fp;                    /* 0x08 */
+    Sint32 fofst;               /* 0x0C first sector of the range in the file */
+    Sint32 fsize;               /* 0x10 length of the range in bytes */
+    Sint32 fnsct;               /* 0x14 and in sectors */
+    Sint32 maxsize;             /* 0x18 size of the requested chunk */
+    Sint32 minsize;             /* 0x1C level of the buffer below which it is read */
+    Sint32 reqsct;              /* 0x20 sectors of the running request */
+    SJCK reqck;                 /* 0x24 and its chunk */
+    Sint32 rdsct;               /* 0x2C most sectors of a request */
+    Sint32 esct;                /* 0x30 sector at which eosfunc is called */
+    Sint32 tbyte;               /* 0x34 bytes read in total */
+    void (*eosfunc)(void *obj); /* 0x38 */
+    void *eosobj;               /* 0x3C */
+    Sint32 buf_size;            /* 0x40 */
+    Sint8 pause;                /* 0x44 ADXSTM_SetPause */
+    Sint8 bind_req;             /* 0x45 */
+    Sint8 release_req;          /* 0x46 */
+    Sint8 start_req;            /* 0x47 */
+    Sint8 stop_req;             /* 0x48 */
+    Sint8 bound;                /* 0x49 */
+    Uint8 pad4a[2];             /* 0x4A */
+    Sint32 errcnt;              /* 0x4C failed reads in a row */
+    const Char8 *fname;         /* 0x50 */
+    void *dir;                  /* 0x54 */
+    Sint32 pos;                 /* 0x58 */
+    Uint32 lim_nsct;            /* 0x5C */
+} ADXSTM_FILE;
 
-static Sint32 adxstm_init_cnt = 0; /* name inferred */
-static Sint32 adxstmf_rtim_ofst = 0;
-static Sint32 adxstmf_rtim_num = 24;
-static Sint32 adxstmf_nrml_ofst = 24;
-static Sint32 adxstmf_nrml_num = 16;
+typedef ADXSTM_FILE *ADXSTMF;
+
+CHECK_SIZEOF(ADXSTM_FILE, 0x60);
+
+static Sint32 adxstm_init_cnt = 0;
+
+/* the first controllers are for ADXT, the others for ADXF */
+Sint32 adxstmf_rtim_ofst = 0;
+Sint32 adxstmf_rtim_num = 24;
+Sint32 adxstmf_nrml_ofst = 24;
+Sint32 adxstmf_nrml_num = 16;
+
+/* the server is running */
 Sint32 adxstmf_execsvr_flg = 0;
+
+/* A controller gives up after this number of failed reads in a row and one more; with a negative
+ * number it never does. */
 Sint32 adxstmf_num_rtry = 0;
-static Sint32 adxstm_sj_internal_error_cnt = 0;
-ADXSTM_OBJ adxstmf_obj[ADXSTM_MAX_OBJ];
 
-void ADXSTMF_ExecHndl(ADXSTM stm);
-void adxstmf_stat_exec(ADXSTM stm);
+/* reads without a stream joint */
+Sint32 adxstm_sj_internal_error_cnt = 0;
 
-/* Gives the controller a new stream joint; the read policy becomes the joint's whole size. */
-void ADXSTM_SetSj(ADXSTM stm, SJ sj) {
-    stm->sj = sj;
-    ADXCRS_Lock();
-    stm->buf_size = SJ_GetNumData(sj, SJ_LIN_FREE) + SJ_GetNumData(sj, SJ_LIN_DATA);
-    ADXCRS_Unlock();
-    stm->rd_min = stm->rd_max = stm->buf_size;
+ADXSTM_FILE adxstmf_obj[ADXSTM_MAX_OBJ];
+
+ADXSTM adxstm_Create(SJ sj, Sint32 mode);
+void adxstm_Destroy(ADXSTM stm);
+static void adxstm_BindFileNw(ADXSTM stm, const Char8 *fname, void *dir, Sint32 ofst, Sint32 nsct);
+static void adxstm_BindFile(ADXSTM stm, const Char8 *fname, void *dir, Sint32 ofst, Sint32 nsct);
+static void adxstm_ReleaseFileNw(ADXSTM stm);
+static void adxstm_ReleaseFile(ADXSTM stm);
+static Sint32 adxstm_GetStat(ADXSTM stm);
+static Sint32 adxstm_Seek(ADXSTM stm, Sint32 ofst);
+static Sint32 adxstm_Tell(ADXSTM stm);
+static Sint32 adxstm_Start(ADXSTM stm);
+static Sint32 adxstm_Start2(ADXSTM stm, Sint32 nsct);
+static void adxstm_StopNw(ADXSTM stm);
+static void adxstm_Stop(ADXSTM stm);
+static void adxstm_EntryEosFunc(ADXSTM stm, void (*func)(void *obj), void *obj);
+static void adxstm_SetEos(ADXSTM stm, Sint32 esct);
+static void adxstm_ExecServer(void);
+static void adxstm_ExecFsSvr(void);
+static Sint32 adxstm_SetBufSize(ADXSTM stm, Sint32 min, Sint32 max);
+static Sint32 adxstm_SetReqRdSize(ADXSTM stm, Sint32 sct);
+static Sint32 adxstm_GetFileLen(ADXSTM stm);
+static Sint32 adxstm_GetFileSct(ADXSTM stm);
+static void adxstm_SetPause(ADXSTM stm, Sint32 sw);
+static void adxstm_SetSj(ADXSTM stm, SJ sj);
+static void adxstm_OpenCvfs(ADXSTM stm);
+
+/* (PS2 0x142808, 0x142820, 0x142838) */
+static void adxstm_lock(void) {
+    SVM_Lock();
 }
 
-/* Pauses (no new reads are issued) or resumes the controller. */
-void ADXSTM_SetPause(ADXSTM stm, Sint32 sw) {
-    stm->pause = sw;
+static void adxstm_unlock(void) {
+    SVM_Unlock();
 }
 
-/* Sectors per read request. */
-Sint32 ADXSTM_SetReqRdSize(ADXSTM stm, Sint32 nsct) {
-    stm->rd_lim = nsct;
+static Sint32 adxstm_test_and_set(Sint32 *flag) {
+    return SVM_TestAndSet(flag);
+}
+
+/* The public functions call these around the function that does the work. They do nothing, on the
+ * PlayStation 2 neither. (PS2 0x142850, 0x142858) */
+static void adxstm_enter(void) {}
+
+static void adxstm_leave(void) {}
+
+Sint32 ADXSTM_Init(void) {
+    if (++adxstm_init_cnt == 1) {
+        memset(adxstmf_obj, 0, sizeof(adxstmf_obj));
+    }
     return 1;
 }
 
-/* Sets the read policy in bytes: issue a read when less than `min_nsct` bytes are buffered, and ask
- * the stream joint for at most `max_nsct` bytes per request (ADXT passes sectors << 11). */
-Sint32 ADXSTM_SetBufSize(ADXSTM stm, Sint32 min_nsct, Sint32 max_nsct) {
-    stm->rd_min = min_nsct;
-    stm->rd_max = max_nsct;
-    return 1;
-}
-
-/* Runs one CVFS server pass (name unknown). */
-void fn_803BF934(void) {
-    cvFsExecServer();
-}
-
-/* File-server pass: runs ADXSTMF_ExecHndl on every live controller; a test-and-set flag rejects
- * re-entry. Called twice per ADXT_ExecFsSvr. */
-static inline void adxstm_ExecServer(void) {
-    Sint32 i;
-
-    if (SVM_TestAndSet(&adxstmf_execsvr_flg) == 0) {
-        return;
-    }
-    for (i = 0; i < ADXSTM_MAX_OBJ; i++) {
-        if (adxstmf_obj[i].used == 1) {
-            ADXSTMF_ExecHndl(&adxstmf_obj[i]);
-        }
-    }
-    adxstmf_execsvr_flg = 0;
-}
-
-void ADXSTM_ExecServer(void) {
-    adxstm_ExecServer();
-}
-
-/* Per-controller step of the deferred (no-wait) requests once no read is in flight: stop_req ->
- * PREP, release_req -> cvFsClose, bind_req -> cvFsOpen the bound file, measure it (whole file when
- * the range was "infinite", clamp ofst/nsct to the file) and rewind; then, in EXEC and bound, run
- * the reading state (adxstmf_stat_exec). */
-void ADXSTMF_ExecHndl(ADXSTM stm) {
-    void *fs;
-    Sint32 fnsct;
-    Sint32 fsize;
-
-    if (stm->rd_flg == 0) {
-        if (stm->stop_req == 1) {
-            stm->stop_req = 0;
-            if (stm->start_req == 0) {
-                stm->stat = ADXSTM_STAT_PREP;
-            }
-        }
-        if (stm->release_req == 1) {
-            fs = stm->fs;
-            if (fs != 0) {
-                stm->fs = 0;
-                cvFsClose(fs);
-            }
-            stm->release_req = 0;
-            stm->bound = 0;
-        }
-        SVM_Lock();
-        if (stm->bind_req == 1) {
-            stm->bound = 1;
-            SVM_Unlock();
-            if (stm->fs == 0) {
-                fs = cvFsOpen(stm->fname, stm->dir, 0);
-                stm->fs = fs;
-                if (fs == 0) {
-                    ADXERR_CallErrFunc2("E02110501 adxstmf_stat_exec: can't open ", stm->fname);
-                    stm->stat = ADXSTM_STAT_ERROR;
-                    stm->bound = 0;
-                    stm->bind_req = 0;
-                    return;
-                }
-                cvFsSeek(stm->fs, 0, CVE_FS_SK_END);
-                fnsct = cvFsTell(stm->fs);
-                if (stm->dir == 0) {
-                    fsize = cvFsGetFileSize(stm->fname);
-                } else {
-                    fsize = fnsct << ADXSTM_SCT_SHIFT;
-                }
-                cvFsSeek(stm->fs, 0, CVE_FS_SK_SET);
-                if (stm->fsize == (ADXSTM_NSCT_INF << ADXSTM_SCT_SHIFT)) {
-                    stm->fsize = fsize;
-                    stm->nsct = fnsct;
-                }
-                if (stm->ofst > fnsct) {
-                    stm->ofst = fnsct;
-                }
-                if (stm->nsct + stm->ofst > fnsct) {
-                    stm->nsct = fnsct - stm->ofst;
-                    stm->fsize = stm->nsct << ADXSTM_SCT_SHIFT;
-                }
-                stm->pos = 0;
-                if (stm->pos > stm->nsct) {
-                    stm->pos = stm->nsct;
-                }
-                stm->bind_req = 0;
-            }
-        } else {
-            SVM_Unlock();
-        }
-        if (stm->start_req == 1) {
-            stm->start_req = 0;
-        }
-    }
-    if (stm->stat == ADXSTM_STAT_EXEC && stm->bound == 1) {
-        adxstmf_stat_exec(stm);
-    }
-}
-
-/* A failed CVFS read: counts a retry until the count exceeds adxstmf_num_rtry. With the default 0,
- * the first failure only raises the count to 1 and the second consecutive failure goes to
- * ADXSTM_STAT_ERROR (a successful read resets the count). */
-static inline void adxstmf_retry(ADXSTM stm) {
-    if (0 <= adxstmf_num_rtry && stm->rtry_cnt > adxstmf_num_rtry) {
-        stm->stat = ADXSTM_STAT_ERROR;
-    } else if (stm->rtry_cnt < 0x7FFFFFFF) {
-        stm->rtry_cnt++;
-    }
-}
-
-/* The reading state: if a request is outstanding, on CVFS completion publish the sectors read as
- * DATA in the stream joint, advance pos, fire the end-of-stream callback at eos_nsct and go to END
- * at the range end or the read limit; on CVFS error give the chunk back and retry. Otherwise, when
- * the ring holds less than rd_min bytes, take a FREE chunk (<= rd_max), clamp to eos/range/rd_lim
- * (0x200 sectors) and issue cvFsReqRd at ofst + pos. */
-void adxstmf_stat_exec(ADXSTM stm) {
-    SJ sj;
-    Sint32 fstat;
-    Sint32 nbyte;
-    Sint32 nsct;
-    Sint32 rd;
-    Sint32 n;
-    SJCK ck1;
-    SJCK ck2;
-    SJCK ck;
-
-    sj = stm->sj;
-    fstat = cvFsGetStat(stm->fs);
-    SVM_Lock();
-    if (stm->rd_flg == 1) {
-        if (fstat == CVE_FS_ST_COMPLETE) {
-            stm->rd_flg = 0;
-            SVM_Unlock();
-            nbyte = stm->rd_nsct << ADXSTM_SCT_SHIFT;
-            SJ_SplitChunk(&stm->ck, nbyte, &ck1, &ck2);
-            SJ_PutChunk(sj, SJ_LIN_DATA, &ck1);
-            SJ_UngetChunk(sj, SJ_LIN_FREE, &ck2);
-            stm->pos += stm->rd_nsct;
-            stm->rd_byte += nbyte;
-            stm->ck.data = 0;
-            stm->ck.len = 0;
-            nsct = stm->nsct;
-            if (stm->pos == stm->eos_nsct && stm->eos_func != 0) {
-                stm->eos_func(stm->eos_obj);
-            }
-            if (stm->pos >= nsct) {
-                stm->stat = ADXSTM_STAT_END;
-            } else if ((Uint32)stm->rd_byte >> ADXSTM_SCT_SHIFT >= stm->lim_nsct &&
-                       stm->lim_nsct < ADXSTM_NSCT_INF) {
-                stm->stat = ADXSTM_STAT_END;
-            }
-            stm->rtry_cnt = 0;
-        } else if (fstat == CVE_FS_ST_ERR) {
-            stm->rd_flg = 0;
-            SVM_Unlock();
-            SJ_UngetChunk(sj, SJ_LIN_FREE, &stm->ck);
-            stm->ck.data = 0;
-            stm->ck.len = 0;
-            adxstmf_retry(stm);
-        } else {
-            SVM_Unlock();
-        }
-        return;
-    }
-    stm->rd_flg = 1;
-    stm->ck.data = 0;
-    stm->ck.len = 0;
-    SVM_Unlock();
-    if (stm->pause == 1 || stm->stop_req == 1) {
-        stm->rd_flg = 0;
-        return;
-    }
-    if (stm->nsct == 0) {
-        stm->rd_flg = 0;
-        stm->rd_nsct = 0;
-        stm->stat = ADXSTM_STAT_END;
-        return;
-    }
-    if (sj == 0 || sj->vtbl == 0) {
-        stm->rd_flg = 0;
-        adxstm_sj_internal_error_cnt++;
-        return;
-    }
-    if (stm->buf_size - SJ_GetNumData(sj, SJ_LIN_FREE) >= stm->rd_min) {
-        stm->rd_flg = 0;
-        return;
-    }
-    SJ_GetChunk(sj, SJ_LIN_FREE, stm->rd_max, &ck);
-    n = ck.len / ADXSTM_SCT_SIZE;
-    n = ADXSTM_MIN(n, stm->eos_nsct - stm->pos);
-    n = ADXSTM_MIN(n, stm->nsct - stm->pos);
-    rd = ADXSTM_MIN(n, stm->rd_lim);
-    cvFsSeek(stm->fs, stm->ofst + stm->pos, CVE_FS_SK_SET);
-    if (stm->lim_nsct != ADXSTM_NSCT_INF) {
-        n = stm->lim_nsct - stm->rd_byte / ADXSTM_SCT_SIZE;
-        if (rd < n) {
-            n = rd;
-        }
-        rd = n;
-    }
-    stm->rd_nsct = cvFsReqRd(stm->fs, rd, ck.data);
-    stm->ck.data = ck.data;
-    stm->ck.len = ck.len;
-    if (stm->rd_nsct <= 0) {
-        SJ_UngetChunk(sj, SJ_LIN_FREE, &stm->ck);
-        stm->ck.data = 0;
-        stm->ck.len = 0;
-        stm->rd_flg = 0;
-        if (cvFsGetStat(stm->fs) == CVE_FS_ST_ERR) {
-            adxstmf_retry(stm);
-        }
-    }
-}
-
-/* Sector count at which eos_func fires (ADXT uses 25 sectors before the end to arm the loop/link
- * trap); negative = the range end. */
-void ADXSTM_SetEos(ADXSTM stm, Sint32 nsct) {
-    if (nsct >= 0) {
-        stm->eos_nsct = nsct;
-    } else {
-        stm->eos_nsct = stm->nsct;
-    }
-}
-
-/* Registers the end-of-stream callback (func(obj)). */
-void ADXSTM_EntryEosFunc(ADXSTM stm, void (*func)(void *obj), void *obj) {
-    stm->eos_func = func;
-    stm->eos_obj = obj;
-}
-
-/* Non-blocking stop: defers to the server if a read is in flight (stop_req), else PREP at once. */
-static inline void adxstm_stop_nw(ADXSTM stm) {
-    SVM_Lock();
-    if (stm->stat == ADXSTM_STAT_EXEC && stm->rd_flg == 1) {
-        stm->stop_req = 1;
-        if (stm->start_req == 1) {
-            stm->start_req = 0;
-        }
-    } else {
-        stm->stat = ADXSTM_STAT_PREP;
-    }
-    SVM_Unlock();
-}
-
-/* Blocking stop: cancels the CVFS transfer, forces PREP and pumps ADXT_ExecFsSvr until the
- * controller has settled with no chunk held. */
-static inline void adxstm_stop(ADXSTM stm) {
-    if (stm->fs != 0 && stm->release_req == 0) {
-        cvFsStopTr(stm->fs);
-    }
-    SVM_Lock();
-    stm->stat = ADXSTM_STAT_PREP;
-    stm->rd_flg = 0;
-    stm->ck.data = 0;
-    SVM_Unlock();
-    adxstm_stop_nw(stm);
-    do {
-        ADXT_ExecFsSvr();
-    } while (stm->stat != ADXSTM_STAT_PREP || stm->ck.data != 0);
-}
-
-/* Non-blocking unbind: stop, then ask the server to close the CVFS file (release_req). */
-static inline void adxstm_release_nw(ADXSTM stm) {
-    adxstm_stop_nw(stm);
-    SVM_Lock();
-    if (stm->bound == 1) {
-        stm->release_req = 1;
-    }
-    stm->bind_req = 0;
-    SVM_Unlock();
-}
-
-/* Blocking unbind: stop, request the release and pump the file server until `bound` clears. */
-static inline void adxstm_release(ADXSTM stm) {
-    adxstm_stop(stm);
-    adxstm_release_nw(stm);
-    for (;;) {
-        if (stm->bound == 0) {
-            break;
-        }
-        ADXT_ExecFsSvr();
-    }
-}
-
-/* Blocking stop (adxstm_stop). */
-void ADXSTM_Stop(ADXSTM stm) {
-    adxstm_stop(stm);
-}
-
-/* Non-blocking stop (adxstm_stop_nw). */
-void ADXSTM_StopNw(ADXSTM stm) {
-    adxstm_stop_nw(stm);
-}
-
-/* Starts streaming the bound range with a read limit of nsct sectors. */
-Sint32 ADXSTM_Start2(ADXSTM stm, Sint32 nsct) {
-    ADXCRS_Lock();
-    stm->rd_byte = 0;
-    stm->rtry_cnt = 0;
-    if (stm->nsct == 0) {
-        stm->stat = ADXSTM_STAT_END;
-    } else {
-        stm->stat = ADXSTM_STAT_EXEC;
-    }
-    stm->rd_flg = 0;
-    stm->ck.data = 0;
-    stm->ck.len = 0;
-    stm->start_req = 1;
-    stm->lim_nsct = nsct;
-    ADXCRS_Unlock();
-    return 1;
-}
-
-/* Starts streaming the bound range: clears the byte/retry counters and the read limit, EXEC (or END
- * for an empty range); the actual open happens in the next server pass. */
-Sint32 ADXSTM_Start(ADXSTM stm) {
-    ADXCRS_Lock();
-    stm->rd_byte = 0;
-    stm->rtry_cnt = 0;
-    if (stm->nsct == 0) {
-        stm->stat = ADXSTM_STAT_END;
-    } else {
-        stm->stat = ADXSTM_STAT_EXEC;
-    }
-    stm->rd_flg = 0;
-    stm->ck.data = 0;
-    stm->ck.len = 0;
-    stm->start_req = 1;
-    stm->lim_nsct = ADXSTM_NSCT_INF;
-    ADXCRS_Unlock();
-    return 1;
-}
-
-/* Current position in sectors from the range start (0 when no file is open). */
-Sint32 ADXSTM_Tell(ADXSTM stm) {
-    if (stm->fs != 0) {
-        return stm->pos;
-    }
-    return 0;
-}
-
-/* Sets the position in sectors (clamped to the range length); the next read starts there. */
-Sint32 ADXSTM_Seek(ADXSTM stm, Sint32 pos) {
-    stm->pos = pos;
-    if (stm->pos > stm->nsct) {
-        stm->pos = stm->nsct;
-    }
-    return stm->pos;
-}
-
-/* ADXSTM_STAT_STOP/PREP/EXEC/END/ERROR. */
-Sint32 ADXSTM_GetStat(ADXSTM stm) {
-    return stm->stat;
-}
-
-/* Blocking unbind of the file (adxstm_release). */
-void ADXSTM_ReleaseFile(ADXSTM stm) {
-    adxstm_release(stm);
-}
-
-/* Non-blocking unbind (adxstm_release_nw). */
-void ADXSTM_ReleaseFileNw(ADXSTM stm) {
-    adxstm_release_nw(stm);
-}
-
-/* Blocking bind: records the file like ADXSTM_BindFileNw and pumps the file server until it is
- * open. */
-void ADXSTM_BindFile(ADXSTM stm, const Char8 *fname, void *dir, Sint32 ofst, Sint32 nsct) {
-    SVM_Lock();
-    stm->ofst = ofst;
-    stm->fsize = nsct << ADXSTM_SCT_SHIFT;
-    stm->nsct = nsct;
-    stm->fname = fname;
-    stm->dir = dir;
-    stm->bind_req = 1;
-    SVM_Unlock();
-    do {
-        ADXT_ExecFsSvr();
-    } while (stm->bind_req != 0);
-}
-
-/* Records the file to stream (`fname` on CVFS device `dir`, `ofst`/`nsct` in sectors; nsct
- * ADXSTM_NSCT_INF = whole file) and asks the server to open it (bind_req). */
-void ADXSTM_BindFileNw(ADXSTM stm, const Char8 *fname, void *dir, Sint32 ofst, Sint32 nsct) {
-    SVM_Lock();
-    stm->ofst = ofst;
-    stm->fsize = nsct << ADXSTM_SCT_SHIFT;
-    stm->nsct = nsct;
-    stm->fname = fname;
-    stm->dir = dir;
-    stm->bind_req = 1;
-    SVM_Unlock();
-}
-
-/* Stops and unbinds the controller (blocking) and clears the slot. */
-void adxstm_Destroy(ADXSTM stm) {
-    if (stm == 0) {
-        return;
-    }
-    adxstm_stop(stm);
-    adxstm_release(stm);
-    stm->used = 0;
-    memset(stm, 0, sizeof(ADXSTM_OBJ));
-}
-
-/* Destroys a controller (adxstm_Destroy). */
-void ADXSTM_Destroy(ADXSTM stm) {
-    adxstm_Destroy(stm);
-}
-
-/* Takes a free slot in the given part of adxstmf_obj (real-time slots 0..23, normal 24..39): PREP,
- * unbound, 0x200-sector request limit, read policy = the whole stream joint size. */
-static inline ADXSTM adxstmf_create(SJ sj, Sint32 ofst, Sint32 num, Sint32 rtim) {
-    ADXSTM stm = 0;
-    Sint32 i;
-
-    for (i = 0; i < num; i++) {
-        /* Matching workaround: the slot index is converted to unsigned. The original most likely
-         * scaled the slot offset with unsigned arithmetic (a byte offset times sizeof, which is
-         * unsigned): it steps the 96-byte offset after the `used` test and branch, while with a
-         * signed index the compiler
-         * hoists the increment above the load of `used` (4 words per expansion of this helper, 8
-         * in adxstm_Create). Indexed, pointer-stepped, `ofst + i`, `adxstmf_obj + ofst` and an
-         * unsigned parameter were measured and do not match. Revisit when the original slot
-         * search is found. */
-        stm = &adxstmf_obj[(Uint32)ofst];
-        if (stm->used == 0) {
-            break;
-        }
-        ofst++;
-    }
-    if (i == num) {
-        return 0;
-    }
-    ADXCRS_Lock();
-    stm->stat = ADXSTM_STAT_PREP;
-    stm->rd_flg = 0;
-    stm->sj = sj;
-    stm->fs = 0;
-    stm->ofst = 0;
-    stm->fsize = 0;
-    stm->nsct = 0;
-    stm->rd_lim = 0x200;
-    stm->pos = 0;
-    stm->lim_nsct = ADXSTM_NSCT_INF;
-    stm->eos_nsct = stm->nsct;
-    if (stm->sj != 0) {
-        stm->buf_size = SJ_GetNumData(sj, SJ_LIN_FREE) + SJ_GetNumData(sj, SJ_LIN_DATA);
-        stm->rd_min = stm->rd_max = stm->buf_size;
-    }
-    stm->pause = 0;
-    stm->used = 1;
-    ADXCRS_Unlock();
-    stm->rtim = rtim;
-    return stm;
-}
-
-/* Creates a stream controller writing into `sj`; mode < 0x100 takes a real-time slot (ADXT), higher
- * modes a normal slot. ADXF creates one with sj 0 and supplies the joint per read. */
-ADXSTM adxstm_Create(SJ sj, Sint32 mode) {
-    if (mode < 0x100) {
-        return adxstmf_create(sj, adxstmf_rtim_ofst, adxstmf_rtim_num, 1);
-    }
-    return adxstmf_create(sj, adxstmf_nrml_ofst, adxstmf_nrml_num, 0);
-}
-
-/* Creates a controller (adxstm_Create). */
-ADXSTM ADXSTM_Create(SJ sj, Sint32 mode) {
-    return adxstm_Create(sj, mode);
-}
-
-/* Library shutdown (reference counted): the last user clears the controller slots. */
 void ADXSTM_Finish(void) {
     if (--adxstm_init_cnt == 0) {
         memset(adxstmf_obj, 0, sizeof(adxstmf_obj));
     }
 }
 
-/* Library init (reference counted): the first user clears the 40 controller slots. */
-Sint32 ADXSTM_Init(void) {
-    if (++adxstm_init_cnt == 1) {
-        memset(adxstmf_obj, 0, sizeof(adxstmf_obj));
+/* The joint is filled whenever it has room. */
+static void ADXSTMF_SetupHandleMember(ADXSTMF stmf, CVFS fp, Sint32 fofst, Sint32 fsize, SJ sj) {
+    ADXCRS_Lock();
+    stmf->stat = ADXSTM_STAT_PREP;
+    stmf->rdflg = 0;
+    stmf->sj = sj;
+    stmf->fp = fp;
+    stmf->fofst = fofst;
+    stmf->fsize = fsize;
+    stmf->fnsct = fsize / ADXSTM_SCT_SIZE;
+    if (fsize % ADXSTM_SCT_SIZE > 0) {
+        stmf->fnsct++;
     }
+    stmf->rdsct = 512;
+    stmf->pos = 0;
+    stmf->lim_nsct = ADXSTM_NSCT_INF;
+    stmf->esct = stmf->fnsct;
+    if (stmf->sj != NULL) {
+        stmf->buf_size = SJ_GetNumData(sj, SJ_LIN_FREE) + SJ_GetNumData(sj, SJ_LIN_DATA);
+        stmf->minsize = stmf->maxsize = stmf->buf_size;
+    }
+    stmf->pause = 0;
+    stmf->used = 1;
+    ADXCRS_Unlock();
+}
+
+/* Takes a free controller for ADXT; NULL when all are in use. */
+static ADXSTMF ADXSTMF_CreateCvfsRt(CVFS fp, Sint32 fofst, Sint32 fsize, SJ sj) {
+    ADXSTMF stmf;
+    Sint32 no;
+
+    stmf = NULL;
+    for (no = 0; no < adxstmf_rtim_num; no++) {
+        stmf = &adxstmf_obj[adxstmf_rtim_ofst + no];
+        if (stmf->used == 0) {
+            break;
+        }
+    }
+    if (no == adxstmf_rtim_num) {
+        return NULL;
+    }
+    ADXSTMF_SetupHandleMember(stmf, fp, fofst, fsize, sj);
+    stmf->rtim = 1;
+    return stmf;
+}
+
+/* The same for ADXF. */
+static ADXSTMF ADXSTMF_CreateCvfs(CVFS fp, Sint32 fofst, Sint32 fsize, SJ sj) {
+    ADXSTMF stmf;
+    Sint32 no;
+
+    stmf = NULL;
+    for (no = 0; no < adxstmf_nrml_num; no++) {
+        stmf = &adxstmf_obj[adxstmf_nrml_ofst + no];
+        if (stmf->used == 0) {
+            break;
+        }
+    }
+    if (no == adxstmf_nrml_num) {
+        return NULL;
+    }
+    ADXSTMF_SetupHandleMember(stmf, fp, fofst, fsize, sj);
+    stmf->rtim = 0;
+    return stmf;
+}
+
+ADXSTM ADXSTM_Create(SJ sj, Sint32 mode) {
+    ADXSTM ret;
+
+    adxstm_enter();
+    ret = adxstm_Create(sj, mode);
+    adxstm_leave();
+    return ret;
+}
+
+/* ADXT gives 0 for mode, ADXF 0x100 and no joint (ADXSTM_SetSj). */
+ADXSTM adxstm_Create(SJ sj, Sint32 mode) {
+    if (mode < 0x100) {
+        return ADXSTMF_CreateCvfsRt(NULL, 0, 0, sj);
+    }
+    return ADXSTMF_CreateCvfs(NULL, 0, 0, sj);
+}
+
+void ADXSTM_Destroy(ADXSTM stm) {
+    adxstm_enter();
+    adxstm_Destroy(stm);
+    adxstm_leave();
+}
+
+void adxstm_Destroy(ADXSTM stm) {
+    ADXSTMF stmf = stm;
+
+    if (stmf == NULL) {
+        return;
+    }
+    ADXSTM_Stop(stm);
+    ADXSTM_ReleaseFile(stm);
+    stmf->used = 0;
+    memset(stmf, 0, sizeof(ADXSTM_FILE));
+}
+
+void ADXSTM_BindFileNw(ADXSTM stm, const Char8 *fname, void *dir, Sint32 ofst, Sint32 nsct) {
+    adxstm_enter();
+    adxstm_BindFileNw(stm, fname, dir, ofst, nsct);
+    adxstm_leave();
+}
+
+/* Asks the server to open a file, of which nsct sectors from ofst on are to be loaded. The name has
+ * to stay where it is until then. */
+static void adxstm_BindFileNw(ADXSTM stm, const Char8 *fname, void *dir, Sint32 ofst, Sint32 nsct) {
+    ADXSTMF stmf = stm;
+
+    adxstm_lock();
+    stmf->fofst = ofst;
+    stmf->fsize = nsct * ADXSTM_SCT_SIZE;
+    stmf->fnsct = nsct;
+    stmf->fname = fname;
+    stmf->dir = dir;
+    stmf->bind_req = 1;
+    adxstm_unlock();
+}
+
+void ADXSTM_BindFile(ADXSTM stm, const Char8 *fname, void *dir, Sint32 ofst, Sint32 nsct) {
+    adxstm_enter();
+    adxstm_BindFile(stm, fname, dir, ofst, nsct);
+    adxstm_leave();
+}
+
+static void adxstm_BindFile(ADXSTM stm, const Char8 *fname, void *dir, Sint32 ofst, Sint32 nsct) {
+    ADXSTMF stmf = stm;
+
+    ADXSTM_BindFileNw(stm, fname, dir, ofst, nsct);
+    do {
+        ADXT_ExecFsSvr();
+    } while (stmf->bind_req != 0);
+}
+
+void ADXSTM_ReleaseFileNw(ADXSTM stm) {
+    adxstm_enter();
+    adxstm_ReleaseFileNw(stm);
+    adxstm_leave();
+}
+
+/* Stops and asks the server to close the file. */
+static void adxstm_ReleaseFileNw(ADXSTM stm) {
+    ADXSTMF stmf = stm;
+
+    ADXSTM_StopNw(stm);
+    adxstm_lock();
+    if (stmf->bound == 1) {
+        stmf->release_req = 1;
+    }
+    stmf->bind_req = 0;
+    adxstm_unlock();
+}
+
+void ADXSTM_ReleaseFile(ADXSTM stm) {
+    adxstm_enter();
+    adxstm_ReleaseFile(stm);
+    adxstm_leave();
+}
+
+static void adxstm_ReleaseFile(ADXSTM stm) {
+    ADXSTMF stmf = stm;
+
+    ADXSTM_Stop(stm);
+    ADXSTM_ReleaseFileNw(stm);
+    while (1) {
+        if (stmf->bound == 0) {
+            break;
+        }
+        ADXT_ExecFsSvr();
+    }
+}
+
+Sint32 ADXSTM_GetStat(ADXSTM stm) {
+    Sint32 ret;
+
+    adxstm_enter();
+    ret = adxstm_GetStat(stm);
+    adxstm_leave();
+    return ret;
+}
+
+/* ADXSTM_STAT_* */
+static Sint32 adxstm_GetStat(ADXSTM stm) {
+    ADXSTMF stmf = stm;
+
+    return stmf->stat;
+}
+
+Sint32 ADXSTM_Seek(ADXSTM stm, Sint32 ofst) {
+    Sint32 ret;
+
+    adxstm_enter();
+    ret = adxstm_Seek(stm, ofst);
+    adxstm_leave();
+    return ret;
+}
+
+/* The next sector to load, counted from the start of the bound part. Returns it, not above the
+ * end. */
+static Sint32 adxstm_Seek(ADXSTM stm, Sint32 ofst) {
+    ADXSTMF stmf = stm;
+
+    stmf->pos = ofst;
+    if (stmf->pos > stmf->fnsct) {
+        stmf->pos = stmf->fnsct;
+    }
+    return stmf->pos;
+}
+
+Sint32 ADXSTM_Tell(ADXSTM stm) {
+    Sint32 ret;
+
+    adxstm_enter();
+    ret = adxstm_Tell(stm);
+    adxstm_leave();
+    return ret;
+}
+
+static Sint32 adxstm_Tell(ADXSTM stm) {
+    ADXSTMF stmf = stm;
+
+    if (stmf->fp != NULL) {
+        return stmf->pos;
+    }
+    return 0;
+}
+
+void adxstm_start_sub(ADXSTM stm) {
+    ADXSTMF stmf = stm;
+
+    stmf->tbyte = 0;
+    stmf->errcnt = 0;
+    if (stmf->fnsct == 0) {
+        stmf->stat = ADXSTM_STAT_END;
+    } else {
+        stmf->stat = ADXSTM_STAT_EXEC;
+    }
+    stmf->rdflg = 0;
+    stmf->reqck.data = NULL;
+    stmf->reqck.len = 0;
+    stmf->start_req = 1;
+}
+
+Sint32 ADXSTM_Start(ADXSTM stm) {
+    Sint32 ret;
+
+    adxstm_enter();
+    ret = adxstm_Start(stm);
+    adxstm_leave();
+    return ret;
+}
+
+static Sint32 adxstm_Start(ADXSTM stm) {
+    ADXSTMF stmf = stm;
+
+    ADXCRS_Lock();
+    adxstm_start_sub(stm);
+    stmf->lim_nsct = ADXSTM_NSCT_INF;
+    ADXCRS_Unlock();
     return 1;
+}
+
+Sint32 ADXSTM_Start2(ADXSTM stm, Sint32 nsct) {
+    Sint32 ret;
+
+    adxstm_enter();
+    ret = adxstm_Start2(stm, nsct);
+    adxstm_leave();
+    return ret;
+}
+
+/* Loads no more than nsct sectors. */
+static Sint32 adxstm_Start2(ADXSTM stm, Sint32 nsct) {
+    ADXSTMF stmf = stm;
+
+    ADXCRS_Lock();
+    adxstm_start_sub(stm);
+    stmf->lim_nsct = nsct;
+    ADXCRS_Unlock();
+    return 1;
+}
+
+void ADXSTM_StopNw(ADXSTM stm) {
+    adxstm_enter();
+    adxstm_StopNw(stm);
+    adxstm_leave();
+}
+
+static void adxstm_StopNw(ADXSTM stm) {
+    ADXSTMF stmf = stm;
+
+    adxstm_lock();
+    if (stmf->stat == ADXSTM_STAT_EXEC && stmf->rdflg == 1) {
+        stmf->stop_req = 1;
+        if (stmf->start_req == 1) {
+            stmf->start_req = 0;
+        }
+    } else {
+        stmf->stat = ADXSTM_STAT_PREP;
+    }
+    adxstm_unlock();
+}
+
+void ADXSTM_Stop(ADXSTM stm) {
+    adxstm_enter();
+    adxstm_Stop(stm);
+    adxstm_leave();
+}
+
+static void adxstm_Stop(ADXSTM stm) {
+    ADXSTMF stmf = stm;
+
+    if (stmf->fp != NULL && stmf->release_req == 0) {
+        cvFsStopTr(stmf->fp);
+    }
+    adxstm_lock();
+    stmf->stat = ADXSTM_STAT_PREP;
+    stmf->rdflg = 0;
+    stmf->reqck.data = NULL;
+    adxstm_unlock();
+    ADXSTM_StopNw(stm);
+    do {
+        ADXT_ExecFsSvr();
+    } while (stmf->stat != ADXSTM_STAT_PREP || stmf->reqck.data != NULL);
+}
+
+void ADXSTM_EntryEosFunc(ADXSTM stm, void (*func)(void *obj), void *obj) {
+    adxstm_enter();
+    adxstm_EntryEosFunc(stm, func, obj);
+    adxstm_leave();
+}
+
+/* The function is called when the sector of ADXSTM_SetEos is reached. */
+static void adxstm_EntryEosFunc(ADXSTM stm, void (*func)(void *obj), void *obj) {
+    ADXSTMF stmf = stm;
+
+    stmf->eosfunc = func;
+    stmf->eosobj = obj;
+}
+
+void ADXSTM_SetEos(ADXSTM stm, Sint32 esct) {
+    adxstm_enter();
+    adxstm_SetEos(stm, esct);
+    adxstm_leave();
+}
+
+/* A negative number stands for the end of the bound part. */
+static void adxstm_SetEos(ADXSTM stm, Sint32 esct) {
+    ADXSTMF stmf = stm;
+
+    if (esct >= 0) {
+        stmf->esct = esct;
+    } else {
+        stmf->esct = stmf->fnsct;
+    }
+}
+
+void adxstm_sj_internal_error(void) {
+    adxstm_sj_internal_error_cnt++;
+}
+
+/* ADXSTM_STAT_EXEC: passes on what a read has brought, or starts the next one when the joint has
+ * less than minsize bytes. It never reads across the sector of ADXSTM_SetEos, so that eosfunc can
+ * change the position there. */
+void adxstmf_stat_exec(ADXSTMF stmf) {
+    SJ sj;
+    Sint32 stat;
+    Sint32 rbyte;
+    Sint32 fnsct;
+    Sint32 nsct;
+    Sint32 n;
+    SJCK ck;
+    SJCK ck2;
+    SJCK rdck;
+
+    sj = stmf->sj;
+    stat = cvFsGetStat(stmf->fp);
+    adxstm_lock();
+    if (stmf->rdflg == 1) {
+        if (stat == CVE_FS_ST_COMPLETE) {
+            stmf->rdflg = 0;
+            adxstm_unlock();
+            rbyte = stmf->reqsct * ADXSTM_SCT_SIZE;
+            SJ_SplitChunk(&stmf->reqck, rbyte, &ck, &ck2);
+            SJ_PutChunk(sj, SJ_LIN_DATA, &ck);
+            SJ_UngetChunk(sj, SJ_LIN_FREE, &ck2);
+            stmf->pos += stmf->reqsct;
+            stmf->tbyte += rbyte;
+            stmf->reqck.data = NULL;
+            stmf->reqck.len = 0;
+            fnsct = stmf->fnsct;
+            if (stmf->pos == stmf->esct && stmf->eosfunc != NULL) {
+                stmf->eosfunc(stmf->eosobj);
+            }
+            if (stmf->pos >= fnsct) {
+                stmf->stat = ADXSTM_STAT_END;
+            } else if ((Uint32)stmf->tbyte / ADXSTM_SCT_SIZE >= stmf->lim_nsct &&
+                       stmf->lim_nsct < ADXSTM_NSCT_INF) {
+                stmf->stat = ADXSTM_STAT_END;
+            }
+            stmf->errcnt = 0;
+        } else if (stat == CVE_FS_ST_ERR) {
+            stmf->rdflg = 0;
+            adxstm_unlock();
+            SJ_UngetChunk(sj, SJ_LIN_FREE, &stmf->reqck);
+            stmf->reqck.data = NULL;
+            stmf->reqck.len = 0;
+            if (adxstmf_num_rtry >= 0 && stmf->errcnt > adxstmf_num_rtry) {
+                stmf->stat = ADXSTM_STAT_ERROR;
+            } else if (stmf->errcnt < 0x7FFFFFFF) {
+                stmf->errcnt++;
+            }
+        } else {
+            adxstm_unlock();
+        }
+        return;
+    }
+    stmf->rdflg = 1;
+    stmf->reqck.data = NULL;
+    stmf->reqck.len = 0;
+    adxstm_unlock();
+    if (stmf->pause == 1 || stmf->stop_req == 1) {
+        stmf->rdflg = 0;
+        return;
+    }
+    if (stmf->fnsct == 0) {
+        stmf->rdflg = 0;
+        stmf->reqsct = 0;
+        stmf->stat = ADXSTM_STAT_END;
+        return;
+    }
+    if (sj == NULL || sj->vtbl == NULL) {
+        stmf->rdflg = 0;
+        adxstm_sj_internal_error();
+        return;
+    }
+    if (stmf->buf_size - SJ_GetNumData(sj, SJ_LIN_FREE) >= stmf->minsize) {
+        stmf->rdflg = 0;
+        return;
+    }
+    SJ_GetChunk(sj, SJ_LIN_FREE, stmf->maxsize, &rdck);
+    n = rdck.len / ADXSTM_SCT_SIZE;
+    n = ADXSTM_MIN(n, stmf->esct - stmf->pos);
+    n = ADXSTM_MIN(n, stmf->fnsct - stmf->pos);
+    nsct = ADXSTM_MIN(n, stmf->rdsct);
+    cvFsSeek(stmf->fp, stmf->fofst + stmf->pos, CVE_FS_SK_SET);
+    if (stmf->lim_nsct != ADXSTM_NSCT_INF) {
+        n = stmf->lim_nsct - stmf->tbyte / ADXSTM_SCT_SIZE;
+        if (nsct < n) {
+            n = nsct;
+        }
+        nsct = n;
+    }
+    stmf->reqsct = cvFsReqRd(stmf->fp, nsct, rdck.data);
+    stmf->reqck.data = rdck.data;
+    stmf->reqck.len = rdck.len;
+    if (stmf->reqsct <= 0) {
+        SJ_UngetChunk(sj, SJ_LIN_FREE, &stmf->reqck);
+        stmf->reqck.data = NULL;
+        stmf->reqck.len = 0;
+        stmf->rdflg = 0;
+        if (cvFsGetStat(stmf->fp) == CVE_FS_ST_ERR) {
+            if (adxstmf_num_rtry >= 0 && stmf->errcnt > adxstmf_num_rtry) {
+                stmf->stat = ADXSTM_STAT_ERROR;
+            } else if (stmf->errcnt < 0x7FFFFFFF) {
+                stmf->errcnt++;
+            }
+        }
+    }
+}
+
+/* Does what was asked for as soon as no read is running, then goes on loading. The bound part of a
+ * file is cut off at its end. */
+void ADXSTMF_ExecHndl(ADXSTMF stmf) {
+    CVFS fp;
+    Sint32 fnsct;
+    Sint32 fsize;
+
+    if (stmf->rdflg == 0) {
+        if (stmf->stop_req == 1) {
+            stmf->stop_req = 0;
+            if (stmf->start_req == 0) {
+                stmf->stat = ADXSTM_STAT_PREP;
+            }
+        }
+        if (stmf->release_req == 1) {
+            fp = stmf->fp;
+            if (fp != NULL) {
+                stmf->fp = NULL;
+                cvFsClose(fp);
+            }
+            stmf->release_req = 0;
+            stmf->bound = 0;
+        }
+        adxstm_lock();
+        if (stmf->bind_req == 1) {
+            stmf->bound = 1;
+            adxstm_unlock();
+            if (stmf->fp == NULL) {
+                fp = cvFsOpen(stmf->fname, stmf->dir, CVE_FS_OP_READ);
+                stmf->fp = fp;
+                if (fp == NULL) {
+                    ADXERR_CallErrFunc2("E02110501 adxstmf_stat_exec: can't open ", stmf->fname);
+                    stmf->stat = ADXSTM_STAT_ERROR;
+                    stmf->bound = 0;
+                    stmf->bind_req = 0;
+                    return;
+                }
+                cvFsSeek(stmf->fp, 0, CVE_FS_SK_END);
+                fnsct = cvFsTell(stmf->fp);
+                if (stmf->dir == NULL) {
+                    fsize = cvFsGetFileSize(stmf->fname);
+                } else {
+                    fsize = fnsct * ADXSTM_SCT_SIZE;
+                }
+                cvFsSeek(stmf->fp, 0, CVE_FS_SK_SET);
+                if (stmf->fsize == ADXSTM_NSCT_INF * ADXSTM_SCT_SIZE) {
+                    stmf->fsize = fsize;
+                    stmf->fnsct = fnsct;
+                }
+                if (stmf->fofst > fnsct) {
+                    stmf->fofst = fnsct;
+                }
+                if (stmf->fnsct + stmf->fofst > fnsct) {
+                    stmf->fnsct = fnsct - stmf->fofst;
+                    stmf->fsize = stmf->fnsct * ADXSTM_SCT_SIZE;
+                }
+                ADXSTM_Seek(stmf, 0);
+                stmf->bind_req = 0;
+            }
+        } else {
+            adxstm_unlock();
+        }
+        if (stmf->start_req == 1) {
+            stmf->start_req = 0;
+        }
+    }
+    if (stmf->stat == ADXSTM_STAT_EXEC && stmf->bound == 1) {
+        adxstmf_stat_exec(stmf);
+    }
+}
+
+void ADXSTM_ExecServer(void) {
+    adxstm_enter();
+    adxstm_ExecServer();
+    adxstm_leave();
+}
+
+static void adxstm_ExecServer(void) {
+    Sint32 no;
+
+    if (adxstm_test_and_set(&adxstmf_execsvr_flg) == 0) {
+        return;
+    }
+    for (no = 0; no < ADXSTM_MAX_OBJ; no++) {
+        if (adxstmf_obj[no].used == 1) {
+            ADXSTMF_ExecHndl(&adxstmf_obj[no]);
+        }
+    }
+    adxstmf_execsvr_flg = 0;
+}
+
+void ADXSTM_ExecFsSvr(void) {
+    adxstm_enter();
+    adxstm_ExecFsSvr();
+    adxstm_leave();
+}
+
+static void adxstm_ExecFsSvr(void) {
+    cvFsExecServer();
+}
+
+Sint32 ADXSTM_SetBufSize(ADXSTM stm, Sint32 min, Sint32 max) {
+    Sint32 ret;
+
+    adxstm_enter();
+    ret = adxstm_SetBufSize(stm, min, max);
+    adxstm_leave();
+    return ret;
+}
+
+/* Loads when the joint has less than min bytes, and no more than max bytes at once. */
+static Sint32 adxstm_SetBufSize(ADXSTM stm, Sint32 min, Sint32 max) {
+    ADXSTMF stmf = stm;
+
+    stmf->minsize = min;
+    stmf->maxsize = max;
+    return 1;
+}
+
+Sint32 ADXSTM_SetReqRdSize(ADXSTM stm, Sint32 sct) {
+    Sint32 ret;
+
+    adxstm_enter();
+    ret = adxstm_SetReqRdSize(stm, sct);
+    adxstm_leave();
+    return ret;
+}
+
+/* Loads no more than sct sectors at once. */
+static Sint32 adxstm_SetReqRdSize(ADXSTM stm, Sint32 sct) {
+    ADXSTMF stmf = stm;
+
+    stmf->rdsct = sct;
+    return 1;
+}
+
+/* The linker dropped this function, the next one and ADXSTM_OpenCvfs together with the functions of
+ * adx_fs.c that call them. (PS2 0x143C80) */
+Sint32 ADXSTM_GetFileLen(ADXSTM stm) {
+    Sint32 ret;
+
+    adxstm_enter();
+    ret = adxstm_GetFileLen(stm);
+    adxstm_leave();
+    return ret;
+}
+
+/* Size of the bound part in bytes. */
+static Sint32 adxstm_GetFileLen(ADXSTM stm) {
+    ADXSTMF stmf = stm;
+
+    return stmf->fsize;
+}
+
+/* (PS2 0x143CC0) */
+Sint32 ADXSTM_GetFileSct(ADXSTM stm) {
+    Sint32 ret;
+
+    adxstm_enter();
+    ret = adxstm_GetFileSct(stm);
+    adxstm_leave();
+    return ret;
+}
+
+/* Size of the bound part in sectors. */
+static Sint32 adxstm_GetFileSct(ADXSTM stm) {
+    ADXSTMF stmf = stm;
+
+    return stmf->fnsct;
+}
+
+void ADXSTM_SetPause(ADXSTM stm, Sint32 sw) {
+    adxstm_enter();
+    adxstm_SetPause(stm, sw);
+    adxstm_leave();
+}
+
+/* 1: starts no more reads. */
+static void adxstm_SetPause(ADXSTM stm, Sint32 sw) {
+    ADXSTMF stmf = stm;
+
+    stmf->pause = sw;
+}
+
+void ADXSTM_SetSj(ADXSTM stm, SJ sj) {
+    adxstm_enter();
+    adxstm_SetSj(stm, sj);
+    adxstm_leave();
+}
+
+/* The new joint is filled whenever it has room. */
+static void adxstm_SetSj(ADXSTM stm, SJ sj) {
+    ADXSTMF stmf = stm;
+
+    stmf->sj = sj;
+    ADXCRS_Lock();
+    stmf->buf_size = SJ_GetNumData(sj, SJ_LIN_FREE) + SJ_GetNumData(sj, SJ_LIN_DATA);
+    ADXCRS_Unlock();
+    stmf->minsize = stmf->maxsize = stmf->buf_size;
+}
+
+/* (PS2 0x1441B0) */
+void ADXSTM_OpenCvfs(ADXSTM stm) {
+    adxstm_enter();
+    adxstm_OpenCvfs(stm);
+    adxstm_leave();
+}
+
+/* Opens the bound file again if it is closed. */
+static void adxstm_OpenCvfs(ADXSTM stm) {
+    ADXSTMF stmf = stm;
+
+    if (stmf->fname == NULL || stmf->fp != NULL) {
+        return;
+    }
+    stmf->bind_req = 1;
+    do {
+        if (adxstm_test_and_set(&adxstmf_execsvr_flg) == 1) {
+            ADXSTMF_ExecHndl(stmf);
+            adxstmf_execsvr_flg = 0;
+        }
+    } while (stmf->bind_req != 0);
 }

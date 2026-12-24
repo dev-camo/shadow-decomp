@@ -1,17 +1,12 @@
-/* CRI SFA (streamed file archive) module stub (adx_sfa.c): only the reference counter survives.
- *
- * Source from the RE4 GameCube decompilation. The rest of the 8-byte .bss slot is padding.
- */
-#include "CRI/cri_xpt.h"
+/* CRI SFA (adx_sfa.c): counts how often it is started for the sound of movies (sfd_adxt.c). */
+#include "CRI/adx_t.h"
 
-static Sint32 sfa_init_cnt;
+Sint32 sfa_init_cnt = 0;
 
-/* Decrements the SFA user count. */
-void SFA_Finish(void) {
-    sfa_init_cnt--;
-}
-
-/* Increments the SFA user count. */
 void SFA_Init(void) {
     sfa_init_cnt++;
+}
+
+void SFA_Finish(void) {
+    sfa_init_cnt--;
 }

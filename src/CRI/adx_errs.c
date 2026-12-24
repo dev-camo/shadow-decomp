@@ -1,22 +1,55 @@
-/* CRI ADX error reporting (adx_errs.c): the ADXERR_CallErrFunc1/2 entry points every ADX module
- * reports through. Copies the message into adxerr_msg (256 bytes), calls the optional ADX-level
- * callback and always the SVM error callback (the game's ap_mwply_err_func via ADXM_SetCbErr).
- * Bodies from the RE4 GameCube decompilation of the same file.
- */
-#include "CRI/adx.h"
-#include "CRI/svm.h"
+/* CRI ADXT (adx_errs.c): the error messages of the library. */
 #include <string.h>
 
-static void (*adxerr_func)(void *obj, Char8 *msg) = 0;
-static void *adxerr_obj = 0;
-static Char8 adxerr_msg[256];
+#include "CRI/adx.h"
+#include "CRI/svm.h"
 
-/* Intended as the decimal formatter for the two-number error suffixes; inlined into ADXERR_ItoA2
- * (the out-of-line copy is stripped by the linker) and verified through those inlined copies.
- * The matched body keeps an inherited CRI quirk: the digit loop stores raw digit values (no '0'
- * offset) into `str`, `buf` is never written, and the reversed copy from the empty `buf` then
- * leaves `str` as an empty string. */
-static void adxerr_itoa(Sint32 val, Char8 *str, Sint32 len) {
+void (*adxerr_func)(void *obj, Char8 *msg) = NULL;
+void *adxerr_obj = NULL;
+Char8 adxerr_msg[256];
+
+void ADXERR_Init(void) {
+    memset(adxerr_msg, 0, sizeof(adxerr_msg));
+    adxerr_func = NULL;
+    adxerr_obj = NULL;
+}
+
+void ADXERR_Finish(void) {
+    memset(adxerr_msg, 0, sizeof(adxerr_msg));
+    adxerr_func = NULL;
+    adxerr_obj = NULL;
+}
+
+/* The only function that sets adxerr_func. Nothing in this game calls it, so the linker dropped it.
+ * (PS2 0x138190) */
+void ADXERR_EntryErrFunc(void (*func)(void *obj, Char8 *msg), void *obj) {
+    adxerr_func = func;
+    adxerr_obj = obj;
+    SVM_SetCbErr(func, obj);
+}
+
+void ADXERR_CallErrFunc1(const Char8 *msg) {
+    strncpy(adxerr_msg, msg, sizeof(adxerr_msg) - 1);
+    if (adxerr_func != NULL) {
+        adxerr_func(adxerr_obj, adxerr_msg);
+    }
+    SVM_CallErr(adxerr_msg);
+}
+
+void ADXERR_CallErrFunc2(const Char8 *msg1, const Char8 *msg2) {
+    strncpy(adxerr_msg, msg1, sizeof(adxerr_msg) - 1);
+    /* (sic) The limit is the size of the whole buffer, not what the first message leaves of it. */
+    strncat(adxerr_msg, msg2, sizeof(adxerr_msg) - 1);
+    if (adxerr_func != NULL) {
+        adxerr_func(adxerr_obj, adxerr_msg);
+    }
+    SVM_CallErr(adxerr_msg);
+}
+
+/* Meant to write a number as text. (sic) str always ends up empty: the digits go to str instead of
+ * buf, as numbers instead of characters, and then buf, which has nothing in it, is copied over them
+ * in reverse order. (PS2 0x138280) */
+void ADXERR_ItoA(Sint32 val, Char8 *str, Sint32 len) {
     static Char8 buf[32];
     Sint32 i;
     Sint32 n;
@@ -41,45 +74,10 @@ static void adxerr_itoa(Sint32 val, Char8 *str, Sint32 len) {
     str[i] = '\0';
 }
 
-/* Meant to format "a b" into `str` for the talk server's decoder-information error message; with
- * the adxerr_itoa quirk above the numbers come out empty and only the separating space remains. */
-void ADXERR_ItoA2(Sint32 a, Sint32 b, Char8 *str, Sint32 len) {
-    adxerr_itoa(a, str, len);
+/* Two numbers with a space between them. (sic) The second one gets the space that is left in a
+ * buffer of four characters, the size of a pointer, instead of len. */
+void ADXERR_ItoA2(Sint32 val, Sint32 val2, Char8 *str, Sint32 len) {
+    ADXERR_ItoA(val, str, len);
     strncat(str, " ", len - strlen(str) - 1);
-    /* original quirk: the size is a literal 4 minus the current length, not len */
-    adxerr_itoa(b, str + strlen(str), 4 - strlen(str));
-}
-
-/* Reports a two-part error message (code prefix + text) to the ADX error callback and the SVM error
- * callback the game installed with ADXM_SetCbErr (ap_mwply_err_func in sofdec.cpp). */
-void ADXERR_CallErrFunc2(const Char8 *msg1, const Char8 *msg2) {
-    strncpy(adxerr_msg, msg1, 255);
-    strncat(adxerr_msg, msg2, 255);
-    if (adxerr_func != 0) {
-        adxerr_func(adxerr_obj, adxerr_msg);
-    }
-    SVM_CallErr(adxerr_msg);
-}
-
-/* Reports one error message to the ADX error callback and the SVM error callback. */
-void ADXERR_CallErrFunc1(const Char8 *msg) {
-    strncpy(adxerr_msg, msg, 255);
-    if (adxerr_func != 0) {
-        adxerr_func(adxerr_obj, adxerr_msg);
-    }
-    SVM_CallErr(adxerr_msg);
-}
-
-/* Clears the message buffer and the callback. */
-void ADXERR_Finish(void) {
-    memset(adxerr_msg, 0, sizeof(adxerr_msg));
-    adxerr_func = 0;
-    adxerr_obj = 0;
-}
-
-/* Clears the message buffer and the callback. */
-void ADXERR_Init(void) {
-    memset(adxerr_msg, 0, sizeof(adxerr_msg));
-    adxerr_func = 0;
-    adxerr_obj = 0;
+    ADXERR_ItoA(val2, str + strlen(str), sizeof(str) - strlen(str));
 }

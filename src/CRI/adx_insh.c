@@ -1,58 +1,45 @@
-/* CRI ADXT: header insertion for the SFA (streamed file archive) format (adx_insh.c). Builds a
- * temporary ADXSJE joint encoder over two dummy memory joints, runs it once to synthesise an SFA
- * header into adxt_hdbuf and copies that header in front of the handle's decoder input stream
- * joint. Body from the RE4 GameCube decompilation of the same file. */
+/* CRI ADXT (adx_insh.c): puts a header in front of sound data that has none. */
 #include <string.h>
 
 #include "CRI/sj.h"
 #include "CRI/adx_sje.h"
 #include "CRI/adx_t.h"
 
-static Uint8 adxt_dmybuf[0x40];
-static Uint8 adxt_hdbuf[0x400];
+Sint8 adxt_hdbuf[0x400];
+Sint8 adxt_dmybuf[0x40];
 
-/* Matching workaround: stand-in for a function the linker stripped from the game. The body is not
- * the original's. It refers to adxt_dmybuf before ADXT_InsertHdrSfa refers to adxt_hdbuf; storing
- * the address keeps the reference. Without it the .bss objects land in the first-reference order
- * of the surviving functions (measured by compiling without it). Revisit when the stripped code is
- * known. */
-static void adxinsh_BssOrder(void **out) {
-    out[0] = adxt_dmybuf;
-}
-
-/* Generates an SFA header with the ADXSJE encoder configured by (a, b, c) and pushes it into the
- * handle's input stream joint ahead of the stream data; spins forever if the header does not
- * fit. */
-void ADXT_InsertHdrSfa(ADXT_OBJ *adxt, Sint32 a, Sint32 b, Sint32 c) {
+/* Has the encoder (adx_sje.c) make the header, for which it gets no samples, and puts it into the
+ * decoder's input. Never returns when the encoder makes none or the input has no room. */
+void ADXT_InsertHdrSfa(ADXT adxt, Sint32 nch, Sint32 sfreq, Sint32 nsmpl) {
     SJ sjs[2];
     SJCK ck;
     SJCK ck2;
     SJ sjo;
     SJ sji;
-    void *sje;
+    ADXSJE sje;
 
     ADXSJE_Init();
-    sjo = SJRBF_Create(adxt_hdbuf, 0x400, 0);
-    sjs[0] = SJMEM_Create(adxt_dmybuf, 0x20);
-    sjs[1] = SJMEM_Create(adxt_dmybuf + 0x20, 0x20);
+    sjo = SJRBF_Create(adxt_hdbuf, sizeof(adxt_hdbuf), 0);
+    sjs[0] = SJMEM_Create(&adxt_dmybuf[0], sizeof(adxt_dmybuf) / 2);
+    sjs[1] = SJMEM_Create(&adxt_dmybuf[sizeof(adxt_dmybuf) / 2], sizeof(adxt_dmybuf) / 2);
     sji = adxt->sji;
     sje = ADXSJE_Create(2, sjs, sjo);
-    ADXSJE_SetConfigSfa(sje, a, b, c);
+    ADXSJE_SetConfigSfa(sje, nch, sfreq, nsmpl);
     ADXSJE_Start(sje);
     ADXSJE_ExecServer();
-    SJ_GetChunk(sjo, 1, 0x400, &ck);
+    SJ_GetChunk(sjo, SJ_LIN_DATA, sizeof(adxt_hdbuf), &ck);
     if (ck.len == 0) {
         for (;;) {
         }
     }
-    SJ_GetChunk(sji, 0, ck.len, &ck2);
+    SJ_GetChunk(sji, SJ_LIN_FREE, ck.len, &ck2);
     if (ck2.len < ck.len) {
         for (;;) {
         }
     }
     memcpy(ck2.data, ck.data, ck.len);
-    SJ_PutChunk(sjo, 0, &ck);
-    SJ_PutChunk(sji, 1, &ck2);
+    SJ_PutChunk(sjo, SJ_LIN_FREE, &ck);
+    SJ_PutChunk(sji, SJ_LIN_DATA, &ck2);
     ADXSJE_Stop(sje);
     ADXSJE_Destroy(sje);
     SJ_Destroy(sjo);
