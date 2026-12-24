@@ -56,8 +56,7 @@ typedef struct RpWorldChunkInfoSector {
 CHECK_SIZEOF(RpWorldChunkInfoSector, 0x2C);
 
 /* the world stream module's registration, then the rights read from the last world and world
- * sector streams: the plugin that owns the pipeline and its data, declared in reverse address order
- * (the compiler places them in .sbss last first) */
+ * sector streams: the plugin that owns the pipeline and its data */
 static RwModuleInfo binWorldModule;
 static RwUInt32 lastSeenWorldRightsPluginId; /* world pipeline plugin */
 static RwUInt32 lastSeenWorldExtraData;      /* world pipeline plugin data */

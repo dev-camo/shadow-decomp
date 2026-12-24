@@ -3,12 +3,11 @@
 #include "rw/rpworld.h"
 #include <dolphin/gx.h>
 
-static RpGameCubeVtxFmt _RpDlVtxFmtDefault; /* the default vertex format */
+RwInt32 _rpDlGeomVtxFmtOffset = 0;  /* geometry plugin offset of the vertex format */
+RwInt32 _rpDlWorldVtxFmtOffset = 0; /* world plugin offset of the vertex format */
 
-/* declared in reverse address order (the compiler places them in .sbss last first) */
-static RwModuleInfo _RpVtxFmtModule; /* the vertex format module */
-RwInt32 _rpDlWorldVtxFmtOffset;      /* world plugin offset of the vertex format */
-RwInt32 _rpDlGeomVtxFmtOffset;       /* geometry plugin offset of the vertex format */
+static RwModuleInfo _RpVtxFmtModule;        /* the vertex format module */
+static RpGameCubeVtxFmt _RpDlVtxFmtDefault; /* the default vertex format */
 
 /* Sets the GX vertex descriptors, formats and arrays of a mesh's instanced data */
 void _rwDlVtxFmtSetup(RpGameCubeVtxFmt *fmt, RxGameCubePipeData *pipeData) {

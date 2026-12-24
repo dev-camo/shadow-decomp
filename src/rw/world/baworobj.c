@@ -86,6 +86,13 @@ CHECK_SIZEOF(WorldObjGlobals, 0xC);
         RwFreeListFree(WORLDOBJGLOBAL(lightTieFreeList), (tie));                                   \
     } while (0)
 
+static RwInt32 cameraExtOffset = 0; /* camera plugin offset */
+static RwInt32 atomicExtOffset = 0; /* atomic plugin offset */
+static RwInt32 clumpExtOffset = 0;  /* clump plugin offset */
+static RwInt32 lightExtOffset = 0;  /* light plugin offset */
+
+static RwModuleInfo worldObjModule;
+
 static RwFreeList _rpTieFreeList;
 static RwFreeList _rpLightTieFreeList;
 
@@ -94,13 +101,6 @@ static RwInt32 _rpTieFreeListPreallocBlocks = 1;  /* tie free list blocks to pre
 static RwInt32 _rpLightTieFreeListBlockSize = 32; /* light tie free list entries per block */
 /* light tie free list blocks to preallocate */
 static RwInt32 _rpLightTieFreeListPreallocBlocks = 1;
-
-/* declared in reverse address order (the compiler places them in .sbss last first) */
-static RwModuleInfo worldObjModule;
-static RwInt32 lightExtOffset;  /* light plugin offset */
-static RwInt32 clumpExtOffset;  /* clump plugin offset */
-static RwInt32 atomicExtOffset; /* atomic plugin offset */
-static RwInt32 cameraExtOffset; /* camera plugin offset */
 
 /* engine plugin constructor: the tie free lists */
 static void *WorldObjectOpen(void *instance, RwInt32 offset, RwInt32 size) {

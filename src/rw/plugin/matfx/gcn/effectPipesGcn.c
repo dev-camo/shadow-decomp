@@ -20,10 +20,9 @@ static struct {
 } FXStateCache;
 CHECK_SIZEOF(FXStateCache, 0xC);
 
-/* declared in reverse address order (the compiler places them in .sbss last first) */
-static RxPipeline *_RpMatFXWorldSectorPipe; /* the world sector pipeline */
-static RxPipeline *_RpMatFXAtomicPipe;      /* the atomic pipeline */
-RpGameCubeVtxFmt *_rpGCMatFXVtxFmtNBT;
+RpGameCubeVtxFmt *_rpGCMatFXVtxFmtNBT = NULL;
+static RxPipeline *_RpMatFXAtomicPipe = NULL;      /* the atomic pipeline */
+static RxPipeline *_RpMatFXWorldSectorPipe = NULL; /* the world sector pipeline */
 
 /* The compiler expanded six of this file's static functions where they are called:
  * _rxGCChannelLightingSetup, _rxGCTevDefaultSetup, ProjectionMatrixInit,

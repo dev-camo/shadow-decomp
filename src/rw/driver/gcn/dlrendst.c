@@ -8,10 +8,11 @@
 /* The render state cache */
 _rwDlStateCache _RwDlStateCache;
 
-/* The texture 2D immediate mode draws with and a white 4x4 raster (inferred use); declared in
- * reverse address order, as .sbss is laid out */
-RwTexture *_RwDlTexture;
-RwRaster *_RwDlRasterWhite;
+/* A white 4x4 raster (inferred use) */
+RwRaster *_RwDlRasterWhite = NULL;
+
+/* The texture 2D immediate mode draws with */
+RwTexture *_RwDlTexture = NULL;
 
 /* The GX fog type of each RenderWare fog type */
 static GXFogType _RwDlFogConvTable[4] = {GX_FOG_NONE, GX_FOG_LIN, GX_FOG_EXP, GX_FOG_EXP2};
