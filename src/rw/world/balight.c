@@ -72,9 +72,9 @@ RpLight *RpLightSetColor(RpLight *light, const RwRGBAReal *color) {
 
 /* The cone angle of a spot light, in radians */
 RwReal RpLightGetConeAngle(const RpLight *light) {
-    RwReal result;
+    RwReal result = -light->minusCosAngle;
 
-    RwACosMacro(result, -light->minusCosAngle);
+    RwACosMacro(result, result);
     return result;
 }
 

@@ -2,6 +2,7 @@
 #define RW_RPHANIM_H
 
 #include "rw/rtanim.h"
+#include "rw/rtquat.h"
 #include "layout_check.h"
 
 /* RenderWare hierarchical animation (plugin ID 0x11E): the standard keyframes and the hierarchies
@@ -11,13 +12,6 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-/* A quaternion */
-typedef struct RtQuat {
-    /* 0x0 */ RwV3d imag;
-    /* 0xC */ RwReal real;
-} RtQuat;
-CHECK_SIZEOF(RtQuat, 0x10);
 
 /* A standard keyframe: a rotation and translation at a time, after the frame it follows on the
  * same node (0x24 bytes) */
@@ -97,17 +91,15 @@ RwInt32 RpHAnimFrameGetID(RwFrame *frame);
 RwBool RpHAnimPluginAttach(void);
 
 /* the keyframe scheme */
-void RpHAnimKeyFrameApply(RwMatrix *pMatrix, RpHAnimInterpFrame *pVoidIFrame);
-void RpHAnimKeyFrameInterpolate(RpHAnimInterpFrame *pVoidOut, RpHAnimKeyFrame *pVoidIn1,
-                                RpHAnimKeyFrame *pVoidIn2, RwReal time, void *customData);
-void RpHAnimKeyFrameBlend(RpHAnimInterpFrame *pVoidOut, RpHAnimInterpFrame *pVoidIn1,
-                          RpHAnimInterpFrame *pVoidIn2, RwReal fAlpha);
+void RpHAnimKeyFrameApply(void *pMatrix, void *pVoidIFrame);
+void RpHAnimKeyFrameInterpolate(void *pVoidOut, void *pVoidIn1, void *pVoidIn2, RwReal time,
+                                void *customData);
+void RpHAnimKeyFrameBlend(void *pVoidOut, void *pVoidIn1, void *pVoidIn2, RwReal fAlpha);
 RtAnimAnimation *RpHAnimKeyFrameStreamRead(RwStream *stream, RtAnimAnimation *pAnimation);
 RwBool RpHAnimKeyFrameStreamWrite(const RtAnimAnimation *pAnimation, RwStream *stream);
 RwInt32 RpHAnimKeyFrameStreamGetSize(const RtAnimAnimation *animation);
-void RpHAnimKeyFrameMulRecip(RpHAnimKeyFrame *pVoidFrame, RpHAnimKeyFrame *pVoidStart);
-void RpHAnimKeyFrameAdd(RpHAnimKeyFrame *pVoidOut, RpHAnimKeyFrame *pVoidIn1,
-                        RpHAnimKeyFrame *pVoidIn2);
+void RpHAnimKeyFrameMulRecip(void *pVoidFrame, void *pVoidStart);
+void RpHAnimKeyFrameAdd(void *pVoidOut, void *pVoidIn1, void *pVoidIn2);
 
 #ifdef __cplusplus
 }
