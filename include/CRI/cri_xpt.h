@@ -15,9 +15,12 @@
  * sj_rbf.c do.
  *
  * On the GameCube the compiler expanded short functions in their callers, and the linker dropped
- * what nothing calls. Such a function is here when a function of this game contains or calls it, or
- * when it has left something behind: its messages, its constants or their order, or a variable that
- * nothing else sets. Its code follows the PlayStation 2 release.
+ * what nothing calls. Such a function is here only when
+ * - another function here calls it,
+ * - it has left something behind: its messages, its constants or their order, or a variable that
+ *   nothing else sets or reads, or
+ * - a function that has left something behind calls it, or it only passes its call on to one.
+ * Its code follows the PlayStation 2 release.
  */
 typedef unsigned char Uint8;
 typedef signed char Sint8;

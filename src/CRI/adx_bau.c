@@ -1,25 +1,25 @@
-/* CRI ADXB Sun AU (.snd) support (adx_bau.c): magic test, header parse and the per-tick decode
- * steps for u-law (table expansion), 8-bit and 16-bit linear PCM into the ADXB PCM ring. Selected
- * by ADXB_DecodeHeader / ADXB_ExecHndl for type 4. Body from the RE4 GameCube decompilation of the
- * same file. */
+/* CRI ADXB AU decoder (adx_bau.c): reads the header of a Sun AU file and copies its samples (u-law,
+ * 8 or 16 bits wide) into the decoder's output ring. */
 #include <string.h>
 
 #include "CRI/adx_b.h"
 
-#define AU_MAGIC1 0x0064732E /* ".sd" read little-endian */
-#define AU_MAGIC2 0x646E732E /* ".snd" */
+/* The magic words as little-endian numbers. */
+#define AU_SD 0x0064732E  /* ".sd" */
+#define AU_SND 0x646E732E /* ".snd" */
 
+/* Encodings in the header. */
 #define AU_ENC_ULAW 1
 #define AU_ENC_PCM8 2
 #define AU_ENC_PCM16 3
 
-void ADXB_ExecOneAuUlaw(ADXB adxb);
-void ADXB_ExecOneAu8(ADXB adxb);
-void ADXB_ExecOneAu16(ADXB adxb);
-Uint8 *AU_GetInfo(Uint8 *buf, Sint32 bsize, Sint32 *sfreq, Sint32 *nch, Sint32 *bps, Sint32 *nsmpl,
-                  Sint32 *type);
+/* ADX_BASIC.cdctype of this file's decoders. */
+#define AU_CDC_PCM16 0
+#define AU_CDC_PCM8 1
+#define AU_CDC_ULAW 2
 
-Sint16 ulaw_exp_table[256] = {
+/* Linear value of each u-law code. */
+static Sint16 ulaw_exp_table[256] = {
     -32124, -31100, -30076, -29052, -28028, -27004, -25980, -24956, -23932, -22908, -21884, -20860,
     -19836, -18812, -17788, -16764, -15996, -15484, -14972, -14460, -13948, -13436, -12924, -12412,
     -11900, -11388, -10876, -10364, -9852,  -9340,  -8828,  -8316,  -7932,  -7676,  -7420,  -7164,
@@ -44,262 +44,273 @@ Sint16 ulaw_exp_table[256] = {
     24,     16,     8,      0,
 };
 
-/* Dispatches on the encoding recorded at header time (x9c 2 u-law, 1 8-bit, else 16-bit PCM). */
-void ADXB_ExecOneAu(ADXB adxb) {
-    if (adxb->x9c == 2) {
-        ADXB_ExecOneAuUlaw(adxb);
-    } else if (adxb->x9c == 1) {
-        ADXB_ExecOneAu8(adxb);
+/* Reads the big-endian header hdr. Returns the first sample, NULL if this is no AU header or an
+ * unknown encoding. */
+static void *AU_GetInfo(void *hdr, Sint32 hdrlen, Sint32 *sfreq, Sint32 *nch, Sint32 *bps,
+                        Sint32 *nsmpl, Sint32 *cdc) {
+    Uint8 *pdw = hdr;
+    Uint32 magic;
+    Sint32 hdr_size;
+    Sint32 data_size;
+    Uint32 encoding;
+
+    magic = LE32(pdw);
+    pdw += 4;
+    if (magic != AU_SD && magic != AU_SND) {
+        return NULL;
+    }
+    hdr_size = LE32(pdw);
+    hdr_size = SWAP32(hdr_size);
+    pdw += 4;
+    if (hdr_size > hdrlen) {
+        return NULL;
+    }
+    data_size = LE32(pdw);
+    data_size = SWAP32(data_size);
+    pdw += 4;
+    encoding = LE32(pdw);
+    encoding = SWAP32(encoding);
+    pdw += 4;
+    switch (encoding) {
+    case AU_ENC_ULAW:
+        *cdc = AU_CDC_ULAW;
+        *bps = 8;
+        break;
+    case AU_ENC_PCM8:
+        *cdc = AU_CDC_PCM8;
+        *bps = 8;
+        break;
+    case AU_ENC_PCM16:
+        *cdc = AU_CDC_PCM16;
+        *bps = 16;
+        break;
+    default:
+        return NULL;
+    }
+    *sfreq = LE32(pdw);
+    *sfreq = SWAP32(*sfreq);
+    pdw += 4;
+    *nch = LE32(pdw);
+    *nch = SWAP32(*nch);
+    pdw += 4;
+    /* (sic) Nothing checks the number of channels, which may be 0 in a bad header. */
+    if (*cdc == AU_CDC_ULAW) {
+        *nsmpl = data_size / *nch;
+    } else if (*cdc == AU_CDC_PCM8) {
+        *nsmpl = data_size / *nch;
+    } else if (*cdc == AU_CDC_PCM16) {
+        *nsmpl = data_size / 2 / *nch;
     } else {
-        ADXB_ExecOneAu16(adxb);
+        *nsmpl = 0x7FFF0000;
     }
+    return (Uint8 *)hdr + hdr_size;
 }
 
-/* Decode step for u-law AU: expands each byte through the u-law table into the PCM ring
- * (deinterleaving stereo), reports bytes consumed / samples produced. */
-void ADXB_ExecOneAuUlaw(ADXB adxb) {
-    Uint8 *inbuf;
-    Sint16 *out0;
-    Sint16 *out1;
-    Sint32 i;
-    Sint32 n;
-
-    inbuf = (Uint8 *)adxb->inbuf;
-    if (adxb->stat == ADXB_STAT_DECODE && ADXPD_GetStat(adxb->pd) == ADXPD_STAT_STOP) {
-        adxb->getwr_func(adxb->getwr_obj, &adxb->wr_pos, &adxb->wr_nsmpl, &adxb->wr_x70);
-        n = adxb->pcmbuf_nsmpl - adxb->wr_pos;
-        if (n > adxb->wr_nsmpl) {
-            n = adxb->wr_nsmpl;
-        }
-        if (n > adxb->inbuf_nsmpl) {
-            n = adxb->inbuf_nsmpl;
-        }
-        out0 = adxb->pcmbuf + adxb->wr_pos;
-        if (adxb->nch == 2) {
-            out1 = adxb->pcmbuf + (adxb->pcmbuf_chofst + adxb->wr_pos);
-            for (i = 0; i < n; i++) {
-                out0[i] = ulaw_exp_table[inbuf[i * 2]];
-                out1[i] = ulaw_exp_table[inbuf[i * 2 + 1]];
-            }
-        } else {
-            for (i = 0; i < n; i++) {
-                out0[i] = ulaw_exp_table[inbuf[i]];
-            }
-        }
-        adxb->dec_nsmpl = n;
-        adxb->dec_nbyte = n * adxb->nch;
-        adxb->stat = ADXB_STAT_WRITE;
-    }
-    if (adxb->stat == ADXB_STAT_WRITE) {
-        adxb->addwr_func(adxb->addwr_obj, adxb->dec_nbyte, adxb->dec_nsmpl);
-        adxb->stat = ADXB_STAT_DONE;
-    }
-}
-
-/* Decode step for 8-bit linear AU: samples scaled to 16 bits into the PCM ring. */
-void ADXB_ExecOneAu8(ADXB adxb) {
-    Sint8 *inbuf;
-    Sint16 *out0;
-    Sint16 *out1;
-    Sint32 i;
-    Sint32 n;
-
-    inbuf = (Sint8 *)adxb->inbuf;
-    if (adxb->stat == ADXB_STAT_DECODE && ADXPD_GetStat(adxb->pd) == ADXPD_STAT_STOP) {
-        adxb->getwr_func(adxb->getwr_obj, &adxb->wr_pos, &adxb->wr_nsmpl, &adxb->wr_x70);
-        n = adxb->pcmbuf_nsmpl - adxb->wr_pos;
-        if (n > adxb->wr_nsmpl) {
-            n = adxb->wr_nsmpl;
-        }
-        if (n > adxb->inbuf_nsmpl) {
-            n = adxb->inbuf_nsmpl;
-        }
-        out0 = adxb->pcmbuf + adxb->wr_pos;
-        if (adxb->nch == 2) {
-            out1 = adxb->pcmbuf + (adxb->pcmbuf_chofst + adxb->wr_pos);
-            for (i = 0; i < n; i++) {
-                out0[i] = (Uint8)inbuf[i * 2] << 8;
-                out1[i] = (Uint8)inbuf[i * 2 + 1] << 8;
-            }
-        } else {
-            for (i = 0; i < n; i++) {
-                out0[i] = (Uint8)inbuf[i] << 8;
-            }
-        }
-        adxb->dec_nsmpl = n;
-        adxb->dec_nbyte = n * adxb->nch;
-        adxb->stat = ADXB_STAT_WRITE;
-    }
-    if (adxb->stat == ADXB_STAT_WRITE) {
-        adxb->addwr_func(adxb->addwr_obj, adxb->dec_nbyte, adxb->dec_nsmpl);
-        adxb->stat = ADXB_STAT_DONE;
-    }
-}
-
-/* Copies 16-bit AU samples into the PCM ring with their two bytes swapped; interleaved stereo input
- * is split into the two channel buffers. */
-void ADXB_ExecOneAu16(ADXB adxb) {
-    Uint16 *inbuf;
-    Uint16 *out0;
-    Uint16 *out1;
-    Sint32 i;
-    Sint32 n;
-    Uint16 x;
-
-    inbuf = (Uint16 *)adxb->inbuf;
-    if (adxb->stat == ADXB_STAT_DECODE && ADXPD_GetStat(adxb->pd) == ADXPD_STAT_STOP) {
-        adxb->getwr_func(adxb->getwr_obj, &adxb->wr_pos, &adxb->wr_nsmpl, &adxb->wr_x70);
-        n = adxb->pcmbuf_nsmpl - adxb->wr_pos;
-        if (n > adxb->wr_nsmpl) {
-            n = adxb->wr_nsmpl;
-        }
-        if (n > adxb->inbuf_nsmpl) {
-            n = adxb->inbuf_nsmpl;
-        }
-        out0 = (Uint16 *)adxb->pcmbuf + adxb->wr_pos;
-        if (adxb->nch == 2) {
-            out1 = (Uint16 *)adxb->pcmbuf + (adxb->pcmbuf_chofst + adxb->wr_pos);
-            for (i = 0; i < n; i++) {
-                x = inbuf[i * 2];
-                out0[i] = (x << 8) | (x >> 8);
-                x = inbuf[i * 2 + 1];
-                out1[i] = (x << 8) | (x >> 8);
-            }
-        } else {
-            for (i = 0; i < n; i++) {
-                out0[i] = (inbuf[i] >> 8) | (inbuf[i] << 8);
-            }
-        }
-        adxb->dec_nsmpl = n;
-        adxb->dec_nbyte = adxb->nch * (n * 2);
-        adxb->stat = ADXB_STAT_WRITE;
-    }
-    if (adxb->stat == ADXB_STAT_WRITE) {
-        adxb->addwr_func(adxb->addwr_obj, adxb->dec_nbyte, adxb->dec_nsmpl);
-        adxb->stat = ADXB_STAT_DONE;
-    }
-}
-
-/* Reads the AU header (AU_GetInfo) into the handle: encoding, rate, channels, bits, sample count;
- * returns the data offset as the header length. */
-static Sint32 adxb_DecodeInfoAu(ADXB adxb, Uint8 *buf, Sint32 bsize, Sint16 *hdrlen, Sint32 *type) {
-    Sint32 sfreq;
-    Sint32 nch;
-    Sint32 bps;
-    Sint32 nsmpl;
-    Uint8 *p;
-
-    if (bsize < 8) {
-        *hdrlen = 0;
-        return -1;
-    }
-    p = AU_GetInfo(buf, bsize, &sfreq, &nch, &bps, &nsmpl, type);
-    if (p == 0) {
-        return -1;
-    }
-    *hdrlen = p - buf;
-    if (*hdrlen <= 0) {
-        return -1;
-    }
-    adxb->sfreq = sfreq;
-    adxb->nch = nch;
-    adxb->bps = bps;
-    adxb->total_nsmpl = nsmpl;
-    adxb->x0c = -1;
-    adxb->x0f = (adxb->nch * adxb->bps) / 8;
-    adxb->fmt = 1;
-    return 0;
-}
-
-/* Container-specific header decode for ADXB_DecodeHeader: fills the handle, clears the loop info,
- * type ADXB_TYPE_AU; returns the header length (0 on failure). */
-Sint32 ADXB_DecodeHeaderAu(ADXB adxb, void *buf, Sint32 bsize) {
-    Sint16 hdrlen;
-    Sint32 type;
-
-    adxb->x02 = 1;
-    if (adxb_DecodeInfoAu(adxb, buf, bsize, &hdrlen, &type) < 0) {
-        return 0;
-    }
-    adxb->x1c = 0;
-    adxb->x26 = 0;
-    adxb->x24 = 0;
-    adxb->x34 = 0;
-    adxb->x30 = 0;
-    adxb->x2c = 0;
-    adxb->x28 = 0;
-    adxb->x20 = 0;
-    adxb->out_nch = adxb->nch;
-    adxb->x54 = adxb->x0f;
-    adxb->out_fmt = adxb->fmt;
-    adxb->pcmbuf = adxb->x3c;
-    adxb->pcmbuf_nsmpl = adxb->x40;
-    adxb->pcmbuf_chofst = adxb->x44;
-    adxb->x8c = 0;
-    adxb->x88 = 0;
-    adxb->x98 = ADXB_TYPE_AU;
-    adxb->x9c = type;
-    return hdrlen;
-}
-
-/* ".snd" / ".sd" magic test. */
-Sint32 ADXB_CheckAu(Uint8 *buf) {
-    if (memcmp(buf, ".snd", 4) == 0 || memcmp(buf, ".sd", 4) == 0) {
+/* Whether the data begins with ".snd" or ".sd". */
+Sint32 ADXB_CheckAu(Sint8 *ibuf) {
+    if (memcmp(ibuf, ".snd", 4) == 0 || memcmp(ibuf, ".sd", 4) == 0) {
         return 1;
     }
     return 0;
 }
 
-/* Parses the big-endian AU header: encoding (1 u-law, 2 PCM8, 3 PCM16 -> *type 2/1/0 and bits),
- * rate, channels and sample count from the data size; returns the start of the sample data or 0. */
-Uint8 *AU_GetInfo(Uint8 *buf, Sint32 bsize, Sint32 *sfreq, Sint32 *nch, Sint32 *bps, Sint32 *nsmpl,
-                  Sint32 *type) {
-    Uint32 magic;
-    Sint32 hdrsize;
-    Uint32 dsize;
-    Uint32 enc;
+/* Reads the header, whose length up to the first sample goes to *dlen and its encoding (AU_CDC_*)
+ * to *cdc. */
+Sint32 ADX_DecodeInfoAu(Sint8 *ibuf, Sint32 ibuflen, Sint16 *dlen, Sint8 *code, Sint8 *bps,
+                        Sint8 *blksize, Sint8 *nch, Sint32 *sfreq, Sint32 *total_nsmpl,
+                        Sint32 *nsmpl_blk, Sint32 *cdc) {
+    Sint8 *dt;
+    Sint32 lsfreq;
+    Sint32 lnch;
+    Sint32 lbps;
+    Sint32 lnsmpl;
 
-    magic = LE32(buf);
-    if (magic != AU_MAGIC1 && magic != AU_MAGIC2) {
+    if (ibuflen < 8) {
+        *dlen = 0;
+        return -1;
+    }
+    dt = AU_GetInfo(ibuf, ibuflen, &lsfreq, &lnch, &lbps, &lnsmpl, cdc);
+    if (dt == NULL) {
+        return -1;
+    }
+    *dlen = dt - ibuf;
+    if (*dlen <= 0) {
+        return -1;
+    }
+    *sfreq = lsfreq;
+    *nch = lnch;
+    *bps = lbps;
+    *total_nsmpl = lnsmpl;
+    *code = -1;
+    *blksize = *nch * *bps / 8;
+    *nsmpl_blk = 1;
+    return 0;
+}
+
+/* Reads the header for ADXB_DecodeHeader and prepares the decoder. Returns the header's length, 0
+ * if it cannot be read. */
+Sint32 ADXB_DecodeHeaderAu(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen) {
+    Sint16 dlen;
+    Sint32 cdc;
+
+    adxb->hdcdflag = 1;
+    if (ADX_DecodeInfoAu(ibuf, ibuflen, &dlen, &adxb->code, &adxb->bps, &adxb->blklen, &adxb->nch,
+                         &adxb->sfreq, &adxb->total_nsmpl, &adxb->blknsmpl, &cdc) < 0) {
         return 0;
     }
-    hdrsize = LE32(buf + 4);
-    hdrsize = SWAP32(hdrsize);
-    if (hdrsize > bsize) {
-        return 0;
+    adxb->cof = 0;
+    adxb->nloop = adxb->lp_type = 0;
+    adxb->lp_ins_nsmpl = adxb->lp_spos = adxb->lp_sofst = adxb->lp_epos = adxb->lp_eofst = 0;
+    adxb->dp.nch = adxb->nch;
+    adxb->dp.blksize = adxb->blklen;
+    adxb->dp.blknsmpl = adxb->blknsmpl;
+    adxb->dp.pcmbuf = adxb->pcmbuf;
+    adxb->dp.pcmbsize = adxb->pcmbsize;
+    adxb->dp.pcmbdist = adxb->pcmbdist;
+    adxb->curwpos = 0;
+    adxb->total_ndecsmpl = 0;
+    adxb->fmttype = ADXB_TYPE_AU;
+    adxb->cdctype = cdc;
+    return dlen;
+}
+
+/* Copies 16-bit samples into the output ring, as many as the input has and the ring has room
+ * for. */
+void ADXB_ExecOneAu16(ADXB adxb) {
+    AdxDecPara *dp = &adxb->dp;
+    Uint16 *ibuf = (Uint16 *)dp->ibuf;
+    Uint16 *pcmbuf;
+    Uint16 *pcmbuf_l;
+    Uint16 *pcmbuf_r;
+    Uint16 tmp;
+    Sint32 i;
+    Sint32 ndata;
+
+    if (adxb->stat == ADXB_STAT_DECODE && ADXPD_GetStat(adxb->xpd) == ADXPD_STAT_STOP) {
+        adxb->getwrfunc(adxb->getwrobj, &dp->wpos, &dp->nroom, &dp->lp_nsmpl);
+        ndata = dp->pcmbsize - dp->wpos;
+        if (ndata > dp->nroom) {
+            ndata = dp->nroom;
+        }
+        if (ndata > dp->niblk) {
+            ndata = dp->niblk;
+        }
+        pcmbuf = (Uint16 *)dp->pcmbuf;
+        pcmbuf_l = &pcmbuf[dp->wpos];
+        if (adxb->nch == 2) {
+            pcmbuf_r = &pcmbuf[dp->pcmbdist + dp->wpos];
+            for (i = 0; i < ndata; i++) {
+                tmp = ibuf[i * 2];
+                pcmbuf_l[i] = (tmp << 8) | (tmp >> 8);
+                tmp = ibuf[i * 2 + 1];
+                pcmbuf_r[i] = (tmp << 8) | (tmp >> 8);
+            }
+        } else {
+            for (i = 0; i < ndata; i++) {
+                tmp = ibuf[i];
+                pcmbuf_l[i] = (tmp << 8) | (tmp >> 8);
+            }
+        }
+        adxb->total_decsmpl = ndata;
+        adxb->total_decdtlen = ndata * 2 * adxb->nch;
+        adxb->stat = ADXB_STAT_WRITE;
     }
-    dsize = LE32(buf + 8);
-    enc = LE32(buf + 0xC);
-    enc = SWAP32(enc);
-    dsize = SWAP32(dsize);
-    switch (enc) {
-    case AU_ENC_ULAW:
-        *type = 2;
-        *bps = 8;
-        break;
-    case AU_ENC_PCM8:
-        *type = 1;
-        *bps = 8;
-        break;
-    case AU_ENC_PCM16:
-        *type = 0;
-        *bps = 16;
-        break;
-    default:
-        return 0;
+    if (adxb->stat == ADXB_STAT_WRITE) {
+        adxb->addwrfunc(adxb->addwrobj, adxb->total_decdtlen, adxb->total_decsmpl);
+        adxb->stat = ADXB_STAT_DONE;
     }
-    *sfreq = LE32(buf + 0x10);
-    *sfreq = SWAP32(*sfreq);
-    *nch = LE32(buf + 0x14);
-    *nch = SWAP32(*nch);
-    if (*type == 2) {
-        *nsmpl = (Sint32)dsize / *nch;
-    } else if (*type == 1) {
-        *nsmpl = (Sint32)dsize / *nch;
-    } else if (*type == 0) {
-        *nsmpl = ((Sint32)dsize / 2) / *nch;
+}
+
+/* The same for 8-bit samples. */
+void ADXB_ExecOneAu8(ADXB adxb) {
+    AdxDecPara *dp = &adxb->dp;
+    Uint8 *ibuf = (Uint8 *)dp->ibuf;
+    Uint16 *pcmbuf;
+    Uint16 *pcmbuf_l;
+    Uint16 *pcmbuf_r;
+    Sint32 i;
+    Sint32 ndata;
+
+    if (adxb->stat == ADXB_STAT_DECODE && ADXPD_GetStat(adxb->xpd) == ADXPD_STAT_STOP) {
+        adxb->getwrfunc(adxb->getwrobj, &dp->wpos, &dp->nroom, &dp->lp_nsmpl);
+        ndata = dp->pcmbsize - dp->wpos;
+        if (ndata > dp->nroom) {
+            ndata = dp->nroom;
+        }
+        if (ndata > dp->niblk) {
+            ndata = dp->niblk;
+        }
+        pcmbuf = (Uint16 *)dp->pcmbuf;
+        pcmbuf_l = &pcmbuf[dp->wpos];
+        if (adxb->nch == 2) {
+            pcmbuf_r = &pcmbuf[dp->pcmbdist + dp->wpos];
+            for (i = 0; i < ndata; i++) {
+                pcmbuf_l[i] = ibuf[i * 2] << 8;
+                pcmbuf_r[i] = ibuf[i * 2 + 1] << 8;
+            }
+        } else {
+            for (i = 0; i < ndata; i++) {
+                pcmbuf_l[i] = ibuf[i] << 8;
+            }
+        }
+        adxb->total_decsmpl = ndata;
+        adxb->total_decdtlen = ndata * adxb->nch;
+        adxb->stat = ADXB_STAT_WRITE;
+    }
+    if (adxb->stat == ADXB_STAT_WRITE) {
+        adxb->addwrfunc(adxb->addwrobj, adxb->total_decdtlen, adxb->total_decsmpl);
+        adxb->stat = ADXB_STAT_DONE;
+    }
+}
+
+/* The same for u-law samples. */
+void ADXB_ExecOneAuUlaw(ADXB adxb) {
+    AdxDecPara *dp = &adxb->dp;
+    Uint8 *ibuf = (Uint8 *)dp->ibuf;
+    Uint16 *pcmbuf;
+    Uint16 *pcmbuf_l;
+    Uint16 *pcmbuf_r;
+    Sint32 i;
+    Sint32 ndata;
+
+    if (adxb->stat == ADXB_STAT_DECODE && ADXPD_GetStat(adxb->xpd) == ADXPD_STAT_STOP) {
+        adxb->getwrfunc(adxb->getwrobj, &dp->wpos, &dp->nroom, &dp->lp_nsmpl);
+        ndata = dp->pcmbsize - dp->wpos;
+        if (ndata > dp->nroom) {
+            ndata = dp->nroom;
+        }
+        if (ndata > dp->niblk) {
+            ndata = dp->niblk;
+        }
+        pcmbuf = (Uint16 *)dp->pcmbuf;
+        pcmbuf_l = &pcmbuf[dp->wpos];
+        if (adxb->nch == 2) {
+            pcmbuf_r = &pcmbuf[dp->pcmbdist + dp->wpos];
+            for (i = 0; i < ndata; i++) {
+                pcmbuf_l[i] = ulaw_exp_table[ibuf[i * 2]];
+                pcmbuf_r[i] = ulaw_exp_table[ibuf[i * 2 + 1]];
+            }
+        } else {
+            for (i = 0; i < ndata; i++) {
+                pcmbuf_l[i] = ulaw_exp_table[ibuf[i]];
+            }
+        }
+        adxb->total_decsmpl = ndata;
+        adxb->total_decdtlen = ndata * adxb->nch;
+        adxb->stat = ADXB_STAT_WRITE;
+    }
+    if (adxb->stat == ADXB_STAT_WRITE) {
+        adxb->addwrfunc(adxb->addwrobj, adxb->total_decdtlen, adxb->total_decsmpl);
+        adxb->stat = ADXB_STAT_DONE;
+    }
+}
+
+void ADXB_ExecOneAu(ADXB adxb) {
+    if (adxb->cdctype == AU_CDC_ULAW) {
+        ADXB_ExecOneAuUlaw(adxb);
+    } else if (adxb->cdctype == AU_CDC_PCM8) {
+        ADXB_ExecOneAu8(adxb);
     } else {
-        *nsmpl = 0x7FFF0000;
+        ADXB_ExecOneAu16(adxb);
     }
-    return buf + hdrsize;
 }

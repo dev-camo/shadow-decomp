@@ -1,262 +1,278 @@
-/* CRI ADXB AIFF support (adx_baif.c): signature test, COMM/SSND header parse and the per-tick PCM
- * copy steps for 8- and 16-bit big-endian AIFF into the ADXB PCM ring. Selected by
- * ADXB_DecodeHeader / ADXB_ExecHndl for type 3.
- * Body from the RE4 GameCube decompilation of the same file.
- */
+/* CRI ADXB AIFF decoder (adx_baif.c): reads the header of an AIFF file and copies its samples, 8 or
+ * 16 bits wide, into the decoder's output ring. */
 #include <string.h>
 
 #include "CRI/adx_b.h"
 
-#define AIFF_FORM 0x4D524F46 /* "FORM" read little-endian */
+/* The chunk names as little-endian numbers. */
+#define AIFF_FORM 0x4D524F46 /* "FORM" */
 #define AIFF_AIFF 0x46464941 /* "AIFF" */
 #define AIFF_COMM 0x4D4D4F43 /* "COMM" */
 #define AIFF_SSND 0x444E5353 /* "SSND" */
 
-void ADXB_ExecOneAiff8(ADXB adxb);
-void ADXB_ExecOneAiff16(ADXB adxb);
-Uint8 *AIFF_GetInfo(Uint8 *buf, Sint32 *sfreq, Sint32 *nch, Sint32 *bps, Sint32 *nsmpl);
+/* ADX_BASIC.cdctype of this file's decoders. */
+#define AIFF_CDC_PCM16 0
+#define AIFF_CDC_PCM8 1
 
-/* Dispatches on the sample width recorded at header time (x9c 1 = 8-bit, else 16-bit). */
-void ADXB_ExecOneAiff(ADXB adxb) {
-    if (adxb->x9c == 1) {
-        ADXB_ExecOneAiff8(adxb);
-    } else {
-        ADXB_ExecOneAiff16(adxb);
+/* Reads the COMM and SSND chunks of the header hdr. Returns the first sample, NULL if this is no
+ * AIFF header. */
+static void *AIFF_GetInfo(void *hdr, Sint32 *sfreq, Sint32 *nch, Sint32 *bps, Sint32 *nsmpl) {
+    Uint8 *pdw;
+    Uint8 *pdwEnd;
+    Uint8 *data;
+    Sint32 ck_id;
+    Sint32 ck_size;
+    Sint32 form_type;
+    Sint32 comm_ck_flag;
+    Sint32 ssnd_ck_flag;
+    Uint16 exp;
+    Uint16 mant;
+    Uint32 ssnd_ofst;
+
+    comm_ck_flag = 0;
+    ssnd_ck_flag = 0;
+    data = NULL;
+    pdw = hdr;
+    ck_id = LE32(pdw);
+    pdw += 4;
+    ck_size = LE32(pdw);
+    ck_size = SWAP32(ck_size);
+    pdw += 4;
+    form_type = LE32(pdw);
+    pdw += 4;
+    if (ck_id != AIFF_FORM) {
+        return NULL;
     }
-}
-
-/* Decode step for 8-bit AIFF: copies as many samples as fit the write window into the PCM ring
- * (deinterleaving stereo, scaling to 16 bits) and reports the bytes consumed / samples produced. */
-void ADXB_ExecOneAiff8(ADXB adxb) {
-    Sint8 *inbuf;
-    Sint16 *out0;
-    Sint16 *out1;
-    Sint32 i;
-    Sint32 n;
-
-    inbuf = (Sint8 *)adxb->inbuf;
-    if (adxb->stat == ADXB_STAT_DECODE && ADXPD_GetStat(adxb->pd) == ADXPD_STAT_STOP) {
-        adxb->getwr_func(adxb->getwr_obj, &adxb->wr_pos, &adxb->wr_nsmpl, &adxb->wr_x70);
-        n = adxb->pcmbuf_nsmpl - adxb->wr_pos;
-        if (n > adxb->wr_nsmpl) {
-            n = adxb->wr_nsmpl;
-        }
-        if (n > adxb->inbuf_nsmpl) {
-            n = adxb->inbuf_nsmpl;
-        }
-        out0 = adxb->pcmbuf + adxb->wr_pos;
-        if (adxb->nch == 2) {
-            out1 = adxb->pcmbuf + (adxb->pcmbuf_chofst + adxb->wr_pos);
-            for (i = 0; i < n; i++) {
-                out0[i] = (Uint8)inbuf[i * 2] << 8;
-                out1[i] = (Uint8)inbuf[i * 2 + 1] << 8;
+    if (form_type != AIFF_AIFF) {
+        return NULL;
+    }
+    pdwEnd = pdw + ck_size - 4;
+    while (pdw < pdwEnd) {
+        ck_id = LE32(pdw);
+        pdw += 4;
+        ck_size = LE32(pdw);
+        ck_size = SWAP32(ck_size);
+        pdw += 4;
+        switch (ck_id) {
+        case AIFF_COMM:
+            if (comm_ck_flag == 0) {
+                if (ck_size < 18) {
+                    return NULL;
+                }
+                comm_ck_flag = 1;
+                *nch = LE16(pdw);
+                *nch = SWAP16(*nch);
+                pdw += 2;
+                *nsmpl = LE32(pdw);
+                *nsmpl = SWAP32(*nsmpl);
+                pdw += 4;
+                *bps = LE16(pdw);
+                *bps = SWAP16(*bps);
+                pdw += 2;
+                /* The rate is a floating-point number of 80 bits: sign and exponent, then the
+                 * mantissa, whose upper 16 bits are enough. */
+                exp = LE16(pdw);
+                exp = SWAP16(exp);
+                pdw += 2;
+                mant = LE16(pdw);
+                mant = SWAP16(mant);
+                pdw += 8;
+                *sfreq = (Sint32)mant >> (0x400E - exp);
+                if (ssnd_ck_flag != 0) {
+                    return data;
+                }
             }
-        } else {
-            for (i = 0; i < n; i++) {
-                out0[i] = (Uint8)inbuf[i] << 8;
+            break;
+        case AIFF_SSND:
+            if (ssnd_ck_flag == 0) {
+                ssnd_ck_flag = 1;
+                ssnd_ofst = LE32(pdw);
+                ssnd_ofst = SWAP32(ssnd_ofst);
+                pdw += 4;
+                /* (sic) The block size, 4 bytes behind the offset, is taken for sound data. */
+                data = pdw + ssnd_ofst;
+                if (comm_ck_flag != 0) {
+                    return data;
+                }
             }
+            break;
+        default:
+            pdw += (ck_size + 1) & ~1;
+            break;
         }
-        adxb->dec_nsmpl = n;
-        adxb->dec_nbyte = n * adxb->nch;
-        adxb->stat = ADXB_STAT_WRITE;
     }
-    if (adxb->stat == ADXB_STAT_WRITE) {
-        adxb->addwr_func(adxb->addwr_obj, adxb->dec_nbyte, adxb->dec_nsmpl);
-        adxb->stat = ADXB_STAT_DONE;
+    /* (sic) The original accepts a file without a "COMM" chunk and leaves the format unset. */
+#ifndef SHADOW_MATCHING
+    if (comm_ck_flag == 0) {
+        return NULL;
     }
+#endif
+    return data;
 }
 
-/* the 2ch swap goes through a `Uint16` temporary (see adx_bau ADXB_ExecOneAu16) */
-void ADXB_ExecOneAiff16(ADXB adxb) {
-    Uint16 *inbuf;
-    Uint16 *out0;
-    Uint16 *out1;
-    Sint32 i;
-    Sint32 n;
-    Uint16 x;
-
-    inbuf = (Uint16 *)adxb->inbuf;
-    if (adxb->stat == ADXB_STAT_DECODE && ADXPD_GetStat(adxb->pd) == ADXPD_STAT_STOP) {
-        adxb->getwr_func(adxb->getwr_obj, &adxb->wr_pos, &adxb->wr_nsmpl, &adxb->wr_x70);
-        n = adxb->pcmbuf_nsmpl - adxb->wr_pos;
-        if (n > adxb->wr_nsmpl) {
-            n = adxb->wr_nsmpl;
-        }
-        if (n > adxb->inbuf_nsmpl) {
-            n = adxb->inbuf_nsmpl;
-        }
-        out0 = (Uint16 *)adxb->pcmbuf + adxb->wr_pos;
-        if (adxb->nch == 2) {
-            out1 = (Uint16 *)adxb->pcmbuf + (adxb->pcmbuf_chofst + adxb->wr_pos);
-            for (i = 0; i < n; i++) {
-                x = inbuf[i * 2];
-                out0[i] = (x << 8) | (x >> 8);
-                x = inbuf[i * 2 + 1];
-                out1[i] = (x << 8) | (x >> 8);
-            }
-        } else {
-            for (i = 0; i < n; i++) {
-                out0[i] = (inbuf[i] >> 8) | (inbuf[i] << 8);
-            }
-        }
-        adxb->dec_nsmpl = n;
-        adxb->dec_nbyte = adxb->nch * (n * 2);
-        adxb->stat = ADXB_STAT_WRITE;
-    }
-    if (adxb->stat == ADXB_STAT_WRITE) {
-        adxb->addwr_func(adxb->addwr_obj, adxb->dec_nbyte, adxb->dec_nsmpl);
-        adxb->stat = ADXB_STAT_DONE;
-    }
-}
-
-/* Reads the COMM/SSND chunks (AIFF_GetInfo) into the handle: rate, channels, bits, sample count,
- * block size; returns the header length up to the sample data. */
-static Sint32 adxb_DecodeInfoAiff(ADXB adxb, Uint8 *buf, Sint32 bsize, Sint16 *hdrlen) {
-    Sint32 sfreq;
-    Sint32 nch;
-    Sint32 bps;
-    Sint32 nsmpl;
-    Uint8 *p;
-
-    if (bsize < 0x1000) {
-        *hdrlen = 0;
-        return -1;
-    }
-    p = AIFF_GetInfo(buf, &sfreq, &nch, &bps, &nsmpl);
-    if (p == 0) {
-        return -1;
-    }
-    *hdrlen = p - buf;
-    if (*hdrlen <= 0) {
-        return -1;
-    }
-    adxb->sfreq = sfreq;
-    adxb->nch = nch;
-    adxb->bps = bps;
-    adxb->total_nsmpl = nsmpl;
-    adxb->x0c = -1;
-    adxb->x0f = (adxb->nch * adxb->bps) / 8;
-    adxb->fmt = 1;
-    return 0;
-}
-
-/* Container-specific header decode for ADXB_DecodeHeader: fills the handle, clears the loop info,
- * type ADXB_TYPE_AIFF; returns the header length (0 if the header could not be parsed). */
-Sint32 ADXB_DecodeHeaderAiff(ADXB adxb, void *buf, Sint32 bsize) {
-    Sint16 hdrlen;
-
-    adxb->x02 = 1;
-    if (adxb_DecodeInfoAiff(adxb, buf, bsize, &hdrlen) < 0) {
-        return 0;
-    }
-    adxb->x1c = 0;
-    adxb->x26 = 0;
-    adxb->x24 = 0;
-    adxb->x34 = 0;
-    adxb->x30 = 0;
-    adxb->x2c = 0;
-    adxb->x28 = 0;
-    adxb->x20 = 0;
-    adxb->out_nch = adxb->nch;
-    adxb->x54 = adxb->x0f;
-    adxb->out_fmt = adxb->fmt;
-    adxb->pcmbuf = adxb->x3c;
-    adxb->pcmbuf_nsmpl = adxb->x40;
-    adxb->pcmbuf_chofst = adxb->x44;
-    adxb->x8c = 0;
-    adxb->x88 = 0;
-    adxb->x98 = ADXB_TYPE_AIFF;
-    if (adxb->bps == 8) {
-        adxb->x9c = 1;
-    } else {
-        adxb->x9c = 0;
-    }
-    return hdrlen;
-}
-
-/* "FORM" .... "AIFF" signature test. */
-Sint32 ADXB_CheckAiff(Uint8 *buf) {
-    if (memcmp(buf, "FORM", 4) == 0 && memcmp(buf + 8, "AIFF", 4) == 0) {
+/* Whether the data begins with "FORM" .... "AIFF". */
+Sint32 ADXB_CheckAiff(Sint8 *ibuf) {
+    if (memcmp(ibuf, "FORM", 4) == 0 && memcmp(&ibuf[8], "AIFF", 4) == 0) {
         return 1;
     }
     return 0;
 }
 
-Uint8 *AIFF_GetInfo(Uint8 *buf, Sint32 *sfreq, Sint32 *nch, Sint32 *bps, Sint32 *nsmpl) {
-    Uint8 *p;
-    Uint8 *end;
-    Uint8 *data;
-    Sint32 ckid;
-    Sint32 cksz;
-    Sint32 type;
-    Sint32 comm_flg;
-    Sint32 ssnd_flg;
-    Uint16 exp;
-    Uint16 mant;
-    Uint32 ofst;
+/* Reads the header, whose length up to the first sample goes to *dlen. */
+Sint32 ADX_DecodeInfoAiff(Sint8 *ibuf, Sint32 ibuflen, Sint16 *dlen, Sint8 *code, Sint8 *bps,
+                          Sint8 *blksize, Sint8 *nch, Sint32 *sfreq, Sint32 *total_nsmpl,
+                          Sint32 *nsmpl_blk) {
+    Sint8 *dt;
+    Sint32 lsfreq;
+    Sint32 lnch;
+    Sint32 lbps;
+    Sint32 lnsmpl;
 
-    p = buf + 12;
-    comm_flg = 0;
-    ssnd_flg = 0;
-    data = 0;
-    ckid = LE32(buf);
-    cksz = LE32(buf + 4);
-    cksz = SWAP32(cksz);
-    type = LE32(buf + 8);
-    if (ckid != AIFF_FORM) {
+    if (ibuflen < 0x1000) {
+        *dlen = 0;
+        return -1;
+    }
+    dt = AIFF_GetInfo(ibuf, &lsfreq, &lnch, &lbps, &lnsmpl);
+    if (dt == NULL) {
+        return -1;
+    }
+    *dlen = dt - ibuf;
+    if (*dlen <= 0) {
+        return -1;
+    }
+    *sfreq = lsfreq;
+    *nch = lnch;
+    *bps = lbps;
+    *total_nsmpl = lnsmpl;
+    *code = -1;
+    *blksize = *nch * *bps / 8;
+    *nsmpl_blk = 1;
+    return 0;
+}
+
+/* Reads the header for ADXB_DecodeHeader and prepares the decoder. Returns the header's length, 0
+ * if it cannot be read. */
+Sint32 ADXB_DecodeHeaderAiff(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen) {
+    Sint16 dlen;
+
+    adxb->hdcdflag = 1;
+    if (ADX_DecodeInfoAiff(ibuf, ibuflen, &dlen, &adxb->code, &adxb->bps, &adxb->blklen, &adxb->nch,
+                           &adxb->sfreq, &adxb->total_nsmpl, &adxb->blknsmpl) < 0) {
         return 0;
     }
-    if (type != AIFF_AIFF) {
-        return 0;
+    adxb->cof = 0;
+    adxb->nloop = adxb->lp_type = 0;
+    adxb->lp_ins_nsmpl = adxb->lp_spos = adxb->lp_sofst = adxb->lp_epos = adxb->lp_eofst = 0;
+    adxb->dp.nch = adxb->nch;
+    adxb->dp.blksize = adxb->blklen;
+    adxb->dp.blknsmpl = adxb->blknsmpl;
+    adxb->dp.pcmbuf = adxb->pcmbuf;
+    adxb->dp.pcmbsize = adxb->pcmbsize;
+    adxb->dp.pcmbdist = adxb->pcmbdist;
+    adxb->curwpos = 0;
+    adxb->total_ndecsmpl = 0;
+    adxb->fmttype = ADXB_TYPE_AIFF;
+    if (adxb->bps == 8) {
+        adxb->cdctype = AIFF_CDC_PCM8;
+    } else {
+        adxb->cdctype = AIFF_CDC_PCM16;
     }
-    end = p + cksz - 4;
-    while (p < end) {
-        ckid = LE32(p);
-        cksz = LE32(p + 4);
-        cksz = SWAP32(cksz);
-        p += 8;
-        switch (ckid) {
-        case AIFF_COMM:
-            if (comm_flg != 0) {
-                break;
-            }
-            if (cksz < 0x12) {
-                return 0;
-            }
-            comm_flg = 1;
-            *nch = LE16(p);
-            *nch = SWAP16(*nch);
-            *nsmpl = LE32(p + 2);
-            *nsmpl = SWAP32(*nsmpl);
-            *bps = LE16(p + 6);
-            *bps = SWAP16(*bps);
-            exp = LE16(p + 8);
-            exp = SWAP16(exp);
-            mant = LE16(p + 10);
-            mant = SWAP16(mant);
-            p += 0x12;
-            *sfreq = (Sint32)mant >> (0x400E - exp);
-            if (ssnd_flg != 0) {
-                return data;
-            }
-            break;
-        case AIFF_SSND:
-            if (ssnd_flg != 0) {
-                break;
-            }
-            ssnd_flg = 1;
-            ofst = LE32(p);
-            ofst = SWAP32(ofst);
-            p += 4;
-            data = p + ofst;
-            if (comm_flg != 0) {
-                return data;
-            }
-            break;
-        default:
-            p += (cksz + 1) & ~1;
-            break;
+    return dlen;
+}
+
+/* Copies 16-bit samples into the output ring, as many as the input has and the ring has room
+ * for. */
+void ADXB_ExecOneAiff16(ADXB adxb) {
+    AdxDecPara *dp = &adxb->dp;
+    Uint16 *ibuf = (Uint16 *)dp->ibuf;
+    Uint16 *pcmbuf;
+    Uint16 *pcmbuf_l;
+    Uint16 *pcmbuf_r;
+    Uint16 tmp;
+    Sint32 i;
+    Sint32 ndata;
+
+    if (adxb->stat == ADXB_STAT_DECODE && ADXPD_GetStat(adxb->xpd) == ADXPD_STAT_STOP) {
+        adxb->getwrfunc(adxb->getwrobj, &dp->wpos, &dp->nroom, &dp->lp_nsmpl);
+        ndata = dp->pcmbsize - dp->wpos;
+        if (ndata > dp->nroom) {
+            ndata = dp->nroom;
         }
+        if (ndata > dp->niblk) {
+            ndata = dp->niblk;
+        }
+        pcmbuf = (Uint16 *)dp->pcmbuf;
+        pcmbuf_l = &pcmbuf[dp->wpos];
+        if (adxb->nch == 2) {
+            pcmbuf_r = &pcmbuf[dp->pcmbdist + dp->wpos];
+            for (i = 0; i < ndata; i++) {
+                tmp = ibuf[i * 2];
+                pcmbuf_l[i] = (tmp << 8) | (tmp >> 8);
+                tmp = ibuf[i * 2 + 1];
+                pcmbuf_r[i] = (tmp << 8) | (tmp >> 8);
+            }
+        } else {
+            for (i = 0; i < ndata; i++) {
+                tmp = ibuf[i];
+                pcmbuf_l[i] = (tmp << 8) | (tmp >> 8);
+            }
+        }
+        adxb->total_decsmpl = ndata;
+        adxb->total_decdtlen = ndata * 2 * adxb->nch;
+        adxb->stat = ADXB_STAT_WRITE;
     }
-    return data;
+    if (adxb->stat == ADXB_STAT_WRITE) {
+        adxb->addwrfunc(adxb->addwrobj, adxb->total_decdtlen, adxb->total_decsmpl);
+        adxb->stat = ADXB_STAT_DONE;
+    }
+}
+
+/* The same for 8-bit samples. */
+void ADXB_ExecOneAiff8(ADXB adxb) {
+    AdxDecPara *dp = &adxb->dp;
+    Uint8 *ibuf = (Uint8 *)dp->ibuf;
+    Uint16 *pcmbuf;
+    Uint16 *pcmbuf_l;
+    Uint16 *pcmbuf_r;
+    Sint32 i;
+    Sint32 ndata;
+
+    if (adxb->stat == ADXB_STAT_DECODE && ADXPD_GetStat(adxb->xpd) == ADXPD_STAT_STOP) {
+        adxb->getwrfunc(adxb->getwrobj, &dp->wpos, &dp->nroom, &dp->lp_nsmpl);
+        ndata = dp->pcmbsize - dp->wpos;
+        if (ndata > dp->nroom) {
+            ndata = dp->nroom;
+        }
+        if (ndata > dp->niblk) {
+            ndata = dp->niblk;
+        }
+        pcmbuf = (Uint16 *)dp->pcmbuf;
+        pcmbuf_l = &pcmbuf[dp->wpos];
+        if (adxb->nch == 2) {
+            pcmbuf_r = &pcmbuf[dp->pcmbdist + dp->wpos];
+            for (i = 0; i < ndata; i++) {
+                pcmbuf_l[i] = ibuf[i * 2] << 8;
+                pcmbuf_r[i] = ibuf[i * 2 + 1] << 8;
+            }
+        } else {
+            for (i = 0; i < ndata; i++) {
+                pcmbuf_l[i] = ibuf[i] << 8;
+            }
+        }
+        adxb->total_decsmpl = ndata;
+        adxb->total_decdtlen = ndata * adxb->nch;
+        adxb->stat = ADXB_STAT_WRITE;
+    }
+    if (adxb->stat == ADXB_STAT_WRITE) {
+        adxb->addwrfunc(adxb->addwrobj, adxb->total_decdtlen, adxb->total_decsmpl);
+        adxb->stat = ADXB_STAT_DONE;
+    }
+}
+
+void ADXB_ExecOneAiff(ADXB adxb) {
+    if (adxb->cdctype == AIFF_CDC_PCM8) {
+        ADXB_ExecOneAiff8(adxb);
+    } else {
+        ADXB_ExecOneAiff16(adxb);
+    }
 }

@@ -1,24 +1,25 @@
-/* CRI ADX: basic decoder object (ADXB) - creation, header decoding (with the SKG key generation
- * for encrypted ADX/AHX data), per-frame block decoding, snapshots and the getters. */
+/* CRI ADXB (adx_bsc.c): the basic decoder, which reads the header of a sound file and decodes the
+ * data step by step into a buffer. ADX data goes through the expander (adx_xpnd.c), the other
+ * formats have a file each. It also has the table for the keys of encrypted files.
+ *
+ * The comments say which names are inferred.
+ */
 #include <string.h>
 #include <stdio.h>
 
 #include "CRI/adx.h"
 #include "CRI/adx_b.h"
 #include "CRI/adx_dcd.h"
+#include "CRI/skg.h"
 
-void adxb_DefAddWr(void *obj, Sint32 nbyte, Sint32 nsmpl);
-Sint16 *adxb_DefGetWr(void *obj, Sint32 *pos, Sint32 *nsmpl, Sint32 *x70);
-
-/* ---- SKG: key generation from the sample count (file-local copy; adx_sje.c has only the
- * counter and error statics of its own) ---- */
+/* ---- SKG: the key generator (skg.h) ---- */
 
 /* build string: unreferenced, but kept in the original data */
 static const Char8 skg_version[] = "\nSKG/GC Ver.0.64 Build:Feb 28 2005 15:48:53\n";
 
 /* 1024 primes >= 16411; [0x80..] index the hex digit characters, [0x100], [0x200], [0x300] seed
  * the three keys */
-static const Sint16 skg_prim_tbl[1024] = {
+const Sint16 skg_prim_tbl[1024] = {
     0x401B, 0x4021, 0x4025, 0x402B, 0x4031, 0x403F, 0x4043, 0x4045, 0x405D, 0x4061, 0x4067, 0x406D,
     0x4087, 0x4091, 0x40A3, 0x40A9, 0x40B1, 0x40B7, 0x40BD, 0x40DB, 0x40DF, 0x40EB, 0x40F7, 0x40F9,
     0x4109, 0x410B, 0x4111, 0x4115, 0x4121, 0x4133, 0x4135, 0x413B, 0x413F, 0x4159, 0x4165, 0x416B,
@@ -107,462 +108,298 @@ static const Sint16 skg_prim_tbl[1024] = {
     0x6811, 0x6817, 0x682D, 0x6839,
 };
 
-static Sint32 skg_init_count;
-/* SKG error callback: only stripped code refers to it */
-static void (*skg_err_func)(void *obj, const Char8 *msg);
-static void *skg_err_obj;
-
-/* Counts an SKG (stream key generator) user; SKG_MakeKey calls it lazily on the first encrypted
- * stream. No state beyond the counter. */
-static void SKG_Init(void) {
-    skg_init_count++;
-}
-
-/* Matching workaround: stand-in for functions the linker stripped from the game. The body is not
- * the original's. It refers to the SKG error callback statics in storage order before the ADXB
- * code below refers to its own; storing the addresses keeps the references. Without it the .bss
- * objects land in the first-reference order of the surviving functions and the code that pools
- * their addresses changes (measured by compiling without it). Revisit when the stripped code is
- * known. */
-static void skg_BssOrder(void **out) {
-    out[0] = &skg_err_func;
-    out[1] = &skg_err_obj;
-}
-
-/* one step of the key chain */
-#define SKG_MIX(k, c) (skg_prim_tbl[((k) * skg_prim_tbl[0x80 + (c)]) % 1024])
-
-/* The three keys of a stream: hex digits of the sample count fed through the prime table. */
-static Sint32 SKG_MakeKey(Sint32 nsmpl, Sint16 *k0, Sint16 *km, Sint16 *ka) {
-    Char8 str[16];
-    Sint16 k;
-    Sint16 k0v;
-    Sint16 kmv;
-    Sint32 i;
-
-    sprintf(str, "%08X", (unsigned int)nsmpl);
-    if (skg_init_count == 0) {
-        SKG_Init();
-    }
-    *k0 = 0;
-    *km = 0;
-    *ka = 0;
-    k = skg_prim_tbl[0x100];
-    for (i = 0; i < 8; i++) {
-        k = SKG_MIX(k, str[i]);
-    }
-    k0v = k;
-    k = skg_prim_tbl[0x200];
-    for (i = 0; i < 8; i++) {
-        k = SKG_MIX(k, str[i]);
-    }
-    kmv = k;
-    k = skg_prim_tbl[0x300];
-    *k0 = k0v;
-    *km = kmv;
-    for (i = 0; i < 8; i++) {
-        k = SKG_MIX(k, str[i]);
-    }
-    *ka = k;
-    return 0;
-}
-
 /* ---- ADXB ---- */
 
-static void (*ahxsetextfunc)(void *ahx, Sint16 *key);
-/* Dolby Pro Logic II hooks used when a handle has an xdc (PL2 encoder): ADXB_ExecOneAdx runs
- * `encode` over every decoded sample pair, ADXB_Stop calls `reset`. */
-static void (*pl2encodefunc)(ADXB adxb, Sint16 smpl, Sint16 *in, Sint16 *out);
-static void (*pl2resetfunc)(ADXB adxb);
-/* Library-wide default decryption key (k0, km, ka) for ADX version 4.08 streams whose handle has
- * no key of its own (adxb_SetKey). */
-static Sint16 adxb_def_k0;
-static Sint16 adxb_def_km;
-static Sint16 adxb_def_ka;
-/* Nonzero: ADXSJD does not report an undecodable header (name inferred from that use). */
-static Sint32 adxb_ignore_hdrerr;
-static ADXB_OBJ adxb_obj[ADXB_MAX_OBJ];
+/* The libraries for AHX and for Dolby Pro Logic II put their functions into these pointers; this
+ * game has neither of them. */
+void (*ahxsetextfunc)(void *ahx, Sint16 *key) = NULL;
+void (*pl2encodefunc)(ADXB adxb, Sint16 smpl, Sint16 *in, Sint16 *out) = NULL;
+void (*pl2resetfunc)(ADXB adxb) = NULL;
 
-/* Matching workaround: stand-in for functions the linker stripped from the game (presumably the
- * setters of the statics above). The body is not the original's. It refers to the statics in
- * storage order before any other code does; storing the addresses keeps the references. Without it
- * the .bss objects land in the first-reference order of the surviving functions and the code that
- * pools their addresses changes (measured by compiling without it). Revisit when the stripped code
- * is known. */
-static void adxb_BssOrder(void **out) {
-    out[0] = &ahxsetextfunc;
-    out[1] = &pl2encodefunc;
-    out[2] = &pl2resetfunc;
-    out[3] = &adxb_def_k0;
-    out[4] = &adxb_def_km;
-    out[5] = &adxb_def_ka;
-    out[6] = &adxb_ignore_hdrerr;
+/* the keys for a handle without keys of its own (ADXB_SetExtString) */
+static Sint16 adxb_def_k0 = 0;
+static Sint16 adxb_def_km = 0;
+static Sint16 adxb_def_ka = 0;
+
+static Sint32 adxb_dec_err_mode = 0; /* name inferred, after ADXB_GetDecErrMode */
+
+ADX_BASIC adxb_obj[ADXB_MAX_OBJ];
+
+static Sint32 adxb_get_key(ADXB adxb, Uint8 major, Uint8 minor, Sint32 nsmpl, Sint16 *k0,
+                           Sint16 *km, Sint16 *ka);
+
+/* 0: ADXSJD reports a header that it cannot decode. (PS2 0x134B20; the name is inferred, after
+ * ADXB_GetDecErrMode) */
+void ADXB_SetDecErrMode(Sint32 mode) {
+    adxb_dec_err_mode = mode;
 }
 
-/* One server tick of a block decoder: dispatches on the container type in x98
- * (ADX/AHX/SPSD/AIFF/AU/WAV), then fires the decode callback cb_func with the input bytes consumed
- * since the previous tick (wrapping at 0x7FFFFFFF) and the PCM bytes produced (nch * nsmpl * 2).
- * Called by adxsjd_decode. */
-void ADXB_ExecHndl(ADXB adxb) {
-    Sint32 nsmpl;
-    Sint32 nbyte;
-    Sint32 cur;
-    Sint32 last;
-
-    if (adxb->x98 == ADXB_TYPE_ADX) {
-        ADXB_ExecOneAdx(adxb);
-    } else if (adxb->x98 == ADXB_TYPE_AHX) {
-        ADXB_ExecOneAhx(adxb);
-    } else if (adxb->x98 == ADXB_TYPE_SPSD) {
-        ADXB_ExecOneSpsd(adxb);
-    } else if (adxb->x98 == ADXB_TYPE_AIFF) {
-        ADXB_ExecOneAiff(adxb);
-    } else if (adxb->x98 == ADXB_TYPE_AU) {
-        ADXB_ExecOneAu(adxb);
-    } else if (adxb->x98 == ADXB_TYPE_WAV) {
-        ADXB_ExecOneWav(adxb);
-    }
-    if (adxb->cb_func != 0) {
-        nsmpl = adxb->dec_nsmpl;
-        last = adxb->cb_nbyte;
-        cur = adxb->dec_nbyte;
-        nbyte = cur - last;
-        if (nbyte < 0) {
-            nbyte = (0x7FFFFFFF - last) + cur;
-        }
-        adxb->cb_func(adxb->cb_obj, nbyte, adxb->nch * (nsmpl * 2));
-        adxb->cb_nbyte = adxb->dec_nbyte;
-    }
+/* The name is from Xenoblade Chronicles. */
+Sint32 ADXB_GetDecErrMode(void) {
+    return adxb_dec_err_mode;
 }
 
-/* the samples decoded past the end of the ring buffer go back to its start */
-static void adxb_CopySmpl(Sint16 *dst, Sint16 *src, Sint32 n) {
-    while (n-- > 0) {
-        *dst++ = *src++;
-    }
+void ADXB_Init(void) {
+    ADXPD_Init();
+    SKG_Init();
+    memset(adxb_obj, 0, sizeof(adxb_obj));
+    ADXB_SetDecErrMode(0);
 }
 
-/* Account for a completed ADX decode and copy any samples past the ring end back
- * to the start of each output plane. The helper name and boundary are inferred.
- * Block size and channel count must be positive, and the sample and byte counts
- * must fit in Sint32. The buffer needs space for the overrun on each plane. */
-static inline void ADXB_EndDecode(ADXB adxb) {
-    Sint32 blksmpl;
-    Sint32 blkbyte;
-    Sint32 pos;
-    Sint16 *pcm;
-    Sint32 bufsmpl;
-    Sint32 chofst;
-    Sint32 remaining;
-    Sint32 blocksLeft;
-    Sint32 pad;
-    Sint32 nblk;
-    Sint32 nsmpl;
+/* The place for the output while ADXSJD has not set a function of its own: the rest of the ring. */
+void *adxb_DefGetWr(void *obj, Sint32 *wpos, Sint32 *nroom, Sint32 *lp_nsmpl) {
+    ADXB adxb = obj;
 
-    blksmpl = adxb->out_fmt;
-    blkbyte = adxb->x54;
-    pos = adxb->wr_pos;
-    pcm = adxb->pcmbuf;
-    bufsmpl = adxb->x40;
-    chofst = adxb->x44;
-    /* The write callback supplies the samples left per channel up to its
-     * decode limit. The default callback uses the end of the stream. */
-    remaining = adxb->wr_x70;
+    *wpos = adxb->curwpos;
+    *nroom = adxb->pcmbsize - adxb->curwpos;
+    *lp_nsmpl = adxb->total_nsmpl - adxb->total_ndecsmpl;
+    return adxb->pcmbuf;
+}
 
-    /* Trim padding only when all channels reach that limit. */
-    blocksLeft = (remaining + blksmpl - 1) / blksmpl;
-    pad = (blksmpl - 1) - (remaining + blksmpl - 1) % blksmpl;
-    nblk = ADXPD_GetNumBlk(adxb->pd);
-    nsmpl = (nblk * blksmpl) / adxb->out_nch;
-    if (blocksLeft * adxb->out_nch <= nblk) {
-        nsmpl -= pad;
-    }
+void adxb_DefAddWr(void *obj, Sint32 wlen, Sint32 wnsmpl) {
+    ADXB adxb = obj;
 
-    adxb->dec_nsmpl = nsmpl;
-    adxb->dec_nbyte = nblk * blkbyte;
+    adxb->curwpos += wnsmpl;
+    adxb->total_ndecsmpl += wnsmpl;
+}
 
-    pos += nsmpl;
-    if (pos >= bufsmpl) {
-        pos -= bufsmpl;
-        if (adxb->out_nch == 2 || adxb->xdc != 0) {
-            adxb_CopySmpl(pcm, pcm + bufsmpl, pos);
-            adxb_CopySmpl(pcm + chofst, pcm + (chofst + bufsmpl), pos);
-        } else {
-            adxb_CopySmpl(pcm, pcm + bufsmpl, pos);
+/* No default volume and panning. The name is inferred, after ADXSJE_ClearAinf of the encoder.
+ * (PS2 0x134C08) */
+void ADXB_ClearAinf(ADXB adxb) {
+    adxb->ainf_len = 0;
+    adxb->def_outvol = 0;
+    adxb->def_pan[0] = -128;
+    adxb->def_pan[1] = -128;
+    memset(adxb->ainf, 0, sizeof(adxb->ainf));
+}
+
+/* Null when all handles are in use. obuf is the ring of the first channel and has bsize samples;
+ * those of the other channels follow at a distance of bdist samples. */
+ADXB ADXB_Create(Sint32 maxnch, Sint16 *obuf, Sint32 bsize, Sint32 bdist) {
+    ADXB adxb;
+    Sint32 no;
+
+    for (no = 0; no < ADXB_MAX_OBJ; no++) {
+        if (adxb_obj[no].used == 0) {
+            break;
         }
     }
-}
-
-/* The decoder must have a live ADPCM core and write callbacks. A Pro Logic II
- * decoder also needs its encoder hook and two output planes with 32 samples per
- * decoded block. A decode can finish in the same tick that queued it. */
-void ADXB_ExecOneAdx(ADXB adxb) {
-    Sint32 i;
-    ADXPD pd;
-
-    if (adxb->stat == ADXB_STAT_DECODE && ADXPD_GetStat(adxb->pd) == ADXPD_STAT_STOP) {
-        adxb->getwr_func(adxb->getwr_obj, &adxb->wr_pos, &adxb->wr_nsmpl, &adxb->wr_x70);
-        ADXB_EvokeDecode(adxb);
-        adxb->stat = ADXB_STAT_WRITE;
+    if (no == ADXB_MAX_OBJ) {
+        return NULL;
     }
-    if (adxb->stat == ADXB_STAT_WRITE) {
-        ADXPD_ExecHndl(adxb->pd);
-        if (ADXPD_GetStat(adxb->pd) == ADXPD_STAT_DONE) {
-            if (adxb->xdc != 0) {
-                pd = adxb->pd;
-                ADXCRS_Lock();
-                for (i = 0; i < pd->nblk * 32; i++) {
-                    pl2encodefunc(adxb, pd->out0[i], &pd->out0[i], &pd->out1[i]);
-                }
-                ADXCRS_Unlock();
-            }
-            ADXB_EndDecode(adxb);
-            ADXPD_Reset(adxb->pd);
-            adxb->addwr_func(adxb->addwr_obj, adxb->dec_nbyte, adxb->dec_nsmpl);
-            adxb->stat = ADXB_STAT_DONE;
-        }
+    adxb = &adxb_obj[no];
+    memset(adxb, 0, sizeof(ADX_BASIC));
+    adxb->used = 1;
+    adxb->xpd = ADXPD_Create();
+    if (adxb->xpd == NULL) {
+        ADXB_Destroy(adxb);
+        return NULL;
     }
+    adxb->maxnch = maxnch;
+    adxb->pcmbuf = obuf;
+    adxb->pcmbsize = bsize;
+    adxb->pcmbdist = bdist;
+    adxb->getwrfunc = adxb_DefGetWr;
+    adxb->getwrobj = adxb;
+    adxb->addwrfunc = adxb_DefAddWr;
+    adxb->addwrobj = adxb;
+    ADXB_ClearAinf(adxb);
+    return adxb;
 }
 
-/* hand the input to the expander: stereo, Pro Logic II or mono */
-static void adxb_EntrySte(void *obj, Sint32 n) {
-    ADXB adxb = obj;
-    ADXPD pd;
-    Sint16 *pcm;
+void ADXB_Destroy(ADXB adxb) {
+    ADXPD xpd;
 
-    pcm = adxb->pcmbuf;
-    pcm += adxb->wr_pos;
-    pd = adxb->pd;
-    ADXPD_EntrySte(pd, adxb->inbuf, n * 2, pcm, pcm + adxb->pcmbuf_chofst);
-    ADXPD_Start(pd);
-}
-
-/* Pro Logic II variant: mono decode of n blocks into the two channel planes (encoded after
- * decode). */
-static void adxb_EntryPl2(void *obj, Sint32 n) {
-    ADXB adxb = obj;
-    ADXPD pd;
-    Sint16 *pcm;
-
-    pcm = adxb->pcmbuf;
-    pcm += adxb->wr_pos;
-    pd = adxb->pd;
-    ADXPD_EntryPl2(pd, adxb->inbuf, n, pcm, pcm + adxb->pcmbuf_chofst);
-    ADXPD_Start(pd);
-}
-
-/* Mono variant: n blocks into the first plane only. */
-static void adxb_EntryMono(void *obj, Sint32 n) {
-    ADXB adxb = obj;
-    ADXPD pd;
-    Sint16 *pcm;
-
-    pcm = adxb->pcmbuf;
-    pcm += adxb->wr_pos;
-    pd = adxb->pd;
-    ADXPD_EntryMono(pd, adxb->inbuf, n, pcm, 0);
-    ADXPD_Start(pd);
-}
-
-/* Queues the next decode in the ADXPD: the block count is the least of the input blocks, the
- * blocks that fit the write window (wr_nsmpl, extended by the end padding when the trap distance
- * x70 is inside it), the blocks before the stream end and the blocks up to the ring end (+1 when a
- * block may straddle it, the mirror area absorbs the overrun). Stereo, PL2 or mono entry. */
-void ADXB_EvokeDecode(ADXB adxb) {
-    Sint32 n;
-    Sint32 pad;
-    Sint32 ofst;
-    Sint32 bufsmpl;
-    Sint32 x70;
-    Sint32 nblk;
-    Sint32 wr_nsmpl;
-    Sint32 nblk2;
-    Sint32 pos;
-    Sint32 blksmpl;
-    Sint32 n2b;
-
-    blksmpl = adxb->out_fmt;
-    pos = adxb->wr_pos;
-    bufsmpl = adxb->pcmbuf_nsmpl;
-    wr_nsmpl = adxb->wr_nsmpl;
-    n = adxb->inbuf_nsmpl / adxb->out_nch;
-    x70 = adxb->wr_x70;
-    ofst = x70 + blksmpl - 1;
-    nblk = ofst / blksmpl;
-    pad = (blksmpl - 1) - ofst % blksmpl;
-    nblk2 = (blksmpl + (bufsmpl - pos) - 1) / blksmpl;
-    n2b = nblk2 * blksmpl;
-    if (nblk < nblk2 && pos + n2b - pad < bufsmpl) {
-        nblk2++;
+    if (adxb == NULL) {
+        return;
     }
-    if (x70 < wr_nsmpl) {
-        wr_nsmpl += pad;
-    }
-    if (n > wr_nsmpl / blksmpl) {
-        n = wr_nsmpl / blksmpl;
-    }
-    if (n > nblk) {
-        n = nblk;
-    }
-    if (n > nblk2) {
-        n = nblk2;
-    }
-    if (adxb->out_nch == 2) {
-        adxb_EntrySte(adxb, n);
-    } else if (adxb->xdc != 0) {
-        adxb_EntryPl2(adxb, n);
-    } else {
-        adxb_EntryMono(adxb, n);
-    }
+    xpd = adxb->xpd;
+    adxb->xpd = NULL;
+    ADXPD_Destroy(xpd);
+    memset(adxb, 0, sizeof(ADX_BASIC));
+    adxb->used = 0;
 }
 
-/* Samples decoded by the block that just completed (per channel); read by adxsjd_decexec_end. */
-Sint32 ADXB_GetDecNumSmpl(ADXB adxb) {
-    return adxb->dec_nsmpl;
-}
+/* Reads the header of an ADX or AHX file. Returns its length, 0 if it is not complete, -1 if it is
+ * an AHX file and the game does not have that decoder. */
+Sint32 ADXB_DecodeHeaderAdx(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen) {
+    Sint16 dlen;
+    Uint8 ver;
+    Uint8 rev;
+    Sint16 key[4];
+    Sint16 k0;
+    Sint16 km;
+    Sint16 ka;
+    Sint16 idly[2];
+    Sint16 idly2[2];
+    Sint32 err;
 
-/* Input bytes consumed by the block that just completed; the SJD frees that much of its input
- * chunk. */
-Sint32 ADXB_GetDecDtLen(ADXB adxb) {
-    return adxb->dec_nbyte;
-}
-
-/* After the SJD has taken the result of a finished block (stat DONE): resets the ADPCM core,
- * clears the ring write position x8c and returns to STOP so the next ADXB_Start can begin
- * another block. */
-void ADXB_Reset(ADXB adxb) {
-    if (adxb->stat == ADXB_STAT_DONE) {
-        ADXPD_Reset(adxb->pd);
-        adxb->x8c = 0;
-        adxb->stat = ADXB_STAT_STOP;
-    }
-}
-
-/* Aborts decoding: resets the PL2 encoder if attached, stops the ADPCM core and returns to STOP. */
-void ADXB_Stop(ADXB adxb) {
-    if (adxb->xdc != 0) {
-        pl2resetfunc(adxb);
-    }
-    ADXPD_Stop(adxb->pd);
-    adxb->stat = ADXB_STAT_STOP;
-}
-
-/* Arms a stopped decoder (STOP -> DECODE); ADXB_ExecHndl then fetches the write window and
- * decodes. */
-void ADXB_Start(ADXB adxb) {
-    if (adxb->stat == ADXB_STAT_STOP) {
-        adxb->stat = ADXB_STAT_DECODE;
-    }
-}
-
-/* Points the decoder at the next input chunk (`buf`, `nbyte` bytes) and converts its length into
- * whole blocks (ADX: block bytes x0f; PCM types: bps/8 * nch). Clears the per-block decode
- * counters. */
-void ADXB_EntryData(ADXB adxb, Sint16 *buf, Sint32 nbyte) {
-    if (adxb->x98 == ADXB_TYPE_ADX) {
-        adxb->inbuf = buf;
-        adxb->inbuf_nsmpl = nbyte / adxb->x0f;
-        adxb->x74 = 0;
-    } else {
-        adxb->inbuf = buf;
-        adxb->inbuf_nsmpl = nbyte / ((adxb->bps / 8) * adxb->nch);
-        adxb->x74 = 0;
-    }
-    adxb->dec_nsmpl = 0;
-    adxb->dec_nbyte = 0;
-    adxb->xec = 0;
-    adxb->cb_nbyte = 0;
-}
-
-/* Current decoder state (ADXB_STAT_STOP/DECODE/WRITE/DONE). */
-Sint32 ADXB_GetStat(ADXB adxb) {
-    return adxb->stat;
-}
-
-/* Writes the saved ADPCM history (dly) and extension parameters (decryption key) back into the
- * ADPCM core; ADXT uses the pair to resume a stream after a seek/loop without an audible glitch. */
-void ADXB_RestoreSnapshot(ADXB adxb) {
-    ADXPD_SetDly(adxb->pd, adxb->dly[0], adxb->dly[1]);
-    ADXPD_SetExtPrm(adxb->pd, adxb->extprm[0], adxb->extprm[1], adxb->extprm[2]);
-}
-
-/* Saves the ADPCM core's history samples and extension parameters into the handle (dly, extprm). */
-void ADXB_TakeSnapshot(ADXB adxb) {
-    ADXPD_GetDly(adxb->pd, adxb->dly[0], adxb->dly[1]);
-    ADXPD_GetExtPrm(adxb->pd, &adxb->extprm[0], &adxb->extprm[1], &adxb->extprm[2]);
-}
-
-/* Default pan of channel `ch` from the AINF header chunk (-128 = none), as ADXT applies at
- * start. */
-Sint16 ADXB_GetDefPan(ADXB adxb, Sint32 ch) {
-    return adxb->def_pan[ch];
-}
-
-/* Default output volume from the AINF header chunk (0 if the stream carries none). */
-Sint16 ADXB_GetDefOutVol(ADXB adxb) {
-    return adxb->def_outvol;
-}
-
-/* Length of the AINF (audio info) header chunk; 0 means the stream has no default volume/pan. */
-Sint32 ADXB_GetAinfLen(ADXB adxb) {
-    return adxb->ainf_len;
-}
-
-/* Loop end as a byte offset in the stream (x34), from the ADX loop header; ADXT derives the
- * loop-end sector from it. */
-Sint32 ADXB_GetLpEndOfst(ADXB adxb) {
-    return adxb->x34;
-}
-
-/* Loop end position in samples (x30), from the ADX loop header. */
-Sint32 ADXB_GetLpEndPos(ADXB adxb) {
-    return adxb->x30;
-}
-
-/* Loop start as a byte offset in the stream (x2c); tolerates a 0 handle (returns 0). */
-Sint32 ADXB_GetLpStartOfst(ADXB adxb) {
-    if (adxb == 0) {
+    adxb->hdcdflag = 1;
+    if (ADX_DecodeInfo(ibuf, ibuflen, &dlen, &adxb->code, &adxb->bps, &adxb->blklen, &adxb->nch,
+                       &adxb->sfreq, &adxb->total_nsmpl, &adxb->blknsmpl) < 0) {
         return 0;
     }
-    return adxb->x2c;
+    if (adxb->code > 4) {
+        /* AHX */
+        if (adxb->ahx == NULL) {
+            ADXERR_CallErrFunc2("E1060101 ADXB_DecodeHeaderAdx: ",
+                                "can't play AHX data by this handle");
+            return -1;
+        }
+        adxb->bps = 8;
+        adxb->blklen = adxb->nch * 0xC0;
+        adxb->blknsmpl = 0x60;
+        adxb->fmttype = ADXB_TYPE_AHX;
+        adxb->cof = 0;
+        adxb->nloop = 0;
+        adxb->lp_type = 0;
+        adxb->lp_ins_nsmpl = 0;
+        adxb->lp_spos = 0;
+        adxb->lp_sofst = 0;
+        adxb->lp_epos = 0;
+        adxb->lp_eofst = 0;
+        adxb->total_ndecsmpl = 0;
+        if (ADX_DecodeInfoExVer(ibuf, ibuflen, &ver, &rev) < 0) {
+            return 0;
+        }
+        key[0] = 0;
+        err = adxb_get_key(adxb, ver, rev, adxb->total_nsmpl, &key[1], &key[2], &key[3]);
+        if (err < 0) {
+            return -1;
+        }
+        if (ahxsetextfunc != NULL) {
+            ahxsetextfunc(adxb->ahx, key);
+        }
+    } else {
+        if (ADX_DecodeInfoExVer(ibuf, ibuflen, &ver, &rev) < 0) {
+            return 0;
+        }
+        err = adxb_get_key(adxb, ver, rev, adxb->total_nsmpl, &k0, &km, &ka);
+        if (err < 0) {
+            return -1;
+        }
+        ADXPD_SetExtPrm(adxb->xpd, k0, km, ka);
+        if (ADX_DecodeInfoExADPCM2(ibuf, ibuflen, &adxb->cof) < 0) {
+            return 0;
+        }
+        if (ADX_DecodeInfoExIdly(ibuf, ibuflen, idly, idly2) < 0) {
+            return 0;
+        }
+        ADXPD_SetCoef(adxb->xpd, adxb->sfreq, adxb->cof);
+        ADXPD_SetDly(adxb->xpd, idly, idly2);
+        ADX_DecodeInfoExLoop(ibuf, ibuflen, &adxb->lp_ins_nsmpl, &adxb->nloop, &adxb->lp_type,
+                             &adxb->lp_spos, &adxb->lp_sofst, &adxb->lp_epos, &adxb->lp_eofst);
+        ADX_DecodeInfoAinf(ibuf, ibuflen, &adxb->ainf_len, adxb->ainf, &adxb->def_outvol,
+                           &adxb->def_pan[0]);
+        adxb->fmttype = ADXB_TYPE_ADX;
+    }
+    adxb->dp.nch = adxb->nch;
+    adxb->dp.blksize = adxb->blklen;
+    adxb->dp.blknsmpl = adxb->blknsmpl;
+    adxb->dp.pcmbuf = adxb->pcmbuf;
+    adxb->dp.pcmbsize = adxb->pcmbsize;
+    adxb->dp.pcmbdist = adxb->pcmbdist;
+    adxb->curwpos = 0;
+    return dlen;
 }
 
-/* Loop start position in samples (x28). */
-Sint32 ADXB_GetLpStartPos(ADXB adxb) {
-    return adxb->x28;
+/* For data without a header, when the handle allows that (field_0x9A): two channels with 48,000
+ * samples a second. */
+void ADXB_SetDefPrm(ADXB adxb) {
+    adxb->hdcdflag = 1;
+    adxb->sfreq = 48000;
+    adxb->nch = 2;
+    adxb->bps = 16;
+    adxb->total_nsmpl = 0x7FFFFFFF;
+    adxb->blklen = 127;
+    adxb->blknsmpl = 1024;
+    adxb->fmttype = adxb->field_0x9A;
+    adxb->dp.nch = adxb->nch;
+    adxb->dp.blksize = adxb->blklen;
+    adxb->dp.blknsmpl = adxb->blknsmpl;
+    adxb->dp.pcmbuf = adxb->pcmbuf;
+    adxb->dp.pcmbsize = adxb->pcmbsize;
+    adxb->dp.pcmbdist = adxb->pcmbdist;
+    adxb->curwpos = 0;
+    adxb->cof = 0;
+    adxb->nloop = 0;
+    adxb->lp_type = 0;
+    adxb->lp_ins_nsmpl = 0;
+    adxb->lp_spos = 0;
+    adxb->lp_sofst = 0;
+    adxb->lp_epos = 0;
+    adxb->lp_eofst = 0;
+    adxb->total_ndecsmpl = 0;
 }
 
-/* Loop count from the ADX loop header (x24). */
-Sint32 ADXB_GetNumLoop(ADXB adxb) {
-    return adxb->x24;
+/* Reads the header at the start of ibuf, whatever its format. Returns its length, 0 if it is not
+ * complete, -1 if the format is unknown. */
+Sint32 ADXB_DecodeHeader(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen) {
+    ADXB_ClearAinf(adxb);
+    if (*(Uint16 *)ibuf == ADX_HDR) {
+        return ADXB_DecodeHeaderAdx(adxb, ibuf, ibuflen);
+    }
+    if (ADXB_CheckSpsd(ibuf)) {
+        return ADXB_DecodeHeaderSpsd(adxb, ibuf, ibuflen);
+    }
+    if (ADXB_CheckWav(ibuf)) {
+        return ADXB_DecodeHeaderWav(adxb, ibuf, ibuflen);
+    }
+    if (ADXB_CheckAiff(ibuf)) {
+        return ADXB_DecodeHeaderAiff(adxb, ibuf, ibuflen);
+    }
+    if (ADXB_CheckAu(ibuf)) {
+        return ADXB_DecodeHeaderAu(adxb, ibuf, ibuflen);
+    }
+    return -1;
 }
 
-/* Total samples per channel in the stream (0x7FFFFFFF for a header-less raw stream). */
-Sint32 ADXB_GetTotalNumSmpl(ADXB adxb) {
-    return adxb->total_nsmpl;
+void ADXB_EntryGetWrFunc(ADXB adxb, ADXB_GETWR_FUNC func, void *obj) {
+    adxb->getwrfunc = func;
+    adxb->getwrobj = obj;
 }
 
-/* Samples per ADX block (fmt field; 32 for ADX, 1024 for header-less PCM). */
-Sint32 ADXB_GetBlkSmpl(ADXB adxb) {
-    return adxb->fmt;
+Sint16 *ADXB_GetPcmBuf(ADXB adxb) {
+    return adxb->pcmbuf;
 }
 
-/* Output bits per sample: 16 for everything except 4/8-bit SPSD and 4-bit WAV (x9c codec id). */
+/* ADXB_TYPE_* */
+Sint32 ADXB_GetFormat(ADXB adxb) {
+    return adxb->fmttype;
+}
+
+Sint32 ADXB_GetSfreq(ADXB adxb) {
+    return adxb->sfreq;
+}
+
+/* Number of output channels: Dolby Pro Logic II makes two of one. */
+Sint32 ADXB_GetNumChan(ADXB adxb) {
+    if (adxb->nch == 1 && adxb->pl2 != NULL) {
+        return 2;
+    }
+    return adxb->nch;
+}
+
+/* Bits per sample of the data. (PS2 0x135320) */
+Sint32 ADXB_GetFmtBps(ADXB adxb) {
+    return adxb->bps;
+}
+
 Sint32 ADXB_GetOutBps(ADXB adxb) {
-    if (adxb->x98 == ADXB_TYPE_ADX) {
+    if (adxb->fmttype == ADXB_TYPE_ADX) {
         return 16;
     }
-    if (adxb->x98 == ADXB_TYPE_SPSD) {
-        if (adxb->x9c == 2) {
+    if (adxb->fmttype == ADXB_TYPE_SPSD) {
+        if (adxb->cdctype == 2) {
             return 4;
         }
-        if (adxb->x9c == 1) {
+        if (adxb->cdctype == 1) {
             return 8;
         }
         return 16;
     }
-    if (adxb->x98 == ADXB_TYPE_WAV) {
-        if (adxb->x9c == 2) {
+    if (adxb->fmttype == ADXB_TYPE_WAV) {
+        if (adxb->cdctype == 2) {
             return 4;
         }
         return 16;
@@ -570,103 +407,88 @@ Sint32 ADXB_GetOutBps(ADXB adxb) {
     return 16;
 }
 
-/* Output channel count; a mono stream with a Pro Logic II encoder attached outputs 2 channels. */
-Sint32 ADXB_GetNumChan(ADXB adxb) {
-    if (adxb->nch == 1 && adxb->xdc != 0) {
-        return 2;
+Sint32 ADXB_GetBlkSmpl(ADXB adxb) {
+    return adxb->blknsmpl;
+}
+
+/* Number of samples of each channel. */
+Sint32 ADXB_GetTotalNumSmpl(ADXB adxb) {
+    return adxb->total_nsmpl;
+}
+
+Sint32 ADXB_GetNumLoop(ADXB adxb) {
+    return adxb->nloop;
+}
+
+Sint32 ADXB_GetLpStartPos(ADXB adxb) {
+    return adxb->lp_spos;
+}
+
+Sint32 ADXB_GetLpStartOfst(ADXB adxb) {
+    if (adxb == NULL) {
+        return 0;
     }
-    return adxb->nch;
+    return adxb->lp_sofst;
 }
 
-/* Sampling rate of the stream in Hz. */
-Sint32 ADXB_GetSfreq(ADXB adxb) {
-    return adxb->sfreq;
+Sint32 ADXB_GetLpEndPos(ADXB adxb) {
+    return adxb->lp_epos;
 }
 
-/* Container type id x98 (ADXB_TYPE_ADX 0, WAV 1, SPSD 2, AIFF 3, AU 4, AHX 10). */
-Sint32 ADXB_GetFormat(ADXB adxb) {
-    return adxb->x98;
+Sint32 ADXB_GetLpEndOfst(ADXB adxb) {
+    return adxb->lp_eofst;
 }
 
-/* Base of the PCM output ring (the SJD's first output stream-joint buffer), as passed to
- * ADXB_Create. */
-Sint16 *ADXB_GetPcmBuf(ADXB adxb) {
-    return adxb->x3c;
+/* Length of the part of the header with the default volume and panning; 0 without one. */
+Sint32 ADXB_GetAinfLen(ADXB adxb) {
+    return adxb->ainf_len;
 }
 
-/* Replaces the default write-window callback: the SJD installs adxsjd_get_wr so the decoder writes
- * straight into the free part of its output ring buffers. */
-void ADXB_EntryGetWrFunc(ADXB adxb, ADXB_GETWR_FUNC func, void *obj) {
-    adxb->getwr_func = func;
-    adxb->getwr_obj = obj;
+Sint16 ADXB_GetDefOutVol(ADXB adxb) {
+    return adxb->def_outvol;
 }
 
-/* Identifies the container at `buf` (ADX magic 0x8000, then SPSD/WAV/AIFF/AU signatures) and
- * decodes its header into the handle. Returns the header length, 0 if more data is needed, -1 if
- * unknown. */
-Sint32 ADXB_DecodeHeader(ADXB adxb, void *buf, Sint32 bsize) {
-    adxb->ainf_len = 0;
-    adxb->def_outvol = 0;
-    adxb->def_pan[0] = -128;
-    adxb->def_pan[1] = -128;
-    memset(adxb->ainf, 0, sizeof(adxb->ainf));
-    if (*(Uint16 *)buf == 0x8000) {
-        return ADXB_DecodeHeaderAdx(adxb, buf, bsize);
-    }
-    if (ADXB_CheckSpsd(buf)) {
-        return ADXB_DecodeHeaderSpsd(adxb, buf, bsize);
-    }
-    if (ADXB_CheckWav(buf)) {
-        return ADXB_DecodeHeaderWav(adxb, buf, bsize);
-    }
-    if (ADXB_CheckAiff(buf)) {
-        return ADXB_DecodeHeaderAiff(adxb, buf, bsize);
-    }
-    if (ADXB_CheckAu(buf)) {
-        return ADXB_DecodeHeaderAu(adxb, buf, bsize);
-    }
-    return -1;
+/* -128: none. */
+Sint16 ADXB_GetDefPan(ADXB adxb, Sint32 chno) {
+    return adxb->def_pan[chno];
 }
 
-/* Header-less stream (x9a raw mode): assumes 48 kHz stereo 16-bit PCM in 1024-sample blocks and
- * resets the loop info; used by adxsjd_decode_prep when ADXB_DecodeHeader fails on a raw handle. */
-void ADXB_SetDefPrm(ADXB adxb) {
-    adxb->x02 = 1;
-    adxb->sfreq = 48000;
-    adxb->nch = 2;
-    adxb->bps = 16;
-    adxb->total_nsmpl = 0x7FFFFFFF;
-    adxb->x0f = 127;
-    adxb->fmt = 1024;
-    adxb->x98 = adxb->x9a;
-    adxb->out_nch = adxb->nch;
-    adxb->x54 = adxb->x0f;
-    adxb->out_fmt = adxb->fmt;
-    adxb->pcmbuf = adxb->x3c;
-    adxb->pcmbuf_nsmpl = adxb->x40;
-    adxb->pcmbuf_chofst = adxb->x44;
-    adxb->x8c = 0;
-    adxb->x1c = 0;
-    adxb->x24 = 0;
-    adxb->x26 = 0;
-    adxb->x20 = 0;
-    adxb->x28 = 0;
-    adxb->x2c = 0;
-    adxb->x30 = 0;
-    adxb->x34 = 0;
-    adxb->x88 = 0;
+/* Saves what decoding needs to continue from here: the last samples and the key. */
+void ADXB_TakeSnapshot(ADXB adxb) {
+    ADXPD_GetDly(adxb->xpd, adxb->dly[0], adxb->dly[1]);
+    ADXPD_GetExtPrm(adxb->xpd, &adxb->extprm[0], &adxb->extprm[1], &adxb->extprm[2]);
 }
 
-/* the decoder key of a stream by its ADX version: none below 4.00, generated from the sample count
- * from 4.10, the handle's (or the default) key for 4.08 */
-static Sint32 adxb_SetKey(ADXB adxb, Uint8 major, Uint8 minor, Sint32 nsmpl, Sint16 *k0, Sint16 *km,
-                          Sint16 *ka) {
+void ADXB_RestoreSnapshot(ADXB adxb) {
+    ADXPD_SetDly(adxb->xpd, adxb->dly[0], adxb->dly[1]);
+    ADXPD_SetExtPrm(adxb->xpd, adxb->extprm[0], adxb->extprm[1], adxb->extprm[2]);
+}
+
+/* Makes the keys for encrypted files of version 4.08 from the string str. (PS2 0x135490) */
+void ADXB_SetExtString(ADXB adxb, const Char8 *str) {
+    Sint16 k0;
+    Sint16 km;
+    Sint16 ka;
+
+    SKG_GenerateKey(str, strlen(str), &k0, &km, &ka);
+    adxb->key[0] = k0;
+    adxb->key[1] = km;
+    adxb->key[2] = ka;
+}
+
+/* The keys of a file: before version 4.00 there are none, version 4.08 has those of the handle, and
+ * from 4.10 on they are made from the number of samples. */
+static Sint32 adxb_get_key(ADXB adxb, Uint8 major, Uint8 minor, Sint32 nsmpl, Sint16 *k0,
+                           Sint16 *km, Sint16 *ka) {
+    Char8 str[16];
+
     if (major < 4) {
         *k0 = 0;
         *km = 0;
         *ka = 0;
     } else if (minor >= 0x10) {
-        SKG_MakeKey(nsmpl, k0, km, ka);
+        sprintf(str, "%08X", (unsigned int)nsmpl);
+        SKG_GenerateKey(str, 8, k0, km, ka);
     } else if (minor >= 8) {
         if (adxb->key[0] == 0 && adxb->key[1] == 0 && adxb->key[2] == 0) {
             adxb->key[0] = adxb_def_k0;
@@ -684,183 +506,281 @@ static Sint32 adxb_SetKey(ADXB adxb, Uint8 major, Uint8 minor, Sint32 nsmpl, Sin
     return 0;
 }
 
-/* Decodes an ADX/AHX header: format, rate, channels, sample count, version-dependent decryption key
- * (adxb_SetKey), ADPCM cutoff and initial history, loop points and AINF defaults; programs the
- * ADPCM core. Returns the header length, 0 if the header is incomplete, -1 on an AHX stream without
- * an AHX decoder. */
-Sint32 ADXB_DecodeHeaderAdx(ADXB adxb, Uint8 *buf, Sint32 bsize) {
-    Sint16 hdrlen;
-    Uint8 major;
-    Uint8 minor;
-    Sint16 key[4];
-    Sint16 k0;
-    Sint16 km;
-    Sint16 ka;
-    Sint16 idly[2];
-    Sint16 idly2[2];
-    Sint32 err;
+Sint32 ADXB_GetStat(ADXB adxb) {
+    return adxb->stat;
+}
 
-    adxb->x02 = 1;
-    if (ADX_DecodeInfo(buf, bsize, &hdrlen, &adxb->x0c, &adxb->bps, &adxb->x0f, &adxb->nch,
-                       &adxb->sfreq, &adxb->total_nsmpl, &adxb->fmt) < 0) {
-        return 0;
-    }
-    if (adxb->x0c > 4) {
-        /* AHX */
-        if (adxb->ahx == 0) {
-            ADXERR_CallErrFunc2("E1060101 ADXB_DecodeHeaderAdx: ",
-                                "can't play AHX data by this handle");
-            return -1;
-        }
-        adxb->bps = 8;
-        adxb->x0f = adxb->nch * 0xC0;
-        adxb->fmt = 0x60;
-        adxb->x98 = ADXB_TYPE_AHX;
-        adxb->x1c = 0;
-        adxb->x24 = 0;
-        adxb->x26 = 0;
-        adxb->x20 = 0;
-        adxb->x28 = 0;
-        adxb->x2c = 0;
-        adxb->x30 = 0;
-        adxb->x34 = 0;
-        adxb->x88 = 0;
-        if (ADX_DecodeInfoExVer(buf, bsize, &major, &minor) < 0) {
-            return 0;
-        }
-        key[0] = 0;
-        err = adxb_SetKey(adxb, major, minor, adxb->total_nsmpl, &key[1], &key[2], &key[3]);
-        if (err < 0) {
-            return -1;
-        }
-        if (ahxsetextfunc != 0) {
-            ahxsetextfunc(adxb->ahx, key);
-        }
+/* Enters the data to be decoded next.
+ * (sic) Nothing checks the divisors, which a bad header can make 0: with a block length of 0,
+ * without channels, or with fewer than 8 bits for a sample. */
+void ADXB_EntryData(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen) {
+    if (adxb->fmttype == ADXB_TYPE_ADX) {
+        adxb->dp.ibuf = ibuf;
+        adxb->dp.niblk = ibuflen / adxb->blklen;
+        adxb->ndecsmpl = 0;
     } else {
-        if (ADX_DecodeInfoExVer(buf, bsize, &major, &minor) < 0) {
-            return 0;
-        }
-        err = adxb_SetKey(adxb, major, minor, adxb->total_nsmpl, &k0, &km, &ka);
-        if (err < 0) {
-            return -1;
-        }
-        ADXPD_SetExtPrm(adxb->pd, k0, km, ka);
-        if (ADX_DecodeInfoExADPCM2(buf, bsize, (Uint16 *)&adxb->x1c) < 0) {
-            return 0;
-        }
-        if (ADX_DecodeInfoExIdly(buf, bsize, (Uint16 *)idly, (Uint16 *)idly2) < 0) {
-            return 0;
-        }
-        ADXPD_SetCoef(adxb->pd, adxb->sfreq, adxb->x1c);
-        ADXPD_SetDly(adxb->pd, idly, idly2);
-        ADX_DecodeInfoExLoop(buf, bsize, &adxb->x20, &adxb->x24, &adxb->x26, &adxb->x28, &adxb->x2c,
-                             &adxb->x30, &adxb->x34);
-        ADX_DecodeInfoAinf(buf, bsize, &adxb->ainf_len, adxb->ainf, &adxb->def_outvol,
-                           &adxb->def_pan[0]);
-        adxb->x98 = ADXB_TYPE_ADX;
+        adxb->dp.ibuf = ibuf;
+        adxb->dp.niblk = ibuflen / (adxb->bps / 8 * adxb->nch);
+        adxb->ndecsmpl = 0;
     }
-    adxb->out_nch = adxb->nch;
-    adxb->x54 = adxb->x0f;
-    adxb->out_fmt = adxb->fmt;
-    adxb->pcmbuf = adxb->x3c;
-    adxb->pcmbuf_nsmpl = adxb->x40;
-    adxb->pcmbuf_chofst = adxb->x44;
-    adxb->x8c = 0;
-    return hdrlen;
+    adxb->total_decsmpl = 0;
+    adxb->total_decdtlen = 0;
+    adxb->field_0xEC = 0;
+    adxb->cb_nbyte = 0;
 }
 
-/* Matching workaround: stand-in for a function the linker stripped from the game. The body is not
- * the original's. No surviving function uses its literal, which stays in .rodata after the
- * DecodeHeaderAdx messages; storing the address keeps the reference. Without it the literal is
- * missing from .rodata (measured by compiling without it). Revisit when the stripped code is
- * known. */
-static void adxb_RodataOrder(const Char8 **out) {
-    out[0] = "CRI-MW";
-}
-
-/* Frees a block decoder: destroys its ADPCM core and clears the slot in adxb_obj. */
-void ADXB_Destroy(ADXB adxb) {
-    ADXPD pd;
-
-    if (adxb == 0) {
-        return;
+void ADXB_Start(ADXB adxb) {
+    if (adxb->stat == ADXB_STAT_STOP) {
+        adxb->stat = ADXB_STAT_DECODE;
     }
-    pd = adxb->pd;
-    adxb->pd = 0;
-    ADXPD_Destroy(pd);
-    memset(adxb, 0, sizeof(ADXB_OBJ));
-    adxb->used = 0;
 }
 
-/* Takes a free adxb_obj slot for a stream of up to `x38` channels writing PCM into `pcmbuf`
- * (`bufsmpl` samples per channel, channel planes `chofst` samples apart); creates the ADPCM core
- * and installs the default in-place write callbacks. Called by ADXSJD_Create. */
-ADXB ADXB_Create(Sint32 x38, Sint16 *pcmbuf, Sint32 bufsmpl, Sint32 chofst) {
-    ADXB adxb;
+void ADXB_Stop(ADXB adxb) {
+    if (adxb->pl2 != NULL) {
+        pl2resetfunc(adxb);
+    }
+    ADXPD_Stop(adxb->xpd);
+    adxb->stat = ADXB_STAT_STOP;
+}
+
+/* Makes the handle ready for the next step after a finished one. */
+void ADXB_Reset(ADXB adxb) {
+    if (adxb->stat == ADXB_STAT_DONE) {
+        ADXPD_Reset(adxb->xpd);
+        adxb->curwpos = 0;
+        adxb->stat = ADXB_STAT_STOP;
+    }
+}
+
+/* Number of bytes that the last step decoded. */
+Sint32 ADXB_GetDecDtLen(ADXB adxb) {
+    return adxb->total_decdtlen;
+}
+
+/* Number of samples of each channel that the last step decoded. */
+Sint32 ADXB_GetDecNumSmpl(ADXB adxb) {
+    return adxb->total_decsmpl;
+}
+
+/* The name is inferred, after ADXT_SetCbDec. (PS2 0x1357A8) */
+void ADXB_SetCbDec(ADXB adxb, ADXB_DECODE_FUNC func, void *obj) {
+    adxb->cb_func = func;
+    adxb->cb_obj = obj;
+}
+
+/* Starts to decode nblk mono blocks. (PS2 0x1357C0) */
+void ADXB_EvokeExpandMono(ADXB adxb, Sint32 nblk) {
+    AdxDecPara *dp = &adxb->dp;
+    ADXPD xpd;
+    Sint16 *obuf_l;
+
+    obuf_l = dp->pcmbuf;
+    obuf_l += dp->wpos;
+    xpd = adxb->xpd;
+    ADXPD_EntryMono(xpd, dp->ibuf, nblk, obuf_l, NULL);
+    ADXPD_Start(xpd);
+}
+
+/* Starts to decode nblk blocks of each channel. (PS2 0x135810) */
+void ADXB_EvokeExpandSte(ADXB adxb, Sint32 nblk) {
+    AdxDecPara *dp = &adxb->dp;
+    ADXPD xpd;
+    Sint16 *obuf_l;
+
+    obuf_l = dp->pcmbuf;
+    obuf_l += dp->wpos;
+    xpd = adxb->xpd;
+    ADXPD_EntrySte(xpd, dp->ibuf, nblk * 2, obuf_l, &obuf_l[dp->pcmbdist]);
+    ADXPD_Start(xpd);
+}
+
+/* Starts to decode nblk mono blocks into both rings, where ADXB_ExecOneAdx encodes them as Dolby
+ * Pro Logic II afterwards. The name is inferred. (PS2 0x135868) */
+void ADXB_EvokeExpandPl2(ADXB adxb, Sint32 nblk) {
+    AdxDecPara *dp = &adxb->dp;
+    ADXPD xpd;
+    Sint16 *obuf_l;
+
+    obuf_l = dp->pcmbuf;
+    obuf_l += dp->wpos;
+    xpd = adxb->xpd;
+    ADXPD_EntryPl2(xpd, dp->ibuf, nblk, obuf_l, &obuf_l[dp->pcmbdist]);
+    ADXPD_Start(xpd);
+}
+
+/* Starts to decode as many blocks as the input has, the ring has room for and there are up to the
+ * end of the data. The last block may go beyond the end of the ring: ADXB_EndDecode copies that
+ * part to the start. */
+void ADXB_EvokeDecode(ADXB adxb) {
+    AdxDecPara *dp = &adxb->dp;
+    Sint32 niblk;
+    Sint32 nendsmpl;
+    Sint32 ofst;
+    Sint32 pcmbsize;
+    Sint32 lppos;
+    Sint32 ndelblk;
+    Sint32 nroom;
+    Sint32 nendblk;
+    Sint32 wpos;
+    Sint32 blknsmpl;
+    Sint32 nendblksmpl;
+
+    blknsmpl = dp->blknsmpl;
+    wpos = dp->wpos;
+    pcmbsize = dp->pcmbsize;
+    nroom = dp->nroom;
+    niblk = dp->niblk / dp->nch;
+    lppos = dp->lp_nsmpl;
+    ofst = lppos + blknsmpl - 1;
+    ndelblk = ofst / blknsmpl;
+    nendsmpl = (blknsmpl - 1) - ofst % blknsmpl;
+    nendblk = (blknsmpl + (pcmbsize - wpos) - 1) / blknsmpl;
+    nendblksmpl = nendblk * blknsmpl;
+    if (ndelblk < nendblk && wpos + nendblksmpl - nendsmpl < pcmbsize) {
+        nendblk++;
+    }
+    if (lppos < nroom) {
+        nroom += nendsmpl;
+    }
+    if (niblk > nroom / blknsmpl) {
+        niblk = nroom / blknsmpl;
+    }
+    if (niblk > ndelblk) {
+        niblk = ndelblk;
+    }
+    if (niblk > nendblk) {
+        niblk = nendblk;
+    }
+    if (dp->nch == 2) {
+        ADXB_EvokeExpandSte(adxb, niblk);
+    } else if (adxb->pl2 != NULL) {
+        ADXB_EvokeExpandPl2(adxb, niblk);
+    } else {
+        ADXB_EvokeExpandMono(adxb, niblk);
+    }
+}
+
+void memcpy2(Sint16 *dst, const Sint16 *src, Sint32 nword) {
+    while (nword-- > 0) {
+        *dst++ = *src++;
+    }
+}
+
+/* Copies the nxsmpl samples behind the end of the two rings to their start. */
+void ADXB_CopyExtraBufSte(Sint16 *obuf, Sint32 obsize, Sint32 obdist, Sint32 nxsmpl) {
+    memcpy2(obuf, &obuf[obsize], nxsmpl);
+    memcpy2(&obuf[obdist], &obuf[obdist + obsize], nxsmpl);
+}
+
+void ADXB_CopyExtraBufMono(Sint16 *obuf, Sint32 obsize, Sint32 obdist, Sint32 nxsmpl) {
+    memcpy2(obuf, &obuf[obsize], nxsmpl);
+}
+
+/* Counts what the expander has decoded. The last block of the data is filled up to its full size:
+ * those samples do not count. The output needs room for a block behind the end of each ring. */
+void ADXB_EndDecode(ADXB adxb) {
+    AdxDecPara *dp = &adxb->dp;
+    Sint32 blknsmpl;
+    Sint32 blksize;
+    Sint32 wpos;
+    Sint16 *pcmbuf;
+    Sint32 pcmbsize;
+    Sint32 pcmbdist;
+    Sint32 lppos;
+    Sint32 ndelblk;
+    Sint32 ndelsmpl;
+    Sint32 ndecblk;
+    Sint32 ndecsmpl;
+
+    blknsmpl = dp->blknsmpl;
+    blksize = dp->blksize;
+    wpos = dp->wpos;
+    pcmbuf = dp->pcmbuf;
+    pcmbsize = adxb->pcmbsize;
+    pcmbdist = adxb->pcmbdist;
+    lppos = dp->lp_nsmpl;
+
+    ndelblk = (lppos + blknsmpl - 1) / blknsmpl;
+    ndelsmpl = (blknsmpl - 1) - (lppos + blknsmpl - 1) % blknsmpl;
+    ndecblk = ADXPD_GetNumBlk(adxb->xpd);
+    ndecsmpl = ndecblk * blknsmpl / dp->nch;
+    if (ndelblk * dp->nch <= ndecblk) {
+        ndecsmpl -= ndelsmpl;
+    }
+
+    adxb->total_decsmpl = ndecsmpl;
+    adxb->total_decdtlen = ndecblk * blksize;
+
+    wpos += ndecsmpl;
+    if (wpos >= pcmbsize) {
+        wpos -= pcmbsize;
+        if (dp->nch == 2 || adxb->pl2 != NULL) {
+            ADXB_CopyExtraBufSte(pcmbuf, pcmbsize, pcmbdist, wpos);
+        } else {
+            ADXB_CopyExtraBufMono(pcmbuf, pcmbsize, pcmbdist, wpos);
+        }
+    }
+}
+
+void ADXB_ExecOneAdx(ADXB adxb) {
     Sint32 i;
+    ADXPD xpd;
 
-    for (i = 0; i < ADXB_MAX_OBJ; i++) {
-        if (adxb_obj[i].used == 0) {
-            break;
+    if (adxb->stat == ADXB_STAT_DECODE && ADXPD_GetStat(adxb->xpd) == ADXPD_STAT_STOP) {
+        adxb->getwrfunc(adxb->getwrobj, &adxb->dp.wpos, &adxb->dp.nroom, &adxb->dp.lp_nsmpl);
+        ADXB_EvokeDecode(adxb);
+        adxb->stat = ADXB_STAT_WRITE;
+    }
+    if (adxb->stat == ADXB_STAT_WRITE) {
+        ADXPD_ExecHndl(adxb->xpd);
+        if (ADXPD_GetStat(adxb->xpd) == ADXPD_STAT_DONE) {
+            if (adxb->pl2 != NULL) {
+                xpd = adxb->xpd;
+                ADXCRS_Lock();
+                for (i = 0; i < xpd->ndecblk * 32; i++) {
+                    pl2encodefunc(adxb, xpd->xprm.obuf_l[i], &xpd->xprm.obuf_l[i],
+                                  &xpd->xprm.obuf_r[i]);
+                }
+                ADXCRS_Unlock();
+            }
+            ADXB_EndDecode(adxb);
+            ADXPD_Reset(adxb->xpd);
+            adxb->addwrfunc(adxb->addwrobj, adxb->total_decdtlen, adxb->total_decsmpl);
+            adxb->stat = ADXB_STAT_DONE;
         }
     }
-    if (i == ADXB_MAX_OBJ) {
-        return 0;
+}
+
+/* Does one step. The callback gets the number of bytes of input that were used since the last call
+ * and the number of bytes put out. */
+void ADXB_ExecHndl(ADXB adxb) {
+    Sint32 nsmpl;
+    Sint32 nbyte;
+    Sint32 cur;
+    Sint32 last;
+
+    if (adxb->fmttype == ADXB_TYPE_ADX) {
+        ADXB_ExecOneAdx(adxb);
+    } else if (adxb->fmttype == ADXB_TYPE_AHX) {
+        ADXB_ExecOneAhx(adxb);
+    } else if (adxb->fmttype == ADXB_TYPE_SPSD) {
+        ADXB_ExecOneSpsd(adxb);
+    } else if (adxb->fmttype == ADXB_TYPE_AIFF) {
+        ADXB_ExecOneAiff(adxb);
+    } else if (adxb->fmttype == ADXB_TYPE_AU) {
+        ADXB_ExecOneAu(adxb);
+    } else if (adxb->fmttype == ADXB_TYPE_WAV) {
+        ADXB_ExecOneWav(adxb);
     }
-    adxb = &adxb_obj[i];
-    memset(adxb, 0, sizeof(ADXB_OBJ));
-    adxb->used = 1;
-    adxb->pd = ADXPD_Create();
-    if (adxb->pd == 0) {
-        ADXB_Destroy(adxb);
-        return 0;
+    if (adxb->cb_func != NULL) {
+        nsmpl = adxb->total_decsmpl;
+        last = adxb->cb_nbyte;
+        cur = adxb->total_decdtlen;
+        nbyte = cur - last;
+        if (nbyte < 0) {
+            nbyte = (0x7FFFFFFF - last) + cur;
+        }
+        adxb->cb_func(adxb->cb_obj, nbyte, adxb->nch * (nsmpl * 2));
+        adxb->cb_nbyte = adxb->total_decdtlen;
     }
-    adxb->x38 = x38;
-    adxb->x3c = pcmbuf;
-    adxb->x40 = bufsmpl;
-    adxb->x44 = chofst;
-    adxb->getwr_func = adxb_DefGetWr;
-    adxb->getwr_obj = adxb;
-    adxb->addwr_func = adxb_DefAddWr;
-    adxb->addwr_obj = adxb;
-    adxb->ainf_len = 0;
-    adxb->def_outvol = 0;
-    adxb->def_pan[0] = -128;
-    adxb->def_pan[1] = -128;
-    memset(adxb->ainf, 0, sizeof(adxb->ainf));
-    return adxb;
-}
-
-/* Default write-advance callback: moves the ring write position x8c and the total written x88 by
- * the samples just decoded (used only when no SJD callback is installed). */
-void adxb_DefAddWr(void *obj, Sint32 nbyte, Sint32 nsmpl) {
-    ADXB adxb = obj;
-
-    adxb->x8c += nsmpl;
-    adxb->x88 += nsmpl;
-}
-
-/* Default write-window callback: the whole remaining ring after x8c, with the samples left until
- * the stream end as the trap distance. */
-Sint16 *adxb_DefGetWr(void *obj, Sint32 *pos, Sint32 *nsmpl, Sint32 *x70) {
-    ADXB adxb = obj;
-
-    *pos = adxb->x8c;
-    *nsmpl = adxb->x40 - adxb->x8c;
-    *x70 = adxb->total_nsmpl - adxb->x88;
-    return adxb->x3c;
-}
-
-/* Library init: brings up the ADPCM core (ADXPD) and the key generator and clears the 16 decoder
- * slots. */
-void ADXB_Init(void) {
-    ADXPD_Init();
-    SKG_Init();
-    memset(adxb_obj, 0, sizeof(adxb_obj));
-    adxb_ignore_hdrerr = 0;
-}
-
-/* adxb_ignore_hdrerr: nonzero suppresses the ADXSJD header error messages (name inferred). */
-Sint32 ADXB_GetIgnoreHdrErr(void) {
-    return adxb_ignore_hdrerr;
 }

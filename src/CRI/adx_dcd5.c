@@ -1,10 +1,9 @@
-/* CRI ADX 4-bit decoder (adx_dcd5.c): 18-byte frames of a 2-byte scale and 32 nibbles, second-order
- * prediction with the coefficients c1/c2 (12-bit fixed point); the scale header is descrambled with
- * the running key *scl (key = key * smul + sadd). Stereo frames are interleaved (L, R).
+/* CRI ADX (adx_dcd5.c): decodes blocks. A block has a scale of 2 bytes and 32 values of 4 bits;
+ * each sample is predicted from the two before it with the coefficients k0 and k1 (fixed-point
+ * numbers with 12 bits). In an encrypted file the scale is mixed with *key, which changes with
+ * every block. The blocks of a stereo sound alternate, left first.
  *
- * Names follow the RE4 GameCube decompilation of the same file. The stereo decoders put each
- * predicted sample into a scratch variable and shift it into the channel's history (l1, l2 and
- * rr1, rr2), as the code of the PS2 and Xbox releases shows. */
+ * The names key, km and ka are inferred. */
 #include "CRI/adx_dcd.h"
 
 /* Clamps a prediction result to the 16-bit range. The original tests the whole range first and then
@@ -23,233 +22,214 @@
     } while (0)
 
 /* Signed value of each nibble. */
-const Sint32 AdxQtbl[16] = {
+static const Sint32 AdxQtbl[16] = {
     0, 1, 2, 3, 4, 5, 6, 7, -8, -7, -6, -5, -4, -3, -2, -1,
 };
 
-/* Decodes `nfrm` interleaved stereo 4-bit ADX frames; with adx_decode_output_mono_flag set, both
- * channels get the L+R mix instead. */
-Sint32 ADX_DecodeSte4(Sint8 *src, Sint32 nfrm, Sint16 *outl, Sint16 *histl, Sint16 *outr,
-                      Sint16 *histr, Sint16 c1, Sint16 c2, Sint16 *scl, Sint16 smul, Sint16 sadd) {
+/* Decodes nblk mono blocks. Returns the number of blocks decoded: a scale with the highest bit set
+ * ends the data. */
+Sint32 ADX_DecodeMono4(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf, Sint16 *dly, Sint16 k0, Sint16 k1,
+                       Sint16 *key, Sint16 km, Sint16 ka) {
+    Uint8 *ibufdt = (Uint8 *)ibuf;
+    Sint32 blkno;
+    Sint32 d1;
+    Sint32 d0;
+    Sint32 sno;
+    Sint16 code;
+    Sint16 gain;
+    Sint32 qsig;
+    Sint32 dt;
+
+    d0 = dly[0];
+    d1 = dly[1];
+    for (blkno = 0; blkno < nblk; blkno++) {
+        code = *(Sint16 *)ibufdt;
+        if (code & 0x8000) {
+            return blkno;
+        }
+        gain = ((code ^ *key) & 0x1FFF) + 1;
+        *key = *key * km + ka;
+        *key &= 0x7FFF;
+        ibufdt += 2;
+        for (sno = 0; sno < 32; sno += 2) {
+            qsig = *(Sint8 *)ibufdt++;
+            dt = (qsig >> 4) * gain + ((k0 * d0 + k1 * d1) >> 12);
+            ADX_CLAMP(dt);
+            d1 = d0;
+            d0 = dt;
+            *obuf++ = dt;
+            qsig = AdxQtbl[qsig & 0xF];
+            dt = qsig * gain + ((k0 * d0 + k1 * d1) >> 12);
+            ADX_CLAMP(dt);
+            d1 = d0;
+            d0 = dt;
+            *obuf++ = dt;
+        }
+    }
+    dly[0] = d0;
+    dly[1] = d1;
+    return nblk;
+}
+
+/* Decodes stereo blocks, nblk counting those of both channels, and writes 0.7 times the sum of the
+ * two channels to both outputs. */
+Sint32 ADX_DecodeSte4AsMono(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly_l, Sint16 *obuf_r,
+                            Sint16 *dly_r, Sint16 k0, Sint16 k1, Sint16 *key, Sint16 km,
+                            Sint16 ka) {
+    Uint8 *ibufdt = (Uint8 *)ibuf;
+    Sint32 d1_l;
+    Sint32 d1_r;
+    Sint32 d0_r;
+    Sint32 d0_l;
+    Sint32 blkno2;
+    Sint32 qsig_l;
+    Sint32 qsig_r;
+    Sint16 gain_l;
+    Sint16 gain_r;
+    Sint16 code;
+    Sint32 dt;
+    Sint32 nblk2;
+    Sint32 sno;
+
+    nblk2 = nblk / 2;
+    d0_l = dly_l[0];
+    d1_l = dly_l[1];
+    d0_r = dly_r[0];
+    d1_r = dly_r[1];
+    for (blkno2 = 0; blkno2 < nblk2; blkno2++) {
+        code = *(Sint16 *)ibufdt;
+        if (code & 0x8000) {
+            return blkno2 * 2;
+        }
+        gain_l = ((code ^ *key) & 0x1FFF) + 1;
+        *key = *key * km + ka;
+        *key &= 0x7FFF;
+        code = *(Sint16 *)(ibufdt + 0x12);
+        if (code & 0x8000) {
+            return blkno2 * 2;
+        }
+        gain_r = ((code ^ *key) & 0x1FFF) + 1;
+        *key = *key * km + ka;
+        *key &= 0x7FFF;
+        ibufdt += 2;
+        for (sno = 0; sno < 32; sno += 2) {
+            qsig_l = *(Sint8 *)ibufdt;
+            qsig_r = *(Sint8 *)(ibufdt + 0x12);
+            ibufdt++;
+            dt = (qsig_l >> 4) * gain_l + ((k0 * d0_l + k1 * d1_l) >> 12);
+            ADX_CLAMP(dt);
+            d1_l = d0_l;
+            d0_l = dt;
+            dt = (qsig_r >> 4) * gain_r + ((k0 * d0_r + k1 * d1_r) >> 12);
+            ADX_CLAMP(dt);
+            d1_r = d0_r;
+            d0_r = dt;
+            dt = (d0_l + d0_r) * 7 / 10;
+            ADX_CLAMP(dt);
+            qsig_l = AdxQtbl[qsig_l & 0xF];
+            qsig_r = AdxQtbl[qsig_r & 0xF];
+            *obuf_l++ = *obuf_r++ = dt;
+            dt = qsig_l * gain_l + ((k0 * d0_l + k1 * d1_l) >> 12);
+            ADX_CLAMP(dt);
+            d1_l = d0_l;
+            d0_l = dt;
+            dt = qsig_r * gain_r + ((k0 * d0_r + k1 * d1_r) >> 12);
+            ADX_CLAMP(dt);
+            d1_r = d0_r;
+            d0_r = dt;
+            dt = (d0_l + d0_r) * 7 / 10;
+            ADX_CLAMP(dt);
+            *obuf_l++ = *obuf_r++ = dt;
+        }
+        ibufdt += 0x12;
+    }
+    dly_l[0] = d0_l;
+    dly_l[1] = d1_l;
+    dly_r[0] = d0_r;
+    dly_r[1] = d1_r;
+    return nblk;
+}
+
+/* Decodes stereo blocks. Returns the number of blocks of both channels together. */
+Sint32 ADX_DecodeSte4AsSte(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly_l, Sint16 *obuf_r,
+                           Sint16 *dly_r, Sint16 k0, Sint16 k1, Sint16 *key, Sint16 km, Sint16 ka) {
+    Uint8 *ibufdt = (Uint8 *)ibuf;
+    Sint32 d1_l;
+    Sint32 d1_r;
+    Sint32 d0_r;
+    Sint32 d0_l;
+    Sint32 blkno2;
+    Sint32 qsig_l;
+    Sint32 qsig_r;
+    Sint16 gain_l;
+    Sint16 gain_r;
+    Sint16 code;
+    Sint32 dt;
+    Sint32 nblk2;
+    Sint32 sno;
+
+    nblk2 = nblk / 2;
+    d0_l = dly_l[0];
+    d1_l = dly_l[1];
+    d0_r = dly_r[0];
+    d1_r = dly_r[1];
+    for (blkno2 = 0; blkno2 < nblk2; blkno2++) {
+        code = *(Sint16 *)ibufdt;
+        if (code & 0x8000) {
+            return blkno2 * 2;
+        }
+        gain_l = ((code ^ *key) & 0x1FFF) + 1;
+        *key = *key * km + ka;
+        *key &= 0x7FFF;
+        code = *(Sint16 *)(ibufdt + 0x12);
+        if (code & 0x8000) {
+            return blkno2 * 2;
+        }
+        gain_r = ((code ^ *key) & 0x1FFF) + 1;
+        *key = *key * km + ka;
+        *key &= 0x7FFF;
+        ibufdt += 2;
+        for (sno = 0; sno < 32; sno += 2) {
+            qsig_l = *(Sint8 *)ibufdt;
+            qsig_r = *(Sint8 *)(ibufdt + 0x12);
+            ibufdt++;
+            dt = (qsig_l >> 4) * gain_l + ((k0 * d0_l + k1 * d1_l) >> 12);
+            ADX_CLAMP(dt);
+            d1_l = d0_l;
+            d0_l = dt;
+            dt = (qsig_r >> 4) * gain_r + ((k0 * d0_r + k1 * d1_r) >> 12);
+            ADX_CLAMP(dt);
+            d1_r = d0_r;
+            d0_r = dt;
+            qsig_l = AdxQtbl[qsig_l & 0xF];
+            qsig_r = AdxQtbl[qsig_r & 0xF];
+            *obuf_l++ = d0_l;
+            *obuf_r++ = d0_r;
+            dt = qsig_l * gain_l + ((k0 * d0_l + k1 * d1_l) >> 12);
+            ADX_CLAMP(dt);
+            d1_l = d0_l;
+            d0_l = dt;
+            dt = qsig_r * gain_r + ((k0 * d0_r + k1 * d1_r) >> 12);
+            ADX_CLAMP(dt);
+            d1_r = d0_r;
+            d0_r = dt;
+            *obuf_l++ = d0_l;
+            *obuf_r++ = d0_r;
+        }
+        ibufdt += 0x12;
+    }
+    dly_l[0] = d0_l;
+    dly_l[1] = d1_l;
+    dly_r[0] = d0_r;
+    dly_r[1] = d1_r;
+    return nblk;
+}
+
+/* Decodes stereo blocks, to mono if adx_decode_output_mono_flag is set. */
+Sint32 ADX_DecodeSte4(Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *dly_l, Sint16 *obuf_r,
+                      Sint16 *dly_r, Sint16 k0, Sint16 k1, Sint16 *key, Sint16 km, Sint16 ka) {
     if (adx_decode_output_mono_flag == 0) {
-        return ADX_DecodeSte4AsSte(src, nfrm, outl, histl, outr, histr, c1, c2, scl, smul, sadd);
+        return ADX_DecodeSte4AsSte(ibuf, nblk, obuf_l, dly_l, obuf_r, dly_r, k0, k1, key, km, ka);
     }
-    return ADX_DecodeSte4AsMono(src, nfrm, outl, histl, outr, histr, c1, c2, scl, smul, sadd);
-}
-
-/* Stereo output: each channel is predicted from its own two previous samples. Returns nfrm, or
- * twice the pairs decoded when a frame's scale word has the end flag. */
-Sint32 ADX_DecodeSte4AsSte(Sint8 *src, Sint32 nfrm, Sint16 *outl, Sint16 *histl, Sint16 *outr,
-                           Sint16 *histr, Sint16 c1, Sint16 c2, Sint16 *scl, Sint16 smul,
-                           Sint16 sadd) {
-    /* Matching workaround: a copy of src. With src itself sadd is in r23 instead of r0 (0x803C4B04)
-     * and most other registers move by one. Revisit if another build shows the original locals. */
-    Sint8 *p = src;
-    Sint32 l2;
-    Sint32 rr2;
-    Sint32 rr1;
-    Sint32 l1;
-    Sint32 i;
-    Sint32 d;
-    Sint32 dr;
-    Sint16 sc_l;
-    Sint16 sc_r;
-    Sint32 s;
-    Sint32 t;
-    Sint32 nblk;
-    Sint32 key;
-    Sint32 j;
-
-    nblk = nfrm / 2;
-    l1 = histl[0];
-    l2 = histl[1];
-    rr1 = histr[0];
-    rr2 = histr[1];
-    for (i = 0; i < nblk; i++) {
-        s = *(Sint16 *)p;
-        if (s & 0x8000) {
-            return i * 2;
-        }
-        key = *scl;
-        sc_l = ((s ^ key) & 0x1FFF) + 1;
-        key = sadd + key * smul;
-        *scl = key;
-        *scl &= 0x7FFF;
-        s = *(Sint16 *)(p + 0x12);
-        if (s & 0x8000) {
-            return i * 2;
-        }
-        key = *scl;
-        sc_r = ((s ^ key) & 0x1FFF) + 1;
-        key = sadd + key * smul;
-        *scl = key;
-        *scl &= 0x7FFF;
-        p += 2;
-        for (j = 0; j < 16; j++) {
-            d = p[0];
-            dr = p[0x12];
-            p++;
-            t = (d >> 4) * sc_l + ((c1 * l1 + c2 * l2) >> 12);
-            ADX_CLAMP(t);
-            l2 = l1;
-            l1 = t;
-            t = (dr >> 4) * sc_r + ((c1 * rr1 + c2 * rr2) >> 12);
-            ADX_CLAMP(t);
-            rr2 = rr1;
-            rr1 = t;
-            d = AdxQtbl[d & 0xF];
-            dr = AdxQtbl[dr & 0xF];
-            *outl++ = l1;
-            *outr++ = rr1;
-            t = d * sc_l + ((c1 * l1 + c2 * l2) >> 12);
-            ADX_CLAMP(t);
-            l2 = l1;
-            l1 = t;
-            t = dr * sc_r + ((c1 * rr1 + c2 * rr2) >> 12);
-            ADX_CLAMP(t);
-            rr2 = rr1;
-            rr1 = t;
-            *outl++ = l1;
-            *outr++ = rr1;
-        }
-        p += 0x12;
-    }
-    histl[0] = l1;
-    histl[1] = l2;
-    histr[0] = rr1;
-    histr[1] = rr2;
-    return nfrm;
-}
-
-/* Mono output of a stereo stream: both channels are predicted as above and each output sample is
- * the L+R mix times 0.7, written to both output buffers. */
-Sint32 ADX_DecodeSte4AsMono(Sint8 *src, Sint32 nfrm, Sint16 *outl, Sint16 *histl, Sint16 *outr,
-                            Sint16 *histr, Sint16 c1, Sint16 c2, Sint16 *scl, Sint16 smul,
-                            Sint16 sadd) {
-    /* Matching workaround: a copy of src, as in ADX_DecodeSte4AsSte (sadd is in r0 at 0x803C4D6C,
-     * with src itself in r24). Revisit if another build shows the original locals. */
-    Sint8 *p = src;
-    Sint32 l2;
-    Sint32 rr2;
-    Sint32 rr1;
-    Sint32 l1;
-    Sint32 i;
-    Sint32 d;
-    Sint32 dr;
-    Sint16 sc_l;
-    Sint16 sc_r;
-    Sint32 s;
-    Sint32 t;
-    Sint32 nblk;
-    Sint32 key;
-    Sint32 j;
-
-    nblk = nfrm / 2;
-    l1 = histl[0];
-    l2 = histl[1];
-    rr1 = histr[0];
-    rr2 = histr[1];
-    for (i = 0; i < nblk; i++) {
-        s = *(Sint16 *)p;
-        if (s & 0x8000) {
-            return i * 2;
-        }
-        key = *scl;
-        sc_l = ((s ^ key) & 0x1FFF) + 1;
-        key = sadd + key * smul;
-        *scl = key;
-        *scl &= 0x7FFF;
-        s = *(Sint16 *)(p + 0x12);
-        if (s & 0x8000) {
-            return i * 2;
-        }
-        key = *scl;
-        sc_r = ((s ^ key) & 0x1FFF) + 1;
-        key = sadd + key * smul;
-        *scl = key;
-        *scl &= 0x7FFF;
-        p += 2;
-        for (j = 0; j < 16; j++) {
-            d = p[0];
-            dr = p[0x12];
-            p++;
-            t = (d >> 4) * sc_l + ((c1 * l1 + c2 * l2) >> 12);
-            ADX_CLAMP(t);
-            l2 = l1;
-            l1 = t;
-            t = (dr >> 4) * sc_r + ((c1 * rr1 + c2 * rr2) >> 12);
-            ADX_CLAMP(t);
-            rr2 = rr1;
-            rr1 = t;
-            t = (l1 + rr1) * 7 / 10;
-            ADX_CLAMP(t);
-            d = AdxQtbl[d & 0xF];
-            dr = AdxQtbl[dr & 0xF];
-            *outl++ = *outr++ = t;
-            t = d * sc_l + ((c1 * l1 + c2 * l2) >> 12);
-            ADX_CLAMP(t);
-            l2 = l1;
-            l1 = t;
-            t = dr * sc_r + ((c1 * rr1 + c2 * rr2) >> 12);
-            ADX_CLAMP(t);
-            rr2 = rr1;
-            rr1 = t;
-            t = (l1 + rr1) * 7 / 10;
-            ADX_CLAMP(t);
-            *outl++ = *outr++ = t;
-        }
-        p += 0x12;
-    }
-    histl[0] = l1;
-    histl[1] = l2;
-    histr[0] = rr1;
-    histr[1] = rr2;
-    return nfrm;
-}
-
-/* Decodes `nfrm` 4-bit mono ADX frames. Returns the number of frames decoded (stops early at a
- * frame whose scale word has the end flag). */
-Sint32 ADX_DecodeMono4(Sint8 *src, Sint32 nfrm, Sint16 *out, Sint16 *hist, Sint16 c1, Sint16 c2,
-                       Sint16 *scl, Sint16 smul, Sint16 sadd) {
-    Sint32 i;
-    Sint32 l2;
-    Sint32 l1;
-    Sint32 j;
-    Sint32 s;
-    Sint32 key;
-    Sint16 sc;
-    Sint32 d;
-    Sint32 t;
-    Sint32 q;
-
-    l1 = hist[0];
-    l2 = hist[1];
-    for (i = 0; i < nfrm; i++) {
-        s = *(Sint16 *)src;
-        if (s & 0x8000) {
-            return i;
-        }
-        key = *scl;
-        sc = ((s ^ key) & 0x1FFF) + 1;
-        key = sadd + key * smul;
-        *scl = key;
-        *scl &= 0x7FFF;
-        src += 2;
-        for (j = 0; j < 16; j++) {
-            d = src[0];
-            src++;
-            t = (d >> 4) * sc + ((c1 * l1 + c2 * l2) >> 12);
-            ADX_CLAMP(t);
-            q = AdxQtbl[d & 0xF];
-            out[0] = t;
-            l1 = q * sc + ((c1 * t + c2 * l1) >> 12);
-            ADX_CLAMP(l1);
-            out[1] = l1;
-            l2 = t;
-            out += 2;
-        }
-    }
-    hist[0] = l1;
-    hist[1] = l2;
-    return nfrm;
+    return ADX_DecodeSte4AsMono(ibuf, nblk, obuf_l, dly_l, obuf_r, dly_r, k0, k1, key, km, ka);
 }

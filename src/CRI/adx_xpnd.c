@@ -1,10 +1,7 @@
-/* CRI ADXPD (adx_xpnd.c): the ADX block expander, the object between the container decoder ADXB and
- * the raw 4-bit ADPCM routines (adx_dcd5.c). A handle holds one queued decode job (input blocks,
- * output pointers, mono/stereo), the two-sample prediction history per channel, the prediction
- * coefficients derived from the encoder cut-off and the scale-descrambling key. ADXB enters a job,
- * ADXPD_ExecHndl runs it, ADXB collects the result. 16 handles, one per ADXB.
- *
- * Body from the RE4 GameCube decompilation of the same file. */
+/* CRI ADXPD (adx_xpnd.c): the expander between the basic decoder (adx_bsc.c) and the sample
+ * decoders (adx_dcd5.c). A handle holds one job (input blocks and output buffers) and what the
+ * prediction needs from job to job: the last two samples of each channel, the coefficients and the
+ * key of the scales. */
 #include <string.h>
 
 #include "CRI/adx_b.h"
@@ -12,173 +9,170 @@
 
 #define ADXPD_MAX_OBJ 16
 
-Sint32 adxpd_internal_error;
-ADXPD_OBJ adxpd_obj[ADXPD_MAX_OBJ];
+Sint32 adxpd_internal_error = 0;
+ADX_XPDOBJ adxpd_obj[ADXPD_MAX_OBJ];
 
-/* Runs the queued decode (START -> EXEC -> DONE): ADX_DecodeMono4 or ADX_DecodeSte4 over the
- * entered input blocks into out0/out1 with the handle's history (dly), coefficients (k1, k2) and
- * scale key (ext1..3). nblk receives the blocks actually decoded; an odd stereo count flags an
- * internal error. */
-void ADXPD_ExecHndl(ADXPD pd) {
-    if (pd->stat == ADXPD_STAT_START) {
-        pd->stat = ADXPD_STAT_EXEC;
-    }
-    if (pd->stat == ADXPD_STAT_EXEC) {
-        if (pd->mode == ADXPD_MODE_MONO) {
-            pd->nblk = ADX_DecodeMono4(pd->in, pd->nblk_in, pd->out0, pd->dly[0], pd->k1, pd->k2,
-                                       &pd->ext1, pd->ext2, pd->ext3);
-        } else {
-            pd->nblk = ADX_DecodeSte4(pd->in, pd->nblk_in, pd->out0, pd->dly[0], pd->out1,
-                                      pd->dly[1], pd->k1, pd->k2, &pd->ext1, pd->ext2, pd->ext3);
-            if (pd->nblk % 2 == 1) {
-                adxpd_internal_error = 1;
-            }
-        }
-        pd->stat = ADXPD_STAT_DONE;
-    }
+void ADXPD_Init(void) {
+    memset(adxpd_obj, 0, sizeof(adxpd_obj));
 }
 
-/* Blocks decoded by the last run (per channel-interleaved block for stereo). */
-Sint32 ADXPD_GetNumBlk(ADXPD pd) {
-    return pd->nblk;
-}
-
-/* DONE -> STOP so the next entry can be queued (the history is kept for continuity). */
-void ADXPD_Reset(ADXPD pd) {
-    if (pd->stat == ADXPD_STAT_DONE) {
-        pd->stat = ADXPD_STAT_STOP;
-    }
-}
-
-/* STOP and clear the prediction history (start of a new stream). */
-void ADXPD_Stop(ADXPD pd) {
-    pd->stat = ADXPD_STAT_STOP;
-    memset(pd->dly, 0, sizeof(pd->dly));
-}
-
-/* Arms a queued entry (STOP -> START). */
-void ADXPD_Start(ADXPD pd) {
-    if (pd->stat == ADXPD_STAT_STOP) {
-        pd->nblk = 0;
-        pd->stat = ADXPD_STAT_START;
-    }
-}
-
-/* Queues a mono decode whose output feeds the Pro Logic II encoder (same as EntryMono). */
-Sint32 ADXPD_EntryPl2(ADXPD pd, void *in, Sint32 nblk, Sint16 *out0, Sint16 *out1) {
-    if (pd->stat == ADXPD_STAT_STOP) {
-        pd->mode = ADXPD_MODE_MONO;
-        pd->in = in;
-        pd->nblk_in = nblk;
-        pd->out0 = out0;
-        pd->out1 = out1;
-        return 1;
-    }
-    return 0;
-}
-
-/* Queues `nblk` interleaved L/R blocks from `in` into out0 (L) / out1 (R); rejected (0) unless
- * idle. */
-Sint32 ADXPD_EntrySte(ADXPD pd, void *in, Sint32 nblk, Sint16 *out0, Sint16 *out1) {
-    if (pd->stat == ADXPD_STAT_STOP) {
-        pd->mode = ADXPD_MODE_STE;
-        pd->in = in;
-        pd->nblk_in = nblk;
-        pd->out0 = out0;
-        pd->out1 = out1;
-        return 1;
-    }
-    return 0;
-}
-
-/* Queues `nblk` mono blocks from `in` into out0; rejected (0) unless idle. */
-Sint32 ADXPD_EntryMono(ADXPD pd, void *in, Sint32 nblk, Sint16 *out0, Sint16 *out1) {
-    if (pd->stat == ADXPD_STAT_STOP) {
-        pd->mode = ADXPD_MODE_MONO;
-        pd->in = in;
-        pd->nblk_in = nblk;
-        pd->out0 = out0;
-        pd->out1 = out1;
-        return 1;
-    }
-    return 0;
-}
-
-/* ADXPD_STAT_STOP 0, START 1, EXEC 2, DONE 3. */
-Sint32 ADXPD_GetStat(ADXPD pd) {
-    return pd->stat;
-}
-
-/* Frees the slot. */
-void ADXPD_Destroy(ADXPD pd) {
-    if (pd != 0) {
-        pd->used = 0;
-        memset(pd, 0, sizeof(ADXPD_OBJ));
-    }
-}
-
-/* Reads the scale key state (running key, multiplier, adder) for a snapshot. */
-void ADXPD_GetExtPrm(ADXPD pd, Sint16 *e1, Sint16 *e2, Sint16 *e3) {
-    *e1 = pd->ext1;
-    *e2 = pd->ext2;
-    *e3 = pd->ext3;
-}
-
-/* Sets the scale key state (from the header's version-dependent key, or a restored snapshot). */
-void ADXPD_SetExtPrm(ADXPD pd, Sint16 e1, Sint16 e2, Sint16 e3) {
-    pd->ext1 = e1;
-    pd->ext2 = e2;
-    pd->ext3 = e3;
-}
-
-/* Reads the two-sample prediction history of both channels (d0 = sample -1, d1 = sample -2). */
-void ADXPD_GetDly(ADXPD pd, Sint16 *d0, Sint16 *d1) {
-    d0[0] = pd->dly[0][0];
-    d1[0] = pd->dly[0][1];
-    d0[1] = pd->dly[1][0];
-    d1[1] = pd->dly[1][1];
-}
-
-/* Writes the prediction history (header initial delay or a restored snapshot). */
-void ADXPD_SetDly(ADXPD pd, Sint16 *d0, Sint16 *d1) {
-    pd->dly[0][0] = d0[0];
-    pd->dly[0][1] = d1[0];
-    pd->dly[1][0] = d0[1];
-    pd->dly[1][1] = d1[1];
-}
-
-/* Derives the prediction coefficients k1/k2 from the encoder cut-off frequency and sampling
- * rate. */
-void ADXPD_SetCoef(ADXPD pd, Sint32 sfreq, Sint32 cutoff) {
-    ADX_GetCoefficient(cutoff, sfreq, &pd->k1, &pd->k2);
-}
-
-/* Takes a free adxpd_obj slot with default coefficients (500 Hz cut-off at 44.1 kHz) and cleared
- * history. */
+/* Null when all handles are in use. The coefficients start as those of a cut-off frequency of 500
+ * Hz at 44.1 kHz. */
 ADXPD ADXPD_Create(void) {
-    Sint32 i;
-    ADXPD pd;
+    Sint32 no;
+    ADXPD xpd;
 
-    for (i = 0; i < ADXPD_MAX_OBJ; i++) {
-        if (adxpd_obj[i].used == 0) {
+    for (no = 0; no < ADXPD_MAX_OBJ; no++) {
+        if (adxpd_obj[no].used == 0) {
             break;
         }
     }
-    if (i == ADXPD_MAX_OBJ) {
-        return 0;
+    if (no == ADXPD_MAX_OBJ) {
+        return NULL;
     }
-    pd = &adxpd_obj[i];
-    memset(pd, 0, sizeof(ADXPD_OBJ));
-    pd->used = 1;
-    pd->id = i;
-    pd->x08 = 0;
-    pd->stat = ADXPD_STAT_STOP;
-    ADX_GetCoefficient(500, 44100, &pd->k1, &pd->k2);
-    memset(pd->dly, 0, sizeof(pd->dly));
-    return pd;
+    xpd = &adxpd_obj[no];
+    memset(xpd, 0, sizeof(ADX_XPDOBJ));
+    xpd->used = 1;
+    xpd->xno = no;
+    xpd->mode = 0;
+    xpd->stat = ADXPD_STAT_STOP;
+    ADX_GetCoefficient(500, 44100, &xpd->k[0], &xpd->k[1]);
+    memset(xpd->dly, 0, sizeof(xpd->dly));
+    return xpd;
 }
 
-/* Clears the 16 slots. */
-void ADXPD_Init(void) {
-    memset(adxpd_obj, 0, sizeof(adxpd_obj));
+/* Sets the coefficients for the cut-off frequency cof. */
+void ADXPD_SetCoef(ADXPD xpd, Sint32 sfreq, Sint32 cof) {
+    ADX_GetCoefficient(cof, sfreq, &xpd->k[0], &xpd->k[1]);
+}
+
+/* Sets the last sample (idly) and the one before it (idly2) of each channel. */
+void ADXPD_SetDly(ADXPD xpd, Sint16 *idly, Sint16 *idly2) {
+    xpd->dly[0][0] = idly[0];
+    xpd->dly[0][1] = idly2[0];
+    xpd->dly[1][0] = idly[1];
+    xpd->dly[1][1] = idly2[1];
+}
+
+void ADXPD_GetDly(ADXPD xpd, Sint16 *idly, Sint16 *idly2) {
+    idly[0] = xpd->dly[0][0];
+    idly2[0] = xpd->dly[0][1];
+    idly[1] = xpd->dly[1][0];
+    idly2[1] = xpd->dly[1][1];
+}
+
+/* Sets the key of the scales, its factor and its addend. */
+void ADXPD_SetExtPrm(ADXPD xpd, Sint16 key, Sint16 km, Sint16 ka) {
+    xpd->key = key;
+    xpd->km = km;
+    xpd->ka = ka;
+}
+
+void ADXPD_GetExtPrm(ADXPD xpd, Sint16 *key, Sint16 *km, Sint16 *ka) {
+    *key = xpd->key;
+    *km = xpd->km;
+    *ka = xpd->ka;
+}
+
+void ADXPD_Destroy(ADXPD xpd) {
+    if (xpd != NULL) {
+        xpd->used = 0;
+        memset(xpd, 0, sizeof(ADX_XPDOBJ));
+    }
+}
+
+Sint32 ADXPD_GetStat(ADXPD xpd) {
+    return xpd->stat;
+}
+
+/* Enters a job of nblk mono blocks. Returns 0 while another job is entered. */
+Sint32 ADXPD_EntryMono(ADXPD xpd, Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *obuf_r) {
+    if (xpd->stat == ADXPD_STAT_STOP) {
+        xpd->xprm.nch = 1;
+        xpd->xprm.ibuf = ibuf;
+        xpd->xprm.nblk = nblk;
+        xpd->xprm.obuf_l = obuf_l;
+        xpd->xprm.obuf_r = obuf_r;
+        return 1;
+    }
+    return 0;
+}
+
+/* Enters a job of nblk stereo blocks, counting those of both channels. */
+Sint32 ADXPD_EntrySte(ADXPD xpd, Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *obuf_r) {
+    if (xpd->stat == ADXPD_STAT_STOP) {
+        xpd->xprm.nch = 2;
+        xpd->xprm.ibuf = ibuf;
+        xpd->xprm.nblk = nblk;
+        xpd->xprm.obuf_l = obuf_l;
+        xpd->xprm.obuf_r = obuf_r;
+        return 1;
+    }
+    return 0;
+}
+
+/* Enters a job of mono blocks that are encoded as Dolby Pro Logic II afterwards; the same as
+ * ADXPD_EntryMono. The name is known from Xenoblade Chronicles. */
+Sint32 ADXPD_EntryPl2(ADXPD xpd, Sint8 *ibuf, Sint32 nblk, Sint16 *obuf_l, Sint16 *obuf_r) {
+    if (xpd->stat == ADXPD_STAT_STOP) {
+        xpd->xprm.nch = 1;
+        xpd->xprm.ibuf = ibuf;
+        xpd->xprm.nblk = nblk;
+        xpd->xprm.obuf_l = obuf_l;
+        xpd->xprm.obuf_r = obuf_r;
+        return 1;
+    }
+    return 0;
+}
+
+void ADXPD_Start(ADXPD xpd) {
+    if (xpd->stat == ADXPD_STAT_STOP) {
+        xpd->ndecblk = 0;
+        xpd->stat = ADXPD_STAT_START;
+    }
+}
+
+/* Drops the job and the last samples. */
+void ADXPD_Stop(ADXPD xpd) {
+    xpd->stat = ADXPD_STAT_STOP;
+    memset(xpd->dly, 0, sizeof(xpd->dly));
+}
+
+/* Makes the handle ready for the next job; the last samples stay. */
+void ADXPD_Reset(ADXPD xpd) {
+    if (xpd->stat == ADXPD_STAT_DONE) {
+        xpd->stat = ADXPD_STAT_STOP;
+    }
+}
+
+/* Number of blocks that the last job decoded, counting those of both channels. */
+Sint32 ADXPD_GetNumBlk(ADXPD xpd) {
+    return xpd->ndecblk;
+}
+
+/* (PS2 0x149AE8) */
+void adxpd_error(void) {
+    adxpd_internal_error = 1;
+}
+
+/* Does the whole job at once. A stereo job must not end between two channels. */
+void ADXPD_ExecHndl(ADXPD xpd) {
+    if (xpd->stat == ADXPD_STAT_START) {
+        xpd->stat = ADXPD_STAT_EXEC;
+    }
+    if (xpd->stat == ADXPD_STAT_EXEC) {
+        if (xpd->xprm.nch == 1) {
+            xpd->ndecblk =
+                ADX_DecodeMono4(xpd->xprm.ibuf, xpd->xprm.nblk, xpd->xprm.obuf_l, xpd->dly[0],
+                                xpd->k[0], xpd->k[1], &xpd->key, xpd->km, xpd->ka);
+        } else {
+            xpd->ndecblk = ADX_DecodeSte4(xpd->xprm.ibuf, xpd->xprm.nblk, xpd->xprm.obuf_l,
+                                          xpd->dly[0], xpd->xprm.obuf_r, xpd->dly[1], xpd->k[0],
+                                          xpd->k[1], &xpd->key, xpd->km, xpd->ka);
+            if (xpd->ndecblk % 2 == 1) {
+                adxpd_error();
+            }
+        }
+        xpd->stat = ADXPD_STAT_DONE;
+    }
 }

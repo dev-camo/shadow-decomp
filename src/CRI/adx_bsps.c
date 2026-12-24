@@ -1,125 +1,127 @@
-/* CRI ADXB SPSD (Dreamcast sound data) support (adx_bsps.c): magic test, header parse and the
- * per-tick 16-bit PCM copy step into the ADXB PCM ring. Selected by ADXB_DecodeHeader /
- * ADXB_ExecHndl for type 2; the ADXSJD keeps a copy of the header for SPSD streams.
- * Body from the RE4 GameCube decompilation of the same file.
- */
+/* CRI ADXB SPSD decoder (adx_bsps.c): reads the header of a Dreamcast sound file and copies its
+ * 16-bit samples into the decoder's output ring. */
 #include <string.h>
 
 #include "CRI/adx_b.h"
 
-/* "SPSD" magic test. */
-Sint32 ADXB_CheckSpsd(void *buf) {
-    return memcmp(buf, "SPSD", 4) == 0;
-}
+/* ADX_BASIC.cdctype for these files. Nothing reads it. */
+#define SPSD_CDC_PCM16 0
+#define SPSD_CDC_PCM8 1
+#define SPSD_CDC_ADPCM4 2
 
-/* Decode step for SPSD 16-bit PCM: copies (deinterleaving stereo) as many samples as fit the write
- * window into the PCM ring; reports bytes consumed / samples produced. */
-void ADXB_ExecOneSpsd(ADXB adxb) {
-    Uint16 *inbuf;
-    Uint16 *out0;
-    Uint16 *out1;
-    Sint32 i;
-    Sint32 n;
+/* Reads the header, whose length goes to *dlen. The encoding only decides *cdc: whatever it is, the
+ * data counts as 16-bit samples. */
+Sint32 ADX_DecodeInfoSpsd(Sint8 *ibuf, Sint32 ibuflen, Sint16 *dlen, Sint8 *code, Sint8 *bps,
+                          Sint8 *blksize, Sint8 *nch, Sint32 *sfreq, Sint32 *total_nsmpl,
+                          Sint32 *nsmpl_blk, Sint16 *cdc) {
+    Uint8 *ibufdt = (Uint8 *)ibuf;
+    Uint8 bitsize;
 
-    inbuf = (Uint16 *)adxb->inbuf;
-    if (adxb->stat == ADXB_STAT_DECODE && ADXPD_GetStat(adxb->pd) == ADXPD_STAT_STOP) {
-        adxb->getwr_func(adxb->getwr_obj, &adxb->wr_pos, &adxb->wr_nsmpl, &adxb->wr_x70);
-        n = adxb->pcmbuf_nsmpl - adxb->wr_pos;
-        if (n > adxb->wr_nsmpl) {
-            n = adxb->wr_nsmpl;
-        }
-        if (n > adxb->inbuf_nsmpl) {
-            n = adxb->inbuf_nsmpl;
-        }
-        out0 = (Uint16 *)adxb->pcmbuf + adxb->wr_pos;
-        if (adxb->nch == 2) {
-            out1 = (Uint16 *)adxb->pcmbuf + (adxb->pcmbuf_chofst + adxb->wr_pos);
-            for (i = 0; i < n; i++) {
-                out0[i] = inbuf[i * 2];
-                out1[i] = inbuf[i * 2 + 1];
-            }
-        } else {
-            for (i = 0; i < n; i++) {
-                out0[i] = inbuf[i];
-            }
-        }
-        adxb->dec_nsmpl = n;
-        adxb->dec_nbyte = adxb->nch * (n * 2);
-        adxb->stat = ADXB_STAT_WRITE;
-    }
-    if (adxb->stat == ADXB_STAT_WRITE) {
-        adxb->addwr_func(adxb->addwr_obj, adxb->dec_nbyte, adxb->dec_nsmpl);
-        adxb->stat = ADXB_STAT_DONE;
-    }
-}
-
-/* Container-specific header decode for ADXB_DecodeHeader: fills the handle, clears the loop info,
- * type ADXB_TYPE_SPSD; returns the header length. */
-Sint32 ADXB_DecodeHeaderSpsd(ADXB adxb, void *buf, Sint32 bsize) {
-    Sint16 hdrlen;
-
-    adxb->x02 = 1;
-    if (ADX_DecodeInfoSpsd(buf, bsize, &hdrlen, &adxb->x0c, &adxb->bps, &adxb->x0f, &adxb->nch,
-                           &adxb->sfreq, &adxb->total_nsmpl, &adxb->fmt, &adxb->x9c) < 0) {
-        return 0;
-    }
-    adxb->x1c = 0;
-    adxb->x26 = 0;
-    adxb->x24 = 0;
-    adxb->x34 = 0;
-    adxb->x30 = 0;
-    adxb->x2c = 0;
-    adxb->x28 = 0;
-    adxb->x20 = 0;
-    adxb->out_nch = adxb->nch;
-    adxb->x54 = adxb->x0f;
-    adxb->out_fmt = adxb->fmt;
-    adxb->pcmbuf = adxb->x3c;
-    adxb->pcmbuf_nsmpl = adxb->x40;
-    adxb->pcmbuf_chofst = adxb->x44;
-    adxb->x8c = 0;
-    adxb->x88 = 0;
-    adxb->x98 = ADXB_TYPE_SPSD;
-    return hdrlen;
-}
-
-/* Parses the SPSD header (header length = byte 7 << 4, channels from byte 9, rate at 0x2A, codec
- * at byte 8); the trailing overrides force 16-bit PCM in 2-byte frames whatever the codec byte
- * says. */
-Sint32 ADX_DecodeInfoSpsd(Uint8 *buf, Sint32 bsize, Sint16 *hdrlen, Sint8 *x0c, Sint8 *bps,
-                          Sint8 *x0f, Sint8 *nch, Sint32 *sfreq, Sint32 *nsmpl, Sint32 *fmt,
-                          Sint16 *x9c) {
-    *hdrlen = buf[7] << 4;
-    *nch = (buf[9] & 3) + 1;
-    *sfreq = *(Uint16 *)(buf + 0x2a);
-    switch (buf[8]) {
+    *dlen = ibufdt[7] * 16;
+    *nch = (ibufdt[9] & 3) + 1;
+    *sfreq = *(Uint16 *)&ibufdt[0x2A];
+    bitsize = ibufdt[8];
+    switch (bitsize) {
     case 0:
         *bps = 16;
-        *x0f = *nch * 2;
-        *fmt = 1;
-        *nsmpl = *(Sint32 *)(buf + 0xc) / 2;
-        *x9c = 0;
+        *blksize = *nch * 2;
+        *nsmpl_blk = 1;
+        *total_nsmpl = *(Sint32 *)&ibufdt[0xC] / 2;
+        *cdc = SPSD_CDC_PCM16;
         break;
     case 1:
         *bps = 8;
-        *x0f = *nch;
-        *fmt = 1;
-        *nsmpl = *(Sint32 *)(buf + 0xc);
-        *x9c = 1;
+        *blksize = *nch;
+        *nsmpl_blk = 1;
+        *total_nsmpl = *(Sint32 *)&ibufdt[0xC];
+        *cdc = SPSD_CDC_PCM8;
         break;
     case 2:
     case 3:
         *bps = 4;
-        *x0f = *nch;
-        *fmt = 2;
-        *nsmpl = *(Sint32 *)(buf + 0xc) * 2;
-        *x9c = 2;
+        *blksize = *nch;
+        *nsmpl_blk = 2;
+        *total_nsmpl = *(Sint32 *)&ibufdt[0xC] * 2;
+        *cdc = SPSD_CDC_ADPCM4;
+        break;
+    default:
         break;
     }
-    *x0f = 2;
-    *fmt = 1;
-    *nsmpl = *(Sint32 *)(buf + 0xc) / 2;
+    *blksize = 2;
+    *nsmpl_blk = 1;
+    *total_nsmpl = *(Sint32 *)&ibufdt[0xC] / 2;
     *bps = 16;
-    *x0c = -1;
+    *code = -1;
     return 0;
+}
+
+/* Reads the header for ADXB_DecodeHeader and prepares the decoder. Returns the header's length. */
+Sint32 ADXB_DecodeHeaderSpsd(ADXB adxb, Sint8 *ibuf, Sint32 ibuflen) {
+    Sint16 dlen;
+
+    adxb->hdcdflag = 1;
+    if (ADX_DecodeInfoSpsd(ibuf, ibuflen, &dlen, &adxb->code, &adxb->bps, &adxb->blklen, &adxb->nch,
+                           &adxb->sfreq, &adxb->total_nsmpl, &adxb->blknsmpl, &adxb->cdctype) < 0) {
+        return 0;
+    }
+    adxb->cof = 0;
+    adxb->nloop = adxb->lp_type = 0;
+    adxb->lp_ins_nsmpl = adxb->lp_spos = adxb->lp_sofst = adxb->lp_epos = adxb->lp_eofst = 0;
+    adxb->dp.nch = adxb->nch;
+    adxb->dp.blksize = adxb->blklen;
+    adxb->dp.blknsmpl = adxb->blknsmpl;
+    adxb->dp.pcmbuf = adxb->pcmbuf;
+    adxb->dp.pcmbsize = adxb->pcmbsize;
+    adxb->dp.pcmbdist = adxb->pcmbdist;
+    adxb->curwpos = 0;
+    adxb->total_ndecsmpl = 0;
+    adxb->fmttype = ADXB_TYPE_SPSD;
+    return dlen;
+}
+
+/* Copies samples into the output ring, as many as the input has and the ring has room for. */
+void ADXB_ExecOneSpsd(ADXB adxb) {
+    AdxDecPara *dp = &adxb->dp;
+    Uint16 *ibuf = (Uint16 *)dp->ibuf;
+    Uint16 *pcmbuf;
+    Uint16 *pcmbuf_l;
+    Uint16 *pcmbuf_r;
+    Sint32 i;
+    Sint32 ndata;
+
+    if (adxb->stat == ADXB_STAT_DECODE && ADXPD_GetStat(adxb->xpd) == ADXPD_STAT_STOP) {
+        adxb->getwrfunc(adxb->getwrobj, &dp->wpos, &dp->nroom, &dp->lp_nsmpl);
+        ndata = dp->pcmbsize - dp->wpos;
+        if (ndata > dp->nroom) {
+            ndata = dp->nroom;
+        }
+        if (ndata > dp->niblk) {
+            ndata = dp->niblk;
+        }
+        pcmbuf = (Uint16 *)dp->pcmbuf;
+        pcmbuf_l = &pcmbuf[dp->wpos];
+        if (adxb->nch == 2) {
+            pcmbuf_r = &pcmbuf[dp->pcmbdist + dp->wpos];
+            for (i = 0; i < ndata; i++) {
+                pcmbuf_l[i] = ibuf[i * 2];
+                pcmbuf_r[i] = ibuf[i * 2 + 1];
+            }
+        } else {
+            for (i = 0; i < ndata; i++) {
+                pcmbuf_l[i] = ibuf[i];
+            }
+        }
+        adxb->total_decsmpl = ndata;
+        adxb->total_decdtlen = ndata * 2 * adxb->nch;
+        adxb->stat = ADXB_STAT_WRITE;
+    }
+    if (adxb->stat == ADXB_STAT_WRITE) {
+        adxb->addwrfunc(adxb->addwrobj, adxb->total_decdtlen, adxb->total_decsmpl);
+        adxb->stat = ADXB_STAT_DONE;
+    }
+}
+
+/* Whether the data begins with "SPSD". */
+Sint32 ADXB_CheckSpsd(Sint8 *ibuf) {
+    return memcmp(ibuf, "SPSD", 4) == 0;
 }

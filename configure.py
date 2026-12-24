@@ -281,6 +281,10 @@ cflags_cri = [
     "-str readonly",
     "-use_lmw_stmw on",
     "-inline auto,deferred",
+    # Matching workaround: some functions of the library go on with values that they never set.
+    # Builds without SHADOW_MATCHING give them defined values. Revisit if a common form reproduces
+    # the bytes.
+    *([] if config.non_matching else ["-DSHADOW_MATCHING"]),
 ]
 
 # Game C++: the original carries MWCC RTTI type infos for its classes and is optimized for size
@@ -3632,26 +3636,8 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            Object(
-                Matching,
-                "CRI/adx_bahx.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/adx_baif.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/adx_bahx.c", cflags=cflags_cri),
+            Object(Matching, "CRI/adx_baif.c", cflags=cflags_cri),
             Object(
                 Matching,
                 "CRI/adx_amp.c",
@@ -3662,46 +3648,10 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            Object(
-                Matching,
-                "CRI/adx_bau.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/adx_bsc.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/adx_bsps.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/adx_bwav.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/adx_bau.c", cflags=cflags_cri),
+            Object(Matching, "CRI/adx_bsc.c", cflags=cflags_cri),
+            Object(Matching, "CRI/adx_bsps.c", cflags=cflags_cri),
+            Object(Matching, "CRI/adx_bwav.c", cflags=cflags_cri),
             # Matching workaround: -inline auto,deferred. MWCC then emits the functions (and lays out .bss) in
             # reverse order, as the original has them; revisit when the original unit's flags are found.
             Object(
@@ -3715,16 +3665,7 @@ config.libs = [
                     "-inline auto,deferred",
                 ],
             ),
-            Object(
-                Matching,
-                "CRI/adx_dcd.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/adx_dcd.c", cflags=cflags_cri),
             Object(
                 Matching,
                 "CRI/adx_errs.c",
@@ -3805,26 +3746,8 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            Object(
-                Matching,
-                "CRI/adx_dcd3.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            Object(
-                Matching,
-                "CRI/adx_dcd5.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/adx_dcd3.c", cflags=cflags_cri),
+            Object(Matching, "CRI/adx_dcd5.c", cflags=cflags_cri),
             Object(
                 Matching,
                 "CRI/adx_fini.c",
@@ -3860,16 +3783,7 @@ config.libs = [
             ),
             Object(Matching, "CRI/cfg_lib.c", cflags=cflags_cri),
             Object(Matching, "CRI/cri_cvfs.c", cflags=cflags_cri),
-            Object(
-                Matching,
-                "CRI/adx_xpnd.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/adx_xpnd.c", cflags=cflags_cri),
             # Matching workaround: -inline auto,deferred. MWCC then emits the functions (and lays out .bss) in
             # reverse order, as the original has them; revisit when the original unit's flags are found.
             Object(
@@ -3883,16 +3797,7 @@ config.libs = [
                     "-inline auto,deferred",
                 ],
             ),
-            Object(
-                Matching,
-                "CRI/adx_sje.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/adx_sje.c", cflags=cflags_cri),
             # Matching workaround: -inline noauto, so only the helpers declared inline are expanded; revisit
             # when the original unit's flags are found.
             Object(
@@ -3952,19 +3857,7 @@ config.libs = [
                     "-use_lmw_stmw on",
                 ],
             ),
-            # Matching workaround: -inline auto,deferred. MWCC then emits the functions (and lays out .bss) in
-            # reverse order, as the original has them; revisit when the original unit's flags are found.
-            Object(
-                Matching,
-                "CRI/adx_sjd.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                    "-inline auto,deferred",
-                ],
-            ),
+            Object(Matching, "CRI/adx_sjd.c", cflags=cflags_cri),
             Object(
                 Matching,
                 "CRI/mwsfdfrm.c",
