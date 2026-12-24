@@ -130,7 +130,8 @@ CHECK_SIZEOF(MWSFD_YCCPLN, 0x18);
  * names are the labels StageSequence::MovieTest's statistics screen prints next to each member of
  * TMovieManager's copy of this record ("frmid", "width", "height", "x_mb", "y_mb", "fps", "fno",
  * "time", "tunit", "concat_cnt", "fno_per_file", "time_per_file", "errcnt", "rcvcnt",
- * "usrdatsize" and "sud_size"); the other members keep descriptive names. */
+ * "usrdatsize" and "sud_size"). The name frmcodec is CRI's; the other members keep
+ * descriptive names. */
 typedef struct {
     /* 0x00 */ void *bufadr;        /* buf */
     /* 0x04 */ Sint32 frmid;        /* copy of fno, made by mwPlyGetCurFrm */
@@ -141,19 +142,19 @@ typedef struct {
     /* 0x18 */ Sint32 y_mb;         /* mb_height */
     /* 0x1C */ Sint32 ptype;        /* pic_type, 1 to 4 */
     /* 0x20 */ Sint32 fps;          /* the stream's frame rate x1000 */
-    /* 0x24 */ Sint32 fno;          /* x34 in frame periods */
-    /* 0x28 */ Sint32 time;         /* x34 */
+    /* 0x24 */ Sint32 fno;          /* time in frame periods */
+    /* 0x28 */ Sint32 time;         /* time */
     /* 0x2C */ Sint32 tunit;        /* tunit */
     /* 0x30 */ Sint32 concat_cnt;   /* gopno: selects the Sofdec header entry (MWPLY_OBJ.sfh_cur) */
-    /* 0x34 */ Sint32 fno_per_file; /* x30 in frame periods */
-    /* 0x38 */ Sint32 time_per_file; /* x30 */
-    /* 0x3C */ Sint32 errcnt;        /* SFD_VFRM_INF.x24 */
-    /* 0x40 */ Sint32 rcvcnt;        /* SFD_VFRM_INF.x28 */
+    /* 0x34 */ Sint32 fno_per_file; /* time_per_file in frame periods */
+    /* 0x38 */ Sint32 time_per_file; /* time_per_file */
+    /* 0x3C */ Sint32 errcnt;        /* errcnt */
+    /* 0x40 */ Sint32 rcvcnt;        /* rcvcnt */
     /* 0x44 */ Uint8 *usrdat;        /* picture user data after the 4-byte start, NULL for none */
     /* 0x48 */ Sint32 usrdatsize;
-    /* 0x4C */ Sint32 ftype;    /* 2 when the picture is handled as fields, else 0 */
-    /* 0x50 */ Uint8 ext[0x38]; /* copy of SFD_VFRM_INF from x48 on */
-    /* 0x88 */ Uint8 *sudat;    /* the SUD record found in the picture user data */
+    /* 0x4C */ Sint32 ftype;          /* 2 when the picture is handled as fields, else 0 */
+    /* 0x50 */ SFD_FRMCODEC frmcodec; /* frmcodec */
+    /* 0x88 */ Uint8 *sudat;          /* the SUD record found in the picture user data */
     /* 0x8C */ Sint32 sud_size;
 } MWS_FRM;
 CHECK_SIZEOF(MWS_FRM, 0x90);
@@ -197,11 +198,11 @@ struct MWPLY_OBJ {
     /* 0x07C */ Sint32 ngetfrm;       /* frames taken */
     /* 0x080 */ Sint32 nrelfrm;       /* frames given back */
     /* 0x084 */ Sint32 nskipdisp;     /* frames skipped by mwPlyGetCurFrm */
-    /* 0x088 */ Sint32 pic_struct;
+    /* 0x088 */ Sint32 picture_structure;
     /* 0x08C */ Sint32 chroma_format;
-    /* 0x090 */ Sint32 x90;
-    /* 0x094 */ Sint32 x94;
-    /* 0x098 */ Sint32 x98;
+    /* 0x090 */ Sint32 progressive_frame;
+    /* 0x094 */ Sint32 top_field_first;
+    /* 0x098 */ Sint32 repeat_first_field;
     /* 0x09C */ Sint32 chromapos_h;
     /* 0x0A0 */ Sint32 chromapos_v;
     /* 0x0A4 */ Sint32 xa4;

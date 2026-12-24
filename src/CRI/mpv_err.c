@@ -18,8 +18,8 @@ void MPVERR_InitErrInf(MPVERR_INF *inf) {
     inf->func = NULL;
     inf->obj = NULL;
     inf->code = 0;
-    inf->x0c = 0;
-    inf->x10 = 0;
+    inf->errcnt = 0;
+    inf->rcvcnt = 0;
 }
 
 /* Installs the handle's error callback (func(obj, code)). */

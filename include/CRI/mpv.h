@@ -25,22 +25,29 @@ typedef struct {
 } MPVCMC_OUTBLK;
 CHECK_SIZEOF(MPVCMC_OUTBLK, 0x34);
 
-/* error record (MPVERR_InitErrInf clears all five words); in a handle's record the last two words
- * are counters of the header decoder, which MPV_DecodeFrmSj reports per call: x0c counts finished
- * pictures and pictures whose slice loop ends with mb_addr != mb_last, and has the handle's x13a0
- * added after each picture; x10 counts finished pictures while cond[1] is set */
+/* Error record (MPVERR_InitErrInf clears all five words). In a handle's record the last two words
+ * are counters of the header decoder, which MPV_DecodeFrmSj reports per call: errcnt counts the
+ * errors that MPV_OBJ.errflg shows, the pictures that end before their last macroblock, and the
+ * handle's pic_errcnt after each picture; rcvcnt counts how often the decoder went on after an
+ * error. The two have the names that this game's movie test prints next to the values they give
+ * the frame (MWS_FRM). */
 typedef struct {
     void (*func)(void *obj, Sint32 code); /* 0x00 */
     void *obj;                            /* 0x04 */
     Sint32 code;                          /* 0x08 */
-    Sint32 x0c;                           /* 0x0C */
-    Sint32 x10;                           /* 0x10 */
+    Sint32 errcnt;                        /* 0x0C */
+    Sint32 rcvcnt;                        /* 0x10 */
 } MPVERR_INF;
 CHECK_SIZEOF(MPVERR_INF, 0x14);
 
-/* picture attributes (0x80 bytes; MPV_OBJ + 0x1D0, copied out by MPV_GetPicAtr). x68 is set by
- * each picture header from the handle's counters: x1398 << 16 for I and P pictures,
- * (x1398 - 1) << 16 | x139c for other pictures; 0 after a GOP or sequence header. */
+/* Picture attributes (0x80 bytes; MPV_OBJ + 0x1D0, copied out by MPV_GetPicAtr). The members that
+ * go into SFD_FRMM2V (sfd.h) have the same names as there, those of the syntax elements; where
+ * another member holds a syntax element, its comment gives the element's name. This library decodes
+ * MPEG-1 and leaves the elements that only MPEG-2 has at the values of mpvlib_InitPicAtr. The
+ * PlayStation 2 release has the MPEG-2 decoder as well, which stores them there (PS2 0x18DA28).
+ *
+ * disp_order is set by each picture header from the handle's counters: refcnt << 16 for I and P
+ * pictures, (refcnt - 1) << 16 | bcnt for other pictures; 0 after a GOP or sequence header. */
 typedef struct {
     Sint32 width;             /* 0x00 horizontal_size */
     Sint32 height;            /* 0x04 vertical_size */
@@ -56,33 +63,33 @@ typedef struct {
     Sint32 tc_pic;            /* 0x2C */
     Sint32 ngop;              /* 0x30 GOP headers seen */
     Sint32 nseq;              /* 0x34 sequence headers seen */
-    Sint32 x38;               /* 0x38 */
-    Sint32 x3c;               /* 0x3C */
-    Sint32 x40;               /* 0x40 */
-    Sint32 x44;               /* 0x44 */
-    Sint32 bitrate;           /* 0x48 */
-    Sint32 vbv_size;          /* 0x4C */
-    Sint16 x50;               /* 0x50 */
-    Sint16 x52;               /* 0x52 */
-    Sint8 x54;                /* 0x54 */
-    Sint8 x55;                /* 0x55 */
-    Sint8 x56;                /* 0x56 */
-    Sint8 x57;                /* 0x57 */
-    Sint8 x58;                /* 0x58 */
-    Uint8 aspect;             /* 0x59 pel_aspect_ratio */
-    Uint8 constrained;        /* 0x5A constrained_parameters_flag */
-    Uint8 x5b;                /* 0x5B */
-    Uint8 x5c;                /* 0x5C */
-    Uint8 x5d;                /* 0x5D */
-    Sint8 x5e;                /* 0x5E */
-    Sint8 x5f;                /* 0x5F */
-    Sint8 x60;                /* 0x60 */
-    Uint8 x61;                /* 0x61 */
-    Uint8 x62;                /* 0x62 */
-    Uint8 x63;                /* 0x63 */
-    Uint8 x64;                /* 0x64 */
-    Sint32 x68;               /* 0x68 picture number (see above) */
-    Uint8 pad6C[0x80 - 0x6C]; /* 0x6C */
+    Sint32 picture_structure; /* 0x38 MPV_PSTRUCT_* */
+    Sint32 chroma_format;     /* 0x3C 1: 4:2:0 */
+    Sint32 chromapos_h;       /* 0x40 1: between two luma samples (MPEG-1), 0: on one (MPEG-2) */
+    Sint32 chromapos_v;       /* 0x44 the same for the rows; 1 in both */
+    Sint32 bit_rate;          /* 0x48 in units of 400 bits per second */
+    Sint32 vbv_buffer_size;   /* 0x4C in units of 2048 bytes */
+    Sint16 display_horizontal_size;    /* 0x50 */
+    Sint16 display_vertical_size;      /* 0x52 */
+    Sint8 rptfld;                      /* 0x54 fields shown again (repeat_first_field and others) */
+    Sint8 progressive_frame;           /* 0x55 */
+    Sint8 top_field_first;             /* 0x56 */
+    Sint8 repeat_first_field;          /* 0x57 */
+    Sint8 second_field;                /* 0x58 1 for the second field picture of a frame */
+    Sint8 aspect_ratio_information;    /* 0x59 */
+    Sint8 constrained_parameters_flag; /* 0x5A */
+    Sint8 frame_rate_extension_n;      /* 0x5B */
+    Sint8 frame_rate_extension_d;      /* 0x5C */
+    Uint8 profile_and_level_indication; /* 0x5D */
+    Sint8 progressive_sequence;         /* 0x5E */
+    Sint8 low_delay;                    /* 0x5F */
+    Sint8 video_format;                 /* 0x60 */
+    Sint8 colour_description;           /* 0x61 */
+    Uint8 colour_primaries;             /* 0x62 */
+    Uint8 transfer_characteristics;     /* 0x63 */
+    Uint8 matrix_coefficients;          /* 0x64 */
+    Sint32 disp_order;                  /* 0x68 place in the order of display (see above) */
+    Uint8 pad6C[0x80 - 0x6C];           /* 0x6C */
 } MPV_PICATR;
 CHECK_SIZEOF(MPV_PICATR, 0x80);
 
@@ -102,8 +109,8 @@ typedef struct {
     MPV_RFB rfb[2];     /* 0x00 */
     Uint8 *buf;         /* 0x20 output frame (MPVUMC_InitOutRfb lays out MPV_OBJ.out in it) */
     MPV_PICATR *picatr; /* 0x24 */
-    Sint32 x28;         /* 0x28 MPVERR_INF.x0c counted during the call */
-    Sint32 x2c;         /* 0x2C MPVERR_INF.x10 counted during the call */
+    Sint32 errcnt;      /* 0x28 MPVERR_INF.errcnt counted during the call */
+    Sint32 rcvcnt;      /* 0x2C MPVERR_INF.rcvcnt counted during the call */
 } MPV_FRM;
 CHECK_SIZEOF(MPV_FRM, 0x30);
 
@@ -249,11 +256,11 @@ struct MPV_OBJ {
     Uint8 intra_iqm[64];         /* 0xCA0 */
     Uint8 nintra_iqm[64];        /* 0xCE0 */
     Uint8 work[0x1320 - 0xD20];  /* 0xD20 (MPVCMC_InitObj) */
-    Sint32 pic_done;             /* 0x1320 set when a picture has been decoded */
-    Sint32 npic;                 /* 0x1324 */
-    SJCK ck;                     /* 0x1328 chunk being parsed */
-    Sint32 bitofs;               /* 0x1330 bit offset of the slice data in its first byte */
-    Sint32 dcprec;               /* 0x1334 "IDCPREC" (0: 8 bit, 3: 11 bit DC) */
+    Sint32 errflg; /* 0x1320 the data has an error; no function of this library sets it */
+    Sint32 nerr;   /* 0x1324 how often errflg was set */
+    SJCK ck;       /* 0x1328 chunk being parsed */
+    Sint32 bitofs; /* 0x1330 bit offset of the slice data in its first byte */
+    Sint32 dcprec; /* 0x1334 "IDCPREC" (0: 8 bit, 3: 11 bit DC) */
     MPV_BLKDEC_FUNC intra_func;  /* 0x1338 */
     MPV_BLKDEC_FUNC nintra_func; /* 0x133C */
     Sint32 x1340;                /* 0x1340 */
@@ -267,9 +274,9 @@ struct MPV_OBJ {
     Sint32 picusr_bufsiz;        /* 0x138C */
     Sint32 picusr_len;           /* 0x1390 */
     Sint32 x1394;                /* 0x1394 */
-    Sint32 x1398;                /* 0x1398 I/P pictures since the last GOP or sequence header */
-    Sint32 x139c;                /* 0x139C other pictures since then or the last I/P picture */
-    Sint32 x13a0;                /* 0x13A0 */
+    Sint32 refcnt;               /* 0x1398 I and P pictures since the last GOP or sequence header */
+    Sint32 bcnt;                 /* 0x139C other pictures since then or the last I or P picture */
+    Sint32 pic_errcnt; /* 0x13A0 errors in the picture; no function of this library counts them */
 };
 /* The library exports this size as mpvlib_siz_mpvobj, and MPV_Init passes it as an immediate to
  * MPVDEC_CheckVersion; handles are 0x13C0 apart. */
@@ -305,6 +312,11 @@ CHECK_SIZEOF(MPV_IXA, 0x1C60);
 #define MPV_PTYPE_P 2
 #define MPV_PTYPE_B 3
 #define MPV_PTYPE_D 4
+
+/* MPV_PICATR.picture_structure, coded as in MPEG-2 */
+#define MPV_PSTRUCT_TOP 1
+#define MPV_PSTRUCT_BOTTOM 2
+#define MPV_PSTRUCT_FRAME 3
 
 /* macroblock_type flags as the VLC tables (mpv_vlc.c) store them */
 #define MPV_MBT_INTRA 0x01

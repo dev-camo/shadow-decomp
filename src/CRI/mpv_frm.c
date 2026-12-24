@@ -20,8 +20,8 @@ void MPVFRM_Init(void) {}
 Sint32 MPV_DecodeFrmSj(MPV hn, SJ sj, MPV_FRM *frm) {
     MPV_OBJ *mpv = hn;
     UTY_GQR gqr;
-    Sint32 n0c;
-    Sint32 n10;
+    Sint32 errcnt;
+    Sint32 rcvcnt;
     Sint32 ret;
 
     if (MPVLIB_CheckHn(mpv) != 0) {
@@ -33,8 +33,8 @@ Sint32 MPV_DecodeFrmSj(MPV hn, SJ sj, MPV_FRM *frm) {
     if (mpv->m2v_mode == 2) {
         return MPVM2V_DecodeFrm(mpv, sj, frm);
     }
-    n0c = mpv->errinf.x0c;
-    n10 = mpv->errinf.x10;
+    errcnt = mpv->errinf.errcnt;
+    rcvcnt = mpv->errinf.rcvcnt;
     mpv->frm = *frm;
     MPVUMC_InitOutRfb(mpv);
     MPVCMC_InitMcOiRt(mpv);
@@ -43,8 +43,8 @@ Sint32 MPV_DecodeFrmSj(MPV hn, SJ sj, MPV_FRM *frm) {
     ret = MPVHDEC_DecPicture(mpv, sj);
     MPVUMC_EndOfFrame(mpv);
     *frm->picatr = mpv->picatr;
-    frm->x28 = mpv->errinf.x0c - n0c;
-    frm->x2c = mpv->errinf.x10 - n10;
+    frm->errcnt = mpv->errinf.errcnt - errcnt;
+    frm->rcvcnt = mpv->errinf.rcvcnt - rcvcnt;
     UTY_PopGqr(&gqr);
     return ret;
 }
