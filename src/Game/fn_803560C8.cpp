@@ -37,18 +37,23 @@ extern "C" bool fn_80356260(int set, int pad) {
                  * fn_80349800 maps them, but without its range check on field_0x11C[0]). A
                  * mapped or plain pad below 3 is recorded directly; otherwise the first of
                  * pads 0 and 1 that is not one of the two mapped states and in which the mask
-                 * is pressed is recorded. */
-                unsigned int index = pad;
-                unsigned int first = UnkObjectSingleton_80051734::Instance()->field_0x11C[0];
-                unsigned int second = UnkObjectSingleton_80051734::Instance()->field_0x11C[1];
+                 * is pressed is recorded.
+                 *
+                 * Matching workaround: the two mapped states are held in an array, like the
+                 * member that they come from. In two variables they get other registers (13
+                 * words differ). Revisit when the original's variables are known. */
+                u32 index = pad;
+                unsigned int copiedStates[2];
+                copiedStates[0] = UnkObjectSingleton_80051734::Instance()->field_0x11C[0];
+                copiedStates[1] = UnkObjectSingleton_80051734::Instance()->field_0x11C[1];
                 if (pad == 4) {
-                    index = first;
+                    index = copiedStates[0];
                 } else if (pad == 5) {
-                    index = second;
+                    index = copiedStates[1];
                 }
                 if (index >= 3) {
                     for (unsigned int j = 0; j < 2; j++) {
-                        if (j == first || j == second) {
+                        if (j == copiedStates[0] || j == copiedStates[1]) {
                             continue;
                         }
                         if (UnkObjectSingleton_80051734::Instance()->TestPadMask(
