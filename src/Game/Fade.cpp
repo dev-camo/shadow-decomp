@@ -275,7 +275,7 @@ void UnkManager_80044254::UpdateVertexColors() {
  * Matching workaround: the locals are declared here, and in this order. The compiler numbers the
  * locals of an expanded function in the order of their declarations, and the constructor's
  * registers need size, path, asyncMode and fileSystem in that order and before buffer. With every
- * local declared at its first use, 40 words of the constructor differ. ReadTextureFile of the PAL
+ * local declared at its first use, 37 words of the constructor differ. ReadTextureFile of the PAL
  * selection screen (Game/fn_80305BE8.cpp) reads its file with the same statements and has the same
  * order. Revisit if a form with first-use declarations gives the original's registers. */
 void UnkManager_80044254::LoadLogo() {

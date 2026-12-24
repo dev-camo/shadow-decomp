@@ -147,8 +147,8 @@ RwBool _rpMeshDestroy(RpMeshHeader *mesh) {
 }
 
 /* Adds a triangle, growing the triangle buffer by one when it is full */
-RpBuildMesh *_rpBuildMeshAddTriangle(RpBuildMesh *mesh, RpMaterial *material, RwUInt16 vert1,
-                                     RwUInt16 vert2, RwUInt16 vert3, RwUInt16 matIndex,
+RpBuildMesh *_rpBuildMeshAddTriangle(RpBuildMesh *mesh, RpMaterial *material, RwInt32 vert1,
+                                     RwInt32 vert2, RwInt32 vert3, RwUInt16 matIndex,
                                      RwUInt16 textureIndex, RwUInt16 rasterIndex,
                                      RwUInt16 pipelineIndex) {
     if (mesh->numTriangles >= mesh->triangleBufferSize) {

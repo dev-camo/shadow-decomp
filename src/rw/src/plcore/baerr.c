@@ -31,7 +31,7 @@ void *_rwErrorClose(void *object, RwInt32 offset, RwInt32 size) {
 
 /* Sets the pending error, unless one is pending already; core errors (with the top bit of their
  * code set) are kept without a plugin */
-RwError *RwErrorSet(const RwError *code) {
+RwError *RwErrorSet(RwError *code) {
     if (RWERRORGLOBAL(errEr.pluginID) == 0 && RWERRORGLOBAL(errEr.errorCode) == E_RW_NOERROR) {
         if (code->errorCode & 0x80000000) {
             RWERRORGLOBAL(errEr.pluginID) = 0;
@@ -40,7 +40,7 @@ RwError *RwErrorSet(const RwError *code) {
         }
         RWERRORGLOBAL(errEr.errorCode) = code->errorCode;
     }
-    return (RwError *)code;
+    return code;
 }
 
 /* Takes the pending error, leaving none pending */

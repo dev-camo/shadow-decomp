@@ -14,7 +14,7 @@
 #define VERTEXNORMALCOMPONENT(component) ((1.0f / 128.0f) * (component))
 
 /* The byte size of a vertex position in a vertex descriptor builder's format */
-RwUInt32 rwGCNPosGetSize(const rwVertexDescriptor *vtxDesc) {
+RwUInt32 rwGCNPosGetSize(rwVertexDescriptor *vtxDesc) {
     RwUInt32 cnt;
     RwUInt32 fmt = vtxDesc->VATRegA;
 
@@ -39,7 +39,7 @@ RwUInt32 rwGCNPosGetSize(const rwVertexDescriptor *vtxDesc) {
 }
 
 /* The byte size of a vertex normal in the format */
-RwUInt32 rwGCNNrmGetSize(const rwVertexDescriptor *vtxDesc) {
+RwUInt32 rwGCNNrmGetSize(rwVertexDescriptor *vtxDesc) {
     switch ((RwInt32)((vtxDesc->VATRegA >> 10) & 7)) {
     case GX_S8:
         return 3;
@@ -53,7 +53,7 @@ RwUInt32 rwGCNNrmGetSize(const rwVertexDescriptor *vtxDesc) {
 }
 
 /* The byte size of a vertex colour of the colour channel in the format */
-RwUInt32 rwGCNClrGetSize(const rwVertexDescriptor *vtxDesc, RwUInt8 clrNum) {
+RwUInt32 rwGCNClrGetSize(rwVertexDescriptor *vtxDesc, RwUInt8 clrNum) {
     switch ((RwInt32)((vtxDesc->VATRegA >> (14 + clrNum * 4)) & 7)) {
     case GX_RGB565:
     case GX_RGBA4:
@@ -70,7 +70,7 @@ RwUInt32 rwGCNClrGetSize(const rwVertexDescriptor *vtxDesc, RwUInt8 clrNum) {
 }
 
 /* The byte size of a vertex texture coordinate of the set in the format */
-RwUInt32 rwGCNTexGetSize(const rwVertexDescriptor *vtxDesc, RwUInt8 texNum) {
+RwUInt32 rwGCNTexGetSize(rwVertexDescriptor *vtxDesc, RwUInt8 texNum) {
     RwUInt32 size;
     RwUInt32 cnt;
     RwUInt32 fmt;

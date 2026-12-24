@@ -148,7 +148,7 @@ static void *BinaryWorldMalloc(RwUInt8 **binaryWorldMallocAddr, RwInt32 size) {
  * prelit colours, texture coordinates and triangles, then its plugin data. The sector and its
  * arrays are taken from *binaryWorldMallocAddr. */
 static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **binaryWorldMallocAddr,
-                                            RpWorld *world, RwInt32 flags) {
+                                            RpWorld *world, RwUInt32 flags) {
     RpWorldSector *worldSector;
     RpWorldChunkInfoSector as;
     RwUInt32 version;
@@ -309,7 +309,7 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **binaryWo
 
 /* Reads a plane sector and the subtrees on each side of it */
 static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **binaryWorldMallocAddr,
-                                            RpWorld *world, RwInt32 flags) {
+                                            RpWorld *world, RwUInt32 flags) {
     RpPlaneSector *planeSector;
     RpPlaneSectorChunkInfo ps;
     RwUInt32 size;

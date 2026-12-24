@@ -87,15 +87,15 @@ static void HeapSuperBlockDestroy(rxHeapSuperBlockDescriptor *superBlock) {
 
 /* Makes a superblock one free block between an empty header at its start and one at its end,
  * and chains it after the previous superblock's end header */
-static RwBool HeapSuperBlockReset(RxHeap *superBlock, rxHeapSuperBlockDescriptor *attach2SuperBlock,
-                                  rxHeapSuperBlockDescriptor *heap) {
-    rxHeapFreeBlock *freeEntry = HeapFreeBlocksNewEntry(superBlock);
+static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock,
+                                  rxHeapSuperBlockDescriptor *attach2SuperBlock, RxHeap *heap) {
+    rxHeapFreeBlock *freeEntry = HeapFreeBlocksNewEntry(heap);
 
     if (freeEntry != NULL) {
-        rxHeapBlockHeader *blockHdrBeg = attach2SuperBlock->start;
+        rxHeapBlockHeader *blockHdrBeg = superBlock->start;
         rxHeapBlockHeader *blockHdrPrincipal = blockHdrBeg + 1;
         rxHeapBlockHeader *blockHdrEnd =
-            (rxHeapBlockHeader *)((RwUInt8 *)blockHdrBeg + attach2SuperBlock->size -
+            (rxHeapBlockHeader *)((RwUInt8 *)blockHdrBeg + superBlock->size -
                                   sizeof(rxHeapBlockHeader));
 
         blockHdrBeg->prev = NULL;
@@ -113,10 +113,10 @@ static RwBool HeapSuperBlockReset(RxHeap *superBlock, rxHeapSuperBlockDescriptor
         freeEntry->ptr = blockHdrPrincipal;
         freeEntry->size = blockHdrPrincipal->size;
 
-        if (heap != NULL) {
+        if (attach2SuperBlock != NULL) {
             rxHeapBlockHeader *blockHdrAttach2 =
-                (rxHeapBlockHeader *)((RwUInt8 *)heap->start + heap->size -
-                                      sizeof(rxHeapBlockHeader));
+                (rxHeapBlockHeader *)((RwUInt8 *)attach2SuperBlock->start +
+                                      attach2SuperBlock->size - sizeof(rxHeapBlockHeader));
 
             blockHdrAttach2->next = blockHdrBeg;
             blockHdrBeg->prev = blockHdrAttach2;
@@ -180,7 +180,7 @@ RwBool _rxHeapReset(RxHeap *heap) {
 
     heap->entriesUsed = 0;
     for (iter = heap->head->next; iter != NULL; iter = iter->next) {
-        if (!HeapSuperBlockReset(heap, iter, prev)) {
+        if (!HeapSuperBlockReset(iter, prev, heap)) {
             return FALSE;
         }
         if (prev == NULL) {
@@ -190,7 +190,7 @@ RwBool _rxHeapReset(RxHeap *heap) {
     }
 
     iter = heap->head;
-    if (!HeapSuperBlockReset(heap, iter, prev)) {
+    if (!HeapSuperBlockReset(iter, prev, heap)) {
         return FALSE;
     }
     if (prev == NULL) {

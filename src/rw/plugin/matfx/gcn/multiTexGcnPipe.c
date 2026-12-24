@@ -122,8 +122,8 @@ static RwMatrix *GetTexFrameMatrix(RpGameCubeTexFrameID refFrame, RwMatrix *obje
 /* Sets up the GX state of a GameCube effect for a material's texture set: the TEV colours, the
  * texture and indirect matrices, the indirect and TEV stages, the texture coordinate generators
  * (whose texture coordinates follow the material's coordinate sets), alpha testing and blending. */
-RpMTEffect *_rpGameCubeMTEffectSend(RpMTEffect *effect, RwUInt32 numTextures,
-                                    const RwUInt8 *coordMap, RwMatrix *objectLTM) {
+RpMTEffect *_rpGameCubeMTEffectSend(RpMTEffect *effect, RwUInt32 numTextures, RwUInt8 *coordMap,
+                                    RwMatrix *objectLTM) {
     RwInt32 i;
     _TevRasSrc rasSrc;
     RwInt8 texGenTexture[GX_MAX_TEXCOORD];
@@ -311,7 +311,7 @@ static void _rpGameCubeMTEffectClean(RpMTEffect *effect) {
 }
 
 void _rpGameCubeMTMeshRenderCallBack(RxGameCubeDisplayList *dList, RpMaterial *material,
-                                     RpAtomic *object, RxGameCubePipeData *pipeData,
+                                     void *object, RxGameCubePipeData *pipeData,
                                      RwMatrix *objectLTM) {
     RpMultiTexture *mt = RpMaterialGetMultiTexture(material, rwID_GAMECUBE);
     rpMultiTextureGameCubeExt *mtExt = mt->extension;

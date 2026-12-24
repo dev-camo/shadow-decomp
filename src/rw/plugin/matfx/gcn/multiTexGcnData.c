@@ -440,7 +440,7 @@ RpGameCubeMTConfig *RpGameCubeMTEffectGetConfig(RpMTEffect *effect) {
 }
 
 /* Unpacks a TEV stage's indirect setup */
-void RpGameCubeTevIndUnpack(RpGameCubeTevInd *data, const RwUInt32 *pkData) {
+void RpGameCubeTevIndUnpack(RpGameCubeTevInd *data, RwUInt32 *pkData) {
     RwUInt32 pk = *pkData;
 
     data->indStage = pk & 0x3;

@@ -270,7 +270,7 @@ void *_rwMatrixOpen(void *instance, RwInt32 offset, RwInt32 size) {
     return instance;
 }
 
-RwBool RwEngineSetMatrixTolerances(const RwMatrixTolerance *tolerance) {
+RwBool RwEngineSetMatrixTolerances(const RwMatrixTolerance *const tolerance) {
     RWMATRIXGLOBAL(tolerance) = *tolerance;
     return TRUE;
 }

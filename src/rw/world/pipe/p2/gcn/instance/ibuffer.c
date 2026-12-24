@@ -16,7 +16,7 @@
         }                                                                                          \
     } while (0)
 
-RwUInt32 _rwGCNDisplayListGetStride(const rwVertexDescriptor *vtxDesc) {
+RwUInt32 _rwGCNDisplayListGetStride(rwVertexDescriptor *vtxDesc) {
     RwInt32 i;
     RwUInt32 type;
     RwUInt32 stride = 0;
@@ -106,7 +106,7 @@ RwUInt32 _rwGCNDisplayListGetStride(const rwVertexDescriptor *vtxDesc) {
 
 /* The size of a display list, rounded up to 32 bytes: each strip has a 3-byte header and each index
  * a vertex. A list of separate triangles counts as one strip. */
-RwUInt32 _rwGCNDisplayListGetSize(const rwVertexDescriptor *vtxDesc, RwUInt32 numStrips,
+RwUInt32 _rwGCNDisplayListGetSize(rwVertexDescriptor *vtxDesc, RwUInt32 numStrips,
                                   RwUInt32 numIndices) {
     RwUInt32 size;
     RwUInt32 stride = _rwGCNDisplayListGetStride(vtxDesc);

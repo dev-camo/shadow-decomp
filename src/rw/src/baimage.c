@@ -27,7 +27,7 @@ typedef struct rwImageGlobals {
     /* 0x00C */ RwUInt8 gammaTable[256];
     /* 0x10C */ RwUInt8 invGammaTable[256];
     /* 0x20C */ RwReal gammaVal;
-    /* 0x210 */ RwChar *scratchMem; /* where file paths are built */
+    /* 0x210 */ RwUInt8 *scratchMem; /* where file paths are built */
     /* 0x214 */ RwInt32 scratchMemSize;
     /* 0x218 */ RwFreeList *imageFormatFreeList;
     /* 0x21C */ rwImageFormat *imageFormats;
@@ -98,7 +98,7 @@ void *_rwImageOpen(void *instance, RwInt32 offset, RwInt32 size) {
     RWIMAGEGLOBAL(imageFormats) = NULL;
 
     RWIMAGEGLOBAL(scratchMemSize) = 256;
-    RWIMAGEGLOBAL(scratchMem) = (RwChar *)RwMalloc(
+    RWIMAGEGLOBAL(scratchMem) = (RwUInt8 *)RwMalloc(
         RWIMAGEGLOBAL(scratchMemSize), rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL | rwID_IMAGE);
     if (RWIMAGEGLOBAL(scratchMem) == NULL) {
         RwFree(RWIMAGEGLOBAL(imagePath));
@@ -147,17 +147,17 @@ void *_rwImageClose(void *instance, RwInt32 offset, RwInt32 size) {
 }
 
 /* The scratch memory, grown to at least size bytes; NULL when it cannot grow */
-static RwChar *ImageGetScratchMem(RwInt32 size) {
+static RwUInt8 *ImageGetScratchMem(RwInt32 size) {
     if (size > RWIMAGEGLOBAL(scratchMemSize)) {
-        RwChar *newBuf;
+        RwUInt8 *newBuf;
 
         if (RWIMAGEGLOBAL(scratchMem) != NULL) {
             newBuf =
-                (RwChar *)RwRealloc(RWIMAGEGLOBAL(scratchMem), size,
-                                    rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL | rwID_IMAGE);
+                (RwUInt8 *)RwRealloc(RWIMAGEGLOBAL(scratchMem), size,
+                                     rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL | rwID_IMAGE);
         } else {
-            newBuf = (RwChar *)RwMalloc(size,
-                                        rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL | rwID_IMAGE);
+            newBuf = (RwUInt8 *)RwMalloc(size, rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL |
+                                                   rwID_IMAGE);
         }
         if (newBuf == NULL) {
             RWERRORCORE((E_RW_NOMEM, size));
@@ -403,7 +403,7 @@ static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 ex
 
     if (_rwpathisabsolute(filename) || pathElement == NULL || pathElement[0] == '\0') {
         pathsize = rwstrlen(filename) + extraBytes;
-        fullname = ImageGetScratchMem(pathsize);
+        fullname = (RwChar *)ImageGetScratchMem(pathsize);
         if (fullname == NULL) {
             return NULL;
         }
@@ -425,7 +425,7 @@ static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 ex
             }
 
             pathsize = pathElementLength + rwstrlen(filename) + extraBytes;
-            fullname = ImageGetScratchMem(pathsize);
+            fullname = (RwChar *)ImageGetScratchMem(pathsize);
             if (fullname == NULL) {
                 return NULL;
             }

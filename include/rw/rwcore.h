@@ -739,7 +739,7 @@ CHECK_SIZEOF(RwRGBAReal, 0x10);
     } while (0)
 
 /* A 16.16 fixed point number */
-typedef RwInt32 RwFixed;
+typedef long RwFixed;
 
 /* The header of every engine object: its type and the object it is attached to */
 typedef struct RwObject {
@@ -845,15 +845,16 @@ typedef struct RwFrustumPlane {
 } RwFrustumPlane;
 CHECK_SIZEOF(RwFrustumPlane, 0x14);
 
-typedef void *(*RwObjectHasFrameSyncFunction)(void *object);
+typedef struct RwObjectHasFrame RwObjectHasFrame;
+typedef RwObjectHasFrame *(*RwObjectHasFrameSyncFunction)(RwObjectHasFrame *object);
 
 /* The header of an object attached to a frame: it is in the frame's object list, and its sync
  * function runs when the frame's hierarchy is synchronized */
-typedef struct RwObjectHasFrame {
+struct RwObjectHasFrame {
     /* 0x00 */ RwObject object;
     /* 0x08 */ RwLLLink lFrame;
     /* 0x10 */ RwObjectHasFrameSyncFunction sync;
-} RwObjectHasFrame;
+};
 CHECK_SIZEOF(RwObjectHasFrame, 0x14);
 typedef RwCamera *(*RwCameraBeginUpdateFunc)(RwCamera *camera);
 typedef RwCamera *(*RwCameraEndUpdateFunc)(RwCamera *camera);
@@ -977,7 +978,7 @@ RwInt32 _rwPluginRegistryAddPlgnStrmlwysCB(RwPluginRegistry *reg, RwUInt32 plugi
                                            RwPluginDataChunkAlwaysCallBack alwaysCB);
 RwInt32 _rwPluginRegistryAddPlgnStrmRightsCB(RwPluginRegistry *reg, RwUInt32 pluginID,
                                              RwPluginDataChunkRightsCallBack rightsCB);
-RwInt32 _rwPluginRegistryGetPluginOffset(RwPluginRegistry *reg, RwUInt32 pluginID);
+RwInt32 _rwPluginRegistryGetPluginOffset(const RwPluginRegistry *reg, RwUInt32 pluginID);
 /* the size of an object's plugin data chunks */
 RwInt32 _rwPluginRegistryGetSize(const RwPluginRegistry *reg, const void *object);
 /* writes and skips an object's plugin data chunks */
@@ -1542,7 +1543,7 @@ RwReal _rwMatrixIdentityError(const RwMatrix *matrix);
 void *_rwMatrixClose(void *instance, RwInt32 offset, RwInt32 size); /* closes the module */
 void *_rwMatrixOpen(void *instance, RwInt32 offset, RwInt32 size);  /* opens the module */
 /* sets the default tolerance */
-RwBool RwEngineSetMatrixTolerances(const RwMatrixTolerance *tolerance);
+RwBool RwEngineSetMatrixTolerances(const RwMatrixTolerance *const tolerance);
 RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src);
 RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAxis,
                                            RwReal oneMinusCosine, RwReal sine,
@@ -1843,10 +1844,10 @@ RwInt32 RwFrameRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
 RwFrame *RwFrameUpdateObjects(RwFrame *frame);
 RwFrame *_rwFrameCloneAndLinkClones(RwFrame *root); /* clones a hierarchy */
 RwFrame *_rwFramePurgeClone(RwFrame *root);         /* forgets the clones made of a hierarchy */
-RwBool RwFrameDirty(RwFrame *frame);                /* whether the frame's hierarchy is dirty */
+RwBool RwFrameDirty(const RwFrame *frame);          /* whether the frame's hierarchy is dirty */
 RwBool RwFrameDestroyHierarchy(RwFrame *frame);
 RwFrame *RwFrameCreate(void);
-RwFrame *RwFrameGetRoot(RwFrame *frame);
+RwFrame *RwFrameGetRoot(const RwFrame *frame);
 RwFrame *RwFrameAddChildNoUpdate(RwFrame *parent, RwFrame *child);
 RwFrame *RwFrameAddChild(RwFrame *parent, RwFrame *child); /* adds a child and marks it dirty */
 RwBool RwFrameDestroy(RwFrame *frame);
@@ -1929,7 +1930,7 @@ RwUInt32 RwTextureStreamGetSize(const RwTexture *texture);
 const RwTexture *RwTextureStreamWrite(const RwTexture *texture, RwStream *stream);
 RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream); /* texture dictionary stream read */
 
-RwBool _rwDeviceSystemRequest(RwDevice *device, RwInt32 request, void *pOut, void *pInOut,
+RwBool _rwDeviceSystemRequest(RwDevice *device, RwInt32 requestID, void *pOut, void *pInOut,
                               RwInt32 numIn);
 
 /* RwImage flags */
@@ -2052,9 +2053,9 @@ const RwChar *RwImageSetPath(const RwChar *path);
 /* files (inferred) */
 void *RwFopen(const RwChar *name, const RwChar *access); /* open */
 RwInt32 RwFclose(void *fptr);
-RwUInt32 RwFread(void *addr, RwUInt32 size, RwUInt32 count, void *fptr);
-RwUInt32 RwFwrite(const void *addr, RwUInt32 size, RwUInt32 count, void *fptr);
-RwInt32 RwFseek(void *fptr, RwInt32 offset, RwInt32 origin);
+size_t RwFread(void *addr, size_t size, size_t count, void *fptr);
+size_t RwFwrite(const void *addr, size_t size, size_t count, void *fptr);
+RwInt32 RwFseek(void *fptr, long offset, RwInt32 origin);
 RwChar *fn_8047A518(RwChar *buffer, RwInt32 maxLen, void *fptr); /* reads a line */
 RwBool RwFexist(const RwChar *name);
 RwBool RwFeof(void *fptr);   /* whether at the end */
@@ -2212,7 +2213,7 @@ RwBool _rwDlCameraEndUpdate(void *out, void *inOut, RwInt32 numIn);
 RwBool _rwDlCameraClear(void *cameraIn, void *colorIn, RwInt32 clearFlags);
 RwBool _rwDlRasterShowRaster(void *out, void *inOut, RwInt32 numIn);
 RwBool _rwDlRGBToPixel(void *pixelOut, void *colIn, RwInt32 format);
-RwBool _rwDlPixelToRGB(void *rgbOut, void *inOut, RwInt32 format);
+RwBool _rwDlPixelToRGB(void *rgbOut, void *pixel, RwInt32 format);
 RwBool _rwDlImageGetFromRaster(void *imageIn, void *rasterIn, RwInt32 numIn);
 RwBool _rwDlRasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 numIn);
 RwBool _rwDlImageFindRasterFormat(void *rasterIn, void *imageIn, RwInt32 flags);
@@ -2240,8 +2241,8 @@ RwBool _rwDlNativeTextureRead(void *streamIn, void *textureIn, RwInt32 numIn);
 /* GameCube device driver functions in later units */
 RwBool _rwDlSetRenderState(RwRenderState state, void *param);
 RwBool _rwDlGetRenderState(RwRenderState state, void *param);
-RwInt32 _rwDlRasterPluginAttach(void);      /* registers the raster plugin; returns its offset */
-RwInt32 _rwDlTexturePluginAttach(void);     /* registers the texture plugin; returns its offset */
+void _rwDlRasterPluginAttach(void);         /* registers the raster plugin */
+void _rwDlTexturePluginAttach(void);        /* registers the texture plugin */
 RwBool _rwDlTokenQueryDone(RwUInt16 token); /* whether the GPU has passed a draw sync token */
 void _rwDlRasterCamera_ZClearRect(RwRaster *raster, RwRect *rect, RwRGBA *color,
                                   RwInt32 clearFlags); /* clears a raster rectangle */
@@ -2425,7 +2426,7 @@ void *_rwColorOpen(void *instance, RwInt32 offset, RwInt32 size); /* opens a cou
 void *_rwColorClose(void *instance, RwInt32 offset, RwInt32 size);
 void *_rwErrorOpen(void *object, RwInt32 offset, RwInt32 size); /* opens the error module */
 void *_rwErrorClose(void *object, RwInt32 offset, RwInt32 size);
-RwError *RwErrorSet(const RwError *code);
+RwError *RwErrorSet(RwError *code);
 RwError *RwErrorGet(RwError *code); /* takes the pending error */
 RwInt32 _rwerror(RwInt32 code, ...);
 
@@ -2443,7 +2444,7 @@ RwInt32 _rwerror(RwInt32 code, ...);
 #define RWERRORCORE(args) RWERRORPLUGIN(rwID_COREPLUGIN, args)
 
 /* the engine and its plugins */
-RwInt32 RwEngineGetVersion(void);
+RwUInt32 RwEngineGetVersion(void);
 RwInt32 RwEngineRegisterPlugin(RwInt32 size, RwUInt32 pluginID, RwPluginObjectConstructor initCB,
                                RwPluginObjectDestructor termCB);
 /* the engine plugin offset of a plugin, or -1 */

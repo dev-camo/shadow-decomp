@@ -116,14 +116,14 @@ RwInt32 _rpSizeAtomicRights(const void *obj, RwInt32 offset, RwInt32 size) {
 
 /* the atomic's frame sync: brings its bounding sphere up to date and marks its world bounding
  * sphere out of date */
-static void *AtomicSync(void *object) {
-    RpAtomic *atomic = object;
+static RwObjectHasFrame *AtomicSync(RwObjectHasFrame *object) {
+    RpAtomic *atomic = (RpAtomic *)object;
 
     if (atomic->interpolator.flags & rpINTERPOLATORDIRTYSPHERE) {
         _rpAtomicResyncInterpolatedSphere(atomic);
     }
     atomic->object.object.privateFlags |= rpATOMICSPHEREDIRTY;
-    return atomic;
+    return object;
 }
 
 /* Renders an atomic with its pipeline, or the default atomic pipeline */
@@ -140,7 +140,7 @@ RpAtomic *AtomicDefaultRenderCallBack(RpAtomic *atomic) {
 }
 
 /* Destroys the geometries of a geometry list and frees it */
-static void GeometryListDeinitialize(rpGeometryList *geomList) {
+static rpGeometryList *GeometryListDeinitialize(rpGeometryList *geomList) {
     RwInt32 i;
 
     for (i = 0; i < geomList->numGeoms; i++) {
@@ -150,6 +150,7 @@ static void GeometryListDeinitialize(rpGeometryList *geomList) {
         RwFree(geomList->geometries);
         geomList->geometries = NULL;
     }
+    return geomList;
 }
 
 /* Reads the geometries of a clump stream */

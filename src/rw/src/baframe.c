@@ -125,7 +125,7 @@ RwFrame *_rwFramePurgeClone(RwFrame *root) {
     return root;
 }
 
-RwBool RwFrameDirty(RwFrame *frame) {
+RwBool RwFrameDirty(const RwFrame *frame) {
     return frame->root->object.privateFlags &
            (rwFRAMEPRIVATEHIERARCHYSYNCLTM | rwFRAMEPRIVATEHIERARCHYSYNCOBJ);
 }
@@ -243,7 +243,7 @@ RwMatrix *RwFrameGetLTM(RwFrame *frame) {
     return &frame->ltm;
 }
 
-RwFrame *RwFrameGetRoot(RwFrame *frame) {
+RwFrame *RwFrameGetRoot(const RwFrame *frame) {
     return frame->root;
 }
 

@@ -175,7 +175,7 @@ static _rwPalQuantBranchNode *InitBranch(_rwPalQuantBranchNode *Branch) {
 }
 
 /* The tree index of a color: its components' high bits interleaved, red highest */
-static RwUInt32 GetOctAdr(RwRGBA *c) {
+static unsigned long GetOctAdr(RwRGBA *c) {
     RwInt32 ColShift = PALQUANTCOMPONENTBITS - QuantDepth;
 
     return (splice[c->red >> ColShift] << 3) | (splice[c->green >> ColShift] << 2) |
@@ -183,8 +183,8 @@ static RwUInt32 GetOctAdr(RwRGBA *c) {
 }
 
 /* The leaf of a tree index, creating the nodes on the way */
-static _rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *pq, _rwPalQuantOctNode *root, RwUInt32 Octs,
-                                          RwInt32 depth) {
+static _rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *pq, _rwPalQuantOctNode *root,
+                                          unsigned long Octs, RwInt32 depth) {
     if (depth == 0) {
         return root;
     }
@@ -541,7 +541,7 @@ static RwInt32 ExtractNodes(_rwPalQuantOctNode *root, RwRGBA *palette, RwInt32 n
     return nodeIndex;
 }
 
-static RwUInt8 GetIndex(_rwPalQuantOctNode *root, RwUInt32 Octs, RwInt32 depth) {
+static RwUInt8 GetIndex(_rwPalQuantOctNode *root, unsigned long Octs, RwInt32 depth) {
     if (depth == 0) {
         return root->Leaf.palIndex;
     }
