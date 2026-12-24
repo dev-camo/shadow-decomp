@@ -106,7 +106,7 @@ void EffectLocusRW3::fn_80439B18() {
     if ((m_definitionFlags & 0x4000) != 0) {
         EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
         RwCamera *camera = system->GetCamera();
-        RwFrame *frame = static_cast<RwFrame *>(camera->object.parent);
+        RwFrame *frame = RwCameraGetFrame(camera);
         cameraPosition.x = frame->modelling.pos.x;
         cameraPosition.y = frame->modelling.pos.y;
         cameraPosition.z = frame->modelling.pos.z;

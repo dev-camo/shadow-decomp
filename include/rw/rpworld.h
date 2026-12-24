@@ -69,13 +69,6 @@ typedef struct RpGeometry RpGeometry;
 #define rpGEOMETRYNATIVE 0x01000000 /* instanced in the platform's format */
 #define rpGEOMETRYNATIVEINSTANCE 0x02000000
 
-typedef struct RwSurfaceProperties {
-    /* 0x0 */ RwReal ambient;
-    /* 0x4 */ RwReal specular;
-    /* 0x8 */ RwReal diffuse;
-} RwSurfaceProperties;
-CHECK_SIZEOF(RwSurfaceProperties, 0xC);
-
 /* A material (0x1C bytes) */
 typedef struct RpMaterial {
     /* 0x00 */ RwTexture *texture;

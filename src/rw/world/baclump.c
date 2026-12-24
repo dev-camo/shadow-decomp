@@ -250,7 +250,7 @@ static RpClump *ClumpCallBack(RpClump *clump, void *data) {
 
 /* Reads an atomic: its header, its frame and geometry from the clump's lists (or its own
  * geometry), then its plugin data and rights */
-static RpAtomic *ClumpAtomicStreamRead(RwStream *stream, RwFrameList *frameList,
+static RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *frameList,
                                        RpGeometryList *geomList) {
     RwUInt32 length;
     RwUInt32 version;
@@ -807,7 +807,7 @@ RpClump *RpClumpStreamRead(RwStream *stream) {
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
-        RwFrameList frameList;
+        rwFrameList frameList;
         RpGeometryList geomList;
 
         status = RwStreamRead(stream, &header, sizeof(header)) == sizeof(header);

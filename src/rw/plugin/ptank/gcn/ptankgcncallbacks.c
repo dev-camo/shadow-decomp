@@ -190,7 +190,7 @@ RwBool _rpPTankGameCubeRenderCallBack(RpAtomic *atomic, RpPTankData *ptankGlobal
         axes[0] = ptank->cMatrix.right;
         axes[1] = ptank->cMatrix.up;
     } else {
-        ltm = RwFrameGetLTM(RwEngineInstance->curCamera->object.parent);
+        ltm = RwFrameGetLTM(RwCameraGetFrame(RwEngineInstance->curCamera));
         if ((dataFlags & rpPTANKDFLAGCNS2DROTATE) == rpPTANKDFLAGCNS2DROTATE) {
             sinRotate = sin(ptank->cRotate);
             cosRotate = cos(ptank->cRotate);

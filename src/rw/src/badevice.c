@@ -240,12 +240,12 @@ RwBool RwEngineInit(const RwMemoryFunctions *memFuncs, RwUInt32 initFlags, RwUIn
 
     RwEngineInstance = &staticGlobals;
     if (initFlags & rwENGINEINITNOFREELISTS) {
-        RwEngineInstance->rwfreelistalloc = MallocWrapper;
-        RwEngineInstance->rwfreelistfree = FreeWrapper;
+        RwEngineInstance->memoryAlloc = MallocWrapper;
+        RwEngineInstance->memoryFree = FreeWrapper;
         _rwFreeListEnable(FALSE);
     } else {
-        RwEngineInstance->rwfreelistalloc = _rwFreeListAllocReal;
-        RwEngineInstance->rwfreelistfree = _rwFreeListFreeReal;
+        RwEngineInstance->memoryAlloc = _rwFreeListAllocReal;
+        RwEngineInstance->memoryFree = _rwFreeListFreeReal;
         _rwFreeListEnable(TRUE);
     }
     RwEngineInstance->resArenaInitSize = resArenaSize;
@@ -290,7 +290,7 @@ RwBool RwEngineInit(const RwMemoryFunctions *memFuncs, RwUInt32 initFlags, RwUIn
                     offsets |= _rwPipeAttach();
                     offsets |= _rwPluginRegistryAddPlugin(&engineTKList, 0x74, rwID_IMMEDIATEMODULE,
                                                           _rwIm3DOpen, _rwIm3DClose, NULL);
-                    offsets |= _rwPluginRegistryAddPlugin(&engineTKList, sizeof(RwResourcesGlobals),
+                    offsets |= _rwPluginRegistryAddPlugin(&engineTKList, sizeof(rwResources),
                                                           rwID_RESOURCESMODULE, _rwResourcesOpen,
                                                           _rwResourcesClose, NULL);
 

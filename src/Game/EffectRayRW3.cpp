@@ -56,7 +56,7 @@ void EffectRayRW3::Render() {
         m_count != 0) {
         EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(fn_8042A5D0());
         RwCamera *camera = system->GetCamera();
-        RwFrame *frame = static_cast<RwFrame *>(camera->object.parent);
+        RwFrame *frame = RwCameraGetFrame(camera);
         Vector3 cameraPosition(frame->modelling.pos.x, frame->modelling.pos.y,
                                frame->modelling.pos.z);
         System::EffectRayExecUnit *ray = m_head;

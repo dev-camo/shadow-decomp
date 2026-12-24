@@ -13,9 +13,9 @@ typedef void (*rxEnumClustersCallBack)(RxClusterDefinition *clusterDef, RwUInt32
                                        void *data);
 
 /* Finds the entry for a cluster in a node's requirements; NULL if there is none */
-static rxReqEntry *_ReqSearch4Cluster(rxReq *req, RxClusterDefinition *clusterDef) {
+static RwReqEntry *_ReqSearch4Cluster(rxReq *req, RxClusterDefinition *clusterDef) {
     if (req->numReqs != 0) {
-        rxReqEntry *entry = req->reqs;
+        RwReqEntry *entry = req->reqs;
         RwUInt32 i;
 
         for (i = 0; i < req->numReqs; i++) {
@@ -29,7 +29,7 @@ static rxReqEntry *_ReqSearch4Cluster(rxReq *req, RxClusterDefinition *clusterDe
 }
 
 /* Removes an entry from a node's requirements, moving the last entry into its place */
-static void _ReqDeleteEntry(rxReq *req, rxReqEntry *entry) {
+static void _ReqDeleteEntry(rxReq *req, RwReqEntry *entry) {
     if (entry != &req->reqs[req->numReqs - 1]) {
         *entry = req->reqs[req->numReqs - 1];
     }
@@ -53,7 +53,7 @@ static RwUInt32 _IoSpecSearch4Cluster(RxIoSpec *io, RxClusterDefinition *cluster
  * (with plain NULL, _TraceClusterScopes and _ForAllNodesWriteClusterAllocations allocate registers
  * differently). */
 #define ReqGetEntry(req, index)                                                                    \
-    ((index) < (req)->numReqs ? &(req)->reqs[index] : (rxReqEntry *)NULL)
+    ((index) < (req)->numReqs ? &(req)->reqs[index] : (RwReqEntry *)NULL)
 
 /* One input of a node invalidates a cluster: when none of its inputs leaves the cluster valid any
  * more, the node no longer requires it, and neither do the nodes after it that only get the
@@ -63,10 +63,10 @@ static void _PropDownElimPath(RxPipeline *pipeline, RxPipelineNode *node,
     RwUInt32 i;
     rxReq *req = node->topSortData->req;
     RxIoSpec *io = &node->nodeDef->io;
-    rxReqEntry *entry = _ReqSearch4Cluster(req, clusterDef);
+    RwReqEntry *entry = _ReqSearch4Cluster(req, clusterDef);
 
     if (entry != NULL) {
-        if (--entry->numInsLeft == 0) {
+        if (--entry->inputs == 0) {
             _ReqDeleteEntry(node->topSortData->req, entry);
             for (i = 0; i < node->numOutputs; i++) {
                 if (node->outputs[i] != (RwUInt32)-1) {
@@ -94,7 +94,7 @@ static inline rxReq *ReqCreate(RwUInt32 maxReqs, RxPipelineNode *node) {
     rxReq *req = StalacTiteAlloc(sizeof(rxReq));
 
     if (req != NULL) {
-        req->reqs = StalacTiteAlloc(maxReqs * sizeof(rxReqEntry));
+        req->reqs = StalacTiteAlloc(maxReqs * sizeof(RwReqEntry));
         if (req->reqs != NULL) {
             req->maxReqs = maxReqs;
             req->numReqs = 0;
@@ -108,15 +108,15 @@ static inline rxReq *ReqCreate(RwUInt32 maxReqs, RxPipelineNode *node) {
 
 /* Adds a cluster to a node's requirements, or makes an existing entry required when the new
  * requirement is; returns the entry (name inferred) */
-static inline rxReqEntry *ReqAddEntry(rxReq *req, RxClusterDefinition *clusterDef,
+static inline RwReqEntry *ReqAddEntry(rxReq *req, RxClusterDefinition *clusterDef,
                                       RxClusterValidityReq rqdOrOpt, RwUInt32 numIns,
                                       RxPipelineNode *node) {
-    rxReqEntry *entry = _ReqSearch4Cluster(req, clusterDef);
+    RwReqEntry *entry = _ReqSearch4Cluster(req, clusterDef);
 
     if (entry != NULL) {
         if (rqdOrOpt == rxCLREQ_REQUIRED) {
-            entry->rqdOrOpt = rxCLREQ_REQUIRED;
-            entry->node = node;
+            entry->required = rxCLREQ_REQUIRED;
+            entry->originatingNode = node;
         }
         return entry;
     }
@@ -124,14 +124,14 @@ static inline rxReqEntry *ReqAddEntry(rxReq *req, RxClusterDefinition *clusterDe
     entry = &req->reqs[req->numReqs];
     req->numReqs++;
     entry->clusterDef = clusterDef;
-    entry->rqdOrOpt = rqdOrOpt;
-    entry->numInsLeft = numIns;
-    entry->nextInScope = NULL;
+    entry->required = rqdOrOpt;
+    entry->inputs = numIns;
+    entry->next = NULL;
     entry->req = req;
-    entry->scope = NULL;
-    entry->outputMask = 0;
-    entry->slotIndex = (RwUInt32)-1;
-    entry->node = node;
+    entry->st = NULL;
+    entry->outbf = 0;
+    entry->assignedslot = (RwUInt32)-1;
+    entry->originatingNode = node;
     return entry;
 }
 
@@ -183,7 +183,7 @@ static RwUInt32 _PropagateDependenciesAndKillDeadPaths(RxPipeline *pipeline) {
                 RxOutputSpec *output = &node->nodeDef->io.outputs[i];
 
                 for (j = 0; j < next->topSortData->req->numReqs; j++) {
-                    rxReqEntry *nextEntry = ReqGetEntry(next->topSortData->req, j);
+                    RwReqEntry *nextEntry = ReqGetEntry(next->topSortData->req, j);
                     RxClusterDefinition *clusterDef = nextEntry->clusterDef;
                     RwUInt32 index = _IoSpecSearch4Cluster(&nodeDef->io, clusterDef);
                     RxClusterValid valid;
@@ -194,19 +194,19 @@ static RwUInt32 _PropagateDependenciesAndKillDeadPaths(RxPipeline *pipeline) {
                         valid = output->outputClusters[index];
                     }
                     if (valid == rxCLVALID_NOCHANGE) {
-                        rxReqEntry *entry =
-                            ReqAddEntry(node->topSortData->req, clusterDef, nextEntry->rqdOrOpt,
-                                        node->topSortData->numIns, nextEntry->node);
+                        RwReqEntry *entry =
+                            ReqAddEntry(node->topSortData->req, clusterDef, nextEntry->required,
+                                        node->topSortData->numIns, nextEntry->originatingNode);
 
                         if (entry == NULL) {
                             RWERRORCORE((E_RX_DEP_OUTOFMEMORY));
                             return E_RX_DEP_OUTOFMEMORY;
                         }
-                    } else if (nextEntry->rqdOrOpt == rxCLREQ_REQUIRED) {
+                    } else if (nextEntry->required == rxCLREQ_REQUIRED) {
                         if (valid != rxCLVALID_VALID) {
                             RWERRORCORE((E_RX_DEP_DEPENDENCIESMISMATCH, nextEntry->clusterDef->name,
-                                         nextEntry->node->nodeDef->name, node->nodeDef->name, i,
-                                         output->name));
+                                         nextEntry->originatingNode->nodeDef->name,
+                                         node->nodeDef->name, i, output->name));
                             return E_RX_DEP_DEPENDENCIESMISMATCH;
                         }
                     } else if (valid == rxCLVALID_INVALID) {
@@ -218,7 +218,7 @@ static RwUInt32 _PropagateDependenciesAndKillDeadPaths(RxPipeline *pipeline) {
 
         for (i = 0; i < nodeDef->io.numClustersOfInterest; i++) {
             if (nodeDef->io.inputRequirements[i] != rxCLREQ_DONTWANT) {
-                rxReqEntry *entry = ReqAddEntry(
+                RwReqEntry *entry = ReqAddEntry(
                     node->topSortData->req, nodeDef->io.clustersOfInterest[i].clusterDef,
                     nodeDef->io.inputRequirements[i], node->topSortData->numIns, node);
 
@@ -252,7 +252,7 @@ static RwUInt32 _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields(RxPi
             RxClusterRef *clusterRef = &io->clustersOfInterest[i];
 
             if (clusterRef->forcePresent) {
-                rxReqEntry *entry = ReqAddEntry(node->topSortData->req, clusterRef->clusterDef,
+                RwReqEntry *entry = ReqAddEntry(node->topSortData->req, clusterRef->clusterDef,
                                                 rxCLREQ_DONTWANT, 1, node);
 
                 if (entry == NULL) {
@@ -268,7 +268,7 @@ static RwUInt32 _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields(RxPi
                 RxOutputSpec *output = &node->nodeDef->io.outputs[i];
 
                 for (j = 0; j < next->topSortData->req->numReqs; j++) {
-                    rxReqEntry *nextEntry = ReqGetEntry(next->topSortData->req, j);
+                    RwReqEntry *nextEntry = ReqGetEntry(next->topSortData->req, j);
                     RwUInt32 index = _IoSpecSearch4Cluster(io, nextEntry->clusterDef);
                     RxClusterValid valid;
 
@@ -278,7 +278,7 @@ static RwUInt32 _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields(RxPi
                         valid = output->outputClusters[index];
                     }
                     if (valid != rxCLVALID_INVALID) {
-                        rxReqEntry *entry;
+                        RwReqEntry *entry;
 
                         if (valid != rxCLVALID_NOCHANGE) {
                             entry = ReqAddEntry(node->topSortData->req, nextEntry->clusterDef,
@@ -292,7 +292,7 @@ static RwUInt32 _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields(RxPi
                                 _ReqSearch4Cluster(node->topSortData->req, nextEntry->clusterDef);
                         }
                         if (entry != NULL) {
-                            entry->outputMask |= 1 << i;
+                            entry->outbf |= 1 << i;
                         }
                     }
                 }
@@ -305,12 +305,12 @@ static RwUInt32 _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields(RxPi
 
 /* Creates a scope in the scratch space and puts it at the head of the list; NULL when the
  * scratch space runs out (name inferred) */
-static inline rxScopeTrace *ScopeTraceCreate(rxScopeTrace **scopes) {
-    rxScopeTrace *scope = StalacTiteAlloc(sizeof(rxScopeTrace));
+static inline RwScopeTrace *ScopeTraceCreate(RwScopeTrace **scopes) {
+    RwScopeTrace *scope = StalacTiteAlloc(sizeof(RwScopeTrace));
 
     if (scope != NULL) {
-        scope->merged = NULL;
-        scope->reqs = NULL;
+        scope->continuation = NULL;
+        scope->head = NULL;
         scope->parent = NULL;
         scope->next = *scopes;
         *scopes = scope;
@@ -320,15 +320,15 @@ static inline rxScopeTrace *ScopeTraceCreate(rxScopeTrace **scopes) {
 }
 
 /* Adds a requirement to a scope (name inferred) */
-static inline void ScopeTraceAddEntry(rxScopeTrace *scope, rxReqEntry *entry) {
-    entry->nextInScope = scope->reqs;
-    scope->reqs = entry;
+static inline void ScopeTraceAddEntry(RwScopeTrace *scope, RwReqEntry *entry) {
+    entry->next = scope->head;
+    scope->head = entry;
 }
 
 /* Merges the scope of other into the scope of scope, unless they already are one scope; scopes
  * is the list of scopes (name inferred) */
-static inline void ScopeTraceMerge(rxScopeTrace *scope, rxScopeTrace *other,
-                                   rxScopeTrace **scopes) {
+static inline void ScopeTraceMerge(RwScopeTrace *scope, RwScopeTrace *other,
+                                   RwScopeTrace **scopes) {
     while (scope->parent != NULL) {
         scope = scope->parent;
     }
@@ -336,12 +336,12 @@ static inline void ScopeTraceMerge(rxScopeTrace *scope, rxScopeTrace *other,
         other = other->parent;
     }
     if (scope != other) {
-        rxScopeTrace *last = scope;
+        RwScopeTrace *last = scope;
 
-        while (last->merged != NULL) {
-            last = last->merged;
+        while (last->continuation != NULL) {
+            last = last->continuation;
         }
-        last->merged = other;
+        last->continuation = other;
         other->parent = scope;
 
         /* unlink other from the list of scopes */
@@ -354,7 +354,7 @@ static inline void ScopeTraceMerge(rxScopeTrace *scope, rxScopeTrace *other,
 
 /* Gives every requirement a scope: an entry that the previous node passes on (an output keeps
  * the cluster valid) joins the scope of that node's entry. Returns 0 or the error code. */
-static RwUInt32 _TraceClusterScopes(RxPipeline *pipeline, rxScopeTrace **scopes) {
+static RwUInt32 _TraceClusterScopes(RxPipeline *pipeline, RwScopeTrace **scopes) {
     RwUInt32 count;
     RwUInt32 i;
     RwUInt32 j;
@@ -364,14 +364,14 @@ static RwUInt32 _TraceClusterScopes(RxPipeline *pipeline, rxScopeTrace **scopes)
     node = &pipeline->nodes[0];
     do {
         for (j = 0; j < node->topSortData->req->numReqs; j++) {
-            rxReqEntry *entry = ReqGetEntry(node->topSortData->req, j);
+            RwReqEntry *entry = ReqGetEntry(node->topSortData->req, j);
 
-            if (entry->scope == NULL) {
-                if ((entry->scope = ScopeTraceCreate(scopes)) == NULL) {
+            if (entry->st == NULL) {
+                if ((entry->st = ScopeTraceCreate(scopes)) == NULL) {
                     RWERRORCORE((E_RX_DEP_OUTOFMEMORY));
                     return E_RX_DEP_OUTOFMEMORY;
                 }
-                ScopeTraceAddEntry(entry->scope, entry);
+                ScopeTraceAddEntry(entry->st, entry);
             }
         }
 
@@ -380,18 +380,18 @@ static RwUInt32 _TraceClusterScopes(RxPipeline *pipeline, rxScopeTrace **scopes)
                 RxPipelineNode *next = &pipeline->nodes[node->outputs[i]];
 
                 for (j = 0; j < next->topSortData->req->numReqs; j++) {
-                    rxReqEntry *nextEntry = ReqGetEntry(next->topSortData->req, j);
+                    RwReqEntry *nextEntry = ReqGetEntry(next->topSortData->req, j);
 
-                    if (nextEntry->rqdOrOpt != rxCLREQ_DONTWANT) {
-                        rxReqEntry *entry =
+                    if (nextEntry->required != rxCLREQ_DONTWANT) {
+                        RwReqEntry *entry =
                             _ReqSearch4Cluster(node->topSortData->req, nextEntry->clusterDef);
 
-                        if (entry != NULL && (entry->outputMask & (1 << i))) {
-                            if (nextEntry->scope == NULL) {
-                                ScopeTraceAddEntry(entry->scope, nextEntry);
-                                nextEntry->scope = entry->scope;
+                        if (entry != NULL && (entry->outbf & (1 << i))) {
+                            if (nextEntry->st == NULL) {
+                                ScopeTraceAddEntry(entry->st, nextEntry);
+                                nextEntry->st = entry->st;
                             } else {
-                                ScopeTraceMerge(nextEntry->scope, entry->scope, scopes);
+                                ScopeTraceMerge(nextEntry->st, entry->st, scopes);
                             }
                         }
                     }
@@ -405,24 +405,24 @@ static RwUInt32 _TraceClusterScopes(RxPipeline *pipeline, rxScopeTrace **scopes)
 
 /* Gives each scope the lowest packet slot that none of its nodes uses yet and sets the pipeline's
  * slot count. Returns 0. */
-static RwUInt32 _AssignClusterSlots(RxPipeline *pipeline, rxScopeTrace **scopes) {
+static RwUInt32 _AssignClusterSlots(RxPipeline *pipeline, RwScopeTrace **scopes) {
     RwUInt32 numSlots = 0;
-    rxScopeTrace *scope = *scopes;
+    RwScopeTrace *scope = *scopes;
 
     while (scope != NULL) {
-        rxScopeTrace *merged;
+        RwScopeTrace *merged;
         RwUInt32 slotsUsed = 0;
         RwUInt32 slot;
 
         merged = scope;
         do {
-            rxReqEntry *entry = merged->reqs;
+            RwReqEntry *entry = merged->head;
 
             while (entry != NULL) {
                 slotsUsed |= entry->req->slotsUsed;
-                entry = entry->nextInScope;
+                entry = entry->next;
             }
-            merged = merged->merged;
+            merged = merged->continuation;
         } while (merged != NULL);
 
         slot = 0;
@@ -436,14 +436,14 @@ static RwUInt32 _AssignClusterSlots(RxPipeline *pipeline, rxScopeTrace **scopes)
 
         merged = scope;
         do {
-            rxReqEntry *entry = merged->reqs;
+            RwReqEntry *entry = merged->head;
 
             while (entry != NULL) {
-                entry->slotIndex = slot;
+                entry->assignedslot = slot;
                 entry->req->slotsUsed |= 1 << slot;
-                entry = entry->nextInScope;
+                entry = entry->next;
             }
-            merged = merged->merged;
+            merged = merged->continuation;
         } while (merged != NULL);
 
         scope = scope->next;
@@ -468,23 +468,23 @@ static void _MyEnumPipelineClustersCallBack(RxClusterDefinition *clusterDef, RwU
 
 /* Calls callBack, when there is one, once for each distinct cluster definition of the scopes.
  * Returns how many there are (name inferred) */
-static inline RwUInt32 EnumPipelineClusters(rxScopeTrace *scopes, rxEnumClustersCallBack callBack,
+static inline RwUInt32 EnumPipelineClusters(RwScopeTrace *scopes, rxEnumClustersCallBack callBack,
                                             void *data) {
     RwUInt32 numClusters = 0;
-    rxScopeTrace *scope;
+    RwScopeTrace *scope;
 
     for (scope = scopes; scope != NULL; scope = scope->next) {
-        rxScopeTrace *earlier;
+        RwScopeTrace *earlier;
 
         /* look for an earlier scope with the same cluster definition */
         for (earlier = scopes; earlier != scope; earlier = earlier->next) {
-            if (earlier->reqs->clusterDef == scope->reqs->clusterDef) {
+            if (earlier->head->clusterDef == scope->head->clusterDef) {
                 break;
             }
         }
         if (earlier == scope) {
             if (callBack != NULL) {
-                callBack(scope->reqs->clusterDef, numClusters, data);
+                callBack(scope->head->clusterDef, numClusters, data);
             }
             numClusters++;
         }
@@ -499,9 +499,9 @@ static inline RwUInt32 CountHeadNodeRequirements(RxPipeline *pipeline) {
     RwUInt32 count = 0;
 
     for (i = 0; i < node->topSortData->req->numReqs; i++) {
-        rxReqEntry *entry = ReqGetEntry(node->topSortData->req, i);
+        RwReqEntry *entry = ReqGetEntry(node->topSortData->req, i);
 
-        if (entry->rqdOrOpt == rxCLREQ_REQUIRED || entry->rqdOrOpt == rxCLREQ_OPTIONAL) {
+        if (entry->required == rxCLREQ_REQUIRED || entry->required == rxCLREQ_OPTIONAL) {
             count++;
         }
     }
@@ -516,14 +516,14 @@ static inline void WriteHeadNodeRequirements(RxPipeline *pipeline) {
     RwUInt32 count = 0;
 
     for (i = 0; i < node->topSortData->req->numReqs; i++) {
-        rxReqEntry *entry = ReqGetEntry(node->topSortData->req, i);
+        RwReqEntry *entry = ReqGetEntry(node->topSortData->req, i);
 
-        if (entry->rqdOrOpt == rxCLREQ_REQUIRED || entry->rqdOrOpt == rxCLREQ_OPTIONAL) {
+        if (entry->required == rxCLREQ_REQUIRED || entry->required == rxCLREQ_OPTIONAL) {
             RxPipelineRequiresCluster *requirement = &pipeline->inputRequirements[count++];
 
             requirement->clusterDef = entry->clusterDef;
-            requirement->rqdOrOpt = entry->rqdOrOpt;
-            requirement->slotIndex = entry->slotIndex;
+            requirement->rqdOrOpt = entry->required;
+            requirement->slotIndex = entry->assignedslot;
         }
     }
     pipeline->numInputRequirements = count;
@@ -534,7 +534,7 @@ static inline void WriteHeadNodeRequirements(RxPipeline *pipeline) {
 /* Lays out the packet tables in the scratch space: the embedded packet, the pipeline clusters,
  * each node's slot cluster table, slot continuity masks, cluster of interest slots and private
  * data, and the pipeline's input requirements sorted by cluster definition. Returns 0. */
-static RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, rxScopeTrace *scopes) {
+static RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScopeTrace *scopes) {
     RwUInt32 numInputRequirements;
     RwUInt32 numClusters;
     RxPipelineCluster *clusters;
@@ -585,7 +585,7 @@ static RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, rxScop
         continuity = (RwUInt32)-1;
         for (j = 0; j < node->topSortData->req->numReqs; j++) {
             RxPipelineCluster *cluster = NULL;
-            rxReqEntry *entry = ReqGetEntry(node->topSortData->req, j);
+            RwReqEntry *entry = ReqGetEntry(node->topSortData->req, j);
 
             for (k = 0; k < numClusters; k++) {
                 if (clusters[k].clusterRef == entry->clusterDef) {
@@ -593,9 +593,9 @@ static RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, rxScop
                     break;
                 }
             }
-            node->slotClusterRefs[entry->slotIndex] = cluster;
-            node->slotsContinue[entry->slotIndex + 1] = entry->outputMask;
-            continuity &= entry->outputMask;
+            node->slotClusterRefs[entry->assignedslot] = cluster;
+            node->slotsContinue[entry->assignedslot + 1] = entry->outbf;
+            continuity &= entry->outbf;
         }
         node->slotsContinue[0] = continuity;
 
@@ -621,7 +621,7 @@ static RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, rxScop
 }
 
 RwUInt32 _rxChaseDependencies(RxPipeline *pipeline) {
-    rxScopeTrace *scopes = NULL;
+    RwScopeTrace *scopes = NULL;
     RwUInt32 result;
 
     result = _PropagateDependenciesAndKillDeadPaths(pipeline);

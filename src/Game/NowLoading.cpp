@@ -145,7 +145,7 @@ CNowLoadingThread::~CNowLoadingThread() {
         }
     }
     if (m_camera != NULL) {
-        RwFrame *frame = static_cast<RwFrame *>(m_camera->object.parent);
+        RwFrame *frame = RwCameraGetFrame(m_camera);
         if (frame != NULL) {
             _rwObjectHasFrameSetFrame(m_camera, NULL);
             RwFrameDestroy(frame);

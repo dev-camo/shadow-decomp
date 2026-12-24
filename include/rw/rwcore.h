@@ -520,24 +520,33 @@ typedef enum RwEngineStatus {
     rwENGINESTATUSFORCEENUMSIZEINT = 0x7FFFFFFF
 } RwEngineStatus;
 
-/* The engine globals; only the current camera and world, the frame counters, the open device's
- * near screen depth, render state and 2D indexed primitive functions, the standard functions,
- * the dirty frames, the string, memory and free list functions and the engine status are
- * mapped. */
+/* Counts of what the engine has rendered, uploaded and allocated */
+typedef struct RwMetrics {
+    /* 0x00 */ RwUInt32 numTriangles;
+    /* 0x04 */ RwUInt32 numProcTriangles;
+    /* 0x08 */ RwUInt32 numVertices;
+    /* 0x0C */ RwUInt32 numTextureUploads;
+    /* 0x10 */ RwUInt32 sizeTextureUploads;
+    /* 0x14 */ RwUInt32 numResourceAllocs;
+    /* 0x18 */ void *devSpecificMetrics;
+} RwMetrics;
+CHECK_SIZEOF(RwMetrics, 0x1C);
+
+/* The engine globals */
 typedef struct RwGlobals {
     /* 0x000 */ RwCamera *curCamera;
     /* 0x004 */ void *curWorld;
     /* 0x008 */ RwUInt16 renderFrame;
     /* 0x00A */ RwUInt16 lightFrame; /* lights are created one frame behind it */
-    /* 0x00C */ RwUInt8 field_0xC[0x4];
+    /* 0x00C */ RwUInt16 pad[2];
     /* 0x010 */ RwDevice dOpenDevice;
     /* 0x048 */ RwStandardFunc stdFunc[rwSTANDARDNUMOFSTANDARD];
     /* 0x0BC */ RwLinkList dirtyFrameList; /* the roots of hierarchies that need synchronizing */
     /* 0x0C4 */ RwStringFunctions stringFuncs;
     /* 0x108 */ RwMemoryFunctions memoryFuncs;
-    /* 0x118 */ void *(*rwfreelistalloc)(RwFreeList *freeList, RwUInt32 hint);
-    /* 0x11C */ RwFreeList *(*rwfreelistfree)(RwFreeList *freeList, void *mem);
-    /* 0x120 */ RwUInt8 field_0x120[0x4];
+    /* 0x118 */ void *(*memoryAlloc)(RwFreeList *freeList, RwUInt32 hint);
+    /* 0x11C */ RwFreeList *(*memoryFree)(RwFreeList *freeList, void *mem);
+    /* 0x120 */ RwMetrics *metrics;
     /* 0x124 */ RwEngineStatus engineStatus;
     /* 0x128 */ RwUInt32 resArenaInitSize; /* the bytes of the resources heap (inferred) */
 } RwGlobals;
@@ -551,8 +560,8 @@ extern RwGlobals *RwEngineInstance;
     (RwEngineInstance->memoryFuncs.rwrealloc((mem), (newSize), (hint)))
 #define RwCalloc(numObj, sizeObj, hint)                                                            \
     (RwEngineInstance->memoryFuncs.rwcalloc((numObj), (sizeObj), (hint)))
-#define RwFreeListAlloc(freeList, hint) (RwEngineInstance->rwfreelistalloc((freeList), (hint)))
-#define RwFreeListFree(freeList, mem) (RwEngineInstance->rwfreelistfree((freeList), (mem)))
+#define RwFreeListAlloc(freeList, hint) (RwEngineInstance->memoryAlloc((freeList), (hint)))
+#define RwFreeListFree(freeList, mem) (RwEngineInstance->memoryFree((freeList), (mem)))
 #define rwstrlen(string) (RwEngineInstance->stringFuncs.vecStrlen(string))
 #define rwstrcpy(dst, src) (RwEngineInstance->stringFuncs.vecStrcpy((dst), (src)))
 #define rwstrncpy(dst, src, n) (RwEngineInstance->stringFuncs.vecStrncpy((dst), (src), (n)))
@@ -735,7 +744,7 @@ CHECK_SIZEOF(RwObject, 0x8);
     } while (0)
 
 /* A matrix: three axes and a position (0x40 bytes) */
-typedef struct RwMatrix {
+typedef struct RwMatrixTag {
     /* 0x00 */ RwV3d right;
     /* 0x0C */ RwUInt32 flags;
     /* 0x10 */ RwV3d up;
@@ -835,9 +844,7 @@ typedef enum RwCameraProjection {
 
 /* A camera; only the members in use are mapped */
 struct RwCamera {
-    /* 0x000 */ RwObject object; /* the parent is the camera's frame */
-    /* 0x008 */ RwLLLink lFrame;
-    /* 0x010 */ RwObjectHasFrameSyncFunction sync;
+    /* 0x000 */ RwObjectHasFrame object;
     /* 0x014 */ RwCameraProjection projectionType;
     /* 0x018 */ RwCameraBeginUpdateFunc beginUpdate;
     /* 0x01C */ RwCameraEndUpdateFunc endUpdate;
@@ -909,7 +916,7 @@ typedef struct RwPluginRegEntry {
     /* 0x20 */ RwPluginObjectConstructor constructCB;
     /* 0x24 */ RwPluginObjectDestructor destructCB;
     /* 0x28 */ RwPluginObjectCopy copyCB;
-    /* 0x2C */ void *errStrCB;
+    /* 0x2C */ void *(*errStrCB)(void *);
     /* 0x30 */ struct RwPluginRegEntry *nextRegEntry;
     /* 0x34 */ struct RwPluginRegEntry *prevRegEntry;
     /* 0x38 */ RwPluginRegistry *parentRegistry;
@@ -1351,22 +1358,22 @@ CHECK_SIZEOF(struct RwResEntry, 0x18);
 
 /* The resources module's globals in the engine. Entries are in one of two lists, used this frame
  * or before it; the lists swap roles each frame. */
-typedef struct RwResourcesGlobals {
-    /* 0x00 */ RwUInt32 maxSize;     /* the bytes of the heap */
-    /* 0x04 */ RwUInt32 currentSize; /* the bytes of the entries in the heap */
-    /* 0x08 */ RwUInt32 reusageSize; /* the bytes of entries used this frame that were freed */
-    /* 0x0C */ void *memHeap;        /* NULL when the heap size is 0 */
+typedef struct rwResources {
+    /* 0x00 */ RwInt32 maxSize;     /* the bytes of the heap */
+    /* 0x04 */ RwInt32 currentSize; /* the bytes of the entries in the heap */
+    /* 0x08 */ RwInt32 reusageSize; /* the bytes of entries used this frame that were freed */
+    /* 0x0C */ void *memHeap;       /* NULL when the heap size is 0 */
     /* 0x10 */ RwLinkList entriesA;
     /* 0x18 */ RwLinkList entriesB;
-    /* 0x20 */ RwLLLink *freeEntries; /* the head of the list of entries used before this frame */
-    /* 0x24 */ RwLLLink *usedEntries; /* the head of the list used this frame, newest first */
-} RwResourcesGlobals;
-CHECK_SIZEOF(RwResourcesGlobals, 0x28);
+    /* 0x20 */ RwLinkList *freeEntries; /* the entries used before this frame */
+    /* 0x24 */ RwLinkList *usedEntries; /* the entries used this frame, newest first */
+} rwResources;
+CHECK_SIZEOF(rwResources, 0x28);
 
 extern RwModuleInfo resourcesModule;
 
 #define RWRESOURCESGLOBAL(var)                                                                     \
-    (RWPLUGINOFFSET(RwResourcesGlobals, RwEngineInstance, resourcesModule.globalsOffset)->var)
+    (RWPLUGINOFFSET(rwResources, RwEngineInstance, resourcesModule.globalsOffset)->var)
 
 /* Moves a resource entry to the front of the use order */
 #define RwResourcesUseResEntry(entry)                                                              \
@@ -1374,10 +1381,10 @@ extern RwModuleInfo resourcesModule;
         if ((entry)->link.next != NULL) {                                                          \
             (entry)->link.prev->next = (entry)->link.next;                                         \
             (entry)->link.next->prev = (entry)->link.prev;                                         \
-            (entry)->link.next = RWRESOURCESGLOBAL(usedEntries)->next;                             \
-            (entry)->link.prev = RWRESOURCESGLOBAL(usedEntries);                                   \
-            RWRESOURCESGLOBAL(usedEntries)->next->prev = &(entry)->link;                           \
-            RWRESOURCESGLOBAL(usedEntries)->next = &(entry)->link;                                 \
+            (entry)->link.next = RWRESOURCESGLOBAL(usedEntries)->link.next;                        \
+            (entry)->link.prev = &RWRESOURCESGLOBAL(usedEntries)->link;                            \
+            RWRESOURCESGLOBAL(usedEntries)->link.next->prev = &(entry)->link;                      \
+            RWRESOURCESGLOBAL(usedEntries)->link.next = &(entry)->link;                            \
         }                                                                                          \
     } while (0)
 
@@ -1456,6 +1463,9 @@ CHECK_SIZEOF(RwMatrixTolerance, 0xC);
 
 /* optimises a matrix's flags, with a tolerance or the default one for NULL */
 RwMatrix *RwMatrixOptimize(RwMatrix *matrix, const RwMatrixTolerance *tolerance);
+
+/* The frame that a camera is attached to */
+#define RwCameraGetFrame(camera) ((RwFrame *)(camera)->object.object.parent)
 
 /* Stores a camera's fog distance and yields the camera; the camera expression is evaluated a second
  * time for the result (TFogSet's update calls UnkSingleton_8000DCC0::Instance again after the store
@@ -1588,16 +1598,27 @@ typedef struct RwStreamCustom {
 } RwStreamCustom;
 CHECK_SIZEOF(RwStreamCustom, 0x14);
 
+/* The file of a file stream, or the file of a file name stream */
+typedef union RwStreamFile {
+    void *fpFile;
+    const void *constfpFile;
+} RwStreamFile;
+CHECK_SIZEOF(RwStreamFile, 0x4);
+
+/* What a stream reads and writes, by its type */
+typedef union RwStreamUnion {
+    RwStreamMemory memory;
+    RwStreamFile file;
+    RwStreamCustom custom;
+} RwStreamUnion;
+CHECK_SIZEOF(RwStreamUnion, 0x14);
+
 /* A stream (0x24 bytes) */
 struct RwStream {
     /* 0x00 */ RwStreamType type;
     /* 0x04 */ RwStreamAccessType accessType;
     /* 0x08 */ RwInt32 position;
-    /* 0x0C */ union {
-        RwStreamMemory memory;
-        void *fpFile; /* a file or file name stream's file */
-        RwStreamCustom custom;
-    } Type;
+    /* 0x0C */ RwStreamUnion Type;
     /* 0x20 */ RwBool rwOwned; /* whether the stream is from the stream free list */
 };
 CHECK_SIZEOF(struct RwStream, 0x24);
@@ -1764,14 +1785,14 @@ void _rwFrameSyncHierarchyLTM(RwFrame *root); /* synchronizes a dirty hierarchy'
 #define rwFRAMEPRIVATESUBTREESYNCOBJ 0x08
 
 /* The frames of a stream (8 bytes) */
-typedef struct RwFrameList {
+typedef struct rwFrameList {
     /* 0x0 */ RwFrame **frames;
     /* 0x4 */ RwInt32 numFrames;
-} RwFrameList;
-CHECK_SIZEOF(RwFrameList, 0x8);
+} rwFrameList;
+CHECK_SIZEOF(rwFrameList, 0x8);
 
-RwFrameList *_rwFrameListStreamRead(RwStream *stream, RwFrameList *frameList);
-RwFrameList *_rwFrameListDeinitialize(RwFrameList *frameList); /* deinitialise */
+rwFrameList *_rwFrameListStreamRead(RwStream *stream, rwFrameList *frameList);
+rwFrameList *_rwFrameListDeinitialize(rwFrameList *frameList); /* deinitialise */
 
 /* objects attached to frames */
 void _rwObjectHasFrameSetFrame(void *object, RwFrame *frame);
@@ -1870,39 +1891,44 @@ RwImage *RwImageFindRasterFormat(RwImage *image, RwInt32 rasterType, RwInt32 *wi
 
 /* The color statistics of a palette quantizer leaf or box (0x1C bytes): the weight, the weighted
  * sums of red, green, blue and alpha (red and blue scaled for perceptual distance), the weighted
- * squared error, and the palette index (type and field names inferred) */
-typedef struct rwPalQuantLeafNode {
+ * squared error, and the palette index */
+typedef struct _rwPalQuantLeafNode {
     /* 0x00 */ RwReal weight;
-    /* 0x04 */ RwRGBAReal sums;
-    /* 0x14 */ RwReal error;
+    /* 0x04 */ RwRGBAReal ac;
+    /* 0x14 */ RwReal var;
     /* 0x18 */ RwUInt8 palIndex;
-} rwPalQuantLeafNode;
-CHECK_SIZEOF(rwPalQuantLeafNode, 0x1C);
+} _rwPalQuantLeafNode;
+CHECK_SIZEOF(_rwPalQuantLeafNode, 0x1C);
 
-/* A palette quantizer tree node: its statistics and its 16 children (one per combination of a bit
- * of red, green, blue and alpha) (0x5C bytes; type and field names inferred) */
-typedef struct rwPalQuantOctNode {
-    /* 0x00 */ rwPalQuantLeafNode leaf;
-    /* 0x1C */ struct rwPalQuantOctNode *children[16];
-} rwPalQuantOctNode;
-CHECK_SIZEOF(rwPalQuantOctNode, 0x5C);
+/* The 16 children of a palette quantizer tree node, one per combination of a bit of red, green,
+ * blue and alpha (0x40 bytes) */
+typedef struct _rwPalQuantBranchNode {
+    /* 0x00 */ struct _rwPalQuantOctNode *dir[16];
+} _rwPalQuantBranchNode;
+CHECK_SIZEOF(_rwPalQuantBranchNode, 0x40);
 
-/* A box of quantized colors: its lower and upper corners in tree cells (0x20 bytes; type and field
- * names inferred) */
-typedef struct rwPalQuantBox {
-    /* 0x00 */ RwInt32 lower[4];
-    /* 0x10 */ RwInt32 upper[4];
-} rwPalQuantBox;
-CHECK_SIZEOF(rwPalQuantBox, 0x20);
+/* A palette quantizer tree node: its statistics and its children (0x5C bytes) */
+typedef struct _rwPalQuantOctNode {
+    /* 0x00 */ _rwPalQuantLeafNode Leaf;
+    /* 0x1C */ _rwPalQuantBranchNode Branch;
+} _rwPalQuantOctNode;
+CHECK_SIZEOF(_rwPalQuantOctNode, 0x5C);
+
+/* A box of quantized colors: its lower and upper corners in tree cells (0x20 bytes) */
+typedef struct _rwPalQuantRGBABox {
+    /* 0x00 */ RwInt32 col0[4];
+    /* 0x10 */ RwInt32 col1[4];
+} _rwPalQuantRGBABox;
+CHECK_SIZEOF(_rwPalQuantRGBABox, 0x20);
 
 /* A palette quantizer: the boxes the colors are split into, their errors and statistics, and the
- * tree the colors are added to (0x4008 bytes; field names inferred) */
+ * tree the colors are added to (0x4008 bytes) */
 typedef struct RwPalQuant {
-    /* 0x0000 */ rwPalQuantBox boxes[256];
-    /* 0x2000 */ RwReal boxErrors[256];
-    /* 0x2400 */ rwPalQuantLeafNode boxStats[256];
-    /* 0x4000 */ rwPalQuantOctNode *root;
-    /* 0x4004 */ RwFreeList *nodeFreeList;
+    /* 0x0000 */ _rwPalQuantRGBABox Mcube[256];
+    /* 0x2000 */ RwReal Mvv[256];
+    /* 0x2400 */ _rwPalQuantLeafNode Mvol[256];
+    /* 0x4000 */ _rwPalQuantOctNode *root;
+    /* 0x4004 */ RwFreeList *cubefreelist;
 } RwPalQuant;
 CHECK_SIZEOF(RwPalQuant, 0x4008);
 
@@ -1974,7 +2000,7 @@ RwSList *_rwSListDestroyEndEntries(RwSList *sList, RwInt32 count); /* drops entr
  * RwV3d/RwRGBA structs: struct assignment in EffectLocusRW3::fn_80439B18 (USA (GUPE8P)
  * 0x80439B18) copies vertices with six float loads/stores, four byte loads/stores, and two float
  * loads/stores, whereas nested structs emit word copies. */
-typedef struct RwIm3DVertex {
+typedef struct RxObjSpace3DVertex {
     /* 0x00 */ RwReal x;
     /* 0x04 */ RwReal y;
     /* 0x08 */ RwReal z;
@@ -2125,29 +2151,69 @@ void _rwDlRenderStateClose(void);                     /* starts stopping the dev
 #define rwIM3D_VERTEXXYZ 0x8
 #define rwIM3D_VERTEXRGBA 0x10
 
+/* A vertex in camera space (0x28 bytes); not used by the GameCube pipelines */
+typedef struct RxCamSpace3DVertex {
+    /* 0x00 */ RwV3d cameraVertex;
+    /* 0x0C */ RwUInt8 clipFlags;
+    /* 0x0D */ RwUInt8 pad[3];
+    /* 0x10 */ RwRGBAReal col;
+    /* 0x20 */ RwReal u;
+    /* 0x24 */ RwReal v;
+} RxCamSpace3DVertex;
+CHECK_SIZEOF(RxCamSpace3DVertex, 0x28);
+
+/* How much of each kind of light a material reflects */
+typedef struct RwSurfaceProperties {
+    /* 0x0 */ RwReal ambient;
+    /* 0x4 */ RwReal specular;
+    /* 0x8 */ RwReal diffuse;
+} RwSurfaceProperties;
+CHECK_SIZEOF(RwSurfaceProperties, 0xC);
+
+/* What a mesh is rendered with (0xBC bytes); not used by the GameCube pipelines */
+typedef struct RxMeshStateVector {
+    /* 0x00 */ RwInt32 Flags;
+    /* 0x04 */ void *SourceObject;
+    /* 0x08 */ RwMatrix Obj2World;
+    /* 0x48 */ RwMatrix Obj2Cam;
+    /* 0x88 */ RwSurfaceProperties SurfaceProperties;
+    /* 0x94 */ RwTexture *Texture;
+    /* 0x98 */ RwRGBA MatCol;
+    /* 0x9C */ RxPipeline *Pipeline;
+    /* 0xA0 */ RwPrimitiveType PrimType;
+    /* 0xA4 */ RwUInt32 NumElements;
+    /* 0xA8 */ RwUInt32 NumVertices;
+    /* 0xAC */ RwInt32 ClipFlagsOr;
+    /* 0xB0 */ RwInt32 ClipFlagsAnd;
+    /* 0xB4 */ void *SourceMesh;
+    /* 0xB8 */ void *DataObject;
+} RxMeshStateVector;
+CHECK_SIZEOF(RxMeshStateVector, 0xBC);
+
 /* The transformed vertices and primitive an Im3D render pipeline works on */
-typedef struct rwIm3DPoolStash {
+typedef struct _rwIm3DPoolStash {
     /* 0x00 */ RwUInt32 flags; /* rwIM3D_* */
     /* 0x04 */ RwMatrix *ltm;  /* the vertices' frame, or NULL */
     /* 0x08 */ RwUInt32 numVerts;
     /* 0x0C */ RwIm3DVertex *objVerts;
-    /* 0x10 */ void *camVerts;    /* not used by the GameCube pipelines */
-    /* 0x14 */ void *devVerts;    /* not used by the GameCube pipelines */
-    /* 0x18 */ void *meshState;   /* not used by the GameCube pipelines */
-    /* 0x1C */ void *renderState; /* not used by the GameCube pipelines */
+    /* 0x10 */ RxCamSpace3DVertex *camVerts;     /* not used by the GameCube pipelines */
+    /* 0x14 */ RwIm2DVertex *devVerts;           /* not used by the GameCube pipelines */
+    /* 0x18 */ RxMeshStateVector *meshState;     /* not used by the GameCube pipelines */
+    /* 0x1C */ RxRenderStateVector *renderState; /* not used by the GameCube pipelines */
     /* 0x20 */ RxPipeline *pipeline;
     /* 0x24 */ RwPrimitiveType primType;
     /* 0x28 */ RwImVertexIndex *indices;
     /* 0x2C */ RwUInt32 numIndices;
-} rwIm3DPoolStash;
-CHECK_SIZEOF(rwIm3DPoolStash, 0x30);
+} _rwIm3DPoolStash;
+CHECK_SIZEOF(_rwIm3DPoolStash, 0x30);
 
 /* The vertices of the current immediate mode 3D transform */
 typedef struct rwIm3DPool {
     /* 0x00 */ RwUInt16 numElements;
-    /* 0x04 */ RwIm3DVertex *elements; /* NULL when no transform is active */
+    /* 0x02 */ RwUInt16 pad;
+    /* 0x04 */ void *elements; /* the vertices, NULL when no transform is active */
     /* 0x08 */ RwInt32 stride;
-    /* 0x0C */ rwIm3DPoolStash stash;
+    /* 0x0C */ _rwIm3DPoolStash stash;
 } rwIm3DPool;
 CHECK_SIZEOF(rwIm3DPool, 0x3C);
 
@@ -2293,30 +2359,30 @@ void RwGameCubeGetXFBs(void **shownFrameBuffer, void **nextFrameBuffer);
 
 /* The records of the dependency pass of unlocking a pipeline (the unit p2dep.c); RxLockedPipeUnlock
  * reserves their scratch in the pipeline's superblock */
-typedef struct rxReqEntry rxReqEntry;
-typedef struct rxScopeTrace rxScopeTrace;
+typedef struct RwReqEntry RwReqEntry;
+typedef struct RwScopeTrace RwScopeTrace;
 
 /* A cluster that a node or the nodes after it need, or that one of its outputs passes on (name
  * inferred) */
-struct rxReqEntry {
+struct RwReqEntry {
     /* 0x00 */ RxClusterDefinition *clusterDef;
-    /* 0x04 */ RxClusterValidityReq rqdOrOpt;
-    /* 0x08 */ RwUInt32 numInsLeft; /* the node's inputs that do not yet invalidate it */
-    /* 0x0C */ rxScopeTrace *scope;
-    /* 0x10 */ rxReqEntry *nextInScope;
-    /* 0x14 */ rxReq *req;           /* the list that holds the entry */
-    /* 0x18 */ RwUInt32 outputMask;  /* the outputs that pass the cluster on, bit per output */
-    /* 0x1C */ RwUInt32 slotIndex;   /* the packet slot of the cluster, -1 until one is given */
-    /* 0x20 */ RxPipelineNode *node; /* the node whose requirement it is */
+    /* 0x04 */ RxClusterValidityReq required;
+    /* 0x08 */ RwUInt32 inputs; /* the node's inputs that do not yet invalidate it */
+    /* 0x0C */ RwScopeTrace *st;
+    /* 0x10 */ RwReqEntry *next;
+    /* 0x14 */ rxReq *req;            /* the list that holds the entry */
+    /* 0x18 */ RwUInt32 outbf;        /* the outputs that pass the cluster on, bit per output */
+    /* 0x1C */ RwUInt32 assignedslot; /* the packet slot of the cluster, -1 until one is given */
+    /* 0x20 */ RxPipelineNode *originatingNode; /* the node whose requirement it is */
 };
-CHECK_SIZEOF(struct rxReqEntry, 0x24);
+CHECK_SIZEOF(struct RwReqEntry, 0x24);
 
 /* The requirements of a node: room for one entry per distinct cluster of the pipeline */
 struct rxReq {
     /* 0x00 */ RwUInt32 numReqs;
     /* 0x04 */ RwUInt32 maxReqs;
     /* 0x08 */ RwUInt32 slotsUsed; /* the packet slots taken at the node, bit per slot */
-    /* 0x0C */ rxReqEntry *reqs;
+    /* 0x0C */ RwReqEntry *reqs;
     /* 0x10 */ RxPipelineNode *node;
 };
 CHECK_SIZEOF(struct rxReq, 0x14);
@@ -2324,13 +2390,13 @@ CHECK_SIZEOF(struct rxReq, 0x14);
 /* A scope: requirements of successive nodes that carry the same cluster in the same packet slot.
  * Merged scopes are chained to the first one, which alone stays in the list of scopes (name
  * inferred). */
-struct rxScopeTrace {
-    /* 0x0 */ rxReqEntry *reqs;     /* chained through nextInScope */
-    /* 0x4 */ rxScopeTrace *merged; /* the next scope merged into this one */
-    /* 0x8 */ rxScopeTrace *next;   /* in the list of scopes */
-    /* 0xC */ rxScopeTrace *parent; /* the scope this one was merged into */
+struct RwScopeTrace {
+    /* 0x0 */ RwReqEntry *head;           /* chained through next */
+    /* 0x4 */ RwScopeTrace *continuation; /* the next scope merged into this one */
+    /* 0x8 */ RwScopeTrace *next;         /* in the list of scopes */
+    /* 0xC */ RwScopeTrace *parent;       /* the scope this one was merged into */
 };
-CHECK_SIZEOF(struct rxScopeTrace, 0x10);
+CHECK_SIZEOF(struct RwScopeTrace, 0x10);
 
 #ifdef __cplusplus
 }

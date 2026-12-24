@@ -11,10 +11,10 @@
 
 /* An image file format: its extensions and how its files are read and written (0x34 bytes) */
 typedef struct rwImageFormat {
-    /* 0x00 */ RwChar lowerCaseExtension[rwIMAGEEXTENSIONLENGTH];
-    /* 0x14 */ RwChar upperCaseExtension[rwIMAGEEXTENSIONLENGTH];
-    /* 0x28 */ RwImage *(*imageRead)(const RwChar *imageName);
-    /* 0x2C */ RwImage *(*imageWrite)(RwImage *image, const RwChar *imageName); /* (inferred) */
+    /* 0x00 */ RwChar lcExtension[rwIMAGEEXTENSIONLENGTH]; /* in lower case */
+    /* 0x14 */ RwChar ucExtension[rwIMAGEEXTENSIONLENGTH]; /* in upper case */
+    /* 0x28 */ RwImage *(*readImage)(const RwChar *imageName);
+    /* 0x2C */ RwImage *(*writeImage)(RwImage *image, const RwChar *imageName);
     /* 0x30 */ struct rwImageFormat *nextFormat;
 } rwImageFormat;
 CHECK_SIZEOF(rwImageFormat, 0x34);
@@ -41,11 +41,11 @@ CHECK_SIZEOF(rwImageGlobals, 0x220);
 typedef RwChar *(*ImagePathCallBack)(RwChar *path, void *data);
 
 /* What reading an image along the image path uses and finds */
-typedef struct ImageReadData {
-    RwImage *(*imageRead)(const RwChar *imageName);
+typedef struct _imageReadData {
+    RwImage *(*readImage)(const RwChar *imageName);
     RwImage *image;
-} ImageReadData;
-CHECK_SIZEOF(ImageReadData, 0x8);
+} _imageReadData;
+CHECK_SIZEOF(_imageReadData, 0x8);
 
 /* The image plugin registry */
 static RwPluginRegistry imageTKList = {sizeof(RwImage), sizeof(RwImage), 0, 0, NULL, NULL};
@@ -445,10 +445,10 @@ static const RwChar *ImagePathForAllFullNames(const RwChar *name, RwInt32 extraL
 
 /* Reads the image at a path that exists; stops when it is read */
 static RwChar *ImageAttempRead(RwChar *path, void *data) {
-    ImageReadData *readData = (ImageReadData *)data;
+    _imageReadData *readData = (_imageReadData *)data;
 
     if (RwFexist(path)) {
-        readData->image = readData->imageRead(path);
+        readData->image = readData->readImage(path);
         if (readData->image != NULL) {
             return NULL;
         }
@@ -464,14 +464,14 @@ static RwChar *ImageDetermineExtender(RwChar *path, void *data) {
     RwChar *pathEnd = path + rwstrlen(path);
 
     for (format = RWIMAGEGLOBAL(imageFormats); format != NULL; format = format->nextFormat) {
-        rwstrcpy(pathEnd, format->lowerCaseExtension);
+        rwstrcpy(pathEnd, format->lcExtension);
         if (RwFexist(path)) {
-            *extension = format->lowerCaseExtension;
+            *extension = format->lcExtension;
             return NULL;
         }
-        rwstrcpy(pathEnd, format->upperCaseExtension);
+        rwstrcpy(pathEnd, format->ucExtension);
         if (RwFexist(path)) {
-            *extension = format->upperCaseExtension;
+            *extension = format->ucExtension;
             return NULL;
         }
     }
@@ -504,7 +504,7 @@ RwBool ImageRegisterFormat(const RwChar *extension, RwImage *(*imageRead)(const 
     format = NULL;
     current = RWIMAGEGLOBAL(imageFormats);
     while (current != NULL && format == NULL) {
-        if (rwstrcmp(current->lowerCaseExtension, lowerCaseExtension) == 0) {
+        if (rwstrcmp(current->lcExtension, lowerCaseExtension) == 0) {
             format = current;
         } else {
             current = current->nextFormat;
@@ -517,22 +517,22 @@ RwBool ImageRegisterFormat(const RwChar *extension, RwImage *(*imageRead)(const 
         if (format == NULL) {
             return FALSE;
         }
-        memcpy(format->lowerCaseExtension, lowerCaseExtension, rwIMAGEEXTENSIONLENGTH);
-        format->upperCaseExtension[0] = '.';
-        rwstrncpy(&format->upperCaseExtension[1], extension, rwIMAGEEXTENSIONLENGTH - 2);
-        format->upperCaseExtension[rwIMAGEEXTENSIONLENGTH - 1] = '\0';
-        rwstrupr(format->upperCaseExtension);
-        format->imageRead = NULL;
-        format->imageWrite = NULL;
+        memcpy(format->lcExtension, lowerCaseExtension, rwIMAGEEXTENSIONLENGTH);
+        format->ucExtension[0] = '.';
+        rwstrncpy(&format->ucExtension[1], extension, rwIMAGEEXTENSIONLENGTH - 2);
+        format->ucExtension[rwIMAGEEXTENSIONLENGTH - 1] = '\0';
+        rwstrupr(format->ucExtension);
+        format->readImage = NULL;
+        format->writeImage = NULL;
         format->nextFormat = RWIMAGEGLOBAL(imageFormats);
         RWIMAGEGLOBAL(imageFormats) = format;
     }
 
     if (imageRead != NULL) {
-        format->imageRead = imageRead;
+        format->readImage = imageRead;
     }
     if (imageWrite != NULL) {
-        format->imageWrite = imageWrite;
+        format->writeImage = imageWrite;
     }
     return TRUE;
 }
@@ -562,12 +562,12 @@ static RwImage *ImageRead(const RwChar *imageName) {
         rwImageFormat *format = RWIMAGEGLOBAL(imageFormats);
 
         while (format != NULL) {
-            if (rwstrcmp(format->lowerCaseExtension, extension) == 0 ||
-                rwstrcmp(format->upperCaseExtension, extension) == 0) {
-                if (format->imageRead != NULL) {
-                    ImageReadData readData;
+            if (rwstrcmp(format->lcExtension, extension) == 0 ||
+                rwstrcmp(format->ucExtension, extension) == 0) {
+                if (format->readImage != NULL) {
+                    _imageReadData readData;
 
-                    readData.imageRead = format->imageRead;
+                    readData.readImage = format->readImage;
                     readData.image = NULL;
                     ImagePathForAllFullNames(imageName, 5, ImageAttempRead, &readData);
                     return readData.image;

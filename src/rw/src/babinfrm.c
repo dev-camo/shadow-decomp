@@ -3,15 +3,15 @@
 #include "layout_check.h"
 
 /* A frame's stream data (0x38 bytes) */
-typedef struct rwStreamFrame {
+typedef struct _rwStreamFrame {
     /* 0x00 */ RwV3d right;
     /* 0x0C */ RwV3d up;
     /* 0x18 */ RwV3d at;
     /* 0x24 */ RwV3d pos;
     /* 0x30 */ RwInt32 parentIndex; /* -1 for a root */
     /* 0x34 */ RwUInt32 data;
-} rwStreamFrame;
-CHECK_SIZEOF(rwStreamFrame, 0x38);
+} _rwStreamFrame;
+CHECK_SIZEOF(_rwStreamFrame, 0x38);
 
 /* Whether frames read are added to their parents with RwFrameAddChild, then updated from each root;
  * otherwise RwFrameAddChildNoUpdate adds them */
@@ -25,7 +25,7 @@ RwInt32 RwFrameRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCall
 }
 
 /* Frees a frame list's array of frames */
-RwFrameList *_rwFrameListDeinitialize(RwFrameList *frameList) {
+rwFrameList *_rwFrameListDeinitialize(rwFrameList *frameList) {
     if (frameList->numFrames != 0) {
         RwFree(frameList->frames);
     }
@@ -34,7 +34,7 @@ RwFrameList *_rwFrameListDeinitialize(RwFrameList *frameList) {
 
 /* Reads a frame list: its structure chunk with each frame's matrix and parent, then each frame's
  * plugins' data */
-RwFrameList *_rwFrameListStreamRead(RwStream *stream, RwFrameList *frameList) {
+rwFrameList *_rwFrameListStreamRead(RwStream *stream, rwFrameList *frameList) {
     RwInt32 numFrames;
     RwUInt32 size;
     RwUInt32 version;
@@ -57,7 +57,7 @@ RwFrameList *_rwFrameListStreamRead(RwStream *stream, RwFrameList *frameList) {
         }
 
         for (i = 0; i < numFrames; i++) {
-            rwStreamFrame frameData;
+            _rwStreamFrame frameData;
             RwFrame *frame;
             RwMatrix *matrix;
 

@@ -9,7 +9,7 @@
 
 struct RpAtomic;
 struct RpClump;
-struct RwMatrix;
+typedef struct RwMatrixTag RwMatrix;
 struct RwFrame;
 struct RpDMorphAnimation;
 class Unk80015A7C;

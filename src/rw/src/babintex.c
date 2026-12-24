@@ -7,11 +7,11 @@
 #define rwTEXTURENAMEBUFFERLENGTH (rwTEXTUREBASENAMELENGTH * 4)
 
 /* A texture dictionary's stream data, as it is in memory once read */
-typedef struct rwStreamTexDictionary {
+typedef struct _rwStreamTexDictionary {
     /* 0x0 */ RwUInt16 deviceId; /* 0 for any device */
     /* 0x2 */ RwUInt16 numTextures;
-} rwStreamTexDictionary;
-CHECK_SIZEOF(rwStreamTexDictionary, 0x4);
+} _rwStreamTexDictionary;
+CHECK_SIZEOF(_rwStreamTexDictionary, 0x4);
 
 /* The data of a texture's chunk: its filtering and addressing, and in bits 16 to 23 its
  * RwTextureStreamFlags */
@@ -170,7 +170,7 @@ static RwTexture *destroyTexture(RwTexture *texture, void *data) {
 RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream) {
     RwUInt32 size;
     RwUInt32 version;
-    rwStreamTexDictionary binDict;
+    _rwStreamTexDictionary binDict;
     RwTexture *texture;
     RwUInt16 deviceId;
     RwDevice *device;

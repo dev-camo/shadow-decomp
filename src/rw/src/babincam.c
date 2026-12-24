@@ -10,7 +10,7 @@ typedef struct rwStreamCamera {
     /* 0x10 */ RwReal nearPlane;
     /* 0x14 */ RwReal farPlane;
     /* 0x18 */ RwReal fogPlane;
-    /* 0x1C */ RwInt32 projection;
+    /* 0x1C */ RwUInt32 projection;
 } rwStreamCamera;
 CHECK_SIZEOF(rwStreamCamera, 0x20);
 

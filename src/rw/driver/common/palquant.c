@@ -31,26 +31,26 @@ static void FromMatchSpace(RwRGBAReal *color) {
     color->blue /= PALQUANTBLUEWEIGHT;
 }
 
-static void InitLeaf(rwPalQuantLeafNode *leaf) {
+static void InitLeaf(_rwPalQuantLeafNode *leaf) {
     leaf->palIndex = 0;
     leaf->weight = 0.0f;
-    leaf->sums.red = 0.0f;
-    leaf->sums.green = 0.0f;
-    leaf->sums.blue = 0.0f;
-    leaf->sums.alpha = 0.0f;
-    leaf->error = 0.0f;
+    leaf->ac.red = 0.0f;
+    leaf->ac.green = 0.0f;
+    leaf->ac.blue = 0.0f;
+    leaf->ac.alpha = 0.0f;
+    leaf->var = 0.0f;
 }
 
 /* Turns a leaf's sums of the colors' low bits into sums of whole colors: the error loses its mean
  * term, and the cell's corner color is added for every weighted color */
-static void LeafCalcStats(rwPalQuantLeafNode *leaf, RwRGBA *corner) {
+static void LeafCalcStats(_rwPalQuantLeafNode *leaf, RwRGBA *corner) {
     RwRGBAReal color;
 
-    leaf->error -= (leaf->sums.red * leaf->sums.red + leaf->sums.green * leaf->sums.green +
-                    leaf->sums.blue * leaf->sums.blue + leaf->sums.alpha * leaf->sums.alpha) /
-                   leaf->weight;
-    if (leaf->error < 0.0f) {
-        leaf->error = 0.0f;
+    leaf->var -= (leaf->ac.red * leaf->ac.red + leaf->ac.green * leaf->ac.green +
+                  leaf->ac.blue * leaf->ac.blue + leaf->ac.alpha * leaf->ac.alpha) /
+                 leaf->weight;
+    if (leaf->var < 0.0f) {
+        leaf->var = 0.0f;
     }
     color.red = (1.0f / 255.0f) * (RwReal)corner->red;
     color.green = (1.0f / 255.0f) * (RwReal)corner->green;
@@ -59,42 +59,42 @@ static void LeafCalcStats(rwPalQuantLeafNode *leaf, RwRGBA *corner) {
     color.red *= PALQUANTREDWEIGHT;
     color.blue *= PALQUANTBLUEWEIGHT;
     RwRGBARealScale(&color, &color, leaf->weight);
-    leaf->sums.red += color.red;
-    leaf->sums.green += color.green;
-    leaf->sums.blue += color.blue;
-    leaf->sums.alpha += color.alpha;
+    leaf->ac.red += color.red;
+    leaf->ac.green += color.green;
+    leaf->ac.blue += color.blue;
+    leaf->ac.alpha += color.alpha;
 }
 
 /* Merges two leaves' statistics; the error gains the cost of merging their means */
-static void StatsAdd(rwPalQuantLeafNode *result, rwPalQuantLeafNode *leaf1,
-                     rwPalQuantLeafNode *leaf2) {
-    result->error = leaf1->error + leaf2->error;
+static void StatsAdd(_rwPalQuantLeafNode *result, _rwPalQuantLeafNode *leaf1,
+                     _rwPalQuantLeafNode *leaf2) {
+    result->var = leaf1->var + leaf2->var;
     if (leaf1->weight > 0.0f && leaf2->weight > 0.0f) {
         RwReal recip1 = 1.0f / leaf1->weight;
         RwReal recip2 = 1.0f / leaf2->weight;
         RwRGBAReal mean1;
         RwRGBAReal mean2;
 
-        RwRGBARealScale(&mean1, &leaf1->sums, recip1);
-        RwRGBARealScale(&mean2, &leaf2->sums, recip2);
+        RwRGBARealScale(&mean1, &leaf1->ac, recip1);
+        RwRGBARealScale(&mean2, &leaf2->ac, recip2);
         mean1.red -= mean2.red;
         mean1.green -= mean2.green;
         mean1.blue -= mean2.blue;
         mean1.alpha -= mean2.alpha;
-        result->error += (mean1.red * mean1.red + mean1.green * mean1.green +
-                          mean1.blue * mean1.blue + mean1.alpha * mean1.alpha) /
-                         (recip1 + recip2);
+        result->var += (mean1.red * mean1.red + mean1.green * mean1.green +
+                        mean1.blue * mean1.blue + mean1.alpha * mean1.alpha) /
+                       (recip1 + recip2);
     }
-    RwRGBARealAdd(&result->sums, &leaf1->sums, &leaf2->sums);
+    RwRGBARealAdd(&result->ac, &leaf1->ac, &leaf2->ac);
     result->weight = leaf1->weight + leaf2->weight;
 }
 
 /* A leaf's mean color, as bytes */
-static void RepresentativeColor(RwRGBA *color, rwPalQuantLeafNode *leaf) {
+static void RepresentativeColor(RwRGBA *color, _rwPalQuantLeafNode *leaf) {
     RwRGBAReal mean;
     RwInt32 rgba[4];
 
-    RwRGBARealScale(&mean, &leaf->sums, 1.0f / leaf->weight);
+    RwRGBARealScale(&mean, &leaf->ac, 1.0f / leaf->weight);
     FromMatchSpace(&mean);
 
     rgba[0] = (RwInt32)(255.99f * mean.red);
@@ -119,35 +119,35 @@ static void RepresentativeColor(RwRGBA *color, rwPalQuantLeafNode *leaf) {
     }
 }
 
-static void InitBranch(rwPalQuantOctNode **children) {
+static void InitBranch(_rwPalQuantBranchNode *Branch) {
     RwInt32 i;
 
     for (i = 0; i < 16; i++) {
-        children[i] = NULL;
+        Branch->dir[i] = NULL;
     }
 }
 
 /* The leaf of a tree index, creating the nodes on the way */
-static rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *palQuant, rwPalQuantOctNode *node,
-                                         RwUInt32 index, RwInt32 level) {
+static _rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *palQuant, _rwPalQuantOctNode *node,
+                                          RwUInt32 index, RwInt32 level) {
     if (level == 0) {
         return node;
     }
-    if (node->children[index & 0xF] == NULL) {
-        rwPalQuantOctNode *child = (rwPalQuantOctNode *)RwFreeListAlloc(
-            palQuant->nodeFreeList, rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
+    if (node->Branch.dir[index & 0xF] == NULL) {
+        _rwPalQuantOctNode *child = (_rwPalQuantOctNode *)RwFreeListAlloc(
+            palQuant->cubefreelist, rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
 
-        node->children[index & 0xF] = child;
-        InitBranch(child->children);
+        node->Branch.dir[index & 0xF] = child;
+        InitBranch(&child->Branch);
         if (level == 1) {
-            InitLeaf(&child->leaf);
+            InitLeaf(&child->Leaf);
         }
     }
-    return AllocateToLeaf(palQuant, node->children[index & 0xF], index >> 4, level - 1);
+    return AllocateToLeaf(palQuant, node->Branch.dir[index & 0xF], index >> 4, level - 1);
 }
 
 /* Adds a weighted color's low bits to its leaf (inferred helper) */
-static inline void PalQuantAddColor(rwPalQuantLeafNode *leaf, RwRGBA *color, RwReal weight) {
+static inline void PalQuantAddColor(_rwPalQuantLeafNode *leaf, RwRGBA *color, RwReal weight) {
     RwUInt8 mask;
     RwRGBAReal low;
 
@@ -159,10 +159,10 @@ static inline void PalQuantAddColor(rwPalQuantLeafNode *leaf, RwRGBA *color, RwR
     low.red *= PALQUANTREDWEIGHT;
     low.blue *= PALQUANTBLUEWEIGHT;
     leaf->weight += weight;
-    leaf->error += weight * (low.red * low.red + low.green * low.green + low.blue * low.blue +
-                             low.alpha * low.alpha);
+    leaf->var += weight * (low.red * low.red + low.green * low.green + low.blue * low.blue +
+                           low.alpha * low.alpha);
     RwRGBARealScale(&low, &low, weight);
-    RwRGBARealAdd(&leaf->sums, &leaf->sums, &low);
+    RwRGBARealAdd(&leaf->ac, &leaf->ac, &low);
 }
 
 /* Adds an image's colors to the quantizer, each with the weight */
@@ -175,7 +175,7 @@ void RwPalQuantAddImage(RwPalQuant *palQuant, RwImage *image, RwReal weight) {
     RwUInt8 *pixel;
     RwRGBA *color;
     RwRGBA *rgba;
-    rwPalQuantOctNode *leaf;
+    _rwPalQuantOctNode *leaf;
     RwInt32 level;
 
     stride = image->stride;
@@ -193,7 +193,7 @@ void RwPalQuantAddImage(RwPalQuant *palQuant, RwImage *image, RwReal weight) {
                 level = QuantDepth;
                 leaf = AllocateToLeaf(palQuant, palQuant->root,
                                       PalQuantIndex(color, PALQUANTCOMPONENTBITS - level), level);
-                PalQuantAddColor(&leaf->leaf, color, weight);
+                PalQuantAddColor(&leaf->Leaf, color, weight);
                 pixel++;
             }
             row += stride;
@@ -207,7 +207,7 @@ void RwPalQuantAddImage(RwPalQuant *palQuant, RwImage *image, RwReal weight) {
                 level = QuantDepth;
                 leaf = AllocateToLeaf(palQuant, palQuant->root,
                                       PalQuantIndex(rgba, PALQUANTCOMPONENTBITS - level), level);
-                PalQuantAddColor(&leaf->leaf, rgba, weight);
+                PalQuantAddColor(&leaf->Leaf, rgba, weight);
                 rgba++;
             }
             row += stride;
@@ -217,9 +217,9 @@ void RwPalQuantAddImage(RwPalQuant *palQuant, RwImage *image, RwReal weight) {
 }
 
 /* Gives the leaves of a cell (corner, 1 << level wide) that are in a box a palette index */
-static void assignindex(rwPalQuantOctNode *node, RwInt32 *corner, RwInt32 level, rwPalQuantBox *box,
-                        RwInt32 index) {
-    rwPalQuantBox cell;
+static void assignindex(_rwPalQuantOctNode *node, RwInt32 *corner, RwInt32 level,
+                        _rwPalQuantRGBABox *box, RwInt32 index) {
+    _rwPalQuantRGBABox cell;
     RwInt32 i;
     RwInt32 d0;
     RwInt32 d1;
@@ -229,33 +229,33 @@ static void assignindex(rwPalQuantOctNode *node, RwInt32 *corner, RwInt32 level,
     if (node == NULL) {
         return;
     }
-    cell.lower[0] = corner[0];
-    cell.lower[1] = corner[1];
-    cell.lower[2] = corner[2];
-    cell.lower[3] = corner[3];
-    cell.upper[0] = corner[0] + (1 << level);
-    cell.upper[1] = corner[1] + (1 << level);
-    cell.upper[2] = corner[2] + (1 << level);
-    cell.upper[3] = corner[3] + (1 << level);
+    cell.col0[0] = corner[0];
+    cell.col0[1] = corner[1];
+    cell.col0[2] = corner[2];
+    cell.col0[3] = corner[3];
+    cell.col1[0] = corner[0] + (1 << level);
+    cell.col1[1] = corner[1] + (1 << level);
+    cell.col1[2] = corner[2] + (1 << level);
+    cell.col1[3] = corner[3] + (1 << level);
 
     /* Nothing to do unless the cell overlaps the box */
-    d0 = cell.upper[0] - box->lower[0];
-    d1 = cell.upper[1] - box->lower[1];
-    d2 = cell.upper[2] - box->lower[2];
-    d3 = cell.upper[3] - box->lower[3];
+    d0 = cell.col1[0] - box->col0[0];
+    d1 = cell.col1[1] - box->col0[1];
+    d2 = cell.col1[2] - box->col0[2];
+    d3 = cell.col1[3] - box->col0[3];
     if (d0 <= 0 || d1 <= 0 || d2 <= 0 || d3 <= 0) {
         return;
     }
-    d0 = cell.lower[0] - box->upper[0];
-    d1 = cell.lower[1] - box->upper[1];
-    d2 = cell.lower[2] - box->upper[2];
-    d3 = cell.lower[3] - box->upper[3];
+    d0 = cell.col0[0] - box->col1[0];
+    d1 = cell.col0[1] - box->col1[1];
+    d2 = cell.col0[2] - box->col1[2];
+    d3 = cell.col0[3] - box->col1[3];
     if (d0 >= 0 || d1 >= 0 || d2 >= 0 || d3 >= 0) {
         return;
     }
 
     if (level == 0) {
-        node->leaf.palIndex = index;
+        node->Leaf.palIndex = index;
     } else {
         level--;
         for (i = 0; i < 16; i++) {
@@ -265,15 +265,15 @@ static void assignindex(rwPalQuantOctNode *node, RwInt32 *corner, RwInt32 level,
             subCorner[1] = corner[1] + (((i >> 2) & 1) << level);
             subCorner[2] = corner[2] + (((i >> 1) & 1) << level);
             subCorner[3] = corner[3] + ((i & 1) << level);
-            assignindex(node->children[i], subCorner, level, box, index);
+            assignindex(node->Branch.dir[i], subCorner, level, box, index);
         }
     }
 }
 
 /* Adds the statistics of the leaves of a cell (corner, 1 << level wide) that are in a box */
-static void addvolume(rwPalQuantOctNode *node, RwInt32 *corner, RwInt32 level, rwPalQuantBox *box,
-                      rwPalQuantLeafNode *result) {
-    rwPalQuantBox cell;
+static void addvolume(_rwPalQuantOctNode *node, RwInt32 *corner, RwInt32 level,
+                      _rwPalQuantRGBABox *box, _rwPalQuantLeafNode *result) {
+    _rwPalQuantRGBABox cell;
     RwInt32 i;
     RwInt32 d0;
     RwInt32 d1;
@@ -283,43 +283,43 @@ static void addvolume(rwPalQuantOctNode *node, RwInt32 *corner, RwInt32 level, r
     if (node == NULL) {
         return;
     }
-    cell.lower[0] = corner[0];
-    cell.lower[1] = corner[1];
-    cell.lower[2] = corner[2];
-    cell.lower[3] = corner[3];
-    cell.upper[0] = corner[0] + (1 << level);
-    cell.upper[1] = corner[1] + (1 << level);
-    cell.upper[2] = corner[2] + (1 << level);
-    cell.upper[3] = corner[3] + (1 << level);
+    cell.col0[0] = corner[0];
+    cell.col0[1] = corner[1];
+    cell.col0[2] = corner[2];
+    cell.col0[3] = corner[3];
+    cell.col1[0] = corner[0] + (1 << level);
+    cell.col1[1] = corner[1] + (1 << level);
+    cell.col1[2] = corner[2] + (1 << level);
+    cell.col1[3] = corner[3] + (1 << level);
 
     /* Nothing to add unless the cell overlaps the box */
-    d0 = cell.upper[0] - box->lower[0];
-    d1 = cell.upper[1] - box->lower[1];
-    d2 = cell.upper[2] - box->lower[2];
-    d3 = cell.upper[3] - box->lower[3];
+    d0 = cell.col1[0] - box->col0[0];
+    d1 = cell.col1[1] - box->col0[1];
+    d2 = cell.col1[2] - box->col0[2];
+    d3 = cell.col1[3] - box->col0[3];
     if (d0 <= 0 || d1 <= 0 || d2 <= 0 || d3 <= 0) {
         return;
     }
-    d0 = cell.lower[0] - box->upper[0];
-    d1 = cell.lower[1] - box->upper[1];
-    d2 = cell.lower[2] - box->upper[2];
-    d3 = cell.lower[3] - box->upper[3];
+    d0 = cell.col0[0] - box->col1[0];
+    d1 = cell.col0[1] - box->col1[1];
+    d2 = cell.col0[2] - box->col1[2];
+    d3 = cell.col0[3] - box->col1[3];
     if (d0 >= 0 || d1 >= 0 || d2 >= 0 || d3 >= 0) {
         return;
     }
 
-    d0 = cell.lower[0] - box->lower[0];
-    d1 = cell.lower[1] - box->lower[1];
-    d2 = cell.lower[2] - box->lower[2];
-    d3 = cell.lower[3] - box->lower[3];
+    d0 = cell.col0[0] - box->col0[0];
+    d1 = cell.col0[1] - box->col0[1];
+    d2 = cell.col0[2] - box->col0[2];
+    d3 = cell.col0[3] - box->col0[3];
     if (d0 >= 0 && d1 >= 0 && d2 >= 0 && d3 >= 0) {
-        d0 = box->upper[0] - cell.upper[0];
-        d1 = box->upper[1] - cell.upper[1];
-        d2 = box->upper[2] - cell.upper[2];
-        d3 = box->upper[3] - cell.upper[3];
+        d0 = box->col1[0] - cell.col1[0];
+        d1 = box->col1[1] - cell.col1[1];
+        d2 = box->col1[2] - cell.col1[2];
+        d3 = box->col1[3] - cell.col1[3];
         if (d0 >= 0 && d1 >= 0 && d2 >= 0 && d3 >= 0) {
             /* The cell is inside the box */
-            StatsAdd(result, result, &node->leaf);
+            StatsAdd(result, result, &node->Leaf);
             return;
         }
     }
@@ -333,60 +333,60 @@ static void addvolume(rwPalQuantOctNode *node, RwInt32 *corner, RwInt32 level, r
             subCorner[1] = corner[1] + (((i >> 2) & 1) << level);
             subCorner[2] = corner[2] + (((i >> 1) & 1) << level);
             subCorner[3] = corner[3] + ((i & 1) << level);
-            addvolume(node->children[i], subCorner, level, box, result);
+            addvolume(node->Branch.dir[i], subCorner, level, box, result);
         }
     }
 }
 
 /* The statistics of a set (whole) without a subset (part) (inferred helper) */
-static inline void PalQuantSubtract(rwPalQuantLeafNode *result, rwPalQuantLeafNode *whole,
-                                    rwPalQuantLeafNode *part) {
+static inline void PalQuantSubtract(_rwPalQuantLeafNode *result, _rwPalQuantLeafNode *whole,
+                                    _rwPalQuantLeafNode *part) {
     result->weight = whole->weight - part->weight;
-    result->sums.red = whole->sums.red - part->sums.red;
-    result->sums.green = whole->sums.green - part->sums.green;
-    result->sums.blue = whole->sums.blue - part->sums.blue;
-    result->sums.alpha = whole->sums.alpha - part->sums.alpha;
-    result->error = whole->error - part->error;
+    result->ac.red = whole->ac.red - part->ac.red;
+    result->ac.green = whole->ac.green - part->ac.green;
+    result->ac.blue = whole->ac.blue - part->ac.blue;
+    result->ac.alpha = whole->ac.alpha - part->ac.alpha;
+    result->var = whole->var - part->var;
     if (result->weight > 0.0f && part->weight > 0.0f) {
         RwReal recip1 = 1.0f / part->weight;
         RwReal recip2 = 1.0f / result->weight;
         RwRGBAReal mean1;
         RwRGBAReal mean2;
 
-        RwRGBARealScale(&mean1, &part->sums, recip1);
-        RwRGBARealScale(&mean2, &result->sums, recip2);
+        RwRGBARealScale(&mean1, &part->ac, recip1);
+        RwRGBARealScale(&mean2, &result->ac, recip2);
         mean1.red -= mean2.red;
         mean1.green -= mean2.green;
         mean1.blue -= mean2.blue;
         mean1.alpha -= mean2.alpha;
-        result->error -= (mean1.red * mean1.red + mean1.green * mean1.green +
-                          mean1.blue * mean1.blue + mean1.alpha * mean1.alpha) /
-                         (recip1 + recip2);
+        result->var -= (mean1.red * mean1.red + mean1.green * mean1.green +
+                        mean1.blue * mean1.blue + mean1.alpha * mean1.alpha) /
+                       (recip1 + recip2);
     }
 }
 
 /* Searches one axis of a box for the cut that leaves the least error in its two halves; returns
  * that error, and the cut through cut[axis], when it is less than the box's own */
-static RwReal FindBestCut(rwPalQuantOctNode *root, rwPalQuantBox *box, RwInt32 axis, RwInt32 *cut,
-                          rwPalQuantLeafNode *whole) {
-    rwPalQuantBox half;
-    rwPalQuantLeafNode inner;
+static RwReal FindBestCut(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *box, RwInt32 axis,
+                          RwInt32 *cut, _rwPalQuantLeafNode *whole) {
+    _rwPalQuantRGBABox half;
+    _rwPalQuantLeafNode inner;
     RwInt32 corner[4];
-    RwReal best = whole->error;
+    RwReal best = whole->var;
     RwInt32 middle;
     RwInt32 lower;
     RwInt32 upper;
 
     half = *box;
-    lower = box->lower[axis];
-    upper = box->upper[axis];
+    lower = box->col0[axis];
+    upper = box->col1[axis];
     while (upper - lower > 1) {
-        rwPalQuantLeafNode outer;
+        _rwPalQuantLeafNode outer;
 
         middle = lower + ((upper - lower) >> 1);
 
         /* The statistics of the lower half... */
-        half.upper[axis] = middle;
+        half.col1[axis] = middle;
         corner[0] = 0;
         corner[1] = 0;
         corner[2] = 0;
@@ -402,13 +402,13 @@ static RwReal FindBestCut(rwPalQuantOctNode *root, rwPalQuantBox *box, RwInt32 a
         } else if (outer.weight == 0.0f) {
             upper = middle;
         } else {
-            RwReal error = inner.error + outer.error;
+            RwReal error = inner.var + outer.var;
 
             if (error < best) {
                 best = error;
-                cut[axis] = half.upper[axis];
+                cut[axis] = half.col1[axis];
             }
-            if (inner.error < outer.error) {
+            if (inner.var < outer.var) {
                 lower = middle;
             } else {
                 upper = middle;
@@ -420,8 +420,8 @@ static RwReal FindBestCut(rwPalQuantOctNode *root, rwPalQuantBox *box, RwInt32 a
 
 /* Cuts a box along the axis that leaves the least error, into it and a new box, when that error is
  * less than the box's own */
-static RwBool nCut(rwPalQuantOctNode *root, rwPalQuantLeafNode *whole, rwPalQuantBox *box,
-                   rwPalQuantBox *newBox) {
+static RwBool nCut(_rwPalQuantOctNode *root, _rwPalQuantLeafNode *whole, _rwPalQuantRGBABox *box,
+                   _rwPalQuantRGBABox *newBox) {
     RwReal errors[4];
     RwInt32 cut[4];
     RwInt32 axis;
@@ -439,13 +439,13 @@ static RwBool nCut(rwPalQuantOctNode *root, rwPalQuantLeafNode *whole, rwPalQuan
         }
     }
 
-    if (errors[axis] < whole->error) {
+    if (errors[axis] < whole->var) {
         RwUInt8 cutValue;
 
         *newBox = *box;
         cutValue = cut[axis];
-        newBox->lower[axis] = cutValue;
-        box->upper[axis] = cutValue;
+        newBox->col0[axis] = cutValue;
+        box->col1[axis] = cutValue;
         return TRUE;
     }
     return FALSE;
@@ -453,25 +453,26 @@ static RwBool nCut(rwPalQuantOctNode *root, rwPalQuantLeafNode *whole, rwPalQuan
 
 /* Turns the statistics of a cell (corner color, level) and its descendants into sums of whole
  * colors, merging them into each node; returns the node's statistics, NULL without a node */
-static rwPalQuantLeafNode *CalcNodeWeights(rwPalQuantOctNode *node, RwRGBA *corner, RwInt32 level) {
-    rwPalQuantLeafNode *leaf;
+static _rwPalQuantLeafNode *CalcNodeWeights(_rwPalQuantOctNode *node, RwRGBA *corner,
+                                            RwInt32 level) {
+    _rwPalQuantLeafNode *leaf;
     RwInt32 i;
 
     leaf = NULL;
     if (node != NULL) {
-        leaf = &node->leaf;
+        leaf = &node->Leaf;
         if (level > 0) {
             InitLeaf(leaf);
             for (i = 0; i < 16; i++) {
                 RwRGBA subCorner;
-                rwPalQuantLeafNode *child;
+                _rwPalQuantLeafNode *child;
                 RwUInt32 shift = level - 1 + (PALQUANTCOMPONENTBITS - QuantDepth);
 
                 subCorner.red = corner->red + (((i >> 3) & 1) << shift);
                 subCorner.green = corner->green + (((i >> 2) & 1) << shift);
                 subCorner.blue = corner->blue + (((i >> 1) & 1) << shift);
                 subCorner.alpha = corner->alpha + ((i & 1) << shift);
-                child = CalcNodeWeights(node->children[i], &subCorner, level - 1);
+                child = CalcNodeWeights(node->Branch.dir[i], &subCorner, level - 1);
                 if (child != NULL) {
                     StatsAdd(leaf, leaf, child);
                 }
@@ -483,14 +484,14 @@ static rwPalQuantLeafNode *CalcNodeWeights(rwPalQuantOctNode *node, RwRGBA *corn
     return leaf;
 }
 
-static RwInt32 CountLeafs(rwPalQuantOctNode *node, RwInt32 level) {
+static RwInt32 CountLeafs(_rwPalQuantOctNode *node, RwInt32 level) {
     RwInt32 i;
     RwInt32 count = 0;
 
     if (node != NULL) {
         if (level > 0) {
             for (i = 0; i < 16; i++) {
-                count += CountLeafs(node->children[i], level - 1);
+                count += CountLeafs(node->Branch.dir[i], level - 1);
             }
         } else {
             count = 1;
@@ -500,34 +501,34 @@ static RwInt32 CountLeafs(rwPalQuantOctNode *node, RwInt32 level) {
 }
 
 /* Gives each leaf the next palette index and its mean color; returns the next index */
-static RwInt32 ExtractNodes(rwPalQuantOctNode *node, RwRGBA *palette, RwInt32 index,
+static RwInt32 ExtractNodes(_rwPalQuantOctNode *node, RwRGBA *palette, RwInt32 index,
                             RwInt32 level) {
     RwInt32 i;
 
     if (node != NULL) {
         if (level > 0) {
             for (i = 0; i < 16; i++) {
-                index = ExtractNodes(node->children[i], palette, index, level - 1);
+                index = ExtractNodes(node->Branch.dir[i], palette, index, level - 1);
             }
         } else {
-            RepresentativeColor(&palette[index], &node->leaf);
-            node->leaf.palIndex = index;
+            RepresentativeColor(&palette[index], &node->Leaf);
+            node->Leaf.palIndex = index;
             index++;
         }
     }
     return index;
 }
 
-static RwUInt8 GetIndex(rwPalQuantOctNode *node, RwUInt32 index, RwInt32 level) {
+static RwUInt8 GetIndex(_rwPalQuantOctNode *node, RwUInt32 index, RwInt32 level) {
     if (level == 0) {
-        return node->leaf.palIndex;
+        return node->Leaf.palIndex;
     }
-    return GetIndex(node->children[index & 0xF], index >> 4, level - 1);
+    return GetIndex(node->Branch.dir[index & 0xF], index >> 4, level - 1);
 }
 
 /* The statistics of the colors in a box (inferred helper) */
-static inline void PalQuantBoxStats(rwPalQuantOctNode *root, rwPalQuantBox *box,
-                                    rwPalQuantLeafNode *stats) {
+static inline void PalQuantBoxStats(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *box,
+                                    _rwPalQuantLeafNode *stats) {
     RwInt32 origin[4];
 
     origin[0] = 0;
@@ -539,7 +540,8 @@ static inline void PalQuantBoxStats(rwPalQuantOctNode *root, rwPalQuantBox *box,
 }
 
 /* Gives the leaves in a box a palette index (inferred helper) */
-static inline void PalQuantSetBoxIndex(rwPalQuantOctNode *root, rwPalQuantBox *box, RwInt32 index) {
+static inline void PalQuantSetBoxIndex(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *box,
+                                       RwInt32 index) {
     RwInt32 origin[4];
 
     origin[0] = 0;
@@ -572,16 +574,16 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxColors, RwPalQuant 
         ExtractNodes(palQuant->root, palette, 0, QuantDepth);
     } else {
         /* One box holds every color... */
-        palQuant->boxes[0].lower[0] = 0;
-        palQuant->boxes[0].lower[1] = 0;
-        palQuant->boxes[0].lower[2] = 0;
-        palQuant->boxes[0].lower[3] = 0;
-        palQuant->boxes[0].upper[0] = 1 << QuantDepth;
-        palQuant->boxes[0].upper[1] = 1 << QuantDepth;
-        palQuant->boxes[0].upper[2] = 1 << QuantDepth;
-        palQuant->boxes[0].upper[3] = 1 << QuantDepth;
-        PalQuantBoxStats(palQuant->root, &palQuant->boxes[0], &palQuant->boxStats[0]);
-        palQuant->boxErrors[0] = palQuant->boxStats[0].error;
+        palQuant->Mcube[0].col0[0] = 0;
+        palQuant->Mcube[0].col0[1] = 0;
+        palQuant->Mcube[0].col0[2] = 0;
+        palQuant->Mcube[0].col0[3] = 0;
+        palQuant->Mcube[0].col1[0] = 1 << QuantDepth;
+        palQuant->Mcube[0].col1[1] = 1 << QuantDepth;
+        palQuant->Mcube[0].col1[2] = 1 << QuantDepth;
+        palQuant->Mcube[0].col1[3] = 1 << QuantDepth;
+        PalQuantBoxStats(palQuant->root, &palQuant->Mcube[0], &palQuant->Mvol[0]);
+        palQuant->Mvv[0] = palQuant->Mvol[0].var;
 
         /* ...and the box of most error is cut, the new box becoming box i, until there are
          * enough, or no box can be cut */
@@ -591,8 +593,8 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxColors, RwPalQuant 
             RwInt32 k;
 
             for (k = 0; k < i; k++) {
-                if (palQuant->boxErrors[k] > maxError) {
-                    maxError = palQuant->boxErrors[k];
+                if (palQuant->Mvv[k] > maxError) {
+                    maxError = palQuant->Mvv[k];
                     next = k;
                 }
             }
@@ -600,23 +602,23 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxColors, RwPalQuant 
                 break;
             }
 
-            if (nCut(palQuant->root, &palQuant->boxStats[next], &palQuant->boxes[next],
-                     &palQuant->boxes[i])) {
-                PalQuantBoxStats(palQuant->root, &palQuant->boxes[next], &palQuant->boxStats[next]);
-                PalQuantBoxStats(palQuant->root, &palQuant->boxes[i], &palQuant->boxStats[i]);
-                palQuant->boxErrors[next] = palQuant->boxStats[next].error;
-                palQuant->boxErrors[i] = palQuant->boxStats[i].error;
+            if (nCut(palQuant->root, &palQuant->Mvol[next], &palQuant->Mcube[next],
+                     &palQuant->Mcube[i])) {
+                PalQuantBoxStats(palQuant->root, &palQuant->Mcube[next], &palQuant->Mvol[next]);
+                PalQuantBoxStats(palQuant->root, &palQuant->Mcube[i], &palQuant->Mvol[i]);
+                palQuant->Mvv[next] = palQuant->Mvol[next].var;
+                palQuant->Mvv[i] = palQuant->Mvol[i].var;
             } else {
                 /* The box cannot be cut usefully */
-                palQuant->boxErrors[next] = 0.0f;
+                palQuant->Mvv[next] = 0.0f;
                 i--;
             }
         }
 
         /* Each box's leaves take its index, and the palette its mean color */
         for (i = 0; i < numColors; i++) {
-            PalQuantSetBoxIndex(palQuant->root, &palQuant->boxes[i], i);
-            RepresentativeColor(&palette[i], &palQuant->boxStats[i]);
+            PalQuantSetBoxIndex(palQuant->root, &palQuant->Mcube[i], i);
+            RepresentativeColor(&palette[i], &palQuant->Mvol[i]);
         }
     }
     return numColors;
@@ -761,30 +763,30 @@ RwBool RwPalQuantInit(RwPalQuant *palQuant) {
         splice[value] = bits;
     }
 
-    palQuant->nodeFreeList = RwFreeListCreate(sizeof(rwPalQuantOctNode), 1024, 4,
+    palQuant->cubefreelist = RwFreeListCreate(sizeof(_rwPalQuantOctNode), 1024, 4,
                                               rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
-    palQuant->root = (rwPalQuantOctNode *)RwFreeListAlloc(palQuant->nodeFreeList,
-                                                          rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
-    InitBranch(palQuant->root->children);
+    palQuant->root = (_rwPalQuantOctNode *)RwFreeListAlloc(palQuant->cubefreelist,
+                                                           rwMEMHINTDUR_EVENT | rwID_DRIVERMODULE);
+    InitBranch(&palQuant->root->Branch);
     return TRUE;
 }
 
 /* Frees a node and its descendants */
-static void DeleteOctTree(RwPalQuant *palQuant, rwPalQuantOctNode *node, RwInt32 level) {
+static void DeleteOctTree(RwPalQuant *palQuant, _rwPalQuantOctNode *node, RwInt32 level) {
     if (node != NULL) {
         if (level > 0) {
             RwInt32 i;
 
             for (i = 0; i < 16; i++) {
-                DeleteOctTree(palQuant, node->children[i], level - 1);
+                DeleteOctTree(palQuant, node->Branch.dir[i], level - 1);
             }
         }
-        RwFreeListFree(palQuant->nodeFreeList, node);
+        RwFreeListFree(palQuant->cubefreelist, node);
     }
 }
 
 void RwPalQuantTerm(RwPalQuant *palQuant) {
     DeleteOctTree(palQuant, palQuant->root, QuantDepth);
     palQuant->root = NULL;
-    RwFreeListDestroy(palQuant->nodeFreeList);
+    RwFreeListDestroy(palQuant->cubefreelist);
 }

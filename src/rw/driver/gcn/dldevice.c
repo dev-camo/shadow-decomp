@@ -566,7 +566,7 @@ RwBool _rwDlCameraBeginUpdate(void *out, void *inOut, RwInt32 numIn) {
     viewOffset.pos.y = -camera->viewOffset.y;
     viewOffset.pos.z = 0.0f;
     _RwDlInvCamLTM.flags = rwMATRIXTYPEORTHONORMAL | rwMATRIXINTERNALIDENTITY;
-    RwMatrixInvert(&_RwDlInvCamLTM, RwFrameGetLTM((RwFrame *)camera->object.parent));
+    RwMatrixInvert(&_RwDlInvCamLTM, RwFrameGetLTM(RwCameraGetFrame(camera)));
     RwMatrixTransform(&_RwDlInvCamLTM, &viewOffset, rwCOMBINEPOSTCONCAT);
 
     projVector[1] = camera->recipViewWindow.x;

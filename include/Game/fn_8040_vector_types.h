@@ -174,7 +174,7 @@ void fn_804103E8(Vector3 *position, Vector3 *velocity, const Vector3 *accelerati
                  float duration);
 }
 
-struct RwMatrix;
+typedef struct RwMatrixTag RwMatrix;
 /* Returns the RenderWare matrix as a Matrix34 whose columns are its right, up, at and pos
  * vectors. The return by value is inferred: every caller in USA (GUPE8P) passes the address of a
  * stack slot as the first argument (eight in code that is not recovered yet, and the calls at

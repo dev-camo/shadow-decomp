@@ -36,7 +36,7 @@ float lbl_805EA980 = 1.3195877f;
 
 inline void UnkSingleton_8000DCC0::ReleaseCamera() {
     if (field_0x0 != NULL) {
-        RwFrame *frame = (RwFrame *)field_0x0->object.parent;
+        RwFrame *frame = RwCameraGetFrame(field_0x0);
         if (frame != NULL) {
             _rwObjectHasFrameSetFrame(field_0x0, NULL);
             RwFrameDestroy(frame);
@@ -103,7 +103,7 @@ void fn_80271BA8(UnkSingleton_8000DCC0 *singleton, s32 mode) {
     ToRwMatrix(&transform, matrix);
     RwMatrixUpdate(&transform);
 
-    RwFrame *frame = (RwFrame *)singleton->field_0x0->object.parent;
+    RwFrame *frame = RwCameraGetFrame(singleton->field_0x0);
     RwFrameSetIdentity(frame);
     RwFrameTransform(frame, &transform, rwCOMBINEPOSTCONCAT);
 
@@ -133,7 +133,7 @@ static bool fn_80271B58(const Vector2 &a, const Vector2 &b) {
 void UnkSingleton_8000DCC0::fn_80271A68() {
     fn_80271D28(this, 0);
 
-    RwFrame *frame = (RwFrame *)field_0x0->object.parent;
+    RwFrame *frame = RwCameraGetFrame(field_0x0);
     const RwMatrix *ltm = RwFrameGetLTM(frame);
     field_0x38.values[0][0] = ltm->right.x;
     field_0x38.values[0][1] = ltm->up.x;
@@ -165,7 +165,7 @@ void UnkSingleton_8000DCC0::fn_8027195C() {
     ToRwMatrix(&transform, field_0x38);
     RwMatrixUpdate(&transform);
 
-    RwFrame *frame = (RwFrame *)field_0x0->object.parent;
+    RwFrame *frame = RwCameraGetFrame(field_0x0);
     RwFrameSetIdentity(frame);
     RwFrameTransform(frame, &transform, rwCOMBINEPOSTCONCAT);
 
@@ -197,7 +197,7 @@ void UnkSingleton_8000DCC0::fn_802717C0() {
     field_0x0->frameBuffer = field_0x4;
     field_0x0->zBuffer = field_0xC;
 
-    RwFrame *frame = (RwFrame *)field_0x0->object.parent;
+    RwFrame *frame = RwCameraGetFrame(field_0x0);
     if (frame != NULL && field_0x0->frameBuffer != NULL && field_0x0->zBuffer != NULL) {
         RwV2d viewWindow;
         viewWindow.x = lbl_805F0158.x;

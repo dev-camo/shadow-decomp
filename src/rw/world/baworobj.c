@@ -186,8 +186,8 @@ static void *WorldInitCameraExt(void *object, RwInt32 offset, RwInt32 size) {
     ext->numFrustumSectors = 0;
     ext->oldBeginUpdate = camera->beginUpdate;
     ext->oldEndUpdate = camera->endUpdate;
-    ext->oldSync = camera->sync;
-    camera->sync = (RwObjectHasFrameSyncFunction)WorldCameraSync;
+    ext->oldSync = camera->object.sync;
+    camera->object.sync = (RwObjectHasFrameSyncFunction)WorldCameraSync;
     camera->beginUpdate = WorldCameraBeginUpdate;
     camera->endUpdate = WorldCameraEndUpdate;
     ext->world = NULL;
@@ -222,7 +222,7 @@ static void *WorldDeInitCameraExt(void *object, RwInt32 offset, RwInt32 size) {
     ext->numFrustumSectors = 0;
     camera->beginUpdate = ext->oldBeginUpdate;
     camera->endUpdate = ext->oldEndUpdate;
-    camera->sync = ext->oldSync;
+    camera->object.sync = ext->oldSync;
     return object;
 }
 
@@ -514,7 +514,7 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera) {
     RwInt32 numSectors = 0;
 
     ext = CAMERAEXT(camera);
-    position = RwFrameGetLTM(camera->object.parent)->pos;
+    position = RwFrameGetLTM(RwCameraGetFrame(camera))->pos;
     inf = camera->frustumBoundBox.inf;
     sup = camera->frustumBoundBox.sup;
     frustumPlanes = camera->frustumPlanes;
@@ -769,7 +769,7 @@ RwBool _rpWorldObjRegisterExtensions(void) {
 
 /* Adds a camera to a world */
 RpWorld *RpWorldAddCamera(RpWorld *world, RwCamera *camera) {
-    RwFrame *frame = camera->object.parent;
+    RwFrame *frame = RwCameraGetFrame(camera);
     CameraExt *ext = CAMERAEXT(camera);
 
     if (frame != NULL) {
