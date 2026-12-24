@@ -8,8 +8,8 @@
 #include "CRI/adx_dcd.h"
 #include "CRI/adx_t.h"
 
-/* called when the header is read; nothing in this game sets it */
-static void (*adxt_enddecinfo_cbfn)(ADXT adxt, Sint32 sfreq, Sint32 nch, Sint32 nsmpl) = NULL;
+/* called when the header is read */
+static ADXT_ENDDECINFO_FUNC adxt_enddecinfo_cbfn = NULL;
 
 /* values of the last calls for the debugger */
 Sint32 adxt_dbg_nch;
@@ -294,6 +294,15 @@ void adxt_stat_decinfo(ADXT adxt) {
     } else if (stat == ADXSJD_STAT_ERROR) {
         adxt->stat = ADXT_STAT_ERROR;
     }
+}
+
+/* Returns the function that was set before. The name is inferred. (PS2 0x148D50) */
+ADXT_ENDDECINFO_FUNC ADXT_SetCbEndDecInfo(ADXT_ENDDECINFO_FUNC func) {
+    ADXT_ENDDECINFO_FUNC old;
+
+    old = adxt_enddecinfo_cbfn;
+    adxt_enddecinfo_cbfn = func;
+    return old;
 }
 
 /* ADXT_STAT_PREP: starts the output when it has enough samples, when it has no room for another

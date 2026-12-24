@@ -477,6 +477,11 @@ void ADXB_SetExtString(ADXB adxb, const Char8 *str) {
     adxb->key[2] = ka;
 }
 
+/* The keys for every handle without keys of its own. (PS2 0x1354F8) */
+void ADXB_SetDefExtString(const Char8 *str) {
+    SKG_GenerateKey(str, strlen(str), &adxb_def_k0, &adxb_def_km, &adxb_def_ka);
+}
+
 /* The keys of a file: before version 4.00 there are none, version 4.08 has those of the handle, and
  * from 4.10 on they are made from the number of samples. */
 static Sint32 adxb_get_key(ADXB adxb, Uint8 major, Uint8 minor, Sint32 nsmpl, Sint16 *k0,

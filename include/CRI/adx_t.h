@@ -135,6 +135,9 @@ CHECK_SIZEOF(ADX_TALK, 0xC4);
 
 typedef ADX_TALK *ADXT;
 
+/* Called when a player has read the header of its sound (ADXT_SetCbEndDecInfo). */
+typedef void (*ADXT_ENDDECINFO_FUNC)(ADXT adxt, Sint32 sfreq, Sint32 nch, Sint32 nsmpl);
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -150,6 +153,11 @@ extern Sint32 adxt_vsync_cnt;
 void ADXT_Init(void);
 void ADXT_Finish(void);
 
+/* adx_stmc.c */
+void ADXT_SetupRtimeNumStm(Sint32 num);
+void ADXT_SetupNrmlNumStm(Sint32 num);
+void ADXT_SetNumRetry(Sint32 num);
+
 /* adx_tlk.c, adx_fsvr.c */
 void ADXT_ExecServer(void);
 void ADXT_ExecFsSvr(void);
@@ -163,6 +171,7 @@ void adxt_start_sj(ADXT adxt, SJ sj);
 void ADXT_SetLnkSw(ADXT adxt, Sint32 sw);
 void ADXT_Destroy(ADXT adxt);
 Sint32 ADXT_GetStat(ADXT adxt);
+void ADXT_SetTimeMode(Sint32 mode);
 Sint32 ADXT_GetNumChan(ADXT adxt);
 Sint32 ADXT_GetSfreq(ADXT adxt);
 Sint32 ADXT_GetOutPan(ADXT adxt, Sint32 ch);
@@ -172,6 +181,7 @@ void ADXT_SetOutPan(ADXT adxt, Sint32 ch, Sint32 pan);
 void ADXT_SetTranspose(ADXT adxt, Sint32 transps, Sint32 detune);
 void ADXT_GetTranspose(ADXT adxt, Sint32 *transps, Sint32 *detune);
 void adxt_start_stm(ADXT adxt, void *fname, void *dir, Sint32 ofst, Sint32 nsct);
+void ADXT_SetEosSct(Sint32 sct);
 ADXT ADXT_Create(Sint32 maxnch, void *work, Sint32 worksize);
 void ADXT_StartSj(ADXT adxt, SJ sj);
 Sint32 ADXT_GetNumSmpl(ADXT adxt);
@@ -242,6 +252,7 @@ void adxt_eos_entry(void *obj);
 void adxt_set_outpan(ADXT adxt);
 void adxt_nlp_trap_entry(void *obj);
 void adxt_stat_decinfo(ADXT adxt);
+ADXT_ENDDECINFO_FUNC ADXT_SetCbEndDecInfo(ADXT_ENDDECINFO_FUNC func);
 void adxt_stat_prep(ADXT adxt);
 void adxt_stat_playing(ADXT adxt);
 void adxt_stat_decend(ADXT adxt);
