@@ -29,7 +29,7 @@
 #include "CRI/sud.h"
 
 /* Converts the part (x, y, width, height) of the player frame into buf with the converter cnvfn
- * (registered with SFX_SetCnvFn first), the way the converter library's frame conversion
+ * (registered with SFX_SetCnvFrmCbFunc first), the way the converter library's frame conversion
  * entries do. */
 void fn_80403520(MWPLY mwply, MWS_FRM *frm, Uint8 *buf, SFX_CNVFN cnvfn, Sint32 x, Sint32 y,
                  Sint32 width, Sint32 height) {
@@ -39,9 +39,9 @@ void fn_80403520(MWPLY mwply, MWS_FRM *frm, Uint8 *buf, SFX_CNVFN cnvfn, Sint32 
 
     sfx = mwply->sfx;
     MWSFSFX_CnvFrmInfToSfx(mwply, frm, &src);
-    sfxcnv_MakeDstFrm(sfx, &src, buf, &dst, x, y, width, height);
-    SFX_SetCnvFn(sfx, cnvfn);
-    sfxcnv_ChkCompoByCbFunc(sfx, &src, &dst);
+    SFX_MakeCftDstBuf(sfx, &src, buf, &dst, x, y, width, height);
+    SFX_SetCnvFrmCbFunc(sfx, cnvfn);
+    SFX_CnvFrmByCbFunc(sfx, &src, &dst);
 }
 
 /* Converts the whole player frame into buf with cnvfn. */
@@ -250,7 +250,7 @@ void MWSFSFX_SetOutBufSize(MWPLY mwply, Sint32 width, Sint32 height) {
     }
     sfx = mwply->sfx;
     SFX_SetOutBufSize(sfx, width, height);
-    SFX_SetColAdj(sfx, 0);
+    SFX_SetUnitWidth(sfx, 0);
 }
 
 /* Matching workaround: stand-in, as above, for mwPlyFxGetOutBufPitchHeight. */
@@ -295,7 +295,7 @@ static inline Sint32 mwsfsfx_GetFrmFxType(MWPLY mwply, MWS_FRM *frm) {
     Sint32 fxtype;
 
     if (mwply->sfhinf[idx].valid != 1) {
-        fxtype = SFX_COMPO_YCC420PLN;
+        fxtype = SFX_COMPO_OPAQ;
     } else {
         fxtype = mwply->sfhinf[idx].fxtype;
     }
@@ -406,7 +406,7 @@ void MWSFSFX_CnvFrmInfToSfx(MWPLY mwply, MWS_FRM *frm, SFX_SRCFRM *src) {
         MWSFSVM_Error(mwsfsfx_msg_pic_struct);
         break;
     }
-    src->picture_structure = val;
+    src->frmdetail.picture_structure = val;
     val = 1;
     switch (mwply->chroma_format) {
     case 1:
@@ -422,10 +422,10 @@ void MWSFSFX_CnvFrmInfToSfx(MWPLY mwply, MWS_FRM *frm, SFX_SRCFRM *src) {
         MWSFSVM_Error(mwsfsfx_msg_chroma_format);
         break;
     }
-    src->chroma_format = val;
-    src->progressive_frame = mwply->progressive_frame;
-    src->top_field_first = mwply->top_field_first;
-    src->repeat_first_field = mwply->repeat_first_field;
+    src->frmdetail.chroma_format = val;
+    src->frmdetail.progressive_frame = mwply->progressive_frame;
+    src->frmdetail.top_field_first = mwply->top_field_first;
+    src->frmdetail.repeat_first_field = mwply->repeat_first_field;
     val = 1;
     switch (mwply->chromapos_h) {
     case 0:
@@ -438,7 +438,7 @@ void MWSFSFX_CnvFrmInfToSfx(MWPLY mwply, MWS_FRM *frm, SFX_SRCFRM *src) {
         MWSFSVM_Error(mwsfsfx_msg_chromapos);
         break;
     }
-    src->chromapos_h = val;
+    src->frmdetail.chromapos_h = val;
     val = 1;
     switch (mwply->chromapos_v) {
     case 0:
@@ -451,7 +451,7 @@ void MWSFSFX_CnvFrmInfToSfx(MWPLY mwply, MWS_FRM *frm, SFX_SRCFRM *src) {
         MWSFSVM_Error(mwsfsfx_msg_chromapos);
         break;
     }
-    src->chromapos_v = val;
+    src->frmdetail.chromapos_v = val;
     src->usrdat = frm->sudat;
     src->usrsiz = frm->sud_size;
     ccs = mwsfsfx_IsFrmHdrCcs(mwply, frm);
@@ -462,14 +462,14 @@ void MWSFSFX_CnvFrmInfToSfx(MWPLY mwply, MWS_FRM *frm, SFX_SRCFRM *src) {
             ccs = FALSE;
         }
     }
-    src->field_0x90 = ccs;
-    src->field_0x94 = mwsfsfx_GetFrmFxType(mwply, frm);
+    src->coladj = ccs;
+    src->fxtype = mwsfsfx_GetFrmFxType(mwply, frm);
     if (mwply->compo_fix == 0) {
         compo = mwsfsfx_GetFrmFxType(mwply, frm);
         if (compo != -1) {
             mwply->compo = compo;
         } else {
-            mwply->compo = SFX_COMPO_YCC420PLN;
+            mwply->compo = SFX_COMPO_OPAQ;
         }
     }
     SFX_SetCompoMode(mwply->sfx, mwply->compo);

@@ -82,17 +82,17 @@ static inline Sint32 mwsffrm_AnalyFxType(SFH sfh) {
     Sint32 fxtype;
 
     if (SFH_AnlyFtrFxType(sfh, MWSFFRM_VID_STMID, &type) != TRUE) {
-        return SFX_COMPO_YCC420PLN;
+        return SFX_COMPO_OPAQ;
     }
     switch (type) {
     case 1:
-        fxtype = SFX_COMPO_YCC420PLN_UPHALF;
+        fxtype = SFX_COMPO_ALPHFULL;
         break;
     case 3:
-        fxtype = SFX_COMPO_0x51;
+        fxtype = SFX_COMPO_ALPH3110;
         break;
     case 6:
-        fxtype = SFX_COMPO_0x61;
+        fxtype = SFX_COMPO_ALPH3211;
         break;
     case 0:
     case 2:
@@ -101,7 +101,7 @@ static inline Sint32 mwsffrm_AnalyFxType(SFH sfh) {
     case 7:
     case 8:
     default:
-        fxtype = SFX_COMPO_YCC420PLN;
+        fxtype = SFX_COMPO_OPAQ;
         break;
     }
     return fxtype;
@@ -167,7 +167,7 @@ void MWSFFRM_InitSfhInfTable(MWPLY mwply) {
         mwply->sfhinf[i].no = 0;
         mwply->sfhinf[i].ccs = 0;
         mwply->sfhinf[i].maxfrm = 0;
-        mwply->sfhinf[i].fxtype = SFX_COMPO_YCC420PLN;
+        mwply->sfhinf[i].fxtype = SFX_COMPO_OPAQ;
     }
 }
 

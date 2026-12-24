@@ -1,8 +1,7 @@
 #ifndef CRI_CFT_H
 #define CRI_CFT_H
 
-/* CRI Sofdec colour format transforms (cftcoladj.c, cftfx.c, cftyp422_ppc.c) and their library init
- * (cft_lib.c). */
+/* CRI CFT (cft_lib.c, cftcoladj.c, cftfx.c, cftyp422_ppc.c): the conversion of colours. */
 #include "CRI/cri_xpt.h"
 #include "CRI/sfx.h"
 #include "layout_check.h"
@@ -46,27 +45,20 @@ typedef struct {
 CHECK_SIZEOF(CFT_ARGBENT, 0x10);
 
 /* cftcoladj.c */
-void CFT_MakeInverseMtx3D(Float32 *m, Float32 *inv);
 void CFT_MakeInvConvTableCustom(Uint8 *ytbl, Uint8 *cbtbl, Uint8 *crtbl);
+void CFT_MakeInverseMtx3D(Float32 *m, Float32 *inv);
 
 /* cft_lib.c */
-void CFT_Finish(void); /* name inferred: the counterpart of CFT_Init */
-void CFT_Init(void);   /* name inferred: the library start called from SFX_Init */
+void CFT_Init(void);
+void CFT_Finish(void);
 
 /* cftyp422_ppc.c */
-void CFT_MakeArgb8888Alp3211Tbl(void *tbl, Uint8 alp0, Uint8 alp1, Uint8 alp2);
-void CFT_MakeArgb8888Alp3110Tbl(void *tbl, Uint8 alp0, Uint8 alp1, Uint8 alp2);
-void CFT_MakeArgb8888AlpLumiTbl(Sint32 mode, Sint32 lo, Sint32 hi, void *tbl);
-/* The paired-single converters called by CFT_Ycc420plnToArgb8888: the one that takes the
- * conversion table and the plain one. tbl has the type of SFX_CNVARG.tbl, which is
- * shared with the byte-sized A256 user table; for this converter it holds the CFT_ARGBENT entries
- * built by the table makers above. */
-void cnvDynamicYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *dst,
-                                   const Uint8 *tbl);
-void cnvStaticYcc420plnToArgb8888(const CFT_YCC420PLN *src, const CFT_ARGBDST *dst);
-void CFT_Ycc420plnToArgb8888(const SFX_FRM *frm, const SFX_FRM *dstfrm, const SFX_CNVARG *arg);
 /* Fills the static YCC to RGB coefficient tables. */
 void CFT_Ycc420plnToArgb8888Init(void);
+void CFT_Ycc420plnToArgb8888(const SFX_FRM *frm, const SFX_FRM *dstfrm, const SFX_CNVARG *arg);
+void CFT_MakeArgb8888AlpLumiTbl(Sint32 mode, Sint32 lo, Sint32 hi, void *tbl);
+void CFT_MakeArgb8888Alp3110Tbl(void *tbl, Uint8 alp0, Uint8 alp1, Uint8 alp2);
+void CFT_MakeArgb8888Alp3211Tbl(void *tbl, Uint8 alp0, Uint8 alp1, Uint8 alp2);
 
 /* cftfx.c */
 void CFT_Ycc420plnToA256V(const SFX_FRM *frm, const SFX_FRM *dstfrm, const SFX_CNVARG *arg);

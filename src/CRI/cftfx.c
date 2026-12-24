@@ -1,33 +1,25 @@
-/* Sofdec colour format transforms (cftfx.c): the colour adjustment table for the ARGB8888
- * output (the RGB to YUV matrix cft_rgb_yuv_coeff inverted, through the custom inverse tables)
- * and the YCC 4:2:0 planar luma to alpha mask ("A256V") of RGBA8 4x4 tiles: the alpha bytes are
- * ANDed with the luma, directly or through a user table.
- *
- * Adapted from the RE4 GameCube decompilation of the same file. This game's library identifies
- * itself as CRI CFT/GC Ver.1.72 and adds a wrapper that takes the frame records of the SFX
- * converter.
- */
+/* CRI CFT (cftfx.c): the table of the colour adjustment for ARGB8888, and the function that limits
+ * the alpha values of a converted picture by the luma of a frame ("A256V"), directly or through the
+ * user's table. */
 #include <stddef.h>
 
 #include "CRI/cft.h"
 
 /* RGB to YUV matrix of Sofdec's own coefficients */
-Float32 cft_rgb_yuv_coeff[9] = {
+static Float32 cft_rgb_yuv_coeff[9] = {
     0.30078125f, 0.5859375f,  0.11328125f, -0.171875f,   -0.33984375f,
     0.51171875f, 0.51171875f, -0.4296875f, -0.08203125f,
 };
 
-/* .bss is laid out in reverse declaration order (-inline auto,deferred), as are the functions */
-Uint8 cft_conv_y_itbl[0x100];
-Uint8 cft_conv_u_itbl[0x100];
-Uint8 cft_conv_v_itbl[0x100];
+static Uint8 cft_conv_y_itbl[0x100];
+static Uint8 cft_conv_u_itbl[0x100];
+static Uint8 cft_conv_v_itbl[0x100];
 Float32 *cft_ptr_y_rgb;
 static Float32 *cft_ptr_cb_rgb;
-Float32 *cft_ptr_cr_rgb;
-Float32 cft_yuv_rgb_coeff[9];
-/* No function of this game uses it (its user in the file is not present); it keeps the .bss
- * layout. */
-Float32 cft_basic_ccir601[9];
+static Float32 *cft_ptr_cr_rgb;
+static Float32 cft_yuv_rgb_coeff[9];
+/* Nothing in this game uses this matrix; its function is not there. */
+static Float32 cft_basic_ccir601[9];
 
 /* One row of a 4x4 RGBA8 tile's AR half: the alpha bytes ANDed with the luma of the row, the
  * four samples read as one word through y. */
@@ -37,7 +29,7 @@ Float32 cft_basic_ccir601[9];
     (dst)[1] &= (lo) | 0x00FF00FF
 
 /* Alpha masked by the luma, without a table. */
-void cnvStaticYcc420plnToA256V(const CFT_YCC420PLN *src, const CFT_ARGBDST *dst) {
+static void cnvStaticYcc420plnToA256V(const CFT_YCC420PLN *src, const CFT_ARGBDST *dst) {
     Sint32 i;
     Sint32 j;
     Sint32 wblk = dst->width / 4;
@@ -80,8 +72,8 @@ void cnvStaticYcc420plnToA256V(const CFT_YCC420PLN *src, const CFT_ARGBDST *dst)
 
 /* Alpha masked by the luma through a user table. y walks down the four rows of a tile and then
  * back up to the next tile. */
-void cnvDynamicYcc420plnToA256UserTable(const CFT_YCC420PLN *src, const CFT_ARGBDST *dst,
-                                        const Uint8 *tbl) {
+static void cnvDynamicYcc420plnToA256UserTable(const CFT_YCC420PLN *src, const CFT_ARGBDST *dst,
+                                               const Uint8 *tbl) {
     Sint32 i;
     Sint32 j;
     Sint32 wblk = dst->width / 4;

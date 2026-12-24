@@ -1,14 +1,12 @@
-/* CRI Sofdec SFX picture user data (sfx_sud.c): the start and stop of the SUD module (sud_lib.c)
- * for the SFX library. The file name is the one that holds SFXSUD_Init in the RE4 GameCube
- * decompilation; only SFXSUD_Init and SFXSUD_Finish are linked in this game.
+/* CRI SFX (sfx_sud.c): starts and ends the library for the user data of the pictures (sud_lib.c).
  */
 #include "CRI/sfx.h"
 #include "CRI/sud.h"
 
-void SFXSUD_Finish(void) {
-    SUD_Finish();
-}
-
 void SFXSUD_Init(void) {
     SUD_Init();
+}
+
+void SFXSUD_Finish(void) {
+    SUD_Finish();
 }
