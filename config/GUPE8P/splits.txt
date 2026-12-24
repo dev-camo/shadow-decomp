@@ -530,6 +530,7 @@ Game/TOneFileAsyncManager.cpp:
 Game/TPerfomance.cpp:
 	.text       start:0x8004DEDC end:0x8004DFB0
 	.ctors      start:0x804A9C28 end:0x804A9C2C
+	.bss        start:0x80573B78 end:0x80573BB8
 	.sbss       start:0x805EE1A8 end:0x805EE1C8
 
 Game/Render.cpp:

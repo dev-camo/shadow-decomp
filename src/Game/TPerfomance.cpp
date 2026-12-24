@@ -8,6 +8,8 @@
 
 float g_unclampedFrameTime;
 
+UnkTiming_80573B78 lbl_80573B78[2];
+
 /* The release builds initialize these display settings but never read them.
  * Their names are inferred from their types and initial values. */
 static UnkPoint_80272EDC<int> s_position = UnkPoint_80272EDC<int>(0x16E, 0);
