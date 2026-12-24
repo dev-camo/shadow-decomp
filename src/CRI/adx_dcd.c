@@ -1,228 +1,138 @@
-/* CRI ADX header / info decoding (adx_dcd.c): the 0x8000 header block, its AINF / loop / delay
- * extensions, the 0x8001 footer, the info code scan for linked files and the second-order
- * prediction coefficients of the encoder cut-off (MSL inline sqrt / sqrtf / fpclassify).
- *
- * Bodies adapted from the RE4 GameCube decompilation of the same file.
- * adx_GetVer is inlined into its callers; the linker strips its out-of-line copy.
- */
+/* CRI ADX (adx_dcd.c): reads the header of ADX data with its records (loop, first samples, AINF)
+ * and the codes between linked files, and calculates the coefficients for the prediction. */
 #include <string.h>
 #include <math.h>
 
 #include "CRI/adx_dcd.h"
 
-#define ADX_LD16(p) (((p)[0] << 8) | (p)[1])
-#define ADX_LD32(p) (((p)[0] << 24) | ((p)[1] << 16) | ((p)[2] << 8) | (p)[3])
-#define ADX_HDR 0x8000
-#define ADX_FOOTER 0x8001
-#define ADX_AINF 0x41494E46
+/* big-endian numbers in the bytes of a header */
+#define ADX_LD16(p) ((((Uint8 *)(p))[0] << 8) | ((Uint8 *)(p))[1])
+#define ADX_LD32(p)                                                                                \
+    ((((Uint8 *)(p))[0] << 24) | (((Uint8 *)(p))[1] << 16) | (((Uint8 *)(p))[2] << 8) |            \
+     ((Uint8 *)(p))[3])
 
-/* MSL math.h inline sqrt (double): three Newton steps on the reciprocal square root estimate */
-static inline double adx_sqrt(double x) {
-    const double _half = .5;
-    const double _three = 3.0;
+/* Second-order prediction coefficients (12-bit fixed point) of the ADX high-pass for a cut-off
+ * frequency of `cof` Hz at `sfreq`: k0 = 2r, k1 = -r^2 with r from the cosine of the normalised
+ * cut-off. */
+void ADX_GetCoefficient(Sint32 cof, Sint32 sfreq, Sint16 *k0, Sint16 *k1) {
+    Float32 z;
+    Float32 a;
+    Float32 b;
+    Float32 d;
+    Float32 r;
 
-    if (x > 0.0) {
-        double guess = __frsqrte(x);
-        guess = _half * guess * (_three - guess * guess * x);
-        guess = _half * guess * (_three - guess * guess * x);
-        guess = _half * guess * (_three - guess * guess * x);
-        return x * guess;
-    } else if (x == 0.0) {
-        return 0.0;
-    } else if (x < 0.0) {
-        return NAN;
-    }
-    return x;
+    z = (Float32)cos(6.2831855f * (Float32)cof / (Float32)sfreq);
+    a = sqrtf(2.0f) - z;
+    b = sqrtf(2.0f) - 1.0f;
+    d = sqrtf((a + b) * (a - b));
+    r = (a - d) / b;
+    *k0 = (Sint16)(4096.0f * (2.0f * r));
+    *k1 = (Sint16)(4096.0f * (-r * r));
 }
 
-/* MSL fpclassify for floats (inlined into adx_sqrtf's NaN check). */
-static inline long adx_fpclassifyf(float x) {
-    switch ((*(unsigned long *)&x) & 0x7f800000) {
-    case 0x7f800000:
-        if ((*(unsigned long *)&x) & 0x007fffff) {
-            return FP_NAN;
+/* Finds the first 0x8000 header word at an even offset: stores the length of the bytes in front of
+ * it in *dlen and returns 0, or stores 0 and returns -1 when there is none. */
+Sint32 ADX_ScanInfoCode(Sint8 *ibuf, Sint32 ibuflen, Sint16 *dlen) {
+    Sint32 ptr;
+    Sint32 minptr;
+
+    minptr = 0x7FFFFFFF;
+    for (ptr = 0; ptr < ibuflen - 1; ptr += 2) {
+        if (*(Uint16 *)&ibuf[ptr] == ADX_HDR) {
+            minptr = (ptr < minptr) ? ptr : minptr;
+            break;
         }
-        return FP_INFINITE;
-    case 0:
-        if ((*(unsigned long *)&x) & 0x007fffff) {
-            return FP_SUBNORMAL;
-        }
-        return FP_ZERO;
-    default:
-        return FP_NORMAL;
     }
+    if (minptr != 0x7FFFFFFF) {
+        *dlen = minptr;
+        return 0;
+    }
+    *dlen = 0;
+    return -1;
 }
 
-/* MSL inline sqrtf: three Newton steps on __frsqrte; NaN for negative or NaN input. */
-static inline float adx_sqrtf(float x) {
-    const double _half = .5;
-    const double _three = 3.0;
-
-    if (x > 0.0f) {
-        double guess = __frsqrte((double)x);
-        guess = _half * guess * (_three - guess * guess * x);
-        guess = _half * guess * (_three - guess * guess * x);
-        guess = _half * guess * (_three - guess * guess * x);
-        return (float)(x * guess);
-    } else if (x < 0.0) {
-        return NAN;
-    } else if (adx_fpclassifyf(x) == FP_NAN) {
-        return NAN;
-    }
-    return x;
-}
-
-/* header block length rounded to the block alignment (with / without the loop extension) */
-Sint32 ADX_CalcHdrInfoLen(Sint32 loop, Sint32 infolen, Sint32 ofst, Sint32 align) {
-    if (loop == 0) {
-        return (0x1B + infolen + strlen("(c)CRI") + ofst + align) / align * align - ofst;
-    }
-    return (0x33 + infolen + strlen("(c)CRI") + ofst + align) / align * align - ofst;
-}
-
-/* Parses an ADX end code (0x8001) block: *ofst = its length (padding + 4), stored before the
- * 4 is added. -1 if fewer than 16 bytes, -2 if not an end code. */
-Sint32 ADX_DecodeFooter(Uint8 *data, Sint32 len, Sint16 *ofst) {
-    if (len < 0x10) {
+/* Parses the fixed 16-byte ADX header: header length (offset field + 4), encoding type, block size
+ * in bytes, bits per sample, channels, sampling rate, total samples and the derived samples per
+ * block. -1 short, -2 not 0x8000. */
+Sint32 ADX_DecodeInfo(Sint8 *ibuf, Sint32 ibuflen, Sint16 *dlen, Sint8 *code, Sint8 *bps,
+                      Sint8 *blksize, Sint8 *nch, Sint32 *sfreq, Sint32 *total_nsmpl,
+                      Sint32 *nsmpl_blk) {
+    if (ibuflen < 0x10) {
         return -1;
     }
-    if (*(Uint16 *)data != ADX_FOOTER) {
+    if ((Uint16)ADX_LD16(ibuf) != ADX_HDR) {
         return -2;
     }
-    *ofst = *(Sint16 *)(data + 2);
-    *ofst += 4;
+    *dlen = ADX_LD16(ibuf + 2) + 4;
+    *code = ibuf[4];
+    *blksize = ibuf[5];
+    *bps = ibuf[6];
+    *nch = ibuf[7];
+    *sfreq = ADX_LD32(ibuf + 8);
+    *total_nsmpl = ADX_LD32(ibuf + 12);
+    if (*bps == 0) {
+        *nsmpl_blk = 0;
+    } else {
+        *nsmpl_blk = (*blksize - 2) * 8 / *bps;
+    }
     return 0;
 }
 
-/* header check, then the header version byte (0x12) and the byte after it (0x13) */
-static Sint32 adx_GetVer(Uint8 *data, Sint32 len, Uint8 *major, Uint8 *minor) {
-    if (len < 0x14) {
+/* The encoder's high-pass cut-off frequency (Hz) at offset 0x10, used to derive the prediction
+ * coefficients. */
+Sint32 ADX_DecodeInfoExADPCM2(Sint8 *ibuf, Sint32 ibuflen, Sint16 *cof) {
+    if (ibuflen < 0x12) {
         return -1;
     }
-    if (*(Uint16 *)data != ADX_HDR) {
+    if (*(Uint16 *)ibuf != ADX_HDR) {
         return -2;
     }
-    if (*(Sint16 *)(data + 2) < 0x10) {
+    if (*(Sint16 *)&ibuf[2] < 0xE) {
         return -1;
     }
-    *major = data[0x12];
-    *minor = data[0x13];
+    *cof = *(Uint16 *)&ibuf[0x10];
     return 0;
 }
 
-/* Extracts the AINF chunk of a header (after the loop block): its size, the 16-byte id, the default
- * output volume *a and pans b[0..1]. -1 short data, -2 no AINF. */
-Sint32 ADX_DecodeInfoAinf(Uint8 *data, Sint32 len, Sint32 *ainfsiz, void *ainf, Sint16 *a,
-                          Sint16 *b) {
+/* The version of the header (byte 0x12) and the byte behind it. Versions 3 and 4 have their loop
+ * records at different places. */
+Sint32 ADX_DecodeInfoExVer(Sint8 *ibuf, Sint32 ibuflen, Uint8 *ver, Uint8 *rev) {
+    if (ibuflen < 0x14) {
+        return -1;
+    }
+    if (*(Uint16 *)ibuf != ADX_HDR) {
+        return -2;
+    }
+    if (*(Sint16 *)&ibuf[2] < 0x10) {
+        return -1;
+    }
+    *ver = *(Uint8 *)&ibuf[0x12];
+    *rev = *(Uint8 *)&ibuf[0x13];
+    return 0;
+}
+
+/* The last two samples in front of the data for both channels; 0 before version 4. */
+Sint32 ADX_DecodeInfoExIdly(Sint8 *ibuf, Sint32 ibuflen, Sint16 *idly, Sint16 *idly2) {
     Uint8 ver;
-    Uint8 minor;
-    Sint32 err;
-    Sint32 need;
-    Sint32 ofs;
-    Uint8 *p;
+    Uint8 rev;
 
-    *ainfsiz = 0;
-    err = adx_GetVer(data, len, &ver, &minor);
-    if (err != 0) {
-        return err;
-    }
-    need = (ver == 4) ? 0x48 : 0x3C;
-    if (len < need) {
-        return -1;
-    }
-    if (*(Uint16 *)data != ADX_HDR) {
-        return -2;
-    }
-    if (*(Sint16 *)(data + 2) < need - 4) {
-        return -1;
-    }
-    ofs = 0x14;
-    if (ver == 4) {
-        ofs = 0x20;
-    }
-    /* Matching workaround: the header address is an integer sum with the offset first. MWCC emits
-     * every pointer spelling (`data + ofs`, `&data[ofs]`, `ofs + data`, `p = data; p += ofs`) as
-     * add r3,r29,r28 with the pointer first; the original has add r3,r28,r29, the operand order
-     * of an integer addition written offset first. Revisit when a pointer form with that order is
-     * found. */
-    p = (Uint8 *)((Uint32)ofs + (Uint32)data);
-    ofs += 4;
-    if (*(Sint16 *)(p + 2) != 0) {
-        ofs += 0x14;
-    }
-    if (ADX_LD32(&data[ofs]) != ADX_AINF) {
-        return -2;
-    }
-    *ainfsiz = *(Sint32 *)(data + ofs + 4);
-    memcpy(ainf, &data[ofs + 8], 16);
-    *a = *(Sint16 *)&data[ofs + 0x18];
-    b[0] = *(Sint16 *)&data[ofs + 0x1C];
-    b[1] = *(Sint16 *)&data[ofs + 0x1E];
-    return 0;
-}
-
-/* Extracts the loop block (version 3 at 0x14, version 4 at 0x20): type, count (must be 1), flag,
- * start/end in samples and in bytes. -2 when there is no single loop. */
-Sint32 ADX_DecodeInfoExLoop(Uint8 *data, Sint32 len, Sint32 *lptype, Sint16 *nloop, Sint16 *lpflg,
-                            Sint32 *lpstart, Sint32 *lpstartofst, Sint32 *lpend,
-                            Sint32 *lpendofst) {
-    Uint8 ver;
-    Uint8 minor;
-    Sint32 err;
-    Sint32 need;
-    Sint32 ofs;
-
-    *nloop = 0;
-    err = adx_GetVer(data, len, &ver, &minor);
-    if (err != 0) {
-        return err;
-    }
-    need = (ver == 4) ? 0x3C : 0x30;
-    if (len < need) {
-        return -1;
-    }
-    if (*(Uint16 *)data != ADX_HDR) {
-        return -2;
-    }
-    if (*(Sint16 *)(data + 2) < need - 4) {
-        return -1;
-    }
-    ofs = (ver == 4) ? 0x20 : 0x14;
-    *lptype = *(Sint16 *)(data + ofs);
-    *nloop = *(Sint16 *)&data[ofs + 2];
-    if (*nloop != 1) {
-        return -2;
-    }
-    *lpflg = *(Sint16 *)&data[ofs + 6];
-    *lpstart = *(Sint32 *)&data[ofs + 8];
-    *lpstartofst = *(Sint32 *)&data[ofs + 0xC];
-    *lpend = *(Sint32 *)&data[ofs + 0x10];
-    *lpendofst = *(Sint32 *)&data[ofs + 0x14];
-    return 0;
-}
-
-/* initial delay of the two channels (version 4 headers only) */
-Sint32 ADX_DecodeInfoExIdly(Uint8 *data, Sint32 len, Uint16 *idly, Uint16 *idly2) {
-    Uint8 ver;
-    Uint8 minor;
-
-    if (adx_GetVer(data, len, &ver, &minor) != 0) {
+    if (ADX_DecodeInfoExVer(ibuf, ibuflen, &ver, &rev) != 0) {
         return -1;
     }
     if (ver >= 4) {
-        if (len < 0x20) {
+        if (ibuflen < 0x20) {
             return -1;
         }
-        if (*(Uint16 *)data != ADX_HDR) {
+        if (*(Uint16 *)ibuf != ADX_HDR) {
             return -2;
         }
-        if (*(Sint16 *)(data + 2) < 0x1C) {
+        if (*(Sint16 *)&ibuf[2] < 0x1C) {
             return -1;
         }
-        idly[0] = *(Uint16 *)(data + 0x18);
-        idly2[0] = *(Uint16 *)(data + 0x1A);
-        idly[1] = *(Uint16 *)(data + 0x1C);
-        idly2[1] = *(Uint16 *)(data + 0x1E);
+        idly[0] = *(Uint16 *)&ibuf[0x18];
+        idly2[0] = *(Uint16 *)&ibuf[0x1A];
+        idly[1] = *(Uint16 *)&ibuf[0x1C];
+        idly2[1] = *(Uint16 *)&ibuf[0x1E];
     } else {
         idly2[1] = 0;
         idly[1] = 0;
@@ -232,105 +142,123 @@ Sint32 ADX_DecodeInfoExIdly(Uint8 *data, Sint32 len, Uint16 *idly, Uint16 *idly2
     return 0;
 }
 
-/* Header version byte (0x12; 3 or 4, which selects the loop/delay layout used above) and the byte
- * after it (0x13), after the usual header checks. */
-Sint32 ADX_DecodeInfoExVer(Uint8 *data, Sint32 len, Uint8 *major, Uint8 *minor) {
-    if (len < 0x14) {
+/* Reads the loop block (version 3 at 0x14, version 4 at 0x20): samples in front of the first block,
+ * number of loops, type, start and end in samples and in bytes. -2 when there is no single loop. */
+Sint32 ADX_DecodeInfoExLoop(Sint8 *ibuf, Sint32 ibuflen, Sint32 *lp_ins_nsmpl, Sint16 *nloop,
+                            Sint16 *lp_type, Sint32 *lp_spos, Sint32 *lp_sofst, Sint32 *lp_epos,
+                            Sint32 *lp_eofst) {
+    Uint8 ver;
+    Uint8 rev;
+    Sint32 err;
+    Sint32 lp_inf_len;
+    Sint32 ptr;
+
+    *nloop = 0;
+    err = ADX_DecodeInfoExVer(ibuf, ibuflen, &ver, &rev);
+    if (err != 0) {
+        return err;
+    }
+    lp_inf_len = (ver == 4) ? 0x3C : 0x30;
+    if (ibuflen < lp_inf_len) {
         return -1;
     }
-    if (*(Uint16 *)data != ADX_HDR) {
+    if (*(Uint16 *)ibuf != ADX_HDR) {
         return -2;
     }
-    if (*(Sint16 *)(data + 2) < 0x10) {
+    if (*(Sint16 *)&ibuf[2] < lp_inf_len - 4) {
         return -1;
     }
-    *major = data[0x12];
-    *minor = data[0x13];
+    ptr = 0x14;
+    if (ver == 4) {
+        ptr = 0x20;
+    }
+    *lp_ins_nsmpl = *(Sint16 *)&ibuf[ptr];
+    ptr += 2;
+    *nloop = *(Sint16 *)&ibuf[ptr];
+    ptr += 2;
+    if (*nloop != 1) {
+        return -2;
+    }
+    ptr += 2;
+    *lp_type = *(Sint16 *)&ibuf[ptr];
+    ptr += 2;
+    *lp_spos = *(Sint32 *)&ibuf[ptr];
+    ptr += 4;
+    *lp_sofst = *(Sint32 *)&ibuf[ptr];
+    ptr += 4;
+    *lp_epos = *(Sint32 *)&ibuf[ptr];
+    ptr += 4;
+    *lp_eofst = *(Sint32 *)&ibuf[ptr];
     return 0;
 }
 
-/* The encoder's high-pass cut-off frequency (Hz) at offset 0x10, used to derive the prediction
- * coefficients. */
-Sint32 ADX_DecodeInfoExADPCM2(Uint8 *data, Sint32 len, Uint16 *cutoff) {
-    if (len < 0x12) {
+/* Reads the AINF record behind the loop record: its length, 16 bytes of data, the default output
+ * volume and the panning of both channels. Returns -1 if ibuf is too short, -2 without a record. */
+Sint32 ADX_DecodeInfoAinf(Sint8 *ibuf, Sint32 ibuflen, Sint32 *ainf_len, void *ainf,
+                          Sint16 *def_outvol, Sint16 *def_pan) {
+    Uint8 ver;
+    Uint8 rev;
+    Sint32 err;
+    Sint32 inf_len;
+    Sint32 ptr;
+    Sint32 nloop;
+
+    *ainf_len = 0;
+    err = ADX_DecodeInfoExVer(ibuf, ibuflen, &ver, &rev);
+    if (err != 0) {
+        return err;
+    }
+    inf_len = (ver == 4) ? 0x48 : 0x3C;
+    if (ibuflen < inf_len) {
         return -1;
     }
-    if (*(Uint16 *)data != ADX_HDR) {
+    if (*(Uint16 *)ibuf != ADX_HDR) {
         return -2;
     }
-    if (*(Sint16 *)(data + 2) < 0xE) {
+    if (*(Sint16 *)&ibuf[2] < inf_len - 4) {
         return -1;
     }
-    *cutoff = *(Uint16 *)(data + 0x10);
+    ptr = 0x14;
+    if (ver == 4) {
+        ptr = 0x20;
+    }
+    ptr += 2;
+    nloop = *(Sint16 *)&ibuf[ptr];
+    ptr += 2;
+    if (nloop != 0) {
+        ptr += 0x14; /* the rest of the loop block is there only when there is a loop */
+    }
+    if (ADX_LD32(&ibuf[ptr]) != ADX_AINF) {
+        return -2;
+    }
+    *ainf_len = *(Sint32 *)&ibuf[ptr + 4];
+    memcpy(ainf, &ibuf[ptr + 8], 16);
+    *def_outvol = *(Sint16 *)&ibuf[ptr + 0x18];
+    def_pan[0] = *(Sint16 *)&ibuf[ptr + 0x1C];
+    def_pan[1] = *(Sint16 *)&ibuf[ptr + 0x1E];
     return 0;
 }
 
-/* Parses the fixed 16-byte ADX header: header length (offset field + 4), encoding type, block size
- * in bytes, bits per sample, channels, sampling rate, total samples and the derived samples per
- * block. -1 short, -2 not 0x8000. */
-Sint32 ADX_DecodeInfo(Uint8 *data, Sint32 len, Sint16 *hdrlen, Sint8 *fmt, Sint8 *bps,
-                      Sint8 *blksiz, Sint8 *nch, Sint32 *sfreq, Sint32 *nsmpl, Sint32 *blksmpl) {
-    if (len < 0x10) {
+/* The length of the block with the end code behind the sound: a head of 4 bytes and the filling.
+ * Returns -1 if ibuf has fewer than 16 bytes, -2 if this is no such block. */
+Sint32 ADX_DecodeFooter(Sint8 *ibuf, Sint32 ibuflen, Sint16 *dlen) {
+    if (ibuflen < 0x10) {
         return -1;
     }
-    if ((Uint16)ADX_LD16(data) != ADX_HDR) {
+    if (*(Uint16 *)ibuf != ADX_FOOTER) {
         return -2;
     }
-    *hdrlen = ADX_LD16(data + 2) + 4;
-    *fmt = data[4];
-    *blksiz = data[5];
-    *bps = data[6];
-    *nch = data[7];
-    *sfreq = ADX_LD32(data + 8);
-    *nsmpl = ADX_LD32(data + 12);
-    if (*bps == 0) {
-        *blksmpl = 0;
-    } else {
-        *blksmpl = (*blksiz - 2) * 8 / *bps;
-    }
+    *dlen = *(Sint16 *)&ibuf[2];
+    *dlen += 4;
     return 0;
 }
 
-/* Finds the first 0x8000 header word at an even offset in data (compared unsigned): stores its
- * offset in *ofst and returns 0, or stores 0 and returns -1 when there is none. */
-Sint32 ADX_ScanInfoCode(Uint8 *data, Sint32 len, Sint16 *ofst) {
-    Sint32 i;
-    Sint32 pos;
-
-    pos = 0x7FFFFFFF;
-    for (i = 0; i < len - 1; i += 2) {
-        if (*(Uint16 *)(data + i) == ADX_HDR) {
-            pos = (i < pos) ? i : pos;
-            break;
-        }
+/* Returns the length of a header behind its first ofst bytes: 0x1C bytes, or 0x34 with a loop, then
+ * infolen bytes of other records and "(c)CRI" at the end. It is rounded up so that the sound begins
+ * at a multiple of align, which must not be 0. */
+Sint32 ADX_CalcHdrInfoLen(Sint32 loop, Sint32 infolen, Sint32 ofst, Sint32 align) {
+    if (loop == 0) {
+        return (0x1B + infolen + strlen("(c)CRI") + ofst + align) / align * align - ofst;
     }
-    if (pos != 0x7FFFFFFF) {
-        *ofst = pos;
-        return 0;
-    }
-    *ofst = 0;
-    return -1;
-}
-
-/* Matching workaround: pool_data off, so each float literal of ADX_GetCoefficient is loaded with
- * its own lis/lfs pair instead of through one pooled .rodata base (with pooling the function is
- * 142 instead of 151 instructions; the unit has no other pooled data). Revisit when the
- * original's compiler flags are found. */
-#pragma pool_data off
-/* Second-order prediction coefficients (12-bit fixed point) of the ADX high-pass for `cutoff` Hz at
- * `sfreq`: c1 = 2c, c2 = -c^2 with c from the cosine of the normalised cut-off. */
-void ADX_GetCoefficient(Sint32 cutoff, Sint32 sfreq, Sint16 *c1, Sint16 *c2) {
-    Float32 z;
-    Float32 a;
-    Float32 b;
-    Float32 d;
-    Float32 c;
-
-    z = (Float32)cos(6.2831855f * (Float32)cutoff / (Float32)sfreq);
-    a = (Float32)adx_sqrt(2.0) - z;
-    b = (Float32)adx_sqrt(2.0) - 1.0f;
-    d = adx_sqrtf((a + b) * (a - b));
-    c = (a - d) / b;
-    *c1 = (Sint16)(4096.0f * (2.0f * c));
-    *c2 = (Sint16)(4096.0f * (-c * c));
+    return (0x33 + infolen + strlen("(c)CRI") + ofst + align) / align * align - ofst;
 }

@@ -1,9 +1,11 @@
-/* CRI ADX decoder output switch (adx_dcd3.c): only the mono flag survives in this executable, the
- * function that sets it is not linked. The flag is read by ADX_DecodeSte4 (adx_dcd5.c): nonzero mixes
- * both channels of a stereo stream down to mono.
- *
- * Name and place follow the RE4 GameCube decompilation, where the flag is defined by the file of
- * that name. */
+/* CRI ADX (adx_dcd3.c): the decoder in floating point. Nothing is left of it in this game but the
+ * switch that makes the decoder for stereo sound (adx_dcd5.c) mix both channels into one. */
 #include "CRI/adx_dcd.h"
 
-Sint32 adx_decode_output_mono_flag;
+Sint32 adx_decode_output_mono_flag = 0;
+
+/* Nothing in this game calls this function, so the linker dropped it. The PS2 release has nothing
+ * of this file; an unstripped PS2 binary of Sonic Heroes has the function. */
+void ADX_SetDecodeSteAsMonoSw(Sint32 flag) {
+    adx_decode_output_mono_flag = flag;
+}
