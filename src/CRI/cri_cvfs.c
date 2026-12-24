@@ -1,23 +1,12 @@
-/* CRI CVFS (virtual file system) front end (cri_cvfs.c, CVFS/GC Ver.2.39): a table of named
- * devices, a default device, file handles pairing a device table with the device's handle,
- * and the "DEV:path" name split.
+/* CRI CVFS (cri_cvfs.c, CVFS/GC Ver.2.39): the virtual file system: a table of named devices, one
+ * of them the default, and file handles that pair a device's interface with the device's own
+ * handle. A file name can begin with the device ("DEV:path").
  *
- * Source from the RE4 GameCube decompilation. Only cvFsEntryErrFunc, cvFsGetFileSize,
- * cvFsGetStat, cvFsExecServer, cvFsStopTr, cvFsReqRd, cvFsSeek, cvFsTell, cvFsClose, cvFsOpen,
- * cvFsSetDefDev, cvFsAddDev and cvFsCallUsrErrFn are kept in the game. The other public
- * functions (initialisation, volumes, directories, option functions, write and the remaining
- * queries) are stripped, so their bodies are unknown; their error messages remain in .rodata,
- * between those of the kept functions. MWCC places literals and .bss objects in order of first
- * use, so never-called stand-ins at the stripped functions' positions refer to the messages in
- * order and, in place of cvFsInit and cvFsFinish, to the .bss objects in storage order (storing
- * the addresses keeps the references).
- *
- * cvFsGetFileSize and cvFsOpen test `dev == 0` after splitting a name into the local array `dev`.
- * The test can never be true, but the game's code performs it (it compares the array's stack
- * address with 0).
- */
-#include <string.h>
+ * (sic) The functions that take a file name test `dev == NULL` after variousProc, which clears its
+ * own dev when there is no device. That does not reach them: their dev is an array, so the test can
+ * never be true. cvFsOpen and cvFsGetFileSize compare the array's address with 0. */
 #include <stdio.h>
+#include <string.h>
 
 #include "CRI/cvfs.h"
 #include "layout_check.h"
@@ -25,156 +14,361 @@
 #define CVFS_MAX_DEV 32
 #define CVFS_MAX_HN 40
 #define CVFS_NAME_LEN 0x129
-#define CVFS_DEVNAME_LEN 12
 
+/* A registered device. */
 typedef struct {
-    CVFS_IF *vtbl;                /* 0x00 */
-    Char8 name[CVFS_DEVNAME_LEN]; /* 0x04 */
-} CVFS_DEV;
-CHECK_SIZEOF(CVFS_DEV, 0x10);
+    CVFS_IF vtbl;   /* 0x00 */
+    Char8 dname[9]; /* 0x04 */
+} CVF_FS_TBL;
 
-struct CVFS_OBJ {
-    CVFS_IF *vtbl; /* 0x00 */
-    void *hn;      /* 0x04 the device's handle */
-};
-CHECK_SIZEOF(struct CVFS_OBJ, 0x8);
+CHECK_SIZEOF(CVF_FS_TBL, 0x10);
 
-CVFS_USRERRFN cvfs_errfn;
-static void *cvfs_errobj;
-Sint32 cvfs_init_cnt;
-Char8 add_dev_tmp[CVFS_NAME_LEN];
-Char8 cvfs_defdev[9];
-static CVFS_DEV cvfs_tbl[CVFS_MAX_DEV];
-CVFS_OBJ cvfs_obj[CVFS_MAX_HN];
+/* volatile: cvFsAddDev reads the pointer without using it, here and in the PS2 release. */
+const Char8 *const volatile cvfs_build = "\nCVFS/GC Ver.2.39 Build:Feb 28 2005 15:48:34\n";
 
-/* Matching workaround: volatile. The original's cvFsAddDev loads the build string pointer and
- * discards it; without volatile MWCC drops the load (cvFsAddDev 0x27C -> 0x278 bytes). Revisit when
- * the original's form of the dead load is known. */
-static const Char8 *const volatile cvfs_build = "\nCVFS/GC Ver.2.39 Build:Feb 28 2005 15:48:34\n";
+static CVF_FS_ERRFN cvfs_errfn = NULL;
+static void *cvfs_errobj = NULL;
+Sint32 cvfs_init_cnt = 0;
 
-void cvFsCallUsrErrFn(void *obj, const Char8 *msg, void *hn);
+static CVS_FS_OBJ cvfs_obj[CVFS_MAX_HN];
+static CVF_FS_TBL cvfs_tbl[CVFS_MAX_DEV];
+static Char8 cvfs_defdev[9];
+static Char8 add_dev_tmp[CVFS_NAME_LEN];
 
-/* Matching workaround: stand-in for the stripped cvFsInit and cvFsFinish. The body is not the
- * original's. It refers to the .bss objects up to cvfs_defdev in storage order before any other
- * code does; storing the addresses keeps the references. Without it the .bss objects land in the
- * first-reference order of the surviving functions and the code that pools their addresses changes
- * (measured by compiling without it). Revisit when the stripped code is known. */
-static void cvfs_BssOrder(void **out) {
-    out[0] = &cvfs_errfn;
-    out[1] = &cvfs_errobj;
-    out[2] = &cvfs_init_cnt;
-    out[3] = add_dev_tmp;
-    out[4] = cvfs_defdev;
-}
+static CVFS_IF addDevice(Char8 *devname, CVF_FS_VTBLFN func);
+static CVFS_IF getDevice(const Char8 *devname);
+static void toUpperStr(Char8 *src);
+static Bool isExistDev(const Char8 *devname, Sint32 len);
+static CVFS_IF variousProc(Char8 *dev, Char8 *path, const Char8 *fname);
+static void *allocCvFsHn(void);
+static void releaseCvFsHn(CVFS cvfs);
+static void getDefDev(Char8 *dev);
+static Sint32 isNeedDevName(const Char8 *devname);
+static void addDevName(const Char8 *devname, Char8 *path);
 
-/* the user error callback */
-static void cvfs_Error(const Char8 *msg) {
-    if (cvfs_errfn != 0) {
-        cvfs_errfn(cvfs_errobj, msg, 0);
+/* The devices' error callback: calls the user's. */
+void cvFsCallUsrErrFn(void *obj, const Char8 *msg, void *hndl) {
+    if (cvfs_errfn != NULL) {
+        cvfs_errfn(cvfs_errobj, msg, hndl);
     }
 }
 
-/* upper-case a name (in place) */
-static void cvfs_StrUpr(Char8 *s) {
-    Uint32 i;
-    Uint32 n;
-    Char8 *p;
-
-    n = strlen(s) + 1;
-    p = s;
-    for (i = 0; i < n; i++) {
-        if (*p >= 'a' && *p <= 'z') {
-            *p = *p - 0x20;
-        }
-        p++;
-    }
+/* (PS2 0x149EC8) */
+void cvFsError(const Char8 *msg) {
+    cvFsCallUsrErrFn(&cvfs_errobj, msg, NULL);
 }
 
-/* is the name a registered device (its first `len` characters) */
-static Sint32 cvfs_IsExistDev(const Char8 *name, Sint32 len) {
+/* Clears the handles and the devices at the first call. (PS2 0x149EF0) */
+void cvFsInit(void) {
     Sint32 i;
-    CVFS_DEV *dev;
 
-    for (i = 0; i < CVFS_MAX_DEV; i++) {
-        dev = &cvfs_tbl[i];
-        if (strncmp(name, dev->name, len) == 0) {
-            return 1;
+    if (cvfs_init_cnt == 0) {
+        for (i = 0; i < CVFS_MAX_HN; i++) {
+            cvfs_obj[i].vtbl = NULL;
+            cvfs_obj[i].obj = NULL;
         }
+        for (i = 0; i < CVFS_MAX_DEV; i++) {
+            cvfs_tbl[i].dname[0] = '\0';
+        }
+        memset(cvfs_defdev, 0, sizeof(cvfs_defdev));
+        cvfs_defdev[0] = '\0';
     }
-    return 0;
+    cvfs_init_cnt++;
 }
 
-/* Compare only the supplied name's length. A prefix selects the first matching entry. If
- * fallback supplies an empty default, the zero-length comparison selects the first slot. */
-static CVFS_IF *cvfs_SearchDev(const Char8 *name) {
+/* Closes the open files and removes the devices when the last user has finished. (PS2 0x149FB8) */
+void cvFsFinish(void) {
+    Sint32 i;
+
+    if (--cvfs_init_cnt == 0) {
+        for (i = 0; i < CVFS_MAX_HN; i++) {
+            if (cvfs_obj[i].vtbl != NULL) {
+                cvfs_obj[i].vtbl->Close(cvfs_obj[i].obj);
+            }
+            cvfs_obj[i].vtbl = NULL;
+            cvfs_obj[i].obj = NULL;
+        }
+        for (i = 0; i < CVFS_MAX_DEV; i++) {
+            cvfs_tbl[i].dname[0] = '\0';
+        }
+        memset(cvfs_defdev, 0, sizeof(cvfs_defdev));
+        cvfs_defdev[0] = '\0';
+    }
+}
+
+/* Registers the device whose interface vtblfn returns, and points its error callback at
+ * cvFsCallUsrErrFn. init_prm is not used. ADXGC_SetupDvdFs registers "MFS" and "GCD". */
+void cvFsAddDev(Char8 *devname, CVF_FS_VTBLFN vtblfn, void *init_prm) {
+    CVFS_IF vtbl;
+
+    cvfs_build;
+    if (devname == NULL) {
+        cvFsError("cvFsAddDev #1:illegal device name");
+        return;
+    }
+    if (vtblfn == NULL) {
+        cvFsError("cvFsAddDev #2:illegal I/F func name");
+        return;
+    }
+    vtbl = addDevice(devname, vtblfn);
+    if (vtbl == NULL) {
+        cvFsError("cvFsAddDev #3:failed added a device");
+        return;
+    }
+    if (vtbl->EntryErrFunc != NULL) {
+        vtbl->EntryErrFunc(cvFsCallUsrErrFn, NULL);
+    }
+}
+
+/* Puts the device into the table unless its name is already there. NULL when the table is full. */
+static CVFS_IF addDevice(Char8 *devname, CVF_FS_VTBLFN func) {
+    CVFS_IF vtbl;
+    Sint32 i;
+
+    toUpperStr(devname);
+    vtbl = func();
+    if (getDevice(devname) != NULL) {
+        return vtbl;
+    }
+    for (i = 0; i < CVFS_MAX_DEV; i++) {
+        if (cvfs_tbl[i].dname[0] == '\0') {
+            break;
+        }
+    }
+    if (i == CVFS_MAX_DEV) {
+        return NULL;
+    }
+    cvfs_tbl[i].vtbl = vtbl;
+    memcpy(cvfs_tbl[i].dname, devname, strlen(devname) + 1);
+    return vtbl;
+}
+
+/* Compares only as many characters as devname has: a shorter name finds the first device that
+ * begins with it, and an empty name the first entry. */
+static CVFS_IF getDevice(const Char8 *devname) {
     Uint32 i;
     Sint32 len;
 
-    len = strlen(name);
+    len = strlen(devname);
     for (i = 0; i < CVFS_MAX_DEV; i++) {
-        if (strncmp(name, cvfs_tbl[i].name, len) == 0) {
+        if (strncmp(devname, cvfs_tbl[i].dname, len) == 0) {
             return cvfs_tbl[i].vtbl;
         }
     }
-    return 0;
+    return NULL;
 }
 
-/* the device's option function (fnid 100: the device wants the "DEV:path" form) */
-static Sint32 cvfs_OptFn(CVFS_IF *vtbl, void *hn, Sint32 fnid, Sint32 a, Sint32 b) {
-    Sint32 ret;
+static void toUpperStr(Char8 *src) {
+    Uint32 i;
+    Uint32 len;
 
-    if (vtbl == 0) {
-        ret = 0;
-    } else if (vtbl->OptFn != 0) {
-        ret = vtbl->OptFn(hn, fnid, a, b);
-    } else {
-        ret = 0;
+    len = strlen(src) + 1;
+    for (i = 0; i < len; i++) {
+        if (src[i] >= 'a' && src[i] <= 'z') {
+            src[i] = src[i] - 0x20;
+        }
     }
-    return ret;
 }
 
-/* "DEV:path" -> upper-cased device name and path (a one-character device is a drive letter and
- * stays in the path; no ':' means no device) */
-static inline void cvfs_SplitFname(const Char8 *fname, Char8 *dev, Char8 *path) {
+/* (PS2 0x14A320) */
+void cvFsDelDev(const Char8 *devname) {
+    Uint32 i;
+    Sint32 len;
+
+    if (devname == NULL) {
+        cvFsError("cvFsDelDev #1:illegal device name");
+        return;
+    }
+    len = strlen(devname);
+    for (i = 0; i < CVFS_MAX_DEV; i++) {
+        if (strncmp(devname, cvfs_tbl[i].dname, len) == 0) {
+            cvfs_tbl[i].dname[0] = '\0';
+            return;
+        }
+    }
+}
+
+/* Sets the device for names without a "DEV:" prefix; "GCD" in this game. An empty name means that
+ * there is none. */
+void cvFsSetDefDev(Char8 *devname) {
+    Sint32 len;
+
+    if (devname == NULL) {
+        cvFsError("cvFsSetDefDev #1:illegal device name");
+        return;
+    }
+    len = strlen(devname);
+    if (len == 0) {
+        cvfs_defdev[0] = '\0';
+        return;
+    }
+    toUpperStr(devname);
+    if (isExistDev(devname, len) == TRUE) {
+        memcpy(cvfs_defdev, devname, len + 1);
+    } else {
+        cvFsError("cvFsSetDefDev #2:unknown device name");
+    }
+}
+
+static Bool isExistDev(const Char8 *devname, Sint32 len) {
+    Sint32 i;
+
+    for (i = 0; i < CVFS_MAX_DEV; i++) {
+        if (strncmp(devname, cvfs_tbl[i].dname, len) == 0) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+/* (PS2 0x14A540) */
+Char8 *cvFsGetDefDev(void) {
+    return cvfs_defdev;
+}
+
+/* Finds the interface for a name that getDevName has split. An empty device name stands for the
+ * default device. If the device is unknown, the default device gets the whole name as the path.
+ *
+ * Matching workaround: `dev = NULL` is inferred. Compilers drop it, so no release shows it, but it
+ * explains the test in the callers, and with it dev stays in a register in cvFsOpen and
+ * cvFsGetFileSize, as in the original; without it 52 and 71 of their instructions differ. To be
+ * looked at again when a build of the library without optimization turns up. */
+static CVFS_IF variousProc(Char8 *dev, Char8 *path, const Char8 *fname) {
+    CVFS_IF vtbl;
+
+    if (dev[0] == '\0') {
+        getDefDev(dev);
+        if (dev[0] == '\0') {
+            dev = NULL;
+            return NULL;
+        }
+    }
+    addDevName(dev, path);
+    vtbl = getDevice(dev);
+    if (vtbl == NULL) {
+        getDefDev(dev);
+        vtbl = getDevice(dev);
+        if (vtbl == NULL) {
+            return NULL;
+        }
+        strcpy(path, fname);
+    }
+    return vtbl;
+}
+
+/* Opens a file and returns its handle, NULL on error. */
+CVFS cvFsOpen(const Char8 *fname, void *prm, CVE_FS_OP op_mode) {
+    Char8 dev[CVFS_NAME_LEN];
+    Char8 path[CVFS_NAME_LEN];
+    CVFS cvfs;
+
+    if (fname == NULL) {
+        cvFsError("cvFsOpen #1:illegal file name");
+        return NULL;
+    }
+    getDevName(dev, path, fname);
+    if (path[0] == '\0') {
+        cvFsError("cvFsOpen #1:illegal file name");
+        return NULL;
+    }
+    cvfs = allocCvFsHn();
+    if (cvfs == NULL) {
+        cvFsError("cvFsOpen #3:failed handle alloced");
+        return NULL;
+    }
+    cvfs->vtbl = variousProc(dev, path, fname);
+    if (dev == NULL) {
+        releaseCvFsHn(cvfs);
+        cvFsError("cvFsOpen #2:illegal device name");
+        return NULL;
+    }
+    if (cvfs->vtbl == NULL) {
+        releaseCvFsHn(cvfs);
+        cvFsError("cvFsOpen #4:device not found");
+        return NULL;
+    }
+    if (cvfs->vtbl->Open != NULL) {
+        cvfs->obj = cvfs->vtbl->Open(path, prm, op_mode);
+    } else {
+        releaseCvFsHn(cvfs);
+        cvFsError("cvFsOpen #5:vtbl error");
+        return NULL;
+    }
+    if (cvfs->obj == NULL) {
+        releaseCvFsHn(cvfs);
+        cvFsError("cvFsOpen #6:open failed");
+        return NULL;
+    }
+    return cvfs;
+}
+
+/* NULL when all handles are in use. The result is untyped: cvFsOpen has a copy of it in another
+ * register, as a conversion leaves one. */
+static void *allocCvFsHn(void) {
+    Sint32 i;
+
+    for (i = 0; i < CVFS_MAX_HN; i++) {
+        if (cvfs_obj[i].obj == NULL) {
+            break;
+        }
+    }
+    if (i == CVFS_MAX_HN) {
+        return NULL;
+    }
+    return &cvfs_obj[i];
+}
+
+static void releaseCvFsHn(CVFS cvfs) {
+    cvfs->obj = NULL;
+    cvfs->vtbl = NULL;
+}
+
+/* Splits "DEV:path" into the device name, in upper case, and the path. Without a colon there is no
+ * device name. A single letter in front of the colon is a drive and stays in the path.
+ *
+ * Matching workaround: the second loop's counter n. The PS2 release counts with one variable
+ * (`fname[j - i] = fn[j]`). Written that way, two instructions of the loop change places in
+ * cvFsOpen and cvFsGetFileSize: the compiler moves its pointer to fn[j] on right behind j, and in
+ * the original the variable of the output is moved on behind that pointer. To be looked at again
+ * when a form with one variable turns up. */
+void getDevName(Char8 *dname, Char8 *fname, const Char8 *fn) {
     Sint32 i;
     Sint32 j;
     Sint32 n;
 
-    if (fname == 0) {
+    if (fn == NULL) {
         return;
     }
     for (i = 0; i < CVFS_NAME_LEN; i++) {
-        if (fname[i] == ':' || fname[i] == '\0') {
+        if (fn[i] == ':' || fn[i] == '\0') {
             break;
         }
-        dev[i] = fname[i];
+        dname[i] = fn[i];
     }
-    if (fname[i] == '\0') {
-        dev[i] = '\0';
-        memcpy(path, dev, strlen(dev) + 1);
-        dev[0] = '\0';
+    if (fn[i] == '\0') {
+        dname[i] = '\0';
+        memcpy(fname, dname, strlen(dname) + 1);
+        dname[0] = '\0';
         return;
     }
-    dev[i] = '\0';
+    dname[i] = '\0';
     i++;
     if (i == 2) {
         i = 0;
-        dev[0] = '\0';
+        dname[0] = '\0';
     }
-    n = i;
-    for (j = i; j < CVFS_NAME_LEN; j++) {
-        if (fname[j] == '\0') {
+    for (j = i, n = i; j < CVFS_NAME_LEN; j++, n++) {
+        if (fn[j] == '\0') {
             break;
         }
-        path[n++ - i] = fname[j];
+        fname[n - i] = fn[j];
     }
-    path[n - i] = '\0';
-    cvfs_StrUpr(dev);
+    fname[n - i] = '\0';
+    toUpperStr(dname);
 }
 
-/* Copy the default name into dev, or write an empty string if there is none. The destination
- * buffer is also the return value (inferred from the inlined lookups). */
-static Char8 *cvfs_GetDefDev(Char8 *dev) {
+/* Copies the name of the default device, an empty string if there is none. */
+static void getDefDev(Char8 *dev) {
     Sint32 len;
 
     len = strlen(cvfs_defdev);
@@ -183,455 +377,681 @@ static Char8 *cvfs_GetDefDev(Char8 *dev) {
     } else {
         memcpy(dev, cvfs_defdev, len + 1);
     }
-    return dev;
 }
 
-/* Restore the device prefix for a driver that requests it through option 100. Neither MFS
- * nor GCD requests it. The name, colon, path and terminator together must fit in CVFS_NAME_LEN
- * bytes. Helper name inferred. */
-static void cvfs_AddDevName(Char8 *path, const Char8 *name) {
-    if (name == 0) {
-        name = cvfs_defdev;
+void cvFsClose(CVFS cvfs) {
+    if (cvfs == NULL) {
+        cvFsError("cvFsClose #1:handle error");
+        return;
     }
-    if (cvfs_OptFn(cvfs_SearchDev(name), 0, 100, 0, 0) == 1) {
-        strcpy(add_dev_tmp, path);
-        sprintf(path, "%s:%s", name, add_dev_tmp);
-    }
-}
-
-/* Use the default for an empty device name. The original searches again after the option
- * check. If it finds no interface, it tries the default with the entire filename as the path.
- * Helper name inferred. */
-static CVFS_IF *cvfs_ResolveDev(const Char8 *fname, Char8 *dev, Char8 *path) {
-    CVFS_IF *vtbl;
-
-    if (dev[0] == '\0') {
-        dev = cvfs_GetDefDev(dev);
-        if (dev[0] == '\0') {
-            return 0;
-        }
-    }
-    cvfs_AddDevName(path, dev);
-    vtbl = cvfs_SearchDev(dev);
-    if (vtbl == 0) {
-        vtbl = cvfs_SearchDev(cvfs_GetDefDev(dev));
-        if (vtbl == 0) {
-            return 0;
-        }
-        strcpy(path, fname);
-    }
-    return vtbl;
-}
-
-/* Matching workaround: stand-in for the stripped cvFsSetDefVol, cvFsGetVolumeInfo, cvFsDelVolume,
- * cvFsAddVolumeEx and cvFsSetCurVolume (see the file comment). The body is not the original's. No
- * surviving function uses these messages, which name functions that have no code in this unit.
- * Without it these literals are missing from .rodata (measured by compiling without it). Revisit
- * when the stripped code is known. */
-static void cvfs_RodataOrderVolumes(const Char8 **out) {
-    out[0] = "cvFsSetDefVol #1:illegal device name";
-    out[1] = "cvFsSetDefVol #2:illegal volume name";
-    out[2] = "cvFsSetDefVol #3:device not found";
-    out[3] = "cvFsGetVolumeInfo #1:illegal device name";
-    out[4] = "cvFsGetVolumeInfo #2:illegal volume name";
-    out[5] = "cvFsGetVolumeInfo #3:device not found";
-    out[6] = "cvFsDelVolume #1:illegal device name";
-    out[7] = "cvFsDelVolume #2:illegal volume name";
-    out[8] = "cvFsDelVolume #3:device not found";
-    out[9] = "cvFsAddVolumeEx #1:illegal device name";
-    out[10] = "cvFsAddVolumeEx #2:illegal volume name";
-    out[11] = "cvFsAddVolumeEx #3:illegal image handle";
-    out[12] = "cvFsAddVolumeEx #3:device not found";
-    out[13] = "cvFsSetCurVolume #1:illegal device name";
-    out[14] = "cvFsSetCurVolume #2:illegal image handle";
-    out[15] = "cvFsSetCurVolume #3:device not found";
-}
-
-/* Matching workaround: stand-in for the stripped cvFsOptFn2, cvFsOptFn1 and cvFsGetDevName. The
- * body is not the original's. No surviving function uses these messages, which name functions that
- * have no code in this unit. Without it these literals are missing from .rodata (measured by
- * compiling without it). Revisit when the stripped code is known. */
-static void cvfs_RodataOrderOptions(const Char8 **out) {
-    out[0] = "cvFsOptFn2 #1:handle error";
-    out[1] = "cvFsOptFn2 #2:vtbl error";
-    out[2] = "cvFsOptFn1 #1:handle error";
-    out[3] = "cvFsOptFn1 #2:vtbl error";
-    out[4] = "cvFsGetDevName #1:vtbl error";
-}
-
-/* Matching workaround: stand-in for the stripped cvFsDeleteFile, cvFsRemoveDir, cvFsMakeDir,
- * cvFsGetMaxByteRate, cvFsIsExistFile and cvFsChangeDir. The body is not the original's. No
- * surviving function uses these messages, which name functions that have no code in this unit.
- * Without it these literals are missing from .rodata (measured by compiling without it). Revisit
- * when the stripped code is known. */
-static void cvfs_RodataOrderFiles(const Char8 **out) {
-    out[0] = "cvFsDeleteFile #1:illegal file name";
-    out[1] = "cvFsDeleteFile #2:illegal device name";
-    out[2] = "cvFsDeleteFile #3:device not found";
-    out[3] = "cvFsDeleteFile #4:vtbl error";
-    out[4] = "cvFsRemoveDir #1:illegal directory name";
-    out[5] = "cvFsRemoveDir #2:illegal device name";
-    out[6] = "cvFsRemoveDir #3:device not found";
-    out[7] = "cvFsRemoveDir #4:vtbl error";
-    out[8] = "cvFsMakeDir #1:illegal directory name";
-    out[9] = "cvFsMakeDir #2:illegal device name";
-    out[10] = "cvFsMakeDir #3:device not found";
-    out[11] = "cvFsMakeDir #4:vtbl error";
-    out[12] = "cvFsGetMaxByteRate #1:handle error";
-    out[13] = "cvFsGetMaxByteRate #2:vtbl error";
-    out[14] = "cvFsIsExistFile #2:illegal device name";
-    out[15] = "cvFsIsExistFile #1:illegal file name";
-    out[16] = "cvFsIsExistFile #3:device not found";
-    out[17] = "cvFsIsExistFile #4:vtbl error";
-    out[18] = "cvFsChangeDir #1:illegal directory name";
-    out[19] = "cvFsChangeDir #2:illegal device name";
-    out[20] = "cvFsChangeDir #3:device not found";
-    out[21] = "cvFsChangeDir #4:vtbl error";
-}
-
-/* Matching workaround: stand-in for the stripped cvFsGetNumTr, cvFsSetSctLen, cvFsGetSctLen,
- * cvFsGetFreeSize, cvFsGetFileSizeByHndl and cvFsGetFileSizeEx. The body is not the original's. No
- * surviving function uses these messages, which name functions that have no code in this unit.
- * Without it these literals are missing from .rodata (measured by compiling without it). Revisit
- * when the stripped code is known. */
-static void cvfs_RodataOrderQueries(const Char8 **out) {
-    out[0] = "cvFsGetNumTr #1:handle error";
-    out[1] = "cvFsGetNumTr #2:vtbl error";
-    out[2] = "cvFsSetSctLen #3:handle error";
-    out[3] = "cvFsSetSctLen #4:vtbl error";
-    out[4] = "cvFsGetSctLen #1:handle error";
-    out[5] = "cvFsGetSctLen #2:vtbl error";
-    out[6] = "cvFsGetFreeSize #5:device not found";
-    out[7] = "cvFsGetFreeSize #6:vtbl error";
-    out[8] = "cvFsGetFileSizeByHndl #1:illegal file handle";
-    out[9] = "cvFsGetFileSizeEx #1:illegal file name";
-    out[10] = "cvFsGetFileSizeEx #2:illegal device name";
-    out[11] = "cvFsGetFileSizeEx #3:device not found";
-    out[12] = "cvFsGetFileSizeEx #4:vtbl error";
-}
-
-/* Installs the user error callback (func(obj, msg, hn)); ADXGC_SetupDvdFs installs
- * adxgc_err_dvd. */
-void cvFsEntryErrFunc(CVFS_USRERRFN func, void *obj) {
-    if (func == 0) {
-        cvfs_errfn = 0;
-        cvfs_errobj = 0;
+    if (cvfs->vtbl->Close != NULL) {
+        cvfs->vtbl->Close(cvfs->obj);
+        releaseCvFsHn(cvfs);
     } else {
-        cvfs_errfn = func;
-        cvfs_errobj = obj;
+        cvFsError("cvFsClose #2:vtbl error");
     }
 }
 
-/* Query the selected device. A nonempty path must resolve to a registered device unless
- * the error handler exits without returning. */
-Sint32 cvFsGetFileSize(const Char8 *fname) {
-    Char8 dev[CVFS_NAME_LEN];
-    Char8 path[CVFS_NAME_LEN];
-    CVFS_IF *vtbl;
+/* The position in sectors. */
+Sint32 cvFsTell(CVFS cvfs) {
+    Sint32 ret;
 
-    if (fname == 0) {
-        cvfs_Error("cvFsGetFileSize #1:illegal file name");
+    if (cvfs == NULL) {
+        cvFsError("cvFsTell #1:handle error");
         return 0;
     }
-    cvfs_SplitFname(fname, dev, path);
-    if (path[0] == '\0') {
-        cvfs_Error("cvFsGetFileSize #1:illegal file name");
-        return 0;
+    if (cvfs->vtbl->Tell != NULL) {
+        ret = cvfs->vtbl->Tell(cvfs->obj);
+    } else {
+        ret = 0;
+        cvFsError("cvFsTell #2:vtbl error");
     }
-    vtbl = cvfs_ResolveDev(fname, dev, path);
-    /* Original quirk: dev is the local array, so this test is always false (see the header). */
-    if (dev == 0) {
-        cvfs_Error("cvFsGetFileSize #2:illegal device name");
-    }
-    if (vtbl == 0) {
-        cvfs_Error("cvFsGetFileSize #3:device not found");
-    }
-    /* Original quirk: no return after the error above, so a null vtbl is dereferenced here. */
-    if (vtbl->GetFileSize != 0) {
-        return vtbl->GetFileSize(path);
-    }
-    cvfs_Error("cvFsGetFileSize #4:vtbl error");
-    return 0;
+    return ret;
 }
 
-/* Transfer state of a file handle from its device: 1 complete, 2 reading, 3 error (also for a bad
- * handle). */
-Sint32 cvFsGetStat(CVFS_OBJ *obj) {
-    Sint32 stat = 3;
+/* Moves the position by nsct sectors and returns the new one. */
+Sint32 cvFsSeek(CVFS cvfs, Sint32 nsct, CVE_FS_SK sk_mode) {
+    Sint32 ret;
 
-    if (obj == 0) {
-        cvfs_Error("cvFsGetStat #1:handle error");
-        return 3;
+    if (cvfs == NULL) {
+        cvFsError("cvFsSeek #1:handle error");
+        return 0;
     }
-    if (obj->vtbl->GetStat != 0) {
-        stat = obj->vtbl->GetStat(obj->hn);
+    if (cvfs->vtbl->Seek != NULL) {
+        ret = cvfs->vtbl->Seek(cvfs->obj, nsct, sk_mode);
     } else {
-        cvfs_Error("cvFsGetStat #2:vtbl error");
+        ret = 0;
+        cvFsError("cvFsSeek #2:vtbl error");
+    }
+    return ret;
+}
+
+/* Starts to read nsct sectors into buf. Returns the number of sectors that the device accepted. */
+Sint32 cvFsReqRd(CVFS cvfs, Sint32 nsct, void *buf) {
+    Sint32 ret;
+
+    if (cvfs == NULL) {
+        cvFsError("cvFsReqRd #1:handle error");
+        return 0;
+    }
+    if (cvfs->vtbl->ReqRd != NULL) {
+        ret = cvfs->vtbl->ReqRd(cvfs->obj, nsct, buf);
+    } else {
+        ret = 0;
+        cvFsError("cvFsReqRd #2:vtbl error");
+    }
+    return ret;
+}
+
+/* (PS2 0x14AAF8) */
+Sint32 cvFsReqWr(CVFS cvfs, Sint32 nsct, void *buf) {
+    Sint32 ret = 0;
+
+    if (cvfs == NULL) {
+        cvFsError("cvFsReqWr #1:handle error");
+        return 0;
+    }
+    if (cvfs->vtbl->ReqWr != NULL) {
+        ret = cvfs->vtbl->ReqWr(cvfs->obj, nsct, buf);
+    } else {
+        cvFsError("cvFsReqWr #2:vtbl error");
+    }
+    return ret;
+}
+
+void cvFsStopTr(CVFS cvfs) {
+    if (cvfs == NULL) {
+        cvFsError("cvFsStopTr #1:handle error");
+        return;
+    }
+    if (cvfs->vtbl->StopTr != NULL) {
+        cvfs->vtbl->StopTr(cvfs->obj);
+    } else {
+        cvFsError("cvFsStopTr #2:vtbl error");
+    }
+}
+
+/* Runs the server of every device. */
+void cvFsExecServer(void) {
+    Sint32 i;
+
+    for (i = 0; i < CVFS_MAX_DEV; i++) {
+        if (cvfs_tbl[i].vtbl != NULL && cvfs_tbl[i].vtbl->ExecServer != NULL) {
+            cvfs_tbl[i].vtbl->ExecServer();
+        }
+    }
+}
+
+/* The state of the file's transfer, one of CVE_FS_ST. */
+CVE_FS_ST cvFsGetStat(CVFS cvfs) {
+    CVE_FS_ST stat = CVE_FS_ST_ERR;
+
+    if (cvfs == NULL) {
+        cvFsError("cvFsGetStat #1:handle error");
+        return CVE_FS_ST_ERR;
+    }
+    if (cvfs->vtbl->GetStat != NULL) {
+        stat = cvfs->vtbl->GetStat(cvfs->obj);
+    } else {
+        cvFsError("cvFsGetStat #2:vtbl error");
     }
     return stat;
 }
 
-/* Runs every registered device's server (gcCiExecServer completes the DVD reads). Called twice per
- * ADXT_ExecFsSvr. */
-void cvFsExecServer(void) {
-    Sint32 i;
-    CVFS_DEV *dev;
-
-    for (i = 0; i < CVFS_MAX_DEV; i++) {
-        dev = &cvfs_tbl[i];
-        if (dev->vtbl != 0 && dev->vtbl->ExecServer != 0) {
-            dev->vtbl->ExecServer();
-        }
-    }
-}
-
-/* Cancels the handle's transfer on its device (DVDCancel for GCD). */
-void cvFsStopTr(CVFS_OBJ *obj) {
-    if (obj == 0) {
-        cvfs_Error("cvFsStopTr #1:handle error");
-        return;
-    }
-    if (obj->vtbl->StopTr != 0) {
-        obj->vtbl->StopTr(obj->hn);
-    } else {
-        cvfs_Error("cvFsStopTr #2:vtbl error");
-    }
-}
-
-/* Matching workaround: stand-in for the stripped cvFsReqWr. The body is not the original's. No
- * surviving function uses these messages, which name functions that have no code in this unit.
- * Without it these literals are missing from .rodata (measured by compiling without it). Revisit
- * when the stripped code is known. */
-static void cvfs_RodataOrderReqWr(const Char8 **out) {
-    out[0] = "cvFsReqWr #1:handle error";
-    out[1] = "cvFsReqWr #2:vtbl error";
-}
-
-/* Requests `nsct` sectors into `buf` from the device; returns the sectors accepted (0 =
- * busy/refused). */
-Sint32 cvFsReqRd(CVFS_OBJ *obj, Sint32 nsct, void *buf) {
-    Sint32 ret;
-
-    if (obj == 0) {
-        cvfs_Error("cvFsReqRd #1:handle error");
-        return 0;
-    }
-    if (obj->vtbl->ReqRd != 0) {
-        ret = obj->vtbl->ReqRd(obj->hn, nsct, buf);
-    } else {
-        ret = 0;
-        cvfs_Error("cvFsReqRd #2:vtbl error");
-    }
-    return ret;
-}
-
-/* Seeks in sectors (type 0 set, 1 cur, 2 end); returns the new position. */
-Sint32 cvFsSeek(CVFS_OBJ *obj, Sint32 pos, Sint32 type) {
-    Sint32 ret;
-
-    if (obj == 0) {
-        cvfs_Error("cvFsSeek #1:handle error");
-        return 0;
-    }
-    if (obj->vtbl->Seek != 0) {
-        ret = obj->vtbl->Seek(obj->hn, pos, type);
-    } else {
-        ret = 0;
-        cvfs_Error("cvFsSeek #2:vtbl error");
-    }
-    return ret;
-}
-
-/* Current position in sectors. */
-Sint32 cvFsTell(CVFS_OBJ *obj) {
-    Sint32 ret;
-
-    if (obj == 0) {
-        cvfs_Error("cvFsTell #1:handle error");
-        return 0;
-    }
-    if (obj->vtbl->Tell != 0) {
-        ret = obj->vtbl->Tell(obj->hn);
-    } else {
-        ret = 0;
-        cvfs_Error("cvFsTell #2:vtbl error");
-    }
-    return ret;
-}
-
-/* Closes the device handle and frees the CVFS slot. */
-void cvFsClose(CVFS_OBJ *obj) {
-    if (obj == 0) {
-        cvfs_Error("cvFsClose #1:handle error");
-        return;
-    }
-    if (obj->vtbl->Close != 0) {
-        obj->vtbl->Close(obj->hn);
-        obj->hn = 0;
-        obj->vtbl = 0;
-    } else {
-        cvfs_Error("cvFsClose #2:vtbl error");
-    }
-}
-
-/* a free handle slot
- * Matching workaround: returns void *. With a CVFS_OBJ * return, cvFsOpen is 408 words instead of
- * the original's 409, 228 of them differing. Revisit when the original allocator's signature is
- * known. */
-static void *cvfs_AllocObj(void) {
-    CVFS_OBJ *obj;
-    Sint32 i;
-
-    obj = cvfs_obj;
-    for (i = 0; i < CVFS_MAX_HN; i++) {
-        if (obj->hn == 0) {
-            break;
-        }
-        obj++;
-    }
-    obj = &cvfs_obj[i];
-    if (i == CVFS_MAX_HN) {
-        obj = 0;
-    }
-    return obj;
-}
-
-/* Opens `fname` (see cvfs_ResolveDev for the device choice) and returns a handle, 0 on error. */
-CVFS_OBJ *cvFsOpen(const Char8 *fname, void *dir, Sint32 rw) {
+/* The size of the file in bytes. Like the original, the functions that take a name go on after the
+ * message about an unknown device and then read its interface through the null pointer. */
+Sint32 cvFsGetFileSize(const Char8 *fname) {
     Char8 dev[CVFS_NAME_LEN];
     Char8 path[CVFS_NAME_LEN];
-    CVFS_OBJ *obj;
-    CVFS_IF *vtbl;
+    CVFS_IF vtbl;
 
-    if (fname == 0) {
-        cvfs_Error("cvFsOpen #1:illegal file name");
+    if (fname == NULL) {
+        cvFsError("cvFsGetFileSize #1:illegal file name");
         return 0;
     }
-    cvfs_SplitFname(fname, dev, path);
+    getDevName(dev, path, fname);
     if (path[0] == '\0') {
-        cvfs_Error("cvFsOpen #1:illegal file name");
+        cvFsError("cvFsGetFileSize #1:illegal file name");
         return 0;
     }
-    obj = cvfs_AllocObj();
-    if (obj == 0) {
-        cvfs_Error("cvFsOpen #3:failed handle alloced");
-        return 0;
+    vtbl = variousProc(dev, path, fname);
+    if (dev == NULL) {
+        cvFsError("cvFsGetFileSize #2:illegal device name");
     }
-    vtbl = cvfs_ResolveDev(fname, dev, path);
-    obj->vtbl = vtbl;
-    /* Original quirk: always false, as in cvFsGetFileSize. */
-    if (dev == 0) {
-        obj->hn = 0;
-        obj->vtbl = 0;
-        cvfs_Error("cvFsOpen #2:illegal device name");
-        return 0;
+    if (vtbl == NULL) {
+        cvFsError("cvFsGetFileSize #3:device not found");
     }
-    if (obj->vtbl == 0) {
-        obj->hn = 0;
-        obj->vtbl = 0;
-        cvfs_Error("cvFsOpen #4:device not found");
-        return 0;
+    if (vtbl->GetFileSize != NULL) {
+        return vtbl->GetFileSize(path);
     }
-    if (obj->vtbl->Open != 0) {
-        obj->hn = obj->vtbl->Open(path, dir, rw);
-    } else {
-        obj->hn = 0;
-        obj->vtbl = 0;
-        cvfs_Error("cvFsOpen #5:vtbl error");
-        return 0;
-    }
-    if (obj->hn == 0) {
-        obj->hn = 0;
-        obj->vtbl = 0;
-        cvfs_Error("cvFsOpen #6:open failed");
-        return 0;
-    }
-    return obj;
+    cvFsError("cvFsGetFileSize #4:vtbl error");
+    return 0;
 }
 
-/* Sets the device used for names without a "DEV:" prefix (upper-cased, must be registered); "GCD"
- * in this game. */
-void cvFsSetDefDev(Char8 *devname) {
+/* The size of the file; prm goes to the device. (PS2 0x14AD40) */
+Sint32 cvFsGetFileSizeEx(const Char8 *fname, void *prm) {
+    Char8 dev[CVFS_NAME_LEN];
+    Char8 path[CVFS_NAME_LEN];
+    CVFS_IF vtbl;
+
+    if (fname == NULL) {
+        cvFsError("cvFsGetFileSizeEx #1:illegal file name");
+        return 0;
+    }
+    getDevName(dev, path, fname);
+    if (path[0] == '\0') {
+        cvFsError("cvFsGetFileSizeEx #1:illegal file name");
+        return 0;
+    }
+    vtbl = variousProc(dev, path, fname);
+    if (dev == NULL) {
+        cvFsError("cvFsGetFileSizeEx #2:illegal device name");
+    }
+    if (vtbl == NULL) {
+        cvFsError("cvFsGetFileSizeEx #3:device not found");
+    }
+    if (vtbl->GetFileSizeEx != NULL) {
+        return vtbl->GetFileSizeEx(path, prm);
+    }
+    cvFsError("cvFsGetFileSizeEx #4:vtbl error");
+    return 0;
+}
+
+/* (PS2 0x14AE10) */
+Sint32 cvFsGetFileSizeByHndl(CVFS cvfs) {
+    Sint32 fsize;
+
+    if (cvfs == NULL) {
+        cvFsError("cvFsGetFileSizeByHndl #1:illegal file handle");
+        return -1;
+    }
+    fsize = 0x7FFFFFFF;
+    if (cvfs->vtbl->OptFn1 != NULL) {
+        fsize = cvfs->vtbl->OptFn1(cvfs->obj, CVFS_OPT_GET_FILE_SIZE, 0, 0);
+    }
+    return fsize;
+}
+
+/* The free space of the device devname, or of the default device. (PS2 0x14AE70) */
+Sint32 cvFsGetFreeSize(const Char8 *devname) {
+    Char8 dev[CVFS_NAME_LEN];
+    CVFS_IF vtbl;
+    Sint32 ret = 0;
     Sint32 len;
-
-    if (devname == 0) {
-        cvfs_Error("cvFsSetDefDev #1:illegal device name");
-        return;
-    }
-    len = strlen(devname);
-    if (len == 0) {
-        cvfs_defdev[0] = '\0';
-        return;
-    }
-    cvfs_StrUpr(devname);
-    if (cvfs_IsExistDev(devname, len) == 1) {
-        memcpy(cvfs_defdev, devname, len + 1);
-    } else {
-        cvfs_Error("cvFsSetDefDev #2:unknown device name");
-    }
-}
-
-/* Matching workaround: stand-in for the stripped cvFsDelDev. The body is not the original's. No
- * surviving function uses these messages, which name functions that have no code in this unit.
- * Without it these literals are missing from .rodata (measured by compiling without it). Revisit
- * when the stripped code is known. */
-static void cvfs_RodataOrderDelDev(const Char8 **out) {
-    out[0] = "cvFsDelDev #1:illegal device name";
-}
-
-/* Registers the device in the table unless its name is already there; 0 when the table is full. */
-static CVFS_IF *cvfs_AddDevTbl(Char8 *devname, CVFS_IF *vtbl) {
-    CVFS_DEV *dev;
     Sint32 i;
 
-    if (cvfs_SearchDev(devname) != 0) {
-        return vtbl;
-    }
-    dev = cvfs_tbl;
-    for (i = 0; i < CVFS_MAX_DEV; i++) {
-        if (dev->name[0] == '\0') {
-            break;
+    if (devname == NULL || devname[0] == '\0') {
+        getDefDev(dev);
+        if (dev[0] == '\0') {
+            cvFsError("cvFsGetFreeSize #5:device not found");
+            return 0;
         }
-        dev++;
+    } else {
+        memcpy(dev, devname, strlen(devname) + 1);
     }
-    if (i == CVFS_MAX_DEV) {
+    len = strlen(dev);
+    if (len <= 0) {
+        cvFsError("cvFsGetFreeSize #5:device not found");
         return 0;
     }
-    dev = &cvfs_tbl[i];
-    dev->vtbl = vtbl;
-    memcpy(dev->name, devname, strlen(devname) + 1);
-    return vtbl;
+    for (i = 0; i < CVFS_MAX_DEV; i++) {
+        if (strncmp(dev, cvfs_tbl[i].dname, len) == 0) {
+            vtbl = cvfs_tbl[i].vtbl;
+            if (vtbl == NULL) {
+                cvFsError("cvFsGetFreeSize #6:vtbl error");
+                return 0;
+            }
+            if (vtbl->GetFreeSize != NULL) {
+                ret = vtbl->GetFreeSize();
+            }
+        }
+    }
+    return ret;
 }
 
-/* Registers a device by name (upper-cased) with its xxCiGetInterface function, and points the
- * device's error callback at cvFsCallUsrErrFn. Called for "MFS" and "GCD" by ADXGC_SetupDvdFs,
- * which passes 0 for the device parameter prm (unused here). */
-void cvFsAddDev(Char8 *devname, CVFS_GETIFFN getif, void *prm) {
-    CVFS_IF *vtbl;
+/* (PS2 0x14AFB0) */
+Sint32 cvFsGetSctLen(CVFS cvfs) {
+    Sint32 ret = 0;
 
-    cvfs_build;
-    if (devname == 0) {
-        cvfs_Error("cvFsAddDev #1:illegal device name");
+    if (cvfs == NULL) {
+        cvFsError("cvFsGetSctLen #1:handle error");
+        return 0;
+    }
+    if (cvfs->vtbl->GetSctLen != NULL) {
+        ret = cvfs->vtbl->GetSctLen(cvfs->obj);
+    } else {
+        cvFsError("cvFsGetSctLen #2:vtbl error");
+    }
+    return ret;
+}
+
+/* (PS2 0x14B018) */
+void cvFsSetSctLen(CVFS cvfs, Sint32 sctlen) {
+    if (cvfs == NULL) {
+        cvFsError("cvFsSetSctLen #3:handle error");
         return;
     }
-    if (getif == 0) {
-        cvfs_Error("cvFsAddDev #2:illegal I/F func name");
-        return;
-    }
-    cvfs_StrUpr(devname);
-    vtbl = cvfs_AddDevTbl(devname, getif());
-    if (vtbl == 0) {
-        cvfs_Error("cvFsAddDev #3:failed added a device");
-        return;
-    }
-    if (vtbl->EntryErrFunc != 0) {
-        vtbl->EntryErrFunc(cvFsCallUsrErrFn, 0);
+    if (cvfs->vtbl->SetSctLen != NULL) {
+        cvfs->vtbl->SetSctLen(cvfs->obj, sctlen);
+    } else {
+        cvFsError("cvFsSetSctLen #4:vtbl error");
     }
 }
 
-/* the devices' error callback: forwards to the user's */
-void cvFsCallUsrErrFn(void *obj, const Char8 *msg, void *hn) {
-    if (cvfs_errfn != 0) {
-        cvfs_errfn(cvfs_errobj, msg, hn);
+/* The number of bytes that the running transfer has read. (PS2 0x14B070) */
+Sint32 cvFsGetNumTr(CVFS cvfs) {
+    Sint32 ret = 0;
+
+    if (cvfs == NULL) {
+        cvFsError("cvFsGetNumTr #1:handle error");
+        return 0;
+    }
+    if (cvfs->vtbl->GetNumTr != NULL) {
+        ret = cvfs->vtbl->GetNumTr(cvfs->obj);
+    } else {
+        cvFsError("cvFsGetNumTr #2:vtbl error");
+    }
+    return ret;
+}
+
+/* (PS2 0x14B0D8) */
+Sint32 cvFsChangeDir(const Char8 *dirname) {
+    Char8 dev[CVFS_NAME_LEN];
+    Char8 path[CVFS_NAME_LEN];
+    CVFS_IF vtbl;
+
+    if (dirname == NULL) {
+        cvFsError("cvFsChangeDir #1:illegal directory name");
+        return -1;
+    }
+    getDevName(dev, path, dirname);
+    if (path[0] == '\0') {
+        cvFsError("cvFsChangeDir #1:illegal directory name");
+        return -1;
+    }
+    vtbl = variousProc(dev, path, dirname);
+    if (dev == NULL) {
+        cvFsError("cvFsChangeDir #2:illegal device name");
+    }
+    if (vtbl == NULL) {
+        cvFsError("cvFsChangeDir #3:device not found");
+    }
+    if (vtbl->ChangeDir != NULL) {
+        return vtbl->ChangeDir(path);
+    }
+    cvFsError("cvFsChangeDir #4:vtbl error");
+    return -1;
+}
+
+/* (PS2 0x14B198) */
+Bool cvFsIsExistFile(const Char8 *fname) {
+    Char8 dev[CVFS_NAME_LEN];
+    Char8 path[CVFS_NAME_LEN];
+    CVFS_IF vtbl;
+
+    getDevName(dev, path, fname);
+    if (path[0] == '\0') {
+        cvFsError("cvFsIsExistFile #1:illegal file name");
+        return FALSE;
+    }
+    vtbl = variousProc(dev, path, fname);
+    if (dev == NULL) {
+        cvFsError("cvFsIsExistFile #2:illegal device name");
+    }
+    if (vtbl == NULL) {
+        cvFsError("cvFsIsExistFile #3:device not found");
+    }
+    if (vtbl->IsExistFile != NULL) {
+        return vtbl->IsExistFile(path);
+    }
+    cvFsError("cvFsIsExistFile #4:vtbl error");
+    return FALSE;
+}
+
+/* Loads the records of the directory name, at most num, into inf. (sic) The message names
+ * cvFsIsExistFile. (PS2 0x14B350) */
+Sint32 cvFsLoadDirInfo(const Char8 *name, void *inf, Sint32 num) {
+    Char8 dev[CVFS_NAME_LEN];
+    Char8 path[CVFS_NAME_LEN];
+    CVFS_IF vtbl;
+    Sint32 ret = 0;
+
+    getDevName(dev, path, name);
+    if (dev[0] == '\0') {
+        getDefDev(dev);
+        if (dev[0] == '\0') {
+            cvFsError("cvFsIsExistFile #2:illegal device name");
+            return 0;
+        }
+    }
+    addDevName(dev, path);
+    vtbl = getDevice(dev);
+    if (vtbl != NULL && vtbl->LoadDirInfo != NULL) {
+        ret = vtbl->LoadDirInfo(name, inf, num);
+    }
+    return ret;
+}
+
+/* (PS2 0x14B428) */
+Sint32 cvFsGetMaxByteRate(CVFS cvfs) {
+    if (cvfs == NULL) {
+        cvFsError("cvFsGetMaxByteRate #1:handle error");
+        return 0;
+    }
+    if (cvfs->vtbl->GetMaxByteRate != NULL) {
+        return cvfs->vtbl->GetMaxByteRate(cvfs->obj);
+    }
+    cvFsError("cvFsGetMaxByteRate #2:vtbl error");
+    return 0;
+}
+
+/* (sic) The two names have only 0x30 bytes each here, although getDevName writes up to
+ * CVFS_NAME_LEN. (PS2 0x14B480) */
+Sint32 cvFsMakeDir(const Char8 *dirname) {
+    Char8 dev[0x30];
+    Char8 path[0x30];
+    CVFS_IF vtbl;
+
+    if (dirname == NULL) {
+        cvFsError("cvFsMakeDir #1:illegal directory name");
+        return -1;
+    }
+    getDevName(dev, path, dirname);
+    if (path[0] == '\0') {
+        cvFsError("cvFsMakeDir #1:illegal directory name");
+        return -1;
+    }
+    vtbl = variousProc(dev, path, dirname);
+    if (dev == NULL) {
+        cvFsError("cvFsMakeDir #2:illegal device name");
+    }
+    if (vtbl == NULL) {
+        cvFsError("cvFsMakeDir #3:device not found");
+    }
+    if (vtbl->MakeDir != NULL) {
+        return vtbl->MakeDir(path);
+    }
+    cvFsError("cvFsMakeDir #4:vtbl error");
+    return -1;
+}
+
+/* (PS2 0x14B540) */
+Sint32 cvFsRemoveDir(const Char8 *dirname) {
+    Char8 dev[CVFS_NAME_LEN];
+    Char8 path[CVFS_NAME_LEN];
+    CVFS_IF vtbl;
+
+    if (dirname == NULL) {
+        cvFsError("cvFsRemoveDir #1:illegal directory name");
+        return -1;
+    }
+    getDevName(dev, path, dirname);
+    if (path[0] == '\0') {
+        cvFsError("cvFsRemoveDir #1:illegal directory name");
+        return -1;
+    }
+    vtbl = variousProc(dev, path, dirname);
+    if (dev == NULL) {
+        cvFsError("cvFsRemoveDir #2:illegal device name");
+    }
+    if (vtbl == NULL) {
+        cvFsError("cvFsRemoveDir #3:device not found");
+    }
+    if (vtbl->RemoveDir != NULL) {
+        return vtbl->RemoveDir(path);
+    }
+    cvFsError("cvFsRemoveDir #4:vtbl error");
+    return -1;
+}
+
+/* (PS2 0x14B600) */
+Sint32 cvFsDeleteFile(const Char8 *fname) {
+    Char8 dev[CVFS_NAME_LEN];
+    Char8 path[CVFS_NAME_LEN];
+    CVFS_IF vtbl;
+
+    if (fname == NULL) {
+        cvFsError("cvFsDeleteFile #1:illegal file name");
+        return -1;
+    }
+    getDevName(dev, path, fname);
+    if (path[0] == '\0') {
+        cvFsError("cvFsDeleteFile #1:illegal file name");
+        return -1;
+    }
+    vtbl = variousProc(dev, path, fname);
+    if (dev == NULL) {
+        cvFsError("cvFsDeleteFile #2:illegal device name");
+    }
+    if (vtbl == NULL) {
+        cvFsError("cvFsDeleteFile #3:device not found");
+    }
+    if (vtbl->DeleteFile != NULL) {
+        return vtbl->DeleteFile(path);
+    }
+    cvFsError("cvFsDeleteFile #4:vtbl error");
+    return -1;
+}
+
+/* The name of the device that the file is on. (PS2 0x14B6C0) */
+Char8 *cvFsGetDevName(CVFS cvfs) {
+    Sint32 i;
+
+    if (cvfs == NULL) {
+        cvFsError("cvFsGetDevName #1:vtbl error");
+        return NULL;
+    }
+    for (i = 0; i < CVFS_MAX_DEV; i++) {
+        if (cvfs_tbl[i].vtbl == cvfs->vtbl) {
+            break;
+        }
+    }
+    /* cppcheck-suppress arrayIndexOutOfBounds ; (sic) no check for a device that is not found */
+    return cvfs_tbl[i].dname;
+}
+
+/* Sets the user's error callback; ADXGC_SetupDvdFs sets adxgc_err_dvd. */
+void cvFsEntryErrFunc(CVF_FS_ERRFN errfn, void *obj) {
+    if (errfn == NULL) {
+        cvfs_errfn = NULL;
+        cvfs_errobj = NULL;
+    } else {
+        cvfs_errfn = errfn;
+        cvfs_errobj = obj;
+    }
+}
+
+/* (PS2 0x14B770) */
+Sint32 cvFsOptFn1(CVFS cvfs, Sint32 p0, Sint32 p1, Sint32 p2) {
+    Sint32 ret = 0;
+
+    if (cvfs == NULL) {
+        cvFsError("cvFsOptFn1 #1:handle error");
+        return 0;
+    }
+    if (cvfs->vtbl->OptFn1 != NULL) {
+        ret = cvfs->vtbl->OptFn1(cvfs->obj, p0, p1, p2);
+    } else {
+        cvFsError("cvFsOptFn1 #2:vtbl error");
+    }
+    return ret;
+}
+
+/* (PS2 0x14B7D8) */
+Sint32 cvFsOptFn2(CVFS cvfs, Sint32 p0, Sint32 p1, Sint32 p2) {
+    Sint32 ret = 0;
+
+    if (cvfs == NULL) {
+        cvFsError("cvFsOptFn2 #1:handle error");
+        return 0;
+    }
+    if (cvfs->vtbl->OptFn2 != NULL) {
+        ret = cvfs->vtbl->OptFn2(cvfs->obj, p0, p1, p2);
+    } else {
+        cvFsError("cvFsOptFn2 #2:vtbl error");
+    }
+    return ret;
+}
+
+/* Selects the volume whose image is the open file imghn. (PS2 0x14B840) */
+Sint32 cvFsSetCurVolume(const Char8 *devname, CVFS imghn) {
+    CVFS_IF vtbl;
+    CVFS_VOLPRM prm;
+
+    if (devname == NULL) {
+        cvFsError("cvFsSetCurVolume #1:illegal device name");
+        return -1;
+    }
+    if (imghn == NULL) {
+        cvFsError("cvFsSetCurVolume #2:illegal image handle");
+        return -1;
+    }
+    vtbl = getDevice(devname);
+    if (vtbl == NULL) {
+        cvFsError("cvFsSetCurVolume #3:device not found");
+        return -1;
+    }
+    memset(&prm, 0, sizeof(prm));
+    prm.imghn = imghn;
+    if (vtbl->OptFn1 != NULL) {
+        return vtbl->OptFn1(&prm, CVFS_OPT_SET_CUR_VOLUME, 0, 0);
+    }
+    return -1;
+}
+
+/* Makes the image in the open file imghn a volume of the device; buf receives its directory.
+ * (PS2 0x14B908) */
+Sint32 cvFsAddVolumeEx(const Char8 *devname, const Char8 *volname, CVFS imghn, void *buf) {
+    CVFS_IF vtbl;
+    CVFS_VOLPRM prm;
+
+    if (devname == NULL) {
+        cvFsError("cvFsAddVolumeEx #1:illegal device name");
+        return -1;
+    }
+    if (volname == NULL) {
+        cvFsError("cvFsAddVolumeEx #2:illegal volume name");
+        return -1;
+    }
+    if (imghn == NULL) {
+        cvFsError("cvFsAddVolumeEx #3:illegal image handle");
+        return -1;
+    }
+    vtbl = getDevice(devname);
+    if (vtbl == NULL) {
+        cvFsError("cvFsAddVolumeEx #3:device not found");
+        return -1;
+    }
+    memset(&prm, 0, sizeof(prm));
+    prm.imghn = imghn;
+    prm.volname = volname;
+    prm.buf = buf;
+    if (vtbl->OptFn1 != NULL) {
+        return vtbl->OptFn1(&prm, CVFS_OPT_ADD_VOLUME, 0, 0);
+    }
+    return -1;
+}
+
+/* (PS2 0x14BA10) */
+Sint32 cvFsDelVolume(const Char8 *devname, const Char8 *volname) {
+    CVFS_IF vtbl;
+    CVFS_VOLPRM prm;
+
+    if (devname == NULL) {
+        cvFsError("cvFsDelVolume #1:illegal device name");
+        return -1;
+    }
+    if (volname == NULL) {
+        cvFsError("cvFsDelVolume #2:illegal volume name");
+        return -1;
+    }
+    vtbl = getDevice(devname);
+    if (vtbl == NULL) {
+        cvFsError("cvFsDelVolume #3:device not found");
+        return -1;
+    }
+    memset(&prm, 0, sizeof(prm));
+    prm.volname = volname;
+    if (vtbl->OptFn1 != NULL) {
+        return vtbl->OptFn1(&prm, CVFS_OPT_DEL_VOLUME, 0, 0);
+    }
+    return -1;
+}
+
+/* Puts the volume's information into inf. (PS2 0x14BAD0) */
+Sint32 cvFsGetVolumeInfo(const Char8 *devname, const Char8 *volname, void *inf) {
+    CVFS_IF vtbl;
+    CVFS_VOLPRM prm;
+
+    if (devname == NULL) {
+        cvFsError("cvFsGetVolumeInfo #1:illegal device name");
+        return -1;
+    }
+    if (volname == NULL) {
+        cvFsError("cvFsGetVolumeInfo #2:illegal volume name");
+        return -1;
+    }
+    vtbl = getDevice(devname);
+    if (vtbl == NULL) {
+        cvFsError("cvFsGetVolumeInfo #3:device not found");
+        return -1;
+    }
+    memset(&prm, 0, sizeof(prm));
+    prm.volname = volname;
+    prm.buf = inf;
+    if (vtbl->OptFn1 != NULL) {
+        return vtbl->OptFn1(&prm, CVFS_OPT_GET_VOLUME_INFO, 0, 0);
+    }
+    return -1;
+}
+
+/* Sets the volume for names without one. (PS2 0x14BBA0) */
+void cvFsSetDefVol(const Char8 *devname, const Char8 *volname) {
+    CVFS_IF vtbl;
+    CVFS_VOLPRM prm;
+
+    if (devname == NULL) {
+        cvFsError("cvFsSetDefVol #1:illegal device name");
+        return;
+    }
+    if (volname == NULL) {
+        cvFsError("cvFsSetDefVol #2:illegal volume name");
+        return;
+    }
+    vtbl = getDevice(devname);
+    if (vtbl == NULL) {
+        cvFsError("cvFsSetDefVol #3:device not found");
+        return;
+    }
+    memset(&prm, 0, sizeof(prm));
+    prm.volname = volname;
+    if (vtbl->OptFn1 != NULL) {
+        vtbl->OptFn1(&prm, CVFS_OPT_SET_DEF_VOLUME, 0, 0);
+    }
+}
+
+/* Whether the device wants its own name in front of the path. */
+static Sint32 isNeedDevName(const Char8 *devname) {
+    CVFS_IF vtbl;
+
+    vtbl = getDevice(devname);
+    if (vtbl == NULL) {
+        return 0;
+    }
+    if (vtbl->OptFn1 != NULL) {
+        return vtbl->OptFn1(NULL, CVFS_OPT_IS_NEED_DEVNAME, 0, 0);
+    }
+    return 0;
+}
+
+/* Puts the device name back in front of the path if the device wants it; neither MFS nor GCD does.
+ * Both together have to fit into CVFS_NAME_LEN bytes. */
+static void addDevName(const Char8 *devname, Char8 *path) {
+    if (devname == NULL) {
+        devname = cvFsGetDefDev();
+    }
+    if (isNeedDevName(devname) == TRUE) {
+        strcpy(add_dev_tmp, path);
+        sprintf(path, "%s:%s", devname, add_dev_tmp);
     }
 }

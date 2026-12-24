@@ -2633,17 +2633,6 @@ config.libs = [
             Object(Matching, "Game/CSD/fn_80361738.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/fn_80361A24.cpp", cflags=cflags_csd),
             Object(Matching, "Game/CSD/fn_80361CF8.cpp", cflags=cflags_csd),
-            # Matching workaround: -sdata 0 and -use_lmw_stmw on. The target reaches lbl_805C0AF0
-            # and lbl_805C0AF4 with absolute @ha/@l addressing (lis with lwz/addi), not
-            # r13-relative small data (without -sdata 0 the unit is 69% matching), and saves its
-            # callee-saved registers with lmw/stmw (without it 87%). Both flags are also set on
-            # the CRI library units, such as its caller CRI/uty_tmr.c. Revisit when the original
-            # unit's flags are known.
-            Object(
-                Matching,
-                "Game/fn_803CC9D0.c",
-                extra_cflags=["-sdata 0", "-use_lmw_stmw on"],
-            ),
             # The units below that use -Cpp_exceptions on are those whose original object
             # carries extab/extabindex entries (C++ exception tables); the default is off.
             Object(
@@ -3869,16 +3858,8 @@ config.libs = [
                     "-inline noauto",
                 ],
             ),
-            Object(
-                Matching,
-                "CRI/cri_cvfs.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/cfg_lib.c", cflags=cflags_cri),
+            Object(Matching, "CRI/cri_cvfs.c", cflags=cflags_cri),
             Object(
                 Matching,
                 "CRI/adx_xpnd.c",
@@ -4475,33 +4456,9 @@ config.libs = [
             Object(Matching, "CRI/sj_utl.c", cflags=cflags_cri),
             Object(Matching, "CRI/sj_err.c", cflags=cflags_cri),
             Object(Matching, "CRI/svm.c", cflags=cflags_cri),
-            # Const pointer data stays out of small data (-sdata2 0).
-            Object(
-                Matching,
-                "CRI/mfci.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
-            # String literals live in .rodata (-str readonly).
-            Object(
-                Matching,
-                "CRI/gcci.c",
-                extra_cflags=["-sdata 0", "-str readonly", "-use_lmw_stmw on"],
-            ),
-            Object(
-                Matching,
-                "CRI/gcci_sub.c",
-                extra_cflags=[
-                    "-sdata 0",
-                    "-sdata2 0",
-                    "-str readonly",
-                    "-use_lmw_stmw on",
-                ],
-            ),
+            Object(Matching, "CRI/mfci.c", cflags=cflags_cri),
+            Object(Matching, "CRI/gcci.c", cflags=cflags_cri),
+            Object(Matching, "CRI/gcci_sub.c", cflags=cflags_cri),
         ],
     },
 ]
@@ -4547,8 +4504,6 @@ config.progress_categories = [
 # USA DOL address ranges [start, end) of the src/Game units that are not core game
 # code, taken from the split layout. A unit is placed by the .text start address that
 # config/GUPE8P/splits.txt gives it, so renaming or merging a unit keeps its category.
-# CRI ADX/Sofdec objects that sit under src/Game:
-CRI_ADDRESS_RANGE = (0x803B61F0, 0x8040ABC8)
 # Sonic Team middleware, from Sonicteam::System::Heap (Game/fn_8040ABC8.cpp) up to the
 # gcax library: Sonicteam::System::Peripheral, SonicUSA::System::Random, the stMtn*
 # motion API and, for most of the range, the Effect::System and Effect::RW3 effect
@@ -4607,8 +4562,6 @@ def categorize_object(unit_name: str) -> List[str]:
 
     address = USA_TEXT_START_ADDRESSES.get(unit_name)
     if address is not None:
-        if CRI_ADDRESS_RANGE[0] <= address < CRI_ADDRESS_RANGE[1]:
-            return ["cri"]
         if STLIB_ADDRESS_RANGE[0] <= address < STLIB_ADDRESS_RANGE[1]:
             return ["game", "stlib"]
         if GCAX_ADDRESS_RANGE[0] <= address < GCAX_ADDRESS_RANGE[1]:

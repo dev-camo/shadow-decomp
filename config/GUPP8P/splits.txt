@@ -7921,8 +7921,9 @@ CRI/mfci.c:
 	.data       start:0x80569F60 end:0x80569FC8
 	.bss        start:0x805C11B8 end:0x805C1BB0
 
-Game/fn_803CC9D0.c:
+CRI/cfg_lib.c:
 	.text       start:0x803CDA20 end:0x803CDAD8
+	.bss        start:0x805C1BB0 end:0x805C1BB8
 
 CRI/gcci.c:
 	.text       start:0x803CDAD8 end:0x803CEB08

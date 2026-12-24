@@ -7,6 +7,7 @@
  * UTY_IsTmrVoid also treats unit 0 as void. */
 #include <dolphin/os.h>
 
+#include "CRI/cricfg.h"
 #include "CRI/uty.h"
 
 /* Time base register numbers (SPRs) read by UTY_GetTmr. */
@@ -76,9 +77,9 @@ void UTY_FinishTmr(void) {
 /* Reference-counted init for channel `ch` (overridden by the "TMR_CH" configuration entry):
  * unit from the bus clock, or void for ch -1. */
 void UTY_InitTmr(Sint32 ch) {
-    unsigned int cfg_ch;
+    Sint32 cfg_ch;
 
-    if (fn_803CC9D0("TMR_CH", &cfg_ch) == 0) {
+    if (CRICFG_Read("TMR_CH", &cfg_ch) == 0) {
         ch = cfg_ch;
     }
     utytmr_init_cnt++;

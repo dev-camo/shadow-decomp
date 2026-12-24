@@ -31,7 +31,7 @@ typedef struct ADXSTM_OBJ {
     Sint8 rd_flg;                /* 0x02 read request outstanding */
     Sint8 rtim;                  /* 0x03 real-time slot */
     SJ sj;                       /* 0x04 */
-    CVFS_OBJ *fs;                /* 0x08 */
+    CVFS fs;                     /* 0x08 */
     Sint32 ofst;                 /* 0x0C file offset (sectors) */
     Sint32 fsize;                /* 0x10 bytes */
     Sint32 nsct;                 /* 0x14 */
@@ -165,14 +165,14 @@ void ADXSTMF_ExecHndl(ADXSTM stm) {
                     stm->bind_req = 0;
                     return;
                 }
-                cvFsSeek(stm->fs, 0, CVFS_SEEK_END);
+                cvFsSeek(stm->fs, 0, CVE_FS_SK_END);
                 fnsct = cvFsTell(stm->fs);
                 if (stm->dir == 0) {
                     fsize = cvFsGetFileSize(stm->fname);
                 } else {
                     fsize = fnsct << ADXSTM_SCT_SHIFT;
                 }
-                cvFsSeek(stm->fs, 0, CVFS_SEEK_SET);
+                cvFsSeek(stm->fs, 0, CVE_FS_SK_SET);
                 if (stm->fsize == (ADXSTM_NSCT_INF << ADXSTM_SCT_SHIFT)) {
                     stm->fsize = fsize;
                     stm->nsct = fnsct;
@@ -233,7 +233,7 @@ void adxstmf_stat_exec(ADXSTM stm) {
     fstat = cvFsGetStat(stm->fs);
     SVM_Lock();
     if (stm->rd_flg == 1) {
-        if (fstat == CVFS_STAT_COMPLETE) {
+        if (fstat == CVE_FS_ST_COMPLETE) {
             stm->rd_flg = 0;
             SVM_Unlock();
             nbyte = stm->rd_nsct << ADXSTM_SCT_SHIFT;
@@ -255,7 +255,7 @@ void adxstmf_stat_exec(ADXSTM stm) {
                 stm->stat = ADXSTM_STAT_END;
             }
             stm->rtry_cnt = 0;
-        } else if (fstat == CVFS_STAT_ERROR) {
+        } else if (fstat == CVE_FS_ST_ERR) {
             stm->rd_flg = 0;
             SVM_Unlock();
             SJ_UngetChunk(sj, SJ_LIN_FREE, &stm->ck);
@@ -295,7 +295,7 @@ void adxstmf_stat_exec(ADXSTM stm) {
     n = ADXSTM_MIN(n, stm->eos_nsct - stm->pos);
     n = ADXSTM_MIN(n, stm->nsct - stm->pos);
     rd = ADXSTM_MIN(n, stm->rd_lim);
-    cvFsSeek(stm->fs, stm->ofst + stm->pos, CVFS_SEEK_SET);
+    cvFsSeek(stm->fs, stm->ofst + stm->pos, CVE_FS_SK_SET);
     if (stm->lim_nsct != ADXSTM_NSCT_INF) {
         n = stm->lim_nsct - stm->rd_byte / ADXSTM_SCT_SIZE;
         if (rd < n) {
@@ -311,7 +311,7 @@ void adxstmf_stat_exec(ADXSTM stm) {
         stm->ck.data = 0;
         stm->ck.len = 0;
         stm->rd_flg = 0;
-        if (cvFsGetStat(stm->fs) == CVFS_STAT_ERROR) {
+        if (cvFsGetStat(stm->fs) == CVE_FS_ST_ERR) {
             adxstmf_retry(stm);
         }
     }
