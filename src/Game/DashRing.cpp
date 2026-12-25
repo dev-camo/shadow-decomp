@@ -105,7 +105,7 @@ DashRing::DashRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
      * ReadOwner below together with the position and rotation (the reason is not known). */
     owner->GetParams(&m_params, sizeof(m_params));
     m_charInfo = fn_8015CD90(0xB, 4);
-    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xD1);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xD1);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
@@ -127,7 +127,7 @@ void DashRing::UpdateBody(float dt) {
     }
 
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 }
 
@@ -136,8 +136,8 @@ void DashRing::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
 
         /* Queues a debug line from the ring along its forward direction (behaviour inferred). */
         Matrix34 matrix;
@@ -172,7 +172,7 @@ void DashRing::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

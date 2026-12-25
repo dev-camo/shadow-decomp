@@ -18,7 +18,7 @@ namespace GoalRing {
  * owner's position. Its parameter "color" selects the model entry (CreateModel; inferred) and,
  * through a table of effect ids, a colour effect; colour 7 has no colour effect. When the model's
  * collision callback reports a character, it passes MissionManager to fn_8016DA34, calls the
- * model's fn_801612E0, stops the sound and, unless the colour is 7, sets
+ * model's DisableCollisionCallbacks, stops the sound and, unless the colour is 7, sets
  * g_gameState.currentStage.goalTouched to 1 (behaviour inferred). Method and member names are
  * inferred. */
 class GoalRing : public Gadget {

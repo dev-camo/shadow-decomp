@@ -39,7 +39,7 @@ BreakObj::BreakObj(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model->CreateModel(m_loadedKind, 0);
 
     if (m_model->EnableCollisionSetting(m_loadedKind, m_charInfo)) {
-        boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(m_loadedKind);
+        boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(m_loadedKind);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->field_0x54 = 0;
@@ -62,7 +62,7 @@ BreakObj::~BreakObj() {
 
 void BreakObj::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -83,17 +83,17 @@ void BreakObj::ResetFromOwner(SetAdapter *owner) {
 
     if (m_model != 0) {
         if (m_kind != m_loadedKind) {
-            if (!m_model->fn_80162EA8(m_kind)) {
+            if (!m_model->HasModel(m_kind)) {
                 return;
             }
 
             m_loadedKind = m_kind;
-            m_model->fn_80161880();
-            m_model->fn_80162804();
+            m_model->DisableAllCollisionSettings();
+            m_model->DeleteAllModels();
             m_model->CreateModel(m_loadedKind, 0);
 
             if (m_model->EnableCollisionSetting(m_loadedKind, m_charInfo)) {
-                boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(m_loadedKind);
+                boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(m_loadedKind);
 
                 if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
                     attack->field_0x54 = 0;
@@ -103,7 +103,7 @@ void BreakObj::ResetFromOwner(SetAdapter *owner) {
             }
         }
 
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
     }
 }
 
@@ -120,7 +120,7 @@ void BreakObj::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -154,7 +154,7 @@ void BreakObj::OnAttack(AttackCallbackParam &param) {
 
 void BreakObj::StartBreakEffect() {
     if (m_model != 0) {
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(m_kind + 1000);
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(m_kind + 1000);
 
         if (partInfo != 0) {
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);

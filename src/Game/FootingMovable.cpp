@@ -61,16 +61,16 @@ FootingMovable::FootingMovable(Task *parent, SetAdapter *owner) : Gadget(parent,
         CharCommandHandler(boost::bind(&FootingMovable::OnCommand, this, _1));
 
     ReadOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FOOTINGMOVABLE.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "FOOTINGMOVABLE.BIN");
     m_modelIndex = m_params.model;
     m_model->CreateModel(m_modelIndex, 1);
     m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 
     m_flags.Reset(FLAG_SOUND);
     m_flags.Reset(FLAG_SOUND_START);
-    if (m_model->field_0x30 != 0) {
+    if (m_model->m_gadgetData != 0) {
         GadgetBuilder::SoundInfo *soundInfo =
-            GadgetBuilder::FindSoundInfo(m_model->field_0x30, m_modelIndex);
+            GadgetBuilder::FindSoundInfo(m_model->m_gadgetData, m_modelIndex);
 
         if (soundInfo != 0) {
             m_moveSound = soundInfo->soundId;
@@ -272,7 +272,7 @@ void FootingMovable::MoveNormalSync(float time) {
 
 void FootingMovable::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -341,7 +341,7 @@ void FootingMovable::ResetFromOwner(SetAdapter *owner) {
     }
 
     if (m_modelIndex != m_params.model) {
-        int count = fn_8015FF44(m_model.get());
+        int count = m_model->GetModelCount();
 
         m_modelIndex = m_params.model;
         if (m_modelIndex < 0) {
@@ -352,12 +352,12 @@ void FootingMovable::ResetFromOwner(SetAdapter *owner) {
         }
 
         m_target.reset();
-        m_model->fn_80161880();
-        m_model->fn_80162804();
+        m_model->DisableAllCollisionSettings();
+        m_model->DeleteAllModels();
         m_model->CreateModel(m_modelIndex, 1);
         m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 
-        boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(m_modelIndex);
+        boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(m_modelIndex);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->field_0x54 = 0;
@@ -376,7 +376,7 @@ void FootingMovable::ResetFromOwner(SetAdapter *owner) {
 
     end += start;
     DrawDebugLine(Line(start, end), g_defaultDebugColor);
-    m_model->fn_8016108C();
+    m_model->DrawDebug();
 }
 
 void FootingMovable::ReadOwner(SetAdapter *owner) {
@@ -443,7 +443,7 @@ void FootingMovable::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -534,9 +534,10 @@ void FootingMovable::OnCommand(CharCommand &command) {
 
         if (transparent.m_enable) {
             if (m_model.get() != 0) {
-                fn_8015FDD8(m_model.get(), transparent.m_alpha);
+                m_model->SetOpacity(transparent.m_alpha);
 
-                boost::shared_ptr<CharaColliBase> probe = m_model->fn_80161614(m_modelIndex).lock();
+                boost::shared_ptr<CharaColliBase> probe =
+                    m_model->GetCollision(m_modelIndex).lock();
 
                 if (probe.get() != 0) {
                     int count = probe->UnkSlot0();
@@ -554,9 +555,9 @@ void FootingMovable::OnCommand(CharCommand &command) {
                 }
             }
         } else if (m_model.get() != 0) {
-            fn_8015FD10(m_model.get());
+            m_model->ResetOpacity();
 
-            boost::shared_ptr<CharaColliBase> probe = m_model->fn_80161614(m_modelIndex).lock();
+            boost::shared_ptr<CharaColliBase> probe = m_model->GetCollision(m_modelIndex).lock();
 
             if (probe.get() != 0) {
                 int count = probe->UnkSlot0();
@@ -582,7 +583,7 @@ void FootingMovable::SetupTarget() {
         UnkWeakHolder_800CC6C8 weakTarget;
 
         weakTarget.ptr = m_target;
-        m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+        m_model->ForAllParts(fn_80169D00, &weakTarget);
     }
     if (m_target.get() != 0) {
         m_target->PlayRefExternal(-1);

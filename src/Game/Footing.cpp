@@ -34,7 +34,7 @@ Footing::~Footing() {
 
 void Footing::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 }
 
@@ -44,7 +44,7 @@ void Footing::ResetFromOwner(SetAdapter *owner) {
 
     if (m_model != 0) {
         if (m_modelParam != m_modelIndex) {
-            int count = fn_8015FF44(m_model);
+            int count = m_model->GetModelCount();
 
             m_modelIndex = m_modelParam;
             if (m_modelIndex < 0) {
@@ -54,8 +54,8 @@ void Footing::ResetFromOwner(SetAdapter *owner) {
                 m_modelIndex = count - 1;
             }
 
-            m_model->fn_80161880();
-            m_model->fn_80162804();
+            m_model->DisableAllCollisionSettings();
+            m_model->DeleteAllModels();
             m_model->CreateModel(m_modelIndex, 0);
             m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 
@@ -63,7 +63,7 @@ void Footing::ResetFromOwner(SetAdapter *owner) {
             owner->SetParams(&m_modelParam, sizeof(m_modelParam));
         }
 
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
     }
 }
 
@@ -80,7 +80,7 @@ void Footing::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

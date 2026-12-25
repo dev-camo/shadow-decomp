@@ -32,11 +32,11 @@ namespace Fruit {
 
 FruitTask::FruitTask(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_charInfo = fn_8015CB88(0x75, 4, "Fruit");
-    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xD3);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xD3);
     m_model->CreateModel(0, 0);
 
     if (m_model->EnableCollisionSetting(0, m_charInfo)) {
-        boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(0);
+        boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(0);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
             attack->field_0x54 = 1;
@@ -56,7 +56,7 @@ FruitTask::~FruitTask() {}
 
 void FruitTask::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -68,7 +68,7 @@ void FruitTask::UpdateBody(float dt) {
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
 
         if (m_target.get() != 0) {
@@ -109,7 +109,7 @@ void FruitTask::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix(&m_charInfo->m_position, &m_charInfo->m_rotation);
 
     if (m_model.get() != 0) {
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
     }
 }
 
@@ -131,7 +131,7 @@ void FruitTask::UpdateModelMatrix(const Vector3 *position, const UnkRotation3 *r
         matrix.RotateY(rotation->y);
         matrix.RotateX(rotation->x);
         matrix.RotateZ(rotation->z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -164,7 +164,7 @@ void FruitTask::OnHit(AttackCallbackParam &param) {
 
 void FruitTask::StartBreakEffect() {
     if (m_model.get() != 0) {
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(1000);
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1000);
 
         if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();
@@ -182,13 +182,13 @@ void FruitTask::StartBreakEffect() {
 }
 
 bool FruitTask::SetupPart2000() {
-    if (m_model->fn_80162EA8(2000)) {
-        m_model->fn_80161880();
-        m_model->fn_80162804();
+    if (m_model->HasModel(2000)) {
+        m_model->DisableAllCollisionSettings();
+        m_model->DeleteAllModels();
         m_model->CreateModel(2000, 0);
 
         if (m_model->EnableCollisionSetting(2000, m_charInfo)) {
-            boost::weak_ptr<CharaColliAttack> attackWeak = m_model->fn_80161428(2000);
+            boost::weak_ptr<CharaColliAttack> attackWeak = m_model->CreateAttack(2000);
 
             if (boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock()) {
                 attack->field_0x54 = 0;

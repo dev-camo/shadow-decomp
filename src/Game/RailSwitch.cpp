@@ -41,13 +41,13 @@ SetRailSwitch::SetRailSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, o
     m_charInfo = fn_8015CD90(0x82, 4);
     ReadOwner(owner);
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);
     m_model->SetupMotion(0);
-    m_model->fn_8015FF60();
+    m_model->EnableMotionYMove();
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo), 0);
 
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->field_0x54 = 0;
         attack->field_0x55 = 1;
@@ -56,10 +56,10 @@ SetRailSwitch::SetRailSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, o
 
     UpdateModelMatrix();
     m_model->EnableMaterialSetting("mat");
-    m_material = m_model->fn_801621F0("mat");
+    m_material = m_model->GetMaterialState("mat");
 
     if (lbl_8054B8E0[m_params.route].field_0x8 == 1) {
-        m_model->fn_80160A84(0, 2);
+        m_model->RequestMotion(0, 2);
         m_material->SetColor(s_colors[1]);
         m_flags.Set(1);
         m_on = 1;
@@ -92,7 +92,7 @@ void SetRailSwitch::UpdateBody(float dt) {
     }
 
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     UpdateModelMatrix();
@@ -103,7 +103,7 @@ void SetRailSwitch::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
     }
 }
 
@@ -121,7 +121,7 @@ void SetRailSwitch::UpdateModelMatrix() {
         Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -144,11 +144,11 @@ void SetRailSwitch::OnAttack(AttackCallbackParam &param) {
 
         m_on = m_on ? 0 : 1;
         if (m_on == 1) {
-            m_model->fn_80160A84(0, 2);
+            m_model->RequestMotion(0, 2);
             m_material->SetColor(s_colors[1]);
             m_flags.Set(1);
         } else {
-            m_model->fn_80160A84(0, 1);
+            m_model->RequestMotion(0, 1);
             m_material->SetColor(s_colors[0]);
             m_flags.Reset(1);
         }

@@ -60,7 +60,7 @@ ElecWakka::~ElecWakka() {
 
 void ElecWakka::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     Rotate(dt);
     UpdateModelMatrix();
@@ -70,7 +70,7 @@ void ElecWakka::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     if (m_model != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
     }
 }
 
@@ -83,7 +83,7 @@ void ElecWakka::UpdateModelMatrix() {
     if (m_model != 0) {
         Matrix34 matrix(Matrix34::Translation(m_charInfo->m_position));
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

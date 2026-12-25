@@ -48,11 +48,12 @@ class SecretDoor : public Gadget {
     /* When the model exists, passes it the character info's world matrix (fn_8015CEA0) (name
      * inferred). */
     void UpdateModelMatrix();
-    /* Walks the model's parts (fn_8015FA78) and removes from its world the clump of each part
-     * whose word at 0x8 is nonzero and whose clump is in a world, until count clumps have been
-     * removed or the parts run out. With showEffect, each removal whose clump has a frame also
-     * starts effect 0x296 at the frame's world matrix and plays sound 0xE018 (name inferred; the
-     * int and bool parameter types are inferred from the word and byte stores of the context). */
+    /* Walks the model's parts (GadgetModelInfo::ForAllParts) and removes from its world the clump
+     * of each part whose word at 0x8 is nonzero and whose clump is in a world, until count clumps
+     * have been removed or the parts run out. With showEffect, each removal whose clump has a frame
+     * also starts effect 0x296 at the frame's world matrix and plays sound 0xE018 (name inferred;
+     * the int and bool parameter types are inferred from the word and byte stores of the
+     * context). */
     void RemoveLocks(int count, bool showEffect);
 
     static const char *s_name;
@@ -70,7 +71,7 @@ class SecretDoor : public Gadget {
     /* 0x54 */ s32 m_pendingLocks;
     /* 0x58 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId); nothing here reads it */
     /* Bit 0 is set when the door starts to open (STATE_OPENING) and cleared in STATE_OPENING once
-     * fn_80160040(0) returns true; while it is set, every update plays sound 0xE019. The
+     * the model's motion has ended; while it is set, every update plays sound 0xE019. The
      * constructor clears every bit and ReadOwner does not touch them. */
     /* 0x5C */ UnkBitFlags_80014E04 m_flags;
 };

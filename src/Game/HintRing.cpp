@@ -47,7 +47,7 @@ HintRing::SetHintRing::SetHintRing(Task *parent, SetAdapter *owner) : Gadget(par
 
     m_charInfo = fn_8015CD90(4, 4);
 
-    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "HINTRING.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, "HINTRING.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
@@ -83,7 +83,7 @@ void HintRing::SetHintRing::UpdateBody(float dt) {
     m_flags.Reset(3);
 
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -100,7 +100,7 @@ void HintRing::SetHintRing::UpdateBody(float dt) {
 
         if (!m_flags.Test(0) && !m_flags.Test(2)) {
             if (m_model.get() != 0) {
-                m_model->fn_80162790();
+                m_model->Hide();
             }
 
             m_flags.Set(2);
@@ -108,7 +108,7 @@ void HintRing::SetHintRing::UpdateBody(float dt) {
 
         if (m_flags.Test(0) && m_flags.Test(2)) {
             if (m_model.get() != 0) {
-                m_model->fn_8016271C();
+                m_model->Show();
             }
 
             m_flags.Reset(2);
@@ -140,7 +140,7 @@ void HintRing::SetHintRing::ResetFromOwner(SetAdapter *owner) {
     }
 
     if (m_model.get() != 0) {
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
     }
 }
 
@@ -164,7 +164,7 @@ void HintRing::SetHintRing::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     if (m_target.get() != 0) {

@@ -106,10 +106,10 @@ Meteors::Meteors(Task *task, const Vector3 &position, const UnkRotation3 &rotati
     m_charInfo->m_position = position;
     m_charInfo->m_rotation = rotation;
     m_object = fn_801E72DC(0xA800);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "METEORS.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "METEORS.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableMaterialSetting(0);
-    UnkModelAtomicState *atomicState = m_model->fn_80162298(0);
+    UnkModelAtomicState *atomicState = m_model->GetMaterialState(0);
     atomicState->SetColor(s_startColor);
     UpdateModelMatrix();
 
@@ -117,7 +117,7 @@ Meteors::Meteors(Task *task, const Vector3 &position, const UnkRotation3 &rotati
     {
         UnkWeakHolder_800CC6C8 weakTarget;
         weakTarget.ptr = m_target;
-        m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+        m_model->ForAllParts(fn_80169D00, &weakTarget);
         m_target->PlayRefExternal(-1);
     }
 
@@ -126,14 +126,14 @@ Meteors::Meteors(Task *task, const Vector3 &position, const UnkRotation3 &rotati
         ColliDetectCallback(boost::bind(&Meteors::OnCollision, this, _1));
 
     {
-        boost::shared_ptr<CharaColliBase> probe(m_model->fn_80161614(0).lock());
+        boost::shared_ptr<CharaColliBase> probe(m_model->GetCollision(0).lock());
         if (probe.get() != 0) {
             probe->UnkSlot20(0x100100, -1);
         }
     }
-    m_model->fn_80161230(0, -1);
+    m_model->DisableCollision(0, -1);
 
-    boost::shared_ptr<CharaColliAttack> attack(m_model->fn_80161428(0).lock());
+    boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(0).lock());
     if (attack.get() != 0) {
         attack->fn_80096B64(4, AttackCallback(boost::bind(&Meteors::OnAttack, this, _1)));
         attack->fn_80054DD0(1, 3.0f, 1,
@@ -180,7 +180,7 @@ void Meteors::Update(float dt) {
             blue += s_startColor.blue;
             blue = Clamp(blue, 0.0f, 255.0f);
 
-            UnkModelAtomicState *atomicState = m_model->fn_80162298(0);
+            UnkModelAtomicState *atomicState = m_model->GetMaterialState(0);
             atomicState->SetColor(0xFF, red, green, blue);
         }
         break;
@@ -189,7 +189,7 @@ void Meteors::Update(float dt) {
 
     if (m_state != 2) {
         if (!m_flags.Test(0)) {
-            boost::shared_ptr<CharaColliBase> probe(m_model->fn_80161614(0).lock());
+            boost::shared_ptr<CharaColliBase> probe(m_model->GetCollision(0).lock());
             if (probe.get() != 0) {
                 UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_sweepRadius);
 
@@ -208,27 +208,27 @@ void Meteors::Update(float dt) {
         m_charInfo->m_rotation.y += m_params.m_rotateSpeed.y * dt;
         m_charInfo->m_rotation.z += m_params.m_rotateSpeed.z * dt;
         UpdateModelMatrix();
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
         if (m_target.get() != 0) {
             m_target->fn_8016761C(dt);
         }
     }
 
     if (m_flags.Test(0)) {
-        m_model->fn_8016111C(0, -1);
+        m_model->EnableCollision(0, -1);
         m_flags.Reset(0);
     }
 
     if (m_flags.Test(1)) {
-        m_model->fn_80161A24(0);
+        m_model->DisableCollisionSetting(0);
         if (m_target.get() != 0) {
             m_target->fn_80166F88();
             m_target.reset();
         }
-        m_model->fn_80162790();
+        m_model->Hide();
 
         UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(1);
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1);
         parameters.field_0x44 = static_cast<RpClump *>(
             ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
         parameters.field_0x40 = m_charInfo->m_position.y;
@@ -250,8 +250,8 @@ void Meteors::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 
     /* Draws the range around the meteor and a line along its path, at least 50 long. */
     DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_params.m_range);
@@ -275,7 +275,7 @@ void Meteors::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
 }
 

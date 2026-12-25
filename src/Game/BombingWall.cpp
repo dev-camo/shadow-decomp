@@ -32,7 +32,7 @@ BombingWall::BombingWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x5B, 4);
     ReadOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "BOMBINGWALL.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "BOMBINGWALL.BIN");
     m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA000);
     SetupModel();
     UpdateModelMatrix();
@@ -57,7 +57,7 @@ void BombingWall::UpdateBody(float dt) {
         UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
         effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
-            RESOURCE_STAGE_GADGET, m_model->fn_8015F7BC(s_breakEntries[m_params.type])->clumpFile));
+            RESOURCE_STAGE_GADGET, m_model->GetPartInfo(s_breakEntries[m_params.type])->clumpFile));
         effect.field_0x40 = m_charInfo->m_position.y;
         effect.field_0x34 = 1.5f;
         effect.field_0x4A = 0;
@@ -65,8 +65,8 @@ void BombingWall::UpdateBody(float dt) {
         fn_8015D93C(&effect);
 
         AudioManager::Instance()->Play(0x764A, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-        m_model->fn_80162790();
-        m_model->fn_80161880();
+        m_model->Hide();
+        m_model->DisableAllCollisionSettings();
 
         if (m_comId >= 1) {
             SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
@@ -99,7 +99,7 @@ void BombingWall::UpdateBody(float dt) {
         break;
     }
 
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void BombingWall::ResetFromOwner(SetAdapter *owner) {
@@ -108,15 +108,15 @@ void BombingWall::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
     if (m_params.type != previous.type) {
-        m_model->fn_80162804();
-        m_model->fn_80161880();
+        m_model->DeleteAllModels();
+        m_model->DisableAllCollisionSettings();
         m_state = 0;
         SetupModel();
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
     DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_params.range);
 }
 
@@ -131,7 +131,7 @@ void BombingWall::SetupModel() {
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
-    boost::shared_ptr<CharaColliAttack> attack = m_model->fn_80161428(0).lock();
+    boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(0).lock();
 
     if (attack.get() != 0) {
         attack->fn_80096B64(1, AttackCallback(boost::bind(&BombingWall::OnAttack, this, _1)));
@@ -146,7 +146,7 @@ void BombingWall::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
 }
 

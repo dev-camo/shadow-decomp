@@ -58,7 +58,7 @@ ElecSmallPillar::~ElecSmallPillar() {
 
 void ElecSmallPillar::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     UpdateModelMatrix();
 }
@@ -67,8 +67,8 @@ void ElecSmallPillar::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     if (m_model != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
     }
 }
 
@@ -86,7 +86,7 @@ void ElecSmallPillar::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

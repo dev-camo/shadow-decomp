@@ -45,12 +45,11 @@ CHECK_SIZEOF(SetHintRingParams, 0x14);
  * returns true. OnCollision does nothing while bit 0 is clear. Bit 1: CreateTarget sets it, then
  * clears it for any "navi" value outside 0 to 6; it selects OnCollision's hit test. Bit 2: in state
  * 1 UpdateBody sets it when bits 0 and 2 are both clear, and clears it when both are set; only when
- * the model pointer is non-null does it first call the model's fn_80162790 (before setting) or
- * fn_8016271C (before clearing). OnDraw draws only while it is clear. Bit 3: OnCollision sets it on
- * a hit; at the start of each UpdateBody bit 4 takes its value and bit 3 is cleared. Bit 5: set
- * when OnCollision moves to state 2, cleared when UpdateBody leaves state 2. Member names, the
- * names of the non-virtual methods and the parameters' pointer and reference spellings are
- * inferred. */
+ * the model pointer is non-null does it first call the model's Hide (before setting) or Show
+ * (before clearing). OnDraw draws only while it is clear. Bit 3: OnCollision sets it on a hit; at
+ * the start of each UpdateBody bit 4 takes its value and bit 3 is cleared. Bit 5: set when
+ * OnCollision moves to state 2, cleared when UpdateBody leaves state 2. Member names, the names of
+ * the non-virtual methods and the parameters' pointer and reference spellings are inferred. */
 class SetHintRing : public Gadget {
   public:
     SetHintRing(Task *parent, SetAdapter *owner);

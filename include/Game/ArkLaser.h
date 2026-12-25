@@ -28,34 +28,34 @@ CHECK_SIZEOF(ArkLaserParams, 0xC);
 
 /* ArkLaser (class name from RTTI, with Gadget as its base): the gadget "ArkLaser", a laser beam
  * that goes through a cycle of states. Behaviour inferred; the method names marked "(name
- * inferred)" and the member names are not original, and the pointer and reference spellings of
- * the parameters are inferred.
+ * inferred)" and the member names are not original, and the pointer and reference spellings of the
+ * parameters are inferred.
  *
- * UpdateBody steps the states (m_state) and then passes dt to the model's fn_80162FB0. State 1 ends
+ * UpdateBody steps the states (m_state) and then passes dt to the model's Update. State 1 ends
  * after one second; state 2 ends when stMtnControlWorkFlag(work, 0, 3, ST_MTN_FLAG_CTRL_READ)
- * returns non-zero, where work is the motion control of the model's part 0 (fn_801602B4(0), locked
- * and passed on without a null test); state 3 ends when the timer reaches shotSeconds; state 4 ends
- * on the same motion test as state 2; state 5 ends when the timer reaches waitSeconds and leads
- * back to state 1. State 6, which ResetFromOwner sets, leads to state 1 on the next update. The
- * three timed tests add dt to the timer first and are ordered comparisons (timer >= limit), so they
- * are false while either value is a NaN. SetState describes what each change does. */
+ * returns non-zero, where work is the motion control of the model's motion 0 (GetMotionPlayWork(0),
+ * locked and passed on without a null test); state 3 ends when the timer reaches shotSeconds; state
+ * 4 ends on the same motion test as state 2; state 5 ends when the timer reaches waitSeconds and
+ * leads back to state 1. State 6, which ResetFromOwner sets, leads to state 1 on the next update.
+ * The three timed tests add dt to the timer first and are ordered comparisons (timer >= limit), so
+ * they are false while either value is a NaN. SetState describes what each change does. */
 class ArkLaser : public Gadget {
   public:
     /* Clears m_state, stores the class name, resets m_effect, creates the character info
      * (fn_8015CD90(0x6E, 4)), reads the owner (CopyFromOwner), loads the model ARKLASER.BIN
-     * (fn_8015F800) and creates the probe: fn_800C7A84 with half the length and s_radius as the
-     * floats, 0x140000, 7 and 0, the zero vector lbl_805E07A0, a rotation of 90 degrees about x
-     * and 0. It then creates the probe's attack object (fn_800C4374), gives it the two callbacks
-     * (fn_80054DD0(4, 1.0f, 0x100, fn_8026DBB8, fn_8026DBB4)), clears its byte at 0x54, calls the
-     * probe's UnkSlot2(-1) and sets state 1. The locked attack pointer is used without a null
-     * test. */
+     * (CreateGadgetModelInfo) and creates the probe: fn_800C7A84 with half the length and s_radius
+     * as the floats, 0x140000, 7 and 0, the zero vector lbl_805E07A0, a rotation of 90 degrees
+     * about x and 0. It then creates the probe's attack object (fn_800C4374), gives it the two
+     * callbacks (fn_80054DD0(4, 1.0f, 0x100, fn_8026DBB8, fn_8026DBB4)), clears its byte at 0x54,
+     * calls the probe's UnkSlot2(-1) and sets state 1. The locked attack pointer is used without a
+     * null test. */
     ArkLaser(Task *parent, SetAdapter *owner);
     /* When m_effect has not expired: clears ELEMENT_ACTIVE of the effect if it locks, and resets
      * m_effect. Then stops m_sound. */
     virtual ~ArkLaser();
     virtual void UpdateBody(float dt);
     /* Reads the owner again (CopyFromOwner), sets state 6, places the model (UpdateModelMatrix),
-     * calls the probe's SetSize(s_radius, -2, 0.0f, half the length), the model's fn_80162EF4 and
+     * calls the probe's SetSize(s_radius, -2, 0.0f, half the length), the model's UpdateMotion and
      * the probe's UnkSlot26. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
@@ -87,16 +87,16 @@ class ArkLaser : public Gadget {
     void SetState(int state);
     /* What the model and the effect do when the state changes (name inferred). For the previous
      * state 1, it calls RequestStop on m_effect if it locks, and resets m_effect either way; for
-     * the previous state 4, it calls the model's fn_801604FC and fn_80162804. Then, for the next
-     * state 1, only when m_effect has expired, it creates effect 0x27 at the character info's
-     * position with the direction (0, 0, -1) (fn_80168C48) and, if the new effect locks, passes
-     * it the beam's matrix (SetBaseMatrix); for 2, it calls the model's CreateModel(0, 0),
-     * SetupMotion(0) and fn_80160A84(0, 1) and places the model (UpdateModelMatrix); for 4, it
-     * calls the model's fn_80160A84(0, 2); for 6, it calls the model's fn_801604FC and
-     * fn_80162804. */
+     * the previous state 4, it calls the model's ReleaseAllMotions and DeleteAllModels. Then, for
+     * the next state 1, only when m_effect has expired, it creates effect 0x27 at the character
+     * info's position with the direction (0, 0, -1) (fn_80168C48) and, if the new effect locks,
+     * passes it the beam's matrix (SetBaseMatrix); for 2, it calls the model's CreateModel(0, 0),
+     * SetupMotion(0) and RequestMotion(0, 1) and places the model (UpdateModelMatrix); for 4, it
+     * calls the model's RequestMotion(0, 2); for 6, it calls the model's ReleaseAllMotions and
+     * DeleteAllModels. */
     void OnStateChange(int previous, int next);
-    /* Passes the beam's matrix (see MakeBeamMatrix in ArkLaser.cpp) to the model's fn_801633DC
-     * (name inferred). */
+    /* Passes the beam's matrix (see MakeBeamMatrix in ArkLaser.cpp) to the model's SetMatrix (name
+     * inferred). */
     void UpdateModelMatrix();
     /* Copies the owner's position and rotation to the character info (SetAdapter::GetPosition,
      * SetAdapter::GetRotation) and its parameter block to m_params (SetAdapter::GetParams with size

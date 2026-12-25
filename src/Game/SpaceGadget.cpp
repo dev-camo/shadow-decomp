@@ -27,7 +27,7 @@ SpaceGadget::SpaceGadget(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x65, 4);
     ReadOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "SPACEGADGET.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "SPACEGADGET.BIN");
     SetupModel();
 }
 
@@ -52,12 +52,12 @@ void SpaceGadget::UpdateBody(float dt) {
         UpdateModelMatrix();
         break;
     case 1: {
-        m_model->fn_80162790();
-        m_model->fn_80161880();
+        m_model->Hide();
+        m_model->DisableAllCollisionSettings();
         AudioManager::Instance()->Play(0x774C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
         UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(m_params.model + 1000);
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(m_params.model + 1000);
         ResourceManager *resources = ResourceManager::Instance();
         parameters.field_0x44 =
             static_cast<RpClump *>(resources->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
@@ -72,7 +72,7 @@ void SpaceGadget::UpdateBody(float dt) {
         break;
     }
     }
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void SpaceGadget::ResetFromOwner(SetAdapter *owner) {
@@ -80,9 +80,9 @@ void SpaceGadget::ResetFromOwner(SetAdapter *owner) {
 
     ReadOwner(owner);
     if (m_params.model != previous.model) {
-        if (m_model->fn_80162EA8(m_params.model)) {
-            m_model->fn_80162804();
-            m_model->fn_80161880();
+        if (m_model->HasModel(m_params.model)) {
+            m_model->DeleteAllModels();
+            m_model->DisableAllCollisionSettings();
             SetupModel();
         } else {
             m_params.model = previous.model;
@@ -92,8 +92,8 @@ void SpaceGadget::ResetFromOwner(SetAdapter *owner) {
         }
     }
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 }
 
 void SpaceGadget::ReadOwner(SetAdapter *owner) {
@@ -110,8 +110,8 @@ void SpaceGadget::ReadOwner(SetAdapter *owner) {
 void SpaceGadget::SetupModel() {
     m_model->CreateModel(m_params.model, 0);
     m_model->EnableCollisionSetting(m_params.model, m_charInfo);
-    if (m_model->fn_8015F7BC(m_params.model + 1000) != 0) {
-        boost::shared_ptr<CharaColliAttack> attack(m_model->fn_80161428(m_params.model).lock());
+    if (m_model->GetPartInfo(m_params.model + 1000) != 0) {
+        boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(m_params.model).lock());
 
         if (attack.get() != 0) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&SpaceGadget::OnAttack, this, _1)));
@@ -127,7 +127,7 @@ void SpaceGadget::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }
 
 void SpaceGadget::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {

@@ -35,7 +35,7 @@ ElecBarrier::ElecBarrier(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     ReadOwner(m_owner);
     m_model->EnableCollisionSetting(m_modelType, m_charInfo);
 
-    boost::weak_ptr<CharaColliBase> probe = m_model->fn_80161614(m_modelType);
+    boost::weak_ptr<CharaColliBase> probe = m_model->GetCollision(m_modelType);
 
     if (!probe.expired()) {
         boost::shared_ptr<CharaColliBase> target = probe.lock();
@@ -70,7 +70,7 @@ ElecBarrier::~ElecBarrier() {
 
 void ElecBarrier::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -89,7 +89,7 @@ void ElecBarrier::UpdateBody(float dt) {
             return;
         }
 
-        UnkModelAtomicState *state = m_model->fn_80162298(m_modelType);
+        UnkModelAtomicState *state = m_model->GetMaterialState(m_modelType);
 
         if (state != 0) {
             if (m_timer < 0.1f) {
@@ -110,11 +110,11 @@ void ElecBarrier::ResetFromOwner(SetAdapter *owner) {
     m_state = 0;
     UpdateModelMatrix();
     if (m_model != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
         if (m_barrierType != m_modelType) {
-            m_model->fn_80161880();
-            m_model->fn_8016232C();
-            m_model->fn_80162804();
+            m_model->DisableAllCollisionSettings();
+            m_model->DisableAllMaterialSettings();
+            m_model->DeleteAllModels();
             m_modelType = m_barrierType;
             m_model->CreateModel(m_modelType, 0);
             m_model->EnableMaterialSetting(m_modelType);
@@ -122,7 +122,7 @@ void ElecBarrier::ResetFromOwner(SetAdapter *owner) {
             m_barrierType = m_modelType;
             owner->SetParams(&m_barrierType, sizeof(m_barrierType));
         }
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
     }
 }
 
@@ -142,7 +142,7 @@ void ElecBarrier::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

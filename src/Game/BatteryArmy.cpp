@@ -75,7 +75,7 @@ void BatteryArmy::fn_801B634C() {
     fn_8040E970(&m_angles);
     m_flags.Clear();
 
-    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xC3);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xC3);
     m_model->CreateModel(0, 0);
     UpdateModel();
 
@@ -151,19 +151,19 @@ void BatteryArmy::UpdateModel() {
         for (int i = 0; i < 4; i++) {
             search.id = s_frameIds[i];
             search.frame = 0;
-            m_model->fn_8015FA78(fn_80169E8C, &search);
+            m_model->ForAllParts(fn_80169E8C, &search);
             m_frames[i] = search.frame;
             m_frameMatrices[i] = search.frame->modelling;
         }
 
         search.id = 0x7E4;
         search.frame = 0;
-        m_model->fn_8015FA78(fn_80169E8C, &search);
+        m_model->ForAllParts(fn_80169E8C, &search);
         m_cameraFrame = search.frame;
 
         search.id = 0x7DA;
         search.frame = 0;
-        m_model->fn_8015FA78(fn_80169E8C, &search);
+        m_model->ForAllParts(fn_80169E8C, &search);
         field_0x1D4 = search.frame;
 
         m_flags.Set(1);
@@ -175,7 +175,7 @@ void BatteryArmy::UpdateModel() {
         matrix.SetIdentity();
         matrix.Translate(m_position);
         matrix.RotateY(m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     if (m_frames[0] != 0) {
@@ -233,7 +233,7 @@ void BatteryArmy::OnAttack(AttackCallbackParam &param) {
                         0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_MEDIUM, 0);
                 }
                 if (m_model.get() != 0) {
-                    m_model->fn_8016268C(1.0f);
+                    m_model->StartBlink(1.0f);
                 }
                 param.field_0x54 = 1;
                 m_damageTimer = 2.0f;
@@ -257,7 +257,7 @@ void BatteryArmy::Update(float dt) {
     }
 
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {

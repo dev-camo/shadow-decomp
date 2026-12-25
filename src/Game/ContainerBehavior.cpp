@@ -119,7 +119,7 @@ int ContainerBehavior::ProbeGround(const Vector3 &start, const Vector3 &end, flo
         Line segment(start, end);
         CollisionResult *node = ProbeWorldSingleton::Instance()->fn_80021E24(
             &segment, 3, 8, IsNotModelColli,
-            reinterpret_cast<std::intptr_t>(model->fn_80161614(0).lock().get()));
+            reinterpret_cast<std::intptr_t>(model->GetCollision(0).lock().get()));
 
         if (node != 0) {
             UnkProbeHit_8001E9BC *hit = node->GetHit();

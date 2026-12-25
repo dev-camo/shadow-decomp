@@ -95,8 +95,9 @@ class BAMine : public Gadget {
     /* The attack object's callback at 0x10: enters state 3 from state 1. */
     void OnHit(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The character info's command handler. Command 0x14, in state 1, calls the model's
-     * fn_80161880, passes the command, the model, the character info's position and its rotation to
-     * fn_8033F0F8, releases the model and enters state 2. Every command is marked as received. */
+     * DisableAllCollisionSettings, passes the command, the model, the character info's position and
+     * its rotation to fn_8033F0F8, releases the model and enters state 2. Every command is marked
+     * as received. */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;

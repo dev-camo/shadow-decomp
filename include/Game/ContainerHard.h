@@ -21,25 +21,25 @@ class SetAdapter;
 
 namespace Container {
 
-/* Container::ContainerHard (class name from RTTI, with GadgetPickup::PickupBase, GadgetCharInfo
- * and CharInfo as its bases): the HRD_CONTAINER gadget's container. It works like the CONTAINER
+/* Container::ContainerHard (class name from RTTI, with GadgetPickup::PickupBase, GadgetCharInfo and
+ * CharInfo as its bases): the HRD_CONTAINER gadget's container. It works like the CONTAINER
  * gadget's Container::ContainerNormal (see Game/Container.h), whose states, flags, commands and
  * parameter table ("model", "select" and "value", read into a ContainerParams) it shares, with
  * these differences (behaviour inferred from the code):
  * - Its model comes from the resource 0xCB.
  * - GetScoreId returns the rows of the hard containers.
- * - OnAttack refuses an attack when any of bits 0 to 2 of the attack object's flags at 0x40 is
- *   set, where ContainerNormal tests bit 1 only.
+ * - OnAttack refuses an attack when any of bits 0 to 2 of the attack object's flags at 0x40 is set,
+ *   where ContainerNormal tests bit 1 only.
  * - Initialize does not copy the owner's parameters; only ResetFromOwner does.
  * - Of a PickupCommand's data it keeps only the picker; it does not record the command's vectors
  *   and float.
- * - A ThrowCommand does not call the model's fn_80161880 before it hands the model to
- *   fn_8027B338.
- * - ReleaseModel calls the model's fn_80161880 and fn_80162804 without testing the model
- *   pointer.
- * The methods that Container.h describes for ContainerNormal do the same here unless their
- * comments below say otherwise. Method, member and constant names are inferred, and so are the
- * parameters' pointer, reference and const spellings. */
+ * - A ThrowCommand does not call the model's DisableAllCollisionSettings before it hands the model
+ *   to fn_8027B338.
+ * - ReleaseModel calls the model's DisableAllCollisionSettings and DeleteAllModels without testing
+ *   the model pointer.
+ * The methods that Container.h describes for ContainerNormal do the same here unless their comments
+ * below say otherwise. Method, member and constant names are inferred, and so are the parameters'
+ * pointer, reference and const spellings. */
 class ContainerHard : public GadgetPickup::PickupBase {
   public:
     /* The values of m_state (names inferred from what each state does; the same values as
@@ -114,8 +114,8 @@ class ContainerHard : public GadgetPickup::PickupBase {
         }
     }
 
-    /* Releases m_behavior and calls the model's fn_80161880 and fn_80162804, without testing the
-     * model pointer. */
+    /* Releases m_behavior and calls the model's DisableAllCollisionSettings and DeleteAllModels,
+     * without testing the model pointer. */
     void ReleaseModel();
     /* As ContainerNormal::LoadModel, with the resource 0xCB. */
     void LoadModel(int index);
@@ -135,9 +135,10 @@ class ContainerHard : public GadgetPickup::PickupBase {
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
     /* m_charInfo's command handler; as ContainerNormal::OnCommand, except:
      * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker,
-     *   clears bit 0 of m_charInfo's target flags, calls the model's fn_80161230(0, -1) and
+     *   clears bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1) and
      *   releases m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
-     * - ThrowCommand (0x13), in STATE_HELD: does not call the model's fn_80161880. */
+     * - ThrowCommand (0x13), in STATE_HELD: does not call the model's
+     * DisableAllCollisionSettings. */
     void OnCommand(CharCommand &command);
 
     /* 0x70 */ boost::shared_ptr<PickupCharInfo> m_charInfo;

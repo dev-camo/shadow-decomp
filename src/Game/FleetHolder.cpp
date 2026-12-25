@@ -131,19 +131,19 @@ EggCannonBullet::EggCannonBullet(Task *parent, const Vector3 &start, const Vecto
     m_charInfo->m_position = start;
     m_charInfo->m_rotation = fn_800576CC(fn_8040F760(m_direction));
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
     m_model->CreateModel("CannonBullet", 0);
     m_model->EnableCollisionSetting("CannonBulletColli", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&EggCannonBullet::OnCollision, this, _1));
     {
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe =
-            m_model->fn_80161518("CannonBulletColli").lock();
+            m_model->GetCollision("CannonBulletColli").lock();
         if (probe) {
             probe->UnkSlot20(0x100100, -1);
         }
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
-            m_model->fn_80161334("CannonBulletColli").lock();
+            m_model->CreateAttack("CannonBulletColli").lock();
         if (attack) {
             attack->fn_80096B64(1,
                                 AttackCallback(boost::bind(&EggCannonBullet::OnAttack, this, _1)));
@@ -158,7 +158,7 @@ EggCannonBullet::EggCannonBullet(Task *parent, const Vector3 &start, const Vecto
     {
         UnkWeakHolder_800CC6C8 weakTarget;
         weakTarget.ptr = m_modelTarget;
-        m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+        m_model->ForAllParts(fn_80169D00, &weakTarget);
         m_modelTarget->Play(-1);
         m_modelTarget->PlayRefExternal(-1);
     }
@@ -193,7 +193,7 @@ void EggCannonBullet::Update(float dt) {
         m_spin += dt * DegreesToRadians(720.0f);
         break;
     case 2:
-        m_model->fn_8016198C("CannonBulletColli");
+        m_model->DisableCollisionSetting("CannonBulletColli");
         fn_801DD0BC(&m_charInfo->m_position, 1, 7, 3.0f);
         m_modelTarget->fn_80166F88();
         Finish();
@@ -205,7 +205,7 @@ void EggCannonBullet::Update(float dt) {
     m_charInfo->m_rotation.z = m_spin;
     m_distance += m_charInfo->field_0x18.Length();
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
     if (m_modelTarget) {
         m_modelTarget->fn_8016761C(dt);
     }
@@ -215,7 +215,7 @@ void EggCannonBullet::Update(float dt) {
     }
 
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe =
-        m_model->fn_80161518("CannonBulletColli").lock();
+        m_model->GetCollision("CannonBulletColli").lock();
     if (probe) {
         UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_bulletRadius);
         Vector3 motion(m_charInfo->field_0x18);
@@ -247,7 +247,7 @@ void EggCannonBullet::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
     if (m_target) {
         fn_800CCE38(m_target.get(), m_charInfo->m_position);
@@ -286,9 +286,9 @@ EggCannon::EggCannon(u32 index, EggFleet *fleet)
     m_barrelInfo = fn_8015CD90(49, 4);
     m_barrelInfo->m_rotateOrder = 1;
 
-    m_baseModel = fn_8015F800(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
+    m_baseModel = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
     m_baseModel->CreateModel("CannonBase", 0);
-    m_barrelModel = fn_8015F800(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
+    m_barrelModel = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
     m_barrelModel->CreateModel("CannonBarrel", 0);
 
     m_baseModel->EnableCollisionSetting("CannonBaseColli", boost::weak_ptr<CharInfo>(m_baseInfo));
@@ -297,9 +297,9 @@ EggCannon::EggCannon(u32 index, EggFleet *fleet)
 
     {
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> baseAttack =
-            m_baseModel->fn_80161334("CannonBaseColli").lock();
+            m_baseModel->CreateAttack("CannonBaseColli").lock();
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> barrelAttack =
-            m_barrelModel->fn_80161334("CannonBarrelColli").lock();
+            m_barrelModel->CreateAttack("CannonBarrelColli").lock();
         if (baseAttack) {
             baseAttack->field_0x54 = 0;
             baseAttack->field_0x55 = 1;
@@ -339,20 +339,20 @@ void EggCannon::fn_800CECCC(float dt) {
         fn_800CE900(player, dt);
     }
     fn_800CE858();
-    m_baseModel->fn_80162FB0(dt);
-    m_barrelModel->fn_80162FB0(dt);
+    m_baseModel->Update(dt);
+    m_barrelModel->Update(dt);
 
     if (m_fleet->field_0x38.Test(3)) {
         if (g_gameState.clock.stageFrameCount & 2) {
-            m_baseModel->fn_80162790();
-            m_barrelModel->fn_80162790();
+            m_baseModel->Hide();
+            m_barrelModel->Hide();
         } else {
-            m_baseModel->fn_8016271C();
-            m_barrelModel->fn_8016271C();
+            m_baseModel->Show();
+            m_barrelModel->Show();
         }
     } else if (m_fleet->field_0x38.Test(4)) {
-        m_baseModel->fn_8016271C();
-        m_barrelModel->fn_8016271C();
+        m_baseModel->Show();
+        m_barrelModel->Show();
     }
 
     if (field_0x8.Test(0)) {
@@ -374,10 +374,10 @@ void EggCannon::fn_800CEC68() {
     fn_800CEA8C();
     fn_800CE9E8();
     fn_800CE858();
-    m_baseModel->fn_80162EF4();
-    m_baseModel->fn_8016108C();
-    m_barrelModel->fn_80162EF4();
-    m_barrelModel->fn_8016108C();
+    m_baseModel->UpdateMotion();
+    m_baseModel->DrawDebug();
+    m_barrelModel->UpdateMotion();
+    m_barrelModel->DrawDebug();
 }
 
 void EggCannon::fn_800CEBE8() {
@@ -407,7 +407,7 @@ void EggCannon::fn_800CEA8C() {
         m_baseMatrix = m_baseMatrix * yaw;
         fn_80049690(&m_baseInfo->m_position, &m_baseMatrix);
         fn_800493C4(&m_baseInfo->m_rotation, &m_baseMatrix);
-        m_baseModel->fn_801633DC(&m_baseMatrix);
+        m_baseModel->SetMatrix(&m_baseMatrix);
     }
 }
 
@@ -437,7 +437,7 @@ void EggCannon::fn_800CE858() {
         m_barrelMatrix = m_barrelMatrix * pitch;
         fn_80049690(&m_barrelInfo->m_position, &m_barrelMatrix);
         fn_800493C4(&m_barrelInfo->m_rotation, &m_barrelMatrix);
-        m_barrelModel->fn_801633DC(&m_barrelMatrix);
+        m_barrelModel->SetMatrix(&m_barrelMatrix);
     }
     if (m_target) {
         fn_800CCE38(m_target.get(), m_barrelInfo->m_position);
@@ -500,13 +500,13 @@ EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
         }
     }
 
-    field_0x14 = fn_8015F800(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
+    field_0x14 = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
     field_0x14->CreateModel(field_0x4->m_params.kind, 0);
     field_0x14->EnableCollisionSetting(field_0x4->m_params.kind,
                                        boost::weak_ptr<CharInfo>(field_0xC));
     {
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
-            field_0x14->fn_80161428(field_0x4->m_params.kind).lock();
+            field_0x14->CreateAttack(field_0x4->m_params.kind).lock();
         if (attack) {
             attack->field_0x54 = 0;
             attack->field_0x55 = 1;
@@ -525,7 +525,7 @@ EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
     {
         UnkWeakHolder_800CC6C8 weakTarget;
         weakTarget.ptr = field_0x1C;
-        field_0x14->fn_8015FA78(fn_80169D00, &weakTarget);
+        field_0x14->ForAllParts(fn_80169D00, &weakTarget);
         if (field_0x0->field_0x14) {
             field_0x1C->PlayRefExternal(field_0x0->field_0x18);
         }
@@ -574,7 +574,7 @@ void EggFleet::fn_800CCF30(float dt) {
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = field_0x1C;
-            field_0x14->fn_8015FA78(fn_80169D00, &weakTarget);
+            field_0x14->ForAllParts(fn_80169D00, &weakTarget);
             field_0x1C->Play(-1);
             field_0x1C->PlayRefExternal(-1);
             field_0x38.Reset(2);
@@ -616,7 +616,7 @@ void EggFleet::fn_800CCF30(float dt) {
         break;
     case 2:
         if (field_0x4->m_params.kind == 0) {
-            boost::shared_ptr<_stMtnPlayWork> work = field_0x14->fn_801602B4(0).lock();
+            boost::shared_ptr<_stMtnPlayWork> work = field_0x14->GetMotionPlayWork(0).lock();
             if (work && stMtnControlWorkFlag(work.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 field_0x4->Finish();
             }
@@ -625,20 +625,20 @@ void EggFleet::fn_800CCF30(float dt) {
     }
 
     fn_800CCCF8();
-    field_0x14->fn_80162FB0(dt);
+    field_0x14->Update(dt);
     if (field_0x1C) {
         field_0x1C->fn_8016761C(dt);
     }
     if (field_0x38.Test(3)) {
         field_0x44 -= dt;
         if (field_0x44 < 0.0f) {
-            field_0x14->fn_8016271C();
+            field_0x14->Show();
             field_0x38.Set(4);
             field_0x38.Reset(3);
         } else if (g_gameState.clock.stageFrameCount & 2) {
-            field_0x14->fn_80162790();
+            field_0x14->Hide();
         } else {
-            field_0x14->fn_8016271C();
+            field_0x14->Show();
         }
     } else {
         field_0x38.Reset(4);
@@ -652,8 +652,8 @@ void EggFleet::fn_800CCF30(float dt) {
 void EggFleet::fn_800CCEB4() {
     fn_800CCE5C(field_0x8);
     fn_800CCCF8();
-    field_0x14->fn_80162EF4();
-    field_0x14->fn_8016108C();
+    field_0x14->UpdateMotion();
+    field_0x14->DrawDebug();
     fn_800CC130();
     for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = field_0x48.begin();
          it != field_0x48.end(); ++it) {
@@ -682,7 +682,7 @@ void EggFleet::fn_800CCCF8() {
     matrix.RotateX(field_0xC->m_rotation.x);
     matrix.RotateY(field_0xC->m_rotation.y);
     if (field_0x14) {
-        field_0x14->fn_801633DC(&matrix);
+        field_0x14->SetMatrix(&matrix);
     }
     if (field_0x24) {
         fn_800CCE38(field_0x24.get(), position);
@@ -774,23 +774,23 @@ void EggFleet::fn_800CC814() {
 void EggFleet::fn_800CC4C4() {
     if (field_0x4->m_params.kind == 0) {
         field_0x1C.reset();
-        field_0x14->fn_80162804();
+        field_0x14->DeleteAllModels();
         field_0x14->CreateModel(5, 0);
         field_0x14->SetupMotion(0);
-        field_0x14->fn_80160B18(0);
+        field_0x14->RequestMotion(0);
         fn_800CCCF8();
         field_0x38.Set(2);
-        field_0x14->fn_80161230(field_0x4->m_params.kind, -1);
+        field_0x14->DisableCollision(field_0x4->m_params.kind, -1);
     } else {
-        field_0x14->fn_80162790();
-        field_0x14->fn_80161230(field_0x4->m_params.kind, -1);
+        field_0x14->Hide();
+        field_0x14->DisableCollision(field_0x4->m_params.kind, -1);
         field_0x1C.reset();
         field_0x1C = fn_80166AF4();
 
         {
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = field_0x1C;
-            field_0x14->fn_8015FA78(fn_80169D00, &weakTarget);
+            field_0x14->ForAllParts(fn_80169D00, &weakTarget);
         }
         field_0x1C->Play(9);
     }

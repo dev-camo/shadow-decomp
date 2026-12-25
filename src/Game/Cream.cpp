@@ -112,7 +112,7 @@ Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched
 
     m_data = dynamic_cast<CreamSetState *>(owner->m_adapterState);
     m_charInfo = fn_8015CD90(0x3B, 4);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CREAM.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CREAM.BIN");
     m_model->CreateModel(0, 0);
 
     m_probe =
@@ -125,17 +125,17 @@ Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched
 
     m_object = fn_801E72DC(0x2000);
     m_model->SetupMotion(0);
-    m_model->fn_8015FF60();
+    m_model->EnableMotionYMove();
 
     if (!m_data->m_flags.Test(0)) {
         m_state = 0;
-        m_model->fn_80160A84(0, 2);
+        m_model->RequestMotion(0, 2);
         m_object2 = fn_802B4254(MISSION_HERO, 0);
         fn_802B4498(m_object2.get(), s_object2FarDistance);
         fn_802B4510(m_object2.get(), 1);
     } else {
         m_state = 2;
-        m_model->fn_80160A84(0, 1);
+        m_model->RequestMotion(0, 1);
     }
 
     ReadOwner(owner);
@@ -195,7 +195,7 @@ void Cream::UpdateBody(float dt) {
 
     switch (m_state) {
     case 3:
-        if (stMtnControlWorkFlag(m_model->fn_801602B4(0).lock().get(), 0, 3,
+        if (stMtnControlWorkFlag(m_model->GetMotionPlayWork(0).lock().get(), 0, 3,
                                  ST_MTN_FLAG_CTRL_READ)) {
             SetMotion(3);
             m_state = 4;
@@ -203,7 +203,7 @@ void Cream::UpdateBody(float dt) {
         break;
 
     case 1:
-        if (stMtnControlWorkFlag(m_model->fn_801602B4(0).lock().get(), 0, 3,
+        if (stMtnControlWorkFlag(m_model->GetMotionPlayWork(0).lock().get(), 0, 3,
                                  ST_MTN_FLAG_CTRL_READ)) {
             SetMotion(1);
             m_state = 2;
@@ -212,13 +212,13 @@ void Cream::UpdateBody(float dt) {
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void Cream::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
+    m_model->UpdateMotion();
 }
 
 void Cream::ReadOwner(SetAdapter *owner) {
@@ -235,7 +235,7 @@ void Cream::UpdateModelMatrix() {
     matrix = lbl_805E0720;
     matrix.Translate(m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
     m_probe->SetPosition(m_charInfo->m_position);
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
 
@@ -248,21 +248,21 @@ void Cream::UpdateModelMatrix() {
 }
 
 void Cream::SetMotion(int motion) {
-    boost::shared_ptr<_stMtnPlayWork> control = m_model->fn_801602B4(0).lock();
+    boost::shared_ptr<_stMtnPlayWork> control = m_model->GetMotionPlayWork(0).lock();
 
     if (control.get() != 0) {
         stMtnPrepareBlendWithTarget(control.get(), ST_MTN_BLEND_TYPE_TRANS, -1, -1);
         stMtnRequestBlendFrame(control.get(), 0, 15.0f);
     }
 
-    m_model->fn_80160A84(0, motion);
+    m_model->RequestMotion(0, motion);
 }
 
 void Cream::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     if (fn_8015D4E4(&param) && m_state != 4 && m_state != 3) {
         param.field_0x54 = 1;
         m_state = 3;
-        m_model->fn_80160A84(0, 4);
+        m_model->RequestMotion(0, 4);
         AudioManager::Instance()->Play(0x7446, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
         if (!m_data->m_flags.Test(1)) {

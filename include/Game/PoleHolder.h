@@ -209,9 +209,8 @@ class StonePole {
     /* 0x50 */ s32 m_state;
     /* Set once the soft stones have been broken during the fall (name inferred). */
     /* 0x54 */ bool m_softStonesBroken;
-    /* Set while bit 0 of the flags of the motion of the holder's type is set (fn_80160480 sets
-     * that bit and fn_80160384 clears it). */
-    /* 0x55 */ bool m_motionFlagSet;
+    /* Set while the motion of the holder's type is paused. */
+    /* 0x55 */ bool m_motionPaused;
 };
 CHECK_SIZEOF(StonePole, 0x58);
 

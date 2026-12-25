@@ -23,7 +23,7 @@ SetMagma::SetMagma(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     ReadOwner(owner);
 
     m_modelEntry = m_params.model;
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "MAGMA.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "MAGMA.BIN");
     m_model->CreateModel(m_modelEntry, 0);
     m_model->EnableCollisionSetting(m_modelEntry, m_charInfo);
     UpdateModelMatrix();
@@ -33,7 +33,7 @@ SetMagma::~SetMagma() {}
 
 void SetMagma::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -44,7 +44,7 @@ void SetMagma::UpdateBody(float dt) {
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
         if (m_target.get() != 0) {
             m_target->PlayRefExternal(-1);
@@ -77,8 +77,8 @@ void SetMagma::ResetFromOwner(SetAdapter *owner) {
 
     if (m_model.get() != 0 && previousModel != m_params.model) {
         m_target.reset();
-        m_model->fn_80161880();
-        m_model->fn_80162804();
+        m_model->DisableAllCollisionSettings();
+        m_model->DeleteAllModels();
 
         m_modelEntry = m_params.model;
         m_model->CreateModel(m_modelEntry, 0);
@@ -106,7 +106,7 @@ void SetMagma::UpdateModelMatrix() {
         Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

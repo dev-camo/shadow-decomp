@@ -64,7 +64,7 @@ ArkLaser::ArkLaser(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_s
 
     m_charInfo = fn_8015CD90(0x6E, 4);
     CopyFromOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "ARKLASER.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "ARKLASER.BIN");
 
     UnkRotation3 rotation(fn_8000AB90(90.0f), 0.0f, 0.0f);
 
@@ -118,7 +118,7 @@ void ArkLaser::UpdateBody(float dt) {
         }
         break;
     case 2:
-        if (stMtnControlWorkFlag(m_model->fn_801602B4(0).lock().get(), 0, 3,
+        if (stMtnControlWorkFlag(m_model->GetMotionPlayWork(0).lock().get(), 0, 3,
                                  ST_MTN_FLAG_CTRL_READ)) {
             SetState(3);
         }
@@ -130,7 +130,7 @@ void ArkLaser::UpdateBody(float dt) {
         }
         break;
     case 4:
-        if (stMtnControlWorkFlag(m_model->fn_801602B4(0).lock().get(), 0, 3,
+        if (stMtnControlWorkFlag(m_model->GetMotionPlayWork(0).lock().get(), 0, 3,
                                  ST_MTN_FLAG_CTRL_READ)) {
             SetState(5);
         }
@@ -146,7 +146,7 @@ void ArkLaser::UpdateBody(float dt) {
         break;
     }
 
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void ArkLaser::ResetFromOwner(SetAdapter *owner) {
@@ -154,7 +154,7 @@ void ArkLaser::ResetFromOwner(SetAdapter *owner) {
     SetState(6);
     UpdateModelMatrix();
     m_probe->SetSize(s_radius, -2, 0.0f, 0.5f * m_params.length);
-    m_model->fn_80162EF4();
+    m_model->UpdateMotion();
     m_probe->UnkSlot26();
 }
 
@@ -168,7 +168,7 @@ void ArkLaser::UpdateModelMatrix() {
     Matrix34 matrix;
 
     MakeBeamMatrix(&matrix, &m_charInfo->m_position, &m_charInfo->m_rotation, m_params.length);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }
 
 void ArkLaser::SetState(int state) {
@@ -219,8 +219,8 @@ void ArkLaser::OnStateChange(int previous, int next) {
         break;
     }
     case 4:
-        m_model->fn_801604FC();
-        m_model->fn_80162804();
+        m_model->ReleaseAllMotions();
+        m_model->DeleteAllModels();
         break;
     }
 
@@ -243,15 +243,15 @@ void ArkLaser::OnStateChange(int previous, int next) {
     case 2:
         m_model->CreateModel(0, 0);
         m_model->SetupMotion(0);
-        m_model->fn_80160A84(0, 1);
+        m_model->RequestMotion(0, 1);
         UpdateModelMatrix();
         break;
     case 4:
-        m_model->fn_80160A84(0, 2);
+        m_model->RequestMotion(0, 2);
         break;
     case 6:
-        m_model->fn_801604FC();
-        m_model->fn_80162804();
+        m_model->ReleaseAllMotions();
+        m_model->DeleteAllModels();
         break;
     }
 }

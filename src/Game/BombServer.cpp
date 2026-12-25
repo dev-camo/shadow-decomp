@@ -33,7 +33,7 @@ BombServer::BombServer(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&BombServer::OnCommand, this, _1));
     ReadOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "BOMBSERVER.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "BOMBSERVER.BIN");
     SetupModel();
 }
 
@@ -121,7 +121,7 @@ void BombServer::UpdateBody(float dt) {
         break;
     }
 
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
     }
@@ -133,15 +133,15 @@ void BombServer::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
     if (m_params.type != previous.type) {
-        m_model->fn_80162804();
+        m_model->DeleteAllModels();
         m_state = 1;
         m_timer = 0.0f;
         SetupModel();
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 }
 
 void BombServer::ReadOwner(SetAdapter *owner) {
@@ -162,7 +162,7 @@ void BombServer::SetupModel() {
         UnkWeakHolder_800CC6C8 weakTarget;
 
         weakTarget.ptr = m_target;
-        m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+        m_model->ForAllParts(fn_80169D00, &weakTarget);
     }
 
     m_target->PlayExternal(2);
@@ -180,7 +180,7 @@ void BombServer::UpdateModelMatrix() {
     matrix = lbl_805E0720;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }
 
 void BombServer::OnCommand(CharCommand &command) {

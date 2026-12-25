@@ -34,7 +34,7 @@ SuctionPillar::SuctionPillar(Task *parent, SetAdapter *owner) : Gadget(parent, o
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&SuctionPillar::OnCommand, this, _1));
     ReadOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting(0, m_charInfo);
 
@@ -48,7 +48,7 @@ SuctionPillar::SuctionPillar(Task *parent, SetAdapter *owner) : Gadget(parent, o
 
         UnkWeakHolder_800CC6C8 weakTarget;
         weakTarget.ptr = m_target;
-        m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+        m_model->ForAllParts(fn_80169D00, &weakTarget);
     }
     if (m_target.get() != 0) {
         m_target->PlayRefExternal(-1);
@@ -65,7 +65,7 @@ SuctionPillar::~SuctionPillar() {
 
 void SuctionPillar::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -129,7 +129,7 @@ void SuctionPillar::ResetFromOwner(SetAdapter *owner) {
         end = matrix * end;
 
         DrawDebugLine(Line(start, end), g_defaultDebugColor);
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
     }
 }
 
@@ -155,7 +155,7 @@ void SuctionPillar::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
 
         offset.Set(0.0f, 40.0f, 40.0f);
 

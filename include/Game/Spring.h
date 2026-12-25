@@ -45,9 +45,9 @@ class Spring : public Gadget {
     /* The command handler of the character info: command id 0x1A clears bit 0 of m_flags and of
      * the target's flag word, 0x1B sets both (name inferred; the meaning of the ids is unknown). */
     void OnCommand(CharCommand &command);
-    /* The model's collision callback: while bit 0 of m_flags is set, passes the hits to
-     * fn_8015B004 with the hit callback, and calls the model's fn_80160B18 with 0 when it
-     * launched a character (name inferred). */
+    /* The model's collision callback: while bit 0 of m_flags is set, passes the hits to fn_8015B004
+     * with the hit callback, and calls the model's RequestMotion with 0 when it launched a
+     * character (name inferred). */
     void OnCollision(ColliDetectArgs &args);
 
     static const char *s_name;

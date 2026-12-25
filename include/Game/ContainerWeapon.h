@@ -38,19 +38,19 @@ CHECK_SIZEOF(ContainerWeaponParams, 0x8);
  * gadget's Container::ContainerNormal (see Game/Container.h), whose states, flags and commands it
  * shares, with these differences (behaviour inferred from the code):
  * - Its model comes from the resource 0xCE, and its model index is its "kind" parameter.
- * - Where ContainerNormal passes its "select" and "value" parameters (fn_8027B338, fn_80254384
- *   and fn_8033E828) it passes SELECT_WEAPON and its "weapon" parameter, and where ContainerNormal
+ * - Where ContainerNormal passes its "select" and "value" parameters (fn_8027B338, fn_80254384 and
+ *   fn_8033E828) it passes SELECT_WEAPON and its "weapon" parameter, and where ContainerNormal
  *   passes GetScoreId() (fn_8027B338, fn_80254384 and AddScore) it passes SCORE_CONTAINER_WEAPON.
  * - Initialize does not copy the owner's parameters; only ResetFromOwner does.
  * - Of a PickupCommand's data it keeps only the picker; it does not record the command's vectors
  *   and float.
- * - A ThrowCommand does not call the model's fn_80161880 before it hands the model to
- *   fn_8027B338.
- * - ReleaseModel calls the model's fn_80161880 and fn_80162804 without testing the model
- *   pointer.
- * The methods that Container.h describes for ContainerNormal do the same here unless their
- * comments below say otherwise. Method, member and constant names are inferred, and so are the
- * parameters' pointer, reference and const spellings. */
+ * - A ThrowCommand does not call the model's DisableAllCollisionSettings before it hands the model
+ *   to fn_8027B338.
+ * - ReleaseModel calls the model's DisableAllCollisionSettings and DeleteAllModels without testing
+ *   the model pointer.
+ * The methods that Container.h describes for ContainerNormal do the same here unless their comments
+ * below say otherwise. Method, member and constant names are inferred, and so are the parameters'
+ * pointer, reference and const spellings. */
 class ContainerWeapon : public GadgetPickup::PickupBase {
   public:
     /* The values of m_state (names inferred from what each state does; the same values as
@@ -124,8 +124,8 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
      * task root 11 (only when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
 
-    /* Releases m_behavior and calls the model's fn_80161880 and fn_80162804, without testing the
-     * model pointer. */
+    /* Releases m_behavior and calls the model's DisableAllCollisionSettings and DeleteAllModels,
+     * without testing the model pointer. */
     void ReleaseModel();
     /* As ContainerNormal::LoadModel, with the resource 0xCE. */
     void LoadModel(int index);
@@ -143,15 +143,15 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     /* m_charInfo's command handler; marks every command as received after handling it. The
      * CastCommand (0x12) and SetTransparentCommand (0x17) cases are ContainerNormal's. The others:
      * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker,
-     *   clears bit 0 of m_charInfo's target flags, calls the model's fn_80161230(0, -1) and
+     *   clears bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1) and
      *   releases m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
      * - ThrowCommand (0x13), in STATE_HELD: as ContainerNormal's, but without the call of the
-     *   model's fn_80161880, and with m_params.kind, SELECT_WEAPON, m_params.weapon and
-     *   SCORE_CONTAINER_WEAPON for fn_8027B338.
-     * - VacuumCommand (0x14), in STATE_WAITING: calls the model's fn_80161880, passes the command,
-     *   the model, m_params.kind, SELECT_WEAPON, m_params.weapon, the container's own position and
-     *   rotation and SCORE_CONTAINER_WEAPON to fn_80254384, releases the model and enters
-     *   STATE_VACUUMED.
+     *   model's DisableAllCollisionSettings, and with m_params.kind, SELECT_WEAPON, m_params.weapon
+     *   and SCORE_CONTAINER_WEAPON for fn_8027B338.
+     * - VacuumCommand (0x14), in STATE_WAITING: calls the model's DisableAllCollisionSettings,
+     *   passes the command, the model, m_params.kind, SELECT_WEAPON, m_params.weapon, the
+     *   container's own position and rotation and SCORE_CONTAINER_WEAPON to fn_80254384, releases
+     *   the model and enters STATE_VACUUMED.
      * Other commands, and these ones in other states, only get the flag bit. */
     void OnCommand(CharCommand &command);
 

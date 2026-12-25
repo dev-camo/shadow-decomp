@@ -62,10 +62,10 @@ class Balloon : public Gadget {
      * calls UpdateModels. The model update comes first and runs the model's collision callbacks,
      * so when OnCollision sets STATE_DONE there, the state switch of the same update acts on it. */
     virtual void UpdateBody(float dt);
-    /* Calls ReadOwner and UpdateModels; then, when there is a model, calls its fn_8016108C and
-     * queues a debug shape: for TYPE_CIRCLE a cylinder at the character info's position, turned 90
-     * degrees about x, with half length 5 and the "radius" parameter, and for any other "type" a
-     * line from the character info's position to that position plus X, Y, Z. */
+    /* Calls ReadOwner and UpdateModels; then, when there is a model, calls its DrawDebug and queues
+     * a debug shape: for TYPE_CIRCLE a cylinder at the character info's position, turned 90 degrees
+     * about x, with half length 5 and the "radius" parameter, and for any other "type" a line from
+     * the character info's position to that position plus X, Y, Z. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11; nothing is constructed when the allocation fails. */
@@ -94,10 +94,10 @@ class Balloon : public Gadget {
      * STATE_DONE whether or not that happened. In every other state the word at 0x54 becomes 5. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The character info's command handler. Only command 0x14 (a VacuumCommand) is handled: when
-     * there is a model, it calls the model's fn_80161880, creates a VacuumBalloon with the command,
-     * a copy of the model pointer and the "item" parameter at the character info's position and
-     * rotation (fn_800E63E8) and resets m_model; then, with or without a model, m_state becomes
-     * STATE_DONE. */
+     * there is a model, it calls the model's DisableAllCollisionSettings, creates a VacuumBalloon
+     * with the command, a copy of the model pointer and the "item" parameter at the character
+     * info's position and rotation (fn_800E63E8) and resets m_model; then, with or without a model,
+     * m_state becomes STATE_DONE. */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;

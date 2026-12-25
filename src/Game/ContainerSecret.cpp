@@ -64,11 +64,11 @@ void ContainerSecret::Initialize(SetAdapter *owner) {
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
         boost::bind(&ContainerSecret::OnSetGrabPosition, this, _1));
 
-    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, s_modelFile);
     m_model->CreateModel(MODEL_INDEX, 1);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->field_0x54 = 0;
         attack->field_0x55 = 1;
@@ -84,7 +84,7 @@ void ContainerSecret::Update(float dt) {
         UpdateMotion(dt);
     }
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -134,7 +134,7 @@ void ContainerSecret::Update(float dt) {
         break;
 
     case STATE_BROKEN:
-        m_model->fn_80161880();
+        m_model->DisableAllCollisionSettings();
         SpawnDebris();
         fn_8033E828(SELECT_SECRET, m_weapon, &m_charInfo->m_position, &m_charInfo->m_rotation);
         if (boost::shared_ptr<CharInfo> breaker = m_breaker.lock()) {
@@ -184,7 +184,7 @@ void ContainerSecret::SetTransform(const Vector3 *position, const UnkRotation3 *
         matrix.RotateY(rotation->y);
         matrix.RotateX(rotation->x);
         matrix.RotateZ(rotation->z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
     if (m_behavior.get() != 0) {
         m_behavior->SetTransform(position, rotation);
@@ -199,7 +199,7 @@ void ContainerSecret::OnCommand(CharCommand &command) {
 
             m_picker = pickup.m_picker;
             m_charInfo->m_target->ClearFlags(1);
-            m_model->fn_80161230(0, -1);
+            m_model->DisableCollision(0, -1);
             m_behavior.reset();
             m_state = STATE_PICKED;
             m_flags.Set(FLAG_MOVING);
@@ -250,7 +250,7 @@ void ContainerSecret::OnCommand(CharCommand &command) {
 
     case 0x14: /* VacuumCommand */
         if (m_state == STATE_WAITING) {
-            m_model->fn_80161880();
+            m_model->DisableAllCollisionSettings();
             fn_80254384(static_cast<VacuumCommand *>(&command), m_model, MODEL_INDEX, SELECT_SECRET,
                         m_weapon, &m_position, &m_rotation, SCORE_CONTAINER_WEAPON_SPECIAL);
             m_model.reset();
@@ -263,11 +263,11 @@ void ContainerSecret::OnCommand(CharCommand &command) {
 
         if (transparent.m_alpha < 1.0f) {
             if (m_model.get() != 0) {
-                fn_8015FDD8(m_model.get(), transparent.m_alpha);
+                m_model->SetOpacity(transparent.m_alpha);
             }
         } else {
             if (m_model.get() != 0) {
-                fn_8015FD10(m_model.get());
+                m_model->ResetOpacity();
             }
         }
         break;
@@ -293,7 +293,7 @@ void ContainerSecret::UpdateHeldPosition() {
 
     matrix = m_grabMatrix;
     matrix.Translate(0.0f, 10.0f, 0.0f);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }
 
 void ContainerSecret::SpawnDebris() {

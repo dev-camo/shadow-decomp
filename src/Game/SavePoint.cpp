@@ -153,7 +153,7 @@ SavePoint::SavePoint(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m
 
     ReadOwner(owner);
 
-    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xDC);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xDC);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
@@ -167,11 +167,11 @@ SavePoint::~SavePoint() {}
 
 void SavePoint::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     if (m_secondModel.get() != 0) {
-        m_secondModel->fn_80162FB0(dt);
+        m_secondModel->Update(dt);
     }
 
     switch (m_state) {
@@ -182,7 +182,7 @@ void SavePoint::UpdateBody(float dt) {
 
         if (ownerFlags & SetAdapter::FLAG_TYPE_SPECIFIC) {
             if (m_secondModel.get() == 0) {
-                m_secondModel = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xDC);
+                m_secondModel = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xDC);
                 m_secondModel->CreateModel(1, 0);
                 UpdateModelMatrix();
             }
@@ -238,7 +238,7 @@ void SavePoint::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model.get() != 0) {
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
     }
 }
 
@@ -260,11 +260,11 @@ void SavePoint::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     if (m_secondModel.get() != 0) {
-        m_secondModel->fn_801633DC(&matrix);
+        m_secondModel->SetMatrix(&matrix);
     }
 }
 
@@ -278,7 +278,7 @@ void SavePoint::OnCollision(ColliDetectArgs &args) {
 
         if (context.m_saved) {
             if (m_secondModel.get() == 0) {
-                m_secondModel = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xDC);
+                m_secondModel = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xDC);
                 m_secondModel->CreateModel(1, 0);
                 UpdateModelMatrix();
             }
@@ -304,7 +304,7 @@ void SavePoint::OnSelect(SavePointSelect::Args &args) {
     }
 
     m_state = 2;
-    m_model->fn_80161308(10.0f);
+    m_model->DisableCollisionCallbacks(10.0f);
 }
 
 void SavePoint::OnCancel(SavePointSelect::Args &args) {

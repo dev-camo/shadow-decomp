@@ -84,9 +84,9 @@ SetPopFooting::SetPopFooting(Task *parent, SetAdapter *owner)
     ReadOwner(owner);
 
     m_loadedModelIndex = m_modelIndex;
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(m_loadedModelIndex, 0);
-    m_model2 = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_model2 = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model2->CreateModel(m_loadedModelIndex + 1000, 0);
 
     m_model->EnableCollisionSetting(m_loadedModelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
@@ -100,10 +100,10 @@ SetPopFooting::~SetPopFooting() {}
 
 void SetPopFooting::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_model2.get() != 0) {
-        m_model2->fn_80162FB0(dt);
+        m_model2->Update(dt);
     }
 
     if (m_flags.Test(0)) {
@@ -167,14 +167,14 @@ void SetPopFooting::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrices();
 
     if (m_modelIndex != m_loadedModelIndex) {
-        m_model->fn_80161880();
-        m_model->fn_80162804();
-        m_model2->fn_80162804();
+        m_model->DisableAllCollisionSettings();
+        m_model->DeleteAllModels();
+        m_model2->DeleteAllModels();
 
         m_loadedModelIndex = m_modelIndex;
-        m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+        m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
         m_model->CreateModel(m_loadedModelIndex, 0);
-        m_model2 = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+        m_model2 = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
         m_model2->CreateModel(m_loadedModelIndex + 1000, 0);
 
         m_model->EnableCollisionSetting(m_loadedModelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
@@ -204,11 +204,11 @@ void SetPopFooting::UpdateModelMatrices() {
 
     if (m_model.get() != 0) {
         fn_8015CEA0(m_charInfo.get(), &matrix);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
     if (m_model2.get() != 0) {
         fn_8015CEA0(m_charInfo2.get(), &matrix2);
-        m_model2->fn_801633DC(&matrix2);
+        m_model2->SetMatrix(&matrix2);
     }
 }
 

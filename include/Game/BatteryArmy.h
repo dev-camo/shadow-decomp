@@ -87,8 +87,8 @@ class BatteryArmy : public TVehicleBase {
      * clamps it), and the result is 3 when fn_801B64F8 then returns 0 or less (after the attack
      * object's owner, when that still exists, is passed to AddScore with SCORE_BATTERY_ARMY);
      * otherwise it is 1 when param.m_damage is above 0.9, which also shakes the camera for 0.5
-     * (when m_camera exists), passes 1.0 to the model's fn_8016268C (when there is a model) and
-     * sets m_damageTimer to 2, and 5 when it is not. */
+     * (when m_camera exists), passes 1.0 to the model's StartBlink (when there is a model) and sets
+     * m_damageTimer to 2, and 5 when it is not. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When bit 1 of m_flags is clear and there is a model: finds the frames 0x7D2, 0x7D1, 0x7D0
      * and 0x7D3 (m_frames, keeping their modelling matrices; the found frames are not tested),

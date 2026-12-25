@@ -65,7 +65,7 @@ class Vine : public Gadget {
      * and places the models. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the models; when the vine model exists, also calls
-     * its fn_80162EF4 and fn_8016108C and draws the radius as a debug cylinder (half length 5,
+     * its UpdateMotion and DrawDebug and draws the radius as a debug cylinder (half length 5,
      * rotated 90 degrees about x) at the character info's position. */
     virtual void ResetFromOwner(SetAdapter *owner);
 

@@ -20,7 +20,7 @@ ElecSmallCube::ElecSmallCube(Task *parent, SetAdapter *owner) : Gadget(parent, o
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "SMALLROLLCUBE.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", m_charInfo);
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->fn_80096B64(1, AttackCallback(boost::bind(&ElecSmallCube::OnAttack, this, _1)));
     }
@@ -56,7 +56,7 @@ ElecSmallCube::~ElecSmallCube() {
 
 void ElecSmallCube::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     switch (field_0x3C) {
     case 0:
@@ -75,8 +75,8 @@ void ElecSmallCube::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     if (m_model != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
     }
 }
 
@@ -91,7 +91,7 @@ void ElecSmallCube::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         fn_8001E070(&matrix, &m_charInfo->m_rotation, m_charInfo->m_rotateOrder);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -152,7 +152,7 @@ void ElecSmallCube::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackPar
 
 void ElecSmallCube::StartCrashEffect() {
     if (m_model != 0) {
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(1);
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1);
         if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);

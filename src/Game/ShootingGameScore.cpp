@@ -31,16 +31,16 @@ Score::Score(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_id(-1) 
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x49, 4, "Score");
     CopyFromOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
 
     if (ManagerTask::s_table != 0 && ManagerTask::s_table->IsState(m_id, kShootingGameStarted)) {
         if (!ManagerTask::s_table->TestFlag(m_id)) {
             SetupModel(1);
             m_model->SetupMotion("hit");
-            m_model->fn_8015FF60();
-            m_model->fn_801609F8("hit");
+            m_model->EnableMotionYMove();
+            m_model->RequestMotion("hit");
 
-            boost::weak_ptr<_stMtnPlayWork> weakMotion = m_model->fn_801601A0("hit");
+            boost::weak_ptr<_stMtnPlayWork> weakMotion = m_model->GetMotionPlayWork("hit");
             if (boost::shared_ptr<_stMtnPlayWork> motion = weakMotion.lock()) {
                 float frame = ManagerTask::s_table->GetCurrentFrame(m_id);
 
@@ -50,10 +50,10 @@ Score::Score(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_id(-1) 
         } else {
             SetupModel(2);
             m_model->SetupMotion("act");
-            m_model->fn_8015FF60();
-            m_model->fn_801609F8("act");
+            m_model->EnableMotionYMove();
+            m_model->RequestMotion("act");
 
-            boost::weak_ptr<_stMtnPlayWork> weakMotion = m_model->fn_801601A0("act");
+            boost::weak_ptr<_stMtnPlayWork> weakMotion = m_model->GetMotionPlayWork("act");
             if (boost::shared_ptr<_stMtnPlayWork> motion = weakMotion.lock()) {
                 float frame = ManagerTask::s_table->GetCurrentFrame(m_id);
 
@@ -71,7 +71,7 @@ Score::Score(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_id(-1) 
 Score::~Score() {}
 
 void Score::UpdateBody(float dt) {
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 
     switch (m_state) {
     case 0:
@@ -84,8 +84,8 @@ void Score::UpdateBody(float dt) {
                 ClearModel();
                 SetupModel(1);
                 m_model->SetupMotion("hit");
-                m_model->fn_8015FF60();
-                m_model->fn_801609F8("hit");
+                m_model->EnableMotionYMove();
+                m_model->RequestMotion("hit");
                 UpdateModelMatrix();
                 m_state = 2;
             } else if (ManagerTask::s_table->IsState(m_id, kShootingGameReset)) {
@@ -96,13 +96,13 @@ void Score::UpdateBody(float dt) {
 
     case 2: {
         if (ManagerTask::s_table != 0 && ManagerTask::s_table->IsState(m_id, kShootingGameReset)) {
-            m_model->fn_8016268C(-1.0f);
+            m_model->StartBlink(-1.0f);
             m_timer = 2.0f;
             m_state = 5;
             break;
         }
 
-        boost::weak_ptr<_stMtnPlayWork> weakMotion = m_model->fn_801601A0("hit");
+        boost::weak_ptr<_stMtnPlayWork> weakMotion = m_model->GetMotionPlayWork("hit");
         if (!weakMotion.expired()) {
             boost::shared_ptr<_stMtnPlayWork> motion = weakMotion.lock();
 
@@ -111,8 +111,8 @@ void Score::UpdateBody(float dt) {
                 ClearModel();
                 SetupModel(2);
                 m_model->SetupMotion("act");
-                m_model->fn_8015FF60();
-                m_model->fn_801609F8("act");
+                m_model->EnableMotionYMove();
+                m_model->RequestMotion("act");
                 ManagerTask::s_table->SetFlag(m_id);
             }
             if (m_hitFlags.Test(0)) {
@@ -127,20 +127,20 @@ void Score::UpdateBody(float dt) {
 
     case 3: {
         if (ManagerTask::s_table != 0 && ManagerTask::s_table->IsState(m_id, kShootingGameReset)) {
-            m_model->fn_8016268C(-1.0f);
+            m_model->StartBlink(-1.0f);
             m_timer = 2.0f;
             m_state = 5;
             break;
         }
 
-        boost::weak_ptr<_stMtnPlayWork> weakMotion = m_model->fn_801601A0("act");
+        boost::weak_ptr<_stMtnPlayWork> weakMotion = m_model->GetMotionPlayWork("act");
         if (!weakMotion.expired()) {
             boost::shared_ptr<_stMtnPlayWork> motion = weakMotion.lock();
 
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 m_state = 5;
                 m_timer = 2.0f;
-                m_model->fn_8016268C(-1.0f);
+                m_model->StartBlink(-1.0f);
             }
             if (m_hitFlags.Test(0)) {
                 MotionRange range;
@@ -197,8 +197,8 @@ void Score::UpdateBody(float dt) {
 void Score::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 }
 
 void Score::CopyFromOwner(SetAdapter *owner) {
@@ -217,7 +217,7 @@ void Score::UpdateModelMatrix() {
     Matrix34 matrix;
 
     fn_8015CEA0(m_charInfo.get(), &matrix);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }
 
 void Score::OnAttack(AttackCallbackParam &param) {
@@ -272,7 +272,7 @@ void Score::SetupModel(int index) {
     m_model->CreateModel(index, 0);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->field_0x54 = 0;
         attack->field_0x55 = 1;
@@ -282,16 +282,16 @@ void Score::SetupModel(int index) {
     if (index == 2) {
         for (int i = 0; i < kScorePartCount; i++) {
             m_model->EnableMaterialSetting(i);
-            m_scoreParts[i] = m_model->fn_80162298(i);
+            m_scoreParts[i] = m_model->GetMaterialState(i);
         }
     }
 }
 
 void Score::ClearModel() {
-    m_model->fn_8016232C();
-    m_model->fn_80161880();
-    m_model->fn_801604FC();
-    m_model->fn_80162804();
+    m_model->DisableAllMaterialSettings();
+    m_model->DisableAllCollisionSettings();
+    m_model->ReleaseAllMotions();
+    m_model->DeleteAllModels();
 }
 
 bool Score::IsFinished() {

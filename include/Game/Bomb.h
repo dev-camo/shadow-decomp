@@ -216,7 +216,7 @@ class Bomb : public GadgetPickup::PickupBase {
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
     /* m_charInfo's command handler; marks every command as received after handling it.
      * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker,
-     *   clears bit 0 of m_charInfo's target flags, calls the model's fn_80161230(0, -1) and
+     *   clears bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1) and
      *   releases m_behavior; enters STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
      * - ThrowCommand (0x13) and CastCommand (0x12), in STATE_HELD: copy the command's vector to
      *   field_0xA4, set field_0xA0 to -320 units, reset m_charInfo's acceleration with
@@ -225,9 +225,9 @@ class Bomb : public GadgetPickup::PickupBase {
      *   keeps the command's character info as the breaker, and sets m_charInfo's rotation from the
      *   grab matrix (fn_800494F8) before the velocity. Both enter STATE_FLYING and set
      *   FLAG_ACCELERATE, FLAG_MOVING and FLAG_SWEEP.
-     * - VacuumCommand (0x14), in STATE_WAITING: calls the model's fn_80161880, passes the command,
-     *   the model, 0 and the bomb's own position and rotation to fn_8033F0F8, releases the model
-     *   and enters STATE_VACUUMED.
+     * - VacuumCommand (0x14), in STATE_WAITING: calls the model's DisableAllCollisionSettings,
+     *   passes the command, the model, 0 and the bomb's own position and rotation to fn_8033F0F8,
+     *   releases the model and enters STATE_VACUUMED.
      * Other commands, and these ones in other states, only get the flag bit. */
     void OnCommand(CharCommand &command);
 

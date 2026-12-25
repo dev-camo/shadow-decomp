@@ -72,7 +72,7 @@ PowerDeviceCage::PowerDeviceCage(Task *parent, SetAdapter *owner)
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x2B, 4);
     ReadOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "POWERDEVICECAGE.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "POWERDEVICECAGE.BIN");
     m_model->CreateModel(m_params.model, 0);
     m_model->EnableMaterialSetting(0);
     m_model->EnableMaterialSetting(1);
@@ -81,7 +81,7 @@ PowerDeviceCage::PowerDeviceCage(Task *parent, SetAdapter *owner)
         ColliDetectCallback(boost::bind(&PowerDeviceCage::OnCollision, this, _1));
 
     {
-        boost::shared_ptr<CharaColliAttack> attack = m_model->fn_80161334("AllColli").lock();
+        boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack("AllColli").lock();
 
         if (attack.get() != 0) {
             attack->fn_80096B64(1,
@@ -146,7 +146,7 @@ void PowerDeviceCage::UpdateBody(float dt) {
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -159,21 +159,21 @@ void PowerDeviceCage::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
     if (m_params.model != previous.model) {
-        m_model->fn_80162804();
+        m_model->DeleteAllModels();
         m_model->CreateModel(m_params.model, 0);
         ExitState(m_state);
         EnterState(m_state);
     }
 
     UpdateModelMatrix();
-    m_model->fn_8016108C();
-    m_model->fn_80162EF4();
+    m_model->DrawDebug();
+    m_model->UpdateMotion();
 }
 
 void PowerDeviceCage::ExitState(int state) {
     switch (state) {
     case 1:
-        m_model->fn_801604FC();
+        m_model->ReleaseAllMotions();
         m_target.reset();
         m_state1Sound.Stop();
         break;
@@ -188,20 +188,20 @@ void PowerDeviceCage::EnterState(int state) {
     switch (state) {
     case 1:
         m_model->SetupMotion("CoreMtn");
-        m_model->fn_801607A8("CoreMtn");
-        m_model->fn_8015FF60();
-        m_model->fn_801609F8("CoreMtn");
+        m_model->EnableMotionLoop("CoreMtn");
+        m_model->EnableMotionYMove();
+        m_model->RequestMotion("CoreMtn");
         m_model->SetupMotion(m_params.model);
-        m_model->fn_8016082C(m_params.model);
-        m_model->fn_8015FF60();
-        m_model->fn_80160B18(m_params.model);
+        m_model->EnableMotionLoop(m_params.model);
+        m_model->EnableMotionYMove();
+        m_model->RequestMotion(m_params.model);
         m_target = fn_80166AF4();
 
         {
             UnkWeakHolder_800CC6C8 weakTarget;
 
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
             m_target->PlayRefExternal(0);
         }
 
@@ -238,7 +238,7 @@ void PowerDeviceCage::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

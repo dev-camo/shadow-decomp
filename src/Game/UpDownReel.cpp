@@ -160,7 +160,7 @@ void UpDownReel::UpdateBody(float dt) {
 
     for (int i = 0; i < 3; i++) {
         if (m_models[i] != 0) {
-            m_models[i]->fn_80162FB0(dt);
+            m_models[i]->Update(dt);
         }
     }
 
@@ -283,12 +283,12 @@ void UpDownReel::UpdateModelMatrix() {
     if (m_models[0] != 0) {
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_models[0]->fn_801633DC(&matrix);
+        m_models[0]->SetMatrix(&matrix);
     }
 
     if (m_models[2] != 0) {
         matrix.Scale(1.0f, m_ropeLength, 1.0f);
-        m_models[2]->fn_801633DC(&matrix);
+        m_models[2]->SetMatrix(&matrix);
     }
 
     if (m_models[1] != 0) {
@@ -297,7 +297,7 @@ void UpDownReel::UpdateModelMatrix() {
         matrix.Translate(0.0f, MetersToUnits(-m_ropeLength), 0.0f);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateY(m_handleRotation.y);
-        m_models[1]->fn_801633DC(&matrix);
+        m_models[1]->SetMatrix(&matrix);
 
         if (m_handle.get() != 0) {
             Vector3 probePosition(0.0f, -8.0f, 0.0f);

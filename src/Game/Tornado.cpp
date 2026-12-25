@@ -257,12 +257,12 @@ Tornado::Tornado(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     ReadOwner(owner);
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "TORNADO.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "TORNADO.BIN");
     m_model->CreateModel(0, 0);
     m_model->SetupMotion("TornadoMtn");
-    m_model->fn_801607A8("TornadoMtn");
-    m_model->fn_8015FF60();
-    m_model->fn_801609F8("TornadoMtn");
+    m_model->EnableMotionLoop("TornadoMtn");
+    m_model->EnableMotionYMove();
+    m_model->RequestMotion("TornadoMtn");
     UpdateModelMatrix();
 
     m_sound = PlayLoopAt(0x732E, &m_charInfo->m_position, this);
@@ -277,7 +277,7 @@ void Tornado::UpdateBody(float dt) {
     UpdateModelMatrix();
 
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 }
 
@@ -287,7 +287,7 @@ void Tornado::ResetFromOwner(SetAdapter *owner) {
     DrawRange();
 
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
     }
 }
 
@@ -338,7 +338,7 @@ void Tornado::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(position);
         matrix.RotateY(angles.y + lbl_805FAD38);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

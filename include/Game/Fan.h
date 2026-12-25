@@ -30,7 +30,7 @@ struct FanParams {
     /* 0x14 */ float power;
     /* 0x18 */ float secActive;   /* "sec_active" */
     /* 0x1C */ float secNegative; /* "sec_negative" */
-    /* 0x20 */ s32 disp;          /* 0: the model's fn_80162790 is called, otherwise fn_8016271C */
+    /* 0x20 */ s32 disp;          /* 0 hides the model, other values show it */
     /* 0x24 */ s32 id;            /* "Id": the com id of its switch, or a negative value for none */
 };
 CHECK_SIZEOF(FanParams, 0x28);
@@ -43,8 +43,8 @@ CHECK_SIZEOF(FanParams, 0x28);
  * inferred). Member and method names are inferred. */
 class Fan : public Gadget {
   public:
-    /* modelKey is passed to fn_8015F800 with the model's file name: the stage's gadget file for
-     * "FAN STAGE", the common one for "FAN". */
+    /* modelKey is passed to CreateGadgetModelInfo with the model's file name: the stage's gadget
+     * file for "FAN STAGE", the common one for "FAN". */
     Fan(Task *parent, SetAdapter *owner, ResourceKey modelKey);
     virtual ~Fan();
     virtual void UpdateBody(float dt);

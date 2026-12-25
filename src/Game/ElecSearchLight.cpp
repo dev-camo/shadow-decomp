@@ -68,7 +68,7 @@ const char *ElecSearchLight::s_name = "ElecSearchLight";
  * objRpClumpForAllAtomicsToRender on its clump when bit 0x8000 of the mask is set and
  * objRpClumpForAllAtomicsToHide otherwise. Those set and clear the render flag (0x4) of the clump's
  * atomics, so the comments at the calls say "shows" and "hides". */
-static UnkModelPart_8015FA78 *fn_80154DA0(UnkModelPart_8015FA78 *part, void *userData);
+static GadgetModelPart *fn_80154DA0(GadgetModelPart *part, void *userData);
 
 ElecSearchLight::ElecSearchLight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
@@ -97,7 +97,7 @@ ElecSearchLight::ElecSearchLight(Task *parent, SetAdapter *owner) : Gadget(paren
     m_switchState = SwitchManager::Instance()->GetState(m_comId);
 
     /* Shows parts 0 to 2. */
-    m_model->fn_8015FA78(fn_80154DA0, reinterpret_cast<void *>(0x8007));
+    m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x8007));
     m_brightness = 1.0f;
     UpdateModelMatrix();
 
@@ -117,11 +117,11 @@ ElecSearchLight::~ElecSearchLight() {
  * differently (9 of the 23 words differ); an early return when the bit is clear makes the function
  * 0x60 bytes instead of 0x5C. Revisit if the original form of this callback (ElecBomb's
  * SetPartVisibility has the same body) is found. */
-static UnkModelPart_8015FA78 *fn_80154DA0(UnkModelPart_8015FA78 *part, void *userData) {
+static GadgetModelPart *fn_80154DA0(GadgetModelPart *part, void *userData) {
     /* userData carries the bit mask, not a pointer. */
     u32 mask = static_cast<u32>(reinterpret_cast<std::uintptr_t>(userData));
 
-    if ((1 << part->field_0x8) & mask) {
+    if ((1 << part->id) & mask) {
         if (mask & 0x8000) {
             objRpClumpForAllAtomicsToRender(part->clump);
         } else {
@@ -133,20 +133,20 @@ static UnkModelPart_8015FA78 *fn_80154DA0(UnkModelPart_8015FA78 *part, void *use
 }
 
 void ElecSearchLight::FadeIn(float dt) {
-    UnkModelAtomicState *material1 = m_model->fn_801621F0("mat1");
-    UnkModelAtomicState *material2 = m_model->fn_801621F0("mat2");
-    UnkModelAtomicState *material3 = m_model->fn_801621F0("mat3");
-    UnkModelAtomicState *material4 = m_model->fn_801621F0("mat4");
+    UnkModelAtomicState *material1 = m_model->GetMaterialState("mat1");
+    UnkModelAtomicState *material2 = m_model->GetMaterialState("mat2");
+    UnkModelAtomicState *material3 = m_model->GetMaterialState("mat3");
+    UnkModelAtomicState *material4 = m_model->GetMaterialState("mat4");
     float previous = m_timer;
 
     m_timer = previous + dt;
     if (previous < 0.666667f && 0.666667f <= m_timer) {
         /* Shows part 0. */
-        m_model->fn_8015FA78(fn_80154DA0, reinterpret_cast<void *>(0x8001));
+        m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x8001));
     } else if (previous < 1.0f && 1.0f <= m_timer) {
         /* Shows parts 1 and 2 and hides part 3. */
-        m_model->fn_8015FA78(fn_80154DA0, reinterpret_cast<void *>(0x8006));
-        m_model->fn_8015FA78(fn_80154DA0, reinterpret_cast<void *>(0x8));
+        m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x8006));
+        m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x8));
     }
 
     if (m_timer < 0.666667f) {
@@ -168,7 +168,7 @@ void ElecSearchLight::FadeIn(float dt) {
 /* The two switches repeat the cases 2 to 5: the original has a separate copy of each in both. */
 void ElecSearchLight::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_params.type) {
@@ -188,12 +188,12 @@ void ElecSearchLight::UpdateBody(float dt) {
 
         case 3:
             /* Hides parts 0 to 2. */
-            m_model->fn_8015FA78(fn_80154DA0, reinterpret_cast<void *>(0x7));
+            m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x7));
             m_brightness = 0.0f;
             m_state = 4;
             m_timer = 0.0f;
             StartBreakEffect();
-            m_model->fn_80161230(0, -1);
+            m_model->DisableCollision(0, -1);
             break;
 
         case 4:
@@ -213,7 +213,7 @@ void ElecSearchLight::UpdateBody(float dt) {
                         m_timer = 0.0f;
                         m_yaw = 0.0f;
                         /* Shows part 3. */
-                        m_model->fn_8015FA78(fn_80154DA0, reinterpret_cast<void *>(0x8008));
+                        m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x8008));
                     }
                 }
             }
@@ -221,7 +221,7 @@ void ElecSearchLight::UpdateBody(float dt) {
 
         case 5:
             FadeIn(dt);
-            m_model->fn_8016111C(0, -1);
+            m_model->EnableCollision(0, -1);
             break;
         }
         break;
@@ -252,12 +252,12 @@ void ElecSearchLight::UpdateBody(float dt) {
 
         case 3:
             /* Hides parts 0 to 2. */
-            m_model->fn_8015FA78(fn_80154DA0, reinterpret_cast<void *>(0x7));
+            m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x7));
             m_brightness = 0.0f;
             m_state = 4;
             m_timer = 0.0f;
             StartBreakEffect();
-            m_model->fn_80161230(0, -1);
+            m_model->DisableCollision(0, -1);
             break;
 
         case 4:
@@ -273,7 +273,7 @@ void ElecSearchLight::UpdateBody(float dt) {
                         m_timer = 0.0f;
                         m_yaw = 0.0f;
                         /* Shows part 3. */
-                        m_model->fn_8015FA78(fn_80154DA0, reinterpret_cast<void *>(0x8008));
+                        m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x8008));
                     }
                 }
             }
@@ -281,7 +281,7 @@ void ElecSearchLight::UpdateBody(float dt) {
 
         case 5:
             FadeIn(dt);
-            m_model->fn_8016111C(0, -1);
+            m_model->EnableCollision(0, -1);
             break;
         }
         break;
@@ -296,8 +296,8 @@ void ElecSearchLight::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
     }
 }
 
@@ -320,7 +320,7 @@ void ElecSearchLight::UpdateModelMatrix() {
         matrix.RotateX(m_pitch);
 
         m_beamEnd = matrix * Vector3(0.0f, 0.0f, MetersToUnits(-m_params.lightLength));
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
         UpdateCone(&matrix);
     }
 }
@@ -452,7 +452,7 @@ void ElecSearchLight::Sweep() {
 
 void ElecSearchLight::StartBreakEffect() {
     if (m_model != 0) {
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(4);
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(4);
 
         if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();

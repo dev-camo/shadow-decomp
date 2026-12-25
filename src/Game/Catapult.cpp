@@ -100,10 +100,10 @@ Catapult::Catapult(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         CharCommandHandler(boost::bind(&Catapult::OnCommand, this, _1));
 
     m_modelIndex = m_params.model;
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CATAPULT.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CATAPULT.BIN");
     m_model->CreateModel(m_modelIndex, 0);
     m_model->SetupMotion(m_modelIndex);
-    m_model->fn_8015FF60();
+    m_model->EnableMotionYMove();
     m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo),
                                     m_modelIndex);
 
@@ -114,7 +114,7 @@ Catapult::~Catapult() {}
 
 void Catapult::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -125,8 +125,8 @@ void Catapult::UpdateBody(float dt) {
 
     case 2:
         if (m_flags.Test(0)) {
-            m_model->fn_80160A84(m_modelIndex, 2);
-            m_model->fn_80161308(1.0f);
+            m_model->RequestMotion(m_modelIndex, 2);
+            m_model->DisableCollisionCallbacks(1.0f);
 
             if (boost::shared_ptr<CharInfo> user = m_user.lock()) {
                 UnkLaunchContext_80142260 context;
@@ -159,7 +159,7 @@ void Catapult::ResetFromOwner(SetAdapter *owner) {
 
     if (m_model.get() != 0) {
         if (m_params.model != m_modelIndex) {
-            int count = fn_8015FF44(m_model.get());
+            int count = m_model->GetModelCount();
 
             m_modelIndex = m_params.model;
             if (m_modelIndex < 0) {
@@ -169,12 +169,12 @@ void Catapult::ResetFromOwner(SetAdapter *owner) {
                 m_modelIndex = count - 1;
             }
 
-            m_model->fn_80161880();
-            m_model->fn_801604FC();
-            m_model->fn_80162804();
+            m_model->DisableAllCollisionSettings();
+            m_model->ReleaseAllMotions();
+            m_model->DeleteAllModels();
             m_model->CreateModel(m_modelIndex, 0);
             m_model->SetupMotion(m_modelIndex);
-            m_model->fn_8015FF60();
+            m_model->EnableMotionYMove();
             m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo),
                                             m_modelIndex);
 
@@ -182,8 +182,8 @@ void Catapult::ResetFromOwner(SetAdapter *owner) {
             owner->SetParams(&m_params, sizeof(m_params));
         }
 
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
 
         /* Queues a debug line from the origin to (0, 1000000, 0) in the launch frame: the
          * character info's position and rotations, then the parameters X and Z (behaviour
@@ -222,7 +222,7 @@ void Catapult::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -232,7 +232,7 @@ void Catapult::OnCommand(CharCommand &command) {
         if (m_state == 1 || m_state == 3) {
             m_flags.Set(1);
             m_state = 2;
-            m_model->fn_80160A84(m_modelIndex, 1);
+            m_model->RequestMotion(m_modelIndex, 1);
             m_charInfo->SetField0x50(0x37);
             AudioManager::Instance()->Play(0x7548, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
@@ -242,8 +242,8 @@ void Catapult::OnCommand(CharCommand &command) {
         if (m_state == 2 && m_flags.Test(1)) {
             m_timer = 1.5f;
             m_state = 3;
-            m_model->fn_801612B8();
-            m_model->fn_80160A84(m_modelIndex, 2);
+            m_model->EnableCollisionCallbacks();
+            m_model->RequestMotion(m_modelIndex, 2);
             m_flags.Reset(1);
             /* back to the value that the constructor's fn_8015CD90 call gave the character info */
             m_charInfo->SetField0x50(0x36);

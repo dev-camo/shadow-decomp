@@ -43,7 +43,7 @@ Elevator::Elevator(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     ReadOwner(m_owner);
     m_loadedModelIndex = m_params.model;
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
     if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_params.model)) {
@@ -62,7 +62,7 @@ void Elevator::UpdateBody(float dt) {
     m_hitFlags.Reset(FLAG_TOUCHED);
 
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -81,7 +81,7 @@ void Elevator::UpdateBody(float dt) {
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
         if (m_target.get() != 0) {
             m_target->PlayRefExternal(-1);
@@ -201,7 +201,7 @@ void Elevator::ResetFromOwner(SetAdapter *owner) {
     rotation.x += DegreesToRadians(90.0f);
     DrawDebugCylinder(center, rotation, 0, 10.0f, m_params.range);
 
-    m_model->fn_8016108C();
+    m_model->DrawDebug();
 }
 
 void Elevator::ReadOwner(SetAdapter *owner) {
@@ -220,7 +220,7 @@ void Elevator::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -286,8 +286,8 @@ void Elevator::SetupModel() {
 }
 
 void Elevator::ReleaseModel() {
-    m_model->fn_80161880();
-    m_model->fn_80162804();
+    m_model->DisableAllCollisionSettings();
+    m_model->DeleteAllModels();
     m_crashInfo.reset();
 }
 

@@ -41,18 +41,19 @@ class SetBaseDoor : public Gadget {
      * character info. Then, by m_state (each step only when its condition holds):
      * - 0: enters 1 for a key door and 2 otherwise; when m_model is not null, creates m_target
      *   (fn_80166AF4, which returns an empty pointer when its allocation fails) and walks the
-     *   model's parts with fn_8015FA78, passing fn_80169D00 a weak pointer to m_target (empty when
-     *   m_target is): for each part fn_80169D00 locks that weak pointer and, only when the target
-     *   exists, passes it and the part's clump (the part's first word) to fn_80166FDC. Then passes
-     *   -1 to m_target's PlayRefExternal when it exists; when m_motionModel is not null, does the
-     *   same with m_motionTarget (without the PlayRefExternal call).
+     *   model's parts with GadgetModelInfo::ForAllParts, passing fn_80169D00 a weak pointer to
+     *   m_target (empty when m_target is): for each part fn_80169D00 locks that weak pointer and,
+     *   only when the target exists, passes it and the part's clump (the part's first word) to
+     *   fn_80166FDC. Then passes -1 to m_target's PlayRefExternal when it exists; when
+     *   m_motionModel is not null, does the same with m_motionTarget (without the PlayRefExternal
+     *   call).
      * - 1: when the switch of m_comId is on, enters 5 and shows m_motionModel, requests its motion
      *   1, passes -1 to m_motionTarget's Play and calls m_target's fn_80166C70 (each only when that
      *   object exists) and plays the sound 0x783C. State 5 has no step.
      * - 2: when bit 0 of m_flags is set, shows m_motionModel, requests its motion 1, makes the same
      *   two target calls as state 1, enters 3 and sets bit 1 of m_flags.
-     * - 3: when m_motionModel's motion has ended (fn_80160040), enters 4, clears bit 1 of m_flags
-     *   and plays the sound 0x7847.
+     * - 3: when m_motionModel's motion has ended (GadgetModelInfo::IsMotionEnd), enters 4, clears
+     *   bit 1 of m_flags and plays the sound 0x7847.
      * - 4: when bit 0 of m_flags is clear, requests m_motionModel's motion 2 (when the model
      *   exists), enters 6 and sets bit 1 of m_flags.
      * - 6: when m_motionModel's motion has ended, enters 2, shows m_model, sets the start frame of
@@ -64,28 +65,29 @@ class SetBaseDoor : public Gadget {
     /* Reads the owner and places the models. When the "model" parameter then differs from
      * m_modelIndex, takes it as m_modelIndex, releases m_target and the models, loads the new
      * models, shows m_model and places the models again. Then, when m_model is not null, calls its
-     * fn_80162EF4 and fn_8016108C, and when there is a handle target, moves its probe to the box
+     * UpdateMotion and DrawDebug, and when there is a handle target, moves its probe to the box
      * given by the parameters (as the constructor does) and calls fn_8015BE64. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
     static void Create(SetAdapter *owner);
 
-    /* With 0 shows m_model and hides m_motionModel, with 1 the other way round (fn_8016271C shows
-     * a model and fn_80162790 hides it, inferred); each model is also passed its entry and -1, to
-     * fn_8016111C when it is shown and to fn_80161230 when it is hidden. Each model is used only
-     * when it is not null; other values do nothing. */
+    /* With 0 shows m_model and hides m_motionModel, with 1 the other way round. The collision of
+     * the shown model is switched on and that of the hidden one off (EnableCollision and
+     * DisableCollision with the model's entry and -1). Each model is used only when it is not null;
+     * other values do nothing. */
     void ShowModels(int open);
     /* Releases both models and m_motion. */
     void ReleaseModels();
     /* Loads both models from BASEDOOR.BIN (entries index and index + 1000), tries to attach the
      * character info to each of them and keeps in m_motion the weak pointer to m_motionModel's
-     * motion control that fn_801602B4 returns. The attachments can fail without effect:
+     * motion control that GetMotionPlayWork returns. The attachments can fail without effect:
      * EnableCollisionSetting returns false when the character info has expired or no entry has the
      * id, and with a motion id also when it finds no motion for that; m_motion is empty when
-     * fn_801602B4 finds no motion for the entry. When m_model's SetupMotion is true for its entry,
-     * calls m_model's fn_8015FF60 and requests its motion 1; m_model's fn_8015FF60 is called again
-     * after m_motionModel is loaded. The models are used without null checks. */
+     * GetMotionPlayWork finds no motion for the entry. When m_model's SetupMotion is true for its
+     * entry, calls m_model's EnableMotionYMove and requests its motion 1; m_model's
+     * EnableMotionYMove is called again after m_motionModel is loaded. The models are used without
+     * null checks. */
     void LoadModels(int index);
     /* The collision callback of the box probe: sets bit 0 of m_flags when fn_8015AC84 accepts one
      * of the hits in args, that is, a hit whose probe target and character info are still alive

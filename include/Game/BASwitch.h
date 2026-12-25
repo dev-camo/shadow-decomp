@@ -97,13 +97,13 @@ class BASwitch : public Gadget {
      * 0x3D1 set in its word at 0x40: then it starts the recovery time, reports 1 and turns the
      * switch over. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Turns the switch of the com id over (name inferred). A switch whose state in the manager
-     * is 1 is set to 0: the base model gets motion 1 (fn_80160A84), ShowState(1) runs, the mission
-     * gets -1 and the switch is marked off in the table of switch records. Any other state is set
-     * to 1: motion 2, ShowState(2), the mission gets 1, bit 1 of the flags is set and the switch is
-     * marked on. The mission is called only when the weak pointer that fn_800740E4 returns can be
-     * locked, and the table is written only when the id has a record or a free record is left
-     * (SetSwitchRecordOff, SetSwitchRecordOn). Both play sound 0x7939. */
+    /* Turns the switch of the com id over (name inferred). A switch whose state in the manager is 1
+     * is set to 0: the base model gets motion 1 (GadgetModelInfo::RequestMotion), ShowState(1)
+     * runs, the mission gets -1 and the switch is marked off in the table of switch records. Any
+     * other state is set to 1: motion 2, ShowState(2), the mission gets 1, bit 1 of the flags is
+     * set and the switch is marked on. The mission is called only when the weak pointer that
+     * fn_800740E4 returns can be locked, and the table is written only when the id has a record or
+     * a free record is left (SetSwitchRecordOff, SetSwitchRecordOn). Both play sound 0x7939. */
     void Toggle();
     /* Loads the three models, gives the base model's attack object the callback OnAttack when
      * its weak pointer can be locked, creates a target object for each model that exists and
@@ -111,9 +111,8 @@ class BASwitch : public Gadget {
     void SetupModels();
     /* With 1 (switched off) shows the blue part and hides the red one, with 2 (switched on) the
      * other way round, and passes the change to the targets of those parts (fn_80166B70 on the
-     * shown part's target, fn_80166C70 on the hidden part's); each call is made only when its
-     * model or target exists, and other values do nothing (name inferred; fn_8016271C shows a
-     * model and fn_80162790 hides it, inferred). */
+     * shown part's target, fn_80166C70 on the hidden part's); each call is made only when its model
+     * or target exists, and other values do nothing (name inferred). */
     void ShowState(int state);
     /* The character info's command handler: command id 0x14 turns the switch over (Toggle) and
      * starts the recovery time and sets bit 0 of the flags, unless bit 0 is already set; unlike
@@ -133,7 +132,7 @@ class BASwitch : public Gadget {
     /* 0x78 */ s32 m_comId;
     /* 0x7C */ boost::shared_ptr<Target> m_object; /* name inferred */
     /* Bit 0: the recovery time is running; bit 1: sound 0x793A is pending, set when the switch is
-     * turned on and cleared when the base model's fn_80160040(0) reports true and the sound is
+     * turned on and cleared when the base model's IsMotionEnd(0) reports true and the sound is
      * played (inferred). */
     /* 0x84 */ UnkBitFlags_80014E04 m_flags;
 };

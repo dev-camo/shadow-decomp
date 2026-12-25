@@ -26,11 +26,11 @@ CHECK_SIZEOF(SetRailSwitchParams, 0x4);
 
 /* RailSwitch::SetRailSwitch (class name from RTTI; the gadget's descriptor is "RAIL SWITCH"): a
  * switch with the model RAILSWITCH.BIN. At construction, when the word at 0x8 of its route's record
- * in lbl_8054B8E0 is 1, it shows itself on (0 and 2 passed to the model's fn_80160A84, the second
+ * in lbl_8054B8E0 is 1, it shows itself on (0 and 2 passed to the model's RequestMotion, the second
  * of the file's two colours on the material "mat"), sets bit 1 of m_flags and sets m_on to 1;
- * otherwise it gives the material the first colour without calling fn_80160A84, clears bit 1 and
+ * otherwise it gives the material the first colour without requesting a motion, clears bit 1 and
  * sets m_on to 0. An attack that OnAttack accepts toggles m_on. When m_on becomes 1, it passes 0
- * and 2 to fn_80160A84, gives the material the second colour and sets bit 1; when m_on becomes 0,
+ * and 2 to RequestMotion, gives the material the second colour and sets bit 1; when m_on becomes 0,
  * it passes 0 and 1, gives the material the first colour and clears bit 1. Either way it then
  * attempts to create a vibration request of kind 9 with fn_80169B80 at its character info's
  * position (result discarded) and to play sound 0x7835 there. Last, when fn_801DCB14 finds an entry
@@ -44,7 +44,7 @@ class SetRailSwitch : public Gadget {
     virtual ~SetRailSwitch();
     virtual void UpdateBody(float dt);
     /* Calls ReadOwner (which clears m_on and keeps m_flags), updates the model matrix, and calls
-     * the model's fn_80162EF4 when there is a model. */
+     * the model's UpdateMotion when there is a model. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
@@ -80,7 +80,8 @@ class SetRailSwitch : public Gadget {
      * ReadOwner, which ResetFromOwner also calls, clears it (name inferred). */
     /* 0x4C */ s32 m_on;
     /* 0x50 */ SetRailSwitchParams m_params;
-    /* 0x54 */ UnkModelAtomicState *m_material; /* the model's "mat" (fn_801621F0) */
+    /* 0x54 */ UnkModelAtomicState
+        *m_material; /* the model's "mat" (GadgetModelInfo::GetMaterialState) */
     /* Bit 0: m_soundTime is counting down. Bit 1: set or cleared together with m_on at construction
      * and when an attack toggles the switch; while it is set, each update passes sound 0x7837 to
      * AudioManager::Play with the gadget as its owner. ResetFromOwner clears m_on but keeps both

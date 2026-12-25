@@ -63,10 +63,10 @@ CHECK_SIZEOF(UnkPartChildFrameSearch, 0xC);
 /* The part callback (placeholder name): for the part whose word at 0x8 equals the searched part id,
  * looks up the searched frame id below the frame of its clump (nRenderWare::SearchFrameFromFrameID)
  * and stops the walk once a frame is found (behaviour inferred). */
-static UnkModelPart_8015FA78 *fn_8014788C(UnkModelPart_8015FA78 *part, void *userData) {
+static GadgetModelPart *fn_8014788C(GadgetModelPart *part, void *userData) {
     UnkPartChildFrameSearch *search = static_cast<UnkPartChildFrameSearch *>(userData);
 
-    if (search != 0 && part->clump != 0 && part->field_0x8 == search->partId) {
+    if (search != 0 && part->clump != 0 && part->id == search->partId) {
         search->frame = nRenderWare::SearchFrameFromFrameID(
             static_cast<RwFrame *>(part->clump->object.parent), search->frameId);
         if (search->frame != 0) {
@@ -87,14 +87,14 @@ SetEggBalloon::~SetEggBalloon() {
 void SetEggBalloon::Initialize() {
     m_charInfo = fn_8015CB88(0x3D, 4, "SetEggBalloon");
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_fileName);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_fileName);
     m_model->CreateModel(0, 0);
     m_model->SetupMotion(0);
-    m_model->fn_8015FF60();
-    m_model->fn_80160A84(0, 1);
+    m_model->EnableMotionYMove();
+    m_model->RequestMotion(0, 1);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
-    boost::weak_ptr<CharaColliAttack> attackRef = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> attackRef = m_model->CreateAttack(0);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
         attack->field_0x54 = 0;
@@ -128,7 +128,7 @@ void SetEggBalloon::UnkSlot3() {}
 
 void SetEggBalloon::Update(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (field_0x14.get() != 0) {
         field_0x14->fn_8016761C(dt);
@@ -165,7 +165,7 @@ void SetEggBalloon::Update(float dt) {
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = field_0x1C;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
         if (field_0x1C.get() != 0) {
             field_0x1C->PlayRefExternal(0x29A);
@@ -251,7 +251,7 @@ void SetEggBalloon::UpdateModelMatrix() {
         Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     for (int i = 0; i < 6; i++) {
@@ -343,12 +343,12 @@ void SetEggBalloon::SetStage(int stage) {
         field_0x14.reset();
         field_0x1C.reset();
 
-        m_model->fn_801604FC();
-        m_model->fn_80162804();
+        m_model->ReleaseAllMotions();
+        m_model->DeleteAllModels();
         m_model->CreateModel(1, 0);
         m_model->SetupMotion(1);
-        m_model->fn_8015FF60();
-        m_model->fn_80160A84(1, 1);
+        m_model->EnableMotionYMove();
+        m_model->RequestMotion(1, 1);
         FindFrames(1);
         FindMatrixFrames(1);
         UpdateModelMatrix();
@@ -358,11 +358,11 @@ void SetEggBalloon::SetStage(int stage) {
 
             field_0x14 = fn_80166AF4();
             weakTarget.ptr = field_0x14;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
 
             field_0x1C = fn_80166AF4();
             weakTarget.ptr = field_0x1C;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
 
         if (field_0x14.get() != 0) {
@@ -420,7 +420,7 @@ void SetEggBalloon::FindFrames(int set) {
     for (int i = 0; i < 2; i++) {
         dropSearch.id = s_dropFrameIds[i];
         dropSearch.frame = 0;
-        m_model->fn_8015FA78(fn_80169E8C, &dropSearch);
+        m_model->ForAllParts(fn_80169E8C, &dropSearch);
         m_dropFrames[i] = dropSearch.frame;
     }
 
@@ -430,7 +430,7 @@ void SetEggBalloon::FindFrames(int set) {
         shotSearch.frameId = 10;
         shotSearch.partId = s_shotPartIds[set][i];
         shotSearch.frame = 0;
-        m_model->fn_8015FA78(fn_8014788C, &shotSearch);
+        m_model->ForAllParts(fn_8014788C, &shotSearch);
         m_shotFrames[i] = shotSearch.frame;
     }
 
@@ -439,7 +439,7 @@ void SetEggBalloon::FindFrames(int set) {
     for (int i = 0; i < 6; i++) {
         sightSearch.id = s_sightFrameIds[i];
         sightSearch.frame = 0;
-        m_model->fn_8015FA78(fn_80169E8C, &sightSearch);
+        m_model->ForAllParts(fn_80169E8C, &sightSearch);
         m_sightFrames[i] = sightSearch.frame;
     }
 
@@ -552,7 +552,7 @@ void SetEggBalloon::FindMatrixFrames(int set) {
         search.frameId = 0xC9;
         search.partId = s_aimPartIds[set][i];
         search.frame = 0;
-        m_model->fn_8015FA78(fn_8014788C, &search);
+        m_model->ForAllParts(fn_8014788C, &search);
         m_aimFrames[i] = search.frame;
         m_aimMatrices[i] = search.frame->modelling;
     }

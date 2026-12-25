@@ -80,8 +80,8 @@ FootingBreak::FootingBreak(Task *parent, SetAdapter *owner)
         CharCommandHandler(boost::bind(&FootingBreak::OnCommand2, this, _1));
 
     ReadOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FOOTINGBREAK.BIN");
-    m_model2 = fn_8015F800(RESOURCE_STAGE_GADGET, "FOOTINGBREAK.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "FOOTINGBREAK.BIN");
+    m_model2 = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "FOOTINGBREAK.BIN");
     SetState(1);
 }
 
@@ -128,7 +128,7 @@ void FootingBreak::UpdateBody(float dt) {
             UnkWeakHolder_800CC6C8 weakTarget;
 
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
             m_target->Play(-1);
         }
         m_timer += dt;
@@ -136,7 +136,7 @@ void FootingBreak::UpdateBody(float dt) {
             AudioManager::Instance()->Play(0x773E, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             SetState(4);
             UpdateModel2Matrix();
-            m_model2->fn_80162FB0(dt);
+            m_model2->Update(dt);
         }
         break;
 
@@ -147,7 +147,7 @@ void FootingBreak::UpdateBody(float dt) {
             UnkWeakHolder_800CC6C8 weakTarget;
 
             weakTarget.ptr = m_target;
-            m_model2->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model2->ForAllParts(fn_80169D00, &weakTarget);
             m_target->Play(-1);
         }
         m_timer += dt;
@@ -163,7 +163,7 @@ void FootingBreak::UpdateBody(float dt) {
             }
         }
         UpdateModel2Matrix();
-        m_model2->fn_80162FB0(dt);
+        m_model2->Update(dt);
         break;
 
     case 5:
@@ -176,7 +176,7 @@ void FootingBreak::UpdateBody(float dt) {
             SetState(6);
         }
         UpdateModel2Matrix();
-        m_model2->fn_80162FB0(dt);
+        m_model2->Update(dt);
         break;
 
     case 6:
@@ -184,7 +184,7 @@ void FootingBreak::UpdateBody(float dt) {
         ApplyHover(&m_charInfo2->m_position, &m_hoverBase, m_params.hoverLength, m_hoverTime,
                    m_params.hoverSec);
         UpdateModel2Matrix();
-        m_model2->fn_80162FB0(dt);
+        m_model2->Update(dt);
         break;
 
     case 7:
@@ -195,12 +195,12 @@ void FootingBreak::UpdateBody(float dt) {
         ApplyHover(&m_charInfo2->m_position, &m_hoverBase, m_params.hoverLength, m_hoverTime,
                    m_params.hoverSec);
         UpdateModel2Matrix();
-        m_model2->fn_80162FB0(dt);
+        m_model2->Update(dt);
         break;
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
     }
@@ -218,8 +218,8 @@ void FootingBreak::ResetFromOwner(SetAdapter *owner) {
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 
     /* Draws debug lines along the move and from half the hover length below the position up to
      * the position (behaviour inferred). */
@@ -255,7 +255,7 @@ void FootingBreak::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }
 
 void FootingBreak::UpdateModel2Matrix() {
@@ -266,7 +266,7 @@ void FootingBreak::UpdateModel2Matrix() {
     matrix.RotateY(m_charInfo2->m_rotation.y);
     matrix.RotateX(m_charInfo2->m_rotation.x);
     matrix.RotateZ(m_charInfo2->m_rotation.z);
-    m_model2->fn_801633DC(&matrix);
+    m_model2->SetMatrix(&matrix);
 }
 
 void FootingBreak::SetState(int state) {
@@ -328,14 +328,14 @@ void FootingBreak::SetupModels(int previousState, int state) {
     switch (previousState) {
     case 1:
     case 2:
-        m_model->fn_80161880();
-        m_model->fn_80162804();
+        m_model->DisableAllCollisionSettings();
+        m_model->DeleteAllModels();
         break;
 
     case 3:
-        m_model->fn_801604FC();
-        m_model->fn_80161880();
-        m_model->fn_80162804();
+        m_model->ReleaseAllMotions();
+        m_model->DisableAllCollisionSettings();
+        m_model->DeleteAllModels();
         if (m_target.get() != 0) {
             m_target->fn_80166F88();
             m_target.reset();
@@ -343,11 +343,11 @@ void FootingBreak::SetupModels(int previousState, int state) {
         break;
 
     case 5:
-        m_model->fn_801604FC();
-        m_model->fn_80161880();
-        m_model->fn_80162804();
-        m_model2->fn_80161880();
-        m_model2->fn_80162804();
+        m_model->ReleaseAllMotions();
+        m_model->DisableAllCollisionSettings();
+        m_model->DeleteAllModels();
+        m_model2->DisableAllCollisionSettings();
+        m_model2->DeleteAllModels();
         break;
 
     case 4:
@@ -355,22 +355,22 @@ void FootingBreak::SetupModels(int previousState, int state) {
             m_target->fn_80166F88();
             m_target.reset();
         }
-        m_model->fn_80161880();
-        m_model->fn_80162804();
-        m_model2->fn_80161880();
-        m_model2->fn_80162804();
+        m_model->DisableAllCollisionSettings();
+        m_model->DeleteAllModels();
+        m_model2->DisableAllCollisionSettings();
+        m_model2->DeleteAllModels();
         break;
 
     case 7:
-        m_model->fn_80161880();
-        m_model->fn_80162804();
-        m_model2->fn_80161880();
-        m_model2->fn_80162804();
+        m_model->DisableAllCollisionSettings();
+        m_model->DeleteAllModels();
+        m_model2->DisableAllCollisionSettings();
+        m_model2->DeleteAllModels();
         break;
 
     case 6:
-        m_model2->fn_80161880();
-        m_model2->fn_80162804();
+        m_model2->DisableAllCollisionSettings();
+        m_model2->DeleteAllModels();
         break;
     }
 
@@ -385,20 +385,20 @@ void FootingBreak::SetupModels(int previousState, int state) {
     case 3:
         m_model->CreateModel(0, 1);
         m_model->SetupMotion(0);
-        m_model->fn_8016082C(0);
+        m_model->EnableMotionLoop(0);
         m_model->EnableCollisionSetting(0, m_charInfo, 0);
         m_model->EnableCollisionSetting(1, m_charInfo, 0);
-        m_model->fn_80160B18(0);
+        m_model->RequestMotion(0);
         m_target.reset();
         break;
 
     case 5:
         m_model->CreateModel(1, 1);
         m_model->SetupMotion(1);
-        m_model->fn_8016082C(1);
+        m_model->EnableMotionLoop(1);
         m_model->EnableCollisionSetting(2, m_charInfo, 1);
         m_model->EnableCollisionSetting(3, m_charInfo, 1);
-        m_model->fn_80160B18(1);
+        m_model->RequestMotion(1);
         m_model2->CreateModel(2, 1);
         m_model2->EnableCollisionSetting(4, m_charInfo2);
         break;
@@ -445,9 +445,9 @@ void FootingBreak::OnCommand(CharCommand &command) {
 
         m_alpha = transparent.m_alpha;
         if (transparent.m_enable) {
-            fn_8015FDD8(m_model.get(), m_alpha);
+            m_model->SetOpacity(m_alpha);
         } else {
-            fn_8015FD10(m_model.get());
+            m_model->ResetOpacity();
         }
         break;
     }
@@ -462,9 +462,9 @@ void FootingBreak::OnCommand2(CharCommand &command) {
 
         m_alpha2 = transparent.m_alpha;
         if (transparent.m_enable) {
-            fn_8015FDD8(m_model2.get(), m_alpha2);
+            m_model2->SetOpacity(m_alpha2);
         } else {
-            fn_8015FD10(m_model2.get());
+            m_model2->ResetOpacity();
         }
         break;
     }

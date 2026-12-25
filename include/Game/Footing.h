@@ -20,11 +20,11 @@ class Footing : public Gadget {
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model. When there is a model and the parameter
      * "model" differs from the ID last passed to the lookups, it clamps the parameter to the
-     * model's entry count (first to at least 0, then to at most fn_8015FF44 - 1, so -1 when there
-     * are none), tries to show the entry with that ID and to attach the character info to it (the
-     * results are ignored), and writes the clamped value back to the owner (SetAdapter::SetParams:
-     * only when the owner's parameter block is 4 bytes); with a model it then calls the model's
-     * fn_8016108C. */
+     * model's entry count (first to at least 0, then to at most GetModelCount() - 1, so -1 when
+     * there are none), tries to show the entry with that ID and to attach the character info to it
+     * (the results are ignored), and writes the clamped value back to the owner
+     * (SetAdapter::SetParams: only when the owner's parameter block is 4 bytes); with a model it
+     * then calls the model's DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */

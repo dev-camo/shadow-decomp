@@ -127,7 +127,7 @@ CandleStick::CandleStick(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_data = dynamic_cast<CandleStickSetState *>(owner->m_adapterState);
     m_charInfo = fn_8015CD90(0x4C, 4);
     ReadOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CANDLESTICK.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CANDLESTICK.BIN");
     ApplyState();
     UpdateModelMatrix();
 }
@@ -164,7 +164,7 @@ void CandleStick::Create(SetAdapter *owner) {
 
 void CandleStick::UpdateBody(float dt) {
     if (m_flags.Test(0)) {
-        m_model->fn_80162804();
+        m_model->DeleteAllModels();
         m_model->CreateModel(1, 0);
         UpdateModelMatrix();
 
@@ -196,7 +196,7 @@ void CandleStick::UpdateBody(float dt) {
         m_flags.Reset(1);
     }
 
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void CandleStick::ResetFromOwner(SetAdapter *owner) {
@@ -207,8 +207,8 @@ void CandleStick::ResetFromOwner(SetAdapter *owner) {
 
     if (m_params.switchNum != previous.switchNum || m_comId != previousComId) {
         m_data->Reset();
-        m_model->fn_80162804();
-        m_model->fn_80161880();
+        m_model->DeleteAllModels();
+        m_model->DisableAllCollisionSettings();
         m_sound.Stop();
 
         if (!m_effect.expired()) {
@@ -225,8 +225,8 @@ void CandleStick::ResetFromOwner(SetAdapter *owner) {
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 }
 
 void CandleStick::ReadOwner(SetAdapter *owner) {
@@ -254,7 +254,7 @@ void CandleStick::ApplyState() {
     m_model->EnableCollisionSetting(0, m_charInfo);
 
     {
-        boost::shared_ptr<CharaColliAttack> attack(m_model->fn_80161428(0).lock());
+        boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(0).lock());
 
         if (attack.get() != 0) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&CandleStick::OnAttack, this, _1)));
@@ -272,7 +272,7 @@ void CandleStick::UpdateModelMatrix() {
     matrix = lbl_805E0720;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());

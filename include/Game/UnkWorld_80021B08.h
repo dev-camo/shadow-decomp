@@ -59,10 +59,10 @@ class UnkWorld_80021B08 {
     fn_800C81F4(boost::weak_ptr<CharInfo> owner, const void *collision, int group, u16 arg4);
     /* A CharaColliGeneralBone, whose ranges follow the bones of the motion control motion. group is
      * a full word: BossCharaColli's object passes a word of its record without masking it
-     * (0x80179608). The TurnOver gadget passes the file that GadgetModelInfo's fn_801616CC returns
-     * and the motion of the same part. The collision data is const: BossCharaColli's object also
-     * passes the shape lists of the boss parameter tables (UnkBossParamRecord::field_0x0), which
-     * the boss files define as constant data in .rodata. */
+     * (0x80179608). The TurnOver gadget passes the file that GadgetModelInfo::GetCollisionData
+     * returns and the motion of the same part. The collision data is const: BossCharaColli's object
+     * also passes the shape lists of the boss parameter tables (UnkBossParamRecord::field_0x0),
+     * which the boss files define as constant data in .rodata. */
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
     fn_800C7F7C(boost::weak_ptr<CharInfo> owner, const void *collision, _stMtnPlayWork *motion,
                 int group, u16 arg5);

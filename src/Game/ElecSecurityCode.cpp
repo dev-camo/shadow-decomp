@@ -49,10 +49,10 @@ static const char s_name[] = "ElecSecurityCode";
 /* The part callback (placeholder name; ElecFireWall's fn_801F7778 has the same body): stores the
  * frame of the clump of the part whose word at 0x8 equals the searched id and stops the walk once
  * a frame is found (behaviour inferred). */
-static UnkModelPart_8015FA78 *fn_80157A6C(UnkModelPart_8015FA78 *part, void *userData) {
+static GadgetModelPart *fn_80157A6C(GadgetModelPart *part, void *userData) {
     UnkPartFrameSearch *search = static_cast<UnkPartFrameSearch *>(userData);
 
-    if (search != 0 && part->clump != 0 && part->field_0x8 == search->id) {
+    if (search != 0 && part->clump != 0 && part->id == search->id) {
         search->frame = static_cast<RwFrame *>(part->clump->object.parent);
         if (search->frame != 0) {
             return 0;
@@ -79,7 +79,7 @@ ElecSecurityCode::ElecSecurityCode(s32 type, const Vector3 &position,
     m_model->CreateModel(m_type, 0);
     m_model->EnableCollisionSetting(m_type, boost::weak_ptr<CharInfo>(m_charInfo));
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x10C00);
-    m_attack = m_model->fn_80161428(m_type);
+    m_attack = m_model->CreateAttack(m_type);
 
     if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
         attack->fn_80054DD0(1, 1.0f, 1,
@@ -89,7 +89,7 @@ ElecSecurityCode::ElecSecurityCode(s32 type, const Vector3 &position,
         attack->field_0x54 = 0;
 
         if (m_model != 0) {
-            m_model->fn_80161230(m_type, -1);
+            m_model->DisableCollision(m_type, -1);
         }
     }
 
@@ -109,7 +109,7 @@ ElecSecurityCode::~ElecSecurityCode() {
 
 bool ElecSecurityCode::fn_80156C78(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     if (g_gameState.currentStage.IsStopped()) {
@@ -129,7 +129,7 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
                 attack->field_0x54 = 1;
 
                 if (m_model != 0) {
-                    m_model->fn_8016111C(m_type, -1);
+                    m_model->EnableCollision(m_type, -1);
                 }
             }
 
@@ -157,7 +157,7 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
             attack->field_0x54 = 0;
 
             if (m_model != 0) {
-                m_model->fn_80161230(m_type, -1);
+                m_model->DisableCollision(m_type, -1);
             }
         }
 
@@ -328,7 +328,7 @@ void ElecSecurityCode::UpdateModelMatrix() {
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.Scale(m_scale.x, m_scale.y, m_scale.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     if (m_target.get() != 0) {
@@ -346,7 +346,7 @@ void ElecSecurityCode::RotateParts(float dt) {
         for (i = 0; i < 3; i++) {
             search.id = m_type * 3 + i;
             search.frame = 0;
-            m_model->fn_8015FA78(fn_80157A6C, &search);
+            m_model->ForAllParts(fn_80157A6C, &search);
             m_partFrames[i] = search.frame;
             if (search.frame != 0) {
                 m_partMatrices[i] = search.frame->modelling;
@@ -375,7 +375,7 @@ void ElecSecurityCode::RotateParts(float dt) {
 
 void ElecSecurityCode::ShowBreakEffect() {
     if (m_model != 0) {
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(9);
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(9);
 
         if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();

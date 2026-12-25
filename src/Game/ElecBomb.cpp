@@ -29,7 +29,7 @@ const char *ElecBomb::s_name = "ElecBomb";
 /* The part callback (name inferred): for a part whose bit (1 << its word at 0x8) is set in the mask
  * passed as the user data, calls objRpClumpForAllAtomicsToRender on its clump when bit 0x8000 of
  * the mask is set and objRpClumpForAllAtomicsToHide otherwise (behaviour inferred). */
-static UnkModelPart_8015FA78 *SetPartVisibility(UnkModelPart_8015FA78 *part, void *userData);
+static GadgetModelPart *SetPartVisibility(GadgetModelPart *part, void *userData);
 
 ElecBomb::ElecBomb(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
@@ -56,16 +56,16 @@ ElecBomb::ElecBomb(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
             UnkWeakHolder_800CC6C8 weakTarget;
 
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
-        m_model->fn_8015FA78(SetPartVisibility, reinterpret_cast<void *>(0x4));
-        m_model->fn_8015FA78(SetPartVisibility, reinterpret_cast<void *>(0x8003));
+        m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x4));
+        m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x8003));
         m_object = fn_802B4254(MISSION_DARK, 0);
         fn_802B4498(m_object.get(), 1200.0f);
         fn_802B4510(m_object.get(), 1);
     } else {
-        m_model->fn_8015FA78(SetPartVisibility, reinterpret_cast<void *>(0x3));
-        m_model->fn_8015FA78(SetPartVisibility, reinterpret_cast<void *>(0x8004));
+        m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x3));
+        m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x8004));
     }
 
     UpdateModelMatrix();
@@ -80,15 +80,15 @@ ElecBomb::~ElecBomb() {
 
 void ElecBomb::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
     case 0:
         if (IsCharacterNear()) {
             m_state = 1;
-            m_model->fn_8015FA78(SetPartVisibility, reinterpret_cast<void *>(0x3));
-            m_model->fn_8015FA78(SetPartVisibility, reinterpret_cast<void *>(0x8004));
+            m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x3));
+            m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x8004));
             AudioManager::Instance()->Play(0x7248, 0, 0);
         }
         break;
@@ -125,7 +125,7 @@ void ElecBomb::ResetFromOwner(SetAdapter *owner) {
     m_state = 0;
     UpdateModelMatrix();
     if (m_model != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
     }
 }
 
@@ -162,7 +162,7 @@ void ElecBomb::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     if (m_object.get() != 0) {
@@ -181,11 +181,11 @@ void ElecBomb::UpdateModelMatrix() {
  * targets +0x44 instead of +0x48 and the epilogue order changes. A guard-and-return form gives
  * 24 words. Revisit when the original form of these part callbacks is found (the ElecSearchLight
  * callback has the same pattern). */
-static UnkModelPart_8015FA78 *SetPartVisibility(UnkModelPart_8015FA78 *part, void *userData) {
+static GadgetModelPart *SetPartVisibility(GadgetModelPart *part, void *userData) {
     /* userData carries the bit mask, not a pointer. */
     u32 mask = static_cast<u32>(reinterpret_cast<std::uintptr_t>(userData));
 
-    if ((1 << part->field_0x8) & mask) {
+    if ((1 << part->id) & mask) {
         if (mask & 0x8000) {
             objRpClumpForAllAtomicsToRender(part->clump);
         } else {

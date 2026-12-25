@@ -75,16 +75,16 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
     m_barTargetA = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x8400);
     m_barTargetB = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x8400);
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "HELICOPTER.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "HELICOPTER.BIN");
     m_model->CreateModel(0, 0);
     m_model->SetupMotion(0);
-    m_model->fn_8016082C(0);
-    m_model->fn_8015FF60();
-    m_model->fn_80160B18(0);
+    m_model->EnableMotionLoop(0);
+    m_model->EnableMotionYMove();
+    m_model->RequestMotion(0);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo), 0);
 
     {
-        boost::shared_ptr<CharaColliAttack> attack = m_model->fn_80161428(0).lock();
+        boost::shared_ptr<CharaColliAttack> attack = m_model->CreateAttack(0).lock();
 
         if (attack.get() != 0) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&Helicopter::OnAttack, this, _1)));
@@ -115,7 +115,7 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
         UnkWeakHolder_800CC6C8 weakTarget;
 
         weakTarget.ptr = m_effectTarget;
-        m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+        m_model->ForAllParts(fn_80169D00, &weakTarget);
         m_effectTarget->PlayRefExternal(-1);
     }
 
@@ -142,13 +142,13 @@ void Helicopter::UpdateBody(float dt) {
             m_effectTarget->fn_80166F88();
             m_effectTarget.reset();
         }
-        m_model->fn_80162790();
-        m_model->fn_80161880();
+        m_model->Hide();
+        m_model->DisableAllCollisionSettings();
 
         UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
         effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
-            RESOURCE_STAGE_GADGET, m_model->fn_8015F7BC(1000)->clumpFile));
+            RESOURCE_STAGE_GADGET, m_model->GetPartInfo(1000)->clumpFile));
         effect.field_0x40 = m_charInfo->m_position.y;
         effect.field_0x34 = 1.0f;
         effect.field_0x4A = 0;
@@ -193,7 +193,7 @@ void Helicopter::UpdateBody(float dt) {
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
     fn_8015BE9C(m_barHandleA.get(), dt);
     fn_8015BE9C(m_barHandleB.get(), dt);
     if (m_effectTarget.get() != 0) {
@@ -204,8 +204,8 @@ void Helicopter::UpdateBody(float dt) {
 void Helicopter::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 
     switch (m_params.moveType) {
     case MOVE_STRAIGHT: {
@@ -271,7 +271,7 @@ void Helicopter::UpdateModelMatrix() {
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 
     fn_800CCE38(m_target.get(), m_charInfo->m_position);
     fn_800CCE38(m_barTargetA.get(), matrix * s_barCenterA);

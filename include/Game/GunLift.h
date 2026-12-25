@@ -76,17 +76,15 @@ class GunLift : public TVehicleBase {
     virtual void Update(float dt);
     /* After TVehicleBase's: clears m_gunPitch and m_speed, sets field_0x55 of the turret's and the
      * gun's attack objects to 1 (each only when its collision object and then its attack object
-     * lock), requests the camera (fn_801CED24), calls fn_80160A84(2, 1), which looks up the gun
-     * model's motion entry with id 2 and requests the motion its entry data names (the id at the
-     * entry's 0x1C, minus 1, plus the second argument), or returns false and requests nothing when
-     * there is no entry 2, and sets bit 4 of the lift flags whatever the result, creates
-     * m_gunTarget and m_effect and passes sound 0x7637 to AudioManager::Play. */
+     * lock), requests the camera (fn_801CED24), calls the gun model's RequestMotion(2, 1) and sets
+     * bit 4 of the lift flags whatever the result, creates m_gunTarget and m_effect and passes
+     * sound 0x7637 to AudioManager::Play. */
     virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
-    /* After TVehicleBase's: clears ELEMENT_ACTIVE of m_effect when it locks, releases m_effect
-     * and m_gunTarget, passes 2 to the gun model's fn_80160670, sets field_0x55 of the attack
-     * objects to 0 (each only when its collision object and then its attack object lock), clears
-     * m_gunPitch and m_speed, withdraws the camera request (fn_801CEAD4), stops both sounds and
-     * passes m_shotObject to fn_8034DB60. */
+    /* After TVehicleBase's: clears ELEMENT_ACTIVE of m_effect when it locks, releases m_effect and
+     * m_gunTarget, passes 2 to the gun model's ReleaseMotion, sets field_0x55 of the attack objects
+     * to 0 (each only when its collision object and then its attack object lock), clears m_gunPitch
+     * and m_speed, withdraws the camera request (fn_801CEAD4), stops both sounds and passes
+     * m_shotObject to fn_8034DB60. */
     virtual void fn_801B6254();
     /* Return true (false in TVehicleBase). */
     virtual bool fn_801B624C();

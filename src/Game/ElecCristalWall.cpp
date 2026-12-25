@@ -48,7 +48,7 @@ ElecCristalWall::ElecCristalWall(Task *parent, SetAdapter *owner) : Gadget(paren
     m_model->EnableMaterialSetting("mat");
     m_model->EnableCollisionSetting("col", m_charInfo);
 
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->fn_80096B64(1, AttackCallback(boost::bind(&ElecCristalWall::OnAttack, this, _1)));
     }
@@ -84,14 +84,14 @@ ElecCristalWall::~ElecCristalWall() {
 
 void ElecCristalWall::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
     case STATE_RESET:
         m_state = STATE_WAITING;
         /* The result is not used. */
-        m_model->fn_801621F0("mat");
+        m_model->GetMaterialState("mat");
         break;
 
     case STATE_WAITING:
@@ -116,7 +116,7 @@ void ElecCristalWall::UpdateBody(float dt) {
             m_appearTime = 1.0f;
             m_state = STATE_APPEARED;
 
-            UnkModelAtomicState *flash = m_model->fn_801621F0("mat");
+            UnkModelAtomicState *flash = m_model->GetMaterialState("mat");
             if (flash != 0) {
                 flash->SetColor1(0xC8);
                 flash->SetColor2(0xFF);
@@ -125,7 +125,7 @@ void ElecCristalWall::UpdateBody(float dt) {
             m_flashTime = 0.25f;
         }
 
-        UnkModelAtomicState *state = m_model->fn_801621F0("mat");
+        UnkModelAtomicState *state = m_model->GetMaterialState("mat");
         if (state != 0) {
             fn_80154C6C(state, m_appearTime, 0.0f, 1.0f, s_appearColorStart, s_appearColorEnd);
         }
@@ -161,7 +161,7 @@ void ElecCristalWall::UpdateBody(float dt) {
             m_flashTime = 0.0f;
         }
     } else {
-        UnkModelAtomicState *state = m_model->fn_801621F0("mat");
+        UnkModelAtomicState *state = m_model->GetMaterialState("mat");
         if (state != 0) {
             /* The original divides by the health in the lower half, so t passes 1 below 2 health
              * and the blend extrapolates: at 1 health, byte 2 is 0 * 2 + 0x26 * -1 = -38, which the
@@ -190,7 +190,7 @@ void ElecCristalWall::ResetFromOwner(SetAdapter *owner) {
     m_state = STATE_RESET;
     UpdateModelMatrix();
     if (m_model != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
     }
 }
 
@@ -206,7 +206,7 @@ void ElecCristalWall::fn_800CBC1C(float) {
 
     DrawDebugLine(line, g_defaultDebugColor, 3.0f);
     if (m_model != 0) {
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
     }
 }
 
@@ -232,13 +232,13 @@ void ElecCristalWall::UpdateModelMatrix() {
         matrix.Translate(m_position);
         fn_8001E070(&matrix, &m_rotation, m_rotationOrder);
         fn_8001E070(&matrix, &m_charInfo->m_rotation, 2);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
 void ElecCristalWall::OnAttack(AttackCallbackParam &param) {
     if (m_flashTime == 0.0f && m_state == STATE_APPEARED) {
-        UnkModelAtomicState *flash = m_model->fn_801621F0("mat");
+        UnkModelAtomicState *flash = m_model->GetMaterialState("mat");
         if (flash != 0) {
             flash->SetColor1(0xC8);
             flash->SetColor2(0xC8);
@@ -262,7 +262,7 @@ void ElecCristalWall::OnAttack(AttackCallbackParam &param) {
 
 void ElecCristalWall::ShowBreakEffect() {
     if (m_model != 0) {
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(1);
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1);
 
         if (partInfo != 0) {
             ResourceManager *resources = ResourceManager::Instance();

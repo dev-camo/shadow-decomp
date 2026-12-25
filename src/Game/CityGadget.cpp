@@ -48,7 +48,7 @@ CityGadget::CityGadget(Task *parent, SetAdapter *owner)
     m_data = static_cast<CityGadgetState *>(owner->m_adapterState);
     m_charInfo = fn_8015CD90(0x52, 4);
     ReadOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CITYGADGET.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CITYGADGET.BIN");
     SetupModel();
     UpdateModelMatrix();
     ApplyScale();
@@ -70,7 +70,7 @@ void CityGadget::UpdateBody(float dt) {
     switch (m_data->m_state) {
     case CityGadgetState::STATE_BREAKING: {
         UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(m_type->effectEntry);
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(m_type->effectEntry);
         parameters.field_0x44 = static_cast<RpClump *>(
             ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
         parameters.field_0x40 = m_charInfo->m_position.y;
@@ -83,13 +83,13 @@ void CityGadget::UpdateBody(float dt) {
                                        SE_OPTION_POSITION);
 
         if (m_type->brokenModelId == -1) {
-            m_model->fn_80162790();
-            m_model->fn_80161880();
+            m_model->Hide();
+            m_model->DisableAllCollisionSettings();
             m_owner->DeactivateAndKeepState();
             Finish();
         } else {
-            m_model->fn_80162804();
-            m_model->fn_80161880();
+            m_model->DeleteAllModels();
+            m_model->DisableAllCollisionSettings();
             m_model->CreateModel(m_type->brokenModelId, 0);
             m_model->EnableCollisionSetting(m_type->brokenModelId, m_charInfo);
             m_data->m_state = CityGadgetState::STATE_BROKEN;
@@ -100,7 +100,7 @@ void CityGadget::UpdateBody(float dt) {
     }
     }
 
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void CityGadget::ResetFromOwner(SetAdapter *owner) {
@@ -108,15 +108,15 @@ void CityGadget::ResetFromOwner(SetAdapter *owner) {
 
     ReadOwner(owner);
     if (m_params.type != previous.type) {
-        m_model->fn_80162804();
-        m_model->fn_80161880();
+        m_model->DeleteAllModels();
+        m_model->DisableAllCollisionSettings();
         m_data->m_state = CityGadgetState::STATE_INTACT;
         SetupModel();
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 }
 
 void CityGadget::ReadOwner(SetAdapter *owner) {
@@ -138,7 +138,7 @@ void CityGadget::SetupModel() {
         m_model->CreateModel(m_type->modelId, 0);
         m_model->EnableCollisionSetting(m_type->modelId, m_charInfo);
 
-        boost::shared_ptr<CharaColliAttack> attack(m_model->fn_80161428(m_type->modelId).lock());
+        boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(m_type->modelId).lock());
 
         if (attack.get() != 0) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&CityGadget::OnAttack, this, _1)));
@@ -164,14 +164,14 @@ void CityGadget::UpdateModelMatrix() {
     Vector3 scale(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
 
     matrix.Scale(scale);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }
 
 void CityGadget::ApplyScale() {
     s32 modelId =
         m_data->m_state == CityGadgetState::STATE_INTACT ? m_type->modelId : m_type->brokenModelId;
 
-    boost::shared_ptr<CharaColliBase> collision(m_model->fn_80161614(modelId).lock());
+    boost::shared_ptr<CharaColliBase> collision(m_model->GetCollision(modelId).lock());
 
     if (collision.get() != 0) {
         Vector3 scale(m_params.scaleX, m_params.scaleY, m_params.scaleZ);

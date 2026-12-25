@@ -70,14 +70,14 @@ RollCircleObj::RollCircleObj(SetAdapter *owner, RollCircle *holder, u32 index)
     m_angle = index * (DegreesToRadians(360.0f) / m_holder->m_params.objNum);
     m_charInfo = fn_8015CD90(0x2C, 4);
     m_charInfo->m_rotateOrder = 1;
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "ROLLCIRCLE.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "ROLLCIRCLE.BIN");
     m_model->CreateModel(m_holder->m_params.model, 0);
     m_model->EnableCollisionSetting(m_holder->m_params.model,
                                     boost::weak_ptr<CharInfo>(m_charInfo));
 
     {
         boost::shared_ptr<CharaColliAttack> attack =
-            m_model->fn_80161428(m_holder->m_params.model).lock();
+            m_model->CreateAttack(m_holder->m_params.model).lock();
 
         if (attack.get() != 0) {
             attack->fn_80096B64(4, AttackCallback(boost::bind(&RollCircleObj::OnAttack, this, _1)));
@@ -98,14 +98,14 @@ RollCircleObj::~RollCircleObj() {}
 void RollCircleObj::Update(float dt) {
     UpdatePosition();
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void RollCircleObj::Reset() {
     UpdatePosition();
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 }
 
 void RollCircleObj::UpdatePosition() {
@@ -127,7 +127,7 @@ void RollCircleObj::UpdateModelMatrix() {
         matrix.RotateZ(m_charInfo->m_rotation.z);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     if (m_target.get() != 0) {

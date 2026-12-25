@@ -46,7 +46,7 @@ FallingStone::FallingStone(SetAdapter *owner, StonePole *pole, u32 index)
     : m_index(index), m_pole(pole), m_owner(owner), m_rolledDistance(0.0f) {
     m_charInfo = fn_8015CD90(0x2E, 4);
     m_charInfo->m_rotateOrder = 1;
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "STONEPOLE.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "STONEPOLE.BIN");
 }
 
 FallingStone::~FallingStone() {}
@@ -54,14 +54,14 @@ FallingStone::~FallingStone() {}
 void FallingStone::Update(s32 poleState, float dt) {
     UpdatePosition(poleState, dt);
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void FallingStone::ResetFromOwner() {
     UpdatePosition(0, 0.0f);
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 }
 
 void FallingStone::UpdatePosition(s32 poleState, float dt) {
@@ -115,7 +115,7 @@ void FallingStone::UpdateModelMatrix() {
         matrix.RotateZ(m_charInfo->m_rotation.z);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
         UpdateAttachments();
     }
 }
@@ -128,7 +128,7 @@ FallingStoneHard::FallingStoneHard(SetAdapter *owner, StonePole *pole, u32 index
     m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x2800);
     m_object->ClearFlags(1);
 
-    m_attack = m_model->fn_80161334("StoneColli");
+    m_attack = m_model->CreateAttack("StoneColli");
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
@@ -254,7 +254,7 @@ FallingStoneSoft::FallingStoneSoft(SetAdapter *owner, StonePole *pole, u32 index
     : FallingStone(owner, pole, index) {
     m_model->CreateModel("StoneSoft", 0);
     m_model->EnableCollisionSetting("StoneColli", boost::weak_ptr<CharInfo>(m_charInfo));
-    m_attack = m_model->fn_80161334("StoneColli");
+    m_attack = m_model->CreateAttack("StoneColli");
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
 
@@ -298,7 +298,7 @@ boost::shared_ptr<FallingStone> FallingStone::Create(SetAdapter *owner, StonePol
 
 StonePole::StonePole(PoleHolder *holder, SetAdapter *owner)
     : m_soundPlayed(false), m_holder(holder), m_owner(owner), m_state(0), m_softStonesBroken(false),
-      m_motionFlagSet(false) {
+      m_motionPaused(false) {
     m_stones.clear();
     m_removalQueue.clear();
     m_removalQueue.reserve(5);
@@ -306,12 +306,12 @@ StonePole::StonePole(PoleHolder *holder, SetAdapter *owner)
     m_charInfo = fn_8015CD90(0x2D, 4);
     m_charInfo->m_rotateOrder = 1;
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "STONEPOLE.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "STONEPOLE.BIN");
     m_model->CreateModel(m_holder->GetParams()->type, 0);
     CreateCollision();
     m_model->SetupMotion(m_holder->GetParams()->type);
-    m_model->fn_80160B18(m_holder->GetParams()->type);
-    m_motion = m_model->fn_801602B4(m_holder->GetParams()->type);
+    m_model->RequestMotion(m_holder->GetParams()->type);
+    m_motion = m_model->GetMotionPlayWork(m_holder->GetParams()->type);
 
     boost::shared_ptr<_stMtnPlayWork> motion = m_motion.lock();
 
@@ -359,16 +359,16 @@ FallingStone *StonePole::FindStone(u32 index) {
 
 void StonePole::Update(float dt) {
     RemoveQueuedStones();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
     }
 
     if (m_state == 0) {
-        if (!m_motionFlagSet) {
-            m_model->fn_80160480(m_holder->GetParams()->type);
-            m_motionFlagSet = true;
+        if (!m_motionPaused) {
+            m_model->PauseMotion(m_holder->GetParams()->type);
+            m_motionPaused = true;
         }
 
         if (IsCharacterInRange()) {
@@ -407,8 +407,8 @@ void StonePole::Update(float dt) {
         if (m_state == 1) {
             if (stMtnControlWorkFlag(m_motion.lock().get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 m_state = 3;
-                m_model->fn_80160480(m_holder->GetParams()->type);
-                m_motionFlagSet = true;
+                m_model->PauseMotion(m_holder->GetParams()->type);
+                m_motionPaused = true;
                 OnFallEnd();
 
                 for (std::list<boost::shared_ptr<FallingStone> >::iterator it = m_stones.begin();
@@ -428,9 +428,9 @@ void StonePole::Update(float dt) {
 }
 
 void StonePole::ResetFromOwner(SetAdapter *owner) {
-    if (m_motionFlagSet) {
-        m_model->fn_80160384(m_holder->GetParams()->type);
-        m_motionFlagSet = false;
+    if (m_motionPaused) {
+        m_model->ResumeMotion(m_holder->GetParams()->type);
+        m_motionPaused = false;
     }
 
     if (m_state > 0) {
@@ -441,7 +441,7 @@ void StonePole::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
     UnkSlot5();
-    m_model->fn_80162EF4();
+    m_model->UpdateMotion();
 
     for (std::list<boost::shared_ptr<FallingStone> >::iterator it = m_stones.begin();
          it != m_stones.end(); it++) {
@@ -449,7 +449,7 @@ void StonePole::ResetFromOwner(SetAdapter *owner) {
     }
 
     DrawRange();
-    m_model->fn_8016108C();
+    m_model->DrawDebug();
 
     if (m_collision.get() != 0) {
         m_collision->UnkSlot26();
@@ -481,7 +481,7 @@ void StonePole::UpdateModelMatrix() {
     matrix = lbl_805E0720;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 
     if (m_collision.get() != 0) {
         Vector3 center(0.0f, 0.5f * s_collisionHeight, 0.0f);
@@ -532,15 +532,15 @@ void StonePole::Fall() {
     UnkSlot7();
     AudioManager::Instance()->Play(0x7335, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
     stMtnRequestFrameSpeed(m_motion.lock().get(), 0, 1.0f);
-    m_model->fn_80160384(m_holder->GetParams()->type);
-    m_motionFlagSet = false;
+    m_model->ResumeMotion(m_holder->GetParams()->type);
+    m_motionPaused = false;
 
     m_target = fn_80166AF4();
 
     {
         UnkWeakHolder_800CC6C8 weakTarget;
         weakTarget.ptr = m_target;
-        m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+        m_model->ForAllParts(fn_80169D00, &weakTarget);
         m_target->Play(-1);
     }
 
@@ -641,7 +641,7 @@ void StonePoleFlat::OnFallEnd() {
         (*it)->OnStop();
     }
 
-    m_model->fn_80162790();
+    m_model->Hide();
 }
 
 Vector3 StonePoleSlope::s_rollVelocity = Vector3(0.0f, -14.101201f, 68.6502f);
@@ -664,7 +664,7 @@ void StonePoleSlope::UpdateSound(float dt) {
 }
 
 void StonePoleSlope::OnFallEnd() {
-    m_model->fn_80162790();
+    m_model->Hide();
 }
 
 Vector3 StonePoleAir::s_rollVelocity = Vector3(0.0f, -707.59344f, 0.0f);
@@ -674,7 +674,7 @@ StonePoleAir::~StonePoleAir() {}
 void StonePoleAir::UnkSlot5() {}
 
 void StonePoleAir::OnFallEnd() {
-    m_model->fn_80162790();
+    m_model->Hide();
 }
 
 /* Matching workaround: the node tables and s_name are defined here, after the functions with bound

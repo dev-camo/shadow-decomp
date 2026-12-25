@@ -90,12 +90,12 @@ class ContainerBehavior {
      * passes (0, -half that height, 0) to its UnkSlot17. Each of these comparisons is false for a
      * NaN (0x800F9000; it takes no dt). */
     void Update();
-    /* Asks fn_80021E24 (with 3 and 8) for the hit along the segment from start to end, skipping
-     * the collision object that the model's fn_80161614(0) returns (name inferred; the int return
-     * and the parameter spellings are inferred too). Returns 0 when the model has expired, when
-     * there is no hit node, or when the node has no hit (that node is not deleted). Otherwise it
-     * stores the hit point's y in *groundY, deletes the node and returns 2 when fn_800F8E88 is
-     * true for the node, else 1. */
+    /* Asks fn_80021E24 (with 3 and 8) for the hit along the segment from start to end, skipping the
+     * collision object that the model's GetCollision(0) returns (name inferred; the int return and
+     * the parameter spellings are inferred too). Returns 0 when the model has expired, when there
+     * is no hit node, or when the node has no hit (that node is not deleted). Otherwise it stores
+     * the hit point's y in *groundY, deletes the node and returns 2 when fn_800F8E88 is true for
+     * the node, else 1. */
     int ProbeGround(const Vector3 &start, const Vector3 &end, float *groundY);
 
     /* 0x04 */ boost::weak_ptr<GadgetModelInfo> m_model;

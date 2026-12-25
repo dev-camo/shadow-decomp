@@ -71,11 +71,11 @@ void Bomb::Initialize(SetAdapter *owner) {
     m_charInfo->m_grabHandler =
         PickupCharInfo::SetGrabPositionHandler(boost::bind(&Bomb::OnSetGrabPosition, this, _1));
 
-    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "BOMB.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, "BOMB.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->field_0x54 = 0;
         attack->field_0x55 = 1;
@@ -92,7 +92,7 @@ void Bomb::Update(float dt) {
         UpdateMotion(dt);
     }
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -202,7 +202,7 @@ void Bomb::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
         matrix.RotateY(rotation->y);
         matrix.RotateX(rotation->x);
         matrix.RotateZ(rotation->z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -212,7 +212,7 @@ void Bomb::OnCommand(CharCommand &command) {
         if (m_state == STATE_WAITING && !m_flags.Test(FLAG_PICKED)) {
             m_picker = static_cast<PickupCommand &>(command).m_picker;
             m_charInfo->m_target->ClearFlags(1);
-            m_model->fn_80161230(0, -1);
+            m_model->DisableCollision(0, -1);
             m_behavior.reset();
             m_state = STATE_PICKED;
             m_flags.Set(FLAG_MOVING);
@@ -258,7 +258,7 @@ void Bomb::OnCommand(CharCommand &command) {
 
     case 0x14: /* VacuumCommand */
         if (m_state == STATE_WAITING) {
-            m_model->fn_80161880();
+            m_model->DisableAllCollisionSettings();
             fn_8033F0F8(&command, m_model, 0, &m_position, &m_rotation);
             m_model.reset();
             m_state = STATE_VACUUMED;
@@ -285,7 +285,7 @@ void Bomb::UpdateHeldPosition() {
 
     matrix = m_grabMatrix;
     matrix.Translate(0.0f, 10.0f, 0.0f);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }
 
 void Bomb::OnAttack(AttackCallbackParam &param) {

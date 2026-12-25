@@ -155,7 +155,7 @@ SpringPanel::~SpringPanel() {
 
 void SpringPanel::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     UpdateModelMatrix();
@@ -167,8 +167,8 @@ void SpringPanel::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
 
         /* Queues a debug line from (0, 10, 0) to (0, 1000000, 0) in the panel's frame: its
          * position, turned by its x and z rotations (behaviour inferred). */
@@ -191,7 +191,7 @@ void SpringPanel::fn_800CBC1C(float) {
 }
 
 void SpringPanel::UpdateColor() {
-    UnkModelAtomicState *state = m_model->fn_801621F0("mat");
+    UnkModelAtomicState *state = m_model->GetMaterialState("mat");
     float time = g_gameState.clock.stageTime;
     float t = time - (int)time;
 
@@ -218,7 +218,7 @@ void SpringPanel::UpdateModelMatrix() {
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
 
         Vector3 top(0.0f, 20.0f, 0.0f);
 
@@ -239,7 +239,7 @@ void SpringPanel::OnCollision(ColliDetectArgs &args) {
     fn_8015AA84(&args, fn_8015A260, &context);
 
     if (context.m_hit && m_model != 0) {
-        m_model->fn_80161308(1.0f);
+        m_model->DisableCollisionCallbacks(1.0f);
     }
 }
 

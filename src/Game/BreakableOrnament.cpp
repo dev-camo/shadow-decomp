@@ -41,7 +41,7 @@ BreakableOrnament::BreakableOrnament(Task *parent, SetAdapter *owner, const char
     owner->GetParams(&m_modelIndex, sizeof(m_modelIndex));
     m_charInfo = fn_8015CD90(0x76, 4);
     m_loadedModelIndex = m_modelIndex;
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, fileName);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, fileName);
     m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, fileName));
     if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_modelIndex)) {
@@ -59,8 +59,8 @@ BreakableOrnament::BreakableOrnament(Task *parent, SetAdapter *owner, const char
     bool attached = false;
 
     if (m_model->SetupMotion(modelName)) {
-        m_model->fn_8015FF60();
-        m_model->fn_80160960(modelName, 1);
+        m_model->EnableMotionYMove();
+        m_model->RequestMotion(modelName, 1);
         m_stateFlags.Set(0);
         if (m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo),
                                             modelName)) {
@@ -74,7 +74,7 @@ BreakableOrnament::BreakableOrnament(Task *parent, SetAdapter *owner, const char
     }
 
     if (attached) {
-        boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334(collisionName);
+        boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(collisionName);
 
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->field_0x54 = 0;
@@ -86,9 +86,9 @@ BreakableOrnament::BreakableOrnament(Task *parent, SetAdapter *owner, const char
 
     ReadOwner(m_owner);
     UpdateModelMatrix();
-    SetName(fn_801626D8(m_model.get()));
+    SetName(m_model->GetModelName());
     m_health = m_crashInfo->GetHealth();
-    m_model->fn_8015FC20(-1.0f);
+    m_model->FadeIn(-1.0f);
 }
 
 BreakableOrnament::~BreakableOrnament() {
@@ -97,7 +97,7 @@ BreakableOrnament::~BreakableOrnament() {
 
 void BreakableOrnament::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -108,14 +108,14 @@ void BreakableOrnament::UpdateBody(float dt) {
 
         m_owner->GetComId(&comId);
         if (SwitchManager::Instance()->GetState(comId) == 1) {
-            if (!m_model->fn_801626F4()) {
-                m_model->fn_80162790();
+            if (!m_model->IsHidden()) {
+                m_model->Hide();
                 if (m_target.get() != 0) {
                     m_target->fn_80166C70();
                 }
             }
-        } else if (m_model->fn_801626F4()) {
-            m_model->fn_8016271C();
+        } else if (m_model->IsHidden()) {
+            m_model->Show();
             if (m_target.get() != 0) {
                 m_target->fn_80166B70();
             }
@@ -130,7 +130,7 @@ void BreakableOrnament::UpdateBody(float dt) {
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
         if (m_target.get() != 0) {
             m_target->PlayRefExternal(-1);
@@ -150,7 +150,7 @@ void BreakableOrnament::UpdateBody(float dt) {
     case 1:
         if (m_stateFlags.Test(0)) {
             boost::shared_ptr<_stMtnPlayWork> motion =
-                m_model->fn_801601A0(m_crashInfo->GetModelName()).lock();
+                m_model->GetMotionPlayWork(m_crashInfo->GetModelName()).lock();
 
             if (motion.get() != 0) {
                 _stMtnPlayWork *control = motion.get();
@@ -183,7 +183,7 @@ void BreakableOrnament::UpdateBody(float dt) {
 
     case 3: {
         boost::shared_ptr<_stMtnPlayWork> motion =
-            m_model->fn_801601A0(m_crashInfo->GetWreckModelName()).lock();
+            m_model->GetMotionPlayWork(m_crashInfo->GetWreckModelName()).lock();
 
         if (motion.get() != 0) {
             _stMtnPlayWork *control = motion.get();
@@ -202,7 +202,7 @@ void BreakableOrnament::UpdateBody(float dt) {
 
             if (!stMtnControlWorkFlag(motion.get(), 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_READ) &&
                 stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-                m_model->fn_80160400(m_crashInfo->GetWreckModelName());
+                m_model->PauseMotion(m_crashInfo->GetWreckModelName());
                 m_state = 4;
             }
         }
@@ -235,9 +235,9 @@ void BreakableOrnament::ResetFromOwner(SetAdapter *owner) {
     if (m_modelIndex != previousModelIndex) {
         m_target.reset();
         m_sound.Stop();
-        m_model->fn_80161880();
-        m_model->fn_801604FC();
-        m_model->fn_80162804();
+        m_model->DisableAllCollisionSettings();
+        m_model->ReleaseAllMotions();
+        m_model->DeleteAllModels();
         m_crashInfo.reset();
         if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_modelIndex)) {
             return;
@@ -252,8 +252,8 @@ void BreakableOrnament::ResetFromOwner(SetAdapter *owner) {
         bool attached = false;
 
         if (m_model->SetupMotion(modelName)) {
-            m_model->fn_8015FF60();
-            m_model->fn_80160960(modelName, 1);
+            m_model->EnableMotionYMove();
+            m_model->RequestMotion(modelName, 1);
             if (m_model->EnableCollisionSetting(collisionName,
                                                 boost::weak_ptr<CharInfo>(m_charInfo), modelName)) {
                 attached = true;
@@ -264,7 +264,7 @@ void BreakableOrnament::ResetFromOwner(SetAdapter *owner) {
         }
 
         if (attached) {
-            boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334(collisionName);
+            boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(collisionName);
 
             if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
                 attack->field_0x54 = 0;
@@ -277,8 +277,8 @@ void BreakableOrnament::ResetFromOwner(SetAdapter *owner) {
         m_health = m_crashInfo->GetHealth();
     }
 
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 }
 
 void BreakableOrnament::ReadOwner(SetAdapter *owner) {
@@ -316,7 +316,7 @@ void BreakableOrnament::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -338,7 +338,7 @@ void BreakableOrnament::OnAttack(AttackCallbackParam &param) {
             } else if (param.m_damage > 0.9f) {
                 param.field_0x54 = 1;
                 if (m_model.get() != 0) {
-                    m_model->fn_8016268C(0.25f);
+                    m_model->StartBlink(0.25f);
                 }
             } else {
                 param.field_0x54 = 5;
@@ -397,17 +397,17 @@ void BreakableOrnament::StartCrashEffect() {
 
 bool BreakableOrnament::ShowBrokenModel() {
     if (m_crashInfo.get() != 0 && m_crashInfo->GetWreckModelName() != 0) {
-        m_model->fn_80161880();
-        m_model->fn_801604FC();
-        m_model->fn_80162804();
+        m_model->DisableAllCollisionSettings();
+        m_model->ReleaseAllMotions();
+        m_model->DeleteAllModels();
         m_model->CreateModel(m_crashInfo->GetWreckModelName(), 1);
         UpdateModelMatrix();
         if (m_model->SetupMotion(m_crashInfo->GetWreckModelName())) {
-            m_model->fn_8015FF60();
+            m_model->EnableMotionYMove();
             m_model->EnableCollisionSetting(m_crashInfo->GetWreckCollisionName(),
                                             boost::weak_ptr<CharInfo>(m_charInfo),
                                             m_crashInfo->GetWreckModelName());
-            m_model->fn_801609F8(m_crashInfo->GetWreckModelName());
+            m_model->RequestMotion(m_crashInfo->GetWreckModelName());
             UpdateModelMatrix();
             m_state = 3;
         } else if (m_crashInfo->GetWreckCollisionName() != 0) {
@@ -427,7 +427,7 @@ bool BreakableOrnament::ShowBrokenModel() {
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
         if (m_target.get() != 0) {
             m_target->PlayRefExternal(-1);
@@ -456,10 +456,10 @@ bool BreakableOrnament::IsFinished() {
         if (IsOutOfRange()) {
             m_stateFlags.Set(3);
             if (m_model.get() != 0) {
-                m_model->fn_8015FC94(-1.0f);
+                m_model->FadeOut(-1.0f);
             }
         }
-    } else if (m_model.get() != 0 && m_model->fn_8015FBF8()) {
+    } else if (m_model.get() != 0 && m_model->IsFadedOut()) {
         Finish();
         return true;
     }

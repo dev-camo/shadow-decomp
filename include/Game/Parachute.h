@@ -17,13 +17,12 @@ class CharCommand;
 namespace Parachute {
 
 /* Parachute::Parachute (class name from RTTI, with Task as its only base): the task that carries
- * the rider of the ROCKET gadget's rocket down after the flight. It has a character info of its
- * own ("Parachute") and uses the entries with the id 2 of ROCKET.BIN. Behaviour inferred from
- * the code:
+ * the rider of the ROCKET gadget's rocket down after the flight. It has a character info of its own
+ * ("Parachute") and uses the entries with the id 2 of ROCKET.BIN. Behaviour inferred from the code:
  * - Every update in which FLAG_RELEASED is clear sends the rider, when it still exists, a
  *   Player::TouchHangCommand with the character info's position and rotation.
- * - STATE_OPENING waits for the model's fn_80160040(2) (the end of a motion, see
- *   GadgetModelInfo.h) and then sets FLAG_MOVING, which the constructor has already set.
+ * - STATE_OPENING waits for the end of the model's motion 2 (IsMotionEnd) and then sets
+ *   FLAG_MOVING, which the constructor has already set.
  * - While FLAG_MOVING is set, every update moves the character info (see UpdateMotion). A hit
  *   within s_groundDistance below it, or the command 12, sets FLAG_RELEASED and starts
  *   STATE_RELEASE, which sends the rider a Player::CancelBehaviorCommand and is followed by

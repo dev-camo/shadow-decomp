@@ -41,7 +41,7 @@ const char *BreakWall::s_name = "BreakWall";
 
 /* The cracked model's part callback: creates a part target for the part's clump and calls its
  * Play with -1 (name inferred). */
-static UnkModelPart_8015FA78 *CrackedPartCallback(UnkModelPart_8015FA78 *part, void *userData) {
+static GadgetModelPart *CrackedPartCallback(GadgetModelPart *part, void *userData) {
     if (part->clump != 0) {
         boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> target = fn_8016690C(part->clump);
 
@@ -60,7 +60,7 @@ BreakWall::BreakWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m
         CharCommandHandler(boost::bind(&BreakWall::OnCommand, this, _1));
 
     m_loadedModelIndex = m_modelIndex;
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
     if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_modelIndex)) {
@@ -77,7 +77,7 @@ BreakWall::BreakWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m
 
         m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo));
 
-        boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334(collisionName);
+        boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(collisionName);
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->field_0x54 = 0;
             attack->field_0x55 = 1;
@@ -93,7 +93,7 @@ BreakWall::~BreakWall() {}
 
 void BreakWall::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -106,7 +106,7 @@ void BreakWall::UpdateBody(float dt) {
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
         if (m_target.get() != 0) {
             m_target->PlayRefExternal(-1);
@@ -135,8 +135,8 @@ void BreakWall::ResetFromOwner(SetAdapter *owner) {
 
     if (m_modelIndex != m_loadedModelIndex) {
         m_target.reset();
-        m_model->fn_80161880();
-        m_model->fn_80162804();
+        m_model->DisableAllCollisionSettings();
+        m_model->DeleteAllModels();
         m_crashInfo.reset();
         if (!GadgetBuilder::HasCrashInfo(m_gadgetData, m_modelIndex)) {
             return;
@@ -150,7 +150,7 @@ void BreakWall::ResetFromOwner(SetAdapter *owner) {
 
         m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo));
 
-        boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334(collisionName);
+        boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(collisionName);
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->field_0x54 = 0;
             attack->field_0x55 = 1;
@@ -159,7 +159,7 @@ void BreakWall::ResetFromOwner(SetAdapter *owner) {
     }
 
     UpdateModelMatrix();
-    m_model->fn_8016108C();
+    m_model->DrawDebug();
 }
 
 void BreakWall::ReadOwner(SetAdapter *owner) {
@@ -177,7 +177,7 @@ void BreakWall::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -264,8 +264,8 @@ void BreakWall::StartCrashEffect() {
 bool BreakWall::ShowBrokenModel() {
     if (m_crashInfo.get() != 0 && m_crashInfo->GetWreckModelName() != 0) {
         m_target.reset();
-        m_model->fn_80161880();
-        m_model->fn_80162804();
+        m_model->DisableAllCollisionSettings();
+        m_model->DeleteAllModels();
         m_model->CreateModel(m_crashInfo->GetWreckModelName(), 0);
         UpdateModelMatrix();
         if (m_crashInfo->GetWreckCollisionName() != 0) {
@@ -292,10 +292,10 @@ bool BreakWall::ShowCrackedModel() {
 
     GadgetBuilder::ModelInfo *modelInfo = GadgetBuilder::FindModelInfo(m_gadgetData, name);
     if (modelInfo != 0) {
-        m_model->fn_80162804();
+        m_model->DeleteAllModels();
         m_model->CreateModel(modelInfo->id, 0);
         UpdateModelMatrix();
-        m_model->fn_8015FA78(CrackedPartCallback, 0);
+        m_model->ForAllParts(CrackedPartCallback, 0);
         cracked = true;
     }
 

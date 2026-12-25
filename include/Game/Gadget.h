@@ -46,11 +46,11 @@ class Gadget : public Task {
 
     /* Sets Task::m_name (name inferred).
      * Matching workaround: an inline member. Both ArtWork::BreakableOrnament::__ct (USA 0x800E58D0)
-     * and ArtWork::Ornament::__ct (USA 0x800E635C) call boost::shared_ptr<GadgetModelInfo>::get()
-     * out of line (USA 0x800E590C) when passing fn_801626D8(m_model.get()) to the name store; with
-     * a plain `m_name = ...` assignment MWCC (-inline level=1) expands get() inline. No other
-     * Gadget subclass assigns m_name from an expression containing an inline call. Revisit if the
-     * original setter or accessor is identified. */
+     * and ArtWork::Ornament::__ct (USA 0x800E635C) call
+     * boost::shared_ptr<GadgetModelInfo>::operator-> out of line (USA 0x800E590C) when they pass
+     * the model's name to this function; with a plain `m_name = m_model->GetModelName();` MWCC
+     * (-inline level=1) expands it. No other Gadget subclass assigns m_name from an expression
+     * containing an inline call. Revisit if the original setter or accessor is identified. */
     void SetName(const char *name) {
         m_name = name;
     }

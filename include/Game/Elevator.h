@@ -71,7 +71,7 @@ class Elevator : public Gadget {
     /* Clears FLAG_TOUCHED, advances the model and the target object by dt (each when there is one)
      * and runs the state (see the class comment). When there is a model and no target object yet,
      * STATE_START also tries to create the target object (fn_80166AF4 gives a null pointer when its
-     * allocation fails) and passes fn_80169D00 and a weak pointer to it to the model's fn_8015FA78;
+     * allocation fails) and passes fn_80169D00 and a weak pointer to it to the model's ForAllParts;
      * then it calls the target's PlayRefExternal(-1) when there is a target object.
      * STATE_TO_DESTINATION changes the character info's y by dt * 30 * "speed", subtracting it when
      * "distance" < 0 and adding it otherwise; STATE_TO_START changes it the other way. When y goes
@@ -86,7 +86,7 @@ class Elevator : public Gadget {
      * it draws a debug line from the character info's position to that position with "distance"
      * added to y, and a debug cylinder at the position with half length 10, radius "range" and the
      * character info's rotation with 90 degrees added to its x component, and calls the model's
-     * fn_8016108C. */
+     * DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 when its allocation succeeds. */
@@ -113,8 +113,8 @@ class Elevator : public Gadget {
      * become the sounds with the name of the crash sound and "_end" or "_loop" behind it, or
      * 0xFFFF, which AudioManager does not play, when there is none. */
     void SetupModel();
-    /* Calls the model's fn_80161880 and fn_80162804 without testing the model pointer and
-     * releases the crash info. */
+    /* Calls the model's DisableAllCollisionSettings and DeleteAllModels without testing the model
+     * pointer and releases the crash info. */
     void ReleaseModel();
     /* The model's collision callback: sets FLAG_TOUCHED when fn_8015AC84 is true for the hits. */
     void OnCollision(ColliDetectArgs &args);

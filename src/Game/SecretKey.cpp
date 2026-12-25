@@ -50,15 +50,15 @@ const char *SecretKey::s_name = "SecretKey";
 SecretKey::SecretKey(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x13, 4);
-    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xDE);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xDE);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&SecretKey::OnCollision, this, _1));
     m_model->SetupMotion("mtn");
-    m_model->fn_8015FF60();
-    m_model->fn_801607A8("mtn");
-    m_model->fn_80160B18(0);
+    m_model->EnableMotionYMove();
+    m_model->EnableMotionLoop("mtn");
+    m_model->RequestMotion(0);
     m_effect = fn_8015D794(&m_charInfo->m_position, 0x8D);
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
     ReadOwner(m_owner);
@@ -79,7 +79,7 @@ SecretKey::~SecretKey() {
 
 void SecretKey::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -108,8 +108,8 @@ void SecretKey::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
     }
 }
 
@@ -129,7 +129,7 @@ void SecretKey::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     if (!m_effect.expired()) {
@@ -196,8 +196,8 @@ void VacuumSecretKey::Update(float dt) {
         matrix.RotateY(rotation.y);
         matrix.RotateX(rotation.x);
         matrix.RotateZ(rotation.z);
-        m_model->fn_801633DC(&matrix);
-        m_model->fn_80162FB0(dt);
+        m_model->SetMatrix(&matrix);
+        m_model->Update(dt);
     }
 }
 

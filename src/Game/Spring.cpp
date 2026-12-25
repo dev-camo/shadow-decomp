@@ -139,12 +139,12 @@ Spring::Spring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Spring::OnCommand, this, _1));
 
-    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "SPRING.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, "SPRING.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col0", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback = ColliDetectCallback(boost::bind(&Spring::OnCollision, this, _1));
     m_model->SetupMotion("motion0");
-    m_model->fn_8015FF60();
+    m_model->EnableMotionYMove();
 
     m_position.Clear();
     m_object = fn_801E72DC(0x400);
@@ -165,7 +165,7 @@ void Spring::UpdateBody(float dt) {
     }
 
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     UpdateModelMatrix();
@@ -176,8 +176,8 @@ void Spring::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
 
         /* Queues a debug line from (0, 10, 0) to (0, 1000000, 0) in the spring's frame: its
          * position, turned by its x and z rotations (behaviour inferred). */
@@ -211,7 +211,7 @@ void Spring::UpdateModelMatrix() {
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
 
         Vector3 top(0.0f, 10.0f, 0.0f);
 
@@ -234,7 +234,7 @@ void Spring::OnCollision(ColliDetectArgs &args) {
         fn_8015B004(&args, fn_801213E8, &context);
 
         if (context.m_hit && m_model.get() != 0) {
-            m_model->fn_80160B18(0);
+            m_model->RequestMotion(0);
         }
     }
 }

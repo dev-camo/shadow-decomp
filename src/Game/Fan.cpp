@@ -1,6 +1,6 @@
 /* Fan::Fan (class name from RTTI; the gadget's descriptors are "FAN" and "FAN STAGE", which differ
- * in the first argument the constructor passes to fn_8015F800 with FAN.BIN): a fan with a cylinder
- * or box probe. While the fan runs, every character info its probe touches is sent an
+ * in the first argument the constructor passes to CreateGadgetModelInfo with FAN.BIN): a fan with a
+ * cylinder or box probe. While the fan runs, every character info its probe touches is sent an
  * AccelerateCommand along the fan's axis scaled by the parameter "power" (for an upward fan, less
  * the higher it is above the fan; none once the fan's own character info has expired), and, when
  * fn_800B7938 is false for the character info nearest to the fan, every character info its probe
@@ -112,18 +112,18 @@ Fan::Fan(Task *parent, SetAdapter *owner, ResourceKey modelKey) : Gadget(parent,
     m_charInfo = fn_8015CD90(0x10, 4);
     CopyFromOwner(owner);
 
-    m_model = fn_8015F800(modelKey, s_modelFileName);
+    m_model = CreateGadgetModelInfo(modelKey, s_modelFileName);
     m_model->CreateModel(0, 0);
     m_model->SetupMotion(0);
-    m_model->fn_8015FF60();
-    m_model->fn_80160A84(0, 1);
-    m_motion = m_model->fn_801602B4(0);
+    m_model->EnableMotionYMove();
+    m_model->RequestMotion(0, 1);
+    m_motion = m_model->GetMotionPlayWork(0);
 
     CreateProbe();
     UpdateModelMatrix();
 
     if (m_params.disp == 0) {
-        m_model->fn_80162790();
+        m_model->Hide();
     }
 }
 
@@ -147,7 +147,7 @@ void Fan::UpdateBody(float dt) {
     m_state.Reset(0);
 
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_handle.get() != 0) {
         fn_8015BE9C(m_handle.get(), dt);
@@ -218,14 +218,14 @@ void Fan::ResetFromOwner(SetAdapter *owner) {
 
     if (disp != m_params.disp) {
         if (m_params.disp != 0) {
-            m_model->fn_8016271C();
+            m_model->Show();
         } else {
-            m_model->fn_80162790();
+            m_model->Hide();
         }
     }
 
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
+        m_model->UpdateMotion();
     }
 
     if (m_handle.get() != 0) {
@@ -288,7 +288,7 @@ void Fan::UpdateModelMatrix() {
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
 
         if (!m_effect.expired()) {
             if (boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock()) {

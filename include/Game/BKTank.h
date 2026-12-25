@@ -83,19 +83,18 @@ class SetBKTank : public PathObject {
     virtual void Update(float dt);
     /* Builds the character info (fn_8015CB88(0x91, 4, "SetBKTank")), adds it to the shared table
      * (fn_801DCD8C, result unused), sets its word at 0x30 to 1, builds the model and passes 0 to
-     * the model's CreateModel (with 0), SetupMotion, fn_8016082C and fn_80160B18; it requests the
-     * attachment of the character info to the model's part 0 (EnableCollisionSetting) without
-     * testing the result. When the model's collision object of part 0 (fn_80161614) still exists,
-     * it calls its UnkSlot20 with 0x100000 and -1; when the model's attack object of part 0
-     * (fn_80161428) still exists, it calls its fn_80054DD0 with 1, 1.0f, 1 and callbacks bound to
-     * fn_8031F908 and fn_8031F904. Then it creates a sphere probe of radius 56 around the character
-     * info (fn_800C7DEC with 0x100000, 5, 0 and the zero vector lbl_805E07A0), keeps its handle
-     * target in m_handle with bit 1 of its flags cleared and, when the probe's attack object
-     * (fn_800C4374) still exists, calls its fn_80054DD0 with 0, 1.0f, 1 and the same two callbacks,
-     * and installs OnAttack (fn_80096B64(1)). Last, it places the model, keeps the character info's
-     * position in m_previousPosition, creates m_target, sets the three timers to 0, field_0xA8,
-     * m_moving and field_0xAB to false and m_stationary to true, resets the state and clears the
-     * flags. */
+     * the model's CreateModel (with 0), SetupMotion, EnableMotionLoop and RequestMotion; it creates
+     * the model's collision 0 for the character info (EnableCollisionSetting) without testing the
+     * result. When that collision (GetCollision) still exists, it calls its UnkSlot20 with 0x100000
+     * and -1; when the attack object that CreateAttack makes for it still exists, it calls its
+     * fn_80054DD0 with 1, 1.0f, 1 and callbacks bound to fn_8031F908 and fn_8031F904. Then it
+     * creates a sphere probe of radius 56 around the character info (fn_800C7DEC with 0x100000, 5,
+     * 0 and the zero vector lbl_805E07A0), keeps its handle target in m_handle with bit 1 of its
+     * flags cleared and, when the probe's attack object (fn_800C4374) still exists, calls its
+     * fn_80054DD0 with 0, 1.0f, 1 and the same two callbacks, and installs OnAttack
+     * (fn_80096B64(1)). Last, it places the model, keeps the character info's position in
+     * m_previousPosition, creates m_target, sets the three timers to 0, field_0xA8, m_moving and
+     * field_0xAB to false and m_stationary to true, resets the state and clears the flags. */
     virtual void Initialize();
     /* Removes the character info from the shared table (fn_801DCCF4) and clears
      * ELEMENT_ACTIVE of every effect that still exists. */
@@ -135,17 +134,17 @@ class SetBKTank : public PathObject {
     void fn_8031F908(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The second callback passed to fn_80054DD0; it does nothing. */
     void fn_8031F904(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* When there is a model and its entry 1 (fn_8015F7BC) exists, passes fn_8015D93C a parameter
-     * block for the character info with 2 in field_0x34, the clump that ResourceManager::GetData
-     * returns for the entry's name (key RESOURCE_STAGE_GADGET; not tested), 1 in field_0x54 and 150
-     * in field_0x4C. In every case it then plays the sound 0x7153 at the character info's
-     * position. */
+    /* When there is a model and the data has a part 1 (GadgetModelInfo::GetPartInfo), passes
+     * fn_8015D93C a parameter block for the character info with 2 in field_0x34, the clump that
+     * ResourceManager::GetData returns for the part's name (key RESOURCE_STAGE_GADGET; not tested),
+     * 1 in field_0x54 and 150 in field_0x4C. In every case it then plays the sound 0x7153 at the
+     * character info's position. */
     void StartCrashEffect();
-    /* Stage 0 resets m_handle and, when the model's collision object of part 0 (fn_80161614)
+    /* Stage 0 resets m_handle and, when the model's collision 0 (GadgetModelInfo::GetCollision)
      * still exists and fn_800C42D0 gives it an attack object that still exists, installs OnAttack
-     * there (fn_80096B64(1)). Stage 1 calls StartCrashEffect and the model's fn_801604FC and
-     * fn_80162804 (the model pointer is not tested) and clears ELEMENT_ACTIVE of the effects 7, 9
-     * and 0 when they still exist. Both pass 8, the character info's position and -2 to
+     * there (fn_80096B64(1)). Stage 1 calls StartCrashEffect and the model's ReleaseAllMotions and
+     * DeleteAllModels (the model pointer is not tested) and clears ELEMENT_ACTIVE of the effects 7,
+     * 9 and 0 when they still exist. Both pass 8, the character info's position and -2 to
      * fn_8034DE08 and discard the result; other values do nothing. */
     void SetStage(int stage);
     /* The matrix of node 10 of the model's motion 0 (stMtnGetNodeTransform, converted with

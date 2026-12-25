@@ -70,20 +70,20 @@ class CityGadget : public Gadget {
     virtual ~CityGadget();
     /* STATE_BREAKING: passes an effect parameter block for the character info (with the resource
      * that ResourceManager::GetData looks up for RESOURCE_STAGE_GADGET under the name of the
-     * model's entry effectEntry, which fn_8015F7BC finds and the code reads without a test; the
-     * lookup result is null when the resource is absent and is not tested; the y coordinate of the
-     * position; and m_ownerFlag) to fn_8015D93C and plays the type's sound at the position. Without
-     * a broken model (-1) it then calls the model's fn_80162790 and fn_80161880, calls
-     * SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01, staying in
-     * STATE_BREAKING. Otherwise it calls the model's fn_80162804 and fn_80161880, shows the broken
-     * model with the character info attached (as SetupModel does in STATE_BROKEN), enters
-     * STATE_BROKEN, places the model and applies the scale. In every state it then advances the
-     * model by dt. */
+     * model's entry effectEntry, which GadgetModelInfo::GetPartInfo finds and the code reads
+     * without a test; the lookup result is null when the resource is absent and is not tested; the
+     * y coordinate of the position; and m_ownerFlag) to fn_8015D93C and plays the type's sound at
+     * the position. Without a broken model (-1) it then calls the model's Hide and
+     * DisableAllCollisionSettings, calls SetAdapter::DeactivateAndKeepState on its owner and sets
+     * Task flag 0x01, staying in STATE_BREAKING. Otherwise it calls the model's DeleteAllModels and
+     * DisableAllCollisionSettings, shows the broken model with the character info attached (as
+     * SetupModel does in STATE_BROKEN), enters STATE_BROKEN, places the model and applies the
+     * scale. In every state it then advances the model by dt. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner). When the "Type" parameter changed, calls the model's
-     * fn_80162804 and fn_80161880, enters STATE_INTACT and sets the model up again
-     * (SetupModel). Then places the model (UpdateModelMatrix) and calls the model's fn_80162EF4
-     * and fn_8016108C; it does not apply the scale again. */
+     * DeleteAllModels and DisableAllCollisionSettings, enters STATE_INTACT and sets the model up
+     * again (SetupModel). Then places the model (UpdateModelMatrix) and calls the model's
+     * UpdateMotion and DrawDebug; it does not apply the scale again. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11. */
@@ -95,16 +95,17 @@ class CityGadget : public Gadget {
      * parameter (the index is not checked) and restores the health from that entry. */
     void ReadOwner(SetAdapter *owner);
     /* STATE_INTACT: shows the type's model (CreateModel with 0), attaches the character info to it
-     * (EnableCollisionSetting) and, when the model's attack object for that id (fn_80161428) can be
-     * locked, passes OnAttack to its fn_80096B64 with 1. STATE_BROKEN: shows the broken model and
-     * attaches the character info. Other states: nothing. */
+     * (EnableCollisionSetting) and, when the model's attack object for that id
+     * (GadgetModelInfo::CreateAttack) can be locked, passes OnAttack to its fn_80096B64 with 1.
+     * STATE_BROKEN: shows the broken model and attaches the character info. Other states:
+     * nothing. */
     void SetupModel();
     /* Places the model at the character info's position, turned about the y, x and z axes by
      * the character info's rotation and scaled by ScaleX, ScaleY and ScaleZ (Matrix34::Scale). */
     void UpdateModelMatrix();
-    /* When the collision object that fn_80161614 returns for the type's model (STATE_INTACT) or
-     * its broken model (any other state) can be locked, passes the three scale parameters to its
-     * UnkSlot15. */
+    /* When the collision object that GadgetModelInfo::GetCollision returns for the type's model
+     * (STATE_INTACT) or its broken model (any other state) can be locked, passes the three scale
+     * parameters to its UnkSlot15. */
     void ApplyScale();
     /* The callback that SetupModel passes to the attack object's fn_80096B64. Stores 5 in the
      * parameter's field_0x54. In STATE_INTACT, when the parameter's attack object (field_0x0)

@@ -44,7 +44,7 @@ class Arms {
     void fn_8011F350();
     /* The command handler of the character info: on a UseCommand, unless the weapon was taken
      * already, sends a Player::AddWeaponCommand for the item to the user, calls the model's
-     * fn_80161A24 with 0 and sets bit 0 of m_flags (name inferred). */
+     * DisableCollisionSetting with 0 and sets bit 0 of m_flags (name inferred). */
     void OnCommand(CharCommand &command);
 
     /* Whether a character took the weapon (bit 0 of m_flags; name inferred). */

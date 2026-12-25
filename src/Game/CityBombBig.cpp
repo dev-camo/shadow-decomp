@@ -54,12 +54,12 @@ CityBombBig::CityBombBig(Task *parent, SetAdapter *owner) : Gadget(parent, owner
         CharCommandHandler(boost::bind(&CityBombBig::OnCommand, this, _1));
     ReadOwner(owner);
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CITYBOMBBIG.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CITYBOMBBIG.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting(0, m_charInfo);
 
     {
-        boost::shared_ptr<CharaColliAttack> attack(m_model->fn_80161428(0).lock());
+        boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(0).lock());
 
         if (attack.get() != 0) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&CityBombBig::OnAttack, this, _1)));
@@ -77,7 +77,7 @@ CityBombBig::CityBombBig(Task *parent, SetAdapter *owner) : Gadget(parent, owner
         UnkWeakHolder_800CC6C8 weakTarget;
 
         weakTarget.ptr = m_target;
-        m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+        m_model->ForAllParts(fn_80169D00, &weakTarget);
     }
     m_target->PlayExternal(1);
 
@@ -119,12 +119,12 @@ void CityBombBig::UpdateBody(float dt) {
     case STATE_COUNTDOWN:
         m_countdown -= dt;
         if (m_countdown < 0.0f || fn_8000A950(m_countdown)) {
-            m_model->fn_80162790();
-            m_model->fn_80161880();
+            m_model->Hide();
+            m_model->DisableAllCollisionSettings();
             m_target->fn_80166F88();
 
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
-            GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(1000);
+            GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1000);
             parameters.field_0x44 = static_cast<RpClump *>(
                 ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
             parameters.field_0x40 = m_charInfo->m_position.y;
@@ -155,7 +155,7 @@ void CityBombBig::UpdateBody(float dt) {
         break;
     }
 
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
     }
@@ -164,8 +164,8 @@ void CityBombBig::UpdateBody(float dt) {
 void CityBombBig::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 }
 
 void CityBombBig::ReadOwner(SetAdapter *owner) {
@@ -184,7 +184,7 @@ void CityBombBig::UpdateModelMatrix() {
     matrix = lbl_805E0720;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
 
     if (m_object2.get() != 0) {

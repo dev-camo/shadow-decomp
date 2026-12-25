@@ -186,25 +186,25 @@ Gong::Gong(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_charInfo = fn_8015CB88(0x4A, 4, "Gong");
     ReadOwner(owner);
 
-    m_model0 = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFileName);
+    m_model0 = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFileName);
     m_model0->CreateModel(0, 0);
     m_model0->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
-    m_model2 = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFileName);
+    m_model2 = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFileName);
     m_model2->CreateModel(2, 0);
     m_model2->EnableCollisionSetting(2, boost::weak_ptr<CharInfo>(m_charInfo));
     m_model2->m_collisionCallback =
         ColliDetectCallback(boost::bind(&Gong::OnModel2Collision, this, _1));
     m_model2->SetupMotion(1);
-    m_model2->fn_8015FF60();
+    m_model2->EnableMotionYMove();
 
-    m_model1 = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFileName);
+    m_model1 = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFileName);
     m_model1->CreateModel(1, 0);
     m_model1->EnableCollisionSetting(1, boost::weak_ptr<CharInfo>(m_charInfo));
     m_model1->m_collisionCallback =
         ColliDetectCallback(boost::bind(&Gong::OnModel1Collision, this, _1));
     m_model1->SetupMotion(0);
-    m_model1->fn_8015FF60();
+    m_model1->EnableMotionYMove();
 
     UpdateModelMatrix();
     m_handle = fn_801695B8();
@@ -220,15 +220,15 @@ void Gong::UpdateBody(float dt) {
     }
 
     if (m_model0.get() != 0) {
-        m_model0->fn_80162FB0(dt);
+        m_model0->Update(dt);
     }
 
     if (m_model1.get() != 0) {
-        m_model1->fn_80162FB0(dt);
+        m_model1->Update(dt);
     }
 
     if (m_model2.get() != 0) {
-        m_model2->fn_80162FB0(dt);
+        m_model2->Update(dt);
     }
 
     switch (m_state) {
@@ -251,17 +251,17 @@ void Gong::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model0.get() != 0) {
-        m_model0->fn_8016108C();
+        m_model0->DrawDebug();
     }
 
     if (m_model1.get() != 0) {
-        m_model1->fn_80162EF4();
-        m_model1->fn_8016108C();
+        m_model1->UpdateMotion();
+        m_model1->DrawDebug();
     }
 
     if (m_model2.get() != 0) {
-        m_model2->fn_80162EF4();
-        m_model2->fn_8016108C();
+        m_model2->UpdateMotion();
+        m_model2->DrawDebug();
     }
 }
 
@@ -279,9 +279,9 @@ void Gong::UpdateModelMatrix() {
         Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
-        m_model0->fn_801633DC(&matrix);
-        m_model1->fn_801633DC(&matrix);
-        m_model2->fn_801633DC(&matrix);
+        m_model0->SetMatrix(&matrix);
+        m_model1->SetMatrix(&matrix);
+        m_model2->SetMatrix(&matrix);
     }
 }
 
@@ -297,7 +297,7 @@ void Gong::OnModel1Collision(ColliDetectArgs &args) {
 
     if (context.m_hit) {
         if (m_model1.get() != 0) {
-            m_model1->fn_80160B18(0);
+            m_model1->RequestMotion(0);
         }
 
         m_hitCount++;
@@ -316,8 +316,8 @@ void Gong::OnModel2Collision(ColliDetectArgs &args) {
 
     if (context.m_hit) {
         if (m_model2.get() != 0) {
-            m_model2->fn_80161308(1.0f);
-            m_model2->fn_80160B18(1);
+            m_model2->DisableCollisionCallbacks(1.0f);
+            m_model2->RequestMotion(1);
         }
 
         if (context.m_flags & 1) {

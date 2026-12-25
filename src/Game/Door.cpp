@@ -56,10 +56,10 @@ void SetDoor::Init() {
     m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "DOOR.BIN"));
     m_modelIndex = m_params.model;
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "DOOR.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "DOOR.BIN");
     m_model->CreateModel(m_modelIndex, 1);
     m_model->SetupMotion(m_modelIndex);
-    m_model->fn_8015FF60();
+    m_model->EnableMotionYMove();
     m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo),
                                     m_modelIndex);
 
@@ -74,7 +74,7 @@ void SetDoor::Init() {
 
 void SetDoor::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
@@ -94,7 +94,7 @@ void SetDoor::UpdateBody(float dt) {
             UnkWeakHolder_800CC6C8 weakTarget;
 
             weakTarget.ptr = m_target;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
         if (m_target.get() != 0) {
             /* 0x1F5-0x1F8 are entry selectors for PlayRefExternal and Play (meaning unknown;
@@ -159,7 +159,7 @@ void SetDoor::ResetFromOwner(SetAdapter *owner) {
 
     if (m_model.get() != 0) {
         if (m_params.model != m_modelIndex) {
-            int count = fn_8015FF44(m_model.get());
+            int count = m_model->GetModelCount();
 
             m_modelIndex = m_params.model;
             if (m_modelIndex < 0) {
@@ -172,8 +172,8 @@ void SetDoor::ResetFromOwner(SetAdapter *owner) {
             m_params.model = m_modelIndex;
             owner->SetParams(&m_params, sizeof(m_params));
         }
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
     }
 
     if (m_probe.get() != 0) {
@@ -200,7 +200,7 @@ void SetDoor::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -225,9 +225,10 @@ void SetDoor::OnCommand(CharCommand &command) {
 
         if (transparent.m_alpha < 1.0f) {
             if (m_model.get() != 0) {
-                fn_8015FDD8(m_model.get(), transparent.m_alpha);
+                m_model->SetOpacity(transparent.m_alpha);
 
-                boost::shared_ptr<CharaColliBase> probe = m_model->fn_80161614(m_modelIndex).lock();
+                boost::shared_ptr<CharaColliBase> probe =
+                    m_model->GetCollision(m_modelIndex).lock();
 
                 if (probe.get() != 0) {
                     int flags = probe->UnkSlot10(0);
@@ -237,9 +238,9 @@ void SetDoor::OnCommand(CharCommand &command) {
                 }
             }
         } else if (m_model.get() != 0) {
-            fn_8015FD10(m_model.get());
+            m_model->ResetOpacity();
 
-            boost::shared_ptr<CharaColliBase> probe = m_model->fn_80161614(m_modelIndex).lock();
+            boost::shared_ptr<CharaColliBase> probe = m_model->GetCollision(m_modelIndex).lock();
 
             if (probe.get() != 0) {
                 int flags = probe->UnkSlot10(0);
@@ -259,7 +260,7 @@ void SetDoor::OnCommand(CharCommand &command) {
 void SetDoor::PlayStateSound(int sound) {
     switch (sound) {
     case 1: {
-        const char *modelName = fn_801626D8(m_model.get());
+        const char *modelName = m_model->GetModelName();
         char name[64];
 
         memset(name, 0, sizeof(name));
@@ -277,7 +278,7 @@ void SetDoor::PlayStateSound(int sound) {
         break;
     }
     case 2: {
-        const char *modelName = fn_801626D8(m_model.get());
+        const char *modelName = m_model->GetModelName();
         char name[64];
 
         memset(name, 0, sizeof(name));
@@ -295,7 +296,7 @@ void SetDoor::PlayStateSound(int sound) {
         break;
     }
     case 3: {
-        const char *modelName = fn_801626D8(m_model.get());
+        const char *modelName = m_model->GetModelName();
         char name[64];
 
         memset(name, 0, sizeof(name));
@@ -313,7 +314,7 @@ void SetDoor::PlayStateSound(int sound) {
         break;
     }
     case 4: {
-        const char *modelName = fn_801626D8(m_model.get());
+        const char *modelName = m_model->GetModelName();
         char name[64];
 
         memset(name, 0, sizeof(name));
@@ -338,20 +339,20 @@ void SetDoor::SetState(int state) {
 }
 
 void SetDoor::PlayMotion(int motion) {
-    m_model->fn_80160A84(m_modelIndex, motion);
+    m_model->RequestMotion(m_modelIndex, motion);
 }
 
 bool SetDoor::IsMotionFinished() {
-    return m_model->fn_80160040(m_modelIndex);
+    return m_model->IsMotionEnd(m_modelIndex);
 }
 
 void SetDoor::ChangeModel(int index) {
-    m_model->fn_80161880();
-    m_model->fn_801604FC();
-    m_model->fn_80162804();
+    m_model->DisableAllCollisionSettings();
+    m_model->ReleaseAllMotions();
+    m_model->DeleteAllModels();
     m_model->CreateModel(index, 1);
     m_model->SetupMotion(index);
-    m_model->fn_8015FF60();
+    m_model->EnableMotionYMove();
     m_model->EnableCollisionSetting(index, boost::weak_ptr<CharInfo>(m_charInfo), index);
 }
 
@@ -427,7 +428,7 @@ void SetMorphDoor::Init() {
         CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), "MorphDoor");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetMorphDoor::OnDraw, this, _1));
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "MORPHDOOR.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "MORPHDOOR.BIN");
     m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 
     Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
@@ -495,10 +496,10 @@ bool SetMorphDoor::IsMotionFinished() {
 void SetMorphDoor::SetState(int state) {
     switch (state) {
     case 5:
-        m_model->fn_80161230(m_modelIndex, -1);
+        m_model->DisableCollision(m_modelIndex, -1);
         break;
     case 2:
-        m_model->fn_8016111C(m_modelIndex, -1);
+        m_model->EnableCollision(m_modelIndex, -1);
         break;
     }
     m_state = state;

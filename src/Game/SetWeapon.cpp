@@ -42,7 +42,7 @@ Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 bit) {
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Arms::OnCommand, this, _1));
 
-    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, kArmsModelId);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, kArmsModelId);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
@@ -55,7 +55,7 @@ Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 bit) {
     if (m_item.get() != 0) {
         Vector2 size = fn_8005B898(m_item->GetKind());
         Vector3 offset(0.0f, 5.0f, 0.0f);
-        boost::weak_ptr<CharaColliBase> probe = m_model->fn_80161614(0);
+        boost::weak_ptr<CharaColliBase> probe = m_model->GetCollision(0);
 
         if (boost::shared_ptr<CharaColliBase> collision = probe.lock()) {
             collision->SetSize(size.x, -2, 0.0f, size.y);
@@ -70,7 +70,7 @@ Arms::~Arms() {}
 
 void Arms::Update(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_item.get() != 0) {
         m_item->Update(dt);
@@ -96,7 +96,7 @@ void Arms::UpdateModels() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     if (m_item.get() != 0 && !m_flags.Test(1)) {
@@ -115,7 +115,7 @@ void Arms::OnCommand(CharCommand &command) {
                 user->ReceiveCommand(
                     new Player::AddWeaponCommand(m_item->m_kind, m_item->field_0xC, 4));
                 if (m_model.get() != 0) {
-                    m_model->fn_80161A24(0);
+                    m_model->DisableCollisionSetting(0);
                 }
                 m_flags.Set(0);
             }

@@ -44,13 +44,13 @@ class PowerDeviceCage : public Gadget {
     PowerDeviceCage(Task *parent, SetAdapter *owner);
     virtual ~PowerDeviceCage();
     /* In state 0, when the hit callback has set bit 0 of m_flags: switches to state 1, sets
-     * m_triggered in the owner's PowerDeviceCageSetState and clears the bit. Then, in every
-     * state, places the model and passes dt to its fn_80162FB0 and, when there is one, to
-     * m_target's fn_8016761C. */
+     * m_triggered in the owner's PowerDeviceCageSetState and clears the bit. Then, in every state,
+     * places the model and passes dt to its Update and, when there is one, to m_target's
+     * fn_8016761C. */
     virtual void UpdateBody(float dt);
     /* Reads the owner again. When the model parameter has changed, passes the new value to the
      * model and leaves and enters the current state again. Then places the model and calls its
-     * fn_8016108C and fn_80162EF4. */
+     * DrawDebug and UpdateMotion. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 when its allocation succeeds (name inferred). */
@@ -65,12 +65,12 @@ class PowerDeviceCage : public Gadget {
     void UpdateModelMatrix();
     /* Enters state 0 or 1; other values do nothing (name inferred). State 1 sets up the model with
      * "CoreMtn" and the model parameter, creates m_target, passes fn_80169D00 and a weak pointer to
-     * m_target to the model's fn_8015FA78, requests sound 0x733A for m_state1Sound and releases
+     * m_target to the model's ForAllParts, requests sound 0x733A for m_state1Sound and releases
      * m_object. State 0 requests sound 0x7338 for m_state0Sound and creates m_object, placed
      * s_objectHeight above the character info. */
     void EnterState(int state);
     /* Leaves state 0 or 1; other values do nothing (name inferred). State 1 calls the model's
-     * fn_801604FC, releases m_target and stops m_state1Sound; state 0 stops m_state0Sound. */
+     * ReleaseAllMotions, releases m_target and stops m_state1Sound; state 0 stops m_state0Sound. */
     void ExitState(int state);
     /* The model's collision callback: in state 0, passes the hits to fn_8015AA84 with the hit
      * callback and the gadget as its context (name inferred). */

@@ -31,7 +31,7 @@ class Bomb : public ThrowObject {
     virtual ~Bomb();
     /* ThrowObject's update (its sweep computes 1.0f / dt on a hit, so dt must be nonzero on that
      * path); then turns m_rotation about its x axis by m_spin * dt, places the model (UpdateModel)
-     * and, when there is a model, passes dt to its fn_80162FB0. */
+     * and, when there is a model, passes dt to its Update. */
     virtual void Update(float dt);
     /* No-op when range expires. */
     virtual void OnRangeOver();
@@ -82,7 +82,7 @@ void Bomb::Update(float dt) {
     UpdateModel();
 
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 }
 
@@ -108,7 +108,7 @@ void Bomb::UpdateModel() {
 
         matrix = matrix * m_rotation;
         matrix.Scale(m_scale, m_scale, m_scale);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

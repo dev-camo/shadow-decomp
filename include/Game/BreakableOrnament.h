@@ -44,9 +44,9 @@ class BreakableOrnament : public Gadget {
     virtual void ResetFromOwner(SetAdapter *owner);
     /* Finished (Task flag 0x01 set, true returned) when Gadget::MustFinish reports it. Otherwise,
      * while m_stateFlags bit 3 is clear, it asks Gadget::IsOutOfRange; when that reports, it sets
-     * bit 3, calls the model's fn_8015FC94 with -1 when the model pointer is non-null and returns
+     * bit 3, calls the model's FadeOut with -1 when the model pointer is non-null and returns
      * false. Once bit 3 is set, it finishes when the model pointer is non-null and the model's
-     * fn_8015FBF8 returns true (name inferred). */
+     * IsFadedOut returns true (name inferred). */
     virtual bool IsFinished();
 
     /* Copies the owner's position and its rotation (converted to radians), and the model parameter
@@ -59,7 +59,7 @@ class BreakableOrnament : public Gadget {
     void UpdateModelMatrix();
     /* The model attack object's callback (name inferred; behaviour in the class comment). It
      * reports 3 when the health is <= 0 after the subtraction; otherwise 1 when the attack's damage
-     * is > 0.9 (the model's fn_8016268C then gets 0.25 when the model pointer is non-null), and 5
+     * is > 0.9 (the model's StartBlink then gets 0.25 when the model pointer is non-null), and 5
      * when it is not (also for a NaN damage). A NaN health takes the damage test. Outside state 1,
      * and for a rejected attack, it reports 5 and leaves the health unchanged. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -70,12 +70,12 @@ class BreakableOrnament : public Gadget {
      * record (name inferred). */
     void StartCrashEffect();
     /* Returns false, without a change, when there is no wreck model. Otherwise switches to it. When
-     * the data has a motion with its name, starts it (fn_801609F8), with the wreck's collision
-     * following it, and enters state 3; otherwise enters state 4, with the collision when the crash
-     * info names one. The results of CreateModel, EnableCollisionSetting and fn_801609F8 are
-     * ignored. Then creates a new part target for the parts of the model (fn_80166AF4,
-     * fn_80169D00), starts the loop of the sound with the wreck model's name when there is one and
-     * returns true (name inferred). */
+     * the data has a motion with its name, starts it (GadgetModelInfo::RequestMotion), with the
+     * wreck's collision following it, and enters state 3; otherwise enters state 4, with the
+     * collision when the crash info names one. The results of CreateModel, EnableCollisionSetting
+     * and RequestMotion are ignored. Then creates a new part target for the parts of the model
+     * (fn_80166AF4, fn_80169D00), starts the loop of the sound with the wreck model's name when
+     * there is one and returns true (name inferred). */
     bool ShowBrokenModel();
 
     static const char *s_name;
@@ -100,11 +100,10 @@ class BreakableOrnament : public Gadget {
      * and state 1 reads it. Every ReadOwner (constructor and reset) sets or clears bit 1 from
      * FLAG_TYPE_SPECIFIC of the owner's initial flags (SetAdapter::GetInitialFlags) and bit 2 from
      * whether the owner's com id is above 0. While bit 2 is set, UpdateBody reads the switch of
-     * that id (SwitchManager): when it is on and the model's fn_801626F4 is false, it calls the
-     * model's fn_80162790 and, when there is a part target, its fn_80166C70; when it is off and
-     * fn_801626F4 is true, fn_8016271C and (with a part target) fn_80166B70. The model pointer is
-     * not checked there. Bit 3 is set by IsFinished when Gadget::IsOutOfRange reports and cleared
-     * by ReadOwner. */
+     * that id (SwitchManager): when it is on and the model is not hidden, it calls the model's Hide
+     * and, when there is a part target, its fn_80166C70; when it is off and the model is hidden,
+     * Show and (with a part target) fn_80166B70. The model pointer is not checked there. Bit 3 is
+     * set by IsFinished when Gadget::IsOutOfRange reports and cleared by ReadOwner. */
     /* 0x80 */ UnkBitFlags_80014E04 m_stateFlags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

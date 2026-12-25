@@ -45,9 +45,9 @@ SetCloseWall::SetCloseWall(Task *parent, SetAdapter *owner) : Gadget(parent, own
 
     ReadOwner(owner);
 
-    m_model[0] = fn_8015F800(RESOURCE_STAGE_GADGET, "CLOSEWALL.BIN");
+    m_model[0] = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CLOSEWALL.BIN");
     m_model[0]->CreateModel(0, 0);
-    m_model[1] = fn_8015F800(RESOURCE_STAGE_GADGET, "CLOSEWALL.BIN");
+    m_model[1] = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "CLOSEWALL.BIN");
     m_model[1]->CreateModel(0, 0);
 
     m_model[0]->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo[0]));
@@ -60,10 +60,10 @@ SetCloseWall::~SetCloseWall() {}
 
 void SetCloseWall::UpdateBody(float dt) {
     if (m_model[0].get() != 0) {
-        m_model[0]->fn_80162FB0(dt);
+        m_model[0]->Update(dt);
     }
     if (m_model[1].get() != 0) {
-        m_model[1]->fn_80162FB0(dt);
+        m_model[1]->Update(dt);
     }
 
     switch (m_state) {
@@ -146,13 +146,13 @@ void SetCloseWall::UpdateModelMatrices() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo[0]->m_position);
         matrix.RotateY(m_charInfo[0]->m_rotation.y);
-        m_model[0]->fn_801633DC(&matrix);
+        m_model[0]->SetMatrix(&matrix);
     }
     if (m_model[1].get() != 0) {
         matrix2 = lbl_805E0720;
         matrix2.Translate(m_charInfo[1]->m_position);
         matrix2.RotateY(m_charInfo[1]->m_rotation.y);
-        m_model[1]->fn_801633DC(&matrix2);
+        m_model[1]->SetMatrix(&matrix2);
     }
 }
 

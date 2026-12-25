@@ -111,13 +111,13 @@ Balloon::Balloon(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Balloon::OnCommand, this, _1));
 
-    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, kBalloonModelId);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, kBalloonModelId);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&Balloon::OnCollision, this, _1));
 
-    boost::weak_ptr<CharaColliAttack> attackRef = m_model->fn_80161334("col");
+    boost::weak_ptr<CharaColliAttack> attackRef = m_model->CreateAttack("col");
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
         attack->field_0x54 = 0;
@@ -138,7 +138,7 @@ Balloon::~Balloon() {
 
 void Balloon::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -248,7 +248,7 @@ void Balloon::ResetFromOwner(SetAdapter *owner) {
     UpdateModels();
 
     if (m_model.get() != 0) {
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
 
         if (m_params.type == TYPE_CIRCLE) {
             UnkRotation3 rotation;
@@ -326,7 +326,7 @@ void Balloon::UpdateModels() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     if (m_target.get() != 0) {
@@ -351,7 +351,7 @@ void Balloon::OnCommand(CharCommand &command) {
     case 0x14: {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
         if (m_model.get() != 0) {
-            m_model->fn_80161880();
+            m_model->DisableAllCollisionSettings();
             fn_800E63E8(&vacuum, m_model, m_params.item, &m_charInfo->m_position,
                         &m_charInfo->m_rotation);
             m_model.reset();
@@ -439,8 +439,8 @@ void VacuumBalloon::Update(float dt) {
         matrix.RotateX(rotation.x);
         matrix.RotateZ(rotation.z);
         matrix.Scale(scale, scale, scale);
-        m_model->fn_801633DC(&matrix);
-        m_model->fn_80162FB0(dt);
+        m_model->SetMatrix(&matrix);
+        m_model->Update(dt);
     }
 }
 

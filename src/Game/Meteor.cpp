@@ -58,10 +58,10 @@ Meteor::Meteor(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state
     m_charInfo = fn_8015CD90(0x61, 4);
     ReadOwner(owner);
     m_object = fn_801E72DC(0xA800);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "METEOR.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "METEOR.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableMaterialSetting(0);
-    UnkModelAtomicState *state = m_model->fn_80162298(0);
+    UnkModelAtomicState *state = m_model->GetMaterialState(0);
     state->SetColor(s_startColor);
     UpdateModelMatrix();
 
@@ -69,13 +69,13 @@ Meteor::Meteor(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state
     {
         UnkWeakHolder_800CC6C8 weakTarget;
         weakTarget.ptr = m_target;
-        m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+        m_model->ForAllParts(fn_80169D00, &weakTarget);
         m_target->PlayRefExternal(-1);
     }
 
     m_model->EnableCollisionSetting(0, m_charInfo);
 
-    boost::shared_ptr<CharaColliAttack> attack(m_model->fn_80161428(0).lock());
+    boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(0).lock());
     if (attack.get() != 0) {
         attack->fn_80096B64(1, AttackCallback(boost::bind(&Meteor::OnAttack, this, _1)));
         attack->fn_80054DD0(4, 5.0f, 1, AttackCallback(boost::bind(&Meteor::fn_8021CA5C, this, _1)),
@@ -148,18 +148,18 @@ void Meteor::UpdateBody(float dt) {
             blue += s_startColor.blue;
             blue = Clamp(blue, 0.0f, 255.0f);
 
-            UnkModelAtomicState *state = m_model->fn_80162298(0);
+            UnkModelAtomicState *state = m_model->GetMaterialState(0);
             state->SetColor(0xFF, red, green, blue);
         }
         break;
     }
     case 2: {
-        m_model->fn_80161A24(0);
+        m_model->DisableCollisionSetting(0);
         if (m_target.get() != 0) {
             m_target->fn_80166F88();
             m_target.reset();
         }
-        m_model->fn_80162790();
+        m_model->Hide();
         AudioManager::Instance()->Play(0x772F, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
         for (u32 i = 0; i < 3; i++) {
@@ -183,7 +183,7 @@ void Meteor::UpdateBody(float dt) {
         }
 
         UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
-        GadgetBuilder::ModelPartInfo *partInfo = m_model->fn_8015F7BC(1);
+        GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(1);
         parameters.field_0x44 = static_cast<RpClump *>(
             ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, partInfo->clumpFile));
         parameters.field_0x40 = m_charInfo->m_position.y;
@@ -202,7 +202,7 @@ void Meteor::UpdateBody(float dt) {
     m_charInfo->m_rotation.y += m_params.rotateSpeedY * dt;
     m_charInfo->m_rotation.z += m_params.rotateSpeedZ * dt;
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
     }
@@ -211,8 +211,8 @@ void Meteor::UpdateBody(float dt) {
 void Meteor::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 
     /* Draws the range around the meteor and a line along its path, at least 100 long. */
     DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_params.range);
@@ -261,7 +261,7 @@ void Meteor::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
 }
 

@@ -74,7 +74,7 @@ EscapePlaneRail::EscapePlaneRail(Task *parent, SetAdapter *owner) : Gadget(paren
     m_name = s_name;
     m_charInfo = fn_8015CD90(0x81, 4);
     CopyFromOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(0, 0);
     UpdateModelMatrix();
 }
@@ -83,7 +83,7 @@ EscapePlaneRail::~EscapePlaneRail() {}
 
 void EscapePlaneRail::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -132,7 +132,7 @@ void EscapePlaneRail::UpdateModelMatrix() {
         Matrix34 matrix;
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

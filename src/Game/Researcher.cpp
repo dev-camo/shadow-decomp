@@ -49,7 +49,7 @@ Researcher::Researcher(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Researcher::OnCommand, this, _1));
     ReadOwner(owner);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "RESEARCHER.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "RESEARCHER.BIN");
     m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA000);
 
     m_object2 = fn_802B4254(MISSION_HERO, 0);
@@ -89,13 +89,13 @@ void Researcher::UpdateBody(float dt) {
     case 2:
         m_timer -= dt;
         if (m_timer < 0.0f) {
-            m_model->fn_80161880();
-            m_model->fn_801604FC();
-            m_model->fn_80162804();
+            m_model->DisableAllCollisionSettings();
+            m_model->ReleaseAllMotions();
+            m_model->DeleteAllModels();
             m_timer = 0.5f;
             m_state = 3;
         } else {
-            fn_8015FDD8(m_model.get(), m_timer / 2.0f);
+            m_model->SetOpacity(m_timer / 2.0f);
         }
         break;
 
@@ -110,7 +110,7 @@ void Researcher::UpdateBody(float dt) {
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
     if (m_target.get() != 0) {
         m_target->fn_8016761C(dt);
     }
@@ -122,17 +122,17 @@ void Researcher::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
 
     if (m_params.type != previous.type) {
-        m_model->fn_80162804();
-        m_model->fn_80161880();
-        m_model->fn_801604FC();
+        m_model->DeleteAllModels();
+        m_model->DisableAllCollisionSettings();
+        m_model->ReleaseAllMotions();
         m_state = 0;
         m_timer = 0.0f;
         SetupModel();
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 }
 
 void Researcher::ReadOwner(SetAdapter *owner) {
@@ -145,16 +145,16 @@ void Researcher::ReadOwner(SetAdapter *owner) {
 void Researcher::SetupModel() {
     m_model->CreateModel(m_params.type, 1);
     m_model->SetupMotion(m_params.type);
-    m_model->fn_8015FF60();
+    m_model->EnableMotionYMove();
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo), m_params.type);
-    m_model->fn_80160A84(m_params.type, 1);
+    m_model->RequestMotion(m_params.type, 1);
     UpdateModelMatrix();
 
     m_target = fn_80166AF4();
 
     UnkWeakHolder_800CC6C8 weakTarget;
     weakTarget.ptr = m_target;
-    m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+    m_model->ForAllParts(fn_80169D00, &weakTarget);
 }
 
 void Researcher::UpdateModelMatrix() {
@@ -163,7 +163,7 @@ void Researcher::UpdateModelMatrix() {
     matrix = lbl_805E0720;
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
     fn_800CCE38(m_object.get(), m_charInfo->m_position);
 }
 
@@ -196,7 +196,7 @@ void Researcher::OnCommand(CharCommand &command) {
                 }
             }
 
-            m_model->fn_80160A84(m_params.type, 2);
+            m_model->RequestMotion(m_params.type, 2);
             m_target->Play(-1);
             AudioManager::Instance()->Play(0x7634, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             m_owner->DeactivateAndKeepState();

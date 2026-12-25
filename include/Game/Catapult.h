@@ -53,11 +53,12 @@ class Catapult : public Gadget {
     void UpdateModelMatrix();
     /* The character info's command handler (name inferred; the meaning of the ids 11 and 12 is
      * unknown). Command id 11 in state 1 or 3 sets bit 1 of m_flags, enters state 2, passes
-     * m_modelIndex and 1 to the model's fn_80160A84, sets the character info's word at 0x50 to 0x37
-     * and plays sound 0x7548 at the character info. In state 2 with bit 1 set, command id 12
-     * enters state 3 for 1.5 seconds, calls the model's fn_801612B8 and passes m_modelIndex and 2
-     * to its fn_80160A84, and a UseCommand records its user and sets bit 0; both clear bit 1 and
-     * set the word at 0x50 back to 0x36, and the UseCommand plays sound 0x7549. */
+     * m_modelIndex and 1 to the model's RequestMotion, sets the character info's word at 0x50 to
+     * 0x37 and plays sound 0x7548 at the character info. In state 2 with bit 1 set, command id 12
+     * enters state 3 for 1.5 seconds, calls the model's EnableCollisionCallbacks and passes
+     * m_modelIndex and 2 to its RequestMotion, and a UseCommand records its user and sets bit 0;
+     * both clear bit 1 and set the word at 0x50 back to 0x36, and the UseCommand plays sound
+     * 0x7549. */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;

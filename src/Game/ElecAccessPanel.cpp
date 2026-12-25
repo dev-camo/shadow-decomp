@@ -38,7 +38,7 @@ const char *ElecAccessPanel::s_name = "ElecAccessPanel";
 
 /* The part callback (placeholder name): calls objRpClumpForAllAtomicsToRender on the part's clump
  * when userData is not null and objRpClumpForAllAtomicsToHide otherwise (behaviour inferred). */
-static UnkModelPart_8015FA78 *fn_80248AE0(UnkModelPart_8015FA78 *part, void *userData);
+static GadgetModelPart *fn_80248AE0(GadgetModelPart *part, void *userData);
 
 /* The callback that fn_8015AA84 calls for each character info in the hits (placeholder name).
  * arg is the address of the panel pointer that OnCollision passes. Unless the state of the
@@ -83,7 +83,7 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, SetAdapter *owner) : Gadget(paren
     if (SwitchManager::Instance()->GetState(m_comId) != 1) {
         m_state = 0;
         data->m_state = 0;
-        m_model->fn_8015FA78(fn_80248AE0, 0);
+        m_model->ForAllParts(fn_80248AE0, 0);
         m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
         m_model->m_collisionCallback =
             ColliDetectCallback(boost::bind(&ElecAccessPanel::OnCollision, this, _1));
@@ -91,10 +91,10 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, SetAdapter *owner) : Gadget(paren
         m_state = 3;
         data->m_state = 3;
 
-        UnkModelAtomicState *state = m_model->fn_801621F0("mat");
+        UnkModelAtomicState *state = m_model->GetMaterialState("mat");
 
         state->SetColor(0xFF, 0xFF, 0xFF, 0xFF);
-        m_model->fn_8015FA78(fn_80248AE0, reinterpret_cast<void *>(1));
+        m_model->ForAllParts(fn_80248AE0, reinterpret_cast<void *>(1));
     }
 }
 
@@ -107,14 +107,14 @@ ElecAccessPanel::~ElecAccessPanel() {
 
 void ElecAccessPanel::UpdateBody(float dt) {
     if (m_model != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
     case 0:
         break;
     case 1:
-        m_model->fn_80161880();
+        m_model->DisableAllCollisionSettings();
         m_state = 2;
         break;
     case 2:
@@ -141,7 +141,7 @@ void ElecAccessPanel::UpdateBody(float dt) {
             m_object.reset();
             m_state = 3;
         }
-        fn_80154C6C(m_model->fn_801621F0("mat"), m_timer, 0.0f, 0.5f, s_fadeColorStart,
+        fn_80154C6C(m_model->GetMaterialState("mat"), m_timer, 0.0f, 0.5f, s_fadeColorStart,
                     s_fadeColorEnd);
         break;
     case 3:
@@ -160,8 +160,8 @@ void ElecAccessPanel::ResetFromOwner(SetAdapter *owner) {
 void ElecAccessPanel::fn_800CBC1C(float) {
     UpdateModelMatrix();
     if (m_model != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
     }
 }
 
@@ -169,7 +169,7 @@ void ElecAccessPanel::UpdateModelMatrix() {
     if (m_model != 0) {
         Matrix34 matrix(Matrix34::Translation(m_charInfo->m_position));
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     if (m_object.get() != 0) {
@@ -186,7 +186,7 @@ void ElecAccessPanel::ReadOwner(SetAdapter *owner) {
     owner->GetComId(&m_comId);
 }
 
-static UnkModelPart_8015FA78 *fn_80248AE0(UnkModelPart_8015FA78 *part, void *userData) {
+static GadgetModelPart *fn_80248AE0(GadgetModelPart *part, void *userData) {
     if (userData != 0) {
         objRpClumpForAllAtomicsToRender(part->clump);
     } else {
@@ -198,9 +198,9 @@ static UnkModelPart_8015FA78 *fn_80248AE0(UnkModelPart_8015FA78 *part, void *use
 void ElecAccessPanel::Activate() {
     m_state = 1;
     m_timer = 0.0f;
-    m_model->fn_8015FA78(fn_80248AE0, reinterpret_cast<void *>(1));
+    m_model->ForAllParts(fn_80248AE0, reinterpret_cast<void *>(1));
 
-    UnkModelAtomicState *state = m_model->fn_801621F0("mat");
+    UnkModelAtomicState *state = m_model->GetMaterialState("mat");
 
     state->SetColor(0, 0, 0, 0);
 

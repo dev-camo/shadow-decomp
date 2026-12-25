@@ -75,18 +75,18 @@ class Rocket {
      * non-null, runs the state and places the model (UpdateModelMatrix) in every state.
      * - STATE_IGNITION: sends the rider, when it still exists, a TouchHangCommand with the hang
      *   position and angles; then counts the timer down by dt and, once it is < 0 (a NaN timer
-     *   never is), calls the model's fn_80161880 (without testing the model pointer), enters
-     *   STATE_FLYING, creates the target object (fn_80166AF4), hands it to the model's parts
-     *   (fn_80169D00) and calls its PlayRefExternal(-1), passes field_0x68 to fn_8034DB60 unless it
-     *   has expired, stores fn_80169B4C(m_rider, 11) in field_0x68 and plays sound 0x100A
-     *   (AudioManager::Play).
+     *   never is), calls the model's DisableAllCollisionSettings (without testing the model
+     *   pointer), enters STATE_FLYING, creates the target object (fn_80166AF4), hands it to the
+     *   model's parts (fn_80169D00) and calls its PlayRefExternal(-1), passes field_0x68 to
+     *   fn_8034DB60 unless it has expired, stores fn_80169B4C(m_rider, 11) in field_0x68 and plays
+     *   sound 0x100A (AudioManager::Play).
      * - STATE_FLYING: when Move returns true, passes field_0x68 to fn_8034DB60, enters
      *   STATE_ARRIVED with the timer at 5, places the model, calls fn_80292A64 with the rider and
-     *   the hang position and angles (it creates a Parachute task when its allocation succeeds)
-     *   and sends the base's character info, when it still exists, a ReadyCommand. Otherwise it
-     *   sends the rider, when it still exists, a TouchHangCommand.
-     * - STATE_ARRIVED: moves the rocket (Move, result unused) and counts the timer down by dt;
-     *   once it is < 0, enters STATE_FINISHED.
+     *   the hang position and angles (it creates a Parachute task when its allocation succeeds) and
+     *   sends the base's character info, when it still exists, a ReadyCommand. Otherwise it sends
+     *   the rider, when it still exists, a TouchHangCommand.
+     * - STATE_ARRIVED: moves the rocket (Move, result unused) and counts the timer down by dt; once
+     *   it is < 0, enters STATE_FINISHED.
      * - STATE_FINISHED: sets FLAG_FINISHED.
      * STATE_WAITING does nothing here; Move adds the whole velocity in each update, whatever dt
      * is. */
@@ -208,7 +208,7 @@ class RocketBase : public Gadget {
      * the next update. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places everything. When the model pointer is non-null it
-     * also calls the model's fn_8016108C and queues a debug line from the position of m_mountMatrix
+     * also calls the model's DrawDebug and queues a debug line from the position of m_mountMatrix
      * to the point "distance" away along the launch direction, and a debug cylinder at that point
      * with half length "distance" and radius 200, turned by 90 degrees about x. It reads
      * m_mountMatrix without testing it. */

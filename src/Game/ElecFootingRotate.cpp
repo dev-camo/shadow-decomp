@@ -95,8 +95,8 @@ class ElecFootingRotate : public Gadget {
 };
 CHECK_SIZEOF(ElecFootingRotate, 0x58);
 
-/* m_holder's m_params.objNum is not zero here: CreateObjs creates footings only for indices
- * below it. The character info and the model that fn_8015CD90 and fn_8015F800 return are used
+/* m_holder's m_params.objNum is not zero here: CreateObjs creates footings only for indices below
+ * it. The character info and the model that fn_8015CD90 and CreateGadgetModelInfo return are used
  * without a null test, here and in Update and Reset; only UpdateModelMatrix tests the model. */
 ElecFootingRotateObj::ElecFootingRotateObj(SetAdapter *owner, ElecFootingRotate *holder, u32 index)
     : m_index(index), m_holder(holder), m_owner(owner) {
@@ -104,7 +104,7 @@ ElecFootingRotateObj::ElecFootingRotateObj(SetAdapter *owner, ElecFootingRotate 
     m_charInfo = fn_8015CD90(0x20, 4);
     m_charInfo->m_rotateOrder = 2;
     m_charInfo->m_rotation.x = m_charInfo->m_rotation.z = 0.0f;
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "FOOTINGROTATE.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "FOOTINGROTATE.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     UpdatePosition();
@@ -116,14 +116,14 @@ ElecFootingRotateObj::~ElecFootingRotateObj() {}
 void ElecFootingRotateObj::Update(float dt) {
     UpdatePosition();
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void ElecFootingRotateObj::Reset() {
     UpdatePosition();
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
-    m_model->fn_8016108C();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
 }
 
 void ElecFootingRotateObj::UpdatePosition() {
@@ -140,7 +140,7 @@ void ElecFootingRotateObj::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix(Matrix34::Translation(m_charInfo->m_position));
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

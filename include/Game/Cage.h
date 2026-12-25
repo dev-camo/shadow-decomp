@@ -32,17 +32,18 @@ namespace Cage {
  * holding the cage's character info; once it is on, a ReleaseCommand instead. The commands are
  * requests (a null command when the allocation fails).
  *
- * Each update first advances the model when there is one (fn_80162FB0, which can run the collision
- * callback), then, in state 0 only, once the switch is on: sets state 2; when there is a model,
- * requests the motion of the loaded entry (fn_80160B18), calls fn_80161880, attempts to attach the
- * character info to the entry two above the loaded one (EnableCollisionSetting, whose result is
- * ignored), and passes that entry's id with s_switchedSizes' factors for the loaded entry times the
- * scale parameters to fn_801617D0 and with the y product as an offset to fn_80161740 (both act only
- * on the model's collision parts whose id matches, so none changes when no part matches); then
- * requests sound 0x1002 for "model" 0 or 0x1001 for "model" 1 (any other value requests none;
- * AudioManager::Play plays nothing when its sound setup returns null), whether or not there is a
- * model. Every update ends by placing the model when there is one. CopyFromOwner sets state 0;
- * nothing else stores a state, so state 2 lasts until the next ResetFromOwner. */
+ * Each update first advances the model when there is one (GadgetModelInfo::Update, which can run
+ * the collision callback), then, in state 0 only, once the switch is on: sets state 2; when there
+ * is a model, requests the motion of the loaded entry, calls the model's
+ * DisableAllCollisionSettings, attempts to create the collision two above the loaded entry for the
+ * character info (EnableCollisionSetting, whose result is ignored), and passes its id with
+ * s_switchedSizes' factors for the loaded entry times the scale parameters to the model's
+ * SetCollisionSize and with the y product as an offset to its SetCollisionOffset (both do nothing
+ * when there is no such collision); then requests sound 0x1002 for "model" 0 or 0x1001 for "model"
+ * 1 (any other value requests none; AudioManager::Play plays nothing when its sound setup returns
+ * null), whether or not there is a model. Every update ends by placing the model when there is one.
+ * CopyFromOwner sets state 0; nothing else stores a state, so state 2 lasts until the next
+ * ResetFromOwner. */
 class Cage : public Gadget {
   public:
     Cage(Task *parent, SetAdapter *owner);

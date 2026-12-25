@@ -62,7 +62,7 @@ void Container::Update(float dt) {
 
     UpdateModelMatrix();
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 }
 
@@ -138,7 +138,7 @@ void Container::UpdateModelMatrix() {
         Matrix34 matrix(Matrix34::Translation(position));
         ApplyRotation(&matrix);
         matrix.Scale(s_scale, s_scale, s_scale);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 

@@ -99,11 +99,11 @@ Weight::Weight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_charInfo = fn_8015CD90(0x27, 4);
     ReadOwner(m_owner);
 
-    m_model = fn_8015F800(RESOURCE_COMMON_GADGET, "WEIGHT.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, "WEIGHT.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
-    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->fn_80161334("col");
+    boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack("col");
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
         attack->field_0x54 = 0;
         attack->field_0x55 = 1;
@@ -241,7 +241,7 @@ void Weight::UpdateBody(float dt) {
     UpdateModelMatrix();
 
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (m_pressHandle.get() != 0) {
         fn_8015BE9C(m_pressHandle.get(), dt);
@@ -257,8 +257,8 @@ void Weight::ResetFromOwner(SetAdapter *owner) {
 
     if (m_model.get() != 0) {
         ApplyScale();
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
     }
     if (m_pressHandle.get() != 0) {
         fn_8015BE64(m_pressHandle.get());
@@ -298,7 +298,7 @@ void Weight::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
 
         matrix.Scale(Vector3(m_params.scaleX, m_params.scaleY, m_params.scaleZ));
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     if (m_triggerHandle.get() != 0) {
@@ -321,11 +321,11 @@ void Weight::ApplyScale() {
         size.x *= m_params.scaleX;
         size.y *= m_params.scaleY;
         size.z *= m_params.scaleZ;
-        m_model->fn_801617D0(0, -2, size.x, size.y, size.z);
+        m_model->SetCollisionSize(0, -2, size.x, size.y, size.z);
 
         Vector3 offset(0.0f, size.y, 0.0f);
 
-        m_model->fn_80161740(0, &offset, -2);
+        m_model->SetCollisionOffset(0, &offset, -2);
     }
 
     if (m_pressHandle.get() != 0) {

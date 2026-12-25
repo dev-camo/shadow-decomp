@@ -40,9 +40,9 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 class ThreatObjHolder;
 
 /* One model that a ThreatObj can use (name inferred). The first word is the second argument of the
- * model's fn_80160A84 when the object becomes active; the second word is that argument once
+ * model's RequestMotion when the object becomes active; the second word is that argument once
  * stMtnControlWorkFlag(motion, 0, 3, ST_MTN_FLAG_CTRL_READ) is set (inferred: the motion has
- * finished), or -1 to call fn_80160480 instead. The file is the break model file (from its name)
+ * finished), or -1 to pause the motion instead. The file is the break model file (from its name)
  * whose resource is passed to fn_8015D93C when the object breaks. */
 struct ThreatObjModel {
     /* 0x0 */ int field_0x0;
@@ -160,9 +160,9 @@ ThreatObj::ThreatObj(ThreatObjHolder *holder, SetAdapter *owner) : m_holder(hold
     m_recordValue = -1;
     m_modelEntry = &ThreatObjHolder::s_modelTable->models[m_holder->GetParams()->modelType];
     m_charInfo = fn_8015CD90(0x44, 4);
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "THREATOBJ.BIN");
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "THREATOBJ.BIN");
     m_model->CreateModel(m_holder->GetParams()->modelType, 0);
-    m_model->fn_80162790();
+    m_model->Hide();
 
     GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(
         static_cast<GadgetBuilder::GadgetData *>(
@@ -184,15 +184,15 @@ void ThreatObj::Update(float dt) {
     switch (m_state) {
     case 0:
         if (IsCharacterInRange()) {
-            m_model->fn_8016271C();
+            m_model->Show();
             m_model->SetupMotion(m_holder->GetParams()->modelType);
-            m_model->fn_8015FF60();
-            m_model->fn_80160A84(m_holder->GetParams()->modelType, m_modelEntry->field_0x0);
+            m_model->EnableMotionYMove();
+            m_model->RequestMotion(m_holder->GetParams()->modelType, m_modelEntry->field_0x0);
             m_model->EnableCollisionSetting(m_holder->GetParams()->modelType, m_charInfo);
 
             {
                 boost::shared_ptr<CharaColliAttack> attack =
-                    m_model->fn_80161428(m_holder->GetParams()->modelType).lock();
+                    m_model->CreateAttack(m_holder->GetParams()->modelType).lock();
 
                 if (attack.get() != 0) {
                     attack->field_0x54 = 0;
@@ -218,14 +218,15 @@ void ThreatObj::Update(float dt) {
 
     case 1: {
         boost::shared_ptr<_stMtnPlayWork> motion =
-            m_model->fn_801602B4(m_holder->GetParams()->modelType).lock();
+            m_model->GetMotionPlayWork(m_holder->GetParams()->modelType).lock();
 
         if (motion.get() != 0) {
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 if (m_modelEntry->field_0x4 != -1) {
-                    m_model->fn_80160A84(m_holder->GetParams()->modelType, m_modelEntry->field_0x4);
+                    m_model->RequestMotion(m_holder->GetParams()->modelType,
+                                           m_modelEntry->field_0x4);
                 } else {
-                    m_model->fn_80160480(m_holder->GetParams()->modelType);
+                    m_model->PauseMotion(m_holder->GetParams()->modelType);
                 }
             }
         }
@@ -244,13 +245,13 @@ void ThreatObj::Update(float dt) {
     }
 
     UpdateModelMatrix();
-    m_model->fn_80162FB0(dt);
+    m_model->Update(dt);
 }
 
 void ThreatObj::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    m_model->fn_80162EF4();
+    m_model->UpdateMotion();
     DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_holder->GetParams()->radius);
 }
 
@@ -267,7 +268,7 @@ void ThreatObj::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
-    m_model->fn_801633DC(&matrix);
+    m_model->SetMatrix(&matrix);
 }
 
 bool ThreatObj::IsCharacterInRange() {

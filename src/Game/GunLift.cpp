@@ -102,15 +102,15 @@ void GunLift::fn_801B634C() {
     m_gunInfo = fn_8015CD90(0x5E, 4);
     m_gunInfo->m_rotateOrder = 2;
 
-    m_liftModel = fn_8015F800(RESOURCE_STAGE_GADGET, "GUNLIFT.BIN");
+    m_liftModel = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "GUNLIFT.BIN");
     m_liftModel->CreateModel(0, 0);
     m_liftModel->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_liftInfo));
 
-    m_turretModel = fn_8015F800(RESOURCE_STAGE_GADGET, "GUNLIFT.BIN");
+    m_turretModel = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "GUNLIFT.BIN");
     m_turretModel->CreateModel(1, 0);
     m_turretModel->EnableCollisionSetting(1, boost::weak_ptr<CharInfo>(GetSelf()));
 
-    m_gunModel = fn_8015F800(RESOURCE_STAGE_GADGET, "GUNLIFT.BIN");
+    m_gunModel = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "GUNLIFT.BIN");
     m_gunModel->CreateModel(2, 0);
     m_gunModel->EnableCollisionSetting(2, boost::weak_ptr<CharInfo>(m_gunInfo));
 
@@ -119,7 +119,7 @@ void GunLift::fn_801B634C() {
     fn_801B641C(collision);
 
     {
-        boost::shared_ptr<CharaColliAttack> attack = m_turretModel->fn_80161428(1).lock();
+        boost::shared_ptr<CharaColliAttack> attack = m_turretModel->CreateAttack(1).lock();
 
         if (attack) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&GunLift::OnAttack, this, _1)));
@@ -128,7 +128,7 @@ void GunLift::fn_801B634C() {
     }
 
     {
-        boost::shared_ptr<CharaColliAttack> attack = m_gunModel->fn_80161428(2).lock();
+        boost::shared_ptr<CharaColliAttack> attack = m_gunModel->CreateAttack(2).lock();
 
         if (attack) {
             attack->fn_80096B64(1, AttackCallback(boost::bind(&GunLift::OnAttack, this, _1)));
@@ -140,14 +140,14 @@ void GunLift::fn_801B634C() {
     {
         UnkWeakHolder_800CC6C8 holder;
         holder.ptr = m_liftTarget;
-        m_liftModel->fn_8015FA78(fn_80169D00, &holder);
+        m_liftModel->ForAllParts(fn_80169D00, &holder);
     }
 
     m_turretTarget = fn_80166AF4();
     {
         UnkWeakHolder_800CC6C8 holder;
         holder.ptr = m_turretTarget;
-        m_turretModel->fn_8015FA78(fn_80169D00, &holder);
+        m_turretModel->ForAllParts(fn_80169D00, &holder);
     }
 
     m_liftTarget->PlayRefExternal(0x1F4);
@@ -182,7 +182,7 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     m_speed = 0.0f;
 
     {
-        boost::shared_ptr<CharaColliBase> probe = m_turretModel->fn_80161614(1).lock();
+        boost::shared_ptr<CharaColliBase> probe = m_turretModel->GetCollision(1).lock();
 
         if (probe) {
             boost::shared_ptr<CharaColliAttack> attack =
@@ -195,7 +195,7 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     }
 
     {
-        boost::shared_ptr<CharaColliBase> probe = m_gunModel->fn_80161614(2).lock();
+        boost::shared_ptr<CharaColliBase> probe = m_gunModel->GetCollision(2).lock();
 
         if (probe) {
             boost::shared_ptr<CharaColliAttack> attack =
@@ -210,8 +210,8 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     m_cameraRequest = fn_801CED24(m_camera, 8, 0, 0, 0, 0, 1);
 
     m_gunModel->SetupMotion(2);
-    m_gunModel->fn_8015FF60();
-    m_gunModel->fn_80160A84(2, 1);
+    m_gunModel->EnableMotionYMove();
+    m_gunModel->RequestMotion(2, 1);
     m_liftFlags.Set(4);
 
     m_gunTarget.reset();
@@ -219,7 +219,7 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     {
         UnkWeakHolder_800CC6C8 holder;
         holder.ptr = m_gunTarget;
-        m_gunModel->fn_8015FA78(fn_80169D00, &holder);
+        m_gunModel->ForAllParts(fn_80169D00, &holder);
     }
     m_gunTarget->PlayRefExternal(0x1F6);
 
@@ -248,11 +248,11 @@ void GunLift::fn_801B6254() {
     m_effect.reset();
     m_gunTarget.reset();
 
-    m_gunModel->fn_80160670(2);
+    m_gunModel->ReleaseMotion(2);
     m_liftFlags.Reset(4);
 
     {
-        boost::shared_ptr<CharaColliBase> probe = m_turretModel->fn_80161614(1).lock();
+        boost::shared_ptr<CharaColliBase> probe = m_turretModel->GetCollision(1).lock();
 
         if (probe) {
             boost::shared_ptr<CharaColliAttack> attack =
@@ -265,7 +265,7 @@ void GunLift::fn_801B6254() {
     }
 
     {
-        boost::shared_ptr<CharaColliBase> probe = m_gunModel->fn_80161614(2).lock();
+        boost::shared_ptr<CharaColliBase> probe = m_gunModel->GetCollision(2).lock();
 
         if (probe) {
             boost::shared_ptr<CharaColliAttack> attack =
@@ -326,7 +326,7 @@ void GunLift::Update(float dt) {
         }
 
         if (m_liftFlags.Test(4)) {
-            boost::shared_ptr<_stMtnPlayWork> motion = m_gunModel->fn_801602B4(2).lock();
+            boost::shared_ptr<_stMtnPlayWork> motion = m_gunModel->GetMotionPlayWork(2).lock();
 
             if (motion) {
                 if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
@@ -395,9 +395,9 @@ void GunLift::Update(float dt) {
         }
     }
 
-    m_liftModel->fn_80162FB0(dt);
-    m_turretModel->fn_80162FB0(dt);
-    m_gunModel->fn_80162FB0(dt);
+    m_liftModel->Update(dt);
+    m_turretModel->Update(dt);
+    m_gunModel->Update(dt);
     m_liftTarget->fn_8016761C(dt);
     m_turretTarget->fn_8016761C(dt);
     if (m_gunTarget.get() != 0) {
@@ -439,7 +439,7 @@ void GunLift::UpdateMatrices(float dt) {
         matrix = lbl_805E0720;
         matrix.Translate(m_liftInfo->m_position);
         matrix.RotateY(m_liftInfo->m_rotation.y);
-        m_liftModel->fn_801633DC(&matrix);
+        m_liftModel->SetMatrix(&matrix);
     }
 
     Matrix34 matrix;
@@ -455,7 +455,7 @@ void GunLift::UpdateMatrices(float dt) {
     matrix.RotateZ(m_turretInfo->m_rotation.z);
     matrix.RotateX(m_turretInfo->m_rotation.x);
     matrix.RotateY(m_turretInfo->m_rotation.y);
-    m_turretModel->fn_801633DC(&matrix);
+    m_turretModel->SetMatrix(&matrix);
 
     fn_80169EF0(&m_gunMatrix, m_turretModel, 1, 2);
     fn_8040FAA0(&m_gunInfo->m_position, &m_gunMatrix);
@@ -467,7 +467,7 @@ void GunLift::UpdateMatrices(float dt) {
     m_gunMatrix.RotateY(m_gunInfo->m_rotation.y);
     m_gunMatrix.RotateX(m_gunInfo->m_rotation.x);
     m_gunMatrix.RotateZ(m_gunInfo->m_rotation.z);
-    m_gunModel->fn_801633DC(&m_gunMatrix);
+    m_gunModel->SetMatrix(&m_gunMatrix);
 
     TVehicleBase::SetPosition(&m_turretInfo->m_position, &m_turretInfo->m_rotation);
 }

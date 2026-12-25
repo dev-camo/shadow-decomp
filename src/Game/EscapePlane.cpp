@@ -59,13 +59,13 @@ SetEscapePlane::~SetEscapePlane() {
 void SetEscapePlane::Initialize() {
     m_charInfo = fn_8015CD90(0x7F, 4);
 
-    m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_fileName);
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_fileName);
     m_model->CreateModel(0, 0);
-    field_0x14 = fn_8015F800(RESOURCE_STAGE_GADGET, s_fileName);
+    field_0x14 = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_fileName);
     field_0x14->CreateModel(2, 0);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
-    boost::weak_ptr<CharaColliAttack> attackRef = m_model->fn_80161428(0);
+    boost::weak_ptr<CharaColliAttack> attackRef = m_model->CreateAttack(0);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
         attack->field_0x54 = 0;
@@ -91,7 +91,7 @@ void SetEscapePlane::Initialize() {
 
         UnkWeakHolder_800CC6C8 weakTarget;
         weakTarget.ptr = field_0x1C;
-        m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+        m_model->ForAllParts(fn_80169D00, &weakTarget);
     }
     if (field_0x1C.get() != 0) {
         field_0x1C->PlayRefExternal(-1);
@@ -102,10 +102,10 @@ void SetEscapePlane::UnkSlot3() {}
 
 void SetEscapePlane::Update(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
     if (field_0x14.get() != 0) {
-        field_0x14->fn_80162FB0(dt);
+        field_0x14->Update(dt);
     }
     if (field_0x1C.get() != 0) {
         field_0x1C->fn_8016761C(dt);
@@ -195,7 +195,7 @@ void SetEscapePlane::UpdateModelMatrix() {
         matrix.Translate(m_charInfo->m_position);
         matrix.Translate(-s_modelOffset);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        field_0x14->fn_801633DC(&matrix);
+        field_0x14->SetMatrix(&matrix);
     }
 
     if (m_model.get() != 0) {
@@ -204,7 +204,7 @@ void SetEscapePlane::UpdateModelMatrix() {
         matrix.SetIdentity();
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 
     for (int i = 0; i < 3; i++) {
@@ -279,7 +279,7 @@ void SetEscapePlane::SetStage(int stage) {
     case 0:
         field_0x1C.reset();
         ReleaseFrames();
-        m_model->fn_80162804();
+        m_model->DeleteAllModels();
         m_model->CreateModel(1, 0);
         FindFrames();
         UpdateModelMatrix();
@@ -289,7 +289,7 @@ void SetEscapePlane::SetStage(int stage) {
 
             UnkWeakHolder_800CC6C8 weakTarget;
             weakTarget.ptr = field_0x1C;
-            m_model->fn_8015FA78(fn_80169D00, &weakTarget);
+            m_model->ForAllParts(fn_80169D00, &weakTarget);
         }
         if (field_0x1C.get() != 0) {
             field_0x1C->PlayRefExternal(0x19);
@@ -351,7 +351,7 @@ void SetEscapePlane::FindFrames() {
     for (int i = 0; i < 3; i++) {
         search.id = s_frameIds[i];
         search.frame = 0;
-        m_model->fn_8015FA78(fn_80169E8C, &search);
+        m_model->ForAllParts(fn_80169E8C, &search);
         m_frames[i] = search.frame;
 
         m_targets[i] = fn_801E72DC(0x800);

@@ -29,7 +29,7 @@ ContainerUnbreak::ContainerUnbreak(Task *parent, SetAdapter *owner)
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ContainerUnbreak::OnCommand, this, _1));
-    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xCD);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xCD);
     m_modelKind = m_kind;
     m_model->CreateModel(m_modelKind, 1);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
@@ -42,7 +42,7 @@ ContainerUnbreak::~ContainerUnbreak() {}
 
 void ContainerUnbreak::UpdateBody(float dt) {
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 
     switch (m_state) {
@@ -80,12 +80,12 @@ void ContainerUnbreak::ResetFromOwner(SetAdapter *owner) {
 
     if (m_model.get() != 0) {
         if (m_kind != m_modelKind) {
-            m_modelKind = m_model->fn_801625D8(m_kind, 0);
+            m_modelKind = m_model->ChangeModel(m_kind, 0);
             m_kind = m_modelKind;
             owner->SetParams(&m_kind, sizeof(m_kind));
         }
         UpdateModelMatrix();
-        m_model->fn_8016108C();
+        m_model->DrawDebug();
     }
 }
 
@@ -104,7 +104,7 @@ void ContainerUnbreak::UpdateModelMatrix() {
         matrix = lbl_805E0720;
         matrix.Translate(m_charInfo->m_position);
         matrix.RotateY(m_charInfo->m_rotation.y);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
@@ -115,11 +115,11 @@ void ContainerUnbreak::OnCommand(CharCommand &command) {
 
         if (transparent.m_alpha < 1.0f) {
             if (m_model.get() != 0) {
-                fn_8015FDD8(m_model.get(), transparent.m_alpha);
+                m_model->SetOpacity(transparent.m_alpha);
             }
         } else {
             if (m_model.get() != 0) {
-                fn_8015FD10(m_model.get());
+                m_model->ResetOpacity();
             }
         }
         break;

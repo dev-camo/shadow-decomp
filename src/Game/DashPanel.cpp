@@ -125,7 +125,7 @@ DashPanel::DashPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CD90(6, 4);
     ReadOwner(owner);
-    m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xD0);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xD0);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
@@ -144,7 +144,7 @@ void DashPanel::UpdateBody(float dt) {
     }
 
     if (m_model.get() != 0) {
-        m_model->fn_80162FB0(dt);
+        m_model->Update(dt);
     }
 }
 
@@ -153,8 +153,8 @@ void DashPanel::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
 
     if (m_model.get() != 0) {
-        m_model->fn_80162EF4();
-        m_model->fn_8016108C();
+        m_model->UpdateMotion();
+        m_model->DrawDebug();
 
         /* Queues a debug line from the panel along its forward direction (behaviour inferred). */
         Matrix34 matrix;
@@ -189,7 +189,7 @@ void DashPanel::UpdateModelMatrix() {
         matrix.RotateY(m_charInfo->m_rotation.y);
         matrix.RotateX(m_charInfo->m_rotation.x);
         matrix.RotateZ(m_charInfo->m_rotation.z);
-        m_model->fn_801633DC(&matrix);
+        m_model->SetMatrix(&matrix);
     }
 }
 
