@@ -15,12 +15,12 @@ class SetAdapter;
 
 namespace GunBigfoot {
 
-/* GunBigfoot's placement parameters (placeholder type name), in the order of the GUN_BIGFOOT
- * parameter table. */
-struct UnkGunBigfootSetData_802880E4 : public UnkEnemySetDataCommon {
+/* GunBigfoot's placement parameters (name inferred), in the order of the GUN_BIGFOOT parameter
+ * table. */
+struct GunBigfootSetData : public UnkEnemySetDataCommon {
     /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
      * expands this constructor in GunBigfoot's (see UnkEnemySetData). */
-    UnkGunBigfootSetData_802880E4() {
+    GunBigfootSetData() {
         moveRange = 200.0f;
         searchRange = 0.0f;
         searchAngle = 0.0f;
@@ -34,35 +34,62 @@ struct UnkGunBigfootSetData_802880E4 : public UnkEnemySetDataCommon {
     }
 
     /* 0x18 */ float moveSpeedRatio;
-    /* 0 to 4: WAIT_CROUCH, HOVERING, DROP, ACT_ATTACKING and ZUTTO_HOVERING (the table's labels).
-     * The GunBigfootAI file chooses its states by it. */
+    /* GunBigfoot::AppearType (0 WAIT_CROUCH through 4 ZUTTO_HOVERING, from the table's labels).
+     * GunBigfootAI chooses its states by it. */
     /* 0x1C */ int appearType;
-    /* 0 (VULCAN) or 1 (MISSILE). Indexes the weapon kind table and the model part table
-     * unchecked. */
+    /* GunBigfoot::WeaponType (0 VULCAN, 1 MISSILE). Indexes the weapon kind table and the model
+     * part table unchecked. */
     /* 0x20 */ int weaponType;
-    /* Added to the start height for the DROP appear type (2). The editor labels it MoveWidth for
-     * the two hovering types, for which the GunBigfootAI WaitHovering state uses it as the
-     * amplitude of its sideways swing. */
+    /* Added to the start height for APPEAR_DROP (2). The editor labels it MoveWidth for the two
+     * hovering types, for which GunBigfootAI's WaitHovering state uses it as the amplitude of its
+     * sideways swing. */
     /* 0x24 */ float offsetY;
 };
-CHECK_SIZEOF(UnkGunBigfootSetData_802880E4, 0x28);
+CHECK_SIZEOF(GunBigfootSetData, 0x28);
 
 /* Original RTTI name. Its RTTI base list (0x8052F658, USA) follows EnemyWalkerCommon and puts the
  * EnemyReferer virtual base at 0x2D8. Its vtable (0x8054F368, USA) appends to the primary part, at
- * 0x238-0x28C, the entries of its overrides of secondary-base slots, each also reached through an adjustment thunk in that
- * base's part. They are declared below in that order, after the override of fn_8019B3A8, with the
- * base names and signatures, so that EnemyParaFunc slot 0x58 is reached at 0x278 through a
- * GunBigfoot pointer as in the original.
+ * 0x238-0x28C, the entries of its overrides of secondary-base slots, each also reached through an
+ * adjustment thunk in that base's part. They are declared below in that order, after the override
+ * of fn_8019B3A8, with the base names and signatures, so that EnemyParaFunc slot 0x58 is reached
+ * at 0x278 through a GunBigfoot pointer as in the original.
  * GunBigfoot's override of fn_8019B3A8 (0x80287B60, USA) reuses EnemyWalkerCommon's slot at
  * 0x234; the EnemyDispFunc part reaches it through an adjustment thunk (0x802884E8, USA). */
 class GunBigfoot : public EnemyWalkerCommon {
   public:
+    /* Appear modes of GunBigfootSetData::appearType (names inferred). */
+    enum AppearType {
+        APPEAR_WAIT_CROUCH = 0,
+        APPEAR_HOVERING = 1,
+        APPEAR_DROP = 2,
+        APPEAR_ACT_ATTACKING = 3,
+        APPEAR_ZUTTO_HOVERING = 4
+    };
+
+    /* Weapon types of GunBigfootSetData::weaponType (names inferred). */
+    enum WeaponType { WEAPON_VULCAN = 0, WEAPON_MISSILE = 1 };
+
+    /* Motion group indices returned by the motion getters and passed to EnemyStatFunc::fn_8017B61C
+     * (names inferred; int constants rather than an enum so the ternary returns stay
+     * branchless). */
+    static const int MOTION_WAIT = 0;
+    static const int MOTION_WAIT_CROUCHING = 1;
+    static const int MOTION_MOVE = 2;
+    static const int MOTION_FALL = 3;
+    static const int MOTION_WAIT_HOVERING = 4;
+    static const int MOTION_HOVER_END = 5;
+    static const int MOTION_STAND_UP = 6;
+    static const int MOTION_GUN_ATTACK = 7;
+    static const int MOTION_HOVER_ATTACK = 8;
+    static const int MOTION_DAMAGE = 9;
+    static const int MOTION_HOVER_DAMAGE = 10;
+    static const int MOTION_DEAD = 11;
+
     GunBigfoot();
-    /* The original (0x80288004, USA) deletes the object held at 0x298 through its virtual
-     * destructor when set and clears the pointer, calls Stop on the AudioLoopHandle at 0x2BC, and
-     * when the EnemyRender pointer at 0x1BC is set and its fn_802CD420 returns non-null, passes
-     * that result, 0xC9E, 0 and 0 to stMtnSetNodeCallback; then it runs EnemyWalkerCommon's
-     * destructor. */
+    /* The original (0x80288004, USA) deletes m_weapon through its virtual destructor when set and
+     * clears the pointer, stops m_hoverSound, and when the EnemyRender pointer at 0x1BC is set and
+     * its fn_802CD420 returns non-null, clears the node callback on frame 0xC9E via
+     * stMtnSetNodeCallback; then it runs EnemyWalkerCommon's destructor. */
     virtual ~GunBigfoot();
     virtual void fn_8019B3A8(float dt);                                                     // 0x234
     virtual void fn_801A7FA0();                                                             // 0x238
@@ -81,8 +108,8 @@ class GunBigfoot : public EnemyWalkerCommon {
     virtual int fn_8017EE98();                                                              // 0x26C
     virtual int fn_8019B4C8();                                                              // 0x270
     virtual int fn_8018019C() const;                                                        // 0x274
-    /* EnemyParaFunc slot 0x58; GunBigfoot's implementation (0x8028742C) returns 7. The
-     * GunBigfootAI GunAttack and WaitActAttack states pass the result to EnemyStatFunc slot
+    /* EnemyParaFunc slot 0x58; GunBigfoot's implementation (0x8028742C) returns MOTION_GUN_ATTACK.
+     * The GunBigfootAI GunAttack and WaitActAttack states pass the result to EnemyStatFunc slot
      * 0x20. */
     virtual int fn_8017FA78();                   // 0x278
     virtual int fn_8019B4D0() const;             // 0x27C
@@ -91,57 +118,59 @@ class GunBigfoot : public EnemyWalkerCommon {
     virtual void fn_8019B35C(SetAdapter *owner); // 0x288
     virtual void fn_8019B360(SetAdapter *owner); // 0x28C
 
-    /* Keeps only bit 2 of field_0x29C (behaviour from its body; membership inferred from its body
-     * and callers). */
-    void fn_802875C8();
+    /* Keeps only bit 2 of m_missileIndex, rewinding to the start of its four-launcher group (name
+     * inferred; membership inferred from its body and callers). */
+    void ResetMissileSlot();
 
-    /* Inferred inline helper (membership and parameter type from its body, which adds 0x2B0 to r3
-     * and assigns r4's vector there). Copies vector into field_0x2B0. Defined in the class: the
-     * original calls it out of line, and the DOL keeps the GunBigfootAI file's copy (0x80184C20,
-     * USA), which follows its first caller there. */
-    void fn_80184C20(const Vector3 &vector) {
-        field_0x2B0 = vector;
+    /* Inferred inline helper (name, membership and parameter type inferred from its body, which
+     * adds 0x2B0 to r3 and assigns r4's vector there). Copies vector into m_aimPosition. Defined
+     * in the class: the original calls it out of line, and the DOL keeps the GunBigfootAI file's
+     * copy (0x80184C20, USA), which follows its first caller there. */
+    void SetAimPosition(const Vector3 &vector) {
+        m_aimPosition = vector;
     }
-    /* Returns field_0x2B0 (inferred inline helper: the DOL keeps its weak copy after its only
-     * caller, fn_8028821C). */
-    Vector3 fn_802883DC() const {
-        return field_0x2B0;
+    /* Returns m_aimPosition (inferred inline helper: the DOL keeps its weak copy after its only
+     * caller, AimGun). */
+    Vector3 GetAimPosition() const {
+        return m_aimPosition;
     }
 
-    /* Fires the weapon of m_setData.weaponType: fn_802879A0 (VULCAN) or fn_802875D8 (MISSILE)
-     * (names inferred). */
-    void fn_80287AB4();
-    /* Fires a vulcan shot from model frame 0xC9F along its -z axis with sound 0x200C. */
-    void fn_802879A0();
-    /* Fires a homing missile from model frame 0xCD0 + field_0x29C at the targeted player's
-     * target, with sound 0x201D when there is one, then advances field_0x29C. */
-    void fn_802875D8();
+    /* Fires the weapon of m_setData.weaponType: FireVulcan or FireMissile (names inferred). */
+    void FireWeapon();
+    /* Fires a vulcan shot from model frame 0xC9F along its -z axis with sound 0x200C (name
+     * inferred). */
+    void FireVulcan();
+    /* Fires a homing missile from model frame 0xCD0 + m_missileIndex at the targeted player's
+     * target, with sound 0x201D when there is one, then advances m_missileIndex (name
+     * inferred). */
+    void FireMissile();
 
-    /* 0x270 */ UnkGunBigfootSetData_802880E4 m_setData;
+    /* 0x270 */ GunBigfootSetData m_setData;
     /* Created by nothing in this file: the constructor clears it and the destructor deletes the
      * weapon through its virtual destructor when it is set (type from that call, as in BkNinja and
-     * EggPawn). */
-    /* 0x298 */ EnemyWeapon *field_0x298;
-    /* The index of the missile launcher for the next shot (fn_802875D8), counted 0 to 7 with
-     * wrap-around; fn_802875C8 rewinds it to the first launcher of its group of four. */
-    /* 0x29C */ unsigned int field_0x29C;
-    /* Set by fn_8019B360 for the HOVERING and ZUTTO_HOVERING appear types (1 and 4).
-     * GunBigfootAI's fn_8019D428 and fn_8019D1C8 choose their state by it; the WaitHovering state
-     * clears it when the enemy's IsInBoundary accepts the target and the appear type is 1. */
-    /* 0x2A0 */ bool field_0x2A0;
+     * EggPawn; name inferred). */
+    /* 0x298 */ EnemyWeapon *m_weapon;
+    /* The index of the missile launcher for the next shot (FireMissile), counted 0 to 7 with
+     * wrap-around; ResetMissileSlot rewinds it to the first launcher of its group of four (name
+     * inferred). */
+    /* 0x29C */ unsigned int m_missileIndex;
+    /* Set by fn_8019B360 for APPEAR_HOVERING and APPEAR_ZUTTO_HOVERING. GunBigfootAI's fn_8019D428
+     * and fn_8019D1C8 choose their state by it; WaitHovering clears it when the enemy's
+     * IsInBoundary accepts the target and appearType is APPEAR_HOVERING (name inferred). */
+    /* 0x2A0 */ bool m_hovering;
     /* Set by display event 0x1A; fn_8019B3A8 keeps the hover sound 0x6022 playing while it is set
-     * and clears it every frame. */
-    /* 0x2A1 */ bool field_0x2A1;
-    /* Set by the GunBigfootAI HoverAttack state's Enter and by the GunAttack state's step -1 once
-     * the status component's fn_8017B708 returns true; cleared by both states' Exit. While set, the
-     * node callback fn_8028821C turns the gun towards field_0x2B0. */
-    /* 0x2A2 */ bool field_0x2A2;
-    /* The gun node's angles, eased towards the aim by fn_8028821C. */
-    /* 0x2A4 */ UnkRotation3 field_0x2A4;
-    /* The aim position (fn_80184C20 sets it, fn_802883DC returns it). */
-    /* 0x2B0 */ Vector3 field_0x2B0;
-    /* The hover sound (fn_8019B3A8). */
-    /* 0x2BC */ AudioLoopHandle field_0x2BC;
+     * and clears it every frame (name inferred). */
+    /* 0x2A1 */ bool m_hoverSoundActive;
+    /* Set by the HoverAttack state's Enter and by GunAttack's step -1 once the status
+     * component's fn_8017B708 returns true; cleared by both states' Exit. While set, the node
+     * callback AimGun turns the gun towards m_aimPosition (name inferred). */
+    /* 0x2A2 */ bool m_aiming;
+    /* The gun node's angles, eased towards the aim by AimGun (name inferred). */
+    /* 0x2A4 */ UnkRotation3 m_gunAngles;
+    /* The aim position (SetAimPosition sets it, GetAimPosition returns it; name inferred). */
+    /* 0x2B0 */ Vector3 m_aimPosition;
+    /* The hover sound (fn_8019B3A8; name inferred). */
+    /* 0x2BC */ AudioLoopHandle m_hoverSound;
 };
 CHECK_SIZEOF(GunBigfoot, 0x2DC);
 
@@ -150,6 +179,9 @@ class GunBigfootTask : public EnemyTemplate<GunBigfoot, GunBigfootAI> {
   public:
     GunBigfootTask(Task *parent, SetAdapter *owner);
     virtual ~GunBigfootTask();
+    /* Registers and removes the enemy's data file with the resource manager (names inferred). */
+    static void Initialize();
+    static void Finalize();
     /* Allocates the enemy under task root 14 (name inferred). */
     static void Create(SetAdapter *owner);
     static const char *s_name;

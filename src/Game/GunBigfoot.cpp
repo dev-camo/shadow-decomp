@@ -31,59 +31,57 @@
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 
-extern "C" {
-const char *fn_80287014(UnkParamCursor_800CBC20 *cursor);
-void fn_80286FB4();
-void fn_80286F8C();
-}
-
 namespace GunBigfoot {
 
-/* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
-const UnkEnemyParaEntry_800C9178 lbl_805F82B0[1] = {
+const char *GetGunBigfootParamLabel(UnkParamCursor_800CBC20 *cursor);
+
+/* Parameter groups passed to EnemyParamCommon's slot 0x40 (names inferred; layout from its
+ * readers). */
+const UnkEnemyParaEntry_800C9178 s_waitMotions[1] = {
     {9, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F82B8[1] = {
+const UnkEnemyParaEntry_800C9178 s_waitCrouchingMotions[1] = {
     {1, -1, 1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F82C0[1] = {
+const UnkEnemyParaEntry_800C9178 s_moveMotions[1] = {
     {7, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804F85B0[2] = {
+const UnkEnemyParaEntry_800C9178 s_fallMotions[2] = {
     {3, -1, -1, 10, 2},
     {2, -1, -1, 20, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F82C8[1] = {
+const UnkEnemyParaEntry_800C9178 s_waitHoveringMotions[1] = {
     {4, -1, -1, 10, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F82D0[1] = {
+const UnkEnemyParaEntry_800C9178 s_hoverEndMotions[1] = {
     {1, -1, -1, 60, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F82D8[1] = {
+const UnkEnemyParaEntry_800C9178 s_standUpMotions[1] = {
     {1, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804F85C0[2] = {
+const UnkEnemyParaEntry_800C9178 s_gunAttackMotions[2] = {
     {5, -1, -1, 30, 0},
     {5, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F82E0[1] = {
+const UnkEnemyParaEntry_800C9178 s_hoverAttackMotions[1] = {
     {6, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F82E8[1] = {
+const UnkEnemyParaEntry_800C9178 s_damageMotions[1] = {
     {8, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F82F0[1] = {
+const UnkEnemyParaEntry_800C9178 s_hoverDamageMotions[1] = {
     {4, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F82F8[1] = {
+const UnkEnemyParaEntry_800C9178 s_deadMotions[1] = {
     {8, -1, -1, 10, 0},
 };
-const UnkEnemyParaGroup_800C961C lbl_804F85D0[12] = {
-    {lbl_805F82B0, 1, -3}, {lbl_805F82B8, 1, -3}, {lbl_805F82C0, 1, -3}, {lbl_804F85B0, 2, -3},
-    {lbl_805F82C8, 1, -3}, {lbl_805F82D0, 1, -3}, {lbl_805F82D8, 1, -3}, {lbl_804F85C0, 2, -3},
-    {lbl_805F82E0, 1, -3}, {lbl_805F82E8, 1, -3}, {lbl_805F82F0, 1, -3}, {lbl_805F82F8, 1, -3},
+const UnkEnemyParaGroup_800C961C s_motionGroups[12] = {
+    {s_waitMotions, 1, -3},    {s_waitCrouchingMotions, 1, -3}, {s_moveMotions, 1, -3},
+    {s_fallMotions, 2, -3},    {s_waitHoveringMotions, 1, -3},  {s_hoverEndMotions, 1, -3},
+    {s_standUpMotions, 1, -3}, {s_gunAttackMotions, 2, -3},     {s_hoverAttackMotions, 1, -3},
+    {s_damageMotions, 1, -3},  {s_hoverDamageMotions, 1, -3},   {s_deadMotions, 1, -3},
 };
-const UnkEnemyParaData_8017B8E4 lbl_805F8300 = {lbl_804F85D0, 12};
+const UnkEnemyParaData_8017B8E4 s_motionSequences = {s_motionGroups, 12};
 
 /* The weapon kind of each weapon type (VULCAN, MISSILE), passed to fn_80051C34 and fn_80221BA8. */
 static const int s_weaponKinds[2] = {5, 0x14};
@@ -119,35 +117,45 @@ static GadgetParamInfo s_paramInfo[] = {
     {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
     {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
     {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "AppearType", 0, 0, 4, 0.0f, 0.0f, 0.0f, fn_80287014, 0},
-    {1, "WeaponType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_80287014, 0},
-    {4, "OffsetPos_Y", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_80287014, 0},
+    {1, "AppearType", 0, 0, 4, 0.0f, 0.0f, 0.0f, GetGunBigfootParamLabel, 0},
+    {1, "WeaponType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetGunBigfootParamLabel, 0},
+    {4, "OffsetPos_Y", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetGunBigfootParamLabel, 0},
     {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
 };
 
-GadgetTypeInfo lbl_8054E85C = {
-    "GUN_BIGFOOT", fn_80286FB4, fn_80286F8C, GunBigfootTask::Create, 0, 0, 0x66, 2, 0, 5,
+/* Descriptor for the "GUN_BIGFOOT" gadget type (name inferred). */
+GadgetTypeInfo g_gunBigfootGadgetTypeInfo = {
+    "GUN_BIGFOOT",
+    GunBigfootTask::Initialize,
+    GunBigfootTask::Finalize,
+    GunBigfootTask::Create,
+    0,
+    0,
+    0x66,
+    2,
+    0,
+    5,
     s_paramInfo,
 };
 
-/* Node callback of the gun frame 0xC9E (registered by fn_801919C0 with the enemy as its argument):
- * while field_0x2A2 is set, turns the node towards the aim position field_0x2B0, by at most 45
+/* Node callback of the gun frame 0xC9E (registered by fn_801919C0 with the enemy as its argument;
+ * name inferred): while m_aiming is set, turns the node towards m_aimPosition, by at most 45
  * degrees about the first angle and 0 to -40 degrees about the second; the first stays 0 unless
- * the enemy hovers (field_0x2A0). The stored angles field_0x2A4 ease towards these at the enemy's
+ * the enemy hovers (m_hovering). The stored angles m_gunAngles ease towards these at the enemy's
  * rate (fn_8017C3B0), and the third back to 0. */
-static void fn_8028821C(_stMtnCallbackParam *data) {
+static void AimGun(_stMtnCallbackParam *data) {
     float angleX = 0.0f;
     float angleY = angleX;
     Matrix34 node;
     fn_80016370(&node, data->matrix);
     GunBigfoot *bigfoot = static_cast<GunBigfoot *>(data->argument);
-    if (bigfoot != NULL && bigfoot->field_0x2A2) {
-        Vector3 local(node.Inverse() * bigfoot->fn_802883DC());
+    if (bigfoot != NULL && bigfoot->m_aiming) {
+        Vector3 local(node.Inverse() * bigfoot->GetAimPosition());
         Vector3 direction(local.Normalized());
         Vector2 angles = fn_8040F760(direction);
         angleX = angles.x;
         angleY = angles.y;
-        if (!bigfoot->field_0x2A0) {
+        if (!bigfoot->m_hovering) {
             angleY = 0.0f;
         }
     }
@@ -168,33 +176,33 @@ static void fn_8028821C(_stMtnCallbackParam *data) {
     }
     // The enemy is not tested again here: fn_801919C0 registers the callback with it.
     float rate = fn_8017C3B0(bigfoot);
-    bigfoot->field_0x2A4.y = fn_8012773C(angleY, bigfoot->field_0x2A4.y, rate);
-    bigfoot->field_0x2A4.x = fn_8012773C(angleX, bigfoot->field_0x2A4.x, rate);
-    bigfoot->field_0x2A4.z = fn_8012773C(0.0f, bigfoot->field_0x2A4.z, rate);
+    bigfoot->m_gunAngles.y = fn_8012773C(angleY, bigfoot->m_gunAngles.y, rate);
+    bigfoot->m_gunAngles.x = fn_8012773C(angleX, bigfoot->m_gunAngles.x, rate);
+    bigfoot->m_gunAngles.z = fn_8012773C(0.0f, bigfoot->m_gunAngles.z, rate);
     Matrix34 turn;
     turn.SetIdentity();
-    fn_8001E070(&turn, &bigfoot->field_0x2A4, 1);
+    fn_8001E070(&turn, &bigfoot->m_gunAngles, 1);
     node *= turn;
     fn_800163F4(data->matrix, &node);
 }
 
-GunBigfoot::GunBigfoot() : EnemyWalkerCommon(ENEMY_GUN_BIGFOOT), field_0x298(NULL) {
+GunBigfoot::GunBigfoot() : EnemyWalkerCommon(ENEMY_GUN_BIGFOOT), m_weapon(NULL) {
     m_enemy = this;
-    fn_8019B4BC(&lbl_805F8300);
-    field_0x29C = 0;
-    field_0x2A0 = false;
-    field_0x2A1 = false;
-    field_0x2A2 = false;
-    fn_8040E970(&field_0x2A4);
-    field_0x2B0.Clear();
+    fn_8019B4BC(&s_motionSequences);
+    m_missileIndex = 0;
+    m_hovering = false;
+    m_hoverSoundActive = false;
+    m_aiming = false;
+    fn_8040E970(&m_gunAngles);
+    m_aimPosition.Clear();
 }
 
 GunBigfoot::~GunBigfoot() {
-    if (field_0x298 != NULL) {
-        delete field_0x298;
-        field_0x298 = NULL;
+    if (m_weapon != NULL) {
+        delete m_weapon;
+        m_weapon = NULL;
     }
-    field_0x2BC.Stop();
+    m_hoverSound.Stop();
     if (EnemyDispCommon::field_0x14) {
         _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
         if (motion != 0) {
@@ -210,21 +218,21 @@ void GunBigfoot::fn_8019B35C(SetAdapter *owner) {
 }
 
 unsigned char GunBigfoot::fn_8017B748() {
-    if (field_0x2A0) {
+    if (m_hovering) {
         return 0;
     }
     return EnemyStatusCommon::fn_8017B748();
 }
 
 unsigned char GunBigfoot::fn_8017B770() {
-    if (field_0x2A0) {
+    if (m_hovering) {
         return 0;
     }
     return EnemyStatusCommon::fn_8017B770();
 }
 
 float GunBigfoot::fn_8019B4E0() const {
-    if (field_0x2A0) {
+    if (m_hovering) {
         return 0.0f;
     }
     return EnemyParamCommon::fn_8019B4E0();
@@ -234,18 +242,18 @@ void GunBigfoot::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
     switch (m_setData.appearType) {
-    case 2:
+    case APPEAR_DROP:
         fn_8017C690(this)->y += m_setData.offsetY;
         break;
-    case 1:
-    case 4:
-        field_0x2A0 = true;
+    case APPEAR_HOVERING:
+    case APPEAR_ZUTTO_HOVERING:
+        m_hovering = true;
         break;
     }
 }
 
 void GunBigfoot::fn_801A7FA0() {
-    if (m_setData.appearType == 2 && !IsInBoundary(*m_control->fn_8017C3C8())) {
+    if (m_setData.appearType == APPEAR_DROP && !IsInBoundary(*m_control->fn_8017C3C8())) {
         m_status->fn_8017B718(1);
         m_status->fn_8017B710(0);
     } else {
@@ -265,15 +273,15 @@ void GunBigfoot::fn_801A84DC() {
 void GunBigfoot::fn_801919C0() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
-    unsigned int boneId =
-        resources->GetBoneId(key, m_setData.weaponType != 0 ? PACK_MISSILE : PACK_VULCAN);
+    unsigned int boneId = resources->GetBoneId(
+        key, m_setData.weaponType != WEAPON_VULCAN ? PACK_MISSILE : PACK_VULCAN);
     unsigned int motionId = resources->GetMotionId(key, 10);
     EnemyDispCommon::field_0x14 = fn_802CDB08(
         key, Unk801A35ACDescriptor(s_modelParts[m_setData.weaponType], 2), boneId, motionId);
     if (EnemyDispCommon::field_0x14) {
         _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
         if (motion != 0) {
-            stMtnSetNodeCallback(motion, 0xC9E, fn_8028821C, this);
+            stMtnSetNodeCallback(motion, 0xC9E, AimGun, this);
         }
     }
 }
@@ -284,14 +292,14 @@ void GunBigfoot::fn_8019B3A0() {
 
 void GunBigfoot::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
-    if (field_0x2A1) {
-        if (field_0x2BC.m_owner == NULL) {
-            field_0x2BC = fn_8019A908(this, 0x6022, true);
+    if (m_hoverSoundActive) {
+        if (m_hoverSound.m_owner == NULL) {
+            m_hoverSound = fn_8019A908(this, 0x6022, true);
         }
     } else {
-        field_0x2BC.Stop();
+        m_hoverSound.Stop();
     }
-    field_0x2A1 = false;
+    m_hoverSoundActive = false;
 }
 
 void GunBigfoot::fn_8019B408(EnemyMotionEventArg &event) {
@@ -300,23 +308,23 @@ void GunBigfoot::fn_8019B408(EnemyMotionEventArg &event) {
         // As in EggShadowAndroid, the model's 0x5000 events are assumed to carry a payload.
         const int *data = static_cast<const int *>(event.field_0x4);
         if (data[0] == 2 && data[1] == m_setData.weaponType) {
-            fn_80287AB4();
+            FireWeapon();
         }
     }
 }
 
-void GunBigfoot::fn_80287AB4() {
+void GunBigfoot::FireWeapon() {
     switch (m_setData.weaponType) {
-    case 0:
-        fn_802879A0();
+    case WEAPON_VULCAN:
+        FireVulcan();
         break;
-    case 1:
-        fn_802875D8();
+    case WEAPON_MISSILE:
+        FireMissile();
         break;
     }
 }
 
-void GunBigfoot::fn_802879A0() {
+void GunBigfoot::FireVulcan() {
     Matrix34 *frame = fn_8019448C(0xC9F);
     if (frame) {
         Vector3 position;
@@ -330,8 +338,8 @@ void GunBigfoot::fn_802879A0() {
     }
 }
 
-void GunBigfoot::fn_802875D8() {
-    Matrix34 *frame = fn_8019448C(field_0x29C + 0xCD0);
+void GunBigfoot::FireMissile() {
+    Matrix34 *frame = fn_8019448C(m_missileIndex + 0xCD0);
     if (frame) {
         Vector3 position;
         fn_8040FAA0(&position, frame);
@@ -356,14 +364,14 @@ void GunBigfoot::fn_802875D8() {
                                       position, direction, lbl_805E07A0);
             lbl_8051DDB4.create(&params);
         }
-        if (++field_0x29C >= 8) {
-            field_0x29C = 0;
+        if (++m_missileIndex >= 8) {
+            m_missileIndex = 0;
         }
     }
 }
 
-void GunBigfoot::fn_802875C8() {
-    field_0x29C &= 4;
+void GunBigfoot::ResetMissileSlot() {
+    m_missileIndex &= 4;
 }
 
 bool GunBigfoot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
@@ -385,42 +393,42 @@ bool GunBigfoot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
         fn_8019AA40(this, 0x6021, true);
         return true;
     case 0x1A:
-        field_0x2A1 = true;
+        m_hoverSoundActive = true;
         return true;
     }
     return false;
 }
 
 float GunBigfoot::fn_8019B4E8() const {
-    return m_setData.weaponType <= 0 ? 18.0f : 30.0f;
+    return m_setData.weaponType <= WEAPON_VULCAN ? 18.0f : 30.0f;
 }
 
 int GunBigfoot::fn_8017E14C() const {
-    return field_0x2A0 ? 4 : 0;
+    return m_hovering ? MOTION_WAIT_HOVERING : MOTION_WAIT;
 }
 
 int GunBigfoot::fn_8017EE98() {
-    return 2;
+    return MOTION_MOVE;
 }
 
 int GunBigfoot::fn_8019B4C8() {
-    return 3;
+    return MOTION_FALL;
 }
 
 int GunBigfoot::fn_8018019C() const {
-    return fn_8017B6F8() == 4 ? 5 : 0;
+    return fn_8017B6F8() == MOTION_WAIT_HOVERING ? MOTION_HOVER_END : MOTION_WAIT;
 }
 
 int GunBigfoot::fn_8017FA78() {
-    return 7;
+    return MOTION_GUN_ATTACK;
 }
 
 int GunBigfoot::fn_8019B4D0() const {
-    return field_0x2A0 ? 10 : 9;
+    return m_hovering ? MOTION_HOVER_DAMAGE : MOTION_DAMAGE;
 }
 
 int GunBigfoot::fn_80180C58() const {
-    return field_0x2A0 ? 10 : 11;
+    return m_hovering ? MOTION_HOVER_DAMAGE : MOTION_DEAD;
 }
 
 void GunBigfoot::fn_801A8020(AttackCallbackParam *param) {
@@ -428,7 +436,7 @@ void GunBigfoot::fn_801A8020(AttackCallbackParam *param) {
 }
 
 ScoreId GunBigfoot::GetScoreId() {
-    return m_setData.weaponType <= 0 ? SCORE_GUN_BIGFOOT_A : SCORE_GUN_BIGFOOT_B;
+    return m_setData.weaponType <= WEAPON_VULCAN ? SCORE_GUN_BIGFOOT_A : SCORE_GUN_BIGFOOT_B;
 }
 
 GunBigfootTask::GunBigfootTask(Task *parent, SetAdapter *owner)
@@ -439,25 +447,24 @@ GunBigfootTask::GunBigfootTask(Task *parent, SetAdapter *owner)
 
 GunBigfootTask::~GunBigfootTask() {}
 
-} // namespace GunBigfoot
-
 /* Label callback of the AppearType, WeaponType and OffsetPos_Y entries: the labels of the two
- * types (recording the appear type), the entry's own name for OffsetPos_Y with the DROP appear
- * type, and "MoveWidth" for it with the two hovering types. */
-extern "C" const char *fn_80287014(UnkParamCursor_800CBC20 *cursor) {
+ * types (recording the appear type), the entry's own name for OffsetPos_Y with APPEAR_DROP, and
+ * "MoveWidth" for it with the two hovering types (name inferred). */
+const char *GetGunBigfootParamLabel(UnkParamCursor_800CBC20 *cursor) {
     static int s_appearType = 0;
     switch (cursor->m_index) {
     case 7:
         // m_value indexes the labels unchecked: it assumes the editor keeps the value in range.
         s_appearType = cursor->m_value;
-        return GunBigfoot::s_appearTypeLabels[cursor->m_value];
+        return s_appearTypeLabels[cursor->m_value];
     case 8:
-        return GunBigfoot::s_weaponTypeLabels[cursor->m_value];
+        return s_weaponTypeLabels[cursor->m_value];
     case 9:
-        if (s_appearType == 2) {
+        if (s_appearType == GunBigfoot::APPEAR_DROP) {
             return cursor->m_params[cursor->m_index].name;
         }
-        if (s_appearType == 1 || s_appearType == 4) {
+        if (s_appearType == GunBigfoot::APPEAR_HOVERING ||
+            s_appearType == GunBigfoot::APPEAR_ZUTTO_HOVERING) {
             return "MoveWidth";
         }
         break;
@@ -465,20 +472,22 @@ extern "C" const char *fn_80287014(UnkParamCursor_800CBC20 *cursor) {
     return "";
 }
 
-extern "C" void fn_80286FB4() {
+void GunBigfootTask::Initialize() {
     ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_GUN_BIGFOOT,
                         new ResourceOneFile("enemy/GunBigfootData.one", false));
 }
 
-extern "C" void fn_80286F8C() {
+void GunBigfootTask::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_GUN_BIGFOOT);
 }
 
-void GunBigfoot::GunBigfootTask::Create(SetAdapter *owner) {
+void GunBigfootTask::Create(SetAdapter *owner) {
     new GunBigfootTask(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
 
-bool GunBigfoot::GunBigfoot::fn_801A84AC() {
+bool GunBigfoot::fn_801A84AC() {
     return false;
 }
+
+} // namespace GunBigfoot
