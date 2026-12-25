@@ -85,7 +85,7 @@ void LightDash::fn_802EB454(int) {
     fn_8007792C(m_player->field_0x234);
     float scale = 0.5f * (m_dist / s_searchRange) + 0.5f;
     m_player->field_0x18 *= scale;
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 void LightDash::fn_80072420(CharCommand *) {}

@@ -93,7 +93,7 @@
 #include "Game/CLIGHT.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/UnkSoundList_801D3CC8.h"
+#include "Game/AudioLoopManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkString_8004F888.h"
 #include "Game/GadgetMultiTrigerManager.h"
@@ -202,7 +202,7 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkHolder_802C8390, CreateStatic<UnkHolder_802C8390> >::Instance();
     Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance();
     Singleton<UnkObject_801E5C8C, CreateStatic<UnkObject_801E5C8C> >::Instance();
-    Singleton<UnkSoundList_801D3CC8, CreateStatic<UnkSoundList_801D3CC8> >::Instance();
+    Singleton<AudioLoopManager, CreateStatic<AudioLoopManager> >::Instance();
     AudioManager::Instance();
     UnkTaskGroup_801D0A78::Instance();
     UnkFollowerManagerSingleton_80099954::Instance();

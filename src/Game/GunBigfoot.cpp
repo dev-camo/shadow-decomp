@@ -194,7 +194,7 @@ GunBigfoot::~GunBigfoot() {
         delete field_0x298;
         field_0x298 = NULL;
     }
-    field_0x2BC.fn_801D455C();
+    field_0x2BC.Stop();
     if (EnemyDispCommon::field_0x14) {
         _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
         if (motion != 0) {
@@ -285,11 +285,11 @@ void GunBigfoot::fn_8019B3A0() {
 void GunBigfoot::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (field_0x2A1) {
-        if (field_0x2BC.field_0x0 == NULL) {
+        if (field_0x2BC.m_owner == NULL) {
             field_0x2BC = fn_8019A908(this, 0x6022, true);
         }
     } else {
-        field_0x2BC.fn_801D455C();
+        field_0x2BC.Stop();
     }
     field_0x2A1 = false;
 }

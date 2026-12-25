@@ -86,7 +86,7 @@ FootingBreak::FootingBreak(Task *parent, SetAdapter *owner)
 }
 
 FootingBreak::~FootingBreak() {
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 extern "C" void fn_80262DF0(void) {
@@ -273,7 +273,7 @@ void FootingBreak::SetState(int state) {
     switch (m_state) {
     case 3:
     case 5:
-        m_sound.fn_801D455C();
+        m_sound.Stop();
         break;
     }
 
@@ -289,7 +289,7 @@ void FootingBreak::SetState(int state) {
 
     case 3:
         m_timer = 0.0f;
-        m_sound = fn_801D3E58(0x773D, &m_charInfo->m_position, this);
+        m_sound = PlayLoopAt(0x773D, &m_charInfo->m_position, this);
         break;
 
     case 4: {
@@ -308,7 +308,7 @@ void FootingBreak::SetState(int state) {
 
     case 5:
         m_timer = 0.0f;
-        m_sound = fn_801D3E58(0x773D, &m_charInfo->m_position, this);
+        m_sound = PlayLoopAt(0x773D, &m_charInfo->m_position, this);
         break;
 
     case 7:

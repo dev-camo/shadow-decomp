@@ -29,7 +29,7 @@
 #include "Game/Singleton.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8012773C.h"
 #include "Game/fn_801A1FA0.h"
@@ -250,11 +250,11 @@ extern "C" void fn_8019A954(Enemy *enemy, int id, bool flag) {
     }
 }
 
-extern "C" UnkSoundHandle_801D3DC8 fn_8019A908(Enemy *enemy, u16 id, bool flag) {
+extern "C" AudioLoopHandle fn_8019A908(Enemy *enemy, u16 id, bool flag) {
     if (flag) {
-        return fn_801D3C38(id, &enemy->m_charInfo->m_position, enemy);
+        return PlayLoopFollowingByTable(id, &enemy->m_charInfo->m_position, enemy);
     }
-    return fn_801D3EF0(id, enemy);
+    return PlayLoop(id, enemy);
 }
 
 extern "C" const char *fn_8019A8F4(int index) {

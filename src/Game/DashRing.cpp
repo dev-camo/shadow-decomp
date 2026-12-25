@@ -112,13 +112,13 @@ DashRing::DashRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         ColliDetectCallback(boost::bind(&DashRing::OnCollision, this, _1));
     ReadOwner(m_owner);
     UpdateModelMatrix();
-    m_sound = fn_801D3DC8(0xE011, &m_charInfo->m_position, this);
+    m_sound = PlayLoopFollowing(0xE011, &m_charInfo->m_position, this);
     m_handle = fn_801695B8();
 }
 
 DashRing::~DashRing() {
     fn_8016952C(m_handle);
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 void DashRing::UpdateBody(float dt) {

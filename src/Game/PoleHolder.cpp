@@ -144,7 +144,7 @@ FallingStoneHard::FallingStoneHard(SetAdapter *owner, StonePole *pole, u32 index
 }
 
 FallingStoneHard::~FallingStoneHard() {
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 void FallingStoneHard::UpdateAttachments() {
@@ -152,8 +152,8 @@ void FallingStoneHard::UpdateAttachments() {
         fn_800CCE38(m_object.get(), m_charInfo->m_position);
     }
 
-    if (m_pole->m_holder->GetParams()->type == 1 && m_sound.field_0x0 != 0) {
-        m_sound.fn_800CCE14(&m_charInfo->m_position);
+    if (m_pole->m_holder->GetParams()->type == 1 && m_sound.m_owner != 0) {
+        m_sound.SetPosition(&m_charInfo->m_position);
     }
 }
 
@@ -191,7 +191,7 @@ void FallingStoneHard::OnFallStart() {
 
 void FallingStoneHard::OnFallEnd() {
     if (m_pole->m_holder->GetParams()->type == 1) {
-        m_sound = fn_801D3DC8(0x7334, &m_charInfo->m_position, this);
+        m_sound = PlayLoopFollowing(0x7334, &m_charInfo->m_position, this);
     }
 }
 

@@ -30,17 +30,17 @@ void SoundBase::fn_802DBD1C(const UnkSoundTable_805F8F90 *table, int index) {
     fn_802DBBE0(&table->field_0x4[index], 0);
 }
 
-UnkSoundHandle_801D3DC8 SoundBase::fn_802DBC8C(const UnkSoundTable_805F8F90 *table, int index,
-                                               void *owner) {
+AudioLoopHandle SoundBase::fn_802DBC8C(const UnkSoundTable_805F8F90 *table, int index,
+                                       void *owner) {
     const UnkSoundEntry_805020F8 *entry = &table->field_0x4[index];
     if (entry->field_0x0 != 0 && entry->field_0x10 >= 0) {
         u16 id = entry->field_0x10;
         if (entry->field_0xC > 0) {
             id = id + (field_0x30++ & entry->field_0xC);
         }
-        return fn_801D3EF0(id, owner);
+        return PlayLoop(id, owner);
     }
-    return UnkSoundHandle_801D3DC8();
+    return AudioLoopHandle();
 }
 
 /* The sound id is truncated to 16 bits. For an entry with a positive field_0xC, field_0x30 is

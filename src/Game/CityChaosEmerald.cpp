@@ -35,11 +35,11 @@ CityChaosEmerald::CityChaosEmerald(Task *parent, SetAdapter *owner) : Gadget(par
 
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    m_sound = fn_801D3E58(0x712E, &m_charInfo->m_position, this);
+    m_sound = PlayLoopAt(0x712E, &m_charInfo->m_position, this);
 }
 
 CityChaosEmerald::~CityChaosEmerald() {
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 extern "C" void fn_800DFDD0(void) {

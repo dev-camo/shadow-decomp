@@ -13,7 +13,7 @@
 #include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
@@ -101,7 +101,7 @@ class VacuumEgg : public Weapon::WeaponVacuumBase {
     /* 0x60 */ bool m_hidden;
     /* 0x64 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x6C */ float m_cooldown;
-    /* 0x70 */ UnkSoundHandle_801D3DC8 m_soundHandle;
+    /* 0x70 */ AudioLoopHandle m_soundHandle;
     /* 0x8C */ Vector3 m_muzzlePos;
 };
 CHECK_SIZEOF(VacuumEgg, 0x98);
@@ -149,7 +149,7 @@ VacuumEgg::~VacuumEgg() {
     if (!m_effect.expired()) {
         m_effect.lock()->RequestStop();
     }
-    m_soundHandle.fn_801D455C();
+    m_soundHandle.Stop();
 }
 
 /* Preconditions: whenever field_0x1C is non-null, frame 0 (field_0x1C->GetFrameMatrix(0)) must be
@@ -237,14 +237,14 @@ void VacuumEgg::fn_80239CEC() {
     Weapon::WeaponVacuumBase::fn_80239CEC();
     StartEffect();
     m_cooldown = 0.0f;
-    m_soundHandle.fn_801D455C();
-    m_soundHandle = fn_801D3DC8(0xE02A, &m_muzzlePos, this);
+    m_soundHandle.Stop();
+    m_soundHandle = PlayLoopFollowing(0xE02A, &m_muzzlePos, this);
 }
 
 void VacuumEgg::fn_80239CAC() {
     Weapon::WeaponVacuumBase::fn_80239CAC();
     StopEffect();
-    m_soundHandle.fn_801D455C();
+    m_soundHandle.Stop();
 }
 
 void VacuumEgg::fn_80239C8C(int count) {

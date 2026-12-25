@@ -89,7 +89,7 @@ BreakableOrnament::BreakableOrnament(Task *parent, SetAdapter *owner, const char
 }
 
 BreakableOrnament::~BreakableOrnament() {
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 void BreakableOrnament::UpdateBody(float dt) {
@@ -138,7 +138,7 @@ void BreakableOrnament::UpdateBody(float dt) {
             Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
 
             position += m_charInfo->m_position;
-            m_sound = fn_801D3E58(static_cast<u16>(record->field_0x8), &position, this);
+            m_sound = PlayLoopAt(static_cast<u16>(record->field_0x8), &position, this);
         }
         break;
     }
@@ -170,7 +170,7 @@ void BreakableOrnament::UpdateBody(float dt) {
     case 2:
         StartCrashEffect();
         m_target.reset();
-        m_sound.fn_801D455C();
+        m_sound.Stop();
         if (!ShowBrokenModel()) {
             fn_8015A794(this);
             Finish();
@@ -230,7 +230,7 @@ void BreakableOrnament::ResetFromOwner(SetAdapter *owner) {
 
     if (m_modelIndex != previousModelIndex) {
         m_target.reset();
-        m_sound.fn_801D455C();
+        m_sound.Stop();
         m_model->fn_80161880();
         m_model->fn_801604FC();
         m_model->fn_80162804();
@@ -432,7 +432,7 @@ bool BreakableOrnament::ShowBrokenModel() {
             Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
 
             position += m_charInfo->m_position;
-            m_sound = fn_801D3E58(static_cast<u16>(record->field_0x8), &position, this);
+            m_sound = PlayLoopAt(static_cast<u16>(record->field_0x8), &position, this);
         }
         return true;
     }

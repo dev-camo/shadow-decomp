@@ -107,8 +107,8 @@ PowerDeviceCage::PowerDeviceCage(Task *parent, SetAdapter *owner)
 }
 
 PowerDeviceCage::~PowerDeviceCage() {
-    m_state0Sound.fn_801D455C();
-    m_state1Sound.fn_801D455C();
+    m_state0Sound.Stop();
+    m_state1Sound.Stop();
 }
 
 void PowerDeviceCage::UpdateBody(float dt) {
@@ -175,11 +175,11 @@ void PowerDeviceCage::ExitState(int state) {
     case 1:
         m_model->fn_801604FC();
         m_target.reset();
-        m_state1Sound.fn_801D455C();
+        m_state1Sound.Stop();
         break;
 
     case 0:
-        m_state0Sound.fn_801D455C();
+        m_state0Sound.Stop();
         break;
     }
 }
@@ -205,12 +205,12 @@ void PowerDeviceCage::EnterState(int state) {
             m_target->PlayRefExternal(0);
         }
 
-        m_state1Sound = fn_801D3E58(0x733A, &m_charInfo->m_position, this);
+        m_state1Sound = PlayLoopAt(0x733A, &m_charInfo->m_position, this);
         m_object.reset();
         break;
 
     case 0: {
-        m_state0Sound = fn_801D3E58(0x7338, &m_charInfo->m_position, this);
+        m_state0Sound = PlayLoopAt(0x7338, &m_charInfo->m_position, this);
         m_object = fn_802B4254(MISSION_DARK, 0);
         fn_802B4498(m_object.get(), s_objectFarDistance);
         fn_802B4510(m_object.get(), 1);

@@ -4,7 +4,7 @@
 #include "Game/BkWingLargeAI.h"
 #include "Game/EnemyTemplate.h"
 #include "Game/FlyerCommonBase.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "layout_check.h"
 
 class Task;
@@ -64,7 +64,7 @@ class BkWingLargeBase : public FlyerCommonBase {
 
     /* 0x310 */ UnkBkWingLargeSetData_80190770 m_setData;
     /* The wing sound, played while the byte at 0x30C is set. */
-    /* 0x34C */ UnkSoundHandle_801D3DC8 m_wingSound;
+    /* 0x34C */ AudioLoopHandle m_wingSound;
 };
 CHECK_SIZEOF(BkWingLargeBase, 0x36C);
 

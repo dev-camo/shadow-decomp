@@ -37,7 +37,7 @@ Unk803142C0::~Unk803142C0() {
     for (int i = 2; i >= 0; i--) {
         delete field_0x24[i];
     }
-    field_0x38.fn_801D455C();
+    field_0x38.Stop();
 }
 
 Unk803141C4::Unk803141C4() {
@@ -136,7 +136,7 @@ void Unk803142C0::fn_80313CC0() {
         field_0x20 = 1;
         break;
     case 1:
-        field_0x38.fn_801D455C();
+        field_0x38.Stop();
         fn_80313F80();
         ChooseSlots();
         fn_80313C34();
@@ -144,11 +144,11 @@ void Unk803142C0::fn_80313CC0() {
         field_0x20 = 2;
         /* Falls through to case 2 in the same call (the original has no break here). */
     case 2:
-        if (field_0x38.field_0x0 == 0) {
+        if (field_0x38.m_owner == 0) {
             field_0x38 = m_mech->GetField0xFC()->fn_80336AE4(0x7F31);
         }
         if (field_0x54 == 0) {
-            field_0x38.fn_801D455C();
+            field_0x38.Stop();
             field_0x1C = 1.0f;
             field_0x20 = 3;
         }

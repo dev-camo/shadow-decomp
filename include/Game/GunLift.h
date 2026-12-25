@@ -11,7 +11,7 @@
 #include "Game/TVehicleBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -154,8 +154,8 @@ class GunLift : public TVehicleBase {
     /* 0x16C */ float m_shotTimer;
     /* The world matrix of the gun. */
     /* 0x170 */ Matrix34 m_gunMatrix;
-    /* 0x1A0 */ UnkSoundHandle_801D3DC8 m_moveSound;
-    /* 0x1BC */ UnkSoundHandle_801D3DC8 m_accelerateSound;
+    /* 0x1A0 */ AudioLoopHandle m_moveSound;
+    /* 0x1BC */ AudioLoopHandle m_accelerateSound;
     /* Created with fn_8034DF48(2, -2) at each shot, after the previous one is passed to
      * fn_8034DB60. */
     /* 0x1D8 */ boost::weak_ptr<Vibration::RequestHandle> m_shotObject;

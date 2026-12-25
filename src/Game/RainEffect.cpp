@@ -16,7 +16,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_random.h"
@@ -69,7 +69,7 @@ class RainEffect : public Gadget {
     /* 0x58 */ s32 m_state; /* 1 while the probe touches the camera's position, otherwise 0 */
     /* 0x5C */ RainEffectParams m_params;
     /* 0x68 */ float m_timer; /* seconds until the next sound (inferred) */
-    /* 0x6C */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x6C */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF(RainEffect, 0x88);
 
@@ -92,7 +92,7 @@ RainEffect::RainEffect(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
 }
 
 RainEffect::~RainEffect() {
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 extern "C" void fn_800D525C(void) {
@@ -111,7 +111,7 @@ void RainEffect::UpdateBody(float dt) {
     if (WorldSingleton::Instance()->fn_800C5878(&sphere, m_probe, 0)) {
         if (m_state == 0) {
             m_model->fn_8016271C();
-            m_sound = fn_801D3EF0(0x733E, this);
+            m_sound = PlayLoop(0x733E, this);
             m_timer = fn_8040EC80(3.0f, 6.0f);
             m_state = 1;
         } else {
@@ -126,7 +126,7 @@ void RainEffect::UpdateBody(float dt) {
         }
     } else if (m_state == 1) {
         m_model->fn_80162790();
-        m_sound.fn_801D455C();
+        m_sound.Stop();
         m_state = 0;
     }
 

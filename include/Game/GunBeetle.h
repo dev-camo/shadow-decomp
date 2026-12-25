@@ -4,7 +4,7 @@
 #include "Game/FlyerCommonBase.h"
 #include "Game/EffectElement.h"
 #include "Game/EnemyWeapon.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "boost/weak_ptr.hpp"
 #include "Game/GunBeetleAI.h"
 #include "Game/EnemyTemplate.h"
@@ -127,9 +127,9 @@ class GunBeetleBase : public FlyerCommonBase {
     /* 0x35C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     // ActionType 1 cycle: 0 start, 1 waiting, 2 discharging (names inferred).
     /* 0x364 */ int m_sparkState;
-    /* 0x368 */ float m_sparkTimer; // counts down the SparkWait or SparkDischarge time
-    /* 0x36C */ UnkSoundHandle_801D3DC8 m_flySound;   // sound 0x6036, started by the update
-    /* 0x388 */ UnkSoundHandle_801D3DC8 m_sparkSound; // sound 0x603A, while discharging
+    /* 0x368 */ float m_sparkTimer;           // counts down the SparkWait or SparkDischarge time
+    /* 0x36C */ AudioLoopHandle m_flySound;   // sound 0x6036, started by the update
+    /* 0x388 */ AudioLoopHandle m_sparkSound; // sound 0x603A, while discharging
 };
 CHECK_SIZEOF(GunBeetleBase, 0x3A8);
 

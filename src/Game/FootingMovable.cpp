@@ -82,7 +82,7 @@ FootingMovable::FootingMovable(Task *parent, SetAdapter *owner) : Gadget(parent,
 }
 
 FootingMovable::~FootingMovable() {
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 void FootingMovable::UpdateWaitSwitch(float dt) {
@@ -483,7 +483,7 @@ void FootingMovable::MovePause(float dt) {
 void FootingMovable::UpdateSound(float dt) {
     if (m_flags.Test(FLAG_SOUND)) {
         if (m_flags.Test(FLAG_SOUND_START)) {
-            m_sound.fn_801D455C();
+            m_sound.Stop();
             m_lastPosition = m_charInfo->m_position;
             m_flags.Reset(FLAG_SOUND_START);
         } else {
@@ -494,11 +494,11 @@ void FootingMovable::UpdateSound(float dt) {
             }
 
             if (m_charInfo->field_0x18.Length() > s_moveSoundSpeed) {
-                if (m_sound.field_0x0 == 0) {
-                    m_sound = fn_801D3C38(m_moveSound, &m_charInfo->m_position, this);
+                if (m_sound.m_owner == 0) {
+                    m_sound = PlayLoopFollowingByTable(m_moveSound, &m_charInfo->m_position, this);
                 }
-            } else if (m_sound.field_0x0 != 0) {
-                m_sound.fn_801D455C();
+            } else if (m_sound.m_owner != 0) {
+                m_sound.Stop();
             }
 
             m_lastPosition = m_charInfo->m_position;

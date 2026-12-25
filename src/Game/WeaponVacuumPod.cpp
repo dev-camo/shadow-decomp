@@ -7,19 +7,18 @@
  *   non-null field_0x1C with a valid frame 0 matrix (field_0x1C->GetFrameMatrix(0)).
  * - m_muzzlePos is default-constructed with unset components and populated by Update; Update must
  *   populate m_muzzlePos before any sound path (fn_80239CEC, fn_80239C8C, PlayShootEffects) reads
- *   or binds it. fn_80239CEC passes &m_muzzlePos to fn_801D3DC8, which borrows it for the looping
- *   sound until m_soundHandle.fn_801D455C() removes the handle (called by fn_80239CAC, fn_80239CEC
+ *   or binds it. fn_80239CEC passes &m_muzzlePos to PlayLoopFollowing, which borrows it for the
+ *   looping sound until m_soundHandle.Stop() removes the handle (called by fn_80239CAC, fn_80239CEC
  *   before re-binding, and ~VacuumPod).
- * - fn_80239C8C and PlayShootEffects require a live sound manager from
- *   AudioManager::Instance().
+ * - fn_80239C8C and PlayShootEffects require a live sound manager from AudioManager::Instance().
  * - StartEffect and PlayShootEffects pass m_owner to fn_8005E468 / fn_8005E418, whose time-scale
  *   storage is borrowed from the locked owner's field_0x60 + 1 (or
  *   lbl_8057D6A0.field_0xC.field_0x10 when expired).
  * - In Update, a non-expired targetWeak from fn_80239604 must not expire before lock(), and any
  *   non-null value locked from WeaponBase::field_0x4 must point to a Weapon::WeaponVacuumBase
  *   (static_pointer_cast does not check the type; an empty pointer is passed on as empty).
- * - Locked m_effect shared_ptrs in Update, StartEffect, StopEffect, and ~VacuumPod are
- *   dereferenced without a null check after !m_effect.expired(). */
+ * - Locked m_effect shared_ptrs in Update, StartEffect, StopEffect, and ~VacuumPod are dereferenced
+ *   without a null check after !m_effect.expired(). */
 #include <cstdio>
 
 #include "Game/CharInfo.h"
@@ -29,7 +28,7 @@
 #include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
@@ -70,7 +69,7 @@ class VacuumPod : public WeaponVacuumBase {
     /* 0x58 */ bool m_hidden;
     /* 0x5C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x64 */ float m_cooldown;
-    /* 0x68 */ UnkSoundHandle_801D3DC8 m_soundHandle;
+    /* 0x68 */ AudioLoopHandle m_soundHandle;
     /* 0x84 */ Vector3 m_muzzlePos;
 };
 CHECK_SIZEOF(Weapon::VacuumPod, 0x90);
@@ -129,7 +128,7 @@ VacuumPod::~VacuumPod() {
     if (!m_effect.expired()) {
         m_effect.lock()->RequestStop();
     }
-    m_soundHandle.fn_801D455C();
+    m_soundHandle.Stop();
 }
 
 void VacuumPod::Update(float dt) {
@@ -205,15 +204,15 @@ void VacuumPod::fn_80239CEC() {
     StartEffect();
     m_cooldown = 0.0f;
     field_0x1C->fn_80063258(2);
-    m_soundHandle.fn_801D455C();
-    m_soundHandle = fn_801D3DC8(0x2024, &m_muzzlePos, this);
+    m_soundHandle.Stop();
+    m_soundHandle = PlayLoopFollowing(0x2024, &m_muzzlePos, this);
 }
 
 void VacuumPod::fn_80239CAC() {
     WeaponVacuumBase::fn_80239CAC();
     StopEffect();
     field_0x1C->fn_80063258(0);
-    m_soundHandle.fn_801D455C();
+    m_soundHandle.Stop();
 }
 
 void VacuumPod::fn_80239C8C(int count) {

@@ -25,7 +25,7 @@
 #include "Game/UnkModelAtomicState.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
@@ -90,7 +90,7 @@ class PowerDeviceNaked : public Gadget {
     /* 0x68 */ UnkBitFlags_80014E04 m_flags;
     /* 0x6C */ PowerDeviceNakedParams m_params;
     /* 0x70 */ u8 m_tag; /* copied from the owner; passed to fn_8016907C */
-    /* 0x74 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x74 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF(PowerDeviceNaked, 0x90);
 
@@ -188,7 +188,7 @@ PowerDeviceNaked::PowerDeviceNaked(Task *parent, SetAdapter *owner)
 }
 
 PowerDeviceNaked::~PowerDeviceNaked() {
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 void PowerDeviceNaked::UpdateBody(float dt) {
@@ -307,7 +307,7 @@ void PowerDeviceNaked::EnterState(int state) {
         fn_802B4498(m_object2.get(), s_object2FarDistance);
         fn_802B4510(m_object2.get(), 1);
         UpdateModelMatrix();
-        m_sound = fn_801D3E58(0x7339, &m_charInfo->m_position, this);
+        m_sound = PlayLoopAt(0x7339, &m_charInfo->m_position, this);
         m_target = fn_80166AF4();
 
         {
@@ -330,7 +330,7 @@ void PowerDeviceNaked::EnterState(int state) {
 
         m_coreModel->fn_80161880();
         m_coreModel->fn_801604FC();
-        m_sound.fn_801D455C();
+        m_sound.Stop();
         m_object->ClearFlags(1);
         m_object2.reset();
         UpdateModelMatrix();

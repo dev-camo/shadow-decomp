@@ -54,7 +54,7 @@ ArtWork::Ornament::Ornament(Task *parent, SetAdapter *owner, const char *fileNam
 
 ArtWork::Ornament::~Ornament() {
     m_target.reset();
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 void ArtWork::Ornament::UpdateBody(float dt) {
@@ -81,7 +81,7 @@ void ArtWork::Ornament::UpdateBody(float dt) {
         if (record != 0) {
             Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
             position += m_charInfo->m_position;
-            m_sound = fn_801D3E58(static_cast<u16>(record->field_0x8), &position, this);
+            m_sound = PlayLoopAt(static_cast<u16>(record->field_0x8), &position, this);
         }
         break;
     }
@@ -119,7 +119,7 @@ void ArtWork::Ornament::ResetFromOwner(SetAdapter *owner) {
     if (m_model.get() != 0) {
         if (m_params.model != previousModel) {
             m_target.reset();
-            m_sound.fn_801D455C();
+            m_sound.Stop();
             m_model->fn_80161880();
             m_model->fn_801604FC();
             m_model->fn_80162804();

@@ -83,7 +83,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
 
     if (m_data->m_flags.Test(0)) {
         m_effect = fn_80168C48(&m_charInfo->m_position, &s_effectDirection, 0x1E);
-        m_sound = fn_801D3E58(0x7430, &m_charInfo->m_position, this);
+        m_sound = PlayLoopAt(0x7430, &m_charInfo->m_position, this);
 
         boost::shared_ptr<CharaColliAttack> attack(
             WorldSingleton::Instance()->fn_800C42D0(m_probe).lock());
@@ -121,7 +121,7 @@ GiantLantern::~GiantLantern() {
         m_effect.reset();
     }
 
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 extern "C" void fn_80236D10(void) {}
@@ -139,7 +139,7 @@ void GiantLantern::UpdateBody(float dt) {
         }
 
         AudioManager::Instance()->Play(0x7431, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-        m_sound = fn_801D3E58(0x7430, &m_charInfo->m_position, this);
+        m_sound = PlayLoopAt(0x7430, &m_charInfo->m_position, this);
 
         {
             boost::shared_ptr<CharaColliAttack> attack(

@@ -8,7 +8,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/PathCtrl.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -165,8 +165,8 @@ class FootingMovable : public Gadget {
      * and clears FLAG_SOUND_START. Later calls set the character info's velocity (field_0x18) to
      * the zero vector when fn_8000A950 accepts dt as 0, otherwise to the movement since the last
      * call divided by dt. When its length is above 0.5, they request m_moveSound on the character
-     * info's position (fn_801D3C38) into m_sound unless m_sound's owner word is set; otherwise
-     * they stop m_sound when its owner word is set. Then they keep the position. */
+     * info's position (PlayLoopFollowingByTable) into m_sound unless it has an owner; otherwise
+     * they stop m_sound when it has one. Then they keep the position. */
     void UpdateSound(float dt);
 
     /* The states' updates (see State); each takes the update's time step. */
@@ -214,7 +214,7 @@ class FootingMovable : public Gadget {
     /* 0xF0 */ s32 m_comId;          /* the owner's com id (fn_800C9E50) */
     /* 0xF4 */ int m_probeFlags[16]; /* the probe words that OnCommand keeps */
     /* 0x134 */ u16 m_moveSound;     /* the sound id that UpdateSound requests */
-    /* 0x138 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x138 */ AudioLoopHandle m_sound;
     /* 0x154 */ Vector3 m_lastPosition; /* the position at the last sound update */
     /* The time that the sync types add the float that the character info's field_0x60 points to
      * at every update; it starts at the float at 0x94 of lbl_8057D6A0. */

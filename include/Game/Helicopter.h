@@ -8,7 +8,7 @@
 #include "Game/Target.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -184,7 +184,7 @@ class Helicopter : public Gadget {
     /* 0x58 */ boost::shared_ptr<GadgetCharCollision> m_barHandleA;
     /* 0x60 */ boost::shared_ptr<GadgetCharCollision> m_barHandleB;
     /* 0x68 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_effectTarget;
-    /* 0x70 */ UnkSoundHandle_801D3DC8 m_sound;        /* sound 0x713B */
+    /* 0x70 */ AudioLoopHandle m_sound;                /* sound 0x713B */
     /* 0x8C */ boost::shared_ptr<Target> m_target;     /* at the position */
     /* 0x94 */ boost::shared_ptr<Target> m_barTargetA; /* at the centre of bar A */
     /* 0x9C */ boost::shared_ptr<Target> m_barTargetB; /* at the centre of bar B */

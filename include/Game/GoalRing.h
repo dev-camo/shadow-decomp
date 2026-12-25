@@ -6,7 +6,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -53,7 +53,7 @@ class GoalRing : public Gadget {
     /* 0x44 */ s32 m_color;                                             /* the parameter "color" */
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* fn_8015D794 id 0x8E */
     /* 0x50 */ boost::weak_ptr<Effect::System::EffectElement> m_colorEffect;
-    /* 0x58 */ UnkSoundHandle_801D3DC8 m_sound; /* sound 0xE00D */
+    /* 0x58 */ AudioLoopHandle m_sound; /* sound 0xE00D */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(GoalRing, 0x78);

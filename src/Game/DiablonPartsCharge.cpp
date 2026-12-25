@@ -32,7 +32,7 @@ Charge::~Charge() {
     if (!m_levelEffect.expired()) {
         m_levelEffect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
     }
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 /* m_diablon, its m_params and m_effect must be live, and the diablon's field_0xD0 must be in 0 to
@@ -49,8 +49,8 @@ void Charge::Update(float dt) {
             UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
             manager->EntryMessage(m_diablon->m_params->field_0xB8, 0, 1, 0);
         }
-        if (m_sound.field_0x0 == 0) {
-            m_sound = fn_801D3DC8(0x7E2E, &m_diablon->m_position, this);
+        if (m_sound.m_owner == 0) {
+            m_sound = PlayLoopFollowing(0x7E2E, &m_diablon->m_position, this);
         }
         m_timer += dt;
         if (m_timer >= m_diablon->m_params->field_0x04) {
@@ -64,8 +64,8 @@ void Charge::Update(float dt) {
                                                SE_OPTION_POSITION);
             }
         }
-    } else if (m_sound.field_0x0 != 0) {
-        m_sound.fn_801D455C();
+    } else if (m_sound.m_owner != 0) {
+        m_sound.Stop();
     }
 
     s32 level = m_diablon->field_0xD0;

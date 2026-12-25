@@ -265,11 +265,11 @@ Tornado::Tornado(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model->fn_801609F8("TornadoMtn");
     UpdateModelMatrix();
 
-    m_sound = fn_801D3E58(0x732E, &m_charInfo->m_position, this);
+    m_sound = PlayLoopAt(0x732E, &m_charInfo->m_position, this);
 }
 
 Tornado::~Tornado() {
-    m_sound.fn_801D455C();
+    m_sound.Stop();
     fn_801DCCF4(CharInfoTableSingleton::Instance(), m_charInfo);
 }
 

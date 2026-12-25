@@ -2,7 +2,7 @@
 #define GAME_PLAYERBEHAVIORLIGHTDASH_H
 
 #include "Game/PlayerBehavior.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -81,9 +81,9 @@ class LightDash : public Behavior {
     /* 0x3C */ float m_dist;
 #if !defined(VERSION_GUPE8P)
     /* 0x40 */ float m_stuckTimer;
-    /* 0x44 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x44 */ AudioLoopHandle m_sound;
 #else
-    /* 0x40 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x40 */ AudioLoopHandle m_sound;
 #endif
 };
 #if !defined(VERSION_GUPE8P)

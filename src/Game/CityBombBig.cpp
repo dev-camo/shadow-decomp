@@ -79,11 +79,11 @@ CityBombBig::CityBombBig(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     }
     m_target->PlayExternal(1);
 
-    m_sound = fn_801D3E58(0x714A, &m_charInfo->m_position, this);
+    m_sound = PlayLoopAt(0x714A, &m_charInfo->m_position, this);
 }
 
 CityBombBig::~CityBombBig() {
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 extern "C" void fn_802F37C0(void) {
@@ -105,7 +105,7 @@ void CityBombBig::UpdateBody(float dt) {
     case STATE_ARMED:
         if (m_stateFlags.Test(0)) {
             m_target->fn_80166E84(1);
-            m_sound.fn_801D455C();
+            m_sound.Stop();
             m_target->PlayExternal(2);
             AudioManager::Instance()->Play(0x7131, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             AudioManager::Instance()->Play(0x7132, &m_charInfo->m_position, 0, SE_OPTION_POSITION);

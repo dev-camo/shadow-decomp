@@ -5,7 +5,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -37,7 +37,7 @@ class CityChaosEmerald : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model; /* CITYCHAOSEMERALD.BIN */
     /* 0x40 */ s32 m_comId;                                /* the owner's com id (fn_800C9E50) */
-    /* 0x44 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x44 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF(CityChaosEmerald, 0x60);
 

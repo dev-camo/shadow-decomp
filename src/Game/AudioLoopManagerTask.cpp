@@ -1,105 +1,93 @@
 /* Game/AudioLoopManagerTask.cpp (file name inferred from its class, whose type name is
- * AudioLoopManagerTask): the list of sound handles (UnkSoundList_801D3CC8), the task that passes
- * them to the sound manager every frame, and the functions that store handles in the list.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first); each template function the list emits follows the first function that uses it. In the
- * original object UnkSoundHandle_801D3DC8::fn_801D455C comes after the list's constructor,
- * followed by the list's remaining template functions. */
+ * AudioLoopManagerTask): AudioLoopManager with the handles of the sound effects that go on, the
+ * task that plays them again every frame, and the functions that start them. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first); each template
+ * function the list emits follows the first function that uses it. In the original object
+ * AudioLoopHandle::Stop comes after the constructor of the manager, followed by the list's
+ * remaining template functions. */
 #include "Game/AudioLoopManagerTask.h"
-#include "Game/Singleton.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
-#include "Game/UnkSoundList_801D3CC8.h"
+#include "Game/AudioLoopHandle.h"
+#include "Game/AudioLoopManager.h"
 #include "Game/AudioManager.h"
 
-using Sonicteam::System::CreateStatic;
-using Sonicteam::System::Singleton;
-
-/* Removes the stored handle equal to this one when this one has an owner (nothing is removed when
- * none is equal), then clears every field but the position copy, which Vector3::Clear resets. */
-void UnkSoundHandle_801D3DC8::fn_801D455C() {
-    if (field_0x0) {
-        Singleton<UnkSoundList_801D3CC8, CreateStatic<UnkSoundList_801D3CC8> >::Instance()
-            ->fn_801D4110(*this);
+void AudioLoopHandle::Stop() {
+    if (m_owner) {
+        AudioLoopManager::Instance()->Remove(*this);
     }
 
-    field_0x0 = 0;
-    field_0x4 = 0;
-    field_0x6 = 0;
-    field_0x8 = 0;
-    field_0xA = 0;
-    field_0xB = 0;
-    field_0x18 = 0;
-    field_0xC.Clear();
+    m_owner = 0;
+    m_id = 0;
+    m_serial = 0;
+    m_option = 0;
+    m_volume = 0;
+    m_flags = 0;
+    m_followedPosition = 0;
+    m_position.Clear();
 }
 
-UnkSoundList_801D3CC8::UnkSoundList_801D3CC8() {
-    field_0x0 = 0;
-    field_0x10 = 0;
-    field_0x4.clear();
+AudioLoopManager::AudioLoopManager() {
+    m_nextSerial = 0;
+    m_count = 0;
+    m_handles.clear();
 }
 
-UnkSoundList_801D3CC8::~UnkSoundList_801D3CC8() {
-    field_0x10 = 0;
+AudioLoopManager::~AudioLoopManager() {
+    m_count = 0;
 }
 
-/* Bit 0x1 of a handle's field_0xB selects a position, and bit 0x4 the kept pointer over the copy;
- * a handle without bit 0x1 is passed with a null position. The handle is read through a reference
- * to const: otherwise the compiler sign-extends field_0xA in front of each call, while the original
- * passes the byte as it is (USA (GUPE8P) 0x801D4304). */
-void UnkSoundList_801D3CC8::fn_801D42B0(float) {
-    for (std::list<UnkSoundHandle_801D3DC8>::iterator it = field_0x4.begin(); it != field_0x4.end();
-         ++it) {
-        const UnkSoundHandle_801D3DC8 &handle = *it;
+/* A handle without a position is played with a null position. The handle is read through a
+ * reference to const: otherwise the compiler sign-extends the volume in front of each call, while
+ * the original passes the byte as it is (USA (GUPE8P) 0x801D4304). */
+void AudioLoopManager::Update(float) {
+    for (std::list<AudioLoopHandle>::iterator it = m_handles.begin(); it != m_handles.end(); ++it) {
+        const AudioLoopHandle &handle = *it;
 
-        if (handle.field_0xB & 1) {
-            if (handle.field_0xB & 4) {
-                AudioManager::Instance()->Play(handle.field_0x4, handle.field_0x18,
-                                               handle.field_0x0, handle.field_0x8, handle.field_0xA,
-                                               2);
+        if (handle.m_flags & AudioLoopHandle::FLAG_POSITION) {
+            if (handle.m_flags & AudioLoopHandle::FLAG_FOLLOW) {
+                AudioManager::Instance()->Play(handle.m_id, handle.m_followedPosition,
+                                               handle.m_owner, handle.m_option, handle.m_volume, 2);
             } else {
-                AudioManager::Instance()->Play(handle.field_0x4, &handle.field_0xC,
-                                               handle.field_0x0, handle.field_0x8, handle.field_0xA,
-                                               2);
+                AudioManager::Instance()->Play(handle.m_id, &handle.m_position, handle.m_owner,
+                                               handle.m_option, handle.m_volume, 2);
             }
         } else {
-            AudioManager::Instance()->Play(handle.field_0x4, 0, handle.field_0x0, handle.field_0x8,
-                                           handle.field_0xA, 2);
+            AudioManager::Instance()->Play(handle.m_id, 0, handle.m_owner, handle.m_option,
+                                           handle.m_volume, 2);
         }
     }
 }
 
 /* push_back allocates the list node with operator new; when that fails, the list's allocator prints
  * "Memory allocation failure" to stderr and calls abort, so nothing is stored or returned. */
-UnkSoundHandle_801D3DC8 UnkSoundList_801D3CC8::fn_801D41F8(const UnkSoundHandle_801D3DC8 &handle) {
-    UnkSoundHandle_801D3DC8 entry(handle);
-    entry.field_0x6 = field_0x0;
-    field_0x0++;
-    field_0x4.push_back(entry);
-    field_0x10++;
+AudioLoopHandle AudioLoopManager::Add(const AudioLoopHandle &handle) {
+    AudioLoopHandle entry(handle);
+    entry.m_serial = m_nextSerial;
+    m_nextSerial++;
+    m_handles.push_back(entry);
+    m_count++;
     return entry;
 }
 
-void UnkSoundList_801D3CC8::fn_801D4110(UnkSoundHandle_801D3DC8 &handle) {
-    for (std::list<UnkSoundHandle_801D3DC8>::iterator it = field_0x4.begin(); it != field_0x4.end();
-         ++it) {
+void AudioLoopManager::Remove(AudioLoopHandle &handle) {
+    for (std::list<AudioLoopHandle>::iterator it = m_handles.begin(); it != m_handles.end(); ++it) {
         if (*it == handle) {
-            field_0x4.erase(it);
-            field_0x10--;
+            m_handles.erase(it);
+            m_count--;
             return;
         }
     }
 }
 
 /* Matching workaround: stands in for a function that the linker removed. The copies of the list's
- * clear(), end() and begin() (USA (GUPE8P) 0x801D4048-0x801D4110) stand ahead of fn_801D4110, the
+ * clear(), end() and begin() (USA (GUPE8P) 0x801D4048-0x801D4110) stand ahead of Remove, the
  * first remaining function that calls any of them. The compiler puts an inline function's copy
  * behind the first function that calls it, and it generates a file's last function first, so there
  * was a function here that called clear(), which calls the other two. The PS2 release (SLUS-21261),
  * where clear() is expanded, has the copy of end() at the same place (0x3CF840) and those that a
- * loop over the list needs only behind fn_801D4110. What else the function did is not known.
+ * loop over the list needs only behind Remove. What else the function did is not known.
  * Revisit if a build that keeps it turns up. */
-void UnkDeadStripped_801D4048(UnkSoundList_801D3CC8 *list) {
-    list->field_0x4.clear();
+void UnkDeadStripped_801D4048(AudioLoopManager *manager) {
+    manager->m_handles.clear();
 }
 
 const char *AudioLoopManagerTask::s_name = "AudioLoopManagerTask";
@@ -112,63 +100,55 @@ AudioLoopManagerTask::AudioLoopManagerTask(Task *parent) : Task(parent) {
 AudioLoopManagerTask::~AudioLoopManagerTask() {}
 
 void AudioLoopManagerTask::Update(float dt) {
-    Singleton<UnkSoundList_801D3CC8, CreateStatic<UnkSoundList_801D3CC8> >::Instance()->fn_801D42B0(
-        dt);
+    AudioLoopManager::Instance()->Update(dt);
 }
 
-extern "C" {
-
-UnkSoundHandle_801D3DC8 fn_801D3EF0(u16 id, void *owner) {
-    UnkSoundHandle_801D3DC8 handle;
+AudioLoopHandle PlayLoop(u16 id, void *owner) {
+    AudioLoopHandle handle;
     if (id == 0xFFFF) {
         return handle;
     }
-    handle.field_0x0 = owner;
-    handle.field_0x4 = id;
-    handle.field_0x8 |= 2;
-    return Singleton<UnkSoundList_801D3CC8, CreateStatic<UnkSoundList_801D3CC8> >::Instance()
-        ->fn_801D41F8(handle);
+    handle.m_owner = owner;
+    handle.m_id = id;
+    handle.m_option |= SE_OPTION_RENEW;
+    return AudioLoopManager::Instance()->Add(handle);
 }
 
-UnkSoundHandle_801D3DC8 fn_801D3E58(u16 id, const Vector3 *position, void *owner) {
-    UnkSoundHandle_801D3DC8 handle;
+AudioLoopHandle PlayLoopAt(u16 id, const Vector3 *position, void *owner) {
+    AudioLoopHandle handle;
     if (id == 0xFFFF) {
         return handle;
     }
-    handle.field_0x0 = owner;
-    handle.field_0x4 = id;
-    handle.field_0xC = *position;
-    handle.field_0x8 |= 3;
-    handle.field_0xB |= 1;
-    return Singleton<UnkSoundList_801D3CC8, CreateStatic<UnkSoundList_801D3CC8> >::Instance()
-        ->fn_801D41F8(handle);
+    handle.m_owner = owner;
+    handle.m_id = id;
+    handle.m_position = *position;
+    handle.m_option |= SE_OPTION_POSITION | SE_OPTION_RENEW;
+    handle.m_flags |= AudioLoopHandle::FLAG_POSITION;
+    return AudioLoopManager::Instance()->Add(handle);
 }
 
-UnkSoundHandle_801D3DC8 fn_801D3DC8(u16 id, const Vector3 *position, void *owner) {
-    UnkSoundHandle_801D3DC8 handle;
+AudioLoopHandle PlayLoopFollowing(u16 id, const Vector3 *position, void *owner) {
+    AudioLoopHandle handle;
     if (id == 0xFFFF) {
         return handle;
     }
-    handle.field_0x0 = owner;
-    handle.field_0x4 = id;
-    handle.field_0x18 = position;
-    handle.field_0x8 |= 3;
-    handle.field_0xB |= 5;
-    return Singleton<UnkSoundList_801D3CC8, CreateStatic<UnkSoundList_801D3CC8> >::Instance()
-        ->fn_801D41F8(handle);
+    handle.m_owner = owner;
+    handle.m_id = id;
+    handle.m_followedPosition = position;
+    handle.m_option |= SE_OPTION_POSITION | SE_OPTION_RENEW;
+    handle.m_flags |= AudioLoopHandle::FLAG_POSITION | AudioLoopHandle::FLAG_FOLLOW;
+    return AudioLoopManager::Instance()->Add(handle);
 }
 
-UnkSoundHandle_801D3DC8 fn_801D3C38(u16 id, const Vector3 *position, void *owner) {
-    UnkSoundHandle_801D3DC8 handle;
+AudioLoopHandle PlayLoopFollowingByTable(u16 id, const Vector3 *position, void *owner) {
+    AudioLoopHandle handle;
     if (id == 0xFFFF) {
         return handle;
     }
-    handle.field_0x0 = owner;
-    handle.field_0x4 = id;
-    handle.field_0x18 = position;
-    handle.field_0x8 |= 0x43;
-    handle.field_0xB |= 5;
-    return Singleton<UnkSoundList_801D3CC8, CreateStatic<UnkSoundList_801D3CC8> >::Instance()
-        ->fn_801D41F8(handle);
-}
+    handle.m_owner = owner;
+    handle.m_id = id;
+    handle.m_followedPosition = position;
+    handle.m_option |= SE_OPTION_POSITION | SE_OPTION_RENEW | SE_OPTION_TABLE;
+    handle.m_flags |= AudioLoopHandle::FLAG_POSITION | AudioLoopHandle::FLAG_FOLLOW;
+    return AudioLoopManager::Instance()->Add(handle);
 }

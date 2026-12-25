@@ -92,7 +92,7 @@ BakudanManager::BakudanManager(EggPierrot *owner) : m_owner(owner) {
 }
 
 BakudanManager::~BakudanManager() {
-    field_0x20.fn_801D455C();
+    field_0x20.Stop();
     m_owner = 0;
     fn_8028C42C();
 }
@@ -165,8 +165,8 @@ void BakudanManager::fn_8028C42C() {
             m_bombs[i].reset();
         }
     }
-    if (field_0x20.field_0x0 != 0) {
-        field_0x20.fn_801D455C();
+    if (field_0x20.m_owner != 0) {
+        field_0x20.Stop();
     }
 }
 
@@ -185,7 +185,7 @@ void BakudanManager::fn_8028C284() {
             }
         }
     }
-    if (field_0x20.field_0x0 == 0) {
+    if (field_0x20.m_owner == 0) {
         field_0x20 = fn_8019A908(m_owner, 0x6047, true);
     }
 }
@@ -202,8 +202,8 @@ void BakudanManager::fn_8028C100() {
             }
         }
     }
-    if (field_0x20.field_0x0 != 0) {
-        field_0x20.fn_801D455C();
+    if (field_0x20.m_owner != 0) {
+        field_0x20.Stop();
     }
 }
 
@@ -249,7 +249,7 @@ PierrotBall::~PierrotBall() {
     if (field_0x18) {
         WorldSingleton::Instance()->fn_800C78B0(&field_0x18);
     }
-    field_0x3C.fn_801D455C();
+    field_0x3C.Stop();
 }
 
 void PierrotBall::fn_8028B364() {
@@ -265,18 +265,18 @@ void PierrotBall::fn_8028B364() {
             velocity *= 1.0f / fn_8017C3B0(m_owner);
             if (velocity.LengthSquared() > 1.0f) {
                 if (field_0x28 <= 2.0f) {
-                    if (field_0x3C.field_0x0 == 0 || field_0x3C.field_0x4 != 0x604B) {
-                        field_0x3C.fn_801D455C();
+                    if (field_0x3C.m_owner == 0 || field_0x3C.m_id != 0x604B) {
+                        field_0x3C.Stop();
                         field_0x3C = fn_8019A908(m_owner, 0x604B, true);
                     }
-                } else if (field_0x3C.field_0x0 == 0) {
+                } else if (field_0x3C.m_owner == 0) {
                     // s_variant is not checked here (the attack sound is): this relies on
                     // fn_80289818 having registered the variant; fn_802897E8 resets it to -1.
                     static const unsigned short s_rollSounds[3] = {0x6048, 0x6049, 0x604A};
                     field_0x3C = fn_8019A908(m_owner, s_rollSounds[s_variant], true);
                 }
-            } else if (field_0x3C.field_0x0 != 0) {
-                field_0x3C.fn_801D455C();
+            } else if (field_0x3C.m_owner != 0) {
+                field_0x3C.Stop();
             }
         }
         Vector3 axis(lbl_805E07A0);

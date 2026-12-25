@@ -6,7 +6,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -131,7 +131,7 @@ class UpDownReel : public Gadget {
     /* 0x84 */ UnkRotation3 m_hangAngles;
     /* 0x90 */ boost::weak_ptr<CharInfo> m_rider; /* from the last accepted RideCommand */
     /* 0x98 */ UnkBitFlags_80014E04 m_rideFlags;
-    /* 0x9C */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x9C */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF(UpDownReel, 0xB8);
 

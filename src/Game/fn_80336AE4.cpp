@@ -127,8 +127,8 @@ void Unk80336F48::fn_80336B1C(int id) {
     AudioManager::Instance()->Play(id, 0, NULL);
 }
 
-UnkSoundHandle_801D3DC8 Unk80336F48::fn_80336AE4(u16 id) {
-    return fn_801D3C38(id, &m_mech->m_position, this);
+AudioLoopHandle Unk80336F48::fn_80336AE4(u16 id) {
+    return PlayLoopFollowingByTable(id, &m_mech->m_position, this);
 }
 
 } // namespace EggLastMech

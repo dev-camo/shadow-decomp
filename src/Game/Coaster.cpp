@@ -36,7 +36,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -151,7 +151,7 @@ class Coaster : public Gadget {
     /* 0xF4 */ UnkRotation3 m_angles; /* the angles of m_matrix2 (inferred) */
     /* 0x100 */ float m_roll;         /* an angle about the z axis that returns to 0 (inferred) */
     /* 0x104 */ float m_timer; /* set to 0.4 when a ride starts and counted down (inferred) */
-    /* 0x108 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x108 */ AudioLoopHandle m_sound;
     /* 0x124 */ bool m_fading; /* set by an owner flag; fades the model in over 0.6 s (inferred) */
     /* 0x128 */ float m_fadeTime;
     /* 0x12C */ boost::shared_ptr<CameraModeUser> m_follower;
@@ -218,7 +218,7 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
 
 Coaster::~Coaster() {
     UnkFollowerManagerSingleton_80099954::Instance()->fn_801CE9F4(m_follower);
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 /* Loads the model and selects the matching stage row. With no match the selection is unchanged. */
@@ -329,7 +329,7 @@ void Coaster::UpdateBody(float dt) {
                 AudioManager::Instance()->Play(record->field_0x8, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
-            m_sound.fn_801D455C();
+            m_sound.Stop();
 
             if (!s_stage->field_0x14) {
                 if (m_reversed == 0) {
@@ -391,7 +391,7 @@ void Coaster::UpdateBody(float dt) {
                 AudioManager::Instance()->Play(record->field_0x8, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
-            m_sound.fn_801D455C();
+            m_sound.Stop();
 
             if (!s_stage->field_0x14) {
                 m_handle->ClearFlags(2);
@@ -679,7 +679,7 @@ void Coaster::OnCommand(CharCommand &command) {
 
             record = fn_80208848(resource, 2);
             if (record != 0) {
-                m_sound = fn_801D3DC8(record->field_0x8, &m_charInfo->m_position, this);
+                m_sound = PlayLoopFollowing(record->field_0x8, &m_charInfo->m_position, this);
             }
             m_state = 1;
         }

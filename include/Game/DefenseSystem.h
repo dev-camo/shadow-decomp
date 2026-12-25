@@ -9,7 +9,7 @@
 #include "Game/Target.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GiMissionTarget.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include <vector>
@@ -95,7 +95,7 @@ class DefenseSystem : public Gadget {
     /* 0x68 */ UnkBitFlags_80014E04 m_attackFlags;
     /* 0x6C */ u8 m_comId;    /* the owner's com id (fn_800C9E60) */
     /* 0x70 */ float m_angle; /* the model's turn about the z axis, 12 degrees a second */
-    /* 0x74 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x74 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF(DefenseSystem, 0x90);
 

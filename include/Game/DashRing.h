@@ -6,7 +6,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkObject_801695B8.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -51,7 +51,7 @@ class DashRing : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
     /* 0x48 */ DashRingParams m_params;
-    /* 0x50 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x50 */ AudioLoopHandle m_sound;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(DashRing, 0x70);

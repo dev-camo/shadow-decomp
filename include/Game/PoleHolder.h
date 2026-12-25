@@ -7,7 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "boost/shared_ptr.hpp"
@@ -130,7 +130,7 @@ class FallingStoneHard : public FallingStone {
 
     /* 0x2C */ boost::shared_ptr<Target> m_object;
     /* 0x34 */ float m_health;
-    /* 0x38 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x38 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF(FallingStoneHard, 0x54);
 

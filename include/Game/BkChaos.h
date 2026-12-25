@@ -6,7 +6,7 @@
 #include "Game/EnemyTemplate.h"
 #include "Game/EnemyAttack.h"
 #include "Game/UnkEnemySetData.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -162,8 +162,8 @@ class BkChaos : public EnemyFlyerCommon {
     /* 0x2FC */ int field_0x2FC;
     /* 0x300 */ bool field_0x300;
     /* 0x304 */ boost::weak_ptr<Effect::System::EffectElement> field_0x304;
-    /* 0x30C */ UnkSoundHandle_801D3DC8 field_0x30C;
-    /* 0x328 */ UnkSoundHandle_801D3DC8 field_0x328;
+    /* 0x30C */ AudioLoopHandle field_0x30C;
+    /* 0x328 */ AudioLoopHandle field_0x328;
 };
 CHECK_SIZEOF(BkChaos, 0x348);
 

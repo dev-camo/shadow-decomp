@@ -94,7 +94,7 @@ ArkLaser::~ArkLaser() {
         }
         m_effect.reset();
     }
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 /* The descriptor's load hook: adds the model file to the list of resources to load (behaviour
@@ -179,7 +179,7 @@ void ArkLaser::SetState(int state) {
 
         attack->field_0x54 = 0;
         m_probe->UnkSlot2(-1);
-        m_sound.fn_801D455C();
+        m_sound.Stop();
         break;
     }
     }
@@ -198,7 +198,7 @@ void ArkLaser::SetState(int state) {
 
         attack->field_0x54 = 1;
         m_probe->UnkSlot1(-1);
-        m_sound = fn_801D3E58(0x7738, &m_charInfo->m_position, this);
+        m_sound = PlayLoopAt(0x7738, &m_charInfo->m_position, this);
         break;
     }
     }

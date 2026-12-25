@@ -84,7 +84,7 @@ Stick::Stick(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 }
 
 Stick::~Stick() {
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 void Stick::UpdateBody(float dt) {
@@ -113,7 +113,7 @@ void Stick::UpdateBody(float dt) {
             Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
 
             position += m_charInfo->m_position;
-            m_sound = fn_801D3E58(static_cast<u16>(record->field_0x8), &position, this);
+            m_sound = PlayLoopAt(static_cast<u16>(record->field_0x8), &position, this);
         }
         break;
     }
@@ -147,7 +147,7 @@ void Stick::UpdateBody(float dt) {
             m_target.reset();
         }
 
-        m_sound.fn_801D455C();
+        m_sound.Stop();
 
         /* Matching workaround: m_timer is set in both branches because the original has a
          * separate lfs/stfs pair in each (USA (GUPE8P) 0x801227C4 and 0x801227E0, the second
@@ -214,7 +214,7 @@ void Stick::ResetFromOwner(SetAdapter *owner) {
         m_model->fn_80161880();
         m_model->fn_80162804();
         m_crashInfo.reset();
-        m_sound.fn_801D455C();
+        m_sound.Stop();
         if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
             return;
         }
@@ -348,7 +348,7 @@ bool Stick::ShowBrokenModel() {
             Vector3 position(record->field_0x10, record->field_0x14, record->field_0x18);
 
             position += m_charInfo->m_position;
-            m_sound = fn_801D3E58(static_cast<u16>(record->field_0x8), &position, this);
+            m_sound = PlayLoopAt(static_cast<u16>(record->field_0x8), &position, this);
         }
         return true;
     }

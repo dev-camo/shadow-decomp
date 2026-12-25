@@ -9,13 +9,13 @@
 #include "Game/Target.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GiMissionTarget.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
 /* CityBombBig (class name from RTTI; the gadget's descriptor is "CITY_BOMB_BIG"): the
- * CITYBOMBBIG.BIN model, with sound 0x714A started by the constructor (fn_801D3E58). Reading the
+ * CITYBOMBBIG.BIN model, with sound 0x714A started by the constructor (PlayLoopAt). Reading the
  * owner puts it in state 1 with a health of 10. Command 0x1A puts it in state 0 unless it is in
  * state 2, and command 0x1B puts it back in state 1 from state 0. Only in state 1 do attacks
  * subtract their field_0x50 from the health; the attack after which the health is below 0, or 0
@@ -88,7 +88,7 @@ class CityBombBig : public Gadget {
     /* 0x60 */ float m_health;
     /* 0x64 */ float m_countdown; /* reduced by each update's time step in state 2 */
     /* 0x68 */ s32 m_comId;       /* the owner's com id (fn_800C9E50) */
-    /* 0x6C */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x6C */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF(CityBombBig, 0x88);
 

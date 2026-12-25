@@ -9,7 +9,7 @@
 #include "boost/shared_ptr.hpp"
 #include "Game/AttackCallback.h"
 #include "Game/CharaColliBase.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/fn_801A35AC.h"
 #include "layout_check.h"
 
@@ -136,7 +136,7 @@ class BkLarva : public Task {
     /* 0x9C */ float m_spinX;
     /* 0xA0 */ u32 field_0xA0;
     /* 0xA4 */ float m_spinZ;
-    /* 0xA8 */ UnkSoundHandle_801D3DC8 field_0xA8;
+    /* 0xA8 */ AudioLoopHandle field_0xA8;
     /* 0xC4 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0 or 2 from the constructor (a state, meaning unknown). */
     /* 0xCC */ int field_0xCC;

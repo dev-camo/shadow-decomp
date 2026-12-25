@@ -6,7 +6,7 @@
 #include "Game/Diablon.h"
 #include "Game/DiablonPartsBase.h"
 #include "Game/EffectElement.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -98,7 +98,7 @@ class Bomb : public PartsBase {
     /* 0x24 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
     /* 0x2C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x34 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
-    /* 0x3C */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0x3C */ AudioLoopHandle m_sound;
     /* 0x58 */ Matrix34 m_matrix;
     /* 0x88 */ Vector3 m_position;
     /* 0x94 */ float m_radius;

@@ -118,11 +118,11 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
         m_effectTarget->PlayRefExternal(-1);
     }
 
-    m_sound = fn_801D3DC8(0x713B, &m_charInfo->m_position, this);
+    m_sound = PlayLoopFollowing(0x713B, &m_charInfo->m_position, this);
 }
 
 Helicopter::~Helicopter() {
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 extern "C" void fn_802F8594(void) {
@@ -156,7 +156,7 @@ void Helicopter::UpdateBody(float dt) {
 
         UnkManager_80009548::Instance()->StartShake(0.7f, 1.6f, 8.0f, 0);
         ReleaseRider();
-        m_sound.fn_801D455C();
+        m_sound.Stop();
         AudioManager::Instance()->Play(0x713C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         fn_800C9AD4(m_owner);
         Finish();

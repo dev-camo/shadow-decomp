@@ -5,7 +5,7 @@
 #include "Game/EnemyWalkerCommon.h"
 #include "Game/GunBigfootAI.h"
 #include "Game/UnkEnemySetData.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
 
@@ -59,7 +59,7 @@ class GunBigfoot : public EnemyWalkerCommon {
   public:
     GunBigfoot();
     /* The original (0x80288004, USA) deletes the object held at 0x298 through its virtual
-     * destructor when set and clears the pointer, calls fn_801D455C on the UnkSoundHandle_801D3DC8
+     * destructor when set and clears the pointer, calls Stop on the AudioLoopHandle
      * at 0x2BC, and when the EnemyRender pointer at 0x1BC is set and its fn_802CD420 returns
      * non-null, passes that result, 0xC9E, 0 and 0 to fn_80415808; then it runs
      * EnemyWalkerCommon's destructor. */
@@ -141,7 +141,7 @@ class GunBigfoot : public EnemyWalkerCommon {
     /* The aim position (fn_80184C20 sets it, fn_802883DC returns it). */
     /* 0x2B0 */ Vector3 field_0x2B0;
     /* The hover sound (fn_8019B3A8). */
-    /* 0x2BC */ UnkSoundHandle_801D3DC8 field_0x2BC;
+    /* 0x2BC */ AudioLoopHandle field_0x2BC;
 };
 CHECK_SIZEOF(GunBigfoot, 0x2DC);
 

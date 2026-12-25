@@ -30,7 +30,7 @@ ChaosSpear::ChaosSpear(const boost::weak_ptr<CharInfo> &owner) : WeaponGunBase(o
 ChaosSpear::~ChaosSpear() {
     fn_801D2D14(2);
     StopEffect();
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 }
 
 void ChaosSpear::Update(float dt) {
@@ -87,7 +87,7 @@ float ChaosSpear::fn_8005C0CC(const Vector3 &arg) {
 
     float charge = m_charge / kMaxCharge;
     fn_802F1BB0(UnkParams_80051D10(charInfo, arg2, position, direction, arg), m_launcher, charge);
-    m_sound.fn_801D455C();
+    m_sound.Stop();
 
     /* A full charge passes 0x10 to AudioManager::PlaySerif, requests sound 0x8130, passes 3 to
      * fn_8034DF48 and requests effect 0xF at the scale 1; a shorter one requests sound 0x812E,
@@ -140,7 +140,7 @@ void ChaosSpear::fn_8005C0D4() {
     m_charge = 0.0f;
     m_chargeSound = false;
     m_charging = true;
-    m_sound = fn_801D3EF0(0x812F, this);
+    m_sound = PlayLoop(0x812F, this);
     StopEffect();
     StartEffect();
 }
@@ -149,7 +149,7 @@ void ChaosSpear::fn_8005C0D8() {
     m_charge = 0.0f;
     m_chargeSound = false;
     m_charging = false;
-    m_sound.fn_801D455C();
+    m_sound.Stop();
     StopEffect();
 }
 

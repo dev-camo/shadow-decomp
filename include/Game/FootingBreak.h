@@ -5,7 +5,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -74,7 +74,7 @@ class FootingBreak : public Gadget {
     /* 0xB0 */ float m_hoverTime2;
     /* 0xB4 */ Vector3 m_hoverBase2;
     /* 0xC0 */ u8 m_comId;
-    /* 0xC4 */ UnkSoundHandle_801D3DC8 m_sound;
+    /* 0xC4 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF(FootingBreak, 0xE0);
 

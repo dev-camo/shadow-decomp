@@ -8,7 +8,7 @@
 #include "Game/Task.h"
 #include "Game/EnemyMotionEventArg.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkSoundHandle_801D3DC8.h"
+#include "Game/AudioLoopHandle.h"
 #include "Game/PathCtrl.h"
 #include "boost/enable_shared_from_this.hpp"
 #include "boost/scoped_ptr.hpp"
@@ -323,7 +323,7 @@ class Unk803142C0 {
     /* From fn_8032D744, so it can hold null. fn_80313C60 and fn_80313C34 check it; fn_80313C10
      * and the reaction in state 3 of fn_80313CC0 use it unchecked. */
     /* 0x30 */ boost::shared_ptr<EggLastMechSlotDisp2D> field_0x30;
-    /* 0x38 */ UnkSoundHandle_801D3DC8 field_0x38;
+    /* 0x38 */ AudioLoopHandle field_0x38;
     /* Bit i is set while object i has no choice (7: none has one). */
     /* 0x54 */ u32 field_0x54;
     /* The choices (bits 0 to 4) not used yet (0x1F at first). */
@@ -452,8 +452,8 @@ class Unk80336F48 {
     /* Plays sound id at the boss's position (AudioManager::Play, with id cut to 16 bits there). */
     void fn_80336B58(int id);
     /* Starts sound id at the boss's position with this as its owner and returns its handle
-     * (behaviour from its body: it passes them to fn_801D3C38). */
-    UnkSoundHandle_801D3DC8 fn_80336AE4(u16 id);
+     * (behaviour from its body: it passes them to PlayLoopFollowingByTable). */
+    AudioLoopHandle fn_80336AE4(u16 id);
     /* Plays sound id once through the sound manager (behaviour from its body: AudioManager::Play,
      * with id cut to 16 bits there). It does not read this; it is a member here only because the
      * reaction code calls it with field_0xFC (inferred). */
