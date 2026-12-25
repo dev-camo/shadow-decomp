@@ -303,9 +303,9 @@ class PlayerBase : public PlayerObject {
     void fn_80078E2C();
     /* Sets the collision-move callback on field_0x228 when non-null (USA (GUPE8P) 0x80078E58). */
     void fn_80078E58(const CharaColliMoveCallback &callback);
-    /* When the player has a motion task (0x230), stores two floats in the record that the task's
-     * fn_800AA584 returns: for each of the counters at 0x280 and 0x284, 1.0f while it is positive
-     * and otherwise the float at 0x288 or 0x28C. */
+    /* When the player has a motion task (0x230), sets the alpha factors in the parameters that the
+     * task's GetMaterialParam returns: for each of the counters at 0x280 and 0x284, 1.0f while it
+     * is positive and otherwise the float at 0x288 or 0x28C. */
     void fn_80078E84();
     /* Stores value in the float at 0x288 + 4 * index. index must be 0 or 1 (unchecked). */
     void fn_80078F1C(int index, float value);

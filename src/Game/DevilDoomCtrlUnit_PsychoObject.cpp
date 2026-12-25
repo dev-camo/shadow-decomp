@@ -23,7 +23,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_80027D5C.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_80038198.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
@@ -396,10 +396,10 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
 #ifndef SHADOW_MATCHING
     m_alpha = 0.0f;
 #endif
-    m_parameters = new Unk801A35ACParameters;
-    if (m_parameters != 0) {
-        m_parameters->field_0x24 = 4;
-        m_parameters->SetAlpha(m_alpha);
+    m_materialParam = new MaterialParam;
+    if (m_materialParam != 0) {
+        m_materialParam->lightNum = 4;
+        m_materialParam->SetAlpha(m_alpha);
     }
     m_alpha = 0.0f;
     m_alphaSpeed = 1.0f;
@@ -421,8 +421,8 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
             RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
             SetClumpWorld(world, m_clumps[i]);
             m_frames[i] = static_cast<RwFrame *>(m_clumps[i]->object.parent);
-            if (m_parameters != 0) {
-                fn_80038198(m_clumps[i], m_parameters);
+            if (m_materialParam != 0) {
+                fn_80038198(m_clumps[i], m_materialParam);
             }
         }
     }
@@ -460,9 +460,9 @@ DevilDoomCtrlUnit_PsychoObject::~DevilDoomCtrlUnit_PsychoObject() {
         }
     }
 
-    if (m_parameters != 0) {
-        delete m_parameters;
-        m_parameters = 0;
+    if (m_materialParam != 0) {
+        delete m_materialParam;
+        m_materialParam = 0;
     }
 
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
@@ -684,8 +684,8 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         }
     }
 
-    if (m_parameters != 0) {
-        m_parameters->SetAlpha(m_alpha);
+    if (m_materialParam != 0) {
+        m_materialParam->SetAlpha(m_alpha);
     }
     if (m_probe) {
         m_probe->SetPosition(m_position);

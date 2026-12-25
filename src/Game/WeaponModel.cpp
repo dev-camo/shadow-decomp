@@ -24,7 +24,7 @@ namespace {
 
 /* Default material parameters applied to every part clump after creation (USA (GUPE8P)
  * 0x80575EA8; name inferred). */
-Unk801A35ACParameters s_defaultMaterialParams;
+MaterialParam s_defaultMaterialParams;
 
 } // namespace
 
@@ -93,7 +93,7 @@ class UnkModel_8006465C {
     /* Advances part animations/transforms by dt with motion speed (USA 0x80063DAC; inferred). */
     void UpdateParts(float dt, float motionSpeed);
     /* Applies parameters to every non-null part clump (USA 0x80063F94; inferred). */
-    void SetMaterialParams(const Unk801A35ACParameters *parameters);
+    void SetMaterialParam(const MaterialParam *parameters);
     /* Shows every part clump when hidden (bit 0) and clears bit 0 (USA 0x80063FFC; inferred). */
     void Show();
     /* Hides every part clump when visible (bit 0 clear) and sets bit 0 (USA 0x8006407C;
@@ -273,11 +273,11 @@ void UnkModel_8006465C::Show() {
     }
 }
 
-void UnkModel_8006465C::SetMaterialParams(const Unk801A35ACParameters *parameters) {
+void UnkModel_8006465C::SetMaterialParam(const MaterialParam *parameters) {
     for (int i = 0; i < m_partCount; ++i) {
         if (m_parts[i].m_clump != 0) {
             /* fn_80038198 is still asm and declared with a non-const parameter pointer. */
-            fn_80038198(m_parts[i].m_clump, const_cast<Unk801A35ACParameters *>(parameters));
+            fn_80038198(m_parts[i].m_clump, const_cast<MaterialParam *>(parameters));
         }
     }
 }
@@ -371,7 +371,7 @@ void UnkModel_8006465C::DestroyParts() {
 }
 
 void UnkModel_8006465C::ResetMaterialParams() {
-    SetMaterialParams(&s_defaultMaterialParams);
+    SetMaterialParam(&s_defaultMaterialParams);
 }
 
 void UnkModel_8006465C::SetupPartMotion(int resourceKey, Part *part,
@@ -497,6 +497,6 @@ void WeaponModel::fn_80063130() {
     field_0x0->Show();
 }
 
-void WeaponModel::fn_8006310C(const Unk801A35ACParameters *parameters) {
-    field_0x0->SetMaterialParams(parameters);
+void WeaponModel::SetMaterialParam(const MaterialParam *parameters) {
+    field_0x0->SetMaterialParam(parameters);
 }

@@ -36,11 +36,11 @@ static const UnkWeaponModelDesc_8006465C s_tailModel = {s_tailParts, 1, 0, 0};
  * 0x80073908) without a check, so that state object must exist. */
 class TailImpl {
   public:
-    TailImpl(const boost::shared_ptr<Npc> &owner, const Unk801A35ACParameters *parameters);
+    TailImpl(const boost::shared_ptr<Npc> &owner, const MaterialParam *parameters);
     ~TailImpl();
 
     void Update(float dt);
-    void LoadModel(const Unk801A35ACParameters *parameters);
+    void LoadModel(const MaterialParam *parameters);
     void UpdateModel(float dt);
 
     /* 0x0 */ boost::shared_ptr<Npc> m_owner;
@@ -56,7 +56,7 @@ class TailImpl {
 };
 CHECK_SIZEOF(TailImpl, 0x10);
 
-TailImpl::TailImpl(const boost::shared_ptr<Npc> &owner, const Unk801A35ACParameters *parameters)
+TailImpl::TailImpl(const boost::shared_ptr<Npc> &owner, const MaterialParam *parameters)
     : m_owner(owner), m_model(0) {
     LoadModel(parameters);
     m_nodeMatrix = m_owner.get()->field_0x230->fn_800AA760(12)->field_0x0;
@@ -73,10 +73,10 @@ void TailImpl::Update(float dt) {
     UpdateModel(dt);
 }
 
-void TailImpl::LoadModel(const Unk801A35ACParameters *parameters) {
+void TailImpl::LoadModel(const MaterialParam *parameters) {
     m_model = new WeaponModel(m_owner->fn_80078C4C(), &s_tailModel);
     if (m_model != 0) {
-        m_model->fn_8006310C(parameters);
+        m_model->SetMaterialParam(parameters);
     }
 }
 
@@ -95,8 +95,7 @@ void TailImpl::UpdateModel(float dt) {
     }
 }
 
-Tail::Tail(Task *parent, const boost::shared_ptr<Npc> &owner,
-           const Unk801A35ACParameters *parameters)
+Tail::Tail(Task *parent, const boost::shared_ptr<Npc> &owner, const MaterialParam *parameters)
     : Task(parent), m_impl(new TailImpl(owner, parameters)) {
     m_name = "Tail";
 }

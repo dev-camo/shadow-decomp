@@ -16,7 +16,7 @@
 #include "Game/ExternalCameraRequest.h"
 #include "Game/fn_80015B60.h"
 #include "Game/fn_80015A7C.h"
-#include "Game/fn_80027D5C.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_80037A80.h"
 #include "Game/fn_80038198.h"
 #include "Game/fn_8003A840.h"
@@ -493,8 +493,8 @@ void EggMecaCtrlUnit_DispEye::OnMotionNode(_stMtnCallbackParam &param) {
 EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_started(0) {
     field_0x4 = 3;
-    m_auraParameters = 0;
-    m_parameters = 0;
+    m_auraMaterialParam = 0;
+    m_materialParam = 0;
     //! @bug The original leaves m_clump and m_frame unset; when the resource is missing it tests
     //! the unset m_clump here, and Update and the destructor test it as well. In stage 411 the
     //! same holds for m_auraClump when resource 15 is missing, and Update tests m_auraFrame,
@@ -521,10 +521,10 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
         RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
-        m_parameters = new Unk801A35ACParameters;
-        if (m_parameters != 0) {
-            m_parameters->field_0x24 = 8;
-            fn_80038198(m_clump, m_parameters);
+        m_materialParam = new MaterialParam;
+        if (m_materialParam != 0) {
+            m_materialParam->lightNum = 8;
+            fn_80038198(m_clump, m_materialParam);
         }
     }
 
@@ -540,16 +540,16 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
             RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
             SetClumpWorld(world, m_auraClump);
             m_auraFrame = static_cast<RwFrame *>(m_auraClump->object.parent);
-            m_auraParameters = new Unk801A35ACParameters;
-            if (m_auraParameters != 0) {
-                m_auraParameters->field_0x24 = 8;
-                fn_80038198(m_auraClump, m_auraParameters);
+            m_auraMaterialParam = new MaterialParam;
+            if (m_auraMaterialParam != 0) {
+                m_auraMaterialParam->lightNum = 8;
+                fn_80038198(m_auraClump, m_auraMaterialParam);
             }
         }
     } else {
         m_auraClump = 0;
         m_auraFrame = 0;
-        m_auraParameters = 0;
+        m_auraMaterialParam = 0;
     }
     m_time = m_eggMecaParam->m_params.ironBallFadeTime;
     m_auraClumpVisible = 1;
@@ -586,11 +586,11 @@ EggMecaCtrlUnit_IronBall::~EggMecaCtrlUnit_IronBall() {
         effect->RequestStop();
         effect.reset();
     }
-    if (m_parameters != 0) {
-        delete m_parameters;
+    if (m_materialParam != 0) {
+        delete m_materialParam;
     }
-    if (m_auraParameters != 0) {
-        delete m_auraParameters;
+    if (m_auraMaterialParam != 0) {
+        delete m_auraMaterialParam;
     }
 }
 
@@ -674,8 +674,8 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
             RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
             SetClumpWorld(world, m_auraClump);
         }
-        if (m_auraParameters != 0) {
-            m_auraParameters->field_0x28 = g_gameState.frameTime.characterFrameTime;
+        if (m_auraMaterialParam != 0) {
+            m_auraMaterialParam->uvAnimTime = g_gameState.frameTime.characterFrameTime;
         }
     } else if (m_auraClumpVisible && m_auraClump != 0) {
         RpWorld *world = RpClumpGetWorld(m_auraClump);
@@ -709,13 +709,13 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                 m_eggMecaParam->m_ironBallReady = 1;
             }
             float scale = m_time / m_eggMecaParam->m_params.ironBallFadeTime;
-            if (m_parameters != 0) {
-                m_parameters->SetAlpha(scale);
-                m_parameters->SetColor(scale, scale, scale);
+            if (m_materialParam != 0) {
+                m_materialParam->SetAlpha(scale);
+                m_materialParam->SetColor(scale, scale, scale);
             }
-            if (m_auraParameters != 0) {
-                m_auraParameters->SetAlpha(scale);
-                m_auraParameters->SetColor(scale, scale, scale);
+            if (m_auraMaterialParam != 0) {
+                m_auraMaterialParam->SetAlpha(scale);
+                m_auraMaterialParam->SetColor(scale, scale, scale);
             }
         }
         break;
@@ -769,13 +769,13 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
             m_eggMecaParam->m_ironBallReady = 0;
         }
         float scale = m_time / m_eggMecaParam->m_params.ironBallFadeTime;
-        if (m_parameters != 0) {
-            m_parameters->SetAlpha(scale);
-            m_parameters->SetColor(scale, scale, scale);
+        if (m_materialParam != 0) {
+            m_materialParam->SetAlpha(scale);
+            m_materialParam->SetColor(scale, scale, scale);
         }
-        if (m_auraParameters != 0) {
-            m_auraParameters->SetAlpha(scale);
-            m_auraParameters->SetColor(scale, scale, scale);
+        if (m_auraMaterialParam != 0) {
+            m_auraMaterialParam->SetAlpha(scale);
+            m_auraMaterialParam->SetColor(scale, scale, scale);
         }
         break;
     }
@@ -1388,7 +1388,7 @@ bool EggMecaCtrlUnit_ShockWave::Update(float arg) {
 void EggMecaCtrlUnit_ShockWave::OnHitBefore(AttackCallbackParam &param) {}
 
 EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
-    : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_clump(0), m_motion(0), m_parameters(0) {
+    : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_clump(0), m_motion(0), m_materialParam(0) {
     field_0x4 = 3;
     RpClump *source =
         static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 7));
@@ -1403,11 +1403,11 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
         if (m_eggMecaParam->field_0x3C != 0) {
             m_motion = new Unk80015A7C(m_clump, m_eggMecaParam->field_0x3C);
         }
-        m_parameters = new Unk801A35ACParameters;
-        if (m_parameters != 0) {
-            m_parameters->field_0x24 = 8;
-            m_parameters->SetAlpha(m_eggMecaParam->field_0x38);
-            fn_80038198(m_clump, m_parameters);
+        m_materialParam = new MaterialParam;
+        if (m_materialParam != 0) {
+            m_materialParam->lightNum = 8;
+            m_materialParam->SetAlpha(m_eggMecaParam->field_0x38);
+            fn_80038198(m_clump, m_materialParam);
         }
     }
     m_visible = 1;
@@ -1427,9 +1427,9 @@ EggMecaCtrlUnit_DispAura::~EggMecaCtrlUnit_DispAura() {
         RpClumpDestroy(m_clump);
         m_clump = 0;
     }
-    if (m_parameters != 0) {
-        delete m_parameters;
-        m_parameters = 0;
+    if (m_materialParam != 0) {
+        delete m_materialParam;
+        m_materialParam = 0;
     }
 }
 
@@ -1443,9 +1443,9 @@ bool EggMecaCtrlUnit_DispAura::Update(float arg) {
         if (m_motion != 0) {
             m_motion->fn_80015980(&m_eggMecaParam->field_0x48);
         }
-        if (m_parameters != 0) {
-            m_parameters->SetAlpha(m_eggMecaParam->field_0x38);
-            m_parameters->field_0x28 = g_gameState.frameTime.characterFrameTime;
+        if (m_materialParam != 0) {
+            m_materialParam->SetAlpha(m_eggMecaParam->field_0x38);
+            m_materialParam->uvAnimTime = g_gameState.frameTime.characterFrameTime;
         }
     } else if (m_visible && m_clump != 0) {
         RpWorld *world = RpClumpGetWorld(m_clump);

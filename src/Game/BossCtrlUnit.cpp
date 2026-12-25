@@ -6,7 +6,7 @@
 #include "Game/CameraModeUser.h"
 #include "Game/CharInfo.h"
 #include "Game/ExternalCameraRequest.h"
-#include "Game/fn_80027D5C.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_80038198.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
@@ -82,7 +82,7 @@ bool BossModeCtrlUnit::Update(float arg) {
 /* Starts a one-second red blink of the boss model (fn_80336888) under its render task. */
 BossCtrlUnit_DamageEff::BossCtrlUnit_DamageEff(BossVarParam *param) : BossCtrlUnit(param) {
     field_0x4 = 2;
-    fn_80336888(m_param->field_0x34, m_param->field_0x30, 1.0f, 0.0f, 0.0f, 1.0f);
+    fn_80336888(m_param->field_0x34, m_param->m_materialParam, 1.0f, 0.0f, 0.0f, 1.0f);
 }
 
 BossCtrlUnit_DamageEff::~BossCtrlUnit_DamageEff() {}
@@ -335,10 +335,10 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
     matrix.RotateY(rotation->y);
     matrix.RotateX(rotation->x);
 
-    m_parameters = new Unk801A35ACParameters;
-    if (m_parameters != 0) {
-        m_parameters->field_0x24 = 4;
-        m_parameters->SetAlpha(1.0f);
+    m_materialParam = new MaterialParam;
+    if (m_materialParam != 0) {
+        m_materialParam->lightNum = 4;
+        m_materialParam->SetAlpha(1.0f);
     }
 
     RpClump *source = static_cast<RpClump *>(
@@ -350,8 +350,8 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
         int index = fn_80169350(fn_80169364(m_clumps[0]));
         RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clumps[0]);
-        if (m_parameters != 0) {
-            fn_80038198(m_clumps[0], m_parameters);
+        if (m_materialParam != 0) {
+            fn_80038198(m_clumps[0], m_materialParam);
         }
         RwFrame *frame = static_cast<RwFrame *>(m_clumps[0]->object.parent);
         RwMatrix *modelling = &frame->modelling;
@@ -391,8 +391,8 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
             int index = fn_80169350(fn_80169364(m_clumps[1]));
             RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
             SetClumpWorld(world, m_clumps[1]);
-            if (m_parameters != 0) {
-                fn_80038198(m_clumps[1], m_parameters);
+            if (m_materialParam != 0) {
+                fn_80038198(m_clumps[1], m_materialParam);
             }
             RwFrame *frame = static_cast<RwFrame *>(m_clumps[1]->object.parent);
             RwMatrix *modelling = &frame->modelling;
@@ -424,9 +424,9 @@ BossCtrlUnit_StageObject::~BossCtrlUnit_StageObject() {
             m_clumps[i] = 0;
         }
     }
-    if (m_parameters != 0) {
-        delete m_parameters;
-        m_parameters = 0;
+    if (m_materialParam != 0) {
+        delete m_materialParam;
+        m_materialParam = 0;
     }
 }
 
@@ -474,8 +474,8 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
     }
 
     float alpha = blocking ? 0.5f : 1.0f;
-    if (m_parameters != 0) {
-        m_parameters->SetAlpha(alpha);
+    if (m_materialParam != 0) {
+        m_materialParam->SetAlpha(alpha);
     }
     for (int i = 0; i < 2; i++) {
         if (m_clumps[i] != 0) {

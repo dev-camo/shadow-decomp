@@ -474,8 +474,8 @@ void WalkerModel::fn_8020E090() {
     m_impl->ShowModel();
 }
 
-void WalkerModel::fn_8020E068(const Unk801A35ACParameters *parameters) {
-    m_impl->m_model->fn_8022EC24(parameters);
+void WalkerModel::SetMaterialParam(const MaterialParam *parameters) {
+    m_impl->m_model->SetMaterialParam(parameters);
 }
 
 bool WalkerModel::fn_8020E040() {

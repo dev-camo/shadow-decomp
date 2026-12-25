@@ -439,8 +439,8 @@ void AirSaucer::fn_801B620C() {
     field_0xD0.fn_801B4CA0();
 }
 
-void AirSaucer::fn_801B6208(const Unk801A35ACParameters *parameters) {
-    m_model->fn_8006310C(parameters);
+void AirSaucer::SetMaterialParam(const MaterialParam *parameters) {
+    m_model->SetMaterialParam(parameters);
 }
 
 void AirSaucer::fn_801B12EC() {

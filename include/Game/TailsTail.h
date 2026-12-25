@@ -7,7 +7,7 @@
 #include "layout_check.h"
 #include <vector>
 
-struct Unk801A35ACParameters;
+struct MaterialParam;
 
 namespace Player {
 namespace Npc {
@@ -30,8 +30,7 @@ class Tail : public Task {
   public:
     /* Stores the task name "Tail" and creates the object at 0x28 for owner, which loads the model
      * with parameters (0x8032CED8). Requirements of that object: see TailImpl in TailsTail.cpp. */
-    Tail(Task *parent, const boost::shared_ptr<Npc> &owner,
-         const Unk801A35ACParameters *parameters);
+    Tail(Task *parent, const boost::shared_ptr<Npc> &owner, const MaterialParam *parameters);
     virtual ~Tail();
     /* Places the model at the owner's motion node matrix and advances it by dt. */
     virtual void Update(float dt);

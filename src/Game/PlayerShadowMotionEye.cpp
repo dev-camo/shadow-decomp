@@ -24,8 +24,7 @@ namespace Shadow {
 class UnkMotionEyeBlink_800B6550 {
   public:
     UnkMotionEyeBlink_800B6550(const boost::shared_ptr<PlayerBase> &owner,
-                               UnkMotionRecord_800AAB74 *headRecord,
-                               Unk801A35ACParameters *parameters,
+                               UnkMotionRecord_800AAB74 *headRecord, MaterialParam *parameters,
                                const UnkMotionResources_800B0D3C &resources);
     ~UnkMotionEyeBlink_800B6550() {
         for (int i = 0; i < 5; i++) {
@@ -102,7 +101,7 @@ CHECK_SIZEOF(UnkMotionEyeImpl_800B623C, 0x90);
 
 UnkMotionEyeBlink_800B6550::UnkMotionEyeBlink_800B6550(const boost::shared_ptr<PlayerBase> &owner,
                                                        UnkMotionRecord_800AAB74 *headRecord,
-                                                       Unk801A35ACParameters *parameters,
+                                                       MaterialParam *parameters,
                                                        const UnkMotionResources_800B0D3C &resources)
     : m_mode(0), m_phase(0), m_timer(0.0f), m_frame(0), m_hidden(false) {
     (void)owner;
@@ -199,7 +198,7 @@ UnkMotionEyeImpl_800B623C::UnkMotionEyeImpl_800B623C(const boost::shared_ptr<Pla
     if (m_owner->field_0x230 != 0) {
         PlayerMotion *motion = m_owner->field_0x230;
         m_blink = new UnkMotionEyeBlink_800B6550(m_owner, motion->fn_800AA760(2),
-                                                 motion->fn_800AA584(), m_resources);
+                                                 motion->GetMaterialParam(), m_resources);
     }
     m_eyeClumps[0] = 0;
     m_eyeClumps[1] = 0;
@@ -269,7 +268,7 @@ void UnkMotionEyeImpl_800B623C::LoadResources() {
         for (i = 0; i < 2; i++) {
             if (m_eyeClumps[i] != 0) {
                 m_eyeClumps[i] = RpClumpClone(m_eyeClumps[i]);
-                fn_80038198(m_eyeClumps[i], motion->fn_800AA584());
+                fn_80038198(m_eyeClumps[i], motion->GetMaterialParam());
             }
         }
     }

@@ -7,7 +7,7 @@
 #include "layout_check.h"
 #include <vector>
 
-struct Unk801A35ACParameters;
+struct MaterialParam;
 class UnkNpcHandImpl_80071508;
 
 namespace Player {
@@ -40,7 +40,7 @@ class NpcHand : public Task {
      * parameters (0x80071260, 0x8007126C), which traverses it as a clump: every id must name a
      * loaded clump. Parameter names inferred from the body at 0x800711D4. */
     void fn_80070C88(int resourceKey, const int (*idPairs)[2], int count,
-                     Unk801A35ACParameters *parameters);
+                     MaterialParam *parameters);
     /* Makes pairIndex the current pair (body at 0x80071324; name inferred): an index at or above
      * the number of loaded pairs is ignored, but the signed comparison at 0x80071344 lets a
      * negative index through, which then indexes outside the pairs; callers must pass

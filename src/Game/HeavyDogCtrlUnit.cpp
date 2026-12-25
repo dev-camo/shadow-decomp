@@ -15,7 +15,7 @@
 #include "Game/EnemyDispCommon.h"
 #include "Game/fn_80015B60.h"
 #include "Game/fn_80015A7C.h"
-#include "Game/fn_80027D5C.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_80037A80.h"
 #include "Game/fn_80038E84.h"
 #include "Game/fn_80038198.h"

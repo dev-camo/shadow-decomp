@@ -22,7 +22,7 @@ class Unk801A4430;
 class EnemyRender;
 class SetAdapter;
 struct RpClump;
-struct Unk801A35ACParameters;
+struct MaterialParam;
 
 namespace Effect {
 namespace System {

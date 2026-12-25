@@ -246,8 +246,8 @@ void BirdModelBase::StopBlink() {
     m_impl->StopBlink();
 }
 
-void BirdModelBase::SetMaterialParam(const Unk801A35ACParameters *parameters) {
-    m_impl->m_model->fn_8022EC24(parameters);
+void BirdModelBase::SetMaterialParam(const MaterialParam *parameters) {
+    m_impl->m_model->SetMaterialParam(parameters);
 }
 
 } // namespace BirdBase

@@ -249,7 +249,7 @@ void DriveVehicle::fn_8007E124() {
             m_flags.Set(2);
         }
         if (m_player->field_0x230 != 0) {
-            vehicle->fn_801B6208(m_player->field_0x230->fn_800AA584());
+            vehicle->SetMaterialParam(m_player->field_0x230->GetMaterialParam());
         }
     }
     m_player->field_0xA8.Set(0x28);
@@ -261,7 +261,7 @@ void DriveVehicle::fn_8007DDA4() {
         vehicle->fn_801B6254();
         boost::weak_ptr<CharInfo> opt0 = m_player->field_0x254->fn_800AADA4(0);
         vehicle->fn_801B6718(opt0);
-        vehicle->fn_801B6208(0);
+        vehicle->SetMaterialParam(0);
         m_vehicle.reset();
     }
     m_player->field_0x258.reset();

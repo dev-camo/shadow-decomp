@@ -224,7 +224,7 @@ void EggLastMech::Update(float dt) {
     m_model->fn_802CD824(dt);
     m_position = m_model->fn_802CD450();
     m_model->fn_802CD7E8();
-    Unk801A35ACParameters *parameters = m_model->fn_802CD5AC()->fn_801A3634(0);
+    MaterialParam *parameters = m_model->fn_802CD5AC()->fn_801A3634(0);
     m_model->fn_802CD5AC()->fn_801A35AC(*parameters, -1);
     m_slotManager->Update();
     fn_800CCE38(m_target.get(), m_model->fn_802CD508(kTargetFrame));

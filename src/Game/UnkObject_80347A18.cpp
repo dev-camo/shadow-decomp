@@ -14,7 +14,7 @@
 #include "Game/WeaponItem.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80015D68.h"
-#include "Game/fn_80027D5C.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_80038198.h"
 #include "Game/fn_80038E84.h"
 #include "Game/fn_8003A840.h"
@@ -107,9 +107,9 @@ class UnkObject_8034808C {
     /* 0x18C */ float m_fireTimer;
     /* The barrel that fires next, 0 to 3. */
     /* 0x190 */ int m_barrel;
-    /* The material parameters copied into m_materialParams each update when set. */
-    /* 0x194 */ const Unk801A35ACParameters *m_parameters;
-    /* 0x198 */ Unk801A35ACParameters m_materialParams;
+    /* The material parameters copied into m_materialParam each update when set. */
+    /* 0x194 */ const MaterialParam *m_sourceMaterialParam;
+    /* 0x198 */ MaterialParam m_materialParam;
 
   private:
     void Load();
@@ -243,11 +243,11 @@ UnkObject_8034808C::UnkObject_8034808C(Vehicle::TVehicleBase *vehicle, Matrix34 
     m_aim.m_forward = Vector3(0.0f, 0.0f, 1.0f);
     m_fireTimer = 0.0f;
     m_barrel = 0;
-    m_parameters = 0;
+    m_sourceMaterialParam = 0;
     if (m_model != 0) {
         RpClump *clump = m_model->fn_8027E4D8();
         if (clump != 0) {
-            fn_80038198(clump, &m_materialParams);
+            fn_80038198(clump, &m_materialParam);
         }
     }
 }
@@ -308,8 +308,8 @@ void UnkObject_8034808C::Update(float dt) {
         }
     }
 
-    if (m_parameters != 0) {
-        m_materialParams = *m_parameters;
+    if (m_sourceMaterialParam != 0) {
+        m_materialParam = *m_sourceMaterialParam;
     }
 }
 
@@ -440,9 +440,9 @@ void UnkObject_80347A18::fn_803477D4() {
     m_impl->Show();
 }
 
-void UnkObject_80347A18::fn_80347770(const Unk801A35ACParameters *parameters) {
-    m_impl->m_parameters = parameters;
-    if (m_impl->m_parameters == 0) {
-        m_impl->m_materialParams.ResetAlphaFactors();
+void UnkObject_80347A18::SetMaterialParam(const MaterialParam *parameters) {
+    m_impl->m_sourceMaterialParam = parameters;
+    if (m_impl->m_sourceMaterialParam == 0) {
+        m_impl->m_materialParam.SetAlphaFactor(1.0f);
     }
 }

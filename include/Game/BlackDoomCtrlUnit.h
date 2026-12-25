@@ -16,7 +16,7 @@
 struct RpClump;
 struct RwFrame;
 struct _stMtnPlayWork;
-struct Unk801A35ACParameters;
+struct MaterialParam;
 class Unk80015A7C;
 
 /* The control units of the BLACK_DOOM boss (class names and bases from RTTI). Except where noted,
@@ -183,7 +183,7 @@ class BlackDoomCtrlUnit_DispAura : public BlackDoomCtrlUnit {
 
     /* 0x0C */ RpClump *m_clump;
     /* 0x10 */ Unk80015A7C *m_motion;
-    /* 0x14 */ Unk801A35ACParameters *m_parameters;
+    /* 0x14 */ MaterialParam *m_materialParam;
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_DispAura, 0x28);
 
@@ -198,7 +198,7 @@ class BlackDoomCtrlUnit_DispEye : public BlackDoomCtrlUnit {
 
     /* 0x0C */ RpClump *m_clump;
     /* 0x10 */ RwFrame *m_frame;
-    /* 0x14 */ Unk801A35ACParameters *m_parameters;
+    /* 0x14 */ MaterialParam *m_materialParam;
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_DispEye, 0x28);
 
@@ -230,11 +230,11 @@ class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
 
     /* 0x0C */ s32 m_slot;
     /* The fade of the clump, 0 to m_params.field_0x70: Update raises it while the alter ego
-     * appears, lowers it after its attack and stores it as the alpha of field_0x18 (name
+     * appears, lowers it after its attack and stores it as the alpha of m_materialParam (name
      * inferred). */
     /* 0x10 */ float m_fade;
     /* 0x14 */ RpClump *m_clump;
-    /* 0x18 */ Unk801A35ACParameters *field_0x18;
+    /* 0x18 */ MaterialParam *m_materialParam;
     /* 0x1C */ _stMtnPlayWork *field_0x1C; /* the motion stMtnCreatePlayWork returns */
     /* 0x20 */ Unk80015A7C *field_0x20;
     /* The payload of the last motion event 0x5000 (fn_802BF6E4). */

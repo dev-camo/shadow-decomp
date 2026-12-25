@@ -8,7 +8,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct Unk801A35ACParameters;
+struct MaterialParam;
 
 namespace Vehicle {
 class TVehicleBase;
@@ -103,7 +103,7 @@ class VehicleModel {
      * which its clumps use, so they must stay alive until a later call replaces them. Null stops
      * the copying and sets the first two values of field_0x10 of the model's parameters to 1.0
      * (behaviour from USA (GUPE8P) 0x8022FB20 and 0x80230030). */
-    void fn_8022EC24(const Unk801A35ACParameters *parameters);
+    void SetMaterialParam(const MaterialParam *parameters);
     /* Whether the first clump's motion has ended: false when the first clump has no motion
      * (behaviour from 0x8022FB54). Reads the first group directly, so desc needs one. */
     bool fn_8022EC48();

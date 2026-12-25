@@ -2,7 +2,7 @@
 #define GAME_EFFECTOBJECTUSA_H
 
 #include "Game/EffectObjectRW3.h"
-#include "Game/fn_80027D5C.h"
+#include "Game/MaterialParam.h"
 #include "layout_check.h"
 
 namespace SonicteamUSA {
@@ -20,7 +20,7 @@ class EffectObjectUSA : public ::Effect::RW3::EffectObjectRW3 {
     virtual void Update(float deltaTime);
 
     /* Material parameters applied to m_clump with fn_80038198. */
-    /* 0x134 */ Unk801A35ACParameters field_0x134;
+    /* 0x134 */ MaterialParam m_materialParam;
 };
 CHECK_SIZEOF(EffectObjectUSA, 0x160);
 

@@ -444,7 +444,7 @@ void MotionImpl::Setup() {
     field_0x3E8 = stMtnCreatePlayWork(boneId, 2);
     m_model = NpcMotion::CreateModel(m_npcOwner, field_0x3E8, key, 2);
     m_hand = new NpcHand(this, m_npcOwner);
-    m_hand->fn_80070C88(key, s_handIds, 2, fn_800AA584());
+    m_hand->fn_80070C88(key, s_handIds, 2, GetMaterialParam());
     SetNodes(s_nodeIds);
 }
 

@@ -6,7 +6,7 @@
 #include "Game/RpAtomicMCC.h"
 #include "Game/CLIGHT.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/fn_80027D5C.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_80037A80.h"
 #include "Game/fn_8003815C.h"
 #include "Game/fn_80038198.h"
@@ -470,36 +470,35 @@ static RpMaterial *fn_80038950(RpMaterial *material, void *data) {
     return material;
 }
 
-/* Saves the material colour (fn_800389A4), then sets the components whose value in the
- * parameters' colour is not negative and scales each component by its factor: red, green and
- * blue by the last three, alpha by the one of the current screen. Neither the components nor the
- * scaled results are clamped: each byte keeps the low 8 bits of the 32-bit integer, which assumes
- * that each scaled value fits in an RwInt32. */
+/* Saves the material colour (fn_800389A4), then sets the components whose value in the parameters'
+ * colour is not negative and scales each component by its factor, alpha by the one of the user
+ * whose screen is drawn. Neither the components nor the scaled results are clamped: each byte keeps
+ * the low 8 bits of the 32-bit integer, which assumes that each scaled value fits in an RwInt32. */
 static RpMaterial *fn_80038780(RpMaterial *material, void *data) {
-    const Unk801A35ACParameters *parameters = static_cast<const Unk801A35ACParameters *>(data);
+    const MaterialParam *parameters = static_cast<const MaterialParam *>(data);
     if (parameters == NULL) {
         return material;
     }
     fn_800389A4(material, NULL);
     RwRGBA color = material->color;
-    if (parameters->field_0x0.red >= 0.0f) {
-        color.red = (RwUInt8)(RwInt32)(255.0f * parameters->field_0x0.red);
+    if (parameters->color.red >= 0.0f) {
+        color.red = (RwUInt8)(RwInt32)(255.0f * parameters->color.red);
     }
-    if (parameters->field_0x0.green >= 0.0f) {
-        color.green = (RwUInt8)(RwInt32)(255.0f * parameters->field_0x0.green);
+    if (parameters->color.green >= 0.0f) {
+        color.green = (RwUInt8)(RwInt32)(255.0f * parameters->color.green);
     }
-    if (parameters->field_0x0.blue >= 0.0f) {
-        color.blue = (RwUInt8)(RwInt32)(255.0f * parameters->field_0x0.blue);
+    if (parameters->color.blue >= 0.0f) {
+        color.blue = (RwUInt8)(RwInt32)(255.0f * parameters->color.blue);
     }
-    if (parameters->field_0x0.alpha >= 0.0f) {
-        color.alpha = (RwUInt8)(RwInt32)(255.0f * parameters->field_0x0.alpha);
+    if (parameters->color.alpha >= 0.0f) {
+        color.alpha = (RwUInt8)(RwInt32)(255.0f * parameters->color.alpha);
     }
-    const float *factors = parameters->field_0x10;
-    color.red = (RwUInt8)(RwInt32)(color.red * factors[2] + 0.5f);
-    color.green = (RwUInt8)(RwInt32)(color.green * factors[3] + 0.5f);
-    color.blue = (RwUInt8)(RwInt32)(color.blue * factors[4] + 0.5f);
+    const MaterialFactor &factor = parameters->factor;
+    color.red = (RwUInt8)(RwInt32)(color.red * factor.red + 0.5f);
+    color.green = (RwUInt8)(RwInt32)(color.green * factor.green + 0.5f);
+    color.blue = (RwUInt8)(RwInt32)(color.blue * factor.blue + 0.5f);
     color.alpha =
-        (RwUInt8)(RwInt32)(color.alpha * factors[UnkSingleton_8000DCC0::fn_800623A8()] + 0.5f);
+        (RwUInt8)(RwInt32)(color.alpha * factor.alpha[UnkSingleton_8000DCC0::fn_800623A8()] + 0.5f);
     material->color = color;
     return material;
 }
@@ -507,10 +506,10 @@ static RpMaterial *fn_80038780(RpMaterial *material, void *data) {
 /* The colour render callback without UV animations. */
 static RpAtomic *fn_800386C4(RpAtomic *atomic) {
     OBJ_CUSTOMRENDER *customRender = RpAtomicMCCGetCustomRenderCallBack(atomic);
-    Unk801A35ACParameters *parameters = static_cast<Unk801A35ACParameters *>(customRender->data);
+    MaterialParam *parameters = static_cast<MaterialParam *>(customRender->data);
     RpGeometry *geometry = NULL;
     if (parameters != NULL) {
-        CLIGHT::Instance()->SetCurrentNum(parameters->field_0x24);
+        CLIGHT::Instance()->SetCurrentNum(parameters->lightNum);
         CLIGHT::Instance()->SetLightCurrent();
         geometry = atomic->geometry;
         if (geometry != NULL) {
@@ -563,11 +562,11 @@ static RpMaterial *fn_800385B8(RpMaterial *material, void *data) {
 /* The colour and environment map render callback without UV animations. */
 static RpAtomic *fn_800384F4(RpAtomic *atomic) {
     OBJ_CUSTOMRENDER *customRender = RpAtomicMCCGetCustomRenderCallBack(atomic);
-    Unk801A35ACParameters *parameters = static_cast<Unk801A35ACParameters *>(customRender->data);
+    MaterialParam *parameters = static_cast<MaterialParam *>(customRender->data);
     RpGeometry *geometry = NULL;
     s_envMapCoefficient = -1.0f;
     if (parameters != NULL) {
-        CLIGHT::Instance()->SetCurrentNum(parameters->field_0x24);
+        CLIGHT::Instance()->SetCurrentNum(parameters->lightNum);
         CLIGHT::Instance()->SetLightCurrent();
         geometry = atomic->geometry;
         if (geometry != NULL) {
@@ -583,15 +582,15 @@ static RpAtomic *fn_800384F4(RpAtomic *atomic) {
     return atomic;
 }
 
-/* Sets the time of the material's UV animations to the parameters' field_0x28 and applies them
+/* Sets the time of the material's UV animations to the parameters' uvAnimTime and applies them
  * when the material's MatFX effect is a UV transform. */
 static RpMaterial *fn_80038484(RpMaterial *material, void *data) {
-    const Unk801A35ACParameters *parameters = static_cast<const Unk801A35ACParameters *>(data);
+    const MaterialParam *parameters = static_cast<const MaterialParam *>(data);
     if (parameters == NULL) {
         return material;
     }
     if (RpMaterialUVAnimExists(material)) {
-        fn_804548EC(material, parameters->field_0x28);
+        fn_804548EC(material, parameters->uvAnimTime);
         RwInt32 effects = RpMatFXMaterialGetEffects(material);
         if (effects == rpMATFXEFFECTUVTRANSFORM || effects == rpMATFXEFFECTDUALUVTRANSFORM) {
             RpMaterialUVAnimApplyUpdate(material);
@@ -603,10 +602,10 @@ static RpMaterial *fn_80038484(RpMaterial *material, void *data) {
 /* The colour render callback with UV animations. */
 static RpAtomic *fn_800383B4(RpAtomic *atomic) {
     OBJ_CUSTOMRENDER *customRender = RpAtomicMCCGetCustomRenderCallBack(atomic);
-    Unk801A35ACParameters *parameters = static_cast<Unk801A35ACParameters *>(customRender->data);
+    MaterialParam *parameters = static_cast<MaterialParam *>(customRender->data);
     RpGeometry *geometry = NULL;
     if (parameters != NULL) {
-        CLIGHT::Instance()->SetCurrentNum(parameters->field_0x24);
+        CLIGHT::Instance()->SetCurrentNum(parameters->lightNum);
         CLIGHT::Instance()->SetLightCurrent();
         geometry = atomic->geometry;
         if (geometry != NULL) {
@@ -626,11 +625,11 @@ static RpAtomic *fn_800383B4(RpAtomic *atomic) {
 /* The colour and environment map render callback with UV animations. */
 static RpAtomic *fn_800382DC(RpAtomic *atomic) {
     OBJ_CUSTOMRENDER *customRender = RpAtomicMCCGetCustomRenderCallBack(atomic);
-    Unk801A35ACParameters *parameters = static_cast<Unk801A35ACParameters *>(customRender->data);
+    MaterialParam *parameters = static_cast<MaterialParam *>(customRender->data);
     RpGeometry *geometry = NULL;
     s_envMapCoefficient = -1.0f;
     if (parameters != NULL) {
-        CLIGHT::Instance()->SetCurrentNum(parameters->field_0x24);
+        CLIGHT::Instance()->SetCurrentNum(parameters->lightNum);
         CLIGHT::Instance()->SetLightCurrent();
         geometry = atomic->geometry;
         if (geometry != NULL) {
@@ -660,19 +659,19 @@ static RpAtomic *fn_800382DC(RpAtomic *atomic) {
  * render callback that it replaces (or the one that was kept when this callback is installed
  * already; this case needs the plugin), then makes the geometry modulate the material colours (the
  * geometry is not checked). The callback changes the environment map coefficients too when the
- * atomic has material effects, and sets the UV animation time when the parameters' field_0x28 is
+ * atomic has material effects, and sets the UV animation time when the parameters' uvAnimTime is
  * not negative. */
 static RpAtomic *fn_800381C4(RpAtomic *atomic, void *data) {
-    const Unk801A35ACParameters *parameters = static_cast<const Unk801A35ACParameters *>(data);
+    const MaterialParam *parameters = static_cast<const MaterialParam *>(data);
     RpAtomicCallBackRender previous = atomic->renderCallBack;
     RpAtomicCallBackRender renderCallBack;
     if (RpMatFXAtomicQueryEffects(atomic)) {
-        if (parameters != NULL && parameters->field_0x28 >= 0.0f) {
+        if (parameters != NULL && parameters->uvAnimTime >= 0.0f) {
             renderCallBack = fn_800382DC;
         } else {
             renderCallBack = fn_800384F4;
         }
-    } else if (parameters != NULL && parameters->field_0x28 >= 0.0f) {
+    } else if (parameters != NULL && parameters->uvAnimTime >= 0.0f) {
         renderCallBack = fn_800383B4;
     } else {
         renderCallBack = fn_800386C4;
@@ -690,7 +689,7 @@ static RpAtomic *fn_800381C4(RpAtomic *atomic, void *data) {
     return atomic;
 }
 
-extern "C" void fn_80038198(RpClump *clump, Unk801A35ACParameters *parameters) {
+extern "C" void fn_80038198(RpClump *clump, MaterialParam *parameters) {
     RpClumpForAllAtomics(clump, fn_800381C4, parameters);
 }
 

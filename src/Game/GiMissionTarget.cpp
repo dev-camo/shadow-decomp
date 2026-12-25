@@ -16,7 +16,7 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/fn_80027D5C.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_80037A80.h"
 #include "Game/fn_80038198.h"
 #include "boost/bind.hpp"
@@ -58,7 +58,7 @@ class GiMissionTargetImpl {
     /* 0x1C */ float m_nearDistance; /* the target is not drawn below this depth */
     /* 0x20 */ float m_farDistance;  /* nor above this one */
     /* 0x24 */ Vector3 m_position;
-    /* 0x30 */ Unk801A35ACParameters *m_parameters;
+    /* 0x30 */ MaterialParam *m_materialParam;
 };
 CHECK_SIZEOF(GiMissionTargetImpl, 0x34);
 
@@ -73,7 +73,7 @@ GiMissionTargetImpl::GiMissionTargetImpl(int mission, int upsideDown) {
         RenderDrawCallback(boost::bind(&GiMissionTargetImpl::OnDraw, this, _1));
     m_model = 0;
     m_frame = 0;
-    m_parameters = 0;
+    m_materialParam = 0;
 
     /* Only the dark and the hero mission have a model, and fn_802B4254 creates targets only for
      * them. */
@@ -97,11 +97,11 @@ GiMissionTargetImpl::GiMissionTargetImpl(int mission, int upsideDown) {
         if (m_model != 0) {
             m_frame = static_cast<RwFrame *>(m_model->object.parent);
             fn_80038B18(m_model);
-            m_parameters = new Unk801A35ACParameters;
-            if (m_parameters != 0) {
-                m_parameters->SetAlpha(0.8f);
-                m_parameters->ResetFactors();
-                fn_80038198(m_model, m_parameters);
+            m_materialParam = new MaterialParam;
+            if (m_materialParam != 0) {
+                m_materialParam->SetAlpha(0.8f);
+                m_materialParam->ResetFactors();
+                fn_80038198(m_model, m_materialParam);
             }
         }
     }
@@ -116,8 +116,8 @@ GiMissionTargetImpl::~GiMissionTargetImpl() {
         RpClumpDestroy(m_model);
         m_frame = 0;
         m_model = 0;
-        if (m_parameters != 0) {
-            delete m_parameters;
+        if (m_materialParam != 0) {
+            delete m_materialParam;
         }
     }
 }

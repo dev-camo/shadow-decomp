@@ -4,7 +4,7 @@
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkModelCommand_804CD558.h"
-#include "Game/fn_80027D5C.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -81,7 +81,7 @@ class PlayerMotion : public Task {
     void fn_800AA638(int value);
     void fn_800AA5D4();
     void fn_800AA58C(float value);
-    Unk801A35ACParameters *fn_800AA584();
+    MaterialParam *GetMaterialParam();
     void fn_800AA404();
     void fn_800AA3A4();
     void fn_800AA0D4();
@@ -119,7 +119,7 @@ class PlayerMotion : public Task {
      * is an unresolved precondition. */
     /* 0x3EC */ unsigned int field_0x3EC;
     /* 0x3F0 */ int field_0x3F0;
-    /* 0x3F4 */ Unk801A35ACParameters field_0x3F4;
+    /* 0x3F4 */ MaterialParam m_materialParam;
     /* 0x420 */ int field_0x420[2];
     /* 0x428 */ int field_0x428;
     /* 0x42C */ int field_0x42C;
@@ -143,7 +143,7 @@ CHECK_OFFSETOF(PlayerMotion, field_0x70, 0x70);
 CHECK_OFFSETOF(PlayerMotion, field_0xA0, 0xA0);
 CHECK_OFFSETOF(PlayerMotion, field_0xD0, 0xD0);
 CHECK_OFFSETOF(PlayerMotion, field_0x3E8, 0x3E8);
-CHECK_OFFSETOF(PlayerMotion, field_0x3F4, 0x3F4);
+CHECK_OFFSETOF(PlayerMotion, m_materialParam, 0x3F4);
 CHECK_OFFSETOF(PlayerMotion, field_0x420, 0x420);
 CHECK_OFFSETOF(PlayerMotion, field_0x450, 0x450);
 

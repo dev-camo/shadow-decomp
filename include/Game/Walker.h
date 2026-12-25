@@ -64,15 +64,15 @@ class Walker : public TVehicleBase {
     /* The model's fn_8020E1BC. */
     virtual float fn_801B6224();
     /* Pass to the model (and, but for fn_801B6214, to the cannon when there is one): sets flag 1
-     * (cannon flag 3); calls fn_8020E16C (cannon fn_8034781C); returns flag 1; fn_8020E0EC
-     * (cannon fn_803477F8); fn_8020E090 (cannon fn_803477D4); the parameters (fn_8020E068,
-     * cannon fn_80347770). */
+     * (cannon flag 3); calls fn_8020E16C (cannon fn_8034781C); returns flag 1; fn_8020E0EC (cannon
+     * fn_803477F8); fn_8020E090 (cannon fn_803477D4); the parameters
+     * (WalkerModel::SetMaterialParam, cannon UnkObject_80347A18::SetMaterialParam). */
     virtual void fn_801B6220();
     virtual void fn_801B621C();
     virtual bool fn_801B6214();
     virtual void fn_801B6210();
     virtual void fn_801B620C();
-    virtual void fn_801B6208(const Unk801A35ACParameters *parameters);
+    virtual void SetMaterialParam(const MaterialParam *parameters);
 
     /* The hooks of the type's descriptor print "Walker::Initialize" and "Walker::Finalize";
      * Initialize also sets the flag byte of vehicle kind 5 and adds the model's resources

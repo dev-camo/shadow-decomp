@@ -385,7 +385,7 @@ void UnkMotionHandImpl_800B0C3C::LoadResources() {
         if (m_clumps[i] != 0) {
             m_clumps[i] = RpClumpClone(m_clumps[i]);
             if (m_owner->field_0x230 != 0) {
-                fn_80038198(m_clumps[i], m_owner->field_0x230->fn_800AA584());
+                fn_80038198(m_clumps[i], m_owner->field_0x230->GetMaterialParam());
             }
             s32 bonIndex = s_handModelInfo[i].bonIndex;
             if (bonIndex >= 0) {

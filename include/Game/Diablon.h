@@ -3,7 +3,7 @@
 
 #include "Game/CharInfo.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/fn_80027D5C.h"
+#include "Game/MaterialParam.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -197,7 +197,7 @@ class Diablon : public CharInfo {
     /* 0x90 */ boost::weak_ptr<Diablon> m_self;
     /* Constructed by the constructor (0x802D98C4). Parts::Body passes its address with
      * m_controller to fn_80336888 when it receives damage. */
-    /* 0x98 */ Unk801A35ACParameters field_0x98;
+    /* 0x98 */ MaterialParam m_materialParam;
     /* The command unit that the constructor creates and ReceiveCommand passes commands to (name
      * inferred). */
     /* 0xC4 */ boost::shared_ptr<CharCommandUnit> m_commandUnit;

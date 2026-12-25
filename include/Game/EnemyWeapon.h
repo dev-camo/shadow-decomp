@@ -1,7 +1,7 @@
 #ifndef GAME_ENEMYWEAPON_H
 #define GAME_ENEMYWEAPON_H
 
-#include "Game/fn_80027D5C.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -20,7 +20,7 @@ class WeaponBase;
 class EnemyWeapon {
   public:
     /* Copies owner, clears the rotation and the members at 0x30 and 0x34, creates the weapon of
-     * weaponKind (fn_801AB754), then clears field_0x2C and sets m_parameters.field_0x24 to 8.
+     * weaponKind (fn_801AB754), then clears field_0x2C and sets m_materialParam.lightNum to 8.
      * weaponKind must be a valid weapon kind: fn_8005BBF4 indexes its table without a range
      * check. */
     EnemyWeapon(const boost::weak_ptr<CharInfo> &owner, int weaponKind);
@@ -32,7 +32,8 @@ class EnemyWeapon {
     /* When there is a weapon, passes the position, the rotation, offset, the weapon's
      * m_kind and -1 to fn_80221BA8, which drops the weapon's item there. */
     void fn_801AA8A0(const Vector3 &offset);
-    /* Stores value as the alpha of m_parameters, which fn_801AB754 passes to the weapon's model. */
+    /* Stores value as the alpha of m_materialParam, which fn_801AB754 passes to the weapon's
+     * model. */
     void fn_801AA8E4(float value);
     /* When the weapon is a Weapon::WeaponVacuumBase, call its fn_80239CAC and fn_80239CEC. */
     void fn_801AA8EC();
@@ -71,8 +72,8 @@ class EnemyWeapon {
      * the matrix; nothing for a null matrix. */
     void fn_801AB710(Matrix34 *matrix);
     /* Releases the weapon, creates the one of weaponKind for the owner (fn_8005BBF4) and, when it
-     * has a model, passes m_parameters to that model (fn_8006310C). weaponKind is not range
-     * checked (see the constructor). */
+     * has a model, passes m_materialParam to that model (WeaponModel::SetMaterialParam). weaponKind
+     * is not range checked (see the constructor). */
     void fn_801AB754(int weaponKind);
 
     /* 0x00 */ unsigned char field_0x0; /* EggPawnBase clears it before calling fn_801AB3F0 */
@@ -84,7 +85,7 @@ class EnemyWeapon {
     /* 0x2C */ u32 field_0x2C;
     /* 0x30 */ int field_0x30;   /* cleared by the constructor; not read in this file */
     /* 0x34 */ float field_0x34; /* cleared by the constructor; not read in this file */
-    /* 0x38 */ Unk801A35ACParameters m_parameters; /* name inferred */
+    /* 0x38 */ MaterialParam m_materialParam; /* name inferred */
 
     /* Releases the weapon first when there is one (0x801AB888, USA). */
     virtual ~EnemyWeapon();

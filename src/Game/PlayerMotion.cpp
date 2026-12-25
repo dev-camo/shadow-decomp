@@ -161,19 +161,19 @@ void PlayerMotion::fn_800AA638(int value) {
 
 void PlayerMotion::fn_800AA5D4() {
     if (m_owner->field_0x238 != 0 && m_owner->field_0x238->UnkSlot17()) {
-        field_0x3F4.field_0x24 = 3;
+        m_materialParam.lightNum = 3;
     } else {
-        field_0x3F4.field_0x24 = field_0x3F0;
+        m_materialParam.lightNum = field_0x3F0;
     }
 }
 
 void PlayerMotion::fn_800AA58C(float value) {
     value = Clamp(value, 0.0f, 1.0f);
-    field_0x3F4.SetAlpha(value);
+    m_materialParam.SetAlpha(value);
 }
 
-Unk801A35ACParameters *PlayerMotion::fn_800AA584() {
-    return &field_0x3F4;
+MaterialParam *PlayerMotion::GetMaterialParam() {
+    return &m_materialParam;
 }
 
 void PlayerMotion::fn_800AA404() {

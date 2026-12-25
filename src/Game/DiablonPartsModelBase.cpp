@@ -204,7 +204,7 @@ void UnkDiablonModel_802DB4D0::CreateClump(const UnkDiablonModelDesc_80501B38 *d
         fn_80038C84(m_clump);
         int worldIndex = fn_80169350(fn_80169364(m_clump));
         SetClumpWorld(worlds->GetWorld(worldIndex), m_clump);
-        fn_80038198(m_clump, &m_diablon->field_0x98);
+        fn_80038198(m_clump, &m_diablon->m_materialParam);
     }
 }
 

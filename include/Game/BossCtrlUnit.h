@@ -10,7 +10,7 @@
 
 class BossVarParam;
 struct RpClump;
-struct Unk801A35ACParameters;
+struct MaterialParam;
 namespace PJSCamera {
 class ExternalCameraRequest;
 }
@@ -162,7 +162,7 @@ class BossCtrlUnit_StageObject : public BossCtrlUnit {
     /* 0x10 */ Vector3 field_0x10;
     /* 0x1C */ RpClump *m_clumps[2];
     /* The draw parameters of both clumps (alpha). */
-    /* 0x24 */ Unk801A35ACParameters *m_parameters;
+    /* 0x24 */ MaterialParam *m_materialParam;
 };
 CHECK_SIZEOF(BossCtrlUnit_StageObject, 0x28);
 
@@ -234,7 +234,7 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
 CHECK_SIZEOF(BossCtrlUnit_PlayCameraMotion, 0x54);
 
 /* BossCtrlUnit_DamageEff: constructor at 0x80292528. It sets field_0x4 to 2 and passes the
- * variables' field_0x34 and field_0x30 with four float constants to fn_80336888. The Egg Mecha
+ * variables' field_0x34 and m_materialParam with four float constants to fn_80336888. The Egg Mecha
  * attack callback creates one for each hit (0x802A63CC). The region from 0xC is not set by the
  * constructor and not mapped. */
 class BossCtrlUnit_DamageEff : public BossCtrlUnit {
