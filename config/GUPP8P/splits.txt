@@ -2522,16 +2522,34 @@ Game/RingMission.cpp:
 	.data       start:0x8052CA90 end:0x8052CB30
 	.sdata      start:0x805E78B0 end:0x805E78C8
 
-Game/fn_8016EEC0.cpp:
-	.text       start:0x8016F2A4 end:0x8016F664
+Game/ActionButtons.cpp:
+	.text       start:0x8016F2A4 end:0x8016F314
+
+Game/BulletCount.cpp:
+	.text       start:0x8016F314 end:0x8016F360
+
+Game/LifeCount.cpp:
+	.text       start:0x8016F360 end:0x8016F478
+
+Game/HeroDarkGauges.cpp:
+	.text       start:0x8016F478 end:0x8016F664
 	.sdata      start:0x805E78C8 end:0x805E78D0
 
 Game/GaugeMax.cpp:
 	.sdata2     start:0x805F5C98 end:0x805F5CA0
 
-Game/fn_8016F280.cpp:
-	.text       start:0x8016F664 end:0x8016FA60
+Game/RingCount.cpp:
+	.text       start:0x8016F664 end:0x8016F728
+
+Game/SavePoints.cpp:
+	.text       start:0x8016F728 end:0x8016F99C
 	.sdata2     start:0x805F5CA0 end:0x805F5CB8
+
+Game/ScoreCounters.cpp:
+	.text       start:0x8016F99C end:0x8016FA50
+
+Game/VehicleHealth.cpp:
+	.text       start:0x8016FA50 end:0x8016FA60
 
 Game/fn_8016F67C.cpp:
 	.text       start:0x8016FA60 end:0x8017103C
@@ -6420,8 +6438,11 @@ Game/VehicleCharaColliMove.cpp:
 	.sbss       start:0x805F1D10 end:0x805F1D20
 	.sdata2     start:0x805FAFF8 end:0x805FB008
 
-Game/fn_803357B0.cpp:
-	.text       start:0x8033658C end:0x80337664
+Game/KeyCount.cpp:
+	.text       start:0x8033658C end:0x80336620
+
+Game/fn_80335844.cpp:
+	.text       start:0x80336620 end:0x80337664
 	.rodata     start:0x80510BC8 end:0x80510E40
 	.data       start:0x8055E420 end:0x8055E4A8
 	.sdata      start:0x805EE5B8 end:0x805EE5F0

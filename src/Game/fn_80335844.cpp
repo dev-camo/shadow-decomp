@@ -2,11 +2,7 @@
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossVarParam.h"
 #include "Game/MotionCallbackContainer.h"
-#include "Game/SecretKey.h"
-#include "Game/GameState.h"
-#include "Game/StageStatus.h"
 #include "Game/UnkPtrList_80028B30.h"
-#include "Game/fn_8011BE9C.h"
 #include "Game/MotionControl.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -64,26 +60,4 @@ void fn_80335844(_stMtnCallbackParam *param) {
     if (callback != NULL && !fn_803358C0(callback)) {
         fn_80335894(callback, *param);
     }
-}
-
-void KeyCount::Reset() {
-    m_changeFrame = g_gameState.clock.stageFrameCount;
-    if (g_gameState.currentStage.isBoss) {
-        fn_8011BE14();
-    }
-}
-
-void KeyCount::MarkChanged() {
-    m_changeFrame = g_gameState.clock.stageFrameCount;
-}
-
-u32 KeyCount::Get() const {
-    if (g_gameState.currentStage.isBoss) {
-        return 0;
-    }
-    return fn_8011BE9C();
-}
-
-u32 KeyCount::GetChangeFrame() const {
-    return m_changeFrame;
 }
