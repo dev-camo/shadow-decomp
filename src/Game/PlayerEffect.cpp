@@ -385,19 +385,19 @@ class EffectImpl {
             case 2:
             case 3:
             case 4:
-                m_barrier->fn_8033DD04(arg1);
+                m_barrier->HandleItem(arg1);
                 break;
             }
         }
     }
     void fn_800A28EC() {
         if (m_barrier != 0) {
-            m_barrier->fn_8033DCE0();
+            m_barrier->ClearBarrier();
         }
     }
     void fn_800A28B0() {
         if (m_barrier != 0) {
-            m_barrier->fn_8033DCBC();
+            m_barrier->ClearBarrierImmediate();
         }
     }
 
