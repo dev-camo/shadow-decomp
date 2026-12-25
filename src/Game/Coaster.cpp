@@ -505,7 +505,7 @@ void Coaster::ReadOwner(SetAdapter *owner) {
     u32 ownerFlags;
 
     owner->GetInitialFlags(&ownerFlags);
-    if (ownerFlags & 0x400000) {
+    if (ownerFlags & SetAdapter::FLAG_TYPE_SPECIFIC) {
         m_fading = true;
         m_fadeTime = 0.0f;
     } else {

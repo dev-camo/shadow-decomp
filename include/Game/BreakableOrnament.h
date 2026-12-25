@@ -106,10 +106,10 @@ class BreakableOrnament : public Gadget {
     /* 0x64 */ AudioLoopHandle m_sound;
     /* Bit 0 is set or cleared only by the constructor, from whether the model has a motion of the
      * entry's name (SetupMotion); ResetFromOwner's reload and ShowBrokenModel leave it unchanged,
-     * and state 1 reads it. Every ReadOwner (constructor and reset) sets or clears bit 1 from bit
-     * 0x400000 of the owner's flag word (SetAdapter::GetInitialFlags) and bit 2 from whether the
-     * owner's com id is above 0. While bit 2 is set, UpdateBody reads the entry of that id in
-     * UnkManager_800CB69C: when it reads 1 and the model's fn_801626F4 is false, it calls the
+     * and state 1 reads it. Every ReadOwner (constructor and reset) sets or clears bit 1 from
+     * FLAG_TYPE_SPECIFIC of the owner's initial flags (SetAdapter::GetInitialFlags) and bit 2 from
+     * whether the owner's com id is above 0. While bit 2 is set, UpdateBody reads the entry of that
+     * id in UnkManager_800CB69C: when it reads 1 and the model's fn_801626F4 is false, it calls the
      * model's fn_80162790 and, when there is a part target, its fn_80166C70; when it does not and
      * fn_801626F4 is true, fn_8016271C and (with a part target) fn_80166B70. The model pointer is
      * not checked there. Bit 3 is set by IsFinished when Gadget::IsOutOfRange reports and cleared

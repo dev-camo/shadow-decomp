@@ -7,23 +7,23 @@
 
 extern "C" {
 
-/* If bit 0 of the owner's flags is clear, sets bit 0x800000; clears bit 0x20000 and returns owner
- * (unchecked non-null owner). */
+/* Wakes the owner up: sets FLAG_WAKE_UP unless its record is active, clears FLAG_ASLEEP and returns
+ * owner (unchecked non-null owner). */
 SetAdapter *fn_801ED720(SetAdapter *owner, SetAdapterEventArgs *) {
     u32 flags = 0;
     owner->GetFlags(&flags);
-    if ((flags & 1) == 0) {
-        owner->SetFlags(0x800000);
+    if ((flags & SetAdapter::FLAG_ACTIVE) == 0) {
+        owner->SetFlags(SetAdapter::FLAG_WAKE_UP);
     }
-    owner->ClearFlags(0x20000);
+    owner->ClearFlags(SetAdapter::FLAG_ASLEEP);
     return owner;
 }
 
 /* Computes the horizontal squared distance from owner's position to args->field_0x8; rejects and
  * returns owner early when the squared distance is strictly greater than args->field_0x14 (so
  * equality and unordered comparisons continue to the owner checks) or when owner->IsOutOfRange() is
- * true. Otherwise, if flag bit 1 is clear, sets bit 0x800000 (when bit 0 is clear) and clears
- * bit 0x20000 (unchecked non-null owner and baseArgs, where baseArgs must point to a
+ * true. Otherwise, unless the owner has a task, sets FLAG_WAKE_UP when its record is not active and
+ * clears FLAG_ASLEEP (unchecked non-null owner and baseArgs, where baseArgs must point to a
  * SetControl::WakeupByRangeEventArgs). */
 SetAdapter *fn_801ED660(SetAdapter *owner, SetAdapterEventArgs *baseArgs) {
     SetControl::WakeupByRangeEventArgs *args =
@@ -37,25 +37,25 @@ SetAdapter *fn_801ED660(SetAdapter *owner, SetAdapterEventArgs *baseArgs) {
         return owner;
     }
     owner->GetFlags(&flags);
-    if ((flags & 2) != 0) {
+    if ((flags & SetAdapter::FLAG_HAS_TASK) != 0) {
         return owner;
     }
-    if ((flags & 1) == 0) {
-        owner->SetFlags(0x800000);
+    if ((flags & SetAdapter::FLAG_ACTIVE) == 0) {
+        owner->SetFlags(SetAdapter::FLAG_WAKE_UP);
     }
-    owner->ClearFlags(0x20000);
+    owner->ClearFlags(SetAdapter::FLAG_ASLEEP);
     return owner;
 }
 
-/* If bit 1 of the owner's flags is set, sets bit 4; sets bit 0x20000 and returns owner (unchecked
- * non-null owner). */
+/* Puts the owner to sleep: sets FLAG_FINISH when it has a task, sets FLAG_ASLEEP and returns owner
+ * (unchecked non-null owner). */
 SetAdapter *fn_801ED600(SetAdapter *owner, SetAdapterEventArgs *) {
     u32 flags = 0;
     owner->GetFlags(&flags);
-    if ((flags & 2) != 0) {
-        owner->SetFlags(4);
+    if ((flags & SetAdapter::FLAG_HAS_TASK) != 0) {
+        owner->SetFlags(SetAdapter::FLAG_FINISH);
     }
-    owner->SetFlags(0x20000);
+    owner->SetFlags(SetAdapter::FLAG_ASLEEP);
     return owner;
 }
 

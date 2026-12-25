@@ -17,8 +17,8 @@
 
 /* The state that the owner stores for the gadget (class name from RTTI, derived from
  * SetAdapterState; member names inferred). It can survive from one creation of the gadget to the
- * next, but not always: when bit 0x40000000 of the owner's record is set, SetAdapter::DetachTask
- * (called by Gadget's destructor) destroys and clears it. */
+ * next, but not always: when the owner's record has SetAdapter::FLAG_RELEASE_ON_DETACH,
+ * SetAdapter::DetachTask (called by Gadget's destructor) destroys and clears it. */
 class DefenseSystemSetState : public SetAdapterState {
   public:
     /* m_state values (names inferred from what each state does). The constructor of DefenseSystem

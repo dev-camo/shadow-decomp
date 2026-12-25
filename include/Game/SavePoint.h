@@ -15,22 +15,22 @@ namespace SavePoint {
 
 /* SavePoint::SavePoint (class name from RTTI; the gadget's descriptor is "SAVEPOINT"): a gadget of
  * the model resource 0xDC. ReadOwner puts it in state 0. In state 0 an update goes to state 2 when
- * bit 0x400000 of the owner's flag word is set, creating the second model first when it does not
- * exist, and to state 1 when the bit is clear. Only in state 1 does the first model's collision
- * callback act: it passes the hits to fn_8015AA84 with the hit callback (fn_80118F68), which acts
- * on the first character info it is called with; when the hit callback has acted, the gadget then
- * creates the second model when it does not exist, sets bit 0x400000 of the owner's flag word and
- * goes to state 2. In state 2 a command with id 0xD sent to its character info sets flag 0. At the
- * end of every update a set flag 0 is cleared and flag 1 set, so the update after that, in state
- * 2, acts on flag 1: it clears flag 1 when CanSave is false; when CanSave is true, fn_80330CB0 is
- * true and a checkpoint has been saved, it creates a SavePointSelectTask under task root 11 (the
- * callbacks are assigned without checking the allocation), binds OnSelect and OnCancel to it, goes
- * to state 3, passes true to fn_80203970 for the record at 0xA8 of lbl_8057D6A0, clears flag 1
- * and disables the pause menu; in any other case flag 1 stays set for the next update. Both
- * callbacks store state 2. The second model (the entry with id 1 of the same resource) gets the
- * first model's matrix. While the byte at 0x84 of lbl_8057D6A0 is set, the PauseWatch task the
- * constructor creates clears flags 0 and 1 in its own updates. Behaviour inferred; method and
- * member names marked "(name inferred)" are not original. */
+ * the owner has SetAdapter::FLAG_TYPE_SPECIFIC, creating the second model first when it does not
+ * exist, and to state 1 when it has not. Only in state 1 does the first model's collision callback
+ * act: it passes the hits to fn_8015AA84 with the hit callback (fn_80118F68), which acts on the
+ * first character info it is called with; when the hit callback has acted, the gadget then creates
+ * the second model when it does not exist, sets that flag of the owner and goes to state 2. In
+ * state 2 a command with id 0xD sent to its character info sets flag 0. At the end of every update
+ * a set flag 0 is cleared and flag 1 set, so the update after that, in state 2, acts on flag 1: it
+ * clears flag 1 when CanSave is false; when CanSave is true, fn_80330CB0 is true and a checkpoint
+ * has been saved, it creates a SavePointSelectTask under task root 11 (the callbacks are assigned
+ * without checking the allocation), binds OnSelect and OnCancel to it, goes to state 3, passes true
+ * to fn_80203970 for the record at 0xA8 of lbl_8057D6A0, clears flag 1 and disables the pause menu;
+ * in any other case flag 1 stays set for the next update. Both callbacks store state 2. The second
+ * model (the entry with id 1 of the same resource) gets the first model's matrix. While the byte at
+ * 0x84 of lbl_8057D6A0 is set, the PauseWatch task the constructor creates clears flags 0 and 1 in
+ * its own updates. Behaviour inferred; method and member names marked "(name inferred)" are not
+ * original. */
 class SavePoint : public Gadget {
   public:
     SavePoint(Task *parent, SetAdapter *owner);
@@ -44,7 +44,7 @@ class SavePoint : public Gadget {
 
     /* Copies the owner's position and rotation into the character info, copies its parameter block
      * into m_priority only when the owner's parameter size is 4 (SetAdapter::GetParams compares it
-     * at 0x800C9DD4), returns to state 0 and sets bit 0x200 of the owner's flag word (name
+     * at 0x800C9DD4), returns to state 0 and sets SetAdapter::FLAG_SAVED of the owner (name
      * inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Starts from the matrix at lbl_805E0720. When the first model pointer is not null, applies
@@ -84,9 +84,9 @@ class SavePoint : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_secondModel;
-    /* 0 after ReadOwner; 1 when the owner's bit 0x400000 was clear; 2 once that bit is set or
-     * the collision callback has acted; 3 after a SavePointSelectTask was opened, until one of its
-     * callbacks stores 2. */
+    /* 0 after ReadOwner; 1 when the owner did not have FLAG_TYPE_SPECIFIC; 2 once it has that flag
+     * or the collision callback has acted; 3 after a SavePointSelectTask was opened, until one of
+     * its callbacks stores 2. */
     /* 0x48 */ s32 m_state;
     /* 0x4C */ s32 m_priority; /* the "priority" parameter */
     /* 0x50 */ UnkBitFlags_80014E04 m_flags;

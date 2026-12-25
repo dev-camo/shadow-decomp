@@ -74,8 +74,8 @@ class ElecFootingRotate : public Gadget {
     /* Reads the position, the rotation and the parameters from the owner. Only the rotation's y is
      * kept, as the circle's starting angle; the radius is converted to game units and the speed to
      * radians per second (name inferred). The owner must be live and its record must hold a
-     * 0xC-byte parameter block: on a size mismatch SetAdapter::GetParams only sets flag 0x20000000
-     * and copies nothing, and the conversions then run on uninitialised parameters (construction)
+     * 0xC-byte parameter block: on a size mismatch SetAdapter::GetParams only sets FLAG_ERROR and
+     * copies nothing, and the conversions then run on uninitialised parameters (construction)
      * or on the already converted ones again (reset), as in the original. */
     void ReadOwner(SetAdapter *owner);
     /* Replaces the footings with OBJ_NUM new ones (name inferred). */

@@ -42,7 +42,7 @@ class SetGeneratorState : public SetAdapterState {
 CHECK_SIZEOF(SetGeneratorState, 0x8);
 
 static SetAdapter *fn_8027CBC4(SetAdapter *owner, SetAdapterEventArgs *args) {
-    if (owner->TestFlags(0x40000) && args != 0) {
+    if (owner->TestFlags(SetAdapter::FLAG_GENERATOR_TARGET) && args != 0) {
         static_cast<FindArgs *>(args)->m_found = owner;
         return 0;
     }
@@ -101,15 +101,15 @@ void UnkObjectInner_8027CB14::Update(float dt) {
     case 1:
         if (m_flags.Test(0)) {
             if (m_flags.Test(1)) {
-                if (m_targetOwner->TestFlags(0x20000)) {
+                if (m_targetOwner->TestFlags(SetAdapter::FLAG_ASLEEP)) {
                     m_state = 2;
                 } else {
                     m_state = 4;
                 }
                 m_flags.Reset(1);
             } else {
-                if (!m_targetOwner->TestFlags(2)) {
-                    m_targetOwner->SetFlags(0x40);
+                if (!m_targetOwner->TestFlags(SetAdapter::FLAG_HAS_TASK)) {
+                    m_targetOwner->SetFlags(SetAdapter::FLAG_REACTIVATE);
                     m_state = 2;
                 } else {
                     m_state = 4;
@@ -119,7 +119,7 @@ void UnkObjectInner_8027CB14::Update(float dt) {
         break;
     case 2:
         if (m_targetOwner != 0) {
-            m_targetOwner->ClearFlags(0x20000);
+            m_targetOwner->ClearFlags(SetAdapter::FLAG_ASLEEP);
             m_state = 3;
         } else {
             m_state = 6;
@@ -137,7 +137,7 @@ void UnkObjectInner_8027CB14::Update(float dt) {
         break;
     case 4:
         if (m_targetOwner != 0) {
-            if (!m_targetOwner->TestFlags(1)) {
+            if (!m_targetOwner->TestFlags(SetAdapter::FLAG_ACTIVE)) {
                 m_timer = m_params.delay;
                 m_state = 5;
                 if (!m_flags.Test(2)) {

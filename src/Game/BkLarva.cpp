@@ -510,8 +510,8 @@ BkLarvaGenerator::BkLarvaGenerator(Task *parent, SetAdapter *owner)
 BkLarvaGenerator::~BkLarvaGenerator() {
     fn_80189A4C();
     if (m_owner != 0 && field_0x148 <= 0) {
-        m_owner->ClearFlags(0x200);
-        m_owner->SetFlags(0x2000000);
+        m_owner->ClearFlags(SetAdapter::FLAG_SAVED);
+        m_owner->SetFlags(SetAdapter::FLAG_KEEP_STATE_ON_CONTINUE);
         m_owner->DeactivateAndKeepState();
     }
     fn_8004EE88(this);

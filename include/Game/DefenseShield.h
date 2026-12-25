@@ -14,9 +14,9 @@
 
 /* The state that the owner keeps for a defense shield (class name from RTTI, derived from
  * SetAdapterState): the health that attacks use up, 25 when new (member name inferred). It can
- * survive from one creation of the shield to the next, but not always: when bit 0x40000000 of the
- * owner's record is set, SetAdapter::DetachTask (called by Gadget's destructor) destroys and clears
- * it. */
+ * survive from one creation of the shield to the next, but not always: when the owner's record has
+ * SetAdapter::FLAG_RELEASE_ON_DETACH, SetAdapter::DetachTask (called by Gadget's destructor)
+ * destroys and clears it. */
 class DefenseShieldSetState : public SetAdapterState {
   public:
     DefenseShieldSetState() : m_health(25.0f) {}

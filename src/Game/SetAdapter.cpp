@@ -70,19 +70,19 @@ void SetAdapter::GetRange(float *value) {
 
 void SetAdapter::GetParams(void *params, int size) {
     if (size == m_record->parameterSize) {
-        m_record->flags &= ~0x20000000;
+        m_record->flags &= ~FLAG_ERROR;
         memcpy(params, m_record->parameters, size);
     } else {
-        m_record->flags |= 0x20000000;
+        m_record->flags |= FLAG_ERROR;
     }
 }
 
 void SetAdapter::SetParams(const void *params, int size) {
     if (size == m_record->parameterSize) {
-        m_record->flags &= ~0x20000000;
+        m_record->flags &= ~FLAG_ERROR;
         memcpy(m_record->parameters, params, size);
     } else {
-        m_record->flags |= 0x20000000;
+        m_record->flags |= FLAG_ERROR;
     }
 }
 
@@ -98,7 +98,7 @@ u16 SetAdapter::GetKind() {
 }
 
 bool SetAdapter::IsChanged() {
-    return (m_record->flags & 0x100) != 0;
+    return (m_record->flags & FLAG_CHANGED) != 0;
 }
 
 bool SetAdapter::IsEditing() {
@@ -106,58 +106,58 @@ bool SetAdapter::IsEditing() {
 }
 
 void SetAdapter::ClearChanged() {
-    m_record->flags &= ~0x100;
+    m_record->flags &= ~FLAG_CHANGED;
 }
 
 void SetAdapter::AttachTask(Task *task) {
-    m_record->flags |= 2;
-    m_record->flags &= ~4;
+    m_record->flags |= FLAG_HAS_TASK;
+    m_record->flags &= ~FLAG_FINISH;
     m_task = task;
 }
 
 void SetAdapter::DetachTask() {
-    m_record->flags &= ~2;
-    m_record->flags &= ~4;
-    if (m_record->flags & 0x40000000) {
+    m_record->flags &= ~FLAG_HAS_TASK;
+    m_record->flags &= ~FLAG_FINISH;
+    if (m_record->flags & FLAG_RELEASE_ON_DETACH) {
         if (m_adapterState != 0) {
             delete m_adapterState;
             m_adapterState = 0;
         }
         if (m_record->parameters != 0) {
-            if (m_record->initialFlags & 0x200000) {
+            if (m_record->initialFlags & FLAG_OWNS_PARAMETERS) {
                 fn_80049B34(m_record->parameters);
-                m_record->initialFlags &= ~0x200000;
+                m_record->initialFlags &= ~FLAG_OWNS_PARAMETERS;
             }
             m_record->parameterSize = 0;
             m_record->parameters = 0;
         }
-        m_record->flags &= ~0x40000000;
+        m_record->flags &= ~FLAG_RELEASE_ON_DETACH;
     }
     m_task = 0;
     m_charInfo.reset();
 }
 
 void SetAdapter::Deactivate() {
-    m_record->flags &= ~1;
+    m_record->flags &= ~FLAG_ACTIVE;
     DetachTask();
     fn_800CB534(UnkOwnerManager_800C9B84::Instance(), m_record->comId, this);
 }
 
 void SetAdapter::DeactivateAndKeepState() {
-    m_record->flags |= 8;
+    m_record->flags |= FLAG_KEEP_STATE;
     Deactivate();
 }
 
 void SetAdapter::DeactivateUntilOutOfRange() {
-    m_record->flags |= 0x10000;
+    m_record->flags |= FLAG_REACTIVATE_OUT_OF_RANGE;
     Deactivate();
 }
 
 bool SetAdapter::MustFinish() {
-    if (s_flags.Test(0) && !(m_record->flags & 0x8000)) {
+    if (s_flags.Test(0) && !(m_record->flags & FLAG_DS1_SET)) {
         return true;
     }
-    if (m_record->flags & 4) {
+    if (m_record->flags & FLAG_FINISH) {
         return true;
     }
     return false;
@@ -177,7 +177,7 @@ void SetAdapter::Reset() {
 }
 
 bool SetAdapter::IsOutOfRange() {
-    if (m_record->flags & 0x800) {
+    if (m_record->flags & FLAG_ALWAYS_IN_RANGE) {
         return false;
     }
     Vector3 position(m_record->position.x, m_record->position.y, m_record->position.z);
@@ -202,14 +202,14 @@ void SetAdapter::DeleteState() {
 }
 
 bool SetAdapter::IsDeactivated() {
-    if (m_record->flags & 0x10000) {
+    if (m_record->flags & FLAG_REACTIVATE_OUT_OF_RANGE) {
         return false;
     }
-    return (m_record->flags & 1) == 0;
+    return (m_record->flags & FLAG_ACTIVE) == 0;
 }
 
 void SetAdapter::KeepState() {
-    m_record->flags |= 8;
+    m_record->flags |= FLAG_KEEP_STATE;
 }
 
 void SetAdapter::SetCharInfo(boost::shared_ptr<CharInfo> charInfo) {
@@ -246,5 +246,5 @@ void ResumeSetAdapters() {
 }
 
 void SetAdapter::MarkError() {
-    m_record->flags |= 0x20000000;
+    m_record->flags |= FLAG_ERROR;
 }
