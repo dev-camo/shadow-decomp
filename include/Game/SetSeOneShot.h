@@ -32,9 +32,9 @@ CHECK_SIZEOF(SetSeOneShotParams, 0x18);
 
 /* SetSeOneShot (class name from RTTI; the gadget's descriptor is "SET_SE_ONESHOT"): a sound request
  * made when characters are in a probe range (a sphere, box, capsule or cylinder by "RangeType").
- * While the owner's com id is not 0 and its entry of UnkManager_800CB69C's table is in state 1, an
- * update only clears m_played. Otherwise the first character in the probe's hits whose weak
- * reference still locks and whose character info's fn_80078B4C reports true ends the update:
+ * While the owner's com id is not 0 and its switch is on (SwitchManager), an update only clears
+ * m_played. Otherwise the first character in the probe's hits whose weak reference still locks and
+ * whose character info's fn_80078B4C reports true ends the update:
  * - "Type:OnlyOnce": passes "SEID" to AudioManager::Play at the gadget's position, calls
  *   SetAdapter::Deactivate on its owner and sets Task flag 0x01.
  * - "Type:CallAgain": passes "SEID" to AudioManager::Play the same way only when m_played is clear,

@@ -26,24 +26,23 @@ namespace Cage {
  * model, scaled by the "scale" parameters (behaviour inferred). Member and method names are
  * inferred.
  *
- * The model's collision callback queries fn_8016904C for entry m_comId of UnkManager_800CB69C's
- * table at each call (the query returns 0 when there is no table): while the result is not 1, every
- * character info that fn_8015B70C passes on (the hits whose collision object and character info
- * still lock and whose character info's word at 0x5C is 4) is sent a new BindCommand holding the
- * cage's character info; once it is 1, a ReleaseCommand instead. The commands are requests (a null
- * command when the allocation fails).
+ * The model's collision callback reads the switch of m_comId (SwitchManager) at each call: while it
+ * is off, every character info that fn_8015B70C passes on (the hits whose collision object and
+ * character info still lock and whose character info's word at 0x5C is 4) is sent a new BindCommand
+ * holding the cage's character info; once it is on, a ReleaseCommand instead. The commands are
+ * requests (a null command when the allocation fails).
  *
  * Each update first advances the model when there is one (fn_80162FB0, which can run the collision
- * callback), then, in state 0 only, once the same query returns 1: sets state 2; when there is a
- * model, requests the motion of the loaded entry (fn_80160B18), calls fn_80161880, attempts to
- * attach the character info to the entry two above the loaded one (EnableCollisionSetting, whose
- * result is ignored), and passes that entry's id with s_switchedSizes' factors for the loaded entry
- * times the scale parameters to fn_801617D0 and with the y product as an offset to fn_80161740
- * (both act only on the model's collision parts whose id matches, so none changes when no part
- * matches); then requests sound 0x1002 for "model" 0 or 0x1001 for "model" 1 (any other value
- * requests none; AudioManager::Play plays nothing when its sound setup returns null), whether or
- * not there is a model. Every update ends by placing the model when there is one. CopyFromOwner
- * sets state 0; nothing else stores a state, so state 2 lasts until the next ResetFromOwner. */
+ * callback), then, in state 0 only, once the switch is on: sets state 2; when there is a model,
+ * requests the motion of the loaded entry (fn_80160B18), calls fn_80161880, attempts to attach the
+ * character info to the entry two above the loaded one (EnableCollisionSetting, whose result is
+ * ignored), and passes that entry's id with s_switchedSizes' factors for the loaded entry times the
+ * scale parameters to fn_801617D0 and with the y product as an offset to fn_80161740 (both act only
+ * on the model's collision parts whose id matches, so none changes when no part matches); then
+ * requests sound 0x1002 for "model" 0 or 0x1001 for "model" 1 (any other value requests none;
+ * AudioManager::Play plays nothing when its sound setup returns null), whether or not there is a
+ * model. Every update ends by placing the model when there is one. CopyFromOwner sets state 0;
+ * nothing else stores a state, so state 2 lasts until the next ResetFromOwner. */
 class Cage : public Gadget {
   public:
     Cage(Task *parent, SetAdapter *owner);

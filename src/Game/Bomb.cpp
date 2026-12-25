@@ -19,7 +19,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_800EDA3C.h"
@@ -114,7 +114,7 @@ void Bomb::Update(float dt) {
             m_behavior->GetPosition(&m_charInfo->m_position);
             m_charInfo->m_position.y += MetersToUnits(1.0f);
         }
-        if (m_comId > 0 && fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+        if (m_comId > 0 && SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = STATE_BURST;
         }
         SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);

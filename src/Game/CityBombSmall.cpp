@@ -18,7 +18,7 @@
 #include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
@@ -179,7 +179,7 @@ void CityBombSmall::UpdateBody(float dt) {
 
             fn_801DD0BC(&m_charInfo->m_position, 1, 7, 8.0f);
             AudioManager::Instance()->Play(0x714C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-            fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
+            SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
             m_object2.reset();
             m_owner->DeactivateAndKeepState();
             Finish();
@@ -256,7 +256,7 @@ void CityBombSmall::OnCommand(CharCommand &command) {
                 }
             }
 
-            fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
+            SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
 
             {
                 boost::shared_ptr<CharInfo> charInfo =

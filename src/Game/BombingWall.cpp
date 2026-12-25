@@ -8,7 +8,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
@@ -69,7 +69,7 @@ void BombingWall::UpdateBody(float dt) {
         m_model->fn_80161880();
 
         if (m_switchId >= 1) {
-            fn_8016907C(UnkManager_800CB69C::Instance(), m_switchId, 1);
+            SwitchManager::Instance()->SetStateAndKeep(m_switchId, 1);
         }
 
         m_owner->DeactivateAndKeepState();
@@ -78,7 +78,7 @@ void BombingWall::UpdateBody(float dt) {
     }
 
     case 0:
-        if (m_switchId >= 1 && fn_8016904C(UnkManager_800CB69C::Instance(), m_switchId) == 1) {
+        if (m_switchId >= 1 && SwitchManager::Instance()->GetState(m_switchId) == 1) {
             m_state = 2;
             break;
         }

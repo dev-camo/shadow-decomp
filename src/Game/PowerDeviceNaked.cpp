@@ -21,7 +21,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/ResourceManager.h"
@@ -217,7 +217,7 @@ void PowerDeviceNaked::UpdateBody(float dt) {
 
             state->m_broken = true;
             m_owner->KeepState();
-            fn_8016907C(UnkManager_800CB69C::Instance(), m_tag, 1);
+            SwitchManager::Instance()->SetStateAndKeep(m_tag, 1);
 
             {
                 boost::shared_ptr<Mission::Mission> mission =

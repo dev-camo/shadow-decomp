@@ -25,7 +25,7 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkHandle_800ABCE8.h"
 #include "Game/Player.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_801F8040.h"
@@ -123,8 +123,8 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
             hit->ReceiveCommand(command);
 
-            if (fn_8016904C(UnkManager_800CB69C::Instance(), context->m_owner->field_0x38) != 1) {
-                fn_801690D0(UnkManager_800CB69C::Instance(), context->m_owner->field_0x38, 1);
+            if (SwitchManager::Instance()->GetState(context->m_owner->field_0x38) != 1) {
+                SwitchManager::Instance()->SetState(context->m_owner->field_0x38, 1);
             }
         }
     }

@@ -10,7 +10,7 @@
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioManager.h"
@@ -152,7 +152,7 @@ void SecretKey::OnCollision(ColliDetectArgs &args) {
 }
 
 void SecretKey::Finish() {
-    fn_801690D0(UnkManager_800CB69C::Instance(), m_keyId, 1);
+    SwitchManager::Instance()->SetState(m_keyId, 1);
     Deactivate();
     Task::Finish();
 }

@@ -18,7 +18,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/AudioManager.h"
@@ -183,7 +183,7 @@ void Cream::UpdateBody(float dt) {
 
                     m_object2.reset();
                     m_owner->KeepState();
-                    fn_8016907C(UnkManager_800CB69C::Instance(), m_tag, 1);
+                    SwitchManager::Instance()->SetStateAndKeep(m_tag, 1);
                 }
             }
 

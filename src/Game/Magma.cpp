@@ -5,7 +5,7 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -52,7 +52,7 @@ void SetMagma::UpdateBody(float dt) {
         break;
 
     case STATE_WAIT:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = STATE_MOVE;
         }
         break;

@@ -15,7 +15,7 @@
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
@@ -59,7 +59,7 @@ void SetCollision::UpdateBody(float dt) {
         }
         break;
     case 1:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_params.id) == 1) {
+        if (SwitchManager::Instance()->GetState(m_params.id) == 1) {
             m_state = 2;
             if (m_handle.get() != 0) {
                 m_handle->m_probe->UnkSlot1(-1);
@@ -67,8 +67,7 @@ void SetCollision::UpdateBody(float dt) {
         }
         break;
     case 2:
-        if (m_params.appear == 0 &&
-            fn_8016904C(UnkManager_800CB69C::Instance(), m_params.id) == 1) {
+        if (m_params.appear == 0 && SwitchManager::Instance()->GetState(m_params.id) == 1) {
             m_state = 3;
         }
         break;
@@ -218,7 +217,7 @@ void SetCollision::OnCollisionNotAvailable(ColliDetectArgs &args) {}
 
 void SetCollision::OnCollisionStart(ColliDetectArgs &args) {
     if (m_state == 2 && fn_8015D3E8(args.m_hits)) {
-        fn_801690D0(UnkManager_800CB69C::Instance(), m_params.id, 1);
+        SwitchManager::Instance()->SetState(m_params.id, 1);
         m_state = 3;
     }
 }
@@ -232,7 +231,7 @@ void SetCollision::OnCollisionGoal(ColliDetectArgs &args) {
 
 void SetCollision::OnCollisionOff(ColliDetectArgs &args) {
     if (m_state == 2 && fn_8015D3E8(args.m_hits)) {
-        fn_801690D0(UnkManager_800CB69C::Instance(), m_params.id, 0);
+        SwitchManager::Instance()->SetState(m_params.id, 0);
         m_state = 3;
     }
 }

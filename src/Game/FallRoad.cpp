@@ -1,15 +1,15 @@
 /* FallRoad (class name from RTTI; the gadget's descriptor is "FALL_LARGE"): a road section that
- * starts the parameter Height above its owner's position, waits until the state of its tag in
- * UnkManager_800CB69C reads 1, starts a motion of its model and, once that motion's work flag 3 is
- * set, falls until it reaches the owner's height. On landing it shakes the camera, plays sound
- * 0x7155, creates an object of kind 7 with fn_8034DD24 and then bounces about its resting height
- * (behaviour inferred). File name inferred from the class. Method names marked "(name inferred)" in
- * the header are not original. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+ * starts the parameter Height above its owner's position, waits until the switch of its com id is
+ * on (SwitchManager), starts a motion of its model and, once that motion's work flag 3 is set,
+ * falls until it reaches the owner's height. On landing it shakes the camera, plays sound 0x7155,
+ * creates an object of kind 7 with fn_8034DD24 and then bounces about its resting height (behaviour
+ * inferred). File name inferred from the class. Method names marked "(name inferred)" in the header
+ * are not original. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
 #include "Game/FallRoad.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
@@ -66,7 +66,7 @@ void FallRoad::UpdateBody(float dt) {
 
     switch (m_state) {
     case 0:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) == 1) {
+        if (SwitchManager::Instance()->GetState(m_tag) == 1) {
             m_model->fn_80160B18(0);
             m_state = 1;
         }

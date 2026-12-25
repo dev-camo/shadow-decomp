@@ -18,7 +18,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
@@ -105,7 +105,7 @@ void FootingBreak::UpdateBody(float dt) {
         m_hoverTime += dt;
         ApplyHover(&m_charInfo->m_position, &m_hoverBase, m_params.hoverLength, m_hoverTime,
                    m_params.hoverSec);
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             SetState(2);
         }
         break;

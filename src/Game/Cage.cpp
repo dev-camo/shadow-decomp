@@ -8,7 +8,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
@@ -114,7 +114,7 @@ void Cage::UpdateBody(float dt) {
 
     switch (m_state) {
     case 0:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = 2;
 
             if (m_model.get() != 0) {
@@ -217,7 +217,7 @@ void Cage::UpdateModelMatrix() {
 /* The original builds a context and calls fn_8015B70C separately in each branch (two stack
  * contexts, two calls); one shared context compiles 15 words shorter. */
 void Cage::OnCollision(ColliDetectArgs &args) {
-    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) != 1) {
+    if (SwitchManager::Instance()->GetState(m_comId) != 1) {
         UnkHitContext_800F22BC context;
 
         context.m_charInfo = m_charInfo;

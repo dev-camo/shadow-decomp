@@ -9,7 +9,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -39,7 +39,7 @@ DefenseShield::DefenseShield(Task *parent, SetAdapter *owner)
 
     m_setState = dynamic_cast<DefenseShieldSetState *>(owner->m_adapterState);
 
-    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1 || m_setState->m_health < 0.0f ||
+    if (SwitchManager::Instance()->GetState(m_comId) == 1 || m_setState->m_health < 0.0f ||
         fn_8000A950(m_setState->m_health)) {
         ChangeState(m_state, 3);
         m_object->ClearFlags(1);
@@ -63,7 +63,7 @@ void DefenseShield::Create(SetAdapter *owner) {
 }
 
 void DefenseShield::UpdateBody(float dt) {
-    if (m_state != 3 && fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+    if (m_state != 3 && SwitchManager::Instance()->GetState(m_comId) == 1) {
         m_flags.Set(1);
     }
 

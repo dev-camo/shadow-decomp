@@ -71,22 +71,21 @@ class BombBlast : public Task {
 CHECK_SIZEOF(BombBlast, 0x48);
 
 /* Bomb::Bomb (class name from RTTI, with GadgetPickup::PickupBase, GadgetCharInfo and CharInfo as
- * its bases): the BOMB gadget's bomb, an object that the player picks up, throws or casts, and
- * that bursts by requesting a BombBlast (built only when its allocation succeeds). It keeps a
+ * its bases): the BOMB gadget's bomb, an object that the player picks up, throws or casts, and that
+ * bursts by requesting a BombBlast (built only when its allocation succeeds). It keeps a
  * PickupCharInfo of its own (m_charInfo, also named "Bomb") with a target, the model of BOMB.BIN
  * and a ContainerBehavior. Behaviour inferred from the code:
- * - The update after Initialize, ResetFromOwner or ResetTransform (STATE_START) creates
- *   m_behavior, or resets it when it exists, and enters STATE_WAITING, where each update passes
- *   the position, lowered by 10, through m_behavior's SetTransform, Update and GetPosition when
- *   m_behavior is not null, and enters STATE_BURST when m_comId is > 0 and fn_8016904C reports 1
- *   for it.
+ * - The update after Initialize, ResetFromOwner or ResetTransform (STATE_START) creates m_behavior,
+ *   or resets it when it exists, and enters STATE_WAITING, where each update passes the position,
+ *   lowered by 10, through m_behavior's SetTransform, Update and GetPosition when m_behavior is not
+ *   null, and enters STATE_BURST when m_comId is > 0 and its switch is on (SwitchManager).
  * - In STATE_WAITING with FLAG_PICKED clear a PickupCommand (id 0x11) makes it picked up (see
  *   OnCommand); the next update sends the picker a ReadyCommand only when the picker's weak pointer
  *   locks, and enters STATE_HELD either way. In STATE_HELD each update and each call of the grab
  *   position handler place it at the grab matrix (UpdateHeldPosition).
  * - In STATE_HELD a ThrowCommand (0x13) or CastCommand (0x12) starts STATE_FLYING: UpdateMotion
- *   moves it under an acceleration and passes its movement to fn_801BFC28, whose true result
- *   enters STATE_BURST.
+ *   moves it under an acceleration and passes its movement to fn_801BFC28, whose true result enters
+ *   STATE_BURST.
  * - In STATE_WAITING an attack whose attack object still locks and has bit 1 of its flags at 0x40
  *   clear enters STATE_BURST (see OnAttack).
  * - Each update in STATE_BURST asks fn_800ED9E8 for a BombBlast at its position (constructed only
@@ -162,9 +161,9 @@ class Bomb : public GadgetPickup::PickupBase {
      *   m_behavior's Reset with m_charInfo's position and rotation. Then enters STATE_WAITING.
      * - STATE_WAITING: when m_behavior is not null, lowers m_charInfo's position by 10, passes it
      *   and the rotation to m_behavior's SetTransform, calls its Update, copies its position back
-     *   with GetPosition and raises the position by 10. Then, when m_comId is > 0 and fn_8016904C
-     *   reports 1 for it, enters STATE_BURST (handled from the next update on). Last, in either
-     *   case, SetTransform with m_charInfo's position and rotation.
+     *   with GetPosition and raises the position by 10. Then, when m_comId is > 0 and its switch is
+     *   on, enters STATE_BURST (handled from the next update on). Last, in either case,
+     *   SetTransform with m_charInfo's position and rotation.
      * - STATE_PICKED: sends the picker, when its weak pointer locks, a new ReadyCommand naming
      *   m_charInfo (a request; null when its allocation fails, sent either way), then enters
      *   STATE_HELD.

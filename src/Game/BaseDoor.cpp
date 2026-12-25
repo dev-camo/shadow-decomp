@@ -9,7 +9,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -106,7 +106,7 @@ void SetBaseDoor::UpdateBody(float dt) {
         break;
 
     case 1:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = 5;
             ShowModels(1);
             if (m_motionModel.get() != 0) {

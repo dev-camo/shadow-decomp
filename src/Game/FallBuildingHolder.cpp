@@ -2,7 +2,7 @@
  * (behaviour inferred). It holds a FallBuilding (named after the
  * boost::checked_deleter<FallBuilding> RTTI string and the FALLBUILDING.BIN model file) that shows
  * the model, gives its parts attack objects with a bound callback and starts the fall once the
- * state of its tag in UnkManager_800CB69C reads 1 or once an attack object accepts a hit (behaviour
+ * switch of its com id is on (SwitchManager) or once an attack object accepts a hit (behaviour
  * inferred). Its FallBuildingData (class name from RTTI, derived from SetAdapterState) is
  * remembered by the owner and tells whether the building has fallen already. File name inferred
  * from the class. Method names marked "(name inferred)" are not original. Definitions are ordered
@@ -24,7 +24,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/StageStatus.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -227,7 +227,7 @@ void FallBuilding::Update(float dt) {
     switch (m_state) {
     case 0:
         if (!m_flags.Test(0)) {
-            if (fn_8016904C(UnkManager_800CB69C::Instance(), m_tag) == 1) {
+            if (SwitchManager::Instance()->GetState(m_tag) == 1) {
                 m_flags.Set(0);
             }
         }

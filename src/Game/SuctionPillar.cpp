@@ -7,7 +7,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
@@ -175,7 +175,7 @@ void SuctionPillar::OnCommand(CharCommand &command) {
         if (!m_flags.Test(0)) {
             m_flags.Set(0);
             if (m_switchId > 0) {
-                fn_801690D0(UnkManager_800CB69C::Instance(), m_switchId, 1);
+                SwitchManager::Instance()->SetState(m_switchId, 1);
             }
             m_commandObject = fn_80169B1C(8, &m_charInfo->m_position);
         }

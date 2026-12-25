@@ -7,7 +7,7 @@
 #include "Game/ElecBarrier.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/AudioManager.h"
@@ -52,7 +52,7 @@ ElecBarrier::ElecBarrier(Task *parent, SetAdapter *owner) : Gadget(parent, owner
         }
     }
 
-    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+    if (SwitchManager::Instance()->GetState(m_comId) == 1) {
         Finish();
         return;
     }
@@ -75,7 +75,7 @@ void ElecBarrier::UpdateBody(float dt) {
 
     switch (m_state) {
     case 0:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = 1;
             m_timer = 0.0f;
             AudioManager::Instance()->Play(0x7242, 0, 0);

@@ -13,7 +13,7 @@
 #include "Game/Switch.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
@@ -124,10 +124,10 @@ void Switch::OnTouch(ColliDetectArgs &args) {
 
     switch (m_type) {
     case TYPE_ON_OFF:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
-            fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 0);
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
+            SwitchManager::Instance()->SetState(m_comId, 0);
         } else {
-            fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
+            SwitchManager::Instance()->SetState(m_comId, 1);
         }
 
         AudioManager::Instance()->Play(0xE016, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
@@ -137,15 +137,15 @@ void Switch::OnTouch(ColliDetectArgs &args) {
      * copy of the block for each, at 0x80123428 and 0x8012346C); one block under both labels is
      * 20 words shorter. Revisit if the two cases turn out to differ in a way this code hides. */
     case TYPE_ON_TOUCH:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) != 1) {
-            fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
+        if (SwitchManager::Instance()->GetState(m_comId) != 1) {
+            SwitchManager::Instance()->SetState(m_comId, 1);
             AudioManager::Instance()->Play(0xE016, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
         break;
 
     case TYPE_ON_ALWAYS:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) != 1) {
-            fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
+        if (SwitchManager::Instance()->GetState(m_comId) != 1) {
+            SwitchManager::Instance()->SetState(m_comId, 1);
             AudioManager::Instance()->Play(0xE016, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
         break;
@@ -168,7 +168,7 @@ void Switch::OnRelease(ColliDetectArgs &args) {
     case TYPE_ON_OFF:
         break;
     case TYPE_ON_TOUCH:
-        fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 0);
+        SwitchManager::Instance()->SetState(m_comId, 0);
         break;
     case TYPE_ON_ALWAYS:
         break;
@@ -198,15 +198,15 @@ void Switch::OnAttack(AttackCallbackParam &param) {
 
     switch (m_type) {
     case TYPE_ON_OFF:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
-            fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 0);
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
+            SwitchManager::Instance()->SetState(m_comId, 0);
         } else {
-            fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
+            SwitchManager::Instance()->SetState(m_comId, 1);
         }
         break;
 
     case TYPE_ON_ALWAYS:
-        fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
+        SwitchManager::Instance()->SetState(m_comId, 1);
         break;
     }
 
@@ -215,7 +215,7 @@ void Switch::OnAttack(AttackCallbackParam &param) {
 }
 
 void Switch::ShowState() {
-    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+    if (SwitchManager::Instance()->GetState(m_comId) == 1) {
         m_onModel->fn_8016271C();
         m_offModel->fn_80162790();
     } else {

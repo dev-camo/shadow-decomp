@@ -11,7 +11,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_8006F754.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/SetManager.h"
 #include "Game/ResourceManager.h"
 #include <cstring>
@@ -266,7 +266,7 @@ void Unk801A2AF4::fn_801A2150(SetAdapter *owner, int category, unsigned int flag
         } else if ((flags & 1) != 0) {
             fn_801A2574(flags, category);
             if (--m_counts[id] <= 0) {
-                fn_8016907C(UnkManager_800CB69C::Instance(), id, 1);
+                SwitchManager::Instance()->SetStateAndKeep(id, 1);
             }
         }
     }

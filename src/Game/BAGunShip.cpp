@@ -17,7 +17,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkParams_80051D10.h"
@@ -136,7 +136,7 @@ void BAGunShip::UpdateBody(float dt) {
     switch (m_state) {
     case 0:
         if (m_comId > 0) {
-            if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+            if (SwitchManager::Instance()->GetState(m_comId) == 1) {
                 m_state = 2;
             }
         } else {

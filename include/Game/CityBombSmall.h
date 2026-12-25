@@ -48,10 +48,10 @@ class CityBombSmall : public Gadget {
      * entry 1000, which fn_8015F7BC finds and the code reads without a test; the lookup result is
      * null when the resource is absent and is not tested; and the y coordinate of the position) to
      * fn_8015D93C, passes the position, 1, 7 and 8 to fn_801DD0BC (a CommonBomb request), plays
-     * sound 0x714C there, sets the state of its com id to 1 (fn_8016907C), releases m_object2,
-     * calls SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01. In every state
-     * it then advances the model by dt when the model is not null, and the part target when the
-     * part target is not null. */
+     * sound 0x714C there, turns the switch of its com id on (SwitchManager::SetStateAndKeep),
+     * releases m_object2, calls SetAdapter::DeactivateAndKeepState on its owner and sets Task flag
+     * 0x01. In every state it then advances the model by dt when the model is not null, and the
+     * part target when the part target is not null. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model (UpdateModelMatrix); when the model is
      * not null, it calls the model's fn_80162EF4 and fn_8016108C. */
@@ -75,11 +75,11 @@ class CityBombSmall : public Gadget {
      * when the task's allocation fails, no task retains the vacuum object, and the creator releases
      * it, with its references, before it returns), releases the gadget's own references to the
      * model, the part target and m_object2 and enters STATE_VACUUMED; calls AddCount(1, 0) on the
-     * mission that fn_800740E4 returns for 2, only when it locks to a non-null pointer; sets the
-     * state of its com id to 1 (fn_8016907C); passes the character info that fn_800A8C54 returns
-     * for 0, when it locks to a non-null pointer, to AddScore with SCORE_CITY_SMALL_BOMB_2; calls
-     * SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01. Every command is
-     * marked as received. */
+     * mission that fn_800740E4 returns for 2, only when it locks to a non-null pointer; turns the
+     * switch of its com id on (SwitchManager::SetStateAndKeep); passes the character info that
+     * fn_800A8C54 returns for 0, when it locks to a non-null pointer, to AddScore with
+     * SCORE_CITY_SMALL_BOMB_2; calls SetAdapter::DeactivateAndKeepState on its owner and sets Task
+     * flag 0x01. Every command is marked as received. */
     void OnCommand(CharCommand &command);
     /* The callback that the constructor passes to the attack object's fn_80096B64. Stores 5 in
      * the parameter's field_0x54; in STATE_WAITING it stores 1 there instead, subtracts the

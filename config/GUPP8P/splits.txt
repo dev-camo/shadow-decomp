@@ -2457,7 +2457,7 @@ Game/GadgetStageData.cpp:
 	.sbss       start:0x805F02E8 end:0x805F02F0
 	.sdata2     start:0x805F5C10 end:0x805F5C18
 
-Game/fn_8016904C.cpp:
+Game/SwitchManager.cpp:
 	.text       start:0x80169430 end:0x80169734
 	.sdata2     start:0x805F5C18 end:0x805F5C20
 

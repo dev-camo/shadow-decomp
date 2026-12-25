@@ -24,7 +24,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/ResourceManager.h"
@@ -92,7 +92,7 @@ void HintRing::SetHintRing::UpdateBody(float dt) {
         break;
 
     case 1:
-        if (m_comId > 0 && fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+        if (m_comId > 0 && SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_flags.Reset(0);
         } else {
             m_flags.Set(0);

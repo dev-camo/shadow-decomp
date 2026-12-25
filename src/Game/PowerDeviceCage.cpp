@@ -23,7 +23,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
@@ -122,7 +122,7 @@ void PowerDeviceCage::UpdateBody(float dt) {
             /* As in the constructor, no dynamic_cast. */
             static_cast<PowerDeviceCageSetState *>(m_owner->m_adapterState)->m_triggered = true;
             m_owner->KeepState();
-            fn_8016907C(UnkManager_800CB69C::Instance(), m_tag, 1);
+            SwitchManager::Instance()->SetStateAndKeep(m_tag, 1);
 
             {
                 boost::shared_ptr<Mission::Mission> mission =

@@ -15,7 +15,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/Target.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkObject_801695B8.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkParamCursor_800CBC20.h"
@@ -205,7 +205,7 @@ void CircusBall::UpdateBody(float dt) {
         break;
 
     case 1:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_key) == 1) {
+        if (SwitchManager::Instance()->GetState(m_key) == 1) {
             m_model->fn_8016271C();
             m_model->fn_80160A84(0, 1);
             m_state = 2;

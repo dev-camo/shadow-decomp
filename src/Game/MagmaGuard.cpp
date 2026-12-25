@@ -10,7 +10,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
@@ -85,7 +85,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
         m_owner->GetFlags(&ownerFlags);
         if (ownerFlags & SetAdapter::FLAG_TYPE_SPECIFIC) {
             /* The owner keeps the mark that case 2 sets: start destroyed (inferred). */
-            fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
+            SwitchManager::Instance()->SetState(m_comId, 1);
             m_model->fn_80160A84(0, 1);
             if (m_target.get() != 0) {
                 m_target->PlayRefExternal(1);
@@ -102,7 +102,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
     case 1:
         break;
     case 2:
-        fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
+        SwitchManager::Instance()->SetState(m_comId, 1);
 
         /* The inner scope releases the mission before the calls below. */
         {

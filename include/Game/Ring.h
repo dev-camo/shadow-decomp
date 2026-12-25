@@ -121,8 +121,8 @@ class Ring : public Gadget {
      * destroys the rings. */
     virtual ~Ring();
     /* State 0: when m_comId > 0, enters state 1, sets bit 0 of m_flags and clears the targets' bit
-     * 0; otherwise enters state 2 and clears bit 0 of m_flags. State 1: once the com id's entry in
-     * UnkManager_800CB69C is 1, enters state 2, clears bit 0 of m_flags and sets the targets' bit
+     * 0; otherwise enters state 2 and clears bit 0 of m_flags. State 1: once the switch of the com
+     * id is on (SwitchManager), enters state 2, clears bit 0 of m_flags and sets the targets' bit
      * 0. State 2, only while there are rings: each ring that is there runs UpdateSuspension(dt),
      * adds 0.01 to its phase (once per update, not scaled by dt) and adds 0.05 times the sine of
      * the new phase to its y rotation. When no ring is there, it calls

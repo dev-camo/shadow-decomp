@@ -22,7 +22,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/SetAdapter.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/CLIGHT.h"
 #include "Game/ResourceManager.h"
@@ -150,7 +150,7 @@ void Ring::UpdateBody(float dt) {
         break;
 
     case 1:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+        if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = 2;
             m_flags.Reset(0);
             SetTargetFlags();

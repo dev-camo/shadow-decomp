@@ -10,7 +10,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -88,7 +88,7 @@ void EscapePlaneRail::UpdateBody(float dt) {
 
     switch (m_state) {
     case STATE_WAIT:
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), m_switchId) == 1) {
+        if (SwitchManager::Instance()->GetState(m_switchId) == 1) {
             m_state = STATE_DROP;
         }
         break;

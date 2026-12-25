@@ -10,7 +10,7 @@
 #include "Game/SetSeOneShot.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -39,7 +39,7 @@ void SetSeOneShot::Create(SetAdapter *owner) {
 void SetSeOneShot::UpdateBody(float dt) {
     bool active = true;
 
-    if (m_comId != 0 && fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1) {
+    if (m_comId != 0 && SwitchManager::Instance()->GetState(m_comId) == 1) {
         active = false;
     }
 

@@ -10,7 +10,7 @@
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
@@ -84,7 +84,7 @@ void CityChaosEmerald::OnCollision(ColliDetectArgs &args) {
         fn_80168C48(&m_charInfo->m_position, &direction, 0xC);
         AudioManager::Instance()->Play(0xE017, 0, 0);
         g_gameState.currentStage.goalTouched = true;
-        fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
+        SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
         m_owner->DeactivateAndKeepState();
         Finish();
     }

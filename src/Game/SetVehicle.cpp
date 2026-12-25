@@ -7,7 +7,7 @@
 #include <cstring>
 #include "Game/SetVehicle.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/TaskManager.h"
 #include "Game/VehicleTask.h"
@@ -59,7 +59,7 @@ void SetVehicleTask::ResetFromOwner(SetAdapter *owner) {
 bool SetVehicleTask::CheckComId() {
     u8 comId = m_comId;
 
-    if (comId != 0 && fn_8016904C(UnkManager_800CB69C::Instance(), comId) != 1) {
+    if (comId != 0 && SwitchManager::Instance()->GetState(comId) != 1) {
         ReleaseVehicle();
         if (m_owner != 0) {
             m_owner->DeactivateUntilOutOfRange();

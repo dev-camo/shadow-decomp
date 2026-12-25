@@ -99,8 +99,8 @@ class ElecSearchLight : public Gadget {
     /* 0x038 */ GadgetModelInfo *m_model;
     /* 0x03C */ ElecSearchLightParams m_params;
     /* 0x04C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
-    /* The com id's switch state from fn_8016904C at the previous update; an "ENEMY_ID" light
-     * searches when it changes to 1. */
+    /* The state of the com id's switch at the previous update; an "ENEMY_ID" light searches when it
+     * changes to 1. */
     /* 0x050 */ s32 m_switchState;
     /* 0 searching, 1 turning to the target, 2 pulling it, 3 letting it go, 4 broken and 5 fading
      * in (inferred). */

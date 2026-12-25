@@ -18,7 +18,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/AudioManager.h"
 #include "Game/ClumpUtility.h"
@@ -47,8 +47,8 @@ static void fn_802496C0(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecAccessPanel **panel = static_cast<ElecAccessPanel **>(arg);
 
     if (panel != 0) {
-        if (fn_8016904C(UnkManager_800CB69C::Instance(), (*panel)->m_comId) != 1) {
-            fn_801690D0(UnkManager_800CB69C::Instance(), (*panel)->m_comId, 1);
+        if (SwitchManager::Instance()->GetState((*panel)->m_comId) != 1) {
+            SwitchManager::Instance()->SetState((*panel)->m_comId, 1);
             (*panel)->Activate();
         }
     }
@@ -68,7 +68,7 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, SetAdapter *owner) : Gadget(paren
     } else if (dynamic_cast<ElecAccessPanelData *>(m_owner->m_adapterState)->m_state == 3) {
         const u8 comId = m_comId;
 
-        fn_801690D0(UnkManager_800CB69C::Instance(), comId, 1);
+        SwitchManager::Instance()->SetState(comId, 1);
     }
 
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "ACCESS.BIN");
@@ -80,7 +80,7 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, SetAdapter *owner) : Gadget(paren
 
     ElecAccessPanelData *data = dynamic_cast<ElecAccessPanelData *>(m_owner->m_adapterState);
 
-    if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) != 1) {
+    if (SwitchManager::Instance()->GetState(m_comId) != 1) {
         m_state = 0;
         data->m_state = 0;
         m_model->fn_8015FA78(fn_80248AE0, 0);

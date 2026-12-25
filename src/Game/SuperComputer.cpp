@@ -11,7 +11,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
@@ -127,7 +127,7 @@ void SetSuperComputer::UpdateBody(float dt) {
         s32 id;
 
         m_owner->GetComId(&id);
-        fn_8016907C(UnkManager_800CB69C::Instance(), id, 1);
+        SwitchManager::Instance()->SetStateAndKeep(id, 1);
         DeactivateAndKeepState();
         m_state = 6;
         m_flags.Reset(1);

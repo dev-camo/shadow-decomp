@@ -22,7 +22,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GameState.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/ResourceManager.h"
@@ -94,7 +94,7 @@ ElecSearchLight::ElecSearchLight(Task *parent, SetAdapter *owner) : Gadget(paren
     m_state = 0;
     m_pitch = 0.0f;
     m_yaw = 0.0f;
-    m_switchState = fn_8016904C(UnkManager_800CB69C::Instance(), m_comId);
+    m_switchState = SwitchManager::Instance()->GetState(m_comId);
 
     /* Shows parts 0 to 2. */
     m_model->fn_8015FA78(fn_80154DA0, reinterpret_cast<void *>(0x8007));
@@ -230,7 +230,7 @@ void ElecSearchLight::UpdateBody(float dt) {
         switch (m_state) {
         case 0:
             Sweep();
-            if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1 && m_switchState != 1) {
+            if (SwitchManager::Instance()->GetState(m_comId) == 1 && m_switchState != 1) {
                 boost::shared_ptr<CharInfo> nearest(fn_800A8810(
                     UnkManager_80074194::Instance(), Line(m_charInfo->m_position, m_beamEnd)));
 
@@ -239,7 +239,7 @@ void ElecSearchLight::UpdateBody(float dt) {
                     m_state = 1;
                 }
             }
-            m_switchState = fn_8016904C(UnkManager_800CB69C::Instance(), m_comId);
+            m_switchState = SwitchManager::Instance()->GetState(m_comId);
             break;
 
         case 1:

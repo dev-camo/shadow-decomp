@@ -3,7 +3,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/GadgetMultiTrigerManager.h"
-#include "Game/UnkManager_800CB69C.h"
+#include "Game/SwitchManager.h"
 #include "layout_check.h"
 
 /* A count towards a target, kept per id by the switch counter (names inferred from the counter's
@@ -76,7 +76,7 @@ void GadgetMultiTrigerManager::fn_801658AC(u8 comunicationId, int delta) {
 
     counter->m_count += delta;
     if (counter->m_count >= counter->m_target) {
-        fn_801690D0(UnkManager_800CB69C::Instance(), comunicationId, 1);
+        SwitchManager::Instance()->SetState(comunicationId, 1);
     }
 }
 
