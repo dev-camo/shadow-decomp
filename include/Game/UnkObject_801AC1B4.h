@@ -29,7 +29,7 @@ namespace SavedataAnalyzer {
 
 class StoryCheck {
   public:
-    /* Constructs the empty tree and stores value at 0x0 (folderStoryRoute passes 0; fn_802C8338
+    /* Constructs the empty tree and stores value at 0x0 (folderStoryRoute passes 0; Initialize
      * passes UnkObject_800BB74C::Instance()). */
     StoryCheck(UnkObject_800BB74C *value);
 

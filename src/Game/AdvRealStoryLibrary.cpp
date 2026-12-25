@@ -18,7 +18,7 @@
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
-#include "Game/UnkObject_802BF214.h"
+#include "Game/AdvMessageManager.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80169BB0.h"
 
@@ -53,8 +53,8 @@ class Phase::phaseImpl {
 
     phaseImpl(int openLibrary);
     ~phaseImpl();
-    bool UnkSlot1();
-    bool UnkSlot2();
+    bool Update();
+    bool Draw();
     void UpdateLoad();
     void UpdateMenu();
     void UpdateLibrary();
@@ -113,7 +113,7 @@ Phase::phaseImpl::~phaseImpl() {}
  * STATE_FAILED without creating m_effect (LoadProject returns false first), and the m_effect call
  * at the end of that same step goes through an empty pointer. No state handles STATE_FAILED
  * afterwards; this is the shipped control flow. */
-bool Phase::phaseImpl::UnkSlot1() {
+bool Phase::phaseImpl::Update() {
     switch (m_state) {
     case STATE_LOAD:
         UpdateLoad();
@@ -150,8 +150,8 @@ void Phase::phaseImpl::UpdateLoad() {
         } else {
             m_state = STATE_MENU;
             m_step = 0;
-            Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-                ->fn_802C839C(3);
+            Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+                AdvBgmSelector::BGM_MENU);
         }
     } else {
         m_state = STATE_FAILED;
@@ -289,8 +289,8 @@ void Phase::phaseImpl::UpdateLibrary() {
             m_tours.fn_8003C8D8(s_sceneNames[0], true);
             m_tours.GetTour(s_sceneNames[6])->fn_8003DA58("DefaultAnim", 1);
             m_tours.fn_8003C8D8(s_sceneNames[6], true);
-            Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-                ->fn_802C839C(4);
+            Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+                AdvBgmSelector::BGM_LIBRARY);
         } else {
             m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("LibraryOpen", 1);
             m_tours.GetTour(s_sceneNames[3])->fn_8003DA58("Close", 1);
@@ -398,8 +398,8 @@ void Phase::phaseImpl::UpdateStart() {
         break;
     case 2:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
-            Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-                ->fn_802C839C(0);
+            Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+                AdvBgmSelector::BGM_NONE);
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
                 AdvModeManager::MODE_NONE);
         }
@@ -444,9 +444,9 @@ void Phase::phaseImpl::UpdateContinue() {
 }
 
 /* Draws the effect and the scenes once the project is loaded and has a texture list, and the
- * entry list in STATE_LIBRARY at step 2; returns false until then. Requires the first UnkSlot1
+ * entry list in STATE_LIBRARY at step 2; returns false until then. Requires the first Update
  * step to have written m_project, which is passed to Contains before anything checks it. */
-bool Phase::phaseImpl::UnkSlot2() {
+bool Phase::phaseImpl::Draw() {
     if (!Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
             m_project)) {
         return false;
@@ -922,15 +922,14 @@ void Phase::phaseImpl::DrawEntries() {
             }
             if (page == m_page) {
                 if (count == m_entry) {
-                    Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                        ->fn_802BEC5C(1.0f, 0);
+                    Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()
+                        ->SetColor(1.0f, AdvMessageManager::COLOR_WHITE);
                 } else {
-                    Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                        ->fn_802BEC5C(0.6f, 3);
+                    Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()
+                        ->SetColor(0.6f, AdvMessageManager::COLOR_RED);
                 }
-                Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                    ->fn_802BEEC8(i + 0x138F, 1, positions[row - 1].x, positions[row - 1].y * scale,
-                                  false);
+                Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
+                    i + 0x138F, 1, positions[row - 1].x, positions[row - 1].y * scale, false);
             }
             if (page > m_page) {
                 break;
@@ -943,12 +942,12 @@ Phase::Phase(int openLibrary) : m_impl(new phaseImpl(openLibrary)) {}
 
 Phase::~Phase() {}
 
-bool Phase::UnkSlot1() {
-    return m_impl->UnkSlot1();
+bool Phase::Update() {
+    return m_impl->Update();
 }
 
-bool Phase::UnkSlot2() {
-    return m_impl->UnkSlot2();
+bool Phase::Draw() {
+    return m_impl->Draw();
 }
 
 } // namespace StoryLibrary

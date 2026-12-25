@@ -3,17 +3,17 @@
  * functions last-defined first).
  *
  * The regions differ in phaseImpl's destructor only. In Japan (GUPJ8P) and PAL (GUPP8P) it also
- * calls fn_802BE810 and fn_802BE410 on UnkObject_802BE4C0's instance, and their
+ * calls Unload and Load on LoadingCsdProject's instance, and their
  * checked_delete<phaseImpl> calls an out-of-line copy of it (0x68 bytes, after
- * phaseImpl::UnkSlot1). In USA (GUPE8P) checked_delete contains the destructor's body. */
+ * phaseImpl::Update). In USA (GUPE8P) checked_delete contains the destructor's body. */
 #include "Game/AdvRealMemoryCheck.h"
 #include "Game/Singleton.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80117514.h"
 #include "Game/AdvModeManager.h"
-#include "Game/UnkObject_802BE4C0.h"
-#include "Game/UnkObject_802BF214.h"
+#include "Game/LoadingCsdProject.h"
+#include "Game/AdvMessageManager.h"
 #include "Game/UnkObject_802E472C.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -29,10 +29,10 @@ class Phase::phaseImpl {
   public:
     phaseImpl();
     ~phaseImpl();
-    bool UnkSlot1();
-    /* Defined in the class: Phase::UnkSlot2 contains this body, and the scoped_ptr operator->
+    bool Update();
+    /* Defined in the class: Phase::Draw contains this body, and the scoped_ptr operator->
      * that it reaches the Pimpl through stays out of line (USA 0x80305DB8). */
-    bool UnkSlot2() {
+    bool Draw() {
         if (m_check != 0) {
             m_check->fn_802E3E44();
         }
@@ -56,12 +56,12 @@ Phase::phaseImpl::~phaseImpl() {
         delete m_check;
     }
 #if !defined(VERSION_GUPE8P)
-    Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance()->fn_802BE810();
-    Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance()->fn_802BE410();
+    Singleton<LoadingCsdProject, CreateStatic<LoadingCsdProject> >::Instance()->Unload();
+    Singleton<LoadingCsdProject, CreateStatic<LoadingCsdProject> >::Instance()->Load();
 #endif
 }
 
-bool Phase::phaseImpl::UnkSlot1() {
+bool Phase::phaseImpl::Update() {
     if (m_check != 0) {
         switch (m_state) {
         case 0:
@@ -77,10 +77,10 @@ bool Phase::phaseImpl::UnkSlot1() {
             } else {
                 if (m_language != g_gameState.languageSettings.language) {
                     m_language = g_gameState.languageSettings.language;
-                    Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                        ->fn_802BEF78();
-                    Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                        ->fn_802BEFB4();
+                    Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()
+                        ->Unload();
+                    Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()
+                        ->Load();
                 }
             }
             break;
@@ -105,12 +105,12 @@ Phase::Phase() : m_impl(new phaseImpl()) {}
 
 Phase::~Phase() {}
 
-bool Phase::UnkSlot1() {
-    return m_impl->UnkSlot1();
+bool Phase::Update() {
+    return m_impl->Update();
 }
 
-bool Phase::UnkSlot2() {
-    return m_impl->UnkSlot2();
+bool Phase::Draw() {
+    return m_impl->Draw();
 }
 
 } // namespace MemoryCheck

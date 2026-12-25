@@ -11,7 +11,7 @@ struct RwRaster;
 /* The task that draws the loading screen while NowLoading shows it (class name from RTTI; task
  * name "NowLoadingThread"). It renders through a camera of its own into the raster it was given,
  * at most once every 16683 microseconds (one frame at 59.94 Hz): the stage title of
- * UnkObject_80208D4C for a stage of 0 or more, otherwise UnkObject_802BE4C0's project. */
+ * UnkObject_80208D4C for a stage of 0 or more, otherwise LoadingCsdProject's project. */
 class CNowLoadingThread : public Task {
   public:
     /* A stage of 0 or more also has UnkObject_80208D4C load that stage's title. The camera that
@@ -32,7 +32,7 @@ class CNowLoadingThread : public Task {
 
     /* 0x28 */ RwCamera *m_camera;
     /* The stage whose UnkObject_80208D4C title is shown, or a negative value for
-     * UnkObject_802BE4C0's project (name inferred). */
+     * LoadingCsdProject's project (name inferred). */
     /* 0x2C */ int m_stage;
     /* Set to 1 by the constructor; nothing in this file reads it (meaning unknown). */
     /* 0x30 */ int field_0x30;

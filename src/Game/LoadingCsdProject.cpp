@@ -1,21 +1,22 @@
-/* The loading screen's CSD project (placeholder class name; see the header). */
-#include "Game/UnkObject_802BE4C0.h"
-#include "Game/TCsdSystem.h"
+/* The loading screen's CSD project (class, member, method and file names inferred; see the
+ * header). */
+#include "Game/LoadingCsdProject.h"
 #include "Game/GameState.h"
+#include "Game/TCsdSystem.h"
 #include "Game/fn_80051A94.h"
 #include <cstdio>
 
-UnkObject_802BE4C0::UnkObject_802BE4C0() {
-    field_0x4 = 0.0f;
+LoadingCsdProject::LoadingCsdProject() {
+    m_lastDrawTime = 0.0f;
 #if !defined(VERSION_GUPE8P)
     m_project = NULL;
 #endif
 }
 
-bool UnkObject_802BE4C0::fn_802BE410() {
+bool LoadingCsdProject::Load() {
 #if !defined(VERSION_GUPE8P)
     if (m_project != NULL) {
-        fn_802BE810();
+        Unload();
     }
 #endif
     char path[32];
@@ -41,7 +42,7 @@ bool UnkObject_802BE4C0::fn_802BE410() {
 }
 
 #if !defined(VERSION_GUPE8P)
-void UnkObject_802BE4C0::fn_802BE810() {
+void LoadingCsdProject::Unload() {
     if (m_project != NULL) {
         delete m_project;
         m_project = NULL;
@@ -50,7 +51,7 @@ void UnkObject_802BE4C0::fn_802BE810() {
 }
 #endif
 
-bool UnkObject_802BE4C0::fn_802BE374() {
+bool LoadingCsdProject::UpdateAndDraw() {
     if (m_loaded) {
         float seconds = 0.000001f * static_cast<u64>(fn_80051A94());
 #if defined(VERSION_GUPE8P)
@@ -60,7 +61,7 @@ bool UnkObject_802BE4C0::fn_802BE374() {
         m_project->Update(1.0f / g_gameState.refreshRate);
         m_project->Draw();
 #endif
-        field_0x4 = seconds;
+        m_lastDrawTime = seconds;
     }
     return m_loaded;
 }

@@ -16,7 +16,7 @@ class Phase : public AdvBase {
     class phaseImpl;
 
     /* Allocates the 0x38-byte phaseImpl, which starts a fade (fn_80173834(0.0f, 1)) and selects
-     * BGM 2 on UnkBgmSelector_802C8460. */
+     * BGM 2 on AdvBgmSelector. */
     Phase();
     virtual ~Phase();
     /* Runs one step of the phase (requires m_impl non-null). Returns 0 only after a failed load: it
@@ -25,11 +25,11 @@ class Phase : public AdvBase {
      * starts has finished, the step itself ends the phase and requests MODE_NONE, and this still
      * returns true (both repeat on later calls while the fade reports finished). Otherwise returns
      * true. */
-    virtual bool UnkSlot1();
+    virtual bool Update();
     /* Draws the scenes and the text lines; returns false without drawing while the project is not
      * registered or has no texture list, otherwise true (requires m_impl non-null and a loaded
      * project). */
-    virtual bool UnkSlot2();
+    virtual bool Draw();
 
   private:
     /* 0x04 */ boost::scoped_ptr<phaseImpl> m_impl; /* name inferred */

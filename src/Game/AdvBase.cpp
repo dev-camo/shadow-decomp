@@ -9,11 +9,11 @@ AdvBase::AdvBase() {}
 
 AdvBase::~AdvBase() {}
 
-bool AdvBase::UnkSlot1() {
+bool AdvBase::Update() {
     return true;
 }
 
-bool AdvBase::UnkSlot2() {
+bool AdvBase::Draw() {
     return true;
 }
 

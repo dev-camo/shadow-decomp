@@ -24,7 +24,7 @@ using Sonicteam::System::Singleton;
 namespace AdvReal {
 namespace Logo {
 
-/* The opening movie, which UnkSlot1 starts and pauses (fn_8003636C) during the logo. */
+/* The opening movie, which Update starts and pauses (fn_8003636C) during the logo. */
 static const char s_movieName[] = "Op.sfd";
 /* The logo project, and its version for the JP area. */
 static const char s_projectName[] = "csdFiles/Logo";
@@ -35,13 +35,13 @@ static const char *const s_sceneNames[1] = {"GC"};
 class Phase::phaseImpl {
   public:
     phaseImpl();
-    /* Clears g_gameState.isFirstLogo (which UnkSlot1 tests before it lets a button skip the
+    /* Clears g_gameState.isFirstLogo (which Update tests before it lets a button skip the
      * logo). */
     ~phaseImpl() {
         g_gameState.isFirstLogo = false;
     }
-    bool UnkSlot1();
-    bool UnkSlot2();
+    bool Update();
+    bool Draw();
     void fn_80344140();
     void fn_803440B0();
     bool fn_80343FC4();
@@ -64,7 +64,7 @@ Phase::phaseImpl::phaseImpl() : m_loaded(false), m_frame(0), m_state(1) {
  * AdvModeManager::RequestMode on every later step). After 60 steps it starts "Op.sfd" paused
  * when no movie plays. Unless g_gameState.isFirstLogo is set, start on pad 4 requests
  * MODE_TITLE and stops the movie. */
-bool Phase::phaseImpl::UnkSlot1() {
+bool Phase::phaseImpl::Update() {
     switch (m_state) {
     case 0:
         fn_80344140();
@@ -99,7 +99,7 @@ bool Phase::phaseImpl::UnkSlot1() {
     return true;
 }
 
-bool Phase::phaseImpl::UnkSlot2() {
+bool Phase::phaseImpl::Draw() {
     if (m_loaded) {
         if (m_project.GetTexList() == lbl_805EE110) {
             return false;
@@ -125,8 +125,8 @@ void Phase::phaseImpl::fn_803440B0() {
         m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Open", 1);
         m_tours.fn_8003C8D8(s_sceneNames[0], true);
         m_state = 2;
-        Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-            ->fn_802C839C(0);
+        Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+            AdvBgmSelector::BGM_NONE);
         fn_80173834(0.0f, 1);
         m_loaded = true;
     } else {
@@ -160,12 +160,12 @@ Phase::Phase() : m_impl(new phaseImpl()) {}
 
 Phase::~Phase() {}
 
-bool Phase::UnkSlot1() {
-    return m_impl->UnkSlot1();
+bool Phase::Update() {
+    return m_impl->Update();
 }
 
-bool Phase::UnkSlot2() {
-    return m_impl->UnkSlot2();
+bool Phase::Draw() {
+    return m_impl->Draw();
 }
 
 } // namespace Logo

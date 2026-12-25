@@ -19,12 +19,12 @@ class Phase : public AdvBase {
     Phase();
     virtual ~Phase();
     /* Runs one step of the menu and always returns true (requires m_impl non-null; see
-     * phaseImpl::UnkSlot1 for the load-failure case). */
-    virtual bool UnkSlot1();
+     * phaseImpl::Update for the load-failure case). */
+    virtual bool Update();
     /* Draws the menu text once the project is loaded; returns false while the project is not
      * registered or has no texture list, otherwise true (requires m_impl non-null and a first
-     * UnkSlot1 step). */
-    virtual bool UnkSlot2();
+     * Update step). */
+    virtual bool Draw();
 
   private:
     /* 0x04 */ boost::scoped_ptr<phaseImpl> m_impl; /* name inferred */

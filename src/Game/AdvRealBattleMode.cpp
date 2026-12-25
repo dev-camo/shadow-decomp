@@ -48,8 +48,8 @@ class Phase::phaseImpl {
   public:
     phaseImpl();
     ~phaseImpl();
-    bool UnkSlot1();
-    bool UnkSlot2();
+    bool Update();
+    bool Draw();
     void fn_802C3F3C(int state, bool restart);
     bool fn_802C3EBC();
     void fn_802C3754();
@@ -95,8 +95,8 @@ Phase::phaseImpl::phaseImpl() : m_state(0) {
 }
 
 Phase::phaseImpl::~phaseImpl() {
-    Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-        ->fn_802C839C(0);
+    Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+        AdvBgmSelector::BGM_NONE);
     if (Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
             m_project)) {
         m_project->RemoveAllScenes();
@@ -105,7 +105,7 @@ Phase::phaseImpl::~phaseImpl() {
 }
 
 /* Runs the step of the state, then updates the project; returns the step's result. */
-bool Phase::phaseImpl::UnkSlot1() {
+bool Phase::phaseImpl::Update() {
     bool result = false;
     switch (m_state) {
     case 0:
@@ -129,7 +129,7 @@ bool Phase::phaseImpl::UnkSlot1() {
 }
 
 /* Draws the project; returns true. */
-bool Phase::phaseImpl::UnkSlot2() {
+bool Phase::phaseImpl::Draw() {
     if (Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
             m_project)) {
         m_project->Draw();
@@ -229,13 +229,13 @@ void Phase::phaseImpl::fn_802C3754() {
 }
 
 /* State 0: loads the project and opens the menu (state 1, battle music 5), otherwise enters
- * state 4, which UnkSlot1 does not handle (the menu then stays idle). */
+ * state 4, which Update does not handle (the menu then stays idle). */
 bool Phase::phaseImpl::fn_802C36E4() {
     if (fn_802C3EBC()) {
         fn_802C3754();
         fn_802C3F3C(1, true);
-        Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-            ->fn_802C839C(5);
+        Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+            AdvBgmSelector::BGM_BATTLE);
     } else {
         fn_802C3F3C(4, true);
     }
@@ -722,12 +722,12 @@ Phase::Phase() : m_impl(new phaseImpl()) {}
 
 Phase::~Phase() {}
 
-bool Phase::UnkSlot1() {
-    return m_impl->UnkSlot1();
+bool Phase::Update() {
+    return m_impl->Update();
 }
 
-bool Phase::UnkSlot2() {
-    return m_impl->UnkSlot2();
+bool Phase::Draw() {
+    return m_impl->Draw();
 }
 
 } // namespace BattleMode

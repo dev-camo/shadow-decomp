@@ -8,9 +8,9 @@
 
 #include "Game/MenuInput.h"
 #include "Game/fn_802BF244.h"
-#include "Game/fn_80353808.h"
+#include "Game/AdvDigitFontLoader.h"
 #include "Game/TGiNumberDisplay.h"
-#include "Game/UnkObject_802BF214.h"
+#include "Game/AdvMessageManager.h"
 #include "Game/Singleton.h"
 #include "Game/StageManager.h"
 #include "Game/StageSequenceManager.h"
@@ -73,8 +73,8 @@ class Phase::phaseImpl {
   public:
     phaseImpl();
     ~phaseImpl();
-    bool UnkSlot1();
-    bool UnkSlot2();
+    bool Update();
+    bool Draw();
     void fn_802C7AAC(int state, bool restart);
     void fn_802C7A84();
     void fn_802C7A0C();
@@ -127,7 +127,7 @@ Phase::phaseImpl::phaseImpl()
 Phase::phaseImpl::~phaseImpl() {}
 
 /* Runs the state's step; returns true. */
-bool Phase::phaseImpl::UnkSlot1() {
+bool Phase::phaseImpl::Update() {
     switch (m_state) {
     case 0:
         fn_802C7A0C();
@@ -172,8 +172,8 @@ void Phase::phaseImpl::fn_802C7A0C() {
         fn_802C4448();
         fn_802C7AAC(1, true);
         fn_802C6FB0(1);
-        Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-            ->fn_802C839C(3);
+        Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+            AdvBgmSelector::BGM_MENU);
     } else {
         fn_802C7AAC(4, true);
     }
@@ -840,41 +840,39 @@ void Phase::phaseImpl::fn_802C485C() {
     layout.items[3][3].x = s_left + 3.0f * s_columnWidth;
     layout.items[3][3].y = s_top + 3.0f * s_rowHeight;
 
-    Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEC5C(1.0f,
-                                                                                              0);
-    Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->SetScale(
+    Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
+        1.0f, AdvMessageManager::COLOR_WHITE);
+    Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetScale(
         s_textScale);
-    Singleton<UnkDigitFontLoader_80353AB0, CreateStatic<UnkDigitFontLoader_80353AB0> >::Instance()
-        ->m_font->SetScale(s_digitScaleX, s_digitScaleY);
+    Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()->m_font->SetScale(
+        s_digitScaleX, s_digitScaleY);
 
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     const UnkRecord_801E5684 &record = save->field_0x0.field_0x30.field_0x78[field_0x2C];
     switch (field_0x28) {
     case 1:
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
+        Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
             layout.items[0][0].text + field_0x2C, 1, layout.items[0][0].x,
             layout.items[0][0].y * scale, false);
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
+        Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
             layout.items[1][0].text, 1, layout.items[1][0].x, layout.items[1][0].y * scale, false);
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
+        Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
             layout.items[2][0].text, 1, layout.items[2][0].x, layout.items[2][0].y * scale, false);
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
+        Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
             layout.items[3][0].text, 1, layout.items[3][0].x, layout.items[3][0].y * scale, false);
         for (int i = 0; i < 3; i++) {
             const InfoItem &titleItem = layout.items[0][i + 1];
             const InfoItem &rankItem = layout.items[1][i + 1];
             const InfoItem &scoreItem = layout.items[2][i + 1];
             const InfoItem &timeItem = layout.items[3][i + 1];
-            Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                ->fn_802BEEC8(titleItem.text, 1, titleItem.x, titleItem.y * scale, false);
+            Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
+                titleItem.text, 1, titleItem.x, titleItem.y * scale, false);
             if (record.field_0x4[i].field_0x0) {
-                Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                    ->fn_802BEEC8(0x16AB + record.field_0x4[i].rank, 1, rankItem.x,
-                                  rankItem.y * scale, false);
+                Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
+                    0x16AB + record.field_0x4[i].rank, 1, rankItem.x, rankItem.y * scale, false);
                 char score[0x20];
                 sprintf(score, "%8d", record.field_0x4[i].field_0x14);
-                Singleton<UnkDigitFontLoader_80353AB0,
-                          CreateStatic<UnkDigitFontLoader_80353AB0> >::Instance()
+                Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()
                     ->m_font->fn_800BC7BC(score, 0, scoreItem.x,
                                           s_digitOffsetY + (scoreItem.y - 18.0f * s_digitScaleY));
                 char time[0x20];
@@ -887,34 +885,33 @@ void Phase::phaseImpl::fn_802C485C() {
                             record.field_0x4[i].field_0x8.m_seconds,
                             record.field_0x4[i].field_0x8.m_centiseconds);
                 }
-                Singleton<UnkDigitFontLoader_80353AB0,
-                          CreateStatic<UnkDigitFontLoader_80353AB0> >::Instance()
+                Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()
                     ->m_font->fn_800BC7BC(time, 0, timeItem.x,
                                           s_digitOffsetY + (timeItem.y - 18.0f * s_digitScaleY));
             } else {
-                Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                    ->fn_802BEEC8(0x16B0, 1, rankItem.x, rankItem.y * scale, false);
-                Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                    ->fn_802BEEC8(0x16B0, 1, scoreItem.x, scoreItem.y * scale, false);
-                Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                    ->fn_802BEEC8(0x16B0, 1, timeItem.x, timeItem.y * scale, false);
+                Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
+                    0x16B0, 1, rankItem.x, rankItem.y * scale, false);
+                Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
+                    0x16B0, 1, scoreItem.x, scoreItem.y * scale, false);
+                Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
+                    0x16B0, 1, timeItem.x, timeItem.y * scale, false);
             }
         }
         break;
     case 2: {
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
+        Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
             layout.items[0][0].text + field_0x2C, 1, layout.items[0][0].x,
             layout.items[0][0].y * scale, false);
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
+        Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
             layout.items[1][0].text, 1, layout.items[1][0].x, layout.items[1][0].y * scale, false);
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
+        Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
             layout.items[2][0].text, 1, layout.items[2][0].x, layout.items[2][0].y * scale, false);
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
+        Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
             layout.items[3][0].text, 1, layout.items[3][0].x, layout.items[3][0].y * scale, false);
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
+        Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
             0x16AB + record.field_0x4[MISSION_NORMAL].rank, 1, layout.items[1][1].x,
             layout.items[1][1].y * scale, false);
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEEC8(
+        Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
             0x16B0, 1, layout.items[2][1].x, layout.items[2][1].y * scale, false);
         char time[0x20];
         if (record.field_0x4[MISSION_NORMAL].field_0x8.m_minutes == 99 &&
@@ -926,8 +923,7 @@ void Phase::phaseImpl::fn_802C485C() {
                     record.field_0x4[MISSION_NORMAL].field_0x8.m_seconds,
                     record.field_0x4[MISSION_NORMAL].field_0x8.m_centiseconds);
         }
-        Singleton<UnkDigitFontLoader_80353AB0,
-                  CreateStatic<UnkDigitFontLoader_80353AB0> >::Instance()
+        Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()
             ->m_font->fn_800BC7BC(time, 0, layout.items[3][1].x,
                                   s_digitOffsetY + (layout.items[3][1].y - 18.0f * s_digitScaleY));
         break;
@@ -935,16 +931,14 @@ void Phase::phaseImpl::fn_802C485C() {
     case 3: {
         char count[0x20];
         sprintf(count, "%02d/71", save->field_0x0.field_0x30.field_0x169C);
-        Singleton<UnkDigitFontLoader_80353AB0,
-                  CreateStatic<UnkDigitFontLoader_80353AB0> >::Instance()
+        Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()
             ->m_font->SetScale(1.0f, 1.0f);
-        Singleton<UnkDigitFontLoader_80353AB0,
-                  CreateStatic<UnkDigitFontLoader_80353AB0> >::Instance()
+        Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()
             ->m_font->fn_800BC7BC(count, 0, s_countX, s_countY);
         break;
     }
     }
-    Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->SetScale(0.04f);
+    Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetScale(0.04f);
 }
 
 /* State 2: leaves the menu once no tour runs. */
@@ -958,8 +952,8 @@ void Phase::phaseImpl::fn_802C4828() {
 /* State 3: once the fade is done, stops the music and requests MODE_NONE. */
 void Phase::phaseImpl::fn_802C47E8() {
     if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
-        Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-            ->fn_802C839C(0);
+        Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+            AdvBgmSelector::BGM_NONE);
         Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
             AdvModeManager::MODE_NONE);
     }
@@ -967,7 +961,7 @@ void Phase::phaseImpl::fn_802C47E8() {
 
 /* Draws the scene tours once the textures are loaded; false while they are not. field_0x30 counts
  * frames while no tour runs, and after more than 10 of them fn_802C485C runs. */
-bool Phase::phaseImpl::UnkSlot2() {
+bool Phase::phaseImpl::Draw() {
     if (!Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
             m_project)) {
         return false;
@@ -1047,12 +1041,12 @@ Phase::Phase() : m_impl(new phaseImpl()) {}
 
 Phase::~Phase() {}
 
-bool Phase::UnkSlot1() {
-    return m_impl->UnkSlot1();
+bool Phase::Update() {
+    return m_impl->Update();
 }
 
-bool Phase::UnkSlot2() {
-    return m_impl->UnkSlot2();
+bool Phase::Draw() {
+    return m_impl->Draw();
 }
 
 } // namespace SelectMode

@@ -22,8 +22,8 @@ class Phase::phaseImpl {
   public:
     phaseImpl();
     ~phaseImpl();
-    bool UnkSlot1();
-    bool UnkSlot2();
+    bool Update();
+    bool Draw();
 
     /* 0x00 */ s32 m_state; /* name inferred; 0 = start, 1 = playing, 2 = finished */
 };
@@ -34,11 +34,11 @@ Phase::phaseImpl::~phaseImpl() {}
 Phase::phaseImpl::phaseImpl() : m_state(0) {
     Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->ReleaseAll();
     fn_80173834(0.0f, 0);
-    Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-        ->fn_802C839C(0);
+    Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+        AdvBgmSelector::BGM_NONE);
 }
 
-bool Phase::phaseImpl::UnkSlot1() {
+bool Phase::phaseImpl::Update() {
     if (m_state == 2) {
         Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
             AdvModeManager::MODE_TITLE);
@@ -46,7 +46,7 @@ bool Phase::phaseImpl::UnkSlot1() {
     return true;
 }
 
-bool Phase::phaseImpl::UnkSlot2() {
+bool Phase::phaseImpl::Draw() {
     switch (m_state) {
     case 0:
         if (lbl_805EE0B0 != 0) {
@@ -85,12 +85,12 @@ Phase::Phase() : m_impl(new phaseImpl()) {}
 
 Phase::~Phase() {}
 
-bool Phase::UnkSlot1() {
-    return m_impl->UnkSlot1();
+bool Phase::Update() {
+    return m_impl->Update();
 }
 
-bool Phase::UnkSlot2() {
-    return m_impl->UnkSlot2();
+bool Phase::Draw() {
+    return m_impl->Draw();
 }
 
 } // namespace Movie

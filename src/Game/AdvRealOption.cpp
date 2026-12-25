@@ -18,8 +18,8 @@
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
-#include "Game/UnkObject_802BE4C0.h"
-#include "Game/UnkObject_802BF214.h"
+#include "Game/LoadingCsdProject.h"
+#include "Game/AdvMessageManager.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/MenuInput.h"
@@ -196,8 +196,8 @@ class Phase::phaseImpl {
 
     phaseImpl();
     ~phaseImpl();
-    bool UnkSlot1();
-    bool UnkSlot2();
+    bool Update();
+    bool Draw();
     void ChangeState(State state, bool restart);
     void UpdateLoad();
     void UpdateBrowse();
@@ -262,7 +262,7 @@ Phase::phaseImpl::~phaseImpl() {
  * STATE_FAILED without creating m_effect (LoadProject returns false first), and the m_effect call
  * at the end of that same step goes through an empty pointer. No state handles STATE_FAILED
  * afterwards; this is the shipped control flow. */
-bool Phase::phaseImpl::UnkSlot1() {
+bool Phase::phaseImpl::Update() {
     m_ready = false;
     switch (m_state) {
     case STATE_LOAD:
@@ -415,9 +415,8 @@ void Phase::phaseImpl::UpdateEdit() {
             for (bgm = 0; bgm < fn_801E5038(UnkObject_800BB74C::Instance()); bgm++) {
                 if (save->field_0x0.field_0x30.field_0x16E4.Test(bgm)) {
                     if (index == s_settings.Get().value[row]) {
-                        Singleton<UnkBgmSelector_802C8460,
-                                  CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-                            ->fn_802C839C(0);
+                        Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()
+                            ->SelectBgm(AdvBgmSelector::BGM_NONE);
                         AudioManager::Instance()->PlayBGM(
                             fn_801E4FE0(UnkObject_800BB74C::Instance(), bgm));
                         m_bgmPlaying = true;
@@ -446,8 +445,8 @@ void Phase::phaseImpl::UpdateEdit() {
         }
     } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
         if (m_bgmPlaying) {
-            Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-                ->fn_802C839C(3);
+            Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+                AdvBgmSelector::BGM_MENU);
             m_bgmPlaying = false;
         }
         s_settings.Cancel();
@@ -468,8 +467,8 @@ void Phase::phaseImpl::UpdateLoadSave() {
     case 1:
         if (m_saveTask->IsCycleFinished()) {
             m_saveTask->Finish();
-            Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-                ->fn_802C839C(3);
+            Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+                AdvBgmSelector::BGM_MENU);
             OptionValues &current = s_settings.Get();
             current.LoadFromGameState(m_languageOffset);
             if (current.value[kRowSubtitle] != s_settings.m_committed.value[kRowSubtitle]) {
@@ -553,9 +552,9 @@ void Phase::phaseImpl::UpdateClose() {
 }
 
 /* Draws the title of the selected row at its box and the row's choices. Returns false while the
- * project is not registered or has no texture list. Requires the first UnkSlot1 step to have
+ * project is not registered or has no texture list. Requires the first Update step to have
  * written m_project, which is passed to Contains before anything checks it. */
-bool Phase::phaseImpl::UnkSlot2() {
+bool Phase::phaseImpl::Draw() {
     if (!Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
             m_project)) {
         return false;
@@ -571,9 +570,9 @@ bool Phase::phaseImpl::UnkSlot2() {
         RowId row = s_grid[s_settings.Get().gridRow][s_settings.Get().gridCol];
         RCPtr<CNode> box =
             m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode(s_rows[row].box);
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEC5C(
-            1.0f, 0);
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BED7C(
+        Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
+            1.0f, AdvMessageManager::COLOR_WHITE);
+        Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->DrawAtNode(
             s_rows[row].title, 1, box, false);
         DrawChoices(row, false);
         break;
@@ -583,9 +582,9 @@ bool Phase::phaseImpl::UnkSlot2() {
         RowId row = s_grid[s_settings.Get().gridRow][s_settings.Get().gridCol];
         RCPtr<CNode> box =
             m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode(s_rows[row].box);
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEC5C(
-            1.0f, 0);
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BED7C(
+        Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
+            1.0f, AdvMessageManager::COLOR_WHITE);
+        Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->DrawAtNode(
             s_rows[row].title, 1, box, false);
         DrawChoices(row, true);
         break;
@@ -616,19 +615,19 @@ void Phase::phaseImpl::DrawChoices(RowId row, bool editing) {
                                     ->fn_8003CBEC()
                                     ->GetNode(s_textNodes[i - s_settings.Get().first[row]]);
             if (i == s_settings.Get().value[row]) {
-                Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                    ->fn_802BEC5C(alpha, 2);
+                Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()
+                    ->SetColor(alpha, AdvMessageManager::COLOR_YELLOW);
             } else {
-                Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                    ->fn_802BEC5C(alpha, 0);
+                Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()
+                    ->SetColor(alpha, AdvMessageManager::COLOR_WHITE);
             }
-            Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                ->fn_802BED7C(entry.choices[i], 1, node, false);
-            Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()
-                ->fn_802BEC5C(1.0f, 0);
+            Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->DrawAtNode(
+                entry.choices[i], 1, node, false);
+            Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
+                1.0f, AdvMessageManager::COLOR_WHITE);
         }
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEC5C(
-            1.0f, 0);
+        Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
+            1.0f, AdvMessageManager::COLOR_WHITE);
     }
 }
 
@@ -676,11 +675,11 @@ void Phase::phaseImpl::ApplySettings() {
     OptionValues &committed = s_settings.m_committed;
 
     if (current.value[kRowAudio] != committed.value[kRowAudio]) {
-        Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-            ->fn_802C839C(0);
+        Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+            AdvBgmSelector::BGM_NONE);
         g_gameState.languageSettings.SetVoiceLanguage(current.value[kRowAudio], false);
-        Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-            ->fn_802C839C(3);
+        Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+            AdvBgmSelector::BGM_MENU);
     }
     if (current.value[kRowVibe] != committed.value[kRowVibe]) {
         g_gameState.optionFlags.SetRumbleEnabled(current.value[kRowVibe] == 0);
@@ -698,12 +697,12 @@ void Phase::phaseImpl::ApplySettings() {
         }
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->ReloadTexList(
             m_project, s_projectName);
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEF78();
-        Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BEFB4();
+        Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Unload();
+        Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Load();
     }
     if (current.value[kRowSystem] != committed.value[kRowSystem]) {
-        Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-            ->fn_802C839C(0);
+        Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+            AdvBgmSelector::BGM_NONE);
         switch (current.value[kRowSystem]) {
         case 0:
             g_gameState.soundMode.SetMode(0);
@@ -715,8 +714,8 @@ void Phase::phaseImpl::ApplySettings() {
             g_gameState.soundMode.SetMode(2);
             break;
         }
-        Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
-            ->fn_802C839C(3);
+        Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
+            AdvBgmSelector::BGM_MENU);
     }
 
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
@@ -729,8 +728,8 @@ void Phase::phaseImpl::ApplySettings() {
     committed = current;
     m_applied = true;
 #if !defined(VERSION_GUPE8P)
-    Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance()->fn_802BE810();
-    Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance()->fn_802BE410();
+    Singleton<LoadingCsdProject, CreateStatic<LoadingCsdProject> >::Instance()->Unload();
+    Singleton<LoadingCsdProject, CreateStatic<LoadingCsdProject> >::Instance()->Load();
 #endif
 }
 
@@ -761,12 +760,12 @@ Phase::Phase() : m_impl(new phaseImpl()) {}
 
 Phase::~Phase() {}
 
-bool Phase::UnkSlot1() {
-    return m_impl->UnkSlot1();
+bool Phase::Update() {
+    return m_impl->Update();
 }
 
-bool Phase::UnkSlot2() {
-    return m_impl->UnkSlot2();
+bool Phase::Draw() {
+    return m_impl->Draw();
 }
 
 } // namespace Option

@@ -25,14 +25,14 @@ bool AdvModeManager::RequestMode(int mode) {
 bool AdvModeManager::Update() {
     ApplyModeChange();
     if (m_phase) {
-        return m_phase->UnkSlot1();
+        return m_phase->Update();
     }
     return false;
 }
 
 bool AdvModeManager::Draw() {
     if (m_phase) {
-        return m_phase->UnkSlot2();
+        return m_phase->Draw();
     }
     return false;
 }

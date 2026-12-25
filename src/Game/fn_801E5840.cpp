@@ -82,8 +82,8 @@
 #include "Game/UnkObject_801E68A4.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
-#include "Game/UnkObject_802BE4C0.h"
-#include "Game/UnkObject_802BF214.h"
+#include "Game/LoadingCsdProject.h"
+#include "Game/AdvMessageManager.h"
 #include "Game/UnkObject_802E4908.h"
 #include "Game/SetManager.h"
 #include "Game/UnkPtrList_80028B30.h"
@@ -198,9 +198,9 @@ extern "C" void fn_801E59C4(void) {
     UnkRegistry_8010A458::Instance();
     Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance();
     Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance();
-    Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance();
-    Singleton<UnkHolder_802C8390, CreateStatic<UnkHolder_802C8390> >::Instance();
-    Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance();
+    Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance();
+    Singleton<AdvStoryCheckHolder, CreateStatic<AdvStoryCheckHolder> >::Instance();
+    Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance();
     Singleton<UnkObject_801E5C8C, CreateStatic<UnkObject_801E5C8C> >::Instance();
     Singleton<AudioLoopManager, CreateStatic<AudioLoopManager> >::Instance();
     AudioManager::Instance();
@@ -232,7 +232,7 @@ extern "C" void fn_801E59C4(void) {
     UnkLightColliManager_801EEA70::Instance();
     Singleton<ElecPanelManager, CreateStatic<ElecPanelManager> >::Instance();
     MissionManager::Instance();
-    Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance();
+    Singleton<LoadingCsdProject, CreateStatic<LoadingCsdProject> >::Instance();
     UnkCarResources::Instance();
     UnkManagerSingleton_800522A8::Instance();
 }
