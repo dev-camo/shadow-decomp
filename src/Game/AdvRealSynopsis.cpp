@@ -19,7 +19,7 @@
 #include "Game/AdvModeManager.h"
 #include "Game/UnkObject_802BF214.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_802062FC.h"
+
 #include "Game/MenuInput.h"
 #include "Game/fn_802C8308.h"
 #include <cstring>

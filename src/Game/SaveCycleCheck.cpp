@@ -10,7 +10,6 @@
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_802E4908.h"
 #include "Game/TGameDefaultParam.h"
-#include "Game/fn_80305AD8.h"
 #include <dolphin/os.h>
 
 using Sonicteam::System::CreateStatic;

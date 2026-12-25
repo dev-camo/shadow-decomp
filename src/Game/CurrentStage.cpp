@@ -1,20 +1,7 @@
-/* The functions of CurrentStage and FrameTime, both declared in Game/GameState.h (file name from
- * the first class). The file spans the code between ResultTask and NpcNameDisplay; that FrameTime's
- * function belongs to it rests only on its address. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
-#include "Game/GameState.h"
+/* The functions of CurrentStage (file name from the class). Definitions are in reverse address
+ * order (deferred inlining emits functions last-defined first). */
+#include "Game/CurrentStage.h"
 #include "Game/UnkObject_800B74B4.h"
-
-void FrameTime::Update(int count, float time) {
-    frameCount = count;
-    if (frameCount < 1) {
-        frameCount = 1;
-    }
-    field_0x1C = time * playTimeScale;
-    field_0x20 = time * characterTimeScale;
-    playFrameTime = time * playTimeScale;
-    characterFrameTime = time * characterTimeScale;
-}
 
 bool CurrentStage::IsTimeSlowed() const {
     return isChaosControlActive || isSlowMotionActive;

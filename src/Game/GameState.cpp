@@ -1,7 +1,5 @@
 /* The game state g_gameState and the function that sets it up (file name from the class). */
 #include "Game/GameState.h"
-#include "Game/fn_802062FC.h"
-#include "Game/fn_80305AD8.h"
 
 GameState g_gameState;
 

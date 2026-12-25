@@ -4901,8 +4901,11 @@ Game/ThrowObject.cpp:
 	.sbss       start:0x805F12D0 end:0x805F12E8
 	.sdata2     start:0x805F91C0 end:0x805F91E0
 
+Game/SplitScreen.cpp:
+	.text       start:0x8027E200 end:0x8027E21C
+
 Game/BossRootTask.cpp:
-	.text       start:0x8027E200 end:0x8027E4CC
+	.text       start:0x8027E21C end:0x8027E4CC
 	.ctors      start:0x804AAFB0 end:0x804AAFB4
 	.rodata     start:0x804F91C0 end:0x804F91D0
 	.data       start:0x8054EFD8 end:0x8054EFF8
@@ -6065,8 +6068,11 @@ Game/PJSLauncher.cpp:
 	.sdata      start:0x805EDEB0 end:0x805EDEF0
 	.sdata2     start:0x805FA820 end:0x805FA830
 
-Game/fn_80305AD8.cpp:
-	.text       start:0x80306050 end:0x80306160
+Game/OptionFlags.cpp:
+	.text       start:0x80306050 end:0x803060AC
+
+Game/SoundModeOption.cpp:
+	.text       start:0x803060AC end:0x80306160
 
 Game/fn_80305BE8.cpp:
 	.text       start:0x80306160 end:0x803071FC
@@ -9730,7 +9736,10 @@ Game/ResultTask.cpp:
 	.sdata2     start:0x805F78F0 end:0x805F7958
 
 Game/CurrentStage.cpp:
-	.text       start:0x80203BA0 end:0x80203D6C
+	.text       start:0x80203BA0 end:0x80203D20
+
+Game/FrameTime.cpp:
+	.text       start:0x80203D20 end:0x80203D6C
 
 Game/NpcNameDisplay.cpp:
 	.text       start:0x80203D6C end:0x802046A8
@@ -9763,8 +9772,11 @@ Game/StageActionRestartAction.cpp:
 	.sdata      start:0x805EA338 end:0x805EA348
 	.sdata2     start:0x805F79C0 end:0x805F79C8
 
-Game/fn_802062FC.cpp:
-	.text       start:0x80206680 end:0x802068F8
+Game/SequenceState.cpp:
+	.text       start:0x80206680 end:0x80206740
+
+Game/ScoreData.cpp:
+	.text       start:0x80206740 end:0x802068F8
 	.ctors      start:0x804AAE70 end:0x804AAE74
 	.rodata     start:0x804EE8E0 end:0x804EE8F8
 	.sbss       start:0x805F0CD0 end:0x805F0CE0

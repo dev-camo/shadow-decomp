@@ -1,5 +1,5 @@
-#ifndef GAME_FN_802062FC_H
-#define GAME_FN_802062FC_H
+#ifndef GAME_SCOREDATA_H
+#define GAME_SCOREDATA_H
 
 extern "C" {
 /* Unloads the score data loaded by fn_802064E4: deletes the UnkTable_8040E61C wrapper if

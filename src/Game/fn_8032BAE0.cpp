@@ -15,6 +15,7 @@
 #include "Game/Task.h"
 #include "Game/Thread.h"
 #include "Game/GameState.h"
+#include "Game/GameSystem.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80051A94.h"
 #include "Game/TaskManager.h"

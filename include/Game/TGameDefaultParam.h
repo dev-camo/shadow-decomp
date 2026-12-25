@@ -44,7 +44,7 @@ struct UnkRecord_801E1A24 {
     /* 0x00 */ UnkStart_801E1A68 starts[2];
     /* The reader takes the element of the cleared mission or MISSION_NORMAL's. */
     /* 0x50 */ UnkPoint_800CBAA4 field_0x50[3];
-    /* MIPMAPK: a tenth of the value read; fn_801E0258 sets it to lbl_805F1C08. */
+    /* MIPMAPK: a tenth of the value read; fn_801E0258 sets it to g_defaultMipmapK. */
     /* 0xA4 */ float field_0xA4;
     /* GOALEVENTPOS_X */
     /* 0xA8 */ RwV3d field_0xA8;

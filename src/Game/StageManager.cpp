@@ -52,7 +52,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/CollisionEffect.h"
 #include "Game/fn_801A1FA0.h"
-#include "Game/fn_802062FC.h"
+#include "Game/ScoreData.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_8040D608.h"
 #include "Game/fn_80411714_resource_groups.h"

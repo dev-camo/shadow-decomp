@@ -99,13 +99,13 @@ void TGameDefaultParam::fn_801E02BC(int index, const char *name,
 }
 
 /* Clears the first 0x10 bytes and the records, then sets every record's field_0xA4 to
- * lbl_805F1C08. */
+ * g_defaultMipmapK. */
 void TGameDefaultParam::fn_801E0258() {
     memset(&m_rom, 0, 0x10);
     memset(field_0x10, 0, sizeof(field_0x10));
 
     for (int i = 0; i < 59; i++) {
-        field_0x10[i].field_0xA4 = lbl_805F1C08;
+        field_0x10[i].field_0xA4 = g_defaultMipmapK;
     }
 }
 

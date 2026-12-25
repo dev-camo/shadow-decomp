@@ -5,7 +5,7 @@
 #include "Game/CSD/csdmNode.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
-#include "Game/fn_802062FC.h"
+
 #include "Game/MenuInput.h"
 #include "Game/fn_802BF244.h"
 #include "Game/fn_80353808.h"
