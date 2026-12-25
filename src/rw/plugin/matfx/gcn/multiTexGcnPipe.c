@@ -79,6 +79,8 @@ static RwBool GameCubeMTEffectSetupTevStage(RwUInt32 index, RpGameCubeTevStage *
  * frame's inverse LTM, the camera's view or the LTM itself; NULL for an unknown source */
 static RwMatrix *GetTexFrameMatrix(RpGameCubeTexFrameID refFrame, RwMatrix *objectLTM,
                                    RwMatrix *scratch) {
+    RwMatrix *matrix;
+
     if (refFrame >= rpGAMECUBETEXFRAME_MISC0) {
         MTGameCubeGlobals *globals = MTGAMECUBEGLOBALS();
         RwUInt32 index = refFrame - rpGAMECUBETEXFRAME_MISC0;
@@ -102,8 +104,6 @@ static RwMatrix *GetTexFrameMatrix(RpGameCubeTexFrameID refFrame, RwMatrix *obje
         RwMatrixSetIdentity(scratch);
         return scratch;
     } else if (refFrame == rpGAMECUBETEXFRAME_CAMERA) {
-        RwMatrix *matrix;
-
         if (objectLTM != NULL) {
             RwMatrixMultiply(scratch, objectLTM, &_RwDlInvCamLTM);
             matrix = scratch;
@@ -125,10 +125,10 @@ static RwMatrix *GetTexFrameMatrix(RpGameCubeTexFrameID refFrame, RwMatrix *obje
  * (whose texture coordinates follow the material's coordinate sets), alpha testing and blending. */
 RpMTEffect *_rpGameCubeMTEffectSend(RpMTEffect *effect, RwUInt32 numTextures,
                                     const RwUInt8 *coordMap, RwMatrix *objectLTM) {
-    RpGameCubeMTConfig *config = RpGameCubeMTEffectGetConfig(effect);
+    RwInt32 i;
     _TevRasSrc rasSrc;
     RwInt8 texGenTexture[GX_MAX_TEXCOORD];
-    RwInt32 i;
+    RpGameCubeMTConfig *config = RpGameCubeMTEffectGetConfig(effect);
 
     if (config->flags & rpMTGCNEFFECTTEVCOLORS) {
         GXSetTevColorS10(GX_TEVREG0, *(GXColorS10 *)&config->reg[0]);

@@ -91,9 +91,9 @@ static inline RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 ne
                                rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL | rwID_PIPEMODULE);
 
     if (newBlock != NULL) {
+        RwUInt32 i;
         RwUInt32 numNodes = pipeline->numNodes;
         RwInt32 diff = (RwUInt8 *)newBlock - (RwUInt8 *)oldBlock;
-        RwUInt32 i;
 
         pipeline->superBlock = newBlock;
         pipeline->superBlockSize = newSize;
@@ -223,6 +223,8 @@ static RwUInt32 CalcUnlockPersistentMemSize(RxPipeline *pipeline, RwUInt32 numCl
 /* Creates a node of nodespec in the next node slot of a locked pipeline; FALSE if the definition
  * has too many outputs or clusters of interest */
 static RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition *nodespec) {
+    RxPipelineNodeTopSortData *topSortData;
+    RwUInt32 *outputs;
     RwBool result;
     RwUInt32 numOutputs = nodespec->io.numOutputs;
 
@@ -244,9 +246,7 @@ static RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefi
     }
 
     if (result) {
-        RwUInt32 *outputs;
         RwUInt32 i;
-        RxPipelineNodeTopSortData *topSortData;
 
         /* the node's output array follows the node slots */
         outputs = (RwUInt32 *)(pipeline->nodes + RXPIPELINEGLOBAL(maxNodesPerPipe));
@@ -310,22 +310,22 @@ static void PipelineTallyInputs(RxPipeline *pipeline) {
 /* Moves node nodeIndex into the next sorted slot, then sorts each node it leads to once all of
  * that node's inputs have been sorted */
 static void PipelineTopSort(tagTopSortData *data, RwUInt32 nodeIndex) {
-    RwUInt32 i = data->nodesArraySlot; /* the slot to fill, then the output being followed */
     RxPipelineNode *curNode;
+    RwUInt32 i = data->nodesArraySlot; /* the slot to fill, then the output being followed */
 
     if (i != nodeIndex) {
+        RwUInt32 tmpOutput;
         RwUInt32 *outputsI = data->pipeline->nodes[i].outputs;
         RwUInt32 *outputsJ = data->pipeline->nodes[nodeIndex].outputs;
+        RxPipelineNodeTopSortData tempTopSortData;
         RxPipelineNodeTopSortData *topSortDataI;
         RxPipelineNodeTopSortData *topSortDataJ;
-        RxPipelineNodeTopSortData tempTopSortData;
         RxPipelineNode tmpNode;
         RwUInt32 k;
 
         /* swap the two nodes, leaving their output arrays and top-sort data with them */
         for (k = 0; k < RXNODEMAXOUTPUTS; k++) {
-            RwUInt32 tmpOutput = outputsI[k];
-
+            tmpOutput = outputsI[k];
             outputsI[k] = outputsJ[k];
             outputsJ[k] = tmpOutput;
         }
@@ -691,12 +691,12 @@ RxPipelineNode *RxPipelineFindNodeByName(RxPipeline *pipeline, const RwChar *nam
 
 RxPipeline *RxLockedPipeAddFragment(RxPipeline *pipeline, RwUInt32 *firstIndex,
                                     RxNodeDefinition *nodeDef0, ...) {
-    RwUInt32 oldnumnodes;
-    RwUInt32 fragLength;
-    RwUInt32 n;
-    RxNodeDefinition *nodeDef;
-    RxPipelineNode *prevnode;
     va_list va;
+    RxNodeDefinition *nodeDef;
+    RwUInt32 fragLength;
+    RwUInt32 oldnumnodes;
+    RwUInt32 n;
+    RxPipelineNode *prevnode;
 
     if (pipeline != NULL && pipeline->locked) {
         va_start(va, nodeDef0);
@@ -708,11 +708,11 @@ RxPipeline *RxLockedPipeAddFragment(RxPipeline *pipeline, RwUInt32 *firstIndex,
 
         if (fragLength != 0) {
             prevnode = NULL;
-            oldnumnodes = pipeline->numNodes;
-            if (oldnumnodes + fragLength > RXPIPELINEGLOBAL(maxNodesPerPipe)) {
+            if (pipeline->numNodes + fragLength > RXPIPELINEGLOBAL(maxNodesPerPipe)) {
                 RWERRORCORE((E_RX_PIPELINETOOMANYNODES));
                 return NULL;
             }
+            oldnumnodes = pipeline->numNodes;
 
             /* create the nodes and chain each one's first output to the next */
             va_start(va, nodeDef0);

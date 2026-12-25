@@ -93,8 +93,8 @@ void _rwResHeapFree(void *memory) {
  * off what is left */
 void *_rwResHeapAlloc(void *resHeap, RwUInt32 size) {
     rwResHeapHeader *heapInfo = (rwResHeapHeader *)resHeap;
-    rwResHeapBlockHeader *curBlock = heapInfo->firstFreeBlock;
     rwResHeapBlockHeader *targetBlock = NULL;
+    rwResHeapBlockHeader *curBlock = heapInfo->firstFreeBlock;
 
     size = (size + rwRESHEAPALIGNMENT - 1) & ~(rwRESHEAPALIGNMENT - 1);
     while (curBlock != NULL && targetBlock == NULL) {

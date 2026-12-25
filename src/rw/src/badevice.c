@@ -140,8 +140,8 @@ RwInt32 RwEngineGetCurrentVideoMode(void) {
 /* Stops a started engine: the device is told, the engine plugins are deinitialized and the
  * device stops */
 RwBool RwEngineStop(void) {
-    RwDevice *device;
     RwBool result;
+    RwDevice *device;
 
     device = &RwEngineInstance->dOpenDevice;
     _rwDeviceSystemRequest(device, rwDEVICESYSTEMINITIATESTOP, NULL, NULL, 0);

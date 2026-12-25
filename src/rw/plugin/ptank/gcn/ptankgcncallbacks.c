@@ -108,12 +108,12 @@ RwBool _rpPTankGameCubeCreateCallBack(RpAtomic *atomic, RpPTankData *pTankData, 
                                       RwUInt32 dataFlags, RwUInt32 platFlags) {
     RpGeometry *geometry;
     RwUInt32 geometryFlag;
-    RpGameCubeVtxFmt *fmt;
     RpMaterial *material;
     RwSurfaceProperties surfProp;
     RpTriangle triangle;
     RpMeshHeader *meshHeader;
     RpMesh *mesh;
+    RpGameCubeVtxFmt *fmt;
 
     fmt = RpGameCubeVtxFmtCreate();
     geometryFlag = rpGEOMETRYPOSITIONS;
@@ -180,14 +180,14 @@ RwBool _rpPTankGameCubeInstanceCallBack(RpAtomic *atomic, RpPTankData *pTankData
  * states */
 RwBool _rpPTankGameCubeRenderCallBack(RpAtomic *atomic, RpPTankData *pTankData, RwInt32 actPCount) {
     RpPTankAtomicExtPrv *pTankPrvData = PTANKEXT(atomic);
+    RwBlendFunction srcBlend;
+    RwBlendFunction dstBlend;
     RwInt32 format = pTankPrvData->publicData.format.dataFlags;
     RwV3d axes[2];
     RwMatrix *camLTM;
     RwReal sinA;
     RwReal cosA;
     RwReal negSin;
-    RwBlendFunction srcBlend;
-    RwBlendFunction dstBlend;
 
     if ((format & rpPTANKDFLAGCNSMATRIX) == rpPTANKDFLAGCNSMATRIX) {
         axes[0] = pTankPrvData->publicData.cMatrix.right;

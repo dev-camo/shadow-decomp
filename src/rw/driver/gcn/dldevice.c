@@ -225,6 +225,8 @@ static RwBool _rwDlNullStandard(void *out, void *inOut, RwInt32 in) {
 /* Fills in the standard functions: the device's, and _rwDlNullStandard for the others */
 static inline RwBool _rwDlDeviceSystemStandards(RwStandardFunc *standardFunctions,
                                                 RwInt32 numStandardsFunctions) {
+    RwInt32 i;
+    RwInt32 numDriverFunctions;
     RwStandard rwDlStandards[] = {
         {rwSTANDARDCAMERABEGINUPDATE, _rwDlCameraBeginUpdate},
         {rwSTANDARDCAMERAENDUPDATE, _rwDlCameraEndUpdate},
@@ -254,9 +256,8 @@ static inline RwBool _rwDlDeviceSystemStandards(RwStandardFunc *standardFunction
         {rwSTANDARDNATIVETEXTUREREAD, _rwDlNativeTextureRead},
         {rwSTANDARDRASTERGETMIPLEVELS, _rwDlRasterGetNumMipLevels},
     };
-    RwInt32 i;
-    RwInt32 numDriverFunctions = sizeof(rwDlStandards) / sizeof(RwStandard);
 
+    numDriverFunctions = sizeof(rwDlStandards) / sizeof(RwStandard);
     for (i = 0; i < numStandardsFunctions; i++) {
         standardFunctions[i] = _rwDlNullStandard;
     }
@@ -517,8 +518,8 @@ RwBool _rwDlCameraClear(void *cameraIn, void *colorIn, RwInt32 clearFlags) {
     RwRGBA *color = (RwRGBA *)colorIn;
 
     if (_RwDlCopyClear == 0) {
-        RwRaster *raster = camera->frameBuffer;
         RwRect rect;
+        RwRaster *raster = camera->frameBuffer;
 
         if (_RwDlFSAA == 0) {
             rect.x = raster->nOffsetX;
@@ -544,8 +545,8 @@ RwBool _rwDlCameraClear(void *cameraIn, void *colorIn, RwInt32 clearFlags) {
  * its raster */
 RwBool _rwDlCameraBeginUpdate(void *out, void *cameraIn, RwInt32 numIn) {
     RwCamera *camera = (RwCamera *)cameraIn;
-    RwMatrix viewoffset;
     RwRaster *raster;
+    RwMatrix viewoffset;
 
     GXSetCurrentGXThread();
     dgGGlobals.curCamera = camera;
@@ -708,9 +709,9 @@ static inline void SwapCopyFrameBuffer(void) {
 /* Shows the frame: copies the frame buffer to the next external frame buffer and queues it to be
  * shown, waiting while the queue is full; a double height frame is copied in two halves */
 RwBool _rwDlRasterShowRaster(void *out, void *inOut, RwInt32 numIn) {
-    BOOL interruptsEnabled;
     void *tmpRead;
     void *tmpWrite;
+    BOOL interruptsEnabled;
     /* Matching workaround: volatile. The original stores the flag to the stack and reloads it at
      * once before the compare, which the compiler only emits for a volatile object; without the
      * qualifier _rwDlRasterShowRaster is 264 words against the original 269, 244 of them differing.
@@ -824,10 +825,10 @@ void _rwDlTransformSetup(RwMatrix *ltm, RwBool normals) {
 /* Copies the frame buffer behind a sub raster of a camera texture into the texture, halved with a
  * box filter when boxFilter is set */
 void RwGameCubeCameraTextureFlush(RwRaster *raster, RwBool boxFilter) {
+    RwInt32 offset;
     RwRaster *dstParent = raster->parent;
     RwGameCubeRasterExtension *dstRasExt =
         RWPLUGINOFFSET(RwGameCubeRasterExtension, dstParent, _RwGameCubeRasterExtOffset);
-    RwInt32 offset;
 
     GXSetCopyFilter(GX_FALSE, NULL, GX_FALSE, NULL);
     if (boxFilter) {

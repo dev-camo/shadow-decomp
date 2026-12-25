@@ -15,9 +15,10 @@
 
 /* The byte size of a vertex position in a vertex descriptor builder's format */
 RwUInt32 rwGCNPosGetSize(const rwVertexDescriptor *vtxDesc) {
+    RwUInt32 cnt;
     RwUInt32 fmt = vtxDesc->VATRegA;
-    RwUInt32 cnt = fmt & 1;
 
+    cnt = fmt & 1;
     if (cnt == GX_POS_XYZ) {
         cnt = 3;
     } else if (cnt == GX_POS_XY) {
@@ -593,8 +594,8 @@ RwUInt32 _rwGCNVtxFmtInstTex(void *mem, RwTexCoords *srcTexCoord, RwInt32 fmt, R
 
     switch (fmt) {
     case GX_U8: {
-        RwUInt8 *dstTexCoord;
         RwInt32 i;
+        RwUInt8 *dstTexCoord;
 
         if (stride == 0) {
             stride = 2 * sizeof(RwUInt8);
@@ -610,8 +611,8 @@ RwUInt32 _rwGCNVtxFmtInstTex(void *mem, RwTexCoords *srcTexCoord, RwInt32 fmt, R
         break;
     }
     case GX_S8: {
-        RwInt8 *dstTexCoord;
         RwInt32 i;
+        RwInt8 *dstTexCoord;
 
         if (stride == 0) {
             stride = 2 * sizeof(RwInt8);
@@ -627,8 +628,8 @@ RwUInt32 _rwGCNVtxFmtInstTex(void *mem, RwTexCoords *srcTexCoord, RwInt32 fmt, R
         break;
     }
     case GX_U16: {
-        RwUInt16 *dstTexCoord;
         RwInt32 i;
+        RwUInt16 *dstTexCoord;
 
         if (stride == 0) {
             stride = 2 * sizeof(RwUInt16);
@@ -644,8 +645,8 @@ RwUInt32 _rwGCNVtxFmtInstTex(void *mem, RwTexCoords *srcTexCoord, RwInt32 fmt, R
         break;
     }
     case GX_S16: {
-        RwInt16 *dstTexCoord;
         RwInt32 i;
+        RwInt16 *dstTexCoord;
 
         if (stride == 0) {
             stride = 2 * sizeof(RwInt16);
@@ -661,8 +662,8 @@ RwUInt32 _rwGCNVtxFmtInstTex(void *mem, RwTexCoords *srcTexCoord, RwInt32 fmt, R
         break;
     }
     case GX_F32: {
-        RwTexCoords *dstTexCoord;
         RwInt32 i;
+        RwTexCoords *dstTexCoord;
 
         if (stride == 0) {
             stride = sizeof(RwTexCoords);

@@ -517,8 +517,8 @@ RwImage *RwImageRead(const RwChar *imageName) {
 /* Looks for a file at a path with each registered extension; stops at the first that exists and
  * returns that extension through data */
 static RwChar *ImageDetermineExtender(RwChar *pathname, void *data) {
-    rwImageFormat *imageFormat;
     const RwChar **extender = (const RwChar **)data;
+    rwImageFormat *imageFormat;
     RwChar *extPos = pathname + rwstrlen(pathname);
 
     for (imageFormat = RWIMAGEGLOBAL(imageFormats); imageFormat != NULL;
@@ -660,8 +660,8 @@ static RwBool ImageConvertDepth(RwImage *ipDestin, const RwImage *ipSource) {
     RwInt32 j;
     RwInt32 width;
     RwInt32 height;
-    const RwRGBA *rpSrcPalette;
     RwUInt8 *cpDst;
+    const RwRGBA *rpSrcPalette;
     const RwUInt8 *cpSrc;
 
     result = FALSE;
@@ -740,8 +740,8 @@ RwImage *RwImageGammaCorrect(RwImage *image) {
     switch (image->depth) {
     case 4:
     case 8: {
-        RwInt32 palSize = 1 << image->depth;
         RwRGBA *pal = image->palette;
+        RwInt32 palSize = 1 << image->depth;
 
         if (pal == NULL) {
             RWERRORCORE((E_RW_NULLP));

@@ -84,10 +84,10 @@ static void StatsAdd(_rwPalQuantLeafNode *combined, _rwPalQuantLeafNode *set1,
                      _rwPalQuantLeafNode *set2) {
     combined->var = set1->var + set2->var;
     if (set1->weight > 0.0f && set2->weight > 0.0f) {
-        RwReal recipWeight1 = 1.0f / set1->weight;
-        RwReal recipWeight2 = 1.0f / set2->weight;
         RwRGBAReal c1;
         RwRGBAReal c2;
+        RwReal recipWeight1 = 1.0f / set1->weight;
+        RwReal recipWeight2 = 1.0f / set2->weight;
 
         RwRGBARealScale(&c1, &set1->ac, recipWeight1);
         RwRGBARealScale(&c2, &set2->ac, recipWeight2);
@@ -113,10 +113,10 @@ static void StatsSub(_rwPalQuantLeafNode *remainder, _rwPalQuantLeafNode *whole,
     remainder->ac.alpha = whole->ac.alpha - subset->ac.alpha;
     remainder->var = whole->var - subset->var;
     if (remainder->weight > 0.0f && subset->weight > 0.0f) {
-        RwReal recipWeight1 = 1.0f / subset->weight;
-        RwReal recipWeight2 = 1.0f / remainder->weight;
         RwRGBAReal c1;
         RwRGBAReal c2;
+        RwReal recipWeight1 = 1.0f / subset->weight;
+        RwReal recipWeight2 = 1.0f / remainder->weight;
 
         RwRGBARealScale(&c1, &subset->ac, recipWeight1);
         RwRGBARealScale(&c2, &remainder->ac, recipWeight2);
@@ -216,9 +216,10 @@ void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight) {
             linePixels = pixels;
             while (width-- != 0) {
                 RwRGBA *color = &palette[*linePixels];
+                _rwPalQuantOctNode *leaf;
                 RwUInt32 Octs = GetOctAdr(color);
-                _rwPalQuantOctNode *leaf = AllocateToLeaf(pq, pq->root, Octs, QuantDepth);
 
+                leaf = AllocateToLeaf(pq, pq->root, Octs, QuantDepth);
                 LeafAddPixel(&leaf->Leaf, color, weight);
                 linePixels++;
             }
@@ -231,9 +232,10 @@ void RwPalQuantAddImage(RwPalQuant *pq, RwImage *img, RwReal weight) {
 
             width = img->width;
             while (width-- != 0) {
+                _rwPalQuantOctNode *leaf;
                 RwUInt32 Octs = GetOctAdr(color);
-                _rwPalQuantOctNode *leaf = AllocateToLeaf(pq, pq->root, Octs, QuantDepth);
 
+                leaf = AllocateToLeaf(pq, pq->root, Octs, QuantDepth);
                 LeafAddPixel(&leaf->Leaf, color, weight);
                 color++;
             }
@@ -395,8 +397,10 @@ static RwReal FindBestCut(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube, Rw
                           RwInt32 *cuts, _rwPalQuantLeafNode *whole) {
     _rwPalQuantRGBABox leftcube;
     _rwPalQuantLeafNode left;
+    _rwPalQuantLeafNode right;
     RwInt32 corner[4];
     RwReal minsum = whole->var;
+    RwReal sumvar;
     RwInt32 i;
     RwInt32 min;
     RwInt32 max;
@@ -405,8 +409,6 @@ static RwReal FindBestCut(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube, Rw
     min = cube->col0[chn];
     max = cube->col1[chn];
     while (max - min > 1) {
-        _rwPalQuantLeafNode right;
-
         i = min + ((max - min) >> 1);
 
         /* The statistics of the lower half... */
@@ -426,8 +428,7 @@ static RwReal FindBestCut(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube, Rw
         } else if (right.weight == 0.0f) {
             max = i;
         } else {
-            RwReal sumvar = left.var + right.var;
-
+            sumvar = left.var + right.var;
             if (sumvar < minsum) {
                 minsum = sumvar;
                 cuts[chn] = leftcube.col1[chn];
@@ -448,8 +449,8 @@ static RwBool nCut(_rwPalQuantOctNode *root, _rwPalQuantLeafNode *whole, _rwPalQ
                    _rwPalQuantRGBABox *set2) {
     RwReal minvar[4];
     RwInt32 cuts[4];
-    RwInt32 best;
     RwInt32 i;
+    RwInt32 best;
 
     minvar[0] = FindBestCut(root, set1, 0, cuts, whole);
     minvar[1] = FindBestCut(root, set1, 1, cuts, whole);
@@ -552,10 +553,10 @@ static RwUInt8 GetIndex(_rwPalQuantOctNode *root, RwUInt32 Octs, RwInt32 depth) 
 
 /* Makes a palette of at most maxcols colors from the colors added; returns how many it has */
 RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxcols, RwPalQuant *pq) {
-    RwRGBA origin = {0, 0, 0, 0};
     RwInt32 numcols;
     RwInt32 uniquecols;
     RwInt32 i;
+    RwRGBA origin = {0, 0, 0, 0};
 
     CalcNodeWeights(pq->root, &origin, QuantDepth);
     for (i = 0; i < maxcols; i++) {
@@ -587,9 +588,9 @@ RwInt32 RwPalQuantResolvePalette(RwRGBA *palette, RwInt32 maxcols, RwPalQuant *p
         /* ...and the box of most error is cut, the new box becoming box i, until there are
          * enough, or no box can be cut */
         for (i = 1; i < numcols; i++) {
-            RwReal maxvar = 0.0f;
             RwInt32 nextsplit = -1;
             RwInt32 k;
+            RwReal maxvar = 0.0f;
 
             for (k = 0; k < i; k++) {
                 if (pq->Mvv[k] > maxvar) {

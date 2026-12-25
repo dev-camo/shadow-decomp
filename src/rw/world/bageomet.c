@@ -92,12 +92,11 @@ RpGeometry *RpGeometryCreateSpace(RwReal radius) {
 /* Adds morph targets to a geometry: each target's vertex arrays follow all the targets in one
  * block, so the block grows and the old arrays move up past the new targets */
 RwInt32 RpGeometryAddMorphTargets(RpGeometry *geometry, RwInt32 mtcount) {
+    RwInt32 i;
     RwUInt32 mtsize;
     RwUInt32 bytes;
-    RpMorphTarget *aMorph;
-    RwInt32 i;
-    RwUInt8 *data;
     RpMorphTarget *morphTarget;
+    RwV3d *vertexData;
 
     if (geometry->flags & rpGEOMETRYNATIVE) {
         mtsize = sizeof(RpMorphTarget);
@@ -112,55 +111,57 @@ RwInt32 RpGeometryAddMorphTargets(RpGeometry *geometry, RwInt32 mtcount) {
     if (geometry->morphTarget != NULL) {
         RwUInt8 *src;
         RwUInt8 *dst;
-        RwUInt32 length;
+        RwInt32 len;
 
-        aMorph = RwRealloc(geometry->morphTarget, bytes, rwMEMHINTDUR_EVENT | rwID_GEOMETRY);
-        if (aMorph == NULL) {
+        morphTarget = RwRealloc(geometry->morphTarget, bytes, rwMEMHINTDUR_EVENT | rwID_GEOMETRY);
+        if (morphTarget == NULL) {
             RPWORLDERROR((E_RW_NOMEM, bytes));
             return -1;
         }
         /* move the old vertex arrays up, from the end */
-        src = (RwUInt8 *)aMorph + mtsize * geometry->numMorphTargets - 1;
+        src = (RwUInt8 *)morphTarget + mtsize * geometry->numMorphTargets - 1;
         dst = src + mtcount * sizeof(RpMorphTarget);
-        length =
+        len =
             mtsize * geometry->numMorphTargets - geometry->numMorphTargets * sizeof(RpMorphTarget);
-        while (length != 0) {
+        while (len != 0) {
             *dst-- = *src--;
-            length--;
+            len--;
         }
     } else {
-        aMorph = RwMalloc(bytes, rwMEMHINTDUR_EVENT | rwID_GEOMETRY);
-        if (aMorph == NULL) {
+        morphTarget = RwMalloc(bytes, rwMEMHINTDUR_EVENT | rwID_GEOMETRY);
+        if (morphTarget == NULL) {
             RPWORLDERROR((E_RW_NOMEM, bytes));
             return -1;
         }
     }
 
     geometry->numMorphTargets += mtcount;
-    geometry->morphTarget = aMorph;
+    geometry->morphTarget = morphTarget;
 
-    data = (RwUInt8 *)aMorph + geometry->numMorphTargets * sizeof(RpMorphTarget);
+    vertexData = (RwV3d *)(morphTarget + geometry->numMorphTargets);
     for (i = 0; i < geometry->numMorphTargets; i++) {
-        morphTarget = &geometry->morphTarget[i];
-        morphTarget->verts = NULL;
-        morphTarget->normals = NULL;
+        RpMorphTarget *aMorph = &geometry->morphTarget[i];
+
+        aMorph->verts = NULL;
+        aMorph->normals = NULL;
         if (!(geometry->flags & rpGEOMETRYNATIVE) && geometry->numVertices != 0) {
-            morphTarget->verts = (RwV3d *)data;
-            data += geometry->numVertices * sizeof(RwV3d);
+            aMorph->verts = vertexData;
+            vertexData += geometry->numVertices;
             if (geometry->flags & rpGEOMETRYNORMALS) {
-                morphTarget->normals = (RwV3d *)data;
-                data += geometry->numVertices * sizeof(RwV3d);
+                aMorph->normals = vertexData;
+                vertexData += geometry->numVertices;
             }
         }
     }
 
     for (i = geometry->numMorphTargets - mtcount; i < geometry->numMorphTargets; i++) {
-        morphTarget = &geometry->morphTarget[i];
-        morphTarget->boundingSphere.center.x = 0.0f;
-        morphTarget->boundingSphere.center.y = 0.0f;
-        morphTarget->boundingSphere.center.z = 0.0f;
-        morphTarget->boundingSphere.radius = 0.0f;
-        morphTarget->parentGeom = geometry;
+        RpMorphTarget *aMorph = &geometry->morphTarget[i];
+
+        aMorph->boundingSphere.center.x = 0.0f;
+        aMorph->boundingSphere.center.y = 0.0f;
+        aMorph->boundingSphere.center.z = 0.0f;
+        aMorph->boundingSphere.radius = 0.0f;
+        aMorph->parentGeom = geometry;
     }
     return geometry->numMorphTargets - mtcount;
 }
@@ -221,15 +222,15 @@ RpGeometry *RpGeometryUnlock(RpGeometry *geometry) {
     RwUInt16 numPip = 0;
     RpBuildMesh *buildMesh;
     RpMeshHeader *newMesh;
+    RwInt32 i;
+    RpTriangle *triangle;
     RpMaterial *material;
-    RwTexture *texture;
     RwUInt16 texIndex;
     RwUInt16 rasIndex;
     RwUInt32 size;
     RwUInt16 pipIndex;
     RxPipeline *pipeline;
-    RwInt32 i;
-    RpTriangle *triangle;
+    RwTexture *texture;
     RwRaster *raster;
 
     if (geometry->mesh == NULL) {

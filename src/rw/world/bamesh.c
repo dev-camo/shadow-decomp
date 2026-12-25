@@ -146,8 +146,8 @@ RpBuildMesh *_rpBuildMeshAddTriangle(RpBuildMesh *mesh, RpMaterial *material, Rw
                                      RwUInt16 textureIndex, RwUInt16 rasterIndex,
                                      RwUInt16 pipelineIndex) {
     if (mesh->numTriangles >= mesh->triangleBufferSize) {
-        RwUInt32 size = (mesh->numTriangles + 1) * sizeof(RpBuildMeshTriangle);
         RpBuildMeshTriangle *newMeshTriangles;
+        RwUInt32 size = (mesh->numTriangles + 1) * sizeof(RpBuildMeshTriangle);
 
         if (mesh->numTriangles != 0) {
             newMeshTriangles =
@@ -195,14 +195,9 @@ RpMeshHeader *_rpMeshHeaderForAllMeshes(RpMeshHeader *meshHeader, RpMeshCallBack
 RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStream *stream,
                        const RpMaterialList *matList) {
     binMeshHeader bmh;
-    binMesh bm;
-    RwUInt32 IndexBuffer[rpMESHINDEXBUFFERSIZE];
-    RwUInt32 writeIndices;
     RwUInt32 type;
     RwUInt32 numMeshes;
     const RpMesh *mesh;
-    RwUInt32 numIndices;
-    const RxVertexIndex *meshIndices;
 
     bmh.flags = meshHeader->flags;
     bmh.numMeshes = meshHeader->numMeshes;
@@ -215,6 +210,8 @@ RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStr
     mesh = (const RpMesh *)(meshHeader + 1);
     type = ((const RwObject *)object)->type;
     while (numMeshes--) {
+        binMesh bm;
+
         bm.numIndices = mesh->numIndices;
         bm.matIndex = _rpMaterialListFindMaterialIndex(matList, mesh->material);
         if (bm.matIndex < 0) {
@@ -225,13 +222,15 @@ RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStr
         }
 
         if (rpMESHINDEXED(type, object)) {
-            numIndices = mesh->numIndices;
-            meshIndices = mesh->indices;
+            RwUInt32 numIndices = mesh->numIndices;
+            const RxVertexIndex *meshIndices = mesh->indices;
+
             while (numIndices != 0) {
+                RwUInt32 IndexBuffer[rpMESHINDEXBUFFERSIZE];
+                RwUInt32 writeIndices =
+                    (numIndices < rpMESHINDEXBUFFERSIZE) ? numIndices : rpMESHINDEXBUFFERSIZE;
                 RwUInt32 i;
 
-                writeIndices =
-                    (numIndices < rpMESHINDEXBUFFERSIZE) ? numIndices : rpMESHINDEXBUFFERSIZE;
                 for (i = 0; i < writeIndices; i++) {
                     IndexBuffer[i] = *meshIndices++;
                 }
@@ -250,16 +249,14 @@ RwStream *_rpMeshWrite(const RpMeshHeader *meshHeader, const void *object, RwStr
 /* Reads a mesh header and its meshes, which follow it, with their indices after them */
 RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterialList *matList) {
     binMeshHeader bmh;
-    binMesh bm;
-    RwUInt32 IndexBuffer[rpMESHINDEXBUFFERSIZE];
-    RwUInt32 size;
     RpMeshHeader *meshHeader;
-    RwUInt32 readIndices;
-    RwUInt32 numMeshes;
+    RwUInt32 size;
     RwUInt32 type;
     RpMesh *mesh;
-    RwUInt32 remainingIndices;
     RxVertexIndex *meshIndices;
+    RwUInt32 numMeshes;
+    binMesh bm;
+    RwUInt32 remainingIndices;
 
     if (RwStreamReadInt32(stream, (RwInt32 *)&bmh, sizeof(bmh)) == NULL) {
         return NULL;
@@ -295,11 +292,11 @@ RpMeshHeader *_rpMeshRead(RwStream *stream, const void *object, const RpMaterial
             if (rpMESHINDEXED(type, object)) {
                 remainingIndices = mesh->numIndices;
                 while (remainingIndices != 0) {
+                    RwUInt32 IndexBuffer[rpMESHINDEXBUFFERSIZE];
                     RwUInt32 *source = IndexBuffer;
-
-                    readIndices = (remainingIndices < rpMESHINDEXBUFFERSIZE)
-                                      ? remainingIndices
-                                      : rpMESHINDEXBUFFERSIZE;
+                    RwUInt32 readIndices = (remainingIndices < rpMESHINDEXBUFFERSIZE)
+                                               ? remainingIndices
+                                               : rpMESHINDEXBUFFERSIZE;
                     if (RwStreamReadInt32(stream, (RwInt32 *)source,
                                           readIndices * sizeof(RwUInt32)) == NULL) {
                         return NULL;

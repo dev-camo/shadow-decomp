@@ -105,8 +105,8 @@ RwInt32 RpLightRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCall
 RpLight *RpLightStreamRead(RwStream *stream) {
     RwUInt32 size;
     RwUInt32 version;
-    RpLightChunkInfo lite;
     RpLight *light;
+    RpLightChunkInfo lite;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
         return NULL;

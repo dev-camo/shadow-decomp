@@ -101,9 +101,9 @@ static RwBool TextureDefaultMipmapName(RwChar *name, RwChar *maskName, RwUInt8 m
 /* Replaces an image with one of depth 4 or 8 bits, palettized from its colors */
 static RwBool PalettizeImage(RwImage **image, RwInt32 depth) {
     RwRGBA palette[256];
+    RwImage *palImage;
     RwPalQuant palQuant;
     RwInt32 numColors;
-    RwImage *palImage;
 
     if (!RwPalQuantInit(&palQuant)) {
         return FALSE;
@@ -132,24 +132,21 @@ static RwBool PalettizeImage(RwImage **image, RwInt32 depth) {
  * images replaced are destroyed, except sourceImage. */
 static RwBool PalettizeMipmaps(RwRGBA *MipPalette, RwImage *sourceImage, RwImage **mipArray,
                                RwInt32 totalMipLevels, RwInt32 logpalsize) {
-    RwPalQuant palQuant;
-    RwInt32 numColors;
     RwInt32 mipLevel;
+    RwInt32 i;
+    RwPalQuant palQuant;
 
     if (mipArray[0]->palette != NULL) {
-        numColors = 1 << logpalsize;
-
         for (mipLevel = 1; mipLevel < totalMipLevels; mipLevel++) {
-            const RwUInt32 *pal1 = (const RwUInt32 *)mipArray[0]->palette;
-            const RwUInt32 *pal2 = (const RwUInt32 *)mipArray[mipLevel]->palette;
-            RwInt32 i;
+            RwUInt32 *pal1 = (RwUInt32 *)mipArray[0]->palette;
+            RwUInt32 *pal2 = (RwUInt32 *)mipArray[mipLevel]->palette;
 
             /* (inferred) the original marks a difference with an index past any image count */
             if (pal1 == NULL || pal2 == NULL) {
                 mipLevel = 64;
                 break;
             }
-            for (i = 0; i < numColors; i++) {
+            for (i = 0; i < (1 << logpalsize); i++) {
                 if (pal1[i] != pal2[i]) {
                     mipLevel = 64;
                     break;
@@ -277,16 +274,16 @@ static RwImage *TextureImageReadAndSize(const RwChar *name, const RwChar *maskNa
 
 /* Reads a texture without mip levels */
 static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *maskName) {
+    RwTexture *texture;
+    RwImage *image;
+    RwRaster *raster;
+    RwRGBA MipPalette[256];
     RwChar mipName[rwTEXTUREFILENAMELENGTH];
     RwChar mipmaskName[rwTEXTUREFILENAMELENGTH];
-    RwRGBA MipPalette[256];
-    RwImage *image;
     RwInt32 rasterWidth;
     RwInt32 rasterHeight;
     RwInt32 rasterDepth;
     RwInt32 rasterFlags;
-    RwTexture *texture;
-    RwRaster *raster;
 
     TEXTURECOPYSTRING(mipName, name, rwTEXTUREFILENAMELENGTH);
     TEXTURECOPYMASKNAME(mipmaskName, maskName);
@@ -338,17 +335,17 @@ static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *mas
 /* Reads a texture with its mip levels: each level from its own image file, unless the raster
  * generates them */
 static RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName) {
+    RwTexture *texture;
+    RwImage *mipArray[rwMAXTEXTUREMIPLEVELS];
+    RwRaster *raster;
+    RwRGBA MipPalette[256];
+    RwInt32 format;
     RwChar mipName[rwTEXTUREFILENAMELENGTH];
     RwChar mipmaskName[rwTEXTUREFILENAMELENGTH];
-    RwImage *mipArray[rwMAXTEXTUREMIPLEVELS];
-    RwRGBA MipPalette[256];
     RwInt32 rasterWidth;
     RwInt32 rasterHeight;
     RwInt32 rasterDepth;
     RwInt32 rasterFlags;
-    RwRaster *raster;
-    RwInt32 format;
-    RwTexture *texture;
 
     TEXTURECOPYSTRING(mipName, name, rwTEXTUREFILENAMELENGTH);
     TEXTURECOPYMASKNAME(mipmaskName, maskName);
@@ -477,14 +474,13 @@ static RwTexture *TextureDefaultRead(const RwChar *name, const RwChar *maskName)
  * the image (or the raster's first level), then palettized and gamma corrected as the raster
  * needs */
 static RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImage) {
-    RwImage *mipArray[rwMAXTEXTUREMIPLEVELS];
-    RwRGBA MipPalette[256];
-    RwInt32 autoMipmap;
     RwInt32 mipLevel;
     RwInt32 totalMipLevels;
-
+    RwImage *mipArray[rwMAXTEXTUREMIPLEVELS];
     RwInt32 rasterWidth = raster->width;
     RwInt32 rasterHeight = raster->height;
+    RwInt32 autoMipmap;
+    RwRGBA MipPalette[256];
 
     if (sourceImage == NULL) {
         mipArray[0] = RwImageCreate(rasterWidth, rasterHeight, 32);
@@ -619,14 +615,14 @@ static RwBool StringCompare(const RwChar *cpA, const RwChar *cpB) {
 static RwTexture *TextureDefaultFind(const RwChar *name) {
     rwTextureGlobals *globals =
         RWPLUGINOFFSET(rwTextureGlobals, RwEngineInstance, textureModule.globalsOffset);
+    RwTexture *result;
     RwLLLink *cur;
 
     if (globals->currentTexDict != NULL) {
         return RwTexDictionaryFindNamedTexture(globals->currentTexDict, name);
     }
     for (cur = globals->texDictList.link.next; cur != &globals->texDictList.link; cur = cur->next) {
-        RwTexture *result = RwTexDictionaryFindNamedTexture(DICTFROMLINK(cur), name);
-
+        result = RwTexDictionaryFindNamedTexture(DICTFROMLINK(cur), name);
         if (result != NULL) {
             return result;
         }
@@ -693,8 +689,8 @@ RwBool RwTexDictionaryDestroy(RwTexDictionary *dict) {
 
 const RwTexDictionary *RwTexDictionaryForAllTextures(const RwTexDictionary *dict,
                                                      RwTextureCallBack fpCallBack, void *pData) {
-    RwLLLink *next;
     RwLLLink *cur;
+    RwLLLink *next;
     const RwLLLink *end = &dict->texturesInDict.link;
 
     for (cur = dict->texturesInDict.link.next; cur != end; cur = next) {
@@ -778,12 +774,12 @@ RwTexture *RwTexDictionaryAddTexture(RwTexDictionary *dict, RwTexture *texture) 
 }
 
 RwTexture *RwTexDictionaryFindNamedTexture(RwTexDictionary *dict, const RwChar *name) {
+    RwTexture *result;
     RwLLLink *cur = dict->texturesInDict.link.next;
     RwLLLink *end = &dict->texturesInDict.link;
 
     for (; cur != end; cur = cur->next) {
-        RwTexture *result = TEXTUREFROMDICTLINK(cur);
-
+        result = TEXTUREFROMDICTLINK(cur);
         /* name is an array inside the texture, so this test is always true; the original makes it */
         if (result->name != NULL && StringCompare(result->name, name)) {
             return result;

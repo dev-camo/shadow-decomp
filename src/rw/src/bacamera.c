@@ -74,8 +74,8 @@ static void CameraUpdateZShiftScale(RwCamera *camera) {
     RwReal zOutSup = RwEngineInstance->dOpenDevice.zBufferFar;
     RwReal zInInf;
     RwReal zInSup;
-    RwReal zDelta;
     RwReal zScale;
+    RwReal zDelta;
 
     switch (camera->projectionType) {
     case rwPARALLEL:
@@ -479,8 +479,8 @@ RwCamera *RwCameraSetFarClipPlane(RwCamera *camera, RwReal farClip) {
 /* Whether a sphere is outside, crossing or inside a camera's frustum */
 RwFrustumTestResult RwCameraFrustumTestSphere(const RwCamera *camera, const RwSphere *sphere) {
     const RwFrustumPlane *frustumPlane = camera->frustumPlanes;
-    RwFrustumTestResult result = rwSPHEREINSIDE;
     RwInt32 numPlanes = 6;
+    RwFrustumTestResult result = rwSPHEREINSIDE;
 
     while (numPlanes--) {
         RwReal nDot;

@@ -108,9 +108,10 @@ RwUInt32 _rwGCNDisplayListGetStride(const rwVertexDescriptor *vtxDesc) {
  * a vertex. A list of separate triangles counts as one strip. */
 RwUInt32 _rwGCNDisplayListGetSize(const rwVertexDescriptor *vtxDesc, RwUInt32 numStrips,
                                   RwUInt32 numIndices) {
+    RwUInt32 size;
     RwUInt32 stride = _rwGCNDisplayListGetStride(vtxDesc);
-    RwUInt32 size = numStrips * 3 + numIndices * stride;
 
+    size = numStrips * 3 + numIndices * stride;
     size = (size + 31) & ~31;
     return size;
 }

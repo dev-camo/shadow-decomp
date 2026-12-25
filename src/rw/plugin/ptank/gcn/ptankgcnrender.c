@@ -10,14 +10,14 @@ static const GXColor OpaqueBlack = {0, 0, 0, 255};
 /* Draws the active particles of a tank as quads with its kernel */
 static void PTankGameCubeVtxRender(RpAtomic *atomic) {
     RpPTankAtomicExtPrv *pTankPrvData = PTANKEXT(atomic);
-    RpGeometry *geometry = atomic->geometry;
     RpPTankData *pTankData = &pTankPrvData->publicData;
+    RpGeometry *geometry = atomic->geometry;
     PTankKernel vtxRender = (PTankKernel)pTankPrvData->insPosCB;
     RwUInt16 actPCount = pTankPrvData->actPCount;
     RwUInt32 flags = pTankPrvData->platFlags;
-    RpGameCubeVtxFmt *vtxFmt;
     register RwUInt32 posGQR; /* asm operands need registers */
     register RwUInt32 normGQR;
+    RpGameCubeVtxFmt *vtxFmt;
 
     GXBegin(GX_QUADS, GX_VTXFMT0, pTankPrvData->actPCount * 4);
 
@@ -61,14 +61,14 @@ void *_rxPTankGameCubeLightingCallback(void *object, RxGameCubePipeData *pipeDat
 /* The render callback of the tank pipeline: sets up GX for the tank's streams and runs its
  * particle kernel */
 RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *object, RxGameCubePipeData *pipeData) {
+    RwRGBA ambient;
+    RpMeshHeader *meshHeader;
     GXColorSrc chanAmbSrc;
     GXColorSrc chanMatSrc;
     GXBool lightingEnable;
-    RpGameCubeVtxFmt *fmt;
     RwUInt32 flags;
     RpPTankAtomicExtPrv *pTankPrvData;
-    RwRGBA ambient;
-    RpMeshHeader *meshHeader;
+    RpGameCubeVtxFmt *fmt;
     RwTexture *texture;
 
     pTankPrvData = PTANKEXT(object);

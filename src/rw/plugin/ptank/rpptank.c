@@ -52,8 +52,8 @@ RwBool RpPTankPluginAttach(void) {
 /* Allocates the streams of a tank as one array each */
 static RwBool rpPTankAStructAlloc(RpPTankAtomicExtPrv *ptankGlobal, RwUInt32 dataFlags,
                                   RwUInt32 platFlags) {
-    RwInt32 gotPosition = (dataFlags & rpPTANKDFLAGPOSITION) != 0;
     RwBool result = FALSE;
+    RwInt32 gotPosition = (dataFlags & rpPTANKDFLAGPOSITION) != 0;
     RwInt32 gotColor = (dataFlags & rpPTANKDFLAGCOLOR) != 0;
     RwInt32 gotSize = (dataFlags & rpPTANKDFLAGSIZE) != 0;
     RwInt32 gotMatrix = (dataFlags & rpPTANKDFLAGMATRIX) != 0;
@@ -181,8 +181,8 @@ static RwBool rpPTankAStructAlloc(RpPTankAtomicExtPrv *ptankGlobal, RwUInt32 dat
 /* Allocates the streams of a tank interleaved in one structure per particle */
 static RwBool rpPTankSStructAlloc(RpPTankAtomicExtPrv *ptankGlobal, RwUInt32 dataFlags,
                                   RwUInt32 platFlags) {
-    RwInt32 gotPosition = (dataFlags & rpPTANKDFLAGPOSITION) != 0;
     RwBool result = FALSE;
+    RwInt32 gotPosition = (dataFlags & rpPTANKDFLAGPOSITION) != 0;
     RwInt32 gotColor = (dataFlags & rpPTANKDFLAGCOLOR) != 0;
     RwInt32 gotSize = (dataFlags & rpPTANKDFLAGSIZE) != 0;
     RwInt32 gotMatrix = (dataFlags & rpPTANKDFLAGMATRIX) != 0;

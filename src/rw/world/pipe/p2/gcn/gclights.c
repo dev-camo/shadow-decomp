@@ -52,9 +52,9 @@ static inline void LightInitColor(GXLightObj *lightObj, const RpLight *light) {
 /* Loads a directional light into a hardware light */
 static void _rpGCHWLightingApplyDirectionalLight(const RpLight *light, RwInt32 lightNum) {
     RwMatrix *ltm = RwFrameGetLTM(light->object.object.parent);
+    RwV3d at;
     _rwDlLightExt *lightExt;
     GXLightObj *lightObj;
-    RwV3d at;
 
     RwV3dTransformVector(&at, &ltm->at, &_RwDlInvCamLTM);
     lightExt = LIGHTATTENUATION(light);
@@ -106,10 +106,10 @@ void _rwGCLightsGlobalEnable(RpLightFlag lightFlags, RxGameCubePipeData *pipeDat
 /* Loads a point or spot light into the next hardware light, while one is free */
 void _rwGCLightsLocalEnable(RpLight *light, RxGameCubePipeData *pipeData) {
     if (pipeData->numLights < rwGAMECUBEMAXLIGHTS) {
-        GXColor color;
-        RwMatrix *matrix;
         RwV3d at;
         RwV3d pos;
+        GXColor color;
+        RwMatrix *matrix;
         _rwDlLightExt *lightExt;
 
         /* Matching workaround: the colour is set by hand as in LightInitColor; calling that

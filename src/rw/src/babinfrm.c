@@ -36,9 +36,9 @@ rwFrameList *_rwFrameListDeinitialize(rwFrameList *frameList) {
  * plugins' data */
 rwFrameList *_rwFrameListStreamRead(RwStream *stream, rwFrameList *frameList) {
     RwInt32 numFrames;
+    RwInt32 i;
     RwUInt32 size;
     RwUInt32 version;
-    RwInt32 i;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
         return NULL;

@@ -117,10 +117,10 @@ rwGCNIndexDataRemapped *IndexDataCreateRemapped(rwGCNVtxDataMap *vtxDataMap,
 rwGCNVtxDataRemapped *VertexDataCreateRemapped(rwGCNVtxDataMap *vtxDataMap, rwGCNVtxData *vtxData,
                                                RwUInt32 numEntries, RwUInt32 numVerts) {
     size_t headerSize = numEntries * sizeof(rwGCNVtxDataRemapped);
-    RwUInt32 size = headerSize;
-    rwGCNVtxDataRemapped *vtxDataRemapped;
-    RwUInt32 offset;
     RwUInt32 i;
+    RwUInt32 size = headerSize;
+    RwUInt32 offset;
+    rwGCNVtxDataRemapped *vtxDataRemapped;
 
     for (i = 0; i < numEntries; i++) {
         size += vtxDataMap[i].num * TypeGetSize(vtxData[i].type);
@@ -160,12 +160,13 @@ rwGCNVtxDataRemapped *VertexDataCreateRemapped(rwGCNVtxDataMap *vtxDataMap, rwGC
  * vertex, or -1 for a distinct value. */
 rwGCNVtxDataMap *VertexDataCreateMaps(rwGCNVtxData *vtxData, RwUInt32 numEntries,
                                       RwUInt32 numVerts) {
+    RwUInt32 offset;
     RwUInt32 count = numEntries * numVerts;
     size_t headerSize = numEntries * sizeof(rwGCNVtxDataMap);
+    RwUInt32 size;
+    RwUInt32 i;
     rwGCNVtxDataMap *vtxDataMap =
         RwMalloc(headerSize + count * sizeof(RwInt32), rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE);
-    RwUInt32 offset;
-    RwUInt32 i;
 
     if (vtxDataMap == NULL) {
         return NULL;
@@ -182,9 +183,9 @@ rwGCNVtxDataMap *VertexDataCreateMaps(rwGCNVtxData *vtxData, RwUInt32 numEntries
     }
 
     for (i = 0; i < numEntries; i++) {
-        RwUInt32 size = TypeGetSize(vtxData[i].type);
         RwUInt32 j;
 
+        size = TypeGetSize(vtxData[i].type);
         for (j = 0; j < numVerts; j++) {
             RwUInt32 k;
 
@@ -192,10 +193,10 @@ rwGCNVtxDataMap *VertexDataCreateMaps(rwGCNVtxData *vtxData, RwUInt32 numEntries
                 continue;
             }
             for (k = j; k < numVerts; k++) {
+                RwUInt32 depSize;
                 RwBool equal;
                 RwInt32 dep;
                 RwInt8 depIndex;
-                RwUInt32 depSize;
 
                 if (j == k) {
                     continue;

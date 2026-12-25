@@ -42,10 +42,11 @@ static RwInt32 StrICmp(const RwChar *s1, const RwChar *s2) {
 /* Converts a string's letters to upper case */
 static RwChar *StrUpr(RwChar *s) {
     if (s != NULL) {
-        RwChar c;
         RwChar *p = s;
 
-        while ((c = *p) != '\0') {
+        while (*p != '\0') {
+            RwChar c = *p;
+
             if (c >= 'a' && c <= 'z') {
                 *p = c - ('a' - 'A');
             }
@@ -58,10 +59,11 @@ static RwChar *StrUpr(RwChar *s) {
 /* Converts a string's letters to lower case */
 static RwChar *StrLwr(RwChar *s) {
     if (s != NULL) {
-        RwChar c;
         RwChar *p = s;
 
-        while ((c = *p) != '\0') {
+        while (*p != '\0') {
+            RwChar c = *p;
+
             if (c >= 'A' && c <= 'Z') {
                 *p = c + ('a' - 'A');
             }

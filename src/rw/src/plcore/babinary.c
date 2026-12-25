@@ -103,9 +103,9 @@ static RwBool ChunkIsComplex(const RwChunkHeaderInfo *chunkHeaderInfo) {
 
 RwBool _rwStreamReadChunkHeader(RwStream *stream, RwUInt32 *type, RwUInt32 *length,
                                 RwUInt32 *version, RwUInt32 *buildNum) {
+    RwBool status;
     rwChunkHeader mark;
     RwChunkHeaderInfo chunkHdrInfo;
-    RwBool status;
 
     status = RwStreamRead(stream, &mark, sizeof(mark)) == sizeof(mark);
     if (!status) {

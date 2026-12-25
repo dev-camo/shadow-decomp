@@ -112,13 +112,15 @@ static void *HAnimDestructor(void *object, RwInt32 offset, RwInt32 size) {
  * hierarchy) without its frames */
 static void *HAnimCopy(void *dstObject, const void *srcObject, RwInt32 offset, RwInt32 size) {
     const RpHAnimFrameExtension *srcFrameExt = HANIMFRAME(srcObject);
-    RpHAnimHierarchy *srcHierarchy = srcFrameExt->hierarchy;
     RpHAnimFrameExtension *dstFrameExt = HANIMFRAME(dstObject);
-    RpHAnimHierarchy *dstHierarchy;
-    RwInt32 i;
 
     dstFrameExt->id = srcFrameExt->id;
-    if (srcHierarchy != NULL && !(srcHierarchy->flags & rpHANIMHIERARCHYSUBHIERARCHY)) {
+    if (srcFrameExt->hierarchy != NULL &&
+        !(srcFrameExt->hierarchy->flags & rpHANIMHIERARCHYSUBHIERARCHY)) {
+        RpHAnimHierarchy *srcHierarchy = srcFrameExt->hierarchy;
+        RpHAnimHierarchy *dstHierarchy;
+        RwInt32 i;
+
         dstHierarchy =
             RpHAnimHierarchyCreate(srcHierarchy->numNodes, NULL, NULL, srcHierarchy->flags,
                                    srcHierarchy->currentAnim->maxInterpKeyFrameSize);

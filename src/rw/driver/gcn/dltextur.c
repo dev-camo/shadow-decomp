@@ -123,9 +123,9 @@ static void _rwGameCubeTextureSetLOD(RwTexture *texture, RwUInt32 tlut, RwReal l
  * addressing changed, or when a palettized texture is set on another texture map, whose TLUT it
  * then uses; a rebuild keeps the texture object's LOD parameters. */
 void _rwDlTextureSet(RwTexture *texture, RwInt32 index) {
-    _rwDlTextureExt *texExt;
-    RwGameCubeRasterExtension *rasExt;
     RwRaster *raster;
+    RwGameCubeRasterExtension *rasExt;
+    _rwDlTextureExt *texExt;
 
     if (texture == NULL) {
         texture = _RwDlTexture;

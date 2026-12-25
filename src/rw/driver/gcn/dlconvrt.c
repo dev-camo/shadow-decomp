@@ -243,10 +243,12 @@ static void _rwDlImage4GetFromRaster(RwImage *image, RwRaster *raster) {
             unConvFn(&image->palette[y], paletteEntry);
         }
         for (y = 0; y < raster->height; y++) {
-            RwUInt8 *dstPixel = image->cpPixels + image->stride * y;
-            RwUInt8 *srcPixel = raster->cpPixels + raster->stride * y;
             RwInt32 x;
+            RwUInt8 *srcPixel;
+            RwUInt8 *dstPixel;
 
+            dstPixel = image->cpPixels + image->stride * y;
+            srcPixel = raster->cpPixels + raster->stride * y;
             for (x = 0; x < raster->width; x += 2) {
                 dstPixel[0] = (*srcPixel >> 4) & 0xF;
                 dstPixel[1] = *srcPixel & 0xF;
@@ -283,10 +285,12 @@ static void _rwDlImage8GetFromRaster(RwImage *image, RwRaster *raster) {
             unConvFn(&image->palette[y], paletteEntry);
         }
         for (y = 0; y < raster->height; y++) {
-            RwUInt8 *dstPixel = image->cpPixels + image->stride * y;
-            RwUInt8 *srcPixel = raster->cpPixels + raster->stride * y;
             RwInt32 x;
+            RwUInt8 *srcPixel;
+            RwUInt8 *dstPixel;
 
+            dstPixel = image->cpPixels + image->stride * y;
+            srcPixel = raster->cpPixels + raster->stride * y;
             for (x = 0; x < raster->width; x += 2) {
                 dstPixel[0] = (*srcPixel >> 4) & 0xF;
                 dstPixel[1] = *srcPixel & 0xF;
@@ -305,10 +309,12 @@ static void _rwDlImage8GetFromRaster(RwImage *image, RwRaster *raster) {
             unConvFn(&image->palette[y], paletteEntry);
         }
         for (y = 0; y < raster->height; y++) {
-            RwUInt8 *srcPixel = raster->cpPixels + raster->stride * y;
-            RwUInt8 *dstPixel = image->cpPixels + image->stride * y;
             RwInt32 x;
+            RwUInt8 *srcPixel;
+            RwUInt8 *dstPixel;
 
+            srcPixel = raster->cpPixels + raster->stride * y;
+            dstPixel = image->cpPixels + image->stride * y;
             for (x = 0; x < raster->width; x++) {
                 *dstPixel = *srcPixel;
                 dstPixel++;
@@ -344,10 +350,12 @@ static void _rwDlImage32GetFromRaster(RwImage *image, RwRaster *raster) {
             unConvFn(&palette[y], paletteEntry);
         }
         for (y = 0; y < raster->height; y++) {
-            RwRGBA *dstPixel = (RwRGBA *)(image->cpPixels + image->stride * y);
-            RwUInt8 *srcPixel = raster->cpPixels + raster->stride * y;
+            RwUInt8 *srcPixel;
             RwInt32 x;
+            RwRGBA *dstPixel;
 
+            dstPixel = (RwRGBA *)(image->cpPixels + image->stride * y);
+            srcPixel = raster->cpPixels + raster->stride * y;
             for (x = 0; x < raster->width; x += 2) {
                 dstPixel[0] = palette[(*srcPixel >> 4) & 0xF];
                 dstPixel[1] = palette[*srcPixel & 0xF];
@@ -525,9 +533,9 @@ static void _rwDlRasterPalletized4SetFromImage(RwRaster *raster, RwImage *image)
         RwInt32 y;
 
         for (y = 0; y < raster->height; y++) {
+            RwInt32 x;
             RwUInt8 *srcPixel = image->cpPixels + image->stride * y;
             RwUInt8 *dstPixel = raster->cpPixels + raster->stride * y;
-            RwInt32 x;
 
             for (x = 0; x < raster->width; x += 2) {
                 *dstPixel = ((srcPixel[0] & 0xF) << 4) | (srcPixel[1] & 0xF);
@@ -536,8 +544,8 @@ static void _rwDlRasterPalletized4SetFromImage(RwRaster *raster, RwImage *image)
             }
         }
         if (rasExt->lockedMipLevel == 0) {
-            RwUInt16 *palette = (RwUInt16 *)raster->palette;
             RwInt32 x;
+            RwUInt16 *palette = (RwUInt16 *)raster->palette;
 
             for (x = 0; x < 16; x++) {
                 palette[x] = convFn(&image->palette[x]);
@@ -573,9 +581,9 @@ static void _rwDlRasterPalletized8SetFromImage(RwRaster *raster, RwImage *image)
             RWPLUGINOFFSET(RwGameCubeRasterExtension, raster->parent, _RwGameCubeRasterExtOffset);
 
         for (y = 0; y < raster->height; y++) {
+            RwInt32 x;
             RwUInt8 *srcPixel = image->cpPixels + image->stride * y;
             RwUInt8 *dstPixel = raster->cpPixels + raster->stride * y;
-            RwInt32 x;
 
             for (x = 0; x < raster->width; x++) {
                 *dstPixel = *srcPixel;
@@ -584,8 +592,8 @@ static void _rwDlRasterPalletized8SetFromImage(RwRaster *raster, RwImage *image)
             }
         }
         if (rasExt->lockedMipLevel == 0) {
-            RwUInt16 *palette = (RwUInt16 *)raster->palette;
             RwInt32 x;
+            RwUInt16 *palette = (RwUInt16 *)raster->palette;
 
             for (x = 0; x < (1 << image->depth); x++) {
                 palette[x] = convFn(&image->palette[x]);
@@ -622,9 +630,9 @@ static void _rwDlRaster16SetFromImage(RwRaster *raster, RwImage *image) {
             palette[y] = convFn(&image->palette[y]);
         }
         for (y = 0; y < raster->height; y++) {
+            RwInt32 x;
             RwUInt8 *srcPixel = image->cpPixels + image->stride * y;
             RwUInt16 *dstPixel = (RwUInt16 *)(raster->cpPixels + raster->stride * y);
-            RwInt32 x;
 
             for (x = 0; x < raster->width; x++) {
                 *dstPixel = palette[*srcPixel];
@@ -670,9 +678,9 @@ static void _rwDlRaster32SetFromImage(RwRaster *raster, RwImage *image) {
             palette[y] = convFn(&image->palette[y]);
         }
         for (y = 0; y < raster->height; y++) {
+            RwInt32 x;
             RwUInt8 *srcPixel = image->cpPixels + image->stride * y;
             RwUInt32 *dstPixel = (RwUInt32 *)(raster->cpPixels + raster->stride * y);
-            RwInt32 x;
 
             for (x = 0; x < raster->width; x++) {
                 *dstPixel = palette[*srcPixel];
@@ -707,9 +715,9 @@ static void _rwDlRaster32SetFromImage(RwRaster *raster, RwImage *image) {
 /* Copies an image into a raster, locking the raster and its palette for writing when they are not
  * locked: imageIn is the image; returns FALSE when a lock fails */
 RwBool _rwDlRasterSetFromImage(void *rasterIn, void *imageIn, RwInt32 numIn) {
+    RwImage *image = (RwImage *)imageIn;
     RwRaster *raster = (RwRaster *)rasterIn;
     RwInt32 format = RwRasterGetFormat(raster);
-    RwImage *image = (RwImage *)imageIn;
     RwBool rasterLocked = FALSE;
     RwBool paletteLocked = FALSE;
 
@@ -777,8 +785,8 @@ static RwInt32 _rwDlImageFindFormat(RwImage *image) {
         RwRGBA *rpPal = image->palette;
 
         for (y = 0; y < height; y++) {
-            RwUInt8 *cpInCur = cpIn;
             RwInt32 x;
+            RwUInt8 *cpInCur = cpIn;
 
             for (x = 0; x < width; x++) {
                 RwUInt8 alpha = rpPal[*cpInCur].alpha;
@@ -806,8 +814,8 @@ static RwInt32 _rwDlImageFindFormat(RwImage *image) {
         RwUInt8 *cpIn = image->cpPixels;
 
         for (y = 0; y < height; y++) {
-            RwRGBA *rpInCur = (RwRGBA *)cpIn;
             RwInt32 x;
+            RwRGBA *rpInCur = (RwRGBA *)cpIn;
 
             for (x = 0; x < width; x++) {
                 RwUInt8 alpha = rpInCur->alpha;

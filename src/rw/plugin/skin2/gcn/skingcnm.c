@@ -40,8 +40,8 @@ RwBool _rpSkinPipelinesDestroy(void) {
 /* Puts a skinned atomic in a skin pipeline: the given type, or by whether it has material
  * effects */
 RpAtomic *_rpSkinPipelinesAttach(RpAtomic *atomic, RpSkinType type) {
-    RpSkin *skin = RpSkinGeometryGetSkin(atomic->geometry);
     RwInt32 pipeline;
+    RpSkin *skin = RpSkinGeometryGetSkin(atomic->geometry);
 
     switch (type) {
     case rpSKINTYPEGENERIC:

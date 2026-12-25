@@ -149,11 +149,11 @@ static RwUInt8 *BinaryWorldMalloc(RwUInt8 **binaryWorldMallocAddr, RwUInt32 size
  * arrays are taken from *binaryWorldMallocAddr. */
 static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **binaryWorldMallocAddr,
                                             RpWorld *world, RwInt32 flags) {
-    RwUInt32 version;
-    RpWorldChunkInfoSector as;
     RpWorldSector *worldSector;
-    RwBool result = TRUE;
+    RpWorldChunkInfoSector as;
+    RwUInt32 version;
     RwInt32 i;
+    RwBool result = TRUE;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, NULL, &version)) {
         return NULL;
@@ -310,11 +310,11 @@ static RpWorldSector *WorldSectorStreamRead(RwStream *stream, RwUInt8 **binaryWo
 /* Reads a plane sector and the subtrees on each side of it */
 static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **binaryWorldMallocAddr,
                                             RpWorld *world, RwInt32 flags) {
+    RpPlaneSector *planeSector;
+    RpPlaneSectorChunkInfo ps;
     RwUInt32 size;
     RwUInt32 version;
     RpSector *subTree;
-    RpPlaneSectorChunkInfo ps;
-    RpPlaneSector *planeSector;
     RwBool result = TRUE;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {

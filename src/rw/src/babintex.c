@@ -79,14 +79,14 @@ const RwTexture *RwTextureStreamWrite(const RwTexture *texture, RwStream *stream
 RwTexture *RwTextureStreamRead(RwStream *stream) {
     RwUInt32 size;
     RwUInt32 version;
-    _rwStreamTexture texFiltAddr;
+    RwTexture *texture;
     RwChar textureName[rwTEXTURENAMEBUFFERLENGTH];
     RwChar textureMask[rwTEXTURENAMEBUFFERLENGTH];
     RwTextureFilterMode filtering;
+    RwTextureAddressMode addressingU;
+    _rwStreamTexture texFiltAddr;
     RwBool mipmapState;
     RwBool autoMipmapState;
-    RwTexture *texture;
-    RwTextureAddressMode addressingU;
     RwTextureStreamFlags flags;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
@@ -170,11 +170,11 @@ static RwTexture *destroyTexture(RwTexture *texture, void *data) {
 RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream) {
     RwUInt32 size;
     RwUInt32 version;
-    _rwStreamTexDictionary binTexDict;
-    RwTexture *newTex;
-    RwUInt16 myId;
-    RwDevice *device;
     RwTexDictionary *texDict;
+    _rwStreamTexDictionary binTexDict;
+    RwDevice *device;
+    RwUInt16 myId;
+    RwTexture *newTex;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
         return NULL;

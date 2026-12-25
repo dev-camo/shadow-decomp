@@ -62,13 +62,13 @@ RwBool _rwDlNativeTextureGetSize(void *sizeIn, void *textureIn, RwInt32 numIn) {
 /* Writes a native texture to a stream: textureIn is the texture */
 RwBool _rwDlNativeTextureWrite(void *streamIn, void *textureIn, RwInt32 numIn) {
     RwTexture *texture = (RwTexture *)textureIn;
+    _rwDlNativeTexture nativeTexture;
+    _rwDlNativeRaster nativeRaster;
     RwUInt32 size;
     RwInt32 bytesLeftToWrite;
-    _rwDlNativeRaster nativeRaster;
-    _rwDlNativeTexture nativeTexture;
-    _rwDlTextureExt *texExt;
     RwRaster *raster;
     RwGameCubeRasterExtension *rasExt;
+    _rwDlTextureExt *texExt;
     RwUInt32 paletteSize;
 
     /* bytesLeftToWrite counts down the bytes of the struct chunk left to write; it is updated after
@@ -141,16 +141,16 @@ RwBool _rwDlNativeTextureWrite(void *streamIn, void *textureIn, RwInt32 numIn) {
 
 /* Reads a native texture from a stream; the texture is returned through textureIn */
 RwBool _rwDlNativeTextureRead(void *streamIn, void *textureIn, RwInt32 numIn) {
-    RwUInt32 length;
-    RwUInt32 version;
     _rwDlNativeTexture nativeTexture;
     _rwDlNativeRaster nativeRaster;
-    RwRaster *raster;
-    RwGameCubeRasterExtension *rasExt;
-    RwUInt32 paletteSize;
+    RwUInt32 length;
+    RwUInt32 version;
     RwUInt32 autoMipmap;
     RwUInt32 size;
     RwTexture *texture;
+    RwRaster *raster;
+    RwGameCubeRasterExtension *rasExt;
+    RwUInt32 paletteSize;
 
     if (!RwStreamFindChunk(streamIn, rwID_STRUCT, &length, &version)) {
         return FALSE;
