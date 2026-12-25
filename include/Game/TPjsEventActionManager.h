@@ -4,7 +4,7 @@
 #include "Game/Singleton.h"
 #include "Game/Task.h"
 #include "Game/TPjsEventActionData.h"
-#include "Game/UnkSnnLoader_8022873C.h"
+#include "Game/EventLightLoader.h"
 #include "Game/PjsEventCen.h"
 #include "Game/CameraModeUser.h"
 #include "Game/ExternalCameraRequest.h"
@@ -429,7 +429,7 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
      * "asobi" (0x22ACB0, USA (GUPE8P) 0x80171378). */
     /* 0x78 */ UnkCenFile_80329514 m_center;
     /* 0x180 */ UnkSceneTrack_80171B38 m_camera;
-    /* 0x1E0 */ UnkSnnLoader_8022873C m_light;
+    /* 0x1E0 */ EventLightLoader m_light;
     /* The actor tables (fn_80170C58 reads the actors of the first two). */
     /* 0x234 */ UnkSceneTableA_80170C58 m_player;
     /* 0x1040 */ UnkSceneTableB_80170C58 m_object;

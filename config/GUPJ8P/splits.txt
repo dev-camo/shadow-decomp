@@ -4325,7 +4325,7 @@ Game/EffectLocusUSA.cpp:
 	.data       start:0x80546E40 end:0x80546E90
 	.sdata      start:0x805EA138 end:0x805EA158
 
-Game/fn_8022873C.cpp:
+Game/EventLightLoader.cpp:
 	.text       start:0x80228ACC end:0x80228D68
 	.sdata2     start:0x805F75A8 end:0x805F75C0
 

@@ -68,7 +68,7 @@ TPjsEventActionScene::TPjsEventActionScene(Task *parent, int scene)
 
 TPjsEventActionScene::~TPjsEventActionScene() {
     m_camera.fn_80171ECC();
-    fn_8022890C(&m_light);
+    m_light.Unload();
     m_player.fn_80172C98();
     m_object.fn_80172468();
     m_asobi.fn_80172468();
@@ -201,7 +201,7 @@ bool TPjsEventActionScene::fn_80171378() {
         } else if (fn_80170E5C(field_0x64->GetEntry(i)->name)) {
             m_center.Load(field_0x64, i);
         } else if (fn_80170EC4(field_0x64->GetEntry(i)->name)) {
-            fn_8022887C(&m_light, field_0x64, i);
+            m_light.Load(field_0x64, i);
         } else if (fn_80172EB8(field_0x64->GetEntry(i)->name)) {
             m_player.fn_801729F0(field_0x64, i);
         } else {
@@ -258,7 +258,7 @@ void TPjsEventActionScene::Update(float dt) {
         SetTextureChangeTime(s_frame);
         m_camera.fn_80171DB8(s_frame + dt);
         if (m_center.Update(s_frame)) {
-            fn_80228844(&m_light, s_frame);
+            m_light.SetFrame(s_frame);
             m_player.fn_80172560(s_frame);
             m_object.fn_80171FE0(s_frame);
             m_asobi.fn_80171FE0(field_0x34 - field_0x3C);
@@ -302,7 +302,7 @@ void TPjsEventActionScene::fn_80170FF8() {
         /* Wait until the .CEN file, both part tables, the track, the .SNN file, the actor table
          * and the script have loaded. */
         if (m_center.m_state == 1 || m_object.fn_80172400() || m_camera.fn_80171DDC() ||
-            fn_80228874(&m_light) || m_player.fn_80172C30() ||
+            m_light.IsLoading() || m_player.fn_80172C30() ||
             UnkManagerSingleton_80170D8C::Instance()->m_state ==
                 UnkManager_80170D8C::STATE_LOADING ||
             m_asobi.fn_80172400()) {
@@ -342,7 +342,7 @@ bool TPjsEventActionScene::fn_80170F2C(const char *name) {
 }
 
 bool TPjsEventActionScene::fn_80170EC4(const char *name) {
-    if (nFileName::CheckFileExt(name, UnkSnnExtension_805F6F80)) {
+    if (nFileName::CheckFileExt(name, kSnnExtension)) {
         return true;
     }
     return false;
