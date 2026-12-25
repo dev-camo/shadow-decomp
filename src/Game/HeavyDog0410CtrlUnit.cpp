@@ -16,7 +16,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/RpAtomicMCC.h"
 #include "Game/LandManager.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -63,13 +63,13 @@ bool HeavyDog0410CtrlUnit_Move::Update(float arg) {
 }
 
 /* Clones the mine's two models (resources 8 and 9 of resource key RESOURCE_BOSS; a model whose
- * resource is missing is not cloned), puts each clone in the world that the table at 0x8051D208 has
- * for the index fn_80169350 gives for it, and moves the clone's frame to position when the clone
- * has one. It then creates the mine's own character info and a probe sphere of radius 0.25 at
- * position with that character info as its owner. When there is a probe, it sets the probe's byte
- * at 0x2C and asks for the probe's attack object; when that object still exists, its second
- * callback becomes the binding of fn_8023357C. Last it creates the Target (behaviour from the body;
- * the meanings of the numbers passed to the factories are unknown). */
+ * resource is missing is not cloned), puts each clone in the world of the land manager that its
+ * model asks for (GetClumpWorldParm), and moves the clone's frame to position when the clone has
+ * one. It then creates the mine's own character info and a probe sphere of radius 0.25 at position
+ * with that character info as its owner. When there is a probe, it sets the probe's byte at 0x2C
+ * and asks for the probe's attack object; when that object still exists, its second callback
+ * becomes the binding of fn_8023357C. Last it creates the Target (behaviour from the body; the
+ * meanings of the numbers passed to the factories are unknown). */
 HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param,
                                                      const Vector3 *position,
                                                      const Vector3 *velocity,
@@ -93,7 +93,7 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
 
     for (int i = 0; i < 2; i++) {
         if (m_clumps[i] != 0) {
-            int index = fn_80169350(fn_80169364(m_clumps[i]));
+            WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clumps[i]));
             RpWorld *world = LandManager::Instance()->GetWorld(index);
             SetClumpWorld(world, m_clumps[i]);
 

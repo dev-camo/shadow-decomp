@@ -28,7 +28,7 @@
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/LandManager.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
@@ -1080,7 +1080,8 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
             continue;
         }
         m_clumps[i] = RpClumpClone(source);
-        RpWorld *world = LandManager::Instance()->GetWorld(fn_80169350(fn_80169364(m_clumps[i])));
+        RpWorld *world =
+            LandManager::Instance()->GetWorld(GetWorldIndex(GetClumpWorldParm(m_clumps[i])));
         SetClumpWorld(world, m_clumps[i]);
 
         m_motions[i] =
@@ -1256,7 +1257,8 @@ bool DevilDoomCtrlUnit_DoomsEye::Update(float arg) {
         if (range.currentFrame < m_startFrame) {
             return false;
         }
-        RpWorld *world = LandManager::Instance()->GetWorld(fn_80169350(fn_80169364(m_clump)));
+        RpWorld *world =
+            LandManager::Instance()->GetWorld(GetWorldIndex(GetClumpWorldParm(m_clump)));
         SetClumpWorld(world, m_clump);
         if (range.currentFrame > m_startFrame) {
             stMtnRequestCurrentFrame(m_motion, 0, range.currentFrame);

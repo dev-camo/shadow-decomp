@@ -13,7 +13,7 @@
 #include "Game/UpdateClumpUVAnim.h"
 #include "Game/MaterialParam.h"
 #include "Game/LandManager.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/MotionControl.h"
@@ -327,7 +327,7 @@ void UnkModel_8006465C::SetupParts(int resourceKey, const UnkWeaponModelDesc_800
             static_cast<RpClump *>(resMgr->GetData(resourceKey, partDesc->field_0x8));
         if (srcClump != 0) {
             part->m_clump = RpClumpClone(srcClump);
-            int worldIndex = fn_80169350(fn_80169364(part->m_clump));
+            WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(part->m_clump));
             objClumpHierarchyAttach(part->m_clump);
             SetClumpWorld(worldMgr->GetWorld(worldIndex), part->m_clump);
             if (partDesc->field_0x0 >= 0) {

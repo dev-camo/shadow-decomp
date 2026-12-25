@@ -18,7 +18,7 @@
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
 #include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MotionControl.h"
 #include "boost/shared_ptr.hpp"
@@ -350,7 +350,7 @@ void UnkObject_8034808C::Load() {
     if (m_motion != 0 && clump != 0) {
         clump = RpClumpClone(clump);
         objClumpHierarchyAttach(clump);
-        int index = fn_80169350(fn_80169364(clump));
+        WorldIndex index = GetWorldIndex(GetClumpWorldParm(clump));
         SetClumpWorld(worlds->GetWorld(index), clump);
         m_model = new Unk80015A7C(clump, m_motion);
         stMtnSetNodeCallback(m_motion, 0x6E, fn_80348404, &m_recoils[0]);

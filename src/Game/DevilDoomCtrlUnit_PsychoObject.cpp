@@ -26,7 +26,7 @@
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
@@ -417,7 +417,7 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
             m_clumps[i] = RpClumpClone(source);
         }
         if (m_clumps[i] != 0) {
-            int index = fn_80169350(fn_80169364(m_clumps[i]));
+            WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clumps[i]));
             RpWorld *world = LandManager::Instance()->GetWorld(index);
             SetClumpWorld(world, m_clumps[i]);
             m_frames[i] = static_cast<RwFrame *>(m_clumps[i]->object.parent);

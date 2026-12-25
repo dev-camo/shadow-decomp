@@ -13,7 +13,7 @@
 #include "Game/fn_80015A7C.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "Game/fn_80410630_pack.h"
 #include "Game/MotionControl.h"
 #include "rw/rpworld.h"
@@ -134,7 +134,7 @@ void HandPart::CollectClump(std::vector<void *> &objects) {
 
 void HandPart::AttachToWorld() {
     if (m_clump != 0) {
-        int worldIndex = fn_80169350(fn_80169364(m_clump));
+        WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(m_clump));
         RpWorld *world = LandManager::Instance()->GetWorld(worldIndex);
         if (world != 0) {
             SetClumpWorld(world, m_clump);

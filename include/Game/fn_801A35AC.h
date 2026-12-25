@@ -5,7 +5,7 @@
 #include "Game/fn_80015A7C.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
-#include "Game/fn_80169350.h"
+#include "Game/WorldIndex.h"
 #include "boost/scoped_array.hpp"
 #include "rw/rwcore.h"
 #include "layout_check.h"

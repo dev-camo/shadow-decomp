@@ -2402,10 +2402,14 @@ Game/GadgetStageData.cpp:
 	.sdata2     start:0x805F4B68 end:0x805F4B70
 
 Game/fn_8016904C.cpp:
-	.text       start:0x8016904C end:0x8016952C
+	.text       start:0x8016904C end:0x80169350
+	.sdata2     start:0x805F4B70 end:0x805F4B78
+
+Game/ClumpAttribute.cpp:
+	.text       start:0x80169350 end:0x8016952C
 	.rodata     start:0x804C2EC0 end:0x804C2F00
 	.data       start:0x8052B6C0 end:0x8052B6F8
-	.sdata2     start:0x805F4B70 end:0x805F4B80
+	.sdata2     start:0x805F4B78 end:0x805F4B80
 
 Game/GadgetUtility.cpp:
 	.text       start:0x8016952C end:0x8016A108

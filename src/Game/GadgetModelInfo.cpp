@@ -17,7 +17,7 @@
 #include "Game/LandManager.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "Game/HandleUser.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/FrameRotationAxes.h"
@@ -49,8 +49,11 @@ static const int s_cullingGroups[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11};
 /* The entry of the light table (CLIGHT) of each part kind (the word at 0x34 of a part's entry). */
 static const int s_partLightEntries[] = {4, 5, 6, 7, 0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15};
 
-/* The world of each part group (the word at 0x30 of a part's entry). */
-static const int s_groupWorlds[] = {6, 4, 2, 5, 1, 9, 8, 4, 11, 11, 13, 14, 12, 0};
+/* The world of each part group (the word at 0x30 of a part's entry). The PS2 release (SLUS-21261)
+ * keeps these values in single bytes (0x7EA800). */
+static const WorldIndex s_groupWorlds[] = {WORLD_OL, WORLD_O,  WORLD_OS, WORLD_OW, WORLD_D,
+                                           WORLD_A,  WORLD_AF, WORLD_O,  WORLD_K,  WORLD_K,
+                                           WORLD_G,  WORLD_GL, WORLD_M,  WORLD_N};
 
 /* The three words a model part keeps in the game data of each of its atomics (placeholder name):
  * the entry of the light table that the part's render callback selects (-1 for none), the part's
@@ -257,7 +260,7 @@ void GadgetModelInfo::Attach() {
          it++) {
         if (it->field_0x10->field_0x38 & 2) {
             RpWorld *world =
-                LandManager::Instance()->GetWorld(fn_80169350(fn_80169364(it->field_0x0)));
+                LandManager::Instance()->GetWorld(GetWorldIndex(GetClumpWorldParm(it->field_0x0)));
             SetClumpWorld(world, (*it).field_0x0);
         } else {
             RpWorld *world =
@@ -267,8 +270,8 @@ void GadgetModelInfo::Attach() {
     }
 }
 
-void GadgetModelInfo::fn_80163770(int worldIndex) {
-    RpWorld *world = LandManager::Instance()->GetWorld(worldIndex);
+void GadgetModelInfo::AttachToWorld(WorldIndex index) {
+    RpWorld *world = LandManager::Instance()->GetWorld(index);
     for (std::list<UnkModelPartData>::iterator it = field_0x4C.begin(); it != field_0x4C.end();
          it++) {
         SetClumpWorld(world, (*it).field_0x0);
@@ -515,7 +518,7 @@ bool GadgetModelInfo::CreateModelSub(int index, bool arg1) {
         if (arg1) {
             part.field_0x1C->flags.Set(2);
         }
-        fn_80169448(part.field_0x0);
+        ApplyClumpObjParm(part.field_0x0);
 
         UnkModelAtomicParams params;
         params.entry = part.field_0x10;
@@ -1327,12 +1330,12 @@ int fn_8015FF44(GadgetModelInfo *model) {
 }
 
 /* Starts or updates a fade (flag 6): on the first call the parts leave their worlds and move into
- * world 10, then every part with a colour state gets bit 1 of its flags and the alpha
+ * the world WORLD_AL, then every part with a colour state gets bit 1 of its flags and the alpha
  * 255 * fraction (truncated as an int, then stored in the alpha byte). */
 void fn_8015FDD8(GadgetModelInfo *model, float fraction) {
     if (!model->field_0x3C.Test(6)) {
         model->fn_801635D8();
-        model->fn_80163770(10);
+        model->AttachToWorld(WORLD_AL);
         int alpha = 255.0f * fraction;
         for (std::list<UnkModelPartData>::iterator it = model->field_0x4C.begin();
              it != model->field_0x4C.end(); ++it) {

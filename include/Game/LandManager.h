@@ -4,7 +4,7 @@
 #include "Game/HandleUser.h"
 #include "Game/Singleton.h"
 #include "Game/Task.h"
-#include "Game/fn_80169350.h"
+#include "Game/WorldIndex.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -110,10 +110,10 @@ class LandManager : public Sonicteam::System::Singleton<LandManager> {
      * in the block manager's current row, then the entry's own world when it has clumps. While
      * m_showCollision is set, it draws the collision worlds of these blocks and nothing else. Does
      * nothing when there is no block manager or when index has bit 0x200 set. */
-    void Render(RwCamera *camera, int index);
+    void Render(RwCamera *camera, WorldIndex index);
 
     /* The world of world table entry index, which is not checked (USA (GUPE8P) 0x800593D0). */
-    RpWorld *GetWorld(int index) {
+    RpWorld *GetWorld(WorldIndex index) {
         return s_worldTable[index].world;
     }
 
@@ -165,8 +165,8 @@ class LandManager : public Sonicteam::System::Singleton<LandManager> {
     /* 0x1811 */ u8 field_0x1811[0x1818 - 0x1811];
 
     /* The world table, at 0x8051D208 in the USA release (name inferred). It is a static member by
-     * inference: CreateAll, fn_8016F9E0 and the StageManager's start step call Instance, do not
-     * use the pointer and read an entry, which is what reading a static member through the
+     * inference: CreateAll, GetEventWorldIndex and the StageManager's start step call Instance, do
+     * not use the pointer and read an entry, which is what reading a static member through the
      * instance compiles to. */
     static WorldEntry s_worldTable[WORLD_COUNT];
     /* The cached texture dictionaries; index 0 stands for none. */

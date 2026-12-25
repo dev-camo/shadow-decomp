@@ -11,7 +11,7 @@
 #include "Game/fn_80015A7C.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpUtility.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/MotionControl.h"
 #include "Game/fn_8040_vector_types.h"
@@ -190,10 +190,9 @@ void UnkDiablonModel_802DB4D0::Update() {
 
 /* Clones the clump of desc->field_0x0 from the diablon's resources, puts the clone in the world
  * that its world attribute selects and gives it the diablon's parameters (SetClumpMaterialParam),
- * so the diablon must outlive it. fn_80169364 reads the attribute (0 when the clump has none), and
- * fn_80169350 maps it through a 14-entry table without a check, so it must be in [0, 13]; no
- * attribute selects world 4. A missing resource leaves the model without a clump; the clone itself
- * is not checked. */
+ * so the diablon must outlive it. GetWorldIndex does not check the attribute, which
+ * GetClumpWorldParm reads; a clump without one goes to the world WORLD_O. A missing resource leaves
+ * the model without a clump; the clone itself is not checked. */
 void UnkDiablonModel_802DB4D0::CreateClump(const UnkDiablonModelDesc_80501B38 *desc) {
     ResourceManager *resources = ResourceManager::Instance();
     LandManager *worlds = LandManager::Instance();
@@ -201,7 +200,7 @@ void UnkDiablonModel_802DB4D0::CreateClump(const UnkDiablonModelDesc_80501B38 *d
     if (m_clump != 0) {
         m_clump = RpClumpClone(m_clump);
         objClumpHierarchyAttach(m_clump);
-        int worldIndex = fn_80169350(fn_80169364(m_clump));
+        WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(m_clump));
         SetClumpWorld(worlds->GetWorld(worldIndex), m_clump);
         SetClumpMaterialParam(m_clump, &m_diablon->m_materialParam);
     }

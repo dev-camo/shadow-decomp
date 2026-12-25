@@ -12,9 +12,9 @@ class BulletPosition;
 } // namespace Weapon
 
 /* RenderWare clump/frame wrapper used by bullets (placeholder name; original class name unknown).
- * Clones the clump returned by ResourceManager::GetData(resourceKey, resourceIndex),
- * caches its root frame, registers the clump in the world chosen by fn_80169350(fn_80169364), and
- * removes and destroys the clump on destruction.
+ * Clones the clump returned by ResourceManager::GetData(resourceKey, resourceIndex), caches its
+ * root frame, puts the clump in the world that its model asks for (GetClumpWorldParm), and removes
+ * and destroys the clump on destruction.
  *
  * Unchecked contract: ResourceManager::Instance() must be non-null during construction; when
  * GetData returns a non-null clump, RpClumpClone must return a non-null clump whose world index is

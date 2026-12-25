@@ -4,6 +4,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/TVehicleBase.h"
 #include "Game/VehicleTask.h"
+#include "Game/WorldIndex.h"
 #include "Game/fn_801B982C.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -28,14 +29,14 @@ class TVehicleCarMove;
  * although the original bug at VehicleCarKindData::m_boneData adds m_body[0]'s m_model and m_world
  * as two more. m_model and m_motion are s32 (long; type inferred from the code): the loaders test
  * them and read them again where they use them (USA (GUPE8P) 0x801B8D5C and 0x801B8DF4), which this
- * compiler does for long fields and not for int ones (measured). m_world and m_motionResource are
- * s32 like them; the code does not determine their type (int gives the same code). */
+ * compiler does for long fields and not for int ones (measured). m_motionResource is s32 like them;
+ * the code does not determine its type (int gives the same code). m_world is an enumeration: the
+ * PS2 release (SLUS-21261) reads it as one byte (0x402378 and 0x4025D0). */
 struct VehicleCarModelData {
     /* The resource index of the clump, or -1 for none (the loaders load no model then). */
     /* 0x00 */ s32 m_model;
-    /* The entry of the land manager's world table whose world the clump is put in (not a resource
-     * index). */
-    /* 0x04 */ s32 m_world;
+    /* The world that the clump is put in (not a resource index). */
+    /* 0x04 */ WorldIndex m_world;
     /* The resource index of the model's motion, or -1 for none. Only Initialize reads it, for the
      * parts, to add it to the resource requests. */
     /* 0x08 */ s32 m_motionResource;

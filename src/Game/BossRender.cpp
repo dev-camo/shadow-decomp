@@ -11,7 +11,7 @@
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
 #include "rw/rpworld.h"
@@ -19,14 +19,14 @@
 
 /* The boss's clump. The constructor clones it from the boss resource when
  * ResourceManager::GetData finds one; only when the clone succeeds does it put the
- * clump in the world that fn_80169350 selects, take the clump's frame, allocate the material
+ * clump in the world that GetWorldIndex selects, take the clump's frame, allocate the material
  * parameters and set the variables' field_0x38 to 1 (configuring the parameters only when that
  * allocation succeeded). It then always stores the clump and the parameters, null when their step
  * failed, in the variables' field_0x2C and m_materialParam. Update sets the frame's matrix from the
  * character info only while the variables have no motion (field_0x3C) and the clump has a frame,
  * and fades only while it has its parameters, through the variables' field_0x38: it takes the clump
  * out of its world when fading out takes the value below 0 (which it then sets to 0), and while
- * fading in it puts the clump back in the world that fn_80169350 selects when it is in none
+ * fading in it puts the clump back in the world that GetWorldIndex selects when it is in none
  * (behaviour inferred). The variables' m_materialParam only borrows the parameters: the destructor
  * clears field_0x2C when it destroys the clump (USA (GUPE8P) 0x8017A850) but deletes the parameters
  * (0x8017A860) without clearing the variables' pointer, which then still holds the freed
@@ -76,7 +76,7 @@ UnkBossRenderImpl_8017AB18::UnkBossRenderImpl_8017AB18(BossVarParam *param)
         m_clump = RpClumpClone(source);
     }
     if (m_clump != 0) {
-        int index = fn_80169350(fn_80169364(m_clump));
+        WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
 
@@ -124,7 +124,7 @@ void UnkBossRenderImpl_8017AB18::Update(float arg) {
                 m_param->field_0x38 = 1.0f;
             }
             if (RpClumpGetWorld(m_clump) == 0) {
-                int index = fn_80169350(fn_80169364(m_clump));
+                WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
                 RpWorld *world = LandManager::Instance()->GetWorld(index);
                 SetClumpWorld(world, m_clump);
             }

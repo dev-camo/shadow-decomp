@@ -38,7 +38,7 @@
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/LandManager.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "layout_check.h"
@@ -612,7 +612,7 @@ Jet::Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, 
     }
     for (int i = 0; i < 4; i++) {
         if (m_clumps[i] != 0) {
-            int index = fn_80169350(fn_80169364(m_clumps[i]));
+            WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clumps[i]));
             SetClumpWorld(worlds->GetWorld(index), m_clumps[i]);
             m_frames[i] = RwFrameGetRoot(static_cast<RwFrame *>(m_clumps[i]->object.parent));
         }
@@ -928,7 +928,7 @@ void Awake::fn_800A48AC() {
 void Awake::fn_800A481C() {
     if (m_30 != 0) {
         RpClump *clump = m_30->fn_8027E4D8();
-        RpWorld *world = LandManager::Instance()->GetWorld(fn_80169350(fn_80169364(clump)));
+        RpWorld *world = LandManager::Instance()->GetWorld(GetWorldIndex(GetClumpWorldParm(clump)));
         if (world != 0) {
             SetClumpWorld(world, clump);
         }

@@ -18,7 +18,7 @@
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_80221BA8.h"
 #include "Game/fn_801F8040.h"
@@ -880,7 +880,7 @@ HeavyDogCtrlUnit_DispCanopy::HeavyDogCtrlUnit_DispCanopy(HeavyDogVarParam *param
         m_clump = RpClumpClone(source);
     }
     if (m_clump != 0) {
-        int index = fn_80169350(fn_80169364(m_clump));
+        WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
@@ -931,7 +931,7 @@ HeavyDogCtrlUnit_DispEnergy::HeavyDogCtrlUnit_DispEnergy(HeavyDogVarParam *param
         m_clump = RpClumpClone(source);
     }
     if (m_clump != 0) {
-        int index = fn_80169350(fn_80169364(m_clump));
+        WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);

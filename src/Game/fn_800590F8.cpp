@@ -5,7 +5,7 @@
 #include "Game/ToRwMatrix.h"
 #include "Game/ResourceManager.h"
 #include "Game/LandManager.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "Game/fn_8040_vector_types.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
@@ -16,7 +16,7 @@ UnkBulletModel_8005930C::UnkBulletModel_8005930C(int resourceKey, int resourceIn
     if (m_clump != 0) {
         m_clump = RpClumpClone(m_clump);
         m_frame = RwFrameGetRoot(static_cast<RwFrame *>(m_clump->object.parent));
-        int worldIndex = fn_80169350(fn_80169364(m_clump));
+        WorldIndex worldIndex = GetWorldIndex(GetClumpWorldParm(m_clump));
         SetClumpWorld(LandManager::Instance()->GetWorld(worldIndex), m_clump);
     }
 }

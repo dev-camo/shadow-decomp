@@ -8,6 +8,7 @@
 #include "Game/ResourceKey.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/MotionRange.h"
+#include "Game/WorldIndex.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -115,8 +116,8 @@ class GadgetModelInfo {
      * return its result (behaviour not recovered yet). */
     bool CreateModelSub(int index, bool arg1);
     void fn_801635D8();
-    /* Moves every part's clump into the world with index worldIndex (behaviour from its body). */
-    void fn_80163770(int worldIndex);
+    /* Moves every part's clump into the world of the world table's entry index (name inferred). */
+    void AttachToWorld(WorldIndex index);
     void fn_80160670(int arg0);
     /* Finds the first entry whose id word equals arg0 in another table of the object at 0x30 and
      * returns CreateModelSub's result for its index and arg1, or false when there is none
@@ -330,10 +331,6 @@ extern "C" boost::shared_ptr<GadgetModelInfo> fn_8015F9D8(ResourceKey key, int i
 /* Returns the word at 0x0 of the object at 0x34 of the model, or null when there is none: a name
  * (behaviour inferred from the ball, which looks it up with fn_80208888). */
 extern "C" const char *fn_801626D8(GadgetModelInfo *model);
-
-/* Called on each new part's clump by GadgetModelInfo::CreateModelSub (behaviour not recovered;
- * defined outside this file). */
-extern "C" void fn_80169448(RpClump *clump);
 
 /* Finds the first entry of the table at 0x18 of the object at 0x30 (count at 0x1C, entries 0x18
  * bytes apart) whose word at 0x14 equals id, and returns what ResourceManager::GetData

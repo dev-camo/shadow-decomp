@@ -9,7 +9,7 @@
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "Game/MotionControl.h"
 #include "Game/MaterialBlink.h"
 #include "Game/PlayerManage.h"
@@ -348,7 +348,7 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
         m_clumps[0] = RpClumpClone(source);
     }
     if (m_clumps[0] != 0) {
-        int index = fn_80169350(fn_80169364(m_clumps[0]));
+        WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clumps[0]));
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clumps[0]);
         if (m_materialParam != 0) {
@@ -389,7 +389,7 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
             m_clumps[1] = RpClumpClone(source);
         }
         if (m_clumps[1] != 0) {
-            int index = fn_80169350(fn_80169364(m_clumps[1]));
+            WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clumps[1]));
             RpWorld *world = LandManager::Instance()->GetWorld(index);
             SetClumpWorld(world, m_clumps[1]);
             if (m_materialParam != 0) {
@@ -480,13 +480,13 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
     }
     for (int i = 0; i < 2; i++) {
         if (m_clumps[i] != 0) {
-            int index = fn_80169350(fn_80169364(m_clumps[i]));
+            WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clumps[i]));
             RpWorld *own = LandManager::Instance()->GetWorld(index);
             RpWorld *current = RpClumpGetWorld(m_clumps[i]);
             if (alpha < 1.0f) {
-                if (index < 8 && own == current) {
+                if (index < WORLD_AF && own == current) {
                     RpWorldRemoveClump(current, m_clumps[i]);
-                    SetClumpWorld(LandManager::Instance()->GetWorld(9), m_clumps[i]);
+                    SetClumpWorld(LandManager::Instance()->GetWorld(WORLD_A), m_clumps[i]);
                 }
             } else if (own != current) {
                 RpWorldRemoveClump(current, m_clumps[i]);

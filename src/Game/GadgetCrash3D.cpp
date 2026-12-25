@@ -12,7 +12,7 @@
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
 #include "Game/fn_8040CB58.h"
-#include "Game/fn_80169350.h"
+#include "Game/ClumpAttribute.h"
 #include "Game/TaskManager.h"
 #include "rw/rphanim.h"
 #include "rw/rpworld.h"
@@ -313,7 +313,7 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
         Finish();
         return;
     }
-    int index = fn_80169350(fn_80169364(m_clump));
+    WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
     RpWorld *world = LandManager::Instance()->GetWorld(index);
     SetClumpWorld(world, m_clump);
     objRpClumpForAllAtomicsToSetRenderCallbackToUseLight(m_clump, lightNum);
@@ -461,7 +461,7 @@ TObjEffCrash3DR::TObjEffCrash3DR(UnkEffectParams_8015F0B8 *params) : Task(params
     }
     RwFrame *clumpFrame = static_cast<RwFrame *>(m_clump->object.parent);
     RwMatrixSetIdentity(&clumpFrame->modelling);
-    int index = fn_80169350(fn_80169364(m_clump));
+    WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
     RpWorld *world = LandManager::Instance()->GetWorld(index);
     SetClumpWorld(world, m_clump);
     objRpClumpForAllAtomicsToSetRenderCallbackToUseLight(m_clump, params->lightNum);
