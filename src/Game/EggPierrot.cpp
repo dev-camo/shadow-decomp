@@ -613,7 +613,7 @@ void EggPierrot::fn_801A8020(AttackCallbackParam *param) {
 }
 
 ScoreId EggPierrot::GetScoreId() {
-    return fn_801A2030() ? SCORE_EGG_PIERROT_BODY_SPECIFIC : SCORE_EGG_PIERROT_BODY;
+    return IsEggSpecificStage() ? SCORE_EGG_PIERROT_BODY_SPECIFIC : SCORE_EGG_PIERROT_BODY;
 }
 
 void EggPierrot::fn_801A84DC() {

@@ -48,8 +48,13 @@ void fn_801A1FA0();
 void fn_801A1FA4();
 void fn_801A1FA8();
 void fn_801A1FD0();
-bool fn_801A2030();
 int fn_801A2064();
 }
+
+/* Whether the stage is one of 300, 402 and 403. There the points for Eggman's robots come from the
+ * rows of ScoreData.bin whose labels end in "Specific": defeating them raises the dark score and
+ * healing them the hero score, the other way round than in the other stages (name inferred from
+ * those labels). */
+bool IsEggSpecificStage();
 
 #endif

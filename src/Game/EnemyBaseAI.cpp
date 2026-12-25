@@ -443,7 +443,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
             if (owner != 0 && !owner->TestFlags(SetAdapter::FLAG_RECOVERY_SCORED)) {
                 owner->SetFlags(SetAdapter::FLAG_RECOVERY_SCORED);
                 boost::shared_ptr<CharInfo> sender = recover.m_sender.lock();
-                m_enemy->m_status->fn_801A8504(sender);
+                m_enemy->m_status->AddRecoveryScore(sender);
             }
         }
         fn_8019CB4C();
@@ -473,7 +473,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
             }
             fn_8028CFC4(&vacuum, model, fn_8017C690(m_enemy), fn_8017C684(m_enemy), false);
             if (boost::shared_ptr<CharInfo> owner = fn_801DADFC(&vacuum).lock()) {
-                m_enemy->m_status->fn_801A85B4(owner);
+                m_enemy->m_status->AddKillScore(owner);
                 if (fn_8021C958(owner)) {
                     m_enemy->m_status->fn_8017B83C()->Set(0xC);
                 }

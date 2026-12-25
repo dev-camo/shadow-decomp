@@ -109,17 +109,17 @@ class EnemyStatFunc {
     } // 0x78
     // 0x7C and 0x90 are defined in the class: the DOL keeps the BkWormAI file's copies
     // (0x80182840 and 0x8018283C, USA), which follow their first caller there.
-    virtual void fn_8017B7D8(unsigned char, unsigned char) {}        // 0x7C
-    virtual void fn_8017B788(unsigned char) {}                       // 0x80
-    virtual void fn_8017B790(unsigned int) {}                        // 0x84; raw word setter
-    virtual void fn_8017B7B4(unsigned int) {}                        // 0x88; raw word setter
-    virtual void fn_8017B7FC(bool) {}                                // 0x8C; boolean choice
-    virtual void fn_801A7F64(bool) {}                                // 0x90; boolean choice
-    virtual void fn_801A8608(int) {}                                 // 0x94
-    virtual void fn_801A85B4(boost::shared_ptr<CharInfo> &) {}       // 0x98
-    virtual void fn_801A8504(const boost::shared_ptr<CharInfo> &) {} // 0x9C
-    virtual void fn_801A84DC() {}                                    // 0xA0
-    virtual void fn_801A84D8() {}                                    // 0xA4
+    virtual void fn_8017B7D8(unsigned char, unsigned char) {}             // 0x7C
+    virtual void fn_8017B788(unsigned char) {}                            // 0x80
+    virtual void fn_8017B790(unsigned int) {}                             // 0x84; raw word setter
+    virtual void fn_8017B7B4(unsigned int) {}                             // 0x88; raw word setter
+    virtual void fn_8017B7FC(bool) {}                                     // 0x8C; boolean choice
+    virtual void fn_801A7F64(bool) {}                                     // 0x90; boolean choice
+    virtual void fn_801A8608(int) {}                                      // 0x94
+    virtual void AddKillScore(boost::shared_ptr<CharInfo> &) {}           // 0x98
+    virtual void AddRecoveryScore(const boost::shared_ptr<CharInfo> &) {} // 0x9C
+    virtual void fn_801A84DC() {}                                         // 0xA0
+    virtual void fn_801A84D8() {}                                         // 0xA4
     // 0xA8; the base returns the address of a flags object of its own, constructed on first use.
     // The DOL's copy of the function is at 0x801875B8 (USA); its guard and object are the first
     // of the enemy headers' function-local statics in the EggPawn file's .sbss (0x805EF340 and

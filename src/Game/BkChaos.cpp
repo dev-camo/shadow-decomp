@@ -686,7 +686,7 @@ void BkChaos::OnChibiLost(boost::shared_ptr<CharInfo> attacker) {
     if (field_0x7C <= 0.0f) {
         field_0x76 = 1;
         if (attacker) {
-            fn_801A85B4(attacker);
+            AddKillScore(attacker);
             if (fn_8021C958(attacker)) {
                 field_0x80.Set(12);
             }
@@ -757,10 +757,10 @@ ScoreId BkChaos::GetScoreId() {
 }
 
 /* Passes the attacker on once per chibi (ChibiNum times). */
-void BkChaos::fn_801A85B4(boost::shared_ptr<CharInfo> &attacker) {
+void BkChaos::AddKillScore(boost::shared_ptr<CharInfo> &attacker) {
     if (attacker) {
         for (int i = 0; i < GetChibiNum(); i++) {
-            EnemyStatusCommon::fn_801A85B4(attacker);
+            EnemyStatusCommon::AddKillScore(attacker);
         }
     }
 }

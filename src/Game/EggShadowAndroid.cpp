@@ -406,7 +406,7 @@ void EggShadowAndroid::fn_801A8020(AttackCallbackParam *param) {
 }
 
 ScoreId EggShadowAndroid::GetScoreId() {
-    return fn_801A2030() ? SCORE_EGG_SHADOW_ANDROID_SPECIFIC : SCORE_EGG_SHADOW_ANDROID;
+    return IsEggSpecificStage() ? SCORE_EGG_SHADOW_ANDROID_SPECIFIC : SCORE_EGG_SHADOW_ANDROID;
 }
 
 void EggShadowAndroid::StartBelt() {
