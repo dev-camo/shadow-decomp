@@ -29,11 +29,11 @@ class UnkObject_80051734 {
      * Matching workaround: four inferred inline members (names inferred), of which no copy is
      * known. Where the original reads only one of the values, it adds the state's offset to the
      * object and loads at a fixed offset (USA (GUPE8P) 0x801BD82C and 0x801BD858 in
-     * Vehicle::TVehicleCarMove::fn_801BD800, 0x802E5498 and 0x802E54E0 in fn_802E5220), as for the
-     * result of a function for this one value. The plain forms load with an index in a register
-     * instead. In the car's two functions that read the pad, 45 words differ when they read
-     * field_0x28 themselves, and 26 with a reference to the state, as GetElement returns it, or a
-     * pointer. Revisit when a release with copies turns up. */
+     * Vehicle::TVehicleCarMove::fn_801BD800, 0x802E5498 and 0x802E54E0 in
+     * SaveMessageState::UpdateInput), as for the result of a function for this one value. The plain
+     * forms load with an index in a register instead. In the car's two functions that read the pad,
+     * 45 words differ when they read field_0x28 themselves, and 26 with a reference to the state,
+     * as GetElement returns it, or a pointer. Revisit when a release with copies turns up. */
     unsigned int GetHeldButtons(unsigned int pad) const {
         return field_0x28[pad].flags;
     }
@@ -49,10 +49,10 @@ class UnkObject_80051734 {
 
     /* Whether all buttons of mask are newly pressed on the pad, or all of its bits in 0x3C0 or in
      * 0x3C0000 (name inferred). In the North American Xbox release it is a function of its own
-     * (0x59F70), which that of fn_802E5220 calls (0x2A5EC9 and 0x2A5F15). Here every use has it
-     * expanded: the bool result shows at USA (GUPE8P) 0x802E5384 and 0x802E5438 in fn_802E5220, and
-     * in fn_80356260 (0x80356298, 0x80356318), fn_80349800 (0x8034985C to 0x803498B8) and
-     * fn_803560C8 (0x803560FC to 0x80356158). */
+     * (0x59F70), which that of SaveMessageState::UpdateInput calls (0x2A5EC9 and 0x2A5F15). Here
+     * every use has it expanded: the bool result shows at USA (GUPE8P) 0x802E5384 and 0x802E5438 in
+     * SaveMessageState::UpdateInput, and in fn_80356260 (0x80356298, 0x80356318), fn_80349800
+     * (0x8034985C to 0x803498B8) and fn_803560C8 (0x803560FC to 0x80356158). */
     bool TestPadMask(u32 pad, u32 mask) const {
         u32 padState = field_0x28[pad].field_0x8;
         if ((mask & padState) == mask) {

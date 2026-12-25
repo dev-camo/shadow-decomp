@@ -82,9 +82,10 @@ struct UnkProgress_801E5040 {
     /* fn_80204D00 adds 1 to it when g_gameState.sequence.isHardMode is set (0x80204E60; meaning
      * unknown). */
     /* 0x6C */ s32 field_0x6C;
-    /* fn_80204D00 (0x80204E74) and TPauseManager's fn_801E3120 (answer 2 of fn_802E58B4) and
-     * fn_801E333C (pause text entry 2) store the word at 0x20 of entry 0 of UnkManager_80079808
-     * here when g_gameState.sequence.isHardMode is set (meaning unknown). */
+    /* fn_80204D00 (0x80204E74) and TPauseManager's fn_801E3120 (answer 2 of
+     * SaveMessageManager::PollMessage) and fn_801E333C (pause text entry 2) store the word at 0x20
+     * of entry 0 of UnkManager_80079808 here when g_gameState.sequence.isHardMode is set (meaning
+     * unknown). */
     /* 0x70 */ s32 field_0x70;
     /* 0x74 */ UnkBitFlagWord<u16> field_0x74;
 };
@@ -125,8 +126,8 @@ struct UnkRecord_801E51E4 {
     /* 0x00 */ Language language; /* name inferred */
     /* 0x04 */ s32 field_0x4;
     /* 0x08 */ s32 field_0x8;
-    /* bool inferred: UnkObject_8035A408::fn_80359BC8 passes it to OptionFlags::SetRumbleEnabled's
-     * bool parameter without normalising it (USA 0x80359C04). */
+    /* bool inferred: SaveCycle::Check::phaseImpl::ApplyLoadedOptions passes it to
+     * OptionFlags::SetRumbleEnabled's bool parameter without normalising it (USA 0x80359C04). */
     /* 0x0C */ bool field_0xC;
     /* 0x0D */ u8 field_0xD[0x10 - 0xD];
     /* Updated from g_gameState.clock.playFrameCount on stage goal (offset 0x28 of

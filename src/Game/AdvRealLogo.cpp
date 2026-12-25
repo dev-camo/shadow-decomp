@@ -8,7 +8,7 @@
 #include "Game/TPjsSceneTour.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 #include "Game/AdvModeManager.h"
 #include "Game/MenuInput.h"
 #include "Game/fn_802C8308.h"
@@ -51,7 +51,8 @@ class Phase::phaseImpl {
     /* 0x10 */ CProject m_project;
     /* 0x5C */ bool m_loaded;
     /* 0x60 */ int m_frame; /* steps spent in state 2 */
-    /* 0 waits for fn_802E5810, 1 loads, 2 shows the logo, 3 has ended, 4 failed. */
+    /* 0 waits for SaveMessageManager::IsHidden, 1 loads, 2 shows the logo, 3 has ended, 4
+     * failed. */
     /* 0x64 */ int m_state;
 };
 CHECK_SIZEOF(Phase::phaseImpl, 0x68);
@@ -109,10 +110,9 @@ bool Phase::phaseImpl::Draw() {
     return true;
 }
 
-/* Waits for fn_802E5810 before loading. */
+/* Waits for SaveMessageManager::IsHidden before loading. */
 void Phase::phaseImpl::fn_80344140() {
-    if (fn_802E5810(
-            Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance())) {
+    if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()) {
         m_state = 1;
     }
 }

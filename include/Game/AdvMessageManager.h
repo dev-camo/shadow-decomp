@@ -32,7 +32,8 @@ class AdvMessageManager {
     /* Both return 1. AdvReal::MemoryCheck::Phase calls them one after the other when
      * g_gameState.languageSettings.language changes. Unload calls fn_801FAFFC on
      * UnkManager_80109D64 and releases m_message; Load replaces m_message with new "Advertise"
-     * message data and passes a weak pointer to it to fn_802E597C (behaviour from their bodies). */
+     * message data and passes a weak pointer to it to SaveMessageManager::SetMessageDisp (behaviour
+     * from their bodies). */
     int Unload();
     int Load();
     /* Sets the brush at 0x58 of m_message's object to entry colour of s_colours (white, black,
@@ -50,7 +51,7 @@ class AdvMessageManager {
      * (RCPtr's operator==) or when there is no object, otherwise 1 (behaviour from its body).
      * Otherwise node must hold a node (its translation is read unchecked). */
     int DrawAtNode(int id, int arg2, Chao::CSD::RCPtr<Chao::CSD::CNode> node, bool arg5);
-    /* Calls fn_802E5958 on UnkManager_80117514 and returns Unload() (AdvReal::AdvFolder's
+    /* Calls SaveMessageManager::ClearMessageDisp and returns Unload() (AdvReal::AdvFolder's
      * destructor calls it; behaviour from its body). */
     int Finalize();
     /* Calls Load, passes a weak pointer to the new message data to fn_801FB0BC on

@@ -3,12 +3,15 @@
  * (deferred inlining emits functions last-defined first). */
 #include "Game/SaveCycle.h"
 #include "Game/TMemoryCardCtrl.h"
-#include "Game/UnkObject_8035973C.h"
-#include "Game/UnkObject_802E4908.h"
+#include "Game/SaveCycleCheckModuleImpl.h"
+#include "Game/SaveCycleCardTaskOwner.h"
 #include <dolphin/card.h>
 
-bool UnkObject_8035973C::Update() {
-    TMemoryCardCtrl *card = static_cast<TMemoryCardCtrl *>(UnkObject_802E4908::Instance()->m_task);
+namespace SaveCycle {
+namespace CheckModule {
+
+bool phaseImpl::Update() {
+    TMemoryCardCtrl *card = static_cast<TMemoryCardCtrl *>(CardTaskOwner::Instance()->m_task);
     if (card == 0) {
         return false;
     }
@@ -27,16 +30,16 @@ bool UnkObject_8035973C::Update() {
             break;
         case CARD_RESULT_NOCARD:
             m_state = 5;
-            fn_802E477C(1);
+            SetCheckResult(CHECK_NO_CARD);
             break;
         case CARD_RESULT_WRONGDEVICE:
             m_state = 5;
-            fn_802E477C(5);
+            SetCheckResult(CHECK_WRONG_DEVICE);
             break;
         case CARD_RESULT_FATAL_ERROR:
         default:
             m_state = 5;
-            fn_802E477C(10);
+            SetCheckResult(CHECK_FATAL_ERROR);
             break;
         }
         break;
@@ -46,7 +49,7 @@ bool UnkObject_8035973C::Update() {
         }
         if (card->DriveErr() == TMemoryCardCtrl::RESULT_NO_CARD) {
             m_state = 5;
-            fn_802E477C(1);
+            SetCheckResult(CHECK_NO_CARD);
             break;
         }
         m_state = 3;
@@ -55,38 +58,38 @@ bool UnkObject_8035973C::Update() {
         switch (card->GetResult()) {
         case TMemoryCardCtrl::RESULT_NO_CARD:
             m_state = 5;
-            fn_802E477C(1);
+            SetCheckResult(CHECK_NO_CARD);
             break;
         case TMemoryCardCtrl::RESULT_WRONG_DEVICE:
             m_state = 5;
-            fn_802E477C(5);
+            SetCheckResult(CHECK_WRONG_DEVICE);
             break;
         default:
             m_state = 5;
-            fn_802E477C(6);
+            SetCheckResult(CHECK_ERROR);
             break;
         case TMemoryCardCtrl::RESULT_UNFORMATTED:
             m_state = 5;
-            fn_802E477C(3);
+            SetCheckResult(CHECK_UNFORMATTED);
             break;
         case TMemoryCardCtrl::RESULT_ID_MISMATCH:
             m_state = 5;
-            fn_802E477C(7);
+            SetCheckResult(CHECK_ID_MISMATCH);
             break;
         case TMemoryCardCtrl::RESULT_CORRUPT:
             m_state = 5;
-            fn_802E477C(8);
+            SetCheckResult(CHECK_CORRUPT);
             break;
         case TMemoryCardCtrl::RESULT_NO_SPACE:
             m_state = 5;
-            fn_802E477C(4);
+            SetCheckResult(CHECK_NO_SPACE);
             break;
         case TMemoryCardCtrl::RESULT_NO_FILE:
             m_state = 5;
             if (card->CheckEnough()) {
-                fn_802E477C(2);
+                SetCheckResult(CHECK_NO_FILE);
             } else {
-                fn_802E477C(4);
+                SetCheckResult(CHECK_NO_SPACE);
             }
             break;
         case TMemoryCardCtrl::RESULT_OK:
@@ -96,41 +99,38 @@ bool UnkObject_8035973C::Update() {
             } else {
                 m_state = 5;
                 if (card->CheckEnough()) {
-                    fn_802E477C(2);
+                    SetCheckResult(CHECK_NO_FILE);
                 } else {
-                    fn_802E477C(4);
+                    SetCheckResult(CHECK_NO_SPACE);
                 }
             }
             break;
         case TMemoryCardCtrl::RESULT_WRONG_ENCODING:
             m_state = 5;
-            fn_802E477C(9);
+            SetCheckResult(CHECK_WRONG_ENCODING);
             break;
         }
         break;
     case 4:
-        fn_802E478C(true);
-        fn_802E477C(0);
+        SetCycleSucceeded(true);
+        SetCheckResult(CHECK_OK);
         return false;
     case 5:
-        fn_802E478C(false);
+        SetCycleSucceeded(false);
         return false;
     }
 
     return true;
 }
 
-UnkObject_8035973C::UnkObject_8035973C() : m_state(0), m_probeResult(0) {}
+phaseImpl::phaseImpl() : m_state(0), m_probeResult(0) {}
 
-namespace SaveCycle {
-namespace CheckModule {
-
-Phase::Phase() : CycleBase(8), field_0x8(new UnkObject_8035973C) {}
+Phase::Phase() : CycleBase(MODE_CHECK_MODULE), m_impl(new phaseImpl) {}
 
 Phase::~Phase() {}
 
-bool Phase::fn_802E4798() {
-    return field_0x8->Update();
+bool Phase::Update() {
+    return m_impl->Update();
 }
 
 } // namespace CheckModule

@@ -32,7 +32,7 @@
 #include "Game/UnkHandleTable_80045E58.h"
 #include "Game/Render.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 #include "Game/UnkMotionSystem_800151EC.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/TCsdSystem.h"
@@ -174,9 +174,9 @@ bool fn_801E2234(void) {
     UnkHandleTableSingleton_80045A00::Instance();
     TaskManager::Instance();
     UnkLayerManager_80046178::Instance();
-    fn_802E59A0(Sonicteam::System::Singleton<
-                UnkManager_80117514,
-                Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance());
+    Sonicteam::System::Singleton<SaveMessageManager,
+                                 Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
+        ->CreateDrawTask();
     UnkFileManager_800371D8::Instance()->Init(TaskManager::Instance()->GetTaskRoot(0));
     TGameDefaultParam::Instance()->fn_801E0258();
     TGameDefaultParam::Instance()->fn_801E0194("nukkoro.inf");

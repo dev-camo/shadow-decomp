@@ -11,7 +11,7 @@
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
@@ -275,8 +275,7 @@ int TPauseManager::fn_801E3A28() {
 
 int TPauseManager::fn_801E3404() {
     if (field_0x4D == 0 ||
-        !fn_802E5810(
-            Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance()) ||
+        !Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden() ||
         UnkManager_80074470::Instance()->field_0x8 == StageAction::Save) {
         return 0;
     }
@@ -494,12 +493,12 @@ bool TPauseManager::fn_801E3260() {
 
 int TPauseManager::fn_801E31E8() {
     switch (
-        fn_802E58B4(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
-                    0x13, field_0x50, 0)) {
-    case 2:
+        Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->PollMessage(
+            0x13, field_0x50, 0)) {
+    case ANSWER_2:
         UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Restart, true);
         return 1;
-    case 1:
+    case ANSWER_1:
         return 2;
     }
     return 0;
@@ -507,9 +506,9 @@ int TPauseManager::fn_801E31E8() {
 
 int TPauseManager::fn_801E3120() {
     switch (
-        fn_802E58B4(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
-                    0x14, field_0x50, 0)) {
-    case 2: {
+        Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->PollMessage(
+            0x14, field_0x50, 0)) {
+    case ANSWER_2: {
         UnkManager_80074470 *stage = UnkManager_80074470::Instance();
         stage->field_0x10 = 2;
         if (g_gameState.sequence.isHardMode) {
@@ -523,7 +522,7 @@ int TPauseManager::fn_801E3120() {
         }
         return 1;
     }
-    case 1:
+    case ANSWER_1:
         return 2;
     }
     return 0;

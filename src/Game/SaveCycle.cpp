@@ -1,21 +1,23 @@
-/* SaveCycle::CycleTask, SaveCycle::CycleBase and the holder that switches between the save-cycle
- * phases (classes described in Game/SaveCycle.h and Game/UnkObject_802E472C.h). File name inferred
- * from the namespace. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+/* SaveCycle::CycleTask, SaveCycle::CycleBase, SaveCycle::CycleController and
+ * SaveCycle::CardTaskOwner (classes described in Game/SaveCycle.h, Game/SaveCycleController.h and
+ * Game/SaveCycleCardTaskOwner.h). File name inferred from the namespace. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/SaveCycle.h"
+#include "Game/SaveCycleCardTaskOwner.h"
 #include "Game/TMemoryCardCtrl.h"
-#include "Game/UnkObject_802E4908.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 
-/* A byte and a word that the phases read and write through the accessors below (placeholder
- * names; meanings unknown). */
-static bool lbl_805F0708;
-static s32 lbl_805F070C;
+/* Success flag of the cycle and result of CheckModule, accessed through the SaveCycle helpers below
+ * (names inferred). */
+static bool s_cycleSucceeded;
+static u32 s_checkResult;
 
-UnkObject_802E4908::UnkObject_802E4908() : m_task(0), m_references(0) {}
+namespace SaveCycle {
 
-Task *UnkObject_802E4908::fn_802E48A8() {
+CardTaskOwner::CardTaskOwner() : m_task(0), m_references(0) {}
+
+Task *CardTaskOwner::Acquire() {
     m_references++;
     if (m_task != 0) {
         return m_task;
@@ -26,7 +28,7 @@ Task *UnkObject_802E4908::fn_802E48A8() {
     return m_task;
 }
 
-bool UnkObject_802E4908::fn_802E483C() {
+bool CardTaskOwner::Release() {
     m_references--;
     if (m_references != 0) {
         return true;
@@ -42,88 +44,82 @@ bool UnkObject_802E4908::fn_802E483C() {
     return true;
 }
 
-namespace SaveCycle {
-
-CycleBase::CycleBase(int mode) : m_mode(mode) {
-    UnkObject_802E4908::Instance()->fn_802E48A8();
+CycleBase::CycleBase(Mode mode) : m_mode(mode) {
+    CardTaskOwner::Instance()->Acquire();
 }
 
 CycleBase::~CycleBase() {
-    UnkObject_802E4908::Instance()->fn_802E483C();
+    CardTaskOwner::Instance()->Release();
 }
 
-bool CycleBase::fn_802E4798() {
+bool CycleBase::Update() {
     return false;
 }
 
-void CycleBase::fn_802E4794() {}
+void CycleBase::Draw() {}
 
-} // namespace SaveCycle
-
-extern "C" void fn_802E478C(bool value) {
-    lbl_805F0708 = value;
+void SetCycleSucceeded(bool value) {
+    s_cycleSucceeded = value;
 }
 
-extern "C" bool fn_802E4784(void) {
-    return lbl_805F0708;
+bool IsCycleSucceeded() {
+    return s_cycleSucceeded;
 }
 
-extern "C" void fn_802E477C(s32 value) {
-    lbl_805F070C = value;
+void SetCheckResult(u32 value) {
+    s_checkResult = value;
 }
 
-extern "C" s32 fn_802E4774(void) {
-    return lbl_805F070C;
+u32 GetCheckResult() {
+    return s_checkResult;
 }
 
-UnkObject_802E472C::UnkObject_802E472C(int mode) {
-    fn_802E3ED4(mode);
-    lbl_805F0708 = false;
+CycleController::CycleController(Mode mode) {
+    SetMode(mode);
+    s_cycleSucceeded = false;
 }
 
-UnkObject_802E472C::~UnkObject_802E472C() {}
+CycleController::~CycleController() {}
 
-void UnkObject_802E472C::fn_802E3ED4(int mode) {
-    if (field_0x0 && mode == field_0x0->m_mode) {
+void CycleController::SetMode(Mode mode) {
+    if (m_phase && mode == m_phase->m_mode) {
         return;
     }
 
-    field_0x0.reset();
+    m_phase.reset();
     switch (mode) {
-    case 1:
-        field_0x0 = boost::shared_ptr<SaveCycle::CycleBase>(new SaveCycle::Load::Phase);
+    case MODE_LOAD:
+        m_phase = boost::shared_ptr<CycleBase>(new Load::Phase);
         break;
-    case 2:
-        field_0x0 = boost::shared_ptr<SaveCycle::CycleBase>(new SaveCycle::Save::Phase);
+    case MODE_SAVE:
+        m_phase = boost::shared_ptr<CycleBase>(new Save::Phase);
         break;
-    case 3:
-        field_0x0 = boost::shared_ptr<SaveCycle::CycleBase>(new SaveCycle::Check::Phase);
+    case MODE_CHECK:
+        m_phase = boost::shared_ptr<CycleBase>(new Check::Phase);
         break;
-    case 8:
-        field_0x0 = boost::shared_ptr<SaveCycle::CycleBase>(new SaveCycle::CheckModule::Phase);
+    case MODE_CHECK_MODULE:
+        m_phase = boost::shared_ptr<CycleBase>(new CheckModule::Phase);
         break;
     }
 }
 
-void UnkObject_802E472C::fn_802E3E7C() {
-    if (field_0x0 && !field_0x0->fn_802E4798()) {
-        fn_802E3ED4(0);
+void CycleController::Update() {
+    if (m_phase && !m_phase->Update()) {
+        SetMode(MODE_NONE);
     }
 }
 
-void UnkObject_802E472C::fn_802E3E44() const {
-    if (field_0x0) {
-        field_0x0->fn_802E4794();
+void CycleController::Draw() const {
+    if (m_phase) {
+        m_phase->Draw();
     }
 }
 
-bool UnkObject_802E472C::fn_802E3E34() {
-    return field_0x0.get() == 0;
+bool CycleController::IsFinished() {
+    return m_phase.get() == 0;
 }
 
-namespace SaveCycle {
-
-CycleTask::CycleTask(Task *parent, int mode) : Task(parent), m_cycle(new UnkObject_802E472C(mode)) {
+CycleTask::CycleTask(Task *parent, Mode mode) : Task(parent), m_cycle(new CycleController(mode)) {
     m_name = "CycleTask";
     SetUpdateWhilePaused();
 }
@@ -131,8 +127,8 @@ CycleTask::CycleTask(Task *parent, int mode) : Task(parent), m_cycle(new UnkObje
 CycleTask::~CycleTask() {}
 
 void CycleTask::Update(float dt) {
-    m_cycle->fn_802E3E7C();
-    m_cycle->fn_802E3E44();
+    m_cycle->Update();
+    m_cycle->Draw();
 }
 
 } // namespace SaveCycle

@@ -1,15 +1,15 @@
 /* SaveCycle::Load::Phase and the load it runs (classes described in Game/SaveCycle.h and
- * Game/UnkObject_8035AE54.h). File name inferred from the class. Definitions are in reverse
+ * Game/SaveCycleLoadImpl.h). File name inferred from the class. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/SaveCycle.h"
 #include "Game/Singleton.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TMemoryCardCtrl.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 #include "Game/UnkObject_800BB74C.h"
-#include "Game/UnkObject_802E4908.h"
-#include "Game/UnkObject_8035AE54.h"
+#include "Game/SaveCycleCardTaskOwner.h"
+#include "Game/SaveCycleLoadImpl.h"
 #include "Game/AudioManager.h"
 #include <dolphin/os.h>
 #include <cstring>
@@ -17,52 +17,56 @@
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
-UnkObject_8035AE54::UnkObject_8035AE54() : m_state(0), m_cycle(0) {
+namespace SaveCycle {
+namespace Load {
+
+phaseImpl::phaseImpl() : m_state(0), m_cycle(0) {
 #ifndef SHADOW_MATCHING
-    /* fn_8035AD44 reads three of these words and nothing in this file sets them (state 2, which
-     * calls it, is never entered); field_0x14 is only written. Portable builds clear them. */
-    field_0x4 = 0;
-    field_0x8 = 0;
-    field_0x10 = 0;
+    /* UpdateNestedCycle reads three of these words and nothing in this file sets them (state 2,
+     * which calls it, is never entered); field_0x14 is only written. Portable builds clear them. */
+    m_matchState = 0;
+    m_mismatchState = 0;
+    m_expectedResult = 0;
     field_0x14 = 0.0f;
 #endif
 }
 
-void UnkObject_8035AE54::fn_8035ADB8(int id, int state1, int state2, int state3) {
-    switch (fn_802E58B4(
-        Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(), id, 0, 0)) {
-    case 1:
+void phaseImpl::PollChoiceMessage(int id, int state1, int state2, int state3) {
+    switch (
+        Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->PollMessage(
+            id, 0, 0)) {
+    case ANSWER_1:
         SetState(state1);
         break;
-    case 2:
+    case ANSWER_2:
         SetState(state2);
         break;
-    case 3:
+    case ANSWER_3:
         SetState(state3);
         break;
     }
 }
 
-void UnkObject_8035AE54::fn_8035AD44() {
-    m_cycle->fn_802E3E7C();
-    if (m_cycle->fn_802E3E34()) {
-        if (field_0x10 == fn_802E4774()) {
-            SetState(field_0x4);
+void phaseImpl::UpdateNestedCycle() {
+    m_cycle->Update();
+    if (m_cycle->IsFinished()) {
+        if (m_expectedResult == GetCheckResult()) {
+            SetState(m_matchState);
         } else {
-            SetState(field_0x8);
+            SetState(m_mismatchState);
         }
     }
 }
 
-void UnkObject_8035AE54::fn_8035ACEC(int id, int state) {
-    if (fn_802E58B4(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
-                    id, 0, 0) == 2) {
+void phaseImpl::PollConfirmMessage(int id, int state) {
+    if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->PollMessage(
+            id, 0, 0) == ANSWER_2) {
         SetState(state);
     }
 }
 
-bool UnkObject_8035AE54::Update() {
-    TMemoryCardCtrl *card = static_cast<TMemoryCardCtrl *>(UnkObject_802E4908::Instance()->m_task);
+bool phaseImpl::Update() {
+    TMemoryCardCtrl *card = static_cast<TMemoryCardCtrl *>(CardTaskOwner::Instance()->m_task);
     if (card == 0) {
         return false;
     }
@@ -81,72 +85,72 @@ bool UnkObject_8035AE54::Update() {
         if (m_cycle != 0) {
             delete m_cycle;
         }
-        m_cycle = new UnkObject_802E472C(8);
+        m_cycle = new CycleController(MODE_CHECK_MODULE);
         break;
     case 1:
         /* m_cycle is used without a null check: state 0 must have allocated it. */
-        m_cycle->fn_802E3E7C();
-        if (m_cycle->fn_802E3E34()) {
-            switch (fn_802E4774()) {
-            case 0:
+        m_cycle->Update();
+        if (m_cycle->IsFinished()) {
+            switch (GetCheckResult()) {
+            case CHECK_OK:
                 SetState(3);
                 break;
-            case 1:
-                fn_8035ADB8(0x11, 19, 0, 19);
+            case CHECK_NO_CARD:
+                PollChoiceMessage(0x11, 19, 0, 19);
                 break;
-            case 2:
-                fn_8035ADB8(0xD, 19, 0, 19);
+            case CHECK_NO_FILE:
+                PollChoiceMessage(0xD, 19, 0, 19);
                 break;
-            case 3:
-                fn_8035ADB8(0x29, 19, 0, 12);
+            case CHECK_UNFORMATTED:
+                PollChoiceMessage(0x29, 19, 0, 12);
                 break;
-            case 4:
+            case CHECK_NO_SPACE:
                 if (card->Get_Exist() > 0) {
                     SetState(3);
                 } else {
-                    fn_8035ADB8(0xD, 19, 0, 19);
+                    PollChoiceMessage(0xD, 19, 0, 19);
                 }
                 break;
-            case 5:
-                fn_8035ADB8(0x10, 19, 0, 19);
+            case CHECK_WRONG_DEVICE:
+                PollChoiceMessage(0x10, 19, 0, 19);
                 break;
-            case 6:
-                fn_8035ADB8(0x12, 19, 0, 19);
+            case CHECK_ERROR:
+                PollChoiceMessage(0x12, 19, 0, 19);
                 break;
-            case 7:
+            case CHECK_ID_MISMATCH:
                 SetState(3);
                 break;
-            case 8:
-                fn_8035ADB8(0x14, 19, 0, 8);
+            case CHECK_CORRUPT:
+                PollChoiceMessage(0x14, 19, 0, 8);
                 break;
-            case 9:
-                fn_8035ADB8(0x32, 19, 0, 12);
+            case CHECK_WRONG_ENCODING:
+                PollChoiceMessage(0x32, 19, 0, 12);
                 break;
-            case 10:
+            case CHECK_FATAL_ERROR:
             default:
-                fn_8035ADB8(0x12, 19, 0, 19);
+                PollChoiceMessage(0x12, 19, 0, 19);
                 break;
             }
         }
         break;
     case 2:
-        fn_8035AD44();
+        UpdateNestedCycle();
         break;
     case 3:
-        fn_802E585C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
-                    0x22, 0, 0);
+        Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
+            ->RequestMessage(0x22, 0, 0);
         if (card->Req_Read()) {
             SetState(4);
         }
         break;
     case 4:
-        fn_802E585C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
-                    0x22, 0, 0);
+        Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
+            ->RequestMessage(0x22, 0, 0);
         if (card->GetStatus() == 0) {
             switch (card->GetResult()) {
             case TMemoryCardCtrl::RESULT_OK:
                 SetState(18);
-                fn_8035A5CC();
+                ApplyLoadedOptions();
                 break;
             case TMemoryCardCtrl::RESULT_NO_CARD:
                 SetState(6);
@@ -166,13 +170,13 @@ bool UnkObject_8035AE54::Update() {
         }
         break;
     case 5:
-        fn_8035ADB8(0x14, 19, 0, 8);
+        PollChoiceMessage(0x14, 19, 0, 8);
         break;
     case 6:
-        fn_8035ADB8(0x11, 19, 0, 19);
+        PollChoiceMessage(0x11, 19, 0, 19);
         break;
     case 7:
-        fn_8035ADB8(0x12, 19, 0, 19);
+        PollChoiceMessage(0x12, 19, 0, 19);
         break;
     case 8:
         if (card->Req_Delete()) {
@@ -182,8 +186,8 @@ bool UnkObject_8035AE54::Update() {
         break;
     case 9:
         g_gameState.canReset = false;
-        fn_802E585C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
-                    0x33, 0, 0);
+        Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
+            ->RequestMessage(0x33, 0, 0);
         if (card->GetStatus() == 0) {
             switch (card->GetResult()) {
             case TMemoryCardCtrl::RESULT_OK:
@@ -200,13 +204,13 @@ bool UnkObject_8035AE54::Update() {
         }
         break;
     case 10:
-        fn_8035ACEC(0x25, 19);
+        PollConfirmMessage(0x25, 19);
         break;
     case 11:
-        fn_8035ACEC(0x26, 19);
+        PollConfirmMessage(0x26, 19);
         break;
     case 12:
-        fn_8035ADB8(0x2A, 13, 0, 19);
+        PollChoiceMessage(0x2A, 13, 0, 19);
         break;
     case 13:
         if (card->Req_Format()) {
@@ -216,8 +220,8 @@ bool UnkObject_8035AE54::Update() {
         break;
     case 14:
         g_gameState.canReset = false;
-        fn_802E585C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
-                    0x17, 0, 0);
+        Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
+            ->RequestMessage(0x17, 0, 0);
         if (card->GetStatus() == 0) {
             switch (card->GetResult()) {
             case TMemoryCardCtrl::RESULT_OK:
@@ -234,27 +238,27 @@ bool UnkObject_8035AE54::Update() {
         }
         break;
     case 15:
-        fn_8035ACEC(0x1E, 19);
+        PollConfirmMessage(0x1E, 19);
         break;
     case 16:
         SetState(0);
         break;
     case 17:
-        fn_8035ADB8(0x12, 19, 0, 19);
+        PollChoiceMessage(0x12, 19, 0, 19);
         break;
     case 18:
         g_gameState.optionFlags.canSave = true;
-        fn_802E478C(true);
+        SetCycleSucceeded(true);
         return false;
     case 19:
-        fn_802E478C(false);
+        SetCycleSucceeded(false);
         return false;
     }
 
     return true;
 }
 
-void UnkObject_8035AE54::fn_8035A5CC() {
+void phaseImpl::ApplyLoadedOptions() {
     UnkObject_800BB74C *saveData = UnkObject_800BB74C::Instance();
     if (saveData != 0) {
         char bgmName[0x100];
@@ -292,20 +296,17 @@ void UnkObject_8035AE54::fn_8035A5CC() {
     UnkObject_800BB74C::Instance()->field_0x1F5C = saveData->field_0x0;
 }
 
-namespace SaveCycle {
-namespace Load {
-
-Phase::Phase() : CycleBase(1), field_0x8(new UnkObject_8035AE54) {}
+Phase::Phase() : CycleBase(MODE_LOAD), m_impl(new phaseImpl) {}
 
 Phase::~Phase() {}
 
-/* Uses field_0x8 without a null check: allocating it in the constructor must have succeeded. */
-bool Phase::fn_802E4798() {
-    return field_0x8->Update();
+/* Uses m_impl without a null check: allocating it in the constructor must have succeeded. */
+bool Phase::Update() {
+    return m_impl->Update();
 }
 
-void Phase::fn_802E4794() {
-    field_0x8->fn_802E4794();
+void Phase::Draw() {
+    m_impl->Draw();
 }
 
 } // namespace Load

@@ -15,20 +15,21 @@ class Phase : public AdvBase {
   public:
     class phaseImpl;
 
-    /* Allocates the 0xC-byte phaseImpl, which starts a fade (fn_80173834(0.0f, 0)), creates an
-     * UnkObject_802E472C with mode 3 and records g_gameState.languageSettings.language. */
+    /* Allocates the 0xC-byte phaseImpl, which starts a fade (fn_80173834(0.0f, 0)), creates a
+     * SaveCycle::CycleController with MODE_CHECK and records
+     * g_gameState.languageSettings.language. */
     Phase();
     virtual ~Phase();
-    /* Always returns 1 (requires m_impl non-null). Without an UnkObject_802E472C, requests
+    /* Always returns 1 (requires m_impl non-null). Without a SaveCycle::CycleController, requests
      * MODE_LOGO through AdvModeManager::RequestMode. Otherwise, in state 0 it calls the object's
-     * fn_802E3E7C. When fn_802E3E34 then reports that the sequence has ended, it stores in
-     * g_gameState.optionFlags.canSave whether fn_802E4784 returns true, enters state 1 and starts a
-     * fade (fn_80173878(1.0f, 1, 1)); while the sequence runs, it calls AdvMessageManager's
-     * Unload and Load each time g_gameState.languageSettings. language changes. In
-     * state 1 it requests MODE_LOGO once fn_802E5810 returns true and fn_80044E10 returns
-     * STATE_COVERED. */
+     * Update. When IsFinished then reports that the sequence has ended, it stores in
+     * g_gameState.optionFlags.canSave whether SaveCycle::IsCycleSucceeded returns true, enters
+     * state 1 and starts a fade (fn_80173878(1.0f, 1, 1)); while the sequence runs, it calls
+     * AdvMessageManager's Unload and Load each time g_gameState.languageSettings.language changes.
+     * In state 1 it requests MODE_LOGO once SaveMessageManager::IsHidden returns true and
+     * fn_80044E10 returns STATE_COVERED. */
     virtual bool Update();
-    /* Calls UnkObject_802E472C::fn_802E3E44 when there is an object; always returns true (requires
+    /* Calls SaveCycle::CycleController::Draw when there is an object; always returns true (requires
      * m_impl non-null). */
     virtual bool Draw();
 

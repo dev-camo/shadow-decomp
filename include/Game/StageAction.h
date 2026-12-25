@@ -286,7 +286,7 @@ class SaveAction : public IAction {
      * started with m_state == 0, polls m_saveTask->IsCycleFinished() (requires task allocation to
      * succeed and the task tree to keep the borrowed m_saveTask and its cycle (m_cycle) alive
      * until this action marks m_saveTask finished via m_flags |= 1). In m_state != 0, polls
-     * fn_802E5810 on UnkManager_80117514 (requires its inner object to be live) before requesting
+     * SaveMessageManager::IsHidden (requires its inner object to be live) before requesting
      * StageAction::End. */
     virtual void fn_8017458C(); /* 0x802E5C60 */
 

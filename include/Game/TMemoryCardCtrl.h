@@ -10,12 +10,12 @@ class TMemoryCardHeader;
 struct UnkObject_801E55E0;
 
 /* TMemoryCardCtrl (class name from the RTTI name of its vtable, USA (GUPE8P) 0x805528D8): the
- * memory-card task that UnkObject_802E4908 owns. It runs one save-file operation at a time on the
- * card in slot A and stores its result for the save-cycle phases. The method names Initialize,
+ * memory-card task that SaveCycle::CardTaskOwner owns. It runs one save-file operation at a time on
+ * the card in slot A and stores its result for the save-cycle phases. The method names Initialize,
  * Finalize, Create, CreateHeaderTitle, DriveErr, CheckEnough, GetResult, GetStatus, SetMode,
  * ExecDelete, ExecWrite, ExecReadCheckID, ExecRead, ExecFormat, ExecExistNum, ExecExist,
- * ExecCreate, Get_Exist, Req_Delete, Req_Format, Req_Exist, Req_Create, Req_Write and Req_Read,
- * as well as the nested enum names eMC_MODE and eMC_SUBMODE, come from an unstripped PS2 binary of
+ * ExecCreate, Get_Exist, Req_Delete, Req_Format, Req_Exist, Req_Create, Req_Write and Req_Read, as
+ * well as the nested enum names eMC_MODE and eMC_SUBMODE, come from an unstripped PS2 binary of
  * Sonic Heroes, where they appear in the same definition order and access the same offsets.
  * SetCheckID, ExecCheckID, enumerator names and member names are inferred from the bodies. */
 class TMemoryCardCtrl : public Task {

@@ -1,7 +1,7 @@
 /* SaveCycle::MessageDrawTask (class name from RTTI, task name "SaveMessageDrawTask") and
- * UnkManager_80117514 (placeholder file/class name; original filename unknown). Definitions are
+ * SaveMessageManager (class, method and file names inferred). Definitions are
  * in reverse address order (-inline deferred). */
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 
 /* Matching workaround: nothing here uses these two headers; they are included for the three axes
  * and the zero templates that the original has at the start of this file's .rodata (USA (GUPE8P)
@@ -23,14 +23,9 @@
 #include "rw/rt2d.h"
 #include "rw/rwcore.h"
 
-typedef Sonicteam::System::Singleton<UnkManager_80117514,
-                                     Sonicteam::System::CreateStatic<UnkManager_80117514> >
-    UnkManagerSingleton_80117514;
-
-extern "C" {
-void fn_802E5570(UnkManager_80117514 *manager);
-void fn_802E56D4(UnkManager_80117514 *manager);
-}
+typedef Sonicteam::System::Singleton<SaveMessageManager,
+                                     Sonicteam::System::CreateStatic<SaveMessageManager> >
+    SaveMessageManagerSingleton;
 
 namespace SaveCycle {
 
@@ -42,33 +37,33 @@ class MessageDrawTask : public Task {
     }
     virtual ~MessageDrawTask() {}
     virtual void Update(float dt) {
-        fn_802E56D4(UnkManagerSingleton_80117514::Instance());
-        fn_802E5570(UnkManagerSingleton_80117514::Instance());
+        SaveMessageManagerSingleton::Instance()->Update();
+        SaveMessageManagerSingleton::Instance()->Draw();
     }
 };
 CHECK_SIZEOF(MessageDrawTask, 0x28);
 
 } // namespace SaveCycle
 
-/* The message that the save system shows (placeholder class name after its constructor at USA
- * (GUPE8P) 0x802E5B74; the member names are inferred from their use). */
-class UnkObject_802E5B74 {
+/* The message that the save system shows (class, member and method names inferred; constructor at
+ * USA (GUPE8P) 0x802E5B74). */
+class SaveMessageState {
   public:
-    UnkObject_802E5B74()
-        : m_requestedId(-1), m_currentId(-2), m_result(0), m_fade(0.0f), m_closeDelay(0),
+    SaveMessageState()
+        : m_requestedId(-1), m_currentId(-2), m_result(ANSWER_NONE), m_fade(0.0f), m_closeDelay(0),
           m_minTime(0.0f), m_time(0.0f), m_drawTask(NULL), m_isClosing(1) {}
 
-    ~UnkObject_802E5B74() {
+    ~SaveMessageState() {
         if (m_drawTask != NULL) {
             m_drawTask->Finish();
             m_drawTask = NULL;
         }
     }
 
-    void fn_802E5220();
+    void UpdateInput();
     void UpdateFade();
-    void fn_802E4F60();
-    void fn_802E4C58() const;
+    void DrawMessage();
+    void DrawWindow() const;
     void Reset();
 
     /* 0x00 */ boost::weak_ptr<TMessageDisp> m_message;
@@ -77,8 +72,8 @@ class UnkObject_802E5B74 {
     /* The message that is shown, or -2. */
     /* 0x0C */ s32 m_currentId;
     /* 0x10 */ s32 m_selected;
-    /* The chosen option's word of the entry's results, 0 while there is none. */
-    /* 0x14 */ s32 m_result;
+    /* The chosen option's answer from the entry's results. */
+    /* 0x14 */ SaveMessageAnswer m_result;
     /* 0 to 1; the options can be used at 1. */
     /* 0x18 */ float m_fade;
     /* Calls to wait before the fade-out. */
@@ -93,33 +88,34 @@ class UnkObject_802E5B74 {
     /* The message fades in only after 0.5 seconds. */
     /* 0x34 */ s32 m_isDelayed;
 };
-CHECK_SIZEOF(UnkObject_802E5B74, 0x38);
+CHECK_SIZEOF(SaveMessageState, 0x38);
 
-/* A message and its options (placeholder struct name; the member names are inferred from their
- * use). The 0x4B entries stand at USA (GUPE8P) 0x805063C8. */
-struct UnkSaveMessageEntry {
+/* A message and its options (struct and member names inferred from their use). The 0x4B entries
+ * stand at USA (GUPE8P) 0x805063C8. */
+struct SaveMessageEntry {
     /* 0x00 */ s32 textId;
     /* 0x04 */ s32 optionCount;
     /* 0x08 */ s32 defaultOption;
     /* 1: side by side, 2: one below the other */
     /* 0x0C */ s32 optionLayout;
     /* 0x10 */ s32 optionTextIds[3];
-    /* 0x1C */ const s32 *results;
-    /* How a message without options is answered (0 in every entry: not at all). */
+    /* 0x1C */ const SaveMessageAnswer *results;
+    /* How the pad answers a message without options: 1 with A or B, 2 with START. 0 in every entry:
+     * not at all, and PollMessage returns ANSWER_2 at once. */
     /* 0x20 */ s32 answerMode;
 };
-CHECK_SIZEOF(UnkSaveMessageEntry, 0x24);
+CHECK_SIZEOF(SaveMessageEntry, 0x24);
 
-static s32 s_customResults[4][3] = {
-    {2, 1, 3},
-    {2, 3, 1},
-    {1, 3, 2},
-    {3, 2, 1},
+static SaveMessageAnswer s_customResults[4][3] = {
+    {ANSWER_2, ANSWER_1, ANSWER_3},
+    {ANSWER_2, ANSWER_3, ANSWER_1},
+    {ANSWER_1, ANSWER_3, ANSWER_2},
+    {ANSWER_3, ANSWER_2, ANSWER_1},
 };
 
-static s32 s_defaultResults[3] = {1, 2, 3};
+static SaveMessageAnswer s_defaultResults[3] = {ANSWER_1, ANSWER_2, ANSWER_3};
 
-static const UnkSaveMessageEntry s_entries[0x4B] = {
+static const SaveMessageEntry s_entries[0x4B] = {
     {0x177C, 0, 0, 0, {0x0000, 0x0000, 0x0000}, NULL, 0},
     {0x178A, 2, 0, 2, {0x17A6, 0x179B, 0x0000}, s_defaultResults, 0},
     {0x177E, 2, 0, 2, {0x17A6, 0x179B, 0x0000}, s_defaultResults, 0},
@@ -208,119 +204,118 @@ static RwRGBA s_borderColor = {0x10, 0x10, 0x80, 0xDC};
 static RwRGBA s_topLeftEdgeColor = {0x00, 0x00, 0x10, 0xDC};
 static RwRGBA s_bottomRightEdgeColor = {0x30, 0x30, 0xC8, 0xDC};
 
-UnkManager_80117514::UnkManager_80117514() {
-    m_state = new UnkObject_802E5B74();
+SaveMessageManager::SaveMessageManager() {
+    m_state = new SaveMessageState();
 }
 
-UnkManager_80117514::~UnkManager_80117514() {
+SaveMessageManager::~SaveMessageManager() {
     if (m_state != NULL) {
         delete m_state;
         m_state = NULL;
     }
 }
 
-extern "C" void fn_802E59A0(UnkManager_80117514 *manager) {
-    if (manager->m_state->m_drawTask == NULL) {
-        manager->m_state->m_drawTask =
+void SaveMessageManager::CreateDrawTask() {
+    if (m_state->m_drawTask == NULL) {
+        m_state->m_drawTask =
             new SaveCycle::MessageDrawTask(UnkLayerManager_80046178::Instance()->GetLevel(16));
     }
 }
 
-extern "C" void fn_802E597C(UnkManager_80117514 *manager,
-                            const boost::weak_ptr<TMessageDisp> &message) {
-    manager->m_state->m_message = message;
+void SaveMessageManager::SetMessageDisp(boost::weak_ptr<TMessageDisp> message) {
+    m_state->m_message = message;
 }
 
-extern "C" void fn_802E5958(UnkManager_80117514 *manager) {
-    manager->m_state->m_message.reset();
+void SaveMessageManager::ClearMessageDisp() {
+    m_state->m_message.reset();
 }
 
-extern "C" int fn_802E58B4(UnkManager_80117514 *manager, int id, int pad, int isDelayed) {
-    int result = 0;
-    fn_802E585C(manager, id, pad, isDelayed);
+SaveMessageAnswer SaveMessageManager::PollMessage(int id, int pad, int isDelayed) {
+    SaveMessageAnswer result = ANSWER_NONE;
+    RequestMessage(id, pad, isDelayed);
 
-    const UnkSaveMessageEntry *entry = &s_entries[id];
+    const SaveMessageEntry *entry = &s_entries[id];
     if (entry->optionCount > 0 || entry->answerMode != 0) {
-        if (manager->m_state->m_currentId == id) {
-            result = manager->m_state->m_result;
+        if (m_state->m_currentId == id) {
+            result = m_state->m_result;
         }
     } else {
-        result = 2;
+        result = ANSWER_2;
     }
     return result;
 }
 
-extern "C" void fn_802E585C(UnkManager_80117514 *manager, int id, int pad, int isDelayed) {
+void SaveMessageManager::RequestMessage(int id, int pad, int isDelayed) {
     if (id >= 0x45 && id <= 0x48) {
-        manager->m_state->m_requestedId = id;
-        manager->m_state->m_pad = pad;
-        manager->m_state->m_isDelayed = isDelayed;
-    } else if (manager->m_state->m_requestedId != manager->m_state->m_currentId) {
-        manager->m_state->m_requestedId = id;
-        manager->m_state->m_pad = pad;
-        manager->m_state->m_isDelayed = isDelayed;
+        m_state->m_requestedId = id;
+        m_state->m_pad = pad;
+        m_state->m_isDelayed = isDelayed;
+    } else if (m_state->m_requestedId != m_state->m_currentId) {
+        m_state->m_requestedId = id;
+        m_state->m_pad = pad;
+        m_state->m_isDelayed = isDelayed;
     }
 }
 
-extern "C" void fn_802E582C(UnkManager_80117514 *manager) {
-    manager->m_state->Reset();
+void SaveMessageManager::HideImmediate() {
+    m_state->Reset();
 }
 
-extern "C" bool fn_802E5810(UnkManager_80117514 *manager) {
-    return manager->m_state->m_fade == 0.0f;
+bool SaveMessageManager::IsHidden() {
+    return m_state->m_fade == 0.0f;
 }
 
-extern "C" void fn_802E56D4(UnkManager_80117514 *manager) {
-    manager->m_state->fn_802E5220();
-    manager->m_state->UpdateFade();
+void SaveMessageManager::Update() {
+    m_state->UpdateInput();
+    m_state->UpdateFade();
 }
 
-extern "C" void fn_802E5570(UnkManager_80117514 *manager) {
-    if (manager->m_state->m_fade > 0.0f) {
-        manager->m_state->fn_802E4C58();
+void SaveMessageManager::Draw() {
+    if (m_state->m_fade > 0.0f) {
+        m_state->DrawWindow();
     }
 
-    if (manager->m_state->m_requestedId >= 0) {
-        const UnkSaveMessageEntry *entry = &s_entries[manager->m_state->m_requestedId];
-        if (manager->m_state->m_requestedId != manager->m_state->m_currentId) {
-            manager->m_state->m_currentId = manager->m_state->m_requestedId;
-            manager->m_state->m_selected = entry->defaultOption;
-            manager->m_state->m_result = 0;
-            manager->m_state->m_minTime = 1.5f;
-            manager->m_state->m_isClosing = 0;
-            if (manager->m_state->m_isDelayed != 0) {
-                manager->m_state->m_time = 0.0f;
+    if (m_state->m_requestedId >= 0) {
+        const SaveMessageEntry *entry = &s_entries[m_state->m_requestedId];
+        if (m_state->m_requestedId != m_state->m_currentId) {
+            m_state->m_currentId = m_state->m_requestedId;
+            m_state->m_selected = entry->defaultOption;
+            m_state->m_result = ANSWER_NONE;
+            m_state->m_minTime = 1.5f;
+            m_state->m_isClosing = 0;
+            if (m_state->m_isDelayed != 0) {
+                m_state->m_time = 0.0f;
             } else {
-                manager->m_state->m_time = 0.5f;
+                m_state->m_time = 0.5f;
             }
         }
     } else {
-        if (manager->m_state->m_isClosing == 0) {
-            if (manager->m_state->m_time <= 0.5f && manager->m_state->m_fade <= 0.0f) {
-                manager->m_state->m_isClosing = 1;
-                manager->m_state->m_closeDelay = 0;
-            } else if (manager->m_state->m_minTime < 0.0f) {
-                manager->m_state->m_isClosing = 1;
-                manager->m_state->m_closeDelay = 3;
+        if (m_state->m_isClosing == 0) {
+            if (m_state->m_time <= 0.5f && m_state->m_fade <= 0.0f) {
+                m_state->m_isClosing = 1;
+                m_state->m_closeDelay = 0;
+            } else if (m_state->m_minTime < 0.0f) {
+                m_state->m_isClosing = 1;
+                m_state->m_closeDelay = 3;
             }
         } else {
-            manager->m_state->m_requestedId = -1;
-            manager->m_state->m_currentId = -2;
+            m_state->m_requestedId = -1;
+            m_state->m_currentId = -2;
             return;
         }
     }
 
-    manager->m_state->fn_802E4F60();
-    manager->m_state->m_requestedId = -1;
+    m_state->DrawMessage();
+    m_state->m_requestedId = -1;
 }
 
-void UnkObject_802E5B74::fn_802E5220() {
+void SaveMessageState::UpdateInput() {
     if (m_fade < 1.0f || m_requestedId < 0 || m_isClosing != 0) {
         return;
     }
 
-    const UnkSaveMessageEntry *entry = &s_entries[m_currentId];
-    m_result = 0;
+    const SaveMessageEntry *entry = &s_entries[m_currentId];
+    m_result = ANSWER_NONE;
     if (entry->optionCount > 0) {
         if (fn_80356260(1, m_pad)) {
             m_result = entry->results[m_selected];
@@ -364,9 +359,10 @@ void UnkObject_802E5B74::fn_802E5220() {
 
 /* Moves the message's fade on (name inferred). While the message is shown (m_isClosing is 0) it
  * fades in within 0.3 seconds, once the delay in m_time is over. Otherwise it waits m_closeDelay
- * calls, fades out and gives the message up. The compiler expanded it in fn_802E56D4; the PS2
- * release (SLUS-21261) has it at 0x60A820 and the North American Xbox release at 0x2A5720. */
-void UnkObject_802E5B74::UpdateFade() {
+ * calls, fades out and gives the message up. The compiler expanded it in
+ * SaveMessageManager::Update; the PS2 release (SLUS-21261) has it at 0x60A820 and the North
+ * American Xbox release at 0x2A5720. */
+void SaveMessageState::UpdateFade() {
     if (m_isClosing == 0) {
         if (m_time <= 0.5f && m_fade <= 0.0f) {
             return;
@@ -407,7 +403,7 @@ void UnkObject_802E5B74::UpdateFade() {
     }
 }
 
-void UnkObject_802E5B74::fn_802E4F60() {
+void SaveMessageState::DrawMessage() {
 #if defined(VERSION_GUPE8P)
     float dt = (g_gameState.frameTime.characterFrameTime <= 1.0f / 60.0f)
                    ? (1.0f / 60.0f)
@@ -426,7 +422,7 @@ void UnkObject_802E5B74::fn_802E4F60() {
     boost::shared_ptr<TMessageDisp> message = m_message.lock();
     if (message.get() != NULL) {
         Rt2dBrush *brush = message->m_brush;
-        const UnkSaveMessageEntry *entry = &s_entries[m_currentId];
+        const SaveMessageEntry *entry = &s_entries[m_currentId];
         Rt2dBrushSetRGBA(brush, &s_textColor, &s_textColor, &s_textColor, &s_textColor);
         message->field_0x70 = 2;
         message->field_0x64 = 0.05f;
@@ -494,7 +490,7 @@ void UnkObject_802E5B74::fn_802E4F60() {
     }
 }
 
-void UnkObject_802E5B74::fn_802E4C58() const {
+void SaveMessageState::DrawWindow() const {
     s32 width = static_cast<u32>(299 * m_fade);
     s32 left = 0x140 - width;
     s32 top = 0x46;
@@ -558,12 +554,12 @@ void UnkObject_802E5B74::fn_802E4C58() const {
 }
 
 /* Matching workaround: an inferred function (name inferred) that the compiler expanded in
- * fn_802E582C; no release has a copy. fn_802E582C loads the pointer to the state once, while its
- * neighbours load it for every member (the PS2 release (SLUS-21261, 0x60B050) and the North
+ * HideImmediate; no release has a copy. HideImmediate loads the pointer to the state once, while
+ * its neighbours load it for every member (the PS2 release (SLUS-21261, 0x60B050) and the North
  * American Xbox release (0x2A5BC0) do the same), and 0.0f is the first constant of the file (USA
- * (GUPE8P) 0x805F9168), so the file's last function used it. With these statements in fn_802E582C
- * it stands behind the 0.2f of fn_802E4F60. Revisit if a build that keeps the function turns up. */
-void UnkObject_802E5B74::Reset() {
+ * (GUPE8P) 0x805F9168), so the file's last function used it. With these statements in HideImmediate
+ * it stands behind the 0.2f of DrawMessage. Revisit if a build that keeps the function turns up. */
+void SaveMessageState::Reset() {
     m_requestedId = -1;
     m_currentId = -2;
     m_isClosing = 1;

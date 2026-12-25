@@ -10,11 +10,11 @@
 #include "Game/Singleton.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 #include "Game/AdvModeManager.h"
 #include "Game/LoadingCsdProject.h"
 #include "Game/AdvMessageManager.h"
-#include "Game/UnkObject_802E472C.h"
+#include "Game/SaveCycleController.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -34,20 +34,20 @@ class Phase::phaseImpl {
      * that it reaches the Pimpl through stays out of line (USA 0x80305DB8). */
     bool Draw() {
         if (m_check != 0) {
-            m_check->fn_802E3E44();
+            m_check->Draw();
         }
         return true;
     }
 
-    /* 0x00 */ s32 m_state;                 /* name inferred; 0 while the check runs, 1 after it */
-    /* 0x04 */ UnkObject_802E472C *m_check; /* name inferred */
-    /* 0x08 */ Language m_language;         /* name inferred; the last language seen */
+    /* 0x00 */ s32 m_state; /* name inferred; 0 while the check runs, 1 after it */
+    /* 0x04 */ SaveCycle::CycleController *m_check; /* name inferred */
+    /* 0x08 */ Language m_language;                 /* name inferred; the last language seen */
 };
 CHECK_SIZEOF(Phase::phaseImpl, 0xC);
 
 Phase::phaseImpl::phaseImpl() : m_state(0) {
     fn_80173834(0.0f, 0);
-    m_check = new UnkObject_802E472C(3);
+    m_check = new SaveCycle::CycleController(SaveCycle::MODE_CHECK);
     m_language = g_gameState.languageSettings.language;
 }
 
@@ -65,9 +65,9 @@ bool Phase::phaseImpl::Update() {
     if (m_check != 0) {
         switch (m_state) {
         case 0:
-            m_check->fn_802E3E7C();
-            if (m_check->fn_802E3E34()) {
-                if (fn_802E4784()) {
+            m_check->Update();
+            if (m_check->IsFinished()) {
+                if (SaveCycle::IsCycleSucceeded()) {
                     g_gameState.optionFlags.canSave = true;
                 } else {
                     g_gameState.optionFlags.canSave = false;
@@ -86,8 +86,8 @@ bool Phase::phaseImpl::Update() {
             break;
 
         case 1:
-            if (fn_802E5810(Singleton<UnkManager_80117514,
-                                      CreateStatic<UnkManager_80117514> >::Instance()) &&
+            if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
+                    ->IsHidden() &&
                 fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
                 Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
                     AdvModeManager::MODE_LOGO);

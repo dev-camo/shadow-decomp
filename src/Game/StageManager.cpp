@@ -67,7 +67,7 @@
 #include "Game/TTextureChangeManager.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 #include "Game/TMessageDisp.h"
 #include "boost/weak_ptr.hpp"
 #include "Game/TOneFile.h"
@@ -235,8 +235,8 @@ bool StageManager::stageInitialize() {
     sprintf(stageName, "stg%04d", g_gameState.currentStage.GetStageId());
     field_0x20 = boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
     UnkManager_80109D64::Instance()->fn_801FB0BC(boost::weak_ptr<TMessageDisp>(field_0x20));
-    fn_802E597C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance(),
-                boost::weak_ptr<TMessageDisp>(field_0x20));
+    Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->SetMessageDisp(
+        boost::weak_ptr<TMessageDisp>(field_0x20));
 
     SetManager::Instance()->Load(g_gameState.currentStage.GetStageId(),
                                  g_gameState.currentStage.GetStageIndex());
@@ -298,7 +298,8 @@ bool StageManager::stageFinalize() {
     }
     fn_803443CC();
     fn_80177FA4(Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance());
-    fn_802E5958(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance());
+    Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
+        ->ClearMessageDisp();
     UnkManager_80109D64::Instance()->fn_801FAFFC();
     Singleton<TTextureChangeManager, CreateStatic<TTextureChangeManager> >::Instance()
         ->fn_8004FF84();
@@ -404,18 +405,17 @@ extern "C" boost::shared_ptr<TMessageDisp> fn_8017792C(const char *name) {
         }
         UnkManager_80109D64::Instance()->fn_801FB0BC(
             boost::weak_ptr<TMessageDisp>(s_currentStage->field_0x20));
-        fn_802E597C(Sonicteam::System::Singleton<
-                        UnkManager_80117514,
-                        Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance(),
-                    boost::weak_ptr<TMessageDisp>(s_currentStage->field_0x20));
+        Sonicteam::System::Singleton<
+            SaveMessageManager, Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
+            ->SetMessageDisp(boost::weak_ptr<TMessageDisp>(s_currentStage->field_0x20));
         return s_currentStage->field_0x20;
     }
     //! @bug Without a current StageManager this still resets and returns the shared pointer at
     //! 0x20 of the null pointer.
     s_currentStage->field_0x20.reset();
-    fn_802E5958(Sonicteam::System::Singleton<
-                UnkManager_80117514,
-                Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance());
+    Sonicteam::System::Singleton<SaveMessageManager,
+                                 Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
+        ->ClearMessageDisp();
     return s_currentStage->field_0x20;
 }
 

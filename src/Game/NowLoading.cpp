@@ -4,7 +4,7 @@
 #include "Game/Singleton.h"
 #include "Game/StageTitleTask.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 #include "Game/LoadingCsdProject.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/AudioManager.h"
@@ -91,7 +91,8 @@ void NowLoading::Update(float dt) {
         RwRaster *raster = UnkSingleton_8000DCC0::Instance()->field_0x10;
         m_requests &= ~REQUEST_SHOW;
         m_shownStage = m_stage;
-        fn_802E582C(Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance());
+        Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
+            ->HideImmediate();
         TaskManager::Instance()->GetTaskRoot(5)->m_flags |= 4;
         lbl_805EF948 = 1;
         g_gameState.frameTime.noFrameWait = true;

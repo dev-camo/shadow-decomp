@@ -28,7 +28,7 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 #include "Game/UnkManager_80117578.h"
 #include "Game/TPauseManager.h"
 #include "Game/Singleton.h"
@@ -343,8 +343,7 @@ bool SavePoint::CanSave() {
         return false;
     }
 
-    if (fn_802E5810(
-            Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance())) {
+    if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()) {
         return true;
     }
 

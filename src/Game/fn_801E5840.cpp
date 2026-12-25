@@ -65,7 +65,7 @@
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 #include "Game/UnkManager_80117578.h"
 #include "Game/UnkManager_80170D8C.h"
 #include "Game/UnkManager_801D3140.h"
@@ -84,7 +84,7 @@
 #include "Game/AdvModeManager.h"
 #include "Game/LoadingCsdProject.h"
 #include "Game/AdvMessageManager.h"
-#include "Game/UnkObject_802E4908.h"
+#include "Game/SaveCycleCardTaskOwner.h"
 #include "Game/SetManager.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkRasterCache_802E0514.h"
@@ -214,8 +214,8 @@ extern "C" void fn_801E59C4(void) {
     Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance();
     UnkObject_80208D4C::Instance();
     UnkObject_800A26E0::Instance();
-    UnkObject_802E4908::Instance();
-    Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance();
+    SaveCycle::CardTaskOwner::Instance();
+    Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance();
     SetManager::Instance();
     UnkManager_80074470::Instance();
     UnkObject_800B74B4::Instance();

@@ -18,7 +18,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
-#include "Game/UnkManager_80117514.h"
+#include "Game/SaveMessageManager.h"
 #include "Game/UnkManager_80117578.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
@@ -426,8 +426,8 @@ bool SavePointSelectImpl::IsSaveBlocked() {
     if (UnkManager_80074470::Instance()->field_0x8 == StageAction::Goal) {
         return true;
     }
-    return !fn_802E5810(
-        Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance());
+    return !Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
+                ->IsHidden();
 }
 
 /* The name of the task (name inferred). */
