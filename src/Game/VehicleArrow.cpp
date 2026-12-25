@@ -28,7 +28,8 @@ static const float s_nearDistance = MetersToUnits(2.0f);
 static const float s_farDistance = MetersToUnits(20.0f);
 static const float s_scaleDistance = MetersToUnits(6.0f);
 
-/* The project that every arrow copies; fn_8033A938 loads it and fn_8033A8F0 deletes it. */
+/* The project that every arrow copies; VehicleArrow::Initialize loads it and Finalize deletes
+ * it. */
 static CProject *s_project;
 
 /* The arrow itself: a copy of the CSD project VHArrow, drawn through a draw layer. */
@@ -186,7 +187,7 @@ void VehicleArrow::SetPosition(const Vector3 &position) {
     m_impl->m_position = position;
 }
 
-extern "C" boost::shared_ptr<VehicleArrow> fn_8033A9B8(void) {
+boost::shared_ptr<VehicleArrow> VehicleArrow::Create() {
     if (s_project != 0) {
         boost::shared_ptr<VehicleArrow> arrow(new VehicleArrow);
 
@@ -198,14 +199,14 @@ extern "C" boost::shared_ptr<VehicleArrow> fn_8033A9B8(void) {
     return none;
 }
 
-extern "C" void fn_8033A938(void) {
+void VehicleArrow::Initialize() {
     if (s_project == 0) {
         s_project = new CProject;
         s_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/VHArrow", 0));
     }
 }
 
-extern "C" void fn_8033A8F0(void) {
+void VehicleArrow::Finalize() {
     if (s_project != 0) {
         delete s_project;
         s_project = 0;

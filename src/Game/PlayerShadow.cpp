@@ -51,11 +51,11 @@ PlayerShadow::PlayerShadow(UnkCharacterId charId) : Player(charId, fn_802285D4(c
     fn_800AD3A8(charId);
     SetRadius(s_radius);
     field_0x60 = &g_gameState.frameTime.playFrameTime;
-    fn_8033A938();
+    VehicleArrow::Initialize();
 }
 
 PlayerShadow::~PlayerShadow() {
-    fn_8033A8F0();
+    VehicleArrow::Finalize();
     fn_800AD358(m_character);
 }
 

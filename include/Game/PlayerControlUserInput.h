@@ -31,7 +31,8 @@ class UserInput : public ControlBase {
 
     UserInput(const boost::shared_ptr<PlayerBase> &player);
     virtual ~UserInput();
-    /* Acquires the vehicle arrow via fn_8033A9B8 into m_indicator. Neither argument is read. */
+    /* Acquires the vehicle arrow via VehicleArrow::Create into m_indicator. Neither argument is
+     * read. */
     virtual void Initialize(int previousId, const InitializeArgs &args);
     /* No-op. */
     virtual void fn_8009E17C(int nextId);
@@ -75,9 +76,9 @@ class UserInput : public ControlBase {
 
   public:
     /* The arrow shown over a vehicle or character the player can use. Empty when the arrow's
-     * shared project is not loaded (fn_8033A938, called by PlayerShadow's constructor). The
-     * vehicle path checks it before use; the path for a ridden character (case 0xC of the
-     * ride type) calls it without a check (USA (GUPE8P) 0x800A0E38). */
+     * shared project is not loaded (VehicleArrow::Initialize, called by PlayerShadow's
+     * constructor). The vehicle path checks it before use; the path for a ridden character (case
+     * 0xC of the ride type) calls it without a check (USA (GUPE8P) 0x800A0E38). */
     /* 0x14 */ boost::shared_ptr<VehicleArrow> m_indicator;
 };
 CHECK_SIZEOF(UserInput, 0x1C);

@@ -161,7 +161,7 @@ void BirdBase::Update(float dt) {
             if (field_0x74 != 0) {
                 /* The vehicle's field_0x74 always holds its Vehicle::Effect task (see
                  * TVehicleBase). */
-                static_cast<Effect *>(field_0x74)->fn_8034F1D0(m_model->GetFrameMatrix(0));
+                static_cast<Effect *>(field_0x74)->PlayDestroyedEffect(m_model->GetFrameMatrix(0));
             }
             m_flags.Reset(FLAG_WORLD_COLLISION);
             m_flags.Reset(FLAG_PULL_TO_PATH);

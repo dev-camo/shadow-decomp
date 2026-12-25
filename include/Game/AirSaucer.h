@@ -97,8 +97,8 @@ class AirSaucer : public TVehicleBase {
     void fn_801AFA1C(float damage, const Vector3 *position, const Vector3 *direction);
     /* Creates m_attack with fn_801AF940 and fn_801AF8E8 as its callbacks (fn_801C08F0). */
     void fn_801AFB50();
-    /* Replaces m_model with a new model of the description in AirSaucer.cpp and passes the matrix
-     * of its frame 0 to the vehicle's effect task when there is one (fn_8034F250). */
+    /* Replaces m_model with a new model of the description in AirSaucer.cpp and passes its
+     * frame 0 matrix to the vehicle's effect task if one exists (Vehicle::Effect::SetMatrix). */
     void fn_801AFF80();
     /* Destroys the model. Matching workaround: an inferred inline member (name inferred from
      * Walker's ReleaseModel). The destructor has the same statements, and fn_801AFF80 tests m_model

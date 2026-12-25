@@ -241,11 +241,4 @@ CHECK_SIZEOF(Vehicle::BirdBase::BirdBase, 0x120);
 } // namespace BirdBase
 } // namespace Vehicle
 
-extern "C" {
-/* Stores the borrowed matrix pointer at 0x10 of the live inner object at 0x28 of arg0 (USA
- * (GUPE8P) 0x8034F250; arg0 and its 0x28 inner object must be non-null, and the consumer must stop
- * using matrix before the model owning it is replaced or destroyed). */
-void fn_8034F250(void *arg0, Matrix34 *matrix);
-}
-
 #endif

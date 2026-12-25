@@ -9,6 +9,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
+#include "Game/VehicleEffect.h"
 #include "Game/VehicleTask.h"
 #include "Game/WeaponAirBolt.h"
 #include "Game/ResourceRequest.h"
@@ -128,7 +129,7 @@ void AirBolt::CreateModel() {
     m_model = new AirBoltModel(this);
     m_model->ChangeState(BirdModelBase::STATE_IDLE);
     if (field_0x74 != 0) {
-        fn_8034F250(field_0x74, m_model->GetFrameMatrix(0));
+        static_cast<Effect *>(field_0x74)->SetMatrix(m_model->GetFrameMatrix(0));
     }
 }
 

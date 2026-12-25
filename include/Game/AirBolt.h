@@ -51,11 +51,11 @@ class AirBolt : public BirdBase {
     virtual bool fn_801B624C();
 
     /* Replaces m_model with a new AirBoltModel, initializes it to STATE_IDLE via ChangeState, and
-     * passes its index-0 matrix to field_0x74 via fn_8034F250 when field_0x74 is non-null. Model
-     * allocation and its inner Impl allocation must succeed (ChangeState dereferences m_model and
-     * m_impl without a null check). When field_0x74 is non-null, it must hold a live inner object
-     * at 0x28; fn_8034F250 stores the borrowed matrix pointer at 0x10 of that inner object, so that
-     * consumer must stop using it before m_model is replaced or destroyed. */
+     * passes its index-0 matrix to field_0x74 via Vehicle::Effect::SetMatrix when field_0x74 is
+     * non-null. Model allocation and its inner Impl allocation must succeed (ChangeState
+     * dereferences m_model and m_impl without a null check). When field_0x74 is non-null, it must
+     * hold a live Impl at 0x28; SetMatrix stores the borrowed matrix pointer at 0x10 of that Impl,
+     * so that consumer must stop using it before m_model is replaced or destroyed. */
     void CreateModel();
     /* Advances the weapon state machine when m_weapon is non-null: WEAPON_IDLE ticks m_cooldown
      * down to 0.0f or enters WEAPON_LOCKING and calls m_weapon->fn_8005FA68() when FLAG_FIRE is

@@ -13,14 +13,15 @@
 namespace Vehicle {
 
 /* The effects of one vehicle kind: the damage effect for each of the three damage stages and the
- * effect fn_8034F1D0 creates when the vehicle is destroyed (-1 for none). */
-struct UnkEffectIds_80511B20 {
+ * effect PlayDestroyedEffect creates when the vehicle is destroyed (-1 for none; struct and table
+ * names inferred). */
+struct EffectIds {
     /* 0x0 */ int damage[3];
     /* 0xC */ int destroyed;
 };
 
 /* By vehicle kind (TVehicleBase::fn_801B6938). */
-static const UnkEffectIds_80511B20 lbl_80511B20[14] = {
+static const EffectIds s_effectIds[14] = {
     {{-1, -1, -1}, -1},         {{-1, 0x230, 0x237}, 0x72}, {{-1, 0x230, 0x237}, 0x72},
     {{-1, 0x230, 0x237}, 0x72}, {{-1, 0x2F3, 0x2F6}, 0x72}, {{-1, 0xD2, 0xD4}, 0x72},
     {{-1, 0xD2, 0xD4}, 0x72},   {{-1, 0x2EA, 0x2EC}, 0x72}, {{-1, 0x2E2, 0x2E5}, 0x78},
@@ -28,13 +29,16 @@ static const UnkEffectIds_80511B20 lbl_80511B20[14] = {
     {{-1, -1, -1}, -1},         {{-1, -1, -1}, -1},
 };
 
-/* The state behind a Vehicle::Effect (0x1C bytes; placeholder name after its constructor, the
- * class has no RTTI). Bit 0 of m_flags is set once a matrix has been given (fn_8034F250); the
- * damage effect follows that matrix. */
-class UnkEffectState_8034F620 {
+/* The implementation behind a Vehicle::Effect (0x1C bytes; class and member names inferred, no
+ * RTTI). FLAG_HAS_MATRIX in m_flags is set once a matrix has been given (SetMatrix); the damage
+ * effect follows that matrix. */
+class Effect::Impl {
   public:
-    explicit UnkEffectState_8034F620(const boost::shared_ptr<TVehicleBase> &vehicle);
-    ~UnkEffectState_8034F620();
+    /* Bit indices of m_flags (names inferred). */
+    enum Flag { FLAG_HAS_MATRIX = 0 };
+
+    explicit Impl(const boost::shared_ptr<TVehicleBase> &vehicle);
+    ~Impl();
 
     void Update();
     /* Switches the damage effect when the vehicle's health ratio (fn_801B64F8 over fn_801B6564;
@@ -49,24 +53,23 @@ class UnkEffectState_8034F620 {
     /* 0x14 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;
 };
 
-UnkEffectState_8034F620::UnkEffectState_8034F620(const boost::shared_ptr<TVehicleBase> &vehicle)
-    : m_vehicle(vehicle) {
+Effect::Impl::Impl(const boost::shared_ptr<TVehicleBase> &vehicle) : m_vehicle(vehicle) {
     m_stage = 0;
     m_matrix = 0;
 }
 
-UnkEffectState_8034F620::~UnkEffectState_8034F620() {
+Effect::Impl::~Impl() {
     if (!m_effect.expired()) {
         m_effect.lock()->RequestStop();
     }
 }
 
-void UnkEffectState_8034F620::Update() {
+void Effect::Impl::Update() {
     UpdateEffect();
 }
 
-void UnkEffectState_8034F620::UpdateEffect() {
-    if (!m_flags.Test(0)) {
+void Effect::Impl::UpdateEffect() {
+    if (!m_flags.Test(FLAG_HAS_MATRIX)) {
         return;
     }
 
@@ -90,40 +93,35 @@ void UnkEffectState_8034F620::UpdateEffect() {
         m_effect.reset();
     }
 
-    int id = lbl_80511B20[m_vehicle->fn_801B6938()].damage[m_stage];
+    int id = s_effectIds[m_vehicle->fn_801B6938()].damage[m_stage];
     if (id >= 0) {
         m_effect = fn_801D2C28(0, m_matrix, id, m_vehicle->field_0x60 + 1);
     }
 }
 
 Effect::Effect(Task *parent, const boost::shared_ptr<TVehicleBase> &vehicle)
-    : Task(parent), m_state(new UnkEffectState_8034F620(vehicle)) {
+    : Task(parent), m_impl(new Impl(vehicle)) {
     m_name = "VehicleEffect";
-    m_state->m_vehicle->field_0x74 = this;
+    m_impl->m_vehicle->field_0x74 = this;
 }
 
 Effect::~Effect() {
-    m_state->m_vehicle->field_0x74 = 0;
+    m_impl->m_vehicle->field_0x74 = 0;
 }
 
 void Effect::Update(float dt) {
-    m_state->Update();
+    m_impl->Update();
 }
 
-} // namespace Vehicle
-
-void fn_8034F250(void *arg0, Matrix34 *matrix) {
-    Vehicle::Effect *effect = static_cast<Vehicle::Effect *>(arg0);
-    effect->m_state->m_matrix = matrix;
-    effect->m_state->m_flags.Set(0);
+void Effect::SetMatrix(const Matrix34 *matrix) {
+    m_impl->m_matrix = matrix;
+    m_impl->m_flags.Set(Impl::FLAG_HAS_MATRIX);
 }
 
-namespace Vehicle {
-
-void Effect::fn_8034F1D0(const Matrix34 *matrix) {
-    int id = lbl_80511B20[m_state->m_vehicle->fn_801B6938()].destroyed;
+void Effect::PlayDestroyedEffect(const Matrix34 *matrix) {
+    int id = s_effectIds[m_impl->m_vehicle->fn_801B6938()].destroyed;
     if (id >= 0) {
-        fn_801D2B74(0, matrix, id, m_state->m_vehicle->field_0x60 + 1);
+        fn_801D2B74(0, matrix, id, m_impl->m_vehicle->field_0x60 + 1);
     }
 }
 

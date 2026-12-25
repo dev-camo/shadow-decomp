@@ -317,7 +317,7 @@ void TVehicleCarMove::fn_801BE8B0(float dt) {
             matrix.RotateX(m_bodies[0].m_rotation.x);
             matrix.RotateY(m_bodies[0].m_rotation.y);
             /* The vehicle's field_0x74 always holds its Vehicle::Effect task (see TVehicleBase). */
-            static_cast<Effect *>(m_car->field_0x74)->fn_8034F1D0(&matrix);
+            static_cast<Effect *>(m_car->field_0x74)->PlayDestroyedEffect(&matrix);
         }
         m_car->fn_801B6030(0);
         m_car->fn_801B6944();
