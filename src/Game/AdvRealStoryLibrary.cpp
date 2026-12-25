@@ -135,7 +135,7 @@ bool Phase::phaseImpl::Update() {
         break;
     }
     m_busy = m_tours.fn_8003CDF4();
-    m_effect->fn_80355F54();
+    m_effect->Update();
     return true;
 }
 
@@ -454,7 +454,7 @@ bool Phase::phaseImpl::Draw() {
     if (m_project->GetTexList() == lbl_805EE110) {
         return false;
     }
-    m_effect->fn_80355EB0(m_project->GetTexList());
+    m_effect->Draw(m_project->GetTexList());
     m_tours.fn_8003C92C(m_project->GetTexList());
     switch (m_state) {
     case STATE_LIBRARY:

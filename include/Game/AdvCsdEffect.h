@@ -9,26 +9,26 @@
 namespace AdvReal {
 
 /* AdvReal::AdvCsdEffect (class name from the RTTI of its boost::checked_deleter; defined in
- * Game/AdvCsdEffect.cpp): two looping scenes of a CSD scene list that the Option phase keeps in a
- * boost::shared_ptr. The members' behaviour is read from their bodies; the method names are
- * placeholders and the parameter forms are inferred from the callers. */
+ * Game/AdvCsdEffect.cpp): two looping scenes of a CSD scene list that the Option, StoryLibrary
+ * and Title phases keep in a boost::shared_ptr. The method names and parameter forms are inferred
+ * from their bodies and callers. */
 class AdvCsdEffect {
   public:
-    /* 0x80356044: constructs both scenes empty, then passes a copy of sceneList to fn_80355DAC,
-     * which looks up the two scenes by the names at 0x805EDA6C (USA). */
+    /* 0x80356044: constructs both scenes empty, then passes a copy of sceneList to Load, which
+     * looks up the two scenes by the names at USA (GUPE8P) 0x805EDA6C. */
     AdvCsdEffect(Chao::CSD::RCPtr<Chao::CSD::CSceneList> sceneList);
-    /* 0x80355FE4: pauses and releases both scenes (fn_80355D0C), then destroys them. */
+    /* 0x80355FE4: pauses and releases both scenes (Clear), then destroys them. */
     ~AdvCsdEffect();
 
     /* Pauses each scene that is set and resets it to the null scene (lbl_805EE118). */
-    void fn_80355D0C();
+    void Clear();
     /* Looks up the scenes named "Loop" and "Loop/Loop" in sceneList; each one that is found gets
      * the "Loop" motion and is resumed. Returns whether any was found. sceneList must be set. */
-    bool fn_80355DAC(Chao::CSD::RCPtr<Chao::CSD::CSceneList> sceneList);
+    bool Load(Chao::CSD::RCPtr<Chao::CSD::CSceneList> sceneList);
     /* Draws each scene that is set with texList. */
-    void fn_80355EB0(const Chao::CSD::RCPtr<Chao::CSD::CTexList> &texList);
+    void Draw(const Chao::CSD::RCPtr<Chao::CSD::CTexList> &texList);
     /* Updates each scene that is set by the default step. */
-    void fn_80355F54();
+    void Update();
 
     /* 0x0 */ Chao::CSD::RCPtr<Chao::CSD::CScene> m_scenes[2]; /* name inferred */
 };

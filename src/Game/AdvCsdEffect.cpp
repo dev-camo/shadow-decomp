@@ -5,19 +5,19 @@
 
 namespace AdvReal {
 
-/* The motion that both scenes play, and the scenes' names (variable names are placeholders). */
+/* The motion that both scenes play, and the scenes' names (names inferred). */
 static const char *s_motionName = "Loop";
 static const char *s_sceneNames[2] = {"Loop", "Loop/Loop"};
 
 AdvCsdEffect::AdvCsdEffect(Chao::CSD::RCPtr<Chao::CSD::CSceneList> sceneList) {
-    fn_80355DAC(sceneList);
+    Load(sceneList);
 }
 
 AdvCsdEffect::~AdvCsdEffect() {
-    fn_80355D0C();
+    Clear();
 }
 
-void AdvCsdEffect::fn_80355F54() {
+void AdvCsdEffect::Update() {
     for (int i = 0; i < 2; i++) {
         if (m_scenes[i] != lbl_805EE118) {
             m_scenes[i]->Update();
@@ -25,7 +25,7 @@ void AdvCsdEffect::fn_80355F54() {
     }
 }
 
-void AdvCsdEffect::fn_80355EB0(const Chao::CSD::RCPtr<Chao::CSD::CTexList> &texList) {
+void AdvCsdEffect::Draw(const Chao::CSD::RCPtr<Chao::CSD::CTexList> &texList) {
     for (int i = 0; i < 2; i++) {
         if (m_scenes[i] != lbl_805EE118) {
             m_scenes[i]->Draw(texList);
@@ -33,7 +33,7 @@ void AdvCsdEffect::fn_80355EB0(const Chao::CSD::RCPtr<Chao::CSD::CTexList> &texL
     }
 }
 
-bool AdvCsdEffect::fn_80355DAC(Chao::CSD::RCPtr<Chao::CSD::CSceneList> sceneList) {
+bool AdvCsdEffect::Load(Chao::CSD::RCPtr<Chao::CSD::CSceneList> sceneList) {
     bool found = false;
     for (int i = 0; i < 2; i++) {
         m_scenes[i] = sceneList->GetScene(s_sceneNames[i]);
@@ -46,7 +46,7 @@ bool AdvCsdEffect::fn_80355DAC(Chao::CSD::RCPtr<Chao::CSD::CSceneList> sceneList
     return found;
 }
 
-void AdvCsdEffect::fn_80355D0C() {
+void AdvCsdEffect::Clear() {
     for (int i = 0; i < 2; i++) {
         if (m_scenes[i] != lbl_805EE118) {
             m_scenes[i]->Pause();
