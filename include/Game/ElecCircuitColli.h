@@ -17,6 +17,9 @@ class ElecCircuitColli : public Gadget {
     virtual void fn_800CBC1C(float);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Descriptor hooks (names inferred): both do nothing. */
+    static void Initialize();
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -25,7 +28,7 @@ class ElecCircuitColli : public Gadget {
     /* Calls fn_8015BE64 on the handle target when there is one (purpose unknown). */
     void fn_8033BC78();
     /* The handle target's callback while its probe has hits: passes each character in the hits
-     * to fn_8033C470 (name inferred). */
+     * to OnHitChar (name inferred). */
     void OnCollision(ColliDetectArgs &args);
     /* The handle target's callback once the hits are gone: passes 0x40000 and -1 to the probe's
      * UnkSlot20 (name inferred). */

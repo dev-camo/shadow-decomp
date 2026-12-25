@@ -26,6 +26,9 @@ class ElecCircuitExit : public Gadget {
     /* Re-reads the owner's settings (name inferred). */
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Descriptor hooks (names inferred): both do nothing. */
+    static void Initialize();
+    static void Finalize();
     /* Creates the exit gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -78,16 +81,26 @@ void ElecCircuitExit::CopyFromOwner(SetAdapter *owner) {
     owner->GetComId(&field_0x38);
 }
 
-extern "C" void fn_802C8100(void) {}
+void ElecCircuitExit::Initialize() {}
 
-extern "C" void fn_802C80FC(void) {}
+void ElecCircuitExit::Finalize() {}
 
 void ElecCircuitExit::Create(SetAdapter *owner) {
     new ElecCircuitExit(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-GadgetTypeInfo lbl_80557B00 = {
-    "ELEC_EXIT", fn_802C8100, fn_802C80FC, ElecCircuitExit::Create, 0, 0, 0x7EA, 1, 0, 10, 0,
+GadgetTypeInfo g_elecCircuitExitGadgetTypeInfo = {
+    "ELEC_EXIT",
+    ElecCircuitExit::Initialize,
+    ElecCircuitExit::Finalize,
+    ElecCircuitExit::Create,
+    0,
+    0,
+    0x7EA,
+    1,
+    0,
+    10,
+    0,
 };
 
 /* Returns the frame's world matrix as a Matrix34. The return by value is inferred: its five

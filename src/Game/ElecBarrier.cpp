@@ -146,11 +146,11 @@ void ElecBarrier::UpdateModelMatrix() {
     }
 }
 
-extern "C" void fn_80263824(void) {
+void ElecBarrier::Initialize() {
     fn_8006B474("BARRIER.BIN", 1);
 }
 
-extern "C" void fn_80263820(void) {}
+void ElecBarrier::Finalize() {}
 
 void ElecBarrier::Create(SetAdapter *owner) {
     new ElecBarrier(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -161,7 +161,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8054BF48 = {
-    "ELEC_BARRIER", fn_80263824, fn_80263820, ElecBarrier::Create, 0, 0, 0x7D8, 1, 0, 10,
+GadgetTypeInfo g_elecBarrierGadgetTypeInfo = {
+    "ELEC_BARRIER",
+    ElecBarrier::Initialize,
+    ElecBarrier::Finalize,
+    ElecBarrier::Create,
+    0,
+    0,
+    0x7D8,
+    1,
+    0,
+    10,
     s_paramInfo,
 };

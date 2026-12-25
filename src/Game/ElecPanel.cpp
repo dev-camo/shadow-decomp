@@ -83,7 +83,7 @@ ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_collision->ClearFlags(2);
 
     UpdateModelMatrix();
-    UnkObjectSingleton_8025BEEC::Instance()->fn_8025BDE0(this);
+    ElecPanelManagerSingleton::Instance()->RegisterPanel(this);
     field_0x88 = 0.0f;
     //! @bug field_0x90 is never initialised. OnAttack and OnCollision test it before anything
     //! clears it, and for a move panel (m_type 1) the first UpdateBody runs case 1, which does not
@@ -101,7 +101,7 @@ ElecPanel::~ElecPanel() {
         delete m_model;
         m_model = 0;
     }
-    UnkObjectSingleton_8025BEEC::Instance()->fn_8025BD5C(this);
+    ElecPanelManagerSingleton::Instance()->UnregisterPanel(this);
     field_0x94.clear();
 }
 
@@ -210,7 +210,7 @@ void ElecPanel::ResetFromOwner(SetAdapter *owner) {
         m_model->fn_8016108C();
     }
 
-    UnkObjectSingleton_8025BEEC::Instance()->fn_8025BB94(owner);
+    ElecPanelManagerSingleton::Instance()->RemoveOwner(owner);
 }
 
 void ElecPanel::ReadOwner(SetAdapter *owner) {
@@ -328,7 +328,7 @@ void ElecPanel::NextColour() {
     m_model->fn_80162804();
     m_model->CreateModel(m_colour, 0);
     m_model->EnableMaterialSetting("mat");
-    UnkObjectSingleton_8025BEEC::Instance()->fn_8025BAA8(m_tag);
+    ElecPanelManagerSingleton::Instance()->QueueGroupCheck(m_tag);
 
     switch (m_colour) {
     case 0:
@@ -347,24 +347,24 @@ void ElecPanel::NextColour() {
 }
 
 /* The descriptor's load callback: loads the model file and creates the manager task once. */
-static void fn_80259494(void) {
+void ElecPanel::Initialize() {
     fn_8006B474("PANEL.BIN", 1);
-    UnkObjectSingleton_8025BEEC::Instance()->fn_8025BE54();
-    if (UnkObjectSingleton_8025BEEC::Instance()->field_0x2C == 0) {
-        UnkObjectSingleton_8025BEEC::Instance()->field_0x2C =
+    ElecPanelManagerSingleton::Instance()->CollectOwners();
+    if (ElecPanelManagerSingleton::Instance()->m_task == 0) {
+        ElecPanelManagerSingleton::Instance()->m_task =
             new ElecPanelManagerTask(TaskManager::Instance()->GetTaskRoot(15));
     }
 }
 
 /* The descriptor's release callback: deletes the manager task and empties the panel data. */
-static void fn_8025944C(void) {
-    ElecPanelManagerTask *manager = UnkObjectSingleton_8025BEEC::Instance()->field_0x2C;
+void ElecPanel::Finalize() {
+    ElecPanelManagerTask *manager = ElecPanelManagerSingleton::Instance()->m_task;
     delete manager;
-    UnkObjectSingleton_8025BEEC::Instance()->Clear();
+    ElecPanelManagerSingleton::Instance()->Clear();
 }
 
 /* The descriptor's create callback. */
-static void fn_802593F8(SetAdapter *owner) {
+void ElecPanel::Create(SetAdapter *owner) {
     new ElecPanel(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
@@ -374,7 +374,7 @@ static const char *s_typeLabels[2] = {"Type : switch", "Type : move"};
 
 /* The descriptor's label callback: names the values of the colour (entry 0) and type (entry 1)
  * parameters. */
-static const char *fn_802593B0(UnkParamCursor_800CBC20 *cursor) {
+static const char *GetParamLabel(UnkParamCursor_800CBC20 *cursor) {
     if (cursor->m_index == 0) {
         return s_colourLabels[cursor->m_value];
     } else if (cursor->m_index == 1) {
@@ -384,8 +384,8 @@ static const char *fn_802593B0(UnkParamCursor_800CBC20 *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {1, "Color", 0, 0, 3, 0.0f, 0.0f, 0.0f, fn_802593B0, 0},
-    {1, "Type", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_802593B0, 0},
+    {1, "Color", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {1, "Type", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {4, "Accell", 0, 0, 0, 0.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
     {4, "MoveVectorX", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
     {4, "MoveVectorY", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
@@ -393,6 +393,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_8054A130 = {
-    "ELEC_PANEL", fn_80259494, fn_8025944C, fn_802593F8, 0, 0, 0x7D2, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_elecPanelGadgetTypeInfo = {
+    "ELEC_PANEL", ElecPanel::Initialize, ElecPanel::Finalize, ElecPanel::Create, 0, 0, 0x7D2, 1, 0,
+    10,           s_paramInfo,
 };

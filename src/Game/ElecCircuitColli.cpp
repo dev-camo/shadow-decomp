@@ -27,13 +27,13 @@
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
-/* What the hit callback receives: the gadget's character info and the gadget itself (placeholder
- * name). */
-struct UnkHitContext_8033BB10 {
+/* What the hit callback receives: the gadget's character info and the gadget itself (name
+ * inferred). */
+struct ElecCircuitColliHitContext {
     /* 0x00 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x08 */ ElecCircuitColli *m_owner;
 };
-CHECK_SIZEOF(UnkHitContext_8033BB10, 0xC);
+CHECK_SIZEOF(ElecCircuitColliHitContext, 0xC);
 
 const char *ElecCircuitColli::s_name = "ElecCircuitColli";
 
@@ -42,8 +42,8 @@ static Vector3 lbl_80585778(100.0f, 100.0f, 45.0f);
 
 /* The callback that fn_8015AA84 calls for each character info in the collision results, with the
  * context of OnCollision. */
-static void fn_8033C470(boost::shared_ptr<CharInfo> hit, void *arg) {
-    UnkHitContext_8033BB10 *context = static_cast<UnkHitContext_8033BB10 *>(arg);
+static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
+    ElecCircuitColliHitContext *context = static_cast<ElecCircuitColliHitContext *>(arg);
 
     if (hit.get() != 0 && context != 0) {
         if (!fn_800B78B0(hit)) {
@@ -95,29 +95,29 @@ void ElecCircuitColli::CopyFromOwner(SetAdapter *owner) {
 }
 
 void ElecCircuitColli::OnCollision(ColliDetectArgs &args) {
-    UnkHitContext_8033BB10 context;
+    ElecCircuitColliHitContext context;
 
     context.m_charInfo = m_charInfo;
     context.m_owner = this;
-    fn_8015AA84(&args, fn_8033C470, &context);
+    fn_8015AA84(&args, OnHitChar, &context);
 }
 
 void ElecCircuitColli::OnCollisionEnd(ColliDetectArgs &args) {
     m_handle->m_probe->UnkSlot20(0x40000, -1);
 }
 
-extern "C" void fn_8033BAD0(void) {}
+void ElecCircuitColli::Initialize() {}
 
-extern "C" void fn_8033BACC(void) {}
+void ElecCircuitColli::Finalize() {}
 
 void ElecCircuitColli::Create(SetAdapter *owner) {
     new ElecCircuitColli(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-GadgetTypeInfo lbl_8055D638 = {
+GadgetTypeInfo g_elecCircuitColliGadgetTypeInfo = {
     "ELEC_CIRCUITCOLLI",
-    fn_8033BAD0,
-    fn_8033BACC,
+    ElecCircuitColli::Initialize,
+    ElecCircuitColli::Finalize,
     ElecCircuitColli::Create,
     0,
     0,

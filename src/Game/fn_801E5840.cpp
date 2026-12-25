@@ -176,7 +176,7 @@ extern "C" void fn_801E59C4(void) {
     UnkMotionSystem_800151EC::Instance();
     TCsdSystem::Instance();
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance();
-    Singleton<UnkObject_8025BEEC, CreateStatic<UnkObject_8025BEEC> >::Instance();
+    Singleton<ElecPanelManager, CreateStatic<ElecPanelManager> >::Instance();
     Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance();
     GadgetMultiTrigerManagerSingleton::Instance();
     Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance();
@@ -230,7 +230,7 @@ extern "C" void fn_801E59C4(void) {
     UnkFogData_8016A4C8::Instance();
     GadgetMultiTrigerManagerSingleton::Instance();
     UnkLightColliManager_801EEA70::Instance();
-    Singleton<UnkObject_8025BEEC, CreateStatic<UnkObject_8025BEEC> >::Instance();
+    Singleton<ElecPanelManager, CreateStatic<ElecPanelManager> >::Instance();
     MissionManager::Instance();
     Singleton<UnkObject_802BE4C0, CreateStatic<UnkObject_802BE4C0> >::Instance();
     UnkCarResources::Instance();

@@ -16,78 +16,78 @@
 #include "Game/SetManager.h"
 #include "Game/AudioManager.h"
 
-UnkObject_8025BEEC::UnkObject_8025BEEC() : field_0x2C(0) {}
+ElecPanelManager::ElecPanelManager() : m_task(0) {}
 
-void UnkObject_8025BEEC::fn_8025BE54() {
+void ElecPanelManager::CollectOwners() {
     for (int id = 1; id < 256; id++) {
         for (SetAdapter *owner = SetManager::Instance()->GetAdapters(id); owner != 0;
              owner = owner->m_next) {
             if (owner->GetKind() == 0x7D2) {
-                field_0x0.insert(std::make_pair(static_cast<u8>(id), owner));
+                m_ownersByGroup.insert(std::make_pair(static_cast<u8>(id), owner));
             }
         }
     }
 }
 
-void UnkObject_8025BEEC::fn_8025BDE0(ElecPanel *panel) {
-    field_0x10.insert(std::make_pair(panel->m_owner, panel));
+void ElecPanelManager::RegisterPanel(ElecPanel *panel) {
+    m_panelsByOwner.insert(std::make_pair(panel->m_owner, panel));
 }
 
-void UnkObject_8025BEEC::fn_8025BD5C(ElecPanel *panel) {
+void ElecPanelManager::UnregisterPanel(ElecPanel *panel) {
     std::map<SetAdapter *, ElecPanel *>::iterator entry;
-    if ((entry = field_0x10.find(panel->m_owner)) != field_0x10.end()) {
-        field_0x10.erase(entry);
+    if ((entry = m_panelsByOwner.find(panel->m_owner)) != m_panelsByOwner.end()) {
+        m_panelsByOwner.erase(entry);
     }
 }
 
 /* Matching workaround: stand-in for a function that the linker removed from the shipped binary,
  * because nothing calls it (name unknown). The compiler writes its copy of a template function
  * behind the first function that uses it. The copies of make_pair and of the pair's conversion
- * (USA (GUPE8P) 0x8025BD50 and 0x8025BD3C) stand in front of fn_8025BD5C, behind fn_8025BB94 and
- * its own copies, although neither uses them, so a function that did was defined here. The PS2
- * release (SLUS-21261) has them at the same place (0x52FCB0 and 0x52FC90). The body is that of
- * UnkOwnerSet_80260E48::AddOwner (0x80260CE8): that class collects and removes the owners of the
- * ELEC_SECURITY gadgets as fn_8025BE54 and fn_8025BB94 do here. Revisit if the original function
- * is found. */
-void UnkObject_8025BEEC::UnkDeadStripped_8025BD3C(SetAdapter *owner) {
+ * (USA (GUPE8P) 0x8025BD50 and 0x8025BD3C) stand in front of UnregisterPanel, behind
+ * RemoveOwner and its own copies, although neither uses them, so a function that did was
+ * defined here. The PS2 release (SLUS-21261) has them at the same place (0x52FCB0 and 0x52FC90).
+ * The body is that of UnkOwnerSet_80260E48::AddOwner (0x80260CE8): that class collects and
+ * removes the owners of the ELEC_SECURITY gadgets as CollectOwners and RemoveOwner do
+ * here. Revisit if the original function is found. */
+void ElecPanelManager::UnkDeadStripped_8025BD3C(SetAdapter *owner) {
     u8 group;
     owner->GetComId(&group);
-    field_0x0.insert(std::make_pair(group, owner));
+    m_ownersByGroup.insert(std::make_pair(group, owner));
 }
 
-void UnkObject_8025BEEC::fn_8025BB94(SetAdapter *owner) {
+void ElecPanelManager::RemoveOwner(SetAdapter *owner) {
     std::multimap<u8, SetAdapter *>::iterator entry;
-    for (entry = field_0x0.begin(); entry != field_0x0.end(); entry++) {
+    for (entry = m_ownersByGroup.begin(); entry != m_ownersByGroup.end(); entry++) {
         if (entry->second == owner) {
-            field_0x0.erase(entry);
+            m_ownersByGroup.erase(entry);
             return;
         }
     }
 }
 
-void UnkObject_8025BEEC::fn_8025BAA8(u8 group) {
-    field_0x20.insert(group);
+void ElecPanelManager::QueueGroupCheck(u8 group) {
+    m_pendingGroups.insert(group);
 }
 
-void UnkObject_8025BEEC::Clear() {
-    field_0x0.clear();
-    field_0x10.clear();
-    field_0x20.clear();
+void ElecPanelManager::Clear() {
+    m_ownersByGroup.clear();
+    m_panelsByOwner.clear();
+    m_pendingGroups.clear();
 }
 
-void UnkObject_8025BEEC::fn_8025B4DC() {
+void ElecPanelManager::CheckGroups() {
     std::set<int>::const_iterator group;
-    for (group = field_0x20.begin(); group != field_0x20.end(); group++) {
+    for (group = m_pendingGroups.begin(); group != m_pendingGroups.end(); group++) {
         s32 colour = -1;
         u8 id = *group;
         std::pair<std::multimap<u8, SetAdapter *>::const_iterator,
                   std::multimap<u8, SetAdapter *>::const_iterator>
-            range = field_0x0.equal_range(id);
+            range = m_ownersByGroup.equal_range(id);
         std::multimap<u8, SetAdapter *>::const_iterator owner;
         for (owner = range.first; owner != range.second; owner++) {
             std::map<SetAdapter *, ElecPanel *>::const_iterator panel =
-                field_0x10.find(owner->second);
-            if (panel != field_0x10.end()) {
+                m_panelsByOwner.find(owner->second);
+            if (panel != m_panelsByOwner.end()) {
                 if (colour == -1) {
                     colour = panel->second->m_colour;
                 } else if (colour != panel->second->m_colour) {
@@ -100,15 +100,15 @@ void UnkObject_8025BEEC::fn_8025B4DC() {
             AudioManager::Instance()->Play(0x7236, 0, 0);
         }
     }
-    field_0x20.clear();
+    m_pendingGroups.clear();
 }
 
 ElecPanelManagerTask::ElecPanelManagerTask(Task *parent) : Task(parent) {}
 
 ElecPanelManagerTask::~ElecPanelManagerTask() {
-    UnkObjectSingleton_8025BEEC::Instance()->field_0x2C = 0;
+    ElecPanelManagerSingleton::Instance()->m_task = 0;
 }
 
 void ElecPanelManagerTask::Update(float dt) {
-    UnkObjectSingleton_8025BEEC::Instance()->fn_8025B4DC();
+    ElecPanelManagerSingleton::Instance()->CheckGroups();
 }

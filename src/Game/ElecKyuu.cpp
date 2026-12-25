@@ -74,16 +74,17 @@ void ElecKyuu::Rotate(float dt) {
     m_charInfo->m_rotation.y += dt * (2.0f * lbl_805FAD38 / 3.0f);
 }
 
-extern "C" void fn_80230594(void) {
+void ElecKyuu::Initialize() {
     fn_8006B474("DE0403KYUU1.DFF", 0);
 }
 
-extern "C" void fn_80230590(void) {}
+void ElecKyuu::Finalize() {}
 
 void ElecKyuu::Create(SetAdapter *owner) {
     new ElecKyuu(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-GadgetTypeInfo lbl_80546F34 = {
-    "ELEC_KYUU", fn_80230594, fn_80230590, ElecKyuu::Create, 0, 0, 0x84A, 1, 0, 10, 0,
+GadgetTypeInfo g_elecKyuuGadgetTypeInfo = {
+    "ELEC_KYUU", ElecKyuu::Initialize, ElecKyuu::Finalize, ElecKyuu::Create, 0, 0, 0x84A, 1, 0, 10,
+    0,
 };

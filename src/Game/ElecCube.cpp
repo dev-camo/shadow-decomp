@@ -20,6 +20,10 @@ class ElecCube : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Descriptor hooks (names inferred): Initialize loads "ROLLBLOCK.BIN"; Finalize does
+     * nothing. */
+    static void Initialize();
+    static void Finalize();
     /* Creates the cube under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -151,11 +155,11 @@ void ElecCube::UpdateRotation(float dt) {
     }
 }
 
-extern "C" void fn_8021BD48(void) {
+void ElecCube::Initialize() {
     fn_8006B474("ROLLBLOCK.BIN", 1);
 }
 
-extern "C" void fn_8021BD44(void) {}
+void ElecCube::Finalize() {}
 
 void ElecCube::Create(SetAdapter *owner) {
     new ElecCube(TaskManager::Instance()->GetTaskRoot(11), owner);
@@ -198,6 +202,7 @@ static GadgetParamInfo lbl_805458F0[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_80545940 = {
-    "ELEC_CUBE", fn_8021BD48, fn_8021BD44, ElecCube::Create, 0, 0, 0x7E2, 1, 0, 10, lbl_805458F0,
+GadgetTypeInfo g_elecCubeGadgetTypeInfo = {
+    "ELEC_CUBE", ElecCube::Initialize, ElecCube::Finalize, ElecCube::Create, 0, 0, 0x7E2, 1, 0,
+    10,          lbl_805458F0,
 };

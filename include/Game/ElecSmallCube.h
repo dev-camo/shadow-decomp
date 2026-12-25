@@ -12,6 +12,10 @@ class ElecSmallCube : public Gadget {
     virtual ~ElecSmallCube();
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
+    /* Descriptor hooks (names inferred): Initialize loads "SMALLROLLCUBE.BIN"; Finalize does
+     * nothing. */
+    static void Initialize();
+    static void Finalize();
     /* Allocates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
     /* Copies the owner position and rotation (name inferred). */
@@ -22,7 +26,8 @@ class ElecSmallCube : public Gadget {
     void UpdateRotation(float dt);
     /* Marks the cube for destruction when attacked (name inferred). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_8021ADC0();
+    /* Spawns the 3D crash debris effect from model entry 1 (name inferred). */
+    void StartCrashEffect();
     static const char *s_name;
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ GadgetModelInfo *m_model;

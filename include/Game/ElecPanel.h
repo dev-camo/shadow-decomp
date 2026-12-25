@@ -62,6 +62,14 @@ class ElecPanel : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Descriptor hooks (names inferred): Initialize loads "PANEL.BIN", collects owners into
+     * ElecPanelManager and creates ElecPanelManagerTask once; Finalize deletes the manager task
+     * and clears the manager. */
+    static void Initialize();
+    static void Finalize();
+    /* Creates the panel gadget under task root 11 (name inferred). */
+    static void Create(SetAdapter *owner);
+
     /* Reads the position, the rotation, the parameters and the tag from the owner, copies the
      * type and sets m_moveState to 1 (name inferred). */
     void ReadOwner(SetAdapter *owner);

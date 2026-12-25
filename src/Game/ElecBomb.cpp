@@ -25,10 +25,10 @@
 
 const char *ElecBomb::s_name = "ElecBomb";
 
-/* The part callback (placeholder name): for a part whose bit (1 << its word at 0x8) is set in the
+/* The part callback (name inferred): for a part whose bit (1 << its word at 0x8) is set in the
  * mask passed as the user data, calls fn_80038F94 on its clump when bit 0x8000 of the mask is set
  * and fn_80038FC0 otherwise (behaviour inferred). */
-static UnkModelPart_8015FA78 *fn_80263F38(UnkModelPart_8015FA78 *part, void *userData);
+static UnkModelPart_8015FA78 *SetPartVisibility(UnkModelPart_8015FA78 *part, void *userData);
 
 ElecBomb::ElecBomb(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
@@ -57,14 +57,14 @@ ElecBomb::ElecBomb(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
             weakTarget.ptr = m_target;
             m_model->fn_8015FA78(fn_80169D00, &weakTarget);
         }
-        m_model->fn_8015FA78(fn_80263F38, reinterpret_cast<void *>(0x4));
-        m_model->fn_8015FA78(fn_80263F38, reinterpret_cast<void *>(0x8003));
+        m_model->fn_8015FA78(SetPartVisibility, reinterpret_cast<void *>(0x4));
+        m_model->fn_8015FA78(SetPartVisibility, reinterpret_cast<void *>(0x8003));
         m_object = fn_802B4254(MISSION_DARK, 0);
         fn_802B4498(m_object.get(), 1200.0f);
         fn_802B4510(m_object.get(), 1);
     } else {
-        m_model->fn_8015FA78(fn_80263F38, reinterpret_cast<void *>(0x3));
-        m_model->fn_8015FA78(fn_80263F38, reinterpret_cast<void *>(0x8004));
+        m_model->fn_8015FA78(SetPartVisibility, reinterpret_cast<void *>(0x3));
+        m_model->fn_8015FA78(SetPartVisibility, reinterpret_cast<void *>(0x8004));
     }
 
     UpdateModelMatrix();
@@ -86,8 +86,8 @@ void ElecBomb::UpdateBody(float dt) {
     case 0:
         if (IsCharacterNear()) {
             m_state = 1;
-            m_model->fn_8015FA78(fn_80263F38, reinterpret_cast<void *>(0x3));
-            m_model->fn_8015FA78(fn_80263F38, reinterpret_cast<void *>(0x8004));
+            m_model->fn_8015FA78(SetPartVisibility, reinterpret_cast<void *>(0x3));
+            m_model->fn_8015FA78(SetPartVisibility, reinterpret_cast<void *>(0x8004));
             AudioManager::Instance()->Play(0x7248, 0, 0);
         }
         break;
@@ -180,7 +180,7 @@ void ElecBomb::UpdateModelMatrix() {
  * targets +0x44 instead of +0x48 and the epilogue order changes. A guard-and-return form gives
  * 24 words. Revisit when the original form of these part callbacks is found (the ElecSearchLight
  * callback has the same pattern). */
-static UnkModelPart_8015FA78 *fn_80263F38(UnkModelPart_8015FA78 *part, void *userData) {
+static UnkModelPart_8015FA78 *SetPartVisibility(UnkModelPart_8015FA78 *part, void *userData) {
     /* userData carries the bit mask, not a pointer. */
     u32 mask = static_cast<u32>(reinterpret_cast<std::uintptr_t>(userData));
 
@@ -195,16 +195,17 @@ static UnkModelPart_8015FA78 *fn_80263F38(UnkModelPart_8015FA78 *part, void *use
     return part;
 }
 
-extern "C" void fn_80263F0C(void) {
+void ElecBomb::Initialize() {
     fn_8006B474("ELECBOMB.BIN", 1);
 }
 
-extern "C" void fn_80263F08(void) {}
+void ElecBomb::Finalize() {}
 
 void ElecBomb::Create(SetAdapter *owner) {
     new ElecBomb(TaskManager::Instance()->GetTaskRoot(11), owner);
 }
 
-GadgetTypeInfo lbl_8054BFBC = {
-    "ELEC_BOMB", fn_80263F0C, fn_80263F08, ElecBomb::Create, 0, 0, 0x7DC, 1, 0, 10, 0,
+GadgetTypeInfo g_elecBombGadgetTypeInfo = {
+    "ELEC_BOMB", ElecBomb::Initialize, ElecBomb::Finalize, ElecBomb::Create, 0, 0, 0x7DC, 1, 0, 10,
+    0,
 };
