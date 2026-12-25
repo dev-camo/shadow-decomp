@@ -4,6 +4,7 @@
 #include "Game/DiablonPartsModelBase.h"
 
 #include "Game/Diablon.h"
+#include "Game/MotionUtility.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkBitFlags_80014E04.h"
@@ -248,7 +249,7 @@ void UnkDiablonModel_802DB4D0::UpdateTransform() {
         RwFrame *root = RwFrameGetRoot(static_cast<RwFrame *>(m_clump->object.parent));
         if (m_player != 0) {
             Matrix34 matrix;
-            fn_800163F4(&matrix, m_rootMatrix);
+            Matrix34ToMotionMatrix(&matrix, m_rootMatrix);
             stMtnSetMatrix(m_player, &matrix);
             stMtnRequestFrameSpeed(m_player, 0, m_diablon->field_0x60[1]);
             stMtnUpdatePlayWork(m_player);

@@ -23,6 +23,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include <cstring>
 #include "Game/MotionControl.h"
+#include "Game/MotionUtility.h"
 #include "Game/TaskManager.h"
 
 /* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
@@ -79,7 +80,7 @@ const char *GunRobotTask::s_name = "GunRobot";
 void fn_801963D0(_stMtnCallbackParam *data) {
     GunRobot *robot = static_cast<GunRobot *>(data->argument);
     Matrix34 node;
-    fn_80016370(&node, data->matrix);
+    MotionMatrixToMatrix34(&node, data->matrix);
     Vector3 position(fn_8040FB08(&node));
     Vector2 angles(0.0f, 0.0f);
     Matrix34 body;
@@ -111,7 +112,7 @@ void fn_801963D0(_stMtnCallbackParam *data) {
     turn *= body.Inverse();
     node = turn * node;
     fn_8040FA20(&node, position);
-    fn_800163F4(data->matrix, &node);
+    Matrix34ToMotionMatrix(data->matrix, &node);
 }
 
 GunRobot::GunRobot() : EnemyWalker(ENEMY_GUN_ROBOT), m_weapon(0), field_0x2E8(0.0f, 0.0f) {

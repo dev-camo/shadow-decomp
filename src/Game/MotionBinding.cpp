@@ -2,9 +2,9 @@
  * (deferred inlining emits functions last-defined first). */
 #include "Game/MotionBinding.h"
 
-#include "Game/ToRwMatrix.h"
-#include "Game/fn_80015B60.h"
 #include "Game/MotionControl.h"
+#include "Game/MotionUtility.h"
+#include "Game/ToRwMatrix.h"
 #include "rw/rphanim.h"
 #include "rw/rpskin.h"
 #include "rw/rwcore.h"
@@ -108,7 +108,7 @@ void MotionBinding::UpdateFrames() {
 void MotionBinding::UpdateNode() {
     RwMatrix *ltm = RwFrameGetLTM(m_node->frame);
     if (m_node->transform != 0) {
-        fn_80016390(ltm, &m_node->transform->matrix);
+        MotionMatrixToRwMatrix(ltm, &m_node->transform->matrix);
     } else if (m_node->parentMatrix != 0) {
         RwMatrixMultiply(ltm, &m_node->frame->modelling, m_node->parentMatrix);
     }

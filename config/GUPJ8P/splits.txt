@@ -142,7 +142,7 @@ Game/MotionBinding.cpp:
 	.sbss       start:0x805EE600 end:0x805EE608
 	.sdata2     start:0x805F1EC0 end:0x805F1EC8
 
-Game/fn_80015B60.cpp:
+Game/MotionUtility.cpp:
 	.text       start:0x80015B60 end:0x80016478
 	.sdata2     start:0x805F1EC8 end:0x805F1EE8
 

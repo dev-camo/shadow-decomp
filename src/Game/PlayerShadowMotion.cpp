@@ -23,8 +23,8 @@
 #include "Game/WeaponBase.h"
 #include "Game/WeaponItem.h"
 #include "Game/MotionBinding.h"
-#include "Game/fn_80015B60.h"
-#include "Game/fn_80015D68.h"
+#include "Game/MotionUtility.h"
+#include "Game/SafeAcos.h"
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
 #include "Game/fn_8004962C.h"
@@ -346,7 +346,7 @@ void ShadowMotion::fn_800B4804(float dt) {
         root = m_owner->m_position + offset - root;
         stMtnTranslate(field_0x3E8, &root);
         Matrix34 matrix;
-        fn_800163F4(&matrix, &field_0xA0);
+        Matrix34ToMotionMatrix(&matrix, &field_0xA0);
         stMtnSetRotationMatrix(field_0x3E8, &matrix);
         Vector3 head;
         head = field_0x70 * Vector3(0.0f, MetersToUnits(0.12f), -MetersToUnits(0.16f));
@@ -529,7 +529,7 @@ void ShadowMotion::fn_800B4328() {
  * (behaviour inferred). */
 void ShadowMotion::fn_800B42A8(IKEventArgs &args) {
     Matrix34 matrix;
-    fn_80016370(&matrix, args.field_0x0->matrix);
+    MotionMatrixToMatrix34(&matrix, args.field_0x0->matrix);
     Vector3 target;
     target = m_owner->fn_80079628(lbl_80576928);
     target += fn_8040FB08(&matrix);
@@ -1232,8 +1232,8 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
             frame.RotateX(motion->m_owner->m_rotation.x);
             frame.RotateY(motion->m_owner->m_rotation.y);
             frame.RotateZ(-40.0f * (lbl_805FAD38 / 180.0f));
-            fn_80015DBC(&record.field_0x0[0], &record.field_0x0[1], &record.field_0x0[2], &target,
-                        &frame, 1.4f, 0.5f, 1.35103f);
+            SolveThreeJointIKNegative(&record.field_0x0[0], &record.field_0x0[1],
+                                      &record.field_0x0[2], &target, &frame, 1.4f, 0.5f, 1.35103f);
         } else {
             Matrix34 frame = Matrix34::Translation(fn_8040FB08(data->matrix));
             frame *= motion->m_owner->field_0x198;
@@ -1241,19 +1241,19 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
             frame.RotateX(motion->m_owner->m_rotation.x);
             frame.RotateY(motion->m_owner->m_rotation.y);
             frame.RotateY(90.0f * (lbl_805FAD38 / 180.0f));
-            fn_80015B60(&record.field_0x0[0], &record.field_0x0[1], &record.field_0x0[2], &target,
-                        &frame, 1.4f, 0.5f, 1.35103f);
+            SolveThreeJointIKReversed(&record.field_0x0[0], &record.field_0x0[1],
+                                      &record.field_0x0[2], &target, &frame, 1.4f, 0.5f, 1.35103f);
             Matrix34 scale(lbl_805E0720);
             scale.Scale(1.0f, 1.0f, 1.2f * record.field_0xD0);
             record.field_0x0[2] *= scale;
         }
         Matrix34 current;
-        fn_80016370(&current, data->matrix);
+        MotionMatrixToMatrix34(&current, data->matrix);
         Matrix34 result = fn_8040EFA4(&current, &record.field_0x0[0], record.field_0xD0);
-        fn_800163F4(data->matrix, &result);
+        Matrix34ToMotionMatrix(data->matrix, &result);
     } else {
         Matrix34 matrix;
-        fn_80016370(&matrix, data->matrix);
+        MotionMatrixToMatrix34(&matrix, data->matrix);
         Vector3 target(motion->m_owner->field_0x24C->UnkSlot6());
         Vector3 position(fn_8040FB08(&matrix));
         fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
@@ -1263,12 +1263,12 @@ static void fn_800B23B0(_stMtnCallbackParam *data, int index) {
         direction.Normalize();
         float dot = Dot(forward, direction);
         if (dot < 0.99995f) {
-            float angle = record.field_0xD0 * fn_80015D68(dot);
+            float angle = record.field_0xD0 * SafeAcos(dot);
             Vector3 axis(Cross(forward, direction).Normalized());
             matrix = fn_80049778(axis.Normalized(), angle) * matrix;
         }
         fn_8040FA20(&matrix, position);
-        fn_800163F4(data->matrix, &matrix);
+        Matrix34ToMotionMatrix(data->matrix, &matrix);
     }
 }
 
@@ -1281,12 +1281,12 @@ static void fn_800B21A8(_stMtnCallbackParam *data, int index) {
     }
     if (record.field_0xCC) {
         Matrix34 current;
-        fn_80016370(&current, data->matrix);
+        MotionMatrixToMatrix34(&current, data->matrix);
         Matrix34 result = fn_8040EFA4(&current, &record.field_0x0[1], record.field_0xD0);
-        fn_800163F4(data->matrix, &result);
+        Matrix34ToMotionMatrix(data->matrix, &result);
     } else {
         Matrix34 matrix;
-        fn_80016370(&matrix, data->matrix);
+        MotionMatrixToMatrix34(&matrix, data->matrix);
         Vector3 target(motion->m_owner->field_0x24C->UnkSlot6());
         Vector3 position(fn_8040FB08(&matrix));
         fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
@@ -1297,13 +1297,13 @@ static void fn_800B21A8(_stMtnCallbackParam *data, int index) {
             direction.Normalize();
             float dot = Dot(forward, direction);
             if (dot < 0.99995f) {
-                float angle = record.field_0xD0 * fn_80015D68(dot);
+                float angle = record.field_0xD0 * SafeAcos(dot);
                 Vector3 axis(Cross(forward, direction).Normalized());
                 matrix = fn_80049778(axis.Normalized(), angle) * matrix;
             }
         }
         fn_8040FA20(&matrix, position);
-        fn_800163F4(data->matrix, &matrix);
+        Matrix34ToMotionMatrix(data->matrix, &matrix);
     }
 }
 
@@ -1316,13 +1316,13 @@ static void fn_800B1FB0(_stMtnCallbackParam *data, int index) {
     }
     if (record.field_0xCC) {
         Matrix34 current;
-        fn_80016370(&current, data->matrix);
+        MotionMatrixToMatrix34(&current, data->matrix);
         Matrix34 result = fn_8040EFA4(&current, &record.field_0x0[2], record.field_0xD0);
-        fn_800163F4(data->matrix, &result);
+        Matrix34ToMotionMatrix(data->matrix, &result);
     } else {
         Vector3 target(motion->m_owner->field_0x24C->UnkSlot6());
         Matrix34 matrix;
-        fn_80016370(&matrix, data->matrix);
+        MotionMatrixToMatrix34(&matrix, data->matrix);
         Vector3 position(fn_8040FB08(&matrix));
         fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
         Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
@@ -1331,12 +1331,12 @@ static void fn_800B1FB0(_stMtnCallbackParam *data, int index) {
         direction.Normalize();
         float dot = Dot(forward, direction);
         if (dot < 0.99995f) {
-            float angle = record.field_0xD0 * fn_80015D68(dot);
+            float angle = record.field_0xD0 * SafeAcos(dot);
             Vector3 axis(Cross(forward, direction).Normalized());
             matrix = fn_80049778(axis.Normalized(), angle) * matrix;
         }
         fn_8040FA20(&matrix, position);
-        fn_800163F4(data->matrix, &matrix);
+        Matrix34ToMotionMatrix(data->matrix, &matrix);
     }
 }
 
@@ -1395,7 +1395,7 @@ static void fn_800B1B1C(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     if (motion->m_owner->field_0xA8.Test(0x1F)) {
         Matrix34 matrix;
-        fn_80016370(&matrix, data->matrix);
+        MotionMatrixToMatrix34(&matrix, data->matrix);
         Vector3 position(fn_8040FB08(&matrix));
         fn_8040FA20(&matrix, lbl_805E07A0);
         if (motion->field_0x490[1].field_0xD0 > 0.0f) {
@@ -1416,7 +1416,7 @@ static void fn_800B1B1C(_stMtnCallbackParam *data) {
             matrix = fn_800B1D34(&matrix, &turn, motion->field_0x490[1].field_0xD0);
         }
         fn_8040FA20(&matrix, position);
-        fn_800163F4(data->matrix, &matrix);
+        Matrix34ToMotionMatrix(data->matrix, &matrix);
     }
 }
 
@@ -1432,7 +1432,7 @@ static void fn_800B1838(_stMtnCallbackParam *data) {
         return;
     }
     Matrix34 matrix;
-    fn_80016370(&matrix, data->matrix);
+    MotionMatrixToMatrix34(&matrix, data->matrix);
     Vector3 position(fn_8040FB08(&matrix));
     fn_8040FA20(&matrix, Vector3(0.0f, 0.0f, 0.0f));
     if (motion->field_0x490[0].field_0xD0 > 0.0f) {
@@ -1452,7 +1452,7 @@ static void fn_800B1838(_stMtnCallbackParam *data) {
         matrix = fn_800B1D34(&matrix, &turn, motion->field_0x490[0].field_0xD0);
     }
     fn_8040FA20(&matrix, position);
-    fn_800163F4(data->matrix, &matrix);
+    Matrix34ToMotionMatrix(data->matrix, &matrix);
     boost::shared_ptr<PickupCharInfo> held = motion->m_owner->fn_80073604().lock();
     Vector3 axis;
     axis = motion->m_owner->fn_80079698();
@@ -1479,23 +1479,23 @@ static void fn_800B1798(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     UnkIKRecord_800B1264 &record = motion->field_0x490[2];
     if (record.field_0xCC) {
-        fn_80015DE0(&record.field_0x0[0], &record.field_0x0[1], 1.6750001f, 2.525f,
-                    fn_8040FB08(&record.field_0x90), data->matrix);
-        fn_800163F4(data->matrix, &record.field_0x0[0]);
+        SolveTwoJointIK(&record.field_0x0[0], &record.field_0x0[1], 1.6750001f, 2.525f,
+                        fn_8040FB08(&record.field_0x90), data->matrix);
+        Matrix34ToMotionMatrix(data->matrix, &record.field_0x0[0]);
     }
 }
 
 static void fn_800B1760(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     if (motion->field_0x490[2].field_0xCC) {
-        fn_800163F4(data->matrix, &motion->field_0x490[2].field_0x0[1]);
+        Matrix34ToMotionMatrix(data->matrix, &motion->field_0x490[2].field_0x0[1]);
     }
 }
 
 static void fn_800B1728(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     if (motion->field_0x490[2].field_0xCC) {
-        fn_800163F4(data->matrix, &motion->field_0x490[2].field_0x90);
+        Matrix34ToMotionMatrix(data->matrix, &motion->field_0x490[2].field_0x90);
     }
 }
 
@@ -1503,23 +1503,23 @@ static void fn_800B16B8(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     UnkIKRecord_800B1264 &record = motion->field_0x490[3];
     if (record.field_0xCC) {
-        fn_80015DE0(&record.field_0x0[0], &record.field_0x0[1], 1.6750001f, 2.525f,
-                    fn_8040FB08(&record.field_0x90), data->matrix);
-        fn_800163F4(data->matrix, &record.field_0x0[0]);
+        SolveTwoJointIK(&record.field_0x0[0], &record.field_0x0[1], 1.6750001f, 2.525f,
+                        fn_8040FB08(&record.field_0x90), data->matrix);
+        Matrix34ToMotionMatrix(data->matrix, &record.field_0x0[0]);
     }
 }
 
 static void fn_800B1680(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     if (motion->field_0x490[3].field_0xCC) {
-        fn_800163F4(data->matrix, &motion->field_0x490[3].field_0x0[1]);
+        Matrix34ToMotionMatrix(data->matrix, &motion->field_0x490[3].field_0x0[1]);
     }
 }
 
 static void fn_800B1648(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     if (motion->field_0x490[3].field_0xCC) {
-        fn_800163F4(data->matrix, &motion->field_0x490[3].field_0x90);
+        Matrix34ToMotionMatrix(data->matrix, &motion->field_0x490[3].field_0x90);
     }
 }
 
@@ -1534,7 +1534,7 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     Vector2 angles(0.0f, 0.0f);
     Matrix34 matrix;
-    fn_80016370(&matrix, data->matrix);
+    MotionMatrixToMatrix34(&matrix, data->matrix);
     Quat target;
     float rate;
     if (motion->field_0x60.Test(1) && motion->m_owner->field_0x24C->UnkSlot2()) {
@@ -1564,7 +1564,7 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
     Vector3 goal(0.0f, 0.0f, -1.0f);
     goal = RotateX(goal, angles.x);
     goal = RotateY(goal, angles.y);
-    float angle = fn_80015D68(Dot(back, goal));
+    float angle = SafeAcos(Dot(back, goal));
     rate *= dt;
     float t;
     if (angle >= rate) {
@@ -1577,7 +1577,7 @@ void UnkRotation_800B1618::fn_800B1308(_stMtnCallbackParam *data, float dt) {
     }
     field_0x0 = Quat::Slerp(field_0x0, target, t);
     matrix.Rotate(field_0x0);
-    fn_800163F4(data->matrix, &matrix);
+    Matrix34ToMotionMatrix(data->matrix, &matrix);
 }
 
 UnkIKRecord_800B1264::UnkIKRecord_800B1264() {

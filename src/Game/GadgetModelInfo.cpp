@@ -13,7 +13,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/ClumpUtility.h"
 #include "Game/MotionBinding.h"
-#include "Game/fn_80015B60.h"
+#include "Game/MotionUtility.h"
 #include "Game/LandManager.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
@@ -339,7 +339,7 @@ void GadgetModelInfo::fn_801633DC(const Matrix34 *matrix) {
     for (std::list<UnkModelMotionData>::iterator it = field_0x58.begin(); it != field_0x58.end();
          ++it) {
         Matrix34 motionMatrix;
-        fn_80016414(&motionMatrix, &transform);
+        RwMatrixToMotionMatrix(&motionMatrix, &transform);
         stMtnSetMatrix(it->field_0x4.get(), &motionMatrix);
     }
 }

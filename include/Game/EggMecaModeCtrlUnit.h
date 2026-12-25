@@ -13,7 +13,7 @@
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_80015B60.h"
+#include "Game/MotionUtility.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/SharedConstants.h"
@@ -167,10 +167,10 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
         RwMatrix matrix;
         MotionTransform *transform =
             stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, EggMecaCtrlUnit::NODE_LASER0);
-        fn_80016390(&matrix, &transform->matrix);
+        MotionMatrixToRwMatrix(&matrix, &transform->matrix);
         Vector3 midpoint(fn_800169F8(&matrix.pos));
         transform = stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, EggMecaCtrlUnit::NODE_LASER1);
-        fn_80016390(&matrix, &transform->matrix);
+        MotionMatrixToRwMatrix(&matrix, &transform->matrix);
         midpoint += fn_800169F8(&matrix.pos);
         midpoint *= 0.5f;
         Sonicteam::System::Geometry::Line segment(midpoint, m_eggMecaParam->m_targetPosition);
@@ -914,7 +914,7 @@ class EggMecaModeCtrlUnit_BELOW_HALF : public EggMecaCtrlUnit {
                 RwMatrix matrix;
                 MotionTransform *transform =
                     stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, 0xD48);
-                fn_80016390(&matrix, &transform->matrix);
+                MotionMatrixToRwMatrix(&matrix, &transform->matrix);
                 m_eggMecaParam->m_charInfo->m_position.x = matrix.pos.x;
                 m_eggMecaParam->m_charInfo->m_position.y = 0.0f;
                 m_eggMecaParam->m_charInfo->m_position.z = matrix.pos.z;
@@ -966,7 +966,7 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
         if (effect) {
             Matrix34 matrix;
             MotionTransform *transform = stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, 40);
-            fn_80016370(&matrix, &transform->matrix);
+            MotionMatrixToMatrix34(&matrix, &transform->matrix);
             effect->SetBaseMatrix(matrix);
             effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }

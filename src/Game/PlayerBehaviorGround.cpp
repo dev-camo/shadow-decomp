@@ -15,8 +15,8 @@
 #include "Game/SoundBase.h"
 #include "Game/WeaponBase.h"
 #include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_80015B60.h"
-#include "Game/fn_80015D68.h"
+#include "Game/MotionUtility.h"
+#include "Game/SafeAcos.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
 #include <cmath>
@@ -246,7 +246,7 @@ void Ground::fn_800831D8(float dt) {
         }
 
         float targetAccel = m_accelMin + blend * (m_accelMax - m_accelMin);
-        m_inputDifference = fn_80015D68(alignment);
+        m_inputDifference = SafeAcos(alignment);
 
         alignment *= alignment;
         alignment *= alignment;

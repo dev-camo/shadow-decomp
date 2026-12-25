@@ -13,7 +13,7 @@
 #include "Game/HeavyDogCtrlUnit.h"
 #include "Game/HeavyDogVarParam.h"
 #include "Game/EnemyDispCommon.h"
-#include "Game/fn_80015B60.h"
+#include "Game/MotionUtility.h"
 #include "Game/MotionBinding.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
@@ -397,10 +397,12 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
     if (m_heavyDogParam->field_0x144[m_index].field_0x1) {
         m_heavyDogParam->field_0x144[m_index].field_0x0 = 0;
         Matrix34 matrix;
-        fn_80016370(&matrix, &stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, m_node)->matrix);
+        MotionMatrixToMatrix34(&matrix,
+                               &stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, m_node)->matrix);
         Vector3 position(fn_8040FB08(&matrix));
         UnkRotation3 rotation = fn_80410204(Quat::FromMatrix(matrix), 0);
-        fn_80016370(&matrix, &stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010)->matrix);
+        MotionMatrixToMatrix34(&matrix,
+                               &stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010)->matrix);
         Vector3 away(position - fn_8040FB08(&matrix));
         away = away.Normalized() * 20.0f;
         fn_80221BA8(position, rotation, away, 0x13, m_heavyDogParam->m_params.field_0x58);
@@ -424,7 +426,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
     if (m_aimed && m_loaded) {
         MotionTransform *barrel = stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, m_node + 1);
         Matrix34 matrix;
-        fn_80016370(&matrix, &barrel->matrix);
+        MotionMatrixToMatrix34(&matrix, &barrel->matrix);
         matrix.RotateX(lbl_805FAD38);
         Vector3 offset(0.0f, 0.0f, 0.0f);
         offset = matrix * offset;
@@ -521,7 +523,7 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_8023357C(AttackCallbackParam &param) {
  * field_0x4 gets the node's heading in the frame of node 4010, wrapped into [-pi, pi]. */
 void HeavyDogCtrlUnit_RocketLauncher::fn_803365D4(_stMtnCallbackParam &param) {
     Matrix34 matrix;
-    fn_80016370(&matrix, param.matrix);
+    MotionMatrixToMatrix34(&matrix, param.matrix);
     Vector3 position(fn_8040FB08(&matrix));
 
     //! @bug The constructor registers this callback even when it leaves m_index at -1, and the
@@ -538,7 +540,7 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_803365D4(_stMtnCallbackParam &param) {
             effect->SetBasePosition(position);
         }
         matrix.Scale(0.0f, 0.0f, 0.0f);
-        fn_800163F4(param.matrix, &matrix);
+        Matrix34ToMotionMatrix(param.matrix, &matrix);
         return;
     }
 
@@ -566,7 +568,7 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_803365D4(_stMtnCallbackParam &param) {
             }
         }
         matrix.RotateX(m_aimAngle);
-        fn_800163F4(param.matrix, &matrix);
+        Matrix34ToMotionMatrix(param.matrix, &matrix);
     } else if (m_aiming) {
         m_aimed = 1;
     }
@@ -577,7 +579,7 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_803365D4(_stMtnCallbackParam &param) {
 
     MotionTransform *body = stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010);
     if (body != 0) {
-        fn_80016370(&matrix, &body->matrix);
+        MotionMatrixToMatrix34(&matrix, &body->matrix);
         position = matrix.Inverse() * position;
         m_heavyDogParam->field_0x144[m_index].field_0x4 = std::atan2(-position.x, -position.z);
         while (fn_8000A980(m_heavyDogParam->field_0x144[m_index].field_0x4) > lbl_805FAD38) {
@@ -640,11 +642,11 @@ bool HeavyDogCtrlUnit_Engine::Update(float arg) {
 void HeavyDogCtrlUnit_Engine::fn_8024B33C(_stMtnCallbackParam &param) {
     if (m_heavyDogParam->field_0x1A) {
         Matrix34 matrix;
-        fn_80016370(&matrix, param.matrix);
+        MotionMatrixToMatrix34(&matrix, param.matrix);
         m_position = fn_8040FB08(&matrix);
         matrix = lbl_805E0720;
         matrix.Translate(m_position);
-        fn_800163F4(param.matrix, &matrix);
+        Matrix34ToMotionMatrix(param.matrix, &matrix);
     }
 }
 
@@ -656,7 +658,7 @@ void HeavyDogCtrlUnit_Engine::fn_8024B33C(_stMtnCallbackParam &param) {
  * lets the exhaust callbacks show their effects) while it does. */
 void HeavyDogCtrlUnit_Engine::fn_8024B128(_stMtnCallbackParam &param) {
     Matrix34 matrix;
-    fn_80016370(&matrix, param.matrix);
+    MotionMatrixToMatrix34(&matrix, param.matrix);
     Vector3 nodePosition(fn_8040FB08(&matrix));
     Vector3 offset(nodePosition - m_position);
     Vector3 bossAcceleration(m_heavyDogParam->field_0x128);
@@ -691,14 +693,14 @@ void HeavyDogCtrlUnit_Engine::fn_8024B128(_stMtnCallbackParam &param) {
         m_angularSpeed = 0.0f;
     }
     matrix.RotateX(m_angle);
-    fn_800163F4(param.matrix, &matrix);
+    Matrix34ToMotionMatrix(param.matrix, &matrix);
 }
 
 /* Motion callback of nodes m_node + 10 to + 12: keeps effect 0xE of the variables' launch info
  * (m_effects[0] to [2]) on the node, creating it when needed. */
 void HeavyDogCtrlUnit_Engine::fn_8024AFD4(_stMtnCallbackParam &param) {
     Matrix34 matrix;
-    fn_80016370(&matrix, param.matrix);
+    MotionMatrixToMatrix34(&matrix, param.matrix);
     boost::weak_ptr<EffectElement> &slot = m_effects[param.nodeId % 10];
     boost::shared_ptr<EffectElement> effect = slot.lock();
     if (effect) {
@@ -719,7 +721,7 @@ void HeavyDogCtrlUnit_Engine::fn_8024AFD4(_stMtnCallbackParam &param) {
  * once m_flag is clear. */
 void HeavyDogCtrlUnit_Engine::fn_8024AE34(_stMtnCallbackParam &param) {
     Matrix34 matrix;
-    fn_80016370(&matrix, param.matrix);
+    MotionMatrixToMatrix34(&matrix, param.matrix);
     boost::weak_ptr<EffectElement> &slot = m_effects[param.nodeId % 10 + 3];
     boost::shared_ptr<EffectElement> effect = slot.lock();
     if (effect) {
@@ -907,7 +909,7 @@ bool HeavyDogCtrlUnit_DispCanopy::Update(float arg) {
     }
     MotionTransform *body = stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010);
     RwMatrix *modelling = &m_frame->modelling;
-    fn_80016390(modelling, &body->matrix);
+    MotionMatrixToRwMatrix(modelling, &body->matrix);
     modelling->pos.x += m_heavyDogParam->field_0x48.x;
     modelling->pos.y += m_heavyDogParam->field_0x48.y;
     modelling->pos.z += m_heavyDogParam->field_0x48.z;
@@ -999,7 +1001,7 @@ bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
 
     MotionTransform *body = stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010);
     RwMatrix *modelling = &m_frame->modelling;
-    fn_80016390(modelling, &body->matrix);
+    MotionMatrixToRwMatrix(modelling, &body->matrix);
     Vector3 position(modelling->pos.x, modelling->pos.y, modelling->pos.z);
     modelling->pos.x += m_heavyDogParam->field_0x48.x;
     modelling->pos.y += m_heavyDogParam->field_0x48.y;

@@ -11,7 +11,7 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/EnemyDispCommon.h"
 #include "Game/MotionBinding.h"
-#include "Game/fn_80015B60.h"
+#include "Game/MotionUtility.h"
 #include "Game/ClumpUtility.h"
 #include "Game/MaterialParam.h"
 #include "Game/LandManager.h"
@@ -826,7 +826,7 @@ bool BlackDoomCtrlUnit_DispEye::Update(float arg) {
     }
     MotionTransform *transform = stMtnGetNodeTransform(m_blackDoomParam->field_0x3C, 30);
     RwMatrix *matrix = &m_frame->modelling;
-    fn_80016390(matrix, &transform->matrix);
+    MotionMatrixToRwMatrix(matrix, &transform->matrix);
     matrix->pos.x += m_blackDoomParam->field_0x48.x;
     matrix->pos.y += m_blackDoomParam->field_0x48.y;
     matrix->pos.z += m_blackDoomParam->field_0x48.z;

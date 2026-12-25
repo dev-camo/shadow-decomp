@@ -7,6 +7,7 @@
 #include "Game/HeavyDog0510CtrlUnit.h"
 #include "Game/HeavyDog0510VarParam.h"
 #include "Game/HeavyDogCtrlUnit.h"
+#include "Game/MotionUtility.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
@@ -108,7 +109,7 @@ class HeavyDog0510ModeCtrlUnit_CHASE : public HeavyDog0510CtrlUnit {
                 MotionTransform *transform =
                     stMtnGetNodeTransform(m_heavyDog0510Param->field_0x3C, 0x1194);
 
-                fn_80016370(&matrix, &transform->matrix);
+                MotionMatrixToMatrix34(&matrix, &transform->matrix);
                 Vector3 position(fn_8040FB08(&matrix));
                 Vector3 velocity(lbl_805E07A0 - m_heavyDog0510Param->m_charInfo->m_position);
                 velocity.y = 0.0f;
@@ -185,7 +186,7 @@ class HeavyDog0510ModeCtrlUnit_ESCAPE : public HeavyDog0510CtrlUnit {
                 MotionTransform *transform =
                     stMtnGetNodeTransform(m_heavyDog0510Param->field_0x3C, 0x1194);
 
-                fn_80016370(&matrix, &transform->matrix);
+                MotionMatrixToMatrix34(&matrix, &transform->matrix);
                 Vector3 position(fn_8040FB08(&matrix));
                 Vector3 velocity(lbl_805E07A0 - m_heavyDog0510Param->m_charInfo->m_position);
                 velocity.y = 0.0f;
@@ -429,18 +430,19 @@ class HeavyDog0510ModeCtrlUnit_ATK_MINE : public HeavyDog0510CtrlUnit {
     HeavyDog0510ModeCtrlUnit_ATK_MINE(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
         /* Creates a HeavyDog0510CtrlUnit_Bomb and hands it to AddCtrlUnit (as null when the
-         * allocation fails). Its position is the translation of the matrix that fn_80016370 makes
-         * from the transform of node 0x1194 of the boss's motion. Its velocity (name inferred) is
-         * the direction from the boss's position to the origin without the y component, normalised
-         * by Vector3::Normalized and scaled by field_0x1E8, plus (field_0x1EC times a random
-         * factor, 0, 0) turned about the y axis by pi times another random factor (behaviour
-         * inferred). HeavyDog0510ModeCtrlUnit_CHASE and HeavyDog0510ModeCtrlUnit_ESCAPE repeat
-         * these statements: an inline function holding them is not expanded, as it calls other
-         * inline functions, whereas the original has the code in place in all three functions. */
+         * allocation fails). Its position is the translation of the matrix that
+         * MotionMatrixToMatrix34 makes from the transform of node 0x1194 of the boss's motion. Its
+         * velocity (name inferred) is the direction from the boss's position to the origin without
+         * the y component, normalised by Vector3::Normalized and scaled by field_0x1E8, plus
+         * (field_0x1EC times a random factor, 0, 0) turned about the y axis by pi times another
+         * random factor (behaviour inferred). HeavyDog0510ModeCtrlUnit_CHASE and
+         * HeavyDog0510ModeCtrlUnit_ESCAPE repeat these statements: an inline function holding them
+         * is not expanded, as it calls other inline functions, whereas the original has the code in
+         * place in all three functions. */
         Matrix34 matrix;
         MotionTransform *transform = stMtnGetNodeTransform(m_heavyDog0510Param->field_0x3C, 0x1194);
 
-        fn_80016370(&matrix, &transform->matrix);
+        MotionMatrixToMatrix34(&matrix, &transform->matrix);
         Vector3 position(fn_8040FB08(&matrix));
         Vector3 velocity(lbl_805E07A0 - m_heavyDog0510Param->m_charInfo->m_position);
         velocity.y = 0.0f;

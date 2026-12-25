@@ -14,7 +14,7 @@
 #include "Game/EggMecaVarParam.h"
 #include "Game/EnemyDispCommon.h"
 #include "Game/ExternalCameraRequest.h"
-#include "Game/fn_80015B60.h"
+#include "Game/MotionUtility.h"
 #include "Game/MotionBinding.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
@@ -394,8 +394,9 @@ bool EggMecaCtrlUnit_DispCanopy::Update(float arg) {
     if (m_eggMecaParam->field_0x3C == 0 || m_frame == 0 || m_clump == 0) {
         return false;
     }
-    fn_80016390(&m_frame->modelling,
-                &stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, NODE_COCKPIT)->matrix);
+    MotionMatrixToRwMatrix(
+        &m_frame->modelling,
+        &stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, NODE_COCKPIT)->matrix);
     RwFrameUpdateObjects(m_frame);
     return false;
 }
@@ -440,8 +441,9 @@ bool EggMecaCtrlUnit_DispEggman::Update(float arg) {
     if (m_eggMecaParam->field_0x3C == 0 || m_frame == 0 || m_clump == 0) {
         return false;
     }
-    fn_80016390(&m_frame->modelling,
-                &stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, NODE_COCKPIT)->matrix);
+    MotionMatrixToRwMatrix(
+        &m_frame->modelling,
+        &stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, NODE_COCKPIT)->matrix);
     RwFrameUpdateObjects(m_frame);
     return false;
 }
@@ -473,7 +475,7 @@ bool EggMecaCtrlUnit_DispEye::Update(float arg) {
  * from the body). */
 void EggMecaCtrlUnit_DispEye::OnMotionNode(_stMtnCallbackParam &param) {
     Matrix34 matrix;
-    fn_80016370(&matrix, param.matrix);
+    MotionMatrixToMatrix34(&matrix, param.matrix);
 
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
@@ -649,7 +651,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                         Matrix34 matrix;
                         MotionTransform *transform =
                             stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, NODE_IRON_BALL);
-                        fn_80016370(&matrix, &transform->matrix);
+                        MotionMatrixToMatrix34(&matrix, &transform->matrix);
                         effect->SetBaseMatrix(matrix);
                         effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
                     }
@@ -688,11 +690,11 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
         MotionTransform *transform =
             stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, NODE_IRON_BALL);
         RwMatrix *matrix = &m_frame->modelling;
-        fn_80016390(matrix, &transform->matrix);
+        MotionMatrixToRwMatrix(matrix, &transform->matrix);
         RwFrameUpdateObjects(m_frame);
         if (m_auraFrame != 0) {
             matrix = &m_auraFrame->modelling;
-            fn_80016390(matrix, &transform->matrix);
+            MotionMatrixToRwMatrix(matrix, &transform->matrix);
             RwFrameUpdateObjects(m_auraFrame);
         }
         m_eggMecaParam->m_ironBallPosition = fn_800169F8(&matrix->pos);
@@ -876,7 +878,7 @@ void EggMecaCtrlUnit_Laser::UpdateOrigin() {
     RwMatrix matrix;
     MotionTransform *transform =
         stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, m_index == 0 ? NODE_LASER0 : NODE_LASER1);
-    fn_80016390(&matrix, &transform->matrix);
+    MotionMatrixToRwMatrix(&matrix, &transform->matrix);
     m_origin = fn_800169F8(&matrix.pos);
 }
 
@@ -1242,7 +1244,7 @@ bool EggMecaCtrlUnit_RollUpper::Update(float arg) {
 
 void EggMecaCtrlUnit_RollUpper::OnMotionNode(_stMtnCallbackParam &param) {
     Matrix34 matrix;
-    fn_80016370(&matrix, param.matrix);
+    MotionMatrixToMatrix34(&matrix, param.matrix);
     if (m_eggMecaParam->m_rollingUpper) {
         IntegrateAngle(m_angle, m_angularVelocity, m_eggMecaParam->m_params.rollAcceleration,
                        m_eggMecaParam->m_params.rollDrag, m_duration);
@@ -1258,7 +1260,7 @@ void EggMecaCtrlUnit_RollUpper::OnMotionNode(_stMtnCallbackParam &param) {
         }
     }
     matrix.RotateY(m_angle);
-    fn_800163F4(param.matrix, &matrix);
+    Matrix34ToMotionMatrix(param.matrix, &matrix);
 
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {

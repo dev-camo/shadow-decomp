@@ -25,6 +25,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
+#include "Game/MotionUtility.h"
 #include "Game/PlayerCommands.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkParamCursor_800CBC20.h"
@@ -378,7 +379,7 @@ static void CopyNodePosition(_stMtnCallbackParam *data) {
 static void StretchChaosArm(_stMtnCallbackParam *data) {
     BkChaos *chaos = static_cast<BkChaos *>(data->argument);
     Matrix34 node;
-    fn_80016370(&node, data->matrix);
+    MotionMatrixToMatrix34(&node, data->matrix);
     float targetScale = 1.0f;
     Vector2 angles(0.0f, 0.0f);
     Vector3 offset(chaos->Enemy::field_0x6C - *fn_8017C690(chaos));
@@ -442,7 +443,7 @@ static void StretchChaosArm(_stMtnCallbackParam *data) {
     fn_8001E070(&turn, &chaos->m_armRotations[armIndex], 1);
     turn.Scale(1.0f, 1.0f, chaos->m_armScales[armIndex]);
     node *= turn;
-    fn_800163F4(data->matrix, &node);
+    Matrix34ToMotionMatrix(data->matrix, &node);
 }
 
 /* Registers the body and chibi drop UV animations of the enemy's resources under their names. */

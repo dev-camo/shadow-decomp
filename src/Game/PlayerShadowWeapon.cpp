@@ -14,6 +14,7 @@
 #include "Game/PlayerTargetBase.h"
 #include "Game/SharedConstants.h"
 #include "Game/MotionControl.h"
+#include "Game/MotionUtility.h"
 #include "boost/bind.hpp"
 #include "Game/PlayerOption.h"
 #include "Game/AudioManager.h"
@@ -368,7 +369,7 @@ void ShadowWeapon::ReleaseWeapon() {
 
 void ShadowWeapon::fn_8023A000(IKEventArgs &args) {
     Matrix34 matrix;
-    fn_80016370(&matrix, args.field_0x0->matrix);
+    MotionMatrixToMatrix34(&matrix, args.field_0x0->matrix);
 
     float angle = m_gripAngle * (lbl_805FAD38 / 180.0f);
     Vector3 position;

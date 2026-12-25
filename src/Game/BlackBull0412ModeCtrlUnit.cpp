@@ -11,6 +11,7 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
+#include "Game/MotionUtility.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
@@ -57,7 +58,7 @@ bool BlackBull0412ModeCtrlUnit_START::Update(float arg) {
  * matrix, then switches to the other probe. */
 void BlackBull0412ModeCtrlUnit_ATK_CHARGE::fn_803365D4(_stMtnCallbackParam &param) {
     Matrix34 matrix;
-    fn_80016370(&matrix, param.matrix);
+    MotionMatrixToMatrix34(&matrix, param.matrix);
     if (m_probeIndex == 0) {
         matrix.Translate(m_blackBull0412Param->field_0x188.field_0x10);
     } else {
@@ -180,7 +181,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE::Update(float arg) {
         fn_804114D0(&translation,
                     &stMtnGetNodeTransform(m_blackBull0412Param->field_0x3C, 5030)->matrix);
         Vector3 position;
-        fn_80016350(&position, &translation);
+        MotionVectorToVector3(&position, &translation);
         Vector3 velocity(0.0f, -1.0f, 0.0f);
         velocity *= m_blackBull0412Param->m_params.field_0x5C;
         m_blackBull0412Param->AddCtrlUnit(
@@ -210,7 +211,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
         fn_804114D0(&translation,
                     &stMtnGetNodeTransform(m_blackBull0412Param->field_0x3C, 5030)->matrix);
         Vector3 position;
-        fn_80016350(&position, &translation);
+        MotionVectorToVector3(&position, &translation);
         m_blackBull0412Param->AddCtrlUnit(
             new BlackBullCtrlUnit_WaveRingFire(m_blackBull0412Param, &position, 0));
         field_0x10++;
@@ -252,7 +253,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_BREATH::Update(float arg) {
         Vector3 translation;
         fn_804114D0(&translation, &transform->matrix);
         Vector3 position;
-        fn_80016350(&position, &translation);
+        MotionVectorToVector3(&position, &translation);
         Vector3 velocity(transform->matrix.values[0][2], transform->matrix.values[1][2],
                          transform->matrix.values[2][2]);
         velocity = -velocity;

@@ -7,6 +7,7 @@
 #include "Game/HeavyDog0410CtrlUnit.h"
 #include "Game/HeavyDogCtrlUnit.h"
 #include "Game/HeavyDogVarParam.h"
+#include "Game/MotionUtility.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
@@ -213,10 +214,10 @@ class HeavyDog0410ModeCtrlUnit_ATK_MINE : public HeavyDog0410CtrlUnit {
          * before field_0x11C is added. */
         Matrix34 matrix;
         MotionTransform *transform = stMtnGetNodeTransform(m_heavyDog0410Param->field_0x3C, 4500);
-        fn_80016370(&matrix, &transform->matrix);
+        MotionMatrixToMatrix34(&matrix, &transform->matrix);
         Vector3 nodePosition4500 = fn_8040FB08(&matrix);
         transform = stMtnGetNodeTransform(m_heavyDog0410Param->field_0x3C, 4010);
-        fn_80016370(&matrix, &transform->matrix);
+        MotionMatrixToMatrix34(&matrix, &transform->matrix);
         Vector3 nodePosition4010 = fn_8040FB08(&matrix);
         Vector3 minePoint = m_heavyDog0410Param->field_0x194 - nodePosition4010;
         minePoint = minePoint.Normalized() * m_heavyDog0410Param->field_0x1DC + nodePosition4010;

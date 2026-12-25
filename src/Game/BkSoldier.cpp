@@ -34,6 +34,7 @@
 #include "Game/EnemyRender.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/MotionControl.h"
+#include "Game/MotionUtility.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_random.h"
 #include "Game/EnemyShield.h"
@@ -181,7 +182,7 @@ float fn_8018F860(Enemy *enemy) {
 static void fn_8018F630(_stMtnCallbackParam *data) {
     BkSoldierBase *soldier = static_cast<BkSoldierBase *>(data->argument);
     Matrix34 node;
-    fn_80016370(&node, data->matrix);
+    MotionMatrixToMatrix34(&node, data->matrix);
     Vector3 position(fn_8040FB08(&node));
     Vector2 angles(0.0f, 0.0f);
     Matrix34 body;
@@ -215,7 +216,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
     turn *= body.Inverse();
     node = turn * node;
     fn_8040FA20(&node, position);
-    fn_800163F4(data->matrix, &node);
+    Matrix34ToMotionMatrix(data->matrix, &node);
 }
 #include "Game/ResourceManager.h"
 #include "Game/TaskManager.h"
