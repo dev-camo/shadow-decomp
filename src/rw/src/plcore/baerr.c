@@ -16,46 +16,46 @@ CHECK_SIZEOF(rwErrorGlobals, 0x8);
 static RwModuleInfo errorModule;
 
 /* Opens the error module with its globals at offset, with no error pending */
-void *_rwErrorOpen(void *instance, RwInt32 offset, RwInt32 size) {
+void *_rwErrorOpen(void *object, RwInt32 offset, RwInt32 size) {
     errorModule.globalsOffset = offset;
     errorModule.numInstances++;
     RWERRORGLOBAL(errEr.pluginID) = 0;
     RWERRORGLOBAL(errEr.errorCode) = E_RW_NOERROR;
-    return instance;
+    return object;
 }
 
-void *_rwErrorClose(void *instance, RwInt32 offset, RwInt32 size) {
+void *_rwErrorClose(void *object, RwInt32 offset, RwInt32 size) {
     errorModule.numInstances--;
-    return instance;
+    return object;
 }
 
 /* Sets the pending error, unless one is pending already; core errors (with the top bit of their
  * code set) are kept without a plugin */
-RwError *RwErrorSet(const RwError *error) {
+RwError *RwErrorSet(const RwError *code) {
     if (RWERRORGLOBAL(errEr.pluginID) == 0 && RWERRORGLOBAL(errEr.errorCode) == E_RW_NOERROR) {
-        if (error->errorCode & 0x80000000) {
+        if (code->errorCode & 0x80000000) {
             RWERRORGLOBAL(errEr.pluginID) = 0;
         } else {
-            RWERRORGLOBAL(errEr.pluginID) = error->pluginID;
+            RWERRORGLOBAL(errEr.pluginID) = code->pluginID;
         }
-        RWERRORGLOBAL(errEr.errorCode) = error->errorCode;
+        RWERRORGLOBAL(errEr.errorCode) = code->errorCode;
     }
-    return (RwError *)error;
+    return (RwError *)code;
 }
 
 /* Takes the pending error, leaving none pending */
-RwError *RwErrorGet(RwError *error) {
-    *error = RWERRORGLOBAL(errEr);
+RwError *RwErrorGet(RwError *code) {
+    *code = RWERRORGLOBAL(errEr);
     RWERRORGLOBAL(errEr.pluginID) = 0;
     RWERRORGLOBAL(errEr.errorCode) = E_RW_NOERROR;
-    return error;
+    return code;
 }
 
 /* Forms an error code; the arguments after it describe the error and are not kept */
 RwInt32 _rwerror(RwInt32 code, ...) {
-    va_list args;
+    va_list ap;
 
-    va_start(args, code);
-    va_end(args);
+    va_start(ap, code);
+    va_end(ap);
     return code;
 }

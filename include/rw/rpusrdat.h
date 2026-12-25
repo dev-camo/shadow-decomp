@@ -42,7 +42,7 @@ CHECK_SIZEOF(RpUserDataList, 0x8);
 /* object accessors (inferred) */
 /* the number of arrays with data */
 RwInt32 RpGeometryGetUserDataArrayCount(const RpGeometry *geometry);
-RpUserDataArray *RpGeometryGetUserDataArray(const RpGeometry *geometry, RwInt32 index);
+RpUserDataArray *RpGeometryGetUserDataArray(const RpGeometry *geometry, RwInt32 data);
 RwInt32 fn_80452C04(RpWorldSector *sector); /* the number of arrays with data */
 RpUserDataArray *fn_80452C4C(RpWorldSector *sector, RwInt32 index);
 

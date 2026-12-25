@@ -22,18 +22,19 @@ RwRaster *RwRasterSetFromImage(RwRaster *raster, RwImage *image) {
     return NULL;
 }
 
-RwImage *RwImageFindRasterFormat(RwImage *image, RwInt32 rasterType, RwInt32 *width,
-                                 RwInt32 *height, RwInt32 *depth, RwInt32 *format) {
-    RwRaster raster;
+RwImage *RwImageFindRasterFormat(RwImage *ipImage, RwInt32 nRasterType, RwInt32 *npWidth,
+                                 RwInt32 *npHeight, RwInt32 *npDepth, RwInt32 *npFormat) {
+    RwRaster rRaster;
 
-    if (!RwEngineInstance->stdFunc[rwSTANDARDIMAGEFINDRASTERFORMAT](&raster, image, rasterType)) {
+    if (!RwEngineInstance->stdFunc[rwSTANDARDIMAGEFINDRASTERFORMAT](&rRaster, ipImage,
+                                                                    nRasterType)) {
         return NULL;
     }
-    /* cppcheck-suppress uninitvar ; _rwDlImageFindRasterFormat fills raster before it returns
+    /* cppcheck-suppress uninitvar ; _rwDlImageFindRasterFormat fills rRaster before it returns
      * TRUE */
-    *format = (raster.cFormat << 8) | raster.cType;
-    *width = raster.width;
-    *height = raster.height;
-    *depth = raster.depth;
-    return image;
+    *npFormat = (rRaster.cFormat << 8) | rRaster.cType;
+    *npWidth = rRaster.width;
+    *npHeight = rRaster.height;
+    *npDepth = rRaster.depth;
+    return ipImage;
 }

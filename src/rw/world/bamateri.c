@@ -41,38 +41,35 @@ static RwUInt32 lastSeenRightsPluginId;
 static RwUInt32 lastSeenExtraData; /* material pipeline plugin data */
 
 /* material rights stream read */
-RwStream *_rpReadMaterialRights(RwStream *stream, RwInt32 length, void *object, RwInt32 offset,
+RwStream *_rpReadMaterialRights(RwStream *s, RwInt32 len, void *object, RwInt32 offset,
                                 RwInt32 size) {
-    if (RwStreamReadInt32(stream, (RwInt32 *)&lastSeenRightsPluginId, sizeof(RwInt32)) == NULL) {
+    if (RwStreamReadInt32(s, (RwInt32 *)&lastSeenRightsPluginId, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (length == 8 &&
-        RwStreamReadInt32(stream, (RwInt32 *)&lastSeenExtraData, sizeof(RwInt32)) == NULL) {
+    if (len == 8 && RwStreamReadInt32(s, (RwInt32 *)&lastSeenExtraData, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    return stream;
+    return s;
 }
 
 /* material rights stream write */
-RwStream *_rpWriteMaterialRights(RwStream *stream, RwInt32 length, const void *object,
-                                 RwInt32 offset, RwInt32 size) {
-    const RpMaterial *material = object;
+RwStream *_rpWriteMaterialRights(RwStream *s, RwInt32 length, const void *obj, RwInt32 offset,
+                                 RwInt32 size) {
+    const RpMaterial *mat = obj;
 
-    if (RwStreamWriteInt32(stream, (RwInt32 *)&material->pipeline->pluginId, sizeof(RwInt32)) ==
-        NULL) {
+    if (RwStreamWriteInt32(s, (RwInt32 *)&mat->pipeline->pluginId, sizeof(RwInt32)) == NULL) {
         return NULL;
     }
-    if (RwStreamWriteInt32(stream, (RwInt32 *)&material->pipeline->pluginData, sizeof(RwInt32)) !=
-        NULL) {
-        return stream;
+    if (RwStreamWriteInt32(s, (RwInt32 *)&mat->pipeline->pluginData, sizeof(RwInt32)) != NULL) {
+        return s;
     }
     return NULL;
 }
 
 /* material rights stream size: only for a pipeline that a plugin owns */
-RwInt32 _rpSizeMaterialRights(const void *object, RwInt32 offset, RwInt32 size) {
-    const RpMaterial *material = object;
-    const RxPipeline *pipeline = material->pipeline;
+RwInt32 _rpSizeMaterialRights(const void *obj, RwInt32 offset, RwInt32 size) {
+    const RpMaterial *mat = obj;
+    const RxPipeline *pipeline = mat->pipeline;
 
     if (pipeline != NULL && pipeline->pluginId != 0) {
         return 8;
@@ -107,17 +104,17 @@ void *_rpMaterialClose(void *instance, RwInt32 offset, RwInt32 size) {
 RpMaterial *RpMaterialCreate(void) {
     RpMaterial *material =
         RwFreeListAlloc(MATERIALGLOBAL(materialFreeList), rwMEMHINTDUR_EVENT | rwID_MATERIAL);
-    RwRGBA white;
+    RwRGBA color;
 
     if (material == NULL) {
         return NULL;
     }
     material->refCount = 1;
-    white.red = 255;
-    white.green = 255;
-    white.blue = 255;
-    white.alpha = 255;
-    material->color = white;
+    color.red = 255;
+    color.green = 255;
+    color.blue = 255;
+    color.alpha = 255;
+    material->color = color;
     material->texture = NULL;
     material->pipeline = NULL;
     material->surfaceProps = defaultSurfaceProperties;
@@ -151,48 +148,48 @@ RpMaterial *RpMaterialSetTexture(RpMaterial *material, RwTexture *texture) {
 
 /* plugin registration with materials */
 RwInt32 RpMaterialRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
-                                 RwPluginObjectConstructor constructor,
-                                 RwPluginObjectDestructor destructor, RwPluginObjectCopy copy) {
-    return _rwPluginRegistryAddPlugin(&materialTKList, size, pluginID, constructor, destructor,
-                                      copy);
+                                 RwPluginObjectConstructor constructCB,
+                                 RwPluginObjectDestructor destructCB, RwPluginObjectCopy copyCB) {
+    return _rwPluginRegistryAddPlugin(&materialTKList, size, pluginID, constructCB, destructCB,
+                                      copyCB);
 }
 
-RwInt32 RpMaterialRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack read,
-                                       RwPluginDataChunkWriteCallBack write,
-                                       RwPluginDataChunkGetSizeCallBack getSize) {
-    return _rwPluginRegistryAddPluginStream(&materialTKList, pluginID, read, write, getSize);
+RwInt32 RpMaterialRegisterPluginStream(RwUInt32 pluginID, RwPluginDataChunkReadCallBack readCB,
+                                       RwPluginDataChunkWriteCallBack writeCB,
+                                       RwPluginDataChunkGetSizeCallBack getSizeCB) {
+    return _rwPluginRegistryAddPluginStream(&materialTKList, pluginID, readCB, writeCB, getSizeCB);
 }
 
 /* Reads a material: its header, its texture, then its plugin data and rights */
 RpMaterial *RpMaterialStreamRead(RwStream *stream) {
-    RwUInt32 length;
+    RwUInt32 size;
     RwUInt32 version;
-    RpMaterialChunkInfo header;
-    RwRGBA color;
+    RpMaterialChunkInfo mat;
+    RwRGBA tmp;
     RpMaterial *material;
 
-    if (!RwStreamFindChunk(stream, rwID_STRUCT, &length, &version)) {
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
-        memset(&header, 0, sizeof(header));
-        if (length != RwStreamRead(stream, &header, length)) {
+        memset(&mat, 0, sizeof(mat));
+        if (size != RwStreamRead(stream, &mat, size)) {
             return NULL;
         }
         /* the colour is bytes, which the conversion must not touch */
-        color = header.color;
-        RwMemNative32(&header, sizeof(header));
-        header.color = color;
+        tmp = mat.color;
+        RwMemNative32(&mat, sizeof(mat));
+        mat.color = tmp;
 
         material = RpMaterialCreate();
         if (material == NULL) {
             return NULL;
         }
-        material->color = header.color;
-        material->surfaceProps = header.surfaceProps;
+        material->color = mat.color;
+        material->surfaceProps = mat.surfaceProps;
         material->texture = NULL;
 
-        if (header.textured) {
+        if (mat.textured) {
             if (!RwStreamFindChunk(stream, rwID_TEXTURE, NULL, &version)) {
                 RpMaterialDestroy(material);
                 return NULL;

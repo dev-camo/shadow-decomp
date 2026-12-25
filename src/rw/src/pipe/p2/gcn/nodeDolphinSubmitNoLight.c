@@ -75,7 +75,7 @@ static inline void Im3DSendVertexUV(RwIm3DVertex *vertex) {
 /* Renders the pool's vertices as its primitive */
 static RwBool DlSubmitNode(RxPipelineNode *self, const RxPipelineNodeParam *params) {
     rwIm3DPool *pool = _rwDlImmPool;
-    RwIm3DVertex *vertices = pool->elements;
+    RwIm3DVertex *verts = pool->elements;
     RwUInt16 count;
 
     if (pool->stash.indices != NULL) {
@@ -90,15 +90,15 @@ static RwBool DlSubmitNode(RxPipelineNode *self, const RxPipelineNodeParam *para
             count = pool->stash.numIndices;
             if (pool->stash.flags & rwIM3D_VERTEXUV) {
                 while (count--) {
-                    RwIm3DVertex *vertex = &vertices[*indices++];
+                    RwIm3DVertex *vert = &verts[*indices++];
 
-                    Im3DSendVertexUV(vertex);
+                    Im3DSendVertexUV(vert);
                 }
             } else {
                 while (count--) {
-                    RwIm3DVertex *vertex = &vertices[*indices++];
+                    RwIm3DVertex *vert = &verts[*indices++];
 
-                    Im3DSendVertex(vertex);
+                    Im3DSendVertex(vert);
                 }
             }
             break;
@@ -106,16 +106,16 @@ static RwBool DlSubmitNode(RxPipelineNode *self, const RxPipelineNodeParam *para
             count = pool->stash.numIndices / 3;
             if (pool->stash.flags & rwIM3D_VERTEXUV) {
                 while (count--) {
-                    Im3DSendVertexUV(&vertices[indices[0]]);
-                    Im3DSendVertexUV(&vertices[indices[1]]);
-                    Im3DSendVertexUV(&vertices[indices[2]]);
+                    Im3DSendVertexUV(&verts[indices[0]]);
+                    Im3DSendVertexUV(&verts[indices[1]]);
+                    Im3DSendVertexUV(&verts[indices[2]]);
                     indices += 3;
                 }
             } else {
                 while (count--) {
-                    Im3DSendVertex(&vertices[indices[0]]);
-                    Im3DSendVertex(&vertices[indices[1]]);
-                    Im3DSendVertex(&vertices[indices[2]]);
+                    Im3DSendVertex(&verts[indices[0]]);
+                    Im3DSendVertex(&verts[indices[1]]);
+                    Im3DSendVertex(&verts[indices[2]]);
                     indices += 3;
                 }
             }
@@ -124,14 +124,14 @@ static RwBool DlSubmitNode(RxPipelineNode *self, const RxPipelineNodeParam *para
             count = pool->stash.numIndices >> 1;
             if (pool->stash.flags & rwIM3D_VERTEXUV) {
                 while (count--) {
-                    Im3DSendVertexUV(&vertices[indices[0]]);
-                    Im3DSendVertexUV(&vertices[indices[1]]);
+                    Im3DSendVertexUV(&verts[indices[0]]);
+                    Im3DSendVertexUV(&verts[indices[1]]);
                     indices += 2;
                 }
             } else {
                 while (count--) {
-                    Im3DSendVertex(&vertices[indices[0]]);
-                    Im3DSendVertex(&vertices[indices[1]]);
+                    Im3DSendVertex(&verts[indices[0]]);
+                    Im3DSendVertex(&verts[indices[1]]);
                     indices += 2;
                 }
             }
@@ -152,13 +152,13 @@ static RwBool DlSubmitNode(RxPipelineNode *self, const RxPipelineNodeParam *para
             count = _rwDlImmPool->numElements;
             if (pool->stash.flags & rwIM3D_VERTEXUV) {
                 while (count--) {
-                    Im3DSendVertexUV(vertices);
-                    vertices++;
+                    Im3DSendVertexUV(verts);
+                    verts++;
                 }
             } else {
                 while (count--) {
-                    Im3DSendVertex(vertices);
-                    vertices++;
+                    Im3DSendVertex(verts);
+                    verts++;
                 }
             }
             break;
@@ -166,17 +166,17 @@ static RwBool DlSubmitNode(RxPipelineNode *self, const RxPipelineNodeParam *para
             count = _rwDlImmPool->numElements / 3;
             if (pool->stash.flags & rwIM3D_VERTEXUV) {
                 while (count--) {
-                    Im3DSendVertexUV(&vertices[0]);
-                    Im3DSendVertexUV(&vertices[1]);
-                    Im3DSendVertexUV(&vertices[2]);
-                    vertices += 3;
+                    Im3DSendVertexUV(&verts[0]);
+                    Im3DSendVertexUV(&verts[1]);
+                    Im3DSendVertexUV(&verts[2]);
+                    verts += 3;
                 }
             } else {
                 while (count--) {
-                    Im3DSendVertex(&vertices[0]);
-                    Im3DSendVertex(&vertices[1]);
-                    Im3DSendVertex(&vertices[2]);
-                    vertices += 3;
+                    Im3DSendVertex(&verts[0]);
+                    Im3DSendVertex(&verts[1]);
+                    Im3DSendVertex(&verts[2]);
+                    verts += 3;
                 }
             }
             break;
@@ -184,15 +184,15 @@ static RwBool DlSubmitNode(RxPipelineNode *self, const RxPipelineNodeParam *para
             count = _rwDlImmPool->numElements >> 1;
             if (pool->stash.flags & rwIM3D_VERTEXUV) {
                 while (count--) {
-                    Im3DSendVertexUV(&vertices[0]);
-                    Im3DSendVertexUV(&vertices[1]);
-                    vertices += 2;
+                    Im3DSendVertexUV(&verts[0]);
+                    Im3DSendVertexUV(&verts[1]);
+                    verts += 2;
                 }
             } else {
                 while (count--) {
-                    Im3DSendVertex(&vertices[0]);
-                    Im3DSendVertex(&vertices[1]);
-                    vertices += 2;
+                    Im3DSendVertex(&verts[0]);
+                    Im3DSendVertex(&verts[1]);
+                    verts += 2;
                 }
             }
             break;

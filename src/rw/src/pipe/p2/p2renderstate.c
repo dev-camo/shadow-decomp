@@ -12,7 +12,7 @@ RxRenderStateVector *RxRenderStateVectorSetDefaultRenderStateVector(RxRenderStat
             RWERRORCORE((E_RW_PLUGINNOTINIT));
             return NULL;
         } else {
-            RwRGBA opaqueWhite = {255, 255, 255, 255};
+            RwRGBA OpaqueWhite = {255, 255, 255, 255};
 
             rsvp->Flags = rxRENDERSTATEFLAG_TEXTUREPERSPECTIVE | rxRENDERSTATEFLAG_ZTESTENABLE |
                           rxRENDERSTATEFLAG_ZWRITEENABLE;
@@ -23,9 +23,9 @@ RxRenderStateVector *RxRenderStateVectorSetDefaultRenderStateVector(RxRenderStat
             rsvp->AddressModeU = rwTEXTUREADDRESSWRAP;
             rsvp->AddressModeV = rwTEXTUREADDRESSWRAP;
             rsvp->FilterMode = rwFILTERLINEAR;
-            rsvp->BorderColor = opaqueWhite;
+            rsvp->BorderColor = OpaqueWhite;
             rsvp->FogType = rwFOGTYPENAFOGTYPE;
-            rsvp->FogColor = opaqueWhite;
+            rsvp->FogColor = OpaqueWhite;
         }
         return rsvp;
     }

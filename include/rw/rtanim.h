@@ -114,7 +114,7 @@ extern RtAnimInterpolatorInfo RtAnimInterpolatorInfoBlock[rtANIMMAXINTERPOLATORS
 extern RwInt32 RtAnimInterpolatorInfoBlockNumEntries;
 
 /* the toolkit */
-RwBool RtAnimRegisterInterpolationScheme(RtAnimInterpolatorInfo *interpolatorInfo);
+RwBool RtAnimRegisterInterpolationScheme(RtAnimInterpolatorInfo *interpInfo);
 RtAnimAnimation *RtAnimAnimationCreate(RwInt32 typeID, RwInt32 numFrames, RwInt32 flags,
                                        RwReal duration);
 RwBool RtAnimAnimationDestroy(RtAnimAnimation *animation);

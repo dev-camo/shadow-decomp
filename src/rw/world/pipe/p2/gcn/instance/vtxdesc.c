@@ -11,72 +11,72 @@ static inline void SetField(RwUInt32 *word, RwUInt32 mask, RwUInt32 value) {
 
 /* Clears a builder: the VAT A and B words start with the GX byte dequantization and vertex cache
  * enhancement bits set */
-void _rwVertexDescriptorInit(rwVertexDescriptor *builder) {
-    builder->VATID = 0;
-    builder->VATRegA = 0x40000000;
-    builder->VATRegB = 0x80000000;
-    builder->VATRegC = 0;
-    builder->VCDRegLO = 0;
-    builder->VCDRegHI = 0;
-    builder->XFRegINVTXSPEC = 0;
+void _rwVertexDescriptorInit(rwVertexDescriptor *vtxDesc) {
+    vtxDesc->VATID = 0;
+    vtxDesc->VATRegA = 0x40000000;
+    vtxDesc->VATRegB = 0x80000000;
+    vtxDesc->VATRegC = 0;
+    vtxDesc->VCDRegLO = 0;
+    vtxDesc->VCDRegHI = 0;
+    vtxDesc->XFRegINVTXSPEC = 0;
 }
 
 /* Sets the GX vertex format the builder is for */
-void _rwGCNVertexDescSetVAT(rwVertexDescriptor *builder, RwInt32 vertexFormat) {
-    builder->VATID = vertexFormat;
+void _rwGCNVertexDescSetVAT(rwVertexDescriptor *vtxDesc, RwInt32 vat) {
+    vtxDesc->VATID = vat;
 }
 
 /* Sets an attribute's component count, type and fraction in the VAT words. The original's
  * masks clear texture coordinate set 4's count bit with set 3 and leave it out of set 4 (sic). */
-void _rwGCNVertexDescSetElementAttr(rwVertexDescriptor *builder, rwGCNVertexAttribute attribute,
-                                    rwGCNCompCnt count, rwGCNCompType type, RwUInt8 frac) {
-    switch (attribute) {
+void _rwGCNVertexDescSetElementAttr(rwVertexDescriptor *vtxDesc, rwGCNVertexAttribute attr,
+                                    rwGCNCompCnt cnt, rwGCNCompType fmt, RwUInt8 frac) {
+    switch (attr) {
     case rwGCNVA_POS:
-        SetField(&builder->VATRegA, 0x1FF, count | (type << 1) | (frac << 4));
+        SetField(&vtxDesc->VATRegA, 0x1FF, cnt | (fmt << 1) | (frac << 4));
         break;
     case rwGCNVA_NRM:
-        SetField(&builder->VATRegA, 0x1E00, (count << 9) | (type << 10));
-        builder->VATRegA &= ~0x80000000;
+        SetField(&vtxDesc->VATRegA, 0x1E00, (cnt << 9) | (fmt << 10));
+        vtxDesc->VATRegA &= ~0x80000000;
         break;
     case rwGCNVA_NBT:
-        SetField(&builder->VATRegA, 0x1E00, (count << 9) | (type << 10));
+        SetField(&vtxDesc->VATRegA, 0x1E00, (cnt << 9) | (fmt << 10));
         /* the normal index 3 bit */
-        if (count == rwGCNCC_NRM_NBT3) {
-            builder->VATRegA |= 0x80000000;
+        if (cnt == rwGCNCC_NRM_NBT3) {
+            vtxDesc->VATRegA |= 0x80000000;
         } else {
-            builder->VATRegA &= ~0x80000000;
+            vtxDesc->VATRegA &= ~0x80000000;
         }
         break;
     case rwGCNVA_CLR0:
-        SetField(&builder->VATRegA, 0x1E000, (count << 13) | (type << 14));
+        SetField(&vtxDesc->VATRegA, 0x1E000, (cnt << 13) | (fmt << 14));
         break;
     case rwGCNVA_CLR1:
-        SetField(&builder->VATRegA, 0x1E0000, (count << 17) | (type << 18));
+        SetField(&vtxDesc->VATRegA, 0x1E0000, (cnt << 17) | (fmt << 18));
         break;
     case rwGCNVA_TEX0:
-        SetField(&builder->VATRegA, 0x3FE00000, (count << 21) | (type << 22) | (frac << 25));
+        SetField(&vtxDesc->VATRegA, 0x3FE00000, (cnt << 21) | (fmt << 22) | (frac << 25));
         break;
     case rwGCNVA_TEX1:
-        SetField(&builder->VATRegB, 0x1FF, count | (type << 1) | (frac << 4));
+        SetField(&vtxDesc->VATRegB, 0x1FF, cnt | (fmt << 1) | (frac << 4));
         break;
     case rwGCNVA_TEX2:
-        SetField(&builder->VATRegB, 0x3FE00, (count << 9) | (type << 10) | (frac << 13));
+        SetField(&vtxDesc->VATRegB, 0x3FE00, (cnt << 9) | (fmt << 10) | (frac << 13));
         break;
     case rwGCNVA_TEX3:
-        SetField(&builder->VATRegB, 0xFFC0000, (count << 18) | (type << 19) | (frac << 22));
+        SetField(&vtxDesc->VATRegB, 0xFFC0000, (cnt << 18) | (fmt << 19) | (frac << 22));
         break;
     case rwGCNVA_TEX4:
-        SetField(&builder->VATRegB, 0xF0000000, (count << 27) | (type << 28));
-        SetField(&builder->VATRegC, 0x1F, frac);
+        SetField(&vtxDesc->VATRegB, 0xF0000000, (cnt << 27) | (fmt << 28));
+        SetField(&vtxDesc->VATRegC, 0x1F, frac);
         break;
     case rwGCNVA_TEX5:
-        SetField(&builder->VATRegC, 0x3FE0, (count << 5) | (type << 6) | (frac << 9));
+        SetField(&vtxDesc->VATRegC, 0x3FE0, (cnt << 5) | (fmt << 6) | (frac << 9));
         break;
     case rwGCNVA_TEX6:
-        SetField(&builder->VATRegC, 0x7FC000, (count << 14) | (type << 15) | (frac << 18));
+        SetField(&vtxDesc->VATRegC, 0x7FC000, (cnt << 14) | (fmt << 15) | (frac << 18));
         break;
     case rwGCNVA_TEX7:
-        SetField(&builder->VATRegC, 0xFF800000, (count << 23) | (type << 24) | (frac << 27));
+        SetField(&vtxDesc->VATRegC, 0xFF800000, (cnt << 23) | (fmt << 24) | (frac << 27));
         break;
     }
 }
@@ -87,23 +87,23 @@ void _rwGCNVertexDescSetElementAttr(rwVertexDescriptor *builder, rwGCNVertexAttr
         RwUInt32 i;                                                                                \
         RwUInt32 numTexCoords;                                                                     \
                                                                                                    \
-        SetField(&builder->VCDRegHI, 3 << (2 * (n)), mode << (2 * (n)));                           \
+        SetField(&vtxDesc->VCDRegHI, 3 << (2 * (n)), type << (2 * (n)));                           \
         i = 8;                                                                                     \
         numTexCoords = 0;                                                                          \
         while (i-- != 0) {                                                                         \
-            if (builder->VCDRegHI & (3 << (i * 2))) {                                              \
+            if (vtxDesc->VCDRegHI & (3 << (i * 2))) {                                              \
                 numTexCoords++;                                                                    \
             }                                                                                      \
         }                                                                                          \
-        SetField(&builder->XFRegINVTXSPEC, 0xF0, numTexCoords << 4);                               \
+        SetField(&vtxDesc->XFRegINVTXSPEC, 0xF0, numTexCoords << 4);                               \
     } while (0)
 
 /* Sets how an attribute is sent (the VCD mode) and updates the XF attribute counts */
-void _rwGCNVertexDescSetElementDesc(rwVertexDescriptor *builder, rwGCNVertexAttribute attribute,
-                                    rwGCNAttrType mode) {
-    switch (attribute) {
+void _rwGCNVertexDescSetElementDesc(rwVertexDescriptor *vtxDesc, rwGCNVertexAttribute attr,
+                                    rwGCNAttrType type) {
+    switch (attr) {
     case rwGCNVA_PNMTXIDX:
-        SetField(&builder->VCDRegLO, 1, mode);
+        SetField(&vtxDesc->VCDRegLO, 1, type);
         break;
     case rwGCNVA_TEX0MTXIDX:
     case rwGCNVA_TEX1MTXIDX:
@@ -113,31 +113,31 @@ void _rwGCNVertexDescSetElementDesc(rwVertexDescriptor *builder, rwGCNVertexAttr
     case rwGCNVA_TEX5MTXIDX:
     case rwGCNVA_TEX6MTXIDX:
     case rwGCNVA_TEX7MTXIDX:
-        SetField(&builder->VCDRegLO, 2 << (attribute - 1), mode << attribute);
+        SetField(&vtxDesc->VCDRegLO, 2 << (attr - 1), type << attr);
         break;
     case rwGCNVA_POS:
-        SetField(&builder->VCDRegLO, 0x600, mode << 9);
+        SetField(&vtxDesc->VCDRegLO, 0x600, type << 9);
         break;
     case rwGCNVA_NRM: {
         RwUInt32 numNormals;
 
-        SetField(&builder->VCDRegLO, 0x1800, mode << 11);
+        SetField(&vtxDesc->VCDRegLO, 0x1800, type << 11);
         numNormals = 0;
-        if (mode != rwGCNAT_NONE) {
+        if (type != rwGCNAT_NONE) {
             numNormals = 1;
         }
-        SetField(&builder->XFRegINVTXSPEC, 0xC, numNormals << 2);
+        SetField(&vtxDesc->XFRegINVTXSPEC, 0xC, numNormals << 2);
         break;
     }
     case rwGCNVA_NBT: {
         RwUInt32 numNormals;
 
-        SetField(&builder->VCDRegLO, 0x1800, mode << 11);
+        SetField(&vtxDesc->VCDRegLO, 0x1800, type << 11);
         numNormals = 0;
-        if (mode != rwGCNAT_NONE) {
+        if (type != rwGCNAT_NONE) {
             numNormals = 2;
         }
-        SetField(&builder->XFRegINVTXSPEC, 0xC, numNormals << 2);
+        SetField(&vtxDesc->XFRegINVTXSPEC, 0xC, numNormals << 2);
         break;
     }
     case rwGCNVA_CLR0:
@@ -146,30 +146,30 @@ void _rwGCNVertexDescSetElementDesc(rwVertexDescriptor *builder, rwGCNVertexAttr
 
         /* (sic) the original's mask and shift for color 1 sit one bit below the bits 15-16 that
          * the count below tests: the mask is 0xC000 and the mode is shifted by 14 */
-        SetField(&builder->VCDRegLO, 0x6000 << (attribute - rwGCNVA_CLR0), mode << (attribute + 2));
+        SetField(&vtxDesc->VCDRegLO, 0x6000 << (attr - rwGCNVA_CLR0), type << (attr + 2));
         numColors = 0;
-        if (builder->VCDRegLO & 0x6000) {
+        if (vtxDesc->VCDRegLO & 0x6000) {
             numColors = 1;
         }
-        if (builder->VCDRegLO & 0x18000) {
+        if (vtxDesc->VCDRegLO & 0x18000) {
             numColors++;
         }
-        SetField(&builder->XFRegINVTXSPEC, 3, numColors);
+        SetField(&vtxDesc->XFRegINVTXSPEC, 3, numColors);
         break;
     }
     case rwGCNVA_TEX0: {
         RwUInt32 numTexCoords;
         RwUInt32 i;
 
-        SetField(&builder->VCDRegHI, 3, mode);
+        SetField(&vtxDesc->VCDRegHI, 3, type);
         i = 8;
         numTexCoords = 0;
         while (i-- != 0) {
-            if (builder->VCDRegHI & (3 << (i * 2))) {
+            if (vtxDesc->VCDRegHI & (3 << (i * 2))) {
                 numTexCoords++;
             }
         }
-        SetField(&builder->XFRegINVTXSPEC, 0xF0, numTexCoords << 4);
+        SetField(&vtxDesc->XFRegINVTXSPEC, 0xF0, numTexCoords << 4);
         break;
     }
     case rwGCNVA_TEX1:
@@ -198,6 +198,6 @@ void _rwGCNVertexDescSetElementDesc(rwVertexDescriptor *builder, rwGCNVertexAttr
 
 /* Sets the number of attributes, which is the number of vertex descriptors of the instanced
  * data */
-void _rwGCNVertexDescSetNumIndexedAttr(rwVertexDescriptor *builder, RwUInt8 numAttributes) {
-    builder->numAttrArrays = numAttributes;
+void _rwGCNVertexDescSetNumIndexedAttr(rwVertexDescriptor *vtxDesc, RwUInt8 numIndxAttr) {
+    vtxDesc->numAttrArrays = numIndxAttr;
 }

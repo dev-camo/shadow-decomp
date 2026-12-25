@@ -48,16 +48,16 @@ RwUInt32 RwStreamRead(RwStream *stream, void *buffer, RwUInt32 length) {
     case rwSTREAMFILE:
     case rwSTREAMFILENAME: {
         void *fp = stream->Type.file.fpFile;
-        RwUInt32 bytesRead = RwFread(buffer, 1, length, fp);
+        RwUInt32 nBytesRead = RwFread(buffer, 1, length, fp);
 
-        if (bytesRead != length) {
+        if (nBytesRead != length) {
             if (RwFeof(fp)) {
                 RWERRORCORE((E_RW_ENDOFSTREAM));
             } else {
                 RWERRORCORE((E_RW_READ));
             }
         }
-        return bytesRead;
+        return nBytesRead;
     }
     case rwSTREAMMEMORY: {
         RwUInt32 available = stream->Type.memory.nSize - stream->Type.memory.position;
@@ -83,9 +83,9 @@ RwStream *RwStreamWrite(RwStream *stream, const void *buffer, RwUInt32 length) {
     switch (stream->type) {
     case rwSTREAMFILE:
     case rwSTREAMFILENAME: {
-        RwUInt32 bytesWritten = RwFwrite(buffer, 1, length, stream->Type.file.fpFile);
+        RwUInt32 nBytesWritten = RwFwrite(buffer, 1, length, stream->Type.file.fpFile);
 
-        if (bytesWritten != length) {
+        if (nBytesWritten != length) {
             RWERRORCORE((E_RW_WRITE));
             return NULL;
         }
@@ -102,20 +102,20 @@ RwStream *RwStreamWrite(RwStream *stream, const void *buffer, RwUInt32 length) {
             stream->Type.memory.nSize = rwSTREAMSTREAMBLOCKSIZE;
         }
         if (stream->Type.memory.nSize - stream->Type.memory.position < length) {
-            RwUInt32 newSize = length + stream->Type.memory.nSize;
+            RwUInt32 nAllocSize = length + stream->Type.memory.nSize;
             RwUInt8 *memBlock;
 
             if (length < rwSTREAMSTREAMBLOCKSIZE) {
-                newSize = stream->Type.memory.nSize + rwSTREAMSTREAMBLOCKSIZE;
+                nAllocSize = stream->Type.memory.nSize + rwSTREAMSTREAMBLOCKSIZE;
             }
-            memBlock = RwRealloc(stream->Type.memory.memBlock, newSize,
+            memBlock = RwRealloc(stream->Type.memory.memBlock, nAllocSize,
                                  rwMEMHINTDUR_EVENT | rwMEMHINTFLAG_RESIZABLE | rwID_STREAMMODULE);
             if (memBlock == NULL) {
-                RWERRORCORE((E_RW_NOMEM, newSize - stream->Type.memory.nSize));
+                RWERRORCORE((E_RW_NOMEM, nAllocSize - stream->Type.memory.nSize));
                 return NULL;
             }
             stream->Type.memory.memBlock = memBlock;
-            stream->Type.memory.nSize = newSize;
+            stream->Type.memory.nSize = nAllocSize;
         }
         memcpy(stream->Type.memory.memBlock + stream->Type.memory.position, buffer, length);
         stream->Type.memory.position += length;
@@ -170,8 +170,8 @@ RwStream *RwStreamSkip(RwStream *stream, RwUInt32 offset) {
 }
 
 /* Closes a stream: a file name stream's file is closed, and a written memory stream's block is
- * given to data */
-RwBool RwStreamClose(RwStream *stream, void *data) {
+ * given to pData */
+RwBool RwStreamClose(RwStream *stream, void *pData) {
     RwBool result;
 
     switch (stream->type) {
@@ -182,11 +182,11 @@ RwBool RwStreamClose(RwStream *stream, void *data) {
         result = !RwFclose(stream->Type.file.fpFile);
         break;
     case rwSTREAMMEMORY:
-        if (stream->accessType != rwSTREAMREAD && data != NULL) {
-            RwMemory *memory = (RwMemory *)data;
+        if (stream->accessType != rwSTREAMREAD && pData != NULL) {
+            RwMemory *mepMem = (RwMemory *)pData;
 
-            memory->start = stream->Type.memory.memBlock;
-            memory->length = stream->Type.memory.position;
+            mepMem->start = stream->Type.memory.memBlock;
+            mepMem->length = stream->Type.memory.position;
         }
         result = TRUE;
         break;
@@ -209,14 +209,14 @@ RwBool RwStreamClose(RwStream *stream, void *data) {
 
 /* Sets up a memory stream to read or append to memory, or to write a new block */
 static inline RwStream *StreamMemoryInitialize(RwStream *stream, RwStreamAccessType accessType,
-                                               const RwMemory *memory) {
+                                               const RwMemory *pData) {
     RwStream *result = NULL;
 
     switch (accessType) {
     case rwSTREAMREAD:
         stream->Type.memory.position = 0;
-        stream->Type.memory.nSize = memory->length;
-        stream->Type.memory.memBlock = memory->start;
+        stream->Type.memory.nSize = pData->length;
+        stream->Type.memory.memBlock = pData->start;
         result = stream;
         break;
     case rwSTREAMWRITE:
@@ -226,9 +226,9 @@ static inline RwStream *StreamMemoryInitialize(RwStream *stream, RwStreamAccessT
         result = stream;
         break;
     case rwSTREAMAPPEND:
-        stream->Type.memory.position = memory->length;
-        stream->Type.memory.nSize = memory->length;
-        stream->Type.memory.memBlock = memory->start;
+        stream->Type.memory.position = pData->length;
+        stream->Type.memory.nSize = pData->length;
+        stream->Type.memory.memBlock = pData->start;
         result = stream;
         break;
     default:
@@ -238,10 +238,10 @@ static inline RwStream *StreamMemoryInitialize(RwStream *stream, RwStreamAccessT
     return result;
 }
 
-/* Initializes a stream of the type and access type from data; returns NULL when it
+/* Initializes a stream of the type and access type from pData; returns NULL when it
  * cannot */
 static inline RwStream *_rwStreamInitialize(RwStream *stream, RwStreamType type,
-                                            RwStreamAccessType accessType, const void *data) {
+                                            RwStreamAccessType accessType, const void *pData) {
     RwStream *result = NULL;
 
     if (stream == NULL) {
@@ -253,10 +253,10 @@ static inline RwStream *_rwStreamInitialize(RwStream *stream, RwStreamType type,
 
     switch (type) {
     case rwSTREAMFILE:
-        if (RwFtell((void *)data) == -1) {
+        if (RwFtell((void *)pData) == -1) {
             result = NULL;
         } else {
-            stream->Type.file.constfpFile = data;
+            stream->Type.file.constfpFile = pData;
             result = stream;
         }
         break;
@@ -265,13 +265,13 @@ static inline RwStream *_rwStreamInitialize(RwStream *stream, RwStreamType type,
 
         switch (accessType) {
         case rwSTREAMREAD:
-            fp = RwFopen(data, "rb");
+            fp = RwFopen(pData, "rb");
             break;
         case rwSTREAMWRITE:
-            fp = RwFopen(data, "wb");
+            fp = RwFopen(pData, "wb");
             break;
         case rwSTREAMAPPEND:
-            fp = RwFopen(data, "ab");
+            fp = RwFopen(pData, "ab");
             break;
         default:
             RWERRORCORE((E_RW_BADACCESSTYPE));
@@ -281,15 +281,15 @@ static inline RwStream *_rwStreamInitialize(RwStream *stream, RwStreamType type,
             stream->Type.file.fpFile = fp;
             result = stream;
         } else {
-            RWERRORCORE((E_RW_FILEOPEN, data));
+            RWERRORCORE((E_RW_FILEOPEN, pData));
         }
         break;
     }
     case rwSTREAMMEMORY:
-        result = StreamMemoryInitialize(stream, accessType, (const RwMemory *)data);
+        result = StreamMemoryInitialize(stream, accessType, (const RwMemory *)pData);
         break;
     case rwSTREAMCUSTOM:
-        memcpy(&stream->Type.custom, data, sizeof(RwStreamCustom));
+        memcpy(&stream->Type.custom, pData, sizeof(RwStreamCustom));
         result = stream;
         break;
     default:
@@ -299,12 +299,12 @@ static inline RwStream *_rwStreamInitialize(RwStream *stream, RwStreamType type,
     return result;
 }
 
-/* Opens a stream: data is a file, a file name, the RwMemory to read or NULL, or the
+/* Opens a stream: pData is a file, a file name, the RwMemory to read or NULL, or the
  * RwStreamCustom */
-RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const void *data) {
+RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const void *pData) {
     RwStream *stream =
         RwFreeListAlloc(RWSTREAMGLOBAL(streamFreeList), rwMEMHINTDUR_EVENT | rwID_STREAMMODULE);
-    if (_rwStreamInitialize(stream, type, accessType, data) == NULL) {
+    if (_rwStreamInitialize(stream, type, accessType, pData) == NULL) {
         RwFreeListFree(RWSTREAMGLOBAL(streamFreeList), stream);
         stream = NULL;
     }

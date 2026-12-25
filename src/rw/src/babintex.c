@@ -80,11 +80,11 @@ RwTexture *RwTextureStreamRead(RwStream *stream) {
     RwUInt32 size;
     RwUInt32 version;
     _rwStreamTexture texFiltAddr;
-    RwChar name[rwTEXTURENAMEBUFFERLENGTH];
-    RwChar mask[rwTEXTURENAMEBUFFERLENGTH];
+    RwChar textureName[rwTEXTURENAMEBUFFERLENGTH];
+    RwChar textureMask[rwTEXTURENAMEBUFFERLENGTH];
     RwTextureFilterMode filtering;
-    RwBool mipmapping;
-    RwBool autoMipmapping;
+    RwBool mipmapState;
+    RwBool autoMipmapState;
     RwTexture *texture;
     RwTextureAddressMode addressingU;
     RwTextureStreamFlags flags;
@@ -108,8 +108,8 @@ RwTexture *RwTextureStreamRead(RwStream *stream) {
         }
         flags = (texFiltAddr.filterAndAddress >> 16) & 0xFF;
 
-        mipmapping = RwTextureGetMipmapping();
-        autoMipmapping = RwTextureGetAutoMipmapping();
+        mipmapState = RwTextureGetMipmapping();
+        autoMipmapState = RwTextureGetAutoMipmapping();
         if (filtering == rwFILTERMIPNEAREST || filtering == rwFILTERMIPLINEAR ||
             filtering == rwFILTERLINEARMIPNEAREST || filtering == rwFILTERLINEARMIPLINEAR) {
             RwTextureSetMipmapping(TRUE);
@@ -123,26 +123,26 @@ RwTexture *RwTextureStreamRead(RwStream *stream) {
             RwTextureSetAutoMipmapping(FALSE);
         }
 
-        if (!_rwStringStreamFindAndRead(name, stream)) {
-            RwTextureSetMipmapping(mipmapping);
-            RwTextureSetAutoMipmapping(autoMipmapping);
+        if (!_rwStringStreamFindAndRead(textureName, stream)) {
+            RwTextureSetMipmapping(mipmapState);
+            RwTextureSetAutoMipmapping(autoMipmapState);
             return NULL;
         }
-        if (!_rwStringStreamFindAndRead(mask, stream)) {
-            RwTextureSetMipmapping(mipmapping);
-            RwTextureSetAutoMipmapping(autoMipmapping);
+        if (!_rwStringStreamFindAndRead(textureMask, stream)) {
+            RwTextureSetMipmapping(mipmapState);
+            RwTextureSetAutoMipmapping(autoMipmapState);
             return NULL;
         }
 
-        texture = RwTextureRead(name, mask);
+        texture = RwTextureRead(textureName, textureMask);
         if (texture == NULL) {
             _rwPluginRegistrySkipDataChunks(&textureTKList, stream);
-            RwTextureSetMipmapping(mipmapping);
-            RwTextureSetAutoMipmapping(autoMipmapping);
+            RwTextureSetMipmapping(mipmapState);
+            RwTextureSetAutoMipmapping(autoMipmapState);
             return NULL;
         }
-        RwTextureSetMipmapping(mipmapping);
-        RwTextureSetAutoMipmapping(autoMipmapping);
+        RwTextureSetMipmapping(mipmapState);
+        RwTextureSetAutoMipmapping(autoMipmapState);
 
         /* A texture already loaded keeps its flags and plugins' data */
         if (texture->refCount == 1) {
@@ -170,73 +170,73 @@ static RwTexture *destroyTexture(RwTexture *texture, void *data) {
 RwTexDictionary *RwTexDictionaryStreamRead(RwStream *stream) {
     RwUInt32 size;
     RwUInt32 version;
-    _rwStreamTexDictionary binDict;
-    RwTexture *texture;
-    RwUInt16 deviceId;
+    _rwStreamTexDictionary binTexDict;
+    RwTexture *newTex;
+    RwUInt16 myId;
     RwDevice *device;
-    RwTexDictionary *dict;
+    RwTexDictionary *texDict;
 
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version)) {
         return NULL;
     }
     if (version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION) {
         device = &RwEngineInstance->dOpenDevice;
-        memset(&binDict, 0, sizeof(binDict));
-        if (size != RwStreamRead(stream, &binDict, size)) {
+        memset(&binTexDict, 0, sizeof(binTexDict));
+        if (size != RwStreamRead(stream, &binTexDict, size)) {
             return NULL;
         }
-        RwMemNative32(&binDict, sizeof(binDict));
+        RwMemNative32(&binTexDict, sizeof(binTexDict));
 
         /* Textures for another device cannot be read */
-        deviceId = 0;
-        _rwDeviceSystemRequest(device, rwDEVICESYSTEMGETID, &deviceId, NULL, 0);
-        deviceId &= 0xFF;
-        if (deviceId != 0 && binDict.deviceId != 0 && deviceId != binDict.deviceId) {
+        myId = 0;
+        _rwDeviceSystemRequest(device, rwDEVICESYSTEMGETID, &myId, NULL, 0);
+        myId &= 0xFF;
+        if (myId != 0 && binTexDict.deviceId != 0 && myId != binTexDict.deviceId) {
             return NULL;
         }
 
-        dict = RwTexDictionaryCreate();
-        if (dict == NULL) {
+        texDict = RwTexDictionaryCreate();
+        if (texDict == NULL) {
             return NULL;
         }
-        while (binDict.numTextures--) {
+        while (binTexDict.numTextures--) {
             if (!RwStreamFindChunk(stream, rwID_TEXTURENATIVE, &size, &version)) {
-                RwTexDictionaryForAllTextures(dict, destroyTexture, NULL);
-                RwTexDictionaryDestroy(dict);
+                RwTexDictionaryForAllTextures(texDict, destroyTexture, NULL);
+                RwTexDictionaryDestroy(texDict);
                 return NULL;
             }
             if (!(version >= rwLIBRARYBASEVERSION && version <= RW_STREAM_VERSION)) {
-                RwTexDictionaryForAllTextures(dict, destroyTexture, NULL);
-                RwTexDictionaryDestroy(dict);
+                RwTexDictionaryForAllTextures(texDict, destroyTexture, NULL);
+                RwTexDictionaryDestroy(texDict);
                 RWERRORCORE((E_RW_BADVERSION));
                 return NULL;
             }
-            if (!RwEngineInstance->stdFunc[rwSTANDARDNATIVETEXTUREREAD](stream, &texture, size)) {
-                RwTexDictionaryForAllTextures(dict, destroyTexture, NULL);
-                RwTexDictionaryDestroy(dict);
+            if (!RwEngineInstance->stdFunc[rwSTANDARDNATIVETEXTUREREAD](stream, &newTex, size)) {
+                RwTexDictionaryForAllTextures(texDict, destroyTexture, NULL);
+                RwTexDictionaryDestroy(texDict);
                 return NULL;
             }
-            /* cppcheck-suppress uninitvar ; _rwDlNativeTextureRead sets texture before it returns
+            /* cppcheck-suppress uninitvar ; _rwDlNativeTextureRead sets newTex before it returns
              * TRUE */
-            if (texture == NULL) {
-                RwTexDictionaryForAllTextures(dict, destroyTexture, NULL);
-                RwTexDictionaryDestroy(dict);
+            if (newTex == NULL) {
+                RwTexDictionaryForAllTextures(texDict, destroyTexture, NULL);
+                RwTexDictionaryDestroy(texDict);
                 return NULL;
             }
-            if (!_rwPluginRegistryReadDataChunks(&textureTKList, stream, texture)) {
-                RwTexDictionaryForAllTextures(dict, destroyTexture, NULL);
-                RwTexDictionaryDestroy(dict);
+            if (!_rwPluginRegistryReadDataChunks(&textureTKList, stream, newTex)) {
+                RwTexDictionaryForAllTextures(texDict, destroyTexture, NULL);
+                RwTexDictionaryDestroy(texDict);
                 return NULL;
             }
-            RwTexDictionaryAddTexture(dict, texture);
+            RwTexDictionaryAddTexture(texDict, newTex);
         }
 
-        if (!_rwPluginRegistryReadDataChunks(&texDictTKList, stream, dict)) {
-            RwTexDictionaryForAllTextures(dict, destroyTexture, NULL);
-            RwTexDictionaryDestroy(dict);
+        if (!_rwPluginRegistryReadDataChunks(&texDictTKList, stream, texDict)) {
+            RwTexDictionaryForAllTextures(texDict, destroyTexture, NULL);
+            RwTexDictionaryDestroy(texDict);
             return NULL;
         }
-        return dict;
+        return texDict;
     }
     RWERRORCORE((E_RW_BADVERSION));
     return NULL;

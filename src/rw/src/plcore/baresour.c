@@ -4,41 +4,41 @@
 
 RwModuleInfo resourcesModule;
 
-/* Initializes the module's globals at offset in the engine: creates the heap, unless its size is 0,
- * and empties the lists */
-static inline rwResources *ResourcesInit(RwInt32 offset) {
-    RwUInt32 heapSize = RwEngineInstance->resArenaInitSize;
-    rwResources *globals = RWPLUGINOFFSET(rwResources, RwEngineInstance, offset);
-
-    if (heapSize != 0) {
-        globals->memHeap = RwMalloc(heapSize, rwMEMHINTDUR_GLOBAL | rwID_RESOURCESMODULE);
-        if (globals->memHeap == NULL) {
-            RWERRORCORE((E_RW_NOMEM, heapSize));
+/* Initializes the module's globals: creates the heap, unless its size is 0, and empties the
+ * lists */
+static inline rwResources *ResourcesInit(rwResources *res, RwUInt32 size) {
+    if (size != 0) {
+        res->memHeap = RwMalloc(size, rwMEMHINTDUR_GLOBAL | rwID_RESOURCESMODULE);
+        if (res->memHeap == NULL) {
+            RWERRORCORE((E_RW_NOMEM, size));
             return NULL;
         }
-        if (!_rwResHeapInit(globals->memHeap, heapSize)) {
-            RwFree(globals->memHeap);
+        if (!_rwResHeapInit(res->memHeap, size)) {
+            RwFree(res->memHeap);
             RWERRORCORE((E_RW_RESOURCEENTRYALLOC, 0));
             return NULL;
         }
     } else {
-        globals->memHeap = NULL;
+        res->memHeap = NULL;
     }
 
-    rwLinkListInitialize(&globals->entriesA);
-    rwLinkListInitialize(&globals->entriesB);
-    globals->usedEntries = &globals->entriesA;
-    globals->freeEntries = &globals->entriesB;
-    globals->maxSize = heapSize;
-    globals->currentSize = 0;
-    globals->reusageSize = 0;
-    return globals;
+    rwLinkListInitialize(&res->entriesA);
+    rwLinkListInitialize(&res->entriesB);
+    res->usedEntries = &res->entriesA;
+    res->freeEntries = &res->entriesB;
+    res->maxSize = size;
+    res->currentSize = 0;
+    res->reusageSize = 0;
+    return res;
 }
 
 /* Opens the resources module: its heap, of the engine's resources size, and its lists */
 void *_rwResourcesOpen(void *instance, RwInt32 offset, RwInt32 size) {
+    RwUInt32 arenaSize;
+
     resourcesModule.globalsOffset = offset;
-    if (ResourcesInit(offset) == NULL) {
+    arenaSize = RwEngineInstance->resArenaInitSize;
+    if (ResourcesInit(RWPLUGINOFFSET(rwResources, RwEngineInstance, offset), arenaSize) == NULL) {
         return NULL;
     }
     resourcesModule.numInstances++;
@@ -121,9 +121,9 @@ void _rwResourcesPurge(void) {
 RwResEntry *RwResourcesAllocateResEntry(void *owner, RwResEntry **ownerRef, RwInt32 size,
                                         RwResEntryDestroyNotify destroyNotify) {
     RwLLLink *oldestUsed;
-    RwBool full = FALSE;
+    RwBool exhaustedOptions = FALSE;
 
-    while (!full) {
+    while (!exhaustedOptions) {
         RwResEntry *entry = _rwResHeapAlloc(RWRESOURCESGLOBAL(memHeap), size + sizeof(RwResEntry));
 
         if (entry != NULL) {
@@ -156,7 +156,7 @@ RwResEntry *RwResourcesAllocateResEntry(void *owner, RwResEntry **ownerRef, RwIn
                     globals->reusageSize += ((RwResEntry *)oldestUsed)->size;
                     RwResourcesFreeResEntry((RwResEntry *)oldestUsed);
                 } else {
-                    full = TRUE;
+                    exhaustedOptions = TRUE;
                 }
             }
         }

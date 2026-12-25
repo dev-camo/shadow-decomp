@@ -55,26 +55,27 @@ static inline void _rwDlV3dInterpNormGQRSetup(RpGameCubeVtxFmt *fmt, RwUInt32 *o
 
 /* Writes an atomic's positions, and its normals, interpolated between its interpolator's start
  * and end morph targets into its instanced data, in the vertex format's component types */
-void _rxGCInstanceMorphUpdate(RpGeometry *geometry, RxGameCubeVertexBuffer *instance,
-                              RpInterpolator *interpolator) {
+void _rxGCInstanceMorphUpdate(RpGeometry *geometry, RxGameCubeVertexBuffer *vbHeader,
+                              RpInterpolator *interp) {
     RwUInt32 size;
-    void *data = instance->attr[0].array;
-    RpMorphTarget *start = &geometry->morphTarget[interpolator->startMorphTarget];
-    RpMorphTarget *end = &geometry->morphTarget[interpolator->endMorphTarget];
-    RwReal t = interpolator->recipTime * interpolator->position;
+    void *dstPos = vbHeader->attr[0].array;
+    RpMorphTarget *morphTarget1 = &geometry->morphTarget[interp->startMorphTarget];
+    RpMorphTarget *morphTarget2 = &geometry->morphTarget[interp->endMorphTarget];
+    RwReal scale = interp->recipTime * interp->position;
 
     _rwDlV3dInterpPosGQRSetup(GAMECUBEVERTEXFORMAT(geometry), &size);
-    _rwDlV3dInterp(data, start->verts, end->verts, &t, geometry->numVertices, 4, size, 0);
-    DCFlushRange(instance->attr[0].array, geometry->numVertices * (size * 3));
+    _rwDlV3dInterp(dstPos, morphTarget1->verts, morphTarget2->verts, &scale, geometry->numVertices,
+                   4, size, 0);
+    DCFlushRange(vbHeader->attr[0].array, geometry->numVertices * (size * 3));
 
     if (geometry->flags & rpGEOMETRYNORMALS) {
-        void *normals = instance->attr[1].array;
-        RwInt32 padding;
+        void *dstNormals = vbHeader->attr[1].array;
+        RwInt32 skip;
 
-        _rwDlV3dInterpNormGQRSetup(GAMECUBEVERTEXFORMAT(geometry), &size, &padding);
-        _rwDlV3dInterp(normals, start->normals, end->normals, &t, geometry->numVertices, 4, size,
-                       padding);
-        DCFlushRange(instance->attr[1].array, geometry->numVertices * (padding + size * 3));
+        _rwDlV3dInterpNormGQRSetup(GAMECUBEVERTEXFORMAT(geometry), &size, &skip);
+        _rwDlV3dInterp(dstNormals, morphTarget1->normals, morphTarget2->normals, &scale,
+                       geometry->numVertices, 4, size, skip);
+        DCFlushRange(vbHeader->attr[1].array, geometry->numVertices * (skip + size * 3));
     }
     GXInvalidateVtxCache();
 }

@@ -25,32 +25,26 @@ static RwModuleInfo matrixModule;
 /* The default tolerance */
 const RwMatrixTolerance lbl_8051C2C0 = {0.01f, 0.01f, 0.01f};
 
-/* The product of two matrices, matrixA applied first */
-static void MatrixMultiply(RwMatrix *dst, const RwMatrix *matrixA, const RwMatrix *matrixB) {
-    dst->right.x = matrixA->right.x * matrixB->right.x + matrixA->right.y * matrixB->up.x +
-                   matrixA->right.z * matrixB->at.x;
-    dst->right.y = matrixA->right.x * matrixB->right.y + matrixA->right.y * matrixB->up.y +
-                   matrixA->right.z * matrixB->at.y;
-    dst->right.z = matrixA->right.x * matrixB->right.z + matrixA->right.y * matrixB->up.z +
-                   matrixA->right.z * matrixB->at.z;
-    dst->up.x = matrixA->up.x * matrixB->right.x + matrixA->up.y * matrixB->up.x +
-                matrixA->up.z * matrixB->at.x;
-    dst->up.y = matrixA->up.x * matrixB->right.y + matrixA->up.y * matrixB->up.y +
-                matrixA->up.z * matrixB->at.y;
-    dst->up.z = matrixA->up.x * matrixB->right.z + matrixA->up.y * matrixB->up.z +
-                matrixA->up.z * matrixB->at.z;
-    dst->at.x = matrixA->at.x * matrixB->right.x + matrixA->at.y * matrixB->up.x +
-                matrixA->at.z * matrixB->at.x;
-    dst->at.y = matrixA->at.x * matrixB->right.y + matrixA->at.y * matrixB->up.y +
-                matrixA->at.z * matrixB->at.y;
-    dst->at.z = matrixA->at.x * matrixB->right.z + matrixA->at.y * matrixB->up.z +
-                matrixA->at.z * matrixB->at.z;
-    dst->pos.x = matrixA->pos.x * matrixB->right.x + matrixA->pos.y * matrixB->up.x +
-                 matrixA->pos.z * matrixB->at.x + matrixB->pos.x;
-    dst->pos.y = matrixA->pos.x * matrixB->right.y + matrixA->pos.y * matrixB->up.y +
-                 matrixA->pos.z * matrixB->at.y + matrixB->pos.y;
-    dst->pos.z = matrixA->pos.x * matrixB->right.z + matrixA->pos.y * matrixB->up.z +
-                 matrixA->pos.z * matrixB->at.z + matrixB->pos.z;
+/* The product of two matrices, matA applied first */
+static void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB) {
+    dstMat->right.x =
+        matA->right.x * matB->right.x + matA->right.y * matB->up.x + matA->right.z * matB->at.x;
+    dstMat->right.y =
+        matA->right.x * matB->right.y + matA->right.y * matB->up.y + matA->right.z * matB->at.y;
+    dstMat->right.z =
+        matA->right.x * matB->right.z + matA->right.y * matB->up.z + matA->right.z * matB->at.z;
+    dstMat->up.x = matA->up.x * matB->right.x + matA->up.y * matB->up.x + matA->up.z * matB->at.x;
+    dstMat->up.y = matA->up.x * matB->right.y + matA->up.y * matB->up.y + matA->up.z * matB->at.y;
+    dstMat->up.z = matA->up.x * matB->right.z + matA->up.y * matB->up.z + matA->up.z * matB->at.z;
+    dstMat->at.x = matA->at.x * matB->right.x + matA->at.y * matB->up.x + matA->at.z * matB->at.x;
+    dstMat->at.y = matA->at.x * matB->right.y + matA->at.y * matB->up.y + matA->at.z * matB->at.y;
+    dstMat->at.z = matA->at.x * matB->right.z + matA->at.y * matB->up.z + matA->at.z * matB->at.z;
+    dstMat->pos.x = matA->pos.x * matB->right.x + matA->pos.y * matB->up.x +
+                    matA->pos.z * matB->at.x + matB->pos.x;
+    dstMat->pos.y = matA->pos.x * matB->right.y + matA->pos.y * matB->up.y +
+                    matA->pos.z * matB->at.y + matB->pos.y;
+    dstMat->pos.z = matA->pos.x * matB->right.z + matA->pos.y * matB->up.z +
+                    matA->pos.z * matB->at.z + matB->pos.z;
 }
 
 /* Normalizes a vector with the reciprocal of its length; returns the reciprocal */
@@ -64,18 +58,18 @@ static void MatrixMultiply(RwMatrix *dst, const RwMatrix *matrixA, const RwMatri
 
 /* Orthonormalizes a matrix: normalizes its axes, keeps the two closest to perpendicular (or the
  * ones that are not degenerate) and rebuilds the third from them */
-static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *matrix) {
-    RwV3d right = matrix->right;
-    RwV3d up = matrix->up;
-    RwV3d at = matrix->at;
-    RwV3d pos = matrix->pos;
+static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src) {
+    RwV3d right = src->right;
+    RwV3d up = src->up;
+    RwV3d at = src->at;
+    RwV3d pos = src->pos;
     RwReal recipRight;
     RwReal recipUp;
     RwReal recipAt;
     RwReal recip;
-    RwV3d *first;
-    RwV3d *second;
-    RwV3d *rebuilt;
+    RwV3d *vpU;
+    RwV3d *vpV;
+    RwV3d *vpW;
 
     NORMALIZEV3D(right, recipRight);
     NORMALIZEV3D(up, recipUp);
@@ -94,47 +88,47 @@ static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *matrix) {
                 dot.z = RwRealAbs(dot.z);
                 if (dot.x < dot.y) {
                     if (dot.x < dot.z) {
-                        first = &up;
-                        second = &at;
-                        rebuilt = &right;
+                        vpU = &up;
+                        vpV = &at;
+                        vpW = &right;
                     } else {
-                        first = &right;
-                        second = &up;
-                        rebuilt = &at;
+                        vpU = &right;
+                        vpV = &up;
+                        vpW = &at;
                     }
                 } else if (dot.y < dot.z) {
-                    first = &at;
-                    second = &right;
-                    rebuilt = &up;
+                    vpU = &at;
+                    vpV = &right;
+                    vpW = &up;
                 } else {
-                    first = &right;
-                    second = &up;
-                    rebuilt = &at;
+                    vpU = &right;
+                    vpV = &up;
+                    vpW = &at;
                 }
             } else {
-                first = &right;
-                second = &up;
-                rebuilt = &at;
+                vpU = &right;
+                vpV = &up;
+                vpW = &at;
             }
         } else {
-            first = &at;
-            second = &right;
-            rebuilt = &up;
+            vpU = &at;
+            vpV = &right;
+            vpW = &up;
         }
     } else {
-        first = &up;
-        second = &at;
-        rebuilt = &right;
+        vpU = &up;
+        vpV = &at;
+        vpW = &right;
     }
 
-    rebuilt->x = first->y * second->z - first->z * second->y;
-    rebuilt->y = first->z * second->x - first->x * second->z;
-    rebuilt->z = first->x * second->y - first->y * second->x;
-    NORMALIZEV3D(*rebuilt, recip);
-    second->x = rebuilt->y * first->z - rebuilt->z * first->y;
-    second->y = rebuilt->z * first->x - rebuilt->x * first->z;
-    second->z = rebuilt->x * first->y - rebuilt->y * first->x;
-    NORMALIZEV3D(*second, recip);
+    vpW->x = vpU->y * vpV->z - vpU->z * vpV->y;
+    vpW->y = vpU->z * vpV->x - vpU->x * vpV->z;
+    vpW->z = vpU->x * vpV->y - vpU->y * vpV->x;
+    NORMALIZEV3D(*vpW, recip);
+    vpV->x = vpW->y * vpU->z - vpW->z * vpU->y;
+    vpV->y = vpW->z * vpU->x - vpW->x * vpU->z;
+    vpV->z = vpW->x * vpU->y - vpW->y * vpU->x;
+    NORMALIZEV3D(*vpV, recip);
 
     dst->right = right;
     dst->up = up;
@@ -157,30 +151,30 @@ RwReal _rwMatrixDeterminant(const RwMatrix *matrix) {
 
 /* The sum of the squared dot products of the matrix's axes */
 RwReal _rwMatrixOrthogonalError(const RwMatrix *matrix) {
-    const RwV3d *right = &matrix->right;
-    const RwV3d *up = &matrix->up;
-    const RwV3d *at = &matrix->at;
+    const RwV3d *mx = &matrix->right;
+    const RwV3d *my = &matrix->up;
+    const RwV3d *mz = &matrix->at;
     RwV3d dot;
 
-    dot.x = up->x * at->x + up->y * at->y + up->z * at->z;
-    dot.y = at->x * right->x + at->y * right->y + at->z * right->z;
-    dot.z = right->x * up->x + right->y * up->y + right->z * up->z;
+    dot.x = my->x * mz->x + my->y * mz->y + my->z * mz->z;
+    dot.y = mz->x * mx->x + mz->y * mx->y + mz->z * mx->z;
+    dot.z = mx->x * my->x + mx->y * my->y + mx->z * my->z;
 
     return dot.x * dot.x + dot.y * dot.y + dot.z * dot.z;
 }
 
 /* The sum of the squared errors of the matrix's axis lengths squared from one */
 RwReal _rwMatrixNormalError(const RwMatrix *matrix) {
-    const RwV3d *right = &matrix->right;
-    const RwV3d *up = &matrix->up;
-    const RwV3d *at = &matrix->at;
-    RwV3d error;
+    const RwV3d *x = &matrix->right;
+    const RwV3d *y = &matrix->up;
+    const RwV3d *z = &matrix->at;
+    RwV3d dot;
 
-    error.x = right->x * right->x + right->y * right->y + right->z * right->z - 1.0f;
-    error.y = up->x * up->x + up->y * up->y + up->z * up->z - 1.0f;
-    error.z = at->x * at->x + at->y * at->y + at->z * at->z - 1.0f;
+    dot.x = x->x * x->x + x->y * x->y + x->z * x->z - 1.0f;
+    dot.y = y->x * y->x + y->y * y->y + y->z * y->z - 1.0f;
+    dot.z = z->x * z->x + z->y * z->y + z->z * z->z - 1.0f;
 
-    return error.x * error.x + error.y * error.y + error.z * error.z;
+    return dot.x * dot.x + dot.y * dot.y + dot.z * dot.z;
 }
 
 void *_rwMatrixClose(void *instance, RwInt32 offset, RwInt32 size) {
@@ -218,56 +212,57 @@ RwBool RwEngineSetMatrixTolerances(const RwMatrixTolerance *tolerance) {
 /* The deviation of a matrix from the identity: the squared deviations of each axis and
  * of the position, summed */
 static inline RwReal _rwMatrixIdentityError(const RwMatrix *matrix) {
-    const RwV3d *right = &matrix->right;
-    const RwV3d *up = &matrix->up;
-    const RwV3d *at = &matrix->at;
-    const RwV3d *pos = &matrix->pos;
-    RwReal rightError;
-    RwReal upError;
-    RwReal atError;
-    RwReal posError;
+    const RwV3d *mx = &matrix->right;
+    const RwV3d *my = &matrix->up;
+    const RwV3d *mz = &matrix->at;
+    const RwV3d *mw = &matrix->pos;
+    RwReal error_x;
+    RwReal error_y;
+    RwReal error_z;
+    RwReal error_w;
 
-    rightError = right->x - 1.0f;
-    rightError = rightError * rightError + right->y * right->y + right->z * right->z;
+    error_x = mx->x - 1.0f;
+    error_x = error_x * error_x + mx->y * mx->y + mx->z * mx->z;
 
-    upError = up->y - 1.0f;
-    upError = up->x * up->x + upError * upError + up->z * up->z;
+    error_y = my->y - 1.0f;
+    error_y = my->x * my->x + error_y * error_y + my->z * my->z;
 
-    atError = at->z - 1.0f;
-    atError = at->x * at->x + at->y * at->y + atError * atError;
+    error_z = mz->z - 1.0f;
+    error_z = mz->x * mz->x + mz->y * mz->y + error_z * error_z;
 
-    posError = pos->x * pos->x + pos->y * pos->y + pos->z * pos->z;
+    error_w = mw->x * mw->x + mw->y * mw->y + mw->z * mw->z;
 
-    return rightError + upError + atError + posError;
+    return error_x + error_y + error_z + error_w;
 }
 
 /* Sets a matrix's normal, orthogonal and identity flags from its errors */
 RwMatrix *RwMatrixOptimize(RwMatrix *matrix, const RwMatrixTolerance *tolerance) {
     RwUInt32 flags;
-    RwBool isNormal;
-    RwBool isOrthogonal;
-    RwBool isIdentity;
+    RwBool MatrixIsNormal;
+    RwBool MatrixIsOrthogonal;
+    RwBool MatrixIsIdentity;
 
     if (tolerance == NULL) {
         tolerance = &RWMATRIXGLOBAL(tolerance);
     }
 
-    isNormal = tolerance->Normal >= _rwMatrixNormalError(matrix);
-    isOrthogonal = tolerance->Orthogonal >= _rwMatrixOrthogonalError(matrix);
-    isIdentity = isNormal && isOrthogonal && tolerance->Identity >= _rwMatrixIdentityError(matrix);
+    MatrixIsNormal = tolerance->Normal >= _rwMatrixNormalError(matrix);
+    MatrixIsOrthogonal = tolerance->Orthogonal >= _rwMatrixOrthogonalError(matrix);
+    MatrixIsIdentity = MatrixIsNormal && MatrixIsOrthogonal &&
+                       tolerance->Identity >= _rwMatrixIdentityError(matrix);
 
     flags = matrix->flags;
-    if (isNormal) {
+    if (MatrixIsNormal) {
         flags |= rwMATRIXTYPENORMAL;
     } else {
         flags &= ~rwMATRIXTYPENORMAL;
     }
-    if (isOrthogonal) {
+    if (MatrixIsOrthogonal) {
         flags |= rwMATRIXTYPEORTHOGONAL;
     } else {
         flags &= ~rwMATRIXTYPEORTHOGONAL;
     }
-    if (isIdentity) {
+    if (MatrixIsIdentity) {
         flags |= rwMATRIXINTERNALIDENTITY;
     } else {
         flags &= ~rwMATRIXINTERNALIDENTITY;
@@ -284,8 +279,8 @@ RwMatrix *RwMatrixUpdate(RwMatrix *matrix) {
 /* The product of two matrices with paired-single arithmetic, matrixA applied first; the original
  * is hand-written assembly */
 /* clang-format off */
-asm RwMatrix *RwMatrixMultiply(register RwMatrix *dst, register const RwMatrix *matrixA,
-                          register const RwMatrix *matrixB) {
+asm RwMatrix *RwMatrixMultiply(register RwMatrix *dst, register const RwMatrix *src1,
+                          register const RwMatrix *src2) {
     nofralloc
     stwu r1, -0x30(r1)
     stfd f31, 0x20(r1)
@@ -352,63 +347,63 @@ asm RwMatrix *RwMatrixMultiply(register RwMatrix *dst, register const RwMatrix *
     blr
 } /* clang-format on */
 
-RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *matrix) {
-    return MatrixOrthoNormalize(dst, matrix);
+RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src) {
+    return MatrixOrthoNormalize(dst, src);
 }
 
 /* Rotates a matrix about a unit axis, given one minus the cosine and the sine of the angle */
 RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAxis,
                                            RwReal oneMinusCosine, RwReal sine,
-                                           RwOpCombineType combine) {
-    RwMatrix rotation;
-    RwMatrix result;
-    RwV3d diagonal;
-    RwV3d symmetric;
-    RwV3d antisymmetric;
+                                           RwOpCombineType combineOp) {
+    RwMatrix mRotate;
+    RwMatrix mLocal;
+    RwV3d vLeading;
+    RwV3d vScaled;
+    RwV3d vCrossed;
 
-    diagonal.x = 1.0f - unitAxis->x * unitAxis->x;
-    diagonal.y = 1.0f - unitAxis->y * unitAxis->y;
-    diagonal.z = 1.0f - unitAxis->z * unitAxis->z;
-    diagonal.x *= oneMinusCosine;
-    diagonal.y *= oneMinusCosine;
-    diagonal.z *= oneMinusCosine;
+    vLeading.x = 1.0f - unitAxis->x * unitAxis->x;
+    vLeading.y = 1.0f - unitAxis->y * unitAxis->y;
+    vLeading.z = 1.0f - unitAxis->z * unitAxis->z;
+    vLeading.x *= oneMinusCosine;
+    vLeading.y *= oneMinusCosine;
+    vLeading.z *= oneMinusCosine;
 
-    symmetric.x = unitAxis->y * unitAxis->z;
-    symmetric.y = unitAxis->z * unitAxis->x;
-    symmetric.z = unitAxis->x * unitAxis->y;
-    symmetric.x *= oneMinusCosine;
-    symmetric.y *= oneMinusCosine;
-    symmetric.z *= oneMinusCosine;
+    vScaled.x = unitAxis->y * unitAxis->z;
+    vScaled.y = unitAxis->z * unitAxis->x;
+    vScaled.z = unitAxis->x * unitAxis->y;
+    vScaled.x *= oneMinusCosine;
+    vScaled.y *= oneMinusCosine;
+    vScaled.z *= oneMinusCosine;
 
-    antisymmetric.x = unitAxis->x * sine;
-    antisymmetric.y = unitAxis->y * sine;
-    antisymmetric.z = unitAxis->z * sine;
+    vCrossed.x = unitAxis->x * sine;
+    vCrossed.y = unitAxis->y * sine;
+    vCrossed.z = unitAxis->z * sine;
 
-    rotation.right.x = 1.0f - diagonal.x;
-    rotation.right.y = symmetric.z + antisymmetric.z;
-    rotation.right.z = symmetric.y - antisymmetric.y;
-    rotation.up.x = symmetric.z - antisymmetric.z;
-    rotation.up.y = 1.0f - diagonal.y;
-    rotation.up.z = symmetric.x + antisymmetric.x;
-    rotation.at.x = symmetric.y + antisymmetric.y;
-    rotation.at.y = symmetric.x - antisymmetric.x;
-    rotation.at.z = 1.0f - diagonal.z;
-    rotation.pos.x = 0.0f;
-    rotation.pos.y = 0.0f;
-    rotation.pos.z = 0.0f;
-    rotation.flags = rwMATRIXTYPEORTHONORMAL;
+    mRotate.right.x = 1.0f - vLeading.x;
+    mRotate.right.y = vScaled.z + vCrossed.z;
+    mRotate.right.z = vScaled.y - vCrossed.y;
+    mRotate.up.x = vScaled.z - vCrossed.z;
+    mRotate.up.y = 1.0f - vLeading.y;
+    mRotate.up.z = vScaled.x + vCrossed.x;
+    mRotate.at.x = vScaled.y + vCrossed.y;
+    mRotate.at.y = vScaled.x - vCrossed.x;
+    mRotate.at.z = 1.0f - vLeading.z;
+    mRotate.pos.x = 0.0f;
+    mRotate.pos.y = 0.0f;
+    mRotate.pos.z = 0.0f;
+    mRotate.flags = rwMATRIXTYPEORTHONORMAL;
 
-    switch (combine) {
+    switch (combineOp) {
     case rwCOMBINEREPLACE:
-        *matrix = rotation;
+        *matrix = mRotate;
         break;
     case rwCOMBINEPRECONCAT:
-        RwMatrixMultiply(&result, &rotation, matrix);
-        *matrix = result;
+        RwMatrixMultiply(&mLocal, &mRotate, matrix);
+        *matrix = mLocal;
         break;
     case rwCOMBINEPOSTCONCAT:
-        RwMatrixMultiply(&result, matrix, &rotation);
-        *matrix = result;
+        RwMatrixMultiply(&mLocal, matrix, &mRotate);
+        *matrix = mLocal;
         break;
     default:
         RWERRORCORE((E_RW_BADPARAM, "Invalid combination type"));
@@ -420,95 +415,86 @@ RwMatrix *RwMatrixRotateOneMinusCosineSine(RwMatrix *matrix, const RwV3d *unitAx
 
 /* Rotates a matrix about an axis by an angle in degrees */
 RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle,
-                         RwOpCombineType combine) {
+                         RwOpCombineType combineOp) {
     RwReal radians = 0.017453292f * angle;
-    RwReal recipLength = _rwInvSqrt(axis->x * axis->x + axis->y * axis->y + axis->z * axis->z);
+    RwReal recip = _rwInvSqrt(axis->x * axis->x + axis->y * axis->y + axis->z * axis->z);
     RwV3d unitAxis;
 
-    unitAxis.x = axis->x * recipLength;
-    unitAxis.y = axis->y * recipLength;
-    unitAxis.z = axis->z * recipLength;
+    unitAxis.x = axis->x * recip;
+    unitAxis.y = axis->y * recip;
+    unitAxis.z = axis->z * recip;
     RwMatrixRotateOneMinusCosineSine(matrix, &unitAxis, 1.0f - (RwReal)cos(radians),
-                                     (RwReal)sin(radians), combine);
+                                     (RwReal)sin(radians), combineOp);
     return matrix;
 }
 
 /* Inverts an orthonormal matrix: the transpose of its rotation, and the position rotated back and
  * negated */
-static inline RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *matrix) {
-    dst->right.x = matrix->right.x;
-    dst->right.y = matrix->up.x;
-    dst->right.z = matrix->at.x;
-    dst->up.x = matrix->right.y;
-    dst->up.y = matrix->up.y;
-    dst->up.z = matrix->at.y;
-    dst->at.x = matrix->right.z;
-    dst->at.y = matrix->up.z;
-    dst->at.z = matrix->at.z;
-    dst->pos.x = -(matrix->pos.x * matrix->right.x + matrix->pos.y * matrix->right.y +
-                   matrix->pos.z * matrix->right.z);
-    dst->pos.y = -(matrix->pos.x * matrix->up.x + matrix->pos.y * matrix->up.y +
-                   matrix->pos.z * matrix->up.z);
-    dst->pos.z = -(matrix->pos.x * matrix->at.x + matrix->pos.y * matrix->at.y +
-                   matrix->pos.z * matrix->at.z);
+static inline RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src) {
+    dst->right.x = src->right.x;
+    dst->right.y = src->up.x;
+    dst->right.z = src->at.x;
+    dst->up.x = src->right.y;
+    dst->up.y = src->up.y;
+    dst->up.z = src->at.y;
+    dst->at.x = src->right.z;
+    dst->at.y = src->up.z;
+    dst->at.z = src->at.z;
+    dst->pos.x =
+        -(src->pos.x * src->right.x + src->pos.y * src->right.y + src->pos.z * src->right.z);
+    dst->pos.y = -(src->pos.x * src->up.x + src->pos.y * src->up.y + src->pos.z * src->up.z);
+    dst->pos.z = -(src->pos.x * src->at.x + src->pos.y * src->at.y + src->pos.z * src->at.z);
     dst->flags = rwMATRIXTYPEORTHONORMAL;
     return dst;
 }
 
 /* Inverts any matrix: the adjugate over the determinant (the adjugate itself when the determinant
  * is +0.0, tested on its bits), and the position transformed by it and negated */
-static inline RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *matrix) {
+static inline RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src) {
     RwSplitBits determinant;
-    RwReal recipDeterminant;
+    RwReal normalize;
 
-    dst->right.x = matrix->up.y * matrix->at.z - matrix->up.z * matrix->at.y;
-    dst->right.y = -(matrix->right.y * matrix->at.z - matrix->right.z * matrix->at.y);
-    dst->right.z = matrix->right.y * matrix->up.z - matrix->right.z * matrix->up.y;
+    dst->right.x = src->up.y * src->at.z - src->up.z * src->at.y;
+    dst->right.y = -(src->right.y * src->at.z - src->right.z * src->at.y);
+    dst->right.z = src->right.y * src->up.z - src->right.z * src->up.y;
     determinant.nReal =
-        dst->right.x * matrix->right.x + dst->right.y * matrix->up.x + dst->right.z * matrix->at.x;
+        dst->right.x * src->right.x + dst->right.y * src->up.x + dst->right.z * src->at.x;
     if (determinant.nInt != 0) {
-        recipDeterminant = 1.0f / determinant.nReal;
+        normalize = 1.0f / determinant.nReal;
     } else {
-        recipDeterminant = 1.0f;
+        normalize = 1.0f;
     }
-    dst->right.x *= recipDeterminant;
-    dst->right.y *= recipDeterminant;
-    dst->right.z *= recipDeterminant;
-    dst->up.x = recipDeterminant * -(matrix->up.x * matrix->at.z - matrix->up.z * matrix->at.x);
-    dst->up.y =
-        recipDeterminant * (matrix->right.x * matrix->at.z - matrix->right.z * matrix->at.x);
-    dst->up.z =
-        recipDeterminant * -(matrix->right.x * matrix->up.z - matrix->right.z * matrix->up.x);
-    dst->at.x = recipDeterminant * (matrix->up.x * matrix->at.y - matrix->up.y * matrix->at.x);
-    dst->at.y =
-        recipDeterminant * -(matrix->right.x * matrix->at.y - matrix->right.y * matrix->at.x);
-    dst->at.z =
-        recipDeterminant * (matrix->right.x * matrix->up.y - matrix->right.y * matrix->up.x);
-    dst->pos.x =
-        -(matrix->pos.x * dst->right.x + matrix->pos.y * dst->up.x + matrix->pos.z * dst->at.x);
-    dst->pos.y =
-        -(matrix->pos.x * dst->right.y + matrix->pos.y * dst->up.y + matrix->pos.z * dst->at.y);
-    dst->pos.z =
-        -(matrix->pos.x * dst->right.z + matrix->pos.y * dst->up.z + matrix->pos.z * dst->at.z);
+    dst->right.x *= normalize;
+    dst->right.y *= normalize;
+    dst->right.z *= normalize;
+    dst->up.x = normalize * -(src->up.x * src->at.z - src->up.z * src->at.x);
+    dst->up.y = normalize * (src->right.x * src->at.z - src->right.z * src->at.x);
+    dst->up.z = normalize * -(src->right.x * src->up.z - src->right.z * src->up.x);
+    dst->at.x = normalize * (src->up.x * src->at.y - src->up.y * src->at.x);
+    dst->at.y = normalize * -(src->right.x * src->at.y - src->right.y * src->at.x);
+    dst->at.z = normalize * (src->right.x * src->up.y - src->right.y * src->up.x);
+    dst->pos.x = -(src->pos.x * dst->right.x + src->pos.y * dst->up.x + src->pos.z * dst->at.x);
+    dst->pos.y = -(src->pos.x * dst->right.y + src->pos.y * dst->up.y + src->pos.z * dst->at.y);
+    dst->pos.z = -(src->pos.x * dst->right.z + src->pos.y * dst->up.z + src->pos.z * dst->at.z);
     dst->flags = 0;
     return dst;
 }
 
 /* Inverts a matrix: a copy of the identity, the transpose of an orthonormal matrix, or the
  * adjugate over the determinant otherwise */
-RwMatrix *RwMatrixInvert(RwMatrix *dst, const RwMatrix *matrix) {
-    if (matrix->flags & (RWMATRIXGLOBAL(matrixOptimizations) & rwMATRIXINTERNALIDENTITY)) {
-        *dst = *matrix;
-    } else if ((matrix->flags & rwMATRIXTYPEORTHONORMAL) == rwMATRIXTYPEORTHONORMAL) {
-        MatrixInvertOrthoNormalized(dst, matrix);
+RwMatrix *RwMatrixInvert(RwMatrix *dst, const RwMatrix *src) {
+    if (src->flags & (RWMATRIXGLOBAL(matrixOptimizations) & rwMATRIXINTERNALIDENTITY)) {
+        *dst = *src;
+    } else if ((src->flags & rwMATRIXTYPEORTHONORMAL) == rwMATRIXTYPEORTHONORMAL) {
+        MatrixInvertOrthoNormalized(dst, src);
     } else {
-        MatrixInvertGeneric(dst, matrix);
+        MatrixInvertGeneric(dst, src);
     }
     return dst;
 }
 
-RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType combine) {
-    switch (combine) {
+RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType combineOp) {
+    switch (combineOp) {
     case rwCOMBINEREPLACE:
         RwMatrixSetIdentity(matrix);
         matrix->right.x = scale->x;
@@ -550,8 +536,8 @@ RwMatrix *RwMatrixScale(RwMatrix *matrix, const RwV3d *scale, RwOpCombineType co
     return matrix;
 }
 
-RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwOpCombineType combine) {
-    switch (combine) {
+RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwOpCombineType combineOp) {
+    switch (combineOp) {
     case rwCOMBINEREPLACE:
         RwMatrixSetIdentity(matrix);
         matrix->pos.x = translation->x;
@@ -581,23 +567,24 @@ RwMatrix *RwMatrixTranslate(RwMatrix *matrix, const RwV3d *translation, RwOpComb
     return matrix;
 }
 
-RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform, RwOpCombineType combine) {
-    switch (combine) {
+RwMatrix *RwMatrixTransform(RwMatrix *matrix, const RwMatrix *transform,
+                            RwOpCombineType combineOp) {
+    switch (combineOp) {
     case rwCOMBINEREPLACE:
         *matrix = *transform;
         break;
     case rwCOMBINEPRECONCAT: {
-        RwMatrix result;
+        RwMatrix mTmp;
 
-        RwMatrixMultiply(&result, transform, matrix);
-        *matrix = result;
+        RwMatrixMultiply(&mTmp, transform, matrix);
+        *matrix = mTmp;
         break;
     }
     case rwCOMBINEPOSTCONCAT: {
-        RwMatrix result;
+        RwMatrix mTmp;
 
-        RwMatrixMultiply(&result, matrix, transform);
-        *matrix = result;
+        RwMatrixMultiply(&mTmp, matrix, transform);
+        *matrix = mTmp;
         break;
     }
     default:

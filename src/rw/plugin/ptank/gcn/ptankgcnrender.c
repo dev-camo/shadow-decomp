@@ -8,121 +8,120 @@ static const GXColor OpaqueWhite = {255, 255, 255, 255};
 static const GXColor OpaqueBlack = {0, 0, 0, 255};
 
 /* The lighting callback of the tank pipeline: only tanks with normals are lit */
-void *_rxPTankGameCubeLightingCallback(void *object, RxGameCubePipeData *renderMesh) {
-    if ((renderMesh->flags & rpGEOMETRYNORMALS) == rpGEOMETRYNORMALS) {
-        _rxGCAtomicDefaultLightingCallback(object, renderMesh);
+void *_rxPTankGameCubeLightingCallback(void *object, RxGameCubePipeData *pipeData) {
+    if ((pipeData->flags & rpGEOMETRYNORMALS) == rpGEOMETRYNORMALS) {
+        _rxGCAtomicDefaultLightingCallback(object, pipeData);
     } else {
-        renderMesh->lightMask = 0;
-        renderMesh->ambientLight = FALSE;
-        renderMesh->numLights = 0;
+        pipeData->lightMask = 0;
+        pipeData->ambientLight = FALSE;
+        pipeData->numLights = 0;
     }
     return object;
 }
 
 /* Draws the active particles of a tank as quads with its kernel */
 static inline void PTankGameCubeVtxRender(RpAtomic *atomic) {
-    RpPTankAtomicExtPrv *ptank = PTANKEXT(atomic);
+    RpPTankAtomicExtPrv *pTankPrvData = PTANKEXT(atomic);
     RpGeometry *geometry = atomic->geometry;
-    RpPTankData *ptankGlobal = &ptank->publicData;
-    PTankKernel kernel = (PTankKernel)ptank->insPosCB;
-    RwUInt16 count = ptank->actPCount;
-    RwUInt32 platFlags = ptank->platFlags;
-    RpGameCubeVtxFmt *format;
-    register RwUInt32 gqr6; /* asm operands need registers */
-    register RwUInt32 gqr7;
+    RpPTankData *pTankData = &pTankPrvData->publicData;
+    PTankKernel vtxRender = (PTankKernel)pTankPrvData->insPosCB;
+    RwUInt16 actPCount = pTankPrvData->actPCount;
+    RwUInt32 flags = pTankPrvData->platFlags;
+    RpGameCubeVtxFmt *vtxFmt;
+    register RwUInt32 posGQR; /* asm operands need registers */
+    register RwUInt32 normGQR;
 
-    GXBegin(GX_QUADS, GX_VTXFMT0, ptank->actPCount * 4);
+    GXBegin(GX_QUADS, GX_VTXFMT0, pTankPrvData->actPCount * 4);
 
     /* the kernels write positions and normals to the vertex FIFO with paired-single quantized
      * stores */
-    gqr6 = 0;
-    gqr7 = gqr6;
-    format = GAMECUBEVERTEXFORMAT(geometry);
-    if (format != NULL) {
+    posGQR = 0;
+    normGQR = posGQR;
+    vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
+    if (vtxFmt != NULL) {
         /* GX component type to quantization type, and the scale of normals */
-        RwUInt8 quantizeType[5] = {4, 6, 5, 7, 0};
-        RwUInt8 normalScale[5] = {0, 6, 0, 14, 0};
+        RwUInt8 vtxFmtTypeConvTable[5] = {4, 6, 5, 7, 0};
+        RwUInt8 vtxFmtNormConvTable[5] = {0, 6, 0, 14, 0};
 
-        gqr6 = (format->posFrac << 8) | quantizeType[format->pos];
-        gqr6 |= gqr6 << 16;
-        gqr7 = quantizeType[format->norm] | (normalScale[format->norm] << 8);
-        gqr7 |= gqr7 << 16;
+        posGQR = (vtxFmt->posFrac << 8) | vtxFmtTypeConvTable[vtxFmt->pos];
+        posGQR |= posGQR << 16;
+        normGQR = vtxFmtTypeConvTable[vtxFmt->norm] | (vtxFmtNormConvTable[vtxFmt->norm] << 8);
+        normGQR |= normGQR << 16;
     }
     // clang-format off
     asm {
-        mtspr GQR6, gqr6
-        mtspr GQR7, gqr7
+        mtspr GQR6, posGQR
+        mtspr GQR7, normGQR
     }
     // clang-format on
 
-    kernel(count, platFlags, ptankGlobal);
+    vtxRender(actPCount, flags, pTankData);
 }
 
 /* The render callback of the tank pipeline: sets up GX for the tank's streams and runs its
  * particle kernel */
-RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RxGameCubePipeData *renderMesh) {
-    GXColorSrc ambSrc;
-    GXColorSrc matSrc;
-    GXBool enable;
-    RpGameCubeVtxFmt *format;
-    RwUInt32 platFlags;
-    RpPTankAtomicExtPrv *ptank;
+RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *object, RxGameCubePipeData *pipeData) {
+    GXColorSrc chanAmbSrc;
+    GXColorSrc chanMatSrc;
+    GXBool lightingEnable;
+    RpGameCubeVtxFmt *fmt;
+    RwUInt32 flags;
+    RpPTankAtomicExtPrv *pTankPrvData;
     RwRGBA ambient;
     RpMeshHeader *meshHeader;
     RwTexture *texture;
 
-    ptank = PTANKEXT(atomic);
-    platFlags = ptank->platFlags;
-    format = GAMECUBEVERTEXFORMAT(atomic->geometry);
+    pTankPrvData = PTANKEXT(object);
+    flags = pTankPrvData->platFlags;
+    fmt = GAMECUBEVERTEXFORMAT(object->geometry);
 
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, format->pos, format->posFrac);
-    if (renderMesh->flags & rpGEOMETRYNORMALS) {
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, fmt->pos, fmt->posFrac);
+    if (pipeData->flags & rpGEOMETRYNORMALS) {
         GXSetVtxDesc(GX_VA_NRM, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_NRM_XYZ, format->norm, 0);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_NRM_XYZ, fmt->norm, 0);
     }
-    if (renderMesh->flags & rpGEOMETRYPRELIT) {
+    if (pipeData->flags & rpGEOMETRYPRELIT) {
         GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, format->preLight, 0);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, fmt->preLight, 0);
     }
-    if (renderMesh->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
+    if (pipeData->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, format->texCoord[0],
-                        format->texCoordFrac[0]);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, fmt->texCoord[0], fmt->texCoordFrac[0]);
     }
-    _rwDlTransformSetup(NULL, (renderMesh->flags >> 4) & 1);
+    _rwDlTransformSetup(NULL, (pipeData->flags >> 4) & 1);
 
     /* RwRGBA and GXColor share their layout (four bytes, red first), so colors are passed as is */
-    if (renderMesh->numLights > 0) {
-        enable = GX_TRUE;
-        if (platFlags & PTANKPLATFLAGCOLORSTREAMS) {
-            ambSrc = GX_SRC_VTX;
+    if (pipeData->numLights > 0) {
+        lightingEnable = GX_TRUE;
+        if (flags & PTANKPLATFLAGCOLORSTREAMS) {
+            chanAmbSrc = GX_SRC_VTX;
         } else {
-            ambSrc = GX_SRC_REG;
-            if (platFlags & PTANKPLATFLAGCNSCOLOR) {
-                GXSetChanAmbColor(GX_COLOR0A0, *(GXColor *)&ptank->publicData.cColor);
-            } else if (renderMesh->ambientLight) {
-                RwRGBAFromRwRGBAReal(&ambient, &renderMesh->ambientLightColor);
+            chanAmbSrc = GX_SRC_REG;
+            if (flags & PTANKPLATFLAGCNSCOLOR) {
+                GXSetChanAmbColor(GX_COLOR0A0, *(GXColor *)&pTankPrvData->publicData.cColor);
+            } else if (pipeData->ambientLight) {
+                RwRGBAFromRwRGBAReal(&ambient, &pipeData->ambientLightColor);
                 GXSetChanAmbColor(GX_COLOR0A0, *(GXColor *)&ambient);
             } else {
                 GXSetChanAmbColor(GX_COLOR0A0, OpaqueBlack);
             }
         }
-        matSrc = GX_SRC_REG;
+        chanMatSrc = GX_SRC_REG;
         GXSetChanMatColor(GX_COLOR0A0, OpaqueWhite);
     } else {
-        enable = GX_FALSE;
-        ambSrc = GX_SRC_REG;
-        if (platFlags & PTANKPLATFLAGCNSCOLOR) {
-            matSrc = GX_SRC_REG;
-            GXSetChanMatColor(GX_COLOR0A0, *(GXColor *)&ptank->publicData.cColor);
-        } else if (platFlags & PTANKPLATFLAGCOLORSTREAMS) {
-            matSrc = GX_SRC_VTX;
+        lightingEnable = GX_FALSE;
+        chanAmbSrc = GX_SRC_REG;
+        if (flags & PTANKPLATFLAGCNSCOLOR) {
+            chanMatSrc = GX_SRC_REG;
+            GXSetChanMatColor(GX_COLOR0A0, *(GXColor *)&pTankPrvData->publicData.cColor);
+        } else if (flags & PTANKPLATFLAGCOLORSTREAMS) {
+            chanMatSrc = GX_SRC_VTX;
         } else {
-            matSrc = GX_SRC_REG;
-            if (renderMesh->ambientLight) {
-                RwRGBAFromRwRGBAReal(&ambient, &renderMesh->ambientLightColor);
+            chanMatSrc = GX_SRC_REG;
+            if (pipeData->ambientLight) {
+                RwRGBAFromRwRGBAReal(&ambient, &pipeData->ambientLightColor);
                 GXSetChanMatColor(GX_COLOR0A0, *(GXColor *)&ambient);
             } else {
                 GXSetChanMatColor(GX_COLOR0A0, OpaqueBlack);
@@ -131,14 +130,15 @@ RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RxGameCubePipeData *r
     }
 
     GXSetNumChans(1);
-    GXSetChanCtrl(GX_COLOR0, enable, ambSrc, matSrc, renderMesh->lightMask, GX_DF_CLAMP,
-                  GX_AF_SPOT);
-    GXSetChanCtrl(GX_ALPHA0, enable, ambSrc, matSrc, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanCtrl(GX_COLOR0, lightingEnable, chanAmbSrc, chanMatSrc, pipeData->lightMask,
+                  GX_DF_CLAMP, GX_AF_SPOT);
+    GXSetChanCtrl(GX_ALPHA0, lightingEnable, chanAmbSrc, chanMatSrc, GX_LIGHT_NULL, GX_DF_NONE,
+                  GX_AF_NONE);
     GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE,
                   GX_AF_NONE);
     GXSetNumTevStages(1);
 
-    if (renderMesh->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
+    if (pipeData->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         GXSetNumTexGens(1);
         GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
@@ -149,8 +149,8 @@ RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RxGameCubePipeData *r
         GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
     }
 
-    meshHeader = renderMesh->meshHeader;
-    if (renderMesh->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
+    meshHeader = pipeData->meshHeader;
+    if (pipeData->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         texture = ((RpMesh *)(meshHeader + 1))->material->texture;
         _rwDlTextureSet(texture, 0);
         if (texture != NULL && texture->raster != NULL) {
@@ -167,6 +167,6 @@ RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RxGameCubePipeData *r
         _rwDlRenderStateSetZCompLoc(TRUE);
     }
 
-    PTankGameCubeVtxRender(atomic);
-    return atomic;
+    PTankGameCubeVtxRender(object);
+    return object;
 }

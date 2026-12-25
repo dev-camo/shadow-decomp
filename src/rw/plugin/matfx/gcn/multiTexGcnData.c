@@ -101,25 +101,25 @@ CHECK_SIZEOF(_StreamTevStage, 0x1C);
 
 /* The bytes of a GameCube effect's data in a stream */
 static RwInt32 GameCubeMTEffectStreamGetSize(const RpMTEffect *effect) {
-    const RpGameCubeMTConfig *data = &((const RpMTEffectGameCube *)effect)->data;
+    const RpGameCubeMTConfig *config = &((const RpMTEffectGameCube *)effect)->data;
     RwUInt32 size = sizeof(_StreamMTConfig);
 
-    size += data->numTexMtx * (sizeof(_StreamTexMtx) + sizeof(Mtx));
-    size += data->numTexGens * sizeof(_StreamTexGen);
-    size += data->numIndMtx * (sizeof(_StreamIndMtx) + sizeof(RwReal[2][3]));
-    size += data->numIndStages * sizeof(_StreamIndStage);
-    size += data->numTevStages * sizeof(_StreamTevStage);
+    size += config->numTexMtx * (sizeof(_StreamTexMtx) + sizeof(Mtx));
+    size += config->numTexGens * sizeof(_StreamTexGen);
+    size += config->numIndMtx * (sizeof(_StreamIndMtx) + sizeof(RwReal[2][3]));
+    size += config->numIndStages * sizeof(_StreamIndStage);
+    size += config->numTevStages * sizeof(_StreamTevStage);
     return size;
 }
 
 static const RpMTEffect *GameCubeMTEffectStreamWrite(const RpMTEffect *effect, RwStream *stream) {
-    const RpGameCubeMTConfig *data = &((const RpMTEffectGameCube *)effect)->data;
-    _StreamMTConfig header;
-    _StreamTevStage tevRecord;
-    _StreamTexGen texGenRecord;
-    _StreamIndStage indStageRecord;
-    _StreamTexMtx texMtxRecord;
-    _StreamIndMtx indMtxRecord;
+    const RpGameCubeMTConfig *config = &((const RpMTEffectGameCube *)effect)->data;
+    _StreamMTConfig binConfig;
+    _StreamTevStage binTevStage;
+    _StreamTexGen binTexGen;
+    _StreamIndStage binIndStage;
+    _StreamTexMtx binTexMtx;
+    _StreamIndMtx binIndMtx;
     RwUInt32 i;
 
     if (_rwStreamWriteVersionedChunkHeader(stream, rwID_EXTENSION,
@@ -128,115 +128,114 @@ static const RpMTEffect *GameCubeMTEffectStreamWrite(const RpMTEffect *effect, R
         return NULL;
     }
 
-    header.flags = data->flags;
-    header.numTevStages = data->numTevStages;
-    header.numTexGens = data->numTexGens;
-    header.numTexMtx = data->numTexMtx;
-    header.numIndMtx = data->numIndMtx;
-    header.numIndStages = data->numIndStages;
-    header.blending = ((data->srcBlend & 0xF) << 4) | (data->destBlend & 0xF);
-    memcpy(header.kreg, data->kreg, sizeof(header.kreg));
-    memcpy(header.reg, data->reg, sizeof(header.reg));
-    RwMemLittleEndian16(header.reg, sizeof(header.reg));
-    if (RwStreamWrite(stream, &header, sizeof(header)) == NULL) {
+    binConfig.flags = config->flags;
+    binConfig.numTevStages = config->numTevStages;
+    binConfig.numTexGens = config->numTexGens;
+    binConfig.numTexMtx = config->numTexMtx;
+    binConfig.numIndMtx = config->numIndMtx;
+    binConfig.numIndStages = config->numIndStages;
+    binConfig.blending = ((config->srcBlend & 0xF) << 4) | (config->destBlend & 0xF);
+    memcpy(binConfig.kreg, config->kreg, sizeof(binConfig.kreg));
+    memcpy(binConfig.reg, config->reg, sizeof(binConfig.reg));
+    RwMemLittleEndian16(binConfig.reg, sizeof(binConfig.reg));
+    if (RwStreamWrite(stream, &binConfig, sizeof(binConfig)) == NULL) {
         return NULL;
     }
 
-    for (i = 0; i < data->numTexGens; i++) {
-        const RpGameCubeTexGen *texGen = &data->texGens[i];
+    for (i = 0; i < config->numTexGens; i++) {
+        const RpGameCubeTexGen *texGen = &config->texGens[i];
 
-        texGenRecord.flags = texGen->flags;
-        texGenRecord.func = texGen->func;
-        texGenRecord.srcParam = texGen->srcParam;
-        texGenRecord.mtx = texGen->mtx;
-        texGenRecord.postMtx = texGen->postMtx;
-        texGenRecord.pad[0] = 0;
-        texGenRecord.pad[1] = 0;
-        texGenRecord.pad[2] = 0;
-        texGenRecord.scaleS = texGen->scaleS;
-        texGenRecord.scaleT = texGen->scaleT;
-        RwMemLittleEndian16(&texGenRecord.scaleS,
-                            sizeof(texGenRecord.scaleS) + sizeof(texGenRecord.scaleT));
-        if (RwStreamWrite(stream, &texGenRecord, sizeof(texGenRecord)) == NULL) {
+        binTexGen.flags = texGen->flags;
+        binTexGen.func = texGen->func;
+        binTexGen.srcParam = texGen->srcParam;
+        binTexGen.mtx = texGen->mtx;
+        binTexGen.postMtx = texGen->postMtx;
+        binTexGen.pad[0] = 0;
+        binTexGen.pad[1] = 0;
+        binTexGen.pad[2] = 0;
+        binTexGen.scaleS = texGen->scaleS;
+        binTexGen.scaleT = texGen->scaleT;
+        RwMemLittleEndian16(&binTexGen.scaleS, sizeof(binTexGen.scaleS) + sizeof(binTexGen.scaleT));
+        if (RwStreamWrite(stream, &binTexGen, sizeof(binTexGen)) == NULL) {
             return NULL;
         }
     }
 
-    for (i = 0; i < data->numTevStages; i++) {
-        const RpGameCubeTevStage *tev = &data->tevStages[i];
+    for (i = 0; i < config->numTevStages; i++) {
+        const RpGameCubeTevStage *tevStage = &config->tevStages[i];
 
-        tevRecord.colorA = tev->op.colorA;
-        tevRecord.colorB = tev->op.colorB;
-        tevRecord.colorC = tev->op.colorC;
-        tevRecord.colorD = tev->op.colorD;
-        tevRecord.alphaA = tev->op.alphaA;
-        tevRecord.alphaB = tev->op.alphaB;
-        tevRecord.alphaC = tev->op.alphaC;
-        tevRecord.alphaD = tev->op.alphaD;
-        tevRecord.colorOp = tev->op.colorOp;
-        tevRecord.colorBias = tev->op.colorBias;
-        tevRecord.colorScale = tev->op.colorScale;
-        tevRecord.colorClamp = tev->op.colorClamp;
-        tevRecord.colorOutReg = tev->op.colorOutReg;
-        tevRecord.alphaOp = tev->op.alphaOp;
-        tevRecord.alphaBias = tev->op.alphaBias;
-        tevRecord.alphaScale = tev->op.alphaScale;
-        tevRecord.alphaClamp = tev->op.alphaClamp;
-        tevRecord.alphaOutReg = tev->op.alphaOutReg;
-        tevRecord.colorSel = tev->op.colorSel;
-        tevRecord.alphaSel = tev->op.alphaSel;
-        tevRecord.texCoordID = tev->texCoordID;
-        tevRecord.texMapID = tev->texMapID;
-        tevRecord.channelID = tev->channelID;
-        tevRecord.flags = tev->flags;
-        tevRecord.indirect = tev->indirect;
-        RwMemLittleEndian32(&tevRecord.indirect, sizeof(tevRecord.indirect));
-        if (tev->texMapID & rpMTGCNTEXMAPDISABLE) {
-            tevRecord.flags |= rpMTGCNSTREAMTEXMAPDISABLE;
+        binTevStage.colorA = tevStage->op.colorA;
+        binTevStage.colorB = tevStage->op.colorB;
+        binTevStage.colorC = tevStage->op.colorC;
+        binTevStage.colorD = tevStage->op.colorD;
+        binTevStage.alphaA = tevStage->op.alphaA;
+        binTevStage.alphaB = tevStage->op.alphaB;
+        binTevStage.alphaC = tevStage->op.alphaC;
+        binTevStage.alphaD = tevStage->op.alphaD;
+        binTevStage.colorOp = tevStage->op.colorOp;
+        binTevStage.colorBias = tevStage->op.colorBias;
+        binTevStage.colorScale = tevStage->op.colorScale;
+        binTevStage.colorClamp = tevStage->op.colorClamp;
+        binTevStage.colorOutReg = tevStage->op.colorOutReg;
+        binTevStage.alphaOp = tevStage->op.alphaOp;
+        binTevStage.alphaBias = tevStage->op.alphaBias;
+        binTevStage.alphaScale = tevStage->op.alphaScale;
+        binTevStage.alphaClamp = tevStage->op.alphaClamp;
+        binTevStage.alphaOutReg = tevStage->op.alphaOutReg;
+        binTevStage.colorSel = tevStage->op.colorSel;
+        binTevStage.alphaSel = tevStage->op.alphaSel;
+        binTevStage.texCoordID = tevStage->texCoordID;
+        binTevStage.texMapID = tevStage->texMapID;
+        binTevStage.channelID = tevStage->channelID;
+        binTevStage.flags = tevStage->flags;
+        binTevStage.indirect = tevStage->indirect;
+        RwMemLittleEndian32(&binTevStage.indirect, sizeof(binTevStage.indirect));
+        if (tevStage->texMapID & rpMTGCNTEXMAPDISABLE) {
+            binTevStage.flags |= rpMTGCNSTREAMTEXMAPDISABLE;
         }
-        if (RwStreamWrite(stream, &tevRecord, sizeof(tevRecord)) == NULL) {
+        if (RwStreamWrite(stream, &binTevStage, sizeof(binTevStage)) == NULL) {
             return NULL;
         }
     }
 
-    for (i = 0; i < data->numTexMtx; i++) {
-        const RpGameCubeTexMtx *texMtx = &data->texMtx[i];
+    for (i = 0; i < config->numTexMtx; i++) {
+        const RpGameCubeTexMtx *texMtx = &config->texMtx[i];
 
-        texMtxRecord.offset = texMtx->offset;
-        texMtxRecord.refFrame = texMtx->refFrame;
-        texMtxRecord.flags = texMtx->flags;
-        texMtxRecord.pad = 0;
-        if (RwStreamWrite(stream, &texMtxRecord, sizeof(texMtxRecord)) == NULL ||
+        binTexMtx.offset = texMtx->offset;
+        binTexMtx.refFrame = texMtx->refFrame;
+        binTexMtx.flags = texMtx->flags;
+        binTexMtx.pad = 0;
+        if (RwStreamWrite(stream, &binTexMtx, sizeof(binTexMtx)) == NULL ||
             RwStreamWriteReal(stream, &texMtx->data[0][0], sizeof(Mtx)) == NULL) {
             return NULL;
         }
     }
 
-    for (i = 0; i < data->numIndMtx; i++) {
-        const RpGameCubeIndMtx *indMtx = &data->indMtx[i];
+    for (i = 0; i < config->numIndMtx; i++) {
+        const RpGameCubeIndMtx *indMtx = &config->indMtx[i];
 
-        indMtxRecord.id = indMtx->id;
-        indMtxRecord.refFrame = indMtx->refFrame;
-        indMtxRecord.flags = indMtx->flags;
-        indMtxRecord.scale = indMtx->scale;
-        if (RwStreamWrite(stream, &indMtxRecord, sizeof(indMtxRecord)) == NULL ||
+        binIndMtx.id = indMtx->id;
+        binIndMtx.refFrame = indMtx->refFrame;
+        binIndMtx.flags = indMtx->flags;
+        binIndMtx.scale = indMtx->scale;
+        if (RwStreamWrite(stream, &binIndMtx, sizeof(binIndMtx)) == NULL ||
             RwStreamWriteReal(stream, &indMtx->data[0][0], sizeof(indMtx->data)) == NULL) {
             return NULL;
         }
     }
 
-    for (i = 0; i < data->numIndStages; i++) {
-        const RpGameCubeIndStage *indStage = &data->indStages[i];
+    for (i = 0; i < config->numIndStages; i++) {
+        const RpGameCubeIndStage *indStage = &config->indStages[i];
 
-        indStageRecord.flags = indStage->flags;
-        indStageRecord.texCoordID = indStage->texCoordID;
-        indStageRecord.texMapID = indStage->texMapID;
-        indStageRecord.scaleS = indStage->scaleS;
-        indStageRecord.scaleT = indStage->scaleT;
-        indStageRecord.pad[0] = 0;
-        indStageRecord.pad[1] = 0;
-        indStageRecord.pad[2] = 0;
-        if (RwStreamWrite(stream, &indStageRecord, sizeof(indStageRecord)) == NULL) {
+        binIndStage.flags = indStage->flags;
+        binIndStage.texCoordID = indStage->texCoordID;
+        binIndStage.texMapID = indStage->texMapID;
+        binIndStage.scaleS = indStage->scaleS;
+        binIndStage.scaleT = indStage->scaleT;
+        binIndStage.pad[0] = 0;
+        binIndStage.pad[1] = 0;
+        binIndStage.pad[2] = 0;
+        if (RwStreamWrite(stream, &binIndStage, sizeof(binIndStage)) == NULL) {
             return NULL;
         }
     }
@@ -245,130 +244,129 @@ static const RpMTEffect *GameCubeMTEffectStreamWrite(const RpMTEffect *effect, R
 
 static RpMTEffect *GameCubeMTEffectStreamRead(RwStream *stream, RwPlatformID platformID,
                                               RwUInt32 version, RwUInt32 length) {
-    _StreamMTConfig header;
-    _StreamTevStage tevRecord;
-    _StreamTexGen texGenRecord;
-    _StreamIndStage indStageRecord;
-    _StreamTexMtx texMtxRecord;
-    _StreamIndMtx indMtxRecord;
+    _StreamMTConfig binConfig;
+    _StreamTevStage binTevStage;
+    _StreamTexGen binTexGen;
+    _StreamIndStage binIndStage;
+    _StreamTexMtx binTexMtx;
+    _StreamIndMtx binIndMtx;
     RpMTEffect *effect;
-    RpGameCubeMTConfig *data;
+    RpGameCubeMTConfig *config;
     RwUInt32 i;
 
-    if (RwStreamRead(stream, &header, sizeof(header)) != sizeof(header)) {
+    if (RwStreamRead(stream, &binConfig, sizeof(binConfig)) != sizeof(binConfig)) {
         return NULL;
     }
-    effect = RpGameCubeMTEffectCreate(header.numTevStages, header.numTexGens, header.numTexMtx,
-                                      header.numIndStages, header.numIndMtx);
+    effect =
+        RpGameCubeMTEffectCreate(binConfig.numTevStages, binConfig.numTexGens, binConfig.numTexMtx,
+                                 binConfig.numIndStages, binConfig.numIndMtx);
     if (effect == NULL) {
         return NULL;
     }
 
-    data = RpGameCubeMTEffectGetConfig(effect);
-    data->flags = header.flags;
-    data->srcBlend = (header.blending >> 4) & 0xF;
-    data->destBlend = header.blending & 0xF;
-    memcpy(data->kreg, header.kreg, sizeof(data->kreg));
-    RwMemNative32(header.reg, sizeof(header.reg));
-    memcpy(data->reg, header.reg, sizeof(data->reg));
+    config = RpGameCubeMTEffectGetConfig(effect);
+    config->flags = binConfig.flags;
+    config->srcBlend = (binConfig.blending >> 4) & 0xF;
+    config->destBlend = binConfig.blending & 0xF;
+    memcpy(config->kreg, binConfig.kreg, sizeof(config->kreg));
+    RwMemNative32(binConfig.reg, sizeof(binConfig.reg));
+    memcpy(config->reg, binConfig.reg, sizeof(config->reg));
 
-    for (i = 0; i < data->numTexGens; i++) {
-        RpGameCubeTexGen *texGen = &data->texGens[i];
+    for (i = 0; i < config->numTexGens; i++) {
+        RpGameCubeTexGen *texGen = &config->texGens[i];
 
-        if (RwStreamRead(stream, &texGenRecord, sizeof(texGenRecord)) != sizeof(texGenRecord)) {
+        if (RwStreamRead(stream, &binTexGen, sizeof(binTexGen)) != sizeof(binTexGen)) {
             RwFree(effect);
             return NULL;
         }
-        texGen->flags = texGenRecord.flags;
-        texGen->func = texGenRecord.func;
-        texGen->srcParam = texGenRecord.srcParam;
-        texGen->mtx = texGenRecord.mtx;
-        texGen->postMtx = texGenRecord.postMtx;
-        RwMemNative32(&texGenRecord.scaleS,
-                      sizeof(texGenRecord.scaleS) + sizeof(texGenRecord.scaleT));
-        texGen->scaleS = texGenRecord.scaleS;
-        texGen->scaleT = texGenRecord.scaleT;
+        texGen->flags = binTexGen.flags;
+        texGen->func = binTexGen.func;
+        texGen->srcParam = binTexGen.srcParam;
+        texGen->mtx = binTexGen.mtx;
+        texGen->postMtx = binTexGen.postMtx;
+        RwMemNative32(&binTexGen.scaleS, sizeof(binTexGen.scaleS) + sizeof(binTexGen.scaleT));
+        texGen->scaleS = binTexGen.scaleS;
+        texGen->scaleT = binTexGen.scaleT;
     }
 
-    for (i = 0; i < data->numTevStages; i++) {
-        RpGameCubeTevStage *tev = &data->tevStages[i];
+    for (i = 0; i < config->numTevStages; i++) {
+        RpGameCubeTevStage *tevStage = &config->tevStages[i];
 
-        if (RwStreamRead(stream, &tevRecord, sizeof(tevRecord)) != sizeof(tevRecord)) {
+        if (RwStreamRead(stream, &binTevStage, sizeof(binTevStage)) != sizeof(binTevStage)) {
             RwFree(effect);
             return NULL;
         }
-        tev->op.colorA = tevRecord.colorA;
-        tev->op.colorB = tevRecord.colorB;
-        tev->op.colorC = tevRecord.colorC;
-        tev->op.colorD = tevRecord.colorD;
-        tev->op.alphaA = tevRecord.alphaA;
-        tev->op.alphaB = tevRecord.alphaB;
-        tev->op.alphaC = tevRecord.alphaC;
-        tev->op.alphaD = tevRecord.alphaD;
-        tev->op.colorOp = tevRecord.colorOp;
-        tev->op.colorBias = tevRecord.colorBias;
-        tev->op.colorScale = tevRecord.colorScale;
-        tev->op.colorClamp = tevRecord.colorClamp;
-        tev->op.colorOutReg = tevRecord.colorOutReg;
-        tev->op.alphaOp = tevRecord.alphaOp;
-        tev->op.alphaBias = tevRecord.alphaBias;
-        tev->op.alphaScale = tevRecord.alphaScale;
-        tev->op.alphaClamp = tevRecord.alphaClamp;
-        tev->op.alphaOutReg = tevRecord.alphaOutReg;
-        tev->op.colorSel = tevRecord.colorSel;
-        tev->op.alphaSel = tevRecord.alphaSel;
-        tev->texCoordID = tevRecord.texCoordID;
-        tev->texMapID = tevRecord.texMapID;
-        tev->channelID = tevRecord.channelID;
-        tev->flags = tevRecord.flags;
-        RwMemNative32(&tevRecord.indirect, sizeof(tevRecord.indirect));
-        tev->indirect = tevRecord.indirect;
-        if (tev->flags & rpMTGCNSTREAMTEXMAPDISABLE) {
-            tev->texMapID |= rpMTGCNTEXMAPDISABLE;
-            tev->flags &= ~rpMTGCNSTREAMTEXMAPDISABLE;
+        tevStage->op.colorA = binTevStage.colorA;
+        tevStage->op.colorB = binTevStage.colorB;
+        tevStage->op.colorC = binTevStage.colorC;
+        tevStage->op.colorD = binTevStage.colorD;
+        tevStage->op.alphaA = binTevStage.alphaA;
+        tevStage->op.alphaB = binTevStage.alphaB;
+        tevStage->op.alphaC = binTevStage.alphaC;
+        tevStage->op.alphaD = binTevStage.alphaD;
+        tevStage->op.colorOp = binTevStage.colorOp;
+        tevStage->op.colorBias = binTevStage.colorBias;
+        tevStage->op.colorScale = binTevStage.colorScale;
+        tevStage->op.colorClamp = binTevStage.colorClamp;
+        tevStage->op.colorOutReg = binTevStage.colorOutReg;
+        tevStage->op.alphaOp = binTevStage.alphaOp;
+        tevStage->op.alphaBias = binTevStage.alphaBias;
+        tevStage->op.alphaScale = binTevStage.alphaScale;
+        tevStage->op.alphaClamp = binTevStage.alphaClamp;
+        tevStage->op.alphaOutReg = binTevStage.alphaOutReg;
+        tevStage->op.colorSel = binTevStage.colorSel;
+        tevStage->op.alphaSel = binTevStage.alphaSel;
+        tevStage->texCoordID = binTevStage.texCoordID;
+        tevStage->texMapID = binTevStage.texMapID;
+        tevStage->channelID = binTevStage.channelID;
+        tevStage->flags = binTevStage.flags;
+        RwMemNative32(&binTevStage.indirect, sizeof(binTevStage.indirect));
+        tevStage->indirect = binTevStage.indirect;
+        if (tevStage->flags & rpMTGCNSTREAMTEXMAPDISABLE) {
+            tevStage->texMapID |= rpMTGCNTEXMAPDISABLE;
+            tevStage->flags &= ~rpMTGCNSTREAMTEXMAPDISABLE;
         }
     }
 
-    for (i = 0; i < data->numTexMtx; i++) {
-        RpGameCubeTexMtx *texMtx = &data->texMtx[i];
+    for (i = 0; i < config->numTexMtx; i++) {
+        RpGameCubeTexMtx *texMtx = &config->texMtx[i];
 
-        if (RwStreamRead(stream, &texMtxRecord, sizeof(texMtxRecord)) != sizeof(texMtxRecord) ||
+        if (RwStreamRead(stream, &binTexMtx, sizeof(binTexMtx)) != sizeof(binTexMtx) ||
             RwStreamReadReal(stream, &texMtx->data[0][0], sizeof(Mtx)) == NULL) {
             RwFree(effect);
             return NULL;
         }
-        texMtx->offset = texMtxRecord.offset;
-        texMtx->refFrame = texMtxRecord.refFrame;
-        texMtx->flags = texMtxRecord.flags;
+        texMtx->offset = binTexMtx.offset;
+        texMtx->refFrame = binTexMtx.refFrame;
+        texMtx->flags = binTexMtx.flags;
     }
 
-    for (i = 0; i < data->numIndMtx; i++) {
-        RpGameCubeIndMtx *indMtx = &data->indMtx[i];
+    for (i = 0; i < config->numIndMtx; i++) {
+        RpGameCubeIndMtx *indMtx = &config->indMtx[i];
 
-        if (RwStreamRead(stream, &indMtxRecord, sizeof(indMtxRecord)) != sizeof(indMtxRecord) ||
+        if (RwStreamRead(stream, &binIndMtx, sizeof(binIndMtx)) != sizeof(binIndMtx) ||
             RwStreamReadReal(stream, &indMtx->data[0][0], sizeof(indMtx->data)) == NULL) {
             RwFree(effect);
             return NULL;
         }
-        indMtx->id = indMtxRecord.id;
-        indMtx->refFrame = indMtxRecord.refFrame;
-        indMtx->flags = indMtxRecord.flags;
-        indMtx->scale = indMtxRecord.scale;
+        indMtx->id = binIndMtx.id;
+        indMtx->refFrame = binIndMtx.refFrame;
+        indMtx->flags = binIndMtx.flags;
+        indMtx->scale = binIndMtx.scale;
     }
 
-    for (i = 0; i < data->numIndStages; i++) {
-        RpGameCubeIndStage *indStage = &data->indStages[i];
+    for (i = 0; i < config->numIndStages; i++) {
+        RpGameCubeIndStage *indStage = &config->indStages[i];
 
-        if (RwStreamRead(stream, &indStageRecord, sizeof(indStageRecord)) !=
-            sizeof(indStageRecord)) {
+        if (RwStreamRead(stream, &binIndStage, sizeof(binIndStage)) != sizeof(binIndStage)) {
             RwFree(effect);
             return NULL;
         }
-        indStage->flags = indStageRecord.flags;
-        indStage->texCoordID = indStageRecord.texCoordID;
-        indStage->texMapID = indStageRecord.texMapID;
-        indStage->scaleS = indStageRecord.scaleS;
-        indStage->scaleT = indStageRecord.scaleT;
+        indStage->flags = binIndStage.flags;
+        indStage->texCoordID = binIndStage.texCoordID;
+        indStage->texMapID = binIndStage.texMapID;
+        indStage->scaleS = binIndStage.scaleS;
+        indStage->scaleT = binIndStage.scaleT;
     }
     return effect;
 }
@@ -390,7 +388,7 @@ RpMTEffect *RpGameCubeMTEffectCreate(RwUInt32 numTevStages, RwUInt32 numTexGens,
     RwInt32 indStagesSize = numIndStages * sizeof(RpGameCubeIndStage);
     RwInt32 size;
     RpMTEffectGameCube *effect;
-    RwUInt8 *arrays;
+    RwUInt8 *offsetData;
 
     size = sizeof(RpMTEffectGameCube) + texGensSize;
     size = ALIGN4(size) + tevStagesSize;
@@ -417,25 +415,25 @@ RpMTEffect *RpGameCubeMTEffectCreate(RwUInt32 numTevStages, RwUInt32 numTexGens,
     effect->data.numTexMtx = effect->data.maxNumTexMtx;
     effect->data.numIndMtx = effect->data.maxNumIndMtx;
 
-    arrays = (RwUInt8 *)(effect + 1);
+    offsetData = (RwUInt8 *)(effect + 1);
     if (numTexMtx != 0) {
-        effect->data.texMtx = (RpGameCubeTexMtx *)arrays;
-        arrays += texMtxSize;
+        effect->data.texMtx = (RpGameCubeTexMtx *)offsetData;
+        offsetData += texMtxSize;
     }
     if (numTexGens != 0) {
-        effect->data.texGens = (RpGameCubeTexGen *)arrays;
-        arrays += texGensSize;
+        effect->data.texGens = (RpGameCubeTexGen *)offsetData;
+        offsetData += texGensSize;
     }
     if (numIndMtx != 0) {
-        effect->data.indMtx = (RpGameCubeIndMtx *)arrays;
-        arrays += indMtxSize;
+        effect->data.indMtx = (RpGameCubeIndMtx *)offsetData;
+        offsetData += indMtxSize;
     }
     if (numIndStages != 0) {
-        effect->data.indStages = (RpGameCubeIndStage *)arrays;
-        arrays += indStagesSize;
+        effect->data.indStages = (RpGameCubeIndStage *)offsetData;
+        offsetData += indStagesSize;
     }
     if (numTevStages != 0) {
-        effect->data.tevStages = (RpGameCubeTevStage *)arrays;
+        effect->data.tevStages = (RpGameCubeTevStage *)offsetData;
     }
     return &effect->effect;
 }
@@ -445,16 +443,16 @@ RpGameCubeMTConfig *RpGameCubeMTEffectGetConfig(RpMTEffect *effect) {
 }
 
 /* Unpacks a TEV stage's indirect setup */
-void RpGameCubeTevIndUnpack(RpGameCubeTevInd *indirect, const RwUInt32 *packed) {
-    RwUInt32 bits = *packed;
+void RpGameCubeTevIndUnpack(RpGameCubeTevInd *data, const RwUInt32 *pkData) {
+    RwUInt32 pk = *pkData;
 
-    indirect->indStage = bits & 0x3;
-    indirect->format = (bits >> 2) & 0x3;
-    indirect->biasSel = (bits >> 4) & 0x7;
-    indirect->matrixSel = (bits >> 7) & 0xF;
-    indirect->wrapS = (bits >> 11) & 0x7;
-    indirect->wrapT = (bits >> 14) & 0x7;
-    indirect->addPrev = (bits >> 17) & 0x1;
-    indirect->utcLod = (bits >> 18) & 0x1;
-    indirect->alphaSel = (bits >> 19) & 0x3;
+    data->indStage = pk & 0x3;
+    data->format = (pk >> 2) & 0x3;
+    data->biasSel = (pk >> 4) & 0x7;
+    data->matrixSel = (pk >> 7) & 0xF;
+    data->wrapS = (pk >> 11) & 0x7;
+    data->wrapT = (pk >> 14) & 0x7;
+    data->addPrev = (pk >> 17) & 0x1;
+    data->utcLod = (pk >> 18) & 0x1;
+    data->alphaSel = (pk >> 19) & 0x3;
 }

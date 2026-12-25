@@ -175,21 +175,20 @@ extern RxPipeline *_rxPTankGameCubeRenderPipeline;
 
 /* the plugin and tank atomics */
 RwBool RpPTankPluginAttach(void);
-RpAtomic *RpPTankAtomicCreate(RwInt32 maxPCount, RwUInt32 dataFlags, RwUInt32 platFlags);
-RpAtomic *_rpPTankAtomicCreateCustom(RwInt32 maxPCount, RwUInt32 dataFlags, RwUInt32 platFlags,
+RpAtomic *RpPTankAtomicCreate(RwInt32 maxParticleNum, RwUInt32 dataFlags, RwUInt32 platFlags);
+RpAtomic *_rpPTankAtomicCreateCustom(RwInt32 maxParticleNum, RwUInt32 dataFlags, RwUInt32 platFlags,
                                      RpPTankCallBacks *callbacks);
-RwBool RpPTankAtomicDestroy(RpAtomic *atomic);
+RwBool RpPTankAtomicDestroy(RpAtomic *ptank);
 RwBool RpPTankAtomicLock(RpAtomic *atomic, RpPTankLockStruct *dst, RwUInt32 dataFlags,
-                         RpPTankLockFlags lockFlags);
+                         RpPTankLockFlags lockFlag);
 RpAtomic *RpPTankAtomicUnlock(RpAtomic *atomic);
 
 /* the default callbacks (GameCube) */
-RwBool _rpPTankGameCubeCreateCallBack(RpAtomic *atomic, RpPTankData *ptankGlobal, RwInt32 maxPCount,
+RwBool _rpPTankGameCubeCreateCallBack(RpAtomic *atomic, RpPTankData *pTankData, RwInt32 maxPCount,
                                       RwUInt32 dataFlags, RwUInt32 platFlags);
-RwBool _rpPTankGameCubeInstanceCallBack(RpAtomic *atomic, RpPTankData *ptankGlobal,
-                                        RwInt32 actPCount, RwUInt32 instFlags);
-RwBool _rpPTankGameCubeRenderCallBack(RpAtomic *atomic, RpPTankData *ptankGlobal,
-                                      RwInt32 actPCount);
+RwBool _rpPTankGameCubeInstanceCallBack(RpAtomic *atomic, RpPTankData *pTankData, RwInt32 actPCount,
+                                        RwUInt32 instFlags);
+RwBool _rpPTankGameCubeRenderCallBack(RpAtomic *atomic, RpPTankData *pTankData, RwInt32 actPCount);
 
 extern RpPTankCallBacks defaultCB; /* the default callbacks */
 
@@ -199,8 +198,8 @@ void *PTankOpen(void *object, RwInt32 offset, RwInt32 size);
 void *PTankClose(void *object, RwInt32 offset, RwInt32 size);
 
 /* the lighting and render callbacks of the tank pipeline (GameCube) */
-void *_rxPTankGameCubeLightingCallback(void *object, RxGameCubePipeData *renderMesh);
-RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *atomic, RxGameCubePipeData *renderMesh);
+void *_rxPTankGameCubeLightingCallback(void *object, RxGameCubePipeData *pipeData);
+RpAtomic *_rxPTankGameCubeRenderCallBack(RpAtomic *object, RxGameCubePipeData *pipeData);
 
 /* a member of one of the two axes of the particles' plane (RpPTankData.userData) */
 #define PTANKCAMERAAXIS(index, member) ((index) * sizeof(RwV3d) + RwV3d.member)

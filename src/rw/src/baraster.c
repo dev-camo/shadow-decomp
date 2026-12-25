@@ -61,7 +61,7 @@ RwInt32 RwRasterRegisterPlugin(RwInt32 size, RwUInt32 pluginID,
 }
 
 RwUInt8 *RwRasterLockPalette(RwRaster *raster, RwInt32 lockMode) {
-    RwUInt8 *palette;
+    RwUInt8 *palettePtr;
 
     /* (sic) for a normal or texture raster, the device function _rwDlRasterLockPalette returns TRUE
      * without setting palette when the raster is not its own parent or its palette is already
@@ -71,33 +71,33 @@ RwUInt8 *RwRasterLockPalette(RwRaster *raster, RwInt32 lockMode) {
 #ifndef SHADOW_MATCHING
     palette = NULL;
 #endif
-    if (RwEngineInstance->stdFunc[rwSTANDARDRASTERLOCKPALETTE](&palette, raster, lockMode)) {
+    if (RwEngineInstance->stdFunc[rwSTANDARDRASTERLOCKPALETTE](&palettePtr, raster, lockMode)) {
         /* cppcheck-suppress uninitvar ; palette can be unset, see above */
-        return palette;
+        return palettePtr;
     }
     return NULL;
 }
 
 /* The number of mip levels: 1 unless the raster is mipmapped, -1 on failure */
 RwInt32 RwRasterGetNumLevels(RwRaster *raster) {
-    RwInt32 numLevels;
+    RwInt32 numMipLevels;
 
     if (!((raster->cFormat << 8) & rwRASTERFORMATMIPMAP)) {
         return 1;
     }
-    if (RwEngineInstance->stdFunc[rwSTANDARDRASTERGETMIPLEVELS](&numLevels, raster, 0)) {
-        /* cppcheck-suppress uninitvar ; _rwDlRasterGetNumMipLevels always sets numLevels */
-        return numLevels;
+    if (RwEngineInstance->stdFunc[rwSTANDARDRASTERGETMIPLEVELS](&numMipLevels, raster, 0)) {
+        /* cppcheck-suppress uninitvar ; _rwDlRasterGetNumMipLevels always sets numMipLevels */
+        return numMipLevels;
     }
     return -1;
 }
 
 /* Shows a raster on the device; frames are started first */
-RwRaster *RwRasterShowRaster(RwRaster *raster, void *device, RwUInt32 flags) {
-    RwStandardFunc showRaster = RwEngineInstance->stdFunc[rwSTANDARDRASTERSHOWRASTER];
+RwRaster *RwRasterShowRaster(RwRaster *raster, void *dev, RwUInt32 flags) {
+    RwStandardFunc RasterShowRasterFunc = RwEngineInstance->stdFunc[rwSTANDARDRASTERSHOWRASTER];
 
     _rwResourcesPurge();
-    if (showRaster(raster, device, flags)) {
+    if (RasterShowRasterFunc(raster, dev, flags)) {
         return raster;
     }
     return NULL;
@@ -125,7 +125,7 @@ RwRaster *RwRasterCreate(RwInt32 width, RwInt32 height, RwInt32 depth, RwInt32 f
     raster = (RwRaster *)RwFreeListAlloc(RWRASTERGLOBAL(rasterFreeList),
                                          rwMEMHINTDUR_EVENT | rwID_RASTERMODULE);
     if (raster != NULL) {
-        RwStandardFunc createRaster = RwEngineInstance->stdFunc[rwSTANDARDRASTERCREATE];
+        RwStandardFunc RasterCreateFunc = RwEngineInstance->stdFunc[rwSTANDARDRASTERCREATE];
 
         raster->privateFlags = 0;
         raster->cFlags = 0;
@@ -137,7 +137,7 @@ RwRaster *RwRasterCreate(RwInt32 width, RwInt32 height, RwInt32 depth, RwInt32 f
         raster->parent = raster;
         raster->cpPixels = NULL;
         raster->palette = NULL;
-        if (!createRaster(NULL, raster, flags)) {
+        if (!RasterCreateFunc(NULL, raster, flags)) {
             RwFreeListFree(RWRASTERGLOBAL(rasterFreeList), raster);
             return NULL;
         }
@@ -149,11 +149,12 @@ RwRaster *RwRasterCreate(RwInt32 width, RwInt32 height, RwInt32 depth, RwInt32 f
 
 /* Locks a mip level's pixels: the level is passed above the lock mode */
 RwUInt8 *RwRasterLock(RwRaster *raster, RwUInt8 level, RwInt32 lockMode) {
-    RwUInt8 *pixels;
+    RwUInt8 *pixelPtr;
 
-    if (RwEngineInstance->stdFunc[rwSTANDARDRASTERLOCK](&pixels, raster, lockMode + (level << 8))) {
-        /* cppcheck-suppress uninitvar ; _rwDlRasterLock sets pixels before it returns TRUE */
-        return pixels;
+    if (RwEngineInstance->stdFunc[rwSTANDARDRASTERLOCK](&pixelPtr, raster,
+                                                        lockMode + (level << 8))) {
+        /* cppcheck-suppress uninitvar ; _rwDlRasterLock sets pixelPtr before it returns TRUE */
+        return pixelPtr;
     }
     return NULL;
 }

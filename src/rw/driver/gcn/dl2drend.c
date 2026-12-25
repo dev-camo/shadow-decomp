@@ -142,48 +142,47 @@ static void _rw2DRenderPrimativeTerm(void) {
 }
 
 /* Draws a triangle of 2D vertices */
-RwBool _rwDlIm2DRenderTriangle(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1,
+RwBool _rwDlIm2DRenderTriangle(RwIm2DVertex *verts, RwInt32 numVertices, RwInt32 vert1,
                                RwInt32 vert2, RwInt32 vert3) {
-    RwIm2DVertex *vertex1 = &vertices[vert1];
-    RwIm2DVertex *vertex2 = &vertices[vert2];
-    RwIm2DVertex *vertex3 = &vertices[vert3];
+    RwIm2DVertex *dlVert0 = &verts[vert1];
+    RwIm2DVertex *dlVert1 = &verts[vert2];
+    RwIm2DVertex *dlVert2 = &verts[vert3];
 
     _rw2DRenderPrimitiveInit();
     GXBegin(GX_TRIANGLES, GX_VTXFMT0, 3);
     if (_RwDlTexture->raster != NULL) {
-        Im2DVertexTextured(vertex1);
-        Im2DVertexTextured(vertex2);
-        Im2DVertexTextured(vertex3);
+        Im2DVertexTextured(dlVert0);
+        Im2DVertexTextured(dlVert1);
+        Im2DVertexTextured(dlVert2);
     } else {
-        Im2DVertexUntextured(vertex1);
-        Im2DVertexUntextured(vertex2);
-        Im2DVertexUntextured(vertex3);
+        Im2DVertexUntextured(dlVert0);
+        Im2DVertexUntextured(dlVert1);
+        Im2DVertexUntextured(dlVert2);
     }
     _rw2DRenderPrimativeTerm();
     return TRUE;
 }
 
 /* Draws a line of 2D vertices */
-RwBool _rwDlIm2DRenderLine(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1,
-                           RwInt32 vert2) {
-    RwIm2DVertex *vertex1 = &vertices[vert1];
-    RwIm2DVertex *vertex2 = &vertices[vert2];
+RwBool _rwDlIm2DRenderLine(RwIm2DVertex *verts, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2) {
+    RwIm2DVertex *dlVert0 = &verts[vert1];
+    RwIm2DVertex *dlVert1 = &verts[vert2];
 
     _rw2DRenderPrimitiveInit();
     GXBegin(GX_LINES, GX_VTXFMT0, 2);
     if (_RwDlTexture->raster != NULL) {
-        Im2DVertexTextured(vertex1);
-        Im2DVertexTextured(vertex2);
+        Im2DVertexTextured(dlVert0);
+        Im2DVertexTextured(dlVert1);
     } else {
-        Im2DVertexUntextured(vertex1);
-        Im2DVertexUntextured(vertex2);
+        Im2DVertexUntextured(dlVert0);
+        Im2DVertexUntextured(dlVert1);
     }
     _rw2DRenderPrimativeTerm();
     return TRUE;
 }
 
 /* Draws a primitive of 2D vertices */
-RwBool _rwDlIm2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *vertices,
+RwBool _rwDlIm2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts,
                                 RwInt32 numVertices) {
     RwInt32 count;
 
@@ -196,13 +195,13 @@ RwBool _rwDlIm2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *vertices
         count = numVertices;
         if (_RwDlTexture->raster != NULL) {
             while (count--) {
-                Im2DVertexTextured(vertices);
-                vertices++;
+                Im2DVertexTextured(verts);
+                verts++;
             }
         } else {
             while (count--) {
-                Im2DVertexUntextured(vertices);
-                vertices++;
+                Im2DVertexUntextured(verts);
+                verts++;
             }
         }
         break;
@@ -210,15 +209,15 @@ RwBool _rwDlIm2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *vertices
         count = numVertices >> 1;
         if (_RwDlTexture->raster != NULL) {
             while (count--) {
-                Im2DVertexTextured(&vertices[0]);
-                Im2DVertexTextured(&vertices[1]);
-                vertices += 2;
+                Im2DVertexTextured(&verts[0]);
+                Im2DVertexTextured(&verts[1]);
+                verts += 2;
             }
         } else {
             while (count--) {
-                Im2DVertexUntextured(&vertices[0]);
-                Im2DVertexUntextured(&vertices[1]);
-                vertices += 2;
+                Im2DVertexUntextured(&verts[0]);
+                Im2DVertexUntextured(&verts[1]);
+                verts += 2;
             }
         }
         break;
@@ -226,17 +225,17 @@ RwBool _rwDlIm2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *vertices
         count = numVertices / 3;
         if (_RwDlTexture->raster != NULL) {
             while (count--) {
-                Im2DVertexTextured(&vertices[0]);
-                Im2DVertexTextured(&vertices[1]);
-                Im2DVertexTextured(&vertices[2]);
-                vertices += 3;
+                Im2DVertexTextured(&verts[0]);
+                Im2DVertexTextured(&verts[1]);
+                Im2DVertexTextured(&verts[2]);
+                verts += 3;
             }
         } else {
             while (count--) {
-                Im2DVertexUntextured(&vertices[0]);
-                Im2DVertexUntextured(&vertices[1]);
-                Im2DVertexUntextured(&vertices[2]);
-                vertices += 3;
+                Im2DVertexUntextured(&verts[0]);
+                Im2DVertexUntextured(&verts[1]);
+                Im2DVertexUntextured(&verts[2]);
+                verts += 3;
             }
         }
         break;
@@ -249,7 +248,7 @@ RwBool _rwDlIm2DRenderPrimitive(RwPrimitiveType primType, RwIm2DVertex *vertices
 }
 
 /* Draws an indexed primitive of 2D vertices */
-RwBool _rwDlIm2DRenderIndexedPrimitive(RwPrimitiveType primType, RwIm2DVertex *vertices,
+RwBool _rwDlIm2DRenderIndexedPrimitive(RwPrimitiveType primType, RwIm2DVertex *verts,
                                        RwInt32 numVertices, RwImVertexIndex *indices,
                                        RwInt32 numIndices) {
     RwInt32 count;
@@ -263,12 +262,12 @@ RwBool _rwDlIm2DRenderIndexedPrimitive(RwPrimitiveType primType, RwIm2DVertex *v
         count = numIndices;
         if (_RwDlTexture->raster != NULL) {
             while (count--) {
-                Im2DVertexTextured(&vertices[*indices]);
+                Im2DVertexTextured(&verts[*indices]);
                 indices++;
             }
         } else {
             while (count--) {
-                Im2DVertexUntextured(&vertices[*indices]);
+                Im2DVertexUntextured(&verts[*indices]);
                 indices++;
             }
         }
@@ -277,14 +276,14 @@ RwBool _rwDlIm2DRenderIndexedPrimitive(RwPrimitiveType primType, RwIm2DVertex *v
         count = numIndices >> 1;
         if (_RwDlTexture->raster != NULL) {
             while (count--) {
-                Im2DVertexTextured(&vertices[indices[0]]);
-                Im2DVertexTextured(&vertices[indices[1]]);
+                Im2DVertexTextured(&verts[indices[0]]);
+                Im2DVertexTextured(&verts[indices[1]]);
                 indices += 2;
             }
         } else {
             while (count--) {
-                Im2DVertexUntextured(&vertices[indices[0]]);
-                Im2DVertexUntextured(&vertices[indices[1]]);
+                Im2DVertexUntextured(&verts[indices[0]]);
+                Im2DVertexUntextured(&verts[indices[1]]);
                 indices += 2;
             }
         }
@@ -293,16 +292,16 @@ RwBool _rwDlIm2DRenderIndexedPrimitive(RwPrimitiveType primType, RwIm2DVertex *v
         count = numIndices / 3;
         if (_RwDlTexture->raster != NULL) {
             while (count--) {
-                Im2DVertexTextured(&vertices[indices[0]]);
-                Im2DVertexTextured(&vertices[indices[1]]);
-                Im2DVertexTextured(&vertices[indices[2]]);
+                Im2DVertexTextured(&verts[indices[0]]);
+                Im2DVertexTextured(&verts[indices[1]]);
+                Im2DVertexTextured(&verts[indices[2]]);
                 indices += 3;
             }
         } else {
             while (count--) {
-                Im2DVertexUntextured(&vertices[indices[0]]);
-                Im2DVertexUntextured(&vertices[indices[1]]);
-                Im2DVertexUntextured(&vertices[indices[2]]);
+                Im2DVertexUntextured(&verts[indices[0]]);
+                Im2DVertexUntextured(&verts[indices[1]]);
+                Im2DVertexUntextured(&verts[indices[2]]);
                 indices += 3;
             }
         }

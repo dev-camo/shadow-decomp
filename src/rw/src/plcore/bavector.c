@@ -28,9 +28,9 @@ static RwModuleInfo vectorModule;
 
 /* Normalizes a vector, returning its length; a zero length reports an error */
 RwReal RwV3dNormalize(RwV3d *out, const RwV3d *in) {
-    RwReal lengthSq = in->x * in->x + in->y * in->y + in->z * in->z;
-    RwReal length = _rwSqrt(lengthSq);
-    RwReal recip = _rwInvSqrt(lengthSq);
+    RwReal length2 = in->x * in->x + in->y * in->y + in->z * in->z;
+    RwReal length = _rwSqrt(length2);
+    RwReal recip = _rwInvSqrt(length2);
 
     out->x = in->x * recip;
     out->y = in->y * recip;
@@ -46,29 +46,29 @@ RwReal RwV3dLength(const RwV3d *in) {
 }
 
 /* The square root, looked up from the exponent and the top mantissa bits */
-RwReal _rwSqrt(RwReal x) {
-    RwSplitBits value;
+RwReal _rwSqrt(RwReal num) {
+    RwSplitBits result;
 
-    value.nReal = x;
-    if (value.nUInt != 0) {
-        value.nUInt += 0x800;
-        value.nUInt = ((value.nUInt >> 1) & 0x3FC00000) +
-                      RWVECTORGLOBAL(SqrtTab)[(value.nUInt >> 12) & 0xFFF].nUInt;
+    result.nReal = num;
+    if (result.nUInt != 0) {
+        result.nUInt += 0x800;
+        result.nUInt = ((result.nUInt >> 1) & 0x3FC00000) +
+                       RWVECTORGLOBAL(SqrtTab)[(result.nUInt >> 12) & 0xFFF].nUInt;
     }
-    return value.nReal;
+    return result.nReal;
 }
 
 /* The reciprocal square root, looked up likewise */
-RwReal _rwInvSqrt(RwReal x) {
-    RwSplitBits value;
+RwReal _rwInvSqrt(RwReal num) {
+    RwSplitBits result;
 
-    value.nReal = x;
-    if (value.nUInt != 0) {
-        value.nUInt += 0x800;
-        value.nUInt = ((~value.nUInt >> 1) & 0x3FC00000) +
-                      RWVECTORGLOBAL(InvSqrtTab)[(value.nUInt >> 12) & 0xFFF].nUInt;
+    result.nReal = num;
+    if (result.nUInt != 0) {
+        result.nUInt += 0x800;
+        result.nUInt = ((~result.nUInt >> 1) & 0x3FC00000) +
+                       RWVECTORGLOBAL(InvSqrtTab)[(result.nUInt >> 12) & 0xFFF].nUInt;
     }
-    return value.nReal;
+    return result.nReal;
 }
 
 RwReal RwV2dLength(const RwV2d *v) {
@@ -79,7 +79,7 @@ RwReal RwV2dLength(const RwV2d *v) {
 /* Transforms a point by a matrix with paired-single arithmetic; the original is hand-written
  * assembly */
 /* clang-format off */
-asm RwV3d *RwV3dTransformPoint(register RwV3d *out, register const RwV3d *point,
+asm RwV3d *RwV3dTransformPoint(register RwV3d *pointOut, register const RwV3d *pointIn,
                        register const RwMatrix *matrix) {
     nofralloc
     psq_l f8, 0x0(r4), 0, 0
@@ -141,7 +141,7 @@ loop:
 /* Transforms a vector by a matrix, without its translation, with paired-single arithmetic; the
  * original is hand-written assembly */
 /* clang-format off */
-asm RwV3d *RwV3dTransformVector(register RwV3d *out, register const RwV3d *vector,
+asm RwV3d *RwV3dTransformVector(register RwV3d *vectorOut, register const RwV3d *vectorIn,
                        register const RwMatrix *matrix) {
     nofralloc
     psq_l f6, 0x0(r4), 0, 0
@@ -167,20 +167,20 @@ asm RwV3d *RwV3dTransformVector(register RwV3d *out, register const RwV3d *vecto
 #else
 /* Follow the paired-single multiply-add order. Finish all three components before writing
  * the result because the camera transforms its corners in place. */
-RwV3d *RwV3dTransformPoint(RwV3d *out, const RwV3d *point, const RwMatrix *matrix) {
+RwV3d *RwV3dTransformPoint(RwV3d *pointOut, const RwV3d *pointIn, const RwMatrix *matrix) {
     RwV3d result;
 
-    result.x = fmaf(matrix->right.x, point->x, matrix->pos.x);
-    result.y = fmaf(matrix->right.y, point->x, matrix->pos.y);
-    result.z = fmaf(matrix->right.z, point->x, matrix->pos.z);
-    result.x = fmaf(matrix->up.x, point->y, result.x);
-    result.y = fmaf(matrix->up.y, point->y, result.y);
-    result.z = fmaf(matrix->up.z, point->y, result.z);
-    result.x = fmaf(matrix->at.x, point->z, result.x);
-    result.y = fmaf(matrix->at.y, point->z, result.y);
-    result.z = fmaf(matrix->at.z, point->z, result.z);
-    *out = result;
-    return out;
+    result.x = fmaf(matrix->right.x, pointIn->x, matrix->pos.x);
+    result.y = fmaf(matrix->right.y, pointIn->x, matrix->pos.y);
+    result.z = fmaf(matrix->right.z, pointIn->x, matrix->pos.z);
+    result.x = fmaf(matrix->up.x, pointIn->y, result.x);
+    result.y = fmaf(matrix->up.y, pointIn->y, result.y);
+    result.z = fmaf(matrix->up.z, pointIn->y, result.z);
+    result.x = fmaf(matrix->at.x, pointIn->z, result.x);
+    result.y = fmaf(matrix->at.y, pointIn->z, result.y);
+    result.z = fmaf(matrix->at.z, pointIn->z, result.z);
+    *pointOut = result;
+    return pointOut;
 }
 
 RwV3d *RwV3dTransformPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 numPoints,
@@ -193,20 +193,20 @@ RwV3d *RwV3dTransformPoints(RwV3d *pointsOut, const RwV3d *pointsIn, RwInt32 num
     return pointsOut;
 }
 
-RwV3d *RwV3dTransformVector(RwV3d *out, const RwV3d *vector, const RwMatrix *matrix) {
+RwV3d *RwV3dTransformVector(RwV3d *vectorOut, const RwV3d *vectorIn, const RwMatrix *matrix) {
     RwV3d result;
 
-    result.x = matrix->right.x * vector->x;
-    result.y = matrix->right.y * vector->x;
-    result.z = matrix->right.z * vector->x;
-    result.x = fmaf(matrix->up.x, vector->y, result.x);
-    result.y = fmaf(matrix->up.y, vector->y, result.y);
-    result.z = fmaf(matrix->up.z, vector->y, result.z);
-    result.x = fmaf(matrix->at.x, vector->z, result.x);
-    result.y = fmaf(matrix->at.y, vector->z, result.y);
-    result.z = fmaf(matrix->at.z, vector->z, result.z);
-    *out = result;
-    return out;
+    result.x = matrix->right.x * vectorIn->x;
+    result.y = matrix->right.y * vectorIn->x;
+    result.z = matrix->right.z * vectorIn->x;
+    result.x = fmaf(matrix->up.x, vectorIn->y, result.x);
+    result.y = fmaf(matrix->up.y, vectorIn->y, result.y);
+    result.z = fmaf(matrix->up.z, vectorIn->y, result.z);
+    result.x = fmaf(matrix->at.x, vectorIn->z, result.x);
+    result.y = fmaf(matrix->at.y, vectorIn->z, result.y);
+    result.z = fmaf(matrix->at.z, vectorIn->z, result.z);
+    *vectorOut = result;
+    return vectorOut;
 }
 #endif
 

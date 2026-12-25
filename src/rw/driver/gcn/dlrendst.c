@@ -97,78 +97,78 @@ void _rwDlRenderStateClose(void) {
 }
 
 /* Gets a render state */
-RwBool _rwDlGetRenderState(RwRenderState state, void *value) {
+RwBool _rwDlGetRenderState(RwRenderState state, void *param) {
     switch (state) {
     case rwRENDERSTATEFOGENABLE:
-        *(RwInt32 *)value = _RwDlStateCache.fogEnable;
+        *(RwInt32 *)param = _RwDlStateCache.fogEnable;
         return TRUE;
     case rwRENDERSTATEFOGTYPE:
-        *(RwInt32 *)value = _RwDlStateCache.fogType;
+        *(RwInt32 *)param = _RwDlStateCache.fogType;
         return TRUE;
     case rwRENDERSTATEFOGCOLOR:
-        *(RwUInt32 *)value = _RwDlStateCache.packedFogColor;
+        *(RwUInt32 *)param = _RwDlStateCache.packedFogColor;
         return TRUE;
     case rwRENDERSTATEFOGDENSITY:
         return FALSE;
     case rwRENDERSTATETEXTUREADDRESS:
         if (RwTextureGetAddressingU(_RwDlTexture) == RwTextureGetAddressingV(_RwDlTexture)) {
-            *(RwInt32 *)value = RwTextureGetAddressingU(_RwDlTexture);
+            *(RwInt32 *)param = RwTextureGetAddressingU(_RwDlTexture);
             return TRUE;
         }
         return FALSE;
     case rwRENDERSTATETEXTUREADDRESSU:
-        *(RwInt32 *)value = RwTextureGetAddressingU(_RwDlTexture);
+        *(RwInt32 *)param = RwTextureGetAddressingU(_RwDlTexture);
         return TRUE;
     case rwRENDERSTATETEXTUREADDRESSV:
-        *(RwInt32 *)value = RwTextureGetAddressingV(_RwDlTexture);
+        *(RwInt32 *)param = RwTextureGetAddressingV(_RwDlTexture);
         return TRUE;
     case rwRENDERSTATETEXTUREFILTER:
-        *(RwInt32 *)value = RwTextureGetFilterMode(_RwDlTexture);
+        *(RwInt32 *)param = RwTextureGetFilterMode(_RwDlTexture);
         return TRUE;
     case rwRENDERSTATETEXTURERASTER:
-        *(RwRaster **)value = _RwDlTexture->raster;
+        *(RwRaster **)param = _RwDlTexture->raster;
         return TRUE;
     case rwRENDERSTATEZWRITEENABLE:
-        *(RwInt32 *)value = _RwDlStateCache.zWriteEnable;
+        *(RwInt32 *)param = _RwDlStateCache.zWriteEnable;
         return TRUE;
     case rwRENDERSTATEZTESTENABLE:
-        *(RwInt32 *)value = _RwDlStateCache.zTestEnable;
+        *(RwInt32 *)param = _RwDlStateCache.zTestEnable;
         return TRUE;
     case rwRENDERSTATESRCBLEND:
-        *(RwInt32 *)value = _RwDlStateCache.srcBlend;
+        *(RwInt32 *)param = _RwDlStateCache.srcBlend;
         return TRUE;
     case rwRENDERSTATEDESTBLEND:
-        *(RwInt32 *)value = _RwDlStateCache.dstBlend;
+        *(RwInt32 *)param = _RwDlStateCache.dstBlend;
         return TRUE;
     case rwRENDERSTATESHADEMODE:
-        *(RwInt32 *)value = rwSHADEMODEGOURAUD;
+        *(RwInt32 *)param = rwSHADEMODEGOURAUD;
         return TRUE;
     case rwRENDERSTATEBORDERCOLOR:
         return FALSE;
     case rwRENDERSTATETEXTUREPERSPECTIVE:
-        *(RwInt32 *)value = TRUE;
+        *(RwInt32 *)param = TRUE;
         return TRUE;
     case rwRENDERSTATECULLMODE:
-        *(RwInt32 *)value = _RwDlStateCache.cullMode;
+        *(RwInt32 *)param = _RwDlStateCache.cullMode;
         return TRUE;
     case rwRENDERSTATEALPHATESTFUNCTION:
         /* Only a single comparison is a RenderWare alpha test function */
         if (_RwDlStateCache.op == GX_AOP_AND && _RwDlStateCache.comp1 == GX_ALWAYS) {
-            *(RwInt32 *)value = _RwDlStateCache.comp0 + 1;
+            *(RwInt32 *)param = _RwDlStateCache.comp0 + 1;
         } else {
-            *(RwInt32 *)value = 0;
+            *(RwInt32 *)param = 0;
         }
         return TRUE;
     case rwRENDERSTATEALPHATESTFUNCTIONREF:
-        *(RwInt32 *)value = _RwDlStateCache.ref0;
+        *(RwInt32 *)param = _RwDlStateCache.ref0;
         return TRUE;
     }
     return FALSE;
 }
 
 /* Enables or disables fog; fog takes its range from the current camera */
-RwBool _rwDlRenderStateFogEnable(RwBool enable) {
-    if (enable) {
+RwBool _rwDlRenderStateFogEnable(RwBool fog) {
+    if (fog) {
         if (!_RwDlStateCache.fogEnable) {
             RwCamera *camera = RwEngineInstance->curCamera;
 
@@ -193,101 +193,101 @@ RwBool _rwDlRenderStateFogEnable(RwBool enable) {
 }
 
 /* Turns alpha testing off for opaque drawing, or back to the cached alpha compare */
-void _rwDlRenderStateSetZCompLoc(RwBool opaque) {
-    if (_RwDlStateCache.zBeforeTex != opaque) {
-        if (opaque == TRUE) {
+void _rwDlRenderStateSetZCompLoc(RwBool zBeforeTex) {
+    if (_RwDlStateCache.zBeforeTex != zBeforeTex) {
+        if (zBeforeTex == TRUE) {
             GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
         } else {
             GXSetAlphaCompare(_RwDlStateCache.comp0, _RwDlStateCache.ref0, _RwDlStateCache.op,
                               _RwDlStateCache.comp1, _RwDlStateCache.ref1);
         }
-        GXSetZCompLoc(opaque);
-        _RwDlStateCache.zBeforeTex = opaque;
+        GXSetZCompLoc(zBeforeTex);
+        _RwDlStateCache.zBeforeTex = zBeforeTex;
     }
 }
 
 /* Sets up the 2D immediate mode texture, testing alpha only when its raster has alpha */
 void _rwDlTextureRasterFlush(void) {
-    RwGameCubeRasterExtension *rasterExt;
+    RwGameCubeRasterExtension *rasExt;
 
     if (_RwDlTexture->raster != NULL) {
         _rwDlTextureSet(_RwDlTexture, 0);
-        rasterExt = RWPLUGINOFFSET(RwGameCubeRasterExtension, _RwDlTexture->raster,
-                                   _RwGameCubeRasterExtOffset);
+        rasExt = RWPLUGINOFFSET(RwGameCubeRasterExtension, _RwDlTexture->raster,
+                                _RwGameCubeRasterExtOffset);
 
-        _rwDlRenderStateSetZCompLoc((rasterExt->flags & rwGAMECUBERASTERHASALPHA) ? FALSE : TRUE);
+        _rwDlRenderStateSetZCompLoc((rasExt->flags & rwGAMECUBERASTERHASALPHA) ? FALSE : TRUE);
     }
 }
 
 /* Sets the GX blend mode for RenderWare's source and destination blend functions */
-void _rwDlSetRenderStateSrcDestBlend(RwBlendFunction srcBlend, RwBlendFunction destBlend) {
-    GXSetBlendMode(GX_BM_BLEND, _RwDlBlendConvTable[srcBlend], _RwDlBlendConvTable[destBlend],
+void _rwDlSetRenderStateSrcDestBlend(RwBlendFunction srcBlend, RwBlendFunction dstBlend) {
+    GXSetBlendMode(GX_BM_BLEND, _RwDlBlendConvTable[srcBlend], _RwDlBlendConvTable[dstBlend],
                    GX_LO_CLEAR);
 }
 
 /* Sets the fog color from a packed ARGB color */
-static inline RwBool _rwDlRenderStateFogColor(RwUInt32 color) {
-    if (color != _RwDlStateCache.packedFogColor) {
+static inline RwBool _rwDlRenderStateFogColor(RwUInt32 fogColor) {
+    if (fogColor != _RwDlStateCache.packedFogColor) {
         RwCamera *camera = RwEngineInstance->curCamera;
 
-        _RwDlStateCache.fogColor.alpha = color >> 24;
-        _RwDlStateCache.fogColor.red = (color >> 16) & 0xFF;
-        _RwDlStateCache.fogColor.green = (color >> 8) & 0xFF;
-        _RwDlStateCache.fogColor.blue = color;
+        _RwDlStateCache.fogColor.alpha = fogColor >> 24;
+        _RwDlStateCache.fogColor.red = (fogColor >> 16) & 0xFF;
+        _RwDlStateCache.fogColor.green = (fogColor >> 8) & 0xFF;
+        _RwDlStateCache.fogColor.blue = fogColor;
         GXSetFog(_RwDlFogConvTable[_RwDlStateCache.fogType], camera->fogPlane, camera->farPlane,
                  camera->nearPlane, camera->farPlane, *(GXColor *)&_RwDlStateCache.fogColor);
-        _RwDlStateCache.packedFogColor = color;
+        _RwDlStateCache.packedFogColor = fogColor;
     }
     return TRUE;
 }
 
 /* Sets the fog type; GX fog here is linear only */
-static inline RwBool _rwDlRenderStateFogType(RwFogType type) {
-    if (type != _RwDlStateCache.fogType) {
-        if (type != rwFOGTYPELINEAR) {
+static inline RwBool _rwDlRenderStateFogType(RwFogType fogType) {
+    if (fogType != _RwDlStateCache.fogType) {
+        if (fogType != rwFOGTYPELINEAR) {
             return FALSE;
         } else {
             RwCamera *camera = RwEngineInstance->curCamera;
 
-            GXSetFog(_RwDlFogConvTable[type], camera->fogPlane, camera->farPlane, camera->nearPlane,
-                     camera->farPlane, *(GXColor *)&_RwDlStateCache.fogColor);
-            _RwDlStateCache.fogType = type;
+            GXSetFog(_RwDlFogConvTable[fogType], camera->fogPlane, camera->farPlane,
+                     camera->nearPlane, camera->farPlane, *(GXColor *)&_RwDlStateCache.fogColor);
+            _RwDlStateCache.fogType = fogType;
         }
     }
     return TRUE;
 }
 
 /* Sets the 2D immediate mode texture's addressing; there is no border addressing */
-static inline RwBool _rwDlRenderStateTextureAddress(RwTextureAddressMode addressing) {
-    if (addressing == rwTEXTUREADDRESSBORDER) {
+static inline RwBool _rwDlRenderStateTextureAddress(RwTextureAddressMode addressMode) {
+    if (addressMode == rwTEXTUREADDRESSBORDER) {
         return FALSE;
     }
-    RwTextureSetAddressing(_RwDlTexture, addressing);
+    RwTextureSetAddressing(_RwDlTexture, addressMode);
     return TRUE;
 }
 
 /* Sets the 2D immediate mode texture's U addressing */
-static inline RwBool _rwDlRenderStateTextureAddressU(RwTextureAddressMode addressing) {
-    if (addressing == rwTEXTUREADDRESSBORDER) {
+static inline RwBool _rwDlRenderStateTextureAddressU(RwTextureAddressMode addressMode) {
+    if (addressMode == rwTEXTUREADDRESSBORDER) {
         return FALSE;
     }
-    RwTextureSetAddressingU(_RwDlTexture, addressing);
+    RwTextureSetAddressingU(_RwDlTexture, addressMode);
     return TRUE;
 }
 
 /* Sets the 2D immediate mode texture's V addressing */
-static inline RwBool _rwDlRenderStateTextureAddressV(RwTextureAddressMode addressing) {
-    if (addressing == rwTEXTUREADDRESSBORDER) {
+static inline RwBool _rwDlRenderStateTextureAddressV(RwTextureAddressMode addressMode) {
+    if (addressMode == rwTEXTUREADDRESSBORDER) {
         return FALSE;
     }
-    RwTextureSetAddressingV(_RwDlTexture, addressing);
+    RwTextureSetAddressingV(_RwDlTexture, addressMode);
     return TRUE;
 }
 
 /* Sets the source blend function; only those GX has as source factors */
-static inline RwBool _rwDlRenderStateSrcBlend(RwBlendFunction blend) {
-    if (blend != _RwDlStateCache.srcBlend) {
-        switch (blend) {
+static inline RwBool _rwDlRenderStateSrcBlend(RwBlendFunction srcBlend) {
+    if (srcBlend != _RwDlStateCache.srcBlend) {
+        switch (srcBlend) {
         case rwBLENDZERO:
         case rwBLENDONE:
         case rwBLENDSRCALPHA:
@@ -296,9 +296,9 @@ static inline RwBool _rwDlRenderStateSrcBlend(RwBlendFunction blend) {
         case rwBLENDINVDESTALPHA:
         case rwBLENDDESTCOLOR:
         case rwBLENDINVDESTCOLOR:
-            GXSetBlendMode(GX_BM_BLEND, _RwDlBlendConvTable[blend],
+            GXSetBlendMode(GX_BM_BLEND, _RwDlBlendConvTable[srcBlend],
                            _RwDlBlendConvTable[_RwDlStateCache.dstBlend], GX_LO_CLEAR);
-            _RwDlStateCache.srcBlend = blend;
+            _RwDlStateCache.srcBlend = srcBlend;
             break;
         case rwBLENDSRCALPHASAT:
         default:
@@ -309,9 +309,9 @@ static inline RwBool _rwDlRenderStateSrcBlend(RwBlendFunction blend) {
 }
 
 /* Sets the destination blend function; only those GX has as destination factors */
-static inline RwBool _rwDlRenderStateDstBlend(RwBlendFunction blend) {
-    if (blend != _RwDlStateCache.dstBlend) {
-        switch (blend) {
+static inline RwBool _rwDlRenderStateDstBlend(RwBlendFunction dstBlend) {
+    if (dstBlend != _RwDlStateCache.dstBlend) {
+        switch (dstBlend) {
         case rwBLENDZERO:
         case rwBLENDONE:
         case rwBLENDSRCCOLOR:
@@ -321,8 +321,8 @@ static inline RwBool _rwDlRenderStateDstBlend(RwBlendFunction blend) {
         case rwBLENDDESTALPHA:
         case rwBLENDINVDESTALPHA:
             GXSetBlendMode(GX_BM_BLEND, _RwDlBlendConvTable[_RwDlStateCache.srcBlend],
-                           _RwDlBlendConvTable[blend], GX_LO_CLEAR);
-            _RwDlStateCache.dstBlend = blend;
+                           _RwDlBlendConvTable[dstBlend], GX_LO_CLEAR);
+            _RwDlStateCache.dstBlend = dstBlend;
             break;
         case rwBLENDDESTCOLOR:
         case rwBLENDINVDESTCOLOR:
@@ -334,8 +334,8 @@ static inline RwBool _rwDlRenderStateDstBlend(RwBlendFunction blend) {
 }
 
 /* Sets a render state */
-RwBool _rwDlSetRenderState(RwRenderState state, void *value) {
-    RwInt32 intValue = (RwInt32)value;
+RwBool _rwDlSetRenderState(RwRenderState state, void *param) {
+    RwInt32 intValue = (RwInt32)param;
     RwBool result = FALSE;
 
     switch (state) {

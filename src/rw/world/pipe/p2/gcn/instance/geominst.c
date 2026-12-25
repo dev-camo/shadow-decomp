@@ -14,32 +14,32 @@
 #define VERTEXNORMALCOMPONENT(component) ((1.0f / 128.0f) * (component))
 
 /* The byte size of a vertex position in a vertex descriptor builder's format */
-RwUInt32 rwGCNPosGetSize(const rwVertexDescriptor *builder) {
-    RwUInt32 vatA = builder->VATRegA;
-    RwUInt32 count = vatA & 1;
+RwUInt32 rwGCNPosGetSize(const rwVertexDescriptor *vtxDesc) {
+    RwUInt32 fmt = vtxDesc->VATRegA;
+    RwUInt32 cnt = fmt & 1;
 
-    if (count == GX_POS_XYZ) {
-        count = 3;
-    } else if (count == GX_POS_XY) {
-        count = 2;
+    if (cnt == GX_POS_XYZ) {
+        cnt = 3;
+    } else if (cnt == GX_POS_XY) {
+        cnt = 2;
     }
-    switch ((RwInt32)((vatA >> 1) & 7)) {
+    switch ((RwInt32)((fmt >> 1) & 7)) {
     case GX_U8:
     case GX_S8:
-        return count;
+        return cnt;
     case GX_U16:
     case GX_S16:
-        return count * 2;
+        return cnt * 2;
     case GX_F32:
-        return count * 4;
+        return cnt * 4;
     default:
         return 0;
     }
 }
 
 /* The byte size of a vertex normal in the format */
-RwUInt32 rwGCNNrmGetSize(const rwVertexDescriptor *builder) {
-    switch ((RwInt32)((builder->VATRegA >> 10) & 7)) {
+RwUInt32 rwGCNNrmGetSize(const rwVertexDescriptor *vtxDesc) {
+    switch ((RwInt32)((vtxDesc->VATRegA >> 10) & 7)) {
     case GX_S8:
         return 3;
     case GX_S16:
@@ -52,8 +52,8 @@ RwUInt32 rwGCNNrmGetSize(const rwVertexDescriptor *builder) {
 }
 
 /* The byte size of a vertex colour of the colour channel in the format */
-RwUInt32 rwGCNClrGetSize(const rwVertexDescriptor *builder, RwUInt8 channel) {
-    switch ((RwInt32)((builder->VATRegA >> (14 + channel * 4)) & 7)) {
+RwUInt32 rwGCNClrGetSize(const rwVertexDescriptor *vtxDesc, RwUInt8 clrNum) {
+    switch ((RwInt32)((vtxDesc->VATRegA >> (14 + clrNum * 4)) & 7)) {
     case GX_RGB565:
     case GX_RGBA4:
         return 2;
@@ -69,61 +69,61 @@ RwUInt32 rwGCNClrGetSize(const rwVertexDescriptor *builder, RwUInt8 channel) {
 }
 
 /* The byte size of a vertex texture coordinate of the set in the format */
-RwUInt32 rwGCNTexGetSize(const rwVertexDescriptor *builder, RwUInt8 set) {
-    RwUInt32 count;
+RwUInt32 rwGCNTexGetSize(const rwVertexDescriptor *vtxDesc, RwUInt8 texNum) {
+    RwUInt32 cnt;
     RwInt32 type;
 
-    switch (set) {
+    switch (texNum) {
     case 0:
-        count = (builder->VATRegA >> 21) & 1;
-        type = (builder->VATRegA >> 22) & 7;
+        cnt = (vtxDesc->VATRegA >> 21) & 1;
+        type = (vtxDesc->VATRegA >> 22) & 7;
         break;
     case 1:
-        count = builder->VATRegB & 1;
-        type = (builder->VATRegB >> 1) & 7;
+        cnt = vtxDesc->VATRegB & 1;
+        type = (vtxDesc->VATRegB >> 1) & 7;
         break;
     case 2:
-        count = (builder->VATRegB >> 9) & 1;
-        type = (builder->VATRegB >> 10) & 7;
+        cnt = (vtxDesc->VATRegB >> 9) & 1;
+        type = (vtxDesc->VATRegB >> 10) & 7;
         break;
     case 3:
-        count = (builder->VATRegB >> 18) & 1;
-        type = (builder->VATRegB >> 19) & 7;
+        cnt = (vtxDesc->VATRegB >> 18) & 1;
+        type = (vtxDesc->VATRegB >> 19) & 7;
         break;
     case 4:
-        count = (builder->VATRegB >> 27) & 1;
-        type = (builder->VATRegB >> 28) & 7;
+        cnt = (vtxDesc->VATRegB >> 27) & 1;
+        type = (vtxDesc->VATRegB >> 28) & 7;
         break;
     case 5:
-        count = (builder->VATRegC >> 5) & 1;
-        type = (builder->VATRegC >> 6) & 7;
+        cnt = (vtxDesc->VATRegC >> 5) & 1;
+        type = (vtxDesc->VATRegC >> 6) & 7;
         break;
     case 6:
-        count = (builder->VATRegC >> 14) & 1;
-        type = (builder->VATRegC >> 15) & 7;
+        cnt = (vtxDesc->VATRegC >> 14) & 1;
+        type = (vtxDesc->VATRegC >> 15) & 7;
         break;
     case 7:
-        count = (builder->VATRegC >> 23) & 1;
-        type = (builder->VATRegC >> 24) & 7;
+        cnt = (vtxDesc->VATRegC >> 23) & 1;
+        type = (vtxDesc->VATRegC >> 24) & 7;
         break;
     default:
         return 0;
     }
 
-    if (count == GX_TEX_ST) {
-        count = 2;
-    } else if (count == GX_TEX_S) {
-        count = 1;
+    if (cnt == GX_TEX_ST) {
+        cnt = 2;
+    } else if (cnt == GX_TEX_S) {
+        cnt = 1;
     }
     switch (type) {
     case GX_U8:
     case GX_S8:
-        return count;
+        return cnt;
     case GX_U16:
     case GX_S16:
-        return count * 2;
+        return cnt * 2;
     case GX_F32:
-        return count * 4;
+        return cnt * 4;
     default:
         return 0;
     }
@@ -131,109 +131,109 @@ RwUInt32 rwGCNTexGetSize(const rwVertexDescriptor *builder, RwUInt8 set) {
 
 /* Writes positions relative to the origin truncated toward zero to a multiple of the fixed point
  * step, scaled to the type's fixed point; floats are written unchanged */
-RwUInt32 _rwGCNVtxFmtInstPos3D(void *data, RwV3d *positions, RwInt32 type, RwInt32 numVertices,
-                               RwUInt32 stride, const RwV3d *origin, RwReal scale) {
-    RwUInt32 size = 0;
+RwUInt32 _rwGCNVtxFmtInstPos3D(void *mem, RwV3d *srcPosition, RwInt32 fmt, RwInt32 numVerts,
+                               RwUInt32 stride, const RwV3d *offset, RwReal scale) {
+    RwUInt32 bytesWritten = 0;
     void *destination;
-    RwReal originX;
-    RwReal originY;
-    RwReal originZ;
+    RwReal offsetX;
+    RwReal offsetY;
+    RwReal offsetZ;
     RwInt32 i;
 
-    if (origin != NULL) {
+    if (offset != NULL) {
         RwReal step = 1.0f / scale;
 
-        originX = origin->x - (RwReal)fmod(origin->x, step);
-        originY = origin->y - (RwReal)fmod(origin->y, step);
-        originZ = origin->z - (RwReal)fmod(origin->z, step);
+        offsetX = offset->x - (RwReal)fmod(offset->x, step);
+        offsetY = offset->y - (RwReal)fmod(offset->y, step);
+        offsetZ = offset->z - (RwReal)fmod(offset->z, step);
     } else {
-        originX = 0.0f;
-        originY = originX;
-        originZ = originX;
+        offsetX = 0.0f;
+        offsetY = offsetX;
+        offsetZ = offsetX;
     }
 
-    switch (type) {
+    switch (fmt) {
     case GX_U8:
         if (stride == 0) {
             stride = 3 * sizeof(RwUInt8);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            const RwV3d *position = positions++;
-            ((RwUInt8 *)destination)[0] = scale * (position->x - originX);
-            ((RwUInt8 *)destination)[1] = scale * (position->y - originY);
-            ((RwUInt8 *)destination)[2] = scale * (position->z - originZ);
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
+            const RwV3d *position = srcPosition++;
+            ((RwUInt8 *)destination)[0] = scale * (position->x - offsetX);
+            ((RwUInt8 *)destination)[1] = scale * (position->y - offsetY);
+            ((RwUInt8 *)destination)[2] = scale * (position->z - offsetZ);
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 3;
+        bytesWritten = numVerts * 3;
         break;
     case GX_S8:
         if (stride == 0) {
             stride = 3 * sizeof(RwInt8);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            const RwV3d *position = positions++;
-            ((RwInt8 *)destination)[0] = scale * (position->x - originX);
-            ((RwInt8 *)destination)[1] = scale * (position->y - originY);
-            ((RwInt8 *)destination)[2] = scale * (position->z - originZ);
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
+            const RwV3d *position = srcPosition++;
+            ((RwInt8 *)destination)[0] = scale * (position->x - offsetX);
+            ((RwInt8 *)destination)[1] = scale * (position->y - offsetY);
+            ((RwInt8 *)destination)[2] = scale * (position->z - offsetZ);
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 3;
+        bytesWritten = numVerts * 3;
         break;
     case GX_U16:
         if (stride == 0) {
             stride = 3 * sizeof(RwUInt16);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            const RwV3d *position = positions++;
-            ((RwUInt16 *)destination)[0] = scale * (position->x - originX);
-            ((RwUInt16 *)destination)[1] = scale * (position->y - originY);
-            ((RwUInt16 *)destination)[2] = scale * (position->z - originZ);
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
+            const RwV3d *position = srcPosition++;
+            ((RwUInt16 *)destination)[0] = scale * (position->x - offsetX);
+            ((RwUInt16 *)destination)[1] = scale * (position->y - offsetY);
+            ((RwUInt16 *)destination)[2] = scale * (position->z - offsetZ);
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 6;
+        bytesWritten = numVerts * 6;
         break;
     case GX_S16:
         if (stride == 0) {
             stride = 3 * sizeof(RwInt16);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            const RwV3d *position = positions++;
-            ((RwInt16 *)destination)[0] = scale * (position->x - originX);
-            ((RwInt16 *)destination)[1] = scale * (position->y - originY);
-            ((RwInt16 *)destination)[2] = scale * (position->z - originZ);
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
+            const RwV3d *position = srcPosition++;
+            ((RwInt16 *)destination)[0] = scale * (position->x - offsetX);
+            ((RwInt16 *)destination)[1] = scale * (position->y - offsetY);
+            ((RwInt16 *)destination)[2] = scale * (position->z - offsetZ);
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 6;
+        bytesWritten = numVerts * 6;
         break;
     case GX_F32:
         if (stride == 0) {
             stride = sizeof(RwV3d);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            *(RwV3d *)destination = *positions;
-            positions++;
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
+            *(RwV3d *)destination = *srcPosition;
+            srcPosition++;
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 12;
+        bytesWritten = numVerts * 12;
         break;
     }
-    return size;
+    return bytesWritten;
 }
 
 /* Writes normals in a signed fixed point type, or as floats */
-RwUInt32 _rwGCNVtxFmtInstNrm(void *data, RwV3d *normals, RwInt32 type, RwInt32 numVertices,
+RwUInt32 _rwGCNVtxFmtInstNrm(void *mem, RwV3d *srcNormal, RwInt32 fmt, RwInt32 numVerts,
                              RwUInt32 stride) {
-    RwUInt32 size = 0;
+    RwUInt32 bytesWritten = 0;
     void *destination;
     RwInt32 i;
     RwReal scale;
 
-    switch (type) {
+    switch (fmt) {
     case GX_U8:
     case GX_U16:
         break;
@@ -242,56 +242,56 @@ RwUInt32 _rwGCNVtxFmtInstNrm(void *data, RwV3d *normals, RwInt32 type, RwInt32 n
         if (stride == 0) {
             stride = 3 * sizeof(RwInt8);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            const RwV3d *normal = normals++;
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
+            const RwV3d *normal = srcNormal++;
             ((RwInt8 *)destination)[0] = normal->x * scale;
             ((RwInt8 *)destination)[1] = normal->y * scale;
             ((RwInt8 *)destination)[2] = normal->z * scale;
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 3;
+        bytesWritten = numVerts * 3;
         break;
     case GX_S16:
         scale = NORMALSCALES16;
         if (stride == 0) {
             stride = 3 * sizeof(RwInt16);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            const RwV3d *normal = normals++;
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
+            const RwV3d *normal = srcNormal++;
             ((RwInt16 *)destination)[0] = normal->x * scale;
             ((RwInt16 *)destination)[1] = normal->y * scale;
             ((RwInt16 *)destination)[2] = normal->z * scale;
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 6;
+        bytesWritten = numVerts * 6;
         break;
     case GX_F32:
         if (stride == 0) {
             stride = sizeof(RwV3d);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            *(RwV3d *)destination = *normals;
-            normals++;
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
+            *(RwV3d *)destination = *srcNormal;
+            srcNormal++;
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 12;
+        bytesWritten = numVerts * 12;
         break;
     }
-    return size;
+    return bytesWritten;
 }
 
 /* Writes compressed normals in a signed fixed point type, or as floats */
-RwUInt32 _rwGCNVtxFmtInstNrmCmp(void *data, RpVertexNormal *normals, RwInt32 type,
-                                RwInt32 numVertices, RwUInt32 stride) {
-    RwUInt32 size = 0;
+RwUInt32 _rwGCNVtxFmtInstNrmCmp(void *mem, RpVertexNormal *srcNormal, RwInt32 fmt, RwInt32 numVerts,
+                                RwUInt32 stride) {
+    RwUInt32 bytesWritten = 0;
     void *destination;
     RwInt32 i;
     RwReal scale;
 
-    switch (type) {
+    switch (fmt) {
     case GX_U8:
     case GX_U16:
         break;
@@ -300,10 +300,10 @@ RwUInt32 _rwGCNVtxFmtInstNrmCmp(void *data, RpVertexNormal *normals, RwInt32 typ
         if (stride == 0) {
             stride = 3 * sizeof(RwInt8);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
             RwV3d normal;
-            const RpVertexNormal *source = normals++;
+            const RpVertexNormal *source = srcNormal++;
 
             normal.x = VERTEXNORMALCOMPONENT(source->x);
             normal.y = VERTEXNORMALCOMPONENT(source->y);
@@ -313,17 +313,17 @@ RwUInt32 _rwGCNVtxFmtInstNrmCmp(void *data, RpVertexNormal *normals, RwInt32 typ
             ((RwInt8 *)destination)[2] = (RwInt32)(normal.z * scale);
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 3;
+        bytesWritten = numVerts * 3;
         break;
     case GX_S16:
         scale = NORMALSCALES16;
         if (stride == 0) {
             stride = 3 * sizeof(RwInt16);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
             RwV3d normal;
-            const RpVertexNormal *source = normals++;
+            const RpVertexNormal *source = srcNormal++;
 
             normal.x = VERTEXNORMALCOMPONENT(source->x);
             normal.y = VERTEXNORMALCOMPONENT(source->y);
@@ -333,39 +333,39 @@ RwUInt32 _rwGCNVtxFmtInstNrmCmp(void *data, RpVertexNormal *normals, RwInt32 typ
             ((RwInt16 *)destination)[2] = (RwInt32)(normal.z * scale);
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 6;
+        bytesWritten = numVerts * 6;
         break;
     case GX_F32:
         if (stride == 0) {
             stride = sizeof(RwV3d);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
             RwV3d normal;
 
-            normal.x = VERTEXNORMALCOMPONENT(normals->x);
-            normal.y = VERTEXNORMALCOMPONENT(normals->y);
-            normal.z = VERTEXNORMALCOMPONENT(normals->z);
-            normals++;
+            normal.x = VERTEXNORMALCOMPONENT(srcNormal->x);
+            normal.y = VERTEXNORMALCOMPONENT(srcNormal->y);
+            normal.z = VERTEXNORMALCOMPONENT(srcNormal->z);
+            srcNormal++;
             *(RwV3d *)destination = normal;
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 12;
+        bytesWritten = numVerts * 12;
         break;
     }
-    return size;
+    return bytesWritten;
 }
 
 /* Writes normals for a format with binormals and tangents; the sizes returned count all three
  * vectors only for floats */
-RwUInt32 _rwGCNVtxFmtInstNBT(void *data, RwV3d *normals, RwInt32 type, RwInt32 numVertices,
+RwUInt32 _rwGCNVtxFmtInstNBT(void *mem, RwV3d *srcNormal, RwInt32 fmt, RwInt32 numVerts,
                              RwUInt32 stride) {
-    RwUInt32 size = 0;
+    RwUInt32 bytesWritten = 0;
     void *destination;
     RwInt32 i;
     RwReal scale;
 
-    switch (type) {
+    switch (fmt) {
     case GX_U8:
     case GX_U16:
         break;
@@ -374,56 +374,56 @@ RwUInt32 _rwGCNVtxFmtInstNBT(void *data, RwV3d *normals, RwInt32 type, RwInt32 n
         if (stride == 0) {
             stride = 3 * sizeof(RwInt8);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            const RwV3d *normal = normals++;
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
+            const RwV3d *normal = srcNormal++;
             ((RwInt8 *)destination)[0] = normal->x * scale;
             ((RwInt8 *)destination)[1] = normal->y * scale;
             ((RwInt8 *)destination)[2] = normal->z * scale;
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 3;
+        bytesWritten = numVerts * 3;
         break;
     case GX_S16:
         scale = NORMALSCALES16;
         if (stride == 0) {
             stride = 3 * sizeof(RwInt16);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            const RwV3d *normal = normals++;
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
+            const RwV3d *normal = srcNormal++;
             ((RwInt16 *)destination)[0] = normal->x * scale;
             ((RwInt16 *)destination)[1] = normal->y * scale;
             ((RwInt16 *)destination)[2] = normal->z * scale;
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 6;
+        bytesWritten = numVerts * 6;
         break;
     case GX_F32:
         if (stride == 0) {
             stride = sizeof(RwV3d);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            *(RwV3d *)destination = *normals;
-            normals++;
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
+            *(RwV3d *)destination = *srcNormal;
+            srcNormal++;
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 36;
+        bytesWritten = numVerts * 36;
         break;
     }
-    return size;
+    return bytesWritten;
 }
 
 /* Writes compressed normals for a format with binormals and tangents */
-RwUInt32 _rwGCNVtxFmtInstNBTCmp(void *data, RpVertexNormal *normals, RwInt32 type,
-                                RwInt32 numVertices, RwUInt32 stride) {
-    RwUInt32 size = 0;
+RwUInt32 _rwGCNVtxFmtInstNBTCmp(void *mem, RpVertexNormal *srcNormal, RwInt32 fmt, RwInt32 numVerts,
+                                RwUInt32 stride) {
+    RwUInt32 bytesWritten = 0;
     void *destination;
     RwInt32 i;
     RwReal scale;
 
-    switch (type) {
+    switch (fmt) {
     case GX_U8:
     case GX_U16:
         break;
@@ -432,10 +432,10 @@ RwUInt32 _rwGCNVtxFmtInstNBTCmp(void *data, RpVertexNormal *normals, RwInt32 typ
         if (stride == 0) {
             stride = 3 * sizeof(RwInt8);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
             RwV3d normal;
-            const RpVertexNormal *source = normals++;
+            const RpVertexNormal *source = srcNormal++;
 
             normal.x = VERTEXNORMALCOMPONENT(source->x);
             normal.y = VERTEXNORMALCOMPONENT(source->y);
@@ -445,17 +445,17 @@ RwUInt32 _rwGCNVtxFmtInstNBTCmp(void *data, RpVertexNormal *normals, RwInt32 typ
             ((RwInt8 *)destination)[2] = (RwInt32)(normal.z * scale);
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 3;
+        bytesWritten = numVerts * 3;
         break;
     case GX_S16:
         scale = NORMALSCALES16;
         if (stride == 0) {
             stride = 3 * sizeof(RwInt16);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
             RwV3d normal;
-            const RpVertexNormal *source = normals++;
+            const RpVertexNormal *source = srcNormal++;
 
             normal.x = VERTEXNORMALCOMPONENT(source->x);
             normal.y = VERTEXNORMALCOMPONENT(source->y);
@@ -465,35 +465,35 @@ RwUInt32 _rwGCNVtxFmtInstNBTCmp(void *data, RpVertexNormal *normals, RwInt32 typ
             ((RwInt16 *)destination)[2] = (RwInt32)(normal.z * scale);
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 6;
+        bytesWritten = numVerts * 6;
         break;
     case GX_F32:
         if (stride == 0) {
             stride = sizeof(RwV3d);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
             RwV3d normal;
 
-            normal.x = VERTEXNORMALCOMPONENT(normals->x);
-            normal.y = VERTEXNORMALCOMPONENT(normals->y);
-            normal.z = VERTEXNORMALCOMPONENT(normals->z);
-            normals++;
+            normal.x = VERTEXNORMALCOMPONENT(srcNormal->x);
+            normal.y = VERTEXNORMALCOMPONENT(srcNormal->y);
+            normal.z = VERTEXNORMALCOMPONENT(srcNormal->z);
+            srcNormal++;
             *(RwV3d *)destination = normal;
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 36;
+        bytesWritten = numVerts * 36;
         break;
     }
-    return size;
+    return bytesWritten;
 }
 
 /* Writes prelit colours in a GX colour type */
-RwUInt32 _rwGCNVtxFmtInstClr(void *data, RwRGBA *colors, RwInt32 type, RwInt32 numVertices,
+RwUInt32 _rwGCNVtxFmtInstClr(void *mem, RwRGBA *srcColor, RwInt32 fmt, RwInt32 numVerts,
                              RwUInt32 stride) {
-    RwUInt32 size = 0;
+    RwUInt32 bytesWritten = 0;
 
-    switch (type) {
+    switch (fmt) {
     case GX_RGB565: {
         void *destination;
         RwInt32 i;
@@ -501,15 +501,15 @@ RwUInt32 _rwGCNVtxFmtInstClr(void *data, RwRGBA *colors, RwInt32 type, RwInt32 n
         if (stride == 0) {
             stride = sizeof(RwUInt16);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            *(RwUInt16 *)destination = (((colors->red >> 3) & 0x1F) << 11) |
-                                       (((colors->green >> 2) & 0x3F) << 5) |
-                                       ((colors->blue >> 3) & 0x1F);
-            colors++;
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
+            *(RwUInt16 *)destination = (((srcColor->red >> 3) & 0x1F) << 11) |
+                                       (((srcColor->green >> 2) & 0x3F) << 5) |
+                                       ((srcColor->blue >> 3) & 0x1F);
+            srcColor++;
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 2;
+        bytesWritten = numVerts * 2;
         break;
     }
     case GX_RGB8: {
@@ -519,15 +519,15 @@ RwUInt32 _rwGCNVtxFmtInstClr(void *data, RwRGBA *colors, RwInt32 type, RwInt32 n
         if (stride == 0) {
             stride = 3;
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            const RwRGBA *color = colors++;
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
+            const RwRGBA *color = srcColor++;
             ((RwUInt8 *)destination)[0] = color->red;
             ((RwUInt8 *)destination)[1] = color->green;
             ((RwUInt8 *)destination)[2] = color->blue;
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 3;
+        bytesWritten = numVerts * 3;
         break;
     }
     case GX_RGBA4: {
@@ -537,32 +537,32 @@ RwUInt32 _rwGCNVtxFmtInstClr(void *data, RwRGBA *colors, RwInt32 type, RwInt32 n
         if (stride == 0) {
             stride = sizeof(RwUInt16);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            const RwRGBA *color = colors++;
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
+            const RwRGBA *color = srcColor++;
             *(RwUInt16 *)destination = ((color->red & 0xF0) << 8) | ((color->green & 0xF0) << 4) |
                                        (color->blue & 0xF0) | ((color->alpha >> 4) & 0x0F);
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 2;
+        bytesWritten = numVerts * 2;
         break;
     }
     case GX_RGBA6: {
-        RwUInt8 *bytes;
+        RwUInt8 *dstColor;
         RwInt32 i;
 
         if (stride == 0) {
             stride = 3;
         }
-        bytes = data;
-        for (i = 0; i < numVertices; i++) {
-            bytes[0] = (colors->red & 0xFC) | ((colors->green >> 6) & 0x03);
-            bytes[1] = ((colors->green << 2) & 0xF0) | ((colors->blue >> 4) & 0x0F);
-            bytes[2] = ((colors->blue << 4) & 0xC0) | ((colors->alpha >> 2) & 0x3F);
-            colors++;
-            bytes += stride;
+        dstColor = mem;
+        for (i = 0; i < numVerts; i++) {
+            dstColor[0] = (srcColor->red & 0xFC) | ((srcColor->green >> 6) & 0x03);
+            dstColor[1] = ((srcColor->green << 2) & 0xF0) | ((srcColor->blue >> 4) & 0x0F);
+            dstColor[2] = ((srcColor->blue << 4) & 0xC0) | ((srcColor->alpha >> 2) & 0x3F);
+            srcColor++;
+            dstColor += stride;
         }
-        size = numVertices * 3;
+        bytesWritten = numVerts * 3;
         break;
     }
     case GX_RGBX8:
@@ -573,109 +573,109 @@ RwUInt32 _rwGCNVtxFmtInstClr(void *data, RwRGBA *colors, RwInt32 type, RwInt32 n
         if (stride == 0) {
             stride = sizeof(RwRGBA);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            *(RwRGBA *)destination = *colors;
-            colors++;
+        destination = mem;
+        for (i = 0; i < numVerts; i++) {
+            *(RwRGBA *)destination = *srcColor;
+            srcColor++;
             destination = (RwUInt8 *)destination + stride;
         }
-        size = numVertices * 4;
+        bytesWritten = numVerts * 4;
         break;
     }
     }
-    return size;
+    return bytesWritten;
 }
 
 /* Writes texture coordinates scaled to the type's fixed point; floats are written unchanged */
-RwUInt32 _rwGCNVtxFmtInstTex(void *data, RwTexCoords *texCoords, RwInt32 type, RwInt32 numVertices,
+RwUInt32 _rwGCNVtxFmtInstTex(void *mem, RwTexCoords *srcTexCoord, RwInt32 fmt, RwInt32 numVerts,
                              RwUInt32 stride, RwReal scale) {
-    RwUInt32 size = 0;
+    RwUInt32 bytesWritten = 0;
 
-    switch (type) {
+    switch (fmt) {
     case GX_U8: {
-        RwUInt8 *destination;
+        RwUInt8 *dstTexCoord;
         RwInt32 i;
 
         if (stride == 0) {
             stride = 2 * sizeof(RwUInt8);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            const RwTexCoords *texCoord = texCoords++;
-            destination[0] = texCoord->u * scale;
-            destination[1] = texCoord->v * scale;
-            destination += stride;
+        dstTexCoord = mem;
+        for (i = 0; i < numVerts; i++) {
+            const RwTexCoords *texCoord = srcTexCoord++;
+            dstTexCoord[0] = texCoord->u * scale;
+            dstTexCoord[1] = texCoord->v * scale;
+            dstTexCoord += stride;
         }
-        size = numVertices * 2;
+        bytesWritten = numVerts * 2;
         break;
     }
     case GX_S8: {
-        RwInt8 *destination;
+        RwInt8 *dstTexCoord;
         RwInt32 i;
 
         if (stride == 0) {
             stride = 2 * sizeof(RwInt8);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            const RwTexCoords *texCoord = texCoords++;
-            destination[0] = texCoord->u * scale;
-            destination[1] = texCoord->v * scale;
-            destination += stride;
+        dstTexCoord = mem;
+        for (i = 0; i < numVerts; i++) {
+            const RwTexCoords *texCoord = srcTexCoord++;
+            dstTexCoord[0] = texCoord->u * scale;
+            dstTexCoord[1] = texCoord->v * scale;
+            dstTexCoord += stride;
         }
-        size = numVertices * 2;
+        bytesWritten = numVerts * 2;
         break;
     }
     case GX_U16: {
-        RwUInt16 *destination;
+        RwUInt16 *dstTexCoord;
         RwInt32 i;
 
         if (stride == 0) {
             stride = 2 * sizeof(RwUInt16);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            const RwTexCoords *texCoord = texCoords++;
-            destination[0] = texCoord->u * scale;
-            destination[1] = texCoord->v * scale;
-            destination = (RwUInt16 *)((RwUInt8 *)destination + stride);
+        dstTexCoord = mem;
+        for (i = 0; i < numVerts; i++) {
+            const RwTexCoords *texCoord = srcTexCoord++;
+            dstTexCoord[0] = texCoord->u * scale;
+            dstTexCoord[1] = texCoord->v * scale;
+            dstTexCoord = (RwUInt16 *)((RwUInt8 *)dstTexCoord + stride);
         }
-        size = numVertices * 4;
+        bytesWritten = numVerts * 4;
         break;
     }
     case GX_S16: {
-        RwInt16 *destination;
+        RwInt16 *dstTexCoord;
         RwInt32 i;
 
         if (stride == 0) {
             stride = 2 * sizeof(RwInt16);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            const RwTexCoords *texCoord = texCoords++;
-            destination[0] = texCoord->u * scale;
-            destination[1] = texCoord->v * scale;
-            destination = (RwInt16 *)((RwUInt8 *)destination + stride);
+        dstTexCoord = mem;
+        for (i = 0; i < numVerts; i++) {
+            const RwTexCoords *texCoord = srcTexCoord++;
+            dstTexCoord[0] = texCoord->u * scale;
+            dstTexCoord[1] = texCoord->v * scale;
+            dstTexCoord = (RwInt16 *)((RwUInt8 *)dstTexCoord + stride);
         }
-        size = numVertices * 4;
+        bytesWritten = numVerts * 4;
         break;
     }
     case GX_F32: {
-        RwTexCoords *destination;
+        RwTexCoords *dstTexCoord;
         RwInt32 i;
 
         if (stride == 0) {
             stride = sizeof(RwTexCoords);
         }
-        destination = data;
-        for (i = 0; i < numVertices; i++) {
-            *destination = *texCoords;
-            texCoords++;
-            destination = (RwTexCoords *)((RwUInt8 *)destination + stride);
+        dstTexCoord = mem;
+        for (i = 0; i < numVerts; i++) {
+            *dstTexCoord = *srcTexCoord;
+            srcTexCoord++;
+            dstTexCoord = (RwTexCoords *)((RwUInt8 *)dstTexCoord + stride);
         }
-        size = numVertices * 8;
+        bytesWritten = numVerts * 8;
         break;
     }
     }
-    return size;
+    return bytesWritten;
 }

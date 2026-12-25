@@ -106,7 +106,7 @@ RwStream *_rpMatFXStreamReadTexture(RwStream *stream, RwTexture **texture);
 RwUInt32 _rpMatFXStreamSizeTexture(const RwTexture *texture);
 
 /* makes the bumped texture of a bump map texture and a base texture (or none) */
-RwTexture *_rpMatFXTextureMaskCreate(RwTexture *baseTexture, RwTexture *bumpTexture);
+RwTexture *_rpMatFXTextureMaskCreate(RwTexture *baseTexture, RwTexture *maskTexture);
 
 /* attaches the plugin, with the GameCube multi-texturing; TRUE on success */
 RwBool RpMatFXPluginAttach(void);
@@ -121,7 +121,7 @@ RpWorldSector *RpMatFXWorldSectorEnableEffects(RpWorldSector *worldSector);
 RpMaterial *RpMatFXMaterialSetEffects(RpMaterial *material, RpMatFXMaterialFlags flags);
 RpMatFXMaterialFlags RpMatFXMaterialGetEffects(const RpMaterial *material);
 /* the bump map */
-RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *texture);
+RpMaterial *RpMatFXMaterialSetBumpMapTexture(RpMaterial *material, RwTexture *bumpTexture);
 RpMaterial *RpMatFXMaterialSetBumpMapFrame(RpMaterial *material, RwFrame *frame);
 RpMaterial *RpMatFXMaterialSetBumpMapCoefficient(RpMaterial *material, RwReal coef);
 RwTexture *RpMatFXMaterialGetBumpMapTexture(const RpMaterial *material);
@@ -171,10 +171,10 @@ RwBool _rpGameCubeMTPipeDataQueryNBTs(RxGameCubePipeData *pipeData);
 RwBool _rpMatFXPipelinesCreate(void);
 RwBool _rpMatFXPipelinesDestroy(void); /* destroys them */
 RpAtomic *_rpMatFXPipelineAtomicSetup(RpAtomic *atomic);
-RpWorldSector *_rpMatFXPipelineWorldSectorSetup(RpWorldSector *sector);
+RpWorldSector *_rpMatFXPipelineWorldSectorSetup(RpWorldSector *worldSector);
 RwBool _rpMatFXSetupDualRenderState(MatFXDualData *dualData, RwInt32 renderState);
 /* the bumped texture made from a bump map texture and the material's texture */
-RwTexture *_rpMatFXSetupBumpMapTexture(RwTexture *baseTexture, RwTexture *bumpTexture);
+RwTexture *_rpMatFXSetupBumpMapTexture(RwTexture *baseTexture, RwTexture *effectTexture);
 
 #define rpMTEFFECTNAMELENGTH 32
 #define rpMTEFFECTPATHLENGTH 256
@@ -274,7 +274,7 @@ CHECK_SIZEOF(RpMultiTexture, 0x38);
 RwBool _rpMultiTexturePluginAttach(void);
 /* registers a platform's material plugin with platform data of size bytes */
 RwBool _rpMaterialRegisterMultiTexturePlugin(RwPlatformID platformID, RwUInt32 pluginID,
-                                             RwUInt32 size);
+                                             RwUInt32 extensionSize);
 RpMultiTexture *RpMultiTextureSetEffect(RpMultiTexture *multiTexture, RpMTEffect *effect);
 RpMTEffect *RpMultiTextureGetEffect(const RpMultiTexture *multiTexture);
 RpMultiTexture *RpMultiTextureSetTexture(RpMultiTexture *multiTexture, RwUInt32 index,
@@ -766,13 +766,13 @@ RpMTEffect *RpGameCubeMTEffectCreate(RwUInt32 numTevStages, RwUInt32 numTexGens,
                                      RwUInt32 numIndStages, RwUInt32 numIndMtx);
 RpGameCubeMTConfig *RpGameCubeMTEffectGetConfig(RpMTEffect *effect); /* its GameCube data */
 /* unpacks a TEV stage's indirect setup */
-void RpGameCubeTevIndUnpack(RpGameCubeTevInd *indirect, const RwUInt32 *packed);
+void RpGameCubeTevIndUnpack(RpGameCubeTevInd *data, const RwUInt32 *pkData);
 RwBool _rpGameCubeMTPipePluginAttach(void); /* registers the GameCube engine plugin */
 
 /* renders a mesh with its material's GameCube multi-texture effect */
-void _rpGameCubeMTMeshRenderCallBack(RxGameCubeDisplayList *displayList, RpMaterial *material,
-                                     RpAtomic *atomic, RxGameCubePipeData *renderMesh,
-                                     RwMatrix *ltm);
+void _rpGameCubeMTMeshRenderCallBack(RxGameCubeDisplayList *dList, RpMaterial *material,
+                                     RpAtomic *object, RxGameCubePipeData *pipeData,
+                                     RwMatrix *objectLTM);
 RwBool _rpMultiTexturePlatformPluginsAttach(void); /* attaches the GameCube multi-texturing */
 
 #ifdef __cplusplus

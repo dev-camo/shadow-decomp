@@ -77,7 +77,7 @@ RxPipelineNode *PipelineNodeDestroy(RxPipelineNode *node, RxPipeline *pipeline) 
         }
         memset(node, 0, sizeof(RxPipelineNode));
     } else {
-        RwInt32 index;
+        RwInt32 nodeIndex;
 
         if (node->initializationData != NULL) {
             RwFree(node->initializationData);
@@ -90,8 +90,8 @@ RxPipelineNode *PipelineNodeDestroy(RxPipelineNode *node, RxPipeline *pipeline) 
         }
 
         /* close the gap in the node array and in the output and top-sort arrays behind it */
-        index = node - &pipeline->nodes[0];
-        if ((RwUInt32)index < pipeline->numNodes - 1) {
+        nodeIndex = node - &pipeline->nodes[0];
+        if ((RwUInt32)nodeIndex < pipeline->numNodes - 1) {
             RxPipelineNodeTopSortData *topSortData;
             RxPipelineNodeTopSortData *nextTopSortData;
             RwUInt32 *output;
@@ -100,9 +100,9 @@ RxPipelineNode *PipelineNodeDestroy(RxPipelineNode *node, RxPipeline *pipeline) 
             RwUInt32 j;
 
             output = (RwUInt32 *)&pipeline->nodes[RXPIPELINEGLOBAL(maxNodesPerPipe)];
-            output += RXNODEMAXOUTPUTS * index;
+            output += RXNODEMAXOUTPUTS * nodeIndex;
             nextOutput = output + RXNODEMAXOUTPUTS;
-            for (i = index; i < pipeline->numNodes - 1; i++) {
+            for (i = nodeIndex; i < pipeline->numNodes - 1; i++) {
                 memcpy(output, nextOutput, sizeof(RwUInt32) * RXNODEMAXOUTPUTS);
                 output = nextOutput;
                 nextOutput += RXNODEMAXOUTPUTS;
@@ -114,13 +114,13 @@ RxPipelineNode *PipelineNodeDestroy(RxPipelineNode *node, RxPipeline *pipeline) 
                 (RxPipelineNodeTopSortData *)(output +
                                               RXNODEMAXOUTPUTS * RXPIPELINEGLOBAL(maxNodesPerPipe));
             nextTopSortData = topSortData + 1;
-            for (i = index; i < pipeline->numNodes - 1; i++) {
+            for (i = nodeIndex; i < pipeline->numNodes - 1; i++) {
                 memcpy(topSortData, nextTopSortData, sizeof(RxPipelineNodeTopSortData));
                 topSortData = nextTopSortData;
                 nextTopSortData++;
             }
 
-            for (i = index; i < pipeline->numNodes - 1; i++) {
+            for (i = nodeIndex; i < pipeline->numNodes - 1; i++) {
                 memcpy(&pipeline->nodes[i], &pipeline->nodes[i + 1], sizeof(RxPipelineNode));
                 pipeline->nodes[i].outputs -= RXNODEMAXOUTPUTS;
                 pipeline->nodes[i].topSortData--;
@@ -129,8 +129,8 @@ RxPipelineNode *PipelineNodeDestroy(RxPipelineNode *node, RxPipeline *pipeline) 
             /* outputs to the removed node now lead nowhere; later nodes moved down one */
             for (i = 0; i < pipeline->numNodes - 1; i++) {
                 for (j = 0; j < pipeline->nodes[i].numOutputs; j++) {
-                    if (pipeline->nodes[i].outputs[j] >= (RwUInt32)index) {
-                        if (pipeline->nodes[i].outputs[j] == (RwUInt32)index) {
+                    if (pipeline->nodes[i].outputs[j] >= (RwUInt32)nodeIndex) {
+                        if (pipeline->nodes[i].outputs[j] == (RwUInt32)nodeIndex) {
                             pipeline->nodes[i].outputs[j] = (RwUInt32)-1;
                         } else {
                             pipeline->nodes[i].outputs[j]--;
@@ -194,24 +194,24 @@ RxPipeline *RxPipelineCreate(void) {
     return NULL;
 }
 
-void _rxPipelineDestroy(RxPipeline *pipeline) {
-    if (pipeline != NULL) {
+void _rxPipelineDestroy(RxPipeline *Pipeline) {
+    if (Pipeline != NULL) {
         RwUInt32 numNodes;
         RwUInt32 i;
-        RxPipelineNode *node;
+        RxPipelineNode *Node;
 
-        node = pipeline->nodes;
-        numNodes = pipeline->numNodes;
+        Node = Pipeline->nodes;
+        numNodes = Pipeline->numNodes;
         for (i = 0; i < numNodes; i++) {
-            PipelineNodeDestroy(node, pipeline);
-            node++;
+            PipelineNodeDestroy(Node, Pipeline);
+            Node++;
         }
-        pipeline->nodes = NULL;
-        if (pipeline->superBlock != NULL) {
-            RwFree(pipeline->superBlock);
-            pipeline->superBlock = NULL;
-            pipeline->superBlockSize = 0;
+        Pipeline->nodes = NULL;
+        if (Pipeline->superBlock != NULL) {
+            RwFree(Pipeline->superBlock);
+            Pipeline->superBlock = NULL;
+            Pipeline->superBlockSize = 0;
         }
-        RwFreeListFree(RXPIPELINEGLOBAL(pipesFreeList), pipeline);
+        RwFreeListFree(RXPIPELINEGLOBAL(pipesFreeList), Pipeline);
     }
 }

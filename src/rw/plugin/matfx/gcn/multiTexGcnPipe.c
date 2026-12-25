@@ -30,13 +30,13 @@ RwInt32 _rpGameCubeMTEngineOffset; /* engine plugin offset */
 #define MTGAMECUBEGLOBALS()                                                                        \
     RWPLUGINOFFSET(MTGameCubeGlobals, RwEngineInstance, _rpGameCubeMTEngineOffset)
 
-static void *GameCubeMTOpen(void *instance, RwInt32 offset, RwInt32 size) {
+static void *GameCubeMTOpen(void *object, RwInt32 offset, RwInt32 size) {
     memset(MTGAMECUBEGLOBALS(), 0, sizeof(MTGameCubeGlobals));
-    return instance;
+    return object;
 }
 
-static void *GameCubeMTClose(void *instance, RwInt32 offset, RwInt32 size) {
-    return instance;
+static void *GameCubeMTClose(void *object, RwInt32 offset, RwInt32 size) {
+    return object;
 }
 
 /* Sets up a TEV stage. The casts of the byte flags to GXBool are the original's: with them the
@@ -77,42 +77,43 @@ static inline RwBool GameCubeMTEffectSetupTevStage(RwUInt32 index, RpGameCubeTev
 
 /* The matrix a texture matrix source projects from, combined with the object's LTM: a projection
  * frame's inverse LTM, the camera's view or the LTM itself; NULL for an unknown source */
-static RwMatrix *GetTexFrameMatrix(RpGameCubeTexFrameID source, RwMatrix *ltm, RwMatrix *result) {
-    if (source >= rpGAMECUBETEXFRAME_MISC0) {
+static RwMatrix *GetTexFrameMatrix(RpGameCubeTexFrameID refFrame, RwMatrix *objectLTM,
+                                   RwMatrix *scratch) {
+    if (refFrame >= rpGAMECUBETEXFRAME_MISC0) {
         MTGameCubeGlobals *globals = MTGAMECUBEGLOBALS();
-        RwUInt32 index = source - rpGAMECUBETEXFRAME_MISC0;
+        RwUInt32 index = refFrame - rpGAMECUBETEXFRAME_MISC0;
         RwUInt32 numFrames = globals->numFrames;
         RwFrame **frames = globals->frames;
 
         if (index < numFrames && frames != NULL && frames[index] != NULL) {
-            if (ltm != NULL) {
-                RwMatrix inverse;
+            if (objectLTM != NULL) {
+                RwMatrix invLTM;
 
-                RwMatrixInvert(&inverse, RwFrameGetLTM(frames[index]));
-                RwMatrixMultiply(result, ltm, &inverse);
+                RwMatrixInvert(&invLTM, RwFrameGetLTM(frames[index]));
+                RwMatrixMultiply(scratch, objectLTM, &invLTM);
             } else {
-                RwMatrixInvert(result, RwFrameGetLTM(frames[index]));
+                RwMatrixInvert(scratch, RwFrameGetLTM(frames[index]));
             }
-            return result;
+            return scratch;
         }
-        if (ltm != NULL) {
-            return ltm;
+        if (objectLTM != NULL) {
+            return objectLTM;
         }
-        RwMatrixSetIdentity(result);
-        return result;
-    } else if (source == rpGAMECUBETEXFRAME_CAMERA) {
+        RwMatrixSetIdentity(scratch);
+        return scratch;
+    } else if (refFrame == rpGAMECUBETEXFRAME_CAMERA) {
         RwMatrix *matrix;
 
-        if (ltm != NULL) {
-            RwMatrixMultiply(result, ltm, &_RwDlInvCamLTM);
-            matrix = result;
+        if (objectLTM != NULL) {
+            RwMatrixMultiply(scratch, objectLTM, &_RwDlInvCamLTM);
+            matrix = scratch;
         } else {
             matrix = &_RwDlInvCamLTM;
         }
         return matrix;
-    } else if (source == rpGAMECUBETEXFRAME_WORLD) {
-        if (ltm != NULL) {
-            return ltm;
+    } else if (refFrame == rpGAMECUBETEXFRAME_WORLD) {
+        if (objectLTM != NULL) {
+            return objectLTM;
         }
         return NULL;
     }
@@ -122,75 +123,75 @@ static RwMatrix *GetTexFrameMatrix(RpGameCubeTexFrameID source, RwMatrix *ltm, R
 /* Sets up the GX state of a GameCube effect for a material's texture set: the TEV colours, the
  * texture and indirect matrices, the indirect and TEV stages, the texture coordinate generators
  * (whose texture coordinates follow the material's coordinate sets), alpha testing and blending. */
-RpMTEffect *_rpGameCubeMTEffectSend(RpMTEffect *effect, RwUInt32 numTextures, const RwUInt8 *coords,
-                                    RwMatrix *ltm) {
-    RpGameCubeMTConfig *data = RpGameCubeMTEffectGetConfig(effect);
+RpMTEffect *_rpGameCubeMTEffectSend(RpMTEffect *effect, RwUInt32 numTextures,
+                                    const RwUInt8 *coordMap, RwMatrix *objectLTM) {
+    RpGameCubeMTConfig *config = RpGameCubeMTEffectGetConfig(effect);
     _TevRasSrc rasSrc;
-    RwInt8 texMapOfTexCoord[GX_MAX_TEXCOORD];
+    RwInt8 texGenTexture[GX_MAX_TEXCOORD];
     RwInt32 i;
 
-    if (data->flags & rpMTGCNEFFECTTEVCOLORS) {
-        GXSetTevColorS10(GX_TEVREG0, *(GXColorS10 *)&data->reg[0]);
-        GXSetTevColorS10(GX_TEVREG1, *(GXColorS10 *)&data->reg[1]);
-        GXSetTevColorS10(GX_TEVREG2, *(GXColorS10 *)&data->reg[2]);
-        GXSetTevColorS10(GX_TEVPREV, *(GXColorS10 *)&data->reg[3]);
+    if (config->flags & rpMTGCNEFFECTTEVCOLORS) {
+        GXSetTevColorS10(GX_TEVREG0, *(GXColorS10 *)&config->reg[0]);
+        GXSetTevColorS10(GX_TEVREG1, *(GXColorS10 *)&config->reg[1]);
+        GXSetTevColorS10(GX_TEVREG2, *(GXColorS10 *)&config->reg[2]);
+        GXSetTevColorS10(GX_TEVPREV, *(GXColorS10 *)&config->reg[3]);
     }
-    if (data->flags & rpMTGCNEFFECTKCOLORS) {
-        GXSetTevKColor(GX_KCOLOR0, *(GXColor *)&data->kreg[0]);
-        GXSetTevKColor(GX_KCOLOR1, *(GXColor *)&data->kreg[1]);
-        GXSetTevKColor(GX_KCOLOR2, *(GXColor *)&data->kreg[2]);
-        GXSetTevKColor(GX_KCOLOR3, *(GXColor *)&data->kreg[3]);
+    if (config->flags & rpMTGCNEFFECTKCOLORS) {
+        GXSetTevKColor(GX_KCOLOR0, *(GXColor *)&config->kreg[0]);
+        GXSetTevKColor(GX_KCOLOR1, *(GXColor *)&config->kreg[1]);
+        GXSetTevKColor(GX_KCOLOR2, *(GXColor *)&config->kreg[2]);
+        GXSetTevKColor(GX_KCOLOR3, *(GXColor *)&config->kreg[3]);
     }
-    if (data->flags & rpMTGCNEFFECTENVMATRIX) {
-        RwMatrix objectMatrix;
+    if (config->flags & rpMTGCNEFFECTENVMATRIX) {
+        RwMatrix tmpMatrix;
         RwMatrix *matrix;
-        Mtx texMatrix;
+        Mtx texMtx;
 
-        if (ltm != NULL) {
-            matrix = RwMatrixMultiply(&objectMatrix, ltm, &_RwDlInvCamLTM);
+        if (objectLTM != NULL) {
+            matrix = RwMatrixMultiply(&tmpMatrix, objectLTM, &_RwDlInvCamLTM);
         } else {
             matrix = &_RwDlInvCamLTM;
         }
-        texMatrix[0][0] = -0.5f * matrix->right.x;
-        texMatrix[0][1] = -0.5f * matrix->up.x;
-        texMatrix[0][2] = -0.5f * matrix->at.x;
-        texMatrix[0][3] = 0.5f;
-        texMatrix[1][0] = -0.5f * matrix->right.y;
-        texMatrix[1][1] = -0.5f * matrix->up.y;
-        texMatrix[1][2] = -0.5f * matrix->at.y;
-        texMatrix[1][3] = 0.5f;
-        GXLoadTexMtxImm(texMatrix, GX_TEXMTX0, GX_MTX2x4);
+        texMtx[0][0] = -0.5f * matrix->right.x;
+        texMtx[0][1] = -0.5f * matrix->up.x;
+        texMtx[0][2] = -0.5f * matrix->at.x;
+        texMtx[0][3] = 0.5f;
+        texMtx[1][0] = -0.5f * matrix->right.y;
+        texMtx[1][1] = -0.5f * matrix->up.y;
+        texMtx[1][2] = -0.5f * matrix->at.y;
+        texMtx[1][3] = 0.5f;
+        GXLoadTexMtxImm(texMtx, GX_TEXMTX0, GX_MTX2x4);
     }
 
-    for (i = 0; i < data->numTexMtx; i++) {
-        RpGameCubeTexMtx *texMtx = &data->texMtx[i];
-        RwMatrix sourceMatrix;
-        RwMatrix *source = GetTexFrameMatrix(texMtx->refFrame, ltm, &sourceMatrix);
+    for (i = 0; i < config->numTexMtx; i++) {
+        RpGameCubeTexMtx *texMtx = &config->texMtx[i];
+        RwMatrix temp;
+        RwMatrix *matrix = GetTexFrameMatrix(texMtx->refFrame, objectLTM, &temp);
 
-        if (source != NULL) {
-            Mtx sourceMtx;
-            Mtx result;
+        if (matrix != NULL) {
+            Mtx mtx;
+            Mtx mtx2;
 
-            sourceMtx[0][0] = source->right.x;
-            sourceMtx[0][1] = source->up.x;
-            sourceMtx[0][2] = source->at.x;
-            sourceMtx[1][0] = source->right.y;
-            sourceMtx[1][1] = source->up.y;
-            sourceMtx[1][2] = source->at.y;
-            sourceMtx[2][0] = source->right.z;
-            sourceMtx[2][1] = source->up.z;
-            sourceMtx[2][2] = source->at.z;
+            mtx[0][0] = matrix->right.x;
+            mtx[0][1] = matrix->up.x;
+            mtx[0][2] = matrix->at.x;
+            mtx[1][0] = matrix->right.y;
+            mtx[1][1] = matrix->up.y;
+            mtx[1][2] = matrix->at.y;
+            mtx[2][0] = matrix->right.z;
+            mtx[2][1] = matrix->up.z;
+            mtx[2][2] = matrix->at.z;
             if (texMtx->flags & rpMTGCNTEXMTXTRANSLATION) {
-                sourceMtx[0][3] = source->pos.x;
-                sourceMtx[1][3] = source->pos.y;
-                sourceMtx[2][3] = source->pos.z;
+                mtx[0][3] = matrix->pos.x;
+                mtx[1][3] = matrix->pos.y;
+                mtx[2][3] = matrix->pos.z;
             } else {
-                sourceMtx[0][3] = 0.0f;
-                sourceMtx[1][3] = 0.0f;
-                sourceMtx[2][3] = 0.0f;
+                mtx[0][3] = 0.0f;
+                mtx[1][3] = 0.0f;
+                mtx[2][3] = 0.0f;
             }
-            PSMTXConcat(texMtx->data, sourceMtx, result);
-            GXLoadTexMtxImm(result, texMtx->offset,
+            PSMTXConcat(texMtx->data, mtx, mtx2);
+            GXLoadTexMtxImm(mtx2, texMtx->offset,
                             (texMtx->flags & rpMTGCNTEXMTX2X4) ? GX_MTX2x4 : GX_MTX3x4);
         } else {
             GXLoadTexMtxImm(texMtx->data, texMtx->offset,
@@ -198,77 +199,72 @@ RpMTEffect *_rpGameCubeMTEffectSend(RpMTEffect *effect, RwUInt32 numTextures, co
         }
     }
 
-    for (i = 0; i < data->numIndMtx; i++) {
-        RpGameCubeIndMtx *indMtx = &data->indMtx[i];
-        RwMatrix sourceMatrix;
-        RwMatrix *source = GetTexFrameMatrix(indMtx->refFrame, ltm, &sourceMatrix);
-        RwReal(*offset)[3];
-        RwReal combined[2][3];
+    for (i = 0; i < config->numIndMtx; i++) {
+        RpGameCubeIndMtx *indMtx = &config->indMtx[i];
+        RwMatrix scratch;
+        RwMatrix *matrix = GetTexFrameMatrix(indMtx->refFrame, objectLTM, &scratch);
+        RwReal(*pMtx)[3];
+        RwReal mtx[2][3];
 
-        if (source != NULL) {
-            combined[0][0] = indMtx->data[0][0] * source->right.x +
-                             indMtx->data[0][1] * source->right.y +
-                             indMtx->data[0][2] * source->right.z;
-            combined[0][1] = indMtx->data[0][0] * source->up.x + indMtx->data[0][1] * source->up.y +
-                             indMtx->data[0][2] * source->up.z;
-            combined[0][2] = indMtx->data[0][0] * source->at.x + indMtx->data[0][1] * source->at.y +
-                             indMtx->data[0][2] * source->at.z;
-            combined[1][0] = indMtx->data[1][0] * source->right.x +
-                             indMtx->data[1][1] * source->right.y +
-                             indMtx->data[1][2] * source->right.z;
-            combined[1][1] = indMtx->data[1][0] * source->up.x + indMtx->data[1][1] * source->up.y +
-                             indMtx->data[1][2] * source->up.z;
-            combined[1][2] = indMtx->data[1][0] * source->at.x + indMtx->data[1][1] * source->at.y +
-                             indMtx->data[1][2] * source->at.z;
-            offset = combined;
+        if (matrix != NULL) {
+            const RwV3d *u = (const RwV3d *)indMtx->data[0];
+            const RwV3d *v = (const RwV3d *)indMtx->data[1];
+
+            mtx[0][0] = u->x * matrix->right.x + u->y * matrix->right.y + u->z * matrix->right.z;
+            mtx[0][1] = u->x * matrix->up.x + u->y * matrix->up.y + u->z * matrix->up.z;
+            mtx[0][2] = u->x * matrix->at.x + u->y * matrix->at.y + u->z * matrix->at.z;
+            mtx[1][0] = v->x * matrix->right.x + v->y * matrix->right.y + v->z * matrix->right.z;
+            mtx[1][1] = v->x * matrix->up.x + v->y * matrix->up.y + v->z * matrix->up.z;
+            mtx[1][2] = v->x * matrix->at.x + v->y * matrix->at.y + v->z * matrix->at.z;
+            pMtx = mtx;
         } else {
-            offset = indMtx->data;
+            pMtx = indMtx->data;
         }
-        GXSetIndTexMtx(indMtx->id, offset, (RwInt8)indMtx->scale);
+        GXSetIndTexMtx(indMtx->id, pMtx, (RwInt8)indMtx->scale);
     }
 
-    rasSrc = (data->flags & rpMTGCNEFFECTCOLOR0) ? TEVRAS_CH0A0 : TEVRAS_NORM;
-    for (i = 0; i < data->numTexGens; i++) {
-        texMapOfTexCoord[i] = -1;
+    rasSrc = (config->flags & rpMTGCNEFFECTCOLOR0) ? TEVRAS_CH0A0 : TEVRAS_NORM;
+    for (i = 0; i < config->numTexGens; i++) {
+        texGenTexture[i] = -1;
     }
 
-    if (data->numIndStages != 0) {
-        GXSetNumIndStages(data->numIndStages);
-        for (i = 0; i < data->numIndStages; i++) {
-            RpGameCubeIndStage *indStage = &data->indStages[i];
+    if (config->numIndStages != 0) {
+        GXSetNumIndStages(config->numIndStages);
+        for (i = 0; i < config->numIndStages; i++) {
+            RpGameCubeIndStage *stage = &config->indStages[i];
 
-            if (!(indStage->flags & rpMTGCNDISABLED)) {
-                GXSetIndTexOrder(i, indStage->texCoordID, indStage->texMapID);
-                GXSetIndTexCoordScale(i, indStage->scaleS, indStage->scaleT);
-                texMapOfTexCoord[indStage->texCoordID] = indStage->texMapID;
+            if (!(stage->flags & rpMTGCNDISABLED)) {
+                GXSetIndTexOrder(i, stage->texCoordID, stage->texMapID);
+                GXSetIndTexCoordScale(i, stage->scaleS, stage->scaleT);
+                texGenTexture[stage->texCoordID] = stage->texMapID;
             }
         }
     }
 
-    if (data->numTevStages != 0) {
-        GXSetNumTevStages(data->numTevStages);
-        for (i = 0; i < data->numTevStages; i++) {
-            RpGameCubeTevStage *tev = &data->tevStages[i];
+    if (config->numTevStages != 0) {
+        GXSetNumTevStages(config->numTevStages);
+        for (i = 0; i < config->numTevStages; i++) {
+            RpGameCubeTevStage *stage = &config->tevStages[i];
 
-            if (tev->flags & rpMTGCNDISABLED) {
+            if (stage->flags & rpMTGCNDISABLED) {
                 continue;
             }
-            GameCubeMTEffectSetupTevStage(i, tev, rasSrc);
-            texMapOfTexCoord[tev->texCoordID] = tev->texMapID;
+            GameCubeMTEffectSetupTevStage(i, stage, rasSrc);
+            texGenTexture[stage->texCoordID] = stage->texMapID;
         }
     }
 
-    GXSetNumTexGens(data->numTexGens);
-    for (i = 0; i < data->numTexGens; i++) {
-        RpGameCubeTexGen *texGen = &data->texGens[i];
+    GXSetNumTexGens(config->numTexGens);
+    for (i = 0; i < config->numTexGens; i++) {
+        RpGameCubeTexGen *texGen = &config->texGens[i];
         GXTexGenSrc src;
 
         if (texGen->flags & rpMTGCNDISABLED) {
             continue;
         }
         src = texGen->srcParam;
-        if (coords != NULL && src >= GX_TG_TEX0 && src <= GX_TG_TEX7 && texMapOfTexCoord[i] >= 0) {
-            src = coords[texMapOfTexCoord[i]] + GX_TG_TEX0;
+        if (coordMap != NULL && src >= GX_TG_TEX0 && src <= GX_TG_TEX7 && texGenTexture[i] >= 0) {
+            src = coordMap[texGenTexture[i]] + GX_TG_TEX0;
         }
         GXSetTexCoordGen2(i, texGen->func, src, texGen->mtx,
                           (texGen->flags & rpMTGCNTEXGENNORMALIZE) != 0, texGen->postMtx);
@@ -277,14 +273,14 @@ RpMTEffect *_rpGameCubeMTEffectSend(RpMTEffect *effect, RwUInt32 numTextures, co
         }
     }
 
-    if (data->flags & rpMTGCNEFFECTALPHATEST) {
+    if (config->flags & rpMTGCNEFFECTALPHATEST) {
         _rwDlRenderStateSetZCompLoc(FALSE);
     } else {
         _rwDlRenderStateSetZCompLoc(TRUE);
     }
-    if (data->flags & rpMTGCNEFFECTBLEND) {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)data->srcBlend);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)data->destBlend);
+    if (config->flags & rpMTGCNEFFECTBLEND) {
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)config->srcBlend);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)config->destBlend);
     }
     return effect;
 }
@@ -315,35 +311,34 @@ static inline void _rpGameCubeMTEffectClean(RpMTEffect *effect) {
     }
 }
 
-void _rpGameCubeMTMeshRenderCallBack(RxGameCubeDisplayList *displayList, RpMaterial *material,
-                                     RpAtomic *atomic, RxGameCubePipeData *renderMesh,
-                                     RwMatrix *ltm) {
-    RpMultiTexture *multiTexture = RpMaterialGetMultiTexture(material, rwID_GAMECUBE);
-    rpMultiTextureGameCubeExt *materialData = multiTexture->extension;
+void _rpGameCubeMTMeshRenderCallBack(RxGameCubeDisplayList *dList, RpMaterial *material,
+                                     RpAtomic *object, RxGameCubePipeData *pipeData,
+                                     RwMatrix *objectLTM) {
+    RpMultiTexture *mt = RpMaterialGetMultiTexture(material, rwID_GAMECUBE);
+    rpMultiTextureGameCubeExt *mtExt = mt->extension;
     RwBlendFunction srcBlend;
     RwBlendFunction dstBlend;
     RwInt32 i;
 
     RwRenderStateGet(rwRENDERSTATESRCBLEND, &srcBlend);
     RwRenderStateGet(rwRENDERSTATEDESTBLEND, &dstBlend);
-    for (i = 0; i < multiTexture->numTextures; i++) {
-        _rwDlTextureSet(multiTexture->textures[i], i);
+    for (i = 0; i < mt->numTextures; i++) {
+        _rwDlTextureSet(mt->textures[i], i);
     }
-    if (materialData->preRenderCallBack != NULL) {
-        materialData->preRenderCallBack(material, atomic, renderMesh, materialData->callBackData);
+    if (mtExt->preRenderCallBack != NULL) {
+        mtExt->preRenderCallBack(material, object, pipeData, mtExt->callBackData);
     }
 
-    if (multiTexture->effect != NULL) {
-        _rpGameCubeMTEffectSend(multiTexture->effect, multiTexture->numTextures,
-                                multiTexture->coordMap, ltm);
-        GXCallDisplayList(displayList->displayList, displayList->size);
-        _rpGameCubeMTEffectClean(multiTexture->effect);
+    if (mt->effect != NULL) {
+        _rpGameCubeMTEffectSend(mt->effect, mt->numTextures, mt->coordMap, objectLTM);
+        GXCallDisplayList(dList->displayList, dList->size);
+        _rpGameCubeMTEffectClean(mt->effect);
     } else {
-        GXCallDisplayList(displayList->displayList, displayList->size);
+        GXCallDisplayList(dList->displayList, dList->size);
     }
 
-    if (materialData->postRenderCallBack != NULL) {
-        materialData->postRenderCallBack(material, atomic, renderMesh, materialData->callBackData);
+    if (mtExt->postRenderCallBack != NULL) {
+        mtExt->postRenderCallBack(material, object, pipeData, mtExt->callBackData);
     }
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)srcBlend);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)dstBlend);
