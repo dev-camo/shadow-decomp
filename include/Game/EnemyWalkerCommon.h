@@ -36,7 +36,7 @@ class EnemyWalkerCommon : public TEnemyCommonBase,
     virtual void fn_8019B3A8(float dt) {
         EnemyDispCommon::fn_8019B3A8(dt);
         if (!fn_8017B728() && field_0x268) {
-            field_0x268->fn_80344528(dt);
+            field_0x268->Update(dt);
         }
     }
 
@@ -45,22 +45,22 @@ class EnemyWalkerCommon : public TEnemyCommonBase,
      * 0 and the word that its slot 0x2C returns. */
     void fn_8017CA2C() {
         if (field_0x268) {
-            field_0x268->fn_80344504(fn_8017C690(this), m_enemy->m_movement->fn_8017CAC8(), 0,
+            field_0x268->PlayOneShot(fn_8017C690(this), m_enemy->m_movement->fn_8017CAC8(), 0,
                                      m_enemy->m_movement->fn_8017CAC0());
         }
     }
     void fn_8017CBAC() {
         if (field_0x268) {
-            field_0x268->fn_803444E0(fn_8017C690(this), m_enemy->m_movement->fn_8017CAC8(), 0,
-                                     m_enemy->m_movement->fn_8017CAC0());
+            field_0x268->PlayContinuous(fn_8017C690(this), m_enemy->m_movement->fn_8017CAC8(), 0,
+                                        m_enemy->m_movement->fn_8017CAC0());
         }
     }
-    /* The result of the object's fn_803444B0, or false when field_0x268 is empty. const inferred:
+    /* The result of the object's IsActive, or false when field_0x268 is empty. const inferred:
      * the copy loads field_0x268 before it saves the link register; compiled with a non-const this
      * it saves the register first. */
     bool fn_8017CC40() const {
         if (field_0x268) {
-            return field_0x268->fn_803444B0();
+            return field_0x268->IsActive();
         }
         return false;
     }

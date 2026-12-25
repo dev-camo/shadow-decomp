@@ -397,7 +397,8 @@ void GetItemCommand::fn_801D9CFC(boost::weak_ptr<CharInfo> receiver) {
                 break;
             }
             if (field_0x1C != 0) {
-                ItemIcon::ManagerSingleton::Instance()->fn_80344E78(playerIdx, m_item, m_count);
+                ItemIcon::ManagerSingleton::Instance()->CreateIconForItem(playerIdx, m_item,
+                                                                          m_count);
             }
             fn_800A2920(player->field_0x23C, m_item);
         }

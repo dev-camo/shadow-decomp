@@ -26,7 +26,7 @@ class ManagerUnit;
 
 /* The update task of the item icons (class name from RTTI; the task name is "ItemIconManager").
  * Its update advances the manager units and its destructor tells the singleton that it is gone
- * (fn_80344F24). */
+ * (Manager::Finalize). */
 class ManagerTask : public Task {
   public:
     ManagerTask(Task *parent) : Task(parent) {
@@ -53,18 +53,18 @@ class Icon {
 };
 CHECK_SIZEOF(Icon, 0x14);
 
-/* The row of icons of one player (class name from RTTI; member names inferred). Adding an icon
- * restarts a timer; the row is cleared when the timer runs out (it counts down only while the
- * running stage action is StageAction::Play, StageAction::Pause or StageAction::Dead and the game
- * is not paused) or when another action runs. */
+/* The row of icons of one player (class name from RTTI; method and member names inferred). Adding
+ * an icon restarts a timer; the row is cleared when the timer runs out (it counts down only while
+ * the running stage action is StageAction::Play, StageAction::Pause or StageAction::Dead and the
+ * game is not paused) or when another action runs. */
 class ManagerUnit {
   public:
     ManagerUnit(int player);
     ~ManagerUnit();
 
-    void fn_803455BC(int type);
-    void fn_80345564();
-    void fn_80345888(float dt);
+    void AddIcon(int type);
+    void Clear();
+    void Update(float dt);
 
     /* 0x00 */ int m_player;
     /* Seconds left before the row is cleared. */
@@ -158,47 +158,47 @@ ManagerUnit::ManagerUnit(int player) : m_player(player) {
 }
 
 ManagerUnit::~ManagerUnit() {
-    fn_80345564();
+    Clear();
 }
 
 /* Counts the timer down by dt (not while lbl_805EE1DC pauses the game) while the running stage
  * action is StageAction::Play, StageAction::Pause or StageAction::Dead, and clears the row when it
  * runs out or in any other action. Does nothing for an empty row. */
-void ManagerUnit::fn_80345888(float dt) {
+void ManagerUnit::Update(float dt) {
     if (!m_icons.empty()) {
         int action = UnkManager_80074470::Instance()->field_0x8;
         if (action != StageAction::Play && action != StageAction::Dead &&
             action != StageAction::Pause) {
-            fn_80345564();
+            Clear();
         } else {
             if (!lbl_805EE1DC) {
                 m_timer -= dt;
             }
             if (m_timer < 0.0f) {
-                fn_80345564();
+                Clear();
             }
         }
     }
 }
 
 /* Adds an icon of the type at the end of the row and restarts the timer. */
-void ManagerUnit::fn_803455BC(int type) {
+void ManagerUnit::AddIcon(int type) {
     m_timer = 2.2f;
     m_icons.push_back(boost::shared_ptr<Icon>(new Icon(this, type, m_icons.size())));
 }
 
 /* Removes all icons (destroying them and their layers) and zeroes the timer. */
-void ManagerUnit::fn_80345564() {
+void ManagerUnit::Clear() {
     m_icons.clear();
     m_timer = 0.0f;
 }
 
 ManagerTask::~ManagerTask() {
-    ManagerSingleton::Instance()->fn_80344F24();
+    ManagerSingleton::Instance()->Finalize();
 }
 
 void ManagerTask::Update(float dt) {
-    ManagerSingleton::Instance()->fn_80344C8C(dt);
+    ManagerSingleton::Instance()->Update(dt);
 }
 
 /* Clears the textures, sets the texture coordinates of the shared quad and creates a manager
@@ -222,17 +222,16 @@ Manager::~Manager() {
     s_dictionary = NULL;
 }
 
-/* Creates the update task under task root 15. The task is not deleted
- * here: the task tree owns it, and its destructor calls fn_80344F24. m_task stays null if the
- * allocation fails. */
+/* Creates the update task under task root 15. The task is not deleted here: the task tree owns it,
+ * and its destructor calls Finalize. m_task stays null if the allocation fails. */
 void Manager::Initialize() {
     m_task = new ManagerTask(TaskManager::Instance()->GetTaskRoot(15));
 }
 
 /* Called by the task's destructor: clears every row, forgets the textures (the dictionary is
  * reloaded on the next icon) and the task. */
-void Manager::fn_80344F24() {
-    fn_80344D4C();
+void Manager::Finalize() {
+    Clear();
     memset(s_rasters, 0, sizeof(s_rasters));
     s_dictionary = NULL;
     m_task = NULL;
@@ -241,7 +240,7 @@ void Manager::fn_80344F24() {
 /* Shows the icon for an item a player picked up (called by GetItemCommand). Item 0 with a count
  * of 5, 10 or 20 gives icons 0 to 2 and items 1 to 6 and 9 give icons 3, 4, 5, 6, 9, 8 and 7;
  * any other item or count gives -1, which CreateIcon ignores. */
-void Manager::fn_80344E78(int playerIdx, int item, int count) {
+void Manager::CreateIconForItem(int playerIdx, int item, int count) {
     int type = -1;
     switch (item) {
     case 0:
@@ -299,22 +298,22 @@ void Manager::CreateIcon(int player, int type) {
                 return;
             }
         }
-        m_units.at(player)->fn_803455BC(type);
+        m_units.at(player)->AddIcon(type);
     }
 }
 
 /* Clears the rows of both players. */
-void Manager::fn_80344D4C() {
+void Manager::Clear() {
     for (std::vector<boost::shared_ptr<ManagerUnit> >::iterator it = m_units.begin();
          it != m_units.end(); ++it) {
-        (*it)->fn_80345564();
+        (*it)->Clear();
     }
 }
 
 /* Advances the rows of both players by dt. */
-void Manager::fn_80344C8C(float dt) {
+void Manager::Update(float dt) {
     for (std::vector<boost::shared_ptr<ManagerUnit> >::iterator it = m_units.begin();
          it != m_units.end(); ++it) {
-        (*it)->fn_80345888(dt);
+        (*it)->Update(dt);
     }
 }

@@ -229,7 +229,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
     if (normalCount >= 1.0f) {
         outNormal->Normalize();
         if (effect != NULL) {
-            effect->fn_803444E0(&groundPoint, outNormal, groundAttr, groundKind);
+            effect->PlayContinuous(&groundPoint, outNormal, groundAttr, groundKind);
         }
     } else {
         *outNormal = Vector3(0.0f, 1.0f, 0.0f);
@@ -299,7 +299,7 @@ UnkObject_8033377C::UnkObject_8033377C(Vehicle::TVehicleBase *vehicle) : m_vehic
 UnkObject_8033377C::~UnkObject_8033377C() {}
 
 void UnkObject_8033377C::fn_80333708(float dt) {
-    m_effect.fn_80344528(dt);
+    m_effect.Update(dt);
 }
 
 void UnkObject_8033377C::fn_80333700(bool value) {
