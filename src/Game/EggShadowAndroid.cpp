@@ -405,8 +405,8 @@ void EggShadowAndroid::fn_801A8020(AttackCallbackParam *param) {
     param->field_0x54 = 5;
 }
 
-int EggShadowAndroid::fn_80191A58() {
-    return fn_801A2030() ? 0x6D : 0x67;
+ScoreId EggShadowAndroid::GetScoreId() {
+    return fn_801A2030() ? SCORE_EGG_SHADOW_ANDROID_SPECIFIC : SCORE_EGG_SHADOW_ANDROID;
 }
 
 void EggShadowAndroid::StartBelt() {

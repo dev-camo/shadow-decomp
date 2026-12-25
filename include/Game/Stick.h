@@ -61,10 +61,10 @@ class Stick : public Gadget {
      * and z rotations (name inferred). */
     void UpdateModelMatrix();
     /* The model attack object's callback (name inferred). Outside STATE_INTACT it reports 5. In
-     * STATE_INTACT an attack whose attack object still exists and has bit 1 of its word at 0x40
-     * set is reported 5 and changes nothing; otherwise the attack object's owner, when the attack
-     * object and that owner still exist, is passed to fn_8020642C with 0x23, the callback reports
-     * 3 and the state becomes STATE_HIT. */
+     * STATE_INTACT an attack whose attack object still exists and has bit 1 of its word at 0x40 set
+     * is reported 5 and changes nothing; otherwise the attack object's owner, when the attack
+     * object and that owner still exist, is passed to AddScore with SCORE_STAGE_BREAK_OBJ, the
+     * callback reports 3 and the state becomes STATE_HIT. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When there is crash information: passes fn_8015D93C a parameter block with the clump that
      * the crash information's table entry names (when there is an entry and its clump loads), at

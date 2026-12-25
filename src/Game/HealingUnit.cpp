@@ -20,6 +20,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -116,7 +117,7 @@ void HealingUnit::Update(float dt) {
     case STATE_BURST:
         fn_80107060(m_picker, &m_charInfo->m_position, 0);
         if (boost::shared_ptr<CharInfo> picker = m_picker.lock()) {
-            fn_8020642C(picker, 0x20);
+            AddScore(picker, SCORE_HEALING_UNIT);
         }
         m_flags.Set(FLAG_DONE);
         break;

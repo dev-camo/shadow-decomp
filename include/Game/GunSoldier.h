@@ -34,7 +34,7 @@ class GunSoldierBase : public SoldierCommonBase {
     virtual void fn_801A8CE8();
     virtual void fn_801A7FA0();
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
-    virtual int fn_80191A58();
+    virtual ScoreId GetScoreId();
     virtual void fn_801A84DC();
     virtual void fn_801A84D8();
     virtual void fn_801919C0();

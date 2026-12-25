@@ -49,8 +49,8 @@ class BlastBreak : public Gadget {
     void UpdateModelMatrix();
     /* The callback in the second callback member (0x1C) of the attack object of the part "col"
      * (name inferred). In STATE_WAITING, an attack whose attack object still exists and has bit
-     * 0x10 of its word at 0x40 set passes that object's owner to fn_8020642C with 0x17 when the
-     * owner still exists, then, with or without that call, gets the result 3 (param's word at
+     * 0x10 of its word at 0x40 set passes that object's owner to AddScore with SCORE_BLAST_OBJ when
+     * the owner still exists, then, with or without that call, gets the result 3 (param's word at
      * 0x54) and switches the state to STATE_HIT; when that bit is clear, the result is 5. Without
      * an attack object, or outside STATE_WAITING, the result is 5. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

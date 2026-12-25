@@ -28,8 +28,8 @@ namespace Container {
  * - Its one parameter is "weapon" (m_weapon). It passes MODEL_INDEX where ContainerNormal passes
  *   its "model" parameter (fn_8027B338, fn_80254384 and fn_8033E644), SELECT_SECRET and m_weapon
  *   where ContainerNormal passes its "select" and "value" parameters (fn_8027B338, fn_80254384
- *   and fn_8033E828), and EVENT_ID where ContainerNormal passes an id that depends on its model
- *   (fn_8027B338, fn_80254384 and fn_8020642C).
+ *   and fn_8033E828), and SCORE_CONTAINER_WEAPON_SPECIAL where ContainerNormal passes GetScoreId()
+ *   (fn_8027B338, fn_80254384 and AddScore).
  * - A PickupCommand only keeps the picker; it does not record the command's vectors and float.
  * - A ThrowCommand does not call the model's fn_80161880 before it hands the model to
  *   fn_8027B338; the update in STATE_BROKEN calls it before SpawnDebris.
@@ -73,15 +73,13 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     };
 
     /* What the container passes where ContainerNormal passes its "model" and "select" parameters
-     * and its event id (names inferred from those parameters and from this class's use; none is
-     * a recovered label). */
+     * (names inferred from those parameters; neither is a recovered label). */
     enum {
         MODEL_INDEX = 0,
         /* The value after ContainerNormal's six "select" labels (0 to 5); for it fn_8033E828
          * passes the position, the rotation, the vector (0, 1, 0) and the value to fn_8033E9A0
          * (see Game/fn_8033E644.h). */
-        SELECT_SECRET = 6,
-        EVENT_ID = 0x10
+        SELECT_SECRET = 6
     };
 
     /* Builds the PickupBase with 4, zeroes m_weapon and calls fn_801DC984 with
@@ -105,7 +103,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     /* As ContainerNormal::Update, except STATE_BROKEN: it calls the model's fn_80161880 (without
      * testing the model pointer) and SpawnDebris, passes SELECT_SECRET, m_weapon and m_charInfo's
      * position and rotation to fn_8033E828 and the breaker, when its weak pointer locks, to
-     * fn_8020642C with EVENT_ID, then sets FLAG_DONE. It stays in this state. */
+     * AddScore with SCORE_CONTAINER_WEAPON_SPECIAL, then sets FLAG_DONE. It stays in this state. */
     virtual void Update(float dt);
     /* When m_charInfo is not null, copies the owner's position (SetAdapter::GetPosition) and its
      * rotation converted to radians (SetAdapter::GetRotation) to it, copies the owner's parameter
@@ -133,9 +131,8 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     void UpdateHeldPosition();
     /* m_charInfo's grab position handler; as ContainerNormal::OnSetGrabPosition. */
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
-    /* m_charInfo's command handler; marks every command as received after handling it.
-     * The CastCommand (0x12) and SetTransparentCommand (0x17) cases are ContainerNormal's. The
-     * others:
+    /* m_charInfo's command handler; marks every command as received after handling it. The
+     * CastCommand (0x12) and SetTransparentCommand (0x17) cases are ContainerNormal's. The others:
      * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker,
      *   clears bit 0 of m_charInfo's target flags, calls the model's fn_80161230(0, -1) and
      *   releases m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
@@ -144,11 +141,13 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      *   acceleration with Vector3::Clear, raises its position by 10 units and sets its velocity to
      *   the grab matrix's rotation applied to (0, 100, -150); takes the grab matrix's angles
      *   (fn_800494F8) and passes the thrower, the model, MODEL_INDEX, SELECT_SECRET, m_weapon,
-     *   m_charInfo's position, the angles, m_charInfo's velocity, field_0xAC * field_0xA8, EVENT_ID
-     *   and 0, 1 and 600 units to fn_8027B338; then releases the model and enters STATE_THROWN.
+     *   m_charInfo's position, the angles, m_charInfo's velocity, field_0xAC * field_0xA8,
+     *   SCORE_CONTAINER_WEAPON_SPECIAL and 0, 1 and 600 units to fn_8027B338; then releases the
+     *   model and enters STATE_THROWN.
      * - VacuumCommand (0x14), in STATE_WAITING: calls the model's fn_80161880, passes the command,
      *   the model, MODEL_INDEX, SELECT_SECRET, m_weapon, the container's own position and rotation
-     *   and EVENT_ID to fn_80254384, releases the model and enters STATE_VACUUMED.
+     *   and SCORE_CONTAINER_WEAPON_SPECIAL to fn_80254384, releases the model and enters
+     *   STATE_VACUUMED.
      * Other commands, and these ones in other states, only get the flag bit. */
     void OnCommand(CharCommand &command);
 

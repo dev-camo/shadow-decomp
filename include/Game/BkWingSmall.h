@@ -35,7 +35,7 @@ class BkWingSmallBase : public FlyerCommonBase {
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
     virtual void fn_8019B35C(SetAdapter *owner);
     virtual void fn_8019B360(SetAdapter *owner);
-    virtual int fn_80191A58();
+    virtual ScoreId GetScoreId();
     virtual void fn_801919C0();
     virtual void fn_8019B3A8(float dt);
     virtual void fn_801812C8();

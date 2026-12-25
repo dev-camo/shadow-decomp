@@ -53,11 +53,11 @@ class DefenseShield : public Gadget {
      * fn_80161880; then sets up state and stores it in m_state (name inferred). */
     void ChangeState(int previousState, int state);
     /* The attack object's callback (behaviour inferred): sets the result at 0x54 to 1 and, in
-     * states 1 and 2, takes the attack's damage off the kept health. When the health is
-     * below 0 or within 0.0001 of 0, the result becomes 3, the attacker's character info (if any)
-     * goes to fn_8020642C with 0x48 and the callback requests state 3. Otherwise, in state 1 with
-     * no request for state 3 pending, a health below 5 or within 0.0001 of it requests state 2,
-     * and a damage of 1 or more plays the sound 0x7733. UpdateBody carries out the requests when
+     * states 1 and 2, takes the attack's damage off the kept health. When the health is below 0 or
+     * within 0.0001 of 0, the result becomes 3, the attacker's character info (if any) goes to
+     * AddScore with SCORE_ARK_DEFENSE_SHIELD and the callback requests state 3. Otherwise, in state
+     * 1 with no request for state 3 pending, a health below 5 or within 0.0001 of it requests state
+     * 2, and a damage of 1 or more plays the sound 0x7733. UpdateBody carries out the requests when
      * it runs; a request for state 3 overrides one for state 2. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

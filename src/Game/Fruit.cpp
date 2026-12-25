@@ -20,6 +20,7 @@
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -142,7 +143,7 @@ void FruitTask::OnAttack(AttackCallbackParam &param) {
             }
 
             if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
-                fn_8020642C(attacker, 0x16);
+                AddScore(attacker, SCORE_FRUIT);
             }
 
             param.field_0x54 = 3;

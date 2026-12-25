@@ -13,6 +13,7 @@
 #include "Game/AudioManager.h"
 #include "Game/fn_80238A78.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -31,7 +32,7 @@ class Ring : public VacuumObject {
     virtual ~Ring();
     /* Called by VacuumObjectTask when the ring has reached the weapon: when the collector's
      * character info is still alive, passes it to fn_8015F6EC with 0, 1 and 0, plays the sound of
-     * AudioManager::PlayRing and, when field_0x14 is set, passes it to fn_8020642C with 0
+     * AudioManager::PlayRing and, when field_0x14 is set, passes it to AddScore with SCORE_RING
      * (behaviour from its body). */
     virtual void fn_80238180();
 
@@ -41,7 +42,7 @@ class Ring : public VacuumObject {
 
     /* 0x08 */ boost::shared_ptr<Render> m_layer;
     /* 0x10 */ RpClump *m_clump;
-    /* Passed by fn_80238A78's caller; fn_80238180 passes the collector to fn_8020642C when it is
+    /* Passed by fn_80238A78's caller; fn_80238180 passes the collector to AddScore when it is
      * set (meaning inferred). */
     /* 0x14 */ bool field_0x14;
 };
@@ -74,7 +75,7 @@ void Ring::fn_80238180() {
         fn_8015F6EC(collector, 0, 1, 0);
         AudioManager::Instance()->PlayRing();
         if (field_0x14) {
-            fn_8020642C(collector, 0);
+            AddScore(collector, SCORE_RING);
         }
     }
 }

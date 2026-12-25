@@ -13,6 +13,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/weak_ptr.hpp"
 
 const char *ElecSecurityCodeGenerator::s_name = "ElecSecurityCodeGenerator";
@@ -70,9 +71,9 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
 
             if (field_0x3C.get() != 0) {
                 if (g_gameState.currentStage.stageId == 200) {
-                    fn_8020642C(field_0x3C, 0x31);
+                    AddScore(field_0x3C, SCORE_ELEC_GUN_SECURITY);
                 } else {
-                    fn_8020642C(field_0x3C, 0x32);
+                    AddScore(field_0x3C, SCORE_ELEC_EGG_SECURITY);
                 }
             }
 

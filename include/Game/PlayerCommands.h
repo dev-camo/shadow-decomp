@@ -790,20 +790,22 @@ CHECK_SIZEOF(DamageCommand, 0x24);
 /* ScoreCommand (class name from the RTTI of its vtable at 0x8053D158, with CharCommand as its only
  * base); its constructor, its overrides and its vtable are defined in Game/fn_801DA804.cpp. The
  * constructor (0x801DA8B4) passes 28 (0x1C) and 4 to the base constructor and stores its five
- * arguments at 0x14 to 0x24 in order. The TurnOver gadget's command handler passes a copy of each
- * ScoreCommand it receives to the character info of the user it recorded from a UseCommand (while
- * that user is recorded and still exists), with the five words in the same order; their meanings
- * are unknown. The argument types are inferred from those 32-bit copies. */
+ * arguments at 0x14 to 0x24 in order. AddScore (Game/ScoreData.h) sends it with the numbers of a
+ * row of common/ScoreData.bin, and Player::Executer adds them to the player's three scores and two
+ * gauges; the names of the members are inferred from that. The TurnOver gadget's command handler
+ * passes a copy of each ScoreCommand it receives to the character info of the user it recorded from
+ * a UseCommand (while that user is recorded and still exists). The argument types are inferred from
+ * those 32-bit copies. */
 class ScoreCommand : public CharCommand {
   public:
-    ScoreCommand(int arg0, int arg1, int arg2, int arg3, int arg4);
+    ScoreCommand(int darkScore, int normalScore, int heroScore, int darkGauge, int heroGauge);
     virtual const char *fn_801D9CA8() const; /* 0x801DA8AC */
 
-    /* 0x14 */ int field_0x14;
-    /* 0x18 */ int field_0x18;
-    /* 0x1C */ int field_0x1C;
-    /* 0x20 */ int field_0x20;
-    /* 0x24 */ int field_0x24;
+    /* 0x14 */ int m_darkScore;
+    /* 0x18 */ int m_normalScore;
+    /* 0x1C */ int m_heroScore;
+    /* 0x20 */ int m_darkGauge;
+    /* 0x24 */ int m_heroGauge;
 };
 CHECK_SIZEOF(ScoreCommand, 0x28);
 

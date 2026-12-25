@@ -27,6 +27,7 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -269,7 +270,7 @@ void Cream::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &para
                 boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
 
                 if (attacker.get() != 0) {
-                    fn_8020642C(attacker, 0x2E);
+                    AddScore(attacker, SCORE_PARK_CREAM);
                 }
             }
 

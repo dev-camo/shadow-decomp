@@ -32,6 +32,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -409,7 +410,7 @@ void PowerDeviceNaked::OnAttack(AttackCallbackParam &param) {
                 boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
 
                 if (attacker.get() != 0) {
-                    fn_8020642C(attacker, 0x42);
+                    AddScore(attacker, SCORE_CANYON_POWER_DEVICE);
                 }
             } else {
                 if (GetDamageLevel(state->m_health + param.m_damage) !=

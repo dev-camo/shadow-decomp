@@ -45,7 +45,7 @@ class Fire : public Gadget {
     void OnCommand(CharCommand &command);
     /* The attack object's second callback (name inferred). An attack whose attack object has one
      * of the bits 0x95 in its word at 0x40 moves a waiting fire to state 2: it passes the attack
-     * object's owner, if any, to fn_8020642C with 0x1B and reports 3. Any other attack, or any
+     * object's owner, if any, to AddScore with SCORE_FIRE and reports 3. Any other attack, or any
      * attack outside that state, is reported with 5. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The attack object's first callback (placeholder name): moves a waiting fire to state 2. */

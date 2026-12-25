@@ -20,6 +20,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -191,7 +192,7 @@ void Researcher::OnCommand(CharCommand &command) {
                     fn_800A8C54(UnkManager_80074194::Instance(), 0).lock();
 
                 if (character.get() != 0) {
-                    fn_8020642C(character, 0x28);
+                    AddScore(character, SCORE_MISSION_OBJ_HERO);
                 }
             }
 

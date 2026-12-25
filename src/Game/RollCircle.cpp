@@ -24,6 +24,7 @@
 #include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -174,7 +175,7 @@ void RollCircleObj::OnAttack(AttackCallbackParam &param) {
                 boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
 
                 if (attacker.get() != 0) {
-                    fn_8020642C(attacker, 0x3F);
+                    AddScore(attacker, SCORE_CANYON_TORNADO_OBJ);
                 }
             }
 

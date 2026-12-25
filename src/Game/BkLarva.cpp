@@ -48,6 +48,7 @@
 #include "Game/fn_8040_random.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include <cmath>
 #include <cstring>
@@ -406,7 +407,7 @@ void BkLarva::fn_8018A6D0(CharCommand &command) {
         }
         unsigned int flags = 1;
         if (boost::shared_ptr<CharInfo> attacker = fn_801DADFC(&vacuum).lock()) {
-            fn_8020642C(attacker, 0x5F);
+            AddScore(attacker, SCORE_BK_LARVA);
             if (fn_8021C958(attacker)) {
                 flags |= 4;
             }
@@ -465,7 +466,7 @@ void BkLarva::fn_8018A41C(SonicteamUSA::System::CharaColli::AttackCallbackParam 
     if (attack.get() != 0) {
         boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock();
         if (attacker.get() != 0) {
-            fn_8020642C(attacker, 0x5F);
+            AddScore(attacker, SCORE_BK_LARVA);
             if (fn_8021C958(attacker)) {
                 flags |= 4;
             }

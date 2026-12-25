@@ -58,11 +58,11 @@ class BreakObj : public Gadget {
      * of its rotation (name inferred). */
     void UpdateModelMatrix();
     /* The callback in the second callback member (0x1C) of the attack object of the kind's part
-     * (name inferred). In state 1, an attack whose attack object still exists and has bit 1 of
-     * its word at 0x40 set gets the result 5. Any other attack whose attack object still exists
-     * passes that object's owner, when it still exists, to fn_8020642C with 0x14 for kind 0 or
-     * 0x15 for kind 1 (no call for another kind), gets the result 3 and switches the state to 2.
-     * Without an attack object, or outside state 1, the result is 5. */
+     * (name inferred). In state 1, an attack whose attack object still exists and has bit 1 of its
+     * word at 0x40 set gets the result 5. Any other attack whose attack object still exists passes
+     * that object's owner, when it still exists, to AddScore with SCORE_BREAK_OBJ_GUN for kind 0 or
+     * SCORE_BREAK_OBJ_BK for kind 1 (no call for another kind), gets the result 3 and switches the
+     * state to 2. Without an attack object, or outside state 1, the result is 5. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Does nothing without a model or without a model entry 1000 plus the kind (fn_8015F7BC).
      * Otherwise passes fn_8015D93C a parameter block built from the character info with 1.3 at 0x34

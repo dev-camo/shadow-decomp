@@ -1,6 +1,7 @@
 #ifndef GAME_VACUUMCONTAINER_H
 #define GAME_VACUUMCONTAINER_H
 
+#include "Game/ScoreData.h"
 #include "Game/VacuumObject.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -23,7 +24,7 @@ namespace VacuumContainer {
 class Container : public VacuumObject {
   public:
     Container(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
-              int modelIndex, int select, int value, int eventId);
+              int modelIndex, int select, int value, ScoreId scoreId);
     virtual ~Container();
     /* Passes rotation on to VacuumObject's implementation and keeps a copy in m_rotation. */
     virtual void fn_80238268(const UnkRotation3 *rotation);
@@ -39,7 +40,7 @@ class Container : public VacuumObject {
     /* Sets bit 1 of the flags that fn_802380B8 returns and passes fn_80238058's character info,
      * the model, the parameters, the object's position (fn_802382B0), the angles of its rotation
      * (ApplyRotation applied to the identity matrix, read back with fn_800494F8), target,
-     * lbl_805EFEE8, s_scale and m_eventId to fn_8027B3E8 (behaviour inferred). */
+     * lbl_805EFEE8, s_scale and m_scoreId to fn_8027B3E8 (behaviour inferred). */
     virtual void Shoot(const Vector3 *target);
     /* Returns VacuumObject's matrix (fn_80237F10) moved by (0, 0, 5) in the matrix's own frame:
      * Matrix34::Translate turns the offset by the matrix's rotation before adding it to the
@@ -76,13 +77,13 @@ class Container : public VacuumObject {
     /* 0x3C */ s32 m_value;
     /* The angle about the x axis that Update advances (0 after construction). */
     /* 0x40 */ float m_spin;
-    /* 0x44 */ s32 m_eventId;
+    /* 0x44 */ ScoreId m_scoreId;
 };
 CHECK_SIZEOF(Container, 0x48);
 
 } // namespace VacuumContainer
 
-/* Builds a VacuumContainer::Container from command, model, modelIndex, select, value and eventId
+/* Builds a VacuumContainer::Container from command, model, modelIndex, select, value and scoreId
  * and keeps it in a shared_ptr<VacuumObject> (when the allocation fails, the pointer is empty and
  * the calls below are still made through it); passes position and rotation to its virtual
  * fn_802382E0 and fn_80238268, passes 0x252 to its fn_802380C4, calls its ChooseAxes and creates a
@@ -98,6 +99,6 @@ CHECK_SIZEOF(Container, 0x48);
  * parameter types, the pointer or reference spellings or the const qualifiers. */
 extern "C" void fn_80254384(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
                             int modelIndex, int select, int value, const Vector3 *position,
-                            const UnkRotation3 *rotation, int eventId);
+                            const UnkRotation3 *rotation, ScoreId scoreId);
 
 #endif

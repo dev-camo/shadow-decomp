@@ -18,6 +18,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -132,7 +133,7 @@ void Fire::OnAttack(AttackCallbackParam &param) {
             }
 
             if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
-                fn_8020642C(attacker, 0x1B);
+                AddScore(attacker, SCORE_FIRE);
             }
 
             param.field_0x54 = 3;

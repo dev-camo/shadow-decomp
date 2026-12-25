@@ -133,14 +133,14 @@ GunRobot::~GunRobot() {
     }
 }
 
-int GunRobot::fn_80191A58() {
+ScoreId GunRobot::GetScoreId() {
     if (m_setData.bodyType == 0) {
-        return 0x53;
+        return SCORE_GUN_ROBOT_A;
     }
     if (m_setData.bodyType == 1) {
-        return 0x54;
+        return SCORE_GUN_ROBOT_B;
     }
-    return 0x27;
+    return SCORE_UNKNOWN;
 }
 
 /* Reads the placement; AppearType other than 0 moves the enemy by OffsetPos. */

@@ -21,10 +21,10 @@ namespace BreakWall {
  * leaves it health (of 3), or command id 11, while it is intact makes it cracked and switches to
  * the entry named after it with "_crack" appended when the model has one; an accepted attack that
  * uses up its health breaks it directly, as does a WallJumpCommand once it is cracked (attacks
- * without the required bits at 0x250 are rejected). On the next update
- * it starts the crash effect, passes the character info that broke it to fn_8020642C and switches
- * to the broken entry, or marks itself finished when there is none (behaviour inferred). Method
- * and member names are inferred. */
+ * without the required bits at 0x250 are rejected). On the next update it starts the crash effect,
+ * passes the character info that broke it to AddScore with SCORE_STAGE_BREAK_OBJ and switches to
+ * the broken entry, or marks itself finished when there is none (behaviour inferred). Method and
+ * member names are inferred. */
 class BreakWall : public Gadget {
   public:
     BreakWall(Task *parent, SetAdapter *owner);

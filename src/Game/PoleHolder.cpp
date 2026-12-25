@@ -28,6 +28,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -238,7 +239,7 @@ void FallingStoneHard::OnAttack(AttackCallbackParam &param) {
                 boost::shared_ptr<CharInfo> attacker(fn_8015D570(&param));
 
                 if (attacker.get() != 0) {
-                    fn_8020642C(attacker, 0x40);
+                    AddScore(attacker, SCORE_CANYON_STONE_POLE);
                 }
             }
 

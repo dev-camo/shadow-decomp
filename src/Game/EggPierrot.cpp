@@ -612,8 +612,8 @@ void EggPierrot::fn_801A8020(AttackCallbackParam *param) {
     EnemyStatusCommon::fn_801A8020(param);
 }
 
-int EggPierrot::fn_80191A58() {
-    return fn_801A2030() ? 0x6C : 0x66;
+ScoreId EggPierrot::GetScoreId() {
+    return fn_801A2030() ? SCORE_EGG_PIERROT_BODY_SPECIFIC : SCORE_EGG_PIERROT_BODY;
 }
 
 void EggPierrot::fn_801A84DC() {

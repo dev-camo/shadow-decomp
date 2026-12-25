@@ -38,8 +38,8 @@ class SpaceGadget : public Gadget {
     void SetupModel();
     /* Places the model at the character info's position and rotation (name inferred). */
     void UpdateModelMatrix();
-    /* Lowers the health by the attack's damage; once it is used up, passes the attacker to
-     * fn_8020642C and sets m_state to 1 (name inferred). */
+    /* Lowers the health by the attack's damage; once it is used up, passes the attacker to AddScore
+     * with SCORE_STAGE_BREAK_OBJ and sets m_state to 1 (name inferred). */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;

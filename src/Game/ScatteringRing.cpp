@@ -28,6 +28,7 @@
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -93,13 +94,13 @@ void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
     AudioManager::Instance()->Play(0xE00C, 0, 0);
 }
 
-/* The callback that fn_8015B004 calls for each hit whose collision object and character info
- * still exist and whose character info's fn_80078B2C returns true. For a character info whose
- * fn_80078B34 also returns true, and only when a context was passed and its hit flag is still
- * clear (no earlier call for the same probe got there first), it passes the character info to
- * fn_8015F6EC with 0, 1 and 0 (which sends a new command to its handler, a null one when the
- * allocation fails), passes it to fn_8020642C with 0 when field_0x1 is set, and sets the hit flag.
- * arg is the hit context that IsTouched passes. */
+/* The callback that fn_8015B004 calls for each hit whose collision object and character info still
+ * exist and whose character info's fn_80078B2C returns true. For a character info whose fn_80078B34
+ * also returns true, and only when a context was passed and its hit flag is still clear (no earlier
+ * call for the same probe got there first), it passes the character info to fn_8015F6EC with 0, 1
+ * and 0 (which sends a new command to its handler, a null one when the allocation fails), passes it
+ * to AddScore with SCORE_RING when field_0x1 is set, and sets the hit flag. arg is the hit context
+ * that IsTouched passes. */
 static void fn_8011B184(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkHitContext_8011A04C *context = static_cast<UnkHitContext_8011A04C *>(arg);
 
@@ -107,7 +108,7 @@ static void fn_8011B184(boost::shared_ptr<CharInfo> hit, void *arg) {
         fn_8015F6EC(hit, 0, 1, 0);
 
         if (context->field_0x1) {
-            fn_8020642C(hit, 0);
+            AddScore(hit, SCORE_RING);
         }
 
         context->hit = true;

@@ -29,6 +29,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -313,7 +314,7 @@ void DefenseSystem::OnAttack(AttackCallbackParam &param) {
         boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
 
         if (attacker.get() != 0) {
-            fn_8020642C(attacker, 0x47);
+            AddScore(attacker, SCORE_ARK_DEFENSE_SYSTEM);
         }
         m_attackFlags.Set(1);
     } else if (m_setState->m_state == DefenseSystemSetState::STATE_INTACT &&

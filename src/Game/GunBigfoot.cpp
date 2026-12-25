@@ -427,12 +427,8 @@ void GunBigfoot::fn_801A8020(AttackCallbackParam *param) {
     EnemyStatusCommon::fn_801A8020(param);
 }
 
-int GunBigfoot::fn_80191A58() {
-    int id = 0x56;
-    if (m_setData.weaponType <= 0) {
-        id = 0x55;
-    }
-    return id;
+ScoreId GunBigfoot::GetScoreId() {
+    return m_setData.weaponType <= 0 ? SCORE_GUN_BIGFOOT_A : SCORE_GUN_BIGFOOT_B;
 }
 
 GunBigfootTask::GunBigfootTask(Task *parent, SetAdapter *owner)

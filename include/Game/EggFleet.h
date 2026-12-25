@@ -2,6 +2,7 @@
 #define GAME_EGGFLEET_H
 
 #include "Game/GadgetCharInfo.h"
+#include "Game/ScoreData.h"
 #include "Game/SetAdapterState.h"
 #include "Game/Task.h"
 #include "Game/UnkBitFlags_80014E04.h"
@@ -39,7 +40,7 @@ struct UnkFleetConfig_80522CC8 {
     /* 0x10 */ const int *field_0x10;   /* per-cannon id passed to GadgetParticleCtrl */
     /* 0x14 */ u8 field_0x14;           /* 1 for the battle fleet, 0 for the mother ship */
     /* 0x18 */ int field_0x18;          /* 5 for the battle fleet, -2 for the mother ship */
-    /* 0x1C */ int m_score; /* passed to fn_8020642C when the fleet is destroyed (name inferred) */
+    /* 0x1C */ ScoreId m_scoreId; /* passed to AddScore when the fleet is destroyed (inferred) */
     /* 0x20 */ u16 m_soundId;     /* the fleet's sound, started when it activates (name inferred) */
     /* 0x22 */ u16 m_fireSoundId; /* played when a cannon fires (name inferred) */
     /* 0x24 */ u16 m_destroySoundId;      /* played when the fleet is destroyed (name inferred) */
@@ -124,7 +125,7 @@ class EggFleet {
     bool fn_800CCBBC();
     /* Takes damage from the attacker's hit: unless the fleet is already destroyed (flag 1) or in
      * state 2, lowers the owner's stored health; below 0.0001 it sets flag 1, clears flag 3 and
-     * passes the configuration's m_score to fn_8020642C for the attacker, otherwise it sets flag 3
+     * passes the configuration's m_scoreId to AddScore for the attacker, otherwise it sets flag 3
      * and field_0x44 to 0.5. The North American Xbox release prints the function's name with both
      * numbers (0x1C26F0). */
     void DamageCallback(float damage, const boost::shared_ptr<CharInfo> &attacker);

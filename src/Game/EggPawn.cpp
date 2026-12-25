@@ -154,20 +154,11 @@ EggPawnBase::~EggPawnBase() {
     }
 }
 
-int EggPawnBase::fn_80191A58() {
-    int value;
+ScoreId EggPawnBase::GetScoreId() {
     if (fn_801A2030()) {
-        value = 0x69;
-        if (m_setData.haveShield != 0) {
-            value = 0x6A;
-        }
-    } else {
-        value = 0x63;
-        if (m_setData.haveShield != 0) {
-            value = 0x64;
-        }
+        return m_setData.haveShield != 0 ? SCORE_EGG_PAWN_SHIELD_SPECIFIC : SCORE_EGG_PAWN_SPECIFIC;
     }
-    return value;
+    return m_setData.haveShield != 0 ? SCORE_EGG_PAWN_SHIELD : SCORE_EGG_PAWN;
 }
 
 void EggPawnBase::fn_8019B360(SetAdapter *owner) {

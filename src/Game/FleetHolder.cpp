@@ -57,6 +57,7 @@
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 
 using Sonicteam::System::Geometry::Line;
 
@@ -92,7 +93,7 @@ static UnkFleetConfig_80522CC8 s_battleFleetConfig = {
     s_battleFleetCannonIds,
     1,
     5,
-    0x43,
+    SCORE_CANYON_EGG_BATTLE_FLEET,
     0x7346,
     0x7347,
     0x7348,
@@ -108,7 +109,7 @@ static UnkFleetConfig_80522CC8 s_motherShipConfig = {
     s_motherShipCannonIds,
     0,
     -2,
-    0x44,
+    SCORE_CANYON_EGG_MOTHER_FLEET,
     0x7346,
     0x7347,
     0x7348,
@@ -734,7 +735,7 @@ void EggFleet::DamageCallback(float damage, const boost::shared_ptr<CharInfo> &a
             field_0x38.Set(1);
             field_0x38.Reset(3);
             if (attacker) {
-                fn_8020642C(attacker, field_0x0->m_score);
+                AddScore(attacker, field_0x0->m_scoreId);
             }
         } else {
             field_0x38.Set(3);

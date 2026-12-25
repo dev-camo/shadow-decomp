@@ -48,7 +48,7 @@ namespace CaptureCage {
  * object still locks. For an attack object whose word at 0x40 has bit 0 or bit 1 set it stores 5
  * again; otherwise it subtracts the parameter's m_damage from m_health and, when m_health <= 0
  * (false for NaN), stores 3, enters STATE_BREAKING and, if the attack object's owner (its character
- * info) locks, passes it to fn_8020642C with 0x1F; otherwise it stores 1.
+ * info) locks, passes it to AddScore with SCORE_CAPTURE_CAGE; otherwise it stores 1.
  *
  * Each update first advances the model when there is one (fn_80162FB0, which can run the collision
  * callback), then by state: STATE_START enters STATE_INTACT; STATE_INTACT does nothing (the attack

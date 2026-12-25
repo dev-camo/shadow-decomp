@@ -33,6 +33,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -311,7 +312,7 @@ void Meteors::OnAttack(AttackCallbackParam &param) {
 
             boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
             if (attacker.get() != 0) {
-                fn_8020642C(attacker, 0x49);
+                AddScore(attacker, SCORE_ARK_METEOR_SMALL);
             }
             m_flags.Set(1);
         }

@@ -19,6 +19,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -273,7 +274,7 @@ void Stick::OnAttack(AttackCallbackParam &param) {
         }
 
         if (boost::shared_ptr<CharInfo> breaker = attacker.lock()) {
-            fn_8020642C(breaker, 0x23);
+            AddScore(breaker, SCORE_STAGE_BREAK_OBJ);
         }
 
         param.field_0x54 = 3;

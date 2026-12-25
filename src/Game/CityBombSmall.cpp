@@ -27,6 +27,7 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -262,7 +263,7 @@ void CityBombSmall::OnCommand(CharCommand &command) {
                     fn_800A8C54(UnkManager_80074194::Instance(), 0).lock();
 
                 if (charInfo.get() != 0) {
-                    fn_8020642C(charInfo, 0x38);
+                    AddScore(charInfo, SCORE_CITY_SMALL_BOMB_2);
                 }
             }
 
@@ -285,7 +286,7 @@ void CityBombSmall::OnAttack(AttackCallbackParam &param) {
             if (!m_stateFlags.Test(FLAG_TRIGGERED)) {
                 boost::shared_ptr<CharInfo> attacker = fn_8015D570(&param);
                 if (attacker.get() != 0) {
-                    fn_8020642C(attacker, 0x37);
+                    AddScore(attacker, SCORE_CITY_SMALL_BOMB_1);
                 }
                 m_stateFlags.Set(FLAG_TRIGGERED);
             }

@@ -142,10 +142,11 @@ void Executer::fn_800A7D78() {
  * - 0x17 (SetTransparentCommand): passes the word at 0x1C and the float to fn_80078F1C.
  * - 0x18 (SetLightCommand): passes the word to fn_800AA638 of the player's motion task, when the
  *   player has one.
- * - 0x1C (ScoreCommand): passes the words at 0x18, 0x1C and 0x14 to fn_8016F5B8 for the counters 0,
- *   1 and 2 of the entry of UnkManager_80079808's table for the player's word at 0x54 (0 when it is
- *   -1), when there is one, and the words at 0x24 and 0x20 to fn_8016F0CC for the entries 0 and 1
- *   of that object's state at 0x70C, when UnkManager_80079808::Instance returns one.
+ * - 0x1C (ScoreCommand): adds the normal, the hero and the dark score to the counters 0, 1 and 2
+ *   (fn_8016F5B8) of the entry of UnkManager_80079808's table for the player's word at 0x54 (0 when
+ *   it is -1), when there is one, and the energy to the hero and the dark gauge (fn_8016F0CC,
+ *   entries 0 and 1 of that object's state at 0x70C), when UnkManager_80079808::Instance returns
+ *   one.
  * - 0x132 (Player::WaitTalkingCommand): calls fn_802F2A9C when the player's word at 0x5C is 1
  *   and otherwise fn_802F299C with a weak pointer to the player, passing 0.005 to either as the
  *   chance with which it requests message 441 instead of a randomly chosen one. */
@@ -215,14 +216,14 @@ void Executer::fn_800A78FC(CharCommand *command) {
         }
         UnkEntry_80178B5C *entry = fn_80178B5C(UnkManager_80079808::Instance(), index);
         if (entry != 0) {
-            fn_8016F5B8(&entry->field_0x2C, 0, score->field_0x18);
-            fn_8016F5B8(&entry->field_0x2C, 1, score->field_0x1C);
-            fn_8016F5B8(&entry->field_0x2C, 2, score->field_0x14);
+            fn_8016F5B8(&entry->field_0x2C, 0, score->m_normalScore);
+            fn_8016F5B8(&entry->field_0x2C, 1, score->m_heroScore);
+            fn_8016F5B8(&entry->field_0x2C, 2, score->m_darkScore);
         }
         UnkManager_80079808 *manager = UnkManager_80079808::Instance();
         if (manager != 0) {
-            fn_8016F0CC(&manager->field_0x70C, 0, score->field_0x24);
-            fn_8016F0CC(&manager->field_0x70C, 1, score->field_0x20);
+            fn_8016F0CC(&manager->field_0x70C, 0, score->m_heroGauge);
+            fn_8016F0CC(&manager->field_0x70C, 1, score->m_darkGauge);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;

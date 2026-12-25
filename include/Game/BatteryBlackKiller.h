@@ -87,11 +87,11 @@ class BatteryBlackKiller : public TVehicleBase {
      * (param.field_0x54) is 5 unless m_state is 1, m_damageTimer is not above 0 and the attack
      * object of param.field_0x0 still exists and has none of the bits 0x12 of its field_0x40 set.
      * Then param.m_damage is subtracted from the float that fn_801B64F8 returns (fn_801B6510, which
-     * clamps it), and the result is 3 when fn_801B64F8 then returns 0 or less (after 0x13 is passed
-     * to fn_8020642C for the attack object's owner when that still exists); otherwise it is 1 when
-     * param.m_damage is above 0, which also shakes the camera for 0.5 (when m_camera exists),
-     * passes 1.0 to the model's fn_8016268C (when there is a model) and sets m_damageTimer to 2,
-     * and 5 when it is not. */
+     * clamps it), and the result is 3 when fn_801B64F8 then returns 0 or less (after the attack
+     * object's owner, when that still exists, is passed to AddScore with
+     * SCORE_BATTERY_BLACK_KILLER); otherwise it is 1 when param.m_damage is above 0, which also
+     * shakes the camera for 0.5 (when m_camera exists), passes 1.0 to the model's fn_8016268C (when
+     * there is a model) and sets m_damageTimer to 2, and 5 when it is not. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When bit 1 of m_flags is clear and there is a model: finds the frames 0x7D2, 0x7D1, 0x7D0
      * and 0x7D3 (m_frames, keeping their modelling matrices; the found frames are not tested) and

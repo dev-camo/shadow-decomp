@@ -365,12 +365,8 @@ void GunSoldierBase::fn_801A86A8(float dt) {
     fn_80197228();
 }
 
-int GunSoldierBase::fn_80191A58() {
-    int result = 0x4F;
-    if (m_parameters.haveShield != 0) {
-        result = 0x50;
-    }
-    return result;
+ScoreId GunSoldierBase::GetScoreId() {
+    return m_parameters.haveShield != 0 ? SCORE_GUN_SOLDIER_SHIELD : SCORE_GUN_SOLDIER;
 }
 
 /* Defeat: stops the shield, drops the weapon (pushed forward and up, turned with the enemy and

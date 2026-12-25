@@ -15,6 +15,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
+#include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -350,7 +351,7 @@ void Monster::OnAttack(AttackCallbackParam &param) {
             /* The attacker's pointer is released before the sound plays. */
             {
                 boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock();
-                fn_8020642C(attacker, 0x30);
+                AddScore(attacker, SCORE_PARK_MONSTER);
             }
 
             AudioManager::Instance()->Play(s_actionSound, &m_charInfo->m_position, 0,

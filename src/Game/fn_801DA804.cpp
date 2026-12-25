@@ -349,9 +349,10 @@ const char *ReleaseCommand::fn_801D9CA8() const {
     return "Release";
 }
 
-ScoreCommand::ScoreCommand(int arg0, int arg1, int arg2, int arg3, int arg4)
-    : CharCommand(0x1C, 4), field_0x14(arg0), field_0x18(arg1), field_0x1C(arg2), field_0x20(arg3),
-      field_0x24(arg4) {}
+ScoreCommand::ScoreCommand(int darkScore, int normalScore, int heroScore, int darkGauge,
+                           int heroGauge)
+    : CharCommand(0x1C, 4), m_darkScore(darkScore), m_normalScore(normalScore),
+      m_heroScore(heroScore), m_darkGauge(darkGauge), m_heroGauge(heroGauge) {}
 
 const char *ScoreCommand::fn_801D9CA8() const {
     return "Score";

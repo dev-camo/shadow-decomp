@@ -185,8 +185,8 @@ bool BkWingLargeBase::fn_8017B8CC() {
     return m_setData.field_0x38 & 0xF;
 }
 
-int BkWingLargeBase::fn_80191A58() {
-    return 0x5B;
+ScoreId BkWingLargeBase::GetScoreId() {
+    return SCORE_BK_WING_LARGE;
 }
 
 void BkWingLargeBase::fn_801919C0() {

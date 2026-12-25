@@ -112,7 +112,7 @@ class CityGadget : public Gadget {
      * 1 there instead, subtracts the parameter's m_damage from the health and copies its
      * field_0x24 to its field_0x40. When the health is then below 0, or 0 as fn_8000A950 judges
      * it, it stores 3, passes the character info that fn_8015D570 returns for the parameter to
-     * fn_8020642C with 0x23 when it is not null, and enters STATE_BREAKING. */
+     * AddScore with SCORE_STAGE_BREAK_OBJ when it is not null, and enters STATE_BREAKING. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;

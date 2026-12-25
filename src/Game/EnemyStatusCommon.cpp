@@ -21,6 +21,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
+#include "Game/ScoreData.h"
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
@@ -342,25 +343,25 @@ void EnemyStatusCommon::fn_801A8608(int kind) {
 
 void EnemyStatusCommon::fn_801A85B4(boost::shared_ptr<CharInfo> &charInfo) {
     if (charInfo) {
-        int kind = fn_80191A58();
-        fn_8020642C(charInfo, kind);
+        ScoreId id = GetScoreId();
+        AddScore(charInfo, id);
     }
 }
 
 void EnemyStatusCommon::fn_801A8504(const boost::shared_ptr<CharInfo> &charInfo) {
     switch (m_enemy->m_parameter->fn_8019B464()) {
     case 0:
-        fn_8020642C(charInfo, 0x57);
+        AddScore(charInfo, SCORE_GUN_RECOVERY);
         break;
     case 1:
         if (fn_801A2030()) {
-            fn_8020642C(charInfo, 0x6E);
+            AddScore(charInfo, SCORE_EGG_RECOVERY_SPECIFIC);
         } else {
-            fn_8020642C(charInfo, 0x68);
+            AddScore(charInfo, SCORE_EGG_RECOVERY);
         }
         break;
     case 2:
-        fn_8020642C(charInfo, 0x62);
+        AddScore(charInfo, SCORE_BK_RECOVERY);
         break;
     }
 }
