@@ -21,7 +21,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/VehicleCharaColliMove.h"
+#include "Game/CharaColliMoveRecord.h"
 #include "Game/VehicleEffect.h"
 #include "Game/VehicleResource.h"
 #include "Game/VehicleTask.h"
@@ -167,10 +167,10 @@ void AirSaucer::OnCommand(CharCommand *command) {
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 2: {
-            UnkCharaColliMoveRecord_803334A4 *record = fn_801B6150();
+            CharaColliMoveRecord *record = fn_801B6150();
 
-            if (record != 0 && record->fn_803333E8()) {
-                boost::shared_ptr<CharInfo> character = record->field_0x4.lock();
+            if (record != 0 && record->IsValid()) {
+                boost::shared_ptr<CharInfo> character = record->m_charInfo.lock();
 
                 /* Character type 0x37 (meaning unknown) is handed the saucer to use. */
                 if (character->field_0x50 == 0x37) {
@@ -479,16 +479,16 @@ void AirSaucer::fn_801B0E8C(float dt) {
 }
 
 void AirSaucer::fn_801B0CD4(CharaColliMoveArgs &args) {
-    /* The transform from the old pose (field_0x28: position field_0x0, rotation field_0xC) to the
-     * new pose (field_0xC): the rider moves and turns with the saucer. */
+    /* The transform from the old pose (m_prevPose) to the new pose (m_currentPose): the rider
+     * moves and turns with the saucer. */
     Matrix34 matrix;
-    matrix = Matrix34::Translation(args.field_0xC.field_0x0);
-    matrix = fn_8040FFBC(matrix, &args.field_0xC.field_0xC, args.field_0xC.field_0x18);
-    matrix = fn_8040FEBC(&matrix, &args.field_0x28.field_0xC, args.field_0x28.field_0x18);
-    matrix.Translate(-args.field_0x28.field_0x0);
+    matrix = Matrix34::Translation(args.m_currentPose.m_position);
+    matrix = fn_8040FFBC(matrix, &args.m_currentPose.m_rotation, args.m_currentPose.m_rotateOrder);
+    matrix = fn_8040FEBC(&matrix, &args.m_prevPose.m_rotation, args.m_prevPose.m_rotateOrder);
+    matrix.Translate(-args.m_prevPose.m_position);
 
-    args.field_0x4->m_position = matrix * args.field_0x4->m_position;
-    args.field_0x4->m_rotation.y += args.field_0xC.field_0xC.y - args.field_0x28.field_0xC.y;
+    args.m_owner->m_position = matrix * args.m_owner->m_position;
+    args.m_owner->m_rotation.y += args.m_currentPose.m_rotation.y - args.m_prevPose.m_rotation.y;
 
     if (field_0x144.Test(3)) {
         field_0x64 = m_position;
@@ -497,9 +497,8 @@ void AirSaucer::fn_801B0CD4(CharaColliMoveArgs &args) {
         Vector3 position = field_0x64;
         UnkContainer_80097D98 ignored;
 
-        if (args.field_0x0 != 0 && args.field_0x0->fn_803333E8() &&
-            !args.field_0x0->field_0xC.expired()) {
-            ignored.push_back(args.field_0x0->field_0xC.lock());
+        if (args.m_record != 0 && args.m_record->IsValid() && !args.m_record->m_colli.expired()) {
+            ignored.push_back(args.m_record->m_colli.lock());
         }
         field_0x9C->fn_80333590(&position, &movement, 0, &ignored);
         m_position = position;

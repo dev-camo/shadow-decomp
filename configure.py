@@ -1259,6 +1259,7 @@ config.libs = [
             Object(Matching, "Game/AirWingCamera.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirWingModel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_801B42E0.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CharaColliMoveRecord.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/fn_80333098.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AirSaucerPathFollower.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EggLastMechArenaGrid.cpp", cflags=cflags_game_cpp),

@@ -11,7 +11,7 @@
 #include "Game/SoundBase.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/VehicleCharaColliMove.h"
+#include "Game/CharaColliMoveRecord.h"
 #include "Game/fn_8004962C.h"
 #include "Game/fn_800979E8.h"
 #include "boost/bind.hpp"
@@ -59,8 +59,8 @@ void WallHang::Initialize(int, const InitializeArgs &args) {
     m_state = 0;
     m_wallInfo = wallArgs->field_0x14;
     {
-        Vehicle::UnkCharaColliMoveRecord_803334A4 record;
-        record.fn_803333A4(m_wallInfo);
+        CharaColliMoveRecord record;
+        record.Set(m_wallInfo);
         m_player->fn_80078E00(record);
         m_player->field_0xA8.Set(0x37);
     }
@@ -85,9 +85,9 @@ void WallHang::fn_80072420(CharCommand *command) {
     case 0x104:
         if (m_lockTimer <= 0.0f) {
             Vector3 jumpDir(fn_80091228());
-            Vehicle::UnkCharaColliMoveRecord_803334A4 *record = m_player->fn_80078DA0();
+            CharaColliMoveRecord *record = m_player->fn_80078DA0();
             if (record != 0) {
-                boost::shared_ptr<CharInfo> wallChar(record->field_0x4.lock());
+                boost::shared_ptr<CharInfo> wallChar(record->m_charInfo.lock());
                 if (wallChar) {
                     wallChar->ReceiveCommand(
                         new WallJumpCommand(m_player->field_0x260, m_player->m_position));

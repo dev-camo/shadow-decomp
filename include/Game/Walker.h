@@ -102,9 +102,9 @@ class Walker : public TVehicleBase {
      * enters state 4, subtracts it from the float of the object at 0x98, sets field_0x108 to 2,
      * plays sound 0x2052 and gives the rider, when there is one, vibration 4 (fn_8034DF48). */
     void fn_801AD7DC(float damage, const Vector3 *position, const Vector3 *direction);
-    /* The CharaColliMove callback: moves the rider (args.field_0x4, which must be live: it is not
+    /* The CharaColliMove callback: moves the rider (args.m_owner, which must be live: it is not
      * tested) with the walker and moves the walker from field_0x64 to m_position through the
-     * object at 0xA8, ignoring the probe of args.field_0x0 when that record is valid. */
+     * object at 0xA8, ignoring the probe of args.m_record when that record is valid. */
     void fn_801AD8F4(CharaColliMoveArgs &args);
     /* Moves the walker from field_0x64 to m_position through the object at 0xA8; when that
      * reports fn_80333518 and dt is not near zero, field_0x18 becomes the movement over dt. */

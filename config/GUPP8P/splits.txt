@@ -6479,8 +6479,11 @@ Game/SavePointSelect.cpp:
 Game/ProgressiveSel.cpp:
 	.text       start:0x80333E70 end:0x80333E74
 
+Game/CharaColliMoveRecord.cpp:
+	.text       start:0x80333E74 end:0x803342CC
+
 Game/fn_80333098.cpp:
-	.text       start:0x80333E74 end:0x8033525C
+	.text       start:0x803342CC end:0x8033525C
 	.ctors      start:0x804AB06C end:0x804AB070
 	.rodata     start:0x80510B30 end:0x80510BA0
 	.data       start:0x8055E3F0 end:0x8055E400

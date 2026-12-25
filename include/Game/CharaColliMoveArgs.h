@@ -7,32 +7,37 @@
 #include "layout_check.h"
 
 class CharInfo;
+class CharaColliMoveRecord;
 
-namespace Vehicle {
-class UnkCharaColliMoveRecord_803334A4;
-} // namespace Vehicle
+/* Position, Euler rotation and rotation-order word sampled from a CharaColliMoveRecord by Sample
+ * (struct, method, and field names inferred from CharaColliMoveArgs and bodies; constructor at USA
+ * (GUPE8P) 0x80094F50, assignment at 0x80094CC0). */
+struct CharaColliMovePose {
+    /* Samples the current pose of record into this pose (USA (GUPE8P) 0x80333098; defined in
+     * Game/CharaColliMoveRecord.cpp). Passes this in ecx in the North American Xbox release
+     * (0x157040), where it asserts that record is valid ("target is invalid" in Japanese at
+     * 0x461AB8). When record.m_useRange is set and record.m_colli is live, record.m_range must be
+     * non-null. */
+    void Sample(const CharaColliMoveRecord &record);
 
-/* Position, Euler rotation and rotation-order word sampled from a CharaColliMove record by
- * fn_80333098 (placeholder name after its constructor at USA (GUPE8P) 0x80094F50; assignment at
- * 0x80094CC0). */
-struct UnkPose_80094F50 {
-    /* 0x00 */ Vector3 field_0x0;
-    /* 0x0C */ UnkRotation3 field_0xC;
-    /* 0x18 */ int field_0x18;
+    /* 0x00 */ Vector3 m_position;
+    /* 0x0C */ UnkRotation3 m_rotation;
+    /* 0x18 */ int m_rotateOrder;
 };
-CHECK_SIZEOF(UnkPose_80094F50, 0x1C);
+CHECK_SIZEOF(CharaColliMovePose, 0x1C);
 
 /* The argument of the callbacks that Player::CharaColliMove and Vehicle::CharaColliMove call
  * (type name from the RTTI strings of the callback binders, e.g. USA (GUPE8P) 0x804B1440 and
- * 0x804CD0D8). Its constructor (0x80094F04) clears field_0x0, default-constructs field_0x4,
- * field_0xC and field_0x28; its destructor (0x80094E08) destroys field_0x4. */
+ * 0x804CD0D8; field names inferred from callbacks and Impl::Update). Its constructor (0x80094F04)
+ * clears m_record, default-constructs m_owner, m_currentPose and m_prevPose; its destructor
+ * (0x80094E08) destroys m_owner. */
 struct CharaColliMoveArgs {
-    CharaColliMoveArgs() : field_0x0(0) {}
+    CharaColliMoveArgs() : m_record(0) {}
 
-    /* 0x00 */ Vehicle::UnkCharaColliMoveRecord_803334A4 *field_0x0;
-    /* 0x04 */ boost::shared_ptr<CharInfo> field_0x4;
-    /* 0x0C */ UnkPose_80094F50 field_0xC;
-    /* 0x28 */ UnkPose_80094F50 field_0x28;
+    /* 0x00 */ CharaColliMoveRecord *m_record;
+    /* 0x04 */ boost::shared_ptr<CharInfo> m_owner;
+    /* 0x0C */ CharaColliMovePose m_currentPose;
+    /* 0x28 */ CharaColliMovePose m_prevPose;
 };
 CHECK_SIZEOF(CharaColliMoveArgs, 0x44);
 
@@ -41,14 +46,5 @@ CHECK_SIZEOF(CharaColliMoveArgs, 0x44);
  * function1 template. */
 typedef boost::function1<void, CharaColliMoveArgs &> CharaColliMoveCallback;
 CHECK_SIZEOF(CharaColliMoveCallback, 0xC);
-
-extern "C" {
-/* Samples the current pose of the collision-move record into out (USA (GUPE8P) 0x80333098). */
-void fn_80333098(UnkPose_80094F50 *out, const Vehicle::UnkCharaColliMoveRecord_803334A4 *record);
-/* Returns whether two collision-move records differ (USA (GUPE8P) 0x803331B0; behaviour inferred
- * from Player::CharaColliMove::fn_8009414C). */
-bool fn_803331B0(const Vehicle::UnkCharaColliMoveRecord_803334A4 *left,
-                 const Vehicle::UnkCharaColliMoveRecord_803334A4 *right);
-}
 
 #endif

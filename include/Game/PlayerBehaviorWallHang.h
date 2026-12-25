@@ -60,7 +60,7 @@ class WallHang : public Behavior {
      * (caller must pass an InitializeArgsWallHang), sets player flags 0xE and 0x36 and field_0xA0
      * bit 1, zeros field_0x18, calls fn_800913C8(wallArgs->field_0x8), stores m_wallNormal,
      * m_lockTimer = 0.125f, m_hangTimer = 2.0f, m_state = 0 and m_wallInfo, registers a
-     * Vehicle::UnkCharaColliMoveRecord_803334A4 via fn_80078E00 and sets flag 0x37, calls
+     * CharaColliMoveRecord via fn_80078E00 and sets flag 0x37, calls
      * field_0x240->PlaySound(0x13), and calls fn_8034DF48(10, m_player->field_0x54) discarding
      * the returned weak_ptr. m_player and m_player->field_0x240 must be non-null (unchecked). */
     virtual void Initialize(int previousId, const InitializeArgs &args);

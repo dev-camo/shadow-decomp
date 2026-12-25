@@ -28,7 +28,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/VehicleCharaColliMove.h"
+#include "Game/CharaColliMoveRecord.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8000AD08_near_equal.h"
 #include "Game/fn_800979E8.h"
@@ -104,8 +104,7 @@ namespace {
 static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32 excludeMask,
                         const boost::shared_ptr<Player::PlayerBase> &player, Vector3 *position,
                         const Vector3 *motion, const UnkContainer_80097D98 *ignored,
-                        Vector3 *outLastMotion,
-                        Vehicle::UnkCharaColliMoveRecord_803334A4 *outMoveRecord, int maxSteps) {
+                        Vector3 *outLastMotion, CharaColliMoveRecord *outMoveRecord, int maxSteps) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     CollisionResultList *hits = NULL;
     CollisionResultList *prevHits = NULL;
@@ -126,7 +125,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
     Vector3 bestNormal(lbl_805E07A0);
     float bestNormalCount = 0.0f;
     if (outMoveRecord != NULL) {
-        fn_80333314(outMoveRecord);
+        outMoveRecord->ClearTarget();
     }
 
     bool hitAny;
@@ -221,7 +220,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                     hitCharInfo = colliCharInfo->GetOwner();
                 }
                 if (outMoveRecord != NULL && !hitCharInfo.expired()) {
-                    fn_80333354(outMoveRecord, hitCharInfo, node->GetTarget(), node->field_0xC);
+                    outMoveRecord->Set(hitCharInfo, node->GetTarget(), node->field_0xC);
                 }
                 if (player->field_0x68) {
                     Player::CollisionEventArgs args;
@@ -478,7 +477,7 @@ extern "C" void fn_8009728C(const boost::shared_ptr<Player::PlayerBase> &player,
     groundNormal.x = 0.0f;
     groundNormal.y = 0.0f;
     groundNormal.z = 0.0f;
-    Vehicle::UnkCharaColliMoveRecord_803334A4 moveRecord;
+    CharaColliMoveRecord moveRecord;
 
     /* Matching workaround: the original loads both masks from .sdata2 (USA (GUPE8P) lbl_805F2A08 =
      * ~0x40000U and lbl_805F2A0C = 0x8) and executes the runtime and/or; dropping them turns them

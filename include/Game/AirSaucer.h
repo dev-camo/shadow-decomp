@@ -116,9 +116,9 @@ class AirSaucer : public TVehicleBase {
     void fn_801B073C(float dt, const Vector3 *input);
     void fn_801B0910(float dt);
     void fn_801B0B64(float dt);
-    /* The CharaColliMove callback: moves the rider (args.field_0x4) with the saucer and, unless
+    /* The CharaColliMove callback: moves the rider (args.m_owner) with the saucer and, unless
      * bit 3 of field_0x144 is set, moves the saucer from field_0x64 to m_position through the
-     * object at 0x9C, ignoring the probe of args.field_0x0 when that record is valid. */
+     * object at 0x9C, ignoring the probe of args.m_record when that record is valid. */
     void fn_801B0CD4(CharaColliMoveArgs &args);
     void fn_801B0E8C(float dt);
     /* Creates the saucer's probe sphere in the world (fn_800C7DEC, radius lbl_805EF7A4.y + 0.51)

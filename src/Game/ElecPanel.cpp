@@ -29,7 +29,7 @@
 #include "Game/AudioManager.h"
 #include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/VehicleCharaColliMove.h"
+#include "Game/CharaColliMoveRecord.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -289,9 +289,9 @@ void ElecPanel::OnAttack(AttackCallbackParam &param) {
             boost::shared_ptr<Player::PlayerBase> player =
                 boost::dynamic_pointer_cast<Player::PlayerBase>(nearest);
             if (player) {
-                Vehicle::UnkCharaColliMoveRecord_803334A4 *record = player->fn_80078DA0();
-                if (record != 0 && record->fn_803333E8()) {
-                    boost::shared_ptr<CharInfo> vehicle = record->field_0x4.lock();
+                CharaColliMoveRecord *record = player->fn_80078DA0();
+                if (record != 0 && record->IsValid()) {
+                    boost::shared_ptr<CharInfo> vehicle = record->m_charInfo.lock();
                     if (vehicle == m_charInfo) {
                         riddenByPlayer = true;
                     }

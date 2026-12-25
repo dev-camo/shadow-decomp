@@ -6499,8 +6499,11 @@ Game/ProgressiveSel.cpp:
 	.sbss       start:0x805F1258 end:0x805F1260
 	.sdata2     start:0x805FA510 end:0x805FA568
 
+Game/CharaColliMoveRecord.cpp:
+	.text       start:0x80333648 end:0x80333AA0
+
 Game/fn_80333098.cpp:
-	.text       start:0x80333648 end:0x80334A30
+	.text       start:0x80333AA0 end:0x80334A30
 	.ctors      start:0x804AA64C end:0x804AA650
 	.rodata     start:0x805100B8 end:0x80510128
 	.data       start:0x8055D970 end:0x8055D980

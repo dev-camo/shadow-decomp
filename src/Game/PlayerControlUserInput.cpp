@@ -21,7 +21,7 @@
 #include "Game/MissionManager.h"
 #include "Game/StageStatus.h"
 #include "Game/VehicleArrow.h"
-#include "Game/VehicleCharaColliMove.h"
+#include "Game/CharaColliMoveRecord.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_800979E8.h"
 #include "Game/fn_801F42C8.h"
@@ -498,9 +498,9 @@ void UserInput::fn_8009FD64(const UnkObject_80079F8C *input, const Vector3 &move
     }
 
     if (m_player->field_0x5C == 1) {
-        Vehicle::UnkCharaColliMoveRecord_803334A4 *colliMove = m_player->fn_80078DA0();
-        if (colliMove != 0 && colliMove->fn_803333E8()) {
-            boost::shared_ptr<CharInfo> rideChar = colliMove->field_0x4.lock();
+        CharaColliMoveRecord *colliMove = m_player->fn_80078DA0();
+        if (colliMove != 0 && colliMove->IsValid()) {
+            boost::shared_ptr<CharInfo> rideChar = colliMove->m_charInfo.lock();
             switch (rideChar->GetField0x50()) {
             case 0xC:
                 if (!m_player->field_0xA8.Test(0x1E) &&
