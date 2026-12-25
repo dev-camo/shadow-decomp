@@ -18,7 +18,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_800B8000.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80109D64.h"
@@ -271,7 +271,7 @@ void Event::fn_802D466C() {
  * must not call them after the behaviour is destroyed (the destructor only releases
  * m_cameraMode). */
 void Event::fn_802D41A0() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     int key = m_diablon->field_0x84;
     int motion = s_events[m_eventId].m_motion;
     if (motion < 0) {

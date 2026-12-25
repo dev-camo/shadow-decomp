@@ -18,7 +18,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8012773C.h"
 #include "Game/fn_80169BB0.h"
@@ -263,7 +263,7 @@ void GunBigfoot::fn_801A84DC() {
 }
 
 void GunBigfoot::fn_801919C0() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId =
         resources->GetBoneId(key, m_setData.weaponType != 0 ? PACK_MISSILE : PACK_VULCAN);
@@ -466,13 +466,13 @@ extern "C" const char *fn_80287014(UnkParamCursor_800CBC20 *cursor) {
 }
 
 extern "C" void fn_80286FB4() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_GUN_BIGFOOT,
                         new ResourceOneFile("enemy/GunBigfootData.one", false));
 }
 
 extern "C" void fn_80286F8C() {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_GUN_BIGFOOT);
+    ResourceManager::Instance()->Remove(RESOURCE_GUN_BIGFOOT);
 }
 
 void GunBigfoot::GunBigfootTask::Create(SetAdapter *owner) {

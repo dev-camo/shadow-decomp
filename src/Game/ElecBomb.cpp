@@ -14,7 +14,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/AudioManager.h"
 #include "Game/ClumpUtility.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
@@ -197,7 +197,7 @@ static UnkModelPart_8015FA78 *SetPartVisibility(UnkModelPart_8015FA78 *part, voi
 }
 
 void ElecBomb::Initialize() {
-    fn_8006B474("ELECBOMB.BIN", 1);
+    RequestResource("ELECBOMB.BIN", REQUEST_BIN);
 }
 
 void ElecBomb::Finalize() {}

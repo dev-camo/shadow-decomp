@@ -18,11 +18,11 @@
 #include "Game/EffectElement.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetMultiTrigerManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -150,7 +150,7 @@ CandleStick::~CandleStick() {
 }
 
 extern "C" void fn_8012D678(void) {
-    fn_8006B474("CANDLESTICK.BIN", 1);
+    RequestResource("CANDLESTICK.BIN", REQUEST_BIN);
     GadgetMultiTrigerManagerSingleton::Instance()->fn_80165F3C();
 }
 
@@ -171,9 +171,8 @@ void CandleStick::UpdateBody(float dt) {
         {
             UnkEffectParams_8015F0B8 breakEffect(m_charInfo, 0);
 
-            breakEffect.field_0x44 =
-                static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                    RESOURCE_STAGE_GADGET, s_breakFile));
+            breakEffect.field_0x44 = static_cast<RpClump *>(
+                ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_breakFile));
             breakEffect.field_0x40 = m_charInfo->m_position.y;
             breakEffect.field_0x34 = 1.0f;
             breakEffect.field_0x4A = 0;

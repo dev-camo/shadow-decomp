@@ -69,9 +69,9 @@ class CityGadget : public Gadget {
     CityGadget(Task *parent, SetAdapter *owner);
     virtual ~CityGadget();
     /* STATE_BREAKING: passes an effect parameter block for the character info (with the resource
-     * that UnkResourceManager_800122D4::GetData looks up for key 1 under the name of the model's
-     * entry effectEntry, which fn_8015F7BC finds and the code reads without a test; the lookup
-     * result is null when the resource is absent and is not tested; the y coordinate of the
+     * that ResourceManager::GetData looks up for RESOURCE_STAGE_GADGET under the name of the
+     * model's entry effectEntry, which fn_8015F7BC finds and the code reads without a test; the
+     * lookup result is null when the resource is absent and is not tested; the y coordinate of the
      * position; and m_ownerFlag) to fn_8015D93C and plays the type's sound at the position. Without
      * a broken model (-1) it then calls the model's fn_80162790 and fn_80161880, calls
      * SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01, staying in

@@ -8,7 +8,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "layout_check.h"
 
@@ -52,7 +52,7 @@ BackDrop::BackDrop(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 BackDrop::~BackDrop() {}
 
 extern "C" void fn_8026B59C(void) {
-    fn_8006B474("BACKDROP.BIN", 1);
+    RequestResource("BACKDROP.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8026B598(void) {}

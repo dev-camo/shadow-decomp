@@ -9,9 +9,9 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
@@ -41,7 +41,7 @@ BombingWall::BombingWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 BombingWall::~BombingWall() {}
 
 extern "C" void fn_80314EEC(void) {
-    fn_8006B474("BOMBINGWALL.BIN", 1);
+    RequestResource("BOMBINGWALL.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80314EE8(void) {}
@@ -56,7 +56,7 @@ void BombingWall::UpdateBody(float dt) {
     case 2: {
         UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-        effect.field_0x44 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+        effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
             RESOURCE_STAGE_GADGET, m_model->fn_8015F7BC(s_breakEntries[m_params.type])->fileName));
         effect.field_0x40 = m_charInfo->m_position.y;
         effect.field_0x34 = 1.5f;

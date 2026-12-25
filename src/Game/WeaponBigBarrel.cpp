@@ -11,7 +11,7 @@
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_8005E418.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -91,12 +91,12 @@ void BigBarrel::PlayShotEffects() {
 
 void BigBarrel::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_8006B50C(0x58, 0);
-    fn_8006B50C(0x67, 0);
-    fn_8006B50C(0x7, 0);
-    fn_8006B50C(0xA, 0);
-    fn_8006B50C(0x8, 0);
-    fn_8006B50C(0x9, 0);
+    RequestResourceByIndex(0x58, REQUEST_FILE);
+    RequestResourceByIndex(0x67, REQUEST_FILE);
+    RequestResourceByIndex(0x7, REQUEST_FILE);
+    RequestResourceByIndex(0xA, REQUEST_FILE);
+    RequestResourceByIndex(0x8, REQUEST_FILE);
+    RequestResourceByIndex(0x9, REQUEST_FILE);
     fn_80051CC8(kBigBarrelBulletKind);
     fn_8005B760(kBigBarrelKind);
 }

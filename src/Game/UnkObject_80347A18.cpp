@@ -10,7 +10,7 @@
 #include "Game/GameState.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80015D68.h"
@@ -343,7 +343,7 @@ void UnkObject_8034808C::Show() {
 /* Failure paths (from the code): the clone is used without a check, like the other users of
  * RpClumpClone. */
 void UnkObject_8034808C::Load() {
-    UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
+    ResourceManager *manager = ResourceManager::Instance();
     UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
     m_motion = stMtnCreatePlayWork(manager->GetBoneId(RESOURCE_VEHICLE, 5), 1);
     RpClump *clump = static_cast<RpClump *>(manager->GetData(RESOURCE_VEHICLE, 0x18));

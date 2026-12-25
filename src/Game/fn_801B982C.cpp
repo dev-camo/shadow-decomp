@@ -4,8 +4,8 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/fn_801B982C.h"
 
-#include "Game/UnkResource_80012700.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceManager.h"
+#include "Game/ResourceRequest.h"
 
 Unk801B8828::Unk801B8828() {
     m_loaded = false;
@@ -16,8 +16,8 @@ bool Unk801B8828::fn_801B98F0() {
         return false;
     }
 
-    fn_8006B50C(0x64, 0);
-    fn_8006B50C(0x5E, 0);
+    RequestResourceByIndex(0x64, REQUEST_FILE);
+    RequestResourceByIndex(0x5E, REQUEST_FILE);
     m_loaded = true;
     return true;
 }
@@ -39,9 +39,9 @@ const UnkModelCommand_804CD558 *Unk801B8828::fn_801B982C(int index, int slot) {
 
     u32 base;
     if (index == 3) {
-        base = UnkResourceManager_800122D4::Instance()->GetMotionId(RESOURCE_VEHICLE, 0x5E);
+        base = ResourceManager::Instance()->GetMotionId(RESOURCE_VEHICLE, 0x5E);
     } else {
-        base = UnkResourceManager_800122D4::Instance()->GetMotionId(RESOURCE_VEHICLE, 0x64);
+        base = ResourceManager::Instance()->GetMotionId(RESOURCE_VEHICLE, 0x64);
     }
 
     s_motions.field_0x0 += base;

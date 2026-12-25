@@ -6,7 +6,7 @@
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GameState.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80015B60.h"
 #include "Game/ClumpUtility.h"
@@ -318,7 +318,7 @@ void UnkModel_8006465C::UpdateParts(float dt, float motionSpeed) {
 void UnkModel_8006465C::SetupParts(int resourceKey, const UnkWeaponModelDesc_8006465C *desc) {
     m_partCount = desc->partCount;
     m_parts.reset(new Part[m_partCount]);
-    UnkResourceManager_800122D4 *resMgr = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resMgr = ResourceManager::Instance();
     UnkManager_8003A840 *worldMgr = UnkManager_8003A840::Instance();
     for (int i = 0; i < desc->partCount; ++i) {
         const UnkWeaponModelPart_8006465C *partDesc = &desc->parts[i];
@@ -380,7 +380,7 @@ void UnkModel_8006465C::SetupPartMotion(int resourceKey, Part *part,
     part->m_motionCount = partDesc->field_0x14;
     part->m_motions.reset(new MotionEntry[part->m_motionCount]);
     if (part->m_motionCount > 0) {
-        UnkResourceManager_800122D4 *resMgr = UnkResourceManager_800122D4::Instance();
+        ResourceManager *resMgr = ResourceManager::Instance();
         for (int i = 0; i < part->m_motionCount; ++i) {
             const UnkWeaponModelSubPart_80063828 *subPart = &partDesc->field_0x10[i];
             if (subPart->field_0x0 < 0) {

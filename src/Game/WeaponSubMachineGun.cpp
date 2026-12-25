@@ -11,7 +11,7 @@
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_8005E418.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -83,7 +83,7 @@ inline SubMachineGun::SubMachineGun(const boost::weak_ptr<CharInfo> &owner)
 
 void SubMachineGun::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_8006B50C(0x3A, 0);
+    RequestResourceByIndex(0x3A, REQUEST_FILE);
     fn_80051CC8(kSubMachineGunBulletKind);
     fn_8005B760(kSubMachineGunKind);
 }

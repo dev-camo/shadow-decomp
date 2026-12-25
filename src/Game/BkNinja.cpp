@@ -14,7 +14,7 @@
 #include "Game/TVehicleBase.h"
 #include "Game/EnemyRender.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/VehicleTask.h"
 #include "Game/fn_801A35AC.h"
@@ -308,7 +308,7 @@ void BkNinja::fn_801A7FA0() {
 }
 
 void BkNinja::fn_801919C0() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 4);
     u32 motionId = resources->GetMotionId(key, 6);
@@ -612,12 +612,12 @@ const char *GetBkNinjaParamLabel(UnkParamCursor_800CBC20 *cursor) {
 }
 
 void BkNinjaTask::Initialize() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_BK_NINJA, new ResourceOneFile("enemy/BkNinjaData.one", false));
 }
 
 void BkNinjaTask::Finalize() {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_NINJA);
+    ResourceManager::Instance()->Remove(RESOURCE_BK_NINJA);
 }
 
 void BkNinjaTask::Create(SetAdapter *owner) {

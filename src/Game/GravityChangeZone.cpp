@@ -15,7 +15,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -79,8 +79,8 @@ GravityChangeZone::~GravityChangeZone() {
 
 extern "C" void fn_80247FA8(void) {
     fn_80293B1C();
-    fn_8006B474("GRAVITYCHANGESWITCH.BIN", 1);
-    fn_8006B474("GRAVITYCHANGEZONE.BIN", 1);
+    RequestResource("GRAVITYCHANGESWITCH.BIN", REQUEST_BIN);
+    RequestResource("GRAVITYCHANGEZONE.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80247F88(void) {

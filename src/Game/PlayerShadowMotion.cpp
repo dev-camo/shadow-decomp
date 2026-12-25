@@ -19,7 +19,7 @@
 #include "Game/PlayerWeaponBase.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/WeaponBase.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_80015A7C.h"
@@ -304,13 +304,13 @@ int ShadowMotion::fn_800AA740() {
     return 0;
 }
 
-/* Waits until the owner's resources are loaded (UnkResourceManager_800122D4::GetLoadState gives 3),
+/* Waits until the owner's resources are loaded (ResourceManager::GetLoadState gives LOAD_FINISHED),
  * then loads the model and the motions, creates the hand, eye and sub tasks and enters the running
  * mode with state 0x30 (behaviour inferred). */
 void ShadowMotion::fn_800B4B44() {
-    UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
+    ResourceManager *manager = ResourceManager::Instance();
     int key = m_owner->fn_80078C4C();
-    if (manager->GetLoadState(key) == 3) {
+    if (manager->GetLoadState(key) == Resource::LOAD_FINISHED) {
         fn_800B44B4();
         field_0x7E0 = new MotionHand(this, m_owner, field_0x7EC);
         field_0x7E4 = new MotionEye(this, m_owner, field_0x7EC);
@@ -416,13 +416,13 @@ void ShadowMotion::fn_800B4754() {
  * without a check, although RpClumpClone has three paths that return null: a null clone would be
  * passed to fn_80169364, RpClumpGetWorld, RpWorldAddClump (and RpWorldRemoveClump when
  * RpClumpGetWorld returns another world) and SetClumpMaterialParam. The only caller, fn_800B4B44,
- * waits only until UnkResourceManager_800122D4::GetLoadState reports 3 (loaded, inferred) for the
- * owner's resource key. When stMtnCreatePlayWork returns null (after reporting "Cannot find bone
- * data.", "Illegal bonetype." or, through fn_8041B980, "Cannot get PlayWork."), no wrapper is made
- * for a clone that is already in its world, and this object keeps no other pointer to it, so
- * fn_800B442C neither removes it from the world nor destroys it. */
+ * waits only until ResourceManager::GetLoadState reports LOAD_FINISHED for the owner's resource
+ * key. When stMtnCreatePlayWork returns null (after reporting "Cannot find bone data.", "Illegal
+ * bonetype." or, through fn_8041B980, "Cannot get PlayWork."), no wrapper is made for a clone that
+ * is already in its world, and this object keeps no other pointer to it, so fn_800B442C neither
+ * removes it from the world nor destroys it. */
 void ShadowMotion::fn_800B44B4() {
-    UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
+    ResourceManager *manager = ResourceManager::Instance();
     m_owner->fn_80078C4C();
     unsigned int boneId =
         manager->GetBoneId(field_0x7EC.field_0x70.field_0x0, field_0x7EC.field_0x70.field_0x4);

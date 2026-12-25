@@ -20,7 +20,7 @@
 #include "Game/fn_801BFC28.h"
 #include "Game/ThrowContainer.h"
 #include "Game/fn_8033E644.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -354,10 +354,10 @@ void ContainerWeapon::ReleaseModel() {
 
 } // namespace Container
 
-/* The descriptor's first hook: adds the resource 0xCE to the resource list (fn_8006B50C with
- * 1). */
+/* The descriptor's first hook: adds the resource 0xCE to the resource requests
+ * (RequestResourceByIndex with REQUEST_BIN). */
 extern "C" void fn_800FCCC4(void) {
-    fn_8006B50C(0xCE, 1);
+    RequestResourceByIndex(0xCE, REQUEST_BIN);
 }
 
 /* The descriptor's second hook: does nothing. */

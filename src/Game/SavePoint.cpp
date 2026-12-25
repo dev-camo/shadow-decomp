@@ -34,7 +34,7 @@
 #include "Game/Singleton.h"
 #include "Game/AudioManager.h"
 #include "Game/WarpHole.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_801A1FA0.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/NpcManage.h"
@@ -351,7 +351,7 @@ bool SavePoint::CanSave() {
 } // namespace SavePoint
 
 extern "C" void fn_80117468(void) {
-    fn_8006B50C(0xDC, 1);
+    RequestResourceByIndex(0xDC, REQUEST_BIN);
     fn_80330CC4();
 }
 

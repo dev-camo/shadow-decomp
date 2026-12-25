@@ -25,7 +25,7 @@
 #include "Game/fn_800EDA3C.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/fn_8033F0F8.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -411,9 +411,10 @@ void BombBlast::OnAttack(AttackCallbackParam &param) {}
 
 } // namespace Bomb
 
-/* The descriptor's first hook: adds BOMB.BIN to the resource list (fn_8006B474 with 1). */
+/* The descriptor's first hook: adds BOMB.BIN to the resource requests (RequestResource with
+ * REQUEST_BIN). */
 extern "C" void fn_800EDE08(void) {
-    fn_8006B474("BOMB.BIN", 1);
+    RequestResource("BOMB.BIN", REQUEST_BIN);
 }
 
 /* The descriptor's second hook: does nothing. */

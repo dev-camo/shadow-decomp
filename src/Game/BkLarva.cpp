@@ -37,7 +37,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_80015B60.h"
@@ -399,7 +399,7 @@ void BkLarva::fn_8018A6D0(CharCommand &command) {
     switch (command.m_type) {
     case 0x14: {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
-        UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+        ResourceManager *resources = ResourceManager::Instance();
         unsigned int boneId = resources->GetBoneId(RESOURCE_BK_LARVA, 4);
         u32 motionId = resources->GetMotionId(RESOURCE_BK_LARVA, 5);
         boost::shared_ptr<EnemyRender> model = fn_802CDB08(
@@ -494,7 +494,7 @@ BkLarvaGenerator::BkLarvaGenerator(Task *parent, SetAdapter *owner)
     field_0x84 = 0;
     field_0x138 = false;
     if (s_count == 0) {
-        UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+        ResourceManager *resources = ResourceManager::Instance();
         unsigned int boneId = resources->GetBoneId(RESOURCE_BK_LARVA, 4);
         u16 motion = resources->GetMotionId(RESOURCE_BK_LARVA, 5);
         for (int i = 0; i < 5; i++) {
@@ -551,7 +551,8 @@ void BkLarvaGenerator::UpdateBody(float dt) {
     fn_80189A4C();
     switch (field_0x84) {
     case STATE_WAIT_RESOURCES:
-        if (UnkResourceManager_800122D4::Instance()->GetLoadState(RESOURCE_BK_LARVA) == 3 &&
+        if (ResourceManager::Instance()->GetLoadState(RESOURCE_BK_LARVA) ==
+                Resource::LOAD_FINISHED &&
             fn_80177CF8()) {
             Vector3 position;
             m_owner->GetPosition(&position);
@@ -689,12 +690,12 @@ static GadgetParamInfo s_paramInfo[] = {
 };
 
 extern "C" void fn_8018952C() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_BK_LARVA, new ResourceOneFile("enemy/BkLarvaData.one", false));
 }
 
 extern "C" void fn_80189504() {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_LARVA);
+    ResourceManager::Instance()->Remove(RESOURCE_BK_LARVA);
 }
 
 void BkLarvaGenerator::Create(SetAdapter *owner) {

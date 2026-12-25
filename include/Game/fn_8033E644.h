@@ -12,7 +12,7 @@ extern "C" {
 /* Container break-effect helper (USA (GUPE8P) 0x8033E644; original name unknown):
  * - When model is non-null, looks up model entries modelIndex + 1000, +2000 and +3000 via
  *   GadgetModelInfo::fn_8015F7BC and resolves each non-null entry's file name to an RpClump via
- *   UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_COMMON_GADGET, name).
+ *   ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, name).
  * - If at least one clump is resolved, fills an UnkEffectParams_8015F4AC from position and
  *   rotation, probes the floor via fn_8015F358, and launches GadgetCrash3D debris via fn_8015D97C.
  * - Reads model->field_0x30 unconditionally; if non-null and fn_80208848 finds a record for
@@ -23,7 +23,7 @@ extern "C" {
  *   dereferenced without a null check even though the earlier clump lookup tests model.get() != 0),
  *   position and rotation must be non-null (position is passed to fn_8015D794/AudioManager::Play
  *   and both are dereferenced when any debris clump is present),
- *   UnkResourceManager_800122D4::Instance() must be live when any debris entry is present, and
+ *   ResourceManager::Instance() must be live when any debris entry is present, and
  *   AudioManager::Instance() must return a live sound manager when a sound record is found.
  *
  * - Callers: CONTAINER, HRD_CONTAINER, SECRET CONTAINER (Game/ContainerSecret.h, modelIndex = 0),

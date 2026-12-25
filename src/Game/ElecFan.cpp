@@ -18,10 +18,10 @@
 #include "Game/Player.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/RpAtomicMCC.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_801F8040.h"
 #include "Game/fn_8040_random.h"
 #include "Game/UnkManager_80074194.h"
@@ -175,7 +175,7 @@ void ElecFan::BlowCharacter() {
 }
 
 extern "C" void fn_80266708(void) {
-    fn_8006B474("DE0403DENSIRYUU.DFF", 0);
+    RequestResource("DE0403DENSIRYUU.DFF", REQUEST_FILE);
 }
 
 extern "C" void fn_80266704(void) {}
@@ -202,8 +202,8 @@ ElecFanDraw::ElecFanDraw(Task *parent, Vector3 position, float angle, float radi
     : Task(parent), m_radius(radius), m_halfHeight(halfHeight), m_position(position),
       m_angle(angle) {
     m_name = s_name;
-    m_clump = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-        RESOURCE_STAGE_GADGET, "DE0403DENSIRYUU.DFF"));
+    m_clump = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "DE0403DENSIRYUU.DFF"));
     m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(10), "ElecFan");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecFanDraw::OnDraw, this, _1));
     m_timer = 0.0f;

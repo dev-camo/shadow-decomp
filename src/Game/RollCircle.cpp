@@ -20,9 +20,9 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -138,7 +138,7 @@ void RollCircleObj::UpdateModelMatrix() {
 void RollCircleObj::Break() {
     UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-    effect.field_0x44 = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+    effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
         RESOURCE_STAGE_GADGET, s_breakFiles[m_holder->m_params.model]));
     effect.field_0x34 = 1.0f;
     effect.field_0x4A = 0;
@@ -191,7 +191,7 @@ void RollCircleObj::OnAttack(AttackCallbackParam &param) {
 const char *RollCircle::s_name = "RollCircle";
 
 extern "C" void fn_800D6050(void) {
-    fn_8006B474("ROLLCIRCLE.BIN", 1);
+    RequestResource("ROLLCIRCLE.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_800D604C(void) {}

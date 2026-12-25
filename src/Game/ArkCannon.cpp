@@ -14,8 +14,8 @@
 #include "Game/AngleConversion.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkResource_80012700.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceManager.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8004962C.h"
 #include "Game/fn_8040_vector_types.h"
@@ -61,7 +61,7 @@ ArkCannon::ArkCannon(Task *parent, SetAdapter *owner)
 ArkCannon::~ArkCannon() {}
 
 extern "C" void fn_80227DB8(void) {
-    fn_8006B474("ARKCANNON.BIN", 1);
+    RequestResource("ARKCANNON.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80227DB4(void) {}
@@ -77,9 +77,8 @@ void ArkCannon::UpdateBody(float dt) {
         if (m_params.type == 0) {
             UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-            effect.field_0x44 =
-                static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                    RESOURCE_STAGE_GADGET, s_breakFiles[m_params.type]));
+            effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+                RESOURCE_STAGE_GADGET, s_breakFiles[m_params.type]));
             effect.field_0x40 = m_charInfo->m_position.y;
             effect.field_0x34 = 1.0f;
             effect.field_0x4A = 1;
@@ -89,9 +88,8 @@ void ArkCannon::UpdateBody(float dt) {
             for (u32 i = 0; i <= m_params.type; i++) {
                 UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-                effect.field_0x44 =
-                    static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                        RESOURCE_STAGE_GADGET, s_breakFiles[i]));
+                effect.field_0x44 = static_cast<RpClump *>(
+                    ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_breakFiles[i]));
                 effect.field_0x40 = m_charInfo->m_position.y;
                 effect.field_0x34 = 1.0f;
                 effect.field_0x4A = 0;

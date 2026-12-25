@@ -25,10 +25,10 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/CLIGHT.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_80238A78.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -231,9 +231,9 @@ void Ring::CreateRings(const RingParams &params) {
         m_rings = new UnkRingElement_8011464C[m_count];
 
         RpClump *clump = static_cast<RpClump *>(
-            UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
+            ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
         RpClump *ghostClump = static_cast<RpClump *>(
-            UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x5E));
+            ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x5E));
 
         for (int i = 0; i < m_count; i++) {
             m_rings[i].m_position.Clear();
@@ -575,7 +575,7 @@ void Ring::ClearTargetFlags() {
 } // namespace RegularRing
 
 extern "C" void fn_801123A8(void) {
-    fn_8006B50C(0xDA, 1);
+    RequestResourceByIndex(0xDA, REQUEST_BIN);
 }
 
 extern "C" void fn_801123A4(void) {}

@@ -13,7 +13,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/ClumpUtility.h"
 #include "Game/UpdateClumpUVAnim.h"
@@ -90,7 +90,7 @@ static StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
                                             &MotionImpl::PostUpdateDefault};
 
 /* One value per model, passed to NpcMotion::CreateModel, which looks it up with the NPC's
- * resource key through UnkResourceManager_800122D4::GetData (meaning unknown). */
+ * resource key through ResourceManager::GetData (meaning unknown). */
 static const int s_modelIds[5] = {5, 6, 7, 8, 9};
 
 static const int s_nodeIds[14] = {
@@ -282,12 +282,12 @@ void MotionImpl::UnkSlot14() {
     }
 }
 
-/* Preconditions: m_npcOwner must be non-null and UnkResourceManager_800122D4::Instance() must
+/* Preconditions: m_npcOwner must be non-null and ResourceManager::Instance() must
  * return a valid resource manager. NpcMotion::CreateModel may return null for a model: the uses in
  * this file check the model, and the destructor passes it to NpcMotion::DestroyModel, which checks
  * it itself. */
 void MotionImpl::Setup() {
-    UnkResourceManager_800122D4 *res = UnkResourceManager_800122D4::Instance();
+    ResourceManager *res = ResourceManager::Instance();
     int key = m_npcOwner->fn_80078C4C();
     unsigned int boneId = res->GetBoneId(key, 11);
     field_0x3E0 = res->GetMotionId(key, 12);

@@ -24,7 +24,7 @@
 #include "Game/UnkManager_80074470.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "boost/bind.hpp"
@@ -124,7 +124,7 @@ void BossCtrlUnit_PlayCameraMotion::Init(int motionId, float arg4, float arg5) {
     m_motion = 0;
     m_time = 0.0f;
 #endif
-    void *data = UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, motionId);
+    void *data = ResourceManager::Instance()->GetData(RESOURCE_BOSS, motionId);
     if (data != 0) {
         m_motion = static_cast<UnkCameraMotion_80012510 *>(
             fn_80011CE8(static_cast<UnkCameraResource_80011CE8 *>(data), 2));
@@ -342,8 +342,8 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
         m_materialParam->SetAlpha(1.0f);
     }
 
-    RpClump *source = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, model));
+    RpClump *source =
+        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, model));
     if (source != 0) {
         m_clumps[0] = RpClumpClone(source);
     }
@@ -371,11 +371,11 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
         RwFrameUpdateObjects(frame);
         if (animation != 0) {
             RwTexDictionary *textures = static_cast<RwTexDictionary *>(
-                UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 2));
+                ResourceManager::Instance()->GetData(RESOURCE_BOSS, 2));
             if (textures != 0) {
                 RwTexDictionarySetCurrent(textures);
                 UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(
-                    UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, animation));
+                    ResourceManager::Instance()->GetData(RESOURCE_BOSS, animation));
                 TTextureChangeManagerSingleton::Instance()->fn_8004F9E8(m_clumps[0], node,
                                                                         animation, true, 0);
             }
@@ -384,7 +384,7 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
 
     if (secondModel != -1) {
         source = static_cast<RpClump *>(
-            UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, secondModel));
+            ResourceManager::Instance()->GetData(RESOURCE_BOSS, secondModel));
         if (source != 0) {
             m_clumps[1] = RpClumpClone(source);
         }

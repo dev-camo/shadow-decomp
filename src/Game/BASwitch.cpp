@@ -15,7 +15,7 @@
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -276,7 +276,7 @@ void BASwitch::OnCommand(CharCommand &command) {
 }
 
 void BASwitch::Initialize() {
-    fn_8006B474(s_modelFile, 1);
+    RequestResource(s_modelFile, REQUEST_BIN);
 }
 
 void BASwitch::Finalize() {}

@@ -9,7 +9,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/Render.h"
 #include "Game/CLIGHT.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80238A78.h"
 #include "Game/fn_8040_vector_types.h"
@@ -60,8 +60,8 @@ void CreateRing(VacuumCommand *command, const Vector3 *position, const UnkRotati
 }
 
 Ring::Ring(VacuumCommand *command, bool flag) : VacuumObject(0, command) {
-    m_clump = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
+    m_clump =
+        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
     m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "VacuumRing");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Ring::OnDraw, this, _1));
     field_0x14 = flag;

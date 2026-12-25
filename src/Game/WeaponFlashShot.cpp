@@ -11,7 +11,7 @@
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_8005E418.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -129,11 +129,11 @@ void FlashShot::PlayShotEffects() {
 
 void FlashShot::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_8006B50C(0xD, 0);
-    fn_8006B50C(0xE, 0);
-    fn_8006B50C(0xF, 0);
-    fn_8006B50C(0x5A, 0);
-    fn_8006B50C(0x69, 0);
+    RequestResourceByIndex(0xD, REQUEST_FILE);
+    RequestResourceByIndex(0xE, REQUEST_FILE);
+    RequestResourceByIndex(0xF, REQUEST_FILE);
+    RequestResourceByIndex(0x5A, REQUEST_FILE);
+    RequestResourceByIndex(0x69, REQUEST_FILE);
     fn_80051CC8(kFlashShotBulletKind);
     fn_8005B760(kFlashShotKind);
 }

@@ -1,7 +1,7 @@
 /* EnemyParamCommon and its parameter tables; original filename unknown. */
 #include "Game/EnemyParamCommon.h"
 #include "Game/Enemy.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_801A04C0.h"
 
 const int lbl_804CC260[15] = {
@@ -224,7 +224,7 @@ const UnkEnemyParaEntry_801A6230 *EnemyParamCommon::fn_8019B4F8() const {
 
 unsigned short fn_801A61E4(UnkEnemyKind kind) {
     if (kind == ENEMY_EGG_SHADOW_ANDROID) {
-        return UnkResourceManager_800122D4::Instance()->GetMotionId(RESOURCE_EGG_SHADOW_ANDROID, 7);
+        return ResourceManager::Instance()->GetMotionId(RESOURCE_EGG_SHADOW_ANDROID, 7);
     }
     return lbl_804CC7D0[kind];
 }

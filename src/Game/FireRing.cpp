@@ -17,7 +17,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80136B5C.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -250,7 +250,7 @@ void FireRing::OnHitB(ColliDetectArgs &args) {
 } // namespace FireRing
 
 extern "C" void fn_801352FC(void) {
-    fn_8006B474("FIRERING.BIN", 1);
+    RequestResource("FIRERING.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_801352F8(void) {}

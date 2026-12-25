@@ -37,7 +37,7 @@ CHECK_SIZEOF(MotionEventCallback, 0xC);
  * 0x8022F154). */
 
 /* One motion of a group (0xC bytes). The constructor resolves field_0x0 to a motion id through
- * UnkResourceManager_800122D4::GetMotionId (with the model's resource key) and adds field_0x4; a
+ * ResourceManager::GetMotionId (with the model's resource key) and adds field_0x4; a
  * negative field_0x0 gives the id 0xFFFF. field_0x8 is the index of the motion that the model plays
  * when this one ends. */
 struct UnkModelPart_804CD594 {
@@ -67,7 +67,7 @@ CHECK_SIZEOF(UnkModelGroup_804CD5D0, 0x14);
  * per motion; it may be null (no commands). The model keeps the pointer without copying the table
  * (USA (GUPE8P) 0x8023043C-0x80230440), so a table must stay alive as long as the model and have an
  * entry for every motion index the model plays. Only when it is set does the constructor compute
- * the resource offset added to the commands: UnkResourceManager_800122D4::GetMotionId's result for
+ * the resource offset added to the commands: ResourceManager::GetMotionId's result for
  * field_0x14 less field_0x18. The bird vehicles' models and the vehicle code at USA (GUPE8P)
  * 0x8020E5B0 each pass their own static descriptor. */
 struct UnkModelDesc_804CD5E4 {

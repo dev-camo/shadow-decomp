@@ -18,7 +18,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8033F0F8.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -211,7 +211,7 @@ void BAMine::OnCommand(CharCommand &command) {
 } // namespace BAMine
 
 extern "C" void fn_80300038(void) {
-    fn_8006B474(s_modelFile, 1);
+    RequestResource(s_modelFile, REQUEST_BIN);
 }
 
 extern "C" void fn_80300034(void) {}

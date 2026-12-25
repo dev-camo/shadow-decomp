@@ -17,11 +17,12 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkResult_80051B58.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -70,7 +71,7 @@ SetSecurityLaser::SetSecurityLaser(Task *parent, SetAdapter *owner)
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_model->CreateModel(m_loadedModelIndex, 0);
     m_resource = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
     m_beamModel = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_beamModel->CreateModel(2, 0);
     m_endModel = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
@@ -377,7 +378,7 @@ static const char *fn_8022C4C4(UnkParamCursor_800CBC20 *cursor) {
 
 /* Uses the literal: the original takes the string's address here instead of loading s_modelFile. */
 extern "C" void fn_8022C498(void) {
-    fn_8006B474("SECURITYLASER.BIN", 1);
+    RequestResource("SECURITYLASER.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8022C494(void) {}

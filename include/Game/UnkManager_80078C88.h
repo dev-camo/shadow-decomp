@@ -25,8 +25,8 @@ class UnkManager_80078C88 {
     UnkManager_80078C88();
     ~UnkManager_80078C88();
 
-    /* True when UnkResourceManager_800122D4::GetLoadState returns 3 for
-     * UnkResourceManager_800122D4::Instance's result and GetResourceKey(kind). Requires non-null
+    /* True when ResourceManager::GetLoadState returns LOAD_FINISHED for
+     * ResourceManager::Instance's result and GetResourceKey(kind). Requires non-null
      * m_impl and kind in 0..19. */
     bool IsLoaded(int kind);
     /* Decrement (Release, 0x8027AA4C) or increment (AddRef, 0x8027AA78) the reference count of
@@ -40,9 +40,9 @@ class UnkManager_80078C88 {
     void Load(int kind);
     void Unload(int kind);
     void UnloadAll();
-    /* Returns the word at 0x4 of kind's entry, which callers pass to
-     * UnkResourceManager_800122D4::GetData and UnkResourceManager_800122D4::GetCameraMotion as the
-     * resource key (behaviour from its body). Requires non-null m_impl and kind in 0..19. */
+    /* Returns the word at 0x4 of kind's entry, which callers pass to ResourceManager::GetData and
+     * ResourceManager::GetCameraMotion as the resource key (behaviour from its body). Requires
+     * non-null m_impl and kind in 0..19. */
     int GetResourceKey(int kind);
     /* Maps a character (unchecked) to the kind of its archive (0x8027A994). CHARACTER_NONE maps to
      * 20, which is not a kind and must not be passed to the methods above. */

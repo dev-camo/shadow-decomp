@@ -1,7 +1,7 @@
-/* BlackBull0412 (class name from RTTI; the gadget's descriptor is "BLACK_BULL_0412"): the boss
- * task of a Black Bull battle. The descriptor's first hook registers the boss resource file
- * "enemy/boss/BlackBull0412One.one" under key 0x16 and fetches the launcher, the second releases
- * both (behaviour inferred). File name inferred from the class. Definitions are in reverse
+/* BlackBull0412 (class name from RTTI; the gadget's descriptor is "BLACK_BULL_0412"): the boss task
+ * of a Black Bull battle. The descriptor's first hook registers the boss resource file
+ * "enemy/boss/BlackBull0412One.one" under key RESOURCE_BOSS and fetches the launcher, the second
+ * releases both (behaviour inferred). File name inferred from the class. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/BlackBull0412.h"
 #include "Game/BossCtrl.h"
@@ -11,7 +11,7 @@
 #include "Game/PJSLauncher.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkSoundManagerUser.h"
 #include "Game/UnkSphere_80035CEC.h"
 #include "Game/fn_8040_vector_types.h"
@@ -19,13 +19,13 @@
 #include "boost/shared_ptr.hpp"
 
 extern "C" void fn_80243C48(void) {
-    UnkResourceManager_800122D4::Instance()->Register(
+    ResourceManager::Instance()->Register(
         RESOURCE_BOSS, new ResourceOneFile("enemy/boss/BlackBull0412One.one", false));
     lbl_805F0240 = fn_801D2CA4(3);
 }
 
 extern "C" void fn_80243C18(void) {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BOSS);
+    ResourceManager::Instance()->Remove(RESOURCE_BOSS);
     lbl_805F0240.reset();
 }
 

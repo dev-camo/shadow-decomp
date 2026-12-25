@@ -9,7 +9,7 @@
 #include "Game/EffectSystemUSA.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/CLIGHT.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/UnkVolumeShadowManager_80028AE8.h"
 #include "Game/Vector3.h"
@@ -73,14 +73,14 @@ void GeneralVolumeShadowCube::Render() {}
 UnkVolumeShadowManager_80028AE8::UnkVolumeShadowManager_80028AE8(EffectManagerUSA *manager)
     : m_manager(manager) {
     m_model = new ResourceOneFile("common/VolumeShadowModel.one", false);
-    m_modelKey = UnkResourceManager_800122D4::Instance()->Register(m_model);
+    m_modelKey = ResourceManager::Instance()->Register(m_model);
     m_parameters.field_0x0 = 1;
 }
 
 UnkVolumeShadowManager_80028AE8::~UnkVolumeShadowManager_80028AE8() {
     m_shadows.Clear();
     if (m_model != 0) {
-        UnkResourceManager_800122D4::Instance()->Remove(m_modelKey);
+        ResourceManager::Instance()->Remove(m_modelKey);
     }
 }
 

@@ -6,7 +6,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
@@ -134,7 +134,7 @@ bool SetMagma::UpdateMove(float dt) {
 } // namespace Magma
 
 extern "C" void fn_8027B968(void) {
-    fn_8006B474("MAGMA.BIN", 1);
+    RequestResource("MAGMA.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8027B964(void) {}

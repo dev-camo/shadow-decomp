@@ -9,7 +9,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/ResourceOneFileReq.h"
 #include "Game/TVehicleBase.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleTask.h"
@@ -84,18 +84,19 @@ void fn_801C067C(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliBas
 }
 
 void fn_801C0658(void) {
-    fn_8006B5A0();
+    ClearResourceRequests();
     fn_801B48B4();
 }
 
 void fn_801C0654(void) {}
 
 void fn_801C05F8(void) {
-    UnkResourceManager_800122D4::Instance()->Register(
-        RESOURCE_VEHICLE, new ResourceOneFileReq("common/vehicleResource.one", &lbl_80575EE4));
+    ResourceManager::Instance()->Register(
+        RESOURCE_VEHICLE,
+        new ResourceOneFileReq("common/vehicleResource.one", &g_resourceRequests));
 }
 
 void fn_801C05CC(void) {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_VEHICLE);
+    ResourceManager::Instance()->Remove(RESOURCE_VEHICLE);
     fn_801B486C();
 }

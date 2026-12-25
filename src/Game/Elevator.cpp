@@ -14,9 +14,10 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -44,7 +45,7 @@ Elevator::Elevator(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_loadedModelIndex = m_params.model;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, s_modelFile);
     m_resource = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
         Deactivate();
         Finish();
@@ -301,7 +302,7 @@ void Elevator::OnCollision(ColliDetectArgs &args) {
 /* The descriptor's load hook: adds the model file to the list of resources to load (name
  * inferred). It takes the string's address instead of loading s_modelFile. */
 extern "C" void fn_80147B34(void) {
-    fn_8006B474("ELEVATOR.BIN", 1);
+    RequestResource("ELEVATOR.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80147B30(void) {}

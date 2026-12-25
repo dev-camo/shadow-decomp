@@ -10,9 +10,9 @@
  * 0x2A0660) and GetCameraMotion (0x4E670 and 0x4E6D0) in the messages of their checks. GetData,
  * GetBoneId and GetMotionId are inferred from GetCameraMotion and from the messages that they print
  * when they have no result: "Can't Find Data", "Can't Find BoneId" and "Can't Find MotionId"
- * (0x4E3B0, 0x4E4D0 and 0x4E5A0). The other slot names are placeholders. The behaviour comments
- * come from ResourceOneFile's bodies (USA addresses; ResourceOneFileReq's are in its vtable at
- * 0x8051FA3C).
+ * (0x4E3B0, 0x4E4D0 and 0x4E5A0). The other functions' names are inferred from the bodies. The
+ * behaviour comments come from ResourceOneFile's bodies (USA addresses; ResourceOneFileReq's are in
+ * its vtable at 0x8051FA3C).
  *
  * The lookups are unchecked. By index they count from 2 (index 2 is the resource's first file), and
  * with records loaded the index must be at least 2 and below 2 plus their number. By name they
@@ -21,16 +21,26 @@
  * the matched record's id without the type test that the ones by index make. */
 class Resource {
   public:
+    /* How far a resource has been loaded (names inferred). It is an enumeration: the PS2 release
+     * (SLUS-21261) keeps it in one byte (GetLoadState is at 0x2A2EA0 there). */
+    enum LoadState {
+        LOAD_NOT_STARTED,
+        LOAD_READING,  /* the archive is being read */
+        LOAD_READ,     /* the archive is in memory, and its files have to be loaded from it */
+        LOAD_FINISHED, /* also when there was no archive to load */
+        LOAD_FAILED    /* the read could not be started */
+    };
+
     /* Inline: ResourceOneFile's destructor expands it (USA 0x80014C24). */
     virtual ~Resource() {}
     /* Advances loading (0x800149F4). */
     virtual void Read() = 0;
     /* Releases the loaded files (0x800149D4). */
-    virtual void UnkSlot2() = 0;
-    /* Returns the loading state, field_0x4 (0x800149CC). 3 means loading has finished, not that
-     * it succeeded: the synchronous load sets it when the file object could not be allocated
-     * and ignores the loader's result. */
-    virtual int UnkSlot3() = 0;
+    virtual void Release() = 0;
+    /* Returns the loading state (0x800149CC). LOAD_FINISHED does not mean that the load succeeded:
+     * the synchronous one sets it also when the file object could not be allocated, and it ignores
+     * the loader's result. */
+    virtual LoadState GetLoadState() = 0;
     /* Returns the data of the file with that index, or null (0x80014980). */
     virtual void *GetData(int index) = 0;
     /* Returns the data of the file with that name, or null (0x800148E0; EffectObjectPJS calls
@@ -49,10 +59,10 @@ class Resource {
     virtual void *GetCameraMotion(int index) = 0;
     virtual void *GetCameraMotion(const char *name) = 0;
     /* Returns the index of the file with that name, or -1 (0x80014870). */
-    virtual int UnkSlot12(const char *name) = 0;
-    /* Return the size of a file, by index (0x8001461C) or by name (0x800145A4), or 0. */
-    virtual u32 UnkSlot13(int index) = 0;
-    virtual u32 UnkSlot14(const char *name) = 0;
+    virtual int GetIndex(const char *name) = 0;
+    /* Return the size of a file's data, by index (0x8001461C) or by name (0x800145A4), or 0. */
+    virtual u32 GetDataSize(int index) = 0;
+    virtual u32 GetDataSize(const char *name) = 0;
 };
 CHECK_SIZEOF(Resource, 0x4);
 

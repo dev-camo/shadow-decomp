@@ -29,7 +29,7 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkRegistry_8010A458.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/EnemyRender.h"
 #include "Game/AudioManager.h"
 #include "Game/Target.h"
@@ -86,12 +86,12 @@ const Unk801A35ACEntry s_chibiModelParts[3] = {
 };
 
 /* Creates the character info (type 0xA3) with OnCommand as its command handler at the owner's
- * position, the model (resource key 0x11), and, with the collision data 0xD of that key, the
- * collision probe with OnHitBefore and OnHitAfter as the attack callbacks and OnDamage as the hit
- * callback, then the target, and adds itself to the owner's list. With the owner's shape type
- * SHAPE_CHIBI it starts in STATE_FLOAT at a random point around the owner (PlaceAtRandomPosition);
- * with SHAPE_OYA it starts joined to the owner (STATE_IN_BODY, hidden, collision and target off).
- */
+ * position, the model (resource key RESOURCE_BK_CHAOS), and, with the collision data 0xD of that
+ * key, the collision probe with OnHitBefore and OnHitAfter as the attack callbacks and OnDamage as
+ * the hit callback, then the target, and adds itself to the owner's list. With the owner's shape
+ * type SHAPE_CHIBI it starts in STATE_FLOAT at a random point around the owner
+ * (PlaceAtRandomPosition); with SHAPE_OYA it starts joined to the owner (STATE_IN_BODY, hidden,
+ * collision and target off). */
 BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
     m_charInfo = fn_801A0030(0xA3);
     m_charInfo->fn_8019FD64(CharCommandHandler(boost::bind(&BkChibiChaos::OnCommand, this, _1)));
@@ -453,7 +453,7 @@ BkChaos::BkChaos()
     m_combinedCount = 0;
     m_killedChibiCount = 0;
     m_combineStartTimer = 0.0f;
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     void *bodyAnimation = resources->GetData(m_resourceKey, 4);
     UnkRegistry_8010A458::Instance()->fn_801EB660(std::string("CHAOSBODY_UVA"), bodyAnimation);
     void *dropAnimation = resources->GetData(m_resourceKey, 6);
@@ -547,7 +547,7 @@ const Unk801A35ACEntry s_chaosModelParts[3] = {
 /* Creates the model and registers the motion callbacks: the body scale (0x1773), the frame that
  * follows frame 0xBB8 (0xFA0) and the two arms (0x1776 and 0x1774). */
 void BkChaos::fn_801919C0() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 11);
     u32 motionId = resources->GetMotionId(key, 14);
@@ -839,12 +839,12 @@ const char *GetBkChaosParamLabel(UnkParamCursor_800CBC20 *cursor) {
 }
 
 void BkChaosTask::Initialize() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_BK_CHAOS, new ResourceOneFile("enemy/BkChaosData.one", false));
 }
 
 void BkChaosTask::Finalize() {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_CHAOS);
+    ResourceManager::Instance()->Remove(RESOURCE_BK_CHAOS);
 }
 
 void BkChaosTask::Create(SetAdapter *owner) {

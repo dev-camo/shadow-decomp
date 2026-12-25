@@ -5,7 +5,7 @@
 #include "Game/fn_8005E418.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFileReq.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_80275AC4.h"
 
 GadgetTypeInfo lbl_8051E968 = {
@@ -17,7 +17,7 @@ GadgetTypeInfo lbl_8051E98C = {
 };
 
 void fn_8005E300(void) {
-    fn_8006B5A0();
+    ClearResourceRequests();
     fn_8005B7FC();
     fn_8005E528();
     fn_80275AF8();
@@ -26,12 +26,12 @@ void fn_8005E300(void) {
 void fn_8005E2FC(void) {}
 
 void fn_8005E2A0(void) {
-    UnkResourceManager_800122D4::Instance()->Register(
-        RESOURCE_WEAPON, new ResourceOneFileReq("common/WeaponResource.one", &lbl_80575EE4));
+    ResourceManager::Instance()->Register(
+        RESOURCE_WEAPON, new ResourceOneFileReq("common/WeaponResource.one", &g_resourceRequests));
 }
 
 void fn_8005E26C(void) {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_WEAPON);
+    ResourceManager::Instance()->Remove(RESOURCE_WEAPON);
     fn_80275AC4();
     fn_8005B77C();
     fn_8005E524();

@@ -22,9 +22,9 @@
 #include "Game/Player.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_80169BE4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -39,7 +39,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* The number of the box's model: ItemBox's and VacuumItemBox's constructors load it and the
- * descriptor's load hook (fn_8010BBC0) adds it to the resource list (name inferred). */
+ * descriptor's load hook (fn_8010BBC0) adds it to the resource requests (name inferred). */
 static const int kItemBoxModelId = 0xD7;
 
 namespace SetItem {
@@ -265,10 +265,9 @@ static const s32 s_iconModelIds[] = {0x6B, 0x6C, 0x6D, 0x6E, 0x6F, 0x73,
 
 void ItemBox::LoadIcon() {
     if (s_iconModelIds[m_icon.m_item] != -1) {
-        m_icon.m_clump = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+        m_icon.m_clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
             RESOURCE_COMMON_GADGET, s_iconModelIds[m_icon.m_item]));
-        m_icon.field_0x4 =
-            UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x68);
+        m_icon.field_0x4 = ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x68);
     } else {
         m_icon.m_clump = 0;
         m_icon.field_0x4 = 0;
@@ -411,7 +410,7 @@ void SetItemBoxTask::UpdateBox() {
 } // namespace SetItem
 
 extern "C" void fn_8010BBC0(void) {
-    fn_8006B50C(kItemBoxModelId, 1);
+    RequestResourceByIndex(kItemBoxModelId, REQUEST_BIN);
 }
 
 extern "C" void fn_8010BBBC(void) {}

@@ -16,7 +16,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -169,7 +169,7 @@ void SetCloseWall::OnCommand(CharCommand &command) {
 } // namespace CloseWall
 
 extern "C" void fn_80228A34(void) {
-    fn_8006B474("CLOSEWALL.BIN", 1);
+    RequestResource("CLOSEWALL.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80228A30(void) {}

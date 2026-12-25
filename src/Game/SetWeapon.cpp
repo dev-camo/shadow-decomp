@@ -18,7 +18,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8003B8F4.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_80169BE4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -31,7 +31,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResult;
 
 /* The number of the weapon's model: Arms's constructor loads it and the descriptor's load hook
- * (fn_8011EC80) adds it to the resource list (name inferred). */
+ * (fn_8011EC80) adds it to the resource requests (name inferred). */
 static const int kArmsModelId = 0xDF;
 
 namespace SetWeapon {
@@ -236,7 +236,7 @@ void SetWeaponTask::UpdateArms() {
 } // namespace SetWeapon
 
 extern "C" void fn_8011EC80(void) {
-    fn_8006B50C(kArmsModelId, 1);
+    RequestResourceByIndex(kArmsModelId, REQUEST_BIN);
 }
 
 extern "C" void fn_8011EC7C(void) {}

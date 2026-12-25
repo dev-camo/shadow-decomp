@@ -18,7 +18,7 @@
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -402,7 +402,7 @@ void RocketBase::OnCommand(CharCommand &command) {
 } // namespace Rocket
 
 extern "C" void fn_80114938(void) {
-    fn_8006B474("ROCKET.BIN", 1);
+    RequestResource("ROCKET.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80114934(void) {}

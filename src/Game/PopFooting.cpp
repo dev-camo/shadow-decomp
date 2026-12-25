@@ -13,7 +13,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -228,7 +228,7 @@ void SetPopFooting::UpdateCharInfoPosition() {
 } // namespace PopFooting
 
 extern "C" void fn_8022BC84(void) {
-    fn_8006B474("POPFOOTING.BIN", 1);
+    RequestResource("POPFOOTING.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8022BC80(void) {}

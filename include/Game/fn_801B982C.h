@@ -14,19 +14,19 @@ class Unk801B8828 {
   public:
     /* Clears m_loaded. */
     Unk801B8828();
-    /* Unless m_loaded is set, adds the resources 0x64 and 0x5E to the resource list
-     * (fn_8006B50C), sets m_loaded and returns true; otherwise returns false. m_loaded is a request
-     * latch: it records that the two were added to the list, not that they are loaded, and nothing
-     * here checks that they are. */
+    /* Unless m_loaded is set, adds the resources 0x64 and 0x5E to the resource requests
+     * (RequestResourceByIndex), sets m_loaded and returns true; otherwise returns false. m_loaded
+     * is a request latch: it records that the two were added to the list, not that they are loaded,
+     * and nothing here checks that they are. */
     bool fn_801B98F0();
-    /* Clears the request latch; nothing is removed from the resource list. */
+    /* Clears the request latch; nothing is removed from the resource requests. */
     void fn_801B98E4();
     /* Returns the three motions of slot (0 to 5) for the car move's index (0 to 3; neither is
      * checked) from a table, each offset by the motion data of resource 0x5E for index 3 and of
-     * resource 0x64 otherwise. Vehicle::TVehicleCarMove::fn_801BC484 passes the result to the
-     * rider in a Player::SetExternalMotionCommand, which takes this type. The result is a static object that the next call overwrites.
-     * Unchecked: the resource manager (UnkResourceManager_800122D4::Instance) must exist, and the
-     * resource is not checked to be loaded. */
+     * resource 0x64 otherwise. Vehicle::TVehicleCarMove::fn_801BC484 passes the result to the rider
+     * in a Player::SetExternalMotionCommand, which takes this type. The result is a static object
+     * that the next call overwrites. Unchecked: the resource manager (ResourceManager::Instance)
+     * must exist, and the resource is not checked to be loaded. */
     const UnkModelCommand_804CD558 *fn_801B982C(int index, int slot);
 
     /* Set by fn_801B98F0 once it has requested the resources (name inferred). */

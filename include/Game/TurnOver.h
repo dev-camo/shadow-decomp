@@ -30,7 +30,7 @@ CHECK_SIZEOF(TurnOverParams, 0x8);
 
 /* TurnOver::TurnOverTask (class name from RTTI): the gadget of the "TANK" and "TURNOVER"
  * descriptors. Their Create functions differ only in the model file (TANK.BIN or TURNOVER.BIN) and
- * in the resource key that the constructor passes with it to UnkResourceManager_800122D4::GetData
+ * in the resource key that the constructor passes with it to ResourceManager::GetData
  * and fn_8015F800 (the common or the stage's gadget file). The gadget shows the model entry that
  * the parameter "model" selects and keeps a LineTarget on the segment between the model's frames
  * 1000 and 1001. In STATE_IDLE, command 14 requests motion 1 of the entry (fn_80160A84) and enters
@@ -42,11 +42,11 @@ CHECK_SIZEOF(TurnOverParams, 0x8);
  * original, and the parameters' pointer, reference and const spellings are inferred. */
 class TurnOverTask : public Gadget {
   public:
-    /* modelKey goes to UnkResourceManager_800122D4::GetData and fn_8015F800 together with fileName:
+    /* modelKey goes to ResourceManager::GetData and fn_8015F800 together with fileName:
      * the common gadget file for "TANK", the stage's for "TURNOVER". After building the probe
      * (CreateProbe), the constructor passes -1 to the probe's UnkSlot2 when there is a handle
      * target; the UseCommand later passes -1 to its UnkSlot1. */
-    TurnOverTask(Task *parent, SetAdapter *owner, UnkResourceKey modelKey, const char *fileName);
+    TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey, const char *fileName);
     virtual ~TurnOverTask();
     /* Advances the model (unchecked), and the target and the handle target when they exist, by
      * dt, runs the state, then calls UpdatePositions. The timer tests are m_timer <= 0.0f (false

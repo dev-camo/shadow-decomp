@@ -22,7 +22,7 @@
 #include "Game/UnkModelAtomicState.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -260,7 +260,7 @@ void SpringPanel::OnCommand(CharCommand &command) {
 }
 
 extern "C" void fn_80159018(void) {
-    fn_8006B474("SPRINGPANEL.BIN", 1);
+    RequestResource("SPRINGPANEL.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80159014(void) {}

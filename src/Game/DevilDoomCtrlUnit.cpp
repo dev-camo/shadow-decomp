@@ -18,7 +18,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/GameState.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkMotionEventPayload_802A5A20.h"
 #include "Game/EnemyDispCommon.h"
@@ -677,10 +677,8 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 2;
 
-    m_motions[0] = stMtnCreatePlayWork(
-        UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 7), 2);
-    m_motions[1] = stMtnCreatePlayWork(
-        UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 8), 2);
+    m_motions[0] = stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 7), 2);
+    m_motions[1] = stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 8), 2);
     Vector3 position;
     Vector3 rotation;
     rotation.x = rotation.y = rotation.z = position.x = position.y = position.z = 0.0f;
@@ -1033,8 +1031,7 @@ DevilDoomCtrlUnit_BallControl::DevilDoomCtrlUnit_BallControl(DevilDoomVarParam *
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 2;
 
-    m_motion = stMtnCreatePlayWork(
-        UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 6), 1);
+    m_motion = stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 6), 1);
     Vector3 position;
     Vector3 rotation;
     rotation.x = rotation.y = rotation.z = position.x = position.y = position.z = 0.0f;
@@ -1078,8 +1075,7 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
         m_motions[i] = 0;
         m_motionObjects[i] = 0;
 
-        RpClump *source =
-            (RpClump *)UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 0x12 + i);
+        RpClump *source = (RpClump *)ResourceManager::Instance()->GetData(RESOURCE_BOSS, 0x12 + i);
         if (source == 0) {
             continue;
         }
@@ -1088,8 +1084,8 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
             UnkManager_8003A840::Instance()->GetWorld(fn_80169350(fn_80169364(m_clumps[i])));
         SetClumpWorld(world, m_clumps[i]);
 
-        m_motions[i] = stMtnCreatePlayWork(
-            UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 0xA + i), 1);
+        m_motions[i] =
+            stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 0xA + i), 1);
         if (m_motions[i] != 0) {
             m_motionObjects[i] = new Unk80015A7C(m_clumps[i], m_motions[i]);
             stMtnRequestSingleMotion(m_motions[i], 30 + i + m_devilDoomParam->field_0x44);
@@ -1199,15 +1195,14 @@ DevilDoomCtrlUnit_DoomsEye::DevilDoomCtrlUnit_DoomsEye(DevilDoomVarParam *param,
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     field_0x4 = 3;
 
-    RpClump *source = (RpClump *)UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, 4);
+    RpClump *source = (RpClump *)ResourceManager::Instance()->GetData(RESOURCE_BOSS, 4);
     m_clump = 0;
     if (source != 0) {
         m_clump = RpClumpClone(source);
     }
     m_motion = 0;
     if (m_clump != 0) {
-        m_motion = stMtnCreatePlayWork(
-            UnkResourceManager_800122D4::Instance()->GetBoneId(RESOURCE_BOSS, 9), 1);
+        m_motion = stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 9), 1);
     }
     m_motionObject = 0;
     if (m_motion != 0) {

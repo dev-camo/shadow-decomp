@@ -30,7 +30,7 @@
 #include "Game/TaskManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleCharaColliMove.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -348,7 +348,7 @@ void ElecPanel::NextColour() {
 
 /* The descriptor's load callback: loads the model file and creates the manager task once. */
 void ElecPanel::Initialize() {
-    fn_8006B474("PANEL.BIN", 1);
+    RequestResource("PANEL.BIN", REQUEST_BIN);
     ElecPanelManagerSingleton::Instance()->CollectOwners();
     if (ElecPanelManagerSingleton::Instance()->m_task == 0) {
         ElecPanelManagerSingleton::Instance()->m_task =

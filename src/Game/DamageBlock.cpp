@@ -4,7 +4,7 @@
 #include "Game/DamageBlock.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
@@ -85,7 +85,7 @@ void DamageBlock::UpdateModelMatrix() {
 }
 
 extern "C" void fn_801430A4(void) {
-    fn_8006B474("DAMAGEBLOCK.BIN", 1);
+    RequestResource("DAMAGEBLOCK.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_801430A0(void) {}

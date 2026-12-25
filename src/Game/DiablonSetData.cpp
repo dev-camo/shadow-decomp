@@ -2,7 +2,7 @@
  * class DiablonSet (class name from RTTI), waits until the boss resource file and PJS launcher 1
  * are ready, then creates the boss character and, when no character 13 exists, a BossSonic NPC,
  * which it stores in the boss's field_0x78 (not m_target at 0x70) and sends ShowCommand(0, 4).
- * The descriptor's first hook registers "enemy/boss/diablon.one" under key 0x16, takes a
+ * The descriptor's first hook registers "enemy/boss/diablon.one" under key RESOURCE_BOSS, takes a
  * reference to PJS launcher 1 (fn_801D2DE8 creates the launcher only when its entry is empty)
  * and adds a reference to entry 0 of fn_80078C88's manager. The second hook releases the
  * resource key and both references; launcher 1 stays live while other references remain
@@ -27,7 +27,7 @@
 #include "Game/InitManager.h"
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_80078C88.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/NpcManage.h"
 #include "Game/TaskManager.h"
@@ -52,14 +52,14 @@ class DiablonSet : public Gadget {
 
     /* Creates the gadget under task root 14 (name inferred). */
     static void Create(SetAdapter *owner);
-    /* True when UnkResourceManager_800122D4::GetLoadState reports state 3 for key 0x16, which it
+    /* True when ResourceManager::GetLoadState reports LOAD_FINISHED for RESOURCE_BOSS, which it
      * asks twice, and PJS launcher 1 has its file data (name inferred). */
     static bool IsResourceReady();
 
     /* When the boss still exists, marks its Controller and Executer tasks finished (each only
      * when it is set) and forgets the boss (name inferred). */
     void FinishDiablon();
-    /* When no boss exists yet, creates one under this task with resource key 0x16 and the
+    /* When no boss exists yet, creates one under this task with resource key RESOURCE_BOSS and the
      * parameter table of the stage, names it, keeps it in m_diablon and, when the gadget has an
      * owner, gives it the owner's position and rotation. The factory's result is used without a
      * check (name inferred). */
@@ -110,10 +110,10 @@ void DiablonSet::UpdateBody(float) {
 void DiablonSet::ResetFromOwner(SetAdapter *) {}
 
 bool DiablonSet::IsResourceReady() {
-    if (UnkResourceManager_800122D4::Instance()->GetLoadState(RESOURCE_BOSS) != 3) {
+    if (ResourceManager::Instance()->GetLoadState(RESOURCE_BOSS) != Resource::LOAD_FINISHED) {
         return false;
     }
-    if (UnkResourceManager_800122D4::Instance()->GetLoadState(RESOURCE_BOSS) != 3) {
+    if (ResourceManager::Instance()->GetLoadState(RESOURCE_BOSS) != Resource::LOAD_FINISHED) {
         return false;
     }
     if (!fn_801D2C64(1)) {
@@ -182,14 +182,14 @@ void DiablonSet::FinishDiablon() {
 }
 
 extern "C" void fn_802D8C40(void) {
-    UnkResourceManager_800122D4::Instance()->Register(
-        RESOURCE_BOSS, new ResourceOneFile("enemy/boss/diablon.one", false));
+    ResourceManager::Instance()->Register(RESOURCE_BOSS,
+                                          new ResourceOneFile("enemy/boss/diablon.one", false));
     fn_801D2DE8(1);
     UnkManager_80078C88Singleton::Instance()->AddRef(0);
 }
 
 extern "C" void fn_802D8C04(void) {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BOSS);
+    ResourceManager::Instance()->Remove(RESOURCE_BOSS);
     fn_801D2D14(1);
     UnkManager_80078C88Singleton::Instance()->Release(0);
 }

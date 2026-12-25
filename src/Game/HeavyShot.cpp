@@ -11,7 +11,7 @@
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_8005E418.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -128,10 +128,10 @@ void HeavyShot::PlayShotEffects() {
 
 void HeavyShot::Initialize() {
     printf("%s::Initialize\n", s_name);
-    fn_8006B50C(0x13, 0);
-    fn_8006B50C(0x1E, 0);
-    fn_8006B50C(0x5F, 0);
-    fn_8006B50C(0x6E, 0);
+    RequestResourceByIndex(0x13, REQUEST_FILE);
+    RequestResourceByIndex(0x1E, REQUEST_FILE);
+    RequestResourceByIndex(0x5F, REQUEST_FILE);
+    RequestResourceByIndex(0x6E, REQUEST_FILE);
     fn_80051CC8(kHeavyShotBulletKind);
     fn_8005B760(kHeavyShotKind);
 }

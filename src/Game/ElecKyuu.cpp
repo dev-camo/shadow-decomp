@@ -9,9 +9,9 @@
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
@@ -26,7 +26,7 @@ ElecKyuu::ElecKyuu(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = fn_8015CB88(0x58, 4, "ElecKyuu");
     m_clump = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, "DE0403KYUU1.DFF"));
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "DE0403KYUU1.DFF"));
     m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), "ElecKyuu");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ElecKyuu::OnDraw, this, _1));
 
@@ -75,7 +75,7 @@ void ElecKyuu::Rotate(float dt) {
 }
 
 void ElecKyuu::Initialize() {
-    fn_8006B474("DE0403KYUU1.DFF", 0);
+    RequestResource("DE0403KYUU1.DFF", REQUEST_FILE);
 }
 
 void ElecKyuu::Finalize() {}

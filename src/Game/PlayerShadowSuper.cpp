@@ -13,7 +13,7 @@
 #include "Game/ToRwMatrix.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80078C88.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
@@ -164,7 +164,7 @@ void UnkSuperObject_8027EFC4::WaitForResources() {
         Load();
         m_state = 1;
         if (m_player->field_0x230 != 0) {
-            UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
+            ResourceManager *manager = ResourceManager::Instance();
             int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xE);
             m_player->field_0x230->field_0x3E4 = manager->GetMotionId(key, 0xE);
         }
@@ -189,7 +189,7 @@ void UnkSuperObject_8027EFC4::FadeOut(float dt) {
 }
 
 void UnkSuperObject_8027EFC4::Load() {
-    UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
+    ResourceManager *manager = ResourceManager::Instance();
     int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xE);
     if (m_player->field_0x230 != 0) {
         _stMtnPlayWork *controls[4];

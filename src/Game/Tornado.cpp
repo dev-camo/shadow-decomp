@@ -12,7 +12,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include <algorithm>
 #include <cmath>
@@ -236,7 +236,7 @@ void TornadoTowing::Launch(boost::shared_ptr<CharInfo> charInfo) {
 }
 
 extern "C" void fn_800DE434(void) {
-    fn_8006B474("TORNADO.BIN", 1);
+    RequestResource("TORNADO.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_800DE430(void) {}

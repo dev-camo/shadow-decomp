@@ -13,8 +13,8 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/SetAdapter.h"
 #include "Game/GameState.h"
-#include "Game/UnkResource_80012700.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceManager.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -76,8 +76,8 @@ extern "C" void fn_80228348(void) {
     const s32 stage = g_gameState.currentStage.stageIndex;
     s_file = stage == 13 ? &s_fileB : &s_fileA;
 
-    fn_8006B474("GRINDGADGET.BIN", 1);
-    fn_8006B474(*s_file, 0);
+    RequestResource("GRINDGADGET.BIN", REQUEST_BIN);
+    RequestResource(*s_file, REQUEST_FILE);
 }
 
 extern "C" void fn_80228344(void) {}
@@ -94,7 +94,7 @@ void GrindGadget::UpdateBody(float dt) {
 
         SonicteamUSA::System::UnkPathPoints_80016AAC *resource =
             static_cast<SonicteamUSA::System::UnkPathPoints_80016AAC *>(
-                UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, *s_file));
+                ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, *s_file));
         UnkPathManager_8001B494::Instance()->fn_8001DB08(
             resource, &m_charInfo->m_position, m_charInfo->m_rotation, m_charInfo->m_rotateOrder,
             &m_path, lbl_80570B50);

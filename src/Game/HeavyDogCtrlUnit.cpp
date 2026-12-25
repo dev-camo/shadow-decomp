@@ -40,7 +40,7 @@
 #include "Game/UnkResult_80051B58.h"
 #include "Game/WeaponItem.h"
 #include "Game/UnkRegistry_8010A458.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -874,8 +874,8 @@ HeavyDogCtrlUnit_DispCanopy::HeavyDogCtrlUnit_DispCanopy(HeavyDogVarParam *param
     m_frame = 0;
 #endif
 
-    RpClump *source = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
+    RpClump *source =
+        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
     if (source != 0) {
         m_clump = RpClumpClone(source);
     }
@@ -925,8 +925,8 @@ HeavyDogCtrlUnit_DispEnergy::HeavyDogCtrlUnit_DispEnergy(HeavyDogVarParam *param
     m_frame = 0;
 #endif
 
-    RpClump *source = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
+    RpClump *source =
+        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, resourceIndex));
     if (source != 0) {
         m_clump = RpClumpClone(source);
     }

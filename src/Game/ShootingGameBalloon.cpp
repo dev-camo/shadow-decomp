@@ -19,7 +19,7 @@
 #include "Game/ShootingGameManagerTask.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -304,7 +304,7 @@ void BalloonGenerator::OnCommand(CharCommand &command) {
 }
 
 extern "C" void fn_8013AEE4(void) {
-    fn_8006B474("SHOOTINGGAMEBALLOON.BIN", 1);
+    RequestResource("SHOOTINGGAMEBALLOON.BIN", REQUEST_BIN);
     ManagerTask::Init();
 }
 

@@ -149,7 +149,7 @@ inline Enemy::Enemy(UnkEnemyKind kind)
     : EnemyParamObjBase(&lbl_805EF6E8), EnemyStatusObjBase(&lbl_805EF6EC),
       EnemyDispObjBase(&lbl_80580F78), EnemyMoveObjBase(&lbl_805EF6F0),
       EnemyCtrlObjBase(&lbl_80580F88), EnemySetObjBase(&lbl_805EF6F4), field_0x1C(kind + 0x99),
-      m_kind(kind), m_resourceKey(static_cast<UnkResourceKey>(RESOURCE_GUN_SOLDIER + kind)),
+      m_kind(kind), m_resourceKey(static_cast<ResourceKey>(RESOURCE_GUN_SOLDIER + kind)),
       field_0x2C(g_gameState.clock.stageFrameCount), field_0x9C(0.0f, 0.0f, 0.0f) {
     field_0x28 =
         Sonicteam::System::Singleton<Unk801A2AF4,
@@ -217,7 +217,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
     fn_8040FA20(&node, position);
     fn_800163F4(data->matrix, &node);
 }
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/TaskManager.h"
 
 BkSoldierBase::BkSoldierBase()
@@ -418,7 +418,7 @@ void BkSoldierBase::fn_801A7FA0() {
 }
 
 void BkSoldierBase::fn_801919C0() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 6);
     u32 motionId = resources->GetMotionId(key, 8);
@@ -853,12 +853,12 @@ BkSoldier::BkSoldier(Task *parent, SetAdapter *owner)
 BkSoldier::~BkSoldier() {}
 
 extern "C" void fn_8018C79C() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_BK_SOLDIER, new ResourceOneFile("enemy/BkSoldierData.one", false));
 }
 
 extern "C" void fn_8018C774() {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_SOLDIER);
+    ResourceManager::Instance()->Remove(RESOURCE_BK_SOLDIER);
 }
 
 void BkSoldier::Create(SetAdapter *owner) {

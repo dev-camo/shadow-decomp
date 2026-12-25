@@ -173,8 +173,8 @@ class EggMecaCtrlUnit_FixLookCharCamera : public EggMecaCtrlUnit,
 CHECK_SIZEOF(EggMecaCtrlUnit_FixLookCharCamera, 0x4C);
 
 /* The canopy and Eggman displays: a copy of the clump that the resource manager has under key
- * 0x16 and resourceIndex, kept at the matrix of NODE_COCKPIT (30) of the boss (behaviour from the
- * bodies; the parameter name is inferred). */
+ * RESOURCE_BOSS and resourceIndex, kept at the matrix of NODE_COCKPIT (30) of the boss (behaviour
+ * from the bodies; the parameter name is inferred). */
 class EggMecaCtrlUnit_DispCanopy : public EggMecaCtrlUnit {
   public:
     EggMecaCtrlUnit_DispCanopy(EggMecaVarParam *param, int resourceIndex);

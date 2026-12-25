@@ -10,8 +10,8 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/GameState.h"
 #include "Game/VehicleModel.h"
-#include "Game/UnkResourceKey.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceKey.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
@@ -487,24 +487,24 @@ UnkBitFlags_80014E04 *WalkerModel::fn_8020E034() {
 }
 
 void WalkerModel::fn_8020DFD0() {
-    fn_8006B50C(0xA, 0);
-    fn_8006B50C(0x2D, 0);
-    fn_8006B50C(0x2A, 0);
-    fn_8006B50C(0x2B, 0);
-    fn_8006B50C(0x2C, 0);
-    fn_8006B50C(0x61, 0);
+    RequestResourceByIndex(0xA, REQUEST_FILE);
+    RequestResourceByIndex(0x2D, REQUEST_FILE);
+    RequestResourceByIndex(0x2A, REQUEST_FILE);
+    RequestResourceByIndex(0x2B, REQUEST_FILE);
+    RequestResourceByIndex(0x2C, REQUEST_FILE);
+    RequestResourceByIndex(0x61, REQUEST_FILE);
 }
 
 void WalkerModel::fn_8020DF48() {
-    fn_8006B50C(0xA, 0);
-    fn_8006B50C(0x6, 0);
-    fn_8006B50C(0x5, 0);
-    fn_8006B50C(0x1C, 0);
-    fn_8006B50C(0x18, 0);
-    fn_8006B50C(0x1B, 0);
-    fn_8006B50C(0x19, 0);
-    fn_8006B50C(0x1A, 0);
-    fn_8006B50C(0x61, 0);
+    RequestResourceByIndex(0xA, REQUEST_FILE);
+    RequestResourceByIndex(0x6, REQUEST_FILE);
+    RequestResourceByIndex(0x5, REQUEST_FILE);
+    RequestResourceByIndex(0x1C, REQUEST_FILE);
+    RequestResourceByIndex(0x18, REQUEST_FILE);
+    RequestResourceByIndex(0x1B, REQUEST_FILE);
+    RequestResourceByIndex(0x19, REQUEST_FILE);
+    RequestResourceByIndex(0x1A, REQUEST_FILE);
+    RequestResourceByIndex(0x61, REQUEST_FILE);
 }
 
 } // namespace Vehicle

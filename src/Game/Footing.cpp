@@ -4,7 +4,7 @@
 #include "Game/Footing.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
@@ -85,7 +85,7 @@ void Footing::UpdateModelMatrix() {
 }
 
 extern "C" void fn_80149360(void) {
-    fn_8006B474("FOOTING.BIN", 1);
+    RequestResource("FOOTING.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8014935C(void) {}

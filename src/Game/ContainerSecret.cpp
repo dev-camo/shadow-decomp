@@ -28,7 +28,7 @@
 #include "Game/fn_801BFC28.h"
 #include "Game/ThrowContainer.h"
 #include "Game/fn_8033E644.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -348,10 +348,10 @@ void ContainerSecret::UpdateMotion(float dt) {
 
 } // namespace Container
 
-/* The descriptor's first hook: adds CONTAINERSECRET.BIN to the resource list (fn_8006B474 with
- * 1). */
+/* The descriptor's first hook: adds CONTAINERSECRET.BIN to the resource requests (RequestResource
+ * with REQUEST_BIN). */
 extern "C" void fn_80278354(void) {
-    fn_8006B474("CONTAINERSECRET.BIN", 1);
+    RequestResource("CONTAINERSECRET.BIN", REQUEST_BIN);
 }
 
 /* The descriptor's second hook: does nothing. */

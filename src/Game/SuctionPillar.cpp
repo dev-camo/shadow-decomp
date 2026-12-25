@@ -9,7 +9,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -186,7 +186,7 @@ void SuctionPillar::OnCommand(CharCommand &command) {
 } // namespace SuctionPillar
 
 extern "C" void fn_80304120(void) {
-    fn_8006B474(s_modelFile, 1);
+    RequestResource(s_modelFile, REQUEST_BIN);
 }
 
 extern "C" void fn_8030411C(void) {}

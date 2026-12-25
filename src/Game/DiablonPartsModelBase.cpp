@@ -7,7 +7,7 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_8003A840.h"
 #include "Game/ClumpUtility.h"
@@ -195,7 +195,7 @@ void UnkDiablonModel_802DB4D0::Update() {
  * attribute selects world 4. A missing resource leaves the model without a clump; the clone itself
  * is not checked. */
 void UnkDiablonModel_802DB4D0::CreateClump(const UnkDiablonModelDesc_80501B38 *desc) {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
     m_clump = static_cast<RpClump *>(resources->GetData(m_diablon->field_0x84, desc->field_0x0));
     if (m_clump != 0) {
@@ -268,7 +268,7 @@ void UnkDiablonModel_802DB4D0::UpdateTransform() {
  * itself on null input), and stMtnCreatePlayWork returns null when the motion data is missing, so
  * the clump and the motion resource must then exist. The allocations are not checked. */
 void UnkDiablonModel_802DB4D0::CreateMotion(const UnkDiablonModelDesc_80501B38 *desc) {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     m_motionBase = resources->GetMotionId(m_diablon->field_0x84, 0xC) - 1;
     m_motionCount = desc->motionCount;
     m_motions = desc->motions;

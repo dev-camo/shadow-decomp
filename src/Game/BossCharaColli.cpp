@@ -9,7 +9,7 @@
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
 #include "Game/GameState.h"
 #include "Game/UnkPtrList_80028B30.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
@@ -20,8 +20,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-/* The boss's resource is registered under key 0x16 (for example by HeavyDog0410's descriptor
- * hook). */
+/* The boss's resource is registered under key RESOURCE_BOSS (for example by HeavyDog0410's
+ * descriptor hook). */
 UnkBossCharaColliImpl_8017956C::UnkBossCharaColliImpl_8017956C(BossVarParam *param)
     : m_param(param), field_0x14(1) {
     if (m_param->m_charInfo.get() != 0 && m_param->field_0x3C != 0) {
@@ -36,8 +36,8 @@ UnkBossCharaColliImpl_8017956C::UnkBossCharaColliImpl_8017956C(BossVarParam *par
                                                m_param->field_0x3C, record->field_0x8, 0);
                 }
                 if (record->field_0x4 != -1) {
-                    void *collision = UnkResourceManager_800122D4::Instance()->GetData(
-                        RESOURCE_BOSS, record->field_0x4);
+                    void *collision =
+                        ResourceManager::Instance()->GetData(RESOURCE_BOSS, record->field_0x4);
                     probe = world->fn_800C7F7C(m_param->m_charInfo, collision, m_param->field_0x3C,
                                                record->field_0x8, 0);
                 }

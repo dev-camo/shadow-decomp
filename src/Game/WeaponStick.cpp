@@ -12,11 +12,11 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Task.h"
-#include "Game/UnkResourceKey.h"
+#include "Game/ResourceKey.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -207,7 +207,7 @@ void Stick::UpdateLine() {
     DEFINE_STICK_1PART_MODELS(Res0);                                                               \
     void Initialize() {                                                                            \
         printf("%s::Initialize\n", s_name);                                                        \
-        fn_8006B50C(Res0, 0);                                                                      \
+        RequestResourceByIndex(Res0, REQUEST_FILE);                                                \
         fn_8005B760(WeaponKind);                                                                   \
     }                                                                                              \
     DEFINE_STICK_COMMON_FINALIZE()                                                                 \
@@ -228,7 +228,7 @@ void Stick::UpdateLine() {
     DEFINE_STICK_1PART_MODELS(Res0);                                                               \
     void Initialize() {                                                                            \
         printf("%s::Initialize\n", s_name);                                                        \
-        fn_8006B50C(Res0, 0);                                                                      \
+        RequestResourceByIndex(Res0, REQUEST_FILE);                                                \
         fn_8005B760(WeaponKind);                                                                   \
     }                                                                                              \
     DEFINE_STICK_COMMON_FINALIZE()                                                                 \
@@ -249,8 +249,8 @@ void Stick::UpdateLine() {
     DEFINE_STICK_2PART_MODELS(Res0, Res1);                                                         \
     void Initialize() {                                                                            \
         printf("%s::Initialize\n", s_name);                                                        \
-        fn_8006B50C(Res0, 0);                                                                      \
-        fn_8006B50C(Res1, 0);                                                                      \
+        RequestResourceByIndex(Res0, REQUEST_FILE);                                                \
+        RequestResourceByIndex(Res1, REQUEST_FILE);                                                \
         fn_8005B760(WeaponKind);                                                                   \
     }                                                                                              \
     DEFINE_STICK_COMMON_FINALIZE()                                                                 \

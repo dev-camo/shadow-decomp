@@ -15,10 +15,11 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_800CB69C.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/MotionControl.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -42,7 +43,7 @@ BreakableOrnament::BreakableOrnament(Task *parent, SetAdapter *owner, const char
     m_loadedModelIndex = m_modelIndex;
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, fileName);
     m_resource = static_cast<UnkResource_80012700 *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, fileName));
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, fileName));
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_modelIndex)) {
         MarkError();
         Deactivate();
@@ -359,9 +360,8 @@ void BreakableOrnament::StartCrashEffect() {
         const UnkCrashEntry_802086C0 *entry = m_crashInfo->fn_802086C0();
 
         if (entry != 0) {
-            RpClump *clump =
-                static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                    RESOURCE_STAGE_GADGET, entry->fileName));
+            RpClump *clump = static_cast<RpClump *>(
+                ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
 
             if (clump != 0) {
                 UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
@@ -468,7 +468,7 @@ bool BreakableOrnament::IsFinished() {
 } // namespace ArtWork
 
 extern "C" void fn_800E3FDC(void) {
-    fn_8006B474("ARTISTGADGET.BIN", 1);
+    RequestResource("ARTISTGADGET.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_800E3FD8(void) {}
@@ -480,7 +480,7 @@ extern "C" void fn_800E3F78(SetAdapter *owner) {
 }
 
 extern "C" void fn_800E3F4C(void) {
-    fn_8006B474("ARTGADGETZONE.BIN", 1);
+    RequestResource("ARTGADGETZONE.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_800E3F48(void) {}

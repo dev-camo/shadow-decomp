@@ -4,7 +4,7 @@
 #include "Game/BASwitch.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 
 static const char *s_modelFile = "BASHIELD.BIN";
@@ -161,7 +161,7 @@ void BAShield::CreateTarget() {
 }
 
 void BAShield::Initialize() {
-    fn_8006B474(s_modelFile, 1);
+    RequestResource(s_modelFile, REQUEST_BIN);
 }
 
 void BAShield::Finalize() {}

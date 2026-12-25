@@ -91,7 +91,7 @@
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/UnkRegistry_801DE414.h"
 #include "Game/CLIGHT.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/AudioLoopManager.h"
 #include "Game/AudioManager.h"
@@ -135,7 +135,7 @@ extern "C" void fn_801E59C4(void) {
     UnkManagerSingleton_800522A8::Instance();
     MissionManager::Instance();
     SetManager::Instance();
-    UnkResourceManager_800122D4::Instance();
+    ResourceManager::Instance();
     UnkPtrListPoolSingleton_80028B30::Instance();
     UnkAttackListPoolSingleton::Instance();
     UnkProbeHitPool::Instance();

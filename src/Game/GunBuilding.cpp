@@ -13,9 +13,10 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/fn_80169BB0.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -142,7 +143,7 @@ void GunBuilding::ShowBreakEffect() {
         UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(2);
 
         if (entry != 0) {
-            UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+            ResourceManager *resources = ResourceManager::Instance();
             UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
             effect.field_0x34 = 1.5f;
@@ -156,7 +157,7 @@ void GunBuilding::ShowBreakEffect() {
 }
 
 extern "C" void fn_8032ADBC(void) {
-    fn_8006B474("GUNBUILDING.BIN", 1);
+    RequestResource("GUNBUILDING.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8032ADB8(void) {}

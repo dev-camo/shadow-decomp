@@ -3,7 +3,7 @@
 #include "Game/EggLastMechTask.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/TaskManager.h"
 
 GadgetTypeInfo lbl_8055A7F8 = {
@@ -28,15 +28,14 @@ namespace EggLastMech {
 /* The gadget's load hook: registers the boss's data file under RESOURCE_BOSS and loads the 2D
  * slot display project. */
 void EggLastMechTask::Initialize() {
-    UnkResourceManager_800122D4::Instance()->Register(RESOURCE_BOSS,
-                                                      new ResourceOneFile(s_dataFile, false));
+    ResourceManager::Instance()->Register(RESOURCE_BOSS, new ResourceOneFile(s_dataFile, false));
     EggLastMechSlotDisp2D::LoadProject();
 }
 
 /* The gadget's unload hook. */
 void EggLastMechTask::Finalize() {
     EggLastMechSlotDisp2D::UnloadProject();
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BOSS);
+    ResourceManager::Instance()->Remove(RESOURCE_BOSS);
 }
 
 /* Allocates the task under task root 14 and constructs it when the allocation succeeds. */

@@ -18,7 +18,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkMotionEventPayload_802A5A20.h"
 #include "Game/UnkObject_800BB74C.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -58,7 +58,7 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
     m_blackDoomParam->m_alterEgos[m_slot].field_0x8 = m_blackDoomParam->m_charInfo->m_position;
     m_blackDoomParam->m_alterEgos[m_slot].field_0x14 = m_blackDoomParam->m_charInfo->m_rotation.y;
 
-    RpClump *source = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
+    RpClump *source = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
         RESOURCE_BOSS, m_blackDoomParam->field_0x4->field_0x0));
     m_clump = 0;
     if (source != 0) {
@@ -71,7 +71,7 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
             m_materialParam->lightNum = 12;
             SetClumpMaterialParam(m_clump, m_materialParam);
         }
-        unsigned int boneId = UnkResourceManager_800122D4::Instance()->GetBoneId(
+        unsigned int boneId = ResourceManager::Instance()->GetBoneId(
             RESOURCE_BOSS, m_blackDoomParam->field_0x4->field_0x4);
         field_0x1C = stMtnCreatePlayWork(boneId, 1);
     }

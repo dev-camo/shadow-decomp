@@ -24,11 +24,11 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/GiMissionTarget.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
 #include "Game/TaskManager.h"
@@ -151,7 +151,7 @@ static inline u32 GetDamageLevel(float health) {
 const char *PowerDeviceNaked::s_name = "PowerDeviceNaked";
 
 extern "C" void fn_800D49B8(void) {
-    fn_8006B474("POWERDEVICENAKED.BIN", 1);
+    RequestResource("POWERDEVICENAKED.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_800D49B4(void) {}
@@ -200,9 +200,8 @@ void PowerDeviceNaked::UpdateBody(float dt) {
 
             UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-            effect.field_0x44 =
-                static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                    RESOURCE_STAGE_GADGET, "CN0402POWERDIVICEBRK.DFF"));
+            effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+                RESOURCE_STAGE_GADGET, "CN0402POWERDIVICEBRK.DFF"));
             effect.field_0x40 = m_charInfo->m_position.y;
             effect.field_0x34 = 1.5f;
             effect.field_0x4A = 0;

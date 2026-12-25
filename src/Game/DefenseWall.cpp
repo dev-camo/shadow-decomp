@@ -12,10 +12,11 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -191,7 +192,7 @@ void SetDefenseWall::SetupProbe() {
 }
 
 void SetDefenseWall::StartCrashEffect() {
-    UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
+    ResourceManager *manager = ResourceManager::Instance();
     UnkResource_80012700 *resource = static_cast<UnkResource_80012700 *>(
         manager->GetData(RESOURCE_STAGE_GADGET, "CONCRETEDOOR.BIN"));
     boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> crashInfo =
@@ -231,7 +232,7 @@ void SetDefenseWall::OnCollision(ColliDetectArgs &args) {
 } // namespace DefenseWall
 
 extern "C" void fn_80229764(void) {
-    fn_8006B474("CONCRETEDOOR.BIN", 1);
+    RequestResource("CONCRETEDOOR.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80229760(void) {}

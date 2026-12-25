@@ -1,12 +1,12 @@
 /* HeavyDog0410 (class name from RTTI; the gadget's descriptor is "HEAVY_DOG_0410"): the boss task
- * of a Heavy Dog battle. Its Init sets up the variables and hands thirty control units to them.
- * The descriptor's first hook registers the boss resource file "enemy/boss/HeavyDog0410One.one"
- * under key 0x16 and fetches the launcher, the second releases both (behaviour inferred). The
+ * of a Heavy Dog battle. Its Init sets up the variables and hands thirty control units to them. The
+ * descriptor's first hook registers the boss resource file "enemy/boss/HeavyDog0410One.one" under
+ * key RESOURCE_BOSS and fetches the launcher, the second releases both (behaviour inferred). The
  * linker keeps this file's copies of the inline constructors and destructors of the variables and
- * of HeavyDog0410CtrlUnit (the base of the boss's own control units), of the inline constructors
- * of the task and of four of the units Init creates, and of HeavyDog0410CtrlUnit's vtable. File
- * name inferred from the class. Method names marked "(name inferred)" are not original. Definitions
- * are in reverse address order (deferred inlining emits functions last-defined first). */
+ * of HeavyDog0410CtrlUnit (the base of the boss's own control units), of the inline constructors of
+ * the task and of four of the units Init creates, and of HeavyDog0410CtrlUnit's vtable. File name
+ * inferred from the class. Method names marked "(name inferred)" are not original. Definitions are
+ * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/BossCtrl.h"
 #include "Game/BossCtrlUnit.h"
 #include "Game/EffectLauncher.h"
@@ -18,7 +18,7 @@
 #include "Game/PJSLauncher.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkActor_800740E4.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkSoundManagerUser.h"
 #include "Game/UnkSphere_80035CEC.h"
 #include "Game/fn_8040_vector_types.h"
@@ -26,13 +26,13 @@
 #include "boost/shared_ptr.hpp"
 
 extern "C" void fn_8024F218(void) {
-    UnkResourceManager_800122D4::Instance()->Register(
+    ResourceManager::Instance()->Register(
         RESOURCE_BOSS, new ResourceOneFile("enemy/boss/HeavyDog0410One.one", false));
     lbl_805F0240 = fn_801D2CA4(3);
 }
 
 extern "C" void fn_8024F1E8(void) {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BOSS);
+    ResourceManager::Instance()->Remove(RESOURCE_BOSS);
     lbl_805F0240.reset();
 }
 

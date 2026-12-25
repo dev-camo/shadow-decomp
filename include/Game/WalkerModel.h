@@ -35,8 +35,9 @@ class WalkerModel {
     /* 0x8020E2E0. */
     ~WalkerModel();
 
-    /* 0x8020DF48 and 0x8020DFD0: add resource numbers to the resource list (fn_8006B50C), nine
-     * and six of them. Neither reads an object, so both are declared static (inferred). */
+    /* 0x8020DF48 and 0x8020DFD0: add resource numbers to the resource requests
+     * (RequestResourceByIndex), nine and six of them. Neither reads an object, so both are declared
+     * static (inferred). */
     static void fn_8020DF48();
     static void fn_8020DFD0();
 

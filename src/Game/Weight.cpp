@@ -19,7 +19,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -398,7 +398,7 @@ void Weight::OnAttack(AttackCallbackParam &param) {
 } // namespace Weight
 
 extern "C" void fn_8012AC28(void) {
-    fn_8006B474("WEIGHT.BIN", 1);
+    RequestResource("WEIGHT.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8012AC24(void) {}

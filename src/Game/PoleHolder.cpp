@@ -19,11 +19,11 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/MotionRange.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
@@ -162,9 +162,8 @@ void FallingStoneHard::UpdateAttachments() {
 void FallingStoneHard::Break() {
     UnkEffectParams_8015F0B8 breakEffect(m_charInfo, 0);
 
-    breakEffect.field_0x44 =
-        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-            RESOURCE_STAGE_GADGET, "CN0000ROLLOBJECTHEADBRK.DFF"));
+    breakEffect.field_0x44 = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "CN0000ROLLOBJECTHEADBRK.DFF"));
     breakEffect.field_0x34 = 1.0f;
     breakEffect.field_0x54 = 1;
 
@@ -272,9 +271,8 @@ void FallingStoneSoft::UpdateAttachments() {}
 void FallingStoneSoft::Break() {
     UnkEffectParams_8015F0B8 breakEffect(m_charInfo, 0);
 
-    breakEffect.field_0x44 =
-        static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-            RESOURCE_STAGE_GADGET, "CN0000ROLLOBJECTNMLBRK.DFF"));
+    breakEffect.field_0x44 = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "CN0000ROLLOBJECTNMLBRK.DFF"));
     breakEffect.field_0x34 = 1.0f;
     breakEffect.field_0x54 = 1;
     breakEffect.field_0x4A = 0;
@@ -550,8 +548,8 @@ void StonePole::Fall() {
 
 void StonePole::CreateCollision() {
     if (m_collision.get() == 0) {
-        void *collision = UnkResourceManager_800122D4::Instance()->GetData(
-            RESOURCE_STAGE_GADGET, "CN0000ROLLOBJECTNML.CCL");
+        void *collision =
+            ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "CN0000ROLLOBJECTNML.CCL");
 
         m_collision = WorldSingleton::Instance()->fn_800C86A8(
             collision, m_charInfo->m_position, m_charInfo->m_rotation, 1, 7, 0, lbl_805EE698);
@@ -695,7 +693,7 @@ PoleHolder::PoleHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 PoleHolder::~PoleHolder() {}
 
 extern "C" void fn_800D7E88(void) {
-    fn_8006B474("STONEPOLE.BIN", 1);
+    RequestResource("STONEPOLE.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_800D7E84(void) {}

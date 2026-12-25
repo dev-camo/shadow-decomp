@@ -14,7 +14,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/MotionControl.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -304,10 +304,10 @@ static const char *fn_802566F8(UnkParamCursor_800CBC20 *cursor) {
     return 0;
 }
 
-/* The descriptor's first hook: passes "BASEDOOR.BIN" and 1 to fn_8006B474. Its signature is
+/* The descriptor's first hook: requests BASEDOOR.BIN (RequestResource). Its signature is
  * inferred from the descriptor's hook type (GadgetTypeInfo::initialize). */
 extern "C" void fn_802566CC(void) {
-    fn_8006B474("BASEDOOR.BIN", 1);
+    RequestResource("BASEDOOR.BIN", REQUEST_BIN);
 }
 
 /* The descriptor's second hook, an empty function (only blr). Its signature is inferred: an empty

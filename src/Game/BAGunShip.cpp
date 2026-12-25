@@ -21,12 +21,12 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80221BA8.h"
 #include "Game/MotionControl.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
@@ -389,7 +389,7 @@ void BAGunShip::OnAttack(AttackCallbackParam &param) {
 
 void BAGunShip::StartCrashEffect() {
     RpClump *clump = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, s_crashFile));
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, s_crashFile));
 
     if (clump != 0) {
         Vector3 angles(0.0f, 0.0f, 0.0f);
@@ -443,7 +443,7 @@ float BAGunShip::Shoot() {
 } // namespace BAGunShip
 
 extern "C" void fn_802FE2A8(void) {
-    fn_8006B474(s_modelFile, 1);
+    RequestResource(s_modelFile, REQUEST_BIN);
 }
 
 extern "C" void fn_802FE2A4(void) {}

@@ -23,7 +23,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -115,7 +115,7 @@ void ElecBar::DestroyBars() {
 }
 
 extern "C" void fn_80152434(void) {
-    fn_8006B474("BAR.BIN", 1);
+    RequestResource("BAR.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_80152430(void) {}

@@ -6,7 +6,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/ClumpUtility.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
@@ -58,7 +58,7 @@ class UnkMotionSubImpl_8034FBFC {
 UnkMotionSubImpl_8034FBFC::UnkMotionSubImpl_8034FBFC(const boost::shared_ptr<PlayerBase> &owner,
                                                      int variant)
     : m_owner(owner) {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     int key = m_owner->fn_80078C4C();
     const UnkMotionSubModel_80511C20 *model = lbl_80511C20[variant];
     for (int i = 0; i < 3; model++, i++) {

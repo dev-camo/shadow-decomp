@@ -11,7 +11,7 @@
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLaserBase.h"
 #include "Game/fn_8005E418.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -130,9 +130,9 @@ void LaserRifle::PlayShotEffects() {
 
 void LaserRifle::Initialize() {
     std::printf("%s::Initialize\n", s_name);
-    fn_8006B50C(0x3E, 0);
-    fn_8006B50C(0x3F, 0);
-    fn_8006B50C(0x40, 0);
+    RequestResourceByIndex(0x3E, REQUEST_FILE);
+    RequestResourceByIndex(0x3F, REQUEST_FILE);
+    RequestResourceByIndex(0x40, REQUEST_FILE);
     fn_80051CC8(kLaserRifleKind);
     fn_8005B760(kLaserRifleKind);
 }

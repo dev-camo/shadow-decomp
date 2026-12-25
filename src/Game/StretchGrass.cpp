@@ -26,13 +26,13 @@
 #include "Game/PlayerCommands.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ClumpUtility.h"
 #include "Game/RpAtomicMCC.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -186,12 +186,12 @@ SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
     m_layer = fn_8004DFB0(UnkLayerManager_80046178::Instance()->GetLevel(2), s_layerName);
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&SetStretchGrass::OnDraw, this, _1));
 
-    m_clump = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-        RESOURCE_STAGE_GADGET, "JG0404STRETCH.DFF"));
-    m_clumpOne = static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-        RESOURCE_STAGE_GADGET, "JG0404STRETCHONE.DFF"));
-    m_animation = static_cast<RpDMorphAnimation *>(UnkResourceManager_800122D4::Instance()->GetData(
-        RESOURCE_STAGE_GADGET, "JG0404STRETCH.DMA"));
+    m_clump = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "JG0404STRETCH.DFF"));
+    m_clumpOne = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "JG0404STRETCHONE.DFF"));
+    m_animation = static_cast<RpDMorphAnimation *>(
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "JG0404STRETCH.DMA"));
     m_drawState = &m_state;
     m_drawStretch = 0.0f;
     objRpClumpForAllGeometrysToIgnoreLights(m_clump);
@@ -399,9 +399,9 @@ void SetStretchGrass::OnCommand(CharCommand &command) {
 /* The descriptor's first hook: lists the three resource files for loading and clears
  * s_activeState. */
 extern "C" void fn_8014BD6C(void) {
-    fn_8006B474("JG0404STRETCH.DFF", 0);
-    fn_8006B474("JG0404STRETCHONE.DFF", 0);
-    fn_8006B474("JG0404STRETCH.DMA", 0);
+    RequestResource("JG0404STRETCH.DFF", REQUEST_FILE);
+    RequestResource("JG0404STRETCHONE.DFF", REQUEST_FILE);
+    RequestResource("JG0404STRETCH.DMA", REQUEST_FILE);
     s_activeState = 0;
 }
 

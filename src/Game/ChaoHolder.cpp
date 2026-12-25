@@ -23,7 +23,7 @@
 #include "Game/GiMissionTarget.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
@@ -487,8 +487,8 @@ ChaoHolder::ChaoHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 ChaoHolder::~ChaoHolder() {}
 
 extern "C" void fn_8012DE94(void) {
-    fn_8006B474("CHAO.BIN", 1);
-    fn_8006B474("CHEEZ.BIN", 1);
+    RequestResource("CHAO.BIN", REQUEST_BIN);
+    RequestResource("CHEEZ.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8012DE90(void) {}

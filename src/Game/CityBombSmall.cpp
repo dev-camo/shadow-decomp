@@ -19,10 +19,11 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_800CB69C.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80074194.h"
@@ -100,7 +101,7 @@ CityBombSmall::CityBombSmall(Task *parent, SetAdapter *owner)
 CityBombSmall::~CityBombSmall() {}
 
 extern "C" void fn_802F5340(void) {
-    fn_8006B474("CITYBOMBSMALL.BIN", 1);
+    RequestResource("CITYBOMBSMALL.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_802F533C(void) {}
@@ -168,9 +169,8 @@ void CityBombSmall::UpdateBody(float dt) {
 
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
             UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(1000);
-            parameters.field_0x44 =
-                static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                    RESOURCE_STAGE_GADGET, entry->fileName));
+            parameters.field_0x44 = static_cast<RpClump *>(
+                ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, entry->fileName));
             parameters.field_0x40 = m_charInfo->m_position.y;
             parameters.field_0x34 = 1.0f;
             parameters.field_0x4A = 0;

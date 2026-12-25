@@ -27,123 +27,124 @@
 #include "rw/rtdict.h"
 #include "rw/rwcore.h"
 
-/* The callbacks are defined before the constructor: this file's functions are emitted in reverse
- * order, and the game has them right after the constructor and its string copies (USA
- * 0x80014DAC). */
-void fn_80014DE4(void *data) {
+/* The callbacks (names inferred). They are defined before the constructor: this file's functions
+ * are emitted in reverse order, and the game has them right after the constructor and its string
+ * copies (USA (GUPE8P) 0x80014DAC). */
+static void FreeBoneData(void *data) {
     FreeMemory(data);
 }
 
-void fn_80014DC4(void *data) {
+static void FreeMotionData(void *data) {
     FreeMemory(data);
 }
 
-void fn_80014DAC(void *user) {
+static void OnArchiveRead(void *user) {
     if (user != NULL) {
-        *static_cast<UnkArchiveRead_80014DAC *>(user)->state = 2;
+        *static_cast<ResourceOneFile::ReadParam *>(user)->state = Resource::LOAD_READ;
     }
 }
 
 ResourceOneFile::ResourceOneFile(const char *name, bool asynchronous) {
-    field_0x20.file = 0;
-    field_0x20.state = 0;
-    field_0x8 = name;
-    field_0x4 = 0;
-    field_0x1C.Clear();
+    m_readParam.file = NULL;
+    m_readParam.state = NULL;
+    m_fileName = name;
+    m_state = LOAD_NOT_STARTED;
+    m_flags.Clear();
     if (asynchronous) {
-        field_0x1C.Set(0);
+        m_flags.Set(FLAG_ASYNCHRONOUS);
     }
 }
 
 /* Destroys only the name: the records stay allocated unless UnloadFiles ran first. */
 ResourceOneFile::~ResourceOneFile() {}
 
-/* State 0 loads the archive: at once, or (flag 0) by starting a read that fn_80014DAC moves to
- * state 2, where the records are filled. Both paths delete the file object right after they
- * used it; the asynchronous one does so while the read it started is queued, and state 2 later
- * loads from field_0x20.file and deletes it again (behaviour as in the game's code). */
+/* LOAD_NOT_STARTED loads the archive: at once, or (FLAG_ASYNCHRONOUS) by starting a read that
+ * OnArchiveRead moves to LOAD_READ, where the records are filled. Both paths delete the file object
+ * right after they used it; the asynchronous one does so while the read it started is queued, and
+ * LOAD_READ later loads from m_readParam.file and deletes it again (behaviour as in the game's
+ * code). */
 void ResourceOneFile::Read() {
-    switch (field_0x4) {
-    case 0:
-        if (!field_0x1C.Test(0)) {
-            TOneFile *file = new TOneFile(field_0x8.c_str(), NULL);
+    switch (m_state) {
+    case LOAD_NOT_STARTED:
+        if (!m_flags.Test(FLAG_ASYNCHRONOUS)) {
+            TOneFile *file = new TOneFile(m_fileName.c_str(), NULL);
             if (file != NULL) {
                 LoadFiles(file);
                 delete file;
             }
-            field_0x4 = 3;
+            m_state = LOAD_FINISHED;
         } else {
             TOneFile *file = new TOneFile(NULL, NULL);
             if (file != NULL) {
-                field_0x20.file = file;
-                field_0x20.state = &field_0x4;
-                const char *name = field_0x8.c_str();
-                if (file->LoadOneFileAsync(name, fn_80014DAC, &field_0x20, 0, 0)) {
-                    field_0x4 = 1;
+                m_readParam.file = file;
+                m_readParam.state = &m_state;
+                const char *name = m_fileName.c_str();
+                if (file->LoadOneFileAsync(name, OnArchiveRead, &m_readParam, 0, 0)) {
+                    m_state = LOAD_READING;
                     fn_8025D1C4(InitManagerSingleton::Instance(), this, 0, "ResourceOneFile");
                 } else {
-                    field_0x4 = 4;
+                    m_state = LOAD_FAILED;
                 }
                 delete file;
             } else {
-                field_0x4 = 4;
+                m_state = LOAD_FAILED;
             }
         }
         break;
-    case 2:
-        if (field_0x20.file != NULL) {
-            LoadFiles(field_0x20.file);
-            delete field_0x20.file;
-            field_0x20.file = NULL;
-            field_0x20.state = NULL;
-            field_0x4 = 3;
+    case LOAD_READ:
+        if (m_readParam.file != NULL) {
+            LoadFiles(m_readParam.file);
+            delete m_readParam.file;
+            m_readParam.file = NULL;
+            m_readParam.state = NULL;
+            m_state = LOAD_FINISHED;
             fn_8025D144(InitManagerSingleton::Instance(), this);
         }
         break;
-    case 3:
+    case LOAD_FINISHED:
         break;
     }
 }
 
-void ResourceOneFile::UnkSlot2() {
+void ResourceOneFile::Release() {
     UnloadFiles();
 }
 
-int ResourceOneFile::UnkSlot3() {
-    return field_0x4;
+Resource::LoadState ResourceOneFile::GetLoadState() {
+    return m_state;
 }
 
 void *ResourceOneFile::GetData(int index) {
-    if (field_0x14 != NULL) {
-        if (field_0x14[index - 2].type == UnkResourceOneFileRecord::TYPE_PTB_CCL) {
-            return field_0x14[index - 2].table->field_0x14;
+    if (m_records != NULL) {
+        if (m_records[index - 2].type == Record::TYPE_PTB_CCL) {
+            return m_records[index - 2].table->field_0x14;
         }
-        if (field_0x14[index - 2].type == UnkResourceOneFileRecord::TYPE_ADB) {
-            return field_0x14[index - 2].node;
+        if (m_records[index - 2].type == Record::TYPE_ADB) {
+            return m_records[index - 2].node;
         }
-        return field_0x14[index - 2].data;
+        return m_records[index - 2].data;
     }
     return NULL;
 }
 
 void *ResourceOneFile::GetData(const char *name) {
-    for (int i = field_0x18 - 1; i >= 0; i--) {
-        if (strcmp(field_0x14[i].name, name) == 0) {
-            if (field_0x14[i].type == UnkResourceOneFileRecord::TYPE_PTB_CCL) {
-                return field_0x14[i].table->field_0x14;
+    for (int i = m_recordCount - 1; i >= 0; i--) {
+        if (strcmp(m_records[i].name, name) == 0) {
+            if (m_records[i].type == Record::TYPE_PTB_CCL) {
+                return m_records[i].table->field_0x14;
             }
-            if (field_0x14[i].type == UnkResourceOneFileRecord::TYPE_ADB) {
-                return field_0x14[i].node;
+            if (m_records[i].type == Record::TYPE_ADB) {
+                return m_records[i].node;
             }
-            return field_0x14[i].data;
+            return m_records[i].data;
         }
     }
     return NULL;
 }
 
-int ResourceOneFile::UnkSlot12(const char *name) {
-    for (int i = field_0x18 - 1; i >= 0; i--) {
-        if (strcmp(field_0x14[i].name, name) == 0) {
+int ResourceOneFile::GetIndex(const char *name) {
+    for (int i = m_recordCount - 1; i >= 0; i--) {
+        if (strcmp(m_records[i].name, name) == 0) {
             return i + 2;
         }
     }
@@ -152,16 +153,16 @@ int ResourceOneFile::UnkSlot12(const char *name) {
 
 unsigned int ResourceOneFile::GetBoneId(int index) {
     int i = index - 2;
-    if (field_0x14 != NULL && field_0x14[i].type == UnkResourceOneFileRecord::TYPE_BON_BOP) {
-        return field_0x14[i].boneId;
+    if (m_records != NULL && m_records[i].type == Record::TYPE_BON_BOP) {
+        return m_records[i].boneId;
     }
     return 0;
 }
 
 unsigned int ResourceOneFile::GetBoneId(const char *name) {
-    for (int i = field_0x18 - 1; i >= 0; i--) {
-        if (strcmp(field_0x14[i].name, name) == 0) {
-            return field_0x14[i].boneId;
+    for (int i = m_recordCount - 1; i >= 0; i--) {
+        if (strcmp(m_records[i].name, name) == 0) {
+            return m_records[i].boneId;
         }
     }
     return 0;
@@ -169,16 +170,16 @@ unsigned int ResourceOneFile::GetBoneId(const char *name) {
 
 unsigned int ResourceOneFile::GetMotionId(int index) {
     int i = index - 2;
-    if (field_0x14 != NULL && field_0x14[i].type == UnkResourceOneFileRecord::TYPE_MTN_MTP) {
-        return field_0x14[i].motionId;
+    if (m_records != NULL && m_records[i].type == Record::TYPE_MTN_MTP) {
+        return m_records[i].motionId;
     }
     return 0;
 }
 
 unsigned int ResourceOneFile::GetMotionId(const char *name) {
-    for (int i = field_0x18 - 1; i >= 0; i--) {
-        if (strcmp(field_0x14[i].name, name) == 0) {
-            return field_0x14[i].motionId;
+    for (int i = m_recordCount - 1; i >= 0; i--) {
+        if (strcmp(m_records[i].name, name) == 0) {
+            return m_records[i].motionId;
         }
     }
     return 0;
@@ -186,17 +187,17 @@ unsigned int ResourceOneFile::GetMotionId(const char *name) {
 
 void *ResourceOneFile::GetCameraMotion(int index) {
     int i = index - 2;
-    if (field_0x14 != NULL && field_0x14[i].data != NULL) {
-        return fn_80011CE8(static_cast<UnkCameraResource_80011CE8 *>(field_0x14[i].data), 2);
+    if (m_records != NULL && m_records[i].data != NULL) {
+        return fn_80011CE8(static_cast<UnkCameraResource_80011CE8 *>(m_records[i].data), 2);
     }
     return NULL;
 }
 
 /* A record with that name but no data does not end the search. */
 void *ResourceOneFile::GetCameraMotion(const char *name) {
-    for (int i = field_0x18 - 1; i >= 0; i--) {
-        if (strcmp(field_0x14[i].name, name) == 0) {
-            void *data = field_0x14[i].data;
+    for (int i = m_recordCount - 1; i >= 0; i--) {
+        if (strcmp(m_records[i].name, name) == 0) {
+            void *data = m_records[i].data;
             if (data != NULL) {
                 return fn_80011CE8(static_cast<UnkCameraResource_80011CE8 *>(data), 2);
             }
@@ -205,17 +206,17 @@ void *ResourceOneFile::GetCameraMotion(const char *name) {
     return NULL;
 }
 
-u32 ResourceOneFile::UnkSlot13(int index) {
-    if (field_0x14 != NULL) {
-        return field_0x14[index - 2].size;
+u32 ResourceOneFile::GetDataSize(int index) {
+    if (m_records != NULL) {
+        return m_records[index - 2].size;
     }
     return 0;
 }
 
-u32 ResourceOneFile::UnkSlot14(const char *name) {
-    for (int i = field_0x18 - 1; i >= 0; i--) {
-        if (strcmp(field_0x14[i].name, name) == 0) {
-            return field_0x14[i].size;
+u32 ResourceOneFile::GetDataSize(const char *name) {
+    for (int i = m_recordCount - 1; i >= 0; i--) {
+        if (strcmp(m_records[i].name, name) == 0) {
+            return m_records[i].size;
         }
     }
     return 0;
@@ -233,13 +234,13 @@ bool ResourceOneFile::LoadFiles(TOneFile *file) {
     if (!file->Exist()) {
         return false;
     }
-    field_0x18 = header->entryCount;
-    if (field_0x18 <= 0) {
+    m_recordCount = header->entryCount;
+    if (m_recordCount <= 0) {
         return false;
     }
-    field_0x14 = new UnkResourceOneFileRecord[field_0x18];
+    m_records = new Record[m_recordCount];
 
-    for (int i = 0; i < field_0x18; i++) {
+    for (int i = 0; i < m_recordCount; i++) {
         index = i + 2;
         entry = file->GetEntry(index);
         if (entry != NULL && nFileName::CheckFileExt(entry->name, ".TXD")) {
@@ -247,153 +248,153 @@ bool ResourceOneFile::LoadFiles(TOneFile *file) {
             if (textures != NULL) {
                 RwTexDictionarySetCurrent(textures);
                 fn_80039618(UnkObjectSingleton_80014534::Instance(), textures, 6);
-                field_0x14[i].data = textures;
-                field_0x14[i].type = UnkResourceOneFileRecord::TYPE_TXD;
-                field_0x14[i].size = entry->size;
+                m_records[i].data = textures;
+                m_records[i].type = Record::TYPE_TXD;
+                m_records[i].size = entry->size;
                 break;
             }
         }
     }
 
-    for (int i = 0; i < field_0x18; i++) {
+    for (int i = 0; i < m_recordCount; i++) {
         index = i + 2;
         entry = file->GetEntry(index);
         if (entry == NULL) {
             continue;
         }
-        memset(field_0x14[i].name, 0, sizeof(field_0x14[i].name));
-        strncpy(field_0x14[i].name, entry->name, sizeof(field_0x14[i].name) - 1);
+        memset(m_records[i].name, 0, sizeof(m_records[i].name));
+        strncpy(m_records[i].name, entry->name, sizeof(m_records[i].name) - 1);
 
         if (nFileName::CheckFileExt(entry->name, ".DFF")) {
-            field_0x14[i].data = file->OneFileLoadClump(index, NULL, NULL);
-            field_0x14[i].type = UnkResourceOneFileRecord::TYPE_DFF;
-            field_0x14[i].size = entry->size;
+            m_records[i].data = file->OneFileLoadClump(index, NULL, NULL);
+            m_records[i].type = Record::TYPE_DFF;
+            m_records[i].size = entry->size;
             UnkVertexFormatsSingleton_800144C8::Instance()->AttachToClump(
-                static_cast<RpClump *>(field_0x14[i].data), 0);
-            ReduceClumpEnvMapCoefficients(static_cast<RpClump *>(field_0x14[i].data));
+                static_cast<RpClump *>(m_records[i].data), 0);
+            ReduceClumpEnvMapCoefficients(static_cast<RpClump *>(m_records[i].data));
         } else if (nFileName::CheckFileExt(entry->name, ".BON")) {
-            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
-            field_0x14[i].type = UnkResourceOneFileRecord::TYPE_BON_BOP;
-            field_0x14[i].boneId =
-                fn_804109C4(static_cast<PackEntry *>(field_0x14[i].data), fn_80014DE4);
-            field_0x14[i].size = entry->size;
+            m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
+            m_records[i].type = Record::TYPE_BON_BOP;
+            m_records[i].boneId =
+                fn_804109C4(static_cast<PackEntry *>(m_records[i].data), FreeBoneData);
+            m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".BOP")) {
-            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
-            field_0x14[i].type = UnkResourceOneFileRecord::TYPE_BON_BOP;
-            field_0x14[i].boneId = fn_804108F0(field_0x14[i].data, fn_80014DE4);
-            field_0x14[i].size = entry->size;
+            m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
+            m_records[i].type = Record::TYPE_BON_BOP;
+            m_records[i].boneId = fn_804108F0(m_records[i].data, FreeBoneData);
+            m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".MTN")) {
-            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
-            field_0x14[i].type = UnkResourceOneFileRecord::TYPE_MTN_MTP;
-            field_0x14[i].motionId =
-                fn_80412BFC(field_0x14[i].data, field_0x14[i].name, fn_80014DC4, 1);
-            field_0x14[i].size = entry->size;
+            m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
+            m_records[i].type = Record::TYPE_MTN_MTP;
+            m_records[i].motionId =
+                fn_80412BFC(m_records[i].data, m_records[i].name, FreeMotionData, 1);
+            m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".MTP")) {
-            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
-            field_0x14[i].type = UnkResourceOneFileRecord::TYPE_MTN_MTP;
-            field_0x14[i].motionId = fn_80412B74(field_0x14[i].data, fn_80014DC4, 1);
-            field_0x14[i].size = entry->size;
+            m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
+            m_records[i].type = Record::TYPE_MTN_MTP;
+            m_records[i].motionId = fn_80412B74(m_records[i].data, FreeMotionData, 1);
+            m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".SPL") ||
                    nFileName::CheckFileExt(entry->name, ".TXD")) {
             /* Only the name is kept; the first .TXD was loaded above. */
         } else if (nFileName::CheckFileExt(entry->name, ".PTB") ||
                    nFileName::CheckFileExt(entry->name, ".CCL")) {
-            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
-            field_0x14[i].type = UnkResourceOneFileRecord::TYPE_PTB_CCL;
-            field_0x14[i].table = new UnkTable_8040E61C(field_0x14[i].data);
-            field_0x14[i].size = entry->size;
+            m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
+            m_records[i].type = Record::TYPE_PTB_CCL;
+            m_records[i].table = new UnkTable_8040E61C(m_records[i].data);
+            m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".UVA")) {
             RtDict *uvAnimations = file->OneFileLoadUVAnim(index, NULL, NULL);
             RtDictSchemaSetCurrentDict(&lbl_8056D748, uvAnimations);
-            field_0x14[i].data = uvAnimations;
-            field_0x14[i].type = UnkResourceOneFileRecord::TYPE_UVA;
-            field_0x14[i].size = entry->size;
+            m_records[i].data = uvAnimations;
+            m_records[i].type = Record::TYPE_UVA;
+            m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".SNB")) {
-            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
-            field_0x14[i].type = UnkResourceOneFileRecord::TYPE_SNB;
-            fn_80010648(field_0x14[i].data);
-            field_0x14[i].size = entry->size;
+            m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
+            m_records[i].type = Record::TYPE_SNB;
+            fn_80010648(m_records[i].data);
+            m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".EFD")) {
-            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
-            field_0x14[i].type = UnkResourceOneFileRecord::TYPE_EFD;
-            field_0x14[i].size = entry->size;
+            m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
+            m_records[i].type = Record::TYPE_EFD;
+            m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".ADB")) {
-            field_0x14[i].data = file->OneFileLoadData(index, NULL, NULL);
-            field_0x14[i].node =
-                TTextureChangeManagerSingleton::Instance()->EntryAdsFile(field_0x14[i].data);
-            field_0x14[i].type = UnkResourceOneFileRecord::TYPE_ADB;
-            field_0x14[i].size = entry->size;
+            m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
+            m_records[i].node =
+                TTextureChangeManagerSingleton::Instance()->EntryAdsFile(m_records[i].data);
+            m_records[i].type = Record::TYPE_ADB;
+            m_records[i].size = entry->size;
         }
     }
     return true;
 }
 
 /* Releases every record by its type, texture dictionaries last, then frees the records and nulls
- * the pointer. The count stays, so a second call reads the null pointer (see field_0x14). */
+ * the pointer. The count stays, so a second call reads the null pointer (see m_records). */
 bool ResourceOneFile::UnloadFiles() {
-    if (field_0x18 <= 0) {
+    if (m_recordCount <= 0) {
         return true;
     }
 
-    for (int i = field_0x18 - 1; i >= 0; i--) {
-        switch (field_0x14[i].type) {
-        case UnkResourceOneFileRecord::TYPE_BON_BOP:
-            fn_804107EC(field_0x14[i].boneId);
+    for (int i = m_recordCount - 1; i >= 0; i--) {
+        switch (m_records[i].type) {
+        case Record::TYPE_BON_BOP:
+            fn_804107EC(m_records[i].boneId);
             break;
-        case UnkResourceOneFileRecord::TYPE_MTN_MTP:
-            fn_804129D4(field_0x14[i].motionId);
+        case Record::TYPE_MTN_MTP:
+            fn_804129D4(m_records[i].motionId);
             break;
-        case UnkResourceOneFileRecord::TYPE_DFF: {
-            RpWorld *world = RpClumpGetWorld(static_cast<RpClump *>(field_0x14[i].data));
+        case Record::TYPE_DFF: {
+            RpWorld *world = RpClumpGetWorld(static_cast<RpClump *>(m_records[i].data));
             if (world != NULL) {
-                RpWorldRemoveClump(world, static_cast<RpClump *>(field_0x14[i].data));
+                RpWorldRemoveClump(world, static_cast<RpClump *>(m_records[i].data));
             }
-            RpClumpDestroy(static_cast<RpClump *>(field_0x14[i].data));
+            RpClumpDestroy(static_cast<RpClump *>(m_records[i].data));
             break;
         }
-        case UnkResourceOneFileRecord::TYPE_TXD:
+        case Record::TYPE_TXD:
             continue;
-        case UnkResourceOneFileRecord::TYPE_UVA:
-            if (field_0x14[i].data != NULL) {
-                RtDictDestroy(static_cast<RtDict *>(field_0x14[i].data));
+        case Record::TYPE_UVA:
+            if (m_records[i].data != NULL) {
+                RtDictDestroy(static_cast<RtDict *>(m_records[i].data));
             }
             break;
-        case UnkResourceOneFileRecord::TYPE_PTB_CCL:
-            if (field_0x14[i].table != NULL) {
-                delete field_0x14[i].table;
+        case Record::TYPE_PTB_CCL:
+            if (m_records[i].table != NULL) {
+                delete m_records[i].table;
             }
-            FreeMemory(field_0x14[i].data);
+            FreeMemory(m_records[i].data);
             break;
-        case UnkResourceOneFileRecord::TYPE_ADB:
-            TTextureChangeManagerSingleton::Instance()->fn_8004FE00(field_0x14[i].node);
+        case Record::TYPE_ADB:
+            TTextureChangeManagerSingleton::Instance()->ReleaseAdsFile(m_records[i].node);
             break;
-        case UnkResourceOneFileRecord::TYPE_SNB:
-        case UnkResourceOneFileRecord::TYPE_EFD:
-            if (field_0x14[i].data != NULL) {
-                FreeMemory(field_0x14[i].data);
+        case Record::TYPE_SNB:
+        case Record::TYPE_EFD:
+            if (m_records[i].data != NULL) {
+                FreeMemory(m_records[i].data);
             }
             break;
         }
-        field_0x14[i].data = NULL;
-        field_0x14[i].node = NULL;
-        field_0x14[i].table = NULL;
-        field_0x14[i].type = UnkResourceOneFileRecord::TYPE_NONE;
-        field_0x14[i].size = 0;
+        m_records[i].data = NULL;
+        m_records[i].node = NULL;
+        m_records[i].table = NULL;
+        m_records[i].type = Record::TYPE_NONE;
+        m_records[i].size = 0;
     }
 
-    for (int i = field_0x18 - 1; i >= 0; i--) {
-        if (field_0x14[i].type == UnkResourceOneFileRecord::TYPE_TXD) {
-            fn_802E0600(static_cast<RwTexDictionary *>(field_0x14[i].data));
-            field_0x14[i].data = NULL;
-            field_0x14[i].table = NULL;
-            field_0x14[i].type = UnkResourceOneFileRecord::TYPE_NONE;
-            field_0x14[i].size = 0;
+    for (int i = m_recordCount - 1; i >= 0; i--) {
+        if (m_records[i].type == Record::TYPE_TXD) {
+            fn_802E0600(static_cast<RwTexDictionary *>(m_records[i].data));
+            m_records[i].data = NULL;
+            m_records[i].table = NULL;
+            m_records[i].type = Record::TYPE_NONE;
+            m_records[i].size = 0;
         }
     }
 
-    if (field_0x14 != NULL) {
-        delete[] field_0x14;
-        field_0x14 = NULL;
+    if (m_records != NULL) {
+        delete[] m_records;
+        m_records = NULL;
     }
     return true;
 }

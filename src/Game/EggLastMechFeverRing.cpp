@@ -16,7 +16,7 @@
 #include "Game/ScatteringRing.h"
 #include "Game/GameState.h"
 #include "Game/CLIGHT.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_random.h"
@@ -214,8 +214,8 @@ void EggLastMechFeverRingGenerator::ThrowRing() {
 
     matrix = lbl_805E0720;
 
-    RpClump *clump = static_cast<RpClump *>(
-        UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
+    RpClump *clump =
+        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
 
     matrix.SetIdentity();
     matrix.RotateY(DegreesToRadians(360.0f * fn_8040EE90()));

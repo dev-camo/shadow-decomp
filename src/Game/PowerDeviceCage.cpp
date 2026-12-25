@@ -27,7 +27,7 @@
 #include "Game/GiMissionTarget.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
 #include "Game/TaskManager.h"
@@ -58,7 +58,7 @@ static void fn_800D3488(boost::shared_ptr<CharInfo> hit, void *context) {
 }
 
 extern "C" void fn_800D345C(void) {
-    fn_8006B474("POWERDEVICECAGE.BIN", 1);
+    RequestResource("POWERDEVICECAGE.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_800D3458(void) {}

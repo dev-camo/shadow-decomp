@@ -1,7 +1,7 @@
 /* Vehicle::AirBoltModel (file name inferred from the class name). Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/AirBoltModel.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -33,9 +33,9 @@ AirBoltModel::AirBoltModel(BirdBase::BirdBase *owner) : BirdModelBase(owner, &lb
 AirBoltModel::~AirBoltModel() {}
 
 void AirBoltModel::LoadResources() {
-    fn_8006B50C(0x5B, 0);
-    fn_8006B50C(0x4, 0);
-    fn_8006B50C(0x5D, 0);
+    RequestResourceByIndex(0x5B, REQUEST_FILE);
+    RequestResourceByIndex(0x4, REQUEST_FILE);
+    RequestResourceByIndex(0x5D, REQUEST_FILE);
 }
 
 } // namespace Vehicle

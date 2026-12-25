@@ -3,7 +3,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_8040_random.h"
 #include "Game/TaskManager.h"
@@ -48,7 +48,7 @@ ScoreId BkWingSmallBase::GetScoreId() {
 }
 
 void BkWingSmallBase::fn_801919C0() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 4);
     u32 motionId = resources->GetMotionId(key, 6);
@@ -153,13 +153,13 @@ BkWingSmall::BkWingSmall(Task *parent, SetAdapter *owner)
 BkWingSmall::~BkWingSmall() {}
 
 extern "C" void fn_8019130C() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_BK_WING_SMALL,
                         new ResourceOneFile("enemy/BkWingSmallData.one", false));
 }
 
 extern "C" void fn_801912E4() {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BK_WING_SMALL);
+    ResourceManager::Instance()->Remove(RESOURCE_BK_WING_SMALL);
 }
 
 void BkWingSmall::Create(SetAdapter *owner) {

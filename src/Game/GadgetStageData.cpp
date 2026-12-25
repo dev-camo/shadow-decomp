@@ -9,7 +9,7 @@
 #include "Game/ResourceOneFileReq.h"
 #include "Game/FileManager.h"
 #include "Game/GameState.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include <cstdio>
 
 using Effect::System::EffectElement;
@@ -26,7 +26,7 @@ GadgetTypeInfo lbl_8052B69C = {
 };
 
 void fn_80168FF4(void) {
-    fn_8006B5A0();
+    ClearResourceRequests();
 }
 
 void fn_80168FF0(void) {}
@@ -42,8 +42,8 @@ void fn_80168E64(void) {
 
     FileManager *files = FileManager::Instance();
     if (files->m_exists(gadgetPath)) {
-        UnkResourceManager_800122D4::Instance()->Register(
-            RESOURCE_STAGE_GADGET, new ResourceOneFileReq(gadgetPath, &lbl_80575EE4));
+        ResourceManager::Instance()->Register(
+            RESOURCE_STAGE_GADGET, new ResourceOneFileReq(gadgetPath, &g_resourceRequests));
     }
 
     sprintf(effectPath, "stg%04d/stg%04d_fx.one", g_gameState.currentStage.stageId,
@@ -57,7 +57,7 @@ void fn_80168E64(void) {
 
 void fn_80168D68(void) {
     s_stageLaunchInfo.reset();
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_STAGE_GADGET);
+    ResourceManager::Instance()->Remove(RESOURCE_STAGE_GADGET);
 }
 
 boost::weak_ptr<EffectElement> fn_80168C48(const Vector3 *position, const Vector3 *direction,

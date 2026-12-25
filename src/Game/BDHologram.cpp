@@ -16,7 +16,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/TaskManager.h"
 #include "layout_check.h"
@@ -160,7 +160,7 @@ void BDHologram::UpdateModelMatrix() {
 } // namespace BDHologram
 
 extern "C" void fn_803037AC(void) {
-    fn_8006B474(s_modelFile, 1);
+    RequestResource(s_modelFile, REQUEST_BIN);
 }
 
 extern "C" void fn_803037A8(void) {}

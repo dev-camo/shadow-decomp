@@ -19,6 +19,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GameState.h"
 #include "Game/UnkPartFrameSearch.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_8012773C.h"
@@ -377,7 +378,7 @@ void ElecSecurityCode::ShowBreakEffect() {
         UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(9);
 
         if (entry != 0) {
-            UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+            ResourceManager *resources = ResourceManager::Instance();
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
 
             parameters.field_0x34 = 1.3f;

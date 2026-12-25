@@ -21,15 +21,15 @@ namespace Vehicle {
 class TVehicleCarMove;
 
 /* One model of a car kind (placeholder name; the field names are inferred from the loaders in
- * Game/TVehicleCar.cpp). Only m_model and m_motionResource are resource indices (key 3):
- * Vehicle::TVehicleCar::Initialize adds m_model of every model and m_motionResource of the parts
- * to the resource list when they are not negative. m_world selects a world and m_motion is an
- * offset from the car's motion base; neither is a resource, although the original bug at
- * VehicleCarKindData::m_boneData adds m_body[0]'s m_model and m_world as two more.
- * m_model and m_motion are s32 (long; type inferred from the code): the loaders test them and read
- * them again where they use them (USA (GUPE8P) 0x801B8D5C and 0x801B8DF4), which this compiler
- * does for long fields and not for int ones (measured). m_world and m_motionResource are s32 like
- * them; the code does not determine their type (int gives the same code). */
+ * Game/TVehicleCar.cpp). Only m_model and m_motionResource are resource indices (key
+ * RESOURCE_VEHICLE): Vehicle::TVehicleCar::Initialize adds m_model of every model and
+ * m_motionResource of the parts to the resource requests when they are not negative. m_world
+ * selects a world and m_motion is an offset from the car's motion base; neither is a resource,
+ * although the original bug at VehicleCarKindData::m_boneData adds m_body[0]'s m_model and m_world
+ * as two more. m_model and m_motion are s32 (long; type inferred from the code): the loaders test
+ * them and read them again where they use them (USA (GUPE8P) 0x801B8D5C and 0x801B8DF4), which this
+ * compiler does for long fields and not for int ones (measured). m_world and m_motionResource are
+ * s32 like them; the code does not determine their type (int gives the same code). */
 struct VehicleCarModelData {
     /* The resource index of the clump, or -1 for none (the loaders load no model then). */
     /* 0x00 */ s32 m_model;
@@ -37,7 +37,7 @@ struct VehicleCarModelData {
      * index). */
     /* 0x04 */ s32 m_world;
     /* The resource index of the model's motion, or -1 for none. Only Initialize reads it, for the
-     * parts, to add it to the resource list. */
+     * parts, to add it to the resource requests. */
     /* 0x08 */ s32 m_motionResource;
     /* The motion as an offset from the car's m_models.m_motionBase, or -1 for no motion control
      * (not a resource index). */
@@ -60,13 +60,13 @@ CHECK_SIZEOF(Vehicle::UnkCarKindEntry_804CDBF0, 0xC);
 
 /* The data of a car kind (placeholder name), one per vehicle kind 1 to 4 in lbl_804CDAF8. */
 struct VehicleCarKindData {
-    /* The resource index of the kind's motion data (UnkResourceManager_800122D4::GetMotionId gives
+    /* The resource index of the kind's motion data (ResourceManager::GetMotionId gives
      * the car's m_motionBase). */
     /* 0x000 */ int m_motionData;
-    /* The resource index of the kind's bones (UnkResourceManager_800122D4::GetBoneId gives the
+    /* The resource index of the kind's bones (ResourceManager::GetBoneId gives the
      * car's m_boneIds[0]). Original bug: it is declared with one element here because the models
      * follow at 0x8, but Vehicle::TVehicleCar::Initialize reads three, so it also adds the model
-     * index and the world index of m_body[0] to the resource list (USA (GUPE8P) loop at
+     * index and the world index of m_body[0] to the resource requests (USA (GUPE8P) loop at
      * 0x801B8968). This relies on the compiler laying the members out without checks. */
     /* 0x004 */ int m_boneData[1];
     /* 0x008 */ VehicleCarModelData m_body[3];
@@ -135,7 +135,7 @@ class TVehicleCar : public TVehicleBase {
     /* The hooks of the car kinds' descriptors call these with their kind: they print
      * "<descriptor name>::Initialize" or "<descriptor name>::Finalize". Initialize also sets the
      * flag byte of the vehicle kind (fn_801B4850), requests the common resources (fn_801B98F0)
-     * and adds the kind's resources to the resource list: its bones, its motion data, the
+     * and adds the kind's resources to the resource requests: its bones, its motion data, the
      * m_model of each body model and the m_model and m_motionResource of each part, each one when
      * it is not negative except the motion data (see VehicleCarModelData and the original bug at
      * VehicleCarKindData::m_boneData). Finalize clears the common resources' request latch
@@ -164,7 +164,7 @@ class TVehicleCar : public TVehicleBase {
      * resource's clump put in the world of its world table entry and, when the model has a
      * motion, a motion control with the bones m_models.m_boneIds[index] set to the motion and an
      * Unk80015A7C for the two. Unchecked: the resource manager
-     * (UnkResourceManager_800122D4::Instance) must exist; when the resource has a clump, its copy
+     * (ResourceManager::Instance) must exist; when the resource has a clump, its copy
      * (RpClumpClone), the world (GetWorld) and, for a model with a motion, the motion control
      * (stMtnCreatePlayWork) are used without a null check. */
     void fn_801B8F04(int index);

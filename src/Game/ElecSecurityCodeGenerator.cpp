@@ -9,7 +9,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkOwnerSet_80260E48.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
@@ -168,7 +168,7 @@ bool ElecSecurityCodeGenerator::IsCharInfoInRange() {
 /* The descriptor's first hook: queues SECURITY.BIN for loading and creates the owner set for the
  * kind 0x7D4, the descriptor's id. */
 extern "C" void fn_80157C2C(void) {
-    fn_8006B474("SECURITY.BIN", 1);
+    RequestResource("SECURITY.BIN", REQUEST_BIN);
     s_ownerSet = new UnkOwnerSet_80260E48(0x7D4);
 }
 

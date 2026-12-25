@@ -9,7 +9,7 @@
 #include "Game/Player.h"
 #include "Game/Task.h"
 #include "Game/GameState.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 
@@ -106,7 +106,7 @@ EggLastMechCamera::~EggLastMechCamera() {
 
 void EggLastMechCamera::PlayMotion(int id, const Vector3 &position, const UnkRotation3 &rotation) {
     m_motion = static_cast<UnkCameraMotion_80012510 *>(
-        UnkResourceManager_800122D4::Instance()->GetCameraMotion(RESOURCE_BOSS, id));
+        ResourceManager::Instance()->GetCameraMotion(RESOURCE_BOSS, id));
     if (m_motion != 0) {
         m_cameraMode = fn_80009704(0, 0);
         if (m_cameraMode.get() != 0) {

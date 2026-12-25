@@ -13,7 +13,7 @@
 #include "Game/UnkManager_8006F754.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/SetManager.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include <cstring>
 
 Unk801A2AF4::Unk801A2AF4() {
@@ -318,12 +318,12 @@ GadgetTypeInfo lbl_8053A9CC = {
 };
 
 void fn_801A1FD0() {
-    UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
+    ResourceManager *manager = ResourceManager::Instance();
     manager->Register(RESOURCE_ENEMY_PATH, new ResourceOneFile("enemy/EnemyPath.one", false));
 }
 
 void fn_801A1FA8() {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_ENEMY_PATH);
+    ResourceManager::Instance()->Remove(RESOURCE_ENEMY_PATH);
 }
 
 void fn_801A1FA4() {}

@@ -6,11 +6,11 @@
 #include "Game/CharCommand.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/TVehicleCarMove.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkString_8004F888.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_8003A840.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_random.h"
 #include "Game/MotionControl.h"
 #include "boost/shared_ptr.hpp"
@@ -242,7 +242,7 @@ void TVehicleCar::fn_801B9184() {
 }
 
 void TVehicleCar::fn_801B90FC() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     const VehicleCarKindData &data = lbl_804CDAF8[fn_801B6938() - 1];
 
     if (data.m_boneData[0] >= 0) {
@@ -266,7 +266,7 @@ void TVehicleCar::fn_801B9078() {
 }
 
 void TVehicleCar::fn_801B8F04(int index) {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     const VehicleCarKindData &data = lbl_804CDAF8[fn_801B6938() - 1];
 
     if (m_models.m_body[index].m_clump == 0) {
@@ -308,7 +308,7 @@ void TVehicleCar::fn_801B8E90() {
 }
 
 void TVehicleCar::fn_801B8CEC(int row, int index) {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     const VehicleCarKindData &data = lbl_804CDAF8[fn_801B6938() - 1];
 
     if (m_models.m_parts[row][index].m_clump == 0) {
@@ -438,10 +438,10 @@ void TVehicleCar::Initialize(int kind) {
     /* Original bug: m_boneData has one element (see VehicleCarKindData). */
     for (i = 0; i < 3; i++) {
         if (lbl_804CDAF8[kind - 1].m_boneData[i] >= 0) {
-            fn_8006B50C(lbl_804CDAF8[kind - 1].m_boneData[i], 0);
+            RequestResourceByIndex(lbl_804CDAF8[kind - 1].m_boneData[i], REQUEST_FILE);
         }
     }
-    fn_8006B50C(lbl_804CDAF8[kind - 1].m_motionData, 0);
+    RequestResourceByIndex(lbl_804CDAF8[kind - 1].m_motionData, REQUEST_FILE);
 
     /* Unlike the loaders, the original reads each s32 field once here (into a register), so these
      * copy it to a local (see VehicleCarModelData). */
@@ -449,11 +449,11 @@ void TVehicleCar::Initialize(int kind) {
         for (index = 0; index < 3; index++) {
             s32 model = lbl_804CDAF8[kind - 1].m_parts[row][index].m_model;
             if (model >= 0) {
-                fn_8006B50C(model, 0);
+                RequestResourceByIndex(model, REQUEST_FILE);
             }
             s32 motionResource = lbl_804CDAF8[kind - 1].m_parts[row][index].m_motionResource;
             if (motionResource >= 0) {
-                fn_8006B50C(motionResource, 0);
+                RequestResourceByIndex(motionResource, REQUEST_FILE);
             }
         }
     }
@@ -461,7 +461,7 @@ void TVehicleCar::Initialize(int kind) {
     for (index = 0; index < 3; index++) {
         s32 model = lbl_804CDAF8[kind - 1].m_body[index].m_model;
         if (model >= 0) {
-            fn_8006B50C(model, 0);
+            RequestResourceByIndex(model, REQUEST_FILE);
         }
     }
 }

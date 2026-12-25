@@ -14,13 +14,13 @@
 #include "Game/Target.h"
 #include "Game/UnkBulletModel_8005930C.h"
 #include "Game/GameState.h"
-#include "Game/UnkResourceKey.h"
+#include "Game/ResourceKey.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80015D68.h"
 #include "Game/fn_8005E418.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -373,15 +373,15 @@ extern const UnkFactory_8051DDC8 lbl_8051DDDC = {0, 0, fn_80056B3C, 0, MetersToU
 extern "C" {
 
 void fn_80056EE8() {
-    fn_8006B50C(0x2E, 0);
+    RequestResourceByIndex(0x2E, REQUEST_FILE);
 }
 
 void fn_80056EC0() {
-    fn_8006B50C(0x2F, 0);
+    RequestResourceByIndex(0x2F, REQUEST_FILE);
 }
 
 void fn_80056E98() {
-    fn_8006B50C(0x2F, 0);
+    RequestResourceByIndex(0x2F, REQUEST_FILE);
 }
 
 void fn_80056E94() {}

@@ -19,14 +19,14 @@
 #include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResult_80051B58.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleTask.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/MotionControl.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -114,7 +114,7 @@ void GunLift::fn_801B634C() {
     m_gunModel->CreateModel(2, 0);
     m_gunModel->EnableCollisionSetting(2, boost::weak_ptr<CharInfo>(m_gunInfo));
 
-    void *collision = UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, 0x79);
+    void *collision = ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, 0x79);
 
     fn_801B641C(collision);
 
@@ -552,7 +552,7 @@ void GunLift::OnAttack(AttackCallbackParam &param) {
 void GunLift::Initialize() {
     fn_801B4850(12);
     fn_801B4850(13);
-    fn_8006B474("GUNLIFT.BIN", 1);
+    RequestResource("GUNLIFT.BIN", REQUEST_BIN);
 }
 
 void GunLift::Finalize() {}
@@ -577,7 +577,7 @@ bool GunLift::fn_801B624C() {
 
 /* The descriptor named "GunLift" has no create function: Initialize sets the flag bytes of the
  * vehicle kinds 12 and 13, whose entries in the vehicle kind table point to the two records
- * below, and adds GUNLIFT.BIN to the resource list (fn_8006B474). */
+ * below, and adds GUNLIFT.BIN to the resource requests (RequestResource). */
 GadgetTypeInfo lbl_8055C06C = {"GunLift",
                                Vehicle::GunLift::Initialize,
                                Vehicle::GunLift::Finalize,

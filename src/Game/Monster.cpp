@@ -9,7 +9,7 @@
 #include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/MotionControl.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
@@ -105,7 +105,7 @@ Monster::~Monster() {
 }
 
 extern "C" void fn_801392A0(void) {
-    fn_8006B474("MONSTER.BIN", 1);
+    RequestResource("MONSTER.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8013929C(void) {}

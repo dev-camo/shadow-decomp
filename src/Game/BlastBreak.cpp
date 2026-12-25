@@ -11,7 +11,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
@@ -105,7 +105,7 @@ void BlastBreak::OnAttack(AttackCallbackParam &param) {
 }
 
 extern "C" void fn_800EC99C(void) {
-    fn_8006B474("BLASTBREAK.BIN", 1);
+    RequestResource("BLASTBREAK.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_800EC998(void) {}

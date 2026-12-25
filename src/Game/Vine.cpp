@@ -28,12 +28,12 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MotionSequenceModule.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8012773C.h"
 #include "Game/MotionControl.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
 #include "Game/TaskManager.h"
@@ -542,7 +542,7 @@ float Vine::GetLoseDistanceSq() {
 
 /* Uses the literal: the original takes the string's address here instead of loading s_modelFile. */
 extern "C" void fn_8014EE20(void) {
-    fn_8006B474("VINE.BIN", 1);
+    RequestResource("VINE.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8014EE1C(void) {}
@@ -578,15 +578,15 @@ FireBallParam_8014EDBC &FireBallParam_8014EDBC::operator=(const FireBallParam_80
 FireBall::FireBall(Task *parent, const FireBallParam_8014EDBC &param) : Task(parent) {
     m_name = s_name;
     m_param = param;
-    m_clump = RpClumpClone(static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-        RESOURCE_STAGE_GADGET, "JG0000FVINEBALL.DFF")));
+    m_clump = RpClumpClone(static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "JG0000FVINEBALL.DFF")));
     m_charInfo = fn_8015CB88(0x46, 4, "FireBall");
     m_charInfo->m_position = m_param.m_position;
     m_target = fn_8016690C(m_clump);
     m_target->PlayRefExternal(-1);
 
-    void *collision = UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET,
-                                                                       "JG0000FVINEBALL.CCL");
+    void *collision =
+        ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "JG0000FVINEBALL.CCL");
     {
         /* The original destroys probe before it clears m_state: it lives in this block. */
         boost::shared_ptr<CharaColliBase> probe =

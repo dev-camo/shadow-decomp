@@ -26,10 +26,10 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -266,10 +266,8 @@ void FallBuilding::Update(float dt) {
             if (m_config->effectPart != -1) {
                 UnkEffectParams_8015F0B8 effect(m_charInfo, 0);
 
-                effect.field_0x44 =
-                    static_cast<RpClump *>(UnkResourceManager_800122D4::Instance()->GetData(
-                        RESOURCE_STAGE_GADGET,
-                        m_model->fn_8015F7BC(m_config->effectPart)->fileName));
+                effect.field_0x44 = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+                    RESOURCE_STAGE_GADGET, m_model->fn_8015F7BC(m_config->effectPart)->fileName));
                 effect.field_0x40 = m_charInfo->m_position.y;
                 effect.field_0x34 = 1.0f;
                 effect.field_0x4A = 0;
@@ -423,7 +421,7 @@ extern "C" void fn_800E292C(void) {
     } else {
         s_maxType = 0;
     }
-    fn_8006B474("FALLBUILDING.BIN", 1);
+    RequestResource("FALLBUILDING.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_800E2928(void) {}

@@ -199,8 +199,8 @@ class HeavyDogCtrlUnit_CheckMotionAttribute : public HeavyDogCtrlUnit,
 };
 CHECK_SIZEOF(HeavyDogCtrlUnit_CheckMotionAttribute, 0x24);
 
-/* resourceIndex is passed with resource key 0x16 to a lookup in the resource manager (behaviour
- * inferred), as in EggMecaCtrlUnit_DispCanopy. */
+/* resourceIndex is passed with resource key RESOURCE_BOSS to a lookup in the resource manager
+ * (behaviour inferred), as in EggMecaCtrlUnit_DispCanopy. */
 class HeavyDogCtrlUnit_DispCanopy : public HeavyDogCtrlUnit {
   public:
     HeavyDogCtrlUnit_DispCanopy(HeavyDogVarParam *param, int resourceIndex);

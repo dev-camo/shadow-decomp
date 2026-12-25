@@ -5,7 +5,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/TaskManager.h"
 
 using Effect::PJS::Launcher;
@@ -148,12 +148,12 @@ bool fn_803052B4(const Launcher *launcher) {
 }
 
 /* The deleter of the launchers' shared pointers: passes the launcher's key to
- * UnkResourceManager_800122D4::Remove and then deletes the launcher (behaviour from the bodies).
- * Only when a resource is registered under the key does UnkResourceManager_800122D4::Remove call
+ * ResourceManager::Remove and then deletes the launcher (behaviour from the bodies).
+ * Only when a resource is registered under the key does ResourceManager::Remove call
  * its virtual slot 0x10, delete it and remove its entry; for an absent key it branches past that
  * cleanup (0x80012838). */
 static void fn_80305260(Launcher *launcher) {
-    UnkResourceManager_800122D4::Instance()->Remove(launcher->m_resourceKey);
+    ResourceManager::Instance()->Remove(launcher->m_resourceKey);
     delete launcher;
 }
 
@@ -165,9 +165,9 @@ Loader::Loader(const boost::shared_ptr<Launcher> &launcher)
 Loader::~Loader() {}
 
 void Loader::Update(float dt) {
-    UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
+    ResourceManager *manager = ResourceManager::Instance();
 
-    if (manager->GetLoadState(m_launcher->m_resourceKey) == 3) {
+    if (manager->GetLoadState(m_launcher->m_resourceKey) == Resource::LOAD_FINISHED) {
         m_launcher->field_0x4 = static_cast<Effect::System::UnkEffectFileData *>(
             manager->GetData(m_launcher->m_resourceKey, 2));
         Finish();
@@ -175,7 +175,7 @@ void Loader::Update(float dt) {
 }
 
 boost::shared_ptr<Launcher> fn_80304F40(const char *path) {
-    UnkResourceManager_800122D4 *manager = UnkResourceManager_800122D4::Instance();
+    ResourceManager *manager = ResourceManager::Instance();
     ResourceOneFile *resource = new ResourceOneFile(path, false);
     int key = manager->Register(resource);
     boost::shared_ptr<Launcher> launcher(new Launcher(key, resource), fn_80305260);

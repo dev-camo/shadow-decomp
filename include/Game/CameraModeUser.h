@@ -577,7 +577,7 @@ struct UnkCameraTrack_8000F9E8 {
 };
 CHECK_SIZEOF(UnkCameraTrack_8000F9E8, 0x28);
 
-/* A camera motion that UnkResourceManager_800122D4::GetCameraMotion returns from the resources
+/* A camera motion that ResourceManager::GetCameraMotion returns from the resources
  * (placeholder name; the original class is unknown). fn_80011B7C reads the flags at 0x0 and the
  * times at 0x4 and 0x8, and fn_8000F9E8 the tracks at 0xC and 0x10; only those are mapped. */
 struct UnkCameraMotion_80012510 {

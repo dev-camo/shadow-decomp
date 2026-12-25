@@ -18,7 +18,7 @@
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -96,7 +96,7 @@ RainEffect::~RainEffect() {
 }
 
 extern "C" void fn_800D525C(void) {
-    fn_8006B474("RAINEFFECT.BIN", 1);
+    RequestResource("RAINEFFECT.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_800D5258(void) {}

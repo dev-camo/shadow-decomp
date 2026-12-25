@@ -7,7 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "layout_check.h"
 
@@ -119,7 +119,7 @@ void ElecCircuit::UpdateModelMatrix() {
 }
 
 extern "C" void fn_801F7910(void) {
-    fn_8006B474("CIRCUIT.BIN", 1);
+    RequestResource("CIRCUIT.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_801F790C(void) {}

@@ -7,7 +7,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_80209B58.h"
 #include "Game/AudioManager.h"
@@ -212,7 +212,7 @@ void GunBeetleBase::fn_801A84DC() {
 }
 
 void GunBeetleBase::fn_801919C0() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 9);
     u32 motionId = resources->GetMotionId(key, 12);
@@ -393,12 +393,12 @@ GunBeetle::GunBeetle(Task *parent, SetAdapter *owner)
 GunBeetle::~GunBeetle() {}
 
 extern "C" void fn_80193AA0() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_GUN_BEETLE, new ResourceOneFile("enemy/GunBeetleData.one", false));
 }
 
 extern "C" void fn_80193A78() {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_GUN_BEETLE);
+    ResourceManager::Instance()->Remove(RESOURCE_GUN_BEETLE);
 }
 
 void GunBeetle::Create(SetAdapter *owner) {

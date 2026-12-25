@@ -24,7 +24,7 @@ TTextureChangeManager::~TTextureChangeManager() {}
 
 void TTextureChangeManager::fn_8004FF84() {
     while (m_first != NULL) {
-        fn_8004FE00(m_first);
+        ReleaseAdsFile(m_first);
     }
     m_seen.clear();
     fn_8005001C();
@@ -68,7 +68,7 @@ UnkManagerNode_80013BC4 *TTextureChangeManager::EntryAdsFile(void *data) {
     return NULL;
 }
 
-bool TTextureChangeManager::fn_8004FE00(UnkManagerNode_80013BC4 *node) {
+bool TTextureChangeManager::ReleaseAdsFile(UnkManagerNode_80013BC4 *node) {
     UnkManagerNode_80013BC4 *cur = m_first;
     UnkManagerNode_80013BC4 *prev = NULL;
     while (cur != NULL) {

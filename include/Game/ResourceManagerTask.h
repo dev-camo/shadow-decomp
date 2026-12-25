@@ -5,12 +5,12 @@
 #include "layout_check.h"
 
 /* ResourceManagerTask (class name from RTTI): the task that advances the resource manager's loads
- * every frame (UnkResourceManager_800122D4::Update). GameSystem creates it at start-up. */
+ * every frame (ResourceManager::Update). GameSystem creates it at start-up. */
 class ResourceManagerTask : public Task {
   public:
     static const char *s_name;
 
-    /* Sets flag 0x100 in m_flags (meaning unknown). */
+    /* The task also runs while the game is paused (SetUpdateWhilePaused). */
     ResourceManagerTask(Task *parent);
     virtual ~ResourceManagerTask();
     virtual void Update(float dt);

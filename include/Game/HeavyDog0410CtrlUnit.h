@@ -89,8 +89,8 @@ class HeavyDog0410CtrlUnit_Mine : public HeavyDog0410CtrlUnit, public AttackCall
      * as its second callback. */
     virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
-    /* Clones of resources 8 and 9 of resource key 0x16, and their frames (names inferred). An
-     * entry of m_clumps is only set when its resource exists; nothing else initialises it. */
+    /* Clones of resources 8 and 9 of resource key RESOURCE_BOSS, and their frames (names inferred).
+     * An entry of m_clumps is only set when its resource exists; nothing else initialises it. */
     /* 0x14 */ RpClump *m_clumps[2];
     /* 0x1C */ RwFrame *m_frames[2];
     /* 0 to 4; see Update. */

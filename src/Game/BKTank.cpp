@@ -31,12 +31,13 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/fn_80169BB0.h"
+#include "Game/ResourceManager.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/MotionControl.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -438,7 +439,7 @@ void SetBKTank::StartCrashEffect() {
         UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(1);
 
         if (entry != 0) {
-            UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+            ResourceManager *resources = ResourceManager::Instance();
             UnkEffectParams_8015F0B8 parameters(m_charInfo, 0);
 
             parameters.field_0x34 = 2.0f;
@@ -559,7 +560,7 @@ Matrix34 SetBKTank::GetNodeMatrix() {
 /* The descriptor's load hook: adds the model file to the list of resources to load (name
  * inferred). */
 extern "C" void fn_8031EA58(void) {
-    fn_8006B474("BKTANK.BIN", 1);
+    RequestResource("BKTANK.BIN", REQUEST_BIN);
 }
 
 extern "C" void fn_8031EA54(void) {}

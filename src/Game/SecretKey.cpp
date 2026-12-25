@@ -14,7 +14,7 @@
 #include "Game/StageStatus.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -163,7 +163,7 @@ void SecretKey::Finish() {
  * fn_8011BE14, which clears the key list and copies it back from the selected record when
  * UnkObject_800BB74C::Instance does not return null. */
 extern "C" void fn_8011BF8C(void) {
-    fn_8006B50C(0xDE, 1);
+    RequestResourceByIndex(0xDE, REQUEST_BIN);
     fn_8011BE14();
 }
 

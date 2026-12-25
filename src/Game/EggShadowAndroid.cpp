@@ -21,7 +21,7 @@
 #include "Game/UnkManager_80078C88.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/fn_801A1FA0.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_8040_random.h"
@@ -197,8 +197,7 @@ EggShadowAndroid::EggShadowAndroid()
     m_enemy = this;
     m_muzzleIndex = 0;
     m_waitMotionCount = fn_8040EA90(5) + 2;
-    unsigned int motion =
-        UnkResourceManager_800122D4::Instance()->GetMotionId(RESOURCE_EGG_SHADOW_ANDROID, 7);
+    unsigned int motion = ResourceManager::Instance()->GetMotionId(RESOURCE_EGG_SHADOW_ANDROID, 7);
     s_attackMotions[0].field_0x0 = motion + 2;
     lbl_805EB590[0].field_0x0 = motion + 1;
     fn_8019B4BC(&s_motionSequences);
@@ -237,7 +236,7 @@ void EggShadowAndroid::fn_801A7FA0() {
 }
 
 void EggShadowAndroid::fn_801919C0() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     unsigned int boneId = resources->GetBoneId(m_enemy->GetResourceKey(), 5);
     int shadowKey = UnkManager_80078C88Singleton::Instance()->GetResourceKey(12);
     unsigned int motionId = resources->GetMotionId(shadowKey, "SHADOW.MTP");
@@ -510,13 +509,13 @@ const char *GetEggShadowAndroidParamLabel(UnkParamCursor_800CBC20 *cursor) {
 }
 
 void EggShadowAndroidTask::Initialize() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_EGG_SHADOW_ANDROID,
                         new ResourceOneFile("enemy/EggShadowAndroidData.one", false));
 }
 
 void EggShadowAndroidTask::Finalize() {
-    UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_EGG_SHADOW_ANDROID);
+    ResourceManager::Instance()->Remove(RESOURCE_EGG_SHADOW_ANDROID);
 }
 
 void EggShadowAndroidTask::Create(SetAdapter *owner) {

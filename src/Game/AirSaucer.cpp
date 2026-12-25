@@ -17,7 +17,7 @@
 #include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkResource_80012700.h"
+#include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
@@ -28,7 +28,7 @@
 #include "Game/fn_80015B60.h"
 #include "Game/fn_80015D68.h"
 #include "Game/fn_8000A950_near_zero.h"
-#include "Game/fn_8006_resource_list.h"
+#include "Game/ResourceRequest.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -46,9 +46,9 @@ static const float lbl_805EF7A4 = MetersToUnits(0.725f);
 static const float lbl_805EF7A8 = MetersToUnits(0.7f);
 static const float lbl_805EF7AC = MetersToUnits(0.8f);
 
-/* The weapon model description that fn_801AFF80 builds m_model from (layout in
- * Game/WeaponModel.h; placeholder names). Initialize adds the numbers 0x16, 3, 0x5C
- * and 0x3E that it names to the resource list. */
+/* The weapon model description that fn_801AFF80 builds m_model from (layout in Game/WeaponModel.h;
+ * placeholder names). Initialize adds the numbers 0x16, 3, 0x5C and 0x3E that it names to the
+ * resource requests. */
 static const UnkWeaponModelSubPart_80063828 lbl_804CD08C[1] = {
     {0x5C, 0, 0},
 };
@@ -444,7 +444,7 @@ void AirSaucer::SetMaterialParam(const MaterialParam *parameters) {
 }
 
 void AirSaucer::fn_801B12EC() {
-    UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
+    ResourceManager *resources = ResourceManager::Instance();
 
     void *collision = resources->GetData(RESOURCE_VEHICLE, 0x51);
 
@@ -844,13 +844,13 @@ void AirSaucer::fn_801AF750(AttackCallbackParam &param) {
 void AirSaucer::Initialize() {
     printf("%s::Initialize\n", s_name);
     fn_801B4850(7);
-    fn_8006B50C(0x16, 0);
-    fn_8006B50C(3, 0);
-    fn_8006B50C(0x5C, 0);
-    fn_8006B50C(0x3F, 0);
-    fn_8006B50C(0x3E, 0);
-    fn_8006B50C(0x51, 0);
-    fn_8006B50C(0x52, 0);
+    RequestResourceByIndex(0x16, REQUEST_FILE);
+    RequestResourceByIndex(3, REQUEST_FILE);
+    RequestResourceByIndex(0x5C, REQUEST_FILE);
+    RequestResourceByIndex(0x3F, REQUEST_FILE);
+    RequestResourceByIndex(0x3E, REQUEST_FILE);
+    RequestResourceByIndex(0x51, REQUEST_FILE);
+    RequestResourceByIndex(0x52, REQUEST_FILE);
 }
 
 void AirSaucer::Finalize() {
