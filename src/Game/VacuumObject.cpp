@@ -188,7 +188,7 @@ void VacuumObject::Update(float dt) {
     field_0x4->field_0x18 = fn_80237EE4();
     field_0x4->fn_80238654(dt);
     if (!field_0x4->field_0x7C.expired()) {
-        fn_80425E4C(field_0x4->field_0x7C.lock().get(), fn_802382B0());
+        field_0x4->field_0x7C.lock()->SetBasePosition(fn_802382B0());
     }
 }
 

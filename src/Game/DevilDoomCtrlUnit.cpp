@@ -605,7 +605,7 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
         if (effect) {
             Matrix34 matrix(m_effectMatrix);
             fn_8040FA20(&matrix, field_0x14);
-            fn_80425E68(effect.get(), matrix);
+            effect->SetBaseMatrix(matrix);
             effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
         field_0x3A4++;
@@ -940,7 +940,7 @@ void DevilDoomCtrlUnit_WingControl::fn_8023357C(AttackCallbackParam &param) {
                 boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x1F);
         boost::shared_ptr<EffectElement> effect = effectWeak.lock();
         if (effect) {
-            fn_80425E68(effect.get(), matrix);
+            effect->SetBaseMatrix(matrix);
             effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
 

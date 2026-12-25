@@ -81,7 +81,7 @@ class Bomb : public PartsBase {
     void Explode();
     /* Asks the diablon's Effect for effect 0x32 (fn_802DC95C) and, when it locks, passes a matrix
      * with the identity rotation and the translation (m_position.x, 0, m_position.z) to
-     * fn_80425E68; the effect is not kept. */
+     * SetBaseMatrix; the effect is not kept. */
     void fn_8031E3B0();
     /* Sets m_matrix to the identity rotation with the translation m_position, then scales its
      * rotation columns by m_radius / s_baseRadius. */

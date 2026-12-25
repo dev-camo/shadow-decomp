@@ -291,7 +291,7 @@ void EffectShimmer::Update(float deltaTime) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }
-    fn_80425C34(this, deltaTime);
+    UpdateTransform(deltaTime);
 }
 
 } // namespace System

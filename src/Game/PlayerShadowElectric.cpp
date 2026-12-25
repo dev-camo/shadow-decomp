@@ -111,7 +111,7 @@ void UnkElectricObject_8028DDC0::fn_8028DA64() {
     if (!m_effect.expired() && m_player->field_0x230) {
         UnkMotionRecord_800AAB74 *motion = m_player->field_0x230->fn_800AA760(0);
         if (motion && motion->field_0x0) {
-            fn_80425E68(m_effect.lock().get(), *motion->field_0x0);
+            m_effect.lock()->SetBaseMatrix(*motion->field_0x0);
         }
     }
 }

@@ -448,7 +448,7 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
         matrix = lbl_805E0720;
         float scale = m_radius / 20.0f;
         matrix.Scale(scale, scale, scale);
-        fn_80425E68(effect.get(), matrix);
+        effect->SetBaseMatrix(matrix);
         effect->SetTranslationSource(&m_position);
         effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
@@ -555,7 +555,7 @@ BlackBullCtrlUnit_FireExplosion::BlackBullCtrlUnit_FireExplosion(BlackBullVarPar
         matrix.Translate(m_center);
         float scale = m_maxRadius / 50.0f;
         matrix.Scale(scale, scale, scale);
-        fn_80425E68(effect.get(), matrix);
+        effect->SetBaseMatrix(matrix);
         effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
 }
@@ -741,7 +741,7 @@ BlackBullCtrlUnit_WallFire::BlackBullCtrlUnit_WallFire(BlackBullVarParam *param,
     if (effect) {
         Vector3 rotation(lbl_805E07A0);
         rotation.y = m_yaw = std::atan2(-velocity->x, -velocity->z);
-        fn_80425D94(effect.get(), rotation);
+        effect->SetBaseRotation(rotation);
         effect->SetTranslationSource(&m_position);
         effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }

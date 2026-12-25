@@ -190,7 +190,7 @@ void AttackImpl::UpdateTransform() {
             m_player->field_0x230->fn_800AA760(s_attackParams[m_kind].boneIndex);
         SetCollisionPosition(&record->field_0x4);
         if (!m_effect.expired() && record->field_0x0 != NULL) {
-            fn_80425E68(m_effect.lock().get(), *record->field_0x0);
+            m_effect.lock()->SetBaseMatrix(*record->field_0x0);
         }
     }
 }

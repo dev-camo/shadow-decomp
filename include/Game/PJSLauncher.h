@@ -68,7 +68,7 @@ bool fn_803052B4(const Effect::PJS::Launcher *launcher);
 /* Ask the effect manager (the virtual function at vtable offset 0xC) for an effect with id and
  * the launch info launcher and return it as a weak pointer, which may be empty. Only when the
  * returned effect locks, fn_80305900 keeps matrix as the effect's matrix source and fn_803055F8
- * copies the matrix into the effect (fn_80425E68); both then clear bit 2 of the effect's flags
+ * copies the matrix into the effect (SetBaseMatrix); both then clear bit 2 of the effect's flags
  * and, when timeScale is not null, store it as the effect's time-scale source (behaviour from
  * their bodies). */
 boost::weak_ptr<Effect::System::EffectElement> fn_80305900(Effect::PJS::Launcher *launcher,
@@ -79,8 +79,9 @@ boost::weak_ptr<Effect::System::EffectElement> fn_803055F8(Effect::PJS::Launcher
                                                            const float *timeScale);
 /* Ask for an effect in the same way without a matrix. Only when the returned effect locks, both
  * clear bit 2 of its flags and store timeScale as above; fn_8030536C first passes position to
- * fn_80425E4C and the pitch and yaw that fn_8040F664 gives for the negated direction, with a zero
- * roll, to fn_80425D94 (behaviour from their bodies; the pointer spellings are inferred). */
+ * SetBasePosition and the pitch and yaw that fn_8040F664 gives for the negated direction, with a
+ * zero roll, to SetBaseRotation (behaviour from their bodies; the pointer spellings are
+ * inferred). */
 boost::weak_ptr<Effect::System::EffectElement> fn_803056F8(Effect::PJS::Launcher *launcher, int id,
                                                            const float *timeScale);
 boost::weak_ptr<Effect::System::EffectElement> fn_8030536C(Effect::PJS::Launcher *launcher,
@@ -88,7 +89,7 @@ boost::weak_ptr<Effect::System::EffectElement> fn_8030536C(Effect::PJS::Launcher
                                                            const Vector3 *direction, int id,
                                                            const float *timeScale);
 /* Ask for an effect in the same way. Only when the returned effect locks, fn_803054D0 passes
- * position to fn_80425E4C and the x and y of rotation, with a zero z, to fn_80425D94, and
+ * position to SetBasePosition and the x and y of rotation, with a zero z, to SetBaseRotation, and
  * fn_803057EC keeps translation and rotation as the effect's translation and rotation sources;
  * both then clear bit 2 of the effect's flags and store timeScale as above (behaviour from their
  * bodies; the pointer spellings are inferred). */

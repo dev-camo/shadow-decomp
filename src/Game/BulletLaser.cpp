@@ -276,9 +276,9 @@ void Laser::UpdateEffect() {
         if (!effect->HasFlags(Effect::System::ELEMENT_ACTIVE)) {
             m_effect.reset();
         } else {
-            fn_80425E4C(effect.get(), m_motion.position);
-            fn_80425D94(effect.get(),
-                        Vector3(m_motion.rotation.x, m_motion.rotation.y, m_motion.rotation.z));
+            effect->SetBasePosition(m_motion.position);
+            effect->SetBaseRotation(
+                Vector3(m_motion.rotation.x, m_motion.rotation.y, m_motion.rotation.z));
         }
     }
 }

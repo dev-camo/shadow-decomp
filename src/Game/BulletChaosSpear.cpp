@@ -142,7 +142,7 @@ void ChaosSpear::UpdateEffectMatrix() {
         matrix.RotateX(angles.x);
         matrix.RotateY(angles.y);
         matrix.Scale(m_effectScale, m_effectScale, m_effectScale);
-        fn_80425E68(effect.get(), matrix);
+        effect->SetBaseMatrix(matrix);
     }
 }
 

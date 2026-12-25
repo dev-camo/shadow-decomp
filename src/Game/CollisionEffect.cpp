@@ -155,8 +155,8 @@ void UnkCollisionEffectState_80344650::fn_80344980(const Vector3 *position,
         if (effect) {
             Vector3 rotation = lbl_805E07A0;
             fn_8003B9E8(-*direction, &rotation.x, &rotation.y);
-            fn_80425E4C(effect.get(), *position);
-            fn_80425D94(effect.get(), rotation);
+            effect->SetBasePosition(*position);
+            effect->SetBaseRotation(rotation);
             effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);
         }
     }
@@ -207,8 +207,8 @@ void UnkCollisionEffectState_80344650::fn_803446E8(const Vector3 *position,
     if (effect) {
         Vector3 rotation = lbl_805E07A0;
         fn_8003B9E8(-*direction, &rotation.x, &rotation.y);
-        fn_80425E4C(effect.get(), *position);
-        fn_80425D94(effect.get(), rotation);
+        effect->SetBasePosition(*position);
+        effect->SetBaseRotation(rotation);
         effect->ClearFlags(Effect::System::ELEMENT_FLAG_4);
     }
     m_active = true;

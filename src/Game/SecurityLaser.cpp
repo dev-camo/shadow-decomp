@@ -329,7 +329,7 @@ void SetSecurityLaser::UpdateBeam() {
         boost::shared_ptr<EffectElement> effect(m_effect.lock());
 
         if (effect.get() != 0) {
-            fn_80425E4C(effect.get(), end);
+            effect->SetBasePosition(end);
             if (hit) {
                 effect->ClearFlags(Effect::System::ELEMENT_FLAG_8);
             } else {

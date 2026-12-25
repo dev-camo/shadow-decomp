@@ -111,7 +111,7 @@ void SpinDash::Update(float dt) {
     if (!m_effect.expired()) {
         boost::shared_ptr< ::Effect::System::EffectElement> effect = m_effect.lock();
         UnkMotionRecord_800AAB74 *motion = m_player->field_0x230->fn_800AA760(0);
-        fn_80425E68(effect.get(), *motion->field_0x0);
+        effect->SetBaseMatrix(*motion->field_0x0);
         if (m_player->fn_80073A20()) {
             effect->SetFlags(::Effect::System::ELEMENT_FLAG_8);
         } else {

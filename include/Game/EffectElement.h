@@ -79,6 +79,26 @@ class EffectElement {
         m_timeScaleSource = source;
     }
 
+    /* Member functions (each takes this in ecx in the North American Xbox release); names inferred.
+     * The const reference of SetBaseRotation is inferred from fn_8030536C: the vector it passes
+     * (0x80305448, USA (GUPE8P)) is at r1+0x30, below the result of the negation at r1+0x3C. A
+     * temporary constructed in the call gets that slot and a named local the slot above it (both
+     * measured). A pointer parameter cannot take the temporary, and UpdateTransform passes the
+     * stored rotation without a copy, which a by-value parameter would make. The const reference
+     * of SetBaseMatrix is inferred from BKTank::SetBKTank's Update, which passes the matrix that
+     * GetNodeMatrix returns by value in place: the effect pointer it tests is loaded before that
+     * call and reused as the first argument after it (0x8031FBE8-0x8031FC08). A pointer
+     * parameter needs a name for that result: a named matrix adds a copy of it at each of
+     * Update's six calls (three instructions more), and a named reference to it reloads the
+     * effect pointer after the call (three words differ at each call) (both measured). The const
+     * reference of SetBasePosition is inferred the same way from DevilDoomCtrlUnit_Bit::Break:
+     * the effect pointer stays in r30 across the call at USA (GUPE8P) 0x803259D8 that returns
+     * the position by value, and SetBasePosition takes that result in place at 0x803259E4. */
+    void UpdateTransform(float deltaTime);
+    void SetBasePosition(const Vector3 &position);
+    void SetBaseMatrix(const Matrix34 &matrix);
+    void SetBaseRotation(const Vector3 &rotation);
+
     /* 0x04 */ unsigned char field_0x4;
     /* 0x05 */ signed char field_0x5;
     /* 0x08 */ unsigned int m_size;
@@ -111,26 +131,5 @@ CHECK_SIZEOF(EffectElement, 0xFC);
 
 } // namespace System
 } // namespace Effect
-
-extern "C" {
-void fn_80425C34(Effect::System::EffectElement *effect, float deltaTime);
-/* These helpers write the base transform (names remain unknown). The const reference of
- * fn_80425D94 is inferred from fn_8030536C: the vector it passes (0x80305448, USA (GUPE8P)) is at
- * r1+0x30, below the result of the negation at r1+0x3C. A temporary constructed in the call
- * gets that slot and a named local the slot above it (both measured). A pointer parameter cannot
- * take the temporary, and fn_80425C34 passes the stored rotation without a copy, which a by-value
- * parameter would make. The const reference of fn_80425E68 is inferred from BKTank::SetBKTank's
- * Update, which passes the matrix that GetNodeMatrix returns by value in place: the effect pointer
- * it tests is loaded before that call and reused as the first argument after it (0x8031FBE8-
- * 0x8031FC08). A pointer parameter needs a name for that result: a named matrix adds a copy of it
- * at each of Update's six calls (three instructions more), and a named reference to it reloads the
- * effect pointer after the call (three words differ at each call) (both measured). The const
- * reference of fn_80425E4C is inferred the same way from DevilDoomCtrlUnit_Bit::Break: the effect
- * pointer stays in r30 across the call at USA (GUPE8P) 0x803259D8 that returns the position by
- * value, and fn_80425E4C takes that result in place at 0x803259E4. */
-void fn_80425E4C(Effect::System::EffectElement *effect, const Vector3 &position);
-void fn_80425E68(Effect::System::EffectElement *effect, const Matrix34 &matrix);
-void fn_80425D94(Effect::System::EffectElement *effect, const Vector3 &rotation);
-}
 
 #endif

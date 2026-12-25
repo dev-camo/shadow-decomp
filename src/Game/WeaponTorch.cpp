@@ -109,8 +109,9 @@ Torch::Torch(const boost::weak_ptr<CharInfo> &owner, int kind, int resourceKey,
     m_hidden = false;
     field_0x1C = new WeaponModel(m_owner, resourceKey, desc);
     //! @bug m_flamePosition is unset here (Vector3's default constructor leaves it), yet
-    //! StartEffect passes it to fn_80168C48, which places the new flame there through fn_80425E4C
-    //! (USA (GUPE8P) 0x80168D0C). UpdateLine later moves the flame to the stick's end.
+    //! StartEffect passes it to fn_80168C48, which places the new flame there through
+    //! SetBasePosition (USA (GUPE8P) 0x80168D0C). UpdateLine later moves the flame to the stick's
+    //! end.
 #ifndef SHADOW_MATCHING
     m_flamePosition = Vector3(0.0f, 0.0f, 0.0f);
 #endif
@@ -210,7 +211,7 @@ void Torch::UpdateEffect() {
     if (!m_flame.expired()) {
         boost::shared_ptr<EffectElement> flame(m_flame.lock());
         if (flame.get() != 0) {
-            fn_80425E4C(flame.get(), m_flamePosition);
+            flame->SetBasePosition(m_flamePosition);
         }
     }
 }
@@ -300,7 +301,8 @@ TorchItem::TorchItem(int resourceKey, const UnkWeaponModelDesc_8006465C *desc)
     : Item(resourceKey, desc) {
     //! @bug m_flamePosition stays unset until UpdateEffect, but Update calls StartEffect first, so
     //! the flame created on the first update is placed at the unset position (fn_80168C48 passes
-    //! it to fn_80425E4C, USA (GUPE8P) 0x80168D0C) before UpdateEffect moves it to model frame 2.
+    //! it to SetBasePosition, USA (GUPE8P) 0x80168D0C) before UpdateEffect moves it to model
+    //! frame 2.
 #ifndef SHADOW_MATCHING
     m_flamePosition = Vector3(0.0f, 0.0f, 0.0f);
 #endif
@@ -322,7 +324,7 @@ void TorchItem::UpdateEffect() {
         m_flamePosition = fn_8040FB08(m_model->GetFrameMatrix(2));
     }
     if (!m_flame.expired()) {
-        fn_80425E4C(m_flame.lock().get(), m_flamePosition);
+        m_flame.lock()->SetBasePosition(m_flamePosition);
     }
 }
 

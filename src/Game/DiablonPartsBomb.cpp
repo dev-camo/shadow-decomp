@@ -115,7 +115,7 @@ void Bomb::fn_8031E3B0() {
 
     if (effect.get() != 0) {
         Matrix34 matrix(Matrix34::Translation(Vector3(m_position.x, 0.0f, m_position.z)));
-        fn_80425E68(effect.get(), matrix);
+        effect->SetBaseMatrix(matrix);
     }
 }
 

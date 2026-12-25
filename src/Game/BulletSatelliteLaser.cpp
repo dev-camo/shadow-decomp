@@ -41,7 +41,7 @@ SatelliteLaser::SatelliteLaser(const UnkParams_80051D10 &params, int kind)
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock();
 
-        fn_80425E4C(effect.get(), m_position);
+        effect->SetBasePosition(m_position);
     }
 
     AudioManager::Instance()->Play(0xE027, &m_position, 0, SE_OPTION_POSITION);

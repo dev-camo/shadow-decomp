@@ -31,66 +31,59 @@ EffectElement::~EffectElement() {
     m_renderPrev.reset();
 }
 
-} // namespace System
-} // namespace Effect
-
-extern "C" void fn_80425E68(Effect::System::EffectElement *effect, const Matrix34 &matrix) {
-    effect->m_baseTransform = matrix;
+void EffectElement::SetBaseMatrix(const Matrix34 &matrix) {
+    m_baseTransform = matrix;
 }
 
-extern "C" void fn_80425E4C(Effect::System::EffectElement *effect, const Vector3 &position) {
-    effect->m_baseTransform.values[0][3] = position.x;
-    effect->m_baseTransform.values[1][3] = position.y;
-    effect->m_baseTransform.values[2][3] = position.z;
+void EffectElement::SetBasePosition(const Vector3 &position) {
+    m_baseTransform.values[0][3] = position.x;
+    m_baseTransform.values[1][3] = position.y;
+    m_baseTransform.values[2][3] = position.z;
 }
 
-extern "C" void fn_80425D94(Effect::System::EffectElement *effect, const Vector3 &rotation) {
+void EffectElement::SetBaseRotation(const Vector3 &rotation) {
     Matrix34 matrix;
     matrix = lbl_805E0720;
-    Vector3 translation(effect->m_baseTransform.values[0][3], effect->m_baseTransform.values[1][3],
-                        effect->m_baseTransform.values[2][3]);
+    Vector3 translation(m_baseTransform.values[0][3], m_baseTransform.values[1][3],
+                        m_baseTransform.values[2][3]);
     matrix.RotateZ(rotation.z);
     matrix.RotateY(rotation.y);
     matrix.RotateX(rotation.x);
     matrix.values[0][3] = translation.x;
     matrix.values[1][3] = translation.y;
     matrix.values[2][3] = translation.z;
-    effect->m_baseTransform = matrix;
+    m_baseTransform = matrix;
 }
 
-extern "C" void fn_80425C34(Effect::System::EffectElement *effect, float deltaTime) {
-    if (effect->m_matrixSource != 0) {
-        fn_80425E68(effect, *effect->m_matrixSource);
+void EffectElement::UpdateTransform(float deltaTime) {
+    if (m_matrixSource != 0) {
+        SetBaseMatrix(*m_matrixSource);
     } else {
-        if (effect->m_translationSource != 0) {
-            const Vector3 *translation = effect->m_translationSource;
-            effect->m_baseTransform.values[0][3] = translation->x;
-            effect->m_baseTransform.values[1][3] = translation->y;
-            effect->m_baseTransform.values[2][3] = translation->z;
+        if (m_translationSource != 0) {
+            const Vector3 *translation = m_translationSource;
+            m_baseTransform.values[0][3] = translation->x;
+            m_baseTransform.values[1][3] = translation->y;
+            m_baseTransform.values[2][3] = translation->z;
         }
-        if (effect->m_rotationSource != 0) {
-            fn_80425D94(effect, *effect->m_rotationSource);
+        if (m_rotationSource != 0) {
+            SetBaseRotation(*m_rotationSource);
         }
     }
-    effect->m_transform = effect->m_baseTransform;
-    effect->m_translation += deltaTime * effect->m_velocity;
-    effect->m_transform.Translate(effect->m_translation);
-    effect->m_transform.RotateZ(effect->m_rotation.z);
-    effect->m_transform.RotateY(effect->m_rotation.y);
-    effect->m_transform.RotateX(effect->m_rotation.x);
-    effect->m_transform.Scale(effect->m_scale);
-    Vector3 position(effect->m_transform.values[0][3], effect->m_transform.values[1][3],
-                     effect->m_transform.values[2][3]);
-    if ((effect->m_flags & Effect::System::ELEMENT_FLAG_2) != 0) {
+    m_transform = m_baseTransform;
+    m_translation += deltaTime * m_velocity;
+    m_transform.Translate(m_translation);
+    m_transform.RotateZ(m_rotation.z);
+    m_transform.RotateY(m_rotation.y);
+    m_transform.RotateX(m_rotation.x);
+    m_transform.Scale(m_scale);
+    Vector3 position(m_transform.values[0][3], m_transform.values[1][3], m_transform.values[2][3]);
+    if ((m_flags & ELEMENT_FLAG_2) != 0) {
         Vector3 difference;
-        difference = position - effect->m_previousTranslation;
-        effect->m_translationVelocity = difference * (1.0f / deltaTime);
+        difference = position - m_previousTranslation;
+        m_translationVelocity = difference * (1.0f / deltaTime);
     }
-    effect->m_previousTranslation = position;
+    m_previousTranslation = position;
 }
-
-namespace Effect {
-namespace System {
 
 EffectManager::EffectManager() : field_0x24(0), field_0x25(0), field_0x28(0) {}
 

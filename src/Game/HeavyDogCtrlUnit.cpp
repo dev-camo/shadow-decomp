@@ -412,7 +412,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
             boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0xB);
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
-            fn_80425E4C(effect.get(), position);
+            effect->SetBasePosition(position);
             effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
         return false;
@@ -537,7 +537,7 @@ void HeavyDogCtrlUnit_RocketLauncher::fn_803365D4(_stMtnCallbackParam &param) {
     if (!m_heavyDogParam->field_0x144[m_index].field_0x0) {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
-            fn_80425E4C(effect.get(), position);
+            effect->SetBasePosition(position);
         }
         matrix.Scale(0.0f, 0.0f, 0.0f);
         fn_800163F4(param.matrix, &matrix);
@@ -699,13 +699,13 @@ void HeavyDogCtrlUnit_Engine::fn_8024AFD4(_stMtnCallbackParam &param) {
     boost::weak_ptr<EffectElement> &slot = m_effects[param.nodeId % 10];
     boost::shared_ptr<EffectElement> effect = slot.lock();
     if (effect) {
-        fn_80425E68(effect.get(), matrix);
+        effect->SetBaseMatrix(matrix);
     } else {
         slot = Effect::PJS::EffectManagerPJS::Instance()->Create(
             boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0xE);
         boost::shared_ptr<EffectElement> created = slot.lock();
         if (created) {
-            fn_80425E68(created.get(), matrix);
+            created->SetBaseMatrix(matrix);
             created->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
     }
@@ -721,7 +721,7 @@ void HeavyDogCtrlUnit_Engine::fn_8024AE34(_stMtnCallbackParam &param) {
     boost::shared_ptr<EffectElement> effect = slot.lock();
     if (effect) {
         if (m_flag) {
-            fn_80425E68(effect.get(), matrix);
+            effect->SetBaseMatrix(matrix);
         } else {
             effect->RequestStop();
             effect.reset();
@@ -731,7 +731,7 @@ void HeavyDogCtrlUnit_Engine::fn_8024AE34(_stMtnCallbackParam &param) {
             boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0xE);
         boost::shared_ptr<EffectElement> created = slot.lock();
         if (created) {
-            fn_80425E68(created.get(), matrix);
+            created->SetBaseMatrix(matrix);
             created->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
     }
@@ -755,7 +755,7 @@ HeavyDogCtrlUnit_Barrier::HeavyDogCtrlUnit_Barrier(HeavyDogVarParam *param, cons
     }
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
-        fn_80425E4C(effect.get(), *position);
+        effect->SetBasePosition(*position);
         effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
     }
     m_vibration = fn_8034DD9C(8, &m_position, -2);
@@ -1028,12 +1028,12 @@ bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
         }
         effect = m_effect.lock();
         if (effect) {
-            fn_80425E4C(effect.get(), position);
+            effect->SetBasePosition(position);
             effect->SetTimeScaleSource(&g_gameState.frameTime.characterTimeScale);
         }
         m_level = level;
     } else if (effect) {
-        fn_80425E4C(effect.get(), position);
+        effect->SetBasePosition(position);
     }
     return false;
 }

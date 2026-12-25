@@ -422,11 +422,11 @@ void ThrowBombImpl::fn_8020C194(const Matrix34 *matrix) {
                         Matrix34 local(fn_800635A4(nodeMatrix));
                         Vector3 position = fn_800496F8(Matrix34::Product(*matrix, local));
 
-                        fn_80425E4C(effect.get(), position);
+                        effect->SetBasePosition(position);
                     }
                 }
             } else {
-                fn_80425E68(effect.get(), *matrix);
+                effect->SetBaseMatrix(*matrix);
             }
         }
     }
