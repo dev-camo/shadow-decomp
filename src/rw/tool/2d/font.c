@@ -786,7 +786,7 @@ Rt2dFont *fn_80472A60(Rt2dFont *font, RwStream *stream) {
 }
 
 /* Creates an empty font of texture characters */
-static inline Rt2dFont *FontCreate(void) {
+static Rt2dFont *FontCreate(void) {
     Rt2dFont *font = RwFreeListAlloc(Rt2dGlobals.fontFreeList, rwMEMHINTDUR_EVENT | rwID_2DFONT);
     RwInt32 i;
 
@@ -817,7 +817,7 @@ static inline Rt2dFont *FontCreate(void) {
 }
 
 /* Reads the outline characters of a font stream: each one's width and optional path */
-static inline Rt2dFont *FontStreamReadOutlines(Rt2dFont *font, RwStream *stream) {
+static Rt2dFont *FontStreamReadOutlines(Rt2dFont *font, RwStream *stream) {
     rt2dCharRect *charRect = _rwSListGetArray(font->charRects);
     RwInt32 i;
 
@@ -1120,7 +1120,7 @@ RwBool Rt2dFontDestroy(Rt2dFont *font) {
 
 /* Opens the metrics file "<name>.met" of the first font path that has it and leaves the file's
  * path in fileName (name inferred; a function of its own in the Xbox release, 0x3064D0) */
-static inline void *FontOpenMetrics(const RwChar *name, RwChar *fileName) {
+static void *FontOpenMetrics(const RwChar *name, RwChar *fileName) {
     RwChar *path = Rt2dGlobals.fontPath;
     RwInt32 length = 0;
     void *fp = NULL;

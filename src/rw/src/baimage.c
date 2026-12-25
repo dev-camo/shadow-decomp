@@ -146,6 +146,20 @@ void *_rwImageClose(void *instance, RwInt32 offset, RwInt32 size) {
     return instance;
 }
 
+/* Gamma corrects colors through the gamma table; alpha is kept */
+static void _rwImageGammaCorrectArrayOfRGBA(RwRGBA *rgbaOut, const RwRGBA *rgbaIn, RwInt32 numEls) {
+    RwUInt8 *gammaTab = RWIMAGEGLOBAL(gammaTable);
+
+    while (numEls--) {
+        rgbaOut->red = gammaTab[rgbaIn->red];
+        rgbaOut->green = gammaTab[rgbaIn->green];
+        rgbaOut->blue = gammaTab[rgbaIn->blue];
+        rgbaOut->alpha = rgbaIn->alpha;
+        rgbaOut++;
+        rgbaIn++;
+    }
+}
+
 /* Creates an image without pixels */
 RwImage *RwImageCreate(RwInt32 width, RwInt32 height, RwInt32 depth) {
     RwImage *image;
@@ -456,6 +470,50 @@ static RwChar *ImageAttempRead(RwChar *pathname, void *data) {
     return pathname;
 }
 
+/* Reads an image with the format registered for its extension, along the image path. Only this file
+ * calls it, and the compiler expanded both calls; the linker dropped the function itself. */
+RwImage *RwImageRead(const RwChar *imageName) {
+    const RwChar *lastSeparator;
+    const RwChar *testSeparator;
+    const RwChar *extender;
+
+    /* The extension is looked for after the last drive or directory separator */
+    lastSeparator = imageName;
+
+    testSeparator = rwstrrchr(lastSeparator, ':');
+    lastSeparator = (testSeparator != NULL) ? testSeparator : lastSeparator;
+
+    testSeparator = rwstrrchr(lastSeparator, '/');
+    lastSeparator = (testSeparator != NULL) ? testSeparator : lastSeparator;
+
+    testSeparator = rwstrrchr(lastSeparator, '\\');
+    lastSeparator = (testSeparator != NULL) ? testSeparator : lastSeparator;
+
+    extender = rwstrrchr(lastSeparator, '.');
+    if (extender != NULL) {
+        rwImageFormat *imageFormat = RWIMAGEGLOBAL(imageFormats);
+
+        while (imageFormat != NULL) {
+            if (rwstrcmp(imageFormat->lcExtension, extender) == 0 ||
+                rwstrcmp(imageFormat->ucExtension, extender) == 0) {
+                if (imageFormat->readImage != NULL) {
+                    _imageReadData imageData;
+
+                    imageData.readImage = imageFormat->readImage;
+                    imageData.image = NULL;
+                    ImagePathForAllFullNames(imageName, 5, ImageAttempRead, &imageData);
+                    return imageData.image;
+                }
+                return NULL;
+            }
+            imageFormat = imageFormat->nextFormat;
+        }
+        /* No format is registered for the extension */
+        return NULL;
+    }
+    return NULL;
+}
+
 /* Looks for a file at a path with each registered extension; stops at the first that exists and
  * returns that extension through data */
 static RwChar *ImageDetermineExtender(RwChar *pathname, void *data) {
@@ -538,50 +596,6 @@ RwBool ImageRegisterFormat(const RwChar *extension, RwImage *(*imageRead)(const 
     return TRUE;
 }
 
-/* Reads an image with the format registered for its extension, along the image path. Only this file
- * calls it, and the compiler expanded both calls; the linker dropped the function itself. */
-RwImage *RwImageRead(const RwChar *imageName) {
-    const RwChar *lastSeparator;
-    const RwChar *testSeparator;
-    const RwChar *extender;
-
-    /* The extension is looked for after the last drive or directory separator */
-    lastSeparator = imageName;
-
-    testSeparator = rwstrrchr(lastSeparator, ':');
-    lastSeparator = (testSeparator != NULL) ? testSeparator : lastSeparator;
-
-    testSeparator = rwstrrchr(lastSeparator, '/');
-    lastSeparator = (testSeparator != NULL) ? testSeparator : lastSeparator;
-
-    testSeparator = rwstrrchr(lastSeparator, '\\');
-    lastSeparator = (testSeparator != NULL) ? testSeparator : lastSeparator;
-
-    extender = rwstrrchr(lastSeparator, '.');
-    if (extender != NULL) {
-        rwImageFormat *imageFormat = RWIMAGEGLOBAL(imageFormats);
-
-        while (imageFormat != NULL) {
-            if (rwstrcmp(imageFormat->lcExtension, extender) == 0 ||
-                rwstrcmp(imageFormat->ucExtension, extender) == 0) {
-                if (imageFormat->readImage != NULL) {
-                    _imageReadData imageData;
-
-                    imageData.readImage = imageFormat->readImage;
-                    imageData.image = NULL;
-                    ImagePathForAllFullNames(imageName, 5, ImageAttempRead, &imageData);
-                    return imageData.image;
-                }
-                return NULL;
-            }
-            imageFormat = imageFormat->nextFormat;
-        }
-        /* No format is registered for the extension */
-        return NULL;
-    }
-    return NULL;
-}
-
 /* Reads an image and, when a mask is named, sets its alpha from the mask's brightest components */
 RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName) {
     RwImage *image = RwImageRead(imageName);
@@ -614,6 +628,28 @@ RwImage *RwImageReadMaskedImage(const RwChar *imageName, const RwChar *maskName)
 RwRGBA *RwRGBASetFromPixel(RwRGBA *rgbOut, RwUInt32 pixelValue, RwInt32 rasterFormat) {
     RwEngineInstance->stdFunc[rwSTANDARDPIXELTORGB](rgbOut, &pixelValue, rasterFormat);
     return rgbOut;
+}
+
+/* Copies the palette and pixels between images of the same depth; it cannot fail */
+static RwBool ImageStraightCopy(RwImage *ipDestin, const RwImage *ipSource) {
+    RwInt32 i;
+    RwInt32 nSpanLength;
+    const RwUInt8 *cpSrc;
+    RwUInt8 *cpDst;
+
+    if (ipDestin->palette != NULL && ipSource->palette != NULL && ipSource->depth <= 8) {
+        memcpy(ipDestin->palette, ipSource->palette, (1 << ipSource->depth) * sizeof(RwRGBA));
+    }
+
+    nSpanLength = ((ipDestin->depth + 7) >> 3) * ipDestin->width;
+    cpSrc = ipSource->cpPixels;
+    cpDst = ipDestin->cpPixels;
+    for (i = 0; i < ipDestin->height; i++) {
+        memcpy(cpDst, cpSrc, nSpanLength);
+        cpSrc += ipSource->stride;
+        cpDst += ipDestin->stride;
+    }
+    return TRUE;
 }
 
 /* Copies an image's pixels to an image of another depth: 4-bit indices to 8-bit, or a 4 or 8-bit
@@ -674,28 +710,6 @@ static RwBool ImageConvertDepth(RwImage *ipDestin, const RwImage *ipSource) {
     return result;
 }
 
-/* Copies the palette and pixels between images of the same depth; it cannot fail */
-static inline RwBool ImageStraightCopy(RwImage *ipDestin, const RwImage *ipSource) {
-    RwInt32 i;
-    RwInt32 nSpanLength;
-    const RwUInt8 *cpSrc;
-    RwUInt8 *cpDst;
-
-    if (ipDestin->palette != NULL && ipSource->palette != NULL && ipSource->depth <= 8) {
-        memcpy(ipDestin->palette, ipSource->palette, (1 << ipSource->depth) * sizeof(RwRGBA));
-    }
-
-    nSpanLength = ((ipDestin->depth + 7) >> 3) * ipDestin->width;
-    cpSrc = ipSource->cpPixels;
-    cpDst = ipDestin->cpPixels;
-    for (i = 0; i < ipDestin->height; i++) {
-        memcpy(cpDst, cpSrc, nSpanLength);
-        cpSrc += ipSource->stride;
-        cpDst += ipDestin->stride;
-    }
-    return TRUE;
-}
-
 /* Copies an image's pixels, palette and gamma correction to an image of the same size */
 RwImage *RwImageCopy(RwImage *destImage, const RwImage *sourceImage) {
     if (destImage->depth == sourceImage->depth) {
@@ -720,21 +734,6 @@ RwImage *RwImageCopy(RwImage *destImage, const RwImage *sourceImage) {
     /* cppcheck-suppress nullPointer ; as above */
     destImage->flags |= sourceImage->flags & rwIMAGEGAMMACORRECTED;
     return destImage;
-}
-
-/* Gamma corrects colors through the gamma table; alpha is kept */
-static inline void _rwImageGammaCorrectArrayOfRGBA(RwRGBA *rgbaOut, const RwRGBA *rgbaIn,
-                                                   RwInt32 numEls) {
-    RwUInt8 *gammaTab = RWIMAGEGLOBAL(gammaTable);
-
-    while (numEls--) {
-        rgbaOut->red = gammaTab[rgbaIn->red];
-        rgbaOut->green = gammaTab[rgbaIn->green];
-        rgbaOut->blue = gammaTab[rgbaIn->blue];
-        rgbaOut->alpha = rgbaIn->alpha;
-        rgbaOut++;
-        rgbaIn++;
-    }
 }
 
 RwImage *RwImageGammaCorrect(RwImage *image) {

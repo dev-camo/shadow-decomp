@@ -139,6 +139,28 @@ static void *WorldObjectClose(void *instance, RwInt32 offset, RwInt32 size) {
     return instance;
 }
 
+/* Makes room for more sectors in a camera's frustum sector list */
+static RwBool SectorsInFrustumAddSpace(RpWorldCameraExt *cameraExt, RwInt32 nNum) {
+    RwInt32 memSize = (cameraExt->space + nNum) * sizeof(RpWorldSector *);
+    RpWorldSector **newFrustumSectors;
+
+    if (cameraExt->frustumSectors != NULL) {
+        newFrustumSectors =
+            RwRealloc(cameraExt->frustumSectors, memSize,
+                      rwMEMHINTDUR_EVENT | rwID_WORLDMODULE | rwMEMHINTFLAG_RESIZABLE);
+    } else {
+        newFrustumSectors =
+            RwMalloc(memSize, rwMEMHINTDUR_EVENT | rwID_WORLDMODULE | rwMEMHINTFLAG_RESIZABLE);
+    }
+    if (newFrustumSectors != NULL) {
+        cameraExt->frustumSectors = newFrustumSectors;
+        cameraExt->space += nNum;
+        return TRUE;
+    }
+    RPWORLDERROR((E_RW_NOMEM, memSize));
+    return FALSE;
+}
+
 /* A camera's begin update: makes its world current and starts a render frame */
 static RwCamera *WorldCameraBeginUpdate(RwCamera *camera) {
     RpWorldCameraExt *cameraExt = CAMERAEXT(camera);
@@ -239,6 +261,21 @@ RwBool _rpTieDestroy(RpTie *tie) {
     return TRUE;
 }
 
+/* Removes an atomic's ties to world sectors */
+static void AtomicDestroyTies(RpAtomic *atomic) {
+    RwLLLink *cur = atomic->llWorldSectorsInAtomic.link.next;
+    RwLLLink *end = &atomic->llWorldSectorsInAtomic.link;
+
+    while (cur != end) {
+        RpTie *tie = TIEFROMATOMICLINK(cur);
+
+        cur = cur->next;
+        if (tie->apAtom != NULL && tie->worldSector != NULL) {
+            TIEDESTROY(tie);
+        }
+    }
+}
+
 /* Ties an atomic to each world sector its bounding sphere's box meets */
 static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic) {
     RpSector *spaStack[rpWORLDMAXBSPDEPTH];
@@ -286,21 +323,6 @@ static void WorldAttachAtomicSphere(RpWorld *world, RpAtomic *atomic) {
             }
         }
     } while (nStack >= 0);
-}
-
-/* Removes an atomic's ties to world sectors */
-static inline void AtomicDestroyTies(RpAtomic *atomic) {
-    RwLLLink *cur = atomic->llWorldSectorsInAtomic.link.next;
-    RwLLLink *end = &atomic->llWorldSectorsInAtomic.link;
-
-    while (cur != end) {
-        RpTie *tie = TIEFROMATOMICLINK(cur);
-
-        cur = cur->next;
-        if (tie->apAtom != NULL && tie->worldSector != NULL) {
-            TIEDESTROY(tie);
-        }
-    }
 }
 
 /* An atomic's frame sync: reties it to the sectors it meets */
@@ -371,7 +393,7 @@ static void *WorldDeInitClumpExt(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* Removes a light's ties to world sectors */
-static inline void LightDestroyTies(RpLight *light) {
+static void LightDestroyTies(RpLight *light) {
     RwLLLink *cur = light->WorldSectorsInLight.link.next;
     RwLLLink *end = &light->WorldSectorsInLight.link;
 
@@ -478,28 +500,6 @@ static void *WorldDeInitLightExt(void *object, RwInt32 offset, RwInt32 size) {
 
     LightDestroyTies(light);
     return object;
-}
-
-/* Makes room for more sectors in a camera's frustum sector list */
-static inline RwBool SectorsInFrustumAddSpace(RpWorldCameraExt *cameraExt, RwInt32 nNum) {
-    RwInt32 memSize = (cameraExt->space + nNum) * sizeof(RpWorldSector *);
-    RpWorldSector **newFrustumSectors;
-
-    if (cameraExt->frustumSectors != NULL) {
-        newFrustumSectors =
-            RwRealloc(cameraExt->frustumSectors, memSize,
-                      rwMEMHINTDUR_EVENT | rwID_WORLDMODULE | rwMEMHINTFLAG_RESIZABLE);
-    } else {
-        newFrustumSectors =
-            RwMalloc(memSize, rwMEMHINTDUR_EVENT | rwID_WORLDMODULE | rwMEMHINTFLAG_RESIZABLE);
-    }
-    if (newFrustumSectors != NULL) {
-        cameraExt->frustumSectors = newFrustumSectors;
-        cameraExt->space += nNum;
-        return TRUE;
-    }
-    RPWORLDERROR((E_RW_NOMEM, memSize));
-    return FALSE;
 }
 
 /* Collects the world sectors in a camera's view frustum, nearer or farther first by the world's

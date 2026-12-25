@@ -60,7 +60,7 @@ static RpWorldSector *WorldFindSector(RpWorldSector *sector, void *data) {
  * The compiler expanded this function in WorldSectorRender. A debug build of another GameCube game
  * with this version of the library has it as a function of its own, with this name and this
  * parameter. */
-static inline void WorldSectorRenderAtomics(RpWorldSector *worldSector) {
+static void WorldSectorRenderAtomics(RpWorldSector *worldSector) {
     RwLLLink *cur = worldSector->collAtomicsInWorldSector.link.next;
     RwLLLink *end = &worldSector->collAtomicsInWorldSector.link;
 
@@ -402,7 +402,7 @@ void _rpWorldRegisterWorld(RpWorld *world, RwUInt32 memorySize) {
  * The compiler expanded this function and the next one in RpWorldDestroy. A debug build of another
  * GameCube game with this version of the library has both as functions of their own, with these
  * names and parameters. They are not static there; this game has no copy of them. */
-static inline void _rpWorldUnregisterWorld(RpWorld *world) {
+static void _rpWorldUnregisterWorld(RpWorld *world) {
     RwLLLink *cur = WORLDGLOBAL(worldList).link.next;
     RwLLLink *end = &WORLDGLOBAL(worldList).link;
 
@@ -419,7 +419,7 @@ static inline void _rpWorldUnregisterWorld(RpWorld *world) {
 }
 
 /* Destroys the mesh of each world sector */
-static inline RpWorld *RpWorldLock(RpWorld *world) {
+static RpWorld *RpWorldLock(RpWorld *world) {
     RpSector *sector = world->rootSector;
     RpSector *sectorStack[rpWORLDMAXBSPDEPTH];
     RwInt32 stack = 0;

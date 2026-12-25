@@ -247,7 +247,7 @@ static RwStream *UVAnimWrite(RwStream *stream, RwInt32 length, const void *objec
 
 /* Creates a one-node linear animation that holds the identity for two keyframes, standing in for
  * an animation missing from the dictionary */
-static inline RtAnimAnimation *UVAnimCreateIdentity(const RwChar *name) {
+static RtAnimAnimation *UVAnimCreateIdentity(const RwChar *name) {
     RwUInt32 nodeToUVChannelMap[1] = {0};
     RtAnimAnimation *animation;
     RpUVAnimKeyFrame *frames;

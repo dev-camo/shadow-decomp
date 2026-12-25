@@ -192,6 +192,65 @@ RwBool _rwDlRenderStateFogEnable(RwBool fog) {
     return TRUE;
 }
 
+/* Sets the fog color from a packed ARGB color */
+static RwBool _rwDlRenderStateFogColor(RwUInt32 fogColor) {
+    if (fogColor != _RwDlStateCache.packedFogColor) {
+        RwCamera *camera = RwEngineInstance->curCamera;
+
+        _RwDlStateCache.fogColor.alpha = fogColor >> 24;
+        _RwDlStateCache.fogColor.red = (fogColor >> 16) & 0xFF;
+        _RwDlStateCache.fogColor.green = (fogColor >> 8) & 0xFF;
+        _RwDlStateCache.fogColor.blue = fogColor;
+        GXSetFog(_RwDlFogConvTable[_RwDlStateCache.fogType], camera->fogPlane, camera->farPlane,
+                 camera->nearPlane, camera->farPlane, *(GXColor *)&_RwDlStateCache.fogColor);
+        _RwDlStateCache.packedFogColor = fogColor;
+    }
+    return TRUE;
+}
+
+/* Sets the fog type; GX fog here is linear only */
+static RwBool _rwDlRenderStateFogType(RwFogType fogType) {
+    if (fogType != _RwDlStateCache.fogType) {
+        if (fogType != rwFOGTYPELINEAR) {
+            return FALSE;
+        } else {
+            RwCamera *camera = RwEngineInstance->curCamera;
+
+            GXSetFog(_RwDlFogConvTable[fogType], camera->fogPlane, camera->farPlane,
+                     camera->nearPlane, camera->farPlane, *(GXColor *)&_RwDlStateCache.fogColor);
+            _RwDlStateCache.fogType = fogType;
+        }
+    }
+    return TRUE;
+}
+
+/* Sets the 2D immediate mode texture's addressing; there is no border addressing */
+static RwBool _rwDlRenderStateTextureAddress(RwTextureAddressMode addressMode) {
+    if (addressMode == rwTEXTUREADDRESSBORDER) {
+        return FALSE;
+    }
+    RwTextureSetAddressing(_RwDlTexture, addressMode);
+    return TRUE;
+}
+
+/* Sets the 2D immediate mode texture's U addressing */
+static RwBool _rwDlRenderStateTextureAddressU(RwTextureAddressMode addressMode) {
+    if (addressMode == rwTEXTUREADDRESSBORDER) {
+        return FALSE;
+    }
+    RwTextureSetAddressingU(_RwDlTexture, addressMode);
+    return TRUE;
+}
+
+/* Sets the 2D immediate mode texture's V addressing */
+static RwBool _rwDlRenderStateTextureAddressV(RwTextureAddressMode addressMode) {
+    if (addressMode == rwTEXTUREADDRESSBORDER) {
+        return FALSE;
+    }
+    RwTextureSetAddressingV(_RwDlTexture, addressMode);
+    return TRUE;
+}
+
 /* Turns alpha testing off for opaque drawing, or back to the cached alpha compare */
 void _rwDlRenderStateSetZCompLoc(RwBool zBeforeTex) {
     if (_RwDlStateCache.zBeforeTex != zBeforeTex) {
@@ -225,67 +284,8 @@ void _rwDlSetRenderStateSrcDestBlend(RwBlendFunction srcBlend, RwBlendFunction d
                    GX_LO_CLEAR);
 }
 
-/* Sets the fog color from a packed ARGB color */
-static inline RwBool _rwDlRenderStateFogColor(RwUInt32 fogColor) {
-    if (fogColor != _RwDlStateCache.packedFogColor) {
-        RwCamera *camera = RwEngineInstance->curCamera;
-
-        _RwDlStateCache.fogColor.alpha = fogColor >> 24;
-        _RwDlStateCache.fogColor.red = (fogColor >> 16) & 0xFF;
-        _RwDlStateCache.fogColor.green = (fogColor >> 8) & 0xFF;
-        _RwDlStateCache.fogColor.blue = fogColor;
-        GXSetFog(_RwDlFogConvTable[_RwDlStateCache.fogType], camera->fogPlane, camera->farPlane,
-                 camera->nearPlane, camera->farPlane, *(GXColor *)&_RwDlStateCache.fogColor);
-        _RwDlStateCache.packedFogColor = fogColor;
-    }
-    return TRUE;
-}
-
-/* Sets the fog type; GX fog here is linear only */
-static inline RwBool _rwDlRenderStateFogType(RwFogType fogType) {
-    if (fogType != _RwDlStateCache.fogType) {
-        if (fogType != rwFOGTYPELINEAR) {
-            return FALSE;
-        } else {
-            RwCamera *camera = RwEngineInstance->curCamera;
-
-            GXSetFog(_RwDlFogConvTable[fogType], camera->fogPlane, camera->farPlane,
-                     camera->nearPlane, camera->farPlane, *(GXColor *)&_RwDlStateCache.fogColor);
-            _RwDlStateCache.fogType = fogType;
-        }
-    }
-    return TRUE;
-}
-
-/* Sets the 2D immediate mode texture's addressing; there is no border addressing */
-static inline RwBool _rwDlRenderStateTextureAddress(RwTextureAddressMode addressMode) {
-    if (addressMode == rwTEXTUREADDRESSBORDER) {
-        return FALSE;
-    }
-    RwTextureSetAddressing(_RwDlTexture, addressMode);
-    return TRUE;
-}
-
-/* Sets the 2D immediate mode texture's U addressing */
-static inline RwBool _rwDlRenderStateTextureAddressU(RwTextureAddressMode addressMode) {
-    if (addressMode == rwTEXTUREADDRESSBORDER) {
-        return FALSE;
-    }
-    RwTextureSetAddressingU(_RwDlTexture, addressMode);
-    return TRUE;
-}
-
-/* Sets the 2D immediate mode texture's V addressing */
-static inline RwBool _rwDlRenderStateTextureAddressV(RwTextureAddressMode addressMode) {
-    if (addressMode == rwTEXTUREADDRESSBORDER) {
-        return FALSE;
-    }
-    RwTextureSetAddressingV(_RwDlTexture, addressMode);
-    return TRUE;
-}
-
 /* Sets the source blend function; only those GX has as source factors */
-static inline RwBool _rwDlRenderStateSrcBlend(RwBlendFunction srcBlend) {
+static RwBool _rwDlRenderStateSrcBlend(RwBlendFunction srcBlend) {
     if (srcBlend != _RwDlStateCache.srcBlend) {
         switch (srcBlend) {
         case rwBLENDZERO:
@@ -309,7 +309,7 @@ static inline RwBool _rwDlRenderStateSrcBlend(RwBlendFunction srcBlend) {
 }
 
 /* Sets the destination blend function; only those GX has as destination factors */
-static inline RwBool _rwDlRenderStateDstBlend(RwBlendFunction dstBlend) {
+static RwBool _rwDlRenderStateDstBlend(RwBlendFunction dstBlend) {
     if (dstBlend != _RwDlStateCache.dstBlend) {
         switch (dstBlend) {
         case rwBLENDZERO:

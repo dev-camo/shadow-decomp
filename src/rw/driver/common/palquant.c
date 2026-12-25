@@ -18,14 +18,6 @@ static RwUInt32 QuantDepth = 6;
  * into a tree index */
 static RwUInt32 splice[256];
 
-/* The tree index of a color: its components' high bits interleaved, red highest */
-static inline RwUInt32 GetOctAdr(RwRGBA *c) {
-    RwInt32 ColShift = PALQUANTCOMPONENTBITS - QuantDepth;
-
-    return (splice[c->red >> ColShift] << 3) | (splice[c->green >> ColShift] << 2) |
-           (splice[c->blue >> ColShift] << 1) | splice[c->alpha >> ColShift];
-}
-
 /* Turns weighted red and blue back into plain components */
 static void FromMatchSpace(RwRGBAReal *ms) {
     ms->red /= PALQUANTREDWEIGHT;
@@ -40,6 +32,27 @@ static void InitLeaf(_rwPalQuantLeafNode *Leaf) {
     Leaf->ac.blue = 0.0f;
     Leaf->ac.alpha = 0.0f;
     Leaf->var = 0.0f;
+}
+
+/* Adds a weighted color's low bits to its leaf */
+static void LeafAddPixel(_rwPalQuantLeafNode *leaf, RwRGBA *color, RwReal weight) {
+    RwRGBAReal rColor;
+    RwRGBA offset;
+    RwUInt8 mask;
+
+    mask = (RwUInt8)((1 << (PALQUANTCOMPONENTBITS - QuantDepth)) - 1);
+    offset.red = color->red & mask;
+    offset.green = color->green & mask;
+    offset.blue = color->blue & mask;
+    offset.alpha = color->alpha & mask;
+    RwRGBARealFromRwRGBA(&rColor, &offset);
+    rColor.red *= PALQUANTREDWEIGHT;
+    rColor.blue *= PALQUANTBLUEWEIGHT;
+    leaf->weight += weight;
+    leaf->var += weight * (rColor.red * rColor.red + rColor.green * rColor.green +
+                           rColor.blue * rColor.blue + rColor.alpha * rColor.alpha);
+    RwRGBARealScale(&rColor, &rColor, weight);
+    RwRGBARealAdd(&leaf->ac, &leaf->ac, &rColor);
 }
 
 /* Turns a leaf's sums of the colors' low bits into sums of whole colors: the error loses its mean
@@ -90,6 +103,33 @@ static void StatsAdd(_rwPalQuantLeafNode *combined, _rwPalQuantLeafNode *set1,
     combined->weight = set1->weight + set2->weight;
 }
 
+/* The statistics of a set (whole) without a subset (part) */
+static void StatsSub(_rwPalQuantLeafNode *remainder, _rwPalQuantLeafNode *whole,
+                     _rwPalQuantLeafNode *subset) {
+    remainder->weight = whole->weight - subset->weight;
+    remainder->ac.red = whole->ac.red - subset->ac.red;
+    remainder->ac.green = whole->ac.green - subset->ac.green;
+    remainder->ac.blue = whole->ac.blue - subset->ac.blue;
+    remainder->ac.alpha = whole->ac.alpha - subset->ac.alpha;
+    remainder->var = whole->var - subset->var;
+    if (remainder->weight > 0.0f && subset->weight > 0.0f) {
+        RwReal recipWeight1 = 1.0f / subset->weight;
+        RwReal recipWeight2 = 1.0f / remainder->weight;
+        RwRGBAReal c1;
+        RwRGBAReal c2;
+
+        RwRGBARealScale(&c1, &subset->ac, recipWeight1);
+        RwRGBARealScale(&c2, &remainder->ac, recipWeight2);
+        c1.red -= c2.red;
+        c1.green -= c2.green;
+        c1.blue -= c2.blue;
+        c1.alpha -= c2.alpha;
+        remainder->var -=
+            (c1.red * c1.red + c1.green * c1.green + c1.blue * c1.blue + c1.alpha * c1.alpha) /
+            (recipWeight1 + recipWeight2);
+    }
+}
+
 /* A leaf's mean color, as bytes */
 static void RepresentativeColor(RwRGBA *rgb, _rwPalQuantLeafNode *node) {
     RwRGBAReal rColor;
@@ -128,6 +168,14 @@ static void InitBranch(_rwPalQuantBranchNode *Branch) {
     }
 }
 
+/* The tree index of a color: its components' high bits interleaved, red highest */
+static RwUInt32 GetOctAdr(RwRGBA *c) {
+    RwInt32 ColShift = PALQUANTCOMPONENTBITS - QuantDepth;
+
+    return (splice[c->red >> ColShift] << 3) | (splice[c->green >> ColShift] << 2) |
+           (splice[c->blue >> ColShift] << 1) | splice[c->alpha >> ColShift];
+}
+
 /* The leaf of a tree index, creating the nodes on the way */
 static _rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *pq, _rwPalQuantOctNode *root, RwUInt32 Octs,
                                           RwInt32 depth) {
@@ -145,27 +193,6 @@ static _rwPalQuantOctNode *AllocateToLeaf(RwPalQuant *pq, _rwPalQuantOctNode *ro
         }
     }
     return AllocateToLeaf(pq, root->Branch.dir[Octs & 0xF], Octs >> 4, depth - 1);
-}
-
-/* Adds a weighted color's low bits to its leaf */
-static inline void LeafAddPixel(_rwPalQuantLeafNode *leaf, RwRGBA *color, RwReal weight) {
-    RwRGBAReal rColor;
-    RwRGBA offset;
-    RwUInt8 mask;
-
-    mask = (RwUInt8)((1 << (PALQUANTCOMPONENTBITS - QuantDepth)) - 1);
-    offset.red = color->red & mask;
-    offset.green = color->green & mask;
-    offset.blue = color->blue & mask;
-    offset.alpha = color->alpha & mask;
-    RwRGBARealFromRwRGBA(&rColor, &offset);
-    rColor.red *= PALQUANTREDWEIGHT;
-    rColor.blue *= PALQUANTBLUEWEIGHT;
-    leaf->weight += weight;
-    leaf->var += weight * (rColor.red * rColor.red + rColor.green * rColor.green +
-                           rColor.blue * rColor.blue + rColor.alpha * rColor.alpha);
-    RwRGBARealScale(&rColor, &rColor, weight);
-    RwRGBARealAdd(&leaf->ac, &leaf->ac, &rColor);
 }
 
 /* Adds an image's colors to the quantizer, each with the weight */
@@ -270,6 +297,17 @@ static void assignindex(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth
     }
 }
 
+/* Gives the leaves in a box a palette index */
+static void AssignPalIndex(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube, RwInt32 palIndex) {
+    RwInt32 origin[4];
+
+    origin[0] = 0;
+    origin[1] = 0;
+    origin[2] = 0;
+    origin[3] = 0;
+    assignindex(root, origin, QuantDepth, cube, palIndex);
+}
+
 /* Adds the statistics of the leaves of a cell (origin, 1 << depth wide) that are in a box */
 static void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth,
                       _rwPalQuantRGBABox *region, _rwPalQuantLeafNode *volume) {
@@ -338,31 +376,17 @@ static void addvolume(_rwPalQuantOctNode *root, RwInt32 *origin, RwInt32 depth,
     }
 }
 
-/* The statistics of a set (whole) without a subset (part) */
-static inline void StatsSub(_rwPalQuantLeafNode *remainder, _rwPalQuantLeafNode *whole,
-                            _rwPalQuantLeafNode *subset) {
-    remainder->weight = whole->weight - subset->weight;
-    remainder->ac.red = whole->ac.red - subset->ac.red;
-    remainder->ac.green = whole->ac.green - subset->ac.green;
-    remainder->ac.blue = whole->ac.blue - subset->ac.blue;
-    remainder->ac.alpha = whole->ac.alpha - subset->ac.alpha;
-    remainder->var = whole->var - subset->var;
-    if (remainder->weight > 0.0f && subset->weight > 0.0f) {
-        RwReal recipWeight1 = 1.0f / subset->weight;
-        RwReal recipWeight2 = 1.0f / remainder->weight;
-        RwRGBAReal c1;
-        RwRGBAReal c2;
+/* The statistics of the colors in a box */
+static void BoxStats(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube,
+                     _rwPalQuantLeafNode *stats) {
+    RwInt32 origin[4];
 
-        RwRGBARealScale(&c1, &subset->ac, recipWeight1);
-        RwRGBARealScale(&c2, &remainder->ac, recipWeight2);
-        c1.red -= c2.red;
-        c1.green -= c2.green;
-        c1.blue -= c2.blue;
-        c1.alpha -= c2.alpha;
-        remainder->var -=
-            (c1.red * c1.red + c1.green * c1.green + c1.blue * c1.blue + c1.alpha * c1.alpha) /
-            (recipWeight1 + recipWeight2);
-    }
+    origin[0] = 0;
+    origin[1] = 0;
+    origin[2] = 0;
+    origin[3] = 0;
+    InitLeaf(stats);
+    addvolume(root, origin, QuantDepth, cube, stats);
 }
 
 /* Searches one axis of a box for the cut that leaves the least error in its two halves; returns
@@ -524,31 +548,6 @@ static RwUInt8 GetIndex(_rwPalQuantOctNode *root, RwUInt32 Octs, RwInt32 depth) 
         return root->Leaf.palIndex;
     }
     return GetIndex(root->Branch.dir[Octs & 0xF], Octs >> 4, depth - 1);
-}
-
-/* The statistics of the colors in a box */
-static inline void BoxStats(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube,
-                            _rwPalQuantLeafNode *stats) {
-    RwInt32 origin[4];
-
-    origin[0] = 0;
-    origin[1] = 0;
-    origin[2] = 0;
-    origin[3] = 0;
-    InitLeaf(stats);
-    addvolume(root, origin, QuantDepth, cube, stats);
-}
-
-/* Gives the leaves in a box a palette index */
-static inline void AssignPalIndex(_rwPalQuantOctNode *root, _rwPalQuantRGBABox *cube,
-                                  RwInt32 palIndex) {
-    RwInt32 origin[4];
-
-    origin[0] = 0;
-    origin[1] = 0;
-    origin[2] = 0;
-    origin[3] = 0;
-    assignindex(root, origin, QuantDepth, cube, palIndex);
 }
 
 /* Makes a palette of at most maxcols colors from the colors added; returns how many it has */

@@ -18,9 +18,20 @@ CHECK_SIZEOF(_MultiTextureStreamHdr, 0x4);
 RwModuleInfo _rpMultiTextureModule = {0, 0};
 rpMultiTextureRegEntry RegEntries[rpMTNUMPLATFORMS]; /* each platform's material plugin */
 
+static void *MultiTextureOpen(void *object, RwInt32 offset, RwInt32 size) {
+    _rpMultiTextureModule.numInstances++;
+    _rpMTEffectOpen();
+    return object;
+}
+
+static void *MultiTextureClose(void *object, RwInt32 offset, RwInt32 size) {
+    _rpMTEffectClose();
+    _rpMultiTextureModule.numInstances--;
+    return object;
+}
+
 /* Creates an empty texture set of numTextures textures for a platform */
-static inline RpMultiTexture *MultiTextureCreate(rpMultiTextureRegEntry *regEntry,
-                                                 RwUInt32 numTextures) {
+static RpMultiTexture *MultiTextureCreate(rpMultiTextureRegEntry *regEntry, RwUInt32 numTextures) {
     RwInt32 size;
     RpMultiTexture *multiTexture;
 
@@ -41,7 +52,7 @@ static inline RpMultiTexture *MultiTextureCreate(rpMultiTextureRegEntry *regEntr
 }
 
 /* Releases a texture set's textures and effect and frees it */
-static inline void MultiTextureDestroy(RpMultiTexture *multiTexture) {
+static void MultiTextureDestroy(RpMultiTexture *multiTexture) {
     RwUInt32 i;
 
     for (i = 0; i < multiTexture->numTextures; i++) {
@@ -55,18 +66,6 @@ static inline void MultiTextureDestroy(RpMultiTexture *multiTexture) {
         multiTexture->effect = NULL;
     }
     RwFree(multiTexture);
-}
-
-static void *MultiTextureOpen(void *object, RwInt32 offset, RwInt32 size) {
-    _rpMultiTextureModule.numInstances++;
-    _rpMTEffectOpen();
-    return object;
-}
-
-static void *MultiTextureClose(void *object, RwInt32 offset, RwInt32 size) {
-    _rpMTEffectClose();
-    _rpMultiTextureModule.numInstances--;
-    return object;
 }
 
 static void *MultiTextureConstructor(void *object, RwInt32 offset, RwInt32 size) {

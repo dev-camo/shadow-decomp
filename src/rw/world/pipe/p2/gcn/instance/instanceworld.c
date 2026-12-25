@@ -183,8 +183,8 @@ static rwVertexDescriptor *VtxDescInitOptimized(RpWorld *world,
  * function and the three like it look the vertex format up without using it (calls at USA (GUPE8P)
  * 0x8046CBEC, 0x8046D058, 0x8046D504 and 0x8046D7C0), and so does ReconditionVertexIndexData
  * (0x8046C504). */
-static inline void VertexDataSetupOptimized(rwGCNVertexBufferData *vtxBufferData,
-                                            rwGCNVtxDataRemapped *vtxDataRemapped, RpWorld *world) {
+static void VertexDataSetupOptimized(rwGCNVertexBufferData *vtxBufferData,
+                                     rwGCNVtxDataRemapped *vtxDataRemapped, RpWorld *world) {
     RwUInt32 numElements;
     RwUInt32 flags = world->flags;
     RwUInt8 numTexCoords = world->numTexCoordSets;
@@ -219,9 +219,8 @@ static inline void VertexDataSetupOptimized(rwGCNVertexBufferData *vtxBufferData
 }
 
 /* Sets where a display list's indices come from: a mesh's remapped indices for each stream */
-static inline void IndexDataSetupOptimized(rwGCNDisplayListData *indexBufferData,
-                                           rwGCNIndexDataRemapped *indexDataRemapped,
-                                           RpWorld *world) {
+static void IndexDataSetupOptimized(rwGCNDisplayListData *indexBufferData,
+                                    rwGCNIndexDataRemapped *indexDataRemapped, RpWorld *world) {
     RwUInt32 numElements;
     RwUInt32 flags = world->flags;
     RwUInt8 numTexCoords = world->numTexCoordSets;
@@ -436,8 +435,8 @@ static rwVertexDescriptor *VtxDescInitFast(RpWorld *world, RpWorldSector *sector
 /* Sets where the vertex buffer's elements come from: the sector's own arrays. The debug build has
  * numElements here too. Nothing reads it; that it is counted, as in VertexDataSetupOptimized, is
  * inferred. */
-static inline void VertexDataFastSetup(rwGCNVertexBufferData *vtxBufferData, RpWorld *world,
-                                       RpWorldSector *sector) {
+static void VertexDataFastSetup(rwGCNVertexBufferData *vtxBufferData, RpWorld *world,
+                                RpWorldSector *sector) {
     RwUInt32 numElements;
     RpGameCubeVtxFmt *vtxFmt = GAMECUBEWORLDVERTEXFORMAT(world);
     RwInt32 i;
@@ -470,8 +469,8 @@ static inline void VertexDataFastSetup(rwGCNVertexBufferData *vtxBufferData, RpW
 }
 
 /* Sets where a display list's indices come from: the mesh's own indices for every stream */
-static inline void IndexDataSetupFast(rwGCNDisplayListData *indexBufferData, RxVertexIndex *indices,
-                                      RpWorld *world) {
+static void IndexDataSetupFast(rwGCNDisplayListData *indexBufferData, RxVertexIndex *indices,
+                               RpWorld *world) {
     RpGameCubeVtxFmt *vtxFmt = GAMECUBEWORLDVERTEXFORMAT(world);
     RwInt32 i;
 

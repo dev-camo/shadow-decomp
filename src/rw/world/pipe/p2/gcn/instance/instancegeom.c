@@ -180,9 +180,8 @@ static rwVertexDescriptor *VtxDescInitOptimized(RpGeometry *geometry,
  * function and the three like it look the vertex format up without using it (calls at USA (GUPE8P)
  * 0x8046B7F8, 0x8046BC60, 0x8046C10C and 0x8046C3C4), and so does ReconditionVertexIndexData
  * (0x8046B140). */
-static inline void VertexDataSetupOptimized(rwGCNVertexBufferData *vtxBufferData,
-                                            rwGCNVtxDataRemapped *vtxDataRemapped,
-                                            RpGeometry *geometry) {
+static void VertexDataSetupOptimized(rwGCNVertexBufferData *vtxBufferData,
+                                     rwGCNVtxDataRemapped *vtxDataRemapped, RpGeometry *geometry) {
     RwUInt32 numElements;
     RwUInt32 flags = geometry->flags;
     RwUInt8 numTexCoords = geometry->numTexCoordSets;
@@ -217,9 +216,9 @@ static inline void VertexDataSetupOptimized(rwGCNVertexBufferData *vtxBufferData
 }
 
 /* Sets where a display list's indices come from: a mesh's remapped indices for each stream */
-static inline void IndexDataSetupOptimized(rwGCNDisplayListData *indexBufferData,
-                                           rwGCNIndexDataRemapped *indexDataRemapped,
-                                           RpGeometry *geometry) {
+static void IndexDataSetupOptimized(rwGCNDisplayListData *indexBufferData,
+                                    rwGCNIndexDataRemapped *indexDataRemapped,
+                                    RpGeometry *geometry) {
     RwUInt32 numElements;
     RwUInt32 flags = geometry->flags;
     RwUInt8 numTexCoords = geometry->numTexCoordSets;
@@ -430,7 +429,7 @@ static rwVertexDescriptor *VtxDescInitFast(RpGeometry *geometry) {
 /* Sets where the vertex buffer's elements come from: the geometry's own arrays. The debug build has
  * numElements here too. Nothing reads it; that it is counted, as in VertexDataSetupOptimized, is
  * inferred. */
-static inline void VertexDataFastSetup(rwGCNVertexBufferData *vtxBufferData, RpGeometry *geometry) {
+static void VertexDataFastSetup(rwGCNVertexBufferData *vtxBufferData, RpGeometry *geometry) {
     RwUInt32 numElements;
     RpMorphTarget *morphTarget;
     RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
@@ -465,8 +464,8 @@ static inline void VertexDataFastSetup(rwGCNVertexBufferData *vtxBufferData, RpG
 }
 
 /* Sets where a display list's indices come from: the mesh's own indices for every stream */
-static inline void IndexDataSetupFast(rwGCNDisplayListData *indexBufferData, RxVertexIndex *indices,
-                                      RpGeometry *geometry) {
+static void IndexDataSetupFast(rwGCNDisplayListData *indexBufferData, RxVertexIndex *indices,
+                               RpGeometry *geometry) {
     RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
     RwInt32 i;
 

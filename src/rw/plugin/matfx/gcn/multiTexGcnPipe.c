@@ -42,8 +42,8 @@ static void *GameCubeMTClose(void *object, RwInt32 offset, RwInt32 size) {
 /* Sets up a TEV stage. The casts of the byte flags to GXBool are the original's: with them the
  * compiler loads the flag before the other arguments (0x804A67E8, 0x804A6884 and 0x804A68A0),
  * without them in argument order. */
-static inline RwBool GameCubeMTEffectSetupTevStage(RwUInt32 index, RpGameCubeTevStage *stage,
-                                                   _TevRasSrc rasSrc) {
+static RwBool GameCubeMTEffectSetupTevStage(RwUInt32 index, RpGameCubeTevStage *stage,
+                                            _TevRasSrc rasSrc) {
     GXTevStageID tevStageID = (GXTevStageID)index;
     GXChannelID channelID;
 
@@ -289,7 +289,7 @@ RpMTEffect *_rpGameCubeMTEffectSend(RpMTEffect *effect, RwUInt32 numTextures,
  * The compiler expanded this function in _rpGameCubeMTMeshRenderCallBack. A debug build of another
  * GameCube game with this version of the library has it as a function of its own, with this name,
  * parameter and variables. */
-static inline void _rpGameCubeMTEffectClean(RpMTEffect *effect) {
+static void _rpGameCubeMTEffectClean(RpMTEffect *effect) {
     RpGameCubeMTConfig *config = RpGameCubeMTEffectGetConfig(effect);
     RwInt32 i;
 

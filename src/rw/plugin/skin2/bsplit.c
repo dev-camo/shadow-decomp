@@ -7,8 +7,8 @@
  * _rpSkinSplitDataStreamRead. A debug build of another GameCube game with this version of the
  * library has it as a function of its own, with this name and these parameters. It is not static
  * there; this game has no copy of it. */
-static inline RpSkin *_rpSkinSplitDataCreate(RpSkin *skin, RwUInt32 boneLimit, RwUInt32 numMatrices,
-                                             RwUInt32 numMeshes, RwUInt32 numRLE) {
+static RpSkin *_rpSkinSplitDataCreate(RpSkin *skin, RwUInt32 boneLimit, RwUInt32 numMatrices,
+                                      RwUInt32 numMeshes, RwUInt32 numRLE) {
     RwUInt32 size;
     SkinSplitData *skinSplitData = &skin->skinSplitData;
 

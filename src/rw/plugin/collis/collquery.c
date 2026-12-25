@@ -438,7 +438,7 @@ static void WorldForAllTriIntsecBBox(RpWorld *world, RpIntersection *intersectio
 }
 
 /* The box around center that reaches radius along each axis */
-static inline void CollBBoxAround(RwBBox *box, const RwV3d *center, RwReal radius) {
+static void CollBBoxAround(RwBBox *box, const RwV3d *center, RwReal radius) {
     box->sup = *center;
     box->inf = *center;
     box->inf.x -= radius;

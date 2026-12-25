@@ -424,6 +424,7 @@ RwBool _rwDlRasterLock(void *pixelsIn, void *rasterIn, RwInt32 accessMode) {
     *(RwUInt8 **)pixelsIn = raster->cpPixels;
     return TRUE;
 }
+
 /* Unlocks a raster: converts written pixels back into tiles, and regenerates the mip levels of an
  * automatically mipmapped raster written at its first level */
 RwBool _rwDlRasterUnlock(void *out, void *rasterIn, RwInt32 numIn) {

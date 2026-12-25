@@ -185,6 +185,41 @@ static RwBool LockPipelineExpandData(RxPipeline *dstPipe, RxPipeline *srcPipe) {
     return TRUE;
 }
 
+/* The size of the nodes of a pipeline and their output arrays once packed; every node is counted
+ * with the output count of the first one */
+static RwUInt32 CalcNodesOutputsCompactedMemSize(RxPipeline *pipeline) {
+    RwUInt32 size;
+    RwUInt32 i;
+
+    size = pipeline->numNodes * sizeof(RxPipelineNode);
+    for (i = 0; i < pipeline->numNodes; i++) {
+        size += pipeline->nodes[0].numOutputs * sizeof(RwUInt32);
+    }
+    return size;
+}
+
+/* The size of what unlocking allocates from the bottom of the superblock and keeps: the cluster
+ * tables, the per-node slot tables and private data, and the packet */
+static RwUInt32 CalcUnlockPersistentMemSize(RxPipeline *pipeline, RwUInt32 numClusters) {
+    RwUInt32 blockSize = 0;
+    RxPipelineNode *node;
+    RwUInt32 i;
+
+    blockSize += numClusters * sizeof(RxPipelineCluster);
+    blockSize += numClusters * sizeof(RxPipelineRequiresCluster);
+    blockSize += pipeline->numNodes * numClusters * sizeof(RwUInt32);
+    blockSize += pipeline->numNodes * (numClusters + 1) * sizeof(RwUInt32);
+    for (i = 0; i < pipeline->numNodes; i++) {
+        node = &pipeline->nodes[i];
+        if (node->nodeDef->pipelineNodePrivateDataSize != 0) {
+            blockSize += node->nodeDef->pipelineNodePrivateDataSize;
+        }
+        blockSize += sizeof(RwUInt32) * node->nodeDef->io.numClustersOfInterest;
+    }
+    blockSize += sizeof(RxPacket) + sizeof(RxCluster) * (numClusters - 1);
+    return blockSize;
+}
+
 /* Creates a node of nodespec in the next node slot of a locked pipeline; FALSE if the definition
  * has too many outputs or clusters of interest */
 static RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefinition *nodespec) {
@@ -240,6 +275,36 @@ static RwBool _NodeCreate(RxPipeline *pipeline, RxPipelineNode *node, RxNodeDefi
         pipeline->numNodes++;
     }
     return result;
+}
+
+/* Counts, for each node of an unlocking pipeline, the outputs that lead to it */
+static void PipelineTallyInputs(RxPipeline *pipeline) {
+    RxPipelineNode *nodes;
+    RwUInt32 i;
+
+    nodes = &pipeline->nodes[0];
+    for (i = 0; i < pipeline->numNodes; i++) {
+        if (nodes->nodeDef != NULL) {
+            nodes->topSortData->numInsVisited = 0;
+            nodes->topSortData->numIns = 0;
+        }
+        nodes++;
+    }
+    nodes = &pipeline->nodes[0];
+    for (i = 0; i < pipeline->numNodes; i++) {
+        if (nodes->nodeDef != NULL && nodes->numOutputs != 0) {
+            RwUInt32 count = nodes->numOutputs;
+            RwUInt32 *outputs = &nodes->outputs[0];
+
+            do {
+                if ((RwInt32)*outputs != -1) {
+                    pipeline->nodes[*outputs].topSortData->numIns++;
+                }
+                outputs++;
+            } while (--count);
+        }
+        nodes++;
+    }
 }
 
 /* Moves node nodeIndex into the next sorted slot, then sorts each node it leads to once all of
@@ -312,39 +377,19 @@ static void PipelineTopSort(tagTopSortData *data, RwUInt32 nodeIndex) {
     }
 }
 
-/* Counts, for each node of an unlocking pipeline, the outputs that lead to it */
-static inline void PipelineTallyInputs(RxPipeline *pipeline) {
-    RxPipelineNode *nodes;
-    RwUInt32 i;
+/* The index of a node of a pipeline, or -1 if it is not one of its nodes */
+static RwUInt32 PipelineNode2Index(RxPipeline *pipeline, RxPipelineNode *node) {
+    RwUInt32 nodeIndex = node - pipeline->nodes;
 
-    nodes = &pipeline->nodes[0];
-    for (i = 0; i < pipeline->numNodes; i++) {
-        if (nodes->nodeDef != NULL) {
-            nodes->topSortData->numInsVisited = 0;
-            nodes->topSortData->numIns = 0;
-        }
-        nodes++;
+    if (&pipeline->nodes[nodeIndex] == node && nodeIndex < pipeline->numNodes) {
+        return nodeIndex;
     }
-    nodes = &pipeline->nodes[0];
-    for (i = 0; i < pipeline->numNodes; i++) {
-        if (nodes->nodeDef != NULL && nodes->numOutputs != 0) {
-            RwUInt32 count = nodes->numOutputs;
-            RwUInt32 *outputs = &nodes->outputs[0];
-
-            do {
-                if ((RwInt32)*outputs != -1) {
-                    pipeline->nodes[*outputs].topSortData->numIns++;
-                }
-                outputs++;
-            } while (--count);
-        }
-        nodes++;
-    }
+    return (RwUInt32)-1;
 }
 
 /* Sorts the nodes of an unlocking pipeline so that each comes before the nodes its outputs lead
  * to, starting from the entry point; NULL if the pipeline is fragmented or cyclic */
-static inline RxPipeline *PipelineUnlockTopSort(RxPipeline *pipeline) {
+static RxPipeline *PipelineUnlockTopSort(RxPipeline *pipeline) {
     tagTopSortData data;
     RwUInt32 i;
 
@@ -376,39 +421,20 @@ static inline RxPipeline *PipelineUnlockTopSort(RxPipeline *pipeline) {
     return pipeline;
 }
 
-/* The size of the nodes of a pipeline and their output arrays once packed; every node is counted
- * with the output count of the first one */
-static inline RwUInt32 CalcNodesOutputsCompactedMemSize(RxPipeline *pipeline) {
-    RwUInt32 size;
-    RwUInt32 i;
-
-    size = pipeline->numNodes * sizeof(RxPipelineNode);
-    for (i = 0; i < pipeline->numNodes; i++) {
-        size += pipeline->nodes[0].numOutputs * sizeof(RwUInt32);
+/* A node's output by index, or NULL if it has no such output */
+static RwUInt32 *RxPipelineNodeFindOutputByIndex(RxPipelineNode *node, RwUInt32 outputindex) {
+    if (node != NULL && node->nodeDef != NULL && outputindex < node->numOutputs) {
+        return &node->outputs[outputindex];
     }
-    return size;
+    return NULL;
 }
 
-/* The size of what unlocking allocates from the bottom of the superblock and keeps: the cluster
- * tables, the per-node slot tables and private data, and the packet */
-static inline RwUInt32 CalcUnlockPersistentMemSize(RxPipeline *pipeline, RwUInt32 numClusters) {
-    RwUInt32 blockSize = 0;
-    RxPipelineNode *node;
-    RwUInt32 i;
-
-    blockSize += numClusters * sizeof(RxPipelineCluster);
-    blockSize += numClusters * sizeof(RxPipelineRequiresCluster);
-    blockSize += pipeline->numNodes * numClusters * sizeof(RwUInt32);
-    blockSize += pipeline->numNodes * (numClusters + 1) * sizeof(RwUInt32);
-    for (i = 0; i < pipeline->numNodes; i++) {
-        node = &pipeline->nodes[i];
-        if (node->nodeDef->pipelineNodePrivateDataSize != 0) {
-            blockSize += node->nodeDef->pipelineNodePrivateDataSize;
-        }
-        blockSize += sizeof(RwUInt32) * node->nodeDef->io.numClustersOfInterest;
+/* A node that can be connected to, or NULL */
+static RxPipelineNode *RxPipelineNodeFindInput(RxPipelineNode *node) {
+    if (node != NULL && node->nodeDef != NULL) {
+        return node;
     }
-    blockSize += sizeof(RxPacket) + sizeof(RxCluster) * (numClusters - 1);
-    return blockSize;
+    return NULL;
 }
 
 RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline) {
@@ -663,23 +689,6 @@ RxPipelineNode *RxPipelineFindNodeByName(RxPipeline *pipeline, const RwChar *nam
     return NULL;
 }
 
-/* A node's output by index, or NULL if it has no such output */
-static inline RwUInt32 *RxPipelineNodeFindOutputByIndex(RxPipelineNode *node,
-                                                        RwUInt32 outputindex) {
-    if (node != NULL && node->nodeDef != NULL && outputindex < node->numOutputs) {
-        return &node->outputs[outputindex];
-    }
-    return NULL;
-}
-
-/* A node that can be connected to, or NULL */
-static inline RxPipelineNode *RxPipelineNodeFindInput(RxPipelineNode *node) {
-    if (node != NULL && node->nodeDef != NULL) {
-        return node;
-    }
-    return NULL;
-}
-
 RxPipeline *RxLockedPipeAddFragment(RxPipeline *pipeline, RwUInt32 *firstIndex,
                                     RxNodeDefinition *nodeDef0, ...) {
     RwUInt32 oldnumnodes;
@@ -743,16 +752,6 @@ RxPipeline *RxLockedPipeAddFragment(RxPipeline *pipeline, RwUInt32 *firstIndex,
         RWERRORCORE((E_RX_UNLOCKEDPIPE));
     }
     return NULL;
-}
-
-/* The index of a node of a pipeline, or -1 if it is not one of its nodes */
-static inline RwUInt32 PipelineNode2Index(RxPipeline *pipeline, RxPipelineNode *node) {
-    RwUInt32 nodeIndex = node - pipeline->nodes;
-
-    if (&pipeline->nodes[nodeIndex] == node && nodeIndex < pipeline->numNodes) {
-        return nodeIndex;
-    }
-    return (RwUInt32)-1;
 }
 
 /* Connects an unconnected output of a node of a locked pipeline to another of its nodes; NULL on

@@ -25,7 +25,7 @@
 volatile RwInt32 lbl_805EDE90 = RTGCNFS_ERROR_NONE;
 
 /* Tells the file system's error callback of a device state */
-static inline void GCNFSError(RtFileSystem *fileSystem, RwInt32 error) {
+static void GCNFSError(RtFileSystem *fileSystem, RwInt32 error) {
     RtGCNFileSystem *gcnFileSystem = (RtGCNFileSystem *)fileSystem;
 
     if (gcnFileSystem->errorCallBack != NULL) {
@@ -93,7 +93,7 @@ void fn_8047A970(s32 result, DVDFileInfo *fileInfo) {
 
 /* Records the drive state while recovering from an error: busy sets the busy error state,
  * anything else clears it. Returns FALSE while the drive is busy (name inferred) */
-static inline RwBool GCNFSUpdateDriveState(RtFileSystem *fileSystem, RwInt32 driveStatus) {
+static RwBool GCNFSUpdateDriveState(RtFileSystem *fileSystem, RwInt32 driveStatus) {
     if (driveStatus == DVD_STATE_BUSY) {
         fileSystem->status = RTFS_STATUS_NOTREADY;
         lbl_805EDE90 = RTGCNFS_ERROR_BUSY;

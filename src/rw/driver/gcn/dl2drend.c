@@ -25,14 +25,14 @@ static f32 _rwDlProjectionMatrix[7];
 
 /* Writes a 2D vertex to the GX FIFO, with its texture coordinates when textured (inferred
  * helpers) */
-static inline void Im2DVertexTextured(RwIm2DVertex *vertex) {
+static void Im2DVertexTextured(RwIm2DVertex *vertex) {
     GXPosition3f32(vertex->x, vertex->y, vertex->z);
     GXColor4u8(vertex->emissiveColor.red, vertex->emissiveColor.green, vertex->emissiveColor.blue,
                vertex->emissiveColor.alpha);
     GXTexCoord2f32(vertex->u, vertex->v);
 }
 
-static inline void Im2DVertexUntextured(RwIm2DVertex *vertex) {
+static void Im2DVertexUntextured(RwIm2DVertex *vertex) {
     GXPosition3f32(vertex->x, vertex->y, vertex->z);
     GXColor4u8(vertex->emissiveColor.red, vertex->emissiveColor.green, vertex->emissiveColor.blue,
                vertex->emissiveColor.alpha);

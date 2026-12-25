@@ -9,7 +9,7 @@
 
 /* The addressing in a texture's filterAddressing word when both directions share one, else 0
  * (name inferred) */
-static inline RwTextureAddressMode MatFXTextureAddressing(RwUInt32 filterAddressing) {
+static RwTextureAddressMode MatFXTextureAddressing(RwUInt32 filterAddressing) {
     RwTextureAddressMode addressing = rwTEXTUREADDRESSNATEXTUREADDRESS;
 
     if (((filterAddressing & rwTEXTUREADDRESSINGUMASK) >> 8) ==
@@ -43,8 +43,7 @@ RwInt32 MatFXMaterialDataOffset;
 #define MATFXWORLDSECTORGETDATA(sector) RWPLUGINOFFSET(RwBool, sector, MatFXWorldSectorDataOffset)
 
 /* The slot of a material's effects that has an effect, or NULL */
-static inline MatFXEffectData *MatFXGetData(rpMatFXMaterialData *material,
-                                            RpMatFXMaterialFlags flags) {
+static MatFXEffectData *MatFXGetData(rpMatFXMaterialData *material, RpMatFXMaterialFlags flags) {
     RwUInt8 pass;
 
     for (pass = 0; pass < rpMATFXNUMSLOTS; pass++) {
@@ -53,82 +52,6 @@ static inline MatFXEffectData *MatFXGetData(rpMatFXMaterialData *material,
         }
     }
     return NULL;
-}
-
-/* A material's effects, made empty when it has none, or NULL when they cannot be allocated */
-static inline rpMatFXMaterialData *MatFXMaterialGetData(RpMaterial *material) {
-    rpMatFXMaterialData *materialData = *MATFXMATERIALGETDATA(material);
-
-    if (materialData == NULL) {
-        materialData = RwFreeListAlloc(MatFXInfo.MaterialData, rwMEMHINT_MATFX);
-        if (materialData == NULL) {
-            return NULL;
-        }
-        memset(materialData, 0, sizeof(rpMatFXMaterialData));
-        *MATFXMATERIALGETDATA(material) = materialData;
-    }
-    return materialData;
-}
-
-/* Releases the textures of a material's effects and clears them */
-static inline void MatFXMaterialDataClean(rpMatFXMaterialData *materialData) {
-    MatFXEffectData *effect;
-    RwUInt8 pass;
-
-    for (pass = 0; pass < rpMATFXNUMSLOTS; pass++) {
-        effect = &materialData->data[pass];
-        switch (effect->flag) {
-        case rpMATFXEFFECTBUMPMAP:
-            if (effect->data.bumpMap.texture != NULL) {
-                RwTextureDestroy(effect->data.bumpMap.texture);
-            }
-            if (effect->data.bumpMap.bumpTexture != NULL) {
-                RwTextureDestroy(effect->data.bumpMap.bumpTexture);
-            }
-            break;
-        case rpMATFXEFFECTENVMAP:
-            if (effect->data.envMap.texture != NULL) {
-                RwTextureDestroy(effect->data.envMap.texture);
-            }
-            break;
-        case rpMATFXEFFECTDUAL:
-            if (effect->data.dual.texture != NULL) {
-                RwTextureDestroy(effect->data.dual.texture);
-            }
-            break;
-        case rpMATFXEFFECTUVTRANSFORM:
-            effect->data.uvAnim.baseTransform = NULL;
-            effect->data.uvAnim.dualTransform = NULL;
-            break;
-        }
-    }
-    memset(materialData, 0, sizeof(rpMatFXMaterialData));
-}
-
-/* Writes the name of the bumped texture made from a base texture (or none) and a bump map texture:
- * the characters of the two textures' names interleaved, up to 30 of them */
-static inline void GenBumpedTextureName(RwChar *bumpedTexName, const RwTexture *baseTexture,
-                                        const RwTexture *maskTexture) {
-    const RwChar *oldName[2];
-    RwInt32 i = 0;
-    RwChar *newPtr = bumpedTexName;
-    RwInt32 j;
-
-    if (baseTexture != NULL) {
-        oldName[0] = baseTexture->name;
-        oldName[1] = maskTexture->name;
-    } else {
-        oldName[0] = oldName[1] = maskTexture->name;
-    }
-    while (i < rwTEXTUREBASENAMELENGTH - 2 && (*oldName[0] != '\0' || *oldName[1] != '\0')) {
-        for (j = 0; j < 2; j++) {
-            if (*oldName[j] != '\0') {
-                *newPtr++ = *oldName[j]++;
-                i++;
-            }
-        }
-    }
-    *newPtr = '\0';
 }
 
 static void *MatFXClose(void *instance, RwInt32 offset, RwInt32 size) {
@@ -164,6 +87,41 @@ static void *MatFXMaterialConstructor(void *object, RwInt32 offset, RwInt32 size
     return object;
 }
 
+/* Releases the textures of a material's effects and clears them */
+static void MatFXMaterialDataClean(rpMatFXMaterialData *materialData) {
+    MatFXEffectData *effect;
+    RwUInt8 pass;
+
+    for (pass = 0; pass < rpMATFXNUMSLOTS; pass++) {
+        effect = &materialData->data[pass];
+        switch (effect->flag) {
+        case rpMATFXEFFECTBUMPMAP:
+            if (effect->data.bumpMap.texture != NULL) {
+                RwTextureDestroy(effect->data.bumpMap.texture);
+            }
+            if (effect->data.bumpMap.bumpTexture != NULL) {
+                RwTextureDestroy(effect->data.bumpMap.bumpTexture);
+            }
+            break;
+        case rpMATFXEFFECTENVMAP:
+            if (effect->data.envMap.texture != NULL) {
+                RwTextureDestroy(effect->data.envMap.texture);
+            }
+            break;
+        case rpMATFXEFFECTDUAL:
+            if (effect->data.dual.texture != NULL) {
+                RwTextureDestroy(effect->data.dual.texture);
+            }
+            break;
+        case rpMATFXEFFECTUVTRANSFORM:
+            effect->data.uvAnim.baseTransform = NULL;
+            effect->data.uvAnim.dualTransform = NULL;
+            break;
+        }
+    }
+    memset(materialData, 0, sizeof(rpMatFXMaterialData));
+}
+
 static void *MatFXMaterialDestructor(void *object, RwInt32 offset, RwInt32 size) {
     rpMatFXMaterialData *materialData = *MATFXMATERIALGETDATA(object);
 
@@ -173,6 +131,21 @@ static void *MatFXMaterialDestructor(void *object, RwInt32 offset, RwInt32 size)
         *MATFXMATERIALGETDATA(object) = NULL;
     }
     return object;
+}
+
+/* A material's effects, made empty when it has none, or NULL when they cannot be allocated */
+static rpMatFXMaterialData *MatFXMaterialGetData(RpMaterial *material) {
+    rpMatFXMaterialData *materialData = *MATFXMATERIALGETDATA(material);
+
+    if (materialData == NULL) {
+        materialData = RwFreeListAlloc(MatFXInfo.MaterialData, rwMEMHINT_MATFX);
+        if (materialData == NULL) {
+            return NULL;
+        }
+        memset(materialData, 0, sizeof(rpMatFXMaterialData));
+        *MATFXMATERIALGETDATA(material) = materialData;
+    }
+    return materialData;
 }
 
 /* The two materials must have storage for the registered plugin pointer. The source
@@ -618,6 +591,32 @@ static RwStream *MatFXWorldSectorStreamRead(RwStream *stream, RwInt32 binaryLeng
 
 static RwInt32 MatFXWorldSectorStreamGetSize(const void *object, RwInt32 offset, RwInt32 size) {
     return *MATFXWORLDSECTORGETDATA(object) == FALSE ? 0 : sizeof(RwBool);
+}
+
+/* Writes the name of the bumped texture made from a base texture (or none) and a bump map texture:
+ * the characters of the two textures' names interleaved, up to 30 of them */
+static void GenBumpedTextureName(RwChar *bumpedTexName, const RwTexture *baseTexture,
+                                 const RwTexture *maskTexture) {
+    const RwChar *oldName[2];
+    RwInt32 i = 0;
+    RwChar *newPtr = bumpedTexName;
+    RwInt32 j;
+
+    if (baseTexture != NULL) {
+        oldName[0] = baseTexture->name;
+        oldName[1] = maskTexture->name;
+    } else {
+        oldName[0] = oldName[1] = maskTexture->name;
+    }
+    while (i < rwTEXTUREBASENAMELENGTH - 2 && (*oldName[0] != '\0' || *oldName[1] != '\0')) {
+        for (j = 0; j < 2; j++) {
+            if (*oldName[j] != '\0') {
+                *newPtr++ = *oldName[j]++;
+                i++;
+            }
+        }
+    }
+    *newPtr = '\0';
 }
 
 /* Makes the texture rendered for a bump map: the base texture (white without one) with the bump

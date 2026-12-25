@@ -20,8 +20,8 @@ CHECK_SIZEOF(RpCollTreeStreamHeader, 0x24);
  * after it. The compiler expanded this function where it is used. A debug build of another GameCube
  * game with this version of the library has it as a function of its own, with this name and these
  * parameters. It is not static there; this game has no copy of it. */
-static inline RpCollTree *_rpCollTreeCreate(RwUInt16 numEntries, RwUInt16 numSplits, RwBBox *bbox,
-                                            RwUInt32 flags) {
+static RpCollTree *_rpCollTreeCreate(RwUInt16 numEntries, RwUInt16 numSplits, RwBBox *bbox,
+                                     RwUInt32 flags) {
     RwUInt32 size;
     RpCollTree *tree;
     RwUInt8 *mem;

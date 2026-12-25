@@ -72,8 +72,8 @@ RwInt32 _rwDlTexturePluginAttach(void) {
 /* Builds a texture's GX texture object from its raster with the given LOD parameters, recording
  * the filter mode and addressing it was built with. tlut is the TLUT name of a palettized texture
  * that does not keep its own. */
-static inline void _rwGameCubeTextureSetLOD(RwTexture *texture, RwUInt32 tlut, RwReal lodBias,
-                                            RwBool biasClamp, RwBool edgeLod, RwInt32 name) {
+static void _rwGameCubeTextureSetLOD(RwTexture *texture, RwUInt32 tlut, RwReal lodBias,
+                                     RwBool biasClamp, RwBool edgeLod, RwInt32 name) {
     RwRaster *raster = texture->raster;
     _rwDlTextureExt *texExt = TEXTUREEXT(texture);
     RwGameCubeRasterExtension *rasExt =

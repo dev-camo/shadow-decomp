@@ -5,21 +5,11 @@
 #include <dolphin/os.h>
 #include <stddef.h>
 
-/* The size of a resource entry's native data chunk: the chunk's header, the platform and the sizes
- * of the two parts of the data, then the parts themselves. The entry's own size has 31 bytes more,
- * for the alignment of the second part.
- * The compiler expanded this function and the next one where they are used. A debug build of
- * another GameCube game with this version of the library has both as functions of their own, with
- * these names and parameters. */
-static inline RwUInt32 _rpNativeSize(RwResEntry *resEntry) {
-    return rwCHUNKHEADERSIZE + 3 * sizeof(RwInt32) + resEntry->size - 31;
-}
-
 /* size_t holds addresses here. It has pointer width on GameCube and ILP32, LP64 and LLP64 hosts. */
 
 /* Turns the offsets of the vertex data and of the display lists back into pointers */
-static inline void _rpNativeOffset2Pointer(RxGameCubeVertexBuffer *vbHeader,
-                                           RxGameCubeDisplayList *dList, RwUInt32 numMeshes) {
+static void _rpNativeOffset2Pointer(RxGameCubeVertexBuffer *vbHeader, RxGameCubeDisplayList *dList,
+                                    RwUInt32 numMeshes) {
     RwUInt32 i;
     RwUInt8 *baseAddress = (RwUInt8 *)(((size_t)(dList + numMeshes) + 31) & ~31);
 
@@ -29,6 +19,16 @@ static inline void _rpNativeOffset2Pointer(RxGameCubeVertexBuffer *vbHeader,
     for (i = 0; i < numMeshes; i++) {
         dList[i].displayList = baseAddress + (size_t)dList[i].displayList;
     }
+}
+
+/* The size of a resource entry's native data chunk: the chunk's header, the platform and the sizes
+ * of the two parts of the data, then the parts themselves. The entry's own size has 31 bytes more,
+ * for the alignment of the second part.
+ * The compiler expanded this function and the next one where they are used. A debug build of
+ * another GameCube game with this version of the library has both as functions of their own, with
+ * these names and parameters. */
+static RwUInt32 _rpNativeSize(RwResEntry *resEntry) {
+    return rwCHUNKHEADERSIZE + 3 * sizeof(RwInt32) + resEntry->size - 31;
 }
 
 /* Reads an object's instanced data from its native data chunk into a new resource entry: the

@@ -59,8 +59,8 @@ void _rwGCNTriStripGetStats(RxVertexIndex *indices, RwUInt32 numIndices, RwUInt3
  * _rwGCNInstanceIndices. A debug build of another GameCube game with this version of the library
  * has it as a function of its own, with this name and these parameters. It is not static there;
  * this game has no copy of it. */
-static inline void _rwGCNInstanceIndicesCopy(RxVertexIndex *indices, RwUInt32 numIndices,
-                                             RwUInt32 stride, RwUInt32 indexType, void *memory) {
+static void _rwGCNInstanceIndicesCopy(RxVertexIndex *indices, RwUInt32 numIndices, RwUInt32 stride,
+                                      RwUInt32 indexType, void *memory) {
     if (indexType == GX_INDEX8) {
         RwUInt32 i;
 

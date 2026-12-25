@@ -43,17 +43,17 @@ static RwFreeList *MeshStatic = NULL;
 
 RwModuleInfo meshModule;
 
-/* Allocates a mesh header of size bytes, with its meshes */
-RpMeshHeader *_rpMeshHeaderCreate(RwUInt32 size) {
-    return RwMalloc(size, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
-}
-
 /* Destroys the build mesh free list */
-static inline void MeshFreeListsDestroy(void) {
+static void MeshFreeListsDestroy(void) {
     if (MeshStatic != NULL) {
         RwFreeListDestroy(MeshStatic);
         MeshStatic = NULL;
     }
+}
+
+/* Allocates a mesh header of size bytes, with its meshes */
+RpMeshHeader *_rpMeshHeaderCreate(RwUInt32 size) {
+    return RwMalloc(size, rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
 }
 
 /* engine plugin destructor: the last instance destroys the build mesh free list */

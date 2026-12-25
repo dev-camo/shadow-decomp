@@ -143,7 +143,7 @@ RpAtomic *AtomicDefaultRenderCallBack(RpAtomic *atomic) {
 }
 
 /* Destroys the geometries of a geometry list and frees it */
-static inline void GeometryListDeinitialize(rpGeometryList *geomList) {
+static void GeometryListDeinitialize(rpGeometryList *geomList) {
     RwInt32 i;
 
     for (i = 0; i < geomList->numGeoms; i++) {
@@ -239,9 +239,27 @@ static void *ClumpDeInitLightExt(void *object, RwInt32 offset, RwInt32 size) {
     return object;
 }
 
+static RpLight *DestroyClumpLight(RpLight *light, void *data) {
+    RpClumpRemoveLight(CLUMPLIGHTEXT(light)->clump, light);
+    RpLightDestroy(light);
+    return light;
+}
+
+static RwCamera *DestroyClumpCamera(RwCamera *camera, void *data) {
+    RpClumpRemoveCamera(CLUMPCAMERAEXT(camera)->clump, camera);
+    RwCameraDestroy(camera);
+    return camera;
+}
+
 /* the default clump callback */
 static RpClump *ClumpCallBack(RpClump *clump, void *data) {
     return clump;
+}
+
+/* clump destroy callbacks for its atomics, lights and cameras */
+static RpAtomic *DestroyClumpAtomic(RpAtomic *atomic, void *data) {
+    RpAtomicDestroy(atomic);
+    return atomic;
 }
 
 /* Reads an atomic: its header, its frame and geometry from the clump's lists (or its own
@@ -620,7 +638,7 @@ RwBool RpAtomicDestroy(RpAtomic *atomic) {
 
 /* Clones an atomic: its object flags, geometry, bounding sphere, render callback, pipeline,
  * interpolator and plugin data, without a frame */
-static inline RpAtomic *RpAtomicClone(RpAtomic *atomic) {
+static RpAtomic *RpAtomicClone(RpAtomic *atomic) {
     RpAtomic *newAtomic = RpAtomicCreate();
 
     if (newAtomic == NULL) {
@@ -648,12 +666,8 @@ typedef struct ClumpCloneData {
 CHECK_SIZEOF(ClumpCloneData, 0xC);
 
 /* Clones an atomic of the clump onto the clone of its frame; NULL stops the cloning. As in the
- * original, an atomic without a frame stops it without marking the clone failed.
- * Matching workaround: declared inline. As a plain static function it links to the same DOL
- * bytes, because its unused out-of-line copy is dropped at link; inline only keeps that copy out
- * of the per-object comparison. Revisit when that comparison ignores unreferenced local
- * functions. */
-static inline RpAtomic *ClumpCloneAtomic(RpAtomic *atomic, void *data) {
+ * original, an atomic without a frame stops it without marking the clone failed. */
+static RpAtomic *ClumpCloneAtomic(RpAtomic *atomic, void *data) {
     ClumpCloneData *cloneData = data;
     RpAtomic *newAtomic = RpAtomicClone(atomic);
     RwFrame *frame;
@@ -719,26 +733,6 @@ RpClump *RpClumpCreate(void) {
     clump->callback = ClumpCallBack;
     _rwPluginRegistryInitObject(&clumpTKList, clump);
     return clump;
-}
-
-/* clump destroy callbacks for its atomics, lights and cameras.
- * Matching workaround: declared inline for the reason given at ClumpCloneAtomic, with the same
- * revisit trigger. */
-static inline RpAtomic *DestroyClumpAtomic(RpAtomic *atomic, void *data) {
-    RpAtomicDestroy(atomic);
-    return atomic;
-}
-
-static inline RpLight *DestroyClumpLight(RpLight *light, void *data) {
-    RpClumpRemoveLight(CLUMPLIGHTEXT(light)->clump, light);
-    RpLightDestroy(light);
-    return light;
-}
-
-static inline RwCamera *DestroyClumpCamera(RwCamera *camera, void *data) {
-    RpClumpRemoveCamera(CLUMPCAMERAEXT(camera)->clump, camera);
-    RwCameraDestroy(camera);
-    return camera;
 }
 
 /* Destroys a clump with its atomics, lights, cameras and frame hierarchy */

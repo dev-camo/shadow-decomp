@@ -26,6 +26,114 @@ CHECK_SIZEOF(rwVectorGlobals, 0x8);
 
 static RwModuleInfo vectorModule;
 
+/* The square root as the original's inlined C library sqrtf computes it here: two Newton steps
+ * from the reciprocal square root estimate, and NaN for a negative value (inferred) */
+static inline float VectorSqrtf(float x) {
+#ifdef __MWERKS__
+    static const double _half = 0.5;
+    static const double _three = 3.0;
+
+    if (x > 0.0f) {
+        double guess = __frsqrte((double)x);
+
+        guess = _half * guess * (_three - guess * guess * x);
+        guess = _half * guess * (_three - guess * guess * x);
+        return (float)(x * guess);
+    } else if (x < 0.0) {
+        return NAN;
+    }
+    return x;
+#else
+    return sqrtf(x);
+#endif
+}
+
+/* Builds the square root table: for each value of the exponent's lowest bit and the top
+ * mantissa bits, the bits of the root, less the exponent the lookup adds back.
+ *
+ * Matching workaround: both builders reuse one result union and read its bits into a word
+ * before subtracting the exponent bias. Subtracting directly from result.nUInt changes the
+ * stack slots. Revisit if the original table conversion code becomes available. */
+static inline RwBool SqrtTableCreate(void) {
+    RwSplitBits *table = RwMalloc(rwSQRTTABLESIZE, rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
+    RwSplitBits *entry;
+    RwSplitBits value;
+    RwSplitBits result;
+    RwInt32 i;
+
+    if (table == NULL) {
+        RWERRORCORE((E_RW_NOMEM, rwSQRTTABLESIZE));
+        return FALSE;
+    }
+
+    /* [1, 2) goes in the second half and [2, 4) in the first */
+    value.nReal = s_one.nReal;
+    entry = table + rwSQRTTABLEENTRIES / 2;
+    for (i = 0; i < rwSQRTTABLEENTRIES / 2; i++) {
+        RwUInt32 bits;
+
+        result.nReal = VectorSqrtf(value.nReal);
+        bits = result.nUInt;
+        result.nUInt = bits - 0x1FC00000;
+        entry->nUInt = result.nUInt;
+        entry++;
+        value.nUInt += 0x1000;
+    }
+    entry = table;
+    for (i = 0; i < rwSQRTTABLEENTRIES / 2; i++) {
+        RwUInt32 bits;
+
+        result.nReal = VectorSqrtf(value.nReal);
+        bits = result.nUInt;
+        result.nUInt = bits - 0x20000000;
+        entry->nUInt = result.nUInt;
+        entry++;
+        value.nUInt += 0x1000;
+    }
+    RWVECTORGLOBAL(SqrtTab) = table;
+    return TRUE;
+}
+
+/* Builds the reciprocal square root table likewise */
+static inline RwBool InvSqrtTableCreate(void) {
+    RwSplitBits *table = RwMalloc(rwSQRTTABLESIZE, rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
+    RwSplitBits *entry;
+    RwSplitBits value;
+    RwSplitBits result;
+    RwInt32 i;
+
+    if (table == NULL) {
+        RWERRORCORE((E_RW_NOMEM, rwSQRTTABLESIZE));
+        return FALSE;
+    }
+
+    value.nReal = s_one.nReal;
+    entry = table + rwSQRTTABLEENTRIES / 2;
+    for (i = 0; i < rwSQRTTABLEENTRIES / 2; i++) {
+        RwUInt32 bits;
+
+        result.nReal = s_one.nReal / VectorSqrtf(value.nReal);
+        bits = result.nUInt;
+        result.nUInt = bits - 0x20000000;
+        entry->nUInt = result.nUInt;
+        entry++;
+        value.nUInt += 0x1000;
+    }
+    entry = table;
+    for (i = 0; i < rwSQRTTABLEENTRIES / 2; i++) {
+        RwUInt32 bits;
+
+        result.nReal = s_one.nReal / VectorSqrtf(value.nReal);
+        bits = result.nUInt;
+        result.nUInt = bits - 0x1FC00000;
+        entry->nUInt = result.nUInt;
+        entry++;
+        value.nUInt += 0x1000;
+    }
+    RWVECTORGLOBAL(InvSqrtTab) = table;
+    return TRUE;
+}
+
 /* Normalizes a vector, returning its length; a zero length reports an error */
 RwReal RwV3dNormalize(RwV3d *out, const RwV3d *in) {
     RwReal length2 = in->x * in->x + in->y * in->y + in->z * in->z;
@@ -221,114 +329,6 @@ void *_rwVectorClose(void *instance, RwInt32 offset, RwInt32 size) {
     }
     vectorModule.numInstances--;
     return instance;
-}
-
-/* The square root as the original's inlined C library sqrtf computes it here: two Newton steps
- * from the reciprocal square root estimate, and NaN for a negative value (inferred) */
-static inline float VectorSqrtf(float x) {
-#ifdef __MWERKS__
-    static const double _half = 0.5;
-    static const double _three = 3.0;
-
-    if (x > 0.0f) {
-        double guess = __frsqrte((double)x);
-
-        guess = _half * guess * (_three - guess * guess * x);
-        guess = _half * guess * (_three - guess * guess * x);
-        return (float)(x * guess);
-    } else if (x < 0.0) {
-        return NAN;
-    }
-    return x;
-#else
-    return sqrtf(x);
-#endif
-}
-
-/* Builds the square root table: for each value of the exponent's lowest bit and the top
- * mantissa bits, the bits of the root, less the exponent the lookup adds back.
- *
- * Matching workaround: both builders reuse one result union and read its bits into a word
- * before subtracting the exponent bias. Subtracting directly from result.nUInt changes the
- * stack slots. Revisit if the original table conversion code becomes available. */
-static inline RwBool SqrtTableCreate(void) {
-    RwSplitBits *table = RwMalloc(rwSQRTTABLESIZE, rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
-    RwSplitBits *entry;
-    RwSplitBits value;
-    RwSplitBits result;
-    RwInt32 i;
-
-    if (table == NULL) {
-        RWERRORCORE((E_RW_NOMEM, rwSQRTTABLESIZE));
-        return FALSE;
-    }
-
-    /* [1, 2) goes in the second half and [2, 4) in the first */
-    value.nReal = s_one.nReal;
-    entry = table + rwSQRTTABLEENTRIES / 2;
-    for (i = 0; i < rwSQRTTABLEENTRIES / 2; i++) {
-        RwUInt32 bits;
-
-        result.nReal = VectorSqrtf(value.nReal);
-        bits = result.nUInt;
-        result.nUInt = bits - 0x1FC00000;
-        entry->nUInt = result.nUInt;
-        entry++;
-        value.nUInt += 0x1000;
-    }
-    entry = table;
-    for (i = 0; i < rwSQRTTABLEENTRIES / 2; i++) {
-        RwUInt32 bits;
-
-        result.nReal = VectorSqrtf(value.nReal);
-        bits = result.nUInt;
-        result.nUInt = bits - 0x20000000;
-        entry->nUInt = result.nUInt;
-        entry++;
-        value.nUInt += 0x1000;
-    }
-    RWVECTORGLOBAL(SqrtTab) = table;
-    return TRUE;
-}
-
-/* Builds the reciprocal square root table likewise */
-static inline RwBool InvSqrtTableCreate(void) {
-    RwSplitBits *table = RwMalloc(rwSQRTTABLESIZE, rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
-    RwSplitBits *entry;
-    RwSplitBits value;
-    RwSplitBits result;
-    RwInt32 i;
-
-    if (table == NULL) {
-        RWERRORCORE((E_RW_NOMEM, rwSQRTTABLESIZE));
-        return FALSE;
-    }
-
-    value.nReal = s_one.nReal;
-    entry = table + rwSQRTTABLEENTRIES / 2;
-    for (i = 0; i < rwSQRTTABLEENTRIES / 2; i++) {
-        RwUInt32 bits;
-
-        result.nReal = s_one.nReal / VectorSqrtf(value.nReal);
-        bits = result.nUInt;
-        result.nUInt = bits - 0x20000000;
-        entry->nUInt = result.nUInt;
-        entry++;
-        value.nUInt += 0x1000;
-    }
-    entry = table;
-    for (i = 0; i < rwSQRTTABLEENTRIES / 2; i++) {
-        RwUInt32 bits;
-
-        result.nReal = s_one.nReal / VectorSqrtf(value.nReal);
-        bits = result.nUInt;
-        result.nUInt = bits - 0x1FC00000;
-        entry->nUInt = result.nUInt;
-        entry++;
-        value.nUInt += 0x1000;
-    }
-    RWVECTORGLOBAL(InvSqrtTab) = table;
-    return TRUE;
 }
 
 void *_rwVectorOpen(void *instance, RwInt32 offset, RwInt32 size) {

@@ -248,9 +248,8 @@ static rwVertexDescriptor *VtxDescInitOptimized(RpGeometry *geometry,
  * GameCube game with this version of the library has it as a function of its own, with this name
  * and these parameters. The same holds for the three functions below that fill in a source. Each of
  * the four looks the vertex format up again without using it. */
-static inline void VertexDataSetupOptimized(rwGCNVertexBufferData *vtxBufferData,
-                                            rwGCNVtxDataRemapped *vtxDataRemapped,
-                                            RpGeometry *geometry) {
+static void VertexDataSetupOptimized(rwGCNVertexBufferData *vtxBufferData,
+                                     rwGCNVtxDataRemapped *vtxDataRemapped, RpGeometry *geometry) {
     RwUInt32 numElements;
     RwUInt32 flags = geometry->flags;
     RwUInt8 numTexCoords = geometry->numTexCoordSets;
@@ -285,9 +284,9 @@ static inline void VertexDataSetupOptimized(rwGCNVertexBufferData *vtxBufferData
 
 /* Sets the source of a mesh's attribute indices: its remapped indices for each stream, and the GX
  * matrix slots of a rigid skin */
-static inline void IndexDataSetupOptimized(rwGCNDisplayListData *indexBufferData,
-                                           rwGCNIndexDataRemapped *indexDataRemapped,
-                                           RpGeometry *geometry, RwUInt16 *matrixIndices) {
+static void IndexDataSetupOptimized(rwGCNDisplayListData *indexBufferData,
+                                    rwGCNIndexDataRemapped *indexDataRemapped, RpGeometry *geometry,
+                                    RwUInt16 *matrixIndices) {
     RwUInt32 numElements;
     RwUInt32 flags = geometry->flags;
     RwUInt8 numTexCoords = geometry->numTexCoordSets;
@@ -608,7 +607,7 @@ static rwVertexDescriptor *VtxDescInitFast(RpGeometry *geometry) {
 /* Sets the source of a geometry's vertex attributes: its own arrays, which are all indexed by
  * vertex. The debug build has numElements here too. Nothing reads it; that it is counted, as in
  * VertexDataSetupOptimized, is inferred. */
-static inline void VertexDataFastSetup(rwGCNVertexBufferData *vtxBufferData, RpGeometry *geometry) {
+static void VertexDataFastSetup(rwGCNVertexBufferData *vtxBufferData, RpGeometry *geometry) {
     RwUInt32 numElements;
     RpMorphTarget *morphTarget;
     RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
@@ -644,8 +643,8 @@ static inline void VertexDataFastSetup(rwGCNVertexBufferData *vtxBufferData, RpG
 
 /* Sets the source of a rigid mesh's attribute indices: its own indices for every stream, and the GX
  * matrix slots of its vertices */
-static inline void IndexDataSetupFast(rwGCNDisplayListData *indexBufferData, RxVertexIndex *indices,
-                                      RwUInt16 *matrixIndices, RpGeometry *geometry) {
+static void IndexDataSetupFast(rwGCNDisplayListData *indexBufferData, RxVertexIndex *indices,
+                               RwUInt16 *matrixIndices, RpGeometry *geometry) {
     RpGameCubeVtxFmt *vtxFmt = GAMECUBEVERTEXFORMAT(geometry);
     RwInt32 i;
 

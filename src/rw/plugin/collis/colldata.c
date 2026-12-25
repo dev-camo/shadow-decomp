@@ -130,7 +130,7 @@ static RwStream *CollisionDataStreamRead(RwStream *stream, RwInt32 length, void 
  * The compiler expanded this function and the next one in RpCollisionPluginAttach. A debug build of
  * another GameCube game with this version of the library has both as functions of their own, with
  * these names. */
-static inline RwBool CollisionGeometryPluginAttach(void) {
+static RwBool CollisionGeometryPluginAttach(void) {
     RwBool result;
     RwInt32 offset;
 
@@ -148,7 +148,7 @@ static inline RwBool CollisionGeometryPluginAttach(void) {
 }
 
 /* Attaches the plugin to world sectors in the same way */
-static inline RwBool CollisionWorldSectorPluginAttach(void) {
+static RwBool CollisionWorldSectorPluginAttach(void) {
     RwBool result;
     RwInt32 offset;
 

@@ -36,7 +36,7 @@ RpMaterialList *_rpMaterialListInitialize(RpMaterialList *matList) {
  * and with it in _rpMaterialListStreamRead. A debug build of another GameCube game with this
  * version of the library has it as a function of its own, with this name and this parameter; it is
  * not static there. This game has no copy of it. */
-static inline RpMaterial **_rpMaterialListAlloc(RwUInt32 count) {
+static RpMaterial **_rpMaterialListAlloc(RwUInt32 count) {
     RpMaterial **result;
     RwUInt32 memSize;
 
@@ -53,7 +53,7 @@ RpMaterial *_rpMaterialListGetMaterial(const RpMaterialList *matList, RwInt32 ma
  * _rpMaterialListStreamRead. A debug build of another GameCube game with this version of the
  * library has it as a function of its own, with this name and these parameters; it is not static
  * there. This game has no copy of it. */
-static inline RpMaterialList *_rpMaterialListSetSize(RpMaterialList *matList, RwInt32 size) {
+static RpMaterialList *_rpMaterialListSetSize(RpMaterialList *matList, RwInt32 size) {
     if (matList->space < size) {
         RpMaterial **materials;
         size_t memSize = size * sizeof(RpMaterial *);
@@ -134,6 +134,7 @@ static RwBool ReadMaterialWords(RwStream *stream, RwInt32 *words, RwUInt32 bytes
     }
     return TRUE;
 }
+
 #endif
 
 /* Reads a list: each entry is a new material in the stream, or the index of an earlier one */

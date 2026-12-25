@@ -50,7 +50,7 @@ void fn_80479A80(void) {
 /* Reports an error to the manager's error callback. The compiler expanded this function; a debug
  * build of another GameCube game with this version of the library has it as a function of its own,
  * with this name and an integer as its result. What the result says is inferred. */
-static inline RwBool TkFSManagerTriggerErrorCallBack(RtFSManagerError err) {
+static RwBool TkFSManagerTriggerErrorCallBack(RtFSManagerError err) {
     if (fsm.CallBacks.errorCallBack != NULL) {
         fsm.CallBacks.errorCallBack(err);
         return TRUE;

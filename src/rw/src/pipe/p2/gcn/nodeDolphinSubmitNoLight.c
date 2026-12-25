@@ -32,7 +32,7 @@ RxNodeDefinition *RxNodeDefinitionGetGameCubeImmInstance(void) {
 
 /* Sets the vertex format (positions, colours and, with rwIM3D_VERTEXUV, texture coordinates),
  * unlit vertex colour channels and one TEV stage, textured or not, for the pool's vertices */
-static inline void Im3DSetVertexFormat(rwIm3DPool *pool) {
+static void Im3DSetVertexFormat(rwIm3DPool *pool) {
     _rwDlTransformSetup(pool->stash.ltm, FALSE);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -61,12 +61,12 @@ static inline void Im3DSetVertexFormat(rwIm3DPool *pool) {
 }
 
 /* Sends a vertex's position and colour, and its texture coordinates for the textured format */
-static inline void Im3DSendVertex(RwIm3DVertex *vertex) {
+static void Im3DSendVertex(RwIm3DVertex *vertex) {
     GXPosition3f32(vertex->x, vertex->y, vertex->z);
     GXColor4u8(vertex->r, vertex->g, vertex->b, vertex->a);
 }
 
-static inline void Im3DSendVertexUV(RwIm3DVertex *vertex) {
+static void Im3DSendVertexUV(RwIm3DVertex *vertex) {
     GXPosition3f32(vertex->x, vertex->y, vertex->z);
     GXColor4u8(vertex->r, vertex->g, vertex->b, vertex->a);
     GXTexCoord2f32(vertex->u, vertex->v);

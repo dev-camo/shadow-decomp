@@ -4,7 +4,7 @@
 #include "rw/rpworld.h"
 
 /* Replaces the bits of a register word under a mask with a value */
-static inline void SetField(RwUInt32 *word, RwUInt32 mask, RwUInt32 value) {
+static void SetField(RwUInt32 *word, RwUInt32 mask, RwUInt32 value) {
     *word &= ~mask;
     *word |= mask & value;
 }

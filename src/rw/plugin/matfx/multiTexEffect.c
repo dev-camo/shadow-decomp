@@ -194,6 +194,26 @@ RpMTEffect *RpMTEffectDictRemoveEffect(RpMTEffect *effect) {
     return effect;
 }
 
+/* Finds an effect in a dictionary by name.
+ * The compiler expanded this function and the next one in RpMTEffectFind. The debug build has both
+ * as functions of their own, with these names, parameters and variables. They are not static there;
+ * this game has no copy of them. */
+static RpMTEffect *RpMTEffectDictFindNamedEffect(const RpMTEffectDict *dict, const RwChar *name) {
+    Iterator iter;
+    RpPtrMTEffect PtrMTEffect;
+
+    iter.cur = dict->effectList.link.next;
+    iter.end = (void *)&dict->effectList.link;
+    while (iter.cur != iter.end) {
+        PtrMTEffect.constptrMTEffect = MTEFFECTFROMDICTLINK(iter.cur);
+        if (rwstrcmp(PtrMTEffect.constptrMTEffect->name, name) == 0) {
+            return PtrMTEffect.ptrMTEffect;
+        }
+        iter.cur = ((RwLLLink *)iter.cur)->next;
+    }
+    return NULL;
+}
+
 RpMTEffect *RpMTEffectCreateDummy(void) {
     RpMTEffect *effect;
     RwUInt32 size = sizeof(RpMTEffect);
@@ -222,29 +242,8 @@ void RpMTEffectDestroy(RpMTEffect *effect) {
     }
 }
 
-/* Finds an effect in a dictionary by name.
- * The compiler expanded this function and the next one in RpMTEffectFind. The debug build has both
- * as functions of their own, with these names, parameters and variables. They are not static there;
- * this game has no copy of them. */
-static inline RpMTEffect *RpMTEffectDictFindNamedEffect(const RpMTEffectDict *dict,
-                                                        const RwChar *name) {
-    Iterator iter;
-    RpPtrMTEffect PtrMTEffect;
-
-    iter.cur = dict->effectList.link.next;
-    iter.end = (void *)&dict->effectList.link;
-    while (iter.cur != iter.end) {
-        PtrMTEffect.constptrMTEffect = MTEFFECTFROMDICTLINK(iter.cur);
-        if (rwstrcmp(PtrMTEffect.constptrMTEffect->name, name) == 0) {
-            return PtrMTEffect.ptrMTEffect;
-        }
-        iter.cur = ((RwLLLink *)iter.cur)->next;
-    }
-    return NULL;
-}
-
 /* Reads an effect from a stream: its platform, its name and the platform's data */
-static inline RpMTEffect *RpMTEffectStreamRead(RwStream *stream) {
+static RpMTEffect *RpMTEffectStreamRead(RwStream *stream) {
     BinaryEffect binEffect;
     EffectRegEntry *regEntry;
     RpMTEffect *effect;

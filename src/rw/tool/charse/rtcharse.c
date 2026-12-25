@@ -147,8 +147,8 @@ RtCharset *RtCharsetGetDesc(RtCharset *charSet, RtCharsetDesc *desc) {
  * The compiler expanded this function in the next one, and that one in RtCharsetSetColors. A debug
  * build of another GameCube game with this version of the library has both as functions of their
  * own, with these names, parameters and variables. */
-static inline const RwUInt8 *CharsetGlyphSet(const RwUInt8 *charBitsIn, RtCharsetDesc *desc,
-                                             RwUInt8 *charRow, RwInt32 stride) {
+static const RwUInt8 *CharsetGlyphSet(const RwUInt8 *charBitsIn, RtCharsetDesc *desc,
+                                      RwUInt8 *charRow, RwInt32 stride) {
     RwUInt8 charPixels;
     RwUInt8 *target;
     RwInt32 i;
@@ -168,7 +168,7 @@ static inline const RwUInt8 *CharsetGlyphSet(const RwUInt8 *charBitsIn, RtCharse
 }
 
 /* Draws the font into an image of 8 bits per pixel */
-static inline RwImage *CharsetImageSet(RwImage *image) {
+static RwImage *CharsetImageSet(RwImage *image) {
     RwUInt8 *const charBase = image->cpPixels;
     RwUInt32 stride = image->stride;
     RtCharsetDesc desc;
