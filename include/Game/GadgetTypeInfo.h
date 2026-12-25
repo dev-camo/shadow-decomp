@@ -317,7 +317,7 @@ namespace EggPierrot {
 extern GadgetTypeInfo lbl_80550810;
 }
 namespace EggShadowAndroid {
-extern GadgetTypeInfo lbl_80552BB0;
+extern GadgetTypeInfo g_eggShadowAndroidGadgetTypeInfo;
 }
 extern GadgetTypeInfo lbl_80547374;
 extern GadgetTypeInfo lbl_80548404;

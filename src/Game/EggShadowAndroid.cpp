@@ -11,6 +11,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/LockonTarget.h"
+#include "Game/MetersToUnits.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerManage.h"
 #include "Game/ResourceOneFile.h"
@@ -32,75 +33,72 @@ using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-extern "C" {
-const char *fn_8029C2D4(UnkParamCursor_800CBC20 *cursor);
-void fn_8029C274();
-void fn_8029C24C();
-}
-
 namespace EggShadowAndroid {
 
-/* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). The two
- * groups in .sdata are written: the constructor stores motion ids from the pack in their first
- * entries. */
-const UnkEnemyParaEntry_800C9178 lbl_805F8628[1] = {
+const char *GetEggShadowAndroidParamLabel(UnkParamCursor_800CBC20 *cursor);
+
+/* Parameter groups passed to EnemyParamCommon's slot 0x40 (names inferred; layout from its
+ * readers). The two groups in .sdata are written: the constructor stores motion ids from the pack
+ * in their first entries. Group 13 (lbl_805EB590) has no getter or state caller. */
+const UnkEnemyParaEntry_800C9178 s_waitMotions[1] = {
     {103, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F8630[1] = {
+const UnkEnemyParaEntry_800C9178 s_waitAction1Motions[1] = {
     {106, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F8638[1] = {
+const UnkEnemyParaEntry_800C9178 s_waitAction2Motions[1] = {
     {104, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F8640[1] = {
+const UnkEnemyParaEntry_800C9178 s_moveMotions[1] = {
     {136, -1, -1, 5, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804FB9C0[2] = {
+const UnkEnemyParaEntry_800C9178 s_fallMotions[2] = {
     {108, -1, -1, 20, 2},
     {109, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804FB9D0[2] = {
+const UnkEnemyParaEntry_800C9178 s_jumpStartMotions[2] = {
     {110, -1, -1, 10, 0},
     {111, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F8648[1] = {
+const UnkEnemyParaEntry_800C9178 s_jumpMotions[1] = {
     {113, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F8650[1] = {
+const UnkEnemyParaEntry_800C9178 s_homingJump1Motions[1] = {
     {127, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F8658[1] = {
+const UnkEnemyParaEntry_800C9178 s_homingJump2Motions[1] = {
     {128, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F8660[1] = {
+const UnkEnemyParaEntry_800C9178 s_homingJump3Motions[1] = {
     {129, -1, -1, 10, 0},
 };
-UnkEnemyParaEntry_800C9178 lbl_805EB588[1] = {
+static UnkEnemyParaEntry_800C9178 s_attackMotions[1] = {
     {3, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804FB9E0[3] = {
+const UnkEnemyParaEntry_800C9178 s_damageFrontMotions[3] = {
     {67, -1, -1, 0, 0},
     {68, -1, -1, 0, 2},
     {69, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804FB9F8[3] = {
+const UnkEnemyParaEntry_800C9178 s_damageBackMotions[3] = {
     {70, -1, -1, 0, 0},
     {71, -1, -1, 0, 2},
     {72, -1, -1, 0, 0},
 };
-UnkEnemyParaEntry_800C9178 lbl_805EB590[1] = {
+static UnkEnemyParaEntry_800C9178 lbl_805EB590[1] = {
     {2, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F8668[1] = {
+const UnkEnemyParaEntry_800C9178 s_deadMotions[1] = {
     {130, -1, -1, 0, 0},
 };
-const UnkEnemyParaGroup_800C961C lbl_804FBA10[15] = {
-    {lbl_805F8628, 1, -3}, {lbl_805F8630, 1, -3}, {lbl_805F8638, 1, -3}, {lbl_805F8640, 1, -3},
-    {lbl_804FB9C0, 2, -3}, {lbl_804FB9D0, 2, -3}, {lbl_805F8648, 1, -3}, {lbl_805F8650, 1, -3},
-    {lbl_805F8658, 1, -3}, {lbl_805F8660, 1, -3}, {lbl_805EB588, 1, -3}, {lbl_804FB9E0, 3, -3},
-    {lbl_804FB9F8, 3, -3}, {lbl_805EB590, 1, -3}, {lbl_805F8668, 1, -3},
+const UnkEnemyParaGroup_800C961C s_motionGroups[15] = {
+    {s_waitMotions, 1, -3},        {s_waitAction1Motions, 1, -3}, {s_waitAction2Motions, 1, -3},
+    {s_moveMotions, 1, -3},        {s_fallMotions, 2, -3},        {s_jumpStartMotions, 2, -3},
+    {s_jumpMotions, 1, -3},        {s_homingJump1Motions, 1, -3}, {s_homingJump2Motions, 1, -3},
+    {s_homingJump3Motions, 1, -3}, {s_attackMotions, 1, -3},      {s_damageFrontMotions, 3, -3},
+    {s_damageBackMotions, 3, -3},  {lbl_805EB590, 1, -3},         {s_deadMotions, 1, -3},
 };
-UnkEnemyParaData_8017B8E4 lbl_805EB598 = {lbl_804FBA10, 15};
+static UnkEnemyParaData_8017B8E4 s_motionSequences = {s_motionGroups, 15};
 
 const char *EggShadowAndroidTask::s_name = "EggShadowAndroid";
 
@@ -117,17 +115,18 @@ static GadgetParamInfo s_paramInfo[] = {
     {4, "SearchHeight", 0, 0, 0, 100.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
     {4, "SearchHeightOffset", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_800CBC20, 0},
     {4, "MoveSpeedRatio", 0, 0, 0, 1.0f, 0.0f, 65536.0f, fn_800CBC20, 0},
-    {1, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, fn_8029C2D4, 0},
-    {4, "OffsetPos_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8029C2D4, 0},
-    {4, "OffsetPos_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8029C2D4, 0},
-    {4, "OffsetPos_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, fn_8029C2D4, 0},
+    {1, "AppearType", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetEggShadowAndroidParamLabel, 0},
+    {4, "OffsetPos_X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetEggShadowAndroidParamLabel, 0},
+    {4, "OffsetPos_Y", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetEggShadowAndroidParamLabel, 0},
+    {4, "OffsetPos_Z", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetEggShadowAndroidParamLabel, 0},
     {0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0},
 };
 
-GadgetTypeInfo lbl_80552BB0 = {
+/* Descriptor for the "EGG_SHADOWANDROID" gadget type (name inferred). */
+GadgetTypeInfo g_eggShadowAndroidGadgetTypeInfo = {
     "EGG_SHADOWANDROID",
-    fn_8029C274,
-    fn_8029C24C,
+    EggShadowAndroidTask::Initialize,
+    EggShadowAndroidTask::Finalize,
     EggShadowAndroidTask::Create,
     0,
     0,
@@ -138,8 +137,8 @@ GadgetTypeInfo lbl_80552BB0 = {
     s_paramInfo,
 };
 
-/* The model part and the model resource index of the display model. */
-const Unk801A35ACEntry lbl_805F8670[1] = {
+/* The model part and the model resource index of the display model (name inferred). */
+const Unk801A35ACEntry s_androidModelParts[1] = {
     {3, -1},
 };
 
@@ -150,7 +149,7 @@ Belt::Belt(Task *parent, EggShadowAndroid *owner, float width) : Task(parent), m
     m_name = "Android Belt";
     m_belt = new Test::EffBelt(60, s_beltColor, width);
     if (m_owner != NULL) {
-        m_owner->fn_8029C7D0();
+        m_owner->StartFlightEffect();
     }
 }
 
@@ -159,14 +158,14 @@ Belt::~Belt() {
         m_belt->Finish();
     }
     if (m_owner != NULL) {
-        m_owner->fn_8029C764();
+        m_owner->StopFlightEffect();
     }
 }
 
 /* Drops the belt once fn_8004EAC0 reports it gone and finishes the task without one; otherwise
  * adds the position of the owner's model frame 1 as the next point. The owner is not tested here,
  * unlike in the constructor and destructor: the owner's destructor clears the belt through
- * fn_8029D83C, so this path only runs while the owner exists. The original tests the belt a second
+ * Belt::Stop, so this path only runs while the owner exists. The original tests the belt a second
  * time on the else path. */
 void Belt::Update(float dt) {
     if (m_belt != NULL && !fn_8004EAC0(m_belt)) {
@@ -179,36 +178,36 @@ void Belt::Update(float dt) {
     }
 }
 
-/* Leaves m_owner set, so ~Belt calls fn_8029C764 on the owner once more when the task is
- * destroyed. The owner's destructor reaches this through fn_8029C97C, so that later call can
- * reach an owner that has already been destroyed (original behaviour, read from the code). */
-void Belt::fn_8029D83C() {
+/* Leaves m_owner set, so ~Belt calls StopFlightEffect on the owner once more when the task is
+ * destroyed. The owner's destructor reaches this through StopBelt, so that later call can reach an
+ * owner that has already been destroyed (original behaviour, read from the code). */
+void Belt::Stop() {
     if (m_belt != NULL) {
         m_belt->Stop();
         m_belt = NULL;
     }
     if (m_owner != NULL) {
-        m_owner->fn_8029C764();
+        m_owner->StopFlightEffect();
     }
 }
 
 EggShadowAndroid::EggShadowAndroid()
-    : EnemyWalkerCommon(ENEMY_EGG_SHADOW_ANDROID), field_0x2A4(NULL), field_0x2A8(false),
-      field_0x324(false) {
+    : EnemyWalkerCommon(ENEMY_EGG_SHADOW_ANDROID), m_beltTask(NULL), m_hitByHomingAttack(false),
+      m_noGravity(false) {
     m_enemy = this;
-    field_0x29C = 0;
-    field_0x2A0 = fn_8040EA90(5) + 2;
+    m_muzzleIndex = 0;
+    m_waitMotionCount = fn_8040EA90(5) + 2;
     unsigned int motion =
         UnkResourceManager_800122D4::Instance()->GetMotionId(RESOURCE_EGG_SHADOW_ANDROID, 7);
-    lbl_805EB588[0].field_0x0 = motion + 2;
+    s_attackMotions[0].field_0x0 = motion + 2;
     lbl_805EB590[0].field_0x0 = motion + 1;
-    fn_8019B4BC(&lbl_805EB598);
-    field_0x2C4.SetIdentity();
-    field_0x2F4.SetIdentity();
+    fn_8019B4BC(&s_motionSequences);
+    m_jumpEffectMatrix.SetIdentity();
+    m_flightEffectMatrix.SetIdentity();
 }
 
 EggShadowAndroid::~EggShadowAndroid() {
-    fn_8029C97C();
+    StopBelt();
 }
 
 void EggShadowAndroid::fn_8019B35C(SetAdapter *owner) {
@@ -220,7 +219,7 @@ void EggShadowAndroid::fn_8019B35C(SetAdapter *owner) {
 void EggShadowAndroid::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
-    if (m_setData.appearType == 1) {
+    if (m_setData.appearType == APPEAR_OFFSET) {
         fn_8017C690(this)->x += m_setData.offsetX;
         fn_8017C690(this)->y += m_setData.offsetY;
         fn_8017C690(this)->z += m_setData.offsetZ;
@@ -228,7 +227,7 @@ void EggShadowAndroid::fn_8019B360(SetAdapter *owner) {
 }
 
 void EggShadowAndroid::fn_801A7FA0() {
-    if (m_setData.appearType == 1 && !IsInBoundary(*m_control->fn_8017C3C8())) {
+    if (m_setData.appearType == APPEAR_OFFSET && !IsInBoundary(*m_control->fn_8017C3C8())) {
         m_status->fn_8017B718(1);
         m_status->fn_8017B710(0);
     } else {
@@ -243,7 +242,7 @@ void EggShadowAndroid::fn_801919C0() {
     int shadowKey = UnkManager_80078C88Singleton::Instance()->GetResourceKey(12);
     unsigned int motionId = resources->GetMotionId(shadowKey, "SHADOW.MTP");
     EnemyDispCommon::field_0x14 = fn_802CDB08(
-        m_enemy->GetResourceKey(), Unk801A35ACDescriptor(lbl_805F8670, 1), packId, motionId);
+        m_enemy->GetResourceKey(), Unk801A35ACDescriptor(s_androidModelParts, 1), packId, motionId);
 }
 
 void EggShadowAndroid::fn_8019B3A0() {
@@ -252,31 +251,31 @@ void EggShadowAndroid::fn_8019B3A0() {
 
 void EggShadowAndroid::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
-    if (fn_8017B6F8() == 5 || fn_8017B6F8() == 6 || fn_8017B6F8() == 7 || fn_8017B6F8() == 8 ||
-        fn_8017B6F8() == 9) {
-        field_0x324 = true;
+    if (fn_8017B6F8() == MOTION_JUMP_START || fn_8017B6F8() == MOTION_JUMP ||
+        fn_8017B6F8() == MOTION_HOMING_JUMP1 || fn_8017B6F8() == MOTION_HOMING_JUMP2 ||
+        fn_8017B6F8() == MOTION_HOMING_JUMP3) {
+        m_noGravity = true;
     } else {
-        field_0x324 = false;
+        m_noGravity = false;
     }
-    if (!field_0x2B4.expired()) {
-        field_0x2C4 = *fn_8019448C(1);
-        // The head offset (1.2 and -1.6 one unit low in the last place), as in PlayerShadowMotion.
-        field_0x2C4.Translate(Vector3(0.0f, 1.1999999f, -1.5999999f));
+    if (!m_jumpEffect.expired()) {
+        m_jumpEffectMatrix = *fn_8019448C(1);
+        m_jumpEffectMatrix.Translate(Vector3(0.0f, MetersToUnits(0.12f), MetersToUnits(-0.16f)));
     }
-    if (!field_0x2BC.expired()) {
+    if (!m_flightEffect.expired()) {
         Vector3 direction(fn_8028F324(this)->Normalized());
         Vector2 angles = fn_8040F760(direction);
-        field_0x2F4.SetIdentity();
-        field_0x2F4.Translate(fn_8040FB08(fn_8019448C(1)));
-        field_0x2F4.Translate(direction * 5.0f);
-        field_0x2F4.RotateY(angles.y);
-        field_0x2F4.RotateX(angles.x);
+        m_flightEffectMatrix.SetIdentity();
+        m_flightEffectMatrix.Translate(fn_8040FB08(fn_8019448C(1)));
+        m_flightEffectMatrix.Translate(direction * 5.0f);
+        m_flightEffectMatrix.RotateY(angles.y);
+        m_flightEffectMatrix.RotateX(angles.x);
     }
 }
 
 void EggShadowAndroid::fn_801A833C(float dt) {
     EnemyStatusCommon::fn_801A833C(dt);
-    field_0x2A8 = false;
+    m_hitByHomingAttack = false;
 }
 
 void EggShadowAndroid::fn_8019B408(EnemyMotionEventArg &event) {
@@ -286,13 +285,13 @@ void EggShadowAndroid::fn_8019B408(EnemyMotionEventArg &event) {
         // that the model's 0x5000 events carry one.
         const int *data = static_cast<const int *>(event.field_0x4);
         if (data[0] == 2) {
-            if (data[1] == 100) {
-                fn_8029CE00();
-                if (++field_0x29C > 7) {
-                    field_0x29C = 0;
+            if (data[1] == ATTACK_EVENT_LOCKON) {
+                CreateLockonTarget();
+                if (++m_muzzleIndex > 7) {
+                    m_muzzleIndex = 0;
                 }
-            } else if (data[1] == 101) {
-                fn_8029CC48();
+            } else if (data[1] == ATTACK_EVENT_SHOOT) {
+                ShootMissile();
             }
         }
     }
@@ -306,9 +305,9 @@ bool EggShadowAndroid::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     return true;
 }
 
-void EggShadowAndroid::fn_8029CE00() {
-    field_0x328 = boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());
-    if (field_0x328) {
+void EggShadowAndroid::CreateLockonTarget() {
+    m_lockonTarget = boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());
+    if (m_lockonTarget) {
         boost::weak_ptr<CharInfo> target =
             fn_800A8A7C(UnkManager_80074194::Instance(), fn_8017C690(this));
         if (!target.expired()) {
@@ -316,34 +315,34 @@ void EggShadowAndroid::fn_8029CE00() {
             boost::shared_ptr<Player::PlayerBase> player =
                 boost::dynamic_pointer_cast<Player::PlayerBase>(character);
             if (player && player->field_0x24C != 0) {
-                field_0x328->fn_80061054(player->field_0x24C->fn_80206574());
-                field_0x328->fn_80060F70();
+                m_lockonTarget->fn_80061054(player->field_0x24C->fn_80206574());
+                m_lockonTarget->fn_80060F70();
                 fn_8019AA40(this, 0x605D, true);
             }
         }
     }
 }
 
-void EggShadowAndroid::fn_8029CDD0() {
-    if (field_0x328) {
-        field_0x328.reset();
+void EggShadowAndroid::ReleaseLockonTarget() {
+    if (m_lockonTarget) {
+        m_lockonTarget.reset();
     }
 }
 
-void EggShadowAndroid::fn_8029CC48() {
-    if (field_0x328) {
-        Matrix34 *frame = fn_8019448C(field_0x29C * 1000 + 1000);
+void EggShadowAndroid::ShootMissile() {
+    if (m_lockonTarget) {
+        Matrix34 *frame = fn_8019448C(m_muzzleIndex * 1000 + 1000);
         if (frame) {
             Vector3 position;
             fn_8040FAA0(&position, frame);
             Vector3 direction(0.0f, 0.0f, -1.0f);
             direction = frame->TransformDirection(direction);
-            UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), field_0x328,
-                                      1, position, direction, lbl_805E07A0);
+            UnkParams_80051D10 params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)),
+                                      m_lockonTarget, 1, position, direction, lbl_805E07A0);
             lbl_8051DDA0.create(&params);
             fn_8019AA40(this, 0x605E, true);
         }
-        field_0x328.reset();
+        m_lockonTarget.reset();
     }
 }
 
@@ -352,39 +351,39 @@ float EggShadowAndroid::fn_8019B4E8() const {
 }
 
 int EggShadowAndroid::fn_8017E14C() const {
-    if (--field_0x2A0 < 0) {
-        field_0x2A0 = fn_8040EA90(5) + 2;
-        return (fn_8040EA90(255) & 1) ? 1 : 2;
+    if (--m_waitMotionCount < 0) {
+        m_waitMotionCount = fn_8040EA90(5) + 2;
+        return (fn_8040EA90(255) & 1) ? MOTION_WAIT_ACTION1 : MOTION_WAIT_ACTION2;
     }
-    return 0;
+    return MOTION_WAIT;
 }
 
 int EggShadowAndroid::fn_8017EE98() {
-    return 3;
+    return MOTION_MOVE;
 }
 
 int EggShadowAndroid::fn_8019B4C8() {
-    return 4;
+    return MOTION_FALL;
 }
 
 int EggShadowAndroid::fn_8018019C() const {
-    return 0;
+    return MOTION_WAIT;
 }
 
 int EggShadowAndroid::fn_8017FA78() {
-    return 10;
+    return MOTION_ATTACK;
 }
 
 int EggShadowAndroid::fn_8019B4D0() const {
-    return fn_8017B780() == 0 ? 11 : 12;
+    return fn_8017B780() == 0 ? MOTION_DAMAGE_FRONT : MOTION_DAMAGE_BACK;
 }
 
 int EggShadowAndroid::fn_80180C58() const {
-    return 14;
+    return MOTION_DEAD;
 }
 
 float EggShadowAndroid::fn_8019B4E0() const {
-    if (field_0x324) {
+    if (m_noGravity) {
         return 0.0f;
     }
     return EnemyParamCommon::fn_8019B4E0();
@@ -393,10 +392,10 @@ float EggShadowAndroid::fn_8019B4E0() const {
 void EggShadowAndroid::fn_801A8020(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->field_0x0);
     if (attack->field_0x40 & 8) {
-        field_0x2A8 = true;
+        m_hitByHomingAttack = true;
     }
     u32 mask = 0xBF4;
-    if (!field_0x2B0.Test(0)) {
+    if (!m_damageFlags.Test(DAMAGE_NO_HOMING)) {
         mask |= 8;
     }
     if (mask & attack->field_0x40) {
@@ -410,50 +409,52 @@ int EggShadowAndroid::fn_80191A58() {
     return fn_801A2030() ? 0x6D : 0x67;
 }
 
-void EggShadowAndroid::fn_8029C9BC() {
-    if (field_0x2A4 == NULL) {
-        field_0x2A4 = new Belt(TaskManager::Instance()->GetTaskRoot(14), this, 5.0f);
+void EggShadowAndroid::StartBelt() {
+    if (m_beltTask == NULL) {
+        m_beltTask = new Belt(TaskManager::Instance()->GetTaskRoot(14), this, 5.0f);
     }
 }
 
-void EggShadowAndroid::fn_8029C97C() {
-    if (field_0x2A4 != NULL) {
-        field_0x2A4->fn_8029D83C();
-        field_0x2A4 = NULL;
+void EggShadowAndroid::StopBelt() {
+    if (m_beltTask != NULL) {
+        m_beltTask->Stop();
+        m_beltTask = NULL;
     }
 }
 
-/* fn_8029C8DC and fn_8029C7D0 start effects 0x23 and 0x24 on the matrices at 0x2C4 and 0x2F4
- * unless they are already running. They dereference the locked character info without testing
- * it, assuming the enemy's own character info is alive while the enemy is. */
-void EggShadowAndroid::fn_8029C8DC() {
-    if (field_0x2B4.expired()) {
-        field_0x2B4 = fn_801D2C28(0, &field_0x2C4, 0x23, fn_8017D014(this).lock()->field_0x60 + 1);
+/* StartJumpEffect and StartFlightEffect start effects 0x23 and 0x24 on m_jumpEffectMatrix and
+ * m_flightEffectMatrix unless they are already running. They dereference the locked character info
+ * without testing it, assuming the enemy's own character info is alive while the enemy is. */
+void EggShadowAndroid::StartJumpEffect() {
+    if (m_jumpEffect.expired()) {
+        m_jumpEffect =
+            fn_801D2C28(0, &m_jumpEffectMatrix, 0x23, fn_8017D014(this).lock()->field_0x60 + 1);
     }
 }
 
-void EggShadowAndroid::fn_8029C870() {
-    if (!field_0x2B4.expired()) {
-        field_0x2B4.lock()->SetFlags(Effect::System::ELEMENT_STOP_REQUESTED);
-        field_0x2B4.reset();
+void EggShadowAndroid::StopJumpEffect() {
+    if (!m_jumpEffect.expired()) {
+        m_jumpEffect.lock()->SetFlags(Effect::System::ELEMENT_STOP_REQUESTED);
+        m_jumpEffect.reset();
     }
 }
 
-void EggShadowAndroid::fn_8029C7D0() {
-    if (field_0x2BC.expired()) {
-        field_0x2BC = fn_801D2C28(0, &field_0x2F4, 0x24, fn_8017D014(this).lock()->field_0x60 + 1);
+void EggShadowAndroid::StartFlightEffect() {
+    if (m_flightEffect.expired()) {
+        m_flightEffect =
+            fn_801D2C28(0, &m_flightEffectMatrix, 0x24, fn_8017D014(this).lock()->field_0x60 + 1);
     }
 }
 
-void EggShadowAndroid::fn_8029C764() {
-    if (!field_0x2BC.expired()) {
-        field_0x2BC.lock()->SetFlags(Effect::System::ELEMENT_STOP_REQUESTED);
-        field_0x2BC.reset();
+void EggShadowAndroid::StopFlightEffect() {
+    if (!m_flightEffect.expired()) {
+        m_flightEffect.lock()->SetFlags(Effect::System::ELEMENT_STOP_REQUESTED);
+        m_flightEffect.reset();
     }
 }
 
-bool EggShadowAndroid::fn_8029C75C() {
-    return field_0x2A8;
+bool EggShadowAndroid::IsHitByHomingAttack() {
+    return m_hitByHomingAttack;
 }
 
 } // namespace EggShadowAndroid
@@ -464,12 +465,12 @@ extern "C" Vector3 *fn_8029C750(Enemy *enemy) {
 
 namespace EggShadowAndroid {
 
-void EggShadowAndroid::fn_8029C648() {
+void EggShadowAndroid::UpdatePosition() {
     UnkPlayerFlags_8007A4D4 flags;
-    if (field_0x2AC.Test(0)) {
+    if (m_moveFlags.Test(0)) {
         flags.Set(2);
     }
-    if (field_0x2AC.Test(1)) {
+    if (m_moveFlags.Test(MOVE_HOMING)) {
         flags.Set(0x1D);
     }
     *fn_8029C750(this) += Vector3(0.0f, -320.0f, 0.0f);
@@ -486,22 +487,21 @@ EggShadowAndroidTask::EggShadowAndroidTask(Task *parent, SetAdapter *owner)
 
 EggShadowAndroidTask::~EggShadowAndroidTask() {}
 
-} // namespace EggShadowAndroid
-
 /* Label callback of the AppearType and OffsetPos entries: the label of the AppearType value
- * (recording it), and the entry names of the OffsetPos entries for the OFFSET appear type. */
-extern "C" const char *fn_8029C2D4(UnkParamCursor_800CBC20 *cursor) {
+ * (recording it), and the entry names of the OffsetPos entries for APPEAR_OFFSET (name
+ * inferred). */
+const char *GetEggShadowAndroidParamLabel(UnkParamCursor_800CBC20 *cursor) {
     static int s_appearType = 0;
     switch (cursor->m_index) {
     case 7:
         // m_value indexes the two labels unchecked: it assumes the editor keeps AppearType at 0
         // or 1.
         s_appearType = cursor->m_value;
-        return EggShadowAndroid::s_appearTypeLabels[cursor->m_value];
+        return s_appearTypeLabels[cursor->m_value];
     case 8:
     case 9:
     case 10:
-        if (s_appearType == 1) {
+        if (s_appearType == EggShadowAndroid::APPEAR_OFFSET) {
             return cursor->m_params[cursor->m_index].name;
         }
         break;
@@ -509,16 +509,18 @@ extern "C" const char *fn_8029C2D4(UnkParamCursor_800CBC20 *cursor) {
     return "";
 }
 
-extern "C" void fn_8029C274() {
+void EggShadowAndroidTask::Initialize() {
     UnkResourceManager_800122D4 *resources = UnkResourceManager_800122D4::Instance();
     resources->Register(RESOURCE_EGG_SHADOW_ANDROID,
                         new ResourceOneFile("enemy/EggShadowAndroidData.one", false));
 }
 
-extern "C" void fn_8029C24C() {
+void EggShadowAndroidTask::Finalize() {
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_EGG_SHADOW_ANDROID);
 }
 
-void EggShadowAndroid::EggShadowAndroidTask::Create(SetAdapter *owner) {
+void EggShadowAndroidTask::Create(SetAdapter *owner) {
     new EggShadowAndroidTask(TaskManager::Instance()->GetTaskRoot(14), owner);
 }
+
+} // namespace EggShadowAndroid

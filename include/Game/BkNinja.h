@@ -84,12 +84,7 @@ enum WarpPos { POS_0, POS_1 };
 class BkNinja : public EnemyWalkerCommon {
   public:
     /* Appear modes of BkNinjaSetData::appearType (names inferred). */
-    enum AppearType {
-        APPEAR_STAND = 0,
-        APPEAR_OFFSET = 1,
-        APPEAR_WARP = 2,
-        APPEAR_AIR_SAUCER = 3,
-    };
+    enum AppearType { APPEAR_STAND = 0, APPEAR_OFFSET = 1, APPEAR_WARP = 2, APPEAR_AIR_SAUCER = 3 };
 
     /* Motion group indices returned by the motion getters and passed to EnemyStatFunc::fn_8017B61C
      * (names inferred; int constants rather than an enum so the ternary returns in BkNinja stay

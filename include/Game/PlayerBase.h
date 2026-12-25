@@ -767,7 +767,7 @@ void fn_800938CC(Vector3 *position, Vector3 *velocity, const Vector3 *accelerati
                  float dt);
 /* Moves position by velocity and acceleration over dt, along up and across it separately unless
  * flags 2, 7, 9 or 0x1D select a single step (behaviour from its body in Game/fn_800930AC.cpp).
- * up is a reference (inferred): EggShadowAndroid's fn_8029C648 passes a temporary vector. */
+ * up is a reference (inferred): EggShadowAndroid::UpdatePosition passes a temporary vector. */
 void fn_80093728(Vector3 *position, Vector3 *velocity, const Vector3 *acceleration,
                  const Vector3 &up, const UnkPlayerFlags_8007A4D4 *flags, float dt);
 /* Updates player movement integration from player's vectors and flags (USA (GUPE8P) 0x800936F4). */

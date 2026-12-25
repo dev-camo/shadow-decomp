@@ -34,11 +34,7 @@ namespace EscapePlaneRail {
 class EscapePlaneRail : public Gadget {
   public:
     /* Wait/drop state values (names inferred). */
-    enum State {
-        STATE_WAIT = 0,
-        STATE_DROP = 1,
-        STATE_DOWN = 2,
-    };
+    enum State { STATE_WAIT = 0, STATE_DROP = 1, STATE_DOWN = 2 };
 
     EscapePlaneRail(Task *parent, SetAdapter *owner);
     virtual ~EscapePlaneRail();

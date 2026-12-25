@@ -20,8 +20,8 @@ class EggShadowAndroidAI : public EnemyBaseAI {
      * sets bit 1 of the command's flags and starts the Jump state; every other command goes to
      * EnemyBaseAI's handler. */
     virtual void fn_8019DC9C(CharCommand &command);
-    /* Starts EnemyBaseAI's Wait state when the enemy's field_0x28C is 0, its GoHome state
-     * otherwise. */
+    /* Starts EnemyBaseAI's Wait state when the enemy's appearType is APPEAR_STAND, its GoHome
+     * state otherwise. */
     virtual void fn_8019D4D8();
     /* Starts EnemyBaseAI's Wait state. */
     virtual void fn_8019D428();
@@ -35,8 +35,8 @@ class EggShadowAndroidAI : public EnemyBaseAI {
     EggShadowAndroidAI();
 
   public:
-    // The constructor (0x8029F218) stores a dynamic_cast to EggShadowAndroid here.
-    /* 0x74 */ EggShadowAndroid *field_0x74;
+    // The constructor (0x8029F218) stores a dynamic_cast to EggShadowAndroid here (name inferred).
+    /* 0x74 */ EggShadowAndroid *m_android;
     /* The character that announced an attack (fn_8019DC9C). The RejectHoming and Jump states
      * turn the enemy toward it; the Jump state switches to RejectHoming when it is less than 5
      * above the enemy and fn_800B7A48 accepts it (name inferred). */
