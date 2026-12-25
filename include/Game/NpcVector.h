@@ -5,11 +5,17 @@
 
 class CharInfo;
 
-extern "C" {
+namespace Player {
+namespace Npc {
+namespace Vector {
+
 /* Creates the Vector non-player character, registers it and returns its character info
- * (placeholder name; fn_80076218 calls it for character 7). The allocation is unchecked: when it
+ * (name inferred; fn_80076218 calls it for CHARACTER_VECTOR). The allocation is unchecked: when it
  * fails, the creation reads through a null pointer before the result could be tested. */
-boost::weak_ptr<CharInfo> fn_80216154();
-}
+boost::weak_ptr<CharInfo> Spawn();
+
+} // namespace Vector
+} // namespace Npc
+} // namespace Player
 
 #endif

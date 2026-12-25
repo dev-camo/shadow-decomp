@@ -5,11 +5,17 @@
 
 class CharInfo;
 
-extern "C" {
+namespace Player {
+namespace Npc {
+namespace DoomsEye {
+
 /* Creates the DoomsEye non-player character, registers it and returns its character info
- * (placeholder name; fn_80076218 calls it for character 12). The allocation is unchecked: when it
- * fails, the creation reads through a null pointer before the result could be tested. */
-boost::weak_ptr<CharInfo> fn_80210AD8();
-}
+ * (name inferred; fn_80076218 calls it for CHARACTER_DOOMS_EYE). The allocation is unchecked:
+ * when it fails, the creation reads through a null pointer before the result could be tested. */
+boost::weak_ptr<CharInfo> Spawn();
+
+} // namespace DoomsEye
+} // namespace Npc
+} // namespace Player
 
 #endif

@@ -5,11 +5,17 @@
 
 class CharInfo;
 
-extern "C" {
+namespace Player {
+namespace Npc {
+namespace Rouge {
+
 /* Creates the Rouge non-player character, registers it and returns its character info
- * (placeholder name; fn_80076218 calls it for character 5). The allocation is unchecked: when it
+ * (name inferred; fn_80076218 calls it for CHARACTER_ROUGE). The allocation is unchecked: when it
  * fails, the creation reads through a null pointer before the result could be tested. */
-boost::weak_ptr<CharInfo> fn_802174EC();
-}
+boost::weak_ptr<CharInfo> Spawn();
+
+} // namespace Rouge
+} // namespace Npc
+} // namespace Player
 
 #endif

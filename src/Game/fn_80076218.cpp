@@ -18,29 +18,29 @@
 boost::weak_ptr<CharInfo> fn_80076218(int character) {
     switch (character) {
     case CHARACTER_SONIC:
-        return fn_8020FAE4();
+        return Player::Npc::Sonic::Spawn();
     case CHARACTER_TAILS:
-        return fn_8021262C();
+        return Player::Npc::Tails::Spawn();
     case CHARACTER_KNUCKLES:
-        return fn_8020F2FC();
+        return Player::Npc::Knuckles::Spawn();
     case CHARACTER_AMY:
-        return fn_802199A4();
+        return Player::Npc::Amy::Spawn();
     case CHARACTER_ROUGE:
-        return fn_802174EC();
+        return Player::Npc::Rouge::Spawn();
     case CHARACTER_OMEGA:
-        return fn_80213AC4();
+        return Player::Npc::Omega::Spawn();
     case CHARACTER_VECTOR:
-        return fn_80216154();
+        return Player::Npc::Vector::Spawn();
     case CHARACTER_ESPIO:
-        return fn_80214DBC();
+        return Player::Npc::Espio::Spawn();
     case CHARACTER_MARIA:
-        return fn_802112C4();
+        return Player::Npc::Maria::Spawn();
     case CHARACTER_CHARMY:
-        return fn_802187E4();
+        return Player::Npc::Bee::Spawn();
     case CHARACTER_EGG_MONITOR:
-        return fn_802102C4();
+        return Player::Npc::EggMonitor::Spawn();
     case CHARACTER_DOOMS_EYE:
-        return fn_80210AD8();
+        return Player::Npc::DoomsEye::Spawn();
     default:
         return boost::weak_ptr<CharInfo>();
     }

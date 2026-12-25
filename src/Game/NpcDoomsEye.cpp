@@ -88,27 +88,27 @@ void NpcDoomsEye::fn_80079AB0() {
     CreateMotion(field_0x26C, npc);
     new Attack(field_0x26C, npc);
     new Effect(field_0x26C, npc);
-    fn_802DB6D0(field_0x26C, npc);
+    CreateSound(field_0x26C, npc);
     field_0x248 = new UnkObject_80095BD4(npc);
     field_0x224->fn_8009EBC8(FlyType::CreateControlFactory(npc));
     field_0x22C->fn_800A8078(FlyType::CreateBehaviorFactory(npc));
     fn_8007398C();
 }
 
-} // namespace DoomsEye
-} // namespace Npc
-} // namespace Player
-
 /* Only when Create returns a non-null pointer, the NPC is passed to fn_80074D94 with the character
  * manager, its controller is asked for control 2 and its input is given index 1. The
  * controller's fn_8009F398 asks its factory for the control with that id and installs it only when
  * the factory returns one, so the request does not guarantee a change of control. */
-boost::weak_ptr<CharInfo> fn_80210AD8() {
-    boost::shared_ptr<Player::Npc::Npc> npc = Player::Npc::DoomsEye::NpcDoomsEye::Create();
+boost::weak_ptr<CharInfo> Spawn() {
+    boost::shared_ptr<Npc> npc = NpcDoomsEye::Create();
     if (npc) {
         fn_80074D94(UnkManager_8006F754::Instance(), npc);
-        npc->field_0x224->fn_8009EBA4(Player::Control::InitializeArgs(2));
+        npc->field_0x224->fn_8009EBA4(Control::InitializeArgs(2));
         npc->GetInput()->fn_800A871C(1);
     }
     return npc;
 }
+
+} // namespace DoomsEye
+} // namespace Npc
+} // namespace Player
