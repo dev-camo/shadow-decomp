@@ -15,102 +15,102 @@ namespace Mission {
 
 typedef boost::shared_ptr<CountMessage> CountMessagePtr;
 
-CountMessage::CountMessage(const UnkMessageRecord_802EEBF8 *record, int count) : Message(record) {
-    switch (record->field_0x8) {
-    case 0:
-        field_0x8 = field_0x4->field_0xC;
+CountMessage::CountMessage(const MessageRecord *record, int count) : Message(record) {
+    switch (record->mode) {
+    case MessageRecord::COUNT_FIXED:
+        m_triggerCount = m_record->count;
         break;
-    case 1:
-        field_0x8 = std::ceil(count * field_0x4->field_0x10);
+    case MessageRecord::COUNT_RATIO:
+        m_triggerCount = std::ceil(count * m_record->value);
         break;
-    case 2:
-        field_0x8 = count - field_0x4->field_0xC;
+    case MessageRecord::COUNT_FROM_END:
+        m_triggerCount = count - m_record->count;
         break;
     default:
-        field_0x8 = 0;
+        m_triggerCount = 0;
         break;
     }
 }
 
 CountMessage::~CountMessage() {}
 
-/* The order in which fn_802EB9E0 sorts the messages: whether a's field_0x8 is greater than b's. */
-static bool fn_802ED870(CountMessagePtr a, CountMessagePtr b) {
-    return a->field_0x8 > b->field_0x8;
+/* The order in which Reset sorts the messages: descending by m_triggerCount (name inferred). */
+static bool CompareCountDescending(CountMessagePtr a, CountMessagePtr b) {
+    return a->m_triggerCount > b->m_triggerCount;
 }
 
-CountMessageManage::CountMessageManage(int id, int index, int count)
-    : MessageManage(id, index), field_0x10(count), field_0x14(MESSAGE_COUNT_NONE) {
-    field_0x18.reserve(field_0x8);
-    field_0x24.reserve(field_0x8);
-    fn_802EB9E0();
+CountMessageManage::CountMessageManage(int id, int missionType, int maxCount)
+    : MessageManage(id, missionType), m_maxCount(maxCount), m_nextCount(MESSAGE_COUNT_NONE) {
+    m_messages.reserve(m_recordCount);
+    m_savedMessages.reserve(m_recordCount);
+    Reset();
 }
 
 CountMessageManage::~CountMessageManage() {}
 
-void CountMessageManage::fn_802ED4E0(int count) {
-    while (field_0x14 != MESSAGE_COUNT_NONE) {
-        if (field_0x14 > count) {
+void CountMessageManage::Update(int count) {
+    while (m_nextCount != MESSAGE_COUNT_NONE) {
+        if (m_nextCount > count) {
             return;
         }
         MissionType selected = MissionManager::Instance()->m_selected;
         // The copy of the message is destroyed before the message is removed from the list.
         {
-            CountMessagePtr message = field_0x18.back();
-            const UnkMessageRecord_802EEBF8 *record = message->field_0x4;
-            if (record->field_0x14 == -1 && field_0xC == selected) {
-                message->fn_802EEAF0(field_0xC);
-            } else if (record->field_0x14 == selected) {
-                message->fn_802EEAF0(record->field_0x14);
+            CountMessagePtr message = m_messages.back();
+            const MessageRecord *record = message->m_record;
+            if (record->targetMissionType == -1 && m_missionType == selected) {
+                message->Show(m_missionType);
+            } else if (record->targetMissionType == selected) {
+                message->Show(record->targetMissionType);
             }
         }
-        field_0x18.pop_back();
-        fn_802ECF8C();
+        m_messages.pop_back();
+        UpdateNextCount();
     }
 }
 
-/* This and fn_802EBCF0 copy each element into a local shared_ptr before push_back: the original
- * calls the copy constructor into a stack temporary and destroys it after push_back.
- * push_back(*it) emits no copy and makes each function 24 bytes shorter. */
-void CountMessageManage::fn_802EBDF0() {
-    field_0x24.clear();
-    for (std::vector<CountMessagePtr>::iterator it = field_0x18.begin(); it != field_0x18.end();
+/* This and Restore copy each element into a local shared_ptr before push_back: the original calls
+ * the copy constructor into a stack temporary and destroys it after push_back. push_back(*it)
+ * emits no copy and makes each function 24 bytes shorter. */
+void CountMessageManage::Save() {
+    m_savedMessages.clear();
+    for (std::vector<CountMessagePtr>::iterator it = m_messages.begin(); it != m_messages.end();
          ++it) {
         CountMessagePtr message = *it;
-        field_0x24.push_back(message);
+        m_savedMessages.push_back(message);
     }
 }
 
-void CountMessageManage::fn_802EBCF0() {
-    field_0x18.clear();
-    for (std::vector<CountMessagePtr>::iterator it = field_0x24.begin(); it != field_0x24.end();
-         ++it) {
+void CountMessageManage::Restore() {
+    m_messages.clear();
+    for (std::vector<CountMessagePtr>::iterator it = m_savedMessages.begin();
+         it != m_savedMessages.end(); ++it) {
         CountMessagePtr message = *it;
-        field_0x18.push_back(message);
+        m_messages.push_back(message);
     }
-    fn_802ECF8C();
+    UpdateNextCount();
 }
 
-void CountMessageManage::fn_802EB9E0() {
-    field_0x18.clear();
-    field_0x24.clear();
-    if (field_0x4 != 0) {
-        for (u32 i = 0; i < field_0x8; i++) {
-            const UnkMessageRecord_802EEBF8 *record = &field_0x4[i];
-            if (record->field_0x4 == 1) {
-                field_0x18.push_back(CountMessagePtr(new CountMessage(record, field_0x10)));
+void CountMessageManage::Reset() {
+    m_messages.clear();
+    m_savedMessages.clear();
+    if (m_records != 0) {
+        for (u32 i = 0; i < m_recordCount; i++) {
+            const MessageRecord *record = &m_records[i];
+            if (record->kind == MessageRecord::KIND_COUNT) {
+                m_messages.push_back(CountMessagePtr(new CountMessage(record, m_maxCount)));
             }
         }
-        std::sort(field_0x18.begin(), field_0x18.end(), fn_802ED870);
-        fn_802ECF8C();
+        std::sort(m_messages.begin(), m_messages.end(), CompareCountDescending);
+        UpdateNextCount();
     }
 }
 
-void CountMessageManage::fn_802ECF8C() {
-    if (field_0x18.empty()) {
-        field_0x14 = MESSAGE_COUNT_NONE;
+void CountMessageManage::UpdateNextCount() {
+    if (m_messages.empty()) {
+        m_nextCount = MESSAGE_COUNT_NONE;
     } else {
-        field_0x14 = field_0x18.back()->field_0x8;
+        m_nextCount = m_messages.back()->m_triggerCount;
     }
 }
 

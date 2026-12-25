@@ -7,17 +7,18 @@
 
 namespace Mission {
 
-Message::Message(const UnkMessageRecord_802EEBF8 *record) : field_0x4(record) {}
+Message::Message(const MessageRecord *record) : m_record(record) {}
 
 Message::~Message() {}
 
-void Message::fn_802EEAF0(int arg) {
-    UnkManager_80109D64::Instance()->EntryMessage(field_0x4->field_0x0, fn_801FAAC4(arg), 0, 0);
+void Message::Show(int missionType) {
+    UnkManager_80109D64::Instance()->EntryMessage(m_record->messageId, fn_801FAAC4(missionType), 0,
+                                                  0);
 }
 
-MessageManage::MessageManage(int id, int index) : field_0xC(index) {
-    field_0x4 = fn_802EEBF8(id);
-    field_0x8 = fn_802EEB9C(id);
+MessageManage::MessageManage(int id, int missionType) : m_missionType(missionType) {
+    m_records = GetMessageRecords(id);
+    m_recordCount = GetMessageCount(id);
 }
 
 } // namespace Mission

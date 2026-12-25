@@ -5915,7 +5915,7 @@ Game/Message.cpp:
 	.data       start:0x8055A340 end:0x8055A350
 	.sdata      start:0x805ECFA0 end:0x805ECFA8
 
-Game/fn_802EEB9C.cpp:
+Game/MissionMessageTable.cpp:
 	.text       start:0x802EF100 end:0x802EF1B0
 	.rodata     start:0x80508598 end:0x80509620
 
