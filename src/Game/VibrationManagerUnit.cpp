@@ -30,12 +30,41 @@ static float GetDistanceRate(const Vector3 &position, const Vector3 &target) {
     return 1.0f - (distance - s_nearDistance) / (s_farDistance - s_nearDistance);
 }
 
-UnkUnitData_8034D030::UnkUnitData_8034D030(int pad) : m_pad(pad), m_character(-1), m_server(NULL) {
+/* The state behind one ManagerUnit (0x18 bytes; Impl and member names inferred). */
+class ManagerUnit::Impl {
+  public:
+    typedef std::list<boost::shared_ptr<Request> > RequestList;
+
+    explicit Impl(int pad);
+    ~Impl();
+
+    /* Empties the request list and stops the motor (name inferred). */
+    void Stop();
+    /* Called during startup from ManagerUnit::Init; forwards to Stop (name inferred). */
+    void Init();
+    /* Inserts request into the list (name inferred). */
+    void Add(boost::shared_ptr<Request> request);
+    /* Removes request from the list (name inferred). */
+    void Remove(boost::shared_ptr<Request> request);
+    /* Updates every request, adds up their strengths and starts or stops the motor (name
+     * inferred). state is the manager's state; position requests are weighted by distance only
+     * while it is Manager::STATE_RUNNING. */
+    void Update(int state, float dt);
+
+    /* 0x00 */ int m_pad;
+    /* The character whose distance weights position requests; -1 for none (name inferred). */
+    /* 0x04 */ int m_character;
+    /* 0x08 */ RequestList m_requests;
+    /* 0x14 */ Server *m_server;
+};
+CHECK_SIZEOF(ManagerUnit::Impl, 0x18);
+
+ManagerUnit::Impl::Impl(int pad) : m_pad(pad), m_character(-1), m_server(NULL) {
     m_requests.clear();
     m_server = new ServerGC(pad);
 }
 
-UnkUnitData_8034D030::~UnkUnitData_8034D030() {
+ManagerUnit::Impl::~Impl() {
     m_requests.clear();
     if (m_server != NULL) {
         delete m_server;
@@ -43,35 +72,35 @@ UnkUnitData_8034D030::~UnkUnitData_8034D030() {
     m_server = NULL;
 }
 
-void UnkUnitData_8034D030::fn_8034CE84() {
+void ManagerUnit::Impl::Init() {
     Stop();
 }
 
-void UnkUnitData_8034D030::Add(boost::shared_ptr<Request> request) {
+void ManagerUnit::Impl::Add(boost::shared_ptr<Request> request) {
     RequestList::iterator position =
         std::upper_bound(m_requests.begin(), m_requests.end(), request);
     m_requests.insert(position, request);
 }
 
-void UnkUnitData_8034D030::Remove(boost::shared_ptr<Request> request) {
+void ManagerUnit::Impl::Remove(boost::shared_ptr<Request> request) {
     m_requests.remove(request);
 }
 
-void UnkUnitData_8034D030::Stop() {
+void ManagerUnit::Impl::Stop() {
     m_requests.clear();
     if (m_server != NULL) {
         m_server->Stop();
     }
 }
 
-void UnkUnitData_8034D030::Update(int state, float dt) {
+void ManagerUnit::Impl::Update(int state, float dt) {
     float left = 0.0f;
     float right = left;
     bool vibrating = false;
     if (lbl_805EE1DC == 0 && !m_requests.empty()) {
         bool hasCharacter = false;
         boost::shared_ptr<CharInfo> character;
-        if (state == 1 && m_character != -1) {
+        if (state == Manager::STATE_RUNNING && m_character != -1) {
             UnkManager_80074194 *manager = UnkManager_80074194::Instance();
             character = fn_800A8C54(manager, m_character).lock();
             if (character) {
@@ -80,7 +109,7 @@ void UnkUnitData_8034D030::Update(int state, float dt) {
         }
         for (RequestList::iterator it = m_requests.begin(); it != m_requests.end(); it++) {
             (*it)->Update(dt);
-            if ((*it)->m_type == 1) {
+            if ((*it)->m_type == Request::TYPE_WITH_POS) {
                 if (hasCharacter) {
                     float rate = GetDistanceRate(
                         static_cast<const RequestWithPos *>((*it).get())->m_position,
@@ -108,32 +137,32 @@ void UnkUnitData_8034D030::Update(int state, float dt) {
     }
 }
 
-ManagerUnit::ManagerUnit(int pad) : m_data(new UnkUnitData_8034D030(pad)) {}
+ManagerUnit::ManagerUnit(int pad) : m_impl(new Impl(pad)) {}
 
 ManagerUnit::~ManagerUnit() {}
 
-void ManagerUnit::fn_8034C7EC() {
-    m_data->fn_8034CE84();
+void ManagerUnit::Init() {
+    m_impl->Init();
 }
 
 void ManagerUnit::Update(int state, float dt) {
-    m_data->Update(state, dt);
+    m_impl->Update(state, dt);
 }
 
 void ManagerUnit::SetCharacter(int character) {
-    m_data->m_character = character;
+    m_impl->m_character = character;
 }
 
 void ManagerUnit::Add(boost::shared_ptr<Request> request) {
-    m_data->Add(request);
+    m_impl->Add(request);
 }
 
 void ManagerUnit::Remove(boost::shared_ptr<Request> request) {
-    m_data->Remove(request);
+    m_impl->Remove(request);
 }
 
 void ManagerUnit::Stop() {
-    m_data->Stop();
+    m_impl->Stop();
 }
 
 } // namespace Vibration

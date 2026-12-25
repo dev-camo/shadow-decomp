@@ -23,26 +23,27 @@ namespace Vibration {
 
 class Request;
 
-/* One vibration pattern (0x14 bytes; the request code reads one per kind from a table at USA
- * 0x8055F218). All five words are floats; a Request copies the pattern and starts from its
- * words at 0x0, 0x8 and 0x10. Meanings unknown. */
+/* One vibration pattern (0x14 bytes; the preset table s_presets has 13 entries). All five words
+ * are floats; a Request starts from leftStrength, rightStrength and duration and subtracts
+ * leftDecay and rightDecay after the first update. Struct and member names inferred from
+ * Request::Update and VibrationParams.cpp. */
 struct Params {
-    /* 0x00 */ float field_0x0;
-    /* 0x04 */ float field_0x4;
-    /* 0x08 */ float field_0x8;
-    /* 0x0C */ float field_0xC;
-    /* 0x10 */ float field_0x10;
+    /* 0x00 */ float leftStrength;
+    /* 0x04 */ float leftDecay;
+    /* 0x08 */ float rightStrength;
+    /* 0x0C */ float rightDecay;
+    /* 0x10 */ float duration;
 };
 CHECK_SIZEOF(Params, 0x14);
 
-/* Returns the pattern of the given kind from the table at USA 0x8055F218 (kind 0 to 12; the
- * kind is not checked). The name comes from an assertion of the North American Xbox release
- * (0x2A9D20), "Vibratin::GetPreset() Invalid PresetType:[%d]", which misspells the namespace. */
+/* Returns the pattern of the given kind from s_presets (kind 0 to 12; the kind is not checked).
+ * The name comes from an assertion of the North American Xbox release (0x2A9D20),
+ * "Vibratin::GetPreset() Invalid PresetType:[%d]", which misspells the namespace. */
 const Params &GetPreset(int kind);
 
 /* The handle returned for a request: it keeps weak pointers to the requests made for it (one
- * per pad when the request goes to every pad). Its constructor is USA 0x8034E464; the rest of
- * the class is defined with the requests. */
+ * per pad when the request goes to every pad, reserving kMaxUnits slots). Its constructor is USA
+ * 0x8034E464; the rest of the class is defined with the requests. */
 class RequestHandle {
   public:
     RequestHandle();
@@ -56,18 +57,26 @@ class RequestHandle {
 CHECK_SIZEOF(RequestHandle, 0xC);
 
 /* A request to vibrate one pad's unit (0x4C bytes; defined with the request code after this
- * unit). Type 0 is a plain request, type 1 a RequestWithPos. */
+ * unit). */
 class Request {
   public:
-    Request(boost::shared_ptr<RequestHandle> handle, int unit, int type, int arg3,
-            const Params &params, int arg5, int arg6, float arg7);
+    /* Stored in m_type (inferred; kept as int because the PS2 release SLUS-21261 loads m_type as
+     * a 4-byte word at 0x658F04). */
+    enum Type { TYPE_NORMAL = 0, TYPE_WITH_POS = 1 };
+
+    /* Playback mode stored in m_mode (inferred; kept as int because the PS2 release SLUS-21261
+     * loads m_mode as a 4-byte word at 0x657DC0). */
+    enum Mode { MODE_ONCE = 0, MODE_LOOP = 1, MODE_LOOP_TIMED = 2 };
+
+    Request(boost::shared_ptr<RequestHandle> handle, int unit, int type, int presetType,
+            const Params &params, int mode, int arg6, float totalDuration);
     virtual ~Request();
 
     /* Advances the request by dt (USA 0x8034E0A8; name inferred). */
     void Update(float dt);
     /* Clears m_active (inline helper, name inferred; no out-of-line copy of its own).
      * Matching workaround: at the inline depth of 1, calling (*it)->Stop() in
-     * Vibration::UnkUnitData_8034D030::Update keeps the inner std::list::iterator::operator* (USA
+     * Vibration::ManagerUnit::Impl::Update keeps the inner std::list::iterator::operator* (USA
      * (GUPE8P) 0x8034CBA4) and boost::shared_ptr<Request>::operator-> (USA 0x8034CB9C) out of line
      * in their original slots, whereas writing (*it)->m_active = false inlines both and leaves 74
      * of 77 functions matching (Update 137 vs 140 words). Vibration::Request::Update also calls
@@ -80,22 +89,31 @@ class Request {
     /* 0x04 */ boost::shared_ptr<RequestHandle> m_handle;
     /* The unit (pad) index the request was made for (name inferred). */
     /* 0x0C */ int m_unit;
-    /* 0 for a plain request, 1 for a RequestWithPos (name inferred). */
+    /* Type value: TYPE_NORMAL for a plain Request, TYPE_WITH_POS for a RequestWithPos (name
+     * inferred). */
     /* 0x10 */ int m_type;
-    /* 0x14 */ int field_0x14;
+    /* Preset index passed to the constructor; never read afterwards (name inferred from the
+     * Xbox GetPreset() assertion's PresetType). */
+    /* 0x14 */ int m_presetType;
     /* 0x18 */ Params m_params;
-    /* 0x2C */ int field_0x2C;
-    /* 0x30 */ float field_0x30;
+    /* Mode value: MODE_ONCE, MODE_LOOP or MODE_LOOP_TIMED (name inferred). */
+    /* 0x2C */ int m_mode;
+    /* Initial total duration passed for MODE_LOOP_TIMED; never read afterwards (name inferred). */
+    /* 0x30 */ float m_totalDuration;
+    /* Always passed 0 and never read. */
     /* 0x34 */ int field_0x34;
     /* Set by the constructor; a request whose flag is clear is dropped by the next update
      * (name inferred). */
     /* 0x38 */ bool m_active;
-    /* The two strengths the unit adds up (from m_params.field_0x0 and field_0x8; names
+    /* The two strengths the unit adds up (from m_params.leftStrength and rightStrength; names
      * inferred). */
     /* 0x3C */ float m_left;
     /* 0x40 */ float m_right;
-    /* 0x44 */ float field_0x44;
-    /* 0x48 */ float field_0x48;
+    /* Seconds left in the current pass of m_params (starts at m_params.duration; name inferred). */
+    /* 0x44 */ float m_patternTimer;
+    /* Seconds left in MODE_LOOP_TIMED before the request stops (starts at totalDuration; name
+     * inferred). */
+    /* 0x48 */ float m_totalTimer;
 };
 CHECK_SIZEOF(Request, 0x4C);
 
@@ -103,8 +121,9 @@ CHECK_SIZEOF(Request, 0x4C);
  * character (0x58 bytes). */
 class RequestWithPos : public Request {
   public:
-    RequestWithPos(boost::shared_ptr<RequestHandle> handle, int unit, int arg2,
-                   const Params &params, const Vector3 &position, int arg5, int arg6, float arg7);
+    RequestWithPos(boost::shared_ptr<RequestHandle> handle, int unit, int presetType,
+                   const Params &params, const Vector3 &position, int mode, int arg6,
+                   float totalDuration);
     virtual ~RequestWithPos();
 
     /* 0x4C */ Vector3 m_position;
@@ -112,7 +131,7 @@ class RequestWithPos : public Request {
 CHECK_SIZEOF(RequestWithPos, 0x58);
 
 /* Drives the motor of one pad (ServerGC on the GameCube; vtable slots from the calls in
- * UnkUnitData_8034D030::Update; names inferred). */
+ * ManagerUnit::Impl::Update; names inferred). */
 class Server {
   public:
     /* Stores the vtable and the pad (USA (GUPE8P) 0x8034EE60). */
@@ -129,70 +148,52 @@ CHECK_SIZEOF(Server, 0x8);
 
 class ServerGC : public Server {
   public:
-    /* Clears the flags and sets both floats to 0.0f (USA (GUPE8P) 0x8034F178). */
+    /* Flag bits stored in m_flags (names inferred from ServerGC::Start, Stop and Update). */
+    enum Flag {
+        FLAG_START_PENDING = 0,
+        FLAG_STOP_PENDING = 1,
+        FLAG_MOTOR_DRIVEN = 2,
+        FLAG_RUN = 3,
+        FLAG_PULSE = 4
+    };
+
+    /* Clears m_flags and sets m_strength and m_pulseAccum to 0.0f (USA (GUPE8P) 0x8034F178). */
     explicit ServerGC(int pad);
     virtual ~ServerGC();
-    /* Applies the last Start or Stop to the motor once the pad is connected (bits 1 and 0 of
-     * field_0x8: a stop or a start is pending; bit 2: the motor was driven; dt is unused). */
+    /* Applies the last Start or Stop to the motor once the pad is connected (dt is unused). */
     virtual void Update(float dt);
-    /* Records the sum of the two strengths: above 0.8 the motor runs (bit 3), from 0.2 it is
-     * pulsed whenever the accumulated strength in field_0x10 passes 0.8 (bit 4), below 0.2 it
-     * stays off. Ignored while a stop is pending. */
+    /* Records the sum of the two strengths in m_strength: above 0.8 the motor runs (FLAG_RUN),
+     * from 0.2 it is pulsed whenever m_pulseAccum passes 0.8 (FLAG_PULSE), below 0.2 it stays
+     * off. Ignored while FLAG_STOP_PENDING is set. */
     virtual void Start(float left, float right);
-    /* Requests a hard stop of the motor and clears the strengths. */
+    /* Requests a hard stop of the motor and clears m_strength and m_pulseAccum. */
     virtual void Stop();
 
-    /* 0x08 */ UnkBitFlagWord<unsigned long> field_0x8;
-    /* 0x0C */ float field_0xC;
-    /* 0x10 */ float field_0x10;
+    /* 0x08 */ UnkBitFlagWord<unsigned long> m_flags;
+    /* 0x0C */ float m_strength;
+    /* 0x10 */ float m_pulseAccum;
 };
 CHECK_SIZEOF(ServerGC, 0x14);
 
-/* The state behind one ManagerUnit (0x18 bytes; placeholder name after its constructor, the
- * class has no RTTI). */
-class UnkUnitData_8034D030 {
-  public:
-    typedef std::list<boost::shared_ptr<Request> > RequestList;
-
-    explicit UnkUnitData_8034D030(int pad);
-    ~UnkUnitData_8034D030();
-
-    /* Empties the request list and stops the motor (name inferred). */
-    void Stop();
-    /* Calls Stop (USA 0x8034CE84; what distinguishes the two callers is unknown). */
-    void fn_8034CE84();
-    /* Inserts request into the list (name inferred). */
-    void Add(boost::shared_ptr<Request> request);
-    /* Removes request from the list (name inferred). */
-    void Remove(boost::shared_ptr<Request> request);
-    /* Updates every request, adds up their strengths and starts or stops the motor (name
-     * inferred). state is the manager's state; position requests are weighted by distance only
-     * while it is 1. */
-    void Update(int state, float dt);
-
-    /* 0x00 */ int m_pad;
-    /* The character whose distance weights position requests; -1 for none (name inferred). */
-    /* 0x04 */ int m_character;
-    /* 0x08 */ RequestList m_requests;
-    /* 0x14 */ Server *m_server;
-};
-CHECK_SIZEOF(UnkUnitData_8034D030, 0x18);
-
-/* One pad's vibration state (Vibration::ManagerUnit). It only owns its data: the destructor is the
- * scoped_ptr's, which passes the data to boost::checked_delete. */
+/* One pad's vibration state (Vibration::ManagerUnit). It owns its 0x18-byte implementation object
+ * (ManagerUnit::Impl, defined in Game/VibrationManagerUnit.cpp; name inferred): the destructor is
+ * the scoped_ptr's, which passes m_impl to boost::checked_delete. */
 class ManagerUnit {
   public:
+    class Impl;
+
     explicit ManagerUnit(int pad);
     ~ManagerUnit();
 
     void Stop();
-    void fn_8034C7EC();
+    /* Called during startup from Manager::Init; forwards to Impl::Init (name inferred). */
+    void Init();
     void Add(boost::shared_ptr<Request> request);
     void Remove(boost::shared_ptr<Request> request);
     void SetCharacter(int character);
     void Update(int state, float dt);
 
-    /* 0x00 */ boost::scoped_ptr<UnkUnitData_8034D030> m_data;
+    /* 0x00 */ boost::scoped_ptr<Impl> m_impl;
 };
 CHECK_SIZEOF(ManagerUnit, 0x4);
 
@@ -211,17 +212,26 @@ class Manager : public Sonicteam::System::Singleton<Manager> {
   public:
     typedef std::vector<boost::shared_ptr<ManagerUnit> > UnitList;
 
+    /* Lifecycle state stored in m_state (inferred; kept as int because the PS2 release
+     * SLUS-21261 loads m_state as a 4-byte word at 0x655E50). */
+    enum State { STATE_STOPPED = 0, STATE_RUNNING = 1 };
+
+    /* Special pad index accepted by IsValidPad, StartRequest and StartRequestWithPos to address
+     * every active unit (name inferred). */
+    enum PadTarget { PAD_ALL = -2 };
+
     Manager();
     ~Manager();
 
-    /* Requests pattern params on pad (-2 for every active pad) at position; only while the
-     * manager runs. Returns the handle of the requests (empty when nothing was requested). */
-    boost::weak_ptr<RequestHandle> fn_8034AF24(int arg0, const Params &params,
-                                               const Vector3 &position, int arg3, int arg4, int pad,
-                                               float arg6);
-    /* Requests pattern params on pad (-2 for every active pad). */
-    boost::weak_ptr<RequestHandle> fn_8034B0A8(int arg0, const Params &params, int arg2, int arg3,
-                                               int pad, float arg5);
+    /* Requests pattern params on pad (PAD_ALL for every active pad) at position; only while the
+     * manager runs. Returns the handle of the requests (empty when nothing was requested; name
+     * inferred). */
+    boost::weak_ptr<RequestHandle> StartRequestWithPos(int presetType, const Params &params,
+                                                       const Vector3 &position, int mode, int arg4,
+                                                       int pad, float totalDuration);
+    /* Requests pattern params on pad (PAD_ALL for every active pad; name inferred). */
+    boost::weak_ptr<RequestHandle> StartRequest(int presetType, const Params &params, int mode,
+                                                int arg3, int pad, float totalDuration);
     /* Removes the live requests of handle from their units (name inferred). The reference is not
      * const: with a const one the compiler loads the pointer (USA (GUPE8P) 0x8034A430) before it
      * saves the parameter. */
@@ -231,9 +241,10 @@ class Manager : public Sonicteam::System::Singleton<Manager> {
     void StopAll();
     void Reset();
     void Start();
-    void fn_8034B4F4();
+    /* Called once during startup from GameSystem; initializes every unit (name inferred). */
+    void Init();
 
-    /* 0 while stopped, 1 while running (name inferred). */
+    /* STATE_STOPPED while stopped, STATE_RUNNING while running (name inferred). */
     /* 0x00 */ int m_state;
     /* The number of units in use: 1, or 2 in two-player stages (name inferred). */
     /* 0x04 */ int m_activeCount;
@@ -241,20 +252,20 @@ class Manager : public Sonicteam::System::Singleton<Manager> {
     /* 0x0C */ UnitList m_units;
 
   private:
-    void AddRequestWithPos(boost::shared_ptr<RequestHandle> handle, int unit, int arg2,
-                           const Params &params, const Vector3 &position, int arg5, int arg6,
-                           float arg7);
-    void AddRequest(boost::shared_ptr<RequestHandle> handle, int unit, int arg2,
-                    const Params &params, int arg4, int arg5, float arg6);
+    void AddRequestWithPos(boost::shared_ptr<RequestHandle> handle, int unit, int presetType,
+                           const Params &params, const Vector3 &position, int mode, int arg6,
+                           float totalDuration);
+    void AddRequest(boost::shared_ptr<RequestHandle> handle, int unit, int presetType,
+                    const Params &params, int mode, int arg5, float totalDuration);
     bool IsValidPad(int pad);
     boost::shared_ptr<ManagerUnit> &GetUnit(int index);
     int GetUnitIndex(int pad);
 };
 CHECK_SIZEOF(Manager, 0x18);
 
-/* Passed by the request code to RequestHandle's list (USA 0x805FA370; name and meaning
- * unknown: the value is 2, as many as the manager's units). */
-extern const int lbl_805FA370;
+/* Number of ManagerUnit instances created by Manager and reserved by RequestHandle (2; USA
+ * (GUPE8P) 0x805FA370; name inferred). */
+extern const int kMaxUnits;
 
 } // namespace Vibration
 

@@ -6,7 +6,7 @@
 
 namespace Vibration {
 
-const int lbl_805FA370 = 2;
+const int kMaxUnits = 2;
 
 ManagerTask::ManagerTask(Task *parent) : Task(parent) {
     m_name = "VibrationManager";
@@ -19,10 +19,10 @@ void ManagerTask::Update(float dt) {
     Vibration::Manager::Instance()->Update(dt);
 }
 
-Manager::Manager() : m_state(0), m_activeCount(1), m_task(NULL) {
+Manager::Manager() : m_state(STATE_STOPPED), m_activeCount(1), m_task(NULL) {
     m_task = new ManagerTask(TaskManager::Instance()->GetTaskRoot(4));
-    m_units.reserve(2);
-    for (int pad = 0; pad < 2; pad++) {
+    m_units.reserve(kMaxUnits);
+    for (int pad = 0; pad < kMaxUnits; pad++) {
         m_units.push_back(boost::shared_ptr<ManagerUnit>(new ManagerUnit(pad)));
     }
 }
@@ -35,9 +35,9 @@ Manager::~Manager() {
     m_task = NULL;
 }
 
-void Manager::fn_8034B4F4() {
+void Manager::Init() {
     for (UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
-        (*it)->fn_8034C7EC();
+        (*it)->Init();
     }
 }
 
@@ -51,7 +51,7 @@ void Manager::Start() {
     for (int i = 0; i < m_activeCount; i++) {
         GetUnit(UnkObjectSingleton_80051734::Instance()->field_0x11C[i])->SetCharacter(i);
     }
-    m_state = 1;
+    m_state = STATE_RUNNING;
 }
 
 void Manager::Reset() {
@@ -59,7 +59,7 @@ void Manager::Reset() {
         (*it)->SetCharacter(-1);
     }
     StopAll();
-    m_state = 0;
+    m_state = STATE_STOPPED;
     m_activeCount = 1;
 }
 
@@ -76,7 +76,7 @@ void Manager::Update(float dt) {
 }
 
 int Manager::GetUnitIndex(int pad) {
-    if (m_state == 1) {
+    if (m_state == STATE_RUNNING) {
         UnkObject_80051734 *peripheral = UnkObjectSingleton_80051734::Instance();
         return peripheral->field_0x11C[pad];
     }
@@ -89,7 +89,7 @@ boost::shared_ptr<ManagerUnit> &Manager::GetUnit(int index) {
 
 bool Manager::IsValidPad(int pad) {
     if (g_gameState.optionFlags.IsRumbleEnabled()) {
-        if (pad == -2) {
+        if (pad == PAD_ALL) {
             return true;
         }
         if (pad >= 0 && pad < m_activeCount) {
@@ -99,35 +99,37 @@ bool Manager::IsValidPad(int pad) {
     return false;
 }
 
-boost::weak_ptr<RequestHandle> Manager::fn_8034B0A8(int arg0, const Params &params, int arg2,
-                                                    int arg3, int pad, float arg5) {
+boost::weak_ptr<RequestHandle> Manager::StartRequest(int presetType, const Params &params, int mode,
+                                                     int arg3, int pad, float totalDuration) {
     boost::shared_ptr<RequestHandle> handle;
     if (IsValidPad(pad)) {
         handle = boost::shared_ptr<RequestHandle>(new RequestHandle);
-        if (pad == -2) {
+        if (pad == PAD_ALL) {
             for (int i = 0; i < m_activeCount; i++) {
-                AddRequest(handle, GetUnitIndex(i), arg0, params, arg2, arg3, arg5);
+                AddRequest(handle, GetUnitIndex(i), presetType, params, mode, arg3, totalDuration);
             }
         } else {
-            AddRequest(handle, GetUnitIndex(pad), arg0, params, arg2, arg3, arg5);
+            AddRequest(handle, GetUnitIndex(pad), presetType, params, mode, arg3, totalDuration);
         }
     }
     return handle;
 }
 
-boost::weak_ptr<RequestHandle> Manager::fn_8034AF24(int arg0, const Params &params,
-                                                    const Vector3 &position, int arg3, int arg4,
-                                                    int pad, float arg6) {
+boost::weak_ptr<RequestHandle> Manager::StartRequestWithPos(int presetType, const Params &params,
+                                                            const Vector3 &position, int mode,
+                                                            int arg4, int pad,
+                                                            float totalDuration) {
     boost::shared_ptr<RequestHandle> handle;
-    if (IsValidPad(pad) && m_state == 1) {
+    if (IsValidPad(pad) && m_state == STATE_RUNNING) {
         handle = boost::shared_ptr<RequestHandle>(new RequestHandle);
-        if (pad == -2) {
+        if (pad == PAD_ALL) {
             for (int i = 0; i < m_activeCount; i++) {
-                AddRequestWithPos(handle, GetUnitIndex(i), arg0, params, position, arg3, arg4,
-                                  arg6);
+                AddRequestWithPos(handle, GetUnitIndex(i), presetType, params, position, mode, arg4,
+                                  totalDuration);
             }
         } else {
-            AddRequestWithPos(handle, GetUnitIndex(pad), arg0, params, position, arg3, arg4, arg6);
+            AddRequestWithPos(handle, GetUnitIndex(pad), presetType, params, position, mode, arg4,
+                              totalDuration);
         }
     }
     return handle;
@@ -137,29 +139,29 @@ boost::weak_ptr<RequestHandle> Manager::fn_8034AF24(int arg0, const Params &para
  * name and body are unknown). The compiler writes its copy of an inline function behind the first
  * function that uses it. The copies with which a RequestHandle is created and returned (USA
  * (GUPE8P) 0x8034AD40 to 0x8034AF24) stand behind AddRequest and its own copies, in front of
- * fn_8034AF24, so another function that used them was defined here. The PS2 release (SLUS-21261)
- * has the handle's copies (0x655890 and 0x655960) in front of fn_8034AF24 (0x655970) too, although
- * only that function and fn_8034B0A8 behind it use them. Revisit if the original function is
- * found. */
+ * StartRequestWithPos, so another function that used them was defined here. The PS2 release
+ * (SLUS-21261) has the handle's copies (0x655890 and 0x655960) in front of StartRequestWithPos
+ * (0x655970) too, although only that function and StartRequest behind it use them. Revisit if the
+ * original function is found. */
 boost::weak_ptr<RequestHandle> UnkDeadStripped_8034AD40() {
     boost::shared_ptr<RequestHandle> handle;
     handle = boost::shared_ptr<RequestHandle>(new RequestHandle);
     return handle;
 }
 
-void Manager::AddRequest(boost::shared_ptr<RequestHandle> handle, int unit, int arg2,
-                         const Params &params, int arg4, int arg5, float arg6) {
-    boost::shared_ptr<Request> request =
-        boost::shared_ptr<Request>(new Request(handle, unit, 0, arg2, params, arg4, arg5, arg6));
+void Manager::AddRequest(boost::shared_ptr<RequestHandle> handle, int unit, int presetType,
+                         const Params &params, int mode, int arg5, float totalDuration) {
+    boost::shared_ptr<Request> request = boost::shared_ptr<Request>(new Request(
+        handle, unit, Request::TYPE_NORMAL, presetType, params, mode, arg5, totalDuration));
     GetUnit(unit)->Add(request);
     handle->Add(request);
 }
 
-void Manager::AddRequestWithPos(boost::shared_ptr<RequestHandle> handle, int unit, int arg2,
-                                const Params &params, const Vector3 &position, int arg5, int arg6,
-                                float arg7) {
+void Manager::AddRequestWithPos(boost::shared_ptr<RequestHandle> handle, int unit, int presetType,
+                                const Params &params, const Vector3 &position, int mode, int arg6,
+                                float totalDuration) {
     boost::shared_ptr<Request> request = boost::shared_ptr<Request>(
-        new RequestWithPos(handle, unit, arg2, params, position, arg5, arg6, arg7));
+        new RequestWithPos(handle, unit, presetType, params, position, mode, arg6, totalDuration));
     GetUnit(unit)->Add(request);
     handle->Add(request);
 }
