@@ -37,7 +37,7 @@ using Sonicteam::System::Singleton;
 namespace AdvReal {
 namespace Title {
 
-/* The indices of UnkTitleValues_802BE300::subMenu (names inferred). */
+/* The indices of TitleValues::subMenu (names inferred). */
 enum { kOnePlayer, kHard };
 
 /* The menu selections (struct and member names inferred). */

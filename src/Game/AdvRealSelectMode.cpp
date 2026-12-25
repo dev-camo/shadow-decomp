@@ -93,6 +93,18 @@ class Phase::phaseImpl {
      * (SLUS-21261) at 0x5A8734 and 0x5A873C). */
     enum Step { STEP_0 = 0, STEP_1 = 1, STEP_2 = 2, STEP_3 = 3, STEP_4 = 4 };
 
+    /* Information panel state cleared together with memset(&m_panel, 0, sizeof(m_panel)) in the
+     * constructor (struct and member names inferred; the PS2 release (SLUS-21261) passes 8 at
+     * 0x5A8920, with one-byte mode and one-byte stage). */
+    struct PanelInfo {
+        /* 0x0 */ PanelMode mode;
+        /* Stage index shown by DrawInfoPanel (one-byte enumeration in SLUS-21261 at 0x5A64AC,
+         * 0x5A6E88 and 0x5A4748, and sign-extended from a byte in UpdateGrid at 0x5A78E4; kept as
+         * int until a stage-index enumeration is recovered). */
+        /* 0x4 */ int stage;
+        /* 0x8 */ int idleFrames; /* frames elapsed while !m_busy before DrawInfoPanel runs */
+    };
+
     phaseImpl();
     ~phaseImpl();
     bool Update();
@@ -123,9 +135,7 @@ class Phase::phaseImpl {
     /* 0x1C */ bool m_busy;    /* a tour is still running (name inferred) */
     /* 0x1D */ bool m_restart; /* ApplyNextState's restart argument (name inferred) */
     /* 0x20 */ boost::shared_ptr<SavedataAnalyzer::StoryCheck> m_storyCheck;
-    /* 0x28 */ PanelMode m_panelMode;
-    /* 0x2C */ int m_panelStage; /* stage index shown by DrawInfoPanel (name inferred) */
-    /* 0x30 */ int m_idleFrames; /* frames elapsed while !m_busy before DrawInfoPanel runs */
+    /* 0x28 */ PanelInfo m_panel;
 };
 CHECK_SIZEOF(Phase::phaseImpl, 0x34);
 
@@ -141,7 +151,7 @@ void Phase::phaseImpl::ResetSelection() {
 Phase::phaseImpl::phaseImpl()
     : m_state(STATE_LOAD), m_storyCheck(boost::shared_ptr<SavedataAnalyzer::StoryCheck>(
                                new SavedataAnalyzer::StoryCheck(UnkObject_800BB74C::Instance()))) {
-    memset(&m_panelMode, 0, 0xC);
+    memset(&m_panel, 0, sizeof(m_panel));
     fn_80173834(0.0f, 1);
     m_storyCheck->fn_801ABDB8();
 }
@@ -353,7 +363,7 @@ void Phase::phaseImpl::UpdateSelect() {
                 m_tours.GetTour(s_tourNames[2])->fn_8003DA58("SelectClose", 1);
                 TintIconsAndLines(false, false);
                 AudioManager::Instance()->Play(0xE004, 0, NULL);
-                m_panelMode = PANEL_NONE;
+                m_panel.mode = PANEL_NONE;
             }
         }
         UpdateGrid(true);
@@ -364,7 +374,7 @@ void Phase::phaseImpl::UpdateSelect() {
         m_tours.GetTour(s_tourNames[1])->fn_8003DA58("HiLiteClose", 1);
         m_tours.GetTour(s_tourNames[2])->fn_8003DA58("HiLiteClose", 1);
         TintIconsAndLines(true, true);
-        m_panelMode = PANEL_NONE;
+        m_panel.mode = PANEL_NONE;
         ApplyNextState();
         break;
     }
@@ -377,7 +387,7 @@ void Phase::phaseImpl::UpdateSelect() {
  * the one in s_settings; then the ten extra stages (UpdateExtraStage). Skips the rest of a cell
  * whose expert icon is missing (parameter name inferred). */
 void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
-    m_panelMode = PANEL_PROGRESS_COUNT;
+    m_panel.mode = PANEL_PROGRESS_COUNT;
     for (int column = 0; column < 6; column++) {
         for (int row = 0; row < 5; row++) {
             int index = fn_802BF2EC(column, row, false);
@@ -509,8 +519,8 @@ void Phase::phaseImpl::UpdateExtraStage(int stage, int picture, int slot, bool s
         }
         if (panelOpen) {
             UpdateKeyIcons(stage);
-            m_panelMode = PANEL_SINGLE_RANK_STAGE;
-            m_panelStage = stage;
+            m_panel.mode = PANEL_SINGLE_RANK_STAGE;
+            m_panel.stage = stage;
         }
     }
 }
@@ -586,19 +596,19 @@ void Phase::phaseImpl::UpdateExpertStage(int stage, int picture, bool selected, 
         }
         if (panelOpen) {
             UpdateKeyIcons(stage);
-            m_panelMode = PANEL_SINGLE_RANK_STAGE;
-            m_panelStage = stage;
+            m_panel.mode = PANEL_SINGLE_RANK_STAGE;
+            m_panel.stage = stage;
         }
     }
 }
 
 /* Updates the stage icon of picture ("star%04d" and "pic%04d" of the "Star" tour) for stage: shows
  * the picture when the story check's word for the stage has bit 0 set, and the star only while save
- * data is present and no part of the stage has a non-zero field_0x4; when selected, moves the
- * cursor onto the star and fills in the panel (picture, key count, ranks; when panelOpen is set,
- * the stage's panel being open, also the keys and PANEL_STORY_STAGE mode), and makes the picture
- * full size, otherwise half size (method and parameter names inferred). Returns early when either
- * node is missing. stage must index the stage table and the save records (unchecked). */
+ * data is present and every mission of the stage has rank A; when selected, moves the cursor onto
+ * the star and fills in the panel (picture, key count, ranks; when panelOpen is set, the stage's
+ * panel being open, also the keys and PANEL_STORY_STAGE mode), and makes the picture full size,
+ * otherwise half size (method and parameter names inferred). Returns early when either node is
+ * missing. stage must index the stage table and the save records (unchecked). */
 void Phase::phaseImpl::UpdateStoryStage(int stage, int picture, bool selected, bool panelOpen) {
     char starName[0x20];
     char pictureName[0x20];
@@ -699,8 +709,8 @@ void Phase::phaseImpl::UpdateStoryStage(int stage, int picture, bool selected, b
         }
         if (panelOpen) {
             UpdateKeyIcons(stage);
-            m_panelMode = PANEL_STORY_STAGE;
-            m_panelStage = stage;
+            m_panel.mode = PANEL_STORY_STAGE;
+            m_panel.stage = stage;
         }
         pictureNode->SetScaleX(1.0f);
         pictureNode->SetScaleY(1.0f);
@@ -814,10 +824,10 @@ static const InfoLayout s_infoLayout = {{
     {{0x16B2, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}, {0x16B0, 0.0f, 0.0f}},
 }};
 
-/* Draws the information panel of the selected stage (m_panelStage) from the save data (name
+/* Draws the information panel of the selected stage (m_panel.stage) from the save data (name
  * inferred): in PANEL_STORY_STAGE mode its three parts with rank, score and time, in
- * PANEL_SINGLE_RANK_STAGE mode the second part only, in PANEL_PROGRESS_COUNT mode the count at
- * 0x169C of the save data out of 71. */
+ * PANEL_SINGLE_RANK_STAGE mode the second part only, in PANEL_PROGRESS_COUNT mode the save data's
+ * field_0x169C out of 71. */
 void Phase::phaseImpl::DrawInfoPanel() {
     static float s_textScale = 0.03f;
     static float s_digitScaleX = 0.45f;
@@ -874,11 +884,11 @@ void Phase::phaseImpl::DrawInfoPanel() {
         s_digitScaleX, s_digitScaleY);
 
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-    const UnkRecord_801E5684 &record = save->field_0x0.field_0x30.field_0x78[m_panelStage];
-    switch (m_panelMode) {
+    const UnkRecord_801E5684 &record = save->field_0x0.field_0x30.field_0x78[m_panel.stage];
+    switch (m_panel.mode) {
     case PANEL_STORY_STAGE:
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
-            layout.items[0][0].text + m_panelStage, 1, layout.items[0][0].x,
+            layout.items[0][0].text + m_panel.stage, 1, layout.items[0][0].x,
             layout.items[0][0].y * scale, false);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
             layout.items[1][0].text, 1, layout.items[1][0].x, layout.items[1][0].y * scale, false);
@@ -926,7 +936,7 @@ void Phase::phaseImpl::DrawInfoPanel() {
         break;
     case PANEL_SINGLE_RANK_STAGE: {
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
-            layout.items[0][0].text + m_panelStage, 1, layout.items[0][0].x,
+            layout.items[0][0].text + m_panel.stage, 1, layout.items[0][0].x,
             layout.items[0][0].y * scale, false);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
             layout.items[1][0].text, 1, layout.items[1][0].x, layout.items[1][0].y * scale, false);
@@ -986,7 +996,7 @@ void Phase::phaseImpl::UpdateStartStage() {
     }
 }
 
-/* Draws the scene tours once the textures are loaded; false while they are not. m_idleFrames
+/* Draws the scene tours once the textures are loaded; false while they are not. m_panel.idleFrames
  * counts frames while no tour runs, and after more than 10 of them DrawInfoPanel runs. */
 bool Phase::phaseImpl::Draw() {
     if (!Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
@@ -998,12 +1008,12 @@ bool Phase::phaseImpl::Draw() {
     }
     m_tours.fn_8003C92C(m_project->GetTexList());
     if (m_busy) {
-        m_idleFrames = 0;
+        m_panel.idleFrames = 0;
     }
-    if (m_idleFrames > 10) {
+    if (m_panel.idleFrames > 10) {
         DrawInfoPanel();
     } else {
-        m_idleFrames++;
+        m_panel.idleFrames++;
     }
     return true;
 }
@@ -1028,8 +1038,8 @@ void Phase::phaseImpl::StartScenes() {
     m_tours.fn_8003CE5C();
     ResetSelection();
     m_tours.GetTour(s_tourNames[2])->fn_8003CBEC()->GetNode("cursor")->SetHidden(1);
-    m_panelMode = PANEL_NONE;
-    m_idleFrames = 0;
+    m_panel.mode = PANEL_NONE;
+    m_panel.idleFrames = 0;
     if (UsesJapaneseButtons()) {
         RCPtr<CNode> node;
         node = m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode("select_button");
