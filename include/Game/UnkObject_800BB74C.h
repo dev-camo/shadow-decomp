@@ -96,7 +96,7 @@ CHECK_SIZEOF(UnkProgress_801E5040, 0x78);
 struct UnkObject_801E5614 {
     /* 0x0000 */ UnkProgress_801E5040 progress; /* name inferred */
     /* 0x0078 */ UnkRecord_801E5684 field_0x78[0x3B];
-    /* 0x1698 */ u8 field_0x1698;
+    /* 0x1698 */ bool field_0x1698;
     /* 0x1699 */ u8 field_0x1699;
     /* 0x169C */ s32 field_0x169C;
     /* fn_801E515C returns whether the bit of its row number is set here (meaning unknown). */

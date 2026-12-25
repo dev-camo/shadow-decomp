@@ -23,7 +23,7 @@
 #include "Game/AudioManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_802062FC.h"
-#include "Game/fn_802B7CC0.h"
+#include "Game/MenuInput.h"
 #include "Game/fn_802C8308.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -202,7 +202,7 @@ void Phase::phaseImpl::fn_802BE028() {
     }
 }
 
-/* Runs the title (state 2): opens it (step 0). While the scenes play (m_busy), set 0 closes the
+/* Runs the title (state 2): opens it (step 0). While the scenes play (m_busy), start closes the
  * title to the main menu (state 3), after field_0x34 seconds when field_0x80 of lbl_8057D6A0 is
  * set; once they have ended, goes to state 6 (step 1). Step 2 enters m_nextState once the scenes
  * have ended. */
@@ -226,7 +226,7 @@ void Phase::phaseImpl::fn_802BDE90() {
                 }
                 lbl_8057D6A0.field_0x80 = 0;
             }
-            if (fn_802B7D5C(0, 4)) {
+            if (IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
                 m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("TitleClose", 1);
                 m_tours.GetTour(s_sceneNames[0])->fn_8003D870();
                 m_nextState = 3;
@@ -260,10 +260,10 @@ void Phase::phaseImpl::fn_802BDE40() {
 }
 
 /* Runs the main menu (state 3): opens it (step 0). Once fn_802E5810 allows it, browses the items
- * with sets 3 and 4, chooses with set 1 and goes back to the title (state 2) with set 2; choosing
+ * with up and down, chooses with decide and goes back to the title (state 2) with cancel; choosing
  * "Menu_2P" when fn_802BCC8C is false shows the message 0x4A instead (step 1). Step 2 goes to the
- * one player menu (state 4), to MODE_BATTLE_MODE or to MODE_OPTION; step 3 waits for the message to
- * be answered with 2. */
+ * one player menu (state 4), to MODE_BATTLE_MODE or to MODE_OPTION; step 3 waits for the message
+ * to be answered with 2. */
 void Phase::phaseImpl::fn_802BDB18() {
     UnkTitleValues_802BE300 &current = s_settings.Get();
     switch (m_step) {
@@ -279,7 +279,7 @@ void Phase::phaseImpl::fn_802BDB18() {
     case 1:
         if (fn_802E5810(
                 Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance())) {
-            if (fn_802B7D5C(1, 4)) {
+            if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
                 if (current.menu == 1 && !fn_802BCC8C()) {
                     m_step = 3;
                     AudioManager::Instance()->Play(0xE004, 0, NULL);
@@ -287,15 +287,15 @@ void Phase::phaseImpl::fn_802BDB18() {
                     m_step = 2;
                     AudioManager::Instance()->Play(0xE003, 0, NULL);
                 }
-            } else if (fn_802B7D5C(2, 4)) {
+            } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
                 fn_802BE0F4(2, true);
                 AudioManager::Instance()->Play(0xE004, 0, NULL);
-            } else if (fn_802B7D5C(3, 4)) {
+            } else if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
                 if (current.menu > 0) {
                     current.menu--;
                     AudioManager::Instance()->Play(0xE002, 0, NULL);
                 }
-            } else if (fn_802B7D5C(4, 4)) {
+            } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4)) {
                 if (current.menu < 2) {
                     current.menu++;
                     AudioManager::Instance()->Play(0xE002, 0, NULL);
@@ -336,10 +336,10 @@ void Phase::phaseImpl::fn_802BDB18() {
     }
 }
 
-/* Runs the one player menu (state 4): opens it (step 0); browses the items with sets 3 and 4
- * ("1P_Hard" only when m_hardMode is set), chooses with set 1 and closes to the main menu with set
- * 2 (step 1); step 4 goes to MODE_STORY_MODE or MODE_SELECT_MODE, or to the hard mode menu (state
- * 5); step 2 enters m_nextState once the scenes are idle. */
+/* Runs the one player menu (state 4): opens it (step 0); browses the items with up and down
+ * ("1P_Hard" only when m_hardMode is set), chooses with decide and closes to the main menu with
+ * cancel (step 1); step 4 goes to MODE_STORY_MODE or MODE_SELECT_MODE, or to the hard mode menu
+ * (state 5); step 2 enters m_nextState once the scenes are idle. */
 void Phase::phaseImpl::fn_802BD808() {
     UnkTitleValues_802BE300 &current = s_settings.Get();
     int hardItems = m_hardMode ? 1 : 0; /* the number of items after "1P_Selct" */
@@ -354,21 +354,21 @@ void Phase::phaseImpl::fn_802BD808() {
         m_step = 1;
         break;
     case 1:
-        if (fn_802B7D5C(1, 4)) {
+        if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
             m_step = 4;
             AudioManager::Instance()->Play(0xE003, 0, NULL);
-        } else if (fn_802B7D5C(2, 4)) {
+        } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("1PClose", 1);
             m_nextState = 3;
             m_restart = false;
             m_step = 2;
             AudioManager::Instance()->Play(0xE004, 0, NULL);
-        } else if (fn_802B7D5C(3, 4)) {
+        } else if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
             if (current.subMenu[kOnePlayer] > 0) {
                 current.subMenu[kOnePlayer]--;
                 AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
-        } else if (fn_802B7D5C(4, 4)) {
+        } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4)) {
             if (current.subMenu[kOnePlayer] < hardItems + 1) {
                 current.subMenu[kOnePlayer]++;
                 AudioManager::Instance()->Play(0xE002, 0, NULL);
@@ -410,9 +410,9 @@ void Phase::phaseImpl::fn_802BD808() {
 }
 
 /* Runs the hard mode menu (state 5): opens it (step 0); browses "Hard_new" and "Hard_Resume"
- * (only when m_hardResume is set) with sets 3 and 4, starts the hard mode stage sequence with
- * set 1 and closes to the one player menu with set 2 (step 1); step 2 enters m_nextState once the
- * scenes are idle. */
+ * (only when m_hardResume is set) with up and down, starts the hard mode stage sequence with
+ * decide and closes to the one player menu with cancel (step 1); step 2 enters m_nextState once
+ * the scenes are idle. */
 void Phase::phaseImpl::fn_802BD510() {
     UnkTitleValues_802BE300 &current = s_settings.Get();
     switch (m_step) {
@@ -426,7 +426,7 @@ void Phase::phaseImpl::fn_802BD510() {
         m_step = 1;
         break;
     case 1:
-        if (fn_802B7D5C(1, 4)) {
+        if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
             s_settings.m_returnState = m_state;
             AudioManager::Instance()->Play(0xE003, 0, NULL);
             fn_802BD2C4(current.subMenu[kHard] != 0);
@@ -434,19 +434,19 @@ void Phase::phaseImpl::fn_802BD510() {
             m_restart = false;
             m_step = 2;
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                ->SetCopiedState(fn_802B7CE0());
-        } else if (fn_802B7D5C(2, 4)) {
+                ->SetCopiedState(GetLastDecidePad());
+        } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("HardClose", 1);
             m_nextState = 4;
             m_restart = false;
             m_step = 2;
             AudioManager::Instance()->Play(0xE004, 0, NULL);
-        } else if (fn_802B7D5C(3, 4)) {
+        } else if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
             if (current.subMenu[kHard] > 0) {
                 current.subMenu[kHard]--;
                 AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
-        } else if (fn_802B7D5C(4, 4) && m_hardResume) {
+        } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4) && m_hardResume) {
             if (current.subMenu[kHard] < 1) {
                 current.subMenu[kHard]++;
                 AudioManager::Instance()->Play(0xE002, 0, NULL);
@@ -543,7 +543,7 @@ bool Phase::phaseImpl::fn_802BD0B4() {
 }
 
 /* Opens the menu the title returns to (the return state, otherwise the title) and greys out the
- * select and back buttons when fn_802B7CC0 says so. */
+ * select and back buttons when UsesJapaneseButtons says so. */
 void Phase::phaseImpl::fn_802BCF14() {
     m_tours.fn_8003CE5C();
     if (s_settings.m_returnState > 0) {
@@ -553,7 +553,7 @@ void Phase::phaseImpl::fn_802BCF14() {
     }
     s_settings.m_returnState = -1;
     fn_802BCD00();
-    if (fn_802B7CC0()) {
+    if (UsesJapaneseButtons()) {
         RCPtr<CNode> node;
         node = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("select_button");
         node->SetPattern(3);

@@ -282,10 +282,10 @@ class SaveAction : public IAction {
     /* Waits until fn_80044E10() returns STATE_COVERED, loads "Save" message data via fn_8017792C,
      * spawns SaveCycle::CycleTask under UnkLayerManager_80046178::Instance()->GetLevel(16)
      * (requires UnkLayerManager_80046178::Instance() non-null), and sets m_started = true. Once
-     * started with m_state == 0, polls fn_802B8DF0(m_saveTask) (requires task allocation to succeed
-     * and the task tree to keep the borrowed m_saveTask and its cycle (m_cycle) alive until this
-     * action marks m_saveTask finished via m_flags |= 1). In m_state != 0, polls fn_802E5810 on
-     * UnkManager_80117514 (requires its inner object to be live) before requesting
+     * started with m_state == 0, polls m_saveTask->IsCycleFinished() (requires task allocation to
+     * succeed and the task tree to keep the borrowed m_saveTask and its cycle (m_cycle) alive
+     * until this action marks m_saveTask finished via m_flags |= 1). In m_state != 0, polls
+     * fn_802E5810 on UnkManager_80117514 (requires its inner object to be live) before requesting
      * StageAction::End. */
     virtual void fn_8017458C(); /* 0x802E5C60 */
 

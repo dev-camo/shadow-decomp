@@ -20,11 +20,11 @@ class AdvFolder : public Task {
 
   private:
     /* Releases the shared advertise resources (the CSD project cache, UnkObject_802BF214,
-     * UnkHolder_802C8390 and the digit font). */
-    void fn_802B61B8();
+     * UnkHolder_802C8390 and the digit font; name inferred). */
+    void Finalize();
     /* Prepares the shared advertise resources, then requests the advertise mode that follows the
-     * stage sequence mode. */
-    void fn_802B62AC();
+     * stage sequence mode (name inferred). */
+    void Initialize();
 };
 CHECK_SIZEOF(AdvFolder, 0x28);
 

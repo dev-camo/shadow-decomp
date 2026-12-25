@@ -18,7 +18,7 @@
 #include "Game/UnkObject_802B7534.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_802062FC.h"
-#include "Game/fn_802B7CC0.h"
+#include "Game/MenuInput.h"
 #include "Game/fn_802C8308.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -180,7 +180,7 @@ void Phase::phaseImpl::fn_802C3754() {
     scene->Resume();
 
     scene = m_project->GetScene("Buttons");
-    if (fn_802B7CC0()) {
+    if (UsesJapaneseButtons()) {
         RCPtr<CNode> node;
         node = scene->GetNode("select_button");
         node->SetPattern(3);
@@ -305,13 +305,14 @@ bool Phase::phaseImpl::fn_802C2238() {
                 m_selectShown = true;
             }
         }
-        if (fn_802B7D5C(1, 4) || fn_802B7D5C(0, 4)) {
+        if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4) ||
+            IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
             AudioManager::Instance()->Play(0xE003, 0, NULL);
             lbl_8057D6A0.field_0xCC.characters[0] =
                 static_cast<UnkCharacterId>(m_settings.Get().cursor[0] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                ->field_0x11C[0] = fn_802B7CE0();
+                ->field_0x11C[0] = GetLastDecidePad();
 #endif
             scene = m_project->GetScene("Cursor1P");
             scene->SetMotion("On");
@@ -325,7 +326,7 @@ bool Phase::phaseImpl::fn_802C2238() {
                 m_wait = 3.56f;
             }
             m_step = 2;
-        } else if (fn_802B7D5C(2, 4)) {
+        } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             AudioManager::Instance()->Play(0xE004, 0, NULL);
             field_0x34 = UnkObject_802B7534::MODE_TITLE;
             fn_802C3F3C(3, true);
@@ -369,13 +370,14 @@ bool Phase::phaseImpl::fn_802C2238() {
                 m_selectShown = true;
             }
         }
-        if (fn_802B7D5C(1, 5) || fn_802B7D5C(0, 5)) {
+        if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 5) ||
+            IsMenuButtonPressed(MENU_BUTTON_START, 5)) {
             AudioManager::Instance()->Play(0xE003, 0, NULL);
             lbl_8057D6A0.field_0xCC.characters[1] =
                 static_cast<UnkCharacterId>(m_settings.Get().cursor[1] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                ->field_0x11C[1] = fn_802B7CE0();
+                ->field_0x11C[1] = GetLastDecidePad();
 #endif
             scene = m_project->GetScene("Cursor2P");
             scene->SetMotion("On");
@@ -389,7 +391,8 @@ bool Phase::phaseImpl::fn_802C2238() {
                 m_wait = 2.43f;
             }
             m_step = 4;
-        } else if (fn_802B7D5C(2, 4) || fn_802B7D5C(2, 5)) {
+        } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4) ||
+                   IsMenuButtonPressed(MENU_BUTTON_CANCEL, 5)) {
             AudioManager::Instance()->StopAllSerif();
             AudioManager::Instance()->Play(0xE004, 0, NULL);
             scene = m_project->GetScene("Cursor2P");
@@ -470,8 +473,8 @@ static u32 s_threeMatchTint = 0xFFFFFFFF;
 
 /* State 2: the match count menu. Opens the arena scene, waits for its "Select" motion, then
  * highlights the selected caption (field_0x8 of the values: 0 for three matches, 1 to 3 for one
- * match on that stage; meaning inferred from fn_802C0F0C and fn_802C0F94). Set 1 starts the
- * battle (state 3), set 2 goes back to the character select (state 1), sets 3 and 4 move the
+ * match on that stage; meaning inferred from fn_802C0F0C and fn_802C0F94). Decide starts the
+ * battle (state 3), cancel goes back to the character select (state 1), up and down move the
  * selection. */
 bool Phase::phaseImpl::fn_802C1BA0() {
     RCPtr<CScene> scene;
@@ -508,7 +511,8 @@ bool Phase::phaseImpl::fn_802C1BA0() {
                 scene->GetNode("tx_1match")->ClearTint();
             }
         }
-        if (fn_802B7D5C(1, 4) || fn_802B7D5C(1, 5)) {
+        if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4) ||
+            IsMenuButtonPressed(MENU_BUTTON_DECIDE, 5)) {
             AudioManager::Instance()->Play(0xE003, 0, NULL);
             if (m_settings.Get().field_0x8 == 0) {
                 fn_802C0F0C();
@@ -518,7 +522,8 @@ bool Phase::phaseImpl::fn_802C1BA0() {
             m_settings.m_returnState = m_state;
             field_0x34 = UnkObject_802B7534::MODE_NONE;
             fn_802C3F3C(3, true);
-        } else if (fn_802B7D5C(2, 4) || fn_802B7D5C(2, 5)) {
+        } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4) ||
+                   IsMenuButtonPressed(MENU_BUTTON_CANCEL, 5)) {
             AudioManager::Instance()->Play(0xE004, 0, NULL);
             scene = m_project->GetScene("Arena");
             scene->SetMotion("ArenaOpen");
@@ -530,12 +535,14 @@ bool Phase::phaseImpl::fn_802C1BA0() {
             scene->SetSpeed(-1.0f);
             scene->Resume();
             fn_802C3F3C(1, true);
-        } else if (fn_802B7D5C(3, 4) || fn_802B7D5C(3, 5)) {
+        } else if (IsMenuButtonPressed(MENU_BUTTON_UP, 4) ||
+                   IsMenuButtonPressed(MENU_BUTTON_UP, 5)) {
             if (m_settings.Get().field_0x8 != 0) {
                 m_settings.Get().field_0x8--;
                 AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
-        } else if (fn_802B7D5C(4, 4) || fn_802B7D5C(4, 5)) {
+        } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4) ||
+                   IsMenuButtonPressed(MENU_BUTTON_DOWN, 5)) {
             if (m_settings.Get().field_0x8 < 3) {
                 m_settings.Get().field_0x8++;
                 AudioManager::Instance()->Play(0xE002, 0, NULL);
@@ -564,34 +571,34 @@ bool Phase::phaseImpl::fn_802C1B24() {
     return true;
 }
 
-/* Moves the cursor of a three row, two column grid with the pad's direction (sets 3 to 6 of
- * fn_802B7D5C) and clamps it to the grid; returns whether it moved. */
+/* Moves the cursor of a three row, two column grid with the pad's direction (up, down, left and
+ * right via IsMenuButtonPressed) and clamps it to the grid; returns whether it moved. */
 bool Phase::phaseImpl::fn_802C1A14(int *cursor, u32 pad) {
     int column = *cursor % 2;
     int row = *cursor / 2;
     bool moved = false;
-    if (fn_802B7D5C(3, pad)) {
+    if (IsMenuButtonPressed(MENU_BUTTON_UP, pad)) {
         row--;
         if (row < 0) {
             row = 0;
         } else {
             moved = true;
         }
-    } else if (fn_802B7D5C(4, pad)) {
+    } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, pad)) {
         row++;
         if (row > 2) {
             row = 2;
         } else {
             moved = true;
         }
-    } else if (fn_802B7D5C(5, pad)) {
+    } else if (IsMenuButtonPressed(MENU_BUTTON_LEFT, pad)) {
         column--;
         if (column < 0) {
             column = 0;
         } else {
             moved = true;
         }
-    } else if (fn_802B7D5C(6, pad)) {
+    } else if (IsMenuButtonPressed(MENU_BUTTON_RIGHT, pad)) {
         column++;
         if (column > 1) {
             column = 1;

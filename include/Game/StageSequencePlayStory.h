@@ -25,7 +25,7 @@ namespace PlayStory {
  * - 5: polls StageStaffroll until status 8, records completed route/ending bits, unlocks Last
  *      Story when >= 10 endings are set, starts the save UI + SaveCycle::CycleTask, and enters
  *      state 6.
- * - 6: polls SaveCycle::CycleTask via fn_802B8DF0 (marking it done and nulling m_saveTask on
+ * - 6: polls SaveCycle::CycleTask via IsCycleFinished (marking it done and nulling m_saveTask on
  *      completion), then waits for UnkManager_80117514 via fn_802E5810 before returning false.
  *
  * Preconditions and original quirks:
@@ -47,7 +47,7 @@ namespace PlayStory {
  *   returns 4 without writing *outFirstTime, so UpdatePostEvents forwards the uninitialized local
  *   int to StageStaffroll(4, firstTime).
  * - StartSave / UpdateSave: requires UnkLayerManager_80046178::Instance() non-null; m_saveTask and
- *   its inner object must remain live until fn_802B8DF0(m_saveTask) returns true. If
+ *   its inner object must remain live until m_saveTask->IsCycleFinished() returns true. If
  *   SaveCycle::CycleTask allocation fails (null), UpdateSave polls fn_802E5810 on
  *   UnkManager_80117514 until completion. ~Impl() always notifies UnkManager_80117514 via
  *   fn_802E5958. */

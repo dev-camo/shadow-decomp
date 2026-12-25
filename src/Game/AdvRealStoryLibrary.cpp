@@ -22,7 +22,7 @@
 #include "Game/AudioManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_802062FC.h"
-#include "Game/fn_802B7CC0.h"
+#include "Game/MenuInput.h"
 #include "Game/fn_802C8308.h"
 #include "boost/shared_ptr.hpp"
 #include <cstdio>
@@ -40,42 +40,53 @@ namespace StoryLibrary {
 
 class Phase::phaseImpl {
   public:
-    phaseImpl(int arg);
+    /* Menu state (names inferred from the per-state update functions). */
+    enum State {
+        STATE_LOAD,
+        STATE_MENU,
+        STATE_LIBRARY,
+        STATE_START,
+        STATE_CLOSE,
+        STATE_CONTINUE,
+        STATE_FAILED
+    };
+
+    phaseImpl(int openLibrary);
     ~phaseImpl();
     bool UnkSlot1();
     bool UnkSlot2();
-    void fn_802BC890();
-    void fn_802BC468();
-    void fn_802BBD48();
-    void fn_802BBCB8();
-    void fn_802BBBB8();
-    void fn_802BBB2C();
-    void fn_802BA0B0();
-    void fn_802BAA2C();
-    void fn_802BB190();
-    void fn_802BA1CC();
-    void fn_802BA738();
-    void fn_802BA838();
-    void fn_802BABD4();
-    bool fn_802BB7F8();
-    u8 fn_802BB3E4();
-    bool fn_802BB408();
-    bool fn_802BB430();
-    void fn_802BB45C();
-    void fn_802BB4C4();
-    void fn_802BB584();
-    void fn_802BB5EC();
+    void UpdateLoad();
+    void UpdateMenu();
+    void UpdateLibrary();
+    void UpdateStart();
+    void UpdateClose();
+    void UpdateContinue();
+    void DrawEntries();
+    void ShowContinueRoute();
+    void UpdateMenuItems();
+    void UpdatePageDisplay();
+    void UpdatePageCount();
+    void ShowEntryRoute();
+    void ShowClearedRoutes();
+    bool LoadProject();
+    bool IsLastStoryUnlocked();
+    bool HasLibraryEntries();
+    bool HasStoryInProgress();
+    void SetupLastStory();
+    void SetupLibraryStory();
+    void SetupNewStory();
+    void StartScenes();
 
-    /* 0x000 */ int m_state;
+    /* 0x000 */ State m_state;
     /* 0x004 */ u8 field_0x4[0x8 - 0x4];
     /* 0x008 */ int m_step;
     /* 0x00C */ Chao::CSD::CProject *m_project;
     /* 0x010 */ TPjsSceneTourList m_tours;
-    /* 0x01C */ bool m_busy;   /* the last result of m_tours.fn_8003CDF4 */
-    /* 0x01D */ u8 field_0x1D; /* the constructor's argument: open the library directly */
+    /* 0x01C */ bool m_busy;      /* the last result of m_tours.fn_8003CDF4 */
+    /* 0x01D */ u8 m_openLibrary; /* the constructor's argument: open the library directly */
     /* 0x020 */ RCPtr<CNode> m_nodes[55];
     /* 0x0FC */ boost::shared_ptr<AdvCsdEffect> m_effect;
-    /* 0x104 */ int m_item;       /* selected title menu item (name inferred) */
+    /* 0x104 */ int m_item;       /* selected story menu item (name inferred) */
     /* 0x108 */ int m_entry;      /* selected entry, counted from 1 (name inferred) */
     /* 0x10C */ int m_page;       /* page of m_entry, counted from 1 (name inferred) */
     /* 0x110 */ int m_pageCount;  /* name inferred */
@@ -90,37 +101,37 @@ static const char *s_projectName = "csdFiles/Story_Library";
 static const char *const s_sceneNames[7] = {"Background", "StoryRoute", "SRIconsBG", "Window",
                                             "PageNumber", "WindowLib",  "Buttons"};
 
-Phase::phaseImpl::phaseImpl(int arg)
-    : m_state(0), field_0x1D(arg), m_item(0), m_entry(0), m_page(0) {
+Phase::phaseImpl::phaseImpl(int openLibrary)
+    : m_state(STATE_LOAD), m_openLibrary(openLibrary), m_item(0), m_entry(0), m_page(0) {
     fn_80173834(0.0f, 1);
 }
 
 Phase::phaseImpl::~phaseImpl() {}
 
 /* Runs the step of the state, then updates the scenes and the effect; always returns true.
- * Unchecked contract: m_effect must exist. When the project fails to load, fn_802BC890 enters
- * state 6 without creating m_effect (fn_802BB7F8 returns false first), and the m_effect call at
- * the end of that same step goes through an empty pointer. No state handles 6 afterwards; this
- * is the shipped control flow. */
+ * Unchecked contract: m_effect must exist. When the project fails to load, UpdateLoad enters
+ * STATE_FAILED without creating m_effect (LoadProject returns false first), and the m_effect call
+ * at the end of that same step goes through an empty pointer. No state handles STATE_FAILED
+ * afterwards; this is the shipped control flow. */
 bool Phase::phaseImpl::UnkSlot1() {
     switch (m_state) {
-    case 0:
-        fn_802BC890();
+    case STATE_LOAD:
+        UpdateLoad();
         break;
-    case 1:
-        fn_802BC468();
+    case STATE_MENU:
+        UpdateMenu();
         break;
-    case 2:
-        fn_802BBD48();
+    case STATE_LIBRARY:
+        UpdateLibrary();
         break;
-    case 3:
-        fn_802BBCB8();
+    case STATE_START:
+        UpdateStart();
         break;
-    case 4:
-        fn_802BBBB8();
+    case STATE_CLOSE:
+        UpdateClose();
         break;
-    case 5:
-        fn_802BBB2C();
+    case STATE_CONTINUE:
+        UpdateContinue();
         break;
     }
     m_busy = m_tours.fn_8003CDF4();
@@ -128,31 +139,31 @@ bool Phase::phaseImpl::UnkSlot1() {
     return true;
 }
 
-/* Loads the project and opens the library (state 2) when the constructor's flag is set, otherwise
- * the story route (state 1, with BGM 3); fails to state 6. */
-void Phase::phaseImpl::fn_802BC890() {
-    if (fn_802BB7F8()) {
-        fn_802BB5EC();
-        if (field_0x1D) {
-            m_state = 2;
+/* Loads the project and opens the library (STATE_LIBRARY) when m_openLibrary is set, otherwise
+ * the story menu (STATE_MENU, with BGM 3); fails to STATE_FAILED. */
+void Phase::phaseImpl::UpdateLoad() {
+    if (LoadProject()) {
+        StartScenes();
+        if (m_openLibrary) {
+            m_state = STATE_LIBRARY;
             m_step = 0;
         } else {
-            m_state = 1;
+            m_state = STATE_MENU;
             m_step = 0;
             Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
                 ->fn_802C839C(3);
         }
     } else {
-        m_state = 6;
+        m_state = STATE_FAILED;
         m_step = 0;
     }
 }
 
-/* Runs the title menu (state 1): opens the window and the story route (step 0), waits for the
- * window and plays "Select" (step 1), then browses the items with sets 3 and 4, skipping the
- * unavailable ones, starts the chosen item with set 1 and closes with set 2 (step 2); step 3 goes
- * to state 4. */
-void Phase::phaseImpl::fn_802BC468() {
+/* Runs the story menu (STATE_MENU): opens the window and the story route (step 0), waits for the
+ * window and plays "Select" (step 1), then browses the items with up/down, skipping unavailable
+ * ones, starts the chosen item with decide and closes with cancel (step 2); step 3 goes to
+ * STATE_CLOSE. */
+void Phase::phaseImpl::UpdateMenu() {
     switch (m_step) {
     case 0:
         m_tours.GetTour(s_sceneNames[3])->fn_8003DA58("Open", 1);
@@ -163,7 +174,7 @@ void Phase::phaseImpl::fn_802BC468() {
         m_tours.GetTour(s_sceneNames[2])->fn_8003DA58("StoryOpen", 1);
         m_tours.GetTour(s_sceneNames[6])->fn_8003DA58("DefaultAnim", 1);
         m_tours.fn_8003C8D8(s_sceneNames[6], true);
-        if (fn_802BB430()) {
+        if (HasStoryInProgress()) {
             m_item = 1;
         }
         m_step = 1;
@@ -175,10 +186,10 @@ void Phase::phaseImpl::fn_802BC468() {
         }
         break;
     case 2:
-        if (fn_802B7D5C(3, 4) || fn_802B7D5C(4, 4)) {
+        if (IsMenuButtonPressed(MENU_BUTTON_UP, 4) || IsMenuButtonPressed(MENU_BUTTON_DOWN, 4)) {
             int previous = m_item;
             int direction = 1;
-            if (fn_802B7D5C(3, 4)) {
+            if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
                 direction = -1;
             }
             while (direction != 0) {
@@ -193,17 +204,17 @@ void Phase::phaseImpl::fn_802BC468() {
                 }
                 switch (m_item) {
                 case 1:
-                    if (fn_802BB430()) {
+                    if (HasStoryInProgress()) {
                         direction = 0;
                     }
                     break;
                 case 2:
-                    if (fn_802BB408()) {
+                    if (HasLibraryEntries()) {
                         direction = 0;
                     }
                     break;
                 case 3:
-                    if (fn_802BB3E4()) {
+                    if (IsLastStoryUnlocked()) {
                         direction = 0;
                     }
                     break;
@@ -215,64 +226,65 @@ void Phase::phaseImpl::fn_802BC468() {
             if (m_item != previous) {
                 AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
-        } else if (fn_802B7D5C(1, 4)) {
+        } else if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
             switch (m_item) {
             case 0:
-                fn_802BB584();
-                m_state = 3;
+                SetupNewStory();
+                m_state = STATE_START;
                 m_step = 0;
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
                 Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                    ->SetCopiedState(fn_802B7CE0());
+                    ->SetCopiedState(GetLastDecidePad());
                 break;
             case 1:
-                m_state = 5;
+                m_state = STATE_CONTINUE;
                 m_step = 0;
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
                 Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                    ->SetCopiedState(fn_802B7CE0());
+                    ->SetCopiedState(GetLastDecidePad());
                 break;
             case 2:
-                fn_802BB4C4();
-                m_state = 2;
+                SetupLibraryStory();
+                m_state = STATE_LIBRARY;
                 m_step = 0;
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
                 break;
             case 3:
-                fn_802BB45C();
-                m_state = 3;
+                SetupLastStory();
+                m_state = STATE_START;
                 m_step = 0;
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
                 Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                    ->SetCopiedState(fn_802B7CE0());
+                    ->SetCopiedState(GetLastDecidePad());
                 break;
             }
-        } else if (fn_802B7D5C(2, 4)) {
+        } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             m_step = 3;
             AudioManager::Instance()->Play(0xE004, 0, NULL);
         }
         break;
     case 3:
-        m_state = 4;
+        m_state = STATE_CLOSE;
         m_step = 0;
         break;
     }
-    fn_802BB190();
-    fn_802BAA2C();
+    UpdateMenuItems();
+    ShowContinueRoute();
 }
 
-/* Runs the library (state 2). Step 0 opens the library (from the title menu, or directly when the
- * constructor's flag is set, with BGM 4), step 1 waits for the window, step 2 browses the entries:
- * set 1 starts the selected one, sets 3 and 4 move by one entry and sets 9 and 8 by one page (with
- * a two-frame delay after each move), set 2 goes back to the title menu; step 3 waits for the
- * scenes and returns to state 1. The page display and the route are redrawn every frame. */
-void Phase::phaseImpl::fn_802BBD48() {
-    fn_802BA738();
+/* Runs the library (STATE_LIBRARY). Step 0 opens the library (from the story menu, or directly
+ * when the constructor's flag is set, with BGM 4), step 1 waits for the window, step 2 browses
+ * the entries: decide starts the selected one, up and down move by one entry and L and R by one
+ * page (with a two-frame delay after each move), cancel goes back to the story menu; step 3 waits
+ * for the scenes and returns to STATE_MENU. The page display and the route are redrawn every
+ * frame. */
+void Phase::phaseImpl::UpdateLibrary() {
+    UpdatePageCount();
     switch (m_step) {
     case 0:
-        if (field_0x1D) {
+        if (m_openLibrary) {
             m_item = 2;
-            fn_802BB190();
+            UpdateMenuItems();
             m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("LibraryOpen", 1);
             m_tours.fn_8003C8D8(s_sceneNames[0], true);
             m_tours.GetTour(s_sceneNames[6])->fn_8003DA58("DefaultAnim", 1);
@@ -293,7 +305,7 @@ void Phase::phaseImpl::fn_802BBD48() {
         m_tours.fn_8003C8D8(s_sceneNames[1], true);
         m_tours.GetTour(s_sceneNames[2])->fn_8003DA58("LibraryOpen", 1);
         m_tours.fn_8003C8D8(s_sceneNames[2], true);
-        field_0x1D = 0;
+        m_openLibrary = 0;
         m_moveDelay = 0;
         m_step = 1;
         break;
@@ -305,28 +317,28 @@ void Phase::phaseImpl::fn_802BBD48() {
     case 2:
         if (m_moveDelay != 0) {
             m_moveDelay--;
-        } else if (fn_802B7D5C(1, 4)) {
-            fn_802BB4C4();
-            m_state = 3;
+        } else if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
+            SetupLibraryStory();
+            m_state = STATE_START;
             m_step = 0;
             AudioManager::Instance()->Play(0xE003, 0, NULL);
             Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                ->SetCopiedState(fn_802B7CE0());
-        } else if (fn_802B7D00(3, 4)) {
+                ->SetCopiedState(GetLastDecidePad());
+        } else if (IsMenuButtonRepeated(MENU_BUTTON_UP, 4)) {
             if (m_entry > 1) {
                 m_entry--;
                 m_page = m_entry / 8 + (m_entry % 8 != 0 ? 1 : 0);
                 m_moveDelay = 2;
                 AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
-        } else if (fn_802B7D00(4, 4)) {
+        } else if (IsMenuButtonRepeated(MENU_BUTTON_DOWN, 4)) {
             if (m_entry < m_entryCount) {
                 m_entry++;
                 m_page = m_entry / 8 + (m_entry % 8 != 0 ? 1 : 0);
                 m_moveDelay = 2;
                 AudioManager::Instance()->Play(0xE002, 0, NULL);
             }
-        } else if (fn_802B7D00(9, 4)) {
+        } else if (IsMenuButtonRepeated(MENU_BUTTON_L, 4)) {
             if (m_page > 1) {
                 m_page--;
                 m_entry -= 8;
@@ -335,7 +347,7 @@ void Phase::phaseImpl::fn_802BBD48() {
                 m_tours.GetTour(s_sceneNames[4])->fn_8003D9B0();
                 m_tours.GetTour(s_sceneNames[4])->fn_8003DA58("arrowL", 1);
             }
-        } else if (fn_802B7D00(8, 4)) {
+        } else if (IsMenuButtonRepeated(MENU_BUTTON_R, 4)) {
             if (m_page < m_pageCount) {
                 m_page++;
                 m_entry += 8;
@@ -347,7 +359,7 @@ void Phase::phaseImpl::fn_802BBD48() {
                 m_tours.GetTour(s_sceneNames[4])->fn_8003D9B0();
                 m_tours.GetTour(s_sceneNames[4])->fn_8003DA58("arrowR", 1);
             }
-        } else if (fn_802B7D5C(2, 4)) {
+        } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             m_tours.GetTour(s_sceneNames[5])->fn_8003DA58("Close", 1);
             m_tours.GetTour(s_sceneNames[4])->fn_8003DA58("Close", 1);
             m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("LibraryClose", 1);
@@ -368,17 +380,17 @@ void Phase::phaseImpl::fn_802BBD48() {
             m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("StoryOpen", 1);
             m_tours.GetTour(s_sceneNames[2])->fn_8003DA58("StoryOpen", 1);
             m_tours.GetTour(s_sceneNames[3])->fn_8003DA58("Select", 2);
-            m_state = 1;
+            m_state = STATE_MENU;
             m_step = 2;
         }
         break;
     }
-    fn_802BA1CC();
-    fn_802BA838();
+    UpdatePageDisplay();
+    ShowEntryRoute();
 }
 
-/* Fades out, then stops the music and requests MODE_NONE (state 3). */
-void Phase::phaseImpl::fn_802BBCB8() {
+/* Fades out, then stops the music and requests MODE_NONE (STATE_START). */
+void Phase::phaseImpl::UpdateStart() {
     switch (m_step) {
     case 0:
         fn_80173878(1.0f, 1, 1);
@@ -395,8 +407,8 @@ void Phase::phaseImpl::fn_802BBCB8() {
     }
 }
 
-/* Closes the window and the story route, then requests MODE_TITLE (state 4). */
-void Phase::phaseImpl::fn_802BBBB8() {
+/* Closes the window and the story route, then requests MODE_TITLE (STATE_CLOSE). */
+void Phase::phaseImpl::UpdateClose() {
     switch (m_step) {
     case 0:
         m_tours.GetTour(s_sceneNames[3])->fn_8003DA58("Close", 1);
@@ -414,8 +426,8 @@ void Phase::phaseImpl::fn_802BBBB8() {
     }
 }
 
-/* Fades out, then releases the cached projects and requests MODE_SYNOPSIS (state 5). */
-void Phase::phaseImpl::fn_802BBB2C() {
+/* Fades out, then releases the cached projects and requests MODE_SYNOPSIS (STATE_CONTINUE). */
+void Phase::phaseImpl::UpdateContinue() {
     switch (m_step) {
     case 0:
         fn_80173878(1.0f, 1, 1);
@@ -433,8 +445,8 @@ void Phase::phaseImpl::fn_802BBB2C() {
 }
 
 /* Draws the effect and the scenes once the project is loaded and has a texture list, and the
- * entry list in state 2 at step 2; returns false until then. Requires the first UnkSlot1 step to
- * have written m_project, which is passed to fn_802B5434 before anything checks it. */
+ * entry list in STATE_LIBRARY at step 2; returns false until then. Requires the first UnkSlot1
+ * step to have written m_project, which is passed to fn_802B5434 before anything checks it. */
 bool Phase::phaseImpl::UnkSlot2() {
     if (!Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5434(
             m_project)) {
@@ -446,10 +458,10 @@ bool Phase::phaseImpl::UnkSlot2() {
     m_effect->fn_80355EB0(m_project->GetTexList());
     m_tours.fn_8003C92C(m_project->GetTexList());
     switch (m_state) {
-    case 2:
+    case STATE_LIBRARY:
         switch (m_step) {
         case 2:
-            fn_802BA0B0();
+            DrawEntries();
             break;
         }
         break;
@@ -459,7 +471,7 @@ bool Phase::phaseImpl::UnkSlot2() {
 
 /* Loads the project, registers its seven scenes and creates the effect; false when the project is
  * not loaded. */
-bool Phase::phaseImpl::fn_802BB7F8() {
+bool Phase::phaseImpl::LoadProject() {
     m_project =
         Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5504(
             s_projectName);
@@ -472,9 +484,9 @@ bool Phase::phaseImpl::fn_802BB7F8() {
     return false;
 }
 
-/* Caches the 55 route line nodes of the story route and greys out the select and exit buttons when
- * fn_802B7CC0 says so. */
-void Phase::phaseImpl::fn_802BB5EC() {
+/* Caches the 55 route line nodes of the story route and, when UsesJapaneseButtons is true (never),
+ * sets pattern 3 on the select and exit buttons. */
+void Phase::phaseImpl::StartScenes() {
     m_tours.fn_8003CE5C();
     const char *lines[55] = {
         "hsline10",    "hsline9",     "hsline8",     "hsline7",     "hsline6",     "hsline5",
@@ -490,7 +502,7 @@ void Phase::phaseImpl::fn_802BB5EC() {
     for (int i = 0; i < 55; i++) {
         m_nodes[i] = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode(lines[i]);
     }
-    if (fn_802B7CC0()) {
+    if (UsesJapaneseButtons()) {
         RCPtr<CNode> node;
         node = m_tours.GetTour(s_sceneNames[6])->fn_8003CBEC()->GetNode("select_btn");
         node->SetPattern(3);
@@ -499,9 +511,9 @@ void Phase::phaseImpl::fn_802BB5EC() {
     }
 }
 
-/* Starts the story stage sequence with "continue" (field_0x04 of lbl_80584720 = 0) and resets the
- * stage records. */
-void Phase::phaseImpl::fn_802BB584() {
+/* Prepares the story stage sequence for a new story (field_0x04 of lbl_80584720 = 0, starting at
+ * stage 100) and resets the stage records. */
+void Phase::phaseImpl::SetupNewStory() {
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
     lbl_80584720.field_0x04 = 0;
@@ -511,7 +523,7 @@ void Phase::phaseImpl::fn_802BB584() {
 
 /* Starts the library stage sequence (MODE_FLASHBACK) for the selected entry: field_0x228 of
  * lbl_80584720 gets the index of entry m_entry of page m_page (0x146 when it is not found). */
-void Phase::phaseImpl::fn_802BB4C4() {
+void Phase::phaseImpl::SetupLibraryStory() {
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_FLASHBACK);
     int count = 0;
@@ -536,9 +548,9 @@ void Phase::phaseImpl::fn_802BB4C4() {
     fn_802062FC(&lbl_8057D6A0.field_0xCC);
 }
 
-/* Starts the story stage sequence with "new" (field_0x04 of lbl_80584720 = 2) and resets the
- * stage records. */
-void Phase::phaseImpl::fn_802BB45C() {
+/* Prepares the story stage sequence for the last story (field_0x04 of lbl_80584720 = 2, starting
+ * at stage 700) and resets the stage records. */
+void Phase::phaseImpl::SetupLastStory() {
     UnkObject_801E59B8::Instance()->fn_801E5858(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_STORY);
     lbl_80584720.field_0x04 = 2;
@@ -547,50 +559,51 @@ void Phase::phaseImpl::fn_802BB45C() {
 }
 
 /* Returns whether the save data has a story in progress (its first word is non-zero). */
-bool Phase::phaseImpl::fn_802BB430() {
+bool Phase::phaseImpl::HasStoryInProgress() {
     return UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x0 != 0;
 }
 
 /* Returns whether any library entry is unlocked. */
-bool Phase::phaseImpl::fn_802BB408() {
+bool Phase::phaseImpl::HasLibraryEntries() {
     return UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x16A0.Any();
 }
 
-/* Returns the save data's field_0x1698; the title menu shows "laststory" only when it is
- * non-zero (meaning otherwise unknown). */
-u8 Phase::phaseImpl::fn_802BB3E4() {
+/* Returns whether the last story is unlocked (field_0x1698 of the save data, set by
+ * StageSequencePlayStory once ten endings have been reached); the story menu shows "laststory"
+ * only when it is set. */
+bool Phase::phaseImpl::IsLastStoryUnlocked() {
     return UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x1698;
 }
 
-/* The items of the title menu, in the scene "Window". */
+/* The items of the story menu, in the scene "Window". */
 static const char *s_menuItems[4] = {"new", "continue", "library", "laststory"};
 
 static u32 s_disabled = 0x555555FF;
 static u32 s_unselected = 0x990000FF;
 static u32 s_tint = 0xFFFFFFFF;
 
-/* Colours the four title menu items: unavailable ones grey (no story in progress for
+/* Colours the four story menu items: unavailable ones grey (no story in progress for
  * "continue", nothing unlocked for "library"), the others red except the selected one; shows
- * "laststory" only when fn_802BB3E4 is set, and tints the items other than the selected one in
- * state 2. */
-void Phase::phaseImpl::fn_802BB190() {
+ * "laststory" only when IsLastStoryUnlocked is set, and tints the items other than the selected
+ * one at step 2. */
+void Phase::phaseImpl::UpdateMenuItems() {
     for (int item = 0; item < 4; item++) {
         RCPtr<CNode> node =
             m_tours.GetTour(s_sceneNames[3])->fn_8003CBEC()->GetNode(s_menuItems[item]);
         bool unavailable = false;
         switch (item) {
         case 1:
-            if (!fn_802BB430()) {
+            if (!HasStoryInProgress()) {
                 unavailable = true;
             }
             break;
         case 2:
-            if (!fn_802BB408()) {
+            if (!HasLibraryEntries()) {
                 unavailable = true;
             }
             break;
         case 3:
-            if (fn_802BB3E4()) {
+            if (IsLastStoryUnlocked()) {
                 node->ClearHidden();
             } else {
                 node->SetHidden(1);
@@ -625,7 +638,7 @@ static u32 s_reachedEndingColor = 0xFFFFFFFF;
 /* Resets the story route display to the save data: every line, stage icon and ending grey, then
  * the lines of each unlocked entry's route white, the stages that have been cleared white with
  * pattern 0, and the endings that have been reached with pattern 1. */
-void Phase::phaseImpl::fn_802BABD4() {
+void Phase::phaseImpl::ShowClearedRoutes() {
     for (int line = 0; line < 55; line++) {
         for (int corner = 0; corner < 4; corner++) {
             if (m_nodes[line] != NULL) {
@@ -736,9 +749,9 @@ void Phase::phaseImpl::fn_802BABD4() {
     }
 }
 
-/* Shows the story route scenes when the library item is selected and marks the stages of the story
- * in progress on them (pattern 1); hides them otherwise. */
-void Phase::phaseImpl::fn_802BAA2C() {
+/* Shows the story route scenes when "continue" (m_item == 1) is selected and marks the stages of
+ * the story in progress on them (pattern 1); hides them otherwise. */
+void Phase::phaseImpl::ShowContinueRoute() {
     if (m_item == 1) {
         m_tours.fn_8003C8D8(s_sceneNames[1], true);
         m_tours.fn_8003C8D8(s_sceneNames[2], true);
@@ -747,7 +760,7 @@ void Phase::phaseImpl::fn_802BAA2C() {
         m_tours.fn_8003C8D8(s_sceneNames[2], false);
         return;
     }
-    fn_802BABD4();
+    ShowClearedRoutes();
     int number;
     int index = 0;
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
@@ -766,8 +779,8 @@ void Phase::phaseImpl::fn_802BAA2C() {
 
 /* Shows the route of the selected entry on the route icons: the six stages (pattern 1) and the
  * ending (pattern 2). */
-void Phase::phaseImpl::fn_802BA838() {
-    fn_802BABD4();
+void Phase::phaseImpl::ShowEntryRoute() {
+    ShowClearedRoutes();
     int count = 0;
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     for (int i = 0; i < 0x146; i++) {
@@ -793,7 +806,7 @@ void Phase::phaseImpl::fn_802BA838() {
 }
 
 /* Counts the unlocked entries and pages and clamps the selection to them. */
-void Phase::phaseImpl::fn_802BA738() {
+void Phase::phaseImpl::UpdatePageCount() {
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     m_entryCount = 0;
     for (int i = 0; i < 0x146; i++) {
@@ -828,7 +841,7 @@ static u32 s_middlePageRight = 0xFFFFFFFF;
 
 /* Shows the page number and the page count (two digits each) and colours the page arrows: an arrow
  * with no page in its direction is dimmed. */
-void Phase::phaseImpl::fn_802BA1CC() {
+void Phase::phaseImpl::UpdatePageDisplay() {
     RCPtr<CNode> digit;
     digit = m_tours.GetTour(s_sceneNames[4])->fn_8003CBEC()->GetNode("number_ll");
     digit->SetPattern(m_page / 10);
@@ -889,7 +902,7 @@ struct Position {
 /* Draws the titles of the unlocked entries (bits of the save data's field_0x16A0, text ids from
  * 0x138F) on page m_page, eight to a page, the selected entry (m_entry, counted from 1)
  * at full alpha and the others dimmed. */
-void Phase::phaseImpl::fn_802BA0B0() {
+void Phase::phaseImpl::DrawEntries() {
     Position positions[8] = {{100.0f, 110.0f}, {100.0f, 145.0f}, {100.0f, 180.0f},
                              {100.0f, 215.0f}, {100.0f, 250.0f}, {100.0f, 285.0f},
                              {100.0f, 320.0f}, {100.0f, 355.0f}};
@@ -928,7 +941,7 @@ void Phase::phaseImpl::fn_802BA0B0() {
     }
 }
 
-Phase::Phase(int arg) : m_impl(new phaseImpl(arg)) {}
+Phase::Phase(int openLibrary) : m_impl(new phaseImpl(openLibrary)) {}
 
 Phase::~Phase() {}
 

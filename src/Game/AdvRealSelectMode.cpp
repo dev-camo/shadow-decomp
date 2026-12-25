@@ -6,7 +6,7 @@
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
 #include "Game/fn_802062FC.h"
-#include "Game/fn_802B7CC0.h"
+#include "Game/MenuInput.h"
 #include "Game/fn_802BF244.h"
 #include "Game/fn_80353808.h"
 #include "Game/TGiNumberDisplay.h"
@@ -205,7 +205,7 @@ void Phase::phaseImpl::fn_802C7300() {
             bool expert = s_settings.Get().expert;
             int slot = s_settings.Get().slot;
             bool extra = s_settings.Get().extra;
-            if (fn_802B7D5C(3, 4)) {
+            if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
                 if (extra) {
                     if (--slot < 0) {
                         slot = 0;
@@ -220,7 +220,7 @@ void Phase::phaseImpl::fn_802C7300() {
                         expert = false;
                     }
                 }
-            } else if (fn_802B7D5C(4, 4)) {
+            } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4)) {
                 if (extra) {
                     if (++slot > 9) {
                         slot = 9;
@@ -235,7 +235,7 @@ void Phase::phaseImpl::fn_802C7300() {
                 } else {
                     row++;
                 }
-            } else if (fn_802B7D5C(5, 4)) {
+            } else if (IsMenuButtonPressed(MENU_BUTTON_LEFT, 4)) {
                 if (extra) {
                     extra = false;
                 } else {
@@ -244,7 +244,7 @@ void Phase::phaseImpl::fn_802C7300() {
                         expert = false;
                     }
                 }
-            } else if (fn_802B7D5C(6, 4)) {
+            } else if (IsMenuButtonPressed(MENU_BUTTON_RIGHT, 4)) {
                 if (!extra && column == 5) {
                     extra = true;
                 } else {
@@ -253,7 +253,7 @@ void Phase::phaseImpl::fn_802C7300() {
                         expert = false;
                     }
                 }
-            } else if (fn_802B7D5C(1, 4)) {
+            } else if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
                 UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
                 bool played = false;
                 if (extra) {
@@ -275,7 +275,7 @@ void Phase::phaseImpl::fn_802C7300() {
                 } else {
                     AudioManager::Instance()->Play(0xE005, 0, NULL);
                 }
-            } else if (fn_802B7D5C(2, 4)) {
+            } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
                 field_0x4 = 2;
                 field_0x1D = true;
                 m_step = 2;
@@ -317,13 +317,13 @@ void Phase::phaseImpl::fn_802C7300() {
         break;
     case 4:
         if (!m_busy) {
-            if (fn_802B7D5C(1, 4)) {
+            if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
                 fn_802C4334();
                 fn_802C7AAC(3, true);
                 Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                    ->SetCopiedState(fn_802B7CE0());
-            } else if (fn_802B7D5C(2, 4)) {
+                    ->SetCopiedState(GetLastDecidePad());
+            } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
                 m_step = 3;
                 m_tours.GetTour(s_tourNames[0])->fn_8003DA58("SelectClose", 1);
                 m_tours.GetTour(s_tourNames[1])->fn_8003DA58("SelectClose", 1);
@@ -1001,15 +1001,15 @@ bool Phase::phaseImpl::fn_802C4628() {
     return false;
 }
 
-/* Resets the tours and selections, hides the star cursor and, with fn_802B7CC0, sets pattern 3 on
- * the select and exit buttons. */
+/* Resets the tours and selections, hides the star cursor and, with UsesJapaneseButtons, sets
+ * pattern 3 on the select and exit buttons. */
 void Phase::phaseImpl::fn_802C4448() {
     m_tours.fn_8003CE5C();
     fn_802C7E9C();
     m_tours.GetTour(s_tourNames[2])->fn_8003CBEC()->GetNode("cursor")->SetHidden(1);
     field_0x28 = 0;
     field_0x30 = 0;
-    if (fn_802B7CC0()) {
+    if (UsesJapaneseButtons()) {
         RCPtr<CNode> node;
         node = m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode("select_button");
         node->SetPattern(3);
