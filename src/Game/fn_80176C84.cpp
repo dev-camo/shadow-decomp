@@ -64,10 +64,10 @@ void TStageInitalizeTask::Update(float dt) {
         TBGReadManager::SetPaused(false);
     }
     if (m_blockTriggered == 0 && (m_pendingMask & 3) != 0) {
-        if (lbl_8051CE88[0] != 0) {
+        if (TBlockManage::s_instances[0] != 0) {
             m_startPos = StageStatus::Instance()->m_savePoints.GetCurrentPosition(0);
-            lbl_8051CE88[0]->fn_8003ACA8(&m_startPos);
-            lbl_8051CE88[0]->fn_8003A52C();
+            TBlockManage::s_instances[0]->SetPosition(&m_startPos);
+            TBlockManage::s_instances[0]->ForceUpdate();
             m_blockTriggered = 1;
         } else {
             return;
@@ -103,18 +103,19 @@ void TStageInitalizeTask::Update(float dt) {
  * position. Native input requirements on the ready path:
  * - When spawnPlayers is true, FindRecord must return a non-null stage record for
  *   g_gameState.currentStage.stageId (dereferenced immediately without a null check).
- * - On the ready path in every region, lbl_8051CE88[0] must hold a live object: fn_8003ACA8
- *   stores through its first argument without a null check, and in USA (GUPE8P) the readiness
- *   check tests the handle-derived TBlockManage pointer rather than lbl_8051CE88[0]. */
+ * - On the ready path in every region, TBlockManage::s_instances[0] must hold a live object:
+ *   TBlockManage::SetPosition stores through its first argument without a null check, and in USA
+ *   (GUPE8P) the readiness check tests the handle-derived TBlockManage pointer rather than
+ *   TBlockManage::s_instances[0]. */
 bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
 #if defined(VERSION_GUPE8P)
-    UnkHandle_80039ED4 handle = fn_80021C80(0);
-    TBlockManage *block = dynamic_cast<TBlockManage *>(fn_80045A98(handle));
+    UnkHandle_80039ED4 handle = TBlockManage::GetHandle(0);
+    TBlockManage *blockManager = dynamic_cast<TBlockManage *>(fn_80045A98(handle));
 #else
-    TBlockManage *block = lbl_8051CE88[0];
+    TBlockManage *blockManager = TBlockManage::s_instances[0];
 #endif
-    if (block != 0 && block->field_0x979 != 0 &&
-        (block->field_0x978 | (block->field_0x40 != 0)) == 0) {
+    if (blockManager != 0 && blockManager->m_loaded != 0 &&
+        (blockManager->m_loading | (blockManager->m_waitFrames != 0)) == 0) {
         if (spawnPlayers == true) {
             const UnkRecord_80176C3C *record =
                 UnkObject_800B74B4::Instance()->FindRecord(g_gameState.currentStage.stageId);
@@ -138,7 +139,7 @@ bool TStageInitalizeTask::fn_80176FE8(bool spawnPlayers) {
         if (current != 0 && (current->field_0x8 & 8) != 0) {
             fn_800B7E44(lbl_805EE588);
         }
-        lbl_8051CE88[0]->fn_8003ACA8(0);
+        TBlockManage::s_instances[0]->SetPosition(0);
         return true;
     }
     return false;

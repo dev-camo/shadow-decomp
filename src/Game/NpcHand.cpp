@@ -10,7 +10,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/ClumpUtility.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_8040_vector_types.h"
 #include "rw/rpworld.h"
@@ -85,7 +85,7 @@ void UnkNpcHandImpl_80071508::HandPair::Show() {
         for (int i = 0; i < 2; i++) {
             if (clumps[i] != NULL) {
                 int worldIndex = fn_80169350(fn_80169364(clumps[i]));
-                RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(worldIndex);
+                RpWorld *world = LandManager::Instance()->GetWorld(worldIndex);
                 if (world != NULL) {
                     SetClumpWorld(world, clumps[i]);
                 }

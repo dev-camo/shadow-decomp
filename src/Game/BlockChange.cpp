@@ -64,15 +64,17 @@ void BlockChange::ProcessHits(float) {
                     Player::Player *player = dynamic_cast<Player::Player *>(info);
 
                     if (player != 0 && player->field_0x54 >= 0) {
-                        TBlockManage *object = lbl_8051CE88[player->field_0x54];
+                        TBlockManage *blockManager = TBlockManage::s_instances[player->field_0x54];
 
-                        if (object != 0) {
+                        if (blockManager != 0) {
                             for (int i = 0; i < 4; i++) {
                                 if (m_params.blocks[i] >= 0) {
                                     if (m_params.onOff != 0) {
-                                        object->fn_8003AAB0(m_params.blocks[i], 1);
+                                        blockManager->RequestBlock(m_params.blocks[i],
+                                                                   TBlockManage::REQUEST_INSIDE);
                                     } else {
-                                        object->fn_8003AAB0(m_params.blocks[i], 2);
+                                        blockManager->RequestBlock(m_params.blocks[i],
+                                                                   TBlockManage::REQUEST_OUTSIDE);
                                     }
                                 }
                             }

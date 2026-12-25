@@ -9,7 +9,7 @@
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include <dolphin/types.h>
 
 namespace StageAction {
@@ -19,8 +19,8 @@ EndAction::EndAction() : m_flag(0), m_timer(10) {
     UnkManager_80074470 *manager = UnkManager_80074470::Instance();
     manager->field_0x14 = true;
     TPauseManager::Instance()->Disable();
-    UnkManager_8003A840 *render = UnkManager_8003A840::Instance();
-    render->field_0x1810 = 1;
+    LandManager *landManager = LandManager::Instance();
+    landManager->m_loadingStopped = true;
     AudioManager::Instance()->SetMute();
 }
 

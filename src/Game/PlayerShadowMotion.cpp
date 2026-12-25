@@ -26,7 +26,7 @@
 #include "Game/fn_80015B60.h"
 #include "Game/fn_80015D68.h"
 #include "Game/ClumpUtility.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_8004962C.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_8040_random.h"
@@ -432,7 +432,7 @@ void ShadowMotion::fn_800B44B4() {
         manager->GetData(field_0x7EC.field_0x0.field_0x0, field_0x7EC.field_0x0.field_0x4));
     if (clump != 0) {
         clump = RpClumpClone(clump);
-        UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
+        LandManager *worlds = LandManager::Instance();
         int index = fn_80169350(fn_80169364(clump));
         SetClumpWorld(worlds->GetWorld(index), clump);
         SetClumpMaterialParam(clump, GetMaterialParam());

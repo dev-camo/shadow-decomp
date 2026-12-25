@@ -68,7 +68,7 @@ const char *SetEnemyBase::s_name = "SetEnemyBase";
 SetEnemyBase::SetEnemyBase(Task *parent, SetAdapter *owner) : Task(parent) {
     m_name = s_name;
     m_owner = 0;
-    m_buffer = 0;
+    m_blocks = 0;
     if (owner != 0) {
         m_owner = owner;
         m_owner->AttachTask(this);
@@ -76,8 +76,8 @@ SetEnemyBase::SetEnemyBase(Task *parent, SetAdapter *owner) : Task(parent) {
 }
 
 SetEnemyBase::~SetEnemyBase() {
-    if (m_buffer != 0) {
-        FreeMemory(m_buffer);
+    if (m_blocks != 0) {
+        FreeMemory(m_blocks);
     }
     if (m_owner != 0) {
         m_owner->DetachTask();
@@ -556,15 +556,14 @@ void BkLarvaGenerator::UpdateBody(float dt) {
             fn_80177CF8()) {
             Vector3 position;
             m_owner->GetPosition(&position);
-            field_0x2C =
-                lbl_8051CE88[0]->fn_8003A380(reinterpret_cast<s16 **>(&m_buffer), &position);
+            m_blockCount = TBlockManage::s_instances[0]->FindBlocks(&m_blocks, &position);
             field_0x84 = STATE_WAIT_BLOCKS;
         }
         break;
     case STATE_WAIT_BLOCKS: {
         bool loaded = false;
-        for (int i = 0; i < static_cast<int>(field_0x2C); i++) {
-            if (lbl_8051CE88[0]->fn_8003A4FC(static_cast<s16 *>(m_buffer)[i])) {
+        for (int i = 0; i < m_blockCount; i++) {
+            if (TBlockManage::s_instances[0]->IsLoaded(m_blocks[i])) {
                 loaded = true;
                 break;
             }
@@ -572,9 +571,9 @@ void BkLarvaGenerator::UpdateBody(float dt) {
         if (!loaded) {
             break;
         }
-        if (m_buffer != 0) {
-            FreeMemory(m_buffer);
-            m_buffer = 0;
+        if (m_blocks != 0) {
+            FreeMemory(m_blocks);
+            m_blocks = 0;
         }
         field_0x84 = STATE_SPAWN;
     }

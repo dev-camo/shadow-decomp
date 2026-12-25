@@ -8,7 +8,7 @@
 #include "Game/ToRwMatrix.h"
 #include "Game/ResourceManager.h"
 #include "Game/ClumpUtility.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_80169350.h"
 #include "rw/rpworld.h"
 
@@ -107,7 +107,7 @@ void UnkMotionSubImpl_8034FBFC::CollectModels(std::vector<void *> &objects) {
 }
 
 void UnkMotionSubImpl_8034FBFC::AddToWorlds() {
-    UnkManager_8003A840 *manager = UnkManager_8003A840::Instance();
+    LandManager *manager = LandManager::Instance();
     for (int i = 0; i < 3; i++) {
         if (m_clumps[i] != 0) {
             RpWorld *world = manager->GetWorld(fn_80169350(fn_80169364(m_clumps[i])));

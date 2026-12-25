@@ -39,7 +39,7 @@ class TEnemySetBase : public virtual EnemyReferer, public EnemySetFunc {
     void fn_801A724C(SetAdapter *owner);
 
     /* 0x08 */ int field_0x8;
-    /* 0x0C */ boost::shared_ptr<TBlockManage::forBlockCheck> field_0xC;
+    /* 0x0C */ boost::shared_ptr<TBlockManage::forBlockCheck> m_blockCheck;
     /* 0x14 */ bool field_0x14;
     /* 0x15 */ bool field_0x15;
 };

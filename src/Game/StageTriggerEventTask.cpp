@@ -25,8 +25,8 @@ void StageTriggerEventTask::Update(float dt) {
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, false);
             Finish();
         } else {
-            TBlockManage *block = lbl_8051CE88[0];
-            if ((block->field_0x978 | (block->field_0x40 != 0)) == 0) {
+            TBlockManage *blockManager = TBlockManage::s_instances[0];
+            if ((blockManager->m_loading | (blockManager->m_waitFrames != 0)) == 0) {
                 UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, false);
                 g_gameState.currentStage.isStartEventPending = false;
                 Finish();

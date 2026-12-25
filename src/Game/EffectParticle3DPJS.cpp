@@ -2,7 +2,7 @@
  * name). Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/EffectParticle3DPJS.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_80169350.h"
 
 namespace Effect {
@@ -21,7 +21,7 @@ EffectParticle3DPJS::EffectParticle3DPJS(System::UnkEffectElementData5 *definiti
         int slot = fn_80169364(m_clump);
         if (slot != 0) {
             int index = fn_80169350(slot);
-            m_world = UnkManager_8003A840::Instance()->GetWorld(index);
+            m_world = LandManager::Instance()->GetWorld(index);
         }
     }
 }

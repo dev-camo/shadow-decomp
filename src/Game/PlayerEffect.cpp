@@ -37,7 +37,7 @@
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_80169350.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -599,7 +599,7 @@ Jet::Jet(Task *parent, const boost::shared_ptr<PlayerBase> &player, Jet **slot, 
     m_level = 0.0f;
 
     ResourceManager *resources = ResourceManager::Instance();
-    UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
+    LandManager *worlds = LandManager::Instance();
     int key = UnkManager_80078C88Singleton::Instance()->GetResourceKey(0xC);
     m_clumps[0] = static_cast<RpClump *>(resources->GetData(key, "SHADOW_FOOTEFF_R.DFF"));
     m_clumps[1] = 0;
@@ -928,7 +928,7 @@ void Awake::fn_800A48AC() {
 void Awake::fn_800A481C() {
     if (m_30 != 0) {
         RpClump *clump = m_30->fn_8027E4D8();
-        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(fn_80169350(fn_80169364(clump)));
+        RpWorld *world = LandManager::Instance()->GetWorld(fn_80169350(fn_80169364(clump)));
         if (world != 0) {
             SetClumpWorld(world, clump);
         }

@@ -45,7 +45,7 @@
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/RsFramework.h"
 #include "Game/Vibration.h"
 #include "Game/fn_8032BAE0.h"
@@ -222,7 +222,7 @@ bool fn_801E2234(void) {
     resourceManager->m_firstFreeKey = RESOURCE_KEY_COUNT;
     new ResourceManagerTask(TaskManager::Instance()->GetTaskRoot(0));
     new SonicteamUSA::System::DebugDisp;
-    UnkManager_8003A840::Instance();
+    LandManager::Instance();
     fn_8004414C(TaskManager::Instance()->GetTaskRoot(0),
                 UnkLayerManager_80046178::Instance()->GetLevel(15));
     UnkRegistry_8010A458::Instance();

@@ -16,7 +16,7 @@
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_803560C8.h"
 #include "Game/fn_8040D608.h"
 #include "Game/UnkManager_80109D64.h"
@@ -569,8 +569,8 @@ void TPauseManager::fn_801E2F88() {
 
     TaskManager::Instance()->Pause();
     g_gameState.isPaused = true;
-    UnkManager_8003A840 *object = UnkManager_8003A840::Instance();
-    object->field_0x180A = 1;
+    LandManager *landManager = LandManager::Instance();
+    landManager->field_0x180A = true;
     field_0x3E = 0;
     field_0x40 = 0.2f;
     AudioManager::Instance()->PauseADX();
@@ -580,8 +580,8 @@ void TPauseManager::fn_801E2F88() {
 }
 
 void TPauseManager::fn_801E2F28() {
-    UnkManager_8003A840 *object = UnkManager_8003A840::Instance();
-    object->field_0x180A = 0;
+    LandManager *landManager = LandManager::Instance();
+    landManager->field_0x180A = false;
     if (field_0x4C) {
         AudioManager::Instance()->Play(0xE001, 0, 0);
         field_0x4C = 0;

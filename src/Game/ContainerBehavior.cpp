@@ -27,7 +27,7 @@ ContainerBehavior::ContainerBehavior(const Vector3 *position,
     m_state.field_0x18 = -1.2f;
     m_state.field_0x1C = 0.0f;
     m_model = model;
-    field_0xC = fn_8003A154(&m_state.m_position);
+    m_blockCheck = TBlockManage::CreateBlockCheck(&m_state.m_position);
 
     {
         /* The original copies the static size into a local before the call and releases the
@@ -46,7 +46,7 @@ ContainerBehavior::ContainerBehavior(const Vector3 *position,
 ContainerBehavior::~ContainerBehavior() {}
 
 void ContainerBehavior::Update() {
-    if (field_0xC.get() != 0 && fn_80039EDC(field_0xC)) {
+    if (m_blockCheck.get() != 0 && TBlockManage::IsCheckLoading(m_blockCheck)) {
         return;
     }
 

@@ -52,7 +52,7 @@
 #include "Game/CollisionEffect.h"
 #include "Game/fn_801A1FA0.h"
 #include "Game/ScoreData.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_8040D608.h"
 #include "Game/fn_80411714_resource_groups.h"
 /* Matching workaround: nothing in this file uses the next header. The file's .sbss has the first
@@ -122,7 +122,7 @@ StageManager::~StageManager() {
 
 void StageManager::allInitialize() {
     field_0x08 = 0;
-    fn_8003AE90();
+    TBlockManage::ClearHandles();
 }
 
 void StageManager::allFinalize() {
@@ -212,8 +212,8 @@ bool StageManager::stageInitialize() {
                         ->field_0x10[g_gameState.currentStage.GetStageIndex()]
                         .field_0xA4;
     g_gameState.splitScreen.mipmapK = mipmapK;
-    UnkManager_8003A840::Instance()->field_0x180C = mipmapK;
-    fn_801D1E64(UnkManager_8003A840::Instance()->s_worldTable[0].disp);
+    LandManager::Instance()->m_mipmapK = mipmapK;
+    fn_801D1E64(LandManager::Instance()->s_worldTable[0].disp);
 
     Task *stageParent = TaskManager::Instance()->GetTaskRoot(15);
     fn_801E769C(stageParent);
@@ -480,11 +480,11 @@ extern "C" void fn_801775B0(void *manager) {
             }
         } else if (strstr(entry->name, "BDT") != 0) {
             printf("ブロックデータ%sの読み込み\n", entry->name);
-            UnkBlockFile_8003AB68 *data =
-                static_cast<UnkBlockFile_8003AB68 *>(s_stageArchive->OneFileLoadData(index, 0, 0));
-            TBlockManage *blocks =
+            BlockFile *data =
+                static_cast<BlockFile *>(s_stageArchive->OneFileLoadData(index, 0, 0));
+            TBlockManage *blockManager =
                 new TBlockManage(TaskManager::Instance()->GetTaskRoot(10), 0, 0, 0);
-            blocks->fn_8003AB68(data);
+            blockManager->SetBlockFile(data);
             printf("ブロックデータ%sの読み込み完了\n", entry->name);
         } else if (strstr(entry->name, "ADB") != 0) {
             printf("テクスチャデータチェンジデータ%sの読み込み\n", entry->name);

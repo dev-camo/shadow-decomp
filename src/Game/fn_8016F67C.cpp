@@ -11,7 +11,7 @@
 #include "Game/TTextureChange.h"
 #include "Game/TOneFile.h"
 #include "Game/TGameDefaultParam.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_80015B60.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/ClumpUtility.h"
@@ -429,9 +429,9 @@ void fn_8016F9E0(s32 *world, const char *name) {
         *world = 6;
         return;
     }
-    for (int i = 0; i < 15; i++) {
+    for (int i = 0; i < WORLD_COUNT; i++) {
         char tag[0x10];
-        strcpy(tag, UnkManager_8003A840::Instance()->s_worldTable[i].tag);
+        strcpy(tag, LandManager::Instance()->s_worldTable[i].tag);
         for (int j = 0; j < 8; j++) {
             if (tag[j] == '_') {
                 tag[j] = '!';
@@ -449,7 +449,7 @@ bool UnkActor_80170A9C::fn_8016F88C() {
     bool attached = false;
     field_0xE38 = true;
     if (m_clump != 0) {
-        SetClumpWorld(UnkManager_8003A840::Instance()->GetWorld(field_0x0), m_clump);
+        SetClumpWorld(LandManager::Instance()->GetWorld(field_0x0), m_clump);
         attached = true;
         Singleton<UnkFrameEffectPool_803284B4,
                   CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
@@ -457,8 +457,7 @@ bool UnkActor_80170A9C::fn_8016F88C() {
     }
     for (int i = 1; i < 20; i++) {
         if (m_clones[i].field_0x8 != 0) {
-            SetClumpWorld(UnkManager_8003A840::Instance()->GetWorld(field_0x0),
-                          m_clones[i].field_0x8);
+            SetClumpWorld(LandManager::Instance()->GetWorld(field_0x0), m_clones[i].field_0x8);
             attached = true;
             Singleton<UnkFrameEffectPool_803284B4,
                       CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()

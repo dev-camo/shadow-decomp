@@ -4,7 +4,7 @@
 #include "Game/GameState.h"
 #include "Game/TBlockManage.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "rw/rwcore.h"
 #include <cstdint>
 #include <cstring>
@@ -17,8 +17,8 @@ TFogSet::TFogSet(Task *parent, int index) : Task(parent), field_0x2C(true) {
     field_0x28 = index;
     UnkSingleton_8000DCC0::Instance()->SetNearPlane(1.0f);
     UnkSingleton_8000DCC0::Instance()->SetFarPlane(30000.0f);
-    UnkManager_8003A840 *manager = UnkManager_8003A840::Instance();
-    manager->field_0x1809 = 0;
+    LandManager *manager = LandManager::Instance();
+    manager->m_fogEnabled = false;
 }
 
 TFogSet::~TFogSet() {
@@ -134,8 +134,8 @@ void TFogSet::Update(float) {
         RwRenderStateSet(rwRENDERSTATEFOGCOLOR, reinterpret_cast<void *>(std::uintptr_t(encoded)));
         RwRenderStateSet(rwRENDERSTATEFOGTYPE,
                          reinterpret_cast<void *>(std::uintptr_t(rwFOGTYPELINEAR)));
-        UnkManager_8003A840 *manager = UnkManager_8003A840::Instance();
-        manager->field_0x1809 = 1;
+        LandManager *manager = LandManager::Instance();
+        manager->m_fogEnabled = true;
         //! @bug Update and fn_8016A35C both copy the incoming low byte of r31.
         /* Matching workaround: the original never sets alpha. Clear it in portable builds at both
          * stores. Revisit if the original colour type is recovered. */
@@ -148,14 +148,14 @@ void TFogSet::Update(float) {
 #endif
         g_gameState.backgroundColor = globalColor;
     } else {
-        UnkManager_8003A840 *manager = UnkManager_8003A840::Instance();
-        manager->field_0x1809 = 0;
+        LandManager *manager = LandManager::Instance();
+        manager->m_fogEnabled = false;
     }
 }
 
 void TFogSet::fn_8016A3A4(u8 *active) {
-    TBlockManage *object = lbl_8051CE88[field_0x28];
-    if (object == 0) {
+    TBlockManage *blockManager = TBlockManage::s_instances[field_0x28];
+    if (blockManager == 0) {
         //! @bug The original returns without filling the buffer that Update reads.
         /* Matching workaround: the original branches straight to the epilogue. Treat all
          * records as inactive in portable builds. Revisit if the caller initialises active. */
@@ -172,11 +172,11 @@ void TFogSet::fn_8016A3A4(u8 *active) {
 #ifdef SHADOW_MATCHING
     u32 mask[4];
 #else
-    u32 mask[(0xA8 + 31) / 32];
+    u32 mask[(TBlockManage::BLOCK_MAX + 31) / 32];
 #endif
     memset(mask, 0, sizeof(mask));
-    for (int i = 0; i < 0xA8; i++) {
-        if (object->fn_8003AA30(i, TBlockManage::INSIDE_CURRENT_ROW)) {
+    for (int i = 0; i < TBlockManage::BLOCK_MAX; i++) {
+        if (blockManager->IsInside(i, TBlockManage::INSIDE_CURRENT_ROW)) {
             mask[i / 32] |= 1u << (i % 32);
         }
     }
@@ -195,8 +195,8 @@ void TFogSet::fn_8016A3A4(u8 *active) {
 }
 
 void TFogSet::fn_8016A35C() {
-    UnkManager_8003A840 *manager = UnkManager_8003A840::Instance();
-    manager->field_0x1809 = 0;
+    LandManager *manager = LandManager::Instance();
+    manager->m_fogEnabled = false;
     //! @bug As in Update, the original leaves the fourth byte unset.
     BackgroundColor globalColor;
     globalColor.blue = 0;

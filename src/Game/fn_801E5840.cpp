@@ -101,7 +101,7 @@
 #include "Game/CollisionResultPool.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/WaitInitialize.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_801A1FA0.h"
 #include "Game/fn_801B982C.h"
 #include "Game/fn_802C8308.h"
@@ -167,7 +167,7 @@ extern "C" void fn_801E59C4(void) {
     UnkHandleListPoolSingleton_80045AD0::Instance();
     UnkHandleTableSingleton_80045A00::Instance();
     InitManagerSingleton::Instance();
-    UnkManager_8003A840::Instance();
+    LandManager::Instance();
     TOneFileAsyncManagerSingleton::Instance();
     UnkObject_801E6488::Instance();
     UnkManager_80009548::Instance();

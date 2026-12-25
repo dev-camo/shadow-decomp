@@ -18,7 +18,7 @@
 #include "Game/fn_80015A7C.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_801F8040.h"
@@ -371,7 +371,7 @@ EggMecaCtrlUnit_DispCanopy::EggMecaCtrlUnit_DispCanopy(EggMecaVarParam *param, i
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
-        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
+        RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
         objRpClumpForAllAtomicsToSetRenderCallbackToUseLight(m_clump, 8);
@@ -417,7 +417,7 @@ EggMecaCtrlUnit_DispEggman::EggMecaCtrlUnit_DispEggman(EggMecaVarParam *param, i
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
-        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
+        RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
         objRpClumpForAllAtomicsToSetRenderCallbackToUseLight(m_clump, 8);
@@ -517,7 +517,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
-        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
+        RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         m_frame = static_cast<RwFrame *>(m_clump->object.parent);
         m_materialParam = new MaterialParam;
@@ -535,7 +535,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
         }
         if (m_auraClump != 0) {
             int index = fn_80169350(fn_80169364(m_auraClump));
-            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
+            RpWorld *world = LandManager::Instance()->GetWorld(index);
             SetClumpWorld(world, m_auraClump);
             m_auraFrame = static_cast<RwFrame *>(m_auraClump->object.parent);
             m_auraMaterialParam = new MaterialParam;
@@ -669,7 +669,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
     if (m_eggMecaParam->m_auraVisible) {
         if (!m_auraClumpVisible && m_auraClump != 0) {
             int index = fn_80169350(fn_80169364(m_auraClump));
-            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
+            RpWorld *world = LandManager::Instance()->GetWorld(index);
             SetClumpWorld(world, m_auraClump);
         }
         if (m_auraMaterialParam != 0) {
@@ -702,7 +702,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
             if (m_time >= m_eggMecaParam->m_params.ironBallFadeTime) {
                 m_time = m_eggMecaParam->m_params.ironBallFadeTime;
                 int index = fn_80169350(fn_80169364(m_clump));
-                RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
+                RpWorld *world = LandManager::Instance()->GetWorld(index);
                 SetClumpWorld(world, m_clump);
                 m_eggMecaParam->m_ironBallReady = 1;
             }
@@ -762,7 +762,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
         if (m_time < 0.0f) {
             m_time = 0.0f;
             m_eggMecaParam->m_ironBallState = STATE_HOLD;
-            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(fn_80169350(10));
+            RpWorld *world = LandManager::Instance()->GetWorld(fn_80169350(10));
             SetClumpWorld(world, m_clump);
             m_eggMecaParam->m_ironBallReady = 0;
         }
@@ -1396,7 +1396,7 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
     }
     if (m_clump != 0) {
         int index = fn_80169350(fn_80169364(m_clump));
-        RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
+        RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
         if (m_eggMecaParam->field_0x3C != 0) {
             m_motion = new Unk80015A7C(m_clump, m_eggMecaParam->field_0x3C);
@@ -1435,7 +1435,7 @@ bool EggMecaCtrlUnit_DispAura::Update(float arg) {
     if (m_eggMecaParam->m_auraVisible) {
         if (!m_visible && m_clump != 0) {
             int index = fn_80169350(fn_80169364(m_clump));
-            RpWorld *world = UnkManager_8003A840::Instance()->GetWorld(index);
+            RpWorld *world = LandManager::Instance()->GetWorld(index);
             SetClumpWorld(world, m_clump);
         }
         if (m_motion != 0) {

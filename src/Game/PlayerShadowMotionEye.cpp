@@ -8,7 +8,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/ClumpUtility.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_8040_vector_types.h"
 #include "rw/rpworld.h"
@@ -116,7 +116,7 @@ UnkMotionEyeBlink_800B6550::UnkMotionEyeBlink_800B6550(const boost::shared_ptr<P
             m_clumps[i] = 0;
         }
     }
-    UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
+    LandManager *worlds = LandManager::Instance();
     for (int i = 0; i < 5; i++) {
         if (m_clumps[i] != 0) {
             m_clumps[i] = RpClumpClone(m_clumps[i]);
@@ -229,7 +229,7 @@ void UnkMotionEyeImpl_800B623C::CollectObjects(std::vector<void *> &objects) {
 }
 
 void UnkMotionEyeImpl_800B623C::Show() {
-    UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
+    LandManager *worlds = LandManager::Instance();
     for (int i = 0; i < 2; i++) {
         if (m_eyeClumps[i] != 0) {
             int index = fn_80169350(fn_80169364(m_eyeClumps[i]));

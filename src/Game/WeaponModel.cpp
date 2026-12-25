@@ -12,7 +12,7 @@
 #include "Game/ClumpUtility.h"
 #include "Game/UpdateClumpUVAnim.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_80411714_resource_groups.h"
@@ -319,7 +319,7 @@ void UnkModel_8006465C::SetupParts(int resourceKey, const UnkWeaponModelDesc_800
     m_partCount = desc->partCount;
     m_parts.reset(new Part[m_partCount]);
     ResourceManager *resMgr = ResourceManager::Instance();
-    UnkManager_8003A840 *worldMgr = UnkManager_8003A840::Instance();
+    LandManager *worldMgr = LandManager::Instance();
     for (int i = 0; i < desc->partCount; ++i) {
         const UnkWeaponModelPart_8006465C *partDesc = &desc->parts[i];
         Part *part = &m_parts[i];

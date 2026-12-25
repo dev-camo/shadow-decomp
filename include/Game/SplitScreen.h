@@ -24,8 +24,8 @@ struct SplitScreen {
     /* 0x0C */ s32 screenType;
     /* The user whose part of the screen is being drawn, 0 or 1. */
     /* 0x10 */ s32 userId;
-    /* The stage's parameter MIPMAPK, which the stage manager stores here and in
-     * UnkManager_8003A840. */
+    /* The stage's parameter MIPMAPK, which the stage manager stores here and in the
+     * LandManager. */
     /* 0x14 */ float mipmapK;
 };
 CHECK_SIZEOF(SplitScreen, 0x18);

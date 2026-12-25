@@ -16,7 +16,7 @@
 #include "Game/fn_80015D68.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
-#include "Game/fn_8003A840.h"
+#include "Game/LandManager.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_8040_vector_types.h"
@@ -344,7 +344,7 @@ void UnkObject_8034808C::Show() {
  * RpClumpClone. */
 void UnkObject_8034808C::Load() {
     ResourceManager *manager = ResourceManager::Instance();
-    UnkManager_8003A840 *worlds = UnkManager_8003A840::Instance();
+    LandManager *worlds = LandManager::Instance();
     m_motion = stMtnCreatePlayWork(manager->GetBoneId(RESOURCE_VEHICLE, 5), 1);
     RpClump *clump = static_cast<RpClump *>(manager->GetData(RESOURCE_VEHICLE, 0x18));
     if (m_motion != 0 && clump != 0) {
