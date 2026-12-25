@@ -303,7 +303,7 @@ void PierrotBall::Update() {
     if (m_target) {
         fn_800CCE38(m_target.get(), center);
     }
-    m_model.fn_801A39E0(m_owner->fn_80181038()->fn_802CD614());
+    m_model.fn_801A39E0(m_owner->fn_80181038()->GetAlpha());
 }
 
 void PierrotBall::Explode() {
@@ -492,7 +492,7 @@ void EggPierrot::fn_801919C0() {
         {4, -1},
     };
     EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(s_modelParts, 1), boneId, motionId);
+        EnemyRender::Create(key, Unk801A35ACDescriptor(s_modelParts, 1), boneId, motionId);
 }
 
 void EggPierrot::fn_8019B3A0() {

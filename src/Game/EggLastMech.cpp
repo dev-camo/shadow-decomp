@@ -220,14 +220,14 @@ void EggLastMech::Update(float dt) {
     fn_804103E8(&m_position, &field_0x18, &field_0x24, speed, fn_8019FFE0());
     field_0x24.Clear();
 
-    m_model->fn_802CD728(m_position, m_rotation);
-    m_model->fn_802CD824(dt);
-    m_position = m_model->fn_802CD450();
-    m_model->fn_802CD7E8();
-    MaterialParam *parameters = m_model->fn_802CD5AC()->fn_801A3634(0);
-    m_model->fn_802CD5AC()->fn_801A35AC(*parameters, -1);
+    m_model->SetPose(m_position, m_rotation);
+    m_model->UpdateMotion(dt);
+    m_position = m_model->GetPosition();
+    m_model->UpdateModel();
+    MaterialParam *parameters = m_model->GetModel()->fn_801A3634(0);
+    m_model->GetModel()->fn_801A35AC(*parameters, -1);
     m_slotManager->Update();
-    fn_800CCE38(m_target.get(), m_model->fn_802CD508(kTargetFrame));
+    fn_800CCE38(m_target.get(), m_model->GetNodePosition(kTargetFrame));
     fn_800BE2DC(m_health / 150.0f);
     m_slotSelectedThisFrame = false;
 
@@ -332,14 +332,15 @@ static const Unk801A35ACEntry s_parts[8] = {
 void EggLastMech::InitModel() {
     unsigned int boneId = ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 0xF);
     u32 motionId = ResourceManager::Instance()->GetMotionId(RESOURCE_BOSS, 0x19);
-    m_model = fn_802CDB08(RESOURCE_BOSS, Unk801A35ACDescriptor(s_parts, 8), boneId, motionId);
+    m_model =
+        EnemyRender::Create(RESOURCE_BOSS, Unk801A35ACDescriptor(s_parts, 8), boneId, motionId);
     if (m_model) {
-        m_model->fn_802CD638(1.0f);
-        m_model->fn_802CD728(m_position, m_rotation);
-        m_model->fn_802CD588()->fn_801A4898(12, ST_MTN_BLEND_TYPE_TRANS, 0.0f);
-        m_model->fn_802CD824(0.0f);
-        m_model->fn_802CD7E8();
-        m_model->fn_802CD270(boost::function1<void, EnemyMotionEventArg &>(
+        m_model->SetAlpha(1.0f);
+        m_model->SetPose(m_position, m_rotation);
+        m_model->GetMotion()->fn_801A4898(12, ST_MTN_BLEND_TYPE_TRANS, 0.0f);
+        m_model->UpdateMotion(0.0f);
+        m_model->UpdateModel();
+        m_model->SetMotionEventCallback(boost::function1<void, EnemyMotionEventArg &>(
             boost::bind(&EggLastMech::OnMotionEvent, this, _1)));
     }
 }
@@ -355,7 +356,7 @@ void EggLastMech::InitCollision() {
     void *collision = fn_8019A890(RESOURCE_BOSS, 0x11);
     if (m_model && collision != 0) {
         m_probe = WorldSingleton::Instance()->fn_800C7F7C(GetWeakSelf(), collision,
-                                                          m_model->fn_802CD420(), 5, 0);
+                                                          m_model->GetPlayWork(), 5, 0);
         m_probe->SetField0x2C(1);
 
         boost::weak_ptr<CharaColliAttack> attackWeak =
@@ -441,7 +442,7 @@ void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
         fn_8034DE08(12, &m_position, -2);
         ChangeState(AIState::Event::Instance(), EVENT_HALF_HEALTH);
     } else {
-        fn_80336888(m_task, m_model->fn_802CD5AC()->fn_801A3634(0), 1.0f, 0.0f, 0.0f, 1.0f);
+        fn_80336888(m_task, m_model->GetModel()->fn_801A3634(0), 1.0f, 0.0f, 0.0f, 1.0f);
     }
 }
 
@@ -507,7 +508,7 @@ void EggLastMech::StopEffect(EffectMode mode) {
 }
 
 Unk801A4430 *EggLastMech::GetMotionControl() {
-    return m_model->fn_802CD588();
+    return m_model->GetMotion();
 }
 
 Matrix34 *EggLastMech::GetNodeMatrix(unsigned int nodeId) {
@@ -556,7 +557,7 @@ void EggLastMech::FireMissile(SlotSide side, int index) {
             lockon->fn_80061054(target);
             lockon->fn_80060F70();
 
-            Matrix34 *frame = m_model->fn_802CD560(s_shotFrames[index]);
+            Matrix34 *frame = m_model->GetNodeMatrix(s_shotFrames[index]);
             Vector3 position;
             fn_8040FAA0(&position, frame);
             Vector3 direction(0.0f, 0.0f, 1.0f);
@@ -581,7 +582,7 @@ void EggLastMech::SpawnBomb(SlotSide side) {
     if (side == SLOT_SIDE_BOSS) {
         velocity += field_0x18 * 0.5f;
     }
-    Vector3 position = m_model->fn_802CD508(kTargetFrame);
+    Vector3 position = m_model->GetNodePosition(kTargetFrame);
     UnkParams_80145B58 params(position, velocity, 10.0f, true);
     params.field_0x1C = 20.0f;
     fn_80209B58(TaskManager::Instance()->GetTaskRoot(14), 2, &params);

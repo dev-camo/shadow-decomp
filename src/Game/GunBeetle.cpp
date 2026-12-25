@@ -2,6 +2,7 @@
  * filename unknown. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/GunBeetle.h"
+#include "Game/EnemyRender.h"
 #include "Game/EnemyWeapon.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/Gadget.h"
@@ -216,7 +217,7 @@ void GunBeetleBase::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 9);
     u32 motionId = resources->GetMotionId(key, 12);
-    EnemyDispCommon::field_0x14 = fn_802CDB08(
+    EnemyDispCommon::field_0x14 = EnemyRender::Create(
         key, Unk801A35ACDescriptor(lbl_804C9CE8[m_setData.bodyType], 2), boneId, motionId);
 }
 

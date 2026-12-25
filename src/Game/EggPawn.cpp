@@ -12,6 +12,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TNumEdit.h"
 #include "Game/EggPawn.h"
+#include "Game/EnemyRender.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/EnemyShield.h"
 #include "Game/EnemyWeapon.h"
@@ -183,7 +184,7 @@ void EggPawnBase::fn_801919C0() {
     unsigned int boneId = resources->GetBoneId(key, 5);
     u32 motionId = resources->GetMotionId(key, 7);
     EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(lbl_805F4F48, 1), boneId, motionId);
+        EnemyRender::Create(key, Unk801A35ACDescriptor(lbl_805F4F48, 1), boneId, motionId);
 }
 
 boost::weak_ptr<EnemyShield> EggPawnBase::fn_8017D22C() {

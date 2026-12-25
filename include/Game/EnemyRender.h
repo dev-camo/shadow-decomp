@@ -13,12 +13,12 @@ class Unk801A4430;
 struct _stMtnPlayWork;
 
 /* Enemy model and motion wrapper (class name EnemyRender and inner EnemyRender::Impl from RTTI in
- * Game/EnemyRender.cpp). Owners hold it through the boost::shared_ptr returned by fn_802CD8E4 or
- * fn_802CDB08; the constructor and destructor are defined in Game/EnemyRender.cpp, where
+ * Game/EnemyRender.cpp). Owners hold it through the boost::shared_ptr returned by
+ * EnemyRender::Create; the constructor and destructor are defined in Game/EnemyRender.cpp, where
  * boost::checked_delete<EnemyRender> is instantiated.
  *
- * Member function names are placeholders unless noted; descriptions come from their bodies and
- * callers (EggLastMech, BkWingLargeAI, EnemyBaseAI). */
+ * Member function and member names are inferred from their bodies and callers (EggLastMech,
+ * BkWingLargeAI, EnemyBaseAI, EnemyDispCommon). */
 class EnemyRender {
   public:
     class Impl;
@@ -26,72 +26,73 @@ class EnemyRender {
     EnemyRender();
     ~EnemyRender();
 
-    /* Stores value in Impl::m_speedScale (0x38). */
-    void fn_802CD21C(float value);
-    /* Clears Impl::m_motion.m_callback. */
-    void fn_802CD228();
-    /* Installs the callback of the model's motion events. */
-    void fn_802CD270(const boost::function1<void, EnemyMotionEventArg &> &callback);
-    /* Returns Impl::m_motion.m_control. */
-    _stMtnPlayWork *fn_802CD420();
-    /* Returns the model's position from Unk801A4430::fn_801A46C0. */
-    Vector3 fn_802CD450();
-    /* Returns the vector from Unk801A4430::fn_801A469C. */
-    Vector3 fn_802CD4AC();
-    /* Returns the translation of frame frameId, or lbl_805E07A0 when fn_802CD560 returns null. */
-    Vector3 fn_802CD508(int frameId);
-    /* Returns the matrix of frame frameId from Unk801A4430::fn_801A46E4. */
-    Matrix34 *fn_802CD560(int frameId);
-    Unk801A4430 *fn_802CD588();
-    Unk801A35AC *fn_802CD5AC();
-    /* Calls Unk801A35AC::fn_801A3AA0. Declared const from scheduling alone: the original loads the
-     * Impl pointer before saving the link register (USA 0x802CD5D4), which MWCC does here only for
-     * a const method. */
-    void fn_802CD5CC() const;
-    /* Calls Unk801A35AC::fn_801A3AFC. Declared const from scheduling alone (USA 0x802CD5F8), as for
-     * fn_802CD5CC. */
-    void fn_802CD5F0() const;
-    /* Returns Impl::m_field34 (0x34). */
-    float fn_802CD614();
-    /* Stores arg0 in Impl::m_field34 (0x34). */
-    void fn_802CD638(float arg0);
-    /* Adds offset to the current motion position and applies it via Unk801A4430::fn_801A45E0. */
-    void fn_802CD668(const Vector3 &offset);
-    /* Calls Unk801A4430::fn_801A4898(motionId, ST_MTN_BLEND_TYPE_TRANS, blendFrames). */
-    void fn_802CD68C(unsigned short motionId, float blendFrames);
-    /* Calls Unk801A4430::fn_801A4584(rotation). */
-    void fn_802CD6B8(const UnkRotation3 &rotation);
-    /* Calls Unk801A4430::fn_801A4604(matrix). */
-    void fn_802CD6F0(const Matrix34 &matrix);
-    /* Places the model via Unk801A4430::fn_801A4640(position, rotation). */
-    void fn_802CD728(const Vector3 &position, const UnkRotation3 &rotation);
-    /* Places the model via Unk801A35AC::fn_801A367C(position, rotation). */
-    void fn_802CD768(const Vector3 &position, const UnkRotation3 &rotation);
-    /* Applies m_field34 and draws with transform via Unk801A35AC::fn_801A386C. */
-    void fn_802CD7A4(const Matrix34 *transform);
-    /* Applies m_field34 and draws via Unk801A35AC::fn_801A38E8. */
-    void fn_802CD7E8();
-    /* Advances the model's motion (dt is passed to Impl::fn_802CDEDC, which uses
-     * g_gameState.frameTime.characterTimeScale * m_speedScale). */
-    void fn_802CD824(float dt);
-    /* Initializes the model without motion control. */
-    void fn_802CD848(int key, const Unk801A35ACDescriptor &parts);
-    /* Initializes the model and, when boneId is non-zero, its motion control. */
-    void fn_802CD870(int key, const Unk801A35ACDescriptor &parts, unsigned int boneId,
-                     unsigned int firstMotionId);
+    /* Creates an EnemyRender from resource key and parts without motion control (name inferred). */
+    static boost::shared_ptr<EnemyRender> Create(int key, const Unk801A35ACDescriptor &parts);
+    /* Creates an EnemyRender from resource key, parts and motion ids (name inferred). */
+    static boost::shared_ptr<EnemyRender> Create(int key, const Unk801A35ACDescriptor &parts,
+                                                 unsigned int boneId, unsigned int firstMotionId);
 
-    /* 0x00 */ boost::shared_ptr<Impl> field_0x0;
+    /* Stores value in Impl::m_speedScale (0x38). */
+    void SetSpeedScale(float value);
+    /* Clears Impl::m_motion.m_callback. */
+    void ClearMotionEventCallback();
+    /* Installs the callback of the model's motion events. */
+    void SetMotionEventCallback(const boost::function1<void, EnemyMotionEventArg &> &callback);
+    /* Returns Impl::m_motion.m_control. */
+    _stMtnPlayWork *GetPlayWork();
+    /* Returns the model's position from Unk801A4430::fn_801A46C0 (stMtnGetPosition). */
+    Vector3 GetPosition();
+    /* Returns the motion movement vector from Unk801A4430::fn_801A469C (stMtnGetMovement). */
+    Vector3 GetMovement();
+    /* Returns the translation of node nodeId, or lbl_805E07A0 when GetNodeMatrix returns null. */
+    Vector3 GetNodePosition(int nodeId);
+    /* Returns the matrix of node nodeId from Unk801A4430::fn_801A46E4. */
+    Matrix34 *GetNodeMatrix(int nodeId);
+    Unk801A4430 *GetMotion();
+    Unk801A35AC *GetModel();
+    /* Hides all model items via Unk801A35AC::fn_801A3AA0. Declared const from scheduling alone:
+     * the original loads m_impl before saving the link register (USA 0x802CD5D4), which MWCC does
+     * here only for a const method. */
+    void Hide() const;
+    /* Shows all model items via Unk801A35AC::fn_801A3AFC. Declared const from scheduling alone
+     * (USA 0x802CD5F8), as for Hide. */
+    void Show() const;
+    /* Returns Impl::m_alpha (0x34). */
+    float GetAlpha();
+    /* Stores alpha in Impl::m_alpha (0x34). */
+    void SetAlpha(float alpha);
+    /* Translates the motion to position (computes position - currentPos and passes the delta to
+     * Unk801A4430::fn_801A45E0 / stMtnTranslate). */
+    void SetPosition(const Vector3 &position);
+    /* Calls Unk801A4430::fn_801A4898(motionId, ST_MTN_BLEND_TYPE_TRANS, blendFrames). */
+    void PlayMotion(unsigned short motionId, float blendFrames);
+    /* Calls Unk801A4430::fn_801A4584(rotation). */
+    void SetRotation(const UnkRotation3 &rotation);
+    /* Calls Unk801A4430::fn_801A4604(matrix). */
+    void SetMatrix(const Matrix34 &matrix);
+    /* Places the model via Unk801A4430::fn_801A4640(position, rotation). */
+    void SetPose(const Vector3 &position, const UnkRotation3 &rotation);
+    /* Places the model via Unk801A35AC::fn_801A367C(position, rotation). */
+    void SetModelPose(const Vector3 &position, const UnkRotation3 &rotation);
+    /* Applies m_alpha and updates item frames with transform via Unk801A35AC::fn_801A386C. */
+    void UpdateModel(const Matrix34 *transform);
+    /* Applies m_alpha and updates item frames via Unk801A35AC::fn_801A38E8. */
+    void UpdateModel();
+    /* Advances the model's motion (dt is passed to Impl::UpdateMotion, which uses
+     * g_gameState.frameTime.characterTimeScale * m_speedScale). */
+    void UpdateMotion(float dt);
+    /* Initializes the model without motion control. */
+    void Init(int key, const Unk801A35ACDescriptor &parts);
+    /* Initializes the model and, when boneId is non-zero, its motion control. */
+    void Init(int key, const Unk801A35ACDescriptor &parts, unsigned int boneId,
+              unsigned int firstMotionId);
+
+    /* 0x00 */ boost::shared_ptr<Impl> m_impl;
 
   private:
     EnemyRender(const EnemyRender &);
     EnemyRender &operator=(const EnemyRender &);
 };
 CHECK_SIZEOF(EnemyRender, 0x8);
-
-extern "C" {
-boost::shared_ptr<EnemyRender> fn_802CD8E4(int key, const Unk801A35ACDescriptor &parts);
-boost::shared_ptr<EnemyRender> fn_802CDB08(int key, const Unk801A35ACDescriptor &parts,
-                                           unsigned int boneId, unsigned int firstMotionId);
-}
 
 #endif

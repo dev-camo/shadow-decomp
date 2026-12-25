@@ -245,7 +245,7 @@ BkSoldierBase::~BkSoldierBase() {
         field_0x354 = 0;
     }
     if (EnemyDispCommon::field_0x14) {
-        _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
+        _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->GetPlayWork();
         if (motion != 0) {
             stMtnSetNodeCallback(motion, 21, 0, 0);
         }
@@ -424,8 +424,8 @@ void BkSoldierBase::fn_801919C0() {
     unsigned int boneId = resources->GetBoneId(key, 6);
     u32 motionId = resources->GetMotionId(key, 8);
     EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(lbl_805F5250, 1), boneId, motionId);
-    _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->fn_802CD420();
+        EnemyRender::Create(key, Unk801A35ACDescriptor(lbl_805F5250, 1), boneId, motionId);
+    _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->GetPlayWork();
     if (motion != 0) {
         stMtnSetNodeCallback(motion, 21, fn_8018F630, this);
     }

@@ -402,10 +402,10 @@ void BkLarva::fn_8018A6D0(CharCommand &command) {
         ResourceManager *resources = ResourceManager::Instance();
         unsigned int boneId = resources->GetBoneId(RESOURCE_BK_LARVA, 4);
         u32 motionId = resources->GetMotionId(RESOURCE_BK_LARVA, 5);
-        boost::shared_ptr<EnemyRender> model = fn_802CDB08(
+        boost::shared_ptr<EnemyRender> model = EnemyRender::Create(
             RESOURCE_BK_LARVA, Unk801A35ACDescriptor(s_vacuumModelParts, 1), boneId, motionId);
         if (model) {
-            model->fn_802CD68C(1, 30.0f);
+            model->PlayMotion(1, 30.0f);
             fn_8028CFC4(&vacuum, model, &m_charInfo->m_position, &m_charInfo->m_rotation, true);
         }
         unsigned int flags = 1;

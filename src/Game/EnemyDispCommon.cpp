@@ -41,9 +41,9 @@ EnemyDispCommon::~EnemyDispCommon() {}
 
 void EnemyDispCommon::fn_8019B404(const Vector3 &position, UnkRotation3 rotation) {
     if (field_0x14) {
-        field_0x14->fn_802CD728(position, rotation);
-        field_0x14->fn_802CD824(1.0f);
-        field_0x14->fn_802CD7E8();
+        field_0x14->SetPose(position, rotation);
+        field_0x14->UpdateMotion(1.0f);
+        field_0x14->UpdateModel();
     }
 }
 
@@ -56,11 +56,11 @@ void EnemyDispCommon::fn_8019B3A0() {
     ResourceManager::Instance();
     fn_801919C0();
     if (field_0x14) {
-        field_0x14->fn_802CD728(*fn_8017C690(m_enemy), *fn_8017C684(m_enemy));
-        field_0x14->fn_802CD824(0.0f);
-        field_0x14->fn_802CD5CC();
-        field_0x14->fn_802CD638(m_enemy->field_0xEC);
-        field_0x14->fn_802CD270(boost::function1<void, EnemyMotionEventArg &>(
+        field_0x14->SetPose(*fn_8017C690(m_enemy), *fn_8017C684(m_enemy));
+        field_0x14->UpdateMotion(0.0f);
+        field_0x14->Hide();
+        field_0x14->SetAlpha(m_enemy->field_0xEC);
+        field_0x14->SetMotionEventCallback(boost::function1<void, EnemyMotionEventArg &>(
             boost::bind(&EnemyDispCommon::fn_8019B408, this, _1)));
     }
     field_0x24 = fn_800BED6C();
@@ -160,8 +160,8 @@ void EnemyDispCommon::fn_801A102C() {
 
 void EnemyDispCommon::fn_8019B3A4(float dt) {
     if (field_0x14) {
-        field_0x14->fn_802CD728(*fn_8017C690(m_enemy), *fn_8017C684(m_enemy));
-        field_0x14->fn_802CD824(dt);
+        field_0x14->SetPose(*fn_8017C690(m_enemy), *fn_8017C684(m_enemy));
+        field_0x14->UpdateMotion(dt);
     }
 }
 
@@ -183,9 +183,9 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
         } else {
             field_0x1C = 0.0f;
         }
-        field_0x14->fn_802CD638(m_enemy->field_0xEC);
+        field_0x14->SetAlpha(m_enemy->field_0xEC);
 
-        // fn_802CD5CC hides the model (its atomics lose rpATOMICRENDER) and fn_802CD5F0 shows it
+        // Hide clears rpATOMICRENDER on the model's atomics and Show sets it
         // again; field_0x20 records that the model is hidden.
         bool hidden = false;
         if (m_enemy->m_status->fn_8017B728()) {
@@ -197,20 +197,20 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
         if (hidden) {
             if (!field_0x20) {
                 field_0x20 = true;
-                field_0x14->fn_802CD5CC();
+                field_0x14->Hide();
             }
         } else if (field_0x20) {
             field_0x20 = false;
-            field_0x14->fn_802CD5F0();
+            field_0x14->Show();
         }
 
-        field_0x14->fn_802CD668(offset);
-        field_0x14->fn_802CD6B8(*fn_8017C684(m_enemy));
+        field_0x14->SetPosition(offset);
+        field_0x14->SetRotation(*fn_8017C684(m_enemy));
         const Matrix34 *transform = fn_8019B3AC();
         if (transform) {
-            field_0x14->fn_802CD7A4(transform);
+            field_0x14->UpdateModel(transform);
         } else {
-            field_0x14->fn_802CD7E8();
+            field_0x14->UpdateModel();
         }
         fn_801A102C();
         fn_801A128C();
@@ -219,16 +219,16 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
 }
 
 Unk801A4430 *EnemyDispCommon::fn_8017CC74() {
-    return field_0x14->fn_802CD588();
+    return field_0x14->GetMotion();
 }
 
 Unk801A35AC *EnemyDispCommon::fn_8019B3B4() {
-    return field_0x14->fn_802CD5AC();
+    return field_0x14->GetModel();
 }
 
 Matrix34 *EnemyDispCommon::fn_8019448C(unsigned int frameId) {
     if (field_0x14) {
-        return field_0x14->fn_802CD560(frameId);
+        return field_0x14->GetNodeMatrix(frameId);
     }
     return 0;
 }
@@ -238,7 +238,7 @@ Matrix34 *EnemyDispCommon::fn_8019448C(unsigned int frameId) {
 Vector3 EnemyDispCommon::fn_8019B3BC() {
     if (field_0x21 && field_0x14) {
         Vector3 result;
-        result = field_0x14->fn_802CD4AC() * field_0x3C;
+        result = field_0x14->GetMovement() * field_0x3C;
         return result;
     }
     return lbl_805E07A0;
@@ -255,7 +255,7 @@ float EnemyDispCommon::fn_8019B3FC() {
 Vector3 EnemyDispCommon::fn_8019B3DC() {
     if (field_0x14) {
         Vector3 result;
-        result = field_0x14->fn_802CD450();
+        result = field_0x14->GetPosition();
         return result;
     }
     return lbl_805E07A0;
@@ -264,7 +264,7 @@ Vector3 EnemyDispCommon::fn_8019B3DC() {
 void EnemyDispCommon::fn_8017F234(bool flag) {
     field_0x21 = flag;
     if (field_0x14) {
-        field_0x14->fn_802CD588()->fn_801A44DC(!flag);
+        field_0x14->GetMotion()->fn_801A44DC(!flag);
     }
 }
 

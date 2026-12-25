@@ -178,7 +178,7 @@ void BkGiant::fn_801919C0() {
     unsigned int boneId = resources->GetBoneId(key, 4);
     unsigned int motionId = resources->GetMotionId(key, 6);
     EnemyDispCommon::field_0x14 =
-        fn_802CDB08(key, Unk801A35ACDescriptor(s_modelParts, 1), boneId, motionId);
+        EnemyRender::Create(key, Unk801A35ACDescriptor(s_modelParts, 1), boneId, motionId);
 }
 
 void BkGiant::fn_8019B3A0() {

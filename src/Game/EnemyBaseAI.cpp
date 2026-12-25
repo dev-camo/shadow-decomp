@@ -460,13 +460,13 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
         boost::shared_ptr<EnemyRender> model = m_enemy->m_display->fn_80181038();
         if (model.get() != 0) {
-            model->fn_802CD228();
-            model->fn_802CD5AC()->fn_801A3A44();
+            model->ClearMotionEventCallback();
+            model->GetModel()->fn_801A3A44();
             if (fn_801A61E4(m_enemy->GetKind()) != 0) {
-                model->fn_802CD68C(fn_801A61E4(m_enemy->GetKind()), 30.0f);
-                model->fn_802CD588()->fn_801A4548(true);
-                model->fn_802CD5F0();
-                RwFrame *frame = model->fn_802CD5AC()->fn_801A3750();
+                model->PlayMotion(fn_801A61E4(m_enemy->GetKind()), 30.0f);
+                model->GetMotion()->fn_801A4548(true);
+                model->Show();
+                RwFrame *frame = model->GetModel()->fn_801A3750();
                 if (frame != 0) {
                     RwFrameUpdateObjects(frame);
                 }

@@ -32,7 +32,7 @@ class Unk801A4430 {
     void fn_801A4AF0();
     void fn_801A4B30(unsigned int boneId, unsigned int firstMotionId, int arg);
     /* Returns m_control. Matching workaround: an inferred inline member (name inferred), of which
-     * no copy is known. EnemyRender::fn_802CD420 calls the two functions that yield the object (USA
+     * no copy is known. EnemyRender::GetPlayWork calls the two functions that yield the object (USA
      * (GUPE8P) 0x802CD42C and 0x802CD430; 0x5B4148 and 0x5B4150 in the PS2 release, SLUS-21261),
      * which the compiler leaves as calls only in the object expression or an argument of an inline
      * function's call that is a whole statement. Revisit when a release with a copy turns up. */
