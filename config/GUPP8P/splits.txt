@@ -5236,7 +5236,7 @@ Game/AdvBase.cpp:
 	.data       start:0x80558778 end:0x80558790
 	.sdata      start:0x805ECE98 end:0x805ECEA0
 
-Game/UnkObject_802B585C.cpp:
+Game/CsdProjectCache.cpp:
 	.text       start:0x802B5640 end:0x802B65C4
 	.rodata     start:0x804FF080 end:0x804FF0E8
 
@@ -5249,7 +5249,7 @@ Game/AdvFolder.cpp:
 	.sbss       start:0x805F15A8 end:0x805F15B0
 	.sdata2     start:0x805F9A38 end:0x805F9A48
 
-Game/UnkObject_802B7534.cpp:
+Game/AdvModeManager.cpp:
 	.text       start:0x802B687C end:0x802B80CC
 	.rodata     start:0x804FF100 end:0x804FF6F8
 	.data       start:0x805587D0 end:0x80558940

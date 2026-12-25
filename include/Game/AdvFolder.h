@@ -7,7 +7,7 @@
 namespace AdvReal {
 
 /* AdvReal::AdvFolder (class name from RTTI and m_name): the task that runs the advertise-mode
- * phases through UnkObject_802B7534. Advertise creates it. */
+ * phases through AdvModeManager. Advertise creates it. */
 class AdvFolder : public Task {
   public:
     /* Prepares the shared advertise resources, requests the first advertise mode for the current

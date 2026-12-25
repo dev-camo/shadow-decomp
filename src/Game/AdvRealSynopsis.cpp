@@ -15,8 +15,8 @@
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_801E59B8.h"
-#include "Game/UnkObject_802B585C.h"
-#include "Game/UnkObject_802B7534.h"
+#include "Game/CsdProjectCache.h"
+#include "Game/AdvModeManager.h"
 #include "Game/UnkObject_802BF214.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_802062FC.h"
@@ -507,8 +507,8 @@ bool Phase::phaseImpl::UnkSlot1() {
 
     if (m_state == 2) {
         fn_803416C4();
-        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            UnkObject_802B7534::MODE_NONE);
+        Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+            AdvModeManager::MODE_NONE);
         return false;
     }
     m_busy = m_tours.fn_8003CDF4();
@@ -572,8 +572,8 @@ void Phase::phaseImpl::fn_80341908() {
     case 3:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
             fn_803416C4();
-            Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                ->fn_802B7528(UnkObject_802B7534::MODE_NONE);
+            Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+                AdvModeManager::MODE_NONE);
         }
         break;
     }
@@ -583,7 +583,7 @@ void Phase::phaseImpl::fn_80341908() {
 }
 
 bool Phase::phaseImpl::UnkSlot2() {
-    if (!Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5434(
+    if (!Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
             m_project)) {
         return false;
     }
@@ -599,8 +599,7 @@ bool Phase::phaseImpl::UnkSlot2() {
  * succeeded. */
 bool Phase::phaseImpl::fn_8034172C() {
     m_project =
-        Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5504(
-            s_projectName);
+        Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
     if (m_project != NULL) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         if (scenes != lbl_805EE114 && m_tours.fn_8003CEF8(scenes, s_sceneNames, 3)) {

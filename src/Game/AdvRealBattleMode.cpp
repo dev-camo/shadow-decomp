@@ -11,11 +11,11 @@
 #include "Game/UnkCharacterId.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkMenuSettings_802B9EBC.h"
+#include "Game/MenuSettings.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/UnkObject_80051734.h"
-#include "Game/UnkObject_802B585C.h"
-#include "Game/UnkObject_802B7534.h"
+#include "Game/CsdProjectCache.h"
+#include "Game/AdvModeManager.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_802062FC.h"
 #include "Game/MenuInput.h"
@@ -42,7 +42,7 @@ struct UnkBattleValues_802C4154 {
     /* 0x8 */ int field_0x8;
 };
 CHECK_SIZEOF(UnkBattleValues_802C4154, 0xC);
-CHECK_SIZEOF(UnkMenuSettings_802B9EBC<UnkBattleValues_802C4154>, 0x20);
+CHECK_SIZEOF(MenuSettings<UnkBattleValues_802C4154>, 0x20);
 
 class Phase::phaseImpl {
   public:
@@ -65,10 +65,10 @@ class Phase::phaseImpl {
     /* 0x00 */ int m_state;
     /* 0x04 */ int field_0x4;
     /* 0x08 */ int m_step;
-    /* 0x0C */ UnkMenuSettings_802B9EBC<UnkBattleValues_802C4154> m_settings;
+    /* 0x0C */ MenuSettings<UnkBattleValues_802C4154> m_settings;
     /* 0x2C */ Chao::CSD::CProject *m_project;
     /* 0x30 */ u8 field_0x30[0x34 - 0x30];
-    /* The advertise mode that UnkObject_802B7534 switches to when the menu is left. */
+    /* The advertise mode that AdvModeManager switches to when the menu is left. */
     /* 0x34 */ int field_0x34;
     /* The last player whose box is marked as taken (meaning inferred from fn_802C1028). */
     /* 0x38 */ int field_0x38;
@@ -97,7 +97,7 @@ Phase::phaseImpl::phaseImpl() : m_state(0) {
 Phase::phaseImpl::~phaseImpl() {
     Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
         ->fn_802C839C(0);
-    if (Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5434(
+    if (Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
             m_project)) {
         m_project->RemoveAllScenes();
         m_project->Update();
@@ -121,7 +121,7 @@ bool Phase::phaseImpl::UnkSlot1() {
         result = fn_802C1B24();
         break;
     }
-    if (Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5434(
+    if (Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
             m_project)) {
         m_project->Update();
     }
@@ -130,7 +130,7 @@ bool Phase::phaseImpl::UnkSlot1() {
 
 /* Draws the project; returns true. */
 bool Phase::phaseImpl::UnkSlot2() {
-    if (Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5434(
+    if (Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
             m_project)) {
         m_project->Draw();
     }
@@ -151,8 +151,7 @@ void Phase::phaseImpl::fn_802C3F3C(int state, bool restart) {
 /* Loads the project; false when it is not loaded. The scene list it fetches is released unused. */
 bool Phase::phaseImpl::fn_802C3EBC() {
     m_project =
-        Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5504(
-            s_projectName);
+        Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
     if (m_project != NULL) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         return true;
@@ -328,7 +327,7 @@ bool Phase::phaseImpl::fn_802C2238() {
             m_step = 2;
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             AudioManager::Instance()->Play(0xE004, 0, NULL);
-            field_0x34 = UnkObject_802B7534::MODE_TITLE;
+            field_0x34 = AdvModeManager::MODE_TITLE;
             fn_802C3F3C(3, true);
         } else if (fn_802C1A14(&m_settings.Get().cursor[0], 4)) {
             AudioManager::Instance()->Play(0xE002, 0, NULL);
@@ -520,7 +519,7 @@ bool Phase::phaseImpl::fn_802C1BA0() {
                 fn_802C0F94();
             }
             m_settings.m_returnState = m_state;
-            field_0x34 = UnkObject_802B7534::MODE_NONE;
+            field_0x34 = AdvModeManager::MODE_NONE;
             fn_802C3F3C(3, true);
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4) ||
                    IsMenuButtonPressed(MENU_BUTTON_CANCEL, 5)) {
@@ -563,8 +562,8 @@ bool Phase::phaseImpl::fn_802C1B24() {
         break;
     case 1:
         if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
-            Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                ->fn_802B7528(field_0x34);
+            Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+                field_0x34);
         }
         break;
     }

@@ -22,11 +22,11 @@
 #include "Game/AudioManager.h"
 #include "Game/TPjsSceneTour.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/UnkMenuSettings_802B9EBC.h"
+#include "Game/MenuSettings.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_801AC1B4.h"
-#include "Game/UnkObject_802B585C.h"
-#include "Game/UnkObject_802B7534.h"
+#include "Game/CsdProjectCache.h"
+#include "Game/AdvModeManager.h"
 #include "Game/fn_802C8308.h"
 #include "boost/shared_ptr.hpp"
 #include <cstdio>
@@ -54,8 +54,8 @@ struct UnkSelectValues_802C7FC0 {
 };
 CHECK_SIZEOF(UnkSelectValues_802C7FC0, 0x14);
 
-static UnkMenuSettings_802B9EBC<UnkSelectValues_802C7FC0> s_settings;
-CHECK_SIZEOF(UnkMenuSettings_802B9EBC<UnkSelectValues_802C7FC0>, 0x30);
+static MenuSettings<UnkSelectValues_802C7FC0> s_settings;
+CHECK_SIZEOF(MenuSettings<UnkSelectValues_802C7FC0>, 0x30);
 
 static const char *s_projectName = "csdFiles/SelectMode";
 
@@ -950,8 +950,8 @@ void Phase::phaseImpl::fn_802C485C() {
 /* State 2: leaves the menu once no tour runs. */
 void Phase::phaseImpl::fn_802C4828() {
     if (!m_busy) {
-        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            UnkObject_802B7534::MODE_TITLE);
+        Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+            AdvModeManager::MODE_TITLE);
     }
 }
 
@@ -960,15 +960,15 @@ void Phase::phaseImpl::fn_802C47E8() {
     if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
         Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
             ->fn_802C839C(0);
-        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            UnkObject_802B7534::MODE_NONE);
+        Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+            AdvModeManager::MODE_NONE);
     }
 }
 
 /* Draws the scene tours once the textures are loaded; false while they are not. field_0x30 counts
  * frames while no tour runs, and after more than 10 of them fn_802C485C runs. */
 bool Phase::phaseImpl::UnkSlot2() {
-    if (!Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5434(
+    if (!Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Contains(
             m_project)) {
         return false;
     }
@@ -989,10 +989,9 @@ bool Phase::phaseImpl::UnkSlot2() {
 
 /* Loads the project and creates the scene tours; false when the project is not loaded. */
 bool Phase::phaseImpl::fn_802C4628() {
-    Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B57FC();
+    Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->ReleaseAll();
     m_project =
-        Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5504(
-            s_projectName);
+        Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
     if (m_project != NULL) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
         m_tours.fn_8003CEF8(scenes, s_tourNames, 3);

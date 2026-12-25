@@ -11,7 +11,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkManager_80117514.h"
-#include "Game/UnkObject_802B7534.h"
+#include "Game/AdvModeManager.h"
 #include "Game/UnkObject_802BE4C0.h"
 #include "Game/UnkObject_802BF214.h"
 #include "Game/UnkObject_802E472C.h"
@@ -89,14 +89,14 @@ bool Phase::phaseImpl::UnkSlot1() {
             if (fn_802E5810(Singleton<UnkManager_80117514,
                                       CreateStatic<UnkManager_80117514> >::Instance()) &&
                 fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
-                Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()
-                    ->fn_802B7528(UnkObject_802B7534::MODE_LOGO);
+                Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+                    AdvModeManager::MODE_LOGO);
             }
             break;
         }
     } else {
-        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            UnkObject_802B7534::MODE_LOGO);
+        Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+            AdvModeManager::MODE_LOGO);
     }
     return true;
 }

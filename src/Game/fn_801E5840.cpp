@@ -80,8 +80,8 @@
 #include "Game/UnkObject_801E29CC.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/UnkObject_801E68A4.h"
-#include "Game/UnkObject_802B585C.h"
-#include "Game/UnkObject_802B7534.h"
+#include "Game/CsdProjectCache.h"
+#include "Game/AdvModeManager.h"
 #include "Game/UnkObject_802BE4C0.h"
 #include "Game/UnkObject_802BF214.h"
 #include "Game/UnkObject_802E4908.h"
@@ -196,8 +196,8 @@ extern "C" void fn_801E59C4(void) {
     UnkTargetManager_80060058::Instance();
     TaskManager::Instance();
     UnkRegistry_8010A458::Instance();
-    Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance();
-    Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance();
+    Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance();
+    Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance();
     Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance();
     Singleton<UnkHolder_802C8390, CreateStatic<UnkHolder_802C8390> >::Instance();
     Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance();

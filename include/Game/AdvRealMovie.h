@@ -18,12 +18,12 @@ class Phase : public AdvBase {
     class phaseImpl;
 
     /* Constructs the opening-movie phase and allocates its 0x4-byte phaseImpl (which resets
-     * state to 0, notifies UnkObject_802B585C via fn_802B57FC, starts fade-in via
-     * fn_80173834(0.0f, 0), and selects BGM 0 on UnkBgmSelector_802C8460). UnkSlot1() and
-     * UnkSlot2() require m_impl to be non-null. */
+     * state to 0, releases the cached CSD projects via CsdProjectCache::ReleaseAll, starts
+     * fade-in via fn_80173834(0.0f, 0), and selects BGM 0 on UnkBgmSelector_802C8460). UnkSlot1()
+     * and UnkSlot2() require m_impl to be non-null. */
     Phase();
     virtual ~Phase();
-    /* Requests MODE_TITLE through UnkObject_802B7534::fn_802B7528 on every call while phaseImpl is
+    /* Requests MODE_TITLE through AdvModeManager::RequestMode on every call while phaseImpl is
      * in state 2, leaving the state unchanged (requires m_impl non-null). Always returns true. */
     virtual bool UnkSlot1();
     /* Advances opening-movie ("Op.sfd") playback (always returns 1; requires m_impl non-null):

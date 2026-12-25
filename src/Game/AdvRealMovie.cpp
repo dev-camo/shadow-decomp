@@ -5,8 +5,8 @@
 #include "Game/TMovieManager.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkObject_800BB74C.h"
-#include "Game/UnkObject_802B585C.h"
-#include "Game/UnkObject_802B7534.h"
+#include "Game/CsdProjectCache.h"
+#include "Game/AdvModeManager.h"
 #include "Game/MenuInput.h"
 #include "Game/fn_802C8308.h"
 #include <dolphin/types.h>
@@ -32,7 +32,7 @@ CHECK_SIZEOF(Phase::phaseImpl, 0x4);
 Phase::phaseImpl::~phaseImpl() {}
 
 Phase::phaseImpl::phaseImpl() : m_state(0) {
-    Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B57FC();
+    Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->ReleaseAll();
     fn_80173834(0.0f, 0);
     Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
         ->fn_802C839C(0);
@@ -40,8 +40,8 @@ Phase::phaseImpl::phaseImpl() : m_state(0) {
 
 bool Phase::phaseImpl::UnkSlot1() {
     if (m_state == 2) {
-        Singleton<UnkObject_802B7534, CreateStatic<UnkObject_802B7534> >::Instance()->fn_802B7528(
-            UnkObject_802B7534::MODE_TITLE);
+        Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
+            AdvModeManager::MODE_TITLE);
     }
     return true;
 }
