@@ -15,7 +15,7 @@ static asm void _rwDlV3dInterp(register void *dst, register const RwV3d *start,
  * *outSize.
  * The compiler expanded this function and the next one in _rxGCInstanceMorphUpdate. The debug build
  * has both as functions of their own, with these names, parameters and variables. */
-static inline void _rwDlV3dInterpPosGQRSetup(RpGameCubeVtxFmt *fmt, RwUInt32 *outSize) {
+static void _rwDlV3dInterpPosGQRSetup(RpGameCubeVtxFmt *fmt, RwUInt32 *outSize) {
     /* GX component type to paired-single quantization type, and the component sizes */
     static RwUInt8 vtxFmtTypeConvTable[5] = {4, 6, 5, 7, 0};
     static RwUInt8 vtxFmtSizeConvTable[5] = {1, 1, 2, 2, 4};
@@ -33,8 +33,7 @@ static inline void _rwDlV3dInterpPosGQRSetup(RpGameCubeVtxFmt *fmt, RwUInt32 *ou
 /* Sets the GQR6 store setting for normals in a vertex format (the quantization type of its normals,
  * and their scale in bits 8-13), or for floats without a format. Stores the component size in
  * *outSize and the size of what follows each normal in *outSkip. */
-static inline void _rwDlV3dInterpNormGQRSetup(RpGameCubeVtxFmt *fmt, RwUInt32 *outSize,
-                                              RwInt32 *outSkip) {
+static void _rwDlV3dInterpNormGQRSetup(RpGameCubeVtxFmt *fmt, RwUInt32 *outSize, RwInt32 *outSkip) {
     register RwUInt32 gqr = 0;
 
     if (fmt != NULL) {

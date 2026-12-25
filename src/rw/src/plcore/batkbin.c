@@ -2,8 +2,8 @@
 #include "rw/rwcore.h"
 
 /* The registry entry of a plugin, or NULL */
-static inline RwPluginRegEntry *PluginRegistryFindEntry(const RwPluginRegistry *registry,
-                                                        RwUInt32 pluginID) {
+static RwPluginRegEntry *PluginRegistryFindEntry(const RwPluginRegistry *registry,
+                                                 RwUInt32 pluginID) {
     RwPluginRegEntry *entry = registry->firstRegEntry;
 
     while (entry != NULL) {

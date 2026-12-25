@@ -17,7 +17,7 @@
 
 /* Takes a new entry from the heap's free block table, growing the table when it is full; NULL if
  * it cannot grow */
-static inline rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap) {
+static rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap) {
     rxHeapFreeBlock *freeBlocks = heap->freeBlocks;
     RwUInt32 entriesUsed = heap->entriesUsed;
 
@@ -53,11 +53,33 @@ static inline rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap) {
     return freeBlocks;
 }
 
+/* Allocates a superblock of size bytes; its descriptor sits before its aligned start */
+static rxHeapSuperBlockDescriptor *HeapSuperBlockCreate(RwUInt32 size) {
+    rxHeapSuperBlockDescriptor *superBlock =
+        RwMalloc(size + sizeof(rxHeapSuperBlockDescriptor) + rxHEAPSUPERBLOCKALIGNMENT - 1,
+                 rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL | rwID_PIPEMODULE);
+
+    if (superBlock != NULL) {
+        superBlock->start = (void *)(((RwUInt32)superBlock + sizeof(rxHeapSuperBlockDescriptor) +
+                                      rxHEAPSUPERBLOCKALIGNMENT - 1) &
+                                     ~(rxHEAPSUPERBLOCKALIGNMENT - 1));
+        superBlock->size = size;
+        superBlock->next = NULL;
+    }
+    return superBlock;
+}
+
+/* Frees a superblock, whose descriptor is at the start of its memory */
+static void HeapSuperBlockDestroy(rxHeapSuperBlockDescriptor *superBlock) {
+    if (superBlock != NULL) {
+        RwFree(superBlock);
+    }
+}
+
 /* Makes a superblock one free block between an empty header at its start and one at its end,
  * and chains it after the previous superblock's end header */
-static inline RwBool HeapSuperBlockReset(RxHeap *superBlock,
-                                         rxHeapSuperBlockDescriptor *attach2SuperBlock,
-                                         rxHeapSuperBlockDescriptor *heap) {
+static RwBool HeapSuperBlockReset(RxHeap *superBlock, rxHeapSuperBlockDescriptor *attach2SuperBlock,
+                                  rxHeapSuperBlockDescriptor *heap) {
     rxHeapFreeBlock *freeEntry = HeapFreeBlocksNewEntry(superBlock);
 
     if (freeEntry != NULL) {
@@ -177,13 +199,6 @@ RwBool _rxHeapReset(RxHeap *heap) {
     return TRUE;
 }
 
-/* Frees a superblock, whose descriptor is at the start of its memory */
-static inline void HeapSuperBlockDestroy(rxHeapSuperBlockDescriptor *superBlock) {
-    if (superBlock != NULL) {
-        RwFree(superBlock);
-    }
-}
-
 /* Destroys a heap and frees its memory */
 void RxHeapDestroy(RxHeap *heap) {
     if (heap != NULL) {
@@ -202,22 +217,6 @@ void RxHeapDestroy(RxHeap *heap) {
         }
         RwFree(heap);
     }
-}
-
-/* Allocates a superblock of size bytes; its descriptor sits before its aligned start */
-static inline rxHeapSuperBlockDescriptor *HeapSuperBlockCreate(RwUInt32 size) {
-    rxHeapSuperBlockDescriptor *superBlock =
-        RwMalloc(size + sizeof(rxHeapSuperBlockDescriptor) + rxHEAPSUPERBLOCKALIGNMENT - 1,
-                 rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL | rwID_PIPEMODULE);
-
-    if (superBlock != NULL) {
-        superBlock->start = (void *)(((RwUInt32)superBlock + sizeof(rxHeapSuperBlockDescriptor) +
-                                      rxHEAPSUPERBLOCKALIGNMENT - 1) &
-                                     ~(rxHEAPSUPERBLOCKALIGNMENT - 1));
-        superBlock->size = size;
-        superBlock->next = NULL;
-    }
-    return superBlock;
 }
 
 /* Creates a heap of at least size bytes; NULL on failure */

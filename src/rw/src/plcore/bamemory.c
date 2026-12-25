@@ -38,6 +38,21 @@ void _rwFreeListEnable(RwBool enabled) {
     FreeListsEnabled = enabled;
 }
 
+/* Opens free lists: the list of them and the free list of free lists, which is not in that list */
+static RwBool _rwFreeListModuleOpen(void) {
+    rwLinkListInitialize(&_freeListList);
+    _freeListModuleOpen = TRUE;
+    _masterFreeListPtr = RwFreeListCreateAndPreallocateSpace(
+        sizeof(RwFreeList), rwFREELISTFREELISTENTRIES, rwFREELISTFREELISTALIGNMENT, 0,
+        &_masterFreeList, rwMEMHINTDUR_GLOBAL);
+    if (_masterFreeListPtr == NULL) {
+        _freeListModuleOpen = FALSE;
+        return FALSE;
+    }
+    rwLinkListRemoveLLLink(&_masterFreeListPtr->link);
+    return TRUE;
+}
+
 static void _RwFreeListFree(RwFreeList *freeList);
 
 /* Creates a free list, or initializes freeList when it is not NULL, with blocks
@@ -328,22 +343,6 @@ static void *HRealloc(void *mem, size_t newSize, RwUInt32 hint) {
 
 static void *HCalloc(size_t numObj, size_t sizeObj, RwUInt32 hint) {
     return calloc(numObj, sizeObj);
-}
-
-/* Opens free lists: the list of them and the free list of free lists, which is not in
- * that list */
-static inline RwBool _rwFreeListModuleOpen(void) {
-    rwLinkListInitialize(&_freeListList);
-    _freeListModuleOpen = TRUE;
-    _masterFreeListPtr =
-        FreeListCreate(sizeof(RwFreeList), rwFREELISTFREELISTENTRIES, rwFREELISTFREELISTALIGNMENT,
-                       0, &_masterFreeList, rwMEMHINTDUR_GLOBAL);
-    if (_masterFreeListPtr == NULL) {
-        _freeListModuleOpen = FALSE;
-        return FALSE;
-    }
-    rwLinkListRemoveLLLink(&_masterFreeListPtr->link);
-    return TRUE;
 }
 
 /* Opens free lists and sets the engine's memory functions */

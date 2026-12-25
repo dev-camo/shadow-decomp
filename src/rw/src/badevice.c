@@ -34,6 +34,34 @@ static RwFreeList *FreeWrapper(RwFreeList *fl, void *pData) {
     return fl;
 }
 
+/* Opens the engine on a device (inlined into RwEngineOpen): allocates the engine
+ * globals with their plugins' data and registers, opens and asks the device for its standard
+ * functions. On failure the static engine globals are the instance again. */
+static RwBool EngineOpen(RwDevice *device, RwEngineOpenParams *initParams) {
+    RwGlobals *engine;
+
+    RwEngineInstance = (RwGlobals *)RwMalloc(engineTKList.sizeOfStruct, rwMEMHINTDUR_GLOBAL);
+    engine = RwEngineInstance;
+    if (engine != NULL) {
+        memcpy(engine, &staticGlobals, sizeof(RwGlobals));
+        _rwDeviceSystemRequest(device, rwDEVICESYSTEMREGISTER, &RwEngineInstance->dOpenDevice,
+                               &RwEngineInstance->memoryFuncs, 0);
+        if (_rwDeviceSystemRequest(device, rwDEVICESYSTEMOPEN, NULL, initParams, 0)) {
+            _rwDeviceSystemRequest(device, rwDEVICESYSTEMSTANDARDS, RwEngineInstance->stdFunc, NULL,
+                                   rwSTANDARDNUMOFSTANDARD);
+            engineInstancesOpened++;
+            return TRUE;
+        }
+        RwEngineInstance = &staticGlobals;
+        memcpy(RwEngineInstance, engine, sizeof(RwGlobals));
+        RwFree(engine);
+        return FALSE;
+    }
+    RwEngineInstance = &staticGlobals;
+    RWERRORCORE((E_RW_NOMEM, engineTKList.sizeOfStruct));
+    return FALSE;
+}
+
 /* Makes a device system request. When the device fails it, the engine answers the sub system
  * requests for its one rendering sub system and accepts the start and stop notifications. */
 RwBool _rwDeviceSystemRequest(RwDevice *device, RwInt32 requestID, void *pOut, void *pInOut,
@@ -159,34 +187,6 @@ RwBool RwEngineClose(void) {
         RwEngineInstance->engineStatus = rwENGINESTATUSINITED;
     }
     return result;
-}
-
-/* Opens the engine on a device (inlined into RwEngineOpen): allocates the engine
- * globals with their plugins' data and registers, opens and asks the device for its standard
- * functions. On failure the static engine globals are the instance again. */
-static inline RwBool EngineOpen(RwDevice *device, RwEngineOpenParams *initParams) {
-    RwGlobals *engine;
-
-    RwEngineInstance = (RwGlobals *)RwMalloc(engineTKList.sizeOfStruct, rwMEMHINTDUR_GLOBAL);
-    engine = RwEngineInstance;
-    if (engine != NULL) {
-        memcpy(engine, &staticGlobals, sizeof(RwGlobals));
-        _rwDeviceSystemRequest(device, rwDEVICESYSTEMREGISTER, &RwEngineInstance->dOpenDevice,
-                               &RwEngineInstance->memoryFuncs, 0);
-        if (_rwDeviceSystemRequest(device, rwDEVICESYSTEMOPEN, NULL, initParams, 0)) {
-            _rwDeviceSystemRequest(device, rwDEVICESYSTEMSTANDARDS, RwEngineInstance->stdFunc, NULL,
-                                   rwSTANDARDNUMOFSTANDARD);
-            engineInstancesOpened++;
-            return TRUE;
-        }
-        RwEngineInstance = &staticGlobals;
-        memcpy(RwEngineInstance, engine, sizeof(RwGlobals));
-        RwFree(engine);
-        return FALSE;
-    }
-    RwEngineInstance = &staticGlobals;
-    RWERRORCORE((E_RW_NOMEM, engineTKList.sizeOfStruct));
-    return FALSE;
 }
 
 /* Opens an initialized engine on the device: the engine globals are allocated with their plugins'

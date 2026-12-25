@@ -55,7 +55,7 @@ void *RtDictFindNamedEntry(RtDict *dict, const RwChar *name) {
 }
 
 /* Adds a dictionary to its schema's list */
-static inline RtDictSchema *DictSchemaAddDict(RtDictSchema *schema, RtDict *dict) {
+static RtDictSchema *DictSchemaAddDict(RtDictSchema *schema, RtDict *dict) {
     RtDict **slot =
         _rwSListGetNewEntry(schema->dictionaries, rwMEMHINTDUR_EVENT | schema->dictChunkType);
 
@@ -67,7 +67,7 @@ static inline RtDictSchema *DictSchemaAddDict(RtDictSchema *schema, RtDict *dict
 }
 
 /* Removes a dictionary from its schema's list, moving the last one into its place */
-static inline RtDictSchema *DictSchemaRemoveDict(RtDictSchema *schema, RtDict *dict) {
+static RtDictSchema *DictSchemaRemoveDict(RtDictSchema *schema, RtDict *dict) {
     RtDict **slot = _rwSListGetBegin(schema->dictionaries);
     RtDict **end = _rwSListGetEnd(schema->dictionaries);
 
@@ -83,7 +83,7 @@ static inline RtDictSchema *DictSchemaRemoveDict(RtDictSchema *schema, RtDict *d
 }
 
 /* Sets up a new dictionary of a schema and adds it to the schema's list */
-static inline RtDict *DictInit(RtDict *dict, RtDictSchema *schema) {
+static RtDict *DictInit(RtDict *dict, RtDictSchema *schema) {
     dict->entries = _rwSListCreate(sizeof(void *), rwMEMHINTDUR_EVENT | schema->dictChunkType);
     if (dict->entries == NULL) {
         return NULL;
@@ -96,7 +96,7 @@ static inline RtDict *DictInit(RtDict *dict, RtDictSchema *schema) {
     return dict;
 }
 
-static inline RtDict *DictSchemaCreateDict(RtDictSchema *schema) {
+static RtDict *DictSchemaCreateDict(RtDictSchema *schema) {
     RtDict *dict = RwMalloc(sizeof(RtDict), rwMEMHINTDUR_EVENT | schema->dictChunkType);
 
     if (dict == NULL) {
@@ -111,7 +111,7 @@ static inline RtDict *DictSchemaCreateDict(RtDictSchema *schema) {
 }
 
 /* Adds an entry to a dictionary, which takes a reference to it */
-static inline RtDict *DictAddEntry(RtDict *dict, void *entry) {
+static RtDict *DictAddEntry(RtDict *dict, void *entry) {
     *(void **)_rwSListGetNewEntry(dict->entries, rwMEMHINTDUR_EVENT | dict->schema->dictChunkType) =
         entry;
     dict->schema->addRefCB(entry);

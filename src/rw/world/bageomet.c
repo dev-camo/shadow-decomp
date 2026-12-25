@@ -39,6 +39,24 @@ static RwPluginRegistry geometryTKList = {sizeof(RpGeometry), sizeof(RpGeometry)
 
 static RwModuleInfo geometryModule;
 
+/* Frees a geometry whose last reference has been dropped: the plugin data, the morph targets
+ * and the material list */
+static RwBool GeometryAnnihilate(RpGeometry *geometry) {
+    /* the caller has dropped the last reference; it is raised again while the geometry is locked
+     * and torn down, and dropped before the free */
+    geometry->refCount++;
+    RpGeometryLock(geometry, rpGEOMETRYLOCKALL);
+    _rwPluginRegistryDeInitObject(&geometryTKList, geometry);
+    if (geometry->morphTarget != NULL) {
+        RwFree(geometry->morphTarget);
+        geometry->morphTarget = NULL;
+    }
+    _rpMaterialListDeinitialize(&geometry->matList);
+    geometry->refCount--;
+    RwFree(geometry);
+    return TRUE;
+}
+
 /* engine plugin constructor */
 void *_rpGeometryOpen(void *instance, RwInt32 offset, RwInt32 size) {
     geometryModule.globalsOffset = offset;
@@ -394,28 +412,6 @@ RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 fo
 RpGeometry *RpGeometryAddRef(RpGeometry *geometry) {
     geometry->refCount++;
     return geometry;
-}
-
-/* Frees a geometry whose last reference has been dropped: the plugin data, the morph targets
- * and the material list.
- * Matching workaround: declared inline only so that no unused local copy remains; plain static
- * leaves an extra 0xB8-byte local copy of this helper in the object (the final link strips the
- * copy; only the object comparison differs). Revisit if the original helper form is found or an
- * unused local copy becomes acceptable. */
-static inline RwBool GeometryAnnihilate(RpGeometry *geometry) {
-    /* the caller has dropped the last reference; it is raised again while the geometry is locked
-     * and torn down, and dropped before the free */
-    geometry->refCount++;
-    RpGeometryLock(geometry, rpGEOMETRYLOCKALL);
-    _rwPluginRegistryDeInitObject(&geometryTKList, geometry);
-    if (geometry->morphTarget != NULL) {
-        RwFree(geometry->morphTarget);
-        geometry->morphTarget = NULL;
-    }
-    _rpMaterialListDeinitialize(&geometry->matList);
-    geometry->refCount--;
-    RwFree(geometry);
-    return TRUE;
 }
 
 /* Releases a geometry; the last reference destroys it */

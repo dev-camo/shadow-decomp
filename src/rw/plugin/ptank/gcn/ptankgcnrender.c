@@ -7,20 +7,8 @@
 static const GXColor OpaqueWhite = {255, 255, 255, 255};
 static const GXColor OpaqueBlack = {0, 0, 0, 255};
 
-/* The lighting callback of the tank pipeline: only tanks with normals are lit */
-void *_rxPTankGameCubeLightingCallback(void *object, RxGameCubePipeData *pipeData) {
-    if ((pipeData->flags & rpGEOMETRYNORMALS) == rpGEOMETRYNORMALS) {
-        _rxGCAtomicDefaultLightingCallback(object, pipeData);
-    } else {
-        pipeData->lightMask = 0;
-        pipeData->ambientLight = FALSE;
-        pipeData->numLights = 0;
-    }
-    return object;
-}
-
 /* Draws the active particles of a tank as quads with its kernel */
-static inline void PTankGameCubeVtxRender(RpAtomic *atomic) {
+static void PTankGameCubeVtxRender(RpAtomic *atomic) {
     RpPTankAtomicExtPrv *pTankPrvData = PTANKEXT(atomic);
     RpGeometry *geometry = atomic->geometry;
     RpPTankData *pTankData = &pTankPrvData->publicData;
@@ -56,6 +44,18 @@ static inline void PTankGameCubeVtxRender(RpAtomic *atomic) {
     // clang-format on
 
     vtxRender(actPCount, flags, pTankData);
+}
+
+/* The lighting callback of the tank pipeline: only tanks with normals are lit */
+void *_rxPTankGameCubeLightingCallback(void *object, RxGameCubePipeData *pipeData) {
+    if ((pipeData->flags & rpGEOMETRYNORMALS) == rpGEOMETRYNORMALS) {
+        _rxGCAtomicDefaultLightingCallback(object, pipeData);
+    } else {
+        pipeData->lightMask = 0;
+        pipeData->ambientLight = FALSE;
+        pipeData->numLights = 0;
+    }
+    return object;
 }
 
 /* The render callback of the tank pipeline: sets up GX for the tank's streams and runs its

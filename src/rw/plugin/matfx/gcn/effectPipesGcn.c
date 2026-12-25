@@ -25,12 +25,12 @@ static RxPipeline *_RpMatFXWorldSectorPipe; /* the world sector pipeline */
 static RxPipeline *_RpMatFXAtomicPipe;      /* the atomic pipeline */
 RpGameCubeVtxFmt *_rpGCMatFXVtxFmtNBT;
 
-/* The compiler expanded the static inline functions of this file. A debug build of another GameCube
- * game with this version of the library has them as functions of their own, with these names,
- * parameters and variables. */
+/* The compiler expanded some of this file's static functions where they are called, so the image
+ * does not have them. A debug build of another GameCube game with this version of the library has
+ * them as functions of their own, with these names, parameters and variables. */
 
 /* Sets up the GX colour channel for a mesh's lighting */
-static inline void _rxGCChannelLightingSetup(RxGameCubePipeData *pipeData) {
+static void _rxGCChannelLightingSetup(RxGameCubePipeData *pipeData) {
     static const GXColor opaqueWhite = {255, 255, 255, 255};
     static const GXColor opaqueBlack = {0, 0, 0, 255};
     RwInt32 flags = pipeData->flags;
@@ -124,7 +124,7 @@ static void _rxGCChannelMaterialSetup(RxGameCubePipeData *pipeData, RpMaterial *
 }
 
 /* Sets up a single texture stage, modulating the texture or passing the colour through */
-static inline void _rxGCTevDefaultSetup(RxGameCubePipeData *pipeData) {
+static void _rxGCTevDefaultSetup(RxGameCubePipeData *pipeData) {
     GXSetNumTevStages(1);
     if (pipeData->flags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) {
         GXSetNumTexGens(1);
@@ -146,8 +146,8 @@ void _rpDlMatFXStateCacheInit(void) {
 
 /* Makes a texture matrix that projects normals: into the space of a frame (or of the camera), then
  * scaled and offset */
-static inline void ProjectionMatrixInit(Mtx texMtx, RwMatrix *objectLTM, RwFrame *frame,
-                                        RwReal scale, RwReal offset) {
+static void ProjectionMatrixInit(Mtx texMtx, RwMatrix *objectLTM, RwFrame *frame, RwReal scale,
+                                 RwReal offset) {
     RwMatrix tmpMatrix;
     RwMatrix invFrameLTM;
     RwMatrix *matrix;
@@ -187,7 +187,7 @@ void _rpGCMatFxEnvMatrixSetup(RwMatrix *objectLTM, RwFrame *frame) {
 }
 
 /* Sets texture map 0, with alpha testing unless its raster is opaque */
-static inline void SetSingleTextureWithAlphaComp(RwTexture *texture) {
+static void SetSingleTextureWithAlphaComp(RwTexture *texture) {
     _rwDlTextureSet(texture, 0);
     if (texture != NULL && texture->raster != NULL) {
         RwGameCubeRasterExtension *rasExt = RWPLUGINOFFSET(
@@ -215,8 +215,8 @@ static inline void SetSingleTextureWithAlphaComp(RwTexture *texture) {
     } while (0)
 
 /* Renders a mesh without material effects */
-static inline void MeshRenderStandard(RpMesh *mesh, RxGameCubeDisplayList *dList,
-                                      RxGameCubePipeData *pipeData) {
+static void MeshRenderStandard(RpMesh *mesh, RxGameCubeDisplayList *dList,
+                               RxGameCubePipeData *pipeData) {
     if (!FXStateCache.channelDefault) {
         _rxGCChannelLightingSetup(pipeData);
         FXStateCache.channelDefault = TRUE;
@@ -234,8 +234,8 @@ static inline void MeshRenderStandard(RpMesh *mesh, RxGameCubeDisplayList *dList
 }
 
 /* Renders a mesh with its texture coordinates transformed */
-static inline void MeshRenderUVAnim(RpMesh *mesh, RxGameCubeDisplayList *dList,
-                                    RxGameCubePipeData *pipeData) {
+static void MeshRenderUVAnim(RpMesh *mesh, RxGameCubeDisplayList *dList,
+                             RxGameCubePipeData *pipeData) {
     MatFXUVAnimData *uvAnimData = &(*MATFXMATERIALGETDATA(mesh->material))->data[0].data.uvAnim;
     RwMatrix *matrix;
     Mtx mtx;

@@ -185,7 +185,7 @@ Rt2dPath *_rt2dScratchPath(void) {
 
 /* Splits a cubic curve at its middle into two (name inferred; a function of its own in the PS2
  * release, 0x20F6F0) */
-static inline void CurveSplit(const RwV2d *bezier, RwV2d *left, RwV2d *right) {
+static void CurveSplit(const RwV2d *bezier, RwV2d *left, RwV2d *right) {
     RwV2d sum;
     RwV2d middle;
 

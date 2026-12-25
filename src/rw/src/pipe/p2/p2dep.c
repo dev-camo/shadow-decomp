@@ -12,6 +12,23 @@
 typedef void (*rxEnumClustersCallBack)(RxClusterDefinition *clusterDef, RwUInt32 clusterIndex,
                                        void *data);
 
+/* Creates the requirement list of a node in the scratch space; NULL when it runs out */
+static rxReq *_ReqCreate(RwUInt32 maxReqs, RxPipelineNode *node) {
+    rxReq *req = StalacTiteAlloc(sizeof(rxReq));
+
+    if (req != NULL) {
+        req->reqs = StalacTiteAlloc(maxReqs * sizeof(RwReqEntry));
+        if (req->reqs != NULL) {
+            req->maxReqs = maxReqs;
+            req->numReqs = 0;
+            req->node = node;
+            req->slotsUsed = 0;
+            return req;
+        }
+    }
+    return NULL;
+}
+
 /* Finds the entry for a cluster in a node's requirements; NULL if there is none */
 static RwReqEntry *_ReqSearch4Cluster(rxReq *req, RxClusterDefinition *clusterDef) {
     if (req->numReqs != 0) {
@@ -26,6 +43,35 @@ static RwReqEntry *_ReqSearch4Cluster(rxReq *req, RxClusterDefinition *clusterDe
         }
     }
     return NULL;
+}
+
+/* Adds a cluster to a node's requirements, or makes an existing entry required when the new
+ * requirement is; returns the entry */
+static RwReqEntry *_ReqAddEntry(rxReq *req, RxClusterDefinition *clusterDef,
+                                RxClusterValidityReq required, RwUInt32 inputs,
+                                RxPipelineNode *originatingNode) {
+    RwReqEntry *reqentry = _ReqSearch4Cluster(req, clusterDef);
+
+    if (reqentry != NULL) {
+        if (required == rxCLREQ_REQUIRED) {
+            reqentry->required = rxCLREQ_REQUIRED;
+            reqentry->originatingNode = originatingNode;
+        }
+        return reqentry;
+    }
+
+    reqentry = &req->reqs[req->numReqs];
+    req->numReqs++;
+    reqentry->clusterDef = clusterDef;
+    reqentry->required = required;
+    reqentry->inputs = inputs;
+    reqentry->next = NULL;
+    reqentry->req = req;
+    reqentry->st = NULL;
+    reqentry->outbf = 0;
+    reqentry->assignedslot = (RwUInt32)-1;
+    reqentry->originatingNode = originatingNode;
+    return reqentry;
 }
 
 /* Removes an entry from a node's requirements, moving the last entry into its place */
@@ -88,50 +134,55 @@ static void _PropDownElimPath(RxPipeline *pipeline, RxPipelineNode *node,
     }
 }
 
-/* Creates the requirement list of a node in the scratch space; NULL when it runs out */
-static inline rxReq *_ReqCreate(RwUInt32 maxReqs, RxPipelineNode *node) {
-    rxReq *req = StalacTiteAlloc(sizeof(rxReq));
+/* Creates a scope in the scratch space and puts it at the head of the list; NULL when the
+ * scratch space runs out */
+static RwScopeTrace *_ScopeTraceCreate(RwScopeTrace **headref) {
+    RwScopeTrace *scopetrace = StalacTiteAlloc(sizeof(RwScopeTrace));
 
-    if (req != NULL) {
-        req->reqs = StalacTiteAlloc(maxReqs * sizeof(RwReqEntry));
-        if (req->reqs != NULL) {
-            req->maxReqs = maxReqs;
-            req->numReqs = 0;
-            req->node = node;
-            req->slotsUsed = 0;
-            return req;
-        }
+    if (scopetrace != NULL) {
+        scopetrace->continuation = NULL;
+        scopetrace->head = NULL;
+        scopetrace->parent = NULL;
+        scopetrace->next = *headref;
+        *headref = scopetrace;
+        return scopetrace;
     }
     return NULL;
 }
 
-/* Adds a cluster to a node's requirements, or makes an existing entry required when the new
- * requirement is; returns the entry */
-static inline RwReqEntry *_ReqAddEntry(rxReq *req, RxClusterDefinition *clusterDef,
-                                       RxClusterValidityReq required, RwUInt32 inputs,
-                                       RxPipelineNode *originatingNode) {
-    RwReqEntry *reqentry = _ReqSearch4Cluster(req, clusterDef);
+/* Adds a requirement to a scope */
+static void _ScopeTraceAddEntry(RwScopeTrace *scopetrace, RwReqEntry *reqentry) {
+    reqentry->next = scopetrace->head;
+    scopetrace->head = reqentry;
+}
 
-    if (reqentry != NULL) {
-        if (required == rxCLREQ_REQUIRED) {
-            reqentry->required = rxCLREQ_REQUIRED;
-            reqentry->originatingNode = originatingNode;
-        }
-        return reqentry;
+/* Merges the scope of q into the scope of p, unless they already are one scope; *headref is the
+ * first of the list of scopes */
+static void _ScopeTraceMerge(RwScopeTrace **headref, RwScopeTrace *p, RwScopeTrace *q) {
+    RwScopeTrace *proot = p;
+    RwScopeTrace *qroot = q;
+
+    while (proot->parent != NULL) {
+        proot = proot->parent;
     }
+    while (qroot->parent != NULL) {
+        qroot = qroot->parent;
+    }
+    if (proot != qroot) {
+        RwScopeTrace *prootfinalpage = proot;
 
-    reqentry = &req->reqs[req->numReqs];
-    req->numReqs++;
-    reqentry->clusterDef = clusterDef;
-    reqentry->required = required;
-    reqentry->inputs = inputs;
-    reqentry->next = NULL;
-    reqentry->req = req;
-    reqentry->st = NULL;
-    reqentry->outbf = 0;
-    reqentry->assignedslot = (RwUInt32)-1;
-    reqentry->originatingNode = originatingNode;
-    return reqentry;
+        while (prootfinalpage->continuation != NULL) {
+            prootfinalpage = prootfinalpage->continuation;
+        }
+        prootfinalpage->continuation = qroot;
+        qroot->parent = proot;
+
+        /* unlink the scope of q from the list of scopes */
+        while (*headref != qroot) {
+            headref = &(*headref)->next;
+        }
+        *headref = (*headref)->next;
+    }
 }
 
 /* From the last node back, gathers what each node and the nodes after it require. A cluster an
@@ -303,57 +354,6 @@ static RwUInt32 _ForAllNodeReqsAddOutputClustersAndBuildContinuityBitfields(RxPi
     return 0;
 }
 
-/* Creates a scope in the scratch space and puts it at the head of the list; NULL when the
- * scratch space runs out */
-static inline RwScopeTrace *_ScopeTraceCreate(RwScopeTrace **headref) {
-    RwScopeTrace *scopetrace = StalacTiteAlloc(sizeof(RwScopeTrace));
-
-    if (scopetrace != NULL) {
-        scopetrace->continuation = NULL;
-        scopetrace->head = NULL;
-        scopetrace->parent = NULL;
-        scopetrace->next = *headref;
-        *headref = scopetrace;
-        return scopetrace;
-    }
-    return NULL;
-}
-
-/* Adds a requirement to a scope */
-static inline void _ScopeTraceAddEntry(RwScopeTrace *scopetrace, RwReqEntry *reqentry) {
-    reqentry->next = scopetrace->head;
-    scopetrace->head = reqentry;
-}
-
-/* Merges the scope of q into the scope of p, unless they already are one scope; *headref is the
- * first of the list of scopes */
-static inline void _ScopeTraceMerge(RwScopeTrace **headref, RwScopeTrace *p, RwScopeTrace *q) {
-    RwScopeTrace *proot = p;
-    RwScopeTrace *qroot = q;
-
-    while (proot->parent != NULL) {
-        proot = proot->parent;
-    }
-    while (qroot->parent != NULL) {
-        qroot = qroot->parent;
-    }
-    if (proot != qroot) {
-        RwScopeTrace *prootfinalpage = proot;
-
-        while (prootfinalpage->continuation != NULL) {
-            prootfinalpage = prootfinalpage->continuation;
-        }
-        prootfinalpage->continuation = qroot;
-        qroot->parent = proot;
-
-        /* unlink the scope of q from the list of scopes */
-        while (*headref != qroot) {
-            headref = &(*headref)->next;
-        }
-        *headref = (*headref)->next;
-    }
-}
-
 /* Gives every requirement a scope: an entry that the previous node passes on (an output keeps
  * the cluster valid) joins the scope of that node's entry. Returns 0 or the error code. */
 static RwUInt32 _TraceClusterScopes(RxPipeline *pipeline, RwScopeTrace **stheadref) {
@@ -454,24 +454,10 @@ static RwUInt32 _AssignClusterSlots(RxPipeline *pipeline, RwScopeTrace **stheadr
     return 0;
 }
 
-/* Adds a pipeline cluster for a cluster definition in the scratch space; data points to the
- * first pipeline cluster, set by the first call */
-static void _MyEnumPipelineClustersCallBack(RxClusterDefinition *clusterdef, RwUInt32 clusterIndex,
-                                            void *data) {
-    RxPipelineCluster **array = data;
-    RxPipelineCluster *pipelineCluster = StalacMiteAlloc(sizeof(RxPipelineCluster));
-
-    if (*array == NULL) {
-        *array = pipelineCluster;
-    }
-    pipelineCluster->clusterRef = clusterdef;
-    pipelineCluster->creationAttributes = clusterdef->defaultAttributes;
-}
-
 /* Calls fp, when there is one, once for each distinct cluster definition of the scopes.
  * Returns how many there are */
-static inline RwUInt32 _EnumPipelineClusters(RwScopeTrace *head, rxEnumClustersCallBack fp,
-                                             void *callbackprivatedata) {
+static RwUInt32 _EnumPipelineClusters(RwScopeTrace *head, rxEnumClustersCallBack fp,
+                                      void *callbackprivatedata) {
     RwUInt32 numpipelineclusters = 0;
     RwScopeTrace *st;
 
@@ -495,7 +481,7 @@ static inline RwUInt32 _EnumPipelineClusters(RwScopeTrace *head, rxEnumClustersC
 }
 
 /* Counts the requirements of the first node that are required or optional */
-static inline RwUInt32 _CountHeadNodeRqdsAndOpts(RxPipeline *pipeline) {
+static RwUInt32 _CountHeadNodeRqdsAndOpts(RxPipeline *pipeline) {
     RxPipelineNode *node = &pipeline->nodes[0];
     RwUInt32 i;
     RwUInt32 count = 0;
@@ -512,7 +498,7 @@ static inline RwUInt32 _CountHeadNodeRqdsAndOpts(RxPipeline *pipeline) {
 
 /* Writes the required and optional requirements of the first node as the pipeline's input
  * requirements, sorted by cluster definition */
-static inline void _WriteHeadNodeRqdsAndOpts2PipelineRequirements(RxPipeline *pipeline) {
+static void _WriteHeadNodeRqdsAndOpts2PipelineRequirements(RxPipeline *pipeline) {
     RxPipelineNode *node = &pipeline->nodes[0];
     RwUInt32 i;
     RwUInt32 count = 0;
@@ -531,6 +517,20 @@ static inline void _WriteHeadNodeRqdsAndOpts2PipelineRequirements(RxPipeline *pi
     pipeline->numInputRequirements = count;
     _rx_rxRadixExchangeSort(pipeline->inputRequirements, pipeline->numInputRequirements,
                             sizeof(RxPipelineRequiresCluster), 0, 0, (RwUInt32)-1);
+}
+
+/* Adds a pipeline cluster for a cluster definition in the scratch space; data points to the
+ * first pipeline cluster, set by the first call */
+static void _MyEnumPipelineClustersCallBack(RxClusterDefinition *clusterdef, RwUInt32 clusterIndex,
+                                            void *data) {
+    RxPipelineCluster **array = data;
+    RxPipelineCluster *pipelineCluster = StalacMiteAlloc(sizeof(RxPipelineCluster));
+
+    if (*array == NULL) {
+        *array = pipelineCluster;
+    }
+    pipelineCluster->clusterRef = clusterdef;
+    pipelineCluster->creationAttributes = clusterdef->defaultAttributes;
 }
 
 /* Lays out the packet tables in the scratch space: the embedded packet, the pipeline clusters,

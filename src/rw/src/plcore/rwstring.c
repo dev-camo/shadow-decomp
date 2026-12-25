@@ -156,7 +156,7 @@ const RwChar *_rwStringStreamWrite(const RwChar *string, RwStream *stream) {
 }
 
 /* Reads the characters of a string chunk into nativeString, or into a new string when it is NULL */
-static inline RwChar *StringStreamRead(RwChar *nativeString, RwStream *stream, RwUInt32 length) {
+static RwChar *StringStreamRead(RwChar *nativeString, RwStream *stream, RwUInt32 length) {
     RwChar multiByteString[rwSTRINGREADCHUNK];
     RwChar *dst;
 
@@ -186,8 +186,7 @@ static inline RwChar *StringStreamRead(RwChar *nativeString, RwStream *stream, R
 
 /* Reads a Unicode string chunk's characters into nativeString, keeping the low byte of each, or
  * into a new string when it is NULL */
-static inline RwChar *UnicodeStringStreamRead(RwChar *nativeString, RwStream *stream,
-                                              RwUInt32 length) {
+static RwChar *UnicodeStringStreamRead(RwChar *nativeString, RwStream *stream, RwUInt32 length) {
     RwUInt16 uniCodeString[rwUNICODESTRINGREADCHUNK / sizeof(RwUInt16)];
     RwChar *baseString;
     RwBool mallocced = FALSE;

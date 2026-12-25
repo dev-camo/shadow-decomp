@@ -574,6 +574,47 @@ static RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sou
     return raster;
 }
 
+/* Frees a texture whose last reference was released, with its raster */
+static RwBool TextureAnnihilate(RwTexture *texture) {
+    /* The plugins see the texture referenced while they are deinitialized */
+    texture->refCount++;
+    _rwPluginRegistryDeInitObject(&textureTKList, texture);
+    if (texture->dict != NULL) {
+        rwLinkListRemoveLLLink(&texture->lInDictionary);
+    }
+    if (texture->raster != NULL) {
+        RwRasterDestroy(texture->raster);
+        texture->raster = NULL;
+    }
+    texture->refCount--;
+    RwFreeListFree(RWTEXTUREGLOBAL(textureFreeList), texture);
+    return TRUE;
+}
+
+/* Whether two texture names are the same, ignoring case */
+static RwBool StringCompare(const RwChar *cpA, const RwChar *cpB) {
+    while (*cpA != '\0' && *cpB != '\0') {
+        RwChar cA = *cpA;
+        RwChar cB = *cpB;
+
+        if (cA >= 'a' && cA <= 'z') {
+            cA -= 'a' - 'A';
+        }
+        if (cB >= 'a' && cB <= 'z') {
+            cB -= 'a' - 'A';
+        }
+        if (cA != cB) {
+            return FALSE;
+        }
+        cpA++;
+        cpB++;
+    }
+    if (*cpA == *cpB) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
 /* The default texture find: in the current dictionary, else in every dictionary */
 static RwTexture *TextureDefaultFind(const RwChar *name) {
     rwTextureGlobals *globals =
@@ -705,23 +746,6 @@ RwTexture *RwTextureCreate(RwRaster *raster) {
     return texture;
 }
 
-/* Frees a texture whose last reference was released, with its raster */
-static inline RwBool TextureAnnihilate(RwTexture *texture) {
-    /* The plugins see the texture referenced while they are deinitialized */
-    texture->refCount++;
-    _rwPluginRegistryDeInitObject(&textureTKList, texture);
-    if (texture->dict != NULL) {
-        rwLinkListRemoveLLLink(&texture->lInDictionary);
-    }
-    if (texture->raster != NULL) {
-        RwRasterDestroy(texture->raster);
-        texture->raster = NULL;
-    }
-    texture->refCount--;
-    RwFreeListFree(RWTEXTUREGLOBAL(textureFreeList), texture);
-    return TRUE;
-}
-
 /* Releases a reference to a texture; the last one destroys it and its raster */
 RwBool RwTextureDestroy(RwTexture *texture) {
     RwBool result = TRUE;
@@ -751,30 +775,6 @@ RwTexture *RwTexDictionaryAddTexture(RwTexDictionary *dict, RwTexture *texture) 
     texture->dict = dict;
     rwLinkListAddLLLink(&dict->texturesInDict, &texture->lInDictionary);
     return texture;
-}
-
-/* Whether two texture names are the same, ignoring case */
-static inline RwBool StringCompare(const RwChar *cpA, const RwChar *cpB) {
-    while (*cpA != '\0' && *cpB != '\0') {
-        RwChar cA = *cpA;
-        RwChar cB = *cpB;
-
-        if (cA >= 'a' && cA <= 'z') {
-            cA -= 'a' - 'A';
-        }
-        if (cB >= 'a' && cB <= 'z') {
-            cB -= 'a' - 'A';
-        }
-        if (cA != cB) {
-            return FALSE;
-        }
-        cpA++;
-        cpB++;
-    }
-    if (*cpA == *cpB) {
-        return TRUE;
-    }
-    return FALSE;
 }
 
 RwTexture *RwTexDictionaryFindNamedTexture(RwTexDictionary *dict, const RwChar *name) {

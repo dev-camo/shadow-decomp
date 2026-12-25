@@ -138,6 +138,58 @@ static RwMatrix *MatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src) {
     return dst;
 }
 
+/* Inverts an orthonormal matrix: the transpose of its rotation, and the position rotated back and
+ * negated */
+static RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src) {
+    dst->right.x = src->right.x;
+    dst->right.y = src->up.x;
+    dst->right.z = src->at.x;
+    dst->up.x = src->right.y;
+    dst->up.y = src->up.y;
+    dst->up.z = src->at.y;
+    dst->at.x = src->right.z;
+    dst->at.y = src->up.z;
+    dst->at.z = src->at.z;
+    dst->pos.x =
+        -(src->pos.x * src->right.x + src->pos.y * src->right.y + src->pos.z * src->right.z);
+    dst->pos.y = -(src->pos.x * src->up.x + src->pos.y * src->up.y + src->pos.z * src->up.z);
+    dst->pos.z = -(src->pos.x * src->at.x + src->pos.y * src->at.y + src->pos.z * src->at.z);
+    dst->flags = rwMATRIXTYPEORTHONORMAL;
+    return dst;
+}
+
+/* Inverts any matrix: the adjugate over the determinant (the adjugate itself when the determinant
+ * is +0.0, tested on its bits), and the position transformed by it and negated */
+static RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src) {
+    RwSplitBits determinant;
+    RwReal normalize;
+
+    dst->right.x = src->up.y * src->at.z - src->up.z * src->at.y;
+    dst->right.y = -(src->right.y * src->at.z - src->right.z * src->at.y);
+    dst->right.z = src->right.y * src->up.z - src->right.z * src->up.y;
+    determinant.nReal =
+        dst->right.x * src->right.x + dst->right.y * src->up.x + dst->right.z * src->at.x;
+    if (determinant.nInt != 0) {
+        normalize = 1.0f / determinant.nReal;
+    } else {
+        normalize = 1.0f;
+    }
+    dst->right.x *= normalize;
+    dst->right.y *= normalize;
+    dst->right.z *= normalize;
+    dst->up.x = normalize * -(src->up.x * src->at.z - src->up.z * src->at.x);
+    dst->up.y = normalize * (src->right.x * src->at.z - src->right.z * src->at.x);
+    dst->up.z = normalize * -(src->right.x * src->up.z - src->right.z * src->up.x);
+    dst->at.x = normalize * (src->up.x * src->at.y - src->up.y * src->at.x);
+    dst->at.y = normalize * -(src->right.x * src->at.y - src->right.y * src->at.x);
+    dst->at.z = normalize * (src->right.x * src->up.y - src->right.y * src->up.x);
+    dst->pos.x = -(src->pos.x * dst->right.x + src->pos.y * dst->up.x + src->pos.z * dst->at.x);
+    dst->pos.y = -(src->pos.x * dst->right.y + src->pos.y * dst->up.y + src->pos.z * dst->at.y);
+    dst->pos.z = -(src->pos.x * dst->right.z + src->pos.y * dst->up.z + src->pos.z * dst->at.z);
+    dst->flags = 0;
+    return dst;
+}
+
 /* The determinant: the right axis dotted with the cross product of the up and at axes */
 RwReal _rwMatrixDeterminant(const RwMatrix *matrix) {
     RwV3d cross;
@@ -177,6 +229,32 @@ RwReal _rwMatrixNormalError(const RwMatrix *matrix) {
     return dot.x * dot.x + dot.y * dot.y + dot.z * dot.z;
 }
 
+/* The deviation of a matrix from the identity: the squared deviations of each axis and
+ * of the position, summed */
+static RwReal _rwMatrixIdentityError(const RwMatrix *matrix) {
+    const RwV3d *mx = &matrix->right;
+    const RwV3d *my = &matrix->up;
+    const RwV3d *mz = &matrix->at;
+    const RwV3d *mw = &matrix->pos;
+    RwReal error_x;
+    RwReal error_y;
+    RwReal error_z;
+    RwReal error_w;
+
+    error_x = mx->x - 1.0f;
+    error_x = error_x * error_x + mx->y * mx->y + mx->z * mx->z;
+
+    error_y = my->y - 1.0f;
+    error_y = my->x * my->x + error_y * error_y + my->z * my->z;
+
+    error_z = mz->z - 1.0f;
+    error_z = mz->x * mz->x + mz->y * mz->y + error_z * error_z;
+
+    error_w = mw->x * mw->x + mw->y * mw->y + mw->z * mw->z;
+
+    return error_x + error_y + error_z + error_w;
+}
+
 void *_rwMatrixClose(void *instance, RwInt32 offset, RwInt32 size) {
     if (RWMATRIXGLOBAL(matrixFreeList) != NULL) {
         RwFreeListDestroy(RWMATRIXGLOBAL(matrixFreeList));
@@ -207,32 +285,6 @@ void *_rwMatrixOpen(void *instance, RwInt32 offset, RwInt32 size) {
 RwBool RwEngineSetMatrixTolerances(const RwMatrixTolerance *tolerance) {
     RWMATRIXGLOBAL(tolerance) = *tolerance;
     return TRUE;
-}
-
-/* The deviation of a matrix from the identity: the squared deviations of each axis and
- * of the position, summed */
-static inline RwReal _rwMatrixIdentityError(const RwMatrix *matrix) {
-    const RwV3d *mx = &matrix->right;
-    const RwV3d *my = &matrix->up;
-    const RwV3d *mz = &matrix->at;
-    const RwV3d *mw = &matrix->pos;
-    RwReal error_x;
-    RwReal error_y;
-    RwReal error_z;
-    RwReal error_w;
-
-    error_x = mx->x - 1.0f;
-    error_x = error_x * error_x + mx->y * mx->y + mx->z * mx->z;
-
-    error_y = my->y - 1.0f;
-    error_y = my->x * my->x + error_y * error_y + my->z * my->z;
-
-    error_z = mz->z - 1.0f;
-    error_z = mz->x * mz->x + mz->y * mz->y + error_z * error_z;
-
-    error_w = mw->x * mw->x + mw->y * mw->y + mw->z * mw->z;
-
-    return error_x + error_y + error_z + error_w;
 }
 
 /* Sets a matrix's normal, orthogonal and identity flags from its errors */
@@ -426,58 +478,6 @@ RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, RwReal angle,
     RwMatrixRotateOneMinusCosineSine(matrix, &unitAxis, 1.0f - (RwReal)cos(radians),
                                      (RwReal)sin(radians), combineOp);
     return matrix;
-}
-
-/* Inverts an orthonormal matrix: the transpose of its rotation, and the position rotated back and
- * negated */
-static inline RwMatrix *MatrixInvertOrthoNormalized(RwMatrix *dst, const RwMatrix *src) {
-    dst->right.x = src->right.x;
-    dst->right.y = src->up.x;
-    dst->right.z = src->at.x;
-    dst->up.x = src->right.y;
-    dst->up.y = src->up.y;
-    dst->up.z = src->at.y;
-    dst->at.x = src->right.z;
-    dst->at.y = src->up.z;
-    dst->at.z = src->at.z;
-    dst->pos.x =
-        -(src->pos.x * src->right.x + src->pos.y * src->right.y + src->pos.z * src->right.z);
-    dst->pos.y = -(src->pos.x * src->up.x + src->pos.y * src->up.y + src->pos.z * src->up.z);
-    dst->pos.z = -(src->pos.x * src->at.x + src->pos.y * src->at.y + src->pos.z * src->at.z);
-    dst->flags = rwMATRIXTYPEORTHONORMAL;
-    return dst;
-}
-
-/* Inverts any matrix: the adjugate over the determinant (the adjugate itself when the determinant
- * is +0.0, tested on its bits), and the position transformed by it and negated */
-static inline RwMatrix *MatrixInvertGeneric(RwMatrix *dst, const RwMatrix *src) {
-    RwSplitBits determinant;
-    RwReal normalize;
-
-    dst->right.x = src->up.y * src->at.z - src->up.z * src->at.y;
-    dst->right.y = -(src->right.y * src->at.z - src->right.z * src->at.y);
-    dst->right.z = src->right.y * src->up.z - src->right.z * src->up.y;
-    determinant.nReal =
-        dst->right.x * src->right.x + dst->right.y * src->up.x + dst->right.z * src->at.x;
-    if (determinant.nInt != 0) {
-        normalize = 1.0f / determinant.nReal;
-    } else {
-        normalize = 1.0f;
-    }
-    dst->right.x *= normalize;
-    dst->right.y *= normalize;
-    dst->right.z *= normalize;
-    dst->up.x = normalize * -(src->up.x * src->at.z - src->up.z * src->at.x);
-    dst->up.y = normalize * (src->right.x * src->at.z - src->right.z * src->at.x);
-    dst->up.z = normalize * -(src->right.x * src->up.z - src->right.z * src->up.x);
-    dst->at.x = normalize * (src->up.x * src->at.y - src->up.y * src->at.x);
-    dst->at.y = normalize * -(src->right.x * src->at.y - src->right.y * src->at.x);
-    dst->at.z = normalize * (src->right.x * src->up.y - src->right.y * src->up.x);
-    dst->pos.x = -(src->pos.x * dst->right.x + src->pos.y * dst->up.x + src->pos.z * dst->at.x);
-    dst->pos.y = -(src->pos.x * dst->right.y + src->pos.y * dst->up.y + src->pos.z * dst->at.y);
-    dst->pos.z = -(src->pos.x * dst->right.z + src->pos.y * dst->up.z + src->pos.z * dst->at.z);
-    dst->flags = 0;
-    return dst;
 }
 
 /* Inverts a matrix: a copy of the identity, the transpose of an orthonormal matrix, or the

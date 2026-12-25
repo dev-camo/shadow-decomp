@@ -6,7 +6,7 @@ RwModuleInfo resourcesModule;
 
 /* Initializes the module's globals: creates the heap, unless its size is 0, and empties the
  * lists */
-static inline rwResources *ResourcesInit(rwResources *res, RwUInt32 size) {
+static rwResources *ResourcesInit(rwResources *res, RwUInt32 size) {
     if (size != 0) {
         res->memHeap = RwMalloc(size, rwMEMHINTDUR_GLOBAL | rwID_RESOURCESMODULE);
         if (res->memHeap == NULL) {

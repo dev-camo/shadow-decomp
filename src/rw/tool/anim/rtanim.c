@@ -47,7 +47,7 @@ RwBool RtAnimRegisterInterpolationScheme(RtAnimInterpolatorInfo *interpInfo) {
 }
 
 /* The registered scheme of a type */
-static inline RtAnimInterpolatorInfo *AnimGetInterpolatorInfo(RwInt32 typeID) {
+static RtAnimInterpolatorInfo *AnimGetInterpolatorInfo(RwInt32 typeID) {
     RwInt32 i;
 
     for (i = 0; i < RtAnimInterpolatorInfoBlockNumEntries; i++) {

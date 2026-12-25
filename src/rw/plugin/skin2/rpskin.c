@@ -10,24 +10,23 @@ static RwFreeList _rpSkinFreeList;
 static RwInt32 _rpSkinFreeListBlockSize = 20;     /* skins per free list block */
 static RwInt32 _rpSkinFreeListPreallocBlocks = 1; /* free list blocks allocated up front */
 
-/* The compiler expanded the static inline functions of this file in their callers. A debug build of
- * another GameCube game with this version of the library has each of them as a function of its own,
- * with this name and these parameters. */
+/* The compiler expanded some of this file's static functions where they are called, so the image
+ * does not have them. A debug build of another GameCube game with this version of the library has
+ * each of them as a function of its own, with this name and these parameters. */
 
 /* Whether the material effects plugin is attached to the engine */
-static inline RwBool MatfxPluginIsAttached(void) {
+static RwBool MatfxPluginIsAttached(void) {
     return RwEngineGetPluginOffset(rpID_MATFXPLUGIN) != -1;
 }
 
 /* Whether the toon plugin is attached to the engine */
-static inline RwBool ToonPluginIsAttached(void) {
+static RwBool ToonPluginIsAttached(void) {
     return RwEngineGetPluginOffset(rpID_TOONPLUGIN) != -1;
 }
 
 /* Puts a skinned atomic in the skin pipeline of a type, or in the generic one when the plugin that
  * the type needs is not attached */
-static inline RpAtomic *SkinAtomicAttachBestPipeForAttachedPlugins(RpAtomic *atomic,
-                                                                   RpSkinType type) {
+static RpAtomic *SkinAtomicAttachBestPipeForAttachedPlugins(RpAtomic *atomic, RpSkinType type) {
     if (!MatfxPluginIsAttached() && type == rpSKINTYPEMATFX) {
         type = rpSKINTYPEGENERIC;
     } else if (!ToonPluginIsAttached() && type == rpSKINTYPETOON) {
@@ -38,7 +37,7 @@ static inline RpAtomic *SkinAtomicAttachBestPipeForAttachedPlugins(RpAtomic *ato
 
 /* Puts an atomic whose geometry has a skin in the skin pipeline of a type (no caller uses the
  * result, so what an atomic without a skin gives is inferred) */
-static inline RpAtomic *SkinAtomicSetup(RpAtomic *atomic, RpSkinType type) {
+static RpAtomic *SkinAtomicSetup(RpAtomic *atomic, RpSkinType type) {
     RpGeometry *geometry = atomic->geometry;
     RpSkin *skin;
     RpAtomic *success = NULL;
@@ -54,8 +53,7 @@ static inline RpAtomic *SkinAtomicSetup(RpAtomic *atomic, RpSkinType type) {
 
 /* Counts the most weights (up to four) that any vertex uses. The weights are compared with 0 as
  * integers. */
-static inline void SkinFindMaxWeights(RpSkin *skin, RwMatrixWeights *matrixWeights,
-                                      RwUInt32 numVertices) {
+static void SkinFindMaxWeights(RpSkin *skin, RwMatrixWeights *matrixWeights, RwUInt32 numVertices) {
     RwUInt32 i;
     RwUInt32 j;
 
@@ -74,9 +72,9 @@ static inline void SkinFindMaxWeights(RpSkin *skin, RwMatrixWeights *matrixWeigh
 }
 
 /* Collects the bones that the vertices use */
-static inline void SkinFindNumUsedBones(RpSkin *skin, RwUInt32 *indices, RwMatrixWeights *weights,
-                                        RwUInt8 *usedBoneList, RwUInt32 *numUsedBones,
-                                        RwUInt32 numVertices) {
+static void SkinFindNumUsedBones(RpSkin *skin, RwUInt32 *indices, RwMatrixWeights *weights,
+                                 RwUInt8 *usedBoneList, RwUInt32 *numUsedBones,
+                                 RwUInt32 numVertices) {
     RwUInt32 i;
     RwUInt32 j;
     RwUInt32 k;
@@ -104,10 +102,10 @@ static inline void SkinFindNumUsedBones(RpSkin *skin, RwUInt32 *indices, RwMatri
 }
 
 /* Allocates a skin's data and fills it in */
-static inline RwBool SkinCreateSkinData(RpSkin *skin, RwUInt32 numBones, RwUInt32 numUsedBones,
-                                        RwUInt32 numVertices, RwUInt8 *usedBoneList,
-                                        RwMatrixWeights *vertexWeights, RwUInt32 *vertexIndices,
-                                        RwMatrix *inverseMatrices) {
+static RwBool SkinCreateSkinData(RpSkin *skin, RwUInt32 numBones, RwUInt32 numUsedBones,
+                                 RwUInt32 numVertices, RwUInt8 *usedBoneList,
+                                 RwMatrixWeights *vertexWeights, RwUInt32 *vertexIndices,
+                                 RwMatrix *inverseMatrices) {
     RwUInt32 size;
 
     /* the used bones, then 16-byte aligned matrices, then the indices and weights */

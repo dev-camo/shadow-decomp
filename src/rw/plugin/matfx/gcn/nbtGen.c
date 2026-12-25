@@ -45,6 +45,69 @@ void CalcNBT(_rwDlNBTDataTag *nbtData);
         (nbtData)->tex2 = (tex) + (nbtData)->texCompSize * 2 * (i2);                               \
     } while (0)
 
+/* Sets GQR5, GQR6 and GQR7 for the positions, normals and texture coordinates of a vertex format,
+ * or for floats without a format, and stores the sizes of their components. The old GQR5 goes to
+ * *gqr5Val. */
+static void CalcNBTSetup(RpGameCubeVtxFmt *vtxFmt, RwUInt8 *posSize, RwUInt8 *nrmSize,
+                         RwUInt8 *texSize, RwUInt32 *gqr5Val) {
+    register RwUInt32 tmpReg; /* asm operands need registers */
+    register RwUInt32 posGQR;
+    register RwUInt32 nrmGQR;
+    register RwUInt32 texGQR;
+    register RwUInt32 *gqr5ValReg = gqr5Val;
+
+    if (vtxFmt != NULL) {
+        /* indexed by the GX component type (GX_U8, GX_S8, GX_U16, GX_S16, GX_F32): the GQR load
+         * type, the bytes of a component, and a normal's fraction bits (6 for S8, 14 for S16) */
+        RwUInt8 vtxFmtTypeConvTable[5] = {4, 6, 5, 7, 0};
+        RwUInt8 vtxFmtSizeConvTable[5] = {1, 1, 2, 2, 4};
+        RwUInt8 vtxFmtNormFracTable[5] = {0, 6, 0, 14, 0};
+
+        posGQR = (vtxFmt->posFrac << 8) | vtxFmtTypeConvTable[vtxFmt->pos];
+        posGQR |= posGQR << 16;
+        *posSize = vtxFmtSizeConvTable[vtxFmt->pos];
+        nrmGQR = (vtxFmtNormFracTable[vtxFmt->norm] << 8) | vtxFmtTypeConvTable[vtxFmt->norm];
+        nrmGQR |= nrmGQR << 16;
+        *nrmSize = vtxFmtSizeConvTable[vtxFmt->norm];
+        texGQR = (vtxFmt->texCoordFrac[0] << 8) | vtxFmtTypeConvTable[vtxFmt->texCoord[0]];
+        texGQR |= texGQR << 16;
+        *texSize = vtxFmtSizeConvTable[vtxFmt->texCoord[0]];
+    } else {
+        posGQR = 0;
+        *posSize = sizeof(RwReal);
+        nrmGQR = 0;
+        *nrmSize = sizeof(RwReal);
+        texGQR = 0;
+        //! @bug With no format, the original leaves *texSize unset. MTNBTSETTRIANGLE
+        //! reads it for the texture offsets. GQR7 is zero for float texture coordinates.
+#ifndef SHADOW_MATCHING
+        *texSize = sizeof(RwReal);
+#endif
+    }
+
+    // clang-format off
+    asm {
+        mfspr tmpReg, GQR5
+        stw tmpReg, 0(gqr5ValReg)
+        mtspr GQR5, posGQR
+        mtspr GQR6, nrmGQR
+        mtspr GQR7, texGQR
+    }
+    // clang-format on
+}
+
+/* Restores GQR5. Moving to and from a GQR has no C form, hence the asm */
+static void CalcNBTRestore(RwUInt32 gqr5Val) {
+    register RwUInt32 tmpReg;
+
+    // clang-format off
+    asm {
+        lwz tmpReg, gqr5Val
+        mtspr GQR5, tmpReg
+    }
+    // clang-format on
+}
+
 /* Sets up the triangle of a triangle strip's vertex with 8-bit indices: the vertex with its
  * neighbours, stepping over degenerate triangles, in the strip's winding */
 static void TriStripNBTDataSetup8(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, RwUInt32 stride,
@@ -133,8 +196,8 @@ static void TriStripNBTDataSetup16(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, R
 }
 
 /* Sets up the triangle of a triangle list's vertex with 8-bit indices */
-static inline void TriListNBTDataSetup8(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, RwUInt32 stride,
-                                        RwUInt8 *pos, RwUInt8 *nbt, RwUInt8 *tex, RwInt32 i) {
+static void TriListNBTDataSetup8(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, RwUInt32 stride,
+                                 RwUInt8 *pos, RwUInt8 *nbt, RwUInt8 *tex, RwInt32 i) {
     RwUInt8 i0 = indices[stride * i];
     RwUInt8 i1;
     RwUInt8 i2;
@@ -159,9 +222,8 @@ static inline void TriListNBTDataSetup8(_rwDlNBTDataTag *nbtData, RwUInt8 *indic
 }
 
 /* TriListNBTDataSetup8 with 16-bit indices */
-static inline void TriListNBTDataSetup16(_rwDlNBTDataTag *nbtData, RwUInt8 *indices,
-                                         RwUInt32 stride, RwUInt8 *pos, RwUInt8 *nbt, RwUInt8 *tex,
-                                         RwInt32 i) {
+static void TriListNBTDataSetup16(_rwDlNBTDataTag *nbtData, RwUInt8 *indices, RwUInt32 stride,
+                                  RwUInt8 *pos, RwUInt8 *nbt, RwUInt8 *tex, RwInt32 i) {
     RwUInt16 i0 = *(RwUInt16 *)(indices + stride * i);
     RwUInt16 i1;
     RwUInt16 i2;
@@ -183,69 +245,6 @@ static inline void TriListNBTDataSetup16(_rwDlNBTDataTag *nbtData, RwUInt8 *indi
         return;
     }
     MTNBTSETTRIANGLE(nbtData, i0, i1, i2, pos, nbt, tex);
-}
-
-/* Sets GQR5, GQR6 and GQR7 for the positions, normals and texture coordinates of a vertex format,
- * or for floats without a format, and stores the sizes of their components. The old GQR5 goes to
- * *gqr5Val. */
-static inline void CalcNBTSetup(RpGameCubeVtxFmt *vtxFmt, RwUInt8 *posSize, RwUInt8 *nrmSize,
-                                RwUInt8 *texSize, RwUInt32 *gqr5Val) {
-    register RwUInt32 tmpReg; /* asm operands need registers */
-    register RwUInt32 posGQR;
-    register RwUInt32 nrmGQR;
-    register RwUInt32 texGQR;
-    register RwUInt32 *gqr5ValReg = gqr5Val;
-
-    if (vtxFmt != NULL) {
-        /* indexed by the GX component type (GX_U8, GX_S8, GX_U16, GX_S16, GX_F32): the GQR load
-         * type, the bytes of a component, and a normal's fraction bits (6 for S8, 14 for S16) */
-        RwUInt8 vtxFmtTypeConvTable[5] = {4, 6, 5, 7, 0};
-        RwUInt8 vtxFmtSizeConvTable[5] = {1, 1, 2, 2, 4};
-        RwUInt8 vtxFmtNormFracTable[5] = {0, 6, 0, 14, 0};
-
-        posGQR = (vtxFmt->posFrac << 8) | vtxFmtTypeConvTable[vtxFmt->pos];
-        posGQR |= posGQR << 16;
-        *posSize = vtxFmtSizeConvTable[vtxFmt->pos];
-        nrmGQR = (vtxFmtNormFracTable[vtxFmt->norm] << 8) | vtxFmtTypeConvTable[vtxFmt->norm];
-        nrmGQR |= nrmGQR << 16;
-        *nrmSize = vtxFmtSizeConvTable[vtxFmt->norm];
-        texGQR = (vtxFmt->texCoordFrac[0] << 8) | vtxFmtTypeConvTable[vtxFmt->texCoord[0]];
-        texGQR |= texGQR << 16;
-        *texSize = vtxFmtSizeConvTable[vtxFmt->texCoord[0]];
-    } else {
-        posGQR = 0;
-        *posSize = sizeof(RwReal);
-        nrmGQR = 0;
-        *nrmSize = sizeof(RwReal);
-        texGQR = 0;
-        //! @bug With no format, the original leaves *texSize unset. MTNBTSETTRIANGLE
-        //! reads it for the texture offsets. GQR7 is zero for float texture coordinates.
-#ifndef SHADOW_MATCHING
-        *texSize = sizeof(RwReal);
-#endif
-    }
-
-    // clang-format off
-    asm {
-        mfspr tmpReg, GQR5
-        stw tmpReg, 0(gqr5ValReg)
-        mtspr GQR5, posGQR
-        mtspr GQR6, nrmGQR
-        mtspr GQR7, texGQR
-    }
-    // clang-format on
-}
-
-/* Restores GQR5. Moving to and from a GQR has no C form, hence the asm */
-static inline void CalcNBTRestore(RwUInt32 gqr5Val) {
-    register RwUInt32 tmpReg;
-
-    // clang-format off
-    asm {
-        lwz tmpReg, gqr5Val
-        mtspr GQR5, tmpReg
-    }
-    // clang-format on
 }
 
 /* The display list walk of CalcMeshNBTs for a normal component type: each primitive's vertices

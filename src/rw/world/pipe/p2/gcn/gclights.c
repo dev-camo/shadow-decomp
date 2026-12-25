@@ -50,7 +50,7 @@ static inline void LightInitColor(GXLightObj *lightObj, const RpLight *light) {
 }
 
 /* Loads a directional light into a hardware light */
-static inline void _rpGCHWLightingApplyDirectionalLight(const RpLight *light, RwInt32 lightNum) {
+static void _rpGCHWLightingApplyDirectionalLight(const RpLight *light, RwInt32 lightNum) {
     RwMatrix *ltm = RwFrameGetLTM(light->object.object.parent);
     _rwDlLightExt *lightExt;
     GXLightObj *lightObj;

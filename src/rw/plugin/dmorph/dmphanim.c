@@ -6,7 +6,7 @@
 #define rwMEMHINT_DMORPHANIMATION (rwMEMHINTDUR_EVENT | rwID_DMORPHANIMATION)
 
 /* Allocates an animation with numDMorphTargets empty frame lists after it */
-static inline RpDMorphAnimation *RpDMorphAnimationCreate(RwInt32 numDMorphTargets) {
+static RpDMorphAnimation *RpDMorphAnimationCreate(RwInt32 numDMorphTargets) {
     RpDMorphAnimation *animation;
     RwInt32 size = numDMorphTargets * sizeof(RpDMorphFrameList) + sizeof(RpDMorphAnimation);
     RwUInt32 i;
@@ -28,8 +28,8 @@ static inline RpDMorphAnimation *RpDMorphAnimationCreate(RwInt32 numDMorphTarget
 }
 
 /* Allocates numFrames unlinked frames for the frame list of target index */
-static inline RpDMorphAnimation *RpDMorphAnimationCreateFrames(RpDMorphAnimation *animation,
-                                                               RwUInt32 index, RwUInt32 numFrames) {
+static RpDMorphAnimation *RpDMorphAnimationCreateFrames(RpDMorphAnimation *animation,
+                                                        RwUInt32 index, RwUInt32 numFrames) {
     RpDMorphFrameList *frameList = &animation->frameLists[index];
     RwInt32 size = numFrames * sizeof(RpDMorphFrame);
     RwUInt32 i;

@@ -165,7 +165,7 @@ static void *DMorphAtomicDtor(void *object, RwInt32 offset, RwInt32 size) {
 }
 
 /* Allocates the zeroed weights of an atomic, one per target of its geometry, in its plugin data */
-static inline RpAtomic *DMorphAtomicCreateValues(RpAtomic *atomic) {
+static RpAtomic *DMorphAtomicCreateValues(RpAtomic *atomic) {
     RpDMorphAtomic *dmorphAtomic = DMORPHATOMIC(atomic);
     RwInt32 size = RpDMorphGeometryGetNumDMorphTargets(atomic->geometry) * sizeof(RwReal);
 
@@ -270,7 +270,7 @@ RwReal *RpDMorphAtomicGetDMorphValues(RpAtomic *atomic) {
 }
 
 /* Allocates the animation state of an atomic */
-static inline RpAtomic *DMorphAtomicCreateInterpolator(RpAtomic *atomic) {
+static RpAtomic *DMorphAtomicCreateInterpolator(RpAtomic *atomic) {
     RwUInt32 numDMorphTargets = RpDMorphGeometryGetNumDMorphTargets(atomic->geometry);
     RwInt32 size = numDMorphTargets * (sizeof(RwReal) + sizeof(RpDMorphFrame *)) +
                    sizeof(RpDMorphInterpolator);

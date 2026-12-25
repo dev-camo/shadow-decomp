@@ -197,7 +197,7 @@ RwBool _rwDlPixelToRGB(void *rgbOut, void *pixel, RwInt32 format) {
 }
 
 /* The unpacking function of a raster's pixel format */
-static inline PixelUnpackFunc _rwDlSelectUnconvertFn(RwInt32 format) {
+static PixelUnpackFunc _rwDlSelectUnconvertFn(RwInt32 format) {
     PixelUnpackFunc result = NULL;
 
     switch (format & rwRASTERFORMATPIXELFORMATMASK) {
@@ -227,37 +227,6 @@ static inline PixelUnpackFunc _rwDlSelectUnconvertFn(RwInt32 format) {
         break;
     }
     return result;
-}
-
-/* The packing function of a raster's pixel format */
-static inline PixelPackFunc _rwDlSelectConvertFn(RwRaster *raster) {
-    PixelPackFunc convFn = NULL;
-
-    switch (RwRasterGetFormat(raster) & rwRASTERFORMATPIXELFORMATMASK) {
-    case rwRASTERFORMATLUM8:
-        RWERRORCORE((E_RW_DEBUGMESSAGE, "rwRASTERFORMATLUM8 not yet supported"));
-        break;
-    case rwRASTERFORMAT555:
-        convFn = _rwDlConv8888To555;
-        break;
-    case rwRASTERFORMAT565:
-        convFn = _rwDlConv8888To565;
-        break;
-    case rwRASTERFORMAT1555:
-    case rwRASTERFORMAT4444:
-        convFn = _rwDlConv8888To555or3444;
-        break;
-    case rwRASTERFORMAT888:
-        convFn = _rwDlConv8888ToDl888;
-        break;
-    case rwRASTERFORMAT8888:
-        convFn = _rwDlConv8888ToDl8888;
-        break;
-    default:
-        RWERRORCORE((E_RW_INVRASTERFORMAT));
-        break;
-    }
-    return convFn;
 }
 
 /* Copies a locked raster into a 4-bit image: only 4-bit rasters can be */
@@ -491,6 +460,37 @@ RwBool _rwDlImageGetFromRaster(void *imageIn, void *rasterIn, RwInt32 numIn) {
         RwRasterUnlock(raster);
     }
     return TRUE;
+}
+
+/* The packing function of a raster's pixel format */
+static PixelPackFunc _rwDlSelectConvertFn(RwRaster *raster) {
+    PixelPackFunc convFn = NULL;
+
+    switch (RwRasterGetFormat(raster) & rwRASTERFORMATPIXELFORMATMASK) {
+    case rwRASTERFORMATLUM8:
+        RWERRORCORE((E_RW_DEBUGMESSAGE, "rwRASTERFORMATLUM8 not yet supported"));
+        break;
+    case rwRASTERFORMAT555:
+        convFn = _rwDlConv8888To555;
+        break;
+    case rwRASTERFORMAT565:
+        convFn = _rwDlConv8888To565;
+        break;
+    case rwRASTERFORMAT1555:
+    case rwRASTERFORMAT4444:
+        convFn = _rwDlConv8888To555or3444;
+        break;
+    case rwRASTERFORMAT888:
+        convFn = _rwDlConv8888ToDl888;
+        break;
+    case rwRASTERFORMAT8888:
+        convFn = _rwDlConv8888ToDl8888;
+        break;
+    default:
+        RWERRORCORE((E_RW_INVRASTERFORMAT));
+        break;
+    }
+    return convFn;
 }
 
 /* A palettized copy of an image, with pixels of the given depth */

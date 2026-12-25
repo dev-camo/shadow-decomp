@@ -105,8 +105,8 @@ static void _repartition(RwUInt8 *l, RwUInt8 *r, RwUInt32 elementSize, RwUInt32 
 
 /* Insertion sort of numElements records whose first record has the smallest key, which stops
  * every search for a record's place */
-static inline void _insertionsort(RwUInt8 *elements, RwUInt32 numElements, RwUInt32 elementSize,
-                                  RwUInt32 elementKeyOffset) {
+static void _insertionsort(RwUInt8 *elements, RwUInt32 numElements, RwUInt32 elementSize,
+                           RwUInt32 elementKeyOffset) {
     /* Matching workaround: from the second record on, the loop advances and counts down in its
      * condition. Measured in _rx_rxRadixExchangeSort (190 words in every form): the closest
      * alternative, for (elements += elementSize; --numElements != 0; elements += elementSize),

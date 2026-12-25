@@ -222,6 +222,55 @@ static RwBool _rwDlNullStandard(void *out, void *inOut, RwInt32 in) {
     return FALSE;
 }
 
+/* Fills in the standard functions: the device's, and _rwDlNullStandard for the others */
+static inline RwBool _rwDlDeviceSystemStandards(RwStandardFunc *standardFunctions,
+                                                RwInt32 numStandardsFunctions) {
+    RwStandard rwDlStandards[] = {
+        {rwSTANDARDCAMERABEGINUPDATE, _rwDlCameraBeginUpdate},
+        {rwSTANDARDCAMERAENDUPDATE, _rwDlCameraEndUpdate},
+        {rwSTANDARDCAMERACLEAR, _rwDlCameraClear},
+        {rwSTANDARDRASTERSHOWRASTER, _rwDlRasterShowRaster},
+        {rwSTANDARDRGBTOPIXEL, _rwDlRGBToPixel},
+        {rwSTANDARDPIXELTORGB, _rwDlPixelToRGB},
+        {rwSTANDARDRASTERSETIMAGE, _rwDlRasterSetFromImage},
+        {rwSTANDARDIMAGEGETRASTER, _rwDlImageGetFromRaster},
+        {rwSTANDARDRASTERDESTROY, _rwDlRasterDestroy},
+        {rwSTANDARDRASTERCREATE, _rwDlRasterCreate},
+        {rwSTANDARDIMAGEFINDRASTERFORMAT, _rwDlImageFindRasterFormat},
+        {rwSTANDARDTEXTURESETRASTER, _rwDlTextureSetRaster},
+        {rwSTANDARDRASTERLOCK, _rwDlRasterLock},
+        {rwSTANDARDRASTERUNLOCK, _rwDlRasterUnlock},
+        {rwSTANDARDRASTERLOCKPALETTE, _rwDlRasterLockPalette},
+        {rwSTANDARDRASTERUNLOCKPALETTE, _rwDlRasterUnlockPalette},
+        {rwSTANDARDRASTERCLEAR, _rwDlRasterClear},
+        {rwSTANDARDRASTERCLEARRECT, _rwDlRasterClearRect},
+        {rwSTANDARDRASTERRENDER, _rwDlRasterRender},
+        {rwSTANDARDRASTERRENDERSCALED, _rwDlRasterRenderScaled},
+        {rwSTANDARDRASTERRENDERFAST, _rwDlRasterRenderFast},
+        {rwSTANDARDSETRASTERCONTEXT, _rwDlSetRasterContext},
+        {rwSTANDARDRASTERSUBRASTER, _rwDlRasterSubRaster},
+        {rwSTANDARDNATIVETEXTUREGETSIZE, _rwDlNativeTextureGetSize},
+        {rwSTANDARDNATIVETEXTUREWRITE, _rwDlNativeTextureWrite},
+        {rwSTANDARDNATIVETEXTUREREAD, _rwDlNativeTextureRead},
+        {rwSTANDARDRASTERGETMIPLEVELS, _rwDlRasterGetNumMipLevels},
+    };
+    RwInt32 i;
+    RwInt32 numDriverFunctions = sizeof(rwDlStandards) / sizeof(RwStandard);
+
+    for (i = 0; i < numStandardsFunctions; i++) {
+        standardFunctions[i] = _rwDlNullStandard;
+    }
+
+    /* The range check reads the first entry for every entry */
+    while (numDriverFunctions--) {
+        if (rwDlStandards->nStandard < numStandardsFunctions && rwDlStandards->nStandard >= 0) {
+            standardFunctions[rwDlStandards[numDriverFunctions].nStandard] =
+                rwDlStandards[numDriverFunctions].fpStandard;
+        }
+    }
+    return TRUE;
+}
+
 /* Sets the render mode: the given one (and pixel format), or the TV format's default */
 static void _rwDlRenderModeSelect(GXRenderModeObj *renderMode, GXPixelFmt pixFmt) {
     if (renderMode != NULL) {
@@ -377,55 +426,6 @@ static inline RwBool DeviceStart(void) {
     VISetPostRetraceCallback(_rwDlVIPostRetraceCallback);
     GXSetBreakPtCallback(_rwDlBreakPtCallback);
     OSInitThreadQueue(&_RwDlWaitingDoneRender);
-    return TRUE;
-}
-
-/* Fills in the standard functions: the device's, and _rwDlNullStandard for the others */
-static inline RwBool _rwDlDeviceSystemStandards(RwStandardFunc *standardFunctions,
-                                                RwInt32 numStandardsFunctions) {
-    RwStandard rwDlStandards[] = {
-        {rwSTANDARDCAMERABEGINUPDATE, _rwDlCameraBeginUpdate},
-        {rwSTANDARDCAMERAENDUPDATE, _rwDlCameraEndUpdate},
-        {rwSTANDARDCAMERACLEAR, _rwDlCameraClear},
-        {rwSTANDARDRASTERSHOWRASTER, _rwDlRasterShowRaster},
-        {rwSTANDARDRGBTOPIXEL, _rwDlRGBToPixel},
-        {rwSTANDARDPIXELTORGB, _rwDlPixelToRGB},
-        {rwSTANDARDRASTERSETIMAGE, _rwDlRasterSetFromImage},
-        {rwSTANDARDIMAGEGETRASTER, _rwDlImageGetFromRaster},
-        {rwSTANDARDRASTERDESTROY, _rwDlRasterDestroy},
-        {rwSTANDARDRASTERCREATE, _rwDlRasterCreate},
-        {rwSTANDARDIMAGEFINDRASTERFORMAT, _rwDlImageFindRasterFormat},
-        {rwSTANDARDTEXTURESETRASTER, _rwDlTextureSetRaster},
-        {rwSTANDARDRASTERLOCK, _rwDlRasterLock},
-        {rwSTANDARDRASTERUNLOCK, _rwDlRasterUnlock},
-        {rwSTANDARDRASTERLOCKPALETTE, _rwDlRasterLockPalette},
-        {rwSTANDARDRASTERUNLOCKPALETTE, _rwDlRasterUnlockPalette},
-        {rwSTANDARDRASTERCLEAR, _rwDlRasterClear},
-        {rwSTANDARDRASTERCLEARRECT, _rwDlRasterClearRect},
-        {rwSTANDARDRASTERRENDER, _rwDlRasterRender},
-        {rwSTANDARDRASTERRENDERSCALED, _rwDlRasterRenderScaled},
-        {rwSTANDARDRASTERRENDERFAST, _rwDlRasterRenderFast},
-        {rwSTANDARDSETRASTERCONTEXT, _rwDlSetRasterContext},
-        {rwSTANDARDRASTERSUBRASTER, _rwDlRasterSubRaster},
-        {rwSTANDARDNATIVETEXTUREGETSIZE, _rwDlNativeTextureGetSize},
-        {rwSTANDARDNATIVETEXTUREWRITE, _rwDlNativeTextureWrite},
-        {rwSTANDARDNATIVETEXTUREREAD, _rwDlNativeTextureRead},
-        {rwSTANDARDRASTERGETMIPLEVELS, _rwDlRasterGetNumMipLevels},
-    };
-    RwInt32 i;
-    RwInt32 numDriverFunctions = sizeof(rwDlStandards) / sizeof(RwStandard);
-
-    for (i = 0; i < numStandardsFunctions; i++) {
-        standardFunctions[i] = _rwDlNullStandard;
-    }
-
-    /* The range check reads the first entry for every entry */
-    while (numDriverFunctions--) {
-        if (rwDlStandards->nStandard < numStandardsFunctions && rwDlStandards->nStandard >= 0) {
-            standardFunctions[rwDlStandards[numDriverFunctions].nStandard] =
-                rwDlStandards[numDriverFunctions].fpStandard;
-        }
-    }
     return TRUE;
 }
 

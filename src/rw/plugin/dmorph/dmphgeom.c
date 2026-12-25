@@ -6,7 +6,7 @@
 RwInt32 rpDMorphGeometryDataOffset;
 
 /* The size of a vertex in a target's vertex data */
-static inline RwUInt32 DMorphTargetVertexSize(RwUInt32 flags) {
+static RwUInt32 DMorphTargetVertexSize(RwUInt32 flags) {
     return ((flags & rpDMORPHTARGETPOSITIONS) ? sizeof(RwV3d) : 0) +
            ((flags & rpDMORPHTARGETNORMALS) ? sizeof(RwV3d) : 0) +
            ((flags & rpDMORPHTARGETPRELIT) ? sizeof(RwRGBA) : 0) +

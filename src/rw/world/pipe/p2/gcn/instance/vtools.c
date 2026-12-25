@@ -7,6 +7,7 @@
 //! Portable builds reproduce PowerPC slw, which uses the low six bits of the count
 //! and returns zero for counts 32 through 63. The result is converted as signed.
 #ifndef SHADOW_MATCHING
+
 static RwInt32 FixedPointScale(RwUInt32 shift) {
     shift &= 63;
     if (shift >= 32) {
@@ -17,6 +18,7 @@ static RwInt32 FixedPointScale(RwUInt32 shift) {
     }
     return 1 << shift;
 }
+
 #else
 #define FixedPointScale(shift) (1 << (shift))
 #endif

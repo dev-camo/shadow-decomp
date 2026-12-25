@@ -54,14 +54,14 @@ static void *UserDataClose(void *instance, RwInt32 offset, RwInt32 size) {
     return instance;
 }
 
-/* The compiler expanded the static inline functions for an array and for a list of arrays in their
- * callers. A debug build of another GameCube game with this version of the library has each of them
- * as a function of its own, with these names, parameters and variables. The PS2 release
- * (SLUS-21261) keeps the array copy (0x001E1538) and the list's stream size (0x001E1CA0) as
- * functions. */
+/* The compiler expanded some of the static functions for an array and for a list of arrays where
+ * they are called, so the image does not have them. A debug build of another GameCube game with
+ * this version of the library has each of them as a function of its own, with these names,
+ * parameters and variables. The PS2 release (SLUS-21261) keeps the array copy (0x001E1538) and the
+ * list's stream size (0x001E1CA0) as functions. */
 
 /* Frees a user data array's name, strings and data */
-static inline void UserDataDestruct(RpUserDataArray *userData) {
+static void UserDataDestruct(RpUserDataArray *userData) {
     RwInt32 i;
     RwChar **charData;
 
@@ -84,7 +84,7 @@ static inline void UserDataDestruct(RpUserDataArray *userData) {
 }
 
 /* Copies a user data array, duplicating its name, strings and data */
-static inline void UserDataCopy(RpUserDataArray *dstUserData, RpUserDataArray *srcUserData) {
+static void UserDataCopy(RpUserDataArray *dstUserData, RpUserDataArray *srcUserData) {
     RwInt32 dataSize;
     RwInt32 i;
     RwChar **srcCharData;
@@ -250,7 +250,7 @@ static RwStream *UserDataStreamWrite(RpUserDataArray *userData, RwStream *stream
 }
 
 /* The stream size of a user data array */
-static inline RwInt32 UserDataGetSize(RpUserDataArray *userData) {
+static RwInt32 UserDataGetSize(RpUserDataArray *userData) {
     RwInt32 i;
     RwInt32 length;
     RwInt32 size = 0;
@@ -289,13 +289,13 @@ static inline RwInt32 UserDataGetSize(RpUserDataArray *userData) {
 }
 
 /* Makes an empty user data list */
-static inline void UserDataListConstruct(RpUserDataList *userDataList) {
+static void UserDataListConstruct(RpUserDataList *userDataList) {
     userDataList->numElements = 0;
     userDataList->userData = NULL;
 }
 
 /* Frees the arrays of a user data list and empties it */
-static inline void UserDataListDestruct(RpUserDataList *userDataList) {
+static void UserDataListDestruct(RpUserDataList *userDataList) {
     RwInt32 i;
 
     if (userDataList->userData != NULL) {
@@ -324,7 +324,7 @@ static void UserDataListCopy(RpUserDataList *dstList, const RpUserDataList *srcL
 }
 
 /* Reads a user data list from a stream: the number of arrays, then the arrays */
-static inline RwStream *UserDataListStreamRead(RpUserDataList *list, RwStream *stream) {
+static RwStream *UserDataListStreamRead(RpUserDataList *list, RwStream *stream) {
     RwInt32 i;
     RwInt32 numElements;
 
@@ -339,7 +339,7 @@ static inline RwStream *UserDataListStreamRead(RpUserDataList *list, RwStream *s
 }
 
 /* Writes a user data list to a stream: the number of arrays with a format, then those arrays */
-static inline RwStream *UserDataListStreamWrite(const RpUserDataList *list, RwStream *stream) {
+static RwStream *UserDataListStreamWrite(const RpUserDataList *list, RwStream *stream) {
     RwInt32 i;
     RwUInt32 numElementsToStream; /* compared unsigned */
 
@@ -364,7 +364,7 @@ static inline RwStream *UserDataListStreamWrite(const RpUserDataList *list, RwSt
 
 /* The stream size of a user data list: the arrays with a format and, if there are any, their
  * count */
-static inline RwInt32 UserDataListGetSize(const RpUserDataList *list) {
+static RwInt32 UserDataListGetSize(const RpUserDataList *list) {
     RwInt32 i;
     RwInt32 size = 0;
 
@@ -382,7 +382,7 @@ static inline RwInt32 UserDataListGetSize(const RpUserDataList *list) {
 }
 
 /* The number of a user data list's arrays with data */
-static inline RwInt32 UserDataListGetNumElements(const RpUserDataList *list) {
+static RwInt32 UserDataListGetNumElements(const RpUserDataList *list) {
     RwInt32 numElements = 0;
     RwInt32 i;
 

@@ -200,8 +200,8 @@ static RpMesh *SortPolygonsInTriListMesh(RpMesh *mesh, RpMeshHeader *meshHeader,
  * triangle tri. The compiler expanded this function in TriStripBinEntryArrayCreate. A debug build
  * of another GameCube game with this version of the library has it as a function of its own, with
  * this name and these parameters. */
-static inline Edge *TriStripAddEdge(RwFreeList *edgeFreeList, Edge **edgelist, RxVertexIndex v1,
-                                    RxVertexIndex v2, RwUInt32 tri, TriBinEntry **binEntryArray) {
+static Edge *TriStripAddEdge(RwFreeList *edgeFreeList, Edge **edgelist, RxVertexIndex v1,
+                             RxVertexIndex v2, RwUInt32 tri, TriBinEntry **binEntryArray) {
     Edge *temp = *edgelist;
     Edge *newEdge;
 
@@ -228,9 +228,9 @@ static inline Edge *TriStripAddEdge(RwFreeList *edgeFreeList, Edge **edgelist, R
  * The compiler expanded this function in TriStripStripTris. The North American Xbox release has it
  * as a function of its own (0x002D4EF0). A debug build of another GameCube game with this version
  * of the library has it as a function of its own, too, with this name and these parameters. */
-static inline TriBinEntry **TriStripBinEntryArrayDestroy(RwUInt32 numTris,
-                                                         MeshOpFreeLists *meshOpFreeLists,
-                                                         Edge *edge, TriBinEntry **binEntryArray) {
+static TriBinEntry **TriStripBinEntryArrayDestroy(RwUInt32 numTris,
+                                                  MeshOpFreeLists *meshOpFreeLists, Edge *edge,
+                                                  TriBinEntry **binEntryArray) {
     RwUInt32 i;
 
     while (edge != NULL) {
@@ -291,7 +291,7 @@ static TriBinEntry **TriStripBinEntryArrayCreate(RwUInt32 numTris, MeshOpFreeLis
 /* The edge of a triangle that joins two vertices, or NULL. The compiler expanded this function in
  * TriStripFollow. A debug build of another GameCube game with this version of the library has it as
  * a function of its own, with this name and these parameters. */
-static inline Edge *TriStripGetTriEdge(TriBinEntry *binEntry, RxVertexIndex v1, RxVertexIndex v2) {
+static Edge *TriStripGetTriEdge(TriBinEntry *binEntry, RxVertexIndex v1, RxVertexIndex v2) {
     if (TRISTRIPEDGEJOINS(binEntry->edge[0], v1, v2)) {
         return binEntry->edge[0];
     }

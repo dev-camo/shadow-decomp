@@ -64,14 +64,6 @@ static RwUInt32 lastSeenWorldExtraData;      /* world pipeline plugin data */
 static RwUInt32 lastSeenSectRightsPluginId;  /* world sector pipeline plugin */
 static RwUInt32 lastSeenSectExtraData;       /* world sector pipeline plugin data */
 
-/* Takes the next size bytes of a world's allocation */
-static inline RwUInt8 *BinaryWorldMalloc(RwUInt8 **binaryWorldMallocAddr, RwUInt32 size) {
-    RwUInt8 *pMemory = *binaryWorldMallocAddr;
-
-    *binaryWorldMallocAddr = pMemory + size;
-    return pMemory;
-}
-
 /* world rights stream read */
 RwStream *_rpReadWorldRights(RwStream *s, RwInt32 len, void *object, RwInt32 offset, RwInt32 size) {
     if (RwStreamReadInt32(s, (RwInt32 *)&lastSeenWorldRightsPluginId, sizeof(RwInt32)) == NULL) {
@@ -142,6 +134,14 @@ RwInt32 _rpSizeSectRights(const void *obj, RwInt32 offset, RwInt32 size) {
         return 8;
     }
     return 0;
+}
+
+/* Takes the next size bytes of a world's allocation */
+static RwUInt8 *BinaryWorldMalloc(RwUInt8 **binaryWorldMallocAddr, RwUInt32 size) {
+    RwUInt8 *pMemory = *binaryWorldMallocAddr;
+
+    *binaryWorldMallocAddr = pMemory + size;
+    return pMemory;
 }
 
 /* Reads a world sector: its header, then (unless the world is native) its vertices, normals,
