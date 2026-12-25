@@ -41,28 +41,23 @@ class UnkManager_80109D64 : public Sonicteam::System::Singleton<UnkManager_80109
      * above 0 (names inferred from these texts). */
     void Enable();
     void Disable();
-    /* Its behaviour is not established; the void return is inferred. */
+    /* Clears the queue, stops the current voice and resets the message ID (inferred). */
     void fn_801FABE4();
     /* Queues a message with an index drawn at random. The North American Xbox release prints the
      * function's name with the id (0x59140). Returns -1 at once while the messages are disabled.
-     * Otherwise it locks the manager's weak pointer and returns -1 when that gives no object. It
-     * then passes the object, id, 0 and each index from 0 up to 35 to fn_80049E1C until one returns
-     * null, and returns -1 when none does or when fn_80049E1C with index 0 returns null or an entry
-     * whose word at 0x8 is less than the manager's word at 0x28. Otherwise it queues one record
-     * {id, 0, fn_8040EA90 of the first null index} through fn_801FAD90 and returns 1000 times id.
-     * arg2 is not read (behaviour inferred from its body; the int return is inferred: its only
-     * caller, the message slots of Unk802FA9C0, passes 1 as arg2 and ignores the result). */
+     * Counts consecutive entries in branch zero from index zero. Returns -1 if no display
+     * is available, the count is zero or 36, or entry zero has lower priority than the
+     * current message. Otherwise it queues the index fn_8040EA90 chooses from that count
+     * and returns 1000 times id. The only caller ignores the result and passes 1 for the
+     * unused arg2. The return type is inferred. */
     int EntryMessageRandom(int id, int arg2);
     /* Queues a message. The North American Xbox release prints the function's name with the id and
      * the branch (0x59010, where the branch is spelt "brunch"). Returns -1 at once while the
-     * messages are disabled. Otherwise it locks the manager's weak pointer; when that gives an
-     * object, it passes the object, id, branch and 0 to fn_80049E1C and returns -1 without queueing
-     * when that returns null or the word at 0x8 of the entry it returns is less than the manager's
-     * word at 0x28. When it does not return -1 (also when the weak pointer gives no object), it
-     * calls fn_801FABE4, queues one record {id, branch, i} for each i from index up to 35 and
-     * returns 1000 times id plus 100 times branch. arg3 is not read (behaviour inferred from its
-     * body; the HINTRING gadget keeps the result and passes it to fn_801FAAC8, the other callers
-     * ignore it). */
+     * messages are disabled. When a display is available it also returns -1 if entry
+     * zero of that branch is missing or has lower priority than the current message.
+     * An expired weak pointer skips this check. On success it clears the queue and adds
+     * indices from index through 35. HINTRING passes the result, 1000 times id plus
+     * 100 times branch, to fn_801FAAC8. The game ignores arg3. */
     int EntryMessage(int id, int branch, int arg3, int index);
     /* Marks the manager's MessageTask finished (flag 0x01) and forgets it when there is one, then
      * resets the manager's weak pointer (behaviour from its body). */
@@ -73,7 +68,7 @@ class UnkManager_80109D64 : public Sonicteam::System::Singleton<UnkManager_80109
     void fn_801FB0BC(const boost::weak_ptr<TMessageDisp> &data);
 
     /* 0x00 */ std::vector<UnkMessageRequest_801FAF00> field_0x0;
-    /* EntryMessage locks it and passes the object to fn_80049E1C (type inferred). */
+    /* EntryMessage locks this pointer to check the priority with FindEntry (type inferred). */
     /* 0x0C */ boost::weak_ptr<TMessageDisp> field_0xC;
     /* The three words of the record MessageTask shows; -1 in field_0x14 when none is shown.
      * fn_801FAAC8 compares ids with 1000 times field_0x14 plus 100 times field_0x18. */
@@ -86,11 +81,10 @@ class UnkManager_80109D64 : public Sonicteam::System::Singleton<UnkManager_80109
     /* How often Disable has been called without an Enable; EntryMessageRandom and EntryMessage
      * return -1 when it is not 0 (name inferred). */
     /* 0x24 */ s32 m_disableCount;
-    /* EntryMessage returns -1 when the found entry's word at 0x8 is less than this word. */
+    /* Current priority. EntryMessage rejects an entry with a lower priority. */
     /* 0x28 */ s32 field_0x28;
-    /* MessageTask's constructor and StageAction::FlashbackAction::FlashbackAction set it to 1;
-     * while it is set, MessageTask shows records with fn_80049BC0 instead of only looking them up
-     * with fn_80049E1C. */
+    /* MessageTask and StageAction::FlashbackAction enable drawing here. When the flag
+     * is clear MessageTask uses FindEntry and reads the voice ID directly. */
     /* 0x2C */ u8 field_0x2C;
     /* While it is set, MessageTask uses the third row of its placement table (meaning unknown).
      * StageAction::FlashbackAction::FlashbackAction sets it to 1, and its destructor and

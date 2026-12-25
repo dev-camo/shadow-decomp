@@ -507,13 +507,14 @@ Game/fn_8004962C.cpp:
 Game/AllocateMemory.cpp:
 	.text       start:0x80049B1C end:0x80049BE8
 
-Game/UnkMessageData_80049E1C.cpp:
+Game/TMessageDisp.cpp:
 	.text       start:0x80049BE8 end:0x8004AC78
 	.rodata     start:0x804ACBE8 end:0x804ACC48
+	.data       start:0x8051E648 end:0x8051E660
 	.bss        start:0x80574400 end:0x80574C20
 	.sdata      start:0x805E4988 end:0x805E4990
-	.sbss       start:0x805EF224 end:0x805EF230
-	.sdata2     start:0x805F2D40 end:0x805F2D78
+	.sbss       start:0x805EF220 end:0x805EF230
+	.sdata2     start:0x805F2D28 end:0x805F2D78
 	.sbss2      start:0x805FC560 end:0x805FC570
 
 Game/TOneFile.cpp:

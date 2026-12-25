@@ -41,16 +41,14 @@ class AdvMessageManager {
      * returns 0 when there is no object or brush, otherwise 1 (behaviour from its body). colour
      * must be in [COLOR_WHITE, COLOR_BLUE] (unchecked). */
     int SetColor(float alpha, TextColor colour);
-    /* Draws text id through m_message's object with fn_80049BC0 at x / 512 and 1 - y / height,
-     * the height being g_gameState.screenHeight (in Japan and PAL, 528 when fn_80305BE8 returns
-     * nonzero; only PAL sets that flag). It first stores m_scale at the object's 0x64 and 2 or 1
-     * at its 0x70 by arg5, and passes arg2 through. Returns 0 when there is no object, otherwise 1
-     * (behaviour from its body). */
-    int Draw(int id, int arg2, float x, float y, bool arg5);
+    /* Draws entry zero at x / 512 and 1 - y / height. The height comes from
+     * g_gameState.screenHeight except in PAL 50 Hz mode, which uses 528 lines.
+     * The text is centered or left aligned. Returns 1 if a display exists, otherwise 0. */
+    int Draw(int id, int branch, float x, float y, bool center);
     /* Draws text id like Draw at the translation of node; returns 0 when node equals lbl_805EE11C
      * (RCPtr's operator==) or when there is no object, otherwise 1 (behaviour from its body).
      * Otherwise node must hold a node (its translation is read unchecked). */
-    int DrawAtNode(int id, int arg2, Chao::CSD::RCPtr<Chao::CSD::CNode> node, bool arg5);
+    int DrawAtNode(int id, int branch, Chao::CSD::RCPtr<Chao::CSD::CNode> node, bool center);
     /* Calls SaveMessageManager::ClearMessageDisp and returns Unload() (AdvReal::AdvFolder's
      * destructor calls it; behaviour from its body). */
     int Finalize();
@@ -68,8 +66,7 @@ class AdvMessageManager {
     }
 
     /* 0x0 */ boost::shared_ptr<TMessageDisp> m_message;
-    /* The scale that Draw and DrawAtNode store at 0x64 of the message data (0.04 from Initialize;
-     * name inferred). */
+    /* Font height for Draw and DrawAtNode. Initialize sets it to 0.04. */
     /* 0x8 */ float m_scale;
 };
 CHECK_SIZEOF(AdvMessageManager, 0xC);

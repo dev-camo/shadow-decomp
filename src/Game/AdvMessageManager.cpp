@@ -52,25 +52,25 @@ int AdvMessageManager::Unload() {
     return 1;
 }
 
-int AdvMessageManager::Draw(int id, int arg2, float x, float y, bool arg5) {
+int AdvMessageManager::Draw(int id, int branch, float x, float y, bool center) {
     if (m_message.get() != NULL) {
-        m_message->field_0x64 = m_scale;
-        if (arg5) {
-            m_message->field_0x70 = 2;
+        m_message->m_fontHeight = m_scale;
+        if (center) {
+            m_message->m_alignment = TMessageDisp::ALIGN_CENTER;
         } else {
-            m_message->field_0x70 = 1;
+            m_message->m_alignment = TMessageDisp::ALIGN_LEFT;
         }
 #if defined(VERSION_GUPE8P)
-        fn_80049BC0(m_message.get(), id, arg2, 0, NULL, x / 512.0f,
-                    1.0f - y / g_gameState.screenHeight, 0);
+        m_message->DrawMessage(id, branch, 0, x / 512.0f, 1.0f - y / g_gameState.screenHeight, NULL,
+                               0);
 #else
         /* When fn_80305BE8 returns nonzero (only PAL ever sets its flag), the height is a fixed
          * 528 lines. */
         if (fn_80305BE8() == 0) {
-            fn_80049BC0(m_message.get(), id, arg2, 0, NULL, x / 512.0f,
-                        1.0f - y / g_gameState.screenHeight, 0);
+            m_message->DrawMessage(id, branch, 0, x / 512.0f, 1.0f - y / g_gameState.screenHeight,
+                                   NULL, 0);
         } else {
-            fn_80049BC0(m_message.get(), id, arg2, 0, NULL, x / 512.0f, 1.0f - y / 528.0f, 0);
+            m_message->DrawMessage(id, branch, 0, x / 512.0f, 1.0f - y / 528.0f, NULL, 0);
         }
 #endif
         return 1;
@@ -78,31 +78,31 @@ int AdvMessageManager::Draw(int id, int arg2, float x, float y, bool arg5) {
     return 0;
 }
 
-int AdvMessageManager::DrawAtNode(int id, int arg2, Chao::CSD::RCPtr<Chao::CSD::CNode> node,
-                                  bool arg5) {
+int AdvMessageManager::DrawAtNode(int id, int branch, Chao::CSD::RCPtr<Chao::CSD::CNode> node,
+                                  bool center) {
     if (node == lbl_805EE11C) {
         return 0;
     }
     if (m_message.get() != NULL) {
         Chao::CSD::Vector2 position = node->GetTranslation();
-        m_message->field_0x64 = m_scale;
-        if (arg5) {
-            m_message->field_0x70 = 2;
+        m_message->m_fontHeight = m_scale;
+        if (center) {
+            m_message->m_alignment = TMessageDisp::ALIGN_CENTER;
         } else {
-            m_message->field_0x70 = 1;
+            m_message->m_alignment = TMessageDisp::ALIGN_LEFT;
         }
 #if defined(VERSION_GUPE8P)
-        fn_80049BC0(m_message.get(), id, arg2, 0, NULL, position.x / 512.0f,
-                    1.0f - position.y / g_gameState.screenHeight, 0);
+        m_message->DrawMessage(id, branch, 0, position.x / 512.0f,
+                               1.0f - position.y / g_gameState.screenHeight, NULL, 0);
 #else
         /* When fn_80305BE8 returns nonzero (only PAL ever sets its flag), the height is a fixed
          * 528 lines. */
         if (fn_80305BE8() == 0) {
-            fn_80049BC0(m_message.get(), id, arg2, 0, NULL, position.x / 512.0f,
-                        1.0f - position.y / g_gameState.screenHeight, 0);
+            m_message->DrawMessage(id, branch, 0, position.x / 512.0f,
+                                   1.0f - position.y / g_gameState.screenHeight, NULL, 0);
         } else {
-            fn_80049BC0(m_message.get(), id, arg2, 0, NULL, position.x / 512.0f,
-                        1.0f - position.y / 528.0f, 0);
+            m_message->DrawMessage(id, branch, 0, position.x / 512.0f, 1.0f - position.y / 528.0f,
+                                   NULL, 0);
         }
 #endif
         return 1;

@@ -42,11 +42,11 @@ struct LanguageSettings {
 CHECK_SIZEOF(LanguageSettings, 0x8);
 
 /* The text language, which the LANGUAGE key of the default parameters also stores in
- * languageSettings (name inferred; defined in another file). */
+ * languageSettings (name inferred). TMessageDisp uses this index to load fonts and messages. */
 extern s32 g_textLanguage;
 
-/* The language suffixes "_JP", "_EN", "_FR", "_SP", "_GE" and "_IT" (USA (GUPE8P) .data
- * 0x8051D528; name inferred, defining file unknown), indexed by Language. */
+/* Suffixes of localized files, in Language order (name inferred). The table and index
+ * belong to TMessageDisp.cpp by their position in all three releases. */
 extern const char *g_languageSuffixes[6];
 
 #endif

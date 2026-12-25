@@ -12,9 +12,8 @@
 struct UnkPair_800BADE8 {
     /* [0]: folderPause compares it with its own copy to play the arrow motions, switches on its
      * values 0, 1 and 2 for the selection motions of the dark, normal and hero icons, and uses
-     * it as the index of the entry in UnkRecord_80176C3C::field_0x1C and as the second number
-     * for fn_80049BC0. [1]: folderPause switches on its values 0, 1 and 2 for the "Resume",
-     * "Restart" and "Quit" motions of the pause text (meanings unknown). */
+     * it to index UnkRecord_80176C3C::field_0x1C and select the message branch in DrawMessage.
+     * [1] selects the "Resume", "Restart" and "Quit" motions of the pause text. */
     /* 0x0 */ s32 field_0x0[2];
 };
 CHECK_SIZEOF(UnkPair_800BADE8, 0x8);
