@@ -5140,7 +5140,7 @@ Game/fn_8029A228.cpp:
 	.text       start:0x8029A61C end:0x8029C21C
 	.data       start:0x80553A40 end:0x80553AD8
 
-Game/UnkCardImage_8029C00C.cpp:
+Game/TMemoryCardHeader.cpp:
 	.text       start:0x8029C21C end:0x8029C600
 
 Game/EggShadowAndroid.cpp:

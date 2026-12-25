@@ -1,6 +1,6 @@
 #include "Game/UnkMemoryCard_8029BCC8.h"
 
-#include "Game/UnkCardImage_8029C00C.h"
+#include "Game/TMemoryCardHeader.h"
 
 #include <cstring>
 
@@ -96,12 +96,12 @@ bool UnkMemoryCard_8029BCC8::fn_8029BB24() {
 }
 
 bool UnkMemoryCard_8029BCC8::fn_8029BAA0(const char *name, u32 size, void *buffer,
-                                         UnkCardImage_8029C00C *image) {
+                                         TMemoryCardHeader *header) {
     if (fn_8029BB78(2)) {
         strncpy(field_0x0->fileName, name, CARD_FILENAME_MAX);
         field_0x24 = size;
         field_0x28 = buffer;
-        field_0x2C = image;
+        field_0x2C = header;
         field_0x10 = 1;
         field_0xC = 3;
         return true;
@@ -132,7 +132,7 @@ bool UnkMemoryCard_8029BCC8::fn_8029B9B8(const char *name, u32 size, void *buffe
 }
 
 bool UnkMemoryCard_8029BCC8::fn_8029B93C(const char *name, u32 size, void *buffer,
-                                         UnkCardImage_8029C00C *image) {
+                                         TMemoryCardHeader *header) {
     if (fn_8029BB78(5)) {
         strncpy(field_0x0->fileName, name, CARD_FILENAME_MAX);
         field_0x24 = size;
@@ -825,16 +825,16 @@ void UnkMemoryCard_8029BCC8::fn_8029A5C0() {
             int iconSpeed;
             int i;
 
-            CARDSetCommentAddress(stat, field_0x2C->field_0x18);
-            CARDSetBannerFormat(stat, field_0x2C->fn_8029BE70());
-            CARDSetIconAddress(stat, field_0x2C->field_0x1C);
-            iconSpeed = field_0x2C->fn_8029BE2C();
-            for (i = 0; i < field_0x2C->field_0x24; i++) {
-                CARDSetIconFormat(stat, i, field_0x2C->fn_8029BE5C());
+            CARDSetCommentAddress(stat, field_0x2C->m_commentOffset);
+            CARDSetBannerFormat(stat, field_0x2C->GetBannerFormat());
+            CARDSetIconAddress(stat, field_0x2C->m_bannerOffset);
+            iconSpeed = field_0x2C->GetIconSpeed();
+            for (i = 0; i < field_0x2C->m_iconCount; i++) {
+                CARDSetIconFormat(stat, i, field_0x2C->GetIconFormat());
                 CARDSetIconSpeed(stat, i, iconSpeed);
             }
-            CARDSetIconSpeed(stat, field_0x2C->field_0x24, CARD_STAT_SPEED_END);
-            CARDSetIconAnim(stat, field_0x2C->fn_8029BE10());
+            CARDSetIconSpeed(stat, field_0x2C->m_iconCount, CARD_STAT_SPEED_END);
+            CARDSetIconAnim(stat, field_0x2C->GetIconAnim());
             fn_8029B62C(13);
         } else if (field_0x18 == 5) {
             fn_8029B5B4();

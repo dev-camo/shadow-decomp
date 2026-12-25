@@ -1,6 +1,6 @@
 #include "Game/TMemoryCardCtrl.h"
 
-#include "Game/UnkCardImage_8029C00C.h"
+#include "Game/TMemoryCardHeader.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkMemoryCard_8029BCC8.h"
@@ -59,8 +59,7 @@ Task *fn_80299F14(Task *parent) {
 }
 
 inline void TMemoryCardCtrl::CreateImage(const char *title, const char *comment) {
-    field_0x2C =
-        UnkCardImage_8029C00C::fn_8029C16C(s_banner, 0, s_icons[0], 0, 1, 0, 1, title, comment);
+    field_0x2C = TMemoryCardHeader::Create(s_banner, 0, s_icons[0], 0, 1, 0, 1, title, comment);
 }
 
 TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
@@ -92,8 +91,8 @@ TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
     }
     field_0x26C = "SHADOWTHEHEDGEHOG";
     field_0x270 = "SHADOWTHEHEDGEHOG";
-    /* The image block takes whole 32-byte units and the file whole 0x2000-byte card blocks. */
-    field_0xD0 = (field_0x2C->fn_8029BFB0() + 0x1F) & ~0x1F;
+    /* The header block takes whole 32-byte units and the file whole 0x2000-byte card blocks. */
+    field_0xD0 = (field_0x2C->GetHeaderSize() + 0x1F) & ~0x1F;
     field_0xD4 = (field_0xD0 + sizeof(UnkObject_801E55E0) + 0x1FFF) & ~0x1FFF;
     field_0xB0 = (u8 *)fn_80049B60(field_0xD4, 1, 2);
     field_0xB8 = (UnkObject_801E55E0 *)(field_0xB0 + field_0xD0);
@@ -224,7 +223,7 @@ void TMemoryCardCtrl::fn_8029986C(int step) {
     }
         memset(field_0xB0, 0, field_0xD4);
         fn_80298D88();
-        field_0x2C->fn_8029BE98(field_0xB0);
+        field_0x2C->MakeHeader(field_0xB0);
         memcpy(field_0xB8, &s_saveObject->field_0x0, sizeof(UnkObject_801E55E0));
         fn_8029A104(field_0xB8);
         fn_8029A164(field_0xB8, 1);
@@ -440,7 +439,7 @@ void TMemoryCardCtrl::fn_80299130(int step) {
             }
             memset(field_0xB0, 0, field_0xD4);
             fn_80298D88();
-            field_0x2C->fn_8029BE98(field_0xB0);
+            field_0x2C->MakeHeader(field_0xB0);
             memcpy(field_0xB8, &s_saveObject->field_0x0, sizeof(UnkObject_801E55E0));
             fn_8029A104(field_0xB8);
             fn_8029A164(field_0xB8, 1);

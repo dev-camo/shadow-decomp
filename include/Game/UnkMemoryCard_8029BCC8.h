@@ -6,7 +6,7 @@
 #include <dolphin/types.h>
 #include <cstdint>
 
-class UnkCardImage_8029C00C;
+class TMemoryCardHeader;
 
 /* The card work area and the file the access object works on (placeholder name; it has no
  * out-of-line functions, and the access object's constructor builds it inline). */
@@ -71,13 +71,13 @@ class UnkMemoryCard_8029BCC8 {
      * formats the card, 2 creates the file, 3 deletes it, 4 reads it and 5 writes it (both after
      * opening it and reading its status), 6 reads the free space and 7 lists the game's files
      * whose names contain name. Each returns whether the request started. fn_8029B93C does not
-     * read its image argument. */
+     * read its header argument. */
     bool fn_8029B868();
     bool fn_8029B8BC(const char *name);
-    bool fn_8029B93C(const char *name, u32 size, void *buffer, UnkCardImage_8029C00C *image);
+    bool fn_8029B93C(const char *name, u32 size, void *buffer, TMemoryCardHeader *header);
     bool fn_8029B9B8(const char *name, u32 size, void *buffer);
     bool fn_8029BA34(const char *name);
-    bool fn_8029BAA0(const char *name, u32 size, void *buffer, UnkCardImage_8029C00C *image);
+    bool fn_8029BAA0(const char *name, u32 size, void *buffer, TMemoryCardHeader *header);
     bool fn_8029BB24();
     /* Returns whether the card has at least size free bytes and a free file entry. */
     bool fn_8029BBDC(int size);
@@ -122,7 +122,7 @@ class UnkMemoryCard_8029BCC8 {
     void fn_8029A4DC();
     /* State 12 start. */
     bool fn_8029A578();
-    /* State 11 step: after creating the file, fills its status from the image and goes to
+    /* State 11 step: after creating the file, fills its status from the header and goes to
      * state 13. */
     void fn_8029A5C0();
     /* State 11 start: writes the buffer to the file. */
@@ -198,7 +198,7 @@ class UnkMemoryCard_8029BCC8 {
     /* 0x20 */ u32 field_0x20;
     /* 0x24 */ u32 field_0x24;
     /* 0x28 */ void *field_0x28;
-    /* 0x2C */ UnkCardImage_8029C00C *field_0x2C;
+    /* 0x2C */ TMemoryCardHeader *field_0x2C;
     /* 0x30 */ s32 field_0x30;
     /* 0x34 */ s32 field_0x34;
 };
