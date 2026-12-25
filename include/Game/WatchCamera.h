@@ -132,8 +132,8 @@ class SetWatchCamera : public Gadget {
     SetWatchCamera(Task *parent, SetAdapter *owner);
     virtual ~SetWatchCamera();
     virtual void UpdateBody(float dt);
-    /* Passes the handle target to fn_8015BE64 when there is one (purpose unknown) and draws a
-     * cross of half length 20 at the look position with fn_8015F5D8; dt is not used. */
+    /* Passes the handle target to fn_8015BE64 when there is one (purpose unknown) and draws a debug
+     * cross of half length 20 at the look position; dt is not used. */
     virtual void fn_800CBC1C(float dt);
     /* Calls ReadOwner (which clears all flags but leaves a running camera mode and its request
      * in place), then places the model, calls the model's fn_80162EF4 when there is a model, and

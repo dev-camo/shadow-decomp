@@ -1,9 +1,9 @@
 /* Immediate-mode drawing of a screen rectangle and of a world-space line, and a white colour that
- * nothing reads (USA (GUPE8P) 0x800396D0..0x80039B94; original file name unknown). Definitions are
- * in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/fn_800396D0.h"
+ * nothing reads (USA (GUPE8P) 0x800396D0..0x80039B94). File name inferred from the contents.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
+#include "Game/DrawUtility.h"
 #include "Game/DebugDispBase.h"
-#include "Game/fn_80039920.h"
 #include "rw/rwcore.h"
 #include <cstddef>
 #include <cstdint>
@@ -12,15 +12,15 @@ using Sonicteam::System::Geometry::Line;
 
 /* Opaque white (name inferred from its value): the static initializer constructs it, and no code
  * reads it. */
-static UnkDebugColor_802E0E84 s_white(0xFF, 0xFF, 0xFF, 0xFF);
+static ColorARGB s_white(0xFF, 0xFF, 0xFF, 0xFF);
 
-/* The vertices of the line. fn_80039920 uses the first two of the eight. */
+/* The vertices of the line. DrawLine uses the first two of the eight. */
 static RwIm3DVertex s_lineVertices[8];
 
 /* The vertices of the rectangle, a triangle strip. */
 static RwIm2DVertex s_rectVertices[4];
 
-extern "C" void fn_80039920(const Line &segment, const UnkDebugColor_802E0E84 &color) {
+void DrawLine(const Line &segment, const ColorARGB &color) {
     RwBool zWrite;
     RwBool fog;
     RwInt32 cullMode;
@@ -59,7 +59,7 @@ extern "C" void fn_80039920(const Line &segment, const UnkDebugColor_802E0E84 &c
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, reinterpret_cast<void *>(std::uintptr_t(fog)));
 }
 
-extern "C" void fn_800396D0(const RwRect *rect, const RwRGBA *color, RwRaster *raster) {
+void Display2DSquare(const RwRect *rect, const RwRGBA *color, RwRaster *raster) {
     RwBool vertexAlpha;
     //! @bug The device's render state getter has no case for rwRENDERSTATEVERTEXALPHAENABLE, so
     //! it returns FALSE without writing vertexAlpha, and the last call passes an unset stack word.

@@ -224,7 +224,7 @@ bool CharaColliBody::UnkSlot30(CharaColliBase *other, RangeBase **range, RangeBa
     return false;
 }
 
-void CharaColliBody::UnkSlot18(const UnkDebugColor_802E0E84 &) {
+void CharaColliBody::UnkSlot18(const ColorARGB &) {
     /* Matching workaround: slot 8 is called on its own and its result is unused (USA (GUPE8P)
      * 0x800C0A3C), as CharaColliGeneral's UnkSlot18 reads each of its ranges and uses none; the
      * source form behind the call is unknown. Revisit with CharaColliGeneral's UnkSlot18. */
@@ -240,7 +240,7 @@ void CharaColliBody::UnkSlot27() {
     UnkSlot29();
     UnkSlot8(0)->UnkSlot15();
     if (field_0x8 != m_range->field_0x10) {
-        fn_802E0E84(GetPosition(), lbl_805F06D8, field_0x8);
+        DrawDebugSphere(*GetPosition(), g_defaultDebugColor, field_0x8);
     }
 }
 

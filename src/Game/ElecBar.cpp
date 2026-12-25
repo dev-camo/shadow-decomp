@@ -90,7 +90,7 @@ void ElecBar::fn_800CBC1C(float dt) {
         halfSize.z = 0.5f * m_params.offset;
     }
 
-    fn_802E0E5C(&center, &halfSize, &m_rotation, 0);
+    DrawDebugBox(center, halfSize, m_rotation, 0);
 }
 
 void ElecBar::CreateBars() {

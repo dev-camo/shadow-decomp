@@ -6,7 +6,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBaseCharInfo.h"
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/EffectElement.h"
 #include "Game/LockonTarget.h"
 #include "Game/MetersToUnits.h"
@@ -285,8 +285,8 @@ void Homing::OnHit(const UnkResult_80051B58 &hit) {
 
 void Homing::StartEffect(int launcherIdx, int effectId) {
     m_effect = fn_8005E374(launcherIdx, &m_motion.position, &m_motion.velocity, effectId, m_owner);
-    /* The original constructs an unused UnkDebugColor_802E0E84(0xC8, 0xC8, 0xC8). */
-    UnkDebugColor_802E0E84 unusedColor(0xC8, 0xC8, 0xC8);
+    /* The original constructs an unused ColorARGB(0xC8, 0xC8, 0xC8). */
+    ColorARGB unusedColor(0xC8, 0xC8, 0xC8);
 }
 
 void Homing::StopEffect() {

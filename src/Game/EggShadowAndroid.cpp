@@ -5,7 +5,7 @@
 #include "Game/EnemyRender.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharInfo.h"
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
 #include "Game/EnemyCharInfo.h"
@@ -144,7 +144,7 @@ const Unk801A35ACEntry s_androidModelParts[1] = {
 };
 
 /* The colour of the belt (constructed at startup). */
-static UnkDebugColor_802E0E84 s_beltColor = UnkDebugColor_802E0E84(0x7F, 0x40, 0);
+static ColorARGB s_beltColor = ColorARGB(0x7F, 0x40, 0);
 
 Belt::Belt(Task *parent, EggShadowAndroid *owner, float width) : Task(parent), m_owner(owner) {
     m_name = "Android Belt";

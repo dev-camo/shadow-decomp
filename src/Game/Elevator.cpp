@@ -194,12 +194,12 @@ void Elevator::ResetFromOwner(SetAdapter *owner) {
 
     Vector3 end(m_charInfo->m_position);
     end.y += m_params.distance;
-    fn_802E0B58(Line(m_charInfo->m_position, end), lbl_805F06D8);
+    DrawDebugLine(Line(m_charInfo->m_position, end), g_defaultDebugColor);
 
     Vector3 center(m_charInfo->m_position);
     UnkRotation3 rotation = m_charInfo->m_rotation;
     rotation.x += DegreesToRadians(90.0f);
-    fn_802E0C60(center, rotation, 0, 10.0f, m_params.range);
+    DrawDebugCylinder(center, rotation, 0, 10.0f, m_params.range);
 
     m_model->fn_8016108C();
 }

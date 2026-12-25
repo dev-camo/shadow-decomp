@@ -603,8 +603,8 @@ int StonePole::IsCharacterInRange() {
 void StonePole::DrawRange() {
     UnkRotation3 rotation(0.5f * lbl_805FAD38, 0.0f, 0.0f);
 
-    fn_802E0C60(m_charInfo->m_position, rotation, 0, m_holder->GetParams()->rangeHeight,
-                m_holder->GetParams()->rangeRadius);
+    DrawDebugCylinder(m_charInfo->m_position, rotation, 0, m_holder->GetParams()->rangeHeight,
+                      m_holder->GetParams()->rangeRadius);
 }
 
 /* Each s_rollVelocity is copied from a temporary, as the original's start-up function does. The

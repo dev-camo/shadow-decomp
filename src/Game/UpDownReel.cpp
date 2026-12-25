@@ -237,17 +237,17 @@ void UpDownReel::ResetFromOwner(SetAdapter *owner) {
     start = end = center;
     start.x -= 10.0f;
     end.x += 10.0f;
-    fn_802E0B58(Line(start, end), lbl_805F06D8);
+    DrawDebugLine(Line(start, end), g_defaultDebugColor);
 
     start = end = center;
     start.y -= 10.0f;
     end.y += 10.0f;
-    fn_802E0B58(Line(start, end), lbl_805F06D8);
+    DrawDebugLine(Line(start, end), g_defaultDebugColor);
 
     start = end = center;
     start.z -= 10.0f;
     end.z += 10.0f;
-    fn_802E0B58(Line(start, end), lbl_805F06D8);
+    DrawDebugLine(Line(start, end), g_defaultDebugColor);
 
     Matrix34 launchMatrix;
 
@@ -262,7 +262,7 @@ void UpDownReel::ResetFromOwner(SetAdapter *owner) {
 
     lineStart = launchMatrix * lineStart;
     lineEnd = launchMatrix * lineEnd;
-    fn_802E0B58(Line(lineStart, lineEnd), lbl_805F1370);
+    DrawDebugLine(Line(lineStart, lineEnd), g_colorGreen);
 }
 
 void UpDownReel::ReadOwner(SetAdapter *owner) {

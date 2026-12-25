@@ -61,8 +61,8 @@ CHECK_SIZEOF(EffBeltPoints, 0x10);
 class EffBeltImpl {
   public:
     EffBeltImpl(const boost::weak_ptr<Player::PlayerBase> &player, int pointCount,
-                const UnkDebugColor_802E0E84 &color, float width);
-    EffBeltImpl(int pointCount, const UnkDebugColor_802E0E84 &color, float width);
+                const ColorARGB &color, float width);
+    EffBeltImpl(int pointCount, const ColorARGB &color, float width);
     ~EffBeltImpl();
 
     /* Adds a point at position. Its cross section is perpendicular to the direction from position
@@ -72,14 +72,14 @@ class EffBeltImpl {
      * repeats the previous point) or parallel to (0, 1, 0): the cross products are then zero, and
      * Vector3::Normalized also returns the zero vector for one shorter than 1e-6. */
     void AddPoint(const Vector3 &position);
-    /* Updates m_visible from the player, lowers the colour's first byte by 8 per call after Stop,
-     * and sets the alpha of each point: 0 for the newest, the first byte for the others, then a
-     * ramp over the oldest ones. Returns false once the first byte is 0, before setting any alpha
-     * (name inferred). The ramp walks back from the oldest point and stores 0, 32, 64, ... while
-     * the value does not exceed the first byte; the first value above it is never stored, so the
-     * ramp covers at most 8 points. It can reach the newest point and overwrite its 0: with two
-     * points and a first byte of 255 it writes 0 to age 1 and 32 to age 0. With fewer points than
-     * it covers, it goes on to negative ages, which Get does not check. */
+    /* Updates m_visible from the player, lowers the colour's alpha by 8 per call after Stop, and
+     * sets the alpha of each point: 0 for the newest, the colour's alpha for the others, then a
+     * ramp over the oldest ones. Returns false once the colour's alpha is 0, before setting that of
+     * any point (name inferred). The ramp walks back from the oldest point and stores 0, 32, 64,
+     * ... while the value does not exceed the colour's alpha; the first value above it is never
+     * stored, so the ramp covers at most 8 points. It can reach the newest point and overwrite its
+     * 0: with two points and an alpha of 255 it writes 0 to age 1 and 32 to age 0. With fewer
+     * points than it covers, it goes on to negative ages, which Get does not check. */
     bool UpdateFade();
     /* Draws the belt as one triangle strip per pair of neighbouring points, with source-alpha
      * plus one blending, no culling, vertex alpha and no fog, and restores those five render states
@@ -99,9 +99,8 @@ class EffBeltImpl {
     }
 
     /* 0x00 */ boost::weak_ptr<Player::PlayerBase> m_player;
-    /* The vertex colour. The first byte limits the alpha (see UpdateFade); the other three are
-     * the red, green and blue of every vertex. */
-    /* 0x08 */ UnkDebugColor_802E0E84 m_color;
+    /* The colour of the vertices. No point gets a higher alpha (see UpdateFade). */
+    /* 0x08 */ ColorARGB m_color;
     /* 0x0C */ float m_width;
     /* 0x10 */ EffBeltPoints m_points;
     /* Set by Stop: the colour fades out. */
@@ -143,11 +142,11 @@ EffBeltPoint *EffBeltPoints::Get(int age) {
 }
 
 EffBeltImpl::EffBeltImpl(const boost::weak_ptr<Player::PlayerBase> &player, int pointCount,
-                         const UnkDebugColor_802E0E84 &color, float width)
+                         const ColorARGB &color, float width)
     : m_player(player), m_color(color), m_width(width), m_points(pointCount), m_stopping(false),
       m_visible(true) {}
 
-EffBeltImpl::EffBeltImpl(int pointCount, const UnkDebugColor_802E0E84 &color, float width)
+EffBeltImpl::EffBeltImpl(int pointCount, const ColorARGB &color, float width)
     : m_color(color), m_width(width), m_points(pointCount), m_stopping(false), m_visible(true) {}
 
 EffBeltImpl::~EffBeltImpl() {}
@@ -176,17 +175,17 @@ bool EffBeltImpl::UpdateFade() {
         m_visible = !player->fn_80073A20();
     }
     if (m_stopping) {
-        UnkDebugColor_802E0E84 step(8, 0, 0, 0);
-        fn_8040D254(&m_color, step);
+        ColorARGB step(8, 0, 0, 0);
+        m_color.Subtract(step);
     }
-    if (m_color.field_0x0 == 0) {
+    if (m_color.alpha == 0) {
         return false;
     }
     int count = m_points.GetCount();
     if (count == 0) {
         return true;
     }
-    int alpha = m_color.field_0x0;
+    int alpha = m_color.alpha;
     EffBeltPoint *point = m_points.Get(0);
     point->alpha = 0.0f;
     int age;
@@ -199,7 +198,7 @@ bool EffBeltImpl::UpdateFade() {
         point = m_points.Get(age);
         point->alpha = rampAlpha;
         rampAlpha += 32;
-        if (rampAlpha > m_color.field_0x0) {
+        if (rampAlpha > m_color.alpha) {
             break;
         }
     }
@@ -237,8 +236,8 @@ void EffBeltImpl::Draw() {
             Matrix34 turn(Matrix34::Rotation(next->rotation));
             Vector3 offset(next->offset);
             for (int i = 0; i <= 10; i++) {
-                RwIm3DVertexSetRGBA(&vertices[i * 2], m_color.field_0x1, m_color.field_0x2,
-                                    m_color.field_0x3, point->alpha);
+                RwIm3DVertexSetRGBA(&vertices[i * 2], m_color.red, m_color.green, m_color.blue,
+                                    point->alpha);
                 RwIm3DVertexSetPos(&vertices[i * 2], point->position.x + offset.x,
                                    point->position.y + offset.y, point->position.z + offset.z);
                 offset = turn * offset;
@@ -250,8 +249,8 @@ void EffBeltImpl::Draw() {
             Vector3 offset(next->offset);
             side ^= 1;
             for (int i = 0; i <= 10; i++) {
-                RwIm3DVertexSetRGBA(&vertices[side + i * 2], m_color.field_0x1, m_color.field_0x2,
-                                    m_color.field_0x3, next->alpha);
+                RwIm3DVertexSetRGBA(&vertices[side + i * 2], m_color.red, m_color.green,
+                                    m_color.blue, next->alpha);
                 RwIm3DVertexSetPos(&vertices[side + i * 2], next->position.x + offset.x,
                                    next->position.y + offset.y, next->position.z + offset.z);
                 offset = turn * offset;
@@ -273,14 +272,14 @@ void EffBeltImpl::Draw() {
 }
 
 EffBelt::EffBelt(const boost::weak_ptr<Player::PlayerBase> &player, int pointCount,
-                 const UnkDebugColor_802E0E84 &color, float width)
+                 const ColorARGB &color, float width)
     : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Add)),
       m_impl(new EffBeltImpl(player, pointCount, color, width)) {
     m_name = "Eff::Belt";
     SetUpdateWhilePaused();
 }
 
-EffBelt::EffBelt(int pointCount, const UnkDebugColor_802E0E84 &color, float width)
+EffBelt::EffBelt(int pointCount, const ColorARGB &color, float width)
     : Task(RenderLevelManager::Instance()->GetLevel(RenderLevel_Add)),
       m_impl(new EffBeltImpl(pointCount, color, width)) {
     m_name = "Eff::Belt";

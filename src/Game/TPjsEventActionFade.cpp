@@ -10,7 +10,7 @@
 #include "Game/TPjsEventActionManager.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80044254.h"
-#include "Game/fn_800396D0.h"
+#include "Game/DrawUtility.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -101,7 +101,7 @@ void TPjsEventActionFade::Update(float dt) {
 void TPjsEventActionFade::OnDraw(RednerDrawArgs &args) {
     switch (m_kind) {
     case 3:
-        fn_800396D0(&m_rect, &s_rectColor, 0);
+        Display2DSquare(&m_rect, &s_rectColor, 0);
         break;
     }
 }

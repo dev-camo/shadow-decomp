@@ -52,9 +52,9 @@ static const float s_launchSpeeds[16] = {150.0f,  300.0f,  450.0f,  600.0f,  750
                                          1950.0f, 2100.0f, 2250.0f, 2400.0f};
 
 /* The three colours that UpdateColor cycles through (names inferred). */
-static UnkDebugColor_802E0E84 s_cycleColor0(0xFF, 0x33, 0x00, 0x00);
-static UnkDebugColor_802E0E84 s_cycleColor1(0xFF, 0x7F, 0x00, 0x00);
-static UnkDebugColor_802E0E84 s_cycleColor2(0xFF, 0x99, 0x33, 0x00);
+static ColorARGB s_cycleColor0(0xFF, 0x33, 0x00, 0x00);
+static ColorARGB s_cycleColor1(0xFF, 0x7F, 0x00, 0x00);
+static ColorARGB s_cycleColor2(0xFF, 0x99, 0x33, 0x00);
 
 /* The callback that fn_8015AA84 calls for each character info it takes from the hits. When the
  * panel's character info has expired it returns at once; otherwise it sends the character the
@@ -182,7 +182,7 @@ void SpringPanel::ResetFromOwner(SetAdapter *owner) {
         matrix.RotateZ(m_charInfo->m_rotation.z);
         start = matrix * start;
         end = matrix * end;
-        fn_802E0B58(Line(start, end), lbl_805F06D8);
+        DrawDebugLine(Line(start, end), g_defaultDebugColor);
     }
 }
 

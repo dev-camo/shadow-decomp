@@ -7,7 +7,7 @@
  * 0x805E3D48, 0x804ADB68; see TNumEdit.h). This file does not use TNumEdit. Revisit when the
  * header that originally emitted those records is identified. */
 #include "Game/TNumEdit.h"
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/EffLocusMultiVtx.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -116,7 +116,7 @@ void Stick::fn_8005CF38() {
 
 void Stick::StartAttack() {
     if (m_trail == 0 && !field_0x3C) {
-        UnkDebugColor_802E0E84 color(0x80, 0x20, 0x0);
+        ColorARGB color(0x80, 0x20, 0x0);
         m_trail = new Test::EffLocusMultiVtx(10, 2, m_points, 0, color);
         UpdateLine();
     }

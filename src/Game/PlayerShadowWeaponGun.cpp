@@ -215,7 +215,7 @@ ControlGun::ReflectToTarget(Weapon::Bullet::LaserReflectEventArgs &hit) {
             UnkSphere_80021C04 sphere;
             sphere.m_center = target->fn_801E73EC(&hit.hit.field_0x0);
             sphere.m_radius = 0.7f;
-            fn_802E0F3C(&sphere, lbl_805F06D8);
+            DrawDebugSphere(sphere, g_defaultDebugColor);
             direction = target->fn_801E73EC(&hit.hit.field_0x0) - hit.hit.field_0x0;
         }
     }

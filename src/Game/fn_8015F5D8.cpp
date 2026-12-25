@@ -316,22 +316,22 @@ int fn_8015F6EC(boost::shared_ptr<CharInfo> target, int arg0, int arg1, int arg2
     return 1;
 }
 
-void fn_8015F5D8(const Vector3 *center, float halfLength) {
+void DrawDebugCross(const Vector3 &center, float halfLength) {
     Vector3 start;
     Vector3 end;
 
-    start = end = *center;
+    start = end = center;
     start.x -= halfLength;
     end.x += halfLength;
-    fn_802E0B58(Line(start, end), lbl_805F06D8);
+    DrawDebugLine(Line(start, end), g_defaultDebugColor);
 
-    start = end = *center;
+    start = end = center;
     start.y -= halfLength;
     end.y += halfLength;
-    fn_802E0B58(Line(start, end), lbl_805F06D8);
+    DrawDebugLine(Line(start, end), g_defaultDebugColor);
 
-    start = end = *center;
+    start = end = center;
     start.z -= halfLength;
     end.z += halfLength;
-    fn_802E0B58(Line(start, end), lbl_805F06D8);
+    DrawDebugLine(Line(start, end), g_defaultDebugColor);
 }

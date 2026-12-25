@@ -1,7 +1,7 @@
 #ifndef GAME_UNKMODELATOMICSTATE_H
 #define GAME_UNKMODELATOMICSTATE_H
 
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -16,7 +16,7 @@ struct UnkModelAtomicEntry {
     /* 0x00 */ const char *field_0x0; /* the name that EnableMaterialSetting looks up */
     /* 0x04 */ const char *name;
     /* 0x08 */ int field_0x8; /* 0 or 1 selects how EnableMaterialSettingSub applies the entry */
-    /* 0x0C */ UnkDebugColor_802E0E84 color;
+    /* 0x0C */ ColorARGB color;
     /* 0x10 */ int id;
 };
 CHECK_SIZEOF(UnkModelAtomicEntry, 0x14);
@@ -28,9 +28,9 @@ CHECK_SIZEOF(UnkModelAtomicEntry, 0x14);
 struct UnkModelAtomicState {
     /* Clears the entry, the colour, the flags and the last four bytes, in the order of the model
      * setup's allocation, where the original has this expanded (inline inferred from that). The
-     * colour is no UnkDebugColor_802E0E84: with a member of that class this constructor would
-     * contain a call that could be expanded as well (of the class's default constructor), and the
-     * compiler would call it instead (USA (GUPE8P) 0x80162C9C to 0x80162CD4). */
+     * colour is no ColorARGB: with a member of that class this constructor would contain a call
+     * that could be expanded as well (of the class's default constructor), and the compiler would
+     * call it instead (USA (GUPE8P) 0x80162C9C to 0x80162CD4). */
     UnkModelAtomicState() {
         entry = 0;
         color[0] = 0;
@@ -78,11 +78,11 @@ struct UnkModelAtomicState {
      * 0x1C6CF0: SetRailSwitch::OnAttack calls it there for one of its two colours (at 0x218E54) and
      * expands it for the other, and the other callers expand it. The three GameCube images have no
      * copy: every caller expands it. */
-    void SetColor(const UnkDebugColor_802E0E84 &value) {
-        color[0] = value.field_0x0;
-        color[1] = value.field_0x1;
-        color[2] = value.field_0x2;
-        color[3] = value.field_0x3;
+    void SetColor(const ColorARGB &value) {
+        color[0] = value.alpha;
+        color[1] = value.red;
+        color[2] = value.green;
+        color[3] = value.blue;
     }
 
     /* The fade of a whole model (GadgetModelInfo.cpp's fn_8015FDD8 and fn_8015FD10) sets the alpha
@@ -117,13 +117,13 @@ extern "C" {
  * (0x486600). The parameters are in the order in which they lie on the stack in the North American
  * Xbox release (its copy is 0x1F29E0). */
 inline void fn_80154C6C(UnkModelAtomicState *state, float t, float t0, float t1,
-                        const UnkDebugColor_802E0E84 &from, const UnkDebugColor_802E0E84 &to) {
+                        const ColorARGB &from, const ColorARGB &to) {
     float ratio = (t - t0) / (t1 - t0);
 
-    state->SetColor0(from.field_0x0 + ratio * (to.field_0x0 - from.field_0x0));
-    state->SetColor1(from.field_0x1 + ratio * (to.field_0x1 - from.field_0x1));
-    state->SetColor2(from.field_0x2 + ratio * (to.field_0x2 - from.field_0x2));
-    state->SetColor3(from.field_0x3 + ratio * (to.field_0x3 - from.field_0x3));
+    state->SetColor0(from.alpha + ratio * (to.alpha - from.alpha));
+    state->SetColor1(from.red + ratio * (to.red - from.red));
+    state->SetColor2(from.green + ratio * (to.green - from.green));
+    state->SetColor3(from.blue + ratio * (to.blue - from.blue));
 }
 }
 

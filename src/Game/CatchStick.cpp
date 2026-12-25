@@ -116,7 +116,7 @@ void CatchStick::ResetFromOwner(SetAdapter *owner) {
     if (m_handle.get() != 0) {
         m_handle->m_probe->SetSize(2.0f, -2, 0.0f, 0.5f * m_length);
         fn_8015BE64(m_handle.get());
-        fn_802E0B58(*m_line, lbl_805F06D8);
+        DrawDebugLine(*m_line, g_defaultDebugColor);
     }
 }
 

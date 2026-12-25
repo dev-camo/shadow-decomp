@@ -242,9 +242,9 @@ void TurnOverTask::ResetFromOwner(SetAdapter *owner) {
 
     start.y += 1.0f;
     end.y += 1.0f;
-    fn_8015F5D8(&start, 10.0f);
-    fn_8015F5D8(&end, 10.0f);
-    fn_802E0B58(Line(start, end), lbl_805F06D8);
+    DrawDebugCross(start, 10.0f);
+    DrawDebugCross(end, 10.0f);
+    DrawDebugLine(Line(start, end), g_defaultDebugColor);
 
     UpdatePositions();
     UpdateLineTarget();

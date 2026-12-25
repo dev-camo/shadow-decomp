@@ -89,7 +89,7 @@ void SetMagma::ResetFromOwner(SetAdapter *owner) {
 
     Vector3 end(0.0f, m_params.y, 0.0f);
     end += start;
-    fn_802E0B58(Line(start, end), lbl_805F06D8);
+    DrawDebugLine(Line(start, end), g_defaultDebugColor);
 }
 
 void SetMagma::ReadOwner(SetAdapter *owner) {

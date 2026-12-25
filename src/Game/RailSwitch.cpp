@@ -7,7 +7,7 @@
  * from the boost headers. */
 #include "Game/RailSwitch.h"
 #include "Game/CharInfo.h"
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"
@@ -27,9 +27,9 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 static const char *s_modelFile = "RAILSWITCH.BIN";
 
 /* The colours of the material "mat": off (index 0) and on (index 1). */
-static UnkDebugColor_802E0E84 s_colors[2] = {
-    UnkDebugColor_802E0E84(0xFF, 0x00, 0x88, 0x62),
-    UnkDebugColor_802E0E84(0xFF, 0x88, 0x01, 0x00),
+static ColorARGB s_colors[2] = {
+    ColorARGB(0xFF, 0x00, 0x88, 0x62),
+    ColorARGB(0xFF, 0x88, 0x01, 0x00),
 };
 
 namespace RailSwitch {

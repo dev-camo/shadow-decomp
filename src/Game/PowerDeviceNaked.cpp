@@ -7,7 +7,7 @@
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
@@ -116,17 +116,17 @@ CHECK_SIZEOF(PowerDeviceNakedSetState, 0xC);
  * damage level, the height of m_object2 above the character info and the distance beyond which it
  * is not drawn (names inferred from their uses). */
 static const float s_objectHeight = MetersToUnits(3.5f);
-static UnkDebugColor_802E0E84 s_part0Colors[4] = {
-    UnkDebugColor_802E0E84(0xFF, 0x13, 0xFF, 0x68),
-    UnkDebugColor_802E0E84(0xFF, 0xFF, 0xFC, 0x00),
-    UnkDebugColor_802E0E84(0xFF, 0xFF, 0x71, 0x00),
-    UnkDebugColor_802E0E84(0xFF, 0xFF, 0x00, 0x00),
+static ColorARGB s_part0Colors[4] = {
+    ColorARGB(0xFF, 0x13, 0xFF, 0x68),
+    ColorARGB(0xFF, 0xFF, 0xFC, 0x00),
+    ColorARGB(0xFF, 0xFF, 0x71, 0x00),
+    ColorARGB(0xFF, 0xFF, 0x00, 0x00),
 };
-static UnkDebugColor_802E0E84 s_part1Colors[4] = {
-    UnkDebugColor_802E0E84(0xFF, 0x08, 0x79, 0x32),
-    UnkDebugColor_802E0E84(0xFF, 0x7E, 0x76, 0x05),
-    UnkDebugColor_802E0E84(0xFF, 0x7E, 0x3B, 0x00),
-    UnkDebugColor_802E0E84(0xFF, 0x7E, 0x03, 0x00),
+static ColorARGB s_part1Colors[4] = {
+    ColorARGB(0xFF, 0x08, 0x79, 0x32),
+    ColorARGB(0xFF, 0x7E, 0x76, 0x05),
+    ColorARGB(0xFF, 0x7E, 0x3B, 0x00),
+    ColorARGB(0xFF, 0x7E, 0x03, 0x00),
 };
 static const float s_object2Height = MetersToUnits(5.4f);
 static const float s_object2FarDistance = MetersToUnits(20.0f);

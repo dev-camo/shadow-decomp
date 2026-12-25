@@ -28,10 +28,10 @@ typedef std::list<DebugDispBase *> DebugDispList;
 /* The task name (the original string; the constructor reads it through this pointer). */
 static const char *s_taskName = "DebugDispDeleteList";
 
-UnkDebugColor_802E0E84 lbl_805F06D8(0xC0, 0xFF, 0xFF, 0xFF);
+ColorARGB g_defaultDebugColor(0xC0, 0xFF, 0xFF, 0xFF);
 
-/* The shape lists (names inferred). The creators queue a shape in the opaque queue when its
- * colour's byte 0 is 0xFF and in the translucent queue otherwise. The first are drawn in
+/* The shape lists (names inferred). The functions that create a shape queue it in the opaque queue
+ * when its colour's alpha is 0xFF and in the translucent queue otherwise. The first are drawn in
  * RenderLevel_Opeq, the others in RenderLevel_Trans; the sprite lists are drawn in
  * RenderLevel_Sprite. Each layer draws its drawn list, draws each queued shape and moves it to the
  * drawn list, then draws and deletes each shape of its once list; Update deletes the drawn lists.
@@ -47,12 +47,12 @@ static DebugDispList s_opaqueOnce;
 static DebugDispList s_translucentOnce;
 static DebugDispList s_spriteOnce;
 
-/* The models: sphere, cube, cylinder, capsule and cone (see Game/DebugDispBase.h for the first
- * four). Nothing kept draws the cone, and no other file reads its pointer (name inferred). */
-RpClump *lbl_805F06DC;
-RpClump *lbl_805F06E0;
-RpClump *lbl_805F06E4;
-RpClump *lbl_805F06E8;
+/* The models (see Game/DebugDispBase.h for the first four). Nothing kept draws the cone, and no
+ * other file reads its pointer (name inferred). */
+RpClump *g_debugSphereModel;
+RpClump *g_debugCubeModel;
+RpClump *g_debugCylinderModel;
+RpClump *g_debugCapsuleModel;
 static RpClump *s_coneModel;
 
 /* The draw callbacks of the three layers (names inferred). The second and third loops take the
@@ -134,21 +134,21 @@ DebugDisp::DebugDisp() : Task(TaskManager::Instance()->GetTaskRoot(0)) {
 }
 
 DebugDisp::~DebugDisp() {
-    if (lbl_805F06DC != 0) {
-        RpClumpDestroy(lbl_805F06DC);
-        lbl_805F06DC = 0;
+    if (g_debugSphereModel != 0) {
+        RpClumpDestroy(g_debugSphereModel);
+        g_debugSphereModel = 0;
     }
-    if (lbl_805F06E0 != 0) {
-        RpClumpDestroy(lbl_805F06E0);
-        lbl_805F06E0 = 0;
+    if (g_debugCubeModel != 0) {
+        RpClumpDestroy(g_debugCubeModel);
+        g_debugCubeModel = 0;
     }
-    if (lbl_805F06E4 != 0) {
-        RpClumpDestroy(lbl_805F06E4);
-        lbl_805F06E4 = 0;
+    if (g_debugCylinderModel != 0) {
+        RpClumpDestroy(g_debugCylinderModel);
+        g_debugCylinderModel = 0;
     }
-    if (lbl_805F06E8 != 0) {
-        RpClumpDestroy(lbl_805F06E8);
-        lbl_805F06E8 = 0;
+    if (g_debugCapsuleModel != 0) {
+        RpClumpDestroy(g_debugCapsuleModel);
+        g_debugCapsuleModel = 0;
     }
     if (s_coneModel != 0) {
         RpClumpDestroy(s_coneModel);
@@ -185,10 +185,10 @@ void DebugDisp::Update(float) {
 void DebugDisp::LoadModels() {
     TOneFile *file = new TOneFile("DebugModels.one", NULL);
 
-    lbl_805F06DC = file->LoadClump("sphere_model.dff");
-    lbl_805F06E0 = file->LoadClump("cube_model.dff");
-    lbl_805F06E4 = file->LoadClump("cylinder_model.dff");
-    lbl_805F06E8 = file->LoadClump("capsule_model.dff");
+    g_debugSphereModel = file->LoadClump("sphere_model.dff");
+    g_debugCubeModel = file->LoadClump("cube_model.dff");
+    g_debugCylinderModel = file->LoadClump("cylinder_model.dff");
+    g_debugCapsuleModel = file->LoadClump("capsule_model.dff");
     s_coneModel = file->LoadClump("cone_model.dff");
     delete file;
 }
@@ -205,56 +205,56 @@ using SonicteamUSA::System::DebugDispCylinder;
 using SonicteamUSA::System::DebugDispLine;
 using SonicteamUSA::System::DebugDispSphere;
 
-void fn_802E0F3C(const UnkSphere_80021C04 *sphere, const UnkDebugColor_802E0E84 &color) {
-    fn_802E0E84(&sphere->m_center, color, sphere->m_radius);
+void DrawDebugSphere(const UnkSphere_80021C04 &sphere, const ColorARGB &color) {
+    DrawDebugSphere(sphere.m_center, color, sphere.m_radius);
 }
 
-void fn_802E0E84(const Vector3 *center, const UnkDebugColor_802E0E84 &color, float radius) {
-    if (color.field_0x0 == 0xFF) {
-        s_opaqueQueue.push_front(new DebugDispSphere(*center, color, radius));
+void DrawDebugSphere(const Vector3 &center, const ColorARGB &color, float radius) {
+    if (color.alpha == 0xFF) {
+        s_opaqueQueue.push_front(new DebugDispSphere(center, color, radius));
     } else {
-        s_translucentQueue.push_front(new DebugDispSphere(*center, color, radius));
+        s_translucentQueue.push_front(new DebugDispSphere(center, color, radius));
     }
 }
 
-void fn_802E0E5C(const Vector3 *center, const Vector3 *halfSize, const UnkRotation3 *rotation,
-                 int order) {
-    fn_802E0D94(center, halfSize, rotation, lbl_805F06D8, order);
+void DrawDebugBox(const Vector3 &center, const Vector3 &halfSize, const UnkRotation3 &rotation,
+                  int order) {
+    DrawDebugBox(center, halfSize, rotation, g_defaultDebugColor, order);
 }
 
-void fn_802E0D94(const Vector3 *center, const Vector3 *halfSize, const UnkRotation3 *rotation,
-                 const UnkDebugColor_802E0E84 &color, int order) {
-    if (color.field_0x0 == 0xFF) {
+void DrawDebugBox(const Vector3 &center, const Vector3 &halfSize, const UnkRotation3 &rotation,
+                  const ColorARGB &color, int order) {
+    if (color.alpha == 0xFF) {
         s_opaqueQueue.push_front(new DebugDispBox(center, halfSize, rotation, color, order));
     } else {
         s_translucentQueue.push_front(new DebugDispBox(center, halfSize, rotation, color, order));
     }
 }
 
-void fn_802E0D6C(const Vector3 *position, const UnkRotation3 *rotation, int order, float halfLength,
-                 float radius) {
-    fn_802E0C88(position, rotation, lbl_805F06D8, order, halfLength, radius);
+void DrawDebugCapsule(const Vector3 &center, const UnkRotation3 &rotation, int order,
+                      float halfLength, float radius) {
+    DrawDebugCapsule(center, rotation, g_defaultDebugColor, order, halfLength, radius);
 }
 
-void fn_802E0C88(const Vector3 *position, const UnkRotation3 *rotation,
-                 const UnkDebugColor_802E0E84 &color, int order, float halfLength, float radius) {
-    if (color.field_0x0 == 0xFF) {
+void DrawDebugCapsule(const Vector3 &center, const UnkRotation3 &rotation, const ColorARGB &color,
+                      int order, float halfLength, float radius) {
+    if (color.alpha == 0xFF) {
         s_opaqueQueue.push_front(
-            new DebugDispCapsule(position, rotation, color, order, halfLength, radius));
+            new DebugDispCapsule(center, rotation, color, order, halfLength, radius));
     } else {
         s_translucentQueue.push_front(
-            new DebugDispCapsule(position, rotation, color, order, halfLength, radius));
+            new DebugDispCapsule(center, rotation, color, order, halfLength, radius));
     }
 }
 
-void fn_802E0C60(const Vector3 &center, const UnkRotation3 &rotation, int order, float halfLength,
-                 float radius) {
-    fn_802E0B7C(&center, &rotation, lbl_805F06D8, order, halfLength, radius);
+void DrawDebugCylinder(const Vector3 &center, const UnkRotation3 &rotation, int order,
+                       float halfLength, float radius) {
+    DrawDebugCylinder(center, rotation, g_defaultDebugColor, order, halfLength, radius);
 }
 
-void fn_802E0B7C(const Vector3 *center, const UnkRotation3 *rotation,
-                 const UnkDebugColor_802E0E84 &color, int order, float halfLength, float radius) {
-    if (color.field_0x0 == 0xFF) {
+void DrawDebugCylinder(const Vector3 &center, const UnkRotation3 &rotation, const ColorARGB &color,
+                       int order, float halfLength, float radius) {
+    if (color.alpha == 0xFF) {
         s_opaqueQueue.push_front(
             new DebugDispCylinder(center, rotation, color, order, halfLength, radius));
     } else {
@@ -263,12 +263,12 @@ void fn_802E0B7C(const Vector3 *center, const UnkRotation3 *rotation,
     }
 }
 
-void fn_802E0B58(const Line &segment, const UnkDebugColor_802E0E84 &color) {
-    fn_802E0AA0(segment, color, 0.0f);
+void DrawDebugLine(const Line &segment, const ColorARGB &color) {
+    DrawDebugLine(segment, color, 0.0f);
 }
 
-void fn_802E0AA0(const Line &segment, const UnkDebugColor_802E0E84 &color, float width) {
-    if (color.field_0x0 == 0xFF) {
+void DrawDebugLine(const Line &segment, const ColorARGB &color, float width) {
+    if (color.alpha == 0xFF) {
         s_opaqueQueue.push_front(new DebugDispLine(segment, color, width));
     } else {
         s_translucentQueue.push_front(new DebugDispLine(segment, color, width));
@@ -277,13 +277,12 @@ void fn_802E0AA0(const Line &segment, const UnkDebugColor_802E0E84 &color, float
 
 /* Matching workaround: a function that the linker removed from the shipped binary, because nothing
  * calls it (name unknown). The E3 2005 prototype (G9SJ8P) keeps it at 0x800213B0, in front of its
- * copy of fn_802E0AA0 (0x80021488); it differs from that one in the lists only. The compiler
+ * copy of DrawDebugLine (0x80021488); it differs from that one in the lists only. The compiler
  * writes its copy of an inline function behind the first function that uses it. The copies of
- * push_front (USA (GUPE8P) 0x802E0A34 and 0x802E0A54) stand in front of fn_802E0AA0, so the
+ * push_front (USA (GUPE8P) 0x802E0A34 and 0x802E0A54) stand in front of DrawDebugLine, so the
  * function was probably still in the file. Revisit if its name is found. */
-void UnkDeadStripped_802E0A34(const Line &segment, const UnkDebugColor_802E0E84 &color,
-                              float width) {
-    if (color.field_0x0 == 0xFF) {
+void UnkDeadStripped_802E0A34(const Line &segment, const ColorARGB &color, float width) {
+    if (color.alpha == 0xFF) {
         s_opaqueOnce.push_front(new DebugDispLine(segment, color, width));
     } else {
         s_translucentOnce.push_front(new DebugDispLine(segment, color, width));

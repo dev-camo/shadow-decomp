@@ -330,7 +330,7 @@ void SetStretchGrass::ResetFromOwner(SetAdapter *owner) {
     start = matrix * start;
 
     end = matrix * end;
-    fn_802E0B58(Line(start, end), lbl_805F06D8);
+    DrawDebugLine(Line(start, end), g_defaultDebugColor);
 
     if (m_probe.get() != 0) {
         m_probe->UnkSlot26();

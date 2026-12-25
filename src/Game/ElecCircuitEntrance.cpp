@@ -68,9 +68,8 @@ class ElecCircuitEntrance : public Gadget {
     /* The two collision callbacks, bound in the constructor (names inferred). */
     void OnCollision(ColliDetectArgs &args);
     void OnCollisionEnd(ColliDetectArgs &args);
-    /* Calls fn_8015BE64 on the handle target, then passes fn_802E0D6C the entrance's position
-     * offset in x and z by -10 times the sine and cosine of its y rotation, a rotation of
-     * (0, y rotation, 0), 0, 10.0 and 3.75 (name inferred). */
+    /* Calls fn_8015BE64 on the handle target, then draws a debug capsule of half length 10 and
+     * radius 3.75 whose centre lies 10 units behind the entrance (name inferred). */
     void DrawDebug();
 
     static const char *s_name;
@@ -169,13 +168,8 @@ void ElecCircuitEntrance::DrawDebug() {
         fn_801F8040(&position.x, &position.z, m_charInfo->m_rotation.y, -10.0f);
         position += m_charInfo->m_position;
 
-        /* Matching workaround: read into a local first. Written inside the constructor call,
-         * operator-> is called out of line, which the original does not do. Revisit if the
-         * original's expression form is found. */
-        float angle = m_charInfo->m_rotation.y;
-        UnkRotation3 rotation(0.0f, angle, 0.0f);
-
-        fn_802E0D6C(&position, &rotation, 0, 10.0f, 3.75f);
+        DrawDebugCapsule(position, UnkRotation3(0.0f, m_charInfo->m_rotation.y, 0.0f), 0, 10.0f,
+                         3.75f);
     }
 }
 

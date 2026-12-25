@@ -52,8 +52,8 @@ static const float s_sweepRadius = MetersToUnits(2.5f);
 
 /* The model colour at the start and at the end of the last second of the lifetime (names
  * inferred), the same values as Meteor's. */
-static UnkDebugColor_802E0E84 s_startColor(0xFF, 0x4B, 0x1B, 0x1B);
-static UnkDebugColor_802E0E84 s_endColor(0xFF, 0xFF, 0x73, 0x00);
+static ColorARGB s_startColor(0xFF, 0x4B, 0x1B, 0x1B);
+static ColorARGB s_endColor(0xFF, 0xFF, 0x73, 0x00);
 
 /* The flag bits of the objects that do not break the meteor up: the sweep's predicate skips the
  * records whose flags have any of them and the collision callback skips the objects whose flags
@@ -170,14 +170,14 @@ void Meteors::Update(float dt) {
             float green;
             float blue;
 
-            red = t * (s_endColor.field_0x1 - s_startColor.field_0x1);
-            green = t * (s_endColor.field_0x2 - s_startColor.field_0x2);
-            blue = t * (s_endColor.field_0x3 - s_startColor.field_0x3);
-            red += s_startColor.field_0x1;
+            red = t * (s_endColor.red - s_startColor.red);
+            green = t * (s_endColor.green - s_startColor.green);
+            blue = t * (s_endColor.blue - s_startColor.blue);
+            red += s_startColor.red;
             red = Clamp(red, 0.0f, 255.0f);
-            green += s_startColor.field_0x2;
+            green += s_startColor.green;
             green = Clamp(green, 0.0f, 255.0f);
-            blue += s_startColor.field_0x3;
+            blue += s_startColor.blue;
             blue = Clamp(blue, 0.0f, 255.0f);
 
             UnkModelAtomicState *atomicState = m_model->fn_80162298(0);
@@ -254,7 +254,7 @@ void Meteors::ReadOwner(SetAdapter *owner) {
     m_model->fn_8016108C();
 
     /* Draws the range around the meteor and a line along its path, at least 50 long. */
-    fn_802E0E84(&m_charInfo->m_position, lbl_805F06D8, m_params.m_range);
+    DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_params.m_range);
 
     float length = m_params.m_lifetime * m_params.m_moveSpeed;
     if (length < 50.0f) {
@@ -264,7 +264,7 @@ void Meteors::ReadOwner(SetAdapter *owner) {
     Vector3 path = m_params.m_direction * length;
     Line segment(m_charInfo->m_position, m_charInfo->m_position + path);
 
-    fn_802E0AA0(segment, UnkDebugColor_802E0E84(0xFF, 0xFF, 0xFF, 0), 10.0f);
+    DrawDebugLine(segment, ColorARGB(0xFF, 0xFF, 0xFF, 0), 10.0f);
 }
 
 void Meteors::UpdateModelMatrix() {

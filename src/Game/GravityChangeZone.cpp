@@ -130,7 +130,7 @@ void GravityChangeZone::ResetFromOwner(SetAdapter *owner) {
     direction *= -50.0f;
     Line segment(m_charInfo->m_position, m_charInfo->m_position + direction);
 
-    fn_802E0AA0(segment, UnkDebugColor_802E0E84(0xC0, 0xFF, 0xFF, 0), 1.0f);
+    DrawDebugLine(segment, ColorARGB(0xC0, 0xFF, 0xFF, 0), 1.0f);
 }
 
 void GravityChangeZone::CopyFromOwner(SetAdapter *owner) {

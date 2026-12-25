@@ -24,8 +24,8 @@ class CatchStick : public Gadget {
     /* Runs the handle target's update (fn_8015BE9C) with dt; there is no null test. */
     virtual void UpdateBody(float dt);
     /* Re-reads the owner and places the line; when there is a handle target, also passes the
-     * probe's SetSize 2, -2, 0 and half of m_length, passes the target to fn_8015BE64 and draws
-     * the line with fn_802E0B58 and the colour lbl_805F06D8. */
+     * probe's SetSize 2, -2, 0 and half of m_length, passes the target to fn_8015BE64 and draws the
+     * line as a debug line. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */

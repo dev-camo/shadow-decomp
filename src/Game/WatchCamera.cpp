@@ -200,7 +200,7 @@ void SetWatchCamera::fn_800CBC1C(float dt) {
     Vector3 lookPosition(m_params.lookPosX, m_params.lookPosY, m_params.lookPosZ);
 
     lookPosition += m_charInfo->m_position;
-    fn_8015F5D8(&lookPosition, 20.0f);
+    DrawDebugCross(lookPosition, 20.0f);
 }
 
 void SetWatchCamera::ResetFromOwner(SetAdapter *owner) {

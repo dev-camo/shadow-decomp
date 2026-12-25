@@ -149,13 +149,13 @@ void SetSecurityLaser::ResetFromOwner(SetAdapter *owner) {
 
         fn_8015CEA0(m_charInfo.get(), &matrix);
         end = matrix * end;
-        fn_802E0B58(Line(m_charInfo->m_position, end), lbl_805F06D8);
+        DrawDebugLine(Line(m_charInfo->m_position, end), g_defaultDebugColor);
 
         Vector3 move(m_moveX, m_moveY, m_moveZ);
         Vector3 back = -move;
         Vector3 lineStart = m_charInfo->m_position + move;
         Vector3 lineEnd = m_charInfo->m_position + back;
-        fn_802E0B58(Line(lineStart, lineEnd), lbl_805F06D8);
+        DrawDebugLine(Line(lineStart, lineEnd), g_defaultDebugColor);
 
         m_model->fn_8016108C();
     }

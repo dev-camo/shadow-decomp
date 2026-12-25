@@ -175,7 +175,7 @@ void ArkCannon::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
     m_model->fn_80162EF4();
     m_model->fn_8016108C();
-    fn_802E0E84(&m_charInfo->m_position, lbl_805F06D8, m_params.range);
+    DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_params.range);
 }
 
 void ArkCannon::InitFromOwner(SetAdapter *owner) {

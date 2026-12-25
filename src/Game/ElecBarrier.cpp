@@ -5,7 +5,7 @@
  * "(name inferred)" are not original. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include "Game/ElecBarrier.h"
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SwitchManager.h"
 #include "Game/UnkModelAtomicState.h"
@@ -18,9 +18,9 @@
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 /* The three colours of the fade (names inferred). */
-static UnkDebugColor_802E0E84 s_fadeColorStart(0xFF, 0x4C, 0x47, 0x00);
-static UnkDebugColor_802E0E84 s_fadeColorMiddle(0xFF, 0xFF, 0xFF, 0xFF);
-static UnkDebugColor_802E0E84 s_fadeColorEnd(0xFF, 0x00, 0x00, 0x00);
+static ColorARGB s_fadeColorStart(0xFF, 0x4C, 0x47, 0x00);
+static ColorARGB s_fadeColorMiddle(0xFF, 0xFF, 0xFF, 0xFF);
+static ColorARGB s_fadeColorEnd(0xFF, 0x00, 0x00, 0x00);
 
 const char *ElecBarrier::s_name = "ElecBarrier";
 

@@ -5,7 +5,7 @@
 #include "Game/FrameRotationAxes.h"
 #include "Game/ToRwV3d.h"
 #include "Game/RpAtomicMCC.h"
-#include "Game/fn_80039920.h"
+#include "Game/DrawUtility.h"
 #include <rw/rpworld.h>
 
 using Sonicteam::System::Geometry::Line;
@@ -13,20 +13,20 @@ using Sonicteam::System::Geometry::Line;
 namespace SonicteamUSA {
 namespace System {
 
-DebugDispLine::DebugDispLine(const Line &segment, const UnkDebugColor_802E0E84 &color, float width)
+DebugDispLine::DebugDispLine(const Line &segment, const ColorARGB &color, float width)
     : DebugDispBase(color), m_segment(segment), m_width(width) {}
 
 void DebugDispLine::Draw() {
     Render(m_segment, m_color, m_width);
 }
 
-void DebugDispLine::Render(const Line &segment, const UnkDebugColor_802E0E84 &color, float width) {
+void DebugDispLine::Render(const Line &segment, const ColorARGB &color, float width) {
     if (width == 0.0f) {
-        fn_80039920(segment, color);
+        DrawLine(segment, color);
         return;
     }
 
-    RpClump *const clump = lbl_805F06E4;
+    RpClump *const clump = g_debugCylinderModel;
     RwFrame *frame = static_cast<RwFrame *>(clump->object.parent);
 
     Vector3 direction = segment.end - segment.start;

@@ -19,10 +19,10 @@
 const char *MissionClearCollision::s_name = "MissionClearCollision";
 
 /* The debug sphere colours of the types 0 (DK), 1 (NM) and 2 (HR). */
-static UnkDebugColor_802E0E84 s_colorDK(0x80, 0xE0, 0x10, 0x00);
-static UnkDebugColor_802E0E84 s_colorNM(0x80, 0xFF, 0xFF, 0x10);
-static UnkDebugColor_802E0E84 s_colorHR(0x80, 0x35, 0xAD, 0xFF);
-static UnkDebugColor_802E0E84 *s_sphereColors[] = {&s_colorDK, &s_colorNM, &s_colorHR};
+static ColorARGB s_colorDK(0x80, 0xE0, 0x10, 0x00);
+static ColorARGB s_colorNM(0x80, 0xFF, 0xFF, 0x10);
+static ColorARGB s_colorHR(0x80, 0x35, 0xAD, 0xFF);
+static ColorARGB *s_sphereColors[] = {&s_colorDK, &s_colorNM, &s_colorHR};
 
 /* How far above the gadget the object is placed. */
 static const float s_objectHeight = MetersToUnits(4.0f);
@@ -108,5 +108,5 @@ void MissionClearCollision::CopyFromOwner(SetAdapter *owner) {
 }
 
 void MissionClearCollision::DrawDebugRange() {
-    fn_802E0E84(&m_charInfo->m_position, *s_sphereColors[m_params.type], m_params.radius);
+    DrawDebugSphere(m_charInfo->m_position, *s_sphereColors[m_params.type], m_params.radius);
 }

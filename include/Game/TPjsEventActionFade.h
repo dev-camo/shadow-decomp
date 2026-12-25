@@ -28,8 +28,8 @@ class TPjsEventActionFade : public Task {
     virtual ~TPjsEventActionFade();
     virtual void Update(float dt);
 
-    /* The draw layer's callback: when the kind is 3, fills m_rect with the colour
-     * (255, 128, 0, 64) through fn_800396D0, without a texture (name inferred). */
+    /* The draw layer's callback: when the kind is 3, draws m_rect in the colour (255, 128, 0, 64)
+     * with Display2DSquare, without a texture (name inferred). */
     void OnDraw(RednerDrawArgs &args);
 
     /* s32 (not int) so Update reloads m_kind before the switch, matching the original code. */

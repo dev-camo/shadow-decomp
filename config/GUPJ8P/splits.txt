@@ -349,7 +349,7 @@ Game/fn_80039528.cpp:
 	.text       start:0x80039550 end:0x800396F8
 	.sbss       start:0x805EE6E8 end:0x805EE6F0
 
-Game/fn_800396D0.cpp:
+Game/DrawUtility.cpp:
 	.text       start:0x800396F8 end:0x80039BBC
 	.ctors      start:0x804AA254 end:0x804AA258
 	.bss        start:0x80571978 end:0x80571AF8
@@ -8624,7 +8624,7 @@ Game/DefaultDebugListener.cpp:
 	.data       start:0x8056A518 end:0x8056A548
 	.sdata      start:0x805EE330 end:0x805EE348
 
-Game/fn_8040D254.cpp:
+Game/ColorARGB.cpp:
 	extab       start:0x800058B8 end:0x800058C0
 	extabindex  start:0x8000782C end:0x80007838
 	.text       start:0x8040D894 end:0x8040DA30

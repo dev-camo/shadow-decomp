@@ -6,7 +6,7 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-struct UnkDebugColor_802E0E84;
+struct ColorARGB;
 
 namespace Weapon {
 
@@ -23,7 +23,7 @@ class WeaponLockonBase : public WeaponBase {
     virtual void fn_80276BB4() = 0;
     virtual float fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex) = 0;
 
-    void fn_8005F830(const UnkDebugColor_802E0E84 &color);
+    void fn_8005F830(const ColorARGB &color);
     void fn_8005F854(Matrix34 *matrix, float range);
     void fn_8005F878(int count);
     /* Tests bit 1 of the lock-on helper's flag word at 0x4 (USA (GUPE8P) 0x8005F8C8; requires

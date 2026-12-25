@@ -173,7 +173,7 @@ void JumpBoard::ResetFromOwner(SetAdapter *owner) {
         matrix.RotateX(m_params.angle * (lbl_805FAD38 / 180.0f));
         start = matrix * start;
         end = matrix * end;
-        fn_802E0B58(Line(start, end), lbl_805F06D8);
+        DrawDebugLine(Line(start, end), g_defaultDebugColor);
     }
 }
 

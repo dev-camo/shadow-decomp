@@ -828,8 +828,8 @@ void EggFleet::fn_800CC130() {
     UnkRotation3 rotation;
     field_0x8->GetPosition(&position);
     field_0x8->GetRotation(&rotation);
-    fn_802E0C60(position, UnkRotation3(0.5f * lbl_805FAD38, 0.0f, 0.0f), 0,
-                field_0x4->m_params.rangeHeight, field_0x4->m_params.rangeR);
+    DrawDebugCylinder(position, UnkRotation3(0.5f * lbl_805FAD38, 0.0f, 0.0f), 0,
+                      field_0x4->m_params.rangeHeight, field_0x4->m_params.rangeR);
 
     Vector3 direction(0.0f, 0.0f, 1.0f);
     direction = RotateZ(direction, rotation.z);
@@ -837,7 +837,7 @@ void EggFleet::fn_800CC130() {
     direction = RotateY(direction, rotation.y);
     direction *= field_0x4->m_params.moveLength;
     Line line(position, position + direction);
-    fn_802E0AA0(line, lbl_805F06D8, 5.0f);
+    DrawDebugLine(line, g_defaultDebugColor, 5.0f);
 }
 
 const char *FleetHolder::s_name = "FleetHolder";

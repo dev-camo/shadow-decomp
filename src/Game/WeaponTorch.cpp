@@ -7,7 +7,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/EffLocusMultiVtx.h"
 #include "Game/EffectElement.h"
 #include "Game/GadgetStageData.h"
@@ -169,7 +169,7 @@ void Torch::fn_8005CF38() {
 
 void Torch::StartAttack() {
     if (m_trail == 0 && !m_hidden) {
-        UnkDebugColor_802E0E84 color(0x80, 0x20, 0x0);
+        ColorARGB color(0x80, 0x20, 0x0);
         m_trail = new Test::EffLocusMultiVtx(10, 2, m_points, 0, color);
         UpdateLine();
     }

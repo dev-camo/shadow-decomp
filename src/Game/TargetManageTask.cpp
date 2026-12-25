@@ -212,10 +212,10 @@ TargetManageTask::~TargetManageTask() {}
 
 static void DrawTarget(boost::weak_ptr<Target> target) {
     UnkSphere_80021C04 sphere;
-    UnkDebugColor_802E0E84 color(0x80, 0xFF, 0xFF, 0xFF);
+    ColorARGB color(0x80, 0xFF, 0xFF, 0xFF);
     sphere.m_center = fn_801E7410(target.lock().get());
     sphere.m_radius = 11.0f;
-    fn_802E0F3C(&sphere, color);
+    DrawDebugSphere(sphere, color);
 }
 
 void TargetManageTask::Update(float dt) {

@@ -7,7 +7,7 @@
 #include <vector>
 #include "Game/ItemIcon.h"
 #include "Game/Render.h"
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/Task.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/ResourceManager.h"
@@ -128,9 +128,9 @@ void Icon::Draw(RednerDrawArgs &) {
     float rowStart = -(26.0f * (m_unit->m_icons.size() - 1.0f));
     x += 50.0f * m_index + rowStart;
 
-    UnkDebugColor_802E0E84 color(0xFF, 0xFF, 0xFF, 0xFF);
+    ColorARGB color(0xFF, 0xFF, 0xFF, 0xFF);
     if (m_unit->m_timer < 0.2f) {
-        color.field_0x0 = 255.0f * (m_unit->m_timer / 0.2f);
+        color.alpha = 255.0f * (m_unit->m_timer / 0.2f);
     }
 
     RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(rwBLENDSRCALPHA));
@@ -143,10 +143,10 @@ void Icon::Draw(RednerDrawArgs &) {
     }
 
     for (int i = 0; i < 4; i++) {
-        s_vertices[i].r = color.field_0x1;
-        s_vertices[i].g = color.field_0x2;
-        s_vertices[i].b = color.field_0x3;
-        s_vertices[i].a = color.field_0x0;
+        s_vertices[i].r = color.red;
+        s_vertices[i].g = color.green;
+        s_vertices[i].b = color.blue;
+        s_vertices[i].a = color.alpha;
         s_vertices[i].x = 24.0f * s_corners[i][0] + x;
         s_vertices[i].y = 24.0f * s_corners[i][1] + y;
     }

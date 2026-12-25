@@ -181,7 +181,7 @@ void LongSpring::ResetFromOwner(SetAdapter *owner) {
 
             start = matrix * s_lineStarts[i];
             end = matrix * s_lineEnds[i];
-            fn_802E0B58(Line(start, end), lbl_805F06D8);
+            DrawDebugLine(Line(start, end), g_defaultDebugColor);
         }
     }
 }

@@ -686,7 +686,7 @@ config.libs = [
             Object(Matching, "Game/RpAtomicMCC.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/ClumpUtility.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/fn_80039528.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_800396D0.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/DrawUtility.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/UpdateClumpUVAnim.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BitTable.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TBlockManage.cpp", cflags=cflags_game_cpp),
@@ -1968,7 +1968,7 @@ config.libs = [
             Object(Matching, "Game/fn_8040CBF8.cpp", cflags=cflags_library),
             Object(Matching, "Game/fn_8040CD74.cpp", cflags=cflags_library),
             Object(Matching, "Game/fn_8040D044.cpp", cflags=cflags_library),
-            Object(Matching, "Game/fn_8040D254.cpp", cflags=cflags_library),
+            Object(Matching, "Game/ColorARGB.cpp", cflags=cflags_library),
             # Pad manager, split by role while the poll still differs. Boundaries inferred.
             Object(
                 Matching,

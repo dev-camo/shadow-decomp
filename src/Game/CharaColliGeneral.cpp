@@ -480,7 +480,7 @@ int CharaColliGeneral::UnkSlot11(u32 selector) const {
     return 0;
 }
 
-void CharaColliGeneral::UnkSlot18(const UnkDebugColor_802E0E84 &) {
+void CharaColliGeneral::UnkSlot18(const ColorARGB &) {
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         /* Matching workaround: the original calls the iterator's dereference operator for each
@@ -507,7 +507,7 @@ void CharaColliGeneral::UnkSlot27() {
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         (*it)->UnkSlot15();
     }
-    fn_802E0E84(GetPosition(), lbl_805F06D8, field_0x8);
+    DrawDebugSphere(*GetPosition(), g_defaultDebugColor, field_0x8);
 }
 
 /* Sets field_0x8 to the largest extent of the ranges: the length of a range's slot 1 vector plus

@@ -2300,7 +2300,7 @@ void _rwDlRenderStateClose(void);                      /* starts stopping the de
 
 /* immediate mode 3D vertex flags (RwIm3DTransformFlags) */
 #define rwIM3D_VERTEXUV 0x1
-/* every vertex is opaque: Game/fn_800396D0.cpp passes it when its colour's alpha is 0xFF */
+/* every vertex is opaque: Game/DrawUtility.cpp passes it when its colour's alpha is 0xFF */
 #define rwIM3D_ALLOPAQUE 0x2
 #define rwIM3D_NOCLIP 0x4
 #define rwIM3D_VERTEXXYZ 0x8

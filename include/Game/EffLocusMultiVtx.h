@@ -1,7 +1,7 @@
 #ifndef GAME_EFFLOCUSMULTIVTX_H
 #define GAME_EFFLOCUSMULTIVTX_H
 
-#include "Game/DebugDisp.h"
+#include "Game/ColorARGB.h"
 #include "Game/Task.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/scoped_ptr.hpp"
@@ -27,13 +27,13 @@ class EffLocusMultiVtx : public Task {
      * (0x802DEF00-0x802DEF40, matrix passed to Matrix34::TransformPoint), so they must stay valid
      * until DetachPoints clears that pointer; DetachPoints does not clear the matrix pointer.
      * Neither count is checked: adding samples needs a positive capacity and pointCount, and the
-     * allocations are not tested. color's first byte scales the alpha; the other three are the
-     * vertex red, green and blue. The weapons pass a capacity of 10, their own points (two, or
-     * seven for Weapon::BlackSword) and no matrix. points and matrix are pointers (null-checked at
-     * 0x802DEF04 and 0x802DEF14); their const qualifiers, and the const and reference spelling of
-     * color, are inferred. */
+     * allocations are not tested. The vertices have color's red, green and blue, and its alpha
+     * scales theirs. The weapons pass a capacity of 10, their own points (two, or seven for
+     * Weapon::BlackSword) and no matrix. points and matrix are pointers (null-checked at 0x802DEF04
+     * and 0x802DEF14); their const qualifiers, and the const and reference spelling of color, are
+     * inferred. */
     EffLocusMultiVtx(int capacity, int pointCount, const Vector3 *points, const Matrix34 *matrix,
-                     const UnkDebugColor_802E0E84 &color);
+                     const ColorARGB &color);
     virtual ~EffLocusMultiVtx();
     virtual void Update(float dt);
 

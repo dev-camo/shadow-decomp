@@ -128,7 +128,7 @@ void TargetSwitch::ResetFromOwner(SetAdapter *owner) {
 
         Vector3 end(m_params.x, m_params.y, m_params.z);
         end += start;
-        fn_802E0B58(Line(start, end), lbl_805F06D8);
+        DrawDebugLine(Line(start, end), g_defaultDebugColor);
     }
 }
 
