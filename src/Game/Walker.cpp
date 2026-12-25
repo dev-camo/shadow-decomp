@@ -278,7 +278,7 @@ void Walker::Update(float dt) {
         if (field_0x74 != 0) {
             /* The vehicle's field_0x74 always holds its Vehicle::Effect task (see
              * TVehicleBase). */
-            static_cast<Effect *>(field_0x74)->fn_8034F1D0(m_model->GetFrameMatrix(0));
+            static_cast<Effect *>(field_0x74)->PlayDestroyedEffect(m_model->GetFrameMatrix(0));
         }
         if (fn_801B6938() == 6) {
             fn_80221BA8(m_position + Vector3(0.0f, 10.0f, 0.0f), m_rotation,
@@ -685,7 +685,7 @@ void Walker::fn_801ACB94() {
         m_cannon = new WalkerCannonModel(this, frame);
     }
     if (field_0x74 != 0) {
-        fn_8034F250(field_0x74, m_model->GetFrameMatrix(0));
+        static_cast<Effect *>(field_0x74)->SetMatrix(m_model->GetFrameMatrix(0));
     }
 }
 

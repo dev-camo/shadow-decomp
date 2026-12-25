@@ -382,7 +382,7 @@ void AirSaucer::Update(float dt) {
         if (field_0x74 != 0) {
             /* The vehicle's field_0x74 always holds its Vehicle::Effect task (see
              * TVehicleBase). */
-            static_cast<Effect *>(field_0x74)->fn_8034F1D0(m_model->GetFrameMatrix(0));
+            static_cast<Effect *>(field_0x74)->PlayDestroyedEffect(m_model->GetFrameMatrix(0));
         }
         fn_801B6030(0);
         fn_801B6944();
@@ -729,7 +729,7 @@ void AirSaucer::fn_801AFF80() {
     }
     m_model = new WeaponModel(RESOURCE_VEHICLE, &lbl_804CD0C8);
     if (field_0x74 != 0) {
-        fn_8034F250(field_0x74, m_model->GetFrameMatrix(0));
+        static_cast<Effect *>(field_0x74)->SetMatrix(m_model->GetFrameMatrix(0));
     }
 }
 

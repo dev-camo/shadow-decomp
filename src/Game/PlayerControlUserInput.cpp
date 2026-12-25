@@ -52,7 +52,7 @@ UserInput::~UserInput() {}
 void UserInput::Initialize(int previousId, const InitializeArgs &args) {
     (void)previousId;
     (void)args;
-    m_indicator = fn_8033A9B8();
+    m_indicator = VehicleArrow::Create();
 }
 
 void UserInput::fn_8009E17C(int nextId) {
