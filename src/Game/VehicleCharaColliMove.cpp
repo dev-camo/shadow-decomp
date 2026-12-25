@@ -92,7 +92,7 @@ CharaColliMove::CharaColliMove(Task *parent, const boost::shared_ptr<TVehicleBas
     : Task(parent), m_impl(new Impl(vehicle)) {
     m_name = "CharaColliMove";
     m_impl->m_vehicle->field_0x7C = this;
-    fn_803350C4();
+    ResetCallback();
 }
 
 CharaColliMove::~CharaColliMove() {
@@ -103,15 +103,15 @@ void CharaColliMove::Update(float) {
     m_impl->Update();
 }
 
-void CharaColliMove::fn_80335264(const CharaColliMoveCallback &callback) {
+void CharaColliMove::SetCallback(const CharaColliMoveCallback &callback) {
     m_impl->m_callback = callback;
 }
 
-void CharaColliMove::fn_803350C4() {
+void CharaColliMove::ResetCallback() {
     m_impl->m_callback = boost::bind(&DefaultCallback, _1);
 }
 
-void CharaColliMove::fn_80334E24(const CharaColliMoveRecord &record) {
+void CharaColliMove::SetRecord(const CharaColliMoveRecord &record) {
     if (m_impl->m_record.m_charInfo.lock() == record.m_charInfo.lock()) {
         if (m_impl->m_record != record) {
             m_impl->m_record = record;
@@ -135,15 +135,15 @@ void CharaColliMove::fn_80334E24(const CharaColliMoveRecord &record) {
     }
 }
 
-void CharaColliMove::fn_80334DDC() {
-    fn_80334E24(CharaColliMoveRecord());
+void CharaColliMove::ClearRecord() {
+    SetRecord(CharaColliMoveRecord());
 }
 
-CharaColliMoveRecord *CharaColliMove::fn_80334DD0() {
+CharaColliMoveRecord *CharaColliMove::GetRecord() {
     return &m_impl->m_record;
 }
 
-Vector3 CharaColliMove::fn_80334DA8() const {
+Vector3 CharaColliMove::GetVelocity() const {
     return m_impl->m_velocity;
 }
 

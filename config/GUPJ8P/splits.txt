@@ -6502,7 +6502,7 @@ Game/ProgressiveSel.cpp:
 Game/CharaColliMoveRecord.cpp:
 	.text       start:0x80333648 end:0x80333AA0
 
-Game/fn_80333098.cpp:
+Game/VehicleCharaColli.cpp:
 	.text       start:0x80333AA0 end:0x80334A30
 	.ctors      start:0x804AA64C end:0x804AA650
 	.rodata     start:0x805100B8 end:0x80510128

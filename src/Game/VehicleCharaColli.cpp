@@ -1,10 +1,12 @@
-/* Vehicle collision sweep: UnkObject_8033377C, which sweeps a vehicle's collision sphere through
- * the world (USA (GUPE8P) 0x803334F0-0x80334480). The file name and the names of the helpers in
- * the unnamed namespace are placeholders or inferred; the helpers follow the player's versions in
- * Game/PlayerCharaColli.cpp. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+/* Vehicle collision sweep: VehicleCharaColli, which sweeps a vehicle's collision sphere through
+ * the world (USA (GUPE8P) 0x803334F0-0x80334480; file name and translation unit boundary inferred
+ * from the class, the player's versions in Game/PlayerCharaColli.cpp, and the North American Xbox
+ * release, where SweepSphere starts at 0x24E780 and ResolveOverlap at 0x24F430, confirmed by calls
+ * at 0x24F975 and 0x24FA3D, separate from CharaColliMovePose::Sample at 0x157040). The names of
+ * the helpers in the unnamed namespace are inferred from the player's versions. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/MetersToUnits.h"
-#include "Game/UnkObject_8033377C.h"
+#include "Game/VehicleCharaColli.h"
 
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
@@ -30,14 +32,14 @@ using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 using SonicteamUSA::System::Range::RangeBase;
 
-/* The filter parameter that the probes pass to FilterCallback (placeholder name after its
- * constructor at USA (GUPE8P) 0x80333AE4; destructor 0x80333A88). */
-struct UnkProbeFilterParam_80333AE4 {
+/* The filter parameter that the probes pass to FilterCallback (name inferred; constructor at USA
+ * (GUPE8P) 0x80333AE4, destructor 0x80333A88). */
+struct ProbeFilterParam {
     /* 0x00 */ boost::weak_ptr<CharInfo> rider;
     /* 0x08 */ u32 mask;
     /* 0x0C */ UnkContainer_80097D98 ignored;
 };
-CHECK_SIZEOF(UnkProbeFilterParam_80333AE4, 0x18);
+CHECK_SIZEOF(ProbeFilterParam, 0x18);
 
 /* How far a hit pushes the sphere out, and the sphere's radius (names inferred). */
 static const float s_depeneMargin = MetersToUnits(0.002f);
@@ -46,8 +48,7 @@ static const float s_sphereRadius = MetersToUnits(0.7f);
 /* Accepts a collision object when its flags meet the filter's mask, unless it belongs to the
  * vehicle's rider or is in the filter's ignore list. */
 static bool FilterCallback(const UnkProbeFilterRecord *record) {
-    const UnkProbeFilterParam_80333AE4 *param =
-        reinterpret_cast<const UnkProbeFilterParam_80333AE4 *>(record->context);
+    const ProbeFilterParam *param = reinterpret_cast<const ProbeFilterParam *>(record->context);
     if (record->target != NULL) {
         if (!param->rider.expired()) {
             CharaColliBaseCharInfo *colliInfo =
@@ -87,7 +88,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
     int probeMode = 1;
     u32 groundAttr = 0;
     u32 groundKind = 0;
-    UnkProbeFilterParam_80333AE4 filter;
+    ProbeFilterParam filter;
     filter.mask = 0x3A93;
     if (vehicle != NULL) {
         boost::shared_ptr<CharaColliBase> colli;
@@ -241,7 +242,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
  * three passes, as the player's version does. up is not read. */
 static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float radius) {
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
-    UnkProbeFilterParam_80333AE4 filter;
+    ProbeFilterParam filter;
     filter.mask = 0x3A93;
 
     Vector3 pos(*position);
@@ -289,61 +290,61 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
 
 } // namespace
 
-UnkObject_8033377C::UnkObject_8033377C(Vehicle::TVehicleBase *vehicle) : m_vehicle(vehicle) {
+VehicleCharaColli::VehicleCharaColli(Vehicle::TVehicleBase *vehicle) : m_vehicle(vehicle) {
     field_0x0.Clear();
-    field_0xC = Vector3(0.0f, 1.0f, 0.0f);
+    m_groundNormal = Vector3(0.0f, 1.0f, 0.0f);
     m_effectEnabled = false;
 }
 
-UnkObject_8033377C::~UnkObject_8033377C() {}
+VehicleCharaColli::~VehicleCharaColli() {}
 
-void UnkObject_8033377C::fn_80333708(float dt) {
+void VehicleCharaColli::UpdateEffect(float dt) {
     m_effect.Update(dt);
 }
 
-void UnkObject_8033377C::fn_80333700(bool value) {
-    m_effectEnabled = value;
+void VehicleCharaColli::SetEffectEnabled(bool enabled) {
+    m_effectEnabled = enabled;
 }
 
-bool UnkObject_8033377C::fn_80333590(Vector3 *position, Vector3 *movement, bool checkLanding,
-                                     const UnkContainer_80097D98 *ignored) {
+bool VehicleCharaColli::Move(Vector3 *position, Vector3 *movement, bool checkLanding,
+                             const UnkContainer_80097D98 *ignored) {
     CharaColliMoveRecord record;
     Vector3 start(*position);
-    bool onGround = SweepSphere(&field_0xC, m_vehicle, position, movement,
+    bool onGround = SweepSphere(&m_groundNormal, m_vehicle, position, movement,
                                 m_effectEnabled ? &m_effect : NULL, &record, ignored, 8);
-    m_flags.Reset(2);
+    m_flags.Reset(FLAG_JUST_LANDED);
     if (checkLanding) {
         if (onGround) {
-            if (!m_flags.Test(0)) {
-                m_flags.Set(2);
+            if (!m_flags.Test(FLAG_ON_GROUND)) {
+                m_flags.Set(FLAG_JUST_LANDED);
             }
-            m_flags.Set(0);
+            m_flags.Set(FLAG_ON_GROUND);
             m_vehicle->fn_801B61B0(record);
         } else {
-            m_flags.Reset(0);
+            m_flags.Reset(FLAG_ON_GROUND);
             m_vehicle->fn_801B6184();
         }
-        m_flags.Reset(1);
+        m_flags.Reset(FLAG_HIT_DEAD_SURFACE);
         if (fn_801BFB70(Line(start, *position))) {
-            m_flags.Set(1);
+            m_flags.Set(FLAG_HIT_DEAD_SURFACE);
         }
     }
     *position = ResolveOverlap(position, Vector3(0.0f, 1.0f, 0.0f), s_sphereRadius);
     return onGround;
 }
 
-void UnkObject_8033377C::fn_80333568() {
-    m_flags.Reset(0);
+void VehicleCharaColli::ClearOnGround() {
+    m_flags.Reset(FLAG_ON_GROUND);
 }
 
-bool UnkObject_8033377C::fn_80333540() {
-    return m_flags.Test(2);
+bool VehicleCharaColli::IsJustLanded() {
+    return m_flags.Test(FLAG_JUST_LANDED);
 }
 
-bool UnkObject_8033377C::fn_80333518() {
-    return m_flags.Test(0);
+bool VehicleCharaColli::IsOnGround() {
+    return m_flags.Test(FLAG_ON_GROUND);
 }
 
-bool UnkObject_8033377C::fn_803334F0() {
-    return m_flags.Test(1);
+bool VehicleCharaColli::HitDeadSurface() {
+    return m_flags.Test(FLAG_HIT_DEAD_SURFACE);
 }

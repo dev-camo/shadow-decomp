@@ -7,7 +7,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/TVehicleBase.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkObject_8033377C.h"
+#include "Game/VehicleCharaColli.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/WeaponModel.h"
 #include "Game/VehicleAttack.h"
@@ -23,7 +23,7 @@ namespace Vehicle {
 /* Vehicle::AirSaucer (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its
  * bases): the vehicle of the kind "AirSaucer" (vehicle kind 7), whose model is the weapon model
  * description in AirSaucer.cpp. Update steps m_state through seven states (0 to 6), with the
- * rider's presence, the flags in field_0x144 and the results of field_0x9C and m_pathFollower
+ * rider's presence, the flags in field_0x144 and the results of m_charaColli and m_pathFollower
  * choosing the next one. The method names marked "(name inferred)", s_name and the member names
  * that are not placeholders are inferred, and so are the pointer and reference spellings of the
  * parameters. */
@@ -105,8 +105,8 @@ class AirSaucer : public TVehicleBase {
      * twice in a row (USA (GUPE8P) 0x801AFF9C and 0x801AFFA0) and stays a call in fn_801B634C
      * (0x801B25F8). Revisit when a release with a copy turns up. */
     void ReleaseModel();
-    /* Slows field_0x18 down to 0.7 of itself while there is no rider and the object at 0x9C
-     * reports fn_80333518. Always returns false; dt is not used. */
+    /* Slows field_0x18 down to 0.7 of itself while there is no rider and m_charaColli reports
+     * IsOnGround. Always returns false; dt is not used. */
     bool fn_801B0014(float dt);
     void fn_801B006C(float dt);
     void fn_801B0154(float dt);
@@ -116,9 +116,10 @@ class AirSaucer : public TVehicleBase {
     void fn_801B073C(float dt, const Vector3 *input);
     void fn_801B0910(float dt);
     void fn_801B0B64(float dt);
-    /* The CharaColliMove callback: moves the rider (args.m_owner) with the saucer and, unless
-     * bit 3 of field_0x144 is set, moves the saucer from field_0x64 to m_position through the
-     * object at 0x9C, ignoring the probe of args.m_record when that record is valid. */
+    /* The CharaColliMove callback: moves and turns the saucer (args.m_owner, the vehicle itself)
+     * with the surface it rides and, unless bit 3 of field_0x144 is set, moves the saucer from
+     * field_0x64 to m_position through m_charaColli, ignoring the probe of args.m_record when that
+     * record is valid. */
     void fn_801B0CD4(CharaColliMoveArgs &args);
     void fn_801B0E8C(float dt);
     /* Creates the saucer's probe sphere in the world (fn_800C7DEC, radius lbl_805EF7A4.y + 0.51)
@@ -130,7 +131,7 @@ class AirSaucer : public TVehicleBase {
      * fn_801B641C and fn_801B64B8 and clears the attack part's third callback and probe. */
     void fn_801B12EC();
 
-    /* 0x09C */ UnkObject_8033377C *field_0x9C;
+    /* 0x09C */ VehicleCharaColli *m_charaColli;
     /* 0x0A0 */ AirSaucerPathFollower m_pathFollower;
     /* The ground probe (fn_800935B4) that Update makes each frame. */
     /* 0x0A4 */ UnkPlayerRecord_800A2FC8 field_0xA4;

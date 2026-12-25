@@ -12,7 +12,7 @@ class CollisionEffectImpl;
 /* Original RTTI name (from the RTTI of the counted block that holds it). Each method below
  * forwards to a function of the implementation object that m_impl holds (IsActive, USA (GUPE8P)
  * 0x803444B0, returns the implementation object's first byte); they are called through
- * EnemyWalkerCommon, TVehicleCarMove and Game/fn_80333098.cpp, and their names and parameter
+ * EnemyWalkerCommon, TVehicleCarMove and Game/VehicleCharaColli.cpp, and their names and parameter
  * spellings are inferred from those calls. m_impl is a boost::scoped_ptr: its destructor (USA
  * (GUPE8P) 0x80344598) passes the pointer to checked_delete (0x803445E4), which calls the
  * implementation's deleting destructor (0x80344B7C with 1). It also makes the class non-copyable. */
