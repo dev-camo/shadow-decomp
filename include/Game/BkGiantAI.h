@@ -21,12 +21,13 @@ class BkGiantAI : public EnemyBaseAI {
 
   protected:
     /* 0x8028EC8C, USA. Like GunBigfootAI's constructor, it requires the enemy to be bound
-     * already: it reads the virtual EnemyReferer's enemy to fill field_0x74. */
+     * already: it reads the virtual EnemyReferer's enemy to fill m_giant. */
     BkGiantAI();
 
   public:
-    // The constructor stores a dynamic_cast of the enemy's display component to BkGiant here.
-    /* 0x74 */ BkGiant *field_0x74;
+    // The constructor stores a dynamic_cast of the enemy's display component to BkGiant here (name
+    // inferred).
+    /* 0x74 */ BkGiant *m_giant;
 
   private:
     // Reconstruction safeguard, as in GunBigfootAI: a copy would keep the state holder's

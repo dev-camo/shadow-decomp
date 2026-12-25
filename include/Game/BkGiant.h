@@ -13,12 +13,11 @@ class SetAdapter;
 
 namespace BkGiant {
 
-/* BkGiant's placement parameters (placeholder type name), in the order of the BK_GIANT
- * parameter table. */
-struct UnkBkGiantSetData_80289538 : public UnkEnemySetDataCommon {
+/* BkGiant's placement parameters (name inferred), in the order of the BK_GIANT parameter table. */
+struct BkGiantSetData : public UnkEnemySetDataCommon {
     /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
      * expands this constructor in BkGiant's (see UnkEnemySetData). */
-    UnkBkGiantSetData_80289538() {
+    BkGiantSetData() {
         moveRange = 200.0f;
         searchRange = 0.0f;
         searchAngle = 0.0f;
@@ -33,23 +32,44 @@ struct UnkBkGiantSetData_80289538 : public UnkEnemySetDataCommon {
     }
 
     /* 0x18 */ float moveSpeedRatio;
-    /* 0 (WAIT) or 1 (DROP), the table's labels. */
+    /* BkGiant::AppearType (0 WAIT, 1 DROP, from the table's labels). */
     /* 0x1C */ int appearType;
-    /* 0 to 2: BLACK_SWORD, DARK_HAMMER and BIG_BARREL. Indexes the weapon kind table unchecked. */
+    /* BkGiant::WeaponType (0 BLACK_SWORD, 1 DARK_HAMMER, 2 BIG_BARREL). Indexes the weapon kind
+     * table unchecked. */
     /* 0x20 */ int weaponType;
-    /* Added to the start height for the DROP appear type (1). */
+    /* Added to the start height for APPEAR_DROP (1). */
     /* 0x24 */ float offsetY;
     /* The "Gurad : ON" entry (spelled so in the table): when set, fn_801A8020 blocks some attacks
      * from the front. */
     /* 0x28 */ int guard;
 };
-CHECK_SIZEOF(UnkBkGiantSetData_80289538, 0x2C);
+CHECK_SIZEOF(BkGiantSetData, 0x2C);
 
 /* Original RTTI name. Its vtable (0x805502F0, USA (GUPE8P)) appends to the primary part, at
  * 0x234-0x28C, the entries of its overrides of secondary-base slots, in the order declared below;
  * each is also reached through an adjustment thunk in that base's part. */
 class BkGiant : public EnemyWalkerCommon {
   public:
+    /* Appear modes of BkGiantSetData::appearType (names inferred). */
+    enum AppearType { APPEAR_WAIT = 0, APPEAR_DROP = 1 };
+
+    /* Weapon types of BkGiantSetData::weaponType (names inferred). */
+    enum WeaponType { WEAPON_BLACK_SWORD = 0, WEAPON_DARK_HAMMER = 1, WEAPON_BIG_BARREL = 2 };
+
+    /* Motion group indices returned by the motion getters and passed to EnemyStatFunc::fn_8017B61C
+     * (names inferred; int constants rather than an enum so the ternary returns stay
+     * branchless). */
+    static const int MOTION_WAIT = 0;
+    static const int MOTION_MOVE = 1;
+    static const int MOTION_FALL = 2;
+    static const int MOTION_GUARD = 3;
+    static const int MOTION_SWORD_ATTACK = 4;
+    static const int MOTION_HAMMER_ATTACK = 5;
+    static const int MOTION_BARREL_ATTACK = 6;
+    static const int MOTION_REJECT_ATTACK = 7;
+    static const int MOTION_DAMAGE = 8;
+    static const int MOTION_DEAD = 9;
+
     BkGiant();
     virtual ~BkGiant();
     virtual void fn_8019B3A8(float dt);                                                     // 0x234
@@ -86,17 +106,19 @@ class BkGiant : public EnemyWalkerCommon {
         return m_setData.weaponType;
     }
 
-    /* 0x270 */ UnkBkGiantSetData_80289538 m_setData;
+    /* 0x270 */ BkGiantSetData m_setData;
     /* Created by fn_8019B3A0 with the kind of m_setData.weaponType; fn_801A84DC drops it (after
      * placing it at an offset from the enemy) and the destructor deletes it. */
     /* 0x29C */ EnemyWeapon *m_weapon;
     /* Counts the hits by attacks with bit 3 of their flags (fn_801A8020); fn_8019B3A8 clears it
-     * once field_0x2A4 passes 10. */
-    /* 0x2A0 */ int field_0x2A0;
-    /* Time since the last such hit: fn_801A8020 clears it and fn_8019B3A8 advances it. */
-    /* 0x2A4 */ float field_0x2A4;
-    /* Time to the next idle sound: fn_8019B3A8 counts it down and restarts it at 8 to 12. */
-    /* 0x2A8 */ float field_0x2A8;
+     * once m_hitTimer passes 10 (name inferred). */
+    /* 0x2A0 */ int m_hitCount;
+    /* Time since the last such hit: fn_801A8020 clears it and fn_8019B3A8 advances it (name
+     * inferred). */
+    /* 0x2A4 */ float m_hitTimer;
+    /* Time to the next idle sound: fn_8019B3A8 counts it down and restarts it at 8 to 12 (name
+     * inferred). */
+    /* 0x2A8 */ float m_voiceTimer;
 };
 CHECK_SIZEOF(BkGiant, 0x2B0);
 
@@ -105,6 +127,9 @@ class BkGiantTask : public EnemyTemplate<BkGiant, BkGiantAI> {
   public:
     BkGiantTask(Task *parent, SetAdapter *owner);
     virtual ~BkGiantTask();
+    /* Registers and removes the enemy's data file with the resource manager (names inferred). */
+    static void Initialize();
+    static void Finalize();
     /* Allocates the enemy under task root 14 (name inferred). */
     static void Create(SetAdapter *owner);
     static const char *s_name;
