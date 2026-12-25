@@ -22,7 +22,7 @@
 #include "Game/UnkObject_802BF214.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/fn_802B7CC0.h"
+#include "Game/MenuInput.h"
 #include "Game/fn_802C8308.h"
 #include "Game/fn_80305AD8.h"
 #include "boost/shared_ptr.hpp"
@@ -57,7 +57,7 @@ static const char *s_projectName = "csdFiles/Options";
 static const char *const s_sceneNames[3] = {"backgound", "menu", "fontnull"};
 
 /* The text ids that each row offers (the Sound row's list is built at run time from the BGM that
- * the save data has unlocked, see UnkOptionValues_802B9084::fn_802B9084). */
+ * the save data has unlocked, see OptionValues::LoadFromGameState). */
 static const int s_audioChoices[2] = {0x151F, 0x1520};
 static const int s_subtitleChoices[6] = {0x151F, 0x1520, 0x1521, 0x1523, 0x1522, 0x1524};
 /* No code reads this list in any release; it is the subtitle list without its first entry. */
@@ -92,20 +92,20 @@ static const char *s_textNodes[7] = {"text1", "text2", "text3", "text4", "text5"
 static const RowId s_grid[3][2] = {
     {kRowSound, kRowVibe}, {kRowSystem, kRowSubtitle}, {kRowLoad, kRowAudio}};
 
-/* The values of the options menu (placeholder name after fn_802B9084; member names inferred). */
-struct UnkOptionValues_802B9084 {
+/* The values of the options menu (struct and member names inferred). */
+struct OptionValues {
     /* Reads the values from lbl_8057D6A0 and builds the Sound row's list. Inline (inferred): its
-     * copy stands behind its first caller fn_802B8F78, and the PS2 release expands it there
+     * copy stands behind its first caller UpdateLoadSave, and the PS2 release expands it there
      * (0x59C690). */
-    void fn_802B9084(bool languageOffset);
+    void LoadFromGameState(bool languageOffset);
     /* The row at the selected place of s_grid.
      *
      * Matching workaround: this inline function is inferred, its name included; no release has a
-     * copy of it. fn_802B9230 keeps the row in the register of an inline function's result (USA
+     * copy of it. UpdateEdit keeps the row in the register of an inline function's result (USA
      * (GUPE8P) 0x802B9274). The row gets another register in every form that reads the table in
-     * fn_802B9230 itself: into an int, an unsigned int or a RowId, through a reference or a pointer
+     * UpdateEdit itself: into an int, an unsigned int or a RowId, through a reference or a pointer
      * to the values, or with the two places in variables first. The result is an int, as the PS2
-     * release (SLUS-21261) has it in fn_802B9230 (0x59CA30). The other places that use the row
+     * release (SLUS-21261) has it in UpdateEdit (0x59CA30). The other places that use the row
      * have it as the one-byte enum there (0x59BED0, 0x59C024 and 0x59D144) and read the table
      * themselves. Revisit when the original's access to s_grid is known. */
     int GetSelectedRow() const {
@@ -127,9 +127,9 @@ struct UnkOptionValues_802B9084 {
     /* 0x08 */ int first[kRowCount]; /* each row's first visible choice */
     /* 0x20 */ int value[kRowCount]; /* each row's selected choice */
 };
-CHECK_SIZEOF(UnkOptionValues_802B9084, 0x38);
+CHECK_SIZEOF(OptionValues, 0x38);
 
-inline void UnkOptionValues_802B9084::fn_802B9084(bool languageOffset) {
+inline void OptionValues::LoadFromGameState(bool languageOffset) {
     value[kRowAudio] = lbl_8057D6A0.field_0x58.field_0x4;
     value[kRowVibe] = !lbl_8057D6A0.field_0x7C.IsEnabled();
     value[kRowSound] = 0;
@@ -179,23 +179,34 @@ inline void UnkOptionValues_802B9084::fn_802B9084(bool languageOffset) {
     }
 }
 
-static UnkMenuSettings_802B9EBC<UnkOptionValues_802B9084> s_settings;
-CHECK_SIZEOF(UnkMenuSettings_802B9EBC<UnkOptionValues_802B9084>, 0x78);
+static UnkMenuSettings_802B9EBC<OptionValues> s_settings;
+CHECK_SIZEOF(UnkMenuSettings_802B9EBC<OptionValues>, 0x78);
 
 class Phase::phaseImpl {
   public:
+    /* Menu state (names inferred from the per-state update functions). */
+    enum State {
+        STATE_LOAD,
+        STATE_BROWSE,
+        STATE_EDIT,
+        STATE_APPLY,
+        STATE_LOAD_SAVE,
+        STATE_CLOSE,
+        STATE_FAILED
+    };
+
     phaseImpl();
     ~phaseImpl();
     bool UnkSlot1();
     bool UnkSlot2();
-    void fn_802B9BB4(int state, bool restart);
-    void fn_802B9B10();
-    void fn_802B9638();
-    void fn_802B9230();
-    void fn_802B8F78();
-    void fn_802B8E14();
-    void fn_802B8C94();
-    void fn_802B87A8(RowId row, bool editing);
+    void ChangeState(State state, bool restart);
+    void UpdateLoad();
+    void UpdateBrowse();
+    void UpdateEdit();
+    void UpdateLoadSave();
+    void UpdateApply();
+    void UpdateClose();
+    void DrawChoices(RowId row, bool editing);
     /* Whether the cursor can go to a place of s_grid. The name is inferred; the North American
      * Xbox release has a copy of the function (0x28DAD0), called four times as here. */
     bool IsSelectable(int gridCol, int gridRow) const {
@@ -210,14 +221,12 @@ class Phase::phaseImpl {
         }
         return true;
     }
-    bool fn_802B8478();
-    bool fn_802B840C();
-    void fn_802B81CC();
-    void fn_802B7F30();
+    bool LoadProject();
+    bool AreSettingsChanged();
+    void ApplySettings();
+    void StartScenes();
 
-    /* 0 loads, 1 browses, 2 edits a row, 3 applies and restarts, 4 loads the save data, 5
-     * closes, 6 failed (see UnkSlot1). */
-    /* 0x00 */ int m_state;
+    /* 0x00 */ State m_state;
     /* 0x04 */ u8 field_0x4[0x8 - 0x4];
     /* 0x08 */ int m_step;
     /* 0x0C */ Chao::CSD::CProject *m_project;
@@ -237,11 +246,11 @@ class Phase::phaseImpl {
 CHECK_SIZEOF(Phase::phaseImpl, 0x38);
 
 Phase::phaseImpl::phaseImpl()
-    : m_state(0), m_ready(false), m_noSubtitle(false), m_languageOffset(false), m_noAudio(false),
-      m_bgmPlaying(false), m_applied(false) {
+    : m_state(STATE_LOAD), m_ready(false), m_noSubtitle(false), m_languageOffset(false),
+      m_noAudio(false), m_bgmPlaying(false), m_applied(false) {
     fn_80173834(0.0f, 1);
     m_noAudio = true;
-    s_settings.Get().fn_802B9084(m_languageOffset);
+    s_settings.Get().LoadFromGameState(m_languageOffset);
     s_settings.Commit();
 }
 
@@ -250,30 +259,30 @@ Phase::phaseImpl::~phaseImpl() {
 }
 
 /* Runs the step of the state, then updates the scenes and the effect; always returns true.
- * Unchecked contract: m_effect must exist. When the project fails to load, fn_802B9B10 enters
- * state 6 without creating m_effect (fn_802B8478 returns false first), and the m_effect call at
- * the end of that same step goes through an empty pointer. No state handles 6 afterwards; this
- * is the shipped control flow. */
+ * Unchecked contract: m_effect must exist. When the project fails to load, UpdateLoad enters
+ * STATE_FAILED without creating m_effect (LoadProject returns false first), and the m_effect call
+ * at the end of that same step goes through an empty pointer. No state handles STATE_FAILED
+ * afterwards; this is the shipped control flow. */
 bool Phase::phaseImpl::UnkSlot1() {
     m_ready = false;
     switch (m_state) {
-    case 0:
-        fn_802B9B10();
+    case STATE_LOAD:
+        UpdateLoad();
         break;
-    case 1:
-        fn_802B9638();
+    case STATE_BROWSE:
+        UpdateBrowse();
         break;
-    case 2:
-        fn_802B9230();
+    case STATE_EDIT:
+        UpdateEdit();
         break;
-    case 3:
-        fn_802B8E14();
+    case STATE_APPLY:
+        UpdateApply();
         break;
-    case 4:
-        fn_802B8F78();
+    case STATE_LOAD_SAVE:
+        UpdateLoadSave();
         break;
-    case 5:
-        fn_802B8C94();
+    case STATE_CLOSE:
+        UpdateClose();
         break;
     }
     m_busy = m_tours.fn_8003CDF4();
@@ -282,7 +291,7 @@ bool Phase::phaseImpl::UnkSlot1() {
 }
 
 /* Enters state at step 0 when restart is true, otherwise at step 1, and asks for a redraw. */
-void Phase::phaseImpl::fn_802B9BB4(int state, bool restart) {
+void Phase::phaseImpl::ChangeState(State state, bool restart) {
     m_state = state;
     if (restart) {
         m_step = 0;
@@ -292,64 +301,64 @@ void Phase::phaseImpl::fn_802B9BB4(int state, bool restart) {
     s_settings.RequestRedraw();
 }
 
-/* Loads the project and opens the menu (state 1), or fails (state 6). */
-void Phase::phaseImpl::fn_802B9B10() {
-    if (fn_802B8478()) {
-        fn_802B7F30();
+/* Loads the project and opens the menu (STATE_BROWSE), or fails (STATE_FAILED). */
+void Phase::phaseImpl::UpdateLoad() {
+    if (LoadProject()) {
+        StartScenes();
         m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("BGOpen", 1);
         m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("MenuOpen", 1);
-        fn_802B9BB4(1, true);
+        ChangeState(STATE_BROWSE, true);
     } else {
-        fn_802B9BB4(6, true);
+        ChangeState(STATE_FAILED, true);
     }
 }
 
-/* Browses the grid with sets 3 to 6, edits the row with set 1 and closes with set 2; when the
- * selection or the state has changed, moves the menu to the selected row and commits. */
-void Phase::phaseImpl::fn_802B9638() {
+/* Browses the grid with directional buttons, edits the row with decide and closes with cancel;
+ * when the selection or the state has changed, moves the menu to the selected row and commits. */
+void Phase::phaseImpl::UpdateBrowse() {
     if (m_tours.GetTour(s_sceneNames[1])->fn_8003DBB0() &&
         fn_802E5810(
             Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance())) {
         m_ready = true;
-        if (fn_802B7D5C(3, 4)) {
+        if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
             /* Matching workaround: a local reference in this branch only. Here the original
              * computes the address of the settings by itself (USA (GUPE8P) 0x802B969C), in the next
              * branch with the first load (0x802B9778). The North American Xbox release differs
              * here, too: only in this branch it keeps the row in a register across the call of
              * IsSelectable (0x28DEA9). Revisit when the original's form of this branch is known. */
-            const UnkOptionValues_802B9084 &current = s_settings.Get();
+            const OptionValues &current = s_settings.Get();
             if (current.gridRow > 0) {
                 if (IsSelectable(current.gridCol, current.gridRow - 1)) {
                     s_settings.Get().gridRow--;
                     AudioManager::Instance()->Play(0xE002, 0, NULL);
                 }
             }
-        } else if (fn_802B7D5C(4, 4)) {
+        } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4)) {
             if (s_settings.Get().gridRow < 2) {
                 if (IsSelectable(s_settings.Get().gridCol, s_settings.Get().gridRow + 1)) {
                     s_settings.Get().gridRow++;
                     AudioManager::Instance()->Play(0xE002, 0, NULL);
                 }
             }
-        } else if (fn_802B7D5C(5, 4)) {
+        } else if (IsMenuButtonPressed(MENU_BUTTON_LEFT, 4)) {
             if (s_settings.Get().gridCol > 0) {
                 if (IsSelectable(s_settings.Get().gridCol - 1, s_settings.Get().gridRow)) {
                     s_settings.Get().gridCol--;
                     AudioManager::Instance()->Play(0xE002, 0, NULL);
                 }
             }
-        } else if (fn_802B7D5C(6, 4)) {
+        } else if (IsMenuButtonPressed(MENU_BUTTON_RIGHT, 4)) {
             if (s_settings.Get().gridCol < 1) {
                 if (IsSelectable(s_settings.Get().gridCol + 1, s_settings.Get().gridRow)) {
                     s_settings.Get().gridCol++;
                     AudioManager::Instance()->Play(0xE002, 0, NULL);
                 }
             }
-        } else if (fn_802B7D5C(1, 4)) {
-            fn_802B9BB4(2, true);
+        } else if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
+            ChangeState(STATE_EDIT, true);
             AudioManager::Instance()->Play(0xE003, 0, NULL);
-        } else if (fn_802B7D5C(2, 4)) {
-            fn_802B9BB4(5, true);
+        } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
+            ChangeState(STATE_CLOSE, true);
             AudioManager::Instance()->Play(0xE004, 0, NULL);
         }
 
@@ -362,10 +371,10 @@ void Phase::phaseImpl::fn_802B9638() {
     }
 }
 
-/* Edits the selected row: sets 3 and 4 step its choice (repeating while held, two steps apart);
- * set 1 confirms (the Sound row plays the chosen BGM, the Load row loads the save data, other rows
- * apply a change), set 2 cancels. */
-void Phase::phaseImpl::fn_802B9230() {
+/* Edits the selected row: up and down step its choice (repeating while held, two steps apart);
+ * decide confirms (the Sound row plays the chosen BGM, the Load row loads the save data, other
+ * rows apply a change), cancel returns to STATE_BROWSE. */
+void Phase::phaseImpl::UpdateEdit() {
     int row = s_settings.Get().GetSelectedRow();
     if (!m_tours.GetTour(s_sceneNames[1])->fn_8003DBB0()) {
         return;
@@ -376,7 +385,7 @@ void Phase::phaseImpl::fn_802B9230() {
         return;
     }
 
-    if (fn_802B7D00(3, 4)) {
+    if (IsMenuButtonRepeated(MENU_BUTTON_UP, 4)) {
         if (s_settings.Get().value[row] > 0) {
             s_settings.Get().value[row]--;
             m_repeatDelay = 2;
@@ -385,7 +394,7 @@ void Phase::phaseImpl::fn_802B9230() {
                 s_settings.Get().first[row] = s_settings.Get().value[row];
             }
         }
-    } else if (fn_802B7D00(4, 4)) {
+    } else if (IsMenuButtonRepeated(MENU_BUTTON_DOWN, 4)) {
         if (s_settings.Get().value[row] < s_rows[row].count - 1) {
             s_settings.Get().value[row]++;
             m_repeatDelay = 2;
@@ -394,10 +403,10 @@ void Phase::phaseImpl::fn_802B9230() {
                 s_settings.Get().first[row] = s_settings.Get().value[row] - 6;
             }
         }
-    } else if (fn_802B7D5C(1, 4)) {
+    } else if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
         switch (row) {
         case kRowLoad:
-            fn_802B9BB4(4, true);
+            ChangeState(STATE_LOAD_SAVE, true);
             AudioManager::Instance()->Play(0xE003, 0, NULL);
             break;
         case kRowSound: {
@@ -422,35 +431,35 @@ void Phase::phaseImpl::fn_802B9230() {
         case kRowVibe:
         case kRowSystem:
         case kRowAudio:
-            if (fn_802B840C()) {
-                fn_802B81CC();
+            if (AreSettingsChanged()) {
+                ApplySettings();
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
-                fn_802B9BB4(1, true);
+                ChangeState(STATE_BROWSE, true);
             }
             break;
         case kRowSubtitle:
-            if (fn_802B840C()) {
-                fn_802B9BB4(3, true);
+            if (AreSettingsChanged()) {
+                ChangeState(STATE_APPLY, true);
                 fn_80173878(1.0f, 0, 1);
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
             }
             break;
         }
-    } else if (fn_802B7D5C(2, 4)) {
+    } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
         if (m_bgmPlaying) {
             Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
                 ->fn_802C839C(3);
             m_bgmPlaying = false;
         }
         s_settings.Cancel();
-        fn_802B9BB4(1, true);
+        ChangeState(STATE_BROWSE, true);
         AudioManager::Instance()->Play(0xE004, 0, NULL);
     }
 }
 
-/* Loads the save data (state 4): when the loaded subtitle language differs, restarts (state 3);
- * otherwise commits and returns to browsing. */
-void Phase::phaseImpl::fn_802B8F78() {
+/* Loads the save data (STATE_LOAD_SAVE): when the loaded subtitle language differs, applies it
+ * across a fade (STATE_APPLY); otherwise commits and returns to browsing. */
+void Phase::phaseImpl::UpdateLoadSave() {
     switch (m_step) {
     case 0:
         m_saveTask =
@@ -458,27 +467,27 @@ void Phase::phaseImpl::fn_802B8F78() {
         m_step = 1;
         break;
     case 1:
-        if (fn_802B8DF0(m_saveTask)) {
+        if (m_saveTask->IsCycleFinished()) {
             m_saveTask->Finish();
             Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
                 ->fn_802C839C(3);
-            UnkOptionValues_802B9084 &current = s_settings.Get();
-            current.fn_802B9084(m_languageOffset);
+            OptionValues &current = s_settings.Get();
+            current.LoadFromGameState(m_languageOffset);
             if (current.value[kRowSubtitle] != s_settings.m_committed.value[kRowSubtitle]) {
-                fn_802B9BB4(3, true);
+                ChangeState(STATE_APPLY, true);
                 fn_80173878(1.0f, 0, 1);
             } else {
                 s_settings.Commit();
-                fn_802B9BB4(1, true);
+                ChangeState(STATE_BROWSE, true);
             }
         }
         break;
     }
 }
 
-/* Restarts the title (state 3): once the fade has ended, applies and commits the settings, then
- * fades back and returns to browsing. */
-void Phase::phaseImpl::fn_802B8E14() {
+/* Applies a changed text language while the screen is black (STATE_APPLY), commits the settings,
+ * then fades back in and returns to browsing. */
+void Phase::phaseImpl::UpdateApply() {
     m_ready = true;
     switch (m_step) {
     case 0:
@@ -489,13 +498,13 @@ void Phase::phaseImpl::fn_802B8E14() {
         }
         break;
     case 1:
-        fn_802B81CC();
+        ApplySettings();
         s_settings.Commit();
         m_step = 3;
         fn_80173834(0.0f, 1);
         break;
     case 2:
-        if (fn_802B8DF0(m_saveTask)) {
+        if (m_saveTask->IsCycleFinished()) {
             m_saveTask->Finish();
             fn_80173834(0.0f, 1);
             m_step = 3;
@@ -503,26 +512,15 @@ void Phase::phaseImpl::fn_802B8E14() {
         break;
     case 3:
         if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR) {
-            fn_802B9BB4(1, true);
+            ChangeState(STATE_BROWSE, true);
         }
         break;
     }
 }
 
-} // namespace Option
-} // namespace AdvReal
-
-/* Declared extern "C" in SaveCycle.h; defined here between the Option methods that call it. */
-bool fn_802B8DF0(const SaveCycle::CycleTask *task) {
-    return task->m_cycle->fn_802E3E34();
-}
-
-namespace AdvReal {
-namespace Option {
-
-/* Closes the menu (state 5): plays the closing motions, saves when field_0x1 of the rumble option
- * is set, fades out and requests MODE_TITLE. */
-void Phase::phaseImpl::fn_802B8C94() {
+/* Closes the menu (STATE_CLOSE): plays the closing motions, runs a mode-2 save cycle when
+ * lbl_8057D6A0.field_0x7C.field_0x1 is set, fades in and requests MODE_TITLE. */
+void Phase::phaseImpl::UpdateClose() {
     switch (m_step) {
     case 0:
         m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("BGClose", 1);
@@ -542,7 +540,7 @@ void Phase::phaseImpl::fn_802B8C94() {
         }
         break;
     case 2:
-        if (fn_802B8DF0(m_saveTask)) {
+        if (m_saveTask->IsCycleFinished()) {
             m_saveTask->Finish();
             fn_80173834(0.0f, 1);
             m_step = 3;
@@ -570,7 +568,7 @@ bool Phase::phaseImpl::UnkSlot2() {
     m_tours.fn_8003C92C(m_project->GetTexList());
 
     switch (m_state) {
-    case 1: {
+    case STATE_BROWSE: {
         RowId row = s_grid[s_settings.Get().gridRow][s_settings.Get().gridCol];
         RCPtr<CNode> box =
             m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode(s_rows[row].box);
@@ -578,11 +576,11 @@ bool Phase::phaseImpl::UnkSlot2() {
             1.0f, 0);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BED7C(
             s_rows[row].title, 1, box, false);
-        fn_802B87A8(row, false);
+        DrawChoices(row, false);
         break;
     }
-    case 2:
-    case 3: {
+    case STATE_EDIT:
+    case STATE_APPLY: {
         RowId row = s_grid[s_settings.Get().gridRow][s_settings.Get().gridCol];
         RCPtr<CNode> box =
             m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode(s_rows[row].box);
@@ -590,7 +588,7 @@ bool Phase::phaseImpl::UnkSlot2() {
             1.0f, 0);
         Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BED7C(
             s_rows[row].title, 1, box, false);
-        fn_802B87A8(row, true);
+        DrawChoices(row, true);
         break;
     }
     }
@@ -599,7 +597,7 @@ bool Phase::phaseImpl::UnkSlot2() {
 
 /* Draws the visible choices of row at the "fontnull" text nodes, the selected one in colour 2,
  * at full alpha while editing and half alpha otherwise. Only draws while the menu is ready. */
-void Phase::phaseImpl::fn_802B87A8(RowId row, bool editing) {
+void Phase::phaseImpl::DrawChoices(RowId row, bool editing) {
     if (m_ready) {
         const Row &entry = s_rows[row];
         float alpha;
@@ -637,7 +635,7 @@ void Phase::phaseImpl::fn_802B87A8(RowId row, bool editing) {
 
 /* Loads the project, creates the tours of its three scenes and the effect of its scene list;
  * returns whether the project loaded (the tour creation's result is not checked). */
-bool Phase::phaseImpl::fn_802B8478() {
+bool Phase::phaseImpl::LoadProject() {
     m_project =
         Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5504(
             s_projectName);
@@ -653,9 +651,9 @@ bool Phase::phaseImpl::fn_802B8478() {
 }
 
 /* Whether the Audio, Vibe, Subtitle or System value differs from the committed one. */
-bool Phase::phaseImpl::fn_802B840C() {
-    UnkOptionValues_802B9084 &current = s_settings.Get();
-    UnkOptionValues_802B9084 &committed = s_settings.m_committed;
+bool Phase::phaseImpl::AreSettingsChanged() {
+    OptionValues &current = s_settings.Get();
+    OptionValues &committed = s_settings.m_committed;
 
     if (current.value[kRowAudio] != committed.value[kRowAudio]) {
         return true;
@@ -675,9 +673,9 @@ bool Phase::phaseImpl::fn_802B840C() {
 /* Applies the changed values: the voice language, the rumble option, the text language (which
  * reloads the project's texture list and the message data) and the sound mode, then copies the
  * options to the save data and commits. */
-void Phase::phaseImpl::fn_802B81CC() {
-    UnkOptionValues_802B9084 &current = s_settings.Get();
-    UnkOptionValues_802B9084 &committed = s_settings.m_committed;
+void Phase::phaseImpl::ApplySettings() {
+    OptionValues &current = s_settings.Get();
+    OptionValues &committed = s_settings.m_committed;
 
     if (current.value[kRowAudio] != committed.value[kRowAudio]) {
         Singleton<UnkBgmSelector_802C8460, CreateStatic<UnkBgmSelector_802C8460> >::Instance()
@@ -738,9 +736,9 @@ void Phase::phaseImpl::fn_802B81CC() {
 #endif
 }
 
-/* Starts the scenes, hides the icons of the disabled rows and, when fn_802B7CC0 is true (never),
- * sets pattern 3 on the select and exit buttons. */
-void Phase::phaseImpl::fn_802B7F30() {
+/* Starts the scenes, hides the icons of the disabled rows and, when UsesJapaneseButtons is true
+ * (never), sets pattern 3 on the select and exit buttons. */
+void Phase::phaseImpl::StartScenes() {
     m_tours.fn_8003CE5C();
     if (m_noAudio) {
         RCPtr<CNode> node = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("icn_audio");
@@ -751,7 +749,7 @@ void Phase::phaseImpl::fn_802B7F30() {
             m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("icn_subtitle");
         node->SetHidden(1);
     }
-    if (fn_802B7CC0()) {
+    if (UsesJapaneseButtons()) {
         RCPtr<CNode> node;
         node = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("select_btn");
         node->SetPattern(3);

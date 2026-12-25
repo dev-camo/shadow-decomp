@@ -7,7 +7,7 @@
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_802B585C.h"
 #include "Game/UnkObject_802B7534.h"
-#include "Game/fn_802B7CC0.h"
+#include "Game/MenuInput.h"
 #include "Game/fn_802C8308.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -64,7 +64,7 @@ bool Phase::phaseImpl::UnkSlot2() {
     case 1: {
         TMovieManager *mgr = lbl_805EE0B0;
         if (mgr != 0) {
-            if (fn_802B7D5C(0, 4)) {
+            if (IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
                 mgr->Finish();
                 m_state = 2;
             } else {

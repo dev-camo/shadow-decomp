@@ -102,8 +102,9 @@ CHECK_SIZEOF(Phase, 0xC);
 
 /* SaveCycle::CycleTask (class name from RTTI, base Task): the task that runs a save cycle, starting
  * in the given mode. StageAction::SaveAction and StageSequence::PlayHard and PlayStory create it
- * with mode 2 under UnkLayerManager_80046178::Instance()->GetLevel(16), and fn_802B8DF0 asks it
- * whether the cycle has ended. Member names are inferred. */
+ * with mode 2 under UnkLayerManager_80046178::Instance()->GetLevel(16), AdvReal::Option creates it
+ * with mode 1 to load and mode 2 to save under GetLevel(15), and IsCycleFinished asks it whether
+ * the cycle has ended. Member and helper names are inferred. */
 class CycleTask : public Task {
   public:
     /* Creates the cycle in mode, names the task "CycleTask" and sets bit 0x100 of the task
@@ -113,19 +114,19 @@ class CycleTask : public Task {
     /* Steps the cycle (fn_802E3E7C), then calls fn_802E3E44. It uses m_cycle without a null
      * check: allocating it in the constructor must have succeeded. */
     virtual void Update(float dt);
+    /* Polls m_cycle via fn_802E3E34 and returns whether the save cycle has ended (requires m_cycle
+     * to be non-null; name inferred). */
+    bool IsCycleFinished() const;
 
     /* 0x28 */ boost::scoped_ptr<UnkObject_802E472C> m_cycle;
     /* 0x2C */ u8 field_0x2C[0x30 - 0x2C]; /* not used by this file */
 };
 CHECK_SIZEOF(CycleTask, 0x30);
 
-} // namespace SaveCycle
-
-extern "C" {
-/* Polls task->m_cycle via fn_802E3E34 and returns whether the save cycle has ended
- * (USA 0x802B8DF0; requires task and task->m_cycle to be non-null). task is const (inferred:
- * the function only reads it). */
-bool fn_802B8DF0(const SaveCycle::CycleTask *task);
+inline bool CycleTask::IsCycleFinished() const {
+    return m_cycle->fn_802E3E34();
 }
+
+} // namespace SaveCycle
 
 #endif

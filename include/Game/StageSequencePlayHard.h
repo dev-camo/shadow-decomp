@@ -35,7 +35,7 @@ class Phase : public StageSequenceBase {
      *   UnkManager_80117514 via fn_802E597C, spawns SaveCycle::CycleTask under
      *   UnkLayerManager_80046178::Instance()->GetLevel(16) (unchecked), and enters state 2.
      * - state 2 (save): when m_saveTask is non-null (a borrowed task pointer), both m_saveTask
-     *   and its cycle (m_cycle) must remain live until fn_802B8DF0(m_saveTask) returns
+     *   and its cycle (m_cycle) must remain live until m_saveTask->IsCycleFinished() returns
      *   true, at which point the phase marks the task finished (m_flags |= 1), clears m_saveTask,
      *   notifies UnkManager_80117514 via fn_802E5958, and enters state 3; if m_saveTask
      *   allocation failed (null), enters state 3 once fn_802E5810 reports completion.

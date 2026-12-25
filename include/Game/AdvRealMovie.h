@@ -33,7 +33,7 @@ class Phase : public AdvBase {
      *   "Op.sfd" is in the movie-ID lookup table, both paths that record it dereference
      *   UnkObject_800BB74C::Instance() and require it to be non-null.
      * - state 1: while lbl_805EE0B0 is live, stops playback (m_flags |= 1) and enters state 2 if
-     *   fn_802B7D5C(0, 4) returns true, otherwise renders the frame via
+     *   IsMenuButtonPressed(MENU_BUTTON_START, 4) returns true, otherwise renders the frame via
      *   fn_80036570(0, 0, 1.0f, 1.0f); once lbl_805EE0B0 is null, enters state 2.
      * - state 2: no-op. */
     virtual bool UnkSlot2();

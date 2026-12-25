@@ -332,7 +332,7 @@ void Phase::Impl::UpdateStaffroll() {
 
 bool Phase::Impl::UpdateSave() {
     if (m_saveTask != 0) {
-        if (fn_802B8DF0(m_saveTask)) {
+        if (m_saveTask->IsCycleFinished()) {
             m_saveTask->Finish();
             m_saveTask = 0;
         }

@@ -5256,7 +5256,7 @@ Game/UnkObject_802B7534.cpp:
 	.sdata      start:0x805ECEB0 end:0x805ECF48
 	.sbss       start:0x805F15B0 end:0x805F15D8
 
-Game/fn_802B7CC0.cpp:
+Game/MenuInput.cpp:
 	.text       start:0x802B80CC end:0x802B81C4
 	.rodata     start:0x804FF6F8 end:0x804FF720
 

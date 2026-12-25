@@ -21,12 +21,12 @@ namespace AdvReal {
 AdvFolder::AdvFolder(Task *parent) : Task(parent) {
     m_name = "AdvReal::AdvFolder";
     SetUpdateWhilePaused();
-    fn_802B62AC();
+    Initialize();
     fn_80173834(0.0f, 1);
 }
 
 AdvFolder::~AdvFolder() {
-    fn_802B61B8();
+    Finalize();
 }
 
 void AdvFolder::Update(float dt) {
@@ -38,7 +38,7 @@ void AdvFolder::Update(float dt) {
     }
 }
 
-void AdvFolder::fn_802B62AC() {
+void AdvFolder::Initialize() {
     Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5858();
     Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BF1BC();
     Singleton<UnkHolder_802C8390, CreateStatic<UnkHolder_802C8390> >::Instance()->fn_802C8338();
@@ -74,7 +74,7 @@ void AdvFolder::fn_802B62AC() {
     }
 }
 
-void AdvFolder::fn_802B61B8() {
+void AdvFolder::Finalize() {
     Singleton<UnkObject_802B585C, CreateStatic<UnkObject_802B585C> >::Instance()->fn_802B5838();
     Singleton<UnkObject_802BF214, CreateStatic<UnkObject_802BF214> >::Instance()->fn_802BF184();
     Singleton<UnkHolder_802C8390, CreateStatic<UnkHolder_802C8390> >::Instance()->fn_802C8308();

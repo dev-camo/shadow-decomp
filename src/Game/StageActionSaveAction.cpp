@@ -39,7 +39,7 @@ void SaveAction::fn_8017458C() {
                         Sonicteam::System::CreateStatic<UnkManager_80117514> >::Instance())) {
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::End, true);
         }
-    } else if (fn_802B8DF0(m_saveTask)) {
+    } else if (m_saveTask->IsCycleFinished()) {
         m_state++;
         m_saveTask->Finish();
     }
