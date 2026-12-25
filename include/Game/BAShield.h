@@ -22,6 +22,9 @@ class BAShield : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Gadget type hooks (names inferred). */
+    static void Initialize();
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
