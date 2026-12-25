@@ -22,31 +22,9 @@ TTextureChangeManager::TTextureChangeManager() {
 
 TTextureChangeManager::~TTextureChangeManager() {}
 
-/* Inferred inline helper (name inferred): unlinks and frees a node and its data. Inlining this
- * into fn_8004FF84 matches its linked-list search loop and r29/r30/r31 register allocation. */
-static inline bool RemoveNode(TTextureChangeManager *manager, UnkManagerNode_80013BC4 *node) {
-    UnkManagerNode_80013BC4 *cur = manager->m_first;
-    UnkManagerNode_80013BC4 *prev = NULL;
-    while (cur != NULL) {
-        if (cur == node) {
-            fn_80049B34(cur->data);
-            if (prev != NULL) {
-                prev->next = cur->next;
-            } else {
-                manager->m_first = cur->next;
-            }
-            fn_80049B34(node);
-            return true;
-        }
-        prev = cur;
-        cur = cur->next;
-    }
-    return false;
-}
-
 extern "C" void fn_8004FF84(TTextureChangeManager *manager) {
     while (manager->m_first != NULL) {
-        RemoveNode(manager, manager->m_first);
+        fn_8004FE00(manager, manager->m_first);
     }
     manager->m_seen.clear();
     fn_8005001C();
@@ -90,8 +68,6 @@ UnkManagerNode_80013BC4 *fn_8004FE88(TTextureChangeManager *manager, void *data)
     return NULL;
 }
 
-/* Matching workaround: calling RemoveNode(manager, node) swaps r30 and r31, so the loop is kept
- * directly here. */
 bool fn_8004FE00(TTextureChangeManager *manager, UnkManagerNode_80013BC4 *node) {
     UnkManagerNode_80013BC4 *cur = manager->m_first;
     UnkManagerNode_80013BC4 *prev = NULL;
