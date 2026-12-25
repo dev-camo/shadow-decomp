@@ -19,33 +19,31 @@ using Effect::System::EffectElement;
 
 /* One kept effect (names inferred). The file's static initialiser constructs the array of these
  * and registers its destruction; the constructor and destructor are the implicit ones. */
-struct UnkFrameEffect_803285BC {
+struct FrameEffect {
     /* 0x0 */ boost::weak_ptr<EffectElement> effect;
     /* 0x8 */ RwMatrix *frameMatrix; /* the frame's world matrix, owned by the frame */
     /* 0xC */ Matrix34 *matrix;      /* a copy of it, allocated with new, that the effect reads */
 };
-CHECK_SIZEOF(UnkFrameEffect_803285BC, 0x10);
+CHECK_SIZEOF(FrameEffect, 0x10);
 
 /* Which effect a frame with a given id (RpHAnimFrameGetID) gets (names inferred). */
-struct UnkFrameEffectKind_8050D888 {
+struct FrameEffectKind {
     /* 0x0 */ RwInt32 frameId;
     /* 0x4 */ int launcherIndex; /* the first argument of fn_801D2C28 */
     /* 0x8 */ int effectId;
 };
-CHECK_SIZEOF(UnkFrameEffectKind_8050D888, 0xC);
+CHECK_SIZEOF(FrameEffectKind, 0xC);
 
-extern "C" {
-/* The callback that AttachEffects passes to RwFrameForAllChildren for each child frame; returns the
- * frame, so every child is visited (the data argument is not used). */
-RwFrame *fn_803281B0(RwFrame *frame, void *data);
-/* Stores the effect and the two matrices in the first array entry whose effect does not lock.
- * Returns true when it stored them and false when every entry is in use (return type
- * inferred). */
-bool fn_803280E8(const boost::weak_ptr<EffectElement> &effect, RwMatrix *frameMatrix,
-                 Matrix34 *matrix);
-}
+/* The callback that AttachEffects passes to RwFrameForAllChildren for each child frame (name
+ * inferred); returns the frame, so every child is visited (the data argument is not used). */
+static RwFrame *AttachEffectsCallback(RwFrame *frame, void *data);
+/* Stores the effect and the two matrices in the first array entry whose effect does not lock
+ * (name and return type inferred). Returns true when it stored them and false when every entry is
+ * in use. */
+static bool AddEffect(const boost::weak_ptr<EffectElement> &effect, RwMatrix *frameMatrix,
+                      Matrix34 *matrix);
 
-static const UnkFrameEffectKind_8050D888 s_kinds[] = {
+static const FrameEffectKind s_kinds[] = {
     {25000, 0, 0x22},
     {25001, 0, 0x1B},
     {25002, 0, 0x1F},
@@ -53,9 +51,9 @@ static const UnkFrameEffectKind_8050D888 s_kinds[] = {
 
 static const int POOL_SIZE = 0x80;
 
-static UnkFrameEffect_803285BC s_pool[POOL_SIZE];
+static FrameEffect s_pool[POOL_SIZE];
 
-/* The number of effects that fn_803281B0 asked for since AttachEffects cleared it. */
+/* The number of effects that AttachEffectsCallback asked for since AttachEffects cleared it. */
 static int s_attachedCount;
 
 UnkFrameEffectPool_803284B4::UnkFrameEffectPool_803284B4() {
@@ -95,7 +93,7 @@ void UnkFrameEffectPool_803284B4::StopEffects() {
 
 int UnkFrameEffectPool_803284B4::AttachEffects(RpClump *clump) {
     s_attachedCount = 0;
-    RwFrameForAllChildren(static_cast<RwFrame *>(clump->object.parent), fn_803281B0, 0);
+    RwFrameForAllChildren(static_cast<RwFrame *>(clump->object.parent), AttachEffectsCallback, 0);
     return s_attachedCount;
 }
 
@@ -109,7 +107,7 @@ void UnkFrameEffectPool_803284B4::UpdateMatrices() {
     }
 }
 
-extern "C" RwFrame *fn_803281B0(RwFrame *frame, void *) {
+static RwFrame *AttachEffectsCallback(RwFrame *frame, void *) {
     /* The count is unsigned, so i is compared with it as unsigned, as in the original. */
     for (int i = 0; i < sizeof(s_kinds) / sizeof(s_kinds[0]); i++) {
         /* Matching workaround: the statement below is a call whose result is dropped. The
@@ -124,8 +122,8 @@ extern "C" RwFrame *fn_803281B0(RwFrame *frame, void *) {
             Matrix34 *matrix = new Matrix34;
 
             *matrix = fn_800635A4(frameMatrix);
-            fn_803280E8(fn_801D2C28(s_kinds[i].launcherIndex, matrix, s_kinds[i].effectId, 0),
-                        frameMatrix, matrix);
+            AddEffect(fn_801D2C28(s_kinds[i].launcherIndex, matrix, s_kinds[i].effectId, 0),
+                      frameMatrix, matrix);
             s_attachedCount++;
         }
     }
@@ -133,8 +131,8 @@ extern "C" RwFrame *fn_803281B0(RwFrame *frame, void *) {
     return frame;
 }
 
-extern "C" bool fn_803280E8(const boost::weak_ptr<EffectElement> &effect, RwMatrix *frameMatrix,
-                            Matrix34 *matrix) {
+static bool AddEffect(const boost::weak_ptr<EffectElement> &effect, RwMatrix *frameMatrix,
+                      Matrix34 *matrix) {
     for (int i = 0; i < POOL_SIZE; i++) {
         boost::shared_ptr<EffectElement> used = s_pool[i].effect.lock();
 
@@ -150,86 +148,86 @@ extern "C" bool fn_803280E8(const boost::weak_ptr<EffectElement> &effect, RwMatr
 }
 
 /* The four functions of the stage "EggmansBase" (see Game/FrameEffectPool.h). */
-bool fn_803280E0(void) {
+bool OnEggmansBaseStageInitialize() {
     return true;
 }
 
-bool fn_803280D8(void) {
+bool OnEggmansBaseStageResume() {
     return true;
 }
 
-bool fn_803280D0(void) {
+bool OnEggmansBaseStageStartOver() {
     return true;
 }
 
-bool fn_803280C8(void) {
+bool OnEggmansBaseStageFinish() {
     return true;
 }
 
 /* The four functions of the stage "DoomsBase1" (see Game/FrameEffectPool.h). */
-bool fn_803280C0(void) {
+bool OnDoomsBase1StageInitialize() {
     return true;
 }
 
-bool fn_803280B8(void) {
+bool OnDoomsBase1StageResume() {
     return true;
 }
 
-bool fn_803280B0(void) {
+bool OnDoomsBase1StageStartOver() {
     return true;
 }
 
-bool fn_803280A8(void) {
+bool OnDoomsBase1StageFinish() {
     return true;
 }
 
 /* The four functions of the stage "Space" (see Game/FrameEffectPool.h). */
-bool fn_803280A0(void) {
+bool OnSpaceStageInitialize() {
     return true;
 }
 
-bool fn_80328098(void) {
+bool OnSpaceStageResume() {
     return true;
 }
 
-bool fn_80328090(void) {
+bool OnSpaceStageStartOver() {
     return true;
 }
 
-bool fn_80328088(void) {
+bool OnSpaceStageFinish() {
     return true;
 }
 
 /* The four functions of the stage "ARKPast2" (see Game/FrameEffectPool.h). */
-bool fn_80328080(void) {
+bool OnARKPast2StageInitialize() {
     return true;
 }
 
-bool fn_80328078(void) {
+bool OnARKPast2StageResume() {
     return true;
 }
 
-bool fn_80328070(void) {
+bool OnARKPast2StageStartOver() {
     return true;
 }
 
-bool fn_80328068(void) {
+bool OnARKPast2StageFinish() {
     return true;
 }
 
 /* The four functions of the stage "PrisonIsland" (see Game/FrameEffectPool.h). */
-bool fn_80328060(void) {
+bool OnPrisonIslandStageInitialize() {
     return true;
 }
 
-bool fn_80328058(void) {
+bool OnPrisonIslandStageResume() {
     return true;
 }
 
-bool fn_80328050(void) {
+bool OnPrisonIslandStageStartOver() {
     return true;
 }
 
-bool fn_80328048(void) {
+bool OnPrisonIslandStageFinish() {
     return true;
 }

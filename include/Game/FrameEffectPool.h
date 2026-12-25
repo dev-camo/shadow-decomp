@@ -28,7 +28,7 @@ class UnkFrameEffectPool_803284B4 {
      * and, when the array has an entry whose effect no longer locks, records the effect, the
      * frame's matrix and the copy in the first such entry. The entry's previous matrix pointer is
      * overwritten without being deleted. When all 0x80 entries are in use, nothing is recorded: the
-     * result of the insertion (fn_803280E8, called at USA (GUPE8P) 0x8032824C) is not used, so
+     * result of the insertion (AddEffect, called at USA (GUPE8P) 0x8032824C) is not used, so
      * StopEffects can neither stop that effect nor delete the new copy. Returns the number of
      * effects it asked for, which is counted in both cases. */
     int AttachEffects(RpClump *clump);
@@ -40,39 +40,36 @@ class UnkFrameEffectPool_803284B4 {
  * original class, which is unknown. */
 CHECK_SIZEOF(UnkFrameEffectPool_803284B4, 0x1);
 
-extern "C" {
-/* Listed in a table at 0x804C4A18 (USA (GUPE8P) addresses) in records that also point to the
- * name of a stage; each record holds four such functions, from the highest address to the lowest
- * (the meaning of each slot is unknown). The five records are those of "PrisonIsland" (functions
- * at 0x804C4D44), "Space" (0x804C5064), "ARKPast2" (0x804C50B4), "DoomsBase1" (0x804C5154) and
- * "EggmansBase" (0x804C51A4). Each function only returns 1 (return type inferred). Nothing ties
- * these functions to the class above except their addresses; they may belong to separate stage
- * files. */
+/* Stage-table callbacks (see UnkObject_800B74B4.h; names and return type inferred). The five
+ * records are "PrisonIsland" (callbacks at 0x804C4D44 in USA (GUPE8P)), "Space" (0x804C5064),
+ * "ARKPast2" (0x804C50B4), "DoomsBase1" (0x804C5154) and "EggmansBase" (0x804C51A4). Each record
+ * holds four callbacks (m_initialize, m_resume, m_startOver and m_finish) from the highest address
+ * to the lowest; each returns true. Nothing ties these functions to the class above except their
+ * addresses; they may belong to separate stage files. */
 /* PrisonIsland */
-bool fn_80328048(void);
-bool fn_80328050(void);
-bool fn_80328058(void);
-bool fn_80328060(void);
+bool OnPrisonIslandStageFinish();
+bool OnPrisonIslandStageStartOver();
+bool OnPrisonIslandStageResume();
+bool OnPrisonIslandStageInitialize();
 /* ARKPast2 */
-bool fn_80328068(void);
-bool fn_80328070(void);
-bool fn_80328078(void);
-bool fn_80328080(void);
+bool OnARKPast2StageFinish();
+bool OnARKPast2StageStartOver();
+bool OnARKPast2StageResume();
+bool OnARKPast2StageInitialize();
 /* Space */
-bool fn_80328088(void);
-bool fn_80328090(void);
-bool fn_80328098(void);
-bool fn_803280A0(void);
+bool OnSpaceStageFinish();
+bool OnSpaceStageStartOver();
+bool OnSpaceStageResume();
+bool OnSpaceStageInitialize();
 /* DoomsBase1 */
-bool fn_803280A8(void);
-bool fn_803280B0(void);
-bool fn_803280B8(void);
-bool fn_803280C0(void);
+bool OnDoomsBase1StageFinish();
+bool OnDoomsBase1StageStartOver();
+bool OnDoomsBase1StageResume();
+bool OnDoomsBase1StageInitialize();
 /* EggmansBase */
-bool fn_803280C8(void);
-bool fn_803280D0(void);
-bool fn_803280D8(void);
-bool fn_803280E0(void);
-}
+bool OnEggmansBaseStageFinish();
+bool OnEggmansBaseStageStartOver();
+bool OnEggmansBaseStageResume();
+bool OnEggmansBaseStageInitialize();
 
 #endif
