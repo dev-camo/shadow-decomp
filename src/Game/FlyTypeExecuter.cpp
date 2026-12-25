@@ -3,7 +3,7 @@
  * inlining emits functions last-defined first).
  *
  * The player's command handler is a boost::function object built with
- * boost::bind(&FlyTypeExecuter::fn_801EC308, this, _1); its manager, invoker and copy functions
+ * boost::bind(&FlyTypeExecuter::OnCommand, this, _1); its manager, invoker and copy functions
  * come from the boost headers. */
 #include "Game/FlyTypeExecuter.h"
 #include "Game/CharCommand.h"
@@ -21,7 +21,7 @@ FlyTypeExecuter::FlyTypeExecuter(Task *parent, const boost::shared_ptr<Npc> &npc
     : Executer(parent, npc), m_npc(npc) {
     m_name = "Npc::FlyTypeExecuter";
     m_player->field_0x21C->m_handler =
-        CharCommandHandler(boost::bind(&FlyTypeExecuter::fn_801EC308, this, _1));
+        CharCommandHandler(boost::bind(&FlyTypeExecuter::OnCommand, this, _1));
 }
 
 FlyTypeExecuter::~FlyTypeExecuter() {}
@@ -48,7 +48,7 @@ void FlyTypeExecuter::Update(float) {
  * (__dynamic_cast with its reference flag, called at USA (GUPE8P) 0x801EC480) whose result it uses
  * without a test. When the cast fails, the runtime throws (__throw at 0x803A0CF4) and the handler
  * does not catch it. */
-void FlyTypeExecuter::fn_801EC308(CharCommand &command) {
+void FlyTypeExecuter::OnCommand(CharCommand &command) {
     if (command.m_type != 1 && command.m_type != 6) {
         m_player->fn_80078D10();
     }
@@ -105,13 +105,13 @@ void FlyTypeExecuter::fn_801EC308(CharCommand &command) {
     }
 }
 
+Executer *CreateExecuter(Task *parent, const boost::shared_ptr<Npc> &npc) {
+    return new FlyTypeExecuter(parent, npc);
+}
+
 } // namespace FlyType
 } // namespace Npc
 } // namespace Player
-
-Player::Executer *fn_801EC2B8(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &npc) {
-    return new Player::Npc::FlyType::FlyTypeExecuter(parent, npc);
-}
 
 namespace boost {
 

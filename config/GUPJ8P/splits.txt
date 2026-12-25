@@ -5126,28 +5126,28 @@ Game/fn_80295834.cpp:
 	.sbss       start:0x805F0968 end:0x805F0970
 	.sdata2     start:0x805F8BF0 end:0x805F8BF8
 
-Game/fn_80295DE4.cpp:
+Game/SonicTypeBehaviorFactory.cpp:
 	.text       start:0x802961E4 end:0x8029682C
 	.rodata     start:0x804FABF0 end:0x804FADD8
 	.data       start:0x80552E28 end:0x80552E68
 	.sdata      start:0x805EBAD0 end:0x805EBAF8
 	.sbss       start:0x805F0970 end:0x805F0978
 
-Game/fn_8029642C.cpp:
+Game/FlyTypeControlFactory.cpp:
 	.text       start:0x8029682C end:0x80296E90
 	.rodata     start:0x804FADD8 end:0x804FAF20
 	.data       start:0x80552E68 end:0x80552EA8
 	.sdata      start:0x805EBAF8 end:0x805EBB20
 	.sbss       start:0x805F0978 end:0x805F0980
 
-Game/fn_80296A90.cpp:
+Game/FlyTypeBehaviorFactory.cpp:
 	.text       start:0x80296E90 end:0x802974D8
 	.rodata     start:0x804FAF20 end:0x804FB090
 	.data       start:0x80552EA8 end:0x80552EE8
 	.sdata      start:0x805EBB20 end:0x805EBB48
 	.sbss       start:0x805F0980 end:0x805F0988
 
-Game/fn_802970D8.cpp:
+Game/SonicTypeControlFactory.cpp:
 	.text       start:0x802974D8 end:0x80297B3C
 	.rodata     start:0x804FB090 end:0x804FB1E8
 	.data       start:0x80552EE8 end:0x80552F28

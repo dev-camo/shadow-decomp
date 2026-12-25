@@ -90,8 +90,8 @@ void NpcKnuckles::fn_80079AB0() {
     new Effect(field_0x26C, npc);
     fn_802DB73C(field_0x26C, npc);
     field_0x248 = new UnkObject_80095BD4(npc);
-    field_0x224->fn_8009EBC8(fn_802970D8(npc));
-    field_0x22C->fn_800A8078(fn_80295DE4(npc));
+    field_0x224->fn_8009EBC8(SonicType::CreateControlFactory(npc));
+    field_0x22C->fn_800A8078(SonicType::CreateBehaviorFactory(npc));
     fn_8007398C();
 }
 
