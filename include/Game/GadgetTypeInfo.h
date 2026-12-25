@@ -310,7 +310,7 @@ namespace BkChaos {
 extern GadgetTypeInfo lbl_80555FA8;
 }
 namespace BkNinja {
-extern GadgetTypeInfo lbl_80554B40;
+extern GadgetTypeInfo g_bkNinjaGadgetTypeInfo;
 }
 extern GadgetTypeInfo lbl_8052C3BC;
 namespace EggPierrot {
