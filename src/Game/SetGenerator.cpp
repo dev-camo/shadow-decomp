@@ -13,10 +13,10 @@
 #include "Game/SetAdapter.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkObject_8027C3C4.h"
-#include "Game/UnkOwnerManager_800C9B84.h"
+#include "Game/SetManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/TaskManager.h"
-#include "Game/WakeupByRangeEventArgs.h"
+#include "Game/SetControl.h"
 #include "boost/shared_ptr.hpp"
 
 /* The radius of the generator's debug sphere (name inferred). */
@@ -87,8 +87,8 @@ void UnkObjectInner_8027CB14::Update(float dt) {
     switch (m_state) {
     case 0: {
         SetGenerator::FindArgs args;
-        args.field_0x0 = m_params.comId;
-        fn_800CB47C(UnkOwnerManager_800C9B84::Instance(), SetGenerator::fn_8027CBC4, &args);
+        args.m_comId = m_params.comId;
+        SetManager::Instance()->ForEachAdapter(SetGenerator::fn_8027CBC4, &args);
         m_targetOwner = args.m_found;
         if (m_targetOwner == 0) {
             m_state = 6;

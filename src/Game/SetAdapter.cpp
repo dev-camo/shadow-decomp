@@ -11,7 +11,7 @@
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkOwnerManager_800C9B84.h"
+#include "Game/SetManager.h"
 #include "Game/fn_80169BE4.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -21,7 +21,9 @@
 /* Added to 100 times the record's range to give the distance that IsOutOfRange tests (name
  * inferred). */
 static const float s_rangeMargin = MetersToUnits(5.0f);
-/* The flags described with SuspendSetAdapters in Game/Gadget.h (placeholder name). */
+/* The flags described with SuspendSetAdapters in Game/Gadget.h and their only bit (names
+ * inferred). */
+enum { FLAG_SUSPENDED };
 static UnkBitFlags_80014E04 s_flags;
 
 void SetAdapter::GetPosition(Vector3 *position) {
@@ -140,7 +142,7 @@ void SetAdapter::DetachTask() {
 void SetAdapter::Deactivate() {
     m_record->flags &= ~FLAG_ACTIVE;
     DetachTask();
-    fn_800CB534(UnkOwnerManager_800C9B84::Instance(), m_record->comId, this);
+    SetManager::Instance()->RemoveAdapter(m_record->comId, this);
 }
 
 void SetAdapter::DeactivateAndKeepState() {
@@ -154,7 +156,7 @@ void SetAdapter::DeactivateUntilOutOfRange() {
 }
 
 bool SetAdapter::MustFinish() {
-    if (s_flags.Test(0) && !(m_record->flags & FLAG_DS1_SET)) {
+    if (s_flags.Test(FLAG_SUSPENDED) && !(m_record->flags & FLAG_DS1_SET)) {
         return true;
     }
     if (m_record->flags & FLAG_FINISH) {
@@ -237,13 +239,14 @@ void FinalizeSetAdapterFlags() {
 }
 
 void SuspendSetAdapters() {
-    s_flags.Set(0);
+    s_flags.Set(FLAG_SUSPENDED);
 }
 
 void ResumeSetAdapters() {
-    s_flags.Reset(0);
+    s_flags.Reset(FLAG_SUSPENDED);
 }
-}
+
+} // extern "C"
 
 void SetAdapter::MarkError() {
     m_record->flags |= FLAG_ERROR;

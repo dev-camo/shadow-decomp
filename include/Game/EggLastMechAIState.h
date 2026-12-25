@@ -225,7 +225,7 @@ class FeverRing : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(FeverRing, 0x4);
 
-/* Waits 1 time unit, wakes the objects of the player's cell (fn_801ED5A8), then changes to
+/* Waits 1 time unit, wakes the objects of the player's cell (SetControl::Wakeup), then changes to
  * Flee. */
 class BreakTime : public EggLastMechAIStateBase {
   public:

@@ -13,14 +13,14 @@
 #include "Game/ElecPanel.h"
 #include "Game/SetAdapter.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkOwnerManager_800C9B84.h"
+#include "Game/SetManager.h"
 #include "Game/AudioManager.h"
 
 UnkObject_8025BEEC::UnkObject_8025BEEC() : field_0x2C(0) {}
 
 void UnkObject_8025BEEC::fn_8025BE54() {
     for (int id = 1; id < 256; id++) {
-        for (SetAdapter *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), id); owner != 0;
+        for (SetAdapter *owner = SetManager::Instance()->GetAdapters(id); owner != 0;
              owner = owner->m_next) {
             if (owner->GetKind() == 0x7D2) {
                 field_0x0.insert(std::make_pair(static_cast<u8>(id), owner));

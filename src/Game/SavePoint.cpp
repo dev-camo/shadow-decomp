@@ -39,7 +39,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/NpcManage.h"
 #include "Game/UnkManager_80074194.h"
-#include "Game/UnkOwnerManager_800C9B84.h"
+#include "Game/SetManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -95,7 +95,7 @@ void PauseWatch::Update(float dt) {
  * s_saveHeight, 0) by the gadget's position and its y, x and z rotations, passes that point, the
  * gadget's rotation and the "priority" parameter to SaveCheckpoint, and passes sound 0xE013
  * to AudioManager::Play even when SaveCheckpoint rejects the index. Whether or not that info is
- * alive, it then calls fn_80074AEC, fn_8016DFF8, fn_800CB508, the fn_801A23F4
+ * alive, it then calls fn_80074AEC, fn_8016DFF8, SetManager::Save, the fn_801A23F4
  * method of the Unk801A2AF4 instance and fn_801690F8 for their managers, and passes the character
  * to fn_8015F6EC with 6, 1 and 1 when the word fn_8016F280 reads (at 0x28 of entry 0 of the table
  * of UnkManager_80079808) is 100 or more, with 0, 20 and 1 when it is 50 or more and with 0, 10 and
@@ -122,7 +122,7 @@ static void fn_80118F68(boost::shared_ptr<CharInfo> hit, void *arg) {
 
         fn_80074AEC(UnkManager_8006F754::Instance());
         MissionManager::Instance()->fn_8016DFF8();
-        fn_800CB508(UnkOwnerManager_800C9B84::Instance());
+        SetManager::Instance()->Save();
         Singleton<Unk801A2AF4, CreateStatic<Unk801A2AF4> >::Instance()->fn_801A23F4();
         fn_801690F8(UnkManager_800CB69C::Instance());
 

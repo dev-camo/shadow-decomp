@@ -48,7 +48,8 @@ void fn_801690F8(UnkManager_800CB69C *manager);
  * entries, constructed by 0x80169310 (behaviour from their bodies). */
 void fn_80169258(UnkManager_800CB69C *manager);
 void fn_801692A0(UnkManager_800CB69C *manager);
-/* Called when a stage restarts (fn_800CB798) or continues (fn_800CB654) (Game/fn_8016904C.cpp). */
+/* SetManager::Continue calls the first, SetManager::Restart the second (defined in
+ * Game/fn_8016904C.cpp). */
 void fn_80169174(UnkManager_800CB69C *manager);
 void fn_801691F4(UnkManager_800CB69C *manager);
 }

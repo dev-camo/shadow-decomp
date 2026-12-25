@@ -9,7 +9,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80079808.h"
-#include "Game/WakeupByRangeEventArgs.h"
+#include "Game/SetControl.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
@@ -72,9 +72,9 @@ static void fn_803125B4(const boost::shared_ptr<CharInfo> &player) {
     fn_803577D4(&params);
 }
 
-/* Wakes the objects of group 100 within s_wakeUpRange of the player (fn_801ED4B0). */
+/* Wakes the objects of group 100 within s_wakeUpRange of the player (SetControl::WakeupByRange). */
 static void fn_80312584(const boost::shared_ptr<CharInfo> &player) {
-    fn_801ED4B0(100, player->m_position, s_wakeUpRange * s_wakeUpRange);
+    SetControl::WakeupByRange(100, player->m_position, s_wakeUpRange * s_wakeUpRange);
 }
 
 Nop *Nop::Instance() {
@@ -654,15 +654,15 @@ void FeverRing::Execute(EggLastMech *mech) {
 
 void FeverRing::Exit(EggLastMech *mech) {}
 
-/* Wakes the objects of the group (name inferred): fn_801ED5A8 stores the low byte of group, and
- * the owner walk runs the wake-up callback of every active object whose group byte (0x22) equals
- * that byte. A cleared cell (-1) therefore wakes group 255, not every object. Matching workaround:
- * an inferred inline wrapper. BreakTime::Execute calls GetField0xF8 and GetPlayerCell out of line
- * for the group (USA (GUPE8P) 0x80310274 and 0x80310278), as MWCC does for the arguments of an
- * inline call that makes up a whole statement. A direct call to fn_801ED5A8 expands both. Revisit
- * if a direct form is found that keeps both calls out of line. */
+/* Wakes the objects of the group (name inferred): SetControl::Wakeup uses the low byte of group as
+ * the com id, so a cleared cell (-1) wakes the objects with the com id 255, not every object.
+ * Matching workaround: an inferred inline wrapper. BreakTime::Execute calls GetField0xF8 and
+ * GetPlayerCell out of line for the group (USA (GUPE8P) 0x80310274 and 0x80310278), as MWCC does
+ * for the arguments of an inline call that makes up a whole statement. A direct call to
+ * SetControl::Wakeup expands both. Revisit if a direct form is found that keeps both calls out of
+ * line. */
 static inline void WakeUpGroup(int group) {
-    fn_801ED5A8(group);
+    SetControl::Wakeup(group);
 }
 
 BreakTime *BreakTime::Instance() {

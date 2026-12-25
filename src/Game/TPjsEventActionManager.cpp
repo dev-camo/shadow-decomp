@@ -29,7 +29,7 @@
 #include "Game/PlayerManage.h"
 #include "Game/TPjsEventActionFade.h"
 #include "Game/InitManager.h"
-#include "Game/UnkOwnerManager_800C9B84.h"
+#include "Game/SetManager.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/CameraRender.h"
@@ -49,7 +49,7 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     field_0x44 = 0;
     field_0x50 = false;
     m_name = s_name;
-    fn_800CB4D8(UnkOwnerManager_800C9B84::Instance());
+    SetManager::Instance()->Suspend();
     fn_80172EE8();
     s_eventId = eventId;
     fn_80173908();
@@ -90,7 +90,7 @@ TPjsEventActionManager::~TPjsEventActionManager() {
         AudioManager::Instance()->StopBGM();
         AudioManager::Instance()->StopSubBGM();
     }
-    fn_800CB4A8(UnkOwnerManager_800C9B84::Instance());
+    SetManager::Instance()->Resume();
     if (s_isHalfRate) {
         s_isHalfRate = false;
         lbl_8057D6A0.field_0xC.field_0x4 = field_0x38;

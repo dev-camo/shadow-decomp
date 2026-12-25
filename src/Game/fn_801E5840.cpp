@@ -85,7 +85,7 @@
 #include "Game/UnkObject_802BE4C0.h"
 #include "Game/UnkObject_802BF214.h"
 #include "Game/UnkObject_802E4908.h"
-#include "Game/UnkOwnerManager_800C9B84.h"
+#include "Game/SetManager.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkRegistry_8010A458.h"
@@ -134,7 +134,7 @@ extern "C" void fn_801E59C4(void) {
     UnkManager_8006F754::Instance();
     UnkManagerSingleton_800522A8::Instance();
     MissionManager::Instance();
-    UnkOwnerManager_800C9B84::Instance();
+    SetManager::Instance();
     UnkResourceManager_800122D4::Instance();
     UnkPtrListPoolSingleton_80028B30::Instance();
     UnkAttackListPoolSingleton::Instance();
@@ -216,7 +216,7 @@ extern "C" void fn_801E59C4(void) {
     UnkObject_800A26E0::Instance();
     UnkObject_802E4908::Instance();
     Singleton<UnkManager_80117514, CreateStatic<UnkManager_80117514> >::Instance();
-    UnkOwnerManager_800C9B84::Instance();
+    SetManager::Instance();
     UnkManager_80074470::Instance();
     UnkObject_800B74B4::Instance();
     UnkManager_80079808::Instance();
