@@ -35,7 +35,7 @@ CHECK_SIZEOF(RP_LightInfo, 0x30);
 
 /* One entry of the table of the regular lights' settings (member names inferred): the colours of
  * the ambient and the directional light and the directional light's angles in whole degrees. A
- * stage's light file holds up to 16 of them; fn_80043C58 swaps their bytes with the format
+ * stage's light file holds up to 16 of them; SwapRecords swaps their bytes with the format
  * "xxxxxxxxxxxii" (eleven floats and two integers). The angles are one two-element member: a copy
  * of an entry (InitRegTable) moves their two words together, as it does the colours' words. */
 struct REGLIGHT_STRUCT {

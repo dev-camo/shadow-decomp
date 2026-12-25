@@ -10,7 +10,7 @@
 #include "Game/FileManager.h"
 #include "Game/SetAdapter.h"
 #include "Game/SetControl.h"
-#include "Game/fn_80043C58.h"
+#include "Game/ByteOrder.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
 #include <cstring>
@@ -87,7 +87,7 @@ bool SetDataControl::Load(const char *path) {
                    file->recordCount * sizeof(SetAdapterRecord));
             m_recordCount += file->recordCount;
             static const char *s_recordFormat = "ffffffiisccii";
-            fn_80043C58(&m_records[first], s_recordFormat, file->recordCount);
+            SwapRecords(&m_records[first], s_recordFormat, file->recordCount);
             int count = file->recordCount;
             for (int i = 0; i < count; i++) {
                 m_records[first + i].flags = m_records[first + i].initialFlags;
@@ -98,7 +98,7 @@ bool SetDataControl::Load(const char *path) {
             /* The parameter words follow the last record. */
             SetAdapterRecord *records = reinterpret_cast<SetAdapterRecord *>(file + 1);
             memcpy(&m_parameters[parameterWord], records + file->recordCount, file->parameterSize);
-            fn_80043D0C(&m_parameters[parameterWord], file->parameterSize);
+            SwapWords(&m_parameters[parameterWord], file->parameterSize);
             int count = file->recordCount;
             for (int i = 0; i < count; i++) {
                 m_records[first + i].parameters = &m_parameters[parameterWord];

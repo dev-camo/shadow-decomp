@@ -5,7 +5,7 @@
 #include "Game/TTextureChangeManager.h"
 #include "Game/TTextureChange.h"
 #include "Game/AllocateMemory.h"
-#include "Game/fn_80043C58.h"
+#include "Game/ByteOrder.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include <cstring>
@@ -39,13 +39,13 @@ UnkManagerNode_80013BC4 *TTextureChangeManager::EntryAdsFile(void *data) {
 
     anim = static_cast<UnkTextureAnimData_8004F0A4 *>(data);
     if (anim != NULL) {
-        fn_80043D0C(&anim->totalTime, 4);
-        fn_80043D0C(&anim->startTimer, 4);
-        fn_80043D0C(&anim->numOfItem, 4);
+        SwapWords(&anim->totalTime, 4);
+        SwapWords(&anim->startTimer, 4);
+        SwapWords(&anim->numOfItem, 4);
         frames = reinterpret_cast<UnkTextureAnimFrame_8004F0A4 *>(anim + 1);
         for (i = 0; i < anim->numOfItem; i++) {
-            fn_80043D0C(&frames[i].time, 4);
-            fn_80043D0C(&frames[i].textureIndex, 4);
+            SwapWords(&frames[i].time, 4);
+            SwapWords(&frames[i].textureIndex, 4);
         }
 
         cur = m_first;

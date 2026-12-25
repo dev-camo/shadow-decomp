@@ -6,7 +6,7 @@
 #include "Game/CreateEmptyWorld.h"
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
-#include "Game/fn_80043C58.h"
+#include "Game/ByteOrder.h"
 #include "rw/rpworld.h"
 #include <cstdio>
 #include <cstring>
@@ -231,10 +231,10 @@ bool CLIGHT::LoadLightData(REGLIGHT_STRUCT *entries, char *path) {
     if (data != NULL) {
         if (size >= sizeof(REGLIGHT_STRUCT) * FILE_ENTRY_COUNT) {
             memcpy(entries, data, sizeof(REGLIGHT_STRUCT) * FILE_ENTRY_COUNT);
-            fn_80043C58(entries, "xxxxxxxxxxxii", FILE_ENTRY_COUNT);
+            SwapRecords(entries, "xxxxxxxxxxxii", FILE_ENTRY_COUNT);
         } else {
             memcpy(entries, data, size);
-            fn_80043C58(entries, "xxxxxxxxxxxii", size / sizeof(REGLIGHT_STRUCT));
+            SwapRecords(entries, "xxxxxxxxxxxii", size / sizeof(REGLIGHT_STRUCT));
         }
         FreeMemory(data);
         return true;

@@ -19,7 +19,7 @@
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/fn_80043C58.h"
+#include "Game/ByteOrder.h"
 #include "Game/fn_80305BE8.h"
 #include "rw/rt2d.h"
 #include "rw/rwcore.h"
@@ -197,22 +197,22 @@ extern "C" bool fn_8004A684(TMessageDisp *self, const char *path) {
         return false;
     }
 
-    fn_80043D0C(&self->m_table->count, 4);
+    SwapWords(&self->m_table->count, 4);
     UnkMessageEntry_80049BC0 *entries = self->m_table->entries;
     for (int i = 0; i < self->m_table->count; i++) {
         UnkMessageEntry_80049BC0 *entry = &entries[i];
-        fn_80043D0C(&entry->field_0x0, 4);
-        fn_80043D0C(&entry->field_0x4, 4);
-        fn_80043D0C(&entry->field_0x8, 4);
-        fn_80043D0C(&entry->field_0xC, 4);
-        fn_80043D0C(&entry->field_0x10, 4);
+        SwapWords(&entry->field_0x0, 4);
+        SwapWords(&entry->field_0x4, 4);
+        SwapWords(&entry->field_0x8, 4);
+        SwapWords(&entry->field_0xC, 4);
+        SwapWords(&entry->field_0x10, 4);
 
         entry->field_0x0 =
             reinterpret_cast<u16 *>(reinterpret_cast<std::uintptr_t>(entry->field_0x0) +
                                     reinterpret_cast<std::uintptr_t>(self->m_table));
         s16 *text = reinterpret_cast<s16 *>(entry->field_0x0);
         for (;;) {
-            fn_80043CE4(text, 2);
+            SwapHalfwords(text, 2);
             if (*text == 0) {
                 break;
             }

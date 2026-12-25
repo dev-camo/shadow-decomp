@@ -8,7 +8,7 @@
  * That the two functions for setid.bin belong here and not to the paths is inferred from what they
  * do. */
 #include "Game/SetFileFormat.h"
-#include "Game/fn_80043C58.h"
+#include "Game/ByteOrder.h"
 
 const char *const g_setFileMagic = "sky2";
 
@@ -16,16 +16,16 @@ extern "C" {
 
 void SwapSetFileHeader(SetFileHeader *header) {
     static const char *s_format = "ccccii";
-    fn_80043C58(header, s_format, 1);
+    SwapRecords(header, s_format, 1);
 }
 
 void SwapSetIdHeader(SetIdHeader *header) {
-    fn_80043D0C(&header->count, sizeof(header->count));
+    SwapWords(&header->count, sizeof(header->count));
 }
 
 void SwapSetIdEntry(SetIdEntry *entry) {
-    fn_80043D0C(&entry->kind, sizeof(entry->kind));
-    fn_80043D0C(entry->stageMask, sizeof(entry->stageMask));
+    SwapWords(&entry->kind, sizeof(entry->kind));
+    SwapWords(entry->stageMask, sizeof(entry->stageMask));
 }
 
 } // extern "C"

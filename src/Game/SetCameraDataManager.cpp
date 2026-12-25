@@ -6,7 +6,7 @@
 #include "Game/SetCameraDataManager.h"
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
-#include "Game/fn_80043C58.h"
+#include "Game/ByteOrder.h"
 #include <cstdio>
 #include <cstring>
 
@@ -41,7 +41,7 @@ void SetCameraDataManager::RequestFileLoad() {
     if (manager->m_exists(m_path)) {
         u32 size;
         data = FileManager::Instance()->Load(m_path, &size);
-        fn_80043D0C(data, size);
+        SwapWords(data, size);
     } else {
         std::printf(
             "SetCameraDataManager::RequestFileLoad() %s File not exist, Camera Set Data is empty.\n",
