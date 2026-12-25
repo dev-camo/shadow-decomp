@@ -83,8 +83,8 @@ class ContainerHard : public GadgetPickup::PickupBase {
     /* As ContainerNormal::SetTransform. */
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* As ContainerNormal::Initialize, with "ContainerHard" as m_charInfo's name, except that it
-     * does not call fn_800C9DBC, so it loads the model of m_params.model as it stands (0 when
-     * Create calls it, right after the constructor). It does not use owner. */
+     * does not call SetAdapter::GetParams, so it loads the model of m_params.model as it stands (0
+     * when Create calls it, right after the constructor). It does not use owner. */
     virtual void Initialize(SetAdapter *owner);
     /* As ContainerNormal::Update. */
     virtual void Update(float dt);

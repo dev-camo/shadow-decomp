@@ -51,7 +51,7 @@ static Vector3 lbl_80583B68(86.5f, 195.0f, 86.5f);
 
 ElecFireWall::ElecFireWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
     m_charInfo = fn_8015CB88(0x56, 4, "ElecFireWall");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "FIREWALL.BIN");
     m_model->CreateModel(0, 0);
@@ -121,7 +121,7 @@ void ElecFireWall::UpdateBody(float dt) {
 
     case 4:
         ShowBreakEffect();
-        fn_8015A794(this);
+        Deactivate();
         Finish();
         return;
     }
@@ -225,9 +225,9 @@ void ElecFireWall::Integrate(float *position, float *velocity, float acceleratio
 }
 
 void ElecFireWall::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
 }
 
 void ElecFireWall::UpdateModelMatrix() {

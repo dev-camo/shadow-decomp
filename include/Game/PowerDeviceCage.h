@@ -58,7 +58,7 @@ class PowerDeviceCage : public Gadget {
 
     /* Reads the position, the rotation, the parameters and the tag from the owner (name
      * inferred). The parameters are copied into m_params only when the owner's parameter block is
-     * 4 bytes (fn_800C9DBC compares the sizes and skips the copy otherwise). */
+     * 4 bytes (SetAdapter::GetParams compares the sizes and skips the copy otherwise). */
     void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at the character info's position and y rotation (name
      * inferred). */

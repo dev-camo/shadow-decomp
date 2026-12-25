@@ -96,7 +96,7 @@ class GunSoldier : public EnemyTemplate<GunSoldierBase, GunSoldierAI> {
     virtual ~GunSoldier();
     /* Saves the AI state with the owner: 1 when defeated, 2 when thanked, otherwise 0. */
     virtual void fn_80197228();
-    /* Passes the owner to fn_800C985C (behaviour from the body). */
+    /* Calls SetAdapter::KeepState on the owner (behaviour from the body). */
     virtual void fn_801971FC();
     /* Allocates the enemy under task root 14 (name inferred). */
     static void Create(SetAdapter *owner);

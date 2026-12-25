@@ -34,9 +34,10 @@ class Switch : public Gadget {
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position and rotation into the character info and its com id into
-     * m_comId, copies its parameter block into m_type only when the owner's parameter size is 4
-     * (fn_800C9DBC compares it at 0x800C9DD4), and clears all the flags (name inferred). */
+    /* Copies the owner's position and rotation into the character info and its com id into m_comId,
+     * copies its parameter block into m_type only when the owner's parameter size is 4
+     * (SetAdapter::GetParams compares it at 0x800C9DD4), and clears all the flags (name
+     * inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Builds a matrix from the character info's position and its y, x and z rotations (applied
      * in that order) and passes it to each of the three models that exists; when the target object
@@ -75,7 +76,7 @@ class Switch : public Gadget {
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_offModel;
     /* 0x50 */ boost::shared_ptr<Target> m_target; /* name inferred */
     /* 0x58 */ s32 m_type;                         /* the "type" parameter (TYPE_ values) */
-    /* 0x5C */ u8 m_comId;                         /* the owner's com id (fn_800C9E60) */
+    /* 0x5C */ u8 m_comId;                         /* the owner's com id (SetAdapter::GetComId) */
     /* Bit 0 is set by OnTouch whenever it finds the bit clear and by OnAttack when it gets past
      * its checks; UpdateBody clears it at its end (0x80123694), so on every update where
      * Gadget::Update calls UpdateBody (it skips the call once IsFinished returns true), and

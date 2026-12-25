@@ -4,7 +4,7 @@
  *
  * The tag, the pointer to it and the format of fn_800CB368 follow each other in .sdata2
  * (0x805F30D0-0x805F30E3). The tag stands on an 8-byte boundary, where a new file starts, and not
- * directly behind the zero that the constructor of UnkOwnerRecord_800C9D24 loads (0x805F30C8).
+ * directly behind the zero that the constructor of SetAdapterRecord loads (0x805F30C8).
  * That the two functions for setid.bin belong here and not to the paths is inferred from what they
  * do. */
 #include "Game/fn_800CB304.h"

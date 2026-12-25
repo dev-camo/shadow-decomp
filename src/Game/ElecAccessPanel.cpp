@@ -62,7 +62,7 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, SetAdapter *owner) : Gadget(paren
     if (owner->m_adapterState == 0) {
         ElecAccessPanelData *data = new ElecAccessPanelData;
 
-        fn_800C9930(owner, data);
+        owner->SetState(data);
         data->m_state = 0;
         m_state = 0;
     } else if (dynamic_cast<ElecAccessPanelData *>(m_owner->m_adapterState)->m_state == 3) {
@@ -181,9 +181,9 @@ void ElecAccessPanel::UpdateModelMatrix() {
 }
 
 void ElecAccessPanel::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E60(owner, &m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_comId);
 }
 
 static UnkModelPart_8015FA78 *fn_80248AE0(UnkModelPart_8015FA78 *part, void *userData) {
@@ -207,7 +207,7 @@ void ElecAccessPanel::Activate() {
     ElecAccessPanelData *data = dynamic_cast<ElecAccessPanelData *>(m_owner->m_adapterState);
 
     data->m_state = 3;
-    fn_800C985C(m_owner);
+    m_owner->KeepState();
 }
 
 void ElecAccessPanel::OnCollision(ColliDetectArgs &args) {

@@ -25,7 +25,7 @@ namespace ArtWork {
  * show the entry that the crash information of its "model" parameter names (CreateModel, which
  * returns false when the model has no entry of that name; the result is ignored) and starts with
  * the health that the crash information gives. When the model file has no crash information for
- * that parameter, the constructor passes the gadget to fn_8015A7EC and fn_8015A794, sets Task flag
+ * that parameter, the constructor calls Gadget::MarkError and Gadget::Deactivate, sets Task flag
  * 0x01 and returns before it selects a model entry or installs the callback. The constructor
  * installs the attack callback only when attaching the character info (EnableCollisionSetting)
  * returns true and the attack object still exists. While it is intact (state 1), an attack whose
@@ -34,24 +34,24 @@ namespace ArtWork {
  * attack switches to state 2 and passes the attack object's owner (its character info) to
  * fn_8020642C with 0x23 when that owner still exists. The next UpdateBody then attempts the crash
  * effect (StartCrashEffect), drops the part target, stops the sound and attempts to switch to the
- * broken model entry (ShowBrokenModel), or finishes (fn_8015A794, Task flag 0x01) when there is no
- * crash information or it names no broken entry (behaviour inferred).
- * Method and member names and the parameters' pointer and reference spellings are inferred. */
+ * broken model entry (ShowBrokenModel), or finishes (Gadget::Deactivate, Task flag 0x01) when there
+ * is no crash information or it names no broken entry (behaviour inferred). Method and member names
+ * and the parameters' pointer and reference spellings are inferred. */
 class BreakableOrnament : public Gadget {
   public:
     BreakableOrnament(Task *parent, SetAdapter *owner, const char *fileName);
     virtual ~BreakableOrnament();
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
-    /* Finished (Task flag 0x01 set, true returned) when fn_8015A858 reports it. Otherwise, while
-     * m_stateFlags bit 3 is clear, it asks fn_8015A818; when that reports, it sets bit 3, calls
-     * the model's fn_8015FC94 with -1 when the model pointer is non-null and returns false. Once
-     * bit 3 is set, it finishes when the model pointer is non-null and the model's fn_8015FBF8
-     * returns true (name inferred). */
+    /* Finished (Task flag 0x01 set, true returned) when Gadget::MustFinish reports it. Otherwise,
+     * while m_stateFlags bit 3 is clear, it asks Gadget::IsOutOfRange; when that reports, it sets
+     * bit 3, calls the model's fn_8015FC94 with -1 when the model pointer is non-null and returns
+     * false. Once bit 3 is set, it finishes when the model pointer is non-null and the model's
+     * fn_8015FBF8 returns true (name inferred). */
     virtual bool IsFinished();
 
-    /* Copies the owner's position and its rotation (converted to radians), and the model
-     * parameter only when the owner's parameter size is 4 (fn_800C9DBC; otherwise m_modelIndex
+    /* Copies the owner's position and its rotation (converted to radians), and the model parameter
+     * only when the owner's parameter size is 4 (SetAdapter::GetParams; otherwise m_modelIndex
      * keeps its value); returns to state 0, sets m_stateFlags bits 1 and 2 from the owner (see
      * m_stateFlags) and clears bit 3 (name inferred). */
     void ReadOwner(SetAdapter *owner);
@@ -107,12 +107,13 @@ class BreakableOrnament : public Gadget {
     /* Bit 0 is set or cleared only by the constructor, from whether the model has a motion of the
      * entry's name (SetupMotion); ResetFromOwner's reload and ShowBrokenModel leave it unchanged,
      * and state 1 reads it. Every ReadOwner (constructor and reset) sets or clears bit 1 from bit
-     * 0x400000 of the owner's flag word (fn_800C9E70) and bit 2 from whether the owner's com id is
-     * above 0. While bit 2 is set, UpdateBody reads the entry of that id in UnkManager_800CB69C:
-     * when it reads 1 and the model's fn_801626F4 is false, it calls the model's fn_80162790 and,
-     * when there is a part target, its fn_80166C70; when it does not and fn_801626F4 is true,
-     * fn_8016271C and (with a part target) fn_80166B70. The model pointer is not checked there. Bit
-     * 3 is set by IsFinished when fn_8015A818 reports and cleared by ReadOwner. */
+     * 0x400000 of the owner's flag word (SetAdapter::GetInitialFlags) and bit 2 from whether the
+     * owner's com id is above 0. While bit 2 is set, UpdateBody reads the entry of that id in
+     * UnkManager_800CB69C: when it reads 1 and the model's fn_801626F4 is false, it calls the
+     * model's fn_80162790 and, when there is a part target, its fn_80166C70; when it does not and
+     * fn_801626F4 is true, fn_8016271C and (with a part target) fn_80166B70. The model pointer is
+     * not checked there. Bit 3 is set by IsFinished when Gadget::IsOutOfRange reports and cleared
+     * by ReadOwner. */
     /* 0x80 */ UnkBitFlags_80014E04 m_stateFlags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

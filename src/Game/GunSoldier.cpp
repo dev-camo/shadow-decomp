@@ -257,7 +257,7 @@ template <class T> inline void Clamp(T &value, T minimum, T maximum) {
  * A defeated soldier loses its shield and weapon; appear type 4 adds the offset to the position. */
 void GunSoldierBase::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
-    fn_800C9DBC(owner, &m_parameters, sizeof(m_parameters));
+    owner->GetParams(&m_parameters, sizeof(m_parameters));
     Clamp(m_parameters.haveShield, 0, 1);
     Clamp(m_parameters.weaponType, 0, 6);
     Clamp(m_parameters.appearType, 0, 5);
@@ -300,7 +300,7 @@ void GunSoldierBase::fn_8019B360(SetAdapter *owner) {
             if (field_0x274 == 5) {
                 state->field_0x4 = 1;
             }
-            fn_800C9930(owner, state);
+            owner->SetState(state);
         }
     }
     if (field_0x274 == 5) {
@@ -762,7 +762,7 @@ void GunSoldier::fn_80197228() {
 
 void GunSoldier::fn_801971FC() {
     if (TEnemySetTask::field_0x2C != 0) {
-        fn_800C985C(TEnemySetTask::field_0x2C);
+        TEnemySetTask::field_0x2C->KeepState();
     }
 }
 

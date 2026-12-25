@@ -94,7 +94,7 @@ DefenseSystem::DefenseSystem(Task *parent, SetAdapter *owner)
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "DEFENSESYSTEM.BIN");
 
     if (owner->m_adapterState == 0) {
-        fn_800C9930(owner, new DefenseSystemSetState);
+        owner->SetState(new DefenseSystemSetState);
     }
     m_setState = dynamic_cast<DefenseSystemSetState *>(owner->m_adapterState);
 
@@ -145,7 +145,7 @@ void DefenseSystem::UpdateBody(float dt) {
 
         fn_802B4510(m_object2.get(), 0);
         AudioManager::Instance()->Play(0x7732, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-        fn_800C9B04(m_owner);
+        m_owner->DeactivateAndKeepState();
         ChangeState(m_setState->m_state, DefenseSystemSetState::STATE_DESTROYED);
         m_attackFlags.Reset(1);
         m_attackFlags.Reset(0);
@@ -191,9 +191,9 @@ void DefenseSystem::ResetFromOwner(SetAdapter *owner) {
 }
 
 void DefenseSystem::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E60(owner, &m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_comId);
 }
 
 void DefenseSystem::UpdateModelMatrix() {

@@ -11,9 +11,9 @@
 #include "layout_check.h"
 
 /* The gadget parameters in the order of the descriptor's table (names from the table's strings).
- * fn_800C9DBC copies them from the owner only when the owner's parameter size is 8 (compare at
- * 0x800C9DD4, USA (GUPE8P)). The constructor stores no defaults, so they stay uninitialised when
- * that first copy is skipped. */
+ * SetAdapter::GetParams copies them from the owner only when the owner's parameter size is 8
+ * (compare at 0x800C9DD4, USA (GUPE8P)). The constructor stores no defaults, so they stay
+ * uninitialised when that first copy is skipped. */
 struct SpringPanelParams {
     /* 0x0 */ float level;         /* selects the launch speed; parameter range 0 to 15 */
     /* 0x4 */ float noControlTime; /* seconds the character cannot be controlled */
@@ -44,7 +44,7 @@ class SpringPanel : public Gadget {
 
     /* Copies the owner's position and its rotation (converted to radians) into the character
      * info, and the owner's parameters into m_params only when the owner's parameter size is 8
-     * (fn_800C9DBC); otherwise m_params keeps its values (name inferred). */
+     * (SetAdapter::GetParams); otherwise m_params keeps its values (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* When the model pointer is non-null: places the model at the character info's position,
      * turned by its x and z rotations, sets m_position to (0, 20, 0) in that frame and, when the

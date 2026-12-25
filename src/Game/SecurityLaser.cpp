@@ -161,10 +161,10 @@ void SetSecurityLaser::ResetFromOwner(SetAdapter *owner) {
 }
 
 void SetSecurityLaser::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
     /* The nine parameters, m_modelIndex to m_type. */
-    fn_800C9DBC(owner, &m_modelIndex, 0x24);
+    owner->GetParams(&m_modelIndex, 0x24);
 
     m_moveTimer = 0.0f;
     m_moveSpeed = (m_moveTime != 0.0f) ? 360.0f / m_moveTime : 0.0f;

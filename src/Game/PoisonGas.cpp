@@ -101,7 +101,7 @@ void PoisonGas::UpdateBody(float dt) {
         break;
     case 2:
         fn_8015D794(&m_charInfo->m_position, 0x29F);
-        fn_8015A794(this);
+        Deactivate();
         Finish();
         break;
     }
@@ -113,10 +113,10 @@ void PoisonGas::ResetFromOwner(SetAdapter *owner) {
 }
 
 void PoisonGas::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E60(owner, &m_comId);
-    fn_800C9DBC(owner, &m_scale, sizeof(m_scale));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_comId);
+    owner->GetParams(&m_scale, sizeof(m_scale));
     m_state = 0;
 }
 

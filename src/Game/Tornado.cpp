@@ -306,9 +306,9 @@ bool Tornado::AddTowing(boost::shared_ptr<CharInfo> charInfo) {
 }
 
 void Tornado::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9E60(owner, &m_tag);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetComId(&m_tag);
+    owner->GetParams(&m_params, sizeof(m_params));
 
     m_params.turnSpeed = MetersToUnits(m_params.turnSpeed);
     m_params.upSpeed = MetersToUnits(m_params.upSpeed);

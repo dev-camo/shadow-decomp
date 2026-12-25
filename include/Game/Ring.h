@@ -23,9 +23,9 @@ namespace RegularRing {
 enum { TYPE_NORMAL = 0, TYPE_LINER = 1, TYPE_CIRCLE = 2, TYPE_PARABOLA = 3 };
 
 /* The gadget parameters in the order of the RING descriptor's table, whose entry names give the
- * member names. fn_800C9DBC reads them from the owner. The labels that the descriptor shows for
- * param0 and param1 depend on the type: "length" and nothing for a line, "radius" and nothing
- * for a circle, "length" and "height" for a parabola. */
+ * member names. SetAdapter::GetParams reads them from the owner. The labels that the descriptor
+ * shows for param0 and param1 depend on the type: "length" and nothing for a line, "radius" and
+ * nothing for a circle, "length" and "height" for a parabola. */
 struct RingParams {
     RingParams() : type(0), num(1), param0(0.0f), param1(0.0f), ghost(0) {}
 
@@ -116,17 +116,19 @@ CHECK_SIZEOF(RingState, 0x14);
 class Ring : public Gadget {
   public:
     Ring(Task *parent, SetAdapter *owner);
-    /* Unless fn_800C9870 returns true for the owner, replaces the owner's state with a new
-     * RingState of the rings (the old one is deleted by fn_800C9894); then destroys the rings. */
+    /* Unless SetAdapter::IsDeactivated returns true for the owner, replaces the owner's state with
+     * a new RingState of the rings (the old one is deleted by SetAdapter::DeleteState); then
+     * destroys the rings. */
     virtual ~Ring();
     /* State 0: when m_comId > 0, enters state 1, sets bit 0 of m_flags and clears the targets' bit
      * 0; otherwise enters state 2 and clears bit 0 of m_flags. State 1: once the com id's entry in
      * UnkManager_800CB69C is 1, enters state 2, clears bit 0 of m_flags and sets the targets' bit
      * 0. State 2, only while there are rings: each ring that is there runs UpdateSuspension(dt),
      * adds 0.01 to its phase (once per update, not scaled by dt) and adds 0.05 times the sine of
-     * the new phase to its y rotation. When no ring is there, it passes itself to fn_8015A7C0 if
-     * m_params.ghost == 1 and to fn_8015A794 otherwise and sets Task flag 0x01; otherwise it runs
-     * CollectTouchedRings. The state changes take effect in the next update. */
+     * the new phase to its y rotation. When no ring is there, it calls
+     * Gadget::DeactivateUntilOutOfRange if m_params.ghost == 1 and Gadget::Deactivate otherwise,
+     * and sets Task flag 0x01; otherwise it runs CollectTouchedRings. The state changes take effect
+     * in the next update. */
     virtual void UpdateBody(float dt);
     /* Reads the owner again. When m_params.num differs from m_count and is > 0, makes the rings
      * anew and places them; when it equals the count, places the existing rings again (if there
@@ -138,7 +140,7 @@ class Ring : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info, its parameter block into
-     * m_params only when the owner's parameter size is 0x14 (fn_800C9DBC compares it at
+     * m_params only when the owner's parameter size is 0x14 (SetAdapter::GetParams compares it at
      * 0x800C9DD4) and its com id into m_comId, and clears the state and the flags (name
      * inferred). */
     void ReadOwner(SetAdapter *owner);
@@ -184,7 +186,7 @@ class Ring : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x40 */ RingParams m_params;
     /* 0x54 */ boost::shared_ptr<Render> m_layer;
-    /* 0x5C */ s32 m_comId; /* the owner's com id (fn_800C9E50) */
+    /* 0x5C */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0 at the start, 1 while waiting for the com id's switch, 2 once the rings are active
      * (inferred from UpdateBody). */
     /* 0x60 */ s32 m_state;

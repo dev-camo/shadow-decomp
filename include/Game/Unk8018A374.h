@@ -44,12 +44,12 @@ struct Unk8018A374 {
     bool fn_801A6944(const Vector3 &position) const;
     bool fn_801A69A0(const Vector3 &position) const;
     /* setData is either the caller's own UnkParameters_8018A3D4 member (0x2C bytes, passed at
-     * 0x8018967C), into which fn_800C9DBC copies the owner's parameter block only when the owner's
-     * size equals 0x2C, or the owner's block itself, whose pointer fn_800C9D30 returns
-     * (0x801A7328). Only the six common entries are read, and the seventh entry differs per
-     * table: BK_CHAOS's table at 0x80555D78 has MaxLife at 0x18, and BkChaosTask reaches
-     * 0x801A7328 from 0x802B07B0. Reference and const qualifiers inferred: the callers pass
-     * addresses. */
+     * 0x8018967C), into which SetAdapter::GetParams copies the owner's parameter block only when
+     * the owner's size equals 0x2C, or the owner's block itself, whose pointer
+     * SetAdapter::GetParamBlock returns (0x801A7328). Only the six common entries are read, and the
+     * seventh entry differs per table: BK_CHAOS's table at 0x80555D78 has MaxLife at 0x18, and
+     * BkChaosTask reaches 0x801A7328 from 0x802B07B0. Reference and const qualifiers inferred: the
+     * callers pass addresses. */
     void fn_801A69FC(const Vector3 &position, const UnkRotation3 &rotation,
                      const UnkEnemySetDataCommon &setData);
 

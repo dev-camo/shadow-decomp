@@ -47,7 +47,7 @@ CHECK_SIZEOF(SetHintCollisionParams, 0x28);
  * 2 for "appear" 0 and state 1 for any other value; in state 1, once fn_8016904C reports 1 for
  * m_comId, it becomes state 2, calls the probe's UnkSlot1(-1) when there is a handle target and
  * sets bit 0 of the Target's flags when there is a Target; in state 2 with "appear" 0 it becomes
- * state 3 once fn_8016904C reports 1 for m_comId; in state 3 it passes itself to fn_8015A794 and
+ * state 3 once fn_8016904C reports 1 for m_comId; in state 3 it calls Gadget::Deactivate and
  * sets Task flag 0x01. Only with "appear" exactly 1 does the constructor call the probe's
  * UnkSlot2(-1) when there is a handle target and clear bit 0 of the Target's flags when there is a
  * Target. */
@@ -85,9 +85,10 @@ class SetHintCollision : public Gadget {
     /* Moves the Target, when there is one, to the character info's position (the character info
      * must exist). */
     void UpdateTargetPosition();
-    /* Copies the owner's position and rotation into the character info, when there is one, its
-     * byte 0x22 into m_comId and the parameters when the owner's parameter block has their size
-     * (fn_800C9DBC); then sets the state 0 and clears m_hintFlags, which re-arms OnCollision. */
+    /* Copies the owner's position and rotation into the character info, when there is one, its byte
+     * 0x22 into m_comId and the parameters when the owner's parameter block has their size
+     * (SetAdapter::GetParams); then sets the state 0 and clears m_hintFlags, which re-arms
+     * OnCollision. */
     void CopyFromOwner(SetAdapter *owner);
     /* Creates the probe of the parameter "form" (flags 0x40100, 10 after them), stores 0 at 0x50
      * of the character info when there is one, wraps the probe in a new handle target, binds
@@ -106,7 +107,7 @@ class SetHintCollision : public Gadget {
     /* 0x48 */ SetHintCollisionParams m_params;
     /* 0 after construction, 1 waiting for m_comId, 2 active, 3 finishing (inferred). */
     /* 0x70 */ s32 m_state;
-    /* 0x74 */ s32 m_comId; /* byte 0x22 of the owner's record (fn_800C9E50) */
+    /* 0x74 */ s32 m_comId; /* byte 0x22 of the owner's record (SetAdapter::GetComId) */
     /* Bit 0: the hit test is fn_8015B1C4 instead of fn_8015AC84; bit 1: the message played. */
     /* 0x78 */ UnkBitFlags_80014E04 m_hintFlags;
     /* 0x7C */ u8 field_0x7C[0x80 - 0x7C]; /* allocated by Create; not read by this file */

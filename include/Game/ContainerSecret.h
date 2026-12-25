@@ -107,9 +107,10 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      * position and rotation to fn_8033E828 and the breaker, when its weak pointer locks, to
      * fn_8020642C with EVENT_ID, then sets FLAG_DONE. It stays in this state. */
     virtual void Update(float dt);
-    /* When m_charInfo is not null, copies the owner's position (fn_800C9F14) and its rotation
-     * converted to radians (fn_800C9ED4) to it, copies the owner's parameter into m_weapon
-     * (fn_800C9DBC: only when the owner's parameter block is 4 bytes) and raises the position by
+    /* When m_charInfo is not null, copies the owner's position (SetAdapter::GetPosition) and its
+     * rotation converted to radians (SetAdapter::GetRotation) to it, copies the owner's parameter
+     * into m_weapon (SetAdapter::GetParams: only when the owner's parameter block is 4 bytes) and
+     * raises the position by
      * 10. Then calls SetTransform with m_charInfo's position and rotation, without testing
      * m_charInfo, and enters STATE_START. */
     virtual void ResetFromOwner(SetAdapter *owner);

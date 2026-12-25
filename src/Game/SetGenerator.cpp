@@ -42,7 +42,7 @@ class SetGeneratorState : public SetAdapterState {
 CHECK_SIZEOF(SetGeneratorState, 0x8);
 
 static SetAdapter *fn_8027CBC4(SetAdapter *owner, SetAdapterEventArgs *args) {
-    if (fn_800C9E80(owner, 0x40000) && args != 0) {
+    if (owner->TestFlags(0x40000) && args != 0) {
         static_cast<FindArgs *>(args)->m_found = owner;
         return 0;
     }
@@ -101,15 +101,15 @@ void UnkObjectInner_8027CB14::Update(float dt) {
     case 1:
         if (m_flags.Test(0)) {
             if (m_flags.Test(1)) {
-                if (fn_800C9E80(m_targetOwner, 0x20000)) {
+                if (m_targetOwner->TestFlags(0x20000)) {
                     m_state = 2;
                 } else {
                     m_state = 4;
                 }
                 m_flags.Reset(1);
             } else {
-                if (!fn_800C9E80(m_targetOwner, 2)) {
-                    fn_800C9EB0(m_targetOwner, 0x40);
+                if (!m_targetOwner->TestFlags(2)) {
+                    m_targetOwner->SetFlags(0x40);
                     m_state = 2;
                 } else {
                     m_state = 4;
@@ -119,7 +119,7 @@ void UnkObjectInner_8027CB14::Update(float dt) {
         break;
     case 2:
         if (m_targetOwner != 0) {
-            fn_800C9E9C(m_targetOwner, 0x20000);
+            m_targetOwner->ClearFlags(0x20000);
             m_state = 3;
         } else {
             m_state = 6;
@@ -129,15 +129,15 @@ void UnkObjectInner_8027CB14::Update(float dt) {
         if (m_targetOwner != 0) {
             Vector3 pos;
             UnkRotation3 rot;
-            fn_800C9F14(m_targetOwner, &pos);
-            fn_800C9ED4(m_targetOwner, &rot);
-            fn_800C973C(m_targetOwner, new GenerateCommand(pos, rot));
+            m_targetOwner->GetPosition(&pos);
+            m_targetOwner->GetRotation(&rot);
+            m_targetOwner->SendCommand(new GenerateCommand(pos, rot));
         }
         m_state = 4;
         break;
     case 4:
         if (m_targetOwner != 0) {
-            if (!fn_800C9E80(m_targetOwner, 1)) {
+            if (!m_targetOwner->TestFlags(1)) {
                 m_timer = m_params.delay;
                 m_state = 5;
                 if (!m_flags.Test(2)) {
@@ -281,7 +281,7 @@ void SetGenerator::UpdateBody(float dt) {
             SetGeneratorState *state = new SetGeneratorState();
             state->m_num = m_params.num;
             params.num = state->m_num;
-            fn_800C9930(owner, state);
+            owner->SetState(state);
         }
 
         m_manager = fn_8027C3C4(params);
@@ -298,12 +298,12 @@ void SetGenerator::UpdateBody(float dt) {
         if (m_manager->fn_8027C624()) {
             if (m_owner != 0) {
                 s32 comId;
-                fn_800C9E50(m_owner, &comId);
+                m_owner->GetComId(&comId);
                 if (comId > 0) {
                     fn_801690D0(UnkManager_800CB69C::Instance(), comId, 1);
                 }
             }
-            fn_8015A794(this);
+            Deactivate();
             Finish();
         }
         break;
@@ -323,9 +323,9 @@ void SetGenerator::ResetFromOwner(SetAdapter *owner) {
 
 /* Preconditions: owner and m_charInfo must be non-null. */
 void SetGenerator::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
     m_state = 0;
     m_unused54 = 0;
     m_timer = 0.0f;

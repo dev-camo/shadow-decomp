@@ -11,17 +11,17 @@ extern "C" {
  * (unchecked non-null owner). */
 SetAdapter *fn_801ED720(SetAdapter *owner, SetAdapterEventArgs *) {
     u32 flags = 0;
-    fn_800C9EC4(owner, &flags);
+    owner->GetFlags(&flags);
     if ((flags & 1) == 0) {
-        fn_800C9EB0(owner, 0x800000);
+        owner->SetFlags(0x800000);
     }
-    fn_800C9E9C(owner, 0x20000);
+    owner->ClearFlags(0x20000);
     return owner;
 }
 
 /* Computes the horizontal squared distance from owner's position to args->field_0x8; rejects and
  * returns owner early when the squared distance is strictly greater than args->field_0x14 (so
- * equality and unordered comparisons continue to the owner checks) or when fn_800C996C(owner) is
+ * equality and unordered comparisons continue to the owner checks) or when owner->IsOutOfRange() is
  * true. Otherwise, if flag bit 1 is clear, sets bit 0x800000 (when bit 0 is clear) and clears
  * bit 0x20000 (unchecked non-null owner and baseArgs, where baseArgs must point to a
  * SetControl::WakeupByRangeEventArgs). */
@@ -30,20 +30,20 @@ SetAdapter *fn_801ED660(SetAdapter *owner, SetAdapterEventArgs *baseArgs) {
         static_cast<SetControl::WakeupByRangeEventArgs *>(baseArgs);
     u32 flags = 0;
     Vector3 pos;
-    fn_800C9F14(owner, &pos);
+    owner->GetPosition(&pos);
     pos -= args->field_0x8;
     pos.y = 0.0f;
-    if (pos.LengthSquared() > args->field_0x14 || fn_800C996C(owner)) {
+    if (pos.LengthSquared() > args->field_0x14 || owner->IsOutOfRange()) {
         return owner;
     }
-    fn_800C9EC4(owner, &flags);
+    owner->GetFlags(&flags);
     if ((flags & 2) != 0) {
         return owner;
     }
     if ((flags & 1) == 0) {
-        fn_800C9EB0(owner, 0x800000);
+        owner->SetFlags(0x800000);
     }
-    fn_800C9E9C(owner, 0x20000);
+    owner->ClearFlags(0x20000);
     return owner;
 }
 
@@ -51,11 +51,11 @@ SetAdapter *fn_801ED660(SetAdapter *owner, SetAdapterEventArgs *baseArgs) {
  * non-null owner). */
 SetAdapter *fn_801ED600(SetAdapter *owner, SetAdapterEventArgs *) {
     u32 flags = 0;
-    fn_800C9EC4(owner, &flags);
+    owner->GetFlags(&flags);
     if ((flags & 2) != 0) {
-        fn_800C9EB0(owner, 4);
+        owner->SetFlags(4);
     }
-    fn_800C9EB0(owner, 0x20000);
+    owner->SetFlags(0x20000);
     return owner;
 }
 

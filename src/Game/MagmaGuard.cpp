@@ -82,7 +82,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
 
         u32 ownerFlags;
 
-        fn_800C9EC4(m_owner, &ownerFlags);
+        m_owner->GetFlags(&ownerFlags);
         if (ownerFlags & 0x400000) {
             /* The owner keeps the mark that case 2 sets: start destroyed (inferred). */
             fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
@@ -115,9 +115,9 @@ void SetMagmaGuard::UpdateBody(float dt) {
         }
 
         m_model->fn_80160A84(0, 1);
-        fn_800C9EB0(m_owner, 0x400000);
+        m_owner->SetFlags(0x400000);
         m_state = 3;
-        fn_800C985C(m_owner);
+        m_owner->KeepState();
         break;
     case 3:
         break;
@@ -140,9 +140,9 @@ void SetMagmaGuard::ResetFromOwner(SetAdapter *owner) {
 }
 
 void SetMagmaGuard::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E50(owner, &m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_comId);
     m_state = 0;
     m_health = s_fullHealth;
     m_recoveryTime = 0.0f;

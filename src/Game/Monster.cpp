@@ -261,13 +261,13 @@ void Monster::ResetFromOwner(SetAdapter *owner) {
 
 bool Monster::IsFinished() {
     if (m_owner != 0) {
-        if (fn_800C9A64(m_owner)) {
+        if (m_owner->MustFinish()) {
             Finish();
             return true;
         }
 
         if (m_state == 0) {
-            if (fn_800C996C(m_owner)) {
+            if (m_owner->IsOutOfRange()) {
                 Finish();
                 return true;
             }
@@ -277,7 +277,7 @@ bool Monster::IsFinished() {
 
             if (character.get() != 0) {
                 Vector3 distance = character->m_position - m_charInfo->m_position;
-                if (distance.Length() > fn_800C9938(m_owner)) {
+                if (distance.Length() > m_owner->GetRangeWithMargin()) {
                     Finish();
                     return true;
                 }
@@ -289,7 +289,7 @@ bool Monster::IsFinished() {
 }
 
 void Monster::ReadOwner(SetAdapter *owner) {
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
     m_params.minSpeed = MetersToUnits(m_params.minSpeed);
     m_params.maxSpeed = MetersToUnits(m_params.maxSpeed);
     m_params.accel = MetersToUnits(m_params.accel);

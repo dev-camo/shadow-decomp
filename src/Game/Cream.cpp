@@ -106,7 +106,7 @@ Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched
     m_name = s_name;
 
     if (owner->m_adapterState == 0) {
-        fn_800C9930(owner, new CreamSetState);
+        owner->SetState(new CreamSetState);
     }
 
     m_data = dynamic_cast<CreamSetState *>(owner->m_adapterState);
@@ -181,7 +181,7 @@ void Cream::UpdateBody(float dt) {
                     }
 
                     m_object2.reset();
-                    fn_800C985C(m_owner);
+                    m_owner->KeepState();
                     fn_8016907C(UnkManager_800CB69C::Instance(), m_tag, 1);
                 }
             }
@@ -221,9 +221,9 @@ void Cream::ResetFromOwner(SetAdapter *owner) {
 }
 
 void Cream::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E60(owner, &m_tag);
+    owner->GetPosition(&m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_tag);
     m_charInfo->m_position = m_position;
     m_charInfo->m_position.y += s_charInfoHeight;
 }

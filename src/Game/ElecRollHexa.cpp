@@ -17,7 +17,7 @@ const char *ElecRollHexa::s_name = "ElecRollHexa";
 
 ElecRollHexa::ElecRollHexa(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_rotateSpeed, 4);
+    owner->GetParams(&m_rotateSpeed, 4);
     m_charInfo = fn_8015CB88(0x58, 4, "ElecRollHexa");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "ROLLHEXA.BIN");
     m_model->CreateModel(0, 0);
@@ -56,7 +56,7 @@ void ElecRollHexa::UpdateBody(float dt) {
         break;
     case 1:
         fn_80267164();
-        fn_8015A794(this);
+        Deactivate();
         Finish();
         return;
     }
@@ -74,9 +74,9 @@ void ElecRollHexa::ResetFromOwner(SetAdapter *owner) {
 }
 
 void ElecRollHexa::fn_802673E8(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_rotateSpeed, 4);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_rotateSpeed, 4);
 }
 
 void ElecRollHexa::fn_80267334() {

@@ -10,13 +10,13 @@ Gadget::Gadget(Task *parent, SetAdapter *owner) : Task(parent) {
     m_owner = 0;
     if (owner != 0) {
         m_owner = owner;
-        fn_800C9CD0(m_owner, this);
+        m_owner->AttachTask(this);
     }
 }
 
 Gadget::~Gadget() {
     if (m_owner != 0) {
-        fn_800C9BE8(m_owner);
+        m_owner->DetachTask();
         m_owner = 0;
     }
 }
@@ -28,51 +28,51 @@ void Gadget::Update(float dt) {
 }
 
 bool Gadget::IsFinished() {
-    if (fn_8015A858(this)) {
+    if (MustFinish()) {
         Finish();
         return true;
     }
-    if (fn_8015A818(this)) {
+    if (IsOutOfRange()) {
         Finish();
         return true;
     }
     return false;
 }
 
-extern "C" bool fn_8015A858(Gadget *gadget) {
-    if (gadget->m_owner != 0 && fn_800C9A64(gadget->m_owner)) {
+bool Gadget::MustFinish() {
+    if (m_owner != 0 && m_owner->MustFinish()) {
         return true;
     }
     return false;
 }
 
-extern "C" bool fn_8015A818(Gadget *gadget) {
-    if (gadget->m_owner != 0 && fn_800C996C(gadget->m_owner)) {
+bool Gadget::IsOutOfRange() {
+    if (m_owner != 0 && m_owner->IsOutOfRange()) {
         return true;
     }
     return false;
 }
 
-extern "C" void fn_8015A7EC(Gadget *gadget) {
-    if (gadget->m_owner != 0) {
-        gadget->m_owner->MarkError();
+void Gadget::MarkError() {
+    if (m_owner != 0) {
+        m_owner->MarkError();
     }
 }
 
-extern "C" void fn_8015A7C0(Gadget *gadget) {
-    if (gadget->m_owner != 0) {
-        fn_800C9AD4(gadget->m_owner);
+void Gadget::DeactivateUntilOutOfRange() {
+    if (m_owner != 0) {
+        m_owner->DeactivateUntilOutOfRange();
     }
 }
 
-extern "C" void fn_8015A794(Gadget *gadget) {
-    if (gadget->m_owner != 0) {
-        fn_800C9B34(gadget->m_owner);
+void Gadget::Deactivate() {
+    if (m_owner != 0) {
+        m_owner->Deactivate();
     }
 }
 
-extern "C" void fn_8015A768(Gadget *gadget) {
-    if (gadget->m_owner != 0) {
-        fn_800C9B04(gadget->m_owner);
+void Gadget::DeactivateAndKeepState() {
+    if (m_owner != 0) {
+        m_owner->DeactivateAndKeepState();
     }
 }

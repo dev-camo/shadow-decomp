@@ -176,7 +176,7 @@ void BkWingLargeAI::fn_801811C4() {
         task->fn_801B5CE8();
         SetAdapter *owner = m_enemy->m_set->fn_8017D788();
         if (owner != 0) {
-            task->fn_801B5D1C(fn_800C9938(owner));
+            task->fn_801B5D1C(owner->GetRangeWithMargin());
         } else {
             task->fn_801B5D1C(500.0f);
         }

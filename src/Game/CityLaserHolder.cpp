@@ -146,8 +146,8 @@ CityLaser::CityLaser(CityLaserHolder *holder, SetAdapter *owner)
 
     m_charInfo = fn_8015CD90(0x51, 4);
     fn_8040E970(&m_charInfo->m_rotation);
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9E60(owner, &m_tag);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetComId(&m_tag);
 
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "CITYLASER.BIN");
 }
@@ -266,8 +266,8 @@ void CityLaser::Update(float dt) {
 }
 
 void CityLaser::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9E60(owner, &m_tag);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetComId(&m_tag);
     UpdateModelMatrix();
     DrawRange();
     m_model->fn_80162EF4();
@@ -397,7 +397,7 @@ void CityLaserHolder::UpdateBody(float dt) {
     if (m_laser.get() != 0) {
         m_laser->Update(dt);
         if (m_laser->m_state == 4) {
-            fn_8015A794(this);
+            Deactivate();
             Finish();
         }
     }
@@ -420,7 +420,7 @@ void CityLaserHolder::CreateLaser(SetAdapter *owner) {
 }
 
 void CityLaserHolder::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
     m_params.rangeLength = MetersToUnits(m_params.rangeLength);
 }
 

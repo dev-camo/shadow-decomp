@@ -84,7 +84,7 @@ void FruitTask::UpdateBody(float dt) {
             m_state = STATE_PART_2000;
         } else {
             if (m_owner != 0) {
-                fn_800C9B34(m_owner);
+                m_owner->Deactivate();
             }
             Finish();
         }
@@ -113,8 +113,8 @@ void FruitTask::ResetFromOwner(SetAdapter *owner) {
 
 void FruitTask::ReadOwner(SetAdapter *owner) {
     if (m_charInfo.get() != 0) {
-        fn_800C9F14(owner, &m_charInfo->m_position);
-        fn_800C9ED4(owner, &m_charInfo->m_rotation);
+        owner->GetPosition(&m_charInfo->m_position);
+        owner->GetRotation(&m_charInfo->m_rotation);
     }
 
     m_state = STATE_RESET;

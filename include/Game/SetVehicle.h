@@ -25,14 +25,14 @@ class SetVehicleTask : public Gadget {
 
     /* Reads the position, rotation, vehicle kind and com id from the owner (name inferred). */
     void ReadOwner(SetAdapter *owner) {
-        fn_800C9F14(owner, &m_position);
-        fn_800C9ED4(owner, &m_rotation);
-        fn_800C9DBC(owner, &m_vehicleKind, sizeof(m_vehicleKind));
-        fn_800C9E60(owner, &m_comId);
+        owner->GetPosition(&m_position);
+        owner->GetRotation(&m_rotation);
+        owner->GetParams(&m_vehicleKind, sizeof(m_vehicleKind));
+        owner->GetComId(&m_comId);
     }
     /* Forgets the vehicle task when it has finished, or when both of the vehicle's queries
      * fn_801B5AA4 and fn_801B5AD4 are true; once there is no vehicle, tells the owner with
-     * fn_800C9AD4 (name and behaviour inferred). */
+     * SetAdapter::DeactivateUntilOutOfRange (name and behaviour inferred). */
     void CheckVehicle() {
         if (m_vehicle != 0) {
             if (!fn_8004EAC0(m_vehicle)) {
@@ -42,7 +42,7 @@ class SetVehicleTask : public Gadget {
             }
 
             if (m_vehicle == 0 && m_owner != 0) {
-                fn_800C9AD4(m_owner);
+                m_owner->DeactivateUntilOutOfRange();
             }
         }
     }
@@ -51,8 +51,8 @@ class SetVehicleTask : public Gadget {
     /* Creates the vehicle unless the com id check fails or a vehicle of the kind exists, gives it
      * the owner's range and sets m_vehicleCreated (name inferred). */
     void CreateVehicle();
-    /* Returns false when the com id is set and its state is not 1; the vehicle is then released
-     * and the owner told with fn_800C9AD4 (name and behaviour inferred). */
+    /* Returns false when the com id is set and its state is not 1; the vehicle is then released and
+     * the owner told with SetAdapter::DeactivateUntilOutOfRange (name and behaviour inferred). */
     bool CheckComId();
 
     /* 0x30 */ Vehicle::VehicleTask *m_vehicle;

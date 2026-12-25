@@ -36,8 +36,8 @@ class PoisonGas : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and com id into the gadget, and its scale parameters
-     * when the owner's parameter block has their size (fn_800C9DBC), and returns to state 0 (name
-     * inferred). */
+     * when the owner's parameter block has their size (SetAdapter::GetParams), and returns to state
+     * 0 (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Passes the character info's position to the effect, while it exists, and to the Target, when
      * there is one (name inferred). */
@@ -66,7 +66,7 @@ class PoisonGas : public Gadget {
     /* 0x50 */ s32 m_state;
     /* The parameters "scale X", "scale Y" and "scale Z"; nothing in this file reads them. */
     /* 0x54 */ Vector3 m_scale;
-    /* The owner's com id (fn_800C9E60); nothing in this file reads it. */
+    /* The owner's com id (SetAdapter::GetComId); nothing in this file reads it. */
     /* 0x60 */ u8 m_comId;
 };
 /* The last member ends at 0x61; the size is rounded up to Task's 8-byte alignment. */

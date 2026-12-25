@@ -50,8 +50,8 @@ class SetRailSwitch : public Gadget {
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position and rotation into the character info, copies the parameters
-     * when the owner's parameter block is 4 bytes (fn_800C9DBC), reads the com id, and clears
+    /* Copies the owner's position and rotation into the character info, copies the parameters when
+     * the owner's parameter block is 4 bytes (SetAdapter::GetParams), reads the com id, and clears
      * m_on and the hit delay; it leaves m_flags alone (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* When there is a model, passes it the character info's matrix from fn_8015CEA0 (name
@@ -75,7 +75,7 @@ class SetRailSwitch : public Gadget {
     /* 0x40 */ float m_soundTime;
     /* Counts down by dt to 0; OnAttack ignores attacks while it is above 0 (name inferred). */
     /* 0x44 */ float m_hitDelay;
-    /* 0x48 */ s32 m_comId; /* the owner's com id (fn_800C9E50); not used here */
+    /* 0x48 */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId); not used here */
     /* Set to 1 or 0 at construction from the route's record and toggled by accepted attacks;
      * ReadOwner, which ResetFromOwner also calls, clears it (name inferred). */
     /* 0x4C */ s32 m_on;

@@ -49,10 +49,10 @@ TornadoCollision::TornadoCollision(Task *parent, SetAdapter *owner) : Task(paren
     m_name = s_name;
     if (owner != 0) {
         m_owner = owner;
-        fn_800C9CD0(m_owner, this);
-        fn_800C9F14(m_owner, &m_position);
-        fn_800C9DBC(m_owner, &m_radius, sizeof(m_radius));
-        fn_800C9E60(m_owner, &m_tag);
+        m_owner->AttachTask(this);
+        m_owner->GetPosition(&m_position);
+        m_owner->GetParams(&m_radius, sizeof(m_radius));
+        m_owner->GetComId(&m_tag);
         m_target = WorldSingleton::Instance()->fn_800C7EA8(m_position, m_radius, 0x40100, 10, 0,
                                                            lbl_805EE698, lbl_805E07A0);
     }
@@ -60,7 +60,7 @@ TornadoCollision::TornadoCollision(Task *parent, SetAdapter *owner) : Task(paren
 
 TornadoCollision::~TornadoCollision() {
     if (m_owner != 0) {
-        fn_800C9BE8(m_owner);
+        m_owner->DetachTask();
         m_owner = 0;
     }
 }
@@ -75,26 +75,25 @@ void TornadoCollision::Create(SetAdapter *owner) {
 
 void TornadoCollision::Update(float dt) {
     if (m_owner != 0) {
-        /* Refreshes the settings from the owner when both queries are true (as in
-         * TestNakazawa::Update; fn_800C9D0C always returns false in this build). */
-        if (fn_800C9D0C(m_owner) && fn_800C9D14(m_owner)) {
-            fn_800C9F14(m_owner, &m_position);
-            fn_800C9DBC(m_owner, &m_radius, sizeof(m_radius));
-            fn_800C9E60(m_owner, &m_tag);
+        /* Reads the settings from the owner again when its record has changed (as in
+         * TestNakazawa::Update; SetAdapter::IsEditing always returns false in this build). */
+        if (m_owner->IsEditing() && m_owner->IsChanged()) {
+            m_owner->GetPosition(&m_position);
+            m_owner->GetParams(&m_radius, sizeof(m_radius));
+            m_owner->GetComId(&m_tag);
             if (m_target.get() != 0) {
                 m_target->SetPosition(m_position);
                 m_target->SetSize(m_radius, -2, 0.0f, 0.0f);
             }
-            fn_800C9CF8(m_owner);
+            m_owner->ClearChanged();
         }
 
-        /* Flag 0x01 marks the task finished (inferred), as Gadget::IsFinished does for these two
-         * owner queries. */
-        if (fn_800C9A64(m_owner)) {
+        /* The same two tests as in Gadget::IsFinished. */
+        if (m_owner->MustFinish()) {
             Finish();
             return;
         }
-        if (fn_800C996C(m_owner)) {
+        if (m_owner->IsOutOfRange()) {
             Finish();
             return;
         }

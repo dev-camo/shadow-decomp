@@ -118,7 +118,7 @@ class LightColli : public Gadget {
     virtual void fn_800CBC1C(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
     /* As Gadget::IsFinished, except that a SWITCH_ON gadget with characters in its set does not
-     * ask the owner's second query. */
+     * test IsOutOfRange. */
     virtual bool IsFinished();
 
     /* The handler of the character info's command unit; it does nothing (name inferred). */

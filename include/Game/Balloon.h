@@ -22,7 +22,7 @@ enum { TYPE_STRAIGHT = 0, TYPE_ROUNDTRIP = 1, TYPE_CIRCLE = 2 };
 
 /* The gadget parameters in the order of the BALLOON descriptor's table, whose entry names give the
  * member names. Only ReadOwner (called by the constructor and by ResetFromOwner) writes them, and
- * only when the owner's parameter block is 0x1C bytes (fn_800C9DBC compares the size at
+ * only when the owner's parameter block is 0x1C bytes (SetAdapter::GetParams compares the size at
  * 0x800C9DD4). */
 struct BalloonParams {
     /* 0x00 */ s32 type;     /* TYPE_ values */
@@ -46,11 +46,11 @@ CHECK_SIZEOF(BalloonParams, 0x1C);
  * STATE_DONE in the update in which m_timer becomes > "sec" (the position is not changed in that
  * update; a NaN never compares greater). A "roundtrip" balloon (STATE_ROUNDTRIP) goes from the
  * owner's position to the owner's position plus X, Y, Z and back, and a "circle" balloon
- * (STATE_CIRCLE, for every "type" other than TYPE_STRAIGHT and TYPE_ROUNDTRIP) circles the
- * owner's position at "radius" about the y axis; both reset m_timer to 0 when it becomes > "sec".
- * STATE_DONE passes the owner to fn_800C9B34 when there is one (fn_8015A794) and sets bit 0 of the
- * task flags. OnCollision, OnAttack and OnCommand set STATE_DONE when the balloon is used (see
- * each). Method and member names are inferred from the code. */
+ * (STATE_CIRCLE, for every "type" other than TYPE_STRAIGHT and TYPE_ROUNDTRIP) circles the owner's
+ * position at "radius" about the y axis; both reset m_timer to 0 when it becomes > "sec".
+ * STATE_DONE calls SetAdapter::Deactivate on the owner when there is one (Gadget::Deactivate) and
+ * sets bit 0 of the task flags. OnCollision, OnAttack and OnCommand set STATE_DONE when the balloon
+ * is used (see each). Method and member names are inferred from the code. */
 class Balloon : public Gadget {
   public:
     /* m_state values (names inferred from what each state does). */

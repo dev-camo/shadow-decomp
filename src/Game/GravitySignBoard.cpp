@@ -153,8 +153,8 @@ void GravitySignBoard::ResetFromOwner(SetAdapter *owner) {
 }
 
 void GravitySignBoard::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
     m_state = 0;
     m_gravityIndex = fn_80293AC8();
     BuildTurnMatrix(&m_turn, Gravity::Utility::GetVector(m_gravityIndex));
@@ -165,7 +165,7 @@ void GravitySignBoard::UpdateModelMatrix() {
     Matrix34 placed;
 
     rotation = lbl_805E0720;
-    fn_800C9ED4(m_owner, &m_charInfo->m_rotation);
+    m_owner->GetRotation(&m_charInfo->m_rotation);
     rotation.RotateY(m_charInfo->m_rotation.y);
     rotation.RotateX(m_charInfo->m_rotation.x);
     rotation.RotateZ(m_charInfo->m_rotation.z);

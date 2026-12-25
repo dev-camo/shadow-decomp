@@ -96,7 +96,7 @@ void GravityChangeCollision::UpdateBody(float dt) {
             fn_80293928(m_params.gravity);
         }
         m_hitFlags.Reset(0);
-        fn_800C9AD4(m_owner);
+        m_owner->DeactivateUntilOutOfRange();
         Finish();
     }
 }
@@ -119,9 +119,9 @@ void GravityChangeCollision::ResetFromOwner(SetAdapter *owner) {
 }
 
 void GravityChangeCollision::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
     m_params.sizeX = 0.5f * MetersToUnits(m_params.sizeX);
     m_params.sizeY = 0.5f * MetersToUnits(m_params.sizeY);
     m_params.sizeZ = 0.5f * MetersToUnits(m_params.sizeZ);

@@ -24,16 +24,17 @@ class AttackCallbackParam;
  * constructor does not check the model pointer before its own calls: a failed GadgetModelInfo
  * allocation stores null and the constructor still calls the model's CreateModel. The first update
  * after construction switches the state from 0 to 1; OnAttack switches an accepted attack's state 1
- * to 2, and the first update whose state switch then reads state 2 starts the break effect, passes
- * the owner to fn_800C9B34 and sets Task flag 0x01 (behaviour inferred). Each update runs the model
- * update before that switch. All member names, and the method names marked "(name inferred)", are
- * not original; the parameters' pointer, reference and const spellings are inferred. */
+ * to 2, and the first update whose state switch then reads state 2 starts the break effect, calls
+ * SetAdapter::Deactivate on the owner and sets Task flag 0x01 (behaviour inferred). Each update
+ * runs the model update before that switch. All member names, and the method names marked "(name
+ * inferred)", are not original; the parameters' pointer, reference and const spellings are
+ * inferred. */
 class BreakObj : public Gadget {
   public:
     BreakObj(Task *parent, SetAdapter *owner);
     virtual ~BreakObj();
-    /* Advances the model when there is one (fn_80162FB0), then reads the state: state 0 switches
-     * to state 1; state 2 calls StartBreakEffect, passes the owner to fn_800C9B34 (the owner
+    /* Advances the model when there is one (fn_80162FB0), then reads the state: state 0 switches to
+     * state 1; state 2 calls StartBreakEffect, calls SetAdapter::Deactivate on the owner (the owner
      * pointer is not checked) and sets Task flag 0x01; the other states do nothing. The model
      * update runs before the state switch (name inferred). */
     virtual void UpdateBody(float dt);
@@ -51,7 +52,7 @@ class BreakObj : public Gadget {
 
     /* Copies the owner's position and rotation into the character info (whose pointer is not
      * checked), then copies the kind parameter into m_kind only when the owner's parameter size
-     * is 4 (fn_800C9DBC; otherwise m_kind keeps its value) (name inferred). */
+     * is 4 (SetAdapter::GetParams; otherwise m_kind keeps its value) (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at the character info's position, turned by the y angle
      * of its rotation (name inferred). */

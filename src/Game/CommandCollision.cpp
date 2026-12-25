@@ -41,7 +41,7 @@ const char *CommandCollision::s_name = "CommandCollision";
 CommandCollision::CommandCollision(Task *parent, SetAdapter *owner, int arg2)
     : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
     m_charInfo = fn_8015CB88(0x3E, 4, s_name);
 
     {
@@ -78,7 +78,7 @@ void CommandCollision::UpdateBody(float dt) {
         }
         break;
     case 2:
-        fn_8015A794(this);
+        Deactivate();
         Finish();
         break;
     }
@@ -100,10 +100,10 @@ void CommandCollision::ResetFromOwner(SetAdapter *owner) {
 }
 
 void CommandCollision::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    fn_800C9E50(owner, &m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
+    owner->GetComId(&m_comId);
     m_state = 0;
     m_flags.Clear();
 }

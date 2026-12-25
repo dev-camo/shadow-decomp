@@ -77,13 +77,12 @@ CHECK_SIZEOF(RollCircleObj, 0x28);
  * OBJ_NUM RollCircleObj objects around a circle of RADIUS about its position, turning the circle at
  * CIRCLE_SPD and the objects about their own axes at OBJ_ANGSPD_X/Y/Z. The objects' healths are
  * kept in a RollCircleSetState that the owner remembers. The objects are created only on
- * construction and when ResetFromOwner rebuilds them (a changed model or object count also
- * replaces the state first); with the saved state reused, an object whose saved health is below
- * 0.0001 is not created. The second attack callback (fn_800D6170) can queue an object for breaking
- * without changing its health, so such an object can return when the objects are created again.
- * When the last object breaks, the gadget passes its owner to fn_800C9B34 and finishes (behaviour
- * inferred).
- * Method and member names are inferred unless they are placeholders. */
+ * construction and when ResetFromOwner rebuilds them (a changed model or object count also replaces
+ * the state first); with the saved state reused, an object whose saved health is below 0.0001 is
+ * not created. The second attack callback (fn_800D6170) can queue an object for breaking without
+ * changing its health, so such an object can return when the objects are created again. When the
+ * last object breaks, the gadget calls SetAdapter::Deactivate on its owner and finishes (behaviour
+ * inferred). Method and member names are inferred unless they are placeholders. */
 class RollCircle : public Gadget {
   public:
     typedef std::list<boost::shared_ptr<RollCircleObj> > ObjList;
@@ -109,8 +108,8 @@ class RollCircle : public Gadget {
     bool IsQueued(u32 index);
     /* Queues the object with the index for breaking (name inferred). */
     void Queue(u32 index);
-    /* Breaks the queued objects; when none is left, passes the owner to fn_800C9B34 and finishes
-     * the gadget (name inferred). */
+    /* Breaks the queued objects; when none is left, calls SetAdapter::Deactivate on the owner and
+     * finishes the gadget (name inferred). */
     void BreakQueued();
     /* Breaks the object with the index and removes it from the list (name inferred). */
     void BreakObj(u32 index);

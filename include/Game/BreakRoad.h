@@ -43,7 +43,7 @@ class BreakRoad : public Gadget {
     /* 0 waiting for the tag, 1 motion started by the tag, 2 breaking, 3 waiting for the motion to
      * end (inferred) */
     /* 0x40 */ s32 m_state;
-    /* 0x44 */ u8 m_tag;        /* copied from the owner with fn_800C9E60 */
+    /* 0x44 */ u8 m_tag;        /* copied from the owner with SetAdapter::GetComId */
     /* 0x48 */ float m_timer;   /* the time spent in state 2 */
     /* 0x4C */ int m_modelType; /* the road type the model was set up for */
     /* Created in state 1, after the tag starts the motion; an accepted attack skips state 1 and

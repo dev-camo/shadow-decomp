@@ -183,7 +183,7 @@ SetWeaponTask::SetWeaponTask(Task *parent, SetAdapter *owner)
         m_arms = boost::shared_ptr<Arms>(new Arms(item, 0));
         UpdateArms();
     } else {
-        fn_8015A794(this);
+        Deactivate();
         Finish();
     }
 }
@@ -194,7 +194,7 @@ void SetWeaponTask::UpdateBody(float dt) {
     if (m_arms.get() != 0) {
         if (m_arms->IsTaken()) {
             if (m_owner != 0) {
-                fn_800C9B34(m_owner);
+                m_owner->Deactivate();
             }
             Finish();
         } else {
@@ -220,9 +220,9 @@ void SetWeaponTask::ResetFromOwner(SetAdapter *owner) {
 }
 
 void SetWeaponTask::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_weaponParam, sizeof(m_weaponParam));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_weaponParam, sizeof(m_weaponParam));
     m_weaponKind = m_weaponParam;
     m_charInfo->field_0x34 = m_weaponParam;
 }

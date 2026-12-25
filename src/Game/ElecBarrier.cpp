@@ -26,7 +26,7 @@ const char *ElecBarrier::s_name = "ElecBarrier";
 
 ElecBarrier::ElecBarrier(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_barrierType, sizeof(m_barrierType));
+    owner->GetParams(&m_barrierType, sizeof(m_barrierType));
     m_charInfo = fn_8015CB88(0x56, 4, "ElecBarrier");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "BARRIER.BIN");
     m_modelType = m_barrierType;
@@ -84,7 +84,7 @@ void ElecBarrier::UpdateBody(float dt) {
     case 1: {
         m_timer += dt;
         if (m_timer > 1.0f) {
-            fn_8015A794(this);
+            Deactivate();
             Finish();
             return;
         }
@@ -120,17 +120,17 @@ void ElecBarrier::ResetFromOwner(SetAdapter *owner) {
             m_model->EnableMaterialSetting(m_modelType);
             m_model->EnableCollisionSetting(m_modelType, m_charInfo);
             m_barrierType = m_modelType;
-            fn_800C9D68(owner, &m_barrierType, sizeof(m_barrierType));
+            owner->SetParams(&m_barrierType, sizeof(m_barrierType));
         }
         m_model->fn_8016108C();
     }
 }
 
 void ElecBarrier::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E60(owner, &m_comId);
-    fn_800C9DBC(owner, &m_barrierType, sizeof(m_barrierType));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_comId);
+    owner->GetParams(&m_barrierType, sizeof(m_barrierType));
 }
 
 void ElecBarrier::UpdateModelMatrix() {

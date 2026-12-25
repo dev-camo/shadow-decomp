@@ -1,5 +1,5 @@
 /* The set objects of a stage: SetDataControl loads setid.bin and the stage's set files
- * (stg%04d/stg%04d_*.dat) and owns their records (UnkOwnerRecord_800C9D24) and the gadget owners
+ * (stg%04d/stg%04d_*.dat) and owns their records (SetAdapterRecord) and the gadget owners
  * (SetAdapter), one for each record. The file name is inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
@@ -16,21 +16,21 @@
 
 inline void SetDataControl::ResetOwners() {
     for (int i = 0; i < OWNER_COUNT; i++) {
-        fn_800C99EC(&m_owners[i]);
+        m_owners[i].Reset();
         m_owners[i].m_record = &m_records[i];
     }
-    memset(m_records, 0, OWNER_COUNT * sizeof(UnkOwnerRecord_800C9D24));
+    memset(m_records, 0, OWNER_COUNT * sizeof(SetAdapterRecord));
 }
 
 SetAdapter::SetAdapter()
-    : m_record(0), m_prev(0), m_next(0), m_task(0), field_0x10(-1), m_adapterState(0) {}
+    : m_record(0), m_prev(0), m_next(0), m_task(0), m_typeIndex(-1), m_adapterState(0) {}
 
-UnkOwnerRecord_800C9D24::UnkOwnerRecord_800C9D24() : position(0.0f, 0.0f, 0.0f) {
+SetAdapterRecord::SetAdapterRecord() : position(0.0f, 0.0f, 0.0f) {
     flags = 0;
-    field_0x1C = 0;
+    initialFlags = 0;
     kind = 0;
-    field_0x22 = 0;
-    field_0x23 = 0;
+    comId = 0;
+    range = 0;
     parameterSize = 0;
     parameters = 0;
 }
@@ -41,7 +41,7 @@ SetDataControl::SetDataControl() {
     m_parameterSize = 0;
     m_skippedCount = 0;
     m_owners = new SetAdapter[OWNER_COUNT];
-    m_records = new UnkOwnerRecord_800C9D24[OWNER_COUNT];
+    m_records = new SetAdapterRecord[OWNER_COUNT];
     m_parameters = static_cast<u32 *>(fn_80049B90(PARAMETER_BUFFER_SIZE, 2));
     m_flags.Clear();
     for (int i = 0; i < LIST_COUNT; i++) {
@@ -83,21 +83,20 @@ bool SetDataControl::Load(const char *path) {
         int first = m_recordCount;
         int parameterWord = m_parameterSize;
         if (file->recordCount != 0) {
-            memcpy(&m_records[first], reinterpret_cast<UnkOwnerRecord_800C9D24 *>(file + 1),
-                   file->recordCount * sizeof(UnkOwnerRecord_800C9D24));
+            memcpy(&m_records[first], reinterpret_cast<SetAdapterRecord *>(file + 1),
+                   file->recordCount * sizeof(SetAdapterRecord));
             m_recordCount += file->recordCount;
             static const char *s_recordFormat = "ffffffiisccii";
             fn_80043C58(&m_records[first], s_recordFormat, file->recordCount);
             int count = file->recordCount;
             for (int i = 0; i < count; i++) {
-                m_records[first + i].flags = m_records[first + i].field_0x1C;
+                m_records[first + i].flags = m_records[first + i].initialFlags;
             }
         }
         if (file->parameterSize != 0) {
             parameterWord /= 4;
             /* The parameter words follow the last record. */
-            UnkOwnerRecord_800C9D24 *records =
-                reinterpret_cast<UnkOwnerRecord_800C9D24 *>(file + 1);
+            SetAdapterRecord *records = reinterpret_cast<SetAdapterRecord *>(file + 1);
             memcpy(&m_parameters[parameterWord], records + file->recordCount, file->parameterSize);
             fn_80043D0C(&m_parameters[parameterWord], file->parameterSize);
             int count = file->recordCount;
@@ -121,8 +120,8 @@ bool SetDataControl::fn_800CAD04(const char *path, u32 setBits, u32 clearBits) {
         for (int i = first; i < m_recordCount; i++) {
             m_records[i].flags |= setBits;
             m_records[i].flags &= ~clearBits;
-            m_records[i].field_0x1C |= setBits;
-            m_records[i].field_0x1C &= ~clearBits;
+            m_records[i].initialFlags |= setBits;
+            m_records[i].initialFlags &= ~clearBits;
         }
         return true;
     }
@@ -147,15 +146,15 @@ bool SetDataControl::LoadBitTable(const char *path) {
 
 void SetDataControl::fn_800CAB50() {
     for (int i = 0; i < OWNER_COUNT; i++) {
-        if (m_records[i].field_0x1C & 0x200000) {
+        if (m_records[i].initialFlags & 0x200000) {
             fn_80049B34(m_records[i].parameters);
             m_records[i].parameters = 0;
             m_records[i].parameterSize = 0;
         }
     }
-    memset(m_records, 0, OWNER_COUNT * sizeof(UnkOwnerRecord_800C9D24));
+    memset(m_records, 0, OWNER_COUNT * sizeof(SetAdapterRecord));
     for (int i = 0; i < OWNER_COUNT; i++) {
-        fn_800C99EC(&m_owners[i]);
+        m_owners[i].Reset();
     }
     m_recordCount = 0;
     m_parameterSize = 0;
@@ -180,7 +179,7 @@ void SetDataControl::fn_800CAA3C(int id) {
     m_lists[id] = 0;
     for (int i = 0; i < OWNER_COUNT; i++) {
         SetAdapter *owner = &m_owners[i];
-        if (owner->m_record->IsActive() && id == owner->m_record->field_0x22) {
+        if (owner->m_record->IsActive() && id == owner->m_record->comId) {
             if (m_lists[id] == 0) {
                 m_lists[id] = owner;
                 owner->m_prev = owner;
@@ -224,7 +223,7 @@ void SetDataControl::fn_800CA820(const Vector3 *position) {
         return;
     }
     SetAdapter *owner = m_owners;
-    UnkOwnerRecord_800C9D24 *record;
+    SetAdapterRecord *record;
     m_skippedCount = 0;
     for (int i = 0; i < OWNER_COUNT; i++, owner++) {
         record = owner->m_record;
@@ -236,32 +235,32 @@ void SetDataControl::fn_800CA820(const Vector3 *position) {
             continue;
         }
         if (!record->IsActive()) {
-            if (!(record->field_0x1C & 1)) {
+            if (!(record->initialFlags & 1)) {
                 continue;
             }
             if (record->flags & 0x40) {
                 u32 kept = record->flags & 0x208;
                 if (kept != 0) {
-                    record->flags = record->field_0x1C;
+                    record->flags = record->initialFlags;
                     record->flags |= kept | 1;
                     record->flags &= ~0x40;
                 } else {
-                    record->flags = record->field_0x1C;
+                    record->flags = record->initialFlags;
                     record->flags |= 1;
                     record->flags &= ~0x40;
                 }
-                fn_800CAA3C(record->field_0x22);
+                fn_800CAA3C(record->comId);
             } else if (record->flags & 0x800000) {
-                record->flags = record->field_0x1C;
+                record->flags = record->initialFlags;
                 record->flags |= 1;
                 record->flags &= ~0x20040;
-                fn_800CAA3C(record->field_0x22);
+                fn_800CAA3C(record->comId);
             } else if (record->flags & 0x10000) {
                 if (!fn_800CA588(owner, position)) {
                     record->flags |= 0x40;
                 }
             }
-        } else if (owner->field_0x10 >= 0) {
+        } else if (owner->m_typeIndex >= 0) {
             fn_800CA4F0(owner, position);
         }
     }
@@ -272,7 +271,7 @@ void SetDataControl::fn_800CA644(const Vector3 *position0, const Vector3 *positi
         return;
     }
     SetAdapter *owner = m_owners;
-    UnkOwnerRecord_800C9D24 *record;
+    SetAdapterRecord *record;
     m_skippedCount = 0;
     for (int i = 0; i < OWNER_COUNT; i++, owner++) {
         record = owner->m_record;
@@ -284,32 +283,32 @@ void SetDataControl::fn_800CA644(const Vector3 *position0, const Vector3 *positi
             continue;
         }
         if (!record->IsActive()) {
-            if (!(record->field_0x1C & 1)) {
+            if (!(record->initialFlags & 1)) {
                 continue;
             }
             if (record->flags & 0x40) {
                 u32 kept = record->flags & 0x208;
                 if (kept != 0) {
-                    record->flags = record->field_0x1C;
+                    record->flags = record->initialFlags;
                     record->flags |= kept | 1;
                     record->flags &= ~0x40;
                 } else {
-                    record->flags = record->field_0x1C;
+                    record->flags = record->initialFlags;
                     record->flags |= 1;
                     record->flags &= ~0x40;
                 }
-                fn_800CAA3C(record->field_0x22);
+                fn_800CAA3C(record->comId);
             } else if (record->flags & 0x800000) {
-                record->flags = record->field_0x1C;
+                record->flags = record->initialFlags;
                 record->flags |= 1;
                 record->flags &= ~0x20040;
-                fn_800CAA3C(record->field_0x22);
+                fn_800CAA3C(record->comId);
             } else if (record->flags & 0x10000) {
                 if (!fn_800CA588(owner, position0) && !fn_800CA588(owner, position1)) {
                     record->flags |= 0x40;
                 }
             }
-        } else if (owner->field_0x10 >= 0) {
+        } else if (owner->m_typeIndex >= 0) {
             if (!fn_800CA4F0(owner, position0)) {
                 fn_800CA4F0(owner, position1);
             }
@@ -318,24 +317,24 @@ void SetDataControl::fn_800CA644(const Vector3 *position0, const Vector3 *positi
 }
 
 bool SetDataControl::fn_800CA588(SetAdapter *owner, const Vector3 *position) {
-    UnkOwnerRecord_800C9D24 *record = owner->m_record;
+    SetAdapterRecord *record = owner->m_record;
     if (record->flags & 0x80800) {
         return true;
     }
     Vector3 offset(record->position.x, record->position.y, record->position.z);
     offset -= *position;
-    float range = 10000.0f * (record->field_0x23 * record->field_0x23);
+    float range = 10000.0f * (record->range * record->range);
     return offset.LengthSquared() <= range;
 }
 
 bool SetDataControl::fn_800CA4F0(SetAdapter *owner, const Vector3 *position) {
-    UnkOwnerRecord_800C9D24 *record = owner->m_record;
+    SetAdapterRecord *record = owner->m_record;
     if ((record->flags & 2) || (record->flags & 0x20000)) {
         return false;
     }
     if (fn_800CA588(owner, position)) {
         record->flags &= ~0x80040;
-        m_types[owner->field_0x10]->create(owner);
+        m_types[owner->m_typeIndex]->create(owner);
         return true;
     }
     return false;
@@ -419,7 +418,7 @@ void SetDataControl::SetUpSetAdapter() {
     for (int i = 0; i < OWNER_COUNT; i++) {
         SetAdapter *owner = &m_owners[i];
         if (owner->m_record != 0) {
-            owner->field_0x10 = FindTypeIndex(m_types, owner->m_record->kind);
+            owner->m_typeIndex = FindTypeIndex(m_types, owner->m_record->kind);
         }
     }
 }
@@ -440,10 +439,10 @@ void SetDataControl::fn_800CA258() {
 
 void SetDataControl::fn_800CA1E0() {
     for (int i = 0; i < OWNER_COUNT; i++) {
-        m_records[i].flags = m_records[i].field_0x1C;
+        m_records[i].flags = m_records[i].initialFlags;
     }
     for (int i = 0; i < OWNER_COUNT; i++) {
-        fn_800C9894(&m_owners[i]);
+        m_owners[i].DeleteState();
     }
     fn_800CAAC4();
 }
@@ -457,16 +456,16 @@ void SetDataControl::fn_800CA194() {
 
 void SetDataControl::fn_800CA0CC() {
     for (int i = 0; i < OWNER_COUNT; i++) {
-        if (!(m_records[i].field_0x1C & 0x200) && !(m_records[i].flags & 0x200)) {
-            if (m_records[i].field_0x1C & 0x400) {
-                m_records[i].flags = m_records[i].field_0x1C;
+        if (!(m_records[i].initialFlags & 0x200) && !(m_records[i].flags & 0x200)) {
+            if (m_records[i].initialFlags & 0x400) {
+                m_records[i].flags = m_records[i].initialFlags;
                 m_records[i].flags &= ~1;
             } else if (m_records[i].flags & 0x2000000) {
-                m_records[i].flags = m_records[i].field_0x1C;
+                m_records[i].flags = m_records[i].initialFlags;
                 m_records[i].flags |= 0x2000000;
             } else {
-                m_records[i].flags = m_records[i].field_0x1C;
-                fn_800C9894(&m_owners[i]);
+                m_records[i].flags = m_records[i].initialFlags;
+                m_owners[i].DeleteState();
             }
         }
     }
@@ -495,7 +494,7 @@ void SetDataControl::fn_800C9F68(UnkSetAdapterCallback_800CB47C callback,
         u8 id = args->field_0x0;
         for (int i = 0; i < OWNER_COUNT; i++) {
             SetAdapter *owner = &m_owners[i];
-            if ((owner->m_record->field_0x1C & 1) && id == owner->m_record->field_0x22) {
+            if ((owner->m_record->initialFlags & 1) && id == owner->m_record->comId) {
                 if (callback(owner, args) == 0) {
                     return;
                 }
@@ -504,7 +503,7 @@ void SetDataControl::fn_800C9F68(UnkSetAdapterCallback_800CB47C callback,
     } else {
         for (int i = 0; i < OWNER_COUNT; i++) {
             SetAdapter *owner = &m_owners[i];
-            if (owner->m_record->field_0x1C & 1) {
+            if (owner->m_record->initialFlags & 1) {
                 if (callback(owner, args) == 0) {
                     return;
                 }

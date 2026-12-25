@@ -52,7 +52,7 @@ const char *ElecCube::s_name = "ElecCube";
 
 ElecCube::ElecCube(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_scale, sizeof(m_scale));
+    owner->GetParams(&m_scale, sizeof(m_scale));
     m_charInfo = fn_8015CB88(0x58, 4, "ElecCube");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "ROLLBLOCK.BIN");
     m_model->CreateModel(0, 0);
@@ -107,9 +107,9 @@ void ElecCube::ResetFromOwner(SetAdapter *owner) {
 }
 
 void ElecCube::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_scale, sizeof(m_scale));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_scale, sizeof(m_scale));
 }
 
 void ElecCube::UpdateModelMatrix() {

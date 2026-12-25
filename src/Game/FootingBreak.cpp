@@ -241,10 +241,10 @@ void FootingBreak::ResetFromOwner(SetAdapter *owner) {
 }
 
 void FootingBreak::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E60(owner, &m_comId);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_comId);
+    owner->GetParams(&m_params, sizeof(m_params));
 }
 
 void FootingBreak::UpdateModelMatrix() {
@@ -280,7 +280,7 @@ void FootingBreak::SetState(int state) {
     switch (state) {
     case 1:
         m_hoverTime = 0.0f;
-        fn_800C9F14(m_owner, &m_hoverBase);
+        m_owner->GetPosition(&m_hoverBase);
         break;
 
     case 2:
@@ -297,7 +297,7 @@ void FootingBreak::SetState(int state) {
         Vector3 move(m_params.moveLengthX, m_params.moveLengthY, m_params.moveLengthZ);
 
         m_moveStart = m_charInfo->m_position;
-        fn_800C9F14(m_owner, &end);
+        m_owner->GetPosition(&end);
         end += move;
         m_moveDelta = end - m_moveStart;
         m_timer = 0.0f;
@@ -312,7 +312,7 @@ void FootingBreak::SetState(int state) {
         break;
 
     case 7:
-        fn_800C9F14(m_owner, &m_hoverBase2);
+        m_owner->GetPosition(&m_hoverBase2);
         m_hoverBase2.x += m_params.moveLengthX;
         m_hoverBase2.y += m_params.moveLengthY;
         m_hoverBase2.z += m_params.moveLengthZ;

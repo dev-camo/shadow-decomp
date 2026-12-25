@@ -146,7 +146,7 @@ int GunRobot::fn_80191A58() {
 /* Reads the placement; AppearType other than 0 moves the enemy by OffsetPos. */
 void GunRobot::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
-    fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
+    owner->GetParams(&m_setData, sizeof(m_setData));
     if (m_setData.appearType != 0) {
         fn_8017C690(this)->x += m_setData.offsetX;
         fn_8017C690(this)->y += m_setData.offsetY;

@@ -12,8 +12,8 @@ namespace GadgetPickup {
 
 const char *SetPickupBaseTask::s_name = "SetPickupBaseTask";
 
-/* s_extraRadius (name inferred): SetPickupBaseTask::ResetFromOwner adds it to fn_800C9E18's value
- * for the owner before squaring the sum into the task's m_radiusSq. */
+/* s_extraRadius (name inferred): SetPickupBaseTask::ResetFromOwner adds it to
+ * SetAdapter::GetRange's value for the owner before squaring the sum into the task's m_radiusSq. */
 static const float s_extraRadius = MetersToUnits(5.0f);
 
 void PickupBase::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
@@ -82,7 +82,7 @@ void SetPickupBaseTask::UpdateBody(float dt) {
             Task *parent = TaskManager::Instance()->GetTaskRoot(11);
             fn_8004EB80(m_task, parent);
             m_task = 0;
-            fn_8015A794(this);
+            Deactivate();
             Finish();
         }
     }
@@ -93,7 +93,7 @@ void SetPickupBaseTask::ResetFromOwner(SetAdapter *owner) {
         m_task->ResetFromOwner(owner);
 
         float radius = 0.0f;
-        fn_800C9E18(owner, &radius);
+        owner->GetRange(&radius);
         radius += s_extraRadius;
         m_task->m_radiusSq = radius * radius;
     }

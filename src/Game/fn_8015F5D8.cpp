@@ -19,8 +19,8 @@
 
 using Sonicteam::System::Geometry::Line;
 
-/* The gadget types, by the index that fn_800C9D30 gets from the owner. Behind each entry stand its
- * index and the name in its descriptor, if it has one. */
+/* The gadget types, by the index that SetAdapter::GetParamBlock gets from the owner. Behind each
+ * entry stand its index and the name in its descriptor, if it has one. */
 GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_8052AFC8,                                       /* 0x000 GadgetCommonDataStart */
     &lbl_805591D0,                                       /* 0x001 Sample */

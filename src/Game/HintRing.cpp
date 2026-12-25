@@ -43,7 +43,7 @@ const char *HintRing::SetHintRing::s_name = "SetHintRing";
 
 HintRing::SetHintRing::SetHintRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
 
     m_charInfo = fn_8015CD90(4, 4);
 
@@ -145,10 +145,10 @@ void HintRing::SetHintRing::ResetFromOwner(SetAdapter *owner) {
 }
 
 void HintRing::SetHintRing::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    fn_800C9E50(owner, &m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
+    owner->GetComId(&m_comId);
     m_state = 0;
     m_messageId = 0;
     m_flags.Clear();

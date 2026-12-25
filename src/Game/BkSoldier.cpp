@@ -285,7 +285,7 @@ void BkSoldierBase::fn_8019B35C(SetAdapter *owner) {
 
 void BkSoldierBase::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
-    fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
+    owner->GetParams(&m_setData, sizeof(m_setData));
     // Keep each parameter inside its table range.
     if (m_setData.haveShield < 0) {
         m_setData.haveShield = 0;
@@ -452,7 +452,7 @@ void BkSoldierBase::fn_8019B3A0() {
     if (field_0x368.expired() && m_setData.rideAirSaucer != 0 && fn_801B4B5C(7)) {
         Vehicle::VehicleTask *task = fn_801B48D4(7);
         if (task != 0) {
-            task->fn_801B5D1C(fn_800C9938(m_enemy->m_set->fn_8017D788()));
+            task->fn_801B5D1C(m_enemy->m_set->fn_8017D788()->GetRangeWithMargin());
             task->fn_801B5D24(fn_8017C690(m_enemy), fn_8017C684(m_enemy));
             field_0x368 = task->fn_8018DF2C();
             boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock();

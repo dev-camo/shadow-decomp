@@ -123,7 +123,7 @@ const char *JumpBoard::s_name = "JumpBoard";
 
 JumpBoard::JumpBoard(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
     m_charInfo = fn_8015CD90(0xA, 4);
     m_model = fn_8015F9D8(RESOURCE_COMMON_GADGET, 0xD8);
     m_model->CreateModel(0, 0);
@@ -178,9 +178,9 @@ void JumpBoard::ResetFromOwner(SetAdapter *owner) {
 }
 
 void JumpBoard::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
 }
 
 void JumpBoard::UpdateModelMatrix() {

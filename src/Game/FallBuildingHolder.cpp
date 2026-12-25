@@ -148,14 +148,14 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
     m_flags.Clear();
 
     m_charInfo = fn_8015CD90(0x50, 4);
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E60(owner, &m_tag);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_tag);
 
     if (owner->m_adapterState == 0) {
         m_data = new FallBuildingData;
         m_data->m_fallen = 0;
-        fn_800C9930(owner, m_data);
+        owner->SetState(m_data);
     } else {
         m_data = dynamic_cast<FallBuildingData *>(owner->m_adapterState);
     }
@@ -361,9 +361,9 @@ void FallBuilding::Update(float dt) {
 }
 
 void FallBuilding::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E60(owner, &m_tag);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_tag);
     UpdateModelMatrix();
     m_model->fn_80162EF4();
 }
@@ -408,7 +408,7 @@ const char *FallBuildingHolder::s_name = "FallBuildingHolder";
 
 FallBuildingHolder::FallBuildingHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
 }
 
 FallBuildingHolder::~FallBuildingHolder() {}
@@ -444,10 +444,10 @@ void FallBuildingHolder::UpdateBody(float dt) {
 void FallBuildingHolder::ResetFromOwner(SetAdapter *owner) {
     FallBuildingParams previous = m_params;
 
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
     if (m_params.type > s_maxType) {
         m_params.type = s_maxType;
-        fn_800C9D68(owner, &m_params, sizeof(m_params));
+        owner->SetParams(&m_params, sizeof(m_params));
     }
     if (previous.type != m_params.type) {
         CreateBuilding(owner);

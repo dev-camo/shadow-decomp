@@ -13,9 +13,10 @@
 
 class CharInfo;
 
-/* The gadget parameters in the order of the CAPTURE_CAGE descriptor's table, which labels all
- * three "N/A". CopyFromOwner copies them from the owner (only when the owner's parameter block is
- * 0xC bytes: fn_800C9DBC compares the size at 0x800C9DD4); nothing else in the file reads them. */
+/* The gadget parameters in the order of the CAPTURE_CAGE descriptor's table, which labels all three
+ * "N/A". CopyFromOwner copies them from the owner (only when the owner's parameter block is 0xC
+ * bytes: SetAdapter::GetParams compares the size at 0x800C9DD4); nothing else in the file reads
+ * them. */
 struct CaptureCageParams {
     CaptureCageParams() : field_0x0(1.0f), field_0x4(1.0f), field_0x8(1.0f) {}
 
@@ -60,7 +61,7 @@ namespace CaptureCage {
  * m_captured and clears FLAG_BIT0; in either case it sets FLAG_BIT1. STATE_CRASHING subtracts dt
  * from m_timer; then, while FLAG_BIT2 is clear, once m_timer <= 2 it passes -1 to the model's
  * fn_8016268C and sets FLAG_BIT2 (nothing in this file clears it); then, once m_timer <= 0, it
- * enters STATE_DONE (both tests are false for NaN). STATE_DONE passes the gadget to fn_8015A794 and
+ * enters STATE_DONE (both tests are false for NaN). STATE_DONE calls Gadget::Deactivate and
  * sets Task flag 0x01 on every update. The STATE_BREAKING and STATE_CRASHING code uses the model
  * without testing for one.
  *

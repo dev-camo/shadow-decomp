@@ -52,7 +52,7 @@ class SetMagmaGuard : public Gadget {
     /* 0 after construction or a reset, 1 while attacks can damage the gadget, 2 once the health
      * is used up, 3 when destroyed (inferred). */
     /* 0x48 */ s32 m_state;
-    /* 0x4C */ s32 m_comId; /* the owner's com id (fn_800C9E50) */
+    /* 0x4C */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0x50 */ float m_health;
     /* 0.5 after a hit that leaves health, counted down by dt; attacks are ignored while it is
      * positive. */

@@ -1,4 +1,4 @@
-/* The functions that read and change a SetAdapter and its record, and the flags that fn_800C9A64
+/* The functions that read and change a SetAdapter and its record, and the flags that MustFinish
  * tests. File name inferred from the class. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
 #include "Game/AngleConversion.h"
@@ -18,210 +18,207 @@
 #include "boost/weak_ptr.hpp"
 #include <cstring>
 
-/* Added to 100 times the record's byte at 0x23 to give the distance that fn_800C996C tests (name
+/* Added to 100 times the record's range to give the distance that IsOutOfRange tests (name
  * inferred). */
 static const float s_rangeMargin = MetersToUnits(5.0f);
-/* The flags described with fn_800C96A4 in Game/Gadget.h (placeholder name). */
+/* The flags described with SuspendSetAdapters in Game/Gadget.h (placeholder name). */
 static UnkBitFlags_80014E04 s_flags;
 
-extern "C" {
-
-void fn_800C9F14(SetAdapter *owner, Vector3 *position) {
-    position->x = owner->m_record->position.x;
-    position->y = owner->m_record->position.y;
-    position->z = owner->m_record->position.z;
+void SetAdapter::GetPosition(Vector3 *position) {
+    position->x = m_record->position.x;
+    position->y = m_record->position.y;
+    position->z = m_record->position.z;
 }
 
-void fn_800C9ED4(SetAdapter *owner, UnkRotation3 *rotation) {
-    rotation->x = DegreesToRadians(owner->m_record->rotation.x);
-    rotation->y = DegreesToRadians(owner->m_record->rotation.y);
-    rotation->z = DegreesToRadians(owner->m_record->rotation.z);
+void SetAdapter::GetRotation(UnkRotation3 *rotation) {
+    rotation->x = DegreesToRadians(m_record->rotation.x);
+    rotation->y = DegreesToRadians(m_record->rotation.y);
+    rotation->z = DegreesToRadians(m_record->rotation.z);
 }
 
-void fn_800C9EC4(SetAdapter *owner, u32 *flags) {
-    *flags = owner->m_record->flags;
+void SetAdapter::GetFlags(u32 *flags) {
+    *flags = m_record->flags;
 }
 
-void fn_800C9EB0(SetAdapter *owner, u32 bits) {
-    owner->m_record->flags |= bits;
+void SetAdapter::SetFlags(u32 bits) {
+    m_record->flags |= bits;
 }
 
-void fn_800C9E9C(SetAdapter *owner, u32 bits) {
-    owner->m_record->flags &= ~bits;
+void SetAdapter::ClearFlags(u32 bits) {
+    m_record->flags &= ~bits;
 }
 
-bool fn_800C9E80(SetAdapter *owner, u32 bits) {
-    return (owner->m_record->flags & bits) == bits;
+bool SetAdapter::TestFlags(u32 bits) {
+    return (m_record->flags & bits) == bits;
 }
 
-void fn_800C9E70(SetAdapter *owner, u32 *flags) {
-    *flags = owner->m_record->field_0x1C;
+void SetAdapter::GetInitialFlags(u32 *flags) {
+    *flags = m_record->initialFlags;
 }
 
-void fn_800C9E60(SetAdapter *owner, u8 *value) {
-    *value = owner->m_record->field_0x22;
+void SetAdapter::GetComId(u8 *value) {
+    *value = m_record->comId;
 }
 
-void fn_800C9E50(SetAdapter *owner, s32 *value) {
-    *value = owner->m_record->field_0x22;
+void SetAdapter::GetComId(s32 *value) {
+    *value = m_record->comId;
 }
 
-void fn_800C9E18(SetAdapter *owner, float *value) {
-    *value = 100.0f * owner->m_record->field_0x23;
+void SetAdapter::GetRange(float *value) {
+    *value = 100.0f * m_record->range;
 }
 
-void fn_800C9DBC(SetAdapter *owner, void *params, int size) {
-    if (size == owner->m_record->parameterSize) {
-        owner->m_record->flags &= ~0x20000000;
-        memcpy(params, owner->m_record->parameters, size);
+void SetAdapter::GetParams(void *params, int size) {
+    if (size == m_record->parameterSize) {
+        m_record->flags &= ~0x20000000;
+        memcpy(params, m_record->parameters, size);
     } else {
-        owner->m_record->flags |= 0x20000000;
+        m_record->flags |= 0x20000000;
     }
 }
 
-void fn_800C9D68(SetAdapter *owner, const void *params, int size) {
-    if (size == owner->m_record->parameterSize) {
-        owner->m_record->flags &= ~0x20000000;
-        memcpy(owner->m_record->parameters, params, size);
+void SetAdapter::SetParams(const void *params, int size) {
+    if (size == m_record->parameterSize) {
+        m_record->flags &= ~0x20000000;
+        memcpy(m_record->parameters, params, size);
     } else {
-        owner->m_record->flags |= 0x20000000;
+        m_record->flags |= 0x20000000;
     }
 }
 
-void *fn_800C9D30(SetAdapter *owner) {
-    if (lbl_8052B080[owner->field_0x10]->params != 0 && owner->m_record->parameters != 0) {
-        return owner->m_record->parameters;
+void *SetAdapter::GetParamBlock() {
+    if (lbl_8052B080[m_typeIndex]->params != 0 && m_record->parameters != 0) {
+        return m_record->parameters;
     }
     return 0;
 }
 
-u16 fn_800C9D24(SetAdapter *owner) {
-    return owner->m_record->kind;
+u16 SetAdapter::GetKind() {
+    return m_record->kind;
 }
 
-bool fn_800C9D14(SetAdapter *owner) {
-    return (owner->m_record->flags & 0x100) != 0;
+bool SetAdapter::IsChanged() {
+    return (m_record->flags & 0x100) != 0;
 }
 
-bool fn_800C9D0C(SetAdapter *owner) {
+bool SetAdapter::IsEditing() {
     return false;
 }
 
-void fn_800C9CF8(SetAdapter *owner) {
-    owner->m_record->flags &= ~0x100;
+void SetAdapter::ClearChanged() {
+    m_record->flags &= ~0x100;
 }
 
-void fn_800C9CD0(SetAdapter *owner, Task *task) {
-    owner->m_record->flags |= 2;
-    owner->m_record->flags &= ~4;
-    owner->m_task = task;
+void SetAdapter::AttachTask(Task *task) {
+    m_record->flags |= 2;
+    m_record->flags &= ~4;
+    m_task = task;
 }
 
-void fn_800C9BE8(SetAdapter *owner) {
-    owner->m_record->flags &= ~2;
-    owner->m_record->flags &= ~4;
-    if (owner->m_record->flags & 0x40000000) {
-        if (owner->m_adapterState != 0) {
-            delete owner->m_adapterState;
-            owner->m_adapterState = 0;
+void SetAdapter::DetachTask() {
+    m_record->flags &= ~2;
+    m_record->flags &= ~4;
+    if (m_record->flags & 0x40000000) {
+        if (m_adapterState != 0) {
+            delete m_adapterState;
+            m_adapterState = 0;
         }
-        if (owner->m_record->parameters != 0) {
-            if (owner->m_record->field_0x1C & 0x200000) {
-                fn_80049B34(owner->m_record->parameters);
-                owner->m_record->field_0x1C &= ~0x200000;
+        if (m_record->parameters != 0) {
+            if (m_record->initialFlags & 0x200000) {
+                fn_80049B34(m_record->parameters);
+                m_record->initialFlags &= ~0x200000;
             }
-            owner->m_record->parameterSize = 0;
-            owner->m_record->parameters = 0;
+            m_record->parameterSize = 0;
+            m_record->parameters = 0;
         }
-        owner->m_record->flags &= ~0x40000000;
+        m_record->flags &= ~0x40000000;
     }
-    owner->m_task = 0;
-    owner->m_charInfo.reset();
+    m_task = 0;
+    m_charInfo.reset();
 }
 
-void fn_800C9B34(SetAdapter *owner) {
-    owner->m_record->flags &= ~1;
-    fn_800C9BE8(owner);
-    fn_800CB534(UnkOwnerManager_800C9B84::Instance(), owner->m_record->field_0x22, owner);
+void SetAdapter::Deactivate() {
+    m_record->flags &= ~1;
+    DetachTask();
+    fn_800CB534(UnkOwnerManager_800C9B84::Instance(), m_record->comId, this);
 }
 
-void fn_800C9B04(SetAdapter *owner) {
-    owner->m_record->flags |= 8;
-    fn_800C9B34(owner);
+void SetAdapter::DeactivateAndKeepState() {
+    m_record->flags |= 8;
+    Deactivate();
 }
 
-void fn_800C9AD4(SetAdapter *owner) {
-    owner->m_record->flags |= 0x10000;
-    fn_800C9B34(owner);
+void SetAdapter::DeactivateUntilOutOfRange() {
+    m_record->flags |= 0x10000;
+    Deactivate();
 }
 
-bool fn_800C9A64(SetAdapter *owner) {
-    if (s_flags.Test(0) && !(owner->m_record->flags & 0x8000)) {
+bool SetAdapter::MustFinish() {
+    if (s_flags.Test(0) && !(m_record->flags & 0x8000)) {
         return true;
     }
-    if (owner->m_record->flags & 4) {
+    if (m_record->flags & 4) {
         return true;
     }
     return false;
 }
 
-void fn_800C99EC(SetAdapter *owner) {
-    owner->m_record = 0;
-    owner->m_prev = 0;
-    owner->m_next = 0;
-    owner->m_task = 0;
-    owner->field_0x10 = -1;
-    owner->m_charInfo.reset();
-    if (owner->m_adapterState != 0) {
-        delete owner->m_adapterState;
-        owner->m_adapterState = 0;
+void SetAdapter::Reset() {
+    m_record = 0;
+    m_prev = 0;
+    m_next = 0;
+    m_task = 0;
+    m_typeIndex = -1;
+    m_charInfo.reset();
+    if (m_adapterState != 0) {
+        delete m_adapterState;
+        m_adapterState = 0;
     }
 }
 
-bool fn_800C996C(SetAdapter *owner) {
-    if (owner->m_record->flags & 0x800) {
+bool SetAdapter::IsOutOfRange() {
+    if (m_record->flags & 0x800) {
         return false;
     }
-    Vector3 position(owner->m_record->position.x, owner->m_record->position.y,
-                     owner->m_record->position.z);
-    float range = 100.0f * owner->m_record->field_0x23 + s_rangeMargin;
+    Vector3 position(m_record->position.x, m_record->position.y, m_record->position.z);
+    float range = 100.0f * m_record->range + s_rangeMargin;
     range *= range;
     return fn_80169BE4(&position, range);
 }
 
-float fn_800C9938(SetAdapter *owner) {
-    return 100.0f * owner->m_record->field_0x23 + 100.0f;
+float SetAdapter::GetRangeWithMargin() {
+    return 100.0f * m_record->range + 100.0f;
 }
 
-void fn_800C9930(SetAdapter *owner, SetAdapterState *state) {
-    owner->m_adapterState = state;
+void SetAdapter::SetState(SetAdapterState *state) {
+    m_adapterState = state;
 }
 
-void fn_800C9894(SetAdapter *owner) {
-    if (owner->m_adapterState != 0) {
-        delete owner->m_adapterState;
-        owner->m_adapterState = 0;
+void SetAdapter::DeleteState() {
+    if (m_adapterState != 0) {
+        delete m_adapterState;
+        m_adapterState = 0;
     }
 }
 
-bool fn_800C9870(SetAdapter *owner) {
-    if (owner->m_record->flags & 0x10000) {
+bool SetAdapter::IsDeactivated() {
+    if (m_record->flags & 0x10000) {
         return false;
     }
-    return (owner->m_record->flags & 1) == 0;
+    return (m_record->flags & 1) == 0;
 }
 
-void fn_800C985C(SetAdapter *owner) {
-    owner->m_record->flags |= 8;
+void SetAdapter::KeepState() {
+    m_record->flags |= 8;
 }
 
-void fn_800C97F8(SetAdapter *owner, boost::shared_ptr<CharInfo> charInfo) {
-    owner->m_charInfo = charInfo;
+void SetAdapter::SetCharInfo(boost::shared_ptr<CharInfo> charInfo) {
+    m_charInfo = charInfo;
 }
 
-void fn_800C973C(SetAdapter *owner, CharCommand *command) {
+void SetAdapter::SendCommand(CharCommand *command) {
     if (command != 0) {
-        if (boost::shared_ptr<CharInfo> charInfo = owner->m_charInfo.lock()) {
+        if (boost::shared_ptr<CharInfo> charInfo = m_charInfo.lock()) {
             charInfo->ReceiveCommand(command);
             return;
         }
@@ -229,19 +226,21 @@ void fn_800C973C(SetAdapter *owner, CharCommand *command) {
     }
 }
 
-void fn_800C9718() {
+extern "C" {
+
+void InitializeSetAdapterFlags() {
     s_flags.Clear();
 }
 
-void fn_800C96F4() {
+void FinalizeSetAdapterFlags() {
     s_flags.Clear();
 }
 
-void fn_800C96CC() {
+void SuspendSetAdapters() {
     s_flags.Set(0);
 }
 
-void fn_800C96A4() {
+void ResumeSetAdapters() {
     s_flags.Reset(0);
 }
 }

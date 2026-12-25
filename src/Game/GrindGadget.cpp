@@ -112,8 +112,8 @@ void GrindGadget::ResetFromOwner(SetAdapter *owner) {
 }
 
 void GrindGadget::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
 }
 
 void GrindGadget::UpdateModelMatrix() {

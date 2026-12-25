@@ -185,7 +185,7 @@ void SetEnergyCoreTask::UpdateBody(float dt) {
             fn_8015D794(&m_position, 0x2A5);
         }
 
-        fn_8015A794(this);
+        Deactivate();
         Finish();
     }
 }

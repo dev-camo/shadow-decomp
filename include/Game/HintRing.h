@@ -15,11 +15,11 @@ struct RpClump;
 namespace HintRing {
 
 /* The gadget parameters in the order of the descriptor's table (names from the table's strings;
- * "Brunch" is the original spelling). fn_800C9DBC copies them from the owner only when the owner's
- * parameter size is 0x14 (compare at 0x800C9DD4, USA (GUPE8P)); otherwise they keep their values,
- * which start as the defaults this constructor stores. Those equal the first value of each table
- * entry (word 0x8 of the integer entries, float 0x14 of the float ones; inferred to be the
- * defaults). */
+ * "Brunch" is the original spelling). SetAdapter::GetParams copies them from the owner only when
+ * the owner's parameter size is 0x14 (compare at 0x800C9DD4, USA (GUPE8P)); otherwise they keep
+ * their values, which start as the defaults this constructor stores. Those equal the first value of
+ * each table entry (word 0x8 of the integer entries, float 0x14 of the float ones; inferred to be
+ * the defaults). */
 struct SetHintRingParams {
     SetHintRingParams() : messageId(0), branchId(-1), range(10.0f), sec(0.0f), navi(7) {}
 
@@ -62,8 +62,8 @@ class SetHintRing : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and com id into the gadget, and its parameters into
-     * m_params only when the owner's parameter size is 0x14 (fn_800C9DBC); then sets the state and
-     * the message id to 0 and the flags to bit 0 alone (name inferred). */
+     * m_params only when the owner's parameter size is 0x14 (SetAdapter::GetParams); then sets the
+     * state and the message id to 0 and the flags to bit 0 alone (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* When the model pointer is non-null, places the model at the character info's position,
      * turned by its y, x and z rotations; then, when the Target pointer is non-null, moves the
@@ -105,7 +105,7 @@ class SetHintRing : public Gadget {
     /* 0x68 */ s32 m_messageId;
     /* 0x6C */ UnkBitFlags_80014E04 m_flags;
     /* 0x70 */ RpClump *m_clump; /* the clump of HINTRING01.DFF */
-    /* 0x74 */ s32 m_comId;      /* the owner's com id (fn_800C9E50) */
+    /* 0x74 */ s32 m_comId;      /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(SetHintRing, 0x78);
 

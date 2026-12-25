@@ -13,7 +13,7 @@ const char *Footing::s_name = "Footing";
 
 Footing::Footing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_modelParam, sizeof(m_modelParam));
+    owner->GetParams(&m_modelParam, sizeof(m_modelParam));
     m_charInfo = fn_8015CD90(4, 4);
     m_modelIndex = m_modelParam;
 
@@ -60,7 +60,7 @@ void Footing::ResetFromOwner(SetAdapter *owner) {
             m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 
             m_modelParam = m_modelIndex;
-            fn_800C9D68(owner, &m_modelParam, sizeof(m_modelParam));
+            owner->SetParams(&m_modelParam, sizeof(m_modelParam));
         }
 
         m_model->fn_8016108C();
@@ -68,9 +68,9 @@ void Footing::ResetFromOwner(SetAdapter *owner) {
 }
 
 void Footing::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_modelParam, sizeof(m_modelParam));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_modelParam, sizeof(m_modelParam));
 }
 
 void Footing::UpdateModelMatrix() {

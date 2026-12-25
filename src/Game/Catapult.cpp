@@ -179,7 +179,7 @@ void Catapult::ResetFromOwner(SetAdapter *owner) {
                                             m_modelIndex);
 
             m_params.model = m_modelIndex;
-            fn_800C9D68(owner, &m_params, sizeof(m_params));
+            owner->SetParams(&m_params, sizeof(m_params));
         }
 
         m_model->fn_80162EF4();
@@ -209,9 +209,9 @@ void Catapult::ResetFromOwner(SetAdapter *owner) {
 }
 
 void Catapult::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
     m_state = 0;
 }
 

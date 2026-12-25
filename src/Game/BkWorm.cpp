@@ -286,7 +286,7 @@ void BkWormBase::fn_80192268() {
 }
 
 bool BkWorm::fn_80187CBC() {
-    if (TEnemySetTask::field_0x2C != 0 && fn_800C9E80(TEnemySetTask::field_0x2C, 0x400000)) {
+    if (TEnemySetTask::field_0x2C != 0 && TEnemySetTask::field_0x2C->TestFlags(0x400000)) {
         return false;
     }
     return field_0x5F;
@@ -329,7 +329,7 @@ void BkWorm::fn_8019B35C(SetAdapter *owner) {
 
 void BkWorm::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
-    fn_800C9DBC(owner, &m_setData, sizeof(m_setData));
+    owner->GetParams(&m_setData, sizeof(m_setData));
 }
 
 extern "C" void fn_80191D78() {

@@ -33,7 +33,7 @@ DefenseShield::DefenseShield(Task *parent, SetAdapter *owner)
     m_model = fn_8015F800(RESOURCE_STAGE_GADGET, "DEFENSESHIELD.BIN");
 
     if (owner->m_adapterState == 0) {
-        fn_800C9930(owner, new DefenseShieldSetState);
+        owner->SetState(new DefenseShieldSetState);
     }
 
     m_setState = dynamic_cast<DefenseShieldSetState *>(owner->m_adapterState);
@@ -92,9 +92,9 @@ void DefenseShield::ResetFromOwner(SetAdapter *owner) {
 }
 
 void DefenseShield::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E60(owner, &m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_comId);
 }
 
 void DefenseShield::UpdateModelMatrix() {

@@ -440,8 +440,8 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
         }
         if (!m_enemy->m_status->fn_8017B83C()->Test(0xD) && !recover.m_sender.expired()) {
             SetAdapter *owner = m_enemy->m_set->fn_8017D788();
-            if (owner != 0 && !fn_800C9E80(owner, 0x1000000)) {
-                fn_800C9EB0(owner, 0x1000000);
+            if (owner != 0 && !owner->TestFlags(0x1000000)) {
+                owner->SetFlags(0x1000000);
                 boost::shared_ptr<CharInfo> sender = recover.m_sender.lock();
                 m_enemy->m_status->fn_801A8504(sender);
             }

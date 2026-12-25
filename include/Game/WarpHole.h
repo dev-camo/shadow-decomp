@@ -134,7 +134,7 @@ class SetWarpHole : public Gadget {
     /* 0x48 */ s32 m_state;
     /* 0x4C */ Vector3 field_0x4C; /* ReadOwner passes it to Vector3::Clear; not read here */
     /* 0x58 */ boost::weak_ptr<CharInfo> field_0x58; /* constructed and destroyed only */
-    /* 0x60 */ s32 m_comId;                          /* the owner's com id (fn_800C9E50) */
+    /* 0x60 */ s32 m_comId;                          /* the owner's com id (SetAdapter::GetComId) */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(WarpHole::SetWarpHole, 0x68);

@@ -104,11 +104,11 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * SetTransform. */
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* Clears m_flags, sets bit 1 of m_sweepFlags and copies the owner's parameters into m_params
-     * (fn_800C9DBC: only when the owner's parameter block is 0xC bytes); builds m_charInfo
-     * (PickupCharInfo(4)), installs OnCommand as its command unit's handler, creates its target
-     * (fn_801E4160 with 0x80 and 30), calls its fn_801DC984 with "ContainerNormal", stores 4 in
-     * its word at 0x5C and installs OnSetGrabPosition as its grab position handler; then loads the
-     * model of m_params.model (LoadModel), enters STATE_START and calls SetTransform with
+     * (SetAdapter::GetParams: only when the owner's parameter block is 0xC bytes); builds
+     * m_charInfo (PickupCharInfo(4)), installs OnCommand as its command unit's handler, creates its
+     * target (fn_801E4160 with 0x80 and 30), calls its fn_801DC984 with "ContainerNormal", stores 4
+     * in its word at 0x5C and installs OnSetGrabPosition as its grab position handler; then loads
+     * the model of m_params.model (LoadModel), enters STATE_START and calls SetTransform with
      * m_charInfo's position and rotation. None of the pointers is tested for null. */
     virtual void Initialize(SetAdapter *owner);
     /* Runs UpdateMotion first while FLAG_MOVING is set (its sweep test can enter STATE_BROKEN,
@@ -131,12 +131,12 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      *   locks, to fn_8020642C with GetEventId(); sets FLAG_DONE. It stays in this state.
      * Last, in every state, passes m_charInfo's position to its fn_801E413C. */
     virtual void Update(float dt);
-    /* When m_charInfo is not null, copies the owner's position (fn_800C9F14) and its rotation
-     * converted to radians (fn_800C9ED4) to it and raises the position by 10. Copies the owner's
-     * parameters into m_params (fn_800C9DBC: only when the owner's parameter block is 0xC bytes);
-     * when m_params.model then differs from its value before the copy, calls ReleaseModel and
-     * loads the model of the new m_params.model. Then calls SetTransform with m_charInfo's position
-     * and rotation and enters STATE_START. */
+    /* When m_charInfo is not null, copies the owner's position (SetAdapter::GetPosition) and its
+     * rotation converted to radians (SetAdapter::GetRotation) to it and raises the position by 10.
+     * Copies the owner's parameters into m_params (SetAdapter::GetParams: only when the owner's
+     * parameter block is 0xC bytes); when m_params.model then differs from its value before the
+     * copy, calls ReleaseModel and loads the model of the new m_params.model. Then calls
+     * SetTransform with m_charInfo's position and rotation and enters STATE_START. */
     virtual void ResetFromOwner(SetAdapter *owner);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);

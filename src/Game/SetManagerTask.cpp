@@ -40,7 +40,7 @@ void fn_800CB86C(UnkOwnerManager_800C9B84 *manager, int stageNumber, int stageIn
     char normalPath[32];
     char path[32];
 
-    fn_800C9718();
+    InitializeSetAdapterFlags();
     manager->field_0x0->LoadBitTable("setid.bin");
     manager->field_0x0->fn_800CA408(lbl_8052B080, stageIndex);
     fn_800CB2D4(commonPath, sizeof(commonPath), stageNumber);
@@ -64,7 +64,7 @@ void fn_800CB820(UnkOwnerManager_800C9B84 *manager) {
     manager->field_0x0->fn_800CA338(lbl_8052B080);
     manager->field_0x0->fn_800CAB50();
     manager->field_0x0->fn_800CAB08();
-    fn_800C96F4();
+    FinalizeSetAdapterFlags();
 }
 
 void fn_800CB7E0(UnkOwnerManager_800C9B84 *manager) {
@@ -134,14 +134,14 @@ void fn_800CB4D8(UnkOwnerManager_800C9B84 *manager) {
     if (manager->field_0x0 != 0) {
         manager->field_0x0->fn_800CA070();
     }
-    fn_800C96CC();
+    SuspendSetAdapters();
 }
 
 void fn_800CB4A8(UnkOwnerManager_800C9B84 *manager) {
     if (manager->field_0x0 != 0) {
         manager->field_0x0->fn_800CA048();
     }
-    fn_800C96A4();
+    ResumeSetAdapters();
 }
 
 void fn_800CB47C(UnkOwnerManager_800C9B84 *manager, UnkSetAdapterCallback_800CB47C callback,

@@ -1,19 +1,12 @@
 #ifndef GAME_GADGET_H
 #define GAME_GADGET_H
 
+#include "Game/SetAdapter.h"
 #include "Game/Task.h"
 #include "Game/fn_8040_vector_types.h"
 #include "layout_check.h"
 
-class CharCommand;
-class CharInfo;
-class SetAdapterState;
-class SetAdapter;
 class UnkOwnerManager_800C9B84;
-
-namespace boost {
-template <class T> class shared_ptr;
-}
 
 extern "C" {
 /* Owner lists indexed by the byte id; original names are unknown. */
@@ -21,13 +14,13 @@ SetAdapter *fn_800CB560(UnkOwnerManager_800C9B84 *manager, int id);
 /* Passes the manager's word at 0x0 to fn_800CA098 when it is not null (behaviour from its body;
  * the SAVEPOINT gadget calls it when it saves). */
 void fn_800CB508(UnkOwnerManager_800C9B84 *manager);
-/* Passes id and owner on to the manager's field_0x0 when it is set; fn_800C9B34 calls it with
- * the byte at 0x22 of the owner's record (behaviour from its body). */
+/* Passes id and owner on to the manager's field_0x0 when it is set; SetAdapter::Deactivate calls it
+ * with the com id of its record (behaviour from its body). */
 void fn_800CB534(UnkOwnerManager_800C9B84 *manager, int id, SetAdapter *owner);
 /* The manager's operations on its field_0x0 object (behaviour from their bodies). Each passes the
  * call on to field_0x0 only when it is set.
  * fn_800CB4A8 and fn_800CB4D8: clear or set bit 0 of the object's flags (fn_800CA048, fn_800CA070),
- * then do the same to the flags of fn_800C96A4/fn_800C96CC. */
+ * then call ResumeSetAdapters and SuspendSetAdapters. */
 void fn_800CB4A8(UnkOwnerManager_800C9B84 *manager);
 void fn_800CB4D8(UnkOwnerManager_800C9B84 *manager);
 /* Updates the object for the first player's position, or for both players' positions while the
@@ -48,102 +41,14 @@ void fn_800CB820(UnkOwnerManager_800C9B84 *manager);
  * or _nrm.dat, then _ds1.dat), enabling the gadget types that setid.bin lists for stageIndex, and
  * sets field_0x4. */
 void fn_800CB86C(UnkOwnerManager_800C9B84 *manager, int stageNumber, int stageIndex);
-/* Returns the unsigned 16-bit kind stored in the owner's record. */
-u16 fn_800C9D24(SetAdapter *owner);
-/* Copy the owner's position, its rotation converted from degrees to radians, and its byte at
- * +0x22 (behaviour inferred). */
-void fn_800C9F14(SetAdapter *owner, Vector3 *position);
-void fn_800C9ED4(SetAdapter *owner, UnkRotation3 *rotation);
-/* CandleStick's parameter SAME_COMID_SWITCH_NUM suggests that the byte at +0x22 is the com id
- * (CandleStick.cpp stores it as m_comId). */
-void fn_800C9E60(SetAdapter *owner, u8 *value);
-/* Stores byte 0x22 of the owner's record (the byte fn_800C9E60 copies), widened to a word
- * (behaviour inferred; CircusBall reads its key id with it). */
-void fn_800C9E50(SetAdapter *owner, s32 *value);
-/* Copies the owner's parameter block into params when its size equals size, and otherwise flags
- * the owner (behaviour inferred). */
-void fn_800C9DBC(SetAdapter *owner, void *params, int size);
-/* Registers task with the owner when the task is constructed, and releases it when the task is
- * destroyed (behaviour inferred). */
-void fn_800C9CD0(SetAdapter *owner, Task *task);
-void fn_800C9BE8(SetAdapter *owner);
-/* Owner state queries and the call that follows two of them (behaviour inferred; the original
- * names are unknown). Gadget::IsFinished marks the task finished when fn_800C9A64 or fn_800C996C
- * is true. fn_800C9D0C returns false unconditionally in this build. */
-bool fn_800C9D0C(SetAdapter *owner);
-bool fn_800C9D14(SetAdapter *owner);
-void fn_800C9CF8(SetAdapter *owner);
-bool fn_800C9A64(SetAdapter *owner);
-bool fn_800C996C(SetAdapter *owner);
-/* The writing counterpart of fn_800C9DBC: copies size bytes of params into the owner's parameter
- * block when its size equals size, and otherwise flags the owner (behaviour inferred). */
-void fn_800C9D68(SetAdapter *owner, const void *params, int size);
-/* Clears bit 0 of the word at 0x18 of the record that owner points to, then calls fn_800C9BE8,
- * UnkOwnerManager_800C9B84::Instance and fn_800CB534 (purpose unknown). ThreatObjHolder calls it
- * when its ThreatObj is finished. */
-void fn_800C9B34(SetAdapter *owner);
-/* Sets bit 16 of the word at 0x18 of the record that owner points to, then calls fn_800C9B34
- * (behaviour inferred from its body). Gadgets call it before marking themselves finished. */
-void fn_800C9AD4(SetAdapter *owner);
-/* Sets bit 3 of the word at 0x18 of the record that owner points to (behaviour inferred from its
- * body). */
-void fn_800C985C(SetAdapter *owner);
-/* Stores state in the owner's word at 0x14 (behaviour inferred from its body). */
-void fn_800C9930(SetAdapter *owner, SetAdapterState *state);
-/* Deletes the object in the owner's word at 0x14 through its virtual destructor and clears the
- * word (behaviour inferred from its body). RollCircle calls it before it stores a new state. */
-void fn_800C9894(SetAdapter *owner);
-/* Sets bit 3 of the word at 0x18 of the record that owner points to, then calls fn_800C9B34
- * (behaviour inferred from its body). ArkCannon calls it when it is destroyed and BombingWall when
- * it breaks. */
-void fn_800C9B04(SetAdapter *owner);
-/* Stores the word at 0x18 of the record that owner points to in *flags (behaviour inferred from
- * its body). MagmaGuard tests bit 0x400000 of it. */
-void fn_800C9EC4(SetAdapter *owner, u32 *flags);
-/* Sets bits in the word at 0x18 of the record that owner points to (behaviour inferred from its
- * body). MagmaGuard sets bit 0x400000 when it is destroyed. */
-void fn_800C9EB0(SetAdapter *owner, u32 bits);
-/* Returns 100 times one more than the byte at 0x23 of the record that owner points to (behaviour
- * inferred from its body; Coaster compares a distance with it, BombServer passes it to the items
- * it spawns). */
-float fn_800C9938(SetAdapter *owner);
-/* Stores the word at 0x1C of the record that owner points to in *flags (behaviour inferred from
- * its body). Coaster and BreakableOrnament test bit 0x400000 of it. */
-void fn_800C9E70(SetAdapter *owner, u32 *flags);
-/* Returns whether every bit of bits is set in the word at 0x18 of the record that owner points to
- * (behaviour and spellings inferred from its body; the SECRETDOOR gadget tests bit 0x400000). */
-bool fn_800C9E80(SetAdapter *owner, u32 bits);
-/* True when neither bit 16 nor bit 0 of the word at 0x18 of the record that owner points to is
- * set (behaviour from its body; purpose unknown). The RING gadget's destructor leaves the owner's
- * state alone while it is true. */
-bool fn_800C9870(SetAdapter *owner);
-/* Bit 0 of the flags object that fn_800C9A64 tests: fn_800C96CC sets it, fn_800C96A4 clears it,
- * and fn_800C96F4 and fn_800C9718 clear every bit (behaviour from their bodies; the set object
- * manager, SetManagerTask.cpp, calls them). */
-void fn_800C96A4();
-void fn_800C96CC();
-void fn_800C96F4();
-void fn_800C9718();
-/* Passes command to the owner's character info (m_charInfo) when it still exists, and deletes it
- * otherwise; does nothing when command is null (behaviour from its body). */
-void fn_800C973C(SetAdapter *owner, CharCommand *command);
-/* Stores charInfo in the owner's m_charInfo (behaviour from its body). */
-void fn_800C97F8(SetAdapter *owner, boost::shared_ptr<CharInfo> charInfo);
-/* Clears the owner's m_record, m_prev, m_next and m_task, sets field_0x10 to -1, resets
- * m_charInfo, and deletes m_adapterState and clears it when it is set (behaviour from its
- * body). */
-void fn_800C99EC(SetAdapter *owner);
-/* Reads the type descriptor lbl_8052B080[field_0x10] without testing the index or the entry, so
- * field_0x10 must index the table and name a descriptor that is not null. Returns null when that
- * descriptor's params pointer is null; otherwise reads the owner's record (which must then be
- * attached) and returns its parameter block, or null when the record has none (behaviour from
- * its body). */
-void *fn_800C9D30(SetAdapter *owner);
-/* Stores 100 times the unsigned byte at 0x23 of the record that owner points to in *value
- * (behaviour from its body). */
-void fn_800C9E18(SetAdapter *owner, float *value);
-/* Clears bits in the word at 0x18 of the record that owner points to (behaviour from its body). */
-void fn_800C9E9C(SetAdapter *owner, u32 bits);
+/* The suspension that SetAdapter::MustFinish tests, bit 0 of a flag word that all adapters share:
+ * an event sets it when it starts and clears it when it ends. The last two clear the whole word
+ * when a stage's set data is unloaded and before it is loaded (names inferred; code at
+ * 0x800C9F68-0x800CBC1C in USA (GUPE8P) calls them). */
+void SuspendSetAdapters();
+void ResumeSetAdapters();
+void FinalizeSetAdapterFlags();
+void InitializeSetAdapterFlags();
 }
 
 /* Gadget (class name from RTTI): a stage object task registered with a SetAdapter, its owner. */
@@ -160,9 +65,18 @@ class Gadget : public Task {
     virtual void fn_800CBC1C(float dt);
     /* Re-reads the owner's settings (name inferred). */
     virtual void ResetFromOwner(SetAdapter *owner) = 0;
-    /* Sets Task flag 0x01 and returns true when the first owner query is true, or else when the
-     * second is; the second is not made when the first is true (name inferred). */
+    /* Finishes the task and returns true when MustFinish or IsOutOfRange returns true (name
+     * inferred). */
     virtual bool IsFinished();
+
+    /* Call the functions of these names on m_owner when there is one; without one, MustFinish and
+     * IsOutOfRange return false (names inferred from those of the owner's functions). */
+    void Deactivate();
+    void DeactivateAndKeepState();
+    void DeactivateUntilOutOfRange();
+    void MarkError();
+    bool MustFinish();
+    bool IsOutOfRange();
 
     /* Sets Task::m_name (name inferred).
      * Matching workaround: an inline member. Both ArtWork::BreakableOrnament::__ct (USA 0x800E58D0)
@@ -183,20 +97,6 @@ class Gadget : public Task {
 };
 CHECK_SIZEOF(Gadget, 0x30);
 
-/* Passes the gadget's owner (m_owner) to fn_800C9B34 when there is one (behaviour inferred). */
-extern "C" void fn_8015A794(Gadget *gadget);
-/* Passes the gadget's owner (m_owner) to fn_800C9B04 when there is one (behaviour inferred). */
-extern "C" void fn_8015A768(Gadget *gadget);
-/* Sets bit 0x20000000 of the word at 0x18 of the owner's record when m_owner is set
- * (behaviour inferred). Original free-function or member spelling is unrecovered. */
-extern "C" void fn_8015A7EC(Gadget *gadget);
-/* Return whether the gadget has an owner (m_owner) and fn_800C9A64 (fn_8015A858) or fn_800C996C
- * (fn_8015A818) is true for it, the two owner queries that Gadget::IsFinished makes (behaviour
- * inferred from their bodies). */
-extern "C" bool fn_8015A858(Gadget *gadget);
-extern "C" bool fn_8015A818(Gadget *gadget);
-/* Passes the gadget's owner (m_owner) to fn_800C9AD4 when there is one (behaviour inferred). */
-extern "C" void fn_8015A7C0(Gadget *gadget);
 /* The value 2 (fn_8015AA84.cpp; name and meaning unknown), which the ELEVATOR gadget passes to
  * AudioManager::Play as the count. */
 extern const s16 lbl_805F4A80;

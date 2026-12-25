@@ -17,8 +17,8 @@ class UnkResource_80012700;
 namespace Stick {
 
 /* The gadget parameters in the order of the descriptor's table (names from the table's strings).
- * The constructor clears both; fn_800C9DBC then copies them from the owner only when the owner's
- * parameter size equals sizeof(StickParams), 8. */
+ * The constructor clears both; SetAdapter::GetParams then copies them from the owner only when the
+ * owner's parameter size equals sizeof(StickParams), 8. */
 struct StickParams {
     StickParams() : model(0), weapon(0) {}
 
@@ -28,21 +28,21 @@ struct StickParams {
 CHECK_SIZEOF(StickParams, 0x8);
 
 /* Stick::Stick (class name from RTTI; the gadget's descriptor is "STICK"): an object of STICK.BIN
- * that shows the model entry its crash information names; without crash information for its
- * "model" parameter the constructor calls fn_8015A794 and sets Task flag 0x01 instead. An attack
+ * that shows the model entry its crash information names; without crash information for its "model"
+ * parameter the constructor calls Gadget::Deactivate and sets Task flag 0x01 instead. An attack
  * that OnAttack accepts in STATE_INTACT breaks it: at the next update it starts the crash effect
- * and switches to the broken entry when the crash information names one; otherwise it releases
- * the model, calls fn_8015A794 and enters STATE_NO_MODEL. Either way m_timer becomes 0.5.
+ * and switches to the broken entry when the crash information names one; otherwise it releases the
+ * model, calls Gadget::Deactivate and enters STATE_NO_MODEL. Either way m_timer becomes 0.5.
  * m_timer counts down only in STATE_DROP_WAIT and in STATE_NO_MODEL. STATE_DROP_WAIT follows
- * directly when the broken entry has no motion; with a motion, STATE_BREAK_MOTION enters it
- * (after fn_80160400 on the broken entry) once the motion is found and has ended (the two
- * stMtnControlWorkFlag tests, inferred), and stays as it is while fn_801601A0 finds no motion.
- * In both counting states, each update first subtracts dt and then, when m_timer <= 0 (never
- * while it is NaN), calls fn_8011E938 with the "weapon" parameter and the character
- * info's position raised by 20 units, which is the helper's input position: the helper probes
- * downward from it and can replace it with a hit, and it skips the item setup when its item
- * lookup returns null (behaviour inferred). Method and member names are inferred, as are the
- * parameters' pointer, reference and const spellings. */
+ * directly when the broken entry has no motion; with a motion, STATE_BREAK_MOTION enters it (after
+ * fn_80160400 on the broken entry) once the motion is found and has ended (the two
+ * stMtnControlWorkFlag tests, inferred), and stays as it is while fn_801601A0 finds no motion. In
+ * both counting states, each update first subtracts dt and then, when m_timer <= 0 (never while it
+ * is NaN), calls fn_8011E938 with the "weapon" parameter and the character info's position raised
+ * by 20 units, which is the helper's input position: the helper probes downward from it and can
+ * replace it with a hit, and it skips the item setup when its item lookup returns null (behaviour
+ * inferred). Method and member names are inferred, as are the parameters' pointer, reference and
+ * const spellings. */
 class Stick : public Gadget {
   public:
     Stick(Task *parent, SetAdapter *owner);
@@ -53,8 +53,8 @@ class Stick : public Gadget {
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position and rotation into the character info and the owner's
-     * parameters into m_params (only when the owner's parameter size is 8, fn_800C9DBC), then
+    /* Copies the owner's position and rotation into the character info and the owner's parameters
+     * into m_params (only when the owner's parameter size is 8, SetAdapter::GetParams), then
      * returns to STATE_RESET and clears m_timer (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model, when there is one, at the character info's position, turned by its y, x

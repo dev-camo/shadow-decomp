@@ -41,8 +41,8 @@ class SetParticle : public Gadget {
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position and rotation into the character info and the parameters when
-     * the owner's parameter block has their size (fn_800C9DBC), then builds m_matrix from the
+    /* Copies the owner's position and rotation into the character info and the parameters when the
+     * owner's parameter block has their size (SetAdapter::GetParams), then builds m_matrix from the
      * position, the rotations about y, x and z and the scale (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
 

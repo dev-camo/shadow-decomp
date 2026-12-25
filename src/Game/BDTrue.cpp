@@ -100,8 +100,8 @@ void BDTrue::ResetFromOwner(SetAdapter *owner) {
 }
 
 void BDTrue::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
     m_state = 0;
 }
 

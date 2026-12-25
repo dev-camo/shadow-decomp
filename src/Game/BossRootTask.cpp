@@ -20,7 +20,7 @@ BossRootTask::BossRootTask(Task *parent, SetAdapter *owner, bool flag, BossVarPa
     m_name = s_name;
     if (owner != 0) {
         m_owner = owner;
-        fn_800C9CD0(m_owner, this);
+        m_owner->AttachTask(this);
     }
     m_initialized = false;
     field_0x31 = flag;
@@ -28,7 +28,7 @@ BossRootTask::BossRootTask(Task *parent, SetAdapter *owner, bool flag, BossVarPa
 
 BossRootTask::~BossRootTask() {
     if (m_owner != 0) {
-        fn_800C9BE8(m_owner);
+        m_owner->DetachTask();
         m_owner = 0;
     }
 }
@@ -48,27 +48,27 @@ void BossRootTask::Update(float dt) {
     }
 
     if (m_owner != 0) {
-        if (fn_800C9D0C(m_owner)) {
+        if (m_owner->IsEditing()) {
             if (m_param->field_0xC != 1) {
                 m_param->field_0x14 = 1;
             }
-            if (fn_800C9D14(m_owner)) {
+            if (m_owner->IsChanged()) {
                 ReadOwner();
-                fn_800C9CF8(m_owner);
+                m_owner->ClearChanged();
             }
         } else if (m_param->field_0xC == 1) {
             m_param->field_0x14 = 2;
         }
 
-        if (fn_800C9A64(m_owner)) {
+        if (m_owner->MustFinish()) {
             Finish();
         }
     }
 }
 
 void BossRootTask::ReadOwner() {
-    fn_800C9F14(m_owner, &m_param->m_charInfo->m_position);
-    fn_800C9ED4(m_owner, &m_param->m_charInfo->m_rotation);
+    m_owner->GetPosition(&m_param->m_charInfo->m_position);
+    m_owner->GetRotation(&m_param->m_charInfo->m_rotation);
     m_param->m_charInfo->m_rotation.x = fn_8040E99C(m_param->m_charInfo->m_rotation.x);
     m_param->m_charInfo->m_rotation.y = fn_8040E99C(m_param->m_charInfo->m_rotation.y);
     m_param->m_charInfo->m_rotation.z = fn_8040E99C(m_param->m_charInfo->m_rotation.z);

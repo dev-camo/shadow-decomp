@@ -54,10 +54,10 @@ class SetMagma : public Gadget {
     /* Creates the gadget under task root 11. */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position and rotation into the character info, the owner's parameters
-     * into m_params only when the owner's parameter size equals sizeof(SetMagmaParams), 0xC
-     * (fn_800C9DBC; otherwise m_params keeps its previous values), and the owner's com id into
-     * m_comId; keeps the position as the start of the movement and enters STATE_START. */
+    /* Copies the owner's position and rotation into the character info, the owner's parameters into
+     * m_params only when the owner's parameter size equals sizeof(SetMagmaParams), 0xC
+     * (SetAdapter::GetParams; otherwise m_params keeps its previous values), and the owner's com id
+     * into m_comId; keeps the position as the start of the movement and enters STATE_START. */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's matrix when the model pointer is non-null. */
     void UpdateModelMatrix();
@@ -71,7 +71,7 @@ class SetMagma : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
     /* 0x48 */ SetMagmaParams m_params;
-    /* 0x54 */ s32 m_comId;             /* the owner's com id (fn_800C9E50) */
+    /* 0x54 */ s32 m_comId;             /* the owner's com id (SetAdapter::GetComId) */
     /* 0x58 */ s32 m_modelEntry;        /* the value of "model" last passed to CreateModel */
     /* 0x5C */ s32 m_state;             /* a State */
     /* 0x60 */ Vector3 m_startPosition; /* the owner's position */

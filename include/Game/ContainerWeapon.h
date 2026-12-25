@@ -107,17 +107,17 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     /* As ContainerNormal::SetTransform. */
     virtual void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* As ContainerNormal::Initialize, with "ContainerWeapon" as m_charInfo's name, except that it
-     * does not call fn_800C9DBC, so it loads the model of m_params.kind as it stands (0 when
-     * Create calls it, right after the constructor). It does not use owner. */
+     * does not call SetAdapter::GetParams, so it loads the model of m_params.kind as it stands (0
+     * when Create calls it, right after the constructor). It does not use owner. */
     virtual void Initialize(SetAdapter *owner);
     /* As ContainerNormal::Update, except STATE_BROKEN: it calls SpawnDebris, passes
      * SELECT_WEAPON, m_params.weapon and m_charInfo's position and rotation to fn_8033E828 and the
      * breaker, when its weak pointer locks, to fn_8020642C with EVENT_ID, then sets FLAG_DONE. It
      * stays in this state. */
     virtual void Update(float dt);
-    /* As ContainerNormal::ResetFromOwner, with m_params (copied by fn_800C9DBC only when the
-     * owner's parameter block is 8 bytes) in place of ContainerNormal's parameters: the model is
-     * reloaded when m_params.kind changes. */
+    /* As ContainerNormal::ResetFromOwner, with m_params (copied by SetAdapter::GetParams only when
+     * the owner's parameter block is 8 bytes) in place of ContainerNormal's parameters: the model
+     * is reloaded when m_params.kind changes. */
     virtual void ResetFromOwner(SetAdapter *owner);
     /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
     virtual bool TestFlags(const UnkBitFlags_80014E04 &flags);

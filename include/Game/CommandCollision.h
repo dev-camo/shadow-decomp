@@ -14,11 +14,11 @@ class GadgetCharInfo;
 namespace CommandCollision {
 
 /* The parameter block of a CommandCollision gadget (name inferred): the 0x18 bytes that the
- * constructor and ResetFromOwner copy from the owner (fn_800C9DBC). The E_P_COLI, E_B_COLI and
- * BK_TANK_COLI gadgets, which create CommandCollision objects, describe six parameters: "X", "Y",
- * "Z", "type" and two floats whose labels depend on the type. CommandCollision passes the first
- * three to its box probe as the size; the gadgets' callbacks read the others (member names
- * inferred from the labels, placeholders for the two floats). */
+ * constructor and ResetFromOwner copy from the owner (SetAdapter::GetParams). The E_P_COLI,
+ * E_B_COLI and BK_TANK_COLI gadgets, which create CommandCollision objects, describe six
+ * parameters: "X", "Y", "Z", "type" and two floats whose labels depend on the type.
+ * CommandCollision passes the first three to its box probe as the size; the gadgets' callbacks read
+ * the others (member names inferred from the labels, placeholders for the two floats). */
 struct Params {
     /* Matching workaround: declared here and defined inline only in src/Game/CommandCollision.cpp
      * so other translation units that include this header (such as BKTankColi.cpp) keep their
@@ -89,11 +89,11 @@ CHECK_SIZEOF(UnkCallbackSlot_8025E1BC, 0xC);
  * - 0: advances to state 1.
  * - 1: when m_comId > 0 and fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) == 1, sets bit 0
  *   of m_flags; when bit 0 of m_flags is set, advances to state 2.
- * - 2: calls fn_8015A794(this) and sets bit 0 of Task::m_flags.
+ * - 2: calls Deactivate() and sets bit 0 of Task::m_flags.
  * Member and helper names are inferred. */
 class CommandCollision : public Gadget {
   public:
-    /* Requires owner != 0 (passed directly to fn_800C9DBC and ReadOwner) and that
+    /* Requires owner != 0 (passed directly to SetAdapter::GetParams and ReadOwner) and that
      * WorldSingleton::Instance() returns a live probe world. The creation calls fn_8015CB88
      * (m_charInfo), fn_800C7C34 (box probe) and fn_8015B8C4 (m_handle, with non-null
      * m_handle->m_probe) must all succeed because the constructor and ReadOwner dereference them
@@ -125,7 +125,7 @@ class CommandCollision : public Gadget {
     /* 0x64 */ s32 m_state;
     /* The callback receives its address; the gadget files' callbacks set bit 0. */
     /* 0x68 */ UnkBitFlags_80014E04 m_flags;
-    /* 0x6C */ s32 m_comId; /* the owner's com id (fn_800C9E50) */
+    /* 0x6C */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 
   private:
     /* Copying is unrecovered: an implicit copy would duplicate the task links (declared only, as

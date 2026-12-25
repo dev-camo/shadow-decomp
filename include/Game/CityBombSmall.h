@@ -42,16 +42,16 @@ class CityBombSmall : public Gadget {
      * these tests or by OnAttack), it passes 2 to the part target's PlayExternal, plays sound
      * 0x7131 at the character info's position, enters STATE_COUNTDOWN and clears the flag.
      * STATE_COUNTDOWN: subtracts dt from m_countdown. When the result is below 0, or 0 as
-     * fn_8000A950 judges it, it calls the model's fn_80162790 and fn_80161880 and the part
-     * target's fn_80166F88, passes an effect parameter block for the character info (with the
-     * resource that UnkResourceManager_800122D4::GetData looks up for key 1 under the name of the
-     * model's entry 1000, which fn_8015F7BC finds and the code reads without a test; the lookup
-     * result is null when the resource is absent and is not tested; and the y coordinate of the
-     * position) to fn_8015D93C, passes the position, 1, 7 and 8 to fn_801DD0BC (a CommonBomb
-     * request), plays sound 0x714C there, sets the state of its com id to 1 (fn_8016907C), releases
-     * m_object2, passes its owner to fn_800C9B04 and sets Task flag 0x01. In every state it then
-     * advances the model by dt when the model is not null, and the part target when the part target
-     * is not null. */
+     * fn_8000A950 judges it, it calls the model's fn_80162790 and fn_80161880 and the part target's
+     * fn_80166F88, passes an effect parameter block for the character info (with the resource that
+     * UnkResourceManager_800122D4::GetData looks up for key 1 under the name of the model's entry
+     * 1000, which fn_8015F7BC finds and the code reads without a test; the lookup result is null
+     * when the resource is absent and is not tested; and the y coordinate of the position) to
+     * fn_8015D93C, passes the position, 1, 7 and 8 to fn_801DD0BC (a CommonBomb request), plays
+     * sound 0x714C there, sets the state of its com id to 1 (fn_8016907C), releases m_object2,
+     * calls SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01. In every state
+     * it then advances the model by dt when the model is not null, and the part target when the
+     * part target is not null. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model (UpdateModelMatrix); when the model is
      * not null, it calls the model's fn_80162EF4 and fn_8016108C. */
@@ -77,8 +77,9 @@ class CityBombSmall : public Gadget {
      * model, the part target and m_object2 and enters STATE_VACUUMED; calls AddCount(1, 0) on the
      * mission that fn_800740E4 returns for 2, only when it locks to a non-null pointer; sets the
      * state of its com id to 1 (fn_8016907C); passes the character info that fn_800A8C54 returns
-     * for 0, when it locks to a non-null pointer, to fn_8020642C with 0x38; passes its owner to
-     * fn_800C9B04 and sets Task flag 0x01. Every command is marked as received. */
+     * for 0, when it locks to a non-null pointer, to fn_8020642C with 0x38; calls
+     * SetAdapter::DeactivateAndKeepState on its owner and sets Task flag 0x01. Every command is
+     * marked as received. */
     void OnCommand(CharCommand &command);
     /* The callback that the constructor passes to the attack object's fn_80096B64. Stores 5 in
      * the parameter's field_0x54; in STATE_WAITING it stores 1 there instead, subtracts the
@@ -102,7 +103,7 @@ class CityBombSmall : public Gadget {
     /* 0x60 */ UnkBitFlags_80014E04 m_stateFlags;
     /* 0x64 */ float m_health;
     /* 0x68 */ float m_countdown; /* reduced by each update's time step in STATE_COUNTDOWN */
-    /* 0x6C */ s32 m_comId;       /* the owner's com id (fn_800C9E50) */
+    /* 0x6C */ s32 m_comId;       /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(CityBombSmall, 0x70);
 

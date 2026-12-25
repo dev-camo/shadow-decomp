@@ -191,7 +191,7 @@ void Meteor::UpdateBody(float dt) {
         parameters.field_0x54 = 1;
         fn_8015D93C(&parameters);
 
-        fn_800C9AD4(m_owner);
+        m_owner->DeactivateUntilOutOfRange();
         Finish();
         return;
     }
@@ -228,9 +228,9 @@ void Meteor::ResetFromOwner(SetAdapter *owner) {
 }
 
 void Meteor::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
 
     m_params.range = MetersToUnits(m_params.range);
     m_params.moveSpeed = MetersToUnits(m_params.moveSpeed);

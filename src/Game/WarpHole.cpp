@@ -89,12 +89,12 @@ static void FindPartner(boost::shared_ptr<CharInfo> user, UnkPartnerSearch_8012A
     if (search != 0 && search->m_owner != 0) {
         s32 comId;
 
-        fn_800C9E50(search->m_owner, &comId);
+        search->m_owner->GetComId(&comId);
 
         for (SetAdapter *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), comId);
              owner != 0; owner = owner->m_next) {
-            if (owner != search->m_owner && fn_800C9D24(owner) == 0x1F) {
-                fn_800C9F14(owner, &search->m_position);
+            if (owner != search->m_owner && owner->GetKind() == 0x1F) {
+                owner->GetPosition(&search->m_position);
                 search->m_user = user;
                 search->m_found = true;
                 return;
@@ -153,7 +153,7 @@ void SetWarpHole::UpdateBody(float dt) {
         break;
     }
     case 5:
-        fn_8015A794(this);
+        Deactivate();
         Finish();
         break;
     }
@@ -165,9 +165,9 @@ void SetWarpHole::ResetFromOwner(SetAdapter *owner) {
 }
 
 void SetWarpHole::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E50(owner, &m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_comId);
     m_state = 0;
     field_0x4C.Clear();
 }

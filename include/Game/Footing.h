@@ -18,13 +18,13 @@ class Footing : public Gadget {
     virtual ~Footing();
     /* Advances the model by dt when there is one. */
     virtual void UpdateBody(float dt);
-    /* Rereads the owner (ReadOwner) and places the model. When there is a model and the
-     * parameter "model" differs from the ID last passed to the lookups, it clamps the parameter
-     * to the model's entry count (first to at least 0, then to at most fn_8015FF44 - 1, so -1
-     * when there are none), tries to show the entry with that ID and to attach the character
-     * info to it (the results are ignored), and writes the clamped value back to the owner
-     * (fn_800C9D68: only when the owner's parameter block is 4 bytes); with a model it then
-     * calls the model's fn_8016108C. */
+    /* Rereads the owner (ReadOwner) and places the model. When there is a model and the parameter
+     * "model" differs from the ID last passed to the lookups, it clamps the parameter to the
+     * model's entry count (first to at least 0, then to at most fn_8015FF44 - 1, so -1 when there
+     * are none), tries to show the entry with that ID and to attach the character info to it (the
+     * results are ignored), and writes the clamped value back to the owner (SetAdapter::SetParams:
+     * only when the owner's parameter block is 4 bytes); with a model it then calls the model's
+     * fn_8016108C. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under task root 11 (name inferred). */
@@ -32,7 +32,7 @@ class Footing : public Gadget {
 
     /* Copies the owner's position and its rotation (converted to radians) into the character
      * info, and the parameter "model" into m_modelParam only when the owner's parameter block is
-     * 4 bytes (fn_800C9DBC; otherwise m_modelParam keeps its value) (name inferred). */
+     * 4 bytes (SetAdapter::GetParams; otherwise m_modelParam keeps its value) (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info, turned about the y axis by the character info's
      * rotation (name inferred). */

@@ -183,7 +183,7 @@ void Balloon::UpdateBody(float dt) {
 
             Vector3 origin;
 
-            fn_800C9F14(m_owner, &origin);
+            m_owner->GetPosition(&origin);
             m_charInfo->m_position = origin + offset;
         }
         break;
@@ -199,7 +199,7 @@ void Balloon::UpdateBody(float dt) {
         Vector3 end(m_params.x, m_params.y, m_params.z);
         Vector3 origin;
 
-        fn_800C9F14(m_owner, &origin);
+        m_owner->GetPosition(&origin);
         end += origin;
 
         Vector3 offset = end - origin;
@@ -222,7 +222,7 @@ void Balloon::UpdateBody(float dt) {
         Vector3 offset(0.0f, 0.0f, m_params.radius);
         Vector3 origin;
 
-        fn_800C9F14(m_owner, &origin);
+        m_owner->GetPosition(&origin);
 
         Matrix34 matrix = lbl_805E0720;
 
@@ -235,7 +235,7 @@ void Balloon::UpdateBody(float dt) {
     }
 
     case STATE_DONE:
-        fn_8015A794(this);
+        Deactivate();
         Finish();
         break;
     }
@@ -313,9 +313,9 @@ void Balloon::OnAttack(AttackCallbackParam &param) {
 }
 
 void Balloon::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
     m_state = STATE_START;
 }
 

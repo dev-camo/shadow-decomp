@@ -180,7 +180,7 @@ void CityBombSmall::UpdateBody(float dt) {
             AudioManager::Instance()->Play(0x714C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
             m_object2.reset();
-            fn_800C9B04(m_owner);
+            m_owner->DeactivateAndKeepState();
             Finish();
         }
         break;
@@ -204,10 +204,10 @@ void CityBombSmall::ResetFromOwner(SetAdapter *owner) {
 }
 
 void CityBombSmall::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E50(owner, &m_comId);
-    fn_800C9DBC(owner, &m_range, sizeof(m_range));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&m_comId);
+    owner->GetParams(&m_range, sizeof(m_range));
     m_health = 5.0f;
     m_countdown = 1.0f;
     m_state = STATE_WAITING;
@@ -266,7 +266,7 @@ void CityBombSmall::OnCommand(CharCommand &command) {
                 }
             }
 
-            fn_800C9B04(m_owner);
+            m_owner->DeactivateAndKeepState();
             Finish();
         }
         break;

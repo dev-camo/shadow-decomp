@@ -359,7 +359,7 @@ void Coaster::UpdateBody(float dt) {
                     effect.field_0x54 = 1;
                     fn_8015D93C(&effect);
                 }
-                fn_800C9AD4(m_owner);
+                m_owner->DeactivateUntilOutOfRange();
                 Finish();
                 return;
             }
@@ -420,7 +420,7 @@ void Coaster::UpdateBody(float dt) {
                     effect.field_0x54 = 1;
                     fn_8015D93C(&effect);
                 }
-                fn_800C9AD4(m_owner);
+                m_owner->DeactivateUntilOutOfRange();
                 Finish();
                 return;
             }
@@ -472,7 +472,7 @@ void Coaster::ResetFromOwner(SetAdapter *owner) {
 
 bool Coaster::IsFinished() {
     if (m_owner != 0) {
-        if (fn_800C9A64(m_owner)) {
+        if (m_owner->MustFinish()) {
             Finish();
             return true;
         }
@@ -483,13 +483,13 @@ bool Coaster::IsFinished() {
 
             if (character.get() != 0) {
                 Vector3 distance = character->m_position - m_charInfo->m_position;
-                if (distance.Length() > fn_800C9938(m_owner)) {
+                if (distance.Length() > m_owner->GetRangeWithMargin()) {
                     Finish();
                     return true;
                 }
             }
         } else if (m_state == 0) {
-            if (fn_800C996C(m_owner)) {
+            if (m_owner->IsOutOfRange()) {
                 Finish();
                 return true;
             }
@@ -500,11 +500,11 @@ bool Coaster::IsFinished() {
 }
 
 void Coaster::ReadOwner(SetAdapter *owner) {
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
 
     u32 ownerFlags;
 
-    fn_800C9E70(owner, &ownerFlags);
+    owner->GetInitialFlags(&ownerFlags);
     if (ownerFlags & 0x400000) {
         m_fading = true;
         m_fadeTime = 0.0f;
@@ -515,7 +515,7 @@ void Coaster::ReadOwner(SetAdapter *owner) {
 
     if (m_params.pathNo >= s_stage->pathCount) {
         m_params.pathNo = s_stage->pathCount - 1;
-        fn_800C9D68(owner, &m_params, sizeof(m_params));
+        owner->SetParams(&m_params, sizeof(m_params));
     }
 
     m_params.moveSpeed = MetersToUnits(m_params.moveSpeed);

@@ -73,9 +73,9 @@ void ElecCircuitExit::fn_802C8158() {
 }
 
 void ElecCircuitExit::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9E60(owner, &field_0x38);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetComId(&field_0x38);
 }
 
 extern "C" void fn_802C8100(void) {}

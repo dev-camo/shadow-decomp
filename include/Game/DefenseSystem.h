@@ -17,8 +17,8 @@
 
 /* The state that the owner stores for the gadget (class name from RTTI, derived from
  * SetAdapterState; member names inferred). It can survive from one creation of the gadget to the
- * next, but not always: when bit 0x40000000 of the owner's record is set, fn_800C9BE8 (called by
- * Gadget's destructor) destroys and clears it. */
+ * next, but not always: when bit 0x40000000 of the owner's record is set, SetAdapter::DetachTask
+ * (called by Gadget's destructor) destroys and clears it. */
 class DefenseSystemSetState : public SetAdapterState {
   public:
     /* m_state values (names inferred from what each state does). The constructor of DefenseSystem
@@ -45,16 +45,16 @@ CHECK_SIZEOF(DefenseSystemSetState, 0xC);
  * gadget's position (ResetFromOwner does not move it). Its state and health are stored in a
  * DefenseSystemSetState that the owner holds. Outside the destroyed state, attacks subtract their
  * damage from the health, 50 at first, and OnAttack queues the transitions in m_attackFlags: the
- * destruction flag when the health is below zero or nearly zero (fn_8000A950); otherwise, in
- * the intact state with no destruction queued, the damage flag when it is below 10 or nearly
- * equal to 10 (fn_801C455C). UpdateBody acts on them when it next runs (Gadget::Update skips it
- * once IsFinished is true). It tests the destruction flag first and clears both flags there, so a
- * hit that uses up the health before the body runs skips the damaged stage. For damage it shows
- * the first break model and enters the damaged state. For destruction it shows the second break
- * model, passes its com id to fn_8016907C, calls AddCount(1, 0) on the mission only when the
- * weak handle that fn_800740E4 returns locks, passes its owner to fn_800C9B04, enters the destroyed
- * state and finishes (behaviour inferred). Method names marked "(name inferred)" are not original;
- * all member names are inferred. */
+ * destruction flag when the health is below zero or nearly zero (fn_8000A950); otherwise, in the
+ * intact state with no destruction queued, the damage flag when it is below 10 or nearly equal to
+ * 10 (fn_801C455C). UpdateBody acts on them when it next runs (Gadget::Update skips it once
+ * IsFinished is true). It tests the destruction flag first and clears both flags there, so a hit
+ * that uses up the health before the body runs skips the damaged stage. For damage it shows the
+ * first break model and enters the damaged state. For destruction it shows the second break model,
+ * passes its com id to fn_8016907C, calls AddCount(1, 0) on the mission only when the weak handle
+ * that fn_800740E4 returns locks, calls SetAdapter::DeactivateAndKeepState on its owner, enters the
+ * destroyed state and finishes (behaviour inferred). Method names marked "(name inferred)" are not
+ * original; all member names are inferred. */
 class DefenseSystem : public Gadget {
   public:
     DefenseSystem(Task *parent, SetAdapter *owner);
@@ -65,8 +65,8 @@ class DefenseSystem : public Gadget {
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position, its rotation converted from degrees to radians (fn_800C9ED4)
-     * and its com id (name inferred). */
+    /* Copies the owner's position, its rotation converted from degrees to radians
+     * (SetAdapter::GetRotation) and its com id (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position and rotation, turned by m_angle about the
      * z axis, the Target at the position and the four Targets around it (name inferred). */
@@ -93,7 +93,7 @@ class DefenseSystem : public Gadget {
     /* Transitions that OnAttack queues for UpdateBody (inferred): bit 0 damage (health below or
      * nearly equal to 10), bit 1 destruction (health below or nearly equal to zero). */
     /* 0x68 */ UnkBitFlags_80014E04 m_attackFlags;
-    /* 0x6C */ u8 m_comId;    /* the owner's com id (fn_800C9E60) */
+    /* 0x6C */ u8 m_comId;    /* the owner's com id (SetAdapter::GetComId) */
     /* 0x70 */ float m_angle; /* the model's turn about the z axis, 12 degrees a second */
     /* 0x74 */ AudioLoopHandle m_sound;
 };

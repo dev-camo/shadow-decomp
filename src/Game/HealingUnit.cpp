@@ -143,8 +143,8 @@ bool HealingUnit::TestFlags(const UnkBitFlags_80014E04 &flags) {
 
 void HealingUnit::ResetFromOwner(SetAdapter *owner) {
     if (m_charInfo.get() != 0) {
-        fn_800C9F14(owner, &m_charInfo->m_position);
-        fn_800C9ED4(owner, &m_charInfo->m_rotation);
+        owner->GetPosition(&m_charInfo->m_position);
+        owner->GetRotation(&m_charInfo->m_rotation);
     }
     m_state = STATE_START;
     SetTransform(&m_charInfo->m_position, &m_charInfo->m_rotation);

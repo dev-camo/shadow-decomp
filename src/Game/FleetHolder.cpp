@@ -493,7 +493,7 @@ EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
     fn_800CCE5C(owner);
     if (owner->m_adapterState == 0) {
         EggFleetData *data = new EggFleetData;
-        fn_800C9930(owner, data);
+        owner->SetState(data);
         data->m_health = *field_0x0->m_health;
         for (u32 i = 0; i < field_0x0->m_cannonCount; i++) {
             data->m_cannonHealth[i] = 4.0f;
@@ -662,8 +662,8 @@ void EggFleet::fn_800CCEB4() {
 }
 
 void EggFleet::fn_800CCE5C(SetAdapter *owner) {
-    fn_800C9F14(owner, &field_0xC->m_position);
-    fn_800C9ED4(owner, &field_0xC->m_rotation);
+    owner->GetPosition(&field_0xC->m_position);
+    owner->GetRotation(&field_0xC->m_rotation);
     field_0x34 = 0;
     field_0x3C = 0.0f;
 }
@@ -758,7 +758,7 @@ void EggFleet::fn_800CC814() {
 
     UnkManager_80009548::Instance()->StartShake(2.0f, 1.0f, 20.0f, 0);
     fn_8034DE74(7, -2, 2.0f);
-    fn_800C9B04(field_0x8);
+    field_0x8->DeactivateAndKeepState();
 
     {
         boost::shared_ptr<Mission::Mission> mission =
@@ -826,8 +826,8 @@ void EggFleet::fn_800CC260(u32 index) {
 void EggFleet::fn_800CC130() {
     Vector3 position;
     UnkRotation3 rotation;
-    fn_800C9F14(field_0x8, &position);
-    fn_800C9ED4(field_0x8, &rotation);
+    field_0x8->GetPosition(&position);
+    field_0x8->GetRotation(&rotation);
     fn_802E0C60(position, UnkRotation3(0.5f * lbl_805FAD38, 0.0f, 0.0f), 0,
                 field_0x4->m_params.rangeHeight, field_0x4->m_params.rangeR);
 
@@ -880,7 +880,7 @@ void FleetHolder::ResetFromOwner(SetAdapter *owner) {
 }
 
 void FleetHolder::fn_800CBC38(SetAdapter *owner) {
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
     m_params.rangeR = MetersToUnits(m_params.rangeR);
     m_params.rangeHeight = 0.5f * MetersToUnits(m_params.rangeHeight);
     m_params.moveLength = MetersToUnits(m_params.moveLength);

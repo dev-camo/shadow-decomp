@@ -9,7 +9,7 @@
 #include "layout_check.h"
 
 /* The gadget parameters in the order of the ELEC_BIGBLOCK descriptor's table, whose entry names
- * give the member names. fn_800C9DBC reads them from the owner. */
+ * give the member names. SetAdapter::GetParams reads them from the owner. */
 struct ElecBlockParams {
     /* 0x00 */ s32 blockType; /* 0 to 9; the model entry id passed to CreateModel */
     /* 0x04 */ float scaleX;

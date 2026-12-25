@@ -46,7 +46,7 @@ Elevator::Elevator(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_resource = static_cast<UnkResource_80012700 *>(
         UnkResourceManager_800122D4::Instance()->GetData(RESOURCE_STAGE_GADGET, s_modelFile));
     if (!GadgetBuilder::fn_80208BB8(m_resource, m_params.model)) {
-        fn_8015A794(this);
+        Deactivate();
         Finish();
         return;
     }
@@ -204,10 +204,10 @@ void Elevator::ResetFromOwner(SetAdapter *owner) {
 }
 
 void Elevator::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    fn_800C9E50(owner, &m_comId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
+    owner->GetComId(&m_comId);
     m_state = STATE_START;
     m_start = m_charInfo->m_position;
 }

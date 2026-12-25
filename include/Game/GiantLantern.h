@@ -18,10 +18,11 @@ class GiantLanternSetState;
 /* GiantLantern (class name from RTTI; the gadget's descriptor has the same name): a gadget without
  * a model of its own. A probe sphere around its character info carries an attack object, and an
  * attack whose flag word has bit 0x400 lights the lantern. Once lit it starts an effect at its
- * position, plays the sounds 0x7431 and 0x7430, sets the state of its com id, calls AddCount(1,
- * 0) on the mission that fn_800740E4 returns for 0 when it locks to a non-null pointer, passes its
- * owner to fn_800C985C and drops the object (fn_802B4254) that it shows above itself while unlit
- * (behaviour inferred). Method and member names are inferred unless they are placeholders. */
+ * position, plays the sounds 0x7431 and 0x7430, sets the state of its com id, calls AddCount(1, 0)
+ * on the mission that fn_800740E4 returns for 0 when it locks to a non-null pointer, calls
+ * SetAdapter::KeepState on its owner and drops the object (fn_802B4254) that it shows above itself
+ * while unlit (behaviour inferred). Method and member names are inferred unless they are
+ * placeholders. */
 class GiantLantern : public Gadget {
   public:
     GiantLantern(Task *parent, SetAdapter *owner);
@@ -59,7 +60,7 @@ class GiantLantern : public Gadget {
     /* 0x50 */ UnkBitFlags_80014E04 m_flags;
     /* 0x54 */ GiantLanternSetState *m_data;
     /* 0x58 */ AudioLoopHandle m_sound;
-    /* 0x74 */ u8 m_comId; /* the owner's com id (fn_800C9E60) */
+    /* 0x74 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(GiantLantern, 0x78);
 

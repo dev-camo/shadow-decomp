@@ -22,7 +22,7 @@ void UnkObject_8025BEEC::fn_8025BE54() {
     for (int id = 1; id < 256; id++) {
         for (SetAdapter *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), id); owner != 0;
              owner = owner->m_next) {
-            if (fn_800C9D24(owner) == 0x7D2) {
+            if (owner->GetKind() == 0x7D2) {
                 field_0x0.insert(std::make_pair(static_cast<u8>(id), owner));
             }
         }
@@ -51,7 +51,7 @@ void UnkObject_8025BEEC::fn_8025BD5C(ElecPanel *panel) {
  * is found. */
 void UnkObject_8025BEEC::UnkDeadStripped_8025BD3C(SetAdapter *owner) {
     u8 group;
-    fn_800C9E60(owner, &group);
+    owner->GetComId(&group);
     field_0x0.insert(std::make_pair(group, owner));
 }
 

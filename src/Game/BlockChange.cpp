@@ -28,7 +28,7 @@ BlockChange::BlockChange(Task *parent, SetAdapter *owner) : Task(parent) {
     m_name = s_name;
     if (owner != 0) {
         m_owner = owner;
-        fn_800C9CD0(m_owner, this);
+        m_owner->AttachTask(this);
     }
     ReadOwner(m_owner);
     m_probe = WorldSingleton::Instance()->fn_800C7EA8(m_position, m_params.radius, 0xC0100, 10,
@@ -40,7 +40,7 @@ BlockChange::~BlockChange() {
         WorldSingleton::Instance()->fn_800C78B0(&m_probe);
     }
     if (m_owner != 0) {
-        fn_800C9BE8(m_owner);
+        m_owner->DetachTask();
         m_owner = 0;
     }
 }
@@ -86,21 +86,21 @@ void BlockChange::ProcessHits(float) {
 
 void BlockChange::Update(float dt) {
     if (m_owner != 0) {
-        if (fn_800C9D0C(m_owner) && fn_800C9D14(m_owner)) {
+        if (m_owner->IsEditing() && m_owner->IsChanged()) {
             /* The original reads the position twice: here and again in ReadOwner (0x800ED490,
              * 0x800ED4A0). */
-            fn_800C9F14(m_owner, &m_position);
+            m_owner->GetPosition(&m_position);
             ReadOwner(m_owner);
             m_probe->SetPosition(m_position);
             m_probe->SetSize(m_params.radius, -2, 0.0f, 0.0f);
-            fn_800C9CF8(m_owner);
+            m_owner->ClearChanged();
         }
 
-        if (fn_800C9A64(m_owner)) {
+        if (m_owner->MustFinish()) {
             Finish();
             return;
         }
-        if (fn_800C996C(m_owner)) {
+        if (m_owner->IsOutOfRange()) {
             Finish();
             return;
         }

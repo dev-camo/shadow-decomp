@@ -463,7 +463,7 @@ void SavePointSelectTask::Update(float dt) {
  * that fn_80330CC4 picks by the count). */
 static SetAdapter *fn_80330E54(SetAdapter *owner, SetAdapterEventArgs *baseArgs) {
     SavePointSelect::EventArgs *args = static_cast<SavePointSelect::EventArgs *>(baseArgs);
-    if (owner != 0 && fn_800C9D24(owner) == 5 && args != 0) {
+    if (owner != 0 && owner->GetKind() == 5 && args != 0) {
         args->m_count++;
     }
     return owner;

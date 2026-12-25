@@ -40,12 +40,12 @@ void fn_801A7340(Enemy *enemy, const UnkRotation3 &rot) {
 }
 
 /* Initializes enemy position, rotation, and boundary from owner (requires non-null owner,
- * m_enemy, and fn_800C9D30(owner)). */
+ * m_enemy, and owner->GetParamBlock()). */
 void TEnemySetBase::fn_801A724C(SetAdapter *owner) {
     Vector3 pos;
     UnkRotation3 rot;
-    fn_800C9F14(owner, &pos);
-    fn_800C9ED4(owner, &rot);
+    owner->GetPosition(&pos);
+    owner->GetRotation(&rot);
     rot.x = fn_8040E99C(rot.x);
     rot.y = fn_8040E99C(rot.y);
     rot.z = fn_8040E99C(rot.z);
@@ -54,13 +54,14 @@ void TEnemySetBase::fn_801A724C(SetAdapter *owner) {
     *fn_8017C690(m_enemy) = pos;
     *fn_8017C684(m_enemy) = rot;
     const UnkEnemySetDataCommon *data =
-        static_cast<const UnkEnemySetDataCommon *>(fn_800C9D30(owner));
+        static_cast<const UnkEnemySetDataCommon *>(owner->GetParamBlock());
     m_enemy->m_boundary.fn_801A69FC(pos, rot, *data);
 }
 
 /* Advances the 4-stage enemy spawn/update state machine (cases 1 and 2 intentionally fall through
  * when ready; requires non-null m_enemy and its component pointers, plus a live owner from
- * fn_8017D788() on the ready path of state 1 for fn_800C9F14 and on state 2 for fn_8019B360). */
+ * fn_8017D788() on the ready path of state 1 for SetAdapter::GetPosition and on state 2 for
+ * fn_8019B360). */
 void TEnemySetBase::fn_8019B364(float dt) {
     switch (field_0x8) {
     case 1: {
@@ -71,7 +72,7 @@ void TEnemySetBase::fn_8019B364(float dt) {
             break;
         }
         Vector3 pos;
-        fn_800C9F14(fn_8017D788(), &pos);
+        fn_8017D788()->GetPosition(&pos);
         field_0xC = fn_8003A154(&pos);
         field_0x8 = 2;
     }
@@ -116,7 +117,7 @@ void TEnemySetBase::fn_8019B358() {
     field_0x15 = 1;
     SetAdapter *owner = fn_8017D788();
     if (owner != 0) {
-        fn_800C9B04(owner);
+        owner->DeactivateAndKeepState();
     }
 }
 
@@ -124,7 +125,7 @@ void TEnemySetBase::fn_80187CB8() {
     field_0x15 = 1;
     SetAdapter *owner = fn_8017D788();
     if (owner != 0) {
-        fn_800C9AD4(owner);
+        owner->DeactivateUntilOutOfRange();
     }
 }
 
@@ -133,9 +134,9 @@ void TEnemySetBase::fn_80187CB8() {
 TEnemySetTask::TEnemySetTask(Task *parent, SetAdapter *owner) : Task(parent), field_0x2C(0) {
     if (owner != 0) {
         field_0x2C = owner;
-        fn_800C9CD0(field_0x2C, this);
+        field_0x2C->AttachTask(this);
         boost::shared_ptr<CharInfo> charInfo(fn_8017D014(m_enemy).lock());
-        fn_800C97F8(field_0x2C, charInfo);
+        field_0x2C->SetCharInfo(charInfo);
     }
 }
 
@@ -144,7 +145,7 @@ TEnemySetTask::TEnemySetTask(Task *parent, SetAdapter *owner) : Task(parent), fi
 TEnemySetTask::~TEnemySetTask() {
     if (field_0x2C != 0) {
         if (!m_enemy->m_set->fn_8019B350()) {
-            fn_800C9BE8(field_0x2C);
+            field_0x2C->DetachTask();
             field_0x2C = 0;
         }
     }
@@ -162,11 +163,11 @@ void TEnemySetTask::Update(float dt) {
     }
     float alpha = m_enemy->field_0xEC;
     if (field_0x2C != 0) {
-        if (fn_800C9A64(field_0x2C)) {
+        if (field_0x2C->MustFinish()) {
             Finish();
             return;
         }
-        if (fn_800C996C(field_0x2C)) {
+        if (field_0x2C->IsOutOfRange()) {
             alpha -= 2.0f * step;
             if (alpha < 0.0f) {
                 Finish();

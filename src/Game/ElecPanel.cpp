@@ -51,7 +51,7 @@ ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     if (m_type == 0) {
         if (owner->m_adapterState == 0) {
             ElecPanelData *data = new ElecPanelData;
-            fn_800C9930(owner, data);
+            owner->SetState(data);
             data->m_colour = m_params.colour;
             m_colour = m_params.colour;
         } else {
@@ -137,7 +137,7 @@ void ElecPanel::UpdateBody(float dt) {
             break;
         case 2: {
             Vector3 start;
-            fn_800C9F14(m_owner, &start);
+            m_owner->GetPosition(&start);
             fn_804103E8(&m_charInfo->m_position, &m_velocity, &m_acceleration, 0.0f, dt);
             AudioManager::Instance()->Play(0x7237, &m_charInfo->m_position, this,
                                            SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
@@ -214,10 +214,10 @@ void ElecPanel::ResetFromOwner(SetAdapter *owner) {
 }
 
 void ElecPanel::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    fn_800C9E60(owner, &m_tag);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
+    owner->GetComId(&m_tag);
     m_type = m_params.type;
     m_moveState = 1;
 }

@@ -122,8 +122,8 @@ EggLastMech::~EggLastMech() {
 }
 
 void EggLastMech::Init(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_position);
-    fn_800C9ED4(owner, &m_rotation);
+    owner->GetPosition(&m_position);
+    owner->GetRotation(&m_rotation);
     fn_802FCB10();
     fn_802FC574();
     fn_802FBDE4();

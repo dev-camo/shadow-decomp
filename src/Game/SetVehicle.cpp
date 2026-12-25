@@ -62,7 +62,7 @@ bool SetVehicleTask::CheckComId() {
     if (comId != 0 && fn_8016904C(UnkManager_800CB69C::Instance(), comId) != 1) {
         ReleaseVehicle();
         if (m_owner != 0) {
-            fn_800C9AD4(m_owner);
+            m_owner->DeactivateUntilOutOfRange();
         }
         return false;
     }
@@ -87,7 +87,7 @@ void SetVehicleTask::CreateVehicle() {
     if (fn_801B4B5C(kind)) {
         m_vehicle = fn_801B48D4(kind);
         if (m_vehicle != 0) {
-            m_vehicle->fn_801B5D1C(fn_800C9938(m_owner));
+            m_vehicle->fn_801B5D1C(m_owner->GetRangeWithMargin());
         }
         m_vehicleCreated = 1;
     }

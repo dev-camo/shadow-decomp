@@ -104,9 +104,9 @@ void TargetSwitch::UpdateBody(float dt) {
         if (m_owner != 0) {
             u8 comId = 0;
 
-            fn_800C9E60(m_owner, &comId);
+            m_owner->GetComId(&comId);
             fn_801690D0(UnkManager_800CB69C::Instance(), comId, 1);
-            fn_800C9B34(m_owner);
+            m_owner->Deactivate();
         }
         fn_8015D794(&m_charInfo->m_position, 0xA9);
         Finish();
@@ -133,9 +133,9 @@ void TargetSwitch::ResetFromOwner(SetAdapter *owner) {
 }
 
 void TargetSwitch::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
     m_timer = 0.0f;
     m_angleSpeed = m_params.sec > 0.0f ? 360.0f / m_params.sec : 0.0f;
     m_hitpoints = m_params.hitpoint;
@@ -162,7 +162,7 @@ void TargetSwitch::UpdatePosition(float angle) {
     /* The far end of the movement; computed here but not used (original behaviour). */
     Vector3 end(m_params.x, m_params.y, m_params.z);
 
-    fn_800C9F14(m_owner, &start);
+    m_owner->GetPosition(&start);
     end += start;
 
     Vector3 offset(m_params.x, m_params.y, m_params.z);

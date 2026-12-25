@@ -78,7 +78,7 @@ void SecretDisk::UpdateBody(float dt) {
         effectPosition.y += -6.0f;
         fn_80168B38(&effectPosition, &m_charInfo->m_rotation, 0x33);
         AudioManager::Instance()->Play(0xE017, 0, 0);
-        fn_8015A768(this);
+        DeactivateAndKeepState();
         Finish();
         break;
     }
@@ -96,8 +96,8 @@ void SecretDisk::ResetFromOwner(SetAdapter *owner) {
 }
 
 void SecretDisk::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
     m_state = 0;
 }
 

@@ -15,7 +15,7 @@ EggLastMechTask::EggLastMechTask(Task *parent, SetAdapter *owner) : Task(parent)
     m_name = s_name;
     if (owner != 0) {
         m_owner = owner;
-        fn_800C9CD0(m_owner, this);
+        m_owner->AttachTask(this);
         m_mech = EggLastMech::Create(this);
         if (m_mech) {
             m_mech->Init(m_owner);
@@ -25,16 +25,16 @@ EggLastMechTask::EggLastMechTask(Task *parent, SetAdapter *owner) : Task(parent)
 
 EggLastMechTask::~EggLastMechTask() {
     if (m_owner != 0) {
-        fn_800C9B34(m_owner);
+        m_owner->Deactivate();
         m_owner = 0;
     }
 }
 
-/* Ends the boss (Finish) when there is an owner and fn_800C9A64 reports it, and updates the boss
- * otherwise. Nothing happens without a boss. */
+/* Ends the boss (Finish) when there is an owner and SetAdapter::MustFinish reports it, and updates
+ * the boss otherwise. Nothing happens without a boss. */
 void EggLastMechTask::Update(float dt) {
     if (m_mech) {
-        if (m_owner != 0 && fn_800C9A64(m_owner)) {
+        if (m_owner != 0 && m_owner->MustFinish()) {
             Finish();
         } else {
             m_mech->Update(dt);

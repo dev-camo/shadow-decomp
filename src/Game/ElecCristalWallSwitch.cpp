@@ -73,9 +73,9 @@ void ElecCristalWallSwitch::DrawDebugRange() {
 }
 
 void ElecCristalWallSwitch::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9E60(owner, &field_0x3C);
-    fn_800C9DBC(owner, &m_range, sizeof(m_range));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetComId(&field_0x3C);
+    owner->GetParams(&m_range, sizeof(m_range));
 }
 
 bool ElecCristalWallSwitch::IsCharInfoInRange() {

@@ -86,18 +86,18 @@ void Unk801A2AF4::fn_801A27E4() {
         SetAdapter *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), id);
         int count = 0;
         while (owner != 0) {
-            unsigned short kind = fn_800C9D24(owner);
+            unsigned short kind = owner->GetKind();
             if (kind >= 100 && kind < 150) {
                 if (kind == 100) {
                     UnkParameters_8018ED00 parameters;
-                    fn_800C9DBC(owner, &parameters, sizeof parameters);
+                    owner->GetParams(&parameters, sizeof parameters);
                     if (parameters.appearType != 5) {
                         ++count;
                         ++m_totals[0];
                     }
                 } else if (kind == 145) {
                     UnkParameters_8018A3D4 parameters;
-                    fn_800C9DBC(owner, &parameters, sizeof parameters);
+                    owner->GetParams(&parameters, sizeof parameters);
                     m_totals[2] += parameters.num;
                     count += parameters.num;
                 } else {
@@ -121,7 +121,7 @@ void Unk801A2AF4::fn_801A2674() {
         SetAdapter *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), id);
         int count = 0;
         while (owner != 0) {
-            unsigned short kind = fn_800C9D24(owner);
+            unsigned short kind = owner->GetKind();
             if (kind >= 100 && kind < 150) {
                 if (kind == 100) {
                     if (owner->m_adapterState != 0) {
@@ -132,7 +132,7 @@ void Unk801A2AF4::fn_801A2674() {
                         }
                     } else {
                         UnkParameters_8018ED00 parameters;
-                        fn_800C9DBC(owner, &parameters, sizeof parameters);
+                        owner->GetParams(&parameters, sizeof parameters);
                         if (parameters.appearType != 5) {
                             ++count;
                         }
@@ -146,7 +146,7 @@ void Unk801A2AF4::fn_801A2674() {
                         }
                     } else {
                         UnkParameters_8018A3D4 parameters;
-                        fn_800C9DBC(owner, &parameters, sizeof parameters);
+                        owner->GetParams(&parameters, sizeof parameters);
                         count += parameters.num;
                     }
                 } else {
@@ -197,7 +197,7 @@ void Unk801A2AF4::fn_801A23F4() {
     for (int id = 0; id < 256; ++id) {
         SetAdapter *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), id);
         while (owner != 0) {
-            unsigned short kind = fn_800C9D24(owner);
+            unsigned short kind = owner->GetKind();
             SetAdapterState *base = owner->m_adapterState;
             if (base != 0) {
                 if (kind == 100) {
@@ -226,7 +226,7 @@ void Unk801A2AF4::fn_801A22FC() {
     for (int id = 0; id < 256; ++id) {
         SetAdapter *owner = fn_800CB560(UnkOwnerManager_800C9B84::Instance(), id);
         while (owner != 0) {
-            unsigned short kind = fn_800C9D24(owner);
+            unsigned short kind = owner->GetKind();
             SetAdapterState *base = owner->m_adapterState;
             if (base != 0) {
                 if (kind == 100) {
@@ -255,11 +255,11 @@ void Unk801A2AF4::fn_801A2150(SetAdapter *owner, int category, unsigned int flag
     if (owner == 0) {
         return;
     }
-    fn_800C9E60(owner, &id);
+    owner->GetComId(&id);
     CountMap::iterator it = m_counts.find(id);
     if (it != m_counts.end()) {
         // The original queries the kind here even though its result is not used.
-        fn_800C9D24(owner);
+        owner->GetKind();
         if ((flags & 2) != 0) {
             --m_current[category];
             ++m_counts[id];

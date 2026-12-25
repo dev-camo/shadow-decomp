@@ -79,7 +79,7 @@ void Fire::UpdateBody(float dt) {
         break;
     case 2:
         fn_8015D794(&m_charInfo->m_position, 0x29C);
-        fn_8015A794(this);
+        Deactivate();
         Finish();
         break;
     }
@@ -91,9 +91,9 @@ void Fire::ResetFromOwner(SetAdapter *owner) {
 }
 
 void Fire::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_scale, sizeof(m_scale));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_scale, sizeof(m_scale));
     m_state = 0;
 }
 

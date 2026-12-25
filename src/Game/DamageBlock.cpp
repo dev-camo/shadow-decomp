@@ -13,7 +13,7 @@ const char *DamageBlock::s_name = "DamageBlock";
 
 DamageBlock::DamageBlock(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_kind, sizeof(m_kind));
+    owner->GetParams(&m_kind, sizeof(m_kind));
     m_charInfo = fn_8015CD90(0x21, 4);
     m_modelIndex = m_kind;
 
@@ -59,7 +59,7 @@ void DamageBlock::ResetFromOwner(SetAdapter *owner) {
             m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo));
 
             m_kind = m_modelIndex;
-            fn_800C9D68(owner, &m_kind, sizeof(m_kind));
+            owner->SetParams(&m_kind, sizeof(m_kind));
         }
 
         UpdateModelMatrix();
@@ -68,9 +68,9 @@ void DamageBlock::ResetFromOwner(SetAdapter *owner) {
 }
 
 void DamageBlock::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_kind, sizeof(m_kind));
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_kind, sizeof(m_kind));
 }
 
 void DamageBlock::UpdateModelMatrix() {

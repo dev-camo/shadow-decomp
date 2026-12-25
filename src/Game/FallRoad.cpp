@@ -21,7 +21,7 @@ const char *FallRoad::s_name = "FallRoad";
 
 FallRoad::FallRoad(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_height, sizeof(m_height));
+    owner->GetParams(&m_height, sizeof(m_height));
     m_charInfo = fn_8015CB88(0x95, 4, "FallRoad");
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "FALLROAD.BIN");
     m_model->CreateModel(0, 0);
@@ -139,11 +139,11 @@ void FallRoad::ResetFromOwner(SetAdapter *owner) {
 }
 
 void FallRoad::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
     m_charInfo->m_rotation.x = m_charInfo->m_rotation.z = 0.0f;
-    fn_800C9DBC(owner, &m_height, sizeof(m_height));
-    fn_800C9E60(owner, &m_tag);
+    owner->GetParams(&m_height, sizeof(m_height));
+    owner->GetComId(&m_tag);
 }
 
 void FallRoad::UpdateModelMatrix() {

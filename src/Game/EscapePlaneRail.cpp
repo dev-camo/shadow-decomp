@@ -119,10 +119,10 @@ void EscapePlaneRail::ResetFromOwner(SetAdapter *owner) {
 }
 
 void EscapePlaneRail::CopyFromOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
-    fn_800C9E50(owner, &m_switchId);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    owner->GetParams(&m_params, sizeof(m_params));
+    owner->GetComId(&m_switchId);
     m_startPosition = m_charInfo->m_position;
     m_state = STATE_WAIT;
 }

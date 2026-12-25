@@ -99,7 +99,7 @@ class SetDoor : public Gadget {
     /* 0x6C */ s32 m_state;
     /* 0x70 */ UnkResource_80012700 *m_resource; /* the model file's resource */
     /* 0x74 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_target;
-    /* 0x7C */ u8 m_comId; /* the owner's byte that fn_800C9E60 copies */
+    /* 0x7C */ u8 m_comId; /* the owner's byte that SetAdapter::GetComId copies */
 };
 CHECK_SIZEOF(SetDoor, 0x80);
 

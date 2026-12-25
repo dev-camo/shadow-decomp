@@ -68,7 +68,7 @@ class SecretDoor : public Gadget {
     /* The removal attempts still to make in STATE_UNLOCK; each attempt lowers it, whether or not
      * a clump was removed. */
     /* 0x54 */ s32 m_pendingLocks;
-    /* 0x58 */ u8 m_comId; /* the owner's com id (fn_800C9E60); nothing here reads it */
+    /* 0x58 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId); nothing here reads it */
     /* Bit 0 is set when the door starts to open (STATE_OPENING) and cleared in STATE_OPENING once
      * fn_80160040(0) returns true; while it is set, every update plays sound 0xE019. The
      * constructor clears every bit and ReadOwner does not touch them. */

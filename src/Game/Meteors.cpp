@@ -246,8 +246,8 @@ void Meteors::Update(float dt) {
 }
 
 void Meteors::ReadOwner(SetAdapter *owner) {
-    fn_800C9F14(owner, &m_charInfo->m_position);
-    fn_800C9ED4(owner, &m_charInfo->m_rotation);
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
     UpdateModelMatrix();
     m_model->fn_80162EF4();
     m_model->fn_8016108C();
@@ -339,7 +339,7 @@ const char *MeteorsHolder::s_name = "MeteorsHolder";
 
 MeteorsHolder::MeteorsHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
 }
 
 MeteorsHolder::~MeteorsHolder() {}
@@ -354,7 +354,7 @@ void MeteorsHolder::Create(SetAdapter *owner) {
     MeteorsHolder *holder = new MeteorsHolder(TaskManager::Instance()->GetTaskRoot(11), owner);
 
     holder->CreateMeteors(owner);
-    fn_800C9AD4(owner);
+    owner->DeactivateUntilOutOfRange();
 }
 
 static GadgetParamInfo s_paramInfo[] = {
@@ -383,7 +383,7 @@ void MeteorsHolder::UpdateBody(float dt) {
 void MeteorsHolder::ResetFromOwner(SetAdapter *owner) {
     MeteorParams previous = m_params;
 
-    fn_800C9DBC(owner, &m_params, sizeof(m_params));
+    owner->GetParams(&m_params, sizeof(m_params));
     if (memcmp(&previous, &m_params, sizeof(m_params)) != 0) {
         CreateMeteors(owner);
     }
@@ -396,8 +396,8 @@ void MeteorsHolder::CreateMeteors(SetAdapter *owner) {
     Vector3 position;
     UnkRotation3 rotation;
 
-    fn_800C9F14(owner, &position);
-    fn_800C9ED4(owner, &rotation);
+    owner->GetPosition(&position);
+    owner->GetRotation(&rotation);
     UnkMeteorsParams_8021FCE4 params(m_params);
     m_meteors = boost::shared_ptr<Meteors>(new Meteors(this, position, rotation, params, 0));
 }
