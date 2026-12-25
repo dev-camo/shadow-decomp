@@ -1,9 +1,9 @@
 /* Player::Barrier (class name and Task base from RTTI at USA (GUPE8P) 0x80510B48) and its
- * 0x18-byte implementation object (Player::UnkBarrierObject_8033E5F8, placeholder name): manages
- * the player's normal/heat/magnet barriers and invincibility effect/timer. File name inferred
- * from Player::Barrier and sibling files PlayerBarrierHeatEffect.cpp and
- * PlayerBarrierMagnetEffect.cpp. Member and non-placeholder method names are inferred. Definitions
- * are in reverse address order (deferred inlining emits functions last-defined first). */
+ * 0x18-byte implementation object (Player::BarrierImpl, class name inferred): manages the player's
+ * normal/heat/magnet barriers and invincibility effect/timer. File name inferred from
+ * Player::Barrier and sibling files PlayerBarrierHeatEffect.cpp and PlayerBarrierMagnetEffect.cpp.
+ * Member, enum and method names are inferred. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/PlayerBarrier.h"
 #include "Game/fn_801D3838.h"
 #include "Game/EffectElement.h"
@@ -30,36 +30,43 @@ struct BarrierEffectEntry {
     Task *(*createTask)(Task *parent, const boost::shared_ptr<PlayerBase> &player);
 };
 
-/* Table indexed by barrier kind (0 = none, 1 = normal, 2 = heat, 3 = magnet); names inferred. */
+/* Table indexed by BarrierImpl::Kind (0 = none, 1 = normal, 2 = heat, 3 = magnet); names
+ * inferred. */
 static const BarrierEffectEntry s_barrierEntries[4] = {
     {-1, 0},
     {0x22E, 0},
-    {0x238, fn_8033FBA0},
-    {0x231, fn_8034064C},
+    {0x238, CreateBarrierHeatEffect},
+    {0x231, CreateBarrierMagnetEffect},
 };
 
 } // namespace
 
-/* The 0x18-byte implementation owned by Player::Barrier via boost::scoped_ptr (placeholder class
- * name; original name is unknown). Preconditions (unchecked in the bytes): m_player must be
- * non-null; when m_player->field_0x230 is non-null, m_player->field_0x23C must also be non-null
- * on effect-start paths (StartInvincibility and SetBarrierKind), and non-expired EffectElement
- * weak pointers in field_0x230->field_0x28[1..2] must remain live until lock(). Any non-null
- * m_barrierTask must stay live until EndBarrier() clears it on clear or replacement (destruction
- * clears m_barrierTask first). Sound manager / jingle audio must stay live across barrier
- * activation (AudioManager::Play) and invincibility jingle start/stop (fn_801D3888 / fn_801D3838,
- * including expiry in Update and teardown in ~UnkBarrierObject_8033E5F8). Heat/magnet task
- * creation inherits the preconditions of fn_8033FBA0 / fn_8034064C. */
-class UnkBarrierObject_8033E5F8 {
+/* The 0x18-byte implementation owned by Player::Barrier via boost::scoped_ptr (class name
+ * inferred). Preconditions (unchecked in the bytes): m_player must be non-null; when
+ * m_player->field_0x230 is non-null, m_player->field_0x23C must also be non-null on effect-start
+ * paths (StartInvincibility and SetBarrierKind), and non-expired EffectElement weak pointers in
+ * field_0x230->field_0x28[1..2] must remain live until lock(). Any non-null m_barrierTask must
+ * stay live until EndBarrier() clears it on clear or replacement (destruction clears m_barrierTask
+ * first). Sound manager / jingle audio must stay live across barrier activation
+ * (AudioManager::Play) and invincibility jingle start/stop (fn_801D3888 / fn_801D3838, including
+ * expiry in Update and teardown in ~BarrierImpl). Heat/magnet task creation inherits the
+ * preconditions of CreateBarrierHeatEffect / CreateBarrierMagnetEffect. */
+class BarrierImpl {
   public:
-    UnkBarrierObject_8033E5F8(const boost::shared_ptr<PlayerBase> &player);
-    ~UnkBarrierObject_8033E5F8();
+    /* Active barrier kinds, indexing s_barrierEntries (stored and passed as one byte in the PS2
+     * release SLUS-21261 at 0x646F6C and 0x646F90, so it is an enumeration; the item boxes and
+     * balloons in ItemBox.cpp and Balloon.cpp label them "Barrier", "Heatbarrier" and
+     * "Magnetbarrier"). */
+    enum Kind { KIND_NONE = 0, KIND_NORMAL = 1, KIND_HEAT = 2, KIND_MAGNET = 3 };
+
+    BarrierImpl(const boost::shared_ptr<PlayerBase> &player);
+    ~BarrierImpl();
 
     void Update(float dt);
     void HandleItem(Task *parent, int itemKind);
     void ClearBarrier();
     void ClearBarrierImmediate();
-    void SetBarrierKind(Task *parent, int kind);
+    void SetBarrierKind(Task *parent, Kind kind);
     void EndBarrier();
     void EndBarrierImmediate();
     void StartInvincibility();
@@ -68,27 +75,27 @@ class UnkBarrierObject_8033E5F8 {
     /* 0x00 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x08 */ Task *m_barrierTask;
     /* 0x0C */ UnkBitFlags_80014E04 m_flags;
-    /* 0x10 */ int m_barrierKind;
+    /* 0x10 */ Kind m_barrierKind;
     /* 0x14 */ float m_invincibleTimer;
 };
-CHECK_SIZEOF(UnkBarrierObject_8033E5F8, 0x18);
+CHECK_SIZEOF(BarrierImpl, 0x18);
 
-UnkBarrierObject_8033E5F8::UnkBarrierObject_8033E5F8(const boost::shared_ptr<PlayerBase> &player)
+BarrierImpl::BarrierImpl(const boost::shared_ptr<PlayerBase> &player)
     : m_player(player), m_flags() {
     m_barrierTask = 0;
-    m_barrierKind = 0;
+    m_barrierKind = KIND_NONE;
     m_invincibleTimer = 0.0f;
 }
 
 /* Clears m_barrierTask before EndBarrierImmediate() so destruction does not touch child tasks (the
  * Task tree owns and destroys them separately). */
-UnkBarrierObject_8033E5F8::~UnkBarrierObject_8033E5F8() {
+BarrierImpl::~BarrierImpl() {
     m_barrierTask = 0;
     EndBarrierImmediate();
     EndInvincibility();
 }
 
-void UnkBarrierObject_8033E5F8::Update(float dt) {
+void BarrierImpl::Update(float dt) {
     if (m_flags.Test(0)) {
         m_invincibleTimer -= dt;
         if (m_invincibleTimer <= 0.0f) {
@@ -116,16 +123,16 @@ void UnkBarrierObject_8033E5F8::Update(float dt) {
     }
 }
 
-void UnkBarrierObject_8033E5F8::HandleItem(Task *parent, int itemKind) {
+void BarrierImpl::HandleItem(Task *parent, int itemKind) {
     switch (itemKind) {
     case 1:
-        SetBarrierKind(parent, 1);
+        SetBarrierKind(parent, KIND_NORMAL);
         break;
     case 2:
-        SetBarrierKind(parent, 2);
+        SetBarrierKind(parent, KIND_HEAT);
         break;
     case 3:
-        SetBarrierKind(parent, 3);
+        SetBarrierKind(parent, KIND_MAGNET);
         break;
     case 4:
         StartInvincibility();
@@ -133,19 +140,19 @@ void UnkBarrierObject_8033E5F8::HandleItem(Task *parent, int itemKind) {
     }
 }
 
-void UnkBarrierObject_8033E5F8::ClearBarrier() {
+void BarrierImpl::ClearBarrier() {
     if (m_player->field_0xA8.Test(0x20)) {
         EndBarrier();
     }
 }
 
-void UnkBarrierObject_8033E5F8::ClearBarrierImmediate() {
+void BarrierImpl::ClearBarrierImmediate() {
     if (m_player->field_0xA8.Test(0x20)) {
         EndBarrierImmediate();
     }
 }
 
-void UnkBarrierObject_8033E5F8::SetBarrierKind(Task *parent, int kind) {
+void BarrierImpl::SetBarrierKind(Task *parent, Kind kind) {
     if (m_player->field_0x230 == 0) {
         return;
     }
@@ -175,7 +182,7 @@ void UnkBarrierObject_8033E5F8::SetBarrierKind(Task *parent, int kind) {
     AudioManager::Instance()->Play(0xE01E, 0, 0);
 }
 
-void UnkBarrierObject_8033E5F8::EndBarrier() {
+void BarrierImpl::EndBarrier() {
     if (m_player->field_0x230 != 0) {
         boost::weak_ptr< ::Effect::System::EffectElement> &effect =
             m_player->field_0x230->field_0x28[1];
@@ -190,10 +197,10 @@ void UnkBarrierObject_8033E5F8::EndBarrier() {
     }
 
     m_player->field_0xA8.Reset(0x20);
-    m_barrierKind = 0;
+    m_barrierKind = KIND_NONE;
 }
 
-void UnkBarrierObject_8033E5F8::EndBarrierImmediate() {
+void BarrierImpl::EndBarrierImmediate() {
     if (m_player->field_0x230 != 0) {
         boost::weak_ptr< ::Effect::System::EffectElement> &effect =
             m_player->field_0x230->field_0x28[1];
@@ -204,7 +211,7 @@ void UnkBarrierObject_8033E5F8::EndBarrierImmediate() {
     EndBarrier();
 }
 
-void UnkBarrierObject_8033E5F8::StartInvincibility() {
+void BarrierImpl::StartInvincibility() {
     if (m_player->field_0x230 != 0 && !m_flags.Test(0)) {
         m_flags.Set(0);
         m_player->fn_8007939C(true);
@@ -224,7 +231,7 @@ void UnkBarrierObject_8033E5F8::StartInvincibility() {
     m_invincibleTimer = 15.0f;
 }
 
-void UnkBarrierObject_8033E5F8::EndInvincibility() {
+void BarrierImpl::EndInvincibility() {
     if (m_player->field_0x230 != 0 && !m_player->field_0x230->field_0x28[2].expired()) {
         m_player->field_0x230->field_0x28[2].lock()->SetFlags(
             ::Effect::System::ELEMENT_STOP_REQUESTED);
@@ -241,26 +248,26 @@ void UnkBarrierObject_8033E5F8::EndInvincibility() {
 }
 
 Barrier::Barrier(Task *parent, const boost::shared_ptr<PlayerBase> &player)
-    : Task(parent), field_0x28(new UnkBarrierObject_8033E5F8(player)) {
+    : Task(parent), m_impl(new BarrierImpl(player)) {
     m_name = "Barrier";
 }
 
 Barrier::~Barrier() {}
 
 void Barrier::Update(float dt) {
-    field_0x28->Update(dt);
+    m_impl->Update(dt);
 }
 
-void Barrier::fn_8033DD04(int arg0) {
-    field_0x28->HandleItem(this, arg0);
+void Barrier::HandleItem(int itemKind) {
+    m_impl->HandleItem(this, itemKind);
 }
 
-void Barrier::fn_8033DCE0() {
-    field_0x28->ClearBarrier();
+void Barrier::ClearBarrier() {
+    m_impl->ClearBarrier();
 }
 
-void Barrier::fn_8033DCBC() {
-    field_0x28->ClearBarrierImmediate();
+void Barrier::ClearBarrierImmediate() {
+    m_impl->ClearBarrierImmediate();
 }
 
 } // namespace Player
