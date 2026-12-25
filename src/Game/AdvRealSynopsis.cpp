@@ -409,10 +409,10 @@ struct Node {
     /* 0x04 */ float y;
     /* The distance to the previous line at which this one starts moving. */
     /* 0x08 */ float spacing;
-    /* 0x0C */ int line;    /* the text id */
-    /* 0x10 */ int pattern; /* the "bg" pattern while this line is in view */
+    /* 0x0C */ s32 line;    /* the text id */
+    /* 0x10 */ s32 pattern; /* the "bg" pattern while this line is in view */
     /* 0x14 */ float alpha;
-    /* 0x18 */ int voice; /* cleared once the voice has played */
+    /* 0x18 */ s32 voice; /* cleared once the voice has played */
     /* 0x1C */ float duration;
     /* 0x20 */ Node *next;
     /* 0x24 */ Node *prev;
@@ -782,12 +782,7 @@ void Phase::phaseImpl::fn_80340DA4() {
     if (m_voiceTimer < 0.0f) {
         for (node = m_head; node != NULL; node = node->next) {
             if (node->voice > 0) {
-                /* Matching workaround: the game gets the sound manager before it loads the voice
-                 * for the call (USA 0x80340EAC); with the Instance() call written as the
-                 * argument, GC/2.7 loads the voice first and keeps it in a saved register. Revisit
-                 * if fn_801D51A0 turns out to be a member function. */
-                UnkSoundManager_80053164 *sound = UnkSoundManagerSingleton_80053164::Instance();
-                fn_801D51A0(sound, node->voice, -1, -1);
+                fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), node->voice, -1, -1);
                 m_voiceTimer = 0.5f + node->duration;
                 node->voice = 0;
                 break;

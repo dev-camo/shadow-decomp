@@ -67,9 +67,9 @@ class NowLoading : public Task {
     /* REQUEST_SHOW and REQUEST_HIDE. */
     /* 0x2C */ u32 m_requests;
     /* The stage that fn_802BEBE0 requested, or -1 (name inferred). */
-    /* 0x30 */ int m_stage;
+    /* 0x30 */ s32 m_stage;
     /* The stage that the thread shows (name inferred). */
-    /* 0x34 */ int m_shownStage;
+    /* 0x34 */ s32 m_shownStage;
 };
 CHECK_SIZEOF(NowLoading, 0x38);
 
