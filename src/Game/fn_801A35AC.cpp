@@ -1,12 +1,12 @@
 /* Model wrapper and items; original class and filename unknown. */
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_80015A7C.h"
-#include "Game/fn_80038198.h"
+#include "Game/ClumpUtility.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_8003A840.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/fn_80038E84.h"
 
 Unk801A35ACItem::Unk801A35ACItem()
     : m_clump(0), m_frame(0), field_0x8(0), field_0xC(0.0f), field_0x10(WORLD_OL),
@@ -35,7 +35,7 @@ void Unk801A35ACItem::fn_801A4298(int resourceKey, int index) {
                 }
                 SetClumpWorld(world, m_clump);
                 m_materialParam.lightNum = 8;
-                fn_80038198(m_clump, &m_materialParam);
+                SetClumpMaterialParam(m_clump, &m_materialParam);
             }
         }
     }
@@ -136,7 +136,9 @@ void Unk801A35AC::fn_801A3CE4(int resourceKey, const Unk801A35ACDescriptor &desc
         int parentFrameId = entries[i].m_parentFrameId;
         if (parentFrameId >= 0) {
             RwFrame *frame =
-                m_items[0].GetFrame() != 0 ? fn_80038E84(m_items[0].GetFrame(), parentFrameId) : 0;
+                m_items[0].GetFrame() != 0
+                    ? nRenderWare::SearchFrameFromFrameID(m_items[0].GetFrame(), parentFrameId)
+                    : 0;
             if (frame != 0) {
                 m_items[i].AttachTo(frame);
             }
@@ -234,7 +236,7 @@ RwFrame *Unk801A35AC::fn_801A3750() {
 RwFrame *Unk801A35AC::fn_801A3704(int id) {
     if (m_count > 0) {
         if (m_items[0].GetFrame() != 0) {
-            return fn_80038E84(m_items[0].GetFrame(), id);
+            return nRenderWare::SearchFrameFromFrameID(m_items[0].GetFrame(), id);
         }
         return 0;
     }

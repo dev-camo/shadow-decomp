@@ -17,8 +17,7 @@
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_80037A80.h"
-#include "Game/fn_80038198.h"
+#include "Game/ClumpUtility.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "rw/rpworld.h"
@@ -96,12 +95,12 @@ GiMissionTargetImpl::GiMissionTargetImpl(int mission, int upsideDown) {
         m_model = RpClumpClone(source);
         if (m_model != 0) {
             m_frame = static_cast<RwFrame *>(m_model->object.parent);
-            fn_80038B18(m_model);
+            objRpClumpForAllGeometrysToIgnoreLights(m_model);
             m_materialParam = new MaterialParam;
             if (m_materialParam != 0) {
                 m_materialParam->SetAlpha(0.8f);
                 m_materialParam->ResetFactors();
-                fn_80038198(m_model, m_materialParam);
+                SetClumpMaterialParam(m_model, m_materialParam);
             }
         }
     }

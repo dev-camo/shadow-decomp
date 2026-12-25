@@ -4,7 +4,7 @@
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_80169350.h"
 #include "boost/scoped_array.hpp"
 #include "rw/rwcore.h"
@@ -56,13 +56,13 @@ class Unk801A35ACItem {
     /* Set (Show) or clear (Hide) the render flag of the clump's atomics. */
     void Show() {
         if (m_clump != 0) {
-            fn_80038F94(m_clump);
+            objRpClumpForAllAtomicsToRender(m_clump);
         }
     }
 
     void Hide() {
         if (m_clump != 0) {
-            fn_80038FC0(m_clump);
+            objRpClumpForAllAtomicsToHide(m_clump);
         }
     }
 

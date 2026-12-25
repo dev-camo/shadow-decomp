@@ -72,10 +72,10 @@ class WeaponModel {
     /* The functions below pass their arguments on to the object's function named in each comment
      * (behaviour from their bodies; purposes inferred where stated). */
 
-    /* fn_80063F94, with parameters, which it passes to fn_80038198 for each part's clump; the
-     * callback that reaches (fn_800381C4) tests parameters for null before it reads the float at
-     * 0x28. Vehicle::AirSaucer::SetMaterialParam passes its own parameter on, and EnemyWeapon's
-     * kind setter passes the parameters it holds (USA (GUPE8P) 0x801AB7C4). */
+    /* fn_80063F94, with parameters, which it passes to SetClumpMaterialParam for each part's clump;
+     * the callback that reaches (SetAtomicMaterialParam) tests parameters for null before it reads
+     * the float at 0x28. Vehicle::AirSaucer::SetMaterialParam passes its own parameter on, and
+     * EnemyWeapon's kind setter passes the parameters it holds (USA (GUPE8P) 0x801AB7C4). */
     void SetMaterialParam(const MaterialParam *parameters);
     /* fn_80063FFC; Weapon::WeaponBase's fn_8005CF64 calls it. */
     void fn_80063130();

@@ -6,8 +6,8 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/fn_80038198.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_8040_vector_types.h"
@@ -19,8 +19,9 @@ namespace Shadow {
 
 /* Eyelid blink animation subobject owned by UnkMotionEyeImpl_800B623C (0x2C bytes; placeholder
  * name, 0x800B6550 constructs it). Loads up to 5 eyelid clumps from resources.field_0x30[0..4],
- * clones and registers each in its RenderWare world (initially hidden via fn_80038FC0), and cycles
- * frames 0 -> 4 -> 0 every 0.025 s after a 2.0 s open wait when mode is 0 and not hidden. */
+ * clones and registers each in its RenderWare world (initially hidden via
+ * objRpClumpForAllAtomicsToHide), and cycles frames 0 -> 4 -> 0 every 0.025 s after a 2.0 s open
+ * wait when mode is 0 and not hidden. */
 class UnkMotionEyeBlink_800B6550 {
   public:
     UnkMotionEyeBlink_800B6550(const boost::shared_ptr<PlayerBase> &owner,
@@ -43,14 +44,14 @@ class UnkMotionEyeBlink_800B6550 {
 
     void Hide() {
         if (m_clumps[m_frame] != 0) {
-            fn_80038FC0(m_clumps[m_frame]);
+            objRpClumpForAllAtomicsToHide(m_clumps[m_frame]);
         }
         m_hidden = true;
     }
 
     void Show() {
         if (m_clumps[m_frame] != 0) {
-            fn_80038F94(m_clumps[m_frame]);
+            objRpClumpForAllAtomicsToRender(m_clumps[m_frame]);
         }
         m_hidden = false;
     }
@@ -124,8 +125,8 @@ UnkMotionEyeBlink_800B6550::UnkMotionEyeBlink_800B6550(const boost::shared_ptr<P
             if (world != 0) {
                 SetClumpWorld(world, m_clumps[i]);
             }
-            fn_80038FC0(m_clumps[i]);
-            fn_80038198(m_clumps[i], parameters);
+            objRpClumpForAllAtomicsToHide(m_clumps[i]);
+            SetClumpMaterialParam(m_clumps[i], parameters);
         }
     }
 }
@@ -165,11 +166,11 @@ void UnkMotionEyeBlink_800B6550::Update(float dt) {
             }
             if (m_frame != nextFrame) {
                 if (m_clumps[m_frame] != 0) {
-                    fn_80038FC0(m_clumps[m_frame]);
+                    objRpClumpForAllAtomicsToHide(m_clumps[m_frame]);
                 }
                 m_frame = nextFrame;
                 if (m_clumps[m_frame] != 0) {
-                    fn_80038F94(m_clumps[m_frame]);
+                    objRpClumpForAllAtomicsToRender(m_clumps[m_frame]);
                 }
             }
         }
@@ -268,7 +269,7 @@ void UnkMotionEyeImpl_800B623C::LoadResources() {
         for (i = 0; i < 2; i++) {
             if (m_eyeClumps[i] != 0) {
                 m_eyeClumps[i] = RpClumpClone(m_eyeClumps[i]);
-                fn_80038198(m_eyeClumps[i], motion->GetMaterialParam());
+                SetClumpMaterialParam(m_eyeClumps[i], motion->GetMaterialParam());
             }
         }
     }

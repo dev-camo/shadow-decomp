@@ -18,8 +18,8 @@
 #include "Game/fn_80015B60.h"
 #include "Game/MaterialParam.h"
 #include "Game/fn_8003A840.h"
-#include "Game/fn_80038198.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
+#include "Game/UpdateClumpUVAnim.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_80411714_resource_groups.h"
@@ -169,8 +169,8 @@ CHECK_SIZEOF(VehicleModel::Impl::Frame, 0x34);
 CHECK_SIZEOF(VehicleModel::Impl, 0x6C);
 
 /* The resource offset is computed only when the descriptor has commands, and m_blend only by the
- * first SetMotion; the clumps get the address of m_materialParam (fn_80038198), so it must live as
- * long as they do. */
+ * first SetMotion; the clumps get the address of m_materialParam (SetClumpMaterialParam), so it
+ * must live as long as they do. */
 VehicleModel::Impl::Impl(Vehicle::TVehicleBase *owner, int resourceKey,
                          const UnkModelDesc_804CD5E4 *desc)
     : m_parts(), m_frames(), m_owner(owner) {
@@ -183,7 +183,7 @@ VehicleModel::Impl::Impl(Vehicle::TVehicleBase *owner, int resourceKey,
     m_sourceMaterialParam = 0;
     for (int i = 0; i < m_partCount; i++) {
         if (m_parts[i].clump != 0) {
-            fn_80038198(m_parts[i].clump, &m_materialParam);
+            SetClumpMaterialParam(m_parts[i].clump, &m_materialParam);
         }
     }
     m_commands = desc->field_0x10;
@@ -253,7 +253,7 @@ void VehicleModel::Impl::Update(float dt) {
             RwFrameUpdateObjects(root);
         }
         if (part.clump != 0) {
-            fn_80039B94(part.clump, dt, -1.0f);
+            UpdateClumpUVAnim(part.clump, dt, -1.0f);
         }
     }
     UpdateFrames();
@@ -314,7 +314,7 @@ void VehicleModel::Impl::fn_8022FC24() {
     if (!m_flags.Test(0)) {
         for (int i = 0; i < m_partCount; i++) {
             if (m_parts[i].clump != 0) {
-                fn_80038FC0(m_parts[i].clump);
+                objRpClumpForAllAtomicsToHide(m_parts[i].clump);
             }
         }
         m_flags.Set(0);
@@ -325,7 +325,7 @@ void VehicleModel::Impl::fn_8022FBA4() {
     if (m_flags.Test(0)) {
         for (int i = 0; i < m_partCount; i++) {
             if (m_parts[i].clump != 0) {
-                fn_80038F94(m_parts[i].clump);
+                objRpClumpForAllAtomicsToRender(m_parts[i].clump);
             }
         }
         m_flags.Reset(0);
@@ -439,11 +439,11 @@ void VehicleModel::Impl::CreateParts(int resourceKey, const UnkModelDesc_804CD5E
         RpClump *source = static_cast<RpClump *>(resources->GetData(resourceKey, group.field_0x04));
         if (source != 0) {
             part.clump = RpClumpClone(source);
-            fn_80038C84(part.clump);
+            objClumpHierarchyAttach(part.clump);
             int worldIndex = fn_80169350(fn_80169364(part.clump));
             SetClumpWorld(worlds->GetWorld(worldIndex), part.clump);
             if (group.field_0x00 >= 0) {
-                part.frame = fn_80038D24(m_parts[0].clump, group.field_0x00);
+                part.frame = objClumpGetFrameFromNodeID(m_parts[0].clump, group.field_0x00);
             }
             if (part.frame == 0) {
                 part.frame = m_frame;
@@ -511,7 +511,7 @@ void VehicleModel::Impl::CreateFrames(const UnkModelDesc_804CD5E4 *desc) {
     m_frames.reset(new Frame[m_frameCount]);
     if (m_frameCount > 0) {
         for (int i = 0; i < m_frameCount; i++) {
-            m_frames[i].frame = fn_80038D24(m_parts[0].clump, desc->nodeIds[i]);
+            m_frames[i].frame = objClumpGetFrameFromNodeID(m_parts[0].clump, desc->nodeIds[i]);
         }
     }
 }

@@ -11,7 +11,7 @@
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkTable_8040E61C.h"
 #include "Game/UnkVertexFormats_800144C8.h"
-#include "Game/fn_8003815C.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_80410630_pack.h"
 #include "Game/fn_80411714_resource_groups.h"
@@ -381,7 +381,7 @@ bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
             RwTexDictionary *textures = fn_8004BF40(file, index, NULL, NULL);
             if (textures != NULL) {
                 RwTexDictionarySetCurrent(textures);
-                fn_80038B58(textures, 6);
+                objChangeTextureFilterMode(textures, rwFILTERLINEARMIPLINEAR);
                 strncpy(field_0x14[i].name, entry->name, sizeof(field_0x14[i].name) - 1);
                 field_0x14[i].data = textures;
                 field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_TXD;
@@ -421,12 +421,12 @@ bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
             }
             UnkVertexFormatsSingleton_800144C8::Instance()->AttachToClump(
                 static_cast<RpClump *>(field_0x14[i].data), 0);
-            fn_8003815C(static_cast<RpClump *>(field_0x14[i].data));
+            ReduceClumpEnvMapCoefficients(static_cast<RpClump *>(field_0x14[i].data));
         } else if (HasExtension(entry->name, ".RP2")) {
             field_0x14[i].data = fn_8004BB24(file, index, NULL, NULL);
             field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_DFF;
             field_0x14[i].size = entry->field_0x2C;
-            fn_8003815C(static_cast<RpClump *>(field_0x14[i].data));
+            ReduceClumpEnvMapCoefficients(static_cast<RpClump *>(field_0x14[i].data));
         } else if (HasExtension(entry->name, ".BON")) {
             field_0x14[i].data = fn_8004C358(file, index, NULL, NULL);
             field_0x14[i].type = UnkResourceOneFileReqRecord::TYPE_BON_BOP;

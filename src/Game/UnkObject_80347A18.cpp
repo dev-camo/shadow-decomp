@@ -15,8 +15,7 @@
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80015D68.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_80038198.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_80169350.h"
@@ -247,7 +246,7 @@ UnkObject_8034808C::UnkObject_8034808C(Vehicle::TVehicleBase *vehicle, Matrix34 
     if (m_model != 0) {
         RpClump *clump = m_model->fn_8027E4D8();
         if (clump != 0) {
-            fn_80038198(clump, &m_materialParam);
+            SetClumpMaterialParam(clump, &m_materialParam);
         }
     }
 }
@@ -321,7 +320,7 @@ void UnkObject_8034808C::Hide() {
     if (m_model != 0) {
         RpClump *clump = m_model->fn_8027E4D8();
         if (clump != 0) {
-            fn_80038FC0(clump);
+            objRpClumpForAllAtomicsToHide(clump);
         }
     }
     m_flags.Set(2);
@@ -335,7 +334,7 @@ void UnkObject_8034808C::Show() {
     if (m_model != 0) {
         RpClump *clump = m_model->fn_8027E4D8();
         if (clump != 0) {
-            fn_80038F94(clump);
+            objRpClumpForAllAtomicsToRender(clump);
         }
     }
     m_flags.Reset(2);
@@ -350,7 +349,7 @@ void UnkObject_8034808C::Load() {
     RpClump *clump = static_cast<RpClump *>(manager->GetData(RESOURCE_VEHICLE, 0x18));
     if (m_motion != 0 && clump != 0) {
         clump = RpClumpClone(clump);
-        fn_80038C84(clump);
+        objClumpHierarchyAttach(clump);
         int index = fn_80169350(fn_80169364(clump));
         SetClumpWorld(worlds->GetWorld(index), clump);
         m_model = new Unk80015A7C(clump, m_motion);

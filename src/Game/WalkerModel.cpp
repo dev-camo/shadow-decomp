@@ -127,11 +127,11 @@ class WalkerModelImpl {
     /* Requests a stop on each of the two frame effects that is still live and forgets it. */
     void StopEffects();
 
-    /* Flag 0 records that the model is hidden. ShowModel (name inferred): when the flag is set,
-     * the model's fn_8022EC6C sets bit 0x4 (rpATOMICRENDER) on each atomic of its clumps that
-     * does not have bit 0x8 set (USA (GUPE8P) 0x8003927C), then the flag is reset. HideModel (name
-     * inferred): when the flag is clear, fn_8022EC90 clears that bit on the same atomics (USA
-     * 0x8003938C), then the flag is set. Neither changes the motion. */
+    /* Flag 0 records that the model is hidden. ShowModel (name inferred): when the flag is set, the
+     * model's fn_8022EC6C sets the render flag of its clumps' atomics
+     * (objRpClumpForAllAtomicsToRender), then the flag is reset. HideModel (name inferred): when
+     * the flag is clear, fn_8022EC90 clears it (objRpClumpForAllAtomicsToHide), then the flag is
+     * set. Neither changes the motion. */
     void ShowModel() {
         if (m_flags.Test(0)) {
             m_model->fn_8022EC6C();

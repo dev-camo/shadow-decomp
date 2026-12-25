@@ -233,7 +233,7 @@ class SlotSwitch {
     void StopAt(SlotMark mark);
     /* Turns the reel and moves the model, the probe and the target with it. Both matrix lookups
      * must succeed: GetNodeMatrix's and the model's fn_802CD560 (both through fn_801A46E4, which
-     * can return null) are used without a check. fn_80039B94 accepts a null clump. */
+     * can return null) are used without a check. UpdateClumpUVAnim accepts a null clump. */
     void Update();
     /* The matrix of this switch's node on the boss model (inline; defined in the source file). */
     Matrix34 *GetNodeMatrix();

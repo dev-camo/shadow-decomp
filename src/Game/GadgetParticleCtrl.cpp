@@ -4,7 +4,7 @@
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetStageData.h"
 #include "rw/rpusrdat.h"
@@ -69,7 +69,7 @@ static RpAtomic *fn_80167944(RpAtomic *atomic, void *data) {
             if (!incomplete) {
                 if (!(entry.flag & 2)) {
                     RwUInt32 flags = RpAtomicGetFlags(atomic) & ~rpATOMICRENDER;
-                    flags |= lbl_805F1A88;
+                    flags |= g_atomicFlagRenderLocked;
                     RpAtomicSetFlags(atomic, flags);
                 }
                 RwFrame *frame = RpAtomicGetFrame(atomic);

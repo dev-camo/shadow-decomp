@@ -1,16 +1,14 @@
-/* Clump, material and texture helpers: material colour and parameter render callbacks with their
- * installers, scaling of environment map coefficients, texture filter modes, animation hierarchy
- * and frame searches, atomic visibility by frame or bone, an atomic iterator and material colours
- * (USA (GUPE8P) 0x80038120..0x80039528; original file name unknown). Definitions are in reverse
+/* Functions for the clumps, frames and textures of the game's models (USA (GUPE8P)
+ * 0x80038120..0x80039528; file name inferred). An unstripped PS2 binary of Sonic Heroes has most of
+ * them: the names that begin with obj, SearchFrameFromFrameID with its callback,
+ * GetChildFrameHierarchy, pSkipAtomic and pSkipFrame are from there, unless a comment here or in
+ * the header says that a name is inferred. All other names are inferred. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/RpAtomicMCC.h"
 #include "Game/CLIGHT.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_80037A80.h"
-#include "Game/fn_8003815C.h"
-#include "Game/fn_80038198.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
 #include "rw/rphanim.h"
 #include "rw/rpmatfx.h"
 #include "rw/rpskin.h"
@@ -20,35 +18,37 @@
 #include <cstddef>
 #include <cstdint>
 
-const int lbl_805F1A88 = 0x8;
+const int g_atomicFlagRenderLocked = 0x8;
 
 /* Placed in this file by inference: the unit's only read-only data lies between the data of
  * Game/CharaColliBase.cpp and Game/BitTable.cpp, and this file's colour callbacks are the ones that
  * leave negative components unchanged. */
 const RwRGBAReal g_defaultColor = {-1.0f, -1.0f, -1.0f, -1.0f};
 
-/* The atomic after which fn_80039398 looks for the next one. */
-static RpAtomic *s_currentAtomic;
-/* The frame after which fn_80039140 looks for the next child. */
-static RwFrame *s_currentFrame;
-/* The bone index that fn_80039178 and fn_80039288 look for. */
+/* The atomic after which objCallbackGetAtomic looks for the next one. */
+static RpAtomic *pSkipAtomic;
+/* The frame after which objCallbackGetFrame looks for the next child. */
+static RwFrame *pSkipFrame;
+/* The bone index that objRpAtomicCallbackSetAtomicFlagToHide2 and
+ * objRpAtomicCallbackSetAtomicFlagToRender2 look for. Sonic Heroes, where only the first of them
+ * exists, calls its variable idBoneToHide; this name is inferred. */
 static RwUInt8 s_boneIndex;
-/* The environment map coefficient that fn_80038620 saves for fn_800385B8, -1.0f when none. */
+/* The environment map coefficient that ApplyMaterialParamWithEnvMap saves for
+ * RestoreMaterialWithEnvMap, -1.0f when none. */
 static RwReal s_envMapCoefficient;
-/* The number of material colours that fn_800389A4 has saved and fn_80038950 has restored. */
+/* The number of material colours that SaveMaterialColor has saved and RestoreMaterialColor has
+ * restored. */
 static RwUInt32 s_savedColorCount;
-/* The factor that fn_80039078 applies to the environment map coefficients. */
+/* The factor that ScaleEnvMapCoefficient applies to the environment map coefficients. */
 static RwReal s_envMapScale;
 
 /* The material colours that the colour render callbacks change, saved for after the drawing. */
 static RwRGBA s_savedColors[16];
 
-static RwFrame *fn_80039140(RwFrame *frame, void *data);
-
 /* Sets the components of the material colour whose value in *data is not negative, scaled from
  * 0..1 to 0..255. Values above 1 are not clamped: each byte keeps the low 8 bits of the 32-bit
  * integer, which assumes that the scaled value fits in an RwInt32. */
-static RpMaterial *fn_80039438(RpMaterial *material, void *data) {
+static RpMaterial *objRpMaterialCallbackToChangeMaterialColor(RpMaterial *material, void *data) {
     const RwRGBAReal *color = static_cast<const RwRGBAReal *>(data);
     if (color == NULL) {
         return material;
@@ -70,64 +70,49 @@ static RpMaterial *fn_80039438(RpMaterial *material, void *data) {
     return material;
 }
 
-/* Sets the colours of the atomic's materials (fn_80039438) and makes its geometry modulate them.
- * The geometry is not checked. */
-static RpAtomic *fn_800393E4(RpAtomic *atomic, void *data) {
+/* Sets the colours of the atomic's materials (objRpMaterialCallbackToChangeMaterialColor) and makes
+ * its geometry modulate them. The geometry is not checked. */
+static RpAtomic *objRpAtomicForAllMaterialsToChangeMaterialColor(RpAtomic *atomic, void *data) {
     RpGeometry *geometry = atomic->geometry;
-    RpGeometryForAllMaterials(geometry, fn_80039438, data);
+    RpGeometryForAllMaterials(geometry, objRpMaterialCallbackToChangeMaterialColor, data);
     geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
     return atomic;
 }
 
 /* Makes the atomic's geometry modulate the material colours. The geometry is not checked. */
-static RpAtomic *fn_800393D0(RpAtomic *atomic, void *data) {
+static RpAtomic *objRpAtomicCallbackSetGeometryFlagToModulateMaterialColor(RpAtomic *atomic,
+                                                                           void *data) {
     atomic->geometry->flags |= rpGEOMETRYMODULATEMATERIALCOLOR;
     return atomic;
 }
 
-/* Stores in *data the atomic after s_currentAtomic, or the first one when s_currentAtomic is
- * NULL. */
-static RpAtomic *fn_80039398(RpAtomic *atomic, void *data) {
+/* Stores in *data the atomic after pSkipAtomic, or the first one when pSkipAtomic is NULL. */
+static RpAtomic *objCallbackGetAtomic(RpAtomic *atomic, void *data) {
     RpAtomic **next = static_cast<RpAtomic **>(data);
     if (*next != NULL) {
         return atomic;
     }
-    if (s_currentAtomic == atomic) {
-        s_currentAtomic = NULL;
-    } else if (s_currentAtomic == NULL) {
+    if (pSkipAtomic == atomic) {
+        pSkipAtomic = NULL;
+    } else if (pSkipAtomic == NULL) {
         *next = atomic;
-        s_currentAtomic = atomic;
+        pSkipAtomic = atomic;
     }
     return atomic;
 }
 
-/* Clears the render flag of the atomic unless it has the flag lbl_805F1A88. */
-static RpAtomic *fn_80039380(RpAtomic *atomic, void *data) {
-    if (!(RpAtomicGetFlags(atomic) & lbl_805F1A88)) {
+/* Clears the render flag of the atomic unless it has the flag g_atomicFlagRenderLocked. */
+static RpAtomic *objRpAtomicCallbackSetAtomicFlagToHide(RpAtomic *atomic, void *data) {
+    if (!(RpAtomicGetFlags(atomic) & g_atomicFlagRenderLocked)) {
         RpAtomicSetFlags(atomic, RpAtomicGetFlags(atomic) & ~rpATOMICRENDER);
     }
     return atomic;
 }
 
-/* Returns the child of frame that follows child, the first child when child is null, or null when
- * child is the last child of frame or not one of its children (the frame counterpart of
- * fn_80038FEC; inline function and name inferred). So the callbacks below change the render flag
- * of an atomic without a frame whenever frame has a child.
- * Matching workaround: an inline function. fn_80039178 and fn_80039288 test its result in one
- * condition with the comparison of the two frames; written out in the callbacks, as an early
- * return, an else-if chain or a flag, the search gets a return path of its own and the callbacks
- * grow by 8 to 20 bytes. Revisit when the original helper is identified. */
-static inline RwFrame *GetNextChild(RwFrame *frame, RwFrame *child) {
-    RwFrame *next = NULL;
-    s_currentFrame = child;
-    RwFrameForAllChildren(frame, fn_80039140, &next);
-    return next;
-}
-
 /* Clears the render flag of a skinned atomic when a vertex uses the bone s_boneIndex, and of
  * another atomic when its frame is data or a child of data that has a later sibling. The atomic
  * must have a geometry (not checked). */
-static RpAtomic *fn_80039288(RpAtomic *atomic, void *data) {
+static RpAtomic *objRpAtomicCallbackSetAtomicFlagToHide2(RpAtomic *atomic, void *data) {
     RwFrame *frame = static_cast<RwFrame *>(data);
     RwFrame *atomicFrame = RpAtomicGetFrame(atomic);
     RpGeometry *geometry = atomic->geometry;
@@ -152,15 +137,15 @@ static RpAtomic *fn_80039288(RpAtomic *atomic, void *data) {
                 }
             }
         }
-    } else if (frame == atomicFrame || GetNextChild(frame, atomicFrame) != NULL) {
+    } else if (frame == atomicFrame || objRwFrameGetChildFrame(frame, atomicFrame) != NULL) {
         RpAtomicSetFlags(atomic, RpAtomicGetFlags(atomic) & ~rpATOMICRENDER);
     }
     return atomic;
 }
 
-/* Sets the render flag of the atomic unless it has the flag lbl_805F1A88. */
-static RpAtomic *fn_80039270(RpAtomic *atomic, void *data) {
-    if (!(RpAtomicGetFlags(atomic) & lbl_805F1A88)) {
+/* Sets the render flag of the atomic unless it has the flag g_atomicFlagRenderLocked. */
+static RpAtomic *objRpAtomicCallbackSetAtomicFlagToRender(RpAtomic *atomic, void *data) {
+    if (!(RpAtomicGetFlags(atomic) & g_atomicFlagRenderLocked)) {
         RpAtomicSetFlags(atomic, RpAtomicGetFlags(atomic) | rpATOMICRENDER);
     }
     return atomic;
@@ -168,8 +153,9 @@ static RpAtomic *fn_80039270(RpAtomic *atomic, void *data) {
 
 /* Sets the render flag of a skinned atomic when a vertex uses the bone s_boneIndex, and of
  * another atomic when its frame is data or a child of data that has a later sibling. The atomic
- * must have a geometry (not checked). */
-static RpAtomic *fn_80039178(RpAtomic *atomic, void *data) {
+ * must have a geometry (not checked). The name is inferred: Sonic Heroes has only the function
+ * that hides. */
+static RpAtomic *objRpAtomicCallbackSetAtomicFlagToRender2(RpAtomic *atomic, void *data) {
     RwFrame *frame = static_cast<RwFrame *>(data);
     RwFrame *atomicFrame = RpAtomicGetFrame(atomic);
     RpGeometry *geometry = atomic->geometry;
@@ -194,39 +180,45 @@ static RpAtomic *fn_80039178(RpAtomic *atomic, void *data) {
                 }
             }
         }
-    } else if (frame == atomicFrame || GetNextChild(frame, atomicFrame) != NULL) {
+    } else if (frame == atomicFrame || objRwFrameGetChildFrame(frame, atomicFrame) != NULL) {
         RpAtomicSetFlags(atomic, RpAtomicGetFlags(atomic) | rpATOMICRENDER);
     }
     return atomic;
 }
 
-/* Stores in *data the child after s_currentFrame, or the first one when s_currentFrame is
- * NULL. */
-static RwFrame *fn_80039140(RwFrame *frame, void *data) {
+/* Stores in *data the child after pSkipFrame, or the first one when pSkipFrame is NULL. */
+static RwFrame *objCallbackGetFrame(RwFrame *frame, void *data) {
     RwFrame **next = static_cast<RwFrame **>(data);
     if (*next != NULL) {
         return frame;
     }
-    if (s_currentFrame == frame) {
-        s_currentFrame = NULL;
-    } else if (s_currentFrame == NULL) {
+    if (pSkipFrame == frame) {
+        pSkipFrame = NULL;
+    } else if (pSkipFrame == NULL) {
         *next = frame;
-        s_currentFrame = frame;
+        pSkipFrame = frame;
     }
     return frame;
 }
 
-extern "C" void fn_80039114(RpClump *clump, const RwRGBAReal *color) {
-    RpClumpForAllAtomics(clump, fn_800393E4, const_cast<RwRGBAReal *>(color));
+RwFrame *objRwFrameGetChildFrame(RwFrame *frame, RwFrame *child) {
+    RwFrame *next = NULL;
+    pSkipFrame = child;
+    RwFrameForAllChildren(frame, objCallbackGetFrame, &next);
+    return next;
 }
 
-extern "C" void fn_800390E8(RpClump *clump) {
-    RpClumpForAllAtomics(clump, fn_800393D0, NULL);
+void objRpClumpForAllMaterialsToChangeMaterialColor(RpClump *clump, RwRGBAReal *color) {
+    RpClumpForAllAtomics(clump, objRpAtomicForAllMaterialsToChangeMaterialColor, color);
+}
+
+void objRpClumpForAllGeometrysToModulateMaterialColor(RpClump *clump) {
+    RpClumpForAllAtomics(clump, objRpAtomicCallbackSetGeometryFlagToModulateMaterialColor, NULL);
 }
 
 /* Multiplies the environment map coefficient of the material by s_envMapScale and clamps it to
  * 0..1. */
-static RpMaterial *fn_80039078(RpMaterial *material, void *data) {
+static RpMaterial *ScaleEnvMapCoefficient(RpMaterial *material, void *data) {
     if (RpMatFXMaterialGetEffects(material) == rpMATFXEFFECTENVMAP) {
         RwReal coefficient = s_envMapScale * RpMatFXMaterialGetEnvMapCoefficient(material);
         if (coefficient < 0.0f) {
@@ -240,80 +232,81 @@ static RpMaterial *fn_80039078(RpMaterial *material, void *data) {
     return material;
 }
 
-/* Calls fn_80039078 for each material of the atomic's geometry, if it has one. */
-static RpAtomic *fn_80039030(RpAtomic *atomic, void *data) {
+/* Calls ScaleEnvMapCoefficient for each material of the atomic's geometry, if it has one. */
+static RpAtomic *ScaleAtomicEnvMapCoefficients(RpAtomic *atomic, void *data) {
     RpGeometry *geometry = atomic->geometry;
     if (geometry != NULL) {
-        RpGeometryForAllMaterials(geometry, fn_80039078, NULL);
+        RpGeometryForAllMaterials(geometry, ScaleEnvMapCoefficient, NULL);
     }
     return atomic;
 }
 
-extern "C" RpAtomic *fn_80038FEC(RpClump *clump, RpAtomic *atomic) {
+RpAtomic *objRpClumpGetAtomic(RpClump *clump, RpAtomic *atomic) {
     RpAtomic *next = NULL;
-    s_currentAtomic = atomic;
+    pSkipAtomic = atomic;
     if (clump != NULL) {
-        RpClumpForAllAtomics(clump, fn_80039398, &next);
+        RpClumpForAllAtomics(clump, objCallbackGetAtomic, &next);
     }
     return next;
 }
 
-extern "C" void fn_80038FC0(RpClump *clump) {
-    RpClumpForAllAtomics(clump, fn_80039380, NULL);
+void objRpClumpForAllAtomicsToHide(RpClump *clump) {
+    RpClumpForAllAtomics(clump, objRpAtomicCallbackSetAtomicFlagToHide, NULL);
 }
 
-extern "C" void fn_80038F94(RpClump *clump) {
-    RpClumpForAllAtomics(clump, fn_80039270, NULL);
+void objRpClumpForAllAtomicsToRender(RpClump *clump) {
+    RpClumpForAllAtomics(clump, objRpAtomicCallbackSetAtomicFlagToRender, NULL);
 }
 
-extern "C" void fn_80038F60(RpClump *clump, RwFrame *frame, RwInt32 boneIndex) {
+void objRpClumpForTheAtomicsToHide(RpClump *clump, RwFrame *frame, RwUInt32 boneIndex) {
     s_boneIndex = boneIndex;
-    RpClumpForAllAtomics(clump, fn_80039288, frame);
+    RpClumpForAllAtomics(clump, objRpAtomicCallbackSetAtomicFlagToHide2, frame);
 }
 
-extern "C" void fn_80038F2C(RpClump *clump, RwFrame *frame, RwInt32 boneIndex) {
+void objRpClumpForTheAtomicsToRender(RpClump *clump, RwFrame *frame, RwUInt32 boneIndex) {
     s_boneIndex = boneIndex;
-    RpClumpForAllAtomics(clump, fn_80039178, frame);
+    RpClumpForAllAtomics(clump, objRpAtomicCallbackSetAtomicFlagToRender2, frame);
 }
 
-/* What fn_80038E84 looks for and finds (placeholder name). */
-struct UnkFrameSearch_80038E84 {
+/* What SearchFrameFromFrameID looks for and finds (name inferred). */
+struct FrameIDSearch {
     RwFrame *frame;
     RwInt32 id;
 };
 
 /* Stores the frame in data->frame when its node ID is data->id, and otherwise searches its
  * children; does nothing once a frame is found. */
-static RwFrame *fn_80038EC4(RwFrame *frame, void *data) {
-    UnkFrameSearch_80038E84 *search = static_cast<UnkFrameSearch_80038E84 *>(data);
+static RwFrame *callbackSearchFrameID(RwFrame *frame, void *data) {
+    FrameIDSearch *search = static_cast<FrameIDSearch *>(data);
     if (search->frame == NULL) {
         if (search->id == RpHAnimFrameGetID(frame)) {
             search->frame = frame;
         } else {
-            RwFrameForAllChildren(frame, fn_80038EC4, data);
+            RwFrameForAllChildren(frame, callbackSearchFrameID, data);
         }
     }
     return frame;
 }
 
-extern "C" RwFrame *fn_80038E84(RwFrame *frame, int id) {
-    UnkFrameSearch_80038E84 search;
+RwFrame *nRenderWare::SearchFrameFromFrameID(RwFrame *frame, int id) {
+    FrameIDSearch search;
     search.frame = NULL;
     search.id = id;
-    RwFrameForAllChildren(frame, fn_80038EC4, &search);
+    RwFrameForAllChildren(frame, callbackSearchFrameID, &search);
     return search.frame;
 }
 
-/* What fn_80038D24 looks for and finds (placeholder name). */
-struct UnkNodeSearch_80038D24 {
+/* What objClumpGetFrameFromNodeID looks for and finds (name inferred). */
+struct NodeIDSearch {
     RwInt32 id;
     RwFrame *frame;
 };
 
 /* Stores in data->frame the frame of the node with the ID data->id of the frame's animation
- * hierarchy, and otherwise searches the frame's children; does nothing once a frame is found. */
-static RwFrame *fn_80038DD8(RwFrame *frame, void *data) {
-    UnkNodeSearch_80038D24 *search = static_cast<UnkNodeSearch_80038D24 *>(data);
+ * hierarchy, and otherwise searches the frame's children; does nothing once a frame is found
+ * (name inferred). */
+static RwFrame *objCallbackGetFrameFromNodeID(RwFrame *frame, void *data) {
+    NodeIDSearch *search = static_cast<NodeIDSearch *>(data);
     if (search->frame != NULL) {
         return frame;
     }
@@ -327,35 +320,35 @@ static RwFrame *fn_80038DD8(RwFrame *frame, void *data) {
             }
         }
     }
-    RwFrameForAllChildren(frame, fn_80038DD8, data);
+    RwFrameForAllChildren(frame, objCallbackGetFrameFromNodeID, data);
     return frame;
 }
 
-extern "C" RwFrame *fn_80038D24(RpClump *clump, int id) {
-    UnkNodeSearch_80038D24 search;
+RwFrame *objClumpGetFrameFromNodeID(RpClump *clump, int id) {
+    NodeIDSearch search;
     RwFrame *root = RwFrameGetRoot(static_cast<RwFrame *>(clump->object.parent));
     search.id = id;
     search.frame = NULL;
-    fn_80038DD8(root, &search);
+    objCallbackGetFrameFromNodeID(root, &search);
     return search.frame;
 }
 
 /* Stores in *data the animation hierarchy of the frame, or searches its children when it has
  * none. */
-static RwFrame *fn_80038CC8(RwFrame *frame, void *data) {
+static RwFrame *GetChildFrameHierarchy(RwFrame *frame, void *data) {
     RpHAnimHierarchy *hierarchy = RpHAnimFrameGetHierarchy(frame);
     if (hierarchy == NULL) {
-        RwFrameForAllChildren(frame, fn_80038CC8, data);
+        RwFrameForAllChildren(frame, GetChildFrameHierarchy, data);
         return frame;
     }
     *static_cast<RpHAnimHierarchy **>(data) = hierarchy;
     return frame;
 }
 
-extern "C" void fn_80038C84(RpClump *clump) {
+void objClumpHierarchyAttach(RpClump *clump) {
     RpHAnimHierarchy *hierarchy = NULL;
-    RwFrameForAllChildren(RwFrameGetRoot(static_cast<RwFrame *>(clump->object.parent)), fn_80038CC8,
-                          &hierarchy);
+    RwFrameForAllChildren(RwFrameGetRoot(static_cast<RwFrame *>(clump->object.parent)),
+                          GetChildFrameHierarchy, &hierarchy);
     //! @bug RpHAnimHierarchyAttach reads the hierarchy's parent frame at once, so a clump without a
     //! hierarchy below its root fails. Builds without SHADOW_MATCHING skip the call then.
 #ifndef SHADOW_MATCHING
@@ -370,8 +363,9 @@ extern "C" void fn_80038C84(RpClump *clump) {
  * raster, sets its LOD values again with edge LOD on, or for a mipmapped one with bias clamp and
  * edge LOD off. A texture without mip levels gets rwFILTERLINEAR for rwFILTERLINEARMIPLINEAR and
  * rwFILTERNEAREST otherwise, and its LOD values again with edge LOD on. */
-static RwTexture *fn_80038B88(RwTexture *texture, void *data) {
-    RwInt32 filterMode = static_cast<RwInt32>(reinterpret_cast<std::intptr_t>(data));
+static RwTexture *objCallbackChangeTextureFilterMode(RwTexture *texture, void *data) {
+    RwTextureFilterMode filterMode =
+        static_cast<RwTextureFilterMode>(reinterpret_cast<std::intptr_t>(data));
     RwReal lodBias;
     RwBool biasClamp;
     RwBool edgeLOD;
@@ -397,27 +391,27 @@ static RwTexture *fn_80038B88(RwTexture *texture, void *data) {
     return texture;
 }
 
-extern "C" int fn_80038B58(RwTexDictionary *dictionary, int filterMode) {
-    RwTexDictionaryForAllTextures(dictionary, fn_80038B88,
+RwBool objChangeTextureFilterMode(RwTexDictionary *dictionary, RwTextureFilterMode filterMode) {
+    RwTexDictionaryForAllTextures(dictionary, objCallbackChangeTextureFilterMode,
                                   reinterpret_cast<void *>(std::intptr_t(filterMode)));
     return TRUE;
 }
 
 /* Clears the lighting flag of the atomic's geometry. The geometry is not checked. */
-static RpAtomic *fn_80038B44(RpAtomic *atomic, void *data) {
+static RpAtomic *objRpAtomicCallbackSetGeometryFlagToIgnoreLights(RpAtomic *atomic, void *data) {
     atomic->geometry->flags &= ~rpGEOMETRYLIGHT;
     return atomic;
 }
 
-extern "C" void fn_80038B18(RpClump *clump) {
-    RpClumpForAllAtomics(clump, fn_80038B44, NULL);
+void objRpClumpForAllGeometrysToIgnoreLights(RpClump *clump) {
+    RpClumpForAllAtomics(clump, objRpAtomicCallbackSetGeometryFlagToIgnoreLights, NULL);
 }
 
-/* The render callback that fn_80038A24 installs: selects and applies the light (an entry of
- * CLIGHT's table) whose number is kept for it, then calls the render callback that it replaced.
- * Like the colour render callbacks below, it needs the game's atomic plugin: without it
- * RpAtomicMCCGetCustomRenderCallBack returns null, which is not checked. */
-static RpAtomic *fn_80038AB8(RpAtomic *atomic) {
+/* The render callback that objCallbackRpAtomicToSetRenderCallbackToUseLight installs: selects and
+ * applies the light (an entry of CLIGHT's table) whose number is kept for it, then calls the render
+ * callback that it replaced. Like the colour render callbacks below, it needs the game's atomic
+ * plugin: without it RpAtomicMCCGetCustomRenderCallBack returns null, which is not checked. */
+static RpAtomic *objCallbackRpAtomicRenderToUseLight(RpAtomic *atomic) {
     OBJ_CUSTOMRENDER *customRender = RpAtomicMCCGetCustomRenderCallBack(atomic);
     CLIGHT::Instance()->SetCurrentNum(
         static_cast<RwInt32>(reinterpret_cast<std::intptr_t>(customRender->data)));
@@ -426,31 +420,32 @@ static RpAtomic *fn_80038AB8(RpAtomic *atomic) {
     return atomic;
 }
 
-/* Installs fn_80038AB8 on the atomic and keeps data, the number of a light, and the render callback
- * that it replaces (or the one that was kept when fn_80038AB8 is installed already; this case needs
- * the plugin). */
-static RpAtomic *fn_80038A24(RpAtomic *atomic, void *data) {
+/* Installs objCallbackRpAtomicRenderToUseLight on the atomic and keeps data, the number of a light,
+ * and the render callback that it replaces (or the one that was kept when
+ * objCallbackRpAtomicRenderToUseLight is installed already; this case needs the plugin). */
+static RpAtomic *objCallbackRpAtomicToSetRenderCallbackToUseLight(RpAtomic *atomic, void *data) {
     OBJ_CUSTOMRENDER customRender;
-    if (atomic->renderCallBack == fn_80038AB8) {
+    if (atomic->renderCallBack == objCallbackRpAtomicRenderToUseLight) {
         customRender = *RpAtomicMCCGetCustomRenderCallBack(atomic);
     } else {
         customRender.renderCallBack = atomic->renderCallBack;
     }
     customRender.data = data;
     RpAtomicMCCSetCustomRenderCallBack(atomic, &customRender);
-    RpAtomicSetRenderCallBack(atomic, fn_80038AB8);
+    RpAtomicSetRenderCallBack(atomic, objCallbackRpAtomicRenderToUseLight);
     return atomic;
 }
 
-extern "C" void fn_800389F8(RpClump *clump, int value) {
-    RpClumpForAllAtomics(clump, fn_80038A24, reinterpret_cast<void *>(std::intptr_t(value)));
+void objRpClumpForAllAtomicsToSetRenderCallbackToUseLight(RpClump *clump, RwUInt32 lightNum) {
+    RpClumpForAllAtomics(clump, objCallbackRpAtomicToSetRenderCallbackToUseLight,
+                         reinterpret_cast<void *>(std::uintptr_t(lightNum)));
 }
 
 /* Saves the material colour in the next free slot of s_savedColors (the last one when all are
  * used). */
-static RpMaterial *fn_800389A4(RpMaterial *material, void *data) {
+static RpMaterial *SaveMaterialColor(RpMaterial *material, void *data) {
     //! @bug With more than 16 materials, the 16th and later ones share the last slot, so
-    //! fn_80038950 gives them all the colour of the last one.
+    //! RestoreMaterialColor gives them all the colour of the last one.
     if (s_savedColorCount >= 16) {
         s_savedColorCount = 15;
     }
@@ -461,7 +456,7 @@ static RpMaterial *fn_800389A4(RpMaterial *material, void *data) {
 
 /* Restores the material colour from the next slot of s_savedColors (the last one when all are
  * used). */
-static RpMaterial *fn_80038950(RpMaterial *material, void *data) {
+static RpMaterial *RestoreMaterialColor(RpMaterial *material, void *data) {
     if (s_savedColorCount >= 16) {
         s_savedColorCount = 15;
     }
@@ -470,16 +465,17 @@ static RpMaterial *fn_80038950(RpMaterial *material, void *data) {
     return material;
 }
 
-/* Saves the material colour (fn_800389A4), then sets the components whose value in the parameters'
- * colour is not negative and scales each component by its factor, alpha by the one of the user
- * whose screen is drawn. Neither the components nor the scaled results are clamped: each byte keeps
- * the low 8 bits of the 32-bit integer, which assumes that each scaled value fits in an RwInt32. */
-static RpMaterial *fn_80038780(RpMaterial *material, void *data) {
+/* Saves the material colour (SaveMaterialColor), then sets the components whose value in the
+ * parameters' colour is not negative and scales each component by its factor, alpha by the one of
+ * the user whose screen is drawn. Neither the components nor the scaled results are clamped: each
+ * byte keeps the low 8 bits of the 32-bit integer, which assumes that each scaled value fits in an
+ * RwInt32. */
+static RpMaterial *ApplyMaterialParam(RpMaterial *material, void *data) {
     const MaterialParam *parameters = static_cast<const MaterialParam *>(data);
     if (parameters == NULL) {
         return material;
     }
-    fn_800389A4(material, NULL);
+    SaveMaterialColor(material, NULL);
     RwRGBA color = material->color;
     if (parameters->color.red >= 0.0f) {
         color.red = (RwUInt8)(RwInt32)(255.0f * parameters->color.red);
@@ -504,7 +500,7 @@ static RpMaterial *fn_80038780(RpMaterial *material, void *data) {
 }
 
 /* The colour render callback without UV animations. */
-static RpAtomic *fn_800386C4(RpAtomic *atomic) {
+static RpAtomic *RenderWithMaterialParam(RpAtomic *atomic) {
     OBJ_CUSTOMRENDER *customRender = RpAtomicMCCGetCustomRenderCallBack(atomic);
     MaterialParam *parameters = static_cast<MaterialParam *>(customRender->data);
     RpGeometry *geometry = NULL;
@@ -514,25 +510,25 @@ static RpAtomic *fn_800386C4(RpAtomic *atomic) {
         geometry = atomic->geometry;
         if (geometry != NULL) {
             s_savedColorCount = 0;
-            RpGeometryForAllMaterials(geometry, fn_80038780, parameters);
+            RpGeometryForAllMaterials(geometry, ApplyMaterialParam, parameters);
         }
     }
     customRender->renderCallBack(atomic);
     if (geometry != NULL) {
         s_savedColorCount = 0;
-        RpGeometryForAllMaterials(geometry, fn_80038950, NULL);
+        RpGeometryForAllMaterials(geometry, RestoreMaterialColor, NULL);
     }
     return atomic;
 }
 
-/* Changes the material colour as fn_80038780 does and, for an environment map material, saves
- * its coefficient in s_envMapCoefficient and scales it by the new alpha when the result is not
- * negative. */
-static RpMaterial *fn_80038620(RpMaterial *material, void *data) {
+/* Changes the material colour as ApplyMaterialParam does and, for an environment map material,
+ * saves its coefficient in s_envMapCoefficient and scales it by the new alpha when the result is
+ * not negative. */
+static RpMaterial *ApplyMaterialParamWithEnvMap(RpMaterial *material, void *data) {
     if (data == NULL) {
         return material;
     }
-    fn_80038780(material, data);
+    ApplyMaterialParam(material, data);
     RwRGBA color = material->color;
     if (RpMatFXMaterialGetEffects(material) == rpMATFXEFFECTENVMAP) {
         s_envMapCoefficient = RpMatFXMaterialGetEnvMapCoefficient(material);
@@ -544,15 +540,16 @@ static RpMaterial *fn_80038620(RpMaterial *material, void *data) {
     return material;
 }
 
-/* Restores the material colour (fn_80038950) and, when fn_80038620 saved a coefficient, the
- * environment map coefficient of an environment map material. */
-static RpMaterial *fn_800385B8(RpMaterial *material, void *data) {
-    fn_80038950(material, NULL);
+/* Restores the material colour (RestoreMaterialColor) and, when ApplyMaterialParamWithEnvMap saved
+ * a coefficient, the environment map coefficient of an environment map material. */
+static RpMaterial *RestoreMaterialWithEnvMap(RpMaterial *material, void *data) {
+    RestoreMaterialColor(material, NULL);
     if (s_envMapCoefficient < 0.0f) {
         return material;
     }
-    //! @bug s_envMapCoefficient holds only the coefficient that fn_80038620 saved last, so every
-    //! environment map material of the geometry gets that one back, whatever its own was.
+    //! @bug s_envMapCoefficient holds only the coefficient that ApplyMaterialParamWithEnvMap saved
+    //! last, so every environment map material of the geometry gets that one back, whatever its own
+    //! was.
     if (RpMatFXMaterialGetEffects(material) == rpMATFXEFFECTENVMAP) {
         RpMatFXMaterialSetEnvMapCoefficient(material, s_envMapCoefficient);
     }
@@ -560,7 +557,7 @@ static RpMaterial *fn_800385B8(RpMaterial *material, void *data) {
 }
 
 /* The colour and environment map render callback without UV animations. */
-static RpAtomic *fn_800384F4(RpAtomic *atomic) {
+static RpAtomic *RenderWithMaterialParamEnvMap(RpAtomic *atomic) {
     OBJ_CUSTOMRENDER *customRender = RpAtomicMCCGetCustomRenderCallBack(atomic);
     MaterialParam *parameters = static_cast<MaterialParam *>(customRender->data);
     RpGeometry *geometry = NULL;
@@ -571,20 +568,20 @@ static RpAtomic *fn_800384F4(RpAtomic *atomic) {
         geometry = atomic->geometry;
         if (geometry != NULL) {
             s_savedColorCount = 0;
-            RpGeometryForAllMaterials(geometry, fn_80038620, parameters);
+            RpGeometryForAllMaterials(geometry, ApplyMaterialParamWithEnvMap, parameters);
         }
     }
     customRender->renderCallBack(atomic);
     if (geometry != NULL) {
         s_savedColorCount = 0;
-        RpGeometryForAllMaterials(geometry, fn_800385B8, NULL);
+        RpGeometryForAllMaterials(geometry, RestoreMaterialWithEnvMap, NULL);
     }
     return atomic;
 }
 
 /* Sets the time of the material's UV animations to the parameters' uvAnimTime and applies them
  * when the material's MatFX effect is a UV transform. */
-static RpMaterial *fn_80038484(RpMaterial *material, void *data) {
+static RpMaterial *SetMaterialUVAnimTime(RpMaterial *material, void *data) {
     const MaterialParam *parameters = static_cast<const MaterialParam *>(data);
     if (parameters == NULL) {
         return material;
@@ -600,7 +597,7 @@ static RpMaterial *fn_80038484(RpMaterial *material, void *data) {
 }
 
 /* The colour render callback with UV animations. */
-static RpAtomic *fn_800383B4(RpAtomic *atomic) {
+static RpAtomic *RenderWithMaterialParamUVAnim(RpAtomic *atomic) {
     OBJ_CUSTOMRENDER *customRender = RpAtomicMCCGetCustomRenderCallBack(atomic);
     MaterialParam *parameters = static_cast<MaterialParam *>(customRender->data);
     RpGeometry *geometry = NULL;
@@ -610,20 +607,20 @@ static RpAtomic *fn_800383B4(RpAtomic *atomic) {
         geometry = atomic->geometry;
         if (geometry != NULL) {
             s_savedColorCount = 0;
-            RpGeometryForAllMaterials(geometry, fn_80038780, parameters);
-            RpGeometryForAllMaterials(geometry, fn_80038484, parameters);
+            RpGeometryForAllMaterials(geometry, ApplyMaterialParam, parameters);
+            RpGeometryForAllMaterials(geometry, SetMaterialUVAnimTime, parameters);
         }
     }
     customRender->renderCallBack(atomic);
     if (geometry != NULL) {
         s_savedColorCount = 0;
-        RpGeometryForAllMaterials(geometry, fn_80038950, NULL);
+        RpGeometryForAllMaterials(geometry, RestoreMaterialColor, NULL);
     }
     return atomic;
 }
 
 /* The colour and environment map render callback with UV animations. */
-static RpAtomic *fn_800382DC(RpAtomic *atomic) {
+static RpAtomic *RenderWithMaterialParamEnvMapUVAnim(RpAtomic *atomic) {
     OBJ_CUSTOMRENDER *customRender = RpAtomicMCCGetCustomRenderCallBack(atomic);
     MaterialParam *parameters = static_cast<MaterialParam *>(customRender->data);
     RpGeometry *geometry = NULL;
@@ -634,23 +631,23 @@ static RpAtomic *fn_800382DC(RpAtomic *atomic) {
         geometry = atomic->geometry;
         if (geometry != NULL) {
             s_savedColorCount = 0;
-            RpGeometryForAllMaterials(geometry, fn_80038620, parameters);
+            RpGeometryForAllMaterials(geometry, ApplyMaterialParamWithEnvMap, parameters);
         }
         //! @bug The geometry is passed on even when the atomic has none, and
         //! RpGeometryForAllMaterials reads its material list at once. Builds without
         //! SHADOW_MATCHING skip the call then.
 #ifdef SHADOW_MATCHING
-        RpGeometryForAllMaterials(geometry, fn_80038484, parameters);
+        RpGeometryForAllMaterials(geometry, SetMaterialUVAnimTime, parameters);
 #else
         if (geometry != NULL) {
-            RpGeometryForAllMaterials(geometry, fn_80038484, parameters);
+            RpGeometryForAllMaterials(geometry, SetMaterialUVAnimTime, parameters);
         }
 #endif
     }
     customRender->renderCallBack(atomic);
     if (geometry != NULL) {
         s_savedColorCount = 0;
-        RpGeometryForAllMaterials(geometry, fn_800385B8, NULL);
+        RpGeometryForAllMaterials(geometry, RestoreMaterialWithEnvMap, NULL);
     }
     return atomic;
 }
@@ -661,20 +658,20 @@ static RpAtomic *fn_800382DC(RpAtomic *atomic) {
  * geometry is not checked). The callback changes the environment map coefficients too when the
  * atomic has material effects, and sets the UV animation time when the parameters' uvAnimTime is
  * not negative. */
-static RpAtomic *fn_800381C4(RpAtomic *atomic, void *data) {
+static RpAtomic *SetAtomicMaterialParam(RpAtomic *atomic, void *data) {
     const MaterialParam *parameters = static_cast<const MaterialParam *>(data);
     RpAtomicCallBackRender previous = atomic->renderCallBack;
     RpAtomicCallBackRender renderCallBack;
     if (RpMatFXAtomicQueryEffects(atomic)) {
         if (parameters != NULL && parameters->uvAnimTime >= 0.0f) {
-            renderCallBack = fn_800382DC;
+            renderCallBack = RenderWithMaterialParamEnvMapUVAnim;
         } else {
-            renderCallBack = fn_800384F4;
+            renderCallBack = RenderWithMaterialParamEnvMap;
         }
     } else if (parameters != NULL && parameters->uvAnimTime >= 0.0f) {
-        renderCallBack = fn_800383B4;
+        renderCallBack = RenderWithMaterialParamUVAnim;
     } else {
-        renderCallBack = fn_800386C4;
+        renderCallBack = RenderWithMaterialParam;
     }
     OBJ_CUSTOMRENDER customRender;
     if (previous == renderCallBack) {
@@ -689,20 +686,20 @@ static RpAtomic *fn_800381C4(RpAtomic *atomic, void *data) {
     return atomic;
 }
 
-extern "C" void fn_80038198(RpClump *clump, MaterialParam *parameters) {
-    RpClumpForAllAtomics(clump, fn_800381C4, parameters);
+void SetClumpMaterialParam(RpClump *clump, const MaterialParam *parameters) {
+    RpClumpForAllAtomics(clump, SetAtomicMaterialParam, const_cast<MaterialParam *>(parameters));
 }
 
-extern "C" void fn_8003815C(RpClump *clump) {
+void ReduceClumpEnvMapCoefficients(RpClump *clump) {
     s_envMapScale = 0.45f;
     if (clump != NULL) {
-        RpClumpForAllAtomics(clump, fn_80039030, NULL);
+        RpClumpForAllAtomics(clump, ScaleAtomicEnvMapCoefficients, NULL);
     }
 }
 
-extern "C" void fn_80038120(RpWorld *world) {
+void ReduceWorldEnvMapCoefficients(RpWorld *world) {
     s_envMapScale = 0.45f;
     if (world != NULL) {
-        RpWorldForAllMaterials(world, fn_80039078, NULL);
+        RpWorldForAllMaterials(world, ScaleEnvMapCoefficient, NULL);
     }
 }

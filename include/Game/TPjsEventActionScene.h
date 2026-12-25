@@ -56,7 +56,7 @@ struct UnkActorMorph_80170A9C {
     /* 0x00 */ RpDMorphAnimation *animation;
     /* The morph's load state (1 while loading; name inferred). */
     /* 0x04 */ s32 state;
-    /* The atomic fn_80038FEC finds in the main clump. */
+    /* The atomic objRpClumpGetAtomic finds in the main clump. */
     /* 0x08 */ RpAtomic *field_0x8;
     /* Set once the morph has been started (fn_8017000C). */
     /* 0x0C */ bool field_0xC;
@@ -166,8 +166,8 @@ class UnkActor_80170A9C {
      * id and the loaded motion data (name inferred). The PS2 release (SLUS-21261) keeps it as a
      * function at 0x2FDCF0, which the destructor calls. */
     void ReleaseMotion();
-    /* The frame with id id under the main clump's frame (fn_80038E84), or null without a main
-     * clump. */
+    /* The frame with the ID id under the main clump's frame (nRenderWare::SearchFrameFromFrameID),
+     * or null without a main clump. */
     UnkFrameRef_8016F67C fn_8016F67C(int id);
     /* Starts loading archive entry index as the main clump (fn_8017066C receives it) and picks
      * the world from the entry's name. Returns 1. */

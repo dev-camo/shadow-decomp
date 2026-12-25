@@ -5,7 +5,8 @@
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/fn_80015A7C.h"
-#include "Game/fn_80038198.h"
+#include "Game/ClumpUtility.h"
+#include "Game/MaterialParam.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
@@ -68,7 +69,7 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
         m_materialParam = new MaterialParam;
         if (m_materialParam != 0) {
             m_materialParam->lightNum = 12;
-            fn_80038198(m_clump, m_materialParam);
+            SetClumpMaterialParam(m_clump, m_materialParam);
         }
         unsigned int boneId = UnkResourceManager_800122D4::Instance()->GetBoneId(
             RESOURCE_BOSS, m_blackDoomParam->field_0x4->field_0x4);

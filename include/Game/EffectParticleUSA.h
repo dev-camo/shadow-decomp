@@ -41,7 +41,7 @@ class EffectParticle3DUSA : public ::Effect::RW3::EffectParticle3DRW3 {
     /* Saves and restores EffectElement::field_0x30 in Update (0x80027F5C, 0x80027F78). */
     /* 0x17C */ int field_0x17C;
     /* Per-particle parameter array constructed with MaterialParam (0x80028230-0x80028254)
-     * and passed to fn_80038198 in Update (0x80027F0C). */
+     * and passed to SetClumpMaterialParam in Update (0x80027F0C). */
     /* 0x180 */ MaterialParam *m_materialParams;
     /* Per-particle byte array read with sign extension in Update (0x80027EF0-0x80027EF4). */
     /* 0x184 */ s8 *field_0x184;

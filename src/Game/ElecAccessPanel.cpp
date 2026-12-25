@@ -21,7 +21,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
@@ -36,8 +36,8 @@ static UnkDebugColor_802E0E84 s_fadeColorEnd(0xFF, 0xFF, 0xFF, 0xFF);
 
 const char *ElecAccessPanel::s_name = "ElecAccessPanel";
 
-/* The part callback (placeholder name): calls fn_80038F94 on the part's clump when userData is
- * not null and fn_80038FC0 otherwise (behaviour inferred). */
+/* The part callback (placeholder name): calls objRpClumpForAllAtomicsToRender on the part's clump
+ * when userData is not null and objRpClumpForAllAtomicsToHide otherwise (behaviour inferred). */
 static UnkModelPart_8015FA78 *fn_80248AE0(UnkModelPart_8015FA78 *part, void *userData);
 
 /* The callback that fn_8015AA84 calls for each character info in the hits (placeholder name).
@@ -188,9 +188,9 @@ void ElecAccessPanel::ReadOwner(SetAdapter *owner) {
 
 static UnkModelPart_8015FA78 *fn_80248AE0(UnkModelPart_8015FA78 *part, void *userData) {
     if (userData != 0) {
-        fn_80038F94(part->clump);
+        objRpClumpForAllAtomicsToRender(part->clump);
     } else {
-        fn_80038FC0(part->clump);
+        objRpClumpForAllAtomicsToHide(part->clump);
     }
     return part;
 }

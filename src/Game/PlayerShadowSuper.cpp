@@ -16,8 +16,8 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/MaterialParam.h"
-#include "Game/fn_80038198.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
+#include "Game/UpdateClumpUVAnim.h"
 #include "Game/fn_8003A840.h"
 #include "Game/fn_80169350.h"
 #include "Game/fn_8040_vector_types.h"
@@ -202,7 +202,7 @@ void UnkSuperObject_8027EFC4::Load() {
             if (clump != 0 && controls[i] != 0) {
                 clump = RpClumpClone(clump);
                 m_motionModels[i] = new Unk80015A7C(clump, controls[i]);
-                fn_80038198(clump, &m_materialParam);
+                SetClumpMaterialParam(clump, &m_materialParam);
             }
         }
         m_record = m_player->field_0x230->fn_800AA760(2);
@@ -211,7 +211,7 @@ void UnkSuperObject_8027EFC4::Load() {
         for (int i = 0; i < 2; i++) {
             if (m_models[i] != 0) {
                 m_models[i] = RpClumpClone(m_models[i]);
-                fn_80038198(m_models[i], &m_materialParam);
+                SetClumpMaterialParam(m_models[i], &m_materialParam);
             }
         }
         for (int i = 0; i < 5; i++) {
@@ -220,8 +220,8 @@ void UnkSuperObject_8027EFC4::Load() {
                     static_cast<RpClump *>(manager->GetData(key, s_switchModelIds[i]));
                 if (m_switchModels[i] != 0) {
                     m_switchModels[i] = RpClumpClone(m_switchModels[i]);
-                    fn_80038198(m_switchModels[i], &m_materialParam);
-                    fn_80038FC0(m_switchModels[i]);
+                    SetClumpMaterialParam(m_switchModels[i], &m_materialParam);
+                    objRpClumpForAllAtomicsToHide(m_switchModels[i]);
                 }
             }
         }
@@ -256,7 +256,7 @@ void UnkSuperObject_8027EFC4::Release() {
 void UnkSuperObject_8027EFC4::UpdateModels(float dt) {
     for (int i = 0; i < 4; i++) {
         if (m_motionModels[i] != 0) {
-            fn_80039B94(m_motionModels[i]->field_0x0, dt, -1.0f);
+            UpdateClumpUVAnim(m_motionModels[i]->field_0x0, dt, -1.0f);
             m_motionModels[i]->fn_800159AC();
         }
     }
@@ -280,11 +280,11 @@ void UnkSuperObject_8027EFC4::UpdateModels(float dt) {
             int index = m_player->field_0x230->fn_800AA740();
             if (m_switchIndex != index) {
                 if (m_switchModels[m_switchIndex] != 0) {
-                    fn_80038FC0(m_switchModels[m_switchIndex]);
+                    objRpClumpForAllAtomicsToHide(m_switchModels[m_switchIndex]);
                 }
                 m_switchIndex = index;
                 if (m_switchModels[m_switchIndex] != 0) {
-                    fn_80038F94(m_switchModels[m_switchIndex]);
+                    objRpClumpForAllAtomicsToRender(m_switchModels[m_switchIndex]);
                 }
             }
         }
@@ -299,32 +299,32 @@ void UnkSuperObject_8027EFC4::UpdateVisibility() {
             m_hidden = true;
             for (int i = 0; i < 4; i++) {
                 if (m_motionModels[i] != 0 && m_motionModels[i]->field_0x0 != 0) {
-                    fn_80038FC0(m_motionModels[i]->field_0x0);
+                    objRpClumpForAllAtomicsToHide(m_motionModels[i]->field_0x0);
                 }
             }
             for (int i = 0; i < 2; i++) {
                 if (m_models[i] != 0) {
-                    fn_80038FC0(m_models[i]);
+                    objRpClumpForAllAtomicsToHide(m_models[i]);
                 }
             }
             if (m_switchModels[m_switchIndex] != 0) {
-                fn_80038FC0(m_switchModels[m_switchIndex]);
+                objRpClumpForAllAtomicsToHide(m_switchModels[m_switchIndex]);
             }
         }
     } else if (m_hidden) {
         m_hidden = false;
         for (int i = 0; i < 4; i++) {
             if (m_motionModels[i] != 0 && m_motionModels[i]->field_0x0 != 0) {
-                fn_80038F94(m_motionModels[i]->field_0x0);
+                objRpClumpForAllAtomicsToRender(m_motionModels[i]->field_0x0);
             }
         }
         for (int i = 0; i < 2; i++) {
             if (m_models[i] != 0) {
-                fn_80038F94(m_models[i]);
+                objRpClumpForAllAtomicsToRender(m_models[i]);
             }
         }
         if (m_switchModels[m_switchIndex] != 0) {
-            fn_80038F94(m_switchModels[m_switchIndex]);
+            objRpClumpForAllAtomicsToRender(m_switchModels[m_switchIndex]);
         }
     }
 }

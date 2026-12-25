@@ -54,7 +54,7 @@ struct UnkEffectParams_8015F4AC {
     /* 0x2C */ RpClump **field_0x2C; /* field_0x34 clumps; null entries are skipped */
     /* 0x30 */ const UnkEffectPart_8055DB78 *field_0x30; /* one entry per clump */
     /* 0x34 */ s16 field_0x34;
-    /* 0x36 */ s16 field_0x36;
+    /* 0x36 */ s16 lightNum; /* the entry of the light table (CLIGHT) for the pieces */
     /* 0x38 */ int field_0x38;
 };
 CHECK_SIZEOF(UnkEffectParams_8015F4AC, 0x3C);
@@ -130,7 +130,7 @@ class TObjEffCrash3DChildObj : public Task {
   public:
     TObjEffCrash3DChildObj(Task *parent, const Vector3 *origin, const Vector3 *rotation,
                            RpClump *clump, float speed, int kind, float height, float groundY,
-                           s16 arg5, int rotationOrder);
+                           s16 lightNum, int rotationOrder);
     virtual ~TObjEffCrash3DChildObj();
     virtual void Update(float dt);
 

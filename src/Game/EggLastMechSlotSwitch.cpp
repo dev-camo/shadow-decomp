@@ -18,7 +18,7 @@
 #include "Game/EnemyRender.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/fn_80038E84.h"
+#include "Game/UpdateClumpUVAnim.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_8040_random.h"
@@ -129,7 +129,7 @@ void SlotSwitch::Update() {
         break;
     }
 
-    fn_80039B94(m_reelClump, 0.0f, m_reelPos);
+    UpdateClumpUVAnim(m_reelClump, 0.0f, m_reelPos);
     m_model->fn_802CD6F0(*GetNodeMatrix());
     m_model->fn_802CD824(m_mech->fn_8019FFE0());
     m_model->fn_802CD7E8();

@@ -29,8 +29,8 @@ CHECK_SIZEOF(Boss::Diablon::Parts::UnkDiablonModelMotion_80501A2C, 0x8);
  * inferred; Body's is at USA 0x80501B38). field_0x0 is passed with the diablon's resource key to
  * UnkResourceManager_800122D4::GetData (0x802DB334); a negative field_0x4 leaves the model without
  * a motion player (0x802DAE9C). The model keeps motions and motionCount (0x802DAE90-0x802DAEA8),
- * and looks up each of the nodeCount ids in nodeIds with fn_80038D24 (0x802DAC70). The North
- * American Xbox release prints an id that is not there as NodeID (0x10D0F0). */
+ * and looks up each of the nodeCount ids in nodeIds with objClumpGetFrameFromNodeID (0x802DAC70).
+ * The North American Xbox release prints an id that is not there as NodeID (0x10D0F0). */
 struct UnkDiablonModelDesc_80501B38 {
     /* 0x00 */ s32 field_0x0;
     /* 0x04 */ s32 field_0x4;

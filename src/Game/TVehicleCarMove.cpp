@@ -39,7 +39,7 @@
 #include "Game/VariableEditor.h"
 #include "Game/VehicleAttack.h"
 #include "Game/VehicleEffect.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_8003B8F4.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -1148,9 +1148,9 @@ void TVehicleCarMove::fn_801BC284() {
 void TVehicleCarMove::fn_801BC224(RpClump *clump) {
     if (m_bodies[0].field_0x40 != m_bodies[1].field_0x40) {
         if (m_bodies[0].field_0x40 & 1) {
-            fn_80038FC0(clump);
+            objRpClumpForAllAtomicsToHide(clump);
         } else {
-            fn_80038F94(clump);
+            objRpClumpForAllAtomicsToRender(clump);
             fn_801BA618(m_bodies[0].field_0x54.field_0x8);
         }
     }
@@ -1628,8 +1628,8 @@ RwFrame *TVehicleCarMove::fn_801BA6D4(int part) const {
     const VehicleCarKindData &data = lbl_804CDAF8[m_index];
     RpClump *clump = GetPartClump(part);
     if (clump != 0) {
-        return fn_80038E84(reinterpret_cast<RwFrame *>(clump->object.parent),
-                           data.field_0xF8[part].field_0x8);
+        return nRenderWare::SearchFrameFromFrameID(
+            reinterpret_cast<RwFrame *>(clump->object.parent), data.field_0xF8[part].field_0x8);
     }
     return 0;
 }
@@ -1640,9 +1640,9 @@ void TVehicleCarMove::fn_801BA618(u8 arg) const {
         RwFrame *frame = fn_801BA6D4(10);
         if (frame != 0) {
             if (arg) {
-                fn_80038F2C(clump, frame, 0);
+                objRpClumpForTheAtomicsToRender(clump, frame, 0);
             } else {
-                fn_80038F60(clump, frame, 0);
+                objRpClumpForTheAtomicsToHide(clump, frame, 0);
             }
         }
     }

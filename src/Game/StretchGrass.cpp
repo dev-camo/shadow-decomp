@@ -30,7 +30,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_80037A80.h"
+#include "Game/ClumpUtility.h"
 #include "Game/RpAtomicMCC.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -194,8 +194,8 @@ SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
         RESOURCE_STAGE_GADGET, "JG0404STRETCH.DMA"));
     m_drawState = &m_state;
     m_drawStretch = 0.0f;
-    fn_80038B18(m_clump);
-    fn_80038B18(m_clumpOne);
+    objRpClumpForAllGeometrysToIgnoreLights(m_clump);
+    objRpClumpForAllGeometrysToIgnoreLights(m_clumpOne);
     SetClumpDMorphAnimation(m_clump, m_animation);
 
     m_target = fn_801E72DC(0x400);

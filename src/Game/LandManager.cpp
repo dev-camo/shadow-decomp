@@ -19,7 +19,7 @@
 #include "Game/UnkObject_80014534.h"
 #include "Game/CLIGHT.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/fn_8003815C.h"
+#include "Game/ClumpUtility.h"
 #include "Game/TaskManager.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
@@ -506,7 +506,7 @@ static void OnModelLoaded(void *result, void *user) {
     if (model->world != NULL) {
         model->handle = TTextureChangeManagerSingleton::Instance()->fn_8004FB78(
             model->world, NULL, request->task->m_path, false, NULL);
-        fn_80038120(model->world);
+        ReduceWorldEnvMapCoefficients(model->world);
     }
     request->task->m_pending[request->index] = false;
     for (int i = 0; i < 15; i++) {

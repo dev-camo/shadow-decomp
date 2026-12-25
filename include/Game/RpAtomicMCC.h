@@ -14,10 +14,10 @@ struct RpDMorphAnimation;
 
 /* What an installed render callback of the game needs (0x8 bytes): the render callback that it
  * replaced, which it calls after its own work, and data of its own. data is only borrowed, so it
- * has to live as long as the callback reads it: fn_80038198 keeps the material parameters there and
- * fn_800389F8 the number of a light (an integer passed as the pointer). SetClumpRenderColor keeps
- * its colour there as well, but RenderWithColor reads the copy in MCCData. The installer of
- * Game/GadgetModelInfo.cpp leaves data unset. */
+ * has to live as long as the callback reads it: SetClumpMaterialParam keeps the material parameters
+ * there and objRpClumpForAllAtomicsToSetRenderCallbackToUseLight the number of a light (an integer
+ * passed as the pointer). SetClumpRenderColor keeps its colour there as well, but RenderWithColor
+ * reads the copy in MCCData. The installer of Game/GadgetModelInfo.cpp leaves data unset. */
 struct OBJ_CUSTOMRENDER {
     /* 0x0 */ void *data;
     /* 0x4 */ RpAtomicCallBackRender renderCallBack;

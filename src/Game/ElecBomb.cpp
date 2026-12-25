@@ -13,7 +13,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_vector_types.h"
@@ -26,9 +26,9 @@
 
 const char *ElecBomb::s_name = "ElecBomb";
 
-/* The part callback (name inferred): for a part whose bit (1 << its word at 0x8) is set in the
- * mask passed as the user data, calls fn_80038F94 on its clump when bit 0x8000 of the mask is set
- * and fn_80038FC0 otherwise (behaviour inferred). */
+/* The part callback (name inferred): for a part whose bit (1 << its word at 0x8) is set in the mask
+ * passed as the user data, calls objRpClumpForAllAtomicsToRender on its clump when bit 0x8000 of
+ * the mask is set and objRpClumpForAllAtomicsToHide otherwise (behaviour inferred). */
 static UnkModelPart_8015FA78 *SetPartVisibility(UnkModelPart_8015FA78 *part, void *userData);
 
 ElecBomb::ElecBomb(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
@@ -187,9 +187,9 @@ static UnkModelPart_8015FA78 *SetPartVisibility(UnkModelPart_8015FA78 *part, voi
 
     if ((1 << part->field_0x8) & mask) {
         if (mask & 0x8000) {
-            fn_80038F94(part->clump);
+            objRpClumpForAllAtomicsToRender(part->clump);
         } else {
-            fn_80038FC0(part->clump);
+            objRpClumpForAllAtomicsToHide(part->clump);
         }
         return part;
     }

@@ -41,7 +41,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_80015B60.h"
 #include "Game/fn_801A1FA0.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
 #include "rw/rwcore.h"
 #include "Game/fn_80177CF8.h"
 #include "Game/fn_8020D1E8.h"
@@ -135,7 +135,7 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
         attack->field_0x1C = AttackCallback(boost::bind(&BkLarva::fn_8018A41C, this, _1));
     }
     if (m_generator->m_setData.appearType == 1) {
-        fn_80038FC0(field_0x44.fn_801A378C());
+        objRpClumpForAllAtomicsToHide(field_0x44.fn_801A378C());
         if (m_missionTarget) {
             fn_802B4510(m_missionTarget.get(), 0);
         }
@@ -230,7 +230,7 @@ void BkLarva::Update(float dt) {
             return;
         }
         if (m_timer < 0.0f) {
-            fn_80038F94(field_0x44.fn_801A378C());
+            objRpClumpForAllAtomicsToRender(field_0x44.fn_801A378C());
             if (m_missionTarget) {
                 fn_802B4510(m_missionTarget.get(), 1);
             }
@@ -320,9 +320,9 @@ void BkLarva::Update(float dt) {
         m_charInfo->m_rotation.x += m_spinX * dt;
         m_charInfo->m_rotation.z += m_spinZ * dt;
         if (g_gameState.clock.stageFrameCount & 1) {
-            fn_80038FC0(field_0x44.fn_801A378C());
+            objRpClumpForAllAtomicsToHide(field_0x44.fn_801A378C());
         } else {
-            fn_80038F94(field_0x44.fn_801A378C());
+            objRpClumpForAllAtomicsToRender(field_0x44.fn_801A378C());
         }
         break;
     }

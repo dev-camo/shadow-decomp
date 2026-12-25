@@ -32,7 +32,8 @@
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
 #include "Game/fn_80015A7C.h"
-#include "Game/fn_80038E84.h"
+#include "Game/ClumpUtility.h"
+#include "Game/UpdateClumpUVAnim.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
@@ -245,7 +246,7 @@ class Jet : public Task {
         m_hidden = true;
         for (int i = 0; i < 4; i++) {
             if (m_clumps[i] != 0) {
-                fn_80038FC0(m_clumps[i]);
+                objRpClumpForAllAtomicsToHide(m_clumps[i]);
             }
         }
     }
@@ -258,7 +259,7 @@ class Jet : public Task {
         m_hidden = false;
         for (int i = 0; i < 4; i++) {
             if (m_clumps[i] != 0) {
-                fn_80038F94(m_clumps[i]);
+                objRpClumpForAllAtomicsToRender(m_clumps[i]);
             }
         }
     }
@@ -681,7 +682,7 @@ void Jet::fn_800A53D0() {
             color.red = -1.0f;
             color.green = -1.0f;
             color.blue = -1.0f;
-            fn_80039114(m_clumps[i], &color);
+            objRpClumpForAllMaterialsToChangeMaterialColor(m_clumps[i], &color);
             m_angles[i] += fn_8040EC80(DegreesToRadians(40.0f), DegreesToRadians(50.0f));
             /* Precondition (unchecked, matching the original): record and record->field_0x0 must
              * point to live objects so *record->field_0x0 binds a valid matrix reference. */
@@ -895,8 +896,8 @@ void Awake::Update(float) {
         color.red = -1.0f;
         color.green = -1.0f;
         color.blue = -1.0f;
-        fn_80039114(m_30->fn_8027E4D8(), &color);
-        fn_80039B94(m_30->fn_8027E4D8(), speed, -1.0f);
+        objRpClumpForAllMaterialsToChangeMaterialColor(m_30->fn_8027E4D8(), &color);
+        UpdateClumpUVAnim(m_30->fn_8027E4D8(), speed, -1.0f);
         m_30->fn_800159AC();
     }
     if (m_player->fn_80073A20()) {
@@ -910,7 +911,7 @@ void Awake::fn_800A48F8() {
     if (!m_48) {
         m_48 = true;
         if (m_30 != 0 && m_30->fn_8027E4D8() != 0) {
-            fn_80038FC0(m_30->fn_8027E4D8());
+            objRpClumpForAllAtomicsToHide(m_30->fn_8027E4D8());
         }
     }
 }
@@ -919,7 +920,7 @@ void Awake::fn_800A48AC() {
     if (m_48) {
         m_48 = false;
         if (m_30 != 0 && m_30->fn_8027E4D8() != 0) {
-            fn_80038F94(m_30->fn_8027E4D8());
+            objRpClumpForAllAtomicsToRender(m_30->fn_8027E4D8());
         }
     }
 }
