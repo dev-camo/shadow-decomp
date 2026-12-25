@@ -246,7 +246,7 @@ GadgetTypeInfo *lbl_8052B080[] = {
     &lbl_80549D44,                      /* 0x0DD BASE DOOR */
     &lbl_80549B28,                      /* 0x0DE ESCAPE_PLANE */
     &lbl_8054B810,                      /* 0x0DF E_P_COLI */
-    &lbl_80554718,                      /* 0x0E0 PLANE RAIL */
+    &g_escapePlaneRailGadgetTypeInfo,   /* 0x0E0 PLANE RAIL */
     &lbl_8054C5A8,                      /* 0x0E1 WATCH CAMERA */
     &lbl_8054DC60,                      /* 0x0E2 MAGMA */
     &lbl_8055ACF8,                      /* 0x0E3 BA Shield */

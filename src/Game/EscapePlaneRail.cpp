@@ -33,11 +33,21 @@ namespace EscapePlaneRail {
 
 class EscapePlaneRail : public Gadget {
   public:
+    /* Wait/drop state values (names inferred). */
+    enum State {
+        STATE_WAIT = 0,
+        STATE_DROP = 1,
+        STATE_DOWN = 2,
+    };
+
     EscapePlaneRail(Task *parent, SetAdapter *owner);
     virtual ~EscapePlaneRail();
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Gadget type hooks (names inferred). */
+    static void Initialize();
+    static void Finalize();
     /* Creates the gadget under task root 11 (name inferred). */
     static void Create(SetAdapter *owner);
 
@@ -55,7 +65,7 @@ class EscapePlaneRail : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ EscapePlaneRailParams m_params;
-    /* 0x48 */ s32 m_state;    /* 0 waiting for the switch, 1 dropping, 2 down (inferred) */
+    /* 0x48 */ s32 m_state;    /* State value (inferred) */
     /* 0x4C */ s32 m_switchId; /* the id of the stage switch that starts the drop (inferred) */
     /* 0x50 */ Vector3 m_startPosition;
     /* 0x5C */ u32 field_0x5C; /* in the allocation size (0x60); no code here touches it */
@@ -81,18 +91,18 @@ void EscapePlaneRail::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_WAIT:
         if (fn_8016904C(UnkManager_800CB69C::Instance(), m_switchId) == 1) {
-            m_state = 1;
+            m_state = STATE_DROP;
         }
         break;
-    case 1:
+    case STATE_DROP:
         if (StepDown(dt)) {
-            m_state = 2;
+            m_state = STATE_DOWN;
         }
         UpdateModelMatrix();
         break;
-    case 2:
+    case STATE_DOWN:
         break;
     }
 }
@@ -118,7 +128,7 @@ void EscapePlaneRail::CopyFromOwner(SetAdapter *owner) {
     fn_800C9DBC(owner, &m_params, sizeof(m_params));
     fn_800C9E50(owner, &m_switchId);
     m_startPosition = m_charInfo->m_position;
-    m_state = 0;
+    m_state = STATE_WAIT;
 }
 
 void EscapePlaneRail::UpdateModelMatrix() {
@@ -144,11 +154,11 @@ bool EscapePlaneRail::StepDown(float dt) {
 
 } // namespace EscapePlaneRail
 
-extern "C" void fn_802ABAF0(void) {
+void EscapePlaneRail::EscapePlaneRail::Initialize() {
     fn_8006B474(s_modelFile, 1);
 }
 
-extern "C" void fn_802ABAEC(void) {}
+void EscapePlaneRail::EscapePlaneRail::Finalize() {}
 
 void EscapePlaneRail::EscapePlaneRail::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(11);
@@ -162,10 +172,11 @@ static GadgetParamInfo s_paramInfo[] = {
     {0},
 };
 
-GadgetTypeInfo lbl_80554718 = {
+/* Descriptor for the "PLANE RAIL" gadget type (name inferred). */
+GadgetTypeInfo g_escapePlaneRailGadgetTypeInfo = {
     "PLANE RAIL",
-    fn_802ABAF0,
-    fn_802ABAEC,
+    EscapePlaneRail::EscapePlaneRail::Initialize,
+    EscapePlaneRail::EscapePlaneRail::Finalize,
     EscapePlaneRail::EscapePlaneRail::Create,
     0,
     0,

@@ -279,7 +279,7 @@ extern GadgetTypeInfo lbl_80549E24;
 extern GadgetTypeInfo lbl_80549D44;
 extern GadgetTypeInfo lbl_80549B28;
 extern GadgetTypeInfo lbl_8054B810;
-extern GadgetTypeInfo lbl_80554718;
+extern GadgetTypeInfo g_escapePlaneRailGadgetTypeInfo;
 extern GadgetTypeInfo lbl_8054C5A8;
 extern GadgetTypeInfo lbl_8054DC60;
 extern GadgetTypeInfo lbl_8055ACF8;
