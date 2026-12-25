@@ -79,7 +79,7 @@ Walker::~Walker() {
 
 void Walker::GetPosition(Vector3 *position, UnkRotation3 *rotation) {
     if (m_model != 0) {
-        Matrix34 *frame = m_model->fn_8020E1F4(1);
+        Matrix34 *frame = m_model->GetFrameMatrix(1);
 
         if (position != 0) {
             *position = fn_8040FB08(frame);
@@ -191,14 +191,14 @@ void Walker::SetPosition(const Vector3 *position, const UnkRotation3 *rotation) 
 
 void Walker::Update(float dt) {
     if (field_0x108 > 0.0f) {
-        m_model->fn_8020E190();
+        m_model->StartBlink();
         if (m_cannon != 0) {
             m_cannon->fn_8034785C();
         }
         field_0x108 -= dt;
         if (field_0x108 <= 0.0f) {
             field_0x108 = 0.0f;
-            m_model->fn_8020E16C();
+            m_model->StopBlink();
             if (m_cannon != 0) {
                 m_cannon->fn_8034781C();
             }
@@ -278,7 +278,7 @@ void Walker::Update(float dt) {
         if (field_0x74 != 0) {
             /* The vehicle's field_0x74 always holds its Vehicle::Effect task (see
              * TVehicleBase). */
-            static_cast<Effect *>(field_0x74)->fn_8034F1D0(m_model->fn_8020E1F4(0));
+            static_cast<Effect *>(field_0x74)->fn_8034F1D0(m_model->GetFrameMatrix(0));
         }
         if (fn_801B6938() == 6) {
             fn_80221BA8(m_position + Vector3(0.0f, 10.0f, 0.0f), m_rotation,
@@ -334,36 +334,36 @@ bool Walker::fn_801B622C() {
 }
 
 float Walker::fn_801B6224() {
-    return m_model->fn_8020E1BC();
+    return m_model->GetMotionFrame();
 }
 
 void Walker::fn_801B6220() {
-    m_model->fn_8020E190();
+    m_model->StartBlink();
     if (m_cannon != 0) {
         m_cannon->fn_8034785C();
     }
 }
 
 void Walker::fn_801B621C() {
-    m_model->fn_8020E16C();
+    m_model->StopBlink();
     if (m_cannon != 0) {
         m_cannon->fn_8034781C();
     }
 }
 
 bool Walker::fn_801B6214() {
-    return m_model->fn_8020E140();
+    return m_model->IsBlinking();
 }
 
 void Walker::fn_801B6210() {
-    m_model->fn_8020E0EC();
+    m_model->Hide();
     if (m_cannon != 0) {
         m_cannon->fn_803477F8();
     }
 }
 
 void Walker::fn_801B620C() {
-    m_model->fn_8020E090();
+    m_model->Show();
     if (m_cannon != 0) {
         m_cannon->fn_803477D4();
     }
@@ -494,7 +494,7 @@ void Walker::fn_801AD61C(AttackCallbackParam &param) {
 void Walker::fn_801AD59C(float dt) {
     switch (m_step) {
     case 0:
-        m_model->fn_8020E2BC(0);
+        m_model->ChangeState(WalkerModel::STATE_GROUND);
         m_step++;
         break;
     }
@@ -507,13 +507,13 @@ void Walker::fn_801AD59C(float dt) {
 void Walker::fn_801AD3BC(float dt) {
     switch (m_step) {
     case 0:
-        m_model->fn_8020E2BC(3);
+        m_model->ChangeState(WalkerModel::STATE_JUMP);
         field_0x104.Set(2);
         field_0xE0 = 0.0f;
         m_step++;
         return;
     case 1:
-        if (m_model->fn_8020E034()->Test(3)) {
+        if (m_model->GetFlags()->Test(WalkerModel::FLAG_JUMP_LAUNCH)) {
             field_0xA8->fn_80333568();
             field_0x18 += field_0xEC * (fn_801B6938() == 5 ? 400.0f : 200.0f);
             field_0xE0 = 2400.0f;
@@ -543,7 +543,7 @@ void Walker::fn_801AD3BC(float dt) {
 void Walker::fn_801AD338(float dt) {
     switch (m_step) {
     case 0:
-        m_model->fn_8020E2BC(4);
+        m_model->ChangeState(WalkerModel::STATE_FALL);
         field_0xE0 = 2400.0f;
         m_step++;
         break;
@@ -558,12 +558,12 @@ void Walker::fn_801AD338(float dt) {
 void Walker::fn_801AD2AC(float dt) {
     switch (m_step) {
     case 0:
-        m_model->fn_8020E2BC(5);
+        m_model->ChangeState(WalkerModel::STATE_LAND);
         field_0xE0 = 0.0f;
         m_step++;
         break;
     case 1:
-        if (m_model->fn_8020E040()) {
+        if (m_model->IsMotionFinished()) {
             ChangeState(0);
         }
         break;
@@ -573,11 +573,11 @@ void Walker::fn_801AD2AC(float dt) {
 void Walker::fn_801AD228(float dt) {
     switch (m_step) {
     case 0:
-        m_model->fn_8020E2BC(1);
+        m_model->ChangeState(WalkerModel::STATE_DAMAGE);
         m_step++;
         break;
     case 1:
-        if (m_model->fn_8020E298() != 1) {
+        if (m_model->GetState() != WalkerModel::STATE_DAMAGE) {
             ChangeState(0);
         }
         break;
@@ -587,7 +587,7 @@ void Walker::fn_801AD228(float dt) {
 void Walker::fn_801AD158(float dt) {
     switch (m_step) {
     case 0:
-        m_model->fn_8020E2BC(6);
+        m_model->ChangeState(WalkerModel::STATE_HOVER);
         field_0x104.Set(3);
         m_step++;
         break;
@@ -681,11 +681,11 @@ void Walker::fn_801ACB94() {
 
     m_model = new WalkerModel(this);
     if (fn_801B6938() == 6) {
-        Matrix34 *frame = m_model->fn_8020E1F4(3);
+        Matrix34 *frame = m_model->GetFrameMatrix(3);
         m_cannon = new UnkObject_80347A18(this, frame);
     }
     if (field_0x74 != 0) {
-        fn_8034F250(field_0x74, m_model->fn_8020E1F4(0));
+        fn_8034F250(field_0x74, m_model->GetFrameMatrix(0));
     }
 }
 
@@ -698,8 +698,8 @@ void Walker::fn_801ACAB0(float dt) {
 
     Vector3 position = m_position + matrix * Vector3(0.0f, -lbl_805EF77C, 0.0f);
 
-    m_model->fn_8020E22C(&position, &m_rotation);
-    m_model->fn_8020E274(dt);
+    m_model->SetTransform(&position, &m_rotation);
+    m_model->Update(dt);
     if (m_cannon != 0) {
         m_cannon->fn_80347938(dt);
     }
@@ -708,7 +708,7 @@ void Walker::fn_801ACAB0(float dt) {
 void Walker::Initialize() {
     printf("%s::Initialize\n", s_name);
     fn_801B4850(5);
-    WalkerModel::fn_8020DFD0();
+    WalkerModel::RequestWalkerResources();
     RequestResourceByIndex(0x2E, REQUEST_FILE);
     RequestResourceByIndex(0x2F, REQUEST_FILE);
 }
@@ -724,7 +724,7 @@ TVehicleBase *Walker::Create(int kind) {
 void WalkerCannon::Initialize() {
     printf("%s::Initialize\n", s_name);
     fn_801B4850(6);
-    WalkerModel::fn_8020DF48();
+    WalkerModel::RequestWalkerCannonResources();
     RequestResourceByIndex(0x2E, REQUEST_FILE);
     RequestResourceByIndex(0x2F, REQUEST_FILE);
 }

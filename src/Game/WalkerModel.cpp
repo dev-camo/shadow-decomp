@@ -19,8 +19,8 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The motion commands that both descriptors share, one entry per motion. */
-static const UnkModelCommand_804CD558 lbl_804EE238[16] = {
+/* The motion commands that both descriptors share, one entry per motion (table names inferred). */
+static const UnkModelCommand_804CD558 s_motionCommands[16] = {
     {0x99, 0x7B, 0x8A}, {0xA0, 0x82, 0x91}, {0x9E, 0x80, 0x8F}, {0x9F, 0x81, 0x90},
     {0x95, 0x77, 0x86}, {0x96, 0x78, 0x87}, {0x97, 0x79, 0x88}, {0x98, 0x7A, 0x89},
     {0x92, 0x74, 0x83}, {0x93, 0x75, 0x84}, {0x94, 0x76, 0x85}, {0x9A, 0x7C, 0x8B},
@@ -28,7 +28,7 @@ static const UnkModelCommand_804CD558 lbl_804EE238[16] = {
 };
 
 /* The motions of the body clump, which both descriptors share. */
-static const UnkModelPart_804CD594 lbl_804EE2F8[16] = {
+static const UnkModelPart_804CD594 s_bodyMotions[16] = {
     {0x61, 0x8, 0},   {0x61, 0xF, 1},   {0x61, 0xD, 2}, {0x61, 0xE, 3},
     {0x61, 0x3, 0},   {0x61, 0x4, 6},   {0x61, 0x5, 6}, {0x61, 0x6, 0},
     {0x61, 0x0, 9},   {0x61, 0x1, 9},   {0x61, 0x2, 0}, {0x61, 0x9, 0xC},
@@ -36,39 +36,39 @@ static const UnkModelPart_804CD594 lbl_804EE2F8[16] = {
 };
 
 /* The clumps of the walker (vehicle kind 5). */
-static const UnkModelGroup_804CD5D0 lbl_804EE3B8[4] = {
-    {-1, 0x2D, 0xA, lbl_804EE2F8, 16},
+static const UnkModelGroup_804CD5D0 s_walkerGroups[4] = {
+    {-1, 0x2D, 0xA, s_bodyMotions, 16},
     {1, 0x2A, -1, 0, 0},
     {1, 0x2B, -1, 0, 0},
     {1, 0x2C, -1, 0, 0},
 };
 
-static const u32 lbl_804EE408[6] = {1, 0xF, 0xE, 1, 0x17, 0x21};
+static const u32 s_walkerNodeIds[6] = {1, 0xF, 0xE, 1, 0x17, 0x21};
 
-static const UnkModelDesc_804CD5E4 lbl_804EE420 = {
-    lbl_804EE3B8, 4, lbl_804EE408, 6, lbl_804EE238, 0x61, 0x64,
+static const UnkModelDesc_804CD5E4 s_walkerDesc = {
+    s_walkerGroups, 4, s_walkerNodeIds, 6, s_motionCommands, 0x61, 0x64,
 };
 
 /* The clumps of the walker cannon (vehicle kind 6): the same body with other attachments. */
-static const UnkModelGroup_804CD5D0 lbl_804EE43C[4] = {
-    {-1, 0x1C, 0x6, lbl_804EE2F8, 16},
+static const UnkModelGroup_804CD5D0 s_cannonGroups[4] = {
+    {-1, 0x1C, 0x6, s_bodyMotions, 16},
     {1, 0x1B, -1, 0, 0},
     {1, 0x19, -1, 0, 0},
     {1, 0x1A, -1, 0, 0},
 };
 
-static const u32 lbl_804EE48C[6] = {1, 0xF, 0xE, 1, 0x17, 0x21};
+static const u32 s_cannonNodeIds[6] = {1, 0xF, 0xE, 1, 0x17, 0x21};
 
-static const UnkModelDesc_804CD5E4 lbl_804EE4A4 = {
-    lbl_804EE43C, 4, lbl_804EE48C, 6, lbl_804EE238, 0x61, 0x64,
+static const UnkModelDesc_804CD5E4 s_cannonDesc = {
+    s_cannonGroups, 4, s_cannonNodeIds, 6, s_motionCommands, 0x61, 0x64,
 };
 
 namespace Vehicle {
 
-/* Vehicle::WalkerModelImpl (class name from the type name of the boost::bind in fn_8020EA14). It
- * builds the walker's model for the vehicle's kind, plays its motions through a small state
- * machine (m_state selects the handler, m_substate is the handler's step) and keeps the effects
- * attached to the model's frames. Member names are inferred.
+/* Vehicle::WalkerModelImpl (class name from the type name of the boost::bind in
+ * UpdateJump). It builds the walker's model for the vehicle's kind, plays its motions
+ * through a small state machine (m_state selects the handler, m_substate is the handler's step)
+ * and keeps the effects attached to the model's frames. Member names are inferred.
  *
  * The object owns m_model and deletes it, so it is not copyable. Nothing here checks that the
  * model's allocation succeeded: the constructor and CreateModel call GetMatrix(0) on the new model
@@ -81,34 +81,34 @@ class WalkerModelImpl {
     ~WalkerModelImpl();
 
     void Update(float dt);
-    /* Calls SetState(state) (behaviour from its body; an out-of-line wrapper that WalkerModel's
-     * fn_8020E2BC calls). */
-    void fn_8020F024(int state);
-    /* Resets flag 1 and shows the model (behaviour from its body). */
-    void fn_8020EFC8();
+    /* Calls SetState(state) (behaviour from its body; an out-of-line wrapper that
+     * WalkerModel::ChangeState calls). */
+    void ChangeState(WalkerModel::State state);
+    /* Resets FLAG_BLINKING and shows the model (behaviour from its body). */
+    void StopBlink();
     /* Starts state with step 0, stops the effects on frames 4 and 5 and empties the model's
      * motion event callback (behaviour from its body). */
-    void SetState(int state);
+    void SetState(WalkerModel::State state);
     void UpdateState(float dt);
-    /* State 0: picks motion 0, 1 or 2 from the length of the owner's vector at 0x18 with
+    /* STATE_GROUND: picks motion 0, 1 or 2 from the length of the owner's vector at 0x18 with
      * hysteresis (to 1 above 0.5, back to 0 below 0.099999994, to 2 above 50, back to 1 below
      * 30) and blends to it over 15 frames when it changes. */
-    void fn_8020EDDC(float dt);
-    /* State 1: plays motion 4, then returns to state 0 once the model has moved on to another
-     * motion. Steps 200 and 201 (motion 7) are never set in this file. */
-    void fn_8020ED30(float dt);
-    /* State 3: installs OnMotionEvent as the model's motion event callback and plays motion 11,
-     * then moves to step 2, where it stays, once the model has moved on to another motion. */
-    void fn_8020EA14(float dt);
-    /* States 4 and 5 (names inferred): play motion 13 or 14 once. The game has no copies of these
-     * two: the compiler expanded them in UpdateState (USA (GUPE8P) 0x8020EF10 and 0x8020EF40) and
-     * the linker dropped the functions. The North American Xbox release still has them, at 0x2576D0
-     * and 0x2576F0. */
-    void UpdateState4(float dt);
-    void UpdateState5(float dt);
-    /* State 6: starts the effects on frames 4 and 5 and plays motion 15. */
-    void fn_8020E6D0(float dt);
-    /* Sets flag 3 for the motion event 0x5000. */
+    void UpdateGround(float dt);
+    /* STATE_DAMAGE: plays motion 4, then returns to STATE_GROUND once the model has moved on to
+     * another motion. Steps 200 and 201 (motion 7) are never set in this file. */
+    void UpdateDamage(float dt);
+    /* STATE_JUMP: installs OnMotionEvent as the model's motion event callback and plays motion
+     * 11, then moves to step 2, where it stays, once the model has moved on to another motion. */
+    void UpdateJump(float dt);
+    /* STATE_FALL and STATE_LAND (names inferred): play motion 13 or 14 once. The game has no
+     * copies of these two: the compiler expanded them in UpdateState (USA (GUPE8P) 0x8020EF10 and
+     * 0x8020EF40) and the linker dropped the functions. The North American Xbox release still has
+     * them, at 0x2576D0 and 0x2576F0. */
+    void UpdateFall(float dt);
+    void UpdateLand(float dt);
+    /* STATE_HOVER: starts the effects on frames 4 and 5 and plays motion 15. */
+    void UpdateHover(float dt);
+    /* Sets FLAG_JUMP_LAUNCH for the motion event 0x5000. */
     void OnMotionEvent(MotionEventArgs &args);
     /* Builds the model with the descriptor of the owner's kind, replacing any earlier one, and
      * requests effect 0x243 on its frame 0.
@@ -127,31 +127,31 @@ class WalkerModelImpl {
     /* Requests a stop on each of the two frame effects that is still live and forgets it. */
     void StopEffects();
 
-    /* Flag 0 records that the model is hidden. ShowModel (name inferred): when the flag is set, the
-     * model's fn_8022EC6C sets the render flag of its clumps' atomics
+    /* FLAG_HIDDEN records that the model is hidden. ShowModel (name inferred): when the flag is
+     * set, the model's fn_8022EC6C sets the render flag of its clumps' atomics
      * (objRpClumpForAllAtomicsToRender), then the flag is reset. HideModel (name inferred): when
      * the flag is clear, fn_8022EC90 clears it (objRpClumpForAllAtomicsToHide), then the flag is
      * set. Neither changes the motion. */
     void ShowModel() {
-        if (m_flags.Test(0)) {
+        if (m_flags.Test(WalkerModel::FLAG_HIDDEN)) {
             m_model->fn_8022EC6C();
-            m_flags.Reset(0);
+            m_flags.Reset(WalkerModel::FLAG_HIDDEN);
         }
     }
 
     void HideModel() {
-        if (!m_flags.Test(0)) {
+        if (!m_flags.Test(WalkerModel::FLAG_HIDDEN)) {
             m_model->fn_8022EC90();
-            m_flags.Set(0);
+            m_flags.Set(WalkerModel::FLAG_HIDDEN);
         }
     }
 
-    bool TestFlag1() {
-        return m_flags.Test(1);
+    bool IsBlinking() {
+        return m_flags.Test(WalkerModel::FLAG_BLINKING);
     }
 
-    void SetFlag1() {
-        m_flags.Set(1);
+    void StartBlink() {
+        m_flags.Set(WalkerModel::FLAG_BLINKING);
     }
 
     /* The model is not checked for null here. */
@@ -166,20 +166,21 @@ class WalkerModelImpl {
     }
 
     /* Goes to a step of the state. Matching workaround: an inferred inline member (name inferred),
-     * of which no copy is known. fn_8020EDDC stays a call in UpdateState (USA (GUPE8P) 0x8020EEF8)
-     * although it is short enough to be expanded like the handlers of states 4 and 5, which the
-     * compiler does only to a function that contains a call that could be expanded as well. The
-     * four changes of the step are one candidate; an inline member around its call of fn_8022EF0C
-     * would explain it as well. Revisit when a release with a copy turns up. */
+     * of which no copy is known. UpdateGround stays a call in UpdateState (USA (GUPE8P)
+     * 0x8020EEF8) although it is short enough to be expanded like the handlers of STATE_FALL and
+     * STATE_LAND, which the compiler does only to a function that contains a call that could be
+     * expanded as well. The four changes of the step are one candidate; an inline member around
+     * its call of fn_8022EF0C would explain it as well. Revisit when a release with a copy turns
+     * up. */
     void SetStep(int step) {
         m_substate = step;
     }
 
-    int GetState() {
+    WalkerModel::State GetState() {
         return m_state;
     }
 
-    /* 0x00 */ s32 m_state;
+    /* 0x00 */ WalkerModel::State m_state;
     /* 0x04 */ s32 m_substate;
     /* 0x08 */ u8 field_0x08[0xC]; /* not accessed in this file; type unknown */
     /* 0x14 */ VehicleModel *m_model;
@@ -197,19 +198,19 @@ CHECK_SIZEOF(WalkerModelImpl, 0x38);
 
 WalkerModelImpl::WalkerModelImpl(TVehicleBase *owner) : m_model(0), m_flags(), m_owner(owner) {
     CreateModel();
-    SetState(0);
+    SetState(WalkerModel::STATE_GROUND);
 }
 
 WalkerModelImpl::~WalkerModelImpl() {
     DestroyModel();
 }
 
-/* While flag 1 is set, the model is shown while the task system's flag is set or bit 0 of
+/* While FLAG_BLINKING is set, the model is shown while the task system's flag is set or bit 0 of
  * g_gameState.clock.frameCount is clear, and hidden otherwise. The motion advances in every
  * case. */
 void WalkerModelImpl::Update(float dt) {
-    m_flags.Reset(3);
-    if (m_flags.Test(1)) {
+    m_flags.Reset(WalkerModel::FLAG_JUMP_LAUNCH);
+    if (m_flags.Test(WalkerModel::FLAG_BLINKING)) {
         if (lbl_805EE1DC != 0 || (g_gameState.clock.frameCount & 1) == 0) {
             ShowModel();
         } else {
@@ -222,16 +223,16 @@ void WalkerModelImpl::Update(float dt) {
     }
 }
 
-void WalkerModelImpl::fn_8020F024(int state) {
+void WalkerModelImpl::ChangeState(WalkerModel::State state) {
     SetState(state);
 }
 
-void WalkerModelImpl::fn_8020EFC8() {
-    m_flags.Reset(1);
+void WalkerModelImpl::StopBlink() {
+    m_flags.Reset(WalkerModel::FLAG_BLINKING);
     ShowModel();
 }
 
-void WalkerModelImpl::SetState(int state) {
+void WalkerModelImpl::SetState(WalkerModel::State state) {
     m_state = state;
     SetStep(0);
     StopEffects();
@@ -241,28 +242,28 @@ void WalkerModelImpl::SetState(int state) {
 /* State 2 has no handler. */
 void WalkerModelImpl::UpdateState(float dt) {
     switch (m_state) {
-    case 0:
-        fn_8020EDDC(dt);
+    case WalkerModel::STATE_GROUND:
+        UpdateGround(dt);
         break;
-    case 1:
-        fn_8020ED30(dt);
+    case WalkerModel::STATE_DAMAGE:
+        UpdateDamage(dt);
         break;
-    case 3:
-        fn_8020EA14(dt);
+    case WalkerModel::STATE_JUMP:
+        UpdateJump(dt);
         break;
-    case 4:
-        UpdateState4(dt);
+    case WalkerModel::STATE_FALL:
+        UpdateFall(dt);
         break;
-    case 5:
-        UpdateState5(dt);
+    case WalkerModel::STATE_LAND:
+        UpdateLand(dt);
         break;
-    case 6:
-        fn_8020E6D0(dt);
+    case WalkerModel::STATE_HOVER:
+        UpdateHover(dt);
         break;
     }
 }
 
-void WalkerModelImpl::fn_8020EDDC(float dt) {
+void WalkerModelImpl::UpdateGround(float dt) {
     (void)dt;
     int motion = 0;
     float speed = m_owner->field_0x18.Length();
@@ -295,7 +296,7 @@ void WalkerModelImpl::fn_8020EDDC(float dt) {
     }
 }
 
-void WalkerModelImpl::fn_8020ED30(float dt) {
+void WalkerModelImpl::UpdateDamage(float dt) {
     (void)dt;
     switch (m_substate) {
     case 0:
@@ -304,12 +305,12 @@ void WalkerModelImpl::fn_8020ED30(float dt) {
         break;
     case 100:
         if (m_model->fn_8022EF0C() != 4) {
-            SetState(0);
+            SetState(WalkerModel::STATE_GROUND);
         }
         break;
     case 201:
         if (m_model->fn_8022EF0C() != 7) {
-            SetState(0);
+            SetState(WalkerModel::STATE_GROUND);
         }
         break;
     case 200:
@@ -322,7 +323,7 @@ void WalkerModelImpl::fn_8020ED30(float dt) {
     }
 }
 
-void WalkerModelImpl::fn_8020EA14(float dt) {
+void WalkerModelImpl::UpdateJump(float dt) {
     (void)dt;
     switch (m_substate) {
     case 0:
@@ -345,7 +346,7 @@ void WalkerModelImpl::fn_8020EA14(float dt) {
     }
 }
 
-void WalkerModelImpl::UpdateState4(float dt) {
+void WalkerModelImpl::UpdateFall(float dt) {
     (void)dt;
     switch (m_substate) {
     case 0:
@@ -355,7 +356,7 @@ void WalkerModelImpl::UpdateState4(float dt) {
     }
 }
 
-void WalkerModelImpl::UpdateState5(float dt) {
+void WalkerModelImpl::UpdateLand(float dt) {
     (void)dt;
     switch (m_substate) {
     case 0:
@@ -365,7 +366,7 @@ void WalkerModelImpl::UpdateState5(float dt) {
     }
 }
 
-void WalkerModelImpl::fn_8020E6D0(float dt) {
+void WalkerModelImpl::UpdateHover(float dt) {
     (void)dt;
     switch (m_substate) {
     case 0:
@@ -379,7 +380,7 @@ void WalkerModelImpl::fn_8020E6D0(float dt) {
 void WalkerModelImpl::OnMotionEvent(MotionEventArgs &args) {
     switch (args.field_0x0) {
     case 0x5000:
-        m_flags.Set(3);
+        m_flags.Set(WalkerModel::FLAG_JUMP_LAUNCH);
         break;
     }
 }
@@ -389,9 +390,9 @@ void WalkerModelImpl::CreateModel() {
         DestroyModel();
     }
     if (m_owner->fn_801B6938() == 5) {
-        m_model = new VehicleModel(m_owner, RESOURCE_VEHICLE, &lbl_804EE420);
+        m_model = new VehicleModel(m_owner, RESOURCE_VEHICLE, &s_walkerDesc);
     } else {
-        m_model = new VehicleModel(m_owner, RESOURCE_VEHICLE, &lbl_804EE4A4);
+        m_model = new VehicleModel(m_owner, RESOURCE_VEHICLE, &s_cannonDesc);
     }
     m_effect = fn_801D2C28(0, GetMatrix(0), 0x243, m_owner->GetField0x60() + 1);
 }
@@ -427,50 +428,50 @@ WalkerModel::WalkerModel(TVehicleBase *vehicle) : m_impl(new WalkerModelImpl(veh
 
 WalkerModel::~WalkerModel() {}
 
-void WalkerModel::fn_8020E2BC(int value) {
-    m_impl->fn_8020F024(value);
+void WalkerModel::ChangeState(State state) {
+    m_impl->ChangeState(state);
 }
 
-int WalkerModel::fn_8020E298() {
+WalkerModel::State WalkerModel::GetState() {
     return m_impl->GetState();
 }
 
-void WalkerModel::fn_8020E274(float dt) {
+void WalkerModel::Update(float dt) {
     m_impl->Update(dt);
 }
 
-void WalkerModel::fn_8020E22C(const Vector3 *position, const UnkRotation3 *rotation) {
+void WalkerModel::SetTransform(const Vector3 *position, const UnkRotation3 *rotation) {
     m_impl->SetTransform(position, rotation);
 }
 
-Matrix34 *WalkerModel::fn_8020E1F4(int index) {
+Matrix34 *WalkerModel::GetFrameMatrix(int index) {
     return m_impl->GetMatrix(index);
 }
 
-float WalkerModel::fn_8020E1BC() const {
+float WalkerModel::GetMotionFrame() const {
     if (m_impl->m_model != 0) {
         return m_impl->m_model->fn_8022EEC4();
     }
     return 0.0f;
 }
 
-void WalkerModel::fn_8020E190() {
-    m_impl->SetFlag1();
+void WalkerModel::StartBlink() {
+    m_impl->StartBlink();
 }
 
-void WalkerModel::fn_8020E16C() {
-    m_impl->fn_8020EFC8();
+void WalkerModel::StopBlink() {
+    m_impl->StopBlink();
 }
 
-bool WalkerModel::fn_8020E140() {
-    return m_impl->TestFlag1();
+bool WalkerModel::IsBlinking() {
+    return m_impl->IsBlinking();
 }
 
-void WalkerModel::fn_8020E0EC() {
+void WalkerModel::Hide() {
     m_impl->HideModel();
 }
 
-void WalkerModel::fn_8020E090() {
+void WalkerModel::Show() {
     m_impl->ShowModel();
 }
 
@@ -478,15 +479,15 @@ void WalkerModel::SetMaterialParam(const MaterialParam *parameters) {
     m_impl->m_model->SetMaterialParam(parameters);
 }
 
-bool WalkerModel::fn_8020E040() {
+bool WalkerModel::IsMotionFinished() {
     return m_impl->m_model->fn_8022EC48();
 }
 
-UnkBitFlags_80014E04 *WalkerModel::fn_8020E034() {
+UnkBitFlags_80014E04 *WalkerModel::GetFlags() {
     return &m_impl->m_flags;
 }
 
-void WalkerModel::fn_8020DFD0() {
+void WalkerModel::RequestWalkerResources() {
     RequestResourceByIndex(0xA, REQUEST_FILE);
     RequestResourceByIndex(0x2D, REQUEST_FILE);
     RequestResourceByIndex(0x2A, REQUEST_FILE);
@@ -495,7 +496,7 @@ void WalkerModel::fn_8020DFD0() {
     RequestResourceByIndex(0x61, REQUEST_FILE);
 }
 
-void WalkerModel::fn_8020DF48() {
+void WalkerModel::RequestWalkerCannonResources() {
     RequestResourceByIndex(0xA, REQUEST_FILE);
     RequestResourceByIndex(0x6, REQUEST_FILE);
     RequestResourceByIndex(0x5, REQUEST_FILE);
