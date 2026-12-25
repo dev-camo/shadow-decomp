@@ -22,7 +22,7 @@
 #include "Game/StageStatus.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkManager_80117578.h"
-#include "Game/UnkManager_801D3140.h"
+#include "Game/EventMovieManager.h"
 #include "Game/TMessageDisp.h"
 #include "Game/TBlockManage.h"
 #include "Game/UnkObject_800B74B4.h"
@@ -119,15 +119,15 @@ void GoalAction::fn_8017458C() {
             } else if ((UnkObject_800B74B4::Instance()->FindRecord(-1)->field_0x8 & 0x8) != 0) {
                 eventId = 0x39E;
             } else if ((record->field_0x8 & 0x1) != 0) {
-                eventId = fn_8025D2C4(UnkManager_801D3140::Instance(), bossEvent);
+                eventId = EventMovieManager::Instance()->GetGoalEventId(bossEvent);
             } else {
                 switch (m_missionType) {
                 case MISSION_DARK:
                 case MISSION_HERO:
-                    eventId = fn_8025D2C4(UnkManager_801D3140::Instance(), missionEvent);
+                    eventId = EventMovieManager::Instance()->GetGoalEventId(missionEvent);
                     break;
                 case MISSION_NORMAL:
-                    eventId = fn_8025D2C4(UnkManager_801D3140::Instance(), 0xE);
+                    eventId = EventMovieManager::Instance()->GetGoalEventId(0xE);
                     break;
                 }
             }
@@ -240,8 +240,8 @@ void GoalAction::fn_8017458C() {
             fn_80204874(&s_black);
             fn_80173878(1.0f, 0, 1);
             if (fn_80044E10() == UnkManager_80044254::STATE_COVERED) {
-                UnkEntry_801D3140 entry;
-                if (fn_8025D41C(UnkManager_801D3140::Instance(), &entry, 1, false) &&
+                EventMovieEntry entry;
+                if (EventMovieManager::Instance()->GetNext(&entry, EVENT_MOVIE_POST_STAGE, false) &&
                     entry.movie.stageId == g_gameState.currentStage.stageId) {
                     m_state = 7;
                     m_timer = 0;
@@ -258,8 +258,8 @@ void GoalAction::fn_8017458C() {
             static const RwRGBA s_black = {0, 0, 0, 0};
             fn_80204874(&s_black);
             fn_80173878(1.0f, 0, 1);
-            UnkEntry_801D3140 entry;
-            if (fn_8025D41C(UnkManager_801D3140::Instance(), &entry, 1, false) &&
+            EventMovieEntry entry;
+            if (EventMovieManager::Instance()->GetNext(&entry, EVENT_MOVIE_POST_STAGE, false) &&
                 entry.movie.stageId == g_gameState.currentStage.stageId) {
                 m_state = 7;
                 m_timer = 0;
@@ -288,7 +288,7 @@ void GoalAction::fn_8017458C() {
                             UnkManager_80117578,
                             Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance());
             } else if (m_timer > 3 && UnkObject_801723E0::Instance()->field_0x0 == 0) {
-                if (fn_8025DBC0(UnkManager_80178678::Instance(), 1)) {
+                if (fn_8025DBC0(UnkManager_80178678::Instance(), EVENT_MOVIE_POST_STAGE)) {
                     m_state = 8;
                     fn_8017792C(0);
                     UnkManager_80109D64::Instance()->Disable();

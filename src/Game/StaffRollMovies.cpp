@@ -1,6 +1,6 @@
 #include "Game/StaffRollMovies.h"
 #include "Game/TMovieManager.h"
-#include "Game/UnkManager_801D3140.h"
+#include "Game/EventMovieManager.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "rw/rwcore.h"
 
@@ -246,7 +246,7 @@ void StaffRollMovies::BuildRouteList(const StaffRollState *roll) {
 
     /* Movies 1 to 4 play only when the player has watched their event. */
     for (u32 i = 1; i < 5; i++) {
-        int bit = fn_8025D280(s_movieEvents[i]);
+        int bit = EventMovieManager::GetMovieBit(s_movieEvents[i]);
         if (bit != -1 &&
             UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x1724.Test(bit)) {
             StaffRollMovie *watched = new StaffRollMovie;

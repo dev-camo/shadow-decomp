@@ -12,16 +12,18 @@ namespace PlayStory {
  * 0x8-byte story-mode sequence controller holding a boost::scoped_ptr<Impl> Pimpl.
  *
  * State machine (0..6):
- * - 0: clears UnkManager_801D3140 entry flags via fn_8025D38C(..., 0), populates transition
- *   events/movies between m_prevStageId and m_nextStageId via fn_8025D504, and enters state 1.
- * - 1: plays pre-stage events/movies (filter=0) until none remain or the next entry matches
- *   m_nextStageId, then launches StageRouteDisplay(m_nextStageId) and enters state 2.
+ * - 0: sets EventMovieManager entry kinds via SetAllKinds(EVENT_MOVIE_PRE_STAGE), populates
+ *   transition events/movies between m_prevStageId and m_nextStageId via QueueStageMovies, and
+ *   enters state 1.
+ * - 1: plays pre-stage events/movies (EVENT_MOVIE_PRE_STAGE) until none remain or the next entry
+ *   matches m_nextStageId, then launches StageRouteDisplay(m_nextStageId) and enters state 2.
  * - 2: polls StageRouteDisplay until completion, then launches StageManager(m_nextStageId, false)
  *   and enters state 3.
  * - 3: polls StageManager; on stage completion (status 3..6), computes the next stage from the
  *   stage table and enters state 4; on exit/abort (status 2, 7, 9), ends the sequence.
- * - 4: plays post-stage events/movies (filter=1); once drained, enters state 0 if another stage
- *   follows (m_nextStageId >= 0), or launches StageStaffroll and enters state 5 at story end.
+ * - 4: plays post-stage events/movies (EVENT_MOVIE_POST_STAGE); once drained, enters state 0 if
+ *   another stage follows (m_nextStageId >= 0), or launches StageStaffroll and enters state 5 at
+ *   story end.
  * - 5: polls StageStaffroll until status 8, records completed route/ending bits, unlocks Last Story
  *   when >= 10 endings are set, starts the save UI + SaveCycle::CycleTask, and enters state 6.
  * - 6: polls SaveCycle::CycleTask via IsCycleFinished (marking it done and nulling m_saveTask on

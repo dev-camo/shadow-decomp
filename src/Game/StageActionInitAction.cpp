@@ -33,7 +33,7 @@ void InitAction::fn_8017458C() {
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Flashback, true);
         } else {
             UnkManager_80074470::Instance()->fn_80175EEC(StageAction::Play, true);
-            fn_8025DBC0(UnkManager_80178678::Instance(), 0);
+            fn_8025DBC0(UnkManager_80178678::Instance(), EVENT_MOVIE_PRE_STAGE);
             UnkManagerSingleton_80044254::Instance()->SetAlpha(1.0f);
         }
         break;

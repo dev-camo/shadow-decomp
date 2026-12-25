@@ -68,7 +68,7 @@
 #include "Game/StageStatus.h"
 #include "Game/UnkManager_80117578.h"
 #include "Game/UnkManager_80170D8C.h"
-#include "Game/UnkManager_801D3140.h"
+#include "Game/EventMovieManager.h"
 #include "Game/TMessageDisp.h"
 #include "Game/TCsdSystem.h"
 #include "Game/TOneFileAsyncManager.h"
@@ -222,7 +222,7 @@ extern "C" void fn_801E59C4(void) {
     StageStatus::Instance();
     UnkManager_80178678::Instance();
     UnkObject_801723E0::Instance();
-    UnkManager_801D3140::Instance();
+    EventMovieManager::Instance();
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance();
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance();
     UnkManagerSingleton_80170D8C::Instance();

@@ -19,7 +19,8 @@ struct SequenceState {
      * here. */
     /* 0x00 */ s32 mode;
     /* While it is set, the movies and events that belong between two stages are neither queued
-     * (fn_8025D504) nor handed out (fn_8025D41C). Nothing sets it. */
+     * (EventMovieManager::QueueStageMovies) nor handed out (EventMovieManager::GetNext). Nothing
+     * sets it. */
     /* 0x04 */ bool stageMoviesDisabled;
     /* A running event may be ended early (TPjsEventActionManager's Update). GoalAction,
      * Result2PAction and ShowAction clear it for the scenes that they show. */

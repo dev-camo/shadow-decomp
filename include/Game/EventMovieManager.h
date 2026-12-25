@@ -1,0 +1,75 @@
+#ifndef GAME_EVENTMOVIEMANAGER_H
+#define GAME_EVENTMOVIEMANAGER_H
+
+#include <dolphin/types.h>
+#include <vector>
+#include "Game/EventMovieKind.h"
+#include "Game/Singleton.h"
+#include "layout_check.h"
+
+/* An event movie and the stage that follows it (name and field names inferred: the stage
+ * sequences play "E%04d.sfd" for eventId and start StageManager(stageId) when stageId > 0). The
+ * movie table of Game/EventMovieManager.cpp holds these, and entries copy them as one 8-byte
+ * block. */
+struct EventMovie {
+    /* 0x0 */ s32 eventId;
+    /* 0x4 */ s32 stageId;
+};
+CHECK_SIZEOF(EventMovie, 0x8);
+
+/* 0xC-byte entry stored in EventMovieManager's std::vector: a queued event movie and the kind it
+ * was queued with (EVENT_MOVIE_PRE_STAGE or EVENT_MOVIE_POST_STAGE; GetNext takes EVENT_MOVIE_ANY
+ * to accept either). */
+struct EventMovieEntry {
+    /* 0x00 */ EventMovie movie;
+    /* 0x08 */ EventMovieKind kind;
+};
+CHECK_SIZEOF(EventMovieEntry, 0xC);
+
+/* 0xC-byte singleton container holding a std::vector<EventMovieEntry> reserved to 16 entries
+ * (class, entry, and method names inferred from EventMovie, the North American Xbox release
+ * message "event playback table [%04 - %04d] is missing" in Japanese at 0x46DCF8, and the callers;
+ * original class name unknown). Its instance pointer is in the .sbss of Game/fn_80174234.cpp (USA
+ * (GUPE8P) 0x805EF2C8), which only calls GetMovieBit. In the North American Xbox release,
+ * GetGoalEventId (0x226D20), SetAllKinds (0x226DC0), GetNext (0x226E50), and QueueStageMovies
+ * (0x227290) receive this in ecx (Clear is inlined), while GetMovieBit (0x226CB0) takes no this
+ * pointer. */
+class EventMovieManager : public Sonicteam::System::Singleton<EventMovieManager> {
+  public:
+    EventMovieManager() {
+        m_entries.reserve(0x10);
+    }
+    ~EventMovieManager() {}
+
+    /* Clears m_entries (USA (GUPE8P) 0x8025D6FC). */
+    void Clear();
+    /* Populates m_entries for the transition from prevStage to nextStage (USA (GUPE8P)
+     * 0x8025D504). */
+    void QueueStageMovies(s32 prevStage, s32 nextStage);
+    /* Checks whether the first entry of m_entries matches filter (EVENT_MOVIE_ANY accepts any
+     * kind); if so, copies it to outEntry (erasing it when pop is true) and returns true (USA
+     * (GUPE8P) 0x8025D41C; outEntry may be null, then nothing is copied). */
+    bool GetNext(EventMovieEntry *outEntry, EventMovieKind filter, bool pop);
+    /* Sets the kind of every entry in m_entries to kind (USA (GUPE8P) 0x8025D38C). */
+    void SetAllKinds(EventMovieKind kind);
+    /* Looks up the goal event ID for goalKind (clamped to 0 outside 0..12; USA (GUPE8P)
+     * 0x8025D2C4). */
+    int GetGoalEventId(int goalKind);
+    /* Returns the bit that records event movie eventId in the save data's set of watched movies,
+     * or -1 when the movie has none (USA (GUPE8P) 0x8025D280; meaning inferred from its callers in
+     * Game/StageMovie.cpp and Game/StaffRollMovies.cpp; in PS2 SLUS-21261 the return value is
+     * narrowed to a signed byte at 0x5264A0 and 0x5264BC, indicating an enumeration there). */
+    static int GetMovieBit(s32 eventId);
+
+    /* 0x00 */ std::vector<EventMovieEntry> m_entries;
+};
+CHECK_SIZEOF(EventMovieManager, 0xC);
+
+extern "C" {
+/* Returns whether EventMovieManager::GetNext finds an entry with no output,
+ * EVENT_MOVIE_PRE_STAGE, and no pop (USA (GUPE8P) 0x8025DD20; defined in
+ * Game/StageTriggerEventTask.cpp). */
+bool fn_8025DD20(void);
+}
+
+#endif

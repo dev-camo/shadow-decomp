@@ -14,7 +14,7 @@
  * first). */
 #include "Game/TPjsEventActionManager.h"
 #include "Game/TPjsEventFolder.h"
-#include "Game/UnkManager_801D3140.h"
+#include "Game/EventMovieManager.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/TaskManager.h"
 #include <cstdarg>
@@ -32,7 +32,7 @@ void UnkObject_801723E0::fn_8017430C(int eventId) {
     if (field_0x4 != 0) {
         field_0x0 = new TPjsEventActionManager(field_0x4, eventId);
     }
-    int bit = fn_8025D280(eventId);
+    int bit = EventMovieManager::GetMovieBit(eventId);
     if (bit != -1) {
         UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
         if (save->field_0x0.field_0x30.field_0x1724.Test(bit)) {

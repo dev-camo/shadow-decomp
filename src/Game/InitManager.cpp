@@ -1,9 +1,9 @@
 /* InitManager (USA (GUPE8P) 0x8025D104-0x8025D280). File named after the class from the North
  * American Xbox release message ("InitManager :: ...", 0x1AF10) and PS2 (SLUS-21261
  * 0x52CB60..0x52CDC4, with thread-collision checks at 0x52CBDC in Unregister and 0x52CCC4 in
- * Register), where InitManager is its own translation unit separate from Game/fn_8025D104.cpp.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+ * Register), where InitManager is its own translation unit separate from
+ * Game/EventMovieManager.cpp. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include "Game/InitManager.h"
 #include "Game/MemoryFunctions.h"
 #include <cstring>

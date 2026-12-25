@@ -6,7 +6,7 @@
 #include "Game/Task.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
-#include "Game/UnkManager_801D3140.h"
+#include "Game/EventMovieManager.h"
 #include "Game/AudioManager.h"
 #include "Game/TaskManager.h"
 #include "layout_check.h"
@@ -29,7 +29,7 @@ bool Advertise::UnkSlot1() {
         g_gameState.sequence.Reset();
         break;
     }
-    fn_8025D6FC(UnkManager_801D3140::Instance());
+    EventMovieManager::Instance()->Clear();
     return true;
 }
 

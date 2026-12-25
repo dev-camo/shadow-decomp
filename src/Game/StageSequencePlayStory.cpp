@@ -9,7 +9,7 @@
 #include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/SaveMessageManager.h"
-#include "Game/UnkManager_801D3140.h"
+#include "Game/EventMovieManager.h"
 #include "Game/TMessageDisp.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
@@ -121,16 +121,16 @@ bool Phase::Impl::UnkSlot1() {
 }
 
 void Phase::Impl::QueueTransitionEvents() {
-    fn_8025D38C(UnkManager_801D3140::Instance(), 0);
-    fn_8025D504(UnkManager_801D3140::Instance(),
-                UnkObject_800B74B4::Instance()->FindIndex(m_prevStageId),
-                UnkObject_800B74B4::Instance()->FindIndex(m_nextStageId));
+    EventMovieManager::Instance()->SetAllKinds(EVENT_MOVIE_PRE_STAGE);
+    EventMovieManager::Instance()->QueueStageMovies(
+        UnkObject_800B74B4::Instance()->FindIndex(m_prevStageId),
+        UnkObject_800B74B4::Instance()->FindIndex(m_nextStageId));
 }
 
 bool Phase::Impl::UpdatePreEvents() {
     if (m_stage.get() == 0) {
-        UnkEntry_801D3140 entry;
-        if (fn_8025D41C(UnkManager_801D3140::Instance(), &entry, 0, false) &&
+        EventMovieEntry entry;
+        if (EventMovieManager::Instance()->GetNext(&entry, EVENT_MOVIE_PRE_STAGE, false) &&
             entry.movie.stageId != m_nextStageId) {
             if (entry.movie.stageId > 0) {
                 m_stage =
@@ -139,7 +139,7 @@ bool Phase::Impl::UpdatePreEvents() {
                 char path[0x20];
                 std::sprintf(path, "E%04d.sfd", entry.movie.eventId);
                 m_stage = boost::shared_ptr<StageBase::Base>(new StageMovie(path));
-                fn_8025D41C(UnkManager_801D3140::Instance(), &entry, 0, true);
+                EventMovieManager::Instance()->GetNext(&entry, EVENT_MOVIE_PRE_STAGE, true);
             }
         } else {
             m_stage = boost::shared_ptr<StageBase::Base>(new StageRouteDisplay(m_nextStageId));
@@ -249,11 +249,11 @@ bool Phase::Impl::AdvanceStage(int status) {
 bool Phase::Impl::UpdatePostEvents() {
     if (m_stage.get() == 0) {
         if (m_skipNextFlag) {
-            fn_8025D38C(UnkManager_801D3140::Instance(), 1);
+            EventMovieManager::Instance()->SetAllKinds(EVENT_MOVIE_POST_STAGE);
         }
-        UnkEntry_801D3140 entry;
-        if (fn_8025D41C(UnkManager_801D3140::Instance(), &entry, 1, false)) {
-            fn_8025D38C(UnkManager_801D3140::Instance(), 0);
+        EventMovieEntry entry;
+        if (EventMovieManager::Instance()->GetNext(&entry, EVENT_MOVIE_POST_STAGE, false)) {
+            EventMovieManager::Instance()->SetAllKinds(EVENT_MOVIE_PRE_STAGE);
             if (entry.movie.stageId > 0) {
                 m_stage =
                     boost::shared_ptr<StageBase::Base>(new StageManager(entry.movie.stageId, true));
@@ -261,7 +261,7 @@ bool Phase::Impl::UpdatePostEvents() {
                 char path[0x20];
                 std::sprintf(path, "E%04d.sfd", entry.movie.eventId);
                 m_stage = boost::shared_ptr<StageBase::Base>(new StageMovie(path));
-                fn_8025D41C(UnkManager_801D3140::Instance(), &entry, 0, true);
+                EventMovieManager::Instance()->GetNext(&entry, EVENT_MOVIE_PRE_STAGE, true);
                 if (entry.movie.eventId == 0x2009) {
                     m_skipNextFlag = true;
                 }

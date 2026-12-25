@@ -36,7 +36,7 @@
 #include "Game/TBGReadManager.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/fn_802BEBE0.h"
-#include "Game/UnkManager_801D3140.h"
+#include "Game/EventMovieManager.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/ActStageController.h"
 #include "Game/Gadget.h"

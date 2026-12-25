@@ -1,6 +1,7 @@
 #ifndef GAME_UNKMANAGER_80178678_H
 #define GAME_UNKMANAGER_80178678_H
 
+#include "Game/EventMovieKind.h"
 #include "Game/Singleton.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -20,12 +21,14 @@ class UnkManager_80178678 : public Sonicteam::System::Singleton<UnkManager_80178
 CHECK_SIZEOF(UnkManager_80178678, 0x1);
 
 extern "C" {
-/* Takes the event that fn_8025D41C finds for filter out of UnkManager_801D3140 and returns false
- * when it finds none. Otherwise it requests StageAction::Event, starts the event with fn_8017430C
- * if its scene file ("event/event%04d_sceneA.one") exists, creates a StageTriggerEventTask with
- * field_0x0 of the manager unless filter is 1, and returns true, also when the file is missing. The
- * manager must not be null unless filter is 1 (USA 0x8025DBC0; behaviour from its body). */
-bool fn_8025DBC0(UnkManager_80178678 *manager, int filter);
+/* Takes the event that EventMovieManager::GetNext finds for filter out of EventMovieManager and
+ * returns false when it finds none. Otherwise it requests StageAction::Event, starts the event
+ * with fn_8017430C if its scene file ("event/event%04d_sceneA.one") exists, creates a
+ * StageTriggerEventTask with field_0x0 of the manager unless filter is EVENT_MOVIE_POST_STAGE,
+ * and returns true, also when the file is missing. The manager must not be null unless filter is
+ * EVENT_MOVIE_POST_STAGE (USA 0x8025DBC0; behaviour from its body; PS2 SLUS-21261 masks filter to
+ * one byte at 0x526090 in 0x525FD0). */
+bool fn_8025DBC0(UnkManager_80178678 *manager, EventMovieKind filter);
 }
 
 #endif
