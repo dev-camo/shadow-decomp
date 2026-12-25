@@ -104,16 +104,16 @@ void BulletGun::OnHit(const UnkResult_80051B58 &hit) {
     case 0:
         fn_8005E32C(hit.field_0x0, hit.field_0xC, 0xD7, m_owner);
         fn_8005E32C(hit.field_0x0, hit.field_0xC, 0xD8, m_owner);
-        fn_802B3FE8(1, hit);
+        PlayBulletHitEffect(1, hit);
         break;
     case 1:
         fn_8005E32C(hit.field_0x0, hit.field_0xC, 0xDD, m_owner);
-        fn_802B3FE8(2, hit);
+        PlayBulletHitEffect(2, hit);
         break;
     case 2:
         fn_8005E32C(hit.field_0x0, hit.field_0xC, 0xD7, m_owner);
         fn_8005E32C(hit.field_0x0, hit.field_0xC, 0xD8, m_owner);
-        fn_802B3FE8(1, hit);
+        PlayBulletHitEffect(1, hit);
         break;
     case 3:
         CannonBomb::Create(this, 6, m_attack);
@@ -129,7 +129,7 @@ void BulletGun::OnHit(const UnkResult_80051B58 &hit) {
         break;
     case 7:
         fn_8005E32C(hit.field_0x0, hit.field_0xC, 0x279, m_owner);
-        fn_802B3FE8(1, hit);
+        PlayBulletHitEffect(1, hit);
         break;
     }
 }

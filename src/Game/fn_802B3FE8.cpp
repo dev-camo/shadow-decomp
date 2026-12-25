@@ -11,7 +11,7 @@ static const int s_hitEffects[16] = {
     -1, 0x197, -1, -1, -1, 0x198, -1, -1, -1, 0x199, -1, -1, -1, -1, -1, -1,
 };
 
-extern "C" void fn_802B3FE8(int kind, const UnkResult_80051B58 &hit) {
+void PlayBulletHitEffect(int kind, const UnkResult_80051B58 &hit) {
     if (hit.field_0x34 && hit.field_0x35 && hit.field_0x2C != 0 && !(hit.field_0x2C & 0x20000)) {
         int effect = -1;
         switch (kind) {

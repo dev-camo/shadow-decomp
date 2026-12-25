@@ -48,7 +48,7 @@ struct LaserTypeInfo {
     /* 0x10 */ int effectId;
     /* The effect requested at a hit; none when negative. */
     /* 0x14 */ int hitEffectId;
-    /* The kind passed to fn_802B3FE8 at a hit. */
+    /* The kind passed to PlayBulletHitEffect at a hit. */
     /* 0x18 */ int hitKind;
 };
 CHECK_SIZEOF(LaserTypeInfo, 0x1C);
@@ -69,7 +69,8 @@ class Laser : public Weapon::Bullet::BulletBase {
     virtual void Update(float dt);
 
     /* Requests the type's hit effect, when it has one, at the hit's position along its normal,
-     * and passes the type's hitKind and the hit to fn_802B3FE8, which may request another. */
+     * and passes the type's hitKind and the hit to PlayBulletHitEffect, which may request
+     * another. */
     void PlayHitEffect(const UnkResult_80051B58 &hit);
     /* Creates the attack object with the two callbacks and the type's field_0x0. The callbacks
      * hold this raw Laser pointer: the shot must stay alive while the attack object can run
@@ -245,7 +246,7 @@ void Laser::PlayHitEffect(const UnkResult_80051B58 &hit) {
     if (s_types[m_type].hitEffectId >= 0) {
         fn_8005E32C(hit.field_0x0, hit.field_0xC, s_types[m_type].hitEffectId, m_owner);
     }
-    fn_802B3FE8(s_types[m_type].hitKind, hit);
+    PlayBulletHitEffect(s_types[m_type].hitKind, hit);
 }
 
 void Laser::StartAttack() {
