@@ -146,7 +146,7 @@ ShadowMotion::ShadowMotion(Task *parent, const boost::shared_ptr<PlayerBase> &ow
     field_0x46C = 0;
     field_0x7E0 = 0;
     field_0x7E4 = 0;
-    field_0x7E8 = 0;
+    m_motionSub = 0;
 }
 
 ShadowMotion::~ShadowMotion() {
@@ -198,8 +198,8 @@ void ShadowMotion::UnkSlot3(std::vector<void *> &objects) {
         objects.push_back(m_motionBinding->GetClump());
         field_0x7E0->fn_800B01C0(objects);
         field_0x7E4->fn_800B5C0C(objects);
-        if (field_0x7E8 != 0) {
-            field_0x7E8->fn_8034F704(objects);
+        if (m_motionSub != 0) {
+            m_motionSub->CollectModels(objects);
         }
     }
 }
@@ -216,8 +216,8 @@ void ShadowMotion::UnkSlot13() {
         if (field_0x7E4 != 0) {
             field_0x7E4->fn_800B5BE8();
         }
-        if (field_0x7E8 != 0) {
-            field_0x7E8->fn_8034F6E0();
+        if (m_motionSub != 0) {
+            m_motionSub->Show();
         }
         if (m_owner->field_0x238 != 0) {
             m_owner->field_0x238->UnkSlot14();
@@ -237,8 +237,8 @@ void ShadowMotion::UnkSlot14() {
         if (field_0x7E4 != 0) {
             field_0x7E4->fn_800B5BC4();
         }
-        if (field_0x7E8 != 0) {
-            field_0x7E8->fn_8034F66C();
+        if (m_motionSub != 0) {
+            m_motionSub->Hide();
         }
         if (m_owner->field_0x238 != 0) {
             m_owner->field_0x238->UnkSlot13();
@@ -314,7 +314,7 @@ void ShadowMotion::fn_800B4B44() {
         fn_800B44B4();
         field_0x7E0 = new MotionHand(this, m_owner, field_0x7EC);
         field_0x7E4 = new MotionEye(this, m_owner, field_0x7EC);
-        field_0x7E8 = fn_8034F890(this, m_owner);
+        m_motionSub = CreateMotionSub(this, m_owner);
         fn_800B4328();
         field_0x458 = 1;
         m_owner->field_0xA8.Set(0x47);
@@ -383,8 +383,8 @@ void ShadowMotion::fn_800B4804(float dt) {
     }
     field_0x7E0->fn_800B01E4();
     field_0x7E4->fn_800B5C30();
-    if (field_0x7E8 != 0) {
-        field_0x7E8->fn_8034F728();
+    if (m_motionSub != 0) {
+        m_motionSub->fn_8034F728();
     }
     fn_800A9E48();
     m_owner->fn_80079860();

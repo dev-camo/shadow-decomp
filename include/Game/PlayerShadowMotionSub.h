@@ -12,30 +12,30 @@ class PlayerBase;
 
 namespace Shadow {
 
-/* The 0x20-byte state that MotionSub's constructor (0x8034F828) creates (0x8034FBFC constructs
- * it; type name unknown, defined in Game/PlayerShadowMotionSub.cpp). */
-class UnkMotionSubImpl_8034FBFC;
-
 /* Player::Shadow::MotionSub (class name and Task base from RTTI): a task that ShadowMotion creates
- * through fn_8034F890 and forwards calls to. It shows up to three extra models for the owner,
- * placed at three of the owner's motion nodes (behaviour inferred). Member names are placeholders;
- * the signatures follow ShadowMotion's calls. */
+ * through CreateMotionSub and forwards calls to. It shows up to three extra models for the owner,
+ * placed at three of the owner's motion nodes (behaviour inferred). Its 0x20-byte implementation
+ * object (MotionSub::Impl, constructor USA 0x8034FBFC) is defined in
+ * Game/PlayerShadowMotionSub.cpp. Impl, Hide, Show, CollectModels and CreateMotionSub are inferred
+ * names; fn_8034F728 is empty and keeps its placeholder name. */
 class MotionSub : public Task {
   public:
+    class Impl;
+
     MotionSub(Task *parent, const boost::shared_ptr<Player::PlayerBase> &owner, int variant);
 
-    /* Removes the models from their worlds. */
-    void fn_8034F66C();
-    /* Puts the models in the worlds their stage areas select. */
-    void fn_8034F6E0();
-    /* Appends the models to objects. */
-    void fn_8034F704(std::vector<void *> &objects);
+    /* Removes the models from their worlds (name inferred). */
+    void Hide();
+    /* Puts the models in the worlds their stage areas select (name inferred). */
+    void Show();
+    /* Appends the models to objects (name inferred). */
+    void CollectModels(std::vector<void *> &objects);
     /* Empty. */
     void fn_8034F728();
     /* Places the models at their motion nodes (dt is unused). */
     virtual void Update(float dt);
 
-    /* 0x28 */ boost::scoped_ptr<UnkMotionSubImpl_8034FBFC> m_impl;
+    /* 0x28 */ boost::scoped_ptr<Impl> m_impl;
     /* 0x2C */ u8 field_0x2C[4]; /* Unrecovered storage. */
 
   private:
@@ -50,14 +50,12 @@ class MotionSub : public Task {
 };
 CHECK_SIZEOF(MotionSub, 0x30);
 
+/* Returns a new MotionSub for the owner, or null when owner->GetCharacter() is not one of
+ * CHARACTER_2P_GUN_PINK, CHARACTER_2P_GUN_BLUE, CHARACTER_2P_CANNON_ORANGE or
+ * CHARACTER_2P_CANNON_GREEN (name inferred from its body). */
+MotionSub *CreateMotionSub(Task *parent, const boost::shared_ptr<PlayerBase> &owner);
+
 } // namespace Shadow
 } // namespace Player
-
-extern "C" {
-/* Returns a new MotionSub for the owner, or null for an owner whose word at 0x64 is not one of the
- * four values the function selects a variant for (placeholder name; behaviour from its body). */
-Player::Shadow::MotionSub *fn_8034F890(Task *parent,
-                                       const boost::shared_ptr<Player::PlayerBase> &owner);
-}
 
 #endif
