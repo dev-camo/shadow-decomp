@@ -10,7 +10,7 @@
  * when it is found. */
 #include "Game/FrameRotationAxes.h"
 #include "Game/ToRwV3d.h"
-#include "Game/StageManager.h"
+#include "Game/AdvRealStaffRoll.h"
 #include "Game/Task.h"
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/GameState.h"
@@ -138,7 +138,7 @@ bool fn_80036E78(const char *path, int sizeMode, TMovieManagerCallback callback,
             fn_8003727C(s_parentTask, 0);
         }
     }
-    if (fn_80342388() == 0) {
+    if (AdvReal::StaffRoll::StaffRollTask::IsFinished() == 0) {
         lbl_805EE0C4 = false;
     } else if (g_gameState.soundMode.mode == 2) {
         lbl_805EE0C4 = true;

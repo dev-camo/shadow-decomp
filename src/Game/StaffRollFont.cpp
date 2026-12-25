@@ -1,23 +1,24 @@
-#include "Game/fn_803424B0.h"
+#include "Game/StaffRollFont.h"
 #include "Game/GameState.h"
+
+namespace AdvReal {
+namespace StaffRoll {
 
 /* The colour of new text (white). */
 static const RwRGBA s_white = {255, 255, 255, 255};
 
 /* The glyph of the character c, or null when c is below ' ' or past the glyph table (name
- * inferred; an inline helper, see fn_80342960 and fn_80342B94). The test lets c reach
+ * inferred; an inline helper, see DrawChar and DrawLine). The test lets c reach
  * m_glyphCount + ' ', one past the table. */
-static inline const UnkStaffRollGlyph_80341CD4 *GetGlyph(const UnkStaffRollFont_80342E00 *font,
-                                                         u32 c) {
+static inline const StaffRollGlyph *GetGlyph(const StaffRollFont *font, u32 c) {
     if (c >= ' ' && c <= font->m_glyphCount + ' ') {
         return &font->m_glyphs[c - ' '];
     }
     return NULL;
 }
 
-UnkStaffRollFont_80342E00::UnkStaffRollFont_80342E00(const UnkStaffRollState_80342244 *roll,
-                                                     RwTexDictionary *dict) {
-    const UnkStaffRollData_80341CD4 *data = roll->data;
+StaffRollFont::StaffRollFont(const StaffRollState *roll, RwTexDictionary *dict) {
+    const StaffRollData *data = roll->data;
     m_baseScale = data->scale;
     m_scale = m_baseScale;
     m_spacing = data->spacing;
@@ -37,14 +38,14 @@ UnkStaffRollFont_80342E00::UnkStaffRollFont_80342E00(const UnkStaffRollState_803
     m_x = 0;
 }
 
-UnkStaffRollFont_80342E00::~UnkStaffRollFont_80342E00() {}
+StaffRollFont::~StaffRollFont() {}
 
-void UnkStaffRollFont_80342E00::fn_80342DB8(int x, int y) {
+void StaffRollFont::SetOrigin(int x, int y) {
     m_x = x;
     m_y = y;
 }
 
-void UnkStaffRollFont_80342E00::fn_80342D7C(const RwRGBA *color) {
+void StaffRollFont::SetColor(const RwRGBA *color) {
     for (u32 i = 0; i < 4; i++) {
         m_vertices[i].r = color->red;
         m_vertices[i].g = color->green;
@@ -53,7 +54,7 @@ void UnkStaffRollFont_80342E00::fn_80342D7C(const RwRGBA *color) {
     }
 }
 
-void UnkStaffRollFont_80342E00::fn_80342CDC() {
+void StaffRollFont::BindFontTexture() {
     RwTexture *texture = RwTexDictionaryFindNamedTexture(m_dict, "font");
     if (texture != NULL) {
         RwRaster *raster = texture->raster;
@@ -63,13 +64,14 @@ void UnkStaffRollFont_80342E00::fn_80342CDC() {
     }
 }
 
-/* The text of a line may contain escapes: "%%" draws '%', "%C" followed by one byte that is not
- * checked and three digit pairs sets the colour (see ReadHexPair) and "%S" followed by a sign and
- * a digit sets the scale. "%C" always skips its seven bytes, so the text must hold all of them. */
-void UnkStaffRollFont_80342E00::fn_80342B94(const UnkStaffRollLine_80341CD4 *line) {
+/* The text of a line may contain control characters: "%%" draws '%', "%C" followed by one byte that
+ * is not checked and three digit pairs sets the colour (see ReadHexPair) and "%S" followed by a
+ * sign and a digit sets the scale. "%C" always skips its seven bytes, so the text must hold all of
+ * them. */
+void StaffRollFont::DrawLine(const StaffRollLine *line) {
     m_scale = m_baseScale;
     int x = line->x + m_x;
-    if (line->kind != 2) {
+    if (line->kind != StaffRollLine::KIND_SEGA_LOGO) {
         char *text = line->text;
         int y;
         /* A space advances by the width of the ' ' glyph, which must exist (unchecked). */
@@ -79,23 +81,23 @@ void UnkStaffRollFont_80342E00::fn_80342B94(const UnkStaffRollLine_80341CD4 *lin
             if (*text == ' ') {
                 x += space;
             } else if (*text == '%' && *++text != '%') {
-                text = fn_803424B0(text);
+                text = ApplyControlCharacter(text);
                 continue;
             } else {
-                fn_80342960(&x, y, *text);
+                DrawChar(&x, y, *text);
                 x += m_spacing;
             }
             text++;
         }
     } else {
-        fn_80342794(x, line->y + m_y, line->text);
+        DrawSegaLogo(x, line->y + m_y, line->text);
     }
 }
 
-void UnkStaffRollFont_80342E00::fn_80342960(int *x, int y, u8 c) {
+void StaffRollFont::DrawChar(int *x, int y, u8 c) {
     /* The caller passes the byte as loaded; the lookup sign-extends it, so bytes 0x80 to 0xFF
      * become large values that fail the range test and draw nothing. */
-    const UnkStaffRollGlyph_80341CD4 *glyph = GetGlyph(this, static_cast<s8>(c));
+    const StaffRollGlyph *glyph = GetGlyph(this, static_cast<s8>(c));
     if (glyph != NULL) {
         int width = glyph->width * m_scale;
         int right = *x + width;
@@ -127,7 +129,7 @@ void UnkStaffRollFont_80342E00::fn_80342960(int *x, int y, u8 c) {
 
 /* Draws the logo texture ("segalogo_j" in the JP area, else "segalogo_e") at its own size,
  * restoring the texture render state afterwards; nothing when the dictionary does not hold it. */
-void UnkStaffRollFont_80342E00::fn_80342794(int x, int y, const char *text) {
+void StaffRollFont::DrawSegaLogo(int x, int y, const char *text) {
     const char *name;
     switch (g_gameState.buildSettings.area) {
     case AREA_JP:
@@ -168,20 +170,19 @@ void UnkStaffRollFont_80342E00::fn_80342794(int x, int y, const char *text) {
     }
 }
 
-char *UnkStaffRollFont_80342E00::fn_803424B0(char *text) {
+char *StaffRollFont::ApplyControlCharacter(char *text) {
     switch (*text++) {
     case 'C': {
-        u32 alpha = m_vertices[0].a;
-        u8 red = ReadHexPair(text + 1);
-        u8 green = ReadHexPair(text + 3);
-        u8 blue = ReadHexPair(text + 5);
-        text += 7;
-        for (u32 i = 0; i < 4; i++) {
-            m_vertices[i].r = red;
-            m_vertices[i].g = green;
-            m_vertices[i].b = blue;
-            m_vertices[i].a = alpha;
-        }
+        RwRGBA color;
+        color.alpha = m_vertices[0].a;
+        text++;
+        color.red = ReadHexPair(text);
+        text += 2;
+        color.green = ReadHexPair(text);
+        text += 2;
+        color.blue = ReadHexPair(text);
+        text += 2;
+        SetColor(&color);
         break;
     }
     case 'S':
@@ -202,12 +203,12 @@ char *UnkStaffRollFont_80342E00::fn_803424B0(char *text) {
     return text;
 }
 
-/* The function has no copy in the GameCube releases; fn_803424B0 expands it three times. The PS2
- * release (SLUS-21261) has it at 0x64D8E0.
+/* The function has no copy in the GameCube releases; ApplyControlCharacter expands it three times.
+ * The PS2 release (SLUS-21261) has it at 0x64D8E0.
  * @bug Both iterations read the first digit, and the high one is shifted by 8 instead of 4. The
- * callers keep the low byte, so a pair counts as its first digit alone (0 to 15). A character
- * that is not a hex digit counts as 0. */
-int UnkStaffRollFont_80342E00::ReadHexPair(char *text) {
+ * callers keep the low byte, so a pair counts as its first digit alone (0 to 15). A character that
+ * is not a hex digit counts as 0. */
+int StaffRollFont::ReadHexPair(char *text) {
     int digits[2] = {0, 0};
     for (u32 i = 0; i < 2; i++) {
         if (*text >= '0' && *text <= '9') {
@@ -220,3 +221,6 @@ int UnkStaffRollFont_80342E00::ReadHexPair(char *text) {
     }
     return digits[0] << 8 | digits[1];
 }
+
+} // namespace StaffRoll
+} // namespace AdvReal

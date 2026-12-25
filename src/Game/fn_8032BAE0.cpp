@@ -8,7 +8,7 @@
  * fn_8032CC84 and picks the message language from the console settings. */
 
 #include "Game/fn_8032BAE0.h"
-#include "Game/StageManager.h"
+#include "Game/AdvRealStaffRoll.h"
 #include "Game/TMovieManager.h"
 #include "Game/TPauseManager.h"
 #include "Game/TPjsEventActionManager.h"
@@ -594,7 +594,7 @@ s32 fn_8032BE74(s32 arg0, s32 arg1) {
             UnkObject_801723E0::Instance()->fn_801742E0();
             eventPaused = true;
         }
-        fn_80342370();
+        AdvReal::StaffRoll::StaffRollTask::RequestSkip();
     }
 
     /* Show the message until the disc can be read. */
