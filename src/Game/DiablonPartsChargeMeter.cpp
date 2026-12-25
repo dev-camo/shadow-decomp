@@ -12,13 +12,13 @@ namespace Parts {
 static const s32 s_effectIds0[6] = {0x1D, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F};
 static const s32 s_effectIds1[6] = {0x1B, 0x26, 0x27, 0x28, 0x29, 0x2A};
 
-/* The models of meter 0 and meter 1: no motion player (field_0x4 is -1), motions or frames. */
-static const UnkDiablonModelDesc_80501B38 s_modelDesc0 = {5, -1, 0, 0, 0, 0};
-static const UnkDiablonModelDesc_80501B38 s_modelDesc1 = {6, -1, 0, 0, 0, 0};
+/* The models of meter 0 and meter 1: no motion player (boneResourceId is -1), motions or frames. */
+static const ModelDesc s_modelDesc0 = {5, -1, 0, 0, 0, 0};
+static const ModelDesc s_modelDesc1 = {6, -1, 0, 0, 0, 0};
 
 /* What the meter index selects (type and member names inferred). */
 struct ChargeMeterDesc {
-    /* 0x0 */ const UnkDiablonModelDesc_80501B38 *modelDesc;
+    /* 0x0 */ const ModelDesc *modelDesc;
     /* 0x4 */ const s32 *effectIds;
 };
 CHECK_SIZEOF(Boss::Diablon::Parts::ChargeMeterDesc, 0x8);
@@ -60,7 +60,7 @@ void ChargeMeter::Update(float dt) {
             m_effect.lock()->SetFlags(::Effect::System::ELEMENT_STOP_REQUESTED);
             m_effect.reset();
         }
-        Matrix34 *matrix = fn_802DA7E8();
+        Matrix34 *matrix = GetRootMatrix();
         m_effect = m_diablon->m_effect->RequestEffect(matrix, m_effectIds[m_level]);
     }
 }

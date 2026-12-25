@@ -9,8 +9,8 @@ namespace Boss {
 namespace Diablon {
 namespace Parts {
 
-/* The head's model: no motion player (field_0x4 is -1), motions or frames. */
-static const UnkDiablonModelDesc_80501B38 s_modelDesc = {3, -1, 0, 0, 0, 0};
+/* The head's model: no motion player (boneResourceId is -1), motions or frames. */
+static const ModelDesc s_modelDesc = {3, -1, 0, 0, 0, 0};
 
 /* diablon and its m_effect must be live. Both effect requests go through Effect::RequestEffect,
  * which uses the float after the one that the diablon's field_0x60 points to as the time-scale
@@ -20,7 +20,7 @@ static const UnkDiablonModelDesc_80501B38 s_modelDesc = {3, -1, 0, 0, 0, 0};
 Head::Head(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix,
            Matrix34 *targetMatrix)
     : ModelBase(parent, "Head", diablon, &s_modelDesc, matrix), m_targetMatrix(targetMatrix) {
-    Matrix34 *rootMatrix = fn_802DA7E8();
+    Matrix34 *rootMatrix = GetRootMatrix();
     m_headEffect = diablon->m_effect->RequestEffect(rootMatrix, 0xC);
     m_chargeEffectId = 0x1E;
     m_chargeEffect = diablon->m_effect->RequestEffect(rootMatrix, m_chargeEffectId);
@@ -56,7 +56,7 @@ void Head::Update(float dt) {
             m_chargeEffect.lock()->RequestStop();
         }
         m_chargeEffectId = chargeEffectId;
-        m_chargeEffect = m_diablon->m_effect->RequestEffect(fn_802DA7E8(), m_chargeEffectId);
+        m_chargeEffect = m_diablon->m_effect->RequestEffect(GetRootMatrix(), m_chargeEffectId);
     }
 
     Vector3 position = fn_8040FB08(m_targetMatrix);

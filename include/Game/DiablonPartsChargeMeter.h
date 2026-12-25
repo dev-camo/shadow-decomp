@@ -27,7 +27,7 @@ class ChargeMeter : public ModelBase {
     /* index must be 0 or 1: it indexes the meter table without a check. Body passes a non-null
      * matrix, so ModelBase's constructor also needs its 0x38-byte model allocation to succeed: it
      * keeps the allocation result at 0x24 even when it is null and then gives the model the matrix
-     * through fn_802DA7DC (USA 0x802DABD0), which writes to the model without a check. */
+     * through SetRootMatrix (USA 0x802DABD0), which writes to the model without a check. */
     ChargeMeter(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, int index,
                 Matrix34 *matrix);
     virtual ~ChargeMeter();

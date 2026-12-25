@@ -1,5 +1,6 @@
-/* Boss::Diablon::Parts::ModelBase (class name from RTTI) and the model object it owns. The file
- * name and the model's class, method and member names are inferred. Definitions are in reverse
+/* Boss::Diablon::Parts::ModelBase (class name from RTTI) and Boss::Diablon::Parts::Model (class
+ * name from the North American Xbox release message "Model initialize_frame()", 0x10D0F0). The
+ * file name and the remaining method and member names are inferred. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/DiablonPartsModelBase.h"
 
@@ -27,8 +28,11 @@
 /* The model of a ModelBase (0x38 bytes; constructor USA (GUPE8P) 0x802DB4D0, destructor
  * 0x802DB410): the clump cloned from the diablon's resources, its motion player and the frames
  * that the description lists. */
-class Boss::Diablon::Parts::UnkDiablonModel_802DB4D0 {
+class Boss::Diablon::Parts::Model {
   public:
+    /* Bits in m_flags above the 16 copied motion work flags (names inferred). */
+    enum Flag { FLAG_NODE_BLEND = 17, FLAG_SYNC_BLEND = 18 };
+
     /* One frame of the description's list with a copy of its matrix (0x34 bytes; the
      * constructor at 0x802DADE4 is implicit). The array allocation passes a destructor
      * (0x802DADA8), although no member has one, so the class declares it.
@@ -42,36 +46,35 @@ class Boss::Diablon::Parts::UnkDiablonModel_802DB4D0 {
         /* 0x04 */ Matrix34 matrix;
     };
 
-    UnkDiablonModel_802DB4D0(const boost::shared_ptr<Diablon> &diablon,
-                             const UnkDiablonModelDesc_80501B38 *desc);
-    ~UnkDiablonModel_802DB4D0();
+    Model(const boost::shared_ptr<Diablon> &diablon, const ModelDesc *desc);
+    ~Model();
 
     Matrix34 *GetFrameMatrix(int index);
     void Update();
     void PlayBlend(int motion, int blendMotion, float frames);
-    void fn_802DB204(int motion, int arg);
+    void PlayNodeBlend(int motion, int nodeId);
 
     /* Plays motion when it is below motionCount and there is a motion player (motion must not be
-     * negative): clears flag 18 and forgets the current motion when flag 18 is set, aborts the
-     * blend of player id 0 and clears flag 17 when flag 17 is set, then, unless motion is the
-     * current one, requests it on player id 0 (blended in over frames, with a blend prepared for
-     * target 0, when frames is above 1) and copies its field_0x4. A negative entry requests no
-     * motion (0xFFFF); otherwise the id is m_motionBase plus the entry, truncated to 16 bits.
+     * negative): clears FLAG_SYNC_BLEND and forgets the current motion when it is set, aborts the
+     * blend of player id 0 and clears FLAG_NODE_BLEND when it is set, then, unless motion is the
+     * current one, requests it on player id 0 (blended in over frames with ST_MTN_BLEND_TYPE_TRANS
+     * when frames is above 1) and copies its field_0x4. A negative entry requests no motion
+     * (0xFFFF); otherwise the id is m_motionBase plus the entry, truncated to 16 bits.
      * Matching workaround: an inline member whose name and boundary are inferred; the original
      * has no out-of-line copy. Its body appears three times (0x802DA8A8, 0x802DB05C, 0x802DB550),
-     * and ModelBase::fn_802DA880 calls scoped_ptr's operator-> out of line (0x802DA8A4) before
-     * it, which this compiler does only for the object of an inline call that is a whole
-     * statement; with the body written out in fn_802DA880 the function has another size
-     * (measured). Revisit when the original's model class is found. */
+     * and ModelBase::PlayMotion calls scoped_ptr's operator-> out of line (0x802DA8A4) before it,
+     * which this compiler does only for the object of an inline call that is a whole statement;
+     * with the body written out in ModelBase::PlayMotion the function has another size
+     * (measured). Revisit if the original's inline structure is confirmed. */
     void PlayMotion(int motion, float frames) {
         if (motion < m_motionCount && m_player != 0) {
-            if (m_flags.Test(18)) {
-                m_flags.Reset(18);
+            if (m_flags.Test(FLAG_SYNC_BLEND)) {
+                m_flags.Reset(FLAG_SYNC_BLEND);
                 m_motion = -1;
             }
-            if (m_flags.Test(17)) {
+            if (m_flags.Test(FLAG_NODE_BLEND)) {
                 stMtnAbortBlend(m_player, 0);
-                m_flags.Reset(17);
+                m_flags.Reset(FLAG_NODE_BLEND);
             }
             if (m_motion != motion) {
                 m_motion = motion;
@@ -92,14 +95,14 @@ class Boss::Diablon::Parts::UnkDiablonModel_802DB4D0 {
     }
 
     /* Copies the work flags 0 to 15 of the motion player into the motion flags, from player id 1
-     * while flag 17 is set and from player id 0 otherwise. Without a motion player (Head and
-     * ChargeMeter have none) every query returns 0, so flags 0 to 15 are cleared.
+     * while FLAG_NODE_BLEND is set and from player id 0 otherwise. Without a motion player (Head
+     * and ChargeMeter have none) every query returns 0, so flags 0 to 15 are cleared.
      * Matching workaround: an inline member whose name and boundary are inferred, for the same
      * reason as PlayMotion: ModelBase::Update calls scoped_ptr's operator-> out of line
      * (0x802DAA18) for this part only, and written out in Update the loop gives another size
      * (measured). Revisit with PlayMotion. */
     void CopyWorkFlags() {
-        int playerId = m_flags.Test(17) ? 1 : 0;
+        int playerId = m_flags.Test(FLAG_NODE_BLEND) ? 1 : 0;
         for (int i = 0; i < 16; i++) {
             if (stMtnControlWorkFlag(m_player, playerId, i, ST_MTN_FLAG_CTRL_READ) != 0) {
                 m_flags.Set(i);
@@ -118,29 +121,28 @@ class Boss::Diablon::Parts::UnkDiablonModel_802DB4D0 {
     /* 0x1C */ s32 field_0x1C;
     /* 0x20 */ s32 m_motionBase;
     /* 0x24 */ s32 m_motionCount;
-    /* 0x28 */ const UnkDiablonModelMotion_80501A2C *m_motions; /* borrowed from the description */
+    /* 0x28 */ const ModelMotion *m_motions; /* borrowed from the description */
     /* 0x2C */ s32 m_frameCount;
     /* 0x30 */ boost::scoped_array<Frame> m_frames;
     /* 0x34 */ UnkBitFlags_80014E04 m_flags;
 
   private:
-    void CreateClump(const UnkDiablonModelDesc_80501B38 *desc);
+    void CreateClump(const ModelDesc *desc);
     void UpdateTransform();
-    void CreateMotion(const UnkDiablonModelDesc_80501B38 *desc);
+    void CreateMotion(const ModelDesc *desc);
     void UpdateFrames();
-    void initialize_frame(const UnkDiablonModelDesc_80501B38 *desc);
+    void initialize_frame(const ModelDesc *desc);
     void fn_802DABEC();
 };
-CHECK_SIZEOF(Boss::Diablon::Parts::UnkDiablonModel_802DB4D0::Frame, 0x34);
-CHECK_SIZEOF(Boss::Diablon::Parts::UnkDiablonModel_802DB4D0, 0x38);
+CHECK_SIZEOF(Boss::Diablon::Parts::Model::Frame, 0x34);
+CHECK_SIZEOF(Boss::Diablon::Parts::Model, 0x38);
 
 namespace Boss {
 namespace Diablon {
 namespace Parts {
 
 /* Creates the clump, the motion player and the frame list, then starts motion 0. */
-UnkDiablonModel_802DB4D0::UnkDiablonModel_802DB4D0(const boost::shared_ptr<Diablon> &diablon,
-                                                   const UnkDiablonModelDesc_80501B38 *desc)
+Model::Model(const boost::shared_ptr<Diablon> &diablon, const ModelDesc *desc)
     : m_diablon(diablon) {
     m_rootMatrix = 0;
     m_clump = 0;
@@ -159,7 +161,7 @@ UnkDiablonModel_802DB4D0::UnkDiablonModel_802DB4D0(const boost::shared_ptr<Diabl
     PlayMotion(0, 0.0f);
 }
 
-UnkDiablonModel_802DB4D0::~UnkDiablonModel_802DB4D0() {
+Model::~Model() {
     fn_802DABEC();
     if (m_motionBinding != 0) {
         delete m_motionBinding;
@@ -180,24 +182,25 @@ UnkDiablonModel_802DB4D0::~UnkDiablonModel_802DB4D0() {
 }
 
 /* index is not checked: it must be in [0, m_frameCount). */
-Matrix34 *UnkDiablonModel_802DB4D0::GetFrameMatrix(int index) {
+Matrix34 *Model::GetFrameMatrix(int index) {
     return &m_frames[index].matrix;
 }
 
-void UnkDiablonModel_802DB4D0::Update() {
+void Model::Update() {
     UpdateTransform();
     UpdateFrames();
 }
 
-/* Clones the clump of desc->field_0x0 from the diablon's resources, puts the clone in the world
- * that its world attribute selects and gives it the diablon's parameters (SetClumpMaterialParam),
- * so the diablon must outlive it. GetWorldIndex does not check the attribute, which
- * GetClumpWorldParm reads; a clump without one goes to the world WORLD_O. A missing resource leaves
- * the model without a clump; the clone itself is not checked. */
-void UnkDiablonModel_802DB4D0::CreateClump(const UnkDiablonModelDesc_80501B38 *desc) {
+/* Clones the clump of desc->clumpResourceId from the diablon's resources, puts the clone in the
+ * world that its world attribute selects and gives it the diablon's parameters
+ * (SetClumpMaterialParam), so the diablon must outlive it. GetWorldIndex does not check the
+ * attribute, which GetClumpWorldParm reads; a clump without one goes to the world WORLD_O. A
+ * missing resource leaves the model without a clump; the clone itself is not checked. */
+void Model::CreateClump(const ModelDesc *desc) {
     ResourceManager *resources = ResourceManager::Instance();
     LandManager *worlds = LandManager::Instance();
-    m_clump = static_cast<RpClump *>(resources->GetData(m_diablon->field_0x84, desc->field_0x0));
+    m_clump =
+        static_cast<RpClump *>(resources->GetData(m_diablon->field_0x84, desc->clumpResourceId));
     if (m_clump != 0) {
         m_clump = RpClumpClone(m_clump);
         objClumpHierarchyAttach(m_clump);
@@ -207,44 +210,44 @@ void UnkDiablonModel_802DB4D0::CreateClump(const UnkDiablonModelDesc_80501B38 *d
     }
 }
 
-/* Unless flag 18 is set: aborts the blend of player id 0 when flag 17 is set, prepares a blend with
- * target 2 and ignores the result, requests motion on player id 0, passes arg to
- * stMtnRequestNodeBlendRatio, sets the frame speed to the diablon's speed and sets flag 17. Without
- * a motion player the motion calls do nothing, but flag 17 is still set. motion indexes the motion
- * table unchecked: it must be in [0, m_motionCount). The diablon's field_0x60 must point at two
- * readable floats. */
-void UnkDiablonModel_802DB4D0::fn_802DB204(int motion, int arg) {
-    if (!m_flags.Test(18)) {
-        if (m_flags.Test(17)) {
+/* Unless FLAG_SYNC_BLEND is set: aborts the blend of player id 0 when FLAG_NODE_BLEND is set,
+ * prepares a ST_MTN_BLEND_TYPE_PARA blend and ignores the result, requests motion on player id 0,
+ * passes nodeId to stMtnRequestNodeBlendRatio, sets the frame speed to the diablon's speed and
+ * sets FLAG_NODE_BLEND. Without a motion player the motion calls do nothing, but FLAG_NODE_BLEND
+ * is still set. motion indexes the motion table unchecked: it must be in [0, m_motionCount). The
+ * diablon's field_0x60 must point at two readable floats. */
+void Model::PlayNodeBlend(int motion, int nodeId) {
+    if (!m_flags.Test(FLAG_SYNC_BLEND)) {
+        if (m_flags.Test(FLAG_NODE_BLEND)) {
             stMtnAbortBlend(m_player, 0);
         }
         stMtnPrepareBlendWithTarget(m_player, ST_MTN_BLEND_TYPE_PARA, -1, -1);
         stMtnRequestSingleMotion(m_player, m_motionBase + m_motions[motion].motion);
         stMtnControlWorkFlag(m_player, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
         stMtnRequestBlendRatio(m_player, 0, 0.0f);
-        stMtnRequestNodeBlendRatio(m_player, 0, arg, 0.0f, 1.0f);
+        stMtnRequestNodeBlendRatio(m_player, 0, nodeId, 0.0f, 1.0f);
         stMtnRequestFrameSpeed(m_player, 0, m_diablon->field_0x60[1]);
-        m_flags.Set(17);
+        m_flags.Set(FLAG_NODE_BLEND);
     }
 }
 
-/* Plays motion as PlayMotion does, then, when a blend with target 1 can be prepared, requests
- * blendMotion on player id 0 and sets flag 18. Without a motion player the preparation fails and
- * nothing more happens. blendMotion indexes the motion table unchecked: it must then be in
- * [0, m_motionCount). */
-void UnkDiablonModel_802DB4D0::PlayBlend(int motion, int blendMotion, float frames) {
+/* Plays motion as PlayMotion does, then, when a ST_MTN_BLEND_TYPE_SYNC blend can be prepared,
+ * requests blendMotion on player id 0 and sets FLAG_SYNC_BLEND. Without a motion player the
+ * preparation fails and nothing more happens. blendMotion indexes the motion table unchecked: it
+ * must then be in [0, m_motionCount). */
+void Model::PlayBlend(int motion, int blendMotion, float frames) {
     PlayMotion(motion, frames);
     if (stMtnPrepareBlendWithTarget(m_player, ST_MTN_BLEND_TYPE_SYNC, -1, -1) != 0) {
         stMtnRequestSingleMotion(m_player, m_motionBase + m_motions[blendMotion].motion);
         stMtnControlWorkFlag(m_player, 0, ST_MTN_FLG_Y_MOVE, ST_MTN_FLAG_CTRL_SET);
-        m_flags.Set(18);
+        m_flags.Set(FLAG_SYNC_BLEND);
     }
 }
 
 /* Moves the clump to the root matrix: an animated clump through its motion player, advanced at
  * the diablon's speed, the others through their root frame. The diablon's field_0x60 must point
  * at two readable floats while there is a motion player. */
-void UnkDiablonModel_802DB4D0::UpdateTransform() {
+void Model::UpdateTransform() {
     if (m_clump != 0 && m_rootMatrix != 0) {
         RwFrame *root = RwFrameGetRoot(static_cast<RwFrame *>(m_clump->object.parent));
         if (m_player != 0) {
@@ -263,25 +266,25 @@ void UnkDiablonModel_802DB4D0::UpdateTransform() {
     }
 }
 
-/* Reads the motion table of desc and, when desc->field_0x4 is not negative, creates the motion
- * player and its motion binding. The binding needs a valid clump and player (its constructor
- * deletes itself on null input), and stMtnCreatePlayWork returns null when the motion data is
- * missing, so the clump and the motion resource must then exist. The allocations are not
+/* Reads the motion table of desc and, when desc->boneResourceId is not negative, creates the
+ * motion player and its motion binding. The binding needs a valid clump and player (its
+ * constructor deletes itself on null input), and stMtnCreatePlayWork returns null when the motion
+ * data is missing, so the clump and the motion resource must then exist. The allocations are not
  * checked. */
-void UnkDiablonModel_802DB4D0::CreateMotion(const UnkDiablonModelDesc_80501B38 *desc) {
+void Model::CreateMotion(const ModelDesc *desc) {
     ResourceManager *resources = ResourceManager::Instance();
     m_motionBase = resources->GetMotionId(m_diablon->field_0x84, 0xC) - 1;
     m_motionCount = desc->motionCount;
     m_motions = desc->motions;
-    if (desc->field_0x4 >= 0) {
-        m_player =
-            stMtnCreatePlayWork(resources->GetBoneId(m_diablon->field_0x84, desc->field_0x4), 2);
+    if (desc->boneResourceId >= 0) {
+        m_player = stMtnCreatePlayWork(
+            resources->GetBoneId(m_diablon->field_0x84, desc->boneResourceId), 2);
         m_motionBinding = new MotionBinding(m_clump, m_player);
     }
 }
 
 /* Copies each listed frame's matrix. Every listed frame must have been found in the clump. */
-void UnkDiablonModel_802DB4D0::UpdateFrames() {
+void Model::UpdateFrames() {
     for (int i = 0; i < m_frameCount; i++) {
         m_frames[i].matrix = fn_802C8068(m_frames[i].frame);
     }
@@ -289,7 +292,7 @@ void UnkDiablonModel_802DB4D0::UpdateFrames() {
 
 /* Looks up the description's node ids in the clump, which must exist when there are any. Its
  * counterpart in the North American Xbox release (0x10D0F0) names itself in a message. */
-void UnkDiablonModel_802DB4D0::initialize_frame(const UnkDiablonModelDesc_80501B38 *desc) {
+void Model::initialize_frame(const ModelDesc *desc) {
     m_frameCount = desc->nodeCount;
     m_frames.reset(new Frame[m_frameCount]);
     for (int i = 0; i < m_frameCount; i++) {
@@ -298,7 +301,7 @@ void UnkDiablonModel_802DB4D0::initialize_frame(const UnkDiablonModelDesc_80501B
 }
 
 /* The same copy as UpdateFrames; the destructor calls it, with the same requirement. */
-void UnkDiablonModel_802DB4D0::fn_802DABEC() {
+void Model::fn_802DABEC() {
     for (int i = 0; i < m_frameCount; i++) {
         m_frames[i].matrix = fn_802C8068(m_frames[i].frame);
     }
@@ -306,10 +309,10 @@ void UnkDiablonModel_802DB4D0::fn_802DABEC() {
 
 /* The model's allocation is not checked; every member below uses the model. */
 ModelBase::ModelBase(PartsBase *parent, const char *name, const boost::shared_ptr<Diablon> &diablon,
-                     const UnkDiablonModelDesc_80501B38 *desc, Matrix34 *rootMatrix)
-    : PartsBase(parent, name, diablon), m_model(new UnkDiablonModel_802DB4D0(diablon, desc)) {
+                     const ModelDesc *desc, Matrix34 *rootMatrix)
+    : PartsBase(parent, name, diablon), m_model(new Model(diablon, desc)) {
     if (rootMatrix != 0) {
-        fn_802DA7DC(rootMatrix);
+        SetRootMatrix(rootMatrix);
     }
 }
 
@@ -320,35 +323,35 @@ void ModelBase::Update(float dt) {
     m_model->CopyWorkFlags();
 }
 
-void ModelBase::fn_802DA880(int motion, float frames) {
+void ModelBase::PlayMotion(int motion, float frames) {
     m_model->PlayMotion(motion, frames);
 }
 
-void ModelBase::fn_802DA85C(int motion, int arg) {
-    m_model->fn_802DB204(motion, arg);
+void ModelBase::PlayNodeBlend(int motion, int nodeId) {
+    m_model->PlayNodeBlend(motion, nodeId);
 }
 
-void ModelBase::fn_802DA838(int motion, int blendMotion, float frames) {
+void ModelBase::PlayBlend(int motion, int blendMotion, float frames) {
     m_model->PlayBlend(motion, blendMotion, frames);
 }
 
-void ModelBase::fn_802DA80C(float ratio) {
+void ModelBase::SetBlendRatio(float ratio) {
     stMtnRequestBlendRatio(m_model->m_player, 0, ratio);
 }
 
-int ModelBase::fn_802DA800() {
+int ModelBase::GetMotion() {
     return m_model->m_motion;
 }
 
-_stMtnPlayWork *ModelBase::fn_802DA7F4() {
+_stMtnPlayWork *ModelBase::GetPlayWork() {
     return m_model->m_player;
 }
 
-Matrix34 *ModelBase::fn_802DA7E8() {
+Matrix34 *ModelBase::GetRootMatrix() {
     return m_model->m_rootMatrix;
 }
 
-void ModelBase::fn_802DA7DC(Matrix34 *rootMatrix) {
+void ModelBase::SetRootMatrix(Matrix34 *rootMatrix) {
     m_model->m_rootMatrix = rootMatrix;
 }
 
@@ -356,7 +359,7 @@ Matrix34 *ModelBase::GetFrameMatrix(int index) {
     return m_model->GetFrameMatrix(index);
 }
 
-UnkBitFlags_80014E04 *ModelBase::fn_802DA7AC() {
+UnkBitFlags_80014E04 *ModelBase::GetFlags() {
     return &m_model->m_flags;
 }
 
