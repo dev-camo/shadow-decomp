@@ -1,5 +1,5 @@
 /* Player::Npc::Tails::Tail (class name and Task base from RTTI) and its private implementation
- * object UnkTailImpl_8032D0FC. File name inferred from the class. Definitions are in reverse
+ * object TailImpl. File name inferred from the class. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/TailsTail.h"
 #include "Game/Npc.h"
@@ -27,18 +27,17 @@ static const UnkWeaponModelPart_8006465C s_tailParts[1] = {
 
 static const UnkWeaponModelDesc_8006465C s_tailModel = {s_tailParts, 1, 0, 0};
 
-/* Tail's implementation object (placeholder name; method names inferred from their bodies).
+/* Tail's implementation object (name inferred; method names inferred from their bodies).
  * Requirements: owner must be non-null and have a motion (field_0x230). The matrix pointer of
  * that motion's record 12 is cached at 0xC when this object is built and dereferenced without a
  * check at every update while the model exists, so it must be non-null and stay valid while this
  * object lives. Each update with a model also calls the owner's fn_80073908 before either matrix
  * path, which reads the float at 0x8 of the state object at the owner's 0x290 (USA (GUPE8P)
  * 0x80073908) without a check, so that state object must exist. */
-class UnkTailImpl_8032D0FC {
+class TailImpl {
   public:
-    UnkTailImpl_8032D0FC(const boost::shared_ptr<Npc> &owner,
-                         const Unk801A35ACParameters *parameters);
-    ~UnkTailImpl_8032D0FC();
+    TailImpl(const boost::shared_ptr<Npc> &owner, const Unk801A35ACParameters *parameters);
+    ~TailImpl();
 
     void Update(float dt);
     void LoadModel(const Unk801A35ACParameters *parameters);
@@ -52,30 +51,29 @@ class UnkTailImpl_8032D0FC {
 
   private:
     /* Copying is disabled: this object deletes the model at 0x8. Declared and not defined. */
-    UnkTailImpl_8032D0FC(const UnkTailImpl_8032D0FC &);
-    UnkTailImpl_8032D0FC &operator=(const UnkTailImpl_8032D0FC &);
+    TailImpl(const TailImpl &);
+    TailImpl &operator=(const TailImpl &);
 };
-CHECK_SIZEOF(UnkTailImpl_8032D0FC, 0x10);
+CHECK_SIZEOF(TailImpl, 0x10);
 
-UnkTailImpl_8032D0FC::UnkTailImpl_8032D0FC(const boost::shared_ptr<Npc> &owner,
-                                           const Unk801A35ACParameters *parameters)
+TailImpl::TailImpl(const boost::shared_ptr<Npc> &owner, const Unk801A35ACParameters *parameters)
     : m_owner(owner), m_model(0) {
     LoadModel(parameters);
     m_nodeMatrix = m_owner.get()->field_0x230->fn_800AA760(12)->field_0x0;
 }
 
-UnkTailImpl_8032D0FC::~UnkTailImpl_8032D0FC() {
+TailImpl::~TailImpl() {
     if (m_model != 0) {
         delete m_model;
         m_model = 0;
     }
 }
 
-void UnkTailImpl_8032D0FC::Update(float dt) {
+void TailImpl::Update(float dt) {
     UpdateModel(dt);
 }
 
-void UnkTailImpl_8032D0FC::LoadModel(const Unk801A35ACParameters *parameters) {
+void TailImpl::LoadModel(const Unk801A35ACParameters *parameters) {
     m_model = new WeaponModel(m_owner->fn_80078C4C(), &s_tailModel);
     if (m_model != 0) {
         m_model->fn_8006310C(parameters);
@@ -84,7 +82,7 @@ void UnkTailImpl_8032D0FC::LoadModel(const Unk801A35ACParameters *parameters) {
 
 /* Places the model at the node matrix, carried through the owner's matrix from fn_80073844 while
  * fn_80073908 returns less than 1.0f, then advances it by dt. */
-void UnkTailImpl_8032D0FC::UpdateModel(float dt) {
+void TailImpl::UpdateModel(float dt) {
     if (m_model != 0) {
         Matrix34 matrix;
         if (m_owner.get()->fn_80073908() < 1.0f) {
@@ -99,7 +97,7 @@ void UnkTailImpl_8032D0FC::UpdateModel(float dt) {
 
 Tail::Tail(Task *parent, const boost::shared_ptr<Npc> &owner,
            const Unk801A35ACParameters *parameters)
-    : Task(parent), m_impl(new UnkTailImpl_8032D0FC(owner, parameters)) {
+    : Task(parent), m_impl(new TailImpl(owner, parameters)) {
     m_name = "Tail";
 }
 
@@ -109,22 +107,22 @@ void Tail::Update(float dt) {
     m_impl->Update(dt);
 }
 
-void Tail::fn_8032CDD8(std::vector<void *> &) {}
+void Tail::CollectClumps(std::vector<void *> &) {}
 
-void Tail::fn_8032CD90(int arg) {
+void Tail::SetMotion(int motion) {
     if (m_impl->m_model != 0) {
-        m_impl->m_model->fn_80063258(arg);
+        m_impl->m_model->fn_80063258(motion);
         m_impl->m_model->fn_8006327C();
     }
 }
 
-void Tail::fn_8032CD60() {
+void Tail::Show() {
     if (m_impl->m_model != 0) {
         m_impl->m_model->fn_80063130();
     }
 }
 
-void Tail::fn_8032CD30() {
+void Tail::Hide() {
     if (m_impl->m_model != 0) {
         m_impl->m_model->fn_80063154();
     }

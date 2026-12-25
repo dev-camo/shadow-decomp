@@ -10,15 +10,12 @@ namespace Npc {
 class Npc;
 namespace DoomsEye {
 class MotionImpl;
+
+/* Creates the DoomsEye NPC's motion task for owner under parent and returns it, or null when the
+ * allocation fails (name inferred). */
+MotionImpl *CreateMotion(Task *parent, const boost::shared_ptr<Npc> &owner);
 } // namespace DoomsEye
 } // namespace Npc
 } // namespace Player
-
-extern "C" {
-/* Creates the DoomsEye NPC's motion task for owner under parent and returns it, or null when the
- * allocation fails (placeholder name). */
-Player::Npc::DoomsEye::MotionImpl *fn_801ECC98(Task *parent,
-                                               const boost::shared_ptr<Player::Npc::Npc> &owner);
-}
 
 #endif

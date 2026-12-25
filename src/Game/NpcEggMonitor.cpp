@@ -36,8 +36,8 @@ namespace Player {
 namespace Npc {
 namespace EggMonitor {
 
-/* Player::Npc::EggMonitor::NpcEggMonitor (class name from RTTI, with Player::Npc::Npc as its
- * base): EggMonitor as a non-player character. It adds no members; its own functions build the NPC's
+/* Player::Npc::EggMonitor::NpcEggMonitor (class name from RTTI, with Player::Npc::Npc as its base):
+ * EggMonitor as a non-player character. It adds no members; its own functions build the NPC's
  * tasks. */
 class NpcEggMonitor : public Npc {
   public:
@@ -92,7 +92,7 @@ void NpcEggMonitor::fn_80079AB0() {
     new Controller(field_0x268, npc);
     fn_80094088(field_0x26C, npc);
     fn_801EC2B8(field_0x26C, npc);
-    fn_801FD67C(field_0x26C, npc);
+    CreateMotion(field_0x26C, npc);
     new Attack(field_0x26C, npc);
     new Effect(field_0x26C, npc);
     fn_802DB6F4(field_0x26C, npc);

@@ -10,15 +10,12 @@ namespace Npc {
 class Npc;
 namespace Omega {
 class MotionImpl;
+
+/* Creates the Omega NPC's motion task for owner under parent and returns it, or null when the
+ * allocation fails (name inferred). */
+MotionImpl *CreateMotion(Task *parent, const boost::shared_ptr<Npc> &owner);
 } // namespace Omega
 } // namespace Npc
 } // namespace Player
-
-extern "C" {
-/* Creates the Omega NPC's motion task for owner under parent and returns it, or null when the
- * allocation fails (placeholder name). */
-Player::Npc::Omega::MotionImpl *fn_802142A4(Task *parent,
-                                            const boost::shared_ptr<Player::Npc::Npc> &owner);
-}
 
 #endif

@@ -10,15 +10,12 @@ namespace Npc {
 class Npc;
 namespace Bee {
 class MotionImpl;
+
+/* Creates the Bee NPC's motion task for owner under parent and returns it, or null when the
+ * allocation fails (name inferred). */
+MotionImpl *CreateMotion(Task *parent, const boost::shared_ptr<Npc> &owner);
 } // namespace Bee
 } // namespace Npc
 } // namespace Player
-
-extern "C" {
-/* Creates the Bee NPC's motion task for owner under parent and returns it, or null when the
- * allocation fails (placeholder name). */
-Player::Npc::Bee::MotionImpl *fn_80218FD0(Task *parent,
-                                          const boost::shared_ptr<Player::Npc::Npc> &owner);
-}
 
 #endif

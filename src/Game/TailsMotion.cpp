@@ -2,7 +2,7 @@
  * model, a hand task and a tail task (Game/TailsTail.cpp). File name inferred from the class. It
  * follows Game/EspioMotion.cpp with the tail task added at 0x46C: the state function pointers move
  * to 0x470 and 0x47C, the motion-state entries carry a word for the tail task, and the loader
- * calls this class's own copy of NpcMotion::fn_801FD348 (SetNodes).
+ * calls this class's own copy of NpcMotion::SetNodes.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/TailsMotion.h"
@@ -46,16 +46,17 @@ class MotionImpl : public NpcMotion {
     virtual void UnkSlot3(std::vector<void *> &objects);
     virtual void UnkSlot13();
     virtual void UnkSlot14();
-    virtual void fn_801ECD34();
+    virtual void Setup();
 
-    void fn_802135CC(float dt);
+    /* Private state and update helpers (names inferred). */
+    void UpdateMotion(float dt);
     /* Looks up the matrices of the 14 records at 0xD0 by their node ids (name inferred). */
     void SetNodes(const int *nodeIds);
-    void fn_80213570();
-    void fn_80213494();
-    void fn_80213328();
-    void fn_80213274();
-    void fn_80213198();
+    void PreUpdateDefault();
+    void PostUpdateDefault();
+    void PreUpdateSpeedBlend();
+    void PostUpdateSpin();
+    void PostUpdateDamage();
     /* 0x460 */ int m_state;
     /* 0x464 */ Unk80015A7C *m_model;
     /* 0x468 */ NpcHand *m_hand;
@@ -65,28 +66,28 @@ class MotionImpl : public NpcMotion {
 };
 CHECK_SIZEOF(MotionImpl, 0x488);
 
-struct UnkStateFunctions_80544AE4 {
-    /* 0x00 */ MotionImpl::StateFunction field_0x0;
-    /* 0x0C */ MotionImpl::StateFunction field_0xC;
+struct StateFunctions {
+    /* 0x00 */ MotionImpl::StateFunction preUpdate;
+    /* 0x0C */ MotionImpl::StateFunction postUpdate;
 };
-CHECK_SIZEOF(UnkStateFunctions_80544AE4, 0x18);
+CHECK_SIZEOF(StateFunctions, 0x18);
 
-struct UnkMotionState_804EF004 {
-    /* 0x00 */ int field_0x0;
-    /* 0x04 */ int field_0x4;
-    /* 0x08 */ int field_0x8;
-    /* 0x0C */ int field_0xC;
-    /* 0x10: passed to the tail task's fn_8032CD90 (meaning unknown). */
-    /* 0x10 */ int field_0x10;
-    /* 0x14 */ const UnkStateFunctions_80544AE4 *field_0x14;
+struct MotionState {
+    /* 0x00 */ int state;
+    /* 0x04 */ int motion;
+    /* 0x08 */ int nextMotion;
+    /* 0x0C */ int handPair;
+    /* 0x10: passed to the tail task's Tail::SetMotion. */
+    /* 0x10 */ int tailMotion;
+    /* 0x14 */ const StateFunctions *functions;
 };
-CHECK_SIZEOF(UnkMotionState_804EF004, 0x18);
+CHECK_SIZEOF(MotionState, 0x18);
 
-static UnkStateFunctions_80544AE4 s_stateFunctions = {&MotionImpl::fn_80213570,
-                                                      &MotionImpl::fn_80213494};
-static UnkStateFunctions_80544AE4 s_thresholdFunctions = {&MotionImpl::fn_80213328, 0};
-static UnkStateFunctions_80544AE4 s_state12Functions = {0, &MotionImpl::fn_80213274};
-static UnkStateFunctions_80544AE4 s_state41Functions = {0, &MotionImpl::fn_80213198};
+static StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
+                                            &MotionImpl::PostUpdateDefault};
+static StateFunctions s_speedBlendFunctions = {&MotionImpl::PreUpdateSpeedBlend, 0};
+static StateFunctions s_spinFunctions = {0, &MotionImpl::PostUpdateSpin};
+static StateFunctions s_damageFunctions = {0, &MotionImpl::PostUpdateDamage};
 
 /* Pairs of ids that the hand task looks up with the NPC's resource key (meaning unknown). */
 static const int s_handIds[2][2] = {{4, 6}, {5, 7}};
@@ -95,25 +96,25 @@ static const int s_nodeIds[14] = {
     -1, -2, 30, 24, 24, 28, 28, 44, 43, 48, 47, 40, 400, -1,
 };
 
-static const UnkMotionState_804EF004 s_motionStates[14] = {
-    {0, 10, -1, 0, 0, &s_stateFunctions},   {1, -1, -1, 0, 16, &s_thresholdFunctions},
-    {9, 2, 3, 0, 2, &s_stateFunctions},     {5, 12, -1, 1, 10, &s_stateFunctions},
-    {6, 9, -1, 0, 9, &s_stateFunctions},    {12, 13, -1, 0, 11, &s_state12Functions},
-    {3, 15, -1, 0, 13, &s_stateFunctions},  {4, 16, -1, 0, 14, &s_stateFunctions},
-    {38, 9, -1, 1, 9, &s_stateFunctions},   {11, 8, -1, 1, 8, &s_stateFunctions},
-    {41, 5, -1, 1, 5, &s_state41Functions}, {30, 1, -1, 0, 1, &s_stateFunctions},
-    {46, 17, -1, 0, 15, &s_stateFunctions}, {48, 0, 0, 0, 0, 0},
+static const MotionState s_motionStates[14] = {
+    {0, 10, -1, 0, 0, &s_defaultFunctions},   {1, -1, -1, 0, 16, &s_speedBlendFunctions},
+    {9, 2, 3, 0, 2, &s_defaultFunctions},     {5, 12, -1, 1, 10, &s_defaultFunctions},
+    {6, 9, -1, 0, 9, &s_defaultFunctions},    {12, 13, -1, 0, 11, &s_spinFunctions},
+    {3, 15, -1, 0, 13, &s_defaultFunctions},  {4, 16, -1, 0, 14, &s_defaultFunctions},
+    {38, 9, -1, 1, 9, &s_defaultFunctions},   {11, 8, -1, 1, 8, &s_defaultFunctions},
+    {41, 5, -1, 1, 5, &s_damageFunctions},    {30, 1, -1, 0, 1, &s_defaultFunctions},
+    {46, 17, -1, 0, 15, &s_defaultFunctions}, {48, 0, 0, 0, 0, 0},
 };
 
-/* The motion pairs that fn_80213328 chooses by the value at 0x438: below 1, below 2, below 3 and
- * the rest, and the word it passes to the tail task for each (meanings unknown). */
-static const int s_thresholdMotions[4][2] = {{10, 22}, {22, 19}, {19, 18}, {18, 20}};
-static const int s_thresholdTailArgs[4] = {16, 17, 18, 19};
+/* The motion pairs that PreUpdateSpeedBlend chooses by the value at 0x438: below 1, below 2, below
+ * 3 and the rest, and the tail motion it passes to Tail::SetMotion for each. */
+static const int s_speedBlendMotions[4][2] = {{10, 22}, {22, 19}, {19, 18}, {18, 20}};
+static const int s_speedBlendTailMotions[4] = {16, 17, 18, 19};
 
-static inline const UnkMotionState_804EF004 *FindMotionState(int state) {
-    const UnkMotionState_804EF004 *entry = s_motionStates;
-    while (entry->field_0x0 < 48) {
-        if (entry->field_0x0 == state) {
+static inline const MotionState *FindMotionState(int state) {
+    const MotionState *entry = s_motionStates;
+    while (entry->state < 48) {
+        if (entry->state == state) {
             return entry;
         }
         entry++;
@@ -124,7 +125,7 @@ static inline const UnkMotionState_804EF004 *FindMotionState(int state) {
 /* The hand and tail tasks are created with this task as their parent; this destructor does not
  * delete them, and Task::~Task only unlinks this task from its own parent. */
 MotionImpl::~MotionImpl() {
-    NpcMotion::fn_801FCFD4(m_model);
+    NpcMotion::DestroyModel(m_model);
     m_model = 0;
     if (field_0x3E8 != 0) {
         fn_8041B884(field_0x3E8);
@@ -136,12 +137,12 @@ void MotionImpl::Update(float dt) {
     PlayerMotion::Update(dt);
     switch (m_state) {
     case 0:
-        if (fn_801FD3F0()) {
+        if (TrySetup()) {
             m_state = 1;
         }
         break;
     case 1:
-        fn_802135CC(dt);
+        UpdateMotion(dt);
         break;
     }
 }
@@ -158,25 +159,25 @@ void MotionImpl::fn_8006CB7C(int state, float blendTime) {
     field_0x430 = blendTime;
     field_0x43C = 1.0f;
 
-    const UnkMotionState_804EF004 *entry = FindMotionState(field_0x42C);
-    if (entry->field_0x4 >= 0) {
-        field_0x420[0] = entry->field_0x4 + (field_0x3E0 - 1);
+    const MotionState *entry = FindMotionState(field_0x42C);
+    if (entry->motion >= 0) {
+        field_0x420[0] = entry->motion + (field_0x3E0 - 1);
         field_0x420[1] = -1;
     }
 
-    m_preUpdateFn = entry->field_0x14->field_0x0;
-    m_postUpdateFn = entry->field_0x14->field_0xC;
+    m_preUpdateFn = entry->functions->preUpdate;
+    m_postUpdateFn = entry->functions->postUpdate;
     field_0x450 = 0;
     m_npcOwner->field_0xB4.Clear();
     if (m_hand != 0) {
-        m_hand->fn_80070CAC(entry->field_0xC);
+        m_hand->fn_80070CAC(entry->handPair);
     }
     if (m_tail != 0) {
-        m_tail->fn_8032CD90(entry->field_0x10);
+        m_tail->SetMotion(entry->tailMotion);
     }
 }
 
-/* Precondition: whenever bit 2 of field_0x60 is set (by fn_802135CC), m_model must be non-null. */
+/* Precondition: whenever bit 2 of field_0x60 is set (by UpdateMotion), m_model must be non-null. */
 void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
     if (field_0x60.Test(2)) {
         void *clump = m_model->field_0x0;
@@ -185,7 +186,7 @@ void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
             m_hand->fn_80070CD0(objects);
         }
         if (m_tail != 0) {
-            m_tail->fn_8032CDD8(objects);
+            m_tail->CollectClumps(objects);
         }
     }
 }
@@ -193,10 +194,11 @@ void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
 /* Preconditions: m_npcOwner must be non-null; on the active motion-work path (field_0x3E8 != 0),
  * m_npcOwner's state pointer at 0x290 must be non-null because fn_80073908 reads its float at 0x8
  * without a null check; and when fn_80073A20() remains false at the end of the update,
- * m_npcOwner->field_0x278 must be non-null because fn_803563D0 reads its byte at 0x24 immediately. */
-void MotionImpl::fn_802135CC(float dt) {
+ * m_npcOwner->field_0x278 must be non-null because fn_803563D0 reads its byte at 0x24
+ * immediately. */
+void MotionImpl::UpdateMotion(float dt) {
     field_0x60.Reset(2);
-    fn_801FD4AC();
+    UpdateVisibility();
     if (m_npcOwner->fn_80073A20()) {
         return;
     }
@@ -206,7 +208,7 @@ void MotionImpl::fn_802135CC(float dt) {
         if (m_preUpdateFn != 0) {
             (this->*m_preUpdateFn)();
         }
-        fn_801FD1C4(vec);
+        SyncBeforeStep(vec);
         fn_80415EA4(field_0x3E8);
         field_0x60.Set(2);
 
@@ -222,7 +224,7 @@ void MotionImpl::fn_802135CC(float dt) {
         }
 
         fn_800A9EA0();
-        fn_801FD130(vec);
+        SyncAfterStep(vec);
         if (m_postUpdateFn != 0) {
             (this->*m_postUpdateFn)();
         }
@@ -234,9 +236,9 @@ void MotionImpl::fn_802135CC(float dt) {
     }
 }
 
-/* The same as NpcMotion::fn_801FD348, which the other NPC motion loaders call. An ordinary member
+/* The same as NpcMotion::SetNodes, which the other NPC motion loaders call. An ordinary member
  * function: the PS2 release (SLUS-21261) calls its own copy (0x4DF8A0), which lies between
- * fn_802135CC and fn_80213570 there, and this compiler expands it in fn_801ECD34, its only
+ * UpdateMotion and PreUpdateDefault there, and this compiler expands it in Setup, its only
  * caller. */
 void MotionImpl::SetNodes(const int *nodeIds) {
     if (field_0x3E8 != 0) {
@@ -256,7 +258,7 @@ void MotionImpl::SetNodes(const int *nodeIds) {
                 if (transform == 0) {
                     owned = false;
                 }
-                /* As in fn_801FD348: matrix is MotionTransform's first member. */
+                /* As in NpcMotion::SetNodes: matrix is MotionTransform's first member. */
                 matrix = reinterpret_cast<Matrix34 *>(transform);
                 break;
             }
@@ -267,7 +269,7 @@ void MotionImpl::SetNodes(const int *nodeIds) {
     }
 }
 
-void MotionImpl::fn_80213570() {
+void MotionImpl::PreUpdateDefault() {
     switch (field_0x450) {
     case 0:
         if (field_0x440[0] == field_0x420[0]) {
@@ -278,13 +280,13 @@ void MotionImpl::fn_80213570() {
     }
 }
 
-void MotionImpl::fn_80213494() {
+void MotionImpl::PostUpdateDefault() {
     switch (field_0x450) {
     case 1: {
-        const UnkMotionState_804EF004 *entry = FindMotionState(field_0x42C);
-        if (entry->field_0x8 >= 0) {
+        const MotionState *entry = FindMotionState(field_0x42C);
+        if (entry->nextMotion >= 0) {
             if (fn_800A9E1C(m_npcOwner)) {
-                field_0x420[0] = entry->field_0x8 + (field_0x3E0 - 1);
+                field_0x420[0] = entry->nextMotion + (field_0x3E0 - 1);
                 field_0x420[1] = -1;
                 field_0x450++;
             }
@@ -301,10 +303,10 @@ void MotionImpl::fn_80213494() {
  * phase changes from a positive one, it sets 0x430 to 0.0f, saves the current motion's position
  * as a fraction of its frame range (fn_800AA064), requests the new pair at once (fn_800AA3A4) and
  * applies the saved fraction to it (fn_800A9F9C), so the new pair continues from the same point.
- * After any phase change it passes the new phase's word to the tail task's fn_8032CD90 without
+ * After any phase change it passes the new phase's tail motion to Tail::SetMotion without
  * checking the tail task (USA (GUPE8P) 0x80213468-0x80213474), so the tail task must have been
  * created. */
-void MotionImpl::fn_80213328() {
+void MotionImpl::PreUpdateSpeedBlend() {
     float value = field_0x438;
     int first;
     int second;
@@ -334,8 +336,8 @@ void MotionImpl::fn_80213328() {
      * 0x802133D4-0x802133F0); with phase <= 0 the stored values would be indeterminate, but no
      * path reaches that. */
     if (phase > 0) {
-        first = s_thresholdMotions[phase - 1][0];
-        second = s_thresholdMotions[phase - 1][1];
+        first = s_speedBlendMotions[phase - 1][0];
+        second = s_speedBlendMotions[phase - 1][1];
     }
     field_0x420[0] = first + (field_0x3E0 - 1);
     field_0x420[1] = second + (field_0x3E0 - 1);
@@ -348,7 +350,7 @@ void MotionImpl::fn_80213328() {
         }
         field_0x450 = phase;
         if (field_0x450 > 0) {
-            m_tail->fn_8032CD90(s_thresholdTailArgs[field_0x450 - 1]);
+            m_tail->SetMotion(s_speedBlendTailMotions[field_0x450 - 1]);
         }
     }
 }
@@ -357,7 +359,7 @@ void MotionImpl::fn_80213328() {
  * the motion at 0x440 equals the one requested at 0x420 and fn_800A9E1C returns true, clears
  * bit 3 of the owner's flags at 0xB4, requests motion 14 alone (relative to the base at 0x3E0)
  * and sets 0x430 to 0.0f and 0x43C to 1.0f. */
-void MotionImpl::fn_80213274() {
+void MotionImpl::PostUpdateSpin() {
     switch (field_0x450) {
     case 0:
         if (field_0x440[0] == field_0x420[0]) {
@@ -377,7 +379,7 @@ void MotionImpl::fn_80213274() {
 /* Precondition: m_npcOwner must be non-null. Requests motion 6 (relative to the base at 0x3E0)
  * once fn_800A9E1C returns true, then motion 7 once bit 2 of the owner's flag set at 0xA8 is set;
  * both steps clear bit 3 of the owner's flags at 0xB4. */
-void MotionImpl::fn_80213198() {
+void MotionImpl::PostUpdateDamage() {
     switch (field_0x450) {
     case 0:
         if (fn_800A9E1C(m_npcOwner)) {
@@ -409,7 +411,7 @@ void MotionImpl::UnkSlot13() {
             m_hand->fn_80070C64();
         }
         if (m_tail != 0) {
-            m_tail->fn_8032CD60();
+            m_tail->Show();
         }
     }
 }
@@ -424,7 +426,7 @@ void MotionImpl::UnkSlot14() {
             m_hand->fn_80070C40();
         }
         if (m_tail != 0) {
-            m_tail->fn_8032CD30();
+            m_tail->Hide();
         }
     }
 }
@@ -438,28 +440,27 @@ void MotionImpl::UnkSlot14() {
  * SetNodes leaves its matrix null when fn_80415E70 finds no transform and does not touch the
  * records at all without motion work. So the owner's registered motion must hold a live matrix in
  * record 12 when the tail task is created here, and that matrix must stay valid through the tail
- * task's updates. fn_80213328 later calls the tail task without a check. Setup invariant: whenever
- * field_0x3E8 is created non-null, m_model must also be created non-null before reaching
- * fn_802135CC and UnkSlot3, because fn_802135CC sets bit 2 of field_0x60 solely on field_0x3E8 != 0
- * and UnkSlot3 dereferences m_model unconditionally when bit 2 is set. */
-void MotionImpl::fn_801ECD34() {
+ * task's updates. PreUpdateSpeedBlend later calls the tail task without a check. Setup invariant:
+ * whenever field_0x3E8 is created non-null, m_model must also be created non-null before reaching
+ * UpdateMotion and UnkSlot3, because UpdateMotion sets bit 2 of field_0x60 solely on field_0x3E8 !=
+ * 0 and UnkSlot3 dereferences m_model unconditionally when bit 2 is set. */
+void MotionImpl::Setup() {
     UnkResourceManager_800122D4 *res = UnkResourceManager_800122D4::Instance();
     int key = m_npcOwner->fn_80078C4C();
     unsigned int boneId = res->GetBoneId(key, 9);
     field_0x3E0 = res->GetMotionId(key, 11);
     field_0x3E8 = fn_8041B908(boneId, 2);
-    m_model = NpcMotion::fn_801FD030(m_npcOwner, field_0x3E8, key, 2);
+    m_model = NpcMotion::CreateModel(m_npcOwner, field_0x3E8, key, 2);
     SetNodes(s_nodeIds);
     m_hand = new NpcHand(this, m_npcOwner);
     m_hand->fn_80070C88(key, s_handIds, 2, fn_800AA584());
     m_tail = new Tail(this, m_npcOwner, fn_800AA584());
 }
 
+MotionImpl *CreateMotion(Task *parent, const boost::shared_ptr<Npc> &owner) {
+    return new MotionImpl(parent, owner);
+}
+
 } // namespace Tails
 } // namespace Npc
 } // namespace Player
-
-extern "C" Player::Npc::Tails::MotionImpl *
-fn_80212E0C(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &owner) {
-    return new Player::Npc::Tails::MotionImpl(parent, owner);
-}
