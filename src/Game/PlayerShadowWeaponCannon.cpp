@@ -14,6 +14,8 @@
 
 namespace {
 
+using Player::Shadow::ShadowWeapon;
+
 /* ControlCannon (class name from RTTI, @unnamed@PlayerShadowWeaponCannon_cpp@::ControlCannon):
  * the control object of a held cannon (type Cannon). It also keeps an aiming effect that follows
  * the point the cannon would hit. Member and method names are inferred. */
@@ -42,30 +44,30 @@ ControlCannon::ControlCannon(Player::Shadow::ShadowWeapon *owner,
     //! @bug m_shots is left unset. Update sets it to 0 when a burst starts, but increments it for
     //! every shot the weapon reports (USA (GUPE8P) 0x8023BC38) and reads it in the burst end test
     //! (0x8023BC6C), so a shot or a test before the first burst reads an unset value. In this
-    //! class only the burst start sets flag 2, and the test has no effect without that flag.
+    //! class only the burst start sets FLAG_ATTACKING, and the test has no effect without it.
 #ifndef SHADOW_MATCHING
     m_shots = 0;
 #endif
 }
 
-/* Releases the trigger state and stops the aiming effect. */
+/* Clears FLAG_ATTACKING, disables weapon IK and stops the aiming effect. */
 ControlCannon::~ControlCannon() {
-    m_owner->fn_8023AC40();
-    m_owner->m_flags.Reset(2);
+    m_owner->DisableWeaponIK();
+    m_owner->m_flags.Reset(ShadowWeapon::FLAG_ATTACKING);
     if (!m_aimEffect.expired()) {
         m_aimEffect.lock()->RequestStop();
     }
 }
 
-/* Counts down the cooldown and fires while flag 2 of the owner is set, the player's motion allows
- * it and bits 0x11 and 0x12 of the player's bit set are clear. Flag 0 (the trigger) starts a
- * burst, flag 1 or a fired shot ends it; each shot sets flag 3 and costs ammunition. Flag 7 of
- * the player's word at 0xA0 selects which of the owner's two helpers runs first. */
+/* Counts down the cooldown and fires while FLAG_ATTACKING is set, the player's motion allows it
+ * and bits 0x11 and 0x12 of the player's bit set are clear. FLAG_TRIGGER starts a burst,
+ * FLAG_CANCEL or a fired shot ends it; each shot sets FLAG_FIRED and costs ammunition. Flag 7 of
+ * the player's word at 0xA0 selects EnableWeaponIK or DisableWeaponIK. */
 void ControlCannon::Update(float dt) {
     if (m_owner->m_owner->field_0xA0.Test(7)) {
-        m_owner->fn_8023ACA4();
+        m_owner->EnableWeaponIK();
     } else {
-        m_owner->fn_8023AC40();
+        m_owner->DisableWeaponIK();
     }
 
     if (m_cooldown > 0.0f) {
@@ -75,32 +77,34 @@ void ControlCannon::Update(float dt) {
         }
     }
 
-    if (m_owner->m_flags.Test(0) && !m_owner->m_flags.Test(2) && m_cooldown == 0.0f) {
+    if (m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER) &&
+        !m_owner->m_flags.Test(ShadowWeapon::FLAG_ATTACKING) && m_cooldown == 0.0f) {
         m_shots = 0;
-        m_owner->m_flags.Set(2);
+        m_owner->m_flags.Set(ShadowWeapon::FLAG_ATTACKING);
     }
 
-    if (m_owner->m_flags.Test(2) && m_owner->m_owner->field_0x230->fn_800AA640() &&
-        m_cooldown == 0.0f && !m_owner->m_owner->field_0xA8.Test(0x11) &&
-        !m_owner->m_owner->field_0xA8.Test(0x12)) {
+    if (m_owner->m_flags.Test(ShadowWeapon::FLAG_ATTACKING) &&
+        m_owner->m_owner->field_0x230->fn_800AA640() && m_cooldown == 0.0f &&
+        !m_owner->m_owner->field_0xA8.Test(0x11) && !m_owner->m_owner->field_0xA8.Test(0x12)) {
         m_cooldown = m_weapon->fn_8005E07C();
     }
 
     if (m_weapon->GetField0x38()) {
         m_shots++;
-        m_owner->m_flags.Set(3);
+        m_owner->m_flags.Set(ShadowWeapon::FLAG_FIRED);
     }
 
-    if ((m_owner->m_flags.Test(1) || m_shots > 0) && m_owner->m_flags.Test(2)) {
+    if ((m_owner->m_flags.Test(ShadowWeapon::FLAG_CANCEL) || m_shots > 0) &&
+        m_owner->m_flags.Test(ShadowWeapon::FLAG_ATTACKING)) {
         if (m_cooldown < 0.0f) {
             m_cooldown = 0.0f;
         }
-        m_owner->m_flags.Reset(2);
-        m_owner->m_flags.Reset(0);
+        m_owner->m_flags.Reset(ShadowWeapon::FLAG_ATTACKING);
+        m_owner->m_flags.Reset(ShadowWeapon::FLAG_TRIGGER);
     }
 
     m_owner->AddAmmo(-m_weapon->field_0x38);
-    if (!m_owner->fn_8023AAB4()) {
+    if (!m_owner->HasAmmo()) {
         m_owner->UnkSlot11();
     } else {
         UpdateAimEffect();
@@ -166,9 +170,14 @@ void ControlCannon::UpdateAimEffect() {
 
 } // namespace
 
-/* Makes the control object of a cannon (placeholder name, see PlayerShadowWeapon.h). */
-Player::Shadow::ControlWeaponBase *
-fn_8023B734(Player::Shadow::ShadowWeapon *owner,
-            const boost::shared_ptr<Weapon::WeaponBase> &weapon) {
+namespace Player {
+namespace Shadow {
+
+/* Makes the control object of a cannon (name inferred; see PlayerShadowWeapon.h). */
+ControlWeaponBase *CreateControlCannon(ShadowWeapon *owner,
+                                       const boost::shared_ptr<Weapon::WeaponBase> &weapon) {
     return new ControlCannon(owner, weapon);
 }
+
+} // namespace Shadow
+} // namespace Player

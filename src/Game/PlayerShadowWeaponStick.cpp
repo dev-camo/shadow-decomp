@@ -6,6 +6,8 @@
 
 namespace {
 
+using Player::Shadow::ShadowWeapon;
+
 /* ControlStick (class name from RTTI, @unnamed@PlayerShadowWeaponStick_cpp@::ControlStick): the
  * control object of a held stick weapon (type Stick). */
 class ControlStick : public Player::Shadow::ControlWeaponBase {
@@ -27,32 +29,37 @@ ControlStick::ControlStick(Player::Shadow::ShadowWeapon *owner,
 
 ControlStick::~ControlStick() {}
 
-/* Starts the attack while flag 0 of the owner is set and ends it otherwise. Each hit costs one
- * unit of ammunition, sets flag 4 and makes the pad vibrate; an owner left without ammunition
- * gets its slot 11 call. */
+/* Starts the attack while FLAG_TRIGGER is set and ends it otherwise. Each hit costs one unit of
+ * ammunition, sets FLAG_MELEE_HIT and makes the pad vibrate; an owner left without ammunition gets
+ * its slot 11 call. */
 void ControlStick::Update(float dt) {
-    if (m_owner->m_flags.Test(0)) {
+    if (m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER)) {
         m_weapon->StartAttack();
     } else {
         m_weapon->EndAttack();
     }
 
     if (m_weapon->GetHitCount() > 0) {
-        m_owner->m_flags.Set(4);
+        m_owner->m_flags.Set(ShadowWeapon::FLAG_MELEE_HIT);
         m_owner->AddAmmo(-m_weapon->GetHitCount());
         fn_8034DF48(1, m_owner->m_owner->field_0x54);
     }
 
-    if (!m_owner->fn_8023AAB4()) {
+    if (!m_owner->HasAmmo()) {
         m_owner->UnkSlot11();
     }
 }
 
 } // namespace
 
-/* Makes the control object of a stick weapon (placeholder name, see PlayerShadowWeapon.h). */
-Player::Shadow::ControlWeaponBase *
-fn_8023D560(Player::Shadow::ShadowWeapon *owner,
-            const boost::shared_ptr<Weapon::WeaponBase> &weapon) {
+namespace Player {
+namespace Shadow {
+
+/* Makes the control object of a stick weapon (name inferred; see PlayerShadowWeapon.h). */
+ControlWeaponBase *CreateControlStick(ShadowWeapon *owner,
+                                      const boost::shared_ptr<Weapon::WeaponBase> &weapon) {
     return new ControlStick(owner, weapon);
 }
+
+} // namespace Shadow
+} // namespace Player

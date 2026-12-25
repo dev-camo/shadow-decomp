@@ -42,9 +42,6 @@ void fn_800AD298(UnkCharacterId charId, s32 playerIdx, s32 unk);
 void fn_800AD3A8(UnkCharacterId charId);
 /* Releases resource references for common index 0xC and fn_8027A994(charId). */
 void fn_800AD358(UnkCharacterId charId);
-/* Allocates and constructs a 0x60-byte weapon task (fn_8023B5BC) under parent for player
- * (USA (GUPE8P) 0x80239FB0). */
-void *fn_80239FB0(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
 /* Allocates and wraps a 0x44-byte WeaponGunBase subclass (USA (GUPE8P) 0x8034FED4). */
 boost::shared_ptr<Weapon::WeaponGunBase>
 fn_8034FED4(const boost::weak_ptr<CharInfo> &arg0, const boost::weak_ptr<Player::PlayerBase> &arg1);

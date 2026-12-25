@@ -26,6 +26,8 @@ static const float s_aimRange = MetersToUnits(10.0f);
 
 namespace {
 
+using Player::Shadow::ShadowWeapon;
+
 typedef boost::function1<Weapon::Bullet::BulletPosition, Weapon::Bullet::LaserReflectEventArgs &>
     MotionCallback;
 
@@ -81,21 +83,21 @@ ControlGun::ControlGun(Player::Shadow::ShadowWeapon *owner,
 /* Clears bit 0x41 of the player's bit set and ends a burst left running. */
 ControlGun::~ControlGun() {
     m_owner->m_owner->field_0xA8.Reset(0x41);
-    if (m_owner->m_flags.Test(2)) {
+    if (m_owner->m_flags.Test(ShadowWeapon::FLAG_ATTACKING)) {
         if (m_cooldown < 0.0f) {
             m_cooldown = 0.0f;
         }
-        m_owner->m_flags.Reset(2);
-        m_owner->fn_8023AC40();
+        m_owner->m_flags.Reset(ShadowWeapon::FLAG_ATTACKING);
+        m_owner->DisableWeaponIK();
     }
 }
 
-/* Counts down the cooldown. Flag 0 of the owner (the trigger) starts a burst once the cooldown
- * is over and calls the weapon's fn_8005C0D4; while the burst runs and the player's motion allows
- * it, the gun fires (at the player's target when the targeting reports one, announcing the attack
- * to it) unless bit 0x11 or 0x12 of the player's bit set is set, and fn_8005C0CC runs once the
- * trigger is released. Flag 1, or a released trigger after a shot, ends the burst and calls
- * fn_8005C0D8. Each shot sets flag 3 and costs ammunition. */
+/* Counts down the cooldown. FLAG_TRIGGER starts a burst once the cooldown is over and calls the
+ * weapon's fn_8005C0D4; while the burst runs and the player's motion allows it, the gun fires (at
+ * the player's target when the targeting reports one, announcing the attack to it) unless bit
+ * 0x11 or 0x12 of the player's bit set is set, and fn_8005C0CC runs once the trigger is released.
+ * FLAG_CANCEL, or a released trigger after a shot, ends the burst and calls fn_8005C0D8. Each
+ * shot sets FLAG_FIRED and costs ammunition. */
 void ControlGun::Update(float dt) {
     if (m_cooldown > 0.0f) {
         m_cooldown -= dt;
@@ -104,16 +106,18 @@ void ControlGun::Update(float dt) {
         }
     }
 
-    if (m_owner->m_flags.Test(0) && !m_owner->m_flags.Test(2)) {
-        if (!m_owner->m_flags.Test(2) && !(m_cooldown > 0.0f)) {
+    if (m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER) &&
+        !m_owner->m_flags.Test(ShadowWeapon::FLAG_ATTACKING)) {
+        if (!m_owner->m_flags.Test(ShadowWeapon::FLAG_ATTACKING) && !(m_cooldown > 0.0f)) {
             m_shots = 0;
-            m_owner->m_flags.Set(2);
-            m_owner->fn_8023ACA4();
+            m_owner->m_flags.Set(ShadowWeapon::FLAG_ATTACKING);
+            m_owner->EnableWeaponIK();
         }
         m_weapon->fn_8005C0D4();
     }
 
-    if (m_owner->m_flags.Test(2) && m_owner->m_owner->field_0x230->fn_800AA640()) {
+    if (m_owner->m_flags.Test(ShadowWeapon::FLAG_ATTACKING) &&
+        m_owner->m_owner->field_0x230->fn_800AA640()) {
         if (m_cooldown == 0.0f && !m_owner->m_owner->field_0xA8.Test(0x11) &&
             !m_owner->m_owner->field_0xA8.Test(0x12)) {
             AnnounceAttack();
@@ -125,30 +129,31 @@ void ControlGun::Update(float dt) {
                 m_cooldown = m_weapon->Shoot(m_owner->m_owner->field_0x18);
             }
         }
-        if (!m_owner->m_flags.Test(0) && !m_owner->m_owner->field_0xA8.Test(0x11) &&
-            !m_owner->m_owner->field_0xA8.Test(0x12)) {
+        if (!m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER) &&
+            !m_owner->m_owner->field_0xA8.Test(0x11) && !m_owner->m_owner->field_0xA8.Test(0x12)) {
             m_cooldown = m_weapon->fn_8005C0CC(m_owner->m_owner->field_0x18);
         }
     }
 
     if (m_weapon->GetField0x38()) {
         m_shots++;
-        m_owner->m_flags.Set(3);
+        m_owner->m_flags.Set(ShadowWeapon::FLAG_FIRED);
     }
 
-    if (m_owner->m_flags.Test(1) || (!m_owner->m_flags.Test(0) && m_shots > 0)) {
-        if (m_owner->m_flags.Test(2)) {
+    if (m_owner->m_flags.Test(ShadowWeapon::FLAG_CANCEL) ||
+        (!m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER) && m_shots > 0)) {
+        if (m_owner->m_flags.Test(ShadowWeapon::FLAG_ATTACKING)) {
             if (m_cooldown < 0.0f) {
                 m_cooldown = 0.0f;
             }
-            m_owner->m_flags.Reset(2);
-            m_owner->fn_8023AC40();
+            m_owner->m_flags.Reset(ShadowWeapon::FLAG_ATTACKING);
+            m_owner->DisableWeaponIK();
         }
         m_weapon->fn_8005C0D8();
     }
 
     m_owner->AddAmmo(-m_weapon->field_0x38);
-    if (!m_owner->fn_8023AAB4()) {
+    if (!m_owner->HasAmmo()) {
         m_owner->UnkSlot11();
     }
 }
@@ -222,9 +227,14 @@ ControlGun::ReflectToTarget(Weapon::Bullet::LaserReflectEventArgs &hit) {
 
 } // namespace
 
-/* Makes the control object of a gun (placeholder name, see PlayerShadowWeapon.h). */
-Player::Shadow::ControlWeaponBase *
-fn_8023BEDC(Player::Shadow::ShadowWeapon *owner,
-            const boost::shared_ptr<Weapon::WeaponBase> &weapon) {
+namespace Player {
+namespace Shadow {
+
+/* Makes the control object of a gun (name inferred; see PlayerShadowWeapon.h). */
+ControlWeaponBase *CreateControlGun(ShadowWeapon *owner,
+                                    const boost::shared_ptr<Weapon::WeaponBase> &weapon) {
     return new ControlGun(owner, weapon);
 }
+
+} // namespace Shadow
+} // namespace Player
