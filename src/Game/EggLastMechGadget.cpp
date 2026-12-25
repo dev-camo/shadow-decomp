@@ -8,8 +8,8 @@
 
 GadgetTypeInfo lbl_8055A7F8 = {
     "EGG_LASTMECH",
-    fn_802FDF30,
-    fn_802FDF04,
+    EggLastMech::EggLastMechTask::Initialize,
+    EggLastMech::EggLastMechTask::Finalize,
     EggLastMech::EggLastMechTask::Create,
     0,
     0x800,
@@ -23,21 +23,21 @@ GadgetTypeInfo lbl_8055A7F8 = {
 /* The load hook addresses this array directly. A pointer would require another load. */
 static const char s_dataFile[] = "enemy/boss/EggLastMechData.one";
 
-/* The gadget's load hook: registers the boss's data file under RESOURCE_BOSS and calls
- * fn_8032D9B8. */
-extern "C" void fn_802FDF30(void) {
+namespace EggLastMech {
+
+/* The gadget's load hook: registers the boss's data file under RESOURCE_BOSS and loads the 2D
+ * slot display project. */
+void EggLastMechTask::Initialize() {
     UnkResourceManager_800122D4::Instance()->Register(RESOURCE_BOSS,
                                                       new ResourceOneFile(s_dataFile, false));
-    fn_8032D9B8();
+    EggLastMechSlotDisp2D::LoadProject();
 }
 
 /* The gadget's unload hook. */
-extern "C" void fn_802FDF04(void) {
-    fn_8032D970();
+void EggLastMechTask::Finalize() {
+    EggLastMechSlotDisp2D::UnloadProject();
     UnkResourceManager_800122D4::Instance()->Remove(RESOURCE_BOSS);
 }
-
-namespace EggLastMech {
 
 /* Allocates the task under task root 14 and constructs it when the allocation succeeds. */
 void EggLastMechTask::Create(SetAdapter *owner) {

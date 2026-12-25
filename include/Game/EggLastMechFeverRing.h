@@ -17,10 +17,11 @@ class ColliDetectArgs;
 
 namespace EggLastMechFeverRing {
 
-/* The state of one ring, which the generator fills in and the ring's constructor copies
- * (placeholder name; the copies of its implicit constructor and assignment are at 0x80357B10 and
- * 0x803586B4, USA (GUPE8P)). It has the members of ScatteringRing's ring state up to the clump. */
-struct UnkRingParams_80357B10 {
+/* The state of one ring, which the generator fills in and the ring's constructor copies (struct
+ * and member names inferred; the copies of its implicit constructor and assignment are at USA
+ * (GUPE8P) 0x80357B10 and 0x803586B4). It has the members of ScatteringRing's ring state up to the
+ * clump. */
+struct FeverRingState {
     /* 0x00 */ Vector3 position;
     /* 0x0C */ Vector3 velocity;
     /* y is the angle the ring is drawn at (Update adds to it); the generator zeroes all three. */
@@ -34,12 +35,11 @@ struct UnkRingParams_80357B10 {
     /* 0x2C */ float floor;
     /* 0x30 */ RpClump *clump; /* the clump of resource 0x7C, drawn at the ring's position */
 };
-CHECK_SIZEOF(UnkRingParams_80357B10, 0x34);
+CHECK_SIZEOF(FeverRingState, 0x34);
 
 /* EggLastMechFeverRing::EggLastMechFeverRing (class name from RTTI): one of the rings the
  * generator throws out, which flies, falls, bounces at its floor height, can be collected and
- * finishes after a while (behaviour inferred). Method names marked "(name inferred)" are not
- * original.
+ * finishes after a while (behaviour inferred). Method names are inferred.
  *
  * The constructor sets bit 0 of m_flags, so Update tests the probe's hits from the start. After
  * the hit check, an update that finds bit 1 clear sets it when m_param.time <= 1.5 (a NaN time
@@ -52,7 +52,7 @@ class EggLastMechFeverRing : public Task {
      * OnDraw as its callback and a probe sphere of radius 5 at the ring's position (fn_800C7EA8
      * with 0x40000, 0xA, 0, an empty owner and lbl_805E07A0), and sets bit 0 of m_flags. The
      * reference spelling of param is inferred. */
-    EggLastMechFeverRing(Task *parent, const UnkRingParams_80357B10 &param);
+    EggLastMechFeverRing(Task *parent, const FeverRingState &param);
     /* Releases the probe (fn_800C78B0) when there is one. */
     virtual ~EggLastMechFeverRing();
     /* In order, within one update:
@@ -74,26 +74,26 @@ class EggLastMechFeverRing : public Task {
 
     /* Passes args to fn_8015B004 with the hit callback; true when the callback ran for a
      * character info whose fn_80078B2C (tested by fn_8015B004) and fn_80078B34 both returned
-     * true (name inferred). */
+     * true. */
     bool IsTouched(ColliDetectArgs &args);
     /* The draw layer's callback: unless bit 2 of m_flags is set, draws the clump at the position,
      * turned by the y rotation, when there is a clump and a sphere of radius 5 there is in the
-     * camera's view (name inferred). */
+     * camera's view. */
     void OnDraw(RednerDrawArgs &args);
 
-    /* The class name the constructor stores in m_name (name inferred). */
+    /* The class name the constructor stores in m_name. */
     static const char *s_name;
 
     /* 0x28 */ boost::shared_ptr<Render> m_layer;
     /* 0x30 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x38 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x40 */ UnkRingParams_80357B10 m_param;
+    /* 0x40 */ FeverRingState m_param;
     /* 0x74 */ UnkBitFlagWord<u32> m_flags; /* hides Task::m_flags */
 };
 CHECK_SIZEOF(EggLastMechFeverRing, 0x78);
 
 /* EggLastMechFeverRing::EggLastMechFeverRingGenerator (class name from RTTI): throws out three
- * waves of m_params.field_0xC rings from one position (behaviour inferred). During a wave each
+ * waves of m_params.ringCount rings from one position (behaviour inferred). During a wave each
  * frame subtracts its time from m_interval. Only when m_interval falls below zero does the frame
  * throw rings: one, plus one for each further 0.03 seconds of overshoot, and m_interval restarts
  * at 0.03 with the rest of the overshoot dropped. The first wave starts at once. After a wave's
@@ -105,7 +105,7 @@ class EggLastMechFeverRingGenerator : public Task {
     /* Builds the Task under parent, copies params (a count that is not positive becomes 10), sets
      * the task name and starts the first wave at once, with its sound. The reference spelling of
      * params is inferred. */
-    EggLastMechFeverRingGenerator(Task *parent, const UnkParams_803577D4 &params);
+    EggLastMechFeverRingGenerator(Task *parent, const EggLastMechFeverRingParams &params);
     virtual ~EggLastMechFeverRingGenerator() {}
     /* Waits until m_delay has run out; then plays sound 0xE00C at the position once per wave
      * (AudioManager::Play), throws one ring for each 0.03 seconds that have passed (at least one
@@ -114,10 +114,10 @@ class EggLastMechFeverRingGenerator : public Task {
     virtual void Update(float dt);
 
     /* Creates one ring under task root 11 at the position, thrown in a random direction with a
-     * random upward and outward speed (name inferred). */
+     * random upward and outward speed. */
     void ThrowRing();
 
-    /* 0x28 */ UnkParams_803577D4 m_params;
+    /* 0x28 */ EggLastMechFeverRingParams m_params;
     /* 0x38 */ int m_ringsLeft;  /* the rings still to throw in this wave */
     /* 0x3C */ float m_interval; /* the time to the next ring */
     /* 0x40 */ int m_wavesLeft;  /* the waves left, this one included */

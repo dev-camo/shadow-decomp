@@ -10,8 +10,8 @@ namespace AIState {
 /* EggLastMech::AIState::* (class names from RTTI): the boss's AI states, defined in
  * Game/EggLastMechAIState.cpp in the order they are declared here. Each has one instance,
  * constructed on first use by Instance (name inferred, as for the enemy AI states). GetId returns
- * the state's number (values from the code; EggLastMech::fn_802FCE60 tests for Event's 4). The
- * boss changes state through fn_802FCFE4; the argument it passes is described at
+ * the state's number (values from the code; EggLastMech::IsPlayingEvent1 tests for Event's 4). The
+ * boss changes state through ChangeState; the argument it passes is described at
  * EggLastMechAIStateBase::Enter. Behaviour descriptions come from the code; the meanings of the
  * motion, sound and camera numbers are not known. */
 
@@ -28,8 +28,8 @@ class Nop : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(Nop, 0x4);
 
-/* Holds the state machine (fn_802FCFD0) and waits until the boss has stopped (fn_802FAC7C), then
- * changes to Event with its own argument, the event to play. */
+/* Locks the state machine (LockStateMachine) and waits until the boss has stopped (IsStopped),
+ * then changes to Event with its own argument, the event to play. */
 class EventStart : public EggLastMechAIStateBase {
   public:
     static EventStart *Instance();
@@ -40,12 +40,12 @@ class EventStart : public EggLastMechAIStateBase {
         return 3;
     }
 
-    /* 0x4 */ int m_event;
+    /* 0x4 */ EventId m_event;
 };
 CHECK_SIZEOF(EventStart, 0x8);
 
 /* Plays event arg of the event table in Game/EggLastMechAIState.cpp: a motion, a camera motion,
- * a sound and a message, then the follow-up the event asks for. The state machine is held while
+ * a sound and a message, then the follow-up the event asks for. The state machine is locked while
  * it runs. */
 class Event : public EggLastMechAIStateBase {
   public:
@@ -63,7 +63,7 @@ class Event : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(Event, 0x8);
 
-/* The first state. Holds the state machine until the running stage action is StageAction::Play,
+/* The first state. Locks the state machine until the running stage action is StageAction::Play,
  * then shows the boss's name card and changes to Event 0. */
 class Start : public EggLastMechAIStateBase {
   public:
@@ -90,9 +90,9 @@ class Idle : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(Idle, 0x4);
 
-/* Moves the boss toward the destination that its part at 0xF0 gives (Unk8032D6FC::fn_8032D518)
- * for a random 8 to 12 time units, then gives the next reaction a choice (Unk803142C0::fn_80314004)
- * and either keeps fleeing or brakes into Idle. */
+/* Moves the boss toward the destination that PathNavigator::SampleNextPoint gives for a random 8
+ * to 12 time units, then stops the first switch that still spins for the boss's side
+ * (SlotManager::SelectSlot) and either keeps fleeing or brakes into Idle. */
 class Flee : public EggLastMechAIStateBase {
   public:
     static Flee *Instance();
@@ -105,8 +105,8 @@ class Flee : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(Flee, 0x4);
 
-/* Chases the destination that the part at 0xF0 gives toward the player for 10 time units at
- * speed 800 (fn_802FACE8 every 0.6 of them while more than 1 is left), then brakes into Idle. */
+/* Chases the destination that PathNavigator gives toward the player for 10 time units at speed
+ * 800 (SpawnBomb every 0.6 of them while more than 1 is left), then brakes into Idle. */
 class Pursuit : public EggLastMechAIStateBase {
   public:
     static Pursuit *Instance();
@@ -120,12 +120,12 @@ class Pursuit : public EggLastMechAIStateBase {
     /* The boss's speed (EnemyCharInfo::field_0xAC) before Enter set it, restored by Exit (name
      * inferred). */
     /* 0x4 */ float m_savedSpeed;
-    /* Counts down to the next fn_802FACE8 call (name inferred). */
-    /* 0x8 */ float m_effectTimer;
+    /* Counts down to the next SpawnBomb call (name inferred). */
+    /* 0x8 */ float m_bombTimer;
 };
 CHECK_SIZEOF(Pursuit, 0xC);
 
-/* Plays the braking motion until the boss has stopped (fn_802FAC7C), then changes to the state
+/* Plays the braking motion until the boss has stopped (IsStopped), then changes to the state
  * whose pointer arg holds. */
 class Brake : public EggLastMechAIStateBase {
   public:
@@ -141,10 +141,10 @@ class Brake : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(Brake, 0x8);
 
-/* The reaction states, which the boss enters through Brake (EggLastMech::fn_802FCEDC). */
+/* The reaction states, which the boss enters through Brake (EggLastMech::StartReactionState). */
 
 /* Fires (motion 6, sound 0x7F3C) once the boss has stopped, then changes to Idle, waiting 2.5 time
- * units when the reaction's kind is 0 (Unk803141C4::field_0x10). */
+ * units when the reaction's side is SLOT_SIDE_PLAYER (SlotResult::m_side). */
 class FeverMissile : public EggLastMechAIStateBase {
   public:
     static FeverMissile *Instance();
@@ -158,7 +158,7 @@ class FeverMissile : public EggLastMechAIStateBase {
 CHECK_SIZEOF(FeverMissile, 0x4);
 
 /* Drops the bomb (motion 4) once the boss has stopped, then changes to FeverBombFailed when the
- * reaction's kind is 0 and to Pursuit otherwise. */
+ * reaction's side is SLOT_SIDE_PLAYER and to Pursuit otherwise. */
 class FeverBomb : public EggLastMechAIStateBase {
   public:
     static FeverBomb *Instance();
@@ -171,7 +171,7 @@ class FeverBomb : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(FeverBomb, 0x4);
 
-/* Four timed motion steps (0x11 to 0x13) with sound 0x7F37 and fn_802FACE8, then Idle. */
+/* Four timed motion steps (0x11 to 0x13) with sound 0x7F37 and SpawnBomb, then Idle. */
 class FeverBombFailed : public EggLastMechAIStateBase {
   public:
     static FeverBombFailed *Instance();
@@ -184,8 +184,8 @@ class FeverBombFailed : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(FeverBombFailed, 0x4);
 
-/* Plays motion 8; at its end, wakes the objects near the player (fn_80312584) and plays sound
- * 0x7F40 if the player still exists, then changes to Idle. */
+/* Plays motion 8; at its end, wakes the objects near the player (WakeNearbyObjects) and plays
+ * sound 0x7F40 if the player still exists, then changes to Idle. */
 class FeverPawn : public EggLastMechAIStateBase {
   public:
     static FeverPawn *Instance();
@@ -198,7 +198,8 @@ class FeverPawn : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(FeverPawn, 0x4);
 
-/* Plays motion 8 and sound 0x7F47; at the motion's end, calls fn_80312600 and changes to Idle. */
+/* Plays motion 8 and sound 0x7F47; at the motion's end, calls FillDarkGauge and changes to
+ * Idle. */
 class FeverShadow : public EggLastMechAIStateBase {
   public:
     static FeverShadow *Instance();
@@ -211,7 +212,7 @@ class FeverShadow : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(FeverShadow, 0x4);
 
-/* Plays motion 8; at its end, calls fn_803125B4 if the player still exists, then changes to
+/* Plays motion 8; at its end, calls SpawnFeverRings if the player still exists, then changes to
  * Idle. */
 class FeverRing : public EggLastMechAIStateBase {
   public:
@@ -239,8 +240,9 @@ class BreakTime : public EggLastMechAIStateBase {
 };
 CHECK_SIZEOF(BreakTime, 0x4);
 
-/* The boss is defeated (EggLastMech::fn_802FD2F8): plays event 2, then waits until the camera
- * motion has less than 180 left, calls fn_8032D970 and passes StageAction::Goal to the manager's
+/* The boss is defeated (EggLastMech::CheckDefeated): plays EVENT_END, then waits until the camera
+ * motion has less than 180 frames (3 seconds, at 60 frames per second) left, calls
+ * EggLastMechSlotDisp2D::UnloadProject and passes StageAction::Goal to the manager's
  * fn_80175EEC. */
 class End : public EggLastMechAIStateBase {
   public:

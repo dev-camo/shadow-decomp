@@ -6159,7 +6159,7 @@ Game/EggLastMechCamera.cpp:
 	.sbss       start:0x805F0A08 end:0x805F0A38
 	.sdata2     start:0x805F9988 end:0x805F99B8
 
-Game/fn_80313C10.cpp:
+Game/EggLastMechSlotManager.cpp:
 	.text       start:0x80313C10 end:0x80314410
 	.rodata     start:0x8050C3B0 end:0x8050C3D8
 	.sdata      start:0x805ED090 end:0x805ED098
@@ -6376,7 +6376,7 @@ Game/BeeFeather.cpp:
 	.sdata      start:0x805ED460 end:0x805ED470
 	.sdata2     start:0x805F9DA8 end:0x805F9DC0
 
-Game/fn_8032D518.cpp:
+Game/EggLastMechPathNavigator.cpp:
 	.text       start:0x8032D518 end:0x8032D744
 	.sdata2     start:0x805F9DC0 end:0x805F9DD0
 
@@ -6424,7 +6424,7 @@ Game/fn_80334480.cpp:
 	.text       start:0x80334480 end:0x80334918
 	.sdata2     start:0x805F9F68 end:0x805F9F78
 
-Game/fn_80334918.cpp:
+Game/EggLastMechArenaGrid.cpp:
 	.text       start:0x80334918 end:0x80334DA8
 	.ctors      start:0x804AA010 end:0x804AA014
 	.sbss       start:0x805F0C68 end:0x805F0C70
@@ -6452,7 +6452,7 @@ Game/MaterialBlink.cpp:
 	.sdata      start:0x805ED540 end:0x805ED550
 	.sdata2     start:0x805F9F98 end:0x805F9FA8
 
-Game/fn_80336AE4.cpp:
+Game/EggLastMechEffectController.cpp:
 	.text       start:0x80336AE4 end:0x80336F98
 	.rodata     start:0x8050FD68 end:0x8050FDC0
 

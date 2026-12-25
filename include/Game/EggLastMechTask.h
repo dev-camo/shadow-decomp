@@ -11,7 +11,7 @@ class SetAdapter;
 namespace EggLastMech {
 
 /* EggLastMech::EggLastMechTask (class name from RTTI): the task of the EGG_LASTMECH gadget, which
- * owns the boss. */
+ * owns the boss. Static hook names are inferred from the gadget descriptor. */
 class EggLastMechTask : public Task {
   public:
     EggLastMechTask(Task *parent, SetAdapter *owner);
@@ -21,6 +21,10 @@ class EggLastMechTask : public Task {
     /* Ends the boss and marks the task finished (name inferred). */
     void Finish();
 
+    /* Gadget descriptor hooks: load and unload EggLastMechData.one and the EggLastMechSlotDisp2D
+     * project, and create the task under task root 14. */
+    static void Initialize();
+    static void Finalize();
     static void Create(SetAdapter *owner);
 
     static const char *s_name;
@@ -31,16 +35,5 @@ class EggLastMechTask : public Task {
 CHECK_SIZEOF(EggLastMechTask, 0x38);
 
 } // namespace EggLastMech
-
-extern "C" {
-/* The gadget's load and unload hooks (EggLastMechGadget.cpp), named in its descriptor. */
-void fn_802FDF30(void);
-void fn_802FDF04(void);
-
-/* fn_8032D9B8 is called by the gadget's load hook and fn_8032D970 by its unload hook; both are
- * defined in Game/EggLastMechSlotDisp2D.cpp (placeholder names, types inferred). */
-void fn_8032D9B8(void);
-void fn_8032D970(void);
-}
 
 #endif

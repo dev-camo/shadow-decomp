@@ -1,5 +1,5 @@
-/* The members of EggLastMech::Unk80336F48, the boss's effect and sound helper. The file's name is
- * a placeholder (its first function's address): its code and read-only data follow
+/* The members of EggLastMech::EffectController, the boss's effect and sound helper (class,
+ * method and file names inferred; no RTTI). Its code and read-only data follow
  * Game/MaterialBlink.cpp's (USA (GUPE8P) 0x80336AE4 and 0x8050FD68). */
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
@@ -14,7 +14,7 @@ namespace EggLastMech {
 namespace {
 
 /* An effect the boss starts in a slot: its id and the first argument of fn_801D2C28 (names
- * inferred from fn_80336C48). */
+ * inferred from StartSlot). */
 struct EffectSetting {
     int id;
     int arg0;
@@ -25,75 +25,75 @@ const EffectSetting s_effects[6] = {
     {0x0D, 3}, {0x10, 3}, {0x98, 3}, {0x14, 3}, {0x17, 3}, {0x228, 0},
 };
 
-/* The model frame each slot's effect follows (USA 0x8050FD98); slots 5 and 7 share frame 0x13CE
- * and slots 6 and 8 frame 0x13CF. */
+/* The model frame each slot's effect follows (USA (GUPE8P) 0x8050FD98); slots 5 and 7 share frame
+ * 0x13CE and slots 6 and 8 frame 0x13CF. */
 const unsigned int s_frames[10] = {
     0x1394, 0x139E, 0x13A8, 0x13B2, 0x1388, 0x13CE, 0x13CF, 0x13CE, 0x13CF, 0x1389,
 };
 
 } // namespace
 
-Unk80336F48::Unk80336F48(EggLastMech *mech) : m_mech(mech) {}
+EffectController::EffectController(EggLastMech *mech) : m_mech(mech) {}
 
-Unk80336F48::~Unk80336F48() {
+EffectController::~EffectController() {
     for (int i = 0; i < 10; i++) {
-        fn_80336B9C(i);
+        StopSlot(i);
     }
 }
 
 /* The cases are written in the order of the original's code blocks (0 and 4, 2, 3, 1, 5); the
- * same order in fn_80336D38. */
-void Unk80336F48::fn_80336DF4(int mode) {
+ * same order in StopEffect. */
+void EffectController::StartEffect(EffectMode mode) {
     switch (mode) {
     case 0:
     case 4:
         for (int i = 0; i <= 3; i++) {
-            fn_80336C48(i, mode);
+            StartSlot(i, mode);
         }
         break;
     case 2:
-        fn_80336C48(5, mode);
-        fn_80336C48(6, mode);
+        StartSlot(5, mode);
+        StartSlot(6, mode);
         break;
     case 3:
-        fn_80336C48(7, mode);
-        fn_80336C48(8, mode);
+        StartSlot(7, mode);
+        StartSlot(8, mode);
         break;
     case 1:
-        fn_80336C48(4, mode);
+        StartSlot(4, mode);
         break;
     case 5:
-        fn_80336C48(9, mode);
+        StartSlot(9, mode);
         break;
     }
 }
 
-void Unk80336F48::fn_80336D38(int mode) {
+void EffectController::StopEffect(EffectMode mode) {
     switch (mode) {
     case 0:
     case 4:
         for (int i = 0; i <= 3; i++) {
-            fn_80336B9C(i);
+            StopSlot(i);
         }
         break;
     case 2:
-        fn_80336B9C(5);
-        fn_80336B9C(6);
+        StopSlot(5);
+        StopSlot(6);
         break;
     case 3:
-        fn_80336B9C(7);
-        fn_80336B9C(8);
+        StopSlot(7);
+        StopSlot(8);
         break;
     case 1:
-        fn_80336B9C(4);
+        StopSlot(4);
         break;
     case 5:
-        fn_80336B9C(9);
+        StopSlot(9);
         break;
     }
 }
 
-void Unk80336F48::fn_80336C48(int slot, int mode) {
+void EffectController::StartSlot(int slot, EffectMode mode) {
     /* Matching workaround: effect is declared before setting and assigned after it. Declaring
      * it at its initializer swaps two registers (8 words differ in USA (GUPE8P)); revisit if
      * a later compiler finding explains the numbering. */
@@ -102,14 +102,14 @@ void Unk80336F48::fn_80336C48(int slot, int mode) {
     effect = &m_effects[slot];
     boost::shared_ptr<Effect::System::EffectElement> element = effect->lock();
     if (!element || element->m_definition->id != setting.id) {
-        fn_80336B9C(slot);
+        StopSlot(slot);
         const float *timeScales = m_mech->GetField0x60();
-        Matrix34 *matrix = m_mech->fn_802FB5C0(s_frames[slot]);
+        Matrix34 *matrix = m_mech->GetNodeMatrix(s_frames[slot]);
         *effect = fn_801D2C28(setting.arg0, matrix, setting.id, timeScales + 1);
     }
 }
 
-void Unk80336F48::fn_80336B9C(int slot) {
+void EffectController::StopSlot(int slot) {
     boost::weak_ptr<Effect::System::EffectElement> &effect = m_effects[slot];
     if (!effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> element = effect.lock();
@@ -119,15 +119,15 @@ void Unk80336F48::fn_80336B9C(int slot) {
     }
 }
 
-void Unk80336F48::fn_80336B58(int id) {
+void EffectController::PlaySoundAtMech(int id) {
     AudioManager::Instance()->Play(id, &m_mech->m_position, NULL, SE_OPTION_POSITION);
 }
 
-void Unk80336F48::fn_80336B1C(int id) {
+void EffectController::PlaySound2D(int id) {
     AudioManager::Instance()->Play(id, 0, NULL);
 }
 
-AudioLoopHandle Unk80336F48::fn_80336AE4(u16 id) {
+AudioLoopHandle EffectController::PlayLoopSound(u16 id) {
     return PlayLoopFollowingByTable(id, &m_mech->m_position, this);
 }
 
