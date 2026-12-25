@@ -63,16 +63,16 @@ class WalkerModel {
 
     /* 0x8020E034: the flags at 0x18 of the owned object. */
     UnkBitFlags_80014E04 *GetFlags();
-    /* 0x8020E040: the model's fn_8022EC48 (whether its motion has ended). */
+    /* 0x8020E040: the model's IsMotionFinished (whether its motion has ended). */
     bool IsMotionFinished();
     /* 0x8020E068: passes parameters to the model's SetMaterialParam. */
     void SetMaterialParam(const MaterialParam *parameters);
     /* 0x8020E090: shows the model. FLAG_HIDDEN records that it is hidden; when the flag is set,
-     * the model's fn_8022EC6C sets bit 0x4 (rpATOMICRENDER) on each atomic of its clumps that
-     * does not have bit 0x8 set, and the flag is cleared. */
+     * the model's Show sets bit 0x4 (rpATOMICRENDER) on each atomic of its clumps that does not
+     * have bit 0x8 set, and the flag is cleared. */
     void Show();
-    /* 0x8020E0EC: hides the model. When FLAG_HIDDEN is clear, the model's fn_8022EC90 clears that
-     * bit on the same atomics and the flag is set. Neither member changes the motion. */
+    /* 0x8020E0EC: hides the model. When FLAG_HIDDEN is clear, the model's Hide clears that bit on
+     * the same atomics and the flag is set. Neither member changes the motion. */
     void Hide();
     /* 0x8020E140: whether FLAG_BLINKING is set. */
     bool IsBlinking();
@@ -80,14 +80,14 @@ class WalkerModel {
     void StopBlink();
     /* 0x8020E190: sets FLAG_BLINKING. */
     void StartBlink();
-    /* 0x8020E1BC: the model's fn_8022EEC4 (current motion frame), or the float at USA (GUPE8P)
+    /* 0x8020E1BC: the model's GetFrame (current motion frame), or the float at USA (GUPE8P)
      * 0x805F6AB8 when there is no model. const is inferred: the original loads m_impl before it
      * saves the link register, which the const form gives and the non-const forms tried do not. */
     float GetMotionFrame() const;
     /* 0x8020E1F4: the model's GetFrameMatrix(index), the matrix of a frame; the model is not
      * checked for null here. */
     Matrix34 *GetFrameMatrix(int index);
-    /* 0x8020E22C: passes position and rotation to the model's fn_8022EF78 when there is a
+    /* 0x8020E22C: passes position and rotation to the model's SetTransform when there is a
      * model. */
     void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
     /* 0x8020E274: advances the owned object by dt. */

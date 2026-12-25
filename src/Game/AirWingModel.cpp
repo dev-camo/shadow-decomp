@@ -15,15 +15,15 @@ static const u32 lbl_805F5A18[2] = {
     0,
 };
 
-static const UnkModelPart_804CD594 lbl_804CD594[5] = {
+static const VehicleModelMotionDesc lbl_804CD594[5] = {
     {0x5D, 7, 0}, {0x5D, 6, 1}, {0x5D, 9, 2}, {0x5D, 3, 3}, {0x5D, 0, 4},
 };
 
-static const UnkModelGroup_804CD5D0 lbl_804CD5D0 = {
+static const VehicleModelPartDesc lbl_804CD5D0 = {
     -1, 0x17, 4, lbl_804CD594, 5,
 };
 
-static const UnkModelDesc_804CD5E4 lbl_804CD5E4 = {
+static const VehicleModelDesc lbl_804CD5E4 = {
     &lbl_804CD5D0, 1, lbl_805F5A18, 1, lbl_804CD558, 0x5D, 0x64,
 };
 

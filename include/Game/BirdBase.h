@@ -81,7 +81,7 @@ class BirdModelBase {
      * check. Methods below that reach the wrapper therefore require m_impl, the wrapper, and its
      * underlying 0x6C-byte state to be non-null; state-only methods (StartBlink, ChangeState)
      * require only m_impl to be non-null. */
-    BirdModelBase(BirdBase *owner, const UnkModelDesc_804CD5E4 *desc);
+    BirdModelBase(BirdBase *owner, const VehicleModelDesc *desc);
     virtual ~BirdModelBase();
 
     /* Forwards parameters to Impl's inner model wrapper (VehicleModel::SetMaterialParam, which
