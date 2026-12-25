@@ -135,19 +135,19 @@ int SlotManager::GetFirstSpinningSlot() {
 
 void SlotManager::Update() {
     switch (m_state) {
-    case 0:
+    case STATE_START:
         m_reaction = SLOT_REACTION_NONE;
         m_state = STATE_NEW_ROUND;
         break;
-    case 1:
+    case STATE_NEW_ROUND:
         m_spinSound.Stop();
         ResetSlots();
         ChooseMarks();
         OpenDisplay();
         m_reaction = SLOT_REACTION_PENDING;
         m_state = STATE_SPIN;
-        /* Falls through to case 2 in the same call (the original has no break here). */
-    case 2:
+        /* Falls through to STATE_SPIN in the same call (the original has no break here). */
+    case STATE_SPIN:
         if (m_spinSound.m_owner == 0) {
             m_spinSound = m_mech->GetEffectController()->PlayLoopSound(0x7F31);
         }
@@ -157,8 +157,8 @@ void SlotManager::Update() {
             m_state = STATE_WAIT;
         }
         break;
-    case 3:
-        if (!m_mech->IsPlayingEvent1()) {
+    case STATE_WAIT:
+        if (!m_mech->IsPlayingHalfHealthEvent()) {
             if ((m_waitTimer -= m_mech->fn_8019FFE0()) < 0.0f) {
                 if (m_result.IsComplete()) {
                     /* All three switches have the same mark. */
@@ -175,7 +175,7 @@ void SlotManager::Update() {
             }
         }
         break;
-    case 4:
+    case STATE_DONE:
         break;
     }
     for (int i = 0; i < 3; i++) {

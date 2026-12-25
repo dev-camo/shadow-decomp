@@ -26916,7 +26916,7 @@ assign_to<Q35boost3_bi163bind_t<v,Q35boost4_mfi50mf1<v,Q211EggLastMech11EggLastM
 OnCommand__Q211EggLastMech11EggLastMechFR11CharCommand = .text:0x802FD298; // type:function size:0xD0
 __ct<Q211EggLastMech11EggLastMech>__Q25boost19weak_ptr<8CharInfo>FRCQ25boost40shared_ptr<Q211EggLastMech11EggLastMech> = .text:0x802FD368; // type:function size:0x40 scope:local
 GetSharedSelf__Q211EggLastMech11EggLastMechFv = .text:0x802FD3A8; // type:function size:0x30 scope:weak
-IsPlayingEvent1__Q211EggLastMech11EggLastMechFv = .text:0x802FD3D8; // type:function size:0x7C
+IsPlayingHalfHealthEvent__Q211EggLastMech11EggLastMechFv = .text:0x802FD3D8; // type:function size:0x7C
 StartReactionState__Q211EggLastMech11EggLastMechFQ211EggLastMech12SlotReaction = .text:0x802FD454; // type:function size:0xE0
 UnlockStateMachine__Q211EggLastMech11EggLastMechFv = .text:0x802FD534; // type:function size:0x14
 LockStateMachine__Q211EggLastMech11EggLastMechFv = .text:0x802FD548; // type:function size:0x14
@@ -46419,7 +46419,7 @@ s_messages8 = .rodata:0x8050BA18; // type:object size:0x28 scope:local
 lbl_8050BA40 = .rodata:0x8050BA40; // type:object size:0x1F scope:local data:string
 lbl_8050BA60 = .rodata:0x8050BA60; // type:object size:0x31 scope:local data:string
 lbl_8050BA94 = .rodata:0x8050BA94; // type:object size:0x9 scope:local data:string
-s_reactionBits__11EggLastMech = .rodata:0x8050BAA0; // type:object size:0x20 scope:local
+s_reactionEvents__11EggLastMech = .rodata:0x8050BAA0; // type:object size:0x20 scope:local
 s_reactionMessages__11EggLastMech = .rodata:0x8050BAC0; // type:object size:0x20 scope:local
 lbl_8050BAE0 = .rodata:0x8050BAE0; // type:object size:0xAB scope:local data:string
 s_parts__11EggLastMech = .rodata:0x8050BB8C; // type:object size:0x20 scope:local

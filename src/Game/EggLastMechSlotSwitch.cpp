@@ -102,17 +102,17 @@ void SlotSwitch::Update() {
     int current = static_cast<int>(m_reelPos / (1.0f / 6.0f));
 
     switch (m_state) {
-    case 0:
+    case STATE_START:
         m_state = STATE_TURN;
         break;
-    case 2:
+    case STATE_STOP:
         if (current != previous && current == m_targetMark) {
             m_mech->GetEffectController()->PlaySound2D(0x7F32);
             m_settleTimer = 0.2f;
             m_state = STATE_SETTLE;
         }
         break;
-    case 3:
+    case STATE_SETTLE:
         if ((m_settleTimer -= m_mech->fn_8019FFE0()) < 0.0f) {
             m_settleTimer = 0.0f;
             m_state = STATE_DONE;
@@ -124,7 +124,7 @@ void SlotSwitch::Update() {
             m_reelPos -= 5.0f / 6.0f;
         }
         break;
-    case 4:
+    case STATE_DONE:
         m_reelPos = (1.0f / 6.0f) * m_targetMark;
         break;
     }
@@ -190,7 +190,7 @@ void SlotSwitch::OnHit(AttackCallbackParam &param) {
     m_mech->m_slotManager->StopSlotByPlayer(m_index);
     m_mech->ApplyDamage(param);
     if (m_mech->GetSlotManager()->GetSpinningMask()) {
-        /* Alternates between messages 0xB and 0xC, starting with 0xB. */
+        /* Alternates between the two messages, starting with MESSAGE_SLOT_STOP_1. */
         static int s_useFirstMessage = 0;
         s_useFirstMessage ^= 1;
         MessageId message = MESSAGE_SLOT_STOP_2;

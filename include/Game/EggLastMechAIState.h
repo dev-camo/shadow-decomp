@@ -10,8 +10,8 @@ namespace AIState {
 /* EggLastMech::AIState::* (class names from RTTI): the boss's AI states, defined in
  * Game/EggLastMechAIState.cpp in the order they are declared here. Each has one instance,
  * constructed on first use by Instance (name inferred, as for the enemy AI states). GetId returns
- * the state's number (values from the code; EggLastMech::IsPlayingEvent1 tests for Event's 4). The
- * boss changes state through ChangeState; the argument it passes is described at
+ * the state's number (values from the code; EggLastMech::IsPlayingHalfHealthEvent tests for Event's
+ * 4). The boss changes state through ChangeState; the argument it passes is described at
  * EggLastMechAIStateBase::Enter. Behaviour descriptions come from the code; the meanings of the
  * motion, sound and camera numbers are not known. */
 
@@ -64,7 +64,7 @@ class Event : public EggLastMechAIStateBase {
 CHECK_SIZEOF(Event, 0x8);
 
 /* The first state. Locks the state machine until the running stage action is StageAction::Play,
- * then shows the boss's name card and changes to Event 0. */
+ * then shows the boss's name card and changes to Event with EVENT_START. */
 class Start : public EggLastMechAIStateBase {
   public:
     static Start *Instance();

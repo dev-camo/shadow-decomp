@@ -45,24 +45,24 @@ EffectController::~EffectController() {
  * same order in StopEffect. */
 void EffectController::StartEffect(EffectMode mode) {
     switch (mode) {
-    case 0:
-    case 4:
+    case EFFECT_MODE_0:
+    case EFFECT_MODE_4:
         for (int i = 0; i <= 3; i++) {
             StartSlot(i, mode);
         }
         break;
-    case 2:
+    case EFFECT_MODE_2:
         StartSlot(5, mode);
         StartSlot(6, mode);
         break;
-    case 3:
+    case EFFECT_MODE_3:
         StartSlot(7, mode);
         StartSlot(8, mode);
         break;
-    case 1:
+    case EFFECT_MODE_1:
         StartSlot(4, mode);
         break;
-    case 5:
+    case EFFECT_MODE_5:
         StartSlot(9, mode);
         break;
     }
@@ -70,24 +70,24 @@ void EffectController::StartEffect(EffectMode mode) {
 
 void EffectController::StopEffect(EffectMode mode) {
     switch (mode) {
-    case 0:
-    case 4:
+    case EFFECT_MODE_0:
+    case EFFECT_MODE_4:
         for (int i = 0; i <= 3; i++) {
             StopSlot(i);
         }
         break;
-    case 2:
+    case EFFECT_MODE_2:
         StopSlot(5);
         StopSlot(6);
         break;
-    case 3:
+    case EFFECT_MODE_3:
         StopSlot(7);
         StopSlot(8);
         break;
-    case 1:
+    case EFFECT_MODE_1:
         StopSlot(4);
         break;
-    case 5:
+    case EFFECT_MODE_5:
         StopSlot(9);
         break;
     }

@@ -58,10 +58,10 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 namespace EggLastMech {
 
-/* For the reactions of m_slotManager: the bits of m_playedEvents that decide between a reaction
- * state and the EventStart state (-1: always the reaction state), and the message ids that
- * HandleSlotReaction plays. */
-static const EventId s_reactionBits[8] = {
+/* For the reactions of m_slotManager: the event that introduces a reaction, which the boss plays
+ * through the EventStart state before it enters the reaction state for the first time (EVENT_NONE:
+ * always the reaction state), and the message that HandleSlotReaction shows. */
+static const EventId s_reactionEvents[8] = {
     EVENT_FEVER_MISSILE, EVENT_FEVER_MISSILE, EVENT_FEVER_BOMB, EVENT_FEVER_BOMB,
     EVENT_FEVER_PAWN,    EVENT_FEVER_SHADOW,  EVENT_FEVER_RING, EVENT_NONE,
 };
@@ -151,24 +151,25 @@ void EggLastMech::Init(SetAdapter *owner) {
 
 /* When m_slotManager->m_reaction is 0 or more: passes the reaction's message to ShowMessage
  * (ShowReactionMessage), then enters the reaction state (StartReactionState) when the reaction's
- * bit is -1 or set in m_playedEvents, and otherwise EventStart with the bit as the argument. */
+ * event is EVENT_NONE or has been played, and otherwise EventStart with the event as the
+ * argument. */
 void EggLastMech::HandleSlotReaction() {
     SlotReaction index = m_slotManager->m_reaction;
     if (index >= 0) {
         ShowReactionMessage(index);
-        EventId bit = s_reactionBits[index];
-        if (bit == EVENT_NONE || m_playedEvents.Test(bit)) {
+        EventId event = s_reactionEvents[index];
+        if (event == EVENT_NONE || m_playedEvents.Test(event)) {
             StartReactionState(index);
         } else {
-            ChangeState(AIState::EventStart::Instance(), bit);
+            ChangeState(AIState::EventStart::Instance(), event);
         }
     }
 }
 
-/* Unless bit 2 of m_playedEvents is set, once the health is <= 0: sets bit 0 of field_0xC4, hides
- * the slot display, starts effect mode 5 (when m_effectController exists) and changes to End. */
+/* Unless EVENT_END has been played, once the health is <= 0: sets bit 0 of field_0xC4, hides the
+ * slot display, starts EFFECT_MODE_5 (when m_effectController exists) and changes to End. */
 void EggLastMech::CheckDefeated() {
-    if (!m_playedEvents.Test(2) && m_health <= 0.0f) {
+    if (!m_playedEvents.Test(EVENT_END) && m_health <= 0.0f) {
         field_0xC4.Set(0);
         m_slotManager->HideDisplay();
         if (m_effectController != 0) {
@@ -281,10 +282,10 @@ void EggLastMech::StartReactionState(SlotReaction reaction) {
     }
 }
 
-/* Whether there is a current AI state, its GetId returns 4 and m_currentEvent is 1. The first two
- * tests are stored as a bool before m_currentEvent is tested (USA (GUPE8P) 0x802FCE9C-0x802FCEA8).
- */
-bool EggLastMech::IsPlayingEvent1() {
+/* Whether there is a current AI state, its GetId returns 4 and m_currentEvent is
+ * EVENT_HALF_HEALTH. The first two tests are stored as a bool before m_currentEvent is tested (USA
+ * (GUPE8P) 0x802FCE9C-0x802FCEA8). */
+bool EggLastMech::IsPlayingHalfHealthEvent() {
     bool inState4;
     if (m_stateMachine->m_current != 0 && m_stateMachine->m_current->GetId() == 4) {
         inState4 = true;
@@ -421,10 +422,10 @@ void EggLastMech::OnDamage(AttackCallbackParam &param) {
 
 /* Subtracts param.m_damage from the health and sets it to 0 when the result is below 0, passes
  * 100 times the health taken (converted to an int) to fn_8016F0CC with index 0 when
- * UnkManager_80079808::Instance returns a manager, and halves field_0x18. When bit 1 of
- * m_playedEvents is clear and the health is below 75, creates object 12 at the position
- * (fn_8034DE08) and changes to the Event state with 1; otherwise fn_80336888 creates its object
- * under m_task with the parameters of the model's part 0. */
+ * UnkManager_80079808::Instance returns a manager, and halves field_0x18. When
+ * EVENT_HALF_HEALTH has not been played and the health is below 75, creates object 12 at the
+ * position (fn_8034DE08) and changes to the Event state with EVENT_HALF_HEALTH; otherwise
+ * fn_80336888 creates its object under m_task with the parameters of the model's part 0. */
 void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
     float health = m_health;
     /* Compared in the assignment, as in Update. */
@@ -436,9 +437,9 @@ void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
         fn_8016F0CC(&manager->field_0x70C, 0, 100.0f * (health - m_health));
     }
     field_0x18 *= 0.5f;
-    if (!m_playedEvents.Test(1) && m_health < 75.0f) {
+    if (!m_playedEvents.Test(EVENT_HALF_HEALTH) && m_health < 75.0f) {
         fn_8034DE08(12, &m_position, -2);
-        ChangeState(AIState::Event::Instance(), 1);
+        ChangeState(AIState::Event::Instance(), EVENT_HALF_HEALTH);
     } else {
         fn_80336888(m_task, m_model->fn_802CD5AC()->fn_801A3634(0), 1.0f, 0.0f, 0.0f, 1.0f);
     }
