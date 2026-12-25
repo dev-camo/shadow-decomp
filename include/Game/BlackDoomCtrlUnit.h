@@ -45,7 +45,7 @@ class BlackDoomCtrlUnit_Boomerang : public BlackDoomCtrlUnit, public AttackCallb
                                 const Vector3 *velocity);
     virtual ~BlackDoomCtrlUnit_Boomerang();
     virtual bool Update(float arg);
-    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x10 */ float m_radius;
     /* 0x14 */ u8 field_0x14[0x1C - 0x14]; /* unknown */
@@ -69,8 +69,8 @@ class BlackDoomCtrlUnit_Meteor : public BlackDoomCtrlUnit, public AttackCallback
                              const Vector3 *velocity);
     virtual ~BlackDoomCtrlUnit_Meteor();
     virtual bool Update(float arg);
-    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x10 */ u8 field_0x10[0x14 - 0x10]; /* unknown */
     /* Set by either attack callback; the next update ends the unit. */
@@ -92,7 +92,7 @@ class BlackDoomCtrlUnit_Disk : public BlackDoomCtrlUnit, public AttackCallbackCo
     BlackDoomCtrlUnit_Disk(BlackDoomVarParam *param, const Vector3 *position, Vector3 *velocity);
     virtual ~BlackDoomCtrlUnit_Disk();
     virtual bool Update(float arg);
-    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Rebuilds m_matrix and m_effectMatrix from the position, the effect offset and the heading
      * of the velocity. */
     void fn_80280B68();
@@ -118,8 +118,8 @@ class BlackDoomCtrlUnit_AttackCallback : public BlackDoomCtrlUnit, public Attack
     BlackDoomCtrlUnit_AttackCallback(BlackDoomVarParam *param);
     virtual ~BlackDoomCtrlUnit_AttackCallback();
     virtual bool Update(float arg);
-    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(BlackDoomCtrlUnit_AttackCallback, 0x20);
 

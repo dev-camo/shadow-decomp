@@ -18,16 +18,16 @@ boost::function1<void, _stMtnCallbackParam &> MotionCallbackContainer::fn_803363
     return boost::bind(&MotionCallbackContainer::fn_803365D4, this, _1);
 }
 
-AttackCallback AttackCallbackContainer::fn_80335FFC() {
-    return boost::bind(&AttackCallbackContainer::fn_80233574, this, _1);
+AttackCallback AttackCallbackContainer::GetHitBeforeCallback() {
+    return boost::bind(&AttackCallbackContainer::OnHitBefore, this, _1);
 }
 
 AttackCallback AttackCallbackContainer::fn_80335D6C() {
     return boost::bind(&AttackCallbackContainer::fn_80233578, this, _1);
 }
 
-AttackCallback AttackCallbackContainer::fn_80335A80() {
-    return boost::bind(&AttackCallbackContainer::fn_8023357C, this, _1);
+AttackCallback AttackCallbackContainer::GetDamageCallback() {
+    return boost::bind(&AttackCallbackContainer::OnDamage, this, _1);
 }
 
 /* unit must come from new: the shared pointer the list keeps deletes it. m_ctrlUnits must point

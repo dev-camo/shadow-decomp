@@ -150,9 +150,9 @@ bool HeavyDogCtrlUnit_GetStatus::Update(float arg) {
     return false;
 }
 
-/* Installs this unit's first and third attack callbacks (fn_80335FFC and fn_80335A80) on the
- * attack object of the variables' probe of index `probe`. The attack object is not checked for
- * null. */
+/* Installs this unit's first and third attack callbacks (GetHitBeforeCallback and
+ * GetDamageCallback) on the attack object of the variables' probe of index `probe`. The attack
+ * object is not checked for null. */
 HeavyDogCtrlUnit_AttackCallback::HeavyDogCtrlUnit_AttackCallback(HeavyDogVarParam *param, int probe)
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
     field_0x4 = 0;
@@ -165,19 +165,19 @@ HeavyDogCtrlUnit_AttackCallback::HeavyDogCtrlUnit_AttackCallback(HeavyDogVarPara
             boost::weak_ptr<CharaColliAttack> attackWeak =
                 WorldSingleton::Instance()->fn_800C42D0(*it);
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
-            attack->field_0x10 = fn_80335FFC();
-            attack->field_0x1C = fn_80335A80();
+            attack->field_0x10 = GetHitBeforeCallback();
+            attack->field_0x1C = GetDamageCallback();
         }
     }
 }
 
-void HeavyDogCtrlUnit_AttackCallbackBody::fn_80233574(AttackCallbackParam &param) {
+void HeavyDogCtrlUnit_AttackCallbackBody::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
     param.field_0x34 = param.field_0x18 - owner->m_position;
     param.m_damage = param.field_0x0.lock()->field_0x34;
 }
 
-void HeavyDogCtrlUnit_AttackCallbackBody::fn_8023357C(AttackCallbackParam &param) {
+void HeavyDogCtrlUnit_AttackCallbackBody::OnDamage(AttackCallbackParam &param) {
     if (m_heavyDogParam->field_0x19) {
         param.field_0x54 = 5;
         return;
@@ -185,7 +185,7 @@ void HeavyDogCtrlUnit_AttackCallbackBody::fn_8023357C(AttackCallbackParam &param
     param.field_0x54 = 1;
 }
 
-void HeavyDogCtrlUnit_AttackCallbackCanopy::fn_80233574(AttackCallbackParam &param) {
+void HeavyDogCtrlUnit_AttackCallbackCanopy::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
     param.field_0x34 = param.field_0x18 - owner->m_position;
     param.m_damage = param.field_0x0.lock()->field_0x34;
@@ -197,7 +197,7 @@ void HeavyDogCtrlUnit_AttackCallbackCanopy::fn_80233574(AttackCallbackParam &par
  * selected, otherwise the selected one, whose selection then moves on) and field_0xE8 gets
  * field_0xBC back. The state then becomes 7 when the boss's health fell from above half to half
  * or less of field_0x8 with this hit, or else 8 when the health is used up. */
-void HeavyDogCtrlUnit_AttackCallbackCanopy::fn_8023357C(AttackCallbackParam &param) {
+void HeavyDogCtrlUnit_AttackCallbackCanopy::OnDamage(AttackCallbackParam &param) {
     if (m_heavyDogParam->field_0x19) {
         param.field_0x54 = 5;
         return;
@@ -344,7 +344,7 @@ HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarPara
                     attack->field_0x54 = 0;
                     attack->field_0x3C = 1;
                     attack->field_0x55 = 1;
-                    attack->field_0x1C = fn_80335A80();
+                    attack->field_0x1C = GetDamageCallback();
                 }
             } else {
                 m_index = -1;
@@ -467,7 +467,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
  * was the selected launcher, the selection moves on to the next launcher that is still present
  * and not destroyed. Once the boss's health has fallen from above half to half or less of
  * field_0x8, its state becomes 7. */
-void HeavyDogCtrlUnit_RocketLauncher::fn_8023357C(AttackCallbackParam &param) {
+void HeavyDogCtrlUnit_RocketLauncher::OnDamage(AttackCallbackParam &param) {
     if (m_heavyDogParam->field_0x19) {
         param.field_0x54 = 5;
         return;
@@ -822,14 +822,14 @@ bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
                 attack->field_0x38 = 4;
                 attack->field_0x40 = 0x40;
                 attack->field_0x54 = 1;
-                attack->field_0x10 = fn_80335FFC();
+                attack->field_0x10 = GetHitBeforeCallback();
             }
         }
     }
     return false;
 }
 
-void HeavyDogCtrlUnit_Barrier::fn_80233574(AttackCallbackParam &param) {
+void HeavyDogCtrlUnit_Barrier::OnHitBefore(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
     param.field_0x34 = param.field_0x18 - m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */

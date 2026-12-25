@@ -43,7 +43,7 @@ class BlackBullCtrlUnit_WallFire : public BlackBullCtrlUnit, public AttackCallba
                                const Vector3 *velocity);
     virtual ~BlackBullCtrlUnit_WallFire();
     virtual bool Update(float arg);
-    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x18 */ Vector3 m_position;
@@ -65,7 +65,7 @@ class BlackBullCtrlUnit_WaveRingFire : public BlackBullCtrlUnit, public AttackCa
     BlackBullCtrlUnit_WaveRingFire(BlackBullVarParam *param, const Vector3 *center, int spawnWalls);
     virtual ~BlackBullCtrlUnit_WaveRingFire();
     virtual bool Update(float arg);
-    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x18 */ Matrix34 m_matrix;
@@ -87,7 +87,7 @@ class BlackBullCtrlUnit_FireExplosion : public BlackBullCtrlUnit, public AttackC
                                     float maxRadius);
     virtual ~BlackBullCtrlUnit_FireExplosion();
     virtual bool Update(float arg);
-    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x10 */ float m_radius;
     /* 0x14 */ float m_maxRadius;
@@ -109,8 +109,8 @@ class BlackBullCtrlUnit_FireBall : public BlackBullCtrlUnit, public AttackCallba
                                const Vector3 *velocity, int kind);
     virtual ~BlackBullCtrlUnit_FireBall();
     virtual bool Update(float arg);
-    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x10 */ float m_radius;
     /* 0x14 */ float field_0x14;
@@ -147,8 +147,8 @@ class BlackBullCtrlUnit_AttackCallbackBody : public BlackBullCtrlUnit_AttackCall
   public:
     BlackBullCtrlUnit_AttackCallbackBody(BlackBullVarParam *param, int index)
         : BossCtrlUnit(param), BlackBullCtrlUnit_AttackCallback(param, index) {}
-    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_AttackCallbackBody, 0x20);
 
@@ -156,8 +156,8 @@ class BlackBullCtrlUnit_AttackCallbackEye : public BlackBullCtrlUnit_AttackCallb
   public:
     BlackBullCtrlUnit_AttackCallbackEye(BlackBullVarParam *param, int index)
         : BossCtrlUnit(param), BlackBullCtrlUnit_AttackCallback(param, index) {}
-    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_AttackCallbackEye, 0x20);
 
@@ -165,8 +165,8 @@ class BlackBullCtrlUnit_AttackCallbackOther : public BlackBullCtrlUnit_AttackCal
   public:
     BlackBullCtrlUnit_AttackCallbackOther(BlackBullVarParam *param, int index)
         : BossCtrlUnit(param), BlackBullCtrlUnit_AttackCallback(param, index) {}
-    virtual void fn_80233574(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    virtual void fn_8023357C(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_AttackCallbackOther, 0x20);
 

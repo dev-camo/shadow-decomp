@@ -138,19 +138,19 @@ BlackBullCtrlUnit_AttackCallback::BlackBullCtrlUnit_AttackCallback(BlackBullVarP
             boost::weak_ptr<CharaColliAttack> attackWeak =
                 WorldSingleton::Instance()->fn_800C42D0(*it);
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
-            attack->field_0x10 = fn_80335FFC();
-            attack->field_0x1C = fn_80335A80();
+            attack->field_0x10 = GetHitBeforeCallback();
+            attack->field_0x1C = GetDamageCallback();
         }
     }
 }
 
-void BlackBullCtrlUnit_AttackCallbackBody::fn_80233574(AttackCallbackParam &param) {
+void BlackBullCtrlUnit_AttackCallbackBody::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
     param.field_0x34 = param.field_0x18 - owner->m_position;
     param.m_damage = param.field_0x0.lock()->field_0x34;
 }
 
-void BlackBullCtrlUnit_AttackCallbackBody::fn_8023357C(AttackCallbackParam &param) {
+void BlackBullCtrlUnit_AttackCallbackBody::OnDamage(AttackCallbackParam &param) {
     if (m_blackBullParam->field_0x19) {
         param.field_0x54 = 5;
         return;
@@ -161,13 +161,13 @@ void BlackBullCtrlUnit_AttackCallbackBody::fn_8023357C(AttackCallbackParam &para
     param.field_0x54 = 1;
 }
 
-void BlackBullCtrlUnit_AttackCallbackEye::fn_80233574(AttackCallbackParam &param) {
+void BlackBullCtrlUnit_AttackCallbackEye::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
     param.field_0x34 = param.field_0x18 - owner->m_position;
     param.m_damage = param.field_0x0.lock()->field_0x34;
 }
 
-void BlackBullCtrlUnit_AttackCallbackEye::fn_8023357C(AttackCallbackParam &param) {
+void BlackBullCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
     if (m_blackBullParam->field_0x19) {
         param.field_0x54 = 5;
         return;
@@ -217,13 +217,13 @@ void BlackBullCtrlUnit_AttackCallbackEye::fn_8023357C(AttackCallbackParam &param
 
 /* The attack (param.field_0x0) and its owner are locked without a test, as in the original: the
  * attack calls this while it exists, and its owner is the boss's character info. */
-void BlackBullCtrlUnit_AttackCallbackOther::fn_80233574(AttackCallbackParam &param) {
+void BlackBullCtrlUnit_AttackCallbackOther::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> owner = param.field_0x0.lock()->m_owner.lock();
     param.field_0x34 = param.field_0x18 - owner->m_position;
     param.m_damage = param.field_0x0.lock()->field_0x34;
 }
 
-void BlackBullCtrlUnit_AttackCallbackOther::fn_8023357C(AttackCallbackParam &param) {
+void BlackBullCtrlUnit_AttackCallbackOther::OnDamage(AttackCallbackParam &param) {
     if (m_blackBullParam->field_0x19) {
         param.field_0x54 = 5;
         return;
@@ -465,10 +465,10 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
             attack->field_0x38 = 4;
             attack->field_0x40 = 0x40;
             attack->field_0x54 = 1;
-            attack->field_0x10 = fn_80335FFC();
+            attack->field_0x10 = GetHitBeforeCallback();
             attack->field_0x3C = 4;
             attack->field_0x55 = 1;
-            attack->field_0x1C = fn_80335A80();
+            attack->field_0x1C = GetDamageCallback();
         }
     }
 }
@@ -526,14 +526,14 @@ bool BlackBullCtrlUnit_FireBall::Update(float arg) {
     return false;
 }
 
-void BlackBullCtrlUnit_FireBall::fn_80233574(AttackCallbackParam &param) {
+void BlackBullCtrlUnit_FireBall::OnHitBefore(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
     param.field_0x34 = param.field_0x18 - m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
     param.m_damage = attackWeak.lock()->field_0x34;
 }
 
-void BlackBullCtrlUnit_FireBall::fn_8023357C(AttackCallbackParam &param) {
+void BlackBullCtrlUnit_FireBall::OnDamage(AttackCallbackParam &param) {
     param.field_0x54 = 5;
 }
 
@@ -601,14 +601,14 @@ bool BlackBullCtrlUnit_FireExplosion::Update(float arg) {
                 attack->field_0x38 = 4;
                 attack->field_0x40 = 0x40;
                 attack->field_0x54 = 1;
-                attack->field_0x10 = fn_80335FFC();
+                attack->field_0x10 = GetHitBeforeCallback();
             }
         }
     }
     return false;
 }
 
-void BlackBullCtrlUnit_FireExplosion::fn_80233574(AttackCallbackParam &param) {
+void BlackBullCtrlUnit_FireExplosion::OnHitBefore(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
     param.field_0x34 = param.field_0x18 - m_center;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
@@ -683,7 +683,7 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
                 attack->field_0x38 = 4;
                 attack->field_0x40 = 0x40;
                 attack->field_0x54 = 1;
-                attack->field_0x10 = fn_80335FFC();
+                attack->field_0x10 = GetHitBeforeCallback();
             }
         }
     }
@@ -721,7 +721,7 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
     return false;
 }
 
-void BlackBullCtrlUnit_WaveRingFire::fn_80233574(AttackCallbackParam &param) {
+void BlackBullCtrlUnit_WaveRingFire::OnHitBefore(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
     param.field_0x34 = param.field_0x18 - m_center;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
@@ -792,7 +792,7 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
                     attack->field_0x38 = 4;
                     attack->field_0x40 = 0x40;
                     attack->field_0x54 = 1;
-                    attack->field_0x10 = fn_80335FFC();
+                    attack->field_0x10 = GetHitBeforeCallback();
                 }
             }
         }
@@ -800,7 +800,7 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
     return m_position.Length() > std::sqrt(1280000.0f);
 }
 
-void BlackBullCtrlUnit_WallFire::fn_80233574(AttackCallbackParam &param) {
+void BlackBullCtrlUnit_WallFire::OnHitBefore(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak = param.field_0x0;
     param.field_0x34 = m_velocity;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
