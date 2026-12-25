@@ -16,7 +16,7 @@ class Phase : public AdvBase {
     class phaseImpl;
 
     /* Allocates the 0x38-byte phaseImpl, which starts a fade (fn_80173834(0.0f, 1)) and selects
-     * BGM 2 on AdvBgmSelector. */
+     * AdvBgmSelector::BGM_SYNOPSIS. */
     Phase();
     virtual ~Phase();
     /* Runs one step of the phase (requires m_impl non-null). Returns 0 only after a failed load: it
