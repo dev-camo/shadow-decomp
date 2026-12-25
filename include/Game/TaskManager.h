@@ -35,6 +35,11 @@ class TaskManager : public Sonicteam::System::Singleton<TaskManager> {
     void ResetScene();
     /* Returns a task root. index is not checked: it must be 0 to 18. */
     Task *GetTaskRoot(int index);
+    /* Finishes everything below a task root, which must exist. Both functions that call it expand
+     * it. The North American Xbox release names it in the message of its check, "TaskManager::Reset
+     * : Null Pointer Exception", which stands three times in the function at 0x62020 (fn_801EB2C4)
+     * and once in the one at 0x62210 (ResetScene). The parameter is inferred. */
+    void Reset(int index);
     /* Finishes everything below the Gadget, Vehicle and Enemy roots, which must exist
      * (placeholder name). */
     void fn_801EB2C4();

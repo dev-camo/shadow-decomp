@@ -44,7 +44,7 @@ void TaskManager::Resume() {
 }
 
 void TaskManager::ResetScene() {
-    fn_8004EE88(m_taskRoots[3]);
+    Reset(3);
     fn_8004EC68(m_taskRoots[3], 0.0f);
     CreateSceneTaskRoots();
 }
@@ -53,10 +53,14 @@ Task *TaskManager::GetTaskRoot(int index) {
     return m_taskRoots[index];
 }
 
+void TaskManager::Reset(int index) {
+    fn_8004EE88(m_taskRoots[index]);
+}
+
 void TaskManager::fn_801EB2C4() {
-    fn_8004EE88(m_taskRoots[11]);
-    fn_8004EE88(m_taskRoots[12]);
-    fn_8004EE88(m_taskRoots[14]);
+    Reset(11);
+    Reset(12);
+    Reset(14);
 }
 
 /* Dereferences each allocated task without a null check. */
