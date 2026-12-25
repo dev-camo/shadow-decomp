@@ -1,5 +1,5 @@
 /* Player::Npc::Bee::Feather (class name and Task base from RTTI) and its private implementation
- * object UnkFeatherImpl_8032D4C0. File name inferred from the class. It has the shape of
+ * object FeatherImpl. File name inferred from the class. It has the shape of
  * Game/TailsTail.cpp without the model parameters. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/BeeFeather.h"
@@ -25,17 +25,17 @@ static const UnkWeaponModelPart_8006465C s_featherParts[1] = {
 
 static const UnkWeaponModelDesc_8006465C s_featherModel = {s_featherParts, 1, 0, 0};
 
-/* Feather's implementation object (placeholder name; method names inferred from their bodies).
+/* Feather's implementation object (name inferred; method names inferred from their bodies).
  * Requirements: owner must be non-null and have a motion (field_0x230). The matrix pointer of
  * that motion's record 12 is cached at 0xC when this object is built and dereferenced without a
  * check at every update while the model exists, so it must be non-null and stay valid while this
  * object lives. Each update with a model also calls the owner's fn_80073908 before either matrix
  * path, which reads the float at 0x8 of the state object at the owner's 0x290 (USA (GUPE8P)
  * 0x80073908) without a check, so that state object must exist. */
-class UnkFeatherImpl_8032D4C0 {
+class FeatherImpl {
   public:
-    UnkFeatherImpl_8032D4C0(const boost::shared_ptr<Npc> &owner);
-    ~UnkFeatherImpl_8032D4C0();
+    FeatherImpl(const boost::shared_ptr<Npc> &owner);
+    ~FeatherImpl();
 
     void Update(float dt);
     void LoadModel();
@@ -49,35 +49,34 @@ class UnkFeatherImpl_8032D4C0 {
 
   private:
     /* Copying is disabled: this object deletes the model at 0x8. Declared and not defined. */
-    UnkFeatherImpl_8032D4C0(const UnkFeatherImpl_8032D4C0 &);
-    UnkFeatherImpl_8032D4C0 &operator=(const UnkFeatherImpl_8032D4C0 &);
+    FeatherImpl(const FeatherImpl &);
+    FeatherImpl &operator=(const FeatherImpl &);
 };
-CHECK_SIZEOF(UnkFeatherImpl_8032D4C0, 0x10);
+CHECK_SIZEOF(FeatherImpl, 0x10);
 
-UnkFeatherImpl_8032D4C0::UnkFeatherImpl_8032D4C0(const boost::shared_ptr<Npc> &owner)
-    : m_owner(owner), m_model(0) {
+FeatherImpl::FeatherImpl(const boost::shared_ptr<Npc> &owner) : m_owner(owner), m_model(0) {
     LoadModel();
     m_nodeMatrix = m_owner.get()->field_0x230->fn_800AA760(12)->field_0x0;
 }
 
-UnkFeatherImpl_8032D4C0::~UnkFeatherImpl_8032D4C0() {
+FeatherImpl::~FeatherImpl() {
     if (m_model != 0) {
         delete m_model;
         m_model = 0;
     }
 }
 
-void UnkFeatherImpl_8032D4C0::Update(float dt) {
+void FeatherImpl::Update(float dt) {
     UpdateModel(dt);
 }
 
-void UnkFeatherImpl_8032D4C0::LoadModel() {
+void FeatherImpl::LoadModel() {
     m_model = new WeaponModel(m_owner->fn_80078C4C(), &s_featherModel);
 }
 
 /* Places the model at the node matrix, carried through the owner's matrix from fn_80073844 while
  * fn_80073908 returns less than 1.0f, then advances it by dt. */
-void UnkFeatherImpl_8032D4C0::UpdateModel(float dt) {
+void FeatherImpl::UpdateModel(float dt) {
     if (m_model != 0) {
         Matrix34 matrix;
         if (m_owner.get()->fn_80073908() < 1.0f) {
@@ -91,7 +90,7 @@ void UnkFeatherImpl_8032D4C0::UpdateModel(float dt) {
 }
 
 Feather::Feather(Task *parent, const boost::shared_ptr<Npc> &owner)
-    : Task(parent), m_impl(new UnkFeatherImpl_8032D4C0(owner)) {
+    : Task(parent), m_impl(new FeatherImpl(owner)) {
     m_name = "Feather";
 }
 
@@ -101,15 +100,15 @@ void Feather::Update(float dt) {
     m_impl->Update(dt);
 }
 
-void Feather::fn_8032D1BC(std::vector<void *> &) {}
+void Feather::CollectClumps(std::vector<void *> &) {}
 
-void Feather::fn_8032D18C() {
+void Feather::Show() {
     if (m_impl->m_model != 0) {
         m_impl->m_model->fn_80063130();
     }
 }
 
-void Feather::fn_8032D15C() {
+void Feather::Hide() {
     if (m_impl->m_model != 0) {
         m_impl->m_model->fn_80063154();
     }

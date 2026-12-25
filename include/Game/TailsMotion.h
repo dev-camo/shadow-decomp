@@ -10,15 +10,12 @@ namespace Npc {
 class Npc;
 namespace Tails {
 class MotionImpl;
+
+/* Creates the Tails NPC's motion task for owner under parent and returns it, or null when the
+ * allocation fails (name inferred). */
+MotionImpl *CreateMotion(Task *parent, const boost::shared_ptr<Npc> &owner);
 } // namespace Tails
 } // namespace Npc
 } // namespace Player
-
-extern "C" {
-/* Creates the Tails NPC's motion task for owner under parent and returns it, or null when the
- * allocation fails (placeholder name). */
-Player::Npc::Tails::MotionImpl *fn_80212E0C(Task *parent,
-                                            const boost::shared_ptr<Player::Npc::Npc> &owner);
-}
 
 #endif

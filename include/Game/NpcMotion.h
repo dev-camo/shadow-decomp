@@ -11,22 +11,25 @@ namespace Player {
 namespace Npc {
 
 /* Player::Npc::NpcMotion (class name from RTTI, base Player::PlayerMotion): 0x460 bytes, defined
- * in Game/NpcMotion.cpp. Placeholder names keep their USA (GUPE8P) addresses. */
+ * in Game/NpcMotion.cpp. Method names are inferred from their bodies. Derived NPC motion tasks
+ * share inferred PreUpdate/PostUpdate state handlers; the state numbers are those that player
+ * behaviours pass to fn_8006CB7C, for example 7 from Jump for a jump sideways or backwards, 12
+ * from HomingAttack and SpinDash, and 41 from Damage. */
 class NpcMotion : public PlayerMotion {
   public:
     NpcMotion(Task *parent, const boost::shared_ptr<Npc> &owner);
     virtual ~NpcMotion();
-    virtual void fn_801ECD34() = 0;
+    virtual void Setup() = 0;
 
-    void fn_801FD348(const int *nodeIds);
-    bool fn_801FD3F0();
-    bool fn_801FD4AC();
-    void fn_801FD1C4(const Vector3 &vec);
-    void fn_801FD130(const Vector3 &vec);
+    void SetNodes(const int *nodeIds);
+    bool TrySetup();
+    bool UpdateVisibility();
+    void SyncBeforeStep(const Vector3 &vec);
+    void SyncAfterStep(const Vector3 &vec);
 
-    /* Model helpers used by the derived motions (signatures from their bodies). */
-    static void fn_801FCFD4(Unk80015A7C *model);
-    static Unk80015A7C *fn_801FD030(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
+    /* Model helpers used by the derived motions (signatures and names inferred from bodies). */
+    static void DestroyModel(Unk80015A7C *model);
+    static Unk80015A7C *CreateModel(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
                                     int resourceKey, int index);
 
     /* 0x458 */ boost::shared_ptr<Npc> m_npcOwner;
@@ -34,14 +37,15 @@ class NpcMotion : public PlayerMotion {
 CHECK_SIZEOF(NpcMotion, 0x460);
 CHECK_OFFSETOF(NpcMotion, m_npcOwner, 0x458);
 
+namespace Sonic {
+/* Creates Sonic's motion task for owner under parent and returns it, or null when the allocation
+ * fails (name inferred; a 0x488-byte class derived from NpcMotion, whose vtable at USA (GUPE8P)
+ * 0x8051FBB8 the inlined constructor stores; result type inferred, NpcSonic and BossSonic ignore
+ * it). */
+NpcMotion *CreateMotion(Task *parent, const boost::shared_ptr<Npc> &owner);
+} // namespace Sonic
+
 } // namespace Npc
 } // namespace Player
-
-extern "C" {
-/* Creates Sonic's motion task for owner under parent and returns it, or null when the allocation
- * fails (placeholder name; a 0x488-byte class derived from NpcMotion, whose vtable at USA (GUPE8P)
- * 0x8051FBB8 the inlined constructor stores; result type inferred, NpcSonic ignores it). */
-Player::Npc::NpcMotion *fn_8006C0B0(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &owner);
-}
 
 #endif

@@ -10,15 +10,12 @@ namespace Npc {
 class Npc;
 namespace Vector {
 class MotionImpl;
+
+/* Creates the Vector NPC's motion task for owner under parent and returns it, or null when the
+ * allocation fails (name inferred). */
+MotionImpl *CreateMotion(Task *parent, const boost::shared_ptr<Npc> &owner);
 } // namespace Vector
 } // namespace Npc
 } // namespace Player
-
-extern "C" {
-/* Creates the Vector NPC's motion task for owner under parent and returns it, or null when the
- * allocation fails (placeholder name). */
-Player::Npc::Vector::MotionImpl *fn_80216934(Task *parent,
-                                             const boost::shared_ptr<Player::Npc::Npc> &owner);
-}
 
 #endif

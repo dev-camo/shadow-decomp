@@ -113,7 +113,7 @@ void BossSonic::fn_80079AB0() {
     new Controller(field_0x268, npc);
     fn_80094088(field_0x26C, npc);
     fn_80338F9C(field_0x26C, npc, m_work);
-    fn_8006C0B0(field_0x26C, npc);
+    Sonic::CreateMotion(field_0x26C, npc);
     new Attack(field_0x26C, npc);
     new Effect(field_0x26C, npc);
     fn_802DB7CC(field_0x26C, npc);

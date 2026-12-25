@@ -10,15 +10,12 @@ namespace Npc {
 class Npc;
 namespace Amy {
 class MotionImpl;
+
+/* Creates the Amy NPC's motion task for owner under parent and returns it, or null when the
+ * allocation fails (name inferred). */
+MotionImpl *CreateMotion(Task *parent, const boost::shared_ptr<Npc> &owner);
 } // namespace Amy
 } // namespace Npc
 } // namespace Player
-
-extern "C" {
-/* Creates the Amy NPC's motion task for owner under parent and returns it, or null when the
- * allocation fails (placeholder name). */
-Player::Npc::Amy::MotionImpl *fn_8021A184(Task *parent,
-                                          const boost::shared_ptr<Player::Npc::Npc> &owner);
-}
 
 #endif

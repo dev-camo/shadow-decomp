@@ -85,7 +85,7 @@ void NpcVector::fn_80079AB0() {
     new Controller(field_0x268, npc);
     fn_80094088(field_0x26C, npc);
     fn_80072030(field_0x26C, npc);
-    fn_80216934(field_0x26C, npc);
+    CreateMotion(field_0x26C, npc);
     new Attack(field_0x26C, npc);
     new Effect(field_0x26C, npc);
     fn_802DB664(field_0x26C, npc);

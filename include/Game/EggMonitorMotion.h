@@ -10,15 +10,12 @@ namespace Npc {
 class Npc;
 namespace EggMonitor {
 class MotionImpl;
+
+/* Creates the EggMonitor NPC's motion task for owner under parent and returns it, or null when the
+ * allocation fails (name inferred). */
+MotionImpl *CreateMotion(Task *parent, const boost::shared_ptr<Npc> &owner);
 } // namespace EggMonitor
 } // namespace Npc
 } // namespace Player
-
-extern "C" {
-/* Creates the EggMonitor NPC's motion task for owner under parent and returns it, or null when the
- * allocation fails (placeholder name). */
-Player::Npc::EggMonitor::MotionImpl *fn_801FD67C(Task *parent,
-                                                 const boost::shared_ptr<Player::Npc::Npc> &owner);
-}
 
 #endif

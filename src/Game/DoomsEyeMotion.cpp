@@ -38,11 +38,12 @@ class MotionImpl : public NpcMotion {
     virtual void UnkSlot3(std::vector<void *> &objects);
     virtual void UnkSlot13();
     virtual void UnkSlot14();
-    virtual void fn_801ECD34();
+    virtual void Setup();
 
-    void fn_801ED024(float dt);
-    void fn_801ECFC8();
-    void fn_801ECEEC();
+    /* Private state and update helpers (names inferred). */
+    void UpdateMotion(float dt);
+    void PreUpdateDefault();
+    void PostUpdateDefault();
 
     /* 0x460 */ int m_state;
     /* 0x464 */ StateFunction m_preUpdateFn;
@@ -51,39 +52,40 @@ class MotionImpl : public NpcMotion {
 };
 CHECK_SIZEOF(MotionImpl, 0x480);
 
-struct UnkStateFunctions_8053DD3C {
-    /* 0x00 */ MotionImpl::StateFunction field_0x0;
-    /* 0x0C */ MotionImpl::StateFunction field_0xC;
+struct StateFunctions {
+    /* 0x00 */ MotionImpl::StateFunction preUpdate;
+    /* 0x0C */ MotionImpl::StateFunction postUpdate;
 };
-CHECK_SIZEOF(UnkStateFunctions_8053DD3C, 0x18);
+CHECK_SIZEOF(StateFunctions, 0x18);
 
-struct UnkMotionState_804D2A3C {
-    /* 0x00 */ int field_0x0;
-    /* 0x04 */ int field_0x4;
-    /* 0x08 */ int field_0x8;
+struct MotionState {
+    /* 0x00 */ int state;
+    /* 0x04 */ int motion;
+    /* 0x08 */ int nextMotion;
+    /* 0x0C: read by no code in this file; hand-task motion files pass this word to NpcHand. */
     /* 0x0C */ int field_0xC;
-    /* 0x10 */ const UnkStateFunctions_8053DD3C *field_0x10;
+    /* 0x10 */ const StateFunctions *functions;
 };
-CHECK_SIZEOF(UnkMotionState_804D2A3C, 0x14);
+CHECK_SIZEOF(MotionState, 0x14);
 
-static UnkStateFunctions_8053DD3C s_stateFunctions = {&MotionImpl::fn_801ECFC8,
-                                                      &MotionImpl::fn_801ECEEC};
+static StateFunctions s_defaultFunctions = {&MotionImpl::PreUpdateDefault,
+                                            &MotionImpl::PostUpdateDefault};
 
 static const int s_nodeIds[14] = {
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
 };
 
-static const UnkMotionState_804D2A3C s_motionStates[4] = {
-    {0, 2, -1, 0, &s_stateFunctions},
-    {1, 1, -1, 0, &s_stateFunctions},
-    {46, 3, -1, 0, &s_stateFunctions},
+static const MotionState s_motionStates[4] = {
+    {0, 2, -1, 0, &s_defaultFunctions},
+    {1, 1, -1, 0, &s_defaultFunctions},
+    {46, 3, -1, 0, &s_defaultFunctions},
     {48, 0, 0, 0, 0},
 };
 
-static inline const UnkMotionState_804D2A3C *FindMotionState(int state) {
-    const UnkMotionState_804D2A3C *entry = s_motionStates;
-    while (entry->field_0x0 < 48) {
-        if (entry->field_0x0 == state) {
+static inline const MotionState *FindMotionState(int state) {
+    const MotionState *entry = s_motionStates;
+    while (entry->state < 48) {
+        if (entry->state == state) {
             return entry;
         }
         entry++;
@@ -92,7 +94,7 @@ static inline const UnkMotionState_804D2A3C *FindMotionState(int state) {
 }
 
 MotionImpl::~MotionImpl() {
-    NpcMotion::fn_801FCFD4(m_model);
+    NpcMotion::DestroyModel(m_model);
     m_model = 0;
     if (field_0x3E8 != 0) {
         fn_8041B884(field_0x3E8);
@@ -104,12 +106,12 @@ void MotionImpl::Update(float dt) {
     PlayerMotion::Update(dt);
     switch (m_state) {
     case 0:
-        if (fn_801FD3F0()) {
+        if (TrySetup()) {
             m_state = 1;
         }
         break;
     case 1:
-        fn_801ED024(dt);
+        UpdateMotion(dt);
         break;
     }
 }
@@ -126,19 +128,19 @@ void MotionImpl::fn_8006CB7C(int state, float blendTime) {
     field_0x430 = blendTime;
     field_0x43C = 1.0f;
 
-    const UnkMotionState_804D2A3C *entry = FindMotionState(field_0x42C);
-    if (entry->field_0x4 >= 0) {
-        field_0x420[0] = entry->field_0x4 + (field_0x3E0 - 1);
+    const MotionState *entry = FindMotionState(field_0x42C);
+    if (entry->motion >= 0) {
+        field_0x420[0] = entry->motion + (field_0x3E0 - 1);
         field_0x420[1] = -1;
     }
 
-    m_preUpdateFn = entry->field_0x10->field_0x0;
-    m_postUpdateFn = entry->field_0x10->field_0xC;
+    m_preUpdateFn = entry->functions->preUpdate;
+    m_postUpdateFn = entry->functions->postUpdate;
     field_0x450 = 0;
     m_npcOwner->field_0xB4.Clear();
 }
 
-/* Precondition: whenever bit 2 of field_0x60 is set (by fn_801ED024), m_model must be non-null. */
+/* Precondition: whenever bit 2 of field_0x60 is set (by UpdateMotion), m_model must be non-null. */
 void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
     if (field_0x60.Test(2)) {
         void *clump = m_model->field_0x0;
@@ -149,10 +151,11 @@ void MotionImpl::UnkSlot3(std::vector<void *> &objects) {
 /* Preconditions: m_npcOwner must be non-null; on the active motion-work path (field_0x3E8 != 0),
  * m_npcOwner's state pointer at 0x290 must be non-null because fn_80073908 reads its float at 0x8
  * without a null check; and when fn_80073A20() remains false at the end of the update,
- * m_npcOwner->field_0x278 must be non-null because fn_803563D0 reads its byte at 0x24 immediately. */
-void MotionImpl::fn_801ED024(float dt) {
+ * m_npcOwner->field_0x278 must be non-null because fn_803563D0 reads its byte at 0x24
+ * immediately. */
+void MotionImpl::UpdateMotion(float dt) {
     field_0x60.Reset(2);
-    fn_801FD4AC();
+    UpdateVisibility();
     if (m_npcOwner->fn_80073A20()) {
         return;
     }
@@ -162,7 +165,7 @@ void MotionImpl::fn_801ED024(float dt) {
         if (m_preUpdateFn != 0) {
             (this->*m_preUpdateFn)();
         }
-        fn_801FD1C4(vec);
+        SyncBeforeStep(vec);
         fn_80415EA4(field_0x3E8);
         field_0x60.Set(2);
 
@@ -177,7 +180,7 @@ void MotionImpl::fn_801ED024(float dt) {
             }
         }
 
-        fn_801FD130(vec);
+        SyncAfterStep(vec);
         if (m_postUpdateFn != 0) {
             (this->*m_postUpdateFn)();
         }
@@ -189,7 +192,7 @@ void MotionImpl::fn_801ED024(float dt) {
     }
 }
 
-void MotionImpl::fn_801ECFC8() {
+void MotionImpl::PreUpdateDefault() {
     switch (field_0x450) {
     case 0:
         if (field_0x440[0] == field_0x420[0]) {
@@ -200,13 +203,13 @@ void MotionImpl::fn_801ECFC8() {
     }
 }
 
-void MotionImpl::fn_801ECEEC() {
+void MotionImpl::PostUpdateDefault() {
     switch (field_0x450) {
     case 1: {
-        const UnkMotionState_804D2A3C *entry = FindMotionState(field_0x42C);
-        if (entry->field_0x8 >= 0) {
+        const MotionState *entry = FindMotionState(field_0x42C);
+        if (entry->nextMotion >= 0) {
             if (fn_800A9E1C(m_npcOwner)) {
-                field_0x420[0] = entry->field_0x8 + (field_0x3E0 - 1);
+                field_0x420[0] = entry->nextMotion + (field_0x3E0 - 1);
                 field_0x420[1] = -1;
                 field_0x450++;
             }
@@ -238,24 +241,23 @@ void MotionImpl::UnkSlot14() {
 
 /* Preconditions: m_npcOwner must be non-null and UnkResourceManager_800122D4::Instance() must
  * return a valid resource manager. Setup invariant: whenever field_0x3E8 is created non-null,
- * m_model must also be created non-null before reaching fn_801ED024 and UnkSlot3, because
- * fn_801ED024 sets bit 2 of field_0x60 solely on field_0x3E8 != 0 and UnkSlot3 dereferences m_model
- * unconditionally when bit 2 is set. */
-void MotionImpl::fn_801ECD34() {
+ * m_model must also be created non-null before reaching UpdateMotion and UnkSlot3, because
+ * UpdateMotion sets bit 2 of field_0x60 solely on field_0x3E8 != 0 and UnkSlot3 dereferences
+ * m_model unconditionally when bit 2 is set. */
+void MotionImpl::Setup() {
     UnkResourceManager_800122D4 *res = UnkResourceManager_800122D4::Instance();
     int key = m_npcOwner->fn_80078C4C();
     unsigned int boneId = res->GetBoneId(key, 4);
     field_0x3E0 = res->GetMotionId(key, 5);
     field_0x3E8 = fn_8041B908(boneId, 2);
-    m_model = NpcMotion::fn_801FD030(m_npcOwner, field_0x3E8, key, 2);
-    fn_801FD348(s_nodeIds);
+    m_model = NpcMotion::CreateModel(m_npcOwner, field_0x3E8, key, 2);
+    SetNodes(s_nodeIds);
+}
+
+MotionImpl *CreateMotion(Task *parent, const boost::shared_ptr<Npc> &owner) {
+    return new MotionImpl(parent, owner);
 }
 
 } // namespace DoomsEye
 } // namespace Npc
 } // namespace Player
-
-extern "C" Player::Npc::DoomsEye::MotionImpl *
-fn_801ECC98(Task *parent, const boost::shared_ptr<Player::Npc::Npc> &owner) {
-    return new Player::Npc::DoomsEye::MotionImpl(parent, owner);
-}
