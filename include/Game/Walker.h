@@ -61,12 +61,12 @@ class Walker : public TVehicleBase {
     /* Return true (TVehicleBase's return false). */
     virtual bool fn_801B6234();
     virtual bool fn_801B622C();
-    /* The model's fn_8020E1BC. */
+    /* The model's GetMotionFrame. */
     virtual float fn_801B6224();
-    /* Pass to the model (and, but for fn_801B6214, to the cannon when there is one): sets flag 1
-     * (cannon flag 3); calls fn_8020E16C (cannon fn_8034781C); returns flag 1; fn_8020E0EC (cannon
-     * fn_803477F8); fn_8020E090 (cannon fn_803477D4); the parameters
-     * (WalkerModel::SetMaterialParam, cannon UnkObject_80347A18::SetMaterialParam). */
+    /* Pass to the model (and, but for fn_801B6214, to the cannon when there is one): StartBlink
+     * (cannon flag 3); StopBlink (cannon fn_8034781C); IsBlinking; Hide (cannon fn_803477F8);
+     * Show (cannon fn_803477D4); the parameters (WalkerModel::SetMaterialParam, cannon
+     * UnkObject_80347A18::SetMaterialParam). */
     virtual void fn_801B6220();
     virtual void fn_801B621C();
     virtual bool fn_801B6214();
@@ -76,7 +76,8 @@ class Walker : public TVehicleBase {
 
     /* The hooks of the type's descriptor print "Walker::Initialize" and "Walker::Finalize";
      * Initialize also sets the flag byte of vehicle kind 5 and adds the model's resources
-     * (WalkerModel::fn_8020DFD0) and the resources 0x2E and 0x2F to the resource requests. */
+     * (WalkerModel::RequestWalkerResources) and the resources 0x2E and 0x2F to the resource
+     * requests. */
     static void Initialize();
     static void Finalize();
     /* Allocates a walker for the vehicle kind and constructs it when the allocation succeeds
@@ -182,8 +183,9 @@ CHECK_SIZEOF(Vehicle::Walker, 0x118);
  * and creation function, which no RTTI names (struct and member names inferred). */
 struct WalkerCannon {
     /* Print "WalkerCannon::Initialize" and "WalkerCannon::Finalize"; Initialize also sets the
-     * flag byte of vehicle kind 6 and adds the model's resources (WalkerModel::fn_8020DF48) and
-     * the resources 0x2E and 0x2F to the resource requests. */
+     * flag byte of vehicle kind 6 and adds the model's resources
+     * (WalkerModel::RequestWalkerCannonResources) and the resources 0x2E and 0x2F to the resource
+     * requests. */
     static void Initialize();
     static void Finalize();
     /* Allocates a walker for the vehicle kind and constructs it when the allocation succeeds

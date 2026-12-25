@@ -25,57 +25,77 @@ class WalkerModelImpl;
  * 0x8020E39C). Name inferred: it owns a WalkerModelImpl through a boost::scoped_ptr, the usual
  * shape of a class and its implementation object (operator-> kept out of line at 0x8020E0E4, the
  * pointer's destructor at 0x8020E32C), and its members forward to that object or its model. Both
- * classes are defined in Game/WalkerModel.cpp; the members are named after their addresses and
- * their behaviour is read from their bodies. Return types are inferred: a member declared void may
- * pass on its callee's result, which no caller reads. */
+ * classes are defined in Game/WalkerModel.cpp; State, Flag and member names (except
+ * SetMaterialParam, and with GetFrameMatrix mirroring VehicleModel::GetFrameMatrix) are inferred
+ * from their bodies and Walker.cpp. Return types are inferred: a member declared void may pass on
+ * its callee's result, which no caller reads. */
 class WalkerModel {
   public:
+    /* What the model plays (names inferred). An enum: the state takes four bytes here and one
+     * byte in the PS2 release (SLUS-21261), where WalkerModelImpl::SetState stores it with sb at
+     * 0x4D503C and WalkerModel::GetState reads it with lb at 0x4D42B4. State 2 has no handler. */
+    enum State {
+        STATE_GROUND = 0, /* motion 0, 1 or 2 by owner speed */
+        STATE_DAMAGE = 1, /* motion 4, then returns to STATE_GROUND */
+        STATE_JUMP = 3,   /* motion 11 with OnMotionEvent for event 0x5000 */
+        STATE_FALL = 4,   /* motion 13 */
+        STATE_LAND = 5,   /* motion 14 */
+        STATE_HOVER = 6   /* frame 4/5 effects and motion 15 */
+    };
+
+    /* Bit indices of WalkerModelImpl::m_flags (names inferred). */
+    enum Flag {
+        FLAG_HIDDEN = 0,     /* clumps currently hidden */
+        FLAG_BLINKING = 1,   /* alternates visibility every other frame */
+        FLAG_JUMP_LAUNCH = 3 /* set by OnMotionEvent on motion event 0x5000 */
+    };
+
     /* 0x8020E39C: allocates the WalkerModelImpl for vehicle. */
     explicit WalkerModel(TVehicleBase *vehicle);
     /* 0x8020E2E0. */
     ~WalkerModel();
 
-    /* 0x8020DF48 and 0x8020DFD0: add resource numbers to the resource requests
-     * (RequestResourceByIndex), nine and six of them. Neither reads an object, so both are declared
-     * static (inferred). */
-    static void fn_8020DF48();
-    static void fn_8020DFD0();
+    /* 0x8020DF48 and 0x8020DFD0: add the walker cannon's nine or the walker's six resource
+     * numbers to the resource requests (RequestResourceByIndex). Neither reads an object, so both
+     * are declared static (inferred). */
+    static void RequestWalkerCannonResources();
+    static void RequestWalkerResources();
 
     /* 0x8020E034: the flags at 0x18 of the owned object. */
-    UnkBitFlags_80014E04 *fn_8020E034();
+    UnkBitFlags_80014E04 *GetFlags();
     /* 0x8020E040: the model's fn_8022EC48 (whether its motion has ended). */
-    bool fn_8020E040();
+    bool IsMotionFinished();
     /* 0x8020E068: passes parameters to the model's SetMaterialParam. */
     void SetMaterialParam(const MaterialParam *parameters);
-    /* 0x8020E090: shows the model. Flag 0 records that it is hidden; when the flag is set, the
-     * model's fn_8022EC6C sets bit 0x4 (rpATOMICRENDER) on each atomic of its clumps that does
-     * not have bit 0x8 set, and the flag is cleared. */
-    void fn_8020E090();
-    /* 0x8020E0EC: hides the model. When flag 0 is clear, the model's fn_8022EC90 clears that bit
-     * on the same atomics and the flag is set. Neither member changes the motion. */
-    void fn_8020E0EC();
-    /* 0x8020E140: whether flag 1 is set. */
-    bool fn_8020E140();
-    /* 0x8020E16C: calls fn_8020EFC8 on the owned object. */
-    void fn_8020E16C();
-    /* 0x8020E190: sets flag 1. */
-    void fn_8020E190();
+    /* 0x8020E090: shows the model. FLAG_HIDDEN records that it is hidden; when the flag is set,
+     * the model's fn_8022EC6C sets bit 0x4 (rpATOMICRENDER) on each atomic of its clumps that
+     * does not have bit 0x8 set, and the flag is cleared. */
+    void Show();
+    /* 0x8020E0EC: hides the model. When FLAG_HIDDEN is clear, the model's fn_8022EC90 clears that
+     * bit on the same atomics and the flag is set. Neither member changes the motion. */
+    void Hide();
+    /* 0x8020E140: whether FLAG_BLINKING is set. */
+    bool IsBlinking();
+    /* 0x8020E16C: stops blinking (clears FLAG_BLINKING and shows the model). */
+    void StopBlink();
+    /* 0x8020E190: sets FLAG_BLINKING. */
+    void StartBlink();
     /* 0x8020E1BC: the model's fn_8022EEC4 (current motion frame), or the float at USA (GUPE8P)
      * 0x805F6AB8 when there is no model. const is inferred: the original loads m_impl before it
      * saves the link register, which the const form gives and the non-const forms tried do not. */
-    float fn_8020E1BC() const;
+    float GetMotionFrame() const;
     /* 0x8020E1F4: the model's GetFrameMatrix(index), the matrix of a frame; the model is not
      * checked for null here. */
-    Matrix34 *fn_8020E1F4(int index);
+    Matrix34 *GetFrameMatrix(int index);
     /* 0x8020E22C: passes position and rotation to the model's fn_8022EF78 when there is a
      * model. */
-    void fn_8020E22C(const Vector3 *position, const UnkRotation3 *rotation);
-    /* 0x8020E274: calls fn_8020F044(dt) on the owned object. */
-    void fn_8020E274(float dt);
-    /* 0x8020E298: the int at 0x0 of the owned object. */
-    int fn_8020E298();
-    /* 0x8020E2BC: calls fn_8020F024(value) on the owned object. */
-    void fn_8020E2BC(int value);
+    void SetTransform(const Vector3 *position, const UnkRotation3 *rotation);
+    /* 0x8020E274: advances the owned object by dt. */
+    void Update(float dt);
+    /* 0x8020E298: the state at 0x0 of the owned object. */
+    State GetState();
+    /* 0x8020E2BC: switches the owned object to state. */
+    void ChangeState(State state);
 
   private:
     /* 0x0 */ boost::scoped_ptr<WalkerModelImpl> m_impl;
