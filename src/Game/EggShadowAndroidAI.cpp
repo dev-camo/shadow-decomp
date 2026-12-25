@@ -13,7 +13,7 @@
 #include "Game/EnemyStatFunc.h"
 #include "Game/PlayerCommands.h"
 #include "Game/TEnemyAIState.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_800B7A48.h"
 #include "Game/fn_8040_random.h"
@@ -269,8 +269,7 @@ void EnemyAIState_EggShadowAndroidAI_RejectHoming::Enter() {
     if (m_ai->m_enemy->m_status->fn_8017B6F8() != 6) {
         m_ai->m_enemy->m_status->fn_8017B61C(6, true);
     }
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x3005, fn_8017C690(m_ai->m_enemy),
-                0, 1);
+    AudioManager::Instance()->Play(0x3005, fn_8017C690(m_ai->m_enemy), 0, SE_OPTION_POSITION);
     m_ai->field_0x74->fn_8029C9BC();
     m_ai->field_0x74->field_0x2AC.Set(1);
     m_ai->SetTimer(3.0f);

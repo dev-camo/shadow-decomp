@@ -18,7 +18,7 @@
 #include "Game/UnkObject_802B585C.h"
 #include "Game/UnkObject_802B7534.h"
 #include "Game/UnkObject_802BF214.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_802062FC.h"
 #include "Game/fn_802B7CC0.h"
 #include "Game/fn_802C8308.h"
@@ -560,7 +560,7 @@ void Phase::phaseImpl::fn_80341908() {
     case 2:
         if (fn_802B7D5C(0, 4)) {
             m_step = 3;
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE004, 0, 0);
+            AudioManager::Instance()->Play(0xE004, 0, 0);
             fn_80173878(1.0f, 1, 1);
         }
         if (m_tail->voice == 0 && m_tail->alpha <= 0.0f) {
@@ -782,7 +782,7 @@ void Phase::phaseImpl::fn_80340DA4() {
     if (m_voiceTimer < 0.0f) {
         for (node = m_head; node != NULL; node = node->next) {
             if (node->voice > 0) {
-                fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), node->voice, -1, -1);
+                AudioManager::Instance()->PlaySerif(node->voice, -1, -1);
                 m_voiceTimer = 0.5f + node->duration;
                 node->voice = 0;
                 break;

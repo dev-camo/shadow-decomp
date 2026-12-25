@@ -4,7 +4,7 @@
 #include "Game/DiablonEffect.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -132,8 +132,7 @@ void Beam::OnAction(const Action &action) {
 void Beam::StartBeam() {
     m_beamEffect = m_diablon->m_effect->fn_802DC998(&m_matrix, 0x14);
     CreateAttack();
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E31, &m_diablon->m_position, 0,
-                1);
+    AudioManager::Instance()->Play(0x7E31, &m_diablon->m_position, 0, SE_OPTION_POSITION);
 }
 
 void Beam::UpdateMatrix() {
@@ -235,8 +234,7 @@ void Beam::fn_8031C838(AttackCallbackParam &param) {}
 
 void Beam::StartChargeEffect() {
     m_chargeEffect = m_diablon->m_effect->fn_802DC998(m_sourceMatrix, 2);
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E30, &m_diablon->m_position, 0,
-                1);
+    AudioManager::Instance()->Play(0x7E30, &m_diablon->m_position, 0, SE_OPTION_POSITION);
 }
 
 void Beam::StopChargeEffect() {

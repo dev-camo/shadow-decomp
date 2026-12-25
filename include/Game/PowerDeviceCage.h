@@ -77,8 +77,8 @@ class PowerDeviceCage : public Gadget {
     void OnCollision(ColliDetectArgs &args);
     /* The attack object's callback (name inferred): when fn_8015D4E4 returns true, the attack
      * object can be locked and bit 0x2 of its word at 0x40 is clear, passes sound 0x733C and the
-     * character info's position to fn_801D54F4. The result (param's word at 0x54) is 5 on every
-     * path. */
+     * character info's position to AudioManager::Play. The result (param's word at 0x54) is 5 on
+     * every path. */
     void OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;

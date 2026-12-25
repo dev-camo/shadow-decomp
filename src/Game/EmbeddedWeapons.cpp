@@ -10,7 +10,7 @@
 #include "Game/PlayerShadow.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResult_80051B58.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/fn_8005E418.h"
@@ -140,7 +140,7 @@ float AutoRifle::ShootAt(const Vector3 &arg, const Vector3 &target) {
 
 void AutoRifle::PlayShotEffects(Matrix34 *muzzle, Matrix34 *second) {
     Vector3 position = fn_8040FB08(muzzle);
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x200A, &position, 0, 1);
+    AudioManager::Instance()->Play(0x200A, &position, 0, SE_OPTION_POSITION);
     fn_8005E418(muzzle, 0x152, m_owner);
     fn_8005E418(second, 0xD0, m_owner);
 }
@@ -192,7 +192,7 @@ void Bazooka::PlayShotEffects() {}
 
 void Bazooka::PlayShotEffects(Matrix34 *muzzle) {
     Vector3 position = fn_8040FB08(muzzle);
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x2015, &position, 0, 1);
+    AudioManager::Instance()->Play(0x2015, &position, 0, SE_OPTION_POSITION);
     fn_8005E418(muzzle, 0xF7, m_owner);
 }
 

@@ -48,7 +48,7 @@
 #include "Game/CharCommandManager.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"
 #include "Game/UnkObject_800B74B4.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/CollisionEffect.h"
 #include "Game/fn_801A1FA0.h"
@@ -117,8 +117,7 @@ StageManager::~StageManager() {
     allFinalize();
     fn_80203890(&lbl_8057D6A0.field_0xA8);
     s_currentStage = 0;
-    fn_801D4C5C(
-        Singleton<UnkSoundManager_80053164, CreateStatic<UnkSoundManager_80053164> >::Instance());
+    AudioManager::Instance()->StopAll();
     fn_802BEBE0(-1);
 }
 
@@ -225,13 +224,11 @@ bool StageManager::stageInitialize() {
     TaskManager::Instance()->GetTaskRoot(3);
     field_0x14 = 0;
 
-    fn_801D6340(
-        Singleton<UnkSoundManager_80053164, CreateStatic<UnkSoundManager_80053164> >::Instance(),
-        lbl_8057D6A0.field_0xA8.GetStageIndex(), lbl_8057D6A0.field_0xA8.GetStageId(),
-        lbl_8057D6A0.field_0xCC.field_0x58);
+    AudioManager::Instance()->SetStageSE(lbl_8057D6A0.field_0xA8.GetStageIndex(),
+                                         lbl_8057D6A0.field_0xA8.GetStageId(),
+                                         lbl_8057D6A0.field_0xCC.keepBgm);
     if (field_0x29 || lbl_8057D6A0.field_0xCC.field_0x5A) {
-        fn_801D4E78(Singleton<UnkSoundManager_80053164,
-                              CreateStatic<UnkSoundManager_80053164> >::Instance());
+        AudioManager::Instance()->SetMute();
     }
 
     char stageName[32];
@@ -307,9 +304,7 @@ bool StageManager::stageFinalize() {
         ->fn_8004FF84();
     fn_800C0388();
     UnkObject_801723E0::Instance()->fn_801743B8();
-    fn_801D615C(
-        Singleton<UnkSoundManager_80053164, CreateStatic<UnkSoundManager_80053164> >::Instance(),
-        lbl_8057D6A0.field_0xCC.field_0x58);
+    AudioManager::Instance()->EndStageSE(lbl_8057D6A0.field_0xCC.keepBgm);
     fn_80206494();
     Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance()->fn_801D9E00();
     LandDispManager::FinishAll();

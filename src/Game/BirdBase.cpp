@@ -14,7 +14,7 @@
 #include "Game/CharaColliBase.h"
 #include "Game/EffectLauncher.h"
 #include "Game/MinMax.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleEffect.h"
@@ -327,7 +327,7 @@ void BirdBase::fn_802CB210(float dt) {
     }
 
     if (fn_801B64F8() <= 0.0f) {
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x205B, &m_position, 0, 1);
+        AudioManager::Instance()->Play(0x205B, &m_position, 0, SE_OPTION_POSITION);
         fn_801B6030(0);
         field_0xFC = STATE_DESTROYED;
         field_0xF8 = 0;
@@ -366,7 +366,7 @@ void BirdBase::fn_802CAC14(float damage, const Vector3 *position, const Vector3 
             m_model->fn_802C9044(BirdModelBase::STATE_DAMAGE);
             fn_801B6510(-std::floor(damage));
             field_0x118 = m_params->field_0x54;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x205A, &m_position, 0, 1);
+            AudioManager::Instance()->Play(0x205A, &m_position, 0, SE_OPTION_POSITION);
             vibration = 4;
         }
     } else if (damage >= 0.3f) {

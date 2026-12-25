@@ -7,7 +7,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Target.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8005E418.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -44,7 +44,7 @@ SatelliteLaser::SatelliteLaser(const UnkParams_80051D10 &params, int kind)
         fn_80425E4C(effect.get(), m_position);
     }
 
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE027, &m_position, 0, 1);
+    AudioManager::Instance()->Play(0xE027, &m_position, 0, SE_OPTION_POSITION);
 }
 
 SatelliteLaser::~SatelliteLaser() {}
@@ -86,7 +86,7 @@ void SatelliteLaser::Explode() {
     }
 
     fn_801DD040(m_owner, &m_position, type, mask, value);
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE028, &m_position, 0, 1);
+    AudioManager::Instance()->Play(0xE028, &m_position, 0, SE_OPTION_POSITION);
     fn_8034DF48(7, -2);
 }
 

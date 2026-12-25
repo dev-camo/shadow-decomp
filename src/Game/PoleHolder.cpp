@@ -20,7 +20,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_804157E8_motion_range.h"
 #include "Game/fn_8006_resource_list.h"
@@ -174,8 +174,7 @@ void FallingStoneHard::Break() {
     }
 
     fn_8015D93C(&breakEffect);
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7332, &m_charInfo->m_position, 0,
-                1);
+    AudioManager::Instance()->Play(0x7332, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 }
 
 void FallingStoneHard::OnFallStart() {
@@ -398,8 +397,8 @@ void StonePole::Update(float dt) {
                     }
                 }
 
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7331,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x7331, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
                 m_softStonesBroken = true;
             }
         }
@@ -530,8 +529,7 @@ void StonePole::Fall() {
     }
 
     UnkSlot7();
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7335, &m_charInfo->m_position, 0,
-                1);
+    AudioManager::Instance()->Play(0x7335, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
     stMtnRequestFrameSpeed(m_motion.lock().get(), 0, 1.0f);
     m_model->fn_80160384(m_holder->GetParams()->type);
     m_motionFlagSet = false;
@@ -622,8 +620,7 @@ void StonePoleFlat::UpdateSound(float dt) {
         fn_80415D40(m_motion.lock().get(), 0, &range);
 
         if (range.currentFrame > 65.0f) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7333,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7333, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             m_soundPlayed = true;
         }
     }
@@ -659,8 +656,7 @@ void StonePoleSlope::UpdateSound(float dt) {
         fn_80415D40(m_motion.lock().get(), 0, &range);
 
         if (range.currentFrame > 80.0f) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7333,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7333, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             m_soundPlayed = true;
         }
     }

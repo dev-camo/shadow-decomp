@@ -22,7 +22,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkResult_80051B58.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleTask.h"
 #include "Game/WeaponItem.h"
@@ -115,7 +115,7 @@ void BatteryArmy::OnCommand(CharCommand *command) {
             m_angles.x = maxAngle;
         }
 
-        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x1013, 0, this, 2, 0, 2);
+        AudioManager::Instance()->Play(0x1013, 0, this, SE_OPTION_RENEW, 0, 2);
         command->m_flags |= 2;
         break;
     }

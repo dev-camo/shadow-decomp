@@ -5,7 +5,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -102,7 +102,7 @@ void ElecRollHexa::fn_80267264(SonicteamUSA::System::CharaColli::AttackCallbackP
 }
 
 void ElecRollHexa::fn_80267164() {
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7241, 0, 0);
+    AudioManager::Instance()->Play(0x7241, 0, 0);
     if (m_model != 0) {
         UnkCrashEntry_802086C0 *entry = m_model->fn_8015F7BC(1);
         if (entry != 0) {

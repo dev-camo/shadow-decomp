@@ -29,7 +29,7 @@
 #include "Game/UnkManager_80079808.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -405,7 +405,7 @@ BlackDoomCtrlUnit_Disk::BlackDoomCtrlUnit_Disk(BlackDoomVarParam *param, const V
     m_effectOffset = -velocity->Normalized() * 20.0f;
     m_effectOffset.y = -25.0f;
     m_velocity.y = -speed;
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8032, &m_position, 0, 1);
+    AudioManager::Instance()->Play(0x8032, &m_position, 0, SE_OPTION_POSITION);
     fn_80280B68();
     m_radius = 25.0f;
     m_landed = 0;
@@ -468,7 +468,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
             fn_80425E4C(effect.get(), hit->GetPoint());
             effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8034, &m_position, 0, 1);
+        AudioManager::Instance()->Play(0x8034, &m_position, 0, SE_OPTION_POSITION);
         delete hits;
         m_landed = 1;
         m_travel = 0.0f;
@@ -477,12 +477,13 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
     if (m_position.Length() > 1500.0f) {
         return true;
     }
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8033, &m_position, this, 3, 0, 3);
+    AudioManager::Instance()->Play(0x8033, &m_position, this, SE_OPTION_POSITION | SE_OPTION_RENEW,
+                                   0, 3);
 
     Vector3 player(m_matrix.Inverse().TransformPoint(m_blackDoomParam->field_0x13C));
     if (player.Length() < m_radius && fn_8000A980(player.x) < 10.0f) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8034, &m_position, 0, 1);
+        AudioManager::Instance()->Play(0x8034, &m_position, 0, SE_OPTION_POSITION);
         m_probe = world->fn_800C7EA8(m_blackDoomParam->field_0x13C, 10.0f, 0, 4, 0, lbl_805EE698,
                                      lbl_805E07A0);
         if (m_probe) {
@@ -585,7 +586,7 @@ BlackDoomCtrlUnit_Meteor::~BlackDoomCtrlUnit_Meteor() {
         fn_80425E4C(effect.get(), m_position);
         effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
     }
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8036, &m_position, 0, 1);
+    AudioManager::Instance()->Play(0x8036, &m_position, 0, SE_OPTION_POSITION);
     if (m_probe) {
         m_probe.reset();
     }
@@ -615,7 +616,8 @@ bool BlackDoomCtrlUnit_Meteor::Update(float arg) {
     if (m_position.Length() > 1500.0f) {
         return true;
     }
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8035, &m_position, this, 3, 0, 3);
+    AudioManager::Instance()->Play(0x8035, &m_position, this, SE_OPTION_POSITION | SE_OPTION_RENEW,
+                                   0, 3);
     if (m_probe) {
         m_probe->SetPosition(m_position);
     }
@@ -691,7 +693,7 @@ BlackDoomCtrlUnit_Boomerang::~BlackDoomCtrlUnit_Boomerang() {
 bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
     m_time += arg;
     if (m_time > m_blackDoomParam->m_params.field_0x64) {
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x803A, &m_position, 0, 1);
+        AudioManager::Instance()->Play(0x803A, &m_position, 0, SE_OPTION_POSITION);
         return true;
     }
     if (m_probe) {
@@ -715,7 +717,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
             fn_80425E4C(effect.get(), m_position);
             effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8039, &m_position, 0, 1);
+        AudioManager::Instance()->Play(0x8039, &m_position, 0, SE_OPTION_POSITION);
 
         Vector3 axis(Cross(-m_velocity.Normalized(), hit->GetFaceNormal()));
         Matrix34 rotation(lbl_805E0720);
@@ -728,11 +730,12 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
 #endif
     }
 
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8038, &m_position, this, 3, 0, 3);
+    AudioManager::Instance()->Play(0x8038, &m_position, this, SE_OPTION_POSITION | SE_OPTION_RENEW,
+                                   0, 3);
     Vector3 offset(m_blackDoomParam->field_0x13C - m_position);
     if (offset.Length() < m_radius && fn_8000A980(offset.y) < 10.0f) {
         UnkWorld_80021B08 *world = WorldSingleton::Instance();
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x803A, &m_position, 0, 1);
+        AudioManager::Instance()->Play(0x803A, &m_position, 0, SE_OPTION_POSITION);
         m_probe = world->fn_800C7EA8(m_blackDoomParam->field_0x13C, 10.0f, 0, 4, 0, lbl_805EE698,
                                      lbl_805E07A0);
         if (m_probe) {
@@ -764,8 +767,8 @@ void BlackDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload
     case 0x5001:
         switch (*static_cast<s32 *>(payload)) {
         case 0x3B:
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x803B,
-                        &m_blackDoomParam->m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x803B, &m_blackDoomParam->m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             return;
         case 0:
             break;
@@ -894,8 +897,8 @@ bool BlackDoomCtrlUnit_DispAura::Update(float arg) {
         m_parameters->SetAlpha(m_blackDoomParam->field_0x38);
     }
     if (m_blackDoomParam->field_0x38 > 0.0f) {
-        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8030,
-                    &m_blackDoomParam->m_charInfo->m_position, this, 3, 0, 3);
+        AudioManager::Instance()->Play(0x8030, &m_blackDoomParam->m_charInfo->m_position, this,
+                                       SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     }
     return false;
 }

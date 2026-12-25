@@ -21,7 +21,7 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -112,9 +112,9 @@ static void fn_8015A260(boost::shared_ptr<CharInfo> hit, void *arg) {
     hit->fn_801DC980(new SetVelocityCommand(&direction, 4));
     hit->fn_801DC980(new Player::LaunchCommand(0, 4));
 
-    /* Passes sound 0x7238 and the position the character was placed at to fn_801D54F4, and
+    /* Passes sound 0x7238 and the position the character was placed at to AudioManager::Play, and
      * kind 5 to fn_8034DF48, discarding its result (behaviour inferred). */
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7238, context->m_position, 0, 1);
+    AudioManager::Instance()->Play(0x7238, context->m_position, 0, SE_OPTION_POSITION);
     fn_8034DF48(5, -2);
     context->m_hit = true;
 }

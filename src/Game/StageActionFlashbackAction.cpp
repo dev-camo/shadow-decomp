@@ -12,7 +12,7 @@
 #include "Game/UnkManager_80074194.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/UnkManager_80109D64.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 
 namespace StageAction {
 
@@ -27,7 +27,7 @@ FlashbackAction::FlashbackAction() : m_state(0) {
         pause->Disable();
     }
 
-    fn_801D4E78(UnkSoundManagerSingleton_80053164::Instance());
+    AudioManager::Instance()->SetMute();
     fn_80058B38(UnkManagerSingleton_800522A8::Instance());
     fn_800A8D9C(UnkManager_80074194::Instance());
     UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
@@ -38,7 +38,7 @@ FlashbackAction::FlashbackAction() : m_state(0) {
 }
 
 FlashbackAction::~FlashbackAction() {
-    fn_801D4E50(UnkSoundManagerSingleton_80053164::Instance());
+    AudioManager::Instance()->ReleaseMute();
     lbl_8057D6A0.field_0xC.field_0x10 = 1.0f;
     fn_800A8DFC(UnkManager_80074194::Instance());
     UnkManager_80109D64::Instance()->fn_801FAAA4();

@@ -21,7 +21,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -143,8 +143,7 @@ void RollCircleObj::Break() {
     effect.field_0x54 = 1;
     fn_8015D93C(&effect);
 
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7330, &m_charInfo->m_position, 0,
-                1);
+    AudioManager::Instance()->Play(0x7330, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 }
 
 void RollCircleObj::fn_800D61C4(AttackCallbackParam &param) {

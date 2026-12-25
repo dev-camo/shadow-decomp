@@ -22,7 +22,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80221BA8.h"
 #include "Game/fn_804157E8_motion_control.h"
@@ -128,8 +128,8 @@ void BAGunShip::UpdateBody(float dt) {
     }
 
     if (m_gunFlags.Test(3)) {
-        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x792F, &m_charInfo->m_position,
-                    this, 3, 0, 2);
+        AudioManager::Instance()->Play(0x792F, &m_charInfo->m_position, this,
+                                       SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
 
     switch (m_state) {
@@ -173,8 +173,8 @@ void BAGunShip::UpdateBody(float dt) {
                     m_target->PlayRefExternal(-1);
                 }
 
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x792E,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x792E, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
                 m_gunFlags.Set(3);
                 m_object->SetFlags(1);
             }
@@ -369,8 +369,8 @@ void BAGunShip::OnAttack(AttackCallbackParam &param) {
 
             if (m_health > 0.0f) {
                 param.field_0x54 = 1;
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7931,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x7931, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             } else {
                 param.field_0x54 = 3;
                 m_state = 6;
@@ -379,8 +379,8 @@ void BAGunShip::OnAttack(AttackCallbackParam &param) {
                     fn_8020642C(attacker, 0x4E);
                 }
 
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7932,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x7932, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             }
         }
     }
@@ -433,8 +433,7 @@ float BAGunShip::Shoot() {
                                   Vector3(0.0f, 0.0f, 0.0f));
 
         fn_80051C34(0x1D, params);
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7930, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7930, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
     }
 
     return m_params.interval;

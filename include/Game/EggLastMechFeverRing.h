@@ -57,17 +57,17 @@ class EggLastMechFeverRing : public Task {
     virtual ~EggLastMechFeverRing();
     /* In order, within one update:
      * - Once bit 0 of m_flags is set: when the probe exists and has hits (a list whose count at 0x4
-     *   is > 0) and IsTouched returns true, tries to play sound 0xE00B (fn_801D5300), passes the
-     *   position and 0x8A to fn_8015D794 (an effect, inferred; the returned weak pointer is
-     *   discarded), sets Task flag 0x01 and returns.
+     *   is > 0) and IsTouched returns true, tries to play sound 0xE00B (AudioManager::PlayRing),
+     *   passes the position and 0x8A to fn_8015D794 (an effect, inferred; the returned weak pointer
+     *   is discarded), sets Task flag 0x01 and returns.
      * - Toggles bit 2 when bit 1 is set; otherwise sets bit 1 when m_param.time, before this
      *   update's subtraction, is <= 1.5 (a NaN time is not).
      * - Subtracts dt from m_param.time; when it is then < 0 (a NaN time is not), sets Task flag
      *   0x01 and returns.
      * - Moves the position with the horizontal velocity under a drag of 0.3 and with the vertical
      *   velocity under a gravity of 100 (fn_804103E8 twice) and stores their sum as the velocity.
-     *   When the position's y is then < the floor and the velocity's y is < 0 (both false for
-     *   NaN), sets the position's y to the floor, scales x and z by 1 / e^(0.9 dt) and y by -0.45.
+     *   When the position's y is then < the floor and the velocity's y is < 0 (both false for NaN),
+     *   sets the position's y to the floor, scales x and z by 1 / e^(0.9 dt) and y by -0.45.
      * - Adds 90 degrees per second times dt (in radians) to the y rotation, and moves the probe
      *   (SetPosition) to the position when it exists. */
     virtual void Update(float dt);
@@ -108,8 +108,8 @@ class EggLastMechFeverRingGenerator : public Task {
     EggLastMechFeverRingGenerator(Task *parent, const UnkParams_803577D4 &params);
     virtual ~EggLastMechFeverRingGenerator() {}
     /* Waits until m_delay has run out; then plays sound 0xE00C at the position once per wave
-     * (fn_801D54F4), throws one ring for each 0.03 seconds that have passed (at least one when
-     * m_interval runs out in this update), up to the rings left in the wave. When the wave is
+     * (AudioManager::Play), throws one ring for each 0.03 seconds that have passed (at least one
+     * when m_interval runs out in this update), up to the rings left in the wave. When the wave is
      * empty, starts the next one after 0.3 seconds, or sets Task flag 0x01 after the third. */
     virtual void Update(float dt);
 

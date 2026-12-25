@@ -13,7 +13,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8006_resource_list.h"
@@ -185,8 +185,8 @@ void SetWatchCamera::UpdateBody(float dt) {
             u32 payload[2];
 
             if (fn_80415A18(motion.get(), 0, 0x5001, payload, 0) != 0) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), payload[0],
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(payload[0], &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             }
         }
     }
@@ -339,7 +339,7 @@ float SetWatchCamera::Shoot() {
                               Vector3(0.0f, 0.0f, 0.0f));
 
     fn_80051C34(0x1C, params);
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7840, 0, 0);
+    AudioManager::Instance()->Play(0x7840, 0, 0);
     return 1.0f / 12.0f;
 }
 

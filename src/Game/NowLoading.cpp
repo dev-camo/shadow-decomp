@@ -7,7 +7,7 @@
 #include "Game/UnkManager_80117514.h"
 #include "Game/UnkObject_802BE4C0.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/gcn.h"
 #include "Game/TaskManager.h"
 #include "rw/rwcore.h"
@@ -85,7 +85,7 @@ void NowLoading::Update(float dt) {
         TaskManager::Instance()->GetTaskRoot(5)->m_flags &= ~4;
         lbl_805EF948 = 0;
         lbl_8057D6A0.field_0xC.field_0x8 = 0;
-        fn_801D51EC(UnkSoundManagerSingleton_80053164::Instance());
+        AudioManager::Instance()->ReleaseADX();
         m_flags |= 4;
     } else if (m_requests & REQUEST_SHOW) {
         RwRaster *raster = UnkSingleton_8000DCC0::Instance()->field_0x10;
@@ -95,9 +95,9 @@ void NowLoading::Update(float dt) {
         TaskManager::Instance()->GetTaskRoot(5)->m_flags |= 4;
         lbl_805EF948 = 1;
         lbl_8057D6A0.field_0xC.field_0x8 = 1;
-        if (!lbl_8057D6A0.field_0xCC.field_0x58) {
-            fn_801D520C(UnkSoundManagerSingleton_80053164::Instance());
-            fn_801D515C(UnkSoundManagerSingleton_80053164::Instance());
+        if (!lbl_8057D6A0.field_0xCC.keepBgm) {
+            AudioManager::Instance()->PauseADX();
+            AudioManager::Instance()->StopAllSerif();
         }
         m_thread = new CNowLoadingThread(raster, m_stage);
     } else if (m_stage != m_shownStage && m_stage >= 0) {

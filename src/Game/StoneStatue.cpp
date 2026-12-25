@@ -16,7 +16,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/SetAdapter.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -103,8 +103,7 @@ static bool IsSameAngle(float a, float b) {
 void StoneStatue::UpdateBody(float dt) {
     if (m_params.active != 0) {
         if (!m_tracking && IsCharacterInRange()) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7336,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7336, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             m_tracking = true;
         }
 
@@ -257,8 +256,7 @@ void StoneStatue::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam
 }
 
 void StoneStatue::Break() {
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7335, &m_charInfo->m_position, 0,
-                1);
+    AudioManager::Instance()->Play(0x7335, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
     {
         UnkEffectParams_8015F0B8 breakEffect(m_charInfo, 0);

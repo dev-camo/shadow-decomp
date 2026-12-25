@@ -12,7 +12,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/SetAdapter.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80038E84.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_80169BB0.h"
@@ -88,7 +88,7 @@ void ElecBomb::UpdateBody(float dt) {
             m_state = 1;
             m_model->fn_8015FA78(fn_80263F38, reinterpret_cast<void *>(0x3));
             m_model->fn_8015FA78(fn_80263F38, reinterpret_cast<void *>(0x8004));
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7248, 0, 0);
+            AudioManager::Instance()->Play(0x7248, 0, 0);
         }
         break;
     case 1: {

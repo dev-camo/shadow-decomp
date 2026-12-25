@@ -55,7 +55,7 @@ class ElecAccessPanel : public Gadget {
     /* 0x3D */ u8 field_0x3D[0x4]; /* in the allocation size (0x58); no code here touches it */
     /* State 0 waits for a hit, state 1 calls the model's fn_80161880 and moves to state 2, state
      * 2 fades the "mat" colour over half a second of m_timer and state 3 passes sound 0x7249 to
-     * fn_801D53C4 every frame (inferred). */
+     * AudioManager::Play every frame (inferred). */
     /* 0x44 */ s32 m_state;
     /* 0x48 */ float m_timer;
     /* 0x4C */ boost::shared_ptr<GiMissionTarget> m_object;

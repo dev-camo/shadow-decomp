@@ -6,7 +6,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include <cstdio>
 #include <cstring>
 
@@ -121,7 +121,7 @@ void Mission::fn_8016AF4C() {
         } else if (m_type == MISSION_DARK) {
             fn_8035367C(file, "mf", "Dark");
         }
-        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x1028, 0, 0);
+        AudioManager::Instance()->Play(0x1028, 0, 0);
     }
 
     manager->fn_8016D9D8();

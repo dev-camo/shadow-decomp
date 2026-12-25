@@ -15,7 +15,7 @@
 #include "Game/Target.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80079808.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8040_random.h"
@@ -144,7 +144,7 @@ bool DevilDoomCtrlUnit_BitAttackControl::Update(float arg) {
         }
         break;
     case 2:
-        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8146, 0, this, 2, 0, 3);
+        AudioManager::Instance()->Play(0x8146, 0, this, SE_OPTION_RENEW, 0, 3);
         if (m_timer > m_devilDoomParam->m_params.field_0xCC) {
             /* Releases the last held group; when none is held and every bit is done, the attack
              * ends. */
@@ -795,7 +795,7 @@ void DevilDoomCtrlUnit_Bit::Break() {
         fn_80425E4C(effect.get(), fn_8040FB08(&m_matrix));
         effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
     }
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8132, &m_laserStart, 0, 1);
+    AudioManager::Instance()->Play(0x8132, &m_laserStart, 0, SE_OPTION_POSITION);
 }
 
 void DevilDoomCtrlUnit_Bit::Remove() {
@@ -996,8 +996,8 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
     } else {
         m_soundPosition = position;
     }
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8133, &m_soundPosition, this, 3, 0,
-                3);
+    AudioManager::Instance()->Play(0x8133, &m_soundPosition, this,
+                                   SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     return false;
 }
 

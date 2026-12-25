@@ -9,7 +9,7 @@
 #include "Game/HeavyDogCtrlUnit.h"
 #include "Game/SharedConstants.h"
 #include "Game/ThrowBomb.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80209B58.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/shared_ptr.hpp"
@@ -41,7 +41,7 @@ HeavyDog0510CtrlUnit_Move::~HeavyDog0510CtrlUnit_Move() {}
  * - field_0x128 gets the change of the velocity divided by arg, and field_0x118 grows by the
  *   length of the velocity scaled by arg (a length, so it grows even for a negative arg).
  * - While the length of the velocity is greater than m_params.field_0x14, sound 0x7D43 is passed
- *   to fn_801D53C4 at the position of the boss with this unit as its owner.
+ *   to AudioManager::Play at the position of the boss with this unit as its owner.
  * While field_0x114 is not zero, field_0x11C and field_0x128 are set to the zero vector instead.
  * Either way field_0x108 gets the magnitude of field_0xF8.y minus the height, and the result is
  * false. */
@@ -106,8 +106,8 @@ bool HeavyDog0510CtrlUnit_Move::Update(float arg) {
         m_heavyDog0510Param->field_0x118 += (m_heavyDog0510Param->field_0x11C * arg).Length();
 
         if (m_heavyDog0510Param->field_0x11C.Length() > m_heavyDog0510Param->m_params.field_0x14) {
-            fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7D43,
-                        &m_heavyDog0510Param->m_charInfo->m_position, this, 3, 0, 3);
+            AudioManager::Instance()->Play(0x7D43, &m_heavyDog0510Param->m_charInfo->m_position,
+                                           this, SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
         }
     } else {
         m_heavyDog0510Param->field_0x11C = lbl_805E07A0;

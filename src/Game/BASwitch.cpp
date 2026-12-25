@@ -14,7 +14,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -71,8 +71,7 @@ BASwitch::~BASwitch() {
 
 void BASwitch::UpdateBody(float dt) {
     if (m_flags.Test(1) && m_models[0]->fn_80160040(0)) {
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x793A, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x793A, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         m_flags.Reset(1);
     }
 
@@ -195,8 +194,7 @@ void BASwitch::Toggle() {
         fn_80301D90(m_comId);
     }
 
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7939, &m_charInfo->m_position, 0,
-                1);
+    AudioManager::Instance()->Play(0x7939, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 }
 
 void BASwitch::SetupModels() {

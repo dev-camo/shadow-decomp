@@ -10,7 +10,7 @@
 #include "Game/Render.h"
 #include "Game/CLIGHT.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80238A78.h"
 #include "Game/fn_8040_vector_types.h"
 #include "boost/bind.hpp"
@@ -31,8 +31,8 @@ class Ring : public VacuumObject {
     virtual ~Ring();
     /* Called by VacuumObjectTask when the ring has reached the weapon: when the collector's
      * character info is still alive, passes it to fn_8015F6EC with 0, 1 and 0, plays the sound of
-     * fn_801D5300 and, when field_0x14 is set, passes it to fn_8020642C with 0 (behaviour from
-     * its body). */
+     * AudioManager::PlayRing and, when field_0x14 is set, passes it to fn_8020642C with 0
+     * (behaviour from its body). */
     virtual void fn_80238180();
 
     /* The draw layer's callback: draws the clump at the ring's position, turned by its rotation
@@ -72,7 +72,7 @@ void Ring::fn_80238180() {
     boost::shared_ptr<CharInfo> collector = fn_80238058().lock();
     if (collector) {
         fn_8015F6EC(collector, 0, 1, 0);
-        fn_801D5300(UnkSoundManagerSingleton_80053164::Instance());
+        AudioManager::Instance()->PlayRing();
         if (field_0x14) {
             fn_8020642C(collector, 0);
         }

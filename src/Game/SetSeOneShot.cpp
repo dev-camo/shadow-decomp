@@ -12,7 +12,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8040_vector_types.h"
@@ -55,14 +55,14 @@ void SetSeOneShot::UpdateBody(float dt) {
                 if (charInfo.get() != 0 && charInfo->fn_80078B4C()) {
                     if (m_params.type == 1) {
                         if (!m_played) {
-                            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
-                                        m_params.seId, &m_charInfo->m_position, 0, 1);
+                            AudioManager::Instance()->Play(m_params.seId, &m_charInfo->m_position,
+                                                           0, SE_OPTION_POSITION);
                         }
                         m_played = true;
                         return;
                     } else if (m_params.type == 0) {
-                        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_params.seId,
-                                    &m_charInfo->m_position, 0, 1);
+                        AudioManager::Instance()->Play(m_params.seId, &m_charInfo->m_position, 0,
+                                                       SE_OPTION_POSITION);
                         fn_800C9B34(m_owner);
                         Finish();
                         return;

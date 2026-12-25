@@ -9,7 +9,7 @@
 #include "Game/PlayerManage.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -424,8 +424,8 @@ class EggMecaModeCtrlUnit_DASH : public EggMecaCtrlUnit {
                     &m_eggMecaParam->m_charInfo->field_0x18, &velocity,
                     m_eggMecaParam->m_params.field_0x58, lbl_8057D6A0.field_0xC.field_0x14);
         fn_802AA344();
-        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C2F,
-                    &m_eggMecaParam->m_charInfo->m_position, this, 3, 0, 5);
+        AudioManager::Instance()->Play(0x7C2F, &m_eggMecaParam->m_charInfo->m_position, this,
+                                       SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
         return false;
     }
 
@@ -489,8 +489,8 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
         m_eggMecaParam->field_0x1B4 = 1;
         m_eggMecaParam->field_0x1B5 = 0;
         m_eggMecaParam->field_0x1C8 = m_eggMecaParam->m_params.field_0xC;
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C36,
-                    &m_eggMecaParam->m_charInfo->m_position, 0, 1);
+        AudioManager::Instance()->Play(0x7C36, &m_eggMecaParam->m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
     }
     virtual ~EggMecaModeCtrlUnit_ATK_SHOOT() {}
 
@@ -507,8 +507,8 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
                 fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 11);
                 stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
                 m_eggMecaParam->field_0x220 = 1;
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C37,
-                            &m_eggMecaParam->m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x7C37, &m_eggMecaParam->m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
                 m_eggMecaParam->field_0x1B5 = 1;
                 switch (lbl_8057D6A0.field_0xA8.field_0x0) {
                 case 310:
@@ -529,8 +529,8 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
                 stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
                 m_eggMecaParam->field_0x1B5 = 0;
                 m_eggMecaParam->field_0x1C8 = m_eggMecaParam->m_params.field_0x0;
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C38,
-                            &m_eggMecaParam->m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x7C38, &m_eggMecaParam->m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             }
         } else if (stMtnControlWorkFlag(m_eggMecaParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
             m_eggMecaParam->field_0x14 = 2;
@@ -597,8 +597,8 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
                                              speed)));
             }
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C3A,
-                    &m_eggMecaParam->m_charInfo->m_position, 0, 1);
+        AudioManager::Instance()->Play(0x7C3A, &m_eggMecaParam->m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         m_eggMecaParam->m_charInfo->m_position.y = 0.0f;
         UnkManager_80109D64::Instance()->EntryMessage(0xCB, 0, 0, 0);
     }
@@ -621,8 +621,8 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
                                             -1);
                 fn_80417568(m_eggMecaParam->field_0x3C, m_eggMecaParam->field_0x44 + 2);
                 stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C3B,
-                            &m_eggMecaParam->m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x7C3B, &m_eggMecaParam->m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             }
         } else if (stMtnControlWorkFlag(param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
             m_eggMecaParam->field_0x14 = 2;
@@ -666,12 +666,12 @@ class EggMecaModeCtrlUnit_ATK_LASER : public EggMecaCtrlUnit {
                 m_eggMecaParam->field_0x1C8 = m_eggMecaParam->m_params.field_0x14;
                 m_eggMecaParam->field_0x234[1] = 1;
                 m_eggMecaParam->field_0x234[0] = 1;
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C3C,
-                            &m_eggMecaParam->m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x7C3C, &m_eggMecaParam->m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             }
         } else if (param->field_0x23C[0] == 2) {
-            fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C3D,
-                        &param->m_charInfo->m_position, this, 3, 0, 3);
+            AudioManager::Instance()->Play(0x7C3D, &param->m_charInfo->m_position, this,
+                                           SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
         } else if (param->field_0x23C[0] == 0 && param->field_0x23C[1] == 0) {
             param->field_0x14 = 2;
         }
@@ -700,8 +700,8 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
             UnkManager_80109D64::Instance()->EntryMessage(0xD7, 0, 0, 0);
             break;
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C33,
-                    &m_eggMecaParam->m_charInfo->m_position, 0, 1);
+        AudioManager::Instance()->Play(0x7C33, &m_eggMecaParam->m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
     }
     virtual ~EggMecaModeCtrlUnit_ATK_JUMP() {}
 
@@ -743,8 +743,8 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
                 stMtnRequestBlendFrame(m_eggMecaParam->field_0x3C, 0, 10.0f);
                 m_eggMecaParam->field_0x1B5 = 0;
                 m_eggMecaParam->field_0x1C8 = m_eggMecaParam->m_params.field_0x8;
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C34,
-                            &m_eggMecaParam->m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x7C34, &m_eggMecaParam->m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
                 fn_8034DE08(8, &m_eggMecaParam->m_charInfo->m_position, -2);
             }
         } else {
@@ -752,8 +752,8 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
                 if (param->field_0x21C->field_0x0 == 1) {
                     m_eggMecaParam->m_ctrlUnits->PushBack(boost::shared_ptr<BossCtrlUnit>(
                         new EggMecaCtrlUnit_ShockWave(m_eggMecaParam, 1)));
-                    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7C35,
-                                &m_eggMecaParam->m_charInfo->m_position, 0, 1);
+                    AudioManager::Instance()->Play(0x7C35, &m_eggMecaParam->m_charInfo->m_position,
+                                                   0, SE_OPTION_POSITION);
                 }
                 m_eggMecaParam->field_0x21C = 0;
             }

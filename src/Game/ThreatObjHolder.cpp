@@ -20,7 +20,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -93,7 +93,7 @@ class ThreatObj {
     /* 0x18 */ int m_state; /* 0 idle, 1 active, 2 broken (inferred) */
     /* 0x1C */ float m_health;
     /* 0x20 */ int m_recordValue;   /* word 0x8 of THREATOBJ.BIN's record with id 2, or -1 */
-    /* 0x24 */ float m_repeatTimer; /* time left until the next fn_801D54F4 call */
+    /* 0x24 */ float m_repeatTimer; /* time left until the next AudioManager::Play call */
 };
 CHECK_SIZEOF(ThreatObj, 0x28);
 
@@ -209,8 +209,8 @@ void ThreatObj::Update(float dt) {
                             0);
 
             if (record != 0) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(record->field_0x8, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             }
         }
         break;
@@ -233,8 +233,8 @@ void ThreatObj::Update(float dt) {
             m_repeatTimer -= dt;
 
             if (m_repeatTimer < 0.0f) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), m_recordValue,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(m_recordValue, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
                 m_repeatTimer = fn_8040EC80(2.5f, 3.0f);
             }
         }
@@ -317,8 +317,8 @@ void ThreatObj::fn_8013F390(SonicteamUSA::System::CharaColli::AttackCallbackPara
                             1);
 
             if (record != 0) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(record->field_0x8, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             }
 
             m_state = 2;

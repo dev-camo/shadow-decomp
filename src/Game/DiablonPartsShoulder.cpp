@@ -3,7 +3,7 @@
  * last-defined first). */
 #include "Game/DiablonPartsShoulder.h"
 #include "Game/DiablonEffect.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 
 namespace Boss {
 namespace Diablon {
@@ -83,8 +83,7 @@ void Shoulder::EnterBarrierOn() {
     Matrix34 *frameMatrix = GetFrameMatrix(0);
     m_barrierEffect1 = m_diablon->m_effect->fn_802DC998(frameMatrix, 7);
     m_barrierEffect2 = m_diablon->m_effect->fn_802DC998(frameMatrix, 0xE);
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E3E, &m_diablon->m_position, 0,
-                1);
+    AudioManager::Instance()->Play(0x7E3E, &m_diablon->m_position, 0, SE_OPTION_POSITION);
 }
 
 /* Plays motion 0 unless it is the current one, asks effects 7 and 0xE to stop
@@ -105,8 +104,7 @@ void Shoulder::EnterBarrierOff() {
         m_barrierEffect2.lock()->RequestStop();
         m_barrierEffect2.reset();
     }
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7E3F, &m_diablon->m_position, 0,
-                1);
+    AudioManager::Instance()->Play(0x7E3F, &m_diablon->m_position, 0, SE_OPTION_POSITION);
 }
 
 } // namespace Parts

@@ -10,7 +10,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/UnkManager_80074194.h"
@@ -63,8 +63,7 @@ void BombingWall::UpdateBody(float dt) {
         effect.field_0x54 = 1;
         fn_8015D93C(&effect);
 
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x764A, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x764A, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         m_model->fn_80162790();
         m_model->fn_80161880();
 

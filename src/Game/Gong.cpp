@@ -24,7 +24,7 @@
 #include "Game/TCsdSystem.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80136B5C.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -135,7 +135,7 @@ static void fn_80138338(boost::shared_ptr<CharInfo> hit, void *arg) {
     direction *= speed;
     hit->fn_801DC980(new SetVelocityCommand(&direction, 4));
 
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE00F, 0, 0);
+    AudioManager::Instance()->Play(0xE00F, 0, 0);
     hit->fn_801DC980(new Player::LaunchCommand(1, 4));
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 5);
@@ -164,7 +164,7 @@ static void fn_801380C0(boost::shared_ptr<CharInfo> hit, void *arg) {
         hit->fn_801DC980(new SetVelocityCommand(&velocity, 4));
         hit->fn_801DC980(new Player::LaunchCommand(1, 4));
 
-        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x743E, 0, 0);
+        AudioManager::Instance()->Play(0x743E, 0, 0);
 
         if ((context->m_flags & 1) == 0) {
             fn_8015F6EC(hit, 0, 50, 0);
@@ -364,13 +364,13 @@ void GongCSD::Update(float dt) {
 
         if (scene->GetLastFrame() > scene->GetMotionEnd() - 0.01f) {
             Finish();
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x743A, 0, 0);
+            AudioManager::Instance()->Play(0x743A, 0, 0);
         } else if (m_soundFlags.Test(0)) {
             m_soundTimer -= dt;
 
             if (m_soundTimer <= 0.0f) {
                 m_soundTimer = 0.2f;
-                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE00B, 0, 0);
+                AudioManager::Instance()->Play(0xE00B, 0, 0);
             }
         }
     }

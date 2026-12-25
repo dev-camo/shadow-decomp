@@ -7,7 +7,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponItem.h"
@@ -54,7 +54,7 @@ class AntiAircraftRifle : public WeaponGunBase {
     static void Initialize();
 
     /* Plays sound 0x200B at matrix's translation (requiring a non-null matrix and a live sound
-     * manager from UnkSoundManagerSingleton_80053164::Instance()) and spawns effect 0x158 at matrix
+     * manager from AudioManager::Instance()) and spawns effect 0x158 at matrix
      * through fn_8005E418. When owner is live, fn_8005E418 derives the effect's time-scale float
      * pointer from offset 0x4 of the object at CharInfo::field_0x60 and releases the owner lock
      * before returning; that float storage must remain valid while the effect is updated (an
@@ -126,7 +126,7 @@ void AntiAircraftRifle::PlayShotEffects(const Matrix34 *matrix,
                                         const boost::weak_ptr<CharInfo> &owner) {
     /* fn_8040FB08 only reads matrix's translation column (USA (GUPE8P) 0x8040FB08). */
     Vector3 position = fn_8040FB08(const_cast<Matrix34 *>(matrix));
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x200B, &position, 0, 1, 0, 0);
+    AudioManager::Instance()->Play(0x200B, &position, 0, SE_OPTION_POSITION, 0, 0);
     fn_8005E418(matrix, 0x158, owner);
 }
 

@@ -12,7 +12,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80074470.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
@@ -319,7 +319,7 @@ bool DevilDoomModeCtrlUnit_CHAOS_CONTROL::Update(float arg) {
             m_devilDoomParam->field_0x14 = 2; /* mode 2: WAIT */
         }
         if (previousTimer <= m_devilDoomParam->m_params.field_0x20) {
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x8135, 0, 0);
+            AudioManager::Instance()->Play(0x8135, 0, 0);
         }
     }
     return false;

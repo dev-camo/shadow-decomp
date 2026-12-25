@@ -37,14 +37,13 @@ namespace Cage {
  * callback), then, in state 0 only, once the same query returns 1: sets state 2; when there is a
  * model, requests the motion of the loaded entry (fn_80160B18), calls fn_80161880, attempts to
  * attach the character info to the entry two above the loaded one (fn_80161FC8, whose result is
- * ignored), and passes that entry's id with s_switchedSizes' factors for the loaded entry times
- * the scale parameters to fn_801617D0 and with the y product as an offset to fn_80161740 (both act
- * only on the model's collision parts whose id matches, so none changes when no part matches);
- * then requests sound 0x1002 for "model" 0 or 0x1001 for "model" 1 (any other value requests none;
- * fn_801D54F4 plays nothing when its sound setup returns null), whether or not there is a model.
- * Every update ends by placing the model when there is one.
- * CopyFromOwner sets state 0; nothing else stores a state, so state 2 lasts until the next
- * ResetFromOwner. */
+ * ignored), and passes that entry's id with s_switchedSizes' factors for the loaded entry times the
+ * scale parameters to fn_801617D0 and with the y product as an offset to fn_80161740 (both act only
+ * on the model's collision parts whose id matches, so none changes when no part matches); then
+ * requests sound 0x1002 for "model" 0 or 0x1001 for "model" 1 (any other value requests none;
+ * AudioManager::Play plays nothing when its sound setup returns null), whether or not there is a
+ * model. Every update ends by placing the model when there is one. CopyFromOwner sets state 0;
+ * nothing else stores a state, so state 2 lasts until the next ResetFromOwner. */
 class Cage : public Gadget {
   public:
     Cage(Task *parent, SetAdapter *owner);

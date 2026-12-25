@@ -24,7 +24,7 @@
 #include "Game/TBlockManage.h"
 #include "Game/TPauseManager.h"
 #include "Game/Singleton.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_800B8000.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
@@ -277,7 +277,7 @@ void ManagerTask::Update(float dt) {
     case 0:
         UnkManagerSingleton_80044254::Instance()->FadeOut(1.0f, TRUE, TRUE);
         m_state = 1;
-        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE014, 0, 0);
+        AudioManager::Instance()->Play(0xE014, 0, 0);
         break;
     case 1:
         if (UnkManagerSingleton_80044254::Instance()->m_state ==
@@ -323,7 +323,7 @@ void ManagerTask::Update(float dt) {
             }
 
             UnkManagerSingleton_80044254::Instance()->FadeIn(0.0f, TRUE);
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE015, 0, 0);
+            AudioManager::Instance()->Play(0xE015, 0, 0);
             m_state = 5;
             m_warpFlags.Set(1);
         } else if (user.get() != 0) {

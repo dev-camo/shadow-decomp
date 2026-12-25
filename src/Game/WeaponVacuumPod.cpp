@@ -11,7 +11,7 @@
  *   sound until m_soundHandle.fn_801D455C() removes the handle (called by fn_80239CAC, fn_80239CEC
  *   before re-binding, and ~VacuumPod).
  * - fn_80239C8C and PlayShootEffects require a live sound manager from
- *   UnkSoundManagerSingleton_80053164::Instance().
+ *   AudioManager::Instance().
  * - StartEffect and PlayShootEffects pass m_owner to fn_8005E468 / fn_8005E418, whose time-scale
  *   storage is borrowed from the locked owner's field_0x60 + 1 (or
  *   lbl_8057D6A0.field_0xC.field_0x10 when expired).
@@ -30,7 +30,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponVacuumBase.h"
@@ -218,7 +218,7 @@ void VacuumPod::fn_80239CAC() {
 
 void VacuumPod::fn_80239C8C(int count) {
     WeaponVacuumBase::fn_80239C8C(count);
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x2025, &m_muzzlePos, 0, 1);
+    AudioManager::Instance()->Play(0x2025, &m_muzzlePos, 0, SE_OPTION_POSITION);
 }
 
 void VacuumPod::fn_80239A34(const Vector3 *position) {
@@ -247,7 +247,7 @@ void VacuumPod::StopEffect() {
 void VacuumPod::PlayShootEffects() {
     field_0x1C->fn_80063258(1);
     fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x141, m_owner);
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x2027, &m_muzzlePos, 0, 1);
+    AudioManager::Instance()->Play(0x2027, &m_muzzlePos, 0, SE_OPTION_POSITION);
 }
 
 void VacuumPod::Initialize() {

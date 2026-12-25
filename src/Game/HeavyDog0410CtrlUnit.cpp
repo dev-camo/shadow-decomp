@@ -12,7 +12,7 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80037A80.h"
 #include "Game/fn_8003A840.h"
@@ -152,24 +152,22 @@ HeavyDog0410CtrlUnit_Mine::~HeavyDog0410CtrlUnit_Mine() {
 /* Adds arg to m_time and runs the state (behaviour from the body; what the states stand for is
  * inferred from it):
  * - 0: becomes state 2 and clears m_time once m_time is above HeavyDog0410VarParam::field_0x1E8.
- * - 1: releases the Target when there is one and continues as state 2; the state stays 1 until
- *   that changes it.
+ * - 1: releases the Target when there is one and continues as state 2; the state stays 1 until that
+ *   changes it.
  * - 2: becomes state 3 and clears m_time once m_time is above field_0x1EC. Until then the colour
  *   for the models gets alpha 0 while the number of whole tenths in m_time is even, and sound
- *   0x7D38 is passed to fn_801D54F4 at the mine's position in the update where that number turns
- *   even.
+ *   0x7D38 is passed to AudioManager::Play at the mine's position in the update where that number
+ *   turns even.
  * - 3: requests a CommonBomb at the mine's position (fn_801DD0BC with 0, 1 and 1.0), releases the
  *   Target and the probe when they exist and becomes state 4. This change does not clear m_time.
- * - 4: the colour gets alpha 0. Once m_time is above field_0x1F0 the function returns true at
- *   once, without the steps below; until then the mine does not move.
- * The colour, white with alpha 255 unless the state changed it, is then passed to fn_80037B84
- * for each model that exists.
- * Unless the state was 4 at the start of the call, the mine then moves: the acceleration is
- * (m_destination - m_position) * field_0x1F4 - m_velocity * field_0x1F8, m_velocity gains the
- * acceleration times arg and m_position gains m_velocity times arg. The update that leaves state
- * 3 still moves the mine.
- * Last each frame that exists, the Target when there is one and the probe when there is one are
- * moved to m_position, and the result is false. */
+ * - 4: the colour gets alpha 0. Once m_time is above field_0x1F0 the function returns true at once,
+ *   without the steps below; until then the mine does not move. The colour, white with alpha 255
+ *   unless the state changed it, is then passed to fn_80037B84 for each model that exists. Unless
+ *   the state was 4 at the start of the call, the mine then moves: the acceleration is
+ *   (m_destination - m_position) * field_0x1F4 - m_velocity * field_0x1F8, m_velocity gains the
+ *   acceleration times arg and m_position gains m_velocity times arg. The update that leaves state
+ *   3 still moves the mine. Last each frame that exists, the Target when there is one and the probe
+ *   when there is one are moved to m_position, and the result is false. */
 bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
     m_time += arg;
 
@@ -194,8 +192,7 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
             m_time = 0.0f;
         } else if (static_cast<int>(m_time / 0.1f) % 2 == 0) {
             if (static_cast<int>((m_time - arg) / 0.1f) % 2 != 0) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7D38, &m_position, 0,
-                            1);
+                AudioManager::Instance()->Play(0x7D38, &m_position, 0, SE_OPTION_POSITION);
             }
             color.alpha = 0;
         }
@@ -300,7 +297,7 @@ HeavyDog0410CtrlUnit_Dust::~HeavyDog0410CtrlUnit_Dust() {
 }
 
 bool HeavyDog0410CtrlUnit_Dust::Update(float arg) {
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7D3C,
-                &m_heavyDog0410Param->m_charInfo->m_position, this, 3, 0, 3);
+    AudioManager::Instance()->Play(0x7D3C, &m_heavyDog0410Param->m_charInfo->m_position, this,
+                                   SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     return false;
 }

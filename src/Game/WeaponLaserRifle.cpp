@@ -6,7 +6,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLaserBase.h"
@@ -93,8 +93,8 @@ void LaserRifle::Update(float dt) {
  * Fire passes them to fn_80051C34, which calls the bullet factory only when the table entry for
  * type 0x19 and its creation function exist; whatever happens there, Fire then requests the sound
  * and the effect (PlayShotEffects), calls fn_8005EB94(1) and returns -1.0f. All four require a
- * non-null field_0x1C with usable frame 0 storage (field_0x1C->GetFrameMatrix(0)) and a live sound
- * manager from UnkSoundManagerSingleton_80053164::Instance() (passed directly to fn_801D53C4). The
+ * non-null field_0x1C with usable frame 0 storage (field_0x1C->GetFrameMatrix(0)) and a live audio
+ * manager (AudioManager::Play). The
  * effect that fn_8005E418 creates borrows its time-scale float from fn_8005E4B8(m_owner): for a
  * live owner, the float 4 bytes into the object that the word at 0x60 of the owner's character info
  * points to; for an expired owner, the global one 0x1C bytes into lbl_8057D6A0. Nothing keeps that
@@ -124,7 +124,7 @@ void LaserRifle::PlayShotEffects() {
      * code is found. */
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x2028, &position, 0, 1, 0, 0);
+    AudioManager::Instance()->Play(0x2028, &position, 0, SE_OPTION_POSITION, 0, 0);
     fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x1A0, m_owner);
 }
 

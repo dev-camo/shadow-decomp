@@ -15,7 +15,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/TMessageDisp.h"
 #include "Game/UnkObject_80051734.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_800396D0.h"
 #include "Game/fn_80305BE8.h"
 #include "Game/fn_803560C8.h"
@@ -324,7 +324,7 @@ void UnkObject_802E5B74::fn_802E5220() {
     if (entry->optionCount > 0) {
         if (fn_80356260(1, m_pad)) {
             m_result = entry->results[m_selected];
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE003, 0, NULL);
+            AudioManager::Instance()->Play(0xE003, 0, NULL);
         } else if (entry->optionLayout != 0 && entry->optionCount > 1) {
             u32 masks[2][4] = {
                 {0x00100100, 0x00200200, 0, 0},
@@ -335,29 +335,29 @@ void UnkObject_802E5B74::fn_802E5220() {
                 if (--m_selected < 0) {
                     m_selected = 0;
                 } else {
-                    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, NULL);
+                    AudioManager::Instance()->Play(0xE002, 0, NULL);
                 }
             } else if (UnkObjectSingleton_80051734::Instance()->TestPadMask(
                            m_pad, masks[entry->optionLayout - 1][1])) {
                 if (++m_selected >= entry->optionCount) {
                     m_selected = entry->optionCount - 1;
                 } else {
-                    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, NULL);
+                    AudioManager::Instance()->Play(0xE002, 0, NULL);
                 }
             }
         }
     } else if (entry->answerMode == 1) {
         if ((UnkObjectSingleton_80051734::Instance()->GetPressedButtons(m_pad) & 1) == 1) {
             m_result = entry->results[0];
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE003, 0, NULL);
+            AudioManager::Instance()->Play(0xE003, 0, NULL);
         } else if ((UnkObjectSingleton_80051734::Instance()->GetPressedButtons(m_pad) & 2) == 2) {
             m_result = entry->results[1];
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE004, 0, NULL);
+            AudioManager::Instance()->Play(0xE004, 0, NULL);
         }
     } else if (entry->answerMode == 2) {
         if (fn_80356260(0, m_pad)) {
             m_result = entry->results[0];
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE003, 0, NULL);
+            AudioManager::Instance()->Play(0xE003, 0, NULL);
         }
     }
 }

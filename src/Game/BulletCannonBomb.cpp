@@ -7,7 +7,7 @@
 #include "Game/CharaColliBase.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkAttackList_8005A8C0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8005E418.h"
 #include "Game/fn_8040_vector_types.h"
@@ -47,8 +47,8 @@ CannonBomb::CannonBomb(const BulletBase &parent, int kind,
     : BulletBase(parent), m_kind(kind) {
     m_maxRadius = s_bombParams[m_kind].maxRadius;
     m_timer = 0.0f;
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
-                static_cast<u16>(s_bombParams[m_kind].soundId), &m_motion.position, 0, 1);
+    AudioManager::Instance()->Play(static_cast<u16>(s_bombParams[m_kind].soundId),
+                                   &m_motion.position, 0, SE_OPTION_POSITION);
     fn_8005E32C(m_motion.position, Vector3(0.0f, 1.0f, 0.0f), s_bombParams[m_kind].effectId,
                 parent.m_owner);
     SetupCollision(parent, prevAttack, s_bombParams[m_kind].attackPower);

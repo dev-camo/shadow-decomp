@@ -7,7 +7,7 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8040_vector_types.h"
@@ -98,13 +98,13 @@ class BlackDoomModeCtrlUnit_GET_ATK : public BlackDoomCtrlUnit {
         m_blackDoomParam->field_0x15C++;
         switch (lbl_8057D6A0.field_0xA8.field_0x0) {
         case 610:
-            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0xC0D, 0, -1);
+            AudioManager::Instance()->PlaySerif(0xC0D, 0, -1);
             break;
         case 616:
-            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0xC83, 0, -1);
+            AudioManager::Instance()->PlaySerif(0xC83, 0, -1);
             break;
         case 617:
-            fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0xC95, 0, -1);
+            AudioManager::Instance()->PlaySerif(0xC95, 0, -1);
             break;
         }
         //! @bug m_time is not set here, but Update adds to it while the variables' field_0x18
@@ -132,8 +132,8 @@ class BlackDoomModeCtrlUnit_ATK_READY : public BlackDoomCtrlUnit {
         fn_80417568(m_blackDoomParam->field_0x3C, m_blackDoomParam->field_0x44 + 7);
         stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, 10.0f);
         if (m_blackDoomParam->field_0x1B) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x802F,
-                        &m_blackDoomParam->m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x802F, &m_blackDoomParam->m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
         m_blackDoomParam->field_0x1B = 0;
         m_blackDoomParam->field_0x100 = 0;
@@ -319,8 +319,8 @@ class BlackDoomModeCtrlUnit_ATK_BOOMERANG : public BlackDoomCtrlUnit {
             effect->SetTranslationSource(&m_effectPosition);
             effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
         }
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8037,
-                    &m_blackDoomParam->m_charInfo->m_position, 0, 1);
+        AudioManager::Instance()->Play(0x8037, &m_blackDoomParam->m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         m_blackDoomParam->field_0x284 = 0;
         switch (lbl_8057D6A0.field_0xA8.field_0x0) {
         case 610:

@@ -17,7 +17,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/SetAdapter.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/MissionManager.h"
@@ -138,8 +138,7 @@ void GiantLantern::UpdateBody(float dt) {
             m_effect = fn_80168C48(&m_charInfo->m_position, &s_effectDirection, 0x1E);
         }
 
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7431, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7431, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         m_sound = fn_801D3E58(0x7430, &m_charInfo->m_position, this);
 
         {

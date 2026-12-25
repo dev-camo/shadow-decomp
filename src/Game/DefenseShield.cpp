@@ -10,7 +10,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SetAdapter.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
@@ -67,8 +67,7 @@ void DefenseShield::UpdateBody(float dt) {
     }
 
     if (m_flags.Test(1)) {
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7734, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7734, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         ChangeState(m_state, 3);
         m_flags.Reset(1);
         m_flags.Reset(0);
@@ -207,8 +206,8 @@ void DefenseShield::OnAttack(AttackCallbackParam &param) {
             }
 
             if (param.field_0x50 >= 1.0f) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7733,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x7733, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             }
         }
     }

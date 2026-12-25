@@ -20,7 +20,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -112,7 +112,7 @@ static void fn_80130364(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 5);
 
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x742E, 0, 0);
+    AudioManager::Instance()->Play(0x742E, 0, 0);
     context->m_hit = true;
 }
 
@@ -214,8 +214,8 @@ void CircusBall::UpdateBody(float dt) {
                 fn_80208888(m_resource, fn_801626D8(m_model.get()));
 
             if (record != 0) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(record->field_0x8, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             }
         }
         break;

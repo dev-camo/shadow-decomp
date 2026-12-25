@@ -21,7 +21,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkRailRoute_8054B8E0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_80177CF8.h"
 #include "Game/MissionManager.h"
@@ -227,8 +227,8 @@ void Controller::Update(float dt) {
                 info->m_rotation.y += s_turnStep;
                 info->m_rotation.x = 0.0f;
                 info->m_rotation.z = 0.0f;
-                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x754C,
-                            &info->m_position, this, 3, 0, 2);
+                AudioManager::Instance()->Play(0x754C, &info->m_position, this,
+                                               SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
             }
         }
         m_object->UpdateModelMatrix();

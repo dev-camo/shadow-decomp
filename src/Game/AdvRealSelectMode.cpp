@@ -19,7 +19,7 @@
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/UnkObject_80051734.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/TPjsSceneTour.h"
 #include "Game/UnkManager_80044254.h"
 #include "Game/UnkMenuSettings_802B9EBC.h"
@@ -271,21 +271,15 @@ void Phase::phaseImpl::fn_802C7300() {
                     m_tours.GetTour(s_tourNames[2])->fn_8003DA58("SelectOpen", 1);
                     fn_802C4F28(true, false);
                     m_step = 4;
-                    fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                          CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                                0xE003, 0, NULL);
+                    AudioManager::Instance()->Play(0xE003, 0, NULL);
                 } else {
-                    fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                          CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                                0xE005, 0, NULL);
+                    AudioManager::Instance()->Play(0xE005, 0, NULL);
                 }
             } else if (fn_802B7D5C(2, 4)) {
                 field_0x4 = 2;
                 field_0x1D = true;
                 m_step = 2;
-                fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                      CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                            0xE004, 0, NULL);
+                AudioManager::Instance()->Play(0xE004, 0, NULL);
             }
 
             if (column != s_settings.Get().column || row != s_settings.Get().row ||
@@ -315,9 +309,7 @@ void Phase::phaseImpl::fn_802C7300() {
                     moved = true;
                 }
                 if (moved) {
-                    fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                          CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                                0xE002, 0, NULL);
+                    AudioManager::Instance()->Play(0xE002, 0, NULL);
                 }
             }
         }
@@ -326,9 +318,7 @@ void Phase::phaseImpl::fn_802C7300() {
     case 4:
         if (!m_busy) {
             if (fn_802B7D5C(1, 4)) {
-                fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                      CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                            0xE003, 0, NULL);
+                AudioManager::Instance()->Play(0xE003, 0, NULL);
                 fn_802C4334();
                 fn_802C7AAC(3, true);
                 Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
@@ -339,9 +329,7 @@ void Phase::phaseImpl::fn_802C7300() {
                 m_tours.GetTour(s_tourNames[1])->fn_8003DA58("SelectClose", 1);
                 m_tours.GetTour(s_tourNames[2])->fn_8003DA58("SelectClose", 1);
                 fn_802C4F28(false, false);
-                fn_801D560C(Singleton<UnkSoundManager_80053164,
-                                      CreateStatic<UnkSoundManager_80053164> >::Instance(),
-                            0xE004, 0, NULL);
+                AudioManager::Instance()->Play(0xE004, 0, NULL);
                 field_0x28 = 0;
             }
         }

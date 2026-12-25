@@ -12,7 +12,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/UnkBitFlags_80014E04.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/WeaponStickBase.h"
 #include "Game/MetersToUnits.h"
@@ -275,7 +275,7 @@ float WeaponStickBase::GetScale() const {
 }
 
 void WeaponStickBase::PlaySound(int index) {
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), index + 0x2005, &m_position, 0, 1);
+    AudioManager::Instance()->Play(index + 0x2005, &m_position, 0, SE_OPTION_POSITION);
 }
 
 int WeaponStickBase::GetHitCount() const {

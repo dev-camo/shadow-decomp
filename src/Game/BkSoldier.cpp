@@ -30,7 +30,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/TVehicleBase.h"
 #include "Game/VehicleTask.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/EnemyRender.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_804157E8_motion_control.h"
@@ -669,7 +669,7 @@ void BkSoldierBase::fn_801A8020(AttackCallbackParam *param) {
 
 void BkSoldierBase::fn_801812C8() {
     EnemyDispCommon::fn_801812C8();
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6012, fn_8017C690(this), 0, 1);
+    AudioManager::Instance()->Play(0x6012, fn_8017C690(this), 0, SE_OPTION_POSITION);
 }
 
 void BkSoldierBase::fn_8018D3B0() {

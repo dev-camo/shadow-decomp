@@ -15,7 +15,7 @@
 #include "Game/UnkBulletModel_8005930C.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResourceKey.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_80015D68.h"
@@ -278,8 +278,8 @@ void Homing::OnHit(const UnkResult_80051B58 &hit) {
     fn_8005E32C(hit.field_0x0, hit.field_0xC, 0xED, m_owner);
     int soundId = s_homingParams[m_kind].hitSoundId;
     if (soundId >= 0) {
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), static_cast<u16>(soundId),
-                    &hit.field_0x0, 0, 1);
+        AudioManager::Instance()->Play(static_cast<u16>(soundId), &hit.field_0x0, 0,
+                                       SE_OPTION_POSITION);
     }
 }
 

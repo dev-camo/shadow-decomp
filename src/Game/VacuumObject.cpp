@@ -10,7 +10,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponVacuumBase.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -325,7 +325,7 @@ void VacuumObjectTask::Update(float dt) {
         if (m_object->fn_802380B8()->Test(0) && !m_object->fn_802380B8()->Test(2)) {
             m_object->fn_802380B8()->Set(2);
             Vector3 position = m_object->fn_802382B0();
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x2026, &position, 0, 1);
+            AudioManager::Instance()->Play(0x2026, &position, 0, SE_OPTION_POSITION);
         }
         if (m_object->fn_802380B8()->Test(1)) {
             Finish();

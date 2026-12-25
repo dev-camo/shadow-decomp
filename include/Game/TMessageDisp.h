@@ -67,8 +67,8 @@ struct UnkMessageEntry_80049BC0 {
      * or 180 divided by 60 when it is 0. */
     /* 0x0C */ s32 field_0xC;
     /* fn_80049BC0 stores it through its arg4 when arg4 is not null; MessageTask passes it to
-     * fn_801D51A0 when it is not negative, and StageAction::GoalAction reads it as a voice/sound id
-     * (meaning inferred). */
+     * AudioManager::PlaySerif when it is not negative, and StageAction::GoalAction reads it as a
+     * voice/sound id (meaning inferred). */
     /* 0x10 */ s32 field_0x10;
 };
 CHECK_SIZEOF(UnkMessageEntry_80049BC0, 0x14);

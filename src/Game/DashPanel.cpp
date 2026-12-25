@@ -10,7 +10,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -112,7 +112,7 @@ static void fn_800FFB70(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 1);
 
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE010, 0, 0);
+    AudioManager::Instance()->Play(0xE010, 0, 0);
     context->m_hit = true;
 }
 

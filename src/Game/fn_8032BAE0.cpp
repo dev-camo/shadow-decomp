@@ -15,7 +15,7 @@
 #include "Game/Task.h"
 #include "Game/Thread.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80051A94.h"
 #include "Game/TaskManager.h"
 #include "Game/Vibration.h"
@@ -30,10 +30,6 @@
 #include <dolphin/os.h>
 #include <dolphin/pad.h>
 #include <dolphin/vi.h>
-
-typedef Sonicteam::System::Singleton<UnkSoundManager_80053164,
-                                     Sonicteam::System::CreateStatic<UnkSoundManager_80053164> >
-    SoundManagerSingleton;
 
 void *g_unk805F0B88;
 /* The ARAM block that keeps the borrowed buffer's contents while the error screen uses it. */
@@ -580,16 +576,16 @@ s32 fn_8032BE74(s32 arg0, s32 arg1) {
     /* Stop the rumble, the sound and whatever movie or event is playing. */
     Vibration::Manager::Instance()->StopAll();
     PADControlAllMotors(s_stopAllMotors);
-    if (SoundManagerSingleton::Instance()->field_0x0 != 0) {
-        const char *name = fn_801D51CC(SoundManagerSingleton::Instance());
+    if (AudioManager::Instance()->m_audio != 0) {
+        const char *name = AudioManager::Instance()->GetBGMFileName();
         if (name != 0) {
             strcpy(music, name);
         } else {
             music[0] = '\0';
         }
-        fn_801D515C(SoundManagerSingleton::Instance());
-        fn_801D522C(SoundManagerSingleton::Instance());
-        fn_801D4C5C(SoundManagerSingleton::Instance());
+        AudioManager::Instance()->StopAllSerif();
+        AudioManager::Instance()->StopBGM();
+        AudioManager::Instance()->StopAll();
         if (lbl_805EE0B0 != 0 && !fn_800361D8()) {
             fn_8003636C();
             moviePaused = true;
@@ -631,11 +627,11 @@ s32 fn_8032BE74(s32 arg0, s32 arg1) {
     fn_8032C0F4();
     OSWakeupThread(&g_unk805F0BBC);
     OSWakeupThread(&g_unk805F0BC4);
-    if (SoundManagerSingleton::Instance()->field_0x0 != 0) {
+    if (AudioManager::Instance()->m_audio != 0) {
         if (moviePaused) {
             fn_80036244();
         } else if (!eventPaused && music[0] != '\0') {
-            fn_801D524C(SoundManagerSingleton::Instance(), music);
+            AudioManager::Instance()->PlayBGM(music);
         }
     }
     g_unk805F0BB0 = FALSE;
@@ -717,18 +713,18 @@ void fn_8032BB78(bool deferReset) {
                 VIWaitForRetrace();
                 Vibration::Manager::Instance()->StopAll();
                 PADControlAllMotors(s_stopAllMotors);
-                if (SoundManagerSingleton::Instance()->field_0x0 != 0) {
-                    fn_801D515C(SoundManagerSingleton::Instance());
+                if (AudioManager::Instance()->m_audio != 0) {
+                    AudioManager::Instance()->StopAllSerif();
                 }
                 blackedOut = 1;
                 lbl_8057D6A0.field_0xC.field_0x4 = 0;
             }
             if (!deferReset && CARDGetResultCode(0) != CARD_RESULT_BUSY) {
-                if (SoundManagerSingleton::Instance()->field_0x0 != 0) {
+                if (AudioManager::Instance()->m_audio != 0) {
                     fn_8003723C();
-                    fn_801D654C(SoundManagerSingleton::Instance());
-                    fn_801D658C(SoundManagerSingleton::Instance());
-                    fn_801D6760(SoundManagerSingleton::Instance());
+                    AudioManager::Instance()->DestroyADXTask();
+                    AudioManager::Instance()->ReleaseCommonSE();
+                    AudioManager::Instance()->Finalize();
                     OSYieldThread();
                     if (fn_8032BAE0() != 0) {
                         OSResetSystem(OS_RESET_HOTRESET, 0, FALSE);

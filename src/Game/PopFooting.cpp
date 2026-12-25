@@ -12,7 +12,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkBitFlags_80014E04.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -106,8 +106,8 @@ void SetPopFooting::UpdateBody(float dt) {
     }
 
     if (m_flags.Test(0)) {
-        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x783A, &m_charInfo->m_position,
-                    this, 3, 0, 2);
+        AudioManager::Instance()->Play(0x783A, &m_charInfo->m_position, this,
+                                       SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
 
     switch (m_state) {

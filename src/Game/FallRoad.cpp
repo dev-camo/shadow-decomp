@@ -11,7 +11,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/TaskManager.h"
@@ -102,8 +102,7 @@ void FallRoad::UpdateBody(float dt) {
             m_target->Play(-1);
 
             UnkManager_80009548::Instance()->StartShake(0.35f, 2.2f, 10.0f, 0);
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7155,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7155, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             fn_8034DD24(7, 2.0f, &m_charInfo->m_position, -2);
         }
         break;

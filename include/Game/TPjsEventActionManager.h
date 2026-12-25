@@ -128,11 +128,12 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     /* 0x48 */ s32 field_0x48;
     /* The player that the event presents (SetPlayer), which picks the song of a battle event. */
     /* 0x4C */ s32 m_player;
-    /* Cleared by the constructor; when set, the destructor leaves the sound alone while
-     * lbl_8057D6A0.field_0xCC.field_0x58 is set (meaning unknown). */
+    /* The last scene is at its end; Update sets it at the third update counted in field_0x44. The
+     * destructor stops the music unless this and lbl_8057D6A0.field_0xCC.keepBgm are set. */
     /* 0x50 */ bool field_0x50;
     /* 0x51 */ u8 field_0x51[0x54 - 0x51];
-    /* The letters (0 = A) of the event's scene files that exist, in order; field_0x84 counts them. */
+    /* The letters (0 = A) of the event's scene files that exist, in order; field_0x84 counts
+     * them. */
     /* 0x54 */ s32 field_0x54[12];
     /* 0x84 */ s32 field_0x84;
     /* The index in field_0x54 of the next scene to create. */

@@ -15,7 +15,7 @@
 #include "Game/TNumEdit.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
@@ -60,7 +60,7 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
     /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
     virtual bool fn_8005C0DC();
     /* Plays lock-on sound 0x2020 (requiring a live sound manager from
-     * UnkSoundManagerSingleton_80053164::Instance()). */
+     * AudioManager::Instance()). */
     virtual void fn_80276BB4();
     /* Fires the worm at frame (frameIndex + 1) of the model, counts it as fired, plays the shot
      * sound and advances the lock-on shot state; returns the time to the next shot. Requires a
@@ -91,7 +91,7 @@ class WormShooterBase : public Weapon::WeaponLockonBase {
     static void PlayShotSoundAtBig(const Matrix34 *matrix);
 
     /* Plays sound 0x2021 at matrix's translation (requiring a non-null matrix and a live sound
-     * manager from UnkSoundManagerSingleton_80053164::Instance()). kind and owner are not
+     * manager from AudioManager::Instance()). kind and owner are not
      * used. */
     static void PlayShotSound(int kind, const Matrix34 *matrix,
                               const boost::weak_ptr<CharInfo> &owner);
@@ -264,7 +264,7 @@ float WormShooterBase::fn_80276BE4(const boost::shared_ptr<Weapon::LockonTarget>
 }
 
 void WormShooterBase::fn_80276BB4() {
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x2020, 0, 0);
+    AudioManager::Instance()->Play(0x2020, 0, 0);
 }
 
 void WormShooterBase::PlayShotSound(int kind, const Matrix34 *matrix,
@@ -273,7 +273,7 @@ void WormShooterBase::PlayShotSound(int kind, const Matrix34 *matrix,
     (void)owner;
     /* fn_8040FB08 only reads matrix's translation column (USA 0x8040FB08). */
     Vector3 position(fn_8040FB08(const_cast<Matrix34 *>(matrix)));
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x2021, &position, 0, 1);
+    AudioManager::Instance()->Play(0x2021, &position, 0, SE_OPTION_POSITION);
 }
 
 void WormShooterBase::Initialize() {

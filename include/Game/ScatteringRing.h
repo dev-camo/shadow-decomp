@@ -90,30 +90,30 @@ class ScatteringRing : public Task {
     virtual ~ScatteringRing();
     /* In order, within one update:
      * - Once bit 0 of m_flags is set: when the probe exists and has hits (a list whose count at 0x4
-     *   is > 0) and IsTouched returns true, tries to play sound 0xE00B (fn_801D5300), passes the
-     *   position and 0x8A to fn_8015D794 (an effect, inferred; the returned weak pointer is
-     *   discarded), sets Task flag 0x01 and returns.
+     *   is > 0) and IsTouched returns true, tries to play sound 0xE00B (AudioManager::PlayRing),
+     *   passes the position and 0x8A to fn_8015D794 (an effect, inferred; the returned weak pointer
+     *   is discarded), sets Task flag 0x01 and returns.
      * - Toggles bit 2 when bit 1 is set; otherwise sets bit 1 when m_param.time, before this
      *   update's subtraction, is <= 1.5 (a NaN time is not).
      * - Once bit 0 is set, subtracts dt from m_param.time; when it is then <= 0 (a NaN time is
      *   not), sets Task flag 0x01 and returns.
      * - Subtracts dt from m_time; when it is then <= 0 (a NaN time is not), sets Task flag 0x01 and
      *   returns.
-     * - Sets m_param.floor to 5 plus GetGroundHeight of the position (0 without a qualifying
-     *   hit), damps the velocity, pulls its y down and adds it to the position (Vector3::Add).
-     *   When the position's y is then < the floor and the velocity's y is < 0 (both false for
-     *   NaN), sets the position's y to the floor, slows x and z, reverses y (bouncing back
-     *   slightly faster) and sets bit 0.
+     * - Sets m_param.floor to 5 plus GetGroundHeight of the position (0 without a qualifying hit),
+     *   damps the velocity, pulls its y down and adds it to the position (Vector3::Add). When the
+     *   position's y is then < the floor and the velocity's y is < 0 (both false for NaN), sets the
+     *   position's y to the floor, slows x and z, reverses y (bouncing back slightly faster) and
+     *   sets bit 0.
      * - Adds 1.5 degrees (in radians, not scaled by dt) to the y rotation, and moves the probe
      *   (SetPosition) and the Target (fn_800CCE38) to the position when they exist. */
     virtual void Update(float dt);
 
     /* Creates record.num rings (10 when it is not positive) under task root 11, at the record's
-     * position. They share the clump of resource 0x7C; ring i moves off with the velocity
-     * (0, 5.109375, 1.15625) turned about the y axis by a random angle plus (i + 1) times 360
-     * degrees divided by the count. Each gets time 5, floor 6, field_0x24 0 and arg1 as
-     * field_0x34; a ring is constructed only when its allocation succeeds. Then requests sound
-     * 0xE00C (fn_801D560C with 0 and 0), whose result is not used (behaviour inferred). The name,
+     * position. They share the clump of resource 0x7C; ring i moves off with the velocity (0,
+     * 5.109375, 1.15625) turned about the y axis by a random angle plus (i + 1) times 360 degrees
+     * divided by the count. Each gets time 5, floor 6, field_0x24 0 and arg1 as field_0x34; a ring
+     * is constructed only when its allocation succeeds. Then requests sound 0xE00C
+     * (AudioManager::Play with 0 and 0), whose result is not used (behaviour inferred). The name,
      * the reference spelling of record, the bool type of arg1 (stored as a byte) and the void
      * return (neither caller uses r3) are inferred: the callers pass the address of a local record
      * and 0 or 1, and non-const record keeps the load of record.num after the stores that

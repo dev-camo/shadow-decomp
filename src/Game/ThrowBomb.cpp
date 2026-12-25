@@ -33,7 +33,7 @@
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkResourceKey.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/VacuumObject.h"
@@ -593,8 +593,7 @@ void ThrowBombImpl::Sweep(float dt) {
         }
         m_charInfo->m_position = sphere.m_center + motion;
         if (bounced) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6038,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x6038, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
     }
 }
@@ -793,8 +792,7 @@ void ThrowBombImpl::Explode() {
                 0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
         }
         fn_8034DE08(8, &m_charInfo->m_position, -2);
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6039, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x6039, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
     }
 }
 

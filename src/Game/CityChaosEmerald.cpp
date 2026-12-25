@@ -12,7 +12,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -82,7 +82,7 @@ void CityChaosEmerald::OnCollision(ColliDetectArgs &args) {
         Vector3 direction(0.0f, 0.0f, -1.0f);
 
         fn_80168C48(&m_charInfo->m_position, &direction, 0xC);
-        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE017, 0, 0);
+        AudioManager::Instance()->Play(0xE017, 0, 0);
         lbl_8057D6A0.field_0xA8.field_0x19 = 1;
         fn_8016907C(UnkManager_800CB69C::Instance(), m_comId, 1);
         fn_800C9B04(m_owner);

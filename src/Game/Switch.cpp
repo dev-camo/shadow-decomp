@@ -15,7 +15,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -130,8 +130,7 @@ void Switch::OnTouch(ColliDetectArgs &args) {
             fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
         }
 
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE016, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0xE016, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
 
     /* Matching workaround: the two cases repeat the same code, as the original does (it has a
@@ -140,16 +139,14 @@ void Switch::OnTouch(ColliDetectArgs &args) {
     case TYPE_ON_TOUCH:
         if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) != 1) {
             fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE016,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0xE016, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
         break;
 
     case TYPE_ON_ALWAYS:
         if (fn_8016904C(UnkManager_800CB69C::Instance(), m_comId) != 1) {
             fn_801690D0(UnkManager_800CB69C::Instance(), m_comId, 1);
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0xE016,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0xE016, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
         break;
     }

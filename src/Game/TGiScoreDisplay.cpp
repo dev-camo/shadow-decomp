@@ -13,7 +13,7 @@
 #include "Game/Render.h"
 #include "Game/UnkManager_80079808.h"
 #include "Game/TCsdSystem.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -58,9 +58,9 @@ using Chao::CSD::RCPtr;
  *   step is measured against the time of the last call that reached fn_8020114C, starting from the
  *   zero time that the constructor leaves in m_lastTime.
  * - TGiScoreDisplay's Update uses m_impl without a null check (the constructor always sets it).
- * - The sound request uses UnkSoundManagerSingleton_80053164::Instance(), which constructs its
+ * - The sound request uses AudioManager::Instance(), which constructs its
  *   manager on first use, and ignores
- *   the result of fn_801D560C, which can return false without playing anything.
+ *   the result of AudioManager::Play, which can return false without playing anything.
  * - The times are split by UnkGameTime_801E45A4, which requires finite values whose truncated
  *   seconds fit in s32. A time of 100 minutes or more is shown as 99:59:99. The text buffer
  *   assumes times that are not negative; see its comment. */
@@ -292,7 +292,7 @@ void TGiScoreDisplayImpl::fn_8020114C(boost::shared_ptr<TGiNumberDisplay> number
     if (step) {
         m_pulse = 1.5f;
         if (lbl_8057D6A0.field_0x148.field_0x0[2]) {
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE016, 0, 0);
+            AudioManager::Instance()->Play(0xE016, 0, 0);
         }
     }
     m_lastTime = time;

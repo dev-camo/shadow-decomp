@@ -37,7 +37,7 @@
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8006_resource_list.h"
@@ -326,8 +326,8 @@ void Coaster::UpdateBody(float dt) {
                             1);
 
             if (record != 0) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(record->field_0x8, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             }
             m_sound.fn_801D455C();
 
@@ -388,8 +388,8 @@ void Coaster::UpdateBody(float dt) {
                             1);
 
             if (record != 0) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(record->field_0x8, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             }
             m_sound.fn_801D455C();
 
@@ -673,8 +673,8 @@ void Coaster::OnCommand(CharCommand &command) {
             UnkResourceRecord_80208848 *record = fn_80208848(resource, 0);
 
             if (record != 0) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), record->field_0x8,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(record->field_0x8, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             }
 
             record = fn_80208848(resource, 2);

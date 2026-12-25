@@ -12,7 +12,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_804157E8_motion_range.h"
@@ -296,8 +296,8 @@ bool HeavyDog0410ModeCtrlUnit_WAIT::Update(float arg) {
     } else {
         m_heavyDog0410Param->field_0x14 = 4; /* mode 4: ESCAPE */
     }
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7D3F,
-                &m_heavyDog0410Param->m_charInfo->m_position, 0, 1);
+    AudioManager::Instance()->Play(0x7D3F, &m_heavyDog0410Param->m_charInfo->m_position, 0,
+                                   SE_OPTION_POSITION);
     return false;
 }
 

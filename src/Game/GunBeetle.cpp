@@ -10,7 +10,7 @@
 #include "Game/UnkResource_80012700.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_80209B58.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/TaskManager.h"
 
@@ -145,8 +145,7 @@ void UnkGunBeetleWeapon_80194C84::Update(float dt) {
                 UnkParams_80145B58 params(fn_800496F8(s_matrix), lbl_805E07A0, m_sparkTime, false);
                 params.field_0x0 = fn_800496F8(s_matrix);
                 fn_80209B58(TaskManager::Instance()->GetTaskRoot(14), 0, &params);
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6037,
-                            &params.field_0x0, 0, 1);
+                AudioManager::Instance()->Play(0x6037, &params.field_0x0, 0, SE_OPTION_POSITION);
             }
         }
         break;

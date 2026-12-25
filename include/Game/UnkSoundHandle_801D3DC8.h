@@ -44,8 +44,8 @@ class UnkSoundHandle_801D3DC8 {
     /* 0x00 */ void *field_0x0;
     /* 0x04 */ u16 field_0x4; /* the sound id */
     /* 0x06 */ u16 field_0x6; /* the serial number that fn_801D41F8 gives the stored copy */
-    /* 0x08 */ u16 field_0x8; /* passed to fn_801D53C4 as arg4 */
-    /* 0x0A */ s8 field_0xA;  /* passed to fn_801D53C4 as arg5 */
+    /* 0x08 */ u16 field_0x8; /* the options for AudioManager::Play (SEOption) */
+    /* 0x0A */ s8 field_0xA;  /* the volume for AudioManager::Play */
     /* Bit 0x1: the sound has a position; bit 0x4: the position is field_0x18's pointee, otherwise
      * the copy in field_0xC (from fn_801D42B0's use of them). */
     /* 0x0B */ u8 field_0xB;
@@ -58,16 +58,15 @@ CHECK_SIZEOF(UnkSoundHandle_801D3DC8, 0x1C);
  * stores nothing for the id 0xFFFF. Otherwise it fills a default-constructed handle with owner and
  * id, sets the bits given below, stores a copy in the sound list (UnkSoundList_801D3CC8::
  * fn_801D41F8, which gives the copy the next serial number) and returns that copy. Every frame,
- * AudioLoopManagerTask's Update passes each stored handle to fn_801D53C4 until fn_801D455C removes
- * it, which it does only for a handle whose owner is not null (owner is not checked here, so a
- * handle stored with a null owner is never removed by it).
- * position is used in two ways. fn_801D3E58 dereferences it at once to copy the vector, without
- * a null check, so it must not be null there. fn_801D3DC8 and fn_801D3C38 only store the borrowed
- * pointer, which Update passes on every frame while the handle is stored; every use of it reached
- * from fn_801D53C4 tests it for null first (USA (GUPE8P) 0x801D5C4C, 0x801D9584, 0x801D96A8) and
- * none keeps it, so null is allowed, but a non-null pointer must stay valid while the handle is
- * stored. Storing the copy can abort on allocation failure (see fn_801D41F8). The parameter names
- * are inferred. */
+ * AudioLoopManagerTask's Update passes each stored handle to AudioManager::Play until fn_801D455C
+ * removes it, which it does only for a handle whose owner is not null (owner is not checked here,
+ * so a handle stored with a null owner is never removed by it). position is used in two ways.
+ * fn_801D3E58 dereferences it at once to copy the vector, without a null check, so it must not be
+ * null there. fn_801D3DC8 and fn_801D3C38 only store the borrowed pointer, which Update passes on
+ * every frame while the handle is stored; every use of it reached from AudioManager::Play tests it
+ * for null first (USA (GUPE8P) 0x801D5C4C, 0x801D9584, 0x801D96A8) and none keeps it, so null is
+ * allowed, but a non-null pointer must stay valid while the handle is stored. Storing the copy can
+ * abort on allocation failure (see fn_801D41F8). The parameter names are inferred. */
 extern "C" {
 /* Keeps the borrowed position pointer (field_0x18) and sets bits 0x3 of field_0x8 and 0x5 of
  * field_0xB. */

@@ -21,7 +21,7 @@
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkResult_80051B58.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleTask.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -223,8 +223,7 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     m_gunTarget->PlayRefExternal(0x1F6);
 
     m_effect = fn_8015D794(&m_position, 0xCC);
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7637, &m_gunInfo->m_position, 0,
-                1);
+    AudioManager::Instance()->Play(0x7637, &m_gunInfo->m_position, 0, SE_OPTION_POSITION);
 }
 
 void GunLift::SendStartJump() {
@@ -306,8 +305,8 @@ void GunLift::Update(float dt) {
             m_speed = 0.0f;
 
             if (m_liftFlags.Test(3)) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7636,
-                            &m_turretInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x7636, &m_turretInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
                 m_moveSound.fn_801D455C();
                 m_accelerateSound.fn_801D455C();
                 m_liftFlags.Reset(3);
@@ -315,8 +314,8 @@ void GunLift::Update(float dt) {
         } else {
             if (!m_liftFlags.Test(3)) {
                 m_moveSound = fn_801D3DC8(0x7635, &m_liftInfo->m_position, this);
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7636,
-                            &m_turretInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x7636, &m_turretInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
                 m_liftFlags.Set(3);
             }
 
@@ -340,8 +339,9 @@ void GunLift::Update(float dt) {
                         if (eventId == 0x5001) {
                             u32 *sound = static_cast<u32 *>(payload);
 
-                            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
-                                        static_cast<u16>(*sound), &m_gunInfo->m_position, 0, 1);
+                            AudioManager::Instance()->Play(static_cast<u16>(*sound),
+                                                           &m_gunInfo->m_position, 0,
+                                                           SE_OPTION_POSITION);
                         }
                         control = 0;
                     }
@@ -386,7 +386,7 @@ void GunLift::Update(float dt) {
             if (m_shotTimer < 0.0f) {
                 fn_80051C34(0x1C, params);
                 m_gunTarget->Play(0x1F7);
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x200B, &muzzle, 0, 1);
+                AudioManager::Instance()->Play(0x200B, &muzzle, 0, SE_OPTION_POSITION);
                 m_shotTimer = 0.0625f;
                 fn_8034DB60(m_shotObject);
                 m_shotObject = fn_8034DF48(2, -2);

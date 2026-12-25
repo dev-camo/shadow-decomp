@@ -8,7 +8,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -83,11 +83,11 @@ void SuctionPillar::UpdateBody(float dt) {
                 m_rise = s_riseLimit;
                 m_state = 2;
                 fn_8034DB60(m_commandObject);
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x793F,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x793F, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
             } else {
-                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x793E,
-                            &m_charInfo->m_position, this, 3, 0, 2);
+                AudioManager::Instance()->Play(0x793E, &m_charInfo->m_position, this,
+                                               SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
             }
 
             Vector3 offset(0.0f, 0.0f, m_rise);

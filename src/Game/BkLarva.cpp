@@ -30,7 +30,7 @@
 #include "Game/Singleton.h"
 #include "Game/TBlockManage.h"
 #include "Game/EnemyRender.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/Target.h"
 #include "Game/Task.h"
 #include "Game/SetAdapter.h"
@@ -307,8 +307,8 @@ void BkLarva::Update(float dt) {
             RwMatrix *modelling = &field_0x44.fn_801A3750()->modelling;
             if (modelling != 0) {
                 Matrix34 matrix = fn_800635A4(modelling);
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6009,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x6009, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
                 fn_801A1ED8(&matrix, 0x78);
             }
             Finish();
@@ -454,11 +454,9 @@ void BkLarva::fn_8018A41C(SonicteamUSA::System::CharaColli::AttackCallbackParam 
     m_charInfo->field_0x18 = velocity;
     m_charInfo->m_rotation.y = std::atan2(param.field_0x34.x, param.field_0x34.z);
     if (static_cast<int>(2.0f * fn_8040EE90()) != 0) {
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6004, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x6004, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
     } else {
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6005, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x6005, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
     }
     fn_801A1F54(&param.field_0x18, &param.field_0x24, 0x6C);
     unsigned int flags = 1;

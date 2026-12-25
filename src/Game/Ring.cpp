@@ -26,7 +26,7 @@
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/CLIGHT.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_80238A78.h"
@@ -88,13 +88,13 @@ void UnkRingElement_8011464C::Suspend(float time) {
     }
 }
 
-/* The callback that fn_8015B004 calls for each hit whose collision object and character info
- * still exist and whose character info's fn_80078B2C returns true. For a character info whose
- * fn_80078B34 also returns true, and only when a context was passed, it requests an item for the
- * character info (fn_8015F6EC with 0, 1 and 0, which sends a new command to its handler, a null
- * one when the allocation fails), passes it to fn_8020642C with 0 and tries to play sound 0xE00B
- * (fn_801D5300), unless m_ghost is set or m_hit is already set (an earlier call for the same
- * probe got there first); then it sets m_hit. arg is the hit context that IsTouched passes. */
+/* The callback that fn_8015B004 calls for each hit whose collision object and character info still
+ * exist and whose character info's fn_80078B2C returns true. For a character info whose fn_80078B34
+ * also returns true, and only when a context was passed, it requests an item for the character info
+ * (fn_8015F6EC with 0, 1 and 0, which sends a new command to its handler, a null one when the
+ * allocation fails), passes it to fn_8020642C with 0 and tries to play sound 0xE00B
+ * (AudioManager::PlayRing), unless m_ghost is set or m_hit is already set (an earlier call for the
+ * same probe got there first); then it sets m_hit. arg is the hit context that IsTouched passes. */
 static void fn_8011445C(boost::shared_ptr<CharInfo> hit, void *arg) {
     UnkRingHitContext_80113AE8 *context = static_cast<UnkRingHitContext_80113AE8 *>(arg);
 
@@ -102,7 +102,7 @@ static void fn_8011445C(boost::shared_ptr<CharInfo> hit, void *arg) {
         if (!context->m_ghost && !context->m_hit) {
             fn_8015F6EC(hit, 0, 1, 0);
             fn_8020642C(hit, 0);
-            fn_801D5300(UnkSoundManagerSingleton_80053164::Instance());
+            AudioManager::Instance()->PlayRing();
         }
 
         context->m_hit = true;

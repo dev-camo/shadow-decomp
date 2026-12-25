@@ -33,16 +33,16 @@ class AirBolt : public WeaponLockonBase {
      * its weak_ptr. Requires m_muzzleMatrices to be non-null with at least 7 entries. */
     virtual void Update(float dt);
     /* Plays lock-on sound 0x2020 (requires a live sound manager from
-     * UnkSoundManagerSingleton_80053164::Instance()). */
+     * AudioManager::Instance()). */
     virtual void fn_80276BB4();
     /* Fires a shot from m_muzzleMatrices[frameIndex] via lbl_8051DD8C.create, plays shot sound
      * 0x201E at that matrix's translation via fn_802CCDDC, calls fn_8005F878(1), and returns 0.25f.
      * Requires m_muzzleMatrices to be non-null with frameIndex in bounds, lbl_8051DD8C.create to be
-     * non-null, and a live sound manager from UnkSoundManagerSingleton_80053164::Instance(). */
+     * non-null, and a live sound manager from AudioManager::Instance(). */
     virtual float fn_80276BE4(const boost::shared_ptr<LockonTarget> &target, int frameIndex);
 
     /* Plays shot sound 0x201E at matrix's translation (requires non-null matrix and a live sound
-     * manager from UnkSoundManagerSingleton_80053164::Instance()). */
+     * manager from AudioManager::Instance()). */
     void fn_802CCDDC(Matrix34 *matrix);
 
     /* Allocates a new AirBolt and returns it wrapped in a shared_ptr<WeaponLockonBase> (name

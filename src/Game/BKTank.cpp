@@ -32,7 +32,7 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_804157E8_motion_control.h"
@@ -297,8 +297,8 @@ void SetBKTank::Update(float dt) {
                 stopped.reset();
             }
         }
-        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x714F, &m_charInfo->m_position,
-                    this, 3, 0, 5);
+        AudioManager::Instance()->Play(0x714F, &m_charInfo->m_position, this,
+                                       SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
     } else {
         if (m_stationary) {
             if (m_effects[0].expired()) {
@@ -311,11 +311,10 @@ void SetBKTank::Update(float dt) {
                 stopped->ClearFlags(Effect::System::ELEMENT_ACTIVE);
                 stopped.reset();
             }
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7160,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7160, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
-        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x714D, &m_charInfo->m_position,
-                    this, 3, 0, 5);
+        AudioManager::Instance()->Play(0x714D, &m_charInfo->m_position, this,
+                                       SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
     }
     m_stationary = stationary;
 
@@ -390,16 +389,13 @@ void SetBKTank::OnAttack(AttackCallbackParam &param) {
             m_effects[3] = fn_80168C48(&param.field_0x18, &param.field_0x24, 0x71);
             /* The effect manager is fetched and not used. */
             Effect::PJS::EffectManagerPJS::Instance();
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7150,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7150, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else if (50.0f < m_health) {
             m_effects[4] = fn_80168C48(&param.field_0x18, &param.field_0x24, 0x64);
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7150,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7150, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else {
             m_effects[6] = fn_80168C48(&param.field_0x18, &param.field_0x24, 0x7F);
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7152,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7152, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
 
         if (!field_0xA8) {
@@ -426,8 +422,7 @@ void SetBKTank::OnAttack(AttackCallbackParam &param) {
                 effect.reset();
             }
             m_effects[5] = fn_80168A50(GetNodeMatrix(), 0x13);
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7151,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7151, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
 
         if (m_health > 0.0f) {
@@ -454,8 +449,7 @@ void SetBKTank::StartCrashEffect() {
             fn_8015D93C(&parameters);
         }
     }
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7153, &m_charInfo->m_position, 0,
-                1);
+    AudioManager::Instance()->Play(0x7153, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 }
 
 void SetBKTank::SetStage(int stage) {

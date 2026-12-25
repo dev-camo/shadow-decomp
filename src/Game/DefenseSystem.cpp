@@ -23,7 +23,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_8040_vector_types.h"
@@ -144,8 +144,7 @@ void DefenseSystem::UpdateBody(float dt) {
         }
 
         fn_802B4510(m_object2.get(), 0);
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7732, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7732, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         fn_800C9B04(m_owner);
         ChangeState(m_setState->m_state, DefenseSystemSetState::STATE_DESTROYED);
         m_attackFlags.Reset(1);
@@ -164,8 +163,7 @@ void DefenseSystem::UpdateBody(float dt) {
         effect.field_0x54 = 1;
         fn_8015D93C(&effect);
 
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7732, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7732, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         ChangeState(m_setState->m_state, DefenseSystemSetState::STATE_DAMAGED);
         m_attackFlags.Reset(0);
     }
@@ -326,8 +324,7 @@ void DefenseSystem::OnAttack(AttackCallbackParam &param) {
     }
 
     if (param.field_0x50 >= 1.0f) {
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7731, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7731, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
     }
 }
 

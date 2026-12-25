@@ -1,7 +1,7 @@
 #ifndef GAME_UNKSOUNDMANAGERUSER_H
 #define GAME_UNKSOUNDMANAGERUSER_H
 
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "layout_check.h"
 
 /* Matching workaround: this class stands for an original header that is not identified. The .bss of
@@ -16,8 +16,8 @@
  * their headers. The class and its method are inferred. Revisit when the header is found. */
 class UnkSoundManagerUser {
   public:
-    static UnkSoundManager_80053164 *GetSoundManager() {
-        return UnkSoundManagerSingleton_80053164::Instance();
+    static AudioManager *GetSoundManager() {
+        return AudioManager::Instance();
     }
 };
 CHECK_SIZEOF(UnkSoundManagerUser, 0x1);

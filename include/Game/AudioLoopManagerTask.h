@@ -5,7 +5,7 @@
 #include "layout_check.h"
 
 /* AudioLoopManagerTask (class name from RTTI): the task whose Update passes every handle stored in
- * UnkSoundList_801D3CC8 to fn_801D53C4 each frame (UnkSoundList_801D3CC8::fn_801D42B0). */
+ * UnkSoundList_801D3CC8 to AudioManager::Play each frame (UnkSoundList_801D3CC8::fn_801D42B0). */
 class AudioLoopManagerTask : public Task {
   public:
     AudioLoopManagerTask(Task *parent);

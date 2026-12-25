@@ -19,7 +19,7 @@
 #include "Game/UnkFileManager_800371D8.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80043C58.h"
 #include <cstdio>
 
@@ -105,15 +105,13 @@ bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float prev
                 fn_80173C70(entries[i].field_0x8);
             }
             if (entries[i].field_0xC >= 0) {
-                fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), entries[i].field_0xC, -1,
-                            -1);
+                AudioManager::Instance()->PlaySerif(entries[i].field_0xC, -1, -1);
             }
             if (entries[i].field_0x10 >= 0) {
-                fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), entries[i].field_0x10, 0,
-                            0);
+                AudioManager::Instance()->Play(entries[i].field_0x10, 0, 0);
             }
             if (entries[i].field_0x14[0] != 0) {
-                fn_801D5138(UnkSoundManagerSingleton_80053164::Instance(), entries[i].field_0x14);
+                AudioManager::Instance()->PlayJingle(entries[i].field_0x14);
             }
             if (entries[i].field_0x34 > 0) {
                 if (UnkObject_801723E0::Instance()->GetManager() != 0) {

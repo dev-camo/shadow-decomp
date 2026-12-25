@@ -8,7 +8,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/Render.h"
 #include "Game/TCsdSystem.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -150,7 +150,7 @@ void GiGameOver::Update(float dt) {
             scene->Resume();
             if (m_yes) {
                 if (!lbl_8057D6A0.field_0xA8.field_0xA) {
-                    fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), 0x2A, -1, -1);
+                    AudioManager::Instance()->PlaySerif(0x2A, -1, -1);
                     if (lbl_8057D6A0.field_0x58.language == LANGUAGE_JAPANESE) {
                         m_wait = 3.29f;
                     } else {

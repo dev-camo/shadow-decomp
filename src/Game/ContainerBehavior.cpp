@@ -7,7 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/TBlockManage.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8040_vector_types.h"
@@ -79,8 +79,7 @@ void ContainerBehavior::Update() {
             m_state.m_position.y = m_state.field_0x1C;
             if ((m_flags & 1) == 0) {
                 m_flags |= 1;
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x1003,
-                            &m_state.m_position, 0, 1);
+                AudioManager::Instance()->Play(0x1003, &m_state.m_position, 0, SE_OPTION_POSITION);
             }
         }
     }

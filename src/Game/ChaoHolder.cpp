@@ -22,7 +22,7 @@
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/UnkWorld_80021B08.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_random.h"
 #include "Game/fn_8000A950_near_zero.h"
@@ -178,7 +178,7 @@ class ChaoHolder : public Gadget {
 CHECK_SIZEOF(ChaoHolder, 0x48);
 
 /* The two sounds that a walking Chao plays at random intervals (ids as passed to
- * fn_801D54F4). */
+ * AudioManager::Play). */
 static const u16 s_idleSounds[2] = {0x7447, 0x745D};
 
 Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
@@ -247,8 +247,8 @@ void Chao::Update(float dt) {
                 if (m_state != 1 && m_state != 2) {
                     SetMotion(&m_entry->motions[1], false);
                     m_state = 1;
-                    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x745E,
-                                &m_charInfo->m_position, 0, 1);
+                    AudioManager::Instance()->Play(0x745E, &m_charInfo->m_position, 0,
+                                                   SE_OPTION_POSITION);
 
                     if (!m_data->m_flags.Test(0)) {
                         m_data->m_flags.Set(0);
@@ -278,8 +278,8 @@ void Chao::Update(float dt) {
             } else if (m_state == 0) {
                 SetMotion(&m_entry->motions[1], true);
                 m_state = 1;
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x745E,
-                            &m_charInfo->m_position, 0, 1);
+                AudioManager::Instance()->Play(0x745E, &m_charInfo->m_position, 0,
+                                               SE_OPTION_POSITION);
 
                 if (!m_data->m_flags.Test(0)) {
                     m_data->m_flags.Set(0);
@@ -299,8 +299,7 @@ void Chao::Update(float dt) {
         if (m_timer < 0.0f) {
             u16 sound = s_idleSounds[fn_8040EA90(2)];
 
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), sound,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(sound, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             m_timer = fn_8040EC80(6.0f, 12.0f);
         }
         break;
@@ -471,8 +470,7 @@ void Chao::OnAttack(SonicteamUSA::System::CharaColli::AttackCallbackParam &param
                 }
             }
 
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7448,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7448, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             m_data->m_flags.Set(1);
         }
     } else {

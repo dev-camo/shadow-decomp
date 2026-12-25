@@ -39,7 +39,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkParams_80051D10.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
@@ -527,7 +527,7 @@ static const int s_shotFrames[6] = {0x13BB, 0x13C5, 0x13BC, 0x13C6, 0x13BD, 0x13
  * other kind the owner is what fn_800B75DC returns for m_player and the target is the boss's own
  * Target. Nothing is fired when the owner or the target has expired, or when the LockonTarget
  * allocation fails; a fired shot also passes 0x201E to field_0xFC's fn_80336B58 (without a test)
- * and sound 0x201D to fn_801D560C. */
+ * and sound 0x201D to AudioManager::Play. */
 void EggLastMech::fn_802FADB4(int kind, int index) {
     boost::weak_ptr<CharInfo> owner;
     boost::weak_ptr<Target> target;
@@ -562,7 +562,7 @@ void EggLastMech::fn_802FADB4(int kind, int index) {
                                       lbl_805E07A0);
             lbl_8051DDDC.create(&params);
             field_0xFC->fn_80336B58(0x201E);
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x201D, 0, 0);
+            AudioManager::Instance()->Play(0x201D, 0, 0);
         }
     }
 }
@@ -579,7 +579,7 @@ void EggLastMech::fn_802FACE8(int arg) {
     UnkParams_80145B58 params(position, offset, 10.0f, true);
     params.field_0x1C = 20.0f;
     fn_80209B58(TaskManager::Instance()->GetTaskRoot(14), 2, &params);
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x6037, &position, 0, 1);
+    AudioManager::Instance()->Play(0x6037, &position, 0, SE_OPTION_POSITION);
 }
 
 /* Whether the squared lengths of field_0x18 and field_0x24 are both below 0.0001. The conditional

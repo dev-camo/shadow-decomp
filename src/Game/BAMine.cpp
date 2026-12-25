@@ -17,7 +17,7 @@
 #include "Game/CommonBomb.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8033F0F8.h"
 #include "Game/fn_8040_vector_types.h"
@@ -89,8 +89,7 @@ void BAMine::UpdateBody(float dt) {
 
     case STATE_EXPLODE:
         fn_801DD0BC(&m_charInfo->m_position, 1, 7, 1.0f);
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7934, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x7934, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         fn_8015A794(this);
         Finish();
         break;
@@ -159,8 +158,7 @@ void BAMine::UpdateMove(float dt) {
         }
 
         if (m_moveFlags.Test(MOVE_PLAY_SOUND)) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7933,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7933, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             m_moveFlags.Reset(MOVE_PLAY_SOUND);
         }
     }

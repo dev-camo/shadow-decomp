@@ -33,11 +33,11 @@ class UnkReverb_801F1E24 {
 };
 CHECK_SIZEOF(UnkReverb_801F1E24, 0x3);
 
-/* AudioGCN (class name from RTTI, base IAudio): the sound back end that fn_801D6858 creates with new
- * (0x2C bytes). It drives the sound library through eight of its sequence players. The functions
- * that take a player and a channel treat players 3 to 7 as whole sequences, which they control
- * through the library's player functions, and players 0 to 2 as sixteen MIDI channels each, to
- * which they send MIDI messages (see Game/AudioGCN.cpp). The member names are inferred. */
+/* AudioGCN (class name from RTTI, base IAudio): the sound back end that AudioManager::Initialize
+ * creates with new (0x2C bytes). It drives the sound library through eight of its sequence players.
+ * The functions that take a player and a channel treat players 3 to 7 as whole sequences, which
+ * they control through the library's player functions, and players 0 to 2 as sixteen MIDI channels
+ * each, to which they send MIDI messages (see Game/AudioGCN.cpp). The member names are inferred. */
 class AudioGCN : public IAudio {
   public:
     AudioGCN();

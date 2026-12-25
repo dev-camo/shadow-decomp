@@ -70,10 +70,10 @@ class SetEscapePlane : public PathObject {
      *   200, or is 0 or less, and enter the next state; the first three also pass 0x4F2, 0x4F3 or
      *   0x4F4 and fn_801FAAC4's result to UnkManager_80109D64::EntryMessage unless that result is
      *   -1.
-     * - STATE_DEFEATED sets m_timer to 4; once STATE_COUNTDOWN has counted it down to 0 or less,
-     *   it sets FLAG_FINISHED and enters STATE_FINISHED.
-     * Last, while FLAG_STAGE_SOUND is set, it passes sound 0x7834 to fn_801D53C4 at the character
-     * info's position with itself as owner. */
+     * - STATE_DEFEATED sets m_timer to 4; once STATE_COUNTDOWN has counted it down to 0 or less, it
+     *   sets FLAG_FINISHED and enters STATE_FINISHED.
+     * Last, while FLAG_STAGE_SOUND is set, it passes sound 0x7834 to AudioManager::Play at the
+     * character info's position with itself as owner. */
     virtual void Update(float dt);
     /* Builds the character info and both models, requests the attachment of the character info to
      * the first model's part 0 (fn_80161FC8) without testing the result (nothing is attached when

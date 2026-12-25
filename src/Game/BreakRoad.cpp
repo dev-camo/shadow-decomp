@@ -11,7 +11,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_804157E8_motion_control.h"
 #include "Game/fn_8040_vector_types.h"
@@ -77,7 +77,7 @@ void BreakRoad::UpdateBody(float dt) {
         m_model->fn_8015FA78(fn_80169D00, &weakTarget);
         m_target->Play(-1);
         m_state = 2;
-        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7154, 0, 0);
+        AudioManager::Instance()->Play(0x7154, 0, 0);
         break;
     }
 

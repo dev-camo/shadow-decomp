@@ -2,19 +2,16 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
  */
 #include "Game/fn_80305AD8.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/Vibration.h"
 #include <dolphin/os.h>
 #include <dolphin/types.h>
 #include "layout_check.h"
 
 extern "C" {
-/* When mode differs from self->mode, stores mode in self->mode, passes OS_SOUND_MODE_MONO to
- * OSSetSoundMode only when mode == 1 (and OS_SOUND_MODE_STEREO for any other value), and forwards
- * the original stored mode value to fn_801D4D0C(UnkSoundManagerSingleton_80053164::Instance(),
- * self->mode). Requires a non-null self, and on the change path requires a live sound manager from
- * UnkSoundManagerSingleton_80053164::Instance() (fn_801D4D0C dereferences the manager without a
- * null check; behaviour inferred). */
+/* When mode differs from self->mode, stores it there, sets the console's sound mode
+ * (OS_SOUND_MODE_MONO for mode 1, OS_SOUND_MODE_STEREO for any other value) and passes mode on to
+ * AudioManager::ChangeSoundMode (behaviour inferred). */
 void fn_80305B88(UnkSoundModeOption_80305B34 *self, s32 mode) {
     if (mode != self->mode) {
         self->mode = mode;
@@ -23,7 +20,7 @@ void fn_80305B88(UnkSoundModeOption_80305B34 *self, s32 mode) {
         } else {
             OSSetSoundMode(OS_SOUND_MODE_STEREO);
         }
-        fn_801D4D0C(UnkSoundManagerSingleton_80053164::Instance(), self->mode);
+        AudioManager::Instance()->ChangeSoundMode(self->mode);
     }
 }
 

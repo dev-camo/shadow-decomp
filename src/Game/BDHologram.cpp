@@ -1,11 +1,11 @@
 /* BDHologram::BDHologram (class name from RTTI): a gadget, in the namespace BDHologram, that shows
  * the BDHOLOGRAM.BIN model at the owner's position. While the camera is farther from the gadget
  * than the parameter "distance" (compared on the ground plane), it requests a sound at the gadget
- * each frame (fn_801D53C4 reuses the sound it finds for this gadget, if any); once the camera is
- * within that distance, it drops its target object (m_target), plays the voice that the parameter
- * "voice id" selects and another sound, and goes quiet (behaviour inferred). File name inferred
- * from the class. Method names marked "(name inferred)" are not original. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first). */
+ * each frame (AudioManager::Play reuses the sound it finds for this gadget, if any); once the
+ * camera is within that distance, it drops its target object (m_target), plays the voice that the
+ * parameter "voice id" selects and another sound, and goes quiet (behaviour inferred). File name
+ * inferred from the class. Method names marked "(name inferred)" are not original. Definitions are
+ * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
@@ -14,7 +14,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/UnkManager_80109D64.h"
@@ -122,11 +122,10 @@ void BDHologram::UpdateBody(float dt) {
             if (arg2 != -1) {
                 UnkManager_80109D64::Instance()->EntryMessage(m_params.voiceId, arg2, 0, 0);
             }
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7941,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x7941, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else {
-            fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7940,
-                        &m_charInfo->m_position, this, 3, 0, 2);
+            AudioManager::Instance()->Play(0x7940, &m_charInfo->m_position, this,
+                                           SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
         }
         break;
     }

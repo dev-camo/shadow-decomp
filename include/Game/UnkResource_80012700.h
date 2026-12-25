@@ -15,7 +15,7 @@
 struct UnkResourceRecord_80208848 {
     /* 0x0 */ const char *name;
     /* 0x4 */ s32 id;
-    /* 0x8 */ u32 field_0x8; /* ThreatObj passes it to fn_801D54F4 as a 16-bit value */
+    /* 0x8 */ u32 field_0x8; /* ThreatObj passes it to AudioManager::Play as a 16-bit value */
     /* 0x0C */ u8 field_0xC[4];
     /* 0x10 */ float field_0x10;
     /* 0x14 */ float field_0x14;

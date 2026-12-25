@@ -9,7 +9,7 @@
 #include "Game/fn_801D3838.h"
 #include "Game/ActStageController.h"
 #include "Game/UnkGlobal_8057D6A0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 
 /* The jingles by index, each with a "_j" and an "_e" file name; the last three have one file for
  * both (name inferred). */
@@ -36,9 +36,9 @@ void fn_801D3888(int index) {
         file = s_jingleFiles[index][1];
     }
     if (index == 3 || index == 4) {
-        fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(), file);
+        AudioManager::Instance()->PlayBGM(file);
     } else {
-        fn_801D5138(UnkSoundManagerSingleton_80053164::Instance(), file);
+        AudioManager::Instance()->PlayJingle(file);
     }
 }
 
@@ -50,7 +50,7 @@ void fn_801D3838(int index) {
     if (index == 3 || index == 4) {
         fn_801D3950();
     } else {
-        fn_801D5118(UnkSoundManagerSingleton_80053164::Instance());
+        AudioManager::Instance()->StopJingle();
     }
 }
 }

@@ -13,7 +13,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/fn_80015B60.h"
 #include "Game/fn_80027D5C.h"
@@ -397,8 +397,8 @@ void VehicleModel::Impl::HandleEvents(_stMtnPlayWork *control) {
         case 0x5003: {
             const int *index = static_cast<const int *>(payload);
             if (lbl_804F2458[*index].soundId >= 0) {
-                fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
-                            lbl_804F2458[*index].soundId, &m_owner->m_position, 0, 1);
+                AudioManager::Instance()->Play(lbl_804F2458[*index].soundId, &m_owner->m_position,
+                                               0, SE_OPTION_POSITION);
             }
             if (lbl_804F2458[*index].effectKind != -1 && !m_owner->fn_801B67C4().expired()) {
                 fn_8034DF48(lbl_804F2458[*index].effectKind,
@@ -409,8 +409,8 @@ void VehicleModel::Impl::HandleEvents(_stMtnPlayWork *control) {
         case 0xD004: {
             const int *index = static_cast<const int *>(payload);
             if (lbl_804F2458[*index].soundId >= 0) {
-                fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(),
-                            lbl_804F2458[*index].soundId, 0, soundOwner, 2, 0, 5);
+                AudioManager::Instance()->Play(lbl_804F2458[*index].soundId, 0, soundOwner,
+                                               SE_OPTION_RENEW, 0, 5);
             }
             break;
         }

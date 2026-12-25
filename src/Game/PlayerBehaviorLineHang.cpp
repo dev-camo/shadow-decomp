@@ -12,7 +12,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8000A950_near_zero.h"
 #include "Game/fn_802285A0.h"
 #include "Game/fn_8040_vector_types.h"
@@ -248,8 +248,7 @@ void LineHang::fn_8008AD14(float dt) {
                 m_player->field_0x230->fn_800AA7B8(-1.0f);
                 m_flags.Reset(1);
                 if (!m_flags.Test(0)) {
-                    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x3007, 0, this, 2,
-                                0, 5);
+                    AudioManager::Instance()->Play(0x3007, 0, this, SE_OPTION_RENEW, 0, 5);
                 }
             }
         }

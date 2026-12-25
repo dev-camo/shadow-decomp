@@ -25,7 +25,7 @@
 #include "Game/UnkEffectParams_8015F0B8.h"
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_8006_resource_list.h"
@@ -237,8 +237,7 @@ void Meteors::Update(float dt) {
         fn_8015D93C(&parameters);
 
         fn_801DD0BC(&m_charInfo->m_position, 1, 7, 3.0f);
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x772F, &m_charInfo->m_position,
-                    0, 1);
+        AudioManager::Instance()->Play(0x772F, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
         m_task->Finish();
         m_state = 2;

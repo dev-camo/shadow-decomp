@@ -8,7 +8,7 @@
 #include "Game/UnkManager_801D3140.h"
 #include "Game/UnkObject_800B74B4.h"
 #include "Game/UnkObject_800BB74C.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_803560C8.h"
 #include "boost/shared_ptr.hpp"
 #include "Game/StageMovie.h"
@@ -46,7 +46,7 @@ bool Phase::Impl::UnkSlot1() {
     if (m_stage.get() != 0 && m_stage->UnkSlot1() == 1) {
         if (fn_80044E10() == UnkManager_80044254::STATE_CLEAR && !m_isCancelling &&
             fn_80356260(2, 4)) {
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE004, 0, 0);
+            AudioManager::Instance()->Play(0xE004, 0, 0);
             m_stage->UnkSlot2();
             m_isCancelling = true;
         }

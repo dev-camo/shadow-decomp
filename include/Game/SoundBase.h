@@ -25,9 +25,9 @@ struct UnkSoundEntry_805020F8 {
     /* 0x0C */ int field_0xC;
     /* The sound id; no sound is started when it is negative. */
     /* 0x10 */ s32 field_0x10;
-    /* Passed to fn_801D51A0 at 0x802DBBE0 when it is not negative. The two ids are s32 and not int
-     * like the value above: this one is read again after its test (USA (GUPE8P) 0x802DBC68), while
-     * the compiler reuses an int that it has just tested. */
+    /* Passed to AudioManager::PlaySerif at 0x802DBBE0 when it is not negative. The two ids are s32
+     * and not int like the value above: this one is read again after its test (USA (GUPE8P)
+     * 0x802DBC68), while the compiler reuses an int that it has just tested. */
     /* 0x14 */ s32 field_0x14;
 };
 CHECK_SIZEOF(UnkSoundEntry_805020F8, 0x18);
@@ -84,10 +84,10 @@ class SoundBase : public Task {
      * are inferred: no caller reads r3). */
     void fn_802DBD1C(const UnkSoundTable_805F8F90 *table, int index);
     void fn_802DBD4C(const UnkSoundTable_805F8F90 *table, int index, int idOffset);
-    /* Plays entry when it is not null and used: its sound (fn_801D560C) when the sound id is not
-     * negative, the id being the entry's id plus idOffset, plus the counter modulo field_0xC when
-     * that is positive, all truncated to 16 bits; then, when field_0x14 is not negative, passes it
-     * to fn_801D51A0 (behaviour inferred from its body). */
+    /* Plays entry when it is not null and used: its sound (AudioManager::Play) when the sound id is
+     * not negative, the id being the entry's id plus idOffset, plus the counter modulo field_0xC
+     * when that is positive, all truncated to 16 bits; then, when field_0x14 is not negative,
+     * passes it to AudioManager::PlaySerif (behaviour inferred from its body). */
     void fn_802DBBE0(const UnkSoundEntry_805020F8 *entry, int idOffset);
 
     /* 0x28 */ boost::shared_ptr<PlayerBase> m_player;

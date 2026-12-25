@@ -7,7 +7,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MonsterControl.h"
 #include "Game/UnkCharInfoTable_800DDF20.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_804157E8_motion_control.h"
@@ -241,8 +241,8 @@ void Monster::UpdateBody(float dt) {
                     m_target->Play(*static_cast<int *>(payload));
                 } else if (eventId == 0x5001) {
                     u32 *sound = static_cast<u32 *>(payload);
-                    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(),
-                                static_cast<u16>(*sound), &m_charInfo->m_position, 0, 1);
+                    AudioManager::Instance()->Play(static_cast<u16>(*sound),
+                                                   &m_charInfo->m_position, 0, SE_OPTION_POSITION);
                 }
                 /* A null control continues with the same player's next event. */
                 control = 0;
@@ -316,8 +316,8 @@ void Monster::OnControl(int kind) {
             m_model->fn_8016271C();
             m_target->PlayRefExternal(1);
             UpdateModelMatrix();
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), s_actionSound,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(s_actionSound, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             m_started = 0;
             m_state = 1;
         }
@@ -326,15 +326,15 @@ void Monster::OnControl(int kind) {
     case 1: /* MISS */
         if (m_state == 2) {
             m_leadDistance -= s_missDistance;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), s_actionSound,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(s_actionSound, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
         break;
 
     case 2: /* END */
         m_target->fn_80166F88();
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), s_actionSound,
-                    &m_charInfo->m_position, 0, 1);
+        AudioManager::Instance()->Play(s_actionSound, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         Finish();
         break;
     }
@@ -353,8 +353,8 @@ void Monster::OnAttack(AttackCallbackParam &param) {
                 fn_8020642C(attacker, 0x30);
             }
 
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), s_actionSound,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(s_actionSound, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             Finish();
             return;
         }

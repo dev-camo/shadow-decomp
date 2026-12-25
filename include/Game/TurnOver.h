@@ -67,7 +67,7 @@ class TurnOverTask : public Gadget {
      *   to fn_80169AEC. Otherwise, when stMtnControlWorkFlag(motion, 0, 3, ST_MTN_FLAG_CTRL_READ)
      *   is nonzero, it enters STATE_WAITING and calls UnkSlot2(-1) the same way (without the
      *   fn_80169AEC call); in either case of that test it then passes the sound id of the motion's
-     *   event 0x5001 and the character info's position to fn_801D54F4 (which returns without
+     *   event 0x5001 and the character info's position to AudioManager::Play (which returns without
      *   playing for the id 0xFFFF) and passes the value of event 0x5000 to the target's Play (when
      *   there is a target), for each event that fn_80415A18 reports.
      * - STATE_WAITING: counts m_timer down (from the 2 seconds that the UseCommand set); once it
@@ -129,9 +129,9 @@ class TurnOverTask : public Gadget {
     void CreateProbe();
     /* Releases the handle target (name inferred). */
     void ReleaseProbe();
-    /* Requests a sound: looks up the record of m_resource named after the model (fn_801626D8)
-     * with "_liftup" (sound 0) or "_cancel" (sound 1) and, only when the record exists, passes the
-     * low 16 bits of its word at 0x8 to fn_801D560C (which returns without playing for the id
+    /* Requests a sound: looks up the record of m_resource named after the model (fn_801626D8) with
+     * "_liftup" (sound 0) or "_cancel" (sound 1) and, only when the record exists, passes the low
+     * 16 bits of its word at 0x8 to AudioManager::Play (which returns without playing for the id
      * 0xFFFF or when it gets no sound object); other values do nothing (name inferred). */
     void PlaySound(int sound);
 

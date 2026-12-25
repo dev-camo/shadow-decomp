@@ -98,7 +98,7 @@ int fn_802063BC(const boost::shared_ptr<CharInfo> &charInfo,
 void fn_80206354(UnkRecord_802062FC *record) {
     memset(record->field_0x8, 0, sizeof(record->field_0x8));
     record->field_0x5 = 1;
-    record->field_0x58 = 0;
+    record->keepBgm = false;
     record->field_0x59 = 0;
     record->field_0x5A = 0;
     record->field_0x5C = 5;
@@ -109,7 +109,7 @@ void fn_80206354(UnkRecord_802062FC *record) {
 void fn_802062FC(UnkRecord_802062FC *record) {
     memset(record->field_0x8, 0, sizeof(record->field_0x8));
     record->field_0x5 = 1;
-    record->field_0x58 = 0;
+    record->keepBgm = false;
     record->field_0x59 = 0;
     record->field_0x5A = 0;
     record->field_0x5C = 5;

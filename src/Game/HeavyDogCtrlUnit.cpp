@@ -43,7 +43,7 @@
 #include "Game/WeaponItem.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "boost/bind.hpp"
@@ -781,7 +781,8 @@ HeavyDogCtrlUnit_Barrier::~HeavyDogCtrlUnit_Barrier() {
 bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
     m_time += arg;
     m_radius = m_heavyDogParam->m_params.field_0x5C;
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7D36, &m_position, this, 3, 0, 3);
+    AudioManager::Instance()->Play(0x7D36, &m_position, this, SE_OPTION_POSITION | SE_OPTION_RENEW,
+                                   0, 3);
     switch (m_state) {
     case 0:
         if (m_time < 0.5f) {
@@ -844,7 +845,7 @@ HeavyDogCtrlUnit_CheckLauncherNum::~HeavyDogCtrlUnit_CheckLauncherNum() {}
  * update, and keeps the count. */
 bool HeavyDogCtrlUnit_CheckLauncherNum::Update(float arg) {
     if (m_count > m_heavyDogParam->field_0x140) {
-        fn_801D51A0(UnkSoundManagerSingleton_80053164::Instance(), m_soundId, 0, -1);
+        AudioManager::Instance()->PlaySerif(m_soundId, 0, -1);
     }
     m_count = m_heavyDogParam->field_0x140;
     return false;

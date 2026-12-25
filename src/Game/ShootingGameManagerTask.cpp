@@ -8,7 +8,7 @@
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80136B5C.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -24,7 +24,7 @@ void UnkShootingGameTable_8013D818::AddCount(int id, int delta) {
         m_entries[id].m_count += delta;
 
         if (delta <= 0) {
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x743C, 0, 0);
+            AudioManager::Instance()->Play(0x743C, 0, 0);
         }
     }
 }
@@ -42,7 +42,7 @@ void UnkShootingGameTable_8013D818::Start(int id) {
         m_entries[id].m_count = 0;
         m_entries[id].m_state = kShootingGameStarted;
         m_entries[id].m_flags.Clear();
-        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7436, 0, 0);
+        AudioManager::Instance()->Play(0x7436, 0, 0);
     }
 }
 

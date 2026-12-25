@@ -30,7 +30,7 @@
 #include "Game/TPjsEventActionFade.h"
 #include "Game/UnkManager_80014B90.h"
 #include "Game/UnkOwnerManager_800C9B84.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80015A7C.h"
 #include "Game/CameraRender.h"
 #include "Game/TBlockManage.h"
@@ -65,9 +65,9 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     s_holdsLastFrame = s_eventId < 950;
     fn_800A8D48(UnkManager_80074194::Instance());
     if (eventId == 8203) {
-        lbl_8057D6A0.field_0xCC.field_0x58 = 0;
+        lbl_8057D6A0.field_0xCC.keepBgm = false;
     }
-    fn_801D4C38(UnkSoundManagerSingleton_80053164::Instance(), -20);
+    AudioManager::Instance()->SetBGMVolume(-20);
     lbl_805EF948 = 1;
     switch (eventId) {
     case 7001:
@@ -86,9 +86,9 @@ TPjsEventActionManager::~TPjsEventActionManager() {
         ->fn_80328474();
     UnkObject_801723E0::Instance()->field_0x0 = 0;
     fn_801738E4();
-    if (!field_0x50 || !lbl_8057D6A0.field_0xCC.field_0x58) {
-        fn_801D522C(UnkSoundManagerSingleton_80053164::Instance());
-        fn_801D50D4(UnkSoundManagerSingleton_80053164::Instance());
+    if (!field_0x50 || !lbl_8057D6A0.field_0xCC.keepBgm) {
+        AudioManager::Instance()->StopBGM();
+        AudioManager::Instance()->StopSubBGM();
     }
     fn_800CB4A8(UnkOwnerManager_800C9B84::Instance());
     if (s_isHalfRate) {
@@ -98,7 +98,7 @@ TPjsEventActionManager::~TPjsEventActionManager() {
     lbl_8057D6A0.field_0xC.SetMaxFrameCount(3);
     s_keyIndex = -1;
     fn_8025D144(UnkManagerSingleton_80014B90::Instance(), this);
-    fn_801D4C18(UnkSoundManagerSingleton_80053164::Instance());
+    AudioManager::Instance()->ResetBGMVolume();
     lbl_805EF948 = 0;
     fn_80015344(false);
     if (lbl_8051CE88[0] != 0) {
@@ -212,11 +212,9 @@ void TPjsEventActionManager::Update(float) {
                 m_state = STATE_WAIT_FOR_SONG;
                 if (IsBattleEvent()) {
                     if (m_player == 0) {
-                        fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(),
-                                    "sng_Battle1.adx");
+                        AudioManager::Instance()->PlayBGM("sng_Battle1.adx");
                     } else {
-                        fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(),
-                                    "sng_Battle2.adx");
+                        AudioManager::Instance()->PlayBGM("sng_Battle2.adx");
                     }
                 } else {
                     if (lbl_8057D6A0.field_0x58.field_0x4 == 0) {
@@ -225,9 +223,9 @@ void TPjsEventActionManager::Update(float) {
                         sprintf(lbl_80580240, "sng_EV%04d_E.adx", s_eventId);
                     }
                     if (s_eventId == 8203) {
-                        fn_801D50F4(UnkSoundManagerSingleton_80053164::Instance(), lbl_80580240);
+                        AudioManager::Instance()->PlaySubBGM(lbl_80580240);
                     } else {
-                        fn_801D524C(UnkSoundManagerSingleton_80053164::Instance(), lbl_80580240);
+                        AudioManager::Instance()->PlayBGM(lbl_80580240);
                     }
                 }
             }
@@ -316,7 +314,7 @@ void TPjsEventActionManager::Update(float) {
                     case 8104:
                     case 8106:
                     case 8202:
-                        lbl_8057D6A0.field_0xCC.field_0x58 = 1;
+                        lbl_8057D6A0.field_0xCC.keepBgm = true;
                         break;
                     }
                 }

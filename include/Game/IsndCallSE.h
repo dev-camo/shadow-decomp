@@ -1,11 +1,10 @@
 #ifndef GAME_ISNDCALLSE_H
 #define GAME_ISNDCALLSE_H
 
+#include "Game/AudioTableUnit.h"
 #include "Game/fn_8040_vector_types.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
-
-struct SE_TABLE;
 
 /* The bits of IsndCallSE::m_flags (names inferred from the uses). Nothing in this game sets
  * SE_FLAG_CHANGE_VOLUME, SE_FLAG_CHANGE_PITCH and SE_FLAG_POSITION_AT_START, which Exec tests. */
@@ -106,17 +105,16 @@ class IsndCallSE {
     /* Stores handle unless it is negative, and clears the rest of the slot (m_bank and m_number to
      * -1). */
     void ResetParameter(s8 handle);
-    /* Clears the slot and leaves m_handle unset. The audio manager passes it to
-     * __construct_new_array as the element constructor of its 43 slots (fn_801D6858). */
+    /* Clears the slot and leaves m_handle unset. AudioManager::Initialize creates the 43 slots. */
     IsndCallSE();
     /* Empty (the copy at USA 0x801D681C in Game/AudioManagerTask.cpp). */
     ~IsndCallSE() {}
     /* Whether there is a record and it has flag set. Matching workaround: an inferred inline member
-     * (name inferred). fn_801D5288 builds the result as a byte before it tests it (USA (GUPE8P)
-     * 0x801D5298 to 0x801D52B4), and so does the PS2 release (SLUS-21261, 0x302BB0 to 0x302BD0).
-     * fn_801D54F4 still calls fn_801D5288 (0x801D5550 and 0x801D55C4), which the compiler would
-     * expand if it contained no call that could be expanded as well. Revisit when a release with a
-     * copy turns up. */
+     * (name inferred). AudioManager::GetOptionFromTable builds the result as a byte before it tests
+     * it (USA (GUPE8P) 0x801D5298 to 0x801D52B4), and so does the PS2 release (SLUS-21261, 0x302BB0
+     * to 0x302BD0). AudioManager::Play still calls AudioManager::GetOptionFromTable (0x801D5550 and
+     * 0x801D55C4), which the compiler would expand if it contained no call that could be expanded
+     * as well. Revisit when a release with a copy turns up. */
     bool HasEntryFlag(u8 flag) const {
         return m_entry != 0 && (m_entry->flags & flag) != 0;
     }
@@ -140,8 +138,8 @@ class IsndCallSE {
     /* 0x10 */ u16 m_playCount;  /* the frames since the first start */
     /* 0x12 */ u16 m_id;
     /* 0x14 */ u32 m_flags; /* IsndCallSEFlag */
-    /* The key that the caller gave, not a typed object: fn_801D5A64 compares it to find the sound
-     * that a caller already has. */
+    /* The key that the caller gave, not a typed object: AudioManager::GetAlreadyCall compares it to
+     * find the sound that a caller already has. */
     /* 0x18 */ const void *m_owner;
     /* 0x1C */ Vector3 m_position;
     /* 0x28 */ float m_range;    /* SE_TABLE's GetRange */

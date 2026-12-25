@@ -15,7 +15,7 @@
  * by ResetFromOwner. */
 struct SetSeLoopParams {
     /* "SEID": the sound that the gadget plays. The table allows values up to 0xFFFFF, but
-     * fn_801D53C4 receives only the low 16 bits. */
+     * AudioManager::Play receives only the low 16 bits. */
     /* 0x00 */ u32 seId;
     /* "TYPE": 0 "Type:FlatDamping" (the volume falls off with the distance from the range's
      * centre), 1 "Type:PanCtrl" (the sound plays at the gadget's position). */
@@ -40,17 +40,17 @@ CHECK_SIZEOF(SetSeLoopParams, 0x1C);
 /* SetSeLoop (class name from RTTI; the gadget's descriptor is "SET_SE_LOOP"): a sound that plays
  * while characters are inside a probe range (a sphere, box or cylinder by "RangeType"). For each
  * character in the probe's hits for which the character info's fn_80078B4C reports true, each
- * update passes "SEID" to fn_801D53C4 with the gadget as the sound's owner: for "Type:PanCtrl" at
- * the gadget's position, with arg4 3 and arg5 0, and for "Type:FlatDamping" without a position,
- * with arg4 2 and a volume value as arg5. That value comes from a distance fraction: for a sphere
- * the distance from the centre over the radius, and for a box or cylinder the distance along the
- * range's z axis (m_segment) from its middle over its half length, so a hit on a side wall level
- * with the middle has fraction 0 and one at either end has 1. A radius that fn_8000A950 treats as
- * 0, or a zero-length axis, gives 1. Up to "DampingRate" the value is 0; above it, it falls
- * linearly to -128 at fraction 1, except that a "DampingRate" that fn_801C455C treats as 1 keeps
- * it at 0. Every request uses the gadget as its owner key, so several qualifying hits in one
- * update may renew one sound rather than start several. Behaviour inferred; method names marked
- * "(name inferred)" are not original. */
+ * update passes "SEID" to AudioManager::Play with the gadget as the sound's owner: for
+ * "Type:PanCtrl" at the gadget's position with the volume 0, and for "Type:FlatDamping" without a
+ * position and with a volume that comes from a distance fraction: for a sphere the distance from
+ * the centre over the radius, and for a box or cylinder the distance along the range's z axis
+ * (m_segment) from its middle over its half length, so a hit on a side wall level with the middle
+ * has fraction 0 and one at either end has 1. A radius that fn_8000A950 treats as 0, or a
+ * zero-length axis, gives 1. Up to "DampingRate" the volume is 0; above it, it falls linearly to
+ * -128 at fraction 1, except that a "DampingRate" that fn_801C455C treats as 1 keeps it at 0. Every
+ * request uses the gadget as its owner key, so several qualifying hits in one update may renew one
+ * sound rather than start several. Behaviour inferred; method names marked "(name inferred)" are
+ * not original. */
 class SetSeLoop : public Gadget {
   public:
     SetSeLoop(Task *parent, SetAdapter *owner);

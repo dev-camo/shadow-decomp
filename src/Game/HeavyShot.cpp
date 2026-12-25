@@ -6,7 +6,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponItem.h"
@@ -45,7 +45,7 @@ class HeavyShot : public WeaponGunBase {
     static void Finalize();
     static void Initialize();
 
-    /* Passes sound 0x2012 at the position of the model's frame 0 to fn_801D53C4 and creates
+    /* Passes sound 0x2012 at the position of the model's frame 0 to AudioManager::Play and creates
      * effect 0x287 at that frame's matrix with fn_8005E418. */
     void PlayShotEffects();
 
@@ -122,7 +122,7 @@ void HeavyShot::PlayShotEffects() {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
 
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x2012, &position, 0, 1, 0, 0);
+    AudioManager::Instance()->Play(0x2012, &position, 0, SE_OPTION_POSITION, 0, 0);
     fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x287, m_owner);
 }
 

@@ -21,7 +21,7 @@
 #include "Game/UnkManager_80117514.h"
 #include "Game/UnkManager_80117578.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WakeupByRangeEventArgs.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_803560C8.h"
@@ -256,7 +256,7 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentCheckpoint) {
         }
     }
 
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE000, 0, 0);
+    AudioManager::Instance()->Play(0xE000, 0, 0);
 }
 
 SavePointSelectImpl::~SavePointSelectImpl() {
@@ -318,14 +318,14 @@ void SavePointSelectImpl::UpdateInput(float dt) {
     if (fn_80356260(1, 4)) {
         if (m_entries[m_selection].m_id == m_currentCheckpoint) {
             m_flags.Set(3);
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE004, 0, 0);
+            AudioManager::Instance()->Play(0xE004, 0, 0);
         } else {
             m_flags.Set(2);
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE003, 0, 0);
+            AudioManager::Instance()->Play(0xE003, 0, 0);
         }
     } else if (fn_80356260(2, 4)) {
         m_flags.Set(3);
-        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE004, 0, 0);
+        AudioManager::Instance()->Play(0xE004, 0, 0);
     } else if (fn_80356260(6, 4)) {
         m_selection++;
         SkipDisabled(1);
@@ -353,7 +353,7 @@ void SavePointSelectImpl::UpdateInput(float dt) {
             RCPtr<CNode> node = scene->GetNode(nodeName);
             scene->SetTranslation(node->GetTranslation());
         }
-        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0xE002, 0, 0);
+        AudioManager::Instance()->Play(0xE002, 0, 0);
     }
 
     if (IsSaveBlocked()) {

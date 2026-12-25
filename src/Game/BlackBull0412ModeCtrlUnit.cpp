@@ -15,7 +15,7 @@
 #include "Game/UnkActor_800740E4.h"
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkManager_80074470.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/WakeupByRangeEventArgs.h"
 #include "Game/fn_8040_vector_types.h"
@@ -78,8 +78,8 @@ void BlackBull0412ModeCtrlUnit_ATK_CHARGE::fn_80233574(AttackCallbackParam &para
     param.field_0x34 = param.field_0x18 - m_blackBull0412Param->m_charInfo->m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
     param.field_0x50 = attackWeak.lock()->field_0x34;
-    fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x7B41,
-                &m_blackBull0412Param->field_0x150, 0, 1);
+    AudioManager::Instance()->Play(0x7B41, &m_blackBull0412Param->field_0x150, 0,
+                                   SE_OPTION_POSITION);
 }
 
 BlackBull0412ModeCtrlUnit_ATK_CHARGE::~BlackBull0412ModeCtrlUnit_ATK_CHARGE() {

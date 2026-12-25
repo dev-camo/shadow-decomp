@@ -74,7 +74,7 @@ CHECK_SIZEOF(PlayAction, 0x4);
 class EventAction : public IAction {
   public:
     /* Freezes players/pause/sound/message managers (requires live sound manager from
-     * UnkSoundManagerSingleton_80053164::Instance()), caches sound mode
+     * AudioManager::Instance()), caches sound mode
      * (UnkObject_801723E0::Instance()->field_0x0 == 0) in file-local state (requires
      * non-overlapping EventAction lifetimes), calls fn_8016F0B4 for indices 0 and 1 on
      * UnkManager_80079808::Instance()->field_0x70C, and saves/clears
@@ -82,7 +82,7 @@ class EventAction : public IAction {
      */
     EventAction();
     /* Calls fn_8016F094 for indices 0 and 1 on UnkManager_80079808::Instance()->field_0x70C,
-     * restores sound via fn_801D4DF0(UnkSoundManagerSingleton_80053164::Instance(), cachedMode)
+     * restores sound via AudioManager::Instance()->ReleaseMuteForEvent(cachedMode)
      * (requires live sound manager), restores lbl_8057D6A0.field_0xC.field_0x10 = 1.0f and
      * field_0x148 = m_savedFlag, and unfreezes players and the message manager. */
     ~EventAction();
@@ -101,10 +101,10 @@ CHECK_SIZEOF(EventAction, 0x8);
 class PauseAction : public IAction {
   public:
     /* Sets the flag on lbl_8057D6A0.field_0xA8 via fn_80203970 and pauses sound in mode 1 via
-     * fn_801D4FBC(UnkSoundManagerSingleton_80053164::Instance(), 1) (requires live sound manager).
+     * AudioManager::Instance()->SetPause(1) (requires live sound manager).
      */
     PauseAction();
-    /* Resumes sound via fn_801D4EA0(UnkSoundManagerSingleton_80053164::Instance()) (requires live
+    /* Resumes sound via AudioManager::Instance()->ReleasePause() (requires live
      * sound manager). */
     ~PauseAction();
 
@@ -125,7 +125,7 @@ class GoalAction : public IAction {
     /* Unfreezes players, restores field_0xD1, calls UnkManager_8003A840::Instance()->FreeAll(),
      * sets UnkManager_8003A840::Instance()->field_0x1810 = 1, clears field_0xA8.field_0xD, resumes
      * message manager, and stops all sounds via
-     * fn_801D4C5C(UnkSoundManagerSingleton_80053164::Instance()) (requires live sound manager). */
+     * AudioManager::Instance()->StopAll() (requires live sound manager). */
     ~GoalAction();
 
     /* Drives the 11-state goal sequence (0..10): white fade-out, goal event playback, result
@@ -250,7 +250,7 @@ CHECK_SIZEOF(DeadAction, 0xC);
 
 class SaveAction : public IAction {
   public:
-    /* Stops sound via fn_801D522C(UnkSoundManagerSingleton_80053164::Instance()) (requires live
+    /* Stops sound via AudioManager::Instance()->StopBGM() (requires live
      * sound manager), locks stage action requests, starts fade-out (fn_80173878(1.0f, 0, 1)), and
      * initializes m_state = 0 and m_started = false. */
     SaveAction();
@@ -291,7 +291,7 @@ class TryAgainAction : public IAction {
      * UnkProgress_801E5040 (the one in its first half), requests action 10, and sets
      * field_0x10 = 2. Otherwise reads the stage record at lbl_8057D6A0.field_0xA8.field_0x4
      * unchecked (must be in 0..0x3A) and drives the try-again menu (requires live sound manager
-     * from UnkSoundManagerSingleton_80053164::Instance() for menu sounds). State 0 enters state 1
+     * from AudioManager::Instance() for menu sounds). State 0 enters state 1
      * whenever fn_802E3B64() returns true, including when allocating the GiGameOver task fails and
      * leaves no instance (fn_802E3B0C/fn_802E3B20/fn_802E3AEC/fn_802E3B3C all tolerate that). */
     virtual void fn_8017458C(); /* 0x802E5E0C */
@@ -310,10 +310,10 @@ CHECK_SIZEOF(TryAgainAction, 0xC);
 class FlashbackAction : public IAction {
   public:
     /* Freezes players/pause/sound/message managers (requires live sound manager from
-     * UnkSoundManagerSingleton_80053164::Instance()), sets lbl_8057D6A0.field_0xC.field_0x10 = 0.0f
+     * AudioManager::Instance()), sets lbl_8057D6A0.field_0xC.field_0x10 = 0.0f
      * and clears field_0x60.field_0x0, and initializes m_state to 0. */
     FlashbackAction();
-    /* Releases sound restriction via fn_801D4E50(UnkSoundManagerSingleton_80053164::Instance())
+    /* Releases sound restriction via AudioManager::Instance()->ReleaseMute()
      * (requires live sound manager), restores lbl_8057D6A0.field_0xC.field_0x10 = 1.0f, and
      * unfreezes players and the message manager. */
     ~FlashbackAction();
@@ -368,9 +368,9 @@ class EndAction : public IAction {
     /* Starts fade-out (fn_80173878(1.0f, 0, 1)), locks stage action requests, disables the pause
      * menu (requires non-null TPauseManager), sets
      * UnkManager_8003A840::Instance()->field_0x1810 = 1, and restricts sound via
-     * fn_801D4E78(UnkSoundManagerSingleton_80053164::Instance()) (requires live sound manager). */
+     * AudioManager::Instance()->SetMute() (requires live sound manager). */
     EndAction();
-    /* Releases sound restriction via fn_801D4E50(UnkSoundManagerSingleton_80053164::Instance())
+    /* Releases sound restriction via AudioManager::Instance()->ReleaseMute()
      * (requires live sound manager), clears lbl_8057D6A0.field_0x60.field_0x0, and calls
      * fn_80178778(fn_80177D14()). */
     ~EndAction();

@@ -15,7 +15,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -97,7 +97,7 @@ void SetCloseWall::UpdateBody(float dt) {
         m_charInfo[0]->m_position = m_position - axis;
         m_charInfo[1]->m_position = m_position + axis;
 
-        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7849, 0, this, 2, 0, 2);
+        AudioManager::Instance()->Play(0x7849, 0, this, SE_OPTION_RENEW, 0, 2);
         break;
     }
 

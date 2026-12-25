@@ -18,7 +18,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/VehicleCharaColliMove.h"
@@ -278,14 +278,14 @@ void AirSaucer::Update(float dt) {
         fn_8040F990(0, &field_0x18, field_0x18, field_0xDC);
         field_0x18 += field_0x9C->field_0xC * 100.0f;
         field_0x9C->fn_80333568();
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x2044, &m_position, 0, 1);
+        AudioManager::Instance()->Play(0x2044, &m_position, 0, SE_OPTION_POSITION);
         m_state = 3;
         /* fall through */
     case 3:
         if (field_0x144.Test(4)) {
             fn_8040F990(0, &field_0x18, field_0x18, field_0xDC);
             field_0x18 += field_0xDC * 100.0f;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x2045, &m_position, 0, 1);
+            AudioManager::Instance()->Play(0x2045, &m_position, 0, SE_OPTION_POSITION);
             m_state = 4;
         }
         /* fall through */
@@ -378,7 +378,7 @@ void AirSaucer::Update(float dt) {
     fn_803563D0(&field_0xA4, 6.0f);
 
     if (fn_801B64F8() <= 0.0f) {
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x2049, &m_position, 0, 1);
+        AudioManager::Instance()->Play(0x2049, &m_position, 0, SE_OPTION_POSITION);
         if (field_0x74 != 0) {
             /* The vehicle's field_0x74 always holds its Vehicle::Effect task (see
              * TVehicleBase). */
@@ -748,7 +748,7 @@ void AirSaucer::fn_801AFA1C(float damage, const Vector3 *position, const Vector3
         if (field_0x15C <= 0.0f) {
             fn_801B6510(-std::floor(damage));
             field_0x15C = 2.0f;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x2048, &m_position, 0, 1);
+            AudioManager::Instance()->Play(0x2048, &m_position, 0, SE_OPTION_POSITION);
             vibration = 4;
         }
     } else if (damage > 0.3f) {

@@ -12,7 +12,7 @@
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkManager_800CB69C.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -188,12 +188,10 @@ void TargetSwitch::OnAttack(AttackCallbackParam &param) {
         if (m_hitpoints <= 0.0f) {
             param.field_0x54 = 3;
             m_state = STATE_DESTROYED;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x100F,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x100F, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else {
             param.field_0x54 = 1;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x100E,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x100E, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
 
         if (m_model.get() != 0) {

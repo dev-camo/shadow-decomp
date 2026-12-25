@@ -10,7 +10,7 @@
  * - fn_8019A8F4: index must be in [0, 15] (s_enemyNames is indexed unchecked).
  * - fn_8019A908, fn_8019A954, fn_8019A9DC, fn_8019AA40: enemy must be non-null; when flag is true,
  *   enemy->m_charInfo must be non-null (and for fn_8019A908, stay alive while the sound handle is
- *   active); UnkSoundManagerSingleton_80053164::Instance() must return non-null.
+ *   active); AudioManager::Instance() must return non-null.
  * - fn_8019AAA4, fn_8019AAD4, fn_8019AADC, fn_8019AEE0, fn_8019AF04, fn_8019B000, fn_8019B0B0,
  *   fn_8019B0F8, fn_8019B184, fn_8019B1D8, fn_8019B200, fn_8019B24C, fn_8019B298,
  *   Enemy::fn_8019ABF4, Enemy::fn_8019AD0C: all pointer parameters (and this->m_parameter,
@@ -30,7 +30,7 @@
 #include "Game/UnkGlobal_8057D6A0.h"
 #include "Game/UnkResource_80012700.h"
 #include "Game/UnkSoundHandle_801D3DC8.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8012773C.h"
 #include "Game/fn_801A1FA0.h"
 #include "Game/fn_8040_random.h"
@@ -223,19 +223,17 @@ extern "C" void fn_8019AAA4(Enemy *enemy, float value, int bit) {
 
 extern "C" void fn_8019AA40(Enemy *enemy, int id, bool flag) {
     if (flag) {
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), id,
-                    &enemy->m_charInfo->m_position, 0, 1);
+        AudioManager::Instance()->Play(id, &enemy->m_charInfo->m_position, 0, SE_OPTION_POSITION);
     } else {
-        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), id, 0, 0);
+        AudioManager::Instance()->Play(id, 0, 0);
     }
 }
 
 extern "C" void fn_8019A9DC(Enemy *enemy, int id, bool flag) {
     if (flag) {
-        fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), id,
-                    &enemy->m_charInfo->m_position, 0, 1);
+        AudioManager::Instance()->Play(id, &enemy->m_charInfo->m_position, 0, SE_OPTION_POSITION);
     } else {
-        fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), id, 0, 0);
+        AudioManager::Instance()->Play(id, 0, 0);
     }
 }
 
@@ -244,10 +242,10 @@ extern "C" void fn_8019A954(Enemy *enemy, int id, bool flag) {
     if (enemy->field_0xFC != frame - enemy->field_0x2C) {
         enemy->field_0xFC = frame - enemy->field_0x2C;
         if (flag) {
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), id,
-                        &enemy->m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(id, &enemy->m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         } else {
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), id, 0, 0);
+            AudioManager::Instance()->Play(id, 0, 0);
         }
     }
 }

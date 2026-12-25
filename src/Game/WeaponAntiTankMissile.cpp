@@ -6,7 +6,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponLockonBase.h"
@@ -37,7 +37,7 @@ class AntiTankMissile : public WeaponLockonBase {
     /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
     virtual bool fn_8005C0DC();
     /* Plays lock-on sound 0x201D (requiring a live sound manager from
-     * UnkSoundManagerSingleton_80053164::Instance()). */
+     * AudioManager::Instance()). */
     virtual void fn_80276BB4();
     /* Fires a missile from frame 2 (falling back to frame 0 when index 2 is out of range), plays
      * shot effects, and advances lock-on shot state. Requires a live field_0x1C model with usable
@@ -50,7 +50,7 @@ class AntiTankMissile : public WeaponLockonBase {
     static void Initialize();
 
     /* Plays sound 0x201E at frame 0 (requiring a live sound manager from
-     * UnkSoundManagerSingleton_80053164::Instance()) and spawns effects 0x166 (at frame 2, falling
+     * AudioManager::Instance()) and spawns effects 0x166 (at frame 2, falling
      * back to frame 0 when index 2 is out of range) and 0x169 (at frame 0) through fn_8005E418.
      * Requires a live field_0x1C model with usable frame-0 storage (field_0x1C->GetFrameMatrix(0)
      * is dereferenced by fn_8040FB08, and field_0x1C->GetFrameMatrix(2) returns frame 0's matrix
@@ -128,7 +128,7 @@ float AntiTankMissile::fn_80276BE4(const boost::shared_ptr<LockonTarget> &target
 }
 
 void AntiTankMissile::fn_80276BB4() {
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x201D, 0, 0);
+    AudioManager::Instance()->Play(0x201D, 0, 0);
 }
 
 void AntiTankMissile::PlayShotEffects() {
@@ -138,7 +138,7 @@ void AntiTankMissile::PlayShotEffects() {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
 
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x201E, &position, 0, 1, 0, 0);
+    AudioManager::Instance()->Play(0x201E, &position, 0, SE_OPTION_POSITION, 0, 0);
     fn_8005E418(field_0x1C->GetFrameMatrix(2), 0x166, m_owner);
     fn_8005E418(field_0x1C->GetFrameMatrix(0), 0x169, m_owner);
 }

@@ -18,7 +18,7 @@
 #include "Game/UnkMotionEventPayload_802A5A20.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rpworld.h"
@@ -223,8 +223,8 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             }
 #endif
         }
-        fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8031,
-                    &m_blackDoomParam->m_alterEgos[m_slot].field_0x8, this, 3, 0, 3);
+        AudioManager::Instance()->Play(0x8031, &m_blackDoomParam->m_alterEgos[m_slot].field_0x8,
+                                       this, SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
         fn_802BF5F0();
         if (field_0x24) {
             Vector3 velocity(m_blackDoomParam->field_0x124 - field_0x28[m_point]);
@@ -288,8 +288,8 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         m_time -= arg;
         fn_802BF494();
         if (m_charging) {
-            fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x8031,
-                        &m_blackDoomParam->m_alterEgos[m_slot].field_0x8, this, 3, 0, 3);
+            AudioManager::Instance()->Play(0x8031, &m_blackDoomParam->m_alterEgos[m_slot].field_0x8,
+                                           this, SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
         }
         if (!m_dropping) {
             UnkMotionEventPayload_802A5A20 *event = field_0x24;
@@ -359,8 +359,8 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 fn_80425E4C(effect.get(), position);
                 effect->SetTimeScaleSource(&lbl_8057D6A0.field_0xC.field_0x18);
             }
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x8037,
-                        &m_blackDoomParam->m_alterEgos[m_slot].field_0x8, 0, 1);
+            AudioManager::Instance()->Play(0x8037, &m_blackDoomParam->m_alterEgos[m_slot].field_0x8,
+                                           0, SE_OPTION_POSITION);
             field_0x24 = 0;
         }
         if (field_0x24) {

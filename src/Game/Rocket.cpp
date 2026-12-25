@@ -17,7 +17,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
 #include "Game/TaskManager.h"
@@ -118,7 +118,7 @@ void Rocket::Update(float dt) {
                 fn_8034DB60(field_0x68);
             }
             field_0x68 = fn_80169B4C(m_rider, 11);
-            fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x100A, 0, 0);
+            AudioManager::Instance()->Play(0x100A, 0, 0);
         }
         break;
 

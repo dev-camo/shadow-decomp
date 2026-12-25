@@ -17,7 +17,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/UnkManager_800CB69C.h"
 #include "Game/UnkParamCursor_800CBC20.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/UnkWorld_80021B08.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8040_vector_types.h"
@@ -214,8 +214,7 @@ void Weight::UpdateBody(float dt) {
             m_charInfo->m_position.y = m_baseY;
             m_state = STATE_BOTTOM_WAIT;
             m_timer = m_params.intervalLower;
-            fn_801D54F4(UnkSoundManagerSingleton_80053164::Instance(), 0x1019,
-                        &m_charInfo->m_position, 0, 1);
+            AudioManager::Instance()->Play(0x1019, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
         break;
 

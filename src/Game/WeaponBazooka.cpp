@@ -6,7 +6,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkParams_80051D10.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/WeaponModel.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponItem.h"
@@ -29,7 +29,7 @@ class Bazooka : public WeaponCannonBase {
     /* Overrides WeaponBase::fn_8005C0DC (which returns false) to return true. */
     virtual bool fn_8005C0DC();
     /* Triggers model action 1 via fn_80063258, plays sound 0x2015 at frame 0 (requiring a live
-     * sound manager from UnkSoundManagerSingleton_80053164::Instance()), and spawns effects 0xF7
+     * sound manager from AudioManager::Instance()), and spawns effects 0xF7
      * (at frame 0) and 0xFD (at frame 1, falling back to frame 0 when index 1 is out of range)
      * through fn_8005E418. Requires a live field_0x1C model with usable frame-0 storage
      * (field_0x1C->GetFrameMatrix(0) is dereferenced by fn_8040FB08, and
@@ -81,7 +81,7 @@ void Bazooka::PlayShotEffects() {
     Matrix34 *matrix = field_0x1C->GetFrameMatrix(0);
     Vector3 position = fn_8040FB08(matrix);
 
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x2015, &position, 0, 1, 0, 0);
+    AudioManager::Instance()->Play(0x2015, &position, 0, SE_OPTION_POSITION, 0, 0);
     fn_8005E418(field_0x1C->GetFrameMatrix(0), 0xF7, m_owner);
     fn_8005E418(field_0x1C->GetFrameMatrix(1), 0xFD, m_owner);
 }

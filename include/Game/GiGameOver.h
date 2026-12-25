@@ -21,15 +21,12 @@ class Render;
  *
  * The scene "GameOver" plays these motions, one state each (m_state):
  * - 0: once "GameoverOpen" has stopped, plays "ContinueOpen". In two-player play
- *   (lbl_8057D6A0.field_0xA8.field_0xA set) the constructor starts with "ContinueOpen" and
- *   state 1.
+ *   (lbl_8057D6A0.field_0xA8.field_0xA set) the constructor starts with "ContinueOpen" and state 1.
  * - 1: once that has stopped, plays "Select" (wrapping at its end) and clears m_busy.
- * - 2: once fn_802E3AEC has confirmed the choice, plays "On". For "yes" in one-player play it
- *   passes 0x2A, -1 and -1 to fn_801D51A0 (with UnkSoundManagerSingleton_80053164::Instance's
- *   manager) and sets m_wait to 3.29
- *   (LANGUAGE_JAPANESE) or 1.97 (any other language); for "yes" in
- *   two-player play it sets m_wait to 0. For "no" it leaves m_wait as it is (0 from the
- *   constructor).
+ * - 2: once fn_802E3AEC has confirmed the choice, plays "On". For "yes" in one-player play it plays
+ *   voice 0x2A (AudioManager::PlaySerif) and sets m_wait to 3.29 (LANGUAGE_JAPANESE) or 1.97 (any
+ *   other language); for "yes" in two-player play it sets m_wait to 0. For "no" it leaves m_wait as
+ *   it is (0 from the constructor).
  * - 3: subtracts dt from m_wait; once m_wait is below 0, plays "ContinueOpen" backwards from its
  *   end.
  * - 4: once that has stopped, marks the task finished. Each update then colours the four corners of
@@ -39,14 +36,14 @@ class Render;
  * - How it must be used (from what the functions check and what they do not):
  * - Update checks the project only. It uses the "GameOver" scene and its "yes" and "no" nodes
  *   without a null check, so the project file must hold them; the constructor sets m_state only
- *   when it finds that scene. The scene must also hold readable frame-range entries for the
- *   motions whose start or end Update reads ("ContinueOpen", "Select" and "On"): for a motion it
- *   finds in a version 2 or later scene, GetMotionStart and GetMotionEnd index them directly.
+ *   when it finds that scene. The scene must also hold readable frame-range entries for the motions
+ *   whose start or end Update reads ("ContinueOpen", "Select" and "On"): for a motion it finds in a
+ *   version 2 or later scene, GetMotionStart and GetMotionEnd index them directly.
  * - Only one task may exist at a time: the constructor overwrites the single instance without a
  *   check, so it must be created through fn_802E3B64, which creates none while one exists.
  * - The draw callback holds the raw `this`: the layer must not draw after the task is destroyed.
- * - State 3 ends only once m_wait falls below 0: that needs positive dt values, and a NaN dt
- *   keeps it waiting for good. */
+ * - State 3 ends only once m_wait falls below 0: that needs positive dt values, and a NaN dt keeps
+ *   it waiting for good. */
 class GiGameOver : public Task {
   public:
     /* Records this task as the single instance, loads the project and starts the scenes "GameOver"

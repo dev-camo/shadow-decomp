@@ -27,7 +27,7 @@ struct SE_TABLE {
     /* 0x0C */ u8 range;   /* in units of 100; 0 for 400 (GetRange in Game/IsndCallSE.h) */
     /* 0x0D */ u8 count;   /* the sound's length in frames; 0 for 120 */
     /* 0x0E */ u8 flags;   /* SETableFlag */
-    /* 0x0F */ u8 priority;  /* larger is more important, but 10 is the lowest (fn_801D5B74) */
+    /* 0x0F */ u8 priority;  /* larger is more important, but 10 is the lowest (CreateNewCall) */
     /* 0x10 */ s32 useCount; /* how often GetDataFromID gave the record out this frame */
     /* 0x14 */ s32 useLimit; /* the limit for useCount; 0 for none */
 };
@@ -55,7 +55,7 @@ CHECK_SIZEOF(AudioTableGroup, 0x10);
 
 /* The records of the sound effects in eight groups, one loaded file each: seven fixed files and the
  * stage's file. The audio manager creates it with new, loads groups 0 to 6 at once and group 7 for
- * each stage (fn_801D6340), and unloads the groups before it deletes it.
+ * each stage (AudioManager::SetStageSE), and unloads the groups before it deletes it.
  *
  * The class has no RTTI. Its name is from messages of the North American Xbox release, whose
  * LoadTable (0x25D800) prints "AudioTableUnit : load %s" and "AudioTableUnit : not found %s". In

@@ -26,7 +26,7 @@
 #include "Game/UnkModelAtomicState.h"
 #include "Game/UnkParamCursor_800CBC20.h"
 #include "Game/UnkResource_80012700.h"
-#include "Game/UnkSoundManager_80053164.h"
+#include "Game/AudioManager.h"
 #include "Game/fn_80038E84.h"
 #include "Game/fn_8006_resource_list.h"
 #include "Game/fn_8012773C.h"
@@ -419,7 +419,7 @@ void ElecSearchLight::PullTarget() {
     Vector3 toLight = m_charInfo->m_position - m_target->m_position;
     Vector3 position = m_target->m_position + toLight.Normalized() * 20.0f;
     m_target->fn_801DC980(new SetPositionCommand(position, 4));
-    fn_801D53C4(UnkSoundManagerSingleton_80053164::Instance(), 0x7230, 0, this, 2, 0, 5);
+    AudioManager::Instance()->Play(0x7230, 0, this, SE_OPTION_RENEW, 0, 5);
 
     if (toLight.LengthSquared() < 2500.0f) {
         m_target->fn_801DC980(new Player::EndExternalControlCommand(4));
@@ -465,7 +465,7 @@ void ElecSearchLight::StartBreakEffect() {
         }
     }
 
-    fn_801D560C(UnkSoundManagerSingleton_80053164::Instance(), 0x7231, 0, 0);
+    AudioManager::Instance()->Play(0x7231, 0, 0);
 }
 
 void ElecSearchLight::TurnToTarget(float dt) {
